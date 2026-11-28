@@ -10,8 +10,14 @@ offline against isolated fixtures:
 
 I/O boundary (one layer, no side paths): every file-system access of this module goes through `Box`, which is bound to
 one fixture root (the nearest directory carrying FIXTURE_MARKER). Box resolves the parent of every path and refuses
-anything outside the root, never follows the final component (O_NOFOLLOW / lstat), creates temp files O_EXCL, and
-opens lock files without following links. The only other reader is _fdinfo(), which reads the kernel's
+anything outside the root, never follows the final component (O_NOFOLLOW / lstat), requires every opened file to be a
+regular file with ONE link (no hardlink to an inode outside), creates temp files O_EXCL, opens lock files without
+following links, walks only from a real directory (never from a link) and copies trees through these same opens.
+
+Normal flow (one path for every caller): the current registry lives at <fixture root>/registry.json and is read only
+after the global lock is taken; it must be attested by the owner (trust anchor, by digest); the running entry file is
+then checked against it. A switch-over writes the next (pre-attested) registry there and verifies it with the very same
+load_current_registry() + check_identity() the next job uses. The only other reader is _fdinfo(), which reads the kernel's
 /proc/self/fdinfo for lock ownership. test_45 parses this file and fails if any other function performs file I/O.
 
 Trust anchor: owner attestations are looked up by content digest under <fixture root>/trusted/, never at a location
@@ -21,7 +27,7 @@ Nothing here reads credentials.
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, fcntl, hashlib, json, os, pathlib, re, shutil, stat, time
+import argparse, fcntl, hashlib, json, os, pathlib, re, stat, time
 
 P = pathlib.Path
 FIXTURE_MARKER = '.jp106-fixture'
@@ -102,13 +108,22 @@ class Box:
         except FileNotFoundError:
             return False
 
-    def read(self, path, code='READ_REFUSED'):
+    def _open(self, path, flags, code, perm=0o600):
+        """Every content open: final component not followed, result must be ONE regular file with a single link (a
+        hardlink would make the same inode reachable outside the fixture)."""
         try:
-            fd = os.open(self.at(path), os.O_RDONLY | os.O_NOFOLLOW)
+            fd = os.open(self.at(path), flags | os.O_NOFOLLOW, perm)
         except OSError:
             raise Refused(code)
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+            os.close(fd)
+            raise Refused(code + (' LINKED' if stat.S_ISREG(st.st_mode) else ' TYPE'))
+        return fd
+
+    def read(self, path, code='READ_REFUSED'):
+        fd = self._open(path, os.O_RDONLY, code)
         try:
-            need(stat.S_ISREG(os.fstat(fd).st_mode), code)
             chunks = []
             while True:
                 b = os.read(fd, 1 << 20)
@@ -151,10 +166,7 @@ class Box:
         self._write(path, raw, os.O_EXCL)
 
     def _write(self, path, raw, extra):
-        try:
-            fd = os.open(self.at(path), os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | extra, 0o600)
-        except OSError as e:
-            raise Refused('HARNESS_PATH ' + type(e).__name__ + ' ' + P(path).name)
+        fd = self._open(path, os.O_WRONLY | os.O_CREAT | extra, 'HARNESS_PATH ' + P(path).name)
         try:
             os.write(fd, raw)
         finally:
@@ -163,6 +175,9 @@ class Box:
     def mkdir(self, path, mode=0o700):
         os.mkdir(self.at(path), mode)
 
+    def symlink(self, target, path):
+        os.symlink(target, self.at(path))
+
     def rename(self, src, dst):
         os.rename(self.at(src), self.at(dst))
 
@@ -170,14 +185,23 @@ class Box:
         need(not os.path.islink(self.at(path)), 'CHMOD_LINK ' + str(path))
         os.chmod(self.at(path), mode)
 
-    def open_lock(self, path, create=False):
-        flags = os.O_RDONLY | os.O_NOFOLLOW | (os.O_CREAT if create else 0)
-        return os.open(self.at(path), flags, 0o644)
+    def open_lock(self, path, create=False, code='LOCK_UNAVAILABLE'):
+        return self._open(path, os.O_RDONLY | (os.O_CREAT if create else 0), code, 0o644)
 
     def walk(self, top, skip=None, errors=None):
-        """os.walk without following links; yields (dir, dirnames, filenames); unreadable dirs go to `errors`."""
-        sink = errors.append if errors is not None else None
-        for dirpath, dirnames, filenames in os.walk(self.at(top), followlinks=False, onerror=sink):
+        """os.walk without following links, starting only from a real directory (a symlinked start is an error, not a
+        walk into wherever it points). Yields (dir, dirnames, filenames); unreadable dirs go to `errors`."""
+        errors = errors if errors is not None else []
+        t = self.at(top)
+        try:
+            st = os.lstat(t)
+        except OSError as e:
+            errors.append(e)
+            return
+        if not stat.S_ISDIR(st.st_mode):
+            errors.append(OSError('not a real directory: ' + str(t)))
+            return
+        for dirpath, dirnames, filenames in os.walk(t, followlinks=False, onerror=errors.append):
             d = P(dirpath)
             if skip is not None and (d == skip or skip in d.parents):
                 dirnames[:] = []
@@ -190,8 +214,27 @@ class Box:
         except FileNotFoundError:
             return False
 
-    def copytree(self, src, dst):
-        shutil.copytree(self.at(src), self.at(dst), symlinks=True, copy_function=shutil.copy2)
+    def copytree(self, src, dst, errors):
+        """Copy through this Box only (same open checks for every file), keeping modes and symlink targets."""
+        s, d = self.at(src), self.at(dst)
+        self.mkdir(d)
+        modes = [(d, stat.S_IMODE(self.lstat(s).st_mode))]
+        for cur, dirnames, filenames in self.walk(s, errors=errors):
+            out = d / cur.relative_to(s)
+            for name in dirnames + filenames:
+                p, q = cur / name, out / name
+                st = self.lstat(p)
+                if stat.S_ISLNK(st.st_mode):
+                    self.symlink(self.readlink(p), q)
+                elif stat.S_ISDIR(st.st_mode):
+                    self.mkdir(q)
+                    modes.append((q, stat.S_IMODE(st.st_mode)))
+                elif stat.S_ISREG(st.st_mode):
+                    self.write_new(q, self.read(p, 'RESTORE_READ'), stat.S_IMODE(st.st_mode))
+                else:
+                    errors.append(OSError('unsupported type: ' + str(p)))
+        for q, mode in reversed(modes):  # directory modes last, deepest first, so writes above never hit 0500 dirs
+            self.chmod(q, mode)
 
     def trusted(self, name):
         """Owner attestation by name under <root>/trusted; not writable by group/other, owned by the trusted uid."""
@@ -221,9 +264,12 @@ def _fdinfo(fd):
 
 # ---------------------------------------------------------------- registry, attestation, caller identity
 
+REGISTRY_NAME = 'registry.json'  # the one current registry: <fixture root>/registry.json, read only under the lock
+
+
 def validate_registry(box, reg):
     """Shape and names, then the owner attestation found BY DIGEST in the trust anchor (not via the registry)."""
-    need(isinstance(reg, dict) and isinstance(reg.get('entries'), dict), 'REGISTRY_INVALID')
+    need(isinstance(reg, dict) and set(reg) == {'entries'} and isinstance(reg['entries'], dict), 'REGISTRY_INVALID')
     for name, row in reg['entries'].items():
         plain_name(name, 'REGISTRY_INVALID name')
         need(isinstance(row, dict) and row.get('class') in CLASSES, 'REGISTRY_INVALID class ' + name)
@@ -235,6 +281,16 @@ def validate_registry(box, reg):
     need(isinstance(att, dict) and att.get('entry_set_closed') is True and att.get('registry_sha256') == d,
          'ENTRY_SET_NOT_CLOSED')
     return d
+
+
+def load_current_registry(box):
+    """The current registry is the file at the fixed location, read now (callers hold the global lock), and attested.
+    No caller passes a registry: a stale copy held by a caller can never be used."""
+    try:
+        reg = json.loads(box.read(box.root / REGISTRY_NAME, 'REGISTRY_UNREADABLE'))
+    except ValueError:
+        raise Refused('REGISTRY_UNREADABLE')
+    return reg, validate_registry(box, reg)
 
 
 def check_identity(box, reg, owner, entry):
@@ -283,8 +339,8 @@ def _take(box, path, busy_code):
 
 def _still_held(box, path, fd, ino):
     """Prove, without ever (re)acquiring, that OUR open file description holds the exclusive flock on the inode the path
-    names. Linux: the kernel lists the description's own locks in /proc/self/fdinfo. Elsewhere only 'someone holds it'
-    can be shown (probe-only, design §3.2); the deploy target is Linux."""
+    names: the kernel lists the description's own locks in /proc/self/fdinfo (Linux, the deploy target). Without that
+    proof (fdinfo unreadable, other platforms) the holder is refused: 'someone holds it' is not ownership."""
     name = P(path).name
     if fd is None:
         raise Refused('LOCK_NOT_HELD closed ' + name)
@@ -298,9 +354,8 @@ def _still_held(box, path, fd, ino):
         raise Refused('LOCK_REPLACED missing ' + name)
     need(stat.S_ISREG(st.st_mode) and st.st_ino == ino and st.st_nlink == 1, 'LOCK_REPLACED ' + name)
     info = _fdinfo(fd)
-    owned = None if info is None else any(
-        l.startswith('lock:') and ' FLOCK ' in l and ' WRITE ' in l for l in info.splitlines())
-    if owned:
+    need(info is not None, 'LOCK_OWNERSHIP_UNPROVEN ' + name)  # cannot show it is OUR description: refuse
+    if any(l.startswith('lock:') and ' FLOCK ' in l and ' WRITE ' in l for l in info.splitlines()):
         return
     probe = box.open_lock(path)
     try:
@@ -313,7 +368,7 @@ def _still_held(box, path, fd, ino):
     finally:
         os.close(probe)
     need(not free, 'LOCK_NOT_HELD free ' + name)
-    need(owned is None, 'LOCK_NOT_HELD other ' + name)
+    raise Refused('LOCK_NOT_HELD other ' + name)
 
 
 class GlobalDeployLock:
@@ -328,11 +383,11 @@ class GlobalDeployLock:
       record is the first write and its final status the last; after it nothing else is accepted.
     """
 
-    def __init__(self, backups, registry, owner, allow_legacy=False, entry=None, trusted_uid=None):
+    def __init__(self, backups, owner, allow_legacy=False, entry=None, trusted_uid=None):
         self.box = Box(backups, trusted_uid)
         self.backups = self.box.at(backups)
         self.path = self.backups / LOCK_NAME
-        self.registry = registry
+        self.registry = self.registry_digest = None
         self.owner = owner
         self.entry = running_entry() if entry is None else entry
         self.allow_legacy = allow_legacy
@@ -340,13 +395,14 @@ class GlobalDeployLock:
         self.phase = 'IDLE'
 
     def __enter__(self):
-        validate_registry(self.box, self.registry)
         need(os.path.abspath(self.entry) == running_entry(), 'CALLER_NOT_RUNNING_ENTRY')
-        check_identity(self.box, self.registry, self.owner, self.entry)
         self.fd = _take(self.box, self.path, 'LOCK_BUSY')
         self.ino = os.fstat(self.fd).st_ino
         try:
             self.check()
+            # Read and verify the CURRENT registry only now, under the lock, then the caller against it.
+            self.registry, self.registry_digest = load_current_registry(self.box)
+            check_identity(self.box, self.registry, self.owner, self.entry)
             self.preconditions()
         except BaseException:
             self.close()
@@ -450,10 +506,7 @@ def legacy_attempt_lock(backups, attempt):
     Kept only to show that two different attempts never exclude each other. Opened through Box (no link follow)."""
     box = Box(backups)
     path = box.at(backups) / (plain_name(attempt, 'PATH_NAME') + '.command.lock')
-    try:
-        fd = box.open_lock(path, create=True)
-    except OSError as e:
-        raise Refused('LEGACY_LOCK_PATH ' + type(e).__name__)
+    fd = box.open_lock(path, create=True, code='LEGACY_LOCK_PATH')
     try:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
@@ -469,22 +522,24 @@ class Fence:
     LEGACY_PENDING_RETIREMENT entry whose lock contract is known (read-only, no create, no link follow). A legacy entry
     without a known lock needs owner evidence: start_control and in_flight_exited; without both the fence refuses."""
 
-    def __init__(self, backups, registry, owner, evidence, entry=None, trusted_uid=None):
-        self.lock = GlobalDeployLock(backups, registry, owner, allow_legacy=True, entry=entry, trusted_uid=trusted_uid)
-        self.registry = registry
+    def __init__(self, backups, owner, evidence, entry=None, trusted_uid=None):
+        self.lock = GlobalDeployLock(backups, owner, allow_legacy=True, entry=entry, trusted_uid=trusted_uid)
         self.evidence = evidence
         self.fds = {}
 
+    @property
+    def registry(self):
+        return self.lock.registry
+
     def __enter__(self):
-        validate_registry(self.lock.box, self.registry)
-        legacy = {n: r for n, r in sorted(self.registry['entries'].items()) if r['class'] == 'LEGACY_PENDING_RETIREMENT'}
-        for name, row in legacy.items():
-            if not row.get('lock'):
-                ev = self.evidence.get(name, {})
-                need(ev.get('start_control') is True, 'START_CONTROL_UNPROVEN ' + name)
-                need(ev.get('in_flight_exited') is True, 'IN_FLIGHT_UNPROVEN ' + name)
-        self.lock.__enter__()
+        self.lock.__enter__()  # current registry is read under the lock
         try:
+            legacy = {n: r for n, r in sorted(self.registry['entries'].items()) if r['class'] == 'LEGACY_PENDING_RETIREMENT'}
+            for name, row in legacy.items():
+                if not row.get('lock'):
+                    ev = self.evidence.get(name, {})
+                    need(ev.get('start_control') is True, 'START_CONTROL_UNPROVEN ' + name)
+                    need(ev.get('in_flight_exited') is True, 'IN_FLIGHT_UNPROVEN ' + name)
             for name, row in legacy.items():
                 if row.get('lock'):
                     p = self.lock.backups / row['lock']
@@ -527,7 +582,8 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     src = box.at(record['original'])
     dst = box.at(container) / src.name
     fence.check()
-    need(diff(record['manifest'], manifest(box, src)) == [], 'PRE_MOVE_MANIFEST_DRIFT')
+    errors = []
+    need(diff(record['manifest'], manifest(box, src, errors)) == [] and not errors, 'PRE_MOVE_MANIFEST_DRIFT')
     fence.lock.begin()
     fence.active()
     box.rename(src, dst)
@@ -546,7 +602,8 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
         if fault.get('after_rollback'):
             fault['after_rollback'](src)
         fence.active()
-        back = diff(record['manifest'], manifest(box, src))
+        errors = []
+        back = diff(record['manifest'], manifest(box, src, errors)) + ['UNLISTABLE ' + err(e) for e in errors]
     except Exception as e:
         return fence.lock.fail_closed(findings + ['ROLLBACK_ERROR ' + err(e)])
     if back:
@@ -555,41 +612,47 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     return 'ROLLED_BACK', findings
 
 
-def switch_under_fence(fence, owner, new_raw, next_registry, registry_path, fault=None):
-    """Switch-over of one retained entry (design step 4) inside a held fence. The owner pre-attests the post-switch
-    registry (trust anchor). Replace the entry bytes keeping its mode, store the next registry, and verify that the SAME
-    entry is usable under it (check_identity: path, regular, executable mode, SHA) before DONE. On any failure restore
-    the old bytes, mode and registry under the same fence; ROLLED_BACK only when all three are proven back, else
-    ROLLBACK_FAILED. After DONE the fence's own registry is no longer current: release the fence."""
+def switch_under_fence(fence, owner, new_raw, next_registry, fault=None):
+    """Switch-over of one retained entry (design step 4) inside a held fence, against the CURRENT registry the fence read
+    under the lock. The owner pre-attests the complete post-switch registry (trust anchor). Steps: re-read the current
+    registry (must still be the fence's), check the entry, record, replace the entry bytes keeping its mode, store the
+    next registry at the fixed location, then verify exactly as the next job will start: load_current_registry() must
+    return the full attested next registry, and check_identity() must accept the SAME entry under it. Only then DONE.
+    On any failure restore bytes, mode and registry under the same fence; ROLLED_BACK only when load_current_registry()
+    returns the old registry again and the entry passes check_identity() under it, else ROLLBACK_FAILED.
+    After DONE the fence's registry is no longer current: release the fence."""
     fault = fault or {}
     box = fence.lock.box
-    old_reg = fence.registry
+    reg_path = box.root / REGISTRY_NAME
+    fence.check()
+    old_reg, old_d = load_current_registry(box)
+    need(old_d == fence.lock.registry_digest and old_reg == fence.registry, 'REGISTRY_DRIFT')
     row = old_reg['entries'].get(owner)
     need(isinstance(row, dict) and row.get('class') == 'RETAINED_GLOBAL_LOCK' and row.get('entry_path'),
          'SWITCH_NOT_RETAINED ' + str(owner))
     target = box.at(row['entry_path'])
-    fence.check()
     st = box.lstat(target)
     need(stat.S_ISREG(st.st_mode), 'SWITCH_TARGET_TYPE')
     old_raw, old_mode = box.read(target), stat.S_IMODE(st.st_mode)
     need(hashlib.sha256(old_raw).hexdigest() == row['controller_sha256'], 'PRE_SWITCH_DRIFT')
-    old_reg_raw = box.read(registry_path, 'REGISTRY_UNREADABLE')
-    need(digest(json.loads(old_reg_raw)['entries']) == digest(old_reg['entries']), 'REGISTRY_DRIFT')
-    validate_registry(box, next_registry)
+    old_reg_raw = box.read(reg_path, 'REGISTRY_UNREADABLE')
+    next_d = validate_registry(box, next_registry)
     nrow = next_registry['entries'].get(owner, {})
     need(nrow.get('controller_sha256') == hashlib.sha256(new_raw).hexdigest(), 'SWITCH_REGISTRY_MISMATCH')
-    expected = {**old_reg['entries'], owner: {**row, 'controller_sha256': nrow.get('controller_sha256')}}
-    need(next_registry['entries'] == expected, 'SWITCH_SCOPE')  # only this entry's SHA may change
+    expected = {'entries': {**old_reg['entries'], owner: {**row, 'controller_sha256': nrow.get('controller_sha256')}}}
+    need(next_registry == expected, 'SWITCH_SCOPE')  # the whole registry: only this entry's SHA may change
     fence.lock.begin()
     findings = []
     try:
         fence.active()
         box.write_new(target, new_raw, old_mode)
-        box.write_new(registry_path, json.dumps(next_registry).encode())
+        box.write_new(reg_path, json.dumps(next_registry).encode())
         if fault.get('after_write'):
             fault['after_write'](target)
         fence.active()
-        check_identity(box, json.loads(box.read(registry_path)), owner, target)
+        now, now_d = load_current_registry(box)  # the same call the next GlobalDeployLock makes
+        need(now_d == next_d and now == next_registry, 'SWITCH_REGISTRY_NOT_CURRENT')
+        check_identity(box, now, owner, target)
         need(stat.S_IMODE(box.lstat(target).st_mode) == old_mode, 'SWITCH_MODE_CHANGED')
         ok = True
     except Exception as e:
@@ -602,17 +665,19 @@ def switch_under_fence(fence, owner, new_raw, next_registry, registry_path, faul
     try:
         fence.active()
         box.write_new(target, old_raw, old_mode)
-        box.write_new(registry_path, old_reg_raw)
+        box.write_new(reg_path, old_reg_raw)
         if fault.get('after_rollback'):
             fault['after_rollback'](target)
         fence.active()
         st = box.lstat(target)
         problems = [x for x, bad in (
             ('ROLLBACK_SHA_MISMATCH', box.sha256(target) != row['controller_sha256']),
-            ('ROLLBACK_MODE_MISMATCH', not stat.S_ISREG(st.st_mode) or stat.S_IMODE(st.st_mode) != old_mode),
-            ('ROLLBACK_REGISTRY_MISMATCH', box.read(registry_path) != old_reg_raw)) if bad]
+            ('ROLLBACK_MODE_MISMATCH', not stat.S_ISREG(st.st_mode) or stat.S_IMODE(st.st_mode) != old_mode)) if bad]
+        back, back_d = load_current_registry(box)
+        if back_d != old_d or back != old_reg:
+            problems.append('ROLLBACK_REGISTRY_MISMATCH')
         if not problems:
-            check_identity(box, old_reg, owner, target)
+            check_identity(box, back, owner, target)
     except Exception as e:
         return fence.lock.fail_closed(findings + ['ROLLBACK_ERROR ' + err(e)])
     if problems:
@@ -623,11 +688,16 @@ def switch_under_fence(fence, owner, new_raw, next_registry, registry_path, faul
 
 # ---------------------------------------------------------------- retirement evidence
 
-def manifest(box, root):
-    """Path, type, mode, uid, gid, size and SHA256 (files) / target (symlinks) for a tree, no link following."""
+def manifest(box, root, errors=None):
+    """Path, type, mode, uid, gid, size and SHA256 (files) / target (symlinks) for a tree, no link following.
+    Unlistable directories and unreadable files go to `errors` (and an unreadable file gets type 'unreadable'), so an
+    empty directory and a subtree that could not be listed are never the same. Without an `errors` list any such gap
+    raises MANIFEST_INCOMPLETE."""
+    strict = errors is None
+    errors = [] if strict else errors
     root = box.at(root)
     rows = {}
-    for d, dirnames, filenames in box.walk(root):
+    for d, dirnames, filenames in box.walk(root, errors=errors):
         for name in dirnames + filenames:
             p = d / name
             st = box.lstat(p)
@@ -637,13 +707,30 @@ def manifest(box, root):
             elif stat.S_ISDIR(st.st_mode):
                 row.update(type='dir')
             elif stat.S_ISREG(st.st_mode):
-                row.update(type='file', size=st.st_size, sha256=box.sha256(p))
+                try:
+                    row.update(type='file', size=st.st_size, sha256=box.sha256(p, 'MANIFEST_READ'))
+                except Refused as e:
+                    row.update(type='unreadable')
+                    errors.append(OSError(err(e) + ' ' + str(p)))
             else:
                 row.update(type='other')
             rows[p.relative_to(root).as_posix()] = row
     st = box.lstat(root)
     rows['.'] = {'type': 'dir', 'mode': stat.S_IMODE(st.st_mode), 'uid': st.st_uid, 'gid': st.st_gid}
+    need(not (strict and errors), 'MANIFEST_INCOMPLETE')
     return rows
+
+
+def gap(e):
+    return str(getattr(e, 'filename', None) or e)
+
+
+PACKAGE_MAGIC = (b'\x1f\x8b', b'PK\x03\x04', b'BZh', b'\xfd7zXZ\x00', b"7z\xbc\xaf'\x1c", b'\x28\xb5\x2f\xfd')
+
+
+def packaged(raw):
+    """A compressed / archived file may contain a controller the SHA scan cannot see."""
+    return raw.startswith(PACKAGE_MAGIC) or raw[257:262] == b'ustar'
 
 
 def diff(want, got):
@@ -681,7 +768,9 @@ def verify_retirement(record, archive, restore_dir=None, trusted_uid=None):
     cst = box.lstat(archive.parent)
     if stat.S_IMODE(cst.st_mode) & 0o077 or cst.st_uid != record.get('container_uid'):
         findings.append('CONTAINER_ACCESSIBLE mode=%o uid=%d' % (stat.S_IMODE(cst.st_mode), cst.st_uid))
-    findings += ['ARCHIVE_' + x for x in diff(record['manifest'], manifest(box, archive))]
+    errors = []
+    findings += ['ARCHIVE_' + x for x in diff(record['manifest'], manifest(box, archive, errors))]
+    findings += ['ARCHIVE_UNLISTABLE ' + gap(e) for e in errors]
     wanted = set(record.get('controllers') or ())
     paths = record.get('controller_paths') or ()
     from_manifest = {record['manifest'].get(x, {}).get('sha256') for x in paths}
@@ -701,26 +790,39 @@ def verify_retirement(record, archive, restore_dir=None, trusted_uid=None):
             findings.append('COPY_ROOT_UNREADABLE ' + str(top))
             continue
         errors = []
-        for dpath, _, filenames in box.walk(top, skip=archive, errors=errors):
-            for name in filenames:
+        for dpath, dirnames, filenames in box.walk(top, skip=archive, errors=errors):
+            for name in dirnames + filenames:
                 p = dpath / name
                 try:
-                    if stat.S_ISREG(box.lstat(p).st_mode) and box.sha256(p) in wanted:
-                        findings.append('KNOWN_COPY_REMAINS ' + str(p))
+                    st = box.lstat(p)
+                    if stat.S_ISDIR(st.st_mode):
+                        continue  # walked itself
+                    if stat.S_ISLNK(st.st_mode):
+                        findings.append('COPY_SCAN_LINK_UNVERIFIED ' + str(p))  # never followed, so not verified
+                    elif not stat.S_ISREG(st.st_mode):
+                        findings.append('COPY_SCAN_TYPE_UNVERIFIED ' + str(p))
+                    else:
+                        raw = box.read(p, 'COPY_SCAN_READ')
+                        if hashlib.sha256(raw).hexdigest() in wanted:
+                            findings.append('KNOWN_COPY_REMAINS ' + str(p))
+                        elif packaged(raw):
+                            findings.append('COPY_SCAN_PACKAGE_UNVERIFIED ' + str(p))
                 except (OSError, Refused):
                     findings.append('COPY_SCAN_UNREADABLE ' + str(p))
-        findings += ['COPY_SCAN_UNREADABLE ' + str(getattr(e, 'filename', e)) for e in errors]
+        findings += ['COPY_SCAN_UNREADABLE ' + gap(e) for e in errors]
     if restore_dir is None:
         findings.append('RESTORE_NOT_VERIFIED')
     else:
         r = box.at(restore_dir)
         need(box.is_dir(r) and not box.listdir(r), 'RESTORE_DIR_NOT_EMPTY')
+        errors = []
         try:
-            box.copytree(archive, r / 'restored')
+            box.copytree(archive, r / 'restored', errors)
             box.chmod(r / 'restored', record['manifest']['.']['mode'])
-            findings += ['RESTORE_' + x for x in diff(record['manifest'], manifest(box, r / 'restored'))]
-        except OSError as e:
-            findings.append('RESTORE_FAILED ' + type(e).__name__)
+            findings += ['RESTORE_' + x for x in diff(record['manifest'], manifest(box, r / 'restored', errors))]
+        except (OSError, Refused) as e:
+            findings.append('RESTORE_FAILED ' + err(e))
+        findings += ['RESTORE_UNLISTABLE ' + gap(e) for e in errors]
     return (not findings, findings)
 
 
@@ -766,15 +868,20 @@ def classify_entry(row):
     return r
 
 
-def classify(inventory, attestation=None):
-    """inventory = {'entries': {name: row}}; attestation = the owner's closure statement, supplied separately (not read
-    from the inventory): {'entry_set_closed': True, 'inventory_sha256': digest(entries)}. A free-text source or an
-    attestation of another inventory never closes the set."""
+def classify(inventory, anchor=None, trusted_uid=None):
+    """inventory = {'entries': {name: row}}. The closure statement is NOT taken from the caller: it is looked up by the
+    inventory digest in the owner trust anchor of the fixture `anchor` (trusted/inventory-<digest>.json with
+    entry_set_closed true). No anchor, no attestation, or an open statement keeps the set unclosed."""
     blockers = {}
-    if not isinstance(attestation, dict) or attestation.get('entry_set_closed') is not True:
+    if anchor is None:
         blockers['*'] = ['ENTRY_SET_NOT_CLOSED']
-    elif attestation.get('inventory_sha256') != digest(inventory['entries']):
-        blockers['*'] = ['ENTRY_SET_ATTESTATION_MISMATCH']
+    else:
+        d = digest(inventory['entries'])
+        att = Box(anchor, trusted_uid).trusted('inventory-' + d + '.json')
+        if att is None:
+            blockers['*'] = ['ENTRY_SET_NOT_ATTESTED']
+        elif not (isinstance(att, dict) and att.get('entry_set_closed') is True and att.get('inventory_sha256') == d):
+            blockers['*'] = ['ENTRY_SET_NOT_CLOSED']
     for name, row in sorted(inventory['entries'].items()):
         r = classify_entry(row)
         if r:
@@ -789,7 +896,7 @@ def job(a):
     # Every path is bound to the fixture root of --backups before the first read or write of any of them.
     box = Box(a.backups)
     backups = box.at(a.backups)
-    log, registry_path = box.at(a.log), box.at(a.registry)
+    log = box.at(a.log)
     ready = box.at(a.ready) if a.ready else None
     name = plain_name(a.name, 'PATH_NAME')
     event = lambda e: (json.dumps({'job': name, 'event': e, 't': time.monotonic_ns()}) + '\n').encode()
@@ -810,11 +917,7 @@ def job(a):
         finally:
             os.close(fd)
         return
-    try:
-        registry = json.loads(box.read(registry_path, 'REGISTRY_UNREADABLE'))
-    except ValueError:
-        raise Refused('REGISTRY_UNREADABLE')
-    lock = GlobalDeployLock(backups, registry, name).__enter__()
+    lock = GlobalDeployLock(backups, name).__enter__()  # reads the current registry itself, under the lock
     try:
         lock.begin()  # first write: the host operation record
         if a.crash == 'started':
@@ -838,7 +941,7 @@ def job(a):
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument('action', choices=['job'])
-    for k in ('backups', 'registry', 'name', 'log'):
+    for k in ('backups', 'name', 'log'):
         p.add_argument('--' + k, required=True)
     p.add_argument('--mode', choices=['global', 'legacy'], default='global')
     p.add_argument('--hold', type=float, default=0.0)

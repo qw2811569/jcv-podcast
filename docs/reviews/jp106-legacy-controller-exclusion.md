@@ -69,13 +69,19 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
 
 規則：
 - deploy-backups 裡沒登錄的名稱，一律拒絕（`UNKNOWN_ENTRY`，`test_06`）。
-- 呼叫者本身也要是登錄內的 `RETAINED_GLOBAL_LOCK`。沒登錄、或屬其他類別的呼叫者，在取鎖前就拒絕（`CALLER_NOT_RETAINED`，`test_20`）。
+- **只有一份目前登錄。** 位置固定在 `<fixture root>/registry.json`，由呼叫者無法指定。每個持鎖者（包括 fence 與切換）都在取得全域鎖之後才讀這份登錄，並驗證它有回執，呼叫者無法沿用手上的舊登錄（`test_54`）。登錄檔只能有 `entries` 一個欄位，登錄不能自行指定回執的位置（`REGISTRY_INVALID`，`test_36`）。
+- 呼叫者本身也要是登錄內的 `RETAINED_GLOBAL_LOCK`。沒登錄、或屬其他類別的呼叫者，在寫入任何東西前就拒絕並釋放鎖（`CALLER_NOT_RETAINED`，`test_20`）。
 - 登錄要有 owner 的唯讀回執，宣告「已涵蓋全部入口」，才算封閉。
   - 回執的位置不由登錄指定：模型只在信任錨點 `<fixture root>/trusted/` 下，依登錄內容的 SHA256 去找 `registry-<digest>.json`。登錄裡另寫的回執路徑一律忽略。
   - 錨點目錄與回執檔都必須符合三件事：不是 symlink；group 與 other 都不可寫；owner 是受信任的 uid（正式機為 root）。否則報 `TRUST_ANCHOR_TYPE` 或 `TRUST_ANCHOR_UNTRUSTED`。
   - 登錄在回執之後被改過，digest 就找不到對應的回執，報 `ENTRY_SET_NOT_ATTESTED`。回執沒宣告封閉，報 `ENTRY_SET_NOT_CLOSED`。
   - 驗收：`test_20`、`test_36`、`test_37`。
-- classifier 同樣不看自由文字的來源欄位。封閉回執要另外傳入，且須包含 `entry_set_closed: true` 與這份盤點的 `inventory_sha256`；回執對的是別份盤點，報 `ENTRY_SET_ATTESTATION_MISMATCH`（`test_02`、`test_15`、`test_18`）。
+- classifier 也不接受呼叫者交來的封閉聲明。它到 fixture 的信任錨點，依盤點 digest 找 `inventory-<digest>.json`：
+  - 沒給錨點，報 `ENTRY_SET_NOT_CLOSED`
+  - 錨點裡沒有對應的回執，報 `ENTRY_SET_NOT_ATTESTED`
+  - 回執沒宣告封閉，報 `ENTRY_SET_NOT_CLOSED`
+
+  見 `test_02`、`test_15`、`test_18`。
 - 呼叫者身分綁定實際執行的檔案，不接受呼叫者自報的路徑。保留入口在登錄裡要記下 `entry_path` 與 `controller_sha256`。取鎖時，正在執行的檔案（模組本身的 `__file__`）必須同時符合：
   - 就是 `entry_path`（否則 `CALLER_ENTRY_MISMATCH`）
   - 是一般檔，且有執行權限（否則 `CALLER_ENTRY_UNUSABLE`）
@@ -91,8 +97,10 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
 **單一 I/O 層。** 模型所有的檔案系統存取都經過 `Box`。`Box` 綁定一個 fixture 根目錄，規則如下：
 - 每條路徑的上層目錄先解析，落在根目錄外就拒絕。
 - 最後一層一律不跟隨，使用 `O_NOFOLLOW` 或 lstat。
+- 每次開檔讀寫，包括讀檔、log 追加、ready、鎖檔、還原複製，開啟後都用 fstat 確認是一般檔，且 nlink 為 1。有 hardlink 就拒絕（`… LINKED`），因為同一個 inode 可能也在 fixture 外（`test_51`、`test_52`）。
 - 暫存檔以 `O_EXCL` 建立。
-- 鎖檔開啟時不跟隨 link。
+- 走訪只從真正的目錄開始。起點是 link 時記為錯誤，不會走進它指向的地方（`test_51`）。
+- 還原複製也經由 `Box` 逐一開檔，不用 `shutil`。
 
 唯一的例外是 `_fdinfo`，只讀核心的 `/proc/self/fdinfo`。`test_45` 會解析模型原始碼：`Box`、`fixture_root`、`_fdinfo` 以外，若還有任何檔案 I/O 呼叫，測試就失敗。這項檢查附有反例對照，確認掃描器看得到 `open`、`.open`、`os.write`、`resolve`、`islink` 這類旁路。legacy 路徑也一樣：模型裡的舊入口先經同一個 `Box` 開鎖，鎖檔若是 link，在開啟前拒絕（`LEGACY_LOCK_PATH`，`test_47`）。
 
@@ -109,7 +117,7 @@ fixture 邊界分兩層：
    - Linux（部署目標）：讀 `/proc/self/fdinfo/<fd>`。核心只列出這個 description 自己持有的鎖，所以必須看到 `FLOCK … WRITE`。看不到時，另開一個描述符探測：
      - 鎖沒人持有，報 `LOCK_NOT_HELD free`
      - 鎖在別人手上，報 `LOCK_NOT_HELD other`
-   - 其他平台沒有 fdinfo，只能證明「有人持有」（探測取不到鎖），一樣不會重新取鎖。這只用於本機開發；Linux 專屬的兩項測試在 macOS 上會略過。
+   - 讀不到 fdinfo 時（例如沒有 `/proc` 或其他平台），無法證明持鎖的是自己的 description，一律拒絕，報 `LOCK_OWNERSHIP_UNPROVEN`。拒絕後鎖已釋放，也沒有寫入（`test_53`，所有平台都跑）。所以凡是會取全域鎖的測試，只在 Linux 上跑（CI 與 linux-test）；在 macOS 上會略過。
 
    以下情況都在寫入前停下：
    - fd 已關（`LOCK_NOT_HELD closed`，`test_22`）
@@ -149,7 +157,14 @@ fixture 邊界分兩層：
    - 原路徑已不存在
    - 封存內容與搬動前的 manifest 逐項相同
    - 副本位置清單寫在退役紀錄裡，由 owner 對整份紀錄做回執：信任錨點下的 `retirement-<紀錄 digest>.json`，內含 `copy_inventory_complete: true`。模型只掃這份經回執的清單，不接受呼叫者另給的清單；`verify_retirement` 已沒有這個參數。清單被刪短，digest 就對不上，報 `RETIREMENT_NOT_ATTESTED`。回執沒宣告完整，報 `RETIREMENT_ATTESTATION_INCOMPLETE`（`test_48`）。
-   - 清單裡每個位置都必須存在且實際掃過，其中沒有任何與已知控制器同 SHA 的一般檔。不看執行位元，因為 `python3 controller.py` 不需要執行位元也能跑
+   - 清單裡每個位置都必須是真正的目錄，且實際掃過，其中沒有任何與已知控制器同 SHA 的一般檔。不看執行位元，因為 `python3 controller.py` 不需要執行位元也能跑。
+   - 以下情況都看不到裡面是否藏有控制器，所以維持未驗（`test_55`、`test_56`）：
+     - 副本位置裡的 symlink（`COPY_SCAN_LINK_UNVERIFIED`）
+     - 壓縮檔或封包，例如 gzip、zip、tar、xz、bz2、zstd、7z（`COPY_SCAN_PACKAGE_UNVERIFIED`）
+     - 非一般檔（`COPY_SCAN_TYPE_UNVERIFIED`）
+     - 無法列舉的子目錄（`COPY_SCAN_UNREADABLE`）
+     - 起點本身就是 link（`COPY_ROOT_UNREADABLE`）
+   - `manifest()` 會記錄無法列舉的子樹與讀不到的檔案，因此空目錄與列不出內容的目錄不會被當成同一件事。封存端報 `ARCHIVE_UNLISTABLE`，還原端報 `RESTORE_UNLISTABLE`。搬動前的 manifest 只要有缺漏，就不會開始搬（`PRE_MOVE_MANIFEST_DRIFT`）。
    - 控制器身分從搬動前的 manifest 取得：用 `controller_paths` 指到 manifest 裡的檔案，其 SHA 必須與宣告的控制器 SHA 完全相同（否則 `CONTROLLER_IDENTITY_MISMATCH`，`test_40`）
    - 還原到空的 fixture 目錄後，manifest 相同
 
@@ -187,15 +202,15 @@ fixture 邊界分兩層：
 
 | 項目 | 離線（本票，fixture） | 實機（另案，需核准） |
 |---|---|---|
-| 單一 I/O 層：模型 I/O 都經 `Box`，受 fixture 邊界限制，不跟隨 link（含 legacy 開鎖） | `test_11`、`19`、`32`～`36`、`44`、`45`、`47` PASS | — |
-| 回執只從信任錨點依 digest 取得；呼叫者就是實際執行、已登錄、可執行的入口 | `test_20`、`21`、`36`、`37` PASS | 錨點由 root 持有，回執由 owner 簽出 |
-| 由自己的 description 持鎖，檢查不重新取鎖；收尾後不再接受寫入 | `test_22`、`23`、`38`、`39`、`46` PASS（`38`、`46` 只在 Linux 跑） | — |
+| 單一 I/O 層：模型 I/O 都經 `Box`，受 fixture 邊界限制，不跟隨 link、不開 hardlink、不從 link 起點走訪（含 legacy 開鎖） | `test_11`、`19`、`32`～`36`、`44`、`45`、`47`、`51`、`52` PASS | — |
+| 目前登錄只有一份，在鎖內讀取；回執只從信任錨點依 digest 取得；呼叫者就是實際執行、已登錄、可執行的入口 | `test_20`、`21`、`36`、`37`、`54` PASS | 錨點由 root 持有，回執由 owner 簽出 |
+| 由自己的 description 持鎖，檢查不重新取鎖，無法證明就拒絕；收尾後不再接受寫入 | `test_22`、`23`、`38`、`39`、`46`、`53` PASS | — |
 | 兩個正常工作不重疊 | `test_03` PASS | 只在核准的窗口內，用無寫入的探針核鎖忙。不在正式機跑雙寫 |
 | 鎖忙、鎖不可用、未知入口都在寫入前拒絕 | `test_03`、`05`、`06` PASS | preflight 唯讀列出登錄差異 |
 | 持鎖中斷後，未收尾就不放行 | `test_07`、`08`、`24`、`25` PASS | 讀回各保留入口的 state 終態 |
 | 不提前釋放 | `test_04` PASS | — |
 | 鎖被換掉後停下 | `test_09` PASS | 讀回鎖檔 inode，與佈建紀錄比對 |
-| 退役的保全與還原；副本清單綁定經回執的紀錄；缺證時維持未驗 | `test_12`～`14`、`26`、`40`、`48` PASS | 每批讀回原路徑、容器、manifest 與還原對照 |
+| 退役的保全與還原；副本清單綁定經回執的紀錄；遇到 link、封包或無法列舉的子樹時維持未驗 | `test_12`～`14`、`26`、`40`、`48`、`55`、`56` PASS | 每批讀回原路徑、容器、manifest 與還原對照 |
 | 封存、切換、回退都在 fence 內進行；切換後同一入口可正常執行；回退沒證回原狀就不寫終態 | `test_27`～`31`、`41`～`43`、`49`、`50` PASS | 每批的 fence 由具權限的 owner 持有 |
 | 舊入口不受新版約束（缺口重現） | `test_01`、`02` PASS | — |
 | 證據分類 | `test_15`～`18` PASS。以 09:14 回執為輸入，判 NO-GO，共 20 項加集合未封閉 | 補件回來後重跑 classifier |
@@ -227,8 +242,10 @@ fixture 邊界分兩層：
     - 下一份登錄沒有回執
     - 下一份登錄的 SHA 不是新位元組的 SHA（`SWITCH_REGISTRY_MISMATCH`）
     - 下一份登錄改到其他入口（`SWITCH_SCOPE`）
-  - 寫紀錄後，以原 mode 寫入新位元組，並存入下一份登錄。接著用同一套 `check_identity` 驗證同一個入口在新登錄下仍可用：路徑相同、是一般檔、可執行、SHA 相符。全部通過才寫 `DONE`。
-  - `test_43`：切換期間，舊入口與保留入口都起不來。切換後，同一個入口檔照正常流程跑完一筆工作。
+  - 切換前，先在 fence 內重讀目前登錄。它必須仍是 fence 取鎖時讀到的那份，否則報 `REGISTRY_DRIFT`（`test_49`）。
+  - 下一份登錄要整份比對：只允許這個入口的 SHA 改變，其他欄位不能多也不能少，否則報 `SWITCH_SCOPE` 或 `REGISTRY_INVALID`。
+  - 寫紀錄後，以原 mode 寫入新位元組，並把下一份登錄寫到固定位置。接著呼叫下一筆工作啟動時會用的同一組函式：`load_current_registry()` 必須讀回整份已回執的下一份登錄，`check_identity()` 必須接受同一個入口。全部通過才寫 `DONE`。
+  - `test_43`：切換期間，舊入口與保留入口都起不來。切換後，測試端沒有改寫登錄或回執（前後比對 bytes 與錨點清單），同一個入口直接用切換交出的登錄，照正常流程跑完一筆工作；沒有被切換的 B 也照常啟動。
   - 核對失敗或拋錯時（例如新檔失去執行權限），在同一個 fence 內寫回舊位元組、舊 mode 與舊登錄。三者都確認回到原狀、入口重新可用，才寫 `ROLLED_BACK`；否則寫非終態的 `ROLLBACK_FAILED`（`test_50`）。
   - 切換完成後，fence 手上的登錄已經過時，必須釋放 fence，再用新登錄作業。
 
@@ -267,7 +284,7 @@ fixture 邊界分兩層：
 
 ## 8. 本票驗證
 
-- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：50 項。Linux 全數 PASS；macOS 48 PASS，2 項略過（`test_38`、`test_46` 需要 `/proc/self/fdinfo`）。
+- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：56 項。Linux 全數 PASS。macOS 17 項 PASS，39 項略過，因為會取全域鎖的測試需要 fdinfo；`test_53` 在 macOS 上也驗證無法證明持鎖時會拒絕。
 - 第 1 輪退修（`b47293c0`，1 blocker、4 major）的對應：
   - fixture 邊界：§3.2 開頭，`test_11`、`19`
   - 呼叫者與封閉集合：§3.1，`test_20`、`21`
@@ -286,9 +303,15 @@ fixture 邊界分兩層：
   - 檢查不重新取鎖、收尾後禁止寫入：§3.2 第 3、4 項，`test_38`、`39`、`46`
   - 副本清單綁定經回執的退役紀錄：§3.3 第 4 項，`test_48`
   - 切換保留 mode、驗證入口可用、更新登錄並驗證正常流程，回退三項都要回到原狀：§6，`test_43`、`49`、`50`
+- 第 4 輪退修（`9fd4e1a0`，1 blocker、4 major）的對應：
+  - `Box` 封住走訪起點 link 與 hardlink，還原複製也走 `Box`：§3.2 開頭，`test_51`、`52`、`45`
+  - 目前登錄固定位置並在鎖內讀取；classifier 回執只從錨點取得：§3.1，`test_54`、`36`、`18`、`02`
+  - 讀不到 fdinfo 就拒絕：§3.2 第 3 項，`test_53`
+  - 副本走訪遇到 link、封包、無法列舉的子樹時維持未驗；manifest 記錄缺漏：§3.3 第 4 項，`test_55`、`56`
+  - 切換整份比對登錄，並證明切換交出的登錄可直接使用：§6，`test_43`、`49`
 - 殘餘限制：
   - fixture 只能用自己的 uid 模擬受信任 uid。正式機上，錨點必須由 root 持有，回執由 owner 簽出，這點本票驗不到。
-  - 非 Linux 平台無法逐一證明是哪個 description 持鎖。
+  - 非 Linux 平台無法證明是哪個 description 持鎖，因此一律拒絕；模型在那些平台上只能做不需要鎖的部分。
   - `Box` 的上層目錄檢查與實際開檔之間，仍有 TOCTOU 空窗。fixture 由單一使用者控制，不作為對抗性隔離的證明。
-- 10:44 的唯讀補件（`prod-requests/done-jcv-podcast-jp106-legacy-entry-readonly.md`）本輪沒有併入 §1 表格，因為不在窄修範圍。12:44 補件尚未收到。入口全集仍未驗。
+- 10:44／12:44 的唯讀補件（`prod-requests/done-jcv-podcast-jp106-legacy-entry-readonly.md`）沒有併入 §1 表格，因為不在窄修範圍。12:44 只補齊了讀取缺口，`codex47-2727450` 是留存的 PID 型舊鎖。入口全集、操作授權、SAT 依賴與跨入口互斥仍未驗。
 - 沒驗的：任何正式機行為、SAT 與 codex 原碼（不在 Git）、#196 最新 head 的行為（只讀 `4eedd5ee`）、root 權限下的容器實效（fixture 用同一 uid 模擬 `container_uid`）。
