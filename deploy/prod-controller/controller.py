@@ -15,9 +15,11 @@ ATTEMPT = 'p3-120da3cd-v9r2'
 # each must still be in exactly this terminal state, its command lock is held (no create, no write) for every
 # command and its whole tree must not change while this attempt runs.
 PRIOR_ATTEMPTS = {'p3-120da3cd-v9':{'status':'ROLLBACK_FAILED','seal_sha256':'88d2ddaca5438c8eb2050e0112f9d0d023191fd604e93b9aec2ce51d086db09e'}}
-# Any other attempt found there must have ended in one of these; anything else needs the owner.
-PEER_TERMINAL = ('DEPLOYED_VERIFIED','ROLLED_BACK','RESUMED_UNCHANGED')
 POLICY = 'runtime-external-inputs.json'
+# JP-105 r1: timer fields a release (or any) tick changes; compared between preflight and the moment before stopping.
+TICK_KEYS = ('ActiveState','NextElapseUSecRealtime','LastTriggerUSec','TimersMonotonic','TimersCalendar')
+# Forward actions run only inside one `session` process that holds every lock from backup to resume or rollback end.
+SESSION_ACTIONS = ('backup','quiesce','install','verify','resume')
 BASE = '2f7dde62532a54758a7dd4c31fc6d61fd06f42a7'
 BASE_MANIFEST = 'ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4'
 BASE_CONFIG = '5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5'
@@ -47,7 +49,7 @@ IDENTITY = {'instance/name':'jcv-dev','instance/id':'6713727124463636319','proje
 LANES = ['recording-preflight','postclose','release','biaotai-preview','mainline-deadline']
 PINS = ['PODCAST_VM_MANIFEST_SHA256','PODCAST_VM_CONFIG_SHA256']
 PHASES = {'BACKED_UP','DRAINING','DRAINED','INSTALLING','INSTALLED','VERIFIED','RESUMING','DEPLOYED_VERIFIED','ROLLBACK_DRAINING','ROLLBACK_READY','RESTORING','ROLLED_BACK','ROLLBACK_FAILED','STOPPED','RESUMING_UNCHANGED','RESUMED_UNCHANGED'}
-PROPS = 'Id,LoadState,ActiveState,SubState,UnitFileState,FragmentPath,DropInPaths,MainPID,ControlPID,Triggers,NextElapseUSecRealtime,TimersCalendar,TimersMonotonic'
+PROPS = 'Id,LoadState,ActiveState,SubState,UnitFileState,FragmentPath,DropInPaths,MainPID,ControlPID,Triggers,NextElapseUSecRealtime,TimersCalendar,TimersMonotonic,LastTriggerUSec'
 
 
 def need(value, reason):
@@ -208,25 +210,52 @@ def tree_fingerprint(top):
             out[rel]=row
     return out
 
-@contextlib.contextmanager
-def peer_locks(b):
-    """JP-105: a different attempt ID never means a different lock domain. Hold every other attempt's existing
-    command lock for this whole command (opened read-only: no create, no byte written) and refuse while any
-    other controller.py process exists, so no older controller can run or write its state meanwhile."""
-    d=b.backup.parent;fds=[]
-    try:
+def sealed_packages(b):
+    """JP-105 r1: every controller package on the host's package locations and every copy kept in deploy-backups must
+    belong to this attempt or a sealed prior attempt, whose locks this process holds. An unsealed controller would not
+    follow the same lock, so it is refused rather than watched."""
+    found=[]
+    seals=[x for top in b.package_roots() for x in sorted(P(top).glob('*/controller/seal.json'))]+sorted(b.backup.parent.glob('*/seal.json'))
+    for top in b.package_roots():
+        for code in sorted(P(top).glob('*/controller/controller.py')):need((code.parent/'seal.json').is_file(),'UNSEALED_CONTROLLER_PACKAGE '+str(code.parent))
+    for seal in seals:
+        try:attempt=load(seal).get('attempt')
+        except (OSError,ValueError):attempt=None
+        need(attempt==ATTEMPT or attempt in PRIOR_ATTEMPTS,'UNSEALED_CONTROLLER_PACKAGE '+str(seal.parent))
+        found.append([str(seal),attempt])
+    return found
+
+class PeerLocks:
+    """JP-105: a different attempt ID never means a different lock domain. Every other attempt's existing command lock
+    is held (opened read-only: no create, no byte written) for as long as this object lives; acquire() is repeated at
+    each recovery check so a lock file created later is taken too. Any other controller.py process or an unsealed
+    controller package refuses."""
+    def __init__(self,b):self.b=b;self.fds={}
+    def acquire(self):
+        d=self.b.backup.parent
         names=sorted(x for x in os.listdir(d) if x.endswith('.command.lock') and x!=ATTEMPT+'.command.lock')
         for prior in PRIOR_ATTEMPTS:need(prior+'.command.lock' in names,'PRIOR_LOCK_MISSING '+prior)
         for name in names:
             p=d/name;st=p.lstat();need(stat.S_ISREG(st.st_mode),'PEER_LOCK_TYPE '+name)
-            fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW);fds.append(fd)
+            if name in self.fds:
+                need(os.fstat(self.fds[name]).st_ino==st.st_ino,'PEER_LOCK_CHANGED '+name);continue
+            fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW)
             try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            except BlockingIOError:raise RuntimeError('PEER_ATTEMPT_LOCK_HELD '+name)
+            except BlockingIOError:os.close(fd);raise RuntimeError('PEER_ATTEMPT_LOCK_HELD '+name)
+            self.fds[name]=fd
             need(os.fstat(fd).st_ino==st.st_ino==p.lstat().st_ino,'PEER_LOCK_CHANGED '+name)
-        live=b.controllers();need(not live,'CONTROLLER_PROCESS_PRESENT '+' '.join(map(str,live)))
-        yield names
-    finally:
-        for fd in fds:os.close(fd)
+        live=self.b.controllers();need(not live,'CONTROLLER_PROCESS_PRESENT '+' '.join(map(str,live)))
+        sealed_packages(self.b)
+        return names
+    def close(self):
+        for fd in self.fds.values():os.close(fd)
+        self.fds={}
+
+@contextlib.contextmanager
+def peer_locks(b):
+    holder=PeerLocks(b)
+    try:holder.acquire();yield holder
+    finally:holder.close()
 
 def controller_processes():
     """JP-105: every other python process running a controller.py (any package, any attempt)."""
@@ -321,6 +350,13 @@ class Native:
         return {'status':'LIVE' if alive else 'DEAD_OR_REUSED','pid':int(raw),'inode':st.st_ino}
     def holders(self): return holder_processes()
     def controllers(self): return controller_processes()
+    def package_roots(self): return [self.home/'.local/share']
+    def jobs(self):return [x for x in self.ctl('list-jobs','--no-legend','--plain','--no-pager').splitlines() if 'jcv-podcast' in x]
+    def now(self):
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo('Asia/Taipei'))
+    def sleep(self,seconds):time.sleep(seconds)
+    session_only=True
     def verify(self,expected):
         receipts={}
         for lane in LANES:
@@ -333,7 +369,7 @@ class Native:
 
 class Controller:
     def __init__(self,b):
-        self.b=b;self.seal=load(HERE/'seal.json');self.s=None;self.write_rows=[]
+        self.b=b;self.seal=load(HERE/'seal.json');self.s=None;self.write_rows=[];self.peers=None;self.recovery=False
         need(self.seal['attempt']==ATTEMPT and self.seal['target']==TARGET and self.seal.get('new_files')==list(NEW_FILES) and self.seal.get('prior_attempts')==PRIOR_ATTEMPTS,'SEAL_IDENTITY')
         for rel,h in self.seal['artifacts'].items():need(digest(safe(HERE/rel))==h,'PACKAGE_DRIFT '+rel)
         self.statefile=b.backup/'state.json'
@@ -345,7 +381,14 @@ class Controller:
         need(name in PHASES,'UNKNOWN_PHASE');self.s['status']=name;self.save()
     def save(self):
         self.s['updated_at']=datetime.datetime.now(datetime.timezone.utc).isoformat();atomic(self.statefile,raw_json(self.s))
-    def public(self):return {k:self.s[k] for k in ('attempt','target','status','updated_at','error') if k in self.s}
+    def public(self):
+        out={k:self.s[k] for k in ('attempt','target','status','updated_at','error') if k in self.s}
+        if self.s.get('peer_drift'):out['peer_drift']=len(self.s['peer_drift'])
+        return out
+    def exclusion(self):
+        """JP-105 r1: prove again, now, that no other controller can run: all command locks held, no controller process, no unsealed package."""
+        if self.peers:return self.peers.acquire()
+        with peer_locks(self.b) as held:return held.acquire()
     def pin_paths(self):return [self.b.units/'jcv-podcast@.service.d/runtime-pin.conf',self.b.conf/'drive-receive-pins.env']
     def expected(self,manifest):return dict(zip(PINS,[manifest,digest(self.b.root/'.podcast-local.json')]))
     def head(self):return self.b.run(['git','-C',self.b.root,'rev-parse','HEAD']).strip()
@@ -382,18 +425,16 @@ class Controller:
             if name in (ATTEMPT,ATTEMPT+'.command.lock') or name.startswith('.'+ATTEMPT+'.'):continue
             p=d/name;st=p.lstat()
             if name.endswith('.command.lock'):
+                need(name[:-len('.command.lock')] in PRIOR_ATTEMPTS,'UNSEALED_ATTEMPT_LOCK '+name)
                 need(stat.S_ISREG(st.st_mode),'PEER_LOCK_TYPE '+name)
                 out[name]={'kind':'lock','ino':st.st_ino,'size':st.st_size,'mode':stat.S_IMODE(st.st_mode),'uid':st.st_uid,'gid':st.st_gid};continue
             need(stat.S_ISDIR(st.st_mode),'UNKNOWN_DEPLOY_BACKUP_ENTRY '+name)
+            # JP-105 r1: only sealed prior attempts; an unknown attempt has no proven lock discipline.
+            need(name in PRIOR_ATTEMPTS,'UNSEALED_ATTEMPT_PRESENT '+name)
             statefile=p/'state.json';need(statefile.is_file() and not statefile.is_symlink(),'PEER_STATE_MISSING '+name)
-            s=load(statefile)
-            if name in PRIOR_ATTEMPTS:
-                want=PRIOR_ATTEMPTS[name]
-                need(s.get('attempt')==name and s.get('status')==want['status'] and s.get('seal_sha256')==want['seal_sha256'],'PRIOR_ATTEMPT_STATE '+name)
-                out[name]={'kind':'prior','status':s['status'],'tree':tree_fingerprint(p)}
-            else:
-                need(s.get('attempt')==name and s.get('status') in PEER_TERMINAL,'PEER_ATTEMPT_NOT_TERMINAL '+name)
-                out[name]={'kind':'peer','status':s['status'],'state_sha256':digest(statefile)}
+            s=load(statefile);want=PRIOR_ATTEMPTS[name]
+            need(s.get('attempt')==name and s.get('status')==want['status'] and s.get('seal_sha256')==want['seal_sha256'],'PRIOR_ATTEMPT_STATE '+name)
+            out[name]={'kind':'prior','status':s['status'],'tree':tree_fingerprint(p)}
         for prior in PRIOR_ATTEMPTS:need(out.get(prior,{}).get('kind')=='prior','PRIOR_ATTEMPT_MISSING '+prior)
         return out
     def baseline(self):
@@ -462,9 +503,11 @@ class Controller:
         return safe(path).open('r+')
     def read_inventory(self):
         """Union of before/target closure, protected data, snapshot and recovery reads."""
-        rows={};dirs=[];gate={};state=[];extra=[]
+        rows={};dirs=[];gate={};state=[];extra=[];state_paths=set()
         def probe(p,follow=True):
             p=P(p);key=str(p)
+            # JP-105 r1: the nine runtime receipts are lstat-checked first and never opened or followed here.
+            if p in state_paths:return rows[key]['readable']
             if key not in rows:rows[key]=readable(p) if follow or not p.is_symlink() else link_row(p)
             elif follow and rows[key].get('kind')=='symlink' and 'followed' not in rows[key]:
                 # JP-70: a later phase really reads through this link (closure): the target must be readable too.
@@ -487,6 +530,12 @@ class Controller:
         dirs+=self.write_dirs(package,new);self.write_rows=dirs  # main keeps these if a later step fails another way
         # JP-75: an unwritable directory alone waits for the read checks below, so one run lists both kinds.
         if any(not x['readable'] for x in rows.values()):raise PreflightBlocked(report())
+        # JP-105 r1: type gate before anything (protected walk, closure resolver) could read through one of them.
+        state.extend(runtime_state_rows(self.b.root))
+        for x in state:
+            if x['ok']:state_paths.add(P(x['path']));rows[x['path']]={'path':x['path'],'kind':'runtime_state:'+x['kind'],'follow':False,'readable':True}
+        extra.extend({'path':x['path'],'error':x['error'],'readable':False} for x in state if not x['ok'])
+        if extra:raise PreflightBlocked(report())
         paths={self.b.root/r['path'] for r in before['files']}|{self.b.root/x for x in package if self.b.root/x not in new}
         unit_paths=self.unit_files();protected=self.protected_paths();paths|=protected|unit_paths
         for props in self.b.snapshot().values():
@@ -518,8 +567,8 @@ class Controller:
             # JP-105: the same verdict verify/restore will reach on this live root, decided before anything stops.
             gate[label]={'missing':result['missing'],'unresolved_code':result['unresolved_code'],'unshipped':sorted(set(result['files'])-seeds)}
             extra.extend({'path':label+' '+k,'error':'CLOSURE_'+k.upper(),'items':v,'readable':False} for k,v in gate[label].items() if v)
-        state.extend(runtime_state_rows(self.b.root))
-        extra.extend({'path':x['path'],'error':x['error'],'readable':False} for x in state if not x['ok'])
+        # Unchanged since the type gate (lstat again, still not followed).
+        need(runtime_state_rows(self.b.root)==state,'RUNTIME_STATE_CHANGED_DURING_PREFLIGHT')
         if report()['blocked_paths']:raise PreflightBlocked(report())
         return report()
     def preflight(self):
@@ -564,10 +613,33 @@ class Controller:
             if installed and name in self.s['planned']:allowed.append(self.s['planned'][name]['record'])
             need(record(name) in allowed,'EXTERNAL_DRIFT '+name)
             if 'blob' in row:need(digest(self.b.backup/'files'/row['blob'])==row['sha256'],'BACKUP_BLOB_DRIFT')
-        need(self.peer_attempts()==self.s['before']['peer_attempts'],'PEER_ATTEMPT_DRIFT')
+        self.peer_check()
         need(self.head()==self.s['before']['head'],'GIT_HEAD_CHANGED')
         now=self.b.snapshot();need(self.unit_contract(now)==self.unit_contract(self.s['before']['units']),'UNIT_CONTRACT_CHANGED')
         need(self.unit_files()=={P(x) for x in self.s['before']['unit_files'] if P(x).is_relative_to(self.b.units)},'UNIT_PATH_SET_CHANGED')
+    def peer_check(self):
+        """JP-105 r1: history changed is evidence, not a writer. Forward phases refuse. A return to BASE (restore,
+        resume-unchanged, status) records it and continues only after exclusion is proven again at this moment; any
+        tree, unit or protected drift is still checked by the CAS around it."""
+        try:now,reason=self.peer_attempts(),'PEER_ATTEMPT_DRIFT'
+        except RuntimeError as e:now,reason=None,str(e)
+        before=self.s['before']['peer_attempts']
+        if now==before:return
+        if not self.recovery:raise RuntimeError(reason)
+        self.exclusion()
+        changed=sorted(k for k in set(before)|set(now or {}) if (now or {}).get(k)!=before.get(k)) if now is not None else []
+        row={'reason':reason,'changed':changed}
+        log=self.s.setdefault('peer_drift',[])
+        if not log or {k:log[-1].get(k) for k in row}!=row:log.append({**row,'status':self.s['status'],'at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+    def pre_quiesce(self):
+        """JP-105 r1: the last check before any timer stops: no tick since the preflight receipt (also covers the backup
+        writing time after its own drift check), no queued job, nothing running."""
+        need(self.s['status']=='BACKED_UP','PHASE_QUIESCE');snap=self.b.snapshot()
+        for n,v in self.s['before']['units'].items():
+            if n.endswith('.timer'):need(all(snap.get(n,{}).get(k)==v.get(k) for k in TICK_KEYS),'TIMER_TICK_SINCE_PREFLIGHT '+n)
+        jobs=self.b.jobs();need(not jobs,'JOBS_QUEUED '+str(len(jobs)))
+        obs=self.observation();need(obs['idle'],'BUSY_BEFORE_QUIESCE')
+        return {'jobs':0,'idle':True}
     def stopped(self):
         snap=self.b.snapshot();need(all(v.get('ActiveState')=='inactive' for n,v in snap.items() if n.endswith('.timer')),'TIMER_NOT_STOPPED')
     def observation(self):
@@ -719,6 +791,7 @@ class Controller:
         need(self.s['active_timers']==timers,'UNCHANGED_TIMER_SET_DRIFT')
         return proof
     def status(self):
+        self.recovery=True
         result=self.public();result['install_started']=self.s['install_started']
         try:
             with self.advisory():proof=self.unchanged()
@@ -726,12 +799,14 @@ class Controller:
         except Exception as e:result['resume_unchanged']={'allowed':False,'reason':str(e)}
         return result
     def resume_unchanged(self):
+        self.recovery=True
         with self.advisory():
             proof=self.unchanged()
             if self.s.get('restore_wrote'):
                 # JP-77: rollback put files back or failed at its barrier, so that barrier still holds: no timer start before every entrypoint verifies.
                 expected=self.structural(restored=True);self.s['rollback_checks']={'closure':self.closure('resume-unchanged'),'verify_only':self.b.verify(expected)}
                 proof=self.unchanged()
+            else:self.s['unchanged_checks']={'closure':self.closure('resume-unchanged')}  # JP-105 r1: closure and receipt types before any start
             if proof:self.s['unchanged_proof']=proof
             self.s['resume_unchanged_from']=self.s['status'];self.s['resume_unchanged_started']=True;self.s['unchanged_verified_at']=time.time();self.phase('RESUMING_UNCHANGED')
         # Release producer locks before timers can fire; no source write or retry.
@@ -739,7 +814,9 @@ class Controller:
     def resume(self):
         need(self.s['status']=='VERIFIED','VERIFY_BEFORE_RESUME')
         with self.advisory():
-            self.stopped();need(self.observation()['idle'],'RESUME_BUSY');self.structural();self.phase('RESUMING')
+            self.stopped();need(self.observation()['idle'],'RESUME_BUSY');self.structural()
+            # JP-105 r1: .tmp/.cache receipts are outside the protected snapshot; closure and types again right before start.
+            self.s['resume_checks']={'closure':self.closure('resume')};self.structural();self.phase('RESUMING')
         # Locks must be released before starting timers, which may fire immediately.
         self.safe_resume();return self.public()
     def rollback(self):
@@ -761,7 +838,7 @@ class Controller:
         """JP-77: saved before rollback changes a path, or when it reaches its barrier: a later resume-unchanged must pass that barrier too."""
         if not self.s.get('restore_wrote'):self.s['restore_wrote']=True;self.save()
     def restore(self):
-        need(self.s['status']=='ROLLBACK_READY','PHASE_RESTORE')
+        need(self.s['status']=='ROLLBACK_READY','PHASE_RESTORE');self.recovery=True
         with self.advisory():
             self.stopped();need(self.observation()['idle'],'RESTORE_BUSY')
             for name in self.s.get('new_files',[]):self.created_unchanged(name)
@@ -787,45 +864,98 @@ class Controller:
             self.s['rollback_checks']={'closure':self.closure('restore'),'verify_only':self.b.verify(expected)}
             self.structural(restored=True);self.stopped();self.s['restore_verified_at']=time.time();self.save()
         self.safe_resume(restored=True);return self.public()
+    def record_error(self,action,e,began,label=None):
+        """Same bookkeeping for a CLI action and a session step; always called while this process holds every lock."""
+        if action=='install' and self.s['status']=='DRAINED' and self.s.get('install_attempted') and self.s.get('install_started') is False:
+            self.s['install_failed_before_write']=True
+        # JP-77: only the process that itself went DRAINED -> INSTALLING and then failed; a refused second install never counts.
+        if action=='install' and began=='DRAINED' and self.s['status']=='INSTALLING':self.s['install_failed_after_start']=True
+        self.s.setdefault('error_history',[]).append({'action':label or action,'reason':str(e),'at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+        self.s['error']=str(e)
+        # JP-77: a refused resume-unchanged never ends a rollback that can still continue (observe/restore).
+        if self.s['status'] in ('RESTORING','ROLLBACK_READY','ROLLBACK_DRAINING') and action!='resume-unchanged':self.phase('ROLLBACK_FAILED')
+        else:self.save()
+    def seconds_to(self,hhmmss):
+        need(isinstance(hhmmss,str) and re.fullmatch(r'([01][0-9]|2[0-3])[0-5][0-9][0-5][0-9]',hhmmss),'GATE_TIME_FORMAT')
+        now=self.b.now();at=now.replace(hour=int(hhmmss[:2]),minute=int(hhmmss[2:4]),second=int(hhmmss[4:]),microsecond=0)
+        return (at-now).total_seconds()
+    def session(self,pre,gates):
+        """JP-105 r1: backup -> resume in one process that keeps every command lock (this attempt's and all prior ones)
+        from start to end, including error bookkeeping and the single rollback. Time gates are hard: past quiesce_by, or
+        less than rollback_reserve seconds before window_end, nothing stops. After timers stop, any failure runs the
+        one bounded rollback; a refused or unfinished rollback stays as is for the owner."""
+        need(self.s is None,'ATTEMPT_EXISTS_READ_STATUS')
+        order=[gates.get(k) for k in ('quiesce_by','install_by','resume_by','window_end')]
+        need(all(isinstance(x,str) for x in order) and order==sorted(order),'GATE_ORDER')
+        reserve=gates.get('rollback_reserve');need(isinstance(reserve,int) and reserve>=60,'ROLLBACK_RESERVE_INVALID')
+        steps=[];step=None;began=None
+        def run(name,fn):
+            nonlocal step,began
+            step=name;began=self.s['status'] if self.s else None;t=time.time();fn()
+            steps.append({'step':name,'seconds':round(time.time()-t,2),'status':self.s['status'],'at':self.b.now().isoformat()})
+        def before(gate,name):need(self.seconds_to(gates[gate])>0,name+'_DEADLINE_PASSED')
+        run('backup',lambda:self.backup(pre));self.s['session']={'gates':gates,'steps':steps};self.save()
+        try:
+            step='pre_quiesce';before('quiesce_by','QUIESCE');need(self.seconds_to(gates['window_end'])>=reserve,'ROLLBACK_RESERVE_SHORT')
+            self.s['session']['pre_quiesce']=self.pre_quiesce()
+            run('quiesce',self.quiesce)
+            while self.s['status']=='DRAINING':
+                before('install_by','DRAIN');self.b.sleep(2);run('observe',self.observe)
+            need(self.s['status']=='DRAINED','DRAIN_STATE '+self.s['status'])
+            step='install';before('install_by','INSTALL');run('install',self.install)
+            run('verify',self.verify)
+            step='resume';before('resume_by','RESUME');run('resume',self.resume)
+        except Exception as e:
+            self.record_error(step,e,began,label='session:'+str(step))
+            if not self.s.get('drain_started'):return {**self.public(),'steps':steps}  # no timer touched: stop here
+            try:
+                run('rollback',self.rollback)
+                while self.s['status']=='ROLLBACK_DRAINING' and self.seconds_to(gates['window_end'])>0:self.b.sleep(2);run('observe',self.observe)
+                if self.s['status']=='ROLLBACK_READY':run('restore',self.restore)
+            except Exception as e2:self.record_error('rollback',e2,began,label='session:rollback')
+        self.s['session']['steps']=steps;self.save()
+        return {**self.public(),'steps':steps}
 
 
 def main(argv=None, *, backend=None):
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['preflight','backup','quiesce','observe','install','verify','resume','resume-unchanged','rollback','restore','status']);p.add_argument('--arg',type=P);a=p.parse_args(argv)
-    b=backend if backend is not None else Native();c=began=None
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['preflight','session','backup','quiesce','observe','install','verify','resume','resume-unchanged','rollback','restore','status']);p.add_argument('--arg',type=P)
+    for gate in ('quiesce-by','install-by','resume-by','window-end'):p.add_argument('--'+gate)
+    p.add_argument('--rollback-reserve',type=int);a=p.parse_args(argv)
+    b=backend if backend is not None else Native();c=began=None;result=None
     try:
         b.guard()
         # One command at a time without creating a lock inside business data.
         b.backup.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         with (b.backup.parent/(ATTEMPT+'.command.lock')).open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            # JP-105: other attempts' locks are held before this attempt's state is even read.
-            with peer_locks(b):
-                c=Controller(b);began=c.s['status'] if c.s else None
-                # Explicit rollback owns a separate continuation path; an earlier
-                # install/verify/resume error remains evidence, not a retry permit.
-                recovery_action=bool(c.s and (
-                    (a.action=='observe' and c.s['status']=='ROLLBACK_DRAINING') or
-                    (a.action=='restore' and c.s['status']=='ROLLBACK_READY')))
-                need(not c.s or not c.s.get('error') or a.action in ('status','rollback','resume-unchanged') or recovery_action,'ERROR_REQUIRES_REVIEW_NO_RETRY')
-                if a.action=='status':need(c.s is not None,'NO_ATTEMPT');result=c.status()
-                elif a.action=='backup':need(a.arg is not None,'PREFLIGHT_RECEIPT_REQUIRED');result=c.backup(load(a.arg))
-                elif a.action=='resume-unchanged':need(c.s is not None,'NO_ATTEMPT');result=c.resume_unchanged()
-                else:result=getattr(c,a.action)()
+            # JP-105: other attempts' locks are held before this attempt's state is even read, and until after any state write.
+            with peer_locks(b) as peers:
+                try:
+                    c=Controller(b);c.peers=peers;began=c.s['status'] if c.s else None
+                    # JP-105 r1: forward steps only inside one session process (locks never released between them).
+                    if getattr(b,'session_only',True):
+                        need(a.action not in SESSION_ACTIONS and not (a.action=='observe' and (not c.s or c.s['status']!='ROLLBACK_DRAINING')),'SESSION_REQUIRED')
+                    # Explicit rollback owns a separate continuation path; an earlier
+                    # install/verify/resume error remains evidence, not a retry permit.
+                    recovery_action=bool(c.s and (
+                        (a.action=='observe' and c.s['status']=='ROLLBACK_DRAINING') or
+                        (a.action=='restore' and c.s['status']=='ROLLBACK_READY')))
+                    need(not c.s or not c.s.get('error') or a.action in ('status','rollback','resume-unchanged') or recovery_action,'ERROR_REQUIRES_REVIEW_NO_RETRY')
+                    if a.action=='status':need(c.s is not None,'NO_ATTEMPT');result=c.status()
+                    elif a.action=='backup':need(a.arg is not None,'PREFLIGHT_RECEIPT_REQUIRED');result=c.backup(load(a.arg))
+                    elif a.action=='session':
+                        need(a.arg is not None,'PREFLIGHT_RECEIPT_REQUIRED')
+                        result=c.session(load(a.arg),{'quiesce_by':a.quiesce_by,'install_by':a.install_by,'resume_by':a.resume_by,'window_end':a.window_end,'rollback_reserve':a.rollback_reserve})
+                    elif a.action=='resume-unchanged':need(c.s is not None,'NO_ATTEMPT');result=c.resume_unchanged()
+                    else:result=getattr(c,a.action)()
+                except Exception as e:
+                    # Never auto-retry/restore/start timers following an unknown or interrupted state.
+                    # JP-105 r1: error state is written here, while every lock is still held.
+                    if c and c.s:c.record_error(a.action,e,began)
+                    raise
         print(json.dumps(result,ensure_ascii=False,indent=2))
+        if a.action=='session' and result.get('status')!='DEPLOYED_VERIFIED':return 2
     except Exception as e:
-        # Never auto-retry/restore/start timers following an unknown or interrupted state.
-        if c and c.s:
-            if a.action=='install' and c.s['status']=='DRAINED' and c.s.get('install_attempted') and c.s.get('install_started') is False:
-                c.s['install_failed_before_write']=True
-            # JP-77: only the process that itself went DRAINED -> INSTALLING and then failed; a refused second install never counts.
-            if a.action=='install' and began=='DRAINED' and c.s['status']=='INSTALLING':c.s['install_failed_after_start']=True
-            c.s.setdefault('error_history',[]).append({
-                'action':a.action,'reason':str(e),
-                'at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
-            c.s['error']=str(e)
-            # JP-77: a refused resume-unchanged never ends a rollback that can still continue (observe/restore).
-            if c.s['status'] in ('RESTORING','ROLLBACK_READY','ROLLBACK_DRAINING') and a.action!='resume-unchanged':c.phase('ROLLBACK_FAILED')
-            else:c.save()
         if a.action=='preflight':
             result=e.report if isinstance(e,PreflightBlocked) else {'status':'PREFLIGHT_BLOCKED','reason':str(e),'blocked_paths':[readable(e.filename)] if isinstance(e,OSError) and e.filename else []}
             # JP-75: a dir already found unwritable is never dropped because something else failed after it.

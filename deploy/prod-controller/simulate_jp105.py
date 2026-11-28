@@ -94,9 +94,18 @@ def bind_ctl(b):
     b.ctl = ctl
 
 
-def place_nine(b, mode=0o644):
+# 11/28 07:44 READ_ONLY receipt (done-jcv-podcast-jp105-v9-readonly.md): all nine regular files, no symlink; modes below.
+# Contents, sizes, uid/gid and link count are not reproduced (link count still pending); contents here are synthetic.
+NINE_MODES = {'podcast/data/card-jobs/ep64/latest.json': 0o644}
+PARENT_MODES = {'podcast/.cache/official': 0o700, 'podcast/.tmp/post-close': 0o700, 'podcast/data/author-jobs/ep64': 0o700,
+                'podcast/data/vm-runtime/postclose': 0o700, 'podcast/.tmp/weekly-scorecard': 0o775, 'podcast/data/card-jobs/ep64': 0o775,
+                'podcast/data/industry-map': 0o775, 'podcast/data': 0o775}
+
+
+def place_nine(b):
     for rel in NINE:
-        p = b.root/rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text('{"synthetic":true}\n'); p.chmod(mode)
+        p = b.root/rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text('{"synthetic":true}\n'); p.chmod(NINE_MODES.get(rel, 0o600))
+    for rel, mode in PARENT_MODES.items(): (b.root/rel).chmod(mode)
 
 
 def run_cli(c, b, action, *args):
@@ -136,7 +145,9 @@ class Drill:
     def attach(self, old_b):
         new_t, new_c = self.new_t, self.new_c
         b = new_t.Fixture.__new__(new_t.Fixture); b.__dict__.update(old_b.__dict__)
-        b.backup = b.home/'.local/state/jcv-podcast/deploy-backups'/new_c.ATTEMPT; b.controllers_live = []; bind_ctl(b)
+        b.backup = b.home/'.local/state/jcv-podcast/deploy-backups'/new_c.ATTEMPT; b.controllers_live = []; b.jobs_live = []; b.clock0 = time.time()
+        b.session_only = True  # production rule: forward steps only inside one session process
+        bind_ctl(b)
         new_c.BASE_CONFIG = new_c.digest(b.root/'.podcast-local.json')
         return b
     def kept(self, b):
@@ -144,13 +155,15 @@ class Drill:
         return {'tree': self.new_c.tree_fingerprint(d/'p3-120da3cd-v9'), 'lock': [lock.st_ino, lock.st_size, lock.st_mtime_ns]}
     def timers(self, b):
         return {t: (b.rows[t]['ActiveState'], b.rows[t].get('NextElapseUSecRealtime')) for t in [*SIX, 'jcv-podcast-postrecord.timer']}
-    def new_flow(self, name, b, upto='resume'):
+    def gates(self, b, q=600, i=900, r=1200, end=1500, reserve=180):
+        import datetime
+        at = lambda sec: (b.now()+datetime.timedelta(seconds=sec)).strftime('%H%M%S')
+        return ['--quiesce-by', at(q), '--install-by', at(i), '--resume-by', at(r), '--window-end', at(end), '--rollback-reserve', str(reserve)]
+    def new_flow(self, name, b, want='DEPLOYED_VERIFIED', want_rc=0, gates=None):
         c = self.new_c; pre = self.step(name, c, b, 'preflight', want='PREFLIGHT_READY')
         receipt = b.home/('preflight-'+name+'.json'); receipt.write_bytes(c.raw_json(pre))
-        for action, want in [('backup', 'BACKED_UP'), ('quiesce', 'DRAINING'), ('observe', 'DRAINED'), ('install', 'INSTALLED'), ('verify', 'VERIFIED'), ('resume', 'DEPLOYED_VERIFIED')]:
-            self.step(name, c, b, action, *(['--arg', receipt] if action == 'backup' else []), want=want)
-            if action == upto: break
-        return pre
+        result = self.step(name, c, b, 'session', '--arg', receipt, *(gates or self.gates(b)), want_rc=want_rc, want=want)
+        self.log[-1]['session_steps'] = result.get('steps'); return pre, result
 
 
 def main(out):
@@ -171,73 +184,100 @@ def main(out):
     d = Drill(out, load_pair(out/'old-pkg/controller'), load_pair(out/'new-pkg/controller')); new_c = d.new_c
     # 3. old package reproduces the failure (verify and rollback separately)
     b_old, summary['old_reproduction'] = d.old_failure('a-old-repro')
-    # 4. new package beside the kept attempt: positive
-    b = d.attach(b_old); before = d.kept(b); timers = d.timers(b); t = time.time()
-    pre = d.new_flow('b-new-positive', b); summary['new_positive'] = {
-        'full_seconds': round(time.time()-t, 2), 'closure_gate': pre['read_inventory']['closure_gate'],
+    # 4. new package beside the kept attempt: positive, one session process
+    b = d.attach(b_old); before = d.kept(b); timers = d.timers(b); seen = []
+    lockfile = b.backup.parent/'p3-120da3cd-v9.command.lock'; old_main_seen = []
+    real_verify = b.verify
+    def verify_with_intruders(expected):
+        # mid-session: an old command cannot take its lock, and the real old controller refuses without writing its state
+        with lockfile.open('a') as f:
+            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); seen.append('ACQUIRED')
+            except BlockingIOError: seen.append('REFUSED')
+        old_b = d.old_t.Fixture.__new__(d.old_t.Fixture); old_b.__dict__.update(b.__dict__); old_b.backup = b.backup.parent/'p3-120da3cd-v9'; bind_ctl(old_b)
+        state_before = sha(old_b.backup/'state.json')
+        for action in ('status', 'rollback', 'resume-unchanged'):
+            rc, out, _ = run_cli(d.old_c, old_b, action); old_main_seen.append([action, rc, out.get('reason'), sha(old_b.backup/'state.json') == state_before])
+        return real_verify(expected)
+    b.verify = verify_with_intruders; t = time.time()
+    pre, res = d.new_flow('b-new-positive', b); summary['new_positive'] = {
+        'full_seconds': round(time.time()-t, 2), 'session_steps': res['steps'], 'closure_gate': pre['read_inventory']['closure_gate'],
         'runtime_state_kinds': [x['kind'] for x in pre['read_inventory']['runtime_state']], 'peer_attempts': sorted(pre['peer_attempts']),
         'closure_observations': [{k: x[k] for k in ('action', 'missing', 'unresolved_code', 'unshipped')} for x in new_c.load(b.backup/'state.json')['closure_observations']],
+        'old_lock_during_session': seen, 'old_controller_during_session': old_main_seen,
         'prior_kept_identical': d.kept(b) == before, 'timers_equal_before': d.timers(b) == timers, 'timers': d.timers(b),
         'prior_status': new_c.load(b.backup.parent/'p3-120da3cd-v9/state.json')['status']}
-    assert summary['new_positive']['prior_kept_identical'] and summary['new_positive']['timers_equal_before']
-    # 5. forced verify failure -> no resume -> rollback -> ROLLED_BACK only after full BASE + checks + six timers
-    b = d.attach(d.old_failure('c-rollback-old')[0]); before = d.kept(b); timers = d.timers(b)
-    d.new_flow('c-new-rollback', b, upto='install'); b.fail_receiver = True
-    d.step('c-new-rollback', new_c, b, 'verify', want_rc=2, want='SYNTHETIC_RECEIVER_FAILURE')
-    assert all(b.rows[x]['ActiveState'] == 'inactive' for x in SIX), 'no resume after failed verify'
-    b.fail_receiver = False; d.step('c-new-rollback', new_c, b, 'rollback', want='ROLLED_BACK')
-    new_c.checked_manifest(b.root, new_c.BASE_MANIFEST)
-    s = new_c.load(b.backup/'state.json')
-    summary['new_rollback'] = {'status': s['status'], 'base_manifest_ok': True, 'new_files_absent': all(not (b.root/x).exists() for x in new_c.NEW_FILES),
+    assert summary['new_positive']['prior_kept_identical'] and summary['new_positive']['timers_equal_before'] and seen == ['REFUSED']
+    assert all(rc == 2 and same for _, rc, _, same in old_main_seen), old_main_seen
+    # 5. verify fails once -> no resume -> the session's single rollback -> ROLLED_BACK after full BASE + checks + six timers
+    b = d.attach(d.old_failure('c-rollback-old')[0]); before = d.kept(b); timers = d.timers(b); calls = []; real_verify = b.verify
+    def flaky(expected):
+        calls.append(1)
+        if len(calls) == 1: raise RuntimeError('SYNTHETIC_VERIFY_FAILURE')
+        return real_verify(expected)
+    b.verify = flaky; _, res = d.new_flow('c-new-rollback', b, want='ROLLED_BACK', want_rc=2)
+    new_c.checked_manifest(b.root, new_c.BASE_MANIFEST); s = new_c.load(b.backup/'state.json')
+    summary['new_rollback'] = {'status': s['status'], 'session_steps': res['steps'], 'base_manifest_ok': True, 'new_files_absent': all(not (b.root/x).exists() for x in new_c.NEW_FILES),
                                'closure_observations': [x['action'] for x in s['closure_observations']], 'timers_equal_before': d.timers(b) == timers,
                                'prior_kept_identical': d.kept(b) == before}
     assert summary['new_rollback']['timers_equal_before'] and summary['new_rollback']['prior_kept_identical'] and summary['new_rollback']['new_files_absent']
     # 5b. restore verification fails -> stays ROLLBACK_FAILED (never reported ROLLED_BACK), timers held
-    b = d.attach(d.old_failure('c2-restore-fails-old')[0]); before = d.kept(b)
-    d.new_flow('c2-restore-fails', b, upto='install'); b.fail_receiver = True
-    d.step('c2-restore-fails', new_c, b, 'rollback', want_rc=2, want='SYNTHETIC_RECEIVER_FAILURE')
-    s = new_c.load(b.backup/'state.json')
+    b = d.attach(d.old_failure('c2-restore-fails-old')[0]); before = d.kept(b); b.fail_receiver = True
+    d.new_flow('c2-restore-fails', b, want='ROLLBACK_FAILED', want_rc=2); s = new_c.load(b.backup/'state.json')
     summary['new_restore_verify_fails'] = {'status': s['status'], 'timers_inactive': all(b.rows[x]['ActiveState'] == 'inactive' for x in SIX), 'prior_kept_identical': d.kept(b) == before}
     assert s['status'] == 'ROLLBACK_FAILED' and summary['new_restore_verify_fails']['timers_inactive']
+    # 5c. history changes after timers stopped and TARGET installed: forward refuses, rollback completes and keeps the evidence
+    b = d.attach(d.old_failure('c3-history-old')[0]); timers = d.timers(b); real_verify = b.verify
+    def history_change(expected):
+        f = b.backup.parent/'p3-120da3cd-v9/state.json'; f.write_bytes(f.read_bytes()+b' '); return real_verify(expected)
+    b.verify = history_change; _, res = d.new_flow('c3-history-after-install', b, want='ROLLED_BACK', want_rc=2); s = new_c.load(b.backup/'state.json')
+    new_c.checked_manifest(b.root, new_c.BASE_MANIFEST)
+    summary['history_change_after_install'] = {'status': s['status'], 'errors': [x['reason'] for x in s['error_history']], 'peer_drift': s.get('peer_drift'),
+                                               'timers_equal_before': d.timers(b) == timers, 'base_manifest_ok': True}
+    assert s['status'] == 'ROLLED_BACK' and s['peer_drift'] and summary['history_change_after_install']['timers_equal_before']
     # 6. refusals, each on a home that first reproduced the old failure
     neg = {}
     def fresh(name):
-        b = d.attach(d.old_failure(name+'-old')[0]); return b, d.kept(b)
+        b = d.attach(d.old_failure(name+'-old')[0]); b.attached_at = time.time(); return b, d.kept(b)
     def untouched(b, before):
-        return not b.backup.exists() and d.kept(b) == before and not [e for e in b.events if e.get('systemctl', [''])[0] == 'stop' and e['at'] > b.attached_at]
-    def mark(b): b.attached_at = time.time(); return b
-    b, before = fresh('d1-unknown'); mark(b); rel = 'podcast/.tmp/shorts-analysis/trio-review.md'; (b.root/rel).parent.mkdir(parents=True); (b.root/rel).write_text('x\n')
+        return d.kept(b) == before and not [e for e in b.events if e.get('systemctl', [''])[0] == 'stop' and e['at'] > b.attached_at]
+    b, before = fresh('d1-unknown'); rel = 'podcast/.tmp/shorts-analysis/trio-review.md'; (b.root/rel).parent.mkdir(parents=True); (b.root/rel).write_text('x\n')
     r = d.step('d1-unknown', new_c, b, 'preflight', want_rc=2, want='PREFLIGHT_BLOCKED')
-    neg['unknown_runtime_file'] = {'blocked': [x['path'] for x in r['blocked_paths']], 'untouched': untouched(b, before)}
-    b, before = fresh('d2-symlink'); mark(b); p = b.root/'podcast/data/industry-map/latest.json'; p.unlink(); p.symlink_to(b.root/'package.json')
+    neg['unknown_runtime_file'] = {'blocked': [x['path'] for x in r['blocked_paths']], 'untouched': untouched(b, before) and not b.backup.exists()}
+    b, before = fresh('d2-symlink'); p = b.root/'podcast/data/industry-map/latest.json'; p.unlink(); p.symlink_to(b.root/'package.json')
     r = d.step('d2-symlink', new_c, b, 'preflight', want_rc=2, want='PREFLIGHT_BLOCKED')
-    neg['symlink_receipt'] = {'blocked': [x.get('error') for x in r['blocked_paths']], 'untouched': untouched(b, before)}
-    b, before = fresh('d3-old-lock-held'); mark(b)
-    with (b.backup.parent/'p3-120da3cd-v9.command.lock').open('a') as held:
+    neg['symlink_receipt'] = {'blocked': [x.get('error') for x in r['blocked_paths']], 'untouched': untouched(b, before) and not b.backup.exists()}
+    b, before = fresh('d3-old-lock-held')
+    with lockfile.__class__(b.backup.parent/'p3-120da3cd-v9.command.lock').open('a') as held:
         fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB); d.step('d3-old-lock-held', new_c, b, 'preflight', want_rc=2, want='PEER_ATTEMPT_LOCK_HELD p3-120da3cd-v9.command.lock')
-    neg['old_lock_held'] = {'untouched': untouched(b, before)}
-    b, before = fresh('d4-old-ctl-between'); mark(b)
-    pre = d.step('d4-old-ctl-between', new_c, b, 'preflight', want='PREFLIGHT_READY'); receipt = b.home/'pre.json'; receipt.write_bytes(new_c.raw_json(pre))
-    d.step('d4-old-ctl-between', new_c, b, 'backup', '--arg', receipt, want='BACKED_UP')
-    old_b = d.old_t.Fixture.__new__(d.old_t.Fixture); old_b.__dict__.update(b.__dict__); old_b.backup = b.backup.parent/'p3-120da3cd-v9'; bind_ctl(old_b)
-    d.step('d4-old-ctl-between', d.old_c, old_b, 'rollback', want_rc=2, want='PHASE_ROLLBACK_STOP')  # old controller still writes error_history
-    d.step('d4-old-ctl-between', new_c, b, 'quiesce', want_rc=2, want='PEER_ATTEMPT_DRIFT')
-    neg['old_controller_write_between_commands'] = {'new_refused_before_stop': not [e for e in b.events if e.get('systemctl', [''])[0] == 'stop' and e['at'] > b.attached_at]}
-    b, before = fresh('d5-release-tick'); mark(b)
+    neg['old_lock_held'] = {'untouched': untouched(b, before) and not b.backup.exists()}
+    b, before = fresh('d4-single-step-refused'); pre = d.step('d4-single-step-refused', new_c, b, 'preflight', want='PREFLIGHT_READY')
+    receipt = b.home/'pre.json'; receipt.write_bytes(new_c.raw_json(pre))
+    d.step('d4-single-step-refused', new_c, b, 'backup', '--arg', receipt, want_rc=2, want='SESSION_REQUIRED')
+    neg['single_forward_step_outside_session'] = {'untouched': untouched(b, before) and not b.backup.exists()}
+    b, before = fresh('d5-release-tick')
     pre = d.step('d5-release-tick', new_c, b, 'preflight', want='PREFLIGHT_READY'); receipt = b.home/'pre.json'; receipt.write_bytes(new_c.raw_json(pre))
-    b.rows['jcv-podcast-release.timer']['TimersMonotonic'] = '{ OnActiveSec=20s ; OnUnitActiveSec=5min ; last_trigger=tick }'
-    d.step('d5-release-tick', new_c, b, 'backup', '--arg', receipt, want_rc=2, want='PREFLIGHT_DRIFT')
-    neg['release_tick_between_preflight_and_backup'] = {'untouched': untouched(b, before)}
-    b, before = fresh('d6-external-drift'); mark(b); d.new_flow('d6-external-drift', b, upto='backup')
-    (b.root/'package.json').write_text((b.root/'package.json').read_text()+' ')
-    d.step('d6-external-drift', new_c, b, 'quiesce', want_rc=2)
-    neg['external_drift_after_backup'] = {'reason': d.log[-1]['reason'], 'stopped_timers': [e['systemctl'] for e in b.events if e.get('systemctl', [''])[0] == 'stop' and e['at'] > b.attached_at]}
-    assert d.log[-1]['reason'].startswith('EXTERNAL_DRIFT')
-    b, before = fresh('d7-calendar-next'); mark(b); d.new_flow('d7-calendar-next', b, upto='verify')
-    b.on_timer_start = lambda: b.rows['jcv-podcast-postclose.timer'].update(NextElapseUSecRealtime='Tue 2026-12-08 18:30:00 CST')
-    d.step('d7-calendar-next', new_c, b, 'resume', want_rc=2, want='CALENDAR_NEXT_CHANGED jcv-podcast-postclose.timer')
-    neg['calendar_next_changed_at_resume'] = {'status': new_c.load(b.backup/'state.json')['status'], 'timers_inactive_after': all(b.rows[x]['ActiveState'] == 'inactive' for x in SIX)}
-    assert all(v.get('untouched', True) for v in neg.values()), neg
+    b.rows['jcv-podcast-release.timer']['LastTriggerUSec'] = 'tick between preflight and backup'
+    d.step('d5-release-tick', new_c, b, 'session', '--arg', receipt, *d.gates(b), want_rc=2, want='PREFLIGHT_DRIFT')
+    neg['release_tick_between_preflight_and_backup'] = {'untouched': untouched(b, before) and not b.backup.exists()}
+    from unittest.mock import patch
+    def after_backup(name, change, want):
+        b, before = fresh(name); real = new_c.Controller.backup
+        def wrapped(obj, pre): out = real(obj, pre); change(b); return out
+        with patch.object(new_c.Controller, 'backup', wrapped): _, res = d.new_flow(name, b, want=want, want_rc=2)
+        return {'status': res['status'], 'error': res.get('error'), 'untouched': untouched(b, before)}
+    neg['release_tick_during_backup_writes'] = after_backup('d5b-tick-after-backup', lambda b: b.rows['jcv-podcast-release.timer'].update(LastTriggerUSec='tick during backup'), 'BACKED_UP')
+    neg['job_queued_after_backup'] = after_backup('d5c-job-after-backup', lambda b: setattr(b, 'jobs_live', ['7 jcv-podcast@release.service start waiting']), 'BACKED_UP')
+    neg['external_drift_after_backup'] = after_backup('d6-external-drift', lambda b: (b.root/'package.json').write_text((b.root/'package.json').read_text()+' '), 'BACKED_UP')
+    assert neg['external_drift_after_backup']['error'].startswith('EXTERNAL_DRIFT')
+    neg['quiesce_deadline_passed'] = None
+    b, before = fresh('d8-late'); _, res = d.new_flow('d8-late', b, want='BACKED_UP', want_rc=2, gates=d.gates(b, q=-5))
+    neg['quiesce_deadline_passed'] = {'error': res.get('error'), 'untouched': untouched(b, before)}
+    b, before = fresh('d7-calendar-next'); fired = []
+    def once():
+        if not fired: fired.append(1); b.rows['jcv-podcast-postclose.timer'].update(NextElapseUSecRealtime='Tue 2026-12-08 18:30:00 CST')
+    b.on_timer_start = once; _, res = d.new_flow('d7-calendar-next', b, want='ROLLED_BACK', want_rc=2)
+    neg['calendar_next_changed_at_resume'] = {'status': res['status'], 'error': res.get('error'), 'session_steps': [x['step'] for x in res['steps']], 'timers_equal_before_end': all(b.rows[x]['ActiveState'] == 'active' for x in SIX)}
+    assert all(v.get('untouched', True) for v in neg.values() if v), neg
     summary['refusals'] = neg
     summary['steps'] = d.log
     (out/'receipts').mkdir(exist_ok=True); (out/'receipts'/'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2)+'\n')
