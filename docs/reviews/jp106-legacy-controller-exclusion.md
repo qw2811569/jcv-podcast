@@ -189,11 +189,16 @@ fixture 邊界分兩層：
      - 收據先寫成沒有名稱的檔案，等 fence 的完成紀錄寫好之後，才以 `linkat`（不覆寫）發布。在那之前失敗，不會留下任何具名產物。
      - 目前狀態檔同樣先寫成沒有名稱的檔案，再連到唯一的暫存名稱並 rename 覆蓋。rename 失敗時，這個唯一名稱會被保留，不刪除。
      - 寫入一律寫完全部 bytes：短寫會接著寫，寫入 0 byte 視為錯誤。
-     - 驗證失敗、寫收據失敗、寫完成紀錄失敗，都走同一個回退（`VERIFY_ERROR`、`COMPLETION_ERROR`）。回退唯一會做的變更，是把原件 rename 回原位，之後依搬動前的 manifest 驗證。
+     - 驗證失敗、寫收據失敗、寫完成紀錄失敗，都走同一個回退（`VERIFY_ERROR`、`COMPLETION_ERROR`）。回退唯一會做的變更，是把原件搬回原位。
+     - 所有搬移（搬入容器、搬回原位）一律用 `renameat2(RENAME_NOREPLACE)`，不會覆寫目的地：
+       - 目的地已有東西，報 `RENAME_TARGET_EXISTS`，兩邊都原樣保留，結果是 `ROLLBACK_FAILED`（`test_80`）。
+       - 平台無法拒絕覆寫時，報 `RENAME_NOREPLACE_UNSUPPORTED`，不搬。
+       - 搬入容器時，目標已存在：什麼都沒搬，所有東西都與操作前相同，記 `ROLLED_BACK` 並附 `MOVE_REFUSED`（`test_81`）。
+       - 搬回後再依搬動前的 manifest 驗證，但防覆寫靠的是搬移操作本身，不是事後核對。
      - 要同時確認以下幾件事，才寫 `ROLLED_BACK`；任何一項不成立，就保留現場、回報、寫入非終態 `ROLLBACK_FAILED`：
        - 原件與 manifest 相同
-       - 還原目錄的身分與內容和操作前一樣（`ROLLBACK_RESTORE_LEFT`）
-       - backups 裡沒有操作前不存在的名稱，例如保留下來的暫存名稱（`ROLLBACK_LEFT`）
+       - 還原目錄（遞迴）每個名稱的型態、`(dev, ino)`、mode、大小與 SHA，都和操作前的快照相同（`ROLLBACK_RESTORE_LEFT`）
+       - backups（一層，略過操作紀錄與歷史）每個名稱的身分與內容都和操作前相同；名稱新增、消失，或同名但身分或內容不同，都報 `ROLLBACK_LEFT`（`test_82`：同名原地改寫、同名但換成另一個 inode，都會被抓到）
      - 收據要在 `DONE` 之後才發布。若發布失敗，操作已經是 `DONE`、但沒有收據，報 `RECEIPT_PUBLISH_FAILED`；之後每次切換都會被拒，直到 owner 處理。
 
      驗收：
@@ -305,12 +310,17 @@ fixture 邊界分兩層：
     - 目前狀態檔 rename 失敗時留下的唯一暫存名稱，一律保留、不刪除。它會讓之後的持鎖者以 `UNKNOWN_ENTRY` 停下，直到 owner 處理；本次回退也只會報 `ROLLBACK_FAILED`（`test_76`）。
     - 一般紀錄介面 `_record(status, findings)` 沒有可以帶入完成證據的參數，`finish()` 也不接受額外欄位（`test_73`）。完成證據只會由專用路徑 `GlobalDeployLock._commit_fence_completion(fence, …)` 產生，由 `Fence.finish_retirement()` 呼叫：
       - 必須傳入包住這把鎖的那個 `Fence` 物件，否則報 `FENCE_COMPLETION_INVALID`。
-      - 證據在這裡由該 fence 的 `check()` 當下計算：全域鎖與每把已知舊鎖都由自己的描述元持有，才記下鎖名與 inode、根身分。發布前再 `check()` 一次。
+      - 介面只有明確的收據欄位：`_commit_fence_completion(fence, entry, receipt, receipt_sha256)`。收據資料寫在 `completion`，持鎖證據寫在 `fence_evidence`，兩者分開，不會合併。
+      - `fence_evidence` 只在這裡由該 fence 的 `check()` 當下計算，欄位固定是 `by`、`locks`、`root_identity`。發布前再 `check()` 一次。
+      - 呼叫端沒有任何參數可以設定或覆寫證據；多帶欄位會直接 `TypeError`（`test_83`）。
       - 兩條路徑共用的寫入函式是 name-mangled 的私有方法，只負責先寫歷史、再寫目前狀態。
       - fence 一旦失去任何一把鎖，就沒有證據可寫（`test_78`）。
     - 切換時，依收據的 `operation_id` 在歷史中找該次操作，條件如下（`test_70`、`test_74`）：
       - 第一行是 `STARTED`
-      - 最後一行是帶 `fence_evidence` 的 `DONE`：`by=Fence`、`kind=retire`、入口相符、同一個根、同一份登錄 digest，且指名這份收據、SHA 與目前收據的 bytes 完全相同（否則報 `… no completion`）
+      - 最後一行是 `DONE`，條件如下（否則報 `… no completion`）：
+        - `fence_evidence` 欄位正好是 `by=Fence`、`locks`、`root_identity`（同一個根）
+        - `completion` 正好是 `kind=retire`、這個入口、這份收據，且 SHA 與目前收據的 bytes 完全相同
+        - 登錄 digest 相同
       - `fence_evidence` 列出的鎖，正好是全域鎖加上目前登錄每把已知舊鎖，inode 也與現場相同（否則報 `… fence evidence`）
   - 下一份登錄要整份比對：只允許這個入口的 SHA 改變，其他欄位不能多也不能少，否則報 `SWITCH_SCOPE` 或 `REGISTRY_INVALID`。
   - 寫紀錄後，以原 mode 寫入新位元組，並把下一份登錄寫到固定位置。接著呼叫下一筆工作啟動時會用的同一組函式，全部通過才寫 `DONE`：
@@ -363,7 +373,7 @@ fixture 邊界分兩層：
 
 ## 8. 本票驗證
 
-- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：79 項。Linux 全數 PASS。macOS 14 項 PASS，65 項略過，因為持鎖證明（fdinfo）與無名還原證明（`O_TMPFILE`）只在 Linux 上有。儲存故障是在 fixture 內攔截 `os.write`／`fsync`／`replace`／`unlink`，每個規則只對一個指名的目標觸發一次，而且測試會確認每個規則都真的觸發過。
+- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：83 項。Linux 全數 PASS。macOS 14 項 PASS，69 項略過，因為持鎖證明（fdinfo）與無名還原證明（`O_TMPFILE`）只在 Linux 上有。儲存故障是在 fixture 內攔截 `os.write`／`fsync`／`replace`／`unlink`，每個規則只對一個指名的目標觸發一次，而且測試會確認每個規則都真的觸發過。
 - 第 1 輪退修（`b47293c0`，1 blocker、4 major）的對應：
   - fixture 邊界：§3.2 開頭，`test_11`、`19`
   - 呼叫者與封閉集合：§3.1，`test_20`、`21`
@@ -413,6 +423,11 @@ fixture 邊界分兩層：
   - 回退只清本次建立、inode 相符的還原樹與收據；寫收據或完成紀錄失敗也走同一個回退：§3.3 第 4 項，`test_69`、`71`、`72`
   - 完成證據只由實際持鎖的 Fence 產生；歷史先寫，失敗時不會留下可放行的 `DONE`：§6，`test_70`、`73`、`74`
   - 根身分與正常接手（`test_61`、`65`）保留，沒有修改。
+- 第 12 輪（`fb100c87`，0 blocker、2 major）的對應：
+  - 回退與搬移一律不覆寫目的地（`renameat2` `RENAME_NOREPLACE`），衝突或平台不支援時兩邊都保留、維持失敗；回退驗收逐一核對同名產物的身分與內容：§3.3 第 4 項，`test_80`～`82`
+  - 專用完成提交改用明確欄位，收據資料（`completion`）與 Fence 自行驗出的持鎖證據（`fence_evidence`）分開，呼叫端無法覆寫：§6，`test_83`、`74`、`70`
+  - 完整歷史與正常接手（`test_61`、`77`）保留不動。
+- 信任邊界不變：已開啟的根描述元與 owner 回執。本輪用到的 `renameat2` 是 Linux 系統呼叫（經 ctypes 呼叫 libc），沒有新增外部依賴；不支援時直接拒絕搬移。
 - 第 11 輪（`1892374d`，0 blocker、2 major）的對應：
   - 回退只做能證實的事：完成前不產生具名產物（無名還原證明、無名收據在 `DONE` 後才發布），模型完全不刪除；無法證明回到原狀時保留現場、不報 `ROLLED_BACK`：§3.3 第 4 項，`test_69`、`71`、`72`、`75`、`76`、`79`
   - 一般紀錄介面不接收完成證據；只有包住這把鎖的 Fence 經專用路徑、在當下驗鎖後產生：§6，`test_73`、`74`、`78`

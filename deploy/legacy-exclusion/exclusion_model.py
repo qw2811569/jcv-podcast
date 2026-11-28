@@ -408,12 +408,39 @@ class Box:
         finally:
             os.close(pfd)
 
+    _renameat2 = None
+
+    @classmethod
+    def _noreplace(cls):
+        """renameat2(..., RENAME_NOREPLACE) from libc (Linux); None when the platform cannot refuse an existing target."""
+        if cls._renameat2 is None:
+            try:
+                import ctypes
+                f = ctypes.CDLL(None, use_errno=True).renameat2
+                f.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+                f.restype = ctypes.c_int
+                cls._renameat2 = (f, ctypes)
+            except (OSError, AttributeError):
+                cls._renameat2 = False
+        return cls._renameat2 or None
+
     def rename(self, src, dst):
+        """Move without ever overwriting: renameat2(RENAME_NOREPLACE) through both parent descriptors. An existing
+        target (EEXIST) or a platform that cannot refuse one raises, and both sides stay exactly as they are."""
+        impl = self._noreplace()
+        need(impl is not None, 'RENAME_NOREPLACE_UNSUPPORTED')
+        f, ctypes = impl
         sfd, sname = self._parent(src)
         try:
             dfd, dname = self._parent(dst)
             try:
-                os.rename(sname, dname, src_dir_fd=sfd, dst_dir_fd=dfd)
+                if f(sfd, os.fsencode(sname), dfd, os.fsencode(dname), 1) != 0:  # 1 = RENAME_NOREPLACE
+                    e = ctypes.get_errno()
+                    if e == 17:
+                        raise Refused('RENAME_TARGET_EXISTS ' + str(dst))
+                    if e in (22, 38, 95):  # EINVAL / ENOSYS / EOPNOTSUPP: cannot refuse an existing target here
+                        raise Refused('RENAME_NOREPLACE_UNSUPPORTED')
+                    raise OSError(e, os.strerror(e), str(dst))
             finally:
                 os.close(dfd)
         finally:
@@ -790,13 +817,20 @@ class GlobalDeployLock:
             line['findings'] = findings
         self.__publish(line)
 
-    def _commit_fence_completion(self, fence, kind, **facts):
-        """The dedicated completion path: the Fence wrapping THIS lock must prove, right now, that it holds the global
-        lock and every known legacy lock through its own descriptors (fence.evidence() runs fence.check()); the
-        evidence is computed here from that proof and is never accepted from a caller."""
+    def _commit_fence_completion(self, fence, entry, receipt, receipt_sha256):
+        """The dedicated retirement completion. Two separate parts: `completion` - the explicit receipt facts passed by
+        the caller (entry, receipt name, receipt SHA) - and `fence_evidence` - computed HERE from the live check of the
+        Fence that wraps THIS lock (lock names and inodes, root identity). The caller has no parameter through which it
+        could set or override any evidence field."""
         need(isinstance(fence, Fence) and fence.lock is self and self.phase == 'ACTIVE', 'FENCE_COMPLETION_INVALID')
+        for v in (entry, receipt, receipt_sha256):
+            need(isinstance(v, str), 'FENCE_COMPLETION_INVALID')
+        evidence = fence.evidence()
+        need(set(evidence) == {'by', 'locks', 'root_identity'}, 'FENCE_COMPLETION_INVALID')
         line = {'owner': self.owner, 'status': 'DONE', 'operation_id': self.operation_id,
-                'registry_sha256': self.registry_digest, 'fence_evidence': dict(fence.evidence(), kind=kind, **facts)}
+                'registry_sha256': self.registry_digest,
+                'completion': {'kind': 'retire', 'entry': entry, 'receipt': receipt, 'receipt_sha256': receipt_sha256},
+                'fence_evidence': evidence}
         fence.check()  # still held at the moment of publishing
         self.__publish(line)
         self.phase = 'CLOSED'
@@ -958,8 +992,7 @@ class Fence:
 
     def finish_retirement(self, entry, receipt_name, receipt_sha256):
         """The only way to write a retirement completion: DONE + evidence computed from this held fence."""
-        self.lock._commit_fence_completion(self, 'retire', entry=entry, receipt=receipt_name,
-                                           receipt_sha256=receipt_sha256)
+        self.lock._commit_fence_completion(self, entry, receipt_name, receipt_sha256)
 
     def active(self):
         self.check()
@@ -999,7 +1032,11 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     before = _rollback_baseline(box, fence, restore_dir)
     fence.lock.begin()
     fence.active()
-    box.rename(src, dst)
+    try:
+        box.rename(src, dst)  # never overwrites: an existing archive target is refused and nothing moves
+    except Exception as e:
+        return _retire_rollback(fence, box, record, src, dst, restore_dir, before, ['MOVE_REFUSED ' + err(e)], fault,
+                                moved=False)
     findings, staged = [], None
     stage = 'VERIFY_ERROR'
     try:
@@ -1036,29 +1073,60 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     return _retire_rollback(fence, box, record, src, dst, restore_dir, before, findings, fault)
 
 
+def snapshot(box, top, recursive, skip=()):
+    """Identity AND content of everything under `top`: per name (relative path) the type, (dev, ino), mode, size,
+    and SHA256 for regular files, symlink target for links; directories by identity and mode. Recursive for the
+    restore directory, one level for backups (skip: names that legitimately change, e.g. the operation record)."""
+    top = box.at(top)
+    out, errors = {'.': ['dir', list(box.identity_of(top)), stat.S_IMODE(box.lstat(top).st_mode)]}, []
+    for d, dirnames, filenames, dfd in box.walk(top, errors=errors):
+        if not recursive and d != top:
+            continue
+        for name in dirnames + filenames:
+            rel = (d / name).relative_to(top).as_posix()
+            if rel in skip:
+                continue
+            st = box.lstat_at(dfd, name)
+            row = [None, [st.st_dev, st.st_ino], stat.S_IMODE(st.st_mode)]
+            if stat.S_ISREG(st.st_mode):
+                row[0] = ['file', st.st_size, hashlib.sha256(box.read_at(dfd, name, 'SNAPSHOT_READ')).hexdigest()]
+            elif stat.S_ISLNK(st.st_mode):
+                row[0] = ['link', box.readlink_at(dfd, name)]
+            elif stat.S_ISDIR(st.st_mode):
+                row[0] = ['dir']
+            else:
+                row[0] = ['other']
+            out[rel] = row
+        if not recursive:
+            dirnames[:] = []
+    need(not errors, 'SNAPSHOT_INCOMPLETE ' + str(top))
+    return out
+
+
 def _rollback_baseline(box, fence, restore_dir):
-    """State the rollback must find again: restore directory identity and listing, and the backups names."""
-    r = None
-    if restore_dir is not None:
-        r = (box.identity_of(restore_dir), sorted(box.listdir(restore_dir)))
-    return {'restore': r, 'backups': sorted(box.listdir(fence.lock.backups))}
+    """State the rollback must find again, by identity and content (not only names)."""
+    return {'restore': snapshot(box, restore_dir, True) if restore_dir is not None else None,
+            'backups': snapshot(box, fence.lock.backups, False, skip=(OPERATION, HISTORY))}
 
 
-def _retire_rollback(fence, box, record, src, dst, restore_dir, before, findings, fault):
+def _retire_rollback(fence, box, record, src, dst, restore_dir, before, findings, fault, moved=True):
     try:
         fence.active()
-        box.rename(dst, src)  # the only change undone; verified below against the pre-move manifest
+        if moved:
+            # The only change undone, and it never overwrites: if anything now occupies the original path, the rename
+            # is refused, both sides stay as they are and the result is ROLLBACK_FAILED.
+            box.rename(dst, src)
         if fault.get('after_rollback'):
             fault['after_rollback'](src)
         fence.active()
         errors = []
         back = diff(record['manifest'], manifest(box, src, errors)) + ['UNLISTABLE ' + err(e) for e in errors]
-        if restore_dir is not None and (box.identity_of(restore_dir), sorted(box.listdir(restore_dir))) != before['restore']:
+        if restore_dir is not None and snapshot(box, restore_dir, True) != before['restore']:
             back.append('RESTORE_LEFT ' + str(box.at(restore_dir)))  # changed: kept and reported, never deleted
-        now = sorted(box.listdir(fence.lock.backups))
-        extra = sorted(set(now) - set(before['backups']) - {OPERATION, HISTORY})
-        if extra:
-            back.append('LEFT ' + ' '.join(extra))  # e.g. a named temp file of a failed publish: kept, reported
+        now = snapshot(box, fence.lock.backups, False, skip=(OPERATION, HISTORY))
+        changed = sorted(n for n in set(now) | set(before['backups']) if now.get(n) != before['backups'].get(n))
+        if changed:
+            back.append('LEFT ' + ' '.join(changed))  # new, gone or different (identity or content): kept, reported
     except Exception as e:
         return fence.lock.fail_closed(findings + ['ROLLBACK_ERROR ' + err(e)])
     if back:
@@ -1110,11 +1178,12 @@ def check_retirement_receipt(box, backups, name, registry_digest):
     mine = [x for x in lines if isinstance(x, dict) and x.get('operation_id') == rec.get('operation_id')]
     sha = hashlib.sha256(raw).hexdigest()
     def fenced_done(x):
-        ev = x.get('fence_evidence')
-        return (x.get('status') == 'DONE' and x.get('registry_sha256') == registry_digest and isinstance(ev, dict)
-                and ev.get('by') == 'Fence' and ev.get('kind') == 'retire' and ev.get('entry') == name
-                and ev.get('receipt') == RECEIPT % name and ev.get('receipt_sha256') == sha
-                and ev.get('root_identity') == list(box.identity))
+        ev, c = x.get('fence_evidence'), x.get('completion')
+        return (x.get('status') == 'DONE' and x.get('registry_sha256') == registry_digest
+                and isinstance(ev, dict) and set(ev) == {'by', 'locks', 'root_identity'} and ev.get('by') == 'Fence'
+                and ev.get('root_identity') == list(box.identity)
+                and isinstance(c, dict) and c == {'kind': 'retire', 'entry': name, 'receipt': RECEIPT % name,
+                                                  'receipt_sha256': sha})
     done = [x for x in mine if fenced_done(x)]
     need(rec.get('operation_id') and len(done) == 1 and mine and mine[0].get('status') == 'STARTED'
          and mine[-1] is done[0], code + ' no completion')

@@ -1222,9 +1222,9 @@ class R2SwitchAndRollback(FenceBase):
         receipt, history = self.backups / (m.RECEIPT % 'old-v3'), self.backups / m.HISTORY
         r_raw, h_raw = receipt.read_bytes(), history.read_bytes()
         lines = [json.loads(x) for x in h_raw.decode().splitlines()]
-        done = [x for x in lines if x.get('fence_evidence', {}).get('kind') == 'retire']
+        done = [x for x in lines if x.get('completion', {}).get('kind') == 'retire']
         self.assertEqual(len(done), 1)
-        self.assertEqual((done[0]['status'], done[0]['fence_evidence']['by'], done[0]['fence_evidence']['receipt_sha256']),
+        self.assertEqual((done[0]['status'], done[0]['fence_evidence']['by'], done[0]['completion']['receipt_sha256']),
                          ('DONE', 'Fence', self.m.hashlib.sha256(r_raw).hexdigest()))
         self.assertEqual(json.loads(r_raw)['operation_id'], done[0]['operation_id'])
 
@@ -1275,8 +1275,7 @@ class R2SwitchAndRollback(FenceBase):
             history.write_bytes(h_raw)
             return cm.exception.args[0]
         plain = {k: v for k, v in lines[idx].items() if k != 'fence_evidence'}
-        self.assertEqual(with_line({**plain, 'kind': 'retire', 'receipt': ev['receipt'],
-                                    'receipt_sha256': ev['receipt_sha256'], 'fenced': True}),
+        self.assertEqual(with_line({**plain, 'fenced': True}),
                          'SWITCH_RETIREMENT_UNPROVEN old-v3 no completion')
         bad_inode = {**ev, 'locks': [[n, i + 1] for n, i in ev['locks']]}
         self.assertEqual(with_line({**lines[idx], 'fence_evidence': bad_inode}),
@@ -1956,7 +1955,7 @@ class R10StorageFaults(FenceBase):
             fence.lock.begin()
             for bad in (object(), self.m.Fence(self.backups, 'retire-op')):
                 with self.assertRaises(self.m.Refused) as cm:
-                    fence.lock._commit_fence_completion(bad, 'retire')
+                    fence.lock._commit_fence_completion(bad, 'old-v3', '.retired-old-v3.json', 'f' * 64)
                 self.assertEqual(cm.exception.args[0], 'FENCE_COMPLETION_INVALID')
             # The evidence is computed from the fence's live check: a lost legacy lock means no evidence at all.
             fd = next(iter(fence.fds.values()))[0]
@@ -1999,6 +1998,86 @@ class mock_write_chunks:
 
     def __exit__(self, *exc):
         os.write = self.real
+
+@needs_fdinfo
+class R12NoOverwriteAndCommit(FenceBase):
+    """Review r12: moves never overwrite (renameat2 RENAME_NOREPLACE); rollback acceptance compares identity AND
+    content of same-name products; the dedicated completion keeps caller facts and fence-measured evidence apart."""
+    def setUp(self):
+        super().setUp()
+        self.fence_registry()
+
+    def test_80_rollback_never_overwrites_the_original_path(self):
+        src, record = self.make_entry()
+
+        def occupy():  # fixture fault: something takes the original path while the entry is in the container
+            (self.backups / 'old-v3').mkdir()
+            (self.backups / 'old-v3' / 'owner-file').write_text('must survive')
+            raise OSError(5, 'fixture fault: completion')
+        with self.fence() as fence:
+            status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore,
+                                                         fault={'completion': occupy})
+        self.assertEqual(status, 'ROLLBACK_FAILED')
+        self.assertIn('ROLLBACK_ERROR RENAME_TARGET_EXISTS ' + str(self.backups / 'old-v3'), findings)
+        self.assertEqual((self.backups / 'old-v3' / 'owner-file').read_text(), 'must survive')  # both sides kept
+        self.assertEqual(self.m.diff(record['manifest'], self.m.manifest(self.m.Box(self.tmp),
+                                                                          self.tmp / 'retired-box' / 'old-v3')), [])
+
+    def test_81_existing_archive_target_is_never_overwritten(self):
+        src, record = self.make_entry()
+        (self.tmp / 'retired-box' / 'old-v3').mkdir()
+        (self.tmp / 'retired-box' / 'old-v3' / 'earlier').write_text('earlier archive')
+        with self.fence() as fence:
+            status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
+        self.assertEqual(status, 'ROLLED_BACK')  # nothing moved, everything as before
+        self.assertEqual(findings, ['MOVE_REFUSED RENAME_TARGET_EXISTS ' + str(self.tmp / 'retired-box' / 'old-v3')])
+        self.assertEqual((self.tmp / 'retired-box' / 'old-v3' / 'earlier').read_text(), 'earlier archive')
+        self.assertEqual(self.m.diff(record['manifest'], self.m.manifest(self.m.Box(self.tmp), src)), [])
+
+    def test_82_same_name_products_compared_by_identity_and_content(self):
+        (self.restore / 'owner-file').write_text('v1')
+        src, record = self.make_entry()
+        cases = {
+            'restore file rewritten in place (same name, same inode, other content)':
+                (lambda: (self.restore / 'owner-file').write_text('v2'), 'ROLLBACK_RESTORE_LEFT ' + str(self.restore)),
+            'restore file replaced (same name and content, other inode)':
+                (lambda: ((self.restore / 'tmp').write_text('v1'), os.replace(self.restore / 'tmp', self.restore / 'owner-file')),
+                 'ROLLBACK_RESTORE_LEFT ' + str(self.restore)),
+            'backups file rewritten in place':
+                (lambda: (self.backups / 'old-v3.command.lock').write_text('x'), 'ROLLBACK_LEFT old-v3.command.lock'),
+        }
+        for label, (change, expect) in cases.items():
+            with self.subTest(label):
+                def fault():
+                    change()
+                    raise OSError(5, 'fixture fault: completion')
+                with self.fence() as fence:
+                    status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box',
+                                                                 self.restore, fault={'completion': fault})
+                self.assertEqual(status, 'ROLLBACK_FAILED', label)
+                self.assertIn(expect, findings, label)
+                self.owner_review()
+                (self.restore / 'owner-file').write_text('v1')
+                (self.backups / 'old-v3.command.lock').write_text('')
+
+    def test_83_completion_facts_and_fence_evidence_are_separate(self):
+        src, record = self.make_entry()
+        with self.fence() as fence:
+            self.assertEqual(self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore),
+                             ('RETIRED', []))
+        line = [x for x in self.m.read_history(self.m.Box(self.tmp), self.backups) if 'fence_evidence' in x][-1]
+        self.assertEqual(set(line['fence_evidence']), {'by', 'locks', 'root_identity'})
+        self.assertEqual(set(line['completion']), {'kind', 'entry', 'receipt', 'receipt_sha256'})
+        self.owner_review('DONE')
+        src2, record2 = self.make_entry()
+        with self.fence() as fence:
+            fence.lock.begin()
+            for kw in ({'locks': [['x', 1]]}, {'root_identity': [0, 0]}, {'by': 'caller'}, {'kind': 'retire'}):
+                with self.assertRaises(TypeError):  # no parameter can carry or override evidence
+                    fence.lock._commit_fence_completion(fence, 'old-v3', '.retired-old-v3.json', 'f' * 64, **kw)
+            with self.assertRaises(TypeError):
+                fence.finish_retirement('old-v3', '.retired-old-v3.json', 'f' * 64, locks=[])
+            fence.lock.fail_closed(['fixture'])
 
 class StaticIOBoundary(unittest.TestCase):
     """Review r3: one I/O layer, no side paths. Any file-system call outside Box / fixture_root / _fdinfo fails."""
