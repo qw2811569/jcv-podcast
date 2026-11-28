@@ -80,16 +80,36 @@ def err(e):
 # ---------------------------------------------------------------- the only I/O layer
 
 def fixture_root(path):
-    """Nearest ancestor carrying FIXTURE_MARKER; a second marker further up (nested fixture) is refused."""
+    """Nearest ancestor carrying FIXTURE_MARKER; a second marker further up (nested fixture) is refused.
+    Returns the root path and the identities observed while locating it: (dev, ino) of the directory and of the marker."""
     p = P(os.path.abspath(path)).resolve()
     found = None
     for d in (p, *p.parents):
         m = d / FIXTURE_MARKER
         if m.is_file() and not m.is_symlink():
             need(found is None, 'NESTED_FIXTURE ' + str(d))
-            found = d
+            ds, ms = os.lstat(d), os.lstat(m)
+            found = (d, (ds.st_dev, ds.st_ino), (ms.st_dev, ms.st_ino))
     need(found is not None, 'NOT_A_FIXTURE ' + str(p))
     return found
+
+
+def _open_chain(path):
+    """Open a resolved absolute directory path from '/' one component at a time with O_NOFOLLOW (O_PATH for the
+    intermediate steps where available), so no link on the way is followed."""
+    step = os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, 'O_PATH', os.O_RDONLY)
+    fd = os.open('/', os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        parts = P(path).parts[1:]
+        for i, name in enumerate(parts):
+            flags = (os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW) if i == len(parts) - 1 else step
+            nxt = os.open(name, flags, dir_fd=fd)
+            os.close(fd)
+            fd = nxt
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
 
 
 class Box:
@@ -100,12 +120,24 @@ class Box:
     directory descriptor (or its own descriptor): content opens must give ONE regular file with a single link, mode
     changes go through fchmod on a directory descriptor, walks use os.fwalk without following links."""
 
-    def __init__(self, anchor, trusted_uid=None):
-        self.root = fixture_root(anchor)  # the NAME used for lexical paths; identity comes from the opened descriptor
+    def __init__(self, anchor, trusted_uid=None, _after_locate=None):
+        # Locate (path, dir identity, marker identity), then open along the same path without following links and
+        # require the opened directory and its marker to be the very inodes that were located: no gap in which another
+        # equally valid fixture could take the place of the located one. `_after_locate` is a fixture-only test hook.
+        self.root, dir_id, marker_id = fixture_root(anchor)  # path is only the NAME for lexical paths
         self.trusted_uid = os.geteuid() if trusted_uid is None else trusted_uid
-        fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        if _after_locate:
+            _after_locate(self.root)
         try:
+            fd = _open_chain(self.root)
+        except OSError:
+            raise Refused('ROOT_IDENTITY_CHANGED ' + str(self.root))
+        try:
+            st = os.fstat(fd)
+            need((st.st_dev, st.st_ino) == dir_id, 'ROOT_IDENTITY_CHANGED ' + str(self.root))
             self._verify_root(fd)
+            ms = os.stat(FIXTURE_MARKER, dir_fd=fd, follow_symlinks=False)
+            need((ms.st_dev, ms.st_ino) == marker_id, 'ROOT_IDENTITY_CHANGED ' + str(self.root))
         except BaseException:
             os.close(fd)
             raise
@@ -468,6 +500,12 @@ def validate_registry(box, reg):
         need(isinstance(row, dict) and row.get('class') in CLASSES, 'REGISTRY_INVALID class ' + name)
         if row['class'] == 'LEGACY_PENDING_RETIREMENT' and row.get('lock') is not None:
             plain_name(row['lock'], 'REGISTRY_INVALID lock')
+    reserved = [box.root / AUX_DIR, box.root / BACKUPS_NAME, box.root / TRUST_DIR]
+    for name, row in reg['entries'].items():
+        if row['class'] == 'RETAINED_GLOBAL_LOCK' and isinstance(row.get('entry_path'), str):
+            e = box.at(row['entry_path'])  # registered entries live apart from output and control areas
+            need(e != box.root / REGISTRY_NAME and not any(r == e or r in e.parents for r in reserved),
+                 'REGISTRY_INVALID entry_path ' + name)
     d = digest(reg['entries'])
     att = box.trusted('registry-' + d + '.json')
     need(att is not None, 'ENTRY_SET_NOT_ATTESTED')
@@ -647,8 +685,8 @@ class GlobalDeployLock:
 
     def _record(self, status, **extra):
         self.check()
-        self.box.write_new(self.backups / OPERATION,
-                           json.dumps({'owner': self.owner, 'status': status, **extra}).encode())
+        self.box.write_new(self.backups / OPERATION, json.dumps({
+            'owner': self.owner, 'status': status, 'operation_id': getattr(self, 'operation_id', None), **extra}).encode())
 
     def control_write(self, name, raw):
         """Control files other than the operation record (retirement receipts): only inside the ACTIVE operation of
@@ -659,6 +697,7 @@ class GlobalDeployLock:
 
     def begin(self):
         need(self.phase == 'IDLE', 'PHASE ' + self.phase)
+        self.operation_id = os.urandom(8).hex()
         self._record('STARTED')
         self.phase = 'ACTIVE'
 
@@ -718,6 +757,8 @@ def guarded_aux(lock, path, raw, append=False):
     p = lock.box.at(path)
     aux = lock.box.root / AUX_DIR
     need(aux in p.parents, 'AUX_PATH_RESERVED ' + str(p))
+    entries = {lock.box.at(r['entry_path']) for r in lock.registry['entries'].values() if r.get('entry_path')}
+    need(p not in entries, 'AUX_PATH_RESERVED ' + str(p))  # never a registered entry (also refused at registration)
     (lock.box.append if append else lock.box.create)(p, raw)
 
 
@@ -824,7 +865,8 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
         fence.lock.control_write(RECEIPT % name, json.dumps({
             'status': 'RETIRED', 'entry': name, 'root_identity': list(box.identity),
             'registry_sha256': fence.lock.registry_digest, 'record': record, 'record_sha256': digest(record),
-            'archive': str(dst)}, sort_keys=True).encode())
+            'archive': str(dst), 'restored': str(box.at(restore_dir) / 'restored') if restore_dir else None,
+            'operation_id': fence.lock.operation_id}, sort_keys=True).encode())
         fence.lock.finish('DONE')
         return 'RETIRED', findings
     try:
@@ -860,7 +902,12 @@ def check_retirement_receipt(box, backups, name, registry_digest):
     need(isinstance(att, dict) and att.get('record_sha256') == rec['record_sha256']
          and att.get('copy_inventory_complete') is True, code + ' record not attested')
     need(box.at(record.get('original', '/')) == backups / name and not box.lexists(backups / name), code + ' original')
-    need(box.is_dir(rec.get('archive', '/')), code + ' archive')
+    need(isinstance(rec.get('archive'), str) and isinstance(rec.get('restored'), str), code + ' archive')
+    # The receipt is not taken on trust: the retirement is re-verified NOW, on the same root, exactly as at retirement
+    # (archive identical to the pre-move manifest, container protected, original absent, attested copy inventory with
+    # no unchecked file, restored tree identical). Any finding refuses the switch.
+    ok, findings = verify_retirement(box, record, rec['archive'], restored=rec['restored'])
+    need(ok, code + ' now: ' + ' | '.join(findings))
 
 
 def switch_under_fence(fence, owner, new_raw, next_registry, fault=None):
@@ -999,7 +1046,7 @@ def diff(want, got):
     return out
 
 
-def verify_retirement(box, record, archive, restore_dir=None):
+def verify_retirement(box, record, archive, restore_dir=None, restored=None):
     """`box` is the already verified fixture root (the fence's Box in retire_under_fence); nothing here opens a new
     root from the archive path. record = {'original', 'manifest' (taken BEFORE the move), 'controller_paths',
     'controllers', 'container_uid', 'copy_roots', 'copy_files'}; the owner attests the whole record
@@ -1007,7 +1054,10 @@ def verify_retirement(box, record, archive, restore_dir=None):
     Every attested copy root must be a real directory and be walked. Conclusions are drawn only from explicit evidence:
     a file whose SHA is a known controller is a remaining copy; a file is cleared only when the owner listed it in
     copy_files with the same SHA. Everything else (unlisted files whatever their format, links, other types, unlistable
-    subtrees) stays unverified - no format guessing. Missing evidence is a finding, never a pass."""
+    subtrees) stays unverified - no format guessing. Missing evidence is a finding, never a pass.
+    Restore runs BEFORE the copy scan and only inside the retirement container (next to the archive, same protection),
+    so the restored copy is never left in an already-scanned area. `restored` re-checks an existing restored tree in the
+    container instead of creating one (used by the switch to re-verify the current state)."""
     need(isinstance(box, Box), 'VERIFY_NEEDS_VERIFIED_ROOT')
     findings = []
     archive = box.at(archive)
@@ -1034,6 +1084,34 @@ def verify_retirement(box, record, archive, restore_dir=None):
         findings.append('CONTROLLER_IDENTITY_MISSING')
     elif None in from_manifest or from_manifest != wanted:
         findings.append('CONTROLLER_IDENTITY_MISMATCH')
+    container = archive.parent
+    in_container = lambda x: container in x.parents and x != archive and archive not in x.parents
+    need(restore_dir is None or restored is None, 'RESTORE_MODE')
+    if restored is not None:
+        rt = box.at(restored)
+        if not in_container(rt):
+            findings.append('RESTORE_OUTSIDE_CONTAINER ' + str(rt))
+        else:
+            errors = []
+            findings += ['RESTORE_' + x for x in diff(record['manifest'], manifest(box, rt, errors))]
+            findings += ['RESTORE_UNLISTABLE ' + gap(e) for e in errors]
+    elif restore_dir is None:
+        findings.append('RESTORE_NOT_VERIFIED')
+    else:
+        r = box.at(restore_dir)
+        if not in_container(r):
+            findings.append('RESTORE_OUTSIDE_CONTAINER ' + str(r))
+        else:
+            need(box.is_dir(r) and not box.listdir(r), 'RESTORE_DIR_NOT_EMPTY')
+            errors = []
+            try:
+                box.copytree(archive, r / 'restored', errors)
+                box.chmod(r / 'restored', record['manifest']['.']['mode'])
+                findings += ['RESTORE_' + x for x in diff(record['manifest'], manifest(box, r / 'restored', errors))]
+            except (OSError, Refused) as e:
+                findings.append('RESTORE_FAILED ' + err(e))
+            findings += ['RESTORE_UNLISTABLE ' + gap(e) for e in errors]
+    # Copy scan after any restore: a copy created above cannot sit unchecked in a scanned area.
     roots = record.get('copy_roots') or []
     cleared = record.get('copy_files') or {}
     if not roots:
@@ -1069,19 +1147,6 @@ def verify_retirement(box, record, archive, restore_dir=None):
                 except (OSError, Refused):
                     findings.append('COPY_SCAN_UNREADABLE ' + str(p))
         findings += ['COPY_SCAN_UNREADABLE ' + gap(e) for e in errors]
-    if restore_dir is None:
-        findings.append('RESTORE_NOT_VERIFIED')
-    else:
-        r = box.at(restore_dir)
-        need(box.is_dir(r) and not box.listdir(r), 'RESTORE_DIR_NOT_EMPTY')
-        errors = []
-        try:
-            box.copytree(archive, r / 'restored', errors)
-            box.chmod(r / 'restored', record['manifest']['.']['mode'])
-            findings += ['RESTORE_' + x for x in diff(record['manifest'], manifest(box, r / 'restored', errors))]
-        except (OSError, Refused) as e:
-            findings.append('RESTORE_FAILED ' + err(e))
-        findings += ['RESTORE_UNLISTABLE ' + gap(e) for e in errors]
     return (not findings, findings)
 
 

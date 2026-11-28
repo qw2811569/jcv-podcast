@@ -317,7 +317,10 @@ class RetirementBase(Fixture):
         super().setUp()
         self.staging = self.tmp / 'deploy-staging'
         self.staging.mkdir()
-        self.restore = self.tmp / 'restore'
+        # Restore checks run only inside the retirement container (next to the archive, same protection).
+        (self.tmp / 'retired').mkdir(mode=0o700)
+        os.chmod(self.tmp / 'retired', 0o700)
+        self.restore = self.tmp / 'retired' / 'restore'
         self.restore.mkdir()
 
     def make_entry(self, copy_roots=None, attest=True):
@@ -588,6 +591,8 @@ class FenceBase(RetirementBase):
         box = self.tmp / 'retired-box'
         box.mkdir()
         os.chmod(box, 0o700)
+        self.restore = box / 'restore'
+        self.restore.mkdir()
         self.provision_lock()
 
     def fence_registry(self, lock='old-v3.command.lock', extra=None):
@@ -1083,6 +1088,30 @@ class R2SwitchAndRollback(FenceBase):
             self.assertEqual(cm.exception.args[0], 'PRE_SWITCH_DRIFT')
         self.assertEqual(self.op_status(), 'DONE')  # still the retirement's record: no switch operation began
 
+    def test_68_switch_reverifies_the_retirement_now(self):
+        """Review r7 major: the receipt is not taken on trust; archive content and container protection are re-checked
+        at switch time on the same root."""
+        new_raw = self.old_raw + b'\n# v2\n'
+        nxt = self.next_registry(new_raw)
+        state = self.tmp / 'retired-box' / 'old-v3' / 'state.json'
+        original = state.read_bytes()
+        state.write_bytes(b'{"status":"CHANGED"}')
+        with self.fence() as fence:
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.switch_under_fence(fence, 'A', new_raw, nxt)
+        self.assertEqual(cm.exception.args[0], 'SWITCH_RETIREMENT_UNPROVEN old-v3 now: ARCHIVE_MISMATCH state.json sha256')
+        state.write_bytes(original)
+        os.chmod(self.tmp / 'retired-box', 0o755)
+        with self.fence() as fence:
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.switch_under_fence(fence, 'A', new_raw, nxt)
+        self.assertEqual(cm.exception.args[0], 'SWITCH_RETIREMENT_UNPROVEN old-v3 now: CONTAINER_ACCESSIBLE mode=755 uid=%d'
+                         % os.getuid())
+        os.chmod(self.tmp / 'retired-box', 0o700)
+        self.assertEqual(self.op_status(), 'DONE')  # still the retirement's record: no switch began
+        with self.fence() as fence:
+            self.assertEqual(self.m.switch_under_fence(fence, 'A', new_raw, nxt), ('SWITCHED', []))
+
     def test_50_switch_and_rollback_require_usable_entry(self):
         """A replaced entry that loses its execute mode is not SWITCHED; a rollback that cannot restore bytes, mode and
         registry is not ROLLED_BACK."""
@@ -1299,8 +1328,8 @@ class R5Containers(RetirementBase):
             + ['COPY_SCAN_DRIFT ' + str(changed)]))
         for n in ('tool.pyz', 'blob.bin', 'archive.shar', 'changed.txt'):
             (self.staging / n).unlink()
-        (self.tmp / 'restore2').mkdir()
-        self.assertEqual(self.verify(record, dst, restore_dir=self.tmp / 'restore2'), (True, []))  # listed file cleared
+        (self.tmp / 'retired' / 'restore2').mkdir()
+        self.assertEqual(self.verify(record, dst, restore_dir=self.tmp / 'retired' / 'restore2'), (True, []))  # listed file cleared
 
 
 @needs_fdinfo
@@ -1392,7 +1421,8 @@ class R6ReceiptsAndControlFiles(FenceBase):
         for change, suffix in (({'registry_sha256': 'f' * 64}, ' other registry'),
                                ({'root_identity': [0, 0]}, ' other root'),
                                ({'record': {**record, 'copy_files': {'x': 'y'}}}, ' record'),
-                               ({'status': 'ROLLED_BACK'}, '')):
+                               ({'status': 'ROLLED_BACK'}, ''),
+                               ({}, ' archive')):  # every field right but no restored tree: not a retirement result
             with self.subTest(suffix=suffix, change=list(change)):
                 receipt.write_text(json.dumps({**base, **change}))
                 self.assertEqual(self.switch_refusal(), 'SWITCH_RETIREMENT_UNPROVEN old-v3' + suffix)
@@ -1468,6 +1498,72 @@ class R6RootIdentity(Fixture):
             self.assertIs(seen[0], box)  # the fence's verified root, not a Box re-opened from the archive path
 
 
+class R7RootContinuity(Fixture):
+    """Review r7 blocker: the opened root must be the very directory (and marker) that was located."""
+    def test_65_root_swapped_between_locate_and_open_is_refused(self):
+        moved = self.tmp.with_name(self.tmp.name + '-moved')
+        def swap(root):  # fault injection on the fixture itself: another equally valid fixture takes the place
+            os.rename(root, moved)
+            root.mkdir()
+            (root / m.FIXTURE_MARKER).write_text('other fixture\n')
+        try:
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.Box(self.tmp / 'deploy-backups', _after_locate=swap)
+            self.assertEqual(cm.exception.args[0], 'ROOT_IDENTITY_CHANGED ' + str(self.tmp))
+        finally:
+            shutil.rmtree(self.tmp)
+            os.rename(moved, self.tmp)
+        def new_marker(root):  # same directory, a different marker inode (created before the old one is replaced)
+            (root / 'marker.new').write_text('fixture\n')
+            os.replace(root / 'marker.new', root / m.FIXTURE_MARKER)
+        with self.assertRaises(self.m.Refused) as cm:
+            self.m.Box(self.tmp, _after_locate=new_marker)
+        self.assertEqual(cm.exception.args[0], 'ROOT_IDENTITY_CHANGED ' + str(self.tmp))
+        self.assertEqual(self.m.Box(self.tmp).identity, (os.stat(self.tmp).st_dev, os.stat(self.tmp).st_ino))
+
+
+@needs_fdinfo
+class R7EntryApartFromAux(Fixture):
+    """Review r7 major: a registered entry can never live where auxiliary output is written."""
+    def test_66_entry_in_aux_or_control_area_is_an_invalid_registry(self):
+        self.provision_lock()
+        for where in (self.aux / 'entry.py', self.backups / 'A' / 'entry.py', self.trust / 'entry.py'):
+            with self.subTest(str(where)):
+                self.set_registry({'A': {'class': 'RETAINED_GLOBAL_LOCK', 'entry_path': str(where)}})
+                self.assertEqual(self.run_job('A')[1]['reason'], 'REGISTRY_INVALID entry_path A')
+                self.assertFalse((self.backups / m.OPERATION).exists())
+        self.set_registry({'A': 'RETAINED_GLOBAL_LOCK', 'B': 'RETAINED_GLOBAL_LOCK'})
+        with self.glock('B') as held:
+            held.begin()
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.guarded_aux(held, self.entry, b'x', append=True)
+            self.assertTrue(cm.exception.args[0].startswith('AUX_PATH_RESERVED'))
+            held.finish('DONE')
+        self.assertEqual(self.m.hashlib.sha256(self.entry.read_bytes()).hexdigest(), self.entry_sha)
+
+
+class R7RestoreOrder(RetirementBase):
+    """Review r7 major: the restore check never leaves an unchecked copy in a scanned area."""
+    def test_67_restore_only_in_container_and_before_the_scan(self):
+        src, record = self.make_entry()
+        dst = self.retire(src)
+        inside_scan = self.staging / 'restore-here'
+        inside_scan.mkdir()
+        ok, findings = self.verify(record, dst, restore_dir=inside_scan)
+        self.assertEqual((ok, findings), (False, ['RESTORE_OUTSIDE_CONTAINER ' + str(inside_scan)]))
+        self.assertEqual(sorted(x.name for x in inside_scan.iterdir()), [], 'no copy made in the scanned area')
+        # A copy root that covers the container sees the restored copy, because the scan runs after the restore.
+        rec = {**record, 'copy_roots': [str(self.staging), str(self.tmp / 'retired' / 'restore')]}
+        self.attest_record(rec)
+        ok, findings = self.verify(rec, dst, restore_dir=self.restore)
+        self.assertFalse(ok)
+        self.assertIn('KNOWN_COPY_REMAINS ' + str(self.restore / 'restored' / 'controller' / 'controller.py'), findings)
+        # Re-check of an existing restored tree in the container (used by the switch).
+        self.assertEqual(self.verify(record, dst, restored=self.restore / 'restored'), (True, []))
+        with self.assertRaises(self.m.Refused):
+            self.verify(record, dst, restore_dir=self.restore, restored=self.restore / 'restored')
+
+
 class StaticIOBoundary(unittest.TestCase):
     """Review r3: one I/O layer, no side paths. Any file-system call outside Box / fixture_root / _fdinfo fails."""
     ATTRS = {'open', 'read_bytes', 'write_bytes', 'read_text', 'write_text', 'mkdir', 'makedirs', 'rename', 'replace',
@@ -1476,7 +1572,7 @@ class StaticIOBoundary(unittest.TestCase):
              'islink', 'isdir', 'isfile', 'glob', 'readlink', 'resolve', 'fsync', 'link', 'symlink', 'fwalk',
              'utime', 'truncate'}  # fd-only calls (fstat, dup, flock) act on descriptors the Box opened
     OS_FD = {'read', 'write'}
-    ALLOWED = {'Box', 'fixture_root', '_fdinfo'}
+    ALLOWED = {'Box', 'fixture_root', '_open_chain', '_fdinfo'}
 
     @staticmethod
     def via_box(value):
