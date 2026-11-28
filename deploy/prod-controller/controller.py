@@ -14,7 +14,10 @@ ATTEMPT = 'p3-120da3cd-v9r2'
 # JP-105: earlier attempts stay as history in deploy-backups. Never written, moved, unlocked or resumed here;
 # each must still be in exactly this terminal state, its command lock is held (no create, no write) for every
 # command and its whole tree must not change while this attempt runs.
-PRIOR_ATTEMPTS = {'p3-120da3cd-v9':{'status':'ROLLBACK_FAILED','seal_sha256':'88d2ddaca5438c8eb2050e0112f9d0d023191fd604e93b9aec2ce51d086db09e'}}
+# controller_sha256: the exact executable whose lock contract (<attempt>.command.lock in deploy-backups) was verified
+# offline against this package (JP-105 drill); any copy of that attempt's package must be these exact bytes.
+PRIOR_ATTEMPTS = {'p3-120da3cd-v9':{'status':'ROLLBACK_FAILED','seal_sha256':'88d2ddaca5438c8eb2050e0112f9d0d023191fd604e93b9aec2ce51d086db09e',
+                                    'controller_sha256':'7eea225ad73eea24b2420b91262ca168565b0fd6746b1b22d98d343e8436f6f4'}}
 POLICY = 'runtime-external-inputs.json'
 # JP-105 r1: timer fields a release (or any) tick changes; compared between preflight and the moment before stopping.
 TICK_KEYS = ('ActiveState','NextElapseUSecRealtime','LastTriggerUSec','TimersMonotonic','TimersCalendar')
@@ -210,19 +213,30 @@ def tree_fingerprint(top):
             out[rel]=row
     return out
 
+def package_identity(attempt):
+    """Expected (seal, controller.py) SHA256 for a package of this attempt; None when the attempt is not sealed here."""
+    if attempt==ATTEMPT:return digest(HERE/'seal.json'),digest(HERE/'controller.py')
+    want=PRIOR_ATTEMPTS.get(attempt)
+    return (want['seal_sha256'],want['controller_sha256']) if want else None
+
 def sealed_packages(b):
-    """JP-105 r1: every controller package on the host's package locations and every copy kept in deploy-backups must
-    belong to this attempt or a sealed prior attempt, whose locks this process holds. An unsealed controller would not
-    follow the same lock, so it is refused rather than watched."""
+    """JP-105 r2: every controller package on the host's package locations and every copy kept in deploy-backups must
+    be byte-identical (seal.json and the executable controller.py) to this package or a sealed prior package, i.e. an
+    entrypoint whose lock contract is known and whose lock this process holds. Anything else is refused, not watched."""
     found=[]
-    seals=[x for top in b.package_roots() for x in sorted(P(top).glob('*/controller/seal.json'))]+sorted(b.backup.parent.glob('*/seal.json'))
-    for top in b.package_roots():
-        for code in sorted(P(top).glob('*/controller/controller.py')):need((code.parent/'seal.json').is_file(),'UNSEALED_CONTROLLER_PACKAGE '+str(code.parent))
-    for seal in seals:
-        try:attempt=load(seal).get('attempt')
-        except (OSError,ValueError):attempt=None
-        need(attempt==ATTEMPT or attempt in PRIOR_ATTEMPTS,'UNSEALED_CONTROLLER_PACKAGE '+str(seal.parent))
-        found.append([str(seal),attempt])
+    dirs={x.parent for top in b.package_roots() for x in P(top).glob('*/controller/controller.py')}
+    dirs|={x.parent for top in b.package_roots() for x in P(top).glob('*/controller/seal.json')}
+    dirs|={x.parent for x in b.backup.parent.glob('*/seal.json')}|{x.parent for x in b.backup.parent.glob('*/controller.py')}
+    for d in sorted(dirs):
+        seal,code=d/'seal.json',d/'controller.py'
+        try:
+            need(seal.is_file() and not seal.is_symlink() and code.is_file() and not code.is_symlink(),'missing')
+            attempt=load(seal).get('attempt');want=package_identity(attempt)
+            need(want is not None,'attempt')
+            need((digest(seal),digest(code))==want,'bytes')
+        except (OSError,ValueError,RuntimeError,AttributeError) as e:
+            raise RuntimeError('CONTROLLER_PACKAGE_IDENTITY '+str(d)+' '+str(e))
+        found.append([str(d),attempt])
     return found
 
 class PeerLocks:
@@ -619,22 +633,25 @@ class Controller:
             if installed and name in self.s['planned']:allowed.append(self.s['planned'][name]['record'])
             need(record(name) in allowed,'EXTERNAL_DRIFT '+name)
             if 'blob' in row:need(digest(self.b.backup/'files'/row['blob'])==row['sha256'],'BACKUP_BLOB_DRIFT')
+        self.exclusion()  # JP-105 r2: locks, processes and package identities again at every CAS
         self.peer_check()
         need(self.head()==self.s['before']['head'],'GIT_HEAD_CHANGED')
         now=self.b.snapshot();need(self.unit_contract(now)==self.unit_contract(self.s['before']['units']),'UNIT_CONTRACT_CHANGED')
         need(self.unit_files()=={P(x) for x in self.s['before']['unit_files'] if P(x).is_relative_to(self.b.units)},'UNIT_PATH_SET_CHANGED')
     def peer_check(self):
-        """JP-105 r1: history changed is evidence, not a writer. Forward phases refuse. A return to BASE (restore,
-        resume-unchanged, status) records it and continues only after exclusion is proven again at this moment; any
-        tree, unit or protected drift is still checked by the CAS around it."""
-        try:now,reason=self.peer_attempts(),'PEER_ATTEMPT_DRIFT'
-        except RuntimeError as e:now,reason=None,str(e)
+        """JP-105 r2: only one thing may differ and still let a return to BASE (restore, resume-unchanged, status) go on:
+        the contents of a sealed prior attempt whose own lock this process still holds (same inode). Any refused entry
+        (unknown dir, other lock naming, stray file) or a changed/missing lock stops exactly as in forward phases.
+        Forward phases refuse every difference. Tree, unit and protected drift are checked by the CAS around it."""
+        now=self.peer_attempts()  # raises for every unknown entry, in every phase
         before=self.s['before']['peer_attempts']
         if now==before:return
-        if not self.recovery:raise RuntimeError(reason)
-        self.exclusion()
-        changed=sorted(k for k in set(before)|set(now or {}) if (now or {}).get(k)!=before.get(k)) if now is not None else []
-        row={'reason':reason,'changed':changed}
+        changed=sorted(k for k in set(before)|set(now) if now.get(k)!=before.get(k))
+        need(self.recovery,'PEER_ATTEMPT_DRIFT')
+        need(all(k in PRIOR_ATTEMPTS and before.get(k,{}).get('kind')==now.get(k,{}).get('kind')=='prior' for k in changed),'PEER_DRIFT_NOT_PRIOR_CONTENT '+' '.join(changed))
+        held=self.exclusion()
+        need(all(k+'.command.lock' in held for k in changed),'PEER_DRIFT_LOCK_NOT_HELD')
+        row={'reason':'PEER_ATTEMPT_DRIFT','changed':changed}
         log=self.s.setdefault('peer_drift',[])
         if not log or {k:log[-1].get(k) for k in row}!=row:log.append({**row,'status':self.s['status'],'at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
     def pre_quiesce(self):
@@ -667,8 +684,11 @@ class Controller:
             for f in files:need(P(f.name).stat().st_ino==os.fstat(f.fileno()).st_ino,'ADVISORY_INODE_CHANGED')
         finally:
             for f in files:f.close()
-    def quiesce(self):
-        need(self.s['status']=='BACKED_UP','PHASE_QUIESCE');self.cas();self.s['drain_started']=time.time();self.phase('DRAINING')
+    def quiesce(self,gate=None):
+        need(self.s['status']=='BACKED_UP','PHASE_QUIESCE');self.cas()
+        # JP-105 r2: deadline, rollback reserve, ticks, jobs and idle again after the CAS hashing, right before the stop.
+        if gate:self.s['quiesce_gate']=gate()
+        self.s['drain_started']=time.time();self.phase('DRAINING')
         if self.s['active_timers']:self.b.ctl('stop',*self.s['active_timers'])
         self.stopped();return self.public()
     def observe(self):
@@ -786,7 +806,8 @@ class Controller:
         need((self.s['status'] in ('INSTALLING','ROLLBACK_FAILED') and self.s.get('install_failed_after_start') is True) if started else
              (self.s['status'] in ('DRAINED','STOPPED') and self.s.get('install_failed_before_write') is True),'UNCHANGED_INSTALL_FAILURE_REQUIRED')
         need(started or (self.s.get('install_started') is False and not self.s.get('planned')),'UNCHANGED_REQUIRES_NO_INSTALL_WRITES')
-        need(any(x.get('action')=='install' for x in self.s.get('error_history',[])),'UNCHANGED_INSTALL_ERROR_REQUIRED')
+        # JP-105 r2: a session records its install failure as exactly 'session:install'; nothing else is added.
+        need(any(x.get('action') in ('install','session:install') for x in self.s.get('error_history',[])),'UNCHANGED_INSTALL_ERROR_REQUIRED')
         # JP-77: rollback already started these timers once and stopped them again: that stays held for the owner.
         need(not started or not self.s.get('resume_started_at'),'UNCHANGED_TIMER_START_ALREADY_TRIED')
         self.stopped();need(self.observation()['idle'],'UNCHANGED_BUSY')
@@ -904,7 +925,10 @@ class Controller:
         try:
             step='pre_quiesce';before('quiesce_by','QUIESCE');need(self.seconds_to(gates['window_end'])>=reserve,'ROLLBACK_RESERVE_SHORT')
             self.s['session']['pre_quiesce']=self.pre_quiesce()
-            run('quiesce',self.quiesce)
+            def gate():
+                before('quiesce_by','QUIESCE');need(self.seconds_to(gates['window_end'])>=reserve,'ROLLBACK_RESERVE_SHORT')
+                return {**self.pre_quiesce(),'seconds_to_window_end':round(self.seconds_to(gates['window_end']),1)}
+            run('quiesce',lambda:self.quiesce(gate))
             while self.s['status']=='DRAINING':
                 before('install_by','DRAIN');self.b.sleep(2);run('observe',self.observe)
             need(self.s['status']=='DRAINED','DRAIN_STATE '+self.s['status'])

@@ -198,6 +198,8 @@ def main(out):
         for action in ('status', 'rollback', 'resume-unchanged'):
             rc, out, _ = run_cli(d.old_c, old_b, action); old_main_seen.append([action, rc, out.get('reason'), sha(old_b.backup/'state.json') == state_before])
         return real_verify(expected)
+    # the real old package also sits in ~/.local/share (as on the host): accepted only because its seal and controller.py are byte-identical
+    shutil.copytree(out/'old-pkg/controller', b.home/'.local/share/jcv-podcast-v9/controller')
     b.verify = verify_with_intruders; t = time.time()
     pre, res = d.new_flow('b-new-positive', b); summary['new_positive'] = {
         'full_seconds': round(time.time()-t, 2), 'session_steps': res['steps'], 'closure_gate': pre['read_inventory']['closure_gate'],
@@ -287,6 +289,11 @@ def main(out):
     r = d.step('d9-real-deploy-backups', new_c, b, 'preflight', want_rc=2, want='PREFLIGHT_BLOCKED')
     neg['real_deploy_backups_shape'] = {'refused': r['reason'].split(' | '), 'untouched': untouched(b, before) and not b.backup.exists()}
     assert r['reason'].startswith('PEER_ENTRIES_REFUSED ') and len(neg['real_deploy_backups_shape']['refused']) == 20, r['reason']
+    b, before = fresh('d10-tampered-old-package'); pkg = b.home/'.local/share/jcv-podcast-v9/controller'; shutil.copytree(out/'old-pkg/controller', pkg)
+    (pkg/'controller.py').write_bytes((pkg/'controller.py').read_bytes()+b'\n# changed\n')
+    r = d.step('d10-tampered-old-package', new_c, b, 'preflight', want_rc=2, want='PREFLIGHT_BLOCKED')
+    neg['tampered_old_package_copy'] = {'reason': r['reason'], 'untouched': untouched(b, before) and not b.backup.exists()}
+    assert r['reason'] == 'CONTROLLER_PACKAGE_IDENTITY '+str(pkg)+' bytes', r['reason']
     assert all(v.get('untouched', True) for v in neg.values() if v), neg
     summary['refusals'] = neg
     summary['steps'] = d.log

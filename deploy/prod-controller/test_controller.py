@@ -914,8 +914,8 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(raw_cli(b,'preflight')[1]['reason'],'UNSEALED_ATTEMPT_LOCK p3-120da3cd-v9r9.command.lock');other.unlink()
         cases=[('unknown file',lambda:(d/'notes.txt').write_text('x'),lambda:(d/'notes.txt').unlink(),'UNKNOWN_DEPLOY_BACKUP_ENTRY notes.txt'),
                ('unsealed attempt',lambda:((d/'sat-x').mkdir(),(d/'sat-x/state.json').write_bytes(c.raw_json({'attempt':'sat-x','status':'RESUMED_UNCHANGED'}))),lambda:shutil.rmtree(d/'sat-x'),'UNSEALED_ATTEMPT_PRESENT sat-x'),
-               ('unsealed package',lambda:(b.home/'.local/share/old-pkg/controller').mkdir(parents=True) or (b.home/'.local/share/old-pkg/controller/seal.json').write_bytes(c.raw_json({'attempt':'sat-2f7dde62-r7'})),lambda:shutil.rmtree(b.home/'.local/share/old-pkg'),'UNSEALED_CONTROLLER_PACKAGE '+str(b.home/'.local/share/old-pkg/controller')),
-               ('package without seal',lambda:(b.home/'.local/share/bare/controller').mkdir(parents=True) or (b.home/'.local/share/bare/controller/controller.py').write_text('#'),lambda:shutil.rmtree(b.home/'.local/share/bare'),'UNSEALED_CONTROLLER_PACKAGE '+str(b.home/'.local/share/bare/controller')),
+               ('unsealed package',lambda:(b.home/'.local/share/old-pkg/controller').mkdir(parents=True) or (b.home/'.local/share/old-pkg/controller/seal.json').write_bytes(c.raw_json({'attempt':'sat-2f7dde62-r7'})),lambda:shutil.rmtree(b.home/'.local/share/old-pkg'),'CONTROLLER_PACKAGE_IDENTITY '+str(b.home/'.local/share/old-pkg/controller')+' missing'),
+               ('package without seal',lambda:(b.home/'.local/share/bare/controller').mkdir(parents=True) or (b.home/'.local/share/bare/controller/controller.py').write_text('#'),lambda:shutil.rmtree(b.home/'.local/share/bare'),'CONTROLLER_PACKAGE_IDENTITY '+str(b.home/'.local/share/bare/controller')+' missing'),
                ('prior lock missing',lambda:lockfile.rename(b.home/'lock-aside'),lambda:(b.home/'lock-aside').rename(lockfile),'PRIOR_LOCK_MISSING p3-120da3cd-v9'),
                ('prior status',lambda:self.edit_prior(b,status='ROLLED_BACK'),lambda:self.edit_prior(b,status='ROLLBACK_FAILED'),'PRIOR_ATTEMPT_STATE p3-120da3cd-v9'),
                ('prior gone',lambda:(d/'p3-120da3cd-v9').rename(b.home/'prior-aside'),lambda:(b.home/'prior-aside').rename(d/'p3-120da3cd-v9'),'PRIOR_ATTEMPT_MISSING p3-120da3cd-v9')]
@@ -925,8 +925,13 @@ class Scenarios(unittest.TestCase):
                 try:rc,result=raw_cli(b,'preflight');self.assertEqual((rc,result['reason']),(2,reason))
                 finally:undo()
         prior=self.prior_tree(b)
-        # the sealed prior package itself (copied into deploy-backups and kept in ~/.local/share) is allowed
+        # the sealed prior package itself is allowed only byte-identical (seal and controller.py); here the fixture
+        # bytes stand in for the real ones through package_identity (the drill uses the real rebuilt old package)
         old=b.home/'.local/share/jcv-podcast-v9/controller';old.mkdir(parents=True);(old/'seal.json').write_bytes(c.raw_json({'attempt':'p3-120da3cd-v9'}));(old/'controller.py').write_text('# old')
+        self.assertEqual(raw_cli(b,'preflight')[1]['reason'],'CONTROLLER_PACKAGE_IDENTITY '+str(old)+' bytes')
+        real_identity=c.package_identity
+        stand_in=lambda attempt:(c.digest(old/'seal.json'),c.digest(old/'controller.py')) if attempt=='p3-120da3cd-v9' else real_identity(attempt)
+        patcher=patch.object(c,'package_identity',stand_in);patcher.start();self.addCleanup(patcher.stop)
         pre=cli(b,'preflight');self.assertEqual(set(pre['peer_attempts']),{'p3-120da3cd-v9','p3-120da3cd-v9.command.lock'})
         receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))
         # prior bytes changed between preflight and backup: drift, nothing made
@@ -1051,6 +1056,53 @@ class Scenarios(unittest.TestCase):
         # held by a running old controller of another attempt: refused even earlier, at the lock
         with (d/'preflight-narrow-20261112-2ce3ba0c-v3.command.lock').open('a') as held:
             fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);self.assertEqual(raw_cli(b,'preflight')[1]['reason'],'PEER_ATTEMPT_LOCK_HELD preflight-narrow-20261112-2ce3ba0c-v3.command.lock')
+    # JP-105 r2
+    def test_66_rollback_never_treats_an_unknown_entry_as_history(self):
+        d_cases=[('unsealed dir',lambda d:(d/'codex99').mkdir()),('other lock naming',lambda d:(d/'sat-x.controller-lock').touch()),
+                 ('unsealed lock',lambda d:(d/'sat-y.command.lock').touch()),('stray file',lambda d:(d/'notes.txt').write_text('x'))]
+        for name,make in d_cases:
+            with self.subTest(case=name):
+                b=cli_installed('jp105r2-unknown-'+name.replace(' ','-'),self.nine);self.blob_change(b);make(b.backup.parent)
+                self.assertNotEqual(cli(b,'verify',expected=2)['reason'],'PEER_ATTEMPT_DRIFT')
+                r=cli(b,'rollback',expected=2);obj=controller(b)
+                self.assertEqual(obj.s['status'],'ROLLBACK_FAILED');self.assertFalse(obj.s.get('peer_drift'));self.assertFalse(obj.s.get('restore_wrote'))
+                self.assertTrue(any(k in r['reason'] for k in ('UNSEALED','UNKNOWN_DEPLOY_BACKUP_ENTRY')),r['reason'])
+        # the prior attempt's lock replaced (new inode) is not "content": refused too
+        b=cli_installed('jp105r2-lock-replaced',self.nine);lock=b.backup.parent/'p3-120da3cd-v9.command.lock';lock.unlink();lock.touch()
+        cli(b,'verify',expected=2);r=cli(b,'rollback',expected=2);self.assertIn('PEER_DRIFT_NOT_PRIOR_CONTENT p3-120da3cd-v9.command.lock',r['reason'])
+        self.assertFalse(controller(b).s.get('restore_wrote'))
+    def test_67_package_identity_rechecked_at_every_cas(self):
+        b=Fixture('jp105r2-identity');self.nine(b);pre=cli(b,'preflight');receipt=b.home/'p.json';receipt.write_bytes(c.raw_json(pre))
+        self.assertEqual(cli(b,'backup','--arg',receipt)['status'],'BACKED_UP')
+        own=b.backup;self.assertEqual(c.digest(own/'controller.py'),c.digest(c.HERE/'controller.py'))  # own copy accepted byte-identical
+        # a package appearing after backup (copy of this package with a changed executable): the next CAS refuses before any stop
+        pkg=b.home/'.local/share/copy/controller';pkg.mkdir(parents=True);shutil.copy(c.HERE/'seal.json',pkg/'seal.json');(pkg/'controller.py').write_bytes((c.HERE/'controller.py').read_bytes()+b'#')
+        self.assertEqual(cli(b,'quiesce',expected=2)['reason'],'CONTROLLER_PACKAGE_IDENTITY '+str(pkg)+' bytes');self.assertFalse([e for e in b.events if e.get('systemctl',[''])[0]=='stop'])
+        # a tampered copy inside deploy-backups is refused the same way
+        b=Fixture('jp105r2-identity-backups');p=b.backup.parent/'p3-120da3cd-v9';(p/'seal.json').write_bytes(b'{"attempt":"p3-120da3cd-v9"}');(p/'controller.py').write_text('#')
+        self.assertEqual(raw_cli(b,'preflight')[1]['reason'],'CONTROLLER_PACKAGE_IDENTITY '+str(p)+' bytes')
+    def test_68_stop_gate_runs_after_the_expensive_checks(self):
+        for name,late,want,g in [('tick',lambda b:b.rows['jcv-podcast-release.timer'].update(LastTriggerUSec='tick during CAS hashing'),'TIMER_TICK_SINCE_PREFLIGHT jcv-podcast-release.timer',{}),
+                               ('job',lambda b:setattr(b,'jobs_live',['9 jcv-podcast@release.service start waiting']),'JOBS_QUEUED 1',{}),
+                               ('busy',lambda b:setattr(b,'live',[4321]),'BUSY_BEFORE_QUIESCE',{}),
+                               ('reserve',lambda b:setattr(b,'clock0',b.clock0-1400),'ROLLBACK_RESERVE_SHORT',dict(q=1450,i=1460,r=1470,end=1500,reserve=120))]:
+            with self.subTest(case=name):
+                b=Fixture('jp105r2-gate-'+name);real=c.Controller.cas
+                def cas(obj,installed=False,b=b,late=late):
+                    out=real(obj,installed);(late(b) if obj.s['status']=='BACKED_UP' else None);return out
+                with patch.object(c.Controller,'cas',cas):r=self.session(b,expected=2,gates=self.gates(b,**g))
+                self.assertEqual((r['status'],r['error']),('BACKED_UP',want))
+                self.assertEqual([x['step'] for x in r['steps']],['backup']);self.assertFalse([e for e in b.events if e.get('systemctl',[''])[0]=='stop'])
+    def test_69_session_install_failure_keeps_the_resume_unchanged_path(self):
+        b=Fixture('jp105r2-session-install');self.nine(b)
+        with writes_refused(b):r=self.session(b,expected=2)
+        obj=controller(b);self.assertEqual(r['status'],'ROLLBACK_FAILED')
+        self.assertEqual([x['action'] for x in obj.s['error_history']],['session:install','session:rollback'])
+        self.assertTrue(obj.s.get('install_failed_after_start'));self.assertEqual(census(b,obj),ALL_BASE)
+        self.allowed(b,verify_first=False);self.assertEqual(cli(b,'resume-unchanged')['status'],'RESUMED_UNCHANGED')
+        # exact label only: a session verify failure never qualifies
+        b=Fixture('jp105r2-session-verify-only');self.nine(b);b.fail_receiver=True;r=self.session(b,expected=2)
+        self.assertEqual(r['status'],'ROLLBACK_FAILED');self.assertIn('UNCHANGED_',cli(b,'status')['resume_unchanged']['reason'])
 
 def run_from_repo():
     """The repo holds sources only: build the sealed package from Git in a temp dir, then run every test there, each in its own process."""
