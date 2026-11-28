@@ -515,11 +515,13 @@ class Fixture:
         the namespace (isolated VM / CI); setpriv drops straight back to this account before anything runs."""
         # PID 1 of the namespace is a plain shell (as root, it only waits), so the wrapper is an ordinary process
         # there and its holder pid is never the namespace init.
-        inner = ['setpriv', '--reuid', str(os.getuid()), '--regid', str(os.getgid()), '--init-groups', '--', NODE,
+        # sudo resets the environment; the wrapper gets exactly the environment of an ordinary drill run (self.env()).
+        inner = ['setpriv', '--reuid', str(os.getuid()), '--regid', str(os.getgid()), '--init-groups', '--',
+                 'env', '-i', *[f'{k}={v}' for k, v in sorted(self.env().items())], NODE,
                  str(self.pkg / 'deploy-staged.mjs'), '--registry', str(self.w / 'registry.json'), '--entry', 'jp107-fence',
                  '--', *args]
         cmd = ['sudo', '-n', 'unshare', '--pid', '--fork', '--mount-proc', '/bin/sh', '-c', '"$@"; exit $?', 'pid1', *inner]
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        p = subprocess.run(cmd, capture_output=True, text=True, env=self.env(), timeout=300)
         return self.parse(p.returncode, p.stdout, p.stderr)
 
     def lane(self, hold_ms=0, wait=True):
