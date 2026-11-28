@@ -217,6 +217,30 @@ class WithWrapper(unittest.TestCase):
         self.assertEqual((r['rc'], r['status'][0]['code']), (65, 'NODE_IMAGE_NOT_ANCHORED'))
         self.assertFalse(self.fx.lock.exists())
 
+    def test_recover_sync_scope_not_proven_for_a_fenced_mount_root(self):
+        # A fenced entry directory that is itself a mount root (another filesystem than its parent): syncing the
+        # parent's filesystem cannot prove its mode change durable, so recover does not confirm (JP-107 r10).
+        base = self.fx.entries['codex45-2931452a'][0]
+        saved = {n: ((base / n).read_bytes(), os.lstat(base / n).st_mode & 0o7777) for n in ('rollback.py', 'state.json')}
+        subprocess.run(['sudo', '-n', 'mount', '-t', 'tmpfs', '-o', f'mode=0700,uid={os.getuid()},gid={os.getgid()},size=1m',
+                        'jp107-scope', str(base)], check=True)
+        try:
+            for n, (data, mode) in saved.items():
+                (base / n).write_bytes(data)
+                os.chmod(base / n, mode)
+            self.fx.write_registry()  # the registry (and its anchor) now name the mounted inode
+            s = str(self.fx.fstate)
+            self.assertTrue(drill.applied(self.fx.fence('apply', '--batch', '1', '--state-dir', s, '--operation-id', 'op-b1')))
+            r = self.fx.fence('recover', '--state-dir', s, '--operation-id', 'op-b1')
+            out = r['stdout'][0]
+            self.assertEqual(out['status'], 'RECOVER_SYNC_FAILED', out)
+            self.assertIn({'id': 'codex45-2931452a', 'reason': 'SYNC_SCOPE_NOT_PROVEN'},
+                          [{k: f.get(k) for k in ('id', 'reason')} for f in out['sync_failures']])
+            self.assertEqual(os.lstat(base).st_mode & 0o7777, 0, 'the fence itself stays in place')
+        finally:
+            os.chmod(base, 0o700)
+            subprocess.run(['sudo', '-n', 'umount', str(base)], check=False)
+
     def test_lock_replaced_by_someone_else_is_left_in_place(self):
         lock = str(self.fx.lock)
         self.add_entry('replacer', f'import os\nos.unlink({lock!r})\nfd=os.open({lock!r},os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)\nos.write(fd,b"1\\n")\n')

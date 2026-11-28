@@ -399,7 +399,7 @@ def committed(rows):
 
 
 def is_unfenced(rows):
-    return any(r['event'] == 'UNFENCED' for r in committed(rows))
+    return op_state(rows)['lifecycle'] == 'RELEASED'
 
 
 def fenced_live(rows):
@@ -422,14 +422,37 @@ def fenced_live(rows):
 
 
 def last_closure(rows):
+    return op_state(rows)['closure']
+
+
+def op_state(rows):
+    """JP-107 r10: the one current state of an operation, used by every command and by replay alike.
+    lifecycle, from the last lifecycle line in order (closing lines only when committed):
+      APPLIED        -- no unfence/recover lifecycle yet: every FENCED id is held (expected 0000);
+      OPEN           -- an unfence started / a recovery is uncontained: per-id from the lines (FENCED/REFENCED on,
+                        RESTORED off, LIFT_INTENT unknown);
+      FENCED_CLOSED  -- committed RECOVERED or UNFENCE_FAILED: every FENCED id is held again, whatever RESTORED lines
+                        came before (the closure asserts all fences back);
+      RELEASED       -- committed UNFENCED (and nothing after): the operation holds nothing.
+    `held` are the ids whose expected bits are 0000 now; `unknown` ids may be either (OPEN only)."""
+    fenced = {r['id'] for r in rows if r['event'] == 'FENCED'}
+    state, ambiguous, maybe = replay(rows)
     closing = {r['_hash'] for r in committed(rows)}
-    last = None
+    life, closure = 'APPLIED', None
     for r in rows:
-        if r['event'] in CLOSE_EVENTS and r['_hash'] in closing:
-            last = r['event']
-        elif r['event'] in OPEN_EVENTS:
-            last = None
-    return last
+        if r['event'] in OPEN_EVENTS:
+            life, closure = 'OPEN', None
+        elif r['event'] in CLOSE_EVENTS and r['_hash'] in closing:
+            life, closure = ('RELEASED' if r['event'] == 'UNFENCED' else 'FENCED_CLOSED'), r['event']
+    if life == 'RELEASED':
+        held, unknown = set(), set()
+    elif life == 'OPEN':
+        held = {i for i in fenced if state.get(i) and i not in maybe}
+        unknown = set(maybe)
+    else:
+        held, unknown = set(fenced), set()
+    return {'lifecycle': life, 'closure': closure, 'fenced': fenced, 'held': held - ambiguous, 'unknown': unknown,
+            'ambiguous': ambiguous}
 
 
 def unfence_open(rows):
@@ -439,16 +462,10 @@ def unfence_open(rows):
     RECOVERED closure only stands while the live state still shows every fence
     of the operation in place; otherwise the operation is open again (e.g. the
     mode change was lost, or the closure line was visible but never synced)."""
-    closing = {r['_hash'] for r in committed(rows)}
-    last = None
-    for r in rows:
-        if r['event'] in OPEN_EVENTS:
-            last = 'open'
-        elif r['event'] in CLOSE_EVENTS and r['_hash'] in closing:
-            last = r['event']
-    if last == 'RECOVERED' and fenced_live(rows):
-        return True
-    return last == 'open'
+    st = op_state(rows)
+    if st['lifecycle'] == 'FENCED_CLOSED' and fenced_live(rows):
+        return True  # the closure claims all fences back, the live state says otherwise: open again
+    return st['lifecycle'] == 'OPEN'
 
 
 def scan_ops(state_dir, registry_digest, exclude=None):
@@ -465,12 +482,11 @@ def scan_ops(state_dir, registry_digest, exclude=None):
         rows = Journal(state_dir, op, create=False).rows()
         need(rows and rows[0].get('event') == 'APPLY_START' and rows[0].get('registry_sha256') == registry_digest,
              'FOREIGN_JOURNAL_IN_STATE_DIR', operation=op)
-        if unfence_open(rows) or any(r['event'] == 'FENCE_INTENT' for r in rows) and replay(rows)[1]:
+        st = op_state(rows)
+        if unfence_open(rows) or st['ambiguous']:
             opened.append(op)
-        if is_unfenced(rows):
-            continue
-        state, ambiguous, maybe = replay(rows)
-        ids |= {k for k, v in state.items() if v} | ambiguous | maybe
+        # expected 0000 for everyone else's readback: what this operation holds now, plus anything uncertain
+        ids |= st['held'] | st['unknown'] | st['ambiguous']
     return ids, opened
 
 
@@ -652,15 +668,31 @@ def refence(j, ids, intents):
         r = by_id[ident]
         try:
             fd = open_dir(r['dir'])
+            changed, synced = False, None
             try:
                 st = os.fstat(fd)
                 need((st.st_dev, st.st_ino) == (r['dev'], r['ino']), 'IDENTITY_CHANGED')
                 if octal(st.st_mode) != '0000':
-                    chmod_fd(fd, 0)
+                    # The bits are about to change on this very inode: a readable handle of the same inode, opened
+                    # before the change, lets the change itself be fsync'ed exactly (JP-107 r10).
+                    rfd = os.open(f'/proc/self/fd/{fd}', os.O_RDONLY | os.O_DIRECTORY)
+                    try:
+                        need((os.fstat(rfd).st_dev, os.fstat(rfd).st_ino) == (st.st_dev, st.st_ino), 'IDENTITY_CHANGED')
+                        chmod_fd(fd, 0)
+                        changed = True
+                        try:
+                            os.fsync(rfd)
+                            synced = True
+                        except OSError as error:
+                            synced = False
+                            sync_error = error.errno
+                    finally:
+                        os.close(rfd)
                 need(octal(os.fstat(fd).st_mode) == '0000', 'REFENCE_READBACK')
             finally:
                 os.close(fd)
-            out.append({'id': ident, 'status': 'REFENCED'})
+            out.append({'id': ident, 'status': 'REFENCED', 'changed': changed, 'inode_fsync': synced,
+                        **({'fsync_errno': sync_error} if synced is False else {})})
         except (OSError, Refused) as error:
             out.append({'id': ident, 'status': 'REFENCE_FAILED', 'error': getattr(error, 'code', None) or str(error)})
         try:
@@ -713,6 +745,33 @@ def syncfs_paths(paths):
     return failures
 
 
+def sync_bound(j, rows, back=()):
+    """JP-107 r10: durability only counts for the inodes that actually carry the fences.
+    * every inode whose bits changed in this run must have been fsync'ed itself without error (refence did it);
+    * every fenced inode must live on a filesystem that is synced here: syncfs on its parent, accepted only when
+      the parent is on the SAME device as the fenced inode (a fenced dir that is itself a mount root cannot be
+      proven this way -> SYNC_SCOPE_NOT_PROVEN);
+    * the journal's own filesystem is synced as well.
+    Returns the failures (empty = synced)."""
+    failures = [{'id': x['id'], 'reason': 'INODE_FSYNC_FAILED', 'errno': x.get('fsync_errno')}
+                for x in back if x.get('changed') and x.get('inode_fsync') is not True]
+    intents = {r['id']: r for r in rows if r['event'] == 'FENCE_INTENT'}
+    paths = [j.dir]
+    for ident in sorted(op_state(rows)['fenced']):
+        r = intents[ident]
+        try:
+            dev = os.lstat(r['dir']).st_dev
+            parent = os.path.dirname(r['dir'])
+            if os.stat(parent).st_dev != dev:
+                failures.append({'id': ident, 'reason': 'SYNC_SCOPE_NOT_PROVEN', 'detail': 'fenced dir is on another filesystem than its parent'})
+                continue
+            paths.append(parent)
+        except OSError as error:
+            failures.append({'id': ident, 'reason': 'SYNC_UNREADABLE', 'errno': error.errno})
+    failures += syncfs_paths(sorted(set(paths)))
+    return failures
+
+
 def controlled_now(reg, rows):
     """Every fence of this operation, checked now from its own record: dir identity, bits 0000 and (non-root) a
     refused open of the entry's launch file.  Returns the entries not under control."""
@@ -742,9 +801,16 @@ def cmd_recover(reg, args):
         intents, snapshot = bound_intents(reg, rows)
     except Refused as r:
         return {'status': 'RECOVER_REFUSED', 'code': r.code, 'detail': r.detail, 'fences': 'UNCHANGED'}
-    state, ambiguous, maybe = replay(rows)
-    # Every fence this operation ever set (FENCED), whatever an unfinished unfence did since.
-    targets = sorted({r['id'] for r in rows if r['event'] == 'FENCED'} - ambiguous)
+    st = op_state(rows)
+    ambiguous = st['ambiguous']
+    # Current ownership (op_state): a released operation holds nothing; otherwise every id it FENCED is its own and
+    # must not be held by any other operation now.
+    if st['lifecycle'] == 'RELEASED':
+        return {'status': 'RECOVER_REFUSED', 'code': 'OPERATION_RELEASED', 'fences': 'UNCHANGED'}
+    targets = sorted(st['fenced'] - ambiguous)
+    claimed = sorted(set(targets) & active_fences(args.state_dir, reg['_digest'], exclude=args.operation_id))
+    if claimed:
+        return {'status': 'RECOVER_REFUSED', 'code': 'HELD_BY_ANOTHER_OPERATION', 'detail': {'ids': claimed}, 'fences': 'UNCHANGED'}
     live_identity(snapshot, intents, set(targets), lifted_ok=set(targets) | ambiguous)
     journal_problems = []
     try:
@@ -754,7 +820,7 @@ def cmd_recover(reg, args):
     back = refence(j, targets, intents)
     journal_problems += [{'line': 'REFENCED', 'id': x['id']} for x in back if x.get('journal') == 'NOT_WRITTEN']
     uncontrolled = controlled_now(reg, rows)
-    sync_failures = syncfs_paths([j.dir] + sorted({os.path.dirname(r['dir']) for r in intents if r['id'] in targets}))
+    sync_failures = sync_bound(j, rows, back)
     others = active_fences(args.state_dir, reg['_digest'], exclude=args.operation_id)
     try:
         readback = verify_all(reg, others | set(targets) | {a for a in ambiguous if octal(os.lstat(next(r['dir'] for r in intents if r['id'] == a)).st_mode) == '0000'})
@@ -788,23 +854,32 @@ def cmd_recover(reg, args):
 
 
 def reconfirm_recovered(reg, state_dir, include=None):
-    """Locked commands accept an operation closed by RECOVERED only after re-confirming it themselves: every fence
-    in control now (identity, 0000, non-root start refused) and the filesystems synced.  Returns the operations
-    that do not re-confirm (to be treated as open)."""
+    """Locked commands accept an operation whose closure claims all fences back (committed RECOVERED or
+    UNFENCE_FAILED) only after re-doing the whole confirmation themselves: every fence in control now (identity,
+    0000, non-root start refused), the sync bound to the fenced inodes' filesystems, and one full registered
+    readback.  Returns the operations (and the readback) that do not re-confirm; the caller then refuses."""
     failed = []
     if not state_dir or not os.path.isdir(state_dir):
         return failed
+    closed = []
     for op in sorted(os.listdir(state_dir)):
         if not os.path.isfile(os.path.join(state_dir, op, 'journal.jsonl')):
             continue
-        rows = Journal(state_dir, op, create=False).rows()
-        if last_closure(rows) != 'RECOVERED':
+        j = Journal(state_dir, op, create=False)
+        rows = j.rows()
+        if op_state(rows)['lifecycle'] != 'FENCED_CLOSED':
             continue
-        intents = [r for r in rows if r['event'] == 'FENCE_INTENT']
+        closed.append(op)
         bad = controlled_now(reg, rows)
-        sync = syncfs_paths([os.path.join(state_dir, op)] + sorted({os.path.dirname(r['dir']) for r in intents}))
+        sync = sync_bound(j, rows)
         if bad or sync:
             failed.append({'operation': op, 'uncontrolled': bad, 'sync_failures': sync})
+    if closed and not failed:
+        readback = verify_all(reg, active_fences(state_dir, reg['_digest']))
+        if not readback['ok']:
+            failed.append({'operations': closed, 'readback': 'FAILED',
+                           'entries': [e for e in readback['entries'] if 'error' in e],
+                           'others': [o for o in readback['preserved_timers_retained'] if o['status'] != 'UNCHANGED']})
     return failed
 
 
@@ -835,7 +910,7 @@ def cmd_unfence(reg, args):
     state, ambiguous, _maybe = replay(rows)
     if ambiguous:
         return refuse('INTENT_WITHOUT_OUTCOME', ids=sorted(ambiguous))
-    owned = [r for r in intents if state.get(r['id'])]
+    owned = [r for r in intents if r['id'] in op_state(rows)['held']]
     owned_ids = {r['id'] for r in owned}
     try:
         live_identity(snapshot, intents, owned_ids)

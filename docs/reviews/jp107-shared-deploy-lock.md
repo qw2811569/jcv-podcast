@@ -180,6 +180,27 @@
 
 **仍 HOLD**：完整 `unfence` 需要一套能跨中斷維持啟動管制的方案；`unfence` 的 `CLOSED_UNCONFIRMED` 這輪未處理。wrapper 實際執行內容、SAT 獨立來源也都還沒驗。
 
+### #199 第 10 輪（只動 `recover` 的三項）
+
+1. **一套共用的當前狀態（`fence.op_state`）。** 命令、重播、掃描、`verify` 都改用同一個函式判斷狀態。依序讀取生命週期行，結案行要有 `COMMIT` 才算數，分成四種狀態：
+   - `APPLIED`：本操作 `FENCED` 過的目錄都由它持有。
+   - `OPEN`：逐一看各目錄的紀錄行決定。
+   - `FENCED_CLOSED`：已提交的 `RECOVERED` 或 `UNFENCE_FAILED`。全部目錄都算重新持有，之前的 `RESTORED` 不再沿用。
+   - `RELEASED`：已提交的 `UNFENCED`，本操作不再持有任何目錄。
+   對 `recover` 的影響：已 `RELEASED` 的操作直接拒絕（`OPERATION_RELEASED`）；目標目錄若現在由其他操作持有，也拒絕（`HELD_BY_ANOTHER_OPERATION`）。`REFENCED` 寫不進去並不影響判斷，因為結案本身就代表「全部封鎖已補回」。
+2. **沒確認的結案不放行。** 只要操作是 `FENCED_CLOSED`，`apply` 與 `unfence` 在依賴它之前，都要自己把確認重做一遍：受控狀態、綁定到受封 inode 的同步、整份 registry 的全量讀回。任一項不過就拒絕（`RECOVERED_NOT_RECONFIRMED`）。重播只有在現場封鎖仍然在位時，才採認這筆結案。
+3. **同步要涵蓋實際受封的 inode。**
+   - 本輪改過權限位元的目錄：改動前先開一個同 inode 的可讀 handle，改完直接 fsync 這個 inode，錯誤一律記下。
+   - 每個受封 inode：對它的上層目錄做 syncfs，但只有上層與受封目錄在**同一裝置**時才採認。受封目錄本身若是掛載點，回 `SYNC_SCOPE_NOT_PROVEN`。
+   - journal 所在的檔案系統也一併做 syncfs。
+
+**驗收**（合成 fixture、隔離 Linux 的良性故障；同步失敗是真的沒有同步，就直接回 EIO）：
+
+- **inode fsync 失敗**：回 `RECOVER_SYNC_FAILED`，操作保持開啟，由新程序接手完成回復。
+- **`COMMIT` fsync 失敗**：回 `RECOVER_NOT_CONFIRMED`。重播看得到這筆結案，但在全量讀回壞掉（timer 漂移）期間，後續的 `apply` 和 `unfence` 都拒絕（`RECOVERED_NOT_RECONFIRMED`），也沒有建立新的操作。修好之後，新程序重新確認並完成回復。
+- **其他同步或寫入失敗**：`RECOVERED` fsync、syncfs、`REFENCED` 寫入失敗，延續上輪的驗收。
+- **掛載點邊界**：受封目錄是 tmpfs 掛載根時（sudo，限隔離 VM），`recover` 回 `RECOVER_SYNC_FAILED`／`SYNC_SCOPE_NOT_PROVEN`，封鎖保持在原位。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。
