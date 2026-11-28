@@ -513,9 +513,12 @@ class Fixture:
         """The same fence command (same wrapper, registry, lock, account) inside a fresh PID namespace with its own
         /proc, so that every process the drain scan sees is this account's own and inspectable.  sudo only creates
         the namespace (isolated VM / CI); setpriv drops straight back to this account before anything runs."""
-        cmd = ['sudo', '-n', 'unshare', '--pid', '--fork', '--mount-proc', 'setpriv', '--reuid', str(os.getuid()),
-               '--regid', str(os.getgid()), '--init-groups', '--', NODE, str(self.pkg / 'deploy-staged.mjs'),
-               '--registry', str(self.w / 'registry.json'), '--entry', 'jp107-fence', '--', *args]
+        # PID 1 of the namespace is a plain shell (as root, it only waits), so the wrapper is an ordinary process
+        # there and its holder pid is never the namespace init.
+        inner = ['setpriv', '--reuid', str(os.getuid()), '--regid', str(os.getgid()), '--init-groups', '--', NODE,
+                 str(self.pkg / 'deploy-staged.mjs'), '--registry', str(self.w / 'registry.json'), '--entry', 'jp107-fence',
+                 '--', *args]
+        cmd = ['sudo', '-n', 'unshare', '--pid', '--fork', '--mount-proc', '/bin/sh', '-c', '"$@"; exit $?', 'pid1', *inner]
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
         return self.parse(p.returncode, p.stdout, p.stderr)
 
@@ -1029,6 +1032,7 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 and a2['rc'] == 0 and o2.get('status') == 'APPLIED' and o2.get('drain') == 'PROVEN' and v3['operations'].get('op-nb') == 'APPLIED'
                 and v3['status'] == 'VERIFIED' and v3['open_operations'] == [],
                 'same_fixture_APPLIED_then_RECOVERED_then_APPLIED', first=o1, recover=rc['stdout'], second=o2,
+                first_wrapper=a1['status'], first_stderr=a1['stderr_tail'],
                 lifecycles=[v1['operations'].get('op-na'), v2['operations'].get('op-na'), v3['operations'].get('op-nb')])
             u1 = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-nb')
             u2 = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-na')
