@@ -282,12 +282,15 @@ def main(out):
     # 08:15 READ_ONLY followup: the real deploy-backups also holds unsealed attempts (one DRAINED, one more ROLLBACK_FAILED),
     # unreadable dirs and a different lock naming. Names/kinds only; contents synthetic. The new package must refuse before anything.
     b, before = fresh('d9-real-deploy-backups'); dd = b.backup.parent
-    for x in [*('codex%02d-synthetic' % i for i in (43, 50, 55, 58, 60, 62, 64, 66, 70, 73, 76)), 'prod-data-recovery-20261104-edcfbbea', 'sat-2f7dde62-r7', 'sat-2f7dde62-r7-recover']: (dd/x).mkdir()
+    # names per the 09:14 legacy inventory (done-jcv-podcast-jp105-legacy-attempt-inventory.md); root-only dirs made unreadable
+    for x in ['codex43-80bcd244', 'codex76-5ab3e9ff', *('codex'+n for n in ('45', '46', '48', '49', '60', '68', '68r4', '68r5', '69')), 'prod-data-recovery-20261104-edcfbbea', 'sat-2f7dde62-r7', 'sat-2f7dde62-r7-recover']: (dd/x).mkdir()
+    for x in ('codex43-80bcd244', 'codex76-5ab3e9ff'): (dd/x).chmod(0)
     for x, st in [('jp58-d561f472-v5', 'ROLLBACK_FAILED'), ('preflight-narrow-20261112-2ce3ba0c-v3', 'DRAINED')]:
         (dd/x).mkdir(); (dd/x/'state.json').write_bytes(new_c.raw_json({'attempt': x, 'status': st, 'synthetic': True}))
     for x in ['jp58-d561f472-v4.command.lock', 'jp58-d561f472-v5.command.lock', 'preflight-narrow-20261112-2ce3ba0c-v3.command.lock', 'sat-2f7dde62-r7.controller-lock']: (dd/x).touch()
     r = d.step('d9-real-deploy-backups', new_c, b, 'preflight', want_rc=2, want='PREFLIGHT_BLOCKED')
     neg['real_deploy_backups_shape'] = {'refused': r['reason'].split(' | '), 'untouched': untouched(b, before) and not b.backup.exists()}
+    for x in ('codex43-80bcd244', 'codex76-5ab3e9ff'): (dd/x).chmod(0o755)
     assert r['reason'].startswith('PEER_ENTRIES_REFUSED ') and len(neg['real_deploy_backups_shape']['refused']) == 20, r['reason']
     b, before = fresh('d10-tampered-old-package'); pkg = b.home/'.local/share/jcv-podcast-v9/controller'; shutil.copytree(out/'old-pkg/controller', pkg)
     (pkg/'controller.py').write_bytes((pkg/'controller.py').read_bytes()+b'\n# changed\n')

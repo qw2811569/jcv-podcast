@@ -1038,17 +1038,25 @@ class Scenarios(unittest.TestCase):
         with patch.object(c,'readable',spy):self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY')
         self.assertFalse(set(touched)&{str(b.root/x) for x in c.load(c.HERE/c.POLICY)['runtime_state']['paths']})
     def test_65_real_deploy_backups_shape_2026_11_28_is_refused_whole(self):
-        """Names and kinds from done-jcv-podcast-jp105-v9-readonly-followup.md (08:15): every unsealed entry is named, nothing starts."""
+        """Names, kinds and readability from done-jcv-podcast-jp105-v9-readonly-followup.md (08:15) and
+        done-jcv-podcast-jp105-legacy-attempt-inventory.md (09:14): per-attempt .command.lock files do not exclude each
+        other on the host and SAT uses a root .controller-lock, so none of these may count as history. Every one is
+        named, nothing starts; a held SAT controller-lock changes nothing (it is not a lock this package can rely on)."""
         b=Fixture('jp105r1-real-backups');self.nine(b);prior=self.prior_tree(b);d=b.backup.parent
-        dirs=['codex43-a','codex76-z','prod-data-recovery-20261104-edcfbbea','sat-2f7dde62-r7','sat-2f7dde62-r7-recover']
+        codex=['codex43-80bcd244','codex76-5ab3e9ff',*('codex'+x for x in ('45','46','48','49','60','68','68r4','68r5','69'))]
+        dirs=[*codex,'prod-data-recovery-20261104-edcfbbea','sat-2f7dde62-r7','sat-2f7dde62-r7-recover']
         for x in dirs:(d/x).mkdir()
-        (d/'codex76-z').chmod(0)  # state not readable, as reported
+        unreadable=[d/'codex43-80bcd244',d/'codex76-5ab3e9ff']
+        for x in unreadable:x.chmod(0)  # root 700 on the host: not readable
         for x,status in [('jp58-d561f472-v5','ROLLBACK_FAILED'),('preflight-narrow-20261112-2ce3ba0c-v3','DRAINED')]:
             (d/x).mkdir();(d/x/'state.json').write_bytes(c.raw_json({'attempt':x,'status':status}))
         for x in ['jp58-d561f472-v4.command.lock','jp58-d561f472-v5.command.lock','preflight-narrow-20261112-2ce3ba0c-v3.command.lock','sat-2f7dde62-r7.controller-lock']:(d/x).touch()
         try:
-            rc,result=raw_cli(b,'preflight');reason=result['reason']
-        finally:(d/'codex76-z').chmod(0o755)
+            with (d/'sat-2f7dde62-r7.controller-lock').open('r') as sat:
+                fcntl.flock(sat,fcntl.LOCK_EX|fcntl.LOCK_NB)  # a SAT-style holder: still refused for the entries themselves
+                rc,result=raw_cli(b,'preflight');reason=result['reason']
+        finally:
+            for x in unreadable:x.chmod(0o755)
         self.assertEqual(rc,2);self.assertTrue(reason.startswith('PEER_ENTRIES_REFUSED '),reason)
         want={'UNSEALED_ATTEMPT_PRESENT '+x for x in dirs+['jp58-d561f472-v5','preflight-narrow-20261112-2ce3ba0c-v3']}|{'UNSEALED_ATTEMPT_LOCK '+x for x in ['jp58-d561f472-v4.command.lock','jp58-d561f472-v5.command.lock','preflight-narrow-20261112-2ce3ba0c-v3.command.lock']}|{'UNKNOWN_DEPLOY_BACKUP_ENTRY sat-2f7dde62-r7.controller-lock'}
         self.assertEqual(set(reason[len('PEER_ENTRIES_REFUSED '):].split(' | ')),want)

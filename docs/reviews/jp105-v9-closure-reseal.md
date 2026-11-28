@@ -123,3 +123,12 @@ session 期間能證明排除：所有封入 attempt 的控制器（它們用同
 | B2 封包身分未證明使用同一把鎖 | `sealed_packages()` 要求每份控制器包（`~/.local/share/*/controller`、`deploy-backups/*`）的 `seal.json` 與 `controller.py` 都和本包或封入舊包**逐 byte 相同**（舊包封入 `controller_sha256 7eea225a…`，即離線實測會被同一把 `p3-120da3cd-v9.command.lock` 擋住的那支）。每次 CAS（含前進階段）重取鎖、重掃程序與封包 | `test_67`：backup 後出現改過的副本，quiesce 在停表前拒絕；deploy-backups 內被改的副本拒絕。模擬：真舊包放進 `~/.local/share` 被接受、改一個 byte 被拒（d10） |
 | M3 停表時間門太早 | `quiesce()` 跑完 CAS 雜湊後、送出 stop 前，再核一次期限、回退預留、tick、jobs、忙碌（session 傳入 gate） | `test_68`：四種情況在 CAS 期間發生，都停在 `BACKED_UP`、沒 stop |
 | M4 `session:install` 不相容 | `resume-unchanged` 的 install 錯誤條件只多收精確字串 `session:install`；其他資格（寫入中失敗旗標、未啟過 timer、全部 BASE 證明）不變 | `test_69`：session 內 install 首寫失敗、回退也失敗 → `resume-unchanged` 允許並成功；session 的 verify 失敗不符資格 |
+
+## 9. 09:14 舊入口盤點後的前提（`done-jcv-podcast-jp105-legacy-attempt-inventory.md`，READ_ONLY 快照）
+
+- **甲系（`<attempt>.command.lock`）**：v3（schema v1）、jp58-v5、p3-v9（v4）各拿各的鎖，舊控制器彼此不互斥；jp58-v4 只剩孤兒鎖。新控制器在 session 內會**同時持有**所有現存的甲系鎖，所以這些控制器在 session 期間進不來（已用真舊 v9 控制器實測）；但這只對「鎖檔已存在、控制器照自己的 attempt 名取鎖」成立，不是全主機共用一把鎖。
+- **乙系（root 持有的 `sat-2f7dde62-r7.controller-lock`＋TICK_LOCK）**：sat-r7／r7-recover 與 `deploy-staging/sat-2f7dde62-r7`（現行 BASE 的部署入口副本）用另一套鎖，新控制器無法也不應去持有 root 的鎖。
+- **root 持有、讀不到**：codex43、codex76、9 個 codex 目錄內的 `rollback.py`、prod-data-recovery 的 `rollback.py`、sat-r7 的 state、`lock-recovery/codex47`。能不能執行、用什麼鎖都未知。
+- 沒有排程引用不代表入口不能被人執行；v3 `DRAINED` 只是狀態值，不證明能 install（它停在 `Permission denied`）。`deploy-staging`、`lock-recovery` 不在新控制器的封包掃描範圍內，本輪依指示不擴大範圍。
+
+新控制器對這個現場的反應是 preflight 一次列出 20 項並拒絕（`test_65`、模擬 d9 改用盤點的實際名稱、root 目錄設成不可讀，並模擬有人持有 SAT `.controller-lock`），不建 attempt、不停表。**共用鎖契約在正式機不成立，維持 NO-GO。** 要往下走需 owner 決定：另設一把全主機共用的部署鎖（新設計、需另審），或依正式請求把舊入口保留原件退役（例如搬到 retired/ 並記 SHA），並由有權限者唯讀檢查 root 項目。本票不做這些變更。
