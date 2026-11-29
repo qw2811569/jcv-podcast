@@ -102,6 +102,9 @@ jobs:
       - name: Production deploy controller on a package built from Git
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/prod-controller/test_controller.py
+      - name: JP-106 legacy deploy-entry exclusion design (fixture only)
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 deploy/legacy-exclusion/test_legacy_exclusion.py
       - name: Daily postrecord Drive offline contract
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/postrecord-drive.test.py
