@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  JP-109 CANDIDATE ONLY. Not installed. System LaunchDaemon run as the non-root owner account so
+  timing does not depend on a GUI login. Disabled=true: a stray copy never starts on its own.
+  Activation is a separate Home Assistant prod-request after snapshot restore, offline dry-run,
+  same-head CI and independent review; see docs/runbooks/podcast-macmini-launchd.md.
+  No StartCalendarInterval: launchd coalesces missed calendar events and fires them on wake, which
+  would turn a slept-through slot into a late outbound run. The scheduler decides slots itself.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.jcv.podcast.lane-scheduler</string>
+  <key>Disabled</key>
+  <true/>
+  <key>UserName</key>
+  <string>chenkuichen</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node</string>
+    <string>/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime/podcast/tools/macmini-lane-scheduler.mjs</string>
+    <string>--config</string>
+    <string>/Users/chenkuichen/Library/Application Support/jcv-podcast/config/scheduler.json</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime/podcast</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>TZ</key>
+    <string>Asia/Taipei</string>
+    <key>PATH</key>
+    <string>/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>60</integer>
+  <key>ExitTimeOut</key>
+  <integer>45</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/Users/chenkuichen/Library/Application Support/jcv-podcast/logs/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/chenkuichen/Library/Application Support/jcv-podcast/logs/launchd.err.log</string>
+</dict>
+</plist>

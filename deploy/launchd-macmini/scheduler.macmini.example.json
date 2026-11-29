@@ -1,0 +1,19 @@
+{
+  "schema": "jcv-podcast-macmini-scheduler/v1",
+  "profile": "production",
+  "lanesFile": "/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime/deploy/launchd-macmini/lanes.json",
+  "executionRoot": "/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime",
+  "stateRoot": "/Users/chenkuichen/Library/Application Support/jcv-podcast/state/scheduler",
+  "logRoot": "/Users/chenkuichen/Library/Application Support/jcv-podcast/logs",
+  "enableFlag": "/Users/chenkuichen/Library/Application Support/jcv-podcast/state/scheduler/ENABLED",
+  "envFile": "/Users/chenkuichen/Library/Application Support/jcv-podcast/config/private/lane-pins.env",
+  "tmpDir": "/Users/chenkuichen/Library/Application Support/jcv-podcast/tmp",
+  "nodeBinary": "/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node",
+  "pythonBinary": "/usr/bin/python3",
+  "enabledLanes": [],
+  "graceSeconds": 60,
+  "maxGapSeconds": 5,
+  "skewToleranceMs": 1500,
+  "drainSeconds": 30,
+  "logMaxBytes": 5242880
+}

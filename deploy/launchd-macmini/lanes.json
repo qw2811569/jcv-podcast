@@ -1,0 +1,46 @@
+{
+  "schema": "jcv-podcast-macmini-lanes/v1",
+  "timezone": "Asia/Taipei",
+  "source": "deploy/systemd-user-formal/*.timer @ 120da3cd7ae0771099fe41a37d108ab40c14403a (identical at release 44aecc7411e314104372b792701e33abf77d49a4)",
+  "lanes": {
+    "release": {
+      "schedule": { "everyMinutes": 5 },
+      "command": ["{node}", "{root}/podcast/tools/run-temporary-vm-lane.mjs", "--mode", "production-vm", "release"],
+      "timeoutSeconds": null,
+      "note": "v9 timer: OnActiveSec=20s then every 300s. macOS starts at the next Taipei five-minute boundary; no 20-second first run."
+    },
+    "postclose": {
+      "schedule": { "weekly": {
+        "Tue": ["18:30", "20:30"],
+        "Wed": ["15:01", "15:10-18:00/10"],
+        "Thu": ["18:30"],
+        "Fri": ["15:30-18:00/10"]
+      } },
+      "command": ["{node}", "{root}/podcast/tools/run-temporary-vm-lane.mjs", "--mode", "production-vm", "postclose"],
+      "timeoutSeconds": null
+    },
+    "recording-preflight": {
+      "schedule": { "weekly": { "Wed": ["18:52", "21:20"], "Fri": ["18:52", "21:20"] } },
+      "command": ["{node}", "{root}/podcast/tools/run-temporary-vm-lane.mjs", "--mode", "production-vm", "recording-preflight"],
+      "timeoutSeconds": null
+    },
+    "drive-receive": {
+      "schedule": { "weekly": { "Wed": ["13:35-20:55/5"], "Fri": ["13:35-20:55/5"] } },
+      "command": ["{python}", "{root}/podcast/tools/run-drive-receive-tick.py", "--runtime-contract", "{root}/deploy/drive-candidate-runtime.production.json"],
+      "timeoutSeconds": 1200,
+      "hold": "DRIVE_MACOS_CONTRACT_PENDING",
+      "note": "run-drive-receive-tick.py verify_release() still requires host jcv-dev and GCP metadata identity. Lane stays on hold until a reviewed macOS contract replaces that check; slots are computed but never claimed or launched."
+    },
+    "biaotai-preview": {
+      "schedule": { "weekly": { "Fri": ["16:10", "16:40", "17:10", "17:40", "18:10", "18:25"] } },
+      "command": ["{node}", "{root}/podcast/tools/run-temporary-vm-lane.mjs", "--mode", "production-vm", "biaotai-preview"],
+      "timeoutSeconds": null
+    },
+    "mainline-deadline": {
+      "schedule": { "weekly": { "Sat": ["00:05", "00:35", "01:05", "01:35"] } },
+      "command": ["{node}", "{root}/podcast/tools/run-temporary-vm-lane.mjs", "--mode", "production-vm", "mainline-deadline"],
+      "timeoutSeconds": null
+    }
+  },
+  "disabledLanes": ["postrecord", "4.3", "lane-health", "transcript-drive", "tuesday-scorecard", "drive-feed"]
+}
