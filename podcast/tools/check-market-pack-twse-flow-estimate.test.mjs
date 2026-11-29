@@ -342,3 +342,40 @@ test('stdout 不把區間相容說成原因已證實；差額與容忍和入庫�
   assert.equal(warning.diff_ntd, 148_126_576)
   assert.equal(warning.tolerance_ntd, Math.round(140_969_733.19))
 })
+
+// ---- 第 4 輪（三審 major 3）：門檻精度兩端一致，核取整邊界 ----
+// BFI = 估算 + 142,393,670 → 門檻 = 1% × BFI = 142,393,669.89；差額 142,393,670 只超出 0.11 元。
+// 四捨五入會把門檻記成 142,393,670（= 差額），下游 `>` 判不超限；floor 記 142,393,669 才與 checker 等價。
+const EDGE_EST = 14_096_973_319
+const EDGE_OVER_BFI = EDGE_EST + 142_393_670
+const EDGE_UNDER_BFI = EDGE_EST + 142_393_669
+
+test('門檻邊界（超出 0.11 元）：checker 降級，audit tolerance_ntd 取 floor，整數比較與 checker 同結論', async (t) => {
+  const { exceedsFlowTolerance, flowToleranceWholeNtd } = await import('./lib/twse-flow-estimate-basis.mjs')
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', EDGE_OVER_BFI)
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 0, result.output)
+  const [warning] = result.audit.flow_estimate_warnings
+  assert.equal(warning.diff_ntd, -142_393_670)
+  assert.ok(Math.abs(warning.tolerance_exact_ntd - 142_393_669.89) < 1e-6)
+  assert.equal(warning.tolerance_ntd, 142_393_669)
+  assert.notEqual(warning.tolerance_ntd, Math.round(warning.tolerance_exact_ntd))
+  assert.equal(exceedsFlowTolerance(warning.diff_ntd, warning.tolerance_exact_ntd), true)
+  assert.equal(exceedsFlowTolerance(warning.diff_ntd, warning.tolerance_ntd), true)
+  // 等價性：整數差額對任意門檻，floor 後的判定與原始門檻相同。
+  for (const tolerance of [100, 100.01, 100.5, 100.99, 142_393_669.89]) {
+    for (const diff of [99, 100, 101, -101, 142_393_669, 142_393_670]) {
+      assert.equal(exceedsFlowTolerance(diff, flowToleranceWholeNtd(tolerance)), exceedsFlowTolerance(diff, tolerance), `${diff} vs ${tolerance}`)
+    }
+  }
+})
+
+test('門檻邊界（差 0.12 元未達）：一般 PASS，沒有警示', (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', EDGE_UNDER_BFI)
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 0, result.output)
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+  assert.equal(result.audit.twse_flow_dual_source_consistent, true)
+})

@@ -1,7 +1,8 @@
 // JP-104 首審 major 2（週三路徑）：canonical market pack 以 TWSE 估算口徑警示放行時，
 // R059 市場投影必須把警示帶進 brief，不能只留「checker exit 0」。
-// 警示原件由真 check-market-pack 對 11/23 隔離 fixture 產生；週三 fixture 的 checker 換成
-// 回放這份 audit 的 stub（pack SHA 由 stub 對實際 pack 重算），其餘 resolver／board checker 為正式程式。
+// 本檔是投影層的防禦單元測試：checker 換成回放 audit 的 stub，用來構造 audit 與 pack 不符、狀態矛盾、
+// 缺檔等反例。正常流程的整合證據（真 checker 對送審 pack 產 audit → 真 builder → Drive 收件）
+// 在 build-cowork-brief.test.mjs「JP-104 週三」。
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -48,6 +49,7 @@ function installReplayChecker(f, audit, override = {}) {
 }
 
 const resolve = (f) => resolveWednesdayMarketProjection({ podcastDir: f.root, contract: f.contract })
+const produce = (f) => resolveWednesdayMarketProjection({ podcastDir: f.root, contract: f.contract, persistMarketCheckAudit: true })
 
 test('週三：正常 pack 投影不加 market_check（既有已綁 brief 的投影 bytes 不變）', (t) => {
   const f = projectionFixture(t)
@@ -62,7 +64,10 @@ test('週三：TWSE 估算口徑警示帶進投影 market_check，且符合 brie
   const audit = realWarningAudit(t)
   const f = projectionFixture(t)
   installReplayChecker(f, audit)
-  const value = resolve(f)
+  // 驗收路徑不落檔：缺 audit 只報錯。
+  assert.match(resolve(f).issues.join('\n'), /check-audit\.json 缺檔/)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep63/market-pack.check-audit.json')), false)
+  const value = produce(f)
   assert.equal(value.status, 'READY', value.issues?.join('\n'))
   assert.equal(value.market_check.twse_flow_dual_source_consistent, false)
   const [warning] = value.market_check.flow_estimate_warnings
@@ -102,7 +107,7 @@ test('週三：audit 與 pack 不符或警示狀態矛盾 → BLOCKED，不洗�
   ]) {
     const f = projectionFixture(t)
     installReplayChecker(f, audit, override)
-    const value = resolve(f)
+    const value = produce(f)
     assert.equal(value.status, 'BLOCKED', JSON.stringify(override))
     assert.match(value.issues.join('\n'), /check-market-pack audit/)
   }

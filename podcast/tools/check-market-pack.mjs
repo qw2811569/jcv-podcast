@@ -29,6 +29,7 @@ import { colIndex, num, rocToIso } from './lib/market-fetch.mjs'
 import {
   classifyTwseFlowEstimateRow,
   flowGrossLegTolerance,
+  flowToleranceWholeNtd,
   TWSE_FLOW_ESTIMATE_METHOD,
   TWSE_FLOW_ESTIMATE_WARNING_CODE,
 } from './lib/twse-flow-estimate-basis.mjs'
@@ -674,7 +675,9 @@ for (const [i, r] of rows.entries()) {
           bfi_ntd: official,
           t86_vwap_ntd: recomputed.estimate_ntd,
           diff_ntd: recomputed.estimate_ntd - official,
-          tolerance_ntd: Math.round(tolerance),
+          // floor：與 intake 的整數比較等價（見 flowToleranceWholeNtd）；原始門檻另存供稽核。
+          tolerance_ntd: flowToleranceWholeNtd(tolerance),
+          tolerance_exact_ntd: tolerance,
           calibrated_floor_ntd: floor,
           adopted_source: 'TWSE BFI82U',
           adopted_ntd: official,

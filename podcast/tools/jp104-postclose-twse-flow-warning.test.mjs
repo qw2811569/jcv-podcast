@@ -313,3 +313,18 @@ test('警示 audit 綁進 brief：required_input pair、guardrail、market_check
   // brief 端也擋同一份漂移，不靜默換新 bytes。
   assert.throws(() => resolveEditorialIntake(root, contract), /check-editorial-intake|check_audit|SHA/)
 })
+
+test('門檻取整邊界：checker 放行的警示（只超出 0.11 元），postclose intake 也接受', async (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', 14_096_973_319 + 142_393_670)
+  const root = makePodcastDir(t, buildPack(t, parts, { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const delta = JSON.parse(fs.readFileSync(path.join(root, 'ep76', 'editorial-intake.postclose-delta.json'), 'utf8'))
+  const receipt = delta.current_source_receipts.find((item) => item.role === 'closing_market_delta')
+  assert.deepEqual([receipt.flow_estimate_warnings[0].diff_ntd, receipt.flow_estimate_warnings[0].tolerance_ntd], [-142_393_670, 142_393_669])
+  for (const phase of ['preclose', 'postclose']) {
+    const result = checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase })
+    assert.equal(result.status, 'PASS', `${phase}: ${result.errors.join('\n')}`)
+  }
+})

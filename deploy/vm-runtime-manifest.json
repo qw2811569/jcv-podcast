@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "077407131ea366719658e7aa75da99a975727e0b13210bccffa9135eba0f5675"
+      "sha256": "8564b1f8fcf44765fd01800eda2a480eb7e1e238be20d4b639976c7850091e12"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -383,7 +383,7 @@
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
-      "sha256": "d0177458a5f7c7df2d20dea08ef2a18b55da6147aedabf8b59fd00d984610b21"
+      "sha256": "97d7c6d042a0b052d773c71dc7f6acabc51edcc187d105176b6935aff8a9a861"
     },
     {
       "path": "podcast/tools/check-ep-deliverables.mjs",
@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
-      "sha256": "0cff5ffb486d88671c39e204c23ae66913717f6a1310e0bd0cbc3a42f71d7db7"
+      "sha256": "4caeed3059872e388b1d26d138fd8e193a7c3108d32495eaf7cc1d231abba1cd"
     },
     {
       "path": "podcast/tools/check-metaphor-writeback.mjs",
@@ -1383,7 +1383,7 @@
     },
     {
       "path": "podcast/tools/lib/twse-flow-estimate-basis.mjs",
-      "sha256": "c7843a9407d47037cf9531c35fbc4047091999f9e5491594cf97fd135424b007"
+      "sha256": "046f3c6b526400409fde4a05aa8cf68ddf9a34ef6d8cb0fc20dfe0d1471805b3"
     },
     {
       "path": "podcast/tools/lib/twse-holiday-calendar.mjs",
@@ -1403,7 +1403,7 @@
     },
     {
       "path": "podcast/tools/lib/wednesday-market-projection.mjs",
-      "sha256": "630c9d61a09f937ad002d7d725997003234e71e7c2e3656558ff45ce17089df7"
+      "sha256": "f231f3709c0c2de342a1e304c1a02a2655883d78eb803a96fb21648fca46a777"
     },
     {
       "path": "podcast/tools/lib/wednesday-sector-board.mjs",

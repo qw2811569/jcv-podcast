@@ -62,6 +62,12 @@ const BFI_TOTAL_MEMBERS = ['foreign_ex_dealer', 'investment_trust', 'dealer_prop
 export const flowGrossLegTolerance = (floor, bfi, estimate) =>
   Math.max(floor, 0.01 * Math.max(Math.abs(bfi), Math.abs(estimate)))
 
+// JP-104 三審 major 3：audit／receipt 的 tolerance_ntd 必須讓下游用整數比較得到與 checker 相同的結論。
+// 兩值都是整數元，差額 d 是整數；對任意實數門檻 t：d > t ⇔ d > floor(t)。
+// 所以記 floor(t)（不是四捨五入），intake 的 `|diff_ntd| > tolerance_ntd` 與 checker 的 `|d| > t` 逐筆等價。
+export const flowToleranceWholeNtd = (tolerance) => Math.floor(tolerance)
+export const exceedsFlowTolerance = (diffNtd, tolerance) => Math.abs(diffNtd) > tolerance
+
 export const rawDateToIso = (rawDate) => {
   const s = String(rawDate ?? '').trim()
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s
@@ -329,7 +335,7 @@ export function verifyTwseFlowRow({
       }
       const tolerance = flowGrossLegTolerance(floor, official, recomputed.estimate_ntd)
       legs[key] = { official, recomputed, witness, floor, tolerance }
-      if (Math.abs(official - recomputed.estimate_ntd) > tolerance) exceeded.push(key)
+      if (exceedsFlowTolerance(official - recomputed.estimate_ntd, tolerance)) exceeded.push(key)
     }
   }
   return { ok: reasons.length === 0, reasons, legs, exceeded }

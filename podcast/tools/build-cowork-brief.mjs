@@ -2014,6 +2014,9 @@ export function buildCoworkBrief({
   // 預設 bound：checker（consumer）重算 expected 時不得碰掛載外；只有 CLI 的 research --write 明示 canonical。
   trackingUniverseAuthority = 'bound',
   boundMethodSnapshots = null,
+  // JP-104：只有 producer（CLI --write）可把週三 TWSE 警示的 check audit 原件落檔；
+  // checkCoworkBrief 等驗收重算維持 false，缺檔只報錯。
+  persistMarketCheckAudit = false,
 }) {
   assertEpisodeArg(episodeArg)
   assertPhase(phase)
@@ -2085,7 +2088,7 @@ export function buildCoworkBrief({
       ? (methods ? frozenParentFridayDisposition(root, episodeArg, methods)
         : parentFridayTranscriptDisposition(root, contract, producerOf))
       : null)
-  const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root })
+  const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root, ...(persistMarketCheckAudit === true ? { persistMarketCheckAudit: true } : {}) })
   if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) fail(marketProjection.issues.join('；'))
   const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract })
   if (industryMap?.state === 'deferred') inputDispositions.industry_map_packet = { role: 'industry_map_packet', path: industryMap.packetPath, requirement: 'optional', state: 'deferred', consumable: false, reason: 'IMAP_RANKING_DEFERRED' }
@@ -2355,6 +2358,7 @@ function main() {
     const brief = buildCoworkBrief({
       ...options,
       trackingUniverseAuthority: options.phase === 'research' ? 'canonical' : 'bound',
+      persistMarketCheckAudit: true,
     })
     const result = writeCoworkBrief({ podcastDir: options.podcastDir, brief })
     const relative = posixRelative(fs.realpathSync(options.podcastDir), fs.realpathSync(result.target))

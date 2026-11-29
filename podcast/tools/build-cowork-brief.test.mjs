@@ -4232,7 +4232,7 @@ for (const [label, packet] of [
 // 真 checkCoworkBrief、原封 Drive formal reader 收件；不手接 required_inputs。----
 import { marketPackCheckReceiptFields, marketPackReceiptValidation } from './collect-editorial-intake.mjs'
 import { flowEstimateRecheckLines } from './lib/editorial-intake.mjs'
-import { formalReaderCollect, realWarningAudit, replayAuditChecker, buildPack as jp104BuildPack, loadParts as jp104LoadParts } from './testlib/jp104-twse-flow-fixture.mjs'
+import { formalReaderCollect, realWarningAudit, buildPack as jp104BuildPack, loadParts as jp104LoadParts } from './testlib/jp104-twse-flow-fixture.mjs'
 
 const JP104_GUARDRAIL = /^JP-104 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE：2026-11-23 twse dealer_proprietary\.sell 法人金額採 TWSE BFI82U 13948846743 元；.*兩者相差 148126576 元，超過容忍 140969733 元。.*差異原因未經證實/u
 
@@ -4282,48 +4282,127 @@ test('JP-104 週五：真 postclose 警示 receipt → 真 builder 綁 audit →
   assert.match(formalReaderCollect(root, { episode: ep, airDate: registry.episodes[ep].air_date, slot: 'fri' }).error, /SOURCE_REFERENCE_BINDING_MISMATCH/u)
 })
 
-test('JP-104 週三：R059 投影落 audit 原件 → 真 builder 綁 audit → checkCoworkBrief → Drive 以 SHA 收件', t => {
-  // 與 r059BriefFixture 相同，只差前集逐字稿由 build-transcript 收據涵蓋（asr_draft）。
-  // 原因：formal reader 對 provenance=null 的選定紀錄會 `None.get` 例外（既有限制，非本票範圍）。
+// 週三 11/25 fixture：週窗 11/23–11/25、基期 11/20，讓 11/23 的 TWSE 凍結原件（BFI82U／T86／MI_INDEX／FMTQIK）
+// 真的進入 R059 送審的 market-pack.json。沿用 makeCodeFirstWedFixture 的其他原料，只用既有 helper
+// 把與播出日綁定的檔案（registry、witness、daily、intake、news、shared、industry deferral）改寫到 11/25。
+function jp104WednesdayNovFixture(t) {
+  const AIR = '2026-11-25', ep = 'ep63'
   const f = makeCodeFirstWedFixture(t, 63), root = f.root
+  rewriteFixtureJson({ root }, 'episode-registry.json', registry => { registry.episodes[ep].air_date = AIR })
+  writePostCloseWitness(root, AIR)
+  fs.rmSync(path.join(root, 'data/cowork-daily/2026-09-09.md'))
+  writeText(path.join(root, `data/cowork-daily/${AIR}.md`), `<!-- as_of: ${AIR} -->\n# 台股盤後分析 ${AIR}（三）\n\ndaily close analysis`)
+  fs.renameSync(path.join(root, ep, 'weekly-scorecard-2026-09-08-data.json'), path.join(root, ep, 'weekly-scorecard-2026-11-24-data.json'))
+  for (const name of ['editorial-intake.preclose.json', 'editorial-intake.postclose-delta.json']) fs.rmSync(path.join(root, ep, name))
+  for (const phase of ['preclose', 'postclose']) fs.rmSync(path.join(root, ep, 'editorial-intake-sources', phase), { recursive: true })
+  writeEditorialIntakePreclose(root, {
+    episodeArg: ep, episode: 63, airDate: AIR, airDateLabel: `${AIR}(Wed)`, slotType: 'wed',
+    marketAsOf: '2026-11-24(Tue)', completedSessions: ['2026-11-23(Mon)', '2026-11-24(Tue)'],
+  })
+  writeEditorialIntakePostclose(root, ep)
+  writeNewsFixture(root, ep, AIR, '2026-11-24')
+  writeSharedFixture(root, ep, AIR)
+  // 課表：11/25 是 W12（Q4 交叉鏈週）。W12 換成 repo 已入庫課表的同一格，並帶入已入庫的
+  // Q4 機會表、複審結果與緯創前瞻模型（公開既有原件）；本集 state 改成同格的 cross_chain。
+  const REPO = path.resolve(import.meta.dirname, '..')
+  const repoWeek = JSON.parse(fs.readFileSync(path.join(REPO, 'data/industry-map-curriculum.json'))).weeks.find(week => week.air_date === AIR)
+  const curriculum = JSON.parse(fs.readFileSync(path.join(root, 'data/industry-map-curriculum.json')))
+  writeSeason(root, {
+    weeks: curriculum.weeks.map(week => (week.air_date === AIR ? { ...repoWeek, episode: null } : week)),
+    companies: [
+      ...JSON.parse(fs.readFileSync(path.join(root, '產業地圖/data/valuation.json'))).companies,
+      { ticker: '6213', name: '聯茂', chains: ['pcb-ccl'], status: 'ready', pending_reason: null, metrics: { PE: { status: 'ready', current: 20 }, PB: { status: 'ready', current: 2 }, PS: { status: 'ready', current: 1 } } },
+    ],
+  })
+  const q4 = JSON.parse(fs.readFileSync(path.join(REPO, 'data/q4-2026-opportunities.json')))
+  for (const relative of ['data/q4-2026-opportunities.json', q4.recheck.result_path, 'data/challenger-models/wistron-forward-model-20260917.json']) {
+    fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true })
+    fs.copyFileSync(path.join(REPO, relative), path.join(root, relative))
+  }
+  rewriteFixtureJson({ root }, 'data/industry-map-series-state.json', state => {
+    for (const item of state.episodes) {
+      if (item.episode === ep) Object.assign(item, { air_date: AIR, chain_id: null, purpose: repoWeek.purpose, chain_ref: null })
+    }
+  })
+  fs.rmSync(path.join(root, ep, 'cowork/industry-map-deferred.json'), { force: true })
+  deferIndustryMap({ podcastDir: root, episode: ep, expectedDate: AIR, reason: 'isolated-fixture' })
+  // formal reader 對 provenance=null 的選定紀錄會 `None.get`（既有限制，非本票）；前集逐字稿由收據涵蓋。
   writeJson(path.join(root, 'ep50/transcript-receipt.json'), {
     schema_version: 'podcast-transcript-receipt/v1', episode: 'ep50', review_status: 'asr_draft',
     outputs: [{ path: 'ep50/EP50.txt', sha256: sha256File(path.join(root, 'ep50/EP50.txt')) }],
   })
   selectTranscript({ podcastDir: root, episode: 'ep50', path: 'ep50/EP50.txt', sha256: sha256File(path.join(root, 'ep50/EP50.txt')), reason: 'fixture selected transcript', selectedBy: 'test' })
   fs.copyFileSync(path.join(import.meta.dirname, '../course-transfer-current.md'), path.join(root, 'course-transfer-current.md'))
-  const projectionRoot = projectionFixture(t, { airDate: '2026-09-09', baseline: '2026-09-04', sessions: ['2026-09-07', '2026-09-08', '2026-09-09'] }).root
-  for (const relative of ['tools', 'data/raw']) fs.cpSync(path.join(projectionRoot, relative), path.join(root, relative), { recursive: true })
+  // R059 market／sector 原料：合成週窗，再把 11/23 TWSE 列與四份證據換成 11/23 凍結原件。
+  const projection = projectionFixture(t, { airDate: AIR, baseline: '2026-11-20', sessions: ['2026-11-23', '2026-11-24', '2026-11-25'] })
+  for (const relative of ['tools', 'data/raw']) fs.cpSync(path.join(projection.root, relative), path.join(root, relative), { recursive: true })
   fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(root, 'node_modules'))
-  for (const name of ['market-pack.json', 'sector-board.json']) fs.copyFileSync(path.join(projectionRoot, 'ep63', name), path.join(root, 'ep63', name))
-  // 週三 fixture 的 pack 是 R059 合成窗口；checker 換成回放 11/23 真 audit（pack SHA 依實際 bytes 重算）。
-  const audit = realWarningAudit(t)
-  fs.writeFileSync(path.join(root, 'tools/check-market-pack.mjs'), replayAuditChecker(audit))
+  fs.copyFileSync(path.join(import.meta.dirname, '../data/flow-tolerance-calibration.json'), path.join(root, 'data/flow-tolerance-calibration.json'))
+  const real = jp104BuildPack(t, jp104LoadParts())
+  const realRow = real.rows.find(row => row.market === 'twse')
+  const realEvidence = real.source_evidence.filter(item => item.market === 'twse')
+  const rawHashes = new Set(realEvidence.map(item => item.raw_sha256))
+  for (const item of realEvidence) for (const hash of Object.values(item.selector?.input_raw_sha256 ?? {})) rawHashes.add(hash)
+  for (const hash of rawHashes) fs.copyFileSync(path.join(import.meta.dirname, '../.tmp-fixtures/raw', `${hash}.json`), path.join(root, 'data/raw', `${hash}.json`))
+  const pack = projection.pack
+  pack.rows = pack.rows.map(row => (row.date === realRow.date && row.market === 'twse' ? realRow : row))
+  pack.source_evidence = [
+    ...pack.source_evidence.filter(item => !(item.returned_date === realRow.date && item.market === 'twse')),
+    ...realEvidence,
+  ]
+  writeJson(path.join(root, ep, 'market-pack.json'), pack)
+  fs.copyFileSync(path.join(projection.root, ep, 'sector-board.json'), path.join(root, ep, 'sector-board.json'))
+  return { ...f, airDate: AIR, realRawHashes: [...rawHashes] }
+}
+
+test('JP-104 週三：真 checker 對 R059 送審 pack（含 11/23 凍結原件）產 audit → 真 builder 綁原 bytes → checkCoworkBrief → Drive 收件', t => {
+  const f = jp104WednesdayNovFixture(t), root = f.root
   const auditRel = 'ep63/market-pack.check-audit.json'
-  const brief = methodBuild(f, 'wed', 'research')
-  const projection = brief.wednesday_market_projection
-  const source = projection.sources.find(item => item.role === 'market_pack_check_audit')
-  assert.equal(source?.path, auditRel)
-  assert.equal(source.sha256, sha256File(path.join(root, auditRel)))
-  const persisted = JSON.parse(fs.readFileSync(path.join(root, auditRel)))
-  assert.deepEqual(persisted.flow_estimate_warnings, audit.flow_estimate_warnings)
-  assert.equal(persisted.pack.sha256, sha256File(path.join(root, 'ep63/market-pack.json')))
+  // 先用正式 CLI 同一支 checker、同一份 pack 獨立產一份 audit，當作 bytes 比對基準（寫在 repo 外暫存）。
+  const reference = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'jp104-wed-ref-')), 'audit.json')
+  const ref = spawnSync(process.execPath, [path.join(root, 'tools/check-market-pack.mjs'), '--pack', path.join(root, 'ep63/market-pack.json'), '--audit-out', reference], { cwd: root, encoding: 'utf8' })
+  assert.equal(ref.status, 0, ref.stdout + ref.stderr)
+  const referenceBytes = fs.readFileSync(reference)
+  const referenceAudit = JSON.parse(referenceBytes)
+  assert.equal(referenceAudit.status, 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING')
+  assert.equal(referenceAudit.pack.sha256, sha256File(path.join(root, 'ep63/market-pack.json')))
+  assert.deepEqual(referenceAudit.flow_estimate_warnings.map(w => [w.date, w.actor_leg, w.bfi_ntd, w.t86_vwap_ntd]), [['2026-11-23', 'dealer_proprietary.sell', 13_948_846_743, 14_096_973_319]])
+
+  // 驗收路徑（無 producer 授權）不得落檔：投影 BLOCK，且 audit 檔仍不存在。
+  assert.throws(() => methodBuild(f, 'wed', 'research'), /check-audit\.json 缺檔/u)
+  assert.equal(fs.existsSync(path.join(root, auditRel)), false)
+
+  // producer（等同 CLI --write）首次綁定才落檔；bytes 與獨立 checker 產出逐位相同。
+  const brief = buildCoworkBrief({ podcastDir: root, episodeArg: 'ep63', phase: 'research', persistMarketCheckAudit: true })
+  assert.deepEqual(fs.readFileSync(path.join(root, auditRel)), referenceBytes)
+  const source = brief.wednesday_market_projection.sources.find(item => item.role === 'market_pack_check_audit')
+  assert.deepEqual(source, { role: 'market_pack_check_audit', path: auditRel, sha256: sha256File(path.join(root, auditRel)), bytes: referenceBytes.length })
   const bound = brief.required_inputs.find(input => input.path === auditRel)
   assert.equal(bound?.role, 'market_pack_check_audit')
   assert.equal(bound.sha256, source.sha256)
-  assert.deepEqual(projection.market_check.flow_estimate_warnings[0].check_audit, { path: auditRel, sha256: source.sha256 })
   assert.ok(brief.guardrails.source_policy.some(line => JP104_GUARDRAIL.test(line)))
   writeCoworkBrief({ podcastDir: root, brief })
   const check = () => checkCoworkBrief({ podcastDir: root, episodeArg: 'ep63', phase: 'research' })
   assert.equal(check().ok, true, check().errors.join('\n'))
 
-  const collected = formalReaderCollect(root, { episode: 'ep63', airDate: '2026-09-09', slot: 'wed' })
+  const collected = formalReaderCollect(root, { episode: 'ep63', airDate: f.airDate, slot: 'wed' })
   assert.equal(collected.error, undefined, collected.trace)
   assert.deepEqual(collected.files.find(row => row.path === auditRel), { path: auditRel, sha256: source.sha256 })
-  console.log(`JP104_WED_DELIVERY ${JSON.stringify({ brief_role: bound.role, audit: auditRel, sha256: source.sha256, checker_ok: true, drive_collected: true })}`)
+  for (const hash of f.realRawHashes) assert.ok(brief.required_inputs.some(input => input.path === `data/raw/${hash}.json`), `11/23 凍結原件 ${hash} 應隨 brief 綁定`)
+  console.log(`JP104_WED_DELIVERY ${JSON.stringify({ pack_sha256: referenceAudit.pack.sha256, brief_role: bound.role, audit: auditRel, sha256: source.sha256, reference_bytes_equal: true, checker_ok: true, drive_collected: true })}`)
 
-  // 已綁後 audit 被換：投影與 brief checker 擋，Drive 也擋。
-  fs.appendFileSync(path.join(root, auditRel), '\n')
+  // 已綁 audit 缺檔：checkCoworkBrief 只報錯，不補寫。
+  const auditBytes = fs.readFileSync(path.join(root, auditRel))
+  fs.rmSync(path.join(root, auditRel))
+  const missing = check()
+  assert.equal(missing.ok, false)
+  assert.match(missing.errors.join('\n'), /check-audit\.json 缺檔/u)
+  assert.equal(fs.existsSync(path.join(root, auditRel)), false, '驗收不得重建已綁 audit')
+  // producer 在已綁後也不得補寫。
+  assert.throws(() => buildCoworkBrief({ podcastDir: root, episodeArg: 'ep63', phase: 'research', persistMarketCheckAudit: true }), /缺檔/u)
+  assert.equal(fs.existsSync(path.join(root, auditRel)), false)
+  // 換掉 bytes：checkCoworkBrief 與 Drive 都擋。
+  fs.writeFileSync(path.join(root, auditRel), Buffer.concat([auditBytes, Buffer.from('\n')]))
   assert.equal(check().ok, false)
-  assert.match(formalReaderCollect(root, { episode: 'ep63', airDate: '2026-09-09', slot: 'wed' }).error, /SOURCE_REFERENCE_BINDING_MISMATCH/u)
+  assert.match(formalReaderCollect(root, { episode: 'ep63', airDate: f.airDate, slot: 'wed' }).error, /SOURCE_REFERENCE_BINDING_MISMATCH/u)
 })

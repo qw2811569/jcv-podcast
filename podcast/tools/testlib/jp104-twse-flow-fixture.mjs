@@ -302,18 +302,3 @@ export function realWarningAudit(t, { mode = 'standard', packFile = null, auditF
   if (child.status !== 0) throw new Error(`check-market-pack exit ${child.status}：${child.stdout}${child.stderr}`)
   return JSON.parse(fs.readFileSync(audit, 'utf8'))
 }
-
-// 週三 fixture 用：回放真 audit 的 checker stub（pack SHA 依實際 --pack bytes 重算）。
-export function replayAuditChecker(audit, override = {}) {
-  return [
-    "import crypto from 'node:crypto'",
-    "import fs from 'node:fs'",
-    'const arg = (name) => process.argv[process.argv.indexOf(name) + 1]',
-    "const bytes = fs.readFileSync(arg('--pack'))",
-    `const audit = ${JSON.stringify(audit)}`,
-    "audit.pack = { ...audit.pack, sha256: crypto.createHash('sha256').update(bytes).digest('hex') }",
-    `Object.assign(audit, ${JSON.stringify(override)})`,
-    "if (process.argv.includes('--audit-out')) fs.writeFileSync(arg('--audit-out'), `${JSON.stringify(audit, null, 2)}\\n`)",
-    'process.exit(0)',
-  ].join('\n')
-}

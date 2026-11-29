@@ -2,7 +2,8 @@
 // 唯讀：不抓行情、不改 intake、不產收據；選定的來源指紋由既有 brief 綁定。
 // 唯一例外（JP-104 第 3 輪）：market pack 帶 TWSE 估算口徑警示時，把 checker audit 原件
 // 落在同集 `<pack>.check-audit.json`，列為投影來源，讓 brief／Drive 綁同一份 bytes。
-// 沒有警示時完全不寫檔。
+// 只有 producer（build-cowork-brief --write 首次綁定）可以落檔；驗收與已綁後一律只比對，
+// 缺檔或 bytes 不同就報錯，不補寫（JP-104 三審 major 2）。沒有警示時完全不寫檔。
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -76,7 +77,7 @@ function check(root, name, args) {
 // JP-104 首審 major 2：check-market-pack 對「採 BFI、TWSE 估算口徑警示」也回 exit 0。
 // 只看 exit code 會讓投影把警示洗成一般通過，所以另要機讀 audit。audit 寫在 repo 外的
 // 暫存目錄、讀完即刪，投影本身仍不寫 repo。
-function checkMarketPack(root, input, recording, { bound }) {
+function checkMarketPack(root, input, recording, { bound, persist }) {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'r059-pack-audit-'))
   try {
     const auditPath = path.join(temporary, 'audit.json')
@@ -92,8 +93,11 @@ function checkMarketPack(root, input, recording, { bound }) {
     let existing = null
     try { existing = fs.readFileSync(regularFile(root, relative)) } catch (error) { if (error.code !== 'ENOENT') throw error }
     if (!existing || !existing.equals(bytes)) {
-      // 已有 brief 綁過投影時，audit 原件不得被無聲換掉；未綁時（pack 重抓）才可原子更新。
-      if (existing && bound.length) fail(`${relative} 與本輪 checker audit 不同；已綁投影須受控修訂`)
+      if (!persist || bound.length) {
+        // 驗收路徑或已綁投影：audit 原件缺檔／被換都直接報錯，不重建、不覆寫。
+        fail(existing ? `${relative} 與本輪 checker audit 不同；已綁投影須受控修訂` : `${relative} 缺檔：check audit 原件不在，驗收不補寫`)
+      }
+      // 首次產出（尚無已綁 brief）才可原子落檔；pack 重抓後同路徑可更新。
       const staging = `${target}.tmp-${process.pid}`
       fs.writeFileSync(staging, bytes, { mode: 0o644 })
       fs.renameSync(staging, target)
@@ -160,7 +164,7 @@ function boundFromBriefs(root, contract) {
   return projections
 }
 
-export function resolveWednesdayMarketProjection({ contract, podcastDir, boundProjection = null }) {
+export function resolveWednesdayMarketProjection({ contract, podcastDir, boundProjection = null, persistMarketCheckAudit = false }) {
   if (!usesWednesdayMarketProjection(contract)) return { status: 'NOT_APPLICABLE', issues: [] }
   const root = path.resolve(podcastDir)
   try {
@@ -212,7 +216,7 @@ export function resolveWednesdayMarketProjection({ contract, podcastDir, boundPr
     const auditSources = []
     for (const input of [full, recording].filter(Boolean)) {
       checkPackIdentity(input.value, contract, window, input === recording)
-      const checked = checkMarketPack(root, input, input === recording, { bound })
+      const checked = checkMarketPack(root, input, input === recording, { bound, persist: persistMarketCheckAudit === true })
       flowEstimateWarnings.push(...checked.warnings)
       if (checked.source) auditSources.push(checked.source)
     }
