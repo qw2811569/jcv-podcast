@@ -52,6 +52,7 @@ const requiredFast = [
   'podcast/tools/test-isolated-runtime.test.mjs',
   'podcast/tools/export-scorecard-source.test.mjs',
   'podcast/tools/lane-health-watch.test.mjs',
+  'podcast/tools/macmini-lane-scheduler.test.mjs',
 ]
 
 function job(src, name) {

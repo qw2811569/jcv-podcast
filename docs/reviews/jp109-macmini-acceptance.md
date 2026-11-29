@@ -13,7 +13,9 @@ Linux（`tools/linux-test`，Ubuntu 24.04，Node 24）：
 
 ```
 node --test podcast/tools/macmini-lane-scheduler.test.mjs → tests 16, pass 16, fail 0
-npm run -s test:ci → tests 943, pass 943, fail 0
+npm run -s test:ci → tests 927, pass 927, fail 0
+fast「dependency calendar」步驟同組 9 檔（含本測試）→ tests 317, pass 317, fail 0
+python3 podcast/tools/runtime-manifest.test.py → OK；run-tuesday-scorecard-tick.test.py → OK；scripts/ci unittest → OK
 ```
 
 ## 2. 一週時槽 dry-run（`--plan`，2026-12-01～12-07，台北時間）

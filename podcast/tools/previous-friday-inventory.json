@@ -586,6 +586,7 @@
     "tools/lib/workspace_roots.py",
     "tools/lib/write-cowork-handoff-receipt.py",
     "tools/lint-deliverable.mjs",
+    "tools/macmini-lane-scheduler.mjs",
     "tools/mark-published.mjs",
     "tools/monthly-performance.mjs",
     "tools/open-loops.mjs",

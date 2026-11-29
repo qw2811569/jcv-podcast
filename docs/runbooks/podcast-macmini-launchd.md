@@ -98,7 +98,7 @@ scheduler 從下一個有效時槽開始。實際自然觸發、consumer 回執�
 
 ## 6. 合成驗收
 
-- `node --test podcast/tools/macmini-lane-scheduler.test.mjs`：已列入 `npm run test:ci`。只用 fixture／fake clock 與本機子程序，不連網、不讀秘密。涵蓋：
+- `node --test podcast/tools/macmini-lane-scheduler.test.mjs`：已列入 fast CI「P3 CI dependency calendar and isolation contracts」步驟（`ci-workflow-shape.test.mjs` 有 witness）。不放進 `package.json` 的 `test:ci`，因為 `package.json` 由 v9 runtime manifest 釘住，改動會讓 manifest pin 失配。只用 fixture／fake clock 與本機子程序，不連網、不讀秘密。涵蓋：
   - 六條 lane 逐週與 v9 timer 對照。
   - 週五跨午夜、主機時區偏離。
   - 睡過一格或多格、同分鐘醒來、時鐘跳動。
