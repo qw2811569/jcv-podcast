@@ -12,13 +12,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
+import { fileURLToPath } from 'node:url'
 
 const epArg = process.argv[2]
 if (!epArg) {
   console.error('用法：node tools/check-definition-lock.mjs ep42')
   process.exit(2)
 }
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const lockPath = path.join(podcastDir, epArg, 'definition-lock.json')
 if (!fs.existsSync(lockPath)) {
   console.error(`BLOCK: 找不到 ${epArg}/definition-lock.json`)

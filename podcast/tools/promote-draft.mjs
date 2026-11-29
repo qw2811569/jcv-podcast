@@ -12,8 +12,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const [epArg, kind] = process.argv.slice(2)
 if (!epArg || !['market-pack', 'recording-market-pack', 'sector-board'].includes(kind)) {
   console.error('用法：node tools/promote-draft.mjs ep42 market-pack｜recording-market-pack｜sector-board')

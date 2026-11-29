@@ -9,8 +9,9 @@
 // 掃 scan_biaotai.py，列出所有用到歷史價格的指標，標示是否已做除權息還原。
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const src = fs.readFileSync(path.join(podcastDir, 'tools/scan_biaotai.py'), 'utf8')
 
 // 已知的價格衍生指標與它們的回看窗

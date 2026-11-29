@@ -21,8 +21,9 @@
 //   node tools/monthly-performance.mjs --json
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const rows = JSON.parse(
   execFileSync(process.execPath, [path.join(podcastDir, 'tools/sync-notion-calls-db.mjs'), '--json'], {
     cwd: podcastDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,

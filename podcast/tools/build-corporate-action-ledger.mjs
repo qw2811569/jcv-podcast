@@ -17,8 +17,9 @@
 //   node tools/build-corporate-action-ledger.mjs --status
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const LEDGER = path.join(podcastDir, 'data/tpex-corporate-actions.json')
 const args = process.argv.slice(2)
 

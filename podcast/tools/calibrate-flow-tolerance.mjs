@@ -21,7 +21,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(podcastDir, 'data/flow-tolerance-calibration.json')
 const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : d }
 
@@ -48,6 +48,7 @@ const endDate = arg('--end', null)
 // TWSE 三支表逐日抓。cache 在 .cache/ 下，重跑不重抓（歷史交易日的資料不會變）。
 const py = `
 import json,urllib.request,urllib.parse,os,sys,time
+import { fileURLToPath } from 'node:url'
 from datetime import date,timedelta
 CACHE=os.path.join(${JSON.stringify(podcastDir)},'.cache','twse')
 os.makedirs(CACHE,exist_ok=True)

@@ -1,0 +1,17 @@
+{
+  "schema": "drive-candidate-runtime/v1",
+  "profile": "production",
+  "platform": "darwin-arm64",
+  "host": "Mac-mini",
+  "identity": {"host": "Mac-mini", "platform": "darwin", "machine": "arm64"},
+  "podcast_dir": "/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime/podcast",
+  "candidate_root": "/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime/podcast/data/drive-candidates",
+  "received_root": "/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime/podcast/data/drive-received",
+  "state_root": "/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime/podcast/data/drive-discovery",
+  "lock_path": "/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime/podcast/data/drive-receive.lock",
+  "node_binary": "/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node",
+  "codex_binary": "/Users/chenkuichen/.nvm/versions/node/v24.13.1/lib/node_modules/@openai/codex/bin/codex.js",
+  "window": {"timezone": "Asia/Taipei", "weekdays": [2, 4], "start": "13:35", "end": "21:00"},
+  "interval_minutes": 5,
+  "generated_by": "JP-109 candidate; macOS writer contract pinned by deploy/macmini-runtime-manifest.json. Offline identity; no metadata or cross-host transport."
+}

@@ -45,7 +45,7 @@ import {
   normalizeArtifactRel,
 } from './lib/card-role-projection.mjs'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
 if (!epArg) { console.error('用法：node tools/check-card-source-alignment.mjs ep42 [--record]'); process.exit(2) }
 if (!/^ep[1-9]\d*$/u.test(epArg)) {

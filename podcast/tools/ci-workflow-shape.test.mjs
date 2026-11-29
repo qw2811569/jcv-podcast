@@ -53,6 +53,9 @@ const requiredFast = [
   'podcast/tools/export-scorecard-source.test.mjs',
   'podcast/tools/lane-health-watch.test.mjs',
   'podcast/tools/macmini-lane-scheduler.test.mjs',
+  'podcast/tools/macmini-runtime.test.mjs',
+  'python3 deploy/build-macmini-runtime.py --check',
+  'python3 podcast/tools/macmini-drive-receive.test.py',
 ]
 
 function job(src, name) {

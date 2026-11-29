@@ -26,8 +26,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : d }
 const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
 const dir = arg('--dir', epArg ? path.join(podcastDir, epArg) : null)

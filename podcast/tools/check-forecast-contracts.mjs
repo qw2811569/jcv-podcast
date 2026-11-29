@@ -21,6 +21,7 @@ import { evaluationOrderProblems } from './lib/evaluation-plan.mjs'
 import { q4ReturnBandProblems, Q4_RETURN_BAND_DIRECTION } from './lib/q4-return-band.mjs'
 import { sha256File, validatePublicIssuance } from './lib/biaotai-public-issuance.mjs'
 import { validateHybridQuadrantSelection } from './lib/hybrid-quadrant-selection.mjs'
+import { fileURLToPath } from 'node:url'
 import {
   RESEARCH_MAINLINE_SETTLEMENT_DIRECTION,
   researchMainlineSettlementProfileProblems,
@@ -31,7 +32,7 @@ if (!epArg) {
   console.error('用法：node tools/check-forecast-contracts.mjs ep40')
   process.exit(2)
 }
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const contractPath = path.join(podcastDir, epArg, 'forecast-contracts.json')
 const popPath = path.join(podcastDir, epArg, 'published-calls.json')
 for (const [p, label] of [[contractPath, 'forecast-contracts.json'], [popPath, 'published-calls.json']]) {

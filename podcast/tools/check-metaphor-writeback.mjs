@@ -16,8 +16,9 @@
 // 用法：node tools/check-metaphor-writeback.mjs
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const profile = path.join(podcastDir, 'voice-profile-奎叔.md')
 if (!fs.existsSync(profile)) {
   console.error('找不到 voice-profile-奎叔.md')

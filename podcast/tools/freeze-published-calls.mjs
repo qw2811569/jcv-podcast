@@ -17,7 +17,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
-import { pathToFileURL } from 'node:url'
+import { pathToFileURL, fileURLToPath } from 'node:url'
 import { validatePublicIssuance } from './lib/biaotai-public-issuance.mjs'
 import { validateHybridQuadrantSelection } from './lib/hybrid-quadrant-selection.mjs'
 import { finalizationGapIssue } from './lib/finalization-gap.mjs'
@@ -61,7 +61,7 @@ if (!policyArg || policyArg.startsWith('--')) {
   console.error('BLOCK: --policy 必須帶明確值')
   process.exit(2)
 }
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epDir = path.resolve(podcastDir, epArg)
 if (!fs.existsSync(epDir)) {
   console.error(`找不到 ${epArg}/`)

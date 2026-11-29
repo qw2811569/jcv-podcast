@@ -1507,7 +1507,7 @@ function runNegativeTest(canonicalPath, canonical, actualPath, outDir) {
 // 真正要比的是「腳本自己上次推上去長什麼樣」，那必須由腳本持久化，不能由 caller 提供。
 // sidecar 不進 git（同 raw-backup-receipt 的理由）：它是這台機器的同步狀態，
 // 乾淨 clone 拿到一份別人機器的 sidecar 只會製造假的「無漂移」。
-const SYNC_STATE = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../data/notion-sync-state.json')
+const SYNC_STATE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/notion-sync-state.json')
 
 function readSyncState(pageId) {
   try { return (JSON.parse(fs.readFileSync(SYNC_STATE, 'utf8')) || {})[pageId] || null }

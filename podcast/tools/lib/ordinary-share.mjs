@@ -9,8 +9,9 @@
 //   canary   → 抓規則本身過期（官方改代碼）；抓不到 canary 沒涵蓋的新型證券
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const HERE = path.dirname(new URL(import.meta.url).pathname)
+const HERE = path.dirname(fileURLToPath(import.meta.url))
 const RULE_PATH = path.resolve(HERE, '../../data/ordinary-share-rule.json')
 
 export const rule = JSON.parse(fs.readFileSync(RULE_PATH, 'utf8'))

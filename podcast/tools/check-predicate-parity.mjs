@@ -23,7 +23,7 @@ import { colIndex, loadOfficialCompanyMaster } from './lib/market-fetch.mjs'
 
 const skippedDirs = []
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 // 找最新的當日行情 cache。舊版寫死 2026-07-24，剛好永遠看不到
 // 2026-07-28 首日上市的 7689，parity 因此「全綠但沒測到事故日」。
@@ -159,6 +159,7 @@ for (const code of testDomain) jsVerdict.set(code, isOrdinaryShare(code, master.
 
 const py = `
 import json,re,sys
+import { fileURLToPath } from 'node:url'
 rule=json.load(open(${JSON.stringify(path.join(podcastDir, 'data/ordinary-share-rule.json'))},encoding='utf-8'))
 CODE=re.compile(rule['conditions']['code_pattern'])
 EXC=set(rule['conditions']['excluded_industry_codes'])

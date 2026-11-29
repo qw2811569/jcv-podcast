@@ -7,7 +7,10 @@ import argparse, datetime, hashlib, json, os, selectors, subprocess, time
 
 class AppServer:
     def __init__(self, apps_only=False):
-        self.argv = ['/home/chenkuichen/.local/bin/codex', 'app-server', '--stdio']
+        # JP-109: the Mac mini contract pins its own arm64 Codex; the Linux default is unchanged.
+        codex = os.environ.get('PODCAST_DRIVE_CODEX_BIN') or '/home/chenkuichen/.local/bin/codex'
+        if not os.path.isabs(codex): raise RuntimeError('CODEX_BINARY_NOT_ABSOLUTE')
+        self.argv = [codex, 'app-server', '--stdio']
         if apps_only:
             # This Drive client needs built-in Apps only. Auxiliary MCP startup
             # otherwise exhausts the poll service's 128-task cap on this host.

@@ -1,6 +1,7 @@
 {
   "schema": "jcv-podcast-macmini-scheduler/v1",
   "profile": "production",
+  "approvedRoot": "/Users/chenkuichen/Library/Application Support/jcv-podcast",
   "lanesFile": "/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime/deploy/launchd-macmini/lanes.json",
   "executionRoot": "/Users/chenkuichen/Library/Application Support/jcv-podcast/runtime",
   "stateRoot": "/Users/chenkuichen/Library/Application Support/jcv-podcast/state/scheduler",
@@ -15,5 +16,8 @@
   "maxGapSeconds": 5,
   "skewToleranceMs": 1500,
   "drainSeconds": 30,
-  "logMaxBytes": 5242880
+  "logMaxBytes": 5242880,
+  "minFreeBytes": 2147483648,
+  "runLogMaxBytes": 20971520,
+  "reapSeconds": 10
 }

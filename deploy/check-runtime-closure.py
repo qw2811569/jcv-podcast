@@ -95,7 +95,7 @@ def dependency_closure(root, seeds):
                 if reference in exceptions or token in external or token.startswith(('scripts/launch-', 'launch-', 'api/_lib/', 'ajv/')) or token=='scripts/publish-shared-research.mjs':external.add(reference)
                 else:unresolved.add(reference)
             if target:
-                if target=='deploy/vm-runtime-manifest.json' or target in managed or re.match(r'podcast/(?:ep[0-9]+/|review/)',target) or ((source.endswith('/formal-reader.py') or material_planner) and Path(target).suffix not in CODE):external.add(target)
+                if target in ('deploy/vm-runtime-manifest.json','deploy/macmini-runtime-manifest.json') or target in managed or re.match(r'podcast/(?:ep[0-9]+/|review/)',target) or ((source.endswith('/formal-reader.py') or material_planner) and Path(target).suffix not in CODE):external.add(target)
                 else:targets.add(target)
         for target in sorted(targets):
             edges.append({'from':source,'to':target});pending.append(target)

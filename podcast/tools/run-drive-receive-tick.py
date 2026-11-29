@@ -2,12 +2,24 @@
 """Formal-only discover -> 07 tick. No model turns; source preparation is not activation."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, datetime, fcntl, hashlib, importlib.util, json, os, re, stat, subprocess, urllib.request
+import argparse, datetime, fcntl, hashlib, importlib.util, json, os, platform, re, socket, stat, subprocess, urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
 IDENTITY = {'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319', 'project/project-id': 'jcv-dev-joyce-20260605'}
+# JP-109 Mac mini writer: offline identity (host short name + darwin/arm64), separate sealed manifest.
+MAC_CONTRACT = 'deploy/drive-candidate-runtime.macmini.json'
+MAC_MANIFEST = 'deploy/macmini-runtime-manifest.json'
+MAC_PLATFORM = 'darwin-arm64'
+MAC_WINDOW = {'timezone': 'Asia/Taipei', 'weekdays': [2, 4], 'start': '13:35', 'end': '21:00'}
+DRIVE_PINS = {
+    'podcast/tools/discover-drive-deliveries.py', 'podcast/tools/receive-drive-drafts.py',
+    'podcast/tools/run-drive-receive-tick.py', 'podcast/tools/run-drive-candidate-delivery.mjs',
+    'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
+    'podcast/tools/lib/drive-candidate-delivery.mjs',
+    'podcast/tools/lib/drive-candidate-diagnostics.mjs',
+}
 
 def module(name, source):
     spec = importlib.util.spec_from_file_location(name, source)
@@ -29,8 +41,58 @@ def in_window(now, window):
     return local.weekday() in window['weekdays'] and start <= local.time() < end
 
 
-def verify_release(contract_path, env=None):
+def manifest_pins(manifest_path, env, prefix):
+    raw = manifest_path.read_bytes(); manifest = json.loads(raw)
+    if hashlib.sha256(raw).hexdigest() != env.get('PODCAST_VM_MANIFEST_SHA256'):
+        raise ValueError(prefix + 'MANIFEST_PIN_MISMATCH')
+    if manifest.get('schema') != 'podcast-vm-runtime/v1' or not manifest.get('files'): raise ValueError(prefix + 'MANIFEST_INVALID')
+    pins = {}
+    for row in manifest['files']:
+        rel = Path(row['path'])
+        if rel.is_absolute() or any(p in ('..', '.') for p in row['path'].split('/')) or row['path'] in pins:
+            raise ValueError(prefix + 'MANIFEST_PATH_INVALID')
+        source = safe(ROOT/rel)
+        if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != row['sha256']:
+            raise ValueError(prefix + 'SOURCE_PIN_MISMATCH')
+        pins[row['path']] = row['sha256']
+    return pins
+
+
+def mac_identity():
+    return {'host': socket.gethostname().split('.')[0], 'platform': sys.platform, 'machine': platform.machine()}
+
+
+def verify_macmini(contract_path, env, identity=mac_identity):
+    """Offline: no metadata, no network. Same roots/overlap/config rules as the Linux contract."""
+    pins = manifest_pins(ROOT/MAC_MANIFEST, env, 'RUNTIME_')
+    required = DRIVE_PINS | {MAC_CONTRACT, 'podcast/tools/macmini-lane-scheduler.mjs', 'deploy/launchd-macmini/lanes.json'}
+    if not required.issubset(pins): raise ValueError('RUNTIME_REQUIRED_PIN_MISSING')
+    contract = json.loads(contract_path.read_bytes())
+    host = contract.get('host')
+    if (contract.get('schema') != 'drive-candidate-runtime/v1' or contract.get('platform') != MAC_PLATFORM
+            or not isinstance(host, str) or not re.fullmatch(r'[A-Za-z0-9-]+', host)
+            or contract.get('identity') != {'host': host, 'platform': 'darwin', 'machine': 'arm64'}):
+        raise ValueError('RUNTIME_CONTRACT_INVALID')
+    if contract.get('profile') == 'production' and contract.get('window') != MAC_WINDOW: raise ValueError('RUNTIME_CONTRACT_INVALID')
+    if contract.get('profile') not in ('production', 'acceptance'): raise ValueError('RUNTIME_CONTRACT_INVALID')
+    if safe(contract['podcast_dir']) != ROOT/'podcast': raise ValueError('RUNTIME_EXECUTION_ROOT_MISMATCH')
+    for key in ('candidate_root', 'received_root', 'state_root', 'lock_path', 'node_binary', 'codex_binary'): safe(contract[key])
+    roots = [Path(contract[k]) for k in ('candidate_root', 'received_root', 'state_root')]
+    if any(a.is_relative_to(b) or b.is_relative_to(a) for i,a in enumerate(roots) for b in roots[i+1:]):
+        raise ValueError('RUNTIME_ROOT_OVERLAP')
+    config_raw = safe(ROOT/'.podcast-local.json').read_bytes(); config = json.loads(config_raw)
+    if (hashlib.sha256(config_raw).hexdigest() != env.get('PODCAST_VM_CONFIG_SHA256')
+        or config.get('mode') != 'production-macmini' or config.get('writerHost') != host
+        or config.get('recordingNotionWriter') != 'claude-app'):
+        raise ValueError('RUNTIME_CONFIG_PIN_MISMATCH')
+    if identity() != contract['identity']: raise ValueError('RUNTIME_FORMAL_HOST_REQUIRED')
+    return contract
+
+
+def verify_release(contract_path, env=None, mac_host_identity=mac_identity):
     env = os.environ if env is None else env
+    if safe(contract_path) == ROOT/MAC_CONTRACT:
+        return verify_macmini(safe(contract_path), env, mac_host_identity)
     manifest_path = ROOT/'deploy/vm-runtime-manifest.json'
     raw = manifest_path.read_bytes(); manifest = json.loads(raw)
     if hashlib.sha256(raw).hexdigest() != env.get('PODCAST_VM_MANIFEST_SHA256'):
@@ -88,10 +150,30 @@ def deliver_cli(argv):
     return {'status': value['status']}
 
 
-def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli):
+def host_sleep_ns():
+    return module('macmini_clock', ROOT/'podcast/tools/lib/macmini-clock.py').observe()
+
+
+def sleep_guard(contract, env=None, read=host_sleep_ns):
+    """Mac contract only: True while the host has not slept since the slot/tick baseline."""
+    if contract.get('platform') != MAC_PLATFORM: return lambda: True
+    env = os.environ if env is None else env
+    awake, total, _ = read(); start = total - awake
+    baseline = env.get('PODCAST_SCHEDULER_SLEEP_BASELINE_NS', '')
+    if re.fullmatch(r'\d+', baseline): start = min(start, int(baseline))
+    def ok():
+        a, t, _ = read(); return (t - a) - start <= 50_000_000
+    return ok
+
+
+def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, awake=None):
     live_clock = now is None
     now = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
     if not in_window(now, contract['window']): return {'status': 'OUTSIDE_WINDOW'}
+    awake = sleep_guard(contract) if awake is None else awake
+    if contract.get('platform') == MAC_PLATFORM:
+        # Replace the Linux-only hard-coded Codex path with the reviewed contract pin.
+        os.environ['PODCAST_DRIVE_CODEX_BIN'] = str(safe(contract['codex_binary']))
     lock_path = safe(contract['lock_path']); lock_path.parent.mkdir(parents=True, exist_ok=True)
     # Persistent inode; never unlink/steal a lock. Covers discovery and the entire 07 child.
     fd = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
@@ -105,6 +187,7 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
         registry = json.loads((podcast_dir/'episode-registry.json').read_bytes())
         episode = registry.get('active_episode')
         if not isinstance(episode, str) or not re.fullmatch(r'ep[1-9]\d*', episode): raise ValueError('RUNTIME_EPISODE_INVALID')
+        if not awake(): return {'status': 'HOST_SLEPT'}
         if drive_factory is None: drive_factory = module('drive_native_adapter', ROOT/'podcast/tools/lib/drive-native-adapter.py').NativeDrive
         if discover is None: discover = module('drive_discovery', ROOT/'podcast/tools/discover-drive-deliveries.py').discover
         drive = drive_factory()
@@ -150,6 +233,7 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             current = datetime.datetime.now(datetime.timezone.utc) if live_clock else now
             if not in_window(current, contract['window']):
                 return {'status': 'OUTSIDE_WINDOW', 'deliveries': delivered}
+            if not awake(): return {'status': 'HOST_SLEPT', 'deliveries': delivered}
             result = deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
                 '--runtime-contract', str(contract_path), '--receipt', row['receipt'],
                 '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(row['revision']),
@@ -172,7 +256,7 @@ def main(argv=None):
         contract = verify_release(args.runtime_contract)
         result = {'status': 'VERIFIED_ONLY'} if args.verify_only else run_tick(contract, args.runtime_contract)
         print(json.dumps(result))
-        return 0 if result['status'] in ('VERIFIED_ONLY', 'OUTSIDE_WINDOW', 'BUSY', 'NO_LATEST_COMPLETE', 'DELIVERED') else 2
+        return 0 if result['status'] in ('VERIFIED_ONLY', 'OUTSIDE_WINDOW', 'BUSY', 'NO_LATEST_COMPLETE', 'DELIVERED', 'HOST_SLEPT') else 2
     except Exception as error:
         reason = str(error) if re.fullmatch(r'(RUNTIME_|LIST_|CURSOR_|READONLY_|DRIVE_)[A-Z_]+', str(error)) else 'RUNTIME_INPUT_OR_TRANSPORT_ERROR'
         print(json.dumps({'status': 'STOPPED', 'reason': reason})); return 2

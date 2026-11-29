@@ -6,7 +6,15 @@ import os from 'node:os'
 const execute = promisify(execFile)
 // Transport only: the VM fetches the same public official URL. Date/schema/raw
 // checks remain on the producer. Never relay credentials or arbitrary hosts.
-export function supportsOfficialRelay(value) {
+// JP-109: the Mac mini writer has no jcv-dev relay host (GCP retired). The runner and the
+// launchd scheduler set PODCAST_OFFICIAL_RELAY=disabled / PODCAST_RUNTIME_MODE=production-macmini;
+// collectors then go direct and keep their existing missing-data handling.
+export function officialRelayDisabled(env = process.env) {
+  return env.PODCAST_OFFICIAL_RELAY === 'disabled' || env.PODCAST_RUNTIME_MODE === 'production-macmini'
+}
+
+export function supportsOfficialRelay(value, { env = process.env } = {}) {
+  if (officialRelayDisabled(env)) return false
   try {
     const u = new URL(value)
     return u.protocol === 'https:' && u.hostname === 'www.tpex.org.tw'
@@ -17,6 +25,7 @@ export function supportsOfficialRelay(value) {
 }
 
 export async function fetchViaOfficialRelay(url, { run = execute, hostname = os.hostname() } = {}) {
+  if (officialRelayDisabled()) throw new Error('Official relay disabled on this writer host')
   if (!supportsOfficialRelay(url)) throw new Error('Official relay URL is outside the public TPEx allowlist')
   const encoded = Buffer.from(url).toString('base64')
   const code = `(async()=>{const url=Buffer.from('${encoded}','base64').toString();const r=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0 (podcast-market-collector; official-data)'},signal:AbortSignal.timeout(90000),redirect:'error'});if(!r.ok)throw Error('HTTP '+r.status);const body=await r.text();JSON.parse(body);process.stdout.write(JSON.stringify({url,body,fetched_at:new Date().toISOString()}))})().catch(e=>{process.stderr.write(e.message);process.exitCode=1})`

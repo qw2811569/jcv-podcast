@@ -24,8 +24,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { adjustedTotalReturnPct } from './lib/market-fetch.mjs'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const argOf = (n) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : null }
 const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
 const positionalScan = epArg?.endsWith('.json') ? path.resolve(podcastDir, epArg) : null

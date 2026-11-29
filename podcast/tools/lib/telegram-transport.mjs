@@ -3,6 +3,7 @@
 // 憑證不印、不寫進任何紀錄；錯誤訊息只留狀態碼與錯誤種類，因為 API 網址本身帶 token。
 import fs from 'node:fs'
 import https from 'node:https'
+import { outboundSlotGate } from './outbound-slot-gate.mjs'
 
 export const TELEGRAM_CHANNEL = 'telegram'
 const KEYS = Object.freeze(['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'])
@@ -59,9 +60,12 @@ export function httpsPostJson(url, { headers, body, signal } = {}) {
   })
 }
 
-export function telegramTransport({ credentials, fetchImpl = httpsPostJson, timeoutMs = 10_000 } = {}) {
+export function telegramTransport({ credentials, fetchImpl = httpsPostJson, timeoutMs = 10_000, outboundGate = outboundSlotGate } = {}) {
   return async ({ title, body }) => {
     if (!credentials) return { outcome: 'failed', channel: TELEGRAM_CHANNEL, error: 'TELEGRAM_CREDENTIALS_MISSING' }
+    // JP-109: a scheduled Mac mini run that slept or overran its window never sends (known not sent).
+    const gate = outboundGate()
+    if (!gate.ok) return { outcome: 'failed', channel: TELEGRAM_CHANNEL, error: `OUTBOUND_GATE_${gate.reason}` }
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), timeoutMs)
     try {

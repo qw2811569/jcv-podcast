@@ -14,6 +14,7 @@ import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mj
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 
 if (process.argv.includes('--source')) {
   try {
@@ -28,7 +29,7 @@ if (!epArg) {
   console.error('用法：node tools/verify-published-calls.mjs ep40')
   process.exit(2)
 }
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const snapPath = path.join(podcastDir, epArg, 'published-calls.json')
 if (!fs.existsSync(snapPath)) {
   console.error(`找不到 ${epArg}/published-calls.json — 先跑 tools/freeze-published-calls.mjs ${epArg}`)

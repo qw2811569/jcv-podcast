@@ -7,7 +7,7 @@ import { researchFetchFor } from './lib/finmind-research-guard.mjs'
 const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { pathToFileURL, fileURLToPath } from 'node:url'
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
 const workspaceRoot = resolveWorkspaceRoot(path.resolve(import.meta.dirname, '..'))
 const { queryFinMindDataset } = await import(pathToFileURL(path.join(workspaceRoot, 'api/_lib/finmind-governor.js')))
@@ -485,7 +485,7 @@ async function main() {
   if (errors.length) process.exitCode = 1
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
 if (isMain) {
   main().catch((err) => {
     console.error(err)

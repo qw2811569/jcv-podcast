@@ -12,8 +12,9 @@
 // 資料：review/voice-feedback.jsonl（append-only，一行一筆）
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const file = path.join(podcastDir, 'review/voice-feedback.jsonl')
 const args = process.argv.slice(2)
 

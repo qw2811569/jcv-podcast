@@ -19,8 +19,9 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
 if (!epArg) {
   console.error('用法：node tools/verify-publication.mjs ep40 [--version N] [--status]')

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +9,9 @@ import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
 
 const formalIdentity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
   'project/project-id': 'jcv-dev-joyce-20260605' }
+// JP-109 Mac mini contract: offline host identity, same contract file the Python tick verified.
+export const macPlatform = 'darwin-arm64'
+export const macHostIdentity = async () => ({ host: os.hostname().split('.')[0], platform: process.platform, machine: process.arch })
 const fail = reason => { throw Error(reason) }
 function safe(file) {
   if (typeof file !== 'string' || !path.isAbsolute(file) || file.split(path.sep).includes('..')) fail('CANDIDATE_UNSAFE_PATH')
@@ -35,7 +39,7 @@ async function hostIdentity() {
 
 // Release supplies exact roots in a local contract; there is no default writer
 // root and no cross-host transport. Only host identity is injectable.
-export async function runDriveCandidateCli({ argv = process.argv.slice(2), readHostIdentity = hostIdentity,
+export async function runDriveCandidateCli({ argv = process.argv.slice(2), readHostIdentity, readMacIdentity = macHostIdentity,
 } = {}) {
   const { values } = parseArgs({ args: argv, strict: true, allowPositionals: false,
     options: Object.fromEntries(['receipt', 'candidate-root', 'episode', 'revision', 'selection', 'runtime-contract']
@@ -45,13 +49,22 @@ export async function runDriveCandidateCli({ argv = process.argv.slice(2), readH
     || !/^ep[1-9]\d*$/u.test(values.episode) || !/^(0|[1-9]\d*)$/u.test(values.revision)
     || !Number.isSafeInteger(Number(values.revision))) fail('CANDIDATE_ARGUMENTS_INVALID')
   const contractRaw = read(values['runtime-contract']), contract = JSON.parse(contractRaw)
-  if (contract.schema !== 'drive-candidate-runtime/v1' || !isDeepStrictEqual(contract.identity, formalIdentity)) fail('FORMAL_RUNTIME_CONTRACT_INVALID')
+  const mac = contract.platform === macPlatform
+  let expected = formalIdentity
+  if (mac) {
+    const host = contract.host
+    expected = { host, platform: 'darwin', machine: 'arm64' }
+    if (contract.schema !== 'drive-candidate-runtime/v1' || typeof host !== 'string' || !/^[A-Za-z0-9-]+$/u.test(host)
+      || !isDeepStrictEqual(contract.identity, expected) || !['production', 'acceptance'].includes(contract.profile)
+      || safe(values['runtime-contract']) !== path.join(safe(contract.podcast_dir), '..', 'deploy/drive-candidate-runtime.macmini.json')) fail('FORMAL_RUNTIME_CONTRACT_INVALID')
+  } else if (contract.schema !== 'drive-candidate-runtime/v1' || !isDeepStrictEqual(contract.identity, formalIdentity)) fail('FORMAL_RUNTIME_CONTRACT_INVALID')
+  readHostIdentity ??= mac ? readMacIdentity : hostIdentity
   const podcastDir = safe(contract.podcast_dir), candidateRoot = safe(contract.candidate_root)
   if (safe(values['candidate-root']) !== candidateRoot) fail('FORMAL_CANDIDATE_ROOT_MISMATCH')
   const verifyHost = async () => {
     let identity
     try { identity = await readHostIdentity() } catch { fail('FORMAL_HOST_REQUIRED') }
-    if (!isDeepStrictEqual(identity, formalIdentity)) fail('FORMAL_HOST_REQUIRED')
+    if (!isDeepStrictEqual(identity, expected)) fail('FORMAL_HOST_REQUIRED')
   }
   await verifyHost()
   const receiptPath = safe(values.receipt), selectionPath = safe(values.selection)

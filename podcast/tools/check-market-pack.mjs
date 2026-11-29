@@ -24,8 +24,9 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
 import { colIndex, num, rocToIso } from './lib/market-fetch.mjs'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packIdx = process.argv.indexOf('--pack')
 const profileIdx = process.argv.indexOf('--profile')
 const profile = profileIdx !== -1 ? process.argv[profileIdx + 1] : null

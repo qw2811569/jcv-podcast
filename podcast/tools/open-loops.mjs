@@ -24,8 +24,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 // Ledger 節定位借 run-slot 的 fail-closed 版本（單一權威，見 loadLedger 註解）
 import { findLedgerTail } from './run-slot.mjs'
+import { fileURLToPath } from 'node:url'
 
-const HERE = path.dirname(new URL(import.meta.url).pathname)
+const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
 
 const target = (process.argv[2] || '').toLowerCase()

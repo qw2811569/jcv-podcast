@@ -41,6 +41,7 @@ import {
 } from './strategy-evaluation.mjs'
 import { fetchOfficial } from './market-fetch.mjs'
 import { loadEpisodeContract } from './episode-contract.mjs'
+import { fileURLToPath } from 'node:url'
 import {
   canonicalSha256,
   STRATEGY_COHORT_CONTRACT_VERSION,
@@ -1856,7 +1857,7 @@ export async function produceCanonicalOutcome({
   for (const directory of [paths.sources, paths.outcomes, paths.failures, paths.collectors]) {
     mkdirSync(directory, { recursive: true })
   }
-  const collectorPath = new URL('./strategy-evaluation-loop.mjs', import.meta.url).pathname
+  const collectorPath = fileURLToPath(new URL('./strategy-evaluation-loop.mjs', import.meta.url))
   const collectorBytes = readFileSync(collectorPath)
   const collectorDigest = createHash('sha256').update(collectorBytes).digest('hex')
   const collectorSnapshotPath = resolve(paths.collectors, `${collectorDigest}.mjs`)

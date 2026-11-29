@@ -42,13 +42,14 @@ import {
 } from './lib/card-role-projection.mjs'
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
 import { DRAFT_MARKER, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT, releaseMarker } from './lib/friday-release-markers.mjs'
+import { fileURLToPath } from 'node:url'
 import {
   FORWARD_VALUATION_SINCE_EPISODE,
   htmlVisibleText,
   inspectForwardValuation,
 } from './lib/forward-valuation-contract.mjs'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
 if (!epArg || !/^ep\d+$/i.test(epArg)) { console.error('用法：node tools/check-card-process.mjs ep42 [--scope <系列> --init]'); process.exit(2) }
 const epDir = path.join(podcastDir, epArg)

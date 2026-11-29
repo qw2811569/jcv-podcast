@@ -15,8 +15,9 @@
 //   但只針對 case_status=open；closed 的平手是終局判決，不隨時間改寫。
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
 const mdOnly = args.includes('--md')
 const monthFilter = (() => {

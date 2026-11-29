@@ -59,8 +59,9 @@ import {
   recordingTextCorrectionReviewEvidenceErrors,
 } from './lib/recording-text-correction-chain.mjs'
 import { boundCardFormatReceipt } from './lib/bound-method-snapshots.mjs'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
 if (!epArg) {
   console.error('用法：node tools/bind-recording.mjs ep40 --audio <mp3> [--by <人>]｜--verify｜--accept-card-adaptation <scope> ...｜--revise-card-adaptation <scope> ...｜--accept-text-correction <id> ...｜--revise-text-correction <id> ...')

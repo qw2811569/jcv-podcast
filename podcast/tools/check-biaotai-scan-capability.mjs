@@ -21,12 +21,13 @@ import {
 } from './lib/q1-sector-confirmation.mjs'
 
 import { auditPublicSeatPolicy, policyPathForEpisode, seatSnapshotBindings } from './lib/biaotai-seat-policy.mjs'
+import { fileURLToPath } from 'node:url'
 
 const EXPECTED_RULE_VERSION = 'v5.1-a2-provisional-r1-2026-08-15'
 const EXPECTED_A3_RULE_VERSION = 'v5.2-a3-sector-first-r1-2026-08-23'
 const EXPECTED_Q2_POLICY_VERSION = 'q2-entry-r1-2026-08-14'
 const EXPECTED_POLICY_VERSION = 'q34-r6-2026-08-09'
-const toolsDir = path.dirname(new URL(import.meta.url).pathname)
+const toolsDir = path.dirname(fileURLToPath(import.meta.url))
 const podcastDir = path.resolve(toolsDir, '..')
 const podcastDataDir = path.join(podcastDir, 'data')
 const sectorTaxonomyPath = path.join(podcastDir, 'data', 'sector-taxonomy.json')

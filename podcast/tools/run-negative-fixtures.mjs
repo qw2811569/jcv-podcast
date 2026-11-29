@@ -17,8 +17,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const onlyIdx = process.argv.indexOf('--only')
 const only = onlyIdx !== -1 ? Number(process.argv[onlyIdx + 1]) : null
 const tmp = path.join(podcastDir, '.tmp-fixtures')

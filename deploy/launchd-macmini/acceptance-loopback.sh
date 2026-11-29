@@ -16,7 +16,11 @@ domain=gui/$(id -u)
 base=$HOME/.cache/jp109-acc/$(date +%Y%m%d%H%M%S)
 top="$base/Application Support/jcv-podcast"
 mkdir -p "$top/runtime/podcast/tools" "$top/state/scheduler" "$top/logs" "$top/tmp"
-launchctl print "$domain/com.jcv.podcast.lane-scheduler" >/dev/null 2>&1 && { echo 'FORMAL_LABEL_PRESENT_ABORT' >&2; exit 3; }
+# The formal label lives in the system domain; refuse to run next to it in either domain.
+for d in system "$domain"; do
+  launchctl print "$d/com.jcv.podcast.lane-scheduler" >/dev/null 2>&1 && { echo "FORMAL_LABEL_PRESENT_ABORT $d" >&2; exit 3; }
+done
+[ -e /Library/LaunchDaemons/com.jcv.podcast.lane-scheduler.plist ] && { echo 'FORMAL_PLIST_INSTALLED_ABORT' >&2; exit 3; }
 
 cat > "$top/runtime/podcast/tools/fixture-lane.mjs" <<'JS'
 import fs from 'node:fs'
@@ -61,7 +65,11 @@ pid=$(awk '/^\tpid = /{print $3}' "$evidence/launchctl-print.txt")
 echo "scheduler pid=$pid" | tee "$evidence/summary.txt"
 # Wait for the next real Taipei five-minute release slot plus the 3 s fixture.
 deadline=$(( $(date +%s) + 330 ))
-until [ -n "$(ls "$top/state/scheduler/slots/release/"*/*.result.json 2>/dev/null)" ] || [ "$(date +%s)" -gt "$deadline" ]; do sleep 5; done
+completed() {
+  "$node" -e 'const fs=require("fs");const p=process.argv[1];const ok=fs.existsSync(p)&&fs.readdirSync(p).some(d=>fs.readdirSync(p+"/"+d).filter(f=>f.endsWith(".result.json")).some(f=>{const r=JSON.parse(fs.readFileSync(p+"/"+d+"/"+f));return r.status==="COMPLETED"&&r.exit_code===0&&r.group_exited===true}));process.exit(ok?0:1)' "$top/state/scheduler/slots/release"
+}
+until completed || [ "$(date +%s)" -gt "$deadline" ]; do sleep 5; done
+completed && echo 'release slot COMPLETED exit 0, group exited' | tee -a "$evidence/summary.txt" || { echo 'RELEASE_SLOT_NOT_COMPLETED' | tee -a "$evidence/summary.txt"; exit 5; }
 net=$({ /usr/sbin/lsof -nP -a -p "$pid" -i 2>/dev/null || true; } | tail -n +2 | wc -l | tr -d ' ')
 echo "scheduler network sockets=$net" | tee -a "$evidence/summary.txt"
 launchctl bootout "$domain/$label"

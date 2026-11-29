@@ -15,8 +15,9 @@
 // 用法：node tools/check-roster-coverage.mjs [--verbose]
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const roster = JSON.parse(fs.readFileSync(path.join(podcastDir, 'data/forecast-roster.json'), 'utf8'))
 const NAMES = JSON.parse(fs.readFileSync(path.join(podcastDir, 'data/stock-names.json'), 'utf8'))
 const verbose = process.argv.includes('--verbose')

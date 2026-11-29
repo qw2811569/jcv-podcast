@@ -23,8 +23,9 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 
 import { inspectCardOutputApplicability } from './lib/card-output-applicability.mjs'
+import { fileURLToPath } from 'node:url'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
 if (!epArg) { console.error('用法：node tools/check-visual-signoff.mjs ep42 [--sign <人>]'); process.exit(2) }
 const epDir = path.join(podcastDir, epArg)

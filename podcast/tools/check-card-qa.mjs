@@ -39,6 +39,7 @@ import {
   HYBRID_QUADRANT_SELECTION_CONTRACT,
   validateHybridQuadrantSelection,
 } from './lib/hybrid-quadrant-selection.mjs'
+import { fileURLToPath } from 'node:url'
 import {
   installForecastRoleAsyncTracker,
   readCardRoleRenderedText,
@@ -52,7 +53,7 @@ const readArg = (name) => {
   const index = process.argv.indexOf(name)
   return index === -1 ? null : process.argv[index + 1]
 }
-const podcastDir = path.resolve(readArg('--podcast-dir') ?? path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'))
+const podcastDir = path.resolve(readArg('--podcast-dir') ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'))
 if (!epArg) { console.error('用法：node tools/check-card-qa.mjs ep42 [--html <path>] [--podcast-dir <path>]'); process.exit(2) }
 const epDir = path.join(podcastDir, epArg)
 try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }

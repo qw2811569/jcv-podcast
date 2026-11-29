@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { readLocalConfiguration } from './lib/workspace-roots.mjs'
 import { sendOpsAlert } from './send-ops-alert.mjs'
 import { runtimeTarget, isExpectedPostclosePending } from './lib/runtime-result.mjs'
+import { outboundSlotGate, MACMINI_MODE } from './lib/outbound-slot-gate.mjs'
 
 export const lanes = Object.freeze({
   postclose: ['post-close-trigger.sh'],
@@ -25,10 +26,15 @@ const dayTaipei = now => new Intl.DateTimeFormat('en-CA', {
 // 正式機的 .podcast-local.json 與開發機不同，所以設定 SHA 由該主機自己的 pin 釘住，manifest pin 也必填。
 const PRODUCTION_MODE = 'production-vm'
 const TEMPORARY_MODE = 'temporary-development-vm'
-export function verifyRuntime(repoRoot, { env = process.env } = {}) {
-  const bytes = fs.readFileSync(path.join(repoRoot, 'deploy/vm-runtime-manifest.json'))
+// production-macmini（JP-109 候選）：Mac mini arm64 單一 writer；用另封的 macOS manifest，
+// 設定 SHA 與 manifest SHA 都由主機 pin 釘住，錄音 Notion 只由 Claude app 寫。
+const MAC_MODE = MACMINI_MODE
+export const MAC_MANIFEST = 'deploy/macmini-runtime-manifest.json'
+const PRODUCTION_MODES = [PRODUCTION_MODE, MAC_MODE]
+export function verifyRuntime(repoRoot, { env = process.env, manifestPath = 'deploy/vm-runtime-manifest.json' } = {}) {
+  const bytes = fs.readFileSync(path.join(repoRoot, manifestPath))
   const configBytes = fs.readFileSync(path.join(repoRoot, '.podcast-local.json'))
-  const production = JSON.parse(configBytes)?.mode === PRODUCTION_MODE
+  const production = PRODUCTION_MODES.includes(JSON.parse(configBytes)?.mode)
   const expected = env.PODCAST_VM_MANIFEST_SHA256
   if (production && !expected) throw Error('VM_RUNTIME_MANIFEST_PIN_REQUIRED')
   if (expected && hash(bytes) !== expected) throw Error('VM_RUNTIME_MANIFEST_PIN_MISMATCH')
@@ -53,17 +59,21 @@ export function verifyRuntime(repoRoot, { env = process.env } = {}) {
 // The unit states the mode it expects; in production the host is checked before any pin, so a
 // non-writer host refuses on its own config alone.
 export function verifyLaneGate({ lane, podcastDir = path.resolve(import.meta.dirname, '..'), expectedMode = TEMPORARY_MODE,
-  hostname = os.hostname(), env = process.env, now = new Date() } = {}) {
+  hostname = os.hostname(), env = process.env, now = new Date(), platform = process.platform, arch = process.arch } = {}) {
   if (!Object.hasOwn(lanes, lane)) throw Error('VM_RUNTIME_UNKNOWN_LANE')
   const repoRoot = path.resolve(podcastDir, '..')
   const config = readLocalConfiguration(podcastDir)
-  if (config.mode !== expectedMode || ![TEMPORARY_MODE, PRODUCTION_MODE].includes(expectedMode)) throw Error('VM_RUNTIME_MODE_MISMATCH')
-  if (config.mode === PRODUCTION_MODE) {
+  if (config.mode !== expectedMode || ![TEMPORARY_MODE, ...PRODUCTION_MODES].includes(expectedMode)) throw Error('VM_RUNTIME_MODE_MISMATCH')
+  if (PRODUCTION_MODES.includes(config.mode)) {
     // Single writer: GCP reports the FQDN, the config names the short host.
     if (typeof config.writerHost !== 'string' || !config.writerHost.trim()) throw Error('VM_RUNTIME_WRITER_HOST_REQUIRED')
     if (String(hostname).split('.')[0] !== config.writerHost) throw Error('VM_RUNTIME_WRITER_HOST_MISMATCH')
   }
-  const manifestSha = verifyRuntime(repoRoot, { env })
+  if (config.mode === MAC_MODE) {
+    if (platform !== 'darwin' || arch !== 'arm64') throw Error('VM_RUNTIME_PLATFORM_MISMATCH')
+    if (config.recordingNotionWriter !== 'claude-app') throw Error('VM_RUNTIME_NOTION_WRITER_PIN_REQUIRED')
+  }
+  const manifestSha = verifyRuntime(repoRoot, { env, manifestPath: config.mode === MAC_MODE ? MAC_MANIFEST : undefined })
   if (config.mode === TEMPORARY_MODE) {
     const today = dayTaipei(now)
     if (!/^\d{4}-\d{2}-\d{2}$/u.test(config.temporaryRuntimeDate ?? '')) throw Error('VM_RUNTIME_TEMPORARY_DATE_REQUIRED')
@@ -79,9 +89,16 @@ export const startupFailureAction = error => /^VM_RUNTIME_(WRITER_HOST_MISMATCH|
 const readResult = file => { try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return null } }
 
 export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.meta.dirname, '..'), now = new Date(),
-  hostname = os.hostname(), env = process.env, expectedMode = TEMPORARY_MODE, notify = sendOpsAlert } = {}) {
-  const gate = verifyLaneGate({ lane, podcastDir, expectedMode, hostname, env, now })
+  hostname = os.hostname(), env = process.env, expectedMode = TEMPORARY_MODE, notify = sendOpsAlert,
+  platform = process.platform, arch = process.arch, slotGate = outboundSlotGate } = {}) {
+  const gate = verifyLaneGate({ lane, podcastDir, expectedMode, hostname, env, now, platform, arch })
   if (!gate.ok) { const { ok, ...expired } = gate; return expired }
+  const mac = gate.mode === MAC_MODE
+  if (mac) {
+    // A scheduled slot that slept or overran is never started late (no receipt over prior state).
+    const slot = slotGate({ env: { ...env, PODCAST_RUNTIME_MODE: MAC_MODE } })
+    if (!slot.ok) return { lane, status: 'SLOT_GATE_CLOSED', reason: slot.reason, exit_code: 0 }
+  }
   const manifestSha = gate.manifest_sha256
   const [script, ...args] = lanes[lane]
   const shell = script.endsWith('.sh')
@@ -105,6 +122,7 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
   save()
   const child = spawn(command, commandArgs, { cwd: podcastDir, stdio: 'inherit',
     env: { ...process.env, TZ: 'Asia/Taipei', PODCAST_NODE_BIN: process.execPath,
+      ...(mac ? { PODCAST_RUNTIME_MODE: MAC_MODE, PODCAST_OFFICIAL_RELAY: 'disabled', PODCAST_DISABLE_DESKTOP_ALERT: '1' } : {}),
       PATH: `${path.dirname(process.execPath)}:${process.env.HOME}/.local/bin:${process.env.PATH ?? '/usr/bin:/bin'}` },
   })
   const forward = signal => { child?.kill(signal) }
