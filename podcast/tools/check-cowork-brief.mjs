@@ -136,6 +136,7 @@ function comparePayload(actual, expected) {
     'slot_type',
     'air_date',
     'wednesday_market_projection',
+    'market_check_warnings',
     'industry_map',
     'post_close_witness',
     'recording_resume',

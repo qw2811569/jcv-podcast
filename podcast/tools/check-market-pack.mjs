@@ -14,16 +14,25 @@
 //   3. 廣度逐桶對帳（五桶加總 === universe_count；unmatched ≤ 0.5%）
 //   4. 法人 raw identity（net === buy − sell，精確到 1 NTD；合計由成員重算）
 //   5. 交叉驗（指數 0.01 點 fail-closed；gross leg 用校準容忍）
+//      JP-104：TWSE 同列只有一個 actor×leg 超限，且凍結 raw 證明是 BFI82U／T86 VWAP 估算口徑差異
+//      （lib/twse-flow-estimate-basis.mjs）時，金額採 BFI、降級為可機讀警示；其他一律照舊阻擋。
 //
 // 用法：
 //   node tools/check-market-pack.mjs ep42
-//   node tools/check-market-pack.mjs --pack <path>
+//   node tools/check-market-pack.mjs --pack <path> [--profile recording] [--audit-out <json>]
 import fs from 'node:fs'
 import { strictPositive, describeValue } from './lib/strict-number.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
 import { colIndex, num, rocToIso } from './lib/market-fetch.mjs'
+import {
+  classifyTwseFlowEstimateRow,
+  flowGrossLegTolerance,
+  flowToleranceWholeNtd,
+  TWSE_FLOW_ESTIMATE_METHOD,
+  TWSE_FLOW_ESTIMATE_WARNING_CODE,
+} from './lib/twse-flow-estimate-basis.mjs'
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const packIdx = process.argv.indexOf('--pack')
@@ -34,6 +43,14 @@ if (profile !== null && profile !== 'recording') {
   process.exit(2)
 }
 const recordingProfile = profile === 'recording'
+// --audit-out：把判定結果寫成可機讀 JSON（JP-104）。exit code 只分得出「放行／擋下」，
+// 分不出「完全雙源一致」與「採 BFI、TWSE 估算口徑警示」；下游要靠這份檔分辨。
+const auditIdx = process.argv.indexOf('--audit-out')
+const auditOut = auditIdx !== -1 ? process.argv[auditIdx + 1] : null
+if (auditIdx !== -1 && (!auditOut || auditOut.startsWith('--'))) {
+  console.error('--audit-out 需要輸出路徑')
+  process.exit(2)
+}
 const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
 const packPath = packIdx !== -1 ? process.argv[packIdx + 1] : (epArg ? path.join(podcastDir, epArg, 'market-pack.json') : null)
 if (!packPath) {
@@ -45,7 +62,8 @@ if (!fs.existsSync(packPath)) {
   console.error('  大盤數字必須先由 collect-market-pack.mjs 落盤成結構化 pack，人工抄進 markdown 表格是 P0-1 的根因。')
   process.exit(2)
 }
-const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'))
+const packBytes = fs.readFileSync(packPath)
+const pack = JSON.parse(packBytes.toString('utf8'))
 
 const errors = []
 // ---- 0. 先驗簽字的 schema，再跑語義 gate ----------------------------------
@@ -77,6 +95,9 @@ try {
 //           但可由人裁決並留 audit trail。
 const hardConflicts = []
 const softConflicts = []
+// JP-104：原件重算後只有一欄超限、且 BFI 與 T86 股數×當日高低價算術相容的 TWSE 單欄超限。金額採 BFI，
+// 不擋下游，但保留可機讀警示與稽核證據；不是「完全雙源一致」。
+const flowEstimateWarnings = []
 const notes = []
 const E = (m) => errors.push(m)
 const CH = (m) => hardConflicts.push(m)
@@ -404,6 +425,7 @@ const crosscheckOf = (r) => {
       '疑似把別天 payload／舊 cache 換進本日證據')
   }
   const rawFlows = flowFromOfficialRaw(flowPrimary, flowPrimaryEv)
+  out.flow_primary = { endpoint: flowPrimaryEv.endpoint, raw_sha256: flowPrimaryEv.raw_sha256, raw: flowPrimary }
   if (rawFlows?.unsupportedEndpoint) {
     errors.push(`${r.date} ${r.market}：flow_primary endpoint「${rawFlows.unsupportedEndpoint}」` +
       '沒有官方 parser 契約，無法把 row 綁回凍結 payload — 不得因為看不懂就跳過對帳')
@@ -448,8 +470,14 @@ const crosscheckOf = (r) => {
     out.flow_cross_method = flowCross.method ?? 'legacy_normalized_fixture'
     out.flow_cross_coverage = flowCross.coverage ?? null
   }
+  out.flow_cross = {
+    endpoint: flowEv.endpoint,
+    raw_sha256: flowEv.raw_sha256,
+    input_raw_sha256: flowCross?.input_raw_sha256 ?? {},
+    inputs: {},
+  }
   for (const [label, sha] of Object.entries(flowCross?.input_raw_sha256 ?? {})) {
-    loadRaw({ source_id: `${flowEv.source_id}:${label}`, raw_sha256: sha })
+    out.flow_cross.inputs[label] = loadRaw({ source_id: `${flowEv.source_id}:${label}`, raw_sha256: sha })
   }
   return out
 }
@@ -587,6 +615,21 @@ for (const [i, r] of rows.entries()) {
     CH(`${tag}：指數兩源差 ${(x.index_close_alt - r.index_close).toFixed(4)} 點 > 0.01 — ` +
       `兩源同為官方自己的表，結構性差異應為零；最常見是日期／row／cache 拿錯`)
   }
+  // 舊逐欄比較（witness 摘要 vs pack）。只用在非正式方法，或正式方法驗不齊時的診斷。
+  const witnessLegCompare = () => {
+    for (const [key, est] of Object.entries(x.flow_vwap_legs)) {
+      const [actor, leg] = key.split('.')
+      const bfi = f[actor]?.[`${leg}_ntd`]
+      if (bfi === undefined) continue
+      const floor = floorOf(key)
+      if (floor === null) { notes.push(`${tag} ${key}：校準檔沒有這個 actor×leg，無容忍可用`); continue }
+      const tol = flowGrossLegTolerance(floor, bfi, est)
+      if (Math.abs(bfi - est) > tol) {
+        C(`${tag} ${key}：BFI ${(bfi / 1e8).toFixed(2)} 億 vs T86 VWAP ${(est / 1e8).toFixed(2)} 億，` +
+          `差 ${(Math.abs(bfi - est) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tol / 1e8).toFixed(2)} 億`)
+      }
+    }
+  }
   if (x.flow_vwap_legs) {
     if (r.market === 'tpex' && x.flow_cross_method === 'detail_shares_x_daily_security_vwap') {
       // TPEx summary 金額與 dailyTrade 股數的證券涵蓋範圍不同（ETF／換股權利證書等），
@@ -596,19 +639,74 @@ for (const [i, r] of rows.entries()) {
         `但未套用 TWSE 專用容忍；需另建 TPEx scope 校準`)
     } else if (!hasCal) {
       notes.push(`${tag}：有 gross-leg 交叉資料但尚未校準 — 先跑 tools/calibrate-flow-tolerance.mjs --days 60`)
-    } else {
-      for (const [key, est] of Object.entries(x.flow_vwap_legs)) {
-        const [actor, leg] = key.split('.')
-        const bfi = f[actor]?.[`${leg}_ntd`]
-        if (bfi === undefined) continue
-        const floor = floorOf(key)
-        if (floor === null) { notes.push(`${tag} ${key}：校準檔沒有這個 actor×leg，無容忍可用`); continue }
-        const tol = Math.max(floor, 0.01 * Math.max(Math.abs(bfi), Math.abs(est)))
-        if (Math.abs(bfi - est) > tol) {
-          C(`${tag} ${key}：BFI ${(bfi / 1e8).toFixed(2)} 億 vs T86 VWAP ${(est / 1e8).toFixed(2)} 億，` +
-            `差 ${(Math.abs(bfi - est) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tol / 1e8).toFixed(2)} 億`)
+    } else if (r.market === 'twse' && x.flow_cross_method === TWSE_FLOW_ESTIMATE_METHOD) {
+      // JP-104 第 3 輪：正式 TWSE 交叉驗每一列都先驗齊 witness 十欄與凍結原件，
+      // 再用「BFI 原件 vs 原件重算估算」判超限欄；不讓 witness 摘要決定要不要檢查缺值。
+      // 驗不齊＝不能判定交叉驗，以可裁決衝突擋下（不是放行，也不改既有人工裁決路徑）。
+      const verdict = classifyTwseFlowEstimateRow({
+        date: r.date,
+        flowPrimaryEndpoint: x.flow_primary?.endpoint,
+        flowCrossMethod: x.flow_cross_method,
+        bfiRaw: x.flow_primary?.raw,
+        quotesRaw: x.flow_cross?.inputs?.quotes,
+        detailRaw: x.flow_cross?.inputs?.institutional_detail,
+        witnessLegs: x.flow_vwap_legs,
+        packFlows: f,
+        floorOf,
+      })
+      const { row } = verdict
+      const conflictText = (key) => {
+        const { official, recomputed, tolerance } = row.legs[key]
+        return `${tag} ${key}：BFI ${(official / 1e8).toFixed(2)} 億 vs T86 VWAP ${(recomputed.estimate_ntd / 1e8).toFixed(2)} 億，` +
+          `差 ${(Math.abs(official - recomputed.estimate_ntd) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tolerance / 1e8).toFixed(2)} 億`
+      }
+      if (!row.ok) {
+        C(`${tag}：TWSE 法人交叉驗的 witness 十欄／凍結原件未驗齊，不能判定兩源是否一致 — ${row.reasons.join('；')}`)
+        // 診斷用：witness 自己比得出的超限欄照舊列出（同樣是衝突，不會因此放行）。
+        witnessLegCompare()
+      } else if (verdict.eligible) {
+        const key = verdict.actor_leg
+        const { official, recomputed, floor, tolerance } = verdict.target
+        flowEstimateWarnings.push({
+          code: TWSE_FLOW_ESTIMATE_WARNING_CODE,
+          date: r.date,
+          market: r.market,
+          actor_leg: key,
+          bfi_ntd: official,
+          t86_vwap_ntd: recomputed.estimate_ntd,
+          diff_ntd: recomputed.estimate_ntd - official,
+          // floor：與 intake 的整數比較等價（見 flowToleranceWholeNtd）；原始門檻另存供稽核。
+          tolerance_ntd: flowToleranceWholeNtd(tolerance),
+          tolerance_exact_ntd: tolerance,
+          calibrated_floor_ntd: floor,
+          adopted_source: 'TWSE BFI82U',
+          adopted_ntd: official,
+          reason: 'BFI82U 官方原件的日期、欄位與算術成立；十個 actor×leg 由凍結原件重算後只有本欄超限，' +
+            '且 BFI 落在 T86 股數×當日最低～最高價區間，兩源算術相容、差異與 T86 以日 VWAP 換算金額的估算口徑一致。' +
+            '區間無法還原自營商逐筆成交價，也不能排除 T86 ALLBUT0999 與 BFI 的標的涵蓋差異，差異原因未經證實。' +
+            '金額採 BFI，T86 只作交叉參考；本列不是完全雙源一致。',
+          sources: {
+            flow_primary: { endpoint: x.flow_primary.endpoint, raw_sha256: x.flow_primary.raw_sha256 },
+            flow_cross: {
+              method: x.flow_cross_method,
+              raw_sha256: x.flow_cross.raw_sha256,
+              input_raw_sha256: x.flow_cross.input_raw_sha256,
+            },
+          },
+          evidence: verdict.evidence,
+          calibration: { calibrated_at: cal.calibrated_at, window: cal.window, sample_days: cal.sample_days },
+        })
+      } else {
+        for (const key of row.exceeded) C(conflictText(key))
+        if (row.exceeded.length > 1) {
+          notes.push(`${tag}：${row.exceeded.length} 個 actor×leg 同日超限，不屬單欄估算口徑差異，維持阻擋`)
+        } else if (row.exceeded.length === 1) {
+          notes.push(`${tag} ${row.exceeded[0]}：不符合單欄估算口徑警示條件，維持阻擋 — ${verdict.reasons.join('；')}`)
         }
       }
+    } else {
+      // 非正式 TWSE 方法（legacy／fixture witness）：照舊逐欄比，不做 JP-104 降級。
+      witnessLegCompare()
     }
   }
 }
@@ -627,6 +725,31 @@ for (const n of notes) console.log(`  ℹ ${n}`)
 
 const adjudicated = pack.validation?.overall === 'ADJUDICATED' && pack.validation?.adjudication?.by
 const conflicts = [...hardConflicts, ...softConflicts]
+const limitedCrosscheck = notes.some((note) => note.includes('TPEx flow 第二源'))
+
+const writeAudit = (status) => {
+  if (!auditOut) return
+  const audit = {
+    schema_version: 'market-pack-check-audit/v1',
+    checker: 'tools/check-market-pack.mjs',
+    profile: profile ?? 'standard',
+    pack: { sha256: crypto.createHash('sha256').update(packBytes).digest('hex'), as_of: pack.as_of ?? null },
+    status,
+    passed: status.startsWith('PASS'),
+    // false 不代表資料錯；代表 TWSE 法人金額不是兩源都在容忍內，下游不得寫成「雙源一致」。
+    twse_flow_dual_source_consistent: status.startsWith('PASS') && !flowEstimateWarnings.length && !softConflicts.length,
+    flow_estimate_warnings: flowEstimateWarnings,
+    errors,
+    hard_conflicts: hardConflicts,
+    soft_conflicts: softConflicts,
+    adjudication: adjudicated ? pack.validation.adjudication : null,
+    notes,
+  }
+  fs.mkdirSync(path.dirname(path.resolve(auditOut)), { recursive: true })
+  const temporary = `${auditOut}.tmp-${process.pid}`
+  fs.writeFileSync(temporary, `${JSON.stringify(audit, null, 2)}\n`, { mode: 0o600 })
+  fs.renameSync(temporary, auditOut)
+}
 
 if (errors.length) {
   console.error(`❌ 契約／算術錯誤 ${errors.length} 項（不可 override）：`)
@@ -644,28 +767,54 @@ if (softConflicts.length) {
     console.error(`   理由：${pack.validation.adjudication.reason}`)
   }
 }
+if (flowEstimateWarnings.length) {
+  console.log(`\n⚠ TWSE 法人金額估算口徑警示 ${flowEstimateWarnings.length} 項（原件重算只有此欄超限，BFI 落在 T86 股數×當日高低價區間＝算術相容；差異原因未經證實；金額採 BFI，不是雙源一致）：`)
+  for (const w of flowEstimateWarnings) {
+    console.log(`   ${TWSE_FLOW_ESTIMATE_WARNING_CODE} ${w.date} ${w.market} ${w.actor_leg}：` +
+      `BFI ${(w.bfi_ntd / 1e8).toFixed(2)} 億 vs T86 VWAP ${(w.t86_vwap_ntd / 1e8).toFixed(2)} 億，` +
+      `差 ${(Math.abs(w.diff_ntd) / 1e8).toFixed(2)} 億 > 容忍 ${(w.tolerance_ntd / 1e8).toFixed(2)} 億；` +
+      `價格區間 [${(w.evidence.price_bracket.lower_ntd / 1e8).toFixed(2)}, ${(w.evidence.price_bracket.upper_ntd / 1e8).toFixed(2)}] 億；採用 BFI ${w.adopted_ntd}`)
+  }
+}
 
 if (errors.length) {
+  writeAudit('FAIL')
   console.error('\nFAIL: 契約或算術不成立 — 這類不可 override，修正後重跑')
   process.exit(1)
 }
 if (hardConflicts.length) {
+  writeAudit('DATA_CONFLICT_HARD')
   console.error('\nDATA_CONFLICT（硬）：兩源同為官方自己的表，結構性差異應為零。')
   console.error('  **不可 override** — 修正日期／row／cache 後重跑。自動選一個只會重演年份事故。')
   process.exit(2)
 }
 if (softConflicts.length && !adjudicated) {
+  writeAudit('DATA_CONFLICT')
   console.error('\nDATA_CONFLICT: 兩源對不上，預設阻擋。')
   console.error('  指數衝突不可 override（修正日期／row／cache 後重跑）。')
   console.error('  gross-leg 超限可人工裁決：填 validation.adjudication{by,at,reason,scope} 並把 overall 改 ADJUDICATED。')
   console.error('  不能讓主持人在已知兩源對不上的狀態錄音。')
   process.exit(2)
 }
+const passStatus = conflicts.length
+  ? 'PASS_ADJUDICATED'
+  : flowEstimateWarnings.length
+    ? 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING'
+    : limitedCrosscheck ? 'PASS_LIMITED_CROSSCHECK' : 'PASS'
+writeAudit(passStatus)
 console.log(conflicts.length
   ? '\nPASS（已裁決）：契約與算術成立，衝突項有 audit trail'
-  : notes.some((note) => note.includes('TPEx flow 第二源'))
+  : flowEstimateWarnings.length
+    ? '\nPASS（附 TWSE 估算口徑警示）：契約、日期、廣度、法人 identity、指數雙源成立；' +
+      'TWSE 法人金額採 BFI82U，警示欄位不是雙源一致' +
+      (limitedCrosscheck ? '；TPEx flow 金額容忍待專用校準' : '')
+  : limitedCrosscheck
     ? '\nPASS（有限交叉驗）：契約、日期、廣度、法人 identity、指數雙源與 TWSE flow 成立；TPEx flow 金額容忍待專用校準'
     : '\nPASS: 契約、日期覆蓋、廣度對帳、法人 identity、交叉驗全部成立')
+if (flowEstimateWarnings.length) {
+  console.log(`PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING warnings=${flowEstimateWarnings.length}；` +
+    'TWSE 法人金額採 BFI82U，T86 估算僅交叉參考；稿與卡不得稱「法人數字已雙源一致」')
+}
 if (recordingProfile && recordingFreshness?.is_fallback === true) {
   console.log(`REVIEW_REQUIRED recording_freshness price_as_of=${recordingFreshness.price_as_of} institutional_as_of=${recordingFreshness.institutional_as_of}；稿內法人累計只能算到 institutional_as_of`)
 }
