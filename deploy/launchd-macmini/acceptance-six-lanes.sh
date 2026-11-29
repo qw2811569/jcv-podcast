@@ -45,8 +45,6 @@ touch "$top/state/scheduler/ENABLED"
 profile="(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip \"localhost:*\"))
 (deny file-write* (subpath \"/Users\") (subpath \"/Volumes\") (subpath \"/private/tmp\") (subpath \"/private/var/folders\"))
 (allow file-write* (subpath \"$base\"))"
-# Hash every materialized file before the run (originals must not change).
-( cd "$rt" && find . -type f ! -path './podcast/data/*' ! -path './node_modules/*' ! -name '.podcast-local.json' ! -path './podcast/episode-registry.json' -print0 | sort -z | xargs -0 shasum -a 256 ) > "$evidence/runtime-before.sha256"
 started=$(date '+%Y-%m-%d %H:%M:%S')
 : > "$evidence/run-now.jsonl"
 for lane in release postclose recording-preflight drive-receive biaotai-preview mainline-deadline drive-receive; do
@@ -58,10 +56,18 @@ for lane in release postclose recording-preflight drive-receive biaotai-preview 
   sleep 61 # next minute = new slot; the same slot is never relaunched
 done
 sleep 2
-log show --start "$started" --style compact --predicate 'eventMessage CONTAINS "deny(1) network-outbound"' 2>/dev/null | grep -v '^Timestamp' > "$evidence/sandbox-network-denials.log" || true
-log show --start "$started" --style compact --predicate 'eventMessage CONTAINS "deny(1) file-write"' 2>/dev/null | grep -v '^Timestamp' > "$evidence/sandbox-write-denials.log" || true
-( cd "$rt" && find . -type f ! -path './podcast/data/*' ! -path './node_modules/*' ! -name '.podcast-local.json' ! -path './podcast/episode-registry.json' -print0 | sort -z | xargs -0 shasum -a 256 ) > "$evidence/runtime-after.sha256"
-cmp -s "$evidence/runtime-before.sha256" "$evidence/runtime-after.sha256" && echo 'runtime sources unchanged' > "$evidence/runtime-sources.txt" || echo 'RUNTIME SOURCES CHANGED' > "$evidence/runtime-sources.txt"
+# Only processes started inside the sandbox (node/python/shell/git); other system daemons are not ours.
+ours='Sandbox: (node|python3?|Python|bash|sh|git|osascript|ssh|curl)\('
+log show --start "$started" --style compact --predicate 'eventMessage CONTAINS "deny(1) network-outbound"' 2>/dev/null | grep -E "$ours" > "$evidence/sandbox-network-denials.log" || true
+log show --start "$started" --style compact --predicate 'eventMessage CONTAINS "deny(1) file-write"' 2>/dev/null | grep -E "$ours" | grep -v '/dev/dtracehelper' > "$evidence/sandbox-write-denials.log" || true
+# Every sealed file must still match the (acceptance) manifest after all runs.
+"$python" - "$rt" > "$evidence/runtime-sources.txt" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+rt = Path(sys.argv[1]); m = json.loads((rt/'deploy/macmini-runtime-manifest.json').read_bytes())
+bad = [r['path'] for r in m['files'] if hashlib.sha256((rt/r['path']).read_bytes()).hexdigest() != r['sha256']]
+print(json.dumps({'files': len(m['files']), 'changed': bad}))
+PY
 for f in "$top"/state/scheduler/slots/*/*/*.result.json; do echo "== ${f#$top/}"; cat "$f"; done > "$evidence/scheduler-results.txt"
 for f in "$rt"/podcast/data/vm-runtime/*/latest.json; do echo "== ${f#$rt/}"; cat "$f"; done > "$evidence/lane-receipts.txt" 2>/dev/null || true
 cp "$top/logs/scheduler.log" "$evidence/"

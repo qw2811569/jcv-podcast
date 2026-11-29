@@ -12,6 +12,7 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     'podcast/tools/lib/drive-session/ig-patrol-reader.py',
     'podcast/tools/lib/card-registry-source.mjs',
     'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
+    'podcast/tools/lib/outbound-slot-gate.mjs', 'podcast/tools/lib/macmini-clock.py',
     'podcast/tools/lib/telegram-channel-config.mjs',
     'podcast/tools/lib/drive-session/card-materials.mjs',
     'podcast/tools/lib/friday-release-route.mjs', 'podcast/tools/lib/workspace-roots.mjs',
