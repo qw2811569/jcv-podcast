@@ -1,6 +1,6 @@
 # JP-104｜TWSE 法人金額估算差異不再中斷 postclose
 
-L3。2026-11-27 mac-mini 隔離 worktree `.tmp/wt-jp104` 施工；2026-11-29 第 2 輪修首審 4 major＋1 minor（`review-r1.log`）；2026-11-29 晚第 3 輪修二審 3 major＋2 minor（`review-r2.log`，同目錄 `/Volumes/JCV-Projects/tools/briefs/`）。沒有讀寫正式機，沒有部署，沒有寫真集數，沒有讀秘密。
+L3。2026-11-27 mac-mini 隔離 worktree `.tmp/wt-jp104` 施工；2026-11-29 第 2 輪修首審 4 major＋1 minor（`review-r1.log`）；2026-11-29 晚第 3 輪修二審 3 major＋2 minor（`review-r2.log`）；同晚第 4 輪修三審 3 major（`review-r3.log`，同目錄 `/Volumes/JCV-Projects/tools/briefs/`；本人准第 4 輪：`prod-requests/done-jcv-podcast-jp104-r4-decision.md`）。沒有讀寫正式機，沒有部署，沒有寫真集數，沒有讀秘密。
 
 ## 1. 結論
 
@@ -58,8 +58,10 @@ L3。2026-11-27 mac-mini 隔離 worktree `.tmp/wt-jp104` 施工；2026-11-29 第
 輸出：
 
 - stdout：`⚠ … 原件重算只有此欄超限，BFI 落在 T86 股數×當日高低價區間＝算術相容；差異原因未經證實；金額採 BFI，不是雙源一致`，以及 `PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING warnings=N`。不再寫「已確認」（二審 minor）。
-- `--audit-out <json>`：`market-pack-check-audit/v1`，含 `status`、`twse_flow_dual_source_consistent`、每項警示的日期、actor×leg、兩值、`diff_ntd`（T86 − BFI）、`tolerance_ntd`、floor、採用來源與值、理由、raw SHA、`full_row_recompute`、區間及校準窗；人工裁決時另含完整 `soft_conflicts` 與 `adjudication`。
+- `--audit-out <json>`：`market-pack-check-audit/v1`，含 `status`、`twse_flow_dual_source_consistent`、每項警示的日期、actor×leg、兩值、`diff_ntd`（T86 − BFI）、`tolerance_ntd`（門檻取 floor，見下）、`tolerance_exact_ntd`（原始門檻）、校準 floor、採用來源與值、理由、raw SHA、`full_row_recompute`、區間及校準窗；人工裁決時另含完整 `soft_conflicts` 與 `adjudication`。
 - exit code 不變：0 放行，1 契約錯，2 衝突。
+
+**門檻精度（第 4 輪，三審 major 3）。** 兩值都是整數元，差額 d 是整數；對任意實數門檻 t，`d > t ⇔ d > floor(t)`。所以 audit／receipt 的 `tolerance_ntd` 記 `floor(t)`（原本四捨五入），checker 與 intake 共用 `exceedsFlowTolerance`，兩端逐筆同結論。邊界例：BFI＝估算＋142,393,670 → t＝142,393,669.89，差額只超出 0.11 元；四捨五入會記 142,393,670（＝差額）讓 intake 誤擋，floor 記 142,393,669。差 0.12 元未達的對照例回一般 PASS。
 
 ## 5. 消費端：同一份 audit 原件綁進 brief 與 Drive（二審 major 2、minor）
 
@@ -69,30 +71,34 @@ L3。2026-11-27 mac-mini 隔離 worktree `.tmp/wt-jp104` 施工；2026-11-29 第
 - `check-editorial-intake.mjs`：標籤、摘要、audit、recheck 必須一致。第 3 輪把 `diff_ntd`、`tolerance_ntd` 也納入與 audit 的比對，並核 `diff_ntd = t86 − bfi`、`|diff_ntd| > tolerance_ntd`。audit 狀態接受 `PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING`，或有裁決人與被裁決衝突的 `PASS_ADJUDICATED`。
 - `build-cowork-brief.mjs`：把 `check_audit` 列為 `required_inputs` 的 `<role>_check_audit`，brief 帶 `market_check_warnings`，guardrail 寫「兩者相差 N 元，超過容忍 M 元…差異原因未經證實；不得稱雙源一致」。
 
-週三 canonical market pack（R059 投影，第 3 輪改）：
+週三 canonical market pack（R059 投影）：
 
-- `lib/wednesday-market-projection.mjs` 以 `--audit-out` 跑 checker。有警示時把 audit 原件落在同集 `<pack>.check-audit.json`（例：`ep63/market-pack.check-audit.json`），列為投影來源 `market_pack_check_audit`／`recording_market_pack_check_audit`，brief 因此以 `required_inputs` 綁同一份 bytes；投影 `market_check` 的每項警示帶 `check_audit{path,sha256}`。
-- 沒有警示時不寫檔、不加來源，投影與 brief bytes 不變。
-- 已有 brief 綁過投影時，若現有 audit 與本輪 checker 結果不同就 BLOCK（受控修訂），不無聲覆寫；未綁時（pack 重抓）原子更新。
+- `lib/wednesday-market-projection.mjs` 以 `--audit-out` 跑真 checker。有警示時 audit 原件放在同集 `<pack>.check-audit.json`（例：`ep63/market-pack.check-audit.json`），列為投影來源 `market_pack_check_audit`／`recording_market_pack_check_audit`，brief 以 `required_inputs` 綁同一份 bytes；投影 `market_check` 每項警示帶 `check_audit{path,sha256}`。沒有警示時不寫檔、不加來源。
+- **只有 producer 能落檔（第 4 輪，三審 major 2）。** `resolveWednesdayMarketProjection({ persistMarketCheckAudit })` 預設 false；只有 `build-cowork-brief.mjs --write`（`buildCoworkBrief({ persistMarketCheckAudit: true })`）在**尚無已綁 brief** 時寫入。`checkCoworkBrief`、recording／delivery 等驗收路徑與已綁後的 producer，遇到 audit 缺檔回「`…check-audit.json 缺檔：check audit 原件不在，驗收不補寫`」，bytes 不同回「已綁投影須受控修訂」，都不寫檔。
 
 驗證都走實際產出，不手接 `required_inputs`（`build-cowork-brief.test.mjs` 兩個「JP-104」測試）：
 
-- **週五**：fixture 的 postclose market pack 換成 11/23 真 pack，真 checker 對同一份 bytes 產 audit；receipt 與 recheck 用 collector／delta producer 的正式函式投影；`checkEditorialIntake` PASS → 真 `buildCoworkBrief` → `writeCoworkBrief` → `checkCoworkBrief` ok → 原封 `formal-reader.py`（只換 ROOT 與 metadata）收件，audit 以 SHA 收進封包。改 audit bytes 後 `checkCoworkBrief` 與 Drive 都擋。
-- **週三**：R059 fixture 的 pack 是合成窗口，checker 換成回放同一份 11/23 真 audit 的 stub（pack SHA 依實際 bytes 重算）；其餘真投影 → 真 builder → `checkCoworkBrief` → 原封 formal reader 收件，同樣驗竄改。前集逐字稿改由 build-transcript 收據涵蓋，原因見第 8 節。
+- **週五**：fixture 的 postclose market pack 換成 11/23 真 pack，真 checker 對同一份 bytes 產 audit；receipt 與 recheck 用 collector／delta producer 的正式函式投影；`checkEditorialIntake` PASS → 真 `buildCoworkBrief` → `writeCoworkBrief` → `checkCoworkBrief` ok → 原封 `formal-reader.py`（只換 ROOT 與 metadata）以 SHA 收件；改 bytes 兩邊都擋。另有 postclose 端到端邊界例（超出 0.11 元）intake PASS。
+- **週三（第 4 輪，三審 major 1）**：改用 11/25（週窗 11/23–11/25、基期 11/20）fixture，送進 R059 的 `market-pack.json` 的 11/23 TWSE 列與四份證據就是 11/23 凍結原件（BFI82U／T86／MI_INDEX／FMTQIK raw 放在 fixture `data/raw`），其餘列為合成；fixture 帶入 repo 已入庫的校準檔、11/25 課表格、Q4 機會表、複審結果與緯創模型。**不用 stub**：
+  1. 先以同一支真 checker CLI 對同一份 pack 獨立產一份參考 audit（repo 外暫存）；
+  2. 驗收路徑（未授權落檔）建 brief → BLOCK「缺檔」，且檔案仍不存在；
+  3. producer 建 brief → 落檔 bytes 與參考 audit **逐位相同**，投影來源、`required_inputs`、11/23 凍結 raw 都綁進 brief → `writeCoworkBrief` → `checkCoworkBrief` ok → 原封 formal reader 以 SHA 收件；
+  4. 刪掉已綁 audit → `checkCoworkBrief` 回缺檔、不補寫；已綁後 producer 也不補寫；換 bytes → `checkCoworkBrief` 與 Drive 都擋。
+- `jp104-wednesday-projection-warning.test.mjs` 保留為投影層防禦單元測試（用回放 stub 構造 audit 與 pack 不符、狀態矛盾、缺檔等反例），不當作正常流程證據。
 
-## 6. 測試證據（本機 Node v24.13.1）
+## 6. 測試證據（本機 Node v24.13.1，第 4 輪 head）
 
 | 指令 | 結果 |
 |---|---|
-| `check-market-pack-twse-flow-estimate.test.mjs` | 24/24。第 3 輪加：witness 漏掉唯一實際超限欄、T86 空白股數格但 witness 全在容忍內、驗不齊仍可人工裁決、stdout 證據界線與差額／容忍數值 |
-| `jp104-postclose-twse-flow-warning.test.mjs` | 5/5；加 `diff_ntd`／`tolerance_ntd` 竄改被擋 |
-| `jp104-wednesday-projection-warning.test.mjs` | 3/3；正常投影不寫 audit 檔，警示投影帶 audit 來源 |
-| `build-cowork-brief.test.mjs --test-name-pattern=JP-104` | 2/2，收據 `JP104_FRI_DELIVERY`（audit SHA `ad275454…08001ab9`）、`JP104_WED_DELIVERY`（`7cb54aee…090b042f81`），`checker_ok:true`、`drive_collected:true` |
-| 上列前三支＋`wednesday-market-projection`、`recording-market-pack`、`collect-editorial-intake`、`check-editorial-intake`、`ci-workflow-shape` | 122/122 |
-| `build-cowork-brief`（全檔）、`check-cowork-brief`、`check-vendored-validator`、`r059-delivery-card-integration`、`check-cowork-staged`、`lib/previous-friday`、`wednesday-sector-board`、`check-recording-ready`、`post-close-trigger` | 481/482；唯一失敗是 `wednesday-sector-board`「R059 完整 recording fixture READY…」，第 1 輪 head 未改檔時本機就失敗，Linux CI 為準 |
+| `check-market-pack-twse-flow-estimate.test.mjs` | 26/26；第 4 輪加門檻邊界（超出 0.11 元降級、tolerance_ntd＝floor、整數比較等價表；差 0.12 元未達回一般 PASS） |
+| `jp104-postclose-twse-flow-warning.test.mjs` | 6/6；第 4 輪加邊界例走真 postclose，intake PASS |
+| `jp104-wednesday-projection-warning.test.mjs` | 3/3；驗收路徑缺檔只報錯，producer 才落檔 |
+| `build-cowork-brief.test.mjs --test-name-pattern=JP-104` | 2/2。收據 `JP104_FRI_DELIVERY` audit `e827607d…6c660b`；`JP104_WED_DELIVERY` pack `af0290c8…ca63e0d5`、audit `2f27ca29…b1167c4`、`reference_bytes_equal:true`；兩者 `checker_ok:true`、`drive_collected:true` |
+| 上列前三支＋`wednesday-market-projection`、`recording-market-pack`、`collect-editorial-intake`、`check-editorial-intake`、`ci-workflow-shape` | 125/125 |
+| `build-cowork-brief`（全檔）、`check-cowork-brief`、`check-vendored-validator`、`r059-delivery-card-integration`、`check-cowork-staged`、`lib/previous-friday`、`wednesday-sector-board`、`check-recording-ready`、`post-close-trigger`、`run-podcast-delivery-job`、`lib/recording-authoring-commands` | 568/569；唯一失敗是 `wednesday-sector-board`「R059 完整 recording fixture READY…」，第 1 輪 head 未改檔時本機就失敗，Linux CI 為準 |
 | `check-runtime-closure.py`、`runtime-manifest.test.py`、`check-vendored-validator --check`、`scripts/ci` | 全 PASS |
 
-CI：fast job 的 JP-104 步驟之外，新增 `JP-104 brief and Drive delivery of TWSE flow check audit`（`node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs`），`ci-workflow-shape` 列為必跑。
+CI：fast job 兩個 JP-104 步驟（回歸、`--test-name-pattern="JP-104" build-cowork-brief.test.mjs`），`ci-workflow-shape` 列為必跑。
 
 ## 7. 受影響檔案
 
@@ -119,33 +125,36 @@ CI：fast job 的 JP-104 步驟之外，新增 `JP-104 brief and Drive delivery 
 
 **窄包：10 檔全為替換，無新增。** 不帶 `episode-types.json`、`cowork-workflow.md`、`deploy/prod-controller/*`、`AGENTS.md`／`CLAUDE.md`、JP-106 `deploy/legacy-exclusion/*`、CI、測試或文件。10 檔都在 formal 閉包、都不在 Drive feed 閉包，Drive pin 不變。
 
-| 路徑 | BASE（v9＋7f056058）sha256 | TARGET（本輪 head）sha256 |
+| 路徑 | BASE（v9＋7f056058）sha256 | TARGET（第 4 輪 head）sha256 |
 |---|---|---|
-| `podcast/tools/build-cowork-brief.mjs` | `391e2595cf2bb666ccc40296a38928483094916ec669cf7c16beae4da35268a0` | `077407131ea366719658e7aa75da99a975727e0b13210bccffa9135eba0f5675` |
+| `podcast/tools/build-cowork-brief.mjs` | `391e2595cf2bb666ccc40296a38928483094916ec669cf7c16beae4da35268a0` | `8564b1f8fcf44765fd01800eda2a480eb7e1e238be20d4b639976c7850091e12` |
 | `podcast/tools/check-cowork-brief.mjs` | `67f579443a0559131ca9b548b6ade0722654882d6aafc2e19cdc3b4ca923ef28` | `9df65937e5edd11efb1cc884151b39cfdfc6c1e57ad1b732e6320ab9736c2909` |
-| `podcast/tools/check-editorial-intake.mjs` | `ab8c047a9a6367a5683b3a5e045d36f002f3884a59d0ca8a5af4fb423a8fd3e5` | `d0177458a5f7c7df2d20dea08ef2a18b55da6147aedabf8b59fd00d984610b21` |
-| `podcast/tools/check-market-pack.mjs` | `be0ab1b0bcf182665a0ad2f1e71a988a5ae50b6aeaa516b7a4517235ae328e57` | `0cff5ffb486d88671c39e204c23ae66913717f6a1310e0bd0cbc3a42f71d7db7` |
+| `podcast/tools/check-editorial-intake.mjs` | `ab8c047a9a6367a5683b3a5e045d36f002f3884a59d0ca8a5af4fb423a8fd3e5` | `97d7c6d042a0b052d773c71dc7f6acabc51edcc187d105176b6935aff8a9a861` |
+| `podcast/tools/check-market-pack.mjs` | `be0ab1b0bcf182665a0ad2f1e71a988a5ae50b6aeaa516b7a4517235ae328e57` | `4caeed3059872e388b1d26d138fd8e193a7c3108d32495eaf7cc1d231abba1cd` |
 | `podcast/tools/collect-editorial-intake.mjs` | `33e4edb2687be8f60ae8ea4a4aa0c674a65eb1a13a707ee66a71423a7b88b27d` | `f783ef03eac6514a53c56a52b49411f89263f697bfa9b81b7f682ec0dcff0060` |
 | `podcast/tools/cowork-brief.schema.json` | `dfedfd8c13534115b338cc5b3a9a76e2758d492873af53a889a670ecb2c301e9` | `7ca5f91b27cb92033924ebd37ffb44032c7e00526f3e42365c99953c230f4660` |
 | `podcast/tools/lib/editorial-intake.mjs` | `eb14b41d6cb94b2133e09167962f4e434871a935f6560d838c5f562deee1e64a` | `42aa001f9a0748d939f48064dd65280c854fcb4d225551cf79949f6c8ada2c8e` |
-| `podcast/tools/lib/twse-flow-estimate-basis.mjs` | `c49c6ab2877c1e3ab66ec5660b107ae8ba5c4b6bfc3b71e675e47fd96ea87cb2` | `c7843a9407d47037cf9531c35fbc4047091999f9e5491594cf97fd135424b007` |
-| `podcast/tools/lib/wednesday-market-projection.mjs` | `78cceb91ec6a058fe8c5eb7f44135e0df17113b5be8ba2cbae674a4ec229bfc9` | `630c9d61a09f937ad002d7d725997003234e71e7c2e3656558ff45ce17089df7` |
+| `podcast/tools/lib/twse-flow-estimate-basis.mjs` | `c49c6ab2877c1e3ab66ec5660b107ae8ba5c4b6bfc3b71e675e47fd96ea87cb2` | `046f3c6b526400409fde4a05aa8cf68ddf9a34ef6d8cb0fc20dfe0d1471805b3` |
+| `podcast/tools/lib/wednesday-market-projection.mjs` | `78cceb91ec6a058fe8c5eb7f44135e0df17113b5be8ba2cbae674a4ec229bfc9` | `f231f3709c0c2de342a1e304c1a02a2655883d78eb803a96fb21648fca46a777` |
 | `podcast/tools/vendor/cowork-brief-validator.mjs` | `ccb8c23702a93e2ed2c377073e81bd3b4c93e6eebec4775246b7ec13104ee95b` | `624b3f722b33e45e5824efd565e020a15ba06439d2609802b71267c08ee072e5` |
 
-- 參考 manifest 套同一組 10 條 entry → `03349f19ebe5b48f946de506830b1a362a164d7fc4b2dcaa4e4c934f6407e0f1`。Mac 本地 manifest 由 HA 以 `c06dd931…` 套同 10 條差異重算，再重釘 `mac-pins.env`。
-- 審查後 head 若再動到上表檔案，TARGET 欄必須以新 head 重算；表與 head 不符就不得使用。
+- 參考 manifest 套同一組 10 條 entry → `d19fd54718a0a306726c430225c8d40fbcd41c3c95bfeb0a39589c50300fd094`。Mac 本地 manifest 由 HA 以 `c06dd931…` 套同 10 條差異重算，再重釘 `mac-pins.env`。
+- 檔案集合＝`git diff 7f056058..<head>` 與 runtime manifest 的交集（扣除 manifest 本身），本輪核對仍是這 10 檔。審查後 head 若再動到上表檔案，TARGET 欄必須以新 head 重算；表與 head 不符就不得使用。
 
-**離線旁建證據（repo 外 `~/.cache/jp104mac`，驗完已刪）。** v9、BASE、TARGET 三棵樹：
+**離線旁建證據（repo 外 `~/.cache/jp104mac`，第 4 輪 head 重做，驗完已刪）。**
 
-| pack（recording profile） | v9 | BASE（現場） | TARGET |
-|---|---|---|---|
-| 11/23 原件（SHA `ae77bd83…52fb1f`） | exit 2 `DATA_CONFLICT` | exit 0 警示 | exit 0 警示，stdout 寫「差異原因未經證實」 |
-| witness 漏掉唯一實際超限欄 | exit 0 PASS | **exit 0 PASS（漏門）** | exit 2 `DATA_CONFLICT` |
-| T86 空白股數、witness 在容忍內 | exit 0 PASS | **exit 0 PASS（漏門）** | exit 2 `DATA_CONFLICT` |
+| pack（recording profile） | BASE（現場 v9＋7f056058） | TARGET |
+|---|---|---|
+| 11/23 原件（SHA `ae77bd83…52fb1f`） | exit 0 警示（差 148,126,576／容忍 140,969,733） | exit 0 警示（同值），stdout 寫「差異原因未經證實」 |
+| witness 漏掉唯一實際超限欄 | **exit 0 PASS（漏門）** | exit 2 `DATA_CONFLICT` |
+| T86 空白股數、witness 在容忍內 | **exit 0 PASS（漏門）** | exit 2 `DATA_CONFLICT` |
+| 門檻邊界（超出 0.11 元） | exit 0 警示，tolerance 記 142,393,670（四捨五入） | exit 0 警示，tolerance 記 142,393,669（floor） |
 
-- 閉包：三棵樹 missing／unresolved 0、hash mismatch 0；unshipped 同為 7 個 `git archive` 帶出的 EP58 檔，TARGET 無新增。
-- TARGET 樹內：JP-104 三支＋v9 既有 `wednesday-market-projection`、`recording-market-pack`、`collect-editorial-intake`、`check-editorial-intake`、`check-cowork-brief`、`check-vendored-validator` 128/128；`build-cowork-brief` JP-104 收件 2/2（收據 SHA 同第 6 節）。
-- 復原演練：TARGET 還原 10 檔與 manifest 後，10 檔與 BASE 逐位相同、manifest 回 `ddd11744…`，且行為回到 BASE（漏門 pack exit 0）。
+（純 v9 對 11/23 原件為 exit 2，見第 3 輪紀錄。）
+
+- 閉包：兩棵樹 missing／unresolved 0、hash mismatch 0；unshipped 同為 7 個 `git archive` 帶出的 EP58 檔，TARGET 無新增。
+- TARGET 樹內：JP-104 三支＋v9 既有 `wednesday-market-projection`、`recording-market-pack`、`collect-editorial-intake`、`check-editorial-intake`、`check-cowork-brief`、`check-vendored-validator` 131/131；`build-cowork-brief` JP-104 收件 2/2（收據 SHA 同第 6 節）。
+- 復原演練：TARGET 還原 10 檔與 manifest 後，與 BASE 逐位相同、manifest 回 `ddd11744…`，行為回到 BASE（漏門 pack exit 0）。
 
 **操作（交 HA，空窗執行）。**
 
@@ -167,5 +176,6 @@ CI：fast job 的 JP-104 步驟之外，新增 `JP-104 brief and Drive delivery 
 
 - 2026-11-27：第 1 輪（head `7f056058`）。HA 11/29 21:05 已把它 cherry-pick 上 Mac v9。
 - 2026-11-29：第 2 輪（head `2d15b1fd`），二審 0 blocker／3 major／2 minor。
-- 2026-11-29（晚）：第 3 輪修二審全部項目；Mac 窄包改以 v9＋7f056058 為基線並離線演練。
-- 待辦：Codex 唯讀第 3 輪審查 → 同 head CI 全綠 → 助理合併 → 以 squash SHA 重算第 10 節寫 prod-requests。另開窄票：容忍重校；是否修 formal reader 的 `provenance: null`。
+- 2026-11-29（晚）：第 3 輪（head `f7a9d149`），三審 0 blocker／3 major／0 minor。
+- 2026-11-29（晚）：第 4 輪只修三審三項：週三真 checker 對送審 pack 產 audit 隨 brief 收件、驗收缺 audit 只報錯、門檻精度兩端一致；Mac 表以新 head 重算。未修 `provenance: null`（本人裁示不順修）。
+- 待辦：Codex 唯讀第 4 輪審查 → 同 head CI 全綠 → 助理合併 → 以 squash SHA 重算第 10 節寫 prod-requests。另開窄票：容忍重校；是否修 formal reader 的 `provenance: null`。
