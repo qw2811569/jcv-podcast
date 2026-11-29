@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "391e2595cf2bb666ccc40296a38928483094916ec669cf7c16beae4da35268a0"
+      "sha256": "d26060a0c4f6291b724890f93d47dc759a2d6b63eb730ed19739a6b548f4de7d"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -363,7 +363,7 @@
     },
     {
       "path": "podcast/tools/check-cowork-brief.mjs",
-      "sha256": "67f579443a0559131ca9b548b6ade0722654882d6aafc2e19cdc3b4ca923ef28"
+      "sha256": "9df65937e5edd11efb1cc884151b39cfdfc6c1e57ad1b732e6320ab9736c2909"
     },
     {
       "path": "podcast/tools/check-cowork-staged.mjs",
@@ -383,7 +383,7 @@
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
-      "sha256": "ab8c047a9a6367a5683b3a5e045d36f002f3884a59d0ca8a5af4fb423a8fd3e5"
+      "sha256": "0b2202c533ec9d97c3bc8d47b569c2890e3ea0ce00c10e4cb17da953df75cefd"
     },
     {
       "path": "podcast/tools/check-ep-deliverables.mjs",
@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
-      "sha256": "be0ab1b0bcf182665a0ad2f1e71a988a5ae50b6aeaa516b7a4517235ae328e57"
+      "sha256": "b173700d8abc0b5c62b2bfffe169c27cb1f615060e53be35ca7494e16548829f"
     },
     {
       "path": "podcast/tools/check-metaphor-writeback.mjs",
@@ -603,7 +603,7 @@
     },
     {
       "path": "podcast/tools/cowork-brief.schema.json",
-      "sha256": "dfedfd8c13534115b338cc5b3a9a76e2758d492873af53a889a670ecb2c301e9"
+      "sha256": "7ca5f91b27cb92033924ebd37ffb44032c7e00526f3e42365c99953c230f4660"
     },
     {
       "path": "podcast/tools/cowork-session-guard.mjs",
@@ -1383,7 +1383,7 @@
     },
     {
       "path": "podcast/tools/lib/twse-flow-estimate-basis.mjs",
-      "sha256": "c49c6ab2877c1e3ab66ec5660b107ae8ba5c4b6bfc3b71e675e47fd96ea87cb2"
+      "sha256": "3de01a75ba6154f418c231bcebefbcb2dc6f34f07baf7459c7a60541a0258cbe"
     },
     {
       "path": "podcast/tools/lib/twse-holiday-calendar.mjs",
@@ -1403,7 +1403,7 @@
     },
     {
       "path": "podcast/tools/lib/wednesday-market-projection.mjs",
-      "sha256": "78cceb91ec6a058fe8c5eb7f44135e0df17113b5be8ba2cbae674a4ec229bfc9"
+      "sha256": "2f42a38f03923d19299793eebd7e290824360e720f4301fff8a87f8e0bf01dd0"
     },
     {
       "path": "podcast/tools/lib/wednesday-sector-board.mjs",
@@ -1803,7 +1803,7 @@
     },
     {
       "path": "podcast/tools/vendor/cowork-brief-validator.mjs",
-      "sha256": "ccb8c23702a93e2ed2c377073e81bd3b4c93e6eebec4775246b7ec13104ee95b"
+      "sha256": "624b3f722b33e45e5824efd565e020a15ba06439d2609802b71267c08ee072e5"
     },
     {
       "path": "podcast/tools/verify-publication.mjs",

@@ -820,7 +820,7 @@ export function resolveFridayCallSources(podcastDir, episodeArg, missingHint, ma
   return { parent, frozen, receipts }
 }
 
-function resolveEditorialIntake(podcastDir, contract) {
+export function resolveEditorialIntake(podcastDir, contract) {
   const candidates = [
     { phase: 'preclose', path: `${contract.episodeArg}/editorial-intake.preclose.json` },
     { phase: 'late-start', path: `${contract.episodeArg}/editorial-intake.late-start.json` },
@@ -860,6 +860,7 @@ function resolveEditorialIntake(podcastDir, contract) {
   }
   const { value: base } = readJsonInput(podcastDir, selected.path, 'editorial_intake')
   const sourcePairs = []
+  const flowEstimateWarnings = []
   const basePrefix = `${contract.episodeArg}/editorial-intake-sources/${selected.phase}/`
   for (const source of base.source_receipts) {
     if (!/^[a-z][a-z0-9_]*$/u.test(source.id) || !source.path.startsWith(basePrefix)) {
@@ -873,6 +874,7 @@ function resolveEditorialIntake(podcastDir, contract) {
       fail(`intake source SHA 漂移：${source.path}`)
     }
     sourcePairs.push([`intake_${source.id}`, source.path])
+    flowEstimateWarnings.push(...bindMarketPackCheckAudit(podcastDir, source, basePrefix, `intake_${source.id}`, sourcePairs))
   }
   const postclosePairs = []
   if (selected.phase === 'preclose' && (contract.slotType === 'fri' || isCodeFirst(contract))) {
@@ -896,9 +898,29 @@ function resolveEditorialIntake(podcastDir, contract) {
         fail(`postclose source SHA 漂移：${source.path}`)
       }
       postclosePairs.push([`postclose_${source.id}`, source.path])
+      flowEstimateWarnings.push(...bindMarketPackCheckAudit(podcastDir, source, prefix, `postclose_${source.id}`, postclosePairs))
     }
   }
-  return { path: selected.path, sourcePairs, postclosePairs }
+  return { path: selected.path, sourcePairs, postclosePairs, flowEstimateWarnings }
+}
+
+// JP-104 首審 major 2：market pack receipt 帶 TWSE 估算口徑警示時，checker audit 原件只掛在巢狀
+// receipt 裡；brief 不綁它，Drive 就把它當可省略的補充件。這裡把 audit 列成同集 immutable 來源的
+// required_input（同 prefix、canonical path、SHA 一致），並回傳警示摘要給 brief guardrail。
+// check-editorial-intake 已核過標籤／摘要／audit 三方一致，這裡只做綁定與傳輸身分。
+function bindMarketPackCheckAudit(podcastDir, source, prefix, role, pairs) {
+  if (source.check_audit === undefined) return []
+  const audit = source.check_audit
+  if (!audit || typeof audit.path !== 'string' || !audit.path.startsWith(prefix)) {
+    fail(`${role}.check_audit 必須是本集 immutable 來源目錄內的檔案`)
+  }
+  const resolved = resolveRegularInput(podcastDir, audit.path, `${role}.check_audit`)
+  if (resolved.relative !== audit.path) fail(`${role}.check_audit 必須使用 canonical path，不接受路徑別名`)
+  if (crypto.createHash('sha256').update(fs.readFileSync(resolved.absolute)).digest('hex') !== audit.sha256) {
+    fail(`${role}.check_audit SHA 漂移：${audit.path}`)
+  }
+  pairs.push([`${role}_check_audit`, audit.path])
+  return (source.flow_estimate_warnings ?? []).map((warning) => ({ ...warning, check_audit_path: audit.path }))
 }
 
 // 只擴充已宣告的本期研究來源；不遍歷 release scan，也不把歷史結算列為錄音前置。
@@ -1800,7 +1822,7 @@ const COURSE_TRANSFER_UPDATE_POLICY_CURRENT = COURSE_TRANSFER_UPDATE_POLICY_LEGA
   '已錄ABF載板承諾只在開頭照實回收；未播週三主體按當季暫定課表與錄前重算結果決定，主筆不從舊排序自行換題。',
 )
 
-function makeBriefPayload(
+export function makeBriefPayload(
   contract,
   phase,
   requiredInputs,
@@ -1812,8 +1834,15 @@ function makeBriefPayload(
   industry = null,
   marketProjection = null,
   industryMap = null,
+  flowEstimateWarnings = [],
 ) {
   const episodeArg = contract.episodeArg
+  // JP-104：TWSE 法人金額已確認為 BFI／T86 估算口徑差異時，checker 放行但不是雙源一致。
+  // 週五／late-start 走 intake receipt（audit 另列 required_input），週三走市場投影的 market_check。
+  const twseFlowWarnings = [
+    ...flowEstimateWarnings,
+    ...(marketProjection?.status === 'READY' ? marketProjection.market_check?.flow_estimate_warnings ?? [] : []),
+  ]
   const codeFirst = isCodeFirst(contract)
   const stagedPath = phase === 'research'
     ? `${episodeArg}/cowork/staged/research-pack.md`
@@ -1840,6 +1869,7 @@ function makeBriefPayload(
     air_date: contract.registry.air_date,
     ...(industryMap ? { industry_map: industryMap } : {}),
     ...(marketProjection?.status === 'READY' ? { wednesday_market_projection: marketProjection } : {}),
+    ...(flowEstimateWarnings.length ? { market_check_warnings: flowEstimateWarnings } : {}),
     // 普通模式綁原 witness；明示 resume 則綁 production receipt 與此次驗證時間，
     // 保留歷史 run 日期及 release 狀態，不把舊 BLOCKED witness 改寫成 READY。
     post_close_witness: witnessSummary,
@@ -1888,6 +1918,10 @@ function makeBriefPayload(
         ] : []),
         '第一段依本週盤勢原因、關鍵矛盾與下週情境估時，沒有三分鐘或900字硬上限，不按每日拆講。核心判斷自然寫進正文，不要求MUST-SAY或OPTIONAL標籤；無標籤不能作為退稿理由。',
         ...(contract.slotType === 'wed' ? [WED_SECTOR_VERDICT] : []),
+        ...twseFlowWarnings.map((warning) => `JP-104 ${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} `
+          + `法人金額採 TWSE BFI82U ${warning.adopted_ntd} 元；T86 股數×VWAP 估算 ${warning.t86_vwap_ntd} 元只作交叉參考，`
+          + `差 ${warning.diff_ntd} 元超過容忍 ${warning.tolerance_ntd} 元。兩源算術相容，但差異原因未經證實；`
+          + '稿與卡不得稱法人數字雙源一致，完整證據見已綁 check audit／市場投影。'),
         ...(marketProjection?.status === 'READY' ? [
           'R059（2026-10-07 本人裁示）：EP62 起週三第一段大盤週報＋本週族群榜強制使用 wednesday_market_projection 選定的同集 air-date 投影與已綁 market／sector 原件，不依 thesis 是否改判，也不能只補廣度。自然口播「算到十月X日收盤」；法人若晚一天，在用到法人處說「法人截至哪天」。休市明說錄音日休市與最新完整交易日，不造當日 row。',
           'late-start intake_* 的 frozen 窗口與 gap 只限制候選來源及事前性，不限制第一段公開市場回顧；保留原件、captured_at、lost_capability，不得自稱盤前選中或產假 delta。當日來源未齊就是未就緒；已綁來源消失、損壞或漂移停下受控修訂與同版互審，不選回昨天或沿用舊 READY。',
@@ -2155,6 +2189,7 @@ export function buildCoworkBrief({
     slotInputs.industry ?? null,
     marketProjection,
     industryMap,
+    intake?.flowEstimateWarnings ?? [],
   )
 }
 

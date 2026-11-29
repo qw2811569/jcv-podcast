@@ -8,8 +8,12 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
+import { spawnSync } from 'node:child_process'
+
 import { main as collectEditorialIntake } from './collect-editorial-intake.mjs'
 import { checkEditorialIntake } from './check-editorial-intake.mjs'
+import { makeBriefPayload, resolveEditorialIntake } from './build-cowork-brief.mjs'
+import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { buildPack, loadParts, setBfiLeg } from './testlib/jp104-twse-flow-fixture.mjs'
 
 const TOOLS = import.meta.dirname
@@ -237,4 +241,102 @@ test('正常一致的 pack：postclose receipt 與以前相同，不產 audit �
   assert.equal(fs.existsSync(path.join(root, 'ep76/editorial-intake-sources/postclose/market-pack.postclose.check-audit.json')), false)
   assert.ok(!delta.required_rechecks.some((item) => item.includes('TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE')))
   assert.equal(checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).status, 'PASS')
+})
+
+// ---- 第 2 輪（首審 major 2、3）----
+
+const AUDIT_PATH = 'ep76/editorial-intake-sources/postclose/market-pack.postclose.check-audit.json'
+
+test('合法人工裁決＋TWSE 估算警示：postclose 推進，audit=PASS_ADJUDICATED，intake gate PASS', async (t) => {
+  const pack = buildPack(t, loadParts(), { mode: 'recording-friday', tpexZeroActor: 'investment_trust' })
+  pack.validation.overall = 'ADJUDICATED'
+  pack.validation.adjudication = {
+    by: 'jp104-synthetic-owner',
+    at: '2026-11-27 18:30:00',
+    reason: '合成測試：TPEx 投信全 0 經人工確認',
+    scope: ['2026-11-23 tpex investment_trust'],
+  }
+  const root = makePodcastDir(t, pack)
+  stubMops(t)
+  await runPostclose(root)
+  const deltaPath = path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+  const receipt = delta.current_source_receipts.find((item) => item.role === 'closing_market_delta')
+  assert.match(receipt.validation, /_WITH_TWSE_FLOW_ESTIMATE_WARNING$/)
+  const audit = JSON.parse(fs.readFileSync(path.join(root, receipt.check_audit.path), 'utf8'))
+  assert.equal(audit.status, 'PASS_ADJUDICATED')
+  assert.equal(audit.flow_estimate_warnings.length, 1)
+  for (const phase of ['preclose', 'postclose']) {
+    const result = checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase })
+    assert.equal(result.status, 'PASS', `${phase}: ${result.errors.join('\n')}`)
+  }
+  // PASS_ADJUDICATED 不能拿來替沒有裁決的 audit 換標籤。
+  const auditFile = path.join(root, receipt.check_audit.path)
+  const forged = { ...audit, adjudication: null }
+  fs.writeFileSync(auditFile, `${JSON.stringify(forged, null, 2)}\n`)
+  const value = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+  value.current_source_receipts.find((item) => item.role === 'closing_market_delta').check_audit.sha256 = sha256(fs.readFileSync(auditFile))
+  writeJson(deltaPath, value)
+  assert.match(
+    checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).errors.join('\n'),
+    /是 PASS_ADJUDICATED，卻沒有裁決人或被裁決的衝突/,
+  )
+})
+
+// 把 Drive formal reader 原封載入，只換 ROOT 與 GCE metadata（隔離目錄、不連外），
+// 看 brief 綁的 check audit 是否以核心 required_input＋SHA 綁定被收進封包。
+function formalReaderCollect(root) {
+  const script = [
+    'import importlib.util, io, json, sys',
+    'from pathlib import Path',
+    'from unittest.mock import patch',
+    `spec = importlib.util.spec_from_file_location('reader', ${JSON.stringify(path.join(TOOLS, 'lib/drive-session/formal-reader.py'))})`,
+    'm = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)',
+    `root = Path(${JSON.stringify(root)})`,
+    "with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen', side_effect=lambda req, **kw: io.BytesIO(m.IDENTITY[req.full_url.split('/v1/')[1]].encode())):",
+    '    try:',
+    "        value = m.collect({'episode': 'ep76', 'air_date': '2026-11-27', 'slot': 'fri', 'require_active': True})",
+    "        print(json.dumps({'files': [{'path': r['path'], 'sha256': r['sha256']} for r in value['files']], 'gaps': value['gaps']}))",
+    '    except Exception as error:',
+    "        print(json.dumps({'error': str(error)}))",
+  ].join('\n')
+  const child = spawnSync('python3', ['-B', '-c', script], { encoding: 'utf8' })
+  assert.equal(child.status, 0, child.stderr)
+  return JSON.parse(child.stdout.trim().split('\n').at(-1))
+}
+
+test('警示 audit 綁進 brief：required_input、guardrail、market_check_warnings；Drive 封包以 SHA 收件', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, loadParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'ep76' })
+  const intake = resolveEditorialIntake(root, contract)
+  const auditPair = intake.postclosePairs.find(([role]) => role.endsWith('_check_audit'))
+  assert.equal(auditPair?.[1], AUDIT_PATH)
+  assert.match(auditPair[0], /^postclose_[a-z0-9_]+_check_audit$/)
+  assert.equal(intake.flowEstimateWarnings.length, 1)
+  assert.equal(intake.flowEstimateWarnings[0].check_audit_path, AUDIT_PATH)
+
+  const brief = makeBriefPayload(contract, 'research', [], {}, [], null, null, false, null, null, null, intake.flowEstimateWarnings)
+  assert.equal(brief.market_check_warnings[0].actor_leg, 'dealer_proprietary.sell')
+  assert.ok(brief.guardrails.source_policy.some((line) => line.startsWith(
+    'JP-104 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE：2026-11-23 twse dealer_proprietary.sell 法人金額採 TWSE BFI82U 13948846743 元',
+  ) && line.includes('不得稱法人數字雙源一致') && line.includes('差異原因未經證實')))
+  // 沒有警示時 brief 不加欄位、不加 guardrail（正常集 bytes 不變）。
+  const clean = makeBriefPayload(contract, 'research', [], {}, [], null, null, false, null, null, null, [])
+  assert.equal(Object.hasOwn(clean, 'market_check_warnings'), false)
+  assert.ok(!clean.guardrails.source_policy.some((line) => line.includes('TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE')))
+
+  // Drive formal reader：brief required_inputs 綁 audit → 進核心收件且 SHA 綁定；改 bytes → 擋。
+  const auditBytes = fs.readFileSync(path.join(root, AUDIT_PATH))
+  writeJson(path.join(root, 'ep76/cowork/brief.research.json'), {
+    required_inputs: [{ role: auditPair[0], path: AUDIT_PATH, sha256: sha256(auditBytes), bytes: auditBytes.length }],
+  })
+  const collected = formalReaderCollect(root)
+  assert.equal(collected.error, undefined, collected.error)
+  assert.deepEqual(collected.files.find((row) => row.path === AUDIT_PATH), { path: AUDIT_PATH, sha256: sha256(auditBytes) })
+  fs.appendFileSync(path.join(root, AUDIT_PATH), '\n')
+  assert.match(formalReaderCollect(root).error, /SOURCE_REFERENCE_BINDING_MISMATCH: ep76\/editorial-intake-sources\/postclose\/market-pack\.postclose\.check-audit\.json/)
+  // brief 端也擋同一份漂移，不靜默換新 bytes。
+  assert.throws(() => resolveEditorialIntake(root, contract), /check-editorial-intake|check_audit|SHA/)
 })

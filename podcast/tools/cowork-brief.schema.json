@@ -314,8 +314,22 @@
         "issues": {
           "type": "array",
           "maxItems": 0
+        },
+        "market_check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["twse_flow_dual_source_consistent", "flow_estimate_warnings"],
+          "properties": {
+            "twse_flow_dual_source_consistent": { "const": false },
+            "flow_estimate_warnings": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/twseFlowEstimateWarning" } }
+          }
         }
       }
+    },
+    "market_check_warnings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/twseFlowEstimateWarning" }
     },
     "replay": {
       "type": "object",
@@ -484,6 +498,22 @@
     }
   },
   "definitions": {
+    "twseFlowEstimateWarning": {
+      "type": "object",
+      "required": ["code", "date", "market", "actor_leg", "bfi_ntd", "t86_vwap_ntd", "diff_ntd", "tolerance_ntd", "adopted_source", "adopted_ntd"],
+      "properties": {
+        "code": { "const": "TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "market": { "const": "twse" },
+        "actor_leg": { "type": "string", "pattern": "^[a-z_]+\\.(buy|sell)$" },
+        "bfi_ntd": { "type": "integer" },
+        "t86_vwap_ntd": { "type": "integer" },
+        "diff_ntd": { "type": "integer" },
+        "tolerance_ntd": { "type": "integer" },
+        "adopted_source": { "const": "TWSE BFI82U" },
+        "adopted_ntd": { "type": "integer" }
+      }
+    },
     "isoTimestamp": {
       "type": "string",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"

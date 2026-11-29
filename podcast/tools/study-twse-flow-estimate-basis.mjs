@@ -16,7 +16,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {
-  classifyTwseFlowEstimateExceedance,
+  classifyTwseFlowEstimateRow,
   flowGrossLegTolerance,
   twseFlowEstimateBasis,
   verifyBfiOfficialRaw,
@@ -113,16 +113,18 @@ while (rows.length < days && scanned < days * 3) {
   }
   const exceeded = legs.filter((leg) => leg.exceeded)
   const classified = exceeded.length === 1
-    ? classifyTwseFlowEstimateExceedance({
+    ? classifyTwseFlowEstimateRow({
         date: iso,
-        actorLeg: exceeded[0].actor_leg,
-        bfiValue: exceeded[0].bfi_ntd,
-        witnessEstimate: exceeded[0].t86_vwap_ntd,
         flowPrimaryEndpoint: 'TWSE BFI82U',
         flowCrossMethod: TWSE_FLOW_ESTIMATE_METHOD,
         bfiRaw: bfi,
         quotesRaw: mi,
         detailRaw: t86,
+        // 研究腳本沒有 collector witness：以同一份重算值當 witness，pack 欄以 BFI 原件當 pack row。
+        witnessLegs: Object.fromEntries(Object.entries(basis.legs).map(([key2, value]) => [key2, value.estimate_ntd])),
+        packFlows: Object.fromEntries(Object.entries(bfiCheck.legs).map(([actor, value]) => [actor, { buy_ntd: value.buy, sell_ntd: value.sell }])),
+        floorOf: (key2) => calibration.per_actor_leg?.[key2]?.floor ?? null,
+        checkerExceeded: exceeded.map((leg) => leg.actor_leg),
       })
     : null
   rows.push({

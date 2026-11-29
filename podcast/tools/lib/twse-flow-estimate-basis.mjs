@@ -7,15 +7,19 @@
 //   法人實際成交價可以合法地偏離 VWAP，於是單一 actor×leg 會超過 60 日校準容忍，
 //   但 BFI 本身並沒有錯。
 //
-//   這支不放寬門檻，而是給 checker 一個**可重算的硬見證**，分辨「估算口徑誤差」與「資料錯」：
+//   這支不放寬門檻，而是給 checker 一個**可重算的必要條件**，排除明顯的資料錯：
 //     每一檔真實成交價必落在該檔當日最低價～最高價之間，所以
 //       Σ(T86 股數 × 最低價) ≤ 真實金額 ≤ Σ(T86 股數 × 最高價)
-//     BFI 原值若落在這個區間內，T86 股數與 BFI 金額在算術上是相容的，差異只來自 VWAP 假設；
-//     落在區間外才是兩源真的對不上（日期／欄位／單位／涵蓋錯）。
+//     BFI 原值落在這個區間內，只代表 BFI 金額與 T86 股數在算術上「相容」；
+//     落在區間外才確定兩源真的對不上（日期／欄位／單位／涵蓋錯）。
+//   證據界線（JP-104 首審 minor）：區間相容**不能**還原自營商逐筆成交價，也不能單靠區間
+//   排除 T86 `ALLBUT0999` 與 BFI82U 的標的涵蓋差異。因此警示只寫「相容、差異與 VWAP 估算
+//   口徑一致」，不寫成「已證實差異原因」；金額採 BFI 是依官方原件的日期、欄位與算術成立。
 //   區間、估算都只用 pack 已凍結的 content-addressed raw 重算，不回 endpoint 重抓。
 //
-// 涵蓋範圍：BFI82U、T86、MI_INDEX 的官方 notes 皆為「含一般、零股、盤後定價、鉅額，不含拍賣、標購」，
-// 三表同口徑。鉅額／零股成交價理論上可能略出當日一般交易的高低價；那種情況區間判定會失敗、
+// 涵蓋範圍：BFI82U 與 MI_INDEX 的官方 notes 為「含一般、零股、盤後定價、鉅額，不含拍賣、標購」；
+// T86 以 ALLBUT0999 抓取，逐檔清單是否與 BFI 加總母體完全相同，官方未逐檔公布，本模組不宣稱已證明。
+// 鉅額／零股成交價理論上可能略出當日一般交易的高低價；那種情況區間判定會失敗、
 // 退回原本的 DATA_CONFLICT 阻擋（fail closed），不會誤放。
 import { colIndex, num } from './market-fetch.mjs'
 
@@ -25,6 +29,13 @@ export const TWSE_FLOW_ESTIMATE_WARNING_CODE = 'TWSE_FLOW_ESTIMATE_BASIS_DIVERGE
 // editorial intake receipt 的 validation 標籤後綴；check-market-pack audit status 同名。
 export const TWSE_FLOW_ESTIMATE_WARNING_SUFFIX = '_WITH_TWSE_FLOW_ESTIMATE_WARNING'
 export const TWSE_FLOW_ESTIMATE_WARNING_STATUS = 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING'
+// 同一份 pack 另有合法人工裁決（validation.overall=ADJUDICATED）時，checker 的總狀態是
+// PASS_ADJUDICATED，但 TWSE 估算口徑警示照樣存在、照樣要往下游帶（JP-104 首審 major 3）。
+export const TWSE_FLOW_ESTIMATE_ADJUDICATED_STATUS = 'PASS_ADJUDICATED'
+export const TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES = Object.freeze([
+  TWSE_FLOW_ESTIMATE_WARNING_STATUS,
+  TWSE_FLOW_ESTIMATE_ADJUDICATED_STATUS,
+])
 
 // 與 collect-market-pack.mjs vwapLegWitness 的 TWSE 分支同一組欄名、同一順序。
 export const TWSE_T86_LEG_FIELDS = Object.freeze({
@@ -140,6 +151,7 @@ function twseQuoteTable(quotesRaw) {
  *   lower_ntd／upper_ntd：股數 × 當日最低價／最高價
  *   unmatched_shares：該 leg 有股數、卻找不到逐檔 VWAP 的股數
  *   bracket_missing_shares：有 VWAP 但最高／最低價不可判讀的股數
+ *   invalid_share_cells：T86 股數欄缺值、非整數或為負的格數（不得當 0）
  */
 export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
   const errors = []
@@ -197,7 +209,9 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
   const acc = {}
   for (const actor of Object.keys(legIdx)) {
     for (const leg of ['buy', 'sell']) {
-      acc[`${actor}.${leg}`] = { estimate: 0, lower: 0, upper: 0, unmatched_shares: 0, bracket_missing_shares: 0, rows: 0 }
+      acc[`${actor}.${leg}`] = {
+        estimate: 0, lower: 0, upper: 0, unmatched_shares: 0, bracket_missing_shares: 0, invalid_share_cells: 0, rows: 0,
+      }
     }
   }
   for (const row of detailRows) {
@@ -205,7 +219,11 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
     for (const [actor, [buyIdx, sellIdx]] of Object.entries(legIdx)) {
       for (const [leg, index] of [['buy', buyIdx], ['sell', sellIdx]]) {
         const target = acc[`${actor}.${leg}`]
-        const shares = num(row[index]) ?? 0
+        const parsed = num(row[index])
+        // 缺值、非整數或負股數都不能當 0 吞掉；記下來，由降級判定 fail closed。
+        // 估算仍照 collector 的 `?? 0` 累加，才能逐位比對 witness。
+        if (!(Number.isSafeInteger(parsed) && parsed >= 0)) target.invalid_share_cells += 1
+        const shares = parsed ?? 0
         if (!price) {
           if (shares) target.unmatched_shares += shares
           continue
@@ -230,25 +248,37 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
     upper_ntd: Math.ceil(value.upper),
     unmatched_shares: value.unmatched_shares,
     bracket_missing_shares: value.bracket_missing_shares,
+    invalid_share_cells: value.invalid_share_cells,
     contributing_rows: value.rows,
   }]))
   return { ok: errors.length === 0, errors, legs }
 }
 
+export const TWSE_FLOW_ACTOR_LEGS = Object.freeze(Object.keys(TWSE_T86_LEG_FIELDS)
+  .flatMap((actor) => ['buy', 'sell'].map((leg) => `${actor}.${leg}`)))
+
 /**
- * 單一超限 actor×leg 是否可確認為「BFI／T86 估算口徑差異」。全部條件成立才 eligible；
- * 任何一條不成立就回 eligible=false 與具名理由，呼叫端維持原 DATA_CONFLICT。
+ * 整列判定：TWSE 某日的法人 gross-leg 超限，是否可確認為「BFI／T86 估算口徑差異」的單欄超限。
+ *
+ * 不信任 checker 傳進來的超限清單或 witness 子集合（JP-104 首審 major 1）：
+ *   1. witness 必須恰好是十個 actor×leg；pack row 十欄都要等於 BFI82U 原件。
+ *   2. 從凍結 T86×MI_INDEX 重算全部十欄：每欄與 witness 差 ≤ 1 元、涵蓋完整、
+ *      T86 股數沒有缺值或非整數、校準 floor 都在。
+ *   3. 用 BFI 原件值與重算估算重新判定超限：必須恰好一欄，而且與 checker 判到的是同一欄。
+ *   4. 那一欄的 BFI 落在 T86 股數×當日最低～最高價區間內。
+ * 全部成立才 eligible；任何一條不成立就回 eligible=false 與具名理由，呼叫端維持原 DATA_CONFLICT。
  */
-export function classifyTwseFlowEstimateExceedance({
+export function classifyTwseFlowEstimateRow({
   date,
-  actorLeg,
-  bfiValue,
-  witnessEstimate,
   flowPrimaryEndpoint,
   flowCrossMethod,
   bfiRaw,
   quotesRaw,
   detailRaw,
+  witnessLegs,
+  packFlows,
+  floorOf,
+  checkerExceeded,
 }) {
   const reasons = []
   if (flowPrimaryEndpoint !== TWSE_FLOW_PRIMARY_ENDPOINT) {
@@ -257,43 +287,95 @@ export function classifyTwseFlowEstimateExceedance({
   if (flowCrossMethod !== TWSE_FLOW_ESTIMATE_METHOD) {
     reasons.push(`flow_cross method 是「${String(flowCrossMethod)}」，不是 ${TWSE_FLOW_ESTIMATE_METHOD}`)
   }
+  const witnessKeys = witnessLegs && typeof witnessLegs === 'object' ? Object.keys(witnessLegs).sort() : []
+  const missingWitness = TWSE_FLOW_ACTOR_LEGS.filter((key) => !witnessKeys.includes(key))
+  const extraWitness = witnessKeys.filter((key) => !TWSE_FLOW_ACTOR_LEGS.includes(key))
+  if (missingWitness.length) reasons.push(`flow_cross witness 缺 ${missingWitness.join('、')}，不能只用剩下的欄判定單欄超限`)
+  if (extraWitness.length) reasons.push(`flow_cross witness 有未知欄 ${extraWitness.join('、')}`)
+
   const bfi = verifyBfiOfficialRaw(bfiRaw, date)
   reasons.push(...bfi.errors)
-  const [actor, leg] = String(actorLeg).split('.')
-  if (bfi.legs[actor] && bfi.legs[actor][leg] !== bfiValue) {
-    reasons.push(`BFI82U raw ${actorLeg}=${bfi.legs[actor][leg]} ≠ pack 採用值 ${bfiValue}`)
-  }
   const basis = twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate: date })
   reasons.push(...basis.errors)
-  const witness = basis.legs[actorLeg]
-  if (basis.ok && !witness) reasons.push(`T86 沒有 ${actorLeg} 欄`)
-  if (witness) {
-    if (Math.abs(witness.estimate_ntd - witnessEstimate) > 1) {
-      reasons.push(`由凍結 T86×MI_INDEX 重算 ${actorLeg}=${witness.estimate_ntd}，與 flow_cross witness ${witnessEstimate} 不同口徑`)
+
+  const recomputedExceeded = []
+  const legs = {}
+  if (bfi.ok && basis.ok) {
+    for (const key of TWSE_FLOW_ACTOR_LEGS) {
+      const [actor, leg] = key.split('.')
+      const official = bfi.legs[actor]?.[leg]
+      const packed = packFlows?.[actor]?.[`${leg}_ntd`]
+      const witness = witnessLegs?.[key]
+      const recomputed = basis.legs[key]
+      const floor = floorOf(key)
+      if (packed !== official) reasons.push(`pack ${key}=${String(packed)} ≠ BFI82U 原件 ${official}`)
+      if (!recomputed) {
+        reasons.push(`T86 沒有 ${key} 欄`)
+        continue
+      }
+      if (recomputed.invalid_share_cells !== 0) {
+        reasons.push(`${key} 有 ${recomputed.invalid_share_cells} 格 T86 股數缺值或不是非負整數，不能當 0`)
+      }
+      if (recomputed.unmatched_shares !== 0) {
+        reasons.push(`${key} 有 ${recomputed.unmatched_shares} 股找不到逐檔行情，涵蓋不完整`)
+      }
+      if (typeof witness === 'number' && Math.abs(recomputed.estimate_ntd - witness) > 1) {
+        reasons.push(`由凍結 T86×MI_INDEX 重算 ${key}=${recomputed.estimate_ntd}，與 flow_cross witness ${witness} 不同口徑`)
+      } else if (witness !== undefined && typeof witness !== 'number') {
+        reasons.push(`flow_cross witness ${key} 不是數字`)
+      }
+      if (typeof floor !== 'number') {
+        reasons.push(`校準檔沒有 ${key} 的 floor`)
+        continue
+      }
+      const tolerance = flowGrossLegTolerance(floor, official, recomputed.estimate_ntd)
+      legs[key] = { official, recomputed, floor, tolerance }
+      if (Math.abs(official - recomputed.estimate_ntd) > tolerance) recomputedExceeded.push(key)
     }
-    if (witness.unmatched_shares !== 0) {
-      reasons.push(`${actorLeg} 有 ${witness.unmatched_shares} 股找不到逐檔行情，涵蓋不完整`)
+  }
+
+  const checkerKeys = [...(checkerExceeded ?? [])].sort()
+  let actorLeg = null
+  if (reasons.length === 0) {
+    if (recomputedExceeded.length !== 1) {
+      reasons.push(`由原件重算有 ${recomputedExceeded.length} 欄超限（${recomputedExceeded.join('、') || '無'}），不是單欄估算口徑差異`)
+    } else if (checkerKeys.length !== 1 || checkerKeys[0] !== recomputedExceeded[0]) {
+      reasons.push(`checker 判到的超限欄（${checkerKeys.join('、') || '無'}）與原件重算（${recomputedExceeded[0]}）不同`)
+    } else {
+      actorLeg = recomputedExceeded[0]
     }
-    if (witness.bracket_missing_shares !== 0) {
-      reasons.push(`${actorLeg} 有 ${witness.bracket_missing_shares} 股缺最高／最低價，無法建立價格區間`)
+  }
+  const target = actorLeg ? legs[actorLeg] : null
+  if (target) {
+    if (target.recomputed.bracket_missing_shares !== 0) {
+      reasons.push(`${actorLeg} 有 ${target.recomputed.bracket_missing_shares} 股缺最高／最低價，無法建立價格區間`)
     }
-    if (!(witness.lower_ntd <= bfiValue && bfiValue <= witness.upper_ntd)) {
-      reasons.push(`BFI ${bfiValue} 不在 T86 股數×當日最低～最高價區間 [${witness.lower_ntd}, ${witness.upper_ntd}]`)
+    if (!(target.recomputed.lower_ntd <= target.official && target.official <= target.recomputed.upper_ntd)) {
+      reasons.push(`BFI ${target.official} 不在 T86 股數×當日最低～最高價區間 [${target.recomputed.lower_ntd}, ${target.recomputed.upper_ntd}]`)
     }
   }
   return {
     eligible: reasons.length === 0,
     reasons,
-    evidence: witness
+    actor_leg: actorLeg,
+    evidence: target
       ? {
-          bfi_raw_identity: bfi.ok ? 'PASS' : 'FAIL',
-          recomputed_estimate_ntd: witness.estimate_ntd,
-          unmatched_shares: witness.unmatched_shares,
-          bracket_missing_shares: witness.bracket_missing_shares,
-          contributing_rows: witness.contributing_rows,
+          bfi_raw_identity: 'PASS',
+          full_row_recompute: {
+            actor_legs_checked: TWSE_FLOW_ACTOR_LEGS.length,
+            exceeded_actor_legs: recomputedExceeded,
+            witness_max_abs_diff_ntd: Math.max(...TWSE_FLOW_ACTOR_LEGS.map((key) =>
+              Math.abs(legs[key].recomputed.estimate_ntd - witnessLegs[key]))),
+            invalid_share_cells: 0,
+            unmatched_shares: 0,
+          },
+          recomputed_estimate_ntd: target.recomputed.estimate_ntd,
+          unmatched_shares: target.recomputed.unmatched_shares,
+          bracket_missing_shares: target.recomputed.bracket_missing_shares,
+          contributing_rows: target.recomputed.contributing_rows,
           price_bracket: {
-            lower_ntd: witness.lower_ntd,
-            upper_ntd: witness.upper_ntd,
+            lower_ntd: target.recomputed.lower_ntd,
+            upper_ntd: target.recomputed.upper_ntd,
             basis: 'T86 股數 × MI_INDEX 當日最低價／最高價',
           },
         }

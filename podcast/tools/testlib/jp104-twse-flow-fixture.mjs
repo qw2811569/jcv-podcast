@@ -165,9 +165,10 @@ const evidence = (t, date, market, role, endpoint, raw) => ({
  *   'standard'           只有 2026-11-23（標準 checker）
  *   'recording'          只有 2026-11-23，recording profile 非 fallback
  *   'recording-friday'   2026-11-23 法人完整 + 2026-11-27 價格層（法人 not_published），模擬週五盤後分層
+ * tpexZeroActor：把 TPEx 某 actor 設成 published 全 0（可人工裁決的軟衝突）
  * witnessMode：'frozen'（真 collector 的 detail_shares_x_daily_security_vwap＋凍結輸入）或 'legacy'（無凍結輸入）
  */
-export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen', tpexWitnessMethod = 'detail_shares_x_daily_security_vwap', tpexVwapLegs = null } = {}) {
+export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen', tpexWitnessMethod = 'detail_shares_x_daily_security_vwap', tpexVwapLegs = null, tpexZeroActor = null } = {}) {
   const sources = []
   const rows = []
   const miSha = writeRaw(t, parts.mi)
@@ -194,6 +195,13 @@ export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen',
   rows.push(parts.twseRow)
 
   const tpexFlows = syntheticFlows(10)
+  if (tpexZeroActor) {
+    // 合成「published 卻全 0」的可裁決衝突；raw 與 row 同步，合計照成員重算。
+    tpexFlows[tpexZeroActor] = { buy_ntd: 0, sell_ntd: 0, net_ntd: 0, data_status: 'published' }
+    for (const key of ['buy_ntd', 'sell_ntd', 'net_ntd']) {
+      tpexFlows.three_major_total[key] = MEMBERS.reduce((sum, actor) => sum + tpexFlows[actor][key], 0)
+    }
+  }
   const tpexRow = syntheticRow(DATE, 'tpex', tpexFlows, 270.9)
   rows.push(tpexRow)
   sources.push(

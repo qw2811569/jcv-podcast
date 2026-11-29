@@ -54,6 +54,7 @@ const requiredFast = [
   'podcast/tools/lane-health-watch.test.mjs',
   'node --test podcast/tools/check-market-pack-twse-flow-estimate.test.mjs',
   'podcast/tools/jp104-postclose-twse-flow-warning.test.mjs',
+  'podcast/tools/jp104-wednesday-projection-warning.test.mjs',
 ]
 
 function job(src, name) {

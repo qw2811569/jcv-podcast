@@ -214,3 +214,79 @@ test('witness 被換口徑：重算 T86×VWAP 與 witness 不同 → 不降級',
   assert.equal(result.status, 2, result.output)
   assert.match(result.output, /與 flow_cross witness .* 不同口徑/)
 })
+
+// ---- 第 2 輪（首審 major 1、3）：降級前必須驗齊十欄並從原件重算全列 ----
+
+test('不完整 witness：兩欄超限、第二欄從 witness 拿掉 → 仍 DATA_CONFLICT，不能只算剩下的一欄', (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
+  delete parts.witness.vwap_legs['investment_trust.buy']
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, OLD_STOP)
+  assert.match(result.output, /flow_cross witness 缺 investment_trust\.buy/)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+})
+
+test('不完整 witness：只有一欄超限，但 witness 缺其他欄 → 不降級', (t) => {
+  const parts = loadParts()
+  delete parts.witness.vwap_legs['foreign_dealer.sell']
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /flow_cross witness 缺 foreign_dealer\.sell/)
+})
+
+test('witness 另一欄被改成與 BFI 相同（遮掉第二個超限）→ 原件重算抓到，不降級', (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
+  parts.witness.vwap_legs['investment_trust.buy'] = 26_000_000_000
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /重算 investment_trust\.buy=27234291339，與 flow_cross witness 26000000000 不同口徑/)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+})
+
+test('T86 股數缺值：未超限欄有空白股數格 → 不能當 0，不降級', (t) => {
+  const parts = loadParts()
+  const column = parts.t86.fields.indexOf('外資自營商買進股數')
+  const row = parts.t86.data.find((item) => item[column] === '0')
+  row[column] = ''
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /foreign_dealer\.buy 有 1 格 T86 股數缺值或不是非負整數，不能當 0/)
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+})
+
+test('完整十欄重算的證據寫進 audit', (t) => {
+  const result = runChecker(t, buildPack(t, loadParts()))
+  assert.equal(result.status, 0, result.output)
+  const [warning] = result.audit.flow_estimate_warnings
+  assert.deepEqual(warning.evidence.full_row_recompute, {
+    actor_legs_checked: 10,
+    exceeded_actor_legs: ['dealer_proprietary.sell'],
+    witness_max_abs_diff_ntd: 0,
+    invalid_share_cells: 0,
+    unmatched_shares: 0,
+  })
+  assert.match(warning.reason, /差異原因未經證實/)
+  assert.match(warning.reason, /ALLBUT0999/)
+})
+
+test('合法人工裁決與 TWSE 估算警示並存 → exit 0、PASS_ADJUDICATED、警示照留', (t) => {
+  const pack = buildPack(t, loadParts(), { tpexZeroActor: 'investment_trust' })
+  pack.validation.overall = 'ADJUDICATED'
+  pack.validation.adjudication = {
+    by: 'jp104-synthetic-owner',
+    at: '2026-11-27 18:30:00',
+    reason: '合成測試：TPEx 投信全 0 經人工確認',
+    scope: ['2026-11-23 tpex investment_trust'],
+  }
+  const result = runChecker(t, pack)
+  assert.equal(result.status, 0, result.output)
+  assert.equal(result.audit.status, 'PASS_ADJUDICATED')
+  assert.equal(result.audit.twse_flow_dual_source_consistent, false)
+  assert.equal(result.audit.flow_estimate_warnings.length, 1)
+  assert.ok(result.audit.soft_conflicts.length >= 1)
+  assert.equal(result.audit.adjudication.by, 'jp104-synthetic-owner')
+})

@@ -8,8 +8,9 @@ import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
 import {
+  TWSE_FLOW_ESTIMATE_ADJUDICATED_STATUS,
   TWSE_FLOW_ESTIMATE_WARNING_CODE,
-  TWSE_FLOW_ESTIMATE_WARNING_STATUS,
+  TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES,
   TWSE_FLOW_ESTIMATE_WARNING_SUFFIX,
 } from './lib/twse-flow-estimate-basis.mjs'
 import {
@@ -253,8 +254,15 @@ function validateMarketPackCheckAudit(receipt, label, podcastDir, errors) {
     return
   }
   if (audit?.schema_version !== 'market-pack-check-audit/v1') errors.push(`${label}.check_audit schema 不是 market-pack-check-audit/v1`)
-  if (audit?.status !== TWSE_FLOW_ESTIMATE_WARNING_STATUS || audit?.passed !== true) {
-    errors.push(`${label}.check_audit.status 必須是 ${TWSE_FLOW_ESTIMATE_WARNING_STATUS}`)
+  if (!TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES.includes(audit?.status) || audit?.passed !== true) {
+    errors.push(`${label}.check_audit.status 必須是 ${TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES.join(' 或 ')}`)
+  }
+  // 人工裁決與 TWSE 估算警示可以並存；但 PASS_ADJUDICATED 必須真的有裁決人與被裁決的衝突，
+  // 不能拿來替沒有裁決的 pack 換標籤。
+  if (audit?.status === TWSE_FLOW_ESTIMATE_ADJUDICATED_STATUS
+    && (typeof audit?.adjudication?.by !== 'string' || !audit.adjudication.by.trim()
+      || !Array.isArray(audit?.soft_conflicts) || !audit.soft_conflicts.length)) {
+    errors.push(`${label}.check_audit 是 ${TWSE_FLOW_ESTIMATE_ADJUDICATED_STATUS}，卻沒有裁決人或被裁決的衝突`)
   }
   if (audit?.twse_flow_dual_source_consistent !== false) errors.push(`${label}.check_audit 不得宣稱 TWSE 法人雙源一致`)
   if (audit?.pack?.sha256 !== receipt.sha256) errors.push(`${label}.check_audit 不是這一份 market pack 的判定`)
