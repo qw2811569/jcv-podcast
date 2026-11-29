@@ -50,9 +50,12 @@ function installReplayChecker(f, audit, override = {}) {
 const resolve = (f) => resolveWednesdayMarketProjection({ podcastDir: f.root, contract: f.contract })
 
 test('週三：正常 pack 投影不加 market_check（既有已綁 brief 的投影 bytes 不變）', (t) => {
-  const value = resolve(projectionFixture(t))
+  const f = projectionFixture(t)
+  const value = resolve(f)
   assert.equal(value.status, 'READY', value.issues?.join('\n'))
   assert.equal(Object.hasOwn(value, 'market_check'), false)
+  assert.equal(value.sources.some((source) => source.role.endsWith('_check_audit')), false)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep63/market-pack.check-audit.json')), false)
 })
 
 test('週三：TWSE 估算口徑警示帶進投影 market_check，且符合 brief schema', (t) => {
@@ -68,6 +71,10 @@ test('週三：TWSE 估算口徑警示帶進投影 market_check，且符合 brie
   assert.equal(warning.check_status, 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING')
   assert.deepEqual(warning.market_pack, { role: 'market_pack', path: value.sources[0].path, sha256: value.sources[0].sha256 })
   assert.deepEqual(warning.evidence, audit.flow_estimate_warnings[0].evidence)
+  // audit 原件落在同集、列為投影來源（brief 會把它當 required_input）。
+  const auditSource = value.sources.find((source) => source.role === 'market_pack_check_audit')
+  assert.equal(auditSource.path, 'ep63/market-pack.check-audit.json')
+  assert.deepEqual(warning.check_audit, { path: auditSource.path, sha256: auditSource.sha256 })
   // brief 帶整份投影（含 market_check），並把警示寫進寫稿端看得到的 guardrail。
   const brief = makeBriefPayload(f.contract, 'research', [], {}, [], null, null, false, null, value, null, [])
   assert.deepEqual(brief.wednesday_market_projection.market_check, value.market_check)

@@ -1837,7 +1837,7 @@ export function makeBriefPayload(
   flowEstimateWarnings = [],
 ) {
   const episodeArg = contract.episodeArg
-  // JP-104：TWSE 法人金額已確認為 BFI／T86 估算口徑差異時，checker 放行但不是雙源一致。
+  // JP-104：TWSE 法人金額出現 BFI／T86 估算口徑警示時（算術相容、原因未證實），checker 放行但不是雙源一致。
   // 週五／late-start 走 intake receipt（audit 另列 required_input），週三走市場投影的 market_check。
   const twseFlowWarnings = [
     ...flowEstimateWarnings,
@@ -1920,7 +1920,7 @@ export function makeBriefPayload(
         ...(contract.slotType === 'wed' ? [WED_SECTOR_VERDICT] : []),
         ...twseFlowWarnings.map((warning) => `JP-104 ${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} `
           + `法人金額採 TWSE BFI82U ${warning.adopted_ntd} 元；T86 股數×VWAP 估算 ${warning.t86_vwap_ntd} 元只作交叉參考，`
-          + `差 ${warning.diff_ntd} 元超過容忍 ${warning.tolerance_ntd} 元。兩源算術相容，但差異原因未經證實；`
+          + `兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元。兩源算術相容，但差異原因未經證實；`
           + '稿與卡不得稱法人數字雙源一致，完整證據見已綁 check audit／市場投影。'),
         ...(marketProjection?.status === 'READY' ? [
           'R059（2026-10-07 本人裁示）：EP62 起週三第一段大盤週報＋本週族群榜強制使用 wednesday_market_projection 選定的同集 air-date 投影與已綁 market／sector 原件，不依 thesis 是否改判，也不能只補廣度。自然口播「算到十月X日收盤」；法人若晚一天，在用到法人處說「法人截至哪天」。休市明說錄音日休市與最新完整交易日，不造當日 row。',

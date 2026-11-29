@@ -258,17 +258,17 @@ export const TWSE_FLOW_ACTOR_LEGS = Object.freeze(Object.keys(TWSE_T86_LEG_FIELD
   .flatMap((actor) => ['buy', 'sell'].map((leg) => `${actor}.${leg}`)))
 
 /**
- * 整列判定：TWSE 某日的法人 gross-leg 超限，是否可確認為「BFI／T86 估算口徑差異」的單欄超限。
- *
- * 不信任 checker 傳進來的超限清單或 witness 子集合（JP-104 首審 major 1）：
- *   1. witness 必須恰好是十個 actor×leg；pack row 十欄都要等於 BFI82U 原件。
- *   2. 從凍結 T86×MI_INDEX 重算全部十欄：每欄與 witness 差 ≤ 1 元、涵蓋完整、
- *      T86 股數沒有缺值或非整數、校準 floor 都在。
- *   3. 用 BFI 原件值與重算估算重新判定超限：必須恰好一欄，而且與 checker 判到的是同一欄。
- *   4. 那一欄的 BFI 落在 T86 股數×當日最低～最高價區間內。
- * 全部成立才 eligible；任何一條不成立就回 eligible=false 與具名理由，呼叫端維持原 DATA_CONFLICT。
+ * 正式 TWSE 交叉驗（flow_cross 方法＝detail_shares_x_daily_security_vwap）的整列核對。
+ * JP-104 第 3 輪：checker 不再先用 witness 數超限欄；每一列都先過這一關，再以這裡的
+ * 重算結果判定超限欄（首審／二審 major 1）。
+ *   1. witness 恰好是十個 actor×leg、值都是數字。
+ *   2. BFI82U 原件自身 identity 成立；pack row 十欄都等於原件。
+ *   3. 從凍結 T86×MI_INDEX 重算全部十欄：每欄與 witness 差 ≤ 1 元、涵蓋完整、
+ *      T86 股數格沒有缺值或非整數、校準 floor 都在。
+ * 全部成立才 ok；exceeded 是用「BFI 原件值 vs 原件重算估算」與校準容忍判出的超限欄。
+ * ok=false 時呼叫端不得用 witness 自行判 PASS。
  */
-export function classifyTwseFlowEstimateRow({
+export function verifyTwseFlowRow({
   date,
   flowPrimaryEndpoint,
   flowCrossMethod,
@@ -278,7 +278,6 @@ export function classifyTwseFlowEstimateRow({
   witnessLegs,
   packFlows,
   floorOf,
-  checkerExceeded,
 }) {
   const reasons = []
   if (flowPrimaryEndpoint !== TWSE_FLOW_PRIMARY_ENDPOINT) {
@@ -290,7 +289,7 @@ export function classifyTwseFlowEstimateRow({
   const witnessKeys = witnessLegs && typeof witnessLegs === 'object' ? Object.keys(witnessLegs).sort() : []
   const missingWitness = TWSE_FLOW_ACTOR_LEGS.filter((key) => !witnessKeys.includes(key))
   const extraWitness = witnessKeys.filter((key) => !TWSE_FLOW_ACTOR_LEGS.includes(key))
-  if (missingWitness.length) reasons.push(`flow_cross witness 缺 ${missingWitness.join('、')}，不能只用剩下的欄判定單欄超限`)
+  if (missingWitness.length) reasons.push(`flow_cross witness 缺 ${missingWitness.join('、')}，十欄未齊不能判定交叉驗`)
   if (extraWitness.length) reasons.push(`flow_cross witness 有未知欄 ${extraWitness.join('、')}`)
 
   const bfi = verifyBfiOfficialRaw(bfiRaw, date)
@@ -298,8 +297,8 @@ export function classifyTwseFlowEstimateRow({
   const basis = twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate: date })
   reasons.push(...basis.errors)
 
-  const recomputedExceeded = []
   const legs = {}
+  const exceeded = []
   if (bfi.ok && basis.ok) {
     for (const key of TWSE_FLOW_ACTOR_LEGS) {
       const [actor, leg] = key.split('.')
@@ -319,33 +318,40 @@ export function classifyTwseFlowEstimateRow({
       if (recomputed.unmatched_shares !== 0) {
         reasons.push(`${key} 有 ${recomputed.unmatched_shares} 股找不到逐檔行情，涵蓋不完整`)
       }
-      if (typeof witness === 'number' && Math.abs(recomputed.estimate_ntd - witness) > 1) {
-        reasons.push(`由凍結 T86×MI_INDEX 重算 ${key}=${recomputed.estimate_ntd}，與 flow_cross witness ${witness} 不同口徑`)
-      } else if (witness !== undefined && typeof witness !== 'number') {
+      if (witness !== undefined && typeof witness !== 'number') {
         reasons.push(`flow_cross witness ${key} 不是數字`)
+      } else if (typeof witness === 'number' && Math.abs(recomputed.estimate_ntd - witness) > 1) {
+        reasons.push(`由凍結 T86×MI_INDEX 重算 ${key}=${recomputed.estimate_ntd}，與 flow_cross witness ${witness} 不同口徑`)
       }
       if (typeof floor !== 'number') {
         reasons.push(`校準檔沒有 ${key} 的 floor`)
         continue
       }
       const tolerance = flowGrossLegTolerance(floor, official, recomputed.estimate_ntd)
-      legs[key] = { official, recomputed, floor, tolerance }
-      if (Math.abs(official - recomputed.estimate_ntd) > tolerance) recomputedExceeded.push(key)
+      legs[key] = { official, recomputed, witness, floor, tolerance }
+      if (Math.abs(official - recomputed.estimate_ntd) > tolerance) exceeded.push(key)
     }
   }
+  return { ok: reasons.length === 0, reasons, legs, exceeded }
+}
 
-  const checkerKeys = [...(checkerExceeded ?? [])].sort()
+/**
+ * 在 verifyTwseFlowRow 通過的前提下，判斷是否為可降級的「單欄 BFI／T86 估算口徑差異」：
+ * 原件重算後剛好一欄超限，該欄沒有缺高低價的股數，且 BFI 落在 T86 股數×當日最低～最高價區間。
+ * 這只證明兩源算術相容，不證明差異原因（見檔頭證據界線）。
+ */
+export function classifyTwseFlowEstimateRow(input) {
+  const row = verifyTwseFlowRow(input)
+  const reasons = [...row.reasons]
   let actorLeg = null
-  if (reasons.length === 0) {
-    if (recomputedExceeded.length !== 1) {
-      reasons.push(`由原件重算有 ${recomputedExceeded.length} 欄超限（${recomputedExceeded.join('、') || '無'}），不是單欄估算口徑差異`)
-    } else if (checkerKeys.length !== 1 || checkerKeys[0] !== recomputedExceeded[0]) {
-      reasons.push(`checker 判到的超限欄（${checkerKeys.join('、') || '無'}）與原件重算（${recomputedExceeded[0]}）不同`)
+  if (row.ok) {
+    if (row.exceeded.length !== 1) {
+      reasons.push(`由原件重算有 ${row.exceeded.length} 欄超限（${row.exceeded.join('、') || '無'}），不是單欄估算口徑差異`)
     } else {
-      actorLeg = recomputedExceeded[0]
+      actorLeg = row.exceeded[0]
     }
   }
-  const target = actorLeg ? legs[actorLeg] : null
+  const target = actorLeg ? row.legs[actorLeg] : null
   if (target) {
     if (target.recomputed.bracket_missing_shares !== 0) {
       reasons.push(`${actorLeg} 有 ${target.recomputed.bracket_missing_shares} 股缺最高／最低價，無法建立價格區間`)
@@ -356,16 +362,18 @@ export function classifyTwseFlowEstimateRow({
   }
   return {
     eligible: reasons.length === 0,
+    row,
     reasons,
     actor_leg: actorLeg,
+    target,
     evidence: target
       ? {
           bfi_raw_identity: 'PASS',
           full_row_recompute: {
             actor_legs_checked: TWSE_FLOW_ACTOR_LEGS.length,
-            exceeded_actor_legs: recomputedExceeded,
+            exceeded_actor_legs: row.exceeded,
             witness_max_abs_diff_ntd: Math.max(...TWSE_FLOW_ACTOR_LEGS.map((key) =>
-              Math.abs(legs[key].recomputed.estimate_ntd - witnessLegs[key]))),
+              Math.abs(row.legs[key].recomputed.estimate_ntd - row.legs[key].witness))),
             invalid_share_cells: 0,
             unmatched_shares: 0,
           },
@@ -379,6 +387,6 @@ export function classifyTwseFlowEstimateRow({
             basis: 'T86 股數 × MI_INDEX 當日最低價／最高價',
           },
         }
-      : { bfi_raw_identity: bfi.ok ? 'PASS' : 'FAIL' },
+      : { bfi_raw_identity: row.ok ? 'PASS' : 'UNVERIFIED' },
   }
 }

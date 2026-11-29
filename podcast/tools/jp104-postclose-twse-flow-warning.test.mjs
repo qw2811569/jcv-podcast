@@ -8,8 +8,6 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import { spawnSync } from 'node:child_process'
-
 import { main as collectEditorialIntake } from './collect-editorial-intake.mjs'
 import { checkEditorialIntake } from './check-editorial-intake.mjs'
 import { makeBriefPayload, resolveEditorialIntake } from './build-cowork-brief.mjs'
@@ -215,6 +213,11 @@ test('11/23 新版：postclose 採 BFI 推進到 delta，警示投影到 receipt
   fs.writeFileSync(deltaPath, original)
   assert.match(rewrite((value) => { marketReceipt(value).flow_estimate_warnings[0].adopted_ntd = 14_096_973_319 }), /與 check_audit 不一致/)
   fs.writeFileSync(deltaPath, original)
+  // 二審 minor：brief 會引用差額與容忍，兩欄也要與 audit 一致。
+  assert.match(rewrite((value) => { marketReceipt(value).flow_estimate_warnings[0].diff_ntd = 1 }), /與 check_audit 不一致/)
+  fs.writeFileSync(deltaPath, original)
+  assert.match(rewrite((value) => { marketReceipt(value).flow_estimate_warnings[0].tolerance_ntd = 200_000_000 }), /與 check_audit 不一致[\s\S]*差額／容忍與兩值不一致或未超限/)
+  fs.writeFileSync(deltaPath, original)
   assert.match(rewrite((value) => {
     value.required_rechecks = value.required_rechecks.filter((item) => !item.startsWith('TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE'))
   }), /必須明示 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE/)
@@ -283,29 +286,7 @@ test('合法人工裁決＋TWSE 估算警示：postclose 推進，audit=PASS_ADJ
   )
 })
 
-// 把 Drive formal reader 原封載入，只換 ROOT 與 GCE metadata（隔離目錄、不連外），
-// 看 brief 綁的 check audit 是否以核心 required_input＋SHA 綁定被收進封包。
-function formalReaderCollect(root) {
-  const script = [
-    'import importlib.util, io, json, sys',
-    'from pathlib import Path',
-    'from unittest.mock import patch',
-    `spec = importlib.util.spec_from_file_location('reader', ${JSON.stringify(path.join(TOOLS, 'lib/drive-session/formal-reader.py'))})`,
-    'm = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)',
-    `root = Path(${JSON.stringify(root)})`,
-    "with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen', side_effect=lambda req, **kw: io.BytesIO(m.IDENTITY[req.full_url.split('/v1/')[1]].encode())):",
-    '    try:',
-    "        value = m.collect({'episode': 'ep76', 'air_date': '2026-11-27', 'slot': 'fri', 'require_active': True})",
-    "        print(json.dumps({'files': [{'path': r['path'], 'sha256': r['sha256']} for r in value['files']], 'gaps': value['gaps']}))",
-    '    except Exception as error:',
-    "        print(json.dumps({'error': str(error)}))",
-  ].join('\n')
-  const child = spawnSync('python3', ['-B', '-c', script], { encoding: 'utf8' })
-  assert.equal(child.status, 0, child.stderr)
-  return JSON.parse(child.stdout.trim().split('\n').at(-1))
-}
-
-test('警示 audit 綁進 brief：required_input、guardrail、market_check_warnings；Drive 封包以 SHA 收件', async (t) => {
+test('警示 audit 綁進 brief：required_input pair、guardrail、market_check_warnings；audit 漂移擋', async (t) => {
   const root = makePodcastDir(t, buildPack(t, loadParts(), { mode: 'recording-friday' }))
   stubMops(t)
   await runPostclose(root)
@@ -327,16 +308,8 @@ test('警示 audit 綁進 brief：required_input、guardrail、market_check_warn
   assert.equal(Object.hasOwn(clean, 'market_check_warnings'), false)
   assert.ok(!clean.guardrails.source_policy.some((line) => line.includes('TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE')))
 
-  // Drive formal reader：brief required_inputs 綁 audit → 進核心收件且 SHA 綁定；改 bytes → 擋。
-  const auditBytes = fs.readFileSync(path.join(root, AUDIT_PATH))
-  writeJson(path.join(root, 'ep76/cowork/brief.research.json'), {
-    required_inputs: [{ role: auditPair[0], path: AUDIT_PATH, sha256: sha256(auditBytes), bytes: auditBytes.length }],
-  })
-  const collected = formalReaderCollect(root)
-  assert.equal(collected.error, undefined, collected.error)
-  assert.deepEqual(collected.files.find((row) => row.path === AUDIT_PATH), { path: AUDIT_PATH, sha256: sha256(auditBytes) })
+  // 真 builder／checkCoworkBrief／Drive formal reader 的端到端收件見 build-cowork-brief.test.mjs「JP-104 週五」。
   fs.appendFileSync(path.join(root, AUDIT_PATH), '\n')
-  assert.match(formalReaderCollect(root).error, /SOURCE_REFERENCE_BINDING_MISMATCH: ep76\/editorial-intake-sources\/postclose\/market-pack\.postclose\.check-audit\.json/)
   // brief 端也擋同一份漂移，不靜默換新 bytes。
   assert.throws(() => resolveEditorialIntake(root, contract), /check-editorial-intake|check_audit|SHA/)
 })

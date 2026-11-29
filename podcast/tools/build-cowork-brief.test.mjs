@@ -4227,3 +4227,103 @@ for (const [label, packet] of [
     assert.throws(() => methodBuild(fixture, 'fri', 'research'), /valuation_v1_stations 必須是/u)
   })
 }
+
+// ---- JP-104 第 3 輪（二審 major 2）：同一份 TWSE 估算口徑警示原件，走真 builder 產 brief、
+// 真 checkCoworkBrief、原封 Drive formal reader 收件；不手接 required_inputs。----
+import { marketPackCheckReceiptFields, marketPackReceiptValidation } from './collect-editorial-intake.mjs'
+import { flowEstimateRecheckLines } from './lib/editorial-intake.mjs'
+import { formalReaderCollect, realWarningAudit, replayAuditChecker, buildPack as jp104BuildPack, loadParts as jp104LoadParts } from './testlib/jp104-twse-flow-fixture.mjs'
+
+const JP104_GUARDRAIL = /^JP-104 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE：2026-11-23 twse dealer_proprietary\.sell 法人金額採 TWSE BFI82U 13948846743 元；.*兩者相差 148126576 元，超過容忍 140969733 元。.*差異原因未經證實/u
+
+test('JP-104 週五：真 postclose 警示 receipt → 真 builder 綁 audit → checkCoworkBrief → Drive 以 SHA 收件', t => {
+  const f = methodFriFixture(t, 55), root = f.root, ep = f.episodeArg
+  const registry = JSON.parse(fs.readFileSync(path.join(root, 'episode-registry.json')))
+  const deltaPath = path.join(root, ep, 'editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaPath))
+  const receipt = delta.current_source_receipts.find(item => item.role === 'closing_market_delta')
+  // 把 fixture 的 postclose market pack 換成 11/23 真 pack，並由真 checker 對同一份 bytes 產 audit。
+  const packFile = path.join(root, receipt.path)
+  const pack = jp104BuildPack(t, jp104LoadParts(), { mode: 'recording-friday' })
+  fs.writeFileSync(packFile, `${JSON.stringify(pack, null, 2)}\n`)
+  const auditRel = receipt.path.replace(/\.json$/u, '.check-audit.json')
+  const audit = realWarningAudit(t, { mode: 'recording-friday', packFile, auditFile: path.join(root, auditRel) })
+  assert.equal(audit.status, 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING')
+  // receipt／recheck 用 collector 與 delta producer 的正式函式投影，不手寫欄位。
+  receipt.sha256 = sha256File(packFile)
+  receipt.validation = marketPackReceiptValidation(pack, { passLabel: 'PASS', airDate: registry.episodes[ep].air_date, checkAudit: audit })
+  Object.assign(receipt, marketPackCheckReceiptFields(audit, { path: auditRel, sha256: sha256File(path.join(root, auditRel)) }))
+  delta.required_rechecks.push(...flowEstimateRecheckLines(receipt))
+  writeJson(deltaPath, delta)
+  const intake = checkEditorialIntake({ podcastDir: root, episodeArg: ep, phase: 'postclose' })
+  assert.equal(intake.status, 'PASS', intake.errors.join('\n'))
+
+  const brief = methodBuild(f, 'fri', 'research')
+  const bound = brief.required_inputs.find(input => input.path === auditRel)
+  assert.ok(bound, 'brief 必須把 check audit 列為 required_input')
+  assert.match(bound.role, /_check_audit$/u)
+  assert.equal(bound.sha256, sha256File(path.join(root, auditRel)))
+  assert.equal(brief.market_check_warnings[0].check_audit_path, auditRel)
+  assert.equal(brief.market_check_warnings[0].diff_ntd, 148_126_576)
+  assert.ok(brief.guardrails.source_policy.some(line => JP104_GUARDRAIL.test(line)))
+  writeCoworkBrief({ podcastDir: root, brief })
+  const check = () => checkCoworkBrief({ podcastDir: root, episodeArg: ep, phase: 'research', verifySelectionValidation: stubVerifier([`${ep}/biaotai-scan.json`]) })
+  assert.equal(check().ok, true, check().errors.join('\n'))
+
+  const collected = formalReaderCollect(root, { episode: ep, airDate: registry.episodes[ep].air_date, slot: 'fri' })
+  assert.equal(collected.error, undefined, collected.error)
+  assert.deepEqual(collected.files.find(row => row.path === auditRel), { path: auditRel, sha256: bound.sha256 })
+  assert.ok(collected.files.some(row => row.path === `${ep}/cowork/brief.research.json`))
+  console.log(`JP104_FRI_DELIVERY ${JSON.stringify({ brief_role: bound.role, audit: auditRel, sha256: bound.sha256, checker_ok: true, drive_collected: true })}`)
+
+  // 同一份 audit 改 bytes：checkCoworkBrief 與 Drive 都擋。
+  fs.appendFileSync(path.join(root, auditRel), '\n')
+  assert.equal(check().ok, false)
+  assert.match(formalReaderCollect(root, { episode: ep, airDate: registry.episodes[ep].air_date, slot: 'fri' }).error, /SOURCE_REFERENCE_BINDING_MISMATCH/u)
+})
+
+test('JP-104 週三：R059 投影落 audit 原件 → 真 builder 綁 audit → checkCoworkBrief → Drive 以 SHA 收件', t => {
+  // 與 r059BriefFixture 相同，只差前集逐字稿由 build-transcript 收據涵蓋（asr_draft）。
+  // 原因：formal reader 對 provenance=null 的選定紀錄會 `None.get` 例外（既有限制，非本票範圍）。
+  const f = makeCodeFirstWedFixture(t, 63), root = f.root
+  writeJson(path.join(root, 'ep50/transcript-receipt.json'), {
+    schema_version: 'podcast-transcript-receipt/v1', episode: 'ep50', review_status: 'asr_draft',
+    outputs: [{ path: 'ep50/EP50.txt', sha256: sha256File(path.join(root, 'ep50/EP50.txt')) }],
+  })
+  selectTranscript({ podcastDir: root, episode: 'ep50', path: 'ep50/EP50.txt', sha256: sha256File(path.join(root, 'ep50/EP50.txt')), reason: 'fixture selected transcript', selectedBy: 'test' })
+  fs.copyFileSync(path.join(import.meta.dirname, '../course-transfer-current.md'), path.join(root, 'course-transfer-current.md'))
+  const projectionRoot = projectionFixture(t, { airDate: '2026-09-09', baseline: '2026-09-04', sessions: ['2026-09-07', '2026-09-08', '2026-09-09'] }).root
+  for (const relative of ['tools', 'data/raw']) fs.cpSync(path.join(projectionRoot, relative), path.join(root, relative), { recursive: true })
+  fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(root, 'node_modules'))
+  for (const name of ['market-pack.json', 'sector-board.json']) fs.copyFileSync(path.join(projectionRoot, 'ep63', name), path.join(root, 'ep63', name))
+  // 週三 fixture 的 pack 是 R059 合成窗口；checker 換成回放 11/23 真 audit（pack SHA 依實際 bytes 重算）。
+  const audit = realWarningAudit(t)
+  fs.writeFileSync(path.join(root, 'tools/check-market-pack.mjs'), replayAuditChecker(audit))
+  const auditRel = 'ep63/market-pack.check-audit.json'
+  const brief = methodBuild(f, 'wed', 'research')
+  const projection = brief.wednesday_market_projection
+  const source = projection.sources.find(item => item.role === 'market_pack_check_audit')
+  assert.equal(source?.path, auditRel)
+  assert.equal(source.sha256, sha256File(path.join(root, auditRel)))
+  const persisted = JSON.parse(fs.readFileSync(path.join(root, auditRel)))
+  assert.deepEqual(persisted.flow_estimate_warnings, audit.flow_estimate_warnings)
+  assert.equal(persisted.pack.sha256, sha256File(path.join(root, 'ep63/market-pack.json')))
+  const bound = brief.required_inputs.find(input => input.path === auditRel)
+  assert.equal(bound?.role, 'market_pack_check_audit')
+  assert.equal(bound.sha256, source.sha256)
+  assert.deepEqual(projection.market_check.flow_estimate_warnings[0].check_audit, { path: auditRel, sha256: source.sha256 })
+  assert.ok(brief.guardrails.source_policy.some(line => JP104_GUARDRAIL.test(line)))
+  writeCoworkBrief({ podcastDir: root, brief })
+  const check = () => checkCoworkBrief({ podcastDir: root, episodeArg: 'ep63', phase: 'research' })
+  assert.equal(check().ok, true, check().errors.join('\n'))
+
+  const collected = formalReaderCollect(root, { episode: 'ep63', airDate: '2026-09-09', slot: 'wed' })
+  assert.equal(collected.error, undefined, collected.trace)
+  assert.deepEqual(collected.files.find(row => row.path === auditRel), { path: auditRel, sha256: source.sha256 })
+  console.log(`JP104_WED_DELIVERY ${JSON.stringify({ brief_role: bound.role, audit: auditRel, sha256: source.sha256, checker_ok: true, drive_collected: true })}`)
+
+  // 已綁後 audit 被換：投影與 brief checker 擋，Drive 也擋。
+  fs.appendFileSync(path.join(root, auditRel), '\n')
+  assert.equal(check().ok, false)
+  assert.match(formalReaderCollect(root, { episode: 'ep63', airDate: '2026-09-09', slot: 'wed' }).error, /SOURCE_REFERENCE_BINDING_MISMATCH/u)
+})

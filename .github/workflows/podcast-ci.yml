@@ -160,6 +160,9 @@ jobs:
           podcast/tools/recording-market-pack.test.mjs
           podcast/tools/collect-editorial-intake.test.mjs
           podcast/tools/check-editorial-intake.test.mjs
+      - name: JP-104 brief and Drive delivery of TWSE flow check audit
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs
       - name: P3 CI admission guards
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'

@@ -274,7 +274,8 @@ function validateMarketPackCheckAudit(receipt, label, podcastDir, errors) {
   }
   const identity = (warning) => [
     warning?.code, warning?.date, warning?.market, warning?.actor_leg,
-    warning?.bfi_ntd, warning?.t86_vwap_ntd, warning?.adopted_source, warning?.adopted_ntd,
+    warning?.bfi_ntd, warning?.t86_vwap_ntd, warning?.diff_ntd, warning?.tolerance_ntd,
+    warning?.adopted_source, warning?.adopted_ntd,
   ].join('|')
   for (const [index, warning] of receiptWarnings.entries()) {
     if (identity(warning) !== identity(auditWarnings[index])) {
@@ -283,6 +284,11 @@ function validateMarketPackCheckAudit(receipt, label, podcastDir, errors) {
     if (warning?.code !== TWSE_FLOW_ESTIMATE_WARNING_CODE || warning?.market !== 'twse'
       || warning?.adopted_source !== 'TWSE BFI82U' || warning?.adopted_ntd !== warning?.bfi_ntd) {
       errors.push(`${label}.flow_estimate_warnings[${index}] 只能是 TWSE、採 BFI82U 原值的估算口徑警示`)
+    }
+    // brief 會引用差額與容忍；兩者必須與兩值算術一致、且真的超限。
+    if (!Number.isSafeInteger(warning?.diff_ntd) || warning.diff_ntd !== warning?.t86_vwap_ntd - warning?.bfi_ntd
+      || !Number.isSafeInteger(warning?.tolerance_ntd) || !(Math.abs(warning.diff_ntd) > warning.tolerance_ntd)) {
+      errors.push(`${label}.flow_estimate_warnings[${index}] 差額／容忍與兩值不一致或未超限`)
     }
   }
 }

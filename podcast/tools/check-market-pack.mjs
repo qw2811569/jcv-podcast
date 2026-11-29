@@ -29,6 +29,7 @@ import { colIndex, num, rocToIso } from './lib/market-fetch.mjs'
 import {
   classifyTwseFlowEstimateRow,
   flowGrossLegTolerance,
+  TWSE_FLOW_ESTIMATE_METHOD,
   TWSE_FLOW_ESTIMATE_WARNING_CODE,
 } from './lib/twse-flow-estimate-basis.mjs'
 
@@ -93,7 +94,7 @@ try {
 //           但可由人裁決並留 audit trail。
 const hardConflicts = []
 const softConflicts = []
-// JP-104：已確認為 TWSE BFI82U／T86 VWAP 估算口徑差異的「單欄」超限。金額採 BFI，
+// JP-104：原件重算後只有一欄超限、且 BFI 與 T86 股數×當日高低價算術相容的 TWSE 單欄超限。金額採 BFI，
 // 不擋下游，但保留可機讀警示與稽核證據；不是「完全雙源一致」。
 const flowEstimateWarnings = []
 const notes = []
@@ -613,6 +614,21 @@ for (const [i, r] of rows.entries()) {
     CH(`${tag}：指數兩源差 ${(x.index_close_alt - r.index_close).toFixed(4)} 點 > 0.01 — ` +
       `兩源同為官方自己的表，結構性差異應為零；最常見是日期／row／cache 拿錯`)
   }
+  // 舊逐欄比較（witness 摘要 vs pack）。只用在非正式方法，或正式方法驗不齊時的診斷。
+  const witnessLegCompare = () => {
+    for (const [key, est] of Object.entries(x.flow_vwap_legs)) {
+      const [actor, leg] = key.split('.')
+      const bfi = f[actor]?.[`${leg}_ntd`]
+      if (bfi === undefined) continue
+      const floor = floorOf(key)
+      if (floor === null) { notes.push(`${tag} ${key}：校準檔沒有這個 actor×leg，無容忍可用`); continue }
+      const tol = flowGrossLegTolerance(floor, bfi, est)
+      if (Math.abs(bfi - est) > tol) {
+        C(`${tag} ${key}：BFI ${(bfi / 1e8).toFixed(2)} 億 vs T86 VWAP ${(est / 1e8).toFixed(2)} 億，` +
+          `差 ${(Math.abs(bfi - est) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tol / 1e8).toFixed(2)} 億`)
+      }
+    }
+  }
   if (x.flow_vwap_legs) {
     if (r.market === 'tpex' && x.flow_cross_method === 'detail_shares_x_daily_security_vwap') {
       // TPEx summary 金額與 dailyTrade 股數的證券涵蓋範圍不同（ETF／換股權利證書等），
@@ -622,27 +638,11 @@ for (const [i, r] of rows.entries()) {
         `但未套用 TWSE 專用容忍；需另建 TPEx scope 校準`)
     } else if (!hasCal) {
       notes.push(`${tag}：有 gross-leg 交叉資料但尚未校準 — 先跑 tools/calibrate-flow-tolerance.mjs --days 60`)
-    } else {
-      const exceeded = []
-      for (const [key, est] of Object.entries(x.flow_vwap_legs)) {
-        const [actor, leg] = key.split('.')
-        const bfi = f[actor]?.[`${leg}_ntd`]
-        if (bfi === undefined) continue
-        const floor = floorOf(key)
-        if (floor === null) { notes.push(`${tag} ${key}：校準檔沒有這個 actor×leg，無容忍可用`); continue }
-        const tol = flowGrossLegTolerance(floor, bfi, est)
-        if (Math.abs(bfi - est) > tol) exceeded.push({ key, actor, leg, bfi, est, floor, tol })
-      }
-      const conflictText = ({ key, bfi, est, tol }) =>
-        `${tag} ${key}：BFI ${(bfi / 1e8).toFixed(2)} 億 vs T86 VWAP ${(est / 1e8).toFixed(2)} 億，` +
-        `差 ${(Math.abs(bfi - est) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tol / 1e8).toFixed(2)} 億`
-      // JP-104：只有 TWSE、同列「恰好一個」actor×leg 超限，且凍結 raw 能證明它是估算口徑差異，
-      // 才降級為警示並採 BFI。classifyTwseFlowEstimateRow 不信任上面的超限清單：它要求 witness
-      // 十欄齊全、從凍結 BFI82U／T86／MI_INDEX 重算全部十欄、T86 股數不得缺值，重算後仍恰好
-      // 同一欄超限，且 BFI 落在 T86 股數×當日最低～最高價區間。
-      // 多欄超限＝廣泛異常，一律維持 DATA_CONFLICT；TPEx 走上面的分支，完全不進來。
-      const candidate = r.market === 'twse' && exceeded.length === 1 ? exceeded[0] : null
-      const verdict = candidate && classifyTwseFlowEstimateRow({
+    } else if (r.market === 'twse' && x.flow_cross_method === TWSE_FLOW_ESTIMATE_METHOD) {
+      // JP-104 第 3 輪：正式 TWSE 交叉驗每一列都先驗齊 witness 十欄與凍結原件，
+      // 再用「BFI 原件 vs 原件重算估算」判超限欄；不讓 witness 摘要決定要不要檢查缺值。
+      // 驗不齊＝不能判定交叉驗，以可裁決衝突擋下（不是放行，也不改既有人工裁決路徑）。
+      const verdict = classifyTwseFlowEstimateRow({
         date: r.date,
         flowPrimaryEndpoint: x.flow_primary?.endpoint,
         flowCrossMethod: x.flow_cross_method,
@@ -652,22 +652,32 @@ for (const [i, r] of rows.entries()) {
         witnessLegs: x.flow_vwap_legs,
         packFlows: f,
         floorOf,
-        checkerExceeded: exceeded.map((item) => item.key),
       })
-      const single = verdict?.eligible ? candidate : null
-      if (verdict?.eligible) {
+      const { row } = verdict
+      const conflictText = (key) => {
+        const { official, recomputed, tolerance } = row.legs[key]
+        return `${tag} ${key}：BFI ${(official / 1e8).toFixed(2)} 億 vs T86 VWAP ${(recomputed.estimate_ntd / 1e8).toFixed(2)} 億，` +
+          `差 ${(Math.abs(official - recomputed.estimate_ntd) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tolerance / 1e8).toFixed(2)} 億`
+      }
+      if (!row.ok) {
+        C(`${tag}：TWSE 法人交叉驗的 witness 十欄／凍結原件未驗齊，不能判定兩源是否一致 — ${row.reasons.join('；')}`)
+        // 診斷用：witness 自己比得出的超限欄照舊列出（同樣是衝突，不會因此放行）。
+        witnessLegCompare()
+      } else if (verdict.eligible) {
+        const key = verdict.actor_leg
+        const { official, recomputed, floor, tolerance } = verdict.target
         flowEstimateWarnings.push({
           code: TWSE_FLOW_ESTIMATE_WARNING_CODE,
           date: r.date,
           market: r.market,
-          actor_leg: single.key,
-          bfi_ntd: single.bfi,
-          t86_vwap_ntd: single.est,
-          diff_ntd: single.est - single.bfi,
-          tolerance_ntd: Math.round(single.tol),
-          calibrated_floor_ntd: single.floor,
+          actor_leg: key,
+          bfi_ntd: official,
+          t86_vwap_ntd: recomputed.estimate_ntd,
+          diff_ntd: recomputed.estimate_ntd - official,
+          tolerance_ntd: Math.round(tolerance),
+          calibrated_floor_ntd: floor,
           adopted_source: 'TWSE BFI82U',
-          adopted_ntd: single.bfi,
+          adopted_ntd: official,
           reason: 'BFI82U 官方原件的日期、欄位與算術成立；十個 actor×leg 由凍結原件重算後只有本欄超限，' +
             '且 BFI 落在 T86 股數×當日最低～最高價區間，兩源算術相容、差異與 T86 以日 VWAP 換算金額的估算口徑一致。' +
             '區間無法還原自營商逐筆成交價，也不能排除 T86 ALLBUT0999 與 BFI 的標的涵蓋差異，差異原因未經證實。' +
@@ -684,14 +694,16 @@ for (const [i, r] of rows.entries()) {
           calibration: { calibrated_at: cal.calibrated_at, window: cal.window, sample_days: cal.sample_days },
         })
       } else {
-        for (const item of exceeded) C(conflictText(item))
-        if (exceeded.length > 1 && r.market === 'twse') {
-          notes.push(`${tag}：${exceeded.length} 個 actor×leg 同日超限，不屬單欄估算口徑差異，維持阻擋`)
-        }
-        if (verdict && !verdict.eligible) {
-          notes.push(`${tag} ${candidate.key}：無法確認為 BFI／T86 估算口徑差異，維持阻擋 — ${verdict.reasons.join('；')}`)
+        for (const key of row.exceeded) C(conflictText(key))
+        if (row.exceeded.length > 1) {
+          notes.push(`${tag}：${row.exceeded.length} 個 actor×leg 同日超限，不屬單欄估算口徑差異，維持阻擋`)
+        } else if (row.exceeded.length === 1) {
+          notes.push(`${tag} ${row.exceeded[0]}：不符合單欄估算口徑警示條件，維持阻擋 — ${verdict.reasons.join('；')}`)
         }
       }
+    } else {
+      // 非正式 TWSE 方法（legacy／fixture witness）：照舊逐欄比，不做 JP-104 降級。
+      witnessLegCompare()
     }
   }
 }
@@ -753,7 +765,7 @@ if (softConflicts.length) {
   }
 }
 if (flowEstimateWarnings.length) {
-  console.log(`\n⚠ TWSE 法人金額估算口徑警示 ${flowEstimateWarnings.length} 項（已確認為 BFI82U／T86 VWAP 估算差異；金額採 BFI，不是雙源一致）：`)
+  console.log(`\n⚠ TWSE 法人金額估算口徑警示 ${flowEstimateWarnings.length} 項（原件重算只有此欄超限，BFI 落在 T86 股數×當日高低價區間＝算術相容；差異原因未經證實；金額採 BFI，不是雙源一致）：`)
   for (const w of flowEstimateWarnings) {
     console.log(`   ${TWSE_FLOW_ESTIMATE_WARNING_CODE} ${w.date} ${w.market} ${w.actor_leg}：` +
       `BFI ${(w.bfi_ntd / 1e8).toFixed(2)} 億 vs T86 VWAP ${(w.t86_vwap_ntd / 1e8).toFixed(2)} 億，` +

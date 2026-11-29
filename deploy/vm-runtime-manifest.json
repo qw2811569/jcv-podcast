@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "d26060a0c4f6291b724890f93d47dc759a2d6b63eb730ed19739a6b548f4de7d"
+      "sha256": "077407131ea366719658e7aa75da99a975727e0b13210bccffa9135eba0f5675"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -383,7 +383,7 @@
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
-      "sha256": "0b2202c533ec9d97c3bc8d47b569c2890e3ea0ce00c10e4cb17da953df75cefd"
+      "sha256": "d0177458a5f7c7df2d20dea08ef2a18b55da6147aedabf8b59fd00d984610b21"
     },
     {
       "path": "podcast/tools/check-ep-deliverables.mjs",
@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
-      "sha256": "b173700d8abc0b5c62b2bfffe169c27cb1f615060e53be35ca7494e16548829f"
+      "sha256": "0cff5ffb486d88671c39e204c23ae66913717f6a1310e0bd0cbc3a42f71d7db7"
     },
     {
       "path": "podcast/tools/check-metaphor-writeback.mjs",
@@ -555,7 +555,7 @@
     },
     {
       "path": "podcast/tools/collect-editorial-intake.mjs",
-      "sha256": "33e4edb2687be8f60ae8ea4a4aa0c674a65eb1a13a707ee66a71423a7b88b27d"
+      "sha256": "f783ef03eac6514a53c56a52b49411f89263f697bfa9b81b7f682ec0dcff0060"
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
@@ -839,7 +839,7 @@
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",
-      "sha256": "eb14b41d6cb94b2133e09167962f4e434871a935f6560d838c5f562deee1e64a"
+      "sha256": "42aa001f9a0748d939f48064dd65280c854fcb4d225551cf79949f6c8ada2c8e"
     },
     {
       "path": "podcast/tools/lib/ep62-copy-cleanup.mjs",
@@ -1383,7 +1383,7 @@
     },
     {
       "path": "podcast/tools/lib/twse-flow-estimate-basis.mjs",
-      "sha256": "3de01a75ba6154f418c231bcebefbcb2dc6f34f07baf7459c7a60541a0258cbe"
+      "sha256": "c7843a9407d47037cf9531c35fbc4047091999f9e5491594cf97fd135424b007"
     },
     {
       "path": "podcast/tools/lib/twse-holiday-calendar.mjs",
@@ -1403,7 +1403,7 @@
     },
     {
       "path": "podcast/tools/lib/wednesday-market-projection.mjs",
-      "sha256": "2f42a38f03923d19299793eebd7e290824360e720f4301fff8a87f8e0bf01dd0"
+      "sha256": "630c9d61a09f937ad002d7d725997003234e71e7c2e3656558ff45ce17089df7"
     },
     {
       "path": "podcast/tools/lib/wednesday-sector-board.mjs",

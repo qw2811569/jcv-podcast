@@ -290,3 +290,55 @@ test('合法人工裁決與 TWSE 估算警示並存 → exit 0、PASS_ADJUDICATE
   assert.ok(result.audit.soft_conflicts.length >= 1)
   assert.equal(result.audit.adjudication.by, 'jp104-synthetic-owner')
 })
+
+// ---- 第 3 輪（二審 major 1）：正式 TWSE 每列先驗齊十欄與原件，再由重算判超限 ----
+
+test('witness 漏掉唯一實際超限欄（其餘都在容忍內）→ 不得一般 PASS', (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', 13_000_000_000)
+  delete parts.witness.vwap_legs['dealer_proprietary.sell']
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /witness 十欄／凍結原件未驗齊/)
+  assert.match(result.output, /flow_cross witness 缺 dealer_proprietary\.sell/)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+})
+
+test('T86 股數缺值但 witness 全在容忍內 → 不得一般 PASS', (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', 14_096_973_319)
+  const column = parts.t86.fields.indexOf('外資自營商買進股數')
+  parts.t86.data.find((item) => item[column] === '0')[column] = ''
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /foreign_dealer\.buy 有 1 格 T86 股數缺值或不是非負整數，不能當 0/)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+})
+
+test('驗不齊屬可裁決衝突：既有合法人工裁決仍可放行（PASS_ADJUDICATED、無警示）', (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', 14_096_973_319)
+  const column = parts.t86.fields.indexOf('外資自營商買進股數')
+  parts.t86.data.find((item) => item[column] === '0')[column] = ''
+  const pack = buildPack(t, parts)
+  pack.validation.overall = 'ADJUDICATED'
+  pack.validation.adjudication = {
+    by: 'jp104-synthetic-owner', at: '2026-11-27 18:30:00',
+    reason: '合成測試：T86 空白格經人工確認', scope: ['2026-11-23 twse flow_cross'],
+  }
+  const result = runChecker(t, pack)
+  assert.equal(result.status, 0, result.output)
+  assert.equal(result.audit.status, 'PASS_ADJUDICATED')
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+})
+
+test('stdout 不把區間相容說成原因已證實；差額與容忍和入庫原件重算一致', (t) => {
+  const result = runChecker(t, buildPack(t, loadParts()))
+  assert.equal(result.status, 0, result.output)
+  assert.doesNotMatch(result.output, /已確認為/)
+  assert.match(result.output, /算術相容；差異原因未經證實/)
+  const [warning] = result.audit.flow_estimate_warnings
+  assert.equal(warning.diff_ntd, 148_126_576)
+  assert.equal(warning.tolerance_ntd, Math.round(140_969_733.19))
+})

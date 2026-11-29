@@ -1,5 +1,8 @@
 // R059（2026-10-07 本人裁示）：週三 EP62 起公開市場回顧與候選事前性分開。
 // 唯讀：不抓行情、不改 intake、不產收據；選定的來源指紋由既有 brief 綁定。
+// 唯一例外（JP-104 第 3 輪）：market pack 帶 TWSE 估算口徑警示時，把 checker audit 原件
+// 落在同集 `<pack>.check-audit.json`，列為投影來源，讓 brief／Drive 綁同一份 bytes。
+// 沒有警示時完全不寫檔。
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -73,16 +76,34 @@ function check(root, name, args) {
 // JP-104 首審 major 2：check-market-pack 對「採 BFI、TWSE 估算口徑警示」也回 exit 0。
 // 只看 exit code 會讓投影把警示洗成一般通過，所以另要機讀 audit。audit 寫在 repo 外的
 // 暫存目錄、讀完即刪，投影本身仍不寫 repo。
-function checkMarketPack(root, input, recording) {
+function checkMarketPack(root, input, recording, { bound }) {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'r059-pack-audit-'))
   try {
     const auditPath = path.join(temporary, 'audit.json')
     check(root, 'check-market-pack.mjs', ['--pack', path.join(root, input.receipt.path), ...(recording ? ['--profile', 'recording'] : []), '--audit-out', auditPath])
-    const audit = JSON.parse(fs.readFileSync(auditPath, 'utf8'))
+    const bytes = fs.readFileSync(auditPath)
+    const audit = JSON.parse(bytes.toString('utf8'))
     if (audit?.schema_version !== 'market-pack-check-audit/v1' || audit.passed !== true || audit.pack?.sha256 !== input.receipt.sha256) fail(`check-market-pack audit 與 ${input.receipt.path} 不符`)
     const warnings = Array.isArray(audit.flow_estimate_warnings) ? audit.flow_estimate_warnings : fail('check-market-pack audit 缺 flow_estimate_warnings')
-    if (warnings.length && (!TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES.includes(audit.status) || audit.twse_flow_dual_source_consistent !== false)) fail('check-market-pack audit 警示狀態不一致')
-    return warnings.map(warning => ({ ...warning, market_pack: { role: input.receipt.role, path: input.receipt.path, sha256: input.receipt.sha256 }, check_status: audit.status }))
+    if (!warnings.length) return { warnings: [], source: null }
+    if (!TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES.includes(audit.status) || audit.twse_flow_dual_source_consistent !== false) fail('check-market-pack audit 警示狀態不一致')
+    const relative = input.receipt.path.replace(/\.json$/u, '.check-audit.json')
+    const target = path.join(root, relative)
+    let existing = null
+    try { existing = fs.readFileSync(regularFile(root, relative)) } catch (error) { if (error.code !== 'ENOENT') throw error }
+    if (!existing || !existing.equals(bytes)) {
+      // 已有 brief 綁過投影時，audit 原件不得被無聲換掉；未綁時（pack 重抓）才可原子更新。
+      if (existing && bound.length) fail(`${relative} 與本輪 checker audit 不同；已綁投影須受控修訂`)
+      const staging = `${target}.tmp-${process.pid}`
+      fs.writeFileSync(staging, bytes, { mode: 0o644 })
+      fs.renameSync(staging, target)
+    }
+    const source = readSource(root, relative, `${input.receipt.role}_check_audit`).receipt
+    if (source.sha256 !== sha(bytes)) fail(`${relative} 寫入後讀回不符`)
+    return {
+      source,
+      warnings: warnings.map(warning => ({ ...warning, market_pack: { role: input.receipt.role, path: input.receipt.path, sha256: input.receipt.sha256 }, check_status: audit.status, check_audit: { path: source.path, sha256: source.sha256 } })),
+    }
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true })
   }
@@ -188,9 +209,12 @@ export function resolveWednesdayMarketProjection({ contract, podcastDir, boundPr
     const selected = full ?? recording
     if (!selected || !formal) fail('第一段市場來源已出現或已綁定，pack／正式榜缺件或窗口較舊；不能退回昨天')
     const flowEstimateWarnings = []
+    const auditSources = []
     for (const input of [full, recording].filter(Boolean)) {
       checkPackIdentity(input.value, contract, window, input === recording)
-      flowEstimateWarnings.push(...checkMarketPack(root, input, input === recording))
+      const checked = checkMarketPack(root, input, input === recording, { bound })
+      flowEstimateWarnings.push(...checked.warnings)
+      if (checked.source) auditSources.push(checked.source)
     }
     if (full && recording && !isDeepStrictEqual(priceView(full.value), priceView(recording.value))) fail('full 與 recording 同日價格／廣度衝突')
     const board = formal.value
@@ -208,7 +232,7 @@ export function resolveWednesdayMarketProjection({ contract, podcastDir, boundPr
     const rawPaths = [...rawPathSet].sort()
     const rawSources = rawPaths.map((relative, index) => readSource(root, relative, `projection_raw_${index}`).receipt)
     check(root, 'check-sector-board.mjs', ['--scan', path.join(root, formal.receipt.path), '--market-pack', path.join(root, selected.receipt.path)])
-    const sources = [selected.receipt, formal.receipt, ...(full && recording ? [recording.receipt] : [])]
+    const sources = [selected.receipt, formal.receipt, ...(full && recording ? [recording.receipt] : []), ...auditSources]
     // 防 checker 執行期間 source drift；不以新 bytes 覆蓋選定指紋。
     for (const source of [...sources, ...rawSources]) if (!isDeepStrictEqual(readSource(root, source.path, source.role).receipt, source)) fail(`來源在驗證期間漂移：${source.path}`)
     const projection = { status: 'READY', policy: POLICY, mode: closure ? 'closed_air_date' : full ? 'full_air_date' : 'recording_air_date', episode: contract.episodeArg, air_date: airDate, air_date_session: closure ? 'N/A' : airDate, closure: closure ?? null, window, price_as_of: asOf, institutional_as_of: selected.value.extensions?.recording_freshness?.institutional_as_of ?? asOf, sources, raw_sources: rawSources,

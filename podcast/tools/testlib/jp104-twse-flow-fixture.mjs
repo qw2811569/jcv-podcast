@@ -6,7 +6,9 @@
 // TPEx 列與 2026-11-27 錄音分層列是合成資料，只為讓 pack 通過兩市成對等既有契約。
 import crypto from 'node:crypto'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import zlib from 'node:zlib'
 
 const FIXTURE_DIR = path.join(import.meta.dirname, '..', 'fixtures', 'jp104-twse-20261123')
@@ -261,4 +263,57 @@ export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen',
     }
   }
   return pack
+}
+
+// 原封載入 Drive formal reader（tools/lib/drive-session/formal-reader.py），只換 ROOT 與 GCE metadata
+// （隔離目錄、不連外），回傳收件清單或錯誤字串。用來驗「實際產出的 brief」綁的 audit 是否以 SHA 收件。
+export function formalReaderCollect(root, { episode, airDate, slot }) {
+  const reader = path.resolve(import.meta.dirname, '../lib/drive-session/formal-reader.py')
+  const script = [
+    'import importlib.util, io, json',
+    'from pathlib import Path',
+    'from unittest.mock import patch',
+    `spec = importlib.util.spec_from_file_location('reader', ${JSON.stringify(reader)})`,
+    'm = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)',
+    `root = Path(${JSON.stringify(root)})`,
+    "with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen', side_effect=lambda req, **kw: io.BytesIO(m.IDENTITY[req.full_url.split('/v1/')[1]].encode())):",
+    '    try:',
+    `        value = m.collect({'episode': ${JSON.stringify(episode)}, 'air_date': ${JSON.stringify(airDate)}, 'slot': ${JSON.stringify(slot)}, 'require_active': True})`,
+    "        print(json.dumps({'files': [{'path': r['path'], 'sha256': r['sha256']} for r in value['files']], 'gaps': value['gaps']}))",
+    '    except Exception as error:',
+    "        import traceback; print(json.dumps({'error': str(error), 'trace': traceback.format_exc()[-1500:]}))",
+  ].join('\n')
+  const child = spawnSync('python3', ['-B', '-c', script], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+  if (child.status !== 0) throw new Error(`formal reader 執行失敗：${child.stderr}`)
+  return JSON.parse(child.stdout.trim().split('\n').at(-1))
+}
+
+// 真 check-market-pack 對 11/23 fixture 產生的 audit（PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING）。
+export function realWarningAudit(t, { mode = 'standard', packFile = null, auditFile = null } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp104-audit-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const pack = packFile ?? path.join(dir, 'pack.json')
+  const audit = auditFile ?? path.join(dir, 'audit.json')
+  if (!packFile) fs.writeFileSync(pack, `${JSON.stringify(buildPack(t, loadParts(), { mode }), null, 2)}\n`)
+  const child = spawnSync(process.execPath, [
+    path.resolve(import.meta.dirname, '../check-market-pack.mjs'), '--pack', pack, '--audit-out', audit,
+    ...(mode === 'standard' ? [] : ['--profile', 'recording']),
+  ], { cwd: path.resolve(import.meta.dirname, '../..'), encoding: 'utf8' })
+  if (child.status !== 0) throw new Error(`check-market-pack exit ${child.status}：${child.stdout}${child.stderr}`)
+  return JSON.parse(fs.readFileSync(audit, 'utf8'))
+}
+
+// 週三 fixture 用：回放真 audit 的 checker stub（pack SHA 依實際 --pack bytes 重算）。
+export function replayAuditChecker(audit, override = {}) {
+  return [
+    "import crypto from 'node:crypto'",
+    "import fs from 'node:fs'",
+    'const arg = (name) => process.argv[process.argv.indexOf(name) + 1]',
+    "const bytes = fs.readFileSync(arg('--pack'))",
+    `const audit = ${JSON.stringify(audit)}`,
+    "audit.pack = { ...audit.pack, sha256: crypto.createHash('sha256').update(bytes).digest('hex') }",
+    `Object.assign(audit, ${JSON.stringify(override)})`,
+    "if (process.argv.includes('--audit-out')) fs.writeFileSync(arg('--audit-out'), `${JSON.stringify(audit, null, 2)}\\n`)",
+    'process.exit(0)',
+  ].join('\n')
 }

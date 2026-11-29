@@ -109,7 +109,7 @@ function baseMarketPackReceiptValidation(pack, { passLabel, airDate }) {
   return passLabel
 }
 
-// JP-104：checker 已確認的 TWSE 估算口徑警示也要投影到 receipt 標籤，
+// JP-104：checker 判出的 TWSE 估算口徑警示也要投影到 receipt 標籤，
 // 不能只靠 exit 0 讓下游以為 TWSE 法人金額兩源都在容忍內。
 export function marketPackReceiptValidation(pack, { passLabel, airDate = null, checkAudit = null }) {
   const base = baseMarketPackReceiptValidation(pack, { passLabel, airDate })
