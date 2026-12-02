@@ -42,7 +42,10 @@ for line in sys.stdin:
     # `codex -c mcp_servers.<undefined>.enabled=false` exits 1 ("invalid transport")
     # before initialize, so each tick waited the full 25 s RPC deadline.
     # Env knobs: FAKE_DEFINED, FAKE_BROKEN (defined but override unloadable),
-    # FAKE_MAX (max overrides codex accepts at once), FAKE_BASE_BROKEN, FAKE_SLEEP.
+    # FAKE_MAX (max overrides codex accepts at once), FAKE_BASE_BROKEN, FAKE_SLEEP,
+    # FAKE_GET_FAIL=<name>:<generic|signal|localized> (how `mcp get` fails),
+    # FAKE_RPC_SLEEP=<method>:<seconds> (slow app-server reply).
+    # `mcp get` texts mirror codex 0.172 run against an isolated synthetic CODEX_HOME.
     CODEX_FIXTURE = textwrap.dedent('''
         import os,sys,json,time
         env=os.environ
@@ -57,13 +60,20 @@ for line in sys.stdin:
         if args[-3:]==['mcp','list','--json']:
             print('[{"name":"notion","transport":{"env":{"SECRET":"must-not-be-read"}}}]');sys.exit(0)
         if args[:2]==['mcp','get']:
+            fail=dict(x.split(':') for x in filter(None,env.get('FAKE_GET_FAIL','').split(',')))
+            how=fail.get(args[2])
+            if how=='signal':import signal;os.kill(os.getpid(),signal.SIGTERM);time.sleep(5)
+            if how=='generic':print('Error: failed to load bootstrap configuration token=sk-SECRET',file=sys.stderr);sys.exit(1)
+            if how=='localized':print("Erreur : aucun serveur MCP nommé '"+args[2]+"'",file=sys.stderr);sys.exit(1)
             if args[2] in DEFINED:print('{"env":{"SECRET":"must-not-be-read"}}');sys.exit(0)
-            print('No MCP server named '+args[2],file=sys.stderr);sys.exit(1)
+            print("Error: No MCP server named '"+args[2]+"' found.",file=sys.stderr);sys.exit(1)
         assert args[:2]==['app-server','--stdio'],args
         for line in sys.stdin:
             row=json.loads(line)
             if 'id' not in row:continue
             method=row['method']
+            slow=dict(x.split(':') for x in filter(None,env.get('FAKE_RPC_SLEEP','').split(',')))
+            if method in slow:time.sleep(float(slow[method]))
             if method=='initialize':value={}
             elif method=='thread/start':value={'thread':{'id':'ephemeral-child','ephemeral':True}}
             elif method=='rpc-error':
@@ -117,6 +127,42 @@ for line in sys.stdin:
 
     def test_defined_server_whose_override_will_not_load_stops_before_drive(self):
         self.assert_stops_before_app_server('READONLY_APP_SERVER_OVERRIDE_UNLOADABLE',FAKE_BROKEN='notion')
+
+    def test_defined_server_whose_query_fails_is_never_treated_as_undefined(self):
+        # notion is defined but its override fails; a failing `mcp get` must not look like "undefined".
+        for how in ('generic','signal','localized'):
+            with self.subTest(how=how):
+                self.assert_stops_before_app_server('READONLY_APP_SERVER_OVERRIDE_QUERY_FAILED',FAKE_BROKEN='notion',FAKE_GET_FAIL='notion:'+how)
+
+    def test_undefined_name_whose_query_reply_is_not_exact_stops(self):
+        for how in ('generic','signal','localized'):
+            with self.subTest(how=how):
+                self.assert_stops_before_app_server('READONLY_APP_SERVER_OVERRIDE_QUERY_FAILED',FAKE_GET_FAIL='jcv_work_order_memory:'+how)
+
+    def test_startup_shares_one_deadline_across_handshake(self):
+        m=self.load();spawned=[]
+        with tempfile.TemporaryDirectory() as tmp, self.fake(m,tmp,spawned), patch.dict(os.environ,{'FAKE_RPC_SLEEP':'thread/start:4'}), \
+             patch.object(m,'STARTUP_BUDGET',1.5):
+            client=m.AppServer(apps_only=True)
+            started=time.monotonic()
+            try:
+                with self.assertRaises(RuntimeError) as caught:client.open()
+                elapsed=time.monotonic()-started   # before close() reaps the sleeping child
+            finally:self.close(client)
+        self.assertLess(elapsed,3)
+        self.assertEqual(str(caught.exception),'BOUNDED_RPC_METADATA_DEADLINE')
+        self.assertEqual(caught.exception.rpc_method,'thread/start')
+
+    def test_inventory_after_spent_startup_budget_stops_but_tool_calls_keep_own_bound(self):
+        m=self.load();spawned=[]
+        with tempfile.TemporaryDirectory() as tmp, self.fake(m,tmp,spawned):
+            client=m.AppServer(apps_only=True)
+            try:
+                client.open();client.startup_deadline=time.monotonic()-1
+                with self.assertRaises(RuntimeError) as caught:client.inventory()
+                self.assertEqual((str(caught.exception),caught.exception.rpc_method),('BOUNDED_RPC_METADATA_DEADLINE','mcpServerStatus/list'))
+                self.assertEqual(client.rpc('mcpServer/tool/call',{}),{'data':[],'nextCursor':None})
+            finally:self.close(client)
 
     def test_combined_overrides_that_will_not_load_stop_before_drive(self):
         spawned=self.assert_stops_before_app_server('READONLY_APP_SERVER_OVERRIDE_UNLOADABLE',FAKE_MAX='2')
@@ -175,7 +221,9 @@ for line in sys.stdin:
                 for code,expected in ((429,'RPC_ERROR_CODE_429'),(-32000,'RPC_ERROR_CODE_-32000'),('sk-SECRET','RPC_ERROR_CODE_INVALID'),
                                       ('SECRET_TOKEN_ABC','RPC_ERROR_CODE_INVALID'),(True,'RPC_ERROR_CODE_INVALID'),(1.5,'RPC_ERROR_CODE_INVALID'),(None,'RPC_ERROR_CODE_INVALID')):
                     with self.assertRaises(RuntimeError) as caught:client.rpc('rpc-error',{'code':code})
+                    self.assertIs(type(caught.exception),RuntimeError)
                     self.assertEqual(str(caught.exception),expected)
+                    self.assertEqual(caught.exception.rpc_code,code if expected!='RPC_ERROR_CODE_INVALID' else None)
             finally:self.close(client)
 
 if __name__=='__main__':unittest.main()

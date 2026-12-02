@@ -9,37 +9,55 @@ AUXILIARY_MCP = ('codebase-memory-mcp', 'jcv_work_order_memory', 'notion', 'pi',
 
 
 CONFIG_CHECK_BUDGET = 30
+# One monotonic budget for the whole apps_only startup: config checks,
+# initialize, thread/start and inventory. Drive tool calls keep their own bound.
+STARTUP_BUDGET = 90
+STARTUP_METHODS = ('initialize', 'thread/start', 'mcpServerStatus/list')
+
+
+def undefined_server_reply(name):
+    # Exact codex 0.172 `mcp get` answer for a name the config does not define
+    # (checked against an isolated synthetic CODEX_HOME, never the host config).
+    return "Error: No MCP server named '" + name + "' found."
 
 
 def mcp_overrides(binary, names=AUXILIARY_MCP, budget=CONFIG_CHECK_BUDGET):
     """Disable overrides codex can load, sharing one monotonic budget.
 
-    Only exit codes are used: stdout/stderr go to DEVNULL unread, so no MCP
-    command, env value or credential reaches this process or a diagnostic.
-    A name is skipped only when it is proven undefined: the base config loads,
-    the single override does not, and `codex mcp get <name>` reports no such
-    server. Any other failure, timeout, or a combined set codex will not load
-    stops before app-server (and therefore Drive) starts.
+    Stdout is always DEVNULL, so no MCP command, env value or credential reaches
+    this process. A name is skipped only when proven undefined: the base config
+    loads, the single override does not, and `codex mcp get <name>` exits 1 with
+    exactly codex's "No MCP server named" line for that fixed name. That stderr
+    is compared in memory and dropped; it never reaches a diagnostic. Any other
+    exit, signal, reply, timeout, or a combined set codex will not load stops
+    before app-server (and therefore Drive) starts.
     """
     deadline = time.monotonic() + budget
-    def loads(*args):
+    def call(*args, read_error=False):
         remaining = deadline - time.monotonic()
         if remaining <= 0: raise RuntimeError('READONLY_APP_SERVER_CONFIG_CHECK_TIMEOUT')
         try:
             result = subprocess.run([binary, *args], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                    stderr=subprocess.DEVNULL, timeout=remaining, check=False)
+                                    stderr=subprocess.PIPE if read_error else subprocess.DEVNULL,
+                                    timeout=remaining, check=False)
         except subprocess.TimeoutExpired:
             raise RuntimeError('READONLY_APP_SERVER_CONFIG_CHECK_TIMEOUT') from None
         except OSError:
             raise RuntimeError('READONLY_APP_SERVER_CLI_UNAVAILABLE') from None
-        return result.returncode == 0
+        return result
+    def loads(*args): return call(*args).returncode == 0
     if not loads('mcp', 'list', '--json'): raise RuntimeError('READONLY_APP_SERVER_CONFIG_UNLOADABLE')
     overrides = []
     for name in names:
         override = 'mcp_servers.'+name+'.enabled=false'
-        if loads('-c', override, 'mcp', 'list', '--json'): overrides.append(override)
-        elif loads('mcp', 'get', name, '--json'): raise RuntimeError('READONLY_APP_SERVER_OVERRIDE_UNLOADABLE')
-        # else: not defined on this host (e.g. jcv_work_order_memory on mac-mini).
+        if loads('-c', override, 'mcp', 'list', '--json'):
+            overrides.append(override); continue
+        query = call('mcp', 'get', name, '--json', read_error=True)
+        if query.returncode == 0: raise RuntimeError('READONLY_APP_SERVER_OVERRIDE_UNLOADABLE')
+        undefined = query.returncode == 1 and query.stderr.decode('utf-8', 'replace').strip() == undefined_server_reply(name)
+        query = None
+        if not undefined: raise RuntimeError('READONLY_APP_SERVER_OVERRIDE_QUERY_FAILED')
+        # Proven not defined on this host (e.g. jcv_work_order_memory on mac-mini).
     combined = [arg for override in overrides for arg in ('-c', override)]
     if overrides and not loads(*combined, 'mcp', 'list', '--json'):
         raise RuntimeError('READONLY_APP_SERVER_OVERRIDE_UNLOADABLE')
@@ -54,8 +72,19 @@ def deadline_error(method, child_exit):
     return error
 
 
+def rpc_error(code):
+    # Plain RuntimeError, message unchanged for integer codes (drive-cycle compares
+    # e.g. RPC_ERROR_CODE_429). The validated int rides on .rpc_code for diagnostics.
+    if type(code) is int and -2**31 <= code < 2**31:
+        error = RuntimeError('RPC_ERROR_CODE_' + str(code)); error.rpc_code = code
+    else:
+        error = RuntimeError('RPC_ERROR_CODE_INVALID'); error.rpc_code = None
+    return error
+
+
 class AppServer:
     def __init__(self, apps_only=False, override_check=None):
+        self.startup_deadline = None
         self.argv = ['/home/chenkuichen/.local/bin/codex', 'app-server', '--stdio']
         if apps_only:
             # This Drive client needs built-in Apps only. Auxiliary MCP startup
@@ -65,8 +94,9 @@ class AppServer:
             # an override names a server this host never defined, e.g.
             # jcv_work_order_memory on mac-mini; the child then dies before
             # initialize. Only overrides proven loadable are passed (see mcp_overrides).
+            self.startup_deadline = time.monotonic() + STARTUP_BUDGET
             check = mcp_overrides if override_check is None else override_check
-            for override in check(self.argv[0]): self.argv += ['-c', override]
+            for override in check(self.argv[0], budget=CONFIG_CHECK_BUDGET): self.argv += ['-c', override]
         self.process = subprocess.Popen(self.argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.selector = selectors.DefaultSelector()
         self.selector.register(self.process.stdout, selectors.EVENT_READ, 'stdout')
@@ -75,6 +105,10 @@ class AppServer:
         self.stderr_bytes, self.server_requests_declined, self.requests = 0, [], []
         self.closed = None
     def rpc(self, method, params, timeout=25):
+        if self.startup_deadline is not None and method in STARTUP_METHODS:
+            remaining = self.startup_deadline - time.monotonic()
+            if remaining <= 0: raise deadline_error(method, self.process.poll())
+            timeout = min(timeout, remaining)
         self.sequence += 1
         ident = self.sequence
         try:
@@ -95,9 +129,7 @@ class AppServer:
             if ident in self.pending:
                 message = self.pending.pop(ident)
                 if 'error' in message:
-                    code = message['error'].get('code') if isinstance(message['error'], dict) else None
-                    # Only an integer code is echoed; anything else is a fixed literal.
-                    raise RuntimeError('RPC_ERROR_CODE_' + (str(code) if type(code) is int else 'INVALID'))
+                    raise rpc_error(message['error'].get('code') if isinstance(message['error'], dict) else None)
                 return message['result']
             for key, _ in self.selector.select(min(.5, max(0, deadline-time.monotonic()))):
                 data = os.read(key.fileobj.fileno(), 65536)

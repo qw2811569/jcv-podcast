@@ -186,18 +186,25 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
         targets = selected + ([readable] if readable else [])
         if not targets: return {'status': 'NO_LATEST_COMPLETE'}
         delivered = []
+        def rounds_so_far():
+            return [{'revision': row['revision'], 'status': d.get('status'), **({'reason': d['reason']} if 'reason' in d else {})}
+                    for row, d in zip(targets, delivered)]
         for row in targets:
             current = datetime.datetime.now(datetime.timezone.utc) if live_clock else now
             if not in_window(current, contract['window']):
-                return {'status': 'OUTSIDE_WINDOW', 'deliveries': delivered}
+                rounds = rounds_so_far()
+                stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
+                closed = {'status': 'OUTSIDE_WINDOW', 'deliveries': rounds}
+                # A stop that already happened is still a stop: keep it visible and non-zero.
+                if stopped: closed.update(stage='deliver', stopped_rounds=len(stopped), window_closed_before_revision=row['revision'])
+                return closed
             trace['stage'] = 'deliver'
             result = deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
                 '--runtime-contract', str(contract_path), '--receipt', row['receipt'],
                 '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(row['revision']),
                 '--selection', str(safe(contract['state_root'])/(episode+'.json'))])
             delivered.append(result)
-        rounds = [{'revision': row['revision'], 'status': d.get('status'), **({'reason': d['reason']} if 'reason' in d else {})}
-                  for row, d in zip(targets, delivered)]
+        rounds = rounds_so_far()
         stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
         return {**delivered[0], **({'stage': 'deliver', 'stopped_rounds': len(stopped)} if stopped else {}),
                 'deliveries': rounds, 'selected_revision': revision,
@@ -208,7 +215,6 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
 
 
 
-RPC_CODE = re.compile(r'RPC_ERROR_CODE_(?:-?[0-9]{1,9}|INVALID)')
 GENERIC = 'RUNTIME_INPUT_OR_TRANSPORT_ERROR'
 
 
@@ -222,7 +228,11 @@ def failure_detail(error, trace):
     """Stage plus a redacted error class: only program-defined literals ever print."""
     text = str(error); name = type(error).__name__
     name = name if re.fullmatch(r'[A-Za-z][A-Za-z0-9]{0,63}', name) else 'Exception'
-    known = text in program_codes(TICK_SOURCES) or RPC_CODE.fullmatch(text)
+    # RPC codes print only via the decoder's type-checked int (.rpc_code), never
+    # because an arbitrary message happens to look like RPC_ERROR_CODE_<digits>.
+    rpc_code = getattr(error, 'rpc_code', None)
+    known = (text in program_codes(TICK_SOURCES)
+             or type(error) is RuntimeError and type(rpc_code) is int and text == 'RPC_ERROR_CODE_' + str(rpc_code))
     stage = trace.get('stage')
     detail = {'stage': stage if stage in STAGES else 'unknown', 'error': name + (': ' + text if known else '')}
     method = getattr(error, 'rpc_method', None)

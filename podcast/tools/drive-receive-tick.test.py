@@ -312,12 +312,17 @@ class TickTests(unittest.TestCase):
                 return tick
             weird=RuntimeError('BOUNDED_RPC_METADATA_DEADLINE');weird.rpc_method,weird.child_exit='sk-SECRET/x',True
             huge=RuntimeError('BOUNDED_RPC_METADATA_DEADLINE');huge.rpc_method,huge.child_exit='mcpServer/tool/call',10**12
+            forged=RuntimeError('RPC_ERROR_CODE_12345');forged.rpc_code=429
             cases=[(ValueError('DRIVE_SECRET_TOKEN_ABC'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'ValueError'}),
                    (ValueError('SKLIVE1234ABCDSECRET'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'ValueError'}),
                    (RuntimeError('READONLY_SECRET_VALUE'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError'}),
                    (RuntimeError('RPC_ERROR_CODE_SECRET'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError'}),
                    (RuntimeError('RPC_ERROR_CODE_INVALID'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError: RPC_ERROR_CODE_INVALID'}),
-                   (RuntimeError('RPC_ERROR_CODE_429'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError: RPC_ERROR_CODE_429'}),
+                   # A plain exception that merely looks like a decoded RPC code prints its class only.
+                   (RuntimeError('RPC_ERROR_CODE_429'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError'}),
+                   (RuntimeError('RPC_ERROR_CODE_987654'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError'}),
+                   (forged,{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError'}),
+                   (ValueError('RPC_ERROR_CODE_INVALID'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'ValueError: RPC_ERROR_CODE_INVALID'}),
                    (ValueError('READONLY_TOOLS_UNAVAILABLE'),{'reason':'READONLY_TOOLS_UNAVAILABLE','error':'ValueError: READONLY_TOOLS_UNAVAILABLE'}),
                    (RuntimeError('READONLY_APP_SERVER_OVERRIDE_UNLOADABLE'),{'reason':'READONLY_APP_SERVER_OVERRIDE_UNLOADABLE','error':'RuntimeError: READONLY_APP_SERVER_OVERRIDE_UNLOADABLE'}),
                    (weird,{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError: BOUNDED_RPC_METADATA_DEADLINE'}),
@@ -381,5 +386,64 @@ class TickTests(unittest.TestCase):
             rc,out=self.run_main(m,c,tick_with([{'status':'STOPPED','reason':'CANDIDATE_REGISTRY_IDENTITY'},{'status':'DELIVERED'}]))
             value=json.loads(out)
             self.assertEqual(rc,2);self.assertEqual((value['status'],value['reason'],value['stage']),('STOPPED','CANDIDATE_REGISTRY_IDENTITY','deliver'))
+
+    def test_decoded_rpc_code_prints_only_through_the_real_decoder(self):
+        source=Path(__file__).parent/'lib/drive-session/readonly-apps-client.py'
+        spec=importlib.util.spec_from_file_location('tick_rpc_client',source)
+        client_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(client_module)
+        child=("import sys,json\nfor line in sys.stdin:\n row=json.loads(line)\n"
+               " print(json.dumps({'id':row['id'],'error':{'code':row['params']['code'],'message':'sk-SECRET'}}),flush=True)\n")
+        popen=subprocess.Popen
+        with patch.object(client_module.subprocess,'Popen',lambda argv,**kw:popen([sys.executable,'-c',child],**kw)):
+            client=client_module.AppServer()
+        decoded=[]
+        try:
+            for code in (429,-32000,'1234','sk-SECRET',True):
+                try:client.rpc('mcpServer/tool/call',{'code':code})
+                except RuntimeError as error:decoded.append(error)
+        finally:
+            client.close()
+            for pipe in (client.process.stdin,client.process.stdout,client.process.stderr):pipe.close()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);m,c,s=self.fixture(root)
+            outputs=[]
+            for error in decoded:
+                def tick(contract,path,trace,error=error):trace['stage']='discover';raise error
+                rc,out=self.run_main(m,c,tick);self.assertEqual(rc,2);self.assertNotIn('SECRET',out)
+                outputs.append(json.loads(out)['error'])
+        self.assertEqual(outputs,['RuntimeError: RPC_ERROR_CODE_429','RuntimeError: RPC_ERROR_CODE_-32000',
+                                  'RuntimeError: RPC_ERROR_CODE_INVALID','RuntimeError: RPC_ERROR_CODE_INVALID','RuntimeError: RPC_ERROR_CODE_INVALID'])
+    def test_window_closing_after_a_stopped_round_keeps_the_stop_and_exits_nonzero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); m,c,s=self.fixture(root); s['selection_reason']='OLDER_COMPLETE_NEWER_INCOMPLETE'
+            s['latest_seen_revision']=3
+            s['revisions'].append({'revision':3,'receipt':str(root/'received/ep67/r3/receipt.json'),'complete':False,'missing':['candidate-review.md']})
+            partial=root/'received/ep67/r3/receipt.json'; partial.parent.mkdir(parents=True)
+            partial.write_text(json.dumps({'episode':'ep67','revision':3,'complete':False,
+                'files':[{'name':'broadcast-script.md'},{'name':'title-and-description.md'}]}))
+            class Drive:
+                def close(self): pass
+            inside=dt.datetime.fromisoformat('2026-10-30T12:58:00+00:00');outside=dt.datetime.fromisoformat('2026-10-30T13:00:01+00:00')
+            def clock(first):
+                class Clock(dt.datetime):
+                    # start, after lock, after Apps open, before r2, before r3 (closed)
+                    values=iter([inside,inside,inside,inside,outside])
+                    @classmethod
+                    def now(cls,tz):return next(cls.values)
+                return Clock
+            orig=m.run_tick
+            for first,expected_rc in (({'status':'STOPPED','reason':'CANDIDATE_REGISTRY_IDENTITY'},2),({'status':'DELIVERED'},0)):
+                calls=[]
+                tick=lambda contract,path,trace:orig(contract,path,trace=trace,drive_factory=Drive,discover=lambda *a:s,
+                                                     deliver=lambda a:(calls.append(a) or first))
+                with patch.object(m.datetime,'datetime',clock(first)):
+                    rc,out=self.run_main(m,c,tick)
+                value=json.loads(out)
+                self.assertEqual(len(calls),1);self.assertEqual(rc,expected_rc);self.assertEqual(value['status'],'OUTSIDE_WINDOW')
+                self.assertEqual(value['deliveries'],[{'revision':2,**first}])
+                if expected_rc:
+                    self.assertEqual((value['stage'],value['stopped_rounds'],value['window_closed_before_revision']),('deliver',1,3))
+                else:
+                    self.assertNotIn('stopped_rounds',value)
 
 if __name__ == '__main__': unittest.main()
