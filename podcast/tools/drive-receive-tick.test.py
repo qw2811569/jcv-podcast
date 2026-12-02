@@ -298,4 +298,88 @@ class TickTests(unittest.TestCase):
                 self.assertEqual(m.main(['--runtime-contract',str(root/'contract.json')]),2)
             self.assertEqual(json.loads(out.getvalue())['stage'],'verify_release')
 
+    def run_main(self,m,c,tick):
+        import contextlib,io
+        out=io.StringIO()
+        with patch.object(m,'verify_release',return_value=c),patch.object(m,'run_tick',tick),contextlib.redirect_stdout(out):
+            rc=m.main(['--runtime-contract','/nonexistent/contract.json'])
+        return rc,out.getvalue()
+    def test_only_program_defined_codes_reach_reason_or_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);m,c,s=self.fixture(root)
+            def raising(error):
+                def tick(contract,path,trace):trace['stage']='discover';raise error
+                return tick
+            weird=RuntimeError('BOUNDED_RPC_METADATA_DEADLINE');weird.rpc_method,weird.child_exit='sk-SECRET/x',True
+            huge=RuntimeError('BOUNDED_RPC_METADATA_DEADLINE');huge.rpc_method,huge.child_exit='mcpServer/tool/call',10**12
+            cases=[(ValueError('DRIVE_SECRET_TOKEN_ABC'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'ValueError'}),
+                   (ValueError('SKLIVE1234ABCDSECRET'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'ValueError'}),
+                   (RuntimeError('READONLY_SECRET_VALUE'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError'}),
+                   (RuntimeError('RPC_ERROR_CODE_SECRET'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError'}),
+                   (RuntimeError('RPC_ERROR_CODE_INVALID'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError: RPC_ERROR_CODE_INVALID'}),
+                   (RuntimeError('RPC_ERROR_CODE_429'),{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError: RPC_ERROR_CODE_429'}),
+                   (ValueError('READONLY_TOOLS_UNAVAILABLE'),{'reason':'READONLY_TOOLS_UNAVAILABLE','error':'ValueError: READONLY_TOOLS_UNAVAILABLE'}),
+                   (RuntimeError('READONLY_APP_SERVER_OVERRIDE_UNLOADABLE'),{'reason':'READONLY_APP_SERVER_OVERRIDE_UNLOADABLE','error':'RuntimeError: READONLY_APP_SERVER_OVERRIDE_UNLOADABLE'}),
+                   (weird,{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError: BOUNDED_RPC_METADATA_DEADLINE'}),
+                   (huge,{'reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR','error':'RuntimeError: BOUNDED_RPC_METADATA_DEADLINE','rpc_method':'mcpServer/tool/call'})]
+            for error,expected in cases:
+                rc,out=self.run_main(m,c,raising(error))
+                self.assertEqual(rc,2)
+                self.assertEqual(json.loads(out),{'status':'STOPPED','stage':'discover',**expected},out)
+                self.assertNotIn('SECRET',out)
+    def test_slow_apps_open_cannot_start_discovery_after_deadline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); m,c,s=self.fixture(root); closed=[]
+            class Drive:
+                def close(self): closed.append(True)
+            class Clock(dt.datetime):
+                values=iter([dt.datetime.fromisoformat('2026-10-30T12:59:00+00:00'),dt.datetime.fromisoformat('2026-10-30T12:59:00+00:00'),dt.datetime.fromisoformat('2026-10-30T13:00:01+00:00')])
+                @classmethod
+                def now(cls, tz): return next(cls.values)
+            with patch.object(m.datetime,'datetime',Clock):
+                result=m.run_tick(c,root/'c.json',drive_factory=Drive,discover=lambda *a:self.fail('discovery after deadline'),
+                                  deliver=lambda a:self.fail('writer after deadline'))
+            self.assertEqual(result,{'status':'OUTSIDE_WINDOW'});self.assertEqual(closed,[True])
+    def test_07_json_stop_keeps_only_its_own_defined_code(self):
+        m=load()
+        class Done:
+            def __init__(self,out,rc):self.stdout,self.returncode=out.encode(),rc
+        for out,rc,expected in ((json.dumps({'status':'STOPPED','reason':'CANDIDATE_REGISTRY_IDENTITY'}),2,{'status':'STOPPED','reason':'CANDIDATE_REGISTRY_IDENTITY'}),
+                                (json.dumps({'status':'STOPPED','reason':'CANDIDATE_SECRET_TOKEN_XYZ'}),2,{'status':'STOPPED','reason':'CANDIDATE_INPUT_OR_DELIVERY_ERROR'}),
+                                (json.dumps({'status':'STOPPED','reason':{'k':'v'}}),2,{'status':'STOPPED','reason':'CANDIDATE_INPUT_OR_DELIVERY_ERROR'}),
+                                (json.dumps({'status':'DELIVERED','candidate_path':'/private'}),0,{'status':'DELIVERED'}),
+                                (json.dumps({'status':'BUSY'}),0,{'status':'BUSY'})):
+            with patch.object(m.subprocess,'run',return_value=Done(out,rc)):
+                self.assertEqual(m.deliver_cli(['node']),expected)
+        with patch.object(m.subprocess,'run',return_value=Done(json.dumps({'status':'sk-SECRET'}),2)):
+            with self.assertRaisesRegex(ValueError,'^RUNTIME_DELIVERY_RESPONSE_INVALID$'):m.deliver_cli(['node'])
+    def test_mixed_rounds_report_each_round_and_exit_nonzero_on_any_stop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); m,c,s=self.fixture(root); s['selection_reason']='OLDER_COMPLETE_NEWER_INCOMPLETE'
+            s['latest_seen_revision']=3
+            s['revisions'].append({'revision':3,'receipt':str(root/'received/ep67/r3/receipt.json'),'complete':False,'missing':['candidate-review.md']})
+            partial=root/'received/ep67/r3/receipt.json'; partial.parent.mkdir(parents=True)
+            partial.write_text(json.dumps({'episode':'ep67','revision':3,'complete':False,
+                'files':[{'name':'broadcast-script.md'},{'name':'title-and-description.md'}]}))
+            class Drive:
+                def close(self): pass
+            at=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00')
+            def tick_with(results):
+                answers=iter(results)
+                return lambda contract,path,trace:m.__dict__['_orig_run_tick'](contract,path,now=at,trace=trace,drive_factory=Drive,
+                                                                       discover=lambda *a:s,deliver=lambda a:next(answers))
+            m._orig_run_tick=m.run_tick
+            rc,out=self.run_main(m,c,tick_with([{'status':'DELIVERED'},{'status':'STOPPED','reason':'CANDIDATE_SELECTION_DRIFT'}]))
+            value=json.loads(out)
+            self.assertEqual(rc,2);self.assertEqual(value['status'],'DELIVERED');self.assertEqual(value['stage'],'deliver')
+            self.assertEqual(value['stopped_rounds'],1)
+            self.assertEqual(value['deliveries'],[{'revision':2,'status':'DELIVERED'},{'revision':3,'status':'STOPPED','reason':'CANDIDATE_SELECTION_DRIFT'}])
+            rc,out=self.run_main(m,c,tick_with([{'status':'DELIVERED'},{'status':'DELIVERED'}]))
+            value=json.loads(out)
+            self.assertEqual(rc,0);self.assertNotIn('stopped_rounds',value);self.assertNotIn('stage',value)
+            self.assertEqual([r['status'] for r in value['deliveries']],['DELIVERED','DELIVERED'])
+            rc,out=self.run_main(m,c,tick_with([{'status':'STOPPED','reason':'CANDIDATE_REGISTRY_IDENTITY'},{'status':'DELIVERED'}]))
+            value=json.loads(out)
+            self.assertEqual(rc,2);self.assertEqual((value['status'],value['reason'],value['stage']),('STOPPED','CANDIDATE_REGISTRY_IDENTITY','deliver'))
+
 if __name__ == '__main__': unittest.main()

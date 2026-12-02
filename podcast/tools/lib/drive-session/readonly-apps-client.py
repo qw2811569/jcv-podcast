@@ -8,19 +8,42 @@ import argparse, datetime, hashlib, json, os, selectors, subprocess, time
 AUXILIARY_MCP = ('codebase-memory-mcp', 'jcv_work_order_memory', 'notion', 'pi', 'node_repl')
 
 
-def loadable_override(binary, override, timeout=20):
-    """True only if codex loads its config with this one override.
+CONFIG_CHECK_BUDGET = 30
 
-    Local config parse via `codex mcp list`; output is discarded unread, so no
-    MCP env value or credential reaches this process. Exit 1 means the name is
-    not defined on this host. A hung or missing CLI is a transport stop.
+
+def mcp_overrides(binary, names=AUXILIARY_MCP, budget=CONFIG_CHECK_BUDGET):
+    """Disable overrides codex can load, sharing one monotonic budget.
+
+    Only exit codes are used: stdout/stderr go to DEVNULL unread, so no MCP
+    command, env value or credential reaches this process or a diagnostic.
+    A name is skipped only when it is proven undefined: the base config loads,
+    the single override does not, and `codex mcp get <name>` reports no such
+    server. Any other failure, timeout, or a combined set codex will not load
+    stops before app-server (and therefore Drive) starts.
     """
-    try:
-        result = subprocess.run([binary, '-c', override, 'mcp', 'list', '--json'], stdin=subprocess.DEVNULL,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout, check=False)
-    except subprocess.TimeoutExpired:
-        raise RuntimeError('READONLY_APP_SERVER_CONFIG_CHECK_TIMEOUT') from None
-    return result.returncode == 0
+    deadline = time.monotonic() + budget
+    def loads(*args):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0: raise RuntimeError('READONLY_APP_SERVER_CONFIG_CHECK_TIMEOUT')
+        try:
+            result = subprocess.run([binary, *args], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL, timeout=remaining, check=False)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError('READONLY_APP_SERVER_CONFIG_CHECK_TIMEOUT') from None
+        except OSError:
+            raise RuntimeError('READONLY_APP_SERVER_CLI_UNAVAILABLE') from None
+        return result.returncode == 0
+    if not loads('mcp', 'list', '--json'): raise RuntimeError('READONLY_APP_SERVER_CONFIG_UNLOADABLE')
+    overrides = []
+    for name in names:
+        override = 'mcp_servers.'+name+'.enabled=false'
+        if loads('-c', override, 'mcp', 'list', '--json'): overrides.append(override)
+        elif loads('mcp', 'get', name, '--json'): raise RuntimeError('READONLY_APP_SERVER_OVERRIDE_UNLOADABLE')
+        # else: not defined on this host (e.g. jcv_work_order_memory on mac-mini).
+    combined = [arg for override in overrides for arg in ('-c', override)]
+    if overrides and not loads(*combined, 'mcp', 'list', '--json'):
+        raise RuntimeError('READONLY_APP_SERVER_OVERRIDE_UNLOADABLE')
+    return overrides
 
 
 def deadline_error(method, child_exit):
@@ -41,11 +64,9 @@ class AppServer:
             # Codex rejects the whole config (exit 1, "invalid transport") when
             # an override names a server this host never defined, e.g.
             # jcv_work_order_memory on mac-mini; the child then dies before
-            # initialize. Only overrides that codex itself loads are passed.
-            check = loadable_override if override_check is None else override_check
-            for name in AUXILIARY_MCP:
-                override = 'mcp_servers.'+name+'.enabled=false'
-                if check(self.argv[0], override): self.argv += ['-c', override]
+            # initialize. Only overrides proven loadable are passed (see mcp_overrides).
+            check = mcp_overrides if override_check is None else override_check
+            for override in check(self.argv[0]): self.argv += ['-c', override]
         self.process = subprocess.Popen(self.argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.selector = selectors.DefaultSelector()
         self.selector.register(self.process.stdout, selectors.EVENT_READ, 'stdout')
@@ -56,8 +77,15 @@ class AppServer:
     def rpc(self, method, params, timeout=25):
         self.sequence += 1
         ident = self.sequence
-        self.process.stdin.write((json.dumps({'id': ident, 'method': method, 'params': params}) + '\n').encode())
-        self.process.stdin.flush()
+        try:
+            self.process.stdin.write((json.dumps({'id': ident, 'method': method, 'params': params}) + '\n').encode())
+            self.process.stdin.flush()
+        except BrokenPipeError as error:
+            # Child already closed stdin. A confirmed exit is the same terminal
+            # condition as EOF-before-reply; otherwise the original error stands.
+            try: child_exit = self.process.wait(timeout=2)
+            except subprocess.TimeoutExpired: raise error from None
+            raise deadline_error(method, child_exit) from None
         self.requests.append({'id': ident, 'method': method})
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
@@ -67,7 +95,9 @@ class AppServer:
             if ident in self.pending:
                 message = self.pending.pop(ident)
                 if 'error' in message:
-                    raise RuntimeError('RPC_ERROR_CODE_' + str(message['error'].get('code')))
+                    code = message['error'].get('code') if isinstance(message['error'], dict) else None
+                    # Only an integer code is echoed; anything else is a fixed literal.
+                    raise RuntimeError('RPC_ERROR_CODE_' + (str(code) if type(code) is int else 'INVALID'))
                 return message['result']
             for key, _ in self.selector.select(min(.5, max(0, deadline-time.monotonic()))):
                 data = os.read(key.fileobj.fileno(), 65536)
