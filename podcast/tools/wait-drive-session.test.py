@@ -8,6 +8,56 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 
 class WaitTest(unittest.TestCase):
+    def test_mac_local_failure_retries_only_closed_temporary_reads_within_the_slot(self):
+        for reason, closed, mutations, expected in [
+            ('LOCAL_SOURCE_IO_EAGAIN', True, 0, [0, 300, 600, 900, 1200]),
+            ('SOURCE_REFERENCE_BINDING_MISMATCH: ep78/source.json', True, 0, [0]),
+            ('LOCAL_SOURCE_IO_EAGAIN', False, 0, [0]),
+            ('LOCAL_SOURCE_IO_EAGAIN', True, None, [0]),
+        ]:
+            with self.subTest(reason=reason, closed=closed, mutations=mutations), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); clock = [0]; reads = []; episodes = []
+                def runner(command, **_):
+                    self.assertIn('--mac-local', command)
+                    self.assertNotIn('--bridge-exec', command)
+                    self.assertTrue(command[1].endswith('read-drive-formal-inputs.mjs'))
+                    reads.append(clock[0]); episodes.append(command[command.index('--episode') + 1])
+                    out = Path(command[command.index('--out') + 1])
+                    diagnostic = out.with_name(out.stem + '-plan.json')
+                    transport = out.with_name(out.stem + '-plan-transport.json')
+                    receipt = {'source_route': 'mac-local/v1', 'closedObserved': closed, 'exitCode': 1, 'models': 0,
+                               'external_mutations': mutations}
+                    diagnostic.write_text(json.dumps({'reason': reason, 'episode': 'ep78'}))
+                    transport.write_text(json.dumps(receipt))
+                    out.with_name(out.stem + '-error.json').write_text(json.dumps({**receipt, 'stage': 'plan',
+                        'reason': reason, 'episode': 'ep78', 'air_date': '2026-12-04', 'slot': 'fri',
+                        'isolated_output': str(diagnostic), 'isolated_transport': str(transport), 'temporary': True}))
+                    return subprocess.CompletedProcess(command, 1, b'', b'FORMAL_READER_FAILED')
+                args = ['--mac-local', '--root', str(root/'runs'), '--method-root', str(root/'methods'),
+                        '--episode', 'auto', '--air-date', '2026-12-04', '--slot', 'fri']
+                def execute():
+                    return m.main(args, wall_now=datetime.datetime(2026, 12, 4, 15, 35, tzinfo=m.TAIPEI),
+                                  now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    if len(expected) > 1:
+                        self.assertEqual(execute(), 3)
+                        self.assertEqual(clock[0], 1500)
+                    else:
+                        with self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
+                            execute()
+                    with self.assertRaisesRegex(SystemExit, 'READINESS_SLOT_ALREADY_STOPPED'):
+                        execute()
+                self.assertEqual(reads, expected)
+                self.assertEqual(episodes, ['auto'] + ['ep78'] * (len(expected) - 1))
+                stopped = json.loads(next(root.glob('runs/*.STOPPED.json')).read_bytes())
+                self.assertEqual(stopped['status'], 'STOPPED')
+                self.assertEqual(stopped['late_first_allowed'], len(expected) > 1)
+                if closed and mutations == 0:
+                    self.assertEqual(stopped['failure_reason'], reason)
+                    self.assertEqual(stopped['episode'], 'ep78')
+                self.assertFalse(list(root.rglob('upload-manifest.json')))
+                self.assertEqual(stopped['external_mutations'], 0)
+
     def test_bridge_process_error_is_in_history_and_never_retries(self):
         reader=(Path(__file__).parent/'read-drive-formal-inputs.mjs').resolve().as_uri()
         for kind,message in [('dns','Error: getaddrinfo ENOTFOUND bridge.invalid'),

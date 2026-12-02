@@ -196,8 +196,16 @@ def first_feed(state_root, date):
     if first.get('status') != 'DONE' and (first.get('resume') or claimed):
         raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
     if first.get('status') == 'STOPPED' and first.get('stage') in {'prepare', 'method_preflight'} and 'upload' not in first:
+        preparation = first.get('preparation') or {}
+        if first.get('source_route') == formal_reader.MAC_LOCAL:
+            if (preparation.get('pointer') or {}).get('late_first_allowed') is not True:
+                raise ValueError('FIRST_FEED_PREPARE_REQUIRES_READBACK')
+            return preparation.get('episode'), None
         return None, None
     if first.get('status') == 'RETRYABLE' and retryable_usage_limit(first.get('upload', {})):
+        preparation = first.get('preparation') or {}
+        if first.get('source_route') == formal_reader.MAC_LOCAL:
+            return preparation['episode'], None
         return None, None
     if first.get('status') != 'DONE':
         raise ValueError('FIRST_FEED_UPLOAD_UNKNOWN_REQUIRES_READBACK')
@@ -739,7 +747,7 @@ def verify_upload_receipt(ready, delivered):
     return delivered
 
 
-def execute_slot(now, state_root, prepare, upload):
+def execute_slot(now, state_root, prepare, upload, *, source_route=None):
     """Persist the slot intent before any uploader can mutate Drive."""
     skipped = no_slot_receipt(now)
     if skipped is not None:
@@ -757,6 +765,8 @@ def execute_slot(now, state_root, prepare, upload):
     number = feed_number_for(now)
     key = f'{date}-{kind}' if kind == 'wed' else f'{date}-{kind}-{number}'
     identity = {'date': date, 'slot': kind, **({'feed_number': number} if kind == 'fri' else {})}
+    if source_route is not None:
+        identity['source_route'] = source_route
     def preparation():
         if kind == 'wed':
             return prepare(date, kind)
@@ -766,9 +776,10 @@ def execute_slot(now, state_root, prepare, upload):
         if number == 1:
             return prepare(date, kind, feed_number=1)
         episode, manifest = first_feed(state_root, date)
-        if episode is None:
+        if manifest is None:
             identity.update(feed_number=1, fallback_first=True)
-            return prepare(date, kind, feed_number=1, attempt_key=key + '-first')
+            return prepare(date, kind, feed_number=1, attempt_key=key + '-first',
+                           **({'expected_episode': episode} if episode else {}))
         result = prepare(date, kind, feed_number=2, previous_manifest=manifest, expected_episode=episode)
         if result.get('episode') != episode:
             raise ValueError('SECOND_FEED_EPISODE_CHANGED')
@@ -888,7 +899,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
         return save({'status': 'DONE', **identity, 'preparation': ready, 'upload': delivered})
     except Exception as error:
         return save({'status': 'STOPPED', **identity, 'stage': stage,
-                     'reason': f'{type(error).__name__}: {error}', 'preparation': ready})
+                     'reason': feed_status.redact(f'{type(error).__name__}: {error}'), 'preparation': ready})
 
 
 def execute_once(state_root, key, identity, prepare, upload):
@@ -907,6 +918,138 @@ def execute_once(state_root, key, identity, prepare, upload):
         history = feed_status.FeedStatus(root, date=identity.get('date') or datetime.datetime.now(TAIPEI).date().isoformat(),
                                         slot=identity.get('slot'), episode=identity.get('episode'))
         return run_preparation(identity, prepare, upload, lambda value: save_intent(state_file, value), history)
+
+
+def failure_notice_plan(key, state):
+    match = re.fullmatch(r'([0-9]{4}-[0-9]{2}-[0-9]{2})-(wed|fri)(?:-([12]))?', key)
+    if not match:
+        raise ValueError('FAILURE_NOTICE_SLOT_INVALID')
+    date, slot, window = match.groups()
+    local_date = datetime.date.fromisoformat(date)
+    scheduled = '18:40' if window == '2' else '15:35'
+    number = 1 if state.get('fallback_first') is True else int(window or 1)
+    if bool(window) != (slot == 'fri') or local_date.isoformat() != date or local_date.weekday() != {'wed': 2, 'fri': 4}[slot] \
+            or state.get('date') != date or state.get('slot') != slot or state.get('feed_number', 1) != number:
+        raise ValueError('FAILURE_NOTICE_SLOT_INVALID')
+    if state.get('status') not in {'STOPPED', 'RETRYABLE', 'UPLOAD_INTENT_UNKNOWN'}:
+        return None
+    preparation = state.get('preparation') or {}
+    episode = preparation.get('episode')
+    if not isinstance(episode, str) or not re.fullmatch(r'ep[1-9][0-9]*', episode):
+        episode = None
+    stage = state.get('stage')
+    if stage == 'upload':
+        clear = retryable_usage_limit(state.get('upload', {}))
+        outcome = 'PROVED_NONE' if clear else 'UNKNOWN'
+        reason = 'USAGE_LIMIT_BEFORE_UPLOAD' if clear else 'UPLOAD_RESULT_UNKNOWN_READBACK_REQUIRED'
+    elif stage in {'prepare', 'method_preflight'} and 'upload' not in state:
+        outcome = 'NOT_STARTED'
+        witness = preparation.get('pointer') or {}
+        detail = witness.get('failure_reason') if witness.get('episode') == episode else None
+        reason = ('METHOD_PREFLIGHT_STOPPED' if stage == 'method_preflight' else 'PREPARATION_STOPPED')
+        if stage == 'method_preflight':
+            code = (state.get('reason') or '').partition(': ')[2]
+            if re.fullmatch(r'(?:METHOD_[A-Z_]+|MANIFEST_CHANGED_BEFORE_METHOD_CHECK|SECOND_FEED_[A-Z_]+|BOUNDED_RPC_METADATA_DEADLINE|RPC_ERROR_CODE_[45]\d{2})', code):
+                reason = code
+        if isinstance(detail, str) and re.fullmatch(r'[A-Z][A-Z0-9_]{3,95}(?:: [^/\r\n][^\r\n]{0,399})?', detail):
+            reason = feed_status.redact(detail)
+    else:
+        return None
+    return {'schema': 'drive-feed-failure/v1', 'key': key, 'episode': episode, 'air_date': date,
+            'slot': slot, 'scheduled_taipei': scheduled, 'feed_number': number, 'stage': stage,
+            'status': state['status'], 'reason': reason, 'feed_write_outcome': outcome,
+            'feed_readback_required': outcome == 'UNKNOWN'}
+
+
+def publish_failure_notice(state_root, key, *, reader=None):
+    """At most one create for this slot; reconcile by metadata and exact raw bytes."""
+    if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}-(?:wed|fri-[12])', key):
+        raise ValueError('FAILURE_NOTICE_SLOT_INVALID')
+    root = Path(state_root)
+    with writer_lock(root, key) as acquired:
+        if not acquired:
+            return {'status': 'FAILURE_NOTICE_BUSY', 'key': key}
+        state_path = root / (key + '.json')
+        if not state_path.is_file() or state_path.is_symlink():
+            raise ValueError('FAILURE_NOTICE_STATE_MISSING')
+        plan = failure_notice_plan(key, json.loads(state_path.read_bytes()))
+        if plan is None:
+            return None
+        work = root / 'failure-notices' / key
+        plan_path, claim, confirmed = (work / name for name in ('plan.json', 'dispatch.json', 'readback.json'))
+        if any(p.is_symlink() for p in (root, work.parent, work, plan_path, claim, confirmed)):
+            raise ValueError('FAILURE_NOTICE_UNSAFE_PATH')
+        work.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if not plan_path.exists():
+            create_prepare_claim(plan_path, plan)
+        raw = plan_path.read_bytes()
+        if json.loads(raw) != plan:
+            return {'status': 'FAILURE_NOTICE_PLAN_CONFLICT', 'key': key}
+        if not plan['episode']:
+            return {'status': 'FAILURE_NOTICE_LOCAL_ONLY_EPISODE_UNVERIFIED', 'key': key}
+        name = f"FEED-FAILURE-{plan['episode'].upper()}-{key}.json"
+        binding = {'key': key, 'file_name': name, 'sha256': hashlib.sha256(raw).hexdigest()}
+        if confirmed.exists():
+            saved = json.loads(confirmed.read_bytes())
+            if any(saved.get(k) != v for k, v in binding.items()):
+                raise ValueError('FAILURE_NOTICE_READBACK_PIN_MISMATCH')
+            return {**saved, 'status': 'FAILURE_NOTICE_ALREADY_CONFIRMED'}
+        if claim.exists() and json.loads(claim.read_bytes()) != {**binding, 'status': 'REQUESTED_UNCONFIRMED'}:
+            raise ValueError('FAILURE_NOTICE_INTENT_PIN_MISMATCH')
+        drive = None
+        try:
+            drive = (reader or native_drive)()
+            def readback():
+                listing = drive.listing(INBOX_FOLDER)
+                if listing.get('completeness') not in {'declared_complete', 'below_top_k_no_flags'} \
+                        or listing.get('next_page_token'):
+                    raise ValueError('FAILURE_NOTICE_LISTING_INCOMPLETE')
+                rows = [r for r in listing['files']
+                        if r.get('name', r.get('title')) == name]
+                if len(rows) > 1:
+                    raise ValueError('FAILURE_NOTICE_DUPLICATE_NAME')
+                if not rows:
+                    return None
+                ident = rows[0]['id']
+                if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident):
+                    raise ValueError('FAILURE_NOTICE_DRIVE_ID_INVALID')
+                meta = drive.metadata(ident)
+                if meta.get('id') != ident or meta.get('parent_ids') != [INBOX_FOLDER] \
+                        or meta.get('name', meta.get('title')) != name or meta.get('mime_type') != 'application/json' \
+                        or drive.raw(meta) != raw:
+                    raise ValueError('FAILURE_NOTICE_READBACK_CONFLICT')
+                return ident
+            ident = readback()
+            if ident is None:
+                if claim.exists():
+                    return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND'}
+                create_prepare_claim(claim, {**binding, 'status': 'REQUESTED_UNCONFIRMED'})
+                # Same existing Apps interface as the native transcript adapter. No
+                # model turn, updates, replacements, packet or test-folder writes.
+                reply = drive.client.rpc('mcpServer/tool/call', {'threadId': drive.client.thread_id,
+                    'server': 'codex_apps', 'tool': 'google_drive.upload_file', 'arguments': {
+                        'file_uri': str(plan_path.resolve()), 'mime_type': 'application/json',
+                        'file_name': name, 'parent_folder_id': INBOX_FOLDER}}, timeout=90)
+                value = reply.get('result', reply)
+                expected = (value.get('structuredContent') or {}).get('id')
+                if value.get('isError') or not isinstance(expected, str) or not expected:
+                    return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND'}
+                ident = readback()
+                if ident != expected:
+                    return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND'}
+            result = {**binding, 'status': 'FAILURE_NOTICE_CONFIRMED', 'drive_id': ident}
+            create_prepare_claim(confirmed, result)
+            return result
+        except (OSError, ValueError, TypeError, AttributeError, RuntimeError, KeyError, subprocess.SubprocessError) as error:
+            # Provider payloads can include auth details; keep only the stage and exception class.
+            return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND' if claim.exists()
+                    else 'FAILURE_NOTICE_READ_BEFORE_CREATE_FAILED', 'error_type': type(error).__name__}
+        finally:
+            if drive is not None:
+                try:
+                    drive.close()
+                except (OSError, subprocess.SubprocessError):
+                    pass
 
 
 def pinned_bytes(binding, limit=4 * 1024 * 1024):
@@ -1527,7 +1670,7 @@ operation=update_or_create_unique、publish_last=false 的該列：完整列舉�
             env['MODEL_LAUNCHER'] = str(launcher)
             env['MODEL_BRIEF'] = str(brief)
             result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=5400)
-            output = result.stdout + result.stderr
+            output = feed_status.redact(result.stdout + result.stderr)
             (attempt_dir / 'launcher.log').write_text(output)
             if receipt.exists():
                 delivered = json.loads(receipt.read_text())
@@ -1552,7 +1695,17 @@ operation=update_or_create_unique、publish_last=false 的該列：完整列舉�
                                 args.resume_prepare_request, args.resume_prepare_request_sha256, upload)
     else:
         result = (execute_replay(now, args.state_root, replay, upload) if replay else
-                  execute_slot(now, args.state_root, prepare, upload))
+                  execute_slot(now, args.state_root, prepare, upload,
+                               source_route=formal_reader.MAC_LOCAL if mac_local else None))
+    if mac_local and not replay and not args.resume_prepare_key and result['status'] in {'STOPPED', 'ALREADY_STOPPED', 'RETRYABLE'}:
+        date, kind = slot
+        key = f'{date}-{kind}' + (f'-{feed_number_for(now)}' if kind == 'fri' else '')
+        try:
+            notice = publish_failure_notice(args.state_root, key)
+        except (OSError, TypeError, ValueError, KeyError, subprocess.SubprocessError) as error:
+            notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': type(error).__name__}
+        if notice is not None:
+            print(json.dumps(notice, ensure_ascii=False), file=sys.stderr)
     alert_friday_stop(result)
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3

@@ -9,6 +9,52 @@ status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file_
 feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.exec_module(feed_status)
 
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+MAC_LOCAL = 'mac-local/v1'
+MAC_TEMPORARY_IO = {'LOCAL_SOURCE_IO_' + code for code in ('EAGAIN', 'EBUSY', 'ESTALE', 'ETIMEDOUT')}
+
+
+def mac_read_failure(snapshot, date, slot, expected):
+    """Only the isolated, closed local-read envelope can authorize a retry."""
+    def bounded_object(path):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError('MAC_FAILURE_WITNESS_PATH')
+        with path.open('rb') as source:
+            raw = source.read(16 * 1024 + 1)
+        if len(raw) > 16 * 1024:
+            raise ValueError('MAC_FAILURE_WITNESS_CAPACITY')
+        return json.loads(raw)
+    if snapshot.exists() or snapshot.is_symlink():
+        return None
+    try:
+        row = bounded_object(snapshot.with_name(snapshot.stem + '-error.json'))
+        stage = row['stage']
+        if not re.fullmatch(r'(?:plan|batch-[1-9][0-9]*|verify)', stage):
+            return None
+        output = snapshot.with_name(snapshot.stem + '-' + stage + '.json')
+        transport = snapshot.with_name(snapshot.stem + '-' + stage + '-transport.json')
+        if row['isolated_output'] != str(output) or row['isolated_transport'] != str(transport):
+            return None
+        witness = bounded_object(transport)
+        proof = {'source_route': MAC_LOCAL, 'closedObserved': True, 'exitCode': 1,
+                 'models': 0, 'external_mutations': 0}
+        if any(type(fact.get(k)) is not type(v) or fact[k] != v for fact in (row, witness) for k, v in proof.items()):
+            return None
+        reason, episode = row['reason'], row['episode']
+        if bounded_object(output) != {'reason': reason, 'episode': episode} \
+                or row['air_date'] != date or row['slot'] != slot \
+                or not re.fullmatch(r'[A-Z][A-Z0-9_]{3,95}(?:: [^\r\n]{1,400})?', reason) \
+                or episode is not None and not re.fullmatch(r'ep[1-9][0-9]*', episode):
+            return None
+        if expected != 'auto' and episode not in (None, expected):
+            return ('PINNED_EPISODE_CHANGED', None, False)
+        retry = (row.get('temporary') is True and reason in MAC_TEMPORARY_IO
+                 or stage == 'plan' and reason == 'REGISTRY_TARGET_MISSING' and episode is None
+                 or reason.startswith('SOURCE_CHANGED_DURING_READ: ')
+                 or stage != 'plan' and episode is not None and reason ==
+                     f'SOURCE_ABSENT_ANCHOR_CHANGED: {episode}/cowork/brief.research.json')
+        return reason, episode, retry
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
 
 
 def collector_error(snapshot, wrapper_output):
@@ -99,10 +145,12 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     last = {}
     pinned_episode = None
     last_snapshot = None
+    local_reason = None
 
     def save_stop(stopped):
         stopped.update(air_date=args.air_date, slot=args.slot,
-                       date_label=start_at.strftime('%Y-%m-%d(%a)'), feed_number=args.feed_number)
+                       date_label=start_at.strftime('%Y-%m-%d(%a)'), feed_number=args.feed_number,
+                       episode=pinned_episode, models=0, external_mutations=0)
         raw = (json.dumps(stopped, indent=2) + '\n').encode()
         (run / 'stopped.json').write_bytes(raw)
         # The first terminal result is immutable across all later UTC run directories.
@@ -116,7 +164,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         finally: os.close(directory)
 
     def attempt(number, final):
-        nonlocal pinned_episode, last_snapshot
+        nonlocal pinned_episode, last_snapshot, local_reason
         snapshot = run / f'{number:02d}-snapshot.json'
         reuse_snapshot = now() >= deadline
         if reuse_snapshot:
@@ -184,6 +232,19 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 attempt_id=intent['attempt_id'])
             if result.returncode != 0:
                 if index == 0:
+                    if args.mac_local:
+                        failure = mac_read_failure(snapshot, args.air_date, args.slot, pinned_episode or args.episode)
+                        local_reason, episode, retry = failure or ('LOCAL_SOURCE_RESULT_UNPROVED', None, False)
+                        if episode is not None:
+                            pinned_episode = history.episode = episode
+                        if retry:
+                            # Never promote a snapshot from before an observed
+                            # source failure at cutoff; require another stable read.
+                            last_snapshot = None
+                            last.update(status='WAITING_SOURCE_STABLE', source_gap=local_reason)
+                            print(json.dumps({'attempt': number, **last}), flush=True)
+                            return None
+                        raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
                     gap = f'REGISTRY_TARGET_MISSING: {args.air_date} {args.slot}; waiting for upstream episode initialization'
                     # The existing Node reader wraps a remote ValueError as exit 1.
                     # Recover only that named error from its isolated, closed plan-failure witness;
@@ -223,7 +284,9 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     print(json.dumps({'attempt': number, **last}), flush=True)
                     return None
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
-            if index == 0: last_snapshot = snapshot
+            if index == 0:
+                last_snapshot = snapshot
+                local_reason = None
         manifest = output / 'upload-manifest.json'
         value = json.loads(manifest.read_text())
         if (value.get('episode') != pinned_episode or value.get('dryrun') or not value.get('ready')
@@ -242,14 +305,20 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     try:
         result = wait_until_ready(attempt, start=start, deadline=deadline, now=now, sleep=sleep)
     except (Exception, SystemExit) as error:
-        stopped = {**last, 'status': 'STOPPED', 'reason': str(error), 'run': str(run),
-                   'episode': pinned_episode, 'air_date': args.air_date, 'slot': args.slot,
-                   'date_label': start_at.strftime('%Y-%m-%d(%a)'), 'models': 0, 'external_mutations': 0}
+        stopped = {**last, 'status': 'STOPPED', 'reason': feed_status.redact(str(error)), 'run': str(run)}
+        if args.mac_local:
+            reason = local_reason or ('PACKET_OR_COLLECTION_COMMAND_TIMEOUT'
+                    if str(error) == 'READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY' else 'PACKET_OR_COLLECTION_REJECTED')
+            stopped.update(reason=reason, failure_reason=reason, late_first_allowed=False)
         save_stop(stopped)
         print(json.dumps(stopped), flush=True)
         raise
     if result is None:
         stopped = {**last, 'status': 'STOPPED', 'reason': cutoff_time[:5] + ' Taipei cutoff; no research originals', 'run': str(run)}
+        if args.mac_local:
+            reason = local_reason or ('SOURCE_ORIGINALS_MISSING_AT_CUTOFF' if last_snapshot else 'SOURCE_WINDOW_MISSED')
+            stopped.update(reason=cutoff_time[:5] + ' Taipei cutoff; ' + reason, failure_reason=reason,
+                           late_first_allowed=bool(local_reason or last_snapshot))
         save_stop(stopped)
         print(json.dumps(stopped), flush=True)
         return 3

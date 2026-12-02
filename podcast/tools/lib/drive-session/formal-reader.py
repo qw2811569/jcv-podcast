@@ -263,8 +263,11 @@ def collect(request, *, mac_local=False, on_episode=None):
         raise ValueError('ACTIVE_EPISODE_MISMATCH')
     if entry['air_date'] != request['air_date'] or entry['slot_type'] != request['slot']:
         raise ValueError('REGISTRY_DATE_OR_SLOT_MISMATCH')
-    if mac_local and entry.get('status') != 'in_production':
-        raise ValueError('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
+    if mac_local:
+        if entry.get('status') != 'in_production':
+            raise ValueError('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
+        if type(entry.get('episode')) is not int or entry['episode'] != int(episode[2:]):
+            raise ValueError('REGISTRY_EPISODE_NUMBER_MISMATCH')
     if on_episode is not None:
         on_episode(episode)
     # Reserve the research budget for bound core originals and selected transcripts first.

@@ -112,6 +112,11 @@ urllib.request.urlopen = forbidden
     negative('unqualified', request, 'DEVELOPMENT_HOST_REQUIRED', null)
     qualified = true
     fs.unlinkSync(path.join(formal, original))
+    const outside = path.join(dir, 'outside.json')
+    fs.writeFileSync(outside, '"not a source"')
+    fs.symlinkSync(outside, path.join(formal, original))
+    negative('linked-original', request, 'SOURCE_REQUIRED_SYMLINK: ' + original, 'ep78')
+    fs.unlinkSync(path.join(formal, original))
     const missing = path.join(dir, 'missing.json')
     collectFormal({ macLocal: true, target: missing, request, run })
     const incomplete = JSON.parse(fs.readFileSync(missing))

@@ -1,5 +1,6 @@
 // Keep plan/chunk/verify binding across both source transports. No credential reader here.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -61,6 +62,18 @@ export function assembleBatch(expected, result, buffers, identity) {
 export function collectFormal({ bridgeExec, macLocal = false, target, request, run = spawnSync, timeoutMs = COLLECTION_TIMEOUT_MS }) {
   if (Boolean(bridgeExec) === macLocal) throw Error('REQUIRE_EXACTLY_ONE_FORMAL_SOURCE_ROUTE')
   if (bridgeExec && run === spawnSync && process.platform === 'darwin') throw Error('LEGACY_CLOUD_FEED_DISABLED_ON_MAC')
+  if (macLocal && run === spawnSync) {
+    if (process.platform !== 'darwin') throw Error('FORMAL_MAC_ONLY')
+    const runtime = path.join(os.userInfo().homedir, 'app/jcv-podcast')
+    const physical = value => {
+      let parent = value
+      while (!fs.existsSync(parent)) parent = path.dirname(parent)
+      return path.resolve(fs.realpathSync(parent), path.relative(parent, value))
+    }
+    const out = physical(path.resolve(target))
+    const root = physical(runtime)
+    if (out === root || out.startsWith(root + path.sep)) throw Error('FORMAL_OUTPUT_INSIDE_RUNTIME')
+  }
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > COLLECTION_TIMEOUT_MS) throw Error('INVALID_COLLECTION_TIMEOUT')
   if (!target.endsWith('.json')) throw Error('OUTPUT_MUST_END_JSON')
   const stem = target.slice(0, -5)

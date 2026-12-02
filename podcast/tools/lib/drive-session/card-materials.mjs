@@ -17,7 +17,7 @@ export const FONT_FAMILIES = [
 export const MAC_LOCAL_SOURCE = 'mac-local/v1'
 export function isFormalIdentity(identity, macOnly = false) {
   if (identity?.kind === MAC_LOCAL_SOURCE) {
-    return /^[a-f0-9]{64}$/u.test(identity.host_uuid_sha256 ?? '')
+    return typeof identity.host_uuid_sha256 === 'string' && /^[a-f0-9]{64}$/u.test(identity.host_uuid_sha256)
       && typeof identity.root === 'string' && path.isAbsolute(identity.root)
       && path.normalize(identity.root) === identity.root && identity.root.endsWith('/app/jcv-podcast/podcast')
   }

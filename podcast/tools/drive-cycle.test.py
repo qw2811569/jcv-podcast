@@ -83,6 +83,148 @@ class DevelopmentHost(unittest.TestCase):
                             m.first_feed(tmp, '2026-11-27')
 
 
+class FailureNotice(unittest.TestCase):
+    key = '2026-12-04-fri-1'
+    first = datetime.datetime(2026, 12, 4, 15, 35, tzinfo=m.TAIPEI)
+    late = datetime.datetime(2026, 12, 4, 18, 40, tzinfo=m.TAIPEI)
+
+    def stopped(self, episode='ep78', retry=False):
+        reason = 'LOCAL_SOURCE_IO_EAGAIN' if retry else 'SOURCE_REFERENCE_BINDING_MISMATCH: ep78/source.json'
+        return {'status': 'STOPPED', 'episode': episode, 'reason': reason, 'pointer': {
+            'episode': episode, 'failure_reason': reason, 'late_first_allowed': retry}}
+
+    def test_mac_natural_controller_calls_local_reader_and_failure_notice(self):
+        class Clock(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 4, 7, 35, tzinfo=datetime.timezone.utc).astimezone(tz)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workspace = root/'workspace'
+            (workspace/'scripts/lib').mkdir(parents=True)
+            for f in ('scripts/launch-codex.sh', 'scripts/lib/provider-identity-from-output.mjs'):
+                (workspace/f).write_text('never run this fixture dependency')
+            pointer = {**self.stopped(), 'failure_reason': 'FORMAL_MAC_ROOT_MISSING', 'late_first_allowed': False}
+            def run(command, **_):
+                self.assertTrue(command[1].endswith('/wait-drive-session.py'))
+                self.assertIn('--mac-local', command)
+                self.assertNotIn('--bridge-exec', command)
+                self.assertEqual(command[command.index('--air-date')+1], '2026-12-04')
+                self.assertEqual(command[command.index('--feed-number')+1], '1')
+                return subprocess.CompletedProcess(command, 3, json.dumps(pointer), '')
+            with patch.object(m.datetime, 'datetime', Clock), \
+                    patch.object(m.platform, 'system', return_value='Darwin'), \
+                    patch.object(m, 'require_development_host'), patch.object(m, 'market_closure', return_value=None), \
+                    patch.object(m.roots, 'resolve_workspace_root', return_value=workspace), \
+                    patch.object(m, 'publish_failure_notice', return_value=None) as notice, \
+                    patch.object(m, 'alert_friday_stop'), patch.object(m.subprocess, 'run', side_effect=run):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(m.main(['--state-root', str(root/'state'), '--run-root', str(root/'runs')]), 3)
+            notice.assert_called_once_with(root/'state', self.key)
+            state = json.loads((root/'state'/f'{self.key}.json').read_bytes())
+            self.assertEqual((state['status'], state['source_route'], state['preparation']['episode']),
+                             ('STOPPED', 'mac-local/v1', 'ep78'))
+
+    def test_permanent_mac_source_stop_blocks_1840_but_a_proved_transient_stays_same_episode(self):
+        for retry in (False, True):
+            with self.subTest(retry=retry), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                m.execute_slot(self.first, root, lambda *a, **k: self.stopped(retry=retry), self.fail,
+                               source_route=m.formal_reader.MAC_LOCAL)
+                calls = []
+                result = m.execute_slot(self.late, root, lambda *a, **k: calls.append(k) or self.stopped(), self.fail,
+                                        source_route=m.formal_reader.MAC_LOCAL)
+                if retry:
+                    self.assertEqual(calls, [{'feed_number': 1, 'attempt_key': '2026-12-04-fri-2-first',
+                                              'expected_episode': 'ep78'}])
+                    self.assertEqual(result['feed_number'], 1)
+                else:
+                    self.assertEqual(calls, [])
+                    self.assertIn('FIRST_FEED_PREPARE_REQUIRES_READBACK', result['reason'])
+
+    def test_failure_notice_only_creates_once_and_recovers_unknown_notice_via_readback(self):
+        for result_after_write in (False, True):
+            with self.subTest(result_after_write=result_after_write), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                stopped = m.execute_slot(self.first, root, lambda *a, **k: self.stopped(), self.fail,
+                                         source_route=m.formal_reader.MAC_LOCAL)
+                self.assertEqual(stopped['status'], 'STOPPED')
+                key, calls, visible = self.key, [], {}
+                test = self
+                class FixtureDrive:
+                    thread_id = 'fixture'
+                    def __init__(self):
+                        self.client = self
+                    def listing(self, folder):
+                        test.assertEqual(folder, m.INBOX_FOLDER)
+                        return {'completeness': 'below_top_k_no_flags', 'files': list(visible.values())}
+                    def metadata(self, ident):
+                        return visible[ident]
+                    def raw(self, meta):
+                        return meta['raw']
+                    def rpc(self, method, params, timeout):
+                        test.assertEqual((method, params['server'], params['tool'], timeout),
+                                         ('mcpServer/tool/call', 'codex_apps', 'google_drive.upload_file', 90))
+                        args = params['arguments']
+                        test.assertEqual(args['parent_folder_id'], m.INBOX_FOLDER)
+                        test.assertEqual(args['file_name'], 'FEED-FAILURE-EP78-2026-12-04-fri-1.json')
+                        claim = root/'failure-notices'/key/'dispatch.json'
+                        test.assertEqual(json.loads(claim.read_bytes())['status'], 'REQUESTED_UNCONFIRMED')
+                        test.assertEqual(args['mime_type'], 'application/json')
+                        raw = Path(args['file_uri']).read_bytes()
+                        calls.append(raw)
+                        if result_after_write:
+                            visible['fixture-id'] = {'id': 'fixture-id', 'title': args['file_name'], 'raw': raw,
+                                'parent_ids': [m.INBOX_FOLDER], 'mime_type': 'application/json'}
+                        raise TimeoutError('provider payload should not be recorded')
+                    def close(self): pass
+                original_state = (root/(key+'.json')).read_bytes()
+                first = m.publish_failure_notice(root, key, reader=FixtureDrive)
+                second = m.publish_failure_notice(root, key, reader=FixtureDrive)
+                third = m.publish_failure_notice(root, key, reader=FixtureDrive)
+                self.assertEqual(first['status'], 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND')
+                self.assertEqual(second['status'], 'FAILURE_NOTICE_CONFIRMED' if result_after_write else first['status'])
+                self.assertEqual(third['status'], 'FAILURE_NOTICE_ALREADY_CONFIRMED' if result_after_write else first['status'])
+                self.assertEqual(len(calls), 1)
+                msg = json.loads(calls[0])
+                self.assertEqual((msg['episode'], msg['scheduled_taipei'], msg['feed_write_outcome']),
+                                 ('ep78', '15:35', 'NOT_STARTED'))
+                self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', msg['reason'])
+                self.assertNotIn(b'provider payload', calls[0])
+                self.assertEqual((root/(key+'.json')).read_bytes(), original_state)
+
+    def test_unknown_feed_never_reuploads_and_notice_remains_an_explicit_readback_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ready = {'status': 'READY', 'episode': 'ep78'}
+            called = []
+            def upload(_):
+                called.append('upload')
+                saved = json.loads((root/(self.key+'.json')).read_bytes())
+                self.assertEqual(saved['status'], 'UPLOAD_INTENT_UNKNOWN')
+                raise TimeoutError('provider timeout')
+            with patch.object(m, 'preflight_upload', return_value=ready):
+                state = m.execute_slot(self.first, root, lambda *a, **k: ready, upload, source_route=m.formal_reader.MAC_LOCAL)
+                again = m.execute_slot(self.first, root, self.fail, self.fail)
+                later = m.execute_slot(self.late, root, self.fail, self.fail)
+            self.assertEqual(called, ['upload'])
+            self.assertEqual((state['status'], again['status'], later['status']), ('STOPPED', 'ALREADY_STOPPED', 'STOPPED'))
+            self.assertIn('FIRST_FEED_UPLOAD_UNKNOWN_REQUIRES_READBACK', later['reason'])
+            planned = m.failure_notice_plan(self.key, state)
+            self.assertEqual((planned['episode'], planned['feed_write_outcome'], planned['feed_readback_required']),
+                             ('ep78', 'UNKNOWN', True))
+
+    def test_unverified_episode_is_local_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            m.execute_slot(self.first, root, lambda *a, **k: self.stopped(episode=None), self.fail,
+                           source_route=m.formal_reader.MAC_LOCAL)
+            receipt = m.publish_failure_notice(root, self.key, reader=self.fail)
+            self.assertEqual(receipt['status'], 'FAILURE_NOTICE_LOCAL_ONLY_EPISODE_UNVERIFIED')
+            plan = json.loads((root/'failure-notices'/self.key/'plan.json').read_bytes())
+            self.assertEqual((plan['key'], plan['episode'], plan['reason']), (self.key, None, self.stopped()['reason']))
+
+
 class RootMetadataEvents(unittest.TestCase):
     def setUp(self):
         helper_spec = importlib.util.spec_from_file_location('root_metadata_fixture',
