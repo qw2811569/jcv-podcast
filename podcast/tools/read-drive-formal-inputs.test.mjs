@@ -35,7 +35,7 @@ test('JP-7 Mac collector reads and rechecks the EP78 source without starting the
     write(formal, original, value)
     write(formal, 'ep78/cowork/brief.research.json', { episode: 'ep78', air_date: request.air_date,
       slot_type: 'fri', phase: 'research', required_inputs: [row(original, Buffer.from(JSON.stringify(value)))] })
-    let qualified = true
+    let qualified = true, failOnce = false
     const before = fs.readFileSync(path.join(formal, original))
     const commands = []
     const run = (bin, args, opts) => {
@@ -44,15 +44,24 @@ test('JP-7 Mac collector reads and rechecks the EP78 source without starting the
       commands.push(bin)
       // Inject OS responses only. All reads, validation and hashes hit the real fixture.
       const osResponses = `
-import pathlib, platform, pwd, subprocess, types, urllib.request
+import errno, os, pathlib, platform, pwd, stat, subprocess, types, urllib.request
 platform.system = lambda: "Darwin"
 pwd.getpwuid = lambda uid: types.SimpleNamespace(pw_dir=${JSON.stringify(home)})
 native_output = subprocess.check_output
 def fixture_output(command, **kwargs):
     if command[0] == "/usr/sbin/ioreg":
         return '"IOPlatformUUID" = "${qualified ? uuid : '01234567-89ab-4cde-8123-456789abcdee'}"'
+    if ${process.platform === 'linux' ? 'True' : 'False'} and command[0] == "/bin/ls":
+        # GNU ls lacks the Darwin ACL flag; use real fixture mode for this mock.
+        return stat.filemode(pathlib.Path(command[-1]).lstat().st_mode) + " fixture\\n"
     return native_output(command, **kwargs)
 subprocess.check_output = fixture_output
+native_open = os.open
+def fixture_open(file, flags, *args, **kwargs):
+    if ${failOnce ? 'True' : 'False'} and file == "research-news.json":
+        raise OSError(errno.EAGAIN, "fixture detail must not enter receipts")
+    return native_open(file, flags, *args, **kwargs)
+os.open = fixture_open
 def forbidden(*args, **kwargs):
     raise AssertionError("legacy cloud must not be contacted")
 urllib.request.urlopen = forbidden
@@ -103,8 +112,15 @@ urllib.request.urlopen = forbidden
       assert.equal(failure.episode, episode)
       assert.equal(failure.external_mutations, 0)
       assert.equal(fs.existsSync(out), false)
+      return failure
     }
     negative('wrong-day', { ...request, episode: 'ep78', air_date: '2026-11-27' }, 'REGISTRY_DATE_OR_SLOT_MISMATCH', null)
+    failOnce = true
+    const temporary = negative('temporary', request, 'LOCAL_SOURCE_IO_EAGAIN', 'ep78')
+    assert.equal(temporary.temporary, true)
+    assert.equal(temporary.closedObserved, true)
+    assert.ok(!JSON.stringify(temporary).includes('fixture detail'))
+    failOnce = false
     fs.writeFileSync(path.join(formal, original), '{}')
     negative('corrupt', request, 'SOURCE_REFERENCE_BINDING_MISMATCH: ' + original, 'ep78')
     fs.writeFileSync(path.join(formal, original), before)

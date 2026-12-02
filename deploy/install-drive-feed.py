@@ -78,7 +78,7 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
     if mac:
         channel = mac_channel_target(mac['home'], telegram_channel)
         if telegram_channel is None and not channel.is_file():
-            result['warning'] = 'MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED: Friday STOP will only be logged locally'
+            result['warning'] = 'MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED: Friday STOP Telegram delivery is disabled'
         name = 'jcv-podcast-drive-feed.plist'
         candidates = {name: launch_agent(destination, digest(sums), blobs[MAC_WRAPPER].decode(), **mac)}
     else:
