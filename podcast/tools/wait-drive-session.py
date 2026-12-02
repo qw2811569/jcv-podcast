@@ -61,7 +61,9 @@ def wait_until_ready(attempt, *, start, deadline, now=time.monotonic, sleep=time
 
 def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runner=subprocess.run):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--bridge-exec', type=Path, required=True)
+    route = parser.add_mutually_exclusive_group(required=True)
+    route.add_argument('--bridge-exec', type=Path)
+    route.add_argument('--mac-local', action='store_true')
     parser.add_argument('--root', type=Path, required=True, help='New UTC run directory beneath this local root')
     parser.add_argument('--method-root', type=Path, required=True)
     parser.add_argument('--episode', required=True)
@@ -121,12 +123,15 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             if last_snapshot is None: return None
             snapshot = last_snapshot
         output = run / f'{number:02d}-packet'
+        route_args = ['--mac-local'] if args.mac_local else ['--bridge-exec', str(args.bridge_exec.resolve())]
         commands = [
-            ['node', str(tools / 'read-drive-formal-inputs.mjs'), '--bridge-exec', str(args.bridge_exec.resolve()),
+            ['node', str(tools / 'read-drive-formal-inputs.mjs'), *route_args,
              '--out', str(snapshot), '--episode', pinned_episode or args.episode, '--air-date', args.air_date, '--slot', args.slot],
             ['node', str(tools / 'prepare-drive-session.mjs'), '--snapshot', str(snapshot), '--out', str(output),
              '--data-as-of', args.air_date, '--method-root', str(args.method_root.resolve()), '--feed-number', str(args.feed_number)],
         ]
+        if args.mac_local:
+            commands[1].append('--mac-local')
         if args.previous_manifest:
             commands[1] += ['--previous-manifest', str(args.previous_manifest.resolve())]
         for index, command in enumerate(commands):

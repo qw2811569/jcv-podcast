@@ -1,4 +1,4 @@
-// Transport stays in the already authorized Bridge operator. No credential reader here.
+// Keep plan/chunk/verify binding across both source transports. No credential reader here.
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { redactBridgeDiagnostic } from './lib/drive-session/bridge-local-config.mjs'
+import { isFormalIdentity, MAC_LOCAL_SOURCE } from './lib/drive-session/card-materials.mjs'
 
 export const CHUNK_BYTES = 2 * 1024 * 1024
 export const BATCH_BYTES = 12 * 1024 * 1024
@@ -57,7 +58,9 @@ export function assembleBatch(expected, result, buffers, identity) {
     raw.copy(value.raw, row.offset); value.offset += raw.length
   }
 }
-export function collectFormal({ bridgeExec, target, request, run = spawnSync, timeoutMs = COLLECTION_TIMEOUT_MS }) {
+export function collectFormal({ bridgeExec, macLocal = false, target, request, run = spawnSync, timeoutMs = COLLECTION_TIMEOUT_MS }) {
+  if (Boolean(bridgeExec) === macLocal) throw Error('REQUIRE_EXACTLY_ONE_FORMAL_SOURCE_ROUTE')
+  if (bridgeExec && run === spawnSync && process.platform === 'darwin') throw Error('LEGACY_CLOUD_FEED_DISABLED_ON_MAC')
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > COLLECTION_TIMEOUT_MS) throw Error('INVALID_COLLECTION_TIMEOUT')
   if (!target.endsWith('.json')) throw Error('OUTPUT_MUST_END_JSON')
   const stem = target.slice(0, -5)
@@ -65,9 +68,45 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
   fs.mkdirSync(path.dirname(target), { recursive: true })
   const started = Date.now()
   const reader = fs.readFileSync(new URL('./lib/drive-session/formal-reader.py', import.meta.url), 'utf8')
-  const publicationReader = fs.readFileSync(new URL('./lib/drive-session/ig-patrol-reader.py', import.meta.url), 'utf8')
+  const publicationReader = macLocal ? '' : fs.readFileSync(new URL('./lib/drive-session/ig-patrol-reader.py', import.meta.url), 'utf8')
   const receipts = []
   let absentBriefPath = null
+  let boundEpisode = null
+  const literal = value => JSON.stringify(JSON.stringify(value))
+  function local(label, payload) {
+    const output = stem + '-' + label
+    const remaining = timeoutMs - (Date.now() - started)
+    if (remaining <= 0) throw Error('SOURCE_COLLECTION_TIMEOUT')
+    const source = reader + '\nprint(json.dumps(mac_stage(' + JSON.stringify(label)
+      + ',json.loads(' + literal(payload) + ')),ensure_ascii=False))\n'
+    const result = run('python3', ['-I', '-'], {
+      input: source, encoding: 'utf8', timeout: Math.min(195000, remaining), maxBuffer: 18 * 1024 * 1024,
+    })
+    let envelope
+    if (result.status === 0) {
+      try { envelope = JSON.parse(result.stdout) } catch {}
+    }
+    const closed = Boolean(envelope?.data || envelope?.error)
+    const receipt = { source_route: MAC_LOCAL_SOURCE, closedObserved: closed,
+      exitCode: closed ? (envelope.error ? 1 : 0) : (Number.isInteger(result.status) && result.status !== 0 ? result.status : null),
+      sourceSha256: sha(source), models: 0, external_mutations: 0 }
+    fs.writeFileSync(output + '-transport.json', JSON.stringify(receipt) + '\n', { flag: 'wx', mode: 0o600 })
+    receipts.push(receipt)
+    if (!closed || envelope.error) {
+      const failure = envelope?.error ?? {}
+      const reason = typeof failure.reason === 'string' && /^[A-Z][A-Z0-9_]{3,95}(?:: [^\r\n]{1,400})?$/u.test(failure.reason)
+        ? redactBridgeDiagnostic(failure.reason) : (result.error?.code === 'ETIMEDOUT' ? 'LOCAL_SOURCE_PROCESS_TIMEOUT' : 'LOCAL_SOURCE_PROCESS_FAILED')
+      const episode = boundEpisode ?? (/^ep[1-9][0-9]*$/u.test(failure.episode ?? '') ? failure.episode : null)
+      const diagnostic = { ...receipt, stage: label, reason, episode,
+        air_date: request.air_date, slot: request.slot,
+        temporary: closed && failure.temporary === true,
+        isolated_output: output + '.json', isolated_transport: output + '-transport.json' }
+      fs.writeFileSync(output + '.json', JSON.stringify({ reason, episode }) + '\n', { flag: 'wx', mode: 0o600 })
+      fs.writeFileSync(stem + '-error.json', JSON.stringify(diagnostic) + '\n', { flag: 'wx', mode: 0o600 })
+      throw Error('FORMAL_READER_FAILED: ' + label + ': ' + reason)
+    }
+    return envelope.data
+  }
   function remote(label, code) {
     const source = stem + '-' + label + '.reader.py', output = stem + '-' + label
     fs.writeFileSync(source, reader + '\n' + publicationReader + '\n' + code + '\n', { flag: 'wx', mode: 0o600 })
@@ -113,8 +152,13 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
     if (fs.statSync(output + '.json').size > 18 * 1024 * 1024) throw Error('SOURCE_TRANSPORT_BYTES_LIMIT')
     return JSON.parse(fs.readFileSync(output + '.json'))
   }
-  const literal = value => JSON.stringify(JSON.stringify(value))
-  const plan = remote('plan', `print(json.dumps(transport_plan(add_ig_publication_bindings(collect(json.loads(${literal(request)})))),ensure_ascii=False))`)
+  const plan = macLocal ? local('plan', request) : remote('plan', `print(json.dumps(transport_plan(add_ig_publication_bindings(collect(json.loads(${literal(request)})))),ensure_ascii=False))`)
+  if (macLocal && (!isFormalIdentity(plan.identity, true) || plan.writes !== 0 || plan.models !== 0
+      || !/^ep[1-9][0-9]*$/u.test(plan.episode ?? '') || plan.active_episode !== plan.episode
+      || (request.episode !== 'auto' && plan.episode !== request.episode)
+      || plan.registry_entry?.air_date !== request.air_date || plan.registry_entry?.slot_type !== request.slot
+      || plan.registry_entry?.status !== 'in_production')) throw Error('FORMAL_LOCAL_PLAN_BINDING_MISMATCH')
+  boundEpisode = plan.episode
   const batches = chunkPlan(plan.files)
   const anchors = ['episode-registry.json', `${plan.episode}/cowork/brief.research.json`].map(name => {
     const row = plan.files.find(row => row.path === name)
@@ -127,11 +171,11 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
   })
   const buffers = new Map()
   for (const [index, rows] of batches.entries()) {
-    const result = remote(`batch-${index + 1}`, `print(json.dumps(read_source_batch(json.loads(${literal({ anchors, rows })})),ensure_ascii=False))`)
+    const result = macLocal ? local(`batch-${index + 1}`, { anchors, rows }) : remote(`batch-${index + 1}`, `print(json.dumps(read_source_batch(json.loads(${literal({ anchors, rows })})),ensure_ascii=False))`)
     assembleBatch(rows, result, buffers, plan.identity)
   }
   const rows = plan.files.map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 }))
-  const final = remote('verify', `print(json.dumps(read_source_batch(json.loads(${literal({ anchors, rows, verify_only: true })})),ensure_ascii=False))`)
+  const final = macLocal ? local('verify', { anchors, rows, verify_only: true }) : remote('verify', `print(json.dumps(read_source_batch(json.loads(${literal({ anchors, rows, verify_only: true })})),ensure_ascii=False))`)
   if (JSON.stringify(final.identity) !== JSON.stringify(plan.identity) || final.writes !== 0 || final.models !== 0
     || final.verify_only !== true || JSON.stringify(final.verified) !== JSON.stringify(rows.map(row => row.path))) throw Error('SOURCE_FINAL_VERIFICATION_MISMATCH')
   const snapshot = { ...plan, files: plan.files.map(row => {
@@ -140,6 +184,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
     return { ...row, base64: value.raw.toString('base64') }
   }) }
   const receipt = { closedObserved: true, exitCode: 0, method: 'pinned plan; bounded chunks; whole-file SHA before/after each batch and final verification',
+    ...(macLocal ? { source_route: MAC_LOCAL_SOURCE, identity: plan.identity } : {}),
     at: new Date().toISOString(), elapsed_seconds: (Date.now() - started) / 1000, batches: batches.length,
     chunk_bytes: CHUNK_BYTES, batch_bytes: BATCH_BYTES, writes: 0, models: 0, receipts }
   fs.writeFileSync(target, JSON.stringify(snapshot) + '\n', { flag: 'wx', mode: 0o600 })
@@ -148,12 +193,13 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: {
-    'bridge-exec': { type: 'string' }, out: { type: 'string' }, episode: { type: 'string', default: 'auto' },
+    'bridge-exec': { type: 'string' }, 'mac-local': { type: 'boolean', default: false },
+    out: { type: 'string' }, episode: { type: 'string', default: 'auto' },
     'air-date': { type: 'string' }, slot: { type: 'string' }, historical: { type: 'boolean', default: false },
     'timeout-ms': { type: 'string' },
   } })
-  if (!values['bridge-exec'] || !values.out || !/^\d{4}-\d{2}-\d{2}$/.test(values['air-date'] ?? '') || !['wed', 'fri'].includes(values.slot)) throw Error('Require --bridge-exec --out --air-date YYYY-MM-DD --slot wed|fri [--episode epN]')
-  console.log(JSON.stringify(collectFormal({ bridgeExec: values['bridge-exec'], target: path.resolve(values.out), timeoutMs: values['timeout-ms'] === undefined ? COLLECTION_TIMEOUT_MS : Number(values['timeout-ms']), request: {
+  if (!values.out || !/^\d{4}-\d{2}-\d{2}$/.test(values['air-date'] ?? '') || !['wed', 'fri'].includes(values.slot)) throw Error('Require --mac-local or --bridge-exec, with --out --air-date YYYY-MM-DD --slot wed|fri [--episode epN]')
+  console.log(JSON.stringify(collectFormal({ bridgeExec: values['bridge-exec'], macLocal: values['mac-local'], target: path.resolve(values.out), timeoutMs: values['timeout-ms'] === undefined ? COLLECTION_TIMEOUT_MS : Number(values['timeout-ms']), request: {
     episode: values.episode, air_date: values['air-date'], slot: values.slot, require_active: !values.historical,
   } })))
 }

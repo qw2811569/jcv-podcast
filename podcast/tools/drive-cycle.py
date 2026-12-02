@@ -13,13 +13,11 @@ import importlib.util
 import json
 import os
 import platform
-import stat
 import subprocess
 import re
 import time
 import tempfile
 import urllib.request
-import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,6 +29,8 @@ status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file_
 feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.exec_module(feed_status)
 refusal_spec = importlib.util.spec_from_file_location('codex_refusal', Path(__file__).parent/'lib/codex_refusal.py')
 refusal = importlib.util.module_from_spec(refusal_spec); refusal_spec.loader.exec_module(refusal)
+formal_spec = importlib.util.spec_from_file_location('formal_reader', Path(__file__).parent/'lib/drive-session/formal-reader.py')
+formal_reader = importlib.util.module_from_spec(formal_spec); formal_spec.loader.exec_module(formal_reader)
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
@@ -1302,41 +1302,7 @@ def verify_only(date, registry_path, source_root, expected_episode=None):
 
 def require_development_host():
     if platform.system() == 'Darwin':
-        config = Path.home() / '.config/jcv-podcast/dev-hosts.json'
-        try:
-            with os.fdopen(os.open(config, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as source:
-                info = os.fstat(source.fileno())
-                if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid():
-                    raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: requires an owned regular file, mode 0600')
-                listing = subprocess.check_output(['/bin/ls', '-ledb', str(config)], text=True, timeout=5, stderr=subprocess.DEVNULL)
-                if len(listing.splitlines()) != 1 or not listing.split() or '+' in listing.split()[0] or config.lstat() != info:
-                    raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: ACL or file changed')
-                raw = source.read(65537)
-            values = json.loads(raw) if len(raw) <= 65536 else None
-            if not isinstance(values, dict) or set(values) != {'mac_io_platform_uuids'} \
-                    or not isinstance(values['mac_io_platform_uuids'], list):
-                raise ValueError('DEV_HOST_ALLOWLIST_INVALID')
-            try:
-                allowed = {uuid.UUID(value) for value in values['mac_io_platform_uuids']
-                           if isinstance(value, str)}
-                if any(not isinstance(value, str) for value in values['mac_io_platform_uuids']):
-                    raise ValueError()
-            except ValueError:
-                raise ValueError('DEV_HOST_ALLOWLIST_INVALID') from None
-        except FileNotFoundError:
-            raise ValueError('DEVELOPMENT_HOST_REQUIRED: Mac allowlist missing') from None
-        except (OSError, subprocess.SubprocessError):
-            raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: cannot open regular config without following links') from None
-        except (json.JSONDecodeError, UnicodeError):
-            raise ValueError('DEV_HOST_ALLOWLIST_INVALID') from None
-        try:
-            raw = subprocess.check_output(['/usr/sbin/ioreg', '-rd1', '-c', 'IOPlatformExpertDevice'],
-                                          text=True, timeout=5, stderr=subprocess.DEVNULL)
-            matches = re.findall(r'^\s*"IOPlatformUUID"\s*=\s*"([0-9A-Fa-f-]+)"\s*$', raw, re.M)
-            if len(matches) != 1 or uuid.UUID(matches[0]) not in allowed:
-                raise ValueError()
-        except (OSError, subprocess.SubprocessError, ValueError):
-            raise ValueError('DEVELOPMENT_HOST_REQUIRED: Mac IOPlatformUUID absent, unreadable or not listed') from None
+        formal_reader.require_mac_host(Path.home())
         return
     expected = {'instance/name': 'jcv-code-dev', 'project/project-id': 'serious-courage-498515-g0'}
     for key, value in expected.items():
@@ -1461,13 +1427,14 @@ def main(argv=None):
         result = execute_slot(now, args.state_root, None, None)
         print(json.dumps(result, ensure_ascii=False))
         return 0
-    bridge = repo / 'podcast/tools/lib/drive-session/bridge-exec.mjs'
+    mac_local = platform.system() == 'Darwin'
+    bridge = None if mac_local else repo / 'podcast/tools/lib/drive-session/bridge-exec.mjs'
     template = repo / 'deploy/briefs/podcast-drive-feed.md'
     def dependencies():
         workspace = roots.resolve_workspace_root(repo/'podcast')
         launcher = workspace/'scripts/launch-codex.sh'
         adapter = workspace/'scripts/lib/provider-identity-from-output.mjs'
-        for required in (bridge, template, launcher, adapter):
+        for required in (template, launcher, adapter, *((bridge,) if bridge else ())):
             if not required.is_file():
                 raise SystemExit(f'FIXED_DEPENDENCY_MISSING: {required}')
         return workspace, launcher, adapter
@@ -1483,8 +1450,9 @@ def main(argv=None):
     def prepare(date, slot, feed_number=1, previous_manifest=None, expected_episode=None, attempt_key=None):
         run = args.run_root / (attempt_key or (f'{date}-{slot}' + (f'-{feed_number}' if slot == 'fri' else '')))
         run.mkdir(parents=True, exist_ok=True)
+        route_args = ['--mac-local'] if mac_local else ['--bridge-exec', str(bridge)]
         command = ['python3', str(repo / 'podcast/tools/wait-drive-session.py'),
-                   '--bridge-exec', str(bridge), '--root', str(run),
+                   *route_args, '--root', str(run),
                    '--method-root', str(repo / 'podcast'), '--episode', expected_episode or 'auto', '--air-date', date, '--slot', slot, '--feed-number', str(feed_number),
                    '--feed-status-root', str(args.state_root)]
         if attempt_key:

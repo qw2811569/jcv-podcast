@@ -7,9 +7,138 @@ import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { chunkPlan, assembleBatch, collectFormal, CHUNK_BYTES, BATCH_BYTES } from './read-drive-formal-inputs.mjs'
+import { buildSession, INBOX, PACKET_ID } from './prepare-drive-session.mjs'
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const identity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319', 'project/project-id': 'jcv-dev-joyce-20260605' }
 const row = (path, raw) => ({ path, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+
+test('JP-7 Mac collector reads and rechecks the EP78 source without starting the Bridge', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp7-mac-'))
+  try {
+    const home = path.join(dir, 'home'), formal = path.join(home, 'app/jcv-podcast/podcast')
+    const config = path.join(home, '.config/jcv-podcast/dev-hosts.json')
+    const uuid = '01234567-89ab-4cde-8123-456789abcdef'
+    const request = { episode: 'auto', slot: 'fri', air_date: '2026-12-04', require_active: true }
+    const entry = { episode: 78, air_date: request.air_date, slot_type: 'fri', status: 'in_production' }
+    function write(base, relative, value, mode = 0o600) {
+      const dest = path.join(base, relative)
+      fs.mkdirSync(path.dirname(dest), { recursive: true, mode: 0o700 })
+      fs.writeFileSync(dest, JSON.stringify(value), { mode })
+    }
+    write(home, '.config/jcv-podcast/dev-hosts.json', { mac_io_platform_uuids: [uuid] })
+    write(formal, 'episode-registry.json', { active_episode: 'ep78', episodes: {
+      ep78: entry, ep76: { episode: 76, air_date: '2026-11-27', slot_type: 'fri', status: 'published' },
+    } })
+    write(formal, 'ep76/published-calls.json', { episode: 'ep76', source: 'owner-ruled-card', verdict_source: 'recorded' })
+    const original = 'ep78/editorial-intake-sources/research/research-news.json'
+    const value = { episode: 'ep78', as_of_date: request.air_date, synthetic: true }
+    write(formal, original, value)
+    write(formal, 'ep78/cowork/brief.research.json', { episode: 'ep78', air_date: request.air_date,
+      slot_type: 'fri', phase: 'research', required_inputs: [row(original, Buffer.from(JSON.stringify(value)))] })
+    let qualified = true
+    const before = fs.readFileSync(path.join(formal, original))
+    const commands = []
+    const run = (bin, args, opts) => {
+      assert.equal(bin, 'python3')
+      assert.deepEqual(args, ['-I', '-'])
+      commands.push(bin)
+      // Inject OS responses only. All reads, validation and hashes hit the real fixture.
+      const osResponses = `
+import pathlib, platform, pwd, subprocess, types, urllib.request
+platform.system = lambda: "Darwin"
+pwd.getpwuid = lambda uid: types.SimpleNamespace(pw_dir=${JSON.stringify(home)})
+native_output = subprocess.check_output
+def fixture_output(command, **kwargs):
+    if command[0] == "/usr/sbin/ioreg":
+        return '"IOPlatformUUID" = "${qualified ? uuid : '01234567-89ab-4cde-8123-456789abcdee'}"'
+    return native_output(command, **kwargs)
+subprocess.check_output = fixture_output
+def forbidden(*args, **kwargs):
+    raise AssertionError("legacy cloud must not be contacted")
+urllib.request.urlopen = forbidden
+`
+      return spawnSync(bin, args, { ...opts, input: osResponses + opts.input })
+    }
+    const target = path.join(dir, 'snapshot.json')
+    const collected = collectFormal({ macLocal: true, target, request, run })
+    const snapshot = JSON.parse(fs.readFileSync(target))
+    assert.equal(collected.status, 'READ_ONLY_COLLECTED')
+    assert.equal(snapshot.episode, 'ep78')
+    assert.equal(snapshot.identity.kind, 'mac-local/v1')
+    assert.equal(snapshot.identity.root, formal)
+    assert.deepEqual(snapshot.files.find(x => x.path === original).sha256, sha(before))
+    assert.deepEqual(fs.readFileSync(path.join(formal, original)), before)
+    assert.deepEqual(commands, ['python3', 'python3', 'python3'])
+    assert.equal(collected.models, 0)
+    assert.equal(collected.writes, 0)
+    const out = path.join(dir, 'packet'), options = { macLocal: true, dataAsOf: request.air_date }
+    const result = buildSession({ ...options, snapshot, out })
+    assert.equal(result.core_ready, true)
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    const last = manifest.files.at(-1), packet = fs.readFileSync(last.local_path)
+    const start = manifest.files.find(row => row.file_name === 'START-HERE-EP78.md')
+    assert.equal(last.file_id, PACKET_ID)
+    assert.equal(last.folder_id, INBOX)
+    assert.equal(last.operation, 'update')
+    assert.equal(last.publish_last, true)
+    assert.ok(start && start.folder_id === INBOX && !start.publish_last)
+    const note = fs.readFileSync(start.local_path, 'utf8')
+    assert.match(note, /# EP78 原料/u)
+    assert.match(note, /資料截至 2026-12-04\(Fri\)/u)
+    assert.match(note, /來源 mac-local\/v1/u)
+    assert.deepEqual(JSON.parse(packet), { episode: 'ep78', air_date: '2026-12-04', slot: 'fri',
+      data_as_of: '2026-12-04', phase: 'writing', feed_number: 1 })
+    assert.throws(() => buildSession({ ...options, snapshot, out }), /OUTPUT_EXISTS_USE_NEW_ATTEMPT/u)
+    assert.equal(sha(fs.readFileSync(last.local_path)), sha(packet))
+    assert.equal(fs.readFileSync(start.local_path, 'utf8'), note)
+    assert.throws(() => buildSession({ ...options, snapshot: { ...snapshot, identity }, out: path.join(dir, 'cloud-packet') }),
+      /CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED/u)
+    t.diagnostic('SSD fixture · ' + JSON.stringify(JSON.parse(packet)))
+    t.diagnostic(note.split('\n').slice(0, 3).join(' ').trim() + ' · SHA256 ' + sha(note))
+    const negative = (label, req, code, episode) => {
+      const out = path.join(dir, label + '.json')
+      assert.throws(() => collectFormal({ macLocal: true, target: out, request: req, run }), /FORMAL_READER_FAILED/u)
+      const failure = JSON.parse(fs.readFileSync(path.join(dir, label + '-error.json')))
+      assert.equal(failure.reason, code)
+      assert.equal(failure.episode, episode)
+      assert.equal(failure.external_mutations, 0)
+      assert.equal(fs.existsSync(out), false)
+    }
+    negative('wrong-day', { ...request, episode: 'ep78', air_date: '2026-11-27' }, 'REGISTRY_DATE_OR_SLOT_MISMATCH', null)
+    fs.writeFileSync(path.join(formal, original), '{}')
+    negative('corrupt', request, 'SOURCE_REFERENCE_BINDING_MISMATCH: ' + original, 'ep78')
+    fs.writeFileSync(path.join(formal, original), before)
+    qualified = false
+    negative('unqualified', request, 'DEVELOPMENT_HOST_REQUIRED', null)
+    qualified = true
+    fs.unlinkSync(path.join(formal, original))
+    const missing = path.join(dir, 'missing.json')
+    collectFormal({ macLocal: true, target: missing, request, run })
+    const incomplete = JSON.parse(fs.readFileSync(missing))
+    assert.ok(incomplete.gaps.includes(original + ':missing'))
+    const missingResult = buildSession({ ...options, snapshot: incomplete, out: path.join(dir, 'incomplete') })
+    assert.equal(missingResult.status, 'NOT_READY')
+    assert.equal(missingResult.manifest, null)
+    assert.ok(missingResult.core_gaps.includes(original + ': missing/empty required original'))
+    t.diagnostic(missingResult.status + ' · ' + missingResult.core_gaps.join('; '))
+    assert.throws(() => collectFormal({ macLocal: true, target, request, run }), /OUTPUT_EXISTS/u)
+    assert.equal(fs.lstatSync(config).mode & 0o777, 0o600)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('JP-7 Mac CLI refuses the retired cloud route before executing an operator', { skip: process.platform !== 'darwin' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp7-legacy-'))
+  try {
+    const operator = path.join(dir, 'operator.mjs'), touched = path.join(dir, 'touched')
+    fs.writeFileSync(operator, 'import fs from "node:fs"; fs.writeFileSync(' + JSON.stringify(touched) + ', "")')
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL('./read-drive-formal-inputs.mjs', import.meta.url)),
+      '--bridge-exec', operator, '--out', path.join(dir, 'snapshot.json'), '--air-date', '2026-12-04', '--slot', 'fri'],
+    { encoding: 'utf8', timeout: 5000 })
+    assert.notEqual(result.status, 0)
+    assert.match(result.stderr, /LEGACY_CLOUD_FEED_DISABLED_ON_MAC/u)
+    assert.equal(fs.existsSync(touched), false)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})
 test('JP54 Bridge process diagnostics survive failure without a snapshot or retries', () => {
   for (const failedStage of ['plan', 'batch-1', 'verify']) for (const kind of ['dns', 'login', 'timeout']) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-diagnostic-'))

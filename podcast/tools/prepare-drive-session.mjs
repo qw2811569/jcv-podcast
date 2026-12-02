@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
-import { planCardMaterials, buildCardMaterials, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { planCardMaterials, buildCardMaterials, isFormalIdentity, MAC_LOCAL_SOURCE, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -32,17 +32,20 @@ function safeRelative(relative) {
   if (typeof relative !== 'string' || relative.includes('\\') || path.posix.isAbsolute(relative) || relative.split('/').some(x => !x || x === '.' || x === '..')) throw Error('UNSAFE_SOURCE_PATH')
   return relative
 }
-export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest }) {
+export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest }) {
   if (![1, 2].includes(feedNumber)) throw Error('INVALID_FEED_NUMBER')
   const entry = snapshot.registry_entry
   const episode = snapshot.episode
   if (!entry || !/^ep[1-9]\d*$/.test(episode)) throw Error('SNAPSHOT_IDENTITY_INVALID')
-  if (!dryrun && (snapshot.active_episode !== episode || entry.status !== 'in_production' || snapshot.identity?.['instance/name'] !== 'jcv-dev' || snapshot.identity?.['project/project-id'] !== 'jcv-dev-joyce-20260605')) throw Error('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
+  if (!dryrun && (snapshot.active_episode !== episode || entry.status !== 'in_production' || !isFormalIdentity(snapshot.identity, macLocal))) throw Error('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
   const files = new Map()
   for (const row of snapshot.files) {
     safeRelative(row.path)
     const raw = Buffer.from(row.base64, 'base64')
     if (raw.length !== row.bytes || sha(raw) !== row.sha256 || files.has(row.path)) throw Error('RAW_SOURCE_BINDING_MISMATCH')
+    if (snapshot.identity?.kind === MAC_LOCAL_SOURCE &&
+        (row.readback?.host !== MAC_LOCAL_SOURCE || row.readback?.path !== snapshot.identity.root + '/' + row.path
+          || row.readback.sha256 !== row.sha256)) throw Error('MAC_SOURCE_READBACK_BINDING_MISMATCH')
     files.set(row.path, raw)
   }
   for (const extra of extras) {
@@ -287,7 +290,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     if (relative.startsWith('vendor/fonts/') || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(extension)) continue
     const name = `${episode.toUpperCase()}-${relative.replace(/[^\p{L}\p{N}._-]/gu, '__').slice(0, 145).replace(/\.[^.]+$/, '')}-${sha(raw).slice(0, 16)}${extension}`
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
-    index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
+    index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
   }
   const note = `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料
 
@@ -334,14 +337,14 @@ ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrati
   return { ...readiness, manifest: path.resolve(out, 'upload-manifest.json') }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, out: { type: 'string' }, 'data-as-of': { type: 'string' }, dryrun: { type: 'boolean' }, 'replay-packet': { type: 'string' }, 'extra-dir': { type: 'string' }, 'method-root': { type: 'string' }, 'deadline-reached': { type: 'boolean' }, 'feed-number': { type: 'string' }, 'previous-manifest': { type: 'string' } } })
+  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, out: { type: 'string' }, 'data-as-of': { type: 'string' }, dryrun: { type: 'boolean' }, 'mac-local': { type: 'boolean' }, 'replay-packet': { type: 'string' }, 'extra-dir': { type: 'string' }, 'method-root': { type: 'string' }, 'deadline-reached': { type: 'boolean' }, 'feed-number': { type: 'string' }, 'previous-manifest': { type: 'string' } } })
   if (!values.snapshot || !values.out) throw Error('Require --snapshot --out --data-as-of YYYY-MM-DD [--dryrun]')
   const extras = values['extra-dir'] ? fs.readdirSync(values['extra-dir']).map(name => {
     const p = path.join(values['extra-dir'], name)
     if (!fs.lstatSync(p).isFile() || fs.lstatSync(p).isSymbolicLink()) throw Error('EXTRA_MUST_BE_REGULAR_FILE')
     return { path: 'archive/' + name, raw: fs.readFileSync(p) }
   }).filter(x => !x.path.endsWith('session-packet.json')) : []
-  const result = buildSession({ snapshot: JSON.parse(fs.readFileSync(values.snapshot)), out: path.resolve(values.out), dataAsOf: values['data-as-of'], dryrun: !!values.dryrun, replayPacket: values['replay-packet'] ? JSON.parse(fs.readFileSync(values['replay-packet'])) : undefined, extras, methodRoot: values['method-root'], deadlineReached: !!values['deadline-reached'], feedNumber: Number(values['feed-number'] ?? '1'), previousManifest: values['previous-manifest'] ? JSON.parse(fs.readFileSync(values['previous-manifest'])) : undefined })
+  const result = buildSession({ snapshot: JSON.parse(fs.readFileSync(values.snapshot)), out: path.resolve(values.out), dataAsOf: values['data-as-of'], dryrun: !!values.dryrun, macLocal: !!values['mac-local'], replayPacket: values['replay-packet'] ? JSON.parse(fs.readFileSync(values['replay-packet'])) : undefined, extras, methodRoot: values['method-root'], deadlineReached: !!values['deadline-reached'], feedNumber: Number(values['feed-number'] ?? '1'), previousManifest: values['previous-manifest'] ? JSON.parse(fs.readFileSync(values['previous-manifest'])) : undefined })
   console.log(JSON.stringify(result))
   if (['NOT_READY', 'STOPPED'].includes(result.status)) process.exitCode = 3
 }

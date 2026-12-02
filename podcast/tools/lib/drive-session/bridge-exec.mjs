@@ -3,6 +3,7 @@ import crypto from 'node:crypto'
 import dns from 'node:dns/promises'
 import { fileURLToPath } from 'node:url'
 import { loadBridgeDependencies, redactBridgeDiagnostic } from './bridge-local-config.mjs'
+if (process.platform === 'darwin') throw Error('LEGACY_CLOUD_FEED_DISABLED_ON_MAC')
 try {
 const directory = new URL('.', import.meta.url)
 const read = name => fs.readFileSync(new URL(name, directory), 'utf8')

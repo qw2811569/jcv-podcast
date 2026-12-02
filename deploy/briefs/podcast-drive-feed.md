@@ -1,6 +1,6 @@
 # P3 週期放料 uploader（僅此 packet）
 
-只用既有 Google Drive app 工具；不讀 token、cookie、`.env*`，不寫 Notion／正式機／registry，不部署、不再派模型。沿 `podcast/tools/lib/drive-session/bridge-exec.mjs` 取得的正式原件已由 builder 放在下列 manifest；勿從舊 EP 補數或啟動正式 P3 lane。
+只用既有 Google Drive app 工具；不讀 token、cookie、`.env*`，不寫 Notion／正式機／registry，不部署、不再派模型。唯讀收集的正式原件已由 builder 放在下列 manifest；勿從舊 EP 補數或啟動正式 P3 lane。
 
 - 目標 episode：`{{EPISODE}}`
 - source manifest：`{{MANIFEST}}`，SHA256 `{{MANIFEST_SHA256}}`

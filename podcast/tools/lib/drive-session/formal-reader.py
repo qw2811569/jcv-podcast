@@ -1,13 +1,15 @@
-"""Sent through the existing Bridge operator; reads files only, never runs a lane."""
+"""Pinned formal source reader; reads files only, never runs a lane."""
 import sys
 sys.dont_write_bytecode = True
-import base64, datetime, hashlib, json, posixpath, re, urllib.request
+import base64, datetime, errno, hashlib, json, os, platform, posixpath, pwd, re, stat, subprocess, urllib.request, uuid
 from pathlib import Path
 
 IDENTITY = {'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
             'project/project-id': 'jcv-dev-joyce-20260605'}
 ROOT = Path('/home/chenkuichen/app/jcv-podcast/podcast')
 EXTENSIONS = {'.json', '.jsonl', '.md', '.csv', '.txt', '.pdf'}
+BATCH_EXTENSIONS = EXTENSIONS | {'.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2'}
+MAC_LOCAL = 'mac-local/v1'
 METHOD_FILES = {'editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
                 'audience-and-tone.md', 'pre-write-transcript-review.md'}
 MAX_FILE = 32 * 1024 * 1024
@@ -29,6 +31,99 @@ CARD_ROOTS = ('deliverables.json', 'recording-binding.json', 'draft.md', 'broadc
               'reveal-daily.json', 'verdicts.computed.json', 'event-forward-register.json',
               'event-review-verdicts.json', 'research-mainline-shadow-settlement.json',
               'friday-release-route.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json')
+
+
+def require_mac_host(home):
+    """The same native UUID/allowlist check used by the feed controller."""
+    config = home / '.config/jcv-podcast/dev-hosts.json'
+    try:
+        with os.fdopen(os.open(config, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as source:
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid():
+                raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: requires an owned regular file, mode 0600')
+            listing = subprocess.check_output(['/bin/ls', '-ledb', str(config)], text=True, timeout=5, stderr=subprocess.DEVNULL)
+            if len(listing.splitlines()) != 1 or not listing.split() or '+' in listing.split()[0] or config.lstat() != info:
+                raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: ACL or file changed')
+            raw = source.read(65537)
+        values = json.loads(raw) if len(raw) <= 65536 else None
+        if not isinstance(values, dict) or set(values) != {'mac_io_platform_uuids'} \
+                or not isinstance(values['mac_io_platform_uuids'], list):
+            raise ValueError('DEV_HOST_ALLOWLIST_INVALID')
+        try:
+            allowed = {uuid.UUID(value) for value in values['mac_io_platform_uuids']
+                       if isinstance(value, str)}
+            if any(not isinstance(value, str) for value in values['mac_io_platform_uuids']):
+                raise ValueError()
+        except ValueError:
+            raise ValueError('DEV_HOST_ALLOWLIST_INVALID') from None
+    except FileNotFoundError:
+        raise ValueError('DEVELOPMENT_HOST_REQUIRED: Mac allowlist missing') from None
+    except (OSError, subprocess.SubprocessError):
+        raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: cannot open regular config without following links') from None
+    except (json.JSONDecodeError, UnicodeError):
+        raise ValueError('DEV_HOST_ALLOWLIST_INVALID') from None
+    try:
+        raw = subprocess.check_output(['/usr/sbin/ioreg', '-rd1', '-c', 'IOPlatformExpertDevice'],
+                                      text=True, timeout=5, stderr=subprocess.DEVNULL)
+        matches = re.findall(r'^\s*"IOPlatformUUID"\s*=\s*"([0-9A-Fa-f-]+)"\s*$', raw, re.M)
+        if len(matches) != 1 or uuid.UUID(matches[0]) not in allowed:
+            raise ValueError()
+    except (OSError, subprocess.SubprocessError, ValueError):
+        raise ValueError('DEVELOPMENT_HOST_REQUIRED: Mac IOPlatformUUID absent, unreadable or not listed') from None
+    return uuid.UUID(matches[0])
+
+
+def source_context(mac_local):
+    if mac_local:
+        if platform.system() != 'Darwin':
+            raise ValueError('FORMAL_MAC_ONLY')
+        # No root override, including HOME. Source is the actual launch user's
+        # installed runtime, not the feed release or an SSD development tree.
+        home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+        host = require_mac_host(home)
+        root = home / 'app/jcv-podcast/podcast'
+        try:
+            if not home.is_absolute() or root.resolve(strict=True) != root:
+                raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
+            for directory in (home, home / 'app', root.parent, root):
+                info = directory.lstat()
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o002:
+                    raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
+        except FileNotFoundError:
+            raise ValueError('FORMAL_MAC_ROOT_MISSING') from None
+        return {'kind': MAC_LOCAL, 'host_uuid_sha256': hashlib.sha256(host.bytes).hexdigest(),
+                'root': str(root)}, root
+    identity = {}
+    for key in IDENTITY:
+        req = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/' + key,
+                                     headers={'Metadata-Flavor': 'Google'})
+        with urllib.request.urlopen(req, timeout=6) as response:
+            identity[key] = response.read().decode()
+    if identity != IDENTITY:
+        raise ValueError('FORMAL_IDENTITY_MISMATCH')
+    return identity, ROOT.resolve(strict=True)
+
+
+def open_original(root, path, mac_local):
+    if not mac_local:
+        return path.open('rb')
+    # A publisher may rename files while we read. Do not follow a newly inserted
+    # link outside the authorized tree even between path validation and open.
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    directory = os.open(root.anchor, flags)
+    try:
+        parts = path.relative_to(root).parts
+        for part in (*root.parts[1:], *parts[:-1]):
+            child = os.open(part, flags, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        source = os.fdopen(os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory), 'rb')
+        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+            source.close()
+            raise ValueError('SOURCE_NOT_REGULAR: ' + path.relative_to(root).as_posix())
+        return source
+    finally:
+        os.close(directory)
 
 
 def compatible_friday_registry_publish(raw, episode, expected):
@@ -64,16 +159,8 @@ def compatible_friday_registry_publish(raw, episode, expected):
         return False
 
 
-def collect(request):
-    identity = {}
-    for key in IDENTITY:
-        req = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/' + key,
-                                     headers={'Metadata-Flavor': 'Google'})
-        with urllib.request.urlopen(req, timeout=6) as response:
-            identity[key] = response.read().decode()
-    if identity != IDENTITY:
-        raise ValueError('FORMAL_IDENTITY_MISMATCH')
-    root = ROOT.resolve(strict=True)
+def collect(request, *, mac_local=False, on_episode=None):
+    identity, root = source_context(mac_local)
     files, gaps, card_gaps, visited = [], [], [], set()
     total = card_total = 0
 
@@ -84,6 +171,9 @@ def collect(request):
         omissions = card_gaps if card else gaps
         if not isinstance(relative, str) or '\\' in relative or any(ord(c) < 32 for c in relative) \
                 or relative.startswith('/') or any(p in ('', '.', '..') for p in relative.split('/')):
+            raise ValueError('SOURCE_PATH_ESCAPE')
+        if mac_local and (Path(relative).suffix not in BATCH_EXTENSIONS
+                          or any(p.startswith('.') for p in relative.split('/'))):
             raise ValueError('SOURCE_PATH_ESCAPE')
         if relative in visited:
             row = next((r for r in files if r['path'] == relative), None)
@@ -109,14 +199,14 @@ def collect(request):
             if required: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + relative)
             omissions.append(relative + ':capacity'); return
         # Bounded read even if a producer grows the file between stat and read.
-        with path.open('rb') as source:
+        with open_original(root, path, mac_local) as source:
             raw = source.read(size + 1)
         if len(raw) != size:
             raise ValueError('SOURCE_CHANGED_DURING_READ: ' + relative)
         digest = hashlib.sha256(raw).hexdigest()
         if expected and (digest != expected.get('sha256') or ('bytes' in expected and size != expected['bytes'])):
             raise ValueError('SOURCE_REFERENCE_BINDING_MISMATCH: ' + relative)
-        with path.open('rb') as source:
+        with open_original(root, path, mac_local) as source:
             check = source.read(size + 1)
         if hashlib.sha256(check).hexdigest() != digest:
             raise ValueError('SOURCE_CHANGED_DURING_READ: ' + relative)
@@ -125,8 +215,9 @@ def collect(request):
         if card: card_only.add(relative)
         files.append({'path': relative, 'bytes': len(raw), 'sha256': digest,
                       'base64': base64.b64encode(raw).decode(),
-                      'readback': {'host': identity['instance/name'], 'project': identity['project/project-id'],
-                                   'path': '/home/chenkuichen/app/jcv-podcast/podcast/' + relative,
+                      'readback': {'host': MAC_LOCAL if mac_local else identity['instance/name'],
+                                   'project': 'jcv-podcast' if mac_local else identity['project/project-id'],
+                                   'path': str(path) if mac_local else '/home/chenkuichen/app/jcv-podcast/podcast/' + relative,
                                    'sha256': digest, 'validation': 'formal-readonly-original-bytes; no external verification'}})
 
     def add(relative, card=False, expected=None, required=False):
@@ -172,6 +263,10 @@ def collect(request):
         raise ValueError('ACTIVE_EPISODE_MISMATCH')
     if entry['air_date'] != request['air_date'] or entry['slot_type'] != request['slot']:
         raise ValueError('REGISTRY_DATE_OR_SLOT_MISMATCH')
+    if mac_local and entry.get('status') != 'in_production':
+        raise ValueError('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
+    if on_episode is not None:
+        on_episode(episode)
     # Reserve the research budget for bound core originals and selected transcripts first.
     # Supplement globs and context references may only use the remaining capacity.
     research_brief = f'{episode}/cowork/brief.research.json'
@@ -446,8 +541,10 @@ def collect(request):
         card_gaps.append('CARD_PLAN_ERROR:' + type(error).__name__)
     # Reject a collection whose registry changed while reading; no mixed episode snapshot.
     registry_row = files[0]
-    if hashlib.sha256((root / 'episode-registry.json').read_bytes()).hexdigest() != registry_row['sha256']:
-        raise ValueError('REGISTRY_CHANGED_DURING_COLLECTION')
+    with open_original(root, root / 'episode-registry.json', mac_local) as source:
+        if hashlib.sha256(source.read(registry_row['bytes'] + 1)).hexdigest() != registry_row['sha256']:
+            raise ValueError('SOURCE_CHANGED_DURING_READ: episode-registry.json' if mac_local
+                             else 'REGISTRY_CHANGED_DURING_COLLECTION')
     return {'schema': 'drive-formal-snapshot/v1', 'at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
             'identity': identity, 'active_episode': registry['active_episode'], 'episode': episode,
             'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan), 'writes': 0, 'models': 0}
@@ -462,17 +559,9 @@ def transport_plan(snapshot):
                           'max_total_bytes': MAX_TOTAL + MAX_CARD_TOTAL, 'max_files': MAX_FILES}}
 
 
-def read_source_batch(request):
+def read_source_batch(request, *, mac_local=False):
     """Read pinned chunks only; a final verify-only pass rejects cross-batch drift."""
-    identity = {}
-    for key in IDENTITY:
-        req = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/' + key,
-                                     headers={'Metadata-Flavor': 'Google'})
-        with urllib.request.urlopen(req, timeout=6) as response:
-            identity[key] = response.read().decode()
-    if identity != IDENTITY:
-        raise ValueError('FORMAL_IDENTITY_MISMATCH')
-    root = ROOT.resolve(strict=True)
+    identity, root = source_context(mac_local)
     rows = request.get('rows')
     verify = request.get('verify_only') is True
     if not isinstance(rows, list) or not rows or len(rows) > MAX_FILES:
@@ -485,7 +574,7 @@ def read_source_batch(request):
         if not isinstance(relative, str) or '\\' in relative or relative.startswith('/') \
                 or any(ord(c) < 32 for c in relative) \
                 or any(p in ('', '.', '..') or p.startswith('.') for p in relative.split('/')) \
-                or Path(relative).suffix not in EXTENSIONS | {'.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2'}:
+                or Path(relative).suffix not in BATCH_EXTENSIONS:
             raise ValueError('SOURCE_PATH_ESCAPE')
         path = root / relative
         if any(p.is_symlink() for p in (path, *path.parents) if p == root or root in p.parents):
@@ -498,7 +587,7 @@ def read_source_batch(request):
 
     def check(row):
         path = checked_path(row)
-        with path.open('rb') as source:
+        with open_original(root, path, mac_local) as source:
             raw = source.read(row['bytes'] + 1)
         if len(raw) != row['bytes'] or hashlib.sha256(raw).hexdigest() != row['sha256']:
             raise ValueError('SOURCE_CHANGED_DURING_READ: ' + row['path'])
@@ -529,7 +618,7 @@ def read_source_batch(request):
                     or not 0 <= row['length'] <= CHUNK_BYTES or row['offset'] < 0 \
                     or row['offset'] + row['length'] > row['bytes']:
                 raise ValueError('SOURCE_CHUNK_RANGE_INVALID: ' + row['path'])
-            with checked_path(row).open('rb') as source:
+            with open_original(root, checked_path(row), mac_local) as source:
                 source.seek(row['offset']); raw = source.read(row['length'])
             if len(raw) != row['length']:
                 raise ValueError('SOURCE_CHANGED_DURING_READ: ' + row['path'])
@@ -539,3 +628,39 @@ def read_source_batch(request):
     for row in anchors: check_anchor(row)
     return {'identity': identity, 'chunks': chunks, 'verified': list(unique),
             'verify_only': verify, 'writes': 0, 'models': 0}
+
+
+def mac_stage(label, request):
+    """Only structured, bounded diagnostics leave a local reader subprocess."""
+    episode = None
+    def bind(value):
+        nonlocal episode
+        episode = value
+    try:
+        if label == 'plan':
+            if request.get('require_active') is not True:
+                raise ValueError('MAC_HISTORICAL_SOURCE_DENIED')
+            value = transport_plan(collect(request, mac_local=True, on_episode=bind))
+        else:
+            value = read_source_batch(request, mac_local=True)
+        return {'data': value}
+    except Exception as error:
+        kind = type(error).__name__
+        temporary = False
+        if isinstance(error, OSError):
+            code = errno.errorcode.get(error.errno, 'UNKNOWN')
+            reason = 'LOCAL_SOURCE_IO_' + code
+            temporary = code in {'EAGAIN', 'EBUSY', 'ESTALE', 'ETIMEDOUT'}
+        elif type(error) is ValueError:
+            # Do not forward traceback, source bytes, arbitrary paths or envs.
+            code, _, detail = str(error).partition(': ')
+            reason = code if re.fullmatch(r'[A-Z][A-Z0-9_]{3,95}', code) else 'LOCAL_SOURCE_INVALID'
+            if code in {'SOURCE_REQUIRED_MISSING', 'SOURCE_REQUIRED_SYMLINK', 'SOURCE_REQUIRED_NOT_COLLECTED',
+                        'SOURCE_REFERENCE_BINDING_MISMATCH', 'SOURCE_CHANGED_DURING_READ',
+                        'SOURCE_ABSENT_ANCHOR_CHANGED', 'SOURCE_NOT_REGULAR', 'SOURCE_CAPACITY_EXCEEDED'} \
+                    and len(detail) <= 400 and not re.search(r'[\x00-\x1f\\]', detail) \
+                    and all(part and not part.startswith('.') for part in detail.split('/')):
+                reason += ': ' + detail
+        else:
+            reason = 'LOCAL_SOURCE_JSON_INVALID' if isinstance(error, (json.JSONDecodeError, UnicodeError)) else 'LOCAL_SOURCE_INVALID'
+        return {'error': {'reason': reason, 'episode': episode, 'error_type': kind, 'temporary': temporary}}

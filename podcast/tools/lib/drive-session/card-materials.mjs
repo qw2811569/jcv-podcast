@@ -14,6 +14,16 @@ export const FONT_FAMILIES = [
   { name: 'Gloock', fonts: ['Gloock-Regular.ttf'], license: 'Gloock-OFL.txt' },
   { name: 'PlexMono / PlexMonoB', fonts: ['IBMPlexMono-Regular.ttf', 'IBMPlexMono-Bold.ttf'], license: 'IBMPlexMono-OFL.txt' },
 ]
+export const MAC_LOCAL_SOURCE = 'mac-local/v1'
+export function isFormalIdentity(identity, macOnly = false) {
+  if (identity?.kind === MAC_LOCAL_SOURCE) {
+    return /^[a-f0-9]{64}$/u.test(identity.host_uuid_sha256 ?? '')
+      && typeof identity.root === 'string' && path.isAbsolute(identity.root)
+      && path.normalize(identity.root) === identity.root && identity.root.endsWith('/app/jcv-podcast/podcast')
+  }
+  return !macOnly && identity?.kind === undefined
+    && identity?.['instance/name'] === 'jcv-dev' && identity?.['project/project-id'] === 'jcv-dev-joyce-20260605'
+}
 const SERIES = {
   wed: [
     { role: 'weekly_scorecard', directory: '每週對帳單', images: 1 },
@@ -112,7 +122,7 @@ function previousWednesday(episodes, current) {
 }
 
 export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot }) {
-  if (snapshot?.identity?.['instance/name'] !== 'jcv-dev' || snapshot?.identity?.['project/project-id'] !== 'jcv-dev-joyce-20260605') throw Error('FORMAL_CARD_SNAPSHOT_REQUIRED')
+  if (!isFormalIdentity(snapshot?.identity)) throw Error('FORMAL_CARD_SNAPSHOT_REQUIRED')
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || (snapshot.episode && snapshot.episode !== episode)) throw Error('CARD_EPISODE_MISMATCH')
   const originals = new Map()
   for (const row of snapshot.files ?? []) {
