@@ -269,4 +269,33 @@ class TickTests(unittest.TestCase):
             self.assertEqual(json.loads(out.getvalue()),{'status':'VERIFIED_ONLY'})
             self.assertEqual(list(root.iterdir()),[])
 
+    def test_stopped_line_names_stage_and_redacted_error_class(self):
+        # EP77 (2026-12-02): 82 ticks printed only RUNTIME_INPUT_OR_TRANSPORT_ERROR.
+        import contextlib,io
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);m,c,s=self.fixture(root);original=m.run_tick
+            at=dt.datetime.fromisoformat('2026-12-02T06:00:00+00:00')
+            def child_died():
+                error=RuntimeError('BOUNDED_RPC_METADATA_DEADLINE');error.rpc_method,error.child_exit='initialize',1;raise error
+            class Drive:
+                def close(self):pass
+            def leaky(*args):raise RuntimeError('auth failed token=sk-secret /Users/someone/.codex')
+            cases=[(dict(drive_factory=child_died),{'status':'STOPPED','reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR',
+                     'stage':'drive_open','error':'RuntimeError: BOUNDED_RPC_METADATA_DEADLINE','rpc_method':'initialize','child_exit':1}),
+                   (dict(drive_factory=Drive,discover=leaky),{'status':'STOPPED','reason':'RUNTIME_INPUT_OR_TRANSPORT_ERROR',
+                     'stage':'discover','error':'RuntimeError'}),
+                   (dict(drive_factory=Drive,discover=lambda *a:(_ for _ in ()).throw(ValueError('LIST_LIMIT_REACHED'))),
+                    {'status':'STOPPED','reason':'LIST_LIMIT_REACHED','stage':'discover','error':'ValueError: LIST_LIMIT_REACHED'})]
+            for injected,expected in cases:
+                out=io.StringIO()
+                tick=lambda contract,path,trace:original(contract,path,now=at,trace=trace,**injected)
+                with patch.object(m,'verify_release',return_value=c),patch.object(m,'run_tick',tick),contextlib.redirect_stdout(out):
+                    self.assertEqual(m.main(['--runtime-contract',str(root/'contract.json')]),2)
+                self.assertEqual(json.loads(out.getvalue()),expected)
+                self.assertNotIn('secret',out.getvalue());self.assertNotIn('/Users',out.getvalue())
+            out=io.StringIO()
+            with patch.object(m,'verify_release',side_effect=ValueError('RUNTIME_MANIFEST_PIN_MISMATCH')),contextlib.redirect_stdout(out):
+                self.assertEqual(m.main(['--runtime-contract',str(root/'contract.json')]),2)
+            self.assertEqual(json.loads(out.getvalue())['stage'],'verify_release')
+
 if __name__ == '__main__': unittest.main()

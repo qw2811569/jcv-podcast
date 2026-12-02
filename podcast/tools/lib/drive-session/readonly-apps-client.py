@@ -5,15 +5,47 @@ sys.dont_write_bytecode=True
 from pathlib import Path
 import argparse, datetime, hashlib, json, os, selectors, subprocess, time
 
+AUXILIARY_MCP = ('codebase-memory-mcp', 'jcv_work_order_memory', 'notion', 'pi', 'node_repl')
+
+
+def loadable_override(binary, override, timeout=20):
+    """True only if codex loads its config with this one override.
+
+    Local config parse via `codex mcp list`; output is discarded unread, so no
+    MCP env value or credential reaches this process. Exit 1 means the name is
+    not defined on this host. A hung or missing CLI is a transport stop.
+    """
+    try:
+        result = subprocess.run([binary, '-c', override, 'mcp', 'list', '--json'], stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout, check=False)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError('READONLY_APP_SERVER_CONFIG_CHECK_TIMEOUT') from None
+    return result.returncode == 0
+
+
+def deadline_error(method, child_exit):
+    # Message stays exactly BOUNDED_RPC_METADATA_DEADLINE (plain RuntimeError):
+    # retry/diagnostic consumers compare it verbatim. Context rides on attributes.
+    error = RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')
+    error.rpc_method, error.child_exit = method, child_exit
+    return error
+
+
 class AppServer:
-    def __init__(self, apps_only=False):
+    def __init__(self, apps_only=False, override_check=None):
         self.argv = ['/home/chenkuichen/.local/bin/codex', 'app-server', '--stdio']
         if apps_only:
             # This Drive client needs built-in Apps only. Auxiliary MCP startup
             # otherwise exhausts the poll service's 128-task cap on this host.
             # Overrides affect this child, not config.toml, units, or launchers.
-            for name in ('codebase-memory-mcp', 'jcv_work_order_memory', 'notion', 'pi'):
-                self.argv += ['-c', 'mcp_servers.'+name+'.enabled=false']
+            # Codex rejects the whole config (exit 1, "invalid transport") when
+            # an override names a server this host never defined, e.g.
+            # jcv_work_order_memory on mac-mini; the child then dies before
+            # initialize. Only overrides that codex itself loads are passed.
+            check = loadable_override if override_check is None else override_check
+            for name in AUXILIARY_MCP:
+                override = 'mcp_servers.'+name+'.enabled=false'
+                if check(self.argv[0], override): self.argv += ['-c', override]
         self.process = subprocess.Popen(self.argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.selector = selectors.DefaultSelector()
         self.selector.register(self.process.stdout, selectors.EVENT_READ, 'stdout')
@@ -29,6 +61,9 @@ class AppServer:
         self.requests.append({'id': ident, 'method': method})
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
+            if ident not in self.pending and not self.selector.get_map() and self.process.poll() is not None:
+                # Both pipes at EOF and the child has exited: no reply can come.
+                raise deadline_error(method, self.process.returncode)
             if ident in self.pending:
                 message = self.pending.pop(ident)
                 if 'error' in message:
@@ -59,7 +94,7 @@ class AppServer:
                             answer = {'error': {'code': -32601, 'message': 'Read-only client declines authorization requests'}}
                         self.process.stdin.write((json.dumps({'id': row['id'], **answer}) + '\n').encode())
                         self.process.stdin.flush()
-        raise RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')
+        raise deadline_error(method, self.process.poll())
     def open(self):
         self.rpc('initialize', {'clientInfo': {'name': 'jcv_p3_drive_schema_inventory', 'title': 'JCV read-only connector schema inventory', 'version': '1'}, 'capabilities': {'experimentalApi': True, 'explicitGatewayOauth': True, 'requestAttestation': False}})
         self.process.stdin.write(b'{"method":"initialized","params":{}}\n')
