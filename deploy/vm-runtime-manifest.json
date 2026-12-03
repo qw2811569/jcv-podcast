@@ -835,7 +835,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
-      "sha256": "633d687c99b7b63460d26b50bf72e466e7ca5fc8b92e9b0690e74a17bb74bcbe"
+      "sha256": "dd1095e7960bcf7ce61d1eb6461146881dd2e6ad819b6b8740dfc9475ae9fd13"
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",
@@ -1631,7 +1631,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "8732b5be7611ec6f45108a3428efd201d86f393287669c5ecae722b20d325b93"
+      "sha256": "7be4eb6fba4d3ca11361e5135462f6e1164b53cc000450cbdffd0fa9f145e057"
     },
     {
       "path": "podcast/tools/run-negative-fixtures.mjs",
