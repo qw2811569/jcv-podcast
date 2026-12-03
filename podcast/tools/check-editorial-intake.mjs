@@ -8,6 +8,13 @@ import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
 import {
+  exceedsFlowTolerance,
+  TWSE_FLOW_ESTIMATE_ADJUDICATED_STATUS,
+  TWSE_FLOW_ESTIMATE_WARNING_CODE,
+  TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES,
+  TWSE_FLOW_ESTIMATE_WARNING_SUFFIX,
+} from './lib/twse-flow-estimate-basis.mjs'
+import {
   LATE_START_ACCEPTED_PACK_VALIDATION,
   LATE_START_GAP_LABEL_IDS,
   LATE_START_LOST_CAPABILITY,
@@ -218,6 +225,74 @@ function validateReceipt(receipt, label, podcastDir, errors, { expectedFile = nu
     }
   }
   return file
+}
+
+// JP-104：market pack receipt 帶 TWSE 估算口徑警示時，標籤、receipt 摘要與 checker audit 原件
+// 必須三方一致。缺 audit 卻標警示、或有 audit 卻用乾淨標籤，都等於把「採 BFI、非雙源一致」洗掉。
+function validateMarketPackCheckAudit(receipt, label, podcastDir, errors) {
+  if (!isObject(receipt)) return
+  const warned = typeof receipt.validation === 'string' && receipt.validation.endsWith(TWSE_FLOW_ESTIMATE_WARNING_SUFFIX)
+  const declared = ['check_audit', 'flow_estimate_warnings', 'twse_flow_dual_source_consistent']
+    .filter((key) => Object.hasOwn(receipt, key))
+  if (!warned && !declared.length) return
+  if (!warned) {
+    errors.push(`${label} 有 ${declared.join('、')} 卻沒有 ${TWSE_FLOW_ESTIMATE_WARNING_SUFFIX} 標籤`)
+    return
+  }
+  if (receipt.twse_flow_dual_source_consistent !== false) {
+    errors.push(`${label}.twse_flow_dual_source_consistent 必須是 false`)
+  }
+  const file = validateReceipt(receipt.check_audit, `${label}.check_audit`, podcastDir, errors)
+  if (!file) return
+  if (typeof receipt.path === 'string' && path.posix.dirname(receipt.check_audit.path) !== path.posix.dirname(receipt.path)) {
+    errors.push(`${label}.check_audit 必須與 market pack 在同一個 immutable sources 目錄`)
+  }
+  let audit
+  try {
+    audit = JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch (error) {
+    errors.push(`${label}.check_audit JSON 解析失敗：${error.message}`)
+    return
+  }
+  if (audit?.schema_version !== 'market-pack-check-audit/v1') errors.push(`${label}.check_audit schema 不是 market-pack-check-audit/v1`)
+  if (!TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES.includes(audit?.status) || audit?.passed !== true) {
+    errors.push(`${label}.check_audit.status 必須是 ${TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES.join(' 或 ')}`)
+  }
+  // 人工裁決與 TWSE 估算警示可以並存；但 PASS_ADJUDICATED 必須真的有裁決人與被裁決的衝突，
+  // 不能拿來替沒有裁決的 pack 換標籤。
+  if (audit?.status === TWSE_FLOW_ESTIMATE_ADJUDICATED_STATUS
+    && (typeof audit?.adjudication?.by !== 'string' || !audit.adjudication.by.trim()
+      || !Array.isArray(audit?.soft_conflicts) || !audit.soft_conflicts.length)) {
+    errors.push(`${label}.check_audit 是 ${TWSE_FLOW_ESTIMATE_ADJUDICATED_STATUS}，卻沒有裁決人或被裁決的衝突`)
+  }
+  if (audit?.twse_flow_dual_source_consistent !== false) errors.push(`${label}.check_audit 不得宣稱 TWSE 法人雙源一致`)
+  if (audit?.pack?.sha256 !== receipt.sha256) errors.push(`${label}.check_audit 不是這一份 market pack 的判定`)
+  const auditWarnings = Array.isArray(audit?.flow_estimate_warnings) ? audit.flow_estimate_warnings : []
+  const receiptWarnings = Array.isArray(receipt.flow_estimate_warnings) ? receipt.flow_estimate_warnings : []
+  if (!auditWarnings.length || auditWarnings.length !== receiptWarnings.length) {
+    errors.push(`${label}.flow_estimate_warnings 必須與 check_audit 同數且非空`)
+    return
+  }
+  const identity = (warning) => [
+    warning?.code, warning?.date, warning?.market, warning?.actor_leg,
+    warning?.bfi_ntd, warning?.t86_vwap_ntd, warning?.diff_ntd, warning?.tolerance_ntd,
+    warning?.adopted_source, warning?.adopted_ntd,
+  ].join('|')
+  for (const [index, warning] of receiptWarnings.entries()) {
+    if (identity(warning) !== identity(auditWarnings[index])) {
+      errors.push(`${label}.flow_estimate_warnings[${index}] 與 check_audit 不一致`)
+    }
+    if (warning?.code !== TWSE_FLOW_ESTIMATE_WARNING_CODE || warning?.market !== 'twse'
+      || warning?.adopted_source !== 'TWSE BFI82U' || warning?.adopted_ntd !== warning?.bfi_ntd) {
+      errors.push(`${label}.flow_estimate_warnings[${index}] 只能是 TWSE、採 BFI82U 原值的估算口徑警示`)
+    }
+    // brief 會引用差額與容忍；兩者必須與兩值算術一致、且真的超限。tolerance_ntd 是 checker 門檻的
+    // floor（整數差額 > floor(t) ⇔ 差額 > t），這裡用同一個判定函式，兩端不會因取整分歧。
+    if (!Number.isSafeInteger(warning?.diff_ntd) || warning.diff_ntd !== warning?.t86_vwap_ntd - warning?.bfi_ntd
+      || !Number.isSafeInteger(warning?.tolerance_ntd) || !exceedsFlowTolerance(warning.diff_ntd, warning.tolerance_ntd)) {
+      errors.push(`${label}.flow_estimate_warnings[${index}] 差額／容忍與兩值不一致或未超限`)
+    }
+  }
 }
 
 function validateReceiptSet(
@@ -541,6 +616,17 @@ function validatePostclose(postclose, preclose, contract, podcastDir, preclosePa
     requiredRoles: ['closing_market_delta', 'closing_candidate_delta'],
     mopsRole: 'closing_conference_and_deck_delta',
   })
+  for (const receipt of Array.isArray(postclose.current_source_receipts) ? postclose.current_source_receipts : []) {
+    if (receipt?.role !== 'closing_market_delta') continue
+    validateMarketPackCheckAudit(receipt, 'postclose.current_market_pack', podcastDir, errors)
+    for (const warning of Array.isArray(receipt.flow_estimate_warnings) ? receipt.flow_estimate_warnings : []) {
+      const marker = `${TWSE_FLOW_ESTIMATE_WARNING_CODE}：${warning?.date} ${warning?.market} ${warning?.actor_leg} `
+      if (!Array.isArray(postclose.required_rechecks)
+        || !postclose.required_rechecks.some((item) => typeof item === 'string' && item.startsWith(marker))) {
+        errors.push(`postclose.required_rechecks 必須明示 ${marker.trim()} 的估算口徑警示`)
+      }
+    }
+  }
   if (closure) {
     const packReceipt = postclose.current_source_receipts?.find((item) => item.role === 'closing_market_delta')
     const packFile = packReceipt && containedRegularFile(podcastDir, packReceipt.path, 'postclose.current_market_pack', errors)
@@ -714,6 +800,7 @@ function crossCheckLateStartMarketPack(lateStart, airDate, podcastDir, errors) {
   const packReceipts = receipts.filter((receipt) => receipt?.role === 'market_context')
   if (packReceipts.length !== 1) return null
   const label = 'late_start market_context source'
+  validateMarketPackCheckAudit(packReceipts[0], label, podcastDir, errors)
   const file = containedRegularFile(podcastDir, packReceipts[0].path, label, errors)
   if (!file) return null
   let pack

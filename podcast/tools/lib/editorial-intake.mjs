@@ -419,6 +419,15 @@ function postcloseConferenceSnapshot({ preclose, precloseReceipt, currentEvents,
   }
 }
 
+// JP-104：market pack receipt 的 TWSE 估算口徑警示 → postclose required_rechecks 文字。
+// check-editorial-intake 以 `${code}：${date} ${market} ${actor_leg} ` 前綴核對。
+export function flowEstimateRecheckLines(receipt) {
+  return (receipt?.flow_estimate_warnings ?? []).map((warning) =>
+    `${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} 採 TWSE BFI82U ${warning.adopted_ntd} 元；`
+    + `T86 股數×VWAP 估算 ${warning.t86_vwap_ntd} 元僅交叉參考，兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元；`
+    + '稿與卡不得稱法人數字雙源一致；差異原因未經證實。')
+}
+
 export function buildPostcloseDelta({
   preclose,
   precloseReceipt,
@@ -516,6 +525,8 @@ export function buildPostcloseDelta({
   if (changedReturns.length) {
     requiredRechecks.push('價格排序有 delta：只更新市場表現，不得用收盤漲跌倒推原先因果。')
   }
+  // JP-104：TWSE 法人金額出現 BFI／T86 估算口徑警示時（算術相容、原因未證實），金額採 BFI，但寫稿端要看得到警示。
+  requiredRechecks.push(...flowEstimateRecheckLines(currentMarketPackReceipt))
   const conferenceSnapshot = postcloseConferenceSnapshot({
     preclose,
     precloseReceipt,

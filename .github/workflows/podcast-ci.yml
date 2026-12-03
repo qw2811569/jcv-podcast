@@ -102,6 +102,9 @@ jobs:
       - name: Production deploy controller on a package built from Git
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/prod-controller/test_controller.py
+      - name: JP-106 legacy deploy-entry exclusion design (fixture only)
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 deploy/legacy-exclusion/test_legacy_exclusion.py
       - name: Daily postrecord Drive offline contract
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/postrecord-drive.test.py
@@ -114,7 +117,7 @@ jobs:
       - name: G15 app raw route and mechanical successor regressions
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
-          node --test podcast/tools/lib/friday-release-route.test.mjs podcast/tools/lib/drive-session/card-materials.test.mjs
+          node --test podcast/tools/lib/friday-release-route.test.mjs podcast/tools/lib/drive-session/card-materials.test.mjs podcast/tools/lib/twse-holiday-calendar.test.mjs
           python3 -m unittest discover -s podcast/tests -p test_g15_app_raw.py
           python3 podcast/tools/formal-reader.test.py
       - name: R075 owner ruled ledger and deployed legacy byte parity
@@ -147,6 +150,19 @@ jobs:
           python3 podcast/tools/fixed-units.test.py
           node --test podcast/tools/lib/episode-contract.test.mjs
           python3 podcast/tools/install-drive-feed.test.py
+      - name: JP-104 TWSE flow estimate warning and postclose intake regressions
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: >-
+          node --test podcast/tools/check-market-pack-twse-flow-estimate.test.mjs
+          podcast/tools/jp104-postclose-twse-flow-warning.test.mjs
+          podcast/tools/jp104-wednesday-projection-warning.test.mjs
+          podcast/tools/wednesday-market-projection.test.mjs
+          podcast/tools/recording-market-pack.test.mjs
+          podcast/tools/collect-editorial-intake.test.mjs
+          podcast/tools/check-editorial-intake.test.mjs
+      - name: JP-104 brief and Drive delivery of TWSE flow check audit
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs
       - name: P3 CI admission guards
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'

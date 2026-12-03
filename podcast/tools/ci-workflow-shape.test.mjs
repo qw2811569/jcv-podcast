@@ -52,6 +52,10 @@ const requiredFast = [
   'podcast/tools/test-isolated-runtime.test.mjs',
   'podcast/tools/export-scorecard-source.test.mjs',
   'podcast/tools/lane-health-watch.test.mjs',
+  'node --test podcast/tools/check-market-pack-twse-flow-estimate.test.mjs',
+  'podcast/tools/jp104-postclose-twse-flow-warning.test.mjs',
+  'podcast/tools/jp104-wednesday-projection-warning.test.mjs',
+  'node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs',
 ]
 
 function job(src, name) {

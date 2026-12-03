@@ -7,6 +7,7 @@
 | 功能 | 直接沿用／對齊 |
 |---|---|
 | 交易日（含颱風） | `lib/research-mainline-strategy.mjs` 的 TWSE holidaySchedule parser + `lib/market-closure.mjs` 雙市場休市公告；helper 直接 import，沒有另算日曆 |
+| 休市表年度 | OpenAPI 每年 11 月換成隔年；日期年度對不上時照年度取官網同一份表，官網給不出才用 `lib/twse-holiday-calendar.mjs` 封存、SHA 釘住的同年度原件，都沒有就停（JP-85，`docs/reviews/twse-calendar-year-rollover.md`） |
 | 法說名單 | `lib/editorial-intake.mjs` 的 `parseMopsConferenceHtml`；先讀 codex43 feed receipt 的 OTC/SII 202610 原清單，實跑重新讀官方當月清單 |
 | 追蹤名單 | `parseTrackingUniverse` 直接讀 P1 canonical `docs/podcast/tracking-universe.md`；只讀，不修改 P1 |
 | 主題公司 | 顯式 `--content-root` 中 active episode 的 audience／editorial-intake `stock_id`/`code`；可用 `--topic-stocks` 補當週主題。不能從過期 registry 宣稱主題完整 |
@@ -31,7 +32,7 @@ python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/mirror/cont
 
 ## 安裝門
 
-先真批次上傳與逐檔SHA驗收 → focused／CI綠 → PR Claude exact SHA ACCEPT → merge release，才準備釘住 merged commit 的10檔閉包（新增既有 workspace-roots.mjs）：
+先真批次上傳與逐檔SHA驗收 → focused／CI綠 → PR Claude exact SHA ACCEPT → merge release，才準備釘住 merged commit 的檔案閉包（清單以 `deploy/prepare-blocked-data-mirror.py` 的 `FILES` 為準；含既有 workspace-roots.mjs）：
 
 ```bash
 python3 deploy/prepare-blocked-data-mirror.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --content-root /PATH/TO/mirror/content --feed-runs-root /PATH/TO/drive-feed/runs --unit-output /PATH/TO/new-unit-candidates
@@ -111,7 +112,7 @@ mirror unit 不固定 EP。每次沿顯式 `--feed-runs-root` 按ready captured_
 PODCAST_WORKSPACE_ROOT=/PATH/TO/explicit-workspace python3 deploy/prepare-blocked-data-mirror.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --content-root /PATH/TO/mirror/content --feed-runs-root /PATH/TO/drive-feed/runs --unit-output /PATH/TO/new-units
 ```
 
-prepare只產10檔pin與unit候選，不啟動。核service inactive、保存原unit與runtime state／data-cache SHA清單，systemd verify後替換兩unit、daemon-reload、enable --now **timer**，不啟動service、不seed、不刪runtime。讀回ExecStart的動態content／feed root／workspace／merged pin、enabled／active／next，核既有state及已交10檔前後exact。保留舊pin／unit可回復；自然首跑、2小時、app／手機另驗。
+prepare只產pin（檔案以 `FILES` 為準）與unit候選，不啟動。核service inactive、保存原unit與runtime state／data-cache SHA清單，systemd verify後替換兩unit、daemon-reload、enable --now **timer**，不啟動service、不seed、不刪runtime。讀回ExecStart的動態content／feed root／workspace／merged pin、enabled／active／next，核既有state及已交10檔前後exact。保留舊pin／unit可回復；自然首跑、2小時、app／手機另驗。
 
 
 ## 2026-11-06 候選：融資與兩階段 feed
