@@ -1,0 +1,811 @@
+#!/usr/bin/env python3
+"""Real file/lock/Node/receiver checks under fake HOME; systemd/metadata are fixture only.
+In the repo: python3 deploy/prod-controller/test_controller.py (builds a throwaway sealed package from Git, no root, no network).
+In a package: python3 -m unittest -v test_controller"""
+import sys
+sys.dont_write_bytecode=True
+import contextlib, copy, fcntl, hashlib, importlib.util, io, json, os, pathlib, shutil, socket, subprocess, tarfile, time, unittest
+from unittest.mock import patch
+import controller as c
+P=pathlib.Path
+RUN_ID=os.environ.get('JP8_FIXTURE_RUN','run-'+str(time.time_ns()))
+c.need(bool(__import__('re').fullmatch(r'[a-zA-Z0-9-]+',RUN_ID)),'RUN_ID_INVALID')
+ROOT=c.HERE.parent/'fixtures'/RUN_ID
+RECEIPTS=c.HERE.parent/'receipts'/RUN_ID
+OLD=c.HERE/'baseline-runtime.tar.gz'
+MADE=[]  # JP-77: fixture homes of the running test, removed after it (about 140 MB each)
+
+def setUpModule():c.need((c.HERE/'seal.json').is_file(),'NO_SEALED_PACKAGE_HERE run: python3 deploy/prod-controller/test_controller.py')
+
+class Fixture(c.Native):
+    def __init__(self,name):
+        self.home=ROOT/name/'home';self.root=self.home/'app/jcv-podcast';self.conf=self.home/'.config/jcv-podcast';self.units=self.home/'.config/systemd/user'
+        c.need(not self.home.exists(),'FRESH_FIXTURE_REQUIRED');MADE.append(self.home.parent)
+        self.root.mkdir(parents=True);self.conf.mkdir(parents=True);self.units.mkdir(parents=True)
+        with tarfile.open(OLD) as t:t.extractall(self.root,filter='data')
+        c.checked_manifest(self.root,c.BASE_MANIFEST)
+        self.backup=self.home/'.local/state/jcv-podcast/deploy-backups'/c.ATTEMPT
+        self.node=P(shutil.which('node'));self.env={'HOME':str(self.home),'PATH':str(self.node.parent)+':/usr/bin:/bin','TZ':'Asia/Taipei','PYTHONDONTWRITEBYTECODE':'1','PODCAST_DISABLE_DESKTOP_ALERT':'1','PODCAST_DISABLE_TELEGRAM_ALERT':'1'}
+        cfg={'mode':'production-vm','writerHost':'jcv-dev','recordingNotionWriter':'claude-app','enabledLanes':c.LANES}
+        (self.root/'.podcast-local.json').write_bytes(c.raw_json(cfg));c.BASE_CONFIG=c.digest(self.root/'.podcast-local.json')
+        self.conf.joinpath('release.json').write_bytes(c.raw_json({'release_sha':c.BASE,'manifest_sha256':c.BASE_MANIFEST}))
+        ep=self.root/'podcast/ep72';ep.mkdir();ep.joinpath('original.md').write_text('synthetic protected content\n')
+        generated=self.root/'podcast/產業地圖/assets/industry-data.generated.js';generated.parent.mkdir(parents=True,exist_ok=True);generated.write_text('export default {} // synthetic external generated input\n')
+        (self.root/'podcast/episode-registry.json').write_bytes(c.raw_json({'schema_version':1,'active_episode':'ep72','episodes':{'ep72':{'episode':72,'air_date':'2026-11-13','slot_type':'fri','status':'in_production'}}}))
+        self.expected={c.PINS[0]:c.BASE_MANIFEST,c.PINS[1]:c.BASE_CONFIG}
+        pin=self.units/'jcv-podcast@.service.d/runtime-pin.conf';pin.parent.mkdir();pin.write_text('[Service]\n'+''.join('Environment='+k+'='+v+'\n' for k,v in self.expected.items()));pin.chmod(0o640)
+        self.conf.joinpath('drive-receive-pins.env').write_text(''.join(k+'='+v+'\n' for k,v in self.expected.items()))
+        self.rows={'jcv-podcast@.service':{'template':True}}
+        for lane in [*c.LANES,'drive-receive']:
+            timer='jcv-podcast-'+lane+'.timer';service='jcv-podcast-drive-receive.service' if lane=='drive-receive' else 'jcv-podcast@'+lane+'.service'
+            fragment='jcv-podcast-drive-receive.service' if lane=='drive-receive' else 'jcv-podcast@.service'
+            # Deliberate installed-old-unit bytes prove no blanket copy is used.
+            (self.units/timer).write_text('[Timer]\nOnCalendar=Thu *-*-* 20:00:00\n# installed old bytes\n')
+            (self.units/fragment).write_text('[Service]\n# installed old bytes, no new hooks\n')
+            self.rows[timer]={'Id':timer,'LoadState':'loaded','ActiveState':'active','SubState':'waiting','UnitFileState':'enabled','FragmentPath':str(self.units/timer),'DropInPaths':'','Triggers':service,'NextElapseUSecRealtime':'Thu 2026-11-12 20:00:00 CST','TimersCalendar':'OnCalendar=Thu *-*-* 20:00:00','TimersMonotonic':''}
+            self.rows[service]={'Id':service,'LoadState':'loaded','ActiveState':'inactive','SubState':'dead','UnitFileState':'static','FragmentPath':str(self.units/fragment),'DropInPaths':str(pin) if lane!='drive-receive' else '', 'MainPID':'0','ControlPID':'0','Triggers':'','NextElapseUSecRealtime':'','TimersCalendar':'','TimersMonotonic':''}
+        for rel in ['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']:
+            p=self.root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.touch(mode=0o600)
+        self.events=[];self.live=[];self.lock_status='ABSENT';self.fail_receiver=False;self.on_timer_start=None;self.cli_trace=[]
+    def guard(self):
+        c.need(self.home.is_relative_to(ROOT) and self.home!=P('/home/chenkuichen'),'FIXTURE_SCOPE');return {'fixture':True}
+    def run(self,args,env=None):
+        if str(args[0])=='git':return '05e80e06458efb78c07e17915358c9bf1606d606\n'
+        return super().run(args,env)
+    def ctl(self,*args):
+        self.events.append({'at':time.time(),'systemctl':list(args)})
+        action=args[0]
+        if action in ('stop','start'):
+            for name in args[1:]:
+                c.need(name.endswith('.timer'),'NEVER_STOP_SERVICE');self.rows[name]['ActiveState']='inactive' if action=='stop' else 'active'
+                self.rows[name]['NextElapseUSecRealtime']='n/a' if action=='stop' else 'Thu 2026-11-12 20:00:00 CST'
+                self.rows[name]['TimersCalendar']='{ OnCalendar=Thu *-*-* 20:00:00 ; next_elapse='+self.rows[name]['NextElapseUSecRealtime']+' }'
+            if action=='start' and self.on_timer_start:self.on_timer_start()
+            return ''
+        if action=='daemon-reload':return ''
+        if action=='list-unit-files':return '\n'.join(n+' '+v.get('UnitFileState','static') for n,v in sorted(self.rows.items()))
+        if action=='list-units':return '\n'.join(n+' loaded '+v.get('ActiveState','inactive')+' dead synthetic' for n,v in sorted(self.rows.items()) if not v.get('template'))
+        if action=='show':
+            name=args[1];prop=next(a for a in args[2:] if a.startswith('--property='))
+            if prop=='--property='+c.PROPS:return '\n'.join(k+'='+str(v) for k,v in self.rows[name].items())
+            if prop=='--property=Environment':
+                if name=='jcv-podcast-drive-receive.service':return 'TZ=Asia/Taipei'
+                text=(self.units/'jcv-podcast@.service.d/runtime-pin.conf').read_text();return ' '.join(k+'='+v for k,v in c.pins(text).items())
+            if prop=='--property=EnvironmentFiles':return str(self.conf/'drive-receive-pins.env')+' (ignore_errors=no)' if name=='jcv-podcast-drive-receive.service' else ''
+        raise RuntimeError('UNEXPECTED_FIXTURE_SYSTEMCTL')
+    def snapshot(self):return c.Native.snapshot(self)
+    def lock(self):return {'status':self.lock_status}
+    def holders(self):return self.live[:]
+    def verify(self,expected):
+        results={}
+        for lane in c.LANES:
+            code="import {verifyLaneGate} from './podcast/tools/run-temporary-vm-lane.mjs';console.log(JSON.stringify(verifyLaneGate({lane:"+json.dumps(lane)+",expectedMode:'production-vm',hostname:'jcv-dev'})))"
+            results[lane]=json.loads(super().run([self.node,'--input-type=module','-e',code],expected));assert results[lane]['ok'] is True
+            self.events.append({'at':time.time(),'verified':lane})
+        if self.fail_receiver:raise RuntimeError('SYNTHETIC_RECEIVER_FAILURE')
+        source=self.root/'podcast/tools/run-drive-receive-tick.py'
+        spec=importlib.util.spec_from_file_location('fixture_receiver',source);mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod);mod.ROOT=self.root
+        original_safe=mod.safe
+        def mapped(value):
+            p=P(value)
+            if not p.is_relative_to(self.home) and p.is_relative_to('/home/chenkuichen'):p=self.home/p.relative_to('/home/chenkuichen')
+            return original_safe(p)
+        def metadata(req,timeout=5):
+            key=req.full_url.split('/computeMetadata/v1/')[-1];assert key in c.IDENTITY;return io.BytesIO(c.IDENTITY[key].encode())
+        mod.safe=mapped
+        before=self.protected_tree()
+        with patch.object(mod.urllib.request,'urlopen',metadata):mod.verify_release(self.root/'deploy/drive-candidate-runtime.production.json',expected)
+        assert before==self.protected_tree(),'receiver verify must not write data/lock/state'
+        results['receiver']={'status':'VERIFIED_ONLY','fixture_injections':['ROOT','fixed home paths','metadata identity']}
+        self.events.append({'at':time.time(),'verified':'receiver'});return results
+    def protected_tree(self):return {str(p):c.record(p) for p in (self.root/'podcast').rglob('*') if p.is_file() or p.is_symlink()}
+
+
+def controller(b):return c.Controller(b)
+def prepared(name):
+    b=Fixture(name);obj=controller(b);pre=obj.preflight();obj.backup(pre);return b,controller(b)
+def drained(name):
+    b,obj=prepared(name);obj.quiesce();obj=controller(b);obj.observe();assert obj.s['status']=='DRAINED';return b,controller(b)
+def installed(name):
+    b,obj=drained(name);obj.install();return b,controller(b)
+def save_receipt(name,b,obj,extra=None):
+    RECEIPTS.mkdir(parents=True,exist_ok=True)
+    receipt={'scenario':name,'status':'PASS','scope':'real isolated filesystem, atomic writes, advisory locks, Node gate and receiver verification; synthetic systemd, hostname, metadata and host config; no production access','home':str(b.home),'state':obj.public(),'events':b.events,'checks':obj.s.get('checks',{}),'rollback_checks':obj.s.get('rollback_checks',{}),**(extra or {})}
+    (RECEIPTS/(name+'.json')).write_bytes(c.raw_json(receipt))
+
+def cli(b,action,*args,expected=0):
+    output=io.StringIO()
+    with contextlib.redirect_stdout(output):rc=c.main([action,*map(str,args)],backend=b)
+    result=json.loads(output.getvalue())
+    b.cli_trace.append({'action':action,'exit':rc,'status':result.get('status'),'reason':result.get('reason')})
+    assert rc==expected,(action,rc,result)
+    return result
+def cli_installed(name):
+    b=Fixture(name);pre=cli(b,'preflight');receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))
+    assert cli(b,'backup','--arg',receipt)['status']=='BACKED_UP'
+    assert cli(b,'quiesce')['status']=='DRAINING'
+    assert cli(b,'observe')['status']=='DRAINED'
+    assert cli(b,'install')['status']=='INSTALLED'
+    return b
+
+def raw_cli(b,action,*args):
+    output=io.StringIO()
+    with contextlib.redirect_stdout(output):rc=c.main([action,*map(str,args)],backend=b)
+    return rc,json.loads(output.getvalue())
+CARD_JOB_LINKS={'r063-copy/baseline-before-r063/node_modules':'node_modules','r064-copy/baseline-gates/data':'podcast/data',
+    'r064-copy/baseline-gates/ep50':'podcast/ep50','r064-copy/baseline-gates/ep58':'podcast/ep58','r064-copy/baseline-gates/ep60':'podcast/ep60',
+    'r064-copy/baseline-gates/ep62':'podcast/ep62','r064-copy/baseline-gates/node_modules':'node_modules','r064-copy/baseline-gates/vendor':'podcast/vendor'}
+def card_job_links(b):
+    """Same 8 paths and absolute dir targets as production preflight 2026-11-21 (target mode 0700 for ep62)."""
+    base=b.root/'podcast/data/card-jobs/ep62';links={}
+    for rel,target in CARD_JOB_LINKS.items():
+        t=b.root/target;t.mkdir(parents=True,exist_ok=True)
+        if target=='podcast/ep62':t.chmod(0o700);(t/'note.md').write_text('synthetic ep62\n')
+        p=base/rel;p.parent.mkdir(parents=True,exist_ok=True);p.symlink_to(t);links[p]=t
+    tool=base/'r064-copy/baseline-gates/tools/podcast-recording-preflight.mjs';tool.parent.mkdir(parents=True,exist_ok=True);tool.write_text('// synthetic old copy\n')
+    return links
+
+def starts(b):return [e['systemctl'][1:] for e in b.events if e.get('systemctl',[''])[0]=='start']
+def verified(b):return [e['verified'] for e in b.events if 'verified' in e]
+def cli_drained(name):
+    b=Fixture(name);pre=cli(b,'preflight');receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))
+    cli(b,'backup','--arg',receipt);cli(b,'quiesce');assert cli(b,'observe')['status']=='DRAINED'
+    return b
+def census(b,obj):
+    """What each planned path is right now."""
+    now={'base':0,'target':0,'new_present':0,'new_absent':0}
+    for name,row in obj.s['planned'].items():
+        is_new=name in obj.s['new_files'];here=c.record(name)
+        if is_new:now['new_absent' if here=={'kind':'absent'} else 'new_present']+=1
+        else:now['base' if here==obj.entry(obj.s['entries'][name]) else 'target' if here==row['record'] else 'other']+=1
+    return now
+ALL_BASE={'base':23,'target':0,'new_present':0,'new_absent':5}
+PROOF={'old_files_equal_base':23,'new_files_absent':5,'pending_files':0}
+@contextlib.contextmanager
+def writes_refused(b,when=lambda p:True):
+    """Real atomic(), but creating the temp file for a program, pin or release path is refused, as on 2026-11-24."""
+    real=P.open
+    def denied(p,mode='r',*a,**k):
+        if mode=='xb' and p.name.endswith('.pending') and not p.is_relative_to(b.backup) and when(p):raise PermissionError(13,'Permission denied',str(p))
+        return real(p,mode,*a,**k)
+    with patch.object(P,'open',denied):yield
+def first_write_fails(name):
+    """JP-77: install_started true, the very first temp file refused: nothing in the tree ever changed."""
+    b=cli_drained(name);before=b.protected_tree()
+    with writes_refused(b):result=cli(b,'install',expected=2)
+    obj=controller(b);assert 'Permission denied' in result['reason'] and result['reason'].endswith(".pending'"),result
+    assert (obj.s['status'],obj.s['install_started'],census(b,obj))==('INSTALLING',True,ALL_BASE),(obj.s['status'],census(b,obj))
+    assert b.protected_tree()==before
+    return b,obj
+def rollback_fails_too(b):
+    with writes_refused(b):assert 'Permission denied' in cli(b,'rollback',expected=2)['reason']
+    obj=controller(b);assert (obj.s['status'],census(b,obj))==('ROLLBACK_FAILED',ALL_BASE),(obj.s['status'],census(b,obj))
+    return obj
+
+class Scenarios(unittest.TestCase):
+    def tearDown(self):
+        while MADE:
+            d=MADE.pop()
+            if not os.environ.get('JP8_KEEP_FIXTURES'):shutil.rmtree(d,ignore_errors=True)
+    def refused(self,b,reason,status,started=0):
+        """status and resume-unchanged both refuse for this reason; nothing started, phase kept, all timers still held."""
+        told=cli(b,'status');self.assertEqual((told['status'],told['resume_unchanged']['allowed']),(status,False));self.assertIn(reason,told['resume_unchanged']['reason'])
+        tree=b.protected_tree();self.assertIn(reason,cli(b,'resume-unchanged',expected=2)['reason']);self.assertEqual(b.protected_tree(),tree)
+        obj=controller(b);self.assertEqual(obj.s['status'],status);obj.stopped();self.assertEqual(len(starts(b)),started);self.assertNotIn('UNCHANGED',obj.s['status'])
+    def allowed(self,b,verify_first=False):
+        told=cli(b,'status')['resume_unchanged'];self.assertEqual((told['allowed'],told.get('proof'),told.get('verify_first')),(True,PROOF,verify_first),told);self.assertTrue(told['command'].endswith(' resume-unchanged'))
+    def test_01_normal_install(self):
+        b,obj=installed('normal');self.assertEqual(obj.s['status'],'INSTALLED');obj.stopped();obj.verify();obj=controller(b);obj.resume();self.assertEqual(obj.s['status'],'DEPLOYED_VERIFIED')
+        starts=[i for i,e in enumerate(b.events) if e.get('systemctl',[''])[0]=='start'];receiver=[i for i,e in enumerate(b.events) if e.get('verified')=='receiver'];self.assertLess(receiver[-1],starts[0]);save_receipt('normal',b,obj,{'verify_before_resume':True,'unchanged_runtime_entries':len(obj.package())-len([x for x in obj.s['planned'] if P(x).is_relative_to(b.root)])})
+    def test_02_drain_wait(self):
+        b,obj=prepared('drain');b.rows['jcv-podcast@postclose.service'].update(ActiveState='active',MainPID='12345');b.live=[12345];b.lock_status='LIVE';obj.quiesce();obj.observe();self.assertEqual(obj.s['status'],'DRAINING');self.assertFalse(obj.s['install_started']);self.assertFalse(any(e.get('systemctl',[''])[0]=='start' for e in b.events))
+        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='ABSENT';obj=controller(b);obj.observe();self.assertEqual(obj.s['status'],'DRAINED')
+        fd=(b.root/'podcast/data/drive-receive.lock').open('r+');fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        with self.assertRaises(BlockingIOError):obj.install()
+        fd.close();self.assertFalse(obj.s['install_started']);obj.install();obj.verify();obj.resume();save_receipt('drain',b,obj,{'waited_without_kill':True,'real_flock_contention_blocked_install':True})
+    def test_03_unknown_stop(self):
+        b,obj=drained('unknown');obj.s['status']='UNRECOGNIZED';obj.save();before=b.protected_tree();events=len(b.events)
+        with self.assertRaisesRegex(RuntimeError,'UNKNOWN_STATE_STOP'):controller(b)
+        self.assertEqual(before,b.protected_tree());self.assertEqual(events,len(b.events));obj.s['status']='STOPPED';save_receipt('unknown',b,obj,{'actual_persisted_status':c.load(obj.statefile)['status'],'unknown_preserved':True,'no_start':True})
+    def test_04_installed_rollback(self):
+        b,obj=installed('rollback');after=obj.s['planned'];obj.verify();obj.resume();obj=controller(b);result=obj.rollback();self.assertEqual(result['status'],'ROLLED_BACK')
+        for name,row in obj.s['entries'].items():self.assertEqual(c.record(name),obj.entry(row))
+        final_start=max(i for i,e in enumerate(b.events) if e.get('systemctl',[''])[0]=='start');final_verify=max(i for i,e in enumerate(b.events) if e.get('verified')=='receiver');self.assertLess(final_verify,final_start)
+        save_receipt('rollback',b,obj,{'restored_entries_exact':len(obj.s['entries']),'restored_receiver_before_timer_start':True,'changed_paths':list(after)})
+    def test_05_rollback_verify_failure_holds(self):
+        b,obj=installed('rollback-fail');b.fail_receiver=True
+        with self.assertRaisesRegex(RuntimeError,'SYNTHETIC_RECEIVER_FAILURE'):obj.rollback()
+        obj.stopped();self.assertFalse(any(e.get('systemctl',[''])[0]=='start' for e in b.events));self.assertEqual(c.digest(b.root/'deploy/vm-runtime-manifest.json'),c.BASE_MANIFEST)
+        save_receipt('rollback-verify-failure',b,obj,{'timers_held_after_restoration':True})
+    def test_06_external_drift_holds(self):
+        b,obj=installed('drift');config=b.root/'.podcast-local.json';config.write_bytes(config.read_bytes()+b' ')
+        with self.assertRaisesRegex(RuntimeError,'EXTERNAL_DRIFT'):obj.rollback()
+        obj.stopped();self.assertTrue(config.read_bytes().endswith(b' '));save_receipt('external-drift',b,obj,{'drift_preserved':True})
+    def test_07_dead_lock_stops(self):
+        b,obj=prepared('dead-lock');b.lock_status='DEAD_OR_REUSED';obj.quiesce()
+        with self.assertRaisesRegex(RuntimeError,'UNKNOWN_OR_DEAD_LOCK_STOP'):obj.observe()
+        self.assertFalse(obj.s['install_started']);obj.stopped();save_receipt('dead-lock',b,obj)
+
+    def test_08_timeout_without_source_write(self):
+        b,obj=prepared('timeout');b.live=[12345];obj.quiesce();obj.s['drain_started']=time.time()-1801;obj.save();obj.observe();self.assertEqual(obj.s['status'],'STOPPED');self.assertFalse(obj.s['install_started']);self.assertTrue(all(b.rows[n]['ActiveState']=='active' for n in obj.s['active_timers']));obj.cas();save_receipt('drain-timeout',b,obj,{'source_untouched_original_timers_resumed':True})
+    def test_09_next_drift_stops_resumed_timers(self):
+        b,obj=installed('next-drift');obj.verify();obj.s['before']['units']['jcv-podcast-postclose.timer']['NextElapseUSecRealtime']='Fri 2026-11-13 20:00:00 CST';obj.save()
+        with self.assertRaisesRegex(RuntimeError,'CALENDAR_NEXT_CHANGED'):obj.resume()
+        obj.stopped();self.assertEqual(obj.s['status'],'STOPPED');save_receipt('next-drift',b,obj,{'resumed_timers_stopped_again':True})
+
+    def test_10_native_snapshot_timer_without_pids(self):
+        b,obj=prepared('native-shape');snap=b.snapshot();timers=[v for n,v in snap.items() if n.endswith('.timer')];self.assertTrue(timers);self.assertTrue(all('MainPID' not in v and 'ControlPID' not in v for v in timers));self.assertEqual(obj.s['status'],'BACKED_UP')
+        b.rows['jcv-podcast@postclose.service'].pop('MainPID')
+        with self.assertRaisesRegex(RuntimeError,'PID_UNKNOWN'):b.snapshot()
+        b.rows['jcv-podcast@postclose.service']['MainPID']='0';save_receipt('native-snapshot-shape',b,obj,{'real_Native_snapshot_used':True,'timer_pids_absent':True,'service_pid_missing_rejected':True})
+
+    def test_11_cli_normal_install_and_rollback(self):
+        b=cli_installed('cli-normal');self.assertEqual(cli(b,'verify')['status'],'VERIFIED');self.assertEqual(cli(b,'resume')['status'],'DEPLOYED_VERIFIED')
+        self.assertEqual(cli(b,'rollback')['status'],'ROLLED_BACK')
+        save_receipt('cli-normal',b,controller(b),{'actual_cli':True,'cli_trace':b.cli_trace})
+    def test_12_cli_error_then_busy_rollback_continues(self):
+        b=cli_installed('cli-error-drain');self.assertEqual(cli(b,'verify')['status'],'VERIFIED')
+        def natural_trigger():
+            b.rows['jcv-podcast@postclose.service'].update(ActiveState='active',MainPID='12345')
+            b.rows['jcv-podcast-postclose.timer']['NextElapseUSecRealtime']='n/a'
+            b.live=[12345];b.lock_status='LIVE'
+        b.on_timer_start=natural_trigger
+        result=cli(b,'resume',expected=2);self.assertIn('TIMER_NEXT_MISSING',result['reason'])
+        b.on_timer_start=None;obj=controller(b);obj.stopped()
+        self.assertEqual(b.rows['jcv-podcast@postclose.service']['ActiveState'],'active')
+        self.assertEqual(cli(b,'rollback')['status'],'ROLLBACK_DRAINING')
+        self.assertEqual(cli(b,'observe')['status'],'ROLLBACK_DRAINING')
+        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='ABSENT'
+        self.assertEqual(cli(b,'observe')['status'],'ROLLBACK_READY')
+        self.assertEqual(cli(b,'restore')['status'],'ROLLED_BACK')
+        obj=controller(b);self.assertEqual(obj.s['error_history'][0]['action'],'resume')
+        self.assertIn('TIMER_NEXT_MISSING',obj.s['error_history'][0]['reason'])
+        save_receipt('cli-error-drain',b,obj,{'actual_cli':True,'original_error_preserved':True,'cli_trace':b.cli_trace})
+    def test_13_cli_error_does_not_allow_install_verify_resume_retry(self):
+        b=cli_installed('cli-no-retry');b.fail_receiver=True;self.assertEqual(cli(b,'verify',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE');b.fail_receiver=False
+        for action in ['install','verify','resume']:
+            self.assertEqual(cli(b,action,expected=2)['reason'],'ERROR_REQUIRES_REVIEW_NO_RETRY')
+        self.assertEqual(cli(b,'status')['status'],'INSTALLED');obj=controller(b);obj.stopped()
+        self.assertEqual(obj.s['error_history'][0]['reason'],'SYNTHETIC_RECEIVER_FAILURE')
+        self.assertEqual(cli(b,'rollback')['status'],'ROLLED_BACK')
+        save_receipt('cli-no-retry',b,controller(b),{'actual_cli':True,'retry_fence_preserved':True,'cli_trace':b.cli_trace})
+    def test_14_cli_unknown_state_preserved(self):
+        b,obj=prepared('cli-unknown');obj.s['status']='UNRECOGNIZED';obj.save();raw=obj.statefile.read_bytes();before=b.snapshot()
+        self.assertEqual(cli(b,'observe',expected=2)['reason'],'UNKNOWN_STATE_STOP')
+        self.assertEqual(obj.statefile.read_bytes(),raw);self.assertEqual(b.snapshot(),before)
+        save_receipt('cli-unknown',b,obj,{'actual_cli':True,'unknown_state_bytes_preserved':True,'timer_state_preserved':True,'cli_trace':b.cli_trace})
+
+
+    def test_15_unreadable_protected_blocks_before_quiesce(self):
+        b=Fixture('unreadable');path=b.root/'podcast/data/notion-transcript-sync/ep70-20261107-corrected-append/notion-append-prefix.json'
+        path.parent.mkdir(parents=True);path.write_text('synthetic protected bytes');path.chmod(0)
+        try:
+            result=cli(b,'preflight',expected=2)
+            self.assertEqual(result['status'],'PREFLIGHT_BLOCKED')
+            row=next(x for x in result['blocked_paths'] if x['path']==str(path))
+            self.assertEqual((row['uid'],row['gid'],row['mode']),(os.getuid(),os.getgid(),'0o0'))
+            self.assertFalse(row['access_r_ok']);self.assertFalse(row['read_1_byte'])
+            self.assertFalse(b.backup.exists());self.assertFalse(any(e.get('systemctl',[''])[0] in ('start','stop') for e in b.events))
+            RECEIPTS.mkdir(parents=True,exist_ok=True);(RECEIPTS/'unreadable-preflight.json').write_bytes(c.raw_json({'result':result,'no_backup':not b.backup.exists(),'timer_events':b.events}))
+        finally:path.chmod(0o600)
+
+    def test_16_cli_install_failure_resume_only_original_active(self):
+        b=Fixture('unchanged');inactive='jcv-podcast-biaotai-preview.timer';b.rows[inactive].update(ActiveState='inactive',NextElapseUSecRealtime='n/a')
+        pre=cli(b,'preflight');receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre));cli(b,'backup','--arg',receipt);cli(b,'quiesce');cli(b,'observe')
+        before=b.protected_tree()
+        with (b.root/'podcast/data/drive-receive.lock').open('r+') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            cli(b,'install',expected=2)
+        obj=controller(b);self.assertIs(obj.s['install_started'],False)
+        status=cli(b,'status');self.assertTrue(status['resume_unchanged']['allowed']);self.assertTrue(status['resume_unchanged']['command'].endswith(' resume-unchanged'))
+        self.assertEqual(cli(b,'resume-unchanged')['status'],'RESUMED_UNCHANGED')
+        obj=controller(b);self.assertEqual(before,b.protected_tree());self.assertEqual(obj.s['error_history'][0]['action'],'install')
+        starts=[e['systemctl'][1:] for e in b.events if e.get('systemctl',[''])[0]=='start']
+        self.assertEqual(starts,[obj.s['active_timers']]);self.assertNotIn(inactive,starts[0]);self.assertEqual(b.rows[inactive]['ActiveState'],'inactive')
+        self.assertEqual(cli(b,'install',expected=2)['reason'],'ERROR_REQUIRES_REVIEW_NO_RETRY')
+        save_receipt('resume-unchanged',b,obj,{'cli_trace':b.cli_trace,'before_unchanged':True,'original_active_only':True,'status_command':status['resume_unchanged']['command']})
+
+    def test_17_started_install_refuses_resume_unchanged(self):
+        b=cli_installed('unchanged-started');obj=controller(b);self.assertIs(obj.s['install_started'],True)
+        self.assertFalse(cli(b,'status')['resume_unchanged']['allowed']);result=cli(b,'resume-unchanged',expected=2)
+        self.assertIn('UNCHANGED_',result['reason']);obj=controller(b);obj.stopped()
+        self.assertFalse(any(e.get('systemctl',[''])[0]=='start' for e in b.events))
+        save_receipt('resume-unchanged-started-refused',b,obj,{'cli_trace':b.cli_trace})
+
+    def test_18_unchanged_drift_refuses_status_and_resume(self):
+        b,obj=drained('unchanged-drift')
+        with (b.root/'podcast/data/drive-receive.lock').open('r+') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);cli(b,'install',expected=2)
+        (b.root/'podcast/ep72/original.md').write_text('external changed protected bytes')
+        status=cli(b,'status');self.assertFalse(status['resume_unchanged']['allowed']);self.assertIn('PROTECTED_DRIFT',status['resume_unchanged']['reason'])
+        self.assertIn('PROTECTED_DRIFT',cli(b,'resume-unchanged',expected=2)['reason']);controller(b).stopped()
+        self.assertFalse(any(e.get('systemctl',[''])[0]=='start' for e in b.events))
+
+    def test_19_real_open_checked_when_access_returns_true(self):
+        b=Fixture('open-denied');path=b.root/'podcast/ep72/original.md';original=P.open
+        def denied(p,*args,**kwargs):
+            if p==path:raise PermissionError(13,'synthetic ACL read denial',str(p))
+            return original(p,*args,**kwargs)
+        with patch.object(c.os,'access',return_value=True),patch.object(P,'open',denied):result=cli(b,'preflight',expected=2)
+        row=next(x for x in result['blocked_paths'] if x['path']==str(path));self.assertTrue(row['access_r_ok']);self.assertFalse(row['read_1_byte'])
+        self.assertFalse(b.backup.exists())
+
+    def test_20_closure_external_read_blocks_preflight(self):
+        b=Fixture('closure-denied');path=b.root/'podcast/產業地圖/assets/industry-data.generated.js';path.chmod(0)
+        try:
+            result=cli(b,'preflight',expected=2);self.assertEqual(result['status'],'PREFLIGHT_BLOCKED');self.assertIn(str(path),[x['path'] for x in result['blocked_paths']]);self.assertFalse(b.backup.exists())
+        finally:path.chmod(0o600)
+
+    def test_21_preflight_inventory_includes_generated_restore_reads(self):
+        b=Fixture('inventory');pre=cli(b,'preflight');paths={x['path'] for x in pre['read_inventory']['read_paths']}
+        self.assertIn(str(b.root/'podcast/ep72/original.md'),paths);self.assertIn(str(b.root/'podcast/產業地圖/assets/industry-data.generated.js'),paths)
+        self.assertIn(str(b.backup/'restore.tar.gz'),pre['generated_read_paths']);self.assertTrue(all(x['readable'] for x in pre['read_inventory']['read_paths']))
+
+
+    def test_22_unreadable_directory_has_metadata(self):
+        b=Fixture('directory-denied');path=b.root/'podcast/data/denied';path.mkdir();(path/'hidden.json').write_text('synthetic');path.chmod(0)
+        try:
+            result=cli(b,'preflight',expected=2);self.assertEqual(result['status'],'PREFLIGHT_BLOCKED')
+            row=next(x for x in result['blocked_paths'] if x['path']==str(path));self.assertEqual((row['uid'],row['gid'],row['mode']),(os.getuid(),os.getgid(),'0o0'))
+            self.assertFalse(b.backup.exists());self.assertFalse(any(e.get('systemctl',[''])[0]=='stop' for e in b.events))
+        finally:path.chmod(0o700)
+
+    def test_23_unchanged_resume_readback_failure_cannot_retry(self):
+        b,obj=drained('unchanged-resume-failure')
+        with (b.root/'podcast/data/drive-receive.lock').open('r+') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);cli(b,'install',expected=2)
+        def no_next():b.rows['jcv-podcast-release.timer']['NextElapseUSecRealtime']='n/a'
+        b.on_timer_start=no_next;self.assertIn('TIMER_NEXT_MISSING',cli(b,'resume-unchanged',expected=2)['reason'])
+        obj=controller(b);obj.stopped();self.assertEqual(obj.s['status'],'STOPPED');self.assertTrue(obj.s['resume_unchanged_started'])
+        count=len([e for e in b.events if e.get('systemctl',[''])[0]=='start']);b.on_timer_start=None
+        self.assertFalse(cli(b,'status')['resume_unchanged']['allowed']);self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY')
+        self.assertEqual(count,len([e for e in b.events if e.get('systemctl',[''])[0]=='start']))
+        save_receipt('resume-unchanged-no-retry',b,controller(b),{'cli_trace':b.cli_trace,'one_start_only':count==1})
+
+
+    def test_24_readable_but_unwritable_advisory_blocks_preflight(self):
+        for index,rel in enumerate(['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']):
+            with self.subTest(lock=rel):
+                b=Fixture('read-only-lock-'+str(index));path=b.root/rel;path.chmod(0o400)
+                try:
+                    self.assertTrue(os.access(path,os.R_OK))
+                    with path.open('rb') as readable:self.assertEqual(readable.read(1),b'')
+                    with self.assertRaises(PermissionError):path.open('r+')
+                    result=cli(b,'preflight',expected=2);self.assertEqual(result['status'],'PREFLIGHT_BLOCKED')
+                    row=next(x for x in result['blocked_paths'] if x['path']==str(path))
+                    self.assertTrue(row['access_r_ok']);self.assertTrue(row['read_1_byte']);self.assertEqual(row['required_open'],'r+');self.assertFalse(row['required_open_ok'])
+                    self.assertEqual((row['uid'],row['gid'],row['mode']),(os.getuid(),os.getgid(),'0o400'))
+                    self.assertFalse(b.backup.exists());self.assertFalse(any(e.get('systemctl',[''])[0] in ('stop','start') for e in b.events))
+                    RECEIPTS.mkdir(parents=True,exist_ok=True);(RECEIPTS/('read-only-advisory-'+str(index)+'.json')).write_bytes(c.raw_json({'status':'PASS','result':result,'no_backup':not b.backup.exists(),'no_quiesce':True}))
+                finally:path.chmod(0o600)
+
+    # JP-59: sealed new files (TARGET manifest minus BASE manifest) are created, never overwritten.
+    def test_25_existing_or_symlinked_new_file_blocks_preflight(self):
+        for kind in ('file','symlink'):
+            with self.subTest(kind=kind):
+                b=Fixture('new-file-exists-'+kind);path=b.root/c.NEW_FILES[4]
+                if kind=='file':path.write_text('pre-existing operator bytes\n')
+                else:path.symlink_to(b.root/'README.md')
+                result=cli(b,'preflight',expected=2);self.assertEqual(result['status'],'PREFLIGHT_BLOCKED')
+                row=next(x for x in result['blocked_paths'] if x['path']==str(path))
+                self.assertEqual(row['required'],'create');self.assertFalse(row['absent']);self.assertEqual(row['error'],'NEW_FILE_ALREADY_EXISTS')
+                self.assertEqual([x['path'] for x in result['blocked_paths']],[str(path)])
+                if kind=='file':self.assertEqual(path.read_text(),'pre-existing operator bytes\n')
+                else:self.assertTrue(path.is_symlink())
+                self.assertFalse(b.backup.exists());self.assertFalse(any(e.get('systemctl',[''])[0] in ('stop','start') for e in b.events))
+                RECEIPTS.mkdir(parents=True,exist_ok=True);(RECEIPTS/('new-file-exists-'+kind+'.json')).write_bytes(c.raw_json({'status':'PASS','result':result,'no_backup':True,'no_quiesce':True}))
+    def test_26_new_file_write_mismatch_stops_and_rollback_keeps_it(self):
+        b,obj=drained('new-file-mismatch');target=str(b.root/c.NEW_FILES[3]);real=c.atomic
+        def tampered(path,raw,mode=0o600):return real(path,raw+b'# tampered\n' if str(path)==target else raw,mode)
+        with patch.object(c,'atomic',tampered):
+            with self.assertRaisesRegex(RuntimeError,'NEW_FILE_WRITE_MISMATCH '+target):obj.install()
+        self.assertTrue(obj.s['install_started']);self.assertNotEqual(obj.s['status'],'INSTALLED')
+        obj=controller(b)
+        with self.assertRaisesRegex(RuntimeError,'NEW_FILE_CHANGED_KEPT '+target):obj.rollback()
+        self.assertTrue(P(target).read_bytes().endswith(b'# tampered\n'));obj.stopped()
+        self.assertFalse(any(e.get('systemctl',[''])[0]=='start' for e in b.events))
+        save_receipt('new-file-write-mismatch',b,obj,{'install_stopped_named':target,'rollback_kept_changed_file':True})
+    def test_27_rollback_keeps_new_file_changed_after_install(self):
+        b=cli_installed('new-file-rollback-keep');self.assertEqual(cli(b,'verify')['status'],'VERIFIED');self.assertEqual(cli(b,'resume')['status'],'DEPLOYED_VERIFIED')
+        path=b.root/c.NEW_FILES[0];path.write_bytes(path.read_bytes()+b'\n')
+        result=cli(b,'rollback',expected=2);self.assertEqual(result['reason'],'NEW_FILE_CHANGED_KEPT '+str(path))
+        self.assertTrue(path.read_bytes().endswith(b'\n\n'));obj=controller(b);self.assertEqual(obj.s['status'],'ROLLBACK_FAILED')
+        save_receipt('new-file-rollback-keep',b,obj,{'cli_trace':b.cli_trace,'changed_new_file_kept':str(path)})
+    def test_28_new_files_created_with_package_mode_and_removed_by_rollback(self):
+        b,obj=installed('new-files');package=obj.package();manifest={r['path']:r['sha256'] for r in c.load(b.root/'deploy/vm-runtime-manifest.json')['files']}
+        for rel in c.NEW_FILES:
+            p=b.root/rel;self.assertTrue(p.is_file() and not p.is_symlink())
+            self.assertEqual(c.digest(p),manifest[rel]);self.assertEqual(p.stat().st_mode&0o7777,package[rel][1]&0o7777)
+        self.assertEqual([x for x in b.units.rglob('*transcript-drive*')],[])
+        for name in ('jcv-podcast-transcript-drive.service','jcv-podcast-transcript-drive.timer'):
+            for where in (b.units,b.units/'timers.target.wants',b.units/'default.target.wants'):
+                self.assertEqual(obj.s['entries'][str(where/name)],{'kind':'absent'})
+        obj.verify();obj.resume();self.assertEqual(obj.s['status'],'DEPLOYED_VERIFIED')
+        self.assertFalse(any('transcript-drive' in ' '.join(e.get('systemctl',[])) for e in b.events))
+        obj=controller(b);self.assertEqual(obj.rollback()['status'],'ROLLED_BACK')
+        for rel in c.NEW_FILES:self.assertFalse((b.root/rel).exists() or (b.root/rel).is_symlink())
+        save_receipt('new-files-create-and-remove',b,obj,{'new_files':list(c.NEW_FILES),'units_not_installed':True,'removed_on_rollback':True})
+
+    # JP-70: production preflight 2026-11-21 PREFLIGHT_BLOCKED on exactly these 8 protected symlinks
+    # (READ_REQUIRES_REGULAR_FILE); dev checkout has the same 8 links pointing back into the repo.
+    def test_29_card_jobs_dir_symlinks_replay_ready_and_kept(self):
+        b=Fixture('card-jobs-replay');links=card_job_links(b)
+        rc,result=raw_cli(b,'preflight');blocked=[(x['path'],x.get('error')) for x in result.get('blocked_paths',[])]
+        self.assertEqual((rc,result['status'],blocked),(0,'PREFLIGHT_READY',[]))
+        rows={x['path']:x for x in result['read_inventory']['read_paths']}
+        for path,target in links.items():
+            row=rows[str(path)];self.assertEqual((row['kind'],row['follow'],row['readable'],row['target']),('symlink',False,True,str(target)))
+            self.assertNotIn('read_1_byte',row);self.assertEqual(result['protected'][str(path)]['kind'],'link')
+        # The data -> podcast/data loop is not walked: nothing below any link is in the inventory.
+        self.assertFalse([k for k in rows if any(k.startswith(str(x)+'/') for x in links)])
+        before={str(x):c.record(x) for x in links}
+        receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(result))
+        for action,status in [('backup','BACKED_UP'),('quiesce','DRAINING'),('observe','DRAINED'),('install','INSTALLED'),('verify','VERIFIED'),('resume','DEPLOYED_VERIFIED')]:
+            self.assertEqual(cli(b,action,*(['--arg',receipt] if action=='backup' else []))['status'],status)
+        self.assertEqual({str(x):c.record(x) for x in links},before)
+        self.assertEqual(cli(b,'rollback')['status'],'ROLLED_BACK');self.assertEqual({str(x):c.record(x) for x in links},before)
+        obj=controller(b);self.assertFalse([k for k in obj.s['entries'] if '/podcast/data/card-jobs/' in k])
+        save_receipt('card-jobs-symlink-replay',b,obj,{'cli_trace':b.cli_trace,'symlink_rows':[rows[str(x)] for x in links],'links_unchanged_after_install_and_rollback':True})
+
+    def test_30_symlink_loops_are_recorded_not_walked(self):
+        b=Fixture('symlink-loops');d=b.root/'podcast/data/loop';d.mkdir(parents=True)
+        (d/'data').symlink_to(b.root/'podcast/data');(d/'self').symlink_to('self');(d/'a').symlink_to('b');(d/'b').symlink_to('a')
+        rc,result=raw_cli(b,'preflight');self.assertEqual((rc,result['status'],result.get('blocked_paths')),(0,'PREFLIGHT_READY',None))
+        rows=[x for x in result['read_inventory']['read_paths'] if x['path'].startswith(str(d)+'/')]
+        self.assertEqual(sorted(x['path'] for x in rows),sorted(str(d/n) for n in ('a','b','data','self')))
+        self.assertTrue(all(x['kind']=='symlink' and x['readable'] for x in rows))
+        self.assertEqual(result['protected'][str(d/'self')],{**result['protected'][str(d/'self')],'kind':'link','target':'self'})
+
+    def test_31_dangling_symlink_is_recorded_not_blocked(self):
+        b=Fixture('symlink-dangling');link=b.root/'podcast/data/dangling.json';link.symlink_to(b.root/'podcast/data/missing-target.json')
+        rc,result=raw_cli(b,'preflight');self.assertEqual((rc,result['status']),(0,'PREFLIGHT_READY'))
+        row=next(x for x in result['read_inventory']['read_paths'] if x['path']==str(link))
+        self.assertEqual((row['kind'],row['readable'],row['target']),('symlink',True,str(b.root/'podcast/data/missing-target.json')))
+        self.assertEqual(result['protected'][str(link)]['kind'],'link')
+
+    def test_32_unreadable_regular_file_still_blocks_with_links_present(self):
+        b=Fixture('symlink-plus-unreadable');links=card_job_links(b)
+        secret=b.root/'podcast/data/secret.json';secret.write_text('synthetic');secret.chmod(0)
+        via=b.root/'podcast/data/via-link.json';via.symlink_to(secret)
+        try:
+            rc,result=raw_cli(b,'preflight')
+            self.assertEqual((rc,result['status']),(2,'PREFLIGHT_BLOCKED'))
+            # Only the real unreadable regular file blocks; the link to it is metadata, the 8 dir links pass.
+            self.assertEqual([x['path'] for x in result['blocked_paths']],[str(secret)])
+            row=result['blocked_paths'][0];self.assertFalse(row['access_r_ok']);self.assertFalse(row['read_1_byte'])
+            self.assertFalse(b.backup.exists());self.assertFalse(any(e.get('systemctl',[''])[0] in ('start','stop') for e in b.events))
+        finally:secret.chmod(0o600)
+
+    def test_33_protected_link_read_by_closure_is_followed(self):
+        b=Fixture('symlink-closure-read');path=b.root/'podcast/產業地圖/assets/industry-data.generated.js'
+        target=b.root/'outside-target.js';target.write_bytes(path.read_bytes());target.chmod(0);path.unlink();path.symlink_to(target)
+        real=c.Controller.protected_paths
+        try:
+            with patch.object(c.Controller,'protected_paths',lambda self:real(self)|{path}):rc,result=raw_cli(b,'preflight')
+            self.assertEqual((rc,result['status']),(2,'PREFLIGHT_BLOCKED'))
+            row=next(x for x in result['blocked_paths'] if x['path']==str(path))
+            self.assertEqual((row['kind'],row['followed']['readable']),('symlink',False));self.assertFalse(b.backup.exists())
+        finally:target.chmod(0o600)
+
+    # JP-75: production 2026-11-24 install and rollback both died on podcast/tools/lib/drive-session/ (root:root 755,
+    # files inside readable) after PREFLIGHT_READY. chmod 555 stands in for the foreign owner; no root needed.
+    def blocked_before_anything(self,b,rc,result,before):
+        self.assertEqual((rc,result['status']),(2,'PREFLIGHT_BLOCKED'));self.assertFalse(b.backup.exists())
+        self.assertFalse(any(e.get('systemctl',[''])[0] in ('start','stop') for e in b.events));self.assertEqual(b.protected_tree(),before);self.no_temp(b)
+    def no_temp(self,b):self.assertEqual([str(x) for x in b.home.rglob('*') if x.name.endswith(('.probe','.pending'))],[])
+    def test_34_unwritable_dir_with_readable_files_blocks_preflight(self):
+        b=Fixture('dir-unwritable');d=b.root/'podcast/tools/lib/drive-session';f=d/'card-materials.mjs';before=b.protected_tree();d.chmod(0o555)
+        try:
+            self.assertTrue(c.readable(f)['readable']);self.assertNotEqual(f.read_bytes(),controller(b).package()['podcast/tools/lib/drive-session/card-materials.mjs'][0])
+            rc,result=raw_cli(b,'preflight');self.blocked_before_anything(b,rc,result,before)
+            self.assertEqual([x['path'] for x in result['blocked_paths']],[str(d)]);row=result['blocked_paths'][0]
+            me=c.owner_text(os.getuid(),os.getgid())
+            self.assertEqual((row['required'],row['owner'],row['uid'],row['gid'],row['mode']),('dir_write',me,os.getuid(),os.getgid(),'0o555'))
+            self.assertEqual(row['error'],'DIR_NOT_WRITABLE '+me+' 0o555 Permission denied');self.assertFalse(row['access_w_ok']);self.assertFalse(row['probe_create_remove'])
+            # The owner is already right here, so chown would not help: the advice must be the mode, same single directory.
+            self.assertEqual(row['fix'],['chmod u+rwx '+str(d)]);self.assertIn('card-materials.mjs',row['files']);self.assertEqual(row['phases'],['install','rollback'])
+            self.assertEqual(d.stat().st_mode&0o7777,0o555)
+            RECEIPTS.mkdir(parents=True,exist_ok=True);(RECEIPTS/'dir-unwritable-preflight.json').write_bytes(c.raw_json({'status':'PASS','blocked_paths':result['blocked_paths'],'no_backup':True,'no_quiesce':True}))
+        finally:d.chmod(0o755)
+        self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY')
+
+    def test_35_all_writable_is_ready_and_checks_exactly_what_install_and_rollback_write(self):
+        b=Fixture('dir-writable');before=b.protected_tree();pre=cli(b,'preflight');self.assertEqual(pre['status'],'PREFLIGHT_READY')
+        rows=pre['read_inventory']['write_dirs'];self.assertTrue(rows and all(x['writable'] and x['access_w_ok'] and x['probe_create_remove'] and 'error' not in x for x in rows))
+        self.assertEqual(pre['read_inventory']['blocked_paths'],[]);self.assertEqual(b.protected_tree(),before);self.no_temp(b)
+        receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))  # backup re-runs preflight and needs an identical result
+        touched={'install':set(),'rollback':set()};phase=['install'];real,unlink=c.atomic,os.unlink
+        def spy(path,raw,mode=0o600):touched[phase[0]].add(str(path));return real(path,raw,mode)
+        def spy_unlink(path,*a,**k):touched[phase[0]].add(str(path));return unlink(path,*a,**k)
+        for action,status in [('backup','BACKED_UP'),('quiesce','DRAINING'),('observe','DRAINED')]:self.assertEqual(cli(b,action,*(['--arg',receipt] if action=='backup' else []))['status'],status)
+        with patch.object(c,'atomic',spy),patch.object(c.os,'unlink',spy_unlink):
+            self.assertEqual(cli(b,'install')['status'],'INSTALLED');phase[0]='rollback';self.assertEqual(cli(b,'rollback')['status'],'ROLLED_BACK')
+        state=str(b.backup/'state.json');checked={(str(P(x['path'])/n) if not n.startswith('/') else n) for x in rows for n in x['files']}
+        for name in touched:
+            self.assertEqual(touched[name],checked)  # nothing written outside, nothing checked needlessly
+            self.assertTrue(all(name in x['phases'] for x in rows))
+        obj=controller(b);self.assertEqual(checked,set(obj.s['planned'])|{state});self.no_temp(b)
+        save_receipt('dir-writable',b,obj,{'cli_trace':b.cli_trace,'checked_dirs':[x['path'] for x in rows],'checked_files':len(checked),'install_writes_equal_checked':True,'rollback_writes_equal_checked':True})
+
+    def test_36_unwritable_rollback_dirs_block_preflight(self):
+        b=Fixture('dir-rollback');b.backup.parent.mkdir(parents=True);before=b.protected_tree()
+        (b.backup.parent/(c.ATTEMPT+'.command.lock')).touch()
+        # what rollback needs: put back pins and release.json, remove a new file, save state.json
+        for d in (b.units/'jcv-podcast@.service.d',b.conf,b.root/'podcast/tools/lib/drive-session',b.root/'deploy/systemd-user-formal',b.backup.parent):
+            with self.subTest(dir=str(d.relative_to(b.home))):
+                mode=d.stat().st_mode&0o7777;d.chmod(0o555)
+                try:
+                    rc,result=raw_cli(b,'preflight');self.blocked_before_anything(b,rc,result,before)
+                    row=next(x for x in result['blocked_paths'] if x['path']==str(d));self.assertEqual(row['required'],'dir_write');self.assertIn('rollback',row['phases']);self.assertIn('DIR_NOT_WRITABLE',row['error']);self.assertEqual(row['fix'],['chmod u+rwx '+str(d)])
+                finally:d.chmod(mode)
+        # refused even earlier, before the command lock exists: still PREFLIGHT_BLOCKED with the directory named
+        (b.backup.parent/(c.ATTEMPT+'.command.lock')).unlink()
+        for d in (b.backup.parent,b.backup.parent.parent):
+            with self.subTest(early=str(d.relative_to(b.home))):
+                if d!=b.backup.parent:b.backup.parent.rmdir()
+                d.chmod(0o555)
+                try:
+                    rc,result=raw_cli(b,'preflight');self.blocked_before_anything(b,rc,result,before)
+                    row=next(x for x in result['blocked_paths'] if x.get('required')=='dir_write');self.assertEqual(row['path'],str(d));self.assertIn('rollback',row['phases']);self.assertEqual(row['fix'],['chmod u+rwx '+str(d)])
+                finally:d.chmod(0o755)
+        # root:root 700 shape: the parent cannot be entered at all, the diagnosis itself must not raise
+        d=b.backup.parent.parent
+        for mode in (0o000,0o600):
+            with self.subTest(no_enter=oct(mode)):
+                d.chmod(mode)
+                try:rc,result=raw_cli(b,'preflight')
+                finally:d.chmod(0o755)
+                self.blocked_before_anything(b,rc,result,before)
+                row=next(x for x in result['blocked_paths'] if x.get('required')=='dir_write');self.assertEqual((row['path'],row['mode'],row['fix']),(str(d),oct(mode),['chmod u+rwx '+str(d)]))
+        with patch.object(c,'writable_dir',side_effect=OSError(5,'diagnosis failed')),patch.object(P,'mkdir',side_effect=PermissionError(13,'Permission denied',str(b.backup.parent))):rc,result=raw_cli(b,'preflight')
+        self.assertEqual((rc,result['status']),(2,'PREFLIGHT_BLOCKED'));self.assertIn('Permission denied',result['reason'])
+        self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY')
+
+    def test_37_real_create_decides_and_failed_probe_leaves_nothing(self):
+        b=Fixture('dir-probe');d=b.root/'podcast/tools/lib/drive-session';names=sorted(x.name for x in d.iterdir())
+        d.chmod(0o555)
+        try:
+            with patch.object(c.os,'access',return_value=True):row=c.writable_dir(d,['install'],[])
+            self.assertEqual((row['access_w_ok'],row['probe_create_remove'],row['writable']),(True,False,False));self.assertIn('Permission denied',row['error'])
+        finally:d.chmod(0o755)
+        for name in ('write','fsync'):  # disk full after the probe was created
+            with patch.object(c.os,name,side_effect=OSError(28,'No space left on device')):row=c.writable_dir(d,['install'],[])
+            self.assertFalse(row['writable']);self.assertIn('No space left on device',row['error']);self.assertEqual(row['fix'],[]);self.assertNotIn('leftover_probe',row)
+            self.assertEqual(sorted(x.name for x in d.iterdir()),names)
+        # reason is the real errno and only a permission errno earns a fix: a foreign-owned dir on a full or read-only disk gets none
+        st=d.stat();foreign=os.stat_result((st.st_mode,st.st_ino,st.st_dev,st.st_nlink,0,0,*st[6:]));real=P.stat
+        for code,text in ((28,'No space left on device'),(30,'Read-only file system'),(13,'Permission denied')):
+            with patch.object(P,'stat',lambda q,*a,**k:foreign if q==d else real(q,*a,**k)),patch.object(c.os,'access',return_value=code==28),patch.object(c.os,'open',side_effect=OSError(code,text)):row=c.writable_dir(d,['install'],[])
+            self.assertEqual((row['writable'],row['owner'],row['error'].split(' ',3)[3]),(False,'root:root',text))
+            self.assertEqual(row['fix'],['sudo chown '+c.owner_text(os.geteuid(),os.getegid())+' '+str(d)] if code==13 else [])
+        with patch.object(c.os,'unlink',side_effect=PermissionError(1,'Operation not permitted')):row=c.writable_dir(d,['install'],[])
+        self.assertFalse(row['writable']);left=P(row['leftover_probe']);self.assertTrue(left.exists());left.unlink()
+        self.assertTrue(c.writable_dir(d,['install'],[])['writable']);self.assertEqual(sorted(x.name for x in d.iterdir()),names)
+        link=b.root/'podcast/link-dir';link.symlink_to(d);row=c.writable_dir(link,['install'],[]);self.assertEqual((row['writable'],row['error']),(False,'UNSAFE_PATH'))
+
+    @unittest.skipIf(os.geteuid()==0,'root can write everywhere')
+    def test_38_root_owned_755_dir_gets_single_dir_chown_advice_and_is_not_changed(self):
+        d=P('/usr/lib/python3');st=d.stat();self.assertEqual((st.st_uid,st.st_gid,st.st_mode&0o7777),(0,0,0o755))  # same shape as production
+        with patch.object(c.subprocess,'run',side_effect=AssertionError('must not run anything')),patch.object(c.os,'chmod',side_effect=AssertionError),patch.object(c.os,'chown',side_effect=AssertionError):
+            row=c.writable_dir(d,['install','rollback'],['x.py'])
+        self.assertEqual((row['writable'],row['owner'],row['mode']),(False,'root:root','0o755'));self.assertEqual(row['error'],'DIR_NOT_WRITABLE root:root 0o755 Permission denied')
+        self.assertEqual(row['fix'],['sudo chown '+c.owner_text(os.geteuid(),os.getegid())+' '+str(d)]);self.assertNotIn('-R',' '.join(row['fix']))
+        now=d.stat();self.assertEqual((now.st_uid,now.st_gid,now.st_mode,now.st_mtime_ns),(st.st_uid,st.st_gid,st.st_mode,st.st_mtime_ns))
+        RECEIPTS.mkdir(parents=True,exist_ok=True);(RECEIPTS/'dir-root-owned-advice.json').write_bytes(c.raw_json({'status':'PASS','row':row}))
+
+    def test_39_unwritable_dir_and_unreadable_file_are_reported_together(self):
+        b=Fixture('dir-and-file');d=b.root/'podcast/tools/lib/drive-session';secret=b.root/'podcast/data/secret.json';secret.write_text('synthetic');before=b.protected_tree()
+        d.chmod(0o555);secret.chmod(0)
+        try:
+            rc,result=raw_cli(b,'preflight');self.assertEqual((rc,result['status']),(2,'PREFLIGHT_BLOCKED'))
+            self.assertEqual([x['path'] for x in result['blocked_paths']],[str(secret),str(d)]);self.assertFalse(b.backup.exists())
+        finally:d.chmod(0o755);secret.chmod(0o600)
+        self.assertFalse(any(e.get('systemctl',[''])[0] in ('start','stop') for e in b.events));self.no_temp(b)
+
+    def test_40_unwritable_dir_whose_package_files_do_not_change_does_not_block(self):
+        b=Fixture('dir-untouched');b.backup.parent.mkdir(parents=True);obj=controller(b);package=obj.package();new=obj.new_paths(package)
+        written={x['path'] for x in obj.write_dirs(package,new)};idle=sorted({str((b.root/rel).parent) for rel in package}-written)
+        self.assertGreater(len(idle),5);modes={d:P(d).stat().st_mode&0o7777 for d in idle}
+        for d in idle:P(d).chmod(0o555)
+        try:
+            pre=cli(b,'preflight');self.assertEqual(pre['status'],'PREFLIGHT_READY');self.assertEqual({x['path'] for x in pre['read_inventory']['write_dirs']},written|{str(b.backup.parent)})
+        finally:
+            for d in idle:P(d).chmod(modes[d])
+
+    # M2: an unwritable dir already found must survive whatever else goes wrong later in the same preflight.
+    def test_41_unwritable_dir_is_kept_when_a_later_check_fails_another_way(self):
+        b=Fixture('dir-then-other');d=b.root/'podcast/tools/lib/drive-session';hidden=b.root/'podcast/data/denied';hidden.mkdir();(hidden/'x.json').write_text('synthetic');before=b.protected_tree()
+        d.chmod(0o555);hidden.chmod(0)
+        try:rc,result=raw_cli(b,'preflight')
+        finally:d.chmod(0o755);hidden.chmod(0o700)
+        self.blocked_before_anything(b,rc,result,before);self.assertEqual([x['path'] for x in result['blocked_paths']],[str(hidden),str(d)]);self.assertIn('Permission denied',result['reason'])
+        self.assertTrue(result['write_dirs'] and 'DIR_NOT_WRITABLE' in result['blocked_paths'][1]['error'])
+        pid=b.rows['jcv-podcast@postclose.service'].pop('MainPID');d.chmod(0o555)  # unit snapshot fails: not an OSError at all
+        try:rc,result=raw_cli(b,'preflight')
+        finally:d.chmod(0o755);b.rows['jcv-podcast@postclose.service']['MainPID']=pid
+        self.blocked_before_anything(b,rc,result,before);self.assertEqual((result['reason'],[x['path'] for x in result['blocked_paths']]),('PID_UNKNOWN',[str(d)]))
+        self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY')
+
+    # JP-77: install started and failed, but every file is (or is again) BASE: resume-unchanged may start the original timers, once.
+    def test_42_first_pending_refused_all_base_resumes_once(self):
+        b,obj=first_write_fails('started-unchanged');inactive=[n for n,v in obj.s['before']['units'].items() if n.endswith('.timer') and v['ActiveState']!='active'];self.assertEqual(inactive,[])
+        before=b.protected_tree();self.allowed(b);self.assertEqual(starts(b),[])
+        result=cli(b,'resume-unchanged');self.assertEqual((result['status'],result['proof']),('RESUMED_UNCHANGED',PROOF))
+        obj=controller(b);self.assertEqual((obj.s['unchanged_proof'],obj.s['resume_unchanged_from']),(PROOF,'INSTALLING'));self.assertEqual(b.protected_tree(),before)
+        self.assertEqual(starts(b),[obj.s['active_timers']]);self.assertTrue(all(b.rows[n]['ActiveState']=='active' for n in obj.s['active_timers']));self.assertEqual(verified(b),[])
+        # once per attempt, also when the timers are held again, and no other way forward for this attempt
+        self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY');b.ctl('stop',*obj.s['active_timers'])
+        self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY');self.assertEqual(len(starts(b)),1)
+        for action in ('install','verify','resume'):self.assertEqual(cli(b,action,expected=2)['reason'],'ERROR_REQUIRES_REVIEW_NO_RETRY')
+        self.assertEqual(cli(b,'rollback',expected=2)['reason'],'PHASE_ROLLBACK_STOP')
+        save_receipt('started-all-base-resumed',b,controller(b),{'cli_trace':b.cli_trace,'proof':PROOF})
+
+    def test_43_replay_20261124_half_installed_refused_then_rollback_failed_all_base_resumes(self):
+        # The real order: 3 new files and 6 old ones were written before drive-session/ refused; rollback put those 9 back and died in the same place.
+        b=cli_drained('replay-20261124');before=b.protected_tree();d=b.root/'podcast/tools/lib/drive-session';d.chmod(0o555)
+        try:
+            self.assertIn('/podcast/tools/lib/drive-session/card-materials.mjs.'+c.ATTEMPT,cli(b,'install',expected=2)['reason'])
+            obj=controller(b);half=census(b,obj);self.assertEqual(half,{'base':17,'target':6,'new_present':3,'new_absent':2})
+            self.refused(b,'UNCHANGED_','INSTALLING')
+            self.assertIn('/podcast/tools/lib/drive-session/card-materials.mjs.'+c.ATTEMPT,cli(b,'rollback',expected=2)['reason'])
+            obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj)),('ROLLBACK_FAILED',ALL_BASE));self.assertEqual(b.protected_tree(),before)
+            self.allowed(b,verify_first=True);self.assertEqual((starts(b),verified(b)),([],[]))
+            # rollback changed files here, so its own barrier comes first: refused while an entrypoint does not verify, and that does not use up the one try
+            b.fail_receiver=True;self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE');obj=controller(b);obj.stopped();self.assertEqual((obj.s['status'],starts(b)),('ROLLBACK_FAILED',[]))
+            b.fail_receiver=False;result=cli(b,'resume-unchanged');self.assertEqual((result['status'],result['proof']),('RESUMED_UNCHANGED',PROOF))
+        finally:d.chmod(0o755)
+        obj=controller(b);self.assertEqual(starts(b),[obj.s['active_timers']]);self.assertEqual(b.protected_tree(),before)
+        last=max(i for i,e in enumerate(b.events) if e.get('verified')=='receiver');first=min(i for i,e in enumerate(b.events) if e.get('systemctl',[''])[0]=='start');self.assertLess(last,first)
+        self.assertEqual([x['action'] for x in obj.s['error_history']][:1],['install']);self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY')
+        save_receipt('replay-20261124',b,controller(b),{'cli_trace':b.cli_trace,'after_install':half,'after_rollback':ALL_BASE,'proof':PROOF})
+
+    def test_44_one_planned_path_not_base_is_refused(self):
+        b,obj=first_write_fails('started-drift');package=obj.package();old=str(b.root/'podcast/tools/lib/drive-session/card-materials.mjs');new=str(b.root/c.NEW_FILES[3]);raw=P(old).read_bytes();mode=P(old).stat().st_mode&0o7777
+        blob=b.backup/'files'/obj.s['entries'][old]['blob'];kept=blob.read_bytes();rel='podcast/tools/lib/drive-session/card-materials.mjs'
+        def put(path,data,m=None):P(path).write_bytes(data);P(path).chmod(m if m is not None else 0o644)
+        def link():P(new).symlink_to(b.root/'README.md')
+        for case,change,undo,reason in [
+            ('one file already TARGET',lambda:put(old,package[rel][0],mode),lambda:put(old,raw,mode),'UNCHANGED_FILE_NOT_BASE '+old),
+            ('one byte off',lambda:put(old,raw+b' ',mode),lambda:put(old,raw,mode),'UNCHANGED_FILE_NOT_BASE '+old),
+            ('mode only',lambda:P(old).chmod(0o600),lambda:P(old).chmod(mode),'UNCHANGED_FILE_NOT_BASE '+old),
+            ('old file gone',lambda:P(old).unlink(),lambda:put(old,raw,mode),'UNCHANGED_FILE_NOT_BASE '+old),
+            ('new file present with package bytes',lambda:put(new,package[c.NEW_FILES[3]][0]),lambda:P(new).unlink(),'UNCHANGED_NEW_FILE_PRESENT '+new),
+            ('new file is a link',link,lambda:P(new).unlink(),'UNCHANGED_NEW_FILE_PRESENT '+new),
+            ('backup blob damaged',lambda:blob.write_bytes(kept+b' '),lambda:blob.write_bytes(kept),'UNCHANGED_FILE_NOT_BASE '+old)]:
+            with self.subTest(case):
+                change();self.refused(b,reason,'INSTALLING');undo()
+        # not planned, but backed up: the wider inventory check still applies
+        config=b.root/'.podcast-local.json';same=config.read_bytes();config.write_bytes(same+b' ');self.refused(b,'EXTERNAL_DRIFT '+str(config),'INSTALLING');config.write_bytes(same)
+        self.allowed(b);self.assertEqual(cli(b,'rollback')['status'],'ROLLED_BACK')  # a refusal changed nothing: the normal way out still works
+        save_receipt('started-drift-refused',b,controller(b),{'cli_trace':b.cli_trace})
+
+    def test_45_any_pending_file_left_is_refused(self):
+        b,obj=first_write_fails('started-pending');hexes='.'+c.ATTEMPT+'.0123456789abcdef.pending'
+        for left in [b.root/('podcast/tools/lib/drive-session/card-materials.mjs'+hexes),b.root/('deploy/postrecord-drive.example.json'+hexes),b.root/('package.json'+hexes),
+                     b.conf/('release.json'+hexes),b.backup/('state.json'+hexes),b.root/'podcast/tools/someone-else.pending']:
+            with self.subTest(str(left.relative_to(b.home))):
+                left.write_text('half');self.refused(b,'UNCHANGED_PENDING_LEFT '+str(left),'INSTALLING');self.assertEqual(left.read_text(),'half');left.unlink()
+        d=b.root/'podcast/tools/lib/drive-session';d.chmod(0o300)  # cannot be listed: not proven, so refused
+        try:self.refused(b,'Permission denied','INSTALLING')
+        finally:d.chmod(0o755)
+        self.allowed(b)
+
+    def test_46_rollback_failed_without_any_write_resumes_without_barrier(self):
+        b,obj=first_write_fails('rollback-failed-unchanged');before=b.protected_tree();obj=rollback_fails_too(b);self.assertNotIn('restore_wrote',obj.s)
+        left=b.root/('package.json.'+c.ATTEMPT+'.0123456789abcdef.pending');left.write_text('half');self.refused(b,'UNCHANGED_PENDING_LEFT','ROLLBACK_FAILED');left.unlink()
+        old=b.root/'package.json';raw=old.read_bytes();old.write_bytes(obj.package()['package.json'][0]);self.refused(b,'UNCHANGED_FILE_NOT_BASE '+str(old),'ROLLBACK_FAILED');old.write_bytes(raw)
+        self.assertEqual(cli(b,'rollback',expected=2)['reason'],'PHASE_ROLLBACK_STOP');self.allowed(b)
+        self.assertEqual(cli(b,'resume-unchanged')['status'],'RESUMED_UNCHANGED');obj=controller(b)
+        self.assertEqual((starts(b),verified(b),b.protected_tree()),([obj.s['active_timers']],[],before));self.assertEqual(obj.s['resume_unchanged_from'],'ROLLBACK_FAILED')
+        self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY');self.assertEqual(len(starts(b)),1)
+        save_receipt('rollback-failed-all-base-resumed',b,controller(b),{'cli_trace':b.cli_trace,'proof':PROOF})
+
+    def test_47_restored_but_not_verified_still_needs_the_rollback_barrier(self):
+        b,obj=first_write_fails('rollback-barrier');b.fail_receiver=True  # writable again: rollback restores all, then its barrier fails
+        self.assertEqual(cli(b,'rollback',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE');obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj),starts(b)),('ROLLBACK_FAILED',ALL_BASE,[]))
+        self.allowed(b,verify_first=True);self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE')
+        obj=controller(b);obj.stopped();self.assertEqual((obj.s['status'],starts(b)),('ROLLBACK_FAILED',[]));self.assertFalse(obj.s.get('resume_unchanged_started'))
+        b.fail_receiver=False
+        with patch.object(c.Controller,'closure',side_effect=RuntimeError('FORMAL_CLOSURE_FAILED')):self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'FORMAL_CLOSURE_FAILED')
+        self.assertEqual(starts(b),[]);self.assertEqual(cli(b,'resume-unchanged')['status'],'RESUMED_UNCHANGED')
+
+    def test_48_restore_killed_midway_keeps_the_barrier(self):
+        # rollback process killed after it changed files: phase RESTORING on disk, no Python cleanup. The next command turns it into ROLLBACK_FAILED.
+        b=cli_drained('restore-killed');card='card-materials.mjs.'
+        with writes_refused(b,lambda p:p.name.startswith(card)):cli(b,'install',expected=2)
+        class Killed(BaseException):pass
+        real=c.atomic
+        def killed(path,raw,mode=0o600):
+            if P(path).name=='card-materials.mjs':raise Killed
+            return real(path,raw,mode)
+        with patch.object(c,'atomic',killed),self.assertRaises(Killed):raw_cli(b,'rollback')
+        self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','RESTORING');self.assertEqual(cli(b,'rollback',expected=2)['reason'],'PHASE_ROLLBACK_STOP')
+        obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj),obj.s['restore_wrote']),('ROLLBACK_FAILED',ALL_BASE,True));self.allowed(b,verify_first=True)
+        b.fail_receiver=True;self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE');self.assertEqual(starts(b),[])
+
+    def test_49_completed_or_unrecorded_install_never_qualifies(self):
+        # install finished, verify failed, someone tried install again (leaves an install error in history), rollback restored all but could not verify
+        b=cli_installed('completed-install');b.fail_receiver=True;cli(b,'verify',expected=2);self.assertEqual(cli(b,'install',expected=2)['reason'],'ERROR_REQUIRES_REVIEW_NO_RETRY');self.assertEqual(cli(b,'rollback',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE')
+        obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj)),('ROLLBACK_FAILED',ALL_BASE));self.assertIn('install',[x['action'] for x in obj.s['error_history']])
+        b.fail_receiver=False;self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','ROLLBACK_FAILED')
+        # install killed before it could record an error: a second, refused install must not create the permit
+        b=cli_drained('killed-install')
+        class Killed(BaseException):pass
+        with patch.object(c,'atomic',side_effect=lambda p,r,m=0o600,real=c.atomic:real(p,r,m) if P(p).is_relative_to(b.backup) else (_ for _ in ()).throw(Killed())),self.assertRaises(Killed):raw_cli(b,'install')
+        obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj),obj.s.get('error')),('INSTALLING',ALL_BASE,None));self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','INSTALLING')
+        cli(b,'install',expected=2);self.assertNotIn('install_failed_after_start',controller(b).s);self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','INSTALLING')
+
+    def test_50_protected_or_timer_drift_is_refused(self):
+        b,obj=first_write_fails('started-other-drift');note=b.root/'podcast/ep72/original.md';raw=note.read_bytes();timer='jcv-podcast-release.timer'
+        note.write_bytes(raw+b'x');self.refused(b,'UNCHANGED_PROTECTED_DRIFT','INSTALLING');note.write_bytes(raw)
+        extra=b.root/'podcast/data/extra.json';extra.write_text('{}');self.refused(b,'UNCHANGED_PROTECTED_DRIFT','INSTALLING');extra.unlink()
+        b.rows[timer]['ActiveState']='active';told=cli(b,'status')['resume_unchanged'];self.assertEqual((told['allowed'],told['reason']),(False,'TIMER_NOT_STOPPED'))  # someone already started one by hand
+        self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'TIMER_NOT_STOPPED');b.rows[timer]['ActiveState']='inactive'
+        b.rows[timer]['UnitFileState']='disabled';self.refused(b,'UNIT_CONTRACT_CHANGED','INSTALLING');b.rows[timer]['UnitFileState']='enabled'
+        b.rows['jcv-podcast-added.timer']={**b.rows[timer],'Id':'jcv-podcast-added.timer'};self.refused(b,'UNIT_CONTRACT_CHANGED','INSTALLING');del b.rows['jcv-podcast-added.timer']
+        obj=controller(b);active=obj.s['active_timers'];obj.s['active_timers']=active[:-1];obj.save();self.refused(b,'UNCHANGED_TIMER_SET_DRIFT','INSTALLING')
+        obj=controller(b);obj.s['active_timers']=active;obj.save();b.live=[12345];self.refused(b,'UNCHANGED_BUSY','INSTALLING');b.live=[]
+        with (b.root/'podcast/data/drive-receive.lock').open('r+') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);self.refused(b,'Resource temporarily unavailable','INSTALLING')
+        self.allowed(b)
+
+    def test_51_failed_resume_from_rollback_failed_stays_terminal(self):
+        b,obj=first_write_fails('rollback-failed-resume-failure');rollback_fails_too(b)
+        def no_next():b.rows['jcv-podcast-release.timer']['NextElapseUSecRealtime']='n/a'
+        b.on_timer_start=no_next;self.assertIn('TIMER_NEXT_MISSING',cli(b,'resume-unchanged',expected=2)['reason']);b.on_timer_start=None
+        obj=controller(b);obj.stopped();self.assertEqual((obj.s['status'],len(starts(b))),('ROLLBACK_FAILED',1))
+        self.refused(b,'UNCHANGED_RESUME_ONCE_ONLY','ROLLBACK_FAILED',started=1);self.assertEqual(cli(b,'rollback',expected=2)['reason'],'PHASE_ROLLBACK_STOP')
+
+    def test_52_any_single_thing_rollback_put_back_needs_the_barrier(self):
+        with self.subTest('only one new file had been created'):
+            b=cli_drained('put-back-new')
+            with writes_refused(b,lambda p:not p.name.startswith('postrecord-drive.example.json.')):cli(b,'install',expected=2)
+            self.assertEqual(census(b,controller(b)),{'base':23,'target':0,'new_present':1,'new_absent':4});self.refused(b,'UNCHANGED_NEW_FILE_PRESENT','INSTALLING')
+            self.assertTrue(rollback_fails_too(b).s['restore_wrote']);self.allowed(b,verify_first=True)
+        with self.subTest('only old files differ: someone removed the new ones first'):
+            b=cli_drained('put-back-old')
+            with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'install',expected=2)
+            obj=controller(b)
+            for name in obj.s['new_files']:P(name).unlink(missing_ok=True)
+            self.assertEqual(census(b,obj),{'base':17,'target':6,'new_present':0,'new_absent':5});self.refused(b,'UNCHANGED_FILE_NOT_BASE','INSTALLING')
+            with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'rollback',expected=2)
+            obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj)),('ROLLBACK_FAILED',ALL_BASE));self.assertTrue(obj.s['restore_wrote']);self.allowed(b,verify_first=True)
+
+    def test_53_timers_already_started_by_rollback_are_not_started_again(self):
+        b,obj=first_write_fails('rollback-timer-failure')
+        def no_next():b.rows['jcv-podcast-release.timer']['NextElapseUSecRealtime']='n/a'
+        b.on_timer_start=no_next;self.assertIn('TIMER_NEXT_MISSING',cli(b,'rollback',expected=2)['reason']);b.on_timer_start=None
+        obj=controller(b);obj.stopped();self.assertEqual((obj.s['status'],census(b,obj),len(starts(b))),('ROLLBACK_FAILED',ALL_BASE,1))
+        self.refused(b,'UNCHANGED_TIMER_START_ALREADY_TRIED','ROLLBACK_FAILED',started=1)
+
+    def test_54_refused_resume_never_ends_a_rollback_in_progress(self):
+        b=cli_drained('rollback-in-progress');before=b.protected_tree()
+        with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'install',expected=2)
+        self.assertEqual(census(b,controller(b)),{'base':17,'target':6,'new_present':3,'new_absent':2})
+        b.live=[12345];self.assertEqual(cli(b,'rollback')['status'],'ROLLBACK_DRAINING');self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','ROLLBACK_DRAINING')
+        b.live=[];self.assertEqual(cli(b,'observe')['status'],'ROLLBACK_READY');self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','ROLLBACK_READY')
+        self.assertEqual(cli(b,'restore')['status'],'ROLLED_BACK');self.assertEqual(b.protected_tree(),before);self.assertEqual(len(starts(b)),1)
+        # every other refused action still ends it, as in v6
+        b=cli_installed('rollback-in-progress-other');b.live=[12345];self.assertEqual(cli(b,'rollback')['status'],'ROLLBACK_DRAINING');cli(b,'verify',expected=2);self.assertEqual(controller(b).s['status'],'ROLLBACK_FAILED')
+
+def run_from_repo():
+    """The repo holds sources only: build the sealed package from Git in a temp dir, then run every test there, each in its own process."""
+    import build_package, concurrent.futures, tempfile
+    names=unittest.defaultTestLoader.getTestCaseNames(Scenarios);jobs=min(4,os.cpu_count() or 1);began=time.time()
+    with tempfile.TemporaryDirectory(prefix='prod-controller-',ignore_cleanup_errors=True) as tmp:
+        package=P(tmp).resolve()/'controller';print('package from Git, seal.json',build_package.build(package),flush=True)
+        env={**os.environ,'JP8_FIXTURE_RUN':'repo'}
+        def one(name):
+            t=time.time();r=subprocess.run([sys.executable,'-m','unittest','-v','test_controller.Scenarios.'+name],cwd=package,env=env,capture_output=True,text=True,timeout=900)
+            return name,r.returncode==0 and 'Ran 1 test' in r.stderr,'OK (skipped=1)' in r.stderr,time.time()-t,r.stdout+r.stderr
+        failed=skipped=0
+        with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+            for name,ok,skip,seconds,text in pool.map(one,names):
+                failed+=not ok;skipped+=skip;print(f'{name} ... {"skipped" if skip else "ok" if ok else "FAIL"} ({seconds:.1f}s)',flush=True)
+                if not ok:print(text,flush=True)
+    print(f'Ran {len(names)} tests in {time.time()-began:.1f}s with {jobs} processes: {len(names)-failed-skipped} passed, {skipped} skipped, {failed} failed',flush=True)
+    return 1 if failed or not names else 0
+
+if __name__=='__main__':
+    if (c.HERE/'seal.json').is_file():unittest.main(verbosity=2)
+    else:sys.exit(run_from_repo())

@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { isCanonicalTranscriptHeading } from './lib/transcript-reading-heading.mjs'
+import { isCanonicalTranscriptHeading, UNPROOFREAD_LABEL } from './lib/transcript-reading-heading.mjs'
 import { formatAudioTime } from './lib/shorts-audio-timeline.mjs'
 
 const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -79,7 +79,7 @@ export function buildReadingProjection({ episode, source, publishedAudioSource =
       `## 🎬 短影片 #${marker.id}｜標題「${marker.title}」｜正式音檔 ${formatAudioTime(marker.from_seconds)}–${formatAudioTime(marker.to_seconds)}`)
     ends.set(marker.toIndex, '## 這裡結束')
   }
-  const heading = `逐字稿（${identity} · 含 ${markers.length} 支短影音標記 · ASR 初稿未聽校）`
+  const heading = `逐字稿（${UNPROOFREAD_LABEL} · ${identity} · 含 ${markers.length} 支短影音標記 · ASR 初稿未聽校）`
   if (!isCanonicalTranscriptHeading(heading)) throw new Error('閱讀投影 heading 不符合同步契約')
   const lines = [`# ${heading}`, '']
   for (const [index, cue] of cues.entries()) {

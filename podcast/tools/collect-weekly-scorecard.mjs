@@ -9,6 +9,7 @@ import { resolveWorkspaceRoot, resolveEnvFile } from './lib/workspace-roots.mjs'
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 
 import {
   addCalendarDays,
@@ -289,10 +290,6 @@ async function finmind(dataset, code, startDate, endDate, token) {
   return body.data
 }
 
-async function fetchJson(url) {
-  return (await fetchOfficial(url)).json
-}
-
 // 官方原件要**原文**進封存，所以走 text() 再自己 parse；用 response.json() 會把 bytes 丟掉，
 // verifier 就只剩 producer 萃取後的摘要可讀（CA-03：兩份摘要一起漏件時互證會一起假綠）。
 //
@@ -396,17 +393,26 @@ function asiaTaipeiTimestamp() {
 }
 
 const officialCache = new Map()
+const officialPriceDocuments = []
 
 async function officialDaily(date) {
   if (officialCache.has(date)) return officialCache.get(date)
   const pending = (async () => {
     const twseUrl = `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${compactDate(date)}&type=ALLBUT0999&response=json`
     const tpexUrl = `https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=${encodeURIComponent(date.replaceAll('-', '/'))}&response=json`
-    const [twseBody, tpexBody] = await Promise.all([fetchJson(twseUrl), fetchJson(tpexUrl)])
+    const [twseDoc, tpexDoc] = await Promise.all([fetchOfficial(twseUrl), fetchOfficial(tpexUrl)])
+    const twseBody = twseDoc.json
+    const tpexBody = tpexDoc.json
     const twseTable = twseBody.tables?.find((table) => String(table.title ?? '').includes('每日收盤行情'))
     const tpexTable = tpexBody.tables?.find((table) => String(table.title ?? '').includes('上櫃股票行情'))
     if (!twseTable?.data?.length) throw new Error(`TWSE MI_INDEX ${dateLabel(date)} 無每日收盤行情`)
     if (!tpexTable?.data?.length) throw new Error(`TPEx dailyQuotes ${dateLabel(date)} 無上櫃股票行情`)
+    for (const [market, dataset, doc] of [['twse', TWSE_DATASET, twseDoc], ['tpex', TPEX_DATASET, tpexDoc]]) {
+      officialPriceDocuments.push(archiveOfficialDocument({
+        id: `${market}_prices_${date}`, dataset, url: doc.url, body: doc.text,
+        fetchedAt: doc.fetchedAt, query: { date },
+      }))
+    }
 
     const map = new Map()
     for (const row of twseTable.data) {
@@ -889,6 +895,15 @@ const rows = rawRows.map(({ row, prices, dividends }) => {
     start_date: startDate,
     start_date_label: dateLabel(startDate),
     start_open_raw: startOpen,
+    entry_basis: {
+      kind: 'tracking_first_open',
+      description: '加入追蹤日後首個交易日開盤價；追蹤總報酬，不是本人實際成交損益',
+      added_date: row.added_date, date: startDate, price: startOpen,
+      universe_path: 'docs/podcast/tracking-universe.md',
+      universe_sha256: createHash('sha256').update(universeMarkdown).digest('hex'),
+      official_document_id: `${officialStart.market.toLowerCase()}_prices_${startDate}`,
+      official_field: 'open',
+    },
     week_start_date: weekStartDate,
     week_start_date_label: dateLabel(weekStartDate),
     week_start_close_raw: weekStart.value,
@@ -1023,6 +1038,7 @@ const payload = {
   // 官方原件精確 bytes。**這是 verifier 唯一的獨立地面**：它不重打 API（避免 verify 的結論
   // 隨當下網路狀態漂移），改成核 SHA 後從這裡重新 parse。七個正式產出物檔名不變。
   official_source_documents: officialSourceDocuments,
+  official_price_documents: officialPriceDocuments,
   official_capital_event_scan: {
     twse_url: twseExRightsUrlUsed,
     tpex_url: tpexExRightsUrlUsed,

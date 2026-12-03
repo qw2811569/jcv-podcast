@@ -225,27 +225,45 @@ test('次要通道等待時，主通道仍應開始送出', async (t) => {
   }
 })
 
-test('次要通道永不回來：最多等 secondaryDeadlineMs；逾時後才回來的結果不寫入；同 key 下一則不被卡住', async (t) => {
+test('次要通道永不回來：最多等 secondaryDeadlineMs；逾時後才回來的結果不寫入；同 key 下一則不被卡住', { timeout: 10_000 }, async (t) => {
   const root = fixture(t)
   assert.equal(SECONDARY_DEADLINE_MS, 12_000)
+  // pending 收據落盤也消耗期限；控制兩種時鐘，避免慢 fsync 讓 transport 根本沒被叫到。
+  let elapsed = 0
+  t.mock.method(performance, 'now', () => elapsed)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   let late
-  const hanging = [{ channel: 'telegram', transport: () => new Promise(resolve => { late = resolve }) }]
-  const first = await notifyLaneResult({ podcastDir: root, lane: 'cards', result: CARDS_DONE, transport: recorder().transport,
-    secondaries: hanging, secondaryDeadlineMs: 30 })
-  assert.equal(first.action, 'notified')
-  let guard
-  const settled = await Promise.race([settleSecondaries().then(() => 'SETTLED'), new Promise(resolve => { guard = setTimeout(resolve, 2000, 'STILL_WAITING') })])
-  clearTimeout(guard)
-  assert.equal(settled, 'SETTLED', '背景送出最多佔用 secondaryDeadlineMs，不得等到 transport 自己回來')
-  assert.deepEqual([secondaryState(root)['cards:ep56#telegram'].outcome, secondaryState(root)['cards:ep56#telegram'].error], ['unknown', 'SECONDARY_DEADLINE'])
-  late({ outcome: 'sent', channel: 'telegram' })
-  await new Promise(resolve => setImmediate(resolve))
-  assert.equal(secondaryState(root)['cards:ep56#telegram'].outcome, 'unknown', '逾時後回來的 sent 不可覆寫紀錄')
-  const second = await notify({ podcastDir: root, lane: 'cards', result: CARDS_DONE, transport: recorder().transport,
-    secondaries: hanging, secondaryDeadlineMs: 30 })
-  assert.equal(second.action, 'deduped', '同 key 下一則照常處理')
-  assert.equal(secondaryState(root)['cards:ep56#telegram'].outcome, 'unknown')
-  assert.equal(secondaryState(root)['cards:ep56#telegram'].failed_sends, 0, '未知結果不盲目重試')
+  let entered
+  const started = new Promise(resolve => { entered = resolve })
+  let calls = 0
+  const hanging = [{ channel: 'telegram', transport: () => new Promise(resolve => { calls++; late = resolve; entered() }) }]
+  try {
+    const first = await notifyLaneResult({ podcastDir: root, lane: 'cards', result: CARDS_DONE, transport: recorder().transport,
+      secondaries: hanging, secondaryDeadlineMs: 30 })
+    assert.equal(first.action, 'notified')
+    await started
+    elapsed = 29
+    t.mock.timers.tick(29)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(secondaryState(root)['cards:ep56#telegram'].outcome, 'pending', '期限前仍在等 transport')
+    elapsed = 30
+    t.mock.timers.tick(1)
+    await settleSecondaries()
+    assert.deepEqual([secondaryState(root)['cards:ep56#telegram'].outcome, secondaryState(root)['cards:ep56#telegram'].error], ['unknown', 'SECONDARY_DEADLINE'])
+    late({ outcome: 'sent', channel: 'telegram' })
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(secondaryState(root)['cards:ep56#telegram'].outcome, 'unknown', '逾時後回來的 sent 不可覆寫紀錄')
+    const second = await notify({ podcastDir: root, lane: 'cards', result: CARDS_DONE, transport: recorder().transport,
+      secondaries: hanging, secondaryDeadlineMs: 30 })
+    assert.equal(second.action, 'deduped', '同 key 下一則照常處理')
+    assert.equal(secondaryState(root)['cards:ep56#telegram'].outcome, 'unknown')
+    assert.equal(secondaryState(root)['cards:ep56#telegram'].failed_sends, 0, '未知結果不盲目重試')
+    assert.equal(calls, 1, '同 key 未知結果不再呼叫 transport')
+  } finally {
+    late?.({ outcome: 'sent', channel: 'telegram' })
+    t.mock.timers.runAll()
+    await settleSecondaries()
+  }
 })
 
 test('secondary deadline includes lock waiting and preserves the existing lock', async t => {

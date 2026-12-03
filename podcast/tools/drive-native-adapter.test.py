@@ -268,4 +268,75 @@ class ListingNegativeTests(unittest.TestCase):
             with self.subTest(limit=limit,previous=previous is not None),self.assertRaises(ValueError):
                 m.listing_scan({'files':following},limit,previous)
 
+def rows(count, start=0):
+    return [{'id':'f%04d'%i,'name':'n%d'%i} for i in range(start,start+count)]
+
+class RelistFromProvenCountTests(unittest.TestCase):
+    # JP-60: 2026-11-20 fri-2 inbox list_folder order from the real event log
+    # (top_k, returned): 100 full, 200 complete at 191, then every relist directly at 200.
+    REAL_FRI2 = [(100,100),(200,191)] + [(200,n) for n in range(192,199)]
+
+    def replay(self, sequence, m):
+        previous=baseline=None; results=[]
+        for limit,count in sequence:
+            result=m.listing_scan({'files':rows(count)},limit,previous,baseline)
+            results.append(result)
+            if result: baseline,previous=rows(count),None
+            else: previous=(limit,rows(count))
+        return results, previous
+    def test_real_fri2_sequence_relists_at_200_after_proven_191(self):
+        m=load(); results,previous=self.replay(self.REAL_FRI2,m)
+        self.assertIsNone(results[0]); self.assertIsNone(previous)
+        self.assertEqual(results[1:],['below_top_k_no_flags']*8)
+    def test_first_listing_of_a_folder_still_starts_at_100(self):
+        m=load()
+        for limit in (200,400):
+            with self.subTest(limit=limit),self.assertRaisesRegex(ValueError,'LIST_SCAN_SEQUENCE_INVALID'):
+                m.listing_scan({'files':rows(191)},limit,None,None)
+    def test_relist_cannot_drop_ids_from_last_complete_listing(self):
+        m=load()
+        with self.assertRaisesRegex(ValueError,'LIST_SCAN_BASELINE_DRIFT'):
+            m.listing_scan({'files':rows(192,start=1)},200,None,rows(191))
+        # Fewer rows than the proven listing is a silent cap even with no flags.
+        with self.assertRaisesRegex(ValueError,'LIST_SCAN_BASELINE_DRIFT'):
+            m.listing_scan({'files':rows(150)},200,None,rows(191))
+    def test_relist_cannot_jump_past_the_smallest_limit_above_proven_count(self):
+        m=load()
+        for count,limit in ((191,400),(191,1600),(99,200),(199,400),(200,200),(200,800)):
+            with self.subTest(count=count,limit=limit),self.assertRaisesRegex(ValueError,'LIST_SCAN_SEQUENCE_INVALID'):
+                m.listing_scan({'files':rows(count+1)},limit,None,rows(count))
+        # Exactly 200 proven needs 400: strictly greater than the proven count.
+        self.assertEqual(m.listing_scan({'files':rows(201)},400,None,rows(200)),'below_top_k_no_flags')
+        with self.assertRaisesRegex(ValueError,'LIST_SCAN_LIMIT_INVALID'):
+            m.listing_scan({'files':rows(192)},300,None,rows(191))
+    def test_relist_reaching_or_exceeding_top_k_is_not_complete(self):
+        m=load()
+        self.assertIsNone(m.listing_scan({'files':rows(200)},200,None,rows(191)))
+        # The full relist must widen to the next limit as usual.
+        self.assertEqual(m.listing_scan({'files':rows(205)},400,(200,rows(200)),rows(191)),'below_top_k_no_flags')
+        with self.assertRaisesRegex(ValueError,'LIST_SCAN_SEQUENCE_INVALID'):
+            m.listing_scan({'files':rows(205)},800,(200,rows(200)),rows(191))
+        with self.assertRaisesRegex(ValueError,'LIST_LIMIT_REACHED'):
+            m.listing_scan({'files':rows(201)},200,None,rows(191))
+    def test_relist_flags_and_duplicates_still_stop(self):
+        m=load()
+        for flag in ('truncated','has_more','incomplete','nextPageToken'):
+            with self.subTest(flag=flag),self.assertRaisesRegex(ValueError,'LIST_INCOMPLETE'):
+                m.listing_scan({'files':rows(192),flag:True},200,None,rows(191))
+        with self.assertRaisesRegex(ValueError,'LIST_INVALID_OR_DUPLICATE_IDS'):
+            m.listing_scan({'files':rows(192)+rows(1)},200,None,rows(191))
+    def test_relist_may_still_start_at_100_and_widen(self):
+        m=load()
+        self.assertIsNone(m.listing_scan({'files':rows(100)},100,None,rows(191)))
+        self.assertEqual(m.listing_scan({'files':rows(192)},200,(100,rows(100)),rows(191)),'below_top_k_no_flags')
+    def test_baseline_at_maximum_has_no_shortcut(self):
+        m=load()
+        with self.assertRaisesRegex(ValueError,'LIST_SCAN_SEQUENCE_INVALID'):
+            m.listing_scan({'files':rows(1600)},1600,None,rows(1600))
+    def test_invalid_baseline_rows_reject(self):
+        m=load()
+        for baseline in ([{'name':'x'}], [{'id':'a'},{'id':'a'}], 'rows'):
+            with self.subTest(baseline=baseline),self.assertRaises(ValueError):
+                m.listing_scan({'files':rows(2)},100,None,baseline)
+
 if __name__ == '__main__': unittest.main()

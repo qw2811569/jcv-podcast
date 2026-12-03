@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Feed attempt history",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "attempts"],
+  "properties": {
+    "schema": {"const": "feed-status/v1"},
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sequence", "attempt_id", "time_taipei", "date", "slot", "episode", "phase", "result", "error", "missing", "unknown_write"],
+        "properties": {
+          "sequence": {"type": "integer", "minimum": 1},
+          "attempt_id": {"type": "string", "format": "uuid"},
+          "time_taipei": {"type": "string", "format": "date-time", "pattern": "\\+08:00$"},
+          "date": {"type": "string", "format": "date"},
+          "slot": {"enum": ["wed", "fri", null]},
+          "episode": {"type": ["string", "null"], "pattern": "^ep[1-9][0-9]*$"},
+          "phase": {"enum": ["environment", "collect", "prepare", "method_preflight", "upload"]},
+          "result": {"type": "string", "minLength": 1},
+          "error": {"type": "string"},
+          "missing": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "unknown_write": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

@@ -99,7 +99,7 @@ test('production-vm mode runs on the writer host only, with its own config pin',
 test('formal systemd units cover every lane, point each timer at its own service and never self-expire', () => {
   const dir = path.join(import.meta.dirname, '../../deploy/systemd-user-formal')
   const names = fs.readdirSync(dir).sort()
-  assert.deepEqual(names, ['jcv-podcast@.service', 'jcv-podcast-lane-health.service', 'jcv-podcast-lane-health.timer', 'jcv-podcast-drive-receive.service', 'jcv-podcast-drive-receive.timer', 'jcv-podcast-postrecord.service', 'jcv-podcast-postrecord.timer', 'jcv-podcast-transcript-drive.service', 'jcv-podcast-transcript-drive.timer', ...Object.keys(lanes).map(lane => `jcv-podcast-${lane}.timer`)].sort())
+  assert.deepEqual(names, ['jcv-podcast@.service', 'jcv-podcast-lane-health.service', 'jcv-podcast-lane-health.timer', 'jcv-podcast-drive-receive.service', 'jcv-podcast-drive-receive.timer', 'jcv-podcast-postrecord.service', 'jcv-podcast-postrecord.timer', 'jcv-podcast-transcript-drive.service', 'jcv-podcast-transcript-drive.timer', 'jcv-podcast-tuesday-scorecard.service', 'jcv-podcast-tuesday-scorecard.timer', ...Object.keys(lanes).map(lane => `jcv-podcast-${lane}.timer`)].sort())
   const service = fs.readFileSync(path.join(dir, 'jcv-podcast@.service'), 'utf8')
   assert.match(service, /ExecStart=\S+\/node \S+\/podcast\/tools\/run-temporary-vm-lane\.mjs --mode production-vm %i/u)
   for (const lane of Object.keys(lanes)) {

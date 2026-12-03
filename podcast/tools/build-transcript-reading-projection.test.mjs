@@ -12,7 +12,8 @@ const toolsDir = path.dirname(fileURLToPath(import.meta.url))
 const runner = path.join(toolsDir, 'build-transcript-reading-projection.mjs')
 const source = '# EP60 逐字稿（正式上架音檔）\n\n> 製作工具、SHA、修正表\n\n[00:00] 大家好\n[00:02] 20乘48，我說980\n[00:04] 瑞翼［辨識不清］\n'
 const publishedAudioSource = { episode: 'ep60', kind: 'official_published_audio_not_recording_master' }
-const heading = '# 逐字稿（正式上架音檔，非錄音母帶 · 含 0 支短影音標記 · ASR 初稿未聽校）'
+// JP-58：程式產生的未校對稿 heading 開頭標明「未校對」。
+const heading = '# 逐字稿（未校對 · 正式上架音檔，非錄音母帶 · 含 0 支短影音標記 · ASR 初稿未聽校）'
 const expected = `${heading}\n\n[00:00] 大家好\n[00:02] 20乘48，我說980\n[00:04] 瑞翼［辨識不清］\n`
 const project = (extra = {}) => buildReadingProjection({ episode: 'ep60', source, publishedAudioSource, ...extra })
 const sha256 = (value) => createHash('sha256').update(value).digest('hex')
@@ -181,7 +182,7 @@ test('真 sync consumer 接受新來源 heading、legacy heading，仍拒絕未�
       encoding: 'utf8', env: { ...process.env, NOTION_TOKEN: 'TEST_ONLY_FAKE_TOKEN', OPENAPI_MCP_HEADERS: '' },
     })
   }
-  for (const h of [heading, '# 逐字稿（真集錄音 · 2026-10-02 轉錄 · 含 0 支短影音標記 · ASR 機器初稿）']) {
+  for (const h of [heading, '# 逐字稿（正式上架音檔，非錄音母帶 · 含 0 支短影音標記 · ASR 初稿未聽校）', '# 逐字稿（真集錄音 · 2026-10-02 轉錄 · 含 0 支短影音標記 · ASR 機器初稿）']) {
     const result = runConsumer(expected.replace(heading, h))
     assert.equal(result.status, 1)
     assert.match(result.stdout, /expected_transcript_blocks=2/u)
@@ -198,7 +199,7 @@ test('format compatibility mutation：移除新 heading 支援，真 consumer �
   const copied = path.join(f.root, 'tools')
   fs.mkdirSync(path.join(copied, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'sync-transcript-to-notion.mjs'), path.join(copied, 'sync-transcript-to-notion.mjs'))
-  fs.writeFileSync(path.join(copied, 'lib/transcript-reading-heading.mjs'), 'export function isCanonicalTranscriptHeading(h) { return /^逐字稿（真集錄音/u.test(h) }\n')
+  fs.writeFileSync(path.join(copied, 'lib/transcript-reading-heading.mjs'), 'export function isCanonicalTranscriptHeading(h) { return /^逐字稿（真集錄音/u.test(h) }\nexport function isUnproofreadTranscriptHeading() { return false }\n')
   fs.writeFileSync(f.output, expected)
   const result = spawnSync(process.execPath, [path.join(copied, 'sync-transcript-to-notion.mjs'),
     '--page-id', 'fixture', '--transcript', f.output, '--out-dir', path.join(f.root, 'out')], { encoding: 'utf8' })

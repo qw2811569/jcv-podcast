@@ -24,6 +24,8 @@ adapter_spec = importlib.util.spec_from_file_location('drive_listing_adapter', P
 drive_listing = importlib.util.module_from_spec(adapter_spec); adapter_spec.loader.exec_module(drive_listing)
 roots_spec = importlib.util.spec_from_file_location('workspace_roots', Path(__file__).parent/'lib/workspace_roots.py')
 roots = importlib.util.module_from_spec(roots_spec); roots_spec.loader.exec_module(roots)
+status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file__).parent/'lib/feed-status.py')
+feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.exec_module(feed_status)
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
@@ -221,13 +223,14 @@ def no_slot_receipt(now):
             'date': date, 'date_label': local.strftime('%Y-%m-%d(%a)'), 'external_mutations': 0}
 
 
-def attempt_models(ready, attempt, max_attempts=3):
+def attempt_models(ready, attempt, max_attempts=3, tracker=None):
     """Retry only a proved pre-execution capacity refusal; keep one packet identity."""
     history = []
     if type(max_attempts) is not int or not 1 <= max_attempts <= 3:
         raise ValueError('MODEL_ATTEMPT_BUDGET_INVALID')
     for model in ('gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-sol')[:max_attempts]:
-        result = attempt(model, ready)
+        result = (tracker.run('upload', lambda: attempt(model, ready), missing=ready.get('gaps', []), unknown_write=True)
+                  if tracker else attempt(model, ready))
         history.append({'model': model, **result})
         if result.get('status') == 'DONE' and result.get('episode') == ready.get('episode'):
             return {**result, 'model_attempts': history}
@@ -262,6 +265,12 @@ def validate_destinations(manifest):
             if row.get('folder_id') != folder:
                 raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
     card_material_rows(manifest)
+
+
+def status_projection(row):
+    return (row.get('source') == 'generated feed status' and row.get('file_name') == 'feed-status.json'
+            and row.get('folder_id') == INBOX_FOLDER and row.get('mime_type') == 'application/json'
+            and row.get('operation') == 'update_or_create_unique' and row.get('publish_last') is False)
 
 
 def verify_upload_events(ready, delivered, final):
@@ -312,6 +321,9 @@ def verify_upload_events(ready, delivered, final):
     dependencies = set(expected) - {packet_id}
     verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
     pending_scans = {}
+    # Last complete listing per folder in this trace; unlike `listings` it survives a
+    # relist in progress, so a relist may restart just above that proven count.
+    proven_listings = {}
     created_files, pending_readbacks = set(), set()
     verified_folders, created_folders = set(), set()
     packet_complete = False
@@ -333,11 +345,13 @@ def verify_upload_events(ready, delivered, final):
             if match[1] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
                 raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
             try:
-                complete = drive_listing.listing_scan(value, args['top_k'], pending_scans.get(match[1]))
+                complete = drive_listing.listing_scan(value, args['top_k'], pending_scans.get(match[1]),
+                                                      proven_listings.get(match[1]))
             except ValueError as error:
                 raise ValueError('EVENT_LIST_INCOMPLETE') from error
             if complete:
                 listings[match[1]] = value['files']
+                proven_listings[match[1]] = value['files']
                 pending_scans.pop(match[1], None)
                 # An early raw read is provisional until a later complete listing
                 # proves the newly uploaded ID is the only file with that name.
@@ -414,9 +428,9 @@ def verify_upload_events(ready, delivered, final):
                     raise ValueError('EVENT_CREATE_REQUIRES_ABSENT_UNIQUE_NAME')
             elif len(same) != 1 or same[0].get('id') != ident or ident not in before_raw:
                 raise ValueError('EVENT_UPDATE_REQUIRES_UNIQUE_BEFORE_RAW')
-            elif ident != packet_id and final.get('feed_number') == 2:
+            elif ident != packet_id and final.get('feed_number') == 2 and not status_projection(row):
                 raise ValueError('SECOND_FEED_IMMUTABLE_SOURCE_UPDATE')
-            elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note':
+            elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note' and not status_projection(row):
                 raise ValueError('EVENT_IMMUTABLE_SOURCE_UPDATE')
             if args.get('file_uri') != row['local_path'] or args.get('mime_type') != row['mime_type'] \
                     or any(args.get(key) for key in ('name', 'addParents', 'removeParents')) \
@@ -453,7 +467,7 @@ def verify_upload_events(ready, delivered, final):
             if len(content) != row['bytes'] or hashlib.sha256(content).hexdigest() != row['sha256']:
                 # Before raw is preserved for an allowed update, never counted as final readback.
                 if ident not in mutations and (ident == packet_id or row['folder_id'] == '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
-                                               or row.get('source') == 'generated routing note'):
+                                               or row.get('source') == 'generated routing note' or status_projection(row)):
                     continue
                 raise ValueError('EVENT_RAW_BYTES_MISMATCH')
             if early_created:
@@ -513,7 +527,7 @@ def plan_method_updates(manifest, inventory):
                      'before_sha256': existing['raw_sha256'], 'sha256': expected['sha256'],
                      'before_path': existing.get('before_path')})
     return {'status': 'PLANNED_EXISTING_IDS_ONLY', 'external_mutations': 0,
-            'methods': plan, 'method_gaps': gaps}
+            'methods': plan, 'method_gaps': manifest.get('method_gaps', []) + gaps}
 
 
 def check_methods(manifest, evidence_root, *, read_only=None):
@@ -597,7 +611,10 @@ def preflight_upload(ready):
             drive.close()
     plan = check_methods(manifest, root, read_only=read_only)
     if plan['method_gaps']:
+        existing_gaps = manifest.get('method_gaps', [])
         manifest['method_gaps'] = plan['method_gaps']
+        manifest['research_ready'] = False
+        ready = {**ready, 'research_ready': False}
         notes = [row for row in manifest['files'] if row.get('source') == 'generated routing note']
         if len(notes) != 1:
             raise ValueError('METHOD_GAPS_ROUTING_NOTE_REQUIRED')
@@ -606,9 +623,18 @@ def preflight_upload(ready):
         note_raw = source.read_bytes()
         if source.is_symlink() or len(note_raw) != note['bytes'] or hashlib.sha256(note_raw).hexdigest() != note['sha256']:
             raise ValueError('METHOD_GAPS_ROUTING_NOTE_DRIFT')
-        extra = '\n\n## method_gaps：規則未接線\n' + '\n'.join(
-            '- ' + gap['file_name'] + '：' + gap['reason'] for gap in plan['method_gaps']) + '\n研究原料與 packet 照常交付；app 需等規則接線才製作。\n'
-        updated = note_raw + extra.encode()
+        extra = '\n' + '\n'.join(
+            '- 未讀到：method: ' + gap['file_name'] + '：' + gap['reason'] for gap in plan['method_gaps'] if gap not in existing_gaps) + '\n研究原料與 packet 照常交付；app 需等規則接線才製作。\n'
+        text = note_raw.decode()
+        marker = '\n## 本集固定單元'
+        if marker in text:
+            text = text.replace(marker, extra + marker, 1)
+        else:
+            text = '## 本次缺件（第一屏）\n' + extra + '\n' + text
+        text = text.replace('research_ready=true', 'research_ready=false')
+        updated = text.encode()
+        manifest['gaps'] = list(dict.fromkeys(manifest.get('gaps', []) + ['method: '+gap['file_name']+'：'+gap['reason'] for gap in plan['method_gaps']]))
+        ready = {**ready, 'gaps': manifest['gaps']}
         target = root / 'START-HERE-method-checked.md'
         target.write_bytes(updated)
         note.update(local_path=str(target), bytes=len(updated), sha256=hashlib.sha256(updated).hexdigest())
@@ -658,8 +684,10 @@ def verify_upload_receipt(ready, delivered):
             note = local.read_text()
             if not (('當週最新週評檔名：' in note and '一句主命題：' in note) or '週評缺件：' in note):
                 raise ValueError('NARRATIVE_SOURCE_OR_GAP_MISSING')
-            if original.get('method_gaps') and ('規則未接線' not in note or any(
-                    gap['file_name'] not in note for gap in original['method_gaps'])):
+            first_screen = note.split('## 本集固定單元', 1)[0]
+            if original.get('method_gaps') and any(
+                    gap['file_name'] not in first_screen or gap['reason'] not in first_screen
+                    for gap in original['method_gaps']):
                 raise ValueError('METHOD_GAPS_ROUTING_NOTE_MISSING')
         if not local.is_file() or hashlib.sha256(local.read_bytes()).hexdigest() != after['sha256'] \
                 or local.stat().st_size != after['bytes']:
@@ -795,19 +823,50 @@ def create_prepare_claim(claim_file, value):
         os.unlink(output.name)  # Scratch name only; the immutable claim stays.
 
 
-def run_preparation(identity, prepare, upload, save):
+def attach_feed_status(ready, history):
+    """Freeze the local history before upload; the only packet remains last."""
+    source = Path(ready['manifest'])
+    raw = source.read_bytes()
+    if source.is_symlink() or hashlib.sha256(raw).hexdigest() != ready['manifest_sha256']:
+        raise ValueError('MANIFEST_CHANGED_BEFORE_FEED_STATUS')
+    manifest = json.loads(raw)
+    frozen = source.parent/'feed-status-upload.json'
+    frozen.parent.mkdir(parents=True, exist_ok=True)
+    with frozen.open('xb') as output:
+        output.write(history.path.read_bytes())
+    raw = frozen.read_bytes()
+    row = {'source':'generated feed status', 'local_path':str(frozen.resolve()), 'folder_id':INBOX_FOLDER,
+           'file_name':'feed-status.json', 'mime_type':'application/json', 'bytes':len(raw),
+           'sha256':hashlib.sha256(raw).hexdigest(), 'operation':'update_or_create_unique',
+           'file_id':None, 'publish_last':False}
+    manifest['files'].insert(max(0, len(manifest['files'])-1), row)
+    target = source.parent/'status-upload-manifest.json'
+    raw = (json.dumps(manifest, ensure_ascii=False, indent=2)+'\n').encode()
+    with target.open('xb') as output: output.write(raw)
+    return {**ready, 'manifest':str(target), 'manifest_sha256':hashlib.sha256(raw).hexdigest()}
+
+
+def run_preparation(identity, prepare, upload, save, history=None):
     ready = None
     stage = 'prepare'
     try:
-        ready = prepare()
+        ready = history.run(stage, prepare) if history else prepare()
         if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
             return save({'status': 'STOPPED', **identity, 'stage': stage,
                          'reason': ready.get('reason', 'preparation did not return a ready packet'), 'preparation': ready})
         stage = 'method_preflight'
-        ready = preflight_upload(ready)
+        ready = history.run(stage, lambda: preflight_upload(ready), missing=ready.get('gaps', [])) if history else preflight_upload(ready)
         stage = 'upload'
-        save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
-        delivered = upload(ready)
+        def deliver():
+            nonlocal ready
+            # The scheduler also accepts non-Drive callbacks with no manifest.
+            # They keep local history; the real preflight still requires and pins
+            # a manifest before any Drive upload can reach this point.
+            if history and 'manifest' in ready and not identity.get('replay'):
+                ready = attach_feed_status(ready, history)
+            save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
+            return upload(ready)
+        delivered = history.run(stage, deliver, missing=ready.get('gaps', []), unknown_write=True) if history else deliver()
         if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
             return save({'status': 'STOPPED', **identity, 'stage': stage,
                          'reason': 'upload did not prove same-episode DONE; inspect external readback', 'preparation': ready,
@@ -831,7 +890,9 @@ def execute_once(state_root, key, identity, prepare, upload):
             return {'status': 'ALREADY_DONE' if previous.get('status') == 'DONE' else 'ALREADY_STOPPED',
                     **identity, 'previous': previous}
 
-        return run_preparation(identity, prepare, upload, lambda value: save_intent(state_file, value))
+        history = feed_status.FeedStatus(root, date=identity.get('date') or datetime.datetime.now(TAIPEI).date().isoformat(),
+                                        slot=identity.get('slot'), episode=identity.get('episode'))
+        return run_preparation(identity, prepare, upload, lambda value: save_intent(state_file, value), history)
 
 
 def pinned_bytes(binding, limit=4 * 1024 * 1024):
@@ -1013,7 +1074,7 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
             value = json.loads(raw)
             if value.get('episode') != request['episode'] or value.get('dryrun') is not False \
                     or value.get('ready') is not True or value.get('core_ready') is not True \
-                    or value.get('research_ready') is not True or value.get('core_gaps') != []:
+                    or value.get('bound_input_count', 0) < 1 or value.get('core_gaps') != []:
                 raise ValueError('RESUME_FULL_CORE_READINESS_REQUIRED')
             return {'status': value['status'], 'episode': value['episode'], 'manifest': str(manifest),
                 'manifest_sha256': hashlib.sha256(raw).hexdigest(), 'run': str(run),
@@ -1040,7 +1101,8 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
                     context['charged'][counter] = accounting['used'][counter] + observed
                     delivered = {**delivered, 'status': 'STOPPED', 'reason': 'RESUME_OBSERVED_BUDGET_EXCEEDED'}
             return delivered
-        return run_preparation(identity, prepare, bounded_upload, save)
+        history = feed_status.FeedStatus(root, date=identity['date'], slot=identity['slot'], episode=request['episode'])
+        return run_preparation(identity, prepare, bounded_upload, save, history)
 
 
 def recover_readback(state_root, key, receipt_path, expected_sha):
@@ -1333,20 +1395,26 @@ def main(argv=None):
         parser.error('date/registry/source overrides are verify-only')
     if args.state_root is None or args.run_root is None:
         parser.error('--state-root and --run-root are required for execution')
-    require_development_host()
     now = datetime.datetime.now(datetime.timezone.utc)
+    local = now.astimezone(TAIPEI)
+    slot = slot_for(now)
+    history = feed_status.FeedStatus(args.state_root, date=local.date().isoformat(), slot=slot[1] if slot else None)
+    history.run('environment', require_development_host)
     if not args.replay_manifest and not args.resume_prepare_key and no_slot_receipt(now) is not None:
         result = execute_slot(now, args.state_root, None, None)
         print(json.dumps(result, ensure_ascii=False))
         return 0
     bridge = repo / 'podcast/tools/lib/drive-session/bridge-exec.mjs'
     template = repo / 'deploy/briefs/podcast-drive-feed.md'
-    workspace = roots.resolve_workspace_root(repo/'podcast')
-    launcher = workspace/'scripts/launch-codex.sh'
-    adapter = workspace/'scripts/lib/provider-identity-from-output.mjs'
-    for required in (bridge, template, launcher, adapter):
-        if not required.is_file():
-            raise SystemExit(f'FIXED_DEPENDENCY_MISSING: {required}')
+    def dependencies():
+        workspace = roots.resolve_workspace_root(repo/'podcast')
+        launcher = workspace/'scripts/launch-codex.sh'
+        adapter = workspace/'scripts/lib/provider-identity-from-output.mjs'
+        for required in (bridge, template, launcher, adapter):
+            if not required.is_file():
+                raise SystemExit(f'FIXED_DEPENDENCY_MISSING: {required}')
+        return workspace, launcher, adapter
+    workspace, launcher, adapter = history.run('environment', dependencies)
     replay = replay_ready(args.replay_manifest, args.replay_manifest_sha256) if args.replay_manifest else None
     args.run_root.mkdir(parents=True, exist_ok=True)
     if replay:
@@ -1360,7 +1428,8 @@ def main(argv=None):
         run.mkdir(parents=True, exist_ok=True)
         command = ['python3', str(repo / 'podcast/tools/wait-drive-session.py'),
                    '--bridge-exec', str(bridge), '--root', str(run),
-                   '--method-root', str(repo / 'podcast'), '--episode', expected_episode or 'auto', '--air-date', date, '--slot', slot, '--feed-number', str(feed_number)]
+                   '--method-root', str(repo / 'podcast'), '--episode', expected_episode or 'auto', '--air-date', date, '--slot', slot, '--feed-number', str(feed_number),
+                   '--feed-status-root', str(args.state_root)]
         if attempt_key:
             command.append('--late-first')
         if previous_manifest:
@@ -1371,6 +1440,7 @@ def main(argv=None):
         pointer = json.loads(lines[-1]) if lines else {}
         if result.returncode != 0 or pointer.get('status') not in {'READY', 'READY_PARTIAL'}:
             return {'status': 'STOPPED', 'reason': pointer.get('reason', f'readiness exit={result.returncode}'),
+                    'episode':pointer.get('episode'), 'gaps':pointer.get('gaps', []),
                     'pointer': pointer, 'log': str(run / 'preparation.log')}
         manifest = Path(pointer['manifest'])
         if not manifest.is_file() or pointer.get('episode') != json.loads(manifest.read_text()).get('episode'):
@@ -1389,11 +1459,22 @@ def main(argv=None):
 google_drive.list_folder 只有 url/top_k，沒有 cursor，不得捏造 page_token。
 對每個 folder 先 top_k=100；剛好滿額且無不完整旗標時依序以 200、400、800、1600
 重新列舉同 folder；後次必包含前次全部 ID 且筆數增加。不得合併不完整清單後宣稱完整。
+同一輪已完整列舉過的 folder（例如上傳後重列），新一串可從 100 開始，也可直接從
+「大於上次完整筆數的最小檔位」開始（上次完整 191 筆→直接 200；剛好 200 筆→400），
+不得跳更大；這次必須包含上次完整清單全部 ID。滿額照樣依序往下一檔擴列。
 任何 partial/truncated/incomplete/incompleteSearch/has_more/hasMore/next cursor/token
 或 complete 非 true 一律 STOP。滿 1600、無進展、ID 消失也 STOP。
 只有最後一次筆數小於 top_k、無不完整旗標，才准沿既有同父同名唯一的 reuse/upload/update
 規則操作；每次 tool 原始 args/result 都記入既有事件收據，供固定 verifier 驗證。
 不刪檔、不更改原件更新語意；packet 仍最後處理。這是有界擴列，不是假稱 cursor 分頁。
+
+feed-status.json 是 controller 產生的嘗試帳快照，source=generated feed status。
+只限 manifest 中 folder_id 為既有 inbox、file_name=feed-status.json、application/json、
+operation=update_or_create_unique、publish_last=false 的該列：完整列舉後，同名零檔才建立；
+同名唯一先保存該 ID 的 metadata 與 before raw，SHA 相同 reuse，不同才同 ID 更新一次。
+這份狀態快照在週五第二批也可同 ID 更新；其餘首批原件仍不可覆寫或改名。
+狀態檔 bytes 不得由 uploader 改寫；逐檔 raw readback 後才發布最後唯一 packet。
+快照只包含開始上傳前已記錄的事件，本輪結果由 controller 回來後記本機帳，下次合法投遞再同步。
 '''
 
         def attempt(model, packet):
@@ -1430,15 +1511,16 @@ google_drive.list_folder 只有 url/top_k，沒有 cursor，不得捏造 page_to
                         return verify_upload_receipt(packet, delivered)
                     except (KeyError, ValueError, OSError, TypeError) as error:
                         return {'status': 'STOPPED', 'reason': str(error), 'receipt': str(receipt)}
-                return {'status': 'STOPPED', 'reason': 'RECEIPT_NOT_SAME_PACKET_DONE', 'receipt': str(receipt)}
+                return {'status': 'STOPPED', 'reason': 'RECEIPT_NOT_SAME_PACKET_DONE', 'error_original':output, 'receipt': str(receipt)}
             if result.returncode != 0 and not (attempt_dir / 'last-message.md').exists() \
                     and pre_execution_capacity(result.stdout):
                 return {'status': 'CAPACITY', 'pre_execution': True, 'external_mutations': 0,
-                        'model': model, 'log': str(attempt_dir / 'launcher.log')}
-            return {'status': 'STOPPED', 'reason': 'MODEL_OR_DRIVE_RESULT_UNKNOWN', 'model': model,
+                        'model': model, 'error_original':output, 'log': str(attempt_dir / 'launcher.log')}
+            return {'status': 'STOPPED', 'reason': 'MODEL_OR_DRIVE_RESULT_UNKNOWN', 'error_original':output, 'model': model,
                     'log': str(attempt_dir / 'launcher.log')}
 
-        return attempt_models(ready, attempt, max_attempts=ready.get('resume_max_model_attempts', 3))
+        history.episode = ready['episode']
+        return attempt_models(ready, attempt, max_attempts=ready.get('resume_max_model_attempts', 3), tracker=history)
 
     if args.resume_prepare_key:
         result = resume_prepare(now, args.state_root, args.run_root, args.resume_prepare_key,

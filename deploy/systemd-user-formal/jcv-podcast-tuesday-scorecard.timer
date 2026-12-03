@@ -1,0 +1,15 @@
+[Unit]
+Description=Podcast Tuesday scorecard to Notion: Tue 17:30/18:15 write, Wed 08:00/11:30 fill-in
+
+[Timer]
+Unit=jcv-podcast-tuesday-scorecard.service
+OnCalendar=Tue *-*-* 17:30:00 Asia/Taipei
+OnCalendar=Tue *-*-* 18:15:00 Asia/Taipei
+OnCalendar=Wed *-*-* 08:00:00 Asia/Taipei
+OnCalendar=Wed *-*-* 11:30:00 Asia/Taipei
+AccuracySec=1s
+RandomizedDelaySec=0
+Persistent=false
+
+[Install]
+WantedBy=timers.target

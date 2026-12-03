@@ -216,6 +216,79 @@ class UploadCompatibilityEvents(unittest.TestCase):
 
 
 class CycleTest(unittest.TestCase):
+    def test_local_missing_method_reaches_real_receipt_verifier_and_cannot_hide_reason(self):
+        helper_spec=importlib.util.spec_from_file_location('local_method_route',Path(__file__).with_name('drive-agent-route.test.py'))
+        helper=importlib.util.module_from_spec(helper_spec);helper_spec.loader.exec_module(helper)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            ready,delivered,_=helper.external_replay(root,missing_local_method='method/app-card-rules.md')
+            self.assertEqual(m.verify_upload_receipt(ready,delivered)['status'],'DONE')
+            final_path=Path(delivered['final_manifest_path']);final=json.loads(final_path.read_text())
+            note=next(row for row in final['files'] if row['source']=='generated routing note')
+            target=Path(note['local_path'])
+            gap=final['method_gaps'][0]
+            self.assertIn('本機 method 原件缺檔',gap['reason'])
+            target.write_text(target.read_text().replace(gap['reason'],'reason hidden'))
+            note.update(bytes=target.stat().st_size,sha256=helper.sha(target.read_bytes()))
+            final_path.write_text(json.dumps(final))
+            delivered['final_manifest_sha256']=helper.sha(final_path.read_bytes())
+            for witness in delivered['verified_files']:
+                if witness['local_path']==str(target): witness.update(bytes=note['bytes'],sha256=note['sha256'],readback_sha256=note['sha256'])
+            with self.assertRaisesRegex(ValueError,'METHOD_GAPS_ROUTING_NOTE_MISSING'):
+                m.verify_upload_receipt(ready,delivered)
+
+    def test_status_same_id_update_is_allowed_in_both_feeds_but_originals_stay_immutable(self):
+        helper_spec = importlib.util.spec_from_file_location('status_route_fixture', Path(__file__).with_name('drive-agent-route.test.py'))
+        helper = importlib.util.module_from_spec(helper_spec); helper_spec.loader.exec_module(helper)
+        import base64, copy
+        for number in (1,2):
+            with self.subTest(feed=number), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);ready,delivered,_=helper.external_replay(root,episode='ep70',date='2026-11-06',slot='fri')
+                final=json.loads(Path(delivered['final_manifest_path']).read_text())
+                packet=final['files'][-1];before=Path(packet['local_path']).read_bytes()
+                final['feed_number']=number
+                if number==1: before=(helper.FIXTURES/'ep67-packet.raw.json').read_bytes()
+                if number==2:
+                    final['previous_feed_packet_sha256']=helper.sha(before)
+                    value=json.loads(before);value['feed_number']=2
+                    raw=json.dumps(value).encode();Path(packet['local_path']).write_bytes(raw)
+                    packet.update(bytes=len(raw),sha256=helper.sha(raw))
+                    delivered['verified_files'][-1].update(bytes=len(raw),sha256=helper.sha(raw),readback_sha256=helper.sha(raw))
+                status=root/'projected-status.json';status.write_bytes(b'{"schema":"feed-status/v1","attempts":[]}')
+                row={'source':'generated feed status','local_path':str(status),'file_name':'feed-status.json',
+                     'mime_type':'application/json','folder_id':m.INBOX_FOLDER,'operation':'update_or_create_unique',
+                     'publish_last':False,'bytes':status.stat().st_size,'sha256':helper.sha(status.read_bytes())}
+                final['files'].insert(-1,row)
+                delivered['verified_files'].insert(-1,dict(local_path=str(status),drive_id='fixture-status',
+                    bytes=row['bytes'],sha256=row['sha256'],readback_sha256=row['sha256']))
+                witnesses=delivered['verified_files']+delivered['verified_methods']
+                ids={r['local_path']:w['drive_id'] for r,w in zip(final['files']+final['method_candidates'],witnesses)}
+                rows=final['files'][:-1]+final['method_candidates']+final['files'][-1:]
+                trace=helper.upload_events(ready,rows,ids,before_packet=before)
+                index=next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.fetch' and '/fixture-status/' in e['arguments']['url'])
+                fetch=copy.deepcopy(trace['events'][index]);meta=copy.deepcopy(trace['events'][index-1])
+                trace['events'][index-1]['result']['structuredContent']['size']='2'
+                trace['events'][index]['result']['structuredContent'].update(b64_string=base64.b64encode(b'{}').decode(),file_size_bytes=2)
+                trace['events'][index+1:index+1]=[{'tool':'google_drive.update_file',
+                    'arguments':{'fileId':'fixture-status','file_uri':str(status),'mime_type':'application/json'},
+                    'result':{'structuredContent':{'id':'fixture-status'}}},meta,fetch]
+                delivered['external_mutations']=2;helper.change_trace(delivered,trace)
+                m.verify_upload_events(ready,delivered,final)
+                row['source']='ep70/original.json'
+                with self.assertRaisesRegex(ValueError,'EVENT_RAW_BYTES_MISMATCH|IMMUTABLE_SOURCE_UPDATE'):
+                    m.verify_upload_events(ready,delivered,final)
+
+    def test_environment_error_is_durable_before_any_collection_or_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with patch.object(m, 'require_development_host', side_effect=SystemExit('DEVELOPMENT_HOST_REQUIRED')):
+                with self.assertRaisesRegex(SystemExit, 'DEVELOPMENT_HOST_REQUIRED'):
+                    m.main(['--state-root',str(root/'state'),'--run-root',str(root/'runs')])
+            rows=json.loads((root/'state/inbox/feed-status.json').read_text())['attempts']
+            self.assertEqual([row['phase'] for row in rows], ['environment','environment'])
+            self.assertEqual(rows[-1]['error'], 'DEVELOPMENT_HOST_REQUIRED')
+            self.assertFalse(rows[-1]['unknown_write'])
+
     def method_fixture(self, root, names):
         folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
         rows = []
@@ -328,6 +401,9 @@ class CycleTest(unittest.TestCase):
                 note = Path(manifest['files'][0]['local_path']).read_text()
                 self.assertIn('規則未接線', note)
                 for name in names: self.assertIn(name, note)
+                first_screen = note.split('## 固定單元必備原件')[0]
+                for name in names: self.assertIn(name, first_screen)
+                self.assertFalse(manifest['research_ready'])
                 uploads.append(r)
                 return {'status': 'DONE', 'episode': 'ep69'}
             with patch.object(m, 'native_drive', return_value=self.remote(['editorial-method.md']), create=True):
@@ -339,6 +415,34 @@ class CycleTest(unittest.TestCase):
             self.assertEqual(json.loads((root / 'state/slot.json').read_text())['method_gaps'], result['method_gaps'])
             self.assertEqual(len(uploads), 1)
             self.assertEqual(Path(ready['manifest']).read_bytes(), original)
+
+    def test_feed_status_retains_prepare_stop_then_records_upload_intent_and_outcome(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root/'state'
+            identity = {'date':'2026-11-18', 'slot':'wed', 'episode':'ep73'}
+            stopped = m.execute_once(state, 'first', identity, lambda: {'status':'STOPPED',
+                'reason':'SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json',
+                'gaps':['ep73/cowork/brief.research.json']}, self.fail)
+            self.assertEqual(stopped['status'], 'STOPPED')
+            ready = self.method_fixture(root, [])
+            ready['episode'] = 'ep73'
+            def upload(packet):
+                manifest = json.loads(Path(packet['manifest']).read_text())
+                row = next(row for row in manifest['files'] if row['file_name']=='feed-status.json')
+                self.assertEqual(row['operation'], 'update_or_create_unique')
+                self.assertFalse(row['publish_last'])
+                value = json.loads(Path(row['local_path']).read_text())
+                self.assertTrue(value['attempts'][-1]['unknown_write'])
+                self.assertEqual(value['attempts'][-1]['phase'], 'upload')
+                return {'status':'DONE','episode':'ep73'}
+            result = m.execute_once(state, 'second', identity, lambda: ready, upload)
+            self.assertEqual(result['status'], 'DONE')
+            ledger = json.loads((state/'inbox/feed-status.json').read_text())
+            self.assertTrue(any(a['result']=='STOPPED' and 'SOURCE_REQUIRED_MISSING' in a['error'] for a in ledger['attempts']))
+            self.assertEqual(ledger['attempts'][-1]['result'], 'DONE')
+            before = (state/'first.json').read_bytes()
+            m.execute_once(state, 'first', identity, self.fail, self.fail)
+            self.assertEqual((state/'first.json').read_bytes(), before)
 
     def test_duplicate_new_rule_still_blocks_upload(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -545,6 +649,49 @@ class CycleTest(unittest.TestCase):
             second['result']['structuredContent']={'files':expanded[1:]}
             replay.change_trace(receipt,trace)
             with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
+
+    def test_jp60_relist_at_200_after_proven_191_matches_real_fri2_order(self):
+        # 2026-11-20 fri-2 (EVENT_LIST_INCOMPLETE): the inbox held 191 files; the model listed
+        # 100 (full) -> 200 (191, complete), then relisted directly at 200 after every upload
+        # (192..198). A folder already proven complete in this run may restart at the smallest
+        # scan limit above that proven count; everything else stays strict.
+        import copy
+        spec=importlib.util.spec_from_file_location('route_replay',Path(__file__).with_name('drive-agent-route.test.py'))
+        replay=importlib.util.module_from_spec(spec);spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready,receipt,trace=replay.external_replay(Path(tmp))
+            base=copy.deepcopy(trace['events'])
+            index=next(i for i,e in enumerate(base) if e['tool']=='google_drive.list_folder')
+            first=base[index]
+            self.assertTrue(first['arguments']['url'].endswith(m.INBOX_FOLDER))
+            original=first['result']['structuredContent']['files']
+            grown=original+[{'id':'filler-%03d'%i,'title':'irrelevant-%03d'%i} for i in range(205-len(original))]
+            def scan(top_k,files):
+                event=copy.deepcopy(first);event['arguments']['top_k']=top_k
+                event['result']['structuredContent']={'files':files};return event
+            def verify(head,tail=()):
+                events=copy.deepcopy(base);events[index:index+1]=list(head)
+                at=next(i for i,e in enumerate(events) if e['tool']=='google_drive.get_file_metadata' and e['arguments']['fileId']==replay.PACKET)
+                events[at:at]=list(tail);trace['events']=events
+                replay.change_trace(receipt,trace)
+                return m.verify_upload_receipt(ready,receipt)
+            proven=[scan(100,grown[:100]),scan(200,grown[:191])]
+            real=[scan(200,grown[:n]) for n in range(192,199)]
+            self.assertEqual(verify(proven+real[:3],real[3:])['status'],'DONE')
+            # A full relist still has to widen to the next limit before it counts.
+            self.assertEqual(verify(proven,[scan(200,grown[:200]),scan(400,grown[:201])])['status'],'DONE')
+            negatives={
+                'first listing of the folder at 200':([scan(200,grown[:191])],()),
+                'relist dropped an id from the proven listing':(proven,[scan(200,grown[1:193])]),
+                'relist returned fewer rows than proven':(proven,[scan(200,grown[:150])]),
+                'relist jumped past 200 to 400':(proven,[scan(400,grown[:192])]),
+                'relist full at 200 then no widening':(proven,[scan(200,grown[:200])]),
+                'relist above top_k':(proven,[scan(200,grown[:201])]),
+                'relist flagged truncated':(proven,[dict(scan(200,grown[:192]),result={'structuredContent':{'files':grown[:192],'truncated':True}})]),
+            }
+            for name,(head,tail) in negatives.items():
+                with self.subTest(name),self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):
+                    verify(head,tail)
 
     def test_144_new_original_uploads_and_all_raw_readbacks_gate_packet_after_expansion(self):
         import copy,base64

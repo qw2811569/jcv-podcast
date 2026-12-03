@@ -1,0 +1,19 @@
+{
+  "method": "detail_shares_x_daily_security_vwap",
+  "coverage": {
+    "matched_rows": 1370,
+    "unmatched_rows": 0
+  },
+  "vwap_legs": {
+    "dealer_hedge.buy": 46424512951,
+    "dealer_hedge.sell": 62041775992,
+    "dealer_proprietary.buy": 11081588718,
+    "dealer_proprietary.sell": 14096973319,
+    "foreign_dealer.buy": 0,
+    "foreign_dealer.sell": 0,
+    "foreign_ex_dealer.buy": 485723785670,
+    "foreign_ex_dealer.sell": 514012798911,
+    "investment_trust.buy": 27234291339,
+    "investment_trust.sell": 31798509191
+  }
+}

@@ -22,8 +22,29 @@ def listing_completeness(value, page_limit):
     return 'declared_complete' if value.get('complete') is True else 'below_top_k_no_flags'
 
 
-def listing_scan(value, limit, previous=None):
-    """The Apps list tool has no cursor: widen bounded scans, never invent a cursor."""
+def relist_start_limits(baseline=None):
+    """Allowed first top_k of a scan series for one folder.
+
+    A folder's first series starts at DEFAULT_PAGE_LIMIT. Once this run has a
+    complete listing of the folder (baseline rows), a later relist may also start
+    at the smallest scan limit strictly above that proven count; never higher.
+    """
+    if baseline is None:
+        return (DEFAULT_PAGE_LIMIT,)
+    if not isinstance(baseline, list) or any(not isinstance(row, dict) for row in baseline):
+        raise ValueError('LIST_SCAN_BASELINE_INVALID')
+    ids = [row.get('id') for row in baseline]
+    if any(not isinstance(ident, str) or not ident for ident in ids) or len(ids) != len(set(ids)):
+        raise ValueError('LIST_SCAN_BASELINE_INVALID')
+    above = [limit for limit in SCAN_LIMITS if limit > len(ids)]
+    return (DEFAULT_PAGE_LIMIT,) if not above or above[0] == DEFAULT_PAGE_LIMIT else (DEFAULT_PAGE_LIMIT, above[0])
+
+
+def listing_scan(value, limit, previous=None, baseline=None):
+    """The Apps list tool has no cursor: widen bounded scans, never invent a cursor.
+
+    baseline: rows of this folder's last complete listing in the same run, if any.
+    """
     if type(limit) is not int or limit not in SCAN_LIMITS:
         raise ValueError('LIST_SCAN_LIMIT_INVALID')
     if not isinstance(value, dict) or not isinstance(value.get('files'), list):
@@ -44,8 +65,12 @@ def listing_scan(value, limit, previous=None):
         new = {row.get('id') for row in value['files'] if isinstance(row, dict)}
         if None in old or None in new or not old <= new or len(new) <= len(old):
             raise ValueError('LIST_SCAN_NO_PROGRESS_OR_DRIFT')
-    elif limit != DEFAULT_PAGE_LIMIT:
+    elif limit not in relist_start_limits(baseline):
         raise ValueError('LIST_SCAN_SEQUENCE_INVALID')
+    elif limit != DEFAULT_PAGE_LIMIT:
+        # Skipping 100 is only sound if no previously proven ID went missing.
+        if not {row['id'] for row in baseline} <= set(ids):
+            raise ValueError('LIST_SCAN_BASELINE_DRIFT')
     try:
         return listing_completeness(value, limit)
     except ValueError as error:

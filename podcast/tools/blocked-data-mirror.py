@@ -38,6 +38,9 @@ def in_collection_window(source, now):
 
 CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
 CALENDAR = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
+# OpenAPI rolls to next year every November; the website serves the same table per year.
+CALENDAR_BY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date={year}0101'
+CALENDAR_OTHER_YEAR_EXIT = 3
 MOPS = 'https://mopsov.twse.com.tw/server-java/FileDownLoad'
 MOPS_LIST = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
 def workspace_paths(content_root):
@@ -266,6 +269,26 @@ def helper(mode, file, arg):
     result = subprocess.run(['node',str(REPO/'podcast/tools/blocked-data-calendar.mjs'),mode,str(file),arg],
                             capture_output=True,text=True,timeout=30,check=True)
     return json.loads(result.stdout)
+
+
+def trading_calendar(root, transport, now, day, calendar_file):
+    """Same-year official original only: OpenAPI, the per-year endpoint, then the archived bytes."""
+    def read(file):
+        try:return helper('calendar',file,day)
+        except subprocess.CalledProcessError as error:
+            if error.returncode!=CALENDAR_OTHER_YEAR_EXIT:raise
+    calendar=read(calendar_file)
+    if calendar:return {**calendar,'calendar_source':CALENDAR}
+    year=day[:4];url=CALENDAR_BY_YEAR.format(year=year)
+    raw,meta=transport.fetch(url)
+    # An HTML answer is the site refusing, same as the producer's content-type check.
+    if raw is not None and not meta.get('error') and 'html' not in str(meta.get('content_type') or '').lower():
+        calendar=read(immutable(root/'inputs'/f'holidaySchedule-{year}-by-year-{now.date().isoformat()}.json',raw))
+        if calendar:return {**calendar,'calendar_source':url}
+    try:return {**helper('archived-calendar','-',day),'calendar_source':'archived-original:'+year}
+    except subprocess.CalledProcessError as error:
+        raise ValueError('CALENDAR_YEAR_UNAVAILABLE: '+year+'; '+url+' '+str(meta.get('error') or 'returned another year')+'; '
+                         +(error.stderr or '').strip()) from error
 
 
 def episode_inputs(content_root, expect_episode=None):
@@ -603,7 +626,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
     if calendar_raw is None or calendar_meta.get('error'):
         raise ValueError('CALENDAR_UNAVAILABLE: '+str(calendar_meta.get('error')))
     calendar_file=immutable(calendar_file,calendar_raw)
-    calendar=helper('calendar',calendar_file,day)
+    calendar=trading_calendar(root,transport,now,day,calendar_file)
     margin=collect_margin(root,now,transport,day,calendar['is_trading_day'])
     gaps.extend(margin['gaps']);pending.extend(margin['records']);pending_uploads(root)
     mark=root/'state'/('T86-'+day+'.json')

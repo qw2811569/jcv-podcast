@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 全部是合成資料：EP998／EP1000、「合成甲」與 99xx 代號都不是任何一集的實際發行。日期只取自已釘住的
-// 2026 官方 TWSE 休市表原檔（10/9(Fri) 國慶日補假、10/26(Mon) 光復節補假），星期由程式計算。
+// 官方 TWSE 休市表原檔（10/9(Fri) 國慶日補假、10/26(Mon) 光復節補假、2027-01-01(Fri) 開國紀念日），星期由程式計算。
 // 每支測試都在系統 tmp 另建一棵 podcast 根（episode-types 原檔＋合成 registry），CLI 以子程序實跑，
 // 從程序外讀檔判定：PNG 寬高讀 IHDR、成品與 canonical 用 SHA 前後比對，不信 CLI 自己的收據。
 import assert from 'node:assert/strict'
@@ -16,6 +16,8 @@ import { DRAFT_MARKER, releaseMarker } from './lib/friday-release-markers.mjs'
 import { HYBRID_QUADRANT_SELECTION_CONTRACT } from './lib/hybrid-quadrant-selection.mjs'
 import { renderFridayCarouselHtml } from './lib/friday-carousel-presentation.mjs'
 import { DRAFT_PROJECTION_SCHEMA } from './prepare-friday-release.mjs'
+import { RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT, twseHolidayScheduleYearUrl } from './lib/research-mainline-strategy.mjs'
+import { combineHolidaySchedules } from './lib/twse-holiday-calendar.mjs'
 import { RENDER_OPTIONS_SCHEMA, RENDER_RECEIPT, promoteDraftFiles, renderFridayCarouselDraft } from './render-friday-carousel-draft.mjs'
 
 const TOOLS = import.meta.dirname
@@ -63,6 +65,14 @@ const EP1000 = {
   correction: '更正：合成前集的一句誤植。',
 }
 
+// 窗口跨年：2026-12-25(Fri) 選股，下週 2027-01-01(Fri) 休市，官方日曆是 2026＋2027 兩年原件合一檔。
+const YEAR_2026 = fs.readFileSync(path.join(TOOLS, 'fixtures/twse-holiday-schedule/year-2026.json'))
+const EP1002 = { ...EP998, episode: 1002, air: '2026-12-25', asOf: '2026-12-24', chipStart: '2026-12-21', priceStart: '2026-12-18',
+  sessions: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'], closed: { '2027-01-01': '中華民國開國紀念日' },
+  reveal: { evaluation: { start: '2026-12-21', end: '2026-12-24' }, price: { start: '2026-12-18', end: '2026-12-24' } },
+  calendarBytes: combineHolidaySchedules([{ year: 2026, source: twseHolidayScheduleYearUrl(2026), bytes: YEAR_2026 },
+    { year: 2027, source: RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT.source, bytes: fs.readFileSync(path.join(TOOLS, 'fixtures/twse-holiday-schedule/openapi-2027.json')) }]) }
+
 // ── 合成 podcast 根 ──
 function projectionFor(card, episodeArg) {
   const EP = card.episode
@@ -98,7 +108,7 @@ function writeEpisode(root, spec) {
   const calendarKey = `research-mainline-trading-calendar-${spec.air}.json`
   const lock = { episode: `EP${spec.episode}`, scoring_population: { source_episode: spec.sourceEpisode },
     evaluation_window: spec.reveal.evaluation, price_window: { start_expected: spec.reveal.price.start, end: spec.reveal.price.end } }
-  const files = { [calendarKey]: CALENDAR_BYTES, 'definition-lock.json': jsonBytes(lock), 'biaotai-scan.json': jsonBytes({ synthetic: `${episodeArg} scan` }) }
+  const files = { [calendarKey]: spec.calendarBytes ?? CALENDAR_BYTES, 'definition-lock.json': jsonBytes(lock), 'biaotai-scan.json': jsonBytes({ synthetic: `${episodeArg} scan` }) }
   for (const [name, bytes] of Object.entries(files)) fs.writeFileSync(path.join(epDir, name), bytes)
   if (spec.q1State === 'MISSED_ISSUANCE') {
     fs.writeFileSync(path.join(epDir, `research-mainline-decision-${spec.air}.json`), jsonBytes({ episode: episodeArg, selection_date: spec.air, calls: [{ kind: 'CASH' }] }))
@@ -452,6 +462,28 @@ test('渲染中途集資料夾只有輸入：暫存放系統 tmp，中斷也不�
     assert.equal(receipt.receipt.status, 'DRAFT_VISUAL_QA_PASS')
     assert.deepEqual(during, before)
   } finally { cleanup() }
+})
+
+test('窗口跨年：用兩年合一檔認出 2027-01-01 休市名稱；只有 2026 年度表就擋', () => {
+  const ok = buildRoot([EP1002])
+  try {
+    const result = run(ok.root, ok.review, 'ep1002')
+    assert.equal(result.code, 0, result.stderr)
+    const { html } = assertRendered({ root: ok.root, review: ok.review, spec: EP1002, stdout: result.stdout })
+    assert.match(html, /下週＝<span class="range">2026-12-28\(Mon\)–2026-12-31\(Thu\)<\/span>/u)
+    assert.match(html, /2027-01-01\(Fri\) 休市/u)
+  } finally { ok.cleanup() }
+  for (const [spec, expected] of [
+    [{ ...EP1002, calendarBytes: YEAR_2026 }, /預測週 2027-01-01 超出官方日曆 .* 的年度 2026/u],
+    [{ ...EP1002, closed: { '2027-01-01': '元旦' } }, /不是官方日曆的名稱（中華民國開國紀念日）/u],
+  ]) {
+    const bad = buildRoot([spec])
+    try {
+      const result = run(bad.root, bad.review, 'ep1002')
+      assert.notEqual(result.code, 0)
+      assert.match(result.stdout + result.stderr, expected)
+    } finally { bad.cleanup() }
+  }
 })
 
 // 預檢失敗都在開瀏覽器之前：集資料夾（含既有成品與 canonical）byte 不動、review dir 不建立。

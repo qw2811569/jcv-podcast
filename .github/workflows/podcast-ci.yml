@@ -35,7 +35,7 @@ jobs:
       run_heavy: ${{ steps.scope.outputs.run_heavy }}
       full_fast: ${{ steps.scope.outputs.full_fast }}
     runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
-    timeout-minutes: 6
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,13 +99,25 @@ jobs:
       - name: Runtime manifest closure and manifest-only lane verification
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/runtime-manifest.test.py
+      - name: Production deploy controller on a package built from Git
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 deploy/prod-controller/test_controller.py
+      - name: JP-106 legacy deploy-entry exclusion design (fixture only)
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 deploy/legacy-exclusion/test_legacy_exclusion.py
       - name: Daily postrecord Drive offline contract
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/postrecord-drive.test.py
+      - name: Tuesday scorecard Notion page-bottom section and attempt ledger offline contract
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          node --test podcast/tools/sync-tuesday-scorecard-notion.test.mjs
+          python3 podcast/tools/run-tuesday-scorecard-notion.test.py
+          python3 podcast/tools/run-tuesday-scorecard-tick.test.py
       - name: G15 app raw route and mechanical successor regressions
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
-          node --test podcast/tools/lib/friday-release-route.test.mjs podcast/tools/lib/drive-session/card-materials.test.mjs
+          node --test podcast/tools/lib/friday-release-route.test.mjs podcast/tools/lib/drive-session/card-materials.test.mjs podcast/tools/lib/twse-holiday-calendar.test.mjs
           python3 -m unittest discover -s podcast/tests -p test_g15_app_raw.py
           python3 podcast/tools/formal-reader.test.py
       - name: R075 owner ruled ledger and deployed legacy byte parity
@@ -122,7 +134,7 @@ jobs:
       - name: Hermetic Drive candidate originals and prior Friday lookup
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
-          node --test podcast/tools/podcast-recording-preflight.test.mjs podcast/tools/podcast-recording-preflight.app-candidate.test.mjs podcast/tools/podcast-recording-preflight.auto-inputs.test.mjs podcast/tools/drive-candidate-handoff.test.mjs
+          node --test podcast/tools/podcast-recording-preflight.test.mjs podcast/tools/podcast-recording-preflight.app-candidate.test.mjs podcast/tools/podcast-recording-preflight.auto-inputs.test.mjs podcast/tools/podcast-recording-preflight.timing.test.mjs podcast/tools/drive-candidate-handoff.test.mjs
           node --test podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs podcast/tools/diagnose-emergency-candidate.test.mjs podcast/tools/check-emergency-recording-ready.test.mjs podcast/tools/lib/official-vm-transport.test.mjs podcast/tools/official-transport-integration.test.mjs
           node --test --test-name-pattern='tools/ 裡沒有別處自己用' podcast/tools/lib/previous-friday.test.mjs
       - name: EP68 Drive packet readiness regressions
@@ -138,6 +150,19 @@ jobs:
           python3 podcast/tools/fixed-units.test.py
           node --test podcast/tools/lib/episode-contract.test.mjs
           python3 podcast/tools/install-drive-feed.test.py
+      - name: JP-104 TWSE flow estimate warning and postclose intake regressions
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: >-
+          node --test podcast/tools/check-market-pack-twse-flow-estimate.test.mjs
+          podcast/tools/jp104-postclose-twse-flow-warning.test.mjs
+          podcast/tools/jp104-wednesday-projection-warning.test.mjs
+          podcast/tools/wednesday-market-projection.test.mjs
+          podcast/tools/recording-market-pack.test.mjs
+          podcast/tools/collect-editorial-intake.test.mjs
+          podcast/tools/check-editorial-intake.test.mjs
+      - name: JP-104 brief and Drive delivery of TWSE flow check audit
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs
       - name: P3 CI admission guards
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
@@ -151,7 +176,7 @@ jobs:
     needs: fast
     if: ${{ !cancelled() && needs.fast.outputs.run_heavy == 'true' }}
     runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
-    timeout-minutes: 6
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:

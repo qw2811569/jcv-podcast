@@ -78,7 +78,7 @@ export function classifyLaneResult(lane, result = {}) {
     }
     return null
   }
-  // 錄音日預檢（podcast-recording-preflight.mjs）：前一晚與當天上午一次列完卡點，本人要回答的直接推手機。
+  // 錄音日預檢（podcast-recording-preflight.mjs）：收稿之後一次列完卡點，本人要回答的直接推手機。
   if (lane === 'preflight') {
     if (status === 'OWNER_INPUT_REQUIRED') {
       return { lane, episode, status, kind: 'blocked', owner: '本人（錄前確認）',
@@ -88,7 +88,9 @@ export function classifyLaneResult(lane, result = {}) {
     }
     if (status === 'CODE_ACTION_REQUIRED') {
       return { lane, episode, status, kind: 'blocked', owner: 'Code（錄前預檢）',
-        missing: list(result.code_issues), next: '錄音日 15:00 前處理；這些不處理，下午 lane 會一關一關卡住。' }
+        missing: list(result.code_issues), next: result.writer === 'claude-app'
+          ? '逐項處理；缺候選先核 Drive outbox 交件與正式機 drive-receive 收件。預檢不代表可錄。'
+          : '錄音日 15:00 前處理；這些不處理，下午 lane 會一關一關卡住。' }
     }
     return null
   }
