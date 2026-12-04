@@ -1632,7 +1632,7 @@ function buildInputDispositions(contract, producerOf, dailyDisposition, previewD
   }
 }
 
-function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection }) {
+function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection, partialResearch = false }) {
   const episodeArg = contract.episodeArg
   if (contract.slotType === 'wed') {
     const industry = resolveIndustryInputs(podcastDir, episodeArg, contract.registry.air_date, makeReceipt)
@@ -1658,6 +1658,11 @@ function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, tra
       ],
       industry,
     }
+  }
+  if (contract.slotType === 'fri' && partialResearch) {
+    // EP78 HA 12/4：同輪已驗的研究專用 PARTIAL、且 skip 為上集公開預告母體缺件時，整組 reveal／verdicts／
+    // 上集母體與凍結預告都無法證明，不綁、不讀、不造空檔；只交錯誤帳本與其他真盤後原件，缺件由 guardrail 明寫。
+    return { pathPairs: [['error_ledger', 'review/error-ledger.jsonl']], prebuiltReceipts: [] }
   }
   if (contract.slotType === 'fri') {
     const callSources = resolveFridayCallSources(
@@ -2220,7 +2225,9 @@ export function buildCoworkBrief({
   if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) fail(marketProjection.issues.join('；'))
   const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract })
   if (industryMap?.state === 'deferred') inputDispositions.industry_map_packet = { role: 'industry_map_packet', path: industryMap.packetPath, requirement: 'optional', state: 'deferred', consumable: false, reason: 'IMAP_RANKING_DEFERRED' }
-  const slotInputs = slotInputPaths(root, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection })
+  const partialResearch = phase === 'research' && witnessSummary?.status === POST_CLOSE_PARTIAL_STATUS
+    && witnessSummary.skipped?.includes('REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING')
+  const slotInputs = slotInputPaths(root, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection, partialResearch })
   // 開獎母體（verdicts.parent_population）與開獎實錄必須是同一個上一個週五，不能各自解出不同集。
   // resolver 判不出唯一的上一個週五（同一天兩集、沒有更早的週五）時，開獎母體的身分也無從核對，一樣擋下。
   const parentFriday = inputDispositions.parent_friday_transcript
