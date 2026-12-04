@@ -1491,7 +1491,7 @@
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
-      "sha256": "b59420ed5f05d33b6d5fb8d7dc747046bd6541aca918f136e09070714db57a6f"
+      "sha256": "f4cce9dc23a2ef3e234cf3bd0a2163086c0313d2da2def4d29c3ba881bfbd1c9"
     },
     {
       "path": "podcast/tools/prepare-ep58-friday-release.mjs",
