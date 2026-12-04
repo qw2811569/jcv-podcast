@@ -85,7 +85,7 @@ def compare(drive, files):
                     except (OSError, ValueError, RuntimeError):
                         detail['status'] = 'NAME_SIZE_MATCH_RAW_UNAVAILABLE'; continue
                     sha = hashlib.sha256(raw).hexdigest()
-                    detail['raw_sha256'] = sha
+                    detail.update(raw_sha256=sha, raw_bytes=len(raw))
                     if len(raw) != source['bytes'] or sha != source['sha256'] or provider_sha not in (None, sha):
                         detail['status'] = 'RAW_MISMATCH'; continue
                     detail['status'] = 'RAW_VERIFIED'
@@ -123,12 +123,28 @@ class StrictListing:
         return self.drive.raw(meta)
 
 
+def byte_count(value):
+    """A legal byte count: non-negative int, or a plain decimal string; never bool/float/sign."""
+    if type(value) is int:
+        return value if value >= 0 else None
+    if isinstance(value, str) and value.isascii() and value.isdigit():
+        return int(value)
+    return None
+
+
 def definitely_different(detail, source):
-    """Bytes proven unequal: raw read with another SHA, or provider size differs."""
+    """Proven other bytes, with no contradicting evidence; anything weaker stays unknown."""
+    provider = detail.get('provider_sha256')
     if detail.get('status') == 'RAW_MISMATCH':
-        return detail.get('raw_sha256') not in (None, source['sha256'])
+        # Complete raw (length = metadata size = manifest bytes), provider SHA absent or equal
+        # to the raw SHA, and that SHA differs. Truncated or self-contradicting raw is not proof.
+        raw_sha = detail.get('raw_sha256')
+        return (isinstance(raw_sha, str) and len(raw_sha) == 64 and raw_sha != source['sha256']
+                and detail.get('raw_bytes') == byte_count(detail.get('size')) == source['bytes']
+                and provider in (None, raw_sha))
     if detail.get('status') == 'SIZE_OR_MIME_MISMATCH':
-        return detail.get('size') is not None and str(detail['size']) != str(source['bytes'])
+        size = byte_count(detail.get('size'))
+        return size is not None and size != source['bytes'] and provider != source['sha256']
     return False
 
 

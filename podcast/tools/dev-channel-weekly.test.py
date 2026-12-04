@@ -654,8 +654,9 @@ class OldBatchResolution(unittest.TestCase):
                 for rel,other in (versioned or {}).items():
                     node=self.nodes['file-'+test.mirror.digest(rel.encode())[:16]];path=Path(rel)
                     node['name']=path.stem+'-sha256-'+test.mirror.digest(node['raw'])+path.suffix
-                    raw=node['raw'] if other is None else other;ident='orig-'+node['id']
-                    self.nodes[ident]={**node,'id':ident,'name':path.name,'size':str(len(raw)),'raw':raw,'rel':rel+'#orig'}
+                    meta=other if isinstance(other,dict) else {'raw':node['raw'] if other is None else other}
+                    raw=meta['raw'];ident='orig-'+node['id']
+                    self.nodes[ident]={**node,'id':ident,'name':path.name,'size':str(len(raw)),'rel':rel+'#orig',**meta}
                     self.children[node['parent_ids'][0]].insert(0,ident)
             def listing(self,ident):
                 return {'completeness':'declared_complete' if complete else None,
@@ -768,7 +769,14 @@ class OldBatchResolution(unittest.TestCase):
                'listing_incomplete':dict(folders=['twse'],complete=False),
                'lookup_failed':dict(present=list(self.originals),metadata_fail=True),
                'version_other_unreadable':dict(present=list(self.originals),versioned={mi:bytes(len(self.originals[mi]))},raw_fail=[mi+'#orig']),
-               'version_double_exact':dict(present=list(self.originals),versioned={mi:None})}
+               'version_double_exact':dict(present=list(self.originals),versioned={mi:None}),
+               # Weak or contradicting evidence about the other candidate is not proof of other bytes.
+               'version_other_raw_truncated':dict(present=list(self.originals),versioned={mi:{
+                   'raw':b'{','size':str(len(self.originals[mi]))}}),
+               'version_other_provider_sha_conflict':dict(present=list(self.originals),versioned={mi:{
+                   'raw':bytes(len(self.originals[mi])),'sha256_checksum':'0'*64}}),
+               'version_other_size_invalid':dict(present=list(self.originals),versioned={mi:{
+                   'raw':b'x','size':'-5'}})}
         for name,options in cases.items():
             with self.subTest(name):
                 result=self.resolve(self.drive(**options))

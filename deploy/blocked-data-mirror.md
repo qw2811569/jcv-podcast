@@ -169,39 +169,57 @@ umask 077
  "approved_at":"2026-12-04T12:0?:00+08:00","source":"prod-requests/jcv-podcast-mirror-weekly-unknown-20261123.md HA 裁決","quote":"<原話>"}
 ```
 
-步驟：
+步驟（只寫程序；本卡不授權任何服務操作，實際執行時間與路徑由 HA 依原卡核准）：
 
-1. 釘版來源：另 clone 一份乾淨、detached 在候選 SHA 的 checkout（`git status` 必須空白；不要用開發 worktree）。它只做兩件事：一次性的收尾工具，以及準備器的 `--repository`。排程一律跑準備器產出的 release，不從 checkout 執行。
-2. 窗口：避開週三、週五 15:00–19:30，確認兩支排程與子程序都閒置。工具拿不到鎖會回 `BUSY_SHARED_MIRROR_LOCK`，不寫。
-3. 備份：`~/.local/state/jcv-podcast/blocked-data-mirror/` 的 `state/`、`batches/`、`cutover.json` 完整複製到 SSD 備份，記下 `mirror.lock` 的 inode。備份只用來比對證據，不用來蓋回。
-4. 收尾：先唯讀跑一次看分類，再帶 `--commit` 跑一次，兩份輸出都留存：
+0. 根目錄：新 repo 內容與受信 release **不寫內碟**，不要沿用準備器預設的 `~/.local/share/...`。`SSD_ROOT` 由 HA 依原卡確認；原卡仍是 HOLD 就不裝，也不藉 JP-96 啟動整體搬遷。共用 state、`mirror.lock`、cutover 與非 repo 設定入口（env 檔、workspace、feed runs、content）維持 HA 核准的現況，不換位置、不讀取值。
+1. 釘版來源（以下 `sha=<候選完整 SHA>`）：在 `SSD_ROOT` 下另 clone 一份乾淨、detached 在候選 SHA 的 checkout（`git status` 必須空白）。不用開發 worktree，也不把 checkout 當安裝。它只做兩件事：一次性的收尾工具，以及準備器的 `--repository`。排程一律跑準備器產出的 release。
+2. 窗口：避開週三、週五 15:00–19:30，並留足卸載、排乾、替換與回退時間。
+3. 現況與備份（唯讀）：兩個 label `jcv-podcast-blocked-data-mirror`、`jcv-podcast-weekly-market` 各自記錄：
+   - 生效 plist 原 bytes 複製到 SSD 備份，並記 `shasum -a 256`；
+   - 載入狀態 `launchctl print gui/$(id -u)/<label>`（loaded 與否、`state`、`pid`、program arguments）存檔；
+   - 共用 state 的 `state/`、`batches/`、`cutover.json` 複製到 SSD 備份，記 `mirror.lock` 的 inode。
+   備份只用來比對證據與還原 plist，不用來蓋回 state。legacy 的 `local.jcv.podcast-weekly-market` 不在範圍，不記錄也不動。
+4. 收尾（兩支閒置時）：先唯讀跑一次看分類，再帶 `--commit` 跑一次，兩份輸出都留存。拿不到鎖會回 `BUSY_SHARED_MIRROR_LOCK`，不寫。
 
    ```sh
-   state="$HOME/.local/state/jcv-podcast/blocked-data-mirror"
-   cd /path/to/clean-candidate-checkout
+   state="$HOME/.local/state/jcv-podcast/blocked-data-mirror"   # HA 核准的現行 state，不搬
+   cd "$SSD_ROOT/src-$sha"
    /opt/homebrew/bin/python3 -I -B podcast/tools/report-mirror-drive-readback.py --resolve-root "$state"
    /opt/homebrew/bin/python3 -I -B podcast/tools/report-mirror-drive-readback.py --resolve-root "$state" \
      --commit --owner-approval /path/to/owner-approval.json
    ```
 
-5. 產 release：既有 plist 存在時準備器會回 `EXISTING_LAUNCH_AGENT_STOP`，所以兩支各用一個**獨立的空** `--unit-output`（不要指向 `~/Library/LaunchAgents`）：
+5. 產 release：兩支用**兩個不同的 SSD `--releases-root`**，各配一個**新的空** `--unit-output`（既有 plist 在原位時，準備器會回 `EXISTING_LAUNCH_AGENT_STOP`）。`--workspace-root`、`--env-file`、mirror 的 `--feed-runs-root`／`--content-root`，以及與預設不同的 `--python`／`--runtime-path`，都照第 3 步存下的現行 plist 明傳同一路徑（只取路徑，不讀 env 內容、不換設定）：
 
    ```sh
-   sha=<候選完整 SHA>; out="$HOME/.local/share/jcv-podcast/unit-candidates/$sha"
-   mkdir "$out" "$out/mirror" "$out/weekly"   # 必須是新的空目錄
+   cd "$SSD_ROOT/src-$sha"; out="$SSD_ROOT/unit-candidates/$sha"
+   mkdir -p "$out"; mkdir "$out/mirror" "$out/weekly"   # 後兩個必須是新的空目錄
    /opt/homebrew/bin/python3 -B deploy/prepare-blocked-data-mirror.py --platform macos --repository "$PWD" --commit "$sha" \
-     --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard --unit-output "$out/mirror"
+     --releases-root "$SSD_ROOT/releases/blocked-data-mirror" --unit-output "$out/mirror" \
+     --workspace-root <現行 PODCAST_WORKSPACE_ROOT> --env-file <現行 PODCAST_ENV_FILE 路徑> \
+     --feed-runs-root <現行值> --content-root <現行值>
    /opt/homebrew/bin/python3 -B deploy/prepare-weekly-market.py --platform macos --repository "$PWD" --commit "$sha" \
-     --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard --unit-output "$out/weekly"
+     --releases-root "$SSD_ROOT/releases/weekly-market" --unit-output "$out/weekly" \
+     --workspace-root <現行 PODCAST_WORKSPACE_ROOT> --env-file <現行 PODCAST_ENV_FILE 路徑>
    ```
 
-   可先各加 `--dry-run`：只印 plist、不寫檔，核對其中路徑是 `releases/$sha`。正式產出後各自核對：輸出 JSON 的 `release_sha` 等於 `$sha`、`activated` 為 `false`；新 plist 的 `ProgramArguments` 指向 `~/.local/share/jcv-podcast/<job>/releases/$sha`；在該 release 目錄跑 `shasum -a 256 -c SHA256SUMS` 全部 OK。兩支的 release 要分開核，不能只核一支。
-6. 換版：HA 依既有 launchd 程序，以兩份新 plist 取代舊的（準備器不執行 `launchctl`）。舊 pin `315b9e31` 遇到放棄紀錄仍停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不會重送。
-7. 驗收：只看下一個自然槽（目標週一 18:20 weekly-market），收據要有新批次、新資料日期、逐檔 SHA，且新 manifest 不含 11/23 的 8 項；不手補歷史時槽。`SKIPPED_DRIVE_FEED_WINDOW`、exit 0 或取鎖成功都不算恢復。
+   先各加 `--dry-run`，只印 plist、不寫檔；核對路徑是 `$SSD_ROOT/releases/<job>/$sha`，sums 參數（`ProgramArguments` 第 7 項）等於該 head 交付紀錄列出的 SHA256SUMS pin。正式產出後兩支要分開核對：
+   - 輸出 JSON 的 `release_sha` 等於 `$sha`、`activated` 為 `false`；
+   - 在各自 release 目錄跑 `shasum -a 256 -c SHA256SUMS` 全部 OK，且 `shasum -a 256 SHA256SUMS` 等於 plist 的 sums 參數；
+   - 新 plist 與第 3 步的現行 plist 相比，只差 release 路徑與 sums 參數。
+6. 換版（兩個 label 各做一次，一次一支，不用 `kickstart`）：
+   1. 排乾：`launchctl print` 顯示沒有 `pid`、state 不是 running，且 `mirror.lock` 沒有持有者（`lsof` 唯讀查）。在途工作最多等 5700 秒的監督時限；逾時就停止換版、照原狀不動，不砍程序、不動鎖。
+   2. 卸載：`launchctl bootout gui/$(id -u)/<label>`，再以 `launchctl print` 確認已不在。
+   3. 替換：把第 5 步的新 plist 以原檔名、原權限放回原位，並記新檔 `shasum -a 256`。
+   4. 載入：第 3 步記為已載入的才 `launchctl bootstrap gui/$(id -u) <plist>`；原本未載入的維持未載入。
+   5. 驗回：`launchctl print` 裡的 program arguments 指向 `$SSD_ROOT/releases/<job>/$sha`，sums 參數相符，plist SHA 等於第 3 步記下的新檔。兩支都核過才算換版完成。
+   舊 pin `315b9e31` 遇到放棄紀錄仍停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不會重送。
+7. 驗收：只等自然槽，不手補歷史時槽，也不用 `kickstart`。**mirror 與 weekly 分開驗**，各看自己的下一個有效槽（weekly 目標週一 18:20；mirror 是週一至五 08:10 起每半小時）。各自的 log／批次收據要有新批次、新資料日期、逐檔 SHA，新 manifest 不含 11/23 的 8 項。單看一支的收據不能代表另一支已恢復。`SKIPPED_DRIVE_FEED_WINDOW`、exit 0 或取鎖成功都不算恢復。
 
-回退（只換回 plist，不動 state）：
+回退（只還原 plist 與載入狀態，不動 state）：
 
-- 結論是 `RECEIPT`：換回 `315b9e31` 的 plist 即可。舊 pin 會採認這份精確 `DONE` 收據並繼續排程。收據保留，不刪。
-- 結論是 `ABANDON`：換回舊 plist 後，兩支會照舊停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不重送。`readback-abandoned.json` 留在原處當稽核紀錄，不要刪也不要移走；要再前進就重新換上候選 release。若要推翻放棄結論，屬於新的本人裁決，不在回退範圍。
+- 依第 6 步同樣排乾、`bootout` 新 job，放回第 3 步備份的原 plist bytes（SHA 須等於原記錄），再照原載入狀態 `bootstrap`，用 `launchctl print` 驗回原 program arguments。
+- 結論是 `RECEIPT`：舊 pin 會採認這份精確 `DONE` 收據並繼續排程。收據保留，不刪。
+- 結論是 `ABANDON`：舊 pin 照舊停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不重送。`readback-abandoned.json` 留在原處當稽核紀錄，不要刪也不要移走；要再前進就重新換上候選 release。若要推翻放棄結論，屬於新的本人裁決，不在回退範圍。
 - 結論是 `KEEP_UNKNOWN`：沒有寫入，不需回退。
-- 換版後新批次已產生的收據、`state/uploads.json` 都保留。不要用第 3 步的備份蓋回，也不要手動恢復舊帳。
+- 換版後新批次已產生的收據、`state/uploads.json` 都保留。不要用第 3 步的備份蓋回，也不要手動恢復舊帳。SSD 上的 release 保留，不刪。
