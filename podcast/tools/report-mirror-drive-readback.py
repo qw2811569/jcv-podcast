@@ -123,14 +123,38 @@ class StrictListing:
         return self.drive.raw(meta)
 
 
+def definitely_different(detail, source):
+    """Bytes proven unequal: raw read with another SHA, or provider size differs."""
+    if detail.get('status') == 'RAW_MISMATCH':
+        return detail.get('raw_sha256') not in (None, source['sha256'])
+    if detail.get('status') == 'SIZE_OR_MIME_MISMATCH':
+        return detail.get('size') is not None and str(detail['size']) != str(source['bytes'])
+    return False
+
+
+def exact_row(row, source):
+    """One raw-exact candidate. The uploader's legal pair is accepted: the original name holds
+    other bytes and the exact copy is `<stem>-sha256-<sha><suffix>`. Anything else stays unknown."""
+    details = row.get('candidates', [])
+    exact = [item for item in details if item.get('status') == 'RAW_VERIFIED']
+    if row.get('status') != 'RAW_VERIFIED' or len(exact) != 1:
+        return False
+    if len(details) == 1:
+        return True
+    rel = Path(source['relative_path'])
+    version = rel.stem+'-sha256-'+source['sha256']+rel.suffix
+    other = [item for item in details if item is not exact[0]]
+    return (len(details) == 2 and exact[0].get('name') == version and other[0].get('name') == rel.name
+            and definitely_different(other[0], source))
+
+
 def classify(report, files):
     """RECEIPT only for exact full readback; ABANDON only for complete, definite absence of all rows."""
     if mirror.all_absent(report, files):
         return 'ABANDON'
     rows = report.get('files', [])
     if ([row.get('relative_path') for row in rows] == [row['relative_path'] for row in files]
-            and all(row.get('status') == 'RAW_VERIFIED'
-                    and [item.get('status') for item in row.get('candidates', [])] == ['RAW_VERIFIED'] for row in rows)
+            and all(exact_row(row, source) for row, source in zip(rows, files))
             and report.get('readback_basis') == 'EXACT_MANIFEST_EVIDENCE_CONTROLLER_REVIEW'
             and mirror.validate_upload({'status': 'DONE', 'files': report['verified_rows_not_a_receipt']}, files)):
         return 'RECEIPT'
@@ -160,7 +184,12 @@ def resolve(root, drive_factory, commit=False, approval=None, now=None):
     if commit:
         mirror.require_owner_approval(approval, cutover)
     batch = root/'batches'/cutover.BATCH
-    with mirror.shared_lock(root) as acquired:
+    # Open the existing lock only: never create it or write its contents (preview is writes 0).
+    try:
+        fd = os.open(root/'mirror.lock', os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    except FileNotFoundError as error:
+        raise ValueError('MIRROR_LOCK_MISSING') from error
+    with mirror.shared_lock(root, fd) as acquired:
         if not acquired:
             raise ValueError('BUSY_SHARED_MIRROR_LOCK')
         evidence = cutover.verify_marker(root)['legacy_evidence']

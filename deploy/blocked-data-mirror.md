@@ -153,12 +153,12 @@ umask 077
 
 只處理 `weekly-20261123T182000254706+0800`，且 manifest／intent SHA 必須是 `8e0765a8…e6ea`／`65ad8c54…f7b5`（寫死在 `lib/mirror_cutover.py`）；其他批次不受影響、照舊停。依據是 HA 12/4 裁決，不是 11:23 的舊報告；工具每次都重新唯讀列舉。
 
-- **唯讀（預設）**：`--resolve-root` 不帶 `--commit`，只印分類，`writes 0`。
+- **唯讀（預設）**：`--resolve-root` 不帶 `--commit`，只印分類，`writes 0`。只開既有 `mirror.lock`，不建立也不寫入；缺鎖回 `KEEP_UNKNOWN`（`MIRROR_LOCK_MISSING`）。
 - **寫入（需維護窗口）**：加 `--commit --owner-approval <json>`，持共用 `mirror.lock`、先驗 `cutover.json`，再新鮮列舉。結果只會有三種：
-  - `RECEIPT`：8 項的父層、名稱、唯一 ID、MIME、大小、原始 bytes SHA 全符，寫精確 `upload-receipt.json`，不送檔。
+  - `RECEIPT`：8 項的父層、名稱、唯一 ID、MIME、大小、原始 bytes SHA 全符，寫精確 `upload-receipt.json`，不送檔。採認 uploader 的合法版本命名：原名檔確定是另一份內容（raw SHA 不同或大小不同），且唯一精確符合的是 `<stem>-sha256-<sha><suffix>`。
   - `ABANDON`：完整列舉下 8 項全是 `FILE_ABSENT`／`PARENT_ABSENT`，另寫 `readback-abandoned.json`（狀態 `ABANDONED_READBACK_CONFIRMED_NOT_ON_DRIVE`，不是 `DONE`）。原 intent、manifest、原件 bytes 不動。之後兩支排程不會把這 8 個「精確路徑＋SHA」排回 pending，也不會直接上傳舊批；新日期資料照常處理。
-  - `KEEP_UNKNOWN`（exit 2）：部分存在、同名歧義、列舉不全、權限錯、讀不到完整 raw（例如 MI_INDEX 5,592,715 bytes 超過 adapter 4 MiB）。不寫任何檔，舊批照舊擋。
-- 工具不啟動上傳器，也不改 intent。寫入以 link 原子提交、不覆寫；中斷後重跑只會得到同一結論，已提交的再跑回 `ALREADY_*`，不會再列舉。
+  - `KEEP_UNKNOWN`（exit 2）：部分存在、同名歧義、兩份都精確、另一候選讀不到、列舉不全、權限錯、讀不到完整 raw（例如 MI_INDEX 5,592,715 bytes 超過 adapter 4 MiB）。不寫任何檔，舊批照舊擋。
+- 工具不啟動上傳器，也不改 intent。寫入以 link 原子提交、不覆寫；中斷後重跑只會得到同一結論（可能留下無作用的 `.resolution-*` 暫存），已提交的再跑回 `ALREADY_*`，不會再列舉。
 
 批准檔（HA 依裁決原話填寫，鍵值須完全一致）：
 
@@ -171,19 +171,37 @@ umask 077
 
 步驟：
 
-1. 釘版：在乾淨 checkout 確認 HEAD 是本次通過 CI 與審查的候選 SHA；報告工具從該 checkout 執行（release 樹不收此工具，不需改準備器閉包）。
+1. 釘版來源：另 clone 一份乾淨、detached 在候選 SHA 的 checkout（`git status` 必須空白；不要用開發 worktree）。它只做兩件事：一次性的收尾工具，以及準備器的 `--repository`。排程一律跑準備器產出的 release，不從 checkout 執行。
 2. 窗口：避開週三、週五 15:00–19:30，確認兩支排程與子程序都閒置。工具拿不到鎖會回 `BUSY_SHARED_MIRROR_LOCK`，不寫。
-3. 備份：`~/.local/state/jcv-podcast/blocked-data-mirror/` 的 `state/`、`batches/`、`cutover.json`、`mirror.lock`（記 inode）完整複製到 SSD 備份。
-4. 唯讀先跑一次，看分類；再帶 `--commit` 跑一次，存兩份輸出：
+3. 備份：`~/.local/state/jcv-podcast/blocked-data-mirror/` 的 `state/`、`batches/`、`cutover.json` 完整複製到 SSD 備份，記下 `mirror.lock` 的 inode。備份只用來比對證據，不用來蓋回。
+4. 收尾：先唯讀跑一次看分類，再帶 `--commit` 跑一次，兩份輸出都留存：
 
    ```sh
    state="$HOME/.local/state/jcv-podcast/blocked-data-mirror"
+   cd /path/to/clean-candidate-checkout
    /opt/homebrew/bin/python3 -I -B podcast/tools/report-mirror-drive-readback.py --resolve-root "$state"
    /opt/homebrew/bin/python3 -I -B podcast/tools/report-mirror-drive-readback.py --resolve-root "$state" \
      --commit --owner-approval /path/to/owner-approval.json
    ```
 
-5. 換版：兩支排程一起改用候選 SHA 的 release（舊 pin `315b9e31` 看不懂放棄紀錄，仍會停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不會重送）。
-6. 驗收：只看下一個自然槽（目標週一 18:20 weekly-market），收據要有新批次、新資料日期、逐檔 SHA，且新 manifest 不含 11/23 的 8 項；不手補歷史時槽。`SKIPPED_DRIVE_FEED_WINDOW`、exit 0 或取鎖成功都不算恢復。
+5. 產 release：既有 plist 存在時準備器會回 `EXISTING_LAUNCH_AGENT_STOP`，所以兩支各用一個**獨立的空** `--unit-output`（不要指向 `~/Library/LaunchAgents`）：
 
-回退：把兩支排程改回 `315b9e31`（舊批照舊擋、不重送）；若要回到收尾前狀態，將 `readback-abandoned.json`（或新寫的 `upload-receipt.json`）移到備份區，其餘 state 以第 3 步備份比對，不還原蓋過之後的新收據。
+   ```sh
+   sha=<候選完整 SHA>; out="$HOME/.local/share/jcv-podcast/unit-candidates/$sha"
+   mkdir "$out" "$out/mirror" "$out/weekly"   # 必須是新的空目錄
+   /opt/homebrew/bin/python3 -B deploy/prepare-blocked-data-mirror.py --platform macos --repository "$PWD" --commit "$sha" \
+     --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard --unit-output "$out/mirror"
+   /opt/homebrew/bin/python3 -B deploy/prepare-weekly-market.py --platform macos --repository "$PWD" --commit "$sha" \
+     --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard --unit-output "$out/weekly"
+   ```
+
+   可先各加 `--dry-run`：只印 plist、不寫檔，核對其中路徑是 `releases/$sha`。正式產出後各自核對：輸出 JSON 的 `release_sha` 等於 `$sha`、`activated` 為 `false`；新 plist 的 `ProgramArguments` 指向 `~/.local/share/jcv-podcast/<job>/releases/$sha`；在該 release 目錄跑 `shasum -a 256 -c SHA256SUMS` 全部 OK。兩支的 release 要分開核，不能只核一支。
+6. 換版：HA 依既有 launchd 程序，以兩份新 plist 取代舊的（準備器不執行 `launchctl`）。舊 pin `315b9e31` 遇到放棄紀錄仍停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不會重送。
+7. 驗收：只看下一個自然槽（目標週一 18:20 weekly-market），收據要有新批次、新資料日期、逐檔 SHA，且新 manifest 不含 11/23 的 8 項；不手補歷史時槽。`SKIPPED_DRIVE_FEED_WINDOW`、exit 0 或取鎖成功都不算恢復。
+
+回退（只換回 plist，不動 state）：
+
+- 結論是 `RECEIPT`：換回 `315b9e31` 的 plist 即可。舊 pin 會採認這份精確 `DONE` 收據並繼續排程。收據保留，不刪。
+- 結論是 `ABANDON`：換回舊 plist 後，兩支會照舊停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不重送。`readback-abandoned.json` 留在原處當稽核紀錄，不要刪也不要移走；要再前進就重新換上候選 release。若要推翻放棄結論，屬於新的本人裁決，不在回退範圍。
+- 結論是 `KEEP_UNKNOWN`：沒有寫入，不需回退。
+- 換版後新批次已產生的收據、`state/uploads.json` 都保留。不要用第 3 步的備份蓋回，也不要手動恢復舊帳。
