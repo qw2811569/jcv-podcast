@@ -758,7 +758,8 @@ class CycleTest(unittest.TestCase):
             trace['events'].append({'tool':'google_drive.list_folder','arguments':{'url':'https://drive.google.com/drive/folders/'+m.METHOD_FOLDER,'top_k':100},
                 'result':{'structuredContent':{'files':[{'id':'unused-'+str(i)} for i in range(100)]}}})
             replay.change_trace(receipt,trace)
-            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
+            # #208 R1: anything after the packet's final readback is also refused on its own.
+            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE|PACKET_FINAL_READBACK_NOT_LAST'):m.verify_upload_receipt(ready,receipt)
 
     def test_replay_rejects_changed_bytes_before_upload_and_does_not_reset_intent(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1609,11 +1610,15 @@ class Issue208MutationReceipt(unittest.TestCase):
         self.assertEqual(done['external_mutation_count'], done['external_mutations'])
         self.assertEqual(done['external_mutations_detail'], original['external_mutations'])
         self.assertEqual(done['original_receipt'], {'path': '/fixture/upload-receipt.json', 'sha256': 'a' * 64})
-        # A persisted normalized receipt re-verifies (first_feed) without losing detail or the original SHA.
-        self.assertEqual(m.verify_upload_receipt(ready, done), done)
+        # Without a controller source, a receipt-carried original_receipt is refused.
+        with self.assertRaisesRegex(ValueError, 'ORIGINAL_RECEIPT_REQUIRES_CONTROLLER_SOURCE'):
+            m.verify_upload_receipt(ready, done)
         legacy = {k: v for k, v in original.items() if k not in {'external_mutations', 'external_mutation_count'}}
         legacy['external_mutations'] = len(original['external_mutations'])
-        self.assertIs(m.verify_upload_receipt(ready, legacy), legacy)  # canonical integer form unchanged
+        self.assertEqual(m.verify_upload_receipt(ready, legacy), legacy)  # canonical integer form unchanged
+        source = {'path': '/fixture/legacy.json', 'sha256': 'c' * 64}
+        self.assertEqual(m.verify_upload_receipt(ready, {**legacy, 'original_receipt': {'path': 'forged', 'sha256': '0' * 64}},
+                                                 source), {**legacy, 'original_receipt': source})
 
     def test_before_packet_78_shape_cannot_be_done(self):
         ready, receipt, trace = self.build()
@@ -1669,7 +1674,7 @@ class Issue208MutationReceipt(unittest.TestCase):
         at = next(i for i, e in enumerate(trace['events']) if e['tool'] == 'google_drive.update_file')
         lost = copy.deepcopy(trace); lost['events'][at] = {k: v for k, v in lost['events'][at].items() if k != 'result'}
         lost['events'][at]['error'] = 'LOST_RESPONSE_SYNTHETIC'
-        with self.assertRaisesRegex(ValueError, 'DETAIL_EVENT_MISMATCH'):
+        with self.assertRaisesRegex(ValueError, 'EVENT_MUTATION_REPLY_UNVERIFIED'):
             m.verify_upload_receipt(ready, self.write(copy.deepcopy(receipt), lost))
 
     def test_count_types_and_contradictions_stop(self):
@@ -1747,7 +1752,7 @@ class Issue208MutationReceipt(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'LOCAL_FINAL_BYTES_DRIFT|SOURCE_MANIFEST_CHANGED'):
             m.verify_upload_receipt(ready, receipt)
 
-    def run_main(self, launcher_rc=0, verifier=None):
+    def run_main(self, launcher_rc=0, verifier=None, launcher=None):
         """Real main -> execute_slot -> preflight -> feed status -> upload -> attempt -> verifier."""
         helper = self.helper
         helper.source_tree(self.root, 'ep70', '2026-11-06', 'fri')
@@ -1763,6 +1768,8 @@ class Issue208MutationReceipt(unittest.TestCase):
         def runner(command, **kwargs):
             if command[0] == 'bash':
                 calls.append('launcher')
+                if launcher:
+                    return launcher(command, kwargs)
                 fake_uploader_writes_receipt(helper, kwargs['env']['MODEL_BRIEF'])
                 return subprocess.CompletedProcess(command, launcher_rc, stdout='', stderr='')
             if command[0] == 'python3' and command[1].endswith('wait-drive-session.py'):
@@ -1802,6 +1809,16 @@ class Issue208MutationReceipt(unittest.TestCase):
         self.assertEqual(len(upload['model_attempts']), 1)
         episode, final = m.first_feed(self.root / 'state', '2026-11-06')
         self.assertEqual((episode, final), ('ep70', upload['final_manifest_path']))
+        # R1: first_feed re-reads the original receipt bytes; any change after DONE stops feed 2.
+        receipt_path.write_bytes(raw + b'\n')
+        with self.assertRaisesRegex(ValueError, 'STORED_UPLOAD_ORIGINAL_RECEIPT_SHA_MISMATCH'):
+            m.first_feed(self.root / 'state', '2026-11-06')
+        receipt_path.write_bytes(raw)
+        state_path = self.root / 'state/2026-11-06-fri-1.json'
+        edited = json.loads(state_path.read_bytes()); edited['upload']['external_mutations'] -= 1
+        state_path.write_text(json.dumps(edited))
+        with self.assertRaisesRegex(ValueError, 'STORED_UPLOAD_DIFFERS_FROM_ORIGINAL_RECEIPT'):
+            m.first_feed(self.root / 'state', '2026-11-06')
         history = json.loads((self.root / 'state/inbox/feed-status.json').read_text())['attempts']
         finished = [row for row in history if row['phase'] == 'upload' and row['result'] != 'STARTED']
         # Model attempt and controller delivery records: both DONE with no unknown write left.
@@ -1852,5 +1869,102 @@ class Issue208MutationReceipt(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.first_feed(self.root / 'state', '2026-11-06')
 
+
+    def test_r1_write_reply_must_be_returned_with_the_same_id(self):
+        import copy
+        ready, receipt, trace = self.build()
+        n = receipt['external_mutation_count']
+        legacy = {k: v for k, v in receipt.items() if k != 'external_mutation_count'}
+        legacy['external_mutations'] = n
+        writes = [i for i, e in enumerate(trace['events']) if e['tool'] in m.MUTATION_TOOLS]
+        packet = writes[-1]
+        upload = next(i for i in writes if trace['events'][i]['tool'].endswith('upload_file'))
+        folder = next(i for i in writes if trace['events'][i]['tool'].endswith('create_folder'))
+        def lost(e): e.pop('result'); e['error'] = 'LOST_RESPONSE_SYNTHETIC'
+        def failed(e): e['result']['isError'] = True
+        def other(e): e['result']['structuredContent']['id'] = 'other-synthetic-id'
+        def empty(e): e['result']['structuredContent'] = {}
+        for at in (packet, upload, folder):
+            for change in (lost, failed, other, empty):
+                with self.subTest(tool=trace['events'][at]['tool'], change=change.__name__):
+                    bad = copy.deepcopy(trace); change(bad['events'][at])
+                    with self.assertRaisesRegex(ValueError, 'EVENT_MUTATION_REPLY_UNVERIFIED|EVENT_UPLOAD_ID_MISMATCH|'
+                                                'EVENT_FOLDER_CREATE_NOT_ABSENT_OR_REPEATED'):
+                        m.verify_upload_receipt(ready, self.write(copy.deepcopy(legacy), bad))
+                    # Same change mirrored into the per-call detail is still refused.
+                    synced = copy.deepcopy(receipt)
+                    item = synced['external_mutations'][writes.index(at)]
+                    if 'result' in bad['events'][at]: item['result'] = copy.deepcopy(bad['events'][at]['result'])
+                    with self.assertRaises(ValueError):
+                        m.verify_upload_receipt(ready, self.write(synced, bad))
+
+    def test_r1_method_readback_id_must_be_the_planned_id(self):
+        import copy
+        ready, receipt, trace = self.build()
+        planned = receipt['verified_methods'][0]['file_id']
+        self.assertEqual(receipt['verified_methods'][0]['drive_id'], planned)
+        bad = copy.deepcopy(receipt); bad['verified_methods'][0]['drive_id'] = 'substitute-method-id'
+        swapped = json.loads(json.dumps(trace).replace(planned, 'substitute-method-id'))
+        with self.assertRaisesRegex(ValueError, 'METHOD_READBACK_INCOMPLETE'):
+            m.verify_upload_receipt(ready, self.write(bad, swapped))
+
+    def test_r1_packet_final_readback_must_be_last(self):
+        import copy
+        ready, receipt, trace = self.build()
+        final = json.loads(Path(receipt['final_manifest_path']).read_bytes())
+        ident = receipt['verified_files'][0]['drive_id']
+        extra = [copy.deepcopy(e) for e in trace['events'] if e['tool'] in {'google_drive.get_file_metadata', 'google_drive.fetch'}
+                 and (e['arguments'].get('fileId') == ident or '/' + ident + '/' in e['arguments'].get('url', ''))][-2:]
+        self.assertEqual(len(extra), 2)
+        tail = {**trace, 'events': trace['events'] + extra}
+        with self.assertRaisesRegex(ValueError, 'PACKET_FINAL_READBACK_NOT_LAST'):
+            m.verify_upload_receipt(ready, self.write(copy.deepcopy(receipt), tail))
+        self.assertTrue(final['files'][-1]['publish_last'])
+
+    def test_r1_conflicting_retained_original_never_writes_a_done_audit(self):
+        def base_consumer(ready, delivered, *_):
+            raise ValueError('EXTERNAL_MUTATION_COUNT_MISSING')
+        self.run_main(verifier=base_consumer)
+        state = self.root / 'state'
+        state_path = state / '2026-11-06-fri-1.json'
+        before = state_path.read_bytes()
+        receipt = Path(json.loads(before)['upload']['model_attempts'][0]['receipt'])
+        (state / '2026-11-06-fri-1.before-readback.json').write_text('{"different":"original"}\n')
+        result = m.recover_readback(state, '2026-11-06-fri-1', receipt, hashlib.sha256(receipt.read_bytes()).hexdigest())
+        self.assertEqual(result['status'], 'STOPPED')
+        self.assertIn('RECOVERY_ORIGINAL_STATE_CHANGED', result['reason'])
+        audits = [json.loads(p.read_bytes()) for p in state.glob('2026-11-06-fri-1.readback-*.json')]
+        self.assertEqual([a['status'] for a in audits], ['STOPPED'])
+        self.assertEqual(state_path.read_bytes(), before)
+
+    def test_r1_integer_receipt_cannot_carry_its_own_original_receipt(self):
+        original = fake_uploader_writes_receipt
+        def integer(helper, brief_path):
+            import re
+            receipt = original(helper, brief_path)
+            receipt['external_mutations'] = receipt.pop('external_mutation_count')
+            receipt['original_receipt'] = {'path': '/forged/receipt.json', 'sha256': '0' * 64}
+            Path(re.search(r'收據：`([^`]+)`', Path(brief_path).read_text())[1]).write_text(json.dumps(receipt))
+            return receipt
+        with patch(__name__ + '.fake_uploader_writes_receipt', integer):
+            code, result, calls = self.run_main()
+        self.assertEqual((code, result['status']), (0, 'DONE'), result.get('reason'))
+        upload = json.loads((self.root / 'state/2026-11-06-fri-1.json').read_bytes())['upload']
+        path = Path(upload['original_receipt']['path'])
+        self.assertTrue(path.is_absolute() and path.name == 'upload-receipt.json')
+        self.assertEqual(upload['original_receipt']['sha256'], hashlib.sha256(path.read_bytes()).hexdigest())
+        self.assertNotIn('external_mutations_detail', upload)
+        self.assertEqual(m.first_feed(self.root / 'state', '2026-11-06')[0], 'ep70')
+
+    def test_r1_capacity_failure_followed_by_a_new_turn_stops_without_second_model(self):
+        stdout = ('{"type":"thread.started","thread_id":"t"}\n{"type":"turn.started"}\n'
+                  '{"type":"turn.failed","error":{"message":"model is at capacity"}}\n{"type":"turn.started"}\n')
+        code, result, calls = self.run_main(
+            launcher=lambda command, kwargs: subprocess.CompletedProcess(command, 1, stdout=stdout, stderr=''))
+        self.assertEqual((code, result['status']), (3, 'STOPPED'))
+        self.assertEqual([c for c in calls if c != 'failure_notice'], ['prepare', 'launcher'])
+        state = json.loads((self.root / 'state/2026-11-06-fri-1.json').read_bytes())
+        self.assertEqual([a['model'] for a in state['upload']['model_attempts']], ['gpt-6.1-sol'])
+        self.assertNotEqual(state['upload']['model_attempts'][0]['status'], 'CAPACITY')
 
 if __name__ == '__main__': unittest.main()

@@ -253,9 +253,10 @@ def upload_events(ready, rows, ids, folders=(), card_rows=(), before_packet=None
             event('fetch', {'url': 'https://drive.google.com/file/d/' + ident + '/view',
                            'download_raw_file': True, 'include_base64': True},
                   {'b64_string': base64.b64encode(before).decode(), 'file_size_bytes': len(before)})
-            # One uncertain update result; request is recorded and readback proves it succeeded.
-            events.append({'tool': 'google_drive.update_file', 'arguments': {'fileId': ident,
-                           'file_uri': row['local_path'], 'mime_type': row['mime_type']}, 'error': 'LOST_RESPONSE_SYNTHETIC'})
+            # #208 R1: a write is only verified with a returned same-ID reply plus readback;
+            # an unknown/lost reply stays STOPPED (see drive-cycle Issue208 negatives).
+            event('update_file', {'fileId': ident, 'file_uri': row['local_path'], 'mime_type': row['mime_type']},
+                  {'id': ident})
             event('get_file_metadata', {'fileId': ident}, meta)
         event('fetch', {'url': 'https://drive.google.com/file/d/' + ident + '/view',
                        'download_raw_file': True, 'include_base64': True},
@@ -440,6 +441,11 @@ class ExternalEvents(unittest.TestCase):
             trace['events'].append(meta)
             trace['events'].append({'tool':'google_drive.update_file','arguments':{'fileId':receipt['verified_methods'][0]['drive_id']},
                                     'result':{'structuredContent':{}}})
+            change_trace(receipt,trace)
+            # #208 R1: the packet's final readback must be last; a later write is refused either way.
+            with self.assertRaisesRegex(ValueError,'MUTATION_AFTER_PACKET_READBACK|PACKET_FINAL_READBACK_NOT_LAST'):
+                cycle.verify_upload_receipt(uploaded,receipt)
+            del trace['events'][-2]  # drop the appended metadata, keep the write
             change_trace(receipt,trace)
             with self.assertRaisesRegex(ValueError,'MUTATION_AFTER_PACKET_READBACK'):
                 cycle.verify_upload_receipt(uploaded,receipt)

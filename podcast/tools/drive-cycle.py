@@ -195,7 +195,7 @@ def first_feed(state_root, date):
     if first.get('status') != 'DONE':
         raise ValueError('FIRST_FEED_UPLOAD_UNKNOWN_REQUIRES_READBACK')
     ready = first['preparation']
-    verify_upload_receipt(ready, first['upload'])
+    reverify_stored_upload(ready, first['upload'])
     final = Path(first['upload']['final_manifest_path'])
     manifest = json.loads(final.read_bytes())
     if manifest.get('feed_number') != 1:
@@ -340,6 +340,7 @@ def verify_upload_events(ready, delivered, final):
     # Ordered accepted write calls; the receipt's optional per-call detail must equal these.
     mutation_events = []
     packet_complete = False
+    packet_read_back = False  # the packet's final raw readback must be the last event
     events = trace.get('events')
     if not isinstance(events, list) or not events:
         raise ValueError('UPLOAD_EVENTS_EMPTY')
@@ -347,6 +348,8 @@ def verify_upload_events(ready, delivered, final):
         if not isinstance(event, dict) or not isinstance(event.get('arguments'), dict) or not isinstance(event.get('result', {}), dict):
             raise ValueError('EVENT_ENVELOPE_INVALID')
         tool, args = event.get('tool'), event['arguments']
+        if packet_read_back and tool not in MUTATION_TOOLS:
+            raise ValueError('PACKET_FINAL_READBACK_NOT_LAST')
         if tool != 'google_drive.list_folder' and pending_scans:
             raise ValueError('EVENT_LIST_INCOMPLETE')
         result = event.get('result', {})
@@ -411,6 +414,9 @@ def verify_upload_events(ready, delivered, final):
                     or any((x.get('name') or x.get('title')) == row['name'] for x in listings[row['parent_id']]) \
                     or (value is not None and (not isinstance(value, dict) or value.get('id') != ident)):
                 raise ValueError('EVENT_FOLDER_CREATE_NOT_ABSENT_OR_REPEATED')
+            if 'error' in event or not isinstance(value, dict) or value.get('id') != ident:
+                # An unknown, failed or other-ID reply is an attempted write, never a verified one.
+                raise ValueError('EVENT_MUTATION_REPLY_UNVERIFIED')
             created_folders.add(ident)
             mutation_events.append(event)
             verified_folders.discard(ident)
@@ -450,6 +456,9 @@ def verify_upload_events(ready, delivered, final):
                     or any(args.get(key) for key in ('name', 'addParents', 'removeParents')) \
                     or (tool.endswith('update_file') and args.get('parent_folder_id')):
                 raise ValueError('EVENT_MUTATION_BYTES_OR_SCOPE_MISMATCH')
+            if 'error' in event or not isinstance(value, dict) or value.get('id') != ident:
+                # Readback cannot upgrade an unknown, failed or other-ID write reply to DONE.
+                raise ValueError('EVENT_MUTATION_REPLY_UNVERIFIED')
             if ident == packet_id: packet_complete = True
             mutations.add(ident)
             mutation_events.append(event)
@@ -490,7 +499,7 @@ def verify_upload_events(ready, delivered, final):
                 pending_readbacks.add(ident)
             elif ident != packet_id or (dependencies <= verified and verified_folders == set(card_folders)):
                 verified.add(ident)
-                if ident == packet_id: packet_complete = True
+                if ident == packet_id: packet_complete = packet_read_back = True
         else:
             raise ValueError('EVENT_TOOL_OUTSIDE_SCOPE')
     for ident, row in expected.items():
@@ -788,6 +797,7 @@ def verify_upload_receipt(ready, delivered, receipt_source=None):
                 or hashlib.sha256(method_path.read_bytes()).hexdigest() != expected['sha256']:
             raise ValueError('METHOD_LOCAL_BYTES_DRIFT')
         if witness.get('file_id') != selected[expected['file_name']]['file_id'] \
+                or witness.get('drive_id') != selected[expected['file_name']]['file_id'] \
                 or witness.get('before_sha256') != selected[expected['file_name']]['before_sha256'] \
                 or witness.get('file_name') != expected['file_name'] or witness.get('bytes') != expected['bytes'] \
                 or witness.get('sha256') != expected['sha256'] or witness.get('readback_sha256') != expected['sha256']:
@@ -800,15 +810,39 @@ def verify_upload_receipt(ready, delivered, receipt_source=None):
     accepted = verify_upload_events(ready, {**delivered, 'external_mutations': count}, final)
     if detail is not None:
         match_mutation_detail(detail, accepted)
-    if detail is None:
-        return delivered  # canonical integer receipt: unchanged bytes/shape
-    # One integer type for session/accounting/first-feed/recovery consumers; the
-    # original per-call detail and receipt SHA stay beside it for re-verification.
-    normalized = {**delivered, 'external_mutations': count, 'external_mutation_count': count,
-                  'external_mutations_detail': detail}
+    accepted = dict(delivered)
+    if detail is not None:
+        # One integer type for session/accounting/first-feed/recovery consumers; the
+        # original per-call detail stays beside it for re-verification.
+        accepted.update(external_mutations=count, external_mutation_count=count,
+                        external_mutations_detail=detail)
     if receipt_source is not None:
-        normalized['original_receipt'] = receipt_source
-    return normalized
+        # Controller-observed path/SHA of the frozen receipt; never a producer-supplied value.
+        accepted['original_receipt'] = receipt_source
+    elif 'original_receipt' in delivered:
+        raise ValueError('ORIGINAL_RECEIPT_REQUIRES_CONTROLLER_SOURCE')
+    return accepted
+
+
+def reverify_stored_upload(ready, upload):
+    """Re-verify a persisted DONE from the original receipt bytes bound by SHA."""
+    source = upload.get('original_receipt')
+    if source is None:
+        if 'external_mutations_detail' in upload:
+            raise ValueError('STORED_UPLOAD_ORIGINAL_RECEIPT_MISSING')
+        return verify_upload_receipt(ready, upload)  # pre-#208 state: unchanged legacy check
+    if not isinstance(source, dict) or set(source) != {'path', 'sha256'}:
+        raise ValueError('STORED_UPLOAD_ORIGINAL_RECEIPT_INVALID')
+    path = Path(source['path'])
+    if not path.is_absolute() or any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
+        raise ValueError('STORED_UPLOAD_ORIGINAL_RECEIPT_UNSAFE')
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != source['sha256']:
+        raise ValueError('STORED_UPLOAD_ORIGINAL_RECEIPT_SHA_MISMATCH')
+    again = verify_upload_receipt(ready, json.loads(raw), {'path': source['path'], 'sha256': source['sha256']})
+    if {k: v for k, v in upload.items() if k != 'model_attempts'} != again:
+        raise ValueError('STORED_UPLOAD_DIFFERS_FROM_ORIGINAL_RECEIPT')
+    return again
 
 
 def execute_slot(now, state_root, prepare, upload):
@@ -1254,6 +1288,13 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
             result.update(status='DONE', receipt=str(path.resolve()), receipt_sha256=expected_sha)
         except Exception as error:
             result['reason'] = f'{type(error).__name__}: {error}'
+        retained = root / (key + '.before-readback.json')
+        if result['status'] == 'DONE' and (retained.exists() or retained.is_symlink()) \
+                and (retained.is_symlink() or not retained.is_file() or retained.read_bytes() != original):
+            # Decide before any audit is written: a conflicting retained original is never DONE.
+            result.update(status='STOPPED', reason='ValueError: RECOVERY_ORIGINAL_STATE_CHANGED')
+            for name in ('receipt', 'receipt_sha256'):
+                result.pop(name, None)
         # Retain each read-only attempt. Failure leaves the original intent byte-for-byte.
         number = 1
         while (root / f'{key}.readback-{number}.json').exists():
@@ -1263,11 +1304,7 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
             output.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
             output.flush(); os.fsync(output.fileno())
         if result['status'] == 'DONE':
-            retained = root / (key + '.before-readback.json')
-            if retained.exists():
-                if retained.is_symlink() or retained.read_bytes() != original:
-                    raise ValueError('RECOVERY_ORIGINAL_STATE_CHANGED')
-            else:
+            if not retained.exists():
                 with retained.open('xb') as output:
                     output.write(original); output.flush(); os.fsync(output.fileno())
             completed = {**previous, 'status': 'DONE', 'upload': delivered,
@@ -1592,7 +1629,7 @@ operation=update_or_create_unique、publish_last=false 的該列：完整列舉�
                 if result.returncode == 0:
                     try:
                         return verify_upload_receipt(packet, delivered, {
-                            'path': str(receipt), 'sha256': hashlib.sha256(receipt_raw).hexdigest()})
+                            'path': str(receipt.resolve()), 'sha256': hashlib.sha256(receipt_raw).hexdigest()})
                     except (KeyError, ValueError, OSError, TypeError) as error:
                         return {'status': 'STOPPED', 'reason': str(error), 'receipt': str(receipt)}
                 return {'status': 'STOPPED', 'reason': 'RECEIPT_NOT_SAME_PACKET_DONE', 'error_original':output, 'receipt': str(receipt)}
