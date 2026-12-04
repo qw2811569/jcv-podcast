@@ -502,7 +502,7 @@
       "type": "object",
       "required": ["code", "date", "market", "actor_leg", "bfi_ntd", "t86_vwap_ntd", "diff_ntd", "tolerance_ntd", "adopted_source", "adopted_ntd"],
       "properties": {
-        "code": { "const": "TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE" },
+        "code": { "enum": ["TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE", "TWSE_DEALER_HEDGE_FLOW_DIVERGENCE"] },
         "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
         "market": { "const": "twse" },
         "actor_leg": { "type": "string", "pattern": "^[a-z_]+\\.(buy|sell)$" },
@@ -512,7 +512,9 @@
         "tolerance_ntd": { "type": "integer" },
         "adopted_source": { "const": "TWSE BFI82U" },
         "adopted_ntd": { "type": "integer" }
-      }
+      },
+      "if": { "properties": { "code": { "const": "TWSE_DEALER_HEDGE_FLOW_DIVERGENCE" } }, "required": ["code"] },
+      "then": { "properties": { "actor_leg": { "enum": ["dealer_hedge.buy", "dealer_hedge.sell"] } } }
     },
     "isoTimestamp": {
       "type": "string",

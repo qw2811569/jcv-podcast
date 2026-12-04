@@ -26,6 +26,17 @@ import { colIndex, num } from './market-fetch.mjs'
 export const TWSE_FLOW_ESTIMATE_METHOD = 'detail_shares_x_daily_security_vwap'
 export const TWSE_FLOW_PRIMARY_ENDPOINT = 'TWSE BFI82U'
 export const TWSE_FLOW_ESTIMATE_WARNING_CODE = 'TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE'
+// P3 issue #206（2026-12-01～12-04 EP78 postclose 停線）：自營商避險買／賣腿 BFI82U 與 T86×VWAP
+// 差 189–299 億，常常兩腿同超、BFI 也落在價格區間外，不是 JP-104 的單欄估算口徑情況。
+// 這個代碼只給 dealer_hedge.buy／dealer_hedge.sell，意思是「原件都驗過、兩源金額對不上、採 BFI、原因未查明」，
+// 不宣稱金額一致、不宣稱價格區間相容。
+export const TWSE_DEALER_HEDGE_WARNING_CODE = 'TWSE_DEALER_HEDGE_FLOW_DIVERGENCE'
+export const TWSE_DEALER_HEDGE_ACTOR_LEGS = Object.freeze(['dealer_hedge.buy', 'dealer_hedge.sell'])
+export const TWSE_FLOW_WARNING_CODES = Object.freeze([TWSE_FLOW_ESTIMATE_WARNING_CODE, TWSE_DEALER_HEDGE_WARNING_CODE])
+// 下游（intake／brief）核對警示代碼與 actor×leg 的組合：避險代碼只能掛在避險兩腿。
+export const isAllowedTwseFlowWarning = (code, actorLeg) =>
+  code === TWSE_FLOW_ESTIMATE_WARNING_CODE
+  || (code === TWSE_DEALER_HEDGE_WARNING_CODE && TWSE_DEALER_HEDGE_ACTOR_LEGS.includes(actorLeg))
 // editorial intake receipt 的 validation 標籤後綴；check-market-pack audit status 同名。
 export const TWSE_FLOW_ESTIMATE_WARNING_SUFFIX = '_WITH_TWSE_FLOW_ESTIMATE_WARNING'
 export const TWSE_FLOW_ESTIMATE_WARNING_STATUS = 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING'
@@ -143,6 +154,12 @@ export function verifyBfiOfficialRaw(raw, expectedDate) {
   return { ok: errors.length === 0, errors, legs }
 }
 
+const NO_PRICE_CELLS = new Set(['', '--', '---'])
+const illegalPriceCell = (cell) => {
+  const text = String(cell ?? '').replace(/,/g, '').trim()
+  return !NO_PRICE_CELLS.has(text) && num(cell) === null
+}
+
 function twseQuoteTable(quotesRaw) {
   return (quotesRaw?.tables ?? []).find((table) =>
     Array.isArray(table.fields)
@@ -209,6 +226,10 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
       vwap: value / shares,
       low: low > 0 && high >= low ? low : null,
       high: low > 0 && high >= low ? high : null,
+      // #206：「--」／空白是官方表示沒有一般交易高低價（例如只有零股成交），只記為缺區間；
+      // 其他寫了值卻不是正數、或最高價低於最低價，才是非法價格。
+      illegal_price: illegalPriceCell(row[qi.low]) || illegalPriceCell(row[qi.high])
+        || (low !== null && high !== null && !(low > 0 && high >= low)),
     })
   }
 
@@ -216,7 +237,7 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
   for (const actor of Object.keys(legIdx)) {
     for (const leg of ['buy', 'sell']) {
       acc[`${actor}.${leg}`] = {
-        estimate: 0, lower: 0, upper: 0, unmatched_shares: 0, bracket_missing_shares: 0, invalid_share_cells: 0, rows: 0,
+        estimate: 0, lower: 0, upper: 0, unmatched_shares: 0, bracket_missing_shares: 0, illegal_price_shares: 0, invalid_share_cells: 0, rows: 0,
       }
     }
   }
@@ -239,6 +260,7 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
         target.estimate += shares * price.vwap
         if (!shares) continue
         target.rows += 1
+        if (price.illegal_price) target.illegal_price_shares += shares
         if (price.low === null) {
           target.bracket_missing_shares += shares
           continue
@@ -254,6 +276,7 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
     upper_ntd: Math.ceil(value.upper),
     unmatched_shares: value.unmatched_shares,
     bracket_missing_shares: value.bracket_missing_shares,
+    illegal_price_shares: value.illegal_price_shares,
     invalid_share_cells: value.invalid_share_cells,
     contributing_rows: value.rows,
   }]))
@@ -395,4 +418,57 @@ export function classifyTwseFlowEstimateRow(input) {
         }
       : { bfi_raw_identity: row.ok ? 'PASS' : 'UNVERIFIED' },
   }
+}
+
+/**
+ * P3 issue #206：自營商避險買／賣腿的金額超限警示。
+ * 只在 JP-104 單欄估算口徑警示不成立時，由 checker 接手判定；輸入是同一份 verifyTwseFlowRow 結果
+ * （BFI82U 原件身分／日期／欄位／算術、T86×MI_INDEX 同日原件、witness 十欄、全列重算、股數無缺值、
+ * 涵蓋完整都已驗過）。條件：
+ *   1. row.ok（任何原件、日期、欄位、算術、重算或涵蓋錯都不在這裡放行）。
+ *   2. 原件重算的超限欄非空，且全部屬於 dealer_hedge.buy／dealer_hedge.sell（一腿或兩腿）。
+ *      混入任何其他 actor×leg 超限 → 整列不放行。
+ *   3. 十欄對應的逐檔行情都沒有非法最高／最低價（寫了值卻非正數、無法判讀或最高低於最低）。
+ *      官方以「--」表示沒有一般交易高低價（例如只有零股成交，11/23 原件的 00707R 即是）屬缺區間，
+ *      照實記錄 bracket_missing_shares，不擋；VWAP 估算不依賴高低價。
+ * 價格區間只照實記錄 BFI 是否落在區間內，**不當作放行條件、也不當作相容證明**；
+ * 兩腿同時超限且 BFI 在區間外，正是 12/1–12/4 的實況。差額原因未查明。
+ */
+export function classifyTwseDealerHedgeRow(row) {
+  const reasons = []
+  if (!row?.ok) {
+    reasons.push('TWSE 法人交叉驗原件未驗齊，不能套用自營商避險腿警示')
+    return { eligible: false, reasons, legs: [] }
+  }
+  const exceeded = Array.isArray(row.exceeded) ? row.exceeded : []
+  if (!exceeded.length) reasons.push('原件重算沒有超限欄')
+  const others = exceeded.filter((key) => !TWSE_DEALER_HEDGE_ACTOR_LEGS.includes(key))
+  if (others.length) {
+    reasons.push(`超限欄混有自營商避險以外的 actor×leg（${others.join('、')}），整列不放行`)
+  }
+  // 非法價格是行情原件本身的錯，任何一欄有就整列不放行（不只看超限的避險腿）。
+  for (const key of TWSE_FLOW_ACTOR_LEGS) {
+    const illegal = row.legs?.[key]?.recomputed?.illegal_price_shares
+    if (illegal !== 0) {
+      reasons.push(`${key} 有 ${String(illegal)} 股對應的當日最高／最低價非法（非正數、無法判讀或最高低於最低）`)
+    }
+  }
+  const legs = []
+  for (const key of exceeded.filter((item) => TWSE_DEALER_HEDGE_ACTOR_LEGS.includes(item))) {
+    const target = row.legs?.[key]
+    if (!target?.recomputed || typeof target.official !== 'number') {
+      reasons.push(`${key} 缺原件重算結果`)
+      continue
+    }
+    legs.push({
+      actor_leg: key,
+      target,
+      // 有缺區間股數時區間不完整：缺的股數只會讓真實下界更高，所以 BFI 低於已知下界仍可判「不在」；
+      // 其餘情況不判定（null），也不得寫成相容。
+      bfi_within_price_bracket: target.recomputed.bracket_missing_shares === 0
+        ? target.recomputed.lower_ntd <= target.official && target.official <= target.recomputed.upper_ntd
+        : target.official < target.recomputed.lower_ntd ? false : null,
+    })
+  }
+  return { eligible: reasons.length === 0, reasons, legs: reasons.length ? [] : legs }
 }

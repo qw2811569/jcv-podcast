@@ -13,6 +13,7 @@ import { checkEditorialIntake } from './check-editorial-intake.mjs'
 import { makeBriefPayload, resolveEditorialIntake } from './build-cowork-brief.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { buildPack, loadParts, setBfiLeg } from './testlib/jp104-twse-flow-fixture.mjs'
+import { HEDGE_EST, hedgeParts, LOG_SHAPED_BFI } from './testlib/issue206-dealer-hedge-fixture.mjs'
 
 const TOOLS = import.meta.dirname
 const REPO_RAW_DIR = path.resolve(TOOLS, '../data/raw')
@@ -327,4 +328,129 @@ test('門檻取整邊界：checker 放行的警示（只超出 0.11 元），pos
     const result = checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase })
     assert.equal(result.status, 'PASS', `${phase}: ${result.errors.join('\n')}`)
   }
+})
+
+// ---- P3 issue #206：自營商避險買／賣腿超限 → 真 postclose collector／checker／delta／intake gate ----
+// BFI82U 避險兩腿是測試改值（12/1 日誌量級），T86／MI_INDEX 為 11/23 官方原件；見 testlib/issue206-dealer-hedge-fixture.mjs。
+
+const HEDGE_CODE = 'TWSE_DEALER_HEDGE_FLOW_DIVERGENCE'
+
+test('#206 原版負件形狀：避險兩腿同超時，舊 witness（無凍結輸入）postclose 仍停在 checker', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, hedgeParts(), { mode: 'recording-friday', witnessMode: 'legacy' }))
+  stubMops(t)
+  await assert.rejects(runPostclose(root), /check-market-pack\.mjs exit 2/)
+  assert.equal(fs.existsSync(path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')), false)
+})
+
+test('#206 避險兩腿同超：postclose 推進，receipt／audit／required_rechecks 每腿一筆，intake gate PASS；竄改擋', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, hedgeParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const deltaPath = path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+  const receipt = delta.current_source_receipts.find((item) => item.role === 'closing_market_delta')
+  assert.equal(receipt.validation, 'REVIEW_REQUIRED_LAYERED_AS_OF_WITH_TWSE_FLOW_ESTIMATE_WARNING')
+  assert.equal(receipt.twse_flow_dual_source_consistent, false)
+  assert.deepEqual(receipt.flow_estimate_warnings.map((w) => [w.code, w.date, w.actor_leg, w.bfi_ntd, w.t86_vwap_ntd, w.adopted_source, w.adopted_ntd]), [
+    [HEDGE_CODE, '2026-11-23', 'dealer_hedge.buy', LOG_SHAPED_BFI.buy, HEDGE_EST.buy, 'TWSE BFI82U', LOG_SHAPED_BFI.buy],
+    [HEDGE_CODE, '2026-11-23', 'dealer_hedge.sell', LOG_SHAPED_BFI.sell, HEDGE_EST.sell, 'TWSE BFI82U', LOG_SHAPED_BFI.sell],
+  ])
+  assert.equal(receipt.check_audit.path, AUDIT_PATH)
+  const audit = JSON.parse(fs.readFileSync(path.join(root, AUDIT_PATH), 'utf8'))
+  assert.equal(audit.status, 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING')
+  assert.equal(audit.pack.sha256, receipt.sha256)
+  assert.ok(audit.flow_estimate_warnings.every((w) => w.evidence.cause_verified === false && w.evidence.price_bracket.used_as_condition === false))
+  for (const leg of ['buy', 'sell']) {
+    const line = delta.required_rechecks.find((item) => item.startsWith(`${HEDGE_CODE}：2026-11-23 twse dealer_hedge.${leg} 採 TWSE BFI82U ${LOG_SHAPED_BFI[leg]} 元`))
+    assert.ok(line, `缺 dealer_hedge.${leg} recheck`)
+    assert.match(line, /差額原因未查明，不得稱價格區間相容/)
+    assert.match(line, /不等於同意錄音或發布/)
+    assert.doesNotMatch(line, /算術相容/)
+  }
+  const pack = JSON.parse(fs.readFileSync(path.join(root, receipt.path), 'utf8'))
+  const twse = pack.rows.find((row) => row.date === '2026-11-23' && row.market === 'twse')
+  assert.equal(twse.institutional_flows.dealer_hedge.buy_ntd, LOG_SHAPED_BFI.buy)
+  assert.equal(twse.institutional_flows.dealer_hedge.sell_ntd, LOG_SHAPED_BFI.sell)
+  for (const phase of ['preclose', 'postclose']) {
+    const result = checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase })
+    assert.equal(result.status, 'PASS', `${phase}: ${result.errors.join('\n')}`)
+  }
+
+  const original = fs.readFileSync(deltaPath)
+  const rewrite = (mutator) => {
+    const value = JSON.parse(original.toString('utf8'))
+    mutator(value)
+    writeJson(deltaPath, value)
+    const errors = checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).errors.join('\n')
+    fs.writeFileSync(deltaPath, original)
+    return errors
+  }
+  const marketReceipt = (value) => value.current_source_receipts.find((item) => item.role === 'closing_market_delta')
+  // 拿掉一腿 recheck、改成 JP-104 代碼、改 dual-source、刪一腿警示都要擋。
+  assert.match(rewrite((value) => {
+    value.required_rechecks = value.required_rechecks.filter((item) => !item.startsWith(`${HEDGE_CODE}：2026-11-23 twse dealer_hedge.sell`))
+  }), /必須明示 TWSE_DEALER_HEDGE_FLOW_DIVERGENCE：2026-11-23 twse dealer_hedge\.sell/)
+  assert.match(rewrite((value) => { marketReceipt(value).flow_estimate_warnings[0].code = 'TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE' }), /與 check_audit 不一致/)
+  assert.match(rewrite((value) => { marketReceipt(value).twse_flow_dual_source_consistent = true }), /twse_flow_dual_source_consistent 必須是 false/)
+  assert.match(rewrite((value) => { marketReceipt(value).flow_estimate_warnings.pop() }), /必須與 check_audit 同數且非空/)
+  assert.match(rewrite((value) => { marketReceipt(value).validation = 'REVIEW_REQUIRED_LAYERED_AS_OF' }), /卻沒有 _WITH_TWSE_FLOW_ESTIMATE_WARNING 標籤/)
+  // audit 收據 SHA 漂移。
+  const auditBytes = fs.readFileSync(path.join(root, AUDIT_PATH))
+  fs.appendFileSync(path.join(root, AUDIT_PATH), '\n')
+  assert.match(checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).errors.join('\n'), /check_audit\.sha256 與 current source 不一致/)
+  fs.writeFileSync(path.join(root, AUDIT_PATH), auditBytes)
+})
+
+test('#206 避險代碼只能掛避險腿：audit 與 receipt 一致但把代碼搬到其他腿 → intake 擋', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, hedgeParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const deltaPath = path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')
+  const auditFile = path.join(root, AUDIT_PATH)
+  const audit = JSON.parse(fs.readFileSync(auditFile, 'utf8'))
+  audit.flow_estimate_warnings[0].actor_leg = 'dealer_proprietary.buy'
+  fs.writeFileSync(auditFile, `${JSON.stringify(audit, null, 2)}\n`)
+  const delta = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+  const receipt = delta.current_source_receipts.find((item) => item.role === 'closing_market_delta')
+  receipt.flow_estimate_warnings[0].actor_leg = 'dealer_proprietary.buy'
+  receipt.check_audit.sha256 = sha256(fs.readFileSync(auditFile))
+  delta.required_rechecks = delta.required_rechecks.map((line) => line.replace(`${HEDGE_CODE}：2026-11-23 twse dealer_hedge.buy `, `${HEDGE_CODE}：2026-11-23 twse dealer_proprietary.buy `))
+  writeJson(deltaPath, delta)
+  assert.match(
+    checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).errors.join('\n'),
+    /flow_estimate_warnings\[0\] 只能是 TWSE、採 BFI82U 原值的估算口徑警示或自營商避險腿警示/,
+  )
+})
+
+test('#206 混入其他腿：postclose 照舊停在 checker，不寫 delta', async (t) => {
+  const parts = hedgeParts()
+  setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
+  const root = makePodcastDir(t, buildPack(t, parts, { mode: 'recording-friday' }))
+  stubMops(t)
+  await assert.rejects(runPostclose(root), /check-market-pack\.mjs exit 2/)
+  assert.equal(fs.existsSync(path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')), false)
+})
+
+test('#206 避險警示綁進週五 brief：required_input、market_check_warnings、guardrail 不寫算術相容', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, hedgeParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'ep76' })
+  const intake = resolveEditorialIntake(root, contract)
+  assert.equal(intake.postclosePairs.find(([role]) => role.endsWith('_check_audit'))?.[1], AUDIT_PATH)
+  assert.deepEqual(intake.flowEstimateWarnings.map((w) => [w.code, w.actor_leg, w.check_audit_path]), [
+    [HEDGE_CODE, 'dealer_hedge.buy', AUDIT_PATH],
+    [HEDGE_CODE, 'dealer_hedge.sell', AUDIT_PATH],
+  ])
+  const brief = makeBriefPayload(contract, 'research', [], {}, [], null, null, false, null, null, null, intake.flowEstimateWarnings)
+  assert.deepEqual(brief.market_check_warnings.map((w) => w.actor_leg), ['dealer_hedge.buy', 'dealer_hedge.sell'])
+  const lines = brief.guardrails.source_policy.filter((line) => line.startsWith(`#206 ${HEDGE_CODE}：`))
+  assert.equal(lines.length, 2)
+  for (const line of lines) {
+    assert.match(line, /差額原因未查明/)
+    assert.match(line, /不得稱價格區間相容或法人數字雙源一致/)
+    assert.match(line, /不等於同意錄音或發布/)
+    assert.doesNotMatch(line, /算術相容/)
+  }
+  assert.ok(!brief.guardrails.source_policy.some((line) => line.startsWith('JP-104 ')))
 })

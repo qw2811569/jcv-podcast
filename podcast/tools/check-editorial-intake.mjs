@@ -9,8 +9,9 @@ import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
 import {
   exceedsFlowTolerance,
+  isAllowedTwseFlowWarning,
   TWSE_FLOW_ESTIMATE_ADJUDICATED_STATUS,
-  TWSE_FLOW_ESTIMATE_WARNING_CODE,
+  TWSE_FLOW_WARNING_CODES,
   TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES,
   TWSE_FLOW_ESTIMATE_WARNING_SUFFIX,
 } from './lib/twse-flow-estimate-basis.mjs'
@@ -282,9 +283,10 @@ function validateMarketPackCheckAudit(receipt, label, podcastDir, errors) {
     if (identity(warning) !== identity(auditWarnings[index])) {
       errors.push(`${label}.flow_estimate_warnings[${index}] 與 check_audit 不一致`)
     }
-    if (warning?.code !== TWSE_FLOW_ESTIMATE_WARNING_CODE || warning?.market !== 'twse'
+    // #206：避險腿警示代碼只能掛在 dealer_hedge.buy／sell；其他 actor×leg 只認 JP-104 單欄估算口徑警示。
+    if (!isAllowedTwseFlowWarning(warning?.code, warning?.actor_leg) || warning?.market !== 'twse'
       || warning?.adopted_source !== 'TWSE BFI82U' || warning?.adopted_ntd !== warning?.bfi_ntd) {
-      errors.push(`${label}.flow_estimate_warnings[${index}] 只能是 TWSE、採 BFI82U 原值的估算口徑警示`)
+      errors.push(`${label}.flow_estimate_warnings[${index}] 只能是 TWSE、採 BFI82U 原值的估算口徑警示或自營商避險腿警示（${TWSE_FLOW_WARNING_CODES.join('／')}）`)
     }
     // brief 會引用差額與容忍；兩者必須與兩值算術一致、且真的超限。tolerance_ntd 是 checker 門檻的
     // floor（整數差額 > floor(t) ⇔ 差額 > t），這裡用同一個判定函式，兩端不會因取整分歧。
@@ -620,10 +622,10 @@ function validatePostclose(postclose, preclose, contract, podcastDir, preclosePa
     if (receipt?.role !== 'closing_market_delta') continue
     validateMarketPackCheckAudit(receipt, 'postclose.current_market_pack', podcastDir, errors)
     for (const warning of Array.isArray(receipt.flow_estimate_warnings) ? receipt.flow_estimate_warnings : []) {
-      const marker = `${TWSE_FLOW_ESTIMATE_WARNING_CODE}：${warning?.date} ${warning?.market} ${warning?.actor_leg} `
+      const marker = `${warning?.code}：${warning?.date} ${warning?.market} ${warning?.actor_leg} `
       if (!Array.isArray(postclose.required_rechecks)
         || !postclose.required_rechecks.some((item) => typeof item === 'string' && item.startsWith(marker))) {
-        errors.push(`postclose.required_rechecks 必須明示 ${marker.trim()} 的估算口徑警示`)
+        errors.push(`postclose.required_rechecks 必須明示 ${marker.trim()} 的 TWSE 法人金額警示`)
       }
     }
   }
