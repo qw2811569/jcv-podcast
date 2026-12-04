@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
-      "sha256": "4caeed3059872e388b1d26d138fd8e193a7c3108d32495eaf7cc1d231abba1cd"
+      "sha256": "eeff7db1d77a22ee2a18f704d9cb2f44521dccff46b7af2b669a8afe7242729e"
     },
     {
       "path": "podcast/tools/check-metaphor-writeback.mjs",
