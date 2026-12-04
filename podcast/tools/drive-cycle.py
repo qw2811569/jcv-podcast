@@ -330,6 +330,10 @@ def verify_upload_events(ready, delivered, final):
     if air.weekday() != {'wed': 2, 'fri': 4}[packet['slot']] or data > air:
         raise ValueError('PACKET_DATE_OR_SLOT_MISMATCH')
     dependencies = set(expected) - {packet_id}
+    # Preflight plan per method ID: every pre-write raw must be its before SHA, and only
+    # an `update` plan may write. A `reuse` plan therefore cannot hide a write.
+    method_plan = {row['file_id']: row for row in (ready.get('method_plan') or {}).get('methods', [])
+                   if row.get('file_id') in expected and expected[row['file_id']]['folder_id'] == METHOD_FOLDER}
     verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
     pending_scans = {}
     # Last complete listing per folder in this trace; unlike `listings` it survives a
@@ -414,7 +418,7 @@ def verify_upload_events(ready, delivered, final):
                     or any((x.get('name') or x.get('title')) == row['name'] for x in listings[row['parent_id']]) \
                     or (value is not None and (not isinstance(value, dict) or value.get('id') != ident)):
                 raise ValueError('EVENT_FOLDER_CREATE_NOT_ABSENT_OR_REPEATED')
-            if 'error' in event or not isinstance(value, dict) or value.get('id') != ident:
+            if not write_reply_verified(event, ident):
                 # An unknown, failed or other-ID reply is an attempted write, never a verified one.
                 raise ValueError('EVENT_MUTATION_REPLY_UNVERIFIED')
             created_folders.add(ident)
@@ -456,9 +460,13 @@ def verify_upload_events(ready, delivered, final):
                     or any(args.get(key) for key in ('name', 'addParents', 'removeParents')) \
                     or (tool.endswith('update_file') and args.get('parent_folder_id')):
                 raise ValueError('EVENT_MUTATION_BYTES_OR_SCOPE_MISMATCH')
-            if 'error' in event or not isinstance(value, dict) or value.get('id') != ident:
+            if not write_reply_verified(event, ident):
                 # Readback cannot upgrade an unknown, failed or other-ID write reply to DONE.
                 raise ValueError('EVENT_MUTATION_REPLY_UNVERIFIED')
+            planned = method_plan.get(ident)
+            if planned is not None and planned.get('operation') != 'update':
+                # A method may only be written when preflight planned an update of this ID.
+                raise ValueError('EVENT_METHOD_ACTION_NOT_PLANNED')
             if ident == packet_id: packet_complete = True
             mutations.add(ident)
             mutation_events.append(event)
@@ -485,6 +493,9 @@ def verify_upload_events(ready, delivered, final):
             content = base64.b64decode(value.get('b64_string', ''), validate=True)
             if type(value.get('file_size_bytes')) is not int or value['file_size_bytes'] != len(content) or str(meta.get('size')) != str(len(content)):
                 raise ValueError('EVENT_RAW_SIZE_MISMATCH')
+            planned = method_plan.get(ident)
+            if planned is not None and ident not in mutations and hashlib.sha256(content).hexdigest() != planned.get('before_sha256'):
+                raise ValueError('EVENT_METHOD_BEFORE_RAW_NOT_PLANNED')
             if ident == packet_id and ident not in mutations and final.get('feed_number') == 2 and hashlib.sha256(content).hexdigest() != final.get('previous_feed_packet_sha256'):
                 raise ValueError('SECOND_FEED_IMMEDIATE_BEFORE_PACKET_CHANGED')
             before_raw.add(ident)
@@ -512,6 +523,8 @@ def verify_upload_events(ready, delivered, final):
             raise ValueError('EVENT_FINAL_CARD_FOLDER_DUPLICATE_OR_MISSING')
     if pending_scans:
         raise ValueError('EVENT_LIST_INCOMPLETE')
+    if any(row.get('operation') == 'update' and ident not in mutations for ident, row in method_plan.items()):
+        raise ValueError('EVENT_METHOD_PLANNED_UPDATE_MISSING')
     if verified != set(expected) or verified_folders != set(card_folders) \
             or type(delivered['external_mutations']) is not int \
             or delivered['external_mutations'] != len(mutations) + len(created_folders):
@@ -521,6 +534,29 @@ def verify_upload_events(ready, delivered, final):
 
 MUTATION_TOOLS = {'google_drive.create_folder', 'google_drive.upload_file', 'google_drive.update_file'}
 _ABSENT = object()
+
+
+def write_reply_verified(event, ident):
+    """A write counts as returned only if envelope and payload agree on success and identity.
+
+    Required: no `error`, `isError` exactly False, structuredContent.id == ident. Any
+    payload layer (including a nested structuredContent) that states success/isError/
+    error/id must not contradict that. Readback never upgrades such a reply.
+    """
+    result = event.get('result')
+    if 'error' in event or not isinstance(result, dict) or result.get('isError') is not False:
+        return False
+    payload = result.get('structuredContent')
+    if not isinstance(payload, dict) or payload.get('id') != ident:
+        return False
+    layers = [payload] + ([payload['structuredContent']] if isinstance(payload.get('structuredContent'), dict) else [])
+    if 'structuredContent' in payload and len(layers) == 1:
+        return False
+    for layer in layers:
+        if ('success' in layer and layer['success'] is not True) or ('isError' in layer and layer['isError'] is not False) \
+                or layer.get('error') or ('id' in layer and layer['id'] != ident):
+            return False
+    return True
 
 
 def receipt_mutation_claim(delivered):
@@ -908,6 +944,55 @@ def sync_directory(root):
         os.close(directory)
 
 
+def publish_new_file(target, raw):
+    """Publish complete fsynced bytes under a new name; FileExistsError if it exists.
+
+    Atomic for this one name only (hard link of a scratch file): readers see no file or
+    the whole file. A sequence of several files is NOT atomic; callers mark progress.
+    """
+    with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.' + target.name + '.', suffix='.tmp',
+                                     delete=False) as output:
+        output.write(raw); output.flush(); os.fsync(output.fileno())
+    try:
+        os.link(output.name, target)
+    finally:
+        os.unlink(output.name)
+    sync_directory(target.parent)
+
+
+def replace_file(target, raw):
+    """Replace one file's whole content atomically (same-directory rename)."""
+    with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.' + target.name + '.', suffix='.tmp',
+                                     delete=False) as output:
+        output.write(raw); output.flush(); os.fsync(output.fileno())
+    os.replace(output.name, target)
+    sync_directory(target.parent)
+
+
+def finalize_recovery_audit(root, key, state_raw):
+    """Resume an interrupted commit: the state already holds the DONE the audit pointed at."""
+    recovery = json.loads(state_raw).get('recovery')
+    audit = Path(recovery['audit']) if isinstance(recovery, dict) and isinstance(recovery.get('audit'), str) else None
+    if audit is None or audit.parent != root or audit.is_symlink() or not audit.is_file():
+        return
+    value = json.loads(audit.read_bytes())
+    if value.get('status') == 'COMMITTING' and value.get('key') == key \
+            and value.get('committed_state_sha256') == hashlib.sha256(state_raw).hexdigest():
+        replace_file(audit, (json.dumps({**value, 'status': 'DONE'}, ensure_ascii=False, indent=2) + '\n').encode())
+
+
+def mark_interrupted_recovery_audits(root, key, state_raw):
+    """The state is not DONE, so any COMMITTING audit never committed; label it as such."""
+    current = hashlib.sha256(state_raw).hexdigest()
+    for audit in sorted(root.glob(f'{key}.readback-*.json')):
+        if audit.is_symlink() or not audit.is_file():
+            continue
+        value = json.loads(audit.read_bytes())
+        if value.get('status') == 'COMMITTING' and value.get('committed_state_sha256') != current:
+            replace_file(audit, (json.dumps({**value, 'status': 'INTERRUPTED', 'observed_state_sha256': current},
+                                            ensure_ascii=False, indent=2) + '\n').encode())
+
+
 def save_intent(state_file, value):
     gaps = (value.get('preparation') or {}).get('method_plan', {}).get('method_gaps')
     if gaps is not None:
@@ -1238,9 +1323,11 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
         original = state_file.read_bytes()
         previous = json.loads(original)
         if previous.get('status') == 'DONE':
+            finalize_recovery_audit(root, key, original)
             return {'status': 'ALREADY_DONE', 'previous': previous}
         if previous.get('status') not in {'STOPPED', 'UPLOAD_INTENT_UNKNOWN'} or not previous.get('preparation'):
             raise ValueError('RECOVERY_BOUND_PREPARATION_REQUIRED')
+        mark_interrupted_recovery_audits(root, key, original)
         staged = re.fullmatch(r'(\d{4}-\d{2}-\d{2})-fri-([12])', key)
         if staged:
             number = 1 if staged[2] == '2' and previous.get('fallback_first') is True else int(staged[2])
@@ -1296,29 +1383,26 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
             for name in ('receipt', 'receipt_sha256'):
                 result.pop(name, None)
         # Retain each read-only attempt. Failure leaves the original intent byte-for-byte.
+        # Each file below is published or replaced atomically on its own; the sequence is
+        # not. Until the state replace has happened the audit says COMMITTING and is bound
+        # to the target state SHA, so an interruption never leaves a DONE audit beside a
+        # non-DONE state. The lock file is never replaced (same inode).
+        dump = lambda value: (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode()
         number = 1
-        while (root / f'{key}.readback-{number}.json').exists():
+        while (root / f'{key}.readback-{number}.json').exists() or (root / f'{key}.readback-{number}.json').is_symlink():
             number += 1
         audit = root / f'{key}.readback-{number}.json'
-        with audit.open('x') as output:
-            output.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
-            output.flush(); os.fsync(output.fileno())
-        if result['status'] == 'DONE':
-            if not retained.exists():
-                with retained.open('xb') as output:
-                    output.write(original); output.flush(); os.fsync(output.fileno())
-            completed = {**previous, 'status': 'DONE', 'upload': delivered,
-                         'recovery': {**result, 'audit': str(audit), 'original_state': str(retained)}}
-            temporary = state_file.with_suffix('.json.tmp')
-            with temporary.open('w') as output:
-                output.write(json.dumps(completed, ensure_ascii=False, indent=2) + '\n')
-                output.flush(); os.fsync(output.fileno())
-            os.replace(temporary, state_file)
-        directory = os.open(root, os.O_RDONLY)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
+        if result['status'] != 'DONE':
+            publish_new_file(audit, dump(result))
+            return result
+        if not retained.exists():
+            publish_new_file(retained, original)
+        completed = dump({**previous, 'status': 'DONE', 'upload': delivered,
+                          'recovery': {**result, 'audit': str(audit), 'original_state': str(retained)}})
+        committed = hashlib.sha256(completed).hexdigest()
+        publish_new_file(audit, dump({**result, 'status': 'COMMITTING', 'committed_state_sha256': committed}))
+        replace_file(state_file, completed)
+        replace_file(audit, dump({**result, 'committed_state_sha256': committed}))
         return result
 
 
