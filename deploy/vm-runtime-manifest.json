@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "29f58fa55826292eb1843f250f641b59cd4b7246e244644b2fd9e83d785861a7"
+      "sha256": "22b9c9a7e5f5744ae0bbe1ba6f511d6ece41008b656a579bacf3e432be711175"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
