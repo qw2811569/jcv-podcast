@@ -6,6 +6,11 @@ from pathlib import Path
 SCHEMA = 'blocked-data-mirror-cutover/v1'
 LEGACY_ROOT = Path('/Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/blocked-data-mirror')
 BATCH = 'weekly-20261123T182000254706+0800'
+# JP-96: the only batch an owner-approved readback may close; pinned bytes, never another unknown batch.
+MANIFEST_SHA256 = '8e0765a80a1bbcfa5df541acabe5f6426e9a57813d60de4fb6ca9e8e6ec6e6ea'
+INTENT_SHA256 = '65ad8c54fd235ae5d79f8bf967d96f2921c03bdcf4efad6c02e5ee8daefdf7b5'
+ABANDON_SCHEMA = 'mirror-batch-readback-abandon/v1'
+ABANDONED = 'ABANDONED_READBACK_CONFIRMED_NOT_ON_DRIVE'
 
 
 def sha(path):

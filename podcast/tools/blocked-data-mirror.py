@@ -61,11 +61,22 @@ def require_development_host():
         raise ValueError('DEVELOPMENT_HOST_REQUIRED')
 
 
+_CUTOVER = None
+
+
+def cutover_module():
+    # Lazy: only Mac cutover roots carry this file; systemd pins need it only if a record exists.
+    global _CUTOVER
+    if _CUTOVER is None:
+        spec = importlib.util.spec_from_file_location('mirror_cutover', Path(__file__).parent/'lib/mirror_cutover.py')
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        _CUTOVER = module
+    return _CUTOVER
+
+
 def require_upload_cutover(root):
     if platform.system() == 'Darwin':
-        spec = importlib.util.spec_from_file_location('mirror_cutover', Path(__file__).parent/'lib/mirror_cutover.py')
-        cutover = importlib.util.module_from_spec(spec); spec.loader.exec_module(cutover)
-        cutover.verify_marker(root)
+        cutover_module().verify_marker(root)
 
 
 @contextmanager
@@ -191,11 +202,81 @@ def valid_original_file(file, raw):
     return True
 
 
+ABANDON_RECORD = 'readback-abandoned.json'
+ABSENT_STATUSES = ('FILE_ABSENT', 'PARENT_ABSENT')
+APPROVAL_KEYS = {'batch', 'manifest_sha256', 'intent_sha256', 'approved_at', 'source', 'quote'}
+
+
+def canonical_digest(value):
+    return digest(json.dumps(value, sort_keys=True, ensure_ascii=False).encode())
+
+
+def require_owner_approval(approval, cutover):
+    """An operator-entered record of the owner's ruling for the pinned batch only."""
+    if (not isinstance(approval, dict) or set(approval) != APPROVAL_KEYS
+            or (approval['batch'], approval['manifest_sha256'], approval['intent_sha256'])
+            != (cutover.BATCH, cutover.MANIFEST_SHA256, cutover.INTENT_SHA256)
+            or any(not isinstance(approval[k], str) or not approval[k].strip() for k in ('approved_at', 'source', 'quote'))):
+        raise ValueError('OWNER_APPROVAL_REQUIRED_FOR_EXACT_BATCH')
+    if dt.datetime.fromisoformat(approval['approved_at']).utcoffset() is None:
+        raise ValueError('OWNER_APPROVAL_TIMESTAMP_REQUIRES_TIMEZONE')
+
+
+def suppressed_rows(files):
+    return [{'relative_path': row['relative_path'], 'bytes': row['bytes'], 'sha256': row['sha256']} for row in files]
+
+
+def all_absent(report, files):
+    """Every manifest row, in order, is a definite absence from one complete listing."""
+    rows = report.get('files') if isinstance(report, dict) else None
+    paths = [row['relative_path'] for row in files]
+    return (bool(files) and isinstance(rows, list) and len(set(paths)) == len(paths)
+            and [row.get('relative_path') for row in rows] == paths
+            and all(row.get('status') in ABSENT_STATUSES and row.get('sha256') == source['sha256']
+                    and row.get('bytes') == source['bytes'] for row, source in zip(rows, files))
+            and report.get('verified_files') == 0 and report.get('verified_rows_not_a_receipt') == []
+            and report.get('readback_basis') == 'KEEP_UNKNOWN' and report.get('folder_id') == CACHE_ID)
+
+
+def check_abandon_record(record, batch, cutover):
+    """Validate an abandonment record against the untouched intent/manifest bytes; raise otherwise."""
+    receipt = batch/'upload-receipt.json'
+    manifest_sha, intent_sha = cutover.sha(batch/'manifest.json'), cutover.sha(batch/'upload-intent.json')
+    manifest = load_state(batch/'manifest.json'); files = manifest.get('files') or []
+    report = record.get('readback_report') if isinstance(record, dict) else None
+    try:require_owner_approval(record.get('owner_approval'), cutover)
+    except (AttributeError, TypeError, ValueError) as error:raise ValueError('ABANDON_RECORD_INVALID') from error
+    if (batch.name != cutover.BATCH or receipt.exists() or receipt.is_symlink()
+            or (manifest_sha, intent_sha) != (cutover.MANIFEST_SHA256, cutover.INTENT_SHA256)
+            or load_state(batch/'upload-intent.json').get('manifest_sha256') != manifest_sha
+            or manifest.get('allowed_root') != CACHE_ID
+            or record.get('schema') != cutover.ABANDON_SCHEMA or record.get('status') != cutover.ABANDONED
+            or record.get('batch') != cutover.BATCH
+            or record.get('manifest_sha256') != manifest_sha or record.get('intent_sha256') != intent_sha
+            or record.get('readback_report_sha256') != canonical_digest(report)
+            or not all_absent(report, files) or record.get('suppressed') != suppressed_rows(files)):
+        raise ValueError('ABANDON_RECORD_INVALID')
+    return record['suppressed']
+
+
+def abandoned_rows(root):
+    """Exact relative path + SHA of the one owner-approved abandoned batch, or none."""
+    records = sorted((root/'batches').glob('*/'+ABANDON_RECORD))
+    if not records:
+        return []
+    cutover = cutover_module()
+    if records != [root/'batches'/cutover.BATCH/ABANDON_RECORD] or records[0].is_symlink() or not records[0].is_file():
+        raise ValueError('ABANDON_RECORD_UNSUPPORTED_BATCH')
+    return check_abandon_record(load_state(records[0]), records[0].parent, cutover)
+
+
 def pending_uploads(root):
     """Recover committed cache bytes even if collection died before its report/intent."""
     path=root/'state/uploads.json'
     state=load_state(path)
     state.setdefault('pending',{});state.setdefault('done',{})
+    # Never rescan the abandoned old batch; scoped to its exact paths and SHAs, not dates.
+    abandoned={row['relative_path']:row['sha256'] for row in abandoned_rows(root)}
     # Adopt older verified batches too; a crash after DONE must not replay them.
     for receipt_path in (root/'batches').glob('*/upload-receipt.json'):
         manifest=load_state(receipt_path.with_name('manifest.json'))
@@ -210,7 +291,7 @@ def pending_uploads(root):
         raw=file.read_bytes()
         row={'relative_path':relative,'local_path':str(file.resolve()),'bytes':len(raw),
              'sha256':digest(raw),'mime':mime_for(relative),'valid_original':valid_original_file(file,raw)}
-        if state['done'].get(relative,{}).get('sha256')==row['sha256']:
+        if state['done'].get(relative,{}).get('sha256')==row['sha256'] or abandoned.get(relative)==row['sha256']:
             state['pending'].pop(relative,None)
         else:state['pending'][relative]=row
     save(path,state)
@@ -867,6 +948,11 @@ def check_prior_batches(root):
     retry = []
     for intent in sorted((root/'batches').glob('*/upload-intent.json')):
         receipt=intent.with_name('upload-receipt.json')
+        abandon=intent.with_name(ABANDON_RECORD)
+        if abandon.exists() or abandon.is_symlink():
+            # Raises unless this is the pinned batch's valid record; never a retry or upload.
+            abandoned_rows(root)
+            continue
         if not receipt.exists() and not receipt.is_symlink() and retryable_intent(intent):
             retry.append(intent.parent)
             continue
