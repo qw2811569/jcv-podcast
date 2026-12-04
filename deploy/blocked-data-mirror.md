@@ -173,7 +173,7 @@ umask 077
 
 0. 根目錄：新 repo 內容與受信 release **不寫內碟**，不要沿用準備器預設的 `~/.local/share/...`。`SSD_ROOT` 由 HA 依原卡確認；原卡仍是 HOLD 就不裝，也不藉 JP-96 啟動整體搬遷。共用 state、`mirror.lock`、cutover 與非 repo 設定入口（env 檔、workspace、feed runs、content）維持 HA 核准的現況，不換位置、不讀取值。
 1. 釘版來源（以下 `sha=<候選完整 SHA>`）：在 `SSD_ROOT` 下另 clone 一份乾淨、detached 在候選 SHA 的 checkout（`git status` 必須空白）。不用開發 worktree，也不把 checkout 當安裝。它只做兩件事：一次性的收尾工具，以及準備器的 `--repository`。排程一律跑準備器產出的 release。
-2. 窗口：避開週三、週五 15:00–19:30，並留足卸載、排乾、替換與回退時間。
+2. 窗口：避開週三、週五 15:00–19:30。切換前先寫下**兩支排程各自的下一個自然槽**（mirror 週一至五 08:10–23:40 每半小時、weekly 週一至五 18:20–20:50 每半小時），窗口從現在到兩者中較早的那個槽為止。窗口要容得下兩支的排乾、切換、驗回，以及失敗時的退出或回退；容不下就跳過本窗口，等下一個空檔，不趕在自然槽前硬換。
 3. 現況與備份（唯讀）：兩個 label `jcv-podcast-blocked-data-mirror`、`jcv-podcast-weekly-market` 各自記錄：
    - 生效 plist 原 bytes 複製到 SSD 備份，並記 `shasum -a 256`；
    - 載入狀態 `launchctl print gui/$(id -u)/<label>`（loaded 與否、`state`、`pid`、program arguments）存檔；
@@ -209,16 +209,16 @@ umask 077
    - 新 plist 與第 3 步的現行 plist 相比，只差 release 路徑與 sums 參數。
 6. 換版（兩個 label 各做一次，一次一支，不用 `kickstart`）：
    1. 排乾：`launchctl print` 顯示沒有 `pid`、state 不是 running，且 `mirror.lock` 沒有持有者（`lsof` 唯讀查）。在途工作最多等 5700 秒的監督時限；逾時就停止換版、照原狀不動，不砍程序、不動鎖。
-   2. 卸載：`launchctl bootout gui/$(id -u)/<label>`，再以 `launchctl print` 確認已不在。
+   2. 卸載：第 3 步記為已載入的才 `launchctl bootout gui/$(id -u)/<label>`，再以 `launchctl print` 確認已不在；原本未載入的不做 bootout。
    3. 替換：把第 5 步的新 plist 以原檔名、原權限放回原位，並記新檔 `shasum -a 256`。
    4. 載入：第 3 步記為已載入的才 `launchctl bootstrap gui/$(id -u) <plist>`；原本未載入的維持未載入。
-   5. 驗回：`launchctl print` 裡的 program arguments 指向 `$SSD_ROOT/releases/<job>/$sha`，sums 參數相符，plist SHA 等於第 3 步記下的新檔。兩支都核過才算換版完成。
+   5. 驗回：放回位置的 plist SHA 等於第 6.3 步記下的新檔 SHA，plist 內容指向 `$SSD_ROOT/releases/<job>/$sha`、sums 參數相符。第 3 步記為已載入的，另以 `launchctl print` 核 program arguments 同樣指向新 release；原本未載入的只核檔案，並確認 `launchctl print` 仍查無此 job（維持未載入），不要求 loaded argv。兩支都核過才算換版完成。
    舊 pin `315b9e31` 遇到放棄紀錄仍停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不會重送。
 7. 驗收：只等自然槽，不手補歷史時槽，也不用 `kickstart`。**mirror 與 weekly 分開驗**，各看自己的下一個有效槽（weekly 目標週一 18:20；mirror 是週一至五 08:10 起每半小時）。各自的 log／批次收據要有新批次、新資料日期、逐檔 SHA，新 manifest 不含 11/23 的 8 項。單看一支的收據不能代表另一支已恢復。`SKIPPED_DRIVE_FEED_WINDOW`、exit 0 或取鎖成功都不算恢復。
 
 回退（只還原 plist 與載入狀態，不動 state）：
 
-- 依第 6 步同樣排乾、`bootout` 新 job，放回第 3 步備份的原 plist bytes（SHA 須等於原記錄），再照原載入狀態 `bootstrap`，用 `launchctl print` 驗回原 program arguments。
+- 依第 6 步同樣排乾；新 job 已載入的才 `bootout`。放回第 3 步備份的原 plist bytes，SHA 須等於第 3 步記下的**原** SHA。原本已載入的再 `bootstrap`，並用 `launchctl print` 驗回原 program arguments；原本未載入的維持未載入，只核檔案 SHA 與未載入狀態。
 - 結論是 `RECEIPT`：舊 pin 會採認這份精確 `DONE` 收據並繼續排程。收據保留，不刪。
 - 結論是 `ABANDON`：舊 pin 照舊停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不重送。`readback-abandoned.json` 留在原處當稽核紀錄，不要刪也不要移走；要再前進就重新換上候選 release。若要推翻放棄結論，屬於新的本人裁決，不在回退範圍。
 - 結論是 `KEEP_UNKNOWN`：沒有寫入，不需回退。

@@ -143,8 +143,10 @@ def definitely_different(detail, source):
                 and detail.get('raw_bytes') == byte_count(detail.get('size')) == source['bytes']
                 and provider in (None, raw_sha))
     if detail.get('status') == 'SIZE_OR_MIME_MISMATCH':
+        # Size alone proves other bytes only for the same original type: MIME must be present and equal.
         size = byte_count(detail.get('size'))
-        return size is not None and size != source['bytes'] and provider != source['sha256']
+        return (size is not None and size != source['bytes'] and provider != source['sha256']
+                and detail.get('mime_type') is not None and detail.get('mime_type') == source.get('mime'))
     return False
 
 

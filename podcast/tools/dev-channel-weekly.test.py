@@ -776,7 +776,10 @@ class OldBatchResolution(unittest.TestCase):
                'version_other_provider_sha_conflict':dict(present=list(self.originals),versioned={mi:{
                    'raw':bytes(len(self.originals[mi])),'sha256_checksum':'0'*64}}),
                'version_other_size_invalid':dict(present=list(self.originals),versioned={mi:{
-                   'raw':b'x','size':'-5'}})}
+                   'raw':b'x','size':'-5'}}),
+               # Size differs but MIME is missing: no evidence it is the same original type; never DONE.
+               'version_other_size_differs_mime_missing':dict(present=list(self.originals),versioned={mi:{
+                   'raw':b'{"other":"bytes"}','mime_type':None}})}
         for name,options in cases.items():
             with self.subTest(name):
                 result=self.resolve(self.drive(**options))
