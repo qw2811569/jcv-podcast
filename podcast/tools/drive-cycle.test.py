@@ -1461,4 +1461,391 @@ class PrepareResumeTest(unittest.TestCase):
             verifier.assert_called_once_with(ready, delivered)
 
 
+
+# --- #208: per-call mutation detail plus separate integer count (synthetic fake transport) ---
+# Shapes follow the 12/4 EP78 receipt structure (detail list of {tool, arguments, status, result},
+# separate integer external_mutation_count, packet update last). No 12/4 bytes, IDs or results are used.
+def _route_helper():
+    spec = importlib.util.spec_from_file_location('issue208_route_fixture', Path(__file__).with_name('drive-agent-route.test.py'))
+    helper = importlib.util.module_from_spec(spec); spec.loader.exec_module(helper)
+    return helper
+
+
+def realistic_writes(helper, ready, receipt, reuse_inbox=1):
+    """Rebuild an event log with folder create/reuse, appended uploads, same-ID updates, packet last."""
+    import base64, copy
+    final = json.loads(Path(receipt['final_manifest_path']).read_bytes())
+    card_rows, _, _ = m.card_material_rows(final)
+    folders = sorted(receipt.get('card_material_folders', []), key=lambda f: f['folder_path'].count('/'))
+    folder_ids = {f['folder_path']: f['drive_id'] for f in folders}
+    card_rows = [dict(r, folder_id=folder_ids[r['folder_path']]) for r in card_rows]
+    ids = {w['local_path']: w['drive_id'] for w in receipt['verified_files'] + receipt.get('verified_card_materials', [])}
+    ids.update({r['local_path']: w['drive_id'] for r, w in zip(
+        [r for r in final['method_candidates'] if r['file_name'] in {x['file_name'] for x in ready['method_plan']['methods']}],
+        receipt['verified_methods'])})
+    inbox, packet = final['files'][:-1], final['files'][-1]
+    status = [r for r in inbox if m.status_projection(r)]
+    updated = status[0] if status else next(r for r in inbox if r['source'] == 'generated routing note')
+    originals = [r for r in inbox if r is not updated]
+    reused, uploads = originals[:reuse_inbox], originals[reuse_inbox:] + card_rows
+    methods = [r for r in final['method_candidates'] if r['local_path'] in ids]
+    drive = {m.INBOX_FOLDER: [], m.METHOD_FOLDER: []}
+    def put(folder, ident, name): drive.setdefault(folder, []).append({'id': ident, 'name': name})
+    for row in reused + [updated, packet]: put(row['folder_id'], ids[row['local_path']], row['file_name'])
+    for row in methods: put(row['folder_id'], ids[row['local_path']], row['file_name'])
+    root_folder, created = (folders[0], folders[1:]) if folders else (None, [])
+    if root_folder: put(root_folder['parent_id'], root_folder['drive_id'], root_folder['name']); drive[root_folder['drive_id']] = []
+    events = []
+    def call(tool, arguments, content, write=False):
+        result = {'content': [{'type': 'text', 'text': 'synthetic'}], 'isError': False, 'structuredContent': content} if write \
+            else {'structuredContent': content}
+        events.append({'tool': 'google_drive.' + tool, 'arguments': arguments, 'result': result})
+    def listing(folder):
+        call('list_folder', {'url': 'https://drive.google.com/drive/folders/' + folder, 'top_k': 100},
+             {'files': copy.deepcopy(drive[folder])})
+    def meta(row, size=None):
+        ident = ids[row['local_path']]
+        call('get_file_metadata', {'fileId': ident}, {'id': ident, 'title': row['file_name'], 'parent_ids': [row['folder_id']],
+             'mime_type': row['mime_type'], 'size': str(row['bytes'] if size is None else size)})
+    def fetch(row, raw=None):
+        ident = ids[row['local_path']]; raw = Path(row['local_path']).read_bytes() if raw is None else raw
+        call('fetch', {'url': 'https://drive.google.com/file/d/' + ident + '/view', 'download_raw_file': True, 'include_base64': True},
+             {'id': ident, 'b64_string': base64.b64encode(raw).decode(), 'file_size_bytes': len(raw)})
+    def update(row):
+        ident = ids[row['local_path']]
+        call('update_file', {'fileId': ident, 'file_uri': row['local_path'], 'mime_type': row['mime_type']},
+             {'id': ident, 'title': row['file_name'], 'parent_ids': [row['folder_id']], 'mime_type': row['mime_type'],
+              'size': str(row['bytes'])}, write=True)
+    listing(m.INBOX_FOLDER); listing(m.METHOD_FOLDER)
+    if root_folder:
+        call('get_file_metadata', {'fileId': root_folder['drive_id']}, {'id': root_folder['drive_id'], 'title': root_folder['name'],
+             'parent_ids': [root_folder['parent_id']], 'mime_type': m.FOLDER_MIME})
+        listing(root_folder['drive_id'])
+    for folder in created:
+        call('create_folder', {'name': folder['name'], 'parent_folder': folder['parent_id']},
+             {'id': folder['drive_id'], 'title': folder['name'], 'parent_id': folder['parent_id'], 'success': True}, write=True)
+        put(folder['parent_id'], folder['drive_id'], folder['name']); drive[folder['drive_id']] = []
+        listing(folder['parent_id'])
+        call('get_file_metadata', {'fileId': folder['drive_id']}, {'id': folder['drive_id'], 'title': folder['name'],
+             'parent_ids': [folder['parent_id']], 'mime_type': m.FOLDER_MIME})
+        listing(folder['drive_id'])
+    touched = []
+    for row in uploads:
+        ident = ids[row['local_path']]
+        call('upload_file', {'file_name': row['file_name'], 'file_uri': row['local_path'], 'mime_type': row['mime_type'],
+             'parent_folder_id': row['folder_id']}, {'id': ident, 'title': row['file_name'], 'parent_id': row['folder_id'],
+             'mime_type': row['mime_type'], 'success': True}, write=True)
+        put(row['folder_id'], ident, row['file_name'])
+        if row['folder_id'] not in touched: touched.append(row['folder_id'])
+    for folder in touched: listing(folder)
+    for row in reused + methods + uploads:
+        meta(row); fetch(row)
+    stale = b'{"schema":"synthetic-before"}\n'
+    meta(updated, len(stale)); fetch(updated, stale); update(updated); meta(updated); fetch(updated)
+    before = (helper.FIXTURES / 'ep67-packet.raw.json').read_bytes()
+    meta(packet, len(before)); fetch(packet, before); update(packet); meta(packet); fetch(packet)
+    trace = {'schema': 'drive-upload-events/v1', 'episode': ready['episode'],
+             'source_manifest_sha256': ready['manifest_sha256'], 'events': events}
+    detail = [{'tool': e['tool'], 'arguments': e['arguments'], 'status': 'RETURNED', 'result': e['result']}
+              for e in events if e['tool'] in m.MUTATION_TOOLS]
+    out = {**receipt, 'external_mutations': detail, 'external_mutation_count': len(detail),
+           'verification_limitations': ['synthetic fake transport; not 12/4 production data']}
+    helper.change_trace(out, trace)
+    return out, trace
+
+
+def fake_uploader_writes_receipt(helper, brief_path):
+    """Plays the launcher: reads the real rendered brief, writes events + receipt into the attempt."""
+    import re
+    brief = Path(brief_path).read_text()
+    manifest, manifest_sha = re.search(r'source manifest：`([^`]+)`，SHA256 `([0-9a-f]{64})`', brief).groups()
+    receipt_path = re.search(r'收據：`([^`]+)`', brief)[1]
+    plan_path = re.search(r'預檢計畫：`([^`]+)`', brief)[1]
+    episode = re.search(r'目標 episode：`([^`]+)`', brief)[1]
+    ready = {'episode': episode, 'manifest': manifest, 'manifest_sha256': manifest_sha,
+             'method_plan': json.loads(Path(plan_path).read_bytes()), 'method_plan_path': plan_path}
+    ready, receipt, _ = helper.replay_prepared(ready, with_cards=True)
+    receipt, _ = realistic_writes(helper, ready, receipt)
+    Path(receipt_path).write_text(json.dumps(receipt, ensure_ascii=False))
+    return receipt
+
+
+class Issue208MutationReceipt(unittest.TestCase):
+    """Base rejected list+separate count with EXTERNAL_MUTATION_COUNT_MISSING before verify_upload_events."""
+
+    def setUp(self):
+        self.helper = _route_helper()
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def build(self):
+        ready, receipt, _ = self.helper.external_replay(self.root / 'replay', with_cards=True,
+                                                        episode='ep70', date='2026-11-06', slot='fri')
+        receipt, trace = realistic_writes(self.helper, ready, receipt)
+        return ready, receipt, trace
+
+    def write(self, receipt, trace):
+        self.helper.change_trace(receipt, trace)
+        return receipt
+
+    def test_list_detail_with_separate_count_passes_real_verifier_and_normalizes_to_one_integer(self):
+        ready, receipt, trace = self.build()
+        kinds = [d['tool'].rsplit('.', 1)[1] for d in receipt['external_mutations']]
+        self.assertEqual(kinds.count('create_folder'), 8)
+        self.assertEqual(kinds.count('update_file'), 2)
+        self.assertGreater(kinds.count('upload_file'), 40)
+        self.assertEqual(receipt['external_mutations'][-1]['arguments']['fileId'], receipt['packet_id'])
+        self.assertEqual(receipt['external_mutation_count'], len(receipt['external_mutations']))
+        original = json.loads(json.dumps(receipt))
+        done = m.verify_upload_receipt(ready, receipt, {'path': '/fixture/upload-receipt.json', 'sha256': 'a' * 64})
+        self.assertEqual(receipt, original)  # the frozen receipt is not rewritten
+        self.assertIs(type(done['external_mutations']), int)
+        self.assertEqual(done['external_mutations'], len(original['external_mutations']))
+        self.assertEqual(done['external_mutation_count'], done['external_mutations'])
+        self.assertEqual(done['external_mutations_detail'], original['external_mutations'])
+        self.assertEqual(done['original_receipt'], {'path': '/fixture/upload-receipt.json', 'sha256': 'a' * 64})
+        # A persisted normalized receipt re-verifies (first_feed) without losing detail or the original SHA.
+        self.assertEqual(m.verify_upload_receipt(ready, done), done)
+        legacy = {k: v for k, v in original.items() if k not in {'external_mutations', 'external_mutation_count'}}
+        legacy['external_mutations'] = len(original['external_mutations'])
+        self.assertIs(m.verify_upload_receipt(ready, legacy), legacy)  # canonical integer form unchanged
+
+    def test_before_packet_78_shape_cannot_be_done(self):
+        ready, receipt, trace = self.build()
+        packet_at = max(i for i, e in enumerate(trace['events']) if e['tool'] == 'google_drive.update_file')
+        short = {**receipt, 'external_mutations': receipt['external_mutations'][:-1],
+                 'external_mutation_count': len(receipt['external_mutations']) - 1}
+        with self.assertRaises(ValueError):
+            m.verify_upload_receipt(ready, short)
+        truncated = {**trace, 'events': trace['events'][:packet_at]}
+        with self.assertRaises(ValueError):
+            m.verify_upload_receipt(ready, self.write(dict(short), truncated))
+
+    def test_detail_must_match_each_event_not_only_length(self):
+        import copy
+        ready, receipt, trace = self.build()
+        detail = receipt['external_mutations']
+        first_upload = next(i for i, d in enumerate(detail) if d['tool'].endswith('upload_file'))
+        def tool(d): d[first_upload]['tool'] = 'google_drive.update_file'
+        def ident(d): d[-1]['arguments']['fileId'] = 'other-id'
+        def parent(d): d[first_upload]['arguments']['parent_folder_id'] = m.METHOD_FOLDER
+        def order(d): d[first_upload], d[first_upload + 1] = d[first_upload + 1], d[first_upload]
+        def duplicate(d): d[first_upload + 1] = copy.deepcopy(d[first_upload])
+        def packet_not_last(d): d.insert(first_upload, d.pop())
+        def result(d): d[first_upload]['result']['structuredContent']['id'] = 'swapped-id'
+        def flag(d): d[first_upload]['result']['isError'] = 0
+        for change in (tool, ident, parent, order, duplicate, packet_not_last, result, flag):
+            with self.subTest(change=change.__name__):
+                bad = copy.deepcopy(receipt); change(bad['external_mutations'])
+                with self.assertRaisesRegex(ValueError, 'EXTERNAL_MUTATION_DETAIL_(EVENT_MISMATCH|UNVERIFIED)'):
+                    m.verify_upload_receipt(ready, bad)
+
+    def test_unknown_failed_or_extra_detail_stops(self):
+        import copy
+        ready, receipt, trace = self.build()
+        for change, error in (
+                (lambda r: r['external_mutations'][3].update(status='UNKNOWN'), 'DETAIL_UNVERIFIED'),
+                (lambda r: r['external_mutations'][3].update(status='FAILED'), 'DETAIL_UNVERIFIED'),
+                (lambda r: r['external_mutations'][3]['result'].update(isError=True), 'DETAIL_UNVERIFIED'),
+                (lambda r: r['external_mutations'][3].update(tool='google_drive.delete_file'), 'DETAIL_UNVERIFIED'),
+                (lambda r: r['external_mutations'][3].update(extra=1), 'DETAIL_UNVERIFIED'),
+                (lambda r: r['external_mutations'].append(copy.deepcopy(r['external_mutations'][3])), 'DETAIL_COUNT_MISMATCH'),
+                (lambda r: r.update(external_mutations_detail=[]), 'DETAIL_CONFLICT')):
+            with self.subTest(error=error):
+                bad = copy.deepcopy(receipt); change(bad)
+                with self.assertRaisesRegex(ValueError, error):
+                    m.verify_upload_receipt(ready, bad)
+        # Same append with a matching count: the event-derived count still refuses it.
+        bad = copy.deepcopy(receipt); bad['external_mutations'].append(copy.deepcopy(bad['external_mutations'][3]))
+        bad['external_mutation_count'] += 1
+        with self.assertRaisesRegex(ValueError, 'EVENT_READBACK_OR_MUTATION_COUNT_INCOMPLETE'):
+            m.verify_upload_receipt(ready, bad)
+        # An unknown reply in the raw events cannot be certified as RETURNED.
+        at = next(i for i, e in enumerate(trace['events']) if e['tool'] == 'google_drive.update_file')
+        lost = copy.deepcopy(trace); lost['events'][at] = {k: v for k, v in lost['events'][at].items() if k != 'result'}
+        lost['events'][at]['error'] = 'LOST_RESPONSE_SYNTHETIC'
+        with self.assertRaisesRegex(ValueError, 'DETAIL_EVENT_MISMATCH'):
+            m.verify_upload_receipt(ready, self.write(copy.deepcopy(receipt), lost))
+
+    def test_count_types_and_contradictions_stop(self):
+        import copy
+        ready, receipt, _ = self.build()
+        n = receipt['external_mutation_count']
+        for value in (None, True, False, str(n), -1, float(n), [n]):
+            with self.subTest(count=value):
+                bad = copy.deepcopy(receipt); bad['external_mutation_count'] = value
+                with self.assertRaisesRegex(ValueError, 'EXTERNAL_MUTATION_(COUNT_MISSING|DETAIL_COUNT_MISMATCH)'):
+                    m.verify_upload_receipt(ready, bad)
+        bad = copy.deepcopy(receipt); del bad['external_mutation_count']
+        with self.assertRaisesRegex(ValueError, 'EXTERNAL_MUTATION_COUNT_MISSING'):
+            m.verify_upload_receipt(ready, bad)
+        for value in (n - 1, n + 1, 0):
+            with self.subTest(count=value):
+                bad = copy.deepcopy(receipt); bad['external_mutation_count'] = value
+                with self.assertRaisesRegex(ValueError, 'DETAIL_COUNT_MISMATCH'):
+                    m.verify_upload_receipt(ready, bad)
+        legacy = {k: v for k, v in receipt.items() if k != 'external_mutation_count'}
+        for value in (None, True, False, str(n), -1, float(n), {}):
+            with self.subTest(legacy=value):
+                with self.assertRaisesRegex(ValueError, 'EXTERNAL_MUTATION_COUNT_MISSING'):
+                    m.verify_upload_receipt(ready, {**legacy, 'external_mutations': value})
+        for value in (n - 1, True, str(n), None):
+            with self.subTest(conflict=value):
+                with self.assertRaisesRegex(ValueError, 'EXTERNAL_MUTATION_COUNT_CONFLICT'):
+                    m.verify_upload_receipt(ready, {**legacy, 'external_mutations': n, 'external_mutation_count': value})
+        with self.assertRaisesRegex(ValueError, 'EVENT_READBACK_OR_MUTATION_COUNT_INCOMPLETE'):
+            m.verify_upload_receipt(ready, {**legacy, 'external_mutations': n - 1})
+        # Integer beside a detail that disagrees with the events is not ignored.
+        detail = copy.deepcopy(receipt['external_mutations']); detail[0]['arguments']['name'] = 'renamed'
+        with self.assertRaisesRegex(ValueError, 'DETAIL_EVENT_MISMATCH'):
+            m.verify_upload_receipt(ready, {**legacy, 'external_mutations': n, 'external_mutations_detail': detail})
+        # A receipt-supplied original_receipt is replaced by the controller's own SHA binding.
+        claimed = {**legacy, 'external_mutations': n, 'external_mutations_detail': receipt['external_mutations'],
+                   'original_receipt': {'path': 'forged', 'sha256': 'f' * 64}}
+        source = {'path': '/fixture/receipt.json', 'sha256': 'b' * 64}
+        self.assertEqual(m.verify_upload_receipt(ready, claimed, source)['original_receipt'], source)
+
+    def test_raw_event_log_readback_and_later_audit_stay_strict(self):
+        import copy
+        ready, receipt, trace = self.build()
+        bad = copy.deepcopy(receipt); bad['event_log_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'UPLOAD_EVENT_LOG_SHA_MISMATCH'):
+            m.verify_upload_receipt(ready, bad)
+        bad = copy.deepcopy(receipt); del bad['event_log_path']
+        with self.assertRaisesRegex(ValueError, 'UPLOAD_EVENT_LOG_MISSING_OR_OUTSIDE_ATTEMPT'):
+            m.verify_upload_receipt(ready, bad)
+        events = trace['events']
+        upload_at = next(i for i, e in enumerate(events) if e['tool'] == 'google_drive.upload_file')
+        ident = events[upload_at]['result']['structuredContent']['id']
+        final_fetch = max(i for i, e in enumerate(events) if e['tool'] == 'google_drive.fetch' and '/' + ident + '/' in e['arguments']['url'])
+        last_inbox = max(i for i, e in enumerate(events) if e['tool'] == 'google_drive.list_folder'
+                         and e['arguments']['url'].endswith('/' + m.INBOX_FOLDER))
+        def drop_write(t): del t['events'][upload_at]
+        def drop_readback(t): del t['events'][final_fetch]
+        def duplicate_name(t):
+            files = t['events'][last_inbox]['result']['structuredContent']['files']
+            files.append({'id': 'duplicate-synthetic', 'name': files[0]['name']})
+        def wrong_parent(t): t['events'][upload_at]['arguments']['parent_folder_id'] = m.METHOD_FOLDER
+        def packet_first(t):
+            packet = max(i for i, e in enumerate(t['events']) if e['tool'] == 'google_drive.update_file')
+            t['events'].insert(upload_at, t['events'].pop(packet))
+        for change in (drop_write, drop_readback, duplicate_name, wrong_parent, packet_first):
+            with self.subTest(change=change.__name__):
+                bad_trace = copy.deepcopy(trace); change(bad_trace)
+                with self.assertRaises(ValueError):
+                    m.verify_upload_receipt(ready, self.write(copy.deepcopy(receipt), bad_trace))
+        self.write(receipt, trace)
+        m.verify_upload_receipt(ready, receipt)
+        # Receipt and events agree, but a later local audit of the final bytes is red.
+        final = json.loads(Path(receipt['final_manifest_path']).read_bytes())
+        Path(final['files'][0]['local_path']).write_bytes(b'drifted after receipt\n')
+        with self.assertRaisesRegex(ValueError, 'LOCAL_FINAL_BYTES_DRIFT|SOURCE_MANIFEST_CHANGED'):
+            m.verify_upload_receipt(ready, receipt)
+
+    def run_main(self, launcher_rc=0, verifier=None):
+        """Real main -> execute_slot -> preflight -> feed status -> upload -> attempt -> verifier."""
+        helper = self.helper
+        helper.source_tree(self.root, 'ep70', '2026-11-06', 'fri')
+        _, pointer, _ = helper.run_wait(self.root, 'ep70', '2026-11-06', 'fri')
+        manifest = json.loads(Path(pointer['manifest']).read_bytes())
+        method_ids = {row['file_name']: 'method-%d' % i for i, row in enumerate(manifest['method_candidates'])}
+        fixed_now = datetime.datetime(2026, 11, 6, 15, 36, tzinfo=m.TAIPEI)
+        class Clock(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None): return fixed_now.astimezone(tz or m.TAIPEI)
+        real_run = m.subprocess.run
+        calls = []
+        def runner(command, **kwargs):
+            if command[0] == 'bash':
+                calls.append('launcher')
+                fake_uploader_writes_receipt(helper, kwargs['env']['MODEL_BRIEF'])
+                return subprocess.CompletedProcess(command, launcher_rc, stdout='', stderr='')
+            if command[0] == 'python3' and command[1].endswith('wait-drive-session.py'):
+                calls.append('prepare')
+                return subprocess.CompletedProcess(command, 0, stdout=json.dumps(pointer) + '\n', stderr='')
+            return real_run(command, **kwargs)
+        workspace = self.root / 'workspace'
+        (workspace / 'scripts/lib').mkdir(parents=True)
+        (workspace / 'scripts/launch-codex.sh').write_text('# fixture launcher, never executed\n')
+        (workspace / 'scripts/lib/provider-identity-from-output.mjs').write_text('// fixture\n')
+        output = io.StringIO()
+        patches = [patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT': str(workspace)}),
+                   patch.object(m, 'require_development_host'), patch.object(m.datetime, 'datetime', Clock),
+                   patch.object(m.subprocess, 'run', side_effect=runner), patch.object(m, 'alert_friday_stop'),
+                   helper.offline_methods(m, pointer, method_ids), contextlib.redirect_stdout(output)]
+        if verifier: patches.append(patch.object(m, 'verify_upload_receipt', side_effect=verifier))
+        if hasattr(m, 'publish_failure_notice'):
+            # JP-7 (mac-local) also files a STOP notice; record it, never reach Drive in tests.
+            patches.append(patch.object(m, 'publish_failure_notice', side_effect=lambda *a: calls.append('failure_notice')))
+        with contextlib.ExitStack() as stack:
+            for item in patches: stack.enter_context(item)
+            code = m.main(['--state-root', str(self.root / 'state'), '--run-root', str(self.root / 'runs')])
+        return code, json.loads(output.getvalue()), calls
+
+    def test_real_controller_path_accepts_detail_receipt_and_first_feed_reverifies(self):
+        code, result, calls = self.run_main()
+        self.assertEqual((code, result['status']), (0, 'DONE'), result.get('reason'))
+        self.assertEqual(calls, ['prepare', 'launcher'])
+        state = json.loads((self.root / 'state/2026-11-06-fri-1.json').read_bytes())
+        upload = state['upload']
+        receipt_path = Path(upload['original_receipt']['path'])
+        raw = receipt_path.read_bytes()
+        self.assertEqual(upload['original_receipt']['sha256'], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(upload['external_mutations_detail'], json.loads(raw)['external_mutations'])
+        self.assertIs(type(upload['external_mutations']), int)
+        self.assertEqual(upload['external_mutations'], json.loads(raw)['external_mutation_count'])
+        self.assertEqual(len(upload['model_attempts']), 1)
+        episode, final = m.first_feed(self.root / 'state', '2026-11-06')
+        self.assertEqual((episode, final), ('ep70', upload['final_manifest_path']))
+        history = json.loads((self.root / 'state/inbox/feed-status.json').read_text())['attempts']
+        finished = [row for row in history if row['phase'] == 'upload' and row['result'] != 'STARTED']
+        # Model attempt and controller delivery records: both DONE with no unknown write left.
+        self.assertEqual({(row['result'], row['unknown_write']) for row in finished}, {('DONE', False)})
+
+    def test_base_rejection_state_is_recovered_read_only_by_receipt_sha(self):
+        def base_consumer(ready, delivered, *_):
+            raise ValueError('EXTERNAL_MUTATION_COUNT_MISSING')  # the 12/4 controller outcome
+        code, result, calls = self.run_main(verifier=base_consumer)
+        self.assertEqual((code, result['status']), (3, 'STOPPED'))
+        self.assertEqual([c for c in calls if c != 'failure_notice'], ['prepare', 'launcher'])  # no fallback model, no resend
+        state_path = self.root / 'state/2026-11-06-fri-1.json'
+        state = json.loads(state_path.read_bytes())
+        self.assertEqual(state['upload']['model_attempts'][0]['reason'], 'EXTERNAL_MUTATION_COUNT_MISSING')
+        receipt = Path(state['upload']['model_attempts'][0]['receipt'])
+        receipt_raw, before = receipt.read_bytes(), state_path.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'FIRST_FEED_UPLOAD_UNKNOWN_REQUIRES_READBACK'):
+            m.first_feed(self.root / 'state', '2026-11-06')
+        wrong = m.recover_readback(self.root / 'state', '2026-11-06-fri-1', receipt, '0' * 64)
+        self.assertEqual(wrong['status'], 'STOPPED'); self.assertEqual(state_path.read_bytes(), before)
+        recovered = m.recover_readback(self.root / 'state', '2026-11-06-fri-1', receipt, hashlib.sha256(receipt_raw).hexdigest())
+        self.assertEqual((recovered['status'], recovered['new_external_mutations'], recovered['models']), ('DONE', 0, 0),
+                         recovered.get('reason'))
+        self.assertEqual(receipt.read_bytes(), receipt_raw)
+        self.assertEqual((self.root / 'state/2026-11-06-fri-1.before-readback.json').read_bytes(), before)
+        done = json.loads(state_path.read_bytes())
+        self.assertIs(type(done['upload']['external_mutations']), int)
+        self.assertEqual(done['upload']['original_receipt']['sha256'], hashlib.sha256(receipt_raw).hexdigest())
+        self.assertEqual(m.first_feed(self.root / 'state', '2026-11-06')[0], 'ep70')
+        self.assertEqual([c for c in calls if c != 'failure_notice'], ['prepare', 'launcher'])
+
+    def test_real_controller_path_rejects_bad_detail_without_resend(self):
+        original = fake_uploader_writes_receipt
+        def tampered(helper, brief_path):
+            receipt = original(helper, brief_path)
+            receipt['external_mutation_count'] = receipt['external_mutation_count'] - 1
+            receipt['external_mutations'] = receipt['external_mutations'][:-1]
+            import re
+            Path(re.search(r'收據：`([^`]+)`', Path(brief_path).read_text())[1]).write_text(json.dumps(receipt))
+            return receipt
+        with patch(__name__ + '.fake_uploader_writes_receipt', tampered):
+            code, result, calls = self.run_main()
+        self.assertEqual((code, result['status']), (3, 'STOPPED'))
+        self.assertEqual([c for c in calls if c != 'failure_notice'], ['prepare', 'launcher'])
+        state = json.loads((self.root / 'state/2026-11-06-fri-1.json').read_bytes())
+        self.assertEqual(state['status'], 'STOPPED')
+        self.assertNotIn('external_mutations', state['upload'])  # not normalized, never zero
+        with self.assertRaises(ValueError):
+            m.first_feed(self.root / 'state', '2026-11-06')
+
+
 if __name__ == '__main__': unittest.main()
