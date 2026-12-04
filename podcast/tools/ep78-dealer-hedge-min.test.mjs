@@ -69,3 +69,25 @@ test('JP-104 原合法單欄路不變', (t) => {
   assert.equal(r.status, 0, r.output)
   assert.deepEqual(r.audit.flow_estimate_warnings.map((w) => [w.actor_leg, Boolean(w.evidence.price_bracket)]), [['dealer_proprietary.sell', true]])
 })
+
+test('EP78 B3：保留 selector／凍結 SHA，只拿掉 witness method 並把避險估算填成 BFI → 契約錯 FAIL，不判雙源一致', async (t) => {
+  const { RAW_DIR, writeRaw } = await import('./testlib/jp104-twse-flow-fixture.mjs')
+  const pack = buildPack(t, hedge())
+  const cross = pack.source_evidence.find((item) => item.market === 'twse' && item.role === 'flow_cross')
+  const witness = JSON.parse(fs.readFileSync(path.join(RAW_DIR, `${cross.raw_sha256}.json`), 'utf8'))
+  delete witness.method
+  witness.vwap_legs['dealer_hedge.buy'] = 4_328_000_000
+  witness.vwap_legs['dealer_hedge.sell'] = 2_995_000_000
+  cross.raw_sha256 = writeRaw(t, witness)
+  const r = run(t, pack)
+  assert.equal(r.status, 1, r.output)
+  assert.equal(r.audit.status, 'FAIL')
+  assert.equal(r.audit.twse_flow_dual_source_consistent, false)
+  assert.match(r.output, /不得改走 legacy 比較/)
+})
+
+test('EP78 B3：真正 legacy（明寫非正式 method、無 selector／凍結輸入）照舊逐欄比', (t) => {
+  const r = run(t, buildPack(t, hedge(), { witnessMode: 'legacy' }))
+  assert.equal(r.status, 2, r.output)
+  assert.equal(r.audit.status, 'DATA_CONFLICT')
+})

@@ -921,17 +921,82 @@ function provesArithmeticCompatibility(warning, auditWarnings) {
   if (matches.length !== 1) return false
   const evidence = matches[0].evidence
   const bracket = evidence?.price_bracket
-  return evidence?.price_bracket_checked !== false
-    && evidence?.bfi_raw_identity === 'PASS'
-    && evidence?.unmatched_shares === 0
-    && evidence?.bracket_missing_shares === 0
-    && Array.isArray(evidence?.full_row_recompute?.exceeded_actor_legs)
-    && evidence.full_row_recompute.exceeded_actor_legs.length === 1
-    && evidence.full_row_recompute.exceeded_actor_legs[0] === warning.actor_leg
+  const recompute = evidence?.full_row_recompute
+  // EP78 B1：證據要完整且彼此一致才算已證；缺任一項、null、矛盾一律「未驗」。
+  return evidence !== null && typeof evidence === 'object'
+    && !Object.hasOwn(evidence, 'price_bracket_checked')
+    && evidence.bfi_raw_identity === 'PASS'
+    && evidence.unmatched_shares === 0
+    && evidence.bracket_missing_shares === 0
+    && Number.isSafeInteger(evidence.contributing_rows) && evidence.contributing_rows > 0
+    && evidence.recomputed_estimate_ntd === warning.t86_vwap_ntd
+    && recompute?.actor_legs_checked === 10
+    && recompute?.invalid_share_cells === 0
+    && recompute?.unmatched_shares === 0
+    && Number.isFinite(recompute?.witness_max_abs_diff_ntd) && recompute.witness_max_abs_diff_ntd <= 1
+    && Array.isArray(recompute?.exceeded_actor_legs)
+    && recompute.exceeded_actor_legs.length === 1
+    && recompute.exceeded_actor_legs[0] === warning.actor_leg
+    && bracket?.basis === 'T86 股數 × MI_INDEX 當日最低價／最高價'
     && Number.isSafeInteger(bracket?.lower_ntd) && Number.isSafeInteger(bracket?.upper_ntd)
-    && Number.isSafeInteger(warning.bfi_ntd)
+    && bracket.lower_ntd <= bracket.upper_ntd
+    && Number.isSafeInteger(warning.bfi_ntd) && Number.isSafeInteger(warning.t86_vwap_ntd)
     && bracket.lower_ntd <= warning.bfi_ntd && warning.bfi_ntd <= bracket.upper_ntd
+    && bracket.lower_ntd <= warning.t86_vwap_ntd && warning.t86_vwap_ntd <= bracket.upper_ntd
 }
+
+// EP78 B2：每筆要印的金額直接對回本輪已綁 pack 的同日 TWSE 列，以及該列 SHA 綁定的 BFI82U 原件與 T86 witness。
+// 對不上就整個 build 失敗（不默默略過該筆，也不宣稱無警示）。
+const BFI_UNIT_NAMES = {
+  dealer_proprietary: '自營商(自行買賣)', dealer_hedge: '自營商(避險)', investment_trust: '投信',
+  foreign_ex_dealer: '外資及陸資(不含外資自營商)', foreign_dealer: '外資自營商',
+}
+function readBoundRaw(podcastDir, sha, label) {
+  if (!/^[a-f0-9]{64}$/u.test(String(sha))) fail(`${label}：raw SHA 無效`)
+  // 與 checker 同一組 content-addressed raw 目錄（本輪 root，及 checker 所在 podcast 目錄）；一律以 SHA 驗 bytes。
+  const roots = [...new Set([path.resolve(podcastDir), path.resolve(import.meta.dirname, '..')])]
+  for (const file of roots.flatMap((base) => ['data/raw', '.tmp-fixtures/raw'].map((dir) => path.join(base, dir, `${sha}.json`)))) {
+    if (!fs.existsSync(file)) continue
+    const bytes = fs.readFileSync(file)
+    if (crypto.createHash('sha256').update(bytes).digest('hex') !== sha) fail(`${label}：raw 內容與 SHA 不符`)
+    return JSON.parse(bytes.toString('utf8'))
+  }
+  fail(`${label}：找不到 SHA 綁定的 raw ${sha.slice(0, 12)}…`)
+}
+function assertWarningsMatchPackSources(podcastDir, packPath, packSha, warnings, role) {
+  if (!warnings.length) return
+  const resolved = resolveRegularInput(podcastDir, packPath, `${role}.market_pack`)
+  const packBytes = fs.readFileSync(resolved.absolute)
+  if (crypto.createHash('sha256').update(packBytes).digest('hex') !== packSha) fail(`${role}：market pack SHA 與 receipt 不符`)
+  const pack = JSON.parse(packBytes.toString('utf8'))
+  for (const warning of warnings) {
+    const label = `${role} 警示 ${warning?.date} ${warning?.market} ${warning?.actor_leg}`
+    const [actor, leg] = String(warning?.actor_leg ?? '').split('.')
+    if (warning?.market !== 'twse' || !BFI_UNIT_NAMES[actor] || !['buy', 'sell'].includes(leg)) fail(`${label}：不是可核對的 TWSE actor×leg`)
+    const rows = (pack.rows ?? []).filter((row) => row.date === warning.date && row.market === 'twse')
+    if (rows.length !== 1) fail(`${label}：pack 沒有唯一的同日 TWSE 列`)
+    const packed = rows[0].institutional_flows?.[actor]?.[`${leg}_ntd`]
+    const evidenceOf = (roleName) => {
+      const found = (pack.source_evidence ?? []).filter((item) => item.returned_date === warning.date && item.market === 'twse' && item.role === roleName)
+      if (found.length !== 1) fail(`${label}：pack 沒有唯一的 ${roleName} 證據`)
+      return found[0]
+    }
+    const bfiRaw = readBoundRaw(podcastDir, evidenceOf('flow_primary').raw_sha256, `${label} BFI82U`)
+    if (String(bfiRaw?.date) !== warning.date.replaceAll('-', '')) fail(`${label}：BFI82U 原件日期 ${String(bfiRaw?.date)} 不符`)
+    const fields = Array.isArray(bfiRaw?.fields) ? bfiRaw.fields : []
+    const column = fields.indexOf(leg === 'buy' ? '買進金額' : '賣出金額')
+    const units = (bfiRaw?.data ?? []).filter((row) => String(row[0]).replace(/\s|　/gu, '') === BFI_UNIT_NAMES[actor])
+    const official = units.length === 1 && column >= 0 ? Number(String(units[0][column]).replaceAll(',', '')) : NaN
+    const witness = readBoundRaw(podcastDir, evidenceOf('flow_cross').raw_sha256, `${label} T86 witness`)
+    const witnessValue = witness?.vwap_legs?.[warning.actor_leg]
+    if (!Number.isSafeInteger(official) || official !== warning.bfi_ntd || packed !== warning.bfi_ntd || warning.adopted_ntd !== warning.bfi_ntd
+      || typeof witnessValue !== 'number' || Math.abs(witnessValue - warning.t86_vwap_ntd) > 1
+      || warning.diff_ntd !== warning.t86_vwap_ntd - warning.bfi_ntd) {
+      fail(`${label}：金額與 pack 原列／BFI82U 原件／T86 witness 不符（警示 BFI ${warning.bfi_ntd}、T86 ${warning.t86_vwap_ntd}；pack ${packed}、原件 ${official}、witness ${witnessValue}）`)
+    }
+  }
+}
+
 function registerArithmeticEvidence(warnings, auditBytes, expectedPackSha) {
   let audit = null
   try { audit = JSON.parse(auditBytes.toString('utf8')) } catch { audit = null }
@@ -944,6 +1009,7 @@ function registerArithmeticEvidence(warnings, auditBytes, expectedPackSha) {
 function registerProjectionArithmeticEvidence(root, marketProjection) {
   if (marketProjection?.status !== 'READY') return
   for (const warning of marketProjection.market_check?.flow_estimate_warnings ?? []) {
+    assertWarningsMatchPackSources(root, warning?.market_pack?.path, warning?.market_pack?.sha256, [warning], 'wednesday_market_projection')
     const ref = warning?.check_audit
     if (typeof ref?.path !== 'string' || typeof ref?.sha256 !== 'string') continue
     let bytes
@@ -967,6 +1033,7 @@ function bindMarketPackCheckAudit(podcastDir, source, prefix, role, pairs) {
   }
   pairs.push([`${role}_check_audit`, audit.path])
   const warnings = (source.flow_estimate_warnings ?? []).map((warning) => ({ ...warning, check_audit_path: audit.path }))
+  assertWarningsMatchPackSources(podcastDir, source.path, source.sha256, warnings, role)
   registerArithmeticEvidence(warnings, auditBytes, source.sha256)
   return warnings
 }

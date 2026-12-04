@@ -415,3 +415,57 @@ test('EP78 第二檔：不是本輪登記的 warning 物件（例如複製或他
   const brief = makeBriefPayload(contract, 'research', [], {}, [], null, null, false, null, null, null, copies)
   assert.ok(!brief.guardrails.source_policy.some((line) => line.includes('算術相容')))
 })
+
+// ---- EP78 review-two：B1 證據不完整／矛盾不得寫相容；B2 雙層同錯必擋 ----
+async function jp104RootWithAudit(t, mutateAudit, mutateReceipt = () => {}) {
+  const root = makePodcastDir(t, buildPack(t, loadParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const auditFile = path.join(root, AUDIT_PATH)
+  const audit = JSON.parse(fs.readFileSync(auditFile, 'utf8'))
+  mutateAudit(audit)
+  fs.writeFileSync(auditFile, `${JSON.stringify(audit, null, 2)}\n`)
+  const deltaPath = path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+  const receipt = delta.current_source_receipts.find((item) => item.role === 'closing_market_delta')
+  receipt.check_audit.sha256 = sha256(fs.readFileSync(auditFile))
+  mutateReceipt(receipt, delta)
+  writeJson(deltaPath, delta)
+  return root
+}
+
+test('EP78 B1：重算證據只核 1 欄、99 格無效、0 筆貢獻、區間貼 BFI ±1 → 不寫相容', async (t) => {
+  const root = await jp104RootWithAudit(t, (audit) => {
+    const w = audit.flow_estimate_warnings[0]
+    Object.assign(w.evidence.full_row_recompute, { actor_legs_checked: 1, invalid_share_cells: 99 })
+    w.evidence.contributing_rows = 0
+    w.evidence.price_bracket.lower_ntd = w.bfi_ntd - 1
+    w.evidence.price_bracket.upper_ntd = w.bfi_ntd + 1
+  })
+  assert.equal(checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).status, 'PASS')
+  const { lines } = guardrails(root)
+  assert.match(lines[0], /未驗價格區間/)
+  assert.doesNotMatch(lines[0], /算術相容/)
+})
+
+test('EP78 B1：price_bracket_checked:null 或缺區間計價依據 → 不寫相容', async (t) => {
+  for (const mutate of [
+    (w) => { w.evidence.price_bracket_checked = null },
+    (w) => { delete w.evidence.price_bracket.basis },
+  ]) {
+    const root = await jp104RootWithAudit(t, (audit) => mutate(audit.flow_estimate_warnings[0]))
+    const { lines } = guardrails(root)
+    assert.doesNotMatch(lines[0], /算術相容/)
+  }
+})
+
+test('EP78 B2：audit 與 receipt 同步改 BFI +1、T86 +20（SHA 重綁、intake 過）→ builder 對回 pack／原件擋下', async (t) => {
+  const bump = (w) => { w.bfi_ntd += 1; w.adopted_ntd += 1; w.t86_vwap_ntd += 20; w.diff_ntd = w.t86_vwap_ntd - w.bfi_ntd }
+  const root = await jp104RootWithAudit(t, (audit) => bump(audit.flow_estimate_warnings[0]), (receipt, delta) => {
+    bump(receipt.flow_estimate_warnings[0])
+    delta.required_rechecks = delta.required_rechecks.map((line) => line.replace('13948846743 元', '13948846744 元').replace('14096973319 元', '14096973339 元'))
+  })
+  assert.equal(checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).status, 'PASS')
+  const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'ep76' })
+  assert.throws(() => resolveEditorialIntake(root, contract), /金額與 pack 原列／BFI82U 原件／T86 witness 不符/)
+})

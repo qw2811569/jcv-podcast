@@ -468,6 +468,9 @@ const crosscheckOf = (r) => {
   } else {
     out.flow_vwap_legs = flowCross.vwap_legs
     out.flow_cross_method = flowCross.method ?? 'legacy_normalized_fixture'
+    // EP78 B3：保留 witness 原始 method（缺就是 undefined），供正式來源判定，不讓預設值把正式 witness 偽裝成 legacy。
+    out.flow_cross_raw_method = flowCross.method
+    out.flow_cross_has_selector = flowEv.selector !== undefined && flowEv.selector !== null
     out.flow_cross_coverage = flowCross.coverage ?? null
   }
   out.flow_cross = {
@@ -611,6 +614,19 @@ for (const [i, r] of rows.entries()) {
   // r.crosscheck——原本的寫法等於「合規的真 collector 產出永遠跳過交叉驗」，
   // 60 日校準完全沒被使用（Codex R31 §E3）。
   const x = crosscheckOf(r)
+  // EP78 B3：TWSE witness 帶正式標記（evidence selector、凍結輸入 SHA，或正式 T86 endpoint 且 method 缺／null），
+  // method 卻不是正式方法 → 契約錯（不可 override），不得走 legacy 逐欄比。真正 legacy（明寫非正式 method、
+  // 無 selector、無凍結輸入）與 TPEx 不受影響。
+  if (r.market === 'twse' && x.flow_vwap_legs) {
+    const formalMarked = x.flow_cross_has_selector
+      || x.flow_cross?.endpoint === 'derived: TWSE T86 shares × MI_INDEX security VWAP'
+        && (x.flow_cross_raw_method == null || Object.keys(x.flow_cross?.input_raw_sha256 ?? {}).length > 0)
+      || (Object.keys(x.flow_cross?.input_raw_sha256 ?? {}).length > 0 && x.flow_cross_raw_method == null)
+    if (formalMarked && x.flow_cross_raw_method !== TWSE_FLOW_ESTIMATE_METHOD) {
+      E(`${tag}：TWSE flow_cross 帶正式 T86 來源標記，witness method 卻是「${String(x.flow_cross_raw_method)}」，` +
+        `不是 ${TWSE_FLOW_ESTIMATE_METHOD} — 不得改走 legacy 比較`)
+    }
+  }
   if (x.index_close_alt !== undefined && Math.abs(x.index_close_alt - r.index_close) > 0.01) {
     CH(`${tag}：指數兩源差 ${(x.index_close_alt - r.index_close).toFixed(4)} 點 > 0.01 — ` +
       `兩源同為官方自己的表，結構性差異應為零；最常見是日期／row／cache 拿錯`)
@@ -706,7 +722,8 @@ for (const [i, r] of rows.entries()) {
         // EP78 最小修法（12/4 HA 裁定）：超限只在自營商避險買／賣腿（一或兩腿）、其餘八欄都在容忍內，
         // 且 verifyTwseFlowRow 已驗過 BFI82U 原件身分／日期（= 本列日期）／算術、T86 與 MI_INDEX 同日、
         // witness 十欄＝原件重算、股數無缺值、涵蓋完整 → 每腿留警示，金額採 BFI82U 原件值，不擋下游。
-        // 不核價格區間（不使用高低價），不宣稱兩源一致、算術相容或差額原因已查明。
+        // 放行不以價格區間為條件（共用重算仍會算出上下界，但本路徑不採用、不寫入 audit），
+        // 不宣稱兩源一致、算術相容或差額原因已查明。
         // 其他 actor、混腿、驗不齊、指數硬衝突一律照舊。
         for (const key of row.exceeded) {
           const { official, recomputed, floor, tolerance } = row.legs[key]

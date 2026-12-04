@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "b09792cb726b4b941b68b13357dc2542ddc65ca8d6f45cbcdb12684f6193498b"
+      "sha256": "6685a1044bda735be83aaf03a16ede2f127f30443f58ee24231d616f447920d5"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
-      "sha256": "eeff7db1d77a22ee2a18f704d9cb2f44521dccff46b7af2b669a8afe7242729e"
+      "sha256": "b3119598a5a37244b167c358aea57c1e6cdfe80f0b8743c220f14330d3adc770"
     },
     {
       "path": "podcast/tools/check-metaphor-writeback.mjs",
