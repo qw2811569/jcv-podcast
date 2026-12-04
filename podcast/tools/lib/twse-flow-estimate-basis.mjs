@@ -162,8 +162,12 @@ const priceCell = (cell) => {
   if (NO_PRICE_CELLS.has(text)) return { missing: true, value: null }
   if (!/^\d{1,3}(,\d{3})*(\.\d+)?$|^\d+(\.\d+)?$/.test(text)) return { missing: false, value: null }
   const value = Number(text.replace(/,/g, ''))
-  return { missing: false, value: value > 0 ? value : null }
+  // #206 R2 major 1：超長數字會變 Infinity，只收有限正數。
+  return { missing: false, value: Number.isFinite(value) && value > 0 ? value : null }
 }
+// #206 R2 major 1：重算用到的欄名在表頭必須恰好出現一次（正規化後完全相同）；重複欄會讓 colIndex 只取第一組。
+const normField = (name) => String(name).replace(/\s|　/g, '')
+const duplicatedFields = (fields, names) => names.filter((name) => fields.filter((field) => normField(field) === normField(name)).length !== 1)
 // 成交股數／金額：只收非負整數（可有千分位逗號）；小數、負數、空白都不收。
 const wholeCell = (cell) => {
   if (typeof cell !== 'string' && typeof cell !== 'number') return null
@@ -191,22 +195,28 @@ function twseQuoteTable(quotesRaw) {
  */
 export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
   const errors = []
+  // #206：錯交易日、表頭重複欄、行情逐格錯 → hard_errors（呼叫端當不可裁決硬錯）。errors 只放其餘可裁決項。
+  const hardErrors = []
+  const done = (legs = {}) => ({ ok: errors.length === 0 && hardErrors.length === 0, errors, hard_errors: hardErrors, legs })
   if (quotesRaw?.stat !== 'OK') errors.push(`MI_INDEX stat=${String(quotesRaw?.stat)}，不是 OK`)
   if (rawDateToIso(quotesRaw?.date) !== expectedDate) {
-    errors.push(`MI_INDEX payload date ${String(rawDateToIso(quotesRaw?.date))} ≠ ${expectedDate}`)
+    hardErrors.push(`MI_INDEX payload date ${String(rawDateToIso(quotesRaw?.date))} ≠ ${expectedDate}`)
   }
   if (detailRaw?.stat !== 'OK') errors.push(`T86 stat=${String(detailRaw?.stat)}，不是 OK`)
   if (rawDateToIso(detailRaw?.date) !== expectedDate) {
-    errors.push(`T86 payload date ${String(rawDateToIso(detailRaw?.date))} ≠ ${expectedDate}`)
+    hardErrors.push(`T86 payload date ${String(rawDateToIso(detailRaw?.date))} ≠ ${expectedDate}`)
   }
   const quoteTable = twseQuoteTable(quotesRaw)
   const detailFields = Array.isArray(detailRaw?.fields) ? detailRaw.fields : null
   const detailRows = Array.isArray(detailRaw?.data) ? detailRaw.data : null
   if (!quoteTable?.data?.length) errors.push('MI_INDEX 缺逐檔收盤行情表')
   if (!detailFields || !detailRows?.length) errors.push('T86 缺 fields／data')
-  if (!quoteTable?.data?.length || !detailFields || !detailRows?.length) {
-    return { ok: false, errors, legs: {} }
-  }
+  if (!quoteTable?.data?.length || !detailFields || !detailRows?.length) return done()
+  const dupQuote = duplicatedFields(quoteTable.fields, ['證券代號', '成交股數', '成交金額', '最低價', '最高價'])
+  const dupDetail = duplicatedFields(detailFields, ['證券代號', ...Object.values(TWSE_T86_LEG_FIELDS).flat()])
+  if (dupQuote.length) hardErrors.push(`MI_INDEX 行情表頭欄位不唯一或缺：${dupQuote.join('、')}`)
+  if (dupDetail.length) hardErrors.push(`T86 表頭欄位不唯一或缺：${dupDetail.join('、')}`)
+  if (dupQuote.length || dupDetail.length) return done()
 
   let qi
   let codeIdx
@@ -225,7 +235,7 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
     ]))
   } catch (error) {
     errors.push(`欄名不符：${error.message}`)
-    return { ok: false, errors, legs: {} }
+    return done()
   }
 
   // #206 R1 major 1：參與重算的行情列（T86 有股數的代號）先逐格驗，錯就是 quote_errors（呼叫端當硬錯）。
@@ -284,7 +294,7 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
     }
     prices.set(code, { vwap: value / shares, low, high })
   }
-  if (quoteErrors.length) errors.push(...quoteErrors)
+  hardErrors.push(...quoteErrors)
 
   const acc = {}
   for (const actor of Object.keys(legIdx)) {
@@ -331,7 +341,7 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
     invalid_share_cells: value.invalid_share_cells,
     contributing_rows: value.rows,
   }]))
-  return { ok: errors.length === 0, errors, quote_errors: quoteErrors, legs }
+  return done(legs)
 }
 
 export const TWSE_FLOW_ACTOR_LEGS = Object.freeze(Object.keys(TWSE_T86_LEG_FIELDS)
@@ -412,11 +422,11 @@ export function verifyTwseFlowRow({
   if (extraWitness.length) reasons.push(`flow_cross witness 有未知欄 ${extraWitness.join('、')}`)
 
   const bfi = verifyBfiOfficialRaw(bfiRaw, date)
-  reasons.push(...bfi.errors)
+  // #206 R2 major 2：錯交易日不可裁決。
+  for (const error of bfi.errors) (error.startsWith('BFI82U payload date') ? hard : reasons).push(error)
   const basis = twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate: date })
-  const quoteErrors = new Set(basis.quote_errors ?? [])
-  reasons.push(...basis.errors.filter((error) => !quoteErrors.has(error)))
-  hard.push(...quoteErrors)
+  reasons.push(...basis.errors)
+  hard.push(...(basis.hard_errors ?? []))
 
   const legs = {}
   const exceeded = []

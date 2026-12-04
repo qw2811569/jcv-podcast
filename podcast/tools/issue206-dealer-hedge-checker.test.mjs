@@ -186,9 +186,7 @@ test('官方欄位錯：BFI82U 欄名不符 → 原件未驗齊，擋', (t) => {
 test('官方日期錯：T86 原件日期不是該列日期 → 擋', (t) => {
   const parts = hedgeParts()
   parts.t86.date = '20261124'
-  const result = runChecker(t, buildPack(t, parts))
-  blocked(result)
-  assert.match(result.output, /T86 payload date 2026-11-24 ≠ 2026-11-23/)
+  failed(runChecker(t, buildPack(t, parts)), /T86 payload date 2026-11-24 ≠ 2026-11-23/)
 })
 
 test('官方日期錯：BFI82U 原件日期不是該列日期 → 契約錯，擋', (t) => {
@@ -433,18 +431,10 @@ test('R1 M3：index_primary 指向同日另一份含非法價的 MI_INDEX、witn
   failed(runChecker(t, pack), /flow_cross 行情輸入 .* 不是同列 index_primary 的 MI_INDEX/)
 })
 
-test('R1 M2：TPEx 裁決（scope 只點 TPEx）＋TWSE T86 日期錯 → 不連帶放行（舊版 PASS_ADJUDICATED）', (t) => {
+test('R1 M2：TPEx 裁決（scope 只點 TPEx）＋TWSE T86 日期錯 → 錯交易日硬錯 FAIL（舊版 PASS_ADJUDICATED）', (t) => {
   const parts = hedgeParts()
   parts.t86.date = '20261124'
-  const result = runChecker(t, tpexAdjudicated(buildPack(t, parts, { tpexZeroActor: 'investment_trust' })))
-  assert.equal(result.status, 2, result.output)
-  assert.equal(result.audit.status, 'DATA_CONFLICT')
-  assert.match(result.output, /不在 adjudication\.scope 內/)
-  assert.match(result.output, /scope 須含 2026-11-23 twse flow_cross/)
-  // 驗不齊本身＋witness 診斷比出的兩腿，都要 TWSE scope 點名。
-  assert.equal(result.audit.unadjudicated_conflicts.length, 3)
-  assert.ok(result.audit.unadjudicated_conflicts.every((item) => item.accepted_scopes.includes('2026-11-23 twse flow_cross')))
-  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+  failed(runChecker(t, tpexAdjudicated(buildPack(t, parts, { tpexZeroActor: 'investment_trust' }))), /T86 payload date 2026-11-24 ≠ 2026-11-23/)
 })
 
 test('R1 M2：TPEx 裁決＋TWSE 非法行情 → 硬錯 FAIL，裁決不可涵蓋', (t) => {
@@ -485,4 +475,84 @@ test('R1 M2：scope 少點一腿 → 仍擋', (t) => {
   ]))
   assert.equal(result.status, 2, result.output)
   assert.deepEqual(result.audit.unadjudicated_conflicts.map((item) => item.accepted_scopes[0]), ['2026-11-23 twse investment_trust.buy'])
+})
+
+// ---- R2（review-r2.md）反例：每項在 R2 head 73f7d74a 放行，新版必須擋。----
+
+test('R2 M1：MI_INDEX 表頭插入重複的最高價／最低價欄（第一組 --/--、原欄 0/--）→ 欄位不唯一硬錯', (t) => {
+  const parts = hedgeParts()
+  const table = quoteTable(parts)
+  const [hi, lo] = [table.fields.indexOf('最高價'), table.fields.indexOf('最低價')]
+  table.fields.splice(0, 0, '最高價', '最低價')
+  for (const row of table.data) {
+    const code = String(row[0]).trim()
+    const extra = code === '00707R' ? ['--', '--'] : [row[hi], row[lo]]
+    if (code === '00707R') row[hi] = '0'
+    row.splice(0, 0, ...extra)
+  }
+  // 代號欄被擠到第 3 欄：checker 須先因表頭重複擋下，而不是取第一組高低價。
+  failed(runChecker(t, buildPack(t, parts)), /MI_INDEX 行情表頭欄位不唯一或缺：最低價、最高價/)
+})
+
+test('R2 M1：最高價寫成 309 位的 9（Number 變 Infinity）、最低價 1 → 非有限正數，硬錯', (t) => {
+  const parts = hedgeParts()
+  const quote = quoteRow(parts, '00707R')
+  quote[col(parts, '最高價')] = '9'.repeat(309)
+  quote[col(parts, '最低價')] = '1'
+  failed(runChecker(t, buildPack(t, parts)), /00707R 最高價「9+」／最低價「1」非法/)
+})
+
+test('R2 M2：TPEx 裁決＋整列 twse flow_cross scope、未逐腿點名 → 避險兩腿＋投信買超限仍擋', (t) => {
+  const parts = hedgeParts()
+  setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
+  const result = runChecker(t, tpexAdjudicated(buildPack(t, parts, { tpexZeroActor: 'investment_trust' }), [
+    '2026-11-23 tpex investment_trust', '2026-11-23 twse flow_cross',
+  ]))
+  assert.equal(result.status, 2, result.output)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+  assert.deepEqual(result.audit.unadjudicated_conflicts.map((item) => item.accepted_scopes).sort(), [
+    ['2026-11-23 twse dealer_hedge.buy'], ['2026-11-23 twse dealer_hedge.sell'], ['2026-11-23 twse investment_trust.buy'],
+  ])
+})
+
+test('R2 M2：T86 錯日＋scope 點名 twse flow_cross 與各腿 → 仍是不可裁決硬錯', (t) => {
+  const parts = hedgeParts()
+  parts.t86.date = '20261124'
+  failed(runChecker(t, tpexAdjudicated(buildPack(t, parts, { tpexZeroActor: 'investment_trust' }), [
+    '2026-11-23 tpex investment_trust', '2026-11-23 twse flow_cross', '2026-11-23 twse dealer_hedge.buy', '2026-11-23 twse dealer_hedge.sell',
+  ])), /T86 payload date 2026-11-24 ≠ 2026-11-23/)
+})
+
+test('R2 M2：MI_INDEX 錯日、BFI82U 錯日 → 硬錯 FAIL', (t) => {
+  for (const key of ['mi', 'bfi']) {
+    const parts = hedgeParts()
+    parts[key].date = '20261124'
+    failed(runChecker(t, buildPack(t, parts)), /payload date|raw 日期 2026-11-24/)
+  }
+})
+
+test('R2 M3：正式收據保留 selector／SHA，只從 witness 拿掉 method＋00707R 0/--＋TPEx 裁決 → 硬錯 FAIL（不走 legacy）', (t) => {
+  const parts = hedgeParts()
+  const quote = quoteRow(parts, '00707R')
+  quote[col(parts, '最高價')] = '0'
+  quote[col(parts, '最低價')] = '--'
+  const pack = rewriteWitness(t, buildPack(t, parts, { tpexZeroActor: 'investment_trust' }), (witness) => { delete witness.method })
+  failed(runChecker(t, tpexAdjudicated(pack)), /witness method 卻是「undefined」[\s\S]*不得改走 legacy 比較/)
+})
+
+test('R2 M3：只拿掉 witness method（行情合法、無裁決）→ 硬錯 FAIL', (t) => {
+  const pack = rewriteWitness(t, buildPack(t, hedgeParts()), (witness) => { delete witness.method })
+  failed(runChecker(t, pack), /不得改走 legacy 比較/)
+})
+
+test('R2 舊正常路：legacy witness（無 selector、無凍結輸入）照舊逐欄比，避險兩腿超限 DATA_CONFLICT', (t) => {
+  const result = runChecker(t, buildPack(t, hedgeParts(), { witnessMode: 'legacy' }))
+  assert.equal(result.status, 2, result.output)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+  assert.doesNotMatch(result.output, /不得改走 legacy/)
+})
+
+test('R2 M3：拿掉 selector 也拿掉 witness method（仍有凍結輸入 SHA）→ 硬錯 FAIL', (t) => {
+  const pack = rewriteWitness(t, buildPack(t, hedgeParts()), (witness, cross) => { delete witness.method; delete cross.selector })
+  failed(runChecker(t, pack), /不得改走 legacy 比較/)
 })

@@ -628,6 +628,15 @@ for (const [i, r] of rows.entries()) {
   // r.crosscheck——原本的寫法等於「合規的真 collector 產出永遠跳過交叉驗」，
   // 60 日校準完全沒被使用（Codex R31 §E3）。
   const x = crosscheckOf(r)
+  // #206 R2 major 3：帶正式收據（collector 必寫的 selector；或有凍結輸入 SHA 卻沒寫 method）的 TWSE flow_cross，witness method 缺或不是正式方法
+  // 就是硬錯，不得落到 legacy 逐欄比較而略過原件硬驗與逐項裁決。舊 legacy witness（無 selector、無輸入 SHA）照舊。
+  if (r.market === 'twse' && x.flow_cross
+    && (x.flow_cross.binding?.selector
+      || (Object.keys(x.flow_cross.input_raw_sha256 ?? {}).length && x.flow_cross.binding?.witnessMethod === undefined))
+    && x.flow_cross.binding?.witnessMethod !== TWSE_FLOW_ESTIMATE_METHOD) {
+    E(`${tag}：TWSE flow_cross 帶正式收據（selector／凍結輸入 SHA），witness method 卻是「${String(x.flow_cross.binding?.witnessMethod)}」，` +
+      `不是 ${TWSE_FLOW_ESTIMATE_METHOD} — 不得改走 legacy 比較`)
+  }
   if (x.index_close_alt !== undefined && Math.abs(x.index_close_alt - r.index_close) > 0.01) {
     CH(`${tag}：指數兩源差 ${(x.index_close_alt - r.index_close).toFixed(4)} 點 > 0.01 — ` +
       `兩源同為官方自己的表，結構性差異應為零；最常見是日期／row／cache 拿錯`)
@@ -674,7 +683,8 @@ for (const [i, r] of rows.entries()) {
       })
       const { row } = verdict
       const flowScope = `${r.date} ${r.market} flow_cross`
-      const scoped = (key) => (key ? [`${r.date} ${r.market} ${key}`, flowScope] : [flowScope])
+      // #206 R2 major 2：超限腿只認逐腿 scope；整列 flow_cross 只涵蓋「驗不齊」本身，不連帶放行任何超限腿。
+      const scoped = (key) => (key ? [`${r.date} ${r.market} ${key}`] : [flowScope])
       const conflictText = (key) => {
         const { official, recomputed, tolerance } = row.legs[key]
         return `${tag} ${key}：BFI ${(official / 1e8).toFixed(2)} 億 vs T86 VWAP ${(recomputed.estimate_ntd / 1e8).toFixed(2)} 億，` +

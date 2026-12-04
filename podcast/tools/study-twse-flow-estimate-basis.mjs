@@ -90,7 +90,7 @@ while (rows.length < days && scanned < days * 3) {
   const bfiCheck = verifyBfiOfficialRaw(bfi, iso)
   const basis = twseFlowEstimateBasis({ quotesRaw: mi, detailRaw: t86, expectedDate: iso })
   if (!bfiCheck.ok || !basis.ok) {
-    skipped.push({ date: iso, why: [...bfiCheck.errors, ...basis.errors].join('；') })
+    skipped.push({ date: iso, why: [...bfiCheck.errors, ...basis.errors, ...(basis.hard_errors ?? [])].join('；') })
     continue
   }
   const legs = []
