@@ -1842,7 +1842,11 @@ export function makeBriefPayload(
   // 週五／late-start 走 intake receipt（audit 另列 required_input），週三走市場投影的 market_check。
   const twseFlowWarnings = [
     ...flowEstimateWarnings,
-    ...(marketProjection?.status === 'READY' ? marketProjection.market_check?.flow_estimate_warnings ?? [] : []),
+    // #206 R1 major 5：採用指示只對應選定 pack（投影 sources[0]）；另一份同窗 pack 的警示留在 market_check 供稽核。
+    ...(marketProjection?.status === 'READY'
+      ? (marketProjection.market_check?.flow_estimate_warnings ?? [])
+        .filter((warning) => warning.market_pack?.path === marketProjection.sources?.[0]?.path)
+      : []),
   ]
   const codeFirst = isCodeFirst(contract)
   const stagedPath = phase === 'research'

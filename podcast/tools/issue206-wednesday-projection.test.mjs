@@ -40,7 +40,11 @@ function wednesdayFixture(t, parts) {
   const row = pack.rows.find((item) => item.date === SESSION && item.market === 'twse')
   row.institutional_flows = parts.twseRow.institutional_flows
   for (const evidence of pack.source_evidence.filter((item) => item.returned_date === SESSION && item.market === 'twse')) {
-    if (evidence.role === 'flow_primary') {
+    if (evidence.role === 'index_primary') {
+      // collector 讓同列 index_primary 與 witness 行情輸入共用同一份 MI_INDEX（#206 R1 major 3 綁定）。
+      evidence.endpoint = 'TWSE MI_INDEX 價格指數'
+      evidence.raw_sha256 = quotes
+    } else if (evidence.role === 'flow_primary') {
       evidence.endpoint = 'TWSE BFI82U'
       evidence.raw_sha256 = raw(parts.bfi)
     } else if (evidence.role === 'flow_cross') {
@@ -109,4 +113,44 @@ test('週三 12/9：避險兩腿＋其他腿超限 → 真 checker 擋，投影 
   assert.equal(value.status, 'BLOCKED')
   assert.match(value.issues.join('\n'), /check-market-pack\.mjs 未通過（2）[\s\S]*investment_trust\.buy[\s\S]*DATA_CONFLICT/)
   assert.equal(fs.existsSync(path.join(f.root, 'ep63/market-pack.check-audit.json')), false)
+})
+
+// ---- #206 R1 major 5：full 與 recording 兩份同窗 pack 的同日同腿 BFI 互斥時不得同時給兩個採用值 ----
+
+function addRecordingPack(t, f, parts) {
+  const raw = (value) => {
+    const bytes = Buffer.from(JSON.stringify(value))
+    const hash = crypto.createHash('sha256').update(bytes).digest('hex')
+    fs.writeFileSync(path.join(f.root, 'data/raw', `${hash}.json`), bytes)
+    return hash
+  }
+  const pack = structuredClone(JSON.parse(fs.readFileSync(f.marketFile, 'utf8')))
+  pack.extensions.recording_freshness = { price_as_of: AIR, institutional_as_of: AIR, is_fallback: false, fallback_reason: null }
+  const row = pack.rows.find((item) => item.date === SESSION && item.market === 'twse')
+  row.institutional_flows = parts.twseRow.institutional_flows
+  pack.source_evidence.find((item) => item.returned_date === SESSION && item.market === 'twse' && item.role === 'flow_primary').raw_sha256 = raw(parts.bfi)
+  writeJson(path.join(f.root, f.contract.episodeArg, 'recording-market-pack.json'), pack)
+}
+
+test('R1 M5：market-pack 與 recording-market-pack 的 12/7 避險買 BFI 不同（43.28 vs 93.28 億）→ 投影 BLOCKED，兩份 audit 保留', (t) => {
+  const f = wednesdayFixture(t, relabelTwseRawDate(hedgeParts(), SESSION))
+  addRecordingPack(t, f, relabelTwseRawDate(hedgeParts({ buy: 9_328_000_000 }), SESSION))
+  const value = produce(f)
+  assert.equal(value.status, 'BLOCKED')
+  assert.match(value.issues.join('\n'), /full 與 recording 的 2026-12-07 twse dealer_hedge\.buy BFI 金額不同（4328000000 vs 9328000000）/)
+  for (const name of ['market-pack.check-audit.json', 'recording-market-pack.check-audit.json']) {
+    assert.ok(fs.existsSync(path.join(f.root, 'ep63', name)), `${name} 應保留供對帳`)
+  }
+})
+
+test('R1 M5 正件：兩份 pack 同值 → READY；brief 採用指示只對應選定 pack，不重複', (t) => {
+  const f = wednesdayFixture(t, relabelTwseRawDate(hedgeParts(), SESSION))
+  addRecordingPack(t, f, relabelTwseRawDate(hedgeParts(), SESSION))
+  const value = produce(f)
+  assert.equal(value.status, 'READY', value.issues?.join('\n'))
+  assert.equal(value.market_check.flow_estimate_warnings.length, 4)
+  const brief = makeBriefPayload(f.contract, 'research', [], {}, [], null, null, false, null, value, null, [])
+  const lines = brief.guardrails.source_policy.filter((line) => line.startsWith(`#206 ${HEDGE}：`))
+  assert.equal(lines.length, 2)
+  assert.equal(value.sources[0].path, 'ep63/market-pack.json')
 })

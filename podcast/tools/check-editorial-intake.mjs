@@ -23,6 +23,7 @@ import {
   LATE_START_SCHEMA,
   lateStartClosesAt,
   lateStartOpensAt,
+  flowEstimateRecheckLines,
   precloseWindowClose,
 } from './lib/editorial-intake.mjs'
 
@@ -230,21 +231,45 @@ function validateReceipt(receipt, label, podcastDir, errors, { expectedFile = nu
 
 // JP-104：market pack receipt 帶 TWSE 估算口徑警示時，標籤、receipt 摘要與 checker audit 原件
 // 必須三方一致。缺 audit 卻標警示、或有 audit 卻用乾淨標籤，都等於把「採 BFI、非雙源一致」洗掉。
+// #206 R1 major 4：collector 只在有警示時把 audit 留在 pack 同目錄（`<pack>.check-audit.json`），沒警示就刪掉。
+// 所以不信 receipt 自述：同目錄已有 audit 原件、receipt 卻沒綁，就是把警示整組拿掉。
+// 回傳已驗的 audit 警示（供 recheck 全文核對），沒有或驗不過回 null。
+const canonicalCheckAuditPath = (packPath) => (typeof packPath === 'string' && packPath.endsWith('.json')
+  ? packPath.replace(/\.json$/u, '.check-audit.json')
+  : null)
+function existingSiblingAudit(podcastDir, receipt) {
+  const relative = canonicalCheckAuditPath(receipt?.path)
+  if (!relative || path.isAbsolute(relative) || relative.split('/').includes('..')) return null
+  try {
+    fs.lstatSync(path.join(podcastDir, ...relative.split('/')))
+    return relative
+  } catch (error) {
+    if (error.code === 'ENOENT') return null
+    throw error
+  }
+}
 function validateMarketPackCheckAudit(receipt, label, podcastDir, errors) {
-  if (!isObject(receipt)) return
+  if (!isObject(receipt)) return null
   const warned = typeof receipt.validation === 'string' && receipt.validation.endsWith(TWSE_FLOW_ESTIMATE_WARNING_SUFFIX)
   const declared = ['check_audit', 'flow_estimate_warnings', 'twse_flow_dual_source_consistent']
     .filter((key) => Object.hasOwn(receipt, key))
-  if (!warned && !declared.length) return
+  const sibling = existingSiblingAudit(podcastDir, receipt)
+  if (!warned && !declared.length) {
+    if (sibling) errors.push(`${label} 同目錄已有 check audit 原件 ${sibling}，receipt 卻沒有綁定它與 TWSE 法人金額警示`)
+    return null
+  }
   if (!warned) {
     errors.push(`${label} 有 ${declared.join('、')} 卻沒有 ${TWSE_FLOW_ESTIMATE_WARNING_SUFFIX} 標籤`)
-    return
+    return null
+  }
+  if (isObject(receipt.check_audit) && receipt.check_audit.path !== canonicalCheckAuditPath(receipt.path)) {
+    errors.push(`${label}.check_audit 必須是 pack 同名的 ${String(canonicalCheckAuditPath(receipt.path))}`)
   }
   if (receipt.twse_flow_dual_source_consistent !== false) {
     errors.push(`${label}.twse_flow_dual_source_consistent 必須是 false`)
   }
   const file = validateReceipt(receipt.check_audit, `${label}.check_audit`, podcastDir, errors)
-  if (!file) return
+  if (!file) return null
   if (typeof receipt.path === 'string' && path.posix.dirname(receipt.check_audit.path) !== path.posix.dirname(receipt.path)) {
     errors.push(`${label}.check_audit 必須與 market pack 在同一個 immutable sources 目錄`)
   }
@@ -253,7 +278,7 @@ function validateMarketPackCheckAudit(receipt, label, podcastDir, errors) {
     audit = JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch (error) {
     errors.push(`${label}.check_audit JSON 解析失敗：${error.message}`)
-    return
+    return null
   }
   if (audit?.schema_version !== 'market-pack-check-audit/v1') errors.push(`${label}.check_audit schema 不是 market-pack-check-audit/v1`)
   if (!TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES.includes(audit?.status) || audit?.passed !== true) {
@@ -272,7 +297,7 @@ function validateMarketPackCheckAudit(receipt, label, podcastDir, errors) {
   const receiptWarnings = Array.isArray(receipt.flow_estimate_warnings) ? receipt.flow_estimate_warnings : []
   if (!auditWarnings.length || auditWarnings.length !== receiptWarnings.length) {
     errors.push(`${label}.flow_estimate_warnings 必須與 check_audit 同數且非空`)
-    return
+    return null
   }
   const identity = (warning) => [
     warning?.code, warning?.date, warning?.market, warning?.actor_leg,
@@ -295,6 +320,7 @@ function validateMarketPackCheckAudit(receipt, label, podcastDir, errors) {
       errors.push(`${label}.flow_estimate_warnings[${index}] 差額／容忍與兩值不一致或未超限`)
     }
   }
+  return auditWarnings
 }
 
 function validateReceiptSet(
@@ -620,12 +646,21 @@ function validatePostclose(postclose, preclose, contract, podcastDir, preclosePa
   })
   for (const receipt of Array.isArray(postclose.current_source_receipts) ? postclose.current_source_receipts : []) {
     if (receipt?.role !== 'closing_market_delta') continue
-    validateMarketPackCheckAudit(receipt, 'postclose.current_market_pack', podcastDir, errors)
-    for (const warning of Array.isArray(receipt.flow_estimate_warnings) ? receipt.flow_estimate_warnings : []) {
-      const marker = `${warning?.code}：${warning?.date} ${warning?.market} ${warning?.actor_leg} `
-      if (!Array.isArray(postclose.required_rechecks)
-        || !postclose.required_rechecks.some((item) => typeof item === 'string' && item.startsWith(marker))) {
-        errors.push(`postclose.required_rechecks 必須明示 ${marker.trim()} 的 TWSE 法人金額警示`)
+    const verified = validateMarketPackCheckAudit(receipt, 'postclose.current_market_pack', podcastDir, errors)
+    // #206 R1 major 4：recheck 由已驗 audit 警示以 producer 同一函式重建，逐字核對；
+    // 同代碼開頭卻不是重建全文的行（例如把後文改成「雙源一致、可錄音」）一律擋。
+    const sourceWarnings = verified ?? (Array.isArray(receipt.flow_estimate_warnings) ? receipt.flow_estimate_warnings : [])
+    const expected = flowEstimateRecheckLines({ flow_estimate_warnings: sourceWarnings })
+    const rechecks = Array.isArray(postclose.required_rechecks) ? postclose.required_rechecks : []
+    for (const [index, line] of expected.entries()) {
+      if (!rechecks.includes(line)) {
+        const warning = sourceWarnings[index]
+        errors.push(`postclose.required_rechecks 必須明示 ${warning?.code}：${warning?.date} ${warning?.market} ${warning?.actor_leg} 的 TWSE 法人金額警示（逐字等於由 check audit 重建的全文）`)
+      }
+    }
+    for (const item of rechecks) {
+      if (typeof item === 'string' && TWSE_FLOW_WARNING_CODES.some((code) => item.startsWith(`${code}：`)) && !expected.includes(item)) {
+        errors.push(`postclose.required_rechecks 有不是由 check audit 重建的 TWSE 法人金額警示行：${item.slice(0, 80)}`)
       }
     }
   }

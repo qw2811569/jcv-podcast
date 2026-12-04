@@ -454,3 +454,52 @@ test('#206 避險警示綁進週五 brief：required_input、market_check_warnin
   }
   assert.ok(!brief.guardrails.source_policy.some((line) => line.startsWith('JP-104 ')))
 })
+
+// ---- #206 R1 major 4：週五 intake 不能把已產出的警示整組洗掉，recheck 必須逐字等於由 audit 重建的全文 ----
+
+test('#206 R1 M4：保留 pack／audit 原件，只從 delta 一起拿掉後綴、三個警示欄位與 recheck → intake 擋（舊版 PASS）', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, hedgeParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const deltaPath = path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+  const receipt = delta.current_source_receipts.find((item) => item.role === 'closing_market_delta')
+  receipt.validation = receipt.validation.replace(/_WITH_TWSE_FLOW_ESTIMATE_WARNING$/u, '')
+  for (const key of ['check_audit', 'flow_estimate_warnings', 'twse_flow_dual_source_consistent']) delete receipt[key]
+  delta.required_rechecks = delta.required_rechecks.filter((item) => !item.startsWith(`${HEDGE_CODE}：`))
+  writeJson(deltaPath, delta)
+  assert.ok(fs.existsSync(path.join(root, AUDIT_PATH)))
+  const result = checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' })
+  assert.equal(result.status, 'BLOCKED', result.errors.join('\n'))
+  assert.match(result.errors.join('\n'), /同目錄已有 check audit 原件 ep76\/editorial-intake-sources\/postclose\/market-pack\.postclose\.check-audit\.json，receipt 卻沒有綁定/)
+  const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'ep76' })
+  assert.throws(() => resolveEditorialIntake(root, contract), /check-editorial-intake|check audit/)
+})
+
+test('#206 R1 M4：保留 recheck 前綴、後文改成「雙源一致、價格區間相容、可錄音」→ intake 擋（舊版 PASS）', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, hedgeParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const deltaPath = path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+  const prefix = `${HEDGE_CODE}：2026-11-23 twse dealer_hedge.buy `
+  delta.required_rechecks = delta.required_rechecks.map((item) => (item.startsWith(prefix) ? `${prefix}雙源一致、價格區間相容、可錄音。` : item))
+  writeJson(deltaPath, delta)
+  const errors = checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).errors.join('\n')
+  assert.match(errors, /必須明示 TWSE_DEALER_HEDGE_FLOW_DIVERGENCE：2026-11-23 twse dealer_hedge\.buy 的 TWSE 法人金額警示（逐字等於由 check audit 重建的全文）/)
+  assert.match(errors, /有不是由 check audit 重建的 TWSE 法人金額警示行/)
+})
+
+test('#206 R1 M4：check_audit 改指同目錄另一個檔名 → 擋', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, hedgeParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const deltaPath = path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+  const receipt = delta.current_source_receipts.find((item) => item.role === 'closing_market_delta')
+  const alias = AUDIT_PATH.replace('.check-audit.json', '.audit-copy.json')
+  fs.copyFileSync(path.join(root, AUDIT_PATH), path.join(root, alias))
+  receipt.check_audit.path = alias
+  writeJson(deltaPath, delta)
+  assert.match(checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).errors.join('\n'), /check_audit 必須是 pack 同名的/)
+})

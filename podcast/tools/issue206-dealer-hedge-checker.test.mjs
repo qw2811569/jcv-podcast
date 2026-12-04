@@ -32,6 +32,24 @@ function runChecker(t, pack, args = []) {
   }
 }
 
+const quoteTable = (parts) => parts.mi.tables.find((item) => item.fields?.includes('證券代號') && item.fields.includes('成交股數'))
+const quoteRow = (parts, code) => quoteTable(parts).data.find((row) => String(row[0]).trim() === code)
+const col = (parts, name) => quoteTable(parts).fields.indexOf(name)
+// 硬錯：exit 1、FAIL、不出任何警示（不可裁決）。
+const failed = (result, pattern) => {
+  assert.equal(result.status, 1, result.output)
+  assert.equal(result.audit.status, 'FAIL', result.output)
+  assert.equal(result.audit.passed, false)
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+  assert.doesNotMatch(result.output, /TWSE_DEALER_HEDGE_FLOW_DIVERGENCE 2026|TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE 2026/)
+  if (pattern) assert.match(result.output, pattern)
+}
+const tpexAdjudicated = (pack, scope = ['2026-11-23 tpex investment_trust']) => {
+  pack.validation.overall = 'ADJUDICATED'
+  pack.validation.adjudication = { by: 'issue206-synthetic-owner', at: '2026-12-04 18:30:00', reason: '合成測試：TPEx 投信全 0 經人工確認', scope }
+  return pack
+}
+
 const blocked = (result, status = 'DATA_CONFLICT') => {
   assert.notEqual(result.status, 0, result.output)
   assert.equal(result.audit.status, status, result.output)
@@ -240,18 +258,16 @@ test('非法數量：T86 避險股數為負 → 不能當 0，擋', (t) => {
   assert.match(result.output, /dealer_hedge\.sell 有 1 格 T86 股數缺值或不是非負整數/)
 })
 
-test('非法價格：避險股數對應的行情最高價低於最低價 → 擋', (t) => {
+test('非法價格：避險股數對應的行情最高價低於最低價 → 硬錯 FAIL，不出警示', (t) => {
   const parts = hedgeParts()
   const column = parts.t86.fields.indexOf('自營商買進股數(避險)')
   const code = String(parts.t86.data.find((row) => Number(String(row[column]).replaceAll(',', '')) > 0)[0]).trim()
-  const table = parts.mi.tables.find((item) => item.fields?.includes('證券代號') && item.fields.includes('成交股數'))
+  const table = quoteTable(parts)
   const quote = table.data.find((row) => String(row[0]).trim() === code)
   const [hi, lo] = [table.fields.indexOf('最高價'), table.fields.indexOf('最低價')]
   ;[quote[hi], quote[lo]] = [quote[lo], quote[hi]]
   if (quote[hi] === quote[lo]) quote[hi] = '0.01'
-  const result = runChecker(t, buildPack(t, parts))
-  blocked(result)
-  assert.match(result.output, /最高／最低價非法/)
+  failed(runChecker(t, buildPack(t, parts)), /最高價「[^」]*」／最低價「[^」]*」非法/)
 })
 
 test('硬指數錯：指數雙源不符 → DATA_CONFLICT_HARD，避險警示也不放行', (t) => {
@@ -296,4 +312,177 @@ test('classifier 單元：row 未驗齊、空超限、未知代碼組合都不�
   assert.equal(isAllowedTwseFlowWarning(HEDGE, 'dealer_proprietary.sell'), false)
   assert.equal(isAllowedTwseFlowWarning('TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE', 'dealer_proprietary.sell'), true)
   assert.equal(isAllowedTwseFlowWarning('ADJUDICATED', 'dealer_hedge.buy'), false)
+})
+
+// ---- R1（review-r1.md）反例：每項在舊 head 0604e25a 放行（exit 0、兩筆警示），新版必須擋。----
+
+test('R1 M1：00707R 最高價 0、最低價 -- → 非法價格硬錯（舊版當缺區間放行）', (t) => {
+  const parts = hedgeParts()
+  const quote = quoteRow(parts, '00707R')
+  quote[col(parts, '最高價')] = '0'
+  quote[col(parts, '最低價')] = '--'
+  failed(runChecker(t, buildPack(t, parts)), /00707R 最高價「0」／最低價「--」非法/)
+})
+
+test('R1 M1：00707R 最高價 --、最低價 -1 → 非法價格硬錯', (t) => {
+  const parts = hedgeParts()
+  const quote = quoteRow(parts, '00707R')
+  quote[col(parts, '最高價')] = '--'
+  quote[col(parts, '最低價')] = '-1'
+  failed(runChecker(t, buildPack(t, parts)), /00707R 最高價「--」／最低價「-1」非法/)
+})
+
+test('R1 M1：一端「--」另一端正數、或空字串 → 不是官方缺值，硬錯', (t) => {
+  for (const [hi, lo] of [['30.5', '--'], ['', '']]) {
+    const parts = hedgeParts()
+    const quote = quoteRow(parts, '00707R')
+    quote[col(parts, '最高價')] = hi
+    quote[col(parts, '最低價')] = lo
+    failed(runChecker(t, buildPack(t, parts)), /00707R 最高價.*非法/)
+  }
+})
+
+test('R1 M1：行情列截短（缺高低價欄）→ 缺欄硬錯，不當官方缺值', (t) => {
+  const parts = hedgeParts()
+  const quote = quoteRow(parts, '00707R')
+  quote.length = col(parts, '最高價')
+  failed(runChecker(t, buildPack(t, parts)), /MI_INDEX 00707R 列有 \d+ 欄，表頭 16 欄/)
+})
+
+test('R1 M1：同代號重複，後一筆乾淨行情蓋掉前一筆非法價 → 重複代號硬錯', (t) => {
+  const parts = hedgeParts()
+  const quote = quoteRow(parts, '00707R')
+  const clean = [...quote]
+  quote[col(parts, '最高價')] = '0'
+  quote[col(parts, '最低價')] = '5'
+  clean[col(parts, '最高價')] = '32.5'
+  clean[col(parts, '最低價')] = '31.9'
+  quoteTable(parts).data.push(clean)
+  failed(runChecker(t, buildPack(t, parts)), /MI_INDEX 代號 00707R 重複出現/)
+})
+
+test('R1 M1：成交股數與金額同比例改成小數（VWAP 不變）→ 量值硬錯', (t) => {
+  const parts = hedgeParts()
+  const column = parts.t86.fields.indexOf('自營商買進股數(避險)')
+  const code = String(parts.t86.data.find((row) => Number(String(row[column]).replaceAll(',', '')) > 0)[0]).trim()
+  const quote = quoteRow(parts, code)
+  const shares = Number(String(quote[col(parts, '成交股數')]).replaceAll(',', ''))
+  const value = Number(String(quote[col(parts, '成交金額')]).replaceAll(',', ''))
+  quote[col(parts, '成交股數')] = String(shares / 4)
+  quote[col(parts, '成交金額')] = String(value / 4)
+  if (Number.isInteger(shares / 4) && Number.isInteger(value / 4)) {
+    quote[col(parts, '成交股數')] = `${shares}.5`
+    quote[col(parts, '成交金額')] = `${value}.5`
+  }
+  failed(runChecker(t, buildPack(t, parts)), /成交股數「[^」]*」／成交金額「[^」]*」不是非負整數/)
+})
+
+test('R1 M1：JP-104 單欄可降級的列，另一檔行情非法 → 硬錯先於 JP-104 分支，不出 JP-104 警示', (t) => {
+  const parts = loadParts()
+  const quote = quoteRow(parts, '00707R')
+  quote[col(parts, '最高價')] = '0'
+  quote[col(parts, '最低價')] = '--'
+  failed(runChecker(t, buildPack(t, parts)), /00707R 最高價「0」／最低價「--」非法/)
+})
+
+test('R1 M1 正件：兩端都是官方「--」（只有零股成交）仍是缺區間，不擋', (t) => {
+  const result = runChecker(t, buildPack(t, hedgeParts()))
+  assert.equal(result.status, 0, result.output)
+  assert.equal(result.audit.flow_estimate_warnings[0].evidence.bracket_missing_shares, 100)
+  // R1 minor 1：缺區間時不印完整上界、audit 不給 upper_ntd。
+  assert.match(result.output, /價格區間不完整（100 股官方未列高低價）：已知下界 447\.61 億，上界未知（BFI 低於已知下界）/)
+  assert.doesNotMatch(result.output, /\[447\.61, 479\.87\]/)
+  const bracket = result.audit.flow_estimate_warnings[0].evidence.price_bracket
+  assert.deepEqual([bracket.upper_ntd, bracket.complete, bracket.known_part_upper_ntd > 0], [null, false, true])
+  assert.equal(result.audit.flow_estimate_warnings[1].evidence.price_bracket.complete, true)
+})
+
+const rewriteWitness = (t, pack, mutate) => {
+  const cross = pack.source_evidence.find((item) => item.market === 'twse' && item.role === 'flow_cross')
+  const witness = JSON.parse(fs.readFileSync(path.join(RAW_DIR, `${cross.raw_sha256}.json`), 'utf8'))
+  mutate(witness, cross)
+  cross.raw_sha256 = writeRaw(t, witness)
+  return pack
+}
+
+test('R1 M3：flow_cross endpoint 被改 → 來源綁定硬錯', (t) => {
+  const pack = buildPack(t, hedgeParts())
+  pack.source_evidence.find((item) => item.market === 'twse' && item.role === 'flow_cross').endpoint = 'derived: something else'
+  failed(runChecker(t, pack), /flow_cross endpoint 是「derived: something else」/)
+})
+
+test('R1 M3：只改 pack selector 的行情 SHA → 收據與 witness 不同，硬錯', (t) => {
+  const pack = buildPack(t, hedgeParts())
+  pack.source_evidence.find((item) => item.market === 'twse' && item.role === 'flow_cross').selector.input_raw_sha256.quotes = 'c'.repeat(64)
+  failed(runChecker(t, pack), /selector 的 method／input_raw_sha256 與 witness 不同/)
+})
+
+test('R1 M3：witness 移除 date 與 market → 硬錯', (t) => {
+  const pack = rewriteWitness(t, buildPack(t, hedgeParts()), (witness) => { delete witness.date; delete witness.market })
+  failed(runChecker(t, pack), /flow_cross witness date 是「undefined」[\s\S]*witness market 是「undefined」/)
+})
+
+test('R1 M3：index_primary 指向同日另一份含非法價的 MI_INDEX、witness 留乾淨行情 → 綁不回同列 MI_INDEX，硬錯', (t) => {
+  const parts = hedgeParts()
+  const pack = buildPack(t, parts)
+  const dirty = structuredClone(parts.mi)
+  const table = dirty.tables.find((item) => item.fields?.includes('證券代號') && item.fields.includes('成交股數'))
+  const quote = table.data.find((row) => String(row[0]).trim() === '00707R')
+  quote[table.fields.indexOf('最高價')] = '0'
+  pack.source_evidence.find((item) => item.market === 'twse' && item.role === 'index_primary').raw_sha256 = writeRaw(t, dirty)
+  failed(runChecker(t, pack), /flow_cross 行情輸入 .* 不是同列 index_primary 的 MI_INDEX/)
+})
+
+test('R1 M2：TPEx 裁決（scope 只點 TPEx）＋TWSE T86 日期錯 → 不連帶放行（舊版 PASS_ADJUDICATED）', (t) => {
+  const parts = hedgeParts()
+  parts.t86.date = '20261124'
+  const result = runChecker(t, tpexAdjudicated(buildPack(t, parts, { tpexZeroActor: 'investment_trust' })))
+  assert.equal(result.status, 2, result.output)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+  assert.match(result.output, /不在 adjudication\.scope 內/)
+  assert.match(result.output, /scope 須含 2026-11-23 twse flow_cross/)
+  // 驗不齊本身＋witness 診斷比出的兩腿，都要 TWSE scope 點名。
+  assert.equal(result.audit.unadjudicated_conflicts.length, 3)
+  assert.ok(result.audit.unadjudicated_conflicts.every((item) => item.accepted_scopes.includes('2026-11-23 twse flow_cross')))
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+})
+
+test('R1 M2：TPEx 裁決＋TWSE 非法行情 → 硬錯 FAIL，裁決不可涵蓋', (t) => {
+  const parts = hedgeParts()
+  const quote = quoteRow(parts, '00707R')
+  quote[col(parts, '最高價')] = '0'
+  failed(runChecker(t, tpexAdjudicated(buildPack(t, parts, { tpexZeroActor: 'investment_trust' }))), /非法/)
+})
+
+test('R1 M2：TPEx 裁決＋避險兩腿＋投信買也超限 → 三項 TWSE 衝突未點名，擋', (t) => {
+  const parts = hedgeParts()
+  setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
+  const result = runChecker(t, tpexAdjudicated(buildPack(t, parts, { tpexZeroActor: 'investment_trust' })))
+  assert.equal(result.status, 2, result.output)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+  assert.deepEqual(result.audit.unadjudicated_conflicts.map((item) => item.accepted_scopes[0]).sort(), [
+    '2026-11-23 twse dealer_hedge.buy', '2026-11-23 twse dealer_hedge.sell', '2026-11-23 twse investment_trust.buy',
+  ])
+})
+
+test('R1 M2 正件：scope 逐項點名 TWSE 三腿與 TPEx → PASS_ADJUDICATED（不出避險警示，混腿不是 #206 警示）', (t) => {
+  const parts = hedgeParts()
+  setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
+  const result = runChecker(t, tpexAdjudicated(buildPack(t, parts, { tpexZeroActor: 'investment_trust' }), [
+    '2026-11-23 tpex investment_trust', '2026-11-23 twse dealer_hedge.buy', '2026-11-23 twse dealer_hedge.sell', '2026-11-23 twse investment_trust.buy',
+  ]))
+  assert.equal(result.status, 0, result.output)
+  assert.equal(result.audit.status, 'PASS_ADJUDICATED')
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+  assert.deepEqual(result.audit.unadjudicated_conflicts, [])
+})
+
+test('R1 M2：scope 少點一腿 → 仍擋', (t) => {
+  const parts = hedgeParts()
+  setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
+  const result = runChecker(t, tpexAdjudicated(buildPack(t, parts, { tpexZeroActor: 'investment_trust' }), [
+    '2026-11-23 tpex investment_trust', '2026-11-23 twse dealer_hedge.buy', '2026-11-23 twse dealer_hedge.sell',
+  ]))
+  assert.equal(result.status, 2, result.output)
+  assert.deepEqual(result.audit.unadjudicated_conflicts.map((item) => item.accepted_scopes[0]), ['2026-11-23 twse investment_trust.buy'])
 })
