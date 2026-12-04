@@ -4234,7 +4234,7 @@ import { marketPackCheckReceiptFields, marketPackReceiptValidation } from './col
 import { flowEstimateRecheckLines } from './lib/editorial-intake.mjs'
 import { formalReaderCollect, realWarningAudit, buildPack as jp104BuildPack, loadParts as jp104LoadParts } from './testlib/jp104-twse-flow-fixture.mjs'
 
-const JP104_GUARDRAIL = /^JP-104 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE：2026-11-23 twse dealer_proprietary\.sell 法人金額採 TWSE BFI82U 13948846743 元；.*兩者相差 148126576 元，超過容忍 140969733 元。.*差異原因未經證實/u
+const JP104_GUARDRAIL = /^JP-104 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE：2026-11-23 twse dealer_proprietary\.sell 法人金額採 TWSE BFI82U 13948846743 元；.*兩者相差 148126576 元，超過容忍 140969733 元。兩源算術相容，但差異原因未經證實/u
 
 test('JP-104 週五：真 postclose 警示 receipt → 真 builder 綁 audit → checkCoworkBrief → Drive 以 SHA 收件', t => {
   const f = methodFriFixture(t, 55), root = f.root, ep = f.episodeArg

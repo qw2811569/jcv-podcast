@@ -908,6 +908,51 @@ export function resolveEditorialIntake(podcastDir, contract) {
 // receipt 裡；brief 不綁它，Drive 就把它當可省略的補充件。這裡把 audit 列成同集 immutable 來源的
 // required_input（同 prefix、canonical path、SHA 一致），並回傳警示摘要給 brief guardrail。
 // check-editorial-intake 已核過標籤／摘要／audit 三方一致，這裡只做綁定與傳輸身分。
+// EP78 最小修法（12/4 HA 准第二檔）：guardrail 只有在「本輪、具名、SHA 已驗」的 check audit 裡，
+// 恰好一筆 warning 與本筆的代碼／日期／市場／actor_leg／兩源與採用金額完全吻合，且該筆的區間證據真的成立
+// （BFI 原件 identity PASS、全列重算只有本欄超限、涵蓋與高低價完整、BFI 落在整數下界～上界之間、
+// 未標 price_bracket_checked:false），才寫「兩源算術相容」。其他情況（含避險腿未核區間、找不到或多筆吻合、
+// 其他輪／其他 actor 的證據）一律寫「金額採 BFI82U，未驗價格區間」。
+// 判定結果只在本次 build 的記憶體登記（WeakMap，以本輪產生的 warning 物件為鍵），不新增 receipt 欄位。
+const ARITHMETIC_PROVEN = new WeakMap()
+function provesArithmeticCompatibility(warning, auditWarnings) {
+  const keys = ['code', 'date', 'market', 'actor_leg', 'bfi_ntd', 't86_vwap_ntd', 'adopted_source', 'adopted_ntd']
+  const matches = (Array.isArray(auditWarnings) ? auditWarnings : []).filter((item) => keys.every((key) => item?.[key] === warning?.[key]))
+  if (matches.length !== 1) return false
+  const evidence = matches[0].evidence
+  const bracket = evidence?.price_bracket
+  return evidence?.price_bracket_checked !== false
+    && evidence?.bfi_raw_identity === 'PASS'
+    && evidence?.unmatched_shares === 0
+    && evidence?.bracket_missing_shares === 0
+    && Array.isArray(evidence?.full_row_recompute?.exceeded_actor_legs)
+    && evidence.full_row_recompute.exceeded_actor_legs.length === 1
+    && evidence.full_row_recompute.exceeded_actor_legs[0] === warning.actor_leg
+    && Number.isSafeInteger(bracket?.lower_ntd) && Number.isSafeInteger(bracket?.upper_ntd)
+    && Number.isSafeInteger(warning.bfi_ntd)
+    && bracket.lower_ntd <= warning.bfi_ntd && warning.bfi_ntd <= bracket.upper_ntd
+}
+function registerArithmeticEvidence(warnings, auditBytes, expectedPackSha) {
+  let audit = null
+  try { audit = JSON.parse(auditBytes.toString('utf8')) } catch { audit = null }
+  const sameRound = audit?.schema_version === 'market-pack-check-audit/v1' && audit?.pack?.sha256 === expectedPackSha
+  for (const warning of warnings) {
+    ARITHMETIC_PROVEN.set(warning, sameRound && provesArithmeticCompatibility(warning, audit.flow_estimate_warnings))
+  }
+}
+// 週三：投影 market_check 的 warning 自帶 check_audit {path, sha256} 與 market_pack {sha256}；以本輪 root 讀檔驗 SHA 後登記。
+function registerProjectionArithmeticEvidence(root, marketProjection) {
+  if (marketProjection?.status !== 'READY') return
+  for (const warning of marketProjection.market_check?.flow_estimate_warnings ?? []) {
+    const ref = warning?.check_audit
+    if (typeof ref?.path !== 'string' || typeof ref?.sha256 !== 'string') continue
+    let bytes
+    try { bytes = fs.readFileSync(resolveRegularInput(root, ref.path, 'market_pack_check_audit').absolute) } catch { continue }
+    if (crypto.createHash('sha256').update(bytes).digest('hex') !== ref.sha256) continue
+    registerArithmeticEvidence([warning], bytes, warning?.market_pack?.sha256)
+  }
+}
+
 function bindMarketPackCheckAudit(podcastDir, source, prefix, role, pairs) {
   if (source.check_audit === undefined) return []
   const audit = source.check_audit
@@ -916,11 +961,14 @@ function bindMarketPackCheckAudit(podcastDir, source, prefix, role, pairs) {
   }
   const resolved = resolveRegularInput(podcastDir, audit.path, `${role}.check_audit`)
   if (resolved.relative !== audit.path) fail(`${role}.check_audit 必須使用 canonical path，不接受路徑別名`)
-  if (crypto.createHash('sha256').update(fs.readFileSync(resolved.absolute)).digest('hex') !== audit.sha256) {
+  const auditBytes = fs.readFileSync(resolved.absolute)
+  if (crypto.createHash('sha256').update(auditBytes).digest('hex') !== audit.sha256) {
     fail(`${role}.check_audit SHA 漂移：${audit.path}`)
   }
   pairs.push([`${role}_check_audit`, audit.path])
-  return (source.flow_estimate_warnings ?? []).map((warning) => ({ ...warning, check_audit_path: audit.path }))
+  const warnings = (source.flow_estimate_warnings ?? []).map((warning) => ({ ...warning, check_audit_path: audit.path }))
+  registerArithmeticEvidence(warnings, auditBytes, source.sha256)
+  return warnings
 }
 
 // 只擴充已宣告的本期研究來源；不遍歷 release scan，也不把歷史結算列為錄音前置。
@@ -1920,7 +1968,8 @@ export function makeBriefPayload(
         ...(contract.slotType === 'wed' ? [WED_SECTOR_VERDICT] : []),
         ...twseFlowWarnings.map((warning) => `JP-104 ${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} `
           + `法人金額採 TWSE BFI82U ${warning.adopted_ntd} 元；T86 股數×VWAP 估算 ${warning.t86_vwap_ntd} 元只作交叉參考，`
-          + `兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元。兩源算術相容，但差異原因未經證實；`
+          + `兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元。`
+          + (ARITHMETIC_PROVEN.get(warning) === true ? '兩源算術相容，但差異原因未經證實；' : '金額採 BFI82U，未驗價格區間；差異原因未經證實；')
           + '稿與卡不得稱法人數字雙源一致，完整證據見已綁 check audit／市場投影。'),
         ...(marketProjection?.status === 'READY' ? [
           'R059（2026-10-07 本人裁示）：EP62 起週三第一段大盤週報＋本週族群榜強制使用 wednesday_market_projection 選定的同集 air-date 投影與已綁 market／sector 原件，不依 thesis 是否改判，也不能只補廣度。自然口播「算到十月X日收盤」；法人若晚一天，在用到法人處說「法人截至哪天」。休市明說錄音日休市與最新完整交易日，不造當日 row。',
@@ -2089,6 +2138,7 @@ export function buildCoworkBrief({
         : parentFridayTranscriptDisposition(root, contract, producerOf))
       : null)
   const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root, ...(persistMarketCheckAudit === true ? { persistMarketCheckAudit: true } : {}) })
+  registerProjectionArithmeticEvidence(root, marketProjection)
   if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) fail(marketProjection.issues.join('；'))
   const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract })
   if (industryMap?.state === 'deferred') inputDispositions.industry_map_packet = { role: 'industry_map_packet', path: industryMap.packetPath, requirement: 'optional', state: 'deferred', consumable: false, reason: 'IMAP_RANKING_DEFERRED' }

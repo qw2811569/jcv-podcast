@@ -328,3 +328,90 @@ test('門檻取整邊界：checker 放行的警示（只超出 0.11 元），pos
     assert.equal(result.status, 'PASS', `${phase}: ${result.errors.join('\n')}`)
   }
 })
+
+// ---- EP78 最小修法（第二檔）：guardrail 只有本輪具名、SHA 已驗 audit 中唯一吻合且區間成立的警示才寫「兩源算術相容」 ----
+
+const guardrails = (root) => {
+  const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'ep76' })
+  const intake = resolveEditorialIntake(root, contract)
+  const brief = makeBriefPayload(contract, 'research', [], {}, [], null, null, false, null, null, null, intake.flowEstimateWarnings)
+  return { lines: brief.guardrails.source_policy.filter((line) => line.startsWith('JP-104 ')), contract, intake }
+}
+
+test('EP78 第二檔：JP-104 11/23 真單欄（區間已證）→ 寫兩源算術相容', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, loadParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const { lines } = guardrails(root)
+  assert.equal(lines.length, 1)
+  assert.match(lines[0], /兩源算術相容，但差異原因未經證實/)
+  assert.doesNotMatch(lines[0], /未驗價格區間/)
+})
+
+test('EP78 第二檔：避險兩腿（未核區間）→ 金額採 BFI82U，未驗價格區間；不寫算術相容', async (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', 14_096_973_319)
+  setBfiLeg(parts, 'dealer_hedge', 'buy', 4_328_000_000)
+  setBfiLeg(parts, 'dealer_hedge', 'sell', 2_995_000_000)
+  const root = makePodcastDir(t, buildPack(t, parts, { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const { lines } = guardrails(root)
+  assert.equal(lines.length, 2)
+  for (const line of lines) {
+    assert.match(line, /金額採 BFI82U，未驗價格區間；差異原因未經證實/)
+    assert.doesNotMatch(line, /算術相容/)
+  }
+})
+
+test('EP78 第二檔：audit 區間證據被改成不含 BFI（SHA 重綁、intake 仍過）→ 不寫算術相容', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, loadParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const auditFile = path.join(root, AUDIT_PATH)
+  const audit = JSON.parse(fs.readFileSync(auditFile, 'utf8'))
+  audit.flow_estimate_warnings[0].evidence.price_bracket.lower_ntd = audit.flow_estimate_warnings[0].bfi_ntd + 1
+  fs.writeFileSync(auditFile, `${JSON.stringify(audit, null, 2)}\n`)
+  const deltaPath = path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+  delta.current_source_receipts.find((item) => item.role === 'closing_market_delta').check_audit.sha256 = sha256(fs.readFileSync(auditFile))
+  writeJson(deltaPath, delta)
+  assert.equal(checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' }).status, 'PASS')
+  const { lines } = guardrails(root)
+  assert.match(lines[0], /未驗價格區間/)
+  assert.doesNotMatch(lines[0], /算術相容/)
+})
+
+test('EP78 第二檔：audit 有兩筆同鍵 warning（歧義）或 evidence 標 price_bracket_checked:false → 不寫算術相容', async (t) => {
+  for (const mutate of [
+    (audit) => audit.flow_estimate_warnings.push(structuredClone(audit.flow_estimate_warnings[0])),
+    (audit) => { audit.flow_estimate_warnings[0].evidence.price_bracket_checked = false },
+  ]) {
+    const root = makePodcastDir(t, buildPack(t, loadParts(), { mode: 'recording-friday' }))
+    stubMops(t)
+    await runPostclose(root)
+    const auditFile = path.join(root, AUDIT_PATH)
+    const audit = JSON.parse(fs.readFileSync(auditFile, 'utf8'))
+    mutate(audit)
+    fs.writeFileSync(auditFile, `${JSON.stringify(audit, null, 2)}\n`)
+    const deltaPath = path.join(root, 'ep76', 'editorial-intake.postclose-delta.json')
+    const delta = JSON.parse(fs.readFileSync(deltaPath, 'utf8'))
+    delta.current_source_receipts.find((item) => item.role === 'closing_market_delta').check_audit.sha256 = sha256(fs.readFileSync(auditFile))
+    writeJson(deltaPath, delta)
+    const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'ep76' })
+    let intake
+    try { intake = resolveEditorialIntake(root, contract) } catch { continue } // intake 擋下也算不宣稱
+    const brief = makeBriefPayload(contract, 'research', [], {}, [], null, null, false, null, null, null, intake.flowEstimateWarnings)
+    assert.ok(!brief.guardrails.source_policy.some((line) => line.includes('算術相容')))
+  }
+})
+
+test('EP78 第二檔：不是本輪登記的 warning 物件（例如複製或他輪）→ 不寫算術相容', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, loadParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const { contract, intake } = guardrails(root)
+  const copies = intake.flowEstimateWarnings.map((warning) => ({ ...warning }))
+  const brief = makeBriefPayload(contract, 'research', [], {}, [], null, null, false, null, null, null, copies)
+  assert.ok(!brief.guardrails.source_policy.some((line) => line.includes('算術相容')))
+})
