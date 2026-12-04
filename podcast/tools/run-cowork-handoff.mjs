@@ -209,7 +209,8 @@ export function buildCoworkHandoffPlan({
       args: [episode, '--lane', 'recording'],
     } : {
       tool: 'check-post-close-witness.mjs',
-      args: ['--episode', episode, '--check'],
+      // EP78 HA 12/4：研究 prepare 可接受研究專用 PARTIAL witness（recording／release 仍由各自 gate 擋）。
+      args: ['--episode', episode, '--check', '--allow-partial-research'],
     })
   } else {
     steps.push({

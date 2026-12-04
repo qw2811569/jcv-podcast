@@ -343,14 +343,32 @@
     "slot_type": { "enum": ["wed", "fri"] },
     "air_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
     "post_close_witness": {
-      "type": ["object", "null"],
-      "additionalProperties": false,
-      "required": ["status", "recording_lane_exit_code", "release_lane_exit_code"],
-      "properties": {
-        "status": { "enum": ["READY", "RECORDING_DATA_READY_RELEASE_BLOCKED"] },
-        "recording_lane_exit_code": { "enum": [0, 3] },
-        "release_lane_exit_code": { "type": "integer" }
-      }
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "recording_lane_exit_code", "release_lane_exit_code"],
+          "properties": {
+            "status": { "enum": ["READY", "RECORDING_DATA_READY_RELEASE_BLOCKED"] },
+            "recording_lane_exit_code": { "enum": [0, 3] },
+            "release_lane_exit_code": { "type": "integer" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "recording_lane_exit_code", "release_lane_exit_code", "run_id", "skipped", "missing_sections"],
+          "properties": {
+            "status": { "const": "PARTIAL_RESEARCH_ONLY" },
+            "recording_lane_exit_code": { "const": -1 },
+            "release_lane_exit_code": { "const": -1 },
+            "run_id": { "type": "string", "minLength": 1 },
+            "skipped": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "missing_sections": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+          }
+        }
+      ]
     },
     "recording_resume": {
       "type": "object",

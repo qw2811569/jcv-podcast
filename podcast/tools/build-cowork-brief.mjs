@@ -16,6 +16,7 @@ import { findCurriculumWeek, loadCurriculum, resolveCurriculumValuationScopes, s
 import {
   POST_CLOSE_WITNESS_PATH,
   validateCurrentPostCloseWitness,
+  POST_CLOSE_PARTIAL_STATUS,
 } from './check-post-close-witness.mjs'
 import { checkEditorialIntake } from './check-editorial-intake.mjs'
 import { resolveMaterialCandidates } from './prepare-cowork-materials.mjs'
@@ -2024,6 +2025,10 @@ export function makeBriefPayload(
       forbidden_paths: CANONICAL_FORBIDDEN_BASENAMES.map((name) => `${episodeArg}/${name}`),
       forbidden_path_baseline: forbiddenPathBaseline,
       source_policy: [
+        ...(witnessSummary?.status === 'PARTIAL_RESEARCH_ONLY' ? [
+          `PARTIAL_RESEARCH_ONLY（盤後 run ${witnessSummary.run_id}）：本 brief 只供研究，不是錄音／發布就緒。缺件：${witnessSummary.missing_sections.join('；')}。`
+            + '缺件段落不得寫任何數字、勝率、計分、開獎結論或財報結論，也不得把缺件當成 0 筆或無資料＝零；已驗的市場、法人與 intake 原料照常使用。',
+        ] : []),
         '同集重複審核依已綁 editorial_method〈同集論點重複〉；writing 自審在既有 review 留整稿逐段取捨，交稿前跑 check-script-repetition，不能以 focus topic 登錄代替。',
         ...(industryMap ? [industryMap.state === 'ready'
           ? 'industry_map_packet 只用凍結 packet 的 IMAP 機械評分，不重算分數、不解析 HTML、不讀 mutable latest。research／writing／consumed 綁同一 SHA；採用情境只限 freeze receipt 的 requiredScenarios。editorial recheck 保留選題、現金判斷、三把尺與市場脈絡，SHA 不代表行情雙證。'
@@ -2155,11 +2160,17 @@ export function buildCoworkBrief({
     recordingResume = recordingResumeEvidence(root, contract, validatedAt)
   } else {
     try {
-      const { witness } = validateCurrentPostCloseWitness({ podcastDir: root, episodeArg })
+      const { witness } = validateCurrentPostCloseWitness({ podcastDir: root, episodeArg, allowPartialResearch: phase === 'research' })
       witnessSummary = {
         status: witness.status,
         recording_lane_exit_code: witness.recording_lane_exit_code,
         release_lane_exit_code: witness.release_lane_exit_code,
+        // EP78 HA 12/4：研究專用 PARTIAL，帶具名缺件；不是 recording／release／publish 就緒。
+        ...(witness.status === POST_CLOSE_PARTIAL_STATUS ? {
+          run_id: witness.run_id,
+          skipped: witness.partial.skipped,
+          missing_sections: witness.partial.missing_sections,
+        } : {}),
       }
     } catch (error) {
       fail(error.message)

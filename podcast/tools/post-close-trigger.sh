@@ -121,6 +121,8 @@ witness = {
     "message": os.environ["PODCAST_WITNESS_MESSAGE"],
     "log_path": os.environ["PODCAST_WITNESS_LOG"],
 }
+if os.environ.get("PODCAST_WITNESS_PARTIAL"):
+    witness["partial"] = json.loads(os.environ["PODCAST_WITNESS_PARTIAL"])
 
 def atomic_write(target, payload):
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -467,6 +469,33 @@ wednesday_intake_and_raw() {
     tools/verify-weekly-scorecard.mjs --episode "$ACTIVE_EPISODE" --data-only
 }
 
+# EP78 HA 12/4：研究專用 PARTIAL。recording／release／evaluation 一律不跑；witness 標 PARTIAL_RESEARCH_ONLY，
+# 帶 episode／air_date／run_id／具名 skip／缺段，明示不是 recording／release／publish 就緒；舊 run 的 witness 不動。
+partial_research_handoff() {
+  local skip_code="$1"
+  RECORDING_RC=-1
+  RELEASE_RC=-1
+  EVALUATION_RC=-1
+  local air_date
+  air_date="$("$NODE_BIN" -e 'const r=JSON.parse(require("fs").readFileSync("episode-registry.json","utf8"));process.stdout.write(r.episodes[process.argv[1]].air_date)' "$ACTIVE_EPISODE")" \
+    || block_run "partial-research" 1 "PARTIAL：讀不到 registry air_date"
+  PODCAST_WITNESS_PARTIAL="$(PARTIAL_EP="$ACTIVE_EPISODE" PARTIAL_AIR="$air_date" PARTIAL_RUN="$RUN_ID" PARTIAL_SKIP="$skip_code" /usr/bin/python3 -c '
+import json, os
+print(json.dumps({"schema": "post-close-partial-research/v1", "episode": os.environ["PARTIAL_EP"], "air_date": os.environ["PARTIAL_AIR"],
+  "run_id": os.environ["PARTIAL_RUN"], "skipped": [os.environ["PARTIAL_SKIP"]],
+  "missing_sections": ["上集公開預告母體（previous-window published-calls）：上集開獎、計分、勝率與事件判定未執行", "研究財報輸入（候選財報）：若本輪未成檔，不得引用財報數字"],
+  "recording_ready": False, "release_ready": False, "publish_ready": False}, ensure_ascii=False))')"
+  export PODCAST_WITNESS_PARTIAL
+  write_witness "PARTIAL_RESEARCH_ONLY" "research-only" 0 \
+    "PARTIAL_RESEARCH_ONLY ${skip_code}：reveal／definition-lock／adjudication／recording／release／evaluation 未執行；只交研究，非錄音／發布就緒" 1
+  unset PODCAST_WITNESS_PARTIAL
+  echo "$(log_stamp) PARTIAL_RESEARCH_ONLY ${skip_code}：開始研究交接（recording／release 未跑）" >> "$LOG"
+  prepare_cowork
+  local handoff_rc=$?
+  echo "$(log_stamp) post-close trigger 結束 exit=${handoff_rc}（PARTIAL 研究交接）" >> "$LOG"
+  exit "$handoff_rc"
+}
+
 # EP53+ 的完整盤後路徑：原料 -> recording lane -> evaluation -> 寫一次 witness -> 交接。
 # witness 必須寫在 prepare_cowork **之前**、之後不再寫：brief 綁的是 latest.json 的 bytes，
 # 交接後再寫一次就等於讓剛交出去的 SHA 當場失效。
@@ -481,8 +510,23 @@ raw_first_handoff() {
   elif [ "${ACTIVE_EPISODE#ep}" -ge 54 ]; then
     local reveal_mode="--write"
     if [ -e "$PODCAST_DIR/$ACTIVE_EPISODE/definition-lock.json" ]; then reveal_mode="--check"; fi
-    run_or_block "reveal-inputs-prepare" "上集開獎輸入初始化／來源核對失敗" \
-      tools/prepare-reveal-inputs.mjs --episode "$ACTIVE_EPISODE" --source previous-window --price-start "$LASTFRI" "$reveal_mode"
+    # EP78 HA 12/4 20:3x：只有「previous-window 恰好一集」找到 0 份（上集公開預告母體真缺件），且本集尚未有
+    # definition-lock／reveal-adjudication 時，才改走研究專用 PARTIAL：具名 skip 整個 reveal／definition／
+    # adjudication／recording／evaluation，不造空檔、不當 0 筆。其他錯（多份、錯集、來源不符…）照舊硬擋。
+    if [ "$reveal_mode" = "--write" ] && [ ! -e "$PODCAST_DIR/$ACTIVE_EPISODE/reveal-adjudication.json" ]; then
+      local reveal_out reveal_rc
+      reveal_out="$("$NODE_BIN" tools/prepare-reveal-inputs.mjs --episode "$ACTIVE_EPISODE" --source previous-window --price-start "$LASTFRI" "$reveal_mode" 2>&1)"
+      reveal_rc=$?
+      printf '%s\n' "$reveal_out" >> "$LOG"
+      if [ "$reveal_rc" -ne 0 ] && printf '%s' "$reveal_out" | grep -q 'previous-window 必須exact一集，找到 0：'; then
+        partial_research_handoff "REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING"
+      elif [ "$reveal_rc" -ne 0 ]; then
+        block_run "reveal-inputs-prepare" "$reveal_rc" "上集開獎輸入初始化／來源核對失敗"
+      fi
+    else
+      run_or_block "reveal-inputs-prepare" "上集開獎輸入初始化／來源核對失敗" \
+        tools/prepare-reveal-inputs.mjs --episode "$ACTIVE_EPISODE" --source previous-window --price-start "$LASTFRI" "$reveal_mode"
+    fi
     run_or_block "definition-lock-check" "上集計分母體／觀察窗驗證失敗" \
       tools/check-definition-lock.mjs "$ACTIVE_EPISODE"
     if [ ! -e "$PODCAST_DIR/$ACTIVE_EPISODE/reveal-adjudication.json" ]; then
