@@ -49,3 +49,20 @@ test('post-close-trigger：PARTIAL 輪的研究交接失敗告警不寫「錄音
   assert.match(script, /POST_CLOSE_PARTIAL_RESEARCH=1\n  prepare_cowork/)
   assert.match(script, /錄音 READY 保留，請看 cowork-handoff-latest.json/) // 既有 READY 路徑文案保留
 })
+
+import { partialResearchSections, PARTIAL_REVEAL_SECTION, PARTIAL_LEDGER_SECTION, PARTIAL_HOLDINGS_SECTION } from './build-cowork-brief.mjs'
+const FRI = ['資料截點、來源台帳與互相矛盾的證據', '上次公開主張逐條開獎、原始尺度、結果與錯誤分類', 'frozen calls、verdicts、error ledger 之間的一致性與待回收債務', '持倉事實、進出場條件與研究主題的界線']
+const PARTIAL = { status: 'PARTIAL_RESEARCH_ONLY', skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'] }
+test('PARTIAL 研究必交章節：母體缺件改缺件說明；持倉只有原件真缺才改', () => {
+  const both = partialResearchSections(FRI, { slotType: 'fri' }, PARTIAL, [{ code: 'HOLDINGS_SOURCE_ABSENT' }])
+  assert.deepEqual(both, [FRI[0], PARTIAL_REVEAL_SECTION, PARTIAL_LEDGER_SECTION, PARTIAL_HOLDINGS_SECTION])
+  assert.ok(!both.some((section) => /逐條開獎|一致性與待回收債務|持倉事實、進出場/u.test(section)))
+  const holdingsPresent = partialResearchSections(FRI, { slotType: 'fri' }, PARTIAL, [])
+  assert.equal(holdingsPresent[3], FRI[3])
+  assert.equal(holdingsPresent[1], PARTIAL_REVEAL_SECTION)
+  // 正常 Friday（READY／RRB）、其他 skip、週三：原樣。
+  for (const witness of [{ status: 'READY' }, { status: 'RECORDING_DATA_READY_RELEASE_BLOCKED' }, { status: 'PARTIAL_RESEARCH_ONLY', skipped: ['OTHER'] }, null]) {
+    assert.deepEqual(partialResearchSections(FRI, { slotType: 'fri' }, witness, [{ code: 'HOLDINGS_SOURCE_ABSENT' }]), FRI)
+  }
+  assert.deepEqual(partialResearchSections(FRI, { slotType: 'wed' }, PARTIAL, [{ code: 'HOLDINGS_SOURCE_ABSENT' }]), FRI)
+})
