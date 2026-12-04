@@ -242,18 +242,29 @@ def attempt_models(ready, attempt, max_attempts=3, tracker=None):
 
 
 def pre_execution_capacity(raw):
-    """A CLI turn failure before any item began proves the agent made no tool call."""
+    """Only a complete pre-item capacity failure proves the agent made no tool call.
+
+    The last event must be the capacity turn.failed. Before it only one leading
+    thread.started, one turn.started and capacity diagnostics may appear; a later
+    turn, item or any trailing event is not proof and must not open a fallback model.
+    """
     try:
         events = [json.loads(line) for line in raw.splitlines() if line.strip()]
     except json.JSONDecodeError:
         return False
-    if not events or any(not isinstance(event, dict) or event.get('type') not in {'thread.started', 'turn.started', 'turn.failed', 'error'} for event in events):
+    if not events or any(not isinstance(event, dict) for event in events):
         return False
-    if any('at capacity' not in str(event.get('message', '')).lower()
-           for event in events if event.get('type') == 'error'):
+    def capacity(message):
+        return isinstance(message, str) and 'at capacity' in message.lower()
+    failed = events[-1]
+    if failed.get('type') != 'turn.failed' or not isinstance(failed.get('error'), dict) \
+            or not capacity(failed['error'].get('message')):
         return False
-    failed = [event for event in events if event.get('type') == 'turn.failed']
-    return len(failed) == 1 and 'at capacity' in str(failed[0].get('error', {}).get('message', '')).lower()
+    prefix = events[:-1]
+    for event_type in ('thread.started', 'turn.started'):
+        if prefix and prefix[0].get('type') == event_type:
+            prefix = prefix[1:]
+    return all(event.get('type') == 'error' and capacity(event.get('message')) for event in prefix)
 
 
 def validate_destinations(manifest):

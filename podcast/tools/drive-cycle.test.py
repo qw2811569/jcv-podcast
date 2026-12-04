@@ -953,6 +953,11 @@ class CycleTest(unittest.TestCase):
         self.assertFalse(m.pre_execution_capacity(raw.replace('turn.failed', 'item.completed')))
         self.assertFalse(m.pre_execution_capacity('{"type":"item.started","item":{"type":"command_execution"}}\n' + raw))
         self.assertFalse(m.pre_execution_capacity('Error: model is at capacity'))
+        # #208 R1: a turn that starts after the capacity failure is not proof of zero writes.
+        self.assertFalse(m.pre_execution_capacity(raw + '{"type":"turn.started"}\n'))
+        self.assertFalse(m.pre_execution_capacity(raw + '{"type":"turn.started"}\n' + raw.splitlines()[-1] + '\n'))
+        self.assertFalse(m.pre_execution_capacity('{"type":"turn.started"}\n' + raw))
+        self.assertFalse(m.pre_execution_capacity(raw + '{"type":"error","message":"model is at capacity"}\n'))
 
     def test_structured_capacity_diagnostic_allows_the_same_packet_fallback(self):
         events = ('{"type":"thread.started","thread_id":"t"}\n'
