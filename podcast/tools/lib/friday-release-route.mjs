@@ -41,7 +41,10 @@ export function validateRoute(value, { episode, entry }) {
     || !isDeepStrictEqual(value.registry_identity, { episode: entry.episode, air_date: entry.air_date, slot_type: entry.slot_type })
     || !/^[a-f0-9]{64}$/u.test(value.configuration_sha256 ?? '')
     || !Number.isFinite(Date.parse(value.declared_at))
-    || Date.parse(value.declared_at) >= Date.parse(`${entry.air_date}T20:00:00+08:00`)) throw Error('FRIDAY_ROUTE_BINDING_INVALID')
+    // 12/4 HA 裁決：宣告時限由播出日 20:00 改為播出日當天（台北）23:59:59 前，嚴格小於；
+    // 也必須是播出日當天（台北 00:00 起）的宣告。scan 後宣告仍由 DECLARATION_TOO_LATE 擋。
+    || Date.parse(value.declared_at) < Date.parse(`${entry.air_date}T00:00:00+08:00`)
+    || Date.parse(value.declared_at) >= Date.parse(`${entry.air_date}T23:59:59+08:00`)) throw Error('FRIDAY_ROUTE_BINDING_INVALID')
   return value
 }
 export function readFridayReleaseRoute({ podcastDir, episode, registry = null, required = true }) {

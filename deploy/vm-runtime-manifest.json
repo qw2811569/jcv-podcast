@@ -931,7 +931,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-release-route.mjs",
-      "sha256": "944055ce2eb390b525d6265425385b8542e8c0ee1e56565e101bf872adc71042"
+      "sha256": "74da6cae60c60948d4b1bd555d281ffc9ecd00a4e2b9671dc21656adc7111361"
     },
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
