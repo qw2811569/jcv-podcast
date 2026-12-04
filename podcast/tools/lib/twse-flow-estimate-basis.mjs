@@ -177,12 +177,15 @@ const wholeCell = (cell) => {
   return Number.isSafeInteger(value) ? value : null
 }
 
+// #206 R3 major 1：逐檔行情表必須唯一。第二張同型表（欄名正規化後含代號／股數／金額）就是原件歧義，呼叫端當硬錯。
+function twseQuoteTables(quotesRaw) {
+  return (Array.isArray(quotesRaw?.tables) ? quotesRaw.tables : []).filter((table) => {
+    const fields = Array.isArray(table?.fields) ? table.fields.map((field) => String(field).replace(/\s|　/g, '')) : []
+    return ['證券代號', '成交股數', '成交金額'].every((name) => fields.includes(name))
+  })
+}
 function twseQuoteTable(quotesRaw) {
-  return (quotesRaw?.tables ?? []).find((table) =>
-    Array.isArray(table.fields)
-    && table.fields.includes('證券代號')
-    && table.fields.includes('成交股數')
-    && table.fields.includes('成交金額'))
+  return twseQuoteTables(quotesRaw)[0]
 }
 
 /**
@@ -206,7 +209,12 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
   if (rawDateToIso(detailRaw?.date) !== expectedDate) {
     hardErrors.push(`T86 payload date ${String(rawDateToIso(detailRaw?.date))} ≠ ${expectedDate}`)
   }
-  const quoteTable = twseQuoteTable(quotesRaw)
+  const quoteTables = twseQuoteTables(quotesRaw)
+  if (quoteTables.length > 1) {
+    hardErrors.push(`MI_INDEX 有 ${quoteTables.length} 張逐檔行情表（含證券代號／成交股數／成交金額），不能決定採哪一張`)
+    return done()
+  }
+  const quoteTable = quoteTables[0]
   const detailFields = Array.isArray(detailRaw?.fields) ? detailRaw.fields : null
   const detailRows = Array.isArray(detailRaw?.data) ? detailRaw.data : null
   if (!quoteTable?.data?.length) errors.push('MI_INDEX 缺逐檔收盤行情表')
@@ -329,6 +337,15 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
         }
         target.lower += shares * price.low
         target.upper += shares * price.high
+      }
+    }
+  }
+  // #206 R3 major 1：每筆乘積與加總都必須是有限數；溢位（例：308 位最高價 × 股數 = Infinity）是硬錯，
+  // 不得寫成 upper_ntd:null 卻 complete:true。
+  for (const [key, value] of Object.entries(acc)) {
+    for (const field of ['estimate', 'lower', 'upper']) {
+      if (!Number.isFinite(value[field]) || !Number.isFinite(Math.ceil(value[field]))) {
+        hardErrors.push(`${key} 的 ${field} 重算不是有限數（行情價格或股數溢位）`)
       }
     }
   }

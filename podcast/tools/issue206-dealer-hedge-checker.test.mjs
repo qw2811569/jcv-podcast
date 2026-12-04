@@ -556,3 +556,69 @@ test('R2 M3：拿掉 selector 也拿掉 witness method（仍有凍結輸入 SHA�
   const pack = rewriteWitness(t, buildPack(t, hedgeParts()), (witness, cross) => { delete witness.method; delete cross.selector })
   failed(runChecker(t, pack), /不得改走 legacy 比較/)
 })
+
+// ---- R3（review-r3.md）反例：在 R3 head 2d7055f9 放行，新版必須擋。----
+
+test('R3 M1：最高價 308 位的 9（本身有限）× 股數溢位成 Infinity → 硬錯，不得 upper_ntd:null 又 complete:true', (t) => {
+  const parts = hedgeParts()
+  const column = parts.t86.fields.indexOf('自營商買進股數(避險)')
+  const code = String(parts.t86.data.find((row) => Number(String(row[column]).replaceAll(',', '')) > 0)[0]).trim()
+  const quote = quoteRow(parts, code)
+  quote[col(parts, '最高價')] = '9'.repeat(308)
+  quote[col(parts, '最低價')] = '1'
+  failed(runChecker(t, buildPack(t, parts)), /重算不是有限數/)
+})
+
+test('R3 M1：MI_INDEX 另有第二張同型逐檔行情表（00707R 0/--）→ 行情表不唯一硬錯', (t) => {
+  const parts = hedgeParts()
+  const second = structuredClone(quoteTable(parts))
+  const quote = second.data.find((row) => String(row[0]).trim() === '00707R')
+  quote[second.fields.indexOf('最高價')] = '0'
+  quote[second.fields.indexOf('最低價')] = '--'
+  parts.mi.tables.push(second)
+  failed(runChecker(t, buildPack(t, parts)), /MI_INDEX 有 2 張逐檔行情表/)
+})
+
+test('R3 M2：正式 endpoint＋凍結 SHA、拿掉 selector、method=null、00707R 0/--、T86 次日、TPEx 裁決 → 硬錯 FAIL（不走 legacy）', (t) => {
+  const parts = hedgeParts()
+  const quote = quoteRow(parts, '00707R')
+  quote[col(parts, '最高價')] = '0'
+  quote[col(parts, '最低價')] = '--'
+  parts.t86.date = '20261124'
+  const pack = rewriteWitness(t, buildPack(t, parts, { tpexZeroActor: 'investment_trust' }), (witness, cross) => { witness.method = null; delete cross.selector })
+  failed(runChecker(t, tpexAdjudicated(pack)), /witness method 卻是「null」[\s\S]*selector/)
+})
+
+test('R3 M2：正式 endpoint、無 selector 無凍結 SHA、legacy method → 仍是正式標記，硬錯', (t) => {
+  const pack = rewriteWitness(t, buildPack(t, hedgeParts()), (witness, cross) => {
+    witness.method = 'legacy_normalized_fixture'
+    delete witness.input_raw_sha256
+    delete cross.selector
+  })
+  failed(runChecker(t, pack), /不得改走 legacy 比較/)
+})
+
+test('R3 M2：正式 method 但 witness 錯日（selector 一致）→ 硬錯', (t) => {
+  const pack = rewriteWitness(t, buildPack(t, hedgeParts()), (witness) => { witness.date = '2026-11-24' })
+  assert.notEqual(runChecker(t, pack).status, 0)
+  failed(runChecker(t, pack))
+})
+
+test('R3 正件：合法單腿買、單腿賣、雙腿 → 1／1／2 筆避險警示並採 BFI', (t) => {
+  for (const [opts, legs] of [[{ sell: null }, ['dealer_hedge.buy']], [{ buy: null }, ['dealer_hedge.sell']], [{}, ['dealer_hedge.buy', 'dealer_hedge.sell']]]) {
+    const result = runChecker(t, buildPack(t, hedgeParts(opts)))
+    assert.equal(result.status, 0, result.output)
+    assert.deepEqual(result.audit.flow_estimate_warnings.map((w) => [w.code, w.actor_leg, w.adopted_ntd === w.bfi_ntd]), legs.map((leg) => [HEDGE, leg, true]))
+    for (const w of result.audit.flow_estimate_warnings) {
+      const b = w.evidence.price_bracket
+      assert.ok(Number.isFinite(b.lower_ntd) && (b.complete ? Number.isFinite(b.upper_ntd) : b.upper_ntd === null))
+    }
+  }
+})
+
+test('R3 真正舊 legacy（非正式 endpoint、無 selector、無凍結輸入）照舊逐欄比 → DATA_CONFLICT', (t) => {
+  const result = runChecker(t, buildPack(t, hedgeParts(), { witnessMode: 'legacy' }))
+  assert.equal(result.status, 2, result.output)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+  assert.doesNotMatch(result.output, /不得改走 legacy|原件硬錯/)
+})

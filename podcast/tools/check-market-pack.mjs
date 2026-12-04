@@ -34,6 +34,8 @@ import {
   TWSE_FLOW_ESTIMATE_METHOD,
   TWSE_DEALER_HEDGE_WARNING_CODE,
   TWSE_FLOW_ACTOR_LEGS,
+  TWSE_FLOW_CROSS_ENDPOINT,
+  verifyTwseFlowSourceBinding,
   TWSE_FLOW_ESTIMATE_WARNING_CODE,
 } from './lib/twse-flow-estimate-basis.mjs'
 
@@ -628,14 +630,20 @@ for (const [i, r] of rows.entries()) {
   // r.crosscheck——原本的寫法等於「合規的真 collector 產出永遠跳過交叉驗」，
   // 60 日校準完全沒被使用（Codex R31 §E3）。
   const x = crosscheckOf(r)
-  // #206 R2 major 3：帶正式收據（collector 必寫的 selector；或有凍結輸入 SHA 卻沒寫 method）的 TWSE flow_cross，witness method 缺或不是正式方法
-  // 就是硬錯，不得落到 legacy 逐欄比較而略過原件硬驗與逐項裁決。舊 legacy witness（無 selector、無輸入 SHA）照舊。
-  if (r.market === 'twse' && x.flow_cross
-    && (x.flow_cross.binding?.selector
-      || (Object.keys(x.flow_cross.input_raw_sha256 ?? {}).length && x.flow_cross.binding?.witnessMethod === undefined))
-    && x.flow_cross.binding?.witnessMethod !== TWSE_FLOW_ESTIMATE_METHOD) {
-    E(`${tag}：TWSE flow_cross 帶正式收據（selector／凍結輸入 SHA），witness method 卻是「${String(x.flow_cross.binding?.witnessMethod)}」，` +
-      `不是 ${TWSE_FLOW_ESTIMATE_METHOD} — 不得改走 legacy 比較`)
+  // #206 R2 major 3／R3 major 2：TWSE flow_cross 只要帶任一正式標記（collector 的正式 endpoint、selector、凍結輸入 SHA），
+  // 就必須是正式方法、有一致的 selector、witness 同日同市場且行情綁同列 MI_INDEX；缺一項即硬錯，
+  // 不得因 method 缺、null 或其他值而落到 legacy 逐欄比較（那會略過原件硬驗與逐腿裁決）。
+  // 真正舊 legacy（非正式 endpoint、無 selector、無凍結輸入）照舊。
+  if (r.market === 'twse' && x.flow_cross) {
+    const binding = x.flow_cross.binding ?? {}
+    const formalMarked = binding.flowCrossEndpoint === TWSE_FLOW_CROSS_ENDPOINT
+      || (binding.selector !== null && binding.selector !== undefined)
+      || Object.keys(x.flow_cross.input_raw_sha256 ?? {}).length > 0
+    if (formalMarked && binding.witnessMethod !== TWSE_FLOW_ESTIMATE_METHOD) {
+      E(`${tag}：TWSE flow_cross 帶正式標記（endpoint／selector／凍結輸入 SHA），witness method 卻是「${String(binding.witnessMethod)}」，` +
+        `不是 ${TWSE_FLOW_ESTIMATE_METHOD} — 不得改走 legacy 比較`)
+      for (const reason of verifyTwseFlowSourceBinding({ date: r.date, ...binding })) E(`${tag}：TWSE 法人交叉驗原件硬錯 — ${reason}`)
+    }
   }
   if (x.index_close_alt !== undefined && Math.abs(x.index_close_alt - r.index_close) > 0.01) {
     CH(`${tag}：指數兩源差 ${(x.index_close_alt - r.index_close).toFixed(4)} 點 > 0.01 — ` +

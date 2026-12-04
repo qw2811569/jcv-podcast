@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
-      "sha256": "94d17cf1c3c0212c19e873333f65c49a69ba5ffde5122e8f9590048b10d7fc4c"
+      "sha256": "6a52ebbc37d2c7a611e4988cd8806db1dd516522bcb5ec1f8a084cab12f7a0d7"
     },
     {
       "path": "podcast/tools/check-metaphor-writeback.mjs",
@@ -1383,7 +1383,7 @@
     },
     {
       "path": "podcast/tools/lib/twse-flow-estimate-basis.mjs",
-      "sha256": "c963c1d2bd6952f87f80fa5cf228662c0808d8910f7a9bf10d2c211f68742a65"
+      "sha256": "a4b9d9c948a691ba7885455e16b120a1b6766d6e8c6990fe9e60baa45e35f472"
     },
     {
       "path": "podcast/tools/lib/twse-holiday-calendar.mjs",
