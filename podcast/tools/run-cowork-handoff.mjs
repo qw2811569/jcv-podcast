@@ -163,6 +163,14 @@ export function inspectCoworkHandoff({
     : result('LEGACY_STAGED', '舊版僅結構驗證；不追改已錄稿，也不宣稱已具新版全稿自審')
 }
 
+// 只要現行 witness 檔自稱 PARTIAL（不論驗不驗得過），就保守地不發佈；讀不到檔則視為非 PARTIAL（後續 witness 步驟自會擋）。
+export function partialWitnessOnDisk(podcastDir) {
+  if (!podcastDir) return false
+  try {
+    return JSON.parse(fs.readFileSync(path.join(podcastDir, '.tmp/post-close/latest.json'), 'utf8'))?.status === 'PARTIAL_RESEARCH_ONLY'
+  } catch { return false }
+}
+
 export function buildCoworkHandoffPlan({
   registry,
   podcastDir = null,
@@ -244,7 +252,8 @@ export function buildCoworkHandoffPlan({
     }
     steps.push({ tool: 'prepare-cowork-materials.mjs', args: ['--episode', episode, '--write', ...(replay ? ['--replay'] : [])] })
     if (Number(episode.slice(2)) >= 55 && !replay) {
-      steps.push({ tool: 'prepare-shared-research.mjs', args: ['--episode', episode, '--write', '--publish'] })
+      // EP78 HA 12/4：研究專用 PARTIAL 輪只做本地準備，絕不排 --publish；其他既有輪次照舊。
+      steps.push({ tool: 'prepare-shared-research.mjs', args: ['--episode', episode, '--write', ...(partialWitnessOnDisk(podcastDir) ? [] : ['--publish'])] })
     }
   }
   if (phase === 'research' && !replay && !resumeRecording && industryMapEnabled({ episode: episode.slice(2), slotType: entry.slot_type, registry: entry })) {

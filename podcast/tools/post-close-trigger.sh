@@ -189,11 +189,19 @@ prepare_cowork() {
     "$LOG_DIR/cowork-handoff-latest.json" "$ACTIVE_EPISODE" "$prepare_rc" "$check_rc" "$RUN_ID" >> "$LOG" 2>&1
   local receipt_rc=$?
   if [ "$receipt_rc" -ne 0 ]; then
-    emit_alert "Cowork 交接收據寫入失敗：${ACTIVE_EPISODE} exit=${receipt_rc}；原錄音 witness 保留"
+    if [ "${POST_CLOSE_PARTIAL_RESEARCH:-0}" = "1" ]; then
+      emit_alert "Cowork 交接收據寫入失敗：${ACTIVE_EPISODE} exit=${receipt_rc}；本輪是 PARTIAL_RESEARCH_ONLY，錄音／發布未就緒，PARTIAL witness 保留"
+    else
+      emit_alert "Cowork 交接收據寫入失敗：${ACTIVE_EPISODE} exit=${receipt_rc}；原錄音 witness 保留"
+    fi
     return "$receipt_rc"
   fi
   if [ "$prepare_rc" -ne 0 ] || [ "$check_rc" -ne 0 ]; then
-    emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；錄音 READY 保留，請看 cowork-handoff-latest.json"
+    if [ "${POST_CLOSE_PARTIAL_RESEARCH:-0}" = "1" ]; then
+      emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；本輪是 PARTIAL_RESEARCH_ONLY（只交研究），錄音／發布未就緒，請看 cowork-handoff-latest.json"
+    else
+      emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；錄音 READY 保留，請看 cowork-handoff-latest.json"
+    fi
     if [ "$prepare_rc" -ne 0 ]; then return "$prepare_rc"; fi
     return "$check_rc"
   fi
@@ -490,9 +498,10 @@ print(json.dumps({"schema": "post-close-partial-research/v1", "episode": os.envi
     "PARTIAL_RESEARCH_ONLY ${skip_code}：reveal／definition-lock／adjudication／recording／release／evaluation 未執行；只交研究，非錄音／發布就緒" 1
   unset PODCAST_WITNESS_PARTIAL
   echo "$(log_stamp) PARTIAL_RESEARCH_ONLY ${skip_code}：開始研究交接（recording／release 未跑）" >> "$LOG"
+  POST_CLOSE_PARTIAL_RESEARCH=1
   prepare_cowork
   local handoff_rc=$?
-  echo "$(log_stamp) post-close trigger 結束 exit=${handoff_rc}（PARTIAL 研究交接）" >> "$LOG"
+  echo "$(log_stamp) post-close trigger 結束 exit=${handoff_rc}（PARTIAL 研究交接；錄音／發布未就緒）" >> "$LOG"
   exit "$handoff_rc"
 }
 

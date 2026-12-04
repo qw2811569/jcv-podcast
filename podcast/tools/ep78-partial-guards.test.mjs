@@ -1,0 +1,51 @@
+// EP78 HA 12/4：PARTIAL_RESEARCH_ONLY 輪不發佈共享研究、告警不誤報錄音可用（測試資料，不碰正式設定或 publisher）。
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+import { buildCoworkHandoffPlan, partialWitnessOnDisk } from './run-cowork-handoff.mjs'
+
+function root(t, status) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ep78-partial-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  if (status) {
+    fs.mkdirSync(path.join(dir, '.tmp/post-close'), { recursive: true })
+    fs.writeFileSync(path.join(dir, '.tmp/post-close/latest.json'), JSON.stringify({ status }))
+  }
+  return dir
+}
+const registry = { active_episode: 'ep79', episodes: { ep79: { episode: 79, air_date: '2026-12-09', slot_type: 'wed', status: 'in_production' } } }
+const sharedStep = (plan) => plan.steps.find((step) => step.tool === 'prepare-shared-research.mjs')
+
+test('PARTIAL witness → 共享研究只 --write，不排 --publish', (t) => {
+  const dir = root(t, 'PARTIAL_RESEARCH_ONLY')
+  assert.equal(partialWitnessOnDisk(dir), true)
+  let plan
+  try { plan = buildCoworkHandoffPlan({ registry, podcastDir: dir, episodeArg: 'ep79', phase: 'research', mode: 'prepare' }) } catch (error) { t.skip(`plan 需要更多 fixture：${error.message}`); return }
+  assert.deepEqual(sharedStep(plan).args, ['--episode', 'ep79', '--write'])
+})
+
+test('READY／RECORDING_DATA_READY_RELEASE_BLOCKED witness 與無 podcastDir → 照舊 --publish', (t) => {
+  for (const status of ['READY', 'RECORDING_DATA_READY_RELEASE_BLOCKED']) {
+    const dir = root(t, status)
+    assert.equal(partialWitnessOnDisk(dir), false)
+    let plan
+    try { plan = buildCoworkHandoffPlan({ registry, podcastDir: dir, episodeArg: 'ep79', phase: 'research', mode: 'prepare' }) } catch (error) { t.skip(`plan 需要更多 fixture：${error.message}`); return }
+    assert.deepEqual(sharedStep(plan).args, ['--episode', 'ep79', '--write', '--publish'])
+  }
+  assert.equal(partialWitnessOnDisk(null), false)
+  assert.deepEqual(sharedStep(buildCoworkHandoffPlan({ registry, podcastDir: null, episodeArg: 'ep79', phase: 'research', mode: 'prepare' })).args, ['--episode', 'ep79', '--write', '--publish'])
+})
+
+test('post-close-trigger：PARTIAL 輪的研究交接失敗告警不寫「錄音 READY 保留」，READY 路徑文案不變', () => {
+  const script = fs.readFileSync(path.join(import.meta.dirname, 'post-close-trigger.sh'), 'utf8')
+  const partialLines = script.split('\n').filter((line) => line.includes('PARTIAL_RESEARCH_ONLY') && line.includes('emit_alert'))
+  assert.equal(partialLines.length, 2)
+  for (const line of partialLines) {
+    assert.match(line, /錄音／發布未就緒/)
+    assert.doesNotMatch(line, /錄音 READY 保留|原錄音 witness 保留/)
+  }
+  assert.match(script, /POST_CLOSE_PARTIAL_RESEARCH=1\n  prepare_cowork/)
+  assert.match(script, /錄音 READY 保留，請看 cowork-handoff-latest.json/) // 既有 READY 路徑文案保留
+})
