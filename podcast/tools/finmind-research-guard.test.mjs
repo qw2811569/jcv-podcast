@@ -28,6 +28,10 @@ const entries = {
   recompute: 'podcast/weekly-scorecard-2026-06-23/recompute-verify.py',
 }
 const ordinary = '2026-10-19T04:00:00Z' // Mon 12:00 Taipei
+const beforeSunday = '2026-10-17T15:59:59Z'
+const sundayStart = '2026-10-17T16:00:00Z'
+const sundayLast = '2026-10-17T22:59:59Z'
+const sundayEnd = '2026-10-17T23:00:00Z'
 const recording = '2026-10-21T04:00:00Z' // Wed, absent from the fixture registry
 const registry = { schema_version: 1, active_episode: 'ep1', episodes: { ep1: { episode: 1, air_date: '2026-10-24' } } }
 let temp, project, clock, registryFile, server, receiver, attempts, behavior, lastEnv
@@ -80,7 +84,10 @@ before(async () => {
   // Execute the whole unchanged batch body, with synthetic sparse snapshot input.
   write(path.join(project, entries.batch), batchSource)
   const production = fs.readFileSync(path.join(root, 'podcast/tools/collect-weekly-scorecard.mjs'), 'utf8')
-  write(path.join(project, 'production-scorecard.mjs'), production.slice(production.indexOf('async function finmind('), production.indexOf('async function fetchJson(')) + '\nexport {finmind}\n')
+  const maintenanceImport = production.split('\n').find(line => line.startsWith('import ') && line.includes('finmind-maintenance.mjs'))
+  write(path.join(project, 'podcast/tools/production-scorecard.mjs'), [maintenanceImport,
+    production.slice(production.indexOf('async function finmind('), production.indexOf('// 官方原件要')),
+    'export {finmind}',].join('\n'))
   write(path.join(temp, 'preload.mjs'), `
 import fs from 'node:fs'
 import http from 'node:http'
@@ -189,11 +196,22 @@ try {
 
  }
  else if(name==='production-preflight') {const m=await load('podcast/tools/preflight-new-call.mjs');await m.createFinMindEvaluator({token:'TEST_ONLY',asOfDate:'2026-01-01',endDateExclusive:'2026-01-02',sourceHashes:{},requestHashes:{}})('2330')}
- else if(name==='production-scorecard') {const m=await load('production-scorecard.mjs');await m.finmind('TaiwanStockPrice','2330','2026-01-01','2026-01-02','TEST_ONLY')}
+ else if(name==='production-scorecard') {const m=await load('podcast/tools/production-scorecard.mjs');await m.finmind('TaiwanStockPrice','2330','2026-01-01','2026-01-02','TEST_ONLY')}
  else if(name==='official') {const m=await load(files.relay);await m.getPacket(path.join(project,'official.gz'),'https://www.twse.com.tw/data')}
  else if(name==='redirect') {const m=await load('podcast/tools/lib/finmind-research-guard.mjs');await m.researchFetch('https://www.twse.com.tw/redirect',{redirect:'follow'})}
  else if(name==='abf') {const m=await load(files.abf);const raw=path.join(project,'abf-output');fs.mkdirSync(raw,{recursive:true});if(process.env.CACHE)fs.writeFileSync(path.join(raw,'price-2330-2026-01-02.json'),JSON.stringify([{date:'2026-01-01',stock_id:'2330',close:100}]));await m.loadDataset('price','2330','2026-01-01','2026-01-02',raw)}
  else if(name==='guard') {const m=await load('podcast/tools/lib/finmind-research-guard.mjs');await m.researchFetch('https://API.FINMINDTRADE.COM./api/v4/data')}
+ else if(name==='relay-retry-after') {
+   const m=await load(files.relay);let sent=0
+   const pending=()=>m.getPacket(path.join(project,'relay.gz'),url,{},async()=> {
+     sent++; return sent===1 ? new Response('slow down',{status:429,headers:{'retry-after':'3600'}}) : new Response('{}')
+   })
+   try { await pending(); throw Error('expected maintenance refusal') }
+   catch(error) {if(!error.message.includes('FINMIND_MAINTENANCE') || sent!==1)throw error; console.log('Retry-After sends='+sent+' '+error.message)}
+   fs.writeFileSync(process.env.CLOCK_FILE,${JSON.stringify(sundayEnd)})
+   await pending()
+   console.log('07:00 additional sends='+(sent-1))
+ }
  console.log('ALLOWED')
 } catch(error) {console.error(error.stack);process.exitCode=error.code==='RESEARCH_FINMIND_BLOCKED'?42:1}
 `)
@@ -201,9 +219,10 @@ try {
     const original = req.headers['x-test-original-url'] ?? req.url
     attempts.push({ original, clock: fs.readFileSync(clock, 'utf8') })
     if (behavior === 'enter-window' || behavior === 'batch-window') write(clock, recording)
+    if (behavior === 'enter-maintenance') write(clock, sundayStart)
     if (behavior === 'break-registry') write(registryFile, '{')
     if (behavior === 'redirect') { res.writeHead(302, { location: `${receiver}/redirect-target` }); res.end(); return }
-    const fail = (behavior === 'enter-window' || behavior === 'break-registry' || behavior === 'retry-500')
+    const fail = ['enter-window', 'enter-maintenance', 'break-registry', 'retry-500'].includes(behavior)
     const query = new URL(original, 'http://local').searchParams
     const data = [{ stock_id: query.get('data_id') ?? '2330', date: query.get('start_date') ?? '2026-01-01', close: 100, Trading_Volume: 100, PER: 10, PBR: 2, dividend_yield: 1 }]
     res.writeHead(fail ? 500 : 200, { 'content-type': 'application/json' })
@@ -239,7 +258,7 @@ async function run(name, { now = ordinary, registryValue = registry, mode = 'suc
   const args = isPython ? [path.join(project, 'python-child.py'), name] : ['--import', path.join(temp, 'preload.mjs'), path.join(temp, 'node-child.mjs'), name]
   const stateDir = path.join(project, 'gate-state')
   fs.rmSync(stateDir, { recursive: true, force: true })
-  const env = { PATH: process.env.PATH, PROJECT: project, CLOCK_FILE: clock, RECEIVER: receiver, RECEIVER_PORT: String(server.address().port), FINMIND_TOKEN: 'TEST_ONLY', NODE_ENV:'test', STORAGE_LOCAL_DATA_DIR:path.join(project,'storage-test'), CACHE: cache ? '1' : '', PYTHONDONTWRITEBYTECODE: '1', JCV_FINMIND_RESEARCH_STATE: stateDir, NODE_OPTIONS: `--import=${path.join(temp, 'preload.mjs')}` }
+  const env = { PATH: process.env.PATH, TZ: 'UTC', PROJECT: project, CLOCK_FILE: clock, RECEIVER: receiver, RECEIVER_PORT: String(server.address().port), FINMIND_TOKEN: 'TEST_ONLY', NODE_ENV:'test', STORAGE_LOCAL_DATA_DIR:path.join(project,'storage-test'), CACHE: cache ? '1' : '', PYTHONDONTWRITEBYTECODE: '1', JCV_FINMIND_RESEARCH_STATE: stateDir, NODE_OPTIONS: `--import=${path.join(temp, 'preload.mjs')}` }
   const approved = [...Object.values(entries), 'podcast/tools/lib/finmind-research-guard.mjs', 'python-child.py'].map(relative => ({ entry: `P3:${relative}`, sourcePath: path.join(project,relative), sourceSha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(project, relative))).digest('hex') }))
   async function setupGate(command, input) {
     const child = spawn(process.execPath, [path.join(project, 'podcast/tools/finmind-research-gate.mjs'), command], { env, cwd: project })
@@ -262,6 +281,52 @@ function blocked(result, count = 0) {
   assert.equal(result.attempts.length, count, JSON.stringify(result.attempts))
   assert.match(result.stderr, /RESEARCH_FINMIND_BLOCKED.*cache/u)
 }
+function maintenance(result, sends) {
+  assert.equal(result.attempts.length, sends, 'FinMind send count')
+  assert.notEqual(result.code, 0)
+  assert.match(result.stderr, /FINMIND_MAINTENANCE.*維護中/u)
+  const rows = fs.readFileSync(path.join(lastEnv.JCV_FINMIND_RESEARCH_STATE, 'ledger.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)
+  assert.equal(rows.filter(r => r.type === 'debit').length, sends)
+  assert(!rows.some(r => r.pause))
+}
+for (const name of ['relay', 'analyze', 'production-scorecard']) {
+  test(`Sunday maintenance: ${name} has the same four Taipei boundaries on a UTC host`, async () => {
+    for (const now of [sundayStart, sundayLast]) maintenance(await run(name, { now }), 0)
+    for (const now of [beforeSunday, sundayEnd]) {
+      const result = await run(name, { now })
+      assert.equal(result.code, 0, result.stderr)
+      assert.equal(result.attempts.length, 1)
+    }
+  })
+}
+for (const name of ['relay', 'analyze']) {
+  test(`Sunday maintenance: ${name} stops a retry after a Saturday send`, async () => {
+    maintenance(await run(name, { now: beforeSunday, mode: 'enter-maintenance' }), 1)
+  })
+}
+test('Sunday maintenance: recording exception still blocks and official data and cache are readable', async () => {
+  const sundayRegistry = { ...registry, episodes: { ep1: { episode: 1, air_date: '2026-10-18' } } }
+  for (const name of ['relay', 'analyze']) {
+    const result = await run(name, { now: sundayStart, registryValue: sundayRegistry })
+    blocked(result)
+    assert.match(result.stderr, /錄音日/u)
+    const cached = await run(name, { now: sundayStart, cache: true })
+    assert.equal(cached.code, 0, cached.stderr)
+    assert.equal(cached.attempts.length, 0)
+  }
+  const official = await run('official', { now: sundayStart, registryValue: '{' })
+  assert.equal(official.code, 0, official.stderr)
+  assert.equal(official.attempts.length, 1)
+})
+test('Sunday maintenance: relay Retry-After inside the window does not wait, then a new 07:00 request sends once', async () => {
+  // Exercise the relay's existing Retry-After branch with a fake response.
+  // The real shared gate stops at 429 (durable pause); it never forwards it to the retry loop.
+  const result = await run('relay-retry-after', { now: beforeSunday })
+  assert.equal(result.code, 0, result.stderr)
+  assert.match(result.stdout, /Retry-After sends=1 .*維護中/u)
+  assert.match(result.stdout, /07:00 additional sends=1/u)
+  assert.equal(result.attempts.length, 0, 'only the injected send ran')
+})
 for (const name of Object.keys(entries)) {
   test(`${name}: ordinary day sends; Wed/Fri/registry exception block before transport`, async () => {
     const allowed = await run(name)

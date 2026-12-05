@@ -12,6 +12,8 @@ import { spawn } from 'node:child_process'
 const sourceRoot = path.resolve(import.meta.dirname, '../..')
 const sha = s => crypto.createHash('sha256').update(s).digest('hex')
 const ordinary = '2026-10-19T04:00:00Z'
+const beforeSunday = '2026-10-24T15:59:59Z'
+const sundayStart = '2026-10-24T16:00:00Z'
 let temp, project, server, receiver, sends = [], invariant = [], held = [], mode = 'ok'
 const entry = { entry: 'test:approved', sourceSha256: sha('synthetic-source') }
 const wait = ms => new Promise(r => setTimeout(r, ms))
@@ -21,8 +23,8 @@ before(async () => {
   temp = fs.mkdtempSync(path.join(os.tmpdir(), 'jcv-finmind-gate-'))
   project = path.join(temp, 'project')
   entry.sourcePath = path.join(temp, 'approved-source.mjs'); write(entry.sourcePath,'synthetic-source')
-  for (const file of ['podcast/tools/finmind-research-gate.mjs', 'podcast/tools/lib/finmind-research-gate.mjs', 'podcast/tools/lib/finmind-research-calendar.mjs', 'podcast/tools/lib/finmind-research-guard.mjs', 'podcast/tools/lib/finmind_research_guard.py']) write(path.join(project, file), fs.readFileSync(path.join(sourceRoot, file)))
-  write(path.join(project, 'podcast/episode-registry.json'), JSON.stringify({ schema_version: 1, active_episode: 'ep1', episodes: { ep1: { episode: 1, air_date: '2026-10-24' } } }))
+  for (const file of ['podcast/tools/finmind-research-gate.mjs', 'podcast/tools/lib/finmind-research-gate.mjs', 'podcast/tools/lib/finmind-maintenance.mjs', 'podcast/tools/lib/finmind-research-calendar.mjs', 'podcast/tools/lib/finmind-research-guard.mjs', 'podcast/tools/lib/finmind_research_guard.py']) write(path.join(project, file), fs.readFileSync(path.join(sourceRoot, file)))
+  write(path.join(project, 'podcast/episode-registry.json'), JSON.stringify({ schema_version: 1, active_episode: 'ep1', episodes: { ep1: { episode: 1, air_date: '2026-10-20' } } }))
   write(path.join(temp, 'preload.mjs'), `
 import fs from 'node:fs'
 import http from 'node:http'
@@ -40,7 +42,11 @@ fs.fsyncSync=fd=>{
   const deadline=performance.now()+10000
   while(!fs.existsSync(process.env.PAUSE_BARRIER+'.release')&&performance.now()<deadline)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10)
  }
- return sync(fd)
+ const result=sync(fd)
+ if(process.env.CROSS_MIDNIGHT && file.endsWith('ledger.jsonl') && read(file,'utf8').trim().split('\\n').at(-1).includes('"type":"debit"')) {
+  fs.writeFileSync(process.env.CLOCK_FILE,process.env.CROSS_MIDNIGHT)
+ }
+ return result
 }
 const request=http.request.bind(http)
 http.request=(input,options,callback)=>{
@@ -90,6 +96,38 @@ test('single send debit is observable before receipt at the external server',asy
   const dir=await setup();assert.equal((await cli(dir,'send',request('first'))).code,0)
   assert.equal(count(dir),1)
   assert.equal(invariant.find(r=>r.state===dir).debit,true,'external receiver saw HTTP without a prior debit')
+})
+test('Sunday maintenance: crossing during durable debit records not_sent, does not spend, pause or reuse identity', async () => {
+  const dir = await setup({ cap: 1 })
+  write(dir + '.clock', beforeSunday)
+  const result = await blocked(dir, request('midnight'), { CROSS_MIDNIGHT: sundayStart })
+  assert.equal(result.json.reasonCode, 'FINMIND_MAINTENANCE')
+  assert.match(result.json.reason, /維護中/u)
+  assert.equal(count(dir), 0)
+  const rows = readRows(dir)
+  assert.deepEqual(rows.slice(-3).map(r => r.type), ['debit', 'not_sent', 'refusal'])
+  assert.equal(rows.at(-2).attempt, rows.at(-3).attempt)
+  assert.equal(rows.at(-1).reason, 'FINMIND_MAINTENANCE')
+  const status = (await cli(dir, 'status')).json
+  assert.equal(status.rollingDebits, 0)
+  assert.equal(status.unknown, 0)
+  assert.equal(status.state, 'ACTIVE')
+  write(dir + '.clock', '2026-10-24T23:00:00Z')
+  assert.match((await blocked(dir, request('midnight'))).json.reason, /ATTEMPT_ALREADY_SPENT/)
+  assert.equal((await cli(dir, 'send', { ...request('07:00'), retry: 1 })).code, 0)
+  assert.equal(count(dir), 1)
+  assert.equal((await cli(dir, 'status')).json.rollingDebits, 1)
+})
+test('Sunday maintenance: window refusal at the gate keeps Saturday debit and existing cap', async () => {
+  const dir = await setup({ cap: 2 })
+  write(dir + '.clock', beforeSunday)
+  assert.equal((await cli(dir, 'send', request('sat'))).code, 0)
+  write(dir + '.clock', sundayStart)
+  const result = await blocked(dir, { ...request('retry'), retry: 1 })
+  assert.equal(result.json.reasonCode, 'FINMIND_MAINTENANCE')
+  assert.equal(count(dir), 1)
+  assert.equal((await cli(dir, 'status')).json.rollingDebits, 1)
+  assert.equal(readRows(dir).filter(r => r.type === 'debit').length, 1)
 })
 test('last slot: eight real processes contend, exactly one received; all debit before send', async () => {
   const dir = await setup({ cap: 2 })
@@ -172,7 +210,7 @@ for (const corrupt of ['ledger-missing', 'half-line', 'bad-json', 'config-missin
 })
 test('recording weekdays and registry union, bad/missing registry all receive zero', async () => {
   const file = path.join(project, 'podcast/episode-registry.json'), original = fs.readFileSync(file)
-  for (const clock of ['2026-10-21T04:00:00Z', '2026-10-23T04:00:00Z', '2026-10-24T04:00:00Z']) {
+  for (const clock of ['2026-10-21T04:00:00Z', '2026-10-23T04:00:00Z', '2026-10-20T04:00:00Z']) {
     const dir = await setup(); write(dir + '.clock', clock); await blocked(dir); assert.equal(count(dir), 0)
   }
   for (const value of ['{', null]) {

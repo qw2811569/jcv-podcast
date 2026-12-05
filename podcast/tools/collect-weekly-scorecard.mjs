@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { resolveWorkspaceRoot, resolveEnvFile } from './lib/workspace-roots.mjs'
+import { assertFinMindAvailable, FinMindMaintenanceError, FINMIND_MAINTENANCE_EXIT } from './lib/finmind-maintenance.mjs'
 // 每週對帳單資料管線
 // - 只用 --episode 決定集目錄與 payload identity
 // - 週起點接前一份已釘住 scorecard artifact 的截止日；期末取兩市最新共同官方收盤，
@@ -280,6 +281,7 @@ async function finmind(dataset, code, startDate, endDate, token) {
     start_date: startDate,
     end_date: endDate,
   })
+  assertFinMindAvailable()
   const response = await fetch(`https://api.finmindtrade.com/api/v4/data?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
@@ -288,6 +290,12 @@ async function finmind(dataset, code, startDate, endDate, token) {
     throw new Error(`FinMind ${dataset} ${code} 查詢失敗：HTTP ${response.status} / ${body.msg ?? 'unknown'}`)
   }
   return body.data
+}
+
+function checkFinMindMaintenance(error) {
+  if (!(error instanceof FinMindMaintenanceError)) throw error
+  console.error(error.message)
+  process.exit(FINMIND_MAINTENANCE_EXIT)
 }
 
 // 官方原件要**原文**進封存，所以走 text() 再自己 parse；用 response.json() 會把 bytes 丟掉，
@@ -683,6 +691,7 @@ assertLedgerMatchesPriorCard(disclosureEvents, priorCard)
 const publicDisclosureCorrections = disclosureEvents
   .filter((event) => event.episode === episode.label && String(event.public_correction ?? '').trim())
   .map((event) => ({ event_id: event.event_id, text: event.public_correction }))
+try { assertFinMindAvailable() } catch (error) { checkFinMindMaintenance(error) }
 const token = readToken()
 
 const bootstrap = bootstrapWeekStart()
@@ -731,8 +740,8 @@ const queryStart = [...universe.map((row) => row.added_date), weekStartDate].sor
 // 逐檔抓取的時間成本很低，卻能避免把上游限流誤判成「本週沒有資料」。
 const rawRows = []
 for (const row of universe) {
-  const prices = await finmind('TaiwanStockPrice', row.code, queryStart, endDate, token)
-  const dividends = await finmind('TaiwanStockDividendResult', row.code, queryStart, endDate, token)
+  const prices = await finmind('TaiwanStockPrice', row.code, queryStart, endDate, token).catch(checkFinMindMaintenance)
+  const dividends = await finmind('TaiwanStockDividendResult', row.code, queryStart, endDate, token).catch(checkFinMindMaintenance)
   rawRows.push({
     row,
     prices: prices.sort((left, right) => left.date.localeCompare(right.date)),

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Small immutable official-index source packets. No stock/holdings mutation.
-import { researchFetchFor, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+import { researchFetchFor, ResearchFinMindBlockedError, assertResearchFinMindAllowed, isFinMindUrl } from '../../../tools/lib/finmind-research-guard.mjs'
+import { inFinMindMaintenance } from '../../../tools/lib/finmind-maintenance.mjs'
 const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
@@ -15,14 +16,17 @@ export function dateLabel(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(+date) || date.toISOString().slice(0, 10) !== value) throw Error(`INVALID_DATE ${value}`)
   return `${value}(${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getUTCDay()]})`
 }
-export async function getPacket(file, url, headers = {}) {
+export async function getPacket(file, url, headers = {}, send = researchFetch) {
   if (fs.existsSync(file)) return { bytes: zlib.gunzipSync(fs.readFileSync(file)), cached: true }
+  const finmind = isFinMindUrl(url)
   let last
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       // Match the project's official-data adapter request contract; bare undici
       // requests receive HTTP 428 for some archived dates (e.g. 2022-01-03).
-      const response = await researchFetch(url, {redirect:'manual',headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 (portfolio-dashboard/1.0; TWSE market data adapter)',...headers}, signal: AbortSignal.timeout(20000)})
+      const planned = new Date()
+      if (finmind && inFinMindMaintenance(planned)) assertResearchFinMindAllowed(planned)
+      const response = await send(url, {redirect:'manual',headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 (portfolio-dashboard/1.0; TWSE market data adapter)',...headers}, signal: AbortSignal.timeout(20000)})
       if (!response.ok) {
         const error = Error(`HTTP_${response.status}`)
         error.noRetry = [301,302,303,307,308,401,403,404,428].includes(response.status)
@@ -36,7 +40,14 @@ export async function getPacket(file, url, headers = {}) {
       last = error
       if (error instanceof ResearchFinMindBlockedError) throw error
       if (error.noRetry) break
-      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, error.retryMs || 1500 * (attempt + 1)))
+      if (attempt < 2) {
+        const delay = error.retryMs || 1500 * (attempt + 1)
+        const retryAt = new Date(Date.now() + delay)
+        // No seven-hour sleep or new retry budget. Leave a non-send receipt
+        // rather than wait for a known maintenance-window retry.
+        if (finmind && Number.isFinite(+retryAt) && inFinMindMaintenance(retryAt)) assertResearchFinMindAllowed(retryAt)
+        await new Promise(resolve => setTimeout(resolve, delay))
+      }
     }
   }
   throw Error(`FETCH_FAILED ${new URL(url).hostname}: ${/^HTTP_\d+$/.test(last?.message || '') ? last.message : last?.name}`)

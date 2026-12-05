@@ -7,6 +7,7 @@ import https from 'node:https'
 import crypto from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { assertResearchFinMindAllowed, ResearchFinMindBlockedError } from './finmind-research-calendar.mjs'
+import { FINMIND_MAINTENANCE, inFinMindMaintenance } from './finmind-maintenance.mjs'
 
 export const APPROVAL = 'consensus.md:R13:B_trial'
 // Each owner ruling extends the trial once; a later extension needs a new reviewed ruling here.
@@ -100,9 +101,11 @@ function readLedger(c, p) {
       requireThat(/^[a-f0-9]{64}$/.test(r.attempt) && !state.attempts.has(r.attempt) &&
         c.entries.some(e => e.entry === r.entry && e.sourceSha256 === r.sourceSha256), 'DEBIT_CORRUPT')
       state.attempts.set(r.attempt, { ...r, result: null })
-    } else if (r.type === 'result' || r.type === 'unknown') {
+    } else if (r.type === 'result' || r.type === 'unknown' || r.type === 'not_sent') {
       const a = state.attempts.get(r.attempt)
-      requireThat(a && !a.result && (r.type === 'unknown' || Number.isInteger(r.httpStatus)), 'RESULT_CORRUPT')
+      requireThat(a && !a.result && (r.type === 'unknown' || (r.type === 'not_sent'
+        ? r.reason === FINMIND_MAINTENANCE && !r.pause
+        : Number.isInteger(r.httpStatus))), 'RESULT_CORRUPT')
       a.result = r.type
       if (r.type === 'unknown' || r.pause) state.paused = true
     } else if (r.type === 'pause') state.paused = true
@@ -205,7 +208,8 @@ export async function gateCommand(command, input = {}, options = {}) {
       unknown: [...final.state.attempts.values()].filter(a => a.result === 'unknown').length }
   })
 }
-const recent = (a, time) => a.at > time.at - HOUR || (a.boot === time.boot && time.monotonic - a.monotonic < HOUR)
+const recent = (a, time) => a.result !== 'not_sent' &&
+  (a.at > time.at - HOUR || (a.boot === time.boot && time.monotonic - a.monotonic < HOUR))
 function checkPolicy(c, log, time) {
   const s = log.state
   requireThat(s.active && time.at >= s.active.at && time.at < s.active.expiry, 'ACTIVATION_EXPIRED_OR_MISSING')
@@ -236,19 +240,33 @@ async function sendLocked(c, p, log, input, signal) {
   const descriptor = input.descriptor || JSON.stringify(Object.fromEntries(['dataset', 'data_id', 'start_date', 'end_date'].map(key => [key, url.searchParams.get(key)])))
   append(p, log, { type: 'debit', attempt, run: hash(runId), entry, sourceSha256, retry,
     endpoint: 'FinMind.v4.data', dataset: DATASETS.has(dataset) ? dataset : 'UNRECOGNIZED', descriptorDigest: hash(String(descriptor)) }, time)
+  let maintenanceBeforeSend = false
+  function checkCalendar(clock = new Date(time.at)) {
+    try { assertResearchFinMindAllowed(clock) }
+    catch (error) {
+      // Preserve a concurrent recording-day refusal, while still accounting for
+      // this guaranteed non-send as a maintenance-window cancellation.
+      maintenanceBeforeSend = inFinMindMaintenance(clock)
+      throw error
+    }
+  }
   try {
     // Recheck date/registry/expiry after durable debit, immediately before send.
     // The cap already includes this debit; do not run cap check twice.
     time = nowChecked(log.state)
     requireThat(time.at < log.state.active.expiry, 'ACTIVATION_EXPIRED_OR_MISSING')
-    assertResearchFinMindAllowed(new Date(time.at))
+    checkCalendar()
     requireThat(digest(readConfig(path.dirname(p.config))) === digest(c), 'CONFIG_DRIFT')
     requireThat(!signal?.aborted, 'CALLER_ABORTED')
     requireThat(hash(fs.readFileSync(approved.sourcePath)) === sourceSha256, 'APPROVED_SOURCE_DRIFT')
     time = nowChecked(log.state)
     requireThat(time.at < log.state.active.expiry, 'ACTIVATION_EXPIRED_OR_MISSING')
-    assertResearchFinMindAllowed(new Date(time.at))
+    checkCalendar()
     const destination = c.testReceiver ? new URL(url.pathname + url.search, c.testReceiver) : url
+    // The registry read itself can straddle midnight. After all file reads,
+    // sample again without blocking on the registry on the allowed path.
+    const sendClock = new Date()
+    if (inFinMindMaintenance(sendClock)) checkCalendar(sendClock)
     const result = await requestOnce(destination, input, Math.min(c.httpTimeoutMs, input.timeoutMs ?? c.httpTimeoutMs), signal)
     time = nowChecked(log.state)
     let providerStatus
@@ -260,7 +278,11 @@ async function sendLocked(c, p, log, input, signal) {
     return { ok: true, ...result }
   } catch (error) {
     // A committed result (including 402) needs no second attempt outcome.
-    if (!log.rows.some(r => r.attempt === attempt && r.type === 'result')) {
+    if (maintenanceBeforeSend) {
+      // A midnight crossing during fsync is proven unsent, not an unknown outcome.
+      // Keep the original intent and identity; only exclude it from the rolling cap.
+      append(p, log, { type: 'not_sent', attempt, reason: FINMIND_MAINTENANCE }, nowChecked(log.state))
+    } else if (!log.rows.some(r => r.attempt === attempt && r.type === 'result')) {
       append(p, log, { type: 'unknown', attempt, reason: 'SEND_OUTCOME_UNTRUSTED', pause: true }, nowChecked(log.state))
     }
     if (error instanceof ResearchFinMindBlockedError) throw error

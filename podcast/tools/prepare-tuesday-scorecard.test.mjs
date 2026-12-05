@@ -87,6 +87,8 @@ function fixture(t) {
   const preload = path.join(base, 'fake-fetch.mjs')
   fs.writeFileSync(preload, `import fs from 'node:fs';
 const fixture=JSON.parse(fs.readFileSync(${JSON.stringify(transport)}));
+const RealDate=Date, now=RealDate.parse(${JSON.stringify(NOW.toISOString())});
+globalThis.Date=class extends RealDate { constructor(...args){super(...(args.length ? args : [now]))} static now(){return now} };
 globalThis.fetch=async input=>{
  const url=new URL(input); let body;
  if(url.hostname==='api.finmindtrade.com') {
