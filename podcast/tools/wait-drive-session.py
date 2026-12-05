@@ -138,7 +138,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         reader_spec = importlib.util.spec_from_file_location('formal_reader_isolation', tools/'lib/drive-session/formal-reader.py')
         reader = importlib.util.module_from_spec(reader_spec); reader_spec.loader.exec_module(reader)
         try:
-            reader.require_output_outside_formal(args.root)
+            for target in (args.root, *((args.feed_status_root,) if args.feed_status_root else ())):
+                reader.require_output_outside_formal(target)
         except ValueError as error:
             raise SystemExit(str(error)) from None
     root = args.root.resolve()

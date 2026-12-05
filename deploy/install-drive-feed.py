@@ -119,7 +119,15 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
         if telegram_channel is None and not channel.is_file():
             result['warning'] = 'MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED: Friday STOP Telegram delivery is disabled'
         name = 'jcv-podcast-drive-feed.plist'
-        candidates = {name: launch_agent(destination, digest(sums), blobs[MAC_WRAPPER].decode(), **mac)}
+        # Directory identities are taken here, by the trusted installer, from the real directories
+        # (never by the release itself). Until HA installs the clone and release they stay pending.
+        clone = approved_releases_root.parents[4]
+        agent = lambda pins: {name: launch_agent(destination, digest(sums), blobs[MAC_WRAPPER].decode(),
+                                                 directory_pins=pins, **mac)}
+        result['directory_pins'] = 'PENDING_HA_INSTALL'
+        candidates = agent('PENDING_HA_INSTALL')
+        if not dry_run and (clone.is_symlink() or not clone.is_dir()):
+            raise ValueError('MAC_FORMAL_CLONE_MISSING: HA installs the formal clone first; never pre-created here')
     else:
         candidates = {name: blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination))
                       .replace('@SOURCE_SUMS_SHA256@',digest(sums))
@@ -139,6 +147,10 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
             if p.is_dir():p.chmod(0o555)
         stage.chmod(0o555)
         os.rename(stage,destination)
+    if mac:
+        pins = f'release={destination.lstat().st_ino},clone={clone.lstat().st_ino}'
+        result['directory_pins'] = pins
+        candidates = agent(pins)
     # Never overwrite either an old unit candidate or an installed unit.
     unit_output.mkdir(parents=True,exist_ok=True)
     if mac:
@@ -184,7 +196,7 @@ def prepare_mac_state(home, release_sha):
         (state/name).mkdir(exist_ok=True, mode=0o700)
 
 
-def launch_agent(destination, sums_sha, wrapper, *, home, python, runtime_path, workspace, env_file):
+def launch_agent(destination, sums_sha, wrapper, *, home, python, runtime_path, workspace, env_file, directory_pins):
     if any(not p.is_absolute() for p in (home, python, workspace, env_file)) \
             or any(not Path(part).is_absolute() for part in runtime_path.split(':')):
         raise ValueError('ABSOLUTE_MAC_RUNTIME_PATHS_REQUIRED')
@@ -195,7 +207,7 @@ def launch_agent(destination, sums_sha, wrapper, *, home, python, runtime_path, 
     state = home / '.local/state/jcv-podcast/drive-feed'
     return plistlib.dumps({
         'Label': 'jcv-podcast-drive-feed',
-        'ProgramArguments': [str(python), '-I', '-c', wrapper, str(destination), sums_sha, str(state)],
+        'ProgramArguments': [str(python), '-I', '-c', wrapper, str(destination), sums_sha, str(state), directory_pins],
         'WorkingDirectory': str(destination),
         'StartCalendarInterval': [{'Weekday': (day + 1) % 7, 'Hour': hour, 'Minute': minute}
                                   for day, hour, minute in schedule],

@@ -27,8 +27,16 @@ CONFIG_ENTRY = '.config/jcv/portfolio-dashboard/portfolio-runtime.env'
 FORMAL_READER = 'podcast/tools/lib/drive-session/formal-reader.py'
 DRIVE_CYCLE = 'podcast/tools/drive-cycle.py'
 # The only approved location of a Mac feed release for the SSD formal runtime.
-MAC_FORMAL_CLONE = Path('/Volumes/JCV-Projects/runtime/jcv-podcast')
+MAC_FORMAL_VOLUME = Path('/Volumes/JCV-Projects')
+MAC_FORMAL_CLONE = MAC_FORMAL_VOLUME / 'runtime/jcv-podcast'
 MAC_RELEASES_ROOT = MAC_FORMAL_CLONE / '.host-runtime/share/jcv-podcast/drive-feed/releases'
+# HA card (prod-requests/jcv-podcast-runtime-ssd-migration.md, "HA 裁決（12/5 22:2x）"):
+# SHA-256 of the approved APFS volume's 16 UUID bytes. Never taken from the mount being checked.
+MAC_FORMAL_VOLUME_UUID_SHA256 = '583d8c30198c825e2d7a7c2be6e0a70f2add7c44495df5b09b4a0fb1268c5161'
+HOST_ALLOWLIST = '.config/jcv-podcast/dev-hosts.json'
+DIRECTORY_PIN_ENV = 'JCV_FEED_FORMAL_DIRECTORY_PIN'
+DISKUTIL = '/usr/sbin/diskutil'
+IOREG = '/usr/sbin/ioreg'
 SLOT_KEYS = {(2, 15, 35): ('wed', None), (4, 15, 35): ('fri', 1), (4, 18, 40): ('fri', 2)}
 
 
@@ -51,6 +59,97 @@ def verify_release(root, expected):
             raise ValueError('UNSAFE_RELEASE_PATH')
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError('RELEASE_FILE_MISMATCH: ' + rel)
+
+
+def parse_directory_pins(raw):
+    """`release=<inode>,clone=<inode>` from the HA-installed plist; PENDING until HA installs."""
+    if raw == 'PENDING_HA_INSTALL':
+        raise ValueError('TRUSTED_DIRECTORY_PIN_PENDING')
+    try:
+        pins = dict(part.split('=', 1) for part in raw.split(','))
+        pins = {key: int(value) for key, value in pins.items()}
+    except (AttributeError, ValueError):
+        raise ValueError('TRUSTED_DIRECTORY_PIN_INVALID') from None
+    if set(pins) != {'release', 'clone'} or any(value <= 0 for value in pins.values()):
+        raise ValueError('TRUSTED_DIRECTORY_PIN_INVALID')
+    return pins
+
+
+def trusted_host(home):
+    """The existing host allowlist (owned 0600 regular file, no ACL) and this Mac's IOPlatformUUID."""
+    config = home / HOST_ALLOWLIST
+    try:
+        with os.fdopen(os.open(config, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as source:
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid():
+                raise ValueError()
+            if config_acl(config) != 'NONE':
+                raise ValueError()
+            values = json.loads(source.read(65537))
+        listed = {uuid.UUID(value) for value in values['mac_io_platform_uuids']}
+        if set(values) != {'mac_io_platform_uuids'}:
+            raise ValueError()
+        raw = subprocess.check_output([IOREG, '-rd1', '-c', 'IOPlatformExpertDevice'], text=True, timeout=5,
+                                      stderr=subprocess.DEVNULL)
+        found = re.findall(r'^\s*"IOPlatformUUID"\s*=\s*"([0-9A-Fa-f-]+)"\s*$', raw, re.M)
+        if len(found) != 1 or uuid.UUID(found[0]) not in listed:
+            raise ValueError()
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        raise ValueError('TRUSTED_HOST_REQUIRED') from None
+
+
+def trusted_volume():
+    """The HA-approved APFS volume at its exact mount point. Single-account model: on this one
+    volume `ownership_enabled=false` is accepted; presented UIDs are not treated as isolation."""
+    import plistlib
+    volume = MAC_FORMAL_VOLUME
+    try:
+        mounted = volume.lstat()
+    except FileNotFoundError:
+        raise ValueError('TRUSTED_VOLUME_NOT_MOUNTED') from None
+    if stat.S_ISLNK(mounted.st_mode) or not stat.S_ISDIR(mounted.st_mode) or not os.path.ismount(volume):
+        raise ValueError('TRUSTED_VOLUME_NOT_MOUNTED')
+    try:
+        info = plistlib.loads(subprocess.check_output([DISKUTIL, 'info', '-plist', str(volume)], timeout=15,
+                                                      stderr=subprocess.DEVNULL))
+        digest = hashlib.sha256(uuid.UUID(info['VolumeUUID']).bytes).hexdigest()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+        raise ValueError('TRUSTED_VOLUME_IDENTITY_UNREADABLE') from None
+    if info.get('MountPoint') != str(volume) or info.get('FilesystemType') != 'apfs' \
+            or digest != MAC_FORMAL_VOLUME_UUID_SHA256:
+        raise ValueError('TRUSTED_VOLUME_MISMATCH')
+    return mounted.st_dev
+
+
+def trusted_tree(target, device):
+    """No symlink redirection from the mount down to target, all on the approved volume."""
+    try:
+        if Path(os.path.realpath(target)) != target or MAC_FORMAL_VOLUME not in target.parents:
+            raise ValueError('TRUSTED_PATH_REDIRECTED')
+        chain = [MAC_FORMAL_VOLUME, *reversed([p for p in target.parents if MAC_FORMAL_VOLUME in p.parents]), target]
+        for directory in chain:
+            info = directory.lstat()
+            if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
+                raise ValueError('TRUSTED_PATH_REDIRECTED')
+            if info.st_dev != device:
+                raise ValueError('TRUSTED_VOLUME_MISMATCH')
+    except FileNotFoundError:
+        raise ValueError('TRUSTED_DIRECTORY_MISSING') from None
+    return info
+
+
+def trust_gate(root, pins_raw):
+    """Runs entirely from the plist-embedded wrapper, before any byte on the SSD is executed:
+    host allowlist, approved volume, no redirection, directory identities pinned by HA."""
+    pins = parse_directory_pins(pins_raw)
+    trusted_host(Path(pwd.getpwuid(os.getuid()).pw_dir))
+    device = trusted_volume()
+    clone = trusted_tree(MAC_FORMAL_CLONE, device)
+    release = trusted_tree(root, device)
+    verify_release_location(root)
+    if clone.st_ino != pins['clone'] or release.st_ino != pins['release']:
+        raise ValueError('TRUSTED_DIRECTORY_PIN_MISMATCH')
+    return pins
 
 
 def verify_release_location(root):
@@ -87,7 +186,7 @@ def config_entry_report(env=None):
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
     expected = home / CONFIG_ENTRY
     report = {'identity': {'euid': os.geteuid(), 'egid': os.getegid(), 'groups': sorted(os.getgroups())},
-              'path': 'CANONICAL', 'physical': None, 'metadata': None, 'acl': None, 'open': None}
+              'path': 'CANONICAL', 'physical': None, 'metadata': None, 'filesystem': None, 'acl': None, 'open': None}
     def done(code):
         report['status'] = code
         return report
@@ -109,7 +208,15 @@ def config_entry_report(env=None):
             or not stat.S_ISDIR(parent.st_mode) or stat.S_IMODE(parent.st_mode) != 0o700 or parent.st_uid != os.getuid():
         report['metadata'] = 'MAC_CONFIG_ENTRY_UNSAFE'; return done('MAC_CONFIG_ENTRY_UNSAFE')
     report['metadata'] = 'OK'
-    report['acl'] = config_acl(expected)
+    # The entry must sit on the account home's local volume, never on the SSD or another mount.
+    chain = [p for p in (expected, *expected.parents) if home in p.parents]
+    if any(p.lstat().st_dev != home.lstat().st_dev for p in chain) or any(os.path.ismount(p) for p in chain):
+        report['filesystem'] = 'MAC_CONFIG_ENTRY_NOT_HOME_VOLUME'; return done('MAC_CONFIG_ENTRY_NOT_HOME_VOLUME')
+    report['filesystem'] = 'HOME_VOLUME'
+    # ACL on the file and every directory between the home and it (the home's own default ACL excluded).
+    acls = {str(p.relative_to(home)): config_acl(p) for p in chain}
+    report['acl'] = 'NONE' if set(acls.values()) == {'NONE'} else ('UNKNOWN' if 'UNKNOWN' in acls.values() else 'PRESENT')
+    report['acl_chain'] = acls
     if report['acl'] != 'NONE':
         return done('MAC_CONFIG_ENTRY_ACL_' + report['acl'])
     try:
@@ -152,8 +259,28 @@ def verify_cutover(state):
         raise ValueError('MAC_FEED_STATE_MISSING_AFTER_RUN: verify prior Drive writes before restarting')
 
 
-def preflight_stop(root, state, now, code, *, runner=subprocess.run):
-    """One de-identified STOP per slot, via the verified release's existing Friday STOP contract."""
+def _publish_once(directory, name, record):
+    """Create `name` with complete content or not at all (write temp, fsync, link, fsync dir)."""
+    temp = directory / f'.{name}.{os.getpid()}.tmp'
+    with os.fdopen(os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600), 'w') as output:
+        json.dump(record, output, ensure_ascii=False); output.flush(); os.fsync(output.fileno())
+    try:
+        os.link(temp, directory / name)
+        created = True
+    except FileExistsError:
+        created = False
+    finally:
+        os.unlink(temp)
+    descriptor = os.open(directory, os.O_RDONLY)
+    try: os.fsync(descriptor)
+    finally: os.close(descriptor)
+    return created
+
+
+def preflight_stop(root, state, now, code, *, runner=subprocess.run, alert=True):
+    """One complete, de-identified STOP per slot. The STOP record is published atomically before
+    any notification; the notification outcome is a separate atomic record, so an interruption
+    leaves `alert=UNKNOWN` (never claimed sent) and the same slot never alerts twice."""
     taipei = now.astimezone(dt.timezone(dt.timedelta(hours=8)))
     slot, feed_number = SLOT_KEYS[(taipei.weekday(), taipei.hour, taipei.minute)]
     date = taipei.date().isoformat()
@@ -162,25 +289,30 @@ def preflight_stop(root, state, now, code, *, runner=subprocess.run):
     if any(p.is_symlink() for p in (directory, *directory.parents)):
         raise ValueError('UNSAFE_PREFLIGHT_PATH')
     directory.mkdir(mode=0o700, exist_ok=True)
-    marker = directory / (key + '.STOPPED.json')
-    try:
-        claim = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-    except FileExistsError:
-        # Same slot already recorded and alerted: never a second alert or resend.
-        print(json.dumps({'status': 'PREFLIGHT_ALREADY_STOPPED', 'key': key, 'reason': code}), file=sys.stderr)
-        return None
-    record = {'schema': 'drive-feed-preflight-stop/v1', 'status': 'STOPPED', 'stage': 'preflight', 'key': key,
+    notify = alert and slot == 'fri'
+    record = {'schema': 'drive-feed-preflight-stop/v2', 'status': 'STOPPED', 'stage': 'preflight', 'key': key,
               'date': date, 'slot': slot, 'feed_number': feed_number, 'reason': code, 'release': root.name,
+              'notification': 'PENDING' if notify else 'NOT_APPLICABLE',
               'time_utc': now.astimezone(dt.timezone.utc).isoformat(), 'models': 0, 'external_mutations': 0}
+    if not _publish_once(directory, key + '.STOPPED.json', record):
+        alert_file = directory / (key + '.alert.json')
+        known = json.loads(alert_file.read_text()).get('outcome', 'UNKNOWN') if alert_file.is_file() else 'UNKNOWN'
+        print(json.dumps({'status': 'PREFLIGHT_ALREADY_STOPPED', 'key': key, 'reason': code,
+                          'notification': known}), file=sys.stderr)
+        return None
     coordination = state / 'logs/session-coordination.md'
-    if slot == 'fri':
+    if notify:
+        # Release bytes and the trust gate have passed before this release code is loaded.
         cycle = runpy.run_path(str(root / DRIVE_CYCLE), run_name='drive_cycle_preflight')
-        record['alert'] = cycle['alert_friday_stop'](
+        receipt = cycle['alert_friday_stop'](
             {'status': 'STOPPED', 'slot': 'fri', 'date': date, 'feed_number': feed_number,
              'stage': 'preflight', 'reason': code},
             coordination=coordination, notification_root=state, runner=runner)
+        outcome = 'ATTEMPTED_RECEIPT' if isinstance(receipt, dict) and 'notification' in receipt else 'ATTEMPT_FAILED'
+        _publish_once(directory, key + '.alert.json', {'key': key, 'outcome': outcome, 'receipt': receipt})
+        record['alert'] = receipt
     else:
-        # Wednesday has no STOP notification in the existing contract; keep the monitor line only.
+        # No STOP notification here (Wednesday contract, or release not trusted): monitor line only.
         try:
             with coordination.open('a') as output:
                 output.write(f'podcast:drive-feed STOPPED unknown {key} stage=preflight reason={code}\n')
@@ -188,21 +320,24 @@ def preflight_stop(root, state, now, code, *, runner=subprocess.run):
             record['alert'] = {'coordination': 'APPENDED'}
         except OSError as error:
             record['alert'] = {'coordination_error': type(error).__name__}
-    with os.fdopen(claim, 'w') as output:
-        json.dump(record, output, ensure_ascii=False); output.flush(); os.fsync(output.fileno())
     print(json.dumps({'status': 'PREFLIGHT_STOPPED', 'key': key, 'reason': code}), file=sys.stderr)
     return record
 
 
-def run_feed(root, expected, state, *, runner=subprocess.run):
+def run_feed(root, expected, state, pins_raw, *, runner=subprocess.run):
     now = lambda: dt.datetime.now(dt.timezone.utc)
     if not on_schedule(now()):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return 0
     started = now()
-    verify_release_location(root)
-    verify_release(root, expected)
     verify_state_location(state)
+    try:
+        # Trust first: nothing on the SSD is executed until host, volume and directories pass.
+        pins = trust_gate(root, pins_raw)
+    except ValueError as error:
+        preflight_stop(root, state, started, str(error), runner=runner, alert=False)
+        return 1
+    verify_release(root, expected)
     verify_cutover(state)
     report = config_entry_report()
     if report['status'] != 'OK':
@@ -215,7 +350,8 @@ def run_feed(root, expected, state, *, runner=subprocess.run):
     os.chdir(root)
     os.execve(sys.executable, [sys.executable, '-I', str(root/'podcast/tools/drive-cycle.py'),
                               '--state-root', str(state/'state'), '--run-root', str(state/'runs')],
-              {key: os.environ[key] for key in (*ENV_KEYS, RUN_MARKER)})
+              {**{key: os.environ[key] for key in (*ENV_KEYS, RUN_MARKER)},
+               DIRECTORY_PIN_ENV: f'clone={pins["clone"]}'})
 
 
 def signal_pid(pid, sig):
@@ -328,14 +464,15 @@ def probe_config():
     return 0 if report['status'] == 'OK' else 3
 
 
-def probe_launch(root, expected, state):
+def probe_launch(root, expected, state, pins_raw):
     """Launch-chain probe up to the reader's verified identity. Not a feed run: no schedule,
     model, network, Drive or write; it does not prove the slot pipeline end to end."""
-    verify_release_location(root)
-    verify_release(root, expected)
     verify_state_location(state)
+    pins = trust_gate(root, pins_raw)
+    verify_release(root, expected)
     verify_cutover(state)
     config = verify_config_entry()
+    os.environ[DIRECTORY_PIN_ENV] = f'clone={pins["clone"]}'
     reader = runpy.run_path(str(root / FORMAL_READER), run_name='formal_reader_probe')
     identity, formal = reader['source_context'](True)
     print(json.dumps({'probe': 'launch-chain', 'status': 'VERIFIED_ONLY', 'release_root': str(root),
@@ -344,21 +481,21 @@ def probe_launch(root, expected, state):
     return 0
 
 
-def main(root, expected, state, mode=None):
+def main(root, expected, state, pins_raw, mode=None):
     os.umask(0o077)
     if mode == '--probe-config':
         return probe_config()
     if mode == '--probe-launch':
-        return probe_launch(root, expected, state)
+        return probe_launch(root, expected, state, pins_raw)
     if mode is not None:
         raise ValueError('UNKNOWN_WRAPPER_MODE')
-    return supervise(lambda: run_feed(root, expected, state), STARTED + MAX_SECONDS)
+    return supervise(lambda: run_feed(root, expected, state, pins_raw), STARTED + MAX_SECONDS)
 
 
 if __name__ == '__main__':
     try:
-        if len(sys.argv) not in (4, 5):
+        if len(sys.argv) not in (5, 6):
             raise ValueError('WRAPPER_ARGUMENTS_INVALID')
-        sys.exit(main(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), *sys.argv[4:]))
+        sys.exit(main(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), sys.argv[4], *sys.argv[5:]))
     except (ValueError, OSError, KeyError) as error:
         sys.exit('STOPPED: ' + str(error))

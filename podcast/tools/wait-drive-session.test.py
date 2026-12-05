@@ -375,5 +375,17 @@ class MacOutputIsolationTest(unittest.TestCase):
                 m.main(args, wall_now=datetime.datetime(2026, 12, 11, 15, 35, tzinfo=m.TAIPEI), runner=runner)
         self.assertEqual(clone.exists(), existed)
 
+    def test_mac_feed_status_root_inside_a_formal_clone_is_refused_before_mkdir(self):
+        clone = Path('/Volumes/JCV-Projects/runtime/jcv-podcast')
+        existed = clone.exists()
+        with tempfile.TemporaryDirectory() as tmp:
+            args = ['--mac-local', '--root', str(Path(tmp)/'runs'), '--method-root', '/nonexistent/methods',
+                    '--episode', 'auto', '--air-date', '2026-12-11', '--slot', 'fri', '--feed-status-root', str(clone/'state')]
+            def runner(*_a, **_k): raise AssertionError('collector must not start')
+            with self.assertRaisesRegex(SystemExit, '^FORMAL_OUTPUT_INSIDE_RUNTIME$'):
+                m.main(args, wall_now=datetime.datetime(2026, 12, 11, 15, 35, tzinfo=m.TAIPEI), runner=runner)
+            self.assertFalse((Path(tmp)/'runs').exists())
+        self.assertEqual(clone.exists(), existed)
+
 
 if __name__ == '__main__': unittest.main()

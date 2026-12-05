@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import copy, importlib.util, io, json, hashlib, base64, subprocess, tempfile, unittest
+import copy, importlib.util, io, json, hashlib, base64, os, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -315,8 +315,9 @@ class AppRawBriefPinsTest(unittest.TestCase):
 
 class MacFormalRootTest(unittest.TestCase):
     """TEST-ONLY layer: a tmp tree stands in for /Volumes/JCV-Projects. Injected: Darwin, host
-    allowlist answer, the mount answer and diskutil's plist; the reviewed pins are rebound to the
-    fixture's synthetic UUIDs. lstat/realpath/fstat and `git rev-parse` all run for real."""
+    allowlist answer, the mount answer, diskutil's plist and the launcher's directory pin; the
+    reviewed volume pin is rebound to the fixture's synthetic UUID. lstat/realpath/fstat/os.walk
+    and `git rev-parse` all run for real. Single-account model: ownership_enabled=false is valid."""
     HOST = m.uuid.UUID(int=1)
     VOLUME = m.uuid.UUID(int=2)
 
@@ -329,54 +330,62 @@ class MacFormalRootTest(unittest.TestCase):
         (root/'episode-registry.json').write_text('{}')
         return volume, clone, root
 
-    def context(self, volume, clone, root, mounted=True, facts=None, pins=True, call=None):
+    def context(self, volume, clone, root, mounted=True, facts=None, pin=None, call=None, host_ok=True):
         native_mount, native_output = m.os.path.ismount, m.subprocess.check_output
-        plist = {'MountPoint': str(volume), 'FilesystemType': 'apfs', 'GlobalPermissionsEnabled': True,
+        plist = {'MountPoint': str(volume), 'FilesystemType': 'apfs', 'GlobalPermissionsEnabled': False,
                  'VolumeUUID': str(self.VOLUME), **(facts or {})}
         def output(command, **kwargs):
             if command[0] == m.DISKUTIL:
                 if plist.get('VolumeUUID') is None: raise subprocess.CalledProcessError(1, command)
                 return __import__('plistlib').dumps(plist)
             return native_output(command, **kwargs)
-        host_pin = sha(self.HOST.bytes) if pins else None
-        volume_pin = sha(self.VOLUME.bytes) if pins else None
+        def host(home):
+            if not host_ok: raise ValueError('DEVELOPMENT_HOST_REQUIRED: Mac IOPlatformUUID absent, unreadable or not listed')
+            return self.HOST
+        try: clone_pin = f'clone={clone.lstat().st_ino}' if pin is None else pin
+        except OSError: clone_pin = 'clone=1'
         with patch.object(m, 'MAC_FORMAL_VOLUME', volume), patch.object(m, 'MAC_FORMAL_CLONE', clone), \
                 patch.object(m, 'MAC_FORMAL_ROOT', root), patch.object(m.platform, 'system', lambda: 'Darwin'), \
-                patch.object(m, 'MAC_FORMAL_HOST_UUID_SHA256', host_pin), \
-                patch.object(m, 'MAC_FORMAL_VOLUME_UUID_SHA256', volume_pin), \
-                patch.object(m, 'require_mac_host', lambda home: self.HOST), \
+                patch.object(m, 'MAC_FORMAL_VOLUME_UUID_SHA256', sha(self.VOLUME.bytes)), \
+                patch.dict(m.os.environ, {m.DIRECTORY_PIN_ENV: clone_pin}), \
+                patch.object(m, 'require_mac_host', host), \
                 patch.object(m.subprocess, 'check_output', output), \
                 patch.object(m.os.path, 'ismount', lambda p: (mounted and Path(p) == volume) or native_mount(p)), \
                 patch.object(m.urllib.request, 'urlopen', side_effect=AssertionError('no cloud identity')):
             return (call or (lambda: m.source_context(True)))()
 
-    def test_fixed_ssd_root_pins_unset_and_no_override(self):
+    def test_fixed_ssd_root_ha_volume_pin_and_no_override(self):
         self.assertEqual(m.MAC_FORMAL_ROOT, Path('/Volumes/JCV-Projects/runtime/jcv-podcast/podcast'))
         self.assertEqual(m.MAC_FORMAL_CLONE, m.MAC_FORMAL_ROOT.parent)
-        # HA has not supplied the host/volume binding: the shipped pins stay unset (fail closed).
-        self.assertIsNone(m.MAC_FORMAL_HOST_UUID_SHA256)
-        self.assertIsNone(m.MAC_FORMAL_VOLUME_UUID_SHA256)
+        authority = json.loads(Path('/Volumes/JCV-Projects/tools/briefs/jcv-podcast-migration-checkpoint-20261205/a-1210/r3/ha-volume-authority.json').read_text()) \
+            if Path('/Volumes/JCV-Projects/tools/briefs').is_dir() else None
+        self.assertEqual(m.MAC_FORMAL_VOLUME_UUID_SHA256, '583d8c30198c825e2d7a7c2be6e0a70f2add7c44495df5b09b4a0fb1268c5161')
+        if authority:
+            self.assertEqual(m.MAC_FORMAL_VOLUME_UUID_SHA256, authority['approved_volume_sha256_of_16_uuid_bytes'])
         source = (Path(__file__).parent/'lib/drive-session/formal-reader.py').read_text()
         self.assertNotIn("home / 'app/jcv-podcast/podcast'", source)
-        section = source.split('def mac_volume_facts', 1)[1].split('def source_context', 1)[0]
-        self.assertNotIn('environ', section)
+        self.assertNotIn('MAC_FORMAL_HOST_UUID_SHA256', source)
 
-    def test_independent_clone_on_bound_volume_is_the_only_positive(self):
+    def test_independent_clone_on_the_approved_volume_is_the_only_positive(self):
         with tempfile.TemporaryDirectory() as tmp:
             volume, clone, root = self.tree(Path(tmp).resolve())
-            identity, got = self.context(volume, clone, root)
-            self.assertEqual(got, root)
-            self.assertEqual(identity, {'kind': m.MAC_LOCAL, 'host_uuid_sha256': sha(self.HOST.bytes),
-                                        'volume_uuid_sha256': sha(self.VOLUME.bytes), 'root': str(root)})
+            for ownership in (False, True):  # single-account model: either volume setting is valid
+                identity, got = self.context(volume, clone, root, facts={'GlobalPermissionsEnabled': ownership})
+                self.assertEqual(got, root)
+                self.assertEqual(identity, {'kind': m.MAC_LOCAL, 'host_uuid_sha256': sha(self.HOST.bytes),
+                                            'volume_uuid_sha256': sha(self.VOLUME.bytes), 'root': str(root)})
 
-    def test_shipped_unset_binding_refuses_even_a_perfect_clone(self):
+    def test_directory_pin_comes_from_the_launcher_and_must_match(self):
         with tempfile.TemporaryDirectory() as tmp:
             volume, clone, root = self.tree(Path(tmp).resolve())
-            with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_BINDING_UNSET$'):
-                self.context(volume, clone, root, pins=False)
-            # Ownership is evaluated first: the current SSD state (Owners: Disabled) is a refusal.
-            with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_VOLUME_OWNERSHIP_DISABLED$'):
-                self.context(volume, clone, root, pins=False, facts={'GlobalPermissionsEnabled': False})
+            for pin, code in (('', 'FORMAL_MAC_DIRECTORY_PIN_MISSING'), ('clone=abc', 'FORMAL_MAC_DIRECTORY_PIN_MISSING'),
+                              (f'clone={clone.lstat().st_ino + 1}', 'FORMAL_MAC_DIRECTORY_PIN_MISMATCH')):
+                with self.subTest(pin), self.assertRaisesRegex(ValueError, '^' + code + '$'):
+                    self.context(volume, clone, root, pin=pin)
+            # A same-named replacement clone has another identity.
+            clone.rename(clone.with_name('old-clone')); self.tree(Path(tmp).resolve())
+            with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_DIRECTORY_PIN_MISMATCH$'):
+                self.context(volume, clone, root, pin=f'clone={clone.with_name("old-clone").lstat().st_ino}')
 
     def test_negative_matrix(self):
         shutil = __import__('shutil')
@@ -396,7 +405,7 @@ class MacFormalRootTest(unittest.TestCase):
         case('diskutil unreadable', none, 'FORMAL_MAC_VOLUME_IDENTITY_UNREADABLE', facts={'VolumeUUID': None})
         case('other mount point', none, 'FORMAL_MAC_VOLUME_MISMATCH', facts={'MountPoint': '/Volumes/Other'})
         case('not apfs', none, 'FORMAL_MAC_VOLUME_MISMATCH', facts={'FilesystemType': 'msdos'})
-        case('ownership disabled', none, 'FORMAL_MAC_VOLUME_OWNERSHIP_DISABLED', facts={'GlobalPermissionsEnabled': False})
+        case('host not allowlisted', none, 'DEVELOPMENT_HOST_REQUIRED: .*', host_ok=False)
         case('wrong volume uuid', none, 'FORMAL_MAC_VOLUME_MISMATCH', facts={'VolumeUUID': str(m.uuid.UUID(int=3))})
         case('runtime missing', lambda b, v, c, r: shutil.rmtree(c), 'FORMAL_MAC_ROOT_MISSING')
         def linked(b, v, c, r):
@@ -419,6 +428,13 @@ class MacFormalRootTest(unittest.TestCase):
         def objects_link(b, v, c, r):
             shared = b/'shared-objects'; (c/'.git/objects').rename(shared); (c/'.git/objects').symlink_to(shared)
         case('objects symlink', objects_link, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+        def objects_inner_link(b, v, c, r):
+            (c/'.git/objects/pack').mkdir(exist_ok=True); (b/'foreign.pack').write_bytes(b'x')
+            (c/'.git/objects/pack/pack-x.pack').symlink_to(b/'foreign.pack')
+        case('symlink below the object store', objects_inner_link, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+        def objects_fifo(b, v, c, r):
+            os.mkfifo(c/'.git/objects/ab')
+        case('special file below the object store', objects_fifo, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
         case('commondir', lambda b, v, c, r: (c/'.git/commondir').write_text('../dev\n'), 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
         case('alternates', lambda b, v, c, r: (c/'.git/objects/info/alternates').write_text('/elsewhere/objects\n'), 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
         case('linked worktrees (dev checkout shape)', lambda b, v, c, r: (c/'.git/worktrees/wt-x').mkdir(parents=True), 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
@@ -427,22 +443,6 @@ class MacFormalRootTest(unittest.TestCase):
             subprocess.run(['git', '--git-dir', str(c/'.git'), 'config', 'core.worktree', str(other)], check=True,
                            env={'PATH': '/usr/bin:/bin', 'GIT_CONFIG_GLOBAL': '/dev/null', 'GIT_CONFIG_NOSYSTEM': '1'})
         case('git resolves top-level elsewhere', foreign_worktree, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
-
-    def test_host_not_bound_is_refused(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            volume, clone, root = self.tree(Path(tmp).resolve())
-            with patch.object(m, 'MAC_FORMAL_HOST_UUID_SHA256', sha(self.HOST.bytes)):
-                with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_HOST_MISMATCH$'):
-                    # The allowlisted host answer (UUID 9) is not the bound host (UUID 1).
-                    native_mount = m.os.path.ismount
-                    with patch.object(m, 'MAC_FORMAL_VOLUME', volume), patch.object(m, 'MAC_FORMAL_CLONE', clone), \
-                            patch.object(m, 'MAC_FORMAL_ROOT', root), patch.object(m.platform, 'system', lambda: 'Darwin'), \
-                            patch.object(m, 'MAC_FORMAL_VOLUME_UUID_SHA256', sha(self.VOLUME.bytes)), \
-                            patch.object(m, 'require_mac_host', lambda home: m.uuid.UUID(int=9)), \
-                            patch.object(m, 'mac_volume_facts', lambda v: {'mount_point': str(volume), 'filesystem': 'apfs',
-                                         'ownership_enabled': True, 'volume_uuid_sha256': sha(self.VOLUME.bytes)}), \
-                            patch.object(m.os.path, 'ismount', lambda p: Path(p) == volume or native_mount(p)):
-                        m.source_context(True)
 
     def test_owner_mismatch_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -459,8 +459,12 @@ class MacFormalRootTest(unittest.TestCase):
                 identity, got = m.source_context(True)
                 with m.open_original(got, got/'episode-registry.json', True) as source:
                     self.assertEqual(source.read(), b'{}')
-                m._MAC_VERIFIED_DEVICE = m._MAC_VERIFIED_DEVICE + 1  # as if a nested volume appeared
+                device, inode = m._MAC_VERIFIED_DEVICE, m._MAC_VERIFIED_CLONE_INODE
+                m._MAC_VERIFIED_DEVICE = device + 1  # as if a nested volume appeared
                 with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_VOLUME_MISMATCH$'):
+                    m.open_original(got, got/'episode-registry.json', True)
+                m._MAC_VERIFIED_DEVICE, m._MAC_VERIFIED_CLONE_INODE = device, inode + 1  # clone swapped after verify
+                with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_DIRECTORY_PIN_MISMATCH$'):
                     m.open_original(got, got/'episode-registry.json', True)
                 m._MAC_VERIFIED_DEVICE = None
                 with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_ROOT_NOT_VERIFIED$'):

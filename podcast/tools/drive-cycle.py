@@ -1515,6 +1515,15 @@ def main(argv=None):
     parser.add_argument('--resume-prepare-request-sha256')
     parser.add_argument('--method-update-manifest', type=Path)
     args = parser.parse_args(argv)
+    if platform.system() == 'Darwin':
+        # State (FeedStatus ledger/locks), run and slot roots are isolated before any mode's first write.
+        for target in (args.state_root, args.run_root):
+            if target is None: continue
+            try:
+                formal_reader.require_output_outside_formal(target)
+            except ValueError as error:
+                print(json.dumps({'status': 'STOPPED', 'reason': str(error), 'external_mutations': 0}))
+                return 3
     resume_args = (args.resume_prepare_key, args.resume_prepare_request, args.resume_prepare_request_sha256)
     if any(resume_args):
         if not all(resume_args) or args.state_root is None or args.run_root is None:

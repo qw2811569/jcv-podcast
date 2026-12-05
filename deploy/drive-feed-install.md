@@ -74,8 +74,8 @@ Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project�
 ### SSD 正式根（A-1210 候選；未經 HA 放行不安裝）
 
 - 正式原件只從 `/Volumes/JCV-Projects/runtime/jcv-podcast/podcast` 讀（固定常數，無 override），舊 `~/app/jcv-podcast` 不再接受。release 只放 `/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases/<完整 SHA>/`；plist 的 argv 與 `WorkingDirectory` 都指向它。
-- reader 依序核：卷已掛載 → `diskutil` 的掛載點與 APFS → **ownership 已啟用** → 受審固定 pin `MAC_FORMAL_HOST_UUID_SHA256`／`MAC_FORMAL_VOLUME_UUID_SHA256`（UUID 原始 16 bytes 的 SHA-256）→ 整條目錄同卷、owner、無 group/world 寫入 → Git 實際解析的 top-level、git-dir、common-dir、objects 都在本 clone。pin 為 `None` 時一律 `FORMAL_MAC_BINDING_UNSET`；pin 只能由 HA 提供綁定後用受審變更填入，不從當次掛載自動取得。
-- 拒件代碼：`FORMAL_MAC_VOLUME_NOT_MOUNTED`（掛載點不存在或未掛載）、`FORMAL_MAC_VOLUME_MISMATCH`（錯卷、非 APFS、跨卷子目錄或檔案）、`FORMAL_MAC_VOLUME_OWNERSHIP_DISABLED`、`FORMAL_MAC_VOLUME_IDENTITY_UNREADABLE`、`FORMAL_MAC_BINDING_UNSET`、`FORMAL_MAC_HOST_MISMATCH`、`FORMAL_MAC_ROOT_MISSING`（卷在、clone 或 `podcast/` 缺）、`FORMAL_MAC_ROOT_UNREADABLE`、`FORMAL_MAC_ROOT_UNSAFE`、`FORMAL_MAC_CLONE_NOT_INDEPENDENT`。都是終止，不在既有重試白名單。
+- **啟動前可信門（plist 內嵌的 wrapper，不載入 SSD 上任何程式）**：既有宿主 allowlist＋IOPlatformUUID → 卷已掛載、`diskutil` 掛載點全等、APFS、卷 UUID 的 SHA-256 等於 HA 卡釘選值 `583d8c30…5161` → release 與 clone 路徑從掛載點起無 symlink、同卷 → 安裝器在實裝時取得、寫進 plist 第 8 個參數的目錄身分 `release=<inode>,clone=<inode>`（乾跑為 `PENDING_HA_INSTALL`，一律拒）→ 才驗 SUMS bytes，最後才執行 release。單帳號模型：**只在這顆核准卷、P3 核准實體樹**接受 `ownership_enabled=false`，不把呈現的 UID 當隔離。reader 另以同一卷 pin、wrapper 傳下的 clone 目錄身分、Git top-level／git-dir／common-dir／objects 與物件庫下層實體邊界，以及開檔時逐層 fstat（同卷、clone 目錄身分）再核一次。
+- 拒件代碼：可信門 `TRUSTED_HOST_REQUIRED`、`TRUSTED_VOLUME_NOT_MOUNTED`、`TRUSTED_VOLUME_IDENTITY_UNREADABLE`、`TRUSTED_VOLUME_MISMATCH`、`TRUSTED_PATH_REDIRECTED`、`TRUSTED_DIRECTORY_MISSING`、`TRUSTED_DIRECTORY_PIN_PENDING`／`_INVALID`／`_MISMATCH`；reader `FORMAL_MAC_VOLUME_NOT_MOUNTED`、`FORMAL_MAC_VOLUME_MISMATCH`、`FORMAL_MAC_VOLUME_IDENTITY_UNREADABLE`、`FORMAL_MAC_DIRECTORY_PIN_MISSING`／`_MISMATCH`、`FORMAL_MAC_ROOT_MISSING`、`FORMAL_MAC_ROOT_UNREADABLE`、`FORMAL_MAC_ROOT_UNSAFE`、`FORMAL_MAC_CLONE_NOT_INDEPENDENT`、`DEVELOPMENT_HOST_REQUIRED`。都是終止，不在既有重試白名單。
 - 輸出隔離：collector（snapshot 與所有 diagnostics）、wait（run 根）、prepare（packet）、cards、wrapper（state）在第一次建目錄前拒絕落在 SSD 正式 clone 或舊 `~/app/jcv-podcast` 內（`FORMAL_OUTPUT_INSIDE_RUNTIME`／`STATE_INSIDE_FORMAL_RUNTIME`）。
 - 唯一設定入口 `~/.config/jcv/portfolio-dashboard/portfolio-runtime.env`：installer 只接受這一條（`MAC_CONFIG_ENTRY_NOT_CANONICAL`），實裝前只核 metadata。
 
@@ -94,9 +94,9 @@ Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project�
 |---|---|---|
 | `drive-cycle.py --verify-only`（既有） | 離線盤點 slot、registry、本機鏡像原件；不碰 host gate | 正式原件可讀、設定讀權 |
 | wrapper `--probe-config`（plist 的同一段 wrapper 加此旗標，以 job 身分執行） | 唯一設定入口的 path／physical／metadata／ACL／以本身分 `open()`（不讀任何 byte），分欄回報與 EUID／groups；不需 release、正式 clone 或 state | 啟動鏈、reader、mirror／weekly 的讀權 |
-| wrapper `--probe-launch` | release 位置＋SUMS、state 位置、cutover、設定入口、release 內 reader 的 `source_context(True)` | 不跑排程、模型、Drive，不代表整個 slot 流程通過 |
+| wrapper `--probe-launch` | 可信門、SUMS、state 位置、cutover、設定入口、release 內 reader 的 `source_context(True)` | 不跑排程、模型、Drive，不代表整個 slot 流程通過 |
 
-排程時段若設定入口不合格：先驗 release bytes，再寫 `state/preflight/<日期>-<slot>.STOPPED.json`（每 slot 唯一，已存在就不再告警），週五沿 release 內既有 `alert_friday_stop`（協調紀錄＋同一通知管道），週三只寫協調紀錄；然後停止，不執行 feed。
+排程時段若可信門或設定入口不合格：state 根下 `preflight/<日期>-<slot>.STOPPED.json`（與 `state/` ledger 同層）以「寫暫存→fsync→link」一次完整建立，同 slot 已存在就不再處理。可信門失敗時不載入任何 release 程式，只寫協調紀錄行；可信門與 SUMS 都通過後的設定拒件，週五才沿 release 內既有 `alert_friday_stop`，結果另以 `<key>.alert.json` 原子記錄，中斷時維持 `UNKNOWN`、不當作已送、不再告警；週三只寫協調紀錄。然後停止，不執行 feed。
 
 Mac 安裝／乾跑都要求乾淨的來源工作樹；plist 裡的 wrapper 和檔案清單取自指定 SHA，不執行當前工作樹的 wrapper。第一次實際準備會建立 `state/`、`runs/`、`logs/` 與 `cutover.json`，記錄時間、來源及未複製舊 state。JP-90 的 EP76 週五時段在舊機從未跑過（11/25 16:26 已停機），故這次用新 state，不搬 `/Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed` 舊 JSON。若已存在沒有切換標記的 state，不覆蓋、先人工核對。
 

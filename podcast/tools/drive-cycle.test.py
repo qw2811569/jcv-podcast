@@ -1693,4 +1693,22 @@ class PrepareResumeTest(unittest.TestCase):
             verifier.assert_called_once_with(ready, delivered)
 
 
+class MacStateIsolation(unittest.TestCase):
+    def test_state_and_run_roots_inside_a_formal_clone_stop_before_any_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve(); clone = base/'runtime/jcv-podcast'; clone.mkdir(parents=True)
+            home = base/'home'
+            for state, run in ((clone/'state', base/'runs'), (base/'state', clone/'podcast/runs'),
+                               (home/'app/jcv-podcast/podcast/state', base/'runs')):
+                out = io.StringIO()
+                with self.subTest(str(state)), patch.object(m.platform, 'system', lambda: 'Darwin'), \
+                        patch.object(m.formal_reader, 'MAC_FORMAL_CLONE', clone), \
+                        patch.object(m.formal_reader.pwd, 'getpwuid', lambda uid: type('P', (), {'pw_dir': str(home)})()), \
+                        patch.object(m.feed_status, 'FeedStatus', side_effect=AssertionError('no FeedStatus write')), \
+                        contextlib.redirect_stdout(out):
+                    self.assertEqual(m.main(['--state-root', str(state), '--run-root', str(run)]), 3)
+                self.assertEqual(json.loads(out.getvalue())['reason'], 'FORMAL_OUTPUT_INSIDE_RUNTIME')
+            self.assertEqual(sorted(p.name for p in clone.iterdir()), [])
+
+
 if __name__ == '__main__': unittest.main()

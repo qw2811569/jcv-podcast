@@ -17,8 +17,8 @@ test('JP-7 Mac collector reads and rechecks the EP78 source without starting the
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp7-mac-'))
   try {
     // TEST-ONLY layer: <tmp>/Volumes/JCV-Projects stands in for the approved SSD. The reader's
-    // fixed root and reviewed host/volume pins are rebound after its source; Darwin, the mount
-    // answer, ioreg and diskutil are injected. lstat/fstat, git rev-parse and hashes are real.
+    // fixed root and reviewed volume pin are rebound after its source; Darwin, the mount answer,
+    // ioreg, diskutil and the launcher's directory pin are injected. lstat/fstat, git and hashes are real.
     const home = path.join(dir, 'home'), volume = path.join(fs.realpathSync(dir), 'Volumes/JCV-Projects')
     const clone = path.join(volume, 'runtime/jcv-podcast'), formal = path.join(clone, 'podcast')
     fs.mkdirSync(formal, { recursive: true, mode: 0o755 })
@@ -45,7 +45,7 @@ test('JP-7 Mac collector reads and rechecks the EP78 source without starting the
     write(formal, original, value)
     write(formal, 'ep78/cowork/brief.research.json', { episode: 'ep78', air_date: request.air_date,
       slot_type: 'fri', phase: 'research', required_inputs: [row(original, Buffer.from(JSON.stringify(value)))] })
-    let qualified = true, failOnce = false, mounted = true, ownership = true
+    let qualified = true, failOnce = false, mounted = true, ownership = false, clonePin = null
     const before = fs.readFileSync(path.join(formal, original))
     const commands = []
     const run = (bin, args, opts) => {
@@ -58,12 +58,12 @@ test('JP-7 Mac collector reads and rechecks the EP78 source without starting the
 MAC_FORMAL_VOLUME = Path(${JSON.stringify(volume)})
 MAC_FORMAL_CLONE = Path(${JSON.stringify(clone)})
 MAC_FORMAL_ROOT = Path(${JSON.stringify(formal)})
-MAC_FORMAL_HOST_UUID_SHA256 = ${JSON.stringify(uuidSha(uuid))}
 MAC_FORMAL_VOLUME_UUID_SHA256 = ${JSON.stringify(uuidSha(volumeUuid))}` + marker)
       // Inject OS responses only. All reads, validation and hashes hit the real fixture.
       const osResponses = `
 import errno, os, pathlib, platform, pwd, stat, subprocess, types, urllib.request
 platform.system = lambda: "Darwin"
+os.environ["JCV_FEED_FORMAL_DIRECTORY_PIN"] = ${JSON.stringify(clonePin ?? `clone=${fs.lstatSync(clone).ino}`)}
 pwd.getpwuid = lambda uid: types.SimpleNamespace(pw_dir=${JSON.stringify(home)})
 native_output = subprocess.check_output
 def fixture_output(command, **kwargs):
@@ -158,9 +158,10 @@ urllib.request.urlopen = forbidden
     mounted = false
     negative('unmounted-volume', request, 'FORMAL_MAC_VOLUME_NOT_MOUNTED', null)
     mounted = true
-    ownership = false
-    negative('ownership-disabled', request, 'FORMAL_MAC_VOLUME_OWNERSHIP_DISABLED', null)
-    ownership = true
+    // Single-account model: the approved volume with ownership disabled is valid; a wrong directory pin is not.
+    clonePin = `clone=${fs.lstatSync(clone).ino + 1}`
+    negative('directory-pin-mismatch', request, 'FORMAL_MAC_DIRECTORY_PIN_MISMATCH', null)
+    clonePin = null
     fs.writeFileSync(path.join(clone, '.git/objects/info/alternates'), '/Volumes/JCV-Projects/app/jcv-podcast/.git/objects\n')
     negative('shared-clone', request, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT', null)
     fs.unlinkSync(path.join(clone, '.git/objects/info/alternates'))
