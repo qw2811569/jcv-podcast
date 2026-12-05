@@ -26,7 +26,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Optional
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib.finmind_research_guard import research_urlopen, ResearchFinMindBlockedError, ResearchFinMindMaintenanceError
+from lib.finmind_research_guard import research_urlopen, ResearchFinMindBlockedError
 
 
 PODCAST_ROOT = Path(__file__).resolve().parents[1]
@@ -1751,6 +1751,6 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (StudyError, ResearchFinMindMaintenanceError) as error:
+    except StudyError as error:
         print(f"ABORT {error}", file=sys.stderr)
         raise SystemExit(2)
