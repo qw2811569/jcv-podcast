@@ -459,7 +459,7 @@
     },
     {
       "path": "podcast/tools/check-production-receipt.mjs",
-      "sha256": "a7f2755ba604a4963db417db6f04332966c823509afb28fd5dc8843ea5ee72b0"
+      "sha256": "a14ff12854ac90550541ecc541410ffa06c20101434344b257bdc7e641f929d9"
     },
     {
       "path": "podcast/tools/check-recording-ready.mjs",
@@ -587,7 +587,7 @@
     },
     {
       "path": "podcast/tools/collect-weekly-scorecard.mjs",
-      "sha256": "ee7bf9a464294f91ac9e0495e03feb74c2d7d93415b73c8ce0f08b161918c0be"
+      "sha256": "99111eaf504b28c90d41eb4aa908ece65f6b32ea9926720a9403ad85a27ca765"
     },
     {
       "path": "podcast/tools/collect-weekly-taiwan-watch-calendar.mjs",
@@ -603,7 +603,7 @@
     },
     {
       "path": "podcast/tools/cowork-brief.schema.json",
-      "sha256": "7ca5f91b27cb92033924ebd37ffb44032c7e00526f3e42365c99953c230f4660"
+      "sha256": "d933c3a0f4272ffad9ce7ec6bd560d66b8977d52cde884e31fc7573f7bd0d433"
     },
     {
       "path": "podcast/tools/cowork-session-guard.mjs",
@@ -883,7 +883,7 @@
     },
     {
       "path": "podcast/tools/lib/finmind-maintenance.mjs",
-      "sha256": "698d3bddea9ae3531c2b07ab4ffd7d4c8a51bf01b33c29ebc47e7844b3c2a889"
+      "sha256": "3b4f9a73036f7982e6291c2502f94732c3aea33e1f1e336b318f9de5cf491fc6"
     },
     {
       "path": "podcast/tools/lib/finmind-research-calendar.mjs",
@@ -891,7 +891,7 @@
     },
     {
       "path": "podcast/tools/lib/finmind-research-gate.mjs",
-      "sha256": "fbf5badd1c97c1eae33ec13efedf0eefb65b9d90a20d2bc55e04d0af8da1fbe1"
+      "sha256": "db54fc7dc877eecf2644e76e299e1c5ea48e74bdf85187e7b393a48cbfb887e3"
     },
     {
       "path": "podcast/tools/lib/finmind-research-guard.mjs",
@@ -1491,7 +1491,7 @@
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
-      "sha256": "a1423a68ff4057594ced7439d6058601f564167fa648c531c8fae2dcb1835859"
+      "sha256": "c404e872c3665bd8ccb70d53a16f2738bd4060ce0a1ed06b246d66560d19c0fb"
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
@@ -1807,7 +1807,7 @@
     },
     {
       "path": "podcast/tools/vendor/cowork-brief-validator.mjs",
-      "sha256": "624b3f722b33e45e5824efd565e020a15ba06439d2609802b71267c08ee072e5"
+      "sha256": "d7e2c5665eddc01a380d17622ee3060ee069310fed09661656a72591f54e6e44"
     },
     {
       "path": "podcast/tools/verify-publication.mjs",

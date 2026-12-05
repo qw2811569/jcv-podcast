@@ -35,7 +35,7 @@ class OfflineCheck(unittest.TestCase):
     def test_online_probe_identifies_client_without_browser_impersonation(self):
         response = MagicMock()
         response.__enter__.return_value.status = 200
-        with patch.object(env_check.urllib.request, 'urlopen', return_value=response) as opened:
+        with patch.object(env_check, 'open_official', return_value=response) as opened:
             self.assertEqual(env_check.probe('https://example.invalid'), (True, '200'))
         request = opened.call_args.args[0]
         self.assertIn('JCV-Research-Skill', request.get_header('User-agent'))

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { resolveWorkspaceRoot, resolveEnvFile } from './lib/workspace-roots.mjs'
-import { assertFinMindAvailable, FinMindMaintenanceError, FINMIND_MAINTENANCE_EXIT } from './lib/finmind-maintenance.mjs'
+import { assertFinMindAvailable, fetchFinMindOnce, FinMindMaintenanceError, FINMIND_MAINTENANCE_EXIT } from './lib/finmind-maintenance.mjs'
 // 每週對帳單資料管線
 // - 只用 --episode 決定集目錄與 payload identity
 // - 週起點接前一份已釘住 scorecard artifact 的截止日；期末取兩市最新共同官方收盤，
@@ -281,8 +281,7 @@ async function finmind(dataset, code, startDate, endDate, token) {
     start_date: startDate,
     end_date: endDate,
   })
-  assertFinMindAvailable()
-  const response = await fetch(`https://api.finmindtrade.com/api/v4/data?${params}`, {
+  const response = await fetchFinMindOnce(`https://api.finmindtrade.com/api/v4/data?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
   const body = await response.json()
@@ -691,8 +690,6 @@ assertLedgerMatchesPriorCard(disclosureEvents, priorCard)
 const publicDisclosureCorrections = disclosureEvents
   .filter((event) => event.episode === episode.label && String(event.public_correction ?? '').trim())
   .map((event) => ({ event_id: event.event_id, text: event.public_correction }))
-try { assertFinMindAvailable() } catch (error) { checkFinMindMaintenance(error) }
-const token = readToken()
 
 const bootstrap = bootstrapWeekStart()
 const expectedWeekStart = bootstrap.weekStart
@@ -735,19 +732,6 @@ const markers = resolveMarkers(disclosureEvents, endDate)
 const expectedFullEnd = addCalendarDays(weekStartDate, 7)
 const windowCompleteness = endDate === expectedFullEnd ? 'full' : 'partial'
 const queryStart = [...universe.map((row) => row.added_date), weekStartDate].sort()[0]
-
-// FinMind 會在同時打開十多條連線時偶發 ECONNRESET。對帳單只有單位數追蹤股，
-// 逐檔抓取的時間成本很低，卻能避免把上游限流誤判成「本週沒有資料」。
-const rawRows = []
-for (const row of universe) {
-  const prices = await finmind('TaiwanStockPrice', row.code, queryStart, endDate, token).catch(checkFinMindMaintenance)
-  const dividends = await finmind('TaiwanStockDividendResult', row.code, queryStart, endDate, token).catch(checkFinMindMaintenance)
-  rawRows.push({
-    row,
-    prices: prices.sort((left, right) => left.date.localeCompare(right.date)),
-    dividends,
-  })
-}
 
 const dividendPolicyDoc = await fetchOfficial('https://openapi.twse.com.tw/v1/opendata/t187ap45_L')
 if (!Array.isArray(dividendPolicyDoc.json) || dividendPolicyDoc.json.length === 0) {
@@ -810,6 +794,24 @@ const officialCapitalEventsByKey = new Map(
 const officialCapitalEventDates = (code, windowStart) => officialCapitalEvents
   .filter((event) => event.code === code && event.event_date > windowStart && event.event_date <= endDate)
   .map((event) => event.event_date)
+
+// The official sources above did not need FinMind; return before loading
+// credentials and publishing any new scorecard if the provider is unavailable.
+try { assertFinMindAvailable() } catch (error) { checkFinMindMaintenance(error) }
+const token = readToken()
+
+// FinMind 會在同時打開十多條連線時偶發 ECONNRESET。對帳單只有單位數追蹤股，
+// 逐檔抓取的時間成本很低，卻能避免把上游限流誤判成「本週沒有資料」。
+const rawRows = []
+for (const row of universe) {
+  const prices = await finmind('TaiwanStockPrice', row.code, queryStart, endDate, token).catch(checkFinMindMaintenance)
+  const dividends = await finmind('TaiwanStockDividendResult', row.code, queryStart, endDate, token).catch(checkFinMindMaintenance)
+  rawRows.push({
+    row,
+    prices: prices.sort((left, right) => left.date.localeCompare(right.date)),
+    dividends,
+  })
+}
 
 const startDates = rawRows.map(({ row, prices }) => {
   const first = prices.find((price) => price.date > row.added_date)

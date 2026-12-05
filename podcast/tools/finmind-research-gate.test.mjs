@@ -29,13 +29,22 @@ before(async () => {
 import fs from 'node:fs'
 import http from 'node:http'
 import https from 'node:https'
+import { syncBuiltinESMExports } from 'node:module'
 const RealDate=Date,read=fs.readFileSync.bind(fs)
 const now=()=>RealDate.parse(read(process.env.CLOCK_FILE,'utf8'))
 globalThis.Date=class extends RealDate {constructor(...args){super(...(args.length?args:[now()]))}static now(){return now()}}
-fs.readFileSync=(file,...args)=>String(file)==='/proc/uptime'?String((now()-RealDate.parse('2026-01-01T00:00:00Z')-Number(process.env.MONO_LAG_MS||0))/1000)+' 0':String(file)==='/proc/sys/kernel/random/boot_id'&&process.env.FAKE_BOOT?process.env.FAKE_BOOT:read(file,...args)
+fs.readFileSync=(file,...args)=>String(file)==='/proc/uptime'?String((now()-RealDate.parse('2026-01-01T00:00:00Z')-Number(process.env.MONO_LAG_MS||0))/1000)+' 0':String(file)==='/proc/sys/kernel/random/boot_id'&&(process.env.FAKE_BOOT||process.platform==='darwin')?(process.env.FAKE_BOOT||'fixture-boot'):read(file,...args)
+const opened=new Map(),open=fs.openSync.bind(fs),close=fs.closeSync.bind(fs)
+fs.openSync=(file,...args)=>{const fd=open(file,...args);opened.set(fd,String(file));return fd}
+fs.closeSync=fd=>{opened.delete(fd);return close(fd)}
+if(process.platform==='darwin'){
+ const cp=process.getBuiltinModule('node:child_process'),spawn=cp.spawn
+ cp.spawn=(file,...args)=>spawn(file==='/usr/bin/flock'?'flock':file,...args)
+ syncBuiltinESMExports()
+}
 const sync=fs.fsyncSync.bind(fs)
 fs.fsyncSync=fd=>{
- const file=fs.readlinkSync('/proc/self/fd/'+fd)
+ const file=opened.get(fd)||''
  if(process.env.FAIL_DEBIT_FSYNC && file.endsWith('ledger.jsonl') && read(file,'utf8').trim().split('\\n').at(-1).includes('"type":"debit"'))throw Error('SYNTHETIC_ENOSPC')
  if(process.env.PAUSE_BARRIER && file.endsWith('ledger.jsonl') && read(file,'utf8').trim().split('\\n').at(-1).includes('"pause":true')){
   fs.writeFileSync(process.env.PAUSE_BARRIER,'before pause fsync')
@@ -52,7 +61,9 @@ const request=http.request.bind(http)
 http.request=(input,options,callback)=>{
  if(process.env.BEFORE_HTTP){fs.writeFileSync(process.env.BEFORE_HTTP,'debit durable, before HTTP');while(true)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,100)}
  const original=new URL(input)
- return request(process.env.RECEIVER+original.pathname+original.search,{...options,headers:{...options.headers,'x-observer-state':process.env.JCV_FINMIND_RESEARCH_STATE}},callback)
+ const req=request(process.env.RECEIVER+original.pathname+original.search,{...options,headers:{...options.headers,'x-observer-state':process.env.JCV_FINMIND_RESEARCH_STATE}},callback)
+ if(process.env.CROSS_ON_SOCKET)req.once('socket',()=>fs.writeFileSync(process.env.CLOCK_FILE,process.env.CROSS_ON_SOCKET))
+ return req
 }
 `)
   server = http.createServer((req, res) => {
@@ -71,7 +82,7 @@ http.request=(input,options,callback)=>{
 })
 after(async () => { for (const res of held) res.destroy(); server.closeAllConnections(); await new Promise(r => server.close(r)); fs.rmSync(temp, { recursive: true, force: true }) })
 function launch(dir, command, input = {}, extra = {}) {
-  const env = { PATH: process.env.PATH, NODE_OPTIONS: `--import=${path.join(temp, 'preload.mjs')}`, JCV_FINMIND_RESEARCH_STATE: dir, CLOCK_FILE: dir + '.clock', RECEIVER: receiver, ...extra }
+  const env = { PATH: process.env.PATH, TZ: 'UTC', NODE_OPTIONS: `--import=${path.join(temp, 'preload.mjs')}`, JCV_FINMIND_RESEARCH_STATE: dir, CLOCK_FILE: dir + '.clock', RECEIVER: receiver, ...extra }
   const child = spawn(process.execPath, [path.join(project, 'podcast/tools/finmind-research-gate.mjs'), command], { env, cwd: project })
   let stdout = '', stderr = ''
   child.stdout.on('data', c => { stdout += c }); child.stderr.on('data', c => { stderr += c })
@@ -81,11 +92,11 @@ function launch(dir, command, input = {}, extra = {}) {
 }
 const cli = async (...args) => launch(...args).result
 const request = id => ({ ...entry, runId: 'test-run', attemptId: id, retry: 0, url: 'https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&token=SYNTHETIC_SECRET', headers: { Authorization: 'Bearer SYNTHETIC_SECRET', 'x-attempt': id } })
-async function setup({ cap = 2, active = true, httpTimeoutMs = 3000, lockTimeoutMs = 2000, entries = [entry] } = {}) {
+async function setup({ cap = 2, active = true, httpTimeoutMs = 3000, lockTimeoutMs = 2000, entries = [entry], expiry = '2026-10-26T04:00:00Z' } = {}) {
   mode = 'ok'; held = []
   const dir = path.join(temp, crypto.randomUUID()); write(dir + '.clock', ordinary)
   assert.equal((await cli(dir, 'init', { pool: 'synthetic-pool', cap, entries, httpTimeoutMs, lockTimeoutMs, testReceiver: receiver })).code, 0)
-  if (active) assert.equal((await cli(dir, 'activate', { operator: 'synthetic', reason: 'test', expiry: '2026-10-26T04:00:00Z' })).code, 0)
+  if (active) assert.equal((await cli(dir, 'activate', { operator: 'synthetic', reason: 'test', expiry })).code, 0)
   return dir
 }
 async function until(fn) { for (let i = 0; i < 300; i++) { if (fn()) return; await wait(10) } assert.fail('observer timed out') }
@@ -329,4 +340,31 @@ for (const [name, forged] of [
     reasonClass: 'RENEWAL_APPROVAL', ...forged(config) }
   fs.appendFileSync(path.join(dir, 'ledger.jsonl'), `${JSON.stringify({ ...r, sha256: sha(JSON.stringify(r)) })}\n`)
   await blocked(dir); assert.equal(count(dir), 0)
+})
+
+test('R1 B2: socket queue crosses midnight before any research HTTP bytes', async () => {
+  const dir = await setup({ cap: 1 })
+  write(dir + '.clock', beforeSunday)
+  const result = await cli(dir, 'send', request('queued'), { CROSS_ON_SOCKET: sundayStart })
+  assert.equal(count(dir), 0, 'wire sends before cancellation')
+  assert.equal(result.json.reasonCode, 'FINMIND_MAINTENANCE')
+  assert.deepEqual(readRows(dir).slice(-3).map(r => r.type), ['debit', 'not_sent', 'refusal'])
+  write(dir + '.clock', '2026-10-24T22:59:59.999Z')
+  assert.match((await blocked(dir)).json.reason, /維護中/u)
+  assert.equal(count(dir), 0)
+  write(dir + '.clock', '2026-10-24T23:00:00.000Z')
+  assert.equal((await cli(dir, 'send', request('after'))).code, 0)
+  assert.equal(count(dir), 1)
+})
+
+test('R1 M1: expiry at midnight after debit preserves refusal without charge or pause', async () => {
+  const dir = await setup({ expiry: sundayStart })
+  write(dir + '.clock', beforeSunday)
+  const result = await blocked(dir, request('expired'), { CROSS_MIDNIGHT: sundayStart })
+  assert.match(result.json.reason, /ACTIVATION_EXPIRED_OR_MISSING/u)
+  assert.equal(count(dir), 0)
+  const status = (await cli(dir, 'status')).json
+  assert.deepEqual([status.state, status.rollingDebits, status.unknown], ['EXPIRED', 0, 0])
+  assert.deepEqual(readRows(dir).filter(r => ['not_sent', 'unknown'].includes(r.type)).map(r => r.type), ['not_sent'])
+  assert.match((await blocked(dir, request('expired'))).json.reason, /ATTEMPT_ALREADY_SPENT/u)
 })

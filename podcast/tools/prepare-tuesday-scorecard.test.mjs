@@ -86,11 +86,15 @@ function fixture(t) {
     '股東配發-盈餘分配之現金股利(元/股)': '0', '股東配發-法定盈餘公積發放之現金(元/股)': '0', '股東配發-資本公積發放之現金(元/股)': '0' }]
   const preload = path.join(base, 'fake-fetch.mjs')
   fs.writeFileSync(preload, `import fs from 'node:fs';
+import https from 'node:https';
+import { EventEmitter } from 'node:events';
+import { Readable } from 'node:stream';
 const fixture=JSON.parse(fs.readFileSync(${JSON.stringify(transport)}));
-const RealDate=Date, now=RealDate.parse(${JSON.stringify(NOW.toISOString())});
+const RealDate=Date, now=RealDate.parse(process.env.FIXTURE_CLOCK || ${JSON.stringify(NOW.toISOString())});
 globalThis.Date=class extends RealDate { constructor(...args){super(...(args.length ? args : [now]))} static now(){return now} };
 globalThis.fetch=async input=>{
  const url=new URL(input); let body;
+ if(process.env.FIXTURE_CALLS)fs.appendFileSync(process.env.FIXTURE_CALLS, url.hostname+'\\n');
  if(url.hostname==='api.finmindtrade.com') {
   const key=url.searchParams.get('dataset')+':'+url.searchParams.get('data_id');
   body={msg:'success',data:fixture.finmind[key]};
@@ -114,6 +118,27 @@ globalThis.fetch=async input=>{
  else body=fixture.routes[String(url)];
  if(!body) throw Error('UNKNOWN_FIXTURE_URL');
  return new Response(JSON.stringify(body),{headers:{'content-type':'application/json'}});
+};
+https.request=(url,options,receive)=>{
+ const req=new EventEmitter();
+ req.setHeader=()=>{};
+ req.destroy=()=>{req.destroyed=true};
+ req.end=async()=>{
+  try {
+   const result=await globalThis.fetch(url);
+   const stream=Readable.from([Buffer.from(await result.arrayBuffer())]);
+   stream.headers=Object.fromEntries(result.headers);
+   stream.statusCode=result.status;
+   receive(stream);
+  } catch(error){req.emit('error',error)}
+ };
+ queueMicrotask(()=>{ if(!req.destroyed) {
+   const socket=new EventEmitter();
+   socket.encrypted=true;
+   req.emit('socket',socket);
+   socket.emit('secureConnect');
+ }});
+ return req;
 };`)
   const finmind = {}
   for (const [code, , , start, basis] of ROSTER) {
@@ -138,12 +163,13 @@ globalThis.fetch=async input=>{
   fs.writeFileSync(envFile, 'FINMIND_TOKEN=synthetic-fixture-only\n')
   const calls = []
   let afterCollect = () => {}
+  const runTool = (targetRoot, script, args, extraEnv = {}) => spawnSync(process.execPath, ['--import', preload, path.join(targetRoot, 'tools', script), ...args], {
+      encoding: 'utf8', timeout: 20_000, env: { ...process.env, PODCAST_WORKSPACE_ROOT: base, PODCAST_ENV_FILE: envFile, ...extraEnv },
+    })
   const execute = async (targetRoot, script, args) => {
     calls.push(script)
     if (script === 'gen-weekly-scorecard.mjs') throw new Error('fixture renderer failed')
-    const result = spawnSync(process.execPath, ['--import', preload, path.join(targetRoot, 'tools', script), ...args], {
-      encoding: 'utf8', timeout: 20_000, env: { ...process.env, PODCAST_WORKSPACE_ROOT: base, PODCAST_ENV_FILE: envFile },
-    })
+    const result = runTool(targetRoot, script, args)
     if (result.status !== 0) throw new Error(result.stderr + result.stdout + (result.error?.message ?? ''))
     if (script === 'collect-weekly-scorecard.mjs') afterCollect()
     return result.stdout
@@ -173,7 +199,7 @@ globalThis.fetch=async input=>{
     write(registryFile, registry)
     return result
   }
-  return { base, root, outDir, universe, ledger, previous, transport, calls, execute, run, preparePreviousWindow, setAfterCollect: fn => { afterCollect = fn } }
+  return { base, root, outDir, universe, ledger, previous, transport, calls, execute, runTool, run, preparePreviousWindow, setAfterCollect: fn => { afterCollect = fn } }
 }
 
 function assertFullBatch(f, end) {
@@ -342,4 +368,20 @@ test('負件：交付後來源漂移、CSV 被改或既有不明批次，保留�
     await assert.rejects(f.run(), /來源漂移|SHA|既有批次|ENOENT/)
     assert.deepEqual(fs.readFileSync(target), before)
   }
+})
+
+test('R1 M5: real collector reads both official markets but produces nothing at 06:59:59.999', t => {
+  const f = fixture(t)
+  fs.mkdirSync(f.outDir)
+  const visits = path.join(f.base, 'visited')
+  const result = f.runTool(f.root, 'collect-weekly-scorecard.mjs', ['--episode', 'ep75', '--week-start', START, '--end', END, '--out-dir', f.outDir], {
+    FIXTURE_CLOCK: '2026-11-29T06:59:59.999+08:00', FIXTURE_CALLS: visits,
+  })
+  assert.equal(result.status, 75, result.stderr)
+  assert.match(result.stderr, /FINMIND_MAINTENANCE.*維護中/u)
+  const seen = fs.existsSync(visits) ? fs.readFileSync(visits, 'utf8') : ''
+  assert.match(seen, /www.twse.com.tw/u)
+  assert.match(seen, /www.tpex.org.tw/u)
+  assert.doesNotMatch(seen, /finmindtrade/u)
+  assert.deepEqual(fs.readdirSync(f.outDir), [])
 })

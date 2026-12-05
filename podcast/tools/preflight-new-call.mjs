@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { assertFinMindAvailable, FinMindMaintenanceError, FINMIND_MAINTENANCE_EXIT } from './lib/finmind-maintenance.mjs'
+import { assertFinMindAvailable, fetchFinMindOnce, FinMindMaintenanceError, FINMIND_MAINTENANCE_EXIT } from './lib/finmind-maintenance.mjs'
 import { auditPublicSeatPolicy, seatSnapshotBindings } from './lib/biaotai-seat-policy.mjs'
 import { resolveEnvFile } from './lib/workspace-roots.mjs'
 // 新標的進卡前的 selected-prefix preflight。
@@ -1722,11 +1722,6 @@ function safeKey(value) {
   return value.replace(/[^A-Za-z0-9_.:-]/g, '_')
 }
 
-function fetchFinMindPrice(url, options) {
-  assertFinMindAvailable()
-  return globalThis.fetch(url, options)
-}
-
 export function createFinMindEvaluator({
   token,
   asOfDate,
@@ -1735,7 +1730,7 @@ export function createFinMindEvaluator({
   requestHashes,
   // A supplied transport (R066) may return pinned offline responses; its own
   // research gate checks actual upstream sends, not those local reads.
-  fetchImpl = fetchFinMindPrice,
+  fetchImpl = fetchFinMindOnce,
   sourceEvidence = {
     contract_version: SOURCE_EVIDENCE_CONTRACT_VERSION,
     external_keys: [],
@@ -1795,7 +1790,7 @@ export function createFinMindEvaluator({
   let benchmarkPromise
   const evaluator = async (stockId) => {
     try {
-      if (fetchImpl === fetchFinMindPrice) assertFinMindAvailable()
+      if (fetchImpl === fetchFinMindOnce) assertFinMindAvailable()
       benchmarkPromise ??= queryPrice('0050').catch((error) => {
         if (error instanceof FinMindMaintenanceError) benchmarkPromise = undefined
         throw error
@@ -1804,6 +1799,9 @@ export function createFinMindEvaluator({
         benchmarkPromise,
         queryPrice(stockId),
       ])
+      for (const outcome of [benchmarkResult, stockResult]) {
+        if (outcome.status === 'rejected' && outcome.reason instanceof FinMindMaintenanceError) throw outcome.reason
+      }
       if (benchmarkResult.status === 'rejected') throw benchmarkResult.reason
       if (stockResult.status === 'rejected') throw stockResult.reason
       const benchmarkRows = benchmarkResult.value
