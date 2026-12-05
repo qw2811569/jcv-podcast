@@ -3,6 +3,7 @@ import time
 STARTED = time.monotonic()
 
 import datetime as dt
+import errno
 import hashlib
 import json
 import os
@@ -20,9 +21,15 @@ SCHEDULE = ((2, 15, 35), (4, 15, 35), (4, 18, 40))  # Python weekdays
 MAX_SECONDS = 22500
 ENV_KEYS = ('HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS')
 RUN_MARKER = 'JCV_DRIVE_FEED_RUN_ID'
-# The single PD-owned host configuration entry; checked by lstat only, never opened.
+# The single PD-owned host configuration entry. Path, metadata, ACL and an open() by
+# the running identity are checked; its bytes are never read, copied, printed or hashed.
 CONFIG_ENTRY = '.config/jcv/portfolio-dashboard/portfolio-runtime.env'
 FORMAL_READER = 'podcast/tools/lib/drive-session/formal-reader.py'
+DRIVE_CYCLE = 'podcast/tools/drive-cycle.py'
+# The only approved location of a Mac feed release for the SSD formal runtime.
+MAC_FORMAL_CLONE = Path('/Volumes/JCV-Projects/runtime/jcv-podcast')
+MAC_RELEASES_ROOT = MAC_FORMAL_CLONE / '.host-runtime/share/jcv-podcast/drive-feed/releases'
+SLOT_KEYS = {(2, 15, 35): ('wed', None), (4, 15, 35): ('fri', 1), (4, 18, 40): ('fri', 2)}
 
 
 def on_schedule(now):
@@ -46,23 +53,88 @@ def verify_release(root, expected):
             raise ValueError('RELEASE_FILE_MISMATCH: ' + rel)
 
 
-def verify_config_entry(env=None):
+def verify_release_location(root):
+    """Only <MAC_RELEASES_ROOT>/<40-hex pin>, no symlink anywhere on the way."""
+    if root.parent != MAC_RELEASES_ROOT or not re.fullmatch('[0-9a-f]{40}', root.name) \
+            or any(p.is_symlink() for p in (root, *root.parents)) or not root.is_dir():
+        raise ValueError('RELEASE_LOCATION_NOT_APPROVED')
+
+
+def verify_state_location(state):
+    """Host-local state/runs/logs never live inside a formal clone (old or SSD)."""
+    home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+    physical = Path(os.path.realpath(state))
+    for runtime in (MAC_FORMAL_CLONE, home / 'app/jcv-podcast'):
+        root = Path(os.path.realpath(runtime))
+        if physical == root or root in physical.parents:
+            raise ValueError('STATE_INSIDE_FORMAL_RUNTIME')
+
+
+def config_acl(path):
+    flags = '-led' if sys.platform == 'darwin' else '-ld'
+    try:
+        listing = subprocess.check_output(['/bin/ls', flags, str(path)], text=True, timeout=5,
+                                          stderr=subprocess.DEVNULL)
+        mode = listing.split()[0]
+    except (OSError, subprocess.SubprocessError, IndexError):
+        return 'UNKNOWN'
+    return 'PRESENT' if mode.endswith('+') or '\n ' in listing else 'NONE'
+
+
+def config_entry_report(env=None):
+    """Separate path / physical / metadata / ACL / open results for the running identity."""
     env = os.environ if env is None else env
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
     expected = home / CONFIG_ENTRY
+    report = {'identity': {'euid': os.geteuid(), 'egid': os.getegid(), 'groups': sorted(os.getgroups())},
+              'path': 'CANONICAL', 'physical': None, 'metadata': None, 'acl': None, 'open': None}
+    def done(code):
+        report['status'] = code
+        return report
     if not home.is_absolute() or env.get('HOME') != str(home):
-        raise ValueError('MAC_HOME_MISMATCH')
+        report['path'] = 'MAC_HOME_MISMATCH'; return done('MAC_HOME_MISMATCH')
     if env.get('PODCAST_ENV_FILE') != str(expected):
-        raise ValueError('MAC_CONFIG_ENTRY_NOT_CANONICAL')
-    if any(p.is_symlink() for p in (expected, *expected.parents)):
-        raise ValueError('MAC_CONFIG_ENTRY_UNSAFE')
+        report['path'] = 'MAC_CONFIG_ENTRY_NOT_CANONICAL'; return done('MAC_CONFIG_ENTRY_NOT_CANONICAL')
+    if any(p.is_symlink() for p in (expected, *expected.parents)) \
+            or Path(os.path.realpath(expected.parent)) != expected.parent:
+        report['physical'] = 'MAC_CONFIG_ENTRY_UNSAFE'; return done('MAC_CONFIG_ENTRY_UNSAFE')
+    report['physical'] = 'MATCH'
     try:
         info, parent = expected.lstat(), expected.parent.lstat()
     except FileNotFoundError:
-        raise ValueError('MAC_CONFIG_ENTRY_MISSING') from None
+        report['metadata'] = 'MAC_CONFIG_ENTRY_MISSING'; return done('MAC_CONFIG_ENTRY_MISSING')
+    except OSError:
+        report['metadata'] = 'MAC_CONFIG_ENTRY_UNREADABLE'; return done('MAC_CONFIG_ENTRY_UNREADABLE')
     if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid() \
             or not stat.S_ISDIR(parent.st_mode) or stat.S_IMODE(parent.st_mode) != 0o700 or parent.st_uid != os.getuid():
-        raise ValueError('MAC_CONFIG_ENTRY_UNSAFE')
+        report['metadata'] = 'MAC_CONFIG_ENTRY_UNSAFE'; return done('MAC_CONFIG_ENTRY_UNSAFE')
+    report['metadata'] = 'OK'
+    report['acl'] = config_acl(expected)
+    if report['acl'] != 'NONE':
+        return done('MAC_CONFIG_ENTRY_ACL_' + report['acl'])
+    try:
+        # Open as this identity without reading a byte, then bind the descriptor to the lstat.
+        descriptor = os.open(expected, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except OSError as error:
+        report['open'] = {errno.EACCES: 'DENIED', errno.EPERM: 'DENIED', errno.ENOENT: 'MISSING'}.get(
+            error.errno, 'ERROR_' + errno.errorcode.get(error.errno, 'UNKNOWN'))
+        return done({'DENIED': 'MAC_CONFIG_ENTRY_UNREADABLE', 'MISSING': 'MAC_CONFIG_ENTRY_MISSING'}.get(
+            report['open'], 'MAC_CONFIG_ENTRY_UNREADABLE'))
+    try:
+        opened = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    if (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino) or not stat.S_ISREG(opened.st_mode):
+        report['open'] = 'CHANGED'; return done('MAC_CONFIG_ENTRY_UNSAFE')
+    report['open'] = 'OPENED'
+    return done('OK')
+
+
+def verify_config_entry(env=None):
+    report = config_entry_report(env)
+    if report['status'] != 'OK':
+        raise ValueError(report['status'])
+    return report
 
 
 def verify_cutover(state):
@@ -80,14 +152,63 @@ def verify_cutover(state):
         raise ValueError('MAC_FEED_STATE_MISSING_AFTER_RUN: verify prior Drive writes before restarting')
 
 
-def run_feed(root, expected, state):
+def preflight_stop(root, state, now, code, *, runner=subprocess.run):
+    """One de-identified STOP per slot, via the verified release's existing Friday STOP contract."""
+    taipei = now.astimezone(dt.timezone(dt.timedelta(hours=8)))
+    slot, feed_number = SLOT_KEYS[(taipei.weekday(), taipei.hour, taipei.minute)]
+    date = taipei.date().isoformat()
+    key = f'{date}-{slot}' + (f'-{feed_number}' if feed_number else '')
+    directory = state / 'preflight'
+    if any(p.is_symlink() for p in (directory, *directory.parents)):
+        raise ValueError('UNSAFE_PREFLIGHT_PATH')
+    directory.mkdir(mode=0o700, exist_ok=True)
+    marker = directory / (key + '.STOPPED.json')
+    try:
+        claim = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    except FileExistsError:
+        # Same slot already recorded and alerted: never a second alert or resend.
+        print(json.dumps({'status': 'PREFLIGHT_ALREADY_STOPPED', 'key': key, 'reason': code}), file=sys.stderr)
+        return None
+    record = {'schema': 'drive-feed-preflight-stop/v1', 'status': 'STOPPED', 'stage': 'preflight', 'key': key,
+              'date': date, 'slot': slot, 'feed_number': feed_number, 'reason': code, 'release': root.name,
+              'time_utc': now.astimezone(dt.timezone.utc).isoformat(), 'models': 0, 'external_mutations': 0}
+    coordination = state / 'logs/session-coordination.md'
+    if slot == 'fri':
+        cycle = runpy.run_path(str(root / DRIVE_CYCLE), run_name='drive_cycle_preflight')
+        record['alert'] = cycle['alert_friday_stop'](
+            {'status': 'STOPPED', 'slot': 'fri', 'date': date, 'feed_number': feed_number,
+             'stage': 'preflight', 'reason': code},
+            coordination=coordination, notification_root=state, runner=runner)
+    else:
+        # Wednesday has no STOP notification in the existing contract; keep the monitor line only.
+        try:
+            with coordination.open('a') as output:
+                output.write(f'podcast:drive-feed STOPPED unknown {key} stage=preflight reason={code}\n')
+                output.flush(); os.fsync(output.fileno())
+            record['alert'] = {'coordination': 'APPENDED'}
+        except OSError as error:
+            record['alert'] = {'coordination_error': type(error).__name__}
+    with os.fdopen(claim, 'w') as output:
+        json.dump(record, output, ensure_ascii=False); output.flush(); os.fsync(output.fileno())
+    print(json.dumps({'status': 'PREFLIGHT_STOPPED', 'key': key, 'reason': code}), file=sys.stderr)
+    return record
+
+
+def run_feed(root, expected, state, *, runner=subprocess.run):
     now = lambda: dt.datetime.now(dt.timezone.utc)
     if not on_schedule(now()):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return 0
-    verify_config_entry()
+    started = now()
+    verify_release_location(root)
     verify_release(root, expected)
+    verify_state_location(state)
     verify_cutover(state)
+    report = config_entry_report()
+    if report['status'] != 'OK':
+        # Stop immediately; leave a slot-correlated, de-identified STOP for the monitor.
+        preflight_stop(root, state, started, report['status'], runner=runner)
+        return 1
     if not on_schedule(now()):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return 0
@@ -200,22 +321,35 @@ def supervise(work, deadline):
                 os.waitpid(child, 0)
 
 
-def verify_only(root, expected, state):
-    """Side-effect-free probe under the job identity: no schedule, model, network or write."""
-    verify_config_entry()
+def probe_config():
+    """Config read-permission probe only: needs no release, clone or state; reads no byte."""
+    report = config_entry_report()
+    print(json.dumps({'probe': 'config-entry', **report, 'writes': 0, 'models': 0}))
+    return 0 if report['status'] == 'OK' else 3
+
+
+def probe_launch(root, expected, state):
+    """Launch-chain probe up to the reader's verified identity. Not a feed run: no schedule,
+    model, network, Drive or write; it does not prove the slot pipeline end to end."""
+    verify_release_location(root)
     verify_release(root, expected)
+    verify_state_location(state)
     verify_cutover(state)
+    config = verify_config_entry()
     reader = runpy.run_path(str(root / FORMAL_READER), run_name='formal_reader_probe')
     identity, formal = reader['source_context'](True)
-    print(json.dumps({'status': 'VERIFIED_ONLY', 'release_root': str(root), 'formal_root': str(formal),
-                      'source_route': identity['kind'], 'config_entry': 'OK', 'writes': 0, 'models': 0}))
+    print(json.dumps({'probe': 'launch-chain', 'status': 'VERIFIED_ONLY', 'release_root': str(root),
+                      'formal_root': str(formal), 'source_route': identity['kind'],
+                      'config_entry': config['status'], 'writes': 0, 'models': 0}))
     return 0
 
 
 def main(root, expected, state, mode=None):
     os.umask(0o077)
-    if mode == '--verify-only':
-        return verify_only(root, expected, state)
+    if mode == '--probe-config':
+        return probe_config()
+    if mode == '--probe-launch':
+        return probe_launch(root, expected, state)
     if mode is not None:
         raise ValueError('UNKNOWN_WRAPPER_MODE')
     return supervise(lambda: run_feed(root, expected, state), STARTED + MAX_SECONDS)

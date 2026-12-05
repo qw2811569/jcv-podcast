@@ -31,6 +31,8 @@ TELEGRAM_CHANNEL = 'data/production-notify/telegram-channel.json'
 # The single host configuration entry for the Mac feed (PD-owned, outside every repo).
 # Only its path/owner/mode are checked here; it is never opened, read or hashed.
 MAC_CONFIG_ENTRY = '.config/jcv/portfolio-dashboard/portfolio-runtime.env'
+# The only approved Mac release location for the SSD formal runtime (same constant as the wrapper).
+MAC_RELEASES_ROOT = Path('/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases')
 
 
 def mac_config_entry(home):
@@ -47,13 +49,19 @@ def check_config_entry(path):
         raise ValueError('MAC_CONFIG_ENTRY_MISSING') from None
     except OSError:
         raise ValueError('MAC_CONFIG_ENTRY_UNREADABLE') from None
+    # Installer view only (metadata). Effective ACL and an open() by the job identity are the
+    # wrapper's --probe-config; this result alone is not read-permission evidence.
     if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid() \
             or not stat.S_ISDIR(parent.st_mode) or stat.S_IMODE(parent.st_mode) != 0o700 or parent.st_uid != os.getuid():
         raise ValueError('MAC_CONFIG_ENTRY_UNSAFE')
     return 'OK'
 
-def materialize(repository, release_sha, releases_root, unit_output, *, mac=None, telegram_channel=None, dry_run=False):
+def materialize(repository, release_sha, releases_root, unit_output, *, mac=None, telegram_channel=None, dry_run=False,
+                approved_releases_root=MAC_RELEASES_ROOT):
+    # approved_releases_root is an import-API test seam only; the CLI never passes it.
     if not re.fullmatch('[0-9a-f]{40}', release_sha): raise ValueError('EXACT_RELEASE_SHA_REQUIRED')
+    if mac and releases_root != approved_releases_root:
+        raise ValueError('MAC_RELEASES_ROOT_NOT_APPROVED')
     for p in (releases_root, unit_output):
         if not p.is_absolute() or any(x.is_symlink() for x in (p,*p.parents)) or not re.fullmatch(r'[/A-Za-z0-9_.-]+',str(p)):
             raise ValueError('UNSAFE_INSTALL_PATH')
@@ -188,6 +196,7 @@ def launch_agent(destination, sums_sha, wrapper, *, home, python, runtime_path, 
     return plistlib.dumps({
         'Label': 'jcv-podcast-drive-feed',
         'ProgramArguments': [str(python), '-I', '-c', wrapper, str(destination), sums_sha, str(state)],
+        'WorkingDirectory': str(destination),
         'StartCalendarInterval': [{'Weekday': (day + 1) % 7, 'Hour': hour, 'Minute': minute}
                                   for day, hour, minute in schedule],
         'EnvironmentVariables': {'HOME': str(home), 'TZ': 'Asia/Taipei', 'PATH': runtime_path,
@@ -202,7 +211,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository',type=Path,required=True)
     parser.add_argument('--release-sha',required=True)
-    parser.add_argument('--releases-root',type=Path,default=Path.home()/'.local/share/jcv-podcast/drive-feed/releases')
+    parser.add_argument('--releases-root',type=Path,help='systemd: default ~/.local/share/jcv-podcast/drive-feed/releases; macOS: only '+str(MAC_RELEASES_ROOT))
     parser.add_argument('--unit-output',type=Path)
     parser.add_argument('--platform',choices=('systemd','macos'),default='macos' if sys.platform=='darwin' else 'systemd')
     parser.add_argument('--dry-run',action='store_true',help='Print candidates only, without creating files or activating anything')
@@ -216,6 +225,13 @@ def main():
     if args.platform == 'macos':
         if not args.workspace_root:
             parser.error('macOS requires --workspace-root')
+        if (args.releases_root or MAC_RELEASES_ROOT) != MAC_RELEASES_ROOT:
+            parser.error('MAC_RELEASES_ROOT_NOT_APPROVED: macOS releases live only in '+str(MAC_RELEASES_ROOT))
+        args.releases_root = MAC_RELEASES_ROOT
+        agents = Path(pwd.getpwuid(os.getuid()).pw_dir)/'Library/LaunchAgents'
+        if args.unit_output is None or not args.unit_output.is_absolute() \
+                or Path(os.path.abspath(args.unit_output)) == agents or agents in Path(os.path.abspath(args.unit_output)).parents:
+            parser.error('MAC_UNIT_OUTPUT_MUST_BE_ISOLATED: give --unit-output outside ~/Library/LaunchAgents; HA installs the reviewed plist')
         home = Path.home()
         if not args.dry_run and home != Path(pwd.getpwuid(os.getuid()).pw_dir):
             parser.error('macOS install requires HOME to be the account home')
@@ -226,11 +242,13 @@ def main():
                    workspace=args.workspace_root, env_file=env_file)
     elif args.unit_output is None or args.telegram_channel_config is not None:
         parser.error('systemd requires --unit-output and does not accept --telegram-channel-config')
+    else:
+        args.releases_root = args.releases_root or Path.home()/'.local/share/jcv-podcast/drive-feed/releases'
     try:
         if mac and not args.dry_run:
             os.umask(0o077)
         result = materialize(args.repository,args.release_sha,args.releases_root,
-                             args.unit_output or Path.home()/'Library/LaunchAgents', mac=mac,
+                             args.unit_output, mac=mac,
                              telegram_channel=args.telegram_channel_config, dry_run=args.dry_run)
         if args.dry_run:
             for raw in result.pop('candidates').values():

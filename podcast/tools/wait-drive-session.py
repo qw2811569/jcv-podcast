@@ -133,6 +133,14 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     start = clock + (start_at - current).total_seconds()
     deadline = clock + (cutoff - current).total_seconds()
     tools = Path(__file__).resolve().parent
+    if args.mac_local:
+        # Run roots, snapshots and packets are isolated before the first mkdir.
+        reader_spec = importlib.util.spec_from_file_location('formal_reader_isolation', tools/'lib/drive-session/formal-reader.py')
+        reader = importlib.util.module_from_spec(reader_spec); reader_spec.loader.exec_module(reader)
+        try:
+            reader.require_output_outside_formal(args.root)
+        except ValueError as error:
+            raise SystemExit(str(error)) from None
     root = args.root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     stop_marker = root / (f'{args.air_date}-{args.slot}' + (f'-{args.feed_number}' if args.slot == 'fri' else '') + '.STOPPED.json')

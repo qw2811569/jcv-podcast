@@ -1,5 +1,6 @@
 // Formal-snapshot / pinned Git material planner plus a local-only packet writer. No network or model calls.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
@@ -18,14 +19,35 @@ export const MAC_LOCAL_SOURCE = 'mac-local/v1'
 // Same fixed SSD formal clone as formal-reader.py MAC_FORMAL_CLONE/ROOT; no override.
 export const MAC_FORMAL_RUNTIME = '/Volumes/JCV-Projects/runtime/jcv-podcast'
 export const MAC_FORMAL_ROOT = MAC_FORMAL_RUNTIME + '/podcast'
-export function isFormalIdentity(identity, macOnly = false) {
+// `formalRoot` exists for the import-API test harness only; no CLI or environment reaches it,
+// and production callers (collector, prepare, cards) always use the fixed MAC_FORMAL_ROOT.
+export function isFormalIdentity(identity, macOnly = false, { formalRoot = MAC_FORMAL_ROOT } = {}) {
   if (identity?.kind === MAC_LOCAL_SOURCE) {
     return typeof identity.host_uuid_sha256 === 'string' && /^[a-f0-9]{64}$/u.test(identity.host_uuid_sha256)
-      && typeof identity.root === 'string' && path.isAbsolute(identity.root)
-      && path.normalize(identity.root) === identity.root && identity.root.endsWith(MAC_FORMAL_ROOT)
+      && typeof identity.volume_uuid_sha256 === 'string' && /^[a-f0-9]{64}$/u.test(identity.volume_uuid_sha256)
+      && identity.root === formalRoot
   }
   return !macOnly && identity?.kind === undefined
     && identity?.['instance/name'] === 'jcv-dev' && identity?.['project/project-id'] === 'jcv-dev-joyce-20260605'
+}
+// Mac outputs (snapshots, diagnostics, packets, cards) never land in a formal clone: the pinned
+// SSD clone always, and the retired ~/app clone on the Mac. Checked before the first mkdir/write.
+export function assertOutsideFormalRuntime(target) {
+  const physical = value => {
+    let parent = path.resolve(value)
+    const absolute = parent
+    while (!fs.existsSync(parent) && path.dirname(parent) !== parent) parent = path.dirname(parent)
+    let real = parent
+    try { real = fs.realpathSync(parent) } catch {}
+    return path.resolve(real, path.relative(parent, absolute))
+  }
+  const out = physical(target)
+  const roots = [MAC_FORMAL_RUNTIME, ...(process.platform === 'darwin' ? [path.join(os.userInfo().homedir, 'app/jcv-podcast')] : [])]
+  for (const runtime of roots) {
+    const root = physical(runtime)
+    if (out === root || out.startsWith(root + path.sep)) throw Error('FORMAL_OUTPUT_INSIDE_RUNTIME')
+  }
+  return out
 }
 const SERIES = {
   wed: [
@@ -124,8 +146,8 @@ function previousWednesday(episodes, current) {
   return last?.key
 }
 
-export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot }) {
-  if (!isFormalIdentity(snapshot?.identity)) throw Error('FORMAL_CARD_SNAPSHOT_REQUIRED')
+export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot, formalRoot = MAC_FORMAL_ROOT }) {
+  if (!isFormalIdentity(snapshot?.identity, false, { formalRoot })) throw Error('FORMAL_CARD_SNAPSHOT_REQUIRED')
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || (snapshot.episode && snapshot.episode !== episode)) throw Error('CARD_EPISODE_MISMATCH')
   const originals = new Map()
   for (const row of snapshot.files ?? []) {
@@ -372,8 +394,10 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
     gaps, resource_warnings: resourceWarnings, reference_notes: referenceNotes, writes: 0 }
 }
 
-export function buildCardMaterials({ snapshot, episode, slot, out }) {
-  const plan = planCardMaterials({ snapshot, episode, slot })
+export function buildCardMaterials({ snapshot, episode, slot, out, formalRoot = MAC_FORMAL_ROOT }) {
+  if (typeof out !== 'string' || !out) throw Error('CARD_OUTPUT_REQUIRED')
+  assertOutsideFormalRuntime(out)
+  const plan = planCardMaterials({ snapshot, episode, slot, formalRoot })
   if (typeof out !== 'string' || !out) throw Error('CARD_OUTPUT_REQUIRED')
   if (fs.existsSync(out)) throw Error('CARD_OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true, mode: 0o700 })

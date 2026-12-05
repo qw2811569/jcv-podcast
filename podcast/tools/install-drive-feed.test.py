@@ -145,10 +145,23 @@ sys.exit(m['supervise'](work, started+1))'''
             installer = ROOT/'deploy/install-drive-feed.py'
             sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
             args = [sys.executable, str(installer), '--platform', 'macos', '--repository', str(ROOT),
-                    '--release-sha', sha, '--releases-root', str(base/'releases'), '--unit-output', str(base/'agents'),
+                    '--release-sha', sha, '--unit-output', str(base/'agents'),
                     '--workspace-root', str(base/'workspace'), '--dry-run']
             result = subprocess.run(args, text=True, capture_output=True, check=True,
                                     env={**os.environ, 'HOME': str(base/'home')})
+            approved = '/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases'
+            receipt = json.loads(result.stderr.splitlines()[-1])
+            self.assertEqual(receipt['source_root'], approved + '/' + sha)
+            for extra, code in [(['--releases-root', str(base/'releases')], 'MAC_RELEASES_ROOT_NOT_APPROVED'),
+                                (['--releases-root', str(Path.home()/'.local/share/jcv-podcast/drive-feed/releases')], 'MAC_RELEASES_ROOT_NOT_APPROVED')]:
+                refused = subprocess.run(args + extra, text=True, capture_output=True, env={**os.environ, 'HOME': str(base/'home')})
+                self.assertEqual(refused.returncode, 2); self.assertIn(code, refused.stderr)
+            import pwd as _pwd
+            agents = Path(_pwd.getpwuid(os.getuid()).pw_dir)/'Library/LaunchAgents'
+            for unit in ([], ['--unit-output', str(agents)], ['--unit-output', 'relative/dir']):
+                command = [a for a in args if a not in ('--unit-output', str(base/'agents'))] + unit
+                refused = subprocess.run(command, text=True, capture_output=True, env={**os.environ, 'HOME': str(base/'home')})
+                self.assertEqual(refused.returncode, 2); self.assertIn('MAC_UNIT_OUTPUT_MUST_BE_ISOLATED', refused.stderr)
             self.assertIn('MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED', result.stderr)
             self.assertEqual(json.loads(result.stderr.splitlines()[-1])['config_entry'], 'MAC_CONFIG_ENTRY_MISSING')
             self.assertEqual(list(base.iterdir()), [])
@@ -173,6 +186,11 @@ sys.exit(m['supervise'](work, started+1))'''
             self.assertEqual(set(agent['EnvironmentVariables']),
                 {'HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS'})
             self.assertEqual(agent['EnvironmentVariables']['TZ'], 'Asia/Taipei')
+            # argv, WorkingDirectory and the SUMS pin all name the one approved SSD release.
+            self.assertEqual(agent['ProgramArguments'][4], approved + '/' + sha)
+            self.assertEqual(agent['WorkingDirectory'], approved + '/' + sha)
+            self.assertEqual(agent['ProgramArguments'][5], receipt['sums_sha256'])
+            self.assertEqual(agent['EnvironmentVariables']['PODCAST_WORKSPACE_ROOT'], str(base/'workspace'))
             self.assertEqual(agent['EnvironmentVariables']['PODCAST_ENV_FILE'], canonical)
             wrapper = {'__name__': 'wrapper'}
             exec(agent['ProgramArguments'][3], wrapper)
@@ -208,8 +226,8 @@ sys.exit(m['supervise'](work, started+1))'''
             (repo/'podcast/tools/drive-cycle.py').write_text('uncommitted drift')
             command=[sys.executable,str(ROOT/'deploy/install-drive-feed.py'),'--repository',str(repo),
                 '--platform','systemd','--release-sha',sha,'--releases-root',str(base/'releases'),'--unit-output',str(base/'units')]
-            mac_cmd = ['macos' if x == 'systemd' else x for x in command] + [
-                '--dry-run', '--workspace-root', str(base/'workspace')]
+            mac_cmd = [x for x in ['macos' if x == 'systemd' else x for x in command]
+                       if x not in ('--releases-root', str(base/'releases'))] + ['--dry-run', '--workspace-root', str(base/'workspace')]
             dirty = subprocess.run(mac_cmd, capture_output=True, text=True, env={**os.environ, 'HOME': str(base/'home')})
             self.assertIn('MAC_INSTALL_REQUIRES_CLEAN_WORKTREE', dirty.stderr)
             r=subprocess.run(command,capture_output=True,text=True)
@@ -291,43 +309,94 @@ sys.exit(m['supervise'](work, started+1))'''
 
 
 class MacConfigEntryAndProbeTest(unittest.TestCase):
-    """TEST-ONLY: fixture home and SSD stand-in; lstat checks only, the entry is never opened."""
+    """TEST-ONLY: fixture home, a fixture stand-in for the SSD and an isolated notification sink.
+    The config entry is opened by this identity but never read, copied, printed or hashed."""
 
     def home(self, base):
         home = base/'home'; entry = home/'.config/jcv/portfolio-dashboard/portfolio-runtime.env'
         entry.parent.mkdir(parents=True); entry.parent.chmod(0o700)
-        entry.write_bytes(b''); entry.chmod(0o600)
+        entry.write_bytes(b'NOT-A-SECRET-FIXTURE'); entry.chmod(0o600)
         return home, entry
 
-    def test_wrapper_accepts_only_the_canonical_lstat_safe_entry(self):
-        wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
-        verify = wrapper['verify_config_entry']
+    def wrapper(self, **rebind):
+        module = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
+        module['config_entry_report'].__globals__.update(rebind)
+        return module
+
+    def patches(self, home):
         import pwd
         from unittest.mock import patch
+        return patch.object(pwd, 'getpwuid', lambda uid: type('P', (), {'pw_dir': str(home)})())
+
+    def test_config_report_separates_path_physical_metadata_acl_and_open(self):
+        from unittest.mock import patch
+        wrapper = self.wrapper()
+        report = wrapper['config_entry_report']
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve(); home, entry = self.home(base)
             env = {'HOME': str(home), 'PODCAST_ENV_FILE': str(entry)}
-            with patch.object(pwd, 'getpwuid', lambda uid: type('P', (), {'pw_dir': str(home)})()), \
-                    patch.object(Path, 'read_bytes', side_effect=AssertionError('entry must not be read')), \
-                    patch('builtins.open', side_effect=AssertionError('entry must not be opened')):
-                verify(env)
-                for label, change, code in [
-                        ('other path', {'PODCAST_ENV_FILE': str(home/'app/test/.env.local')}, 'MAC_CONFIG_ENTRY_NOT_CANONICAL'),
-                        ('ssd candidate', {'PODCAST_ENV_FILE': '/Volumes/JCV-Projects/runtime-config/portfolio-dashboard/portfolio-runtime.env'}, 'MAC_CONFIG_ENTRY_NOT_CANONICAL'),
-                        ('home steer', {'HOME': str(base/'other')}, 'MAC_HOME_MISMATCH')]:
-                    with self.subTest(label), self.assertRaisesRegex(ValueError, code):
-                        verify({**env, **change})
-                entry.chmod(0o640)
-                with self.assertRaisesRegex(ValueError, 'MAC_CONFIG_ENTRY_UNSAFE'): verify(env)
-                entry.chmod(0o600); entry.parent.chmod(0o755)
-                with self.assertRaisesRegex(ValueError, 'MAC_CONFIG_ENTRY_UNSAFE'): verify(env)
-                entry.parent.chmod(0o700); real = base/'real.env'; entry.rename(real); entry.symlink_to(real)
-                with self.assertRaisesRegex(ValueError, 'MAC_CONFIG_ENTRY_UNSAFE'): verify(env)
+            native_read, native_os_open, native_close, entry_fds, entry_opens = os.read, os.open, os.close, set(), []
+            def tracking_open(path, *a, **k):
+                fd = native_os_open(path, *a, **k)
+                if str(path) == str(entry): entry_fds.add(fd); entry_opens.append(fd)
+                return fd
+            def tracking_close(fd):
+                entry_fds.discard(fd)
+                return native_close(fd)
+            def guarded_read(fd, n):
+                if fd in entry_fds: raise AssertionError('entry bytes must not be read')
+                return native_read(fd, n)
+            with self.patches(home), patch.object(os, 'open', tracking_open), patch.object(os, 'read', guarded_read), patch.object(os, 'close', tracking_close), \
+                    patch.object(Path, 'read_bytes', side_effect=AssertionError('entry bytes must not be read')):
+                ok = report(env)
+                self.assertEqual((len(entry_opens), entry_fds), (1, set()))  # opened by this identity, closed unread
+                self.assertEqual({k: ok[k] for k in ('status', 'path', 'physical', 'metadata', 'acl', 'open')},
+                                 {'status': 'OK', 'path': 'CANONICAL', 'physical': 'MATCH', 'metadata': 'OK', 'acl': 'NONE', 'open': 'OPENED'})
+                self.assertEqual(ok['identity']['euid'], os.geteuid())
+                self.assertNotIn('NOT-A-SECRET-FIXTURE', json.dumps(ok))
+                for label, change, field, code in [
+                        ('other path', {'PODCAST_ENV_FILE': str(home/'app/test/.env.local')}, 'path', 'MAC_CONFIG_ENTRY_NOT_CANONICAL'),
+                        ('ssd candidate', {'PODCAST_ENV_FILE': '/Volumes/JCV-Projects/runtime-config/portfolio-dashboard/portfolio-runtime.env'}, 'path', 'MAC_CONFIG_ENTRY_NOT_CANONICAL'),
+                        ('home steer', {'HOME': str(base/'other')}, 'path', 'MAC_HOME_MISMATCH')]:
+                    with self.subTest(label):
+                        r = report({**env, **change}); self.assertEqual((r['status'], r[field]), (code, code))
+                entry.chmod(0o640); r = report(env); self.assertEqual((r['status'], r['metadata']), ('MAC_CONFIG_ENTRY_UNSAFE',) * 2)
+                entry.chmod(0o600); entry.parent.chmod(0o755); r = report(env); self.assertEqual(r['metadata'], 'MAC_CONFIG_ENTRY_UNSAFE')
+                entry.parent.chmod(0o700)
+                with patch.dict(wrapper['config_acl'].__globals__, {'config_acl': lambda p: 'PRESENT'}):
+                    r = report(env); self.assertEqual((r['status'], r['acl'], r['open']), ('MAC_CONFIG_ENTRY_ACL_PRESENT', 'PRESENT', None))
+                with patch.dict(wrapper['config_acl'].__globals__, {'config_acl': lambda p: 'UNKNOWN'}):
+                    self.assertEqual(report(env)['status'], 'MAC_CONFIG_ENTRY_ACL_UNKNOWN')
+                denied = OSError(13, 'Permission denied')
+                native_open = os.open
+                def refuse(path, *a, **k):
+                    if str(path) == str(entry): raise denied
+                    return native_open(path, *a, **k)
+                with patch.object(os, 'open', refuse):
+                    r = report(env); self.assertEqual((r['status'], r['open']), ('MAC_CONFIG_ENTRY_UNREADABLE', 'DENIED'))
+                real = base/'real.env'; entry.rename(real); entry.symlink_to(real)
+                r = report(env); self.assertEqual((r['status'], r['physical']), ('MAC_CONFIG_ENTRY_UNSAFE',) * 2)
                 entry.unlink()
-                with self.assertRaisesRegex(ValueError, 'MAC_CONFIG_ENTRY_MISSING'): verify(env)
+                r = report(env); self.assertEqual((r['status'], r['metadata']), ('MAC_CONFIG_ENTRY_MISSING',) * 2)
+            self.assertEqual(real.read_bytes(), b'NOT-A-SECRET-FIXTURE')
 
-    def test_installer_requires_the_entry_for_a_real_mac_install(self):
+    def test_probe_config_needs_no_release_clone_or_state(self):
+        from unittest.mock import patch
+        wrapper = self.wrapper()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve(); home, entry = self.home(base)
+            missing = base/'no-such-release'
+            with self.patches(home), patch.dict(os.environ, {'HOME': str(home), 'PODCAST_ENV_FILE': str(entry)}, clear=True), \
+                    patch('sys.stdout', new_callable=__import__('io').StringIO) as out:
+                self.assertEqual(wrapper['main'](missing, '0'*64, base/'no-state', '--probe-config'), 0)
+                receipt = json.loads(out.getvalue())
+            self.assertEqual((receipt['probe'], receipt['status'], receipt['open'], receipt['writes']), ('config-entry', 'OK', 'OPENED', 0))
+            self.assertFalse(missing.exists()); self.assertFalse((base/'no-state').exists())
+
+    def test_installer_seam_and_canonical_entry(self):
         installer = runpy.run_path(str(ROOT/'deploy/install-drive-feed.py'))
+        wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
+        self.assertEqual(installer['MAC_RELEASES_ROOT'], wrapper['MAC_RELEASES_ROOT'])
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve(); home, entry = self.home(base)
             self.assertEqual(installer['mac_config_entry'](home), entry)
@@ -337,54 +406,152 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
             sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
             mac = dict(home=home, python=Path('/usr/bin/python3'), runtime_path='/usr/bin:/bin',
                        workspace=base/'workspace', env_file=entry)
+            with self.assertRaisesRegex(ValueError, 'MAC_RELEASES_ROOT_NOT_APPROVED'):
+                installer['materialize'](ROOT, sha, base/'releases', base/'agents', mac=mac, dry_run=True)
+            with self.assertRaisesRegex(ValueError, 'MAC_CONFIG_ENTRY_NOT_CANONICAL'):
+                installer['materialize'](ROOT, sha, base/'releases', base/'agents', mac={**mac, 'env_file': base/'x.env'},
+                                         dry_run=True, approved_releases_root=base/'releases')
             if subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain'], text=True):
                 self.skipTest('clean worktree required by the real installer')
             with self.assertRaisesRegex(ValueError, 'MAC_CONFIG_ENTRY_UNSAFE'):
-                installer['materialize'](ROOT, sha, base/'releases', base/'agents', mac=mac)
+                installer['materialize'](ROOT, sha, base/'releases', base/'agents', mac=mac, approved_releases_root=base/'releases')
             self.assertFalse((base/'releases').exists())
-            with self.assertRaisesRegex(ValueError, 'MAC_CONFIG_ENTRY_NOT_CANONICAL'):
-                installer['materialize'](ROOT, sha, base/'releases', base/'agents', mac={**mac, 'env_file': base/'x.env'}, dry_run=True)
 
-    def test_verify_only_probe_reaches_the_pinned_reader_without_side_effects(self):
-        import pwd, uuid
+    def fixture_clone(self, base):
+        volume = base/'Volumes/JCV-Projects'; clone = volume/'runtime/jcv-podcast'; root = clone/'podcast'
+        root.mkdir(parents=True)
+        subprocess.run(['git', 'init', '-q', str(clone)], check=True,
+                       env={'PATH': '/usr/bin:/bin', 'GIT_CONFIG_GLOBAL': '/dev/null', 'GIT_CONFIG_NOSYSTEM': '1', 'HOME': str(base)})
+        for p in (volume, volume/'runtime', clone, root): p.chmod(0o755)
+        return volume, clone, root
+
+    def test_generated_plist_runs_launcher_verify_reader_and_consumer(self):
+        """Normal flow from the generated plist: installer (import API, fixture releases root) →
+        plist argv/WorkingDirectory → embedded wrapper --probe-launch (SUMS, state, cutover, config,
+        release reader) → the same release's collector and prepare. TEST-ONLY relocation."""
+        import uuid
         from unittest.mock import patch
-        wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
+        if subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain'], text=True):
+            self.skipTest('clean worktree required by the real installer')
+        installer = runpy.run_path(str(ROOT/'deploy/install-drive-feed.py'))
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve(); home, entry = self.home(base)
-            release = base/'release'; rel = 'podcast/tools/lib/drive-session/formal-reader.py'
-            (release/rel).parent.mkdir(parents=True); shutil.copyfile(ROOT/rel, release/rel)
-            raw = (release/rel).read_bytes()
-            (release/'SHA256SUMS').write_text(hashlib.sha256(raw).hexdigest()+'  '+rel+'\n')
-            pin = hashlib.sha256((release/'SHA256SUMS').read_bytes()).hexdigest()
-            state = base/'state'; state.mkdir(); (state/'cutover.json').write_text('{"schema":"drive-feed-cutover/v1"}')
-            volume = base/'Volumes/JCV-Projects'; clone = volume/'runtime/jcv-podcast'
-            (clone/'.git/objects').mkdir(parents=True); (clone/'podcast').mkdir()
+            volume, clone, root = self.fixture_clone(base)
+            releases = clone/'.host-runtime/share/jcv-podcast/drive-feed/releases'
+            sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
+            mac = dict(home=home, python=Path(sys.executable), runtime_path='/usr/bin:/bin',
+                       workspace=base/'workspace', env_file=entry)
+            result = installer['materialize'](ROOT, sha, releases, base/'agents', mac=mac, approved_releases_root=releases)
+            agent = plistlib.loads((base/'agents/jcv-podcast-drive-feed.plist').read_bytes())
+            argv = agent['ProgramArguments']
+            self.assertEqual(argv[4], str(releases/sha)); self.assertEqual(agent['WorkingDirectory'], argv[4])
+            self.assertEqual(argv[5], result['sums_sha256'])
+            # Original reader bytes in the fixture formal clone.
+            registry = {'active_episode': 'ep80', 'episodes': {'ep80': {'episode': 80, 'air_date': '2026-12-11', 'slot_type': 'fri', 'status': 'in_production'},
+                        'ep78': {'episode': 78, 'air_date': '2026-12-04', 'slot_type': 'fri', 'status': 'published'}}}
+            def put(rel, value):
+                target = root/rel; target.parent.mkdir(parents=True, exist_ok=True); target.write_text(json.dumps(value))
+                return target.read_bytes()
+            put('episode-registry.json', registry)
+            put('ep78/published-calls.json', {'episode': 'ep78', 'source': 'owner-ruled-card', 'verdict_source': 'recorded'})
+            original = 'ep80/editorial-intake-sources/research/research-news.json'
+            raw = put(original, {'episode': 'ep80', 'synthetic': True})
+            put('ep80/cowork/brief.research.json', {'episode': 'ep80', 'air_date': '2026-12-11', 'slot_type': 'fri', 'phase': 'research',
+                'required_inputs': [{'path': original, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}]})
+            state = home/'.local/state/jcv-podcast/drive-feed'
+            host, vol = uuid.UUID(int=1), uuid.UUID(int=2)
             native_run, native_mount = runpy.run_path, os.path.ismount
-            def rebound(path, run_name=None):
+            def rebound_reader(path, run_name=None):
                 module = native_run(path, run_name=run_name)
-                module = module['source_context'].__globals__  # run_path returns a copy
-                module.update(MAC_FORMAL_VOLUME=volume, MAC_FORMAL_CLONE=clone, MAC_FORMAL_ROOT=clone/'podcast',
-                              require_mac_host=lambda h: uuid.UUID(int=1))
-                module['platform'] = type('P', (), {'system': staticmethod(lambda: 'Darwin')})
-                return module
-            env = {**os.environ, 'HOME': str(home), 'PODCAST_ENV_FILE': str(entry)}
-            before = sorted(str(p) for p in base.rglob('*'))
-            with patch.object(pwd, 'getpwuid', lambda uid: type('P', (), {'pw_dir': str(home)})()), \
-                    patch.dict(os.environ, env, clear=True), patch.object(runpy, 'run_path', rebound), \
-                    patch.object(os.path, 'ismount', lambda p: Path(p) == volume or native_mount(p)), \
-                    patch('sys.stdout', new_callable=__import__('io').StringIO) as out:
-                self.assertEqual(wrapper['main'](release, pin, state, '--verify-only'), 0)
-                receipt = json.loads(out.getvalue())
-                self.assertEqual((receipt['status'], receipt['formal_root'], receipt['writes']),
-                                 ('VERIFIED_ONLY', str(clone/'podcast'), 0))
-                (clone/'.git/objects/info').mkdir(); (clone/'.git/objects/info/alternates').write_text('/elsewhere\n')
-                with self.assertRaisesRegex(ValueError, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT'):
-                    wrapper['main'](release, pin, state, '--verify-only')
-                (clone/'.git/objects/info/alternates').unlink(); (clone/'.git/objects/info').rmdir()
-                with self.assertRaisesRegex(ValueError, 'RELEASE_SUMS_MISMATCH'):
-                    wrapper['main'](release, '0'*64, state, '--verify-only')
-                with self.assertRaisesRegex(ValueError, 'UNKNOWN_WRAPPER_MODE'):
-                    wrapper['main'](release, pin, state, '--run-now')
-            self.assertEqual(sorted(str(p) for p in base.rglob('*')), before)
+                g = module['source_context'].__globals__  # run_path returns a copy
+                g.update(MAC_FORMAL_VOLUME=volume, MAC_FORMAL_CLONE=clone, MAC_FORMAL_ROOT=root,
+                         MAC_FORMAL_HOST_UUID_SHA256=hashlib.sha256(host.bytes).hexdigest(),
+                         MAC_FORMAL_VOLUME_UUID_SHA256=hashlib.sha256(vol.bytes).hexdigest(),
+                         require_mac_host=lambda h: host,
+                         mac_volume_facts=lambda v: {'mount_point': str(volume), 'filesystem': 'apfs', 'ownership_enabled': True,
+                                                     'volume_uuid_sha256': hashlib.sha256(vol.bytes).hexdigest()})
+                g['platform'] = type('P', (), {'system': staticmethod(lambda: 'Darwin')})
+                return g
+            wrapper = {'__name__': 'wrapper'}; exec(argv[3], wrapper)
+            wrapper.update(MAC_FORMAL_CLONE=clone, MAC_RELEASES_ROOT=releases)
+            env = {'HOME': str(home), 'PODCAST_ENV_FILE': str(entry), 'PATH': os.environ['PATH']}
+            os.chdir(agent['WorkingDirectory'])
+            try:
+                with self.patches(home), patch.dict(os.environ, env, clear=True), patch.object(runpy, 'run_path', rebound_reader), \
+                        patch.object(os.path, 'ismount', lambda p: Path(p) == volume or native_mount(p)), \
+                        patch('sys.stdout', new_callable=__import__('io').StringIO) as out:
+                    self.assertEqual(wrapper['main'](Path(argv[4]), argv[5], Path(argv[6]), '--probe-launch'), 0)
+                    probe = json.loads(out.getvalue())
+                    self.assertEqual((probe['status'], probe['formal_root'], probe['config_entry']), ('VERIFIED_ONLY', str(root), 'OK'))
+                    reader = rebound_reader(str(Path(argv[4])/'podcast/tools/lib/drive-session/formal-reader.py'))
+                    snapshot = reader['collect']({'episode': 'auto', 'air_date': '2026-12-11', 'slot': 'fri', 'require_active': True}, mac_local=True)
+            finally:
+                os.chdir(ROOT)
+            row = next(r for r in snapshot['files'] if r['path'] == original)
+            self.assertEqual((row['bytes'], row['sha256']), (len(raw), hashlib.sha256(raw).hexdigest()))
+            self.assertEqual(row['readback']['path'], str(root/original))
+            snapshot_path = base/'snapshot.json'; snapshot_path.write_text(json.dumps(snapshot))
+            consumer = ('import fs from "node:fs";import {buildSession} from ' + json.dumps((Path(argv[4])/'podcast/tools/prepare-drive-session.mjs').as_uri())
+                        + ';const r=buildSession({snapshot:JSON.parse(fs.readFileSync(process.argv[1])),out:process.argv[2],macLocal:true,'
+                        + 'dataAsOf:"2026-12-11",formalRoot:process.argv[3]});console.log(JSON.stringify({core_ready:r.core_ready,status:r.status}))')
+            done = subprocess.run(['node', '--input-type=module', '-e', consumer, str(snapshot_path), str(base/'packet'), str(root)],
+                                  capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertTrue(json.loads(done.stdout)['core_ready'])
+            emitted = next(r for r in json.loads((base/'packet/upload-manifest.json').read_text())['files'] if r['source'] == original)
+            self.assertEqual(Path(emitted['local_path']).read_bytes(), raw)
+            self.assertEqual(entry.read_bytes(), b'NOT-A-SECRET-FIXTURE')
+
+    def test_release_and_state_locations_are_enforced(self):
+        wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
+        self.assertEqual(wrapper['MAC_RELEASES_ROOT'],
+                         Path('/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases'))
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve(); home, entry = self.home(base)
+            releases = base/'releases'; good = releases/('a'*40); good.mkdir(parents=True)
+            g = wrapper['verify_release_location'].__globals__
+            g.update(MAC_RELEASES_ROOT=releases, MAC_FORMAL_CLONE=base/'clone')
+            g['verify_release_location'](good)
+            for bad in (base/('a'*40), releases/'not-a-sha', Path.home()/'.local/share/jcv-podcast/drive-feed/releases'/('a'*40)):
+                with self.subTest(str(bad)), self.assertRaisesRegex(ValueError, 'RELEASE_LOCATION_NOT_APPROVED'):
+                    g['verify_release_location'](bad)
+            link = releases/('b'*40); link.symlink_to(good)
+            with self.assertRaisesRegex(ValueError, 'RELEASE_LOCATION_NOT_APPROVED'): g['verify_release_location'](link)
+            with self.patches(home):
+                g['verify_state_location'](home/'.local/state/jcv-podcast/drive-feed')
+                for bad in (base/'clone/state', home/'app/jcv-podcast/podcast/state'):
+                    with self.subTest(str(bad)), self.assertRaisesRegex(ValueError, 'STATE_INSIDE_FORMAL_RUNTIME'):
+                        g['verify_state_location'](bad)
+
+    def test_scheduled_slot_with_bad_entry_stops_once_with_a_slot_correlated_receipt(self):
+        import datetime as dt
+        from unittest.mock import patch
+        wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
+        stop = wrapper['preflight_stop']
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve(); home, entry = self.home(base)
+            state = base/'state'; (state/'logs').mkdir(parents=True)
+            sink = []
+            def isolated_sink(command, **kwargs):
+                sink.append(command[-1])  # the de-identified body; never a real channel
+                return subprocess.CompletedProcess(command, 0, stdout='{"status":"SENT_TO_TEST_SINK"}', stderr='')
+            friday = dt.datetime(2026, 12, 11, 7, 35, tzinfo=dt.timezone.utc)   # Fri 15:35 Taipei
+            first = stop(ROOT, state, friday, 'MAC_CONFIG_ENTRY_MISSING', runner=isolated_sink)
+            self.assertEqual((first['key'], first['reason'], first['stage']), ('2026-12-11-fri-1', 'MAC_CONFIG_ENTRY_MISSING', 'preflight'))
+            self.assertEqual(first['alert']['notification'], {'status': 'SENT_TO_TEST_SINK'})
+            self.assertEqual(len(sink), 1); self.assertIn('2026-12-11-fri-1 stage=preflight reason=MAC_CONFIG_ENTRY_MISSING', sink[0])
+            # Same slot again: no second alert, no overwrite.
+            self.assertIsNone(stop(ROOT, state, friday, 'MAC_CONFIG_ENTRY_MISSING', runner=isolated_sink))
+            self.assertEqual(len(sink), 1)
+            marker = json.loads((state/'preflight/2026-12-11-fri-1.STOPPED.json').read_text())
+            self.assertEqual(marker['key'], '2026-12-11-fri-1')
+            wednesday = dt.datetime(2026, 12, 9, 7, 35, tzinfo=dt.timezone.utc)
+            wed = stop(ROOT, state, wednesday, 'MAC_CONFIG_ENTRY_UNREADABLE', runner=isolated_sink)
+            self.assertEqual((wed['key'], wed['alert']), ('2026-12-09-wed', {'coordination': 'APPENDED'}))
+            self.assertEqual(len(sink), 1)
+            lines = (state/'logs/session-coordination.md').read_text().splitlines()
+            self.assertEqual(len(lines), 2)
+            self.assertTrue(all(line.startswith('podcast:drive-feed STOPPED ') for line in lines))
+            self.assertNotIn('NOT-A-SECRET-FIXTURE', (state/'logs/session-coordination.md').read_text() + json.dumps(marker))
 
 if __name__=='__main__':unittest.main()

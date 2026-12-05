@@ -79,51 +79,140 @@ def require_mac_host(home):
     return uuid.UUID(matches[0])
 
 
-def require_mac_formal_root():
-    """The independent formal clone on the mounted SSD volume, never a dev tree or the old root."""
-    volume, clone, root = MAC_FORMAL_VOLUME, MAC_FORMAL_CLONE, MAC_FORMAL_ROOT
-    if not all(p.is_absolute() for p in (volume, clone, root)) or root.parent != clone \
-            or volume not in clone.parents:
-        raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
+# Reviewed fixed pins for the one trusted host/volume pair (SHA-256 of the 16 raw
+# UUID bytes). They stay None until HA supplies the binding in a reviewed change;
+# while unset every Mac formal read fails closed. Never derived from the mount seen.
+MAC_FORMAL_HOST_UUID_SHA256 = None
+MAC_FORMAL_VOLUME_UUID_SHA256 = None
+DISKUTIL = '/usr/sbin/diskutil'
+GIT = '/usr/bin/git'
+_MAC_VERIFIED_DEVICE = None
+
+
+def mac_volume_facts(volume):
+    """Non-secret facts of the mounted volume; raw UUID never leaves this function."""
+    import plistlib
     try:
-        mounted = volume.lstat()
-        if stat.S_ISLNK(mounted.st_mode) or not stat.S_ISDIR(mounted.st_mode) or not os.path.ismount(volume):
-            # An unmounted /Volumes/<name> directory lives on the boot volume;
-            # ismount compares its device with the parent's.
-            raise ValueError('FORMAL_MAC_VOLUME_NOT_MOUNTED')
-        if root.resolve(strict=True) != root:
-            raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
-        chain = [volume, *reversed([p for p in root.parents if volume in p.parents]), root]
-        for directory in chain:
-            info = directory.lstat()
-            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o002:
-                raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
-            if info.st_dev != mounted.st_dev:
-                # A nested mount (or another volume) is not the pinned SSD clone.
-                raise ValueError('FORMAL_MAC_VOLUME_NOT_MOUNTED')
-    except FileNotFoundError:
-        raise ValueError('FORMAL_MAC_ROOT_MISSING') from None
-    # Independent clone: a real .git directory, no gitfile/worktree pointer,
-    # no shared common-dir and no alternates back to another object store.
+        raw = subprocess.check_output([DISKUTIL, 'info', '-plist', str(volume)], timeout=15,
+                                      stderr=subprocess.DEVNULL)
+        info = plistlib.loads(raw)
+        volume_uuid = uuid.UUID(info['VolumeUUID'])
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError):
+        raise ValueError('FORMAL_MAC_VOLUME_IDENTITY_UNREADABLE') from None
+    return {'mount_point': info.get('MountPoint'), 'filesystem': info.get('FilesystemType'),
+            'ownership_enabled': info.get('GlobalPermissionsEnabled') is True,
+            'volume_uuid_sha256': hashlib.sha256(volume_uuid.bytes).hexdigest()}
+
+
+def require_mac_formal_binding(host, volume):
+    """The approved host and the approved APFS volume, both pinned, with ownership enforced."""
+    if host is None:
+        raise ValueError('FORMAL_MAC_HOST_MISMATCH')
+    facts = mac_volume_facts(volume)
+    if facts['mount_point'] != str(volume) or facts['filesystem'] != 'apfs':
+        raise ValueError('FORMAL_MAC_VOLUME_MISMATCH')
+    if not facts['ownership_enabled']:
+        # Owners: Disabled presents every file as the caller's; owner checks would be void.
+        raise ValueError('FORMAL_MAC_VOLUME_OWNERSHIP_DISABLED')
+    if MAC_FORMAL_HOST_UUID_SHA256 is None or MAC_FORMAL_VOLUME_UUID_SHA256 is None:
+        raise ValueError('FORMAL_MAC_BINDING_UNSET')
+    if hashlib.sha256(host.bytes).hexdigest() != MAC_FORMAL_HOST_UUID_SHA256:
+        raise ValueError('FORMAL_MAC_HOST_MISMATCH')
+    if facts['volume_uuid_sha256'] != MAC_FORMAL_VOLUME_UUID_SHA256:
+        raise ValueError('FORMAL_MAC_VOLUME_MISMATCH')
+    return facts['volume_uuid_sha256']
+
+
+def require_independent_git(clone, device):
+    """Git itself must resolve top-level, git-dir, common-dir and objects inside this clone."""
     git = clone / '.git'
     try:
         info = git.lstat()
     except FileNotFoundError:
         raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT') from None
-    if not stat.S_ISDIR(info.st_mode) or info.st_dev != mounted.st_dev:
+    if not stat.S_ISDIR(info.st_mode) or info.st_dev != device:
         raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
     for pointer in (git / 'commondir', git / 'objects/info/alternates',
                     git / 'objects/info/http-alternates'):
         if os.path.lexists(pointer):
             raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
     objects = git / 'objects'
-    if not objects.is_dir() or objects.is_symlink():
+    if objects.is_symlink() or not objects.is_dir() or objects.lstat().st_dev != device:
         raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
     # The formal clone serves no linked worktrees (a development checkout does).
     worktrees = git / 'worktrees'
     if os.path.lexists(worktrees) and (worktrees.is_symlink() or not worktrees.is_dir() or any(worktrees.iterdir())):
         raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
-    return root
+    env = {'PATH': '/usr/bin:/bin', 'LANG': 'C', 'LC_ALL': 'C', 'GIT_CONFIG_NOSYSTEM': '1',
+           'GIT_CONFIG_GLOBAL': '/dev/null', 'GIT_CEILING_DIRECTORIES': str(clone.parent),
+           'GIT_OPTIONAL_LOCKS': '0', 'HOME': '/nonexistent'}
+    try:
+        lines = subprocess.check_output(
+            [GIT, '--no-replace-objects', '-C', str(clone), 'rev-parse', '--path-format=absolute',
+             '--show-toplevel', '--git-dir', '--git-common-dir', '--git-path', 'objects'],
+            env=env, text=True, timeout=15, stderr=subprocess.DEVNULL).splitlines()
+    except (OSError, subprocess.SubprocessError):
+        raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT') from None
+    expected = [clone, git, git, objects]
+    if len(lines) != 4 or any(Path(os.path.realpath(line)) != want for line, want in zip(lines, expected)):
+        raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+
+
+def require_mac_formal_root(host=None):
+    """The independent formal clone on the approved mounted SSD volume; never a dev tree or the old root."""
+    global _MAC_VERIFIED_DEVICE
+    _MAC_VERIFIED_DEVICE = None
+    volume, clone, root = MAC_FORMAL_VOLUME, MAC_FORMAL_CLONE, MAC_FORMAL_ROOT
+    if not all(p.is_absolute() for p in (volume, clone, root)) or root.parent != clone \
+            or volume not in clone.parents:
+        raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
+    try:
+        try:
+            mounted = volume.lstat()
+        except FileNotFoundError:
+            raise ValueError('FORMAL_MAC_VOLUME_NOT_MOUNTED') from None
+        if stat.S_ISLNK(mounted.st_mode) or not stat.S_ISDIR(mounted.st_mode) or not os.path.ismount(volume):
+            # An unmounted /Volumes/<name> directory lives on the boot volume;
+            # ismount compares its device with the parent's.
+            raise ValueError('FORMAL_MAC_VOLUME_NOT_MOUNTED')
+        volume_id = require_mac_formal_binding(host, volume)
+        if root.resolve(strict=True) != root:
+            raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
+        chain = [volume, *reversed([p for p in root.parents if volume in p.parents]), root]
+        for directory in chain:
+            info = directory.lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o022:
+                raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
+            if info.st_dev != mounted.st_dev:
+                # A nested mount (another volume) is not the pinned SSD clone.
+                raise ValueError('FORMAL_MAC_VOLUME_MISMATCH')
+    except FileNotFoundError:
+        raise ValueError('FORMAL_MAC_ROOT_MISSING') from None
+    except PermissionError:
+        raise ValueError('FORMAL_MAC_ROOT_UNREADABLE') from None
+    require_independent_git(clone, mounted.st_dev)
+    _MAC_VERIFIED_DEVICE = mounted.st_dev
+    return root, volume_id
+
+
+def require_output_outside_formal(target):
+    """Mac outputs (runs, snapshots, diagnostics, packets, cards) never land in a formal clone."""
+    def physical(value):
+        value = Path(os.path.abspath(value))
+        parent = value
+        while not os.path.lexists(parent) and parent != parent.parent:
+            parent = parent.parent
+        return Path(os.path.realpath(parent)) / value.relative_to(parent)
+    home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+    out = physical(target)
+    for runtime in (MAC_FORMAL_CLONE, home / 'app/jcv-podcast'):
+        try:
+            root = physical(runtime)
+        except OSError:
+            root = Path(os.path.abspath(runtime))
+        if out == root or root in out.parents:
+            raise ValueError('FORMAL_OUTPUT_INSIDE_RUNTIME')
+    return out
 
 
 def source_context(mac_local):
@@ -131,14 +220,14 @@ def source_context(mac_local):
         if platform.system() != 'Darwin':
             raise ValueError('FORMAL_MAC_ONLY')
         # No root override, including HOME. Source is the pinned independent
-        # formal clone on the SSD, not the feed release or a development tree.
+        # formal clone on the approved SSD volume, not the feed release or a development tree.
         home = Path(pwd.getpwuid(os.getuid()).pw_dir)
         if not home.is_absolute():
             raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
         host = require_mac_host(home)
-        root = require_mac_formal_root()
+        root, volume_id = require_mac_formal_root(host)
         return {'kind': MAC_LOCAL, 'host_uuid_sha256': hashlib.sha256(host.bytes).hexdigest(),
-                'root': str(root)}, root
+                'volume_uuid_sha256': volume_id, 'root': str(root)}, root
     identity = {}
     for key in IDENTITY:
         req = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/' + key,
@@ -155,18 +244,29 @@ def open_original(root, path, mac_local):
         return path.open('rb')
     # A publisher may rename files while we read. Do not follow a newly inserted
     # link outside the authorized tree even between path validation and open.
+    device = _MAC_VERIFIED_DEVICE
+    if device is None or root != MAC_FORMAL_ROOT:
+        raise ValueError('FORMAL_MAC_ROOT_NOT_VERIFIED')
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     directory = os.open(root.anchor, flags)
     try:
         parts = path.relative_to(root).parts
-        for part in (*root.parts[1:], *parts[:-1]):
+        below = len(MAC_FORMAL_VOLUME.parts) - 1  # components from the volume mount down
+        for index, part in enumerate((*root.parts[1:], *parts[:-1])):
             child = os.open(part, flags, dir_fd=directory)
             os.close(directory)
             directory = child
+            # Every opened directory at/below the mount stays on the verified volume.
+            if index + 1 >= below and os.fstat(directory).st_dev != device:
+                raise ValueError('FORMAL_MAC_VOLUME_MISMATCH')
         source = os.fdopen(os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory), 'rb')
-        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+        info = os.fstat(source.fileno())
+        if not stat.S_ISREG(info.st_mode):
             source.close()
             raise ValueError('SOURCE_NOT_REGULAR: ' + path.relative_to(root).as_posix())
+        if info.st_dev != device:
+            source.close()
+            raise ValueError('FORMAL_MAC_VOLUME_MISMATCH')
         return source
     finally:
         os.close(directory)

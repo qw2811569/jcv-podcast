@@ -363,4 +363,17 @@ catch(error) {{console.error(error.message);process.exitCode=1}}'''
                 self.assertFalse(list((root/'runs').glob('*/*-snapshot.json')))
 
 
+class MacOutputIsolationTest(unittest.TestCase):
+    def test_mac_run_root_inside_a_formal_clone_is_refused_before_mkdir(self):
+        clone = Path('/Volumes/JCV-Projects/runtime/jcv-podcast')
+        existed = clone.exists()
+        for root in (clone/'runs', clone/'podcast/.tmp/runs', Path.home()/'app/jcv-podcast/podcast/runs'):
+            args = ['--mac-local', '--root', str(root), '--method-root', '/nonexistent/methods',
+                    '--episode', 'auto', '--air-date', '2026-12-11', '--slot', 'fri']
+            def runner(*_a, **_k): raise AssertionError('collector must not start')
+            with self.subTest(str(root)), self.assertRaisesRegex(SystemExit, '^FORMAL_OUTPUT_INSIDE_RUNTIME$'):
+                m.main(args, wall_now=datetime.datetime(2026, 12, 11, 15, 35, tzinfo=m.TAIPEI), runner=runner)
+        self.assertEqual(clone.exists(), existed)
+
+
 if __name__ == '__main__': unittest.main()

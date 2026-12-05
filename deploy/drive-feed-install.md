@@ -69,16 +69,34 @@ Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project�
 {"mac_io_platform_uuids":["01234567-89ab-4cde-8123-456789abcdef"]}
 ```
 
-`DEVELOPMENT_HOST_REQUIRED` 為缺檔或 UUID 讀不到／未列名；`DEV_HOST_ALLOWLIST_UNSAFE` 為檔種、權限、owner 或安全開啟失敗；`DEV_HOST_ALLOWLIST_INVALID` 為 JSON 或 UUID 格式不符。離線 `--verify-only` 不碰 host gate，也不能代證正式原件已可讀。
+`DEVELOPMENT_HOST_REQUIRED` 為缺檔或 UUID 讀不到／未列名；`DEV_HOST_ALLOWLIST_UNSAFE` 為檔種、權限、owner 或安全開啟失敗；`DEV_HOST_ALLOWLIST_INVALID` 為 JSON 或 UUID 格式不符。
+
+### SSD 正式根（A-1210 候選；未經 HA 放行不安裝）
+
+- 正式原件只從 `/Volumes/JCV-Projects/runtime/jcv-podcast/podcast` 讀（固定常數，無 override），舊 `~/app/jcv-podcast` 不再接受。release 只放 `/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases/<完整 SHA>/`；plist 的 argv 與 `WorkingDirectory` 都指向它。
+- reader 依序核：卷已掛載 → `diskutil` 的掛載點與 APFS → **ownership 已啟用** → 受審固定 pin `MAC_FORMAL_HOST_UUID_SHA256`／`MAC_FORMAL_VOLUME_UUID_SHA256`（UUID 原始 16 bytes 的 SHA-256）→ 整條目錄同卷、owner、無 group/world 寫入 → Git 實際解析的 top-level、git-dir、common-dir、objects 都在本 clone。pin 為 `None` 時一律 `FORMAL_MAC_BINDING_UNSET`；pin 只能由 HA 提供綁定後用受審變更填入，不從當次掛載自動取得。
+- 拒件代碼：`FORMAL_MAC_VOLUME_NOT_MOUNTED`（掛載點不存在或未掛載）、`FORMAL_MAC_VOLUME_MISMATCH`（錯卷、非 APFS、跨卷子目錄或檔案）、`FORMAL_MAC_VOLUME_OWNERSHIP_DISABLED`、`FORMAL_MAC_VOLUME_IDENTITY_UNREADABLE`、`FORMAL_MAC_BINDING_UNSET`、`FORMAL_MAC_HOST_MISMATCH`、`FORMAL_MAC_ROOT_MISSING`（卷在、clone 或 `podcast/` 缺）、`FORMAL_MAC_ROOT_UNREADABLE`、`FORMAL_MAC_ROOT_UNSAFE`、`FORMAL_MAC_CLONE_NOT_INDEPENDENT`。都是終止，不在既有重試白名單。
+- 輸出隔離：collector（snapshot 與所有 diagnostics）、wait（run 根）、prepare（packet）、cards、wrapper（state）在第一次建目錄前拒絕落在 SSD 正式 clone 或舊 `~/app/jcv-podcast` 內（`FORMAL_OUTPUT_INSIDE_RUNTIME`／`STATE_INSIDE_FORMAL_RUNTIME`）。
+- 唯一設定入口 `~/.config/jcv/portfolio-dashboard/portfolio-runtime.env`：installer 只接受這一條（`MAC_CONFIG_ENTRY_NOT_CANONICAL`），實裝前只核 metadata。
 
 ```sh
 /opt/homebrew/bin/python3 deploy/install-drive-feed.py --platform macos --dry-run \
   --repository "$PWD" --release-sha FULL_REVIEWED_SHA \
-  --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard \
-  --env-file "$HOME/app/test/.env.local"
+  --workspace-root /Volumes/JCV-Projects/runtime/podcast-workspace/caa7535ec \
+  --unit-output /絕對/隔離/候選目錄
 ```
 
-`--dry-run` 只輸出 plist，不落檔、不啟動。審查後由本人去掉 `--dry-run`，將該 commit 複製到 `~/.local/share/jcv-podcast/drive-feed/releases/<sha>/`，並產生 `~/Library/LaunchAgents/jcv-podcast-drive-feed.plist`（不覆蓋、也不呼叫 `launchctl`）。先核實 Mac 時區是 Asia/Taipei、allowlist 已建立、Bridge 與 Codex Drive 唯讀驗證通過，並確認既有 state／未核 upload intent 的接續，不能當新空白狀態重跑；再由本人啟用。Linux 安裝方式不變（Mac 上如要產 systemd 候選可顯式傳 `--platform systemd`）。
+`--releases-root` 在 macOS 只能是上述 SSD 路徑（`MAC_RELEASES_ROOT_NOT_APPROVED`）；`--unit-output` 必填且不得在 `~/Library/LaunchAgents`（`MAC_UNIT_OUTPUT_MUST_BE_ISOLATED`），候選 plist 由 HA 審後在合切窗內自行放入。`--dry-run` 只輸出 plist，不落檔、不啟動。
+
+### 三種「只驗不跑」不要混用
+
+| 入口 | 範圍 | 不能證明 |
+|---|---|---|
+| `drive-cycle.py --verify-only`（既有） | 離線盤點 slot、registry、本機鏡像原件；不碰 host gate | 正式原件可讀、設定讀權 |
+| wrapper `--probe-config`（plist 的同一段 wrapper 加此旗標，以 job 身分執行） | 唯一設定入口的 path／physical／metadata／ACL／以本身分 `open()`（不讀任何 byte），分欄回報與 EUID／groups；不需 release、正式 clone 或 state | 啟動鏈、reader、mirror／weekly 的讀權 |
+| wrapper `--probe-launch` | release 位置＋SUMS、state 位置、cutover、設定入口、release 內 reader 的 `source_context(True)` | 不跑排程、模型、Drive，不代表整個 slot 流程通過 |
+
+排程時段若設定入口不合格：先驗 release bytes，再寫 `state/preflight/<日期>-<slot>.STOPPED.json`（每 slot 唯一，已存在就不再告警），週五沿 release 內既有 `alert_friday_stop`（協調紀錄＋同一通知管道），週三只寫協調紀錄；然後停止，不執行 feed。
 
 Mac 安裝／乾跑都要求乾淨的來源工作樹；plist 裡的 wrapper 和檔案清單取自指定 SHA，不執行當前工作樹的 wrapper。第一次實際準備會建立 `state/`、`runs/`、`logs/` 與 `cutover.json`，記錄時間、來源及未複製舊 state。JP-90 的 EP76 週五時段在舊機從未跑過（11/25 16:26 已停機），故這次用新 state，不搬 `/Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed` 舊 JSON。若已存在沒有切換標記的 state，不覆蓋、先人工核對。
 

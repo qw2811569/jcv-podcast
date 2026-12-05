@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { planCardMaterials, buildCardMaterials, FONT_FAMILIES, isFormalIdentity, MAC_FORMAL_ROOT, MAC_FORMAL_RUNTIME } from './card-materials.mjs'
+import { planCardMaterials, buildCardMaterials, FONT_FAMILIES, isFormalIdentity, assertOutsideFormalRuntime, MAC_FORMAL_ROOT, MAC_FORMAL_RUNTIME } from './card-materials.mjs'
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 function add(s, name, value) {
   const raw = Buffer.isBuffer(value) ? value : Buffer.from(typeof value === 'string' ? value : JSON.stringify(value))
@@ -383,14 +383,23 @@ test('G15: app raw packet carries independent completion pins; altered raw bytes
   assert.ok(planCardMaterials({ snapshot: s }).gaps.some(g => g.includes('biaotai-raw-scan.complete.json')))
 })
 
-test('Mac formal identity binds only the pinned SSD clone root, never the old or dev root', () => {
+test('Mac formal identity binds only the exact pinned SSD clone root and a volume identity', () => {
   assert.equal(MAC_FORMAL_RUNTIME, '/Volumes/JCV-Projects/runtime/jcv-podcast')
   assert.equal(MAC_FORMAL_ROOT, MAC_FORMAL_RUNTIME + '/podcast')
-  const identity = root => ({ kind: 'mac-local/v1', host_uuid_sha256: 'a'.repeat(64), root })
+  const identity = root => ({ kind: 'mac-local/v1', host_uuid_sha256: 'a'.repeat(64), volume_uuid_sha256: 'b'.repeat(64), root })
   assert.equal(isFormalIdentity(identity(MAC_FORMAL_ROOT), true), true)
   for (const root of ['/Users/chenkuichen/app/jcv-podcast/podcast', '/Volumes/JCV-Projects/app/jcv-podcast/podcast',
     MAC_FORMAL_RUNTIME, MAC_FORMAL_ROOT + '/', MAC_FORMAL_ROOT + '/../podcast', 'Volumes/JCV-Projects/runtime/jcv-podcast/podcast',
-    '/Volumes/JCV-Projects/runtime/jcv-podcast/podcast-old'])
+    '/Volumes/JCV-Projects/runtime/jcv-podcast/podcast-old', '/tmp/fixture' + MAC_FORMAL_ROOT])
     assert.equal(isFormalIdentity(identity(root), true), false, root)
   assert.equal(isFormalIdentity({ ...identity(MAC_FORMAL_ROOT), host_uuid_sha256: 'x' }, true), false)
+  const { volume_uuid_sha256, ...noVolume } = identity(MAC_FORMAL_ROOT)
+  assert.equal(isFormalIdentity(noVolume, true), false)
+  // Test seam only through the import API; the fixture root is accepted solely when passed explicitly.
+  assert.equal(isFormalIdentity(identity('/tmp/fixture' + MAC_FORMAL_ROOT), true, { formalRoot: '/tmp/fixture' + MAC_FORMAL_ROOT }), true)
+})
+
+test('cards refuse an output inside a formal clone before creating it', () => {
+  assert.throws(() => buildCardMaterials({ snapshot: {}, out: MAC_FORMAL_RUNTIME + '/podcast/cards' }), /FORMAL_OUTPUT_INSIDE_RUNTIME/u)
+  assert.equal(assertOutsideFormalRuntime(path.join(os.tmpdir(), 'x', 'cards')), path.join(fs.realpathSync(os.tmpdir()), 'x', 'cards'))
 })
