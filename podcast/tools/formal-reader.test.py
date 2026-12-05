@@ -357,6 +357,7 @@ class MacFormalRootTest(unittest.TestCase):
             dev = b/'dev.git'; (c/'.git').rename(dev); (c/'.git').symlink_to(dev)
         case('.git symlink to dev', gitlink, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
         case('commondir', lambda b, v, c, r: (c/'.git/commondir').write_text('../dev\n'), 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+        case('linked worktrees (dev checkout shape)', lambda b, v, c, r: (c/'.git/worktrees/wt-x').mkdir(parents=True), 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
         case('alternates', lambda b, v, c, r: (c/'.git/objects/info/alternates').write_text('/Volumes/JCV-Projects/app/jcv-podcast/.git/objects\n'), 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
 
     def test_owner_mismatch_is_rejected(self):

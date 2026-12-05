@@ -119,6 +119,10 @@ def require_mac_formal_root():
     objects = git / 'objects'
     if not objects.is_dir() or objects.is_symlink():
         raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+    # The formal clone serves no linked worktrees (a development checkout does).
+    worktrees = git / 'worktrees'
+    if os.path.lexists(worktrees) and (worktrees.is_symlink() or not worktrees.is_dir() or any(worktrees.iterdir())):
+        raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
     return root
 
 
