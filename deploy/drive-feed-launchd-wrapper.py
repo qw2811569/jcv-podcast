@@ -223,6 +223,8 @@ def main(root, expected, state, mode=None):
 
 if __name__ == '__main__':
     try:
-        sys.exit(main(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), *sys.argv[4:5]))
+        if len(sys.argv) not in (4, 5):
+            raise ValueError('WRAPPER_ARGUMENTS_INVALID')
+        sys.exit(main(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), *sys.argv[4:]))
     except (ValueError, OSError, KeyError) as error:
         sys.exit('STOPPED: ' + str(error))
