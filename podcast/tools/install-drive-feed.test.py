@@ -603,7 +603,8 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
                 target.unlink(); target.write_bytes(raw)
                 # Same bytes, replaced after verification: the entry recheck refuses before running.
                 verified = g['verify_release_on_volume'](release, pin, device)
-                target.unlink(); target.write_bytes(raw)
+                # New inode allocated while the old one still exists, then swapped in (rename).
+                swap = release/'podcast/tools/.swap'; swap.write_bytes(raw); os.replace(swap, target)
                 expect('RELEASE_ENTRY_CHANGED', lambda: g['recheck_entry']('podcast/tools/drive-cycle.py', verified, device))
                 (release/'SHA256SUMS').write_text(hashlib.sha256(raw).hexdigest() + '  ../outside.py\n')
                 expect('RELEASE_SUMS_MISMATCH')
@@ -641,7 +642,7 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
                 entry.unlink(); when[0] = dt.datetime(2026, 12, 11, 10, 40, tzinfo=dt.timezone.utc)
                 native_recheck = g['recheck_entry']
                 def swapped(rel, verified, device):
-                    raw = target.read_bytes(); target.unlink(); target.write_bytes(raw)
+                    swap = target.with_name('.swap'); swap.write_bytes(target.read_bytes()); os.replace(swap, target)
                     return native_recheck(rel, verified, device)
                 g['recheck_entry'] = swapped
                 self.assertEqual(g['run_feed'](release, pin, st, pins), 1)
