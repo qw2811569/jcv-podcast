@@ -45,6 +45,8 @@ def check_config_entry(path):
         info, parent = path.lstat(), path.parent.lstat()
     except FileNotFoundError:
         raise ValueError('MAC_CONFIG_ENTRY_MISSING') from None
+    except OSError:
+        raise ValueError('MAC_CONFIG_ENTRY_UNREADABLE') from None
     if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid() \
             or not stat.S_ISDIR(parent.st_mode) or stat.S_IMODE(parent.st_mode) != 0o700 or parent.st_uid != os.getuid():
         raise ValueError('MAC_CONFIG_ENTRY_UNSAFE')
