@@ -463,11 +463,19 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
         wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
         g = wrapper['trust_gate'].__globals__
         native_output, native_mount = subprocess.check_output, os.path.ismount
-        state = {'uuid': vol, 'ioreg': host, 'mount': True}
+        state = {'uuid': vol, 'ioreg': host, 'mount': True, 'file_mounts': {}, 'df_fails': False}
         def output(command, **kwargs):
             if command[0] == g['DISKUTIL']:
+                mount = command[-1]
+                if mount != str(volume):
+                    return plistlib.dumps({'MountPoint': mount, 'FilesystemType': 'apfs', 'VolumeUUID': str(uuid.UUID(int=55))})
                 return plistlib.dumps({'MountPoint': str(volume), 'FilesystemType': 'apfs',
                                        'GlobalPermissionsEnabled': False, 'VolumeUUID': str(state['uuid'])})
+            if command[0] == g['DF']:
+                # TEST-ONLY volume answer for each file (real df on the native chain run).
+                if state['df_fails']: raise subprocess.CalledProcessError(1, command)
+                rows = [f'/dev/fixture 100 1 99 1% {state["file_mounts"].get(path, str(volume))}' for path in command[2:]]
+                return 'Filesystem 512-blocks Used Available Capacity Mounted on\n' + '\n'.join(rows) + '\n'
             if command[0] == g['IOREG']:
                 return f'"IOPlatformUUID" = "{state["ioreg"]}"\n'
             if sys.platform != 'darwin' and command[:2] == ['/bin/ls', '-ld']:
@@ -488,7 +496,7 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
             wrapper, g, patches, state, volume, clone, release, pins = self.gate_fixture(base, home)
             with self.patches(home), contextlib.ExitStack() as stack:
                 for item in patches: stack.enter_context(item)
-                self.assertEqual(g['trust_gate'](release, pins), {'release': release.lstat().st_ino, 'clone': clone.lstat().st_ino})
+                self.assertEqual(g['trust_gate'](release, pins), ({'release': release.lstat().st_ino, 'clone': clone.lstat().st_ino}, volume.lstat().st_dev))
                 def expect(code, raw=pins, target=release):
                     with self.assertRaisesRegex(ValueError, '^' + code + '$'): g['trust_gate'](target, raw)
                 expect('TRUSTED_DIRECTORY_PIN_PENDING', 'PENDING_HA_INSTALL')
@@ -557,6 +565,99 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
                 finally: os.chdir(cwd)
                 self.assertEqual(executed[0][2]['JCV_FEED_FORMAL_DIRECTORY_PIN'], f'clone={clone.lstat().st_ino}')
 
+    def release_files(self, release):
+        files = {'podcast/tools/drive-cycle.py': b'raise SystemExit("RELEASE_CODE_EXECUTED")\n',
+                 'podcast/tools/lib/feed-status.py': b'# loaded by drive-cycle\n'}
+        for rel, raw in files.items():
+            (release/rel).parent.mkdir(parents=True, exist_ok=True); (release/rel).write_bytes(raw)
+        sums = release/'SHA256SUMS'
+        sums.write_text(''.join(hashlib.sha256(raw).hexdigest() + '  ' + rel + '\n' for rel, raw in sorted(files.items())))
+        return hashlib.sha256(sums.read_bytes()).hexdigest()
+
+    def test_every_release_file_is_inside_the_pinned_root_and_on_the_approved_volume(self):
+        """R4 B2: realpath inside the pinned release root, regular, same device, hashed from the
+        opened descriptor, and the volume actually holding each file has the HA UUID."""
+        import contextlib, uuid
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve(); home, entry = self.home(base)
+            wrapper, g, patches, state, volume, clone, release, pins = self.gate_fixture(base, home)
+            pin = self.release_files(release)
+            target = release/'podcast/tools/drive-cycle.py'
+            with self.patches(home), contextlib.ExitStack() as stack:
+                for item in patches: stack.enter_context(item)
+                _, device = g['trust_gate'](release, pins)
+                verified = g['verify_release_on_volume'](release, pin, device)
+                self.assertEqual(set(verified), {'podcast/tools/drive-cycle.py', 'podcast/tools/lib/feed-status.py'})
+                self.assertEqual(g['recheck_entry']('podcast/tools/drive-cycle.py', verified, device), target)
+                def expect(code, fn=lambda: g['verify_release_on_volume'](release, pin, device)):
+                    with self.assertRaisesRegex(ValueError, '^' + code + '$'): fn()
+                # The file actually lives on another mount (df) -> refused before anything runs.
+                state['file_mounts'] = {str(target): '/System/Volumes/Data'}; expect('RELEASE_FILE_VOLUME_MISMATCH'); state['file_mounts'] = {}
+                state['df_fails'] = True; expect('RELEASE_FILE_VOLUME_UNVERIFIABLE'); state['df_fails'] = False
+                state['uuid'] = uuid.UUID(int=98); expect('RELEASE_FILE_VOLUME_MISMATCH'); state['uuid'] = uuid.UUID(int=8)
+                expect('RELEASE_FILE_VOLUME_MISMATCH', lambda: g['verify_release_on_volume'](release, pin, device + 1))
+                # realpath outside the root (same bytes elsewhere) and an in-root redirect.
+                raw = target.read_bytes(); outside = base/'outside.py'; outside.write_bytes(raw)
+                target.unlink(); target.symlink_to(outside); expect('RELEASE_PATH_ESCAPES_ROOT')
+                target.unlink(); (release/'alias.py').write_bytes(raw); target.symlink_to(release/'alias.py'); expect('RELEASE_PATH_ESCAPES_ROOT')
+                target.unlink(); target.write_bytes(raw)
+                # Same bytes, replaced after verification: the entry recheck refuses before running.
+                verified = g['verify_release_on_volume'](release, pin, device)
+                target.unlink(); target.write_bytes(raw)
+                expect('RELEASE_ENTRY_CHANGED', lambda: g['recheck_entry']('podcast/tools/drive-cycle.py', verified, device))
+                (release/'SHA256SUMS').write_text(hashlib.sha256(raw).hexdigest() + '  ../outside.py\n')
+                expect('RELEASE_SUMS_MISMATCH')
+
+    def test_both_start_paths_refuse_unverified_release_files_without_loading_them(self):
+        import contextlib, datetime as dt
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve(); home, entry = self.home(base)
+            wrapper, g, patches, state, volume, clone, release, pins = self.gate_fixture(base, home)
+            pin = self.release_files(release)
+            target = release/'podcast/tools/drive-cycle.py'
+            st = home/'.local/state/jcv-podcast/drive-feed'; (st/'logs').mkdir(parents=True); (st/'cutover.json').write_text('{"schema":"drive-feed-cutover/v1"}')
+            when = [dt.datetime(2026, 12, 11, 7, 35, tzinfo=dt.timezone.utc)]
+            class Clock(dt.datetime):
+                @classmethod
+                def now(cls, tz=None): return when[0].astimezone(tz)
+            g['dt'] = type('DT', (), {'datetime': Clock, 'timezone': dt.timezone, 'timedelta': dt.timedelta})
+            loaded, executed = [], []
+            env = {'HOME': str(home), 'PODCAST_ENV_FILE': str(entry), 'PATH': '/usr/bin:/bin', 'TZ': 'Asia/Taipei',
+                   'PODCAST_WORKSPACE_ROOT': str(base/'ws'), 'NODE_OPTIONS': '', 'JCV_DRIVE_FEED_RUN_ID': 'x'}
+            with self.patches(home), contextlib.ExitStack() as stack:
+                for item in patches: stack.enter_context(item)
+                stack.enter_context(patch.dict(os.environ, env, clear=True))
+                stack.enter_context(patch.object(runpy, 'run_path', lambda path, **k: loaded.append(path) or {'alert_friday_stop': lambda r, **kw: {'notification': {'status': 'TEST_SINK'}}}))
+                stack.enter_context(patch.object(os, 'execve', lambda *a: executed.append(a)))
+                # Normal path: the entry file sits on another volume -> STOP, nothing loaded or executed.
+                state['file_mounts'] = {str(target): '/System/Volumes/Data'}
+                self.assertEqual(g['run_feed'](release, pin, st, pins), 1)
+                self.assertEqual((loaded, executed), ([], []))
+                self.assertEqual(json.loads((st/'preflight/2026-12-11-fri-1.STOPPED.json').read_text())['reason'], 'RELEASE_FILE_VOLUME_MISMATCH')
+                state['file_mounts'] = {}
+                # Friday config refusal: the entry is swapped after verification -> the alert path does not
+                # load it and does not fall into another branch that would.
+                entry.unlink(); when[0] = dt.datetime(2026, 12, 11, 10, 40, tzinfo=dt.timezone.utc)
+                native_recheck = g['recheck_entry']
+                def swapped(rel, verified, device):
+                    raw = target.read_bytes(); target.unlink(); target.write_bytes(raw)
+                    return native_recheck(rel, verified, device)
+                g['recheck_entry'] = swapped
+                self.assertEqual(g['run_feed'](release, pin, st, pins), 1)
+                g['recheck_entry'] = native_recheck
+                self.assertEqual((loaded, executed), ([], []))
+                alert = json.loads((st/'preflight/2026-12-11-fri-2.alert.json').read_text())
+                self.assertEqual((alert['outcome'], alert['reason']), ('NOT_SENT_ENTRY_UNVERIFIED', 'RELEASE_ENTRY_CHANGED'))
+                # Everything verified: the plist-pinned interpreter runs the verified entry path.
+                entry.write_bytes(b'NOT-A-SECRET-FIXTURE'); entry.chmod(0o600)
+                when[0] = dt.datetime(2026, 12, 9, 7, 35, tzinfo=dt.timezone.utc)
+                cwd = os.getcwd()
+                try: self.assertIsNone(g['run_feed'](release, pin, st, pins))
+                finally: os.chdir(cwd)
+                self.assertEqual(executed[0][1][:3], [sys.executable, '-I', str(target)])
+                self.assertEqual(executed[0][0], sys.executable)
+
     def test_release_and_state_locations_are_enforced(self):
         wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
         self.assertEqual(wrapper['MAC_RELEASES_ROOT'],
@@ -581,7 +682,13 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
     def test_preflight_stop_is_atomic_deduplicated_and_never_claims_an_unknown_alert(self):
         import datetime as dt
         wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
-        stop = wrapper['preflight_stop']
+        g = wrapper['preflight_stop'].__globals__
+        # The verified-entry record for the worktree's drive-cycle (TEST-ONLY volume answer for df).
+        cycle = ROOT/'podcast/tools/drive-cycle.py'; info = cycle.stat()
+        verified = {'podcast/tools/drive-cycle.py': (cycle, hashlib.sha256(cycle.read_bytes()).hexdigest(), (info.st_dev, info.st_ino))}
+        g['file_mounts'] = lambda paths: [str(g['MAC_FORMAL_VOLUME'])] * len(paths)
+        import functools
+        stop = functools.partial(wrapper['preflight_stop'], verified=verified, device=info.st_dev)
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve(); home, entry = self.home(base)
             state = base/'state'; (state/'logs').mkdir(parents=True)
@@ -611,6 +718,11 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
             self.assertEqual(json.loads(err.getvalue())['notification'], 'UNKNOWN')
             self.assertEqual(len(sink), 1)
             self.assertEqual([p.name for p in (state/'preflight').iterdir() if p.name.startswith('.')], [])
+            # Without a verified entry the Friday alert path never loads release code.
+            unverified = wrapper['preflight_stop'](ROOT, state, dt.datetime(2026, 12, 18, 7, 35, tzinfo=dt.timezone.utc),
+                                                    'MAC_CONFIG_ENTRY_MISSING', runner=isolated_sink)
+            self.assertEqual(len(sink), 1)
+            self.assertEqual(json.loads((state/'preflight/2026-12-18-fri-1.alert.json').read_text())['outcome'], 'NOT_SENT_ENTRY_UNVERIFIED')
             wednesday = dt.datetime(2026, 12, 9, 7, 35, tzinfo=dt.timezone.utc)
             wed = stop(ROOT, state, wednesday, 'MAC_CONFIG_ENTRY_UNREADABLE', runner=isolated_sink)
             self.assertEqual((wed['key'], wed['alert'], wed['notification']), ('2026-12-09-wed', {'coordination': 'APPENDED'}, 'NOT_APPLICABLE'))

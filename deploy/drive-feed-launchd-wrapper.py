@@ -37,6 +37,7 @@ HOST_ALLOWLIST = '.config/jcv-podcast/dev-hosts.json'
 DIRECTORY_PIN_ENV = 'JCV_FEED_FORMAL_DIRECTORY_PIN'
 DISKUTIL = '/usr/sbin/diskutil'
 IOREG = '/usr/sbin/ioreg'
+DF = '/bin/df'
 SLOT_KEYS = {(2, 15, 35): ('wed', None), (4, 15, 35): ('fri', 1), (4, 18, 40): ('fri', 2)}
 
 
@@ -109,16 +110,102 @@ def trusted_volume():
         raise ValueError('TRUSTED_VOLUME_NOT_MOUNTED') from None
     if stat.S_ISLNK(mounted.st_mode) or not stat.S_ISDIR(mounted.st_mode) or not os.path.ismount(volume):
         raise ValueError('TRUSTED_VOLUME_NOT_MOUNTED')
+    if mount_volume_digest(volume) != MAC_FORMAL_VOLUME_UUID_SHA256:
+        raise ValueError('TRUSTED_VOLUME_MISMATCH')
+    return mounted.st_dev
+
+
+def mount_volume_digest(mount, unreadable='TRUSTED_VOLUME_IDENTITY_UNREADABLE'):
+    """SHA-256 of the APFS volume UUID mounted exactly at `mount` (system diskutil)."""
+    import plistlib
     try:
-        info = plistlib.loads(subprocess.check_output([DISKUTIL, 'info', '-plist', str(volume)], timeout=15,
+        info = plistlib.loads(subprocess.check_output([DISKUTIL, 'info', '-plist', str(mount)], timeout=15,
                                                       stderr=subprocess.DEVNULL))
         digest = hashlib.sha256(uuid.UUID(info['VolumeUUID']).bytes).hexdigest()
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
-        raise ValueError('TRUSTED_VOLUME_IDENTITY_UNREADABLE') from None
-    if info.get('MountPoint') != str(volume) or info.get('FilesystemType') != 'apfs' \
-            or digest != MAC_FORMAL_VOLUME_UUID_SHA256:
-        raise ValueError('TRUSTED_VOLUME_MISMATCH')
-    return mounted.st_dev
+        raise ValueError(unreadable) from None
+    if info.get('MountPoint') != str(mount) or info.get('FilesystemType') != 'apfs':
+        return None
+    return digest
+
+
+def file_mounts(paths):
+    """Mount point actually holding each file, from the system `df -P` (one call per batch)."""
+    mounts = []
+    for start in range(0, len(paths), 64):
+        batch = [str(p) for p in paths[start:start + 64]]
+        try:
+            raw = subprocess.check_output([DF, '-P', *batch], text=True, timeout=30, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            raise ValueError('RELEASE_FILE_VOLUME_UNVERIFIABLE') from None
+        rows = raw.splitlines()[1:]
+        if len(rows) != len(batch):
+            raise ValueError('RELEASE_FILE_VOLUME_UNVERIFIABLE')
+        mounts += [row.split(None, 5)[5] if len(row.split(None, 5)) == 6 else None for row in rows]
+    return mounts
+
+
+def verify_release_on_volume(root, expected, device):
+    """Every release file (anything either start path can execute or load is listed in SUMS):
+    realpath strictly inside the pinned root, a regular file opened without following links,
+    on the verified device, hashed from that same descriptor; then the volume that actually
+    holds each file must be the HA-approved APFS UUID (not only the root's device)."""
+    def checked(rel):
+        relative = Path(rel)
+        if relative.is_absolute() or any(part in ('', '.', '..') for part in rel.split('/')):
+            raise ValueError('RELEASE_PATH_ESCAPES_ROOT')
+        path = root / relative
+        real = Path(os.path.realpath(path))
+        if real != path or real.parts[:len(root.parts)] != root.parts or len(real.parts) <= len(root.parts):
+            raise ValueError('RELEASE_PATH_ESCAPES_ROOT')
+        try:
+            descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        except OSError:
+            raise ValueError('RELEASE_PATH_ESCAPES_ROOT') from None
+        with os.fdopen(descriptor, 'rb') as source:
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError('RELEASE_PATH_ESCAPES_ROOT')
+            if info.st_dev != device:
+                raise ValueError('RELEASE_FILE_VOLUME_MISMATCH')
+            raw = source.read()
+            return path, hashlib.sha256(raw).hexdigest(), (info.st_dev, info.st_ino), raw
+    sums_path, sums_digest, _, sums_raw = checked('SHA256SUMS')
+    if sums_digest != expected:
+        raise ValueError('RELEASE_SUMS_MISMATCH')
+    verified = {}
+    for line in sums_raw.decode().splitlines():   # the same verified bytes, not a second read
+        digest, rel = line.split('  ', 1)
+        path, actual, identity, _ = checked(rel)
+        if actual != digest:
+            raise ValueError('RELEASE_FILE_MISMATCH: ' + rel)
+        verified[rel] = (path, digest, identity)
+    paths = [sums_path, *(row[0] for row in verified.values())]
+    mounts = file_mounts(paths)
+    for mount in set(mounts):
+        if mount is None or mount != str(MAC_FORMAL_VOLUME) \
+                or mount_volume_digest(mount, 'RELEASE_FILE_VOLUME_UNVERIFIABLE') != MAC_FORMAL_VOLUME_UUID_SHA256:
+            raise ValueError('RELEASE_FILE_VOLUME_MISMATCH')
+    return verified
+
+
+def recheck_entry(rel, verified, device):
+    """Immediately before running a release entry: still the verified inode, bytes and volume."""
+    path, digest, identity = verified[rel]
+    if Path(os.path.realpath(path)) != path:
+        raise ValueError('RELEASE_ENTRY_CHANGED')
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except OSError:
+        raise ValueError('RELEASE_ENTRY_CHANGED') from None
+    with os.fdopen(descriptor, 'rb') as source:
+        info = os.fstat(source.fileno())
+        if (info.st_dev, info.st_ino) != identity or info.st_dev != device \
+                or hashlib.sha256(source.read()).hexdigest() != digest:
+            raise ValueError('RELEASE_ENTRY_CHANGED')
+    if file_mounts([path]) != [str(MAC_FORMAL_VOLUME)]:
+        raise ValueError('RELEASE_FILE_VOLUME_MISMATCH')
+    return path
 
 
 def trusted_tree(target, device):
@@ -149,7 +236,7 @@ def trust_gate(root, pins_raw):
     verify_release_location(root)
     if clone.st_ino != pins['clone'] or release.st_ino != pins['release']:
         raise ValueError('TRUSTED_DIRECTORY_PIN_MISMATCH')
-    return pins
+    return pins, device
 
 
 def verify_release_location(root):
@@ -277,7 +364,7 @@ def _publish_once(directory, name, record):
     return created
 
 
-def preflight_stop(root, state, now, code, *, runner=subprocess.run, alert=True):
+def preflight_stop(root, state, now, code, *, runner=subprocess.run, alert=True, verified=None, device=None):
     """One complete, de-identified STOP per slot. The STOP record is published atomically before
     any notification; the notification outcome is a separate atomic record, so an interruption
     leaves `alert=UNKNOWN` (never claimed sent) and the same slot never alerts twice."""
@@ -301,9 +388,19 @@ def preflight_stop(root, state, now, code, *, runner=subprocess.run, alert=True)
                           'notification': known}), file=sys.stderr)
         return None
     coordination = state / 'logs/session-coordination.md'
+    entry = None
     if notify:
-        # Release bytes and the trust gate have passed before this release code is loaded.
-        cycle = runpy.run_path(str(root / DRIVE_CYCLE), run_name='drive_cycle_preflight')
+        # Only a release file verified on the approved volume may be loaded; a failed recheck never
+        # falls through to another branch that would run it.
+        try:
+            entry = recheck_entry(DRIVE_CYCLE, verified, device) if verified is not None else None
+        except ValueError as error:
+            entry, record['entry_refusal'] = None, str(error)
+        if entry is None:
+            _publish_once(directory, key + '.alert.json', {'key': key, 'outcome': 'NOT_SENT_ENTRY_UNVERIFIED',
+                                                            'reason': record.get('entry_refusal', 'RELEASE_NOT_VERIFIED')})
+    if entry is not None:
+        cycle = runpy.run_path(str(entry), run_name='drive_cycle_preflight')
         receipt = cycle['alert_friday_stop'](
             {'status': 'STOPPED', 'slot': 'fri', 'date': date, 'feed_number': feed_number,
              'stage': 'preflight', 'reason': code},
@@ -333,22 +430,29 @@ def run_feed(root, expected, state, pins_raw, *, runner=subprocess.run):
     verify_state_location(state)
     try:
         # Trust first: nothing on the SSD is executed until host, volume and directories pass.
-        pins = trust_gate(root, pins_raw)
+        pins, device = trust_gate(root, pins_raw)
+        verified = verify_release_on_volume(root, expected, device)
     except ValueError as error:
+        # Nothing from the release has run; record the first error without loading release code.
         preflight_stop(root, state, started, str(error), runner=runner, alert=False)
         return 1
-    verify_release(root, expected)
     verify_cutover(state)
     report = config_entry_report()
     if report['status'] != 'OK':
         # Stop immediately; leave a slot-correlated, de-identified STOP for the monitor.
-        preflight_stop(root, state, started, report['status'], runner=runner)
+        preflight_stop(root, state, started, report['status'], runner=runner, verified=verified, device=device)
         return 1
     if not on_schedule(now()):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return 0
+    try:
+        entry = recheck_entry(DRIVE_CYCLE, verified, device)
+    except ValueError as error:
+        preflight_stop(root, state, started, str(error), runner=runner, alert=False)
+        return 1
     os.chdir(root)
-    os.execve(sys.executable, [sys.executable, '-I', str(root/'podcast/tools/drive-cycle.py'),
+    # The interpreter stays the plist-pinned system Python (not on the SSD, not UUID-bound).
+    os.execve(sys.executable, [sys.executable, '-I', str(entry),
                               '--state-root', str(state/'state'), '--run-root', str(state/'runs')],
               {**{key: os.environ[key] for key in (*ENV_KEYS, RUN_MARKER)},
                DIRECTORY_PIN_ENV: f'clone={pins["clone"]}'})
@@ -468,12 +572,12 @@ def probe_launch(root, expected, state, pins_raw):
     """Launch-chain probe up to the reader's verified identity. Not a feed run: no schedule,
     model, network, Drive or write; it does not prove the slot pipeline end to end."""
     verify_state_location(state)
-    pins = trust_gate(root, pins_raw)
-    verify_release(root, expected)
+    pins, device = trust_gate(root, pins_raw)
+    verified = verify_release_on_volume(root, expected, device)
     verify_cutover(state)
     config = verify_config_entry()
     os.environ[DIRECTORY_PIN_ENV] = f'clone={pins["clone"]}'
-    reader = runpy.run_path(str(root / FORMAL_READER), run_name='formal_reader_probe')
+    reader = runpy.run_path(str(recheck_entry(FORMAL_READER, verified, device)), run_name='formal_reader_probe')
     identity, formal = reader['source_context'](True)
     print(json.dumps({'probe': 'launch-chain', 'status': 'VERIFIED_ONLY', 'release_root': str(root),
                       'formal_root': str(formal), 'source_route': identity['kind'],
