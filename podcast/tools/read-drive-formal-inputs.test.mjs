@@ -15,7 +15,11 @@ const row = (path, raw) => ({ path, bytes: raw.length, sha256: sha(raw), base64:
 test('JP-7 Mac collector reads and rechecks the EP78 source without starting the Bridge', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp7-mac-'))
   try {
-    const home = path.join(dir, 'home'), formal = path.join(home, 'app/jcv-podcast/podcast')
+    // TEST-ONLY layer: <tmp>/Volumes/JCV-Projects stands in for the mounted SSD. Only the
+    // reader's fixed constants are rebound after its source and the mount answer injected.
+    const home = path.join(dir, 'home'), volume = path.join(fs.realpathSync(dir), 'Volumes/JCV-Projects')
+    const clone = path.join(volume, 'runtime/jcv-podcast'), formal = path.join(clone, 'podcast')
+    fs.mkdirSync(path.join(clone, '.git/objects/info'), { recursive: true, mode: 0o755 })
     const config = path.join(home, '.config/jcv-podcast/dev-hosts.json')
     const uuid = '01234567-89ab-4cde-8123-456789abcdef'
     const request = { episode: 'auto', slot: 'fri', air_date: '2026-12-04', require_active: true }
@@ -35,13 +39,19 @@ test('JP-7 Mac collector reads and rechecks the EP78 source without starting the
     write(formal, original, value)
     write(formal, 'ep78/cowork/brief.research.json', { episode: 'ep78', air_date: request.air_date,
       slot_type: 'fri', phase: 'research', required_inputs: [row(original, Buffer.from(JSON.stringify(value)))] })
-    let qualified = true, failOnce = false
+    let qualified = true, failOnce = false, mounted = true
     const before = fs.readFileSync(path.join(formal, original))
     const commands = []
     const run = (bin, args, opts) => {
       assert.equal(bin, 'python3')
       assert.deepEqual(args, ['-I', '-'])
       commands.push(bin)
+      const marker = '\nprint(json.dumps(mac_stage('
+      assert.equal(opts.input.split(marker).length, 2)
+      const rebound = opts.input.replace(marker, `
+MAC_FORMAL_VOLUME = Path(${JSON.stringify(volume)})
+MAC_FORMAL_CLONE = Path(${JSON.stringify(clone)})
+MAC_FORMAL_ROOT = Path(${JSON.stringify(formal)})` + marker)
       // Inject OS responses only. All reads, validation and hashes hit the real fixture.
       const osResponses = `
 import errno, os, pathlib, platform, pwd, stat, subprocess, types, urllib.request
@@ -62,11 +72,13 @@ def fixture_open(file, flags, *args, **kwargs):
         raise OSError(errno.EAGAIN, "fixture detail must not enter receipts")
     return native_open(file, flags, *args, **kwargs)
 os.open = fixture_open
+native_ismount = os.path.ismount
+os.path.ismount = lambda p: (${mounted ? 'True' : 'False'} and str(p) == ${JSON.stringify(volume)}) or native_ismount(p)
 def forbidden(*args, **kwargs):
     raise AssertionError("legacy cloud must not be contacted")
 urllib.request.urlopen = forbidden
 `
-      return spawnSync(bin, args, { ...opts, input: osResponses + opts.input })
+      return spawnSync(bin, args, { ...opts, input: osResponses + rebound })
     }
     const target = path.join(dir, 'snapshot.json')
     const collected = collectFormal({ macLocal: true, target, request, run })
@@ -127,6 +139,15 @@ urllib.request.urlopen = forbidden
     qualified = false
     negative('unqualified', request, 'DEVELOPMENT_HOST_REQUIRED', null)
     qualified = true
+    mounted = false
+    negative('unmounted-volume', request, 'FORMAL_MAC_VOLUME_NOT_MOUNTED', null)
+    mounted = true
+    fs.writeFileSync(path.join(clone, '.git/objects/info/alternates'), '/Volumes/JCV-Projects/app/jcv-podcast/.git/objects\n')
+    negative('shared-clone', request, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT', null)
+    fs.unlinkSync(path.join(clone, '.git/objects/info/alternates'))
+    assert.throws(() => buildSession({ ...options, snapshot: { ...snapshot, identity: { ...snapshot.identity,
+      root: path.join(home, 'app/jcv-podcast/podcast') } }, out: path.join(dir, 'old-root-packet') }),
+      /CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED/u)
     fs.unlinkSync(path.join(formal, original))
     const outside = path.join(dir, 'outside.json')
     fs.writeFileSync(outside, '"not a source"')
@@ -160,6 +181,15 @@ test('JP-7 Mac CLI refuses the retired cloud route before executing an operator'
     assert.equal(fs.existsSync(touched), false)
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })
+test('Mac collector refuses output inside the pinned SSD formal clone before any write', { skip: process.platform !== 'darwin' }, () => {
+  const runtime = '/Volumes/JCV-Projects/runtime/jcv-podcast'
+  const existed = fs.existsSync(runtime)
+  const request = { episode: 'auto', slot: 'fri', air_date: '2026-12-11', require_active: true }
+  for (const target of [runtime + '/podcast/snapshot.json', runtime + '.json/../jcv-podcast/out.json'])
+    assert.throws(() => collectFormal({ macLocal: true, target: path.resolve(target), request }), /FORMAL_OUTPUT_INSIDE_RUNTIME/u)
+  assert.equal(fs.existsSync(runtime), existed)
+})
+
 test('JP54 Bridge process diagnostics survive failure without a snapshot or retries', () => {
   for (const failedStage of ['plan', 'batch-1', 'verify']) for (const kind of ['dns', 'login', 'timeout']) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-diagnostic-'))

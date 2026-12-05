@@ -15,11 +15,14 @@ export const FONT_FAMILIES = [
   { name: 'PlexMono / PlexMonoB', fonts: ['IBMPlexMono-Regular.ttf', 'IBMPlexMono-Bold.ttf'], license: 'IBMPlexMono-OFL.txt' },
 ]
 export const MAC_LOCAL_SOURCE = 'mac-local/v1'
+// Same fixed SSD formal clone as formal-reader.py MAC_FORMAL_CLONE/ROOT; no override.
+export const MAC_FORMAL_RUNTIME = '/Volumes/JCV-Projects/runtime/jcv-podcast'
+export const MAC_FORMAL_ROOT = MAC_FORMAL_RUNTIME + '/podcast'
 export function isFormalIdentity(identity, macOnly = false) {
   if (identity?.kind === MAC_LOCAL_SOURCE) {
     return typeof identity.host_uuid_sha256 === 'string' && /^[a-f0-9]{64}$/u.test(identity.host_uuid_sha256)
       && typeof identity.root === 'string' && path.isAbsolute(identity.root)
-      && path.normalize(identity.root) === identity.root && identity.root.endsWith('/app/jcv-podcast/podcast')
+      && path.normalize(identity.root) === identity.root && identity.root.endsWith(MAC_FORMAL_ROOT)
   }
   return !macOnly && identity?.kind === undefined
     && identity?.['instance/name'] === 'jcv-dev' && identity?.['project/project-id'] === 'jcv-dev-joyce-20260605'

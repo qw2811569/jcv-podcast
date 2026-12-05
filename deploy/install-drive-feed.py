@@ -2,7 +2,7 @@
 """Materialize committed feed dependencies; prepare units without installing/enabling them."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, ast, datetime, hashlib, json, os, plistlib, posixpath, re, subprocess, tempfile
+import argparse, ast, datetime, hashlib, json, os, plistlib, posixpath, pwd, re, stat, subprocess, tempfile
 from pathlib import Path
 
 FILES = (
@@ -28,6 +28,27 @@ FILES = (
 MAC_WRAPPER = 'deploy/drive-feed-launchd-wrapper.py'
 CUTOVER_SOURCE = 'jcv-code-dev 已停機；舊 state 備份在 /Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed，不搬'
 TELEGRAM_CHANNEL = 'data/production-notify/telegram-channel.json'
+# The single host configuration entry for the Mac feed (PD-owned, outside every repo).
+# Only its path/owner/mode are checked here; it is never opened, read or hashed.
+MAC_CONFIG_ENTRY = '.config/jcv/portfolio-dashboard/portfolio-runtime.env'
+
+
+def mac_config_entry(home):
+    return home / MAC_CONFIG_ENTRY
+
+
+def check_config_entry(path):
+    """lstat-only: a real 0600 file owned by this uid in a real 0700 directory."""
+    if not path.is_absolute() or any(p.is_symlink() for p in (path, *path.parents)):
+        raise ValueError('MAC_CONFIG_ENTRY_UNSAFE')
+    try:
+        info, parent = path.lstat(), path.parent.lstat()
+    except FileNotFoundError:
+        raise ValueError('MAC_CONFIG_ENTRY_MISSING') from None
+    if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid() \
+            or not stat.S_ISDIR(parent.st_mode) or stat.S_IMODE(parent.st_mode) != 0o700 or parent.st_uid != os.getuid():
+        raise ValueError('MAC_CONFIG_ENTRY_UNSAFE')
+    return 'OK'
 
 def materialize(repository, release_sha, releases_root, unit_output, *, mac=None, telegram_channel=None, dry_run=False):
     if not re.fullmatch('[0-9a-f]{40}', release_sha): raise ValueError('EXACT_RELEASE_SHA_REQUIRED')
@@ -76,6 +97,14 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
     result = {'status':'DRY_RUN' if dry_run else 'PREPARED_ONLY','release_sha':release_sha,'source_root':str(destination),
               'files':len(manifest['files']),'sums_sha256':digest(sums),'unit_output':str(unit_output),'activated':False}
     if mac:
+        if mac['env_file'] != mac_config_entry(mac['home']):
+            raise ValueError('MAC_CONFIG_ENTRY_NOT_CANONICAL')
+        try:
+            result['config_entry'] = check_config_entry(mac['env_file'])
+        except ValueError as error:
+            if not dry_run:
+                raise
+            result['config_entry'] = str(error)
         channel = mac_channel_target(mac['home'], telegram_channel)
         if telegram_channel is None and not channel.is_file():
             result['warning'] = 'MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED: Friday STOP Telegram delivery is disabled'
@@ -176,17 +205,23 @@ def main():
     parser.add_argument('--platform',choices=('systemd','macos'),default='macos' if sys.platform=='darwin' else 'systemd')
     parser.add_argument('--dry-run',action='store_true',help='Print candidates only, without creating files or activating anything')
     parser.add_argument('--workspace-root',type=Path)
-    parser.add_argument('--env-file',type=Path)
+    parser.add_argument('--env-file',type=Path,help='macOS: optional; must equal ~/'+MAC_CONFIG_ENTRY+' (the only accepted entry)')
     parser.add_argument('--telegram-channel-config', type=Path, help='macOS: link an existing Telegram channel JSON; never read its contents here')
     parser.add_argument('--python',type=Path,default=Path('/opt/homebrew/bin/python3'))
     parser.add_argument('--runtime-path',default=f'{Path.home()}/.nvm/versions/node/v24.13.1/bin:{Path.home()}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin')
     args=parser.parse_args()
     mac = None
     if args.platform == 'macos':
-        if not args.workspace_root or not args.env_file:
-            parser.error('macOS requires --workspace-root and --env-file')
-        mac = dict(home=Path.home(), python=args.python, runtime_path=args.runtime_path,
-                   workspace=args.workspace_root, env_file=args.env_file)
+        if not args.workspace_root:
+            parser.error('macOS requires --workspace-root')
+        home = Path.home()
+        if not args.dry_run and home != Path(pwd.getpwuid(os.getuid()).pw_dir):
+            parser.error('macOS install requires HOME to be the account home')
+        env_file = args.env_file or mac_config_entry(home)
+        if env_file != mac_config_entry(home):
+            parser.error('MAC_CONFIG_ENTRY_NOT_CANONICAL: --env-file must be ~/'+MAC_CONFIG_ENTRY)
+        mac = dict(home=home, python=args.python, runtime_path=args.runtime_path,
+                   workspace=args.workspace_root, env_file=env_file)
     elif args.unit_output is None or args.telegram_channel_config is not None:
         parser.error('systemd requires --unit-output and does not accept --telegram-channel-config')
     try:

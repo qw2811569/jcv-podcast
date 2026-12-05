@@ -7,6 +7,12 @@ from pathlib import Path
 IDENTITY = {'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
             'project/project-id': 'jcv-dev-joyce-20260605'}
 ROOT = Path('/home/chenkuichen/app/jcv-podcast/podcast')
+# Mac formal runtime (2026-12-10 SSD cutover candidate). Fixed constants only:
+# no CLI, environment, HOME or config override. The old ~/app root is not
+# accepted by this release; the previous release keeps the old contract.
+MAC_FORMAL_VOLUME = Path('/Volumes/JCV-Projects')
+MAC_FORMAL_CLONE = MAC_FORMAL_VOLUME / 'runtime/jcv-podcast'
+MAC_FORMAL_ROOT = MAC_FORMAL_CLONE / 'podcast'
 EXTENSIONS = {'.json', '.jsonl', '.md', '.csv', '.txt', '.pdf'}
 BATCH_EXTENSIONS = EXTENSIONS | {'.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2'}
 MAC_LOCAL = 'mac-local/v1'
@@ -73,24 +79,60 @@ def require_mac_host(home):
     return uuid.UUID(matches[0])
 
 
+def require_mac_formal_root():
+    """The independent formal clone on the mounted SSD volume, never a dev tree or the old root."""
+    volume, clone, root = MAC_FORMAL_VOLUME, MAC_FORMAL_CLONE, MAC_FORMAL_ROOT
+    if not all(p.is_absolute() for p in (volume, clone, root)) or root.parent != clone \
+            or volume not in clone.parents:
+        raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
+    try:
+        mounted = volume.lstat()
+        if stat.S_ISLNK(mounted.st_mode) or not stat.S_ISDIR(mounted.st_mode) or not os.path.ismount(volume):
+            # An unmounted /Volumes/<name> directory lives on the boot volume;
+            # ismount compares its device with the parent's.
+            raise ValueError('FORMAL_MAC_VOLUME_NOT_MOUNTED')
+        if root.resolve(strict=True) != root:
+            raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
+        chain = [volume, *reversed([p for p in root.parents if volume in p.parents]), root]
+        for directory in chain:
+            info = directory.lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o002:
+                raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
+            if info.st_dev != mounted.st_dev:
+                # A nested mount (or another volume) is not the pinned SSD clone.
+                raise ValueError('FORMAL_MAC_VOLUME_NOT_MOUNTED')
+    except FileNotFoundError:
+        raise ValueError('FORMAL_MAC_ROOT_MISSING') from None
+    # Independent clone: a real .git directory, no gitfile/worktree pointer,
+    # no shared common-dir and no alternates back to another object store.
+    git = clone / '.git'
+    try:
+        info = git.lstat()
+    except FileNotFoundError:
+        raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT') from None
+    if not stat.S_ISDIR(info.st_mode) or info.st_dev != mounted.st_dev:
+        raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+    for pointer in (git / 'commondir', git / 'objects/info/alternates',
+                    git / 'objects/info/http-alternates'):
+        if os.path.lexists(pointer):
+            raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+    objects = git / 'objects'
+    if not objects.is_dir() or objects.is_symlink():
+        raise ValueError('FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+    return root
+
+
 def source_context(mac_local):
     if mac_local:
         if platform.system() != 'Darwin':
             raise ValueError('FORMAL_MAC_ONLY')
-        # No root override, including HOME. Source is the actual launch user's
-        # installed runtime, not the feed release or an SSD development tree.
+        # No root override, including HOME. Source is the pinned independent
+        # formal clone on the SSD, not the feed release or a development tree.
         home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+        if not home.is_absolute():
+            raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
         host = require_mac_host(home)
-        root = home / 'app/jcv-podcast/podcast'
-        try:
-            if not home.is_absolute() or root.resolve(strict=True) != root:
-                raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
-            for directory in (home, home / 'app', root.parent, root):
-                info = directory.lstat()
-                if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o002:
-                    raise ValueError('FORMAL_MAC_ROOT_UNSAFE')
-        except FileNotFoundError:
-            raise ValueError('FORMAL_MAC_ROOT_MISSING') from None
+        root = require_mac_formal_root()
         return {'kind': MAC_LOCAL, 'host_uuid_sha256': hashlib.sha256(host.bytes).hexdigest(),
                 'root': str(root)}, root
     identity = {}

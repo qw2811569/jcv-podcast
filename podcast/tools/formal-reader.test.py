@@ -296,4 +296,92 @@ class AppRawBriefPinsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'SOURCE_REFERENCE_BINDING_MISMATCH'):
                 self.collect(root)
 
+
+class MacFormalRootTest(unittest.TestCase):
+    """TEST-ONLY layer: a tmp tree stands in for /Volumes/JCV-Projects; only the volume
+    mount answer, Darwin and host UUID are injected. Every lstat/realpath runs for real."""
+
+    def tree(self, base):
+        volume = base/'Volumes/JCV-Projects'; clone = volume/'runtime/jcv-podcast'; root = clone/'podcast'
+        (clone/'.git/objects/info').mkdir(parents=True); root.mkdir()
+        for p in (volume, volume/'runtime', clone, root): p.chmod(0o755)
+        (root/'episode-registry.json').write_text('{}')
+        return volume, clone, root
+
+    def context(self, volume, clone, root, mounted=True):
+        native = m.os.path.ismount
+        with patch.object(m, 'MAC_FORMAL_VOLUME', volume), patch.object(m, 'MAC_FORMAL_CLONE', clone), \
+                patch.object(m, 'MAC_FORMAL_ROOT', root), patch.object(m.platform, 'system', lambda: 'Darwin'), \
+                patch.object(m, 'require_mac_host', lambda home: m.uuid.UUID(int=1)), \
+                patch.object(m.os.path, 'ismount', lambda p: (mounted and Path(p) == volume) or native(p)), \
+                patch.object(m.urllib.request, 'urlopen', side_effect=AssertionError('no cloud identity')):
+            return m.source_context(True)
+
+    def test_fixed_ssd_root_and_no_override(self):
+        self.assertEqual(m.MAC_FORMAL_ROOT, Path('/Volumes/JCV-Projects/runtime/jcv-podcast/podcast'))
+        self.assertEqual(m.MAC_FORMAL_CLONE, m.MAC_FORMAL_ROOT.parent)
+        source = (Path(__file__).parent/'lib/drive-session/formal-reader.py').read_text()
+        self.assertNotIn("home / 'app/jcv-podcast/podcast'", source)
+        self.assertNotIn('environ', source.split('def require_mac_formal_root', 1)[1].split('def open_original', 1)[0])
+
+    def test_independent_clone_on_mounted_volume_is_the_only_positive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            volume, clone, root = self.tree(Path(tmp).resolve())
+            identity, got = self.context(volume, clone, root)
+            self.assertEqual(got, root)
+            self.assertEqual(identity['kind'], m.MAC_LOCAL)
+            self.assertEqual(identity['root'], str(root))
+
+    def test_negative_matrix(self):
+        def case(label, mutate, code, mounted=True):
+            with self.subTest(label), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp).resolve(); volume, clone, root = self.tree(base)
+                mutate(base, volume, clone, root)
+                with self.assertRaisesRegex(ValueError, '^' + code + '$'):
+                    self.context(volume, clone, root, mounted)
+        case('volume not mounted', lambda *a: None, 'FORMAL_MAC_VOLUME_NOT_MOUNTED', mounted=False)
+        case('runtime missing', lambda b, v, c, r: __import__('shutil').rmtree(c), 'FORMAL_MAC_ROOT_MISSING')
+        def linked(b, v, c, r):
+            real = b/'elsewhere'; c.rename(real); c.symlink_to(real)
+        case('symlinked clone', linked, 'FORMAL_MAC_ROOT_UNSAFE')
+        def linked_volume(b, v, c, r):
+            real = b/'other-volume'; v.rename(real); v.symlink_to(real)
+        case('symlinked volume', linked_volume, 'FORMAL_MAC_VOLUME_NOT_MOUNTED')
+        case('world-writable runtime', lambda b, v, c, r: (v/'runtime').chmod(0o777), 'FORMAL_MAC_ROOT_UNSAFE')
+        case('root is a file', lambda b, v, c, r: (__import__('shutil').rmtree(r), r.write_text('x')), 'FORMAL_MAC_ROOT_UNSAFE')
+        case('no .git', lambda b, v, c, r: __import__('shutil').rmtree(c/'.git'), 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+        def gitfile(b, v, c, r):
+            __import__('shutil').rmtree(c/'.git'); (c/'.git').write_text('gitdir: /Volumes/JCV-Projects/app/jcv-podcast/.git/worktrees/x\n')
+        case('worktree gitfile', gitfile, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+        def gitlink(b, v, c, r):
+            dev = b/'dev.git'; (c/'.git').rename(dev); (c/'.git').symlink_to(dev)
+        case('.git symlink to dev', gitlink, 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+        case('commondir', lambda b, v, c, r: (c/'.git/commondir').write_text('../dev\n'), 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+        case('alternates', lambda b, v, c, r: (c/'.git/objects/info/alternates').write_text('/Volumes/JCV-Projects/app/jcv-podcast/.git/objects\n'), 'FORMAL_MAC_CLONE_NOT_INDEPENDENT')
+
+    def test_owner_mismatch_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            volume, clone, root = self.tree(Path(tmp).resolve())
+            with patch.object(m.os, 'getuid', lambda: m.os.geteuid() + 4242), \
+                    patch.object(m.pwd, 'getpwuid', lambda uid: type('P', (), {'pw_dir': tmp})()):
+                with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_ROOT_UNSAFE$'):
+                    self.context(volume, clone, root)
+
+    def test_old_home_root_and_dev_checkout_are_never_selected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve(); volume = base/'Volumes/JCV-Projects'
+            old = base/'home/app/jcv-podcast/podcast'; dev = volume/'app/jcv-podcast/podcast'
+            for p in (old, dev): (p.parent/'.git/objects').mkdir(parents=True); p.mkdir()
+            with patch.object(m.pwd, 'getpwuid', lambda uid: type('P', (), {'pw_dir': str(base/'home')})()):
+                with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_ROOT_MISSING$'):
+                    self.context(volume, volume/'runtime/jcv-podcast', volume/'runtime/jcv-podcast/podcast')
+
+    def test_linux_branch_still_requires_cloud_identity(self):
+        with patch.object(m.urllib.request, 'urlopen', side_effect=OSError('no network in test')):
+            with self.assertRaises(OSError):
+                m.source_context(False)
+        with patch.object(m.platform, 'system', lambda: 'Linux'):
+            with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_ONLY$'):
+                m.source_context(True)
+
 if __name__ == '__main__': unittest.main()

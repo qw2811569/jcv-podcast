@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { planCardMaterials, buildCardMaterials, FONT_FAMILIES } from './card-materials.mjs'
+import { planCardMaterials, buildCardMaterials, FONT_FAMILIES, isFormalIdentity, MAC_FORMAL_ROOT, MAC_FORMAL_RUNTIME } from './card-materials.mjs'
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 function add(s, name, value) {
   const raw = Buffer.isBuffer(value) ? value : Buffer.from(typeof value === 'string' ? value : JSON.stringify(value))
@@ -381,4 +381,16 @@ test('G15: app raw packet carries independent completion pins; altered raw bytes
   add(s, 'ep68/biaotai-raw-scan.json', raw)
   s.files = s.files.filter(r => r.path !== 'ep68/biaotai-raw-scan.complete.json')
   assert.ok(planCardMaterials({ snapshot: s }).gaps.some(g => g.includes('biaotai-raw-scan.complete.json')))
+})
+
+test('Mac formal identity binds only the pinned SSD clone root, never the old or dev root', () => {
+  assert.equal(MAC_FORMAL_RUNTIME, '/Volumes/JCV-Projects/runtime/jcv-podcast')
+  assert.equal(MAC_FORMAL_ROOT, MAC_FORMAL_RUNTIME + '/podcast')
+  const identity = root => ({ kind: 'mac-local/v1', host_uuid_sha256: 'a'.repeat(64), root })
+  assert.equal(isFormalIdentity(identity(MAC_FORMAL_ROOT), true), true)
+  for (const root of ['/Users/chenkuichen/app/jcv-podcast/podcast', '/Volumes/JCV-Projects/app/jcv-podcast/podcast',
+    MAC_FORMAL_RUNTIME, MAC_FORMAL_ROOT + '/', MAC_FORMAL_ROOT + '/../podcast', 'Volumes/JCV-Projects/runtime/jcv-podcast/podcast',
+    '/Volumes/JCV-Projects/runtime/jcv-podcast/podcast-old'])
+    assert.equal(isFormalIdentity(identity(root), true), false, root)
+  assert.equal(isFormalIdentity({ ...identity(MAC_FORMAL_ROOT), host_uuid_sha256: 'x' }, true), false)
 })

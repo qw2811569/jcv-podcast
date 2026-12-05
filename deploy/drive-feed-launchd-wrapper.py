@@ -7,7 +7,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pwd
 import re
+import runpy
+import stat
 import signal
 import subprocess
 import sys
@@ -17,6 +20,9 @@ SCHEDULE = ((2, 15, 35), (4, 15, 35), (4, 18, 40))  # Python weekdays
 MAX_SECONDS = 22500
 ENV_KEYS = ('HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS')
 RUN_MARKER = 'JCV_DRIVE_FEED_RUN_ID'
+# The single PD-owned host configuration entry; checked by lstat only, never opened.
+CONFIG_ENTRY = '.config/jcv/portfolio-dashboard/portfolio-runtime.env'
+FORMAL_READER = 'podcast/tools/lib/drive-session/formal-reader.py'
 
 
 def on_schedule(now):
@@ -40,6 +46,25 @@ def verify_release(root, expected):
             raise ValueError('RELEASE_FILE_MISMATCH: ' + rel)
 
 
+def verify_config_entry(env=None):
+    env = os.environ if env is None else env
+    home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+    expected = home / CONFIG_ENTRY
+    if not home.is_absolute() or env.get('HOME') != str(home):
+        raise ValueError('MAC_HOME_MISMATCH')
+    if env.get('PODCAST_ENV_FILE') != str(expected):
+        raise ValueError('MAC_CONFIG_ENTRY_NOT_CANONICAL')
+    if any(p.is_symlink() for p in (expected, *expected.parents)):
+        raise ValueError('MAC_CONFIG_ENTRY_UNSAFE')
+    try:
+        info, parent = expected.lstat(), expected.parent.lstat()
+    except FileNotFoundError:
+        raise ValueError('MAC_CONFIG_ENTRY_MISSING') from None
+    if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid() \
+            or not stat.S_ISDIR(parent.st_mode) or stat.S_IMODE(parent.st_mode) != 0o700 or parent.st_uid != os.getuid():
+        raise ValueError('MAC_CONFIG_ENTRY_UNSAFE')
+
+
 def verify_cutover(state):
     marker, ledger, runs = (state/name for name in ('cutover.json', 'state', 'runs'))
     if any(p.is_symlink() for p in (state, *state.parents, marker, ledger, runs)) or not marker.is_file():
@@ -60,6 +85,7 @@ def run_feed(root, expected, state):
     if not on_schedule(now()):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return 0
+    verify_config_entry()
     verify_release(root, expected)
     verify_cutover(state)
     if not on_schedule(now()):
@@ -174,13 +200,29 @@ def supervise(work, deadline):
                 os.waitpid(child, 0)
 
 
-def main(root, expected, state):
+def verify_only(root, expected, state):
+    """Side-effect-free probe under the job identity: no schedule, model, network or write."""
+    verify_config_entry()
+    verify_release(root, expected)
+    verify_cutover(state)
+    reader = runpy.run_path(str(root / FORMAL_READER), run_name='formal_reader_probe')
+    identity, formal = reader['source_context'](True)
+    print(json.dumps({'status': 'VERIFIED_ONLY', 'release_root': str(root), 'formal_root': str(formal),
+                      'source_route': identity['kind'], 'config_entry': 'OK', 'writes': 0, 'models': 0}))
+    return 0
+
+
+def main(root, expected, state, mode=None):
     os.umask(0o077)
+    if mode == '--verify-only':
+        return verify_only(root, expected, state)
+    if mode is not None:
+        raise ValueError('UNKNOWN_WRAPPER_MODE')
     return supervise(lambda: run_feed(root, expected, state), STARTED + MAX_SECONDS)
 
 
 if __name__ == '__main__':
     try:
-        sys.exit(main(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])))
+        sys.exit(main(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), *sys.argv[4:5]))
     except (ValueError, OSError, KeyError) as error:
         sys.exit('STOPPED: ' + str(error))

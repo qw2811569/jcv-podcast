@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { redactBridgeDiagnostic } from './lib/drive-session/bridge-local-config.mjs'
-import { isFormalIdentity, MAC_LOCAL_SOURCE } from './lib/drive-session/card-materials.mjs'
+import { isFormalIdentity, MAC_LOCAL_SOURCE, MAC_FORMAL_RUNTIME } from './lib/drive-session/card-materials.mjs'
 
 export const CHUNK_BYTES = 2 * 1024 * 1024
 export const BATCH_BYTES = 12 * 1024 * 1024
@@ -64,15 +64,18 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
   if (bridgeExec && run === spawnSync && process.platform === 'darwin') throw Error('LEGACY_CLOUD_FEED_DISABLED_ON_MAC')
   if (macLocal && run === spawnSync) {
     if (process.platform !== 'darwin') throw Error('FORMAL_MAC_ONLY')
-    const runtime = path.join(os.userInfo().homedir, 'app/jcv-podcast')
     const physical = value => {
       let parent = value
       while (!fs.existsSync(parent)) parent = path.dirname(parent)
       return path.resolve(fs.realpathSync(parent), path.relative(parent, value))
     }
     const out = physical(path.resolve(target))
-    const root = physical(runtime)
-    if (out === root || out.startsWith(root + path.sep)) throw Error('FORMAL_OUTPUT_INSIDE_RUNTIME')
+    // The pinned SSD formal clone is the input tree. The retired ~/app clone is
+    // also refused as an output location while it still exists before retirement.
+    for (const runtime of [MAC_FORMAL_RUNTIME, path.join(os.userInfo().homedir, 'app/jcv-podcast')]) {
+      const root = physical(runtime)
+      if (out === root || out.startsWith(root + path.sep)) throw Error('FORMAL_OUTPUT_INSIDE_RUNTIME')
+    }
   }
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > COLLECTION_TIMEOUT_MS) throw Error('INVALID_COLLECTION_TIMEOUT')
   if (!target.endsWith('.json')) throw Error('OUTPUT_MUST_END_JSON')
