@@ -2112,4 +2112,85 @@ class Issue208MutationReceipt(unittest.TestCase):
                 self.assertEqual(lock.stat().st_ino, inode)
                 self.assertEqual(m.first_feed(state, '2026-11-06')[0], 'ep70')
 
+    # --- #208 R4 (review-r3 #1, #2): offline synthetic fixtures only ---
+    def test_r4_result_level_or_deeper_failure_stops_in_both_count_forms(self):
+        import copy
+        ready, receipt, trace = self.build()
+        writes = [i for i, e in enumerate(trace['events']) if e['tool'] in m.MUTATION_TOOLS]
+        by_tool = {}
+        for i in writes: by_tool.setdefault(trace['events'][i]['tool'].rsplit('.', 1)[1], i)
+        by_tool['packet'] = writes[-1]
+        def result_error(e): e['result']['error'] = {'code': 403, 'message': 'synthetic quota'}
+        def result_success_false(e): e['result']['success'] = False
+        def deep_success_false(e):
+            sc = e['result']['structuredContent']
+            sc['structuredContent'] = {'id': sc['id'], 'success': True, 'structuredContent': {'success': False}}
+        def deep_error(e):
+            sc = e['result']['structuredContent']
+            sc['structuredContent'] = {'id': sc['id'], 'structuredContent': {'error': 'partial'}}
+        def deep_other_id(e):
+            sc = e['result']['structuredContent']
+            sc['structuredContent'] = {'structuredContent': {'id': 'other-synthetic-id'}}
+        for tool, at in sorted(by_tool.items()):
+            for change in (result_error, result_success_false, deep_success_false, deep_error, deep_other_id):
+                with self.subTest(tool=tool, change=change.__name__):
+                    bad = copy.deepcopy(trace); change(bad['events'][at])
+                    detail = copy.deepcopy(receipt)
+                    detail['external_mutations'][writes.index(at)]['result'] = copy.deepcopy(bad['events'][at]['result'])
+                    for form in (self.as_integer(copy.deepcopy(receipt)), detail):
+                        with self.assertRaisesRegex(ValueError, 'EVENT_MUTATION_REPLY_UNVERIFIED|EXTERNAL_MUTATION_DETAIL_UNVERIFIED'):
+                            m.verify_upload_receipt(ready, self.write(form, bad))
+        # Consistent replies (incl. a deeper layer that agrees) stay DONE.
+        good = copy.deepcopy(trace)
+        for at in writes:
+            sc = good['events'][at]['result']['structuredContent']
+            sc['structuredContent'] = {'id': sc['id'], 'success': True, 'structuredContent': {'id': sc['id'], 'success': True}}
+        self.assertEqual(m.verify_upload_receipt(ready, self.write(self.as_integer(copy.deepcopy(receipt)), good))['status'], 'DONE')
+
+    def test_r4_controller_stops_on_result_level_failure_without_resend(self):
+        original = fake_uploader_writes_receipt
+        def failed_packet(helper, brief_path):
+            import re
+            receipt = original(helper, brief_path)
+            trace_path = Path(receipt['event_log_path']); trace = json.loads(trace_path.read_bytes())
+            at = max(i for i, e in enumerate(trace['events']) if e['tool'] == 'google_drive.update_file')
+            trace['events'][at]['result']['error'] = {'code': 409, 'message': 'synthetic conflict'}
+            receipt['external_mutations'][-1]['result'] = trace['events'][at]['result']
+            helper.change_trace(receipt, trace)
+            Path(re.search(r'收據：`([^`]+)`', Path(brief_path).read_text())[1]).write_text(json.dumps(receipt))
+            return receipt
+        with patch(__name__ + '.fake_uploader_writes_receipt', failed_packet):
+            code, result, calls = self.run_main()
+        self.assertEqual((code, result['status']), (3, 'STOPPED'))
+        self.assertEqual([c for c in calls if c != 'failure_notice'], ['prepare', 'launcher'])
+        state = json.loads((self.root / 'state/2026-11-06-fri-1.json').read_bytes())
+        self.assertEqual(state['upload']['model_attempts'][0]['reason'], 'EVENT_MUTATION_REPLY_UNVERIFIED')
+        self.assertNotIn('external_mutations', state['upload'])
+
+    def test_r4_new_metadata_after_before_raw_voids_it_for_the_write(self):
+        import copy
+        ready, receipt, trace = self.build()
+        legacy = self.as_integer(receipt); legacy['external_mutations'] += 1
+        written, ident, stale_sha = self.method_write(trace, receipt)
+        planned = copy.deepcopy(ready)
+        next(r for r in planned['method_plan']['methods'] if r['file_id'] == ident).update(operation='update', before_sha256=stale_sha)
+        ok = copy.deepcopy(legacy); ok['verified_methods'][0]['before_sha256'] = stale_sha
+        self.assertEqual(m.verify_upload_receipt(planned, self.write(copy.deepcopy(ok), written))['status'], 'DONE')
+        update_at = next(i for i, e in enumerate(written['events']) if e['tool'] == 'google_drive.update_file'
+                         and e['arguments'].get('fileId') == ident)
+        before_meta = written['events'][update_at - 2]
+        self.assertEqual(before_meta['tool'], 'google_drive.get_file_metadata')
+        def moved(meta): meta['result']['structuredContent']['parent_ids'] = [m.INBOX_FOLDER]
+        def resized(meta): meta['result']['structuredContent']['size'] = '999999'
+        same = copy.deepcopy(written); same['events'].insert(update_at, copy.deepcopy(before_meta))
+        # Re-reading identical metadata does not change the proven scope: still DONE.
+        self.assertEqual(m.verify_upload_receipt(planned, self.write(copy.deepcopy(ok), same))['status'], 'DONE')
+        for change in (moved, resized):
+            with self.subTest(change=change.__name__):
+                bad = copy.deepcopy(written)
+                meta = copy.deepcopy(before_meta); change(meta)
+                bad['events'].insert(update_at, meta)  # newer metadata between before raw and write
+                with self.assertRaisesRegex(ValueError, 'EVENT_UPDATE_REQUIRES_UNIQUE_BEFORE_RAW'):
+                    m.verify_upload_receipt(planned, self.write(copy.deepcopy(ok), bad))
+
 if __name__ == '__main__': unittest.main()

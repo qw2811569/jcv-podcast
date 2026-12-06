@@ -335,6 +335,11 @@ def verify_upload_events(ready, delivered, final):
     method_plan = {row['file_id']: row for row in (ready.get('method_plan') or {}).get('methods', [])
                    if row.get('file_id') in expected and expected[row['file_id']]['folder_id'] == METHOD_FOLDER}
     verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
+    # Metadata scope (name, parents, MIME, size) a before raw was checked against; a newer
+    # metadata event that differs voids that before raw for any later write.
+    before_scope = {}
+    def scope_of(meta):
+        return (meta.get('title') or meta.get('name'), meta.get('parent_ids'), meta.get('mime_type'), str(meta.get('size')))
     pending_scans = {}
     # Last complete listing per folder in this trace; unlike `listings` it survives a
     # relist in progress, so a relist may restart just above that proven count.
@@ -404,6 +409,8 @@ def verify_upload_events(ready, delivered, final):
                 verified_folders.add(ident)
             elif ident not in expected:
                 raise ValueError('EVENT_METADATA_OUTSIDE_SCOPE')
+            if ident in before_raw and scope_of(value) != before_scope.get(ident):
+                before_raw.discard(ident)
             metadata[args['fileId']] = value
             verified.discard(args['fileId'])
             pending_readbacks.discard(args['fileId'])
@@ -499,6 +506,7 @@ def verify_upload_events(ready, delivered, final):
             if ident == packet_id and ident not in mutations and final.get('feed_number') == 2 and hashlib.sha256(content).hexdigest() != final.get('previous_feed_packet_sha256'):
                 raise ValueError('SECOND_FEED_IMMEDIATE_BEFORE_PACKET_CHANGED')
             before_raw.add(ident)
+            before_scope[ident] = scope_of(meta)
             if len(content) != row['bytes'] or hashlib.sha256(content).hexdigest() != row['sha256']:
                 # Before raw is preserved for an allowed update, never counted as final readback.
                 if ident not in mutations and (ident == packet_id or row['folder_id'] == '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
@@ -537,11 +545,12 @@ _ABSENT = object()
 
 
 def write_reply_verified(event, ident):
-    """A write counts as returned only if envelope and payload agree on success and identity.
+    """A write counts as returned only if every layer of the reply agrees on success and identity.
 
-    Required: no `error`, `isError` exactly False, structuredContent.id == ident. Any
-    payload layer (including a nested structuredContent) that states success/isError/
-    error/id must not contradict that. Readback never upgrades such a reply.
+    Required: no event `error`, result `isError` exactly False, structuredContent.id ==
+    ident. The result itself and every nested structuredContent layer (any depth) that
+    states success/isError/error/id must not contradict that; a non-object nested layer
+    is ambiguous. Readback never upgrades such a reply.
     """
     result = event.get('result')
     if 'error' in event or not isinstance(result, dict) or result.get('isError') is not False:
@@ -549,14 +558,16 @@ def write_reply_verified(event, ident):
     payload = result.get('structuredContent')
     if not isinstance(payload, dict) or payload.get('id') != ident:
         return False
-    layers = [payload] + ([payload['structuredContent']] if isinstance(payload.get('structuredContent'), dict) else [])
-    if 'structuredContent' in payload and len(layers) == 1:
-        return False
-    for layer in layers:
+    layer, depth = result, 0
+    while True:
         if ('success' in layer and layer['success'] is not True) or ('isError' in layer and layer['isError'] is not False) \
                 or layer.get('error') or ('id' in layer and layer['id'] != ident):
             return False
-    return True
+        if 'structuredContent' not in layer:
+            return True
+        layer, depth = layer['structuredContent'], depth + 1
+        if not isinstance(layer, dict) or depth > 8:
+            return False
 
 
 def receipt_mutation_claim(delivered):
