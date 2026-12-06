@@ -15,8 +15,10 @@ drive-batch-plan.mjs on the uploader's and validator's own modules:
 - the pinned session-packet.json (read by its fixed ID) must name this
   episode in phase writing, and the feed's own state (drive-cycle
   --state-root) must show that the day's latest feed run for this slot is
-  DONE and wrote exactly these packet bytes; a run still uploading, stopped,
-  or for another batch means the handoff is not finished;
+  DONE and wrote exactly these packet bytes, and that a DONE feed run of that
+  day read back this very brief (Drive ID and SHA-256); a run still
+  uploading, stopped, for another batch, or a brief the feed never delivered
+  means the handoff is not finished;
 - anything else, missing, duplicated or different keeps dispatch closed.
 
 The brief is validated only by a vendored validator on the trusted list in
@@ -306,9 +308,11 @@ def check_packet(episode, brief, inbox, fetch):
     return {**out, 'status': 'VERIFIED' if same else 'PACKET_OTHER_BATCH'}
 
 
-def check_handoff(state_root, episode, brief, packet_sha):
+def check_handoff(state_root, episode, brief, packet_sha, brief_row):
     """The feed writes the packet last and records it: the day's newest feed run for this slot must
-    be DONE, for this episode, and must have written exactly the packet bytes Drive now holds."""
+    be DONE, for this episode, and must have written exactly the packet bytes Drive now holds; and
+    one of the day's DONE runs for this episode must have read back this brief by Drive ID and SHA
+    (a second Friday feed carries only new files, so the brief may come from the first)."""
     out = {'feed_state': str(state_root) if state_root is not None else None}
     if state_root is None:
         return {**out, 'status': 'FEED_STATE_NOT_READ'}
@@ -337,6 +341,18 @@ def check_handoff(state_root, episode, brief, packet_sha):
         return {**out, 'status': 'FEED_OTHER_BATCH'}
     if upload.get('packet_id') != PACKET_ID or packet_sha is None or upload.get('packet_raw_sha256') != packet_sha:
         return {**out, 'status': 'FEED_PACKET_MISMATCH'}
+    delivered_by = []
+    for key, run in states.items():
+        done = run.get('upload') if isinstance(run.get('upload'), dict) else {}
+        if run.get('status') != 'DONE' or done.get('status') != 'DONE' or done.get('episode') != episode:
+            continue
+        witnesses = done.get('verified_files') if isinstance(done.get('verified_files'), list) else []
+        if any(isinstance(w, dict) and w.get('drive_id') in brief_row['drive_ids'] and w.get('sha256') == brief_row['sha256']
+               and w.get('readback_sha256') == brief_row['sha256'] for w in witnesses):
+            delivered_by.append(key)
+    out['brief_delivered_by'] = delivered_by
+    if not delivered_by:
+        return {**out, 'status': 'FEED_BRIEF_NOT_DELIVERED'}
     return {**out, 'status': 'VERIFIED'}
 
 
@@ -389,7 +405,8 @@ def evaluate(episode, air_date, brief_path, listings, now, replay, tags=(), fetc
     rows = match(episode, brief['slot_type'], [brief_item] + inputs, inbox, methods, probe, tags, fetch)
     brief_row, input_rows = rows[0], rows[1:]
     packet = check_packet(episode, brief, inbox, fetch_packet)
-    handoff = check_handoff(feed_state, episode, brief, packet.get('sha256') if packet['status'] == 'VERIFIED' else None)
+    handoff = check_handoff(feed_state, episode, brief, packet.get('sha256') if packet['status'] == 'VERIFIED' else None,
+                            brief_row)
     missing = [{k: r[k] for k in ('role', 'path', 'route', 'bytes', 'sha256', 'status')} for r in input_rows
                if r['status'] in ('MISSING', 'METHOD_NOT_LISTED', 'REGISTRY_NOT_READ', 'UNSUPPORTED_ROUTE')]
     conflicts = [{k: r[k] for k in ('role', 'path', 'route', 'bytes', 'sha256', 'status', 'conflicts')}
@@ -542,6 +559,11 @@ def main(argv=None, now=None, run=subprocess.run):
         parser.error('--name-tag, --method-listing and --packet only work with --listing')
     if not replay and not args.feed_state:
         parser.error('--feed-state is required for a live check')
+    out = Path(args.out_dir).resolve()
+    inputs = [args.feed_state, args.podcast_root, args.schema_root or args.podcast_root or OWN_PODCAST_ROOT,
+              args.brief and Path(args.brief).parent]
+    if any(out == q or q in out.parents or out in q.parents for q in (Path(i).resolve() for i in inputs if i)):
+        parser.error('--out-dir must lie outside the feed state, podcast root, schema root and brief folder')
     if not all(NAME_TAG.fullmatch(tag) for tag in args.name_tag):
         parser.error('--name-tag takes four digits')
     episode = args.episode

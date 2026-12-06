@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import contextlib, copy, datetime, hashlib, importlib.util, io, json, os, shutil, subprocess, tempfile, threading, unittest
+import contextlib, copy, datetime, gzip, hashlib, importlib.util, io, json, os, shutil, subprocess, tempfile, threading, unittest
 from pathlib import Path
 from unittest import mock
 spec = importlib.util.spec_from_file_location('drive_batch_receipt', Path(__file__).with_name('drive-batch-receipt.py'))
@@ -12,12 +12,6 @@ NOW = datetime.datetime(2026, 10, 2, 12, 5, tzinfo=datetime.timezone.utc)   # 20
 MINUTE = datetime.timedelta(minutes=1)
 PACKET = (json.dumps({'episode': 'ep60', 'air_date': '2026-10-02', 'slot': 'fri', 'data_as_of': '2026-10-02',
                       'phase': 'writing', 'feed_number': 1}, indent=2) + '\n').encode()
-def feed_done(packet=PACKET, feed=1):
-    return {'status': 'DONE', 'date': '2026-10-02', 'slot': 'fri', 'feed_number': feed,
-            'preparation': {'status': 'READY', 'episode': 'ep60'},
-            'upload': {'status': 'DONE', 'episode': 'ep60', 'packet_id': m.PACKET_ID, 'packet_raw_sha256': sha(packet)}}
-
-
 REMOTES = json.dumps([{'name': 'gdrive', 'type': 'drive', 'source': 'file', 'description': ''}]).encode()
 
 
@@ -45,7 +39,6 @@ class Batch:
         self.files = {}  # inbox name -> bytes, served by `rclone cat`
         self.remotes = REMOTES
         self.feed = self.root / 'feed-state'; self.feed.mkdir()
-        self.set_feed('2026-10-02-fri-1', feed_done())
         self.write_brief()
 
     def write_brief(self):
@@ -63,6 +56,17 @@ class Batch:
                 self.inbox.append(self.row('i%d' % len(self.inbox), item['inbox_name'], ref['bytes'], ref['sha256']))
             elif item['route'] == 'method':
                 self.methods.append(self.row('m%d' % len(self.methods), ref['path'], ref['bytes'], ref['sha256']))
+        self.set_feed('2026-10-02-fri-1', self.feed_done())  # the feed delivered and read back this brief
+
+    def feed_done(self, packet=PACKET, feed=1, brief=True):
+        """A drive-cycle DONE state: the run read back the brief (first feed) and wrote these packet bytes last."""
+        raw = self.brief_path.read_bytes()
+        witness = {'local_path': '/feed/run/brief.research.json', 'bytes': len(raw), 'sha256': sha(raw),
+                   'readback_sha256': sha(raw), 'drive_id': 'brief'}
+        return {'status': 'DONE', 'date': '2026-10-02', 'slot': 'fri', 'feed_number': feed,
+                'preparation': {'status': 'READY', 'episode': 'ep60'},
+                'upload': {'status': 'DONE', 'episode': 'ep60', 'packet_id': m.PACKET_ID, 'packet_raw_sha256': sha(packet),
+                           'verified_files': [witness] if brief else []}}
 
     def set_feed(self, key, state):
         (self.feed / (key + '.json')).write_text(json.dumps(state))
@@ -354,6 +358,16 @@ class BatchReceiptTest(unittest.TestCase):
             self.assertEqual(code, 2); self.assertIn('OUT_DIR_ESCAPE', summary['error'])
             self.assertEqual(list(elsewhere.iterdir()), [])
 
+    def test_out_dir_may_not_overlap_the_feed_state_or_the_podcast_root(self):
+        before = sorted(p.name for p in self.b.feed.iterdir())
+        for out in (self.b.feed, self.b.feed / 'receipts', self.b.podcast / 'receipts', self.b.root):
+            with self.subTest(str(out)), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                m.main(['--podcast-root', str(self.b.podcast), '--schema-root', str(PODCAST), '--date', '2026-10-02',
+                        '--rclone-remote', 'gdrive:', '--feed-state', str(self.b.feed), '--out-dir', str(out)],
+                       now=NOW, run=self.b.fake_rclone())
+        self.assertEqual(sorted(p.name for p in self.b.feed.iterdir()), before)
+        self.assertFalse((self.b.podcast / 'receipts').exists())
+
     def test_bad_registry_json_is_an_error_not_a_crash(self):
         (self.b.podcast / 'episode-registry.json').write_text(
             '{"episodes": {"ep60": {"air_date": "2026-10-02"}, "ep60": {"air_date": "2026-10-09"}}}')
@@ -439,12 +453,18 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(set(trusted), set(commits))
         for digest, commit in commits.items():
             with self.subTest(commit):
-                blob = subprocess.run(['git', '-C', str(PODCAST), 'show', commit + ':podcast/tools/vendor/cowork-brief-validator.mjs'],
-                                      capture_output=True)
-                # Not skipped: a listed validator whose commit cannot be read is unverifiable and must fail CI.
-                self.assertEqual(blob.returncode, 0, 'commit %s not readable: keep its ref or drop the entry' % commit)
-                self.assertEqual(sha(blob.stdout), digest)
-                self.assertIn(('SCHEMA_SHA256 = "%s"' % trusted[digest]).encode(), blob.stdout)
+                # Never skipped. An ancestor of this branch is read from Git; any other commit keeps its exact bytes
+                # as a fixture, so the check cannot vanish with a deleted branch.
+                fixture = PODCAST / 'tools/fixtures/trusted-validators' / (commit + '-cowork-brief-validator.mjs.gz')
+                ancestor = subprocess.run(['git', '-C', str(PODCAST), 'merge-base', '--is-ancestor', commit, 'HEAD']).returncode == 0
+                if ancestor:
+                    blob = subprocess.run(['git', '-C', str(PODCAST), 'show', commit + ':podcast/tools/vendor/cowork-brief-validator.mjs'],
+                                          capture_output=True, check=True).stdout
+                else:
+                    self.assertTrue(fixture.is_file(), 'commit %s is not an ancestor: keep its bytes at %s' % (commit, fixture))
+                    blob = gzip.decompress(fixture.read_bytes())
+                self.assertEqual(sha(blob), digest)
+                self.assertIn(('SCHEMA_SHA256 = "%s"' % trusted[digest]).encode(), blob)
 
     def test_only_a_drive_type_remote_may_list(self):
         for kind in ('alias', 'union', 'crypt'):
@@ -541,18 +561,27 @@ class BatchReceiptTest(unittest.TestCase):
             self.assertEqual(receipt['dispatch']['reason'], 'PACKET_NOT_HANDED_OFF')
         with self.subTest('it finished and rewrote the packet: Drive must hold those bytes'):
             second = PACKET.replace(b'"feed_number": 1', b'"feed_number": 2')
-            self.b.set_feed('2026-10-02-fri-2', feed_done(second, feed=2))
+            self.b.set_feed('2026-10-02-fri-2', self.b.feed_done(second, feed=2, brief=False))  # new files only
             code, _, receipt = run()
             self.assertEqual((code, receipt['handoff']['status']), (3, 'FEED_PACKET_MISMATCH'))
             self.b.files[m.PACKET_NAME] = second
             next(r for r in self.b.inbox if r['Name'] == m.PACKET_NAME).update(Size=len(second), Hashes={'sha256': sha(second)})
             code, _, receipt = run()
-            self.assertEqual((code, receipt['handoff']['status']), (0, 'VERIFIED'))
+            self.assertEqual((code, receipt['handoff']['status'], receipt['handoff']['brief_delivered_by']),
+                             (0, 'VERIFIED', ['2026-10-02-fri-1']))
+        with self.subTest('a brief the feed never delivered is not handed off'):
+            self.fresh()
+            delivered = (self.b.feed / '2026-10-02-fri-1.json').read_text()
+            self.b.brief['task']['goal'] = 'another brief for the same day'; self.b.write_brief()
+            (self.b.feed / '2026-10-02-fri-1.json').write_text(delivered)
+            code, _, receipt = self.b.live()
+            self.assertEqual((code, receipt['handoff']['status']), (3, 'FEED_BRIEF_NOT_DELIVERED'))
         cases = {
             'no feed run recorded': (lambda: (self.b.feed / '2026-10-02-fri-1.json').unlink(), 'FEED_STATE_MISSING'),
-            'the run stopped': (lambda: self.b.set_feed('2026-10-02-fri-1', dict(feed_done(), status='STOPPED')), 'FEED_NOT_DONE'),
-            'a run for another episode': (lambda: self.b.set_feed('2026-10-02-fri-1', {**feed_done(), 'upload': {
-                **feed_done()['upload'], 'episode': 'ep61'}}), 'FEED_OTHER_BATCH'),
+            'the run stopped': (lambda: self.b.set_feed('2026-10-02-fri-1', dict(self.b.feed_done(), status='STOPPED')),
+                                'FEED_NOT_DONE'),
+            'a run for another episode': (lambda: self.b.set_feed('2026-10-02-fri-1', {**self.b.feed_done(), 'upload': {
+                **self.b.feed_done()['upload'], 'episode': 'ep61'}}), 'FEED_OTHER_BATCH'),
         }
         for label, (mutate, status) in cases.items():
             with self.subTest(label):
