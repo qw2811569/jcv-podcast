@@ -12,6 +12,12 @@ NOW = datetime.datetime(2026, 10, 2, 12, 5, tzinfo=datetime.timezone.utc)   # 20
 MINUTE = datetime.timedelta(minutes=1)
 PACKET = (json.dumps({'episode': 'ep60', 'air_date': '2026-10-02', 'slot': 'fri', 'data_as_of': '2026-10-02',
                       'phase': 'writing', 'feed_number': 1}, indent=2) + '\n').encode()
+def feed_done(packet=PACKET, feed=1):
+    return {'status': 'DONE', 'date': '2026-10-02', 'slot': 'fri', 'feed_number': feed,
+            'preparation': {'status': 'READY', 'episode': 'ep60'},
+            'upload': {'status': 'DONE', 'episode': 'ep60', 'packet_id': m.PACKET_ID, 'packet_raw_sha256': sha(packet)}}
+
+
 REMOTES = json.dumps([{'name': 'gdrive', 'type': 'drive', 'source': 'file', 'description': ''}]).encode()
 
 
@@ -38,6 +44,8 @@ class Batch:
         self.out = self.root / 'receipts'
         self.files = {}  # inbox name -> bytes, served by `rclone cat`
         self.remotes = REMOTES
+        self.feed = self.root / 'feed-state'; self.feed.mkdir()
+        self.set_feed('2026-10-02-fri-1', feed_done())
         self.write_brief()
 
     def write_brief(self):
@@ -55,6 +63,9 @@ class Batch:
                 self.inbox.append(self.row('i%d' % len(self.inbox), item['inbox_name'], ref['bytes'], ref['sha256']))
             elif item['route'] == 'method':
                 self.methods.append(self.row('m%d' % len(self.methods), ref['path'], ref['bytes'], ref['sha256']))
+
+    def set_feed(self, key, state):
+        (self.feed / (key + '.json')).write_text(json.dumps(state))
 
     def ref(self, path): return next(r for r in self.brief['required_inputs'] if r['path'] == path)
     def item(self, path): return next(i for i in self.plan['items'] if i['path'] == path)
@@ -100,11 +111,12 @@ class Batch:
 
     def live(self, *extra, now=NOW, run=None):
         return self.main(['--podcast-root', str(self.podcast), '--schema-root', str(PODCAST), '--date', '2026-10-02',
-                          '--rclone-remote', 'gdrive:', '--out-dir', str(self.out)] + list(extra), now=now, run=run)
+                          '--rclone-remote', 'gdrive:', '--feed-state', str(self.feed), '--out-dir', str(self.out)]
+                         + list(extra), now=now, run=run)
 
     def replay(self, *extra, now=NOW, methods=True, packet=True):
         args = ['--brief', str(self.brief_path), '--episode', 'ep60', '--date', '2026-10-02', '--schema-root', str(PODCAST),
-                '--listing', self.save(self.inbox, 'inbox'), '--out-dir', str(self.out)]
+                '--listing', self.save(self.inbox, 'inbox'), '--feed-state', str(self.feed), '--out-dir', str(self.out)]
         if methods: args += ['--method-listing', self.save(self.methods, 'methods')]
         if packet:
             path = self.root / 'packet.json'; path.write_bytes(self.files[m.PACKET_NAME]); args += ['--packet', str(path)]
@@ -245,11 +257,15 @@ class BatchReceiptTest(unittest.TestCase):
              calls[-1][5], '-q']])
         self.assertTrue(calls[-1][5].endswith('/'))  # the packet is read by its fixed ID into a private folder
         for extra in (['--folder-id', '1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'], ['--name-tag', '2131'], ['--method-listing', 'x'],
-                      ['--packet', 'x']):
+                      ['--packet', 'x'], ['--method-listing', ''], ['--packet', '']):
             with self.subTest(extra), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
-                m.main(['--podcast-root', str(self.b.podcast), '--rclone-remote', 'gdrive:', '--out-dir', str(self.b.out)] + extra, now=NOW)
-        code, _, receipt = self.b.main(['--podcast-root', str(self.b.podcast), '--schema-root', str(PODCAST),
-                                        '--date', '2026-10-02', '--rclone-remote', 'gdrive:/elsewhere', '--out-dir', str(self.b.out)])
+                m.main(['--podcast-root', str(self.b.podcast), '--rclone-remote', 'gdrive:', '--feed-state', str(self.b.feed),
+                        '--out-dir', str(self.b.out)] + extra, now=NOW)
+        with self.subTest('live without the feed state'), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            m.main(['--podcast-root', str(self.b.podcast), '--rclone-remote', 'gdrive:', '--out-dir', str(self.b.out)], now=NOW)
+        code, _, receipt = self.b.main(['--podcast-root', str(self.b.podcast), '--schema-root', str(PODCAST), '--date', '2026-10-02',
+                                        '--rclone-remote', 'gdrive:/elsewhere', '--feed-state', str(self.b.feed),
+                                        '--out-dir', str(self.b.out)])
         self.assertEqual(code, 2); self.assertIn('RCLONE_REMOTE_INVALID', receipt['error'])
 
     def test_listing_failure_leaves_error_receipt_and_closed_dispatch(self):
@@ -262,7 +278,7 @@ class BatchReceiptTest(unittest.TestCase):
 
     def test_no_episode_on_date_is_not_due_and_writes_nothing(self):
         code, summary, _ = self.b.main(['--podcast-root', str(self.b.podcast), '--date', '2026-10-03',
-                                        '--rclone-remote', 'gdrive:', '--out-dir', str(self.b.out)])
+                                        '--rclone-remote', 'gdrive:', '--feed-state', str(self.b.feed), '--out-dir', str(self.b.out)])
         self.assertEqual((code, summary['status']), (5, 'NOT_DUE'))
         self.assertFalse(self.b.out.exists())
 
@@ -270,7 +286,7 @@ class BatchReceiptTest(unittest.TestCase):
         for date in ('2026-02-31', '2026-13-01', '20261002'):
             with self.subTest(date), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 m.main(['--podcast-root', str(self.b.podcast), '--date', date, '--rclone-remote', 'gdrive:',
-                        '--out-dir', str(self.b.out)], now=NOW)
+                        '--feed-state', str(self.b.feed), '--out-dir', str(self.b.out)], now=NOW)
 
     def test_replay_never_dispatches(self):
         code, summary, receipt = self.b.replay()
@@ -316,7 +332,7 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(code, 2); self.assertRegex(receipt['error'], 'BRIEF_PHASE_NOT_RESEARCH|BRIEF_SCHEMA_INVALID')
         self.fresh()
         args = ['--brief', str(self.b.brief_path), '--episode', 'ep60', '--schema-root', str(PODCAST),
-                '--rclone-remote', 'gdrive:', '--out-dir', str(self.b.out)]
+                '--rclone-remote', 'gdrive:', '--feed-state', str(self.b.feed), '--out-dir', str(self.b.out)]
         self.assertEqual(self.b.main(args)[0], 0)  # no --date: today in Taipei, which is the air date
         code, _, receipt = self.b.main(args, now=NOW + 24 * 60 * MINUTE)
         self.assertEqual(code, 2); self.assertIn('BRIEF_AIR_DATE_MISMATCH', receipt['error'])
@@ -328,7 +344,8 @@ class BatchReceiptTest(unittest.TestCase):
     def test_receipts_cannot_leave_out_dir(self):
         elsewhere = self.b.root / 'elsewhere'
         code, summary, receipt = self.b.main(['--brief', str(self.b.brief_path), '--episode', str(elsewhere),
-                                              '--rclone-remote', 'gdrive:', '--out-dir', str(self.b.out)])
+                                              '--rclone-remote', 'gdrive:', '--feed-state', str(self.b.feed),
+                                              '--out-dir', str(self.b.out)])
         self.assertEqual(code, 2); self.assertIn('EPISODE_INVALID', receipt['error'])
         self.assertEqual(Path(summary['receipt']).parent, self.b.out.resolve() / 'unknown')
         with self.subTest('episode folder is a symlink out'):
@@ -348,7 +365,8 @@ class BatchReceiptTest(unittest.TestCase):
         def go(i):
             try:
                 codes.append(m.main(['--podcast-root', str(self.b.podcast), '--schema-root', str(PODCAST), '--date',
-                                     '2026-10-02', '--rclone-remote', 'gdrive:', '--out-dir', str(self.b.out)],
+                                     '2026-10-02', '--rclone-remote', 'gdrive:', '--feed-state', str(self.b.feed),
+                                     '--out-dir', str(self.b.out)],
                                     now=NOW + i * datetime.timedelta(seconds=1), run=self.b.fake_rclone()))
             except Exception as error:  # pragma: no cover - surfaced below
                 errors.append(error)
@@ -375,6 +393,14 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(Path(summary['receipt']).read_bytes(), m._encode(receipt))
         self.assertEqual(len(synced), 1)  # the receipt's directory entry reaches the disk
 
+    def test_an_existing_receipt_is_never_read_or_replaced(self):
+        code, summary, receipt = self.b.live()
+        first = Path(summary['receipt']); first.write_text('tampered')
+        code2, summary2, _ = self.b.live()  # same check time and inputs
+        self.assertEqual((code, code2), (0, 0))
+        self.assertNotEqual(Path(summary2['receipt']), first)
+        self.assertEqual(first.read_text(), 'tampered')
+
     def test_lone_surrogate_in_a_name_still_writes_a_valid_receipt(self):
         data = m._encode({'name': 'x\ud83d'})
         self.assertEqual(json.loads(data)['name'], 'x\ud83d')
@@ -394,7 +420,8 @@ class BatchReceiptTest(unittest.TestCase):
         (foreign / 'tools/vendor/cowork-brief-validator.mjs').write_text(
             "import fs from 'node:fs'; fs.writeFileSync(%s, 'ran');\n" % json.dumps(str(canary)) + source)
         code, _, receipt = self.b.main(['--podcast-root', str(self.b.podcast), '--schema-root', str(foreign), '--date',
-                                        '2026-10-02', '--rclone-remote', 'gdrive:', '--out-dir', str(self.b.out)])
+                                        '2026-10-02', '--rclone-remote', 'gdrive:', '--feed-state', str(self.b.feed),
+                                        '--out-dir', str(self.b.out)])
         self.assertEqual(code, 2); self.assertIn('VALIDATOR_UNTRUSTED', receipt['error'])
         self.assertFalse(canary.exists())
         node = shutil.which('node')
@@ -414,8 +441,8 @@ class BatchReceiptTest(unittest.TestCase):
             with self.subTest(commit):
                 blob = subprocess.run(['git', '-C', str(PODCAST), 'show', commit + ':podcast/tools/vendor/cowork-brief-validator.mjs'],
                                       capture_output=True)
-                if blob.returncode != 0:
-                    self.skipTest('commit %s not in this clone' % commit)
+                # Not skipped: a listed validator whose commit cannot be read is unverifiable and must fail CI.
+                self.assertEqual(blob.returncode, 0, 'commit %s not readable: keep its ref or drop the entry' % commit)
                 self.assertEqual(sha(blob.stdout), digest)
                 self.assertIn(('SCHEMA_SHA256 = "%s"' % trusted[digest]).encode(), blob.stdout)
 
@@ -479,8 +506,6 @@ class BatchReceiptTest(unittest.TestCase):
             ('two packets', lambda: self.b.inbox.append(dict(packet_row(), ID='second')), 3, 'PACKET_DUPLICATE'),
             ('same episode, not in writing', lambda: set_packet(dict(json.loads(PACKET), phase='published')), 3,
              'PACKET_OTHER_BATCH'),
-            ('a batch file is newer than the packet', lambda: self.b.inbox[5].update(ModTime='2026-10-02T12:00:01Z'), 3,
-             'PACKET_OLDER_THAN_BATCH'),
         ]
         for label, mutate, code_expected, status in cases:
             with self.subTest(label):
@@ -496,18 +521,50 @@ class BatchReceiptTest(unittest.TestCase):
             self.fresh(); set_packet({'episode': 'ep60'})
             code, _, receipt = self.b.live()
             self.assertEqual(code, 2); self.assertIn('PACKET_INVALID', receipt['error'])
-        with self.subTest('a Friday top-up is not handed off until the packet is rewritten after it'):
-            self.fresh()
-            late = self.b.inbox[6]; late['ModTime'] = '2026-10-02T12:40:00Z'  # the second feed brings one more file
-            code, _, receipt = self.b.live()
-            self.assertEqual((code, receipt['packet']['status']), (3, 'PACKET_OLDER_THAN_BATCH'))
-            set_packet(dict(json.loads(PACKET), feed_number=2)); packet_row()['ModTime'] = '2026-10-02T12:41:00Z'
-            code, _, receipt = self.b.live(now=NOW + MINUTE)
-            self.assertEqual((code, receipt['packet']['status']), (0, 'VERIFIED'))
         with self.subTest('a replay without the packet bytes cannot be complete'):
             self.fresh()
             code, _, receipt = self.b.replay(packet=False)
             self.assertEqual((code, receipt['packet']['status']), (3, 'PACKET_NOT_READ'))
+        with self.subTest('an oversized packet is refused before any download'):
+            self.fresh(); packet_row()['Size'] = 8 * 1024 * 1024 + 1
+            calls = []
+            code, _, receipt = self.b.live(run=self.b.fake_rclone(calls))
+            self.assertEqual(code, 2); self.assertIn('PACKET_LISTING_INVALID', receipt['error'])
+            self.assertNotIn('backend', [c[1] for c in calls])
+
+    def test_handoff_is_the_feeds_own_done_record_of_these_packet_bytes(self):
+        def run(): return self.b.live(now=NOW + MINUTE * len(list(self.b.out.glob('ep60/*'))))
+        with self.subTest('the second Friday feed is still uploading'):
+            self.b.set_feed('2026-10-02-fri-2', {'status': 'UPLOAD_INTENT_UNKNOWN', 'date': '2026-10-02', 'slot': 'fri'})
+            code, _, receipt = run()
+            self.assertEqual((code, receipt['handoff']['status'], receipt['handoff']['latest']), (3, 'FEED_NOT_DONE', '2026-10-02-fri-2'))
+            self.assertEqual(receipt['dispatch']['reason'], 'PACKET_NOT_HANDED_OFF')
+        with self.subTest('it finished and rewrote the packet: Drive must hold those bytes'):
+            second = PACKET.replace(b'"feed_number": 1', b'"feed_number": 2')
+            self.b.set_feed('2026-10-02-fri-2', feed_done(second, feed=2))
+            code, _, receipt = run()
+            self.assertEqual((code, receipt['handoff']['status']), (3, 'FEED_PACKET_MISMATCH'))
+            self.b.files[m.PACKET_NAME] = second
+            next(r for r in self.b.inbox if r['Name'] == m.PACKET_NAME).update(Size=len(second), Hashes={'sha256': sha(second)})
+            code, _, receipt = run()
+            self.assertEqual((code, receipt['handoff']['status']), (0, 'VERIFIED'))
+        cases = {
+            'no feed run recorded': (lambda: (self.b.feed / '2026-10-02-fri-1.json').unlink(), 'FEED_STATE_MISSING'),
+            'the run stopped': (lambda: self.b.set_feed('2026-10-02-fri-1', dict(feed_done(), status='STOPPED')), 'FEED_NOT_DONE'),
+            'a run for another episode': (lambda: self.b.set_feed('2026-10-02-fri-1', {**feed_done(), 'upload': {
+                **feed_done()['upload'], 'episode': 'ep61'}}), 'FEED_OTHER_BATCH'),
+        }
+        for label, (mutate, status) in cases.items():
+            with self.subTest(label):
+                self.fresh(); mutate()
+                code, _, receipt = self.b.live()
+                self.assertEqual((code, receipt['handoff']['status']), (3, status))
+        with self.subTest('a replay may omit the feed state but then cannot be complete'):
+            self.fresh()
+            args = ['--brief', str(self.b.brief_path), '--episode', 'ep60', '--date', '2026-10-02', '--schema-root', str(PODCAST),
+                    '--listing', self.b.save(self.b.inbox, 'inbox'), '--out-dir', str(self.b.out)]
+            code, _, receipt = self.b.main(args)
+            self.assertEqual((code, receipt['handoff']['status']), (3, 'FEED_STATE_NOT_READ'))
 
     def test_new_folders_and_the_receipt_reach_the_disk(self):
         real_sync, synced = m._sync_dir, []
