@@ -10,6 +10,9 @@ PODCAST = Path(__file__).resolve().parent.parent
 BRIEF = json.loads((PODCAST / 'ep60/cowork/brief.research.json').read_text())  # a schema-valid Friday brief
 NOW = datetime.datetime(2026, 10, 2, 12, 5, tzinfo=datetime.timezone.utc)   # 20:05 Taipei on its air date
 MINUTE = datetime.timedelta(minutes=1)
+PACKET = (json.dumps({'episode': 'ep60', 'air_date': '2026-10-02', 'slot': 'fri', 'data_as_of': '2026-10-02',
+                      'phase': 'writing', 'feed_number': 1}, indent=2) + '\n').encode()
+REMOTES = json.dumps([{'name': 'gdrive', 'type': 'drive', 'source': 'file', 'description': ''}]).encode()
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -34,6 +37,7 @@ class Batch:
         self.brief_path = self.podcast / 'ep60/cowork/brief.research.json'
         self.out = self.root / 'receipts'
         self.files = {}  # inbox name -> bytes, served by `rclone cat`
+        self.remotes = REMOTES
         self.write_brief()
 
     def write_brief(self):
@@ -42,7 +46,9 @@ class Batch:
         plan = m.contract({'mode': 'plan', 'brief': raw.decode(), 'brief_sha256': sha(raw), 'schema_root': str(PODCAST)})
         assert plan['valid'], plan['errors']
         self.plan = plan
-        self.inbox = [self.row('brief', plan['brief_name'], len(raw), sha(raw))]
+        self.inbox = [self.row('brief', plan['brief_name'], len(raw), sha(raw)),
+                      self.row(m.PACKET_ID, m.PACKET_NAME, len(PACKET), sha(PACKET))]
+        self.files[m.PACKET_NAME] = PACKET
         self.methods = []
         for ref, item in zip(self.brief['required_inputs'], plan['items']):
             if item['route'] == 'inbox':
@@ -67,8 +73,11 @@ class Batch:
 
     def fake_rclone(self, calls=None):
         inbox, methods, files = json.dumps(self.inbox).encode(), json.dumps(self.methods).encode(), dict(self.files)
+        remotes = self.remotes
         def run(command, **kw):
             if calls is not None: calls.append(command)
+            if command[1] == 'listremotes':
+                return subprocess.CompletedProcess(command, 0, remotes, b'')
             remote = command[2]
             if command[1] == 'lsjson':
                 rows = inbox if 'root_folder_id=' + m.INBOX_FOLDER in remote else methods
@@ -89,10 +98,12 @@ class Batch:
         return self.main(['--podcast-root', str(self.podcast), '--schema-root', str(PODCAST), '--date', '2026-10-02',
                           '--rclone-remote', 'gdrive:', '--out-dir', str(self.out)] + list(extra), now=now, run=run)
 
-    def replay(self, *extra, now=NOW, methods=True):
+    def replay(self, *extra, now=NOW, methods=True, packet=True):
         args = ['--brief', str(self.brief_path), '--episode', 'ep60', '--date', '2026-10-02', '--schema-root', str(PODCAST),
                 '--listing', self.save(self.inbox, 'inbox'), '--out-dir', str(self.out)]
         if methods: args += ['--method-listing', self.save(self.methods, 'methods')]
+        if packet:
+            path = self.root / 'packet.json'; path.write_bytes(self.files[m.PACKET_NAME]); args += ['--packet', str(path)]
         return self.main(args + list(extra), now=now)
 
 
@@ -152,7 +163,7 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual((code, receipt['dispatch']['reason'], receipt['brief']['status']), (3, 'BRIEF_NOT_ON_DRIVE', 'MISSING'))
 
     def test_items_are_found_by_upload_name_not_by_content_alone(self):
-        a, b = [r for r in self.b.inbox[1:3]]
+        a, b = [r for r in self.b.inbox[2:4]]
         with self.subTest('swapped names'):
             a_name, b_name = a['Name'], b['Name']
             a['Name'] = a['Path'] = b_name; b['Name'] = b['Path'] = a_name
@@ -160,27 +171,27 @@ class BatchReceiptTest(unittest.TestCase):
             self.assertEqual((code, receipt['dispatch']['reason'], len(receipt['conflicts'])), (3, 'BATCH_CONFLICT', 2))
         self.fresh()
         with self.subTest('right bytes under a foreign name do not count'):
-            row = self.b.inbox[1]; row['Name'] = row['Path'] = 'EP60-copy.json'
+            row = self.b.inbox[2]; row['Name'] = row['Path'] = 'EP60-copy.json'
             code, _, receipt = self.b.live()
             self.assertEqual((code, len(receipt['missing'])), (3, 1))
 
     def test_size_or_sha_difference_is_a_conflict(self):
-        self.b.inbox[1]['Size'] += 1
+        self.b.inbox[2]['Size'] += 1
         self.assertEqual(self.b.live()[0], 3)
-        self.fresh(); self.b.inbox[1]['Hashes'] = {'sha256': sha(b'other')}
+        self.fresh(); self.b.inbox[2]['Hashes'] = {'sha256': sha(b'other')}
         code, _, receipt = self.b.live()
-        self.assertEqual((code, receipt['conflicts'][0]['conflicts'][0]['id']), (3, self.b.inbox[1]['ID']))
+        self.assertEqual((code, receipt['conflicts'][0]['conflicts'][0]['id']), (3, self.b.inbox[2]['ID']))
 
     def test_repeated_upload_name_is_a_conflict_even_with_identical_bytes(self):
-        self.b.inbox.append(dict(self.b.inbox[1], ID='copy'))
+        self.b.inbox.append(dict(self.b.inbox[2], ID='copy'))
         code, _, receipt = self.b.live()
         self.assertEqual((code, receipt['conflicts'][0]['status']), (3, 'DUPLICATE_NAME'))
 
     def test_only_direct_children_with_drive_sha_count_and_shortcuts_are_skipped(self):
-        sub = dict(self.b.inbox[1], Path='card-materials/' + self.b.inbox[1]['Name'])
-        native = dict(self.b.inbox[2]); native.pop('Hashes')
-        shortcut = dict(self.b.inbox[3], ID='target1\tshortcut1')
-        self.b.inbox[1:4] = [sub, native, shortcut]
+        sub = dict(self.b.inbox[2], Path='card-materials/' + self.b.inbox[2]['Name'])
+        native = dict(self.b.inbox[3]); native.pop('Hashes')
+        shortcut = dict(self.b.inbox[4], ID='target1\tshortcut1')
+        self.b.inbox[2:5] = [sub, native, shortcut]
         code, _, receipt = self.b.live()
         self.assertEqual(code, 3)
         self.assertEqual((len(receipt['missing']), len(receipt['conflicts'])), (2, 1))
@@ -198,7 +209,8 @@ class BatchReceiptTest(unittest.TestCase):
         code, _, receipt = self.b.live(run=self.b.fake_rclone(calls))
         self.assertEqual(code, 0)
         self.assertEqual(next(i for i in receipt['items'] if i['path'] == 'episode-registry.json')['status'], 'VERIFIED_FRIDAY_PUBLISH')
-        self.assertEqual([c[1] for c in calls], ['lsjson', 'lsjson', 'cat'])
+        self.assertEqual([c[1] for c in calls], ['listremotes', 'lsjson', 'lsjson', 'cat', 'cat'])
+        self.assertEqual([c[2].rsplit(':', 1)[1] for c in calls[3:]], [name, m.PACKET_NAME])
         with self.subTest('an unrelated registry is a conflict'):
             self.b.files[name] = registry_bytes('cancelled')
             self.b.inbox[-1].update(Size=len(self.b.files[name]), Hashes={'sha256': sha(self.b.files[name])},
@@ -224,9 +236,12 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(self.b.live(run=self.b.fake_rclone(calls))[0], 0)
         options = 'shared_with_me=false,starred_only=false,trashed_only=false,skip_shortcuts=true:'
         self.assertEqual(calls, [
+            ['rclone', 'listremotes', '--json'],
             ['rclone', 'lsjson', 'gdrive,root_folder_id=%s,%s' % (m.INBOX_FOLDER, options), '--files-only', '--hash', '-q'],
-            ['rclone', 'lsjson', 'gdrive,root_folder_id=%s,%s' % (m.METHOD_FOLDER, options), '--files-only', '--hash', '-q']])
-        for extra in (['--folder-id', '1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'], ['--name-tag', '2131'], ['--method-listing', 'x']):
+            ['rclone', 'lsjson', 'gdrive,root_folder_id=%s,%s' % (m.METHOD_FOLDER, options), '--files-only', '--hash', '-q'],
+            ['rclone', 'cat', 'gdrive,root_folder_id=%s,%s%s' % (m.INBOX_FOLDER, options, m.PACKET_NAME), '-q']])
+        for extra in (['--folder-id', '1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'], ['--name-tag', '2131'], ['--method-listing', 'x'],
+                      ['--packet', 'x']):
             with self.subTest(extra), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 m.main(['--podcast-root', str(self.b.podcast), '--rclone-remote', 'gdrive:', '--out-dir', str(self.b.out)] + extra, now=NOW)
         code, _, receipt = self.b.main(['--podcast-root', str(self.b.podcast), '--schema-root', str(PODCAST),
@@ -234,7 +249,9 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(code, 2); self.assertIn('RCLONE_REMOTE_INVALID', receipt['error'])
 
     def test_listing_failure_leaves_error_receipt_and_closed_dispatch(self):
-        def run(command, **kw): return subprocess.CompletedProcess(command, 1, b'', b'403 rateLimitExceeded')
+        def run(command, **kw):
+            if command[1] == 'listremotes': return subprocess.CompletedProcess(command, 0, REMOTES, b'')
+            return subprocess.CompletedProcess(command, 1, b'', b'403 rateLimitExceeded')
         code, _, receipt = self.b.live(run=run)
         self.assertEqual((code, receipt['status'], receipt['dispatch']['eligible']), (2, 'ERROR', False))
         self.assertIn('LISTING_FAILED', receipt['error'])
@@ -260,11 +277,11 @@ class BatchReceiptTest(unittest.TestCase):
                          [Path(summary['receipt']).name])
 
     def test_name_tag_is_replay_only_and_accepts_manual_batches(self):
-        for row in self.b.inbox:
+        for row in self.b.inbox[:1] + self.b.inbox[2:]:
             row['Name'] = row['Path'] = row['Name'].replace('EP60-', 'EP60-2131-', 1)
         self.assertEqual(self.b.replay()[0], 3)
         self.assertEqual(self.b.replay('--name-tag', '2131', now=NOW + MINUTE)[0], 6)
-        self.b.inbox[1]['Name'] = self.b.inbox[1]['Path'] = self.b.inbox[1]['Name'].replace('-2131-', '-2016-', 1)
+        self.b.inbox[2]['Name'] = self.b.inbox[2]['Path'] = self.b.inbox[2]['Name'].replace('-2131-', '-2016-', 1)
         self.assertEqual(self.b.replay('--name-tag', '2131', now=NOW + 2 * MINUTE)[0], 3)
         self.assertEqual(self.b.replay('--name-tag', '2131', '--name-tag', '2016', now=NOW + 3 * MINUTE)[0], 6)
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
@@ -329,9 +346,11 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(code, 2); self.assertIn('REGISTRY_JSON_DUPLICATE_KEY', receipt['error'])
 
     def test_latest_never_moves_back_and_a_stale_complete_is_superseded(self):
-        missing = [r for r in self.b.inbox if r['ID'] != 'i1']
+        missing = [r for r in self.b.inbox if r['ID'] != 'i2']
         later_rows, methods = json.dumps(missing).encode(), json.dumps(self.b.methods).encode()
         def later(command, **kw):
+            if command[1] == 'listremotes': return subprocess.CompletedProcess(command, 0, REMOTES, b'')
+            if command[1] == 'cat': return subprocess.CompletedProcess(command, 0, PACKET, b'')
             rows = later_rows if m.INBOX_FOLDER in command[2] else methods
             return subprocess.CompletedProcess(command, 0, rows, b'')
         self.assertEqual(self.b.live(now=NOW + 5 * MINUTE, run=later)[0], 3)
@@ -381,6 +400,130 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(self.b.live(now=NOW + MINUTE)[2]['batch_key'], key)
         self.b.brief['task']['goal'] = 'new goal'; self.b.write_brief()
         self.assertNotEqual(self.b.live(now=NOW + 2 * MINUTE)[2]['batch_key'], key)
+
+    def test_only_a_trusted_validator_runs_and_from_the_hashed_bytes(self):
+        foreign = self.b.root / 'foreign'
+        (foreign / 'tools/vendor').mkdir(parents=True)
+        canary = self.b.root / 'canary'
+        source = (PODCAST / 'tools/vendor/cowork-brief-validator.mjs').read_text()
+        (foreign / 'tools/vendor/cowork-brief-validator.mjs').write_text(
+            "import fs from 'node:fs'; fs.writeFileSync(%s, 'ran');\n" % json.dumps(str(canary)) + source)
+        code, _, receipt = self.b.main(['--podcast-root', str(self.b.podcast), '--schema-root', str(foreign), '--date',
+                                        '2026-10-02', '--rclone-remote', 'gdrive:', '--out-dir', str(self.b.out)])
+        self.assertEqual(code, 2); self.assertIn('VALIDATOR_UNTRUSTED', receipt['error'])
+        self.assertFalse(canary.exists())
+        node = shutil.which('node')
+        listed = subprocess.run([node, '--input-type=module', '-e',
+                                 'import { TRUSTED_VALIDATORS } from %s; console.log(JSON.stringify([...TRUSTED_VALIDATORS]))'
+                                 % json.dumps((PODCAST / 'tools/drive-batch-plan.mjs').as_uri())],
+                                capture_output=True, check=True, text=True).stdout
+        own = sha((PODCAST / 'tools/vendor/cowork-brief-validator.mjs').read_bytes())
+        self.assertIn([own, sha((PODCAST / 'tools/cowork-brief.schema.json').read_bytes())], json.loads(listed))
+
+    def test_only_a_drive_type_remote_may_list(self):
+        for kind in ('alias', 'union', 'crypt'):
+            with self.subTest(kind):
+                self.b.remotes = json.dumps([{'name': 'gdrive', 'type': kind, 'source': 'file'}]).encode()
+                calls = []
+                code, _, receipt = self.b.live(run=self.b.fake_rclone(calls))
+                self.assertEqual(code, 2); self.assertIn('RCLONE_REMOTE_NOT_DRIVE', receipt['error'])
+                self.assertEqual([c[1] for c in calls], ['listremotes'])
+        self.b.remotes = json.dumps([{'name': 'other', 'type': 'drive'}]).encode()
+        code, _, receipt = self.b.live(now=NOW + MINUTE)
+        self.assertEqual(code, 2); self.assertIn('RCLONE_REMOTE_NOT_DRIVE', receipt['error'])
+
+    def test_friday_registry_successor_under_a_repeated_name_is_a_conflict(self):
+        pinned, published = registry_bytes('in_production'), registry_bytes('published')
+        ref = self.b.ref('episode-registry.json'); ref.update(sha256=sha(pinned), bytes=len(pinned))
+        self.b.write_brief()
+        self.b.inbox.remove(self.b.inbox_row('episode-registry.json'))
+        name = self.b.plan['registry_probe'].replace('0' * 16, sha(published)[:16])
+        self.b.inbox += [Batch.row('reg1', name, len(published), sha(published)),
+                         Batch.row('reg2', name, len(published), sha(published))]
+        self.b.files[name] = published
+        code, _, receipt = self.b.live()
+        self.assertEqual(code, 3)
+        self.assertEqual((receipt['conflicts'][0]['path'], receipt['conflicts'][0]['status']),
+                         ('episode-registry.json', 'DUPLICATE_NAME'))
+
+    def test_brief_the_uploader_would_hold_is_an_error(self):
+        boundary = self.b.ref('tools/episode-types.json')
+        with self.subTest('nothing transportable'):
+            self.b.brief['required_inputs'] = [boundary]
+            self.b.brief_path.write_text(json.dumps(self.b.brief, ensure_ascii=False))
+            code, _, receipt = self.b.live()
+            self.assertEqual(code, 2); self.assertIn('BRIEF_NO_TRANSPORTABLE_INPUTS', receipt['error'])
+        self.fresh()
+        with self.subTest('unsafe path'):
+            self.b.brief['required_inputs'].append(dict(boundary, path='tools/../missing.md'))
+            self.b.brief_path.write_text(json.dumps(self.b.brief, ensure_ascii=False))
+            code, _, receipt = self.b.live()
+            self.assertEqual(code, 2); self.assertIn('UNSAFE_SOURCE_PATH', receipt['error'])
+
+    def test_dispatch_waits_for_the_packet_to_name_this_batch(self):
+        packet_row = lambda: next(r for r in self.b.inbox if r['Name'] == m.PACKET_NAME)
+        def set_packet(value):
+            raw = (json.dumps(value, indent=2) + '\n').encode()
+            self.b.files[m.PACKET_NAME] = raw
+            packet_row().update(Size=len(raw), Hashes={'sha256': sha(raw)})
+        previous = {'episode': 'ep59', 'air_date': '2026-09-30', 'slot': 'wed', 'data_as_of': '2026-09-30', 'phase': 'writing'}
+        cases = [
+            ('missing', lambda: self.b.inbox.remove(packet_row()), 3, 'PACKET_MISSING'),
+            ('still the previous episode', lambda: set_packet(previous), 3, 'PACKET_OTHER_BATCH'),
+            ('another file under the name', lambda: packet_row().update(ID='other'), 3, 'PACKET_ID_MISMATCH'),
+            ('two packets', lambda: self.b.inbox.append(dict(packet_row(), ID='second')), 3, 'PACKET_DUPLICATE'),
+        ]
+        for label, mutate, code_expected, status in cases:
+            with self.subTest(label):
+                self.fresh(); mutate()
+                code, summary, receipt = self.b.live()
+                self.assertEqual((code, receipt['packet']['status'], receipt['dispatch']['reason']),
+                                 (code_expected, status, 'PACKET_NOT_HANDED_OFF'))
+                self.assertIsNone(summary['claim_marker'])
+        with self.subTest('bytes differ from the listing'):
+            self.fresh(); self.b.files[m.PACKET_NAME] = PACKET.replace(b'ep60', b'ep61')
+            code, _, receipt = self.b.live()
+            self.assertEqual(code, 2); self.assertIn('PACKET_DRIFT', receipt['error'])
+        with self.subTest('not a packet'):
+            self.fresh(); set_packet({'episode': 'ep60'})
+            code, _, receipt = self.b.live()
+            self.assertEqual(code, 2); self.assertIn('PACKET_INVALID', receipt['error'])
+        with self.subTest('a replay without the packet bytes cannot be complete'):
+            self.fresh()
+            code, _, receipt = self.b.replay(packet=False)
+            self.assertEqual((code, receipt['packet']['status']), (3, 'PACKET_NOT_READ'))
+
+    def test_new_folders_and_claims_reach_the_disk(self):
+        real_sync, synced = m._sync_dir, []
+        with mock.patch.object(m, '_sync_dir', side_effect=lambda folder: (synced.append(Path(folder)), real_sync(folder))):
+            self.assertEqual(self.b.live()[0], 0)
+        out = self.b.out.resolve()
+        self.assertEqual(synced[:2], [out.parent, out])  # receipts/ into its parent, then ep60/ into receipts/
+        self.fresh()
+        calls = []
+        def flaky(folder):
+            calls.append(folder)
+            if len(calls) == 5: raise OSError(5, 'EIO')  # mkdir x2, receipt, latest, then the claim entry
+            real_sync(folder)
+        with mock.patch.object(m, '_sync_dir', side_effect=flaky):
+            code, summary, _ = self.b.live()
+        self.assertEqual(code, 2); self.assertIn('PUBLISH_FAILED', summary['error'])
+        self.assertEqual(list((self.b.out / 'ep60').glob('complete-*.json')), [])
+        code, summary, _ = self.b.live(now=NOW + MINUTE)
+        self.assertEqual((code, summary['dispatch']['claim']), (0, 'ACQUIRED'))
+
+    def test_a_partial_latest_is_refused_not_trusted(self):
+        (self.b.out / 'ep60').mkdir(parents=True)
+        later = (NOW + datetime.timedelta(days=1)).isoformat()
+        (self.b.out / 'ep60/latest.json').write_text(json.dumps({'schema': m.SCHEMA, 'checked_at_utc': later}))
+        code, summary, _ = self.b.live()
+        self.assertEqual(code, 2); self.assertIn('PUBLISHED_RECEIPT_INVALID', summary['error'])
+        self.assertIsNone(summary['claim_marker'])
+
+    def test_error_summary_keeps_the_air_date(self):
+        self.b.brief.update(output_contract=0); self.b.brief_path.write_text(json.dumps(self.b.brief))
+        code, summary, receipt = self.b.live()
+        self.assertEqual((code, summary['air_date'], receipt['air_date']), (2, '2026-10-02', '2026-10-02'))
 
     def test_contract_reuses_the_uploader_rules(self):
         node = shutil.which('node')
