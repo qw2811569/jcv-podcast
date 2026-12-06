@@ -12,21 +12,22 @@ drive-batch-plan.mjs on the uploader's and validator's own modules:
 - method files must sit exactly once in the pinned method folder by name;
 - boundary inputs (tools/, vendor/, dot paths, Friday sector board) never
   travel through Drive and are listed as not transported;
-- the pinned session-packet.json, which the feed updates last, must already
-  name this episode: until then the handoff is not finished;
+- the pinned session-packet.json (read by its fixed ID) is the feed's last
+  write: it must name this episode in phase writing and be no older than any
+  file of the batch, or the handoff of this feed is not finished;
 - anything else, missing, duplicated or different keeps dispatch closed.
 
 The brief is validated only by a vendored validator on the trusted list in
 drive-batch-plan.mjs, and live listings only go through an rclone remote of
 type drive, so neither the schema root nor the remote can widen what counts.
 
-Only live listings can open dispatch. A complete live batch claims one
-append-once marker per batch_key under a lock; the run that creates it is the
-only one told to dispatch. A saved listing (--listing) is a replay: it leaves
-an immutable receipt and nothing else.
+Every run leaves one immutable receipt and decides nothing from earlier ones.
+Only a live listing can report a batch ready to dispatch, and it does so on
+every live check while the batch stays complete: dispatching it once is the
+caller's job, keyed on batch_key (n8n's Remove Duplicates node). A saved
+listing (--listing) is a replay and never reports ready.
 
-Exit codes: 0 dispatch now (this run claimed the batch), 2 error,
-3 incomplete, 4 complete but already claimed or superseded (do not dispatch),
+Exit codes: 0 complete and handed off (live), 2 error, 3 incomplete,
 5 no episode due on the date, 6 replay complete (never dispatch).
 `rclone` only lists and reads; the one local side effect it may have is
 refreshing the remote's OAuth token in rclone's own config.
@@ -37,13 +38,13 @@ import argparse
 import base64
 import contextlib
 import datetime
-import fcntl
 import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 SCHEMA = 'drive-batch-receipt/v1'
@@ -66,7 +67,7 @@ PINNED_OPTIONS = 'shared_with_me=false,starred_only=false,trashed_only=false,ski
 LISTING_TIMEOUT = 180
 FETCH_MAX = 8 * 1024 * 1024
 VERIFIED = {'VERIFIED', 'VERIFIED_FRIDAY_PUBLISH'}
-EXIT = {'DISPATCH': 0, 'ERROR': 2, 'INCOMPLETE': 3, 'HOLD': 4, 'NOT_DUE': 5, 'REPLAY_COMPLETE': 6}
+EXIT = {'DISPATCH': 0, 'ERROR': 2, 'INCOMPLETE': 3, 'NOT_DUE': 5, 'REPLAY_COMPLETE': 6}
 
 
 class BatchError(ValueError):
@@ -179,8 +180,17 @@ def parse_listing(raw):
         digest = hashes.get('sha256')
         size = row.get('Size')
         files.append({'id': row['ID'], 'name': row['Name'], 'bytes': size if type(size) is int else None,
-                      'sha256': digest if isinstance(digest, str) and SHA256.fullmatch(digest) else None})
+                      'sha256': digest if isinstance(digest, str) and SHA256.fullmatch(digest) else None,
+                      'modified': _modified(row.get('ModTime'))})
     return files, shortcuts
+
+
+def _modified(value):
+    try:
+        moment = datetime.datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except (AttributeError, ValueError):
+        return None
+    return moment if moment.tzinfo else None
 
 
 def pinned_remote(remote, folder):
@@ -218,6 +228,17 @@ def fetch_inbox_file(remote, name, run):
     return raw
 
 
+def fetch_packet_by_id(remote, run):
+    """Read-only download of the pinned packet by its Drive ID, not by whatever holds its name."""
+    with tempfile.TemporaryDirectory(prefix='drive-batch-packet-') as folder:
+        rclone(run, ['rclone', 'backend', 'copyid', pinned_remote(remote, INBOX_FOLDER), PACKET_ID, folder + '/', '-q'],
+               'PACKET_FETCH')
+        got = list(Path(folder).iterdir())
+        if len(got) != 1 or got[0].name != PACKET_NAME or got[0].is_symlink() or got[0].stat().st_size > FETCH_MAX:
+            raise BatchError('PACKET_FETCH_UNEXPECTED')
+        return got[0].read_bytes()
+
+
 def locate(names, by_name, item):
     found = sorted((f for name in names for f in by_name.get(name, [])), key=lambda f: f['id'])
     good = [f for f in found if f['sha256'] == item['sha256'] and f['bytes'] == item['bytes']]
@@ -225,7 +246,7 @@ def locate(names, by_name, item):
     repeated = [name for name in names if len(by_name.get(name, [])) > 1]
     status = 'MISMATCH' if bad else 'DUPLICATE_NAME' if repeated else 'VERIFIED' if good else 'MISSING'
     return {'status': status, 'expected_names': names, 'drive_ids': [f['id'] for f in good],
-            'names': [f['name'] for f in good],
+            'names': [f['name'] for f in good], 'modified': [f['modified'] for f in good],
             'conflicts': [{'id': f['id'], 'name': f['name'], 'bytes': f['bytes'], 'sha256': f['sha256']}
                           for f in (found if repeated else bad)]}
 
@@ -259,11 +280,13 @@ def friday_registry(episode, item, probe, inbox, fetch):
     rest = [f for f, ok in zip(candidates, verdict) if ok is not True]
     return {'status': 'VERIFIED_FRIDAY_PUBLISH' if good and not rest else 'MISMATCH',
             'expected_names': [probe], 'drive_ids': [f['id'] for f in good], 'names': [f['name'] for f in good],
+            'modified': [f['modified'] for f in good],
             'conflicts': [{'id': f['id'], 'name': f['name'], 'bytes': f['bytes'], 'sha256': f['sha256']} for f in rest]}
 
 
-def check_packet(episode, brief, inbox, fetch):
-    """The feed rewrites the pinned packet last; until it names this episode the handoff is unfinished."""
+def check_packet(episode, brief, inbox, fetch, batch_modified):
+    """The feed rewrites the pinned packet last. Until it names this episode in phase writing and is
+    no older than every file of the batch, this feed's handoff is unfinished."""
     rows = [f for f in inbox if f['name'] == PACKET_NAME]
     out = {'drive_id': PACKET_ID, 'found_ids': sorted(f['id'] for f in rows)}
     if len(rows) != 1:
@@ -271,7 +294,7 @@ def check_packet(episode, brief, inbox, fetch):
     row = rows[0]
     if row['id'] != PACKET_ID:
         return {**out, 'status': 'PACKET_ID_MISMATCH'}
-    raw = fetch(PACKET_NAME) if fetch else None
+    raw = fetch() if fetch else None
     if raw is None:
         return {**out, 'status': 'PACKET_NOT_READ'}
     if sha256_bytes(raw) != row['sha256'] or len(raw) != row['bytes']:
@@ -280,10 +303,17 @@ def check_packet(episode, brief, inbox, fetch):
     if verdict.get('valid') is not True:
         raise BatchError('PACKET_INVALID ' + str(verdict.get('error')))
     packet = verdict['packet']
-    out.update(sha256=row['sha256'], packet=packet)
+    newest = max(batch_modified) if batch_modified and None not in batch_modified else None
+    out.update(sha256=row['sha256'], packet=packet,
+               modified=row['modified'].isoformat() if row['modified'] else None,
+               batch_newest=newest.isoformat() if newest else None)
     same = (packet['episode'] == episode and packet['air_date'] == brief['air_date']
             and packet['slot'] == brief['slot_type'] and brief.get('data_as_of') in (None, packet['data_as_of']))
-    return {**out, 'status': 'VERIFIED' if same else 'PACKET_OTHER_BATCH'}
+    if not same or packet['phase'] != 'writing':
+        return {**out, 'status': 'PACKET_OTHER_BATCH'}
+    if newest is None or row['modified'] is None or row['modified'] < newest:
+        return {**out, 'status': 'PACKET_OLDER_THAN_BATCH'}
+    return {**out, 'status': 'VERIFIED'}
 
 
 def match(episode, slot, expected, inbox, methods, probe, tags=(), fetch=None):
@@ -334,7 +364,10 @@ def evaluate(episode, air_date, brief_path, listings, now, replay, tags=(), fetc
     methods = parse_listing(method_raw)[0] if method_raw is not None else None
     rows = match(episode, brief['slot_type'], [brief_item] + inputs, inbox, methods, probe, tags, fetch)
     brief_row, input_rows = rows[0], rows[1:]
-    packet = check_packet(episode, brief, inbox, fetch_packet)
+    batch_modified = [t for r in rows for t in r.get('modified', [])]
+    packet = check_packet(episode, brief, inbox, fetch_packet, batch_modified)
+    for r in rows:
+        r.pop('modified', None)
     missing = [{k: r[k] for k in ('role', 'path', 'route', 'bytes', 'sha256', 'status')} for r in input_rows
                if r['status'] in ('MISSING', 'METHOD_NOT_LISTED', 'REGISTRY_NOT_READ', 'UNSUPPORTED_ROUTE')]
     conflicts = [{k: r[k] for k in ('role', 'path', 'route', 'bytes', 'sha256', 'status', 'conflicts')}
@@ -384,7 +417,7 @@ def _sync_dir(folder):
 
 
 def _staged(folder, data):
-    """Complete, fsynced bytes under a private name; renamed into place only under the lock."""
+    """Complete, fsynced bytes under a private name, renamed into place by the caller."""
     path = folder / ('.tmp-%d-%s' % (os.getpid(), os.urandom(6).hex()))
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     try:
@@ -411,40 +444,8 @@ def _replace(folder, name, data):
     _sync_dir(folder)  # the new directory entry survives a crash before anyone acts on it
 
 
-def _place_new(folder, name, data):
-    """Create `name` with these exact bytes unless it already exists. Caller holds the lock."""
-    if os.path.lexists(folder / name):
-        return False
-    _replace(folder, name, data)
-    return True
-
-
-def _claim(folder, name, data):
-    """Like _place_new, but an entry whose directory sync failed is taken back, so a crash or a
-    failed sync can neither repeat a dispatch nor leave a claim no run ever acted on."""
-    if os.path.lexists(folder / name):
-        return False
-    staged = _staged(folder, data)
-    try:
-        os.rename(staged, folder / name)
-    except BaseException:
-        with contextlib.suppress(FileNotFoundError):
-            staged.unlink()
-        raise
-    try:
-        _sync_dir(folder)
-    except BaseException as error:
-        try:
-            (folder / name).unlink()
-            _sync_dir(folder)
-        except BaseException:
-            raise BatchError('CLAIM_STATE_UNKNOWN ' + name) from error
-        raise
-    return True
-
-
 def _ensure_dir(folder):
-    """mkdir -p where every new entry is synced into its parent before anything is written below it."""
+    """mkdir -p where each new entry is synced into its parent."""
     created = []
     probe = folder
     while not os.path.lexists(probe):
@@ -456,38 +457,11 @@ def _ensure_dir(folder):
         _sync_dir(path.parent)
 
 
-def _read_receipt(path, episode):
-    """A published latest.json must be a whole receipt of this episode, or nothing is decided from it."""
-    receipt = load_json(path.read_bytes(), 'PUBLISHED')
-    try:
-        if not isinstance(receipt, dict) or receipt.get('schema') != SCHEMA or receipt.get('mode') != 'live':
-            raise ValueError
-        if receipt.get('episode') not in (episode, None) or receipt.get('status') not in ('COMPLETE', 'INCOMPLETE', 'ERROR'):
-            raise ValueError
-        if receipt.get('complete') is not (receipt['status'] == 'COMPLETE') or not isinstance(receipt.get('dispatch'), dict):
-            raise ValueError
-        if receipt['complete'] and not (isinstance(receipt.get('batch_key'), str) and SHA256.fullmatch(receipt['batch_key'])):
-            raise ValueError
-        _instant(receipt)
-    except (KeyError, TypeError, ValueError):
-        raise BatchError('PUBLISHED_RECEIPT_INVALID ' + path.name) from None
-    return receipt
-
-
-def _instant(receipt):
-    value = datetime.datetime.fromisoformat(receipt['checked_at_utc'])
-    if value.tzinfo is None:
-        raise ValueError('naive')
-    return value
-
-
 def publish(out_dir, receipt):
-    """Immutable receipt, monotonic latest (live only), and the single dispatch claim.
+    """One immutable receipt, named by time, mode, status and content hash, inside --out-dir.
 
-    Everything happens under one per-episode lock, every file appears by rename
-    of complete fsynced bytes followed by a directory fsync, and the episode
-    folder must be a real directory inside --out-dir. Returns
-    (receipt_path, claim, marker_path).
+    The file appears by rename of complete fsynced bytes, then a directory
+    fsync. Nothing here reads an earlier receipt or decides anything.
     """
     root = Path(out_dir).resolve()
     episode = receipt.get('episode') if EPISODE.fullmatch(str(receipt.get('episode'))) else 'unknown'
@@ -498,34 +472,13 @@ def publish(out_dir, receipt):
     data = _encode(receipt)
     stamp = receipt['checked_at_utc'].replace(':', '').replace('-', '').split('.')[0].split('+')[0]
     name = '-'.join([stamp, receipt['mode'], receipt['status'].lower(), sha256_bytes(data)[:12]]) + '.json'
-    lock_fd = os.open(folder / '.publish.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
-    try:
-        fcntl.flock(lock_fd, fcntl.LOCK_EX)
-        if not _place_new(folder, name, data) and (folder / name).read_bytes() != data:
+    target = folder / name
+    if os.path.lexists(target):
+        if target.is_symlink() or target.read_bytes() != data:
             raise BatchError('RECEIPT_NAME_CONFLICT ' + name)
-        if receipt['mode'] != 'live':
-            return folder / name, None, None
-        latest = folder / 'latest.json'
-        current = _read_receipt(latest, receipt.get('episode')) if os.path.lexists(latest) else None
-        newest = current is None or _instant(receipt) > _instant(current)
-        if newest:
-            _replace(folder, 'latest.json', data)
-        if not receipt['dispatch']['eligible']:
-            return folder / name, None, None
-        if not newest and (current.get('batch_key') != receipt['batch_key'] or current.get('complete') is not True):
-            return folder / name, 'SUPERSEDED', None  # a later check saw something else; never act on this one
-        marker_name = 'complete-' + receipt['batch_key'][:16] + '.json'
-        claim = {'schema': SCHEMA + '#claim', 'episode': receipt['episode'], 'batch_key': receipt['batch_key'],
-                 'brief_sha256': receipt['brief']['sha256'], 'receipt': name,
-                 'claimed_at_utc': receipt['checked_at_utc']}
-        if _claim(folder, marker_name, _encode(claim)):
-            return folder / name, 'ACQUIRED', folder / marker_name
-        existing = load_json((folder / marker_name).read_bytes(), 'CLAIM')
-        if not isinstance(existing, dict) or existing.get('batch_key') != receipt['batch_key']:
-            raise BatchError('CLAIM_MARKER_CONFLICT ' + marker_name)
-        return folder / name, 'ALREADY_CLAIMED', folder / marker_name
-    finally:
-        os.close(lock_fd)
+        return target
+    _replace(folder, name, data)
+    return target
 
 
 def error_receipt(episode, date, now, error, replay):
@@ -559,7 +512,7 @@ def main(argv=None, now=None, run=subprocess.run):
     parser.add_argument('--name-tag', action='append', default=[],
                         help='replay only, repeatable: also accept EP<n>-<tag>-... names of a manual batch')
     parser.add_argument('--schema-root', help='podcast root whose tools/ validated the brief (default: --podcast-root, else this checkout)')
-    parser.add_argument('--out-dir', required=True, help='receipts, latest.json and claim markers go here')
+    parser.add_argument('--out-dir', required=True, help='immutable receipts go here, one folder per episode')
     args = parser.parse_args(argv)
     now = now or datetime.datetime.now(datetime.timezone.utc)
     date = args.date or now.astimezone(TAIPEI).date().isoformat()
@@ -594,7 +547,7 @@ def main(argv=None, now=None, run=subprocess.run):
                                             {'source': 'file', 'path': args.method_listing})
                                            if args.method_listing else (None, {'source': 'none'}))}
             fetch = None
-            fetch_packet = (lambda name: Path(args.packet).read_bytes()) if args.packet else None
+            fetch_packet = (lambda: Path(args.packet).read_bytes()) if args.packet else None
         else:
             def listing(folder):
                 raw, command = list_folder(args.rclone_remote, folder, run)
@@ -604,19 +557,19 @@ def main(argv=None, now=None, run=subprocess.run):
                 verify_remote(args.rclone_remote, run)
                 return listing(INBOX_FOLDER)
             listings = {'inbox': inbox_listing, 'method': lambda: listing(METHOD_FOLDER)}
-            fetch = fetch_packet = lambda name: fetch_inbox_file(args.rclone_remote, name, run)
+            fetch = lambda name: fetch_inbox_file(args.rclone_remote, name, run)
+            fetch_packet = lambda: fetch_packet_by_id(args.rclone_remote, run)
         schema_root = Path(args.schema_root or args.podcast_root or OWN_PODCAST_ROOT).resolve()
         receipt = evaluate(episode, date, brief_path, listings, now, replay, tuple(args.name_tag), fetch, schema_root,
                            fetch_packet)
     except Exception as error:  # every failure, expected or not, closes dispatch with an ERROR receipt
         receipt = error_receipt(episode, date, now, error, replay)
     try:
-        path, claim, marker = publish(args.out_dir, receipt)
-        receipt_path = str(path)
+        receipt_path = str(publish(args.out_dir, receipt))
     except Exception as error:
         receipt = error_receipt(receipt.get('episode'), date, now, error, replay)
         receipt['error'] = 'PUBLISH_FAILED ' + receipt['error']
-        receipt_path = claim = marker = None
+        receipt_path = None
     if receipt['status'] == 'ERROR':
         code = EXIT['ERROR']
     elif not receipt['complete']:
@@ -624,15 +577,14 @@ def main(argv=None, now=None, run=subprocess.run):
     elif replay:
         code = EXIT['REPLAY_COMPLETE']
     else:
-        code = EXIT['DISPATCH'] if claim == 'ACQUIRED' else EXIT['HOLD']
+        code = EXIT['DISPATCH']
     summary = {k: receipt.get(k) for k in ('schema', 'mode', 'status', 'episode', 'air_date', 'expected', 'verified',
                                            'batch_key', 'error', 'drive_writes')}
-    summary['dispatch'] = {**receipt['dispatch'], 'claim': claim, 'now': code == EXIT['DISPATCH']}
+    summary['dispatch'] = {**receipt['dispatch'], 'now': code == EXIT['DISPATCH']}
     summary['missing'] = len(receipt.get('missing') or [])
     summary['conflicts'] = len(receipt.get('conflicts') or [])
     summary['not_transported'] = len(receipt.get('not_transported') or [])
     summary['receipt'] = receipt_path
-    summary['claim_marker'] = str(marker) if marker else None
     summary['exit'] = code
     print(json.dumps(summary, ensure_ascii=False))
     return code

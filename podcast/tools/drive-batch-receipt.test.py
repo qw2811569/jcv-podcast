@@ -78,6 +78,10 @@ class Batch:
             if calls is not None: calls.append(command)
             if command[1] == 'listremotes':
                 return subprocess.CompletedProcess(command, 0, remotes, b'')
+            if command[1:3] == ['backend', 'copyid']:
+                assert command[4] == m.PACKET_ID
+                if m.PACKET_NAME in files: (Path(command[5]) / m.PACKET_NAME).write_bytes(files[m.PACKET_NAME])
+                return subprocess.CompletedProcess(command, 0, b'', b'')
             remote = command[2]
             if command[1] == 'lsjson':
                 rows = inbox if 'root_folder_id=' + m.INBOX_FOLDER in remote else methods
@@ -114,23 +118,22 @@ class BatchReceiptTest(unittest.TestCase):
     def fresh(self):
         self.tmp.cleanup(); self.tmp = tempfile.TemporaryDirectory(); self.b = Batch(self.tmp.name)
 
-    def test_normal_feed_delivery_is_complete_and_claimed_once(self):
+    def test_normal_feed_delivery_is_complete_on_every_live_check(self):
         code, summary, receipt = self.b.live()
         self.assertEqual(code, 0)
         self.assertEqual((receipt['status'], receipt['mode']), ('COMPLETE', 'live'))
         self.assertEqual((receipt['expected'], receipt['verified']), (155, 155))  # brief + 149 inbox + 5 method
         self.assertEqual(sorted(receipt['not_transported']), ['.tmp/post-close/latest.json', 'tools/episode-types.json'])
-        self.assertEqual(summary['dispatch'], {'eligible': True, 'reason': 'BATCH_COMPLETE', 'claim': 'ACQUIRED', 'now': True})
+        self.assertEqual(summary['dispatch'], {'eligible': True, 'reason': 'BATCH_COMPLETE', 'now': True})
         self.assertEqual((receipt['drive_writes'], receipt['brief']['drive_ids']), (0, ['brief']))
-        marker = Path(summary['claim_marker']); first = marker.read_bytes()
-        self.assertEqual(json.loads(first)['receipt'], Path(summary['receipt']).name)
-        code2, summary2, receipt2 = self.b.live(now=NOW + 10 * MINUTE)
-        self.assertEqual((code2, summary2['dispatch']['claim'], summary2['dispatch']['now']), (4, 'ALREADY_CLAIMED', False))
-        self.assertEqual(receipt2['batch_key'], receipt['batch_key'])
-        self.assertEqual(marker.read_bytes(), first)
+        self.assertEqual(receipt['packet']['status'], 'VERIFIED')
         self.assertEqual(Path(summary['receipt']).read_bytes(), m._encode(receipt))
-        self.assertEqual(json.loads((marker.parent / 'latest.json').read_text())['checked_at_utc'], receipt2['checked_at_utc'])
-        self.assertEqual([p.name for p in marker.parent.glob('.tmp-*')], [])
+        # No local claim: the caller dispatches once per batch_key, so the same batch reports the same key again.
+        code2, summary2, receipt2 = self.b.live(now=NOW + 10 * MINUTE)
+        self.assertEqual((code2, receipt2['batch_key']), (0, receipt['batch_key']))
+        folder = Path(summary['receipt']).parent
+        self.assertEqual(sorted(p.name for p in folder.iterdir()),
+                         sorted([Path(summary['receipt']).name, Path(summary2['receipt']).name]))
 
     def test_one_missing_inbox_input_keeps_dispatch_closed_and_names_it(self):
         path = 'ep60/editorial-intake.json' if any(r['path'] == 'ep60/editorial-intake.json' for r in self.b.brief['required_inputs']) \
@@ -140,7 +143,6 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertEqual(receipt['dispatch'], {'eligible': False, 'reason': 'BATCH_INCOMPLETE'})
         self.assertEqual([x['path'] for x in receipt['missing']], [path])
-        self.assertIsNone(summary['claim_marker'])
 
     def test_method_files_are_checked_in_the_method_folder(self):
         with self.subTest('missing method'):
@@ -209,8 +211,8 @@ class BatchReceiptTest(unittest.TestCase):
         code, _, receipt = self.b.live(run=self.b.fake_rclone(calls))
         self.assertEqual(code, 0)
         self.assertEqual(next(i for i in receipt['items'] if i['path'] == 'episode-registry.json')['status'], 'VERIFIED_FRIDAY_PUBLISH')
-        self.assertEqual([c[1] for c in calls], ['listremotes', 'lsjson', 'lsjson', 'cat', 'cat'])
-        self.assertEqual([c[2].rsplit(':', 1)[1] for c in calls[3:]], [name, m.PACKET_NAME])
+        self.assertEqual([c[1] for c in calls], ['listremotes', 'lsjson', 'lsjson', 'cat', 'backend'])
+        self.assertEqual(calls[3][2].rsplit(':', 1)[1], name)
         with self.subTest('an unrelated registry is a conflict'):
             self.b.files[name] = registry_bytes('cancelled')
             self.b.inbox[-1].update(Size=len(self.b.files[name]), Hashes={'sha256': sha(self.b.files[name])},
@@ -239,7 +241,9 @@ class BatchReceiptTest(unittest.TestCase):
             ['rclone', 'listremotes', '--json'],
             ['rclone', 'lsjson', 'gdrive,root_folder_id=%s,%s' % (m.INBOX_FOLDER, options), '--files-only', '--hash', '-q'],
             ['rclone', 'lsjson', 'gdrive,root_folder_id=%s,%s' % (m.METHOD_FOLDER, options), '--files-only', '--hash', '-q'],
-            ['rclone', 'cat', 'gdrive,root_folder_id=%s,%s%s' % (m.INBOX_FOLDER, options, m.PACKET_NAME), '-q']])
+            ['rclone', 'backend', 'copyid', 'gdrive,root_folder_id=%s,%s' % (m.INBOX_FOLDER, options), m.PACKET_ID,
+             calls[-1][5], '-q']])
+        self.assertTrue(calls[-1][5].endswith('/'))  # the packet is read by its fixed ID into a private folder
         for extra in (['--folder-id', '1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'], ['--name-tag', '2131'], ['--method-listing', 'x'],
                       ['--packet', 'x']):
             with self.subTest(extra), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
@@ -268,13 +272,12 @@ class BatchReceiptTest(unittest.TestCase):
                 m.main(['--podcast-root', str(self.b.podcast), '--date', date, '--rclone-remote', 'gdrive:',
                         '--out-dir', str(self.b.out)], now=NOW)
 
-    def test_replay_never_dispatches_and_never_moves_latest(self):
+    def test_replay_never_dispatches(self):
         code, summary, receipt = self.b.replay()
         self.assertEqual(code, 6)
         self.assertEqual(receipt['dispatch'], {'eligible': False, 'reason': 'REPLAY_ONLY'})
-        self.assertEqual((summary['dispatch']['claim'], summary['claim_marker']), (None, None))
-        self.assertEqual(sorted(p.name for p in (self.b.out / 'ep60').iterdir() if not p.name.startswith('.')),
-                         [Path(summary['receipt']).name])
+        self.assertFalse(summary['dispatch']['now'])
+        self.assertEqual(sorted(p.name for p in (self.b.out / 'ep60').iterdir()), [Path(summary['receipt']).name])
 
     def test_name_tag_is_replay_only_and_accepts_manual_batches(self):
         for row in self.b.inbox[:1] + self.b.inbox[2:]:
@@ -334,32 +337,13 @@ class BatchReceiptTest(unittest.TestCase):
             self.assertEqual(code, 2); self.assertIn('OUT_DIR_ESCAPE', summary['error'])
             self.assertEqual(list(elsewhere.iterdir()), [])
 
-    def test_bad_published_state_and_bad_json_are_errors_not_crashes(self):
-        (self.b.out / 'ep60').mkdir(parents=True)
-        (self.b.out / 'ep60/latest.json').write_text(json.dumps({'schema': m.SCHEMA}))
-        code, summary, _ = self.b.live()
-        self.assertEqual(code, 2); self.assertIn('PUBLISHED_RECEIPT_INVALID', summary['error'])
-        self.fresh()
+    def test_bad_registry_json_is_an_error_not_a_crash(self):
         (self.b.podcast / 'episode-registry.json').write_text(
             '{"episodes": {"ep60": {"air_date": "2026-10-02"}, "ep60": {"air_date": "2026-10-09"}}}')
         code, _, receipt = self.b.live()
         self.assertEqual(code, 2); self.assertIn('REGISTRY_JSON_DUPLICATE_KEY', receipt['error'])
 
-    def test_latest_never_moves_back_and_a_stale_complete_is_superseded(self):
-        missing = [r for r in self.b.inbox if r['ID'] != 'i2']
-        later_rows, methods = json.dumps(missing).encode(), json.dumps(self.b.methods).encode()
-        def later(command, **kw):
-            if command[1] == 'listremotes': return subprocess.CompletedProcess(command, 0, REMOTES, b'')
-            if command[1] == 'cat': return subprocess.CompletedProcess(command, 0, PACKET, b'')
-            rows = later_rows if m.INBOX_FOLDER in command[2] else methods
-            return subprocess.CompletedProcess(command, 0, rows, b'')
-        self.assertEqual(self.b.live(now=NOW + 5 * MINUTE, run=later)[0], 3)
-        code, summary, receipt = self.b.live(now=NOW)
-        self.assertEqual((code, receipt['status'], summary['dispatch']['claim']), (4, 'COMPLETE', 'SUPERSEDED'))
-        self.assertIsNone(summary['claim_marker'])
-        self.assertEqual(json.loads((self.b.out / 'ep60/latest.json').read_text())['status'], 'INCOMPLETE')
-
-    def test_concurrent_runs_claim_a_batch_exactly_once(self):
+    def test_concurrent_runs_each_leave_a_whole_receipt(self):
         codes, errors = [], []
         def go(i):
             try:
@@ -372,23 +356,24 @@ class BatchReceiptTest(unittest.TestCase):
             threads = [threading.Thread(target=go, args=(i % 3,)) for i in range(6)]
             for t in threads: t.start()
             for t in threads: t.join()
-        self.assertEqual(errors, [])
-        self.assertEqual(sorted(codes), [0] + [4] * 5)
-        self.assertEqual(len(list((self.b.out / 'ep60').glob('complete-*.json'))), 1)
+        self.assertEqual((errors, codes), ([], [0] * 6))
+        receipts = list((self.b.out / 'ep60').iterdir())
+        self.assertTrue(all(not p.name.startswith('.tmp-') for p in receipts))
+        self.assertEqual(len({json.loads(p.read_text())['batch_key'] for p in receipts}), 1)
 
-    def test_interrupted_write_publishes_nothing_and_the_next_run_still_claims(self):
+    def test_interrupted_write_publishes_nothing_and_short_writes_land_whole(self):
         real_write, synced = os.write, []
         with mock.patch.object(m.os, 'write', side_effect=OSError(28, 'No space left on device')):
             code, summary, _ = self.b.live()
         self.assertEqual(code, 2); self.assertIn('PUBLISH_FAILED', summary['error'])
-        self.assertEqual(sorted(p.name for p in (self.b.out / 'ep60').iterdir()), ['.publish.lock'])
+        self.assertEqual(list((self.b.out / 'ep60').iterdir()), [])
         real_sync = m._sync_dir
         with mock.patch.object(m.os, 'write', side_effect=lambda fd, data: real_write(fd, bytes(data[:7]))), \
                 mock.patch.object(m, '_sync_dir', side_effect=lambda folder: (synced.append(folder), real_sync(folder))):
-            code, summary, receipt = self.b.live(now=NOW + MINUTE)  # short writes still land whole files
-        self.assertEqual((code, summary['dispatch']['claim']), (0, 'ACQUIRED'))
-        self.assertEqual(json.loads(Path(summary['claim_marker']).read_text())['batch_key'], receipt['batch_key'])
-        self.assertEqual(len(synced), 3)  # receipt, latest and claim entries each reach the disk
+            code, summary, receipt = self.b.live(now=NOW + MINUTE)
+        self.assertEqual(code, 0)
+        self.assertEqual(Path(summary['receipt']).read_bytes(), m._encode(receipt))
+        self.assertEqual(len(synced), 1)  # the receipt's directory entry reaches the disk
 
     def test_lone_surrogate_in_a_name_still_writes_a_valid_receipt(self):
         data = m._encode({'name': 'x\ud83d'})
@@ -418,7 +403,21 @@ class BatchReceiptTest(unittest.TestCase):
                                  % json.dumps((PODCAST / 'tools/drive-batch-plan.mjs').as_uri())],
                                 capture_output=True, check=True, text=True).stdout
         own = sha((PODCAST / 'tools/vendor/cowork-brief-validator.mjs').read_bytes())
-        self.assertIn([own, sha((PODCAST / 'tools/cowork-brief.schema.json').read_bytes())], json.loads(listed))
+        trusted = dict(json.loads(listed))
+        self.assertEqual(trusted.get(own), sha((PODCAST / 'tools/cowork-brief.schema.json').read_bytes()))
+        # Each listed validator is a committed version of this repo's vendored file, embedding that schema hash.
+        commits = {'624b3f722b33e45e5824efd565e020a15ba06439d2609802b71267c08ee072e5': '7ced365d',
+                   '1f97e6395263cabdf6f12a86d9cafecf7051c491ab56fb3c37fb1886b8aba8d3': '87676705',
+                   'ccb8c23702a93e2ed2c377073e81bd3b4c93e6eebec4775246b7ec13104ee95b': '7b7236f6'}
+        self.assertEqual(set(trusted), set(commits))
+        for digest, commit in commits.items():
+            with self.subTest(commit):
+                blob = subprocess.run(['git', '-C', str(PODCAST), 'show', commit + ':podcast/tools/vendor/cowork-brief-validator.mjs'],
+                                      capture_output=True)
+                if blob.returncode != 0:
+                    self.skipTest('commit %s not in this clone' % commit)
+                self.assertEqual(sha(blob.stdout), digest)
+                self.assertIn(('SCHEMA_SHA256 = "%s"' % trusted[digest]).encode(), blob.stdout)
 
     def test_only_a_drive_type_remote_may_list(self):
         for kind in ('alias', 'union', 'crypt'):
@@ -454,6 +453,12 @@ class BatchReceiptTest(unittest.TestCase):
             code, _, receipt = self.b.live()
             self.assertEqual(code, 2); self.assertIn('BRIEF_NO_TRANSPORTABLE_INPUTS', receipt['error'])
         self.fresh()
+        with self.subTest('size beyond a safe integer, even on an input that never travels'):
+            self.b.ref('tools/episode-types.json')['bytes'] = 9007199254740992
+            self.b.brief_path.write_text(json.dumps(self.b.brief, ensure_ascii=False))
+            code, _, receipt = self.b.live()
+            self.assertEqual(code, 2); self.assertIn('RESEARCH_BRIEF_INPUT_INVALID', receipt['error'])
+        self.fresh()
         with self.subTest('unsafe path'):
             self.b.brief['required_inputs'].append(dict(boundary, path='tools/../missing.md'))
             self.b.brief_path.write_text(json.dumps(self.b.brief, ensure_ascii=False))
@@ -472,6 +477,10 @@ class BatchReceiptTest(unittest.TestCase):
             ('still the previous episode', lambda: set_packet(previous), 3, 'PACKET_OTHER_BATCH'),
             ('another file under the name', lambda: packet_row().update(ID='other'), 3, 'PACKET_ID_MISMATCH'),
             ('two packets', lambda: self.b.inbox.append(dict(packet_row(), ID='second')), 3, 'PACKET_DUPLICATE'),
+            ('same episode, not in writing', lambda: set_packet(dict(json.loads(PACKET), phase='published')), 3,
+             'PACKET_OTHER_BATCH'),
+            ('a batch file is newer than the packet', lambda: self.b.inbox[5].update(ModTime='2026-10-02T12:00:01Z'), 3,
+             'PACKET_OLDER_THAN_BATCH'),
         ]
         for label, mutate, code_expected, status in cases:
             with self.subTest(label):
@@ -479,7 +488,6 @@ class BatchReceiptTest(unittest.TestCase):
                 code, summary, receipt = self.b.live()
                 self.assertEqual((code, receipt['packet']['status'], receipt['dispatch']['reason']),
                                  (code_expected, status, 'PACKET_NOT_HANDED_OFF'))
-                self.assertIsNone(summary['claim_marker'])
         with self.subTest('bytes differ from the listing'):
             self.fresh(); self.b.files[m.PACKET_NAME] = PACKET.replace(b'ep60', b'ep61')
             code, _, receipt = self.b.live()
@@ -488,37 +496,25 @@ class BatchReceiptTest(unittest.TestCase):
             self.fresh(); set_packet({'episode': 'ep60'})
             code, _, receipt = self.b.live()
             self.assertEqual(code, 2); self.assertIn('PACKET_INVALID', receipt['error'])
+        with self.subTest('a Friday top-up is not handed off until the packet is rewritten after it'):
+            self.fresh()
+            late = self.b.inbox[6]; late['ModTime'] = '2026-10-02T12:40:00Z'  # the second feed brings one more file
+            code, _, receipt = self.b.live()
+            self.assertEqual((code, receipt['packet']['status']), (3, 'PACKET_OLDER_THAN_BATCH'))
+            set_packet(dict(json.loads(PACKET), feed_number=2)); packet_row()['ModTime'] = '2026-10-02T12:41:00Z'
+            code, _, receipt = self.b.live(now=NOW + MINUTE)
+            self.assertEqual((code, receipt['packet']['status']), (0, 'VERIFIED'))
         with self.subTest('a replay without the packet bytes cannot be complete'):
             self.fresh()
             code, _, receipt = self.b.replay(packet=False)
             self.assertEqual((code, receipt['packet']['status']), (3, 'PACKET_NOT_READ'))
 
-    def test_new_folders_and_claims_reach_the_disk(self):
+    def test_new_folders_and_the_receipt_reach_the_disk(self):
         real_sync, synced = m._sync_dir, []
         with mock.patch.object(m, '_sync_dir', side_effect=lambda folder: (synced.append(Path(folder)), real_sync(folder))):
             self.assertEqual(self.b.live()[0], 0)
         out = self.b.out.resolve()
-        self.assertEqual(synced[:2], [out.parent, out])  # receipts/ into its parent, then ep60/ into receipts/
-        self.fresh()
-        calls = []
-        def flaky(folder):
-            calls.append(folder)
-            if len(calls) == 5: raise OSError(5, 'EIO')  # mkdir x2, receipt, latest, then the claim entry
-            real_sync(folder)
-        with mock.patch.object(m, '_sync_dir', side_effect=flaky):
-            code, summary, _ = self.b.live()
-        self.assertEqual(code, 2); self.assertIn('PUBLISH_FAILED', summary['error'])
-        self.assertEqual(list((self.b.out / 'ep60').glob('complete-*.json')), [])
-        code, summary, _ = self.b.live(now=NOW + MINUTE)
-        self.assertEqual((code, summary['dispatch']['claim']), (0, 'ACQUIRED'))
-
-    def test_a_partial_latest_is_refused_not_trusted(self):
-        (self.b.out / 'ep60').mkdir(parents=True)
-        later = (NOW + datetime.timedelta(days=1)).isoformat()
-        (self.b.out / 'ep60/latest.json').write_text(json.dumps({'schema': m.SCHEMA, 'checked_at_utc': later}))
-        code, summary, _ = self.b.live()
-        self.assertEqual(code, 2); self.assertIn('PUBLISHED_RECEIPT_INVALID', summary['error'])
-        self.assertIsNone(summary['claim_marker'])
+        self.assertEqual(synced, [out.parent, out, out / 'ep60'])  # receipts/, ep60/, then the receipt itself
 
     def test_error_summary_keeps_the_air_date(self):
         self.b.brief.update(output_contract=0); self.b.brief_path.write_text(json.dumps(self.b.brief))
