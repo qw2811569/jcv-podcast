@@ -321,21 +321,43 @@ const OFFICIAL_TIMEOUT_MS = 300_000
 // 之所以還沒調，是因為調它需要失敗率的分布資料，不是再換一個沒量過的數字。
 const OFFICIAL_ATTEMPTS = 3
 const OFFICIAL_BACKOFF_MS = [1_000, 3_000]
+const OFFICIAL_REDIRECT_LIMIT = 20 // Fetch's default hop limit.
+const OFFICIAL_MARKET_DOMAINS = ['twse.com.tw', 'tpex.org.tw']
 
 // opt-in：只有顯式標記 retriable 的錯誤才重試。寫成 opt-out 的話，
 // 程式錯誤（TypeError、EACCES）也會換來三次真實的官方站重抓。
 async function fetchOfficialOnce(url) {
   let response
-  try {
-    response = await fetch(url, {
-      headers: { 'user-agent': 'Mozilla/5.0' },
-      signal: AbortSignal.timeout(OFFICIAL_TIMEOUT_MS),
-    })
-  } catch (cause) {
-    const error = new Error(`官方抽核連線失敗（${url}）：${cause?.message ?? cause}`)
-    error.retriable = true
-    error.cause = cause
-    throw error
+  let target = new URL(url)
+  const signal = AbortSignal.timeout(OFFICIAL_TIMEOUT_MS)
+  for (let hops = 0; ; hops += 1) {
+    // Check every hop before dispatch. The official source path must never
+    // become a second, unguarded FinMind transport.
+    const host = target.hostname.replace(/\.+$/u, '')
+    if (target.protocol !== 'https:' || target.username || target.password || target.port ||
+        !OFFICIAL_MARKET_DOMAINS.some(domain => host === domain || host.endsWith(`.${domain}`))) {
+      throw new Error(`官方抽核拒絕轉址目的地（${host || '無主機名'}）`)
+    }
+    try {
+      response = await fetch(target, {
+        headers: { 'user-agent': 'Mozilla/5.0' },
+        redirect: 'manual',
+        signal,
+      })
+    } catch (cause) {
+      const error = new Error(`官方抽核連線失敗（${url}）：${cause?.message ?? cause}`)
+      error.retriable = true
+      error.cause = cause
+      throw error
+    }
+    if (![301, 302, 303, 307, 308].includes(response.status)) break
+    const location = response.headers.get('location')
+    if (location === null) break
+    void response.body?.cancel().catch(() => {})
+    // A policy refusal is not a network failure; do not retry it.
+    if (hops >= OFFICIAL_REDIRECT_LIMIT) throw new Error(`官方抽核轉址次數超過上限（${url}）`)
+    try { target = new URL(location, target) }
+    catch { throw new Error(`官方抽核轉址格式無效（${url}）`) }
   }
   if (!response.ok) {
     const error = new Error(`官方抽核 HTTP ${response.status}: ${url}`)

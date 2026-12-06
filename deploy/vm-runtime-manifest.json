@@ -587,7 +587,7 @@
     },
     {
       "path": "podcast/tools/collect-weekly-scorecard.mjs",
-      "sha256": "99111eaf504b28c90d41eb4aa908ece65f6b32ea9926720a9403ad85a27ca765"
+      "sha256": "04ed331ea172fa557d69592e037f6fb3a733893d6c4b496e1720cdd1fe710b22"
     },
     {
       "path": "podcast/tools/collect-weekly-taiwan-watch-calendar.mjs",
