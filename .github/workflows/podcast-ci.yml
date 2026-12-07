@@ -145,6 +145,7 @@ jobs:
           python3 podcast/tools/receive-drive-drafts.test.py
           python3 podcast/tools/discover-drive-deliveries.test.py
           python3 podcast/tools/drive-cycle.test.py
+          python3 podcast/tools/drive-batch-receipt.test.py
           python3 podcast/tools/friday-flow.test.py
           python3 podcast/tools/drive-agent-route.test.py
           python3 podcast/tools/fixed-units.test.py
