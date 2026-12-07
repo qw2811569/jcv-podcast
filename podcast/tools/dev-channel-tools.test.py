@@ -474,9 +474,8 @@ class Fixtures(unittest.TestCase):
             def launch(*args,**kwargs):
                 manifest=json.loads((batch/'manifest.json').read_bytes())
                 self.assertNotIn('mime_repair',manifest)
-                brief=(batch/'brief.md').read_text()
-                self.assertNotIn('一次性修正例外',brief)
-                self.assertIn('一律禁止update',brief)
+                self.assertFalse((batch/'brief.md').exists())  # JP-22: no model brief any more
+                self.assertEqual(args[0][2],str(mirror.UPLOADER))
                 rows=[{'relative_path':r['relative_path'],'file_id':'new','parent_id':'parent','bytes':r['bytes'],
                        'sha256':r['sha256'],'readback_sha256':r['sha256'],'mime_type':r['mime']} for r in manifest['files']]
                 mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows})
@@ -638,7 +637,7 @@ class Fixtures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);cache=root/'data-cache';cache.mkdir();(cache/'new.pdf').write_bytes(b'%PDF-new')
             batch=root/'batches/unknown';batch.mkdir(parents=True)
-            with patch('subprocess.run',return_value=subprocess.CompletedProcess([],1)) as launch:
+            with patch('subprocess.run',return_value=subprocess.CompletedProcess([],1)) as launch,patch('sys.stderr',io.StringIO()):
                 with self.assertRaisesRegex(ValueError,'UPLOAD_UNKNOWN'):mirror.upload(root,batch)
                 self.assertIn('new.pdf',mirror.load_state(root/'state/uploads.json')['pending'])
                 with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
@@ -656,15 +655,39 @@ class Fixtures(unittest.TestCase):
         '{"type":"error","message":"You\'ve hit your usage limit. Fixture text."}\n'
         '{"type":"turn.failed","error":{"message":"You\'ve hit your usage limit. Fixture text."}}\n')
 
-    def quota_launch(self, logs):
-        """Fake launcher: each call writes the next log; None leaves the log empty."""
+    def api_launch(self, outcomes, root=None):
+        """Fake JP-21 uploader process: checks the exact command, then plays one outcome per call.
+
+        done | not_written:<CODE> | not_written_no_receipt:<CODE> | partial | unknown | exit2_with_created | crash
+        """
         calls=[]
-        def run(*a,**kwargs):
-            Path(kwargs['env']['CODEX_LAST_MESSAGE']).touch()
-            self.assertIn('MODEL_HANDOFF_IDENTITY_FD', kwargs['env'])
-            text=logs[len(calls)];calls.append(a)
-            if text:kwargs['stdout'].write(text)
-            return subprocess.CompletedProcess(a,1)
+        def run(command,**kwargs):
+            outcome=outcomes[len(calls)];calls.append(command)
+            self.assertEqual(command[:4],[mirror.sys.executable,'-I',str(mirror.UPLOADER),'upload'])
+            self.assertEqual(command[4],'--manifest');self.assertEqual(command[6],'--receipt')
+            self.assertEqual(len(command),8)  # no --credentials, no --api-base in production
+            self.assertNotIn('env',kwargs)
+            manifest=Path(command[5]);receipt=Path(command[7])
+            self.assertEqual(manifest.name,'manifest.json');self.assertEqual(receipt,manifest.with_name('upload-receipt.json'))
+            self.assertFalse((manifest.parent/'brief.md').exists())
+            self.assertFalse(receipt.exists())
+            rows=mirror.load_state(manifest)['files']
+            kind,_,code=outcome.partition(':')
+            def stopped(state,created=(),unknown=None):
+                return {'status':'STOPPED','write_state':state,'error':code or 'UPLOAD_RESULT_UNKNOWN','error_detail':'',
+                        'files':[],'created':list(created),'unknown_write':unknown}
+            created=[{'kind':'file','name':'x','parent_id':'p','relative_path':rows[0]['relative_path'],'file_id':'f'}]
+            value,rc={'done':({'status':'DONE','files':[{**r,'file_id':'fixture','parent_id':'fixture','readback_sha256':r['sha256'],
+                                                        'operation':'CREATED','mime_type':r['mime']} for r in rows]},0),
+                      'not_written':(stopped('NOT_WRITTEN'),2),'not_written_no_receipt':(None,2),
+                      'partial':(stopped('CONFIRMED_PARTIAL',created),3),
+                      'unknown':(stopped('UNKNOWN',(),{'kind':'file'}),3),
+                      'exit2_with_created':(stopped('NOT_WRITTEN',created),2),'crash':(None,1)}[kind]
+            if value is not None:mirror.save(receipt,value)
+            kwargs['stdout'].write(json.dumps({'status':(value or {}).get('status','STOPPED'),'error':code or None})+'\n')
+            if kind=='not_written_no_receipt':kwargs['stderr'].write('drive-api-uploader: RECEIPT_WRITE_FAILED OSError\n')
+            return subprocess.CompletedProcess(command,rc)
+        run.calls=calls
         return run
 
     def run_main_upload(self, root):
@@ -673,78 +696,76 @@ class Fixtures(unittest.TestCase):
              patch.object(mirror,'collect',side_effect=AssertionError('NO_COLLECT_WHILE_PINNED')), patch('builtins.print'):
             return mirror.main()
 
-    def test_usage_limit_only_allows_retry_if_codex_never_started_an_item(self):
-        for started in (False, True):
-            with self.subTest(started=started), tempfile.TemporaryDirectory() as d:
-                root=Path(d);cache=root/'data-cache';cache.mkdir();(cache/'new.pdf').write_bytes(b'%PDF-new')
-                batch=root/'batches/quota';batch.mkdir(parents=True)
-                def run(*a,**kwargs):
-                    log = kwargs['stdout']
-                    Path(kwargs['env']['CODEX_LAST_MESSAGE']).touch()
-                    if started: log.write('{"type":"item.started"}\n')
-                    log.write('{"type":"turn.failed","error":{"message":"You\\u2019ve hit your usage limit"}}\n')
-                    self.assertIn('MODEL_HANDOFF_IDENTITY_FD', kwargs['env'])
-                    return subprocess.CompletedProcess(a,1)
-                with patch('subprocess.run',side_effect=run) as launch:
-                    if started:
-                        with self.assertRaisesRegex(ValueError,'UPLOAD_UNKNOWN'):mirror.upload(root,batch)
-                        with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH'):mirror.check_prior_batches(root)
-                        with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
-                    else:
-                        self.assertEqual(mirror.upload(root,batch)['status'],'RETRYABLE')
-                        self.assertEqual(mirror.check_prior_batches(root),batch)
-                        fresh=root/'batches/fresh';fresh.mkdir()
-                        with self.assertRaisesRegex(ValueError,'RETRY_EXISTING_BATCH_REQUIRED'):
-                            mirror.upload(root,fresh)
-                        (cache/'later.pdf').write_bytes(b'%PDF-later')
-                        # Each scheduled slot resumes the pinned batch exactly once and never collects.
-                        for slot in range(2,6):
-                            self.run_main_upload(root)
-                            intent=mirror.load_state(batch/'upload-intent.json')
-                            self.assertEqual((intent['status'],intent['attempt_count'],intent['counted_attempts']),('RETRYABLE',slot,0))
-                            self.assertEqual(launch.call_count,slot)
-                        self.assertEqual(len(mirror.load_state(batch/'manifest.json')['files']),1)
-                        self.assertEqual(len(list(batch.glob('upload-attempt-*'))),5)
-                        self.assertFalse((fresh/'upload-intent.json').exists())
-                        self.assertEqual(mirror.check_prior_batches(root),batch)
-                    self.assertEqual(launch.call_count,1 if started else 5)
-
-    def test_three_zero_write_usage_limits_stay_retryable(self):
+    def test_api_not_written_is_retryable_uncounted_once_per_slot_then_done(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);cache=root/'data-cache';cache.mkdir();(cache/'new.pdf').write_bytes(b'%PDF-new')
-            batch=root/'batches/quota';batch.mkdir(parents=True)
-            with patch('subprocess.run',side_effect=self.quota_launch([self.REAL_USAGE_LIMIT_ATTEMPT]*3)) as launch:
-                for attempt in (1,2,3):
-                    self.assertEqual(mirror.upload(root,batch),{'status':'RETRYABLE','reason':'USAGE_LIMIT_BEFORE_UPLOAD'})
+            batch=root/'batches/api';batch.mkdir(parents=True)
+            run=self.api_launch(['not_written:CREDENTIALS_MODE_NOT_0600','not_written:TOKEN_REFRESH_REJECTED',
+                                 'not_written:DRIVE_READ_FAILED','not_written_no_receipt:','not_written:LIST_INCOMPLETE','done'])
+            errors=io.StringIO()
+            with patch('subprocess.run',side_effect=run), patch.dict(self.paths,coordination=root/'coordination'), \
+                 patch('sys.stderr',errors):
+                value=mirror.upload(root,batch)
+                self.assertEqual(value,{'status':'RETRYABLE','reason':'API_NOT_WRITTEN','error':'CREDENTIALS_MODE_NOT_0600'})
+                self.assertIn('DRIVE_API_CREDENTIALS_ERROR CREDENTIALS_MODE_NOT_0600 batch=api',errors.getvalue())
+                self.assertFalse((batch/'upload-receipt.json').exists())
+                kept=list(batch.glob('upload-attempt-*/upload-receipt.not-written.json'))
+                self.assertEqual(mirror.load_state(kept[0])['write_state'],'NOT_WRITTEN')
+                self.assertEqual(mirror.check_prior_batches(root),batch)
+                fresh=root/'batches/fresh';fresh.mkdir()
+                with self.assertRaisesRegex(ValueError,'RETRY_EXISTING_BATCH_REQUIRED'):mirror.upload(root,fresh)
+                manifest=(batch/'manifest.json').read_bytes()
+                (cache/'later.pdf').write_bytes(b'%PDF-later')
+                # Each scheduled slot resumes the pinned batch exactly once, never collects, never counts.
+                for slot in range(2,6):
+                    self.run_main_upload(root)
                     intent=mirror.load_state(batch/'upload-intent.json')
-                    self.assertEqual((intent['attempt_count'],intent['counted_attempts'],intent['usage_limit_attempts']),(attempt,0,attempt))
-                    self.assertEqual(mirror.check_prior_batches(root),batch)
-            self.assertEqual(launch.call_count,3)
-            self.assertNotIn('BATCH_UPLOAD_ATTEMPT_LIMIT',(batch/'upload-intent.json').read_text())
+                    self.assertEqual((intent['status'],intent['reason'],intent['attempt_count'],intent['counted_attempts'],
+                                      intent['api_not_written_attempts']),('RETRYABLE','API_NOT_WRITTEN',slot,0,slot))
+                    self.assertEqual(len(run.calls),slot)
+                self.assertGreater(slot,mirror.MAX_BATCH_UPLOAD_ATTEMPTS)
+                self.assertEqual(intent['error'],'LIST_INCOMPLETE')
+                self.assertEqual((batch/'manifest.json').read_bytes(),manifest)
+                self.assertEqual(len(mirror.load_state(batch/'manifest.json')['files']),1)
+                self.run_main_upload(root)
+            self.assertEqual(len(run.calls),6)
+            self.assertEqual(mirror.load_state(batch/'upload-receipt.json')['status'],'DONE')
+            self.assertEqual(set(mirror.load_state(root/'state/uploads.json')['done']),{'new.pdf'})
+            self.assertIsNone(mirror.check_prior_batches(root))
+            self.assertEqual((root/'coordination').read_text().count('WAKE_APP'),1)
+            self.assertFalse((fresh/'upload-intent.json').exists())
 
-    def test_item_started_on_second_attempt_still_escalates(self):
+    def test_api_exit3_or_other_escalates_unknown_and_never_resends(self):
+        for outcome in ('partial','unknown:UPLOAD_RESULT_UNKNOWN','exit2_with_created','crash'):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as d:
+                root=Path(d);cache=root/'data-cache';cache.mkdir();(cache/'new.pdf').write_bytes(b'%PDF-new')
+                batch=root/'batches/unknown';batch.mkdir(parents=True)
+                run=self.api_launch(['not_written:DRIVE_READ_FAILED',outcome])
+                with patch('subprocess.run',side_effect=run), patch('sys.stderr',io.StringIO()) as errors:
+                    self.assertEqual(mirror.upload(root,batch)['status'],'RETRYABLE')
+                    self.assertIn('DRIVE_API_NOT_WRITTEN DRIVE_READ_FAILED batch=unknown',errors.getvalue())
+                    with self.assertRaisesRegex(ValueError,'UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY'):mirror.upload(root,batch)
+                    intent=mirror.load_state(batch/'upload-intent.json')
+                    self.assertEqual((intent['status'],intent['reason'],intent['attempt_count'],intent['counted_attempts']),
+                                     ('UNKNOWN_REVIEW_REQUIRED','API_UPLOAD_READBACK_REQUIRED',2,1))
+                    self.assertIn('DRIVE_API_UPLOAD_UNKNOWN',errors.getvalue())
+                    with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED|PREVIOUS_UPLOAD_NOT_DONE'):
+                        mirror.check_prior_batches(root)
+                    with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD|PREVIOUS_UPLOAD_NOT_DONE'):mirror.upload(root,batch)
+                    with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR'):self.run_main_upload(root)
+                self.assertEqual(len(run.calls),2)
+                self.assertIn('new.pdf',mirror.load_state(root/'state/uploads.json')['pending'])
+
+    def test_counted_attempt_limit_still_holds_for_unproven_attempts(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);cache=root/'data-cache';cache.mkdir();(cache/'new.pdf').write_bytes(b'%PDF-new')
-            batch=root/'batches/quota';batch.mkdir(parents=True)
-            with patch('subprocess.run',side_effect=self.quota_launch([self.REAL_USAGE_LIMIT_ATTEMPT,self.TOOL_CALL_ATTEMPT])) as launch:
-                self.assertEqual(mirror.upload(root,batch)['status'],'RETRYABLE')
-                with self.assertRaisesRegex(ValueError,'UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY'):mirror.upload(root,batch)
-                intent=mirror.load_state(batch/'upload-intent.json')
-                self.assertNotIn('status',intent);self.assertEqual((intent['attempt_count'],intent['counted_attempts']),(2,1))
-                with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED'):mirror.check_prior_batches(root)
-                with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
-            self.assertEqual(launch.call_count,2)
-            self.assertFalse((batch/mirror.USAGE_LIMIT_RECEIPT).exists())
-
-    def test_empty_or_broken_launcher_log_still_escalates(self):
-        broken=self.REAL_USAGE_LIMIT_ATTEMPT.replace('{"type":"turn.started"}','{"type":"turn.started"')
-        for name,log in (('empty',None),('broken',broken),('trailing',self.REAL_USAGE_LIMIT_ATTEMPT+'{"type":"item.started"}\n')):
-            with self.subTest(log=name), tempfile.TemporaryDirectory() as d:
-                root=Path(d);cache=root/'data-cache';cache.mkdir();(cache/'new.pdf').write_bytes(b'%PDF-new')
-                batch=root/'batches/quota';batch.mkdir(parents=True)
-                with patch('subprocess.run',side_effect=self.quota_launch([log])):
-                    with self.assertRaisesRegex(ValueError,'UPLOAD_UNKNOWN'):mirror.upload(root,batch)
-                with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED'):mirror.check_prior_batches(root)
+            batch=root/'batches/limit';batch.mkdir(parents=True)
+            with patch('subprocess.run',side_effect=self.api_launch(['not_written:DRIVE_READ_FAILED'])),patch('sys.stderr',io.StringIO()):
+                mirror.upload(root,batch)
+            intent=mirror.load_state(batch/'upload-intent.json')
+            mirror.save(batch/'upload-intent.json',{**intent,'counted_attempts':mirror.MAX_BATCH_UPLOAD_ATTEMPTS})
+            with patch('subprocess.run',side_effect=AssertionError('NO_LAUNCH')):
+                with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR'):mirror.upload(root,batch)
 
     def stuck_batch(self, root, logs, name='20261207T134003901871+0800'):
         """A batch the old version escalated at its third attempt, as found in production on 12/7."""
@@ -780,14 +801,23 @@ class Fixtures(unittest.TestCase):
                                  ('USAGE_LIMIT',0,0,'USAGE_LIMIT_BEFORE_ANY_ITEM_OR_TOOL'))
             text=(batch/mirror.USAGE_LIMIT_RECEIPT).read_text()
             self.assertNotIn('Fixture text',text);self.assertNotIn('00000000-0000',text)
-            # The next slot resumes the batch exactly once (still out of quota: stays retryable, no collection).
-            with patch('subprocess.run',side_effect=self.quota_launch([self.REAL_USAGE_LIMIT_ATTEMPT])) as launch:
+            # JP-22: the next slot resumes the SAME manifest once with the Drive API uploader, no collection.
+            manifest=(batch/'manifest.json').read_bytes()
+            run=self.api_launch(['not_written:TOKEN_REFRESH_TRANSPORT','done'])
+            with patch('subprocess.run',side_effect=run),patch.dict(self.paths,coordination=root/'coordination'):
                 self.run_main_upload(root)
-            self.assertEqual(launch.call_count,1)
-            intent=mirror.load_state(batch/'upload-intent.json')
-            self.assertEqual((intent['status'],intent['attempt_count'],intent['counted_attempts'],intent['usage_limit_attempts']),
-                             ('RETRYABLE',4,0,4))
-            self.assertEqual(intent['reclassification_receipt'],mirror.USAGE_LIMIT_RECEIPT)
+                self.assertEqual(len(run.calls),1)
+                intent=mirror.load_state(batch/'upload-intent.json')
+                self.assertEqual((intent['status'],intent['reason'],intent['attempt_count'],intent['counted_attempts'],
+                                  intent['usage_limit_attempts'],intent['api_not_written_attempts']),
+                                 ('RETRYABLE','API_NOT_WRITTEN',4,0,3,1))
+                self.assertEqual(intent['reclassification_receipt'],mirror.USAGE_LIMIT_RECEIPT)
+                self.run_main_upload(root)
+            self.assertEqual(len(run.calls),2)
+            self.assertEqual((batch/'manifest.json').read_bytes(),manifest)
+            self.assertEqual(mirror.load_state(batch/'upload-receipt.json')['status'],'DONE')
+            self.assertIsNone(mirror.check_prior_batches(root))
+            self.assertEqual(mirror.load_state(root/'state/uploads.json')['pending'],{})
 
     def test_stuck_batch_with_any_missing_condition_still_raises(self):
         good=self.REAL_USAGE_LIMIT_ATTEMPT

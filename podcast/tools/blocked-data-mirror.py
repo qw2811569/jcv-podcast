@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Development-only raw mirror and manifest producer; existing feed launcher uploads."""
+"""Development-only raw mirror and manifest producer; the Drive API uploader (JP-21) uploads, no model."""
 import sys
 sys.dont_write_bytecode = True
 import argparse
@@ -44,6 +44,13 @@ def in_collection_window(source, now):
 
 CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
 MAX_BATCH_UPLOAD_ATTEMPTS = 3
+# JP-22: uploads go through the standard-library Drive API uploader of this same release; no model, no launcher.
+UPLOADER = REPO/'podcast/tools/lib/drive_api_uploader.py'
+UPLOADER_EXIT_NOT_WRITTEN = 2
+UPLOADER_EXTRA_ARGS = ()  # tests only (loopback fake Drive); production passes nothing, credentials stay at the uploader default
+UPLOAD_TIMEOUT_SECONDS = 5400
+# Proven zero-write outcomes: retried by the next slot, never counted toward MAX_BATCH_UPLOAD_ATTEMPTS.
+RETRYABLE_REASONS = ('USAGE_LIMIT_BEFORE_UPLOAD', 'API_NOT_WRITTEN')
 CALENDAR = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 # OpenAPI rolls to next year every November; the website serves the same table per year.
 CALENDAR_BY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date={year}0101'
@@ -1033,7 +1040,7 @@ def retryable_intent(intent):
     value = load_state(intent)
     manifest = intent.with_name('manifest.json')
     total, counted = value.get('attempt_count'), counted_attempts(value)
-    return (value.get('status') == 'RETRYABLE' and value.get('reason') == 'USAGE_LIMIT_BEFORE_UPLOAD'
+    return (value.get('status') == 'RETRYABLE' and value.get('reason') in RETRYABLE_REASONS
             and type(total) is int and total >= 1 and counted is not None
             and 0 <= counted <= total and counted < MAX_BATCH_UPLOAD_ATTEMPTS
             and not manifest.is_symlink() and manifest.is_file()
@@ -1122,8 +1129,46 @@ def check_prior_batches(root):
     return retry[0] if retry else None
 
 
+ERROR_CODE_RE = re.compile(r'^[A-Z][A-Z0-9_]{0,99}$')
+
+
+def uploader_error(attempt, stopped):
+    """The uploader's error code (never its detail): STOPPED receipt, else stdout summary, else stderr line."""
+    candidates = [stopped.get('error')] if isinstance(stopped, dict) else []
+    for name, parse in (('uploader.stdout.log', lambda line: json.loads(line).get('error')),
+                        ('uploader.stderr.log', lambda line: line.split()[1] if line.startswith('drive-api-uploader: ') else None)):
+        try:
+            lines = (attempt/name).read_text(errors='replace').splitlines()
+        except OSError:
+            continue
+        for line in reversed(lines):
+            try:
+                candidates.append(parse(line))
+            except (ValueError, AttributeError, IndexError):
+                pass
+    return next((code for code in candidates if isinstance(code, str) and ERROR_CODE_RE.match(code)), 'UNKNOWN_ERROR_CODE')
+
+
+def not_written_receipt(receipt):
+    """A STOPPED receipt that proves nothing was created; None when absent; False when it proves anything else."""
+    if receipt.is_symlink():
+        return False
+    if not receipt.exists():
+        return None
+    if not receipt.is_file():
+        return False
+    try:
+        value = json.loads(receipt.read_bytes())
+    except ValueError:
+        return False
+    if (isinstance(value, dict) and value.get('status') == 'STOPPED' and value.get('write_state') == 'NOT_WRITTEN'
+            and value.get('files') == [] and value.get('created') == [] and value.get('unknown_write') is None):
+        return value
+    return False
+
+
 def upload(root, batch, paths=None):
-    """Use the same launcher + Drive Apps raw tool as feed/EP68; no Drive API client."""
+    """Upload one manifest with the JP-21 Drive API uploader; the same receipt contract, no model."""
     receipt=batch/'upload-receipt.json'
     if receipt.exists():
         value=json.loads(receipt.read_bytes())
@@ -1155,11 +1200,15 @@ def upload(root, batch, paths=None):
         if digest(p.read_bytes())!=row['sha256']:raise ValueError('PENDING_BYTES_CHANGED')
     if not files:return {'status':'NO_NEW_FILES'}
     paths=paths or workspace_paths(REPO/'podcast')
-    if not paths['launcher'].is_file():raise ValueError('WORKSPACE_LAUNCHER_MISSING')
-    manifest={'allowed_root':CACHE_ID,'files':files,'receipt':str(receipt)}
-    save(batch/'manifest.json',manifest)
-    brief=(REPO/'deploy/briefs/podcast-blocked-data-upload.md').read_text().replace('{{MANIFEST}}',str(batch/'manifest.json')).replace('{{RECEIPT}}',str(receipt))
-    (batch/'brief.md').write_text(brief)
+    if not UPLOADER.is_file():raise ValueError('DRIVE_API_UPLOADER_MISSING')
+    if retry:
+        # Resume the SAME manifest bytes (its SHA is pinned in the intent); never re-collect or rewrite it.
+        manifest=load_state(batch/'manifest.json')
+        if (manifest.get('allowed_root')!=CACHE_ID or not isinstance(manifest.get('receipt'),str)
+                or Path(manifest['receipt']).resolve()!=receipt.resolve()):
+            raise ValueError('RETRY_MANIFEST_NOT_THIS_BATCH')
+    else:
+        save(batch/'manifest.json',{'allowed_root':CACHE_ID,'files':files,'receipt':str(receipt)})
     attempt = Path(tempfile.mkdtemp(prefix='upload-attempt-', dir=batch))
     prior = load_state(intent) if retry else {}
     count = prior['attempt_count'] + 1 if retry else 1
@@ -1167,26 +1216,41 @@ def upload(root, batch, paths=None):
     # Counted until proven zero-write: a crash or unknown outcome keeps this attempt on the books.
     record = {'started_at':market.timestamp(),'manifest_sha256':digest((batch/'manifest.json').read_bytes()),
               'attempt': attempt.name, 'attempt_count': count, 'counted_attempts': counted + 1,
-              **{k: prior[k] for k in ('usage_limit_attempts', 'reclassification_receipt') if k in prior}}
+              'uploader': 'drive-api',
+              **{k: prior[k] for k in ('usage_limit_attempts', 'reclassification_receipt', 'api_not_written_attempts')
+                 if k in prior}}
     save(intent,record)
-    env=os.environ.copy();env.update(CODEX_MODEL='gpt-6-sol',MODEL_HANDOFF_EXECUTION_ROOT=str(REPO),MODEL_HANDOFF_WORKSPACE_ROOT=str(REPO),
-        MODEL_HANDOFF_IDENTITY_FD='3', MODEL_HANDOFF_EXPECTED_MODEL='gpt-6-sol',
-        MODEL_HANDOFF_IDENTITY_ADAPTER=str(paths['launcher'].parent/'lib/provider-identity-from-output.mjs'),
-        CODEX_LAST_MESSAGE=str(attempt/'last-message.md'))
-    with (attempt/'launcher.jsonl').open('w') as output, (attempt/'launcher.stderr.log').open('w') as errors:
-        result=subprocess.run(['/bin/bash','-c','exec 3>"$1"; exec /bin/bash "$2" --local "$3"',
-            'mirror-launcher',str(attempt/'identity.json'),str(paths['launcher']),str(batch/'brief.md')],
-            env=env,stdout=output,stderr=errors,timeout=5400)
-    if result.returncode > 0 and not receipt.exists() and refusal.failed_before_upload(
-            result.returncode, receipt, attempt/'last-message.md',
-            (attempt/'launcher.jsonl').read_bytes()) == 'USAGE_LIMIT':
-        # Proven zero-write (no item/tool before the usage limit): not counted toward MAX_BATCH_UPLOAD_ATTEMPTS.
-        # The next scheduled slot resumes this batch once; there is no retry loop inside a slot.
-        value = {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD'}
+    command=[sys.executable,'-I',str(UPLOADER),'upload','--manifest',str(batch/'manifest.json'),
+             '--receipt',str(receipt),*UPLOADER_EXTRA_ARGS]
+    with (attempt/'uploader.stdout.log').open('w') as output, (attempt/'uploader.stderr.log').open('w') as errors:
+        result=subprocess.run(command,stdin=subprocess.DEVNULL,stdout=output,stderr=errors,timeout=UPLOAD_TIMEOUT_SECONDS)
+    stopped = not_written_receipt(receipt) if result.returncode == UPLOADER_EXIT_NOT_WRITTEN else False
+    if stopped is not False:
+        # Proven zero-write (exit 2, receipt says NOT_WRITTEN or none written): not counted toward
+        # MAX_BATCH_UPLOAD_ATTEMPTS. Keep the STOPPED receipt as evidence in the attempt and free the receipt
+        # path; the next scheduled slot resumes this batch once; there is no retry loop inside a slot.
+        code = uploader_error(attempt, stopped)
+        if stopped is not None:
+            os.replace(receipt, attempt/'upload-receipt.not-written.json')
+        value = {'status': 'RETRYABLE', 'reason': 'API_NOT_WRITTEN', 'error': code}
         save(intent, {**record, **value, 'counted_attempts': counted,
-                      'usage_limit_attempts': prior.get('usage_limit_attempts', 0) + 1})
+                      'api_not_written_attempts': prior.get('api_not_written_attempts', 0) + 1})
+        kind = 'DRIVE_API_CREDENTIALS_ERROR' if code.startswith('CREDENTIALS_') else 'DRIVE_API_NOT_WRITTEN'
+        print(f'blocked-data-mirror: {kind} {code} batch={batch.name} (nothing written; next slot retries)',
+              file=sys.stderr, flush=True)
         return value
-    if result.returncode or not receipt.exists():raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY')
+    if result.returncode or not receipt.exists():
+        # Exit 3 (partial/unknown write) or anything unexpected: review and read back, never resend blindly.
+        try:
+            left = json.loads(receipt.read_bytes()) if receipt.is_file() and not receipt.is_symlink() else None
+        except (OSError, ValueError):
+            left = None
+        code = uploader_error(attempt, left)
+        save(intent, {**record, 'status': 'UNKNOWN_REVIEW_REQUIRED', 'reason': 'API_UPLOAD_READBACK_REQUIRED',
+                      'uploader_exit': result.returncode, 'error': code})
+        print(f'blocked-data-mirror: DRIVE_API_UPLOAD_UNKNOWN {code} batch={batch.name} exit={result.returncode} '
+              '(read back before any retry)', file=sys.stderr, flush=True)
+        raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY: '+code)
     value=json.loads(receipt.read_bytes())
     require_readback(value,files,batch)
     acknowledge_upload(root,files,value)
