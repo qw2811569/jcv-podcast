@@ -365,6 +365,8 @@
     "tools/discover-drive-deliveries.py",
     "tools/discover-drive-deliveries.test.py",
     "tools/drive-native-adapter.test.py",
+    "tools/drive-batch-receipt-ssh.py",
+    "tools/drive-batch-receipt-ssh.test.py",
     "tools/ep64-card-rescue.mjs",
     "tools/export-fullmarket-weekly-returns.mjs",
     "tools/export-short-assets.mjs",

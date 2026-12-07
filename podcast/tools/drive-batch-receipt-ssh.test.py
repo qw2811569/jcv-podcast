@@ -17,10 +17,10 @@ class Release:
     def __init__(self, root):
         self.root = Path(root) / 'release'
         self.out = Path(root) / 'receipts'
-        for relative in (m.SELF, m.TOOL, 'podcast/tools/drive-batch-plan.mjs'):
+        listed = (m.SELF, m.TOOL, 'podcast/tools/drive-batch-plan.mjs', 'podcast/voice-profile-奎叔.md')
+        for relative in listed:
             path = self.root / relative; path.parent.mkdir(parents=True, exist_ok=True); path.write_text(relative)
-        self.sums = ''.join(sha((self.root / r).read_bytes()) + '  ' + r + '\n'
-                            for r in sorted((m.SELF, m.TOOL, 'podcast/tools/drive-batch-plan.mjs'))).encode()
+        self.sums = ''.join(sha((self.root / r).read_bytes()) + '  ' + r + '\n' for r in sorted(listed)).encode()
         (self.root / 'SHA256SUMS').write_bytes(self.sums)
 
     def tool(self, code, receipt=None, summary=None, stdout=None):
@@ -53,7 +53,7 @@ class ReceiptSshTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(); self.r = Release(self.tmp.name)
     def tearDown(self): self.tmp.cleanup()
 
-    def test_only_receipt_and_an_air_date_pass_from_the_client(self):
+    def test_only_receipt_and_a_date_pass_from_the_client(self):
         for command in ('rm -rf /', 'receipt; id', 'receipt 2026-12-09 x', 'receipt --date 2026-12-09',
                         'receipt  2026-12-09', 'receipt 2026-12-9', ' receipt', 'receipt\n', 'bash',
                         'cd / ; id', 'cd /;receipt', 'cd / ; receipt; id', 'id ; receipt', 'cd $(id) ; receipt',
@@ -115,15 +115,23 @@ class ReceiptSshTest(unittest.TestCase):
             self.assertEqual((got, out['receipt'], out['receipt_sha256']), (5, None, None))
 
     def test_output_is_ascii_whatever_the_clients_locale(self):
+        def latin1(run):
+            raw = io.BytesIO()
+            with contextlib.redirect_stdout(io.TextIOWrapper(raw, encoding='latin-1')) as stream:
+                code = m.main(['--sums-sha256', sha(self.r.sums), *FIXED, '--out-dir', str(self.r.out), '--path', PATH],
+                              environ={'SSH_ORIGINAL_COMMAND': 'receipt', 'LC_ALL': 'en_US.ISO8859-1'},
+                              run=run, release=self.r.root)
+                stream.flush()
+            return code, json.loads(raw.getvalue().decode('ascii'))
         receipt = {'batch_key': 'k', 'missing': ['EP79-法說會-逐字稿.json']}
-        raw = io.BytesIO()
-        with contextlib.redirect_stdout(io.TextIOWrapper(raw, encoding='latin-1')) as stream:
-            code = m.main(['--sums-sha256', sha(self.r.sums), *FIXED, '--out-dir', str(self.r.out), '--path', PATH],
-                          environ={'SSH_ORIGINAL_COMMAND': 'receipt', 'LC_ALL': 'en_US.ISO8859-1'},
-                          run=self.r.tool(0, receipt), release=self.r.root)
-            stream.flush()
-        self.assertEqual(code, 0)
-        self.assertEqual(json.loads(raw.getvalue().decode('ascii'))['receipt'], receipt)
+        with self.subTest('a receipt'):
+            code, out = latin1(self.r.tool(0, receipt))
+            self.assertEqual((code, out['receipt']), (0, receipt))
+        with self.subTest('a refusal naming a changed file'):
+            (self.r.root / 'podcast/voice-profile-奎叔.md').write_text('changed')
+            self.assertEqual(latin1(self.r.tool(0, receipt)),
+                             (2, {'schema': m.SCHEMA, 'exit': 2, 'drive_writes': 0,
+                                  'error': 'RELEASE_UNVERIFIED RELEASE_FILE_MISMATCH podcast/voice-profile-奎叔.md'}))
 
     def test_anything_doubtful_closes_dispatch(self):
         cases = {

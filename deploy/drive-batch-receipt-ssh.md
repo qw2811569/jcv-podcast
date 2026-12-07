@@ -31,9 +31,10 @@
    - SSH 節點（Execute Command，憑證用上述專用金鑰）：命令 `receipt` 或 `receipt <日期>`；Working Directory 留預設 `/`（路徑裡不要有空白或引號，不然入口會拒絕）。安裝後先手動執行一次，確認回來的是回執 JSON，而不是 `COMMAND_REFUSED`。
    - Code 或 Set：把 stdout 解析成 JSON。
    - IF：`exit == 0`。不是 0 就只記錄，不派。
-   - Remove Duplicates（Remove Items Processed in Previous Executions，Scope 用 Node，依 `receipt.batch_key`）：同一批只往下派一次；重試或重複觸發不重派。
+   - Remove Duplicates（Remove Items Processed in Previous Executions，Scope 用 Workflow，依 `receipt.batch_key`）：同一批只往下派一次；重試或重複觸發不重派。
    - 往下派稿；執行紀錄保留 `batch_key` 與 `receipt_sha256`，供第 3 步對回同一批。
-   - 派稿失敗：Remove Duplicates 在派稿之前就記下 `batch_key`，不處理的話這批會被之後的檢查永遠濾掉。所以派稿節點的錯誤輸出要接同一個 Remove Duplicates 的 Clear Deduplication History，並發告警，讓下一次排程重新派。這只會重派當天這一批，因為排程只查當天（午夜後查週五）。第 3 步正式驗收時要實測這條路。
+   - 派稿失敗：Remove Duplicates 在派稿之前就記下 `batch_key`，不處理的話這批會被之後的檢查永遠濾掉。所以派稿節點的錯誤輸出要接另一個 Remove Duplicates 節點，operation 用 Clear Deduplication History、Scope 同樣用 Workflow（一個節點只有一種 operation；兩邊都用 Node 的話清的是各自的紀錄，清不到），並發告警，讓下一次排程重新派。這只會重派當天這一批，因為排程只查當天（午夜後查週五）。
+   - 重派的前提是下游也依 `batch_key` 認得同一批：派稿若其實已送達、只是回應逾時，也會走錯誤輸出，下游必須把同一個 `batch_key` 視為已收，不然會重複。第 3 步正式驗收時要實測失敗重派與逾時兩條路；做不到下游去重，就改成只在確定沒送出時才清紀錄。
 
 ## 回退
 
