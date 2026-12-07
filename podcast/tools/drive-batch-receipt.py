@@ -472,6 +472,34 @@ def _staged(folder, data):
     return path
 
 
+def _identities(path):
+    """(st_dev, st_ino) of every folder on disk at or above path; parts not made yet are skipped."""
+    ids = set()
+    for part in (path, *path.parents):
+        try:
+            st = part.stat()
+        except OSError:
+            continue
+        ids.add((st.st_dev, st.st_ino))
+    return ids
+
+
+def overlapping(out, other):
+    """True when out and other are one folder or one holds the other, by name or by identity on disk.
+    Identity catches spellings a name check cannot reduce, such as case on a case-insensitive volume
+    or the /System/Volumes/Data firmlink on macOS."""
+    if out == other or other in out.parents or out in other.parents:
+        return True
+    for inner, outer in ((out, other), (other, out)):
+        try:
+            st = outer.stat()
+        except OSError:
+            continue
+        if (st.st_dev, st.st_ino) in _identities(inner):
+            return True
+    return False
+
+
 def _ensure_dir(folder):
     """mkdir -p where each new entry is synced into its parent."""
     created = []
@@ -560,9 +588,13 @@ def main(argv=None, now=None, run=subprocess.run):
     if not replay and not args.feed_state:
         parser.error('--feed-state is required for a live check')
     out = Path(args.out_dir).resolve()
-    inputs = [args.feed_state, args.podcast_root, args.schema_root or args.podcast_root or OWN_PODCAST_ROOT,
-              args.brief and Path(args.brief).parent]
-    if any(out == q or q in out.parents or out in q.parents for q in (Path(i).resolve() for i in inputs if i)):
+    guarded = [args.feed_state, args.podcast_root, args.schema_root or args.podcast_root or OWN_PODCAST_ROOT]
+    if args.brief:
+        brief = Path(args.brief).resolve()
+        guarded.append(brief.parent)
+        if brief.parent.name == 'cowork' and EPISODE.fullmatch(brief.parent.parent.name):
+            guarded.append(brief.parents[2])  # the podcast root holding <episode>/cowork/<brief>
+    if any(overlapping(out, Path(i).resolve()) for i in guarded if i):
         parser.error('--out-dir must lie outside the feed state, podcast root, schema root and brief folder')
     if not all(NAME_TAG.fullmatch(tag) for tag in args.name_tag):
         parser.error('--name-tag takes four digits')

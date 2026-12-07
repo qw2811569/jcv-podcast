@@ -368,6 +368,39 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in self.b.feed.iterdir()), before)
         self.assertFalse((self.b.podcast / 'receipts').exists())
 
+    def test_out_dir_guard_covers_every_input_by_name_and_by_identity(self):
+        def refused(*args):
+            with self.assertRaises(SystemExit) as stop, contextlib.redirect_stderr(io.StringIO()):
+                m.main(list(args), now=NOW, run=self.b.fake_rclone())
+            self.assertEqual(stop.exception.code, 2)
+        live = ['--podcast-root', str(self.b.podcast), '--date', '2026-10-02', '--rclone-remote', 'gdrive:',
+                '--feed-state', str(self.b.feed)]
+        brief = ['--brief', str(self.b.brief_path), '--episode', 'ep60', '--date', '2026-10-02',
+                 '--listing', self.b.save(self.b.inbox, 'inbox'), '--feed-state', str(self.b.feed)]
+        link = self.b.root / 'feed-link'; link.symlink_to(self.b.feed)
+        with self.subTest('an explicit schema root'):
+            schema = self.b.root / 'schema'; schema.mkdir()
+            refused(*live, '--schema-root', str(schema), '--out-dir', str(schema / 'receipts'))
+        with self.subTest('the default schema root of a --brief run'):
+            own = self.b.root / 'own-podcast'; own.mkdir()
+            with mock.patch.object(m, 'OWN_PODCAST_ROOT', own):
+                refused(*brief, '--out-dir', str(own / 'receipts'))
+        with self.subTest('the brief folder'):
+            loose = self.b.root / 'loose'; loose.mkdir(); shutil.copy(self.b.brief_path, loose / 'brief.json')
+            refused('--brief', str(loose / 'brief.json'), *brief[2:], '--schema-root', str(PODCAST),
+                    '--out-dir', str(loose / 'receipts'))
+        with self.subTest('the podcast root holding a --brief'):
+            refused(*brief, '--schema-root', str(PODCAST), '--out-dir', str(self.b.podcast / 'ep61' / 'receipts'))
+        with self.subTest('a feed state named through a symlink'):
+            refused('--podcast-root', str(self.b.podcast), '--schema-root', str(PODCAST), '--date', '2026-10-02',
+                    '--rclone-remote', 'gdrive:', '--feed-state', str(link), '--out-dir', str(self.b.feed / 'receipts'))
+        with self.subTest('one folder under a spelling the name check cannot reduce'):
+            # resolve() left as spelled stands in for case on a case-insensitive volume or a macOS firmlink
+            with mock.patch.object(Path, 'resolve', Path.absolute):
+                refused(*live, '--schema-root', str(PODCAST), '--out-dir', str(link / 'receipts'))
+        self.assertEqual(sorted(p.name for p in self.b.root.rglob('receipts')), [])
+        self.assertEqual(sorted(p.name for p in self.b.feed.iterdir()), ['2026-10-02-fri-1.json'])
+
     def test_bad_registry_json_is_an_error_not_a_crash(self):
         (self.b.podcast / 'episode-registry.json').write_text(
             '{"episodes": {"ep60": {"air_date": "2026-10-02"}, "ep60": {"air_date": "2026-10-09"}}}')
@@ -576,6 +609,14 @@ class BatchReceiptTest(unittest.TestCase):
             (self.b.feed / '2026-10-02-fri-1.json').write_text(delivered)
             code, _, receipt = self.b.live()
             self.assertEqual((code, receipt['handoff']['status']), (3, 'FEED_BRIEF_NOT_DELIVERED'))
+        for label, change in (('the same bytes under another Drive file', {'drive_id': 'not-the-brief'}),
+                              ('a read-back that differs', {'readback_sha256': '0' * 64})):
+            with self.subTest('a witness with ' + label + ' does not deliver this brief'):
+                self.fresh()
+                state = self.b.feed_done(); state['upload']['verified_files'][0].update(change)
+                self.b.set_feed('2026-10-02-fri-1', state)
+                code, _, receipt = self.b.live()
+                self.assertEqual((code, receipt['handoff']['status']), (3, 'FEED_BRIEF_NOT_DELIVERED'))
         cases = {
             'no feed run recorded': (lambda: (self.b.feed / '2026-10-02-fri-1.json').unlink(), 'FEED_STATE_MISSING'),
             'the run stopped': (lambda: self.b.set_feed('2026-10-02-fri-1', dict(self.b.feed_done(), status='STOPPED')),
