@@ -1,5 +1,9 @@
 import sys
 sys.dont_write_bytecode = True
+# JP-23 safety: never reach the real Drive credentials or Google from tests. The Mac that
+# runs these tests holds the production OAuth file under the real HOME.
+import os as _os, tempfile as _tempfile
+_os.environ['HOME'] = _tempfile.mkdtemp(prefix='jp23-test-home-')
 import configparser
 import contextlib
 import io
@@ -10,6 +14,7 @@ from unittest.mock import patch
 spec = importlib.util.spec_from_file_location('drive_cycle', Path(__file__).with_name('drive-cycle.py'))
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
+m.DRIVE_API_BASE = 'http://127.0.0.1:9'  # JP-23: loopback only, never Google
 
 
 class DevelopmentHost(unittest.TestCase):

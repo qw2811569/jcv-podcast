@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# JP-23 safety: never reach the real Drive credentials or Google from tests. The Mac that
+# runs these tests holds the production OAuth file under the real HOME.
+import os as _os, tempfile as _tempfile
+_os.environ['HOME'] = _tempfile.mkdtemp(prefix='jp23-test-home-')
 """Offline contract/slot/margin integration; no real Drive, model or VM mutation."""
 import datetime as dt
 import importlib.util

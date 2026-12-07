@@ -37,8 +37,80 @@ METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 OPTIONAL_NEW_METHODS = {'app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'}
 
 
+UPLOADER = Path(__file__).parent / 'lib/drive_api_uploader.py'
+API_TRANSPORT = 'drive-api/v1'
+PACKET_ID = '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'
+NARRATIVE_FOLDER = '14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz'
+NARRATIVE_GAP = ('週評缺件：本批由 controller 以 Drive API 直接上傳，不經模型讀 market-narrative；請 app 自讀 '
+                 'https://drive.google.com/drive/folders/' + NARRATIVE_FOLDER
+                 + ' 當週最新週評，記原檔名與一句主命題；缺檔照列 gap，不猜內容。')
+# Test seam only: a loopback fake Drive server. Production passes nothing, so the uploader and
+# the read-only checks use Google's endpoint and the uploader's default credential path.
+DRIVE_API_BASE = None
+_API = None
+
+
+def api_module():
+    global _API
+    if _API is None:
+        spec = importlib.util.spec_from_file_location('drive_api_uploader', UPLOADER)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _API = module
+    return _API
+
+
+class ApiReader:
+    """Read-only Drive API view with the NativeDrive interface (listing/metadata/raw/close).
+
+    Uses only the uploader's GET helpers; it has no write method."""
+    def __init__(self):
+        api = api_module()
+        try:
+            http = api.Http(timeout=120)
+            auth = api.Auth(api.load_credentials(api.DEFAULT_CREDENTIALS), http)
+            base = api.allowed_endpoint(DRIVE_API_BASE or api.GOOGLE_API_BASE, api.GOOGLE_API_BASE)
+            self.drive = api.DriveApi(auth, http, base, read_retries=3 if DRIVE_API_BASE is None else 1,
+                                      backoff=2.0 if DRIVE_API_BASE is None else 0)
+        except api.Stop as error:
+            raise ValueError('DRIVE_API_' + error.code) from None
+
+    def call(self, method, *args):
+        try:
+            return method(*args)
+        except api_module().Stop as error:
+            raise ValueError('DRIVE_API_' + error.code) from None
+
+    @staticmethod
+    def row(value):
+        return {'id': value.get('id'), 'name': value.get('name'), 'title': value.get('name'),
+                'mime_type': value.get('mimeType'), 'parent_ids': value.get('parents'), 'size': value.get('size'),
+                'trashed': value.get('trashed', False)}
+
+    def children(self, ident):
+        return [self.row(value) for value in self.call(self.drive.list_children, ident)]
+
+    def listing(self, ident):
+        # list_children follows every page and refuses incompleteSearch; nothing is truncated.
+        return {'files': self.children(ident), 'completeness': 'declared_complete', 'next_page_token': None}
+
+    def metadata(self, ident):
+        return self.row(self.call(self.drive.metadata, ident))
+
+    def raw(self, meta):
+        return self.call(self.drive.download, meta['id'])
+
+    def close(self):
+        pass
+
+
+def feed_reader():
+    """Read-only Drive access for the feed's method gate and second-feed packet check."""
+    return ApiReader()
+
+
 def native_drive():
-    # Reuse the existing read-only Apps transport; never add a second Drive route.
+    # Existing read-only Apps transport; now only the failure notice still uses it.
     spec = importlib.util.spec_from_file_location('drive_native_adapter',
         Path(__file__).parent / 'lib/drive-native-adapter.py')
     module = importlib.util.module_from_spec(spec)
@@ -202,7 +274,7 @@ def first_feed(state_root, date):
                 raise ValueError('FIRST_FEED_PREPARE_REQUIRES_READBACK')
             return preparation.get('episode'), None
         return None, None
-    if first.get('status') == 'RETRYABLE' and retryable_usage_limit(first.get('upload', {})):
+    if first.get('status') == 'RETRYABLE' and retryable_no_upload(first.get('upload', {})):
         preparation = first.get('preparation') or {}
         if first.get('source_route') == formal_reader.MAC_LOCAL:
             return preparation['episode'], None
@@ -247,6 +319,19 @@ def retryable_usage_limit(result):
     attempts = result.get('model_attempts', [])
     return (result.get('status') == 'RETRYABLE' and bool(attempts) and all(proved_no_upload(a) for a in attempts)
             and any(a.get('reason') == 'USAGE_LIMIT' for a in attempts))
+
+
+def api_not_written(result):
+    """Drive API uploader exit 2 with a NOT_WRITTEN receipt: proved that nothing was written."""
+    return (result.get('status') == 'RETRYABLE' and result.get('transport') == API_TRANSPORT
+            and result.get('reason') == 'DRIVE_API_NOT_WRITTEN' and result.get('pre_execution') is True
+            and result.get('write_state') == 'NOT_WRITTEN' and result.get('api_exit_code') == 2
+            and type(result.get('external_mutations')) is int and result['external_mutations'] == 0)
+
+
+def retryable_no_upload(result):
+    """Either proved no-upload outcome; both follow the existing RETRYABLE rules."""
+    return retryable_usage_limit(result) or api_not_written(result)
 
 
 def attempt_models(ready, attempt, max_attempts=3, tracker=None):
@@ -554,7 +639,7 @@ def check_methods(manifest, evidence_root, *, read_only=None):
     inventory = {'folder_id': METHOD_FOLDER, 'complete': True, 'files': []}
     read = read_only or (lambda call: call())
     if candidates:
-        drive = read(native_drive)
+        drive = read(feed_reader)
         try:
             # NativeDrive rejects bounded/full/incomplete listings instead of guessing completeness.
             listing = read(lambda: drive.listing(METHOD_FOLDER))
@@ -615,7 +700,7 @@ def preflight_upload(ready):
     root = manifest_path.resolve().parent
     if manifest.get('feed_number') == 2:
         # Refuse a packet changed by recording/adoption or another writer since feed 1.
-        drive = read_only(native_drive)
+        drive = read_only(feed_reader)
         try:
             meta = read_only(lambda: drive.metadata('1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'))
             if meta.get('id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt' or meta.get('parent_ids') != [INBOX_FOLDER] or meta.get('name', meta.get('title')) != 'session-packet.json' or meta.get('mime_type') != 'application/json':
@@ -743,8 +828,370 @@ def verify_upload_receipt(ready, delivered):
         raise ValueError('PACKET_LAST_READBACK_MISMATCH')
     if type(delivered.get('external_mutations')) is not int or delivered['external_mutations'] < 0:
         raise ValueError('EXTERNAL_MUTATION_COUNT_MISSING')
-    verify_upload_events(ready, delivered, final)
+    if delivered.get('transport') == API_TRANSPORT:
+        verify_api_evidence(ready, delivered, final)
+    elif 'transport' in delivered:
+        raise ValueError('UPLOAD_TRANSPORT_UNKNOWN')
+    else:
+        verify_upload_events(ready, delivered, final)
     return delivered
+
+
+def sha256(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def write_new(path, raw):
+    with Path(path).open('xb') as output:
+        output.write(raw)
+        output.flush()
+        os.fsync(output.fileno())
+    return sha256(raw)
+
+
+def finalize_manifest(ready):
+    """Deterministic replacement for the model's note step: START-HERE-final.md + final manifest.
+
+    Only the generated routing note changes (its local_path/bytes/sha256); every original,
+    the packet and the source manifest stay byte-for-byte."""
+    source = Path(ready['manifest'])
+    raw = source.read_bytes()
+    if source.is_symlink() or sha256(raw) != ready['manifest_sha256']:
+        raise ValueError('MANIFEST_CHANGED_BEFORE_UPLOAD')
+    manifest = json.loads(raw)
+    validate_destinations(manifest)
+    notes = [row for row in manifest['files'] if row.get('source') == 'generated routing note']
+    if len(notes) != 1:
+        raise ValueError('ROUTING_NOTE_REQUIRED')
+    note = notes[0]
+    local = Path(note['local_path'])
+    note_raw = local.read_bytes()
+    if local.is_symlink() or len(note_raw) != note['bytes'] or sha256(note_raw) != note['sha256']:
+        raise ValueError('ROUTING_NOTE_DRIFT')
+    text = note_raw.decode()
+    if '週評缺件：' not in text and not ('當週最新週評檔名：' in text and '一句主命題：' in text):
+        text = text.rstrip('\n') + '\n\n' + NARRATIVE_GAP + '\n'
+    updated = text.encode()
+    target = source.resolve().parent / 'START-HERE-final.md'
+    note.update(local_path=str(target), bytes=len(updated), sha256=write_new(target, updated))
+    final = source.resolve().parent / 'final-upload-manifest.json'
+    final_raw = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
+    return final, write_new(final, final_raw)
+
+
+def api_upload_manifest(ready, final, attempt_dir):
+    """Strict projection of the final feed manifest onto the uploader's operation manifest.
+
+    Every row keeps its local path, bytes, SHA and MIME; each feed operation maps to one
+    uploader operation that is never looser (no version names, no create of a pinned ID)."""
+    api = api_module()
+    validate_destinations(final)
+    feed_two = final.get('feed_number') == 2
+    files = final['files']
+    packet = files[-1]
+    if packet.get('publish_last') is not True or packet.get('file_id') != PACKET_ID \
+            or packet.get('file_name') != 'session-packet.json' or packet.get('operation') != 'update' \
+            or packet.get('mime_type') != 'application/json' or any(row.get('publish_last') for row in files[:-1]):
+        raise ValueError('API_PACKET_ROW_INVALID')
+    rows = []
+
+    def add(row, relative, operation, root=INBOX_FOLDER, **extra):
+        name = relative.rsplit('/', 1)[-1]
+        if not isinstance(row.get('file_name'), str) or row['file_name'] != name or not name \
+                or any(ord(c) < 32 for c in relative) or '\\' in relative:
+            raise ValueError('API_FILE_NAME_INVALID: ' + str(row.get('file_name')))
+        if row.get('mime_type') != api.op_mime_for(name):
+            raise ValueError('API_MIME_MISMATCH: ' + name)
+        rows.append({'relative_path': relative, 'local_path': row['local_path'], 'bytes': row['bytes'],
+                     'sha256': row['sha256'], 'mime': row['mime_type'], 'operation': operation, 'publish_last': False,
+                     **({'root': root} if root != INBOX_FOLDER else {}), **extra})
+
+    for row in files[:-1]:
+        operation = row.get('operation')
+        if row.get('file_id') is not None or row.get('folder_id') != INBOX_FOLDER:
+            raise ValueError('API_ORIGINAL_ROW_INVALID: ' + str(row.get('file_name')))
+        if operation == 'upload_or_reuse_exact':
+            add(row, row['file_name'], 'create_or_reuse_exact')
+        elif operation == 'update_or_create_unique' and (status_projection(row) or (
+                row.get('source') == 'generated routing note' and not feed_two)):
+            add(row, row['file_name'], 'update_or_create_unique')
+        else:
+            raise ValueError('API_OPERATION_UNSUPPORTED: ' + str(operation))
+    for row in card_material_rows(final)[0]:
+        if row.get('operation') != 'upload_or_reuse_exact' or row.get('publish_last') is not False or 'folder_id' in row:
+            raise ValueError('CARD_DESTINATION_OR_MIME_INVALID')
+        add(row, row['folder_path'] + '/' + row['file_name'], 'create_or_reuse_exact')
+    candidates = final.get('method_candidates', [])
+    if candidates and 'method_plan' not in ready:
+        raise ValueError('METHOD_PREFLIGHT_REQUIRED')
+    plan = ready.get('method_plan', {'methods': [], 'method_gaps': []})
+    selected = {row['file_name']: row for row in plan['methods']}
+    gaps = {row['file_name'] for row in plan['method_gaps']}
+    if len(selected) != len(plan['methods']) or not set(selected) <= {row['file_name'] for row in candidates}:
+        raise ValueError('METHOD_PLAN_OUTSIDE_MANIFEST')
+    for row in candidates:
+        planned = selected.get(row['file_name'])
+        if planned is None:
+            if row['file_name'] not in gaps:
+                raise ValueError('METHOD_PLAN_INCOMPLETE: ' + row['file_name'])
+            continue
+        if row.get('operation') != 'update_existing_id_only_if_raw_sha_differs' or row.get('folder_id') != METHOD_FOLDER \
+                or planned.get('folder_id') != METHOD_FOLDER or planned.get('sha256') != row['sha256'] \
+                or planned.get('operation') not in {'reuse', 'update'}:
+            raise ValueError('METHOD_PLAN_ROW_INVALID: ' + row['file_name'])
+        if feed_two and planned['operation'] != 'reuse':
+            raise ValueError('SECOND_FEED_IMMUTABLE_SOURCE_UPDATE: ' + row['file_name'])
+        add(row, row['file_name'], 'existing_id_exact' if feed_two else 'update_existing_id', root=METHOD_FOLDER,
+            file_id=planned['file_id'], expected_before_sha256=planned['before_sha256'])
+    extra = {'file_id': PACKET_ID}
+    if feed_two:
+        if not re.fullmatch(r'[0-9a-f]{64}', str(final.get('previous_feed_packet_sha256'))):
+            raise ValueError('SECOND_FEED_PREVIOUS_PACKET_SHA_REQUIRED')
+        extra['expected_before_sha256'] = final['previous_feed_packet_sha256']
+    add(packet, 'session-packet.json', 'update_existing_id', **extra)
+    rows[-1]['publish_last'] = True
+    attempt = Path(attempt_dir).resolve()
+    return {'schema': 'drive-api-feed-upload/v1', 'episode': ready['episode'], 'allowed_root': INBOX_FOLDER,
+            'extra_roots': [METHOD_FOLDER] if any(row.get('root') == METHOD_FOLDER for row in rows) else [],
+            'before_dir': str(attempt / 'before-raw'), 'receipt': str(attempt / 'upload-receipt.json'), 'files': rows}
+
+
+ALLOWED_RESULTS = {'create_or_reuse_exact': {'CREATED', 'REUSED'},
+                   'update_or_create_unique': {'CREATED', 'REUSED', 'UPDATED'},
+                   'update_existing_id': {'REUSED', 'UPDATED'}, 'existing_id_exact': {'REUSED'}}
+
+
+def api_delivered(ready, final, plan_manifest, receipt):
+    """Project a DONE uploader receipt onto the existing feed receipt fields (ledger-compatible)."""
+    rows, got = plan_manifest['files'], receipt.get('files')
+    if receipt.get('status') != 'DONE' or not isinstance(got, list) or len(got) != len(rows) \
+            or not isinstance(receipt.get('folders'), list):
+        raise ValueError('API_RECEIPT_INCOMPLETE')
+    seen = set()
+    for row, item in zip(rows, got):
+        root = row.get('root', INBOX_FOLDER)
+        if not isinstance(item, dict) or item.get('relative_path') != row['relative_path'] or item.get('root') != root \
+                or item.get('name') != row['relative_path'].rsplit('/', 1)[-1] \
+                or item.get('bytes') != row['bytes'] or item.get('sha256') != row['sha256'] \
+                or item.get('readback_sha256') != row['sha256'] or item.get('mime_type') != row['mime'] \
+                or item.get('requested_operation') != row['operation'] \
+                or item.get('operation') not in ALLOWED_RESULTS[row['operation']]:
+            raise ValueError('API_RECEIPT_ROW_MISMATCH: ' + row['relative_path'])
+        if not isinstance(item.get('file_id'), str) or not re.fullmatch(r'[A-Za-z0-9_-]+', item['file_id']) \
+                or item['file_id'] in seen or item['file_id'] in {INBOX_FOLDER, METHOD_FOLDER, *DENIED_FOLDERS}:
+            raise ValueError('API_RECEIPT_DRIVE_ID_MISSING_OR_REUSED')
+        seen.add(item['file_id'])
+        if 'file_id' in row and item['file_id'] != row['file_id']:
+            raise ValueError('API_RECEIPT_PINNED_ID_MISMATCH: ' + row['relative_path'])
+        if row.get('expected_before_sha256') and item.get('before_sha256') != row['expected_before_sha256']:
+            raise ValueError('API_RECEIPT_BEFORE_SHA_MISMATCH: ' + row['relative_path'])
+        if item['operation'] == 'UPDATED' and not re.fullmatch(r'[0-9a-f]{64}', str(item.get('before_sha256'))):
+            raise ValueError('API_RECEIPT_BEFORE_SHA_MISSING: ' + row['relative_path'])
+        if '/' not in row['relative_path'] and item.get('parent_id') != root:
+            raise ValueError('API_RECEIPT_PARENT_MISMATCH: ' + row['relative_path'])
+    count = len(final['files']) - 1
+    card_rows = card_material_rows(final)[0]
+    plan = ready.get('method_plan', {'methods': [], 'method_gaps': []})
+    selected = {row['file_name'] for row in plan['methods']}
+    method_rows = [row for row in final.get('method_candidates', []) if row['file_name'] in selected]
+    if count + len(card_rows) + len(method_rows) + 1 != len(rows):
+        raise ValueError('API_RECEIPT_GROUPS_MISMATCH')
+    files_got, card_got = got[:count] + got[-1:], got[count:count + len(card_rows)]
+    method_got = got[count + len(card_rows):-1]
+    delivered = {
+        'status': 'DONE', 'transport': API_TRANSPORT, 'episode': ready['episode'],
+        'source_manifest_sha256': ready['manifest_sha256'], 'packet_id': PACKET_ID,
+        'packet_raw_sha256': got[-1]['readback_sha256'],
+        'verified_files': [{'local_path': row['local_path'], 'drive_id': item['file_id'], 'parent_id': item['parent_id'],
+                            'mime_type': item['mime_type'], 'bytes': row['bytes'], 'sha256': row['sha256'],
+                            'readback_sha256': item['readback_sha256'], 'operation': item['operation']}
+                           for row, item in zip(final['files'], files_got)],
+        'verified_methods': [{'file_name': row['file_name'], 'file_id': item['file_id'], 'drive_id': item['file_id'],
+                              'before_sha256': item['before_sha256'], 'bytes': row['bytes'], 'sha256': row['sha256'],
+                              'readback_sha256': item['readback_sha256'], 'operation': item['operation']}
+                             for row, item in zip(method_rows, method_got)],
+        'external_mutations': sum(item['operation'] in {'CREATED', 'UPDATED'} for item in got)
+                              + sum(folder.get('operation') == 'CREATED' for folder in receipt['folders']),
+        'gaps': final.get('gaps', []), 'method_gaps': plan['method_gaps'], 'model_attempts': []}
+    if final.get('card_materials') is not None:
+        delivered.update(
+            card_materials_manifest_sha256=final['card_materials']['sha256'],
+            card_materials_gaps=final.get('card_materials_gaps'),
+            card_material_folders=[{'folder_path': folder['relative_path'], 'drive_id': folder['file_id'],
+                                    'parent_id': folder['parent_id'], 'name': folder['name'],
+                                    'mime_type': folder['mime_type']}
+                                   for folder in receipt['folders'] if folder.get('root') == INBOX_FOLDER],
+            verified_card_materials=[{'source': row['source'], 'local_path': row['local_path'],
+                                      'mime_type': row['mime_type'], 'bytes': row['bytes'], 'sha256': row['sha256'],
+                                      'drive_id': item['file_id'], 'parent_id': item['parent_id'],
+                                      'readback_sha256': item['readback_sha256'], 'operation': item['operation']}
+                                     for row, item in zip(card_rows, card_got)])
+    elif receipt['folders']:
+        raise ValueError('API_RECEIPT_UNEXPECTED_FOLDERS')
+    return delivered
+
+
+def independent_readback(plan_manifest, receipt, reader=None):
+    """Fresh read-only check of every folder and file in the receipt: parent, name, MIME,
+    bytes, raw SHA-256 and that the ID is the only one with that name in its parent."""
+    drive = reader or feed_reader()
+    listings = {}
+
+    def only(parent, name, ident, code):
+        if parent not in listings:
+            listings[parent] = drive.children(parent)
+        same = [row['id'] for row in listings[parent] if row.get('name') == name]
+        if same != [ident]:
+            raise ValueError(code)
+
+    folders, evidence = {}, {'schema': 'drive-api-readback/v1',
+                             'checked_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                             'folders': [], 'files': []}
+    for folder in receipt['folders']:
+        relative, root = folder.get('relative_path'), folder.get('root')
+        parent = root if '/' not in relative else folders.get((root, relative.rsplit('/', 1)[0]))
+        meta = drive.metadata(folder['file_id'])
+        if parent is None or folder.get('parent_id') != parent or meta.get('id') != folder['file_id'] \
+                or meta.get('name') != relative.rsplit('/', 1)[-1] or meta.get('name') != folder.get('name') \
+                or meta.get('parent_ids') != [parent] or meta.get('mime_type') != FOLDER_MIME or meta.get('trashed'):
+            raise ValueError('READBACK_FOLDER_MISMATCH: ' + str(relative))
+        only(parent, meta['name'], folder['file_id'], 'READBACK_FOLDER_DUPLICATE_OR_MISSING: ' + relative)
+        folders[(root, relative)] = folder['file_id']
+        evidence['folders'].append({'relative_path': relative, 'root': root, 'file_id': folder['file_id'],
+                                    'parent_id': parent, 'name': meta['name'], 'mime_type': FOLDER_MIME})
+    for row, item in zip(plan_manifest['files'], receipt['files']):
+        relative, root = row['relative_path'], row.get('root', INBOX_FOLDER)
+        parent = root if '/' not in relative else folders.get((root, relative.rsplit('/', 1)[0]))
+        name = relative.rsplit('/', 1)[-1]
+        meta = drive.metadata(item['file_id'])
+        if parent is None or item.get('parent_id') != parent or meta.get('id') != item['file_id'] \
+                or meta.get('parent_ids') != [parent] or meta.get('name') != name or meta.get('trashed'):
+            raise ValueError('READBACK_PARENT_OR_NAME_MISMATCH: ' + relative)
+        if meta.get('mime_type') != row['mime']:
+            raise ValueError('READBACK_MIME_MISMATCH: ' + relative)
+        if str(meta.get('size')) != str(row['bytes']):
+            raise ValueError('READBACK_BYTES_MISMATCH: ' + relative)
+        raw = drive.raw(meta)
+        if len(raw) != row['bytes'] or sha256(raw) != row['sha256']:
+            raise ValueError('READBACK_SHA_MISMATCH: ' + relative)
+        only(parent, name, item['file_id'], 'READBACK_DUPLICATE_OR_MISSING_NAME: ' + relative)
+        evidence['files'].append({'relative_path': relative, 'root': root, 'file_id': item['file_id'], 'parent_id': parent,
+                                  'name': name, 'mime_type': meta['mime_type'], 'bytes': len(raw), 'sha256': sha256(raw)})
+    return evidence
+
+
+def pinned_json(path, expected_sha, code):
+    path = Path(path)
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(code + '_MISSING')
+    raw = path.read_bytes()
+    if sha256(raw) != expected_sha:
+        raise ValueError(code + '_SHA_MISMATCH')
+    return json.loads(raw)
+
+
+def verify_api_evidence(ready, delivered, final):
+    """Offline replay of the frozen Drive API evidence (manifest, uploader receipt, readback).
+
+    Like the Apps event replay it checks recorded evidence and local bytes, not the remote
+    state today; the live independent readback ran once before DONE was recorded."""
+    validate_destinations(final)
+    attempt = Path(delivered.get('api_manifest_path', '')).resolve().parent
+    if attempt.parent != Path(ready['run']).resolve() or not attempt.name.startswith('drive-api-'):
+        raise ValueError('API_EVIDENCE_OUTSIDE_ATTEMPT')
+    plan_manifest = pinned_json(delivered['api_manifest_path'], delivered.get('api_manifest_sha256'), 'API_MANIFEST')
+    if plan_manifest != api_upload_manifest(ready, final, attempt):
+        raise ValueError('API_MANIFEST_NOT_FROM_FINAL_MANIFEST')
+    if Path(delivered.get('receipt', '')).resolve() != attempt / 'upload-receipt.json' \
+            or Path(delivered.get('readback_path', '')).resolve() != attempt / 'drive-api-readback.json':
+        raise ValueError('API_EVIDENCE_OUTSIDE_ATTEMPT')
+    receipt = pinned_json(delivered['receipt'], delivered.get('receipt_sha256'), 'API_RECEIPT')
+    expected = api_delivered(ready, final, plan_manifest, receipt)
+    if any(delivered.get(key) != value for key, value in expected.items()):
+        raise ValueError('API_DELIVERED_NOT_FROM_RECEIPT')
+    readback = pinned_json(delivered['readback_path'], delivered.get('readback_sha256'), 'API_READBACK')
+    if not isinstance(readback, dict) or readback.get('schema') != 'drive-api-readback/v1' \
+            or not isinstance(readback.get('files'), list) or not isinstance(readback.get('folders'), list) \
+            or len(readback['files']) != len(plan_manifest['files']) or len(readback['folders']) != len(receipt['folders']):
+        raise ValueError('API_READBACK_INCOMPLETE')
+    for row, item, seen in zip(plan_manifest['files'], receipt['files'], readback['files']):
+        if seen != {'relative_path': row['relative_path'], 'root': row.get('root', INBOX_FOLDER), 'file_id': item['file_id'],
+                    'parent_id': item['parent_id'], 'name': item['name'], 'mime_type': row['mime'],
+                    'bytes': row['bytes'], 'sha256': row['sha256']}:
+            raise ValueError('API_READBACK_ROW_MISMATCH: ' + row['relative_path'])
+    for folder, seen in zip(receipt['folders'], readback['folders']):
+        if seen != {'relative_path': folder['relative_path'], 'root': folder['root'], 'file_id': folder['file_id'],
+                    'parent_id': folder['parent_id'], 'name': folder['name'], 'mime_type': FOLDER_MIME}:
+            raise ValueError('API_READBACK_FOLDER_MISMATCH: ' + str(folder.get('relative_path')))
+    resolve_card_destinations(final, delivered)
+
+
+def run_api_uploader(manifest, receipt, log):
+    """The only Drive writer: `<this python> -I drive_api_uploader.py upload` (no model, no codex)."""
+    command = [sys.executable, '-I', str(UPLOADER), 'upload', '--manifest', str(manifest), '--receipt', str(receipt)]
+    if DRIVE_API_BASE is not None:
+        command += ['--api-base', DRIVE_API_BASE, '--backoff', '0', '--read-retries', '1', '--timeout', '10']
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=5400)
+        output, code = result.stdout + result.stderr, result.returncode
+    except subprocess.TimeoutExpired as error:
+        output, code = f'{error.stdout or ""}{error.stderr or ""}\nUPLOADER_TIMEOUT', None
+    Path(log).write_text(feed_status.redact(output if isinstance(output, str) else str(output)))
+    return code
+
+
+def api_upload(ready, reader=None):
+    """Upload the frozen feed through the Drive API uploader, then prove DONE independently.
+
+    exit 0 + DONE receipt + independent readback + offline replay -> DONE;
+    exit 2 + NOT_WRITTEN receipt -> RETRYABLE (proved no upload, existing rules);
+    exit 3, any other exit or any failed check -> STOPPED, readback required, never resent."""
+    manifest = Path(ready['manifest'])
+    if manifest.is_symlink() or sha256(manifest.read_bytes()) != ready['manifest_sha256']:
+        raise ValueError('MANIFEST_CHANGED_BEFORE_UPLOAD')
+    attempt = Path(ready['run']).resolve() / 'drive-api-1'
+    attempt.mkdir(exist_ok=False)
+    final_path, final_sha = finalize_manifest(ready)
+    final = json.loads(final_path.read_bytes())
+    plan_manifest = api_upload_manifest(ready, final, attempt)
+    plan_path, receipt, log = attempt / 'upload-manifest.json', attempt / 'upload-receipt.json', attempt / 'uploader.log'
+    plan_sha = write_new(plan_path, (json.dumps(plan_manifest, ensure_ascii=False, indent=2) + '\n').encode())
+    base = {'transport': API_TRANSPORT, 'episode': ready['episode'], 'source_manifest_sha256': ready['manifest_sha256'],
+            'final_manifest_path': str(final_path), 'final_manifest_sha256': final_sha,
+            'api_manifest_path': str(plan_path), 'api_manifest_sha256': plan_sha, 'receipt': str(receipt),
+            'log': str(log), 'model_attempts': []}
+    code = run_api_uploader(plan_path, receipt, log)
+    value, receipt_sha = None, None
+    if receipt.is_file() and not receipt.is_symlink():
+        raw = receipt.read_bytes()
+        receipt_sha = sha256(raw)
+        try:
+            value = json.loads(raw)
+        except ValueError:
+            value = None
+    base.update(api_exit_code=code, receipt_sha256=receipt_sha)
+    if not isinstance(value, dict):
+        return {**base, 'status': 'STOPPED', 'reason': 'DRIVE_API_RESULT_UNKNOWN_READBACK_REQUIRED',
+                'write_state': None, 'error': 'RECEIPT_MISSING'}
+    error = value.get('error') if isinstance(value.get('error'), str) else None
+    if code == 2 and value.get('status') == 'STOPPED' and value.get('write_state') == 'NOT_WRITTEN' \
+            and value.get('created') == [] and value.get('unknown_write') is None:
+        return {**base, 'status': 'RETRYABLE', 'reason': 'DRIVE_API_NOT_WRITTEN', 'error': error,
+                'write_state': 'NOT_WRITTEN', 'pre_execution': True, 'external_mutations': 0}
+    if code != 0 or value.get('status') != 'DONE':
+        return {**base, 'status': 'STOPPED', 'reason': 'DRIVE_API_RESULT_UNKNOWN_READBACK_REQUIRED',
+                'write_state': value.get('write_state'), 'error': error, 'created': value.get('created')}
+    try:
+        delivered = {**base, **api_delivered(ready, final, plan_manifest, value),
+                     'final_manifest_path': str(final_path), 'final_manifest_sha256': final_sha}
+        evidence = independent_readback(plan_manifest, value, reader)
+        readback = attempt / 'drive-api-readback.json'
+        delivered.update(readback_path=str(readback), readback_sha256=write_new(
+            readback, (json.dumps(evidence, ensure_ascii=False, indent=2) + '\n').encode()))
+        return verify_upload_receipt(ready, delivered)
+    except (KeyError, ValueError, OSError, TypeError, IndexError) as failure:
+        return {**base, 'status': 'STOPPED', 'reason': 'DRIVE_API_DONE_NOT_PROVEN: ' + feed_status.redact(str(failure)),
+                'write_state': 'DONE_UNPROVEN'}
 
 
 def execute_slot(now, state_root, prepare, upload, *, source_route=None):
@@ -889,7 +1336,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
             save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
             return upload(ready)
         delivered = history.run(stage, deliver, missing=ready.get('gaps', []), unknown_write=True) if history else deliver()
-        if retryable_usage_limit(delivered):
+        if retryable_no_upload(delivered):
             return save({'status': 'RETRYABLE', **identity, 'stage': stage, 'reason': delivered['reason'],
                          'preparation': ready, 'upload': delivered})
         if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
@@ -939,9 +1386,11 @@ def failure_notice_plan(key, state):
         episode = None
     stage = state.get('stage')
     if stage == 'upload':
-        clear = retryable_usage_limit(state.get('upload', {}))
+        upload = state.get('upload', {})
+        clear = retryable_no_upload(upload)
         outcome = 'PROVED_NONE' if clear else 'UNKNOWN'
-        reason = 'USAGE_LIMIT_BEFORE_UPLOAD' if clear else 'UPLOAD_RESULT_UNKNOWN_READBACK_REQUIRED'
+        reason = ('DRIVE_API_NOT_WRITTEN' if api_not_written(upload) else 'USAGE_LIMIT_BEFORE_UPLOAD') if clear \
+            else 'UPLOAD_RESULT_UNKNOWN_READBACK_REQUIRED'
     elif stage in {'prepare', 'method_preflight'} and 'upload' not in state:
         outcome = 'NOT_STARTED'
         witness = preparation.get('pointer') or {}
@@ -1319,8 +1768,12 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
             if path.is_symlink() or result['readback_source']['actual_sha256'] != expected_sha:
                 raise ValueError('RECOVERY_RECEIPT_PIN_MISMATCH')
             delivered = verify_upload_receipt(ready, json.loads(raw))
-            result['readback_source'].update(event_log_path=delivered['event_log_path'],
-                                              event_log_sha256=delivered['event_log_sha256'])
+            if delivered.get('transport') == API_TRANSPORT:
+                result['readback_source'].update(api_readback_path=delivered['readback_path'],
+                                                  api_readback_sha256=delivered['readback_sha256'])
+            else:
+                result['readback_source'].update(event_log_path=delivered['event_log_path'],
+                                                  event_log_sha256=delivered['event_log_sha256'])
             if 'date' in previous:
                 manifest = json.loads(Path(delivered['final_manifest_path']).read_text())
                 packet = json.loads(Path(manifest['files'][-1]['local_path']).read_text())
@@ -1581,16 +2034,12 @@ def main(argv=None):
         return 0
     mac_local = platform.system() == 'Darwin'
     bridge = None if mac_local else repo / 'podcast/tools/lib/drive-session/bridge-exec.mjs'
-    template = repo / 'deploy/briefs/podcast-drive-feed.md'
     def dependencies():
-        workspace = roots.resolve_workspace_root(repo/'podcast')
-        launcher = workspace/'scripts/launch-codex.sh'
-        adapter = workspace/'scripts/lib/provider-identity-from-output.mjs'
-        for required in (template, launcher, adapter, *((bridge,) if bridge else ())):
+        # The Drive API uploader is the only writer; no model launcher, brief template or codex.
+        for required in (UPLOADER, *((bridge,) if bridge else ())):
             if not required.is_file():
                 raise SystemExit(f'FIXED_DEPENDENCY_MISSING: {required}')
-        return workspace, launcher, adapter
-    workspace, launcher, adapter = history.run('environment', dependencies)
+    history.run('environment', dependencies)
     replay = replay_ready(args.replay_manifest, args.replay_manifest_sha256) if args.replay_manifest else None
     args.run_root.mkdir(parents=True, exist_ok=True)
     if replay:
@@ -1625,79 +2074,8 @@ def main(argv=None):
         return {**pointer, 'run': str(run), 'manifest_sha256': hashlib.sha256(manifest.read_bytes()).hexdigest()}
 
     def upload(ready):
-        run = Path(ready['run'])
-        manifest = Path(ready['manifest'])
-        if hashlib.sha256(manifest.read_bytes()).hexdigest() != ready['manifest_sha256']:
-            raise ValueError('MANIFEST_CHANGED_BEFORE_MODEL')
-        validate_destinations(json.loads(manifest.read_text()))
-        source = template.read_text() + '''
-
-本票 feed capacity 的完整列舉契約（取代舊的 top_k=100 單頁限制）：
-google_drive.list_folder 只有 url/top_k，沒有 cursor，不得捏造 page_token。
-對每個 folder 先 top_k=100；剛好滿額且無不完整旗標時依序以 200、400、800、1600
-重新列舉同 folder；後次必包含前次全部 ID 且筆數增加。不得合併不完整清單後宣稱完整。
-同一輪已完整列舉過的 folder（例如上傳後重列），新一串可從 100 開始，也可直接從
-「大於上次完整筆數的最小檔位」開始（上次完整 191 筆→直接 200；剛好 200 筆→400），
-不得跳更大；這次必須包含上次完整清單全部 ID。滿額照樣依序往下一檔擴列。
-任何 partial/truncated/incomplete/incompleteSearch/has_more/hasMore/next cursor/token
-或 complete 非 true 一律 STOP。滿 1600、無進展、ID 消失也 STOP。
-只有最後一次筆數小於 top_k、無不完整旗標，才准沿既有同父同名唯一的 reuse/upload/update
-規則操作；每次 tool 原始 args/result 都記入既有事件收據，供固定 verifier 驗證。
-不刪檔、不更改原件更新語意；packet 仍最後處理。這是有界擴列，不是假稱 cursor 分頁。
-
-feed-status.json 是 controller 產生的嘗試帳快照，source=generated feed status。
-只限 manifest 中 folder_id 為既有 inbox、file_name=feed-status.json、application/json、
-operation=update_or_create_unique、publish_last=false 的該列：完整列舉後，同名零檔才建立；
-同名唯一先保存該 ID 的 metadata 與 before raw，SHA 相同 reuse，不同才同 ID 更新一次。
-這份狀態快照在週五第二批也可同 ID 更新；其餘首批原件仍不可覆寫或改名。
-狀態檔 bytes 不得由 uploader 改寫；逐檔 raw readback 後才發布最後唯一 packet。
-快照只包含開始上傳前已記錄的事件，本輪結果由 controller 回來後記本機帳，下次合法投遞再同步。
-'''
-
-        def attempt(model, packet):
-            number = ('gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-sol').index(model) + 1
-            attempt_dir = run / f'model-{number}'
-            attempt_dir.mkdir(exist_ok=False)
-            receipt = attempt_dir / 'upload-receipt.json'
-            brief = attempt_dir / 'brief.md'
-            values = {'{{MANIFEST}}': str(manifest), '{{MANIFEST_SHA256}}': packet['manifest_sha256'],
-                      '{{EPISODE}}': packet['episode'], '{{RECEIPT}}': str(receipt),
-                      '{{METHOD_PLAN}}': packet['method_plan_path']}
-            body = source
-            for marker, value in values.items():
-                if marker not in body:
-                    raise ValueError('BRIEF_TEMPLATE_MARKER_MISSING: ' + marker)
-                body = body.replace(marker, value)
-            brief.write_text(body)
-            env = os.environ.copy()
-            env.update({'MODEL_HANDOFF_IDENTITY_FD': '3', 'MODEL_HANDOFF_IDENTITY_ADAPTER': str(adapter),
-                        'MODEL_HANDOFF_EXPECTED_MODEL': model, 'CODEX_MODEL': model,
-                        'MODEL_HANDOFF_EXECUTION_ROOT': str(repo), 'MODEL_HANDOFF_WORKSPACE_ROOT': str(repo),
-                        'CODEX_LAST_MESSAGE': str(attempt_dir / 'last-message.md'),
-                        'MODEL_IDENTITY_RECEIPT': str(attempt_dir / 'identity-receipt.json')})
-            command = ['bash', '-c', 'exec 3>"$MODEL_IDENTITY_RECEIPT"; exec /bin/bash "$MODEL_LAUNCHER" --local "$MODEL_BRIEF"']
-            env['MODEL_LAUNCHER'] = str(launcher)
-            env['MODEL_BRIEF'] = str(brief)
-            result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=5400)
-            output = feed_status.redact(result.stdout + result.stderr)
-            (attempt_dir / 'launcher.log').write_text(output)
-            if receipt.exists():
-                delivered = json.loads(receipt.read_text())
-                if result.returncode == 0:
-                    try:
-                        return verify_upload_receipt(packet, delivered)
-                    except (KeyError, ValueError, OSError, TypeError) as error:
-                        return {'status': 'STOPPED', 'reason': str(error), 'receipt': str(receipt)}
-                return {'status': 'STOPPED', 'reason': 'RECEIPT_NOT_SAME_PACKET_DONE', 'error_original':output, 'receipt': str(receipt)}
-            reason = refusal.failed_before_upload(result.returncode, receipt, attempt_dir/'last-message.md', result.stdout)
-            if reason:
-                return {'status': 'CAPACITY', 'reason': reason, 'pre_execution': True, 'external_mutations': 0,
-                        'model': model, 'error_original':output, 'log': str(attempt_dir / 'launcher.log')}
-            return {'status': 'STOPPED', 'reason': 'MODEL_OR_DRIVE_RESULT_UNKNOWN', 'error_original':output, 'model': model,
-                    'log': str(attempt_dir / 'launcher.log')}
-
         history.episode = ready['episode']
-        return attempt_models(ready, attempt, max_attempts=ready.get('resume_max_model_attempts', 3), tracker=history)
+        return api_upload(ready)
 
     if args.resume_prepare_key:
         result = resume_prepare(now, args.state_root, args.run_root, args.resume_prepare_key,

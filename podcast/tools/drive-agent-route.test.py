@@ -1,6 +1,10 @@
 """Offline synthetic normal-route and Apps replay tests; no production or Drive access."""
 import sys
 sys.dont_write_bytecode = True
+# JP-23 safety: never reach the real Drive credentials or Google from tests. The Mac that
+# runs these tests holds the production OAuth file under the real HOME.
+import os as _os, tempfile as _tempfile
+_os.environ['HOME'] = _tempfile.mkdtemp(prefix='jp23-test-home-')
 import base64, contextlib, datetime, hashlib, importlib.util, io, json, os, subprocess, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch

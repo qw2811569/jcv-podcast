@@ -16,6 +16,18 @@ Failures write status=STOPPED with write_state:
   CONFIRMED_PARTIAL  known creations are listed, no write is in doubt (exit 3; read back first);
   UNKNOWN            a write may or may not have happened (exit 3; read back, never blind resend).
 
+Feed operation mode (JP-23): when manifest rows carry `operation`, every row must, and the
+version-name fallback is never used (stricter than the mirror mode):
+  create_or_reuse_exact  same name absent -> create; unique with equal SHA -> REUSED; else STOP;
+  update_or_create_unique absent -> create; unique equal -> REUSED; unique other bytes -> UPDATED
+                          (same ID, media only, before raw saved first);
+  update_existing_id     the unique same-name file must be `file_id` with the row MIME; optional
+                          expected_before_sha256 must match; equal -> REUSED, else UPDATED;
+  existing_id_exact      as update_existing_id, but other bytes STOP instead of updating.
+`publish_last` may only be true on the last row. A row may name `root` from manifest
+`extra_roots`. Receipt rows then also carry root, name and before_sha256 (update kinds), and
+the receipt lists every resolved folder under `folders`. Any update counts as a write.
+
 Authorization: OAuth 2.0 installed-app refresh token read from
 ~/.config/jcv/podcast-drive/oauth.json (override with --credentials): JSON
 {client_id, client_secret, refresh_token, token_uri, scope}, scope = full Drive, file 0600 in a 0700
@@ -42,6 +54,15 @@ MAX_LIST_PAGES = 200
 LIST_PAGE_SIZE = 1000
 FILE_FIELDS = 'id,name,mimeType,parents,size,trashed'
 EXIT_DONE, EXIT_NOT_WRITTEN, EXIT_READBACK = 0, 2, 3
+OPERATIONS = ('create_or_reuse_exact', 'update_or_create_unique', 'update_existing_id', 'existing_id_exact')
+# Feed mode MIME (same table as drive-cycle MATERIAL_MIME plus PDF); other extensions are text/plain.
+OP_MIME = {'.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg',
+           '.jpeg': 'image/jpeg', '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv',
+           '.txt': 'text/plain', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.pdf': 'application/pdf'}
+
+
+def op_mime_for(name):
+    return OP_MIME.get(PurePosixPath(name).suffix.lower(), 'text/plain')
 
 
 def mime_for(name):
@@ -348,6 +369,30 @@ class DriveApi:
             raise Unknown('create folder response has no id')
         return value
 
+    def update(self, file_id, mime, data):
+        """Same-ID media update; the session start changes nothing, the byte PUT replaces content.
+
+        No name, parents or other metadata are sent (never rename or move)."""
+        start = self._url('/upload/drive/v3/files/' + file_id, {'uploadType': 'resumable', 'fields': FILE_FIELDS,
+                                                               'supportsAllDrives': 'true'})
+        try:
+            _, headers, _ = self._write('PATCH', start, {'Content-Type': 'application/json; charset=UTF-8',
+                                                        'X-Upload-Content-Type': mime,
+                                                        'X-Upload-Content-Length': str(len(data))}, b'{}')
+        except Unknown as error:
+            raise Rejected(0, 'session start failed: ' + str(error)) from None
+        location = {key.lower(): value for key, value in headers.items()}.get('location')
+        if not location or _origin(location) != _origin(self.base):
+            raise Rejected(0, 'session start returned no usable location')
+        _, _, raw = self._write('PUT', location, {'Content-Type': mime, 'Content-Length': str(len(data))}, data)
+        try:
+            value = json.loads(raw)
+        except ValueError:
+            raise Unknown('update response not JSON') from None
+        if not isinstance(value, dict) or value.get('id') != file_id:
+            raise Unknown('update response id mismatch')
+        return value
+
     def upload(self, name, parent, mime, data):
         """Resumable upload: the session start creates nothing; the byte PUT creates the file."""
         metadata = json.dumps({'name': name, 'parents': [parent], 'mimeType': mime}).encode()
@@ -387,26 +432,59 @@ def load_manifest(path):
     files = manifest.get('files')
     if not isinstance(files, list) or not files:
         raise Stop('MANIFEST_FILES_EMPTY')
+    op_mode = any(isinstance(row, dict) and 'operation' in row for row in files)
+    extra = manifest.get('extra_roots', [])
+    if not op_mode and ('extra_roots' in manifest or 'before_dir' in manifest):
+        raise Stop('MANIFEST_FEED_KEYS_WITHOUT_OPERATIONS')
+    if not isinstance(extra, list) or any(not isinstance(item, str) or not ID_RE.match(item) or item == root
+                                          for item in extra) or len(set(extra)) != len(extra):
+        raise Stop('MANIFEST_EXTRA_ROOTS_INVALID')
+    before_dir = manifest.get('before_dir')
+    if before_dir is not None and (not isinstance(before_dir, str) or not Path(before_dir).is_absolute()):
+        raise Stop('MANIFEST_BEFORE_DIR_INVALID')
     seen = set()
-    for row in files:
+    for index, row in enumerate(files):
         if not isinstance(row, dict):
             raise Stop('MANIFEST_ROW_INVALID')
+        if op_mode:
+            check_operation_row(row, index, len(files), root, extra)
         relative = row.get('relative_path')
         if not isinstance(relative, str) or not relative or relative.startswith('/') or '\\' in relative:
             raise Stop('MANIFEST_RELATIVE_PATH_INVALID', str(relative))
         parts = relative.split('/')
         if any(part in ('', '.', '..') for part in parts):
             raise Stop('MANIFEST_RELATIVE_PATH_INVALID', relative)
-        if relative in seen:
+        key = (row.get('root', root), relative)
+        if key in seen:
             raise Stop('MANIFEST_DUPLICATE_PATH', relative)
-        seen.add(relative)
+        seen.add(key)
         if type(row.get('bytes')) is not int or row['bytes'] < 0 or not SHA_RE.match(str(row.get('sha256', ''))):
             raise Stop('MANIFEST_ROW_INVALID', relative)
-        if row.get('mime') != mime_for(relative):
+        if row.get('mime') != (op_mime_for(relative) if op_mode else mime_for(relative)):
             raise Stop('MANIFEST_MIME_MISMATCH', relative)
         if not isinstance(row.get('local_path'), str):
             raise Stop('MANIFEST_ROW_INVALID', relative)
     return manifest
+
+
+def check_operation_row(row, index, count, root, extra):
+    relative = str(row.get('relative_path'))
+    operation = row.get('operation')
+    if operation not in OPERATIONS:
+        raise Stop('MANIFEST_OPERATION_INVALID', relative)
+    if row.get('root', root) not in (root, *extra):
+        raise Stop('MANIFEST_ROOT_NOT_ALLOWED', relative)
+    if type(row.get('publish_last')) is not bool or row['publish_last'] != (index == count - 1 and row['publish_last']):
+        raise Stop('MANIFEST_PUBLISH_LAST_INVALID', relative)
+    if operation in ('update_existing_id', 'existing_id_exact'):
+        if not isinstance(row.get('file_id'), str) or not ID_RE.match(row['file_id']):
+            raise Stop('MANIFEST_FILE_ID_INVALID', relative)
+    elif 'file_id' in row:
+        raise Stop('MANIFEST_FILE_ID_UNEXPECTED', relative)
+    expected = row.get('expected_before_sha256')
+    if expected is not None and (operation not in ('update_existing_id', 'existing_id_exact')
+                                 or not SHA_RE.match(str(expected))):
+        raise Stop('MANIFEST_EXPECTED_BEFORE_INVALID', relative)
 
 
 def read_local(row):
@@ -423,21 +501,30 @@ def read_local(row):
 
 
 class Uploader:
-    def __init__(self, drive, root):
+    def __init__(self, drive, root, before_dir=None):
         self.drive, self.root = drive, root
         self.listings, self.created, self.files = {}, [], []
+        self.folders, self.op_mode, self.before_dir = [], False, before_dir
 
     def children(self, parent, fresh=False):
         if fresh or parent not in self.listings:
             self.listings[parent] = self.drive.list_children(parent)
         return self.listings[parent]
 
-    def check_root(self):
-        meta = self.drive.metadata(self.root)
+    def check_root(self, root=None):
+        root = root or self.root
+        meta = self.drive.metadata(root)
         if meta.get('mimeType') != FOLDER_MIME or meta.get('trashed'):
-            raise Stop('ALLOWED_ROOT_NOT_A_FOLDER', self.root)
+            raise Stop('ALLOWED_ROOT_NOT_A_FOLDER', root)
 
-    def ensure_folder(self, name, parent, relative):
+    def note_folder(self, relative, file_id, parent, name, root, operation):
+        if self.op_mode and not any(row['root'] == root and row['relative_path'] == relative for row in self.folders):
+            self.folders.append({'relative_path': relative, 'file_id': file_id, 'parent_id': parent, 'name': name,
+                                 'root': root, 'operation': operation, 'mime_type': FOLDER_MIME})
+        return file_id
+
+    def ensure_folder(self, name, parent, relative, root=None):
+        root = root or self.root
         same = [row for row in self.children(parent) if row['name'] == name]
         if len(same) > 1:
             raise Stop('FOLDER_NAME_AMBIGUOUS', relative)
@@ -446,7 +533,7 @@ class Uploader:
             if meta.get('mimeType') != FOLDER_MIME or meta.get('name') != name \
                     or meta.get('parents') != [parent] or meta.get('trashed'):
                 raise Stop('FOLDER_NAME_CONFLICT', relative)
-            return meta['id']
+            return self.note_folder(relative, meta['id'], parent, name, root, 'REUSED')
         intent = {'kind': 'folder', 'name': name, 'parent_id': parent, 'relative_path': relative}
         try:
             value = self.drive.create_folder(name, parent)
@@ -461,7 +548,7 @@ class Uploader:
         same = [row for row in self.children(parent, fresh=True) if row['name'] == name]
         if len(same) != 1 or same[0]['id'] != value['id']:
             raise Stop('FOLDER_DUPLICATE_AFTER_CREATE', relative)
-        return value['id']
+        return self.note_folder(relative, value['id'], parent, name, root, 'CREATED')
 
     def verify(self, file_id, name, parent, row):
         meta = self.drive.metadata(file_id)
@@ -517,16 +604,101 @@ class Uploader:
             raise Stop('FILE_DUPLICATE_AFTER_CREATE', row['relative_path'])
         return result
 
-    def receipt_row(self, row, file_id, name, parent, operation):
+    def receipt_row(self, row, file_id, name, parent, operation, before=None):
         mime, readback = self.verify(file_id, name, parent, row)
-        return {'relative_path': row['relative_path'], 'file_id': file_id, 'parent_id': parent,
-                'bytes': row['bytes'], 'sha256': row['sha256'], 'readback_sha256': readback,
-                'operation': operation, 'mime_type': mime}
+        value = {'relative_path': row['relative_path'], 'file_id': file_id, 'parent_id': parent,
+                 'bytes': row['bytes'], 'sha256': row['sha256'], 'readback_sha256': readback,
+                 'operation': operation, 'mime_type': mime}
+        if self.op_mode:
+            value.update(root=row.get('root', self.root), name=name, requested_operation=row['operation'],
+                         before_sha256=before)
+        return value
 
-    def run(self, rows, payloads):
+    def save_before(self, raw):
+        if not self.before_dir:
+            return
+        target = Path(self.before_dir) / digest(raw)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            if target.is_symlink() or target.read_bytes() != raw:
+                raise Stop('BEFORE_RAW_CONFLICT', target.name)
+            return
+        with open(target, 'xb') as handle:
+            handle.write(raw)
+            handle.flush()
+            os.fsync(handle.fileno())
+
+    def place_operation(self, row, data):
+        """Feed mode: one fixed operation per row, never a version name."""
+        root = row.get('root', self.root)
+        parts = row['relative_path'].split('/')
+        parent = root
+        for index, part in enumerate(parts[:-1]):
+            parent = self.ensure_folder(part, parent, '/'.join(parts[:index + 1]), root)
+        name, operation, relative = parts[-1], row['operation'], row['relative_path']
+        same = [item for item in self.children(parent) if item['name'] == name]
+        if len(same) > 1:
+            raise Stop('FILE_NAME_AMBIGUOUS', f'{relative}: {name}')
+        if same and same[0].get('mimeType') == FOLDER_MIME:
+            raise Stop('FILE_NAME_IS_FOLDER', f'{relative}: {name}')
+        pinned = operation in ('update_existing_id', 'existing_id_exact')
+        if pinned and (not same or same[0]['id'] != row['file_id']):
+            raise Stop('EXISTING_ID_NOT_UNIQUE_SAME_NAME', relative)
+        if not same:
+            intent = {'kind': 'file', 'name': name, 'parent_id': parent, 'relative_path': relative}
+            try:
+                value = self.drive.upload(name, parent, row['mime'], data)
+            except Rejected as error:
+                raise Stop('UPLOAD_REJECTED', f'{relative}: HTTP {error.status} {error.reason}') from None
+            except Unknown as error:
+                raise Stop('UPLOAD_RESULT_UNKNOWN', f'{relative}: {error}', unknown=intent) from None
+            self.created.append({**intent, 'file_id': value['id']})
+            result = self.receipt_row(row, value['id'], name, parent, 'CREATED')
+            again = [item for item in self.children(parent, fresh=True) if item['name'] == name]
+            if len(again) != 1 or again[0]['id'] != value['id']:
+                raise Stop('FILE_DUPLICATE_AFTER_CREATE', relative)
+            return result
+        file_id = same[0]['id']
+        meta = self.drive.metadata(file_id)
+        if meta.get('name') != name or meta.get('parents') != [parent] or meta.get('trashed'):
+            raise Stop('EXISTING_SCOPE_MISMATCH', relative)
+        if meta.get('mimeType') != row['mime']:
+            raise Stop('EXISTING_MIME_MISMATCH', f"{relative}: {meta.get('mimeType')}")
+        before_raw = self.drive.download(file_id)
+        before = digest(before_raw)
+        if row.get('expected_before_sha256') and before != row['expected_before_sha256']:
+            raise Stop('BEFORE_SHA_MISMATCH', relative)
+        if before == row['sha256']:
+            return self.receipt_row(row, file_id, name, parent, 'REUSED', before)
+        if operation in ('create_or_reuse_exact', 'existing_id_exact'):
+            raise Stop('SAME_NAME_DIFFERENT_BYTES', relative)
+        self.save_before(before_raw)
+        intent = {'kind': 'file_update', 'name': name, 'parent_id': parent, 'relative_path': relative,
+                  'file_id': file_id, 'before_sha256': before}
+        try:
+            self.drive.update(file_id, row['mime'], data)
+        except Rejected as error:
+            raise Stop('UPDATE_REJECTED', f'{relative}: HTTP {error.status} {error.reason}') from None
+        except Unknown as error:
+            raise Stop('UPDATE_RESULT_UNKNOWN', f'{relative}: {error}', unknown=intent) from None
+        self.created.append(intent)
+        result = self.receipt_row(row, file_id, name, parent, 'UPDATED', before)
+        again = [item for item in self.children(parent, fresh=True) if item['name'] == name]
+        if len(again) != 1 or again[0]['id'] != file_id:
+            raise Stop('FILE_DUPLICATE_AFTER_UPDATE', relative)
+        return result
+
+    def run(self, rows, payloads, extra_roots=()):
+        self.op_mode = any('operation' in row for row in rows)
         self.check_root()
+        for root in extra_roots:
+            self.check_root(root)
         for row in rows:
-            self.files.append(self.place(row, payloads[row['relative_path']]))
+            key = (row.get('root', self.root), row['relative_path'])
+            self.files.append(self.place_operation(row, payloads[key]) if self.op_mode
+                              else self.place(row, payloads[key]))
+        if self.op_mode:
+            return {'status': 'DONE', 'files': self.files, 'folders': self.folders}
         return {'status': 'DONE', 'files': self.files}
 
 
@@ -538,8 +710,11 @@ def stopped_receipt(error, uploader=None, redact=str):
         state = 'CONFIRMED_PARTIAL'
     else:
         state = 'NOT_WRITTEN'
-    return {'status': 'STOPPED', 'write_state': state, 'error': error.code, 'error_detail': redact(error.detail),
-            'files': list(uploader.files) if uploader else [], 'created': created, 'unknown_write': error.unknown}
+    value = {'status': 'STOPPED', 'write_state': state, 'error': error.code, 'error_detail': redact(error.detail),
+             'files': list(uploader.files) if uploader else [], 'created': created, 'unknown_write': error.unknown}
+    if uploader and uploader.op_mode:
+        value['folders'] = list(uploader.folders)
+    return value
 
 
 def write_receipt(path, value):
@@ -595,13 +770,16 @@ def upload_main(args):
             elif Path(listed).resolve() != receipt:
                 raise Stop('MANIFEST_RECEIPT_PATH_MISMATCH')
         api_base = allowed_endpoint(args.api_base, GOOGLE_API_BASE)
-        payloads = {row['relative_path']: read_local(row) for row in manifest['files']}
+        payloads = {(row.get('root', manifest['allowed_root']), row['relative_path']): read_local(row)
+                    for row in manifest['files']}
         credentials = load_credentials(args.credentials)
         http = Http(timeout=args.timeout)
         auth = Auth(credentials, http)
         auth.header()
-        uploader = Uploader(DriveApi(auth, http, api_base, args.read_retries, args.backoff), manifest['allowed_root'])
-        return finish(uploader.run(manifest['files'], payloads))
+        uploader = Uploader(DriveApi(auth, http, api_base, args.read_retries, args.backoff), manifest['allowed_root'],
+                            manifest.get('before_dir'))
+        uploader.op_mode = any('operation' in row for row in manifest['files'])
+        return finish(uploader.run(manifest['files'], payloads, manifest.get('extra_roots', [])))
     except Stop as error:
         return finish(stopped_receipt(error, uploader, auth.redact if auth else str))
     except Exception as error:  # a bug must not look like a clean "nothing written"
