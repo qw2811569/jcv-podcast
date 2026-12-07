@@ -19,6 +19,7 @@ import socket
 import stat
 import subprocess
 import tempfile
+import uuid
 
 REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py')
@@ -439,12 +440,57 @@ def episode_inputs(content_root, expect_episode=None):
     return inputs,sources,gaps
 
 
+# Formal snapshot identities the producer emits (formal-reader.py source_context and
+# card-materials.mjs isFormalIdentity): the VM, or mac-local/v1 on either Mac formal root.
+VM_FORMAL_IDENTITY = {'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'}
+MAC_LOCAL_SOURCE = 'mac-local/v1'
+MAC_FORMAL_ROOT_HOME = '/Users/chenkuichen/app/jcv-podcast/podcast'          # c362fa8f
+MAC_FORMAL_ROOT_SSD = '/Volumes/JCV-Projects/runtime/jcv-podcast/podcast'    # b97bfab1, after A
+MAC_FORMAL_ROOTS = (MAC_FORMAL_ROOT_HOME, MAC_FORMAL_ROOT_SSD)
+HEX64 = re.compile(r'[0-9a-f]{64}')
+
+
+def local_host_uuid_sha256():
+    """sha256(IOPlatformUUID bytes), the producer's host_uuid_sha256; None when not verifiable here."""
+    if platform.system()!='Darwin':return None
+    try:
+        raw=subprocess.check_output(['/usr/sbin/ioreg','-rd1','-c','IOPlatformExpertDevice'],
+                                    text=True,timeout=5,stderr=subprocess.DEVNULL)
+        matches=re.findall(r'^\s*"IOPlatformUUID"\s*=\s*"([0-9A-Fa-f-]+)"\s*$',raw,re.M)
+        if len(matches)!=1:return None
+        return hashlib.sha256(uuid.UUID(matches[0]).bytes).hexdigest()
+    except (OSError,subprocess.SubprocessError,ValueError):
+        return None
+
+
+def formal_identity_problem(identity):
+    """None for a trusted formal identity, else a short reason (never echoes the host hash)."""
+    if not isinstance(identity,dict):return 'IDENTITY_NOT_OBJECT'
+    if 'kind' not in identity:
+        if any(identity.get(key)!=value for key,value in VM_FORMAL_IDENTITY.items()):return 'VM_IDENTITY_MISMATCH'
+        return None
+    if identity['kind']!=MAC_LOCAL_SOURCE:return 'IDENTITY_KIND_UNKNOWN'
+    host=identity.get('host_uuid_sha256')
+    if not isinstance(host,str) or not HEX64.fullmatch(host):return 'MAC_HOST_FORMAT'
+    root=identity.get('root')
+    if not isinstance(root,str) or root not in MAC_FORMAL_ROOTS:return 'MAC_ROOT_NOT_ALLOWED'
+    volume=identity.get('volume_uuid_sha256')
+    if 'volume_uuid_sha256' in identity and (not isinstance(volume,str) or not HEX64.fullmatch(volume)):
+        return 'MAC_VOLUME_FORMAT'
+    if root==MAC_FORMAL_ROOT_SSD and volume is None:return 'MAC_VOLUME_REQUIRED'
+    local=local_host_uuid_sha256()
+    if local is None:return 'MAC_HOST_UNVERIFIABLE'
+    if host!=local:return 'MAC_HOST_MISMATCH'
+    return None
+
+
 def snapshot_inputs(snapshot, expect_episode):
-    if (snapshot.get('schema')!='drive-formal-snapshot/v1' or
-        snapshot.get('identity',{}).get('instance/name')!='jcv-dev' or
-        snapshot.get('identity',{}).get('project/project-id')!='jcv-dev-joyce-20260605' or
-        snapshot.get('episode')!=expect_episode or snapshot.get('active_episode')!=expect_episode):
-        raise ValueError('CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED')
+    if not isinstance(snapshot,dict) or snapshot.get('schema')!='drive-formal-snapshot/v1':
+        raise ValueError('FORMAL_SNAPSHOT_SCHEMA_UNSUPPORTED')
+    problem=formal_identity_problem(snapshot.get('identity'))
+    if problem:raise ValueError('FORMAL_SNAPSHOT_IDENTITY_UNTRUSTED: '+problem)
+    if snapshot.get('episode')!=expect_episode or snapshot.get('active_episode')!=expect_episode:
+        raise ValueError('FORMAL_SNAPSHOT_EPISODE_MISMATCH')
     names={row.get('path') for row in snapshot.get('files',[])}
     intake=expect_episode+'/editorial-intake.json'
     if intake not in names:intake=expect_episode+'/editorial-intake.late-start.json'
@@ -482,7 +528,7 @@ def materialize_snapshot(snapshot_file, content_root, expect_episode):
 def verify_snapshot_root(content_root, expect_episode):
     receipt=load_state(content_root/'snapshot-source.json')
     if receipt.get('schema')!='mirror-content-snapshot/v1' or receipt.get('episode')!=expect_episode:
-        raise ValueError('CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED')
+        raise ValueError('CONTENT_SNAPSHOT_RECEIPT_MISMATCH')
     snapshot_file=Path(receipt['source']);snapshot=json.loads(snapshot_file.read_bytes())
     if digest(snapshot_file.read_bytes())!=receipt['snapshot_sha256']:
         raise ValueError('SNAPSHOT_RAW_BINDING_MISMATCH')
