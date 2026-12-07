@@ -4,8 +4,10 @@ Never contacts Google: every endpoint is http://127.0.0.1:<random port>.
 """
 import sys
 sys.dont_write_bytecode = True
-import hashlib, http.server, importlib.util, json, os, re, shutil, socket, subprocess, tempfile, threading
+import argparse, hashlib, http.server, importlib.util, io, json, os, plistlib, re, shutil, socket, subprocess, tempfile, threading
 import unittest, urllib.parse, urllib.request
+from contextlib import ExitStack
+from unittest.mock import patch
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -516,6 +518,241 @@ class UploaderTest(unittest.TestCase):
                                   'refresh_token': 'fake-new-refresh-DO-NOT-PRINT',
                                   'token_uri': self.base + '/token', 'scope': DRIVE})
         self.assertNotIn('DO-NOT-PRINT', stdout + stderr + line)
+
+
+class MirrorDriveApiTest(unittest.TestCase):
+    """JP-22: blocked-data-mirror end to end through the real uploader process and the fake Drive server."""
+    setUp = UploaderTest.setUp
+    write_credentials = UploaderTest.write_credentials
+    assertNoSecrets = UploaderTest.assertNoSecrets
+    STUCK = '20261207T134003901871+0800'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mirror = load('blocked_data_mirror_for_jp22', REPO / 'podcast/tools/blocked-data-mirror.py')
+
+    def state(self, files):
+        root = self.tmp / 'state'
+        for relative, raw in files.items():
+            path = root / 'data-cache' / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        self.paths = {'launcher': Path('/nonexistent-no-launcher'), 'coordination': root / 'coordination.md',
+                      'tracking': Path('/nonexistent-tracking.md')}
+        return root
+
+    def env(self, mirror=None):
+        mirror = mirror or self.mirror
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        # Only the loopback endpoint and fast retries; credentials stay at the uploader's default path under HOME.
+        stack.enter_context(patch.object(mirror, 'UPLOADER_EXTRA_ARGS', ('--api-base', self.base, '--backoff', '0',
+                                                                         '--read-retries', '1', '--timeout', '10')))
+        stack.enter_context(patch.dict(os.environ, {'HOME': str(self.home)}))
+        self.stderr = stack.enter_context(patch('sys.stderr', io.StringIO()))
+        return stack
+
+    def drive_bytes(self, relative):
+        parent = ROOT_ID
+        parts = relative.split('/')
+        for part in parts[:-1]:
+            [parent] = self.fake.by_name(parent, part)
+        [ident] = self.fake.by_name(parent, parts[-1])
+        return self.fake.files[ident]
+
+    def assertDone(self, root, batch, value, files, mirror=None):
+        mirror = mirror or self.mirror
+        self.assertEqual(value['status'], 'DONE')
+        receipt = json.loads((batch / 'upload-receipt.json').read_text())
+        manifest = json.loads((batch / 'manifest.json').read_text())
+        self.assertTrue(mirror.validate_upload(receipt, manifest['files']))
+        mirror.require_readback(receipt, manifest['files'], batch)
+        for relative, raw in files.items():
+            row = self.drive_bytes(relative)
+            self.assertEqual((row['data'], row['mimeType']), (raw, mirror.mime_for(relative)))
+        self.assertEqual(set(mirror.load_state(root / 'state/uploads.json')['done']), set(files))
+        self.assertEqual(mirror.load_state(root / 'state/uploads.json')['pending'], {})
+        self.assertIsNone(mirror.check_prior_batches(root))
+        self.assertEqual(self.fake.calls('PATCH') + self.fake.calls('DELETE'), [])
+        self.assertNoSecrets(self.stderr.getvalue() + ''.join(
+            path.read_text() for path in batch.rglob('*') if path.is_file()))
+
+    FILES = {'twse/2026-12-08/T86-20261208.json': b'{"t86":1}\n', 'mops/2026-12-08/3711-E001.pdf': b'%PDF-1.4 x\n'}
+
+    def test_new_batch_uploads_through_real_uploader_and_done_receipt_validates(self):
+        root = self.state(self.FILES)
+        batch = root / 'batches/20261208T081000000000+0800'
+        batch.mkdir(parents=True)
+        with self.env():
+            value = self.mirror.upload(root, batch, self.paths)
+        self.assertDone(root, batch, value, self.FILES)
+        self.assertEqual({row['operation'] for row in value['files']}, {'CREATED'})
+        self.assertFalse((batch / 'brief.md').exists())
+        attempts = list(batch.glob('upload-attempt-*'))
+        self.assertEqual(len(attempts), 1)
+        self.assertEqual(sorted(p.name for p in attempts[0].iterdir()), ['uploader.stderr.log', 'uploader.stdout.log'])
+        intent = json.loads((batch / 'upload-intent.json').read_text())
+        self.assertEqual((intent['uploader'], intent['attempt_count'], intent['counted_attempts']), ('drive-api', 1, 1))
+        self.assertEqual(self.paths['coordination'].read_text().count('WAKE_APP'), 1)
+
+    def test_bad_credentials_is_retryable_uncounted_then_next_slot_resumes_same_manifest(self):
+        root = self.state(self.FILES)
+        batch = root / 'batches/20261208T084000000000+0800'
+        batch.mkdir(parents=True)
+        os.chmod(self.credentials, 0o644)
+        with self.env():
+            value = self.mirror.upload(root, batch, self.paths)
+            self.assertEqual(value, {'status': 'RETRYABLE', 'reason': 'API_NOT_WRITTEN', 'error': 'CREDENTIALS_MODE_NOT_0600'})
+            self.assertIn('blocked-data-mirror: DRIVE_API_CREDENTIALS_ERROR CREDENTIALS_MODE_NOT_0600', self.stderr.getvalue())
+            self.assertEqual(self.fake.log, [])  # refused before any request
+            intent = json.loads((batch / 'upload-intent.json').read_text())
+            self.assertEqual((intent['status'], intent['counted_attempts'], intent['api_not_written_attempts']),
+                             ('RETRYABLE', 0, 1))
+            self.assertFalse((batch / 'upload-receipt.json').exists())
+            manifest = (batch / 'manifest.json').read_bytes()
+            os.chmod(self.credentials, 0o600)
+            resumed = self.mirror.resume_scheduled_upload(root, self.paths)
+        self.assertEqual(resumed['batch'], str(batch))
+        self.assertEqual((batch / 'manifest.json').read_bytes(), manifest)
+        self.assertDone(root, batch, resumed['upload'], self.FILES)
+        intent = json.loads((batch / 'upload-intent.json').read_text())
+        self.assertEqual((intent['attempt_count'], intent['counted_attempts']), (2, 1))
+
+    def test_unknown_write_escalates_and_is_never_resent(self):
+        root = self.state({'twse/a.json': b'{"drop":1}'})
+        batch = root / 'batches/20261208T091000000000+0800'
+        batch.mkdir(parents=True)
+        self.fake.drop_put = True
+        with self.env():
+            with self.assertRaisesRegex(ValueError, 'UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY: UPLOAD_RESULT_UNKNOWN'):
+                self.mirror.upload(root, batch, self.paths)
+            intent = json.loads((batch / 'upload-intent.json').read_text())
+            self.assertEqual((intent['status'], intent['uploader_exit'], intent['error']),
+                             ('UNKNOWN_REVIEW_REQUIRED', 3, 'UPLOAD_RESULT_UNKNOWN'))
+            self.fake.drop_put = False
+            with self.assertRaisesRegex(ValueError, 'UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED'):
+                self.mirror.resume_scheduled_upload(root, self.paths)
+            with self.assertRaisesRegex(ValueError, 'PREVIOUS_UPLOAD_NOT_DONE'):
+                self.mirror.upload(root, batch, self.paths)
+        self.assertEqual(len(self.fake.calls('PUT')), 1)
+
+    USAGE_LIMIT_LOG = ('{"type":"thread.started","thread_id":"00000000-0000-4000-8000-000000000000"}\n'
+                       '{"type":"turn.started"}\n'
+                       '{"type":"error","message":"You\'ve hit your usage limit. Fixture text."}\n'
+                       '{"type":"turn.failed","error":{"message":"You\'ve hit your usage limit. Fixture text."}}\n')
+
+    def stuck_batch(self, root, intent_state):
+        """The 12/7 batch as the codex era left it: same manifest format, three zero-write codex attempts."""
+        batch = root / 'batches' / self.STUCK
+        batch.mkdir(parents=True)
+        rows = list(self.mirror.pending_uploads(root)['pending'].values())
+        self.mirror.save(batch / 'manifest.json', {'allowed_root': self.mirror.CACHE_ID, 'files': rows,
+                                                    'receipt': str(batch / 'upload-receipt.json')})
+        (batch / 'brief.md').write_text('codex-era brief\n')
+        for index in range(3):
+            attempt = batch / f'upload-attempt-old{index}'
+            attempt.mkdir()
+            (attempt / 'launcher.jsonl').write_text(self.USAGE_LIMIT_LOG)
+            (attempt / 'last-message.md').touch()
+        base = {'started_at': '2026-12-07T14:40:02+08:00', 'attempt': 'upload-attempt-old2', 'attempt_count': 3,
+                'manifest_sha256': self.mirror.digest((batch / 'manifest.json').read_bytes())}
+        self.mirror.save(batch / 'upload-intent.json', {**base, **intent_state})
+        self.mirror.save(batch / 'collection.json', {'new_files': list(rows and [r['relative_path'] for r in rows])})
+        return batch
+
+    def run_scheduled_slot(self, root):
+        argv = ['blocked-data-mirror', '--root', str(root), '--content-root', str(root), '--upload']
+        out = io.StringIO()
+        with patch('sys.argv', argv), patch.object(self.mirror, 'require_development_host'), \
+                patch.object(self.mirror, 'require_upload_cutover'), \
+                patch.object(self.mirror, 'workspace_paths', return_value=self.paths), \
+                patch.object(self.mirror, 'collect', side_effect=AssertionError('NO_COLLECT_WHILE_PINNED')), \
+                patch('sys.stdout', out):
+            self.mirror.main()
+        return json.loads(out.getvalue())
+
+    def test_stuck_retryable_or_escalated_batch_resumes_with_new_uploader(self):
+        states = {'jp20_reclassified': {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD', 'counted_attempts': 0,
+                                        'usage_limit_attempts': 3, 'reclassification_receipt': 'usage-limit-reclassified.json'},
+                  'still_escalated': {'status': 'UNKNOWN_REVIEW_REQUIRED', 'reason': 'BATCH_UPLOAD_ATTEMPT_LIMIT'}}
+        for name, intent_state in states.items():
+            with self.subTest(intent=name):
+                self.fake = FakeDrive()
+                self.server.fake = self.fake
+                shutil.rmtree(self.tmp / 'state', ignore_errors=True)
+                root = self.state(self.FILES)
+                batch = self.stuck_batch(root, intent_state)
+                manifest = (batch / 'manifest.json').read_bytes()
+                with self.env():
+                    result = self.run_scheduled_slot(root)
+                self.assertEqual(result['batch'], str(batch))
+                self.assertEqual((batch / 'manifest.json').read_bytes(), manifest)
+                self.assertEqual(sorted(p.name for p in (root / 'batches').iterdir()), [self.STUCK])
+                self.assertDone(root, batch, result['upload'], self.FILES)
+                intent = json.loads((batch / 'upload-intent.json').read_text())
+                self.assertEqual((intent['attempt_count'], intent['counted_attempts'], intent['uploader']), (4, 1, 'drive-api'))
+                self.assertEqual(json.loads((batch / 'report.json').read_text())['upload']['status'], 'DONE')
+
+    def test_prepared_macos_release_carries_uploader_and_its_mirror_runs_it(self):
+        sys.path.insert(0, str(REPO / 'deploy'))
+        self.addCleanup(sys.path.remove, str(REPO / 'deploy'))
+        mac = load('mirror_weekly_macos_for_jp22', REPO / 'deploy/mirror_weekly_macos.py')
+        prepare = load('prepare_mirror_for_jp22', REPO / 'deploy/prepare-blocked-data-mirror.py')
+        self.assertIn('podcast/tools/lib/drive_api_uploader.py', prepare.FILES)
+        base = self.tmp.resolve()
+        repo, home = base / 'repo', base / 'machome'
+        for rel in dict.fromkeys((*prepare.FILES, *mac.MAC_FILES)):
+            target = repo / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((REPO / rel).read_bytes())
+        git = lambda *a: subprocess.check_output(['git', '-C', str(repo), *a], stderr=subprocess.DEVNULL)
+        git('init', '-q'); git('add', '.')
+        git('-c', 'user.name=fixture', '-c', 'user.email=fixture@invalid', 'commit', '-qm', 'fixture')
+        commit = git('rev-parse', 'HEAD').decode().strip()
+        workspace = base / 'workspace'
+        (workspace / 'scripts').mkdir(parents=True)
+        (workspace / 'scripts/launch-codex.sh').write_text('# fixture only')
+        args = argparse.Namespace(commit=commit, repository=repo, releases_root=base / 'releases', unit_output=base / 'units',
+                                  workspace_root=workspace, python=Path(sys.executable), runtime_path='/usr/bin:/bin',
+                                  env_file=base / 'unused.env', feed_runs_root=base / 'runs', content_root=base / 'content',
+                                  dry_run=False)
+
+        def unlock():
+            for path in [base / 'releases', *(base / 'releases').rglob('*')]:
+                if path.is_dir() and not path.is_symlink():
+                    os.chmod(path, 0o755)
+        self.addCleanup(unlock)
+        # Only the release + plist writing runs: no cutover state, no real ~/Library, no launchctl.
+        safe = mac.safe
+        legacy = lambda path: path if 'jcv-code-dev' in str(path) else safe(path)  # cutover source: only fed to prepare_state
+        with patch.object(mac, 'prepare_state'), patch.object(mac, 'safe', legacy), \
+                patch.object(mac, 'sys', argparse.Namespace(platform='darwin')):
+            result = mac.prepare('blocked-data-mirror', prepare.FILES, args, home=home)
+        self.assertEqual((result['status'], result['activated']), ('PREPARED_ONLY', False))
+        release = Path(result['source_root'])
+        uploader = release / 'podcast/tools/lib/drive_api_uploader.py'
+        self.assertEqual(uploader.read_bytes(), (REPO / 'podcast/tools/lib/drive_api_uploader.py').read_bytes())
+        sums = (release / 'SHA256SUMS').read_text().splitlines()
+        self.assertIn(sha(uploader.read_bytes()) + '  podcast/tools/lib/drive_api_uploader.py', sums)
+        for line in sums:
+            digest, rel = line.split('  ', 1)
+            self.assertEqual(sha((release / rel).read_bytes()), digest, rel)
+        plist = plistlib.loads((base / 'units/jcv-podcast-blocked-data-mirror.plist').read_bytes())
+        program = plist['ProgramArguments']
+        self.assertEqual(program[-2], sha((release / 'SHA256SUMS').read_bytes()))
+        wrapper = {'__name__': 'fixture'}
+        exec(program[4], wrapper)
+        wrapper['verify_release_tree'](release, program[-2])  # what launchd checks before every slot
+        # The release's own mirror resolves the release's own uploader and uploads with it.
+        pinned = load('blocked_data_mirror_release_jp22', release / 'podcast/tools/blocked-data-mirror.py')
+        self.assertEqual(pinned.UPLOADER, uploader)
+        root = self.state(self.FILES)
+        batch = root / 'batches/20261208T101000000000+0800'
+        batch.mkdir(parents=True)
+        with self.env(pinned):
+            value = pinned.upload(root, batch, self.paths)
+        self.assertDone(root, batch, value, self.FILES, pinned)
+        wrapper['verify_release_tree'](release, program[-2])  # the run left no __pycache__ or other entry
 
 
 if __name__ == '__main__':

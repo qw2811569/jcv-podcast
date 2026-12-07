@@ -89,36 +89,47 @@ catch (e) { console.log(e instanceof SyntaxError ? 'INVALID_JSON' : e.message) }
                 mirror.collect(Path(temp)/'mirror',mirror.dt.datetime(2026,10,30,8,10,tzinfo=mirror.TAIPEI),Transport())
             self.assertEqual(reads,[tracking])
 
-    def test_missing_workspace_stops_upload_before_intent(self):
+    def fake_uploader(self, calls):
+        """JP-22: stands in for the Drive API uploader process; the real one must never run in tests."""
+        run = subprocess.run
+        def guarded_run(command, **kwargs):
+            if command[0] == 'node':
+                self.assertEqual(command[:3], ['node','--input-type=module','-e'])
+                self.assertIn('workspace-roots.mjs', command[3])
+                return run(command, **kwargs)
+            self.assertEqual(command[1:4], ['-I', str(mirror.UPLOADER), 'upload'], 'never a model launcher')
+            calls.append(command)
+            batch = Path(command[5]).parent
+            manifest = json.loads((batch/'manifest.json').read_text())
+            rows = [{**r, 'mime_type':r['mime'], 'readback_sha256':r['sha256'],
+                     'file_id':'fixture', 'parent_id':'fixture'} for r in manifest['files']]
+            (batch/'upload-receipt.json').write_text(json.dumps({'status':'DONE','files':rows}))
+            return subprocess.CompletedProcess(command, 0)
+        return guarded_run
+
+    def test_missing_launcher_no_longer_blocks_upload(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             batch = root/'batches/new';batch.mkdir(parents=True)
             cache = root/'data-cache';cache.mkdir()
             (cache/'new.json').write_text('{}')
-            with patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT':str(root/'missing')}):
-                with self.assertRaisesRegex(ValueError,'WORKSPACE_LAUNCHER_MISSING'):
-                    mirror.upload(root,batch)
-            self.assertFalse((batch/'upload-intent.json').exists())
+            calls = []
+            coordination = root/'coordination.md'
+            # HOME points at an empty folder: even a leaked real uploader would find no credentials.
+            with patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT':str(root/'missing'), 'HOME':str(root/'home')}), \
+                 patch('subprocess.run', side_effect=self.fake_uploader(calls)), \
+                 patch.object(mirror, 'workspace_paths', return_value={'launcher':root/'missing/scripts/launch-codex.sh',
+                                                                        'coordination':coordination,'tracking':root/'t.md'}):
+                self.assertEqual(mirror.upload(root,batch)['status'], 'DONE')
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(coordination.read_text().count('WAKE_APP'), 1)
 
-    def test_upload_uses_configured_launcher_and_coordination(self):
+    def test_upload_uses_configured_workspace_coordination_and_drive_api_uploader(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             workspace = root/'workspace'
-            launcher = workspace/'scripts/launch-codex.sh'
-            launcher.parent.mkdir(parents=True)
-            launcher.write_text('''#!/bin/sh
-exec python3 - "$@" <<'SCRIPT'
-import json, sys
-from pathlib import Path
-batch = Path(sys.argv[-1]).parent
-manifest = json.loads((batch/'manifest.json').read_text())
-rows = [{**r, 'mime_type':r['mime'], 'readback_sha256':r['sha256'],
-         'file_id':'fixture', 'parent_id':'fixture'} for r in manifest['files']]
-(batch/'upload-receipt.json').write_text(json.dumps({'status':'DONE','files':rows}))
-SCRIPT
-''')
             coordination = workspace/'.tmp/session-coordination.md'
-            coordination.parent.mkdir()
+            coordination.parent.mkdir(parents=True)
             coordination.write_text('existing fixture\n')
             batch = root/'mirror/batches/new'
             batch.mkdir(parents=True)
@@ -126,25 +137,16 @@ SCRIPT
             cache.mkdir()
             (cache/'new.json').write_text('{}')
             mirror.save(batch/'collection.json', {'new_files':['new.json'], 'valid_originals':['new.json']})
-            run = subprocess.run
             calls = []
-            def guarded_run(command, **kwargs):
-                if command[0] == 'node':
-                    self.assertEqual(command[:3], ['node','--input-type=module','-e'])
-                    self.assertIn('workspace-roots.mjs', command[3])
-                    return run(command, **kwargs)
-                self.assertEqual(command[0], 'bash')
-                self.assertEqual(command[1], str(launcher), 'must never invoke the host P1 launcher')
-                calls.append(command)
-                return run(command, **kwargs)
-            with patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT':str(workspace)}), patch('subprocess.run', side_effect=guarded_run):
+            with patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT':str(workspace), 'HOME':str(root/'home')}), \
+                 patch.object(mirror.platform, 'system', return_value='Linux'), \
+                 patch('subprocess.run', side_effect=self.fake_uploader(calls)):
                 result = mirror.upload(root/'mirror', batch)
                 self.assertEqual(mirror.upload(root/'mirror', batch), result)
             self.assertEqual(result['status'], 'DONE')
             self.assertEqual(len(calls), 1)
             self.assertEqual(coordination.read_text().count('WAKE_APP'), 1)
             self.assertTrue(coordination.read_text().startswith('existing fixture\n'))
-
 
 if __name__ == '__main__':
     unittest.main()

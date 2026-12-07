@@ -346,8 +346,9 @@ class MarginUpload(unittest.TestCase):
 
     def launcher(self, batch, mode='done'):
         def run(command,**kwargs):
-            self.assertEqual(command[:2],['/bin/bash','-c'])
-            self.assertEqual(command[-2:],[str(Path(__file__)),str(batch/'brief.md')])
+            # JP-22: the release's Drive API uploader, same manifest and receipt contract.
+            self.assertEqual(command,[mirror.sys.executable,'-I',str(mirror.UPLOADER),'upload','--manifest',
+                                      str(batch/'manifest.json'),'--receipt',str(batch/'upload-receipt.json')])
             manifest=mirror.load_state(batch/'manifest.json')
             self.assertEqual(manifest['allowed_root'],mirror.CACHE_ID)
             rows=[]

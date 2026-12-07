@@ -284,8 +284,10 @@ class WeeklyFixtures(unittest.TestCase):
             sha=git('rev-parse','HEAD').decode().strip()
             workspace=root/'workspace';(workspace/'scripts').mkdir(parents=True);(workspace/'scripts/launch-codex.sh').write_text('# fixture')
             value=prepare.prepare(repo,sha,root/'pins',root/'units',workspace)
-            self.assertFalse(value['activated']);self.assertEqual(value['files'],16)
+            self.assertFalse(value['activated']);self.assertEqual(value['files'],17)
             self.assertTrue((root/'pins'/sha/'podcast/tools/lib/codex_refusal.py').is_file())
+            # JP-22: weekly-market runs the same mirror upload(), so its pin carries the Drive API uploader too.
+            self.assertTrue((root/'pins'/sha/'podcast/tools/lib/drive_api_uploader.py').is_file())
             unit=root/'units/jcv-podcast-weekly-market.service'
             self.assertIn(str((root/'pins'/sha).resolve()),unit.read_text())
             target=root/'pins'/sha/prepare.FILES[0];target.chmod(0o644);target.write_text('drift')
@@ -535,8 +537,9 @@ def pin(mirror):
     c = mirror.cutover_module(); c.MANIFEST_SHA256 = cfg['manifest_sha256']; c.INTENT_SHA256 = cfg['intent_sha256']
 def launcher(mirror):
     def run(args, **kwargs):
-        if args[:2] != ['/bin/bash', '-c']: raise AssertionError('UNEXPECTED_SUBPROCESS')
-        batch = Path(args[-1]).parent; manifest = mirror.load_state(batch/'manifest.json')
+        # JP-22: the only subprocess is the release's own Drive API uploader.
+        if args[1:4] != ['-I', str(mirror.UPLOADER), 'upload'] or args[4] != '--manifest': raise AssertionError('UNEXPECTED_SUBPROCESS')
+        batch = Path(args[5]).parent; manifest = mirror.load_state(batch/'manifest.json')
         with open(cfg['launch_log'], 'a') as out:
             out.write(json.dumps({'entry': cfg['entry'], 'batch': batch.name,
                                   'files': [r['relative_path'] for r in manifest['files']]})+'\n')

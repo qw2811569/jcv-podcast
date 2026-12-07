@@ -1073,6 +1073,12 @@ class Fixtures(unittest.TestCase):
             self.assertIn('--feed-runs-root "'+str(root/'feed-runs')+'"',service)
             self.assertNotIn('--expect-episode',service)
             self.assertFalse((Path(result['source_root'])/'podcast/episode-registry.json').exists())
+            # JP-22: the pinned release carries the Drive API uploader its mirror runs.
+            uploader='podcast/tools/lib/drive_api_uploader.py'
+            pinned=Path(result['source_root'])/uploader
+            self.assertEqual(pinned.read_bytes(),(ROOT/uploader).read_bytes())
+            listed={row['path']:row['sha256'] for row in mirror.load_state(Path(result['source_root'])/'source-manifest.json')['files']}
+            self.assertEqual(listed[uploader],mirror.digest(pinned.read_bytes()))
             self.assertTrue((Path(result['source_root'])/'podcast/tools/lib/workspace-roots.mjs').is_file())
             with self.assertRaisesRegex(ValueError,'ABSOLUTE_CONTENT_AND_FEED_ROOT_REQUIRED'):
                 prepare.prepare(repo,commit,root/'pins',root/'bad-units',Path('relative'),root/'feed-runs')
