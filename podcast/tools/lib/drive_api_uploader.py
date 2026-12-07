@@ -24,7 +24,7 @@ logged or written to the receipt.
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, base64, hashlib, http.client, http.server, json, os, re, secrets, socket, stat
+import argparse, base64, hashlib, http.client, http.server, json, os, re, secrets, stat
 import time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path, PurePosixPath
 
