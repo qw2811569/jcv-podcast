@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 FILES = ('podcast/tools/lib/workspace_roots.py','podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
          'podcast/tools/lib/codex_refusal.py',
@@ -54,13 +55,27 @@ def prepare(repository, commit, releases, unit_output, content_root, feed_runs_r
 
 
 def main():
+    sys.dont_write_bytecode = True
+    import mirror_weekly_macos as mac
     p=argparse.ArgumentParser(description=__doc__)
+    mac.add_args(p)
     p.add_argument('--repository',type=Path,required=True);p.add_argument('--commit',required=True)
-    p.add_argument('--releases-root',type=Path,default=Path.home()/'.local/share/jcv-podcast/blocked-data-mirror/releases')
-    p.add_argument('--feed-runs-root',type=Path,required=True)
-    p.add_argument('--content-root',type=Path,required=True,help='Current host episode content, never the source pin')
-    p.add_argument('--unit-output',type=Path,required=True)
-    a=p.parse_args();print(json.dumps(prepare(a.repository,a.commit,a.releases_root,a.unit_output,a.content_root,a.feed_runs_root)))
+    p.add_argument('--releases-root',type=Path)
+    p.add_argument('--feed-runs-root',type=Path)
+    p.add_argument('--content-root',type=Path,help='Host snapshot materialization base, never the source pin or P1')
+    p.add_argument('--workspace-root',type=Path)
+    p.add_argument('--unit-output',type=Path)
+    a=p.parse_args()
+    if a.platform=='macos':
+        if a.workspace_root is None:p.error('macOS requires --workspace-root')
+        result=mac.prepare('blocked-data-mirror',FILES,a)
+        if a.dry_run:print(result['plist'],end='');return
+    else:
+        if a.dry_run or not all((a.unit_output,a.content_root,a.feed_runs_root)):
+            p.error('systemd requires --unit-output, --content-root, --feed-runs-root; no --dry-run')
+        result=prepare(a.repository,a.commit,a.releases_root or Path.home()/'.local/share/jcv-podcast/blocked-data-mirror/releases',
+                       a.unit_output,a.content_root,a.feed_runs_root)
+    print(json.dumps(result))
 
 
 if __name__=='__main__':main()

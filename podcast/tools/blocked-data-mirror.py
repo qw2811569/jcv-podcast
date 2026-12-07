@@ -4,6 +4,7 @@ import sys
 sys.dont_write_bytecode = True
 import argparse
 import base64
+from contextlib import contextmanager
 import datetime as dt
 import fcntl
 import hashlib
@@ -12,10 +13,13 @@ import json
 import math
 import os
 from pathlib import Path
+import platform
 import re
 import socket
+import stat
 import subprocess
 import tempfile
+import uuid
 
 REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py')
@@ -46,6 +50,51 @@ CALENDAR_BY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedu
 CALENDAR_OTHER_YEAR_EXIT = 3
 MOPS = 'https://mopsov.twse.com.tw/server-java/FileDownLoad'
 MOPS_LIST = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
+
+
+def require_development_host():
+    if platform.system() == 'Darwin':
+        # Use JP-90's actual gate, not a second allowlist implementation.
+        spec = importlib.util.spec_from_file_location('feed_host_gate', Path(__file__).with_name('drive-cycle.py'))
+        feed = importlib.util.module_from_spec(spec); spec.loader.exec_module(feed)
+        feed.require_development_host()
+    elif socket.gethostname().split('.')[0] != 'jcv-code-dev':
+        raise ValueError('DEVELOPMENT_HOST_REQUIRED')
+
+
+_CUTOVER = None
+
+
+def cutover_module():
+    # Lazy: only Mac cutover roots carry this file; systemd pins need it only if a record exists.
+    global _CUTOVER
+    if _CUTOVER is None:
+        spec = importlib.util.spec_from_file_location('mirror_cutover', Path(__file__).parent/'lib/mirror_cutover.py')
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        _CUTOVER = module
+    return _CUTOVER
+
+
+def require_upload_cutover(root):
+    if platform.system() == 'Darwin':
+        cutover_module().verify_marker(root)
+
+
+@contextmanager
+def shared_lock(root, inherited=None):
+    path = root/'mirror.lock'
+    fd = inherited if inherited is not None else os.open(path, os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK, 0o600)
+    with os.fdopen(fd, 'rb') as lock:
+        if not stat.S_ISREG(os.fstat(fd).st_mode) or not os.path.samestat(os.fstat(fd), path.lstat()):
+            raise ValueError('UNSAFE_MIRROR_LOCK')
+        os.set_inheritable(fd, False)
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+        else:
+            yield True  # close, never unlock the supervisor's shared file description
+
+
 def workspace_paths(content_root):
     """Use the canonical JS resolver, including env precedence and fail-closed config."""
     resolver = REPO/'podcast/tools/lib/workspace-roots.mjs'
@@ -54,8 +103,10 @@ def workspace_paths(content_root):
     result = subprocess.run(['node','--input-type=module','-e',script,str(content_root)],
                             capture_output=True,text=True,timeout=30,check=True)
     workspace = Path(json.loads(result.stdout))
+    coordination = (Path.home()/'.local/state/jcv-podcast/blocked-data-mirror/logs/session-coordination.md'
+                    if platform.system() == 'Darwin' else workspace/'.tmp/session-coordination.md')
     return {'launcher':workspace/'scripts/launch-codex.sh',
-            'coordination':workspace/'.tmp/session-coordination.md',
+            'coordination':coordination,
             'tracking':workspace/'docs/podcast/tracking-universe.md'}
 
 
@@ -152,11 +203,81 @@ def valid_original_file(file, raw):
     return True
 
 
+ABANDON_RECORD = 'readback-abandoned.json'
+ABSENT_STATUSES = ('FILE_ABSENT', 'PARENT_ABSENT')
+APPROVAL_KEYS = {'batch', 'manifest_sha256', 'intent_sha256', 'approved_at', 'source', 'quote'}
+
+
+def canonical_digest(value):
+    return digest(json.dumps(value, sort_keys=True, ensure_ascii=False).encode())
+
+
+def require_owner_approval(approval, cutover):
+    """An operator-entered record of the owner's ruling for the pinned batch only."""
+    if (not isinstance(approval, dict) or set(approval) != APPROVAL_KEYS
+            or (approval['batch'], approval['manifest_sha256'], approval['intent_sha256'])
+            != (cutover.BATCH, cutover.MANIFEST_SHA256, cutover.INTENT_SHA256)
+            or any(not isinstance(approval[k], str) or not approval[k].strip() for k in ('approved_at', 'source', 'quote'))):
+        raise ValueError('OWNER_APPROVAL_REQUIRED_FOR_EXACT_BATCH')
+    if dt.datetime.fromisoformat(approval['approved_at']).utcoffset() is None:
+        raise ValueError('OWNER_APPROVAL_TIMESTAMP_REQUIRES_TIMEZONE')
+
+
+def suppressed_rows(files):
+    return [{'relative_path': row['relative_path'], 'bytes': row['bytes'], 'sha256': row['sha256']} for row in files]
+
+
+def all_absent(report, files):
+    """Every manifest row, in order, is a definite absence from one complete listing."""
+    rows = report.get('files') if isinstance(report, dict) else None
+    paths = [row['relative_path'] for row in files]
+    return (bool(files) and isinstance(rows, list) and len(set(paths)) == len(paths)
+            and [row.get('relative_path') for row in rows] == paths
+            and all(row.get('status') in ABSENT_STATUSES and row.get('sha256') == source['sha256']
+                    and row.get('bytes') == source['bytes'] for row, source in zip(rows, files))
+            and report.get('verified_files') == 0 and report.get('verified_rows_not_a_receipt') == []
+            and report.get('readback_basis') == 'KEEP_UNKNOWN' and report.get('folder_id') == CACHE_ID)
+
+
+def check_abandon_record(record, batch, cutover):
+    """Validate an abandonment record against the untouched intent/manifest bytes; raise otherwise."""
+    receipt = batch/'upload-receipt.json'
+    manifest_sha, intent_sha = cutover.sha(batch/'manifest.json'), cutover.sha(batch/'upload-intent.json')
+    manifest = load_state(batch/'manifest.json'); files = manifest.get('files') or []
+    report = record.get('readback_report') if isinstance(record, dict) else None
+    try:require_owner_approval(record.get('owner_approval'), cutover)
+    except (AttributeError, TypeError, ValueError) as error:raise ValueError('ABANDON_RECORD_INVALID') from error
+    if (batch.name != cutover.BATCH or receipt.exists() or receipt.is_symlink()
+            or (manifest_sha, intent_sha) != (cutover.MANIFEST_SHA256, cutover.INTENT_SHA256)
+            or load_state(batch/'upload-intent.json').get('manifest_sha256') != manifest_sha
+            or manifest.get('allowed_root') != CACHE_ID
+            or record.get('schema') != cutover.ABANDON_SCHEMA or record.get('status') != cutover.ABANDONED
+            or record.get('batch') != cutover.BATCH
+            or record.get('manifest_sha256') != manifest_sha or record.get('intent_sha256') != intent_sha
+            or record.get('readback_report_sha256') != canonical_digest(report)
+            or not all_absent(report, files) or record.get('suppressed') != suppressed_rows(files)):
+        raise ValueError('ABANDON_RECORD_INVALID')
+    return record['suppressed']
+
+
+def abandoned_rows(root):
+    """Exact relative path + SHA of the one owner-approved abandoned batch, or none."""
+    records = sorted((root/'batches').glob('*/'+ABANDON_RECORD))
+    if not records:
+        return []
+    cutover = cutover_module()
+    if records != [root/'batches'/cutover.BATCH/ABANDON_RECORD] or records[0].is_symlink() or not records[0].is_file():
+        raise ValueError('ABANDON_RECORD_UNSUPPORTED_BATCH')
+    return check_abandon_record(load_state(records[0]), records[0].parent, cutover)
+
+
 def pending_uploads(root):
     """Recover committed cache bytes even if collection died before its report/intent."""
     path=root/'state/uploads.json'
     state=load_state(path)
     state.setdefault('pending',{});state.setdefault('done',{})
+    # Never rescan the abandoned old batch; scoped to its exact paths and SHAs, not dates.
+    abandoned={row['relative_path']:row['sha256'] for row in abandoned_rows(root)}
     # Adopt older verified batches too; a crash after DONE must not replay them.
     for receipt_path in (root/'batches').glob('*/upload-receipt.json'):
         manifest=load_state(receipt_path.with_name('manifest.json'))
@@ -171,7 +292,7 @@ def pending_uploads(root):
         raw=file.read_bytes()
         row={'relative_path':relative,'local_path':str(file.resolve()),'bytes':len(raw),
              'sha256':digest(raw),'mime':mime_for(relative),'valid_original':valid_original_file(file,raw)}
-        if state['done'].get(relative,{}).get('sha256')==row['sha256']:
+        if state['done'].get(relative,{}).get('sha256')==row['sha256'] or abandoned.get(relative)==row['sha256']:
             state['pending'].pop(relative,None)
         else:state['pending'][relative]=row
     save(path,state)
@@ -319,12 +440,57 @@ def episode_inputs(content_root, expect_episode=None):
     return inputs,sources,gaps
 
 
+# Formal snapshot identities the producer emits (formal-reader.py source_context and
+# card-materials.mjs isFormalIdentity): the VM, or mac-local/v1 on either Mac formal root.
+VM_FORMAL_IDENTITY = {'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'}
+MAC_LOCAL_SOURCE = 'mac-local/v1'
+MAC_FORMAL_ROOT_HOME = '/Users/chenkuichen/app/jcv-podcast/podcast'          # c362fa8f
+MAC_FORMAL_ROOT_SSD = '/Volumes/JCV-Projects/runtime/jcv-podcast/podcast'    # b97bfab1, after A
+MAC_FORMAL_ROOTS = (MAC_FORMAL_ROOT_HOME, MAC_FORMAL_ROOT_SSD)
+HEX64 = re.compile(r'[0-9a-f]{64}')
+
+
+def local_host_uuid_sha256():
+    """sha256(IOPlatformUUID bytes), the producer's host_uuid_sha256; None when not verifiable here."""
+    if platform.system()!='Darwin':return None
+    try:
+        raw=subprocess.check_output(['/usr/sbin/ioreg','-rd1','-c','IOPlatformExpertDevice'],
+                                    text=True,timeout=5,stderr=subprocess.DEVNULL)
+        matches=re.findall(r'^\s*"IOPlatformUUID"\s*=\s*"([0-9A-Fa-f-]+)"\s*$',raw,re.M)
+        if len(matches)!=1:return None
+        return hashlib.sha256(uuid.UUID(matches[0]).bytes).hexdigest()
+    except (OSError,subprocess.SubprocessError,ValueError):
+        return None
+
+
+def formal_identity_problem(identity):
+    """None for a trusted formal identity, else a short reason (never echoes the host hash)."""
+    if not isinstance(identity,dict):return 'IDENTITY_NOT_OBJECT'
+    if 'kind' not in identity:
+        if any(identity.get(key)!=value for key,value in VM_FORMAL_IDENTITY.items()):return 'VM_IDENTITY_MISMATCH'
+        return None
+    if identity['kind']!=MAC_LOCAL_SOURCE:return 'IDENTITY_KIND_UNKNOWN'
+    host=identity.get('host_uuid_sha256')
+    if not isinstance(host,str) or not HEX64.fullmatch(host):return 'MAC_HOST_FORMAT'
+    root=identity.get('root')
+    if not isinstance(root,str) or root not in MAC_FORMAL_ROOTS:return 'MAC_ROOT_NOT_ALLOWED'
+    volume=identity.get('volume_uuid_sha256')
+    if 'volume_uuid_sha256' in identity and (not isinstance(volume,str) or not HEX64.fullmatch(volume)):
+        return 'MAC_VOLUME_FORMAT'
+    if root==MAC_FORMAL_ROOT_SSD and volume is None:return 'MAC_VOLUME_REQUIRED'
+    local=local_host_uuid_sha256()
+    if local is None:return 'MAC_HOST_UNVERIFIABLE'
+    if host!=local:return 'MAC_HOST_MISMATCH'
+    return None
+
+
 def snapshot_inputs(snapshot, expect_episode):
-    if (snapshot.get('schema')!='drive-formal-snapshot/v1' or
-        snapshot.get('identity',{}).get('instance/name')!='jcv-dev' or
-        snapshot.get('identity',{}).get('project/project-id')!='jcv-dev-joyce-20260605' or
-        snapshot.get('episode')!=expect_episode or snapshot.get('active_episode')!=expect_episode):
-        raise ValueError('CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED')
+    if not isinstance(snapshot,dict) or snapshot.get('schema')!='drive-formal-snapshot/v1':
+        raise ValueError('FORMAL_SNAPSHOT_SCHEMA_UNSUPPORTED')
+    problem=formal_identity_problem(snapshot.get('identity'))
+    if problem:raise ValueError('FORMAL_SNAPSHOT_IDENTITY_UNTRUSTED: '+problem)
+    if snapshot.get('episode')!=expect_episode or snapshot.get('active_episode')!=expect_episode:
+        raise ValueError('FORMAL_SNAPSHOT_EPISODE_MISMATCH')
     names={row.get('path') for row in snapshot.get('files',[])}
     intake=expect_episode+'/editorial-intake.json'
     if intake not in names:intake=expect_episode+'/editorial-intake.late-start.json'
@@ -362,7 +528,7 @@ def materialize_snapshot(snapshot_file, content_root, expect_episode):
 def verify_snapshot_root(content_root, expect_episode):
     receipt=load_state(content_root/'snapshot-source.json')
     if receipt.get('schema')!='mirror-content-snapshot/v1' or receipt.get('episode')!=expect_episode:
-        raise ValueError('CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED')
+        raise ValueError('CONTENT_SNAPSHOT_RECEIPT_MISMATCH')
     snapshot_file=Path(receipt['source']);snapshot=json.loads(snapshot_file.read_bytes())
     if digest(snapshot_file.read_bytes())!=receipt['snapshot_sha256']:
         raise ValueError('SNAPSHOT_RAW_BINDING_MISMATCH')
@@ -825,9 +991,16 @@ def retryable_intent(intent):
 
 
 def check_prior_batches(root):
-    for intent in (root/'batches').glob('*/upload-intent.json'):
+    retry = []
+    for intent in sorted((root/'batches').glob('*/upload-intent.json')):
         receipt=intent.with_name('upload-receipt.json')
+        abandon=intent.with_name(ABANDON_RECORD)
+        if abandon.exists() or abandon.is_symlink():
+            # Raises unless this is the pinned batch's valid record; never a retry or upload.
+            abandoned_rows(root)
+            continue
         if not receipt.exists() and not receipt.is_symlink() and retryable_intent(intent):
+            retry.append(intent.parent)
             continue
         files=load_state(intent.with_name('manifest.json')).get('files',[])
         value=load_state(receipt)
@@ -836,6 +1009,10 @@ def check_prior_batches(root):
             continue
         if receipt.exists() and value.get('status')=='DONE':require_readback(value,files,intent.parent)
         else:raise ValueError('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: '+str(intent.parent))
+    if len(retry) > 1:
+        # Old versions may already have forked retries. Don't guess the remaining budget.
+        raise ValueError('MULTIPLE_RETRYABLE_BATCHES_REVIEW_REQUIRED')
+    return retry[0] if retry else None
 
 
 def upload(root, batch, paths=None):
@@ -849,7 +1026,6 @@ def upload(root, batch, paths=None):
     if (intent.exists() or intent.is_symlink()) and not receipt.exists():
         retry = not receipt.is_symlink() and retryable_intent(intent)
         if not retry:raise ValueError('UNKNOWN_PRIOR_UPLOAD_READBACK_REQUIRED')
-        check_prior_batches(root)
     if receipt.exists():
         files=load_state(batch/'manifest.json').get('files',[])
         if not validate_upload(value,files):
@@ -859,6 +1035,9 @@ def upload(root, batch, paths=None):
             require_readback(value,files,batch)
         acknowledge_upload(root,files,value)
         return value
+    prior = check_prior_batches(root)
+    if prior is not None and prior.resolve() != batch.resolve():
+        raise ValueError('RETRY_EXISTING_BATCH_REQUIRED: '+str(prior))
     pending = pending_uploads(root)['pending']
     files = load_state(batch/'manifest.json')['files'] if retry else list(pending.values())
     if retry and any(pending.get(row['relative_path']) != row for row in files):
@@ -934,6 +1113,15 @@ def upload_with_report(root, batch, report, paths):
         save(batch/'report.json',report)
 
 
+def resume_scheduled_upload(root, paths=None):
+    """Check every prior intent before collection. Resume only the pinned batch."""
+    batch = check_prior_batches(root)
+    if batch is None:
+        return None
+    report = load_state(batch/'report.json') or load_state(batch/'collection.json')
+    return {'batch': str(batch), 'upload': upload_with_report(root, batch, report, paths)}
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True)
@@ -946,13 +1134,18 @@ def main():
     parser.add_argument('--content-root',type=Path,help='Read-only current episode inputs and host-local workspace config; required for collection/upload')
     parser.add_argument('--seed-readback',type=Path,nargs='+',help='Adopt verified r1/r2 raw readbacks before first installation; no network')
     parser.add_argument('--upload',action='store_true')
+    parser.add_argument('--supervised-lock-fd',type=int,help=argparse.SUPPRESS)
     parser.add_argument('--upload-batch',type=Path,help='Readback/reuse an existing prepared batch; never refetch')
     args=parser.parse_args()
-    if not socket.gethostname().split('.')[0]=='jcv-code-dev':parser.error('DEVELOPMENT_HOST_REQUIRED')
+    try:require_development_host()
+    except ValueError as error:parser.error(str(error))
+    if args.upload or args.upload_batch:
+        require_upload_cutover(args.root.absolute())
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     now=dt.datetime.now(TAIPEI)
-    with (root/'mirror.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    with shared_lock(root,args.supervised_lock_fd) as acquired:
+        if not acquired:
+            print('BUSY_SHARED_MIRROR_LOCK');return 1
         if args.seed_readback:
             print(json.dumps(seed_upload_state(root,args.seed_readback),ensure_ascii=False));return
         if args.content_root is None:parser.error('--content-root is required for collection/upload')
@@ -962,9 +1155,14 @@ def main():
         paths=workspace_paths(args.content_root)
         if args.upload_batch:
             batch=args.upload_batch.resolve()
+            if batch.parent != root/'batches' or not batch.is_dir():
+                parser.error('--upload-batch must name an existing batch under --root')
             report=load_state(batch/'report.json') or load_state(batch/'collection.json')
             print(json.dumps(upload_with_report(root,batch,report,paths),ensure_ascii=False));return
-        if args.upload:check_prior_batches(root)
+        if args.upload:
+            resumed = resume_scheduled_upload(root, paths)
+            if resumed is not None:
+                print(json.dumps(resumed, ensure_ascii=False));return
         if not args.feed_runs_root:parser.error('--feed-runs-root is required for collection')
         episode_gap=None;episode_source=None;episode_audit={}
         try:
@@ -987,4 +1185,4 @@ def main():
         print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps']), 'margin_upload_status':report.get('margin_upload',{}).get('status'), 'margin_upload_reason':report.get('margin_upload',{}).get('reason')},ensure_ascii=False))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':raise SystemExit(main())

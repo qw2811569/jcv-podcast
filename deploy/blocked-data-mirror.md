@@ -120,3 +120,106 @@ prepare只產pin（檔案以 `FILES` 為準）與unit候選，不啟動。核ser
 MI_MARGN／TPEx融資18:10起有界退避至23:40；最後一分鐘容許正常timer秒數誤差，日期／有限非負餘額驗證不放寬。TWSE只驗唯一信用交易統計表，明細表重複欄名不做dict折疊；官方原bytes留存。重試中的pending失敗只記本機state/failures/與state，不寫data-cache、不產attempt meta；沒有其他新檔就不啟動launcher。到期final_failure才沿既有final_failure()寫一份data-cache/<市場>/<原檔名>.meta.json，每日每市場最多一份，只含缺件與前次錯誤（bytes／sha256=null），不傳失敗raw、不交WAKE；已交付就不重傳。上一交易日漏跑結案仍保留原有.deadline.meta.json。成功後停止重抓。同日第二批snapshot未產生時，mirror可保留同slot首批，直到下一自然slot；不借用其他集或舊slot。
 
 通過日期／餘額驗證的融資原bytes與sidecar併入mirror batch，沿現有upload()的launcher＋Drive Apps raw工具送至data-cache/twse/、data-cache/tpex/，逐檔讀回核SHA／bytes／parent／MIME。report.margin_upload具名列DONE／FAILED／NO_NEW_FILES；失敗仍保存report與intent，不以其他原來源的DONE代融資送達、不盲目重送。已驗成功的同份檔案不重傳，沒有新檔不啟動launcher。候選timer只改分支到23:40，未安裝；待既有驗收與部署授權。
+# mac-mini 接線（JP-91）
+
+Linux 原 systemd 介面不變。Mac 兩支均用 JP-90 的 `~/.config/jcv-podcast/dev-hosts.json`：本人擁有的 0600 普通檔、不接受連結或 ACL，`mac_io_platform_uuids` 要列本機 IOPlatformUUID。Linux 仍限定 `jcv-code-dev`。Mac 的工作區經 `--workspace-root` 指定，只讀 P1；feed runs、episode snapshot cache、協調 log 與共用 state 預設由 HOME 推導，不寫 P1 的 `.tmp`。
+
+同一個 `mirror.lock` 涵蓋整個收集／上傳，兩支都用 Python `fcntl.flock`，不依賴外部 `flock`。任一支遇可重試的舊批次，當輪僅續跑該批，不新收集；同批跨輪最多啟動三次。多個舊 `RETRYABLE`、原件改變或結果未知都停查，不重置次數。
+
+從乾淨工作樹，以完整 commit SHA 乾跑（不建立安裝檔、不啟動工作）：
+
+```sh
+for job in blocked-data-mirror weekly-market; do
+  /opt/homebrew/bin/python3 -B "deploy/prepare-$job.py" --platform macos --dry-run \
+    --repository "$PWD" --commit "$(git rev-parse HEAD)" \
+    --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard
+done
+```
+
+鏡像週一至五 08:10–23:40 每半小時；週榜週一至五 18:20–20:50 每半小時。主機時區須為 Asia/Taipei（launchd 依主機時區排程）；wrapper 驗 `SHA256SUMS` 並拒絕未列檔案和目錄，只允許在台北排定分鐘內開始，醒來錯過的時段不補跑。若醒來正好是另一個排定分鐘，最多執行當前排程。Mac 兩班若以 5700 秒總時限推算會碰到週三或週五的 15:30–19:30 保留時窗（含兩端），該輪記 `SKIPPED_DRIVE_FEED_WINDOW`，不收集、不上傳也不算重試；不開啟或探測 drive-feed lock。鏡像最後可跑 13:40、19:40 恢復；週榜 19:50 恢復。總時限包含驗檔；監督程序持有共用鎖直到確認子孫已停止。若重掃仍不明，記 `CLEANUP_UNCONFIRMED` 並保留鎖，待主控確認清理；後續 Mac 排程遇鎖競爭會非零離開。兩支各自寫共用 state 下的 `logs/`。準備器不執行 `launchctl`。
+
+## 舊 state 與唯讀核對
+
+```sh
+umask 077
+/opt/homebrew/bin/python3 -B podcast/tools/report-mirror-drive-readback.py > /path/to/review/mirror-readback.json
+```
+
+報告以備份中的 11/23 18:20 批次 manifest 為準，保留全部原件與 sidecar；唯讀列出 `data-cache` 並依層比對目錄、檔名（含 SHA 版本名）、大小、MIME、可得的 SHA 和原始 bytes。只有符合既有 `validate_upload` 的完整讀回才列為可交主控審查的依據；名稱及大小相同、列舉不全、缺檔、SHA 不明都不能解除。工具只印報告，永不產上傳收據、改 state 或寫 Drive。傳輸有原始檔大小上限，大檔可能需另行獨立唯讀取證。
+
+主控先確認共用環境資料、舊機停寫，且沒有另一組 writer。保留備份，將其 `state/`、`batches/`、`data-cache/` 原樣複製到 `~/.local/state/jcv-podcast/blocked-data-mirror/`，不得覆蓋已有不同的 state。準備器首安驗證整份複本及未知批次的 manifest、intent 與每項 SHA，才寫共用 `cutover.json`，原備份不動。兩支都要先看同一份 marker。主控驗收後可啟用排程；11/23 批次未處理前，兩支的 `--upload` 都會停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不重傳。收尾方式見下方 JP-96 一節；不帶 `--resolve-root` 時仍只印唯讀報告，不解除 intent。
+
+### JP-96：11/23 批次收尾（HA 操作，不重送）
+
+只處理 `weekly-20261123T182000254706+0800`，且 manifest／intent SHA 必須是 `8e0765a8…e6ea`／`65ad8c54…f7b5`（寫死在 `lib/mirror_cutover.py`）；其他批次不受影響、照舊停。依據是 HA 12/4 裁決，不是 11:23 的舊報告；工具每次都重新唯讀列舉。
+
+- **唯讀（預設）**：`--resolve-root` 不帶 `--commit`，只印分類，`writes 0`。只開既有 `mirror.lock`，不建立也不寫入；缺鎖回 `KEEP_UNKNOWN`（`MIRROR_LOCK_MISSING`）。
+- **寫入（需維護窗口）**：加 `--commit --owner-approval <json>`，持共用 `mirror.lock`、先驗 `cutover.json`，再新鮮列舉。結果只會有三種：
+  - `RECEIPT`：8 項的父層、名稱、唯一 ID、MIME、大小、原始 bytes SHA 全符，寫精確 `upload-receipt.json`，不送檔。採認 uploader 的合法版本命名：原名檔確定是另一份內容（raw SHA 不同或大小不同），且唯一精確符合的是 `<stem>-sha256-<sha><suffix>`。
+  - `ABANDON`：完整列舉下 8 項全是 `FILE_ABSENT`／`PARENT_ABSENT`，另寫 `readback-abandoned.json`（狀態 `ABANDONED_READBACK_CONFIRMED_NOT_ON_DRIVE`，不是 `DONE`）。原 intent、manifest、原件 bytes 不動。之後兩支排程不會把這 8 個「精確路徑＋SHA」排回 pending，也不會直接上傳舊批；新日期資料照常處理。
+  - `KEEP_UNKNOWN`（exit 2）：部分存在、同名歧義、兩份都精確、另一候選讀不到、列舉不全、權限錯、讀不到完整 raw（例如 MI_INDEX 5,592,715 bytes 超過 adapter 4 MiB）。不寫任何檔，舊批照舊擋。
+- 工具不啟動上傳器，也不改 intent。寫入以 link 原子提交、不覆寫；中斷後重跑只會得到同一結論（可能留下無作用的 `.resolution-*` 暫存），已提交的再跑回 `ALREADY_*`，不會再列舉。
+
+批准檔（HA 依裁決原話填寫，鍵值須完全一致）：
+
+```json
+{"batch":"weekly-20261123T182000254706+0800",
+ "manifest_sha256":"8e0765a80a1bbcfa5df541acabe5f6426e9a57813d60de4fb6ca9e8e6ec6e6ea",
+ "intent_sha256":"65ad8c54fd235ae5d79f8bf967d96f2921c03bdcf4efad6c02e5ee8daefdf7b5",
+ "approved_at":"2026-12-04T12:0?:00+08:00","source":"prod-requests/jcv-podcast-mirror-weekly-unknown-20261123.md HA 裁決","quote":"<原話>"}
+```
+
+步驟（只寫程序；本卡不授權任何服務操作，實際執行時間與路徑由 HA 依原卡核准）：
+
+0. 根目錄：新 repo 內容與受信 release **不寫內碟**，不要沿用準備器預設的 `~/.local/share/...`。`SSD_ROOT` 由 HA 依原卡確認；原卡仍是 HOLD 就不裝，也不藉 JP-96 啟動整體搬遷。共用 state、`mirror.lock`、cutover 與非 repo 設定入口（env 檔、workspace、feed runs、content）維持 HA 核准的現況，不換位置、不讀取值。
+1. 釘版來源（以下 `sha=<候選完整 SHA>`）：在 `SSD_ROOT` 下另 clone 一份乾淨、detached 在候選 SHA 的 checkout（`git status` 必須空白）。不用開發 worktree，也不把 checkout 當安裝。它只做兩件事：一次性的收尾工具，以及準備器的 `--repository`。排程一律跑準備器產出的 release。
+2. 窗口：避開週三、週五 15:00–19:30。切換前先寫下**兩支排程各自的下一個自然槽**（mirror 週一至五 08:10–23:40 每半小時、weekly 週一至五 18:20–20:50 每半小時），窗口從現在到兩者中較早的那個槽為止。窗口要容得下兩支的排乾、切換、驗回，以及失敗時的退出或回退；容不下就跳過本窗口，等下一個空檔，不趕在自然槽前硬換。
+3. 現況與備份（唯讀）：兩個 label `jcv-podcast-blocked-data-mirror`、`jcv-podcast-weekly-market` 各自記錄：
+   - 生效 plist 原 bytes 複製到 SSD 備份，並記 `shasum -a 256`；
+   - 載入狀態 `launchctl print gui/$(id -u)/<label>`（loaded 與否、`state`、`pid`、program arguments）存檔；
+   - 共用 state 的 `state/`、`batches/`、`cutover.json` 複製到 SSD 備份，記 `mirror.lock` 的 inode。
+   備份只用來比對證據與還原 plist，不用來蓋回 state。legacy 的 `local.jcv.podcast-weekly-market` 不在範圍，不記錄也不動。
+4. 收尾（兩支閒置時）：先唯讀跑一次看分類，再帶 `--commit` 跑一次，兩份輸出都留存。拿不到鎖會回 `BUSY_SHARED_MIRROR_LOCK`，不寫。
+
+   ```sh
+   state="$HOME/.local/state/jcv-podcast/blocked-data-mirror"   # HA 核准的現行 state，不搬
+   cd "$SSD_ROOT/src-$sha"
+   /opt/homebrew/bin/python3 -I -B podcast/tools/report-mirror-drive-readback.py --resolve-root "$state"
+   /opt/homebrew/bin/python3 -I -B podcast/tools/report-mirror-drive-readback.py --resolve-root "$state" \
+     --commit --owner-approval /path/to/owner-approval.json
+   ```
+
+5. 產 release：兩支用**兩個不同的 SSD `--releases-root`**，各配一個**新的空** `--unit-output`（既有 plist 在原位時，準備器會回 `EXISTING_LAUNCH_AGENT_STOP`）。`--workspace-root`、`--env-file`、mirror 的 `--feed-runs-root`／`--content-root`，以及與預設不同的 `--python`／`--runtime-path`，都照第 3 步存下的現行 plist 明傳同一路徑（只取路徑，不讀 env 內容、不換設定）：
+
+   ```sh
+   cd "$SSD_ROOT/src-$sha"; out="$SSD_ROOT/unit-candidates/$sha"
+   mkdir -p "$out"; mkdir "$out/mirror" "$out/weekly"   # 後兩個必須是新的空目錄
+   /opt/homebrew/bin/python3 -B deploy/prepare-blocked-data-mirror.py --platform macos --repository "$PWD" --commit "$sha" \
+     --releases-root "$SSD_ROOT/releases/blocked-data-mirror" --unit-output "$out/mirror" \
+     --workspace-root <現行 PODCAST_WORKSPACE_ROOT> --env-file <現行 PODCAST_ENV_FILE 路徑> \
+     --feed-runs-root <現行值> --content-root <現行值>
+   /opt/homebrew/bin/python3 -B deploy/prepare-weekly-market.py --platform macos --repository "$PWD" --commit "$sha" \
+     --releases-root "$SSD_ROOT/releases/weekly-market" --unit-output "$out/weekly" \
+     --workspace-root <現行 PODCAST_WORKSPACE_ROOT> --env-file <現行 PODCAST_ENV_FILE 路徑>
+   ```
+
+   先各加 `--dry-run`，只印 plist、不寫檔；核對路徑是 `$SSD_ROOT/releases/<job>/$sha`，sums 參數（`ProgramArguments` 第 7 項）等於該 head 交付紀錄列出的 SHA256SUMS pin。正式產出後兩支要分開核對：
+   - 輸出 JSON 的 `release_sha` 等於 `$sha`、`activated` 為 `false`；
+   - 在各自 release 目錄跑 `shasum -a 256 -c SHA256SUMS` 全部 OK，且 `shasum -a 256 SHA256SUMS` 等於 plist 的 sums 參數；
+   - 新 plist 與第 3 步的現行 plist 相比，只差 release 路徑與 sums 參數。
+6. 換版（兩個 label 各做一次，一次一支，不用 `kickstart`）：
+   1. 排乾：`launchctl print` 顯示沒有 `pid`、state 不是 running，且 `mirror.lock` 沒有持有者（`lsof` 唯讀查）。在途工作最多等 5700 秒的監督時限；逾時就停止換版、照原狀不動，不砍程序、不動鎖。
+   2. 卸載：第 3 步記為已載入的才 `launchctl bootout gui/$(id -u)/<label>`，再以 `launchctl print` 確認已不在；原本未載入的不做 bootout。
+   3. 替換：把第 5 步的新 plist 以原檔名、原權限放回原位，並記新檔 `shasum -a 256`。
+   4. 載入：第 3 步記為已載入的才 `launchctl bootstrap gui/$(id -u) <plist>`；原本未載入的維持未載入。
+   5. 驗回：放回位置的 plist SHA 等於第 6.3 步記下的新檔 SHA，plist 內容指向 `$SSD_ROOT/releases/<job>/$sha`、sums 參數相符。第 3 步記為已載入的，另以 `launchctl print` 核 program arguments 同樣指向新 release；原本未載入的只核檔案，並確認 `launchctl print` 仍查無此 job（維持未載入），不要求 loaded argv。兩支都核過才算換版完成。
+   舊 pin `315b9e31` 遇到放棄紀錄仍停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不會重送。
+7. 驗收：只等自然槽，不手補歷史時槽，也不用 `kickstart`。**mirror 與 weekly 分開驗**，各看自己的下一個有效槽（weekly 目標週一 18:20；mirror 是週一至五 08:10 起每半小時）。各自的 log／批次收據要有新批次、新資料日期、逐檔 SHA，新 manifest 不含 11/23 的 8 項。單看一支的收據不能代表另一支已恢復。`SKIPPED_DRIVE_FEED_WINDOW`、exit 0 或取鎖成功都不算恢復。
+
+回退（只還原 plist 與載入狀態，不動 state）：
+
+- 依第 6 步同樣排乾；新 job 已載入的才 `bootout`。放回第 3 步備份的原 plist bytes，SHA 須等於第 3 步記下的**原** SHA。原本已載入的再 `bootstrap`，並用 `launchctl print` 驗回原 program arguments；原本未載入的維持未載入，只核檔案 SHA 與未載入狀態。
+- 結論是 `RECEIPT`：舊 pin 會採認這份精確 `DONE` 收據並繼續排程。收據保留，不刪。
+- 結論是 `ABANDON`：舊 pin 照舊停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不重送。`readback-abandoned.json` 留在原處當稽核紀錄，不要刪也不要移走；要再前進就重新換上候選 release。若要推翻放棄結論，屬於新的本人裁決，不在回退範圍。
+- 結論是 `KEEP_UNKNOWN`：沒有寫入，不需回退。
+- 換版後新批次已產生的收據、`state/uploads.json` 都保留。不要用第 3 步的備份蓋回，也不要手動恢復舊帳。SSD 上的 release 保留，不刪。
