@@ -26,7 +26,7 @@ python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/mirror/cont
 
 資料在 `<root>/data-cache/`，原檔 bytes 不變；同 SHA 沿用，不同 SHA 另存完整 SHA 版本。每份 `.meta.json` 記來源、POST表單、Asia/Taipei時間、HTTP狀態、bytes、SHA。失敗原 body 在本機 `state/failures/` 另存 `.error-body.txt` 與原錯誤，避免 HTML 被當成 PDF／T86。WAF不換網域、不偽裝、不清鎖。
 
-週末不執行，48小時窗遇週末等週一檢查（首個逾期槽先再抓一次，失敗才結案）；T86不在非交易日執行；手動首次批次明確是歷史補鏡像，不冒稱法說當日及時交付。`--content-root` 必須是現行正式機 formal-reader 快照中逐檔核 SHA 的當集輸入，`--expect-episode` 與 registry active 必須相同。缺 registry、集數不符或 canonical／late-start intake 皆缺時，collection 停止外部抓取，留下 `EPISODE_INPUT_MISSING` gap 及 universe.json sources，不拿舊集或部分主題繼續。
+週末不執行，48小時窗遇週末等週一檢查（首個逾期槽先再抓一次，失敗才結案）；T86不在非交易日執行；手動首次批次明確是歷史補鏡像，不冒稱法說當日及時交付。`--content-root` 必須是現行正式機 formal-reader 快照中逐檔核 SHA 的當集輸入，`--expect-episode` 與 registry active 必須相同。缺 registry、集數不符或三種 intake（canonical／late-start／preclose）皆缺時，collection 停止外部抓取，留下 `EPISODE_INPUT_MISSING` gap 及 universe.json sources，不拿舊集或部分主題繼續。
 
 上傳 manifest 凍結本批新增原件，父層唯一 ID、raw SHA 逐檔核回後才 DONE。有不明 upload intent 時下一次不再上傳，保留原批次給控制器沿同 ID 唯讀核回，不能刪 intent 當作新額度。每批驗完僅寫一條協調檔 `WAKE_APP`，由 Claude 叫醒，Codex 不呼叫 fire_trigger。
 
@@ -102,9 +102,9 @@ PDF 失敗 meta 與本機 sidecar 的路徑加 event_id／日期／時間的 SHA
 
 `wait-drive-session.py` 每個正常 feed ready 以原子寫入更新既有 `ready.json`，附同次 `formal_snapshot`／SHA 與 manifest SHA；snapshot 就是生成 session-packet／START-HERE 的那份。reader 原 pattern 增收 audience，正式機零 mutation。
 
-mirror unit 不固定 EP。每次沿顯式 `--feed-runs-root` 按ready captured_at選最新自然 feed（非路徑字序，忽略候選列receipt），核 snapshot、manifest、packet 的 SHA／同集身分／正式 native identity，以 packet episode 自動抽取當集內容至顯式 `--content-root` 下的 SHA 子目錄。canonical／late-start intake 二擇一，保留原名與 raw bytes；缺 audience 記 nonblocking gap。快照須至少新於最近一個已到的 Wed15:35／Fri18:40 台北 feed slot，且 packet 日期、slot、episode皆吻合。EP68→EP69 隨新 ready 自動更新，不靠人工重新安裝。
+mirror unit 不固定 EP。每次沿顯式 `--feed-runs-root` 按ready captured_at選最新自然 feed（非路徑字序，忽略候選列receipt），核 snapshot、manifest、packet 的 SHA／同集身分／正式 native identity，以 packet episode 自動抽取當集內容至顯式 `--content-root` 下的 SHA 子目錄。intake 依序取一份：`editorial-intake.json`（canonical，producer 現不產出）→ `editorial-intake.late-start.json` → `editorial-intake.preclose.json`；保留原名與 raw bytes。late-start／preclose 檔內 `phase` 必須與檔名相符（`late_start`／`preclose`），不符即拒，不拿盤後件充盤前或反之；`postclose-delta` 只是相對 preclose 的增量，不單獨充當候選底。採用哪份記在 `snapshot-source.json` 的 `intake` 及 universe sources 的 `intake_phase`。缺 audience 記 nonblocking gap。快照須至少新於最近一個已到的 Wed15:35／Fri18:40 台北 feed slot，且 packet 日期、slot、episode皆吻合。EP68→EP69 隨新 ready 自動更新，不靠人工重新安裝。
 
-缺最新 ready、快照過期、packet／snapshot集數不符或兩種 intake皆缺時，只停當集主題部分，記 `EPISODE_INPUT_STALE`／缺件原由及 universe sources；T86和canonical追蹤池繼續。gap-only universe／meta不算有效新原件、不交WAKE；若另有真新增T86／追蹤池PDF，仍按原規則交付。歷史 topic 事件不在目前合法公司集合時不抓。
+缺最新 ready、快照過期、packet／snapshot集數不符或三種 intake 皆缺時，只停當集主題部分，記 `EPISODE_INPUT_STALE`／缺件原由及 universe sources；T86和canonical追蹤池繼續。gap-only universe／meta不算有效新原件、不交WAKE；若另有真新增T86／追蹤池PDF，仍按原規則交付。歷史 topic 事件不在目前合法公司集合時不抓。
 
 安裝必須包含 producer：合release後既有開發feed pin須含新版 waiter／formal-reader，再更新mirror；和G4共用feed重釘owner串行，不能只更新consumer後宣稱正常接通。
 
