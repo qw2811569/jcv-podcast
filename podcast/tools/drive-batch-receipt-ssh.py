@@ -3,7 +3,8 @@
 
 The operator fixes every path and the release pin in the authorized_keys `command=`; the SSH client may only
 send `receipt`, or `receipt YYYY-MM-DD` (a Taipei air date, for a check that runs after midnight), through
-SSH_ORIGINAL_COMMAND. Before any other release code runs, SHA256SUMS must hash to --sums-sha256 and every
+SSH_ORIGINAL_COMMAND. The n8n SSH node (node-ssh) puts its working directory in front, as `cd / ; receipt` or
+`cd / || exit; receipt` by version; that prefix is accepted and ignored, since the client's text never runs. Before any other release code runs, SHA256SUMS must hash to --sums-sha256 and every
 file it lists, this one and the receipt tool included, must match it. Stdout is one JSON object holding the
 tool's summary, its receipt and the receipt's SHA-256; the exit code is the tool's (0 complete and handed
 off, 3 incomplete, 5 not due, 2 error), and any failure here is exit 2. Reads only; writes nothing itself.
@@ -19,7 +20,7 @@ import subprocess
 from pathlib import Path
 
 SCHEMA = 'jcv-podcast-drive-batch-receipt-ssh/v1'
-COMMAND = re.compile(r'receipt(?: ([0-9]{4}-[0-9]{2}-[0-9]{2}))?')
+COMMAND = re.compile(r'(?:cd [A-Za-z0-9_./~:=@%+,-]+ (?:;|\|\| exit;) )?receipt(?: ([0-9]{4}-[0-9]{2}-[0-9]{2}))?')
 RELEASE = Path(__file__).resolve().parents[2]
 SELF = 'podcast/tools/drive-batch-receipt-ssh.py'
 TOOL = 'podcast/tools/drive-batch-receipt.py'
@@ -53,8 +54,9 @@ def main(argv=None, environ=os.environ, run=subprocess.run, release=RELEASE):
     parser.add_argument('--path', required=True, help='PATH that finds node and rclone')
     args = parser.parse_args(argv)
 
+    # Plain ASCII JSON, so a client-sent LANG/LC_* (sshd AcceptEnv) cannot break the output's encoding.
     def fail(error):
-        print(json.dumps({'schema': SCHEMA, 'exit': ERROR, 'error': error, 'drive_writes': 0}, ensure_ascii=False))
+        print(json.dumps({'schema': SCHEMA, 'exit': ERROR, 'error': error, 'drive_writes': 0}))
         return ERROR
 
     # No command at all (a plain `ssh host`) asks for today's receipt; anything else must match exactly.
@@ -96,7 +98,7 @@ def main(argv=None, environ=os.environ, run=subprocess.run, release=RELEASE):
     if done.returncode == 0 and (receipt is None or receipt.get('batch_key') != summary.get('batch_key')):
         return fail('DISPATCH_WITHOUT_RECEIPT')  # n8n dedupes on batch_key, so a 0 must carry its receipt
     print(json.dumps({'schema': SCHEMA, 'exit': done.returncode, 'summary': summary,
-                      'receipt_sha256': digest, 'receipt': receipt}, ensure_ascii=False))
+                      'receipt_sha256': digest, 'receipt': receipt}))
     return done.returncode
 
 

@@ -55,7 +55,9 @@ class ReceiptSshTest(unittest.TestCase):
 
     def test_only_receipt_and_an_air_date_pass_from_the_client(self):
         for command in ('rm -rf /', 'receipt; id', 'receipt 2026-12-09 x', 'receipt --date 2026-12-09',
-                        'receipt  2026-12-09', 'receipt 2026-12-9', ' receipt', 'receipt\n', 'bash'):
+                        'receipt  2026-12-09', 'receipt 2026-12-9', ' receipt', 'receipt\n', 'bash',
+                        'cd / ; id', 'cd /;receipt', 'cd / ; receipt; id', 'id ; receipt', 'cd $(id) ; receipt',
+                        'cd a;b ; receipt', 'cd / && receipt', 'cd / || exit; receipt x', 'cd ; receipt'):
             with self.subTest(command):
                 run = self.r.tool(0, {'batch_key': 'k'})
                 self.assertEqual(self.r.main(run, command), (2, {'schema': m.SCHEMA, 'exit': 2, 'error': 'COMMAND_REFUSED',
@@ -63,10 +65,15 @@ class ReceiptSshTest(unittest.TestCase):
                 self.assertEqual(run.calls, [])
 
     def test_fixed_arguments_minimal_environment_and_the_optional_date(self):
-        for command, extra in (('receipt', []), (None, []), ('', []), ('receipt 2026-12-09', ['--date', '2026-12-09'])):
+        for command, extra in (('receipt', []), (None, []), ('', []), ('receipt 2026-12-09', ['--date', '2026-12-09']),
+                               # the n8n SSH node's working-directory prefix, older and newer node-ssh
+                               ('cd / ; receipt', []), ("cd '/tmp/x y' ; receipt", None),
+                               ('cd / || exit; receipt 2026-12-09', ['--date', '2026-12-09'])):
             with self.subTest(command):
                 run = self.r.tool(3, {'batch_key': 'k'})
-                self.r.main(run, command)
+                code, out = self.r.main(run, command)
+                if extra is None:  # a quoted path with a space is not a working directory n8n is told to use
+                    self.assertEqual((code, out['error'], run.calls), (2, 'COMMAND_REFUSED', [])); continue
                 (argv, kw), = run.calls
                 self.assertEqual(argv, [sys.executable, '-I', '-B', str(self.r.root / m.TOOL), *FIXED,
                                         '--out-dir', str(self.r.out), *extra])
@@ -86,13 +93,14 @@ class ReceiptSshTest(unittest.TestCase):
                 code, out = self.r.main(run, sums=sums)
                 self.assertEqual(code, 2); self.assertTrue(out['error'].startswith('RELEASE_UNVERIFIED'), out)
                 self.assertEqual(run.calls, [])
-        with self.subTest('the tool is not part of the pinned release'):
-            self.tearDown(); self.setUp()
-            self.r.sums = b''.join(line + b'\n' for line in self.r.sums.splitlines() if not line.endswith(m.TOOL.encode()))
-            (self.r.root / 'SHA256SUMS').write_bytes(self.r.sums)
-            run = self.r.tool(0, {'batch_key': 'k'})
-            self.assertEqual(self.r.main(run)[1]['error'], 'RELEASE_UNVERIFIED RELEASE_TOOL_UNLISTED')
-            self.assertEqual(run.calls, [])
+        for name, relative in (('the tool', m.TOOL), ('this entry', m.SELF)):
+            with self.subTest(name + ' is not part of the pinned release'):
+                self.tearDown(); self.setUp()
+                self.r.sums = b''.join(line + b'\n' for line in self.r.sums.splitlines() if not line.endswith(relative.encode()))
+                (self.r.root / 'SHA256SUMS').write_bytes(self.r.sums)
+                run = self.r.tool(0, {'batch_key': 'k'})
+                self.assertEqual(self.r.main(run)[1]['error'], 'RELEASE_UNVERIFIED RELEASE_TOOL_UNLISTED')
+                self.assertEqual(run.calls, [])
 
     def test_the_tools_exit_and_receipt_pass_through(self):
         for code in (0, 3, 2):
@@ -105,6 +113,17 @@ class ReceiptSshTest(unittest.TestCase):
         with self.subTest('not due leaves no receipt'):
             got, out = self.r.main(self.r.tool(5, summary={'status': 'NOT_DUE', 'exit': 5}))
             self.assertEqual((got, out['receipt'], out['receipt_sha256']), (5, None, None))
+
+    def test_output_is_ascii_whatever_the_clients_locale(self):
+        receipt = {'batch_key': 'k', 'missing': ['EP79-法說會-逐字稿.json']}
+        raw = io.BytesIO()
+        with contextlib.redirect_stdout(io.TextIOWrapper(raw, encoding='latin-1')) as stream:
+            code = m.main(['--sums-sha256', sha(self.r.sums), *FIXED, '--out-dir', str(self.r.out), '--path', PATH],
+                          environ={'SSH_ORIGINAL_COMMAND': 'receipt', 'LC_ALL': 'en_US.ISO8859-1'},
+                          run=self.r.tool(0, receipt), release=self.r.root)
+            stream.flush()
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(raw.getvalue().decode('ascii'))['receipt'], receipt)
 
     def test_anything_doubtful_closes_dispatch(self):
         cases = {
