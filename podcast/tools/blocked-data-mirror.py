@@ -1018,15 +1018,82 @@ def require_readback(value, files, batch):
     if not validate_upload(value,files):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
 
 
+USAGE_LIMIT_RECEIPT = 'usage-limit-reclassified.json'
+
+
+def counted_attempts(value):
+    # Zero-write usage-limit attempts are not counted; older intents counted every attempt.
+    counted = value.get('counted_attempts', value.get('attempt_count'))
+    return counted if type(counted) is int else None
+
+
 def retryable_intent(intent):
     if intent.is_symlink() or not intent.is_file():
         return False
     value = load_state(intent)
     manifest = intent.with_name('manifest.json')
+    total, counted = value.get('attempt_count'), counted_attempts(value)
     return (value.get('status') == 'RETRYABLE' and value.get('reason') == 'USAGE_LIMIT_BEFORE_UPLOAD'
-            and type(value.get('attempt_count')) is int and 1 <= value['attempt_count'] < MAX_BATCH_UPLOAD_ATTEMPTS
+            and type(total) is int and total >= 1 and counted is not None
+            and 0 <= counted <= total and counted < MAX_BATCH_UPLOAD_ATTEMPTS
             and not manifest.is_symlink() and manifest.is_file()
             and value.get('manifest_sha256') == digest(manifest.read_bytes()))
+
+
+def zero_write_usage_limit(attempt):
+    """Evidence (types and counts only) that one attempt hit the usage limit before any item or tool; else None."""
+    log, last = attempt/'launcher.jsonl', attempt/'last-message.md'
+    if attempt.is_symlink() or not attempt.is_dir() or log.is_symlink() or not log.is_file():
+        return None
+    if last.is_symlink() or (last.exists() and (not last.is_file() or last.stat().st_size)):
+        return None
+    raw = log.read_bytes()
+    # Same strict parser as the live path: any item/tool, unknown or trailing event, or bad JSON is no proof.
+    if refusal.pre_execution_refusal(raw) != 'USAGE_LIMIT':
+        return None
+    types = [json.loads(line)['type'] for line in raw.splitlines() if line.strip()]
+    counts = {}
+    for name in types:
+        counts[name] = counts.get(name, 0) + 1
+    return {'attempt': attempt.name, 'launcher_jsonl_sha256': digest(raw), 'launcher_jsonl_bytes': len(raw),
+            'event_types': types, 'event_type_counts': counts, 'error_kind': 'USAGE_LIMIT',
+            'item_or_tool_events': 0, 'last_message_bytes': last.stat().st_size if last.exists() else None,
+            'verdict': 'USAGE_LIMIT_BEFORE_ANY_ITEM_OR_TOOL'}
+
+
+def reclassify_usage_limit(intent):
+    """Unstick a batch escalated only because zero-write usage-limit attempts were counted."""
+    batch = intent.parent
+    if intent.is_symlink() or not intent.is_file():
+        return False
+    value = load_state(intent)
+    if value.get('status') != 'UNKNOWN_REVIEW_REQUIRED' or value.get('reason') != 'BATCH_UPLOAD_ATTEMPT_LIMIT':
+        return False
+    receipt, manifest = batch/'upload-receipt.json', batch/'manifest.json'
+    if receipt.exists() or receipt.is_symlink() or manifest.is_symlink() or not manifest.is_file():
+        return False
+    if value.get('manifest_sha256') != digest(manifest.read_bytes()):
+        return False
+    attempts = sorted(batch.glob('upload-attempt-*'))
+    count = value.get('attempt_count')
+    # Every recorded attempt must have its own evidence; a missing or extra attempt is not proof.
+    if type(count) is not int or count < 1 or len(attempts) != count or value.get('attempt') not in {a.name for a in attempts}:
+        return False
+    evidence = [zero_write_usage_limit(attempt) for attempt in attempts]
+    if not all(evidence):
+        return False
+    save(batch/USAGE_LIMIT_RECEIPT, {
+        'schema': 'blocked-data-mirror/usage-limit-reclassified/v1', 'reclassified_at': market.timestamp(),
+        'batch': batch.name, 'manifest_sha256': value['manifest_sha256'],
+        'from': {'status': value['status'], 'reason': value['reason'], 'attempt_count': count},
+        'to': {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD', 'counted_attempts': 0},
+        'rule': ('every upload-attempt-*/launcher.jsonl is exactly thread.started, turn.started, usage-limit error '
+                 'events, then a usage-limit turn.failed; no item or tool event; last-message.md empty; no receipt'),
+        'attempts': evidence})
+    save(intent, {**value, 'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD', 'counted_attempts': 0,
+                  'usage_limit_attempts': count, 'reclassified_from': 'BATCH_UPLOAD_ATTEMPT_LIMIT',
+                  'reclassification_receipt': USAGE_LIMIT_RECEIPT})
+    return True
 
 
 def check_prior_batches(root):
@@ -1038,7 +1105,8 @@ def check_prior_batches(root):
             # Raises unless this is the pinned batch's valid record; never a retry or upload.
             abandoned_rows(root)
             continue
-        if not receipt.exists() and not receipt.is_symlink() and retryable_intent(intent):
+        if not receipt.exists() and not receipt.is_symlink() and (
+                retryable_intent(intent) or (reclassify_usage_limit(intent) and retryable_intent(intent))):
             retry.append(intent.parent)
             continue
         files=load_state(intent.with_name('manifest.json')).get('files',[])
@@ -1093,9 +1161,13 @@ def upload(root, batch, paths=None):
     brief=(REPO/'deploy/briefs/podcast-blocked-data-upload.md').read_text().replace('{{MANIFEST}}',str(batch/'manifest.json')).replace('{{RECEIPT}}',str(receipt))
     (batch/'brief.md').write_text(brief)
     attempt = Path(tempfile.mkdtemp(prefix='upload-attempt-', dir=batch))
-    count = load_state(intent)['attempt_count'] + 1 if retry else 1
+    prior = load_state(intent) if retry else {}
+    count = prior['attempt_count'] + 1 if retry else 1
+    counted = counted_attempts(prior) if retry else 0
+    # Counted until proven zero-write: a crash or unknown outcome keeps this attempt on the books.
     record = {'started_at':market.timestamp(),'manifest_sha256':digest((batch/'manifest.json').read_bytes()),
-              'attempt': attempt.name, 'attempt_count': count}
+              'attempt': attempt.name, 'attempt_count': count, 'counted_attempts': counted + 1,
+              **{k: prior[k] for k in ('usage_limit_attempts', 'reclassification_receipt') if k in prior}}
     save(intent,record)
     env=os.environ.copy();env.update(CODEX_MODEL='gpt-6-sol',MODEL_HANDOFF_EXECUTION_ROOT=str(REPO),MODEL_HANDOFF_WORKSPACE_ROOT=str(REPO),
         MODEL_HANDOFF_IDENTITY_FD='3', MODEL_HANDOFF_EXPECTED_MODEL='gpt-6-sol',
@@ -1108,11 +1180,11 @@ def upload(root, batch, paths=None):
     if result.returncode > 0 and not receipt.exists() and refusal.failed_before_upload(
             result.returncode, receipt, attempt/'last-message.md',
             (attempt/'launcher.jsonl').read_bytes()) == 'USAGE_LIMIT':
-        if count >= MAX_BATCH_UPLOAD_ATTEMPTS:
-            save(intent, {**record, 'status': 'UNKNOWN_REVIEW_REQUIRED', 'reason': 'BATCH_UPLOAD_ATTEMPT_LIMIT'})
-            raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY: BATCH_UPLOAD_ATTEMPT_LIMIT')
+        # Proven zero-write (no item/tool before the usage limit): not counted toward MAX_BATCH_UPLOAD_ATTEMPTS.
+        # The next scheduled slot resumes this batch once; there is no retry loop inside a slot.
         value = {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD'}
-        save(intent, {**record, **value})
+        save(intent, {**record, **value, 'counted_attempts': counted,
+                      'usage_limit_attempts': prior.get('usage_limit_attempts', 0) + 1})
         return value
     if result.returncode or not receipt.exists():raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY')
     value=json.loads(receipt.read_bytes())
