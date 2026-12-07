@@ -221,6 +221,21 @@ export function resolveWednesdayMarketProjection({ contract, podcastDir, boundPr
       if (checked.source) auditSources.push(checked.source)
     }
     if (full && recording && !isDeepStrictEqual(priceView(full.value), priceView(recording.value))) fail('full 與 recording 同日價格／廣度衝突')
+    // #206 R1 major 5：full 與 recording 都在時，任一份帶 TWSE 法人金額警示的同日同腿，兩份 pack 的 BFI 必須相同；
+    // 否則主筆會同時收到兩個互斥的「採用」值。兩份 checker audit 已依原規則保留（producer 才落檔），供對帳。
+    if (full && recording) {
+      for (const warning of flowEstimateWarnings) {
+        const [actor, leg] = String(warning.actor_leg).split('.')
+        const values = [full, recording].map(input => {
+          const row = (input.value.rows ?? []).find(item => item.date === warning.date && item.market === warning.market)
+          const flow = row?.institutional_flows?.[actor]
+          return flow?.data_status === 'published' ? flow[`${leg}_ntd`] : null
+        })
+        if (values.every(value => value !== null) && values[0] !== values[1]) {
+          fail(`full 與 recording 的 ${warning.date} ${warning.market} ${warning.actor_leg} BFI 金額不同（${values.map(String).join(' vs ')}），不能同時給兩個採用值；保留兩份 check audit 對帳`)
+        }
+      }
+    }
     const board = formal.value
     if (board.episode !== contract.episode || !isDeepStrictEqual({ baseline_date: board.window?.baseline_date, session_dates: board.window?.session_dates, as_of: board.window?.as_of }, window)) fail('正式榜跨集或 sessions／baseline／as_of 錯誤')
     if (!Array.isArray(board.rows) || board.rows.some(row => !/^[1-9]\d{3}$/u.test(row.security?.stock_id ?? '') || row.security?.security_type !== 'ordinary' || !MARKETS.includes(row.security?.market))) fail('正式榜必須是雙市場四碼普通股')

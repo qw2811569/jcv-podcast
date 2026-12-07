@@ -56,7 +56,9 @@ const requiredFast = [
   'node --test podcast/tools/check-market-pack-twse-flow-estimate.test.mjs',
   'podcast/tools/jp104-postclose-twse-flow-warning.test.mjs',
   'podcast/tools/jp104-wednesday-projection-warning.test.mjs',
-  'node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs',
+  'podcast/tools/issue206-dealer-hedge-checker.test.mjs',
+  'podcast/tools/issue206-wednesday-projection.test.mjs',
+  'node --test --test-name-pattern="JP-104|#206" podcast/tools/build-cowork-brief.test.mjs',
 ]
 
 function job(src, name) {

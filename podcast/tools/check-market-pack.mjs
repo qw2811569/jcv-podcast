@@ -27,10 +27,15 @@ import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
 import { colIndex, num, rocToIso } from './lib/market-fetch.mjs'
 import {
+  classifyTwseDealerHedgeRow,
   classifyTwseFlowEstimateRow,
   flowGrossLegTolerance,
   flowToleranceWholeNtd,
   TWSE_FLOW_ESTIMATE_METHOD,
+  TWSE_DEALER_HEDGE_WARNING_CODE,
+  TWSE_FLOW_ACTOR_LEGS,
+  TWSE_FLOW_CROSS_ENDPOINT,
+  verifyTwseFlowSourceBinding,
   TWSE_FLOW_ESTIMATE_WARNING_CODE,
 } from './lib/twse-flow-estimate-basis.mjs'
 
@@ -102,6 +107,10 @@ const notes = []
 const E = (m) => errors.push(m)
 const CH = (m) => hardConflicts.push(m)
 const C = (m) => softConflicts.push(m)
+// #206 R1 major 2：正式 TWSE 法人交叉驗的可裁決衝突必須被 adjudication.scope 逐項點名才算已裁決；
+// 不因同 pack 另有（例如 TPEx）合法裁決就以全包布林一起放行。keys 任一出現在 scope 即視為涵蓋。
+const twseScopedConflicts = []
+const CS = (m, keys) => { softConflicts.push(m); twseScopedConflicts.push({ text: m, keys }) }
 
 // ---- 1. schema 契約 --------------------------------------------------------
 const ROOT = ['schema_version', 'episode', 'baseline_date', 'session_dates', 'as_of', 'fetched_at', 'rows', 'source_evidence', 'validation', 'extensions']
@@ -475,6 +484,16 @@ const crosscheckOf = (r) => {
     raw_sha256: flowEv.raw_sha256,
     input_raw_sha256: flowCross?.input_raw_sha256 ?? {},
     inputs: {},
+    // #206 R1 major 3：來源綁定判定用（witness 自報身分、pack selector、同列 index_primary MI_INDEX）。
+    binding: {
+      flowCrossEndpoint: flowEv.endpoint,
+      witnessDate: flowCross?.date,
+      witnessMarket: flowCross?.market,
+      witnessMethod: flowCross?.method,
+      witnessInputs: flowCross?.input_raw_sha256,
+      selector: flowEv.selector ?? null,
+      indexPrimarySha: indexPrimaryEv.raw_sha256,
+    },
   }
   for (const [label, sha] of Object.entries(flowCross?.input_raw_sha256 ?? {})) {
     out.flow_cross.inputs[label] = loadRaw({ source_id: `${flowEv.source_id}:${label}`, raw_sha256: sha })
@@ -611,12 +630,27 @@ for (const [i, r] of rows.entries()) {
   // r.crosscheck——原本的寫法等於「合規的真 collector 產出永遠跳過交叉驗」，
   // 60 日校準完全沒被使用（Codex R31 §E3）。
   const x = crosscheckOf(r)
+  // #206 R2 major 3／R3 major 2：TWSE flow_cross 只要帶任一正式標記（collector 的正式 endpoint、selector、凍結輸入 SHA），
+  // 就必須是正式方法、有一致的 selector、witness 同日同市場且行情綁同列 MI_INDEX；缺一項即硬錯，
+  // 不得因 method 缺、null 或其他值而落到 legacy 逐欄比較（那會略過原件硬驗與逐腿裁決）。
+  // 真正舊 legacy（非正式 endpoint、無 selector、無凍結輸入）照舊。
+  if (r.market === 'twse' && x.flow_cross) {
+    const binding = x.flow_cross.binding ?? {}
+    const formalMarked = binding.flowCrossEndpoint === TWSE_FLOW_CROSS_ENDPOINT
+      || (binding.selector !== null && binding.selector !== undefined)
+      || Object.keys(x.flow_cross.input_raw_sha256 ?? {}).length > 0
+    if (formalMarked && binding.witnessMethod !== TWSE_FLOW_ESTIMATE_METHOD) {
+      E(`${tag}：TWSE flow_cross 帶正式標記（endpoint／selector／凍結輸入 SHA），witness method 卻是「${String(binding.witnessMethod)}」，` +
+        `不是 ${TWSE_FLOW_ESTIMATE_METHOD} — 不得改走 legacy 比較`)
+      for (const reason of verifyTwseFlowSourceBinding({ date: r.date, ...binding })) E(`${tag}：TWSE 法人交叉驗原件硬錯 — ${reason}`)
+    }
+  }
   if (x.index_close_alt !== undefined && Math.abs(x.index_close_alt - r.index_close) > 0.01) {
     CH(`${tag}：指數兩源差 ${(x.index_close_alt - r.index_close).toFixed(4)} 點 > 0.01 — ` +
       `兩源同為官方自己的表，結構性差異應為零；最常見是日期／row／cache 拿錯`)
   }
   // 舊逐欄比較（witness 摘要 vs pack）。只用在非正式方法，或正式方法驗不齊時的診斷。
-  const witnessLegCompare = () => {
+  const witnessLegCompare = (push = (m) => C(m)) => {
     for (const [key, est] of Object.entries(x.flow_vwap_legs)) {
       const [actor, leg] = key.split('.')
       const bfi = f[actor]?.[`${leg}_ntd`]
@@ -625,8 +659,8 @@ for (const [i, r] of rows.entries()) {
       if (floor === null) { notes.push(`${tag} ${key}：校準檔沒有這個 actor×leg，無容忍可用`); continue }
       const tol = flowGrossLegTolerance(floor, bfi, est)
       if (Math.abs(bfi - est) > tol) {
-        C(`${tag} ${key}：BFI ${(bfi / 1e8).toFixed(2)} 億 vs T86 VWAP ${(est / 1e8).toFixed(2)} 億，` +
-          `差 ${(Math.abs(bfi - est) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tol / 1e8).toFixed(2)} 億`)
+        push(`${tag} ${key}：BFI ${(bfi / 1e8).toFixed(2)} 億 vs T86 VWAP ${(est / 1e8).toFixed(2)} 億，` +
+          `差 ${(Math.abs(bfi - est) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tol / 1e8).toFixed(2)} 億`, key)
       }
     }
   }
@@ -653,17 +687,24 @@ for (const [i, r] of rows.entries()) {
         witnessLegs: x.flow_vwap_legs,
         packFlows: f,
         floorOf,
+        sourceBinding: x.flow_cross?.binding,
       })
       const { row } = verdict
+      const flowScope = `${r.date} ${r.market} flow_cross`
+      // #206 R2 major 2：超限腿只認逐腿 scope；整列 flow_cross 只涵蓋「驗不齊」本身，不連帶放行任何超限腿。
+      const scoped = (key) => (key ? [`${r.date} ${r.market} ${key}`] : [flowScope])
       const conflictText = (key) => {
         const { official, recomputed, tolerance } = row.legs[key]
         return `${tag} ${key}：BFI ${(official / 1e8).toFixed(2)} 億 vs T86 VWAP ${(recomputed.estimate_ntd / 1e8).toFixed(2)} 億，` +
           `差 ${(Math.abs(official - recomputed.estimate_ntd) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tolerance / 1e8).toFixed(2)} 億`
       }
-      if (!row.ok) {
-        C(`${tag}：TWSE 法人交叉驗的 witness 十欄／凍結原件未驗齊，不能判定兩源是否一致 — ${row.reasons.join('；')}`)
+      if (row.hard.length) {
+        // #206 R1 major 1／3：非法行情、截短列、重複代號、來源／收據綁不回同一份原件 → 硬錯，不可裁決、不出警示。
+        for (const reason of row.hard) E(`${tag}：TWSE 法人交叉驗原件硬錯 — ${reason}`)
+      } else if (!row.ok) {
+        CS(`${tag}：TWSE 法人交叉驗的 witness 十欄／凍結原件未驗齊，不能判定兩源是否一致 — ${row.reasons.join('；')}`, scoped(null))
         // 診斷用：witness 自己比得出的超限欄照舊列出（同樣是衝突，不會因此放行）。
-        witnessLegCompare()
+        witnessLegCompare((m, key) => CS(m, scoped(key)))
       } else if (verdict.eligible) {
         const key = verdict.actor_leg
         const { official, recomputed, floor, tolerance } = verdict.target
@@ -696,12 +737,81 @@ for (const [i, r] of rows.entries()) {
           evidence: verdict.evidence,
           calibration: { calibrated_at: cal.calibrated_at, window: cal.window, sample_days: cal.sample_days },
         })
+      } else if (classifyTwseDealerHedgeRow(row).eligible) {
+        // P3 issue #206：只有自營商避險買／賣腿（一腿或兩腿）超限、其餘八欄都在容忍內，且原件全列驗齊。
+        // 每腿各留一筆警示，金額採 BFI82U；價格區間照實記錄、不當放行條件，差額原因未查明。
+        const hedge = classifyTwseDealerHedgeRow(row)
+        const exceededText = row.exceeded.join('、')
+        for (const { actor_leg: key, target, bfi_within_price_bracket: within } of hedge.legs) {
+          const { official, recomputed, floor, tolerance } = target
+          flowEstimateWarnings.push({
+            code: TWSE_DEALER_HEDGE_WARNING_CODE,
+            date: r.date,
+            market: r.market,
+            actor_leg: key,
+            bfi_ntd: official,
+            t86_vwap_ntd: recomputed.estimate_ntd,
+            diff_ntd: recomputed.estimate_ntd - official,
+            tolerance_ntd: flowToleranceWholeNtd(tolerance),
+            tolerance_exact_ntd: tolerance,
+            calibrated_floor_ntd: floor,
+            adopted_source: 'TWSE BFI82U',
+            adopted_ntd: official,
+            reason: `BFI82U 官方原件的身分、日期、欄位與算術成立，T86×MI_INDEX 同日原件十欄重算成立；` +
+              `超限只在自營商避險腿（本列 ${row.exceeded.length} 腿：${exceededText}），其餘 actor×leg 都在容忍內。` +
+              '兩源金額不一致，差額原因未查明；價格區間只照實記錄，不作為相容證明' +
+              (within === null
+                ? `（有 ${recomputed.bracket_missing_shares} 股官方未列一般交易高低價，區間不完整，無法判定 BFI 是否落在區間內）。`
+                : recomputed.bracket_missing_shares
+                  ? `（有 ${recomputed.bracket_missing_shares} 股官方未列一般交易高低價，區間上界不完整；BFI 低於已知下界）。`
+                  : `（BFI ${within ? '落在' : '不在'} T86 股數×當日最低～最高價區間內）。`) +
+              '金額採 BFI，T86 只作交叉參考；本列不是雙源一致。此警示不構成同意錄音或發布。',
+            sources: {
+              flow_primary: { endpoint: x.flow_primary.endpoint, raw_sha256: x.flow_primary.raw_sha256 },
+              flow_cross: {
+                method: x.flow_cross_method,
+                raw_sha256: x.flow_cross.raw_sha256,
+                input_raw_sha256: x.flow_cross.input_raw_sha256,
+              },
+            },
+            evidence: {
+              bfi_raw_identity: 'PASS',
+              full_row_recompute: {
+                actor_legs_checked: TWSE_FLOW_ACTOR_LEGS.length,
+                exceeded_actor_legs: row.exceeded,
+                witness_max_abs_diff_ntd: Math.max(...TWSE_FLOW_ACTOR_LEGS.map((leg) =>
+                  Math.abs(row.legs[leg].recomputed.estimate_ntd - row.legs[leg].witness))),
+                invalid_share_cells: 0,
+                unmatched_shares: 0,
+              },
+              recomputed_estimate_ntd: recomputed.estimate_ntd,
+              unmatched_shares: recomputed.unmatched_shares,
+              bracket_missing_shares: recomputed.bracket_missing_shares,
+              contributing_rows: recomputed.contributing_rows,
+              price_bracket: {
+                lower_ntd: recomputed.lower_ntd,
+                // 有缺高低價股數時上界不完整：不給 upper_ntd，只留已知部分供稽核。
+                upper_ntd: recomputed.bracket_missing_shares ? null : recomputed.upper_ntd,
+                ...(recomputed.bracket_missing_shares ? { known_part_upper_ntd: recomputed.upper_ntd } : {}),
+                complete: recomputed.bracket_missing_shares === 0,
+                basis: 'T86 股數 × MI_INDEX 當日最低價／最高價',
+                bfi_within: within,
+                used_as_condition: false,
+              },
+              cause_verified: false,
+            },
+            calibration: { calibrated_at: cal.calibrated_at, window: cal.window, sample_days: cal.sample_days },
+          })
+        }
       } else {
-        for (const key of row.exceeded) C(conflictText(key))
+        for (const key of row.exceeded) CS(conflictText(key), scoped(key))
         if (row.exceeded.length > 1) {
           notes.push(`${tag}：${row.exceeded.length} 個 actor×leg 同日超限，不屬單欄估算口徑差異，維持阻擋`)
         } else if (row.exceeded.length === 1) {
           notes.push(`${tag} ${row.exceeded[0]}：不符合單欄估算口徑警示條件，維持阻擋 — ${verdict.reasons.join('；')}`)
+        }
+        if (row.exceeded.some((key) => key.startsWith('dealer_hedge.'))) {
+          notes.push(`${tag}：不符合自營商避險腿警示條件（#206），維持阻擋 — ${classifyTwseDealerHedgeRow(row).reasons.join('；')}`)
         }
       }
     } else {
@@ -724,6 +834,13 @@ if (hasCal) {
 for (const n of notes) console.log(`  ℹ ${n}`)
 
 const adjudicated = pack.validation?.overall === 'ADJUDICATED' && pack.validation?.adjudication?.by
+const adjudicationScope = Array.isArray(pack.validation?.adjudication?.scope)
+  ? pack.validation.adjudication.scope.map((item) => String(item).trim())
+  : []
+// #206 R1 major 2：正式 TWSE 法人交叉驗衝突沒被 scope 點名的，不算已裁決。
+const uncoveredTwseConflicts = adjudicated
+  ? twseScopedConflicts.filter((item) => !item.keys.some((key) => adjudicationScope.includes(key)))
+  : []
 const conflicts = [...hardConflicts, ...softConflicts]
 const limitedCrosscheck = notes.some((note) => note.includes('TPEx flow 第二源'))
 
@@ -743,6 +860,7 @@ const writeAudit = (status) => {
     hard_conflicts: hardConflicts,
     soft_conflicts: softConflicts,
     adjudication: adjudicated ? pack.validation.adjudication : null,
+    unadjudicated_conflicts: uncoveredTwseConflicts.map((item) => ({ text: item.text, accepted_scopes: item.keys })),
     notes,
   }
   fs.mkdirSync(path.dirname(path.resolve(auditOut)), { recursive: true })
@@ -768,12 +886,28 @@ if (softConflicts.length) {
   }
 }
 if (flowEstimateWarnings.length) {
-  console.log(`\n⚠ TWSE 法人金額估算口徑警示 ${flowEstimateWarnings.length} 項（原件重算只有此欄超限，BFI 落在 T86 股數×當日高低價區間＝算術相容；差異原因未經證實；金額採 BFI，不是雙源一致）：`)
-  for (const w of flowEstimateWarnings) {
-    console.log(`   ${TWSE_FLOW_ESTIMATE_WARNING_CODE} ${w.date} ${w.market} ${w.actor_leg}：` +
-      `BFI ${(w.bfi_ntd / 1e8).toFixed(2)} 億 vs T86 VWAP ${(w.t86_vwap_ntd / 1e8).toFixed(2)} 億，` +
-      `差 ${(Math.abs(w.diff_ntd) / 1e8).toFixed(2)} 億 > 容忍 ${(w.tolerance_ntd / 1e8).toFixed(2)} 億；` +
-      `價格區間 [${(w.evidence.price_bracket.lower_ntd / 1e8).toFixed(2)}, ${(w.evidence.price_bracket.upper_ntd / 1e8).toFixed(2)}] 億；採用 BFI ${w.adopted_ntd}`)
+  const estimateWarnings = flowEstimateWarnings.filter((w) => w.code === TWSE_FLOW_ESTIMATE_WARNING_CODE)
+  const hedgeWarnings = flowEstimateWarnings.filter((w) => w.code === TWSE_DEALER_HEDGE_WARNING_CODE)
+  const amounts = (w) => `BFI ${(w.bfi_ntd / 1e8).toFixed(2)} 億 vs T86 VWAP ${(w.t86_vwap_ntd / 1e8).toFixed(2)} 億，` +
+    `差 ${(Math.abs(w.diff_ntd) / 1e8).toFixed(2)} 億 > 容忍 ${(w.tolerance_ntd / 1e8).toFixed(2)} 億；` +
+    // #206 R1 minor 1：有缺高低價股數時，只有下界可用（缺的股數只會讓真實下界更高）；上界不完整，不印成完整區間。
+    (w.evidence.bracket_missing_shares
+      ? `價格區間不完整（${w.evidence.bracket_missing_shares} 股官方未列高低價）：已知下界 ${(w.evidence.price_bracket.lower_ntd / 1e8).toFixed(2)} 億，上界未知`
+      : `價格區間 [${(w.evidence.price_bracket.lower_ntd / 1e8).toFixed(2)}, ${(w.evidence.price_bracket.upper_ntd / 1e8).toFixed(2)}] 億`)
+  if (estimateWarnings.length) {
+    console.log(`\n⚠ TWSE 法人金額估算口徑警示 ${estimateWarnings.length} 項（原件重算只有此欄超限，BFI 落在 T86 股數×當日高低價區間＝算術相容；差異原因未經證實；金額採 BFI，不是雙源一致）：`)
+    for (const w of estimateWarnings) {
+      console.log(`   ${TWSE_FLOW_ESTIMATE_WARNING_CODE} ${w.date} ${w.market} ${w.actor_leg}：${amounts(w)}；採用 BFI ${w.adopted_ntd}`)
+    }
+  }
+  if (hedgeWarnings.length) {
+    console.log(`\n⚠ TWSE 自營商避險腿金額警示 ${hedgeWarnings.length} 項（原件與重算已驗；超限只在 dealer_hedge 買／賣腿；兩源金額不一致、差額原因未查明；價格區間只照實記錄、不作相容證明；金額採 BFI，不是雙源一致；不構成同意錄音或發布）：`)
+    for (const w of hedgeWarnings) {
+      console.log(`   ${TWSE_DEALER_HEDGE_WARNING_CODE} ${w.date} ${w.market} ${w.actor_leg}：${amounts(w)}` +
+        `（${w.evidence.price_bracket.bfi_within === null ? '無法判定 BFI 是否在區間內'
+          : w.evidence.price_bracket.bfi_within ? 'BFI 在區間內'
+            : w.evidence.bracket_missing_shares ? 'BFI 低於已知下界' : 'BFI 不在區間內'}）；採用 BFI ${w.adopted_ntd}`)
+    }
   }
 }
 
@@ -786,6 +920,13 @@ if (hardConflicts.length) {
   writeAudit('DATA_CONFLICT_HARD')
   console.error('\nDATA_CONFLICT（硬）：兩源同為官方自己的表，結構性差異應為零。')
   console.error('  **不可 override** — 修正日期／row／cache 後重跑。自動選一個只會重演年份事故。')
+  process.exit(2)
+}
+if (softConflicts.length && adjudicated && uncoveredTwseConflicts.length) {
+  writeAudit('DATA_CONFLICT')
+  console.error(`\nDATA_CONFLICT: 已有人工裁決，但 ${uncoveredTwseConflicts.length} 項 TWSE 法人交叉驗衝突不在 adjudication.scope 內：`)
+  for (const item of uncoveredTwseConflicts) console.error(`   ${item.text}（scope 須含 ${item.keys.join(' 或 ')}）`)
+  console.error('  裁決只放行 scope 逐項點名的衝突；其他市場或其他列的裁決不連帶放行。')
   process.exit(2)
 }
 if (softConflicts.length && !adjudicated) {
@@ -805,7 +946,7 @@ writeAudit(passStatus)
 console.log(conflicts.length
   ? '\nPASS（已裁決）：契約與算術成立，衝突項有 audit trail'
   : flowEstimateWarnings.length
-    ? '\nPASS（附 TWSE 估算口徑警示）：契約、日期、廣度、法人 identity、指數雙源成立；' +
+    ? '\nPASS（附 TWSE 法人金額警示）：契約、日期、廣度、法人 identity、指數雙源成立；' +
       'TWSE 法人金額採 BFI82U，警示欄位不是雙源一致' +
       (limitedCrosscheck ? '；TPEx flow 金額容忍待專用校準' : '')
   : limitedCrosscheck
@@ -813,7 +954,9 @@ console.log(conflicts.length
     : '\nPASS: 契約、日期覆蓋、廣度對帳、法人 identity、交叉驗全部成立')
 if (flowEstimateWarnings.length) {
   console.log(`PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING warnings=${flowEstimateWarnings.length}；` +
-    'TWSE 法人金額採 BFI82U，T86 估算僅交叉參考；稿與卡不得稱「法人數字已雙源一致」')
+    'TWSE 法人金額採 BFI82U，T86 估算僅交叉參考；稿與卡不得稱「法人數字已雙源一致」' +
+    (flowEstimateWarnings.some((w) => w.code === TWSE_DEALER_HEDGE_WARNING_CODE)
+      ? '；自營商避險腿差額原因未查明，不得稱價格區間相容' : ''))
 }
 if (recordingProfile && recordingFreshness?.is_fallback === true) {
   console.log(`REVIEW_REQUIRED recording_freshness price_as_of=${recordingFreshness.price_as_of} institutional_as_of=${recordingFreshness.institutional_as_of}；稿內法人累計只能算到 institutional_as_of`)

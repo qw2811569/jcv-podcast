@@ -654,6 +654,7 @@
     "tools/testlib/audience-brief-fixture.mjs",
     "tools/testlib/friday-copy-fixture.mjs",
     "tools/testlib/industry-map-packet-fixture.mjs",
+    "tools/testlib/issue206-dealer-hedge-fixture.mjs",
     "tools/testlib/q3-reveal-fixture.mjs",
     "tools/testlib/r059-job-mutations.mjs",
     "tools/testlib/workspace-fixture.mjs",

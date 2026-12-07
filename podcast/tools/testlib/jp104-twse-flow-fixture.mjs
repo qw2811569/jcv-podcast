@@ -191,7 +191,8 @@ export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen',
       }
     : { date: DATE, market: 'twse', method: 'legacy_normalized_fixture', vwap_legs: parts.witness.vwap_legs }
   sources.push({
-    ...evidence(t, DATE, 'twse', 'flow_cross', 'derived: TWSE T86 shares × MI_INDEX security VWAP', witness),
+    // #206 R3：真正舊 legacy 不帶正式 endpoint／selector／凍結輸入；帶正式 endpoint 卻是 legacy method 會被當硬錯。
+    ...evidence(t, DATE, 'twse', 'flow_cross', witnessMode === 'frozen' ? 'derived: TWSE T86 shares × MI_INDEX security VWAP' : 'legacy normalized fixture witness', witness),
     ...(witnessMode === 'frozen' ? { selector: { method: witness.method, input_raw_sha256: witness.input_raw_sha256 } } : {}),
   })
   rows.push(parts.twseRow)

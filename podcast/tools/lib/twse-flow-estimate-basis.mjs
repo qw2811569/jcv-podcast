@@ -26,6 +26,17 @@ import { colIndex, num } from './market-fetch.mjs'
 export const TWSE_FLOW_ESTIMATE_METHOD = 'detail_shares_x_daily_security_vwap'
 export const TWSE_FLOW_PRIMARY_ENDPOINT = 'TWSE BFI82U'
 export const TWSE_FLOW_ESTIMATE_WARNING_CODE = 'TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE'
+// P3 issue #206（2026-12-01～12-04 EP78 postclose 停線）：自營商避險買／賣腿 BFI82U 與 T86×VWAP
+// 差 189–299 億，常常兩腿同超、BFI 也落在價格區間外，不是 JP-104 的單欄估算口徑情況。
+// 這個代碼只給 dealer_hedge.buy／dealer_hedge.sell，意思是「原件都驗過、兩源金額對不上、採 BFI、原因未查明」，
+// 不宣稱金額一致、不宣稱價格區間相容。
+export const TWSE_DEALER_HEDGE_WARNING_CODE = 'TWSE_DEALER_HEDGE_FLOW_DIVERGENCE'
+export const TWSE_DEALER_HEDGE_ACTOR_LEGS = Object.freeze(['dealer_hedge.buy', 'dealer_hedge.sell'])
+export const TWSE_FLOW_WARNING_CODES = Object.freeze([TWSE_FLOW_ESTIMATE_WARNING_CODE, TWSE_DEALER_HEDGE_WARNING_CODE])
+// 下游（intake／brief）核對警示代碼與 actor×leg 的組合：避險代碼只能掛在避險兩腿。
+export const isAllowedTwseFlowWarning = (code, actorLeg) =>
+  code === TWSE_FLOW_ESTIMATE_WARNING_CODE
+  || (code === TWSE_DEALER_HEDGE_WARNING_CODE && TWSE_DEALER_HEDGE_ACTOR_LEGS.includes(actorLeg))
 // editorial intake receipt 的 validation 標籤後綴；check-market-pack audit status 同名。
 export const TWSE_FLOW_ESTIMATE_WARNING_SUFFIX = '_WITH_TWSE_FLOW_ESTIMATE_WARNING'
 export const TWSE_FLOW_ESTIMATE_WARNING_STATUS = 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING'
@@ -143,12 +154,38 @@ export function verifyBfiOfficialRaw(raw, expectedDate) {
   return { ok: errors.length === 0, errors, legs }
 }
 
+// 官方明示缺值只認「--」「---」；空字串、undefined（缺欄）都不是官方缺值。
+const NO_PRICE_CELLS = new Set(['--', '---'])
+const priceCell = (cell) => {
+  if (typeof cell !== 'string' && typeof cell !== 'number') return { missing: false, value: null }
+  const text = String(cell).trim()
+  if (NO_PRICE_CELLS.has(text)) return { missing: true, value: null }
+  if (!/^\d{1,3}(,\d{3})*(\.\d+)?$|^\d+(\.\d+)?$/.test(text)) return { missing: false, value: null }
+  const value = Number(text.replace(/,/g, ''))
+  // #206 R2 major 1：超長數字會變 Infinity，只收有限正數。
+  return { missing: false, value: Number.isFinite(value) && value > 0 ? value : null }
+}
+// #206 R2 major 1：重算用到的欄名在表頭必須恰好出現一次（正規化後完全相同）；重複欄會讓 colIndex 只取第一組。
+const normField = (name) => String(name).replace(/\s|　/g, '')
+const duplicatedFields = (fields, names) => names.filter((name) => fields.filter((field) => normField(field) === normField(name)).length !== 1)
+// 成交股數／金額：只收非負整數（可有千分位逗號）；小數、負數、空白都不收。
+const wholeCell = (cell) => {
+  if (typeof cell !== 'string' && typeof cell !== 'number') return null
+  const text = String(cell).trim()
+  if (!/^\d{1,3}(,\d{3})*$|^\d+$/.test(text)) return null
+  const value = Number(text.replace(/,/g, ''))
+  return Number.isSafeInteger(value) ? value : null
+}
+
+// #206 R3 major 1：逐檔行情表必須唯一。第二張同型表（欄名正規化後含代號／股數／金額）就是原件歧義，呼叫端當硬錯。
+function twseQuoteTables(quotesRaw) {
+  return (Array.isArray(quotesRaw?.tables) ? quotesRaw.tables : []).filter((table) => {
+    const fields = Array.isArray(table?.fields) ? table.fields.map((field) => String(field).replace(/\s|　/g, '')) : []
+    return ['證券代號', '成交股數', '成交金額'].every((name) => fields.includes(name))
+  })
+}
 function twseQuoteTable(quotesRaw) {
-  return (quotesRaw?.tables ?? []).find((table) =>
-    Array.isArray(table.fields)
-    && table.fields.includes('證券代號')
-    && table.fields.includes('成交股數')
-    && table.fields.includes('成交金額'))
+  return twseQuoteTables(quotesRaw)[0]
 }
 
 /**
@@ -161,22 +198,33 @@ function twseQuoteTable(quotesRaw) {
  */
 export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
   const errors = []
+  // #206：錯交易日、表頭重複欄、行情逐格錯 → hard_errors（呼叫端當不可裁決硬錯）。errors 只放其餘可裁決項。
+  const hardErrors = []
+  const done = (legs = {}) => ({ ok: errors.length === 0 && hardErrors.length === 0, errors, hard_errors: hardErrors, legs })
   if (quotesRaw?.stat !== 'OK') errors.push(`MI_INDEX stat=${String(quotesRaw?.stat)}，不是 OK`)
   if (rawDateToIso(quotesRaw?.date) !== expectedDate) {
-    errors.push(`MI_INDEX payload date ${String(rawDateToIso(quotesRaw?.date))} ≠ ${expectedDate}`)
+    hardErrors.push(`MI_INDEX payload date ${String(rawDateToIso(quotesRaw?.date))} ≠ ${expectedDate}`)
   }
   if (detailRaw?.stat !== 'OK') errors.push(`T86 stat=${String(detailRaw?.stat)}，不是 OK`)
   if (rawDateToIso(detailRaw?.date) !== expectedDate) {
-    errors.push(`T86 payload date ${String(rawDateToIso(detailRaw?.date))} ≠ ${expectedDate}`)
+    hardErrors.push(`T86 payload date ${String(rawDateToIso(detailRaw?.date))} ≠ ${expectedDate}`)
   }
-  const quoteTable = twseQuoteTable(quotesRaw)
+  const quoteTables = twseQuoteTables(quotesRaw)
+  if (quoteTables.length > 1) {
+    hardErrors.push(`MI_INDEX 有 ${quoteTables.length} 張逐檔行情表（含證券代號／成交股數／成交金額），不能決定採哪一張`)
+    return done()
+  }
+  const quoteTable = quoteTables[0]
   const detailFields = Array.isArray(detailRaw?.fields) ? detailRaw.fields : null
   const detailRows = Array.isArray(detailRaw?.data) ? detailRaw.data : null
   if (!quoteTable?.data?.length) errors.push('MI_INDEX 缺逐檔收盤行情表')
   if (!detailFields || !detailRows?.length) errors.push('T86 缺 fields／data')
-  if (!quoteTable?.data?.length || !detailFields || !detailRows?.length) {
-    return { ok: false, errors, legs: {} }
-  }
+  if (!quoteTable?.data?.length || !detailFields || !detailRows?.length) return done()
+  const dupQuote = duplicatedFields(quoteTable.fields, ['證券代號', '成交股數', '成交金額', '最低價', '最高價'])
+  const dupDetail = duplicatedFields(detailFields, ['證券代號', ...Object.values(TWSE_T86_LEG_FIELDS).flat()])
+  if (dupQuote.length) hardErrors.push(`MI_INDEX 行情表頭欄位不唯一或缺：${dupQuote.join('、')}`)
+  if (dupDetail.length) hardErrors.push(`T86 表頭欄位不唯一或缺：${dupDetail.join('、')}`)
+  if (dupQuote.length || dupDetail.length) return done()
 
   let qi
   let codeIdx
@@ -195,22 +243,66 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
     ]))
   } catch (error) {
     errors.push(`欄名不符：${error.message}`)
-    return { ok: false, errors, legs: {} }
+    return done()
   }
 
-  const prices = new Map()
-  for (const row of quoteTable.data) {
-    const shares = num(row[qi.shares])
-    const value = num(row[qi.value])
-    if (!(shares > 0 && value > 0)) continue
-    const low = num(row[qi.low])
-    const high = num(row[qi.high])
-    prices.set(String(row[qi.code]).trim(), {
-      vwap: value / shares,
-      low: low > 0 && high >= low ? low : null,
-      high: low > 0 && high >= low ? high : null,
-    })
+  // #206 R1 major 1：參與重算的行情列（T86 有股數的代號）先逐格驗，錯就是 quote_errors（呼叫端當硬錯）。
+  //   - 列長必須等於表頭欄數（截短列＝缺欄，不是官方缺值）。
+  //   - 代號唯一（後一筆同代號不得蓋掉前一筆）。
+  //   - 成交股數、成交金額是非負整數；股數 0 視為當日未成交（不給 VWAP，T86 有股數就成涵蓋不完整）。
+  //   - 最高／最低價：只有「--」「---」是官方明示缺值，且兩端須同時缺；有值就必須是正數，且最高 ≥ 最低。
+  // 不參與重算的列不驗（與舊版相同不使用）。
+  const participating = new Set()
+  for (const row of detailRows) {
+    const code = String(row[codeIdx] ?? '').trim()
+    if (Object.values(legIdx).some((indexes) => indexes.some((index) => (num(row[index]) ?? 0) !== 0))) participating.add(code)
   }
+  const quoteErrors = []
+  const prices = new Map()
+  const seen = new Set()
+  for (const row of quoteTable.data) {
+    const code = String(row?.[qi.code] ?? '').trim()
+    if (!participating.has(code)) continue
+    if (seen.has(code)) {
+      quoteErrors.push(`MI_INDEX 代號 ${code} 重複出現，不能決定採哪一列行情`)
+      prices.delete(code)
+      continue
+    }
+    seen.add(code)
+    if (!Array.isArray(row) || row.length !== quoteTable.fields.length) {
+      quoteErrors.push(`MI_INDEX ${code} 列有 ${Array.isArray(row) ? row.length : '?'} 欄，表頭 ${quoteTable.fields.length} 欄（缺欄或多欄）`)
+      continue
+    }
+    const shares = wholeCell(row[qi.shares])
+    const value = wholeCell(row[qi.value])
+    if (shares === null || value === null) {
+      quoteErrors.push(`MI_INDEX ${code} 成交股數「${row[qi.shares]}」／成交金額「${row[qi.value]}」不是非負整數`)
+      continue
+    }
+    if (shares === 0) {
+      if (value !== 0) quoteErrors.push(`MI_INDEX ${code} 成交股數 0 但成交金額 ${value}`)
+      continue
+    }
+    if (value === 0) {
+      quoteErrors.push(`MI_INDEX ${code} 有成交股數 ${shares} 但成交金額 0`)
+      continue
+    }
+    const lowState = priceCell(row[qi.low])
+    const highState = priceCell(row[qi.high])
+    let low = null
+    let high = null
+    if (lowState.missing && highState.missing) {
+      // 官方明示沒有一般交易高低價（例：只有零股成交）：只記缺區間，不是非法。
+    } else if (lowState.value === null || highState.value === null || !(highState.value >= lowState.value)) {
+      quoteErrors.push(`MI_INDEX ${code} 最高價「${row[qi.high]}」／最低價「${row[qi.low]}」非法（須同為「--」，或同為正數且最高 ≥ 最低）`)
+      continue
+    } else {
+      low = lowState.value
+      high = highState.value
+    }
+    prices.set(code, { vwap: value / shares, low, high })
+  }
+  hardErrors.push(...quoteErrors)
 
   const acc = {}
   for (const actor of Object.keys(legIdx)) {
@@ -248,6 +340,15 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
       }
     }
   }
+  // #206 R3 major 1：每筆乘積與加總都必須是有限數；溢位（例：308 位最高價 × 股數 = Infinity）是硬錯，
+  // 不得寫成 upper_ntd:null 卻 complete:true。
+  for (const [key, value] of Object.entries(acc)) {
+    for (const field of ['estimate', 'lower', 'upper']) {
+      if (!Number.isFinite(value[field]) || !Number.isFinite(Math.ceil(value[field]))) {
+        hardErrors.push(`${key} 的 ${field} 重算不是有限數（行情價格或股數溢位）`)
+      }
+    }
+  }
   const legs = Object.fromEntries(Object.entries(acc).map(([key, value]) => [key, {
     estimate_ntd: Math.round(value.estimate),
     lower_ntd: Math.floor(value.lower),
@@ -257,11 +358,46 @@ export function twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate }) {
     invalid_share_cells: value.invalid_share_cells,
     contributing_rows: value.rows,
   }]))
-  return { ok: errors.length === 0, errors, legs }
+  return done(legs)
 }
 
 export const TWSE_FLOW_ACTOR_LEGS = Object.freeze(Object.keys(TWSE_T86_LEG_FIELDS)
   .flatMap((actor) => ['buy', 'sell'].map((leg) => `${actor}.${leg}`)))
+
+export const TWSE_FLOW_CROSS_ENDPOINT = 'derived: TWSE T86 shares × MI_INDEX security VWAP'
+
+/**
+ * #206 R1 major 3：flow_cross witness 與 pack 收據必須指向同一組原件。
+ * collector（collect-market-pack.mjs）的正式產出：witness 帶同列 date／market／method，
+ * evidence endpoint 固定、selector 與 witness 的 input_raw_sha256 相同，
+ * 行情輸入就是同列 index_primary 的 MI_INDEX（同一個 raw SHA）。任何一項對不上都不是同一份證據。
+ */
+export function verifyTwseFlowSourceBinding({
+  date, flowCrossEndpoint, witnessDate, witnessMarket, witnessMethod, witnessInputs, selector, indexPrimarySha,
+} = {}) {
+  const errors = []
+  if (flowCrossEndpoint !== TWSE_FLOW_CROSS_ENDPOINT) {
+    errors.push(`flow_cross endpoint 是「${String(flowCrossEndpoint)}」，不是「${TWSE_FLOW_CROSS_ENDPOINT}」`)
+  }
+  if (rawDateToIso(witnessDate) !== date) errors.push(`flow_cross witness date 是「${String(witnessDate)}」，不是 ${date}`)
+  if (witnessMarket !== 'twse') errors.push(`flow_cross witness market 是「${String(witnessMarket)}」，不是 twse`)
+  if (witnessMethod !== TWSE_FLOW_ESTIMATE_METHOD) errors.push(`flow_cross witness method 是「${String(witnessMethod)}」`)
+  const inputs = witnessInputs && typeof witnessInputs === 'object' ? witnessInputs : {}
+  const inputKeys = Object.keys(inputs).sort()
+  if (inputKeys.join(',') !== 'institutional_detail,quotes' || !inputKeys.every((key) => /^[a-f0-9]{64}$/.test(String(inputs[key])))) {
+    errors.push(`flow_cross witness input_raw_sha256 必須恰好是 quotes／institutional_detail 兩個 SHA，收到 ${inputKeys.join('、') || '無'}`)
+  }
+  const selectorInputs = selector?.input_raw_sha256 && typeof selector.input_raw_sha256 === 'object' ? selector.input_raw_sha256 : null
+  if (!selector || selector.method !== witnessMethod || !selectorInputs
+    || Object.keys(selectorInputs).sort().join(',') !== inputKeys.join(',')
+    || inputKeys.some((key) => selectorInputs[key] !== inputs[key])) {
+    errors.push('flow_cross evidence selector 的 method／input_raw_sha256 與 witness 不同，收據不是指向同一份原件')
+  }
+  if (!indexPrimarySha || inputs.quotes !== indexPrimarySha) {
+    errors.push(`flow_cross 行情輸入 ${String(inputs.quotes).slice(0, 12)}… 不是同列 index_primary 的 MI_INDEX ${String(indexPrimarySha).slice(0, 12)}…`)
+  }
+  return errors
+}
 
 /**
  * 正式 TWSE 交叉驗（flow_cross 方法＝detail_shares_x_daily_security_vwap）的整列核對。
@@ -284,14 +420,18 @@ export function verifyTwseFlowRow({
   witnessLegs,
   packFlows,
   floorOf,
+  sourceBinding,
 }) {
   const reasons = []
+  // #206 R1 major 1／3：行情原件逐格錯、來源與原件 SHA 綁不回同一份，屬硬錯（呼叫端不可裁決、不出任何警示）。
+  const hard = []
   if (flowPrimaryEndpoint !== TWSE_FLOW_PRIMARY_ENDPOINT) {
-    reasons.push(`flow_primary endpoint 是「${String(flowPrimaryEndpoint)}」，不是 ${TWSE_FLOW_PRIMARY_ENDPOINT}`)
+    hard.push(`flow_primary endpoint 是「${String(flowPrimaryEndpoint)}」，不是 ${TWSE_FLOW_PRIMARY_ENDPOINT}`)
   }
   if (flowCrossMethod !== TWSE_FLOW_ESTIMATE_METHOD) {
-    reasons.push(`flow_cross method 是「${String(flowCrossMethod)}」，不是 ${TWSE_FLOW_ESTIMATE_METHOD}`)
+    hard.push(`flow_cross method 是「${String(flowCrossMethod)}」，不是 ${TWSE_FLOW_ESTIMATE_METHOD}`)
   }
+  hard.push(...verifyTwseFlowSourceBinding({ date, ...(sourceBinding ?? {}) }))
   const witnessKeys = witnessLegs && typeof witnessLegs === 'object' ? Object.keys(witnessLegs).sort() : []
   const missingWitness = TWSE_FLOW_ACTOR_LEGS.filter((key) => !witnessKeys.includes(key))
   const extraWitness = witnessKeys.filter((key) => !TWSE_FLOW_ACTOR_LEGS.includes(key))
@@ -299,9 +439,11 @@ export function verifyTwseFlowRow({
   if (extraWitness.length) reasons.push(`flow_cross witness 有未知欄 ${extraWitness.join('、')}`)
 
   const bfi = verifyBfiOfficialRaw(bfiRaw, date)
-  reasons.push(...bfi.errors)
+  // #206 R2 major 2：錯交易日不可裁決。
+  for (const error of bfi.errors) (error.startsWith('BFI82U payload date') ? hard : reasons).push(error)
   const basis = twseFlowEstimateBasis({ quotesRaw, detailRaw, expectedDate: date })
   reasons.push(...basis.errors)
+  hard.push(...(basis.hard_errors ?? []))
 
   const legs = {}
   const exceeded = []
@@ -338,7 +480,7 @@ export function verifyTwseFlowRow({
       if (exceedsFlowTolerance(official - recomputed.estimate_ntd, tolerance)) exceeded.push(key)
     }
   }
-  return { ok: reasons.length === 0, reasons, legs, exceeded }
+  return { ok: reasons.length === 0 && hard.length === 0, reasons, hard, legs, exceeded }
 }
 
 /**
@@ -395,4 +537,50 @@ export function classifyTwseFlowEstimateRow(input) {
         }
       : { bfi_raw_identity: row.ok ? 'PASS' : 'UNVERIFIED' },
   }
+}
+
+/**
+ * P3 issue #206：自營商避險買／賣腿的金額超限警示。
+ * 只在 JP-104 單欄估算口徑警示不成立時，由 checker 接手判定；輸入是同一份 verifyTwseFlowRow 結果
+ * （BFI82U 原件身分／日期／欄位／算術、T86×MI_INDEX 同日原件、witness 十欄、全列重算、股數無缺值、
+ * 涵蓋完整都已驗過）。條件：
+ *   1. row.ok（任何原件、日期、欄位、算術、重算或涵蓋錯都不在這裡放行）。
+ *   2. 原件重算的超限欄非空，且全部屬於 dealer_hedge.buy／dealer_hedge.sell（一腿或兩腿）。
+ *      混入任何其他 actor×leg 超限 → 整列不放行。
+ *   非法行情（價量逐格、截短列、重複代號）與來源綁定錯在 verifyTwseFlowRow 已列為 hard，row.ok 為 false。
+ *   官方以「--」表示沒有一般交易高低價（例如只有零股成交，11/23 原件的 00707R 即是）屬缺區間，
+ *   照實記錄 bracket_missing_shares，不擋；VWAP 估算不依賴高低價。
+ * 價格區間只照實記錄 BFI 是否落在區間內，**不當作放行條件、也不當作相容證明**；
+ * 兩腿同時超限且 BFI 在區間外，正是 12/1–12/4 的實況。差額原因未查明。
+ */
+export function classifyTwseDealerHedgeRow(row) {
+  const reasons = []
+  if (!row?.ok) {
+    reasons.push('TWSE 法人交叉驗原件未驗齊，不能套用自營商避險腿警示')
+    return { eligible: false, reasons, legs: [] }
+  }
+  const exceeded = Array.isArray(row.exceeded) ? row.exceeded : []
+  if (!exceeded.length) reasons.push('原件重算沒有超限欄')
+  const others = exceeded.filter((key) => !TWSE_DEALER_HEDGE_ACTOR_LEGS.includes(key))
+  if (others.length) {
+    reasons.push(`超限欄混有自營商避險以外的 actor×leg（${others.join('、')}），整列不放行`)
+  }
+  const legs = []
+  for (const key of exceeded.filter((item) => TWSE_DEALER_HEDGE_ACTOR_LEGS.includes(item))) {
+    const target = row.legs?.[key]
+    if (!target?.recomputed || typeof target.official !== 'number') {
+      reasons.push(`${key} 缺原件重算結果`)
+      continue
+    }
+    legs.push({
+      actor_leg: key,
+      target,
+      // 有缺區間股數時區間不完整：缺的股數只會讓真實下界更高，所以 BFI 低於已知下界仍可判「不在」；
+      // 其餘情況不判定（null），也不得寫成相容。
+      bfi_within_price_bracket: target.recomputed.bracket_missing_shares === 0
+        ? target.recomputed.lower_ntd <= target.official && target.official <= target.recomputed.upper_ntd
+        : target.official < target.recomputed.lower_ntd ? false : null,
+    })
+  }
+  return { eligible: reasons.length === 0, reasons, legs: reasons.length ? [] : legs }
 }

@@ -168,7 +168,9 @@ test('R059 projection 指紋包含 flow witness 的 transitive raw，刪失不�
   const quoteSha = crypto.createHash('sha256').update(quoteBytes).digest('hex')
   const quoteFile = path.join(f.root, 'data/raw', `${quoteSha}.json`)
   fs.writeFileSync(quoteFile, quoteBytes)
-  const ev = f.pack.source_evidence.find(ev => ev.role === 'flow_cross')
+  // #206 R3：TWSE flow_cross 帶凍結輸入 SHA 即視為正式來源、須通過正式原件硬驗；這裡只測投影指紋的 transitive raw，
+  // 改掛在 TPEx witness（checker 不對 TPEx 套 TWSE 原件驗證），目的不變。
+  const ev = f.pack.source_evidence.find(ev => ev.role === 'flow_cross' && ev.market === 'tpex')
   const witness = JSON.parse(fs.readFileSync(path.join(f.root, 'data/raw', `${ev.raw_sha256}.json`)))
   witness.input_raw_sha256 = { quotes: quoteSha }
   const bytes = Buffer.from(JSON.stringify(witness))

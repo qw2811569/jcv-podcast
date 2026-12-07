@@ -129,9 +129,11 @@ test('日期錯：T86 原件日期不是該列日期 → 不降級', (t) => {
   const parts = loadParts()
   parts.t86.date = '20261124'
   const result = runChecker(t, buildPack(t, parts))
-  assert.equal(result.status, 2, result.output)
+  // #206 R2 major 2：錯交易日改為不可裁決硬錯（exit 1 FAIL），不只是不降級。
+  assert.equal(result.status, 1, result.output)
+  assert.equal(result.audit.status, 'FAIL')
   assert.match(result.output, /T86 payload date 2026-11-24 ≠ 2026-11-23/)
-  assert.match(result.output, OLD_STOP)
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
 })
 
 test('涵蓋不完整：T86 有找不到逐檔行情的股數 → 不降級', (t) => {

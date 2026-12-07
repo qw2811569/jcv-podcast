@@ -2,6 +2,7 @@
 import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, routePath } from './lib/friday-release-route.mjs'
 
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
+import { TWSE_DEALER_HEDGE_WARNING_CODE } from './lib/twse-flow-estimate-basis.mjs'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -1841,7 +1842,11 @@ export function makeBriefPayload(
   // 週五／late-start 走 intake receipt（audit 另列 required_input），週三走市場投影的 market_check。
   const twseFlowWarnings = [
     ...flowEstimateWarnings,
-    ...(marketProjection?.status === 'READY' ? marketProjection.market_check?.flow_estimate_warnings ?? [] : []),
+    // #206 R1 major 5：採用指示只對應選定 pack（投影 sources[0]）；另一份同窗 pack 的警示留在 market_check 供稽核。
+    ...(marketProjection?.status === 'READY'
+      ? (marketProjection.market_check?.flow_estimate_warnings ?? [])
+        .filter((warning) => warning.market_pack?.path === marketProjection.sources?.[0]?.path)
+      : []),
   ]
   const codeFirst = isCodeFirst(contract)
   const stagedPath = phase === 'research'
@@ -1918,7 +1923,13 @@ export function makeBriefPayload(
         ] : []),
         '第一段依本週盤勢原因、關鍵矛盾與下週情境估時，沒有三分鐘或900字硬上限，不按每日拆講。核心判斷自然寫進正文，不要求MUST-SAY或OPTIONAL標籤；無標籤不能作為退稿理由。',
         ...(contract.slotType === 'wed' ? [WED_SECTOR_VERDICT] : []),
-        ...twseFlowWarnings.map((warning) => `JP-104 ${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} `
+        ...twseFlowWarnings.map((warning) => warning.code === TWSE_DEALER_HEDGE_WARNING_CODE
+          // #206：自營商避險腿警示不宣稱算術／價格區間相容，也不代表同意錄音或發布。
+          ? `#206 ${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} `
+            + `法人金額採 TWSE BFI82U ${warning.adopted_ntd} 元；T86 股數×VWAP 估算 ${warning.t86_vwap_ntd} 元只作交叉參考，`
+            + `兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元。自營商避險腿兩源金額不一致，差額原因未查明，`
+            + '不得稱價格區間相容或法人數字雙源一致；此警示不等於同意錄音或發布，完整證據見已綁 check audit／市場投影。'
+          : `JP-104 ${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} `
           + `法人金額採 TWSE BFI82U ${warning.adopted_ntd} 元；T86 股數×VWAP 估算 ${warning.t86_vwap_ntd} 元只作交叉參考，`
           + `兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元。兩源算術相容，但差異原因未經證實；`
           + '稿與卡不得稱法人數字雙源一致，完整證據見已綁 check audit／市場投影。'),

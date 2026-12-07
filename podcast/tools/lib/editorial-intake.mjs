@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import { confirmedDualMarketClosure, requiredClosureRecheck } from './market-closure.mjs'
+import { TWSE_DEALER_HEDGE_WARNING_CODE } from './twse-flow-estimate-basis.mjs'
 
 const WEEKDAYS = Object.freeze(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
 
@@ -425,7 +426,9 @@ export function flowEstimateRecheckLines(receipt) {
   return (receipt?.flow_estimate_warnings ?? []).map((warning) =>
     `${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} 採 TWSE BFI82U ${warning.adopted_ntd} 元；`
     + `T86 股數×VWAP 估算 ${warning.t86_vwap_ntd} 元僅交叉參考，兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元；`
-    + '稿與卡不得稱法人數字雙源一致；差異原因未經證實。')
+    + (warning.code === TWSE_DEALER_HEDGE_WARNING_CODE
+      ? '自營商避險腿兩源金額不一致，差額原因未查明，不得稱價格區間相容；稿與卡不得稱法人數字雙源一致；此警示不等於同意錄音或發布。'
+      : '稿與卡不得稱法人數字雙源一致；差異原因未經證實。'))
 }
 
 export function buildPostcloseDelta({

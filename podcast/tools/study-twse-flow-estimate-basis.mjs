@@ -17,11 +17,14 @@ import os from 'node:os'
 import path from 'node:path'
 import {
   classifyTwseFlowEstimateRow,
+  TWSE_FLOW_CROSS_ENDPOINT,
   flowGrossLegTolerance,
   twseFlowEstimateBasis,
   verifyBfiOfficialRaw,
   TWSE_FLOW_ESTIMATE_METHOD,
 } from './lib/twse-flow-estimate-basis.mjs'
+
+const STUDY_INPUTS = Object.freeze({ quotes: 'a'.repeat(64), institutional_detail: 'b'.repeat(64) })
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const arg = (name, fallback = null) => {
@@ -87,7 +90,7 @@ while (rows.length < days && scanned < days * 3) {
   const bfiCheck = verifyBfiOfficialRaw(bfi, iso)
   const basis = twseFlowEstimateBasis({ quotesRaw: mi, detailRaw: t86, expectedDate: iso })
   if (!bfiCheck.ok || !basis.ok) {
-    skipped.push({ date: iso, why: [...bfiCheck.errors, ...basis.errors].join('；') })
+    skipped.push({ date: iso, why: [...bfiCheck.errors, ...basis.errors, ...(basis.hard_errors ?? [])].join('；') })
     continue
   }
   const legs = []
@@ -125,6 +128,11 @@ while (rows.length < days && scanned < days * 3) {
         packFlows: Object.fromEntries(Object.entries(bfiCheck.legs).map(([actor, value]) => [actor, { buy_ntd: value.buy, sell_ntd: value.sell }])),
         floorOf: (key2) => calibration.per_actor_leg?.[key2]?.floor ?? null,
         checkerExceeded: exceeded.map((leg) => leg.actor_leg),
+        // 研究腳本直接讀同一份記憶體原件，沒有 pack 收據；#206 的來源綁定以研究用佔位 SHA 表示「同一份」。
+        sourceBinding: {
+          flowCrossEndpoint: TWSE_FLOW_CROSS_ENDPOINT, witnessDate: iso, witnessMarket: 'twse', witnessMethod: TWSE_FLOW_ESTIMATE_METHOD,
+          witnessInputs: STUDY_INPUTS, selector: { method: TWSE_FLOW_ESTIMATE_METHOD, input_raw_sha256: STUDY_INPUTS }, indexPrimarySha: STUDY_INPUTS.quotes,
+        },
       })
     : null
   rows.push({

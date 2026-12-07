@@ -4285,7 +4285,7 @@ test('JP-104 週五：真 postclose 警示 receipt → 真 builder 綁 audit →
 // 週三 11/25 fixture：週窗 11/23–11/25、基期 11/20，讓 11/23 的 TWSE 凍結原件（BFI82U／T86／MI_INDEX／FMTQIK）
 // 真的進入 R059 送審的 market-pack.json。沿用 makeCodeFirstWedFixture 的其他原料，只用既有 helper
 // 把與播出日綁定的檔案（registry、witness、daily、intake、news、shared、industry deferral）改寫到 11/25。
-function jp104WednesdayNovFixture(t) {
+function jp104WednesdayNovFixture(t, parts = jp104LoadParts()) {
   const AIR = '2026-11-25', ep = 'ep63'
   const f = makeCodeFirstWedFixture(t, 63), root = f.root
   rewriteFixtureJson({ root }, 'episode-registry.json', registry => { registry.episodes[ep].air_date = AIR })
@@ -4338,7 +4338,7 @@ function jp104WednesdayNovFixture(t) {
   for (const relative of ['tools', 'data/raw']) fs.cpSync(path.join(projection.root, relative), path.join(root, relative), { recursive: true })
   fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(root, 'node_modules'))
   fs.copyFileSync(path.join(import.meta.dirname, '../data/flow-tolerance-calibration.json'), path.join(root, 'data/flow-tolerance-calibration.json'))
-  const real = jp104BuildPack(t, jp104LoadParts())
+  const real = jp104BuildPack(t, parts)
   const realRow = real.rows.find(row => row.market === 'twse')
   const realEvidence = real.source_evidence.filter(item => item.market === 'twse')
   const rawHashes = new Set(realEvidence.map(item => item.raw_sha256))
@@ -4405,4 +4405,77 @@ test('JP-104 週三：真 checker 對 R059 送審 pack（含 11/23 凍結原件�
   fs.writeFileSync(path.join(root, auditRel), Buffer.concat([auditBytes, Buffer.from('\n')]))
   assert.equal(check().ok, false)
   assert.match(formalReaderCollect(root, { episode: 'ep63', airDate: f.airDate, slot: 'wed' }).error, /SOURCE_REFERENCE_BINDING_MISMATCH/u)
+})
+
+// ---- P3 issue #206：自營商避險買／賣腿警示走同一條真 builder／checkCoworkBrief／Drive formal reader ----
+// BFI82U 避險兩腿為測試改值（12/1 日誌量級），T86／MI_INDEX 為 11/23 官方原件；見 testlib/issue206-dealer-hedge-fixture.mjs。
+import { hedgeParts as issue206HedgeParts } from './testlib/issue206-dealer-hedge-fixture.mjs'
+
+const ISSUE206_GUARDRAIL = /^#206 TWSE_DEALER_HEDGE_FLOW_DIVERGENCE：2026-11-23 twse dealer_hedge\.(buy|sell) 法人金額採 TWSE BFI82U \d+ 元；.*差額原因未查明，不得稱價格區間相容或法人數字雙源一致；此警示不等於同意錄音或發布/u
+
+test('#206 週五：避險兩腿 postclose receipt → 真 builder 綁 audit → checkCoworkBrief → Drive 以 SHA 收件', t => {
+  const f = methodFriFixture(t, 55), root = f.root, ep = f.episodeArg
+  const registry = JSON.parse(fs.readFileSync(path.join(root, 'episode-registry.json')))
+  const deltaPath = path.join(root, ep, 'editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaPath))
+  const receipt = delta.current_source_receipts.find(item => item.role === 'closing_market_delta')
+  const packFile = path.join(root, receipt.path)
+  const pack = jp104BuildPack(t, issue206HedgeParts(), { mode: 'recording-friday' })
+  fs.writeFileSync(packFile, `${JSON.stringify(pack, null, 2)}\n`)
+  const auditRel = receipt.path.replace(/\.json$/u, '.check-audit.json')
+  const audit = realWarningAudit(t, { mode: 'recording-friday', packFile, auditFile: path.join(root, auditRel) })
+  assert.deepEqual(audit.flow_estimate_warnings.map(w => [w.code, w.actor_leg]), [
+    ['TWSE_DEALER_HEDGE_FLOW_DIVERGENCE', 'dealer_hedge.buy'], ['TWSE_DEALER_HEDGE_FLOW_DIVERGENCE', 'dealer_hedge.sell'],
+  ])
+  receipt.sha256 = sha256File(packFile)
+  receipt.validation = marketPackReceiptValidation(pack, { passLabel: 'PASS', airDate: registry.episodes[ep].air_date, checkAudit: audit })
+  Object.assign(receipt, marketPackCheckReceiptFields(audit, { path: auditRel, sha256: sha256File(path.join(root, auditRel)) }))
+  delta.required_rechecks.push(...flowEstimateRecheckLines(receipt))
+  writeJson(deltaPath, delta)
+  const intake = checkEditorialIntake({ podcastDir: root, episodeArg: ep, phase: 'postclose' })
+  assert.equal(intake.status, 'PASS', intake.errors.join('\n'))
+
+  const brief = methodBuild(f, 'fri', 'research')
+  const bound = brief.required_inputs.find(input => input.path === auditRel)
+  assert.ok(bound, 'brief 必須把 check audit 列為 required_input')
+  assert.equal(bound.sha256, sha256File(path.join(root, auditRel)))
+  assert.deepEqual(brief.market_check_warnings.map(w => [w.actor_leg, w.adopted_ntd, w.check_audit_path]), [
+    ['dealer_hedge.buy', 4_328_000_000, auditRel], ['dealer_hedge.sell', 2_995_000_000, auditRel],
+  ])
+  assert.equal(brief.guardrails.source_policy.filter(line => ISSUE206_GUARDRAIL.test(line)).length, 2)
+  assert.ok(!brief.guardrails.source_policy.some(line => line.includes('TWSE_DEALER_HEDGE_FLOW_DIVERGENCE') && line.includes('算術相容')))
+  writeCoworkBrief({ podcastDir: root, brief })
+  const check = () => checkCoworkBrief({ podcastDir: root, episodeArg: ep, phase: 'research', verifySelectionValidation: stubVerifier([`${ep}/biaotai-scan.json`]) })
+  assert.equal(check().ok, true, check().errors.join('\n'))
+  const collected = formalReaderCollect(root, { episode: ep, airDate: registry.episodes[ep].air_date, slot: 'fri' })
+  assert.equal(collected.error, undefined, collected.error)
+  assert.deepEqual(collected.files.find(row => row.path === auditRel), { path: auditRel, sha256: bound.sha256 })
+  console.log(`ISSUE206_FRI_DELIVERY ${JSON.stringify({ brief_role: bound.role, audit: auditRel, sha256: bound.sha256, warnings: brief.market_check_warnings.length, checker_ok: true, drive_collected: true })}`)
+  fs.appendFileSync(path.join(root, auditRel), '\n')
+  assert.equal(check().ok, false)
+  assert.match(formalReaderCollect(root, { episode: ep, airDate: registry.episodes[ep].air_date, slot: 'fri' }).error, /SOURCE_REFERENCE_BINDING_MISMATCH/u)
+})
+
+test('#206 週三：真 checker 對 R059 送審 pack（避險兩腿超限）產 audit → 真 builder → checkCoworkBrief → Drive 收件', t => {
+  const f = jp104WednesdayNovFixture(t, issue206HedgeParts()), root = f.root
+  const auditRel = 'ep63/market-pack.check-audit.json'
+  assert.throws(() => methodBuild(f, 'wed', 'research'), /check-audit\.json 缺檔/u)
+  const brief = buildCoworkBrief({ podcastDir: root, episodeArg: 'ep63', phase: 'research', persistMarketCheckAudit: true })
+  const audit = JSON.parse(fs.readFileSync(path.join(root, auditRel)))
+  assert.equal(audit.pack.sha256, sha256File(path.join(root, 'ep63/market-pack.json')))
+  assert.deepEqual(brief.wednesday_market_projection.market_check.flow_estimate_warnings.map(w => [w.code, w.actor_leg]), [
+    ['TWSE_DEALER_HEDGE_FLOW_DIVERGENCE', 'dealer_hedge.buy'], ['TWSE_DEALER_HEDGE_FLOW_DIVERGENCE', 'dealer_hedge.sell'],
+  ])
+  const bound = brief.required_inputs.find(input => input.path === auditRel)
+  assert.equal(bound?.role, 'market_pack_check_audit')
+  assert.equal(brief.guardrails.source_policy.filter(line => ISSUE206_GUARDRAIL.test(line)).length, 2)
+  writeCoworkBrief({ podcastDir: root, brief })
+  const check = () => checkCoworkBrief({ podcastDir: root, episodeArg: 'ep63', phase: 'research' })
+  assert.equal(check().ok, true, check().errors.join('\n'))
+  const collected = formalReaderCollect(root, { episode: 'ep63', airDate: f.airDate, slot: 'wed' })
+  assert.equal(collected.error, undefined, collected.trace)
+  assert.deepEqual(collected.files.find(row => row.path === auditRel), { path: auditRel, sha256: bound.sha256 })
+  console.log(`ISSUE206_WED_DELIVERY ${JSON.stringify({ pack_sha256: audit.pack.sha256, audit: auditRel, sha256: bound.sha256, warnings: 2, checker_ok: true, drive_collected: true })}`)
+  fs.appendFileSync(path.join(root, auditRel), '\n')
+  assert.equal(check().ok, false)
 })
