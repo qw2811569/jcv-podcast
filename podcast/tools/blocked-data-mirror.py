@@ -415,6 +415,34 @@ def trading_calendar(root, transport, now, day, calendar_file):
                          +(error.stderr or '').strip()) from error
 
 
+# Episode intake, in this order. The producer (collect-editorial-intake.mjs) writes either
+# preclose (+ later postclose-delta) or, for an episode that missed the preclose window,
+# late-start; it never writes the canonical name, kept for a hand-built root. The mirror only
+# reads stock codes for the topic universe, so any one is enough, labelled by its own phase:
+# a late-start (built after 15:01) is never relabelled as preclose, nor the reverse.
+INTAKE_ORDER = (('editorial-intake.json',None),
+                ('editorial-intake.late-start.json','late_start'),
+                ('editorial-intake.preclose.json','preclose'))
+
+
+def intake_phase(name):
+    """'canonical'/'late_start'/'preclose' for an intake path, else None."""
+    base=Path(name).name
+    return next(('canonical' if phase is None else phase for file,phase in INTAKE_ORDER if file==base),None)
+
+
+def intake_phase_problem(name, value):
+    """A named-phase intake must say the same phase inside; None when it does."""
+    expected=dict(INTAKE_ORDER).get(Path(name).name)
+    if expected and value.get('phase')!=expected:
+        return 'INTAKE_PHASE_MISMATCH: '+Path(name).name+' phase='+str(value.get('phase'))
+    return None
+
+
+def missing_intake_reason(episode):
+    return 'NO_INTAKE: tried '+', '.join(episode+'/'+file for file,_ in INTAKE_ORDER)
+
+
 def episode_inputs(content_root, expect_episode=None):
     sources=[];gaps=[];inputs=[]
     registry=content_root/'episode-registry.json'
@@ -429,12 +457,17 @@ def episode_inputs(content_root, expect_episode=None):
             raise ValueError('EPISODE_MISMATCH: expected '+expect_episode+' got '+episode)
     except (OSError,ValueError,AttributeError) as error:
         gap(registry,('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error));return [],sources,gaps
-    intake=content_root/episode/'editorial-intake.json'
-    if not intake.is_file():intake=content_root/episode/'editorial-intake.late-start.json'
-    for file,required in ((content_root/episode/'audience-brief.json',False),(intake,True)):
+    intake=next((content_root/episode/file for file,_ in INTAKE_ORDER if (content_root/episode/file).is_file()),None)
+    if intake is None:
+        gap(content_root/episode/INTAKE_ORDER[0][0],missing_intake_reason(episode))
+        intake=()
+    else:intake=((intake,True),)
+    for file,required in ((content_root/episode/'audience-brief.json',False),*intake):
         try:
             value=json.loads(file.read_bytes())
             if not isinstance(value,dict):raise ValueError('EPISODE_INPUT_NOT_OBJECT')
+            problem=intake_phase_problem(file,value) if required else None
+            if problem:raise ValueError(problem)
             inputs.append(value);sources.append(str(file))
         except (OSError,ValueError) as error:gap(file,('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error),required)
     return inputs,sources,gaps
@@ -492,8 +525,8 @@ def snapshot_inputs(snapshot, expect_episode):
     if snapshot.get('episode')!=expect_episode or snapshot.get('active_episode')!=expect_episode:
         raise ValueError('FORMAL_SNAPSHOT_EPISODE_MISMATCH')
     names={row.get('path') for row in snapshot.get('files',[])}
-    intake=expect_episode+'/editorial-intake.json'
-    if intake not in names:intake=expect_episode+'/editorial-intake.late-start.json'
+    intake=next((expect_episode+'/'+file for file,_ in INTAKE_ORDER if expect_episode+'/'+file in names),None)
+    if intake is None:raise ValueError('EPISODE_INPUT_MISSING: '+missing_intake_reason(expect_episode))
     selected=['episode-registry.json',intake]
     audience=expect_episode+'/audience-brief.json'
     if audience in names:selected.append(audience)
@@ -503,7 +536,11 @@ def snapshot_inputs(snapshot, expect_episode):
         if len(rows)!=1:raise ValueError('EPISODE_INPUT_MISSING: '+name)
         row=rows[0];raw=base64.b64decode(row['base64'],validate=True)
         if len(raw)!=row['bytes'] or digest(raw)!=row['sha256']:raise ValueError('SNAPSHOT_RAW_BINDING_MISMATCH')
-        if not isinstance(json.loads(raw),dict):raise ValueError('EPISODE_INPUT_NOT_OBJECT')
+        value=json.loads(raw)
+        if not isinstance(value,dict):raise ValueError('EPISODE_INPUT_NOT_OBJECT')
+        if name==intake:
+            problem=intake_phase_problem(name,value)
+            if problem:raise ValueError(problem)
         blobs[name]=raw
     if json.loads(blobs['episode-registry.json']).get('active_episode')!=expect_episode:
         raise ValueError('SNAPSHOT_REGISTRY_MISMATCH')
@@ -520,6 +557,7 @@ def materialize_snapshot(snapshot_file, content_root, expect_episode):
     if any(gap['blocking'] for gap in gaps):raise ValueError('EPISODE_INPUT_MISSING: '+json.dumps(gaps))
     receipt={'schema':'mirror-content-snapshot/v1','episode':expect_episode,'source':str(snapshot_file.resolve()),
              'snapshot_sha256':digest(snapshot_file.read_bytes()),'snapshot_at_utc':snapshot['at_utc'],'gaps':gaps,
+             'intake':next({'path':name,'phase':intake_phase(name)} for name in blobs if intake_phase(name)),
              'files':[{'path':name,'sha256':digest(raw),'bytes':len(raw)} for name,raw in blobs.items()]}
     save(content_root/'snapshot-source.json',receipt)
     return receipt
@@ -860,7 +898,8 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
     for week in sorted(weeks):
         relative=f'mops/{week.isoformat()}/universe.json'
         public_sources=[{'source':'P1 canonical tracking universe','path':'docs/podcast/tracking-universe.md'}]
-        public_sources += [{'source':'P3 active episode input','path':'podcast/'+Path(name).parent.name+'/'+Path(name).name} for name in sources[1:]]
+        public_sources += [{'source':'P3 active episode input','path':'podcast/'+Path(name).parent.name+'/'+Path(name).name,
+                            **({'intake_phase':intake_phase(name)} if intake_phase(name) else {})} for name in sources[1:]]
         public_sources += [gap for gap in gaps if gap.get('error') in ('EPISODE_INPUT_MISSING','EPISODE_INPUT_STALE')]
         universe={'week_start':week.isoformat(),'date_label':market.label(week.isoformat()),'company_ids':sorted(ids),
                   'sources':public_sources,'explicit_topic_stocks':sorted(topic_stocks),

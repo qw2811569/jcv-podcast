@@ -991,7 +991,7 @@ class Fixtures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);source=root/'formal.json';content=root/'content'
             originals={'episode-registry.json':{'active_episode':'ep68'},
-                       'ep68/editorial-intake.late-start.json':{'topic':{'stock_id':'9999'}}}
+                       'ep68/editorial-intake.late-start.json':{'phase':'late_start','topic':{'stock_id':'9999'}}}
             rows=[]
             for name,value in originals.items():
                 raw=json.dumps(value).encode()
@@ -1011,9 +1011,76 @@ class Fixtures(unittest.TestCase):
             self.assertEqual(gap['path'],'ep68/audience-brief.json');self.assertFalse(gap['blocking'])
             universe=mirror.load_state(root/'data-cache'/report['universe_sources'][0])
             self.assertIn('9999',universe['company_ids'])
-            self.assertTrue(any(row.get('path')=='podcast/ep68/editorial-intake.late-start.json' for row in universe['sources']))
+            self.assertTrue(any(row.get('path')=='podcast/ep68/editorial-intake.late-start.json' and row.get('intake_phase')=='late_start' for row in universe['sources']))
+            self.assertEqual(receipt['intake'],{'path':'ep68/editorial-intake.late-start.json','phase':'late_start'})
             self.assertTrue(any(row.get('path')=='ep68/audience-brief.json' and row.get('blocking') is False for row in universe['sources']))
 
+
+    def intake_snapshot(self, path, episode, intakes):
+        originals={'episode-registry.json':{'active_episode':episode},**{episode+'/'+name:value for name,value in intakes.items()}}
+        rows=[]
+        for name,value in originals.items():
+            raw=json.dumps(value).encode()
+            rows.append({'path':name,'base64':base64.b64encode(raw).decode(),'bytes':len(raw),'sha256':mirror.digest(raw)})
+        snapshot={'schema':'drive-formal-snapshot/v1','at_utc':'2026-12-04T07:55:03+00:00',
+                  'identity':{'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'},
+                  'episode':episode,'active_episode':episode,'files':rows}
+        if path:mirror.save(path,snapshot)
+        return snapshot
+
+    def test_intake_order_canonical_late_start_preclose_and_phase_must_match_name(self):
+        pre={'phase':'preclose','candidate_union':[{'stock_id':'9999'}]}
+        late={'phase':'late_start','candidate_union':[{'stock_id':'8888'}]}
+        delta={'phase':'postclose_delta','required_rechecks':[{'stock_id':'7777'}]}
+        cases=[({'editorial-intake.json':{},'editorial-intake.late-start.json':late,'editorial-intake.preclose.json':pre},'ep78/editorial-intake.json'),
+               ({'editorial-intake.late-start.json':late,'editorial-intake.preclose.json':pre},'ep78/editorial-intake.late-start.json'),
+               ({'editorial-intake.preclose.json':pre,'editorial-intake.postclose-delta.json':delta},'ep78/editorial-intake.preclose.json')]
+        for intakes,chosen in cases:
+            with self.subTest(chosen=chosen,names=sorted(intakes)):
+                blobs=mirror.snapshot_inputs(self.intake_snapshot(None,'ep78',intakes),'ep78')
+                self.assertEqual(sorted(blobs),sorted(['episode-registry.json',chosen]))
+        # postclose-delta alone is a delta against preclose, never a substitute candidate base.
+        with self.assertRaisesRegex(ValueError,'^EPISODE_INPUT_MISSING: NO_INTAKE: tried ep78/editorial-intake.json, ep78/editorial-intake.late-start.json, ep78/editorial-intake.preclose.json$'):
+            mirror.snapshot_inputs(self.intake_snapshot(None,'ep78',{'editorial-intake.postclose-delta.json':delta}),'ep78')
+        # A file never stands in for another phase: late-start or post-close bytes under the preclose name, and the reverse.
+        for name,value in (('editorial-intake.preclose.json',{**pre,'phase':'late_start'}),
+                           ('editorial-intake.preclose.json',{**pre,'phase':'postclose_delta'}),
+                           ('editorial-intake.preclose.json',{'candidate_union':[{'stock_id':'9999'}]}),
+                           ('editorial-intake.late-start.json',{**late,'phase':'preclose'})):
+            with self.subTest(name=name,phase=value.get('phase')):
+                with self.assertRaisesRegex(ValueError,'^INTAKE_PHASE_MISMATCH: '+name.replace('.','\\.')):
+                    mirror.snapshot_inputs(self.intake_snapshot(None,'ep78',{name:value}),'ep78')
+                with tempfile.TemporaryDirectory() as d:
+                    content=Path(d)/'podcast';(content/'ep78').mkdir(parents=True)
+                    mirror.save(content/'episode-registry.json',{'active_episode':'ep78'})
+                    mirror.save(content/'ep78'/name,value)
+                    inputs,sources,gaps=mirror.episode_inputs(content,'ep78')
+                    self.assertTrue(any(g['blocking'] and g['reason'].startswith('INTAKE_PHASE_MISMATCH') for g in gaps))
+                    self.assertNotIn(str(content/'ep78'/name),sources)
+
+    def test_preclose_only_formal_episode_turns_monday_gap_universe_into_valid_original(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);source=root/'05-snapshot.json';content=root/'content/podcast'
+            self.intake_snapshot(source,'ep78',{'editorial-intake.preclose.json':
+                {'phase':'preclose','candidate_union':[{'stock_id':'9999'}],'tracking_universe':[{'stock_id':'2330'}]}})
+            receipt=mirror.materialize_snapshot(source,content,'ep78')
+            self.assertEqual(receipt['intake'],{'path':'ep78/editorial-intake.preclose.json','phase':'preclose'})
+            self.assertTrue(any(g['path']=='ep78/audience-brief.json' and not g['blocking'] for g in receipt['gaps']))
+            mirror.verify_snapshot_root(content,'ep78')
+            fake,helper=self.mirror_fixture(root)
+            now=dt.datetime(2026,12,7,8,10,tzinfo=m.TAIPEI)
+            stale={'source':'P3 active episode input','error':'EPISODE_INPUT_STALE','blocking':True,'reason':'EPISODE_INPUT_MISSING: fixture'}
+            with patch.object(mirror,'helper',side_effect=helper):
+                before=self.collect_mirror(root,now,fake,episode_gap=stale)
+                after=self.collect_mirror(root,now.replace(minute=40),fake,content_root=content,expect_episode='ep78')
+            self.assertEqual(before['valid_originals'],[])
+            self.assertFalse(any(g.get('blocking',True) for g in after['gaps'] if g.get('error') in ('EPISODE_INPUT_MISSING','EPISODE_INPUT_STALE')))
+            self.assertEqual(after['company_ids'],['2330','9999'])
+            universe_file=after['universe_sources'][0]
+            self.assertTrue(universe_file.startswith('mops/2026-12-07/universe'));self.assertIn(universe_file,after['valid_originals'])
+            universe=mirror.load_state(root/'data-cache'/universe_file)
+            self.assertNotIn('status',universe)
+            self.assertIn({'source':'P3 active episode input','path':'podcast/ep78/editorial-intake.preclose.json','intake_phase':'preclose'},universe['sources'])
 
     def feed_fixture(self, root, episode, day, captured=None):
         kind='wed' if dt.date.fromisoformat(day).weekday()==2 else 'fri'
@@ -1137,10 +1204,11 @@ class FormalSnapshotIdentity(unittest.TestCase):
         deny=patch('urllib.request.urlopen',side_effect=AssertionError('TEST_NETWORK_FORBIDDEN'));deny.start();self.addCleanup(deny.stop)
 
     def build(self, *, identity, run_dir='2026-12-04-fri-1', run_id='20261204T073502692522Z', captured=FRI1,
-              episode='ep78', snap_episode=None, air='2026-12-04', slot='fri', feed_number=1, corrupt_raw=False):
+              episode='ep78', snap_episode=None, air='2026-12-04', slot='fri', feed_number=1, corrupt_raw=False,
+              intake=('editorial-intake.json',{'synthetic':True})):
         run=self.base/'runs'/run_dir/run_id;run.mkdir(parents=True)
         rows=[]
-        for name,value in (('episode-registry.json',{'active_episode':episode}),(episode+'/editorial-intake.json',{'synthetic':True})):
+        for name,value in (('episode-registry.json',{'active_episode':episode}),(episode+'/'+intake[0],intake[1])):
             raw=json.dumps(value).encode()
             rows.append({'path':name,'bytes':len(raw),'sha256':'0'*64 if corrupt_raw else mirror.digest(raw),
                          'base64':base64.b64encode(raw).decode()})
@@ -1194,6 +1262,16 @@ class FormalSnapshotIdentity(unittest.TestCase):
         root=self.base/'content'/ready['formal_snapshot_sha256']/'podcast';root.mkdir(parents=True)
         (root/'snapshot-source.json').write_text(json.dumps({'schema':'mirror-content-snapshot/v1','episode':'ep77'}))
         self.assert_rejected('^CONTENT_SNAPSHOT_RECEIPT_MISMATCH$')
+    def test_J_fri1_preclose_only_mac_retained_first_accepted_and_labelled(self):
+        # The real 12/4 fri-1 snapshot carries only editorial-intake.preclose.json (+ preclose sources).
+        self.build(identity=self.MAC_C362,intake=('editorial-intake.preclose.json',{'phase':'preclose','candidate_union':[{'stock_id':'9999'}]}))
+        result=self.refresh();self.assertEqual(result['feed_freshness'],'FIRST_FEED_RETAINED')
+        self.assertTrue((result['content_root']/'ep78/editorial-intake.preclose.json').is_file())
+        receipt=mirror.load_state(result['content_root']/'snapshot-source.json')
+        self.assertEqual(receipt['intake'],{'path':'ep78/editorial-intake.preclose.json','phase':'preclose'})
+    def test_J2_fri1_postclose_delta_only_still_missing(self):
+        self.build(identity=self.MAC_C362,intake=('editorial-intake.postclose-delta.json',{'phase':'postclose_delta'}))
+        self.assert_rejected('^EPISODE_INPUT_MISSING: NO_INTAKE')
     def test_I_old_wed_vm_plus_newer_fri1_mac_selects_and_accepts_fri1(self):
         self.build(identity=self.VM,**self.OLD_WED);self.build(identity=self.MAC_C362)
         audit={};result=self.refresh(audit);self.assert_accepted_fri1(result)
