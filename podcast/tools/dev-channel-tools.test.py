@@ -19,6 +19,7 @@ def load(name,path):
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 m=load('twse',ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py')
 mirror=load('mirror',ROOT/'podcast/tools/blocked-data-mirror.py')
+LOCAL_HOST_UUID_SHA256=mirror.local_host_uuid_sha256
 
 
 class Fixtures(unittest.TestCase):
@@ -941,10 +942,10 @@ class Fixtures(unittest.TestCase):
             root=Path(d);content=root/'content';self.make_snapshot(content,'ep62')
             _,_,gaps=mirror.episode_inputs(content,'ep68')
             self.assertIn('EPISODE_MISMATCH',gaps[0]['reason'])
-            with self.assertRaisesRegex(ValueError,'CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED'):
+            with self.assertRaisesRegex(ValueError,'^CONTENT_SNAPSHOT_RECEIPT_MISMATCH$'):
                 mirror.verify_snapshot_root(content,'ep68')
             (content/'snapshot-source.json').unlink()
-            with self.assertRaisesRegex(ValueError,'CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED'):
+            with self.assertRaisesRegex(ValueError,'^CONTENT_SNAPSHOT_RECEIPT_MISMATCH$'):
                 mirror.verify_snapshot_root(content,'ep62')
 
     def test_formal_snapshot_materialization_rejects_missing_or_drift_and_preserves_raw(self):
@@ -1116,6 +1117,121 @@ class Fixtures(unittest.TestCase):
                 state=mirror.pending_uploads(root)
                 self.assertFalse(state['pending']['mops/2026-11-02/universe.json']['valid_original'])
 
+
+class FormalSnapshotIdentity(unittest.TestCase):
+    """JP-16 case table A-I plus host/root rejects: 12/4 fri-1 shape read at the 12/7 08:10 slot."""
+    HOST='a'*64
+    VM={'instance/name':'jcv-dev','instance/id':'6713727124463636319','project/project-id':'jcv-dev-joyce-20260605'}
+    MAC_C362={'kind':'mac-local/v1','host_uuid_sha256':HOST,'root':'/Users/chenkuichen/app/jcv-podcast/podcast'}
+    MAC_B97={'kind':'mac-local/v1','host_uuid_sha256':HOST,'volume_uuid_sha256':'b'*64,
+             'root':'/Volumes/JCV-Projects/runtime/jcv-podcast/podcast'}
+    STRANGER={'instance/name':'other-vm','project/project-id':'other-project'}
+    NOW=dt.datetime(2026,12,7,8,10,4,tzinfo=m.TAIPEI)
+    FRI1='2026-12-04T07:55:03.004430+00:00'
+    WED='2026-12-02T07:55:00+00:00'
+    OLD_WED=dict(run_dir='2026-12-02-wed',run_id='20261202T073500000000Z',captured=WED,episode='ep77',air='2026-12-02',slot='wed')
+
+    def setUp(self):
+        temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup);self.base=Path(temp.name)
+        host=patch.object(mirror,'local_host_uuid_sha256',return_value=self.HOST);host.start();self.addCleanup(host.stop)
+        deny=patch('urllib.request.urlopen',side_effect=AssertionError('TEST_NETWORK_FORBIDDEN'));deny.start();self.addCleanup(deny.stop)
+
+    def build(self, *, identity, run_dir='2026-12-04-fri-1', run_id='20261204T073502692522Z', captured=FRI1,
+              episode='ep78', snap_episode=None, air='2026-12-04', slot='fri', feed_number=1, corrupt_raw=False):
+        run=self.base/'runs'/run_dir/run_id;run.mkdir(parents=True)
+        rows=[]
+        for name,value in (('episode-registry.json',{'active_episode':episode}),(episode+'/editorial-intake.json',{'synthetic':True})):
+            raw=json.dumps(value).encode()
+            rows.append({'path':name,'bytes':len(raw),'sha256':'0'*64 if corrupt_raw else mirror.digest(raw),
+                         'base64':base64.b64encode(raw).decode()})
+        se=snap_episode or episode
+        snap_raw=json.dumps({'schema':'drive-formal-snapshot/v1','at_utc':captured,'identity':identity,
+                             'active_episode':se,'episode':se,'files':rows}).encode()
+        (run/'05-snapshot.json').write_bytes(snap_raw)
+        packet=json.dumps({'episode':episode,'air_date':air,'slot':slot,'feed_number':feed_number}).encode()
+        (run/'06-packet').mkdir();(run/'06-packet/session-packet.json').write_bytes(packet)
+        man_raw=json.dumps({'episode':episode,'dryrun':False,'files':[{'publish_last':True,
+            'local_path':str(run/'06-packet/session-packet.json'),'bytes':len(packet),'sha256':mirror.digest(packet)}]}).encode()
+        (run/'06-packet/upload-manifest.json').write_bytes(man_raw)
+        ready={'status':'READY_PARTIAL','episode':episode,'feed_number':feed_number,'captured_at':captured,
+               'formal_snapshot':str(run/'05-snapshot.json'),'formal_snapshot_sha256':mirror.digest(snap_raw),
+               'manifest':str(run/'06-packet/upload-manifest.json'),'manifest_sha256':mirror.digest(man_raw)}
+        (run/'ready.json').write_text(json.dumps(ready))
+        return ready
+
+    def refresh(self, audit=None):
+        return mirror.refresh_feed_content(self.base/'runs',self.base/'content',self.NOW,{} if audit is None else audit)
+
+    def assert_accepted_fri1(self, result):
+        self.assertEqual(result['episode'],'ep78');self.assertEqual(result['feed_freshness'],'FIRST_FEED_RETAINED')
+        self.assertEqual(Path(result['ready']).parent.parent.name,'2026-12-04-fri-1')
+        self.assertTrue((result['content_root']/'ep78/editorial-intake.json').is_file())
+
+    def assert_rejected(self, pattern, audit=None):
+        with self.assertRaisesRegex(ValueError,pattern) as caught:self.refresh(audit)
+        self.assertNotIn('CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED',str(caught.exception))
+        return str(caught.exception)
+
+    def test_A_mac_c362_identity_fri1_accepted(self):
+        self.build(identity=self.MAC_C362);self.assert_accepted_fri1(self.refresh())
+    def test_B_mac_b97_identity_fri1_accepted(self):
+        self.build(identity=self.MAC_B97);self.assert_accepted_fri1(self.refresh())
+    def test_C_vm_identity_fri1_still_accepted(self):
+        self.build(identity=self.VM);self.assert_accepted_fri1(self.refresh())
+    def test_D_vm_snapshot_episode_mismatch(self):
+        self.build(identity=self.VM,snap_episode='ep77');self.assert_rejected('^FORMAL_SNAPSHOT_EPISODE_MISMATCH$')
+    def test_E_stranger_identity_untrusted(self):
+        self.build(identity=self.STRANGER)
+        self.assertEqual(self.assert_rejected('^FORMAL_SNAPSHOT_IDENTITY_UNTRUSTED'),'FORMAL_SNAPSHOT_IDENTITY_UNTRUSTED: VM_IDENTITY_MISMATCH')
+    def test_F1_vm_only_old_wed_is_slot_stale(self):
+        self.build(identity=self.VM,**self.OLD_WED);self.assert_rejected('^LATEST_FEED_SLOT_STALE: 2026-12-04\\(Fri\\) 18:40')
+    def test_F2_mac_only_old_wed_is_slot_stale_not_accepted(self):
+        self.build(identity=self.MAC_C362,**self.OLD_WED);self.assert_rejected('^LATEST_FEED_SLOT_STALE: 2026-12-04\\(Fri\\) 18:40')
+    def test_G_vm_raw_sha_mismatch(self):
+        self.build(identity=self.VM,corrupt_raw=True);self.assert_rejected('^SNAPSHOT_RAW_BINDING_MISMATCH$')
+    def test_H_preexisting_receipt_episode_mismatch_has_own_code(self):
+        ready=self.build(identity=self.VM)
+        root=self.base/'content'/ready['formal_snapshot_sha256']/'podcast';root.mkdir(parents=True)
+        (root/'snapshot-source.json').write_text(json.dumps({'schema':'mirror-content-snapshot/v1','episode':'ep77'}))
+        self.assert_rejected('^CONTENT_SNAPSHOT_RECEIPT_MISMATCH$')
+    def test_I_old_wed_vm_plus_newer_fri1_mac_selects_and_accepts_fri1(self):
+        self.build(identity=self.VM,**self.OLD_WED);self.build(identity=self.MAC_C362)
+        audit={};result=self.refresh(audit);self.assert_accepted_fri1(result)
+        self.assertTrue(any(row['reason']=='OLDER_CAPTURED_AT' and '2026-12-02-wed' in row['ready'] for row in audit['ignored_candidates']))
+    def test_J_unknown_mac_host_hash_rejected(self):
+        self.build(identity={**self.MAC_C362,'host_uuid_sha256':'c'*64})
+        self.assertEqual(self.assert_rejected('^FORMAL_SNAPSHOT_IDENTITY_UNTRUSTED'),'FORMAL_SNAPSHOT_IDENTITY_UNTRUSTED: MAC_HOST_MISMATCH')
+    def test_K_mac_root_outside_allowlist_rejected(self):
+        for root in ('/Users/other/app/jcv-podcast/podcast','/Users/chenkuichen/app/jcv-podcast/podcast/','/Volumes/JCV-Projects/app/jcv-podcast/podcast'):
+            with self.subTest(root=root):
+                self.base=Path(tempfile.mkdtemp(dir=self.base));self.build(identity={**self.MAC_C362,'root':root})
+                self.assertEqual(self.assert_rejected('^FORMAL_SNAPSHOT_IDENTITY_UNTRUSTED'),'FORMAL_SNAPSHOT_IDENTITY_UNTRUSTED: MAC_ROOT_NOT_ALLOWED')
+
+    def test_identity_shape_edges(self):
+        cases={'IDENTITY_NOT_OBJECT':None,'IDENTITY_KIND_UNKNOWN':{**self.MAC_C362,'kind':'mac-local/v2'},
+               'MAC_HOST_FORMAT':{**self.MAC_C362,'host_uuid_sha256':'A'*64},
+               'MAC_VOLUME_FORMAT':{**self.MAC_C362,'volume_uuid_sha256':'xyz'},
+               'MAC_VOLUME_REQUIRED':{k:v for k,v in self.MAC_B97.items() if k!='volume_uuid_sha256'},
+               'VM_IDENTITY_MISMATCH':{k:v for k,v in self.VM.items() if k!='project/project-id'}}
+        for reason,identity in cases.items():
+            with self.subTest(reason=reason):self.assertEqual(mirror.formal_identity_problem(identity),reason)
+        self.assertEqual(mirror.formal_identity_problem({**self.VM,'kind':None}),'IDENTITY_KIND_UNKNOWN')
+        self.assertIsNone(mirror.formal_identity_problem({**self.MAC_C362,'volume_uuid_sha256':'d'*64}))
+        with patch.object(mirror,'local_host_uuid_sha256',return_value=None):
+            self.assertEqual(mirror.formal_identity_problem(self.MAC_C362),'MAC_HOST_UNVERIFIABLE')
+            self.assertIsNone(mirror.formal_identity_problem(self.VM))
+        with self.assertRaisesRegex(ValueError,'^FORMAL_SNAPSHOT_SCHEMA_UNSUPPORTED$'):
+            mirror.snapshot_inputs({'schema':'other','identity':self.VM,'episode':'ep78','active_episode':'ep78'},'ep78')
+
+    def test_local_host_hash_matches_producer_algorithm(self):
+        local=LOCAL_HOST_UUID_SHA256;value='12345678-9ABC-DEF0-1234-56789ABCDEF0'
+        ioreg='+-o J316sAP  <class IOPlatformExpertDevice>\n    "IOPlatformUUID" = "'+value+'"\n'
+        with patch.object(mirror.platform,'system',return_value='Darwin'),patch.object(mirror.subprocess,'check_output',return_value=ioreg):
+            import hashlib,uuid
+            self.assertEqual(local(),hashlib.sha256(uuid.UUID(value).bytes).hexdigest())
+        with patch.object(mirror.platform,'system',return_value='Linux'):self.assertIsNone(local())
+        with patch.object(mirror.platform,'system',return_value='Darwin'),patch.object(mirror.subprocess,'check_output',side_effect=OSError(2,'x')):
+            self.assertIsNone(local())
 
 
 if __name__=='__main__':unittest.main()

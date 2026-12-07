@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 import tempfile
 import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -511,5 +512,371 @@ class MacMigration(unittest.TestCase):
         with patch.object(drive,'raw',return_value=b'bad'):
             self.assertEqual(r.compare(drive,[source])['verified_files'],0)
 
+
+# JP-96 restart proof: each step is a new Python process entering the real CLI main() of
+# resolve / blocked-data-mirror / weekly-market on one synthetic SSD root. Only external
+# I/O, wall time, host gate and the uploader launcher are fakes; nothing reaches the network.
+JP96_CHILD = r"""
+import datetime as real_dt, importlib.util, json, os, subprocess, sys, types
+from pathlib import Path
+from unittest.mock import patch
+cfg = json.loads(Path(sys.argv[1]).read_text())
+root = Path(cfg['root']); repo = Path(cfg['repo'])
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m); return m
+def fixed(module):
+    when = real_dt.datetime.fromisoformat(cfg['now'])
+    class Fixed(real_dt.datetime):
+        @classmethod
+        def now(cls, tz=None): return when.astimezone(tz) if tz else when.replace(tzinfo=None)
+    shim = types.ModuleType('dt'); shim.__dict__.update(real_dt.__dict__); shim.datetime = Fixed; module.dt = shim
+def pin(mirror):
+    c = mirror.cutover_module(); c.MANIFEST_SHA256 = cfg['manifest_sha256']; c.INTENT_SHA256 = cfg['intent_sha256']
+def launcher(mirror):
+    def run(args, **kwargs):
+        if args[:2] != ['/bin/bash', '-c']: raise AssertionError('UNEXPECTED_SUBPROCESS')
+        batch = Path(args[-1]).parent; manifest = mirror.load_state(batch/'manifest.json')
+        with open(cfg['launch_log'], 'a') as out:
+            out.write(json.dumps({'entry': cfg['entry'], 'batch': batch.name,
+                                  'files': [r['relative_path'] for r in manifest['files']]})+'\n')
+        mirror.save(batch/'upload-receipt.json', {'status': 'DONE', 'files': [
+            {**r, 'readback_sha256': r['sha256'], 'mime_type': r['mime'], 'file_id': 'id-'+r['relative_path'],
+             'parent_id': mirror.CACHE_ID} for r in manifest['files']]})
+        return subprocess.CompletedProcess(args, 0)
+    return run
+paths = {'launcher': Path(cfg['launcher']), 'coordination': root/'coordination.md', 'tracking': Path(cfg['tracking'])}
+deny = patch('urllib.request.urlopen', side_effect=AssertionError('TEST_NETWORK_FORBIDDEN')); deny.start()
+if cfg['entry'] == 'resolve':
+    r = load('jp96_resolve', repo/'podcast/tools/report-mirror-drive-readback.py'); pin(r.mirror)
+    class Drive:
+        folders = {r.mirror.CACHE_ID: [{'id': 'twse-folder', 'name': 'twse'}], 'twse-folder': []}
+        def listing(self, ident): return {'completeness': 'declared_complete', 'files': self.folders[ident]}
+        def metadata(self, ident): return {'id': ident, 'name': 'twse', 'parent_ids': [r.mirror.CACHE_ID], 'mime_type': r.FOLDER}
+        def raw(self, meta): raise AssertionError('NO_RAW_FOR_ABSENT')
+        def close(self): pass
+    real_load = r.load
+    sys.argv = ['report-mirror-drive-readback.py', '--resolve-root', str(root), '--commit', '--owner-approval', cfg['approval']]
+    with patch.object(r.mirror, 'require_development_host'), \
+         patch.object(r, 'load', side_effect=lambda rel: types.SimpleNamespace(NativeDrive=Drive) if rel == 'lib/drive-native-adapter.py' else real_load(rel)):
+        if cfg.get('crash'):
+            # Hard kill at the commit point: no finally blocks, temp file left behind.
+            with patch.object(r.os, 'link', side_effect=lambda *a: os._exit(137)): code = r.main()
+        else: code = r.main()
+elif cfg['entry'] == 'mirror':
+    mirror = load('jp96_mirror', repo/'podcast/tools/blocked-data-mirror.py'); pin(mirror); fixed(mirror)
+    compact = cfg['now'][:10].replace('-', '')
+    class Transport:
+        def fetch(self, url, form=None):
+            if url == mirror.CALENDAR: raw = b'fixture calendar'
+            elif '/T86?' in url: raw = json.dumps({'stat': 'OK', 'date': compact, 'fields': ['code'], 'data': [['2330']]}).encode()
+            else: raw = b'conference-list'
+            return raw, {'source_endpoint': url, 'fetched_at': cfg['now'], 'http_status': 200, 'error': None, 'sha256': mirror.digest(raw)}
+    def helper(mode, file, arg):
+        if mode == 'calendar': return {'is_trading_day': True}
+        if mode == 'tracking': return [{'stock_id': '2330'}]
+        return []
+    sys.argv = ['blocked-data-mirror.py', '--root', str(root), '--upload', '--content-root', cfg['content'], '--feed-runs-root', cfg['feed_runs']]
+    with patch.object(mirror, 'require_development_host'), patch.object(mirror, 'workspace_paths', return_value=paths), \
+         patch.object(mirror, 'helper', side_effect=helper), patch.object(mirror.market, 'Transport', Transport), \
+         patch('subprocess.run', side_effect=launcher(mirror)):
+        code = mirror.main()
+else:
+    tests = load('jp96_fixtures', cfg['test_file']); weekly = load('jp96_weekly', repo/'podcast/tools/weekly-market-materials.py')
+    pin(weekly.mirror); fixed(weekly); day = cfg['now'][:10]
+    transport = tests.FixtureTransport({day: tests.pair(day, [('2330', '10', '100', '-100'), ('2317', '20', '-50', '50')])})
+    sys.argv = ['weekly-market-materials.py', '--root', str(root), '--date', day, '--upload']
+    with patch.object(weekly.mirror, 'require_development_host'), patch.object(weekly.mirror, 'workspace_paths', return_value=paths), \
+         patch.object(weekly.market, 'Transport', lambda: transport), patch('subprocess.run', side_effect=launcher(weekly.mirror)):
+        code = weekly.main()
+sys.exit(code or 0)
+"""
+
+
+class OldBatchResolution(unittest.TestCase):
+    """JP-96: close only the pinned 11/23 batch from a fresh fake-Drive readback; never resend."""
+    DATA=('twse/MI_INDEX-20261123.json','twse/T86-20261123.json',
+          'weekly/2026-11-23/through-2026-11-23.json','weekly/2026-11-23/through-2026-11-23.md')
+    APPROVED_AT='2026-12-04T12:05:00+08:00'
+
+    def setUp(self):
+        self.r=load('report_jp96',ROOT/'podcast/tools/report-mirror-drive-readback.py')
+        self.mirror=self.r.mirror;self.cutover=self.r.cutover
+        temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
+        self.root=root=Path(temp.name)/'state';self.batch=root/'batches'/self.cutover.BATCH
+        self.originals={};files=[]
+        for name in self.DATA:
+            for rel,raw in ((name,('{"fixture":"'+name+'"}').encode()),(name+'.meta.json',('{"source":"'+name+'"}').encode())):
+                path=root/'data-cache'/rel;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+                self.originals[rel]=raw
+                files.append({'relative_path':rel,'local_path':str(path.resolve()),'bytes':len(raw),'sha256':self.mirror.digest(raw),
+                              'mime':self.mirror.mime_for(rel),'valid_original':'.meta' not in rel})
+        self.files=files
+        self.mirror.save(self.batch/'manifest.json',{'allowed_root':self.mirror.CACHE_ID,'files':files,
+                                                     'receipt':str(self.batch/'upload-receipt.json')})
+        self.mirror.save(self.batch/'upload-intent.json',{'started_at':'2026-11-23T18:20:01+08:00','attempt':'upload-attempt-x',
+            'attempt_count':1,'manifest_sha256':self.cutover.sha(self.batch/'manifest.json')})
+        self.raw_manifest=(self.batch/'manifest.json').read_bytes();self.raw_intent=(self.batch/'upload-intent.json').read_bytes()
+        self.pins={'MANIFEST_SHA256':self.cutover.sha(self.batch/'manifest.json'),'INTENT_SHA256':self.cutover.sha(self.batch/'upload-intent.json')}
+        # Pin the synthetic batch identity on every module instance both producers use.
+        weekly_cutover=w.mirror.cutover_module()
+        for module in {id(self.cutover):self.cutover,id(weekly_cutover):weekly_cutover}.values():
+            patcher=patch.multiple(module,**self.pins);patcher.start();self.addCleanup(patcher.stop)
+        evidence=self.cutover.evidence(root)
+        self.mirror.save(root/'cutover.json',{'schema':self.cutover.SCHEMA,'legacy_evidence':evidence})
+        (root/'mirror.lock').write_bytes(b'');self.raw_lock=(root/'mirror.lock').stat()
+        self.approval={'batch':self.cutover.BATCH,'manifest_sha256':self.pins['MANIFEST_SHA256'],
+                       'intent_sha256':self.pins['INTENT_SHA256'],'approved_at':self.APPROVED_AT,
+                       'source':'fixture prod-request HA ruling','quote':'fixture: 全部確定不在就放棄，不重送'}
+        self.drives=[];self.launches=[]
+
+    def drive(self,present=(),folders=(),raw_fail=(),complete=True,metadata_fail=False,versioned=None):
+        test=self
+        class Drive:
+            def __init__(self):
+                self.nodes={};self.children={test.mirror.CACHE_ID:[]};test.drives.append(self)
+                def folder(path):
+                    if path=='.':return test.mirror.CACHE_ID
+                    ident='folder-'+test.mirror.digest(path.encode())[:16]
+                    if ident not in self.nodes:
+                        parent=folder(str(Path(path).parent))
+                        self.nodes[ident]={'id':ident,'name':Path(path).name,'parent_ids':[parent],'mime_type':test.r.FOLDER}
+                        self.children[parent].append(ident);self.children[ident]=[]
+                    return ident
+                for path in folders:folder(path)
+                for rel in present:
+                    parent=folder(str(Path(rel).parent));ident='file-'+test.mirror.digest(rel.encode())[:16]
+                    raw=test.originals[rel]
+                    self.nodes[ident]={'id':ident,'name':Path(rel).name,'parent_ids':[parent],'mime_type':test.mirror.mime_for(rel),
+                                       'size':str(len(raw)),'raw':raw,'rel':rel}
+                    self.children[parent].append(ident)
+                # Uploader collision rule: original name keeps other bytes, exact copy gets -sha256-<sha>.
+                for rel,other in (versioned or {}).items():
+                    node=self.nodes['file-'+test.mirror.digest(rel.encode())[:16]];path=Path(rel)
+                    node['name']=path.stem+'-sha256-'+test.mirror.digest(node['raw'])+path.suffix
+                    meta=other if isinstance(other,dict) else {'raw':node['raw'] if other is None else other}
+                    raw=meta['raw'];ident='orig-'+node['id']
+                    self.nodes[ident]={**node,'id':ident,'name':path.name,'size':str(len(raw)),'rel':rel+'#orig',**meta}
+                    self.children[node['parent_ids'][0]].insert(0,ident)
+            def listing(self,ident):
+                return {'completeness':'declared_complete' if complete else None,
+                        'files':[{'id':child,'name':self.nodes[child]['name']} for child in self.children[ident]]}
+            def metadata(self,ident):
+                if metadata_fail:raise RuntimeError('DRIVE_TOOL_ERROR')
+                return {k:v for k,v in self.nodes[ident].items() if k not in ('raw','rel')}
+            def raw(self,meta):
+                node=self.nodes[meta['id']]
+                if node['rel'] in raw_fail:raise ValueError('RAW_SIZE_MISMATCH_OR_LIMIT')
+                return node['raw']
+            def close(self):pass
+        return Drive
+
+    def resolve(self,factory,commit=True,approval='default'):
+        return self.r.resolve(self.root,factory,commit,self.approval if approval=='default' else approval)
+
+    def launcher(self,batch):
+        def run(args,**kwargs):
+            self.launches.append(batch.name)
+            manifest=self.mirror.load_state(batch/'manifest.json')
+            self.mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':[
+                {**row,'readback_sha256':row['sha256'],'mime_type':row['mime'],'file_id':'id-'+row['relative_path'],
+                 'parent_id':self.mirror.CACHE_ID} for row in manifest['files']]})
+            return subprocess.CompletedProcess(args,0)
+        return run
+
+    def natural_upload(self,module,name):
+        """Both producers' next slot: resume_scheduled_upload, then upload of the fresh batch."""
+        self.assertIsNone(module.resume_scheduled_upload(self.root,{}))
+        batch=self.root/'batches'/name;batch.mkdir(parents=True)
+        with patch('subprocess.run',side_effect=self.launcher(batch)):
+            value=module.upload(self.root,batch,{'launcher':Path(__file__),'coordination':self.root/'coordination'})
+        return batch,value
+
+    def assert_untouched(self):
+        self.assertEqual((self.batch/'manifest.json').read_bytes(),self.raw_manifest)
+        self.assertEqual((self.batch/'upload-intent.json').read_bytes(),self.raw_intent)
+        self.assertEqual({rel:(self.root/'data-cache'/rel).read_bytes() for rel in self.originals},self.originals)
+        self.cutover.verify_marker(self.root)
+        self.assertEqual(list(self.batch.glob('.resolution-*')),[])
+
+    def test_all_present_registers_exact_receipt_without_upload(self):
+        factory=self.drive(present=list(self.originals))
+        result=self.resolve(factory)
+        self.assertEqual((result['status'],result['committed']),('RECEIPT',True))
+        receipt=self.mirror.load_state(self.batch/'upload-receipt.json')
+        self.assertTrue(self.mirror.validate_upload(receipt,self.files))
+        self.assertFalse((self.batch/self.mirror.ABANDON_RECORD).exists());self.assert_untouched()
+        for module in (self.mirror,w.mirror):
+            self.assertIsNone(module.check_prior_batches(self.root))
+            self.assertEqual(module.pending_uploads(self.root)['pending'],{})
+        _,value=self.natural_upload(self.mirror,'weekly-20261207T182000000000+0800')
+        self.assertEqual(value,{'status':'NO_NEW_FILES'});self.assertEqual(self.launches,[])
+        self.assertEqual(self.resolve(self.drive(present=list(self.originals)))['status'],'ALREADY_RECEIPTED')
+        self.assertEqual(len(self.drives),1)
+
+    def test_all_present_accepts_uploader_sha_version_beside_different_original(self):
+        mi,weekly='twse/MI_INDEX-20261123.json','weekly/2026-11-23/through-2026-11-23.md'
+        # One collision with a provable size difference, one with equal size but a different raw SHA.
+        factory=self.drive(present=list(self.originals),versioned={mi:b'{"other":"bytes"}',weekly:bytes(len(self.originals[weekly]))})
+        result=self.resolve(factory)
+        self.assertEqual((result['status'],result['committed']),('RECEIPT',True))
+        rows={row['relative_path']:row for row in result['readback_report']['files']}
+        self.assertEqual(sorted(item['status'] for item in rows[mi]['candidates']),['RAW_VERIFIED','SIZE_OR_MIME_MISMATCH'])
+        self.assertEqual(sorted(item['status'] for item in rows[weekly]['candidates']),['RAW_MISMATCH','RAW_VERIFIED'])
+        receipt=self.mirror.load_state(self.batch/'upload-receipt.json')
+        self.assertTrue(self.mirror.validate_upload(receipt,self.files))
+        self.assertTrue(next(row for row in receipt['files'] if row['relative_path']==mi)['file_id'].startswith('file-'))
+        self.assertIsNone(self.mirror.check_prior_batches(self.root));self.assert_untouched()
+
+    def test_all_absent_abandons_without_resend_and_new_data_continues(self):
+        # Real 12/4 shape: twse/ exists without the files; weekly/2026-11-23 parent is absent.
+        result=self.resolve(self.drive(folders=['twse','weekly']))
+        self.assertEqual((result['status'],result['committed']),('ABANDON',True))
+        statuses=[row['status'] for row in result['readback_report']['files']]
+        self.assertEqual(sorted(set(statuses)),['FILE_ABSENT','PARENT_ABSENT']);self.assertEqual(len(statuses),8)
+        record=self.mirror.load_state(self.batch/self.mirror.ABANDON_RECORD)
+        self.assertEqual(record['status'],self.cutover.ABANDONED);self.assertNotEqual(record['status'],'DONE')
+        self.assertEqual(record['owner_approval'],self.approval)
+        self.assertEqual([row['relative_path'] for row in record['suppressed']],[row['relative_path'] for row in self.files])
+        self.assertFalse((self.batch/'upload-receipt.json').exists());self.assert_untouched()
+        for module in (self.mirror,w.mirror):
+            self.assertIsNone(module.check_prior_batches(self.root))
+            self.assertEqual(module.pending_uploads(self.root)['pending'],{})
+        self.assertEqual(self.mirror.load_state(self.root/'state/uploads.json')['done'],{})
+        # A newer date still flows through the real pending scan and upload.
+        fresh=b'{"fresh":"20261207"}'
+        self.mirror.record(self.root/'data-cache','twse/T86-20261207.json',fresh,{'source_endpoint':'fixture','data_date':'2026-12-07'})
+        batch,value=self.natural_upload(w.mirror,'weekly-20261207T182000000000+0800')
+        self.assertEqual(value['status'],'DONE');self.assertEqual(self.launches,[batch.name])
+        sent={row['relative_path'] for row in self.mirror.load_state(batch/'manifest.json')['files']}
+        self.assertEqual(sent,{'twse/T86-20261207.json','twse/T86-20261207.json.meta.json'})
+        self.assertFalse(sent&set(self.originals))
+        self.assertEqual(self.mirror.load_state(batch/'upload-intent.json')['attempt_count'],1)
+        # The old batch itself can never be uploaded directly either.
+        with patch('subprocess.run',side_effect=AssertionError('no launcher')):
+            with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD_READBACK_REQUIRED'):
+                self.mirror.upload(self.root,self.batch,{'launcher':Path(__file__),'coordination':self.root/'coordination'})
+        _,value=self.natural_upload(self.mirror,'weekly-20261208T182000000000+0800')
+        self.assertEqual(value,{'status':'NO_NEW_FILES'});self.assertEqual(len(self.launches),1)
+        self.assertEqual(self.resolve(self.drive())['status'],'ALREADY_ABANDONED');self.assertEqual(len(self.drives),1)
+        self.assert_untouched()
+
+    def test_other_outcomes_keep_unknown_and_never_commit(self):
+        mi='twse/MI_INDEX-20261123.json'
+        cases={'partial':dict(present=[mi,mi+'.meta.json'],folders=['twse','weekly']),
+               'zero_verified_not_all_absent':dict(present=[mi],folders=['weekly'],raw_fail=[mi]),
+               'raw_over_limit':dict(present=list(self.originals),raw_fail=[mi]),
+               'listing_incomplete':dict(folders=['twse'],complete=False),
+               'lookup_failed':dict(present=list(self.originals),metadata_fail=True),
+               'version_other_unreadable':dict(present=list(self.originals),versioned={mi:bytes(len(self.originals[mi]))},raw_fail=[mi+'#orig']),
+               'version_double_exact':dict(present=list(self.originals),versioned={mi:None}),
+               # Weak or contradicting evidence about the other candidate is not proof of other bytes.
+               'version_other_raw_truncated':dict(present=list(self.originals),versioned={mi:{
+                   'raw':b'{','size':str(len(self.originals[mi]))}}),
+               'version_other_provider_sha_conflict':dict(present=list(self.originals),versioned={mi:{
+                   'raw':bytes(len(self.originals[mi])),'sha256_checksum':'0'*64}}),
+               'version_other_size_invalid':dict(present=list(self.originals),versioned={mi:{
+                   'raw':b'x','size':'-5'}}),
+               # Size differs but MIME is missing: no evidence it is the same original type; never DONE.
+               'version_other_size_differs_mime_missing':dict(present=list(self.originals),versioned={mi:{
+                   'raw':b'{"other":"bytes"}','mime_type':None}})}
+        for name,options in cases.items():
+            with self.subTest(name):
+                result=self.resolve(self.drive(**options))
+                self.assertEqual((result['status'],result['committed']),('KEEP_UNKNOWN',False))
+                self.assertFalse((self.batch/'upload-receipt.json').exists())
+                self.assertFalse((self.batch/self.mirror.ABANDON_RECORD).exists())
+                with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED'):
+                    self.mirror.check_prior_batches(self.root)
+                self.assert_untouched()
+        with self.assertRaisesRegex(ValueError,'OWNER_APPROVAL_REQUIRED'):
+            self.resolve(self.drive(),approval={**self.approval,'batch':'weekly-other'})
+        self.assertEqual(len(self.drives),len(cases))
+        # Read-only by default: a clean all-absent readback writes nothing without --commit,
+        # including the shared lock (opened, never created or written).
+        before=sorted((str(p.relative_to(self.root)),p.stat().st_size,p.stat().st_mtime_ns) for p in self.root.rglob('*') if p.is_file())
+        self.assertEqual(self.resolve(self.drive(),commit=False)['committed'],False)
+        after=sorted((str(p.relative_to(self.root)),p.stat().st_size,p.stat().st_mtime_ns) for p in self.root.rglob('*') if p.is_file())
+        self.assertEqual(after,before);self.assertEqual((self.root/'mirror.lock').stat().st_ino,self.raw_lock.st_ino)
+        (self.root/'mirror.lock').unlink();count=len(self.drives)
+        with self.assertRaisesRegex(ValueError,'MIRROR_LOCK_MISSING'):self.resolve(self.drive(),commit=False)
+        self.assertFalse((self.root/'mirror.lock').exists());self.assertEqual(len(self.drives),count)
+        (self.root/'mirror.lock').write_bytes(b'')
+        # Only the pinned batch: another unknown batch stays blocked, a stray record fails closed.
+        self.assertTrue(self.resolve(self.drive())['committed'])
+        other=self.root/'batches/weekly-20261124T182000000000+0800'
+        self.mirror.save(other/'manifest.json',{'files':[]});self.mirror.save(other/'upload-intent.json',{'manifest_sha256':'x'})
+        with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: .*20261124'):
+            self.mirror.check_prior_batches(self.root)
+        (other/self.mirror.ABANDON_RECORD).write_bytes((self.batch/self.mirror.ABANDON_RECORD).read_bytes())
+        with self.assertRaisesRegex(ValueError,'ABANDON_RECORD_UNSUPPORTED_BATCH'):self.mirror.pending_uploads(self.root)
+        shutil.rmtree(other)
+        record=self.mirror.load_state(self.batch/self.mirror.ABANDON_RECORD)
+        self.mirror.save(self.batch/self.mirror.ABANDON_RECORD,{**record,'suppressed':record['suppressed'][:4]})
+        for gate in (self.mirror.pending_uploads,self.mirror.check_prior_batches):
+            with self.assertRaisesRegex(ValueError,'ABANDON_RECORD_INVALID'):gate(self.root)
+
+    def test_interrupted_commit_reruns_to_one_result_without_upload(self):
+        with patch('subprocess.run',side_effect=AssertionError('resolution never launches an uploader')):
+            with patch.object(self.r.os,'link',side_effect=OSError('fixture crash before commit')):
+                with self.assertRaises(OSError):self.resolve(self.drive(folders=['twse']))
+            self.assertFalse((self.batch/self.mirror.ABANDON_RECORD).exists())
+            with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED'):
+                self.mirror.check_prior_batches(self.root)
+            self.assert_untouched()
+            first=self.resolve(self.drive(folders=['twse']))
+            self.assertEqual((first['status'],first['committed']),('ABANDON',True))
+            raw=(self.batch/self.mirror.ABANDON_RECORD).read_bytes()
+            for _ in range(2):
+                self.assertEqual(self.resolve(self.drive(folders=['twse']))['status'],'ALREADY_ABANDONED')
+            self.assertEqual(len(self.drives),2)
+            self.assertEqual((self.batch/self.mirror.ABANDON_RECORD).read_bytes(),raw)
+            self.assertEqual(sorted(p.name for p in self.batch.iterdir()),
+                             sorted(['manifest.json','upload-intent.json',self.mirror.ABANDON_RECORD]))
+        self.assertIsNone(self.mirror.check_prior_batches(self.root));self.assert_untouched()
+
+    def test_restart_through_real_entries_sends_old_zero_and_new_once(self):
+        """Pending old rows → blocked slot → crash at commit → resume → mirror and weekly in new processes."""
+        base=self.root.parent;log=base/'launches.jsonl';approval=base/'approval.json'
+        (base/'content').mkdir();(base/'feed-runs').mkdir()
+        approval.write_text(json.dumps(self.approval,ensure_ascii=False))
+        self.assertEqual(set(self.mirror.pending_uploads(self.root)['pending']),set(self.originals))
+        def run(entry,now=None,**extra):
+            cfg={'entry':entry,'now':now,'root':str(self.root),'repo':str(ROOT),'test_file':str(Path(__file__).resolve()),
+                 'launch_log':str(log),'launcher':str(Path(__file__).resolve()),'tracking':str(base/'tracking.md'),
+                 'content':str(base/'content'),'feed_runs':str(base/'feed-runs'),'approval':str(approval),
+                 **{k.lower():v for k,v in self.pins.items()},**extra}
+            path=base/(entry+'-cfg.json');path.write_text(json.dumps(cfg))
+            return subprocess.run([sys.executable,'-B','-c',JP96_CHILD,str(path)],capture_output=True,text=True,timeout=120)
+        def launches():
+            return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+        blocked=run('mirror','2026-12-07T18:10:00+08:00')
+        self.assertNotEqual(blocked.returncode,0);self.assertIn('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED',blocked.stderr)
+        crashed=run('resolve',crash=True)
+        self.assertEqual(crashed.returncode,137,crashed.stderr)
+        self.assertFalse((self.batch/self.mirror.ABANDON_RECORD).exists())
+        self.assertEqual(len(list(self.batch.glob('.resolution-*'))),1)  # stale temp is inert
+        blocked=run('weekly','2026-12-07T18:20:00+08:00')
+        self.assertNotEqual(blocked.returncode,0);self.assertIn('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED',blocked.stderr)
+        resumed=run('resolve')
+        self.assertEqual(resumed.returncode,0,resumed.stderr);self.assertEqual(json.loads(resumed.stdout)['status'],'ABANDON')
+        self.assertEqual(launches(),[])
+        for entry,now in (('mirror','2026-12-07T18:40:00+08:00'),('weekly','2026-12-07T18:50:00+08:00'),
+                          ('mirror','2026-12-07T19:10:00+08:00'),('weekly','2026-12-07T19:20:00+08:00')):
+            with self.subTest(entry=entry,now=now):
+                done=run(entry,now);self.assertEqual(done.returncode,0,done.stderr)
+        again=run('resolve');self.assertEqual(json.loads(again.stdout)['status'],'ALREADY_ABANDONED')
+        sent=launches()
+        self.assertEqual([row['entry'] for row in sent],['mirror','weekly'])  # restarts send nothing again
+        files=[name for row in sent for name in row['files']]
+        self.assertEqual(len(files),len(set(files)));self.assertFalse(set(files)&set(self.originals))
+        self.assertIn('twse/T86-20261207.json',sent[0]['files'])
+        self.assertIn('twse/MI_INDEX-20261207.json',sent[1]['files'])
+        self.assertIn('weekly/2026-12-07/through-2026-12-07.json',sent[1]['files'])
+        self.assertFalse(set(self.mirror.pending_uploads(self.root)['pending'])&set(self.originals))
+        self.assertEqual(self.mirror.pending_uploads(self.root)['pending'],{})
+        self.assertEqual((self.batch/'manifest.json').read_bytes(),self.raw_manifest)
+        self.assertEqual((self.batch/'upload-intent.json').read_bytes(),self.raw_intent)
+        self.assertEqual({rel:(self.root/'data-cache'/rel).read_bytes() for rel in self.originals},self.originals)
 
 if __name__=='__main__':unittest.main()
