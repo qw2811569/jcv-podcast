@@ -618,6 +618,26 @@ class MirrorDriveApiTest(unittest.TestCase):
         intent = json.loads((batch / 'upload-intent.json').read_text())
         self.assertEqual((intent['attempt_count'], intent['counted_attempts']), (2, 1))
 
+    def test_rejected_write_after_a_reused_file_is_still_not_written_and_retried(self):
+        root = self.state(self.FILES)
+        batch = root / 'batches/20261208T090000000000+0800'
+        batch.mkdir(parents=True)
+        # Both folders exist; the first manifest row (the PDF) is already there with the same bytes.
+        self.fake.add('2026-12-08', self.fake.add('twse', ROOT_ID, FOLDER), FOLDER)
+        mops = self.fake.add('2026-12-08', self.fake.add('mops', ROOT_ID, FOLDER), FOLDER)
+        self.fake.add('3711-E001.pdf', mops, 'application/pdf', self.FILES['mops/2026-12-08/3711-E001.pdf'])
+        self.fake.reject_put = 403
+        with self.env():
+            value = self.mirror.upload(root, batch, self.paths)
+            self.assertEqual(value, {'status': 'RETRYABLE', 'reason': 'API_NOT_WRITTEN', 'error': 'UPLOAD_REJECTED'})
+            [kept] = batch.glob('upload-attempt-*/upload-receipt.not-written.json')
+            stopped = json.loads(kept.read_text())
+            self.assertEqual(([row['operation'] for row in stopped['files']], stopped['created']), (['REUSED'], []))
+            self.fake.reject_put = None
+            resumed = self.mirror.resume_scheduled_upload(root, self.paths)
+        self.assertDone(root, batch, resumed['upload'], self.FILES)
+        self.assertEqual([row['operation'] for row in resumed['upload']['files']], ['REUSED', 'CREATED'])
+
     def test_unknown_write_escalates_and_is_never_resent(self):
         root = self.state({'twse/a.json': b'{"drop":1}'})
         batch = root / 'batches/20261208T091000000000+0800'

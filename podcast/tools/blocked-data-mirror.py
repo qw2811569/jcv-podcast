@@ -1161,8 +1161,11 @@ def not_written_receipt(receipt):
         value = json.loads(receipt.read_bytes())
     except ValueError:
         return False
+    files = value.get('files') if isinstance(value, dict) else None
+    # Rows already verified before the stop can only be REUSED ones (no write); anything created means not NOT_WRITTEN.
     if (isinstance(value, dict) and value.get('status') == 'STOPPED' and value.get('write_state') == 'NOT_WRITTEN'
-            and value.get('files') == [] and value.get('created') == [] and value.get('unknown_write') is None):
+            and isinstance(files, list) and all(isinstance(row, dict) and row.get('operation') == 'REUSED' for row in files)
+            and value.get('created') == [] and value.get('unknown_write') is None):
         return value
     return False
 
