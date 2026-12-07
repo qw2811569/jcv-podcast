@@ -20,6 +20,7 @@ FILES = (
     'podcast/tools/lib/friday-release-route.mjs', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
+    'podcast/tools/drive-batch-receipt.py', 'podcast/tools/drive-batch-plan.mjs', 'podcast/tools/drive-batch-receipt-ssh.py',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *('podcast/'+name for name in ('editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md')),
     *('podcast/method/'+name for name in ('app-card-rules.md','app-writing-rules.md','delivery-contract.md')),

@@ -46,6 +46,7 @@ const requiredFast = [
   'python3 podcast/tools/discover-drive-deliveries.test.py',
   'python3 podcast/tools/drive-cycle.test.py',
   'python3 podcast/tools/drive-batch-receipt.test.py',
+  'python3 podcast/tools/drive-batch-receipt-ssh.test.py',
   'python3 podcast/tools/install-drive-feed.test.py',
   "python3 -m unittest discover -s scripts/ci -p 'test_*.py'",
   'podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs',
