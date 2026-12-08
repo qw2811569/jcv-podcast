@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""Isolated end-to-end tests for JP2-2 (W2-5 Part 1) mirror/weekly formalization."""
+import sys
+sys.dont_write_bytecode = True
+
+import datetime as dt
+import http.server
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import plistlib
+import subprocess
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+alert = load_module('mirror_telegram_alert', REPO / 'podcast/tools/lib/mirror_telegram_alert.py')
+mirror = load_module('blocked_data_mirror', REPO / 'podcast/tools/blocked-data-mirror.py')
+weekly = load_module('weekly_market_materials', REPO / 'podcast/tools/weekly-market-materials.py')
+weekly_tests = load_module('dev_channel_weekly_test', REPO / 'podcast/tools/dev-channel-weekly.test.py')
+mac_deploy = load_module('mirror_weekly_macos', REPO / 'deploy/mirror_weekly_macos.py')
+prepare_mirror = load_module('prepare_blocked_data_mirror', REPO / 'deploy/prepare-blocked-data-mirror.py')
+prepare_weekly = load_module('prepare_weekly_market', REPO / 'deploy/prepare-weekly-market.py')
+
+FAKE_TOKEN = '999999:FIXTURE-FAKE-TOKEN-VALUE'
+FAKE_CHAT = '-1001234567890'
+
+
+class FakeTelegramServer:
+    """Loopback fake Telegram Bot API server for isolated alert testing."""
+
+    def __init__(self):
+        self.requests = []
+        self.status = 200
+        self.body = {'ok': True, 'result': {'message_id': 1}}
+        parent = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers.get('Content-Length', '0'))
+                raw = self.rfile.read(length)
+                parent.requests.append({
+                    'path': self.path,
+                    'payload': json.loads(raw.decode('utf-8')) if raw else None,
+                })
+                encoded = json.dumps(parent.body).encode('utf-8')
+                self.send_response(parent.status)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(encoded)))
+                self.end_headers()
+                self.wfile.write(encoded)
+
+            def log_message(self, format, *args):
+                pass
+
+        self._server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        self.base_url = f'http://127.0.0.1:{self._server.server_port}'
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+        self._thread.start()
+
+    def close(self):
+        self._server.shutdown()
+        self._server.server_close()
+
+
+class TelegramAlertTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.env_file = self.root / 'portfolio-runtime.env'
+        self.env_file.write_text(
+            f'export TELEGRAM_BOT_TOKEN="{FAKE_TOKEN}"\n'
+            f"TELEGRAM_CHAT_ID='{FAKE_CHAT}'\n",
+            encoding='utf-8',
+        )
+        os.chmod(self.env_file, 0o600)
+        self.server = FakeTelegramServer()
+        self.addCleanup(self.server.close)
+        self.env = {
+            'PODCAST_ENV_FILE': str(self.env_file),
+            'TELEGRAM_API_BASE': self.server.base_url,
+        }
+
+    def test_send_dedup_resend_error_retry_and_no_secret_leak(self):
+        t0 = dt.datetime(2026, 12, 8, 18, 20, tzinfo=mirror.TAIPEI)
+        first = alert.notify_failure(
+            self.root,
+            job='blocked-data-mirror',
+            stage='upload',
+            reason='TOKEN_REFRESH_REJECTED',
+            detail=f'leaked={FAKE_TOKEN}',
+            env=self.env,
+            now=t0,
+        )
+        self.assertEqual(first['action'], 'notified')
+        self.assertEqual(len(self.server.requests), 1)
+        req = self.server.requests[0]
+        self.assertEqual(req['path'], f'/bot{FAKE_TOKEN}/sendMessage')
+        self.assertEqual(req['payload']['chat_id'], FAKE_CHAT)
+        self.assertIn('blocked-data-mirror', req['payload']['text'])
+        self.assertNotIn(FAKE_TOKEN, req['payload']['text'])
+
+        # Within 1 hour: deduplicated
+        dup = alert.notify_failure(
+            self.root,
+            job='blocked-data-mirror',
+            stage='upload',
+            reason='TOKEN_REFRESH_REJECTED',
+            env=self.env,
+            now=t0 + dt.timedelta(minutes=59),
+        )
+        self.assertEqual(dup['action'], 'deduped')
+        self.assertEqual(len(self.server.requests), 1)
+
+        # Different error code: not deduplicated
+        other = alert.notify_failure(
+            self.root,
+            job='blocked-data-mirror',
+            stage='upload',
+            reason='DRIVE_READ_FAILED',
+            env=self.env,
+            now=t0 + dt.timedelta(minutes=10),
+        )
+        self.assertEqual(other['action'], 'notified')
+        self.assertEqual(len(self.server.requests), 2)
+
+        # After 1 hour: resends
+        resend = alert.notify_failure(
+            self.root,
+            job='blocked-data-mirror',
+            stage='upload',
+            reason='TOKEN_REFRESH_REJECTED',
+            env=self.env,
+            now=t0 + dt.timedelta(minutes=60),
+        )
+        self.assertEqual(resend['action'], 'notified')
+        self.assertEqual(len(self.server.requests), 3)
+
+        # Failure does not mark sent and retries immediately on next call
+        self.server.status = 500
+        self.server.body = {'ok': False, 'description': 'internal error'}
+        stderr = io.StringIO()
+        with patch('sys.stderr', stderr):
+            failed = alert.notify_failure(
+                self.root,
+                job='weekly-market',
+                stage='collect',
+                reason='CALENDAR_UNAVAILABLE',
+                env=self.env,
+                now=t0,
+            )
+        self.assertEqual((failed['action'], failed['error']), ('send_failed', 'HTTP_500_OK_false'))
+        self.assertNotIn(FAKE_TOKEN, stderr.getvalue())
+
+        self.server.status = 200
+        self.server.body = {'ok': True}
+        retried = alert.notify_failure(
+            self.root,
+            job='weekly-market',
+            stage='collect',
+            reason='CALENDAR_UNAVAILABLE',
+            env=self.env,
+            now=t0 + dt.timedelta(minutes=1),
+        )
+        self.assertEqual(retried['action'], 'notified')
+
+        log_text = (self.root / 'state/ops-alert/log.jsonl').read_text(encoding='utf-8')
+        self.assertNotIn(FAKE_TOKEN, log_text)
+        for state_file in (self.root / 'state/ops-alert').glob('*.json'):
+            self.assertNotIn(FAKE_TOKEN, state_file.read_text(encoding='utf-8'))
+
+    def test_disabled_missing_credentials_and_invalid_api_base(self):
+        disabled = alert.notify_failure(
+            self.root,
+            job='weekly-market',
+            stage='collect',
+            reason='ERR',
+            env={**self.env, 'PODCAST_DISABLE_TELEGRAM_ALERT': '1'},
+        )
+        self.assertEqual(disabled['action'], 'disabled')
+
+        stderr = io.StringIO()
+        with patch('sys.stderr', stderr):
+            missing = alert.notify_failure(
+                self.root,
+                job='weekly-market',
+                stage='collect',
+                reason='ERR',
+                env={'PODCAST_ENV_FILE': str(self.root / 'missing.env'), 'TELEGRAM_API_BASE': self.server.base_url},
+            )
+        self.assertEqual(missing['action'], 'credentials_missing')
+
+        for bad_base in ('https://evil.example.com', 'http://127.0.0.1:8080/extra', 'https://api.telegram.org:8443'):
+            with patch('sys.stderr', io.StringIO()):
+                bad = alert.notify_failure(
+                    self.root,
+                    job='weekly-market',
+                    stage='collect',
+                    reason='ERR',
+                    env={'PODCAST_ENV_FILE': str(self.env_file), 'TELEGRAM_API_BASE': bad_base},
+                )
+            self.assertEqual((bad['action'], bad['error']), ('send_failed', 'INVALID_API_BASE'))
+        self.assertEqual(len(self.server.requests), 0)
+
+
+class MirrorWeeklyCliTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.env_file = self.base / 'portfolio-runtime.env'
+        self.env_file.write_text(f'TELEGRAM_BOT_TOKEN={FAKE_TOKEN}\nTELEGRAM_CHAT_ID={FAKE_CHAT}\n', encoding='utf-8')
+        os.chmod(self.env_file, 0o600)
+        self.tracking = self.base / 'formal/docs/podcast/tracking-universe.md'
+        self.tracking.parent.mkdir(parents=True)
+        self.tracking.write_text('| 2330 | 台積電 |\n', encoding='utf-8')
+        self.server = FakeTelegramServer()
+        self.addCleanup(self.server.close)
+        self.env = {
+            'PODCAST_ENV_FILE': str(self.env_file),
+            'PODCAST_TRACKING_FILE': str(self.tracking),
+            'TELEGRAM_API_BASE': self.server.base_url,
+        }
+        self.deny_net = patch('urllib.request.urlopen', side_effect=AssertionError('UNEXPECTED_EXTERNAL_NET'))
+
+    def _make_feed_runs(self, root, day='2026-12-08'):
+        feed = root / 'feed-runs'
+        content = root / 'content'
+        run = feed / '2026-12-04-fri-1/20261204T073502692522Z'
+        run.mkdir(parents=True)
+        # Keep helper minimal by patching refresh_feed_content when running mirror CLI tests.
+        return feed, content
+
+    def test_mirror_cli_without_workspace_root_alerts_on_failures_and_never_wakes(self):
+        root = self.base / 'mirror-state'
+        feed, content = self._make_feed_runs(self.base)
+        clock_box = {'now': dt.datetime(2026, 12, 8, 18, 10, tzinfo=mirror.TAIPEI)}
+
+        class FakeTransport:
+            def fetch(self, url, form=None):
+                stamp = clock_box['now'].isoformat()
+                if url == mirror.CALENDAR:
+                    return b'{}', {'source_endpoint': url, 'fetched_at': stamp, 'http_status': 200, 'error': None}
+                return b'[]', {'source_endpoint': url, 'fetched_at': stamp, 'http_status': 200, 'error': None}
+
+        def fake_helper(mode, file, arg):
+            if mode == 'calendar':
+                return {'is_trading_day': False}
+            if mode == 'tracking':
+                self.assertEqual(Path(file), self.tracking)
+                return [{'stock_id': '2330'}]
+            return []
+
+        def fake_uploader_done(cmd, **kwargs):
+            batch = Path(cmd[5]).parent
+            manifest = mirror.load_state(batch / 'manifest.json')
+            rows = [{**r, 'mime_type': r['mime'], 'readback_sha256': r['sha256'], 'file_id': 'f', 'parent_id': 'p'}
+                    for r in manifest['files']]
+            mirror.save(batch / 'upload-receipt.json', {'status': 'DONE', 'files': rows})
+            return subprocess.CompletedProcess(cmd, 0)
+
+        class FixedClock(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                cur = clock_box['now']
+                return cur.astimezone(tz) if tz else cur.replace(tzinfo=None)
+
+        argv = [
+            'blocked-data-mirror.py', '--root', str(root),
+            '--content-root', str(content), '--feed-runs-root', str(feed), '--upload',
+        ]
+        # 1) Normal success without PODCAST_WORKSPACE_ROOT: 0 alerts, no session-coordination.md
+        with patch.dict(os.environ, self.env, clear=True), \
+                patch.object(mirror, 'workspace_paths', side_effect=AssertionError('NO_WORKSPACE_ROOT')), \
+                patch.object(mirror, 'require_development_host'), \
+                patch.object(mirror, 'require_upload_cutover'), \
+                patch.object(mirror, 'refresh_feed_content', side_effect=ValueError('LATEST_FEED_SNAPSHOT_MISSING')), \
+                patch.object(mirror, 'helper', side_effect=fake_helper), \
+                patch.object(mirror.market, 'Transport', FakeTransport), \
+                patch.object(mirror.dt, 'datetime', FixedClock), \
+                patch('subprocess.run', side_effect=fake_uploader_done), \
+                patch('sys.argv', argv), patch('sys.stdout', new=io.StringIO()):
+            mirror.main()
+        self.assertEqual(len(self.server.requests), 0)
+        self.assertFalse((root / 'logs/session-coordination.md').exists())
+
+        # 2) Upload RETRYABLE (TOKEN_REFRESH_REJECTED): sends 1 alert, 2nd slot dedupes
+        def fake_uploader_retryable(cmd, **kwargs):
+            batch = Path(cmd[5]).parent
+            mirror.save(batch / 'upload-receipt.json', {
+                'status': 'STOPPED', 'write_state': 'NOT_WRITTEN',
+                'error': 'TOKEN_REFRESH_REJECTED', 'files': [], 'created': [], 'unknown_write': None,
+            })
+            return subprocess.CompletedProcess(cmd, mirror.UPLOADER_EXIT_NOT_WRITTEN)
+
+        (root / 'data-cache/twse/T86-20261208.json').parent.mkdir(parents=True, exist_ok=True)
+        (root / 'data-cache/twse/T86-20261208.json').write_bytes(b'{"t86":1}')
+        for idx in range(2):
+            clock_box['now'] = clock_box['now'] + dt.timedelta(minutes=5 * (idx + 1))
+            with patch.dict(os.environ, self.env, clear=True), \
+                    patch.object(mirror, 'workspace_paths', side_effect=AssertionError('NO_WORKSPACE_ROOT')), \
+                    patch.object(mirror, 'require_development_host'), \
+                    patch.object(mirror, 'require_upload_cutover'), \
+                    patch.object(mirror, 'refresh_feed_content', side_effect=ValueError('LATEST_FEED_SNAPSHOT_MISSING')), \
+                    patch.object(mirror, 'helper', side_effect=fake_helper), \
+                    patch.object(mirror.market, 'Transport', FakeTransport), \
+                    patch.object(mirror.dt, 'datetime', FixedClock), \
+                    patch('subprocess.run', side_effect=fake_uploader_retryable), \
+                    patch('sys.argv', argv), patch('sys.stdout', new=io.StringIO()), patch('sys.stderr', new=io.StringIO()):
+                mirror.main()
+        self.assertEqual(len(self.server.requests), 1)
+        self.assertIn('TOKEN_REFRESH_REJECTED', self.server.requests[0]['payload']['text'])
+
+        # 3) Fatal error (UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED) alerts and raises
+        batch = sorted((root / 'batches').iterdir())[-1]
+        mirror.save(batch / 'upload-intent.json', {'status': 'UNKNOWN_REVIEW_REQUIRED', 'manifest_sha256': '0' * 64})
+        clock_box['now'] = clock_box['now'] + dt.timedelta(minutes=5)
+        with patch.dict(os.environ, self.env, clear=True), \
+                patch.object(mirror, 'require_development_host'), \
+                patch.object(mirror, 'require_upload_cutover'), \
+                patch.object(mirror.dt, 'datetime', FixedClock), \
+                patch('sys.argv', argv):
+            with self.assertRaisesRegex(ValueError, 'UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED'):
+                mirror.main()
+        self.assertEqual(len(self.server.requests), 2)
+        self.assertIn('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED', self.server.requests[1]['payload']['text'])
+
+    def test_mirror_cli_final_failure_gap_triggers_alert(self):
+        root = self.base / 'mirror-final-gap'
+        feed, content = self._make_feed_runs(self.base)
+        now = dt.datetime(2026, 12, 8, 20, 40, tzinfo=mirror.TAIPEI)
+
+        class FixedClock(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+        def fake_collect(*args, **kwargs):
+            return {
+                'data_date': '2026-12-08', 'records': [],
+                'gaps': [{'source': 'T86', 'error': 'HTTP_503', 'status': 'final_failure'}],
+                'margin': {'records': [], 'gaps': []},
+            }
+
+        argv = ['blocked-data-mirror.py', '--root', str(root), '--content-root', str(content), '--feed-runs-root', str(feed)]
+        with patch.dict(os.environ, self.env, clear=True), \
+                patch.object(mirror, 'workspace_paths', side_effect=AssertionError('NO_WORKSPACE_ROOT')), \
+                patch.object(mirror, 'require_development_host'), \
+                patch.object(mirror, 'refresh_feed_content', side_effect=ValueError('LATEST_FEED_SNAPSHOT_MISSING')), \
+                patch.object(mirror, 'collect', side_effect=fake_collect), \
+                patch.object(mirror.dt, 'datetime', FixedClock), \
+                patch('sys.argv', argv), patch('sys.stdout', new=io.StringIO()):
+            mirror.main()
+        self.assertEqual(len(self.server.requests), 1)
+        self.assertIn('FINAL_FAILURE', self.server.requests[0]['payload']['text'])
+
+    def test_weekly_cli_without_workspace_root_and_cutoff_alert_rules(self):
+        root = self.base / 'weekly-state'
+        day = '2026-11-02'
+
+        class FailTransport:
+            def fetch(self, url, form=None):
+                return b'Access Denied', {'source_endpoint': url, 'fetched_at': weekly.market.timestamp(), 'error': 'Access Denied'}
+
+        def run_weekly(now_iso):
+            clock = dt.datetime.fromisoformat(now_iso)
+            class FixedClock(dt.datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return clock.astimezone(tz) if tz else clock.replace(tzinfo=None)
+            with patch.dict(os.environ, self.env, clear=True), \
+                    patch.object(weekly.mirror, 'workspace_paths', side_effect=AssertionError('NO_WORKSPACE_ROOT')), \
+                    patch.object(weekly.mirror, 'require_development_host'), \
+                    patch.object(weekly.market, 'Transport', FailTransport), \
+                    patch.object(weekly.dt, 'datetime', FixedClock), \
+                    patch('sys.argv', ['weekly-market-materials.py', '--root', str(root), '--date', day]), \
+                    patch('sys.stdout', new=io.StringIO()):
+                return weekly.main()
+
+        # Pre-cutoff 18:20 incomplete trading day -> exit 2, no alert yet
+        self.assertEqual(run_weekly('2026-11-02T18:20:00+08:00'), 2)
+        self.assertEqual(len(self.server.requests), 0)
+
+        # At cutoff 20:50 incomplete trading day -> exit 2 and sends 1 alert
+        self.assertEqual(run_weekly('2026-11-02T20:50:00+08:00'), 2)
+        self.assertEqual(len(self.server.requests), 1)
+        self.assertIn('weekly-market', self.server.requests[0]['payload']['text'])
+        self.assertIn('INCOMPLETE_TRADING_DAYS', self.server.requests[0]['payload']['text'])
+
+        # Success without PODCAST_WORKSPACE_ROOT -> exit 0, no new alert
+        good = weekly_tests.FixtureTransport({day: weekly_tests.pair(day, [('2330', '10', '100', '-100')])})
+        root_ok = self.base / 'weekly-ok'
+        clock = dt.datetime.fromisoformat('2026-11-02T18:20:00+08:00')
+        class FixedOk(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return clock.astimezone(tz) if tz else clock.replace(tzinfo=None)
+        with patch.dict(os.environ, self.env, clear=True), \
+                patch.object(weekly.mirror, 'workspace_paths', side_effect=AssertionError('NO_WORKSPACE_ROOT')), \
+                patch.object(weekly.mirror, 'require_development_host'), \
+                patch.object(weekly.market, 'Transport', lambda: good), \
+                patch.object(weekly.dt, 'datetime', FixedOk), \
+                patch('sys.argv', ['weekly-market-materials.py', '--root', str(root_ok), '--date', day]), \
+                patch('sys.stdout', new=io.StringIO()):
+            self.assertEqual(weekly.main(), 0)
+        self.assertEqual(len(self.server.requests), 1)
+
+        # Upload RETRYABLE + SHARED_GATE_BLOCKED alert on weekly-market
+        clock_upload = dt.datetime.fromisoformat('2026-11-02T18:25:00+08:00')
+        class FixedUpload(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return clock_upload.astimezone(tz) if tz else clock_upload.replace(tzinfo=None)
+
+        def fake_weekly_retryable(cmd, **kwargs):
+            batch = Path(cmd[5]).parent
+            weekly.mirror.save(batch / 'upload-receipt.json', {
+                'status': 'STOPPED', 'write_state': 'NOT_WRITTEN',
+                'error': 'TOKEN_REFRESH_REJECTED', 'files': [], 'created': [], 'unknown_write': None,
+            })
+            return subprocess.CompletedProcess(cmd, weekly.mirror.UPLOADER_EXIT_NOT_WRITTEN)
+
+        with patch.dict(os.environ, self.env, clear=True), \
+                patch.object(weekly.mirror, 'workspace_paths', side_effect=AssertionError('NO_WORKSPACE_ROOT')), \
+                patch.object(weekly.mirror, 'require_development_host'), \
+                patch.object(weekly.mirror, 'require_upload_cutover'), \
+                patch.object(weekly.market, 'Transport', lambda: good), \
+                patch.object(weekly.dt, 'datetime', FixedUpload), \
+                patch('subprocess.run', side_effect=fake_weekly_retryable), \
+                patch('sys.argv', ['weekly-market-materials.py', '--root', str(root_ok), '--date', day, '--upload']), \
+                patch('sys.stdout', new=io.StringIO()), patch('sys.stderr', new=io.StringIO()):
+            self.assertEqual(weekly.main(), 0)
+        self.assertEqual(len(self.server.requests), 2)
+        self.assertIn('TOKEN_REFRESH_REJECTED', self.server.requests[1]['payload']['text'])
+
+        with patch.dict(os.environ, self.env, clear=True), \
+                patch.object(weekly.mirror, 'require_development_host'), \
+                patch.object(weekly.mirror, 'require_upload_cutover'), \
+                patch.object(weekly.mirror, 'check_prior_batches', side_effect=ValueError('SHARED_GATE_BLOCKED')), \
+                patch.object(weekly.dt, 'datetime', FixedUpload), \
+                patch('sys.argv', ['weekly-market-materials.py', '--root', str(root_ok), '--date', day, '--upload']):
+            with self.assertRaisesRegex(ValueError, 'SHARED_GATE_BLOCKED'):
+                weekly.main()
+        self.assertEqual(len(self.server.requests), 3)
+        self.assertIn('SHARED_GATE_BLOCKED', self.server.requests[2]['payload']['text'])
+
+
+class MacDeployDryRunTests(unittest.TestCase):
+    def test_macos_prepare_dry_run_for_both_jobs_and_dev_app_guards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / 'repo'
+            for rel in dict.fromkeys((*prepare_mirror.FILES, *prepare_weekly.FILES, *mac_deploy.MAC_FILES)):
+                dst = repo / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes((REPO / rel).read_bytes())
+
+            def git(*args):
+                return subprocess.check_output(['git', '-C', str(repo), *args], stderr=subprocess.DEVNULL)
+
+            git('init', '-q')
+            git('add', '.')
+            git('-c', 'user.name=fixture', '-c', 'user.email=fixture@invalid', 'commit', '-qm', 'fixture')
+            sha = git('rev-parse', 'HEAD').decode().strip()
+
+            fake_home = base / 'machome'
+            fake_home.mkdir()
+            env_iso = {
+                'PATH': os.environ['PATH'],
+                'HOME': str(fake_home),
+            }
+
+            mirror_out = subprocess.run(
+                [sys.executable, '-B', str(REPO / 'deploy/prepare-blocked-data-mirror.py'),
+                 '--platform', 'macos', '--dry-run', '--repository', str(repo), '--commit', sha],
+                env=env_iso, capture_output=True, text=True, check=True,
+            )
+            mirror_plist = plistlib.loads(mirror_out.stdout.encode('utf-8'))
+            mirror_env = mirror_plist['EnvironmentVariables']
+            self.assertNotIn('PODCAST_WORKSPACE_ROOT', mirror_env)
+            self.assertEqual(mirror_env['PODCAST_TRACKING_FILE'], str(mac_deploy.DEFAULT_MAC_TRACKING_FILE))
+            self.assertEqual(mirror_env['PODCAST_ENV_FILE'], str(fake_home / mac_deploy.DEFAULT_MAC_ENV_REL))
+            self.assertTrue(mirror_env['PATH'].startswith(str(mac_deploy.DEFAULT_MAC_NODE_BIN) + ':'))
+            self.assertNotIn('app/test', mirror_out.stdout)
+            self.assertNotIn('.nvm', mirror_out.stdout)
+            self.assertNotIn('session-coordination', mirror_out.stdout)
+
+            weekly_out = subprocess.run(
+                [sys.executable, '-B', str(REPO / 'deploy/prepare-weekly-market.py'),
+                 '--platform', 'macos', '--dry-run', '--repository', str(repo), '--commit', sha],
+                env=env_iso, capture_output=True, text=True, check=True,
+            )
+            weekly_plist = plistlib.loads(weekly_out.stdout.encode('utf-8'))
+            weekly_env = weekly_plist['EnvironmentVariables']
+            self.assertNotIn('PODCAST_WORKSPACE_ROOT', weekly_env)
+            self.assertNotIn('PODCAST_TRACKING_FILE', weekly_env)
+            self.assertEqual(weekly_env['PODCAST_ENV_FILE'], str(fake_home / mac_deploy.DEFAULT_MAC_ENV_REL))
+            self.assertTrue(weekly_env['PATH'].startswith(str(mac_deploy.DEFAULT_MAC_NODE_BIN) + ':'))
+            self.assertNotIn('app/test', weekly_out.stdout)
+            self.assertNotIn('.nvm', weekly_out.stdout)
+            self.assertNotIn('session-coordination', weekly_out.stdout)
+
+            # Guard rejects ~/app/test and symlinks pointing into ~/app/
+            with self.assertRaisesRegex(ValueError, 'MAC_PATH_MUST_BE_OUTSIDE_DEV_APP_TREE'):
+                mac_deploy.check_outside_dev_app(fake_home / 'app/test/.env.local', fake_home)
+            with self.assertRaisesRegex(ValueError, 'MAC_PATH_MUST_BE_OUTSIDE_DEV_APP_TREE'):
+                mac_deploy.check_outside_dev_app(Path('/Volumes/JCV-Projects/app/portfolio-dashboard/docs/podcast/tracking-universe.md'), fake_home)
+            (fake_home / 'app/test').mkdir(parents=True)
+            (fake_home / 'app/test/tracking-universe.md').write_text('dev')
+            symlink = base / 'tricky-link.md'
+            symlink.symlink_to(fake_home / 'app/test/tracking-universe.md')
+            with self.assertRaisesRegex(ValueError, 'MAC_PATH_MUST_BE_OUTSIDE_DEV_APP_TREE'):
+                mac_deploy.check_outside_dev_app(symlink, fake_home)
+
+
+if __name__ == '__main__':
+    unittest.main()

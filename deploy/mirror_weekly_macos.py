@@ -17,7 +17,13 @@ CUTOVER = 'podcast/tools/lib/mirror_cutover.py'
 MAC_FILES = (JP90_WRAPPER, ENTRY, CUTOVER, 'podcast/tools/drive-cycle.py',
              'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/feed-status.py',
              'podcast/tools/lib/drive-session/readonly-apps-client.py', 'podcast/tools/lib/workspace_roots.py')
-ENV_KEYS = ('HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS')
+DEFAULT_MAC_NODE_BIN = Path('/Volumes/JCV-Projects/runtime/_toolchains/node-v24.13.1/bin')
+DEFAULT_MAC_ENV_REL = Path('.config/jcv/portfolio-dashboard/portfolio-runtime.env')
+DEFAULT_MAC_TRACKING_FILE = Path('/Volumes/JCV-Projects/runtime/jcv-podcast/.tmp/runtime-dependencies/workspace/docs/podcast/tracking-universe.md')
+JOB_ENV_KEYS = {
+    'blocked-data-mirror': ('HOME', 'TZ', 'PATH', 'PODCAST_TRACKING_FILE', 'PODCAST_ENV_FILE', 'NODE_OPTIONS'),
+    'weekly-market': ('HOME', 'TZ', 'PATH', 'PODCAST_ENV_FILE', 'NODE_OPTIONS'),
+}
 
 
 def schedule(job):
@@ -32,14 +38,27 @@ def safe(path):
     return path
 
 
-def agent(job, root, sums, blobs, home, python, path, workspace, env_file, feed_runs, content):
+def check_outside_dev_app(path, home):
+    if not path.is_absolute() or '..' in path.parts:
+        raise ValueError('ABSOLUTE_MAC_RUNTIME_PATHS_REQUIRED')
+    raw_forbidden = (home / 'app', Path('/Volumes/JCV-Projects/app'))
+    forbidden = tuple(dict.fromkeys((*raw_forbidden, *(Path(os.path.realpath(p)) for p in raw_forbidden))))
+    for candidate in (path, Path(os.path.realpath(path))):
+        for dev_root in forbidden:
+            if candidate == dev_root or candidate.is_relative_to(dev_root):
+                raise ValueError('MAC_PATH_MUST_BE_OUTSIDE_DEV_APP_TREE: ' + str(path))
+    return path
+
+
+def agent(job, root, sums, blobs, home, python, path, tracking_file, env_file, feed_runs, content):
     slots = schedule(job)
+    env_keys = JOB_ENV_KEYS[job]
     # Execute the exact committed JP-90 wrapper in a separate namespace without
     # running its CLI; reuse its verified-release and supervised process runner.
     base = {'__name__': 'jp90_shared_wrapper'}
     wrapper = (f'base = {base!r}\nexec({blobs[JP90_WRAPPER].decode()!r}, base)\n'
                f'globals().update({{k: v for k, v in base.items() if not k.startswith("__")}})\n'
-               f'base.update(SCHEDULE={slots!r}, MAX_SECONDS=5700, ENV_KEYS={ENV_KEYS!r})\n'
+               f'base.update(SCHEDULE={slots!r}, MAX_SECONDS=5700, ENV_KEYS={env_keys!r})\n'
                'MAX_SECONDS = base["MAX_SECONDS"]\nENV_KEYS = base["ENV_KEYS"]\n' + blobs[ENTRY].decode())
     state = home/'.local/state/jcv-podcast/blocked-data-mirror'
     tool = {'blocked-data-mirror': 'blocked-data-mirror.py', 'weekly-market': 'weekly-market-materials.py'}[job]
@@ -47,11 +66,21 @@ def agent(job, root, sums, blobs, home, python, path, workspace, env_file, feed_
     if job == 'blocked-data-mirror':
         args += ['--feed-runs-root', str(feed_runs), '--content-root', str(content)]
     label = 'jcv-podcast-'+job
+    env_values = {
+        'HOME': str(home),
+        'TZ': 'Asia/Taipei',
+        'PATH': path,
+        'PODCAST_ENV_FILE': str(env_file),
+        'NODE_OPTIONS': '--max-old-space-size=3072',
+    }
+    if job == 'blocked-data-mirror':
+        env_values['PODCAST_TRACKING_FILE'] = str(tracking_file)
+    env_vars = {key: env_values[key] for key in env_keys}
+    env_vars['PYTHONDONTWRITEBYTECODE'] = '1'
     return plistlib.dumps({'Label': label,
         'ProgramArguments': [str(python), '-I', '-B', '-c', wrapper, str(root), sums, json.dumps(args)],
         'StartCalendarInterval': [{'Weekday': d+1, 'Hour': h, 'Minute': m} for d,h,m in slots],
-        'EnvironmentVariables': dict(zip(ENV_KEYS, (str(home), 'Asia/Taipei', path, str(workspace),
-                                                   str(env_file), '--max-old-space-size=3072')), PYTHONDONTWRITEBYTECODE='1'),
+        'EnvironmentVariables': env_vars,
         'Umask': 0o077,
         'StandardOutPath': str(state/'logs'/(job+'.stdout.log')),
         'StandardErrorPath': str(state/'logs'/(job+'.stderr.log'))}).decode()
@@ -80,7 +109,7 @@ def prepare_state(state, source, release_sha, cutover):
     safe(state); marker = safe(state/'cutover.json')
     safe(state/'logs')
     for name in ('blocked-data-mirror.stdout.log', 'blocked-data-mirror.stderr.log',
-                 'weekly-market.stdout.log', 'weekly-market.stderr.log', 'session-coordination.md'):
+                 'weekly-market.stdout.log', 'weekly-market.stderr.log'):
         safe(state/'logs'/name)
     for name in ('state', 'batches', 'data-cache', 'mirror.lock'):
         safe(state/name)
@@ -119,17 +148,23 @@ def prepare(job, files, a, home=None):
         raise ValueError('EXACT_COMMIT_REQUIRED')
     releases = safe(a.releases_root or home/f'.local/share/jcv-podcast/{job}/releases')
     units = safe(a.unit_output or home/'Library/LaunchAgents')
-    workspace = safe(a.workspace_root)
-    if not (workspace/'scripts/launch-codex.sh').is_file():
-        raise ValueError('WORKSPACE_LAUNCHER_MISSING')
     python = a.python
-    runtime_path = a.runtime_path or ':'.join(map(str, (home/'.nvm/versions/node/v24.13.1/bin', home/'.local/bin',
-                                                       '/opt/homebrew/bin','/usr/local/bin','/usr/bin','/bin','/usr/sbin','/sbin')))
-    env_file = a.env_file or home/'app/test/.env.local'
+    runtime_path = a.runtime_path or ':'.join((str(DEFAULT_MAC_NODE_BIN), '/opt/homebrew/bin', '/usr/local/bin',
+                                               '/usr/bin', '/bin', '/usr/sbin', '/sbin'))
+    env_file = check_outside_dev_app(a.env_file or (home / DEFAULT_MAC_ENV_REL), home)
+    if job == 'blocked-data-mirror':
+        tracking_file = getattr(a, 'tracking_file', None) or (
+            a.workspace_root / 'docs/podcast/tracking-universe.md'
+            if getattr(a, 'workspace_root', None) is not None
+            else DEFAULT_MAC_TRACKING_FILE
+        )
+        check_outside_dev_app(tracking_file, home)
+    else:
+        tracking_file = None
     feed_runs = getattr(a, 'feed_runs_root', None) or home/'.local/state/jcv-podcast/drive-feed/runs'
     content = getattr(a, 'content_root', None) or home/'.local/state/jcv-podcast/blocked-data-mirror/content'
     safe(feed_runs); safe(content)
-    if content.is_relative_to(workspace) or (content.exists() and not content.is_dir()):
+    if content.exists() and not content.is_dir():
         raise ValueError('MAC_CONTENT_MUST_BE_OUTSIDE_P1_WORKSPACE')
     if not all(p.is_absolute() for p in (python, env_file, *(Path(p) for p in runtime_path.split(':')))):
         raise ValueError('ABSOLUTE_MAC_RUNTIME_PATHS_REQUIRED')
@@ -150,7 +185,7 @@ def prepare(job, files, a, home=None):
     sums = ''.join(digest(raw)+'  '+rel+'\n' for rel,raw in sorted(blobs.items())).encode()
     blobs['SHA256SUMS'] = sums
     dest = safe(releases/sha)
-    plist = agent(job, dest, digest(sums), blobs, home, python, runtime_path, workspace, env_file, feed_runs, content)
+    plist = agent(job, dest, digest(sums), blobs, home, python, runtime_path, tracking_file, env_file, feed_runs, content)
     result = {'status': 'DRY_RUN' if a.dry_run else 'PREPARED_ONLY', 'activated': False,
               'release_sha': sha, 'source_root': str(dest), 'unit_output': str(units)}
     if a.dry_run:
@@ -159,8 +194,10 @@ def prepare(job, files, a, home=None):
         raise ValueError('MAC_INSTALL_REQUIRES_DARWIN')
     state = home/'.local/state/jcv-podcast/blocked-data-mirror'
     backup = Path('/Volumes/JCV-Projects/jcv-code-dev')
-    if any(p.is_relative_to(protected) for p in (state, dest, units, content) for protected in (workspace, backup)):
+    if any(p.is_relative_to(backup) for p in (state, dest, units, content)):
         raise ValueError('MAC_INSTALL_MUST_BE_OUTSIDE_P1_AND_BACKUP')
+    for p in (state, dest, units, content):
+        check_outside_dev_app(p, home)
     target = safe(units/('jcv-podcast-'+job+'.plist'))
     if target.exists():
         raise ValueError('EXISTING_LAUNCH_AGENT_STOP')
@@ -191,3 +228,4 @@ def add_args(parser):
     parser.add_argument('--python', type=Path, default=Path('/opt/homebrew/bin/python3'))
     parser.add_argument('--runtime-path')
     parser.add_argument('--env-file', type=Path)
+    parser.add_argument('--tracking-file', type=Path, help='Formal tracking-universe.md path (macOS blocked-data-mirror only)')

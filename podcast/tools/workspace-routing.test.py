@@ -114,17 +114,14 @@ catch (e) { console.log(e instanceof SyntaxError ? 'INVALID_JSON' : e.message) }
             cache = root/'data-cache';cache.mkdir()
             (cache/'new.json').write_text('{}')
             calls = []
-            coordination = root/'coordination.md'
             # HOME points at an empty folder: even a leaked real uploader would find no credentials.
-            with patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT':str(root/'missing'), 'HOME':str(root/'home')}), \
-                 patch('subprocess.run', side_effect=self.fake_uploader(calls)), \
-                 patch.object(mirror, 'workspace_paths', return_value={'launcher':root/'missing/scripts/launch-codex.sh',
-                                                                        'coordination':coordination,'tracking':root/'t.md'}):
+            with patch.dict(os.environ, {'HOME':str(root/'home')}, clear=True), \
+                 patch('subprocess.run', side_effect=self.fake_uploader(calls)):
                 self.assertEqual(mirror.upload(root,batch)['status'], 'DONE')
             self.assertEqual(len(calls), 1)
-            self.assertEqual(coordination.read_text().count('WAKE_APP'), 1)
+            self.assertFalse((root/'coordination.md').exists())
 
-    def test_upload_uses_configured_workspace_coordination_and_drive_api_uploader(self):
+    def test_upload_never_writes_session_coordination_wake_app(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             workspace = root/'workspace'
@@ -145,8 +142,18 @@ catch (e) { console.log(e instanceof SyntaxError ? 'INVALID_JSON' : e.message) }
                 self.assertEqual(mirror.upload(root/'mirror', batch), result)
             self.assertEqual(result['status'], 'DONE')
             self.assertEqual(len(calls), 1)
-            self.assertEqual(coordination.read_text().count('WAKE_APP'), 1)
-            self.assertTrue(coordination.read_text().startswith('existing fixture\n'))
+            self.assertEqual(coordination.read_text(), 'existing fixture\n')
+
+    def test_tracking_file_env_precedence_and_relative_rejection(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            explicit = root/'explicit.md'
+            env_tracking = root/'formal/tracking-universe.md'
+            self.assertEqual(mirror.resolve_tracking_file(explicit, env={'PODCAST_TRACKING_FILE': str(env_tracking)}), explicit)
+            with patch.object(mirror, 'workspace_paths', side_effect=AssertionError('NO_WORKSPACE_ROOT_NEEDED')):
+                self.assertEqual(mirror.resolve_tracking_file(None, env={'PODCAST_TRACKING_FILE': str(env_tracking)}), env_tracking)
+            with self.assertRaisesRegex(ValueError, 'PODCAST_INVALID_TRACKING_FILE'):
+                mirror.resolve_tracking_file(None, env={'PODCAST_TRACKING_FILE': 'relative/tracking.md'})
 
 if __name__ == '__main__':
     unittest.main()

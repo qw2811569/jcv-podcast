@@ -9,7 +9,8 @@ import re
 import subprocess
 import sys
 
-FILES = ('podcast/tools/lib/workspace_roots.py','podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
+FILES = ('podcast/tools/lib/workspace_roots.py','podcast/tools/lib/mirror_telegram_alert.py',
+         'podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
          'podcast/tools/lib/codex_refusal.py','podcast/tools/lib/drive_api_uploader.py',
          'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py',
          'podcast/tools/lib/research-mainline-strategy.mjs','podcast/tools/lib/editorial-intake.mjs',
@@ -24,8 +25,7 @@ def prepare(repository, commit, releases, unit_output, content_root, feed_runs_r
     content_root=content_root.resolve();feed_runs_root=feed_runs_root.resolve()
     spec=importlib.util.spec_from_file_location('mirror_prepare_source',repository/'podcast/tools/blocked-data-mirror.py')
     mirror=importlib.util.module_from_spec(spec);spec.loader.exec_module(mirror)
-    workspace=mirror.workspace_paths(repository/'podcast')['launcher'].parents[1]
-    if not (workspace/'scripts/launch-codex.sh').is_file():raise ValueError('WORKSPACE_LAUNCHER_MISSING')
+    workspace=mirror.workspace_paths(repository/'podcast')['workspace']
     if not re.fullmatch(r'[a-f0-9]{40}',commit):raise ValueError('EXACT_COMMIT_REQUIRED')
     def git(*args):return subprocess.check_output(['git','-C',str(repository),*args])
     if git('rev-parse',commit+'^{commit}').decode().strip()!=commit:raise ValueError('INVALID_COMMIT')
@@ -67,7 +67,6 @@ def main():
     p.add_argument('--unit-output',type=Path)
     a=p.parse_args()
     if a.platform=='macos':
-        if a.workspace_root is None:p.error('macOS requires --workspace-root')
         result=mac.prepare('blocked-data-mirror',FILES,a)
         if a.dry_run:print(result['plist'],end='');return
     else:

@@ -593,7 +593,7 @@ class MirrorDriveApiTest(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in attempts[0].iterdir()), ['uploader.stderr.log', 'uploader.stdout.log'])
         intent = json.loads((batch / 'upload-intent.json').read_text())
         self.assertEqual((intent['uploader'], intent['attempt_count'], intent['counted_attempts']), ('drive-api', 1, 1))
-        self.assertEqual(self.paths['coordination'].read_text().count('WAKE_APP'), 1)
+        self.assertFalse(self.paths['coordination'].exists())
 
     def test_bad_credentials_is_retryable_uncounted_then_next_slot_resumes_same_manifest(self):
         root = self.state(self.FILES)
@@ -729,11 +729,10 @@ class MirrorDriveApiTest(unittest.TestCase):
         git('init', '-q'); git('add', '.')
         git('-c', 'user.name=fixture', '-c', 'user.email=fixture@invalid', 'commit', '-qm', 'fixture')
         commit = git('rev-parse', 'HEAD').decode().strip()
-        workspace = base / 'workspace'
-        (workspace / 'scripts').mkdir(parents=True)
-        (workspace / 'scripts/launch-codex.sh').write_text('# fixture only')
+        tracking_file = base / 'tracking-universe.md'
+        tracking_file.write_text('# fixture\n')
         args = argparse.Namespace(commit=commit, repository=repo, releases_root=base / 'releases', unit_output=base / 'units',
-                                  workspace_root=workspace, python=Path(sys.executable), runtime_path='/usr/bin:/bin',
+                                  tracking_file=tracking_file, python=Path(sys.executable), runtime_path='/usr/bin:/bin',
                                   env_file=base / 'unused.env', feed_runs_root=base / 'runs', content_root=base / 'content',
                                   dry_run=False)
 
@@ -758,6 +757,9 @@ class MirrorDriveApiTest(unittest.TestCase):
             digest, rel = line.split('  ', 1)
             self.assertEqual(sha((release / rel).read_bytes()), digest, rel)
         plist = plistlib.loads((base / 'units/jcv-podcast-blocked-data-mirror.plist').read_bytes())
+        self.assertEqual(plist['EnvironmentVariables']['PODCAST_TRACKING_FILE'], str(tracking_file))
+        self.assertNotIn('PODCAST_WORKSPACE_ROOT', plist['EnvironmentVariables'])
+        self.assertTrue((release / 'podcast/tools/lib/mirror_telegram_alert.py').is_file())
         program = plist['ProgramArguments']
         self.assertEqual(program[-2], sha((release / 'SHA256SUMS').read_bytes()))
         wrapper = {'__name__': 'fixture'}

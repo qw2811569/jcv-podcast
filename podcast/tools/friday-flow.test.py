@@ -392,7 +392,7 @@ class MarginUpload(unittest.TestCase):
                 self.assertEqual(report['margin_upload']['status'],'NO_NEW_FILES')
             self.assertEqual(launch.call_count,1)
             self.assertFalse(mirror.load_state(root/'state/uploads.json')['pending'])
-            self.assertEqual((root/'coordination.md').read_text().count('WAKE_APP'),1)
+            self.assertFalse((root/'coordination.md').exists())
 
     def test_margin_upload_failure_is_named_and_preserves_intent_without_retry(self):
         for mode in ['exit','timeout','stopped','partial','bad-sha','bad-mime']:
@@ -479,7 +479,7 @@ class MarginUpload(unittest.TestCase):
                 again=root/'batches/again';again.mkdir()
                 self.assertEqual(mirror.upload_with_report(root,again,{},self.paths(root))['status'],'NO_NEW_FILES')
                 self.assertEqual(launch.call_count,1)
-            self.assertEqual((root/'coordination.md').read_text().count('WAKE_APP'),1)
+            self.assertFalse((root/'coordination.md').exists())
 
     def test_final_margin_failure_uploads_only_one_meta_per_market_once(self):
         for minute in [40,41]:
@@ -526,7 +526,8 @@ class MarginUpload(unittest.TestCase):
                 return self.launcher(Path(command[-1]).parent,'exit')(command,**kwargs)
             args=['mirror','--root',str(root),'--content-root',str(root/'content'),
                   '--feed-runs-root',str(root/'feed'),'--upload']
-            with patch.object(mirror.sys,'argv',args),patch.object(mirror.socket,'gethostname',return_value='jcv-code-dev'),\
+            with patch.object(mirror.sys,'argv',args),patch.object(mirror,'require_development_host'),\
+                 patch.object(mirror,'require_upload_cutover'),\
                  patch.object(mirror,'workspace_paths',return_value=self.paths(root)),\
                  patch.object(mirror,'refresh_feed_content',return_value={'content_root':root/'content','episode':'ep70'}),\
                  patch.object(mirror,'collect',side_effect=collect),patch.object(mirror.subprocess,'run',side_effect=launch):
@@ -539,7 +540,8 @@ class MarginUpload(unittest.TestCase):
                    'file_id':'fixture','parent_id':'fixture'} for r in manifest['files']]
             mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows})
             args=['mirror','--root',str(root),'--content-root',str(root/'content'),'--upload-batch',str(batch)]
-            with patch.object(mirror.sys,'argv',args),patch.object(mirror.socket,'gethostname',return_value='jcv-code-dev'),\
+            with patch.object(mirror.sys,'argv',args),patch.object(mirror,'require_development_host'),\
+                 patch.object(mirror,'require_upload_cutover'),\
                  patch.object(mirror,'workspace_paths',return_value=self.paths(root)),\
                  patch.object(mirror.subprocess,'run',side_effect=AssertionError('NO_REUPLOAD')),patch('sys.stdout',new=io.StringIO()):
                 mirror.main()

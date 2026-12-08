@@ -282,10 +282,11 @@ class WeeklyFixtures(unittest.TestCase):
             git('init','-q');git('add','.')
             git('-c','user.name=fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture')
             sha=git('rev-parse','HEAD').decode().strip()
-            workspace=root/'workspace';(workspace/'scripts').mkdir(parents=True);(workspace/'scripts/launch-codex.sh').write_text('# fixture')
+            workspace=root/'workspace'
             value=prepare.prepare(repo,sha,root/'pins',root/'units',workspace)
-            self.assertFalse(value['activated']);self.assertEqual(value['files'],17)
+            self.assertFalse(value['activated']);self.assertEqual(value['files'],18)
             self.assertTrue((root/'pins'/sha/'podcast/tools/lib/codex_refusal.py').is_file())
+            self.assertTrue((root/'pins'/sha/'podcast/tools/lib/mirror_telegram_alert.py').is_file())
             # JP-22: weekly-market runs the same mirror upload(), so its pin carries the Drive API uploader too.
             self.assertTrue((root/'pins'/sha/'podcast/tools/lib/drive_api_uploader.py').is_file())
             unit=root/'units/jcv-podcast-weekly-market.service'
@@ -335,7 +336,8 @@ class MacMigration(unittest.TestCase):
                 plist=plistlib.loads(mac.agent(job,dest,hashlib.sha256(sums).hexdigest(),blobs,dest,Path('/usr/bin/python3'),
                                               '/usr/bin',dest,dest/'unused',dest/'runs',dest/'content').encode())
                 self.assertEqual(plist['StartCalendarInterval'],[{'Weekday':d,'Hour':h,'Minute':m} for d in range(1,6) for h in hours for m in minutes])
-                self.assertEqual(set(plist['EnvironmentVariables']),set(mac.ENV_KEYS)|{'PYTHONDONTWRITEBYTECODE'})
+                self.assertEqual(set(plist['EnvironmentVariables']),set(mac.JOB_ENV_KEYS[job])|{'PYTHONDONTWRITEBYTECODE'})
+                self.assertNotIn('PODCAST_WORKSPACE_ROOT',plist['EnvironmentVariables'])
                 self.assertEqual(plist['EnvironmentVariables']['PYTHONDONTWRITEBYTECODE'],'1')
                 self.assertEqual(plist['Umask'],0o077);self.assertNotIn('RunAtLoad',plist)
                 program=plist['ProgramArguments'];self.assertEqual(program[1:4],['-I','-B','-c'])

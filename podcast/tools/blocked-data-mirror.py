@@ -26,6 +26,8 @@ spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-to
 market = importlib.util.module_from_spec(spec); spec.loader.exec_module(market)
 spec = importlib.util.spec_from_file_location('codex_refusal', Path(__file__).parent/'lib/codex_refusal.py')
 refusal = importlib.util.module_from_spec(spec); spec.loader.exec_module(refusal)
+spec = importlib.util.spec_from_file_location('mirror_telegram_alert', Path(__file__).parent/'lib/mirror_telegram_alert.py')
+telegram_alert = importlib.util.module_from_spec(spec); spec.loader.exec_module(telegram_alert)
 TAIPEI = market.TAIPEI
 # MI_INDEX and T86 keep their independent collection windows and final cutoffs.
 COLLECTION_WINDOWS = {'weekly': ((18, 20), (20, 50)), 'T86': ((18, 10), (20, 40))}
@@ -110,11 +112,36 @@ def workspace_paths(content_root):
     result = subprocess.run(['node','--input-type=module','-e',script,str(content_root)],
                             capture_output=True,text=True,timeout=30,check=True)
     workspace = Path(json.loads(result.stdout))
-    coordination = (Path.home()/'.local/state/jcv-podcast/blocked-data-mirror/logs/session-coordination.md'
-                    if platform.system() == 'Darwin' else workspace/'.tmp/session-coordination.md')
-    return {'launcher':workspace/'scripts/launch-codex.sh',
-            'coordination':coordination,
+    return {'workspace':workspace,
             'tracking':workspace/'docs/podcast/tracking-universe.md'}
+
+
+def resolve_tracking_file(tracking_file=None, content_root=None, *, env=None):
+    """Prefer explicit CLI/PODCAST_TRACKING_FILE over legacy PODCAST_WORKSPACE_ROOT."""
+    if tracking_file is not None:
+        return Path(tracking_file)
+    source_env = os.environ if env is None else env
+    raw = source_env.get('PODCAST_TRACKING_FILE')
+    if raw:
+        if not Path(raw).is_absolute():
+            raise ValueError('PODCAST_INVALID_TRACKING_FILE')
+        return Path(os.path.normpath(raw))
+    return workspace_paths(content_root or REPO/'podcast')['tracking']
+
+
+ALERT_CODE_RE = re.compile(r'^([A-Z][A-Z0-9_]{2,99})\b')
+
+
+def extract_error_code(error):
+    """Extract leading uppercase error token or exception class name for safe alert logs."""
+    match = ALERT_CODE_RE.match(str(error).strip())
+    return match.group(1) if match else type(error).__name__
+
+
+def alert_failure(root, stage, reason, detail='', *, job='blocked-data-mirror', dedup_key=None, now=None):
+    """Send a best-effort Telegram failure alert without raising."""
+    return telegram_alert.safe_notify_failure(
+        root, job=job, stage=stage, reason=reason, detail=detail, dedup_key=dedup_key, now=now)
 
 
 def save(path, data):
@@ -814,7 +841,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             return False
         return True
     content_root=content_root or REPO/'podcast'
-    tracking=tracking or workspace_paths(content_root)['tracking']
+    tracking=resolve_tracking_file(tracking, content_root)
     if episode_gap:
         ids={row['stock_id'] for row in helper('tracking',tracking,'')};sources=[str(tracking)];gaps.append(episode_gap)
     else:
@@ -1202,7 +1229,6 @@ def upload(root, batch, paths=None):
         if not p.is_relative_to((root/'data-cache').resolve()):raise ValueError('MANIFEST_PATH_ESCAPE')
         if digest(p.read_bytes())!=row['sha256']:raise ValueError('PENDING_BYTES_CHANGED')
     if not files:return {'status':'NO_NEW_FILES'}
-    paths=paths or workspace_paths(REPO/'podcast')
     if not UPLOADER.is_file():raise ValueError('DRIVE_API_UPLOADER_MISSING')
     if retry:
         # Resume the SAME manifest bytes (its SHA is pinned in the intent); never re-collect or rewrite it.
@@ -1257,14 +1283,10 @@ def upload(root, batch, paths=None):
     value=json.loads(receipt.read_bytes())
     require_readback(value,files,batch)
     acknowledge_upload(root,files,value)
-    # One wake request per verified batch; Claude owns fire_trigger.
-    if not any(row.get('valid_original', '.meta' not in Path(row['relative_path']).name) for row in files):return value
-    with paths['coordination'].open('a') as out:
-        out.write(f'\ncodex:p3-devch-tools WAKE_APP text="data-cache/ 新批次 {batch.name} 已放好並逐檔核 SHA；請讀 data-cache/twse/、data-cache/tpex/ 與 data-cache/mops/。"\n')
     return value
 
 
-def upload_with_report(root, batch, report, paths):
+def upload_with_report(root, batch, report, paths=None):
     """Persist named margin delivery failures even when upload raises or is partial."""
     files=(load_state(batch/'manifest.json').get('files',[])
            if (batch/'upload-intent.json').exists() or (batch/'upload-receipt.json').exists()
@@ -1317,50 +1339,84 @@ def main():
     args=parser.parse_args()
     try:require_development_host()
     except ValueError as error:parser.error(str(error))
-    if args.upload or args.upload_batch:
-        require_upload_cutover(args.root.absolute())
-    root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     now=dt.datetime.now(TAIPEI)
+    if args.upload or args.upload_batch:
+        try:
+            require_upload_cutover(args.root.absolute())
+        except Exception as error:
+            alert_failure(args.root.absolute(), 'cutover', extract_error_code(error), str(error), now=now)
+            raise
+    root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     with shared_lock(root,args.supervised_lock_fd) as acquired:
         if not acquired:
             print('BUSY_SHARED_MIRROR_LOCK');return 1
-        if args.seed_readback:
-            print(json.dumps(seed_upload_state(root,args.seed_readback),ensure_ascii=False));return
-        if args.content_root is None:parser.error('--content-root is required for collection/upload')
-        if args.snapshot:
-            if not args.expect_episode:parser.error('--snapshot requires --expect-episode')
-            print(json.dumps(materialize_snapshot(args.snapshot,args.content_root,args.expect_episode),ensure_ascii=False));return
-        paths=workspace_paths(args.content_root)
-        if args.upload_batch:
-            batch=args.upload_batch.resolve()
-            if batch.parent != root/'batches' or not batch.is_dir():
-                parser.error('--upload-batch must name an existing batch under --root')
-            report=load_state(batch/'report.json') or load_state(batch/'collection.json')
-            print(json.dumps(upload_with_report(root,batch,report,paths),ensure_ascii=False));return
-        if args.upload:
-            resumed = resume_scheduled_upload(root, paths)
-            if resumed is not None:
-                print(json.dumps(resumed, ensure_ascii=False));return
-        if not args.feed_runs_root:parser.error('--feed-runs-root is required for collection')
-        episode_gap=None;episode_source=None;episode_audit={}
+        stage = 'init'
         try:
-            episode_source=refresh_feed_content(args.feed_runs_root,args.content_root,now,episode_audit)
-            args.content_root=episode_source['content_root'];args.expect_episode=episode_source['episode']
-        except (OSError,ValueError,KeyError,TypeError) as error:
-            episode_gap={'source':'P3 active episode input','error':'EPISODE_INPUT_STALE','blocking':True,
-                         'reason':('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error)}
-        batch=root/'batches'/now.strftime('%Y%m%dT%H%M%S%f%z');batch.mkdir(parents=True)
-        transport=market.Transport();transport_ua=market.UA
-        # Explicit tool identity; transport uses no browser headers or alternate domain.
-        market.UA='jcv-podcast-mirror/1.0'
-        try: report=collect(root,now,transport,args.date,args.topic_stocks.split(',') if args.topic_stocks else (),args.tracking_file or paths['tracking'],args.content_root,args.expect_episode,episode_gap)
-        finally: market.UA=transport_ua
-        report['episode_feed_source']={k:(str(v) if isinstance(v,Path) else v) for k,v in (episode_source or episode_audit).items()}
-        save(batch/'collection.json',report)
-        if args.upload:
-            upload_with_report(root,batch,report,paths)
-        save(batch/'report.json',report)
-        print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps']), 'margin_upload_status':report.get('margin_upload',{}).get('status'), 'margin_upload_reason':report.get('margin_upload',{}).get('reason')},ensure_ascii=False))
+            if args.seed_readback:
+                stage = 'seed_readback'
+                print(json.dumps(seed_upload_state(root,args.seed_readback),ensure_ascii=False));return
+            if args.content_root is None:parser.error('--content-root is required for collection/upload')
+            if args.snapshot:
+                stage = 'snapshot'
+                if not args.expect_episode:parser.error('--snapshot requires --expect-episode')
+                print(json.dumps(materialize_snapshot(args.snapshot,args.content_root,args.expect_episode),ensure_ascii=False));return
+            if args.upload_batch:
+                stage = 'upload_batch'
+                batch=args.upload_batch.resolve()
+                if batch.parent != root/'batches' or not batch.is_dir():
+                    parser.error('--upload-batch must name an existing batch under --root')
+                report=load_state(batch/'report.json') or load_state(batch/'collection.json')
+                uploaded = upload_with_report(root,batch,report)
+                if isinstance(uploaded, dict) and uploaded.get('status') == 'RETRYABLE':
+                    alert_failure(root, 'upload_retryable', uploaded.get('error') or 'API_NOT_WRITTEN',
+                                  f"batch={batch.name} reason={uploaded.get('reason')}", now=now)
+                print(json.dumps(uploaded,ensure_ascii=False));return
+            if args.upload:
+                stage = 'resume_upload'
+                resumed = resume_scheduled_upload(root)
+                if resumed is not None:
+                    up = resumed.get('upload') or {}
+                    if isinstance(up, dict) and up.get('status') == 'RETRYABLE':
+                        alert_failure(root, 'upload_retryable', up.get('error') or 'API_NOT_WRITTEN',
+                                      f"batch={Path(resumed['batch']).name} reason={up.get('reason')}", now=now)
+                    print(json.dumps(resumed, ensure_ascii=False));return
+            if not args.feed_runs_root:parser.error('--feed-runs-root is required for collection')
+            stage = 'collect'
+            episode_gap=None;episode_source=None;episode_audit={}
+            try:
+                episode_source=refresh_feed_content(args.feed_runs_root,args.content_root,now,episode_audit)
+                args.content_root=episode_source['content_root'];args.expect_episode=episode_source['episode']
+            except (OSError,ValueError,KeyError,TypeError) as error:
+                episode_gap={'source':'P3 active episode input','error':'EPISODE_INPUT_STALE','blocking':True,
+                             'reason':('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error)}
+            batch=root/'batches'/now.strftime('%Y%m%dT%H%M%S%f%z');batch.mkdir(parents=True)
+            transport=market.Transport();transport_ua=market.UA
+            # Explicit tool identity; transport uses no browser headers or alternate domain.
+            market.UA='jcv-podcast-mirror/1.0'
+            try: report=collect(root,now,transport,args.date,args.topic_stocks.split(',') if args.topic_stocks else (),resolve_tracking_file(args.tracking_file,args.content_root),args.content_root,args.expect_episode,episode_gap)
+            finally: market.UA=transport_ua
+            report['episode_feed_source']={k:(str(v) if isinstance(v,Path) else v) for k,v in (episode_source or episode_audit).items()}
+            save(batch/'collection.json',report)
+            final_gaps = [g for g in report.get('gaps', []) if g.get('status') == 'final_failure']
+            if final_gaps:
+                summary = ', '.join(sorted({f"{g.get('source', 'unknown')}:{g.get('error', 'unknown')}" for g in final_gaps}))
+                alert_failure(root, 'collect_final_failure', 'FINAL_FAILURE',
+                              f"date={report.get('data_date')} gaps={summary}",
+                              dedup_key=f"blocked-data-mirror:collect_final_failure:{report.get('data_date')}:{summary}",
+                              now=now)
+            if args.upload:
+                stage = 'upload'
+                uploaded = upload_with_report(root,batch,report)
+                if isinstance(uploaded, dict) and uploaded.get('status') == 'RETRYABLE':
+                    alert_failure(root, 'upload_retryable', uploaded.get('error') or 'API_NOT_WRITTEN',
+                                  f"batch={batch.name} reason={uploaded.get('reason')}", now=now)
+            save(batch/'report.json',report)
+            print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps']), 'margin_upload_status':report.get('margin_upload',{}).get('status'), 'margin_upload_reason':report.get('margin_upload',{}).get('reason')},ensure_ascii=False))
+        except SystemExit:
+            raise
+        except Exception as error:
+            alert_failure(root, stage, extract_error_code(error), str(error), now=now)
+            raise
 
 
 if __name__=='__main__':raise SystemExit(main())
