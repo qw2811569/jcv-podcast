@@ -3356,9 +3356,97 @@ class PublishedCalls(list):
     back to an older episode's seats (Codex R10 H5).
     """
 
-    def __init__(self, rows: Iterable[dict[str, Any]] = (), populations: list[dict[str, Any]] | None = None):
+    def __init__(
+        self,
+        rows: Iterable[dict[str, Any]] = (),
+        populations: list[dict[str, Any]] | None = None,
+        owner_ruled_exclusions: list[dict[str, Any]] | None = None,
+    ):
         super().__init__(rows)
         self.populations = list(populations or [])
+        # R075 owner-ruled cards that passed the canonical verifier and were
+        # deliberately kept out of legacy cooldown / Q2 inputs (#211).
+        self.owner_ruled_exclusions = list(owner_ruled_exclusions or [])
+
+
+OWNER_RULED_CARD_SOURCE = "owner-ruled-card"
+OWNER_RULED_CARD_RULING = "R075"
+OWNER_RULED_CARD_WAIVED_SCAN_GATE = "scan_week_window_validator"
+
+
+def verify_owner_ruled_card_publication(
+    podcast_dir: Path,
+    path: Path,
+    episode_label: str,
+    ledger_sha256: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Re-verify an R075 owner-ruled-card ledger that has no legacy scan (#211).
+
+    R075 cards are frozen by `freeze-published-calls --source owner-ruled-card`
+    without a legacy `biaotai-scan.json`; the ledger itself waives
+    `scan_week_window_validator` and says `excluded_from_formal_model_alpha`.
+    A flag in the JSON proves nothing, so the canonical node verifier
+    (`verifyOwnerRuledCard`, the same code as `verify-published-calls --source
+    owner-ruled-card`) re-checks source identity, R075, every bound original's
+    SHA, the registry/market-closure derived selection window, publication
+    metadata and history pins against this podcast root. Any failure aborts;
+    there is no fallback to treating the flag as an exemption.
+    """
+    waived = payload.get("waived_gates")
+    if not (
+        payload.get("source") == OWNER_RULED_CARD_SOURCE
+        and payload.get("owner_ruling_id") == OWNER_RULED_CARD_RULING
+        and payload.get("excluded_from_formal_model_alpha") is True
+        and isinstance(waived, list)
+        and {"gate": OWNER_RULED_CARD_WAIVED_SCAN_GATE, "waived_by": OWNER_RULED_CARD_RULING} in waived
+    ):
+        raise DataAbort(
+            f"owner-ruled-card ledger 缺 R075／scan 豁免／formal alpha 排除標記，不能略過 source scan：{path}"
+        )
+    verifier = Path(__file__).resolve().parent / "lib" / "owner-ruled-card.mjs"
+    script = (
+        f"import {{ verifyOwnerRuledCard }} from {json.dumps(verifier.as_uri())};"
+        "try { verifyOwnerRuledCard(process.argv[1], [process.argv[2], '--source', 'owner-ruled-card']) }"
+        " catch (error) { console.error(`BLOCK: ${error?.message ?? error}`); process.exit(2) }"
+    )
+    node = os.environ.get("PODCAST_NODE_BIN", "node")
+    try:
+        checked = subprocess.run(
+            [node, "--input-type=module", "-e", script, str(podcast_dir.resolve()), episode_label.lower()],
+            capture_output=True, text=True, timeout=300,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise DataAbort(f"R075 owner-ruled-card verifier 無法執行：{path}：{exc}") from exc
+    expected_pass = f"PASS: {episode_label} {OWNER_RULED_CARD_SOURCE} "
+    if checked.returncode != 0 or not any(
+        line.startswith(expected_pass) for line in checked.stdout.splitlines()
+    ):
+        detail = (checked.stderr.strip() or checked.stdout.strip()).splitlines()[-1:] or ["(no output)"]
+        raise DataAbort(
+            f"R075 owner-ruled-card 原件驗證未通過，不得以豁免旗標略過 source scan：{path}：{detail[0]}"
+        )
+    if sha256_file(path) != ledger_sha256:
+        raise DataAbort(f"R075 owner-ruled-card ledger 在驗證期間變動：{path}")
+    try:
+        selection_end = date.fromisoformat(str(payload.get("selection_week_end") or ""))
+    except ValueError as exc:
+        raise DataAbort(f"R075 owner-ruled-card selection_week_end 不合法：{path}") from exc
+    source_ref_hashes: dict[str, str] = {}
+    for ref in payload.get("source_refs") or []:
+        target = podcast_dir / str(ref.get("path") or "")
+        source_ref_hashes[str(target.relative_to(podcast_dir.parent))] = str(ref.get("sha256") or "")
+    return {
+        "episode": episode_label,
+        "source": OWNER_RULED_CARD_SOURCE,
+        "owner_ruling_id": OWNER_RULED_CARD_RULING,
+        "selection_week_end": selection_end.isoformat(),
+        "ledger_path": str(path.relative_to(podcast_dir.parent)),
+        "ledger_sha256": ledger_sha256,
+        "source_ref_hashes": source_ref_hashes,
+        "verifier": "owner-ruled-card.mjs verifyOwnerRuledCard",
+        "legacy_inputs": "excluded: no legacy scan, excluded_from_formal_model_alpha",
+    }
 
 
 def load_published_call_ledger(
@@ -3373,6 +3461,13 @@ def load_published_call_ledger(
     `biaotai-scan.json`. Null `published_at` ledgers are ignored except the explicit
     EP38 legacy migration and a later owner-confirmed public card tied to the
     frozen ledger. Q2 separately requires `formally_published=True`.
+
+    R075 owner-ruled-card ledgers (#211) have no legacy scan by design. Only one
+    that passes the canonical owner-ruled verifier is accepted without a scan; it
+    is then kept out of legacy cooldown and Q2 continuation (it is not a model
+    issuance and is excluded from formal model alpha), its ledger and bound
+    originals are hashed, and it is listed in `owner_ruled_exclusions`. Every
+    other published ledger still needs its source scan.
     """
     # Verdicts annotate cooldown receipts but never affect eligibility/ranking, so
     # they are intentionally not part of preregistration input hashes.
@@ -3394,6 +3489,7 @@ def load_published_call_ledger(
     input_hashes: dict[str, str] = {}
     calls: list[dict[str, Any]] = []
     populations: list[dict[str, Any]] = []
+    owner_ruled_exclusions: list[dict[str, Any]] = []
     for path in sorted(podcast_dir.glob("ep*/published-calls.json")):
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
@@ -3425,6 +3521,25 @@ def load_published_call_ledger(
         if not formally_published and not legacy_q34_publication:
             # A prepared local ledger is not a publication. In particular, an
             # unpublished current episode must never feed its own selection.
+            continue
+
+        if payload.get("source") == OWNER_RULED_CARD_SOURCE:
+            owner_ruled = verify_owner_ruled_card_publication(
+                podcast_dir, path, episode_label, ledger_sha256, payload,
+            )
+            if (
+                selection_week_end is not None
+                and date.fromisoformat(owner_ruled["selection_week_end"]) >= selection_week_end
+            ):
+                continue
+            input_hashes[ledger_path] = ledger_sha256
+            input_hashes.update(owner_ruled["source_ref_hashes"])
+            owner_ruled_exclusions.append(owner_ruled)
+            print(
+                f"[R075] {episode_label} owner-ruled-card 原件已驗；不列入舊 scanner "
+                "cooldown／Q2 延續（非模型發行，excluded_from_formal_model_alpha）",
+                file=sys.stderr,
+            )
             continue
 
         source_scan = path.with_name("biaotai-scan.json")
@@ -3532,7 +3647,7 @@ def load_published_call_ledger(
                 "source_scan_path": source_scan_path,
                 "source_scan_sha256": source_scan_sha256,
             })
-    return PublishedCalls(calls, populations), input_hashes
+    return PublishedCalls(calls, populations, owner_ruled_exclusions), input_hashes
 
 
 def latest_prior_published_q2_baseline(

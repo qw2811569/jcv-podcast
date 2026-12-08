@@ -1685,3 +1685,82 @@ test('#97 mismatched confirmation blocks publication preflight and owner readbac
     if (stage === 'preflight') assert.equal(fs.existsSync(path.join(f.root, 'ep66/publication-evidence')), false)
   })
 })
+
+// #211: the legacy scanner's published-call loader (used by the Friday biaotai preview)
+// must accept a verified R075 card without a legacy scan, keep it out of model inputs,
+// and still reject ordinary ledgers, bare exemption flags and swapped originals.
+// All data here is synthetic; the real EP66 replay lives outside the repo.
+const SCAN_LOADER = `
+import importlib.util, json, sys
+from datetime import date
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('scan_biaotai_211', sys.argv[1])
+S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+try:
+    calls, hashes = S.load_published_call_ledger(Path(sys.argv[2]), selection_week_end=date.fromisoformat(sys.argv[3]))
+except S.DataAbort as exc:
+    print(json.dumps({'abort': str(exc)})); sys.exit(0)
+print(json.dumps({'calls': list(calls), 'populations': calls.populations, 'exclusions': calls.owner_ruled_exclusions, 'hashes': hashes}))
+`
+function scanLoad(root, week) {
+  const r = spawnSync('python3', ['-c', SCAN_LOADER, path.join(tools, 'scan_biaotai.py'), root, week], { encoding: 'utf8' })
+  assert.equal(r.status, 0, r.stderr)
+  return { ...JSON.parse(r.stdout), stderr: r.stderr }
+}
+function ordinaryLedger(root, { scan = true, extra = {} } = {}) {
+  fs.mkdirSync(path.join(root, 'ep64'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'ep64/published-calls.json'), JSON.stringify({ episode: 'EP64', published_at: '2026-10-16T21:00:00+08:00', published_versions: [],
+    calls: [{ call_id: 'EP64-6278', code: '6278', card_role: 'quadrants', quadrant: 2 }], ...extra }))
+  if (scan) fs.writeFileSync(path.join(root, 'ep64/biaotai-scan.json'), JSON.stringify({ metadata: { episode: '64', week_end: '2026-10-16(Fri)' }, validation: { official_date_gate: 'PASS' } }))
+}
+const R075_GATES = ['card-qa.config', 'card_observation_week_marker', 'card_finalization_gap_marker', 'scan_week_window_validator'].map(gate => ({ gate, waived_by: 'R075' }))
+
+test('#211 scanner：已驗 R075 卡無舊 scan 可過，不進 cooldown／Q2；一般模型列照常讀 scan', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  ordinaryLedger(f.root)
+  const snapshot = read(f.snapshot)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep66/biaotai-scan.json')), false)
+  assert.notEqual(snapshot.issued_at, snapshot.selection_week_end, 'fixture 的 issued_at 與選股週不同，才能證明沒有拿 issued_at 猜')
+  const loaded = scanLoad(f.root, '2026-12-04')
+  assert.equal(loaded.abort, undefined, loaded.abort)
+  assert.deepEqual(loaded.calls.map(c => [c.episode, c.stock_id, c.quadrant]), [['EP64', '6278', 2]], 'R075 卡不進 cooldown 列')
+  assert.deepEqual(loaded.populations.map(p => p.episode), ['EP64'], 'R075 卡不當 Q2 延續母體')
+  assert.equal(loaded.exclusions.length, 1)
+  assert.equal(loaded.exclusions[0].episode, 'EP66')
+  assert.equal(loaded.exclusions[0].selection_week_end, snapshot.selection_week_end)
+  const base = path.basename(f.root)
+  assert.equal(loaded.hashes[`${base}/ep66/published-calls.json`], sha(fs.readFileSync(f.snapshot)))
+  for (const ref of snapshot.source_refs) assert.equal(loaded.hashes[`${base}/${ref.path}`], ref.sha256)
+  assert.match(loaded.stderr, /\[R075\] EP66/u)
+  // Current/future selection week: skipped like any other ledger, never feeds itself.
+  assert.deepEqual(scanLoad(f.root, snapshot.selection_week_end).exclusions, [])
+})
+
+test('#211 scanner：一般已發布模型列缺 scan、只貼豁免旗標、冒稱 owner-ruled 都仍拒', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  ordinaryLedger(f.root, { scan: false })
+  assert.match(scanLoad(f.root, '2026-12-04').abort, /source scan.*ep64/u)
+  ordinaryLedger(f.root, { scan: false, extra: { excluded_from_formal_model_alpha: true, waived_gates: R075_GATES } })
+  assert.match(scanLoad(f.root, '2026-12-04').abort, /source scan.*ep64/u, '沒有 source 的豁免旗標不是 owner-ruled 例外')
+  ordinaryLedger(f.root, { scan: false, extra: { source: 'owner-ruled-card', owner_ruling_id: 'R075', excluded_from_formal_model_alpha: true,
+    waived_gates: R075_GATES, selection_week_end: '2026-10-16', publication_evidence: 'owner-ruling' } })
+  assert.match(scanLoad(f.root, '2026-12-04').abort, /R075 owner-ruled-card 原件驗證未通過.*ep64/u, '旗標齊全但缺原件仍拒')
+})
+
+test('#211 scanner：R075 卡換原件、拿掉 scan 豁免或 formal alpha 排除，都不能略過 scan', t => {
+  for (const [name, mutate, pattern] of [
+    ['換錄音原件', f => fs.appendFileSync(path.join(f.root, 'ep66/owner-ruled-card/recording.md'), ' 改'), /原件驗證未通過.*原件 SHA 不符/u],
+    ['換卡', f => fs.writeFileSync(path.join(f.root, 'ep66/owner-ruled-card/card.html'), '<section data-role="quadrants"></section>'), /原件驗證未通過/u],
+    ['拿掉 scan 豁免', f => { const s = read(f.snapshot); s.waived_gates = R075_GATES.slice(0, 3); fs.writeFileSync(f.snapshot, JSON.stringify(s)) }, /缺 R075／scan 豁免/u],
+    ['冒稱模型績效', f => { const s = read(f.snapshot); s.excluded_from_formal_model_alpha = false; fs.writeFileSync(f.snapshot, JSON.stringify(s)) }, /缺 R075／scan 豁免/u],
+    ['改選股週', f => { const s = read(f.snapshot); s.selection_week_end = s.issued_at; fs.writeFileSync(f.snapshot, JSON.stringify(s)) }, /原件驗證未通過.*selection_week_end/u],
+  ]) {
+    const f = publicationFixture(t)
+    assert.equal(f.publish().status, 0)
+    assert.equal(scanLoad(f.root, '2026-12-04').abort, undefined, `${name} 前應可過`)
+    mutate(f)
+    assert.match(scanLoad(f.root, '2026-12-04').abort ?? '', pattern, name)
+  }
+})
