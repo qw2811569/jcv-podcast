@@ -116,6 +116,7 @@ def prepare_state(state, source, release_sha, cutover):
     if marker.exists():
         cutover.verify_marker(state)
     else:
+        source = safe(source)
         if state == source or state.is_relative_to(source) or source.is_relative_to(state):
             raise ValueError('CUTOVER_REQUIRES_SEPARATE_MAC_COPY')
         expected = cutover.evidence(source)
@@ -207,7 +208,7 @@ def prepare(job, files, a, home=None):
     exec(compile(blobs[CUTOVER], CUTOVER, 'exec'), cutover.__dict__)
     if dest.exists():
         check_existing_release(dest, blobs)
-    prepare_state(state, safe(cutover.LEGACY_ROOT), sha, cutover)
+    prepare_state(state, cutover.LEGACY_ROOT, sha, cutover)
     if not dest.exists():
         releases.mkdir(parents=True, exist_ok=True)
         stage = Path(tempfile.mkdtemp(prefix='.stage-',dir=releases))

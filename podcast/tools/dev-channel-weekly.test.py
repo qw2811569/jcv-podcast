@@ -499,6 +499,27 @@ class MacMigration(unittest.TestCase):
             (new/'data-cache/a.json').write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError,'ORIGINAL_MISMATCH'):c.verify_marker(new)
 
+    def test_prepare_state_skips_legacy_when_marker_exists_and_rejects_symlink_before_cutover(self):
+        mac=load('mac',ROOT/'deploy/mirror_weekly_macos.py')
+        c=load('cutover',ROOT/'podcast/tools/lib/mirror_cutover.py')
+        with tempfile.TemporaryDirectory() as d:
+            temp=Path(d).resolve();real_old=temp/'archive/old';new=temp/'new';batch=real_old/'batches'/c.BATCH
+            bytes_=b'original';sha=hashlib.sha256(bytes_).hexdigest()
+            w.mirror.save(batch/'manifest.json',{'files':[{'relative_path':'a.json','bytes':len(bytes_),'sha256':sha}]})
+            w.mirror.save(batch/'upload-intent.json',{'manifest_sha256':c.sha(batch/'manifest.json')})
+            w.mirror.save(real_old/'state/ledger.json',{'keep':'original ledger'})
+            (real_old/'data-cache').mkdir();(real_old/'data-cache/a.json').write_bytes(bytes_)
+            shutil.copytree(real_old,new)
+            link_parent=temp/'volumes';link_parent.mkdir();(link_parent/'jcv-code-dev').symlink_to(temp/'archive')
+            symlink_old=link_parent/'jcv-code-dev/old'
+            with self.assertRaisesRegex(ValueError,'UNSAFE_MAC_PATH'):mac.prepare_state(new,symlink_old,'a'*40,c)
+            self.assertFalse((new/'cutover.json').exists())
+            mac.prepare_state(new,real_old,'a'*40,c)
+            saved=c.verify_marker(new)
+            mac.prepare_state(new,symlink_old,'b'*40,c)
+            mac.prepare_state(new,temp/'missing-legacy','c'*40,c)
+            self.assertEqual(c.verify_marker(new),saved)
+
     def test_readonly_report_requires_raw_bytes_and_exact_scope(self):
         r=load('report',ROOT/'podcast/tools/report-mirror-drive-readback.py')
         raw=b'raw';sha=hashlib.sha256(raw).hexdigest()
