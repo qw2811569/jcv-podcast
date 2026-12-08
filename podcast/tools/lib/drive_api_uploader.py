@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Raw-file uploader that calls the Google Drive v3 REST API directly (JP-21).
 
-Standard library only. Same contract as deploy/briefs/podcast-blocked-data-upload.md:
+Standard library only. Same contract as the blocked-data upload brief (podcast-blocked-data-upload, not shipped with the feed):
   * work only under manifest.allowed_root; walk relative_path one verified parent ID at a time;
   * complete listings (pageToken followed, incompleteSearch refused); same-name ambiguity stops;
   * same name: download raw bytes and compare SHA; equal -> REUSED, different ->
