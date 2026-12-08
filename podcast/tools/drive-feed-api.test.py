@@ -500,7 +500,7 @@ class UploaderOperationModeTest(fake_drive.UploaderTest):
         self.assertEqual((code, value['error']), (2, 'FILE_NAME_AMBIGUOUS'))
         self.assertEqual(self.fake.calls('PUT') + self.fake.calls('PATCH'), [])
 
-    def test_update_disconnect_is_unknown_and_rejected_update_is_not_written(self):
+    def test_update_disconnect_is_unknown_exit3(self):
         packet = self.fake.add('session-packet.json', fake_drive.ROOT_ID, 'application/json', b'{"episode":"ep78"}')
         self.fake.drop_put = True
         manifest, receipt = self.op_manifest([('session-packet.json', b'{"episode":"ep79"}', 'update_existing_id', {'file_id': packet})])
