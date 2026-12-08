@@ -109,3 +109,7 @@ LaunchAgent 每週三 15:35、週五 15:35／18:40 啟動。launchd 用主機時
 P1 workspace 與 bridge env 檔可以分開指定；不改 P1。Mac 的唯讀 Apps 從排程 PATH 找 `codex`，只啟用內建 Apps。正式機路徑和 bridge 的身分檢查不改。
 
 JP-87：只有 Codex 結構化事件證明所有嘗試都未進入 item、且至少一次因用量上限被拒，feed 才記 `RETRYABLE`。Codex 0.172.0 預建的空結果檔不是已開始的證據。不重置同 slot 的模型上限；週五下一時段可照原有補投規則重新準備。鏡像保留 intent 和待上傳資料；同一批次最多啟動三次，額度拒絕達上限、已開始或無法證明時，要人工核對，不能盲重傳。Bridge 診斷與上傳的嘗試歷史會先遮蔽憑證樣式字串。
+
+## JP-23：上傳改走 Drive API
+
+release 多包 `podcast/tools/lib/drive_api_uploader.py`（列入 `SHA256SUMS`）；feed 不再需要 `launch-codex.sh` 和模型。上傳、驗證、失敗對應與 ledger 欄位見 [drive-feed-api-upload.md](drive-feed-api-upload.md)。
