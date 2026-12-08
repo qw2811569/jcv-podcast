@@ -541,7 +541,7 @@ class CycleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
             mutations = []
-            with patch.object(m, 'native_drive', return_value=self.remote([]), create=True):
+            with patch.object(m, 'feed_reader', return_value=self.remote([]), create=True):
                 result = m.execute_once(root / 'state', 'slot', {}, lambda: ready,
                     lambda r: mutations.append('inbox write') or {'status': 'DONE', 'episode': 'ep69'})
             self.assertEqual(result['status'], 'STOPPED')
@@ -557,7 +557,7 @@ class CycleTest(unittest.TestCase):
                 with patch.object(drive, seam, side_effect=[TimeoutError('temporary read'),
                         original(m.METHOD_FOLDER if seam == 'listing' else 'id-0' if seam == 'metadata'
                                  else {'id': 'id-0'})]) as read, \
-                        patch.object(m, 'native_drive', return_value=drive), patch.object(m.time, 'sleep') as sleep:
+                        patch.object(m, 'feed_reader', return_value=drive), patch.object(m.time, 'sleep') as sleep:
                     result = m.execute_once(root / 'state', 'slot', {}, lambda: ready,
                         lambda packet: uploads.append(packet) or {'status': 'DONE', 'episode': 'ep69'})
                 self.assertEqual(result['status'], 'DONE')
@@ -569,7 +569,7 @@ class CycleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
             uploads = []
-            with patch.object(m, 'native_drive', side_effect=RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')) as read, \
+            with patch.object(m, 'feed_reader', side_effect=RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')) as read, \
                     patch.object(m.time, 'sleep') as sleep:
                 result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, uploads.append)
             self.assertEqual((result['status'], result['stage']), ('STOPPED', 'method_preflight'))
@@ -586,7 +586,7 @@ class CycleTest(unittest.TestCase):
             with self.subTest(message=message), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
                 error = RuntimeError(message) if message.startswith('RPC_') else ValueError(message)
-                with patch.object(m, 'native_drive', side_effect=error) as read, \
+                with patch.object(m, 'feed_reader', side_effect=error) as read, \
                         patch.object(m.time, 'sleep') as sleep:
                     result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, self.fail)
                 self.assertEqual((result['status'], result['stage']), ('STOPPED', 'method_preflight'))
@@ -600,7 +600,7 @@ class CycleTest(unittest.TestCase):
             def upload(r):
                 seen.append(r['method_plan']['methods'][0])
                 return {'status': 'DONE', 'episode': 'ep69'}
-            with patch.object(m, 'native_drive', return_value=self.remote(['editorial-method.md'], b'old remote rule'), create=True):
+            with patch.object(m, 'feed_reader', return_value=self.remote(['editorial-method.md'], b'old remote rule'), create=True):
                 result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, upload)
             self.assertEqual(result['status'], 'DONE')
             self.assertEqual(seen[0]['operation'], 'update')
@@ -624,7 +624,7 @@ class CycleTest(unittest.TestCase):
                 self.assertFalse(manifest['research_ready'])
                 uploads.append(r)
                 return {'status': 'DONE', 'episode': 'ep69'}
-            with patch.object(m, 'native_drive', return_value=self.remote(['editorial-method.md']), create=True):
+            with patch.object(m, 'feed_reader', return_value=self.remote(['editorial-method.md']), create=True):
                 result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, upload)
                 second = m.execute_once(root / 'state', 'slot', {}, lambda: ready, upload)
             self.assertEqual(result['status'], 'DONE')
@@ -685,7 +685,7 @@ class CycleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready = self.method_fixture(root, ['app-card-rules.md'])
             writes = []
-            with patch.object(m, 'native_drive', return_value=self.remote(['app-card-rules.md'] * 2), create=True):
+            with patch.object(m, 'feed_reader', return_value=self.remote(['app-card-rules.md'] * 2), create=True):
                 result = m.execute_once(root / 'state', 'slot', {}, lambda: ready,
                     lambda r: writes.append(r) or {'status': 'DONE', 'episode': 'ep69'})
             self.assertEqual(result['status'], 'STOPPED')
@@ -708,7 +708,7 @@ class CycleTest(unittest.TestCase):
             original['files'].append(packet_row)
             Path(ready['manifest']).write_text(json.dumps(original))
             ready['manifest_sha256'] = hashlib.sha256(Path(ready['manifest']).read_bytes()).hexdigest()
-            with patch.object(m, 'native_drive', return_value=self.remote(['editorial-method.md'])):
+            with patch.object(m, 'feed_reader', return_value=self.remote(['editorial-method.md'])):
                 ready = m.preflight_upload(ready)
             final = json.loads(Path(ready['manifest']).read_bytes())
             note = root / 'START-HERE-final.md'
@@ -793,7 +793,7 @@ class CycleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
             output = io.StringIO()
-            with patch.object(m, 'native_drive', return_value=self.remote([])), contextlib.redirect_stdout(output):
+            with patch.object(m, 'feed_reader', return_value=self.remote([])), contextlib.redirect_stdout(output):
                 code = m.main(['--method-update-manifest', ready['manifest']])
             self.assertEqual(code, 3)
             receipt = json.loads(output.getvalue())
@@ -1301,7 +1301,7 @@ class PrepareResumeTest(unittest.TestCase):
         names = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
             'audience-and-tone.md', 'pre-write-transcript-review.md', 'app-card-rules.md',
             'app-writing-rules.md', 'delivery-contract.md']
-        with patch.object(m, 'native_drive', return_value=CycleTest().remote(names)):
+        with patch.object(m, 'feed_reader', return_value=CycleTest().remote(names)):
             return m.resume_prepare(self.now, root / 'state', root / 'runs', self.key, path,
                 hashlib.sha256(path.read_bytes()).hexdigest(), upload)
 
@@ -1390,7 +1390,7 @@ class PrepareResumeTest(unittest.TestCase):
                 path = root / 'request.json'; path.write_text(json.dumps(request))
                 digest = '0' * 64 if case == 'request_pin' else hashlib.sha256(path.read_bytes()).hexdigest()
                 before = (state / (self.key + '.json')).read_bytes()
-                with patch.object(m, 'native_drive', side_effect=AssertionError('must not contact Drive')):
+                with patch.object(m, 'feed_reader', side_effect=AssertionError('must not contact Drive')):
                     result = m.resume_prepare(now, state, root / 'runs', self.key, path, digest, self.fail)
                 self.assertEqual(result['mode'], 'PREPARE_RESUME_REJECTED', result)
                 self.assertEqual((state / (self.key + '.json')).read_bytes(), before)
@@ -1515,7 +1515,8 @@ class PrepareResumeTest(unittest.TestCase):
             self.assertFalse((state / (self.key + '.before-prepare-resume.json')).exists())
             self.assertEqual(list(outside.iterdir()), [])
 
-    def test_cli_uses_existing_builder_and_honors_one_remaining_model_attempt(self):
+    def test_cli_uses_existing_builder_then_only_the_drive_api_uploader(self):
+        """JP-23: no model launcher; the uploader subprocess is faked (never real Drive)."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); _, _, request = self.fixture(root)
             self.update_binding(request, 'accounting', lambda a: a['reserve'].update(models=1))
@@ -1524,41 +1525,40 @@ class PrepareResumeTest(unittest.TestCase):
             class Clock(datetime.datetime):
                 @classmethod
                 def now(cls, tz=None): return fixed_now.astimezone(tz or m.TAIPEI)
-            real_run, real_is_file = m.subprocess.run, Path.is_file
+            real_run = m.subprocess.run
             calls = []
             def runner(command, **kwargs):
                 calls.append(command)
-                if command[0] == 'bash':
-                    return subprocess.CompletedProcess(command, 1,
-                        stdout='{"type":"turn.failed","error":{"message":"model at capacity"}}\n', stderr='')
+                if str(command[2] if len(command) > 2 else '').endswith('drive_api_uploader.py'):
+                    receipt = Path(command[command.index('--receipt') + 1])
+                    receipt.write_text(json.dumps({'status': 'STOPPED', 'write_state': 'NOT_WRITTEN',
+                        'error': 'CREDENTIALS_UNREADABLE', 'error_detail': '', 'files': [], 'created': [],
+                        'unknown_write': None, 'folders': []}))
+                    return subprocess.CompletedProcess(command, 2, stdout='', stderr='')
+                self.assertNotEqual(command[0], 'bash')
                 return real_run(command, **kwargs)
-            def dependency(path):
-                if str(path) in {'/home/chenkuichen/app/test/scripts/launch-codex.sh',
-                        '/home/chenkuichen/app/test/scripts/lib/provider-identity-from-output.mjs'}: return True
-                return real_is_file(path)
             names = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
                 'audience-and-tone.md', 'pre-write-transcript-review.md', 'app-card-rules.md',
                 'app-writing-rules.md', 'delivery-contract.md']
-            workspace = root / 'workspace'
-            (workspace / 'scripts/lib').mkdir(parents=True)
-            (workspace / 'scripts/launch-codex.sh').write_text('# fixture launcher\n')
-            (workspace / 'scripts/lib/provider-identity-from-output.mjs').write_text('// fixture\n')
             output = io.StringIO()
-            with patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT': str(workspace)}), \
-                    patch.object(m, 'require_development_host') as host, patch.object(m.datetime, 'datetime', Clock), \
-                    patch.object(m.subprocess, 'run', side_effect=runner), patch.object(Path, 'is_file', dependency), \
-                    patch.object(m, 'native_drive', return_value=CycleTest().remote(names)), contextlib.redirect_stdout(output):
+            with patch.object(m, 'require_development_host') as host, patch.object(m.datetime, 'datetime', Clock), \
+                    patch.object(m.subprocess, 'run', side_effect=runner), \
+                    patch.object(m, 'feed_reader', return_value=CycleTest().remote(names)), contextlib.redirect_stdout(output):
                 code = m.main(['--state-root', str(root / 'state'), '--run-root', str(root / 'runs'),
                     '--resume-prepare-key', self.key, '--resume-prepare-request', str(path),
                     '--resume-prepare-request-sha256', hashlib.sha256(path.read_bytes()).hexdigest()])
             self.assertEqual(code, 3)
             host.assert_called_once()
             result = json.loads(output.getvalue())
-            self.assertEqual(result['resume']['observed_model_attempts'], 1)
-            self.assertEqual(sum(c[0] == 'bash' for c in calls), 1)
+            self.assertEqual((result['status'], result['upload']['reason']), ('RETRYABLE', 'DRIVE_API_NOT_WRITTEN'))
+            self.assertEqual(result['resume']['observed_model_attempts'], 0)
+            uploads = [c for c in calls if len(c) > 2 and str(c[2]).endswith('drive_api_uploader.py')]
+            self.assertEqual(len(uploads), 1)
+            self.assertEqual(uploads[0][:4], [sys.executable, '-I', str(m.UPLOADER), 'upload'])
+            self.assertNotIn('--credentials', uploads[0])
+            self.assertFalse(any(c[0] == 'bash' for c in calls))
             self.assertTrue(any(any(str(p).endswith('/prepare-drive-session.mjs') for p in c) for c in calls))
             self.assertFalse(any(any('wait-drive-session.py' in str(p) or 'read-drive-formal-inputs.mjs' in str(p) for p in c) for c in calls))
-
 
     def test_friday_second_or_legacy_intent_prevents_reviving_first_slot(self):
         for sibling in ('2026-11-13-fri-2.json', '2026-11-13-fri.json'):

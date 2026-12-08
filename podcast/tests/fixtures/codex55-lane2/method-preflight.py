@@ -28,5 +28,5 @@ def offline_methods(cycle, ready, ids=None):
         def close(self):
             pass
 
-    with patch.object(cycle, 'native_drive', return_value=ReadOnlyMethods()):
+    with patch.object(cycle, 'feed_reader', return_value=ReadOnlyMethods()):
         yield

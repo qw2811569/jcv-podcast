@@ -20,6 +20,7 @@ def load(name, relative):
 reader = load('lane2_reader', 'lib/drive-session/formal-reader.py')
 wait = load('lane2_wait', 'wait-drive-session.py')
 cycle = load('lane2_cycle', 'drive-cycle.py')
+cycle.DRIVE_API_BASE = 'http://127.0.0.1:9'  # JP-23: loopback only, never Google
 offline_methods = load('lane2_method_fixture', '../tests/fixtures/codex55-lane2/method-preflight.py').offline_methods
 sha = lambda raw: hashlib.sha256(raw).hexdigest()
 METHOD_SOURCES = json.loads(subprocess.check_output([

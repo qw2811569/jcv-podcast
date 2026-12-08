@@ -21,6 +21,7 @@ def load(name,path):
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 
 cycle=load('cycle_friday',TOOLS/'drive-cycle.py')
+cycle.DRIVE_API_BASE='http://127.0.0.1:9'  # JP-23: loopback only, never Google
 wait=load('wait_friday',TOOLS/'wait-drive-session.py')
 mirror=load('mirror_friday',TOOLS/'blocked-data-mirror.py')
 reader=load('reader_friday',TOOLS/'lib/drive-session/formal-reader.py')
@@ -180,9 +181,9 @@ class FridayFlow(unittest.TestCase):
                 def metadata(self,ident):return {'id':ident,'name':'session-packet.json','parent_ids':[cycle.INBOX_FOLDER],'mime_type':'application/json'}
                 def raw(self,meta):return self.packet
                 def close(self):pass
-            with patch.object(cycle,'native_drive',return_value=Drive(before)):
+            with patch.object(cycle,'feed_reader',return_value=Drive(before)):
                 ready=cycle.preflight_upload(ready)
-            with patch.object(cycle,'native_drive',return_value=Drive(b'{"phase":"recorded"}')):
+            with patch.object(cycle,'feed_reader',return_value=Drive(b'{"phase":"recorded"}')):
                 with self.assertRaisesRegex(ValueError,'SECOND_FEED_CURRENT_PACKET_CHANGED'):cycle.preflight_upload(ready)
             final=out/'final-upload-manifest.json';final.write_bytes(source.read_bytes())
             ids={r['local_path']:r['file_id'] or 'new-'+str(i) for i,r in enumerate(rows)}
