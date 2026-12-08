@@ -77,7 +77,7 @@ mkdir -p "$BACKUP_DIR/plists" "$BACKUP_DIR/state-snapshot"
 1. **在 SSD 建立乾淨 detached checkout**：
    ```sh
    SRC_DIR="/Volumes/JCV-Projects/runtime/podcast-mirror/src-$CANDIDATE_SHA"
-   git clone --no-checkout https://github.com/<owner>/jcv-podcast.git "$SRC_DIR"
+   git clone --no-checkout https://github.com/qw2811569/jcv-podcast.git "$SRC_DIR"
    git -C "$SRC_DIR" checkout --detach "$CANDIDATE_SHA"
    git -C "$SRC_DIR" status --porcelain=v1
    ```

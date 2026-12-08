@@ -42,7 +42,7 @@ def read_credentials(env=None, env_file=None):
             if info is not None and not stat.S_ISLNK(info.st_mode) and stat.S_ISREG(info.st_mode):
                 try:
                     lines = path.read_text(encoding='utf-8').splitlines()
-                except OSError:
+                except (OSError, UnicodeError):
                     lines = []
                 for line in lines:
                     match = ENV_LINE_RE.match(line)
@@ -73,6 +73,16 @@ def resolve_api_base(env=None):
     raise ValueError('INVALID_API_BASE')
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never forward bot-token URLs on HTTP redirects."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+_DEFAULT_OPENER = urllib.request.build_opener(_NoRedirect).open
+
+
 def _read_capped(stream):
     data = stream.read(MAX_RESPONSE_BYTES + 1)
     if len(data) > MAX_RESPONSE_BYTES:
@@ -87,7 +97,7 @@ def send_message(
     *,
     api_base=DEFAULT_TELEGRAM_API_BASE,
     timeout=REQUEST_TIMEOUT_SECONDS,
-    opener=urllib.request.urlopen,
+    opener=_DEFAULT_OPENER,
 ):
     """Send a single Telegram sendMessage request without ever leaking the bot token."""
     if not credentials:
@@ -127,6 +137,8 @@ def send_message(
                 ok_flag = isinstance(data, dict) and data.get('ok') is True
         except Exception:
             ok_flag = False
+        finally:
+            err.close()
         return {'outcome': 'failed', 'channel': 'telegram', 'error': f"HTTP_{err.code}_OK_{'true' if ok_flag else 'false'}"}
     except TimeoutError:
         return {'outcome': 'failed', 'channel': 'telegram', 'error': 'TIMEOUT'}
@@ -150,6 +162,32 @@ def _ensure_aware(timestamp):
     return timestamp
 
 
+def _verify_state_dirs(state_root):
+    """Verify state_root exists and state_root, state, and ops-alert are not symlinks."""
+    root_path = Path(state_root)
+    try:
+        root_info = root_path.lstat()
+    except OSError:
+        raise ValueError('STATE_ROOT_MISSING') from None
+    if stat.S_ISLNK(root_info.st_mode) or not stat.S_ISDIR(root_info.st_mode):
+        raise ValueError('UNSAFE_STATE_ROOT')
+    state_dir = root_path / 'state'
+    alert_dir = state_dir / 'ops-alert'
+    for label, directory in (('UNSAFE_STATE_DIR', state_dir), ('UNSAFE_ALERT_DIR', alert_dir)):
+        try:
+            info = directory.lstat()
+        except FileNotFoundError:
+            continue
+        except OSError:
+            raise ValueError(label) from None
+        if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
+            raise ValueError(label)
+    state_dir.mkdir(mode=0o700, exist_ok=True)
+    alert_dir.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(alert_dir, 0o700)
+    return alert_dir
+
+
 def notify_failure(
     state_root,
     *,
@@ -160,7 +198,7 @@ def notify_failure(
     dedup_key=None,
     env=None,
     now=None,
-    opener=urllib.request.urlopen,
+    opener=_DEFAULT_OPENER,
 ):
     """Send a deduplicated (1h) Telegram failure alert and record status under state/ops-alert."""
     source_env = os.environ if env is None else env
@@ -183,12 +221,11 @@ def notify_failure(
 
     dedup_token = dedup_key or f'{job}:{stage}:{safe_reason}'
     key = hashlib.sha256(dedup_token.encode('utf-8')).hexdigest()[:16]
-    alert_dir = Path(state_root) / 'state' / 'ops-alert'
-    alert_dir.mkdir(parents=True, exist_ok=True)
     try:
-        os.chmod(alert_dir, 0o700)
-    except OSError:
-        pass
+        alert_dir = _verify_state_dirs(state_root)
+    except ValueError as err:
+        print(f'{job}: TELEGRAM_ALERT_ERROR {err}', file=sys.stderr, flush=True)
+        return {'action': 'alert_error', 'error': str(err)}
 
     lock_path = alert_dir / f'{key}.lock'
     lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)

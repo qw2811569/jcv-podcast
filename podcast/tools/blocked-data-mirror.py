@@ -144,6 +144,17 @@ def alert_failure(root, stage, reason, detail='', *, job='blocked-data-mirror', 
         root, job=job, stage=stage, reason=reason, detail=detail, dedup_key=dedup_key, now=now)
 
 
+def alert_cutover_failure(root_path, error, *, job='blocked-data-mirror', now=None):
+    """Only persist cutover alert state when root exists, is not a symlink, and already has cutover.json."""
+    code = extract_error_code(error)
+    cutover_marker = root_path / 'cutover.json'
+    if (root_path.is_symlink() or not root_path.is_dir()
+            or cutover_marker.is_symlink() or not cutover_marker.is_file()):
+        print(f'{job}: CUTOVER_FAILED {code}', file=sys.stderr, flush=True)
+        return {'action': 'skipped_pre_cutover', 'error': code}
+    return alert_failure(root_path, 'cutover', code, str(error), job=job, now=now)
+
+
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary=path.with_name(path.name+'.tmp')
@@ -785,6 +796,7 @@ def collect_margin(root, now, transport, day, trading):
             save(path,{**prior,'status':'final_failure','error':'MARGIN_DEADLINE_MISSED','finalized_at':now.isoformat()})
             meta={**prior,'status':'final_failure','error':'MARGIN_DEADLINE_MISSED','finalized_at':now.isoformat()}
             immutable(cache/(prior['relative_path']+'.deadline.meta.json'),(json.dumps(meta,ensure_ascii=False,indent=2)+'\n').encode())
+            gaps.append({'source':prior.get('relative_path') or path.name,'error':'MARGIN_DEADLINE_MISSED','data_date':prior.get('data_date'),'status':'final_failure'})
     for kind,(endpoint,prefix) in MARGIN_ENDPOINTS.items():
         path=root/'state'/('margin-'+kind+'-'+day+'-pending.json')
         state=load_state(path)
@@ -862,6 +874,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             meta=load_state(root/'state/failures'/(relative+'.meta.json'))
             if not failure(relative,None,meta,prior['error'],'final_failure'):continue
             save(prior_retry,{**prior,'status':'final_failure','finalized_at':now.isoformat()})
+            gaps.append({'source':'T86','data_date':prior_day,'error':prior.get('error') or 'T86_DEADLINE_MISSED','status':'final_failure'})
     calendar_raw,calendar_meta=transport.fetch(CALENDAR)
     calendar_file=root/'inputs'/('holidaySchedule-'+now.date().isoformat()+'.json')
     if calendar_raw is None or calendar_meta.get('error'):
@@ -889,7 +902,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             final=not manual_date and now>=collection_cutoff('T86', day)
             recorded=failure(relative,raw,meta,error,'final_failure' if final else 'pending')
             if final and recorded:save(retry,{**updated,'status':'final_failure','finalized_at':now.isoformat()})
-            gaps.append({'source':'T86','error':error})
+            gaps.append({'source':'T86','error':error,'status':'final_failure' if (final and recorded) else 'pending'})
         else:
             success(relative,raw,meta)
             save(mark,{'status':'success','fetched_at':meta.get('fetched_at'),'sha256':digest(raw)})
@@ -1002,7 +1015,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
                 updated=failure_state(done,now,state,error,deadline)
                 recorded=failure(failed_relative,None,provenance,error,'final_failure' if expired else 'pending')
                 if expired and recorded:save(done,{**updated,'status':'final_failure','finalized_at':now.isoformat()})
-                gaps.append({'source':'MOPS_PDF','file':None,'error':error});continue
+                gaps.append({'source':'MOPS_PDF','file':None,'error':error,'status':'final_failure' if (expired and recorded) else 'pending'});continue
             form={'step':'9','filePath':'/home/html/nas/STR/','fileName':name,'functionName':'t100sb02_1'}
             raw,meta=transport.fetch(MOPS,form);error=meta.get('error')
             if not error and (not raw or not raw.startswith(b'%PDF-')):error='NOT_PDF: '+(raw or b'').decode('utf-8',errors='replace')
@@ -1011,7 +1024,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
                 updated=failure_state(done,now,state,error,deadline)
                 recorded=failure(failed_relative,raw,meta,error,'final_failure' if expired else 'pending')
                 if expired and recorded:save(done,{**updated,'status':'final_failure','finalized_at':now.isoformat()})
-                gaps.append({'source':'MOPS_PDF','file':name,'error':error})
+                gaps.append({'source':'MOPS_PDF','file':name,'error':error,'status':'final_failure' if (expired and recorded) else 'pending'})
             else:
                 success(relative,raw,meta)
                 superseded=supersede_failure(root,failed_relative,event,relative,raw)
@@ -1344,7 +1357,7 @@ def main():
         try:
             require_upload_cutover(args.root.absolute())
         except Exception as error:
-            alert_failure(args.root.absolute(), 'cutover', extract_error_code(error), str(error), now=now)
+            alert_cutover_failure(args.root.absolute(), error, job='blocked-data-mirror', now=now)
             raise
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     with shared_lock(root,args.supervised_lock_fd) as acquired:

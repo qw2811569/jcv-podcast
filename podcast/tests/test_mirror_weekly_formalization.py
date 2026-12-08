@@ -216,6 +216,65 @@ class TelegramAlertTests(unittest.TestCase):
             self.assertEqual((bad['action'], bad['error']), ('send_failed', 'INVALID_API_BASE'))
         self.assertEqual(len(self.server.requests), 0)
 
+    def test_symlinked_or_missing_state_root_refused_and_non_utf8_env_degrades(self):
+        missing_root = self.root / 'does-not-exist'
+        with patch('sys.stderr', io.StringIO()):
+            res_missing = alert.notify_failure(
+                missing_root, job='blocked-data-mirror', stage='cutover', reason='ERR', env=self.env)
+        self.assertEqual((res_missing['action'], res_missing['error']), ('alert_error', 'STATE_ROOT_MISSING'))
+        self.assertFalse(missing_root.exists())
+
+        real_target = self.root / 'real-target'
+        real_target.mkdir()
+        link_root = self.root / 'link-root'
+        link_root.symlink_to(real_target)
+        with patch('sys.stderr', io.StringIO()):
+            res_link_root = alert.notify_failure(
+                link_root, job='blocked-data-mirror', stage='cutover', reason='ERR', env=self.env)
+        self.assertEqual((res_link_root['action'], res_link_root['error']), ('alert_error', 'UNSAFE_STATE_ROOT'))
+        self.assertFalse((real_target / 'state').exists())
+
+        link_state_base = self.root / 'link-state-base'
+        link_state_base.mkdir()
+        (link_state_base / 'state').symlink_to(real_target)
+        with patch('sys.stderr', io.StringIO()):
+            res_link_state = alert.notify_failure(
+                link_state_base, job='blocked-data-mirror', stage='upload', reason='ERR', env=self.env)
+        self.assertEqual((res_link_state['action'], res_link_state['error']), ('alert_error', 'UNSAFE_STATE_DIR'))
+
+        link_alert_base = self.root / 'link-alert-base'
+        (link_alert_base / 'state').mkdir(parents=True)
+        (link_alert_base / 'state/ops-alert').symlink_to(real_target)
+        with patch('sys.stderr', io.StringIO()):
+            res_link_alert = alert.notify_failure(
+                link_alert_base, job='blocked-data-mirror', stage='upload', reason='ERR', env=self.env)
+        self.assertEqual((res_link_alert['action'], res_link_alert['error']), ('alert_error', 'UNSAFE_ALERT_DIR'))
+
+        bad_utf8 = self.root / 'bad-utf8.env'
+        bad_utf8.write_bytes(b'\xff\xfeTELEGRAM_BOT_TOKEN=abc\n')
+        self.assertIsNone(alert.read_credentials(env={'PODCAST_ENV_FILE': str(bad_utf8)}))
+
+        # HTTP redirect must not be followed by default opener
+        redir_requests = []
+        class RedirHandler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                redir_requests.append(self.path)
+                self.send_response(302)
+                self.send_header('Location', 'https://attacker.invalid/steal')
+                self.end_headers()
+            def log_message(self, format, *args):
+                pass
+        redir_srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), RedirHandler)
+        self.addCleanup(lambda: (redir_srv.shutdown(), redir_srv.server_close()))
+        threading.Thread(target=redir_srv.serve_forever, daemon=True).start()
+        sent = alert.send_message(
+            {'token': FAKE_TOKEN, 'chat': FAKE_CHAT},
+            'T', 'B',
+            api_base=f'http://127.0.0.1:{redir_srv.server_port}',
+        )
+        self.assertEqual((sent['outcome'], sent['error']), ('failed', 'HTTP_302_OK_false'))
+        self.assertEqual(len(redir_requests), 1)
+
 
 class MirrorWeeklyCliTests(unittest.TestCase):
     def setUp(self):
@@ -367,6 +426,100 @@ class MirrorWeeklyCliTests(unittest.TestCase):
             mirror.main()
         self.assertEqual(len(self.server.requests), 1)
         self.assertIn('FINAL_FAILURE', self.server.requests[0]['payload']['text'])
+
+    def test_mirror_t86_and_mops_pdf_final_failures_and_pre_cutover_safety(self):
+        # 1) Real collect() T86 cutoff final_failure & MOPS_PDF expired final_failure trigger alerts via main()
+        root = self.base / 'mirror-real-final'
+        feed, content = self._make_feed_runs(self.base)
+        now = dt.datetime(2026, 12, 8, 20, 40, tzinfo=mirror.TAIPEI)
+        event = {
+            'event_id': 'evt-1', 'stock_id': '2330', 'end_date': '2026-12-06',
+            'time': '14:00', 'presentation_files_zh': ['233020261206M001.pdf'], 'presentation_files_en': [],
+        }
+
+        class FailFetchTransport:
+            def fetch(self, url, form=None):
+                stamp = now.isoformat()
+                if url == mirror.CALENDAR:
+                    return b'{}', {'source_endpoint': url, 'fetched_at': stamp, 'http_status': 200, 'error': None}
+                if url == mirror.MOPS_LIST:
+                    return b'<html></html>', {'source_endpoint': url, 'fetched_at': stamp, 'http_status': 200, 'error': None}
+                return b'err', {'source_endpoint': url, 'fetched_at': stamp, 'http_status': 503, 'error': 'HTTP 503'}
+
+        def fake_helper(mode, file, arg):
+            if mode == 'calendar':
+                return {'is_trading_day': True}
+            if mode == 'tracking':
+                return [{'stock_id': '2330'}]
+            if mode == 'conferences':
+                return [event] if arg == 'sii' else []
+            return []
+
+        class FixedClock(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+        # Pre-seed a pending T86 from yesterday so prior-day closure is exercised too
+        (root / 'state').mkdir(parents=True)
+        mirror.save(root / 'state/T86-2026-12-07-pending.json', {'status': 'pending', 'attempts': 1, 'error': 'PRIOR_T86_ERR'})
+        mirror.save(root / 'state/failures/twse/T86-20261207.json.meta.json', {'source_endpoint': 'fixture', 'data_date': '2026-12-07'})
+
+        argv = ['blocked-data-mirror.py', '--root', str(root), '--content-root', str(content), '--feed-runs-root', str(feed)]
+        with patch.dict(os.environ, self.env, clear=True), \
+                patch.object(mirror, 'workspace_paths', side_effect=AssertionError('NO_WORKSPACE_ROOT')), \
+                patch.object(mirror, 'require_development_host'), \
+                patch.object(mirror, 'refresh_feed_content', side_effect=ValueError('LATEST_FEED_SNAPSHOT_MISSING')), \
+                patch.object(mirror, 'helper', side_effect=fake_helper), \
+                patch.object(mirror.market, 'Transport', FailFetchTransport), \
+                patch.object(mirror.dt, 'datetime', FixedClock), \
+                patch('sys.argv', argv), patch('sys.stdout', new=io.StringIO()):
+            mirror.main()
+        self.assertEqual(len(self.server.requests), 1)
+        alert_text = self.server.requests[0]['payload']['text']
+        self.assertIn('FINAL_FAILURE', alert_text)
+        self.assertIn('T86:', alert_text)
+        self.assertIn('MOPS_PDF:', alert_text)
+
+        # 2) Pre-cutover root (cutover.json missing) must not mutate state/ when cutover check fails
+        pre_cutover = self.base / 'pre-cutover-root'
+        (pre_cutover / 'state').mkdir(parents=True)
+        (pre_cutover / 'batches').mkdir()
+        (pre_cutover / 'data-cache').mkdir()
+        with patch.dict(os.environ, self.env, clear=True), \
+                patch.object(mirror, 'require_development_host'), \
+                patch.object(mirror.platform, 'system', return_value='Darwin'), \
+                patch('sys.argv', [*argv, '--upload', '--root', str(pre_cutover)]), \
+                patch('sys.stderr', new=io.StringIO()):
+            with self.assertRaisesRegex(ValueError, 'CUTOVER_FILE_MISSING_OR_UNSAFE'):
+                mirror.main()
+        self.assertFalse((pre_cutover / 'state/ops-alert').exists())
+        self.assertEqual(len(self.server.requests), 1)
+
+    def test_weekly_cli_holiday_no_trading_days_does_not_alert(self):
+        root = self.base / 'weekly-holiday'
+        holiday_day = '2026-10-26'  # Monday holiday (non-trading day)
+        clock = dt.datetime.fromisoformat('2026-10-26T20:50:00+08:00')
+
+        class FixedHoliday(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return clock.astimezone(tz) if tz else clock.replace(tzinfo=None)
+
+        class DenyTransport:
+            def fetch(self, *args, **kwargs):
+                raise AssertionError('NO_NETWORK_ON_HOLIDAY')
+
+        with patch.dict(os.environ, self.env, clear=True), \
+                patch.object(weekly.mirror, 'workspace_paths', side_effect=AssertionError('NO_WORKSPACE_ROOT')), \
+                patch.object(weekly.mirror, 'require_development_host'), \
+                patch.object(weekly.market, 'Transport', DenyTransport), \
+                patch.object(weekly.dt, 'datetime', FixedHoliday), \
+                patch('sys.argv', ['weekly-market-materials.py', '--root', str(root), '--date', holiday_day]), \
+                patch('sys.stdout', new=io.StringIO()):
+            rc = weekly.main()
+        self.assertEqual(rc, 2)
+        self.assertEqual(len(self.server.requests), 0)
 
     def test_weekly_cli_without_workspace_root_and_cutoff_alert_rules(self):
         root = self.base / 'weekly-state'

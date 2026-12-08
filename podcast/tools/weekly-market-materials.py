@@ -140,8 +140,7 @@ def main():
         try:
             mirror.require_upload_cutover(args.root.absolute())
         except Exception as error:
-            mirror.alert_failure(args.root.absolute(), 'cutover', mirror.extract_error_code(error), str(error),
-                                 job='weekly-market', now=now)
+            mirror.alert_cutover_failure(args.root.absolute(), error, job='weekly-market', now=now)
             raise
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     with mirror.shared_lock(root,args.supervised_lock_fd) as acquired:
@@ -174,7 +173,7 @@ def main():
                                          f"batch={batch.name} reason={up.get('reason')}",
                                          job='weekly-market', now=now)
             mirror.save(batch/'report.json',result)
-            if result['error'] is not None:
+            if result['error'] is not None and result['error'] != 'NO_TRADING_DAYS':
                 gaps = result.get('gaps') or []
                 should_alert = (
                     now >= mirror.collection_cutoff('weekly', day)
