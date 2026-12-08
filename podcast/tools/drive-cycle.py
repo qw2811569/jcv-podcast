@@ -105,17 +105,9 @@ class ApiReader:
 
 
 def feed_reader():
-    """Read-only Drive access for the feed's method gate and second-feed packet check."""
+    """Read-only Drive access for the feed's method gate, second-feed packet check, and failure-notice readback."""
     return ApiReader()
 
-
-def native_drive():
-    # Existing read-only Apps transport; now only the failure notice still uses it.
-    spec = importlib.util.spec_from_file_location('drive_native_adapter',
-        Path(__file__).parent / 'lib/drive-native-adapter.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.NativeDrive()
 
 INBOX_FOLDER = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 DENIED_FOLDERS = {'1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'}
@@ -1140,6 +1132,98 @@ def run_api_uploader(manifest, receipt, log):
     return code
 
 
+BATCH_RECEIPT = Path(__file__).with_name('drive-batch-receipt.py')
+# inbox/batch-receipts/<episode>/<receipt>.json: where the integration end (MacBook n8n, QOP-28) reads A's receipts.
+BATCH_RECEIPT_DRIVE_FOLDER = 'batch-receipts'
+# Bounds for the whole post-feed step (check + copy <= ~10 min), so a slow Drive cannot reach the next slot.
+BATCH_CHECK_TIMEOUT = 300
+BATCH_COPY_TIMEOUT = 300
+
+
+def batch_receipt_after_feed(state_root, date, *, podcast_root=None):
+    """QOP-28: after a DONE feed run, the batch arrival check (drive-batch-receipt.py, PR #215) runs live
+    through the Drive API and its receipt is copied into the inbox for the integration end.
+
+    The check itself is read only (drive_writes 0) and leaves its immutable receipt in
+    <state_root>/../batch-receipts/<episode>/. The copy goes through the same uploader, the feed's only
+    Drive writer, in JP-21 mode (create; a same-name same-SHA file is reused; nothing is updated) under a
+    name that is unique per receipt, holding drive-writer.lock like every other feed write (busy: skipped).
+    The outcome is one summary dict for stderr; an incomplete or failed check is the receipt's own status
+    (receipt_status), not a feed failure. Dispatching a batch once (by batch_key) is the integration end's job."""
+    root = Path(state_root)
+    out_dir = (root.parent / 'batch-receipts').resolve()
+    command = [sys.executable, '-I', str(BATCH_RECEIPT), '--podcast-root', str(podcast_root or formal_reader.MAC_FORMAL_ROOT),
+               '--date', date, '--drive-api', '--feed-state', str(root), '--out-dir', str(out_dir)]
+    if DRIVE_API_BASE is not None:
+        command += ['--api-base', DRIVE_API_BASE]
+    out = {'status': 'BATCH_RECEIPT', 'date': date}
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=BATCH_CHECK_TIMEOUT)
+    except (OSError, subprocess.SubprocessError) as error:
+        return {**out, 'receipt_status': None, 'error': 'CHECK_NOT_RUN ' + type(error).__name__}
+    lines = [line for line in result.stdout.splitlines() if line.startswith('{')]
+    try:
+        summary = json.loads(lines[-1]) if lines else {}
+    except ValueError:
+        summary = {}
+    summary = summary if isinstance(summary, dict) else {}
+    out.update(exit=result.returncode, receipt_status=summary.get('status'),
+               **{key: summary.get(key) for key in ('episode', 'batch_key', 'dispatch', 'receipt', 'error')})
+    if result.returncode not in (0, 3, 5, 6):
+        out['stderr_tail'] = feed_status.redact(result.stderr[-400:])
+    if not summary.get('receipt'):  # NOT_DUE (exit 5) writes nothing; so does a failed local publish
+        return out
+    path = Path(summary['receipt'])
+    episode = summary.get('episode') if re.fullmatch(r'ep[1-9][0-9]*', str(summary.get('episode'))) else 'unknown'
+    # Only a receipt A itself just published may travel: <out_dir>/<episode>/<name>.json, a regular file.
+    if path.is_symlink() or not path.is_file() or path.suffix != '.json' or path.parent.name != episode \
+            or path.parent.parent != out_dir or path.resolve() != path:
+        out['drive'] = {'status': 'NOT_COPIED', 'error': 'RECEIPT_PATH_UNEXPECTED'}
+        return out
+    with writer_lock(root, 'batch-receipt-copy') as acquired:
+        if not acquired:
+            out['drive'] = {'status': 'NOT_COPIED', 'error': 'DRIVE_WRITER_BUSY'}
+            return out
+        raw = path.read_bytes()
+        relative = f'{BATCH_RECEIPT_DRIVE_FOLDER}/{episode}/{path.name}'
+        attempt = path.with_name(path.stem + '.drive')
+        attempt.mkdir()
+        upload_receipt, manifest, log = attempt / 'upload-receipt.json', attempt / 'upload-manifest.json', attempt / 'uploader.log'
+        write_new(manifest, (json.dumps({'allowed_root': INBOX_FOLDER, 'receipt': str(upload_receipt), 'files': [
+            {'relative_path': relative, 'local_path': str(path), 'bytes': len(raw), 'sha256': sha256(raw),
+             'mime': 'application/json'}]}, ensure_ascii=False, indent=2) + '\n').encode())
+        upload = [sys.executable, '-I', str(UPLOADER), 'upload', '--manifest', str(manifest), '--receipt', str(upload_receipt),
+                  '--timeout', '30', '--read-retries', '1', '--backoff', '1']
+        if DRIVE_API_BASE is not None:
+            upload += ['--api-base', DRIVE_API_BASE, '--backoff', '0']
+        try:
+            done = subprocess.run(upload, capture_output=True, text=True, timeout=BATCH_COPY_TIMEOUT)
+            code, output = done.returncode, done.stdout + done.stderr
+        except subprocess.TimeoutExpired as error:
+            code, output = None, f'{error.stdout or ""}{error.stderr or ""}\nUPLOADER_TIMEOUT'
+        log.write_text(feed_status.redact(output if isinstance(output, str) else str(output)))
+    value = json.loads(upload_receipt.read_bytes()) if upload_receipt.is_file() else {}
+    value = value if isinstance(value, dict) else {}
+    files = value.get('files') if isinstance(value.get('files'), list) else []
+    row = files[0] if value.get('status') == 'DONE' and files and isinstance(files[0], dict) else {}
+    out['drive'] = {'exit': code, 'status': value.get('status'), 'write_state': value.get('write_state'),
+                    'relative_path': 'inbox/' + relative, 'file_id': row.get('file_id'), 'parent_id': row.get('parent_id'),
+                    'sha256': row.get('readback_sha256'), 'upload_receipt': str(upload_receipt)}
+    return out
+
+
+def after_feed(result, state_root, date, *, replay=False, run=batch_receipt_after_feed):
+    """Run the post-feed batch check only for a DONE/ALREADY_DONE feed (never for STOPPED, RETRYABLE or a replay).
+    Nothing it does can raise into the feed: any failure becomes the returned summary."""
+    if replay or not date or result.get('status') not in {'DONE', 'ALREADY_DONE'}:
+        return None
+    try:
+        return run(state_root, date)
+    except Exception as error:  # the feed result is already decided and printed
+        return {'status': 'BATCH_RECEIPT', 'date': date, 'receipt_status': None,
+                'error': 'POST_FEED_STEP_FAILED ' + type(error).__name__}
+
+
 def api_upload(ready, reader=None):
     """Upload the frozen feed through the Drive API uploader, then prove DONE independently.
 
@@ -1410,8 +1494,11 @@ def failure_notice_plan(key, state):
             'feed_readback_required': outcome == 'UNKNOWN'}
 
 
+FAILURE_NOTICE_UPLOAD_TIMEOUT = 120
+
+
 def publish_failure_notice(state_root, key, *, reader=None):
-    """At most one create for this slot; reconcile by metadata and exact raw bytes."""
+    """At most one create for this slot via Drive API; reconcile by metadata and exact raw bytes."""
     if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}-(?:wed|fri-[12])', key):
         raise ValueError('FAILURE_NOTICE_SLOT_INVALID')
     root = Path(state_root)
@@ -1425,8 +1512,9 @@ def publish_failure_notice(state_root, key, *, reader=None):
         if plan is None:
             return None
         work = root / 'failure-notices' / key
+        attempt = work / 'drive-api-1'
         plan_path, claim, confirmed = (work / name for name in ('plan.json', 'dispatch.json', 'readback.json'))
-        if any(p.is_symlink() for p in (root, work.parent, work, plan_path, claim, confirmed)):
+        if any(p.is_symlink() for p in (root, work.parent, work, attempt, plan_path, claim, confirmed)):
             raise ValueError('FAILURE_NOTICE_UNSAFE_PATH')
         work.mkdir(parents=True, exist_ok=True, mode=0o700)
         if not plan_path.exists():
@@ -1443,12 +1531,12 @@ def publish_failure_notice(state_root, key, *, reader=None):
             if any(saved.get(k) != v for k, v in binding.items()):
                 raise ValueError('FAILURE_NOTICE_READBACK_PIN_MISMATCH')
             return {**saved, 'status': 'FAILURE_NOTICE_ALREADY_CONFIRMED'}
-        if claim.exists() and json.loads(claim.read_bytes()) != {**binding, 'status': 'REQUESTED_UNCONFIRMED'}:
-            raise ValueError('FAILURE_NOTICE_INTENT_PIN_MISMATCH')
-        drive = None
-        try:
-            drive = (reader or native_drive)()
-            def readback():
+        if claim.exists():
+            if json.loads(claim.read_bytes()) != {**binding, 'status': 'REQUESTED_UNCONFIRMED'}:
+                raise ValueError('FAILURE_NOTICE_INTENT_PIN_MISMATCH')
+            drive = None
+            try:
+                drive = (reader or feed_reader)()
                 listing = drive.listing(INBOX_FOLDER)
                 if listing.get('completeness') not in {'declared_complete', 'below_top_k_no_flags'} \
                         or listing.get('next_page_token'):
@@ -1458,47 +1546,96 @@ def publish_failure_notice(state_root, key, *, reader=None):
                 if len(rows) > 1:
                     raise ValueError('FAILURE_NOTICE_DUPLICATE_NAME')
                 if not rows:
-                    return None
+                    return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND'}
                 ident = rows[0]['id']
                 if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident):
                     raise ValueError('FAILURE_NOTICE_DRIVE_ID_INVALID')
                 meta = drive.metadata(ident)
                 if meta.get('id') != ident or meta.get('parent_ids') != [INBOX_FOLDER] \
                         or meta.get('name', meta.get('title')) != name or meta.get('mime_type') != 'application/json' \
-                        or drive.raw(meta) != raw:
+                        or meta.get('trashed') or drive.raw(meta) != raw:
                     raise ValueError('FAILURE_NOTICE_READBACK_CONFLICT')
-                return ident
-            ident = readback()
-            if ident is None:
-                if claim.exists():
-                    return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND'}
-                create_prepare_claim(claim, {**binding, 'status': 'REQUESTED_UNCONFIRMED'})
-                # Same existing Apps interface as the native transcript adapter. No
-                # model turn, updates, replacements, packet or test-folder writes.
-                reply = drive.client.rpc('mcpServer/tool/call', {'threadId': drive.client.thread_id,
-                    'server': 'codex_apps', 'tool': 'google_drive.upload_file', 'arguments': {
-                        'file_uri': str(plan_path.resolve()), 'mime_type': 'application/json',
-                        'file_name': name, 'parent_folder_id': INBOX_FOLDER}}, timeout=90)
-                value = reply.get('result', reply)
-                expected = (value.get('structuredContent') or {}).get('id')
-                if value.get('isError') or not isinstance(expected, str) or not expected:
-                    return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND'}
-                ident = readback()
-                if ident != expected:
-                    return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND'}
-            result = {**binding, 'status': 'FAILURE_NOTICE_CONFIRMED', 'drive_id': ident}
-            create_prepare_claim(confirmed, result)
-            return result
-        except (OSError, ValueError, TypeError, AttributeError, RuntimeError, KeyError, subprocess.SubprocessError) as error:
-            # Provider payloads can include auth details; keep only the stage and exception class.
-            return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND' if claim.exists()
-                    else 'FAILURE_NOTICE_READ_BEFORE_CREATE_FAILED', 'error_type': type(error).__name__}
-        finally:
-            if drive is not None:
-                try:
-                    drive.close()
-                except (OSError, subprocess.SubprocessError):
-                    pass
+                result = {**binding, 'status': 'FAILURE_NOTICE_CONFIRMED', 'drive_id': ident, 'transport': API_TRANSPORT}
+                create_prepare_claim(confirmed, result)
+                return result
+            except (OSError, ValueError, TypeError, AttributeError, RuntimeError, KeyError, subprocess.SubprocessError) as error:
+                # Never expose raw exception messages that could hold auth/provider payloads.
+                return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND', 'error_type': type(error).__name__}
+            finally:
+                if drive is not None:
+                    try:
+                        drive.close()
+                    except (OSError, subprocess.SubprocessError):
+                        pass
+
+        create_prepare_claim(claim, {**binding, 'status': 'REQUESTED_UNCONFIRMED'})
+        attempt.mkdir(mode=0o700, exist_ok=False)
+        manifest_path = attempt / 'upload-manifest.json'
+        upload_receipt = attempt / 'upload-receipt.json'
+        log_path = attempt / 'uploader.log'
+        write_new(manifest_path, (json.dumps({
+            'allowed_root': INBOX_FOLDER,
+            'receipt': str(upload_receipt),
+            'files': [{
+                'relative_path': name,
+                'local_path': str(plan_path.resolve()),
+                'bytes': len(raw),
+                'sha256': binding['sha256'],
+                'mime': 'application/json',
+                'operation': 'create_or_reuse_exact',
+                'publish_last': False,
+            }],
+        }, ensure_ascii=False, indent=2) + '\n').encode())
+        command = [sys.executable, '-I', str(UPLOADER), 'upload',
+                   '--manifest', str(manifest_path), '--receipt', str(upload_receipt),
+                   '--timeout', '10' if DRIVE_API_BASE is not None else '30',
+                   '--read-retries', '1',
+                   '--backoff', '0' if DRIVE_API_BASE is not None else '1']
+        if DRIVE_API_BASE is not None:
+            command += ['--api-base', DRIVE_API_BASE]
+        try:
+            done = subprocess.run(command, capture_output=True, text=True, timeout=FAILURE_NOTICE_UPLOAD_TIMEOUT)
+            code, output = done.returncode, done.stdout + done.stderr
+        except subprocess.TimeoutExpired as error:
+            code, output = None, f'{error.stdout or ""}{error.stderr or ""}\nUPLOADER_TIMEOUT'
+        except (OSError, subprocess.SubprocessError) as error:
+            code, output = None, f'UPLOADER_RUN_ERROR {type(error).__name__}\n'
+        log_path.write_text(feed_status.redact(output if isinstance(output, str) else str(output)))
+        value = None
+        if upload_receipt.is_file() and not upload_receipt.is_symlink():
+            try:
+                loaded = json.loads(upload_receipt.read_bytes())
+                if isinstance(loaded, dict):
+                    value = loaded
+            except (OSError, ValueError):
+                value = None
+        error = value.get('error') if isinstance(value, dict) and isinstance(value.get('error'), str) else None
+        if code == 0 and isinstance(value, dict) and value.get('status') == 'DONE':
+            files = value.get('files')
+            row = files[0] if isinstance(files, list) and len(files) == 1 and isinstance(files[0], dict) else None
+            ident = row.get('file_id') if row else None
+            if row is not None and row.get('relative_path') == name and row.get('name') == name \
+                    and row.get('root') == INBOX_FOLDER and row.get('parent_id') == INBOX_FOLDER \
+                    and row.get('mime_type') == 'application/json' and row.get('bytes') == len(raw) \
+                    and row.get('sha256') == binding['sha256'] and row.get('readback_sha256') == binding['sha256'] \
+                    and row.get('requested_operation') == 'create_or_reuse_exact' \
+                    and row.get('operation') in {'CREATED', 'REUSED'} \
+                    and isinstance(ident, str) and re.fullmatch(r'[A-Za-z0-9_-]+', ident):
+                result = {**binding, 'status': 'FAILURE_NOTICE_CONFIRMED', 'drive_id': ident,
+                          'operation': row['operation'], 'transport': API_TRANSPORT,
+                          'upload_receipt': str(upload_receipt)}
+                create_prepare_claim(confirmed, result)
+                return result
+        if code == 2 and isinstance(value, dict) and value.get('status') == 'STOPPED' \
+                and value.get('write_state') == 'NOT_WRITTEN' \
+                and value.get('created') == [] and value.get('unknown_write') is None:
+            return {**binding, 'status': 'FAILURE_NOTICE_NOT_WRITTEN', 'transport': API_TRANSPORT,
+                    'api_exit_code': code, 'write_state': 'NOT_WRITTEN', 'error': error,
+                    'upload_receipt': str(upload_receipt)}
+        return {**binding, 'status': 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND', 'transport': API_TRANSPORT,
+                'api_exit_code': code,
+                'write_state': value.get('write_state') if isinstance(value, dict) else None,
+                'error': error, 'upload_receipt': str(upload_receipt)}
 
 
 def pinned_bytes(binding, limit=4 * 1024 * 1024):
@@ -2006,7 +2143,13 @@ def main(argv=None):
         if args.method_update_manifest or args.verify_only or args.replay_manifest or args.replay_manifest_sha256 or args.run_root or args.air_date or args.registry or args.source_root or args.expected_episode:
             parser.error('readback recovery cannot prepare, replay, or upload')
         result = recover_readback(args.state_root, args.recover_key, args.readback_receipt, args.readback_receipt_sha256)
-        print(json.dumps(result, ensure_ascii=False))
+        print(json.dumps(result, ensure_ascii=False), flush=True)
+        recovered = re.match(r'(\d{4}-\d{2}-\d{2})-(?:wed|fri)', args.recover_key)
+        if platform.system() == 'Darwin' and recovered:
+            # A readback-proven recovery is the feed's own retry path: the batch check follows it as after a DONE slot.
+            summary = after_feed(result, args.state_root, recovered[1])
+            if summary is not None:
+                print(json.dumps(summary, ensure_ascii=False), file=sys.stderr, flush=True)
         return 0 if result['status'] in {'DONE', 'ALREADY_DONE'} else 3
     if bool(args.replay_manifest) != bool(args.replay_manifest_sha256):
         parser.error('replay requires manifest and exact SHA256 together')
@@ -2089,12 +2232,19 @@ def main(argv=None):
         key = f'{date}-{kind}' + (f'-{feed_number_for(now)}' if kind == 'fri' else '')
         try:
             notice = publish_failure_notice(args.state_root, key)
-        except (OSError, TypeError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        except Exception as error:
             notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': type(error).__name__}
         if notice is not None:
-            print(json.dumps(notice, ensure_ascii=False), file=sys.stderr)
+            print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
     alert_friday_stop(result)
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(result, ensure_ascii=False), flush=True)
+    if mac_local:
+        # After the feed result is printed: the batch check never changes it or the exit code.
+        resumed = re.match(r'\d{4}-\d{2}-\d{2}', args.resume_prepare_key or '')
+        date = result.get('date') or (resumed[0] if resumed else slot[0] if slot else None)
+        summary = after_feed(result, args.state_root, date, replay=bool(replay))
+        if summary is not None:
+            print(json.dumps(summary, ensure_ascii=False), file=sys.stderr, flush=True)
     return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
 
 

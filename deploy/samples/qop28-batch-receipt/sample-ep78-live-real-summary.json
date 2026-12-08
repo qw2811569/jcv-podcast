@@ -1,0 +1,49 @@
+{
+  "schema": "drive-batch-receipt/v1",
+  "mode": "live",
+  "status": "INCOMPLETE",
+  "complete": false,
+  "episode": "ep78",
+  "air_date": "2026-12-04",
+  "slot_type": "fri",
+  "expected": 337,
+  "verified": 17,
+  "batch_key": "2ab71de4291a777ef74c3a78ff4b03f162428100c4267e3b308fe6f5dad9780a",
+  "drive_writes": 0,
+  "dispatch": {
+    "eligible": false,
+    "reason": "BRIEF_NOT_ON_DRIVE"
+  },
+  "checked_at_taipei": "2026-12-08T15:25:16.157787+08:00",
+  "listing": {
+    "source": "drive-api",
+    "direct_files": 393,
+    "with_sha256": 393,
+    "shortcuts_skipped": 0
+  },
+  "brief": {
+    "status": "MISSING",
+    "bytes": 125083
+  },
+  "packet": {
+    "status": "PACKET_OTHER_BATCH",
+    "packet_episode": "ep71"
+  },
+  "handoff": {
+    "feed_state": "~/.local/state/jcv-podcast/drive-feed/state",
+    "runs": {
+      "2026-12-04-fri-2": "STOPPED",
+      "2026-12-04-fri-1": "STOPPED"
+    },
+    "latest": "2026-12-04-fri-2",
+    "feed_number": 2,
+    "transport": null,
+    "packet_raw_sha256": null,
+    "status": "FEED_NOT_DONE"
+  },
+  "item_status_counts": {
+    "VERIFIED": 17,
+    "MISSING": 319,
+    "NOT_TRANSPORTED": 2
+  }
+}

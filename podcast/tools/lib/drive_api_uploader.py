@@ -298,8 +298,9 @@ class DriveApi:
             raise Stop(code, 'not an object')
         return value
 
-    def metadata(self, file_id):
-        raw = self._read(self._url('/drive/v3/files/' + file_id, {'fields': FILE_FIELDS, 'supportsAllDrives': 'true'}))
+    def metadata(self, file_id, fields=FILE_FIELDS):
+        # `fields` lets a read-only caller (drive-batch-receipt) also ask for sha256Checksum; writes keep FILE_FIELDS.
+        raw = self._read(self._url('/drive/v3/files/' + file_id, {'fields': fields, 'supportsAllDrives': 'true'}))
         value = self._json(raw, 'METADATA_INVALID')
         if value.get('id') != file_id:
             raise Stop('METADATA_ID_MISMATCH', file_id)
@@ -308,12 +309,12 @@ class DriveApi:
     def download(self, file_id):
         return self._read(self._url('/drive/v3/files/' + file_id, {'alt': 'media', 'supportsAllDrives': 'true'}))
 
-    def list_children(self, parent):
+    def list_children(self, parent, fields=FILE_FIELDS):
         """Complete child listing of one folder; every page, no silent truncation."""
         rows, seen_ids, seen_tokens, token = [], set(), set(), None
         for _ in range(MAX_LIST_PAGES):
             params = {'q': f"'{parent}' in parents and trashed = false", 'pageSize': str(LIST_PAGE_SIZE),
-                      'fields': 'nextPageToken,incompleteSearch,files(' + FILE_FIELDS + ')',
+                      'fields': 'nextPageToken,incompleteSearch,files(' + fields + ')',
                       'supportsAllDrives': 'true', 'includeItemsFromAllDrives': 'true', 'spaces': 'drive'}
             if token:
                 params['pageToken'] = token

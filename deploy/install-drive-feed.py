@@ -10,6 +10,7 @@ FILES = (
     'podcast/tools/lib/feed-status.py',
     'podcast/tools/lib/codex_refusal.py',
     'podcast/tools/lib/drive_api_uploader.py',  # JP-23: the feed's only Drive writer
+    'podcast/tools/drive-batch-receipt.py', 'podcast/tools/drive-batch-plan.mjs',  # QOP-28: batch arrival check after a DONE feed
     'podcast/tools/lib/drive-session/bridge-local-config.mjs',
     'podcast/tools/episode-types.json', 'podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
