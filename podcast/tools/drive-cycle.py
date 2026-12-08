@@ -105,7 +105,7 @@ class ApiReader:
 
 
 def feed_reader():
-    """Read-only Drive access for the feed's method gate and second-feed packet check."""
+    """Read-only Drive access for the feed's method gate, second-feed packet check, and failure-notice readback."""
     return ApiReader()
 
 
@@ -1553,7 +1553,7 @@ def publish_failure_notice(state_root, key, *, reader=None):
                 meta = drive.metadata(ident)
                 if meta.get('id') != ident or meta.get('parent_ids') != [INBOX_FOLDER] \
                         or meta.get('name', meta.get('title')) != name or meta.get('mime_type') != 'application/json' \
-                        or drive.raw(meta) != raw:
+                        or meta.get('trashed') or drive.raw(meta) != raw:
                     raise ValueError('FAILURE_NOTICE_READBACK_CONFLICT')
                 result = {**binding, 'status': 'FAILURE_NOTICE_CONFIRMED', 'drive_id': ident, 'transport': API_TRANSPORT}
                 create_prepare_claim(confirmed, result)

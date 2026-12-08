@@ -1012,7 +1012,7 @@ class FailureNoticeDriveApiTest(FakeDriveCase):
         original = self.write_stopped_state(state_root)
         key = '2026-12-04-fri-1'
         name = 'FEED-FAILURE-EP78-2026-12-04-fri-1.json'
-        with mock.patch.dict(os.environ, {'PATH': str(Path(sys.executable).parent)}):
+        with mock.patch.dict(os.environ, {'PATH': ''}):
             receipt = self.dc.publish_failure_notice(state_root, key)
         self.assertEqual((receipt['status'], receipt['operation'], receipt['transport'], receipt['file_name']),
                          ('FAILURE_NOTICE_CONFIRMED', 'CREATED', 'drive-api/v1', name))
@@ -1147,6 +1147,26 @@ class FailureNoticeDriveApiTest(FakeDriveCase):
         third = self.dc.publish_failure_notice(state_root, key)
         self.assertEqual((third['status'], third['drive_id']), ('FAILURE_NOTICE_ALREADY_CONFIRMED', second['drive_id']))
         self.assertEqual(len(self.fake.log), log_len)
+
+    def test_failure_notice_unexpected_exception_preserves_feed_result_and_logs_stderr(self):
+        state_root = Path(self.tmp.name).resolve() / 'fn-main-exc-state'
+        run_root = Path(self.tmp.name).resolve() / 'fn-main-exc-runs'
+        key = '2026-12-04-fri-1'
+        with mock.patch.object(self.dc, 'publish_failure_notice',
+                               side_effect=RuntimeError('secret-sentinel-should-not-leak')):
+            code, stdout_text, stderr_text = self.run_mac_stopped_main(state_root, run_root)
+        self.assertEqual(code, 3)
+        feed_out = json.loads(stdout_text.strip().splitlines()[-1])
+        self.assertEqual((feed_out['status'], feed_out['stage'], feed_out['reason']),
+                         ('STOPPED', 'prepare', 'READINESS_ERROR_STOP_SEE_LOG'))
+        saved_state = json.loads((state_root / f'{key}.json').read_bytes())
+        self.assertEqual(saved_state['status'], 'STOPPED')
+        self.assertEqual(saved_state['reason'], 'READINESS_ERROR_STOP_SEE_LOG')
+        stderr_lines = [json.loads(line) for line in stderr_text.splitlines() if line.startswith('{')]
+        notice_line = next(row for row in stderr_lines if row.get('key') == key)
+        self.assertEqual(notice_line, {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': 'RuntimeError'})
+        self.assertNotIn('secret-sentinel-should-not-leak', stdout_text)
+        self.assertNotIn('secret-sentinel-should-not-leak', stderr_text)
 
 
 if __name__ == '__main__':

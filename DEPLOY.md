@@ -105,13 +105,13 @@ launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/jcv-podcast-drive
 launchctl print "gui/$(id -u)/jcv-podcast-drive-feed"
 ```
 
-確認 `launchctl list | grep jcv-podcast-drive-feed` 已載入，且 `WorkingDirectory` 指向 `$RELEASE_SHA`。
+確認 `launchctl list | grep jcv-podcast-drive-feed` 已載入，並從上方 `launchctl print` 輸出確認 `WorkingDirectory` 指向 `$RELEASE_SHA`。
 
 ---
 
 ## 回退步驟
 
-若換版後出現非預期問題，**保留所有 `state/`、`runs/`、`logs/`、`failure-notices/` 與既有 lock inode（不得清空或刪鎖）**，依下列指令切回 `43ab31ec`：
+若換版後出現非預期問題，**保留所有 `state/`（含 `state/failure-notices/`）、`runs/`、`logs/` 與既有 lock inode（不得清空或刪鎖）**，依下列指令切回 `43ab31ec`：
 
 ```zsh
 launchctl bootout "gui/$(id -u)/jcv-podcast-drive-feed" || true
@@ -127,5 +127,5 @@ launchctl print "gui/$(id -u)/jcv-podcast-drive-feed"
 ## 自然驗收點
 
 1. **排程正常放料不退化**：下一個自然排程時段（週三 15:35、週五 15:35 或 18:40 Taipei）執行完畢後，`launchctl list` 顯示 exit 0（`DONE` / `ALREADY_DONE`），`~/.local/state/jcv-podcast/drive-feed/state/<key>.json` 維持原 `drive-api/v1` 格式與後置 `drive-batch-receipt` 流程。
-2. **失敗通知無 Codex 依賴**：當任一 slot 進入 `STOPPED`／`RETRYABLE` 時，檢查 `~/.local/state/jcv-podcast/drive-feed/logs/stderr.log` 應出現失敗通知 JSON，且 `~/.local/state/jcv-podcast/drive-feed/failure-notices/<key>/readback.json` 含 `"status": "FAILURE_NOTICE_CONFIRMED"` 與 `"transport": "drive-api/v1"`，同時 Drive inbox 出現對應 `FEED-FAILURE-<EP>-<key>.json`，過程中完全不啟動 `codex app-server`。
+2. **失敗通知無 Codex 依賴**：當任一 slot 進入 `STOPPED`／`RETRYABLE` 時，檢查 `~/.local/state/jcv-podcast/drive-feed/logs/stderr.log` 應出現失敗通知 JSON，且 `~/.local/state/jcv-podcast/drive-feed/state/failure-notices/<key>/readback.json` 含 `"status": "FAILURE_NOTICE_CONFIRMED"` 與 `"transport": "drive-api/v1"`，同時 Drive inbox 出現對應 `FEED-FAILURE-<EP>-<key>.json`，過程中完全不啟動 `codex app-server`。
 3. **通知上傳失敗不蓋掉 feed 結果**：若通知上傳階段遭 Drive 拒絕或網路不可達，`stderr.log` 僅補一行 `"status": "FAILURE_NOTICE_NOT_WRITTEN"`（或 `FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND`），`state/<key>.json` 與 stdout 仍保留原本的 feed `STOPPED`／`RETRYABLE` 結果與 exit code 3。
