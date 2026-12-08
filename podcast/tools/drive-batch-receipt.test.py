@@ -940,5 +940,214 @@ class FeedHookTest(FakeDriveCase):
                          (3, 'STOPPED', 'CONFIRMED_PARTIAL', None))
 
 
+class FailureNoticeDriveApiTest(FakeDriveCase):
+    """drive-cycle.publish_failure_notice via Drive API uploader (zero codex_apps / app-server)."""
+
+    def setUp(self):
+        super().setUp()
+        spec = importlib.util.spec_from_file_location('drive_cycle_failure_notice', PODCAST / 'tools/drive-cycle.py')
+        self.dc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.dc)
+        base = mock.patch.object(self.dc, 'DRIVE_API_BASE', self.base)
+        base.start()
+        self.addCleanup(base.stop)
+        self.load()
+
+    def write_stopped_state(self, state_root, key='2026-12-04-fri-1', episode='ep78'):
+        state_root.mkdir(parents=True, exist_ok=True)
+        payload = {
+            'status': 'STOPPED',
+            'stage': 'prepare',
+            'date': '2026-12-04',
+            'slot': 'fri',
+            'feed_number': 1,
+            'reason': 'SOURCE_REFERENCE_BINDING_MISMATCH: ep78/source.json',
+            'preparation': {
+                'status': 'STOPPED',
+                'episode': episode,
+                'pointer': {
+                    'episode': episode,
+                    'failure_reason': 'SOURCE_REFERENCE_BINDING_MISMATCH: ep78/source.json',
+                },
+            },
+        }
+        state_path = state_root / f'{key}.json'
+        raw = (json.dumps(payload, ensure_ascii=False, indent=2) + '\n').encode()
+        state_path.write_bytes(raw)
+        return raw
+
+    def run_mac_stopped_main(self, state_root, run_root, key='2026-12-04-fri-1', episode='ep78'):
+        class Clock(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 4, 7, 35, tzinfo=datetime.timezone.utc).astimezone(tz)
+
+        pointer = {
+            'status': 'STOPPED',
+            'reason': 'READINESS_ERROR_STOP_SEE_LOG',
+            'episode': episode,
+            'failure_reason': 'SOURCE_REFERENCE_BINDING_MISMATCH: ep78/source.json',
+            'late_first_allowed': False,
+        }
+        real_run = subprocess.run
+
+        def dispatch_run(command, **kwargs):
+            if len(command) > 1 and str(command[1]).endswith('/wait-drive-session.py'):
+                return subprocess.CompletedProcess(command, 3, json.dumps(pointer), '')
+            return real_run(command, **kwargs)
+
+        stdout_buf, stderr_buf = io.StringIO(), io.StringIO()
+        with mock.patch.object(self.dc.datetime, 'datetime', Clock), \
+                mock.patch.object(self.dc.platform, 'system', return_value='Darwin'), \
+                mock.patch.object(self.dc, 'require_development_host'), \
+                mock.patch.object(self.dc, 'market_closure', return_value=None), \
+                mock.patch.object(self.dc, 'alert_friday_stop'), \
+                mock.patch.object(self.dc.subprocess, 'run', side_effect=dispatch_run), \
+                contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
+            code = self.dc.main(['--state-root', str(state_root), '--run-root', str(run_root)])
+        return code, stdout_buf.getvalue(), stderr_buf.getvalue()
+
+    def test_failure_notice_created_reused_and_confirmed_without_codex(self):
+        state_root = Path(self.tmp.name).resolve() / 'fn-ok'
+        original = self.write_stopped_state(state_root)
+        key = '2026-12-04-fri-1'
+        name = 'FEED-FAILURE-EP78-2026-12-04-fri-1.json'
+        with mock.patch.dict(os.environ, {'PATH': str(Path(sys.executable).parent)}):
+            receipt = self.dc.publish_failure_notice(state_root, key)
+        self.assertEqual((receipt['status'], receipt['operation'], receipt['transport'], receipt['file_name']),
+                         ('FAILURE_NOTICE_CONFIRMED', 'CREATED', 'drive-api/v1', name))
+        hits = self.fake.by_name(m.INBOX_FOLDER, name)
+        self.assertEqual(hits, [receipt['drive_id']])
+        stored = self.fake.files[receipt['drive_id']]
+        plan_bytes = (state_root / 'failure-notices' / key / 'plan.json').read_bytes()
+        self.assertEqual((stored['mimeType'], stored['data']), ('application/json', plan_bytes))
+        self.assertEqual(receipt['sha256'], sha(plan_bytes))
+        self.assertFalse([row for row in self.fake.log if row[0] in ('PATCH', 'DELETE')])
+        self.assertFalse(any('-sha256-' in row['name'] for row in self.fake.files.values()))
+        log_text = (state_root / 'failure-notices' / key / 'drive-api-1/uploader.log').read_text()
+        upload_receipt_text = Path(receipt['upload_receipt']).read_text()
+        for text in (json.dumps(receipt), log_text, upload_receipt_text):
+            self.assertNotIn(fake_drive.CLIENT_SECRET, text)
+            self.assertNotIn(fake_drive.REFRESH, text)
+            self.assertNotIn('fake-access', text)
+        self.assertEqual((state_root / f'{key}.json').read_bytes(), original)
+
+        log_len = len(self.fake.log)
+        second = self.dc.publish_failure_notice(state_root, key)
+        self.assertEqual(second['status'], 'FAILURE_NOTICE_ALREADY_CONFIRMED')
+        self.assertEqual(second['drive_id'], receipt['drive_id'])
+        self.assertEqual(len(self.fake.log), log_len)
+
+        # Fresh state directory with identical plan reuses the existing Drive file (no PUT).
+        puts_before = len([row for row in self.fake.log if row[0] == 'PUT'])
+        state_root_reuse = Path(self.tmp.name).resolve() / 'fn-reuse'
+        self.write_stopped_state(state_root_reuse)
+        reused = self.dc.publish_failure_notice(state_root_reuse, key)
+        self.assertEqual((reused['status'], reused['operation'], reused['drive_id']),
+                         ('FAILURE_NOTICE_CONFIRMED', 'REUSED', receipt['drive_id']))
+        self.assertEqual(len([row for row in self.fake.log if row[0] == 'PUT']), puts_before)
+
+    def test_failure_notice_rejected_keeps_feed_result_and_logs_stderr(self):
+        key = '2026-12-04-fri-1'
+        name = 'FEED-FAILURE-EP78-2026-12-04-fri-1.json'
+        with self.subTest('http_403_rejected'):
+            state_root = Path(self.tmp.name).resolve() / 'fn-rej-403'
+            original = self.write_stopped_state(state_root)
+            self.fake.reject_put = 403
+            try:
+                receipt = self.dc.publish_failure_notice(state_root, key)
+            finally:
+                self.fake.reject_put = None
+            self.assertEqual((receipt['status'], receipt['write_state'], receipt['api_exit_code'], receipt['error']),
+                             ('FAILURE_NOTICE_NOT_WRITTEN', 'NOT_WRITTEN', 2, 'UPLOAD_REJECTED'))
+            self.assertEqual(self.fake.by_name(m.INBOX_FOLDER, name), [])
+            self.assertFalse((state_root / 'failure-notices' / key / 'readback.json').exists())
+            self.assertEqual((state_root / f'{key}.json').read_bytes(), original)
+
+        with self.subTest('same_name_different_bytes'):
+            state_root = Path(self.tmp.name).resolve() / 'fn-rej-conflict'
+            self.write_stopped_state(state_root)
+            self.fake.add(name, m.INBOX_FOLDER, 'application/json', b'{"other":true}\n')
+            writes_before = len(self.writes())
+            receipt = self.dc.publish_failure_notice(state_root, key)
+            self.assertEqual((receipt['status'], receipt['write_state'], receipt['api_exit_code'], receipt['error']),
+                             ('FAILURE_NOTICE_NOT_WRITTEN', 'NOT_WRITTEN', 2, 'SAME_NAME_DIFFERENT_BYTES'))
+            self.assertEqual(len(self.writes()), writes_before)
+            self.assertFalse(any('-sha256-' in row['name'] for row in self.fake.files.values()))
+
+        with self.subTest('main_preserves_feed_result_on_rejection'):
+            self.load()
+            state_root = Path(self.tmp.name).resolve() / 'fn-main-rej-state'
+            run_root = Path(self.tmp.name).resolve() / 'fn-main-rej-runs'
+            self.fake.reject_put = 403
+            try:
+                code, stdout_text, stderr_text = self.run_mac_stopped_main(state_root, run_root)
+            finally:
+                self.fake.reject_put = None
+            self.assertEqual(code, 3)
+            feed_out = json.loads(stdout_buf_line := stdout_text.strip().splitlines()[-1])
+            self.assertEqual((feed_out['status'], feed_out['stage'], feed_out['reason']),
+                             ('STOPPED', 'prepare', 'READINESS_ERROR_STOP_SEE_LOG'))
+            saved_state = json.loads((state_root / f'{key}.json').read_bytes())
+            self.assertEqual(saved_state['status'], 'STOPPED')
+            self.assertEqual(saved_state['reason'], 'READINESS_ERROR_STOP_SEE_LOG')
+            stderr_lines = [json.loads(line) for line in stderr_text.splitlines() if line.startswith('{')]
+            notice_line = next(row for row in stderr_lines if row.get('key') == key)
+            self.assertEqual((notice_line['status'], notice_line['write_state'], notice_line['error']),
+                             ('FAILURE_NOTICE_NOT_WRITTEN', 'NOT_WRITTEN', 'UPLOAD_REJECTED'))
+
+    def test_failure_notice_drive_unreachable_keeps_feed_result_and_logs_stderr(self):
+        key = '2026-12-04-fri-1'
+        with self.subTest('api_base_unreachable'):
+            state_root = Path(self.tmp.name).resolve() / 'fn-unreach'
+            original = self.write_stopped_state(state_root)
+            with mock.patch.object(self.dc, 'DRIVE_API_BASE', 'http://127.0.0.1:9'):
+                receipt = self.dc.publish_failure_notice(state_root, key)
+            self.assertEqual((receipt['status'], receipt['write_state'], receipt['api_exit_code'], receipt['error']),
+                             ('FAILURE_NOTICE_NOT_WRITTEN', 'NOT_WRITTEN', 2, 'DRIVE_READ_FAILED'))
+            self.assertEqual((state_root / f'{key}.json').read_bytes(), original)
+
+        with self.subTest('main_preserves_feed_result_when_unreachable'):
+            state_root = Path(self.tmp.name).resolve() / 'fn-main-unreach-state'
+            run_root = Path(self.tmp.name).resolve() / 'fn-main-unreach-runs'
+            with mock.patch.object(self.dc, 'DRIVE_API_BASE', 'http://127.0.0.1:9'):
+                code, stdout_text, stderr_text = self.run_mac_stopped_main(state_root, run_root)
+            self.assertEqual(code, 3)
+            feed_out = json.loads(stdout_text.strip().splitlines()[-1])
+            self.assertEqual((feed_out['status'], feed_out['stage'], feed_out['reason']),
+                             ('STOPPED', 'prepare', 'READINESS_ERROR_STOP_SEE_LOG'))
+            saved_state = json.loads((state_root / f'{key}.json').read_bytes())
+            self.assertEqual(saved_state['status'], 'STOPPED')
+            stderr_lines = [json.loads(line) for line in stderr_text.splitlines() if line.startswith('{')]
+            notice_line = next(row for row in stderr_lines if row.get('key') == key)
+            self.assertEqual((notice_line['status'], notice_line['write_state'], notice_line['error']),
+                             ('FAILURE_NOTICE_NOT_WRITTEN', 'NOT_WRITTEN', 'DRIVE_READ_FAILED'))
+
+    def test_failure_notice_unknown_write_recovers_via_api_readback_without_resending(self):
+        state_root = Path(self.tmp.name).resolve() / 'fn-unknown'
+        self.write_stopped_state(state_root)
+        key = '2026-12-04-fri-1'
+        name = 'FEED-FAILURE-EP78-2026-12-04-fri-1.json'
+        self.fake.drop_put = True
+        try:
+            first = self.dc.publish_failure_notice(state_root, key)
+        finally:
+            self.fake.drop_put = False
+        self.assertEqual((first['status'], first['api_exit_code'], first['write_state'], first['error']),
+                         ('FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND', 3, 'UNKNOWN', 'UPLOAD_RESULT_UNKNOWN'))
+        puts_after_first = len([row for row in self.fake.log if row[0] == 'PUT'])
+        self.assertEqual(puts_after_first, 1)
+
+        second = self.dc.publish_failure_notice(state_root, key)
+        self.assertEqual(second['status'], 'FAILURE_NOTICE_CONFIRMED')
+        self.assertEqual(self.fake.by_name(m.INBOX_FOLDER, name), [second['drive_id']])
+        self.assertEqual(len([row for row in self.fake.log if row[0] == 'PUT']), puts_after_first)
+
+        log_len = len(self.fake.log)
+        third = self.dc.publish_failure_notice(state_root, key)
+        self.assertEqual((third['status'], third['drive_id']), ('FAILURE_NOTICE_ALREADY_CONFIRMED', second['drive_id']))
+        self.assertEqual(len(self.fake.log), log_len)
+
+
 if __name__ == '__main__':
     unittest.main()

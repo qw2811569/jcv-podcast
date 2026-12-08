@@ -156,10 +156,7 @@ class FailureNotice(unittest.TestCase):
                 self.assertEqual(stopped['status'], 'STOPPED')
                 key, calls, visible = self.key, [], {}
                 test = self
-                class FixtureDrive:
-                    thread_id = 'fixture'
-                    def __init__(self):
-                        self.client = self
+                class FixtureReader:
                     def listing(self, folder):
                         test.assertEqual(folder, m.INBOX_FOLDER)
                         return {'completeness': 'below_top_k_no_flags', 'files': list(visible.values())}
@@ -167,26 +164,35 @@ class FailureNotice(unittest.TestCase):
                         return visible[ident]
                     def raw(self, meta):
                         return meta['raw']
-                    def rpc(self, method, params, timeout):
-                        test.assertEqual((method, params['server'], params['tool'], timeout),
-                                         ('mcpServer/tool/call', 'codex_apps', 'google_drive.upload_file', 90))
-                        args = params['arguments']
-                        test.assertEqual(args['parent_folder_id'], m.INBOX_FOLDER)
-                        test.assertEqual(args['file_name'], 'FEED-FAILURE-EP78-2026-12-04-fri-1.json')
-                        claim = root/'failure-notices'/key/'dispatch.json'
-                        test.assertEqual(json.loads(claim.read_bytes())['status'], 'REQUESTED_UNCONFIRMED')
-                        test.assertEqual(args['mime_type'], 'application/json')
-                        raw = Path(args['file_uri']).read_bytes()
-                        calls.append(raw)
-                        if result_after_write:
-                            visible['fixture-id'] = {'id': 'fixture-id', 'title': args['file_name'], 'raw': raw,
-                                'parent_ids': [m.INBOX_FOLDER], 'mime_type': 'application/json'}
-                        raise TimeoutError('provider payload should not be recorded')
                     def close(self): pass
+                def fake_upload_run(command, **kwargs):
+                    test.assertEqual(command[2], str(m.UPLOADER))
+                    test.assertIn('upload', command)
+                    manifest_path = Path(command[command.index('--manifest') + 1])
+                    receipt_path = Path(command[command.index('--receipt') + 1])
+                    manifest = json.loads(manifest_path.read_bytes())
+                    test.assertEqual(manifest['allowed_root'], m.INBOX_FOLDER)
+                    test.assertEqual(len(manifest['files']), 1)
+                    row = manifest['files'][0]
+                    test.assertEqual(row['relative_path'], 'FEED-FAILURE-EP78-2026-12-04-fri-1.json')
+                    test.assertEqual(row['mime'], 'application/json')
+                    test.assertEqual(row['operation'], 'create_or_reuse_exact')
+                    claim = root / 'failure-notices' / key / 'dispatch.json'
+                    test.assertEqual(json.loads(claim.read_bytes())['status'], 'REQUESTED_UNCONFIRMED')
+                    raw = Path(row['local_path']).read_bytes()
+                    calls.append(raw)
+                    if result_after_write:
+                        visible['fixture-id'] = {'id': 'fixture-id', 'title': row['relative_path'], 'raw': raw,
+                                                 'parent_ids': [m.INBOX_FOLDER], 'mime_type': 'application/json'}
+                    receipt_path.write_text(json.dumps({
+                        'status': 'STOPPED', 'write_state': 'UNKNOWN', 'error': 'UPLOAD_RESULT_UNKNOWN',
+                        'files': [], 'created': [], 'unknown_write': {'kind': 'file'}}))
+                    return subprocess.CompletedProcess(command, 3, '', 'provider payload should not be recorded')
                 original_state = (root/(key+'.json')).read_bytes()
-                first = m.publish_failure_notice(root, key, reader=FixtureDrive)
-                second = m.publish_failure_notice(root, key, reader=FixtureDrive)
-                third = m.publish_failure_notice(root, key, reader=FixtureDrive)
+                with patch.object(m.subprocess, 'run', side_effect=fake_upload_run):
+                    first = m.publish_failure_notice(root, key, reader=FixtureReader)
+                    second = m.publish_failure_notice(root, key, reader=FixtureReader)
+                    third = m.publish_failure_notice(root, key, reader=FixtureReader)
                 self.assertEqual(first['status'], 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND')
                 self.assertEqual(second['status'], 'FAILURE_NOTICE_CONFIRMED' if result_after_write else first['status'])
                 self.assertEqual(third['status'], 'FAILURE_NOTICE_ALREADY_CONFIRMED' if result_after_write else first['status'])
@@ -196,6 +202,7 @@ class FailureNotice(unittest.TestCase):
                                  ('ep78', '15:35', 'NOT_STARTED'))
                 self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', msg['reason'])
                 self.assertNotIn(b'provider payload', calls[0])
+                self.assertNotIn('provider payload', json.dumps(first))
                 self.assertEqual((root/(key+'.json')).read_bytes(), original_state)
 
     def test_unknown_feed_never_reuploads_and_notice_remains_an_explicit_readback_request(self):
