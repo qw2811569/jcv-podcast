@@ -445,6 +445,7 @@
     "tools/lib/instagram-publication.mjs",
     "tools/lib/market-closure.mjs",
     "tools/lib/mirror_cutover.py",
+    "tools/lib/mirror_telegram_alert.py",
     "tools/lib/market-fetch.mjs",
     "tools/lib/market-pack-quote-raw.mjs",
     "tools/lib/model-usage.mjs",

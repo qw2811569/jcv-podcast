@@ -14,6 +14,7 @@ FILES = ('podcast/tools/weekly-market-materials.py',
          'podcast/app-tools/twse-fetch/trading-calendar-2026-v1.0.1.json',
          'podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
          'podcast/tools/lib/codex_refusal.py','podcast/tools/lib/drive_api_uploader.py',
+         'podcast/tools/lib/mirror_telegram_alert.py',
          'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py',
          'podcast/tools/lib/research-mainline-strategy.mjs','podcast/tools/lib/editorial-intake.mjs',
          'podcast/tools/lib/twse-holiday-calendar.mjs','podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json',
@@ -32,7 +33,6 @@ def prepare(repository, commit, releases, unit_output, workspace_root):
     if not workspace_root.is_absolute():raise ValueError('ABSOLUTE_WORKSPACE_ROOT_REQUIRED')
     workspace_root=workspace_root.resolve()
     if resolved.resolve()!=workspace_root:raise ValueError('WORKSPACE_RESOLVER_MISMATCH')
-    if not (workspace_root/'scripts/launch-codex.sh').is_file():raise ValueError('WORKSPACE_LAUNCHER_MISSING')
     if not re.fullmatch(r'[a-f0-9]{40}',commit):raise ValueError('EXACT_COMMIT_REQUIRED')
     def git(*args):return subprocess.check_output(['git','-C',str(repository),*args])
     if git('rev-parse',commit+'^{commit}').decode().strip()!=commit:raise ValueError('INVALID_COMMIT')
@@ -64,7 +64,7 @@ def main():
     import mirror_weekly_macos as mac
     p=argparse.ArgumentParser(description=__doc__)
     mac.add_args(p)
-    p.add_argument('--workspace-root',type=Path,required=True,help='Explicit workspace resolved by existing workspace config; never infer from pin')
+    p.add_argument('--workspace-root',type=Path,help='Explicit workspace for systemd; never infer from pin')
     p.add_argument('--repository',type=Path,required=True);p.add_argument('--commit',required=True)
     p.add_argument('--releases-root',type=Path)
     p.add_argument('--unit-output',type=Path)
@@ -73,7 +73,8 @@ def main():
         result=mac.prepare('weekly-market',FILES,a)
         if a.dry_run:print(result['plist'],end='');return
     else:
-        if a.dry_run or not a.unit_output:p.error('systemd requires --unit-output; no --dry-run')
+        if a.dry_run or not a.unit_output or not a.workspace_root:
+            p.error('systemd requires --unit-output and --workspace-root; no --dry-run')
         result=prepare(a.repository,a.commit,a.releases_root or Path.home()/'.local/share/jcv-podcast/weekly-market/releases',
                        a.unit_output,a.workspace_root)
     print(json.dumps(result))

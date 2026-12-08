@@ -136,24 +136,65 @@ def main():
     if dt.date.fromisoformat(day)>now.date():p.error('FUTURE_DATE_FORBIDDEN')
     if not args.date and (now.weekday()>4 or not mirror.in_collection_window('weekly',now)):
         print(json.dumps({'status':'OUTSIDE_COLLECTION_WINDOW','date_label':market.label(day)}));return 0
-    if args.upload:mirror.require_upload_cutover(args.root.absolute())
+    if args.upload:
+        try:
+            mirror.require_upload_cutover(args.root.absolute())
+        except Exception as error:
+            mirror.alert_cutover_failure(args.root.absolute(), error, job='weekly-market', now=now)
+            raise
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     with mirror.shared_lock(root,args.supervised_lock_fd) as acquired:
         if not acquired:
             print(json.dumps({'status':'BUSY_SHARED_MIRROR_LOCK','date_label':market.label(day)}))
             return 1 if mirror.platform.system() == 'Darwin' else 0
-        # Same unknown-upload gate as the existing mirror; no new collection can hide an old intent.
-        if args.upload:
-            resumed=mirror.resume_scheduled_upload(root)
-            if resumed is not None:
-                print(json.dumps(resumed,ensure_ascii=False));return 0
-        batch=root/'batches'/('weekly-'+now.strftime('%Y%m%dT%H%M%S%f%z'));batch.mkdir(parents=True)
-        result=collect(root,day,market.Transport(),args.calendar_file,now,supersede_final=args.supersede_final)
-        mirror.save(batch/'collection.json',result)
-        if args.upload:result['upload']=mirror.upload(root,batch)
-        mirror.save(batch/'report.json',result)
-        print(json.dumps({**result,'batch':str(batch)},ensure_ascii=False))
-        return 0 if result['error'] is None else 2
+        stage = 'init'
+        try:
+            # Same unknown-upload gate as the existing mirror; no new collection can hide an old intent.
+            if args.upload:
+                stage = 'resume_upload'
+                resumed=mirror.resume_scheduled_upload(root)
+                if resumed is not None:
+                    up = resumed.get('upload') or {}
+                    if isinstance(up, dict) and up.get('status') == 'RETRYABLE':
+                        mirror.alert_failure(root, 'upload_retryable', up.get('error') or 'API_NOT_WRITTEN',
+                                             f"batch={Path(resumed['batch']).name} reason={up.get('reason')}",
+                                             job='weekly-market', now=now)
+                    print(json.dumps(resumed,ensure_ascii=False));return 0
+            stage = 'collect'
+            batch=root/'batches'/('weekly-'+now.strftime('%Y%m%dT%H%M%S%f%z'));batch.mkdir(parents=True)
+            result=collect(root,day,market.Transport(),args.calendar_file,now,supersede_final=args.supersede_final)
+            mirror.save(batch/'collection.json',result)
+            if args.upload:
+                stage = 'upload'
+                result['upload']=mirror.upload(root,batch)
+                up = result.get('upload') or {}
+                if isinstance(up, dict) and up.get('status') == 'RETRYABLE':
+                    mirror.alert_failure(root, 'upload_retryable', up.get('error') or 'API_NOT_WRITTEN',
+                                         f"batch={batch.name} reason={up.get('reason')}",
+                                         job='weekly-market', now=now)
+            mirror.save(batch/'report.json',result)
+            if result['error'] is not None and result['error'] != 'NO_TRADING_DAYS':
+                gaps = result.get('gaps') or []
+                should_alert = (
+                    now >= mirror.collection_cutoff('weekly', day)
+                    or any(g.get('status') == 'final_failure' for g in gaps)
+                    or any(str(g.get('error') or '').startswith('EXISTING_MIRROR_INVALID') for g in gaps)
+                    or result['error'] != 'INCOMPLETE_TRADING_DAYS'
+                )
+                if should_alert:
+                    err_code = mirror.extract_error_code(result['error'])
+                    mirror.alert_failure(
+                        root, 'collect', err_code,
+                        f"date={day} status={result.get('status')} gaps={len(gaps)}",
+                        job='weekly-market', dedup_key=f'weekly-market:collect:{day}:{err_code}', now=now)
+            print(json.dumps({**result,'batch':str(batch)},ensure_ascii=False))
+            return 0 if result['error'] is None else 2
+        except SystemExit:
+            raise
+        except Exception as error:
+            mirror.alert_failure(root, stage, mirror.extract_error_code(error), str(error),
+                                 job='weekly-market', now=now)
+            raise
 
 
 if __name__=='__main__':raise SystemExit(main())

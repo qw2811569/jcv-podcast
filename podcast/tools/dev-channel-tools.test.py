@@ -411,7 +411,7 @@ class Fixtures(unittest.TestCase):
             coordination=root/'coordination.md'
             with patch.dict(self.paths,coordination=coordination),patch('subprocess.run',side_effect=run):
                 mirror.upload(root,batch);mirror.upload(root,batch)
-            self.assertEqual(len(calls),1);self.assertEqual(coordination.read_text().count('WAKE_APP'),1)
+            self.assertEqual(len(calls),1);self.assertFalse(coordination.exists())
             bad=mirror.load_state(batch/'upload-receipt.json');bad['files'][0]['mime_type']='application/json';mirror.save(batch/'upload-receipt.json',bad)
             with self.assertRaisesRegex(ValueError,'NOT_EXACT'):mirror.upload(root,batch)
     def test_pdf_window_across_monday_keeps_pending_event(self):
@@ -607,7 +607,7 @@ class Fixtures(unittest.TestCase):
             with patch('subprocess.run',side_effect=run),patch.dict(self.paths,coordination=coordination):
                 mirror.upload(root,batch);mirror.upload(root,batch)
                 next_batch=root/'batches/next';next_batch.mkdir();mirror.upload(root,next_batch)
-            self.assertEqual(len(calls),1);self.assertEqual(coordination.read_text().count('WAKE_APP'),1)
+            self.assertEqual(len(calls),1);self.assertFalse(coordination.exists())
             self.assertEqual(mirror.load_state(root/'state/uploads.json')['pending'],{})
 
     def test_orphan_raw_is_recovered_and_final_meta_upload_never_wakes(self):
@@ -732,7 +732,7 @@ class Fixtures(unittest.TestCase):
             self.assertEqual(mirror.load_state(batch/'upload-receipt.json')['status'],'DONE')
             self.assertEqual(set(mirror.load_state(root/'state/uploads.json')['done']),{'new.pdf'})
             self.assertIsNone(mirror.check_prior_batches(root))
-            self.assertEqual((root/'coordination').read_text().count('WAKE_APP'),1)
+            self.assertFalse((root/'coordination').exists())
             self.assertFalse((fresh/'upload-intent.json').exists())
 
     def test_api_exit3_or_other_escalates_unknown_and_never_resends(self):
@@ -1019,14 +1019,10 @@ class Fixtures(unittest.TestCase):
             (host/'.podcast-local.json').write_text(json.dumps({'workspaceRoot':str(host/'configured')}))
             with patch.object(mirror.platform,'system',return_value='Linux'):
                 paths=self.resolve_workspace(content)
-            self.assertEqual(paths['launcher'],host/'configured/scripts/launch-codex.sh')
-            self.assertEqual(paths['coordination'],host/'configured/.tmp/session-coordination.md')
+            self.assertEqual(paths['workspace'],host/'configured')
             self.assertEqual(paths['tracking'],host/'configured/docs/podcast/tracking-universe.md')
-            with patch.object(mirror.platform,'system',return_value='Darwin'), patch.object(Path,'home',return_value=host):
-                self.assertEqual(self.resolve_workspace(content)['coordination'],
-                                 host/'.local/state/jcv-podcast/blocked-data-mirror/logs/session-coordination.md')
             with patch.dict(os.environ,PODCAST_WORKSPACE_ROOT=str(host/'override')):
-                self.assertEqual(self.resolve_workspace(content)['launcher'],host/'override/scripts/launch-codex.sh')
+                self.assertEqual(self.resolve_workspace(content)['workspace'],host/'override')
             with patch.dict(os.environ,PODCAST_WORKSPACE_ROOT='relative'):
                 with self.assertRaises(subprocess.CalledProcessError):self.resolve_workspace(content)
 
@@ -1057,8 +1053,7 @@ class Fixtures(unittest.TestCase):
         prepare=load('mirror_prepare',ROOT/'deploy/prepare-blocked-data-mirror.py')
         with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{'PATH':os.environ['PATH']},clear=True):
             root=Path(d);repo=root/'repo';repo.mkdir();content=root/'host with spaces/podcast';self.make_snapshot(content,'ep70')
-            workspace=root/'configured workspace';(workspace/'scripts').mkdir(parents=True)
-            (workspace/'scripts/launch-codex.sh').write_text('# fixture only')
+            workspace=root/'configured workspace'
             mirror.save(repo/'.podcast-local.json',{'workspaceRoot':str(workspace)})
             for name in prepare.FILES:
                 target=repo/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/name).read_bytes())
@@ -1080,6 +1075,7 @@ class Fixtures(unittest.TestCase):
             listed={row['path']:row['sha256'] for row in mirror.load_state(Path(result['source_root'])/'source-manifest.json')['files']}
             self.assertEqual(listed[uploader],mirror.digest(pinned.read_bytes()))
             self.assertTrue((Path(result['source_root'])/'podcast/tools/lib/workspace-roots.mjs').is_file())
+            self.assertTrue((Path(result['source_root'])/'podcast/tools/lib/mirror_telegram_alert.py').is_file())
             with self.assertRaisesRegex(ValueError,'ABSOLUTE_CONTENT_AND_FEED_ROOT_REQUIRED'):
                 prepare.prepare(repo,commit,root/'pins',root/'bad-units',Path('relative'),root/'feed-runs')
             self.assertFalse((root/'bad-units').exists())
