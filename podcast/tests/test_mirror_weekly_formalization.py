@@ -4,6 +4,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import datetime as dt
+import hashlib
 import http.server
 import importlib.util
 import io
@@ -11,9 +12,11 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import shutil
 import subprocess
 import tempfile
 import threading
+import types
 import unittest
 from unittest.mock import patch
 
@@ -678,6 +681,246 @@ class MacDeployDryRunTests(unittest.TestCase):
             symlink.symlink_to(fake_home / 'app/test/tracking-universe.md')
             with self.assertRaisesRegex(ValueError, 'MAC_PATH_MUST_BE_OUTSIDE_DEV_APP_TREE'):
                 mac_deploy.check_outside_dev_app(symlink, fake_home)
+
+
+class MacDeployCutoverPrepareTests(unittest.TestCase):
+    def _build_fixture(self, base, *, legacy_mode='symlink', with_marker=True):
+        """Create an isolated repo, fake Mac home, and optional cutover marker."""
+        cutover_mod = load_module('mirror_cutover_fixture', REPO / 'podcast/tools/lib/mirror_cutover.py')
+        if legacy_mode == 'symlink':
+            archive_legacy = base / 'archive/jcv-code-dev/local/state/jcv-podcast/blocked-data-mirror'
+            archive_legacy.mkdir(parents=True)
+            volumes_sim = base / 'volumes'
+            volumes_sim.mkdir()
+            (volumes_sim / 'jcv-code-dev').symlink_to(base / 'archive/jcv-code-dev')
+            legacy_root = volumes_sim / 'jcv-code-dev/local/state/jcv-podcast/blocked-data-mirror'
+        elif legacy_mode == 'missing':
+            legacy_root = base / 'nonexistent-legacy/jcv-code-dev/local/state/jcv-podcast/blocked-data-mirror'
+        else:
+            legacy_root = base / 'real-legacy/local/state/jcv-podcast/blocked-data-mirror'
+            legacy_root.mkdir(parents=True)
+
+        repo = base / 'repo'
+        for rel in dict.fromkeys((*prepare_mirror.FILES, *prepare_weekly.FILES, *mac_deploy.MAC_FILES)):
+            dst = repo / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes((REPO / rel).read_bytes())
+
+        cutover_file = repo / 'podcast/tools/lib/mirror_cutover.py'
+        old_line = "LEGACY_ROOT = Path('/Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/blocked-data-mirror')"
+        new_line = f"LEGACY_ROOT = Path({str(legacy_root)!r})"
+        text = cutover_file.read_text(encoding='utf-8')
+        self.assertIn(old_line, text)
+        cutover_file.write_text(text.replace(old_line, new_line, 1), encoding='utf-8')
+
+        def git(*args):
+            return subprocess.check_output(['/usr/bin/git', '-C', str(repo), *args], stderr=subprocess.DEVNULL)
+
+        git('init', '-q')
+        git('add', '.')
+        git('-c', 'user.name=fixture', '-c', 'user.email=fixture@invalid', 'commit', '-qm', 'fixture')
+        sha = git('rev-parse', 'HEAD').decode().strip()
+
+        fake_home = base / 'machome'
+        state = fake_home / '.local/state/jcv-podcast/blocked-data-mirror'
+        batch_dir = state / 'batches' / cutover_mod.BATCH
+        batch_dir.mkdir(parents=True)
+        (state / 'state').mkdir(parents=True)
+        (state / 'logs').mkdir(parents=True)
+        (state / 'data-cache').mkdir(parents=True)
+        sample = b'{"fixture":"cutover"}\n'
+        (state / 'data-cache/a.json').write_bytes(sample)
+        manifest = {
+            'files': [{
+                'relative_path': 'a.json',
+                'bytes': len(sample),
+                'sha256': hashlib.sha256(sample).hexdigest(),
+            }]
+        }
+        (batch_dir / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+        manifest_sha = cutover_mod.sha(batch_dir / 'manifest.json')
+        (batch_dir / 'upload-intent.json').write_text(
+            json.dumps({'manifest_sha256': manifest_sha}), encoding='utf-8'
+        )
+        (state / 'state/ledger.json').write_text('{"ok":true}\n', encoding='utf-8')
+
+        if with_marker:
+            ev = cutover_mod.evidence(state)
+            (state / 'cutover.json').write_text(
+                json.dumps({
+                    'schema': cutover_mod.SCHEMA,
+                    'source': str(legacy_root),
+                    'old_state_copied': True,
+                    'time_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
+                    'release_sha': sha,
+                    'legacy_evidence': ev,
+                }),
+                encoding='utf-8',
+            )
+
+        env_file = base / 'portfolio-runtime.env'
+        env_file.write_text('TELEGRAM_BOT_TOKEN=fixture\nTELEGRAM_CHAT_ID=fixture\n', encoding='utf-8')
+        os.chmod(env_file, 0o600)
+        tracking = base / 'tracking-universe.md'
+        tracking.write_text('| 2330 | 台積電 |\n', encoding='utf-8')
+        feed_runs = fake_home / '.local/state/jcv-podcast/drive-feed/runs'
+        content = state / 'content'
+        feed_runs.mkdir(parents=True)
+        content.mkdir(parents=True)
+
+        return types.SimpleNamespace(
+            cutover=cutover_mod,
+            legacy_root=legacy_root,
+            repo=repo,
+            sha=sha,
+            home=fake_home,
+            state=state,
+            env_file=env_file,
+            tracking=tracking,
+            feed_runs=feed_runs,
+            content=content,
+        )
+
+    def _prepare_args(self, fx, job, base, tag):
+        return types.SimpleNamespace(
+            repository=fx.repo,
+            commit=fx.sha,
+            releases_root=base / 'releases' / tag / job,
+            unit_output=base / 'units' / tag / job,
+            python=Path('/opt/homebrew/bin/python3'),
+            runtime_path='/usr/bin:/bin',
+            env_file=fx.env_file,
+            tracking_file=fx.tracking if job == 'blocked-data-mirror' else None,
+            feed_runs_root=fx.feed_runs,
+            content_root=fx.content,
+            dry_run=False,
+        )
+
+    def test_prepare_succeeds_with_marker_when_legacy_root_has_symlink_or_is_missing(self):
+        for legacy_mode in ('symlink', 'missing'):
+            with self.subTest(legacy_mode=legacy_mode), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp).resolve()
+                fx = self._build_fixture(base, legacy_mode=legacy_mode, with_marker=True)
+                for job, files in (('blocked-data-mirror', prepare_mirror.FILES), ('weekly-market', prepare_weekly.FILES)):
+                    args = self._prepare_args(fx, job, base, legacy_mode)
+                    with patch.object(mac_deploy.sys, 'platform', 'darwin'):
+                        res = mac_deploy.prepare(job, files, args, home=fx.home)
+                    self.assertEqual(res['status'], 'PREPARED_ONLY')
+                    self.assertFalse(res['activated'])
+                    release_dir = args.releases_root / fx.sha
+                    self.assertTrue((release_dir / 'SHA256SUMS').is_file())
+                    plist_path = args.unit_output / f'jcv-podcast-{job}.plist'
+                    self.assertTrue(plist_path.is_file())
+                    plist = plistlib.loads(plist_path.read_bytes())
+                    self.assertEqual(plist['Label'], f'jcv-podcast-{job}')
+
+    def test_prepare_rejects_symlinked_legacy_root_when_marker_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            fx = self._build_fixture(base, legacy_mode='symlink', with_marker=False)
+            for job, files in (('blocked-data-mirror', prepare_mirror.FILES), ('weekly-market', prepare_weekly.FILES)):
+                args = self._prepare_args(fx, job, base, 'no-marker')
+                with patch.object(mac_deploy.sys, 'platform', 'darwin'):
+                    with self.assertRaisesRegex(ValueError, 'UNSAFE_MAC_PATH'):
+                        mac_deploy.prepare(job, files, args, home=fx.home)
+                self.assertFalse((fx.state / 'cutover.json').exists())
+                self.assertFalse((args.unit_output / f'jcv-podcast-{job}.plist').exists())
+
+    def test_prepare_state_preserves_pre_cutover_strict_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            fx = self._build_fixture(base, legacy_mode='symlink', with_marker=False)
+            with self.assertRaisesRegex(ValueError, 'UNSAFE_MAC_PATH'):
+                mac_deploy.prepare_state(fx.state, fx.legacy_root, fx.sha, fx.cutover)
+
+            with self.assertRaisesRegex(ValueError, 'CUTOVER_REQUIRES_SEPARATE_MAC_COPY'):
+                mac_deploy.prepare_state(fx.state, fx.state, fx.sha, fx.cutover)
+
+            real_old = base / 'real-old'
+            shutil.copytree(fx.state, real_old)
+            (real_old / 'state/ledger.json').write_text('{"different":true}\n', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'MAC_CUTOVER_COPY_MISMATCH'):
+                mac_deploy.prepare_state(fx.state, real_old, fx.sha, fx.cutover)
+            self.assertFalse((fx.state / 'cutover.json').exists())
+
+            # Once marker exists, symlinked or missing legacy source is neither checked nor read
+            ev = fx.cutover.evidence(fx.state)
+            (fx.state / 'cutover.json').write_text(
+                json.dumps({'schema': fx.cutover.SCHEMA, 'legacy_evidence': ev}), encoding='utf-8'
+            )
+            mac_deploy.prepare_state(fx.state, fx.legacy_root, fx.sha, fx.cutover)
+            mac_deploy.prepare_state(fx.state, base / 'does-not-exist', fx.sha, fx.cutover)
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'macOS non-dry-run CLI check')
+    def test_prepare_cli_non_dry_run_both_jobs_with_symlinked_legacy_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            fx = self._build_fixture(base, legacy_mode='symlink', with_marker=True)
+            env_iso = {'PATH': os.environ['PATH'], 'HOME': str(fx.home)}
+
+            mirror_out = subprocess.run(
+                [
+                    sys.executable, '-B', str(REPO / 'deploy/prepare-blocked-data-mirror.py'),
+                    '--platform', 'macos',
+                    '--repository', str(fx.repo), '--commit', fx.sha,
+                    '--releases-root', str(base / 'cli-rel/mirror'),
+                    '--unit-output', str(base / 'cli-unit/mirror'),
+                    '--tracking-file', str(fx.tracking),
+                    '--env-file', str(fx.env_file),
+                    '--feed-runs-root', str(fx.feed_runs),
+                    '--content-root', str(fx.content),
+                ],
+                env=env_iso, capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(json.loads(mirror_out.stdout)['status'], 'PREPARED_ONLY')
+            self.assertEqual(
+                plistlib.loads((base / 'cli-unit/mirror/jcv-podcast-blocked-data-mirror.plist').read_bytes())['Label'],
+                'jcv-podcast-blocked-data-mirror',
+            )
+
+            weekly_out = subprocess.run(
+                [
+                    sys.executable, '-B', str(REPO / 'deploy/prepare-weekly-market.py'),
+                    '--platform', 'macos',
+                    '--repository', str(fx.repo), '--commit', fx.sha,
+                    '--releases-root', str(base / 'cli-rel/weekly'),
+                    '--unit-output', str(base / 'cli-unit/weekly'),
+                    '--env-file', str(fx.env_file),
+                ],
+                env=env_iso, capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(json.loads(weekly_out.stdout)['status'], 'PREPARED_ONLY')
+            self.assertEqual(
+                plistlib.loads((base / 'cli-unit/weekly/jcv-podcast-weekly-market.plist').read_bytes())['Label'],
+                'jcv-podcast-weekly-market',
+            )
+
+            # Removing cutover.json must still fail with UNSAFE_MAC_PATH for both CLIs
+            (fx.state / 'cutover.json').unlink()
+            for cmd in (
+                [
+                    sys.executable, '-B', str(REPO / 'deploy/prepare-blocked-data-mirror.py'),
+                    '--platform', 'macos',
+                    '--repository', str(fx.repo), '--commit', fx.sha,
+                    '--releases-root', str(base / 'cli-rel2/mirror'),
+                    '--unit-output', str(base / 'cli-unit2/mirror'),
+                    '--tracking-file', str(fx.tracking),
+                    '--env-file', str(fx.env_file),
+                    '--feed-runs-root', str(fx.feed_runs),
+                    '--content-root', str(fx.content),
+                ],
+                [
+                    sys.executable, '-B', str(REPO / 'deploy/prepare-weekly-market.py'),
+                    '--platform', 'macos',
+                    '--repository', str(fx.repo), '--commit', fx.sha,
+                    '--releases-root', str(base / 'cli-rel2/weekly'),
+                    '--unit-output', str(base / 'cli-unit2/weekly'),
+                    '--env-file', str(fx.env_file),
+                ],
+            ):
+                failed = subprocess.run(cmd, env=env_iso, capture_output=True, text=True)
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertIn('UNSAFE_MAC_PATH', failed.stderr)
 
 
 if __name__ == '__main__':

@@ -129,6 +129,7 @@ mkdir -p "$BACKUP_DIR/plists" "$BACKUP_DIR/state-snapshot"
      --unit-output "$OUT_DIR/weekly" \
      --env-file "$ENV_FILE"
    ```
+   已完成 cutover（`$STATE_ROOT/cutover.json` 已存在）的機器不再需要 legacy 路徑，準備器會直接驗證既有 `cutover.json` 並略過對舊 GCP 備份路徑的檢查與讀取。
 
 4. **驗證 release 封條與 plist 語法**：
    ```sh
