@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { redactBridgeDiagnostic } from './lib/drive-session/bridge-local-config.mjs'
-import { isFormalIdentity, MAC_LOCAL_SOURCE } from './lib/drive-session/card-materials.mjs'
+import { isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT } from './lib/drive-session/card-materials.mjs'
 
 export const CHUNK_BYTES = 2 * 1024 * 1024
 export const BATCH_BYTES = 12 * 1024 * 1024
@@ -59,21 +59,14 @@ export function assembleBatch(expected, result, buffers, identity) {
     raw.copy(value.raw, row.offset); value.offset += raw.length
   }
 }
-export function collectFormal({ bridgeExec, macLocal = false, target, request, run = spawnSync, timeoutMs = COLLECTION_TIMEOUT_MS }) {
+export function collectFormal({ bridgeExec, macLocal = false, target, request, run = spawnSync, timeoutMs = COLLECTION_TIMEOUT_MS, formalRoot = MAC_FORMAL_ROOT }) {
+  // The fixed root is mandatory for the real reader process; only an injected test runner may relocate it.
+  if (run === spawnSync && formalRoot !== MAC_FORMAL_ROOT) throw Error('FORMAL_ROOT_OVERRIDE_DENIED')
   if (Boolean(bridgeExec) === macLocal) throw Error('REQUIRE_EXACTLY_ONE_FORMAL_SOURCE_ROUTE')
   if (bridgeExec && run === spawnSync && process.platform === 'darwin') throw Error('LEGACY_CLOUD_FEED_DISABLED_ON_MAC')
-  if (macLocal && run === spawnSync) {
-    if (process.platform !== 'darwin') throw Error('FORMAL_MAC_ONLY')
-    const runtime = path.join(os.userInfo().homedir, 'app/jcv-podcast')
-    const physical = value => {
-      let parent = value
-      while (!fs.existsSync(parent)) parent = path.dirname(parent)
-      return path.resolve(fs.realpathSync(parent), path.relative(parent, value))
-    }
-    const out = physical(path.resolve(target))
-    const root = physical(runtime)
-    if (out === root || out.startsWith(root + path.sep)) throw Error('FORMAL_OUTPUT_INSIDE_RUNTIME')
-  }
+  if (macLocal && run === spawnSync && process.platform !== 'darwin') throw Error('FORMAL_MAC_ONLY')
+  // Snapshot and every diagnostic share this directory; isolate before any mkdir/write.
+  if (macLocal) assertOutsideFormalRuntime(path.resolve(target))
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > COLLECTION_TIMEOUT_MS) throw Error('INVALID_COLLECTION_TIMEOUT')
   if (!target.endsWith('.json')) throw Error('OUTPUT_MUST_END_JSON')
   const stem = target.slice(0, -5)
@@ -166,7 +159,7 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
     return JSON.parse(fs.readFileSync(output + '.json'))
   }
   const plan = macLocal ? local('plan', request) : remote('plan', `print(json.dumps(transport_plan(add_ig_publication_bindings(collect(json.loads(${literal(request)})))),ensure_ascii=False))`)
-  if (macLocal && (!isFormalIdentity(plan.identity, true) || plan.writes !== 0 || plan.models !== 0
+  if (macLocal && (!isFormalIdentity(plan.identity, true, { formalRoot }) || plan.writes !== 0 || plan.models !== 0
       || !/^ep[1-9][0-9]*$/u.test(plan.episode ?? '') || plan.active_episode !== plan.episode
       || (request.episode !== 'auto' && plan.episode !== request.episode)
       || plan.registry_entry?.air_date !== request.air_date || plan.registry_entry?.slot_type !== request.slot

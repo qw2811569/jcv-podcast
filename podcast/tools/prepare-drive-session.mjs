@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
-import { planCardMaterials, buildCardMaterials, isFormalIdentity, MAC_LOCAL_SOURCE, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { planCardMaterials, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -32,12 +32,16 @@ function safeRelative(relative) {
   if (typeof relative !== 'string' || relative.includes('\\') || path.posix.isAbsolute(relative) || relative.split('/').some(x => !x || x === '.' || x === '..')) throw Error('UNSAFE_SOURCE_PATH')
   return relative
 }
-export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest }) {
+// `formalRoot` is an import-API test seam only (the CLI below never sets it).
+export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest, formalRoot = MAC_FORMAL_ROOT }) {
+  if (typeof out !== 'string' || !out) throw Error('OUTPUT_REQUIRED')
+  // Isolation before the first mkdir/write of any packet, diagnostics or cards.
+  assertOutsideFormalRuntime(out)
   if (![1, 2].includes(feedNumber)) throw Error('INVALID_FEED_NUMBER')
   const entry = snapshot.registry_entry
   const episode = snapshot.episode
   if (!entry || !/^ep[1-9]\d*$/.test(episode)) throw Error('SNAPSHOT_IDENTITY_INVALID')
-  if (!dryrun && (snapshot.active_episode !== episode || entry.status !== 'in_production' || !isFormalIdentity(snapshot.identity, macLocal))) throw Error('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
+  if (!dryrun && (snapshot.active_episode !== episode || entry.status !== 'in_production' || !isFormalIdentity(snapshot.identity, macLocal, { formalRoot }))) throw Error('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
   const files = new Map()
   for (const row of snapshot.files) {
     safeRelative(row.path)
@@ -204,7 +208,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   let cardPlan = { gaps: [], resource_warnings: [] }, cardPlanFailed = false
   const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
-  try { cardPlan = planCardMaterials({ snapshot, episode, slot: packet.slot }) }
+  try { cardPlan = planCardMaterials({ snapshot, episode, slot: packet.slot, formalRoot }) }
   catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
   if (feedNumber === 2) {
     const priorSources = new Map(previousManifest.files.map(row => [row.source, row.sha256]))
@@ -255,7 +259,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const manifest = { schema: 'drive-agent-upload/v1', episode, feed_number: feedNumber, bound_input_count: boundCount, research_ready: readiness.research_ready, material_originals: materialOriginals, snapshot_at_utc: snapshot.at_utc, ...(previousManifest ? { previous_feed_packet_sha256: previousManifest.files.at(-1).sha256 } : {}), dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, method_gaps: methodGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
   let cards = null
   if (!cardPlanFailed && feedNumber === 1) try {
-    cards = buildCardMaterials({ snapshot, episode, slot: packet.slot, out: path.join(out, 'cards') })
+    cards = buildCardMaterials({ snapshot, episode, slot: packet.slot, out: path.join(out, 'cards'), formalRoot })
     const cardsRaw = fs.readFileSync(cards.manifest)
     manifest.card_materials = { local_path: cards.manifest, bytes: cardsRaw.length, sha256: sha(cardsRaw), episode, slot: packet.slot,
       folder_path: `card-materials/${episode}/originals`, file_name: 'card-materials-manifest.json', mime_type: 'application/json',

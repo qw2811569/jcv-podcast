@@ -69,16 +69,34 @@ Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project�
 {"mac_io_platform_uuids":["01234567-89ab-4cde-8123-456789abcdef"]}
 ```
 
-`DEVELOPMENT_HOST_REQUIRED` 為缺檔或 UUID 讀不到／未列名；`DEV_HOST_ALLOWLIST_UNSAFE` 為檔種、權限、owner 或安全開啟失敗；`DEV_HOST_ALLOWLIST_INVALID` 為 JSON 或 UUID 格式不符。離線 `--verify-only` 不碰 host gate，也不能代證正式原件已可讀。
+`DEVELOPMENT_HOST_REQUIRED` 為缺檔或 UUID 讀不到／未列名；`DEV_HOST_ALLOWLIST_UNSAFE` 為檔種、權限、owner 或安全開啟失敗；`DEV_HOST_ALLOWLIST_INVALID` 為 JSON 或 UUID 格式不符。
+
+### SSD 正式根（A-1210 候選；未經 HA 放行不安裝）
+
+- 正式原件只從 `/Volumes/JCV-Projects/runtime/jcv-podcast/podcast` 讀（固定常數，無 override），舊 `~/app/jcv-podcast` 不再接受。release 只放 `/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases/<完整 SHA>/`；plist 的 argv 與 `WorkingDirectory` 都指向它。
+- **啟動前可信門（plist 內嵌的 wrapper，不載入 SSD 上任何程式）**：既有宿主 allowlist＋IOPlatformUUID → 卷已掛載、`diskutil` 掛載點全等、APFS、卷 UUID 的 SHA-256 等於 HA 卡釘選值 `583d8c30…5161` → release 與 clone 路徑從掛載點起無 symlink、同卷 → 安裝器在實裝時取得、寫進 plist 第 8 個參數的目錄身分 `release=<inode>,clone=<inode>`（乾跑為 `PENDING_HA_INSTALL`，一律拒）→ 才驗 SUMS bytes，最後才執行 release。單帳號模型：**只在這顆核准卷、P3 核准實體樹**接受 `ownership_enabled=false`，不把呈現的 UID 當隔離。reader 另以同一卷 pin、wrapper 傳下的 clone 目錄身分、Git top-level／git-dir／common-dir／objects 與物件庫下層實體邊界，以及開檔時逐層 fstat（同卷、clone 目錄身分）再核一次。
+- 拒件代碼：可信門 `TRUSTED_HOST_REQUIRED`、`TRUSTED_VOLUME_NOT_MOUNTED`、`TRUSTED_VOLUME_IDENTITY_UNREADABLE`、`TRUSTED_VOLUME_MISMATCH`、`TRUSTED_PATH_REDIRECTED`、`TRUSTED_DIRECTORY_MISSING`、`TRUSTED_DIRECTORY_PIN_PENDING`／`_INVALID`／`_MISMATCH`；reader `FORMAL_MAC_VOLUME_NOT_MOUNTED`、`FORMAL_MAC_VOLUME_MISMATCH`、`FORMAL_MAC_VOLUME_IDENTITY_UNREADABLE`、`FORMAL_MAC_DIRECTORY_PIN_MISSING`／`_MISMATCH`、`FORMAL_MAC_ROOT_MISSING`、`FORMAL_MAC_ROOT_UNREADABLE`、`FORMAL_MAC_ROOT_UNSAFE`、`FORMAL_MAC_CLONE_NOT_INDEPENDENT`、`DEVELOPMENT_HOST_REQUIRED`。都是終止，不在既有重試白名單。
+- 輸出隔離：collector（snapshot 與所有 diagnostics）、wait（run 根）、prepare（packet）、cards、wrapper（state）在第一次建目錄前拒絕落在 SSD 正式 clone 或舊 `~/app/jcv-podcast` 內（`FORMAL_OUTPUT_INSIDE_RUNTIME`／`STATE_INSIDE_FORMAL_RUNTIME`）。
+- 唯一設定入口 `~/.config/jcv/portfolio-dashboard/portfolio-runtime.env`：installer 只接受這一條（`MAC_CONFIG_ENTRY_NOT_CANONICAL`），實裝前只核 metadata。
 
 ```sh
 /opt/homebrew/bin/python3 deploy/install-drive-feed.py --platform macos --dry-run \
   --repository "$PWD" --release-sha FULL_REVIEWED_SHA \
-  --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard \
-  --env-file "$HOME/app/test/.env.local"
+  --workspace-root /Volumes/JCV-Projects/runtime/podcast-workspace/caa7535ec \
+  --unit-output /絕對/隔離/候選目錄
 ```
 
-`--dry-run` 只輸出 plist，不落檔、不啟動。審查後由本人去掉 `--dry-run`，將該 commit 複製到 `~/.local/share/jcv-podcast/drive-feed/releases/<sha>/`，並產生 `~/Library/LaunchAgents/jcv-podcast-drive-feed.plist`（不覆蓋、也不呼叫 `launchctl`）。先核實 Mac 時區是 Asia/Taipei、allowlist 已建立、Bridge 與 Codex Drive 唯讀驗證通過，並確認既有 state／未核 upload intent 的接續，不能當新空白狀態重跑；再由本人啟用。Linux 安裝方式不變（Mac 上如要產 systemd 候選可顯式傳 `--platform systemd`）。
+`--releases-root` 在 macOS 只能是上述 SSD 路徑（`MAC_RELEASES_ROOT_NOT_APPROVED`）；`--unit-output` 必填且不得在 `~/Library/LaunchAgents`（`MAC_UNIT_OUTPUT_MUST_BE_ISOLATED`），候選 plist 由 HA 審後在合切窗內自行放入。`--dry-run` 只輸出 plist，不落檔、不啟動。
+
+### 三種「只驗不跑」不要混用
+
+| 入口 | 範圍 | 不能證明 |
+|---|---|---|
+| `drive-cycle.py --verify-only`（既有） | 離線盤點 slot、registry、本機鏡像原件；不碰 host gate | 正式原件可讀、設定讀權 |
+| wrapper `--probe-config`（plist 的同一段 wrapper 加此旗標，以 job 身分執行） | 唯一設定入口的 path／physical／metadata／ACL／以本身分 `open()`（不讀任何 byte），分欄回報與 EUID／groups；不需 release、正式 clone 或 state | 啟動鏈、reader、mirror／weekly 的讀權 |
+| wrapper `--probe-launch` | 可信門、SUMS、state 位置、cutover、設定入口、release 內 reader 的 `source_context(True)` | 不跑排程、模型、Drive，不代表整個 slot 流程通過 |
+
+排程時段若可信門或設定入口不合格：state 根下 `preflight/<日期>-<slot>.STOPPED.json`（與 `state/` ledger 同層）以「寫暫存→fsync→link」一次完整建立，同 slot 已存在就不再處理。可信門失敗時不載入任何 release 程式，只寫協調紀錄行；可信門與 SUMS 都通過後的設定拒件，週五才沿 release 內既有 `alert_friday_stop`，結果另以 `<key>.alert.json` 原子記錄，中斷時維持 `UNKNOWN`、不當作已送、不再告警；週三只寫協調紀錄。然後停止，不執行 feed。
 
 Mac 安裝／乾跑都要求乾淨的來源工作樹；plist 裡的 wrapper 和檔案清單取自指定 SHA，不執行當前工作樹的 wrapper。第一次實際準備會建立 `state/`、`runs/`、`logs/` 與 `cutover.json`，記錄時間、來源及未複製舊 state。JP-90 的 EP76 週五時段在舊機從未跑過（11/25 16:26 已停機），故這次用新 state，不搬 `/Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed` 舊 JSON。若已存在沒有切換標記的 state，不覆蓋、先人工核對。
 
@@ -91,3 +109,7 @@ LaunchAgent 每週三 15:35、週五 15:35／18:40 啟動。launchd 用主機時
 P1 workspace 與 bridge env 檔可以分開指定；不改 P1。Mac 的唯讀 Apps 從排程 PATH 找 `codex`，只啟用內建 Apps。正式機路徑和 bridge 的身分檢查不改。
 
 JP-87：只有 Codex 結構化事件證明所有嘗試都未進入 item、且至少一次因用量上限被拒，feed 才記 `RETRYABLE`。Codex 0.172.0 預建的空結果檔不是已開始的證據。不重置同 slot 的模型上限；週五下一時段可照原有補投規則重新準備。鏡像保留 intent 和待上傳資料；同一批次最多啟動三次，額度拒絕達上限、已開始或無法證明時，要人工核對，不能盲重傳。Bridge 診斷與上傳的嘗試歷史會先遮蔽憑證樣式字串。
+
+## JP-23：上傳改走 Drive API
+
+release 多包 `podcast/tools/lib/drive_api_uploader.py`（列入 `SHA256SUMS`）；feed 不再需要 `launch-codex.sh` 和模型。上傳、驗證、失敗對應與 ledger 欄位見 [drive-feed-api-upload.md](drive-feed-api-upload.md)。

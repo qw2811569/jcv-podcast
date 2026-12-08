@@ -1,6 +1,10 @@
 """Offline synthetic normal-route and Apps replay tests; no production or Drive access."""
 import sys
 sys.dont_write_bytecode = True
+# JP-23 safety: never reach the real Drive credentials or Google from tests. The Mac that
+# runs these tests holds the production OAuth file under the real HOME.
+import os as _os, tempfile as _tempfile
+_os.environ['HOME'] = _tempfile.mkdtemp(prefix='jp23-test-home-')
 import base64, contextlib, datetime, hashlib, importlib.util, io, json, os, subprocess, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -16,6 +20,7 @@ def load(name, relative):
 reader = load('lane2_reader', 'lib/drive-session/formal-reader.py')
 wait = load('lane2_wait', 'wait-drive-session.py')
 cycle = load('lane2_cycle', 'drive-cycle.py')
+cycle.DRIVE_API_BASE = 'http://127.0.0.1:9'  # JP-23: loopback only, never Google
 offline_methods = load('lane2_method_fixture', '../tests/fixtures/codex55-lane2/method-preflight.py').offline_methods
 sha = lambda raw: hashlib.sha256(raw).hexdigest()
 METHOD_SOURCES = json.loads(subprocess.check_output([

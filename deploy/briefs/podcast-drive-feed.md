@@ -1,5 +1,7 @@
 # P3 週期放料 uploader（僅此 packet）
 
+> JP-23 起 `drive-cycle.py` 不再派模型讀本檔；上傳改走 Drive API，見 [drive-feed-api-upload.md](../drive-feed-api-upload.md)。本檔保留給舊收據（Apps 事件重播）對照。
+
 只用既有 Google Drive app 工具；不讀 token、cookie、`.env*`，不寫 Notion／正式機／registry，不部署、不再派模型。唯讀收集的正式原件已由 builder 放在下列 manifest；勿從舊 EP 補數或啟動正式 P3 lane。
 
 - 目標 episode：`{{EPISODE}}`
