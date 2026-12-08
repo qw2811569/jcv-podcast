@@ -17,7 +17,7 @@ A 只在 feed 的 DONE 之後跑，跟著 feed 的同一個 launchd 工作，沒
 
 feed STOPPED／RETRYABLE 不跑 A。那時已經有 feed 自己的失敗通知（`drive-feed-failure/v1`）。
 
-A 的結果不影響 feed 的結果或 exit code。A 判「未到齊」時，只寫在回執的 status 裡，不算 feed 失敗。
+A 在 feed 結果印出之後才跑，不影響 feed 的結果或 exit code。A 判「未到齊」時，只寫在回執的 status 裡，不算 feed 失敗。整段（檢查加複製）有時間上限：檢查最多 300 秒、複製最多 300 秒，慢的 Drive 不會拖到下一個時段。
 
 ## 2. 回執放在哪
 
@@ -27,12 +27,12 @@ A 的結果不影響 feed 的結果或 exit code。A 判「未到齊」時，只
 | Drive 副本（整合端讀這份） | 交稿 inbox（`1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ`）底下的 `batch-receipts/<episode>/<同一個檔名>` | n8n／整合端，用既有的 Drive 連線 |
 
 - 檔名：`<UTC 時間 YYYYMMDDTHHMMSS>-live-<status 小寫>-<回執 SHA-256 前 12 碼>-<8 碼亂數>.json`。每次檢查都產生一個新檔，不覆蓋、不更新舊檔。依檔名排序，最後一個就是最新的。
-- Drive 副本與原件 bytes 完全相同。副本由 feed 唯一的寫入程式（`drive_api_uploader.py`，JP-21 模式：只新增；同名同 SHA 則沿用）上傳。
-- 第一次上傳時才會建立 `batch-receipts/` 和 `<episode>/` 兩個資料夾，ID 寫在本機的 `<檔名>.drive/upload-receipt.json`，也印在 feed stderr 的那行摘要裡。
+- Drive 副本與原件 bytes 完全相同。副本由 feed 唯一的寫入程式（`drive_api_uploader.py`，JP-21 模式：只新增；同名同 SHA 則沿用）上傳，上傳時跟 feed 其他寫入一樣持有 `drive-writer.lock`；鎖被占用就不複製（`drive.error = DRIVE_WRITER_BUSY`），原件照留。
+- 第一次上傳時才會建立 `batch-receipts/` 和 `<episode>/` 兩個資料夾。`<episode>/` 的 ID 就是摘要裡 `drive.parent_id`（也在本機 `<檔名>.drive/upload-receipt.json`）；`batch-receipts/` 的 ID 沒有另外記，請在 inbox 底下依名稱找（只會有一個）。
 - `episode` 不明（錯誤回執）時，資料夾名是 `unknown`。
 - Drive 副本上傳失敗時，原件還在，feed 照常；stderr 摘要的 `drive.status` 會是 `STOPPED` 或 `NOT_COPIED`。上傳失敗不重送，交 HA 讀回處理。
 
-feed stderr 每次一行摘要（`status: "BATCH_RECEIPT"`），樣本見 [samples/qop28-batch-receipt/sample-a-hook-summary.json](samples/qop28-batch-receipt/sample-a-hook-summary.json)。
+feed stderr 每次一行摘要：`status` 固定是 `"BATCH_RECEIPT"`（方便搜尋），A 的結論在 `receipt_status`，A 異常結束時附 `stderr_tail`。樣本見 [samples/qop28-batch-receipt/sample-a-hook-summary.json](samples/qop28-batch-receipt/sample-a-hook-summary.json)。
 
 ## 3. 回執格式 `drive-batch-receipt/v1`
 
@@ -81,4 +81,5 @@ A 用 `--drive-api` 讀 Drive：資料夾清單、inbox 檔案下載、依固定
 
 - 同批只派一次、派稿認領、失敗接續、n8n 工作流與 gate：整合端負責。
 - 「A 回可派」只代表 Drive 上這一批到齊、feed 交件完成；不代表下游已收到或已寫稿。
+- 已知限制（#215 原有）：brief 若綁了不在 `tools/`、`vendor/` 底下的 `.html`、`.png`、`.mjs` 等輸入（放料端只放進 materials 樹），A 目前算它缺件（`UNSUPPORTED_ROUTE`），那一批就不會到 COMPLETE。結果是「不派」，屬於保守的那一邊。12/8 對 EP78 實跑沒有這類輸入。若之後出現，由上游另開修正。
 - 週三 DONE 後若 A 判未到齊（例如 feed 是 `READY_PARTIAL`、帶缺件交出），之後補傳不會自動重查。現有的重查方式是 HA 手動跑第 1 節的指令，或走 feed 的 `--resume-prepare-key`／`--recover-key`。如果整合端需要自動重查，最小變更候選：讓 Mac mini 既有每 5 分鐘一次的 `drive-receive` 工作，在 feed DONE 之後、當天 23:50 之前，順便跑一次 A。這一項交整合主責統一安排，上游不自行加排程。

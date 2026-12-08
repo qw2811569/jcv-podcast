@@ -1,6 +1,10 @@
 import sys
 sys.dont_write_bytecode = True
-import contextlib, copy, datetime, gzip, hashlib, importlib.util, io, json, os, shutil, subprocess, tempfile, threading, unittest
+import os, tempfile
+# Isolate HOME before any module is loaded: the Mac running this holds production Drive credentials,
+# and the Drive API tests below load the uploader and drive-cycle.py.
+os.environ['HOME'] = tempfile.mkdtemp(prefix='qop28-test-home-')
+import contextlib, copy, datetime, gzip, hashlib, importlib.util, io, json, shutil, subprocess, threading, unittest
 from pathlib import Path
 from unittest import mock
 spec = importlib.util.spec_from_file_location('drive_batch_receipt', Path(__file__).with_name('drive-batch-receipt.py'))
@@ -858,7 +862,8 @@ class FeedHookTest(FakeDriveCase):
 
     def test_done_feed_leaves_a_local_receipt_and_its_inbox_copy(self):
         out = self.hook()
-        self.assertEqual((out['exit'], out['status'], out['episode'], out['dispatch']['now']), (0, 'COMPLETE', 'ep60', True))
+        self.assertEqual((out['status'], out['exit'], out['receipt_status'], out['episode'], out['dispatch']['now']),
+                         ('BATCH_RECEIPT', 0, 'COMPLETE', 'ep60', True))
         local = Path(out['receipt'])
         self.assertEqual(local.parent, Path(self.tmp.name) / 'batch-receipts/ep60')  # beside, not inside, the feed state
         drive = out['drive']
@@ -880,13 +885,51 @@ class FeedHookTest(FakeDriveCase):
         self.b.inbox.remove(self.b.inbox_row(next(i['path'] for i in self.b.plan['items'] if i['route'] == 'inbox')))
         self.load()
         out = self.hook()
-        self.assertEqual((out['exit'], out['status'], out['dispatch']['eligible']), (3, 'INCOMPLETE', False))
+        self.assertEqual((out['exit'], out['receipt_status'], out['dispatch']['eligible']), (3, 'INCOMPLETE', False))
         self.assertEqual(out['drive']['status'], 'DONE')
 
     def test_no_episode_on_the_date_copies_nothing(self):
         out = self.hook('2026-10-03')
         self.assertEqual((out['exit'], out['receipt']), (5, None)); self.assertNotIn('drive', out)
         self.assertEqual(self.writes(), [])
+
+    def test_copy_waits_for_no_other_drive_writer(self):
+        lock = (self.b.feed / 'drive-writer.lock').open('a+b'); self.addCleanup(lock.close)
+        self.dc.fcntl.flock(lock, self.dc.fcntl.LOCK_EX | self.dc.fcntl.LOCK_NB)
+        out = self.hook()
+        self.assertEqual((out['exit'], out['drive']), (0, {'status': 'NOT_COPIED', 'error': 'DRIVE_WRITER_BUSY'}))
+        self.assertEqual(self.writes(), [])
+
+    def test_only_a_receipt_inside_out_dir_is_copied(self):
+        fake = Path(self.tmp.name) / 'fake-check.py'
+        fake.write_text('import json; print(json.dumps({"status": "COMPLETE", "episode": "ep60", "receipt": %r}))'
+                        % str(self.b.brief_path))  # a real file, but not one of A's receipts
+        with mock.patch.object(self.dc, 'BATCH_RECEIPT', fake):
+            out = self.hook()
+        self.assertEqual(out['drive'], {'status': 'NOT_COPIED', 'error': 'RECEIPT_PATH_UNEXPECTED'})
+        self.assertEqual(self.writes(), [])
+
+    def test_a_check_that_dies_keeps_the_marker_and_its_stderr(self):
+        fake = Path(self.tmp.name) / 'dying-check.py'
+        fake.write_text('import sys; sys.exit("REFUSED_FOR_TEST")')
+        with mock.patch.object(self.dc, 'BATCH_RECEIPT', fake):
+            out = self.hook()
+        self.assertEqual((out['status'], out['exit'], out['receipt_status']), ('BATCH_RECEIPT', 1, None))
+        self.assertIn('REFUSED_FOR_TEST', out['stderr_tail']); self.assertNotIn('drive', out)
+
+    def test_after_feed_runs_only_for_a_done_feed_and_never_raises(self):
+        calls = []
+        def run(root, date): calls.append(date); return {'status': 'BATCH_RECEIPT', 'date': date}
+        for status in ('STOPPED', 'ALREADY_STOPPED', 'RETRYABLE', 'UPLOAD_INTENT_UNKNOWN', 'NO_SLOT', 'BUSY'):
+            self.assertIsNone(self.dc.after_feed({'status': status}, self.b.feed, '2026-10-02', run=run))
+        self.assertIsNone(self.dc.after_feed({'status': 'DONE'}, self.b.feed, '2026-10-02', replay=True, run=run))
+        self.assertIsNone(self.dc.after_feed({'status': 'DONE'}, self.b.feed, None, run=run))
+        self.assertEqual(calls, [])
+        for status in ('DONE', 'ALREADY_DONE'):
+            self.assertEqual(self.dc.after_feed({'status': status}, self.b.feed, '2026-10-02', run=run)['date'], '2026-10-02')
+        def boom(root, date): raise AttributeError('x')
+        self.assertEqual(self.dc.after_feed({'status': 'DONE'}, self.b.feed, '2026-10-02', run=boom)['error'],
+                         'POST_FEED_STEP_FAILED AttributeError')
 
     def test_a_refused_copy_is_reported_and_never_raises(self):
         self.fake.reject_put = 403

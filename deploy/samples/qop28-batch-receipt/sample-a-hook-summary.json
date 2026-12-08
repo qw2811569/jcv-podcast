@@ -1,7 +1,8 @@
 {
-  "status": "COMPLETE",
+  "status": "BATCH_RECEIPT",
   "date": "2026-10-02",
   "exit": 0,
+  "receipt_status": "COMPLETE",
   "episode": "ep60",
   "batch_key": "e6088f6f6fc5245507a4fa95dee213433033ac5a75b9e5426a2d7ae666eebbe6",
   "dispatch": {
@@ -9,16 +10,16 @@
     "reason": "BATCH_COMPLETE",
     "now": true
   },
-  "receipt": "<tmp>/batch-receipts/ep60/20261208T072557-live-complete-fdfe0f514057-6d04a6e4.json",
+  "receipt": "<tmp>/batch-receipts/ep60/20261208T074106-live-complete-61488014d871-159f8897.json",
   "error": null,
   "drive": {
     "exit": 0,
     "status": "DONE",
     "write_state": null,
-    "relative_path": "inbox/batch-receipts/ep60/20261208T072557-live-complete-fdfe0f514057-6d04a6e4.json",
+    "relative_path": "inbox/batch-receipts/ep60/20261208T074106-live-complete-61488014d871-159f8897.json",
     "file_id": "fakeid000003xx",
     "parent_id": "fakeid000002xx",
-    "sha256": "fdfe0f514057f1941a45baf9b31d5275fce21ad4f04243072b376fe93f36feae",
-    "upload_receipt": "<tmp>/batch-receipts/ep60/20261208T072557-live-complete-fdfe0f514057-6d04a6e4.drive/upload-receipt.json"
+    "sha256": "61488014d87137c4b7430be736c8d79fb01591066fc4ba7c243a085ee7745699",
+    "upload_receipt": "<tmp>/batch-receipts/ep60/20261208T074106-live-complete-61488014d871-159f8897.drive/upload-receipt.json"
   }
 }
