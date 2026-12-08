@@ -1,0 +1,151 @@
+{
+  "schema": "drive-batch-receipt/v1",
+  "mode": "live",
+  "episode": "ep60",
+  "air_date": "2026-10-02",
+  "folder_id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ",
+  "method_folder_id": "1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW",
+  "checked_at_utc": "2026-12-08T07:25:57.301410+00:00",
+  "checked_at_taipei": "2026-12-08T15:25:57.301410+08:00",
+  "drive_writes": 0,
+  "phase": "research",
+  "slot_type": "fri",
+  "status": "COMPLETE",
+  "complete": true,
+  "batch_key": "e6088f6f6fc5245507a4fa95dee213433033ac5a75b9e5426a2d7ae666eebbe6",
+  "name_tags": [],
+  "schema_root": "<tmp>/podcast",
+  "brief": {
+    "local_path": "<tmp>/podcast/ep60/cowork/brief.research.json",
+    "sha256": "e21414c40f2ed3a25412e1235c1a96d4d1040c3a1c6d96dc89260acfe5a90838",
+    "bytes": 60820,
+    "status": "VERIFIED",
+    "expected_names": [
+      "EP60-ep60__cowork__brief.research-e21414c40f2ed3a2.json"
+    ],
+    "drive_ids": [
+      "brief"
+    ],
+    "names": [
+      "EP60-ep60__cowork__brief.research-e21414c40f2ed3a2.json"
+    ],
+    "conflicts": []
+  },
+  "listing": {
+    "source": "drive-api",
+    "folder_id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ",
+    "fields": "id,name,mimeType,parents,size,trashed,sha256Checksum,shortcutDetails(targetId)",
+    "sha256": "c8fa0afc6ab2ada968a26e431d0b417dbcc4eca2848011c9ad600edde86cf0d8",
+    "direct_files": 151,
+    "with_sha256": 151,
+    "shortcuts_skipped": 0
+  },
+  "method_listing": {
+    "source": "drive-api",
+    "folder_id": "1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW",
+    "fields": "id,name,mimeType,parents,size,trashed,sha256Checksum,shortcutDetails(targetId)",
+    "sha256": "11ca512f79fac909f6b312b9323da0126816f0c76a68755141eedf27d3e7b3c9",
+    "files": 5
+  },
+  "expected": 155,
+  "verified": 155,
+  "not_transported": [
+    "tools/episode-types.json",
+    ".tmp/post-close/latest.json"
+  ],
+  "packet": {
+    "drive_id": "1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt",
+    "found_ids": [
+      "1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt"
+    ],
+    "sha256": "5c2d2fa210685345c78e32176b1049afbe913a7bf4cba83e13f26b7f032b7a28",
+    "packet": {
+      "episode": "ep60",
+      "air_date": "2026-10-02",
+      "slot": "fri",
+      "data_as_of": "2026-10-02",
+      "phase": "writing",
+      "feed_number": 1
+    },
+    "status": "VERIFIED"
+  },
+  "handoff": {
+    "feed_state": "<tmp>/feed-state",
+    "runs": {
+      "2026-10-02-fri-1": "DONE"
+    },
+    "latest": "2026-10-02-fri-1",
+    "feed_number": 1,
+    "transport": null,
+    "packet_raw_sha256": "5c2d2fa210685345c78e32176b1049afbe913a7bf4cba83e13f26b7f032b7a28",
+    "brief_delivered_by": [
+      "2026-10-02-fri-1"
+    ],
+    "status": "VERIFIED"
+  },
+  "missing": [],
+  "conflicts": [],
+  "items": [
+    {
+      "role": "audience_and_tone",
+      "path": "audience-and-tone.md",
+      "bytes": 33776,
+      "sha256": "a2004667c8990fa0972d3e649119da4cd30d560266092f6b4343d203c173ffb4",
+      "route": "method",
+      "status": "VERIFIED",
+      "expected_names": [
+        "audience-and-tone.md"
+      ],
+      "drive_ids": [
+        "m0"
+      ],
+      "names": [
+        "audience-and-tone.md"
+      ],
+      "conflicts": []
+    },
+    {
+      "role": "candidate_financial_source_1",
+      "path": "data/raw/1433847c51bcf84d9c3400d2f775cad6f393b6d85ab6d965b39518261fc45953.json",
+      "bytes": 605268,
+      "sha256": "1433847c51bcf84d9c3400d2f775cad6f393b6d85ab6d965b39518261fc45953",
+      "route": "inbox",
+      "status": "VERIFIED",
+      "expected_names": [
+        "EP60-data__raw__1433847c51bcf84d9c3400d2f775cad6f393b6d85ab6d965b39518261fc45953-1433847c51bcf84d.json"
+      ],
+      "drive_ids": [
+        "i2"
+      ],
+      "names": [
+        "EP60-data__raw__1433847c51bcf84d9c3400d2f775cad6f393b6d85ab6d965b39518261fc45953-1433847c51bcf84d.json"
+      ],
+      "conflicts": []
+    },
+    {
+      "role": "candidate_financial_source_10",
+      "path": "data/raw/116dea504d1b61dff76d7ef34474ed8e63ca497c8014e8287fe0eed4413e31fe.json",
+      "bytes": 32693,
+      "sha256": "116dea504d1b61dff76d7ef34474ed8e63ca497c8014e8287fe0eed4413e31fe",
+      "route": "inbox",
+      "status": "VERIFIED",
+      "expected_names": [
+        "EP60-data__raw__116dea504d1b61dff76d7ef34474ed8e63ca497c8014e8287fe0eed4413e31fe-116dea504d1b61df.json"
+      ],
+      "drive_ids": [
+        "i3"
+      ],
+      "names": [
+        "EP60-data__raw__116dea504d1b61dff76d7ef34474ed8e63ca497c8014e8287fe0eed4413e31fe-116dea504d1b61df.json"
+      ],
+      "conflicts": []
+    },
+    {
+      "_trimmed": 153
+    }
+  ],
+  "dispatch": {
+    "eligible": true,
+    "reason": "BATCH_COMPLETE"
+  }
+}
