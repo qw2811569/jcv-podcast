@@ -1,6 +1,6 @@
 # Dev-channel blocked-data-mirror
 
-只在開發機 jcv-code-dev；不寫正式機、Notion、inbox、method。上傳使用既有 P1 `scripts/launch-codex.sh --local BRIEF` → Drive Apps raw 上傳，新增程式只產 manifest、呼叫既有 launcher、驗收回單，沒有另一套 Drive API client，也不讀 token。
+只在開發機 jcv-code-dev；不寫正式機、Notion、inbox、method。上傳（JP-22 起）由同一 release 的 `podcast/tools/lib/drive_api_uploader.py` 直接呼叫 Google Drive API（見 `deploy/drive-api-uploader.md`），不再啟動 Codex／launcher、不組 brief、不吃 ChatGPT 額度；mirror 只產 manifest、執行上傳器、驗收回單，不讀授權檔（授權檔路徑用上傳器預設值）。
 
 ## 既有對應物
 
@@ -13,7 +13,7 @@
 | 主題公司 | 顯式 `--content-root` 中 active episode 的 audience／editorial-intake `stock_id`/`code`；可用 `--topic-stocks` 補當週主題。不能從過期 registry 宣稱主題完整 |
 | PDF 請求 | `collect-research-documents.mjs::fetchPdf` 的 MOPS 官方 FileDownLoad POST 表單、檔名檢核與 `%PDF-` 檔頭；改用誠實 UA，不沿用舊 browser UA／alternate relay |
 | 節流 | P1 `api/_lib/retry-with-backoff.js` + P3 `lib/market-fetch.mjs`：序列、1.2s、最多3 attempts、1s/3s backoff，90s timeout 是既有經驗值但不是延遲保證；WAF／robots terminal |
-| Drive | feed／EP68 的既有 launcher + google_drive raw tools；只允許 data-cache ID `1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE` 以下 |
+| Drive | JP-21 Drive API 上傳器（JP-22 接上，取代原 launcher + google_drive raw tools）；只允許 data-cache ID `1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE` 以下 |
 
 ## 手動一次與排程
 
@@ -124,7 +124,13 @@ MI_MARGN／TPEx融資18:10起有界退避至23:40；最後一分鐘容許正常t
 
 Linux 原 systemd 介面不變。Mac 兩支均用 JP-90 的 `~/.config/jcv-podcast/dev-hosts.json`：本人擁有的 0600 普通檔、不接受連結或 ACL，`mac_io_platform_uuids` 要列本機 IOPlatformUUID。Linux 仍限定 `jcv-code-dev`。Mac 的工作區經 `--workspace-root` 指定，只讀 P1；feed runs、episode snapshot cache、協調 log 與共用 state 預設由 HOME 推導，不寫 P1 的 `.tmp`。
 
-同一個 `mirror.lock` 涵蓋整個收集／上傳，兩支都用 Python `fcntl.flock`，不依賴外部 `flock`。任一支遇可重試的舊批次，當輪僅續跑該批，不新收集；同批跨輪最多啟動三次。多個舊 `RETRYABLE`、原件改變或結果未知都停查，不重置次數。
+同一個 `mirror.lock` 涵蓋整個收集／上傳，兩支都用 Python `fcntl.flock`，不依賴外部 `flock`。任一支遇可重試的舊批次，當輪僅續跑該批，不新收集；同批跨輪最多計三次。多個舊 `RETRYABLE`、原件改變或結果未知都停查，不重置次數。
+
+JP-22 上傳結果對應（`python3 -I <release>/podcast/tools/lib/drive_api_uploader.py upload --manifest <batch>/manifest.json --receipt <batch>/upload-receipt.json`）：
+- exit 0：收據照舊走 `validate_upload`／`require_readback`，通過才算 DONE、記 done、交一次 WAKE。
+- exit 2（確定沒寫入）：intent 存 `RETRYABLE`／`API_NOT_WRITTEN`＋上傳器錯誤代碼（`error`），不計入三次上限（`api_not_written_attempts` 另計）；上傳器的 STOPPED 收據移到該次 `upload-attempt-*/upload-receipt.not-written.json` 留證，下一槽續傳同一 manifest，每槽最多一次。stderr 印一行 `blocked-data-mirror: DRIVE_API_CREDENTIALS_ERROR <CREDENTIALS_*>`（授權檔問題）或 `DRIVE_API_NOT_WRITTEN <代碼>`。
+- exit 3 或其他：intent 升 `UNKNOWN_REVIEW_REQUIRED`／`API_UPLOAD_READBACK_REQUIRED`，收據留原處，stderr 印 `DRIVE_API_UPLOAD_UNKNOWN`；先唯讀核回，不盲目重送。
+- 舊的 `RETRYABLE`／`USAGE_LIMIT_BEFORE_UPLOAD` 批次（含 JP-20 重新分類者）直接用上傳器續傳原 manifest bytes，不重新收集、不改寫 manifest。
 
 從乾淨工作樹，以完整 commit SHA 乾跑（不建立安裝檔、不啟動工作）：
 

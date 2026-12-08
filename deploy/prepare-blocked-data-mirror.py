@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 FILES = ('podcast/tools/lib/workspace_roots.py','podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
-         'podcast/tools/lib/codex_refusal.py',
+         'podcast/tools/lib/codex_refusal.py','podcast/tools/lib/drive_api_uploader.py',
          'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py',
          'podcast/tools/lib/research-mainline-strategy.mjs','podcast/tools/lib/editorial-intake.mjs',
          'podcast/tools/lib/twse-holiday-calendar.mjs','podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json',

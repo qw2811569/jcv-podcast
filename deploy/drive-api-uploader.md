@@ -2,7 +2,7 @@
 
 JP-21。上傳改成程式直接呼叫 Google Drive v3 REST API，用正式環境自己的 OAuth 授權，整條路不碰任何模型、不吃 ChatGPT 額度。
 程式在 `podcast/tools/lib/drive_api_uploader.py`，只用 Python 標準函式庫。
-**這張只交上傳器與測試；mirror／feed 還沒接上，接線另開票。**
+**JP-22 已把 mirror 的上傳換成這支上傳器（結果對應見 `deploy/blocked-data-mirror.md`）；feed 尚未接上。**
 授權由 HA 帶本人做（HA 12/8 補規格）；本文件寫明程式讀什麼、為什麼要這個 scope，以及取得授權時的參考與易踩點。
 
 ## 授權檔（HA 規格）
@@ -49,7 +49,7 @@ JP-21。上傳改成程式直接呼叫 Google Drive v3 REST API，用正式環�
   機器沒有瀏覽器時加 `--no-browser --port 8765`，另一台用 `ssh -L 8765:127.0.0.1:8765 <host>` 轉發後，在有瀏覽器那台打開它印出的網址。
   用完後下載的用戶端 JSON 刪掉或移出 repo。
 
-## 上傳器怎麼跑（接線票會用到；現在不要對正式資料夾跑）
+## 上傳器怎麼跑（mirror 每槽自動執行；不要手動對正式資料夾跑）
 
 ```bash
 python3 podcast/tools/lib/drive_api_uploader.py upload --manifest <batch>/manifest.json --receipt <batch>/upload-receipt.json
