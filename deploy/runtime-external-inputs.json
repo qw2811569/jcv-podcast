@@ -50,6 +50,7 @@
     "podcast/tools/check-tools-undef.sh -> REPO_ROOT/.tmp/undef-check/eslint.config.mjs": "Generated temporary lint configuration.",
     "podcast/tools/replay-author-prepare.mjs -> continue.mjs": "Generated offline replay script.",
     "podcast/tools/run-podcast-card-job.mjs -> EP58/下週族群風向/shot.mjs": "Historical example in author prompt; episode renderer supplied by content.",
-    "podcast/tools/read-drive-formal-inputs.mjs -> .reader.py": "Generated formal-reader transport envelope."
+    "podcast/tools/read-drive-formal-inputs.mjs -> .reader.py": "Generated formal-reader transport envelope.",
+    "podcast/tools/drive-batch-plan.mjs -> cowork-brief-validator.mjs": "Vendored brief validator read from producer schema_root and pinned by SHA-256 in TRUSTED_VALIDATORS, not shipped in the feed release."
   }
 }
