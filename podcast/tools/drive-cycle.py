@@ -1140,6 +1140,63 @@ def run_api_uploader(manifest, receipt, log):
     return code
 
 
+BATCH_RECEIPT = Path(__file__).with_name('drive-batch-receipt.py')
+# inbox/batch-receipts/<episode>/<receipt>.json: where the integration end (MacBook n8n, QOP-28) reads A's receipts.
+BATCH_RECEIPT_DRIVE_FOLDER = 'batch-receipts'
+
+
+def batch_receipt_after_feed(state_root, date, *, podcast_root=None):
+    """QOP-28: after a DONE feed run, the batch arrival check (drive-batch-receipt.py, PR #215) runs live
+    through the Drive API and its receipt is copied into the inbox for the integration end.
+
+    The check itself is read only (drive_writes 0) and leaves its immutable receipt in
+    <state_root>/../batch-receipts/<episode>/. The copy goes through the same uploader, the feed's only
+    Drive writer, in JP-21 mode (create; a same-name same-SHA file is reused; nothing is updated) under a
+    name that is unique per receipt. Whatever happens here never changes the feed result or exit code:
+    the outcome is one summary dict for stderr, and an incomplete or failed check is the receipt's own
+    status, not a feed failure. Dispatching a batch once (by batch_key) is the integration end's job."""
+    root = Path(state_root)
+    out_dir = root.parent / 'batch-receipts'
+    command = [sys.executable, '-I', str(BATCH_RECEIPT), '--podcast-root', str(podcast_root or formal_reader.MAC_FORMAL_ROOT),
+               '--date', date, '--drive-api', '--feed-state', str(root), '--out-dir', str(out_dir)]
+    if DRIVE_API_BASE is not None:
+        command += ['--api-base', DRIVE_API_BASE]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=900)
+    except (OSError, subprocess.SubprocessError) as error:
+        return {'status': 'BATCH_RECEIPT_NOT_RUN', 'date': date, 'error': type(error).__name__}
+    lines = [line for line in result.stdout.splitlines() if line.startswith('{')]
+    try:
+        summary = json.loads(lines[-1]) if lines else {}
+    except ValueError:
+        summary = {}
+    out = {'status': 'BATCH_RECEIPT', 'date': date, 'exit': result.returncode,
+           **{key: summary.get(key) for key in ('episode', 'status', 'batch_key', 'dispatch', 'receipt', 'error')}}
+    if not summary.get('receipt'):  # NOT_DUE (exit 5) writes nothing; so does a failed local publish
+        return out
+    try:
+        path = Path(summary['receipt'])
+        raw = path.read_bytes()
+        episode = summary.get('episode') if re.fullmatch(r'ep[1-9][0-9]*', str(summary.get('episode'))) else 'unknown'
+        relative = f'{BATCH_RECEIPT_DRIVE_FOLDER}/{episode}/{path.name}'
+        attempt = path.with_name(path.stem + '.drive')
+        attempt.mkdir()
+        upload_receipt = attempt / 'upload-receipt.json'
+        manifest = attempt / 'upload-manifest.json'
+        write_new(manifest, (json.dumps({'allowed_root': INBOX_FOLDER, 'receipt': str(upload_receipt), 'files': [
+            {'relative_path': relative, 'local_path': str(path), 'bytes': len(raw), 'sha256': sha256(raw),
+             'mime': 'application/json'}]}, ensure_ascii=False, indent=2) + '\n').encode())
+        code = run_api_uploader(manifest, upload_receipt, attempt / 'uploader.log')
+        value = json.loads(upload_receipt.read_bytes()) if upload_receipt.is_file() else {}
+        row = (value.get('files') or [{}])[0] if value.get('status') == 'DONE' else {}
+        out['drive'] = {'exit': code, 'status': value.get('status'), 'write_state': value.get('write_state'),
+                        'relative_path': 'inbox/' + relative, 'file_id': row.get('file_id'), 'parent_id': row.get('parent_id'),
+                        'sha256': row.get('readback_sha256'), 'upload_receipt': str(upload_receipt)}
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        out['drive'] = {'status': 'NOT_COPIED', 'error': type(error).__name__}
+    return out
+
+
 def api_upload(ready, reader=None):
     """Upload the frozen feed through the Drive API uploader, then prove DONE independently.
 
@@ -2006,6 +2063,10 @@ def main(argv=None):
         if args.method_update_manifest or args.verify_only or args.replay_manifest or args.replay_manifest_sha256 or args.run_root or args.air_date or args.registry or args.source_root or args.expected_episode:
             parser.error('readback recovery cannot prepare, replay, or upload')
         result = recover_readback(args.state_root, args.recover_key, args.readback_receipt, args.readback_receipt_sha256)
+        recovered = re.match(r'(\d{4}-\d{2}-\d{2})-(?:wed|fri)', args.recover_key)
+        if platform.system() == 'Darwin' and result['status'] in {'DONE', 'ALREADY_DONE'} and recovered:
+            # A readback-proven recovery is the feed's own retry path: the batch check follows it as after a DONE slot.
+            print(json.dumps(batch_receipt_after_feed(args.state_root, recovered[1]), ensure_ascii=False), file=sys.stderr)
         print(json.dumps(result, ensure_ascii=False))
         return 0 if result['status'] in {'DONE', 'ALREADY_DONE'} else 3
     if bool(args.replay_manifest) != bool(args.replay_manifest_sha256):
@@ -2094,6 +2155,11 @@ def main(argv=None):
         if notice is not None:
             print(json.dumps(notice, ensure_ascii=False), file=sys.stderr)
     alert_friday_stop(result)
+    if mac_local and not replay and result['status'] in {'DONE', 'ALREADY_DONE'}:
+        resumed = re.match(r'\d{4}-\d{2}-\d{2}', args.resume_prepare_key or '')
+        date = result.get('date') or (resumed[0] if resumed else slot[0] if slot else None)
+        if date:
+            print(json.dumps(batch_receipt_after_feed(args.state_root, date), ensure_ascii=False), file=sys.stderr)
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
 

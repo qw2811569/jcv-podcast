@@ -25,6 +25,13 @@ The brief is validated only by a vendored validator on the trusted list in
 drive-batch-plan.mjs, and live listings only go through an rclone remote of
 type drive, so neither the schema root nor the remote can widen what counts.
 
+`--drive-api` is the production live source (QOP-28 on the JP-23 feed): the
+same listings, downloads and packet-by-ID read go through the read-only GET
+helpers of the feed's own uploader (lib/drive_api_uploader.py) with its
+default OAuth file, so the receipt needs no rclone authorization of its own.
+The folder listing is turned into the rclone lsjson shape and parsed by the
+same parse_listing, so both sources are judged by one rule.
+
 Every run with an episode due leaves one new immutable receipt (NOT_DUE
 writes nothing) and never reads earlier ones.
 Only a live listing can report a batch ready to dispatch, and it does so on
@@ -35,7 +42,8 @@ listing (--listing) is a replay and never reports ready.
 Exit codes: 0 complete and handed off (live), 2 error, 3 incomplete,
 5 no episode due on the date, 6 replay complete (never dispatch).
 `rclone` only lists and reads; the one local side effect it may have is
-refreshing the remote's OAuth token in rclone's own config.
+refreshing the remote's OAuth token in rclone's own config. The Drive API
+source keeps its access token in memory only and writes nothing anywhere.
 """
 import sys
 sys.dont_write_bytecode = True
@@ -44,6 +52,7 @@ import base64
 import contextlib
 import datetime
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -75,6 +84,14 @@ LISTING_TIMEOUT = 180
 FETCH_MAX = 8 * 1024 * 1024
 VERIFIED = {'VERIFIED', 'VERIFIED_FRIDAY_PUBLISH'}
 EXIT = {'DISPATCH': 0, 'ERROR': 2, 'INCOMPLETE': 3, 'NOT_DUE': 5, 'REPLAY_COMPLETE': 6}
+UPLOADER = Path(__file__).with_name('lib') / 'drive_api_uploader.py'
+# sha256Checksum is the server-side SHA-256 Drive keeps for binary content (what rclone reports as Hashes.sha256).
+API_FIELDS = 'id,name,mimeType,parents,size,trashed,sha256Checksum,shortcutDetails(targetId)'
+FOLDER_MIME = 'application/vnd.google-apps.folder'
+SHORTCUT_MIME = 'application/vnd.google-apps.shortcut'
+# Test seam only: a loopback fake Drive server. Production passes nothing, so reads use Google's
+# endpoint and the uploader's default credential path (~/.config/jcv/podcast-drive/oauth.json).
+DRIVE_API_BASE = None
 
 
 class BatchError(ValueError):
@@ -237,6 +254,84 @@ def fetch_packet_by_id(remote, run):
         return got[0].read_bytes()
 
 
+class DriveApiSource:
+    """Live read-only Drive access through the feed uploader's own GET helpers (list_children,
+    metadata, download) and its default OAuth file. It calls no write method, and its access
+    token stays in memory only."""
+
+    def __init__(self, api_base=None):
+        spec = importlib.util.spec_from_file_location('drive_api_uploader', UPLOADER)
+        api = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(api)
+        self.api = api
+        self.names = None  # inbox name -> [(id, bytes)] from the latest inbox listing
+        try:
+            http = api.Http(timeout=120)
+            auth = api.Auth(api.load_credentials(api.DEFAULT_CREDENTIALS), http)
+            override = api_base or DRIVE_API_BASE
+            base = api.allowed_endpoint(override or api.GOOGLE_API_BASE, api.GOOGLE_API_BASE)
+            self.drive = api.DriveApi(auth, http, base, read_retries=3 if override is None else 1,
+                                      backoff=2.0 if override is None else 0)
+        except api.Stop as error:
+            raise BatchError('DRIVE_API_' + error.code) from None
+
+    def call(self, method, *args, **kwargs):
+        try:
+            return method(*args, **kwargs)
+        except self.api.Stop as error:
+            raise BatchError('DRIVE_API_' + error.code) from None
+
+    def listing(self, folder):
+        """Every direct child of one pinned folder in the rclone lsjson shape, so parse_listing rules both sources."""
+        rows = []
+        for value in self.call(self.drive.list_children, folder, fields=API_FIELDS):
+            if value.get('parents') != [folder]:
+                raise BatchError('LISTING_PARENT_UNEXPECTED')
+            mime = value.get('mimeType')
+            size = value.get('size')
+            row = {'Path': value['name'], 'Name': value['name'], 'MimeType': mime, 'IsDir': mime == FOLDER_MIME,
+                   'ID': value['id'], 'Size': int(size) if isinstance(size, str) and size.isdigit() else -1}
+            if mime == SHORTCUT_MIME:
+                target = (value.get('shortcutDetails') or {}).get('targetId')
+                row['ID'] = (target if isinstance(target, str) and DRIVE_ID.fullmatch(target) else value['id']) + '\t' + value['id']
+            if isinstance(value.get('sha256Checksum'), str):
+                row['Hashes'] = {'sha256': value['sha256Checksum']}
+            rows.append(row)
+        rows.sort(key=lambda r: (r['Name'], r['ID']))
+        if folder == INBOX_FOLDER:
+            self.names = {}
+            for r in rows:
+                if not r['IsDir'] and '\t' not in r['ID']:
+                    self.names.setdefault(r['Name'], []).append((r['ID'], r['Size']))
+        raw = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+        return raw, {'source': 'drive-api', 'folder_id': folder, 'fields': API_FIELDS}
+
+    def fetch_inbox(self, name):
+        """Read-only download of one inbox file by a name the listing showed exactly once."""
+        hits = (self.names or {}).get(name, [])
+        if len(hits) != 1:
+            raise BatchError('FETCH_NAME_NOT_UNIQUE')
+        ident, size = hits[0]
+        if size < 0 or size > FETCH_MAX:
+            raise BatchError('FETCH_TOO_LARGE')
+        raw = self.call(self.drive.download, ident)
+        if len(raw) > FETCH_MAX:
+            raise BatchError('FETCH_TOO_LARGE')
+        return raw
+
+    def fetch_packet(self):
+        """Read-only download of the pinned packet by its Drive ID, after checking it still sits in the inbox."""
+        meta = self.call(self.drive.metadata, PACKET_ID, fields=API_FIELDS)
+        size = meta.get('size')
+        if meta.get('name') != PACKET_NAME or meta.get('parents') != [INBOX_FOLDER] or meta.get('trashed') \
+                or not (isinstance(size, str) and size.isdigit()) or int(size) > FETCH_MAX:
+            raise BatchError('PACKET_FETCH_UNEXPECTED')
+        raw = self.call(self.drive.download, PACKET_ID)
+        if len(raw) != int(size):
+            raise BatchError('PACKET_FETCH_UNEXPECTED')
+        return raw
+
+
 def locate(names, by_name, item):
     found = sorted((f for name in names for f in by_name.get(name, [])), key=lambda f: f['id'])
     good = [f for f in found if f['sha256'] == item['sha256'] and f['bytes'] == item['bytes']]
@@ -334,7 +429,9 @@ def check_handoff(state_root, episode, brief, packet_sha, brief_row):
         return {**out, 'status': 'FEED_STATE_MISSING'}
     state = states[latest]
     upload = state.get('upload') if isinstance(state.get('upload'), dict) else {}
-    out.update(latest=latest, packet_raw_sha256=upload.get('packet_raw_sha256'))
+    # feed_number (Friday 1 or 2; a late first batch at 18:40 keeps 1) and transport identify which feed run handed off.
+    out.update(latest=latest, feed_number=state.get('feed_number'), transport=upload.get('transport'),
+               packet_raw_sha256=upload.get('packet_raw_sha256'))
     if state.get('status') != 'DONE' or upload.get('status') != 'DONE':
         return {**out, 'status': 'FEED_NOT_DONE'}
     if state.get('date') != brief['air_date'] or state.get('slot') != brief['slot_type'] or upload.get('episode') != episode:
@@ -570,6 +667,8 @@ def main(argv=None, now=None, run=subprocess.run):
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--listing', help='replay a saved rclone lsjson of the inbox (never dispatches)')
     source.add_argument('--rclone-remote', help='live read-only listings of the pinned folders, e.g. gdrive:')
+    source.add_argument('--drive-api', action='store_true',
+                        help='live read-only listings through the feed uploader and its default OAuth file (production)')
     parser.add_argument('--method-listing', help='replay only: saved rclone lsjson of the method folder')
     parser.add_argument('--packet', help='replay only: saved bytes of the inbox session-packet.json')
     parser.add_argument('--feed-state', help='drive-cycle --state-root of the feed (required live): proves its handoff')
@@ -577,6 +676,8 @@ def main(argv=None, now=None, run=subprocess.run):
                         help='replay only, repeatable: also accept EP<n>-<tag>-... names of a manual batch')
     parser.add_argument('--schema-root', help='podcast root whose tools/ validated the brief (default: --podcast-root, else this checkout)')
     parser.add_argument('--out-dir', required=True, help='immutable receipts go here, one folder per episode')
+    # Test seam only (like the uploader's): a loopback fake Drive; allowed_endpoint refuses anything else.
+    parser.add_argument('--api-base', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     now = now or datetime.datetime.now(datetime.timezone.utc)
     date = args.date or now.astimezone(TAIPEI).date().isoformat()
@@ -623,6 +724,10 @@ def main(argv=None, now=None, run=subprocess.run):
                                            if args.method_listing is not None else (None, {'source': 'none'}))}
             fetch = None
             fetch_packet = (lambda: Path(args.packet).read_bytes()) if args.packet is not None else None
+        elif args.drive_api:
+            api = DriveApiSource(args.api_base)
+            listings = {'inbox': lambda: api.listing(INBOX_FOLDER), 'method': lambda: api.listing(METHOD_FOLDER)}
+            fetch, fetch_packet = api.fetch_inbox, api.fetch_packet
         else:
             def listing(folder):
                 raw, command = list_folder(args.rclone_remote, folder, run)

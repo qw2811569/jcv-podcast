@@ -669,5 +669,233 @@ class BatchReceiptTest(unittest.TestCase):
         self.assertEqual(m._encode(plan)[-1:], b'\n')
 
 
+fake_drive_spec = importlib.util.spec_from_file_location('jp21_fake_drive', PODCAST / 'tests/test_drive_api_uploader.py')
+fake_drive = importlib.util.module_from_spec(fake_drive_spec); fake_drive_spec.loader.exec_module(fake_drive)
+SHORTCUT = 'application/vnd.google-apps.shortcut'
+
+
+class ShaDrive(fake_drive.FakeDrive):
+    """The JP-21 fake Drive, plus the server-side sha256Checksum and shortcut targets that real Drive reports.
+    Rows added with data=None stand for inputs whose bytes the test never downloads (size/sha given)."""
+    def meta(self, ident):
+        row = self.files[ident]
+        value = {'id': ident, 'name': row['name'], 'mimeType': row['mimeType'], 'parents': row['parents'], 'trashed': False}
+        if row['mimeType'] == fake_drive.FOLDER:
+            return value
+        if row['mimeType'] == SHORTCUT:
+            return {**value, 'shortcutDetails': {'targetId': row['target']}}
+        data = row['data']
+        return {**value, 'size': str(row['size'] if data is None else len(data)),
+                'sha256Checksum': row['sha'] if data is None else sha(data)}
+
+
+class FakeDriveCase(unittest.TestCase):
+    """The EP60 batch on a loopback fake Drive with a fake OAuth file in a scratch HOME."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.b = Batch(self.tmp.name)
+        self.fake = ShaDrive(); self.fake.files.clear()
+        self.server = fake_drive.Server(('127.0.0.1', 0), fake_drive.Handler); self.server.fake = self.fake
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close); self.addCleanup(self.server.shutdown)
+        self.base = 'http://127.0.0.1:%d' % self.server.server_address[1]
+        home = Path(self.tmp.name) / 'home'; secret = home / '.config/jcv/podcast-drive'; secret.mkdir(parents=True)
+        os.chmod(secret, 0o700)
+        (secret / 'oauth.json').write_text(json.dumps({'client_id': 'fake', 'client_secret': fake_drive.CLIENT_SECRET,
+                                                       'refresh_token': fake_drive.REFRESH, 'token_uri': self.base + '/token',
+                                                       'scope': fake_drive.DRIVE}))
+        os.chmod(secret / 'oauth.json', 0o600)
+        env = mock.patch.dict(os.environ, {'HOME': str(home)}); env.start(); self.addCleanup(env.stop)
+
+    def load(self):
+        """Put the Batch's inbox and method rows on the fake Drive under their own IDs."""
+        self.fake.files.clear()
+        self.fake.add('inbox', None, fake_drive.FOLDER, ident=m.INBOX_FOLDER)
+        self.fake.add('method', None, fake_drive.FOLDER, ident=m.METHOD_FOLDER)
+        for folder, rows in ((m.INBOX_FOLDER, self.b.inbox), (m.METHOD_FOLDER, self.b.methods)):
+            for row in rows:
+                data = self.b.files.get(row['Name']) if folder == m.INBOX_FOLDER else None
+                ident = self.fake.add(row['Name'], folder, row.get('MimeType', 'application/json'), data, ident=row['ID'])
+                self.fake.files[ident].update(size=row['Size'], sha=(row.get('Hashes') or {}).get('sha256'))
+
+    def live(self, *extra, now=NOW, load=True):
+        if load: self.load()
+        return self.b.main(['--podcast-root', str(self.b.podcast), '--schema-root', str(PODCAST), '--date', '2026-10-02',
+                            '--drive-api', '--api-base', self.base, '--feed-state', str(self.b.feed),
+                            '--out-dir', str(self.b.out)] + list(extra), now=now, run=self.no_rclone)
+
+    @staticmethod
+    def no_rclone(command, **kw):
+        raise AssertionError('the Drive API source must not run ' + str(command[:2]))
+
+    def writes(self):
+        return [row for row in self.fake.log if row[0] not in ('GET',) and row[1] != '/token']
+
+
+class DriveApiLiveTest(FakeDriveCase):
+    """--drive-api: the production live source. Same batch, same verdict as the rclone listing, read only."""
+
+    def test_complete_batch_matches_the_rclone_verdict_and_only_reads(self):
+        code, summary, receipt = self.live()
+        self.assertEqual(code, 0, receipt.get('error'))
+        self.assertEqual((receipt['status'], receipt['mode'], receipt['expected'], receipt['verified']), ('COMPLETE', 'live', 155, 155))
+        self.assertEqual(summary['dispatch'], {'eligible': True, 'reason': 'BATCH_COMPLETE', 'now': True})
+        self.assertEqual((receipt['listing']['source'], receipt['listing']['folder_id']), ('drive-api', m.INBOX_FOLDER))
+        self.assertEqual((receipt['method_listing']['source'], receipt['method_listing']['folder_id']), ('drive-api', m.METHOD_FOLDER))
+        self.assertEqual((receipt['packet']['status'], receipt['handoff']['status'], receipt['drive_writes']), ('VERIFIED', 'VERIFIED', 0))
+        self.assertEqual(self.writes(), [])
+        # The packet is read by its pinned ID (metadata, then media), never by name.
+        self.assertIn(('GET', '/drive/v3/files/' + m.PACKET_ID, {'alt': 'media', 'supportsAllDrives': 'true'}), self.fake.log)
+        rclone = self.b.live(now=NOW + MINUTE)[2]
+        self.assertEqual(receipt['batch_key'], rclone['batch_key'])
+        self.assertEqual([(i['path'], i['status']) for i in receipt['items']], [(i['path'], i['status']) for i in rclone['items']])
+        self.assertNotIn(fake_drive.REFRESH, Path(summary['receipt']).read_text())
+        self.assertFalse(any('fake-access' in p.read_text() for p in self.b.out.rglob('*.json')))
+
+    def test_missing_changed_or_repeated_inputs_keep_dispatch_closed(self):
+        path = next(i['path'] for i in self.b.plan['items'] if i['route'] == 'inbox')
+        row = self.b.inbox_row(path)
+        self.b.inbox.remove(row)
+        code, _, receipt = self.live()
+        self.assertEqual((code, receipt['dispatch']['reason'], [x['path'] for x in receipt['missing']]), (3, 'BATCH_INCOMPLETE', [path]))
+        self.b.inbox.append(dict(row, Hashes={'sha256': sha(b'other')}))
+        code, _, receipt = self.live(now=NOW + MINUTE)
+        self.assertEqual((code, receipt['conflicts'][0]['status']), (3, 'MISMATCH'))
+        self.b.inbox[-1] = row; self.b.inbox.append(dict(row, ID='again'))
+        code, _, receipt = self.live(now=NOW + 2 * MINUTE)
+        self.assertEqual((code, receipt['conflicts'][0]['status']), (3, 'DUPLICATE_NAME'))
+
+    def test_folders_shortcuts_and_files_without_drive_sha_do_not_count(self):
+        native = self.b.inbox[3]; native.pop('Hashes')          # a Google-native file has no sha256Checksum
+        shortcut = self.b.inbox[4]
+        self.load()
+        self.fake.files[shortcut['ID']].update(mimeType=SHORTCUT, target='target1')
+        self.fake.add('card-materials', m.INBOX_FOLDER, fake_drive.FOLDER, ident='cardfolder')
+        code, _, receipt = self.live(load=False)
+        self.assertEqual(code, 3)
+        self.assertEqual((len(receipt['missing']), len(receipt['conflicts'])), (1, 1))
+        self.assertEqual((receipt['listing']['shortcuts_skipped'], receipt['listing']['direct_files']),
+                         (1, len(self.b.inbox) - 1))
+
+    def test_packet_must_be_the_pinned_id_in_the_inbox(self):
+        with self.subTest('a second file with the packet name'):
+            self.b.inbox.append(Batch.row('otherpacket', m.PACKET_NAME, len(PACKET), sha(PACKET)))
+            code, _, receipt = self.live()
+            self.assertEqual((code, receipt['packet']['status']), (3, 'PACKET_DUPLICATE'))
+            self.b.inbox.pop()
+        with self.subTest('the pinned packet moved out of the inbox'):
+            self.load()
+            self.fake.files[m.PACKET_ID]['parents'] = ['elsewhere']
+            code, _, receipt = self.live(load=False, now=NOW + MINUTE)
+            self.assertEqual((code, receipt['packet']['status']), (3, 'PACKET_MISSING'))
+
+    def test_friday_registry_successor_is_read_through_the_api(self):
+        pinned, published = registry_bytes('in_production'), registry_bytes('published')
+        ref = self.b.ref('episode-registry.json'); ref.update(sha256=sha(pinned), bytes=len(pinned))
+        self.b.write_brief()
+        self.b.inbox.remove(self.b.inbox_row('episode-registry.json'))
+        name = self.b.plan['registry_probe'].replace('0' * 16, sha(published)[:16])
+        self.b.inbox.append(Batch.row('reg', name, len(published), sha(published)))
+        self.b.files[name] = published
+        code, _, receipt = self.live()
+        self.assertEqual(code, 0, receipt.get('error'))
+        self.assertEqual(next(i for i in receipt['items'] if i['path'] == 'episode-registry.json')['status'], 'VERIFIED_FRIDAY_PUBLISH')
+        self.assertIn(('GET', '/drive/v3/files/reg', {'alt': 'media', 'supportsAllDrives': 'true'}), self.fake.log)
+        self.assertEqual(self.writes(), [])
+
+    def test_jp23_ledger_with_drive_api_fields_is_a_handoff(self):
+        """The JP-23 DONE ledger adds transport, evidence paths and per-row parent/MIME/operation; A reads it as is."""
+        state = self.b.feed_done()
+        state['upload'].update(transport='drive-api/v1', api_exit_code=0, model_attempts=[], external_mutations=3,
+                               readback_path='/run/drive-api-1/drive-api-readback.json', readback_sha256='a' * 64,
+                               api_manifest_path='/run/drive-api-1/upload-manifest.json', api_manifest_sha256='b' * 64,
+                               receipt='/run/drive-api-1/upload-receipt.json', receipt_sha256='c' * 64,
+                               verified_methods=[], gaps=[], method_gaps=[])
+        state['upload']['verified_files'][0].update(parent_id=m.INBOX_FOLDER, mime_type='application/json', operation='CREATED')
+        self.b.set_feed('2026-10-02-fri-1', state)
+        code, _, receipt = self.live()
+        self.assertEqual(code, 0, receipt.get('error'))
+        self.assertEqual({k: receipt['handoff'][k] for k in ('status', 'latest', 'feed_number', 'transport', 'brief_delivered_by')},
+                         {'status': 'VERIFIED', 'latest': '2026-10-02-fri-1', 'feed_number': 1, 'transport': 'drive-api/v1',
+                          'brief_delivered_by': ['2026-10-02-fri-1']})
+
+    def test_credentials_or_drive_failures_leave_an_error_receipt(self):
+        with self.subTest('no OAuth file'):
+            os.unlink(Path(os.environ['HOME']) / '.config/jcv/podcast-drive/oauth.json')
+            code, _, receipt = self.live()
+            self.assertEqual((code, receipt['status'], receipt['dispatch']['eligible']), (2, 'ERROR', False))
+            self.assertIn('DRIVE_API_', receipt['error'])
+        with self.subTest('a non-loopback override is refused'):
+            code, _, receipt = self.b.main(['--podcast-root', str(self.b.podcast), '--schema-root', str(PODCAST), '--date', '2026-10-02',
+                                            '--drive-api', '--api-base', 'https://example.com', '--feed-state', str(self.b.feed),
+                                            '--out-dir', str(self.b.out)], now=NOW + MINUTE, run=self.no_rclone)
+            self.assertEqual(code, 2)
+
+    def test_drive_api_is_exclusive_with_other_sources(self):
+        for other in (['--rclone-remote', 'gdrive:'], ['--listing', self.b.save(self.b.inbox, 'inbox')]):
+            with self.subTest(other[0]), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                m.main(['--podcast-root', str(self.b.podcast), '--drive-api', *other, '--feed-state', str(self.b.feed),
+                        '--out-dir', str(self.b.out)])
+
+
+class FeedHookTest(FakeDriveCase):
+    """drive-cycle.batch_receipt_after_feed: after a DONE feed, A runs live and its receipt is copied into the inbox."""
+    def setUp(self):
+        super().setUp()
+        vendor = self.b.podcast / 'tools/vendor'; vendor.mkdir(parents=True)
+        shutil.copy(PODCAST / 'tools/vendor/cowork-brief-validator.mjs', vendor)  # the producer root's own validator
+        spec = importlib.util.spec_from_file_location('drive_cycle_hook', PODCAST / 'tools/drive-cycle.py')
+        self.dc = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.dc)
+        base = mock.patch.object(self.dc, 'DRIVE_API_BASE', self.base); base.start(); self.addCleanup(base.stop)
+        self.load()
+
+    def hook(self, date='2026-10-02'):
+        return self.dc.batch_receipt_after_feed(self.b.feed, date, podcast_root=self.b.podcast)
+
+    def folder(self, name, parent):
+        hits = self.fake.by_name(parent, name)
+        self.assertEqual(len(hits), 1, name); return hits[0]
+
+    def test_done_feed_leaves_a_local_receipt_and_its_inbox_copy(self):
+        out = self.hook()
+        self.assertEqual((out['exit'], out['status'], out['episode'], out['dispatch']['now']), (0, 'COMPLETE', 'ep60', True))
+        local = Path(out['receipt'])
+        self.assertEqual(local.parent, Path(self.tmp.name) / 'batch-receipts/ep60')  # beside, not inside, the feed state
+        drive = out['drive']
+        self.assertEqual((drive['exit'], drive['status']), (0, 'DONE'))
+        self.assertEqual(drive['relative_path'], 'inbox/batch-receipts/ep60/' + local.name)
+        receipts = self.folder('batch-receipts', m.INBOX_FOLDER); episode = self.folder('ep60', receipts)
+        self.assertEqual((drive['parent_id'], self.fake.files[drive['file_id']]['data']), (episode, local.read_bytes()))
+        self.assertEqual(drive['sha256'], sha(local.read_bytes()))
+        # Writes: the two folders and the one receipt file; nothing existing is updated.
+        self.assertEqual(sorted(row[0] for row in self.writes()), ['POST', 'POST', 'POST', 'PUT'])
+        self.assertFalse([row for row in self.fake.log if row[0] in ('PATCH', 'DELETE')])
+        with self.subTest('the next check adds a new receipt in the same folders'):
+            second = self.hook()
+            self.assertEqual(second['drive']['parent_id'], episode)
+            self.assertEqual(len(self.fake.by_name(episode, Path(second['receipt']).name)), 1)
+            self.assertEqual(len([i for i, r in self.fake.files.items() if episode in r['parents']]), 2)
+
+    def test_incomplete_batch_is_still_reported_but_closed(self):
+        self.b.inbox.remove(self.b.inbox_row(next(i['path'] for i in self.b.plan['items'] if i['route'] == 'inbox')))
+        self.load()
+        out = self.hook()
+        self.assertEqual((out['exit'], out['status'], out['dispatch']['eligible']), (3, 'INCOMPLETE', False))
+        self.assertEqual(out['drive']['status'], 'DONE')
+
+    def test_no_episode_on_the_date_copies_nothing(self):
+        out = self.hook('2026-10-03')
+        self.assertEqual((out['exit'], out['receipt']), (5, None)); self.assertNotIn('drive', out)
+        self.assertEqual(self.writes(), [])
+
+    def test_a_refused_copy_is_reported_and_never_raises(self):
+        self.fake.reject_put = 403
+        out = self.hook()
+        self.assertEqual(out['exit'], 0)
+        # The folders were made before the refused file: a confirmed partial write, never a DONE copy.
+        self.assertEqual((out['drive']['exit'], out['drive']['status'], out['drive']['write_state'], out['drive']['file_id']),
+                         (3, 'STOPPED', 'CONFIRMED_PARTIAL', None))
+
+
 if __name__ == '__main__':
     unittest.main()
