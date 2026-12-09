@@ -1927,3 +1927,253 @@ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not
  assert.doesNotMatch(pending.witness.message,/下個排程補跑/)
  assert.match(pending.witness.message,/末輪|截止/)
 })
+
+// ── JP-30（2026-12-09 本人裁示）：當日 T86 未公布不再整輪擋住 ───────────────
+// 重現 2026-12-09 16:00 那輪：價格／廣度已到、TPEx 已到，TWSE T86 回
+// 「很抱歉，沒有符合條件的資料!」。這組測試的 collect-market-pack／check-market-pack／
+// promote-draft 都是**真程式**（離線 cache fixture，PODCAST_OFFICIAL_OFFLINE=1，不打任何網路），
+// 只有與本題無關的 intake／族群榜／對帳單／交接仍由 fake node 代答。
+// 日期用 2026-09-07～09（EP53 週三）：離實際執行日超過 7 天，collector 不會對它 forceRefresh。
+const JP30_DATES = ['2026-09-07', '2026-09-08', '2026-09-09']
+const T86_NOT_FOUND = { stat: '很抱歉，沒有符合條件的資料!' }
+
+function installRealMarketPackTools(podcastDir, { t86Missing = ['2026-09-09'], tpexMissing = [] } = {}) {
+  const toolsDir = path.join(podcastDir, 'tools')
+  const libDir = path.join(toolsDir, 'lib')
+  for (const name of ['collect-market-pack.mjs', 'check-market-pack.mjs', 'promote-draft.mjs', 'market-pack.schema.json']) {
+    fs.copyFileSync(path.join(import.meta.dirname, name), path.join(toolsDir, name))
+  }
+  for (const name of fs.readdirSync(path.join(import.meta.dirname, 'lib')).filter((file) => file.endsWith('.mjs') && !file.endsWith('.test.mjs'))) {
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', name), path.join(libDir, name))
+  }
+  // check-market-pack 以 createRequire 載 ajv 跑 schema；fixture 在 tmp，接回 repo 的 node_modules。
+  fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(podcastDir, 'node_modules'))
+  fs.mkdirSync(path.join(podcastDir, 'data'), { recursive: true })
+  fs.copyFileSync(path.resolve(import.meta.dirname, '../data/ordinary-share-rule.json'), path.join(podcastDir, 'data', 'ordinary-share-rule.json'))
+  const cacheDir = path.join(podcastDir, '.cache', 'official')
+  fs.mkdirSync(cacheDir, { recursive: true })
+  const cache = (name, value) => fs.writeFileSync(path.join(cacheDir, `${name}.json`), JSON.stringify(value))
+  cache('tpex_master', [{ SecuritiesCompanyCode: '1234', SecuritiesIndustryCode: '01' }])
+  const t86Fields = [
+    '證券代號',
+    '外陸資買進股數(不含外資自營商)', '外陸資賣出股數(不含外資自營商)',
+    '外資自營商買進股數', '外資自營商賣出股數',
+    '投信買進股數', '投信賣出股數',
+    '自營商買進股數(自行買賣)', '自營商賣出股數(自行買賣)',
+    '自營商買進股數(避險)', '自營商賣出股數(避險)',
+  ]
+  const tpexDetailFields = [
+    '代號', '名稱',
+    ...Array.from({ length: 7 }, () => ['買進股數', '賣出股數', '買賣超股數']).flat(),
+    '三大法人買賣超股數合計',
+  ]
+  const legs = [
+    ['自營商(自行買賣)', 300, 100], ['自營商(避險)', 200, 150], ['投信', 400, 200],
+    ['外資及陸資(不含外資自營商)', 1000, 600], ['外資自營商', 50, 50],
+  ]
+  for (const [index, iso] of JP30_DATES.entries()) {
+    const compact = iso.replaceAll('-', '')
+    const [, month, day] = iso.split('-')
+    const roc = `115/${month}/${day}`
+    const close = 25000 + index * 100
+    cache(`mi_${compact}`, {
+      stat: 'OK',
+      tables: [
+        { title: '價格指數(臺灣證券交易所)', fields: ['指數', '收盤指數', '漲跌(+/-)', '漲跌點數'], data: [['發行量加權股價指數', close, 'red', 10]] },
+        { title: '漲跌證券數合計', fields: ['漲跌證券數', '股票'], data: [['上漲(漲停)', '5(1)'], ['下跌(跌停)', '3(1)'], ['持平', '2'], ['未成交', '0'], ['無比價', '0']] },
+        { title: '每日收盤行情', fields: ['證券代號', '成交股數', '成交金額'], data: [['1234', 100, 10000]] },
+      ],
+    })
+    cache(`fmtqik_${compact}`, { fields: ['日期', '成交金額', '發行量加權股價指數'], data: [[roc, 1_000_000, close]] })
+    const flowFields = ['單位名稱', '買進金額', '賣出金額']
+    // 合計＝外資(不含自營)＋投信＋自營兩腿（外資自營商不入合計，同官方口徑）。
+    const total = [1900, 1050]
+    cache(`bfi_${compact}`, { stat: 'OK', date: compact, fields: [...flowFields, '買賣差額'], data: [...legs, ['合計', ...total]].map(([name, buy, sell]) => [name, buy, sell, buy - sell]) })
+    cache(`t86_${compact}`, t86Missing.includes(iso)
+      ? T86_NOT_FOUND
+      : { stat: 'OK', fields: t86Fields, data: [['1234', 10, 4, 1, 1, 3, 1, 2, 1, 1, 1]] })
+    if (!tpexMissing.includes(iso)) {
+      cache(`tpex_hl_${compact}`, {
+        tables: [{
+          fields: ['上櫃家數', '上漲家數', '下跌家數', '平盤家數', '未成交(含暫停交易)家數', '收市指數', '指數漲跌', '本日總成交值(佰萬元)', '漲停家數', '跌停家數'],
+          data: [[1, 1, 0, 0, 0, 250, 1, 10, 0, 0]],
+        }],
+      })
+    } else {
+      cache(`tpex_hl_${compact}`, { tables: [{ data: [] }] })
+    }
+    cache(`tpex_q_${compact}`, { tables: [{ fields: ['代號', '收盤', '漲跌', '成交股數', '成交金額'], data: [['1234', 100, 1, 100, 10000]] }] })
+    cache(`tpex_index_${compact}`, { tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [[roc, 250]] }] })
+    cache(`tpex_insti_${compact}`, { date: compact, tables: [{ title: '三大法人買賣金額彙總表', fields: [...flowFields, '買賣超(元)'], data: [...legs, ['三大法人合計', ...total]].map(([name, buy, sell]) => [name.replace('(不含外資自營商)', '(不含自營商)'), buy, sell, buy - sell]) }] })
+    cache(`tpex_detail_${compact}`, {
+      tables: [{ title: '三大法人買賣明細', fields: tpexDetailFields, data: [['1234', '測試', 10, 4, 6, 1, 1, 0, 11, 5, 6, 3, 1, 2, 2, 1, 1, 1, 1, 0, 3, 2, 1, 9]] }],
+    })
+  }
+  // 週四、週五還沒開盤：官方查無資料（離線模式下照用），collector 視為非交易日略過。
+  for (const iso of ['2026-09-10', '2026-09-11']) cache(`mi_${iso.replaceAll('-', '')}`, { stat: '很抱歉，沒有符合條件的資料!' })
+}
+
+// 真的 collect／check／promote 交給 node；其餘照 RAW_FIRST_FAKE_NODE 記錄並回 0。
+const JP30_FAKE_NODE = `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+printf '%s\\n' "$*" >> invocations
+case "$1" in
+  *collect-market-pack.mjs|*check-market-pack.mjs|*promote-draft.mjs) PODCAST_OFFICIAL_OFFLINE=1 exec "${process.execPath}" "$@" ;;
+  *collect-sector-board.mjs) echo '{"fixture":"board"}' > ep53/sector-board.draft.json; exit 0 ;;
+  *check-sector-board.mjs) exit 0 ;;
+esac
+exit 0
+`
+// promote-draft 升格 sector-board 時會呼叫真 check-sector-board；fixture 換成永遠 PASS 的替身，
+// 並記下它被接上的 --market-pack，證明族群榜錨接的是 recording pack。
+function installBoardCheckerStub(podcastDir) {
+  fs.writeFileSync(path.join(podcastDir, 'tools', 'check-sector-board.mjs'), `
+import fs from 'node:fs'
+fs.appendFileSync('board-checker-args', process.argv.slice(2).join(' ') + '\\n')
+console.log('PASS stub')
+`)
+}
+
+const JP30_WED_16 = { ...WEDNESDAY_EP53, now: '2026-09-09T16:00:00+08:00' }
+
+test('JP-30 重現 12/09 16:00：當日 T86「很抱歉，沒有符合條件的資料!」、TPEx 已到 → recording pack 升格，研究 brief 照交，as-of 標對', t => {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  installRealMarketPackTools(fixture.podcastDir)
+  installBoardCheckerStub(fixture.podcastDir)
+  const f = runTrigger(fixture, JP30_FAKE_NODE, JP30_WED_16)
+  assert.equal(f.child.status, 0, `${f.child.stderr}\n${f.logText()}`)
+
+  assert.deepEqual(f.lines('invocations'), [
+    'tools/check-editorial-intake.mjs auto --phase preclose',
+    'tools/collect-editorial-intake.mjs --episode auto --phase postclose --week 2026-09-07 --baseline 2026-09-04',
+    'tools/check-editorial-intake.mjs auto --phase postclose',
+    // canonical 照舊先收；唯一缺件是今天的 T86，才改收 recording pack。
+    'tools/collect-market-pack.mjs --episode ep53 --week 2026-09-07 --baseline 2026-09-04',
+    'tools/collect-market-pack.mjs --episode ep53 --week 2026-09-07 --baseline 2026-09-04 --recording',
+    'tools/check-market-pack.mjs --pack ep53/recording-market-pack.draft.json --profile recording',
+    'tools/promote-draft.mjs ep53 recording-market-pack',
+    'tools/collect-sector-board.mjs --episode ep53 --baseline 2026-09-04 --end 2026-09-09 --market-pack ep53/recording-market-pack.json',
+    'tools/check-sector-board.mjs --scan ep53/sector-board.draft.json --market-pack ep53/recording-market-pack.json',
+    'tools/promote-draft.mjs ep53 sector-board',
+    'tools/check-market-pack.mjs --pack ep53/recording-market-pack.json --profile recording',
+    'tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/recording-market-pack.json',
+    'tools/collect-weekly-scorecard.mjs --episode ep53',
+    'tools/verify-weekly-scorecard.mjs --episode ep53 --data-only',
+    'tools/run-slot.mjs --episode auto --lane recording --dry-run --week 2026-09-07 --baseline 2026-09-04 --end 2026-09-09',
+    'tools/run-slot.mjs --episode auto --lane recording --week 2026-09-07 --baseline 2026-09-04 --end 2026-09-09',
+    'tools/strategy-evaluation-loop.mjs --as-of 2026-09-09',
+    'tools/run-cowork-handoff.mjs --episode ep53 --phase research --mode prepare',
+    'tools/check-cowork-brief.mjs --episode ep53 --phase research --check',
+  ])
+  // canonical 完整 pack 沒有被偽造：market-pack.json 不存在，標準 checker 的 all-or-nothing 沒動。
+  assert.equal(f.read('ep53/market-pack.json'), null)
+  assert.equal(f.read('ep53/market-pack.draft.json'), null)
+  const pack = JSON.parse(f.read('ep53/recording-market-pack.json'))
+  assert.deepEqual(pack.session_dates, JP30_DATES)
+  assert.equal(pack.as_of, '2026-09-09')
+  assert.equal(pack.extensions.recording_freshness.price_as_of, '2026-09-09')
+  assert.equal(pack.extensions.recording_freshness.institutional_as_of, '2026-09-08')
+  assert.equal(pack.extensions.recording_freshness.is_fallback, true)
+  assert.match(pack.extensions.recording_freshness.fallback_reason, /TWSE T86 個股法人尚未發布.*很抱歉，沒有符合條件的資料!/u)
+  for (const row of pack.rows.filter((item) => item.date === '2026-09-09')) {
+    assert.ok(Object.values(row.institutional_flows).every((leg) => leg.data_status === 'not_published' && leg.net_ntd === 0), `${row.market} 當日法人不得貼前一日數字`)
+  }
+  for (const row of pack.rows.filter((item) => item.date === '2026-09-08')) {
+    assert.ok(Object.values(row.institutional_flows).every((leg) => leg.data_status === 'published'), `${row.market} 前一日法人必須完整`)
+  }
+  assert.deepEqual(f.lines('board-checker-args'), [`--scan ${path.join(f.podcastDir, 'ep53/sector-board.draft.json')} --market-pack ${path.join(f.podcastDir, 'ep53/recording-market-pack.json')}`])
+  assert.equal(f.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
+  assert.deepEqual(f.alerts, [])
+  const log = f.logText()
+  assert.match(log, /MARKET_PACK_T86_FALLBACK ep53/u)
+  assert.match(log, /REVIEW_REQUIRED recording_freshness price_as_of=2026-09-09 institutional_as_of=2026-09-08/u)
+  assert.match(log, /MARKET_PACK_INSTITUTIONAL_FALLBACK ep53 price_as_of=2026-09-09 institutional_as_of=2026-09-08/u)
+})
+
+test('JP-30 不放寬：較早交易日（09-08）T86 也缺時仍 fail-closed，不升格任何 pack、不交接', t => {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  installRealMarketPackTools(fixture.podcastDir, { t86Missing: ['2026-09-08', '2026-09-09'] })
+  installBoardCheckerStub(fixture.podcastDir)
+  const f = runTrigger(fixture, JP30_FAKE_NODE, JP30_WED_16)
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.witness.phase, 'market-pack-collect')
+  const calls = f.lines('invocations')
+  // canonical 錯了兩項（09-08、09-09），不是「只有今天 T86」，所以連 recording 都不嘗試。
+  assert.equal(calls.filter((line) => line.includes('collect-market-pack.mjs')).length, 1)
+  assert.doesNotMatch(calls.join('\n'), /--recording|promote-draft|collect-sector-board|run-cowork-handoff/u)
+  assert.equal(f.read('ep53/recording-market-pack.json'), null)
+  assert.equal(f.read('ep53/market-pack.json'), null)
+})
+
+test('JP-30 不放寬：今天 TPEx 沒到（兩市不成對）時，退回 recording 也照樣擋下', t => {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  installRealMarketPackTools(fixture.podcastDir, { tpexMissing: ['2026-09-09'] })
+  installBoardCheckerStub(fixture.podcastDir)
+  const f = runTrigger(fixture, JP30_FAKE_NODE, JP30_WED_16)
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.witness.phase, 'market-pack-collect')
+  assert.match(f.logText(), /上市有資料但上櫃沒有 — 兩市必須成對/u)
+  assert.doesNotMatch(f.lines('invocations').join('\n'), /check-market-pack|promote-draft|collect-sector-board|run-cowork-handoff/u)
+  assert.equal(f.read('ep53/recording-market-pack.json'), null)
+})
+
+const jp30RecordingPack = (overrides = {}) => `${JSON.stringify({
+  schema_version: 'market-pack/v1',
+  as_of: '2026-09-09',
+  extensions: {
+    recording_freshness: {
+      price_as_of: '2026-09-09',
+      institutional_as_of: '2026-09-08',
+      is_fallback: true,
+      fallback_reason: '2026-09-09 TWSE T86 個股法人尚未發布',
+      ...overrides,
+    },
+  },
+}, null, 2)}\n`
+
+test('JP-30 T86 晚到：recording pack 已升格時 18:00 那輪不補建 market-pack.json、不覆寫已交接 bytes，只重驗', t => {
+  const options = { ...WEDNESDAY_EP53, now: '2026-09-09T18:00:00+08:00', existingArtifacts: { 'recording-market-pack.json': jp30RecordingPack(), 'sector-board.json': '{"fixture":"board"}\n' } }
+  const fixture = setupFixtureDir(t, options)
+  const before = fs.readFileSync(path.join(fixture.podcastDir, 'ep53/recording-market-pack.json'), 'utf8')
+  const f = runTrigger(fixture, RAW_FIRST_FAKE_NODE(0, 0), options)
+  assert.equal(f.child.status, 0, f.logText())
+  const calls = f.lines('invocations')
+  assert.doesNotMatch(calls.join('\n'), /collect-market-pack|collect-sector-board|promote-draft/u)
+  assert.ok(calls.includes('tools/check-market-pack.mjs --pack ep53/recording-market-pack.json --profile recording'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/recording-market-pack.json'), calls.join('\n'))
+  assert.equal(f.read('ep53/recording-market-pack.json'), before)
+  assert.equal(f.read('ep53/market-pack.json'), null)
+  assert.match(f.logText(), /T86 晚到也不補建 market-pack\.json/u)
+})
+
+for (const [label, overrides] of [
+  ['昨天的 recording pack', { price_as_of: '2026-09-08', institutional_as_of: '2026-09-07' }],
+  ['非 fallback 的 recording pack', { is_fallback: false, institutional_as_of: '2026-09-09', fallback_reason: null }],
+]) {
+  test(`JP-30 negative：${label}不能冒充今天的市場錨，BLOCK 且不交接`, t => {
+    const options = { ...JP30_WED_16, existingArtifacts: { 'recording-market-pack.json': jp30RecordingPack(overrides), 'sector-board.json': '{"fixture":"board"}\n' } }
+    const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), options)
+    assert.equal(f.child.status, 2, f.logText())
+    assert.equal(f.witness.phase, 'market-pack-check')
+    assert.match(f.witness.message, /recording market pack 不是今天的法人 fallback/u)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /run-cowork-handoff/u)
+  })
+}
+
+test('JP-30 重試：已交付的 recording fallback 集只唯讀重驗 recording 錨，不重抓、不換 witness', t => {
+  const options = {
+    ...WEDNESDAY_EP53,
+    now: '2026-09-09T17:30:00+08:00',
+    existingWitness: CURRENT_WITNESS,
+    postcloseCanonical: { fixture: 'postclose' },
+    existingArtifacts: { 'recording-market-pack.json': jp30RecordingPack(), 'sector-board.json': '{"fixture":"board"}\n', 'weekly-scorecard-2026-09-09-data.json': '{}\n' },
+    existingFiles: { 'ep53/cowork/brief.research.json': '{"fixture":"brief"}\n', '.tmp/post-close/cowork-handoff-latest.json': DELIVERED_RECEIPT('ep53') },
+  }
+  const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), options)
+  assert.equal(f.child.status, 0, f.logText())
+  assert.equal(f.witnessBytesAfter, f.witnessBytesBefore)
+  const calls = f.lines('invocations')
+  assert.ok(calls.includes('tools/check-market-pack.mjs --pack ep53/recording-market-pack.json --profile recording'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/recording-market-pack.json'), calls.join('\n'))
+  assert.doesNotMatch(calls.join('\n'), /collect-|promote-draft|run-cowork-handoff/u)
+})

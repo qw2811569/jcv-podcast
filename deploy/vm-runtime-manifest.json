@@ -115,11 +115,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "e707d9e39b3b4f78cd630ca8066d2fdd983302dcdef57d23bce23dffa7d7347f"
+      "sha256": "6d62d5ccc00d4158019c0d87a923afdf919b57d08659d578d1115adec36ec58d"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
-      "sha256": "776e3408e6bee8f4915b5e0c9ab4366580d107c66f495d33e6b1af77d9a96ee1"
+      "sha256": "18f2b15e08513289b531022d9866a0a25db33ff33cbce65782af293b52ab0b9e"
     },
     {
       "path": "podcast/audience-and-tone.md",
@@ -1491,7 +1491,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "1a80371df155eec002939e7b44beca88f646517c8e2379d330d88d386d4d6528"
+      "sha256": "d758846cd20404501792838e8ec49d0b14eb509a393661442dc694c6c776907c"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1551,7 +1551,7 @@
     },
     {
       "path": "podcast/tools/promote-draft.mjs",
-      "sha256": "d207af683413d4c6e20d4676a8773fabde6fc937f91f8f5d71937780dac5b1fc"
+      "sha256": "2c846189936ebcc5ea10f1861740007db5b5b3c7820bceabc09c3351a80148a8"
     },
     {
       "path": "podcast/tools/promote-ep56-recording-set.mjs",
