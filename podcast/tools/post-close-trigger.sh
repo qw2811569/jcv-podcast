@@ -314,12 +314,127 @@ run_or_block_retry() {
 # 只要檔案在就連 checker 都不叫——故意壞掉的 market-pack／sector-board 可以一路走到
 # 交接、exit 0，中間沒有任何一關看過它。
 # 這裡刻意不加 -f 保護：canonical 該在而不在時，checker 自己以 exit 2 擋下（fail closed）。
+#
+# JP-30（2026-12-09 本人裁示）：個股法人 T86 當天約 18:00 才定稿，postclose 一律改用
+# 上一個完整交易日的法人層、價格／廣度仍到播出日，不准再因當日 T86 擋 postclose、研究
+# brief、sector-board、drive-feed（podcast/editorial-method.md「不等當日 T86」、
+# podcast/ep-planning-checklist.md「T86…都不是錄音前置」）。沿用現成 recording pack：
+# recording-market-pack.json 的 extensions.recording_freshness 分別標 price_as_of／
+# institutional_as_of，checker 走 --profile recording。canonical market-pack.json 只收
+# 完整法人日，標準 checker 的 all-or-nothing 一字不動。
+# 週三市場錨：完整 market-pack.json 優先；它不在而 recording fallback 已升格時才用
+# recording-market-pack.json。兩者都不在時仍回 market-pack.json，讓 checker 以缺檔 fail closed。
+wed_market_pack_file() {
+  if [ -f "$PODCAST_DIR/$ACTIVE_EPISODE/market-pack.json" ]; then
+    echo "market-pack.json"
+  elif [ -f "$PODCAST_DIR/$ACTIVE_EPISODE/recording-market-pack.json" ]; then
+    echo "recording-market-pack.json"
+  else
+    echo "market-pack.json"
+  fi
+}
+
+# recording 錨只接受一種形狀：price_as_of＝今天（播出日）、is_fallback=true、法人停在更早的日子。
+# 「institutional_as_of 必須是 price_as_of 前一交易日」與「較早日 T86 缺漏」由 checker／collector
+# 擋；這裡補 checker 不知道的那一半——不准把昨天或舊週的 recording pack 當今天的錨。
+wed_recording_fallback_ok() {
+  /usr/bin/python3 - "$1" "$TODAY" <<'WED_RECORDING_FALLBACK_PY'
+import json
+import sys
+
+path, today = sys.argv[1], sys.argv[2]
+try:
+    with open(path, encoding="utf-8") as handle:
+        pack = json.load(handle)
+except Exception as error:  # noqa: BLE001 - 讀不到就是不合格
+    print(f"{path} 讀不到：{error}")
+    sys.exit(1)
+fresh = (pack.get("extensions") or {}).get("recording_freshness") or {}
+problems = []
+if pack.get("as_of") != today or fresh.get("price_as_of") != today:
+    problems.append(f"price_as_of={fresh.get('price_as_of')} as_of={pack.get('as_of')} 不是今天 {today}")
+if fresh.get("is_fallback") is not True:
+    problems.append("recording_freshness.is_fallback 不是 true")
+institutional = fresh.get("institutional_as_of")
+if not isinstance(institutional, str) or not institutional < today:
+    problems.append(f"institutional_as_of={institutional} 不早於今天")
+if problems:
+    print("；".join(problems))
+    sys.exit(1)
+print(f"price_as_of={today} institutional_as_of={institutional}")
+WED_RECORDING_FALLBACK_PY
+}
+
+# canonical 收集撞到的錯，是否「只有」今天的 TWSE T86 個股法人尚未發布。
+# 只看 collector 自己列的 INCOMPLETE 清單：恰好一項、且就是今天的 T86。兩市不成對、
+# 較早日 T86、日期、指數雙源等任何其他錯都不算，照舊 block，不嘗試退回。
+latest_t86_only_failure() {
+  /usr/bin/python3 - "$LOG" "$COMMAND_LOG_START" "$TODAY" <<'LATEST_T86_ONLY_PY'
+import re
+import sys
+
+log_path, start, today = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+with open(log_path, encoding="utf-8", errors="replace") as handle:
+    text = "".join(handle.readlines()[start - 1:])
+match = re.search(r"❌ 收集未完成（(\d+) 項）：\n(.*)", text)
+if not match or match.group(1) != "1":
+    sys.exit(1)
+if not match.group(2).strip().startswith(f"{today} TWSE T86 個股法人尚未發布"):
+    sys.exit(1)
+LATEST_T86_ONLY_PY
+}
+
 recheck_wed_canonicals() {
   local runner="$1"
-  "$runner" "market-pack-check" "market pack canonical checker 未通過" \
-    tools/check-market-pack.mjs --pack "${ACTIVE_EPISODE}/market-pack.json"
+  local pack_file
+  pack_file="$(wed_market_pack_file)"
+  if [ "$pack_file" = "recording-market-pack.json" ]; then
+    "$runner" "market-pack-check" "recording market pack canonical checker 未通過" \
+      tools/check-market-pack.mjs --pack "${ACTIVE_EPISODE}/${pack_file}" --profile recording
+    local fallback_note
+    if ! fallback_note="$(wed_recording_fallback_ok "$PODCAST_DIR/$ACTIVE_EPISODE/$pack_file")"; then
+      local message="recording market pack 不是今天的法人 fallback：${fallback_note}"
+      if [ "$runner" = "run_or_block_retry" ]; then
+        block_retry "market-pack-check" 2 "${message}；已保留既有 post-close witness bytes"
+      fi
+      block_run "market-pack-check" 2 "$message"
+    fi
+    echo "$(log_stamp) MARKET_PACK_INSTITUTIONAL_FALLBACK ${ACTIVE_EPISODE} ${fallback_note}；市場錨＝${pack_file}，稿內法人只能算到 institutional_as_of" >> "$LOG"
+  else
+    "$runner" "market-pack-check" "market pack canonical checker 未通過" \
+      tools/check-market-pack.mjs --pack "${ACTIVE_EPISODE}/market-pack.json"
+  fi
   "$runner" "sector-board-check" "族群榜 canonical checker 未通過" \
-    tools/check-sector-board.mjs --scan "${ACTIVE_EPISODE}/sector-board.json" --market-pack "${ACTIVE_EPISODE}/market-pack.json"
+    tools/check-sector-board.mjs --scan "${ACTIVE_EPISODE}/sector-board.json" --market-pack "${ACTIVE_EPISODE}/${pack_file}"
+}
+
+# 週三 canonical market pack 收集。先照舊收完整 pack；只有 latest_t86_only_failure 成立
+# （今天的 T86 是唯一缺件）才改收 recording pack，並在升格前確認它就是今天的 fallback。
+collect_wed_market_pack() {
+  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
+  "$NODE_BIN" tools/collect-market-pack.mjs --episode "$ACTIVE_EPISODE" --week "$MONDAY" --baseline "$LASTFRI" >> "$LOG" 2>&1
+  local rc=$?
+  if [ "$rc" -eq 0 ]; then
+    run_or_block "market-pack-draft-check" "market pack draft checker 未通過" \
+      tools/check-market-pack.mjs --pack "$ACTIVE_EPISODE/market-pack.draft.json"
+    run_or_block "market-pack-promote" "market pack 升格失敗" \
+      tools/promote-draft.mjs "$ACTIVE_EPISODE" market-pack
+    return 0
+  fi
+  if ! latest_t86_only_failure; then
+    block_run "market-pack-collect" "$rc" "market pack 收集失敗（exit ${rc}）"
+  fi
+  echo "$(log_stamp) MARKET_PACK_T86_FALLBACK ${ACTIVE_EPISODE}：canonical 唯一缺件是 ${TODAY} TWSE T86 個股法人尚未發布；依 2026-12-09 本人裁示改收 recording pack（價格／廣度到 ${TODAY}，法人停在前一完整交易日）" >> "$LOG"
+  run_or_block "market-pack-collect" "recording market pack 收集失敗" \
+    tools/collect-market-pack.mjs --episode "$ACTIVE_EPISODE" --week "$MONDAY" --baseline "$LASTFRI" --recording
+  run_or_block "market-pack-draft-check" "recording market pack draft checker 未通過" \
+    tools/check-market-pack.mjs --pack "$ACTIVE_EPISODE/recording-market-pack.draft.json" --profile recording
+  local fallback_note
+  if ! fallback_note="$(wed_recording_fallback_ok "$PODCAST_DIR/$ACTIVE_EPISODE/recording-market-pack.draft.json")"; then
+    block_run "market-pack-draft-check" 2 "recording market pack 不是今天的法人 fallback，不升格：${fallback_note}"
+  fi
+  run_or_block "market-pack-promote" "recording market pack 升格失敗" \
+    tools/promote-draft.mjs "$ACTIVE_EPISODE" recording-market-pack
 }
 
 # 重試分類。純唯讀，且必須跑在任何 witness 寫入與任何 collector 之前——
@@ -430,22 +545,30 @@ wednesday_intake_and_raw() {
   # SKIP 只跳過 collect／promote——那兩步才會覆寫已交接的 bytes。check 不在 SKIP 範圍內。
   if [ -f "$PODCAST_DIR/$ACTIVE_EPISODE/market-pack.json" ]; then
     echo "$(log_stamp) SKIP collect/promote market-pack：canonical 已存在，不重抓、不覆寫已交接的 bytes；下面仍重驗" >> "$LOG"
+  elif [ -f "$PODCAST_DIR/$ACTIVE_EPISODE/recording-market-pack.json" ]; then
+    # T86 晚到（例如 18:00 那輪）也不補建 market-pack.json：族群榜與研究 brief 的 R059
+    # 投影已綁這份 recording pack，另起完整 pack 會讓投影改選來源、已交接 SHA 失效。
+    # 補當日法人層只能走受控修訂（brief／稿件／互審一起改），不在排程背後換。
+    echo "$(log_stamp) SKIP collect/promote market-pack：本集已升格 recording-market-pack.json（法人層停在前一完整交易日）；T86 晚到也不補建 market-pack.json、不覆寫已交接的 bytes；下面仍重驗" >> "$LOG"
   else
-    run_or_block "market-pack-collect" "market pack 收集失敗" \
-      tools/collect-market-pack.mjs --episode "$ACTIVE_EPISODE" --week "$MONDAY" --baseline "$LASTFRI"
-    run_or_block "market-pack-draft-check" "market pack draft checker 未通過" \
-      tools/check-market-pack.mjs --pack "$ACTIVE_EPISODE/market-pack.draft.json"
-    run_or_block "market-pack-promote" "market pack 升格失敗" \
-      tools/promote-draft.mjs "$ACTIVE_EPISODE" market-pack
+    collect_wed_market_pack
   fi
 
+  local market_pack_file
+  market_pack_file="$(wed_market_pack_file)"
   if [ -f "$PODCAST_DIR/$ACTIVE_EPISODE/sector-board.json" ]; then
     echo "$(log_stamp) SKIP collect/promote sector-board：canonical 已存在，不重抓、不覆寫已交接的 bytes；下面仍重驗" >> "$LOG"
   else
-    run_or_block "sector-board-collect" "族群榜收集失敗" \
-      tools/collect-sector-board.mjs --episode "$ACTIVE_EPISODE" --baseline "$LASTFRI" --end "$TODAY"
+    if [ "$market_pack_file" = "recording-market-pack.json" ]; then
+      run_or_block "sector-board-collect" "族群榜收集失敗" \
+        tools/collect-sector-board.mjs --episode "$ACTIVE_EPISODE" --baseline "$LASTFRI" --end "$TODAY" \
+        --market-pack "$ACTIVE_EPISODE/$market_pack_file"
+    else
+      run_or_block "sector-board-collect" "族群榜收集失敗" \
+        tools/collect-sector-board.mjs --episode "$ACTIVE_EPISODE" --baseline "$LASTFRI" --end "$TODAY"
+    fi
     run_or_block "sector-board-draft-check" "族群榜 draft checker 未通過" \
-      tools/check-sector-board.mjs --scan "$ACTIVE_EPISODE/sector-board.draft.json" --market-pack "$ACTIVE_EPISODE/market-pack.json"
+      tools/check-sector-board.mjs --scan "$ACTIVE_EPISODE/sector-board.draft.json" --market-pack "$ACTIVE_EPISODE/$market_pack_file"
     run_or_block "sector-board-promote" "族群榜升格失敗" \
       tools/promote-draft.mjs "$ACTIVE_EPISODE" sector-board
   fi
