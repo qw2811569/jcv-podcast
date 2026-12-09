@@ -313,6 +313,8 @@ class RuntimeRootAllows(Base):
         return module
 
     def test_release_copy_writes_reach_the_opener(self):
+        # Real layout: the drive-feed release sits inside the runtime/jcv-podcast git checkout.
+        (self.root / 'jcv-podcast/.git').mkdir(parents=True)
         self.place('jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases/' + 'a' * 40)
         self.assertIsNone(m.real_write_refusal())
         opener = StubOpener()
@@ -328,10 +330,18 @@ class RuntimeRootAllows(Base):
         with patch.object(m.pwd, 'getpwuid', return_value=types.SimpleNamespace(pw_dir=str(home))):
             self.assertEqual(m.load_credentials(real)['client_id'], 'fake-id')
 
+    def test_mirror_release_without_git_may_write(self):
+        self.place('podcast-mirror/releases/blocked-data-mirror/' + 'c' * 40)
+        self.assertIsNone(m.real_write_refusal())
+
     def test_git_checkout_worktrees_and_tmp_inside_the_root_are_refused(self):
-        checkout = self.root / 'jcv-podcast'
-        (checkout / '.git').mkdir(parents=True)
-        cases = {'jcv-podcast': 'git checkout', 'x/.worktrees/task': 'worktree', 'jcv-podcast-tmp/.tmp/wt': 'worktree'}
+        for checkout in ('jcv-podcast', 'feed-staging/pin-source-' + 'd' * 40, 'podcast-mirror/src-' + 'e' * 40):
+            (self.root / checkout / '.git').mkdir(parents=True)
+        linked = self.root / 'linked'; linked.mkdir(); (linked / '.git').write_text('gitdir: /elsewhere\n')
+        cases = {'jcv-podcast': 'git checkout', 'feed-staging/pin-source-' + 'd' * 40: 'git checkout',
+                 'podcast-mirror/src-' + 'e' * 40: 'git checkout', 'linked': 'linked git worktree',
+                 'linked/nested/release': 'linked git worktree',
+                 'x/.worktrees/task': 'worktree', 'jcv-podcast-tmp/.tmp/wt': 'worktree'}
         for relative, reason in cases.items():
             self.place(relative)
             self.assertIn(reason, m.real_write_refusal() or '', relative)

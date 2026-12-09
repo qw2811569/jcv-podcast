@@ -37,7 +37,8 @@ logged or written to the receipt.
 Production guard (JP-27): every write to the real Google endpoint (any non-GET Drive call:
 folder create, upload, update) stops with REAL_DRIVE_WRITE_FORBIDDEN_OUTSIDE_RUNTIME before
 any HTTP leaves the process unless this module file itself resolves under RUNTIME_ROOT, outside
-any git checkout, `.worktrees` or `.tmp` folder. Outside RUNTIME_ROOT, load_credentials also
+`.worktrees` or `.tmp` folder, and is neither a linked git worktree nor a git checkout's own
+source copy (a release copy nested inside a checkout, like drive-feed, may write). Outside RUNTIME_ROOT, load_credentials also
 refuses the account's own OAuth file (found from the passwd home, not $HOME) with
 REAL_CREDENTIALS_FORBIDDEN_OUTSIDE_RUNTIME, so a test or dev checkout never holds a real token.
 Loopback fake servers (http://127.0.0.1) and reads are unaffected. The root is a constant: no
@@ -61,6 +62,7 @@ REPO = Path(__file__).resolve().parents[3]
 RUNTIME_ROOT = Path('/Volumes/JCV-Projects/runtime')
 MODULE_PATH = Path(__file__).resolve()
 REFUSED_PARTS = ('.worktrees', '.tmp')
+SOURCE_PATH = Path('podcast/tools/lib/drive_api_uploader.py')  # where a checkout keeps its own copy
 ID_RE = re.compile(r'^[A-Za-z0-9_-]{10,200}$')
 SHA_RE = re.compile(r'^[0-9a-f]{64}$')
 MAX_LIST_PAGES = 200
@@ -148,10 +150,16 @@ def real_write_refusal(module=None):
         return 'uploader is not under ' + str(RUNTIME_ROOT)
     if any(part in REFUSED_PARTS for part in module.relative_to(RUNTIME_ROOT).parts):
         return 'uploader is inside a worktree or temporary folder'
+    # A release copy may sit inside a checkout (drive-feed lives under runtime/jcv-podcast/.host-runtime);
+    # the checkout's own source copy (staging pin-source, mirror src-*) and linked worktrees may not write.
     folder = module.parent
     while True:
-        if os.path.lexists(folder / '.git'):
-            return 'uploader is inside a git checkout'
+        marker = folder / '.git'
+        if os.path.lexists(marker):
+            if not stat.S_ISDIR(os.lstat(marker).st_mode):
+                return 'uploader is inside a linked git worktree'
+            if module.relative_to(folder) == SOURCE_PATH:
+                return "uploader is a git checkout's own source copy"
         if folder == RUNTIME_ROOT:
             return None
         folder = folder.parent
