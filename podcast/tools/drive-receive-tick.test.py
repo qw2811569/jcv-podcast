@@ -186,6 +186,7 @@ class TickTests(unittest.TestCase):
                 'podcast/tools/discover-drive-deliveries.py','podcast/tools/receive-drive-drafts.py',
                 'podcast/tools/run-drive-receive-tick.py','podcast/tools/run-drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-session/readonly-apps-client.py',
+                'podcast/tools/lib/drive-api-reader.py','podcast/tools/lib/drive_api_uploader.py',
                 'podcast/tools/lib/drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-candidate-diagnostics.mjs']
             rows=[]
@@ -202,10 +203,12 @@ class TickTests(unittest.TestCase):
             with patch.object(m,'ROOT',root), patch.object(m.urllib.request,'urlopen',metadata):
                 self.assertEqual(m.verify_release(contract_path,env),c)
                 sealed=manifest.read_bytes()
-                reduced=json.loads(sealed);reduced['files']=[r for r in rows if r['path']!='podcast/tools/lib/drive-native-adapter.py']
-                manifest.write_text(json.dumps(reduced))
-                reduced_env={**env,'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
-                with self.assertRaisesRegex(ValueError,'RUNTIME_REQUIRED_PIN_MISSING'):m.verify_release(contract_path,reduced_env)
+                for missing in ('podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
+                                'podcast/tools/lib/drive_api_uploader.py'):
+                    reduced=json.loads(sealed);reduced['files']=[r for r in rows if r['path']!=missing]
+                    manifest.write_text(json.dumps(reduced))
+                    reduced_env={**env,'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
+                    with self.assertRaisesRegex(ValueError,'RUNTIME_REQUIRED_PIN_MISSING'):m.verify_release(contract_path,reduced_env)
                 manifest.write_bytes(sealed)
                 with self.assertRaisesRegex(ValueError,'MANIFEST_PIN_MISMATCH'):m.verify_release(contract_path,{})
                 contract_path.write_text(contract_path.read_text()+' ')

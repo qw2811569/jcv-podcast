@@ -12,7 +12,7 @@ const hash = value => createHash('sha256').update(value).digest('hex')
 
 export function inspectIndustryMapRecording({ podcastDir, contract, reader = null, now = new Date() }) {
   if (!industryMapEnabled(contract)) return []
-  const { read, write, contained, fetch, sshReader, dateLabel } = helpers()
+  const { read, write, contained, fetch, dateLabel, createProducerReader } = helpers()
   const root = fs.realpathSync(podcastDir), episode = contract.episodeArg
   const frozen = read(root, `${episode}/cowork/industry-map-packet.json`)
   if (!frozen) return [] // Deferred editions contain no IMAP ranking source.
@@ -29,7 +29,9 @@ export function inspectIndustryMapRecording({ podcastDir, contract, reader = nul
     let mismatch = latchBytes ? JSON.parse(latchBytes) : null
     if (mismatch && (mismatch.releaseId !== id || mismatch.packetSha256 !== hash(frozen))) throw Error('IMAP_MISMATCH_RECEIPT_DRIFT')
     if (!mismatch) {
-      const readRemote = command => JSON.parse(fetch(reader ?? sshReader, command))
+      // JP-24: this host's producer release, read-only (the SSH reader's GCP host is retired).
+      const remote = reader ?? createProducerReader()
+      const readRemote = command => JSON.parse(fetch(remote, command))
       const status = readRemote('status')
       if (status.schema !== 'imap.status/v1') throw Error('IMAP_MISMATCH_STATUS_UNKNOWN')
       const release = readRemote(`release ${id}`)

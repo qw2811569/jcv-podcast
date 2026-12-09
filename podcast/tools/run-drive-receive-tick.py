@@ -52,6 +52,7 @@ def verify_release(contract_path, env=None):
         'podcast/tools/discover-drive-deliveries.py', 'podcast/tools/receive-drive-drafts.py',
         'podcast/tools/run-drive-receive-tick.py', 'podcast/tools/run-drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
+        'podcast/tools/lib/drive-api-reader.py', 'podcast/tools/lib/drive_api_uploader.py',
         'podcast/tools/lib/drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-candidate-diagnostics.mjs',
     }
@@ -81,7 +82,8 @@ def verify_release(contract_path, env=None):
 
 DELIVERY_STATUSES = ('DELIVERED', 'BUSY', 'STOPPED')
 TICK_SOURCES = ('run-drive-receive-tick.py', 'discover-drive-deliveries.py', 'receive-drive-drafts.py',
-                'lib/drive-native-adapter.py', 'lib/drive-session/readonly-apps-client.py')
+                'lib/drive-native-adapter.py', 'lib/drive-session/readonly-apps-client.py',
+                'lib/drive-api-reader.py', 'lib/drive_api_uploader.py')
 DELIVERY_SOURCES = ('run-drive-candidate-delivery.mjs', 'lib/drive-candidate-delivery.mjs', 'lib/drive-candidate-diagnostics.mjs')
 RPC_METHODS = ('initialize', 'thread/start', 'mcpServerStatus/list', 'mcpServer/tool/call')
 _CODES = {}
@@ -138,7 +140,8 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
         registry = json.loads((podcast_dir/'episode-registry.json').read_bytes())
         episode = registry.get('active_episode')
         if not isinstance(episode, str) or not re.fullmatch(r'ep[1-9]\d*', episode): raise ValueError('RUNTIME_EPISODE_INVALID')
-        if drive_factory is None: drive_factory = module('drive_native_adapter', ROOT/'podcast/tools/lib/drive-native-adapter.py').NativeDrive
+        # JP-24: Drive API read-only by default; codex_apps only if PODCAST_DRIVE_READER=codex-apps.
+        if drive_factory is None: drive_factory = module('drive_api_reader', ROOT/'podcast/tools/lib/drive-api-reader.py').open_reader
         if discover is None: discover = module('drive_discovery', ROOT/'podcast/tools/discover-drive-deliveries.py').discover
         trace['stage'] = 'drive_open'
         drive = drive_factory()
@@ -220,7 +223,7 @@ GENERIC = 'RUNTIME_INPUT_OR_TRANSPORT_ERROR'
 
 def stop_reason(error):
     text = str(error)
-    known = re.fullmatch(r'(RUNTIME_|LIST_|CURSOR_|READONLY_|DRIVE_)[A-Z_]+', text) and text in program_codes(TICK_SOURCES)
+    known = re.fullmatch(r'(RUNTIME_|LIST_|CURSOR_|READONLY_|DRIVE_|CREDENTIALS_|TOKEN_)[A-Z_]+', text) and text in program_codes(TICK_SOURCES)
     return text if known else GENERIC
 
 
