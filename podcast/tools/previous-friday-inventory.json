@@ -14,7 +14,8 @@
     "codebase-memory-2026-10-03": "R17 用 codebase-memory-mcp 以函式為單位盤點：逐一走過 registry 各集的 20 個函式（search_code）逐個讀原始碼（get_code_snippet），找出 prepareRevealInputs、priorContextReceipts 兩個先前誤列為非查找的前集查找",
     "codex-r18-2026-10-03": "Codex R18 列出的自訂規則前集查找（ensure-production-episode／run-weekly-scorecard／collect-weekly-scorecard 兩處／script-vs-delivery.py）與 resolvePriorActualTranscript；build-cowork-brief 新增 parent_friday_transcript 後改列 callers",
     "g13-2026-11-02": "release 5b82bbb8 逐檔補齊 214 個未分類 path；無欄位依原機械規則驗，含欄位逐檔判用途，Q3／formal raw reader 另登記自訂原料契約與 witness；保留所有掃描範圍。",
-    "jp41-merge-2026-11-17": "JP-41 逐檔核對預設端帶入的 9 個模組：FinMind fixture 只處理 signal、錯誤、配額、診斷與行情 dataset；Bridge／Python workspace helper 只解析本機路徑；兩個 Python 測試入口只驗證外部依賴隔離與路徑傳遞。都不讀 episode registry 欄位，也不選上一個週五，列 no_registry_fields；掃描規則不變。"
+    "jp41-merge-2026-11-17": "JP-41 逐檔核對預設端帶入的 9 個模組：FinMind fixture 只處理 signal、錯誤、配額、診斷與行情 dataset；Bridge／Python workspace helper 只解析本機路徑；兩個 Python 測試入口只驗證外部依賴隔離與路徑傳遞。都不讀 episode registry 欄位，也不選上一個週五，列 no_registry_fields；掃描規則不變。",
+    "jp27-2026-12-09": "JP-27 新增 tools/drive-api-uploader-guard.test.py：只測上傳器的寫入防線與憑證防線（假 opener、loopback 假伺服器），不讀 episode registry 欄位，也不選上一個週五，列 no_registry_fields。"
   },
   "callers": {
     "tools/lib/friday-fixed-units.mjs": {
@@ -365,6 +366,7 @@
     "tools/discover-drive-deliveries.py",
     "tools/discover-drive-deliveries.test.py",
     "tools/drive-api-reader.test.py",
+    "tools/drive-api-uploader-guard.test.py",
     "tools/drive-native-adapter.test.py",
     "tools/ep64-card-rescue.mjs",
     "tools/export-fullmarket-weekly-returns.mjs",

@@ -33,10 +33,20 @@ Authorization: OAuth 2.0 installed-app refresh token read from
 {client_id, client_secret, refresh_token, token_uri, scope}, scope = full Drive, file 0600 in a 0700
 folder, outside the repo. The refresh token is exchanged at token_uri; access tokens live in memory only. No token, client secret or credential-file content is printed,
 logged or written to the receipt.
+
+Production guard (JP-27): every write to the real Google endpoint (any non-GET Drive call:
+folder create, upload, update) stops with REAL_DRIVE_WRITE_FORBIDDEN_OUTSIDE_RUNTIME before
+any HTTP leaves the process unless this module file itself resolves under RUNTIME_ROOT, outside
+`.worktrees` or `.tmp` folder, and is neither a linked git worktree nor a git checkout's own
+source copy (a release copy nested inside a checkout, like drive-feed, may write). Outside RUNTIME_ROOT, load_credentials also
+refuses the account's own OAuth file (found from the passwd home, not $HOME) with
+REAL_CREDENTIALS_FORBIDDEN_OUTSIDE_RUNTIME, so a test or dev checkout never holds a real token.
+Loopback fake servers (http://127.0.0.1) and reads are unaffected. The root is a constant: no
+environment variable or flag widens it.
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, base64, hashlib, http.client, http.server, json, os, re, secrets, stat
+import argparse, base64, hashlib, http.client, http.server, json, os, pwd, re, secrets, stat
 import time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path, PurePosixPath
 
@@ -48,6 +58,11 @@ FOLDER_MIME = 'application/vnd.google-apps.folder'
 DEFAULT_CREDENTIALS = '~/.config/jcv/podcast-drive/oauth.json'
 CREDENTIAL_KEYS = ('client_id', 'client_secret', 'refresh_token', 'token_uri', 'scope')
 REPO = Path(__file__).resolve().parents[3]
+# JP-27: real Drive writes and the real OAuth file only from an installed runtime release.
+RUNTIME_ROOT = Path('/Volumes/JCV-Projects/runtime')
+MODULE_PATH = Path(__file__).resolve()
+REFUSED_PARTS = ('.worktrees', '.tmp')
+SOURCE_PATH = Path('podcast/tools/lib/drive_api_uploader.py')  # where a checkout keeps its own copy
 ID_RE = re.compile(r'^[A-Za-z0-9_-]{10,200}$')
 SHA_RE = re.compile(r'^[0-9a-f]{64}$')
 MAX_LIST_PAGES = 200
@@ -117,6 +132,64 @@ def allowed_endpoint(url, default):
     raise Stop('ENDPOINT_NOT_ALLOWED', 'only Google endpoints or http://127.0.0.1 test servers')
 
 
+def _loopback(url):
+    parsed = urllib.parse.urlsplit(url)
+    return parsed.scheme == 'http' and parsed.hostname in ('127.0.0.1', 'localhost')
+
+
+def runtime_install(module=None):
+    """True when this uploader file lives under the production runtime root."""
+    module = MODULE_PATH if module is None else module
+    return module != RUNTIME_ROOT and module.is_relative_to(RUNTIME_ROOT)
+
+
+def real_write_refusal(module=None):
+    """None when real Google writes may leave from here, else why not."""
+    module = MODULE_PATH if module is None else module
+    if not runtime_install(module):
+        return 'uploader is not under ' + str(RUNTIME_ROOT)
+    if any(part in REFUSED_PARTS for part in module.relative_to(RUNTIME_ROOT).parts):
+        return 'uploader is inside a worktree or temporary folder'
+    # A release copy may sit inside a checkout (drive-feed lives under runtime/jcv-podcast/.host-runtime);
+    # the checkout's own source copy (staging pin-source, mirror src-*) and linked worktrees may not write.
+    folder = module.parent
+    while True:
+        marker = folder / '.git'
+        if os.path.lexists(marker):
+            if not stat.S_ISDIR(os.lstat(marker).st_mode):
+                return 'uploader is inside a linked git worktree'
+            if module.relative_to(folder) == SOURCE_PATH:
+                return "uploader is a git checkout's own source copy"
+        if folder == RUNTIME_ROOT:
+            return None
+        folder = folder.parent
+
+
+def check_real_write(url):
+    """Stop a write to the real endpoint before any byte leaves; loopback test servers pass."""
+    if _loopback(url):
+        return
+    reason = real_write_refusal()
+    if reason:
+        raise Stop('REAL_DRIVE_WRITE_FORBIDDEN_OUTSIDE_RUNTIME', reason)
+
+
+def real_credentials(path):
+    """Is `path` the account's own OAuth file? Uses the passwd home, so a temporary HOME
+    cannot hide it. Only stat is used: the file is never opened here."""
+    try:
+        home = Path(pwd.getpwuid(os.geteuid()).pw_dir)
+    except KeyError:
+        return True
+    real = home / PurePosixPath(DEFAULT_CREDENTIALS).relative_to('~')
+    try:
+        if path.resolve() == real.resolve():
+            return True
+        return os.path.lexists(path) and os.path.lexists(real) and os.path.samefile(path, real)
+    except OSError:
+        return True
+
+
 def _origin(url):
     parsed = urllib.parse.urlsplit(url)
     return (parsed.scheme, parsed.hostname, parsed.port)
@@ -135,6 +208,8 @@ class Http:
         self.opener = urllib.request.build_opener(_NoRedirect)
 
     def request(self, method, url, headers=None, body=None):
+        if method != 'GET' and url != GOOGLE_TOKEN_URI:
+            check_real_write(url)  # second line behind DriveApi._write, for any future write path
         request = urllib.request.Request(url, data=body, method=method, headers=headers or {})
         try:
             with self.opener.open(request, timeout=self.timeout) as response:
@@ -168,6 +243,8 @@ def load_credentials(path):
     path = Path(os.path.expanduser(str(path or DEFAULT_CREDENTIALS)))
     if not path.is_absolute():
         raise Stop('CREDENTIALS_PATH_NOT_ABSOLUTE')
+    if not runtime_install() and real_credentials(path):
+        raise Stop('REAL_CREDENTIALS_FORBIDDEN_OUTSIDE_RUNTIME', 'uploader is not under ' + str(RUNTIME_ROOT))
     if inside_repo(path):
         raise Stop('CREDENTIALS_INSIDE_REPO')
     try:
@@ -344,6 +421,8 @@ class DriveApi:
 
     def _write(self, method, url, headers, body):
         """Send one write exactly once. Unknown outcome is never resent."""
+        check_real_write(url)
+        check_real_write(self.base)
         auth = self.auth.header()
         if _origin(url) != _origin(self.base):
             raise Stop('WRITE_URL_OUTSIDE_API', '')
@@ -771,6 +850,7 @@ def upload_main(args):
             elif Path(listed).resolve() != receipt:
                 raise Stop('MANIFEST_RECEIPT_PATH_MISMATCH')
         api_base = allowed_endpoint(args.api_base, GOOGLE_API_BASE)
+        check_real_write(api_base)  # before the OAuth file is opened or a token is requested
         payloads = {(row.get('root', manifest['allowed_root']), row['relative_path']): read_local(row)
                     for row in manifest['files']}
         credentials = load_credentials(args.credentials)

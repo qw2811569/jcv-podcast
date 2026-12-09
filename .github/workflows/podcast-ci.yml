@@ -76,6 +76,12 @@ jobs:
           python3 podcast/tools/dev-channel-poller.test.py
           python3 podcast/tools/dev-channel-weekly.test.py
           python3 podcast/tools/verify-drive-binary.test.py
+      - name: Drive uploader refuses real Google writes outside the runtime root (JP-27)
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: >-
+          mkdir -p "$RUNNER_TEMP/jp27-home" &&
+          env -i HOME="$RUNNER_TEMP/jp27-home" TMPDIR="$RUNNER_TEMP" DRIVE_API_BASE=http://127.0.0.1:9 PATH="$PATH"
+          python3 podcast/tools/drive-api-uploader-guard.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
       - name: Install Chromium OS dependencies on disposable hosted runner
