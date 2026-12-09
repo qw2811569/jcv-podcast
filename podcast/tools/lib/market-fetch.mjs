@@ -15,7 +15,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { supportsOfficialRelay, fetchViaOfficialRelay } from './official-vm-transport.mjs'
+import { supportsOfficialRelay, fetchViaOfficialRelay, officialRelayEnabled } from './official-vm-transport.mjs'
 
 const HERE = path.dirname(new URL(import.meta.url).pathname)
 export const podcastDir = path.resolve(HERE, '../..')
@@ -216,7 +216,7 @@ export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, fo
   for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt += 1) {
     try {
       const relayAttempt = relayFirst ? attempt !== 2 : attempt === 2
-      if (supportsOfficialRelay(url) && relayAttempt && !officialRelayUnavailable) {
+      if (supportsOfficialRelay(url) && relayAttempt && !officialRelayUnavailable && officialRelayEnabled()) {
         let relayed
         try { relayed = await fetchViaOfficialRelay(url) }
         catch (cause) {

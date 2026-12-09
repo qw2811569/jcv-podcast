@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Discover immutable draft originals using a paginated read-only Drive adapter.
 
+JP-24: the CLI reads through lib/drive-api-reader.py (Google Drive v3, GET only) by
+default; --reader codex-apps / PODCAST_DRIVE_READER=codex-apps selects the old Apps
+adapter as an explicit fallback.
+
 Adapter: metadata(id), raw(metadata), listing(folder_id, page_token=None).
 Listing returns files, next_page_token and completeness provenance.
 Tests replay exact EP67 originals;
@@ -290,13 +294,15 @@ def main(argv=None, drive=None):
     parser.add_argument('--episode',required=True)
     parser.add_argument('--output-root',required=True,type=Path)
     parser.add_argument('--state-root',required=True,type=Path)
+    parser.add_argument('--reader',choices=('drive-api','codex-apps'),
+                        help='Drive reader; default PODCAST_DRIVE_READER or drive-api (codex-apps is the explicit fallback)')
     args = parser.parse_args(argv)
     owned = drive is None
     try:
         if owned:
-            adapter_spec = importlib.util.spec_from_file_location('drive_native_adapter', Path(__file__).parent/'lib/drive-native-adapter.py')
-            adapter = importlib.util.module_from_spec(adapter_spec); adapter_spec.loader.exec_module(adapter)
-            drive = adapter.NativeDrive()
+            reader_spec = importlib.util.spec_from_file_location('drive_api_reader', Path(__file__).parent/'lib/drive-api-reader.py')
+            reader = importlib.util.module_from_spec(reader_spec); reader_spec.loader.exec_module(reader)
+            drive = reader.open_reader(name=args.reader)
         print(json.dumps(discover(args.episode,args.output_root,args.state_root,drive),ensure_ascii=False))
         return 0
     except Exception as error:

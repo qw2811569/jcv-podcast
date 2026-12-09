@@ -7,6 +7,8 @@ import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
 import { planImport } from './lib/industry-map-import-plan.mjs'
+import { createProducerReader, isProducerReader } from './lib/imap-producer-reader.mjs'
+export { createProducerReader }
 
 const RELEASE = /^[0-9]{8}-[0-9]{4}-[0-9a-f]{8}$/u
 const HASH = /^[0-9a-f]{64}$/u
@@ -109,6 +111,8 @@ function isConsumed(root, episode) {
   return consumedFiles.some(name => read(root, `${episode}/${name}`) !== null)
 }
 
+// Legacy reader for the retired GCP producer (port 22 closed). Never a default since JP-24;
+// kept only for callers that pass it explicitly.
 export function sshReader(command, { runner = spawnSync } = {}) {
   return runner('ssh', ['-F', '/dev/null', '-i', path.join(os.homedir(), '.ssh/jcv-imap-reader'),
     '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=yes',
@@ -200,7 +204,7 @@ export function industryMapNotYet(expectedDate, now = new Date()) {
 
 export function prepareIndustryMap({ podcastDir = path.join(import.meta.dirname, '..'), episode, mode,
   expectedDate, expectedJudgmentSha256 = null, expectedRubricSha256 = null,
-  requiredScenarios = [], requiredDirections = [], reader = sshReader, localReaderDetails = null, now = new Date() } = {}) {
+  requiredScenarios = [], requiredDirections = [], reader = null, localReaderDetails = null, now = new Date() } = {}) {
   if (!/^ep[0-9]+(?:-imap-dryrun)?$/u.test(episode ?? '')) throw new Error('IMAP_INVALID_EPISODE')
   dateLabel(expectedDate)
   if (!['prefetch', 'freeze'].includes(mode)) throw new Error('IMAP_INVALID_MODE')
@@ -212,7 +216,10 @@ export function prepareIndustryMap({ podcastDir = path.join(import.meta.dirname,
     throw new Error('IMAP_INVALID_REQUIREMENTS')
   }
   const root = fs.realpathSync(podcastDir)
-  if (reader !== sshReader) {
+  // JP-24: default is this host's formal producer release (read-only). Its isolation
+  // check is on the producer data root, so the formal podcast root may be a Git checkout.
+  reader ??= createProducerReader()
+  if (reader !== sshReader && !isProducerReader(reader)) {
     for (let ancestor = root; ; ancestor = path.dirname(ancestor)) {
       if (fs.existsSync(path.join(ancestor, '.git'))) throw new Error('IMAP_LOCAL_READER_REQUIRES_ISOLATED_ROOT')
       if (path.dirname(ancestor) === ancestor) break
@@ -220,7 +227,8 @@ export function prepareIndustryMap({ podcastDir = path.join(import.meta.dirname,
   }
   const readerIdentity = reader === sshReader
     ? { kind: 'ssh', destination: 'jcv-imap-reader@34.80.207.76', hostKeyAlias: 'compute.6713727124463636319' }
-    : localReaderDetails ?? { kind: 'injected-test', sha256: digest(Buffer.from(reader.toString())) }
+    : isProducerReader(reader) ? { ...reader.details }
+      : localReaderDetails ?? { kind: 'injected-test', sha256: digest(Buffer.from(reader.toString())) }
   // Before the deadline, inspect without creating directories, locks or receipts.
   // A qualified candidate is revalidated under the existing importer lock below.
   if (mode === 'freeze' && industryMapNotYet(expectedDate, now)
@@ -308,7 +316,7 @@ function main() {
   const args = process.argv.slice(2), options = {}, scenarios = [], directions = []
   const names = { '--episode': 'episode', '--mode': 'mode', '--expected-date': 'expectedDate',
     '--podcast-dir': 'podcastDir', '--expected-judgment-sha': 'expectedJudgmentSha256',
-    '--expected-rubric-sha': 'expectedRubricSha256', '--reader': 'readerPath' }
+    '--expected-rubric-sha': 'expectedRubricSha256', '--reader': 'readerPath', '--imap-data-root': 'imapDataRoot' }
   while (args.length) {
     const flag = args.shift(), value = args.shift()
     if (!value || value.startsWith('--')) throw new Error('IMAP_INVALID_ARGUMENTS')
@@ -326,6 +334,11 @@ function main() {
       { encoding: null, timeout: 20000, maxBuffer: 5 * 1024 * 1024 })
     options.localReaderDetails = { kind: 'local', path: executable, sha256: digest(fs.readFileSync(executable)) }
     delete options.readerPath
+  }
+  if (options.imapDataRoot) {
+    if (options.reader) throw new Error('IMAP_INVALID_ARGUMENTS')
+    options.reader = createProducerReader({ dataRoot: options.imapDataRoot })
+    delete options.imapDataRoot
   }
   const result = prepareIndustryMap({ ...options, requiredScenarios: scenarios, requiredDirections: directions })
   console.log(JSON.stringify(result))

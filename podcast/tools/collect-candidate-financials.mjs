@@ -46,7 +46,7 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 import { sha256 } from './lib/market-fetch.mjs'
-import { fetchViaOfficialRelay, supportsOfficialRelay } from './lib/official-vm-transport.mjs'
+import { fetchViaOfficialRelay, supportsOfficialRelay, officialRelayEnabled } from './lib/official-vm-transport.mjs'
 
 const THIS_FILE = fileURLToPath(import.meta.url)
 const DEFAULT_PODCAST_ROOT = path.resolve(path.dirname(THIS_FILE), '..')
@@ -575,7 +575,7 @@ export function unitCrossCheck({ monthly, quarterCumulativeRevenue, season }) {
 
 export async function fetchJson(fetchImpl, url, {
   timeoutMs = 30_000, attempts = 2,
-  relay = fetchImpl === globalThis.fetch ? fetchViaOfficialRelay : null,
+  relay = fetchImpl === globalThis.fetch && officialRelayEnabled() ? fetchViaOfficialRelay : null,
 } = {}) {
   ensure(Number.isFinite(timeoutMs) && timeoutMs > 0, 'JSON timeoutMs 必須是正數')
   ensure(Number.isInteger(attempts) && attempts >= 1 && attempts <= 3, 'JSON attempts 必須是 1..3')
