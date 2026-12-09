@@ -360,7 +360,7 @@
         "original_started_at": { "$ref": "#/definitions/isoTimestamp" },
         "original_completed_at": { "$ref": "#/definitions/isoTimestamp" },
         "recording_data_status": { "const": "READY" },
-        "release_data_status": { "enum": ["READY", "BLOCKED", "INCOMPLETE"] },
+        "release_data_status": { "enum": ["READY", "BLOCKED", "INCOMPLETE", "FINMIND_MAINTENANCE"] },
         "validated_at": { "$ref": "#/definitions/isoTimestamp" }
       }
     },

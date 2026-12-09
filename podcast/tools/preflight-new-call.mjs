@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertFinMindAvailable, fetchFinMindOnce, FinMindMaintenanceError, FINMIND_MAINTENANCE_EXIT } from './lib/finmind-maintenance.mjs'
 import { auditPublicSeatPolicy, seatSnapshotBindings } from './lib/biaotai-seat-policy.mjs'
 import { resolveEnvFile } from './lib/workspace-roots.mjs'
 // 新標的進卡前的 selected-prefix preflight。
@@ -1727,7 +1728,9 @@ export function createFinMindEvaluator({
   endDateExclusive,
   sourceHashes,
   requestHashes,
-  fetchImpl = globalThis.fetch,
+  // A supplied transport (R066) may return pinned offline responses; its own
+  // research gate checks actual upstream sends, not those local reads.
+  fetchImpl = fetchFinMindOnce,
   sourceEvidence = {
     contract_version: SOURCE_EVIDENCE_CONTRACT_VERSION,
     external_keys: [],
@@ -1755,7 +1758,8 @@ export function createFinMindEvaluator({
       response = await fetchImpl(`https://api.finmindtrade.com/api/v4/data?${params}`, {
         signal: AbortSignal.timeout(60_000),
       })
-    } catch {
+    } catch (error) {
+      if (error instanceof FinMindMaintenanceError) throw error
       const record = { kind: 'transport_error', error_code: 'network_error' }
       sourceEvidence.response_records[key] = record
       sourceHashes[key] = canonicalSha256(record)
@@ -1786,17 +1790,25 @@ export function createFinMindEvaluator({
   let benchmarkPromise
   const evaluator = async (stockId) => {
     try {
-      benchmarkPromise ??= queryPrice('0050')
+      if (fetchImpl === fetchFinMindOnce) assertFinMindAvailable()
+      benchmarkPromise ??= queryPrice('0050').catch((error) => {
+        if (error instanceof FinMindMaintenanceError) benchmarkPromise = undefined
+        throw error
+      })
       const [benchmarkResult, stockResult] = await Promise.allSettled([
         benchmarkPromise,
         queryPrice(stockId),
       ])
+      for (const outcome of [benchmarkResult, stockResult]) {
+        if (outcome.status === 'rejected' && outcome.reason instanceof FinMindMaintenanceError) throw outcome.reason
+      }
       if (benchmarkResult.status === 'rejected') throw benchmarkResult.reason
       if (stockResult.status === 'rejected') throw stockResult.reason
       const benchmarkRows = benchmarkResult.value
       const stockRows = stockResult.value
       return evaluatePriceHistory(stockRows, benchmarkRows, asOfDate, stockId)
     } catch (error) {
+      if (error instanceof FinMindMaintenanceError) throw error
       return unknownEvaluation(stockId, error)
     }
   }
@@ -2025,6 +2037,7 @@ export async function runCli(argv = process.argv.slice(2)) {
     request_descriptors: {},
     response_records: {},
   }
+  assertFinMindAvailable()
   const token = await loadFinMindToken()
   const evaluateStock = createFinMindEvaluator({
     token,
@@ -2068,6 +2081,11 @@ if (isMain) {
   runCli().then(
     (exitCode) => { process.exitCode = exitCode },
     (error) => {
+      if (error instanceof FinMindMaintenanceError) {
+        console.error(error.message)
+        process.exitCode = FINMIND_MAINTENANCE_EXIT
+        return
+      }
       const prefix = error instanceof ContractError ? 'CONTRACT_ERROR' : 'ERROR'
       console.error(`${prefix}: ${error.message}`)
       process.exitCode = 2

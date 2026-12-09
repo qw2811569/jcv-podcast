@@ -29,6 +29,11 @@ class ResearchFinMindBlockedError(RuntimeError):
         super().__init__(f"RESEARCH_FINMIND_BLOCKED: {reason}；改用既有 cache／pin 原件，不重試上游。")
 
 
+class ResearchFinMindMaintenanceError(ResearchFinMindBlockedError):
+    def __init__(self):
+        super().__init__("FINMIND_MAINTENANCE：FinMind 維護中（台北週日 00:00 至 07:00），未送出這次請求。")
+
+
 def assert_research_finmind_allowed():
     try:
         raw = REGISTRY_FILE.read_text(encoding="utf-8")
@@ -59,6 +64,8 @@ def assert_research_finmind_allowed():
     weekday = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")[now.weekday()]
     if weekday in RECORDING_WEEKDAYS or now.date().isoformat() in dates:
         raise ResearchFinMindBlockedError(f"錄音日 {now.date().isoformat()}({weekday}) Asia/Taipei 00:00–24:00")
+    if weekday == "Sun" and now.hour < 7:
+        raise ResearchFinMindMaintenanceError()
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -91,6 +98,10 @@ def research_urlopen(request, timeout=45):
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             raise ResearchFinMindBlockedError("GATE_SUBPROCESS_UNTRUSTED") from error
         if result.returncode or not output.get("ok"):
+            if result.returncode == 42 and output.get("reasonCode") == "FINMIND_MAINTENANCE":
+                if _attempts[url] == retry + 1:
+                    _attempts[url] = retry
+                raise ResearchFinMindMaintenanceError()
             raise ResearchFinMindBlockedError("GATE_DENIED；請查共用 gate status")
         status = output["status"]
         response = urllib.response.addinfourl(io.BytesIO(base64.b64decode(output["bodyBase64"])), output["headers"], url, status)

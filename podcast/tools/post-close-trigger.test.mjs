@@ -1344,6 +1344,22 @@ test('週二出卡失敗仍完成 preclose；整體回非零且不冒充 T 日 w
   ])
 })
 
+test('FinMind 維護：週二不冒充出卡成功、不告警，官方盤前料照常驗收', t => {
+  const f = makeFixture(t, T_MINUS_1_FAKE_NODE(0, 0, 75).replace(
+    '*run-weekly-scorecard.mjs) exit 75',
+    '*run-weekly-scorecard.mjs) echo "FINMIND_MAINTENANCE：FinMind 維護中" >&2; exit 75',
+  ), {
+    today: '2026-09-08', dow: '2',
+    registryEntry: { episode: 53, air_date: '2026-09-09', weekday: 'wed', slot_type: 'wed', previous_published_episode: 'ep52' },
+  })
+  assert.equal(f.child.status, 0)
+  assert.equal(f.preclose.receipt.status, 'PRECLOSE_READY')
+  assert.equal(f.witnessBytesAfter, null)
+  assert.deepEqual(f.alerts, [])
+  assert.match(f.logText(), /FinMind 維護中；沒有新資料/u)
+  assert.doesNotMatch(f.logText(), /ALERT|每週對帳單完成/u)
+})
+
 test('T-1 lane negative：checker 紅時一樣 fail closed，收據記下 check exit', t => {
   const f = makeFixture(t, T_MINUS_1_FAKE_NODE(0, 6), {
     today: '2026-09-08', dow: '2',

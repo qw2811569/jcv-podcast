@@ -459,7 +459,7 @@
     },
     {
       "path": "podcast/tools/check-production-receipt.mjs",
-      "sha256": "a7f2755ba604a4963db417db6f04332966c823509afb28fd5dc8843ea5ee72b0"
+      "sha256": "a14ff12854ac90550541ecc541410ffa06c20101434344b257bdc7e641f929d9"
     },
     {
       "path": "podcast/tools/check-recording-ready.mjs",
@@ -587,7 +587,7 @@
     },
     {
       "path": "podcast/tools/collect-weekly-scorecard.mjs",
-      "sha256": "5949c603fd59ebce570e786d6045cd4e51d0223ec2f93e9786b4a3d9462f18dc"
+      "sha256": "04ed331ea172fa557d69592e037f6fb3a733893d6c4b496e1720cdd1fe710b22"
     },
     {
       "path": "podcast/tools/collect-weekly-taiwan-watch-calendar.mjs",
@@ -603,7 +603,7 @@
     },
     {
       "path": "podcast/tools/cowork-brief.schema.json",
-      "sha256": "7ca5f91b27cb92033924ebd37ffb44032c7e00526f3e42365c99953c230f4660"
+      "sha256": "d933c3a0f4272ffad9ce7ec6bd560d66b8977d52cde884e31fc7573f7bd0d433"
     },
     {
       "path": "podcast/tools/cowork-session-guard.mjs",
@@ -882,20 +882,24 @@
       "sha256": "8f19962514daca60ff620cc8fa50db44970f69e595fa05c102378065e3a39ba7"
     },
     {
+      "path": "podcast/tools/lib/finmind-maintenance.mjs",
+      "sha256": "3b4f9a73036f7982e6291c2502f94732c3aea33e1f1e336b318f9de5cf491fc6"
+    },
+    {
       "path": "podcast/tools/lib/finmind-research-calendar.mjs",
-      "sha256": "6d325bbbef5721fed2f7de511e2ec9e090dd1d376c295a400d9a0deb1d8ee6e1"
+      "sha256": "1f15347a8c1ab2e94d53401ef5d2ff7a00bf26942d6ccabf5678f8c8b13e35e6"
     },
     {
       "path": "podcast/tools/lib/finmind-research-gate.mjs",
-      "sha256": "01c14c76a5a7c2da7954f17a84d8bc9cc0aadf2990567c47d7bf351487bbc4bb"
+      "sha256": "db54fc7dc877eecf2644e76e299e1c5ea48e74bdf85187e7b393a48cbfb887e3"
     },
     {
       "path": "podcast/tools/lib/finmind-research-guard.mjs",
-      "sha256": "6039a7fc8d3072f8f50cf9d632f4ff5db5ca9277d00cb9179a1b4924a8dda004"
+      "sha256": "8a526b1c7c89927047887d103c602a4dc777a3ce72c1318a7058e715dd9dedaf"
     },
     {
       "path": "podcast/tools/lib/finmind_research_guard.py",
-      "sha256": "4eb4ea2c2aaebda0640ed8531a67b2d4eabac40a47f96d692746d48212def937"
+      "sha256": "56bf2b883a73848ebbee4d170d8367b46b47e59c8a399b5ce44e2077be786d72"
     },
     {
       "path": "podcast/tools/lib/forecast-role-rendered-text.mjs",
@@ -1479,7 +1483,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "1a80371df155eec002939e7b44beca88f646517c8e2379d330d88d386d4d6528"
+      "sha256": "ff39da91a70b159689bbe7090dd6a467b09db0b538d6a9fb40ed6fca645b7153"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1487,7 +1491,7 @@
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
-      "sha256": "cba51392e2f3d479fd1478c7cdbd5135cc31f37c684248fb0a6f3d5676d821ba"
+      "sha256": "c404e872c3665bd8ccb70d53a16f2738bd4060ce0a1ed06b246d66560d19c0fb"
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
@@ -1531,7 +1535,7 @@
     },
     {
       "path": "podcast/tools/prepare-tuesday-scorecard.mjs",
-      "sha256": "e96355b8e6e6d4734e4485dd5d91ff7baa47077cd6d1a0b2a1d99d9866ae6306"
+      "sha256": "00dbcd58c0834bb55238b33c32f0347fe4240bdfe0e99cf95108adc6c92ebe54"
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",
@@ -1659,7 +1663,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-release-job.mjs",
-      "sha256": "92ed3aafef88ca771b5e6ecce7cb6052a3348a3821e40c530445cd14a5779416"
+      "sha256": "dabbc36c39f7dd01e7741d3c59a43f6c121e3fd3562cff127db4d46869597265"
     },
     {
       "path": "podcast/tools/run-postrecord-drive.py",
@@ -1679,7 +1683,7 @@
     },
     {
       "path": "podcast/tools/run-slot.mjs",
-      "sha256": "330ddab8824e5ed7ef492343f5bebaafc0ca8e8e682caab3b712ed1bfc8240a5"
+      "sha256": "1af3f39af5235cf807fca763c25c64c53ccbdc90becb3c893517efabe3aa6b72"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
@@ -1691,11 +1695,11 @@
     },
     {
       "path": "podcast/tools/run-tuesday-scorecard-tick.py",
-      "sha256": "38436573586e7d4c57ac1e92fc8cebb2a3fd5bbade6f46374f7b99ba97527d17"
+      "sha256": "3f9dd38b683ebd79bb1a5cf4dd552a9bb625e118707dafc54dfa9570b6861998"
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
-      "sha256": "768eade7c1e105e250fe3940abd214f1c1bd537c1cfa0cc39ccea330fb22f2ce"
+      "sha256": "8300a0a2821fa2a6a3d785c907723a565ab7f44552d44d0556ea0a2394389cba"
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
@@ -1803,7 +1807,7 @@
     },
     {
       "path": "podcast/tools/vendor/cowork-brief-validator.mjs",
-      "sha256": "624b3f722b33e45e5824efd565e020a15ba06439d2609802b71267c08ee072e5"
+      "sha256": "d7e2c5665eddc01a380d17622ee3060ee069310fed09661656a72591f54e6e44"
     },
     {
       "path": "podcast/tools/verify-publication.mjs",

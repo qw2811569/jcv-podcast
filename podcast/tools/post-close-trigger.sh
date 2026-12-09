@@ -148,10 +148,18 @@ emit_alert() {
   fi
 }
 
+finmind_maintenance_receipt() {
+  [ "$1" -eq 75 ] && tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep '^FINMIND_MAINTENANCE：' >/dev/null
+}
+
 prepare_weekly_scorecard() {
+  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
   "$NODE_BIN" tools/run-weekly-scorecard.mjs --episode "$ACTIVE_EPISODE" --prepare >> "$LOG" 2>&1
   local card_rc=$?
-  if [ "$card_rc" -ne 0 ]; then
+  if finmind_maintenance_receipt "$card_rc"; then
+    echo "$(log_stamp) 每週對帳單暫停：FinMind 維護中；沒有新資料" >> "$LOG"
+    return 0 # This branch is pending; let the independent preclose lane continue.
+  elif [ "$card_rc" -ne 0 ]; then
     emit_alert "每週對帳單需處理：${ACTIVE_EPISODE} exit=${card_rc}；請看 每週對帳單.html 與 .tmp/weekly-scorecard/last-attempt.json"
   else
     echo "$(log_stamp) 每週對帳單完成：${ACTIVE_EPISODE}；固定入口 每週對帳單.html" >> "$LOG"
@@ -203,6 +211,13 @@ block_run() {
   local exit_code="$2"
   local message="$3"
   local status="BLOCKED"
+  case "$phase" in
+    weekly-scorecard-collect|recording-producer)
+      if finmind_maintenance_receipt "$exit_code"; then
+        defer_run "$phase" "FINMIND_MAINTENANCE：FinMind 維護中；沒有新資料"
+      fi
+      ;;
+  esac
   if [ "$exit_code" -eq 3 ]; then status="REVIEW_REQUIRED"; fi
   # Only known official-data availability failures from this command are pending.
   # Schema/date/frozen-source checker failures remain BLOCKED, with their original exit.
@@ -497,6 +512,7 @@ raw_first_handoff() {
     block_run "recording-dry-run" "$dry_rc" "run-slot recording dry-run 失敗（exit ${dry_rc}）"
   fi
 
+  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
   "$NODE_BIN" tools/run-slot.mjs --episode auto --lane recording --week "$MONDAY" --baseline "$LASTFRI" --end "$TODAY" >> "$LOG" 2>&1
   RECORDING_RC=$?
   # recording lane 仍然要真的跑過：`check-post-close-witness.mjs` 只收 0 或 3，
@@ -958,6 +974,7 @@ if [ "$DRY" -ne 0 ]; then
   block_run "recording-dry-run" "$DRY" "run-slot recording dry-run 失敗（exit ${DRY}）"
 fi
 
+COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
 "$NODE_BIN" tools/run-slot.mjs --episode auto --lane recording --week "$MONDAY" --baseline "$LASTFRI" --end "$TODAY" >> "$LOG" 2>&1
 RECORDING_RC=$?
 

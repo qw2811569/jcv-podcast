@@ -1414,6 +1414,19 @@ test('FinMind 連線或 payload 錯誤不得靜默 PASS，統一回 UNKNOWN', as
   }
 })
 
+test('R1 M4: stock maintenance takes precedence over an earlier benchmark HTTP error', async () => {
+  const { FinMindMaintenanceError } = await import('./lib/finmind-maintenance.mjs')
+  const fetchImpl = async (url) => {
+    if (new URL(url).searchParams.get('data_id') !== '0050') throw new FinMindMaintenanceError()
+    return new Response('{}', { status: 500 })
+  }
+  const evaluate = createFinMindEvaluator({
+    token: 'fixture-only', asOfDate: '2026-08-14', endDateExclusive: '2026-08-15',
+    sourceHashes: {}, requestHashes: {}, fetchImpl,
+  })
+  await assert.rejects(evaluate('2347'), { code: 'FINMIND_MAINTENANCE' })
+})
+
 function r065ScanFixture() {
   const legacy = {q2:['2001','2002','2003','2004'],q3:['3001','3002','3003','3004'],q4:['4001','4002','4003','4004']}
   const scan = scanFixture({q1:[],...Object.fromEntries(Object.entries(legacy).map(([q,ids])=>[q,[...ids].reverse()]))}, {episode:64,selectionSlotDate:'2026-10-16',marketAsOfDate:'2026-10-16',airDate:'2026-10-16'})
