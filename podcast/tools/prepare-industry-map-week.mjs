@@ -38,6 +38,10 @@ const ENTRY_KEYS = Object.freeze([
   'market_link', 'momentum', 'view_update', 'transcript_ref', 'spoken_anchor', 'defer_reason',
 ])
 const HEX64 = /^[0-9a-f]{64}$/u
+// JP-31：--prepare 遇到前面週三集數 prepared 未結或整週缺 entry 時，以 RSS 上架證明自動結算 covered。
+// 只有這一種來源；auto_settlement 記下是誰、何時、因哪一集觸發，publication_ref 是證據本身。
+const AUTO_SETTLEMENT_KEYS = Object.freeze(['method', 'settled_at', 'trigger_episode'])
+const AUTO_SETTLEMENT_METHOD = 'rss_publication_proof'
 const SYSTEM_PYTHON = '/usr/bin/python3'
 const TAIPEI_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' })
 // 用途由 25 週課表決定，不由排序推導；deepen 是「同一條鏈的續講」，不再拿 first_pass 冒充。
@@ -51,6 +55,9 @@ function usage() {
     '      （R056：registry 須為 published，且 finalize 當下用 sync-published-registry.py --proof 重驗同集 RSS；',
     '        逐字稿與 anchor 選填但必須成對；--rss-file <file> 只供測試／離線重放）',
     'finalize deferred：--outcome deferred --reason <未完成原因> --write',
+    'prepare 自動結算（JP-31）：前面週三集數 prepared 未結或整週缺 entry 時，registry published 且',
+    '      sync-published-registry.py --proof 證實 RSS 已上架 → 自動記 covered（auto_settlement）；',
+    '      其餘（未上架、RSS 讀不到、registry 未 published、deferred）照舊擋。--rss-file 同樣只供測試',
   ].join('\n')
 }
 
@@ -298,7 +305,7 @@ function validateState(podcastDir, state) {
     const entry = state.episodes[index]
     const label = `episodes[${index}]`
     try {
-      exactKeys(entry, label, ENTRY_KEYS, [...ENTRY_KEYS, 'publication_ref'])
+      exactKeys(entry, label, ENTRY_KEYS, [...ENTRY_KEYS, 'publication_ref', 'auto_settlement'])
       if (!/^ep\d+$/u.test(String(entry.episode ?? ''))) throw new Error(`${label}.episode 必須是 ep<N>`)
       const number = Number(entry.episode.slice(2))
       if (number <= previousNumber) throw new Error(`${label}.episode 必須嚴格遞增`)
@@ -328,6 +335,7 @@ function validateState(podcastDir, state) {
       if (entry.stage !== 'covered' && (entry.publication_ref ?? null) !== null) {
         throw new Error(`${label} 只有 covered 可以有 publication_ref`)
       }
+      if (Object.hasOwn(entry, 'auto_settlement')) assertAutoSettlement(entry, `${label}.auto_settlement`)
       if (entry.stage === 'prepared') {
         if (entry.transcript_ref !== null || entry.spoken_anchor !== null || entry.defer_reason !== null) {
           throw new Error(`${label} prepared 不得先填錄後欄位`)
@@ -580,42 +588,14 @@ function refreshPreparedEntry(podcastDir, contract, state, plan) {
   }
 }
 
-function prepareState(podcastDir, contract, previous) {
-  if (contract.slotType !== 'wed') throw new Error(`${contract.episodeArg} slot=${contract.slotType}，產業地圖系列只在 Wednesday 準備`)
-  const plan = curriculum(podcastDir)
-  const state = previous ?? emptyState(podcastDir)
-  if (!previous && contract.episodeArg !== state.start_episode) {
-    throw new Error(`找不到既有 ${STATE_REL}；只允許從 ${state.start_episode} bootstrap，${contract.episodeArg} 必須先還原總表，不能失憶重開`)
-  }
-  state.curriculum_ref = plan.ref
-  const refresh = refreshPreparedEntry(podcastDir, contract, state, plan)
-  if (refresh) {
-    state.episodes[state.episodes.length - 1] = refresh
-    return { state, disposition: 'REFRESHED', entry: refresh }
-  }
-  const unresolved = state.episodes.find((entry) => entry.stage === 'prepared')
-  if (unresolved) {
-    throw new Error(`${unresolved.episode} 仍是 prepared；先依 actual transcript finalize，不能猜進度或跳到 ${contract.episodeArg}`)
-  }
-  if (state.episodes.some((entry) => entry.episode === contract.episodeArg)) {
-    throw new Error(`${contract.episodeArg} 已有 series entry，不得覆寫或重複新增`)
-  }
-  const airDate = contract.registry.air_date
-  const { doc: season, week } = seasonWeekFor(podcastDir, airDate)
-  if (!week) {
-    if (seasonComplete(season, state)) return { state, disposition: 'COMPLETE', entry: null }
-    throw new Error(`${airDate ? stampDate(airDate) : String(airDate)} 不在 25 週課表內；`
-      + '本季排課的唯一權威是 data/industry-map-curriculum.json，不得臨時選一條鏈補上')
-  }
-  const blockers = lessonBlockers(season, week, state)
-  if (blockers.length) throw new Error(blockers.join('\n'))
+function newPreparedEntry(podcastDir, contract, week, plan) {
   const chain = week.chain_id === null ? null : plan.chains.find((item) => item.id === week.chain_id)
   if (week.chain_id !== null && !chain) {
     throw new Error(`課表 W${String(week.week).padStart(2, '0')}.chain_id=${week.chain_id} 不在 data/industry-map-curriculum.json`)
   }
-  const entry = {
+  return {
     episode: contract.episodeArg,
-    air_date: airDate,
+    air_date: contract.registry.air_date,
     chain_id: week.chain_id,
     purpose: week.purpose,
     stage: 'prepared',
@@ -640,8 +620,135 @@ function prepareState(podcastDir, contract, previous) {
     spoken_anchor: null,
     defer_reason: null,
   }
+}
+
+// JP-31：已播集數的進度以 RSS 為準（R056）。prepare 遇到前面未結的週三集數時，不再要人記得手動 finalize：
+// registry 已 published 且當下重驗 RSS 證實上架，就照 finalize covered 的同一套證明自動結算。
+// registry 未 published 時不查 RSS（RSS 對帳是 sync-published-registry 的工作，這裡不改 registry），直接擋並說明。
+// 失敗一律丟錯；呼叫端會整批放棄，不寫半套 state。
+function autoSettleCovered(podcastDir, entry, triggerEpisode, rssFile) {
+  let contract
+  try {
+    contract = loadEpisodeContract({ podcastDir, episodeArg: entry.episode })
+  } catch (error) {
+    throw new Error(`${entry.episode} 無法自動結算：episode contract 讀不到（${error.message}）`)
+  }
+  if (contract.slotType !== 'wed') throw new Error(`${entry.episode} 無法自動結算：registry slot=${contract.slotType}，不是 Wednesday`)
+  if (contract.registry.status !== 'published') {
+    throw new Error(`${entry.episode} 無法自動結算：registry status=${contract.registry.status}，`
+      + 'RSS 對帳（sync-published-registry）尚未證實上架；未發布的集數不得記 covered')
+  }
+  let proof
+  try {
+    proof = rssPublicationProof(podcastDir, entry.episode, rssFile)
+    assertPublicationRef(proof, entry, `${entry.episode}.publication_ref`)
+  } catch (error) {
+    throw new Error(`${entry.episode} 無法自動結算：RSS 結果＝${error.message}`)
+  }
+  entry.stage = 'covered'
+  entry.transcript_ref = null
+  entry.spoken_anchor = null
+  entry.defer_reason = null
+  entry.publication_ref = proof
+  entry.auto_settlement = { method: AUTO_SETTLEMENT_METHOD, settled_at: proof.checked_at, trigger_episode: triggerEpisode }
+  return entry
+}
+
+// 課表那一格的 air_date 在 registry 對到哪一集週三；找不到或不只一集就不猜。
+function registryWedEpisodeOn(podcastDir, airDate) {
+  const registry = readJson(path.join(podcastDir, 'episode-registry.json'), 'episode-registry.json')
+  const matches = Object.entries(registry.episodes ?? {})
+    .filter(([key, item]) => /^ep\d+$/u.test(key) && item?.air_date === airDate && item?.slot_type === 'wed')
+    .map(([key]) => key)
+  return matches.length === 1 ? matches[0] : null
+}
+
+function episodeNumber(episodeArg) {
+  return Number(String(episodeArg).slice(2))
+}
+
+// 整週缺 entry 的前面週次：registry 有那一週的週三集數、而且 RSS 證實上架，才補 entry 並結算。
+// deferred 是本人記下的「未完成」，不自動改寫；registry 沒有那一週的集數（真的停播）也照舊擋。
+function autoSettleMissingWeeks(podcastDir, season, week, state, plan, contract, rssFile, settled) {
+  const failures = []
+  const covered = coveredWeeks(state)
+  const deferred = deferredEntries(state)
+  for (const prior of season.weeks) {
+    if (prior.week >= week.week) continue
+    if (covered.has(prior.air_date) || deferred.has(prior.air_date)) continue
+    if (state.episodes.some((entry) => entry.air_date === prior.air_date)) continue
+    const label = `W${String(prior.week).padStart(2, '0')}`
+    const episodeArg = registryWedEpisodeOn(podcastDir, prior.air_date)
+    if (!episodeArg) {
+      failures.push(`課表 ${label}（${stampDate(prior.air_date)}）在 episode-registry.json 找不到唯一的週三集數，無法自動結算`)
+      continue
+    }
+    const last = state.episodes.at(-1)
+    if (episodeNumber(episodeArg) >= contract.episode || (last && episodeNumber(episodeArg) <= episodeNumber(last.episode))) {
+      failures.push(`課表 ${label} 對到 ${episodeArg}，不在 ${last?.episode ?? '總表開頭'} 與 ${contract.episodeArg} 之間；不插隊補寫，請人工確認`)
+      continue
+    }
+    try {
+      const priorContract = loadEpisodeContract({ podcastDir, episodeArg })
+      const entry = newPreparedEntry(podcastDir, priorContract, prior, plan)
+      autoSettleCovered(podcastDir, entry, contract.episodeArg, rssFile)
+      state.episodes.push(entry)
+      settled.push(entry)
+    } catch (error) {
+      failures.push(`課表 ${label}（${stampDate(prior.air_date)}）：${error.message}`)
+    }
+  }
+  return failures
+}
+
+function prepareState(podcastDir, contract, previous, { rssFile } = {}) {
+  if (contract.slotType !== 'wed') throw new Error(`${contract.episodeArg} slot=${contract.slotType}，產業地圖系列只在 Wednesday 準備`)
+  const plan = curriculum(podcastDir)
+  const state = previous ?? emptyState(podcastDir)
+  if (!previous && contract.episodeArg !== state.start_episode) {
+    throw new Error(`找不到既有 ${STATE_REL}；只允許從 ${state.start_episode} bootstrap，${contract.episodeArg} 必須先還原總表，不能失憶重開`)
+  }
+  state.curriculum_ref = plan.ref
+  const refresh = refreshPreparedEntry(podcastDir, contract, state, plan)
+  if (refresh) {
+    state.episodes[state.episodes.length - 1] = refresh
+    return { state, disposition: 'REFRESHED', entry: refresh, autoSettled: [] }
+  }
+  const autoSettled = []
+  const unresolved = state.episodes.find((entry) => entry.stage === 'prepared')
+  if (unresolved) {
+    if (episodeNumber(unresolved.episode) >= contract.episode) {
+      throw new Error(`${unresolved.episode} 仍是 prepared；先依 actual transcript finalize，不能猜進度或跳到 ${contract.episodeArg}`)
+    }
+    try {
+      autoSettleCovered(podcastDir, unresolved, contract.episodeArg, rssFile)
+    } catch (error) {
+      throw new Error(`${unresolved.episode} 仍是 prepared；先依 actual transcript finalize，不能猜進度或跳到 ${contract.episodeArg}\n`
+        + `自動結算未成立：${error.message}`)
+    }
+    autoSettled.push(unresolved)
+  }
+  if (state.episodes.some((entry) => entry.episode === contract.episodeArg)) {
+    throw new Error(`${contract.episodeArg} 已有 series entry，不得覆寫或重複新增`)
+  }
+  const airDate = contract.registry.air_date
+  const { doc: season, week } = seasonWeekFor(podcastDir, airDate)
+  if (!week) {
+    if (seasonComplete(season, state)) return { state, disposition: 'COMPLETE', entry: null, autoSettled }
+    throw new Error(`${airDate ? stampDate(airDate) : String(airDate)} 不在 25 週課表內；`
+      + '本季排課的唯一權威是 data/industry-map-curriculum.json，不得臨時選一條鏈補上')
+  }
+  let blockers = lessonBlockers(season, week, state)
+  if (blockers.length) {
+    const failures = autoSettleMissingWeeks(podcastDir, season, week, state, plan, contract, rssFile, autoSettled)
+    blockers = lessonBlockers(season, week, state)
+    if (blockers.length || failures.length) {
+      throw new Error([...blockers, ...failures.map((item) => `自動結算未成立：${item}`)].join('\n'))
+    }
+  }
+  const entry = newPreparedEntry(podcastDir, contract, week, plan)
   state.episodes.push(entry)
-  return { state, disposition: 'PREPARED', entry }
+  return { state, disposition: 'PREPARED', entry, autoSettled }
 }
 
 function verifyDynamicInputs(podcastDir, contract, entry, issues) {
@@ -829,6 +936,20 @@ function assertPublicationRef(ref, entry, label) {
   if (checked.getTime() > Date.now() + 5 * 60_000) throw new Error(`${label}.checked_at 晚於現在`)
 }
 
+// JP-31：自動結算的紀錄只能掛在 RSS-only covered 上，而且時間就是那份 RSS 證明的查驗時間。
+function assertAutoSettlement(entry, label) {
+  const value = entry.auto_settlement
+  exactKeys(value, label, AUTO_SETTLEMENT_KEYS)
+  if (entry.stage !== 'covered' || !isPlainObject(entry.publication_ref)) {
+    throw new Error(`${label} 只能出現在帶 RSS 上架證明的 covered entry`)
+  }
+  if (value.method !== AUTO_SETTLEMENT_METHOD) throw new Error(`${label}.method 必須是 ${AUTO_SETTLEMENT_METHOD}`)
+  if (value.settled_at !== entry.publication_ref.checked_at) throw new Error(`${label}.settled_at 必須等於 publication_ref.checked_at`)
+  if (!/^ep\d+$/u.test(String(value.trigger_episode ?? '')) || episodeNumber(value.trigger_episode) <= episodeNumber(entry.episode)) {
+    throw new Error(`${label}.trigger_episode 必須是之後的 ep<N>`)
+  }
+}
+
 function rssPublicationProof(podcastDir, episodeArg, rssFile) {
   const args = [path.join(path.dirname(THIS_FILE), 'sync-published-registry.py'), '--podcast-dir', podcastDir, '--proof', episodeArg]
   if (rssFile) args.push('--rss-file', rssFile)
@@ -836,6 +957,9 @@ function rssPublicationProof(podcastDir, episodeArg, rssFile) {
   const child = spawnSync(SYSTEM_PYTHON, args, { encoding: 'utf8', timeout: 60_000 })
   if (child.status !== 0) {
     const detail = String(child.stderr || child.stdout || child.error?.message || '').trim().slice(0, 300)
+    // exit 3＝RSS 抓不到或不是有效 XML：那是「今天沒有證據」，不是「沒上架」，更不是已上架。
+    if (child.status === 3) throw new Error(`${episodeArg} RSS 讀不到，無法證明已上架（fail-closed，不當成已發布）：${detail}`)
+    if (child.error || child.status === null) throw new Error(`${episodeArg} RSS 驗證程式沒有跑完（${detail}），不當成已發布`)
     throw new Error(`${episodeArg} 沒有可驗的 RSS 上架證明（sync-published-registry --proof exit=${child.status}）：${detail}`)
   }
   let parsed
@@ -920,7 +1044,14 @@ export function main(argv = process.argv.slice(2)) {
         const refreshableInputPrefix = `episodes[${currentIndex}].input_refs[`
         const refreshingCurrent = previous.episodes[currentIndex]?.stage === 'prepared'
           && previous.episodes[currentIndex]?.episode === contract.episodeArg
+        // JP-31：最後一筆是前面某集的 prepared、這輪會先自動結算時，它只剩 covered 的驗證要過；
+        // prepared 才有的「釘住的檔案不得漂移／baseline 新鮮度」不再適用，結算後下方會整份重驗。
+        const staleIndex = previous.episodes[currentIndex]?.stage === 'prepared'
+          && episodeNumber(previous.episodes[currentIndex].episode) < contract.episode ? currentIndex : -1
         const issues = validateState(podcastDir, previous).filter((issue) => {
+          if (staleIndex !== -1 && issue.startsWith(`episodes[${staleIndex}]`)
+            && (/\.chain_ref SHA 漂移：/u.test(issue) || (issue.includes('.input_refs[') && issue.includes(' 找不到 '))
+              || issue.includes('產業 baseline'))) return false
           if (issue.includes('curriculum_ref SHA 已變') || issue.includes('chain_ref SHA 已變')) return false
           if (issue.startsWith('curriculum_ref SHA 漂移：')) return false
           if (refreshingCurrent && issue.startsWith(`episodes[${currentIndex}].chain_ref SHA 漂移：`)) return false
@@ -930,8 +1061,19 @@ export function main(argv = process.argv.slice(2)) {
         })
         if (issues.length) throw new Error(`既有 series state 不合法：\n- ${issues.join('\n- ')}`)
       }
-      const prepared = prepareState(podcastDir, contract, previous)
+      const prepared = prepareState(podcastDir, contract, previous, { rssFile: options.rssFile })
+      if (prepared.autoSettled.length) {
+        // 自動結算的每一筆都要以 covered 身分通過完整 state 驗證（registry published、課表那一格、RSS 證明）。
+        // 本集新建的 prepared 沿用既有 prepare 語義，不在這裡驗錄前欄位。
+        const newIndex = prepared.entry ? prepared.state.episodes.length - 1 : -1
+        const after = validateState(podcastDir, prepared.state).filter((issue) => newIndex === -1 || !issue.startsWith(`episodes[${newIndex}]`))
+        if (after.length) throw new Error(`自動結算後 state 不合法，未寫入：\n- ${after.join('\n- ')}`)
+      }
       if (options.write) writeAtomicJson(loaded.file, prepared.state, loaded.raw)
+      for (const settled of prepared.autoSettled) {
+        console.log(`${options.write ? 'AUTO_SETTLED' : 'PLAN_AUTO_SETTLE'} INDUSTRY-MAP ${settled.episode} stage=covered `
+          + `source=${AUTO_SETTLEMENT_METHOD} rss_pub=${settled.publication_ref.pub_date_taipei} checked_at=${settled.auto_settlement.settled_at}`)
+      }
       console.log(`${options.write ? prepared.disposition : `PLAN_${prepared.disposition}`} INDUSTRY-MAP ${contract.episodeArg}${prepared.entry ? ` chain=${prepared.entry.chain_id}` : ''}`)
       return 0
     }
