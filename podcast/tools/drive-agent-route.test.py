@@ -231,7 +231,7 @@ def upload_events(ready, rows, ids, folders=(), card_rows=(), before_packet=None
     """Shared offline Apps event fixture; records no external calls."""
     events = []
     def event(tool, arguments, content):
-        events.append({'tool': 'google_drive.' + tool, 'arguments': arguments, 'result': {'structuredContent': content}})
+        events.append({'tool': 'google_drive.' + tool, 'arguments': arguments, 'result': {'isError': False, 'structuredContent': content}})
     for folder in [INBOX, METHOD]:
         event('list_folder', {'url': 'https://drive.google.com/drive/folders/' + folder, 'top_k': 100},
               {'files': [{'id': ids[r['local_path']], 'name': r['file_name']} for r in rows if r['folder_id'] == folder]
@@ -253,9 +253,10 @@ def upload_events(ready, rows, ids, folders=(), card_rows=(), before_packet=None
             event('fetch', {'url': 'https://drive.google.com/file/d/' + ident + '/view',
                            'download_raw_file': True, 'include_base64': True},
                   {'b64_string': base64.b64encode(before).decode(), 'file_size_bytes': len(before)})
-            # One uncertain update result; request is recorded and readback proves it succeeded.
-            events.append({'tool': 'google_drive.update_file', 'arguments': {'fileId': ident,
-                           'file_uri': row['local_path'], 'mime_type': row['mime_type']}, 'error': 'LOST_RESPONSE_SYNTHETIC'})
+            # #208 R1: a write is only verified with a returned same-ID reply plus readback;
+            # an unknown/lost reply stays STOPPED (see drive-cycle Issue208 negatives).
+            event('update_file', {'fileId': ident, 'file_uri': row['local_path'], 'mime_type': row['mime_type']},
+                  {'id': ident})
             event('get_file_metadata', {'fileId': ident}, meta)
         event('fetch', {'url': 'https://drive.google.com/file/d/' + ident + '/view',
                        'download_raw_file': True, 'include_base64': True},
@@ -358,7 +359,7 @@ class ExternalEvents(unittest.TestCase):
                                                                   if r['id'] != folder['drive_id']]
                 trace['events'][at:at] = [{'tool': 'google_drive.create_folder', 'arguments': {
                     'name': folder['name'], 'parent_folder': folder['parent_id']},
-                    'result': {'structuredContent': {'id': folder['drive_id']}}}, after]
+                    'result': {'isError': False, 'structuredContent': {'id': folder['drive_id']}}}, after]
             # Upload one material into a validated subtree, preserving its raw bytes.
             material = receipt['verified_card_materials'][0]
             final = json.loads(Path(receipt['final_manifest_path']).read_text())
@@ -373,7 +374,7 @@ class ExternalEvents(unittest.TestCase):
                                                               if r['id'] != material['drive_id']]
             trace['events'][at:at] = [{'tool': 'google_drive.upload_file', 'arguments': {
                 'file_uri': row['local_path'], 'file_name': row['file_name'], 'parent_folder_id': material['parent_id'],
-                'mime_type': row['mime_type']}, 'result': {'structuredContent': {'id': material['drive_id']}}}, after]
+                'mime_type': row['mime_type']}, 'result': {'isError': False, 'structuredContent': {'id': material['drive_id']}}}, after]
             receipt['external_mutations'] += len(folders) + 1
             change_trace(receipt, trace)
             self.assertEqual(cycle.verify_upload_receipt(ready, receipt)['status'], 'DONE')
@@ -439,7 +440,12 @@ class ExternalEvents(unittest.TestCase):
             meta=next(e for e in trace['events'] if e['tool']=='google_drive.get_file_metadata' and e['arguments']['fileId']==PACKET)
             trace['events'].append(meta)
             trace['events'].append({'tool':'google_drive.update_file','arguments':{'fileId':receipt['verified_methods'][0]['drive_id']},
-                                    'result':{'structuredContent':{}}})
+                                    'result':{'isError':False,'structuredContent':{}}})
+            change_trace(receipt,trace)
+            # #208 R1: the packet's final readback must be last; a later write is refused either way.
+            with self.assertRaisesRegex(ValueError,'MUTATION_AFTER_PACKET_READBACK|PACKET_FINAL_READBACK_NOT_LAST'):
+                cycle.verify_upload_receipt(uploaded,receipt)
+            del trace['events'][-2]  # drop the appended metadata, keep the write
             change_trace(receipt,trace)
             with self.assertRaisesRegex(ValueError,'MUTATION_AFTER_PACKET_READBACK'):
                 cycle.verify_upload_receipt(uploaded,receipt)
@@ -477,7 +483,7 @@ class ExternalEvents(unittest.TestCase):
             x for x in listing['result']['structuredContent']['files'] if x['id'] != ident]
         upload = {'tool': 'google_drive.upload_file', 'arguments': {
             'file_uri': row['local_path'], 'file_name': row['file_name'], 'parent_folder_id': row['folder_id'],
-            'mime_type': row['mime_type']}, 'result': {'structuredContent': {'id': ident}}}
+            'mime_type': row['mime_type']}, 'result': {'isError': False, 'structuredContent': {'id': ident}}}
         trace['events'][2:2] = [upload, listing]
         receipt['external_mutations'] = 2
         return upload
@@ -557,17 +563,25 @@ class ExternalEvents(unittest.TestCase):
                     trace['events'][0]['result']['structuredContent']['files'] = [x for x in listing['result']['structuredContent']['files'] if x['id'] != ident]
                     trace['events'][2:2] = [{'tool': 'google_drive.upload_file', 'arguments': {
                         'file_uri': row['local_path'], 'file_name': row['file_name'], 'parent_folder_id': row['folder_id'],
-                        'mime_type': row['mime_type']}, 'result': {'structuredContent': {'id': ident}}}, listing]
+                        'mime_type': row['mime_type']}, 'result': {'isError': False, 'structuredContent': {'id': ident}}}, listing]
                 else:
                     row = final['method_candidates'][0]; ident = receipt['verified_methods'][0]['drive_id']
                     at = next(i for i, e in enumerate(trace['events']) if e['tool'] == 'google_drive.get_file_metadata' and e['arguments']['fileId'] == ident)
                     meta = json.loads(json.dumps(trace['events'][at])); meta['result']['structuredContent']['size'] = '3'
                     before = {'tool': 'google_drive.fetch', 'arguments': {'url': 'https://drive.google.com/file/d/' + ident + '/view',
-                        'download_raw_file': True, 'include_base64': True}, 'result': {'structuredContent': {
+                        'download_raw_file': True, 'include_base64': True}, 'result': {'isError': False, 'structuredContent': {
                         'b64_string': base64.b64encode(b'old').decode(), 'file_size_bytes': 3}}}
                     update = {'tool': 'google_drive.update_file', 'arguments': {'fileId': ident,
-                        'file_uri': row['local_path'], 'mime_type': row['mime_type']}, 'result': {'structuredContent': {'id': ident}}}
+                        'file_uri': row['local_path'], 'mime_type': row['mime_type']}, 'result': {'isError': False, 'structuredContent': {'id': ident}}}
                     trace['events'][at:at] = [meta, before, update]
+                    # #208 R2: with a `reuse` plan this write is refused; it is valid only when
+                    # preflight planned `update` from exactly this before raw SHA.
+                    receipt['external_mutations'] = 2; change_trace(receipt, trace)
+                    with self.assertRaisesRegex(ValueError, 'EVENT_METHOD_BEFORE_RAW_NOT_PLANNED'):
+                        cycle.verify_upload_receipt(ready, receipt)
+                    plan = next(r for r in ready['method_plan']['methods'] if r['file_id'] == ident)
+                    plan.update(operation='update', before_sha256=sha(b'old'))
+                    receipt['verified_methods'][0]['before_sha256'] = sha(b'old')
                 receipt['external_mutations'] = 2; change_trace(receipt, trace)
                 self.assertEqual(cycle.verify_upload_receipt(ready, receipt)['status'], 'DONE')
 

@@ -196,7 +196,7 @@ class FridayFlow(unittest.TestCase):
             # Same bytes cannot justify updating a second-feed note: it is immutable too.
             at=next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.update_file')
             trace['events'].insert(at,{'tool':'google_drive.update_file','arguments':{'fileId':ids[rows[1]['local_path']],
-                'file_uri':rows[1]['local_path'],'mime_type':'text/markdown'},'result':{'structuredContent':{}}})
+                'file_uri':rows[1]['local_path'],'mime_type':'text/markdown'},'result':{'isError':False,'structuredContent':{}}})
             tracefile.write_text(json.dumps(trace));receipt['event_log_sha256']=mirror.digest(tracefile.read_bytes())
             with self.assertRaisesRegex(ValueError,'SECOND_FEED_IMMUTABLE_SOURCE_UPDATE'):cycle.verify_upload_receipt(ready,receipt)
             trace['events'].pop(at)
