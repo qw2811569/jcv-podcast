@@ -25,7 +25,7 @@ const data=[{fixture:'transport-only',CompanyCode:'8086'}];
 const server=http.createServer((req,res)=>{ res.writeHead(200,{'Content-Type':'application/json'}); res.write('[{"partial":'); });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const actualFetch=globalThis.fetch;
-globalThis.fetch=async()=>{ direct++; if (${JSON.stringify(mode)}==='unavailable' && direct>1) return new Response(JSON.stringify(data)); return actualFetch('http://127.0.0.1:'+server.address().port,{signal:AbortSignal.timeout(100)}); };
+globalThis.fetch=async()=>{ direct++; if (${JSON.stringify(mode)}!=='success' && direct>1) return new Response(JSON.stringify(data)); return actualFetch('http://127.0.0.1:'+server.address().port,{signal:AbortSignal.timeout(100)}); };
 cp.execFile=(file,args,options,callback)=>{
   relay++; assert.equal(file,'/usr/bin/ssh'); assert.ok(args.includes('BatchMode=yes')); assert.ok(args.includes('jcv-dev'));
   assert.ok(!args.some(a=>a.includes('StrictHostKeyChecking=no')));
@@ -37,8 +37,8 @@ syncBuiltinESMExports();
 const {fetchOfficial,sha256}=await import('./tools/lib/market-fetch.mjs');
 try {
  const result=await fetchOfficial(url,'integration_master',{forceRefresh:true});
- assert.deepEqual(result.json,data); assert.equal(relay,1);
- assert.equal(result.transport.transport,${JSON.stringify(mode === 'unavailable' ? 'direct' : 'ssh:jcv-dev')});
+ assert.deepEqual(result.json,data); assert.equal(relay,${mode === 'disabled' ? 0 : 1});
+ assert.equal(result.transport.transport,${JSON.stringify(mode === 'success' ? 'ssh:jcv-dev' : 'direct')});
  const bytes=fs.readFileSync('data/raw/'+result.raw_sha256+'.json');
  assert.equal(sha256(bytes),result.raw_sha256); assert.deepEqual(JSON.parse(bytes),data);
  assert.deepEqual(JSON.parse(fs.readFileSync('.cache/official/integration_master.json')),data);
@@ -51,7 +51,10 @@ try {
 } finally {server.closeAllConnections(); await new Promise(r=>server.close(r));}
 `
   fs.writeFileSync(path.join(root, 'replay.mjs'), script)
-  return spawnSync(process.execPath, [path.join(root, 'replay.mjs')], { cwd: root, encoding: 'utf8', timeout: 20000, env: { ...process.env, PODCAST_OFFICIAL_TRANSPORT: 'direct' } })
+  const env = { ...process.env, PODCAST_OFFICIAL_TRANSPORT: 'direct', PODCAST_OFFICIAL_RELAY_SSH: '1' }
+  // JP-24: 'disabled' is the default off the relay host: no opt-in, never SSH.
+  if (mode === 'disabled') delete env.PODCAST_OFFICIAL_RELAY_SSH
+  return spawnSync(process.execPath, [path.join(root, 'replay.mjs')], { cwd: root, encoding: 'utf8', timeout: 20000, env })
 }
 test('真串接：HTTP200半截 body timeout → SSH同官方URL成功 → cache/raw SHA完整；下一支直接重用成功transport', t => {
   const child = replay(t, 'success')
@@ -62,4 +65,9 @@ test('反證：SSH auth不可用不繞hostkey，回到direct有界重試；所�
   const child = replay(t, 'unavailable')
   assert.equal(child.status, 0, child.stdout + child.stderr)
   assert.match(child.stdout, /CONSUMER_REPLAY_PASS unavailable/)
+})
+test('JP-24 反證：未明示開 SSH 備援時完全不啟動 ssh，只走 direct 有界重試', t => {
+  const child = replay(t, 'disabled')
+  assert.equal(child.status, 0, child.stdout + child.stderr)
+  assert.match(child.stdout, /CONSUMER_REPLAY_PASS disabled/)
 })

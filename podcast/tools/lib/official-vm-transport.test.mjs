@@ -4,7 +4,11 @@ import crypto from 'node:crypto'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { supportsOfficialRelay, fetchViaOfficialRelay } from './official-vm-transport.mjs'
+import { supportsOfficialRelay, fetchViaOfficialRelay, officialRelayEnabled } from './official-vm-transport.mjs'
+
+// JP-24: the SSH relay is opt-in off the relay host. The SSH cases below opt in explicitly;
+// the default-off case passes its own env.
+process.env.PODCAST_OFFICIAL_RELAY_SSH = '1'
 
 const officialUrl = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F09%2F11&response=json'
 const payload = { date: '20260911', fields: ['代號', '收盤'], data: [['8086', '126']] }
@@ -171,4 +175,17 @@ test('正式機 TPEx 備援直接用本機 Node，不 SSH 回自己；保留官�
     assert.equal(actual.provenance.transport, 'local:jcv-dev')
     assert.equal(actual.provenance.response_sha256, crypto.createHash('sha256').update(body).digest('hex'))
   }
+})
+
+test('JP-24：非 jcv-dev 主機預設不 SSH；未明示 PODCAST_OFFICIAL_RELAY_SSH=1 就在啟動任何程序前拒絕', async () => {
+  for (const hostname of ['Mac-mini', 'Mac-mini.local', 'runner-1']) {
+    assert.equal(officialRelayEnabled({ hostname, env: {} }), false, hostname)
+    assert.equal(officialRelayEnabled({ hostname, env: { PODCAST_OFFICIAL_RELAY_SSH: '0' } }), false, hostname)
+    assert.equal(officialRelayEnabled({ hostname, env: { PODCAST_OFFICIAL_RELAY_SSH: '1' } }), true, hostname)
+    let called = false
+    await assert.rejects(fetchViaOfficialRelay(officialUrl, { hostname, env: {}, run: async () => { called = true } }),
+      /OFFICIAL_RELAY_SSH_DISABLED/)
+    assert.equal(called, false)
+  }
+  assert.equal(officialRelayEnabled({ hostname: 'jcv-dev', env: {} }), true)
 })
