@@ -482,7 +482,8 @@ class BatchReceiptTest(unittest.TestCase):
         # Each listed validator is a committed version of this repo's vendored file, embedding that schema hash.
         commits = {'624b3f722b33e45e5824efd565e020a15ba06439d2609802b71267c08ee072e5': '7ced365d',
                    '1f97e6395263cabdf6f12a86d9cafecf7051c491ab56fb3c37fb1886b8aba8d3': '87676705',
-                   'ccb8c23702a93e2ed2c377073e81bd3b4c93e6eebec4775246b7ec13104ee95b': '7b7236f6'}
+                   'ccb8c23702a93e2ed2c377073e81bd3b4c93e6eebec4775246b7ec13104ee95b': '7b7236f6',
+                   '8f7e33d2c673d13ae6bf4e4054204edb8354d8dce43c70af015370bc8b2e91aa': 'b294c5bf'}
         self.assertEqual(set(trusted), set(commits))
         for digest, commit in commits.items():
             with self.subTest(commit):
