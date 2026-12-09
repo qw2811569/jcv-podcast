@@ -34,15 +34,18 @@ Authorization: OAuth 2.0 installed-app refresh token read from
 folder, outside the repo. The refresh token is exchanged at token_uri; access tokens live in memory only. No token, client secret or credential-file content is printed,
 logged or written to the receipt.
 
-Production guard (JP-27): every write to the real Google endpoint (any non-GET Drive call:
-folder create, upload, update) stops with REAL_DRIVE_WRITE_FORBIDDEN_OUTSIDE_RUNTIME before
-any HTTP leaves the process unless this module file itself resolves under RUNTIME_ROOT, outside
-`.worktrees` or `.tmp` folder, and is neither a linked git worktree nor a git checkout's own
-source copy (a release copy nested inside a checkout, like drive-feed, may write). Outside RUNTIME_ROOT, load_credentials also
-refuses the account's own OAuth file (found from the passwd home, not $HOME) with
-REAL_CREDENTIALS_FORBIDDEN_OUTSIDE_RUNTIME, so a test or dev checkout never holds a real token.
-Loopback fake servers (http://127.0.0.1) and reads are unaffected. The root is a constant: no
-environment variable or flag widens it.
+Production guard (JP-27, allowlist JP-28): every write to the real Google endpoint (any non-GET
+Drive call: folder create, upload, update) stops with REAL_DRIVE_WRITE_FORBIDDEN_OUTSIDE_RUNTIME
+before any HTTP leaves the process (and before any token request) unless this module file, resolved,
+is exactly SOURCE_PATH inside a <40 lower-case hex> folder directly under one of RELEASE_ROOTS
+(below RUNTIME_ROOT), that <sha> folder holds a regular SHA256SUMS file (release installer output) and is not a git
+worktree. Anything else (staging, .stage-*, pin-source, src-*, checkout copies, .tmp, .worktrees)
+is refused. load_credentials refuses the account's own OAuth file (found from the passwd home, not
+$HOME) with REAL_CREDENTIALS_FORBIDDEN_OUTSIDE_RUNTIME unless writes are allowed from here or the
+module is exactly READ_ONLY_CHECKOUT below RUNTIME_ROOT (the production checkout's own copy,
+read-only drive-receive; its writes stay refused). Loopback fake servers (http://127.0.0.1)
+and reads are unaffected. Root and release roots are constants: no environment variable or flag
+widens them.
 """
 import sys
 sys.dont_write_bytecode = True
@@ -58,11 +61,16 @@ FOLDER_MIME = 'application/vnd.google-apps.folder'
 DEFAULT_CREDENTIALS = '~/.config/jcv/podcast-drive/oauth.json'
 CREDENTIAL_KEYS = ('client_id', 'client_secret', 'refresh_token', 'token_uri', 'scope')
 REPO = Path(__file__).resolve().parents[3]
-# JP-27: real Drive writes and the real OAuth file only from an installed runtime release.
+# JP-27/JP-28: real Drive writes only from an installed release under one of the production
+# release roots (PR #229 caller table: drive-feed, blocked-data-mirror, weekly-market).
 RUNTIME_ROOT = Path('/Volumes/JCV-Projects/runtime')
 MODULE_PATH = Path(__file__).resolve()
-REFUSED_PARTS = ('.worktrees', '.tmp')
-SOURCE_PATH = Path('podcast/tools/lib/drive_api_uploader.py')  # where a checkout keeps its own copy
+SOURCE_PATH = Path('podcast/tools/lib/drive_api_uploader.py')  # place inside a release or checkout
+RELEASE_ROOTS = (Path('jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases'),
+                 Path('podcast-mirror/releases/blocked-data-mirror'),
+                 Path('podcast-mirror/releases/weekly-market'))
+READ_ONLY_CHECKOUT = Path('jcv-podcast') / SOURCE_PATH  # drive-receive: real OAuth file, never writes
+RELEASE_SHA_RE = re.compile(r'^[0-9a-f]{40}$')
 ID_RE = re.compile(r'^[A-Za-z0-9_-]{10,200}$')
 SHA_RE = re.compile(r'^[0-9a-f]{64}$')
 MAX_LIST_PAGES = 200
@@ -137,32 +145,47 @@ def _loopback(url):
     return parsed.scheme == 'http' and parsed.hostname in ('127.0.0.1', 'localhost')
 
 
-def runtime_install(module=None):
-    """True when this uploader file lives under the production runtime root."""
-    module = MODULE_PATH if module is None else module
-    return module != RUNTIME_ROOT and module.is_relative_to(RUNTIME_ROOT)
+def _resolved(module):
+    """Root and module, both resolved (symlinks, `..`), so the comparison is not lexical."""
+    module = MODULE_PATH if module is None else Path(module)
+    return RUNTIME_ROOT.resolve(), module.resolve()
 
 
 def real_write_refusal(module=None):
-    """None when real Google writes may leave from here, else why not."""
-    module = MODULE_PATH if module is None else module
-    if not runtime_install(module):
-        return 'uploader is not under ' + str(RUNTIME_ROOT)
-    if any(part in REFUSED_PARTS for part in module.relative_to(RUNTIME_ROOT).parts):
-        return 'uploader is inside a worktree or temporary folder'
-    # A release copy may sit inside a checkout (drive-feed lives under runtime/jcv-podcast/.host-runtime);
-    # the checkout's own source copy (staging pin-source, mirror src-*) and linked worktrees may not write.
-    folder = module.parent
-    while True:
-        marker = folder / '.git'
-        if os.path.lexists(marker):
-            if not stat.S_ISDIR(os.lstat(marker).st_mode):
-                return 'uploader is inside a linked git worktree'
-            if module.relative_to(folder) == SOURCE_PATH:
-                return "uploader is a git checkout's own source copy"
-        if folder == RUNTIME_ROOT:
-            return None
-        folder = folder.parent
+    """None when real Google writes may leave from here (an allowlisted installed release), else why not."""
+    root, module = _resolved(module)
+    if module == root or not module.is_relative_to(root):
+        return 'uploader is not under ' + str(root)
+    relative = module.relative_to(root)
+    for release_root in RELEASE_ROOTS:
+        if not relative.is_relative_to(release_root):
+            continue
+        parts = relative.relative_to(release_root).parts
+        if len(parts) != len(SOURCE_PATH.parts) + 1 or Path(*parts[1:]) != SOURCE_PATH:
+            return 'uploader is not <sha>/' + str(SOURCE_PATH) + ' under ' + str(release_root)
+        if not RELEASE_SHA_RE.match(parts[0]):
+            return 'release folder is not a 40-hex commit'
+        release = root / release_root / parts[0]
+        try:
+            sums = os.lstat(release / 'SHA256SUMS')
+        except OSError:
+            return 'release has no SHA256SUMS'
+        if not stat.S_ISREG(sums.st_mode):
+            return 'release SHA256SUMS is not a regular file'
+        if os.path.lexists(release / '.git'):
+            return 'release folder is a git worktree'
+        return None
+    return 'uploader is not in an allowlisted release root'
+
+
+def real_credentials_refusal(module=None):
+    """None when the account's own OAuth file may be loaded from here, else why not."""
+    if real_write_refusal(module) is None:
+        return None
+    root, module = _resolved(module)
+    if module == root / READ_ONLY_CHECKOUT:
+        return None
+    return 'uploader is not an allowlisted release or ' + str(root / READ_ONLY_CHECKOUT)
 
 
 def check_real_write(url):
@@ -243,8 +266,10 @@ def load_credentials(path):
     path = Path(os.path.expanduser(str(path or DEFAULT_CREDENTIALS)))
     if not path.is_absolute():
         raise Stop('CREDENTIALS_PATH_NOT_ABSOLUTE')
-    if not runtime_install() and real_credentials(path):
-        raise Stop('REAL_CREDENTIALS_FORBIDDEN_OUTSIDE_RUNTIME', 'uploader is not under ' + str(RUNTIME_ROOT))
+    if real_credentials(path):
+        reason = real_credentials_refusal()
+        if reason:
+            raise Stop('REAL_CREDENTIALS_FORBIDDEN_OUTSIDE_RUNTIME', reason)
     if inside_repo(path):
         raise Stop('CREDENTIALS_INSIDE_REPO')
     try:

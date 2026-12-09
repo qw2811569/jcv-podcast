@@ -8,8 +8,12 @@ real HOME. These tests prove the guard sits in the uploader, not in each test:
      both see 0 outbound connections); the account's own OAuth file is refused outright;
   2. writes to a loopback fake server still work;
   3. reads still work (real-Google reads through a stub opener; loopback reads for real);
-  4. a module that resolves under the (injected) runtime root may write; git checkouts,
-     `.worktrees` and `.tmp` inside it may not.
+  4. JP-28 allowlist (injected runtime root): only the three production release roots'
+     `<40 hex>/podcast/tools/lib/drive_api_uploader.py` with a regular SHA256SUMS may write or load
+     the account's OAuth file; runtime/jcv-podcast's own copy may load it (read-only drive-receive)
+     but not write; staging, `.stage-*`, pin-source, src-*, checkout copies, `.tmp`, `.worktrees` and
+     linked worktrees get neither. Both root and module are resolved before comparing.
+  5. With no access token yet, a refused write stops before any token POST (auth.refresh()).
 
 Nothing here can reach Google: the opener is a stub wherever the base is Google, and every
 socket connect outside 127.0.0.1 is refused and counted. Run it with
@@ -167,9 +171,9 @@ class Base(unittest.TestCase):
 class RepoCheckoutRefusesRealWrites(Base):
     """(1) This module file sits in a repo checkout, so real Google writes never leave."""
 
-    def test_module_is_not_a_runtime_install(self):
-        self.assertFalse(m.runtime_install())
+    def test_module_is_not_an_allowlisted_release(self):
         self.assertIn('not under', m.real_write_refusal())
+        self.assertIsNotNone(m.real_credentials_refusal())
 
     def test_every_write_helper_stops_before_any_http(self):
         opener = StubOpener()
@@ -294,77 +298,220 @@ class RealGoogleReadsUnaffected(Base):
         self.assertEqual({method for method, _ in opener.calls}, {'GET'})
 
 
-class RuntimeRootAllows(Base):
-    """(4) Injected runtime root: a release copy may write; git, .worktrees and .tmp may not."""
+FEED = 'jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases'
+MIRROR = 'podcast-mirror/releases/blocked-data-mirror'
+WEEKLY = 'podcast-mirror/releases/weekly-market'
+SHA = 'a' * 40
+CRED_FORBIDDEN = 'REAL_CREDENTIALS_FORBIDDEN_OUTSIDE_RUNTIME'
+
+
+class InjectedRoot(Base):
+    """Fake runtime root in a temporary folder: never the real /Volumes/JCV-Projects/runtime."""
 
     def setUp(self):
         super().setUp()
-        self.root = Path(tempfile.mkdtemp(prefix='jp27-runtime-')).resolve()
+        self.root = Path(tempfile.mkdtemp(prefix='jp28-runtime-')).resolve()
         self.saved = (m.RUNTIME_ROOT, m.MODULE_PATH)
+        m.RUNTIME_ROOT = self.root
 
     def tearDown(self):
         m.RUNTIME_ROOT, m.MODULE_PATH = self.saved
         super().tearDown()
 
-    def place(self, relative):
-        module = self.root / relative / 'podcast/tools/lib/drive_api_uploader.py'
+    def place(self, relative, sums=True):
+        """Uploader at <root>/<relative>/podcast/tools/lib/; `sums` adds a release SHA256SUMS file."""
+        folder = self.root / relative
+        module = folder / 'podcast/tools/lib/drive_api_uploader.py'
         module.parent.mkdir(parents=True, exist_ok=True)
-        m.RUNTIME_ROOT, m.MODULE_PATH = self.root, module
+        module.write_text('# copy\n')
+        if sums:
+            (folder / 'SHA256SUMS').write_text('x  podcast/tools/lib/drive_api_uploader.py\n')
+        m.MODULE_PATH = module
         return module
 
-    def test_release_copy_writes_reach_the_opener(self):
-        # Real layout: the drive-feed release sits inside the runtime/jcv-podcast git checkout.
-        (self.root / 'jcv-podcast/.git').mkdir(parents=True)
-        self.place('jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases/' + 'a' * 40)
-        self.assertIsNone(m.real_write_refusal())
+    def assert_write_refused(self, label):
+        self.assertIsNotNone(m.real_write_refusal(), label)
         opener = StubOpener()
         drive, _ = google_drive(opener)
-        self.assertEqual(drive.create_folder('x', 'parentCCCCCCCCCCCC')['id'], FOLDER_ID)
-        self.assertEqual(opener.calls[0][0], 'POST')
-        self.assertTrue(opener.calls[0][1].startswith(m.GOOGLE_API_BASE))
+        with self.assertRaises(m.Stop, msg=label) as caught:
+            drive.upload('a.json', 'parentCCCCCCCCCCCC', 'application/json', b'{}')
+        self.assertEqual(caught.exception.code, FORBIDDEN, label)
+        self.assertEqual(opener.calls, [], label)
 
-    def test_runtime_install_may_load_the_account_oauth_file(self):
-        self.place('podcast-mirror/releases/weekly-market/' + 'b' * 40)
-        home = Path(tempfile.mkdtemp(prefix='jp27-real-home-'))
-        real = write_credentials(home / '.config/jcv/podcast-drive')
-        with patch.object(m.pwd, 'getpwuid', return_value=types.SimpleNamespace(pw_dir=str(home))):
-            self.assertEqual(m.load_credentials(real)['client_id'], 'fake-id')
+    def real_oauth(self):
+        home = Path(tempfile.mkdtemp(prefix='jp28-real-home-'))
+        return write_credentials(home / '.config/jcv/podcast-drive'), types.SimpleNamespace(pw_dir=str(home))
 
-    def test_mirror_release_without_git_may_write(self):
-        self.place('podcast-mirror/releases/blocked-data-mirror/' + 'c' * 40)
-        self.assertIsNone(m.real_write_refusal())
+    def assert_real_credentials(self, allowed, label):
+        real, passwd = self.real_oauth()
+        with patch.object(m.pwd, 'getpwuid', return_value=passwd):
+            if allowed:
+                self.assertEqual(m.load_credentials(real)['client_id'], 'fake-id', label)
+                return
+            with self.assertRaises(m.Stop, msg=label) as caught:
+                m.load_credentials(real)
+            self.assertEqual(caught.exception.code, CRED_FORBIDDEN, label)
 
-    def test_git_checkout_worktrees_and_tmp_inside_the_root_are_refused(self):
-        for checkout in ('jcv-podcast', 'feed-staging/pin-source-' + 'd' * 40, 'podcast-mirror/src-' + 'e' * 40):
-            (self.root / checkout / '.git').mkdir(parents=True)
-        linked = self.root / 'linked'; linked.mkdir(); (linked / '.git').write_text('gitdir: /elsewhere\n')
-        cases = {'jcv-podcast': 'git checkout', 'feed-staging/pin-source-' + 'd' * 40: 'git checkout',
-                 'podcast-mirror/src-' + 'e' * 40: 'git checkout', 'linked': 'linked git worktree',
-                 'linked/nested/release': 'linked git worktree',
-                 'x/.worktrees/task': 'worktree', 'jcv-podcast-tmp/.tmp/wt': 'worktree'}
-        for relative, reason in cases.items():
-            self.place(relative)
-            self.assertIn(reason, m.real_write_refusal() or '', relative)
+
+class AllowlistedReleasesWrite(InjectedRoot):
+    """(4) Only <release root>/<40 hex>/podcast/tools/lib/drive_api_uploader.py with SHA256SUMS writes."""
+
+    def test_three_release_roots_may_write_and_load_the_oauth_file(self):
+        # Real layout: the drive-feed release sits inside the runtime/jcv-podcast git checkout.
+        (self.root / 'jcv-podcast/.git').mkdir(parents=True)
+        for release_root, sha in ((FEED, 'd63b963e' + '0' * 32), (MIRROR, 'a5dfb2ef' + '1' * 32), (WEEKLY, 'f' * 40)):
+            self.place(release_root + '/' + sha)
+            self.assertIsNone(m.real_write_refusal(), release_root)
             opener = StubOpener()
             drive, _ = google_drive(opener)
-            with self.assertRaises(m.Stop) as caught:
-                drive.upload('a.json', 'parentCCCCCCCCCCCC', 'application/json', b'{}')
-            self.assertEqual(caught.exception.code, FORBIDDEN)
-            self.assertEqual(opener.calls, [])
+            self.assertEqual(drive.create_folder('x', 'parentCCCCCCCCCCCC')['id'], FOLDER_ID)
+            self.assertEqual(opener.calls[0][0], 'POST')
+            self.assertTrue(opener.calls[0][1].startswith(m.GOOGLE_API_BASE))
+            self.assert_real_credentials(True, release_root)
 
-    def test_outside_and_sibling_prefix_are_refused(self):
+    def test_symlinked_runtime_root_and_dotdot_module_resolve_first(self):
+        module = self.place(WEEKLY + '/' + SHA)
+        link = Path(tempfile.mkdtemp(prefix='jp28-link-')) / 'runtime'
+        link.symlink_to(self.root)
+        m.RUNTIME_ROOT = link  # the root constant reached through a symlink
+        self.assertIsNone(m.real_write_refusal())
         m.RUNTIME_ROOT = self.root
-        for module in (Path('/Volumes/JCV-Projects/app/jcv-podcast/podcast/tools/lib/drive_api_uploader.py'),
-                       Path(str(self.root) + '-evil/podcast/tools/lib/drive_api_uploader.py'),
-                       self.root):
-            m.MODULE_PATH = module
-            self.assertFalse(m.runtime_install(), module)
-            self.assertIsNotNone(m.real_write_refusal(), module)
+        m.MODULE_PATH = link / module.relative_to(self.root)  # module reached through the symlink
+        self.assertIsNone(m.real_write_refusal())
+        dotdot = self.root / 'x/..' / module.relative_to(self.root)
+        self.assertIsNone(m.real_write_refusal(dotdot))
+        escape = module.parent / '../../../../../../jcv-podcast/podcast/tools/lib/drive_api_uploader.py'
+        self.assertIsNotNone(m.real_write_refusal(escape))
 
-    def test_no_environment_variable_widens_the_root(self):
+    def test_no_environment_variable_widens_the_allowlist(self):
         source = (TOOLS / 'lib/drive_api_uploader.py').read_text()
         line = next(row for row in source.splitlines() if row.startswith('RUNTIME_ROOT ='))
         self.assertEqual(line, "RUNTIME_ROOT = Path('/Volumes/JCV-Projects/runtime')")
+        self.assertEqual(m.RELEASE_ROOTS, (Path(FEED), Path(MIRROR), Path(WEEKLY)))
+        with patch.dict(os.environ, {'RUNTIME_ROOT': str(self.root), 'RELEASE_ROOTS': 'x'}):
+            self.place('x/' + SHA)
+            self.assertIsNotNone(m.real_write_refusal())
+
+
+class EverythingElseUnderTheRootIsRefused(InjectedRoot):
+    """(4) Staging, .stage-*, pin-source, src-*, checkout copies, .tmp, .worktrees, worktrees: refused."""
+
+    REFUSED = {
+        'feed release without SHA256SUMS': (FEED + '/' + SHA, False),
+        'mirror release without SHA256SUMS': (MIRROR + '/' + SHA, False),
+        'weekly release without SHA256SUMS': (WEEKLY + '/' + SHA, False),
+        'short sha': (FEED + '/' + 'a' * 39, True),
+        'upper-case sha': (MIRROR + '/' + 'A' * 40, True),
+        'non-hex sha': (WEEKLY + '/' + 'g' * 40, True),
+        'named release dir': (FEED + '/current', True),
+        'installer stage dir': (FEED + '/.stage-' + SHA, True),
+        'nested under a release': (WEEKLY + '/' + SHA + '/old', True),
+        'release root itself': (MIRROR, True),
+        'other mirror job': ('podcast-mirror/releases/other-job/' + SHA, True),
+        'staging release': ('jcv-podcast-feed-jp21-staging-20261209/releases/' + SHA, True),
+        'staging pin-source': ('jcv-podcast-feed-jp21-staging-20261209/pin-source-' + SHA, True),
+        'mirror src': ('podcast-mirror/src-' + SHA, True),
+        'production checkout copy': ('jcv-podcast/.host-runtime/copy', True),
+        'production .tmp': ('jcv-podcast/.tmp/wt-jp90', True),
+        'worktrees': ('jcv-podcast/.worktrees/task', True),
+    }
+
+    def test_every_other_location_cannot_write(self):
+        for label, (relative, sums) in self.REFUSED.items():
+            self.place(relative, sums)
+            self.assert_write_refused(label)
+
+    def test_every_other_location_cannot_load_the_oauth_file(self):
+        for label, (relative, sums) in self.REFUSED.items():
+            self.place(relative, sums)
+            self.assert_real_credentials(False, label)
+
+    def test_sha256sums_must_be_a_regular_file(self):
+        module = self.place(FEED + '/' + SHA, sums=False)
+        release = module.parents[3]
+        (release / 'SHA256SUMS').mkdir()
+        self.assert_write_refused('SHA256SUMS directory')
+        (release / 'SHA256SUMS').rmdir()
+        elsewhere = Path(tempfile.mkdtemp(prefix='jp28-sums-')) / 'SHA256SUMS'; elsewhere.write_text('x\n')
+        (release / 'SHA256SUMS').symlink_to(elsewhere)
+        self.assert_write_refused('SHA256SUMS symlink')
+
+    def test_linked_worktree_at_a_release_path_is_refused(self):
+        module = self.place(MIRROR + '/' + SHA)
+        (module.parents[3] / '.git').write_text('gitdir: /elsewhere\n')
+        self.assert_write_refused('linked worktree')
+        self.assert_real_credentials(False, 'linked worktree')
+
+    def test_release_dir_symlinked_out_of_the_root_is_refused(self):
+        outside = Path(tempfile.mkdtemp(prefix='jp28-outside-')).resolve() / SHA
+        (outside / 'podcast/tools/lib').mkdir(parents=True)
+        (outside / 'podcast/tools/lib/drive_api_uploader.py').write_text('# copy\n')
+        (outside / 'SHA256SUMS').write_text('x\n')
+        (self.root / WEEKLY).mkdir(parents=True)
+        (self.root / WEEKLY / SHA).symlink_to(outside)
+        m.MODULE_PATH = self.root / WEEKLY / SHA / 'podcast/tools/lib/drive_api_uploader.py'
+        self.assert_write_refused('release symlinked outside')
+
+    def test_outside_sibling_prefix_and_root_itself_are_refused(self):
+        for module in (Path('/Volumes/JCV-Projects/app/jcv-podcast/podcast/tools/lib/drive_api_uploader.py'),
+                       Path(str(self.root) + '-evil') / WEEKLY / SHA / 'podcast/tools/lib/drive_api_uploader.py',
+                       self.root):
+            m.MODULE_PATH = module
+            self.assertIsNotNone(m.real_write_refusal(), module)
+            self.assert_real_credentials(False, module)
+
+
+class ReadOnlyCheckoutCredentials(InjectedRoot):
+    """(B) runtime/jcv-podcast's own copy (JP-24 drive-receive) reads with the real OAuth file, never writes."""
+
+    def test_exact_checkout_copy_loads_credentials_but_cannot_write(self):
+        (self.root / 'jcv-podcast/.git').mkdir(parents=True)
+        self.place('jcv-podcast', sums=False)
+        self.assert_real_credentials(True, 'read-only checkout')
+        self.assert_write_refused('read-only checkout')
+
+    def test_checkout_copy_with_sha256sums_still_cannot_write(self):
+        self.place('jcv-podcast', sums=True)
+        self.assert_write_refused('read-only checkout with SHA256SUMS')
+
+    def test_other_checkout_shaped_paths_get_no_credentials(self):
+        for relative in ('jcv-podcast/sub', 'jcv-podcast-old', 'other/jcv-podcast'):
+            self.place(relative, sums=False)
+            self.assert_real_credentials(False, relative)
+
+
+class RealWritesStopBeforeTokenExchange(InjectedRoot):
+    """(1) With no access token yet, a refused write stops before auth.refresh() POSTs to the token URI."""
+
+    def fresh_drive(self):
+        opener = StubOpener({m.GOOGLE_TOKEN_URI: lambda: Response(200, json.dumps({
+            'access_token': 'stub-access', 'scope': DRIVE_SCOPE, 'expires_in': 3600}).encode())})
+        drive, _ = google_drive(opener)
+        drive.auth.access_token, drive.auth.expires_at = None, 0.0
+        return drive, opener
+
+    def test_refused_locations_send_no_token_post(self):
+        for label, setup in (('repo checkout', lambda: setattr(m, 'MODULE_PATH', self.saved[1])),
+                             ('staging pin-source', lambda: self.place('feed-staging/pin-source-' + SHA)),
+                             ('release without SHA256SUMS', lambda: self.place(FEED + '/' + SHA, sums=False))):
+            setup()
+            for call in ('create_folder', 'upload', 'update'):
+                drive, opener = self.fresh_drive()
+                args = {'create_folder': ('x', 'parentCCCCCCCCCCCC'),
+                        'upload': ('a.json', 'parentCCCCCCCCCCCC', 'application/json', b'{}'),
+                        'update': (FILE_ID, 'application/json', b'{}')}[call]
+                with self.assertRaises(m.Stop, msg=label + ' ' + call) as caught:
+                    getattr(drive, call)(*args)
+                self.assertEqual(caught.exception.code, FORBIDDEN, label + ' ' + call)
+                self.assertEqual(opener.calls, [], label + ' ' + call)  # not even the token POST
+                self.assertIsNone(drive.auth.access_token)
+                self.assertEqual(drive.writes_sent, 0)
+
+    def test_control_allowlisted_release_does_post_the_token_first(self):
+        self.place(FEED + '/' + SHA)
+        drive, opener = self.fresh_drive()
+        drive.create_folder('x', 'parentCCCCCCCCCCCC')
+        self.assertEqual(opener.calls[0], ('POST', m.GOOGLE_TOKEN_URI))
 
 
 if __name__ == '__main__':
