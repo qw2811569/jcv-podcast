@@ -1523,7 +1523,7 @@
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
-      "sha256": "63c33b1ca859d4525cf5822c058176c8d450ca4b2787f734b3f0a06dd16e41b3"
+      "sha256": "3b58f3bb0bb226ebd2b278a039817df50c85b768950531b3aa20f13305399aca"
     },
     {
       "path": "podcast/tools/prepare-industry-map.mjs",
