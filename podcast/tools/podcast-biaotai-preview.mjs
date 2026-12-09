@@ -52,7 +52,8 @@ export function runBiaotaiPreview(podcastDir, target, { spawn = spawnSync } = {}
         '--output-dir', generation.dir, '--no-history-write', '--no-policy-ledger-write',
         // 播出日本身休市（例 2026-10-09 國慶補假）：照 run-slot 傳已驗的最後交易日，時段日期仍是週五。
         ...(closure ? ['--verified-closure-last-session', closure.last_complete_session] : [])],
-      { cwd: podcastDir, encoding: 'utf8', timeout: 15 * 60_000 })
+      // launchd／systemd 的 PATH 可能沒有 node；scanner 驗 R075 owner-ruled-card 要用啟動本程式的同一支 Node（比照 run-slot）。
+      { cwd: podcastDir, encoding: 'utf8', timeout: 15 * 60_000, env: { ...process.env, PODCAST_NODE_BIN: process.execPath } })
       last = run
       if (run.status === 0) {
         published = publishPreviewGeneration(podcastDir, target.episodeArg, generation.id)

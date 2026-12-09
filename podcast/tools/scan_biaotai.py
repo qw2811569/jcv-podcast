@@ -3393,6 +3393,31 @@ def verify_owner_ruled_card_publication(
     metadata and history pins against this podcast root. Any failure aborts;
     there is no fallback to treating the flag as an exemption.
     """
+    # The verifier is keyed by episode_label, which comes from the ledger's own
+    # `episode` field. Bind it to the file actually loaded first, or ep64's ledger
+    # could claim EP66, borrow the real ep66 PASS and inject its own unverified
+    # selection week/source refs (#211 R1).
+    canonical = podcast_dir / episode_label.lower() / "published-calls.json"
+    if (
+        path.parent.name != episode_label.lower()
+        or path.is_symlink()
+        or path.resolve() != canonical.resolve()
+    ):
+        raise DataAbort(
+            f"R075 owner-ruled-card 帳本位置與集數不符或經 symlink，不得借他集原件驗證：{path}（宣稱 {episode_label}）"
+        )
+    # R075 cards enter the loader only as published cards; an unpublished frozen
+    # card that slipped in through an owner confirmation is refused rather than
+    # pieced together from the confirmation's hashes (#211 R1).
+    published_versions = payload.get("published_versions")
+    if not (
+        str(payload.get("published_at") or "").strip()
+        and isinstance(published_versions, list)
+        and published_versions
+    ):
+        raise DataAbort(
+            f"R075 owner-ruled-card 尚未正式發布（published_at／published_versions 為空），不得略過 source scan：{path}"
+        )
     waived = payload.get("waived_gates")
     if not (
         payload.get("source") == OWNER_RULED_CARD_SOURCE

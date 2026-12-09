@@ -1702,8 +1702,10 @@ except S.DataAbort as exc:
     print(json.dumps({'abort': str(exc)})); sys.exit(0)
 print(json.dumps({'calls': list(calls), 'populations': calls.populations, 'exclusions': calls.owner_ruled_exclusions, 'hashes': hashes}))
 `
-function scanLoad(root, week) {
-  const r = spawnSync('python3', ['-c', SCAN_LOADER, path.join(tools, 'scan_biaotai.py'), root, week], { encoding: 'utf8' })
+// Production launches the scanner with PODCAST_NODE_BIN pinned to the running Node binary
+// (run-slot.mjs and podcast-biaotai-preview.mjs); the tests do the same.
+function scanLoad(root, week, { env = { ...process.env, PODCAST_NODE_BIN: process.execPath }, python = 'python3' } = {}) {
+  const r = spawnSync(python, ['-c', SCAN_LOADER, path.join(tools, 'scan_biaotai.py'), root, week], { encoding: 'utf8', env })
   assert.equal(r.status, 0, r.stderr)
   return { ...JSON.parse(r.stdout), stderr: r.stderr }
 }
@@ -1746,6 +1748,10 @@ test('#211 scanner：一般已發布模型列缺 scan、只貼豁免旗標、冒
   assert.match(scanLoad(f.root, '2026-12-04').abort, /source scan.*ep64/u, '沒有 source 的豁免旗標不是 owner-ruled 例外')
   ordinaryLedger(f.root, { scan: false, extra: { source: 'owner-ruled-card', owner_ruling_id: 'R075', excluded_from_formal_model_alpha: true,
     waived_gates: R075_GATES, selection_week_end: '2026-10-16', publication_evidence: 'owner-ruling' } })
+  assert.match(scanLoad(f.root, '2026-12-04').abort, /R075 owner-ruled-card 尚未正式發布.*ep64/u, '旗標齊全但無發布版本仍拒（R1）')
+  ordinaryLedger(f.root, { scan: false, extra: { source: 'owner-ruled-card', owner_ruling_id: 'R075', excluded_from_formal_model_alpha: true,
+    waived_gates: R075_GATES, selection_week_end: '2026-10-16', publication_evidence: 'owner-ruling',
+    published_versions: [{ url: 'https://www.instagram.com/p/Forged/', published_at: '2026-10-16T21:00:00+08:00' }] } })
   assert.match(scanLoad(f.root, '2026-12-04').abort, /R075 owner-ruled-card 原件驗證未通過.*ep64/u, '旗標齊全但缺原件仍拒')
 })
 
@@ -1763,4 +1769,76 @@ test('#211 scanner：R075 卡換原件、拿掉 scan 豁免或 formal alpha 排�
     mutate(f)
     assert.match(scanLoad(f.root, '2026-12-04').abort ?? '', pattern, name)
   }
+})
+
+test('#211 R1 scanner：別集目錄冒填已驗 EP66 的 R075 帳本（複製或 symlink）都拒，不借真 ep66 的 PASS', t => {
+  for (const [name, plant] of [
+    // published_versions 清空，才不會被 verifier 的 shortcode 唯一性檢查順手擋下，凸顯缺的是位置驗證。
+    ['複製真帳本、清空發布版本並改選股週', f => {
+      const forged = { ...read(f.snapshot), published_versions: [], selection_week_end: '2026-10-02' }
+      fs.writeFileSync(path.join(f.root, 'ep64/published-calls.json'), JSON.stringify(forged))
+    }],
+    ['symlink 指向真帳本', f => fs.symlinkSync(f.snapshot, path.join(f.root, 'ep64/published-calls.json'))],
+  ]) {
+    const f = publicationFixture(t)
+    assert.equal(f.publish().status, 0)
+    assert.equal(scanLoad(f.root, '2026-12-04').abort, undefined, `${name} 前應可過`)
+    fs.mkdirSync(path.join(f.root, 'ep64'), { recursive: true })
+    plant(f)
+    const loaded = scanLoad(f.root, '2026-12-04')
+    assert.match(loaded.abort ?? '', /R075 owner-ruled-card 帳本位置與集數不符.*ep64/u, `${name}：${JSON.stringify(loaded.exclusions)}`)
+  }
+})
+
+test('#211 R1 scanner：真 ep66 帳本本身是 symlink 也拒', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const moved = path.join(f.root, 'ep66-ledger-elsewhere.json')
+  fs.renameSync(f.snapshot, moved)
+  fs.symlinkSync(moved, f.snapshot)
+  assert.match(scanLoad(f.root, '2026-12-04').abort ?? '', /帳本位置與集數不符|原件驗證未通過/u)
+})
+
+const VERIFY_DIRECT = `
+import importlib.util, json, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('scan_biaotai_211', sys.argv[1])
+S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+root = Path(sys.argv[2]); path = root / 'ep66' / 'published-calls.json'
+payload = json.loads(path.read_text(encoding='utf-8')); payload.update(json.loads(sys.argv[3]))
+try:
+    S.verify_owner_ruled_card_publication(root, path, 'EP66', S.sha256_file(path), payload)
+except S.DataAbort as exc:
+    print(json.dumps({'abort': str(exc)})); sys.exit(0)
+print(json.dumps({'abort': None}))
+`
+test('#211 R1 scanner：R075 帳本缺 published_at 或 published_versions 一律拒（不靠 owner proof 補）', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const direct = patch => {
+    const r = spawnSync('python3', ['-c', VERIFY_DIRECT, path.join(tools, 'scan_biaotai.py'), f.root, JSON.stringify(patch)],
+      { encoding: 'utf8', env: { ...process.env, PODCAST_NODE_BIN: process.execPath } })
+    assert.equal(r.status, 0, r.stderr)
+    return JSON.parse(r.stdout).abort
+  }
+  assert.equal(direct({}), null, '已發布真帳本應可過')
+  for (const patch of [{ published_at: null }, { published_at: '  ' }, { published_versions: [] }, { published_versions: null }]) {
+    assert.match(direct(patch) ?? '', /R075 owner-ruled-card 尚未正式發布.*published_at.*published_versions/u, JSON.stringify(patch))
+  }
+})
+
+test('#211 R1 scanner：PATH 沒有 node 時靠 PODCAST_NODE_BIN 仍能驗 R075 卡', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const python = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).stdout.trim()
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'no-node-bin-'))
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }))
+  fs.symlinkSync(python, path.join(bin, 'python3'))
+  const bare = { PATH: bin, HOME: os.tmpdir() }
+  assert.notEqual(spawnSync('/bin/sh', ['-c', 'command -v node'], { env: bare }).status, 0, 'PATH 內不得有 node')
+  assert.match(scanLoad(f.root, '2026-12-04', { env: bare, python }).abort ?? '', /verifier 無法執行/u, '負對照：沒有 PODCAST_NODE_BIN 就找不到 node')
+  const loaded = scanLoad(f.root, '2026-12-04', { env: { ...bare, PODCAST_NODE_BIN: process.execPath }, python })
+  assert.equal(loaded.abort, undefined, loaded.abort)
+  assert.equal(loaded.exclusions.length, 1)
+  assert.equal(loaded.exclusions[0].episode, 'EP66')
 })

@@ -1467,7 +1467,7 @@
     },
     {
       "path": "podcast/tools/podcast-biaotai-preview.mjs",
-      "sha256": "580595965a7437ea5726c5e0b79b17ca953612d8d5cc36bb9fb1d342f0988e8a"
+      "sha256": "1db4f2260928259756c5f76e131b69c781879722f1736cb1bbbef2d0d20c3e6e"
     },
     {
       "path": "podcast/tools/podcast-recording-preflight.mjs",
@@ -1699,7 +1699,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "b110a9759d2c76536f9852dd80e4fe0fd9abe32a7e9946da77371805a01a64cb"
+      "sha256": "a4245f62fbd1b5937f1248e6b0012d8ad2596e1a392aab5c8e528719eeab9034"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",
