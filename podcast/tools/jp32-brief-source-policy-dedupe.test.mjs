@@ -95,7 +95,7 @@ test('同日同腿但數字不同的警示不是重複，兩句都保留給寫�
   assert.equal(guardrailsValidator()(brief.guardrails), true)
 })
 
-test('required_sections 也有 uniqueItems：research 兩處章節清單不得重複', (t) => {
+test('既有結構不變量：research 兩處 required_sections 本來就無重複（uniqueItems），本票未改其產生方式', (t) => {
   const { brief } = ep79Payload(t)
   for (const sections of [brief.task.required_sections, brief.output_contract.required_sections]) {
     assert.equal(new Set(sections).size, sections.length)
