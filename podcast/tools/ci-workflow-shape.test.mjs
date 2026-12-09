@@ -59,6 +59,7 @@ const requiredFast = [
   'node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs',
   'node --test podcast/tools/jp32-brief-source-policy-dedupe.test.mjs',
   'node --test --test-name-pattern="JP-32" podcast/tools/build-cowork-brief.test.mjs',
+  'node --test --test-name-pattern="JP-31" podcast/tools/prepare-industry-map-week.test.mjs',
 ]
 
 function job(src, name) {

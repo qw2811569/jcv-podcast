@@ -643,7 +643,9 @@ function autoSettleCovered(podcastDir, entry, triggerEpisode, rssFile) {
     proof = rssPublicationProof(podcastDir, entry.episode, rssFile)
     assertPublicationRef(proof, entry, `${entry.episode}.publication_ref`)
   } catch (error) {
-    throw new Error(`${entry.episode} 無法自動結算：RSS 結果＝${error.message}`)
+    const wrapped = new Error(`${entry.episode} 無法自動結算：RSS 結果＝${error.message}`)
+    if (error.rssUnavailable) wrapped.rssUnavailable = true
+    throw wrapped
   }
   entry.stage = 'covered'
   entry.transcript_ref = null
@@ -669,14 +671,17 @@ function episodeNumber(episodeArg) {
 
 // 整週缺 entry 的前面週次：registry 有那一週的週三集數、而且 RSS 證實上架，才補 entry 並結算。
 // deferred 是本人記下的「未完成」，不自動改寫；registry 沒有那一週的集數（真的停播）也照舊擋。
+// #233 agy minor：前面已有未結 deferred 週時 lessonBlockers 注定擋下，不白抓 RSS；
+// RSS 讀不到（exit 3／程式沒跑完）就整輪停，不對後面每個缺漏週逐集重抓、疊加逾時。
 function autoSettleMissingWeeks(podcastDir, season, week, state, plan, contract, rssFile, settled) {
   const failures = []
   const covered = coveredWeeks(state)
   const deferred = deferredEntries(state)
-  for (const prior of season.weeks) {
-    if (prior.week >= week.week) continue
-    if (covered.has(prior.air_date) || deferred.has(prior.air_date)) continue
-    if (state.episodes.some((entry) => entry.air_date === prior.air_date)) continue
+  const earlier = season.weeks.filter((prior) => prior.week < week.week)
+  if (earlier.some((prior) => deferred.has(prior.air_date) && !covered.has(prior.air_date))) return failures
+  const missing = earlier.filter((prior) => !covered.has(prior.air_date) && !deferred.has(prior.air_date)
+    && !state.episodes.some((entry) => entry.air_date === prior.air_date))
+  for (const [index, prior] of missing.entries()) {
     const label = `W${String(prior.week).padStart(2, '0')}`
     const episodeArg = registryWedEpisodeOn(podcastDir, prior.air_date)
     if (!episodeArg) {
@@ -696,6 +701,11 @@ function autoSettleMissingWeeks(podcastDir, season, week, state, plan, contract,
       settled.push(entry)
     } catch (error) {
       failures.push(`課表 ${label}（${stampDate(prior.air_date)}）：${error.message}`)
+      if (error.rssUnavailable) {
+        const rest = missing.slice(index + 1).map((item) => `W${String(item.week).padStart(2, '0')}`)
+        if (rest.length) failures.push(`RSS 讀不到，本輪不再對 ${rest.join('、')} 逐集重抓；RSS 恢復後重跑 prepare`)
+        break
+      }
     }
   }
   return failures
@@ -958,8 +968,9 @@ function rssPublicationProof(podcastDir, episodeArg, rssFile) {
   if (child.status !== 0) {
     const detail = String(child.stderr || child.stdout || child.error?.message || '').trim().slice(0, 300)
     // exit 3＝RSS 抓不到或不是有效 XML：那是「今天沒有證據」，不是「沒上架」，更不是已上架。
-    if (child.status === 3) throw new Error(`${episodeArg} RSS 讀不到，無法證明已上架（fail-closed，不當成已發布）：${detail}`)
-    if (child.error || child.status === null) throw new Error(`${episodeArg} RSS 驗證程式沒有跑完（${detail}），不當成已發布`)
+    // rssUnavailable：今天拿不到 RSS（含逾時沒跑完），呼叫端同一輪不再對別集重抓。
+    if (child.status === 3) throw Object.assign(new Error(`${episodeArg} RSS 讀不到，無法證明已上架（fail-closed，不當成已發布）：${detail}`), { rssUnavailable: true })
+    if (child.error || child.status === null) throw Object.assign(new Error(`${episodeArg} RSS 驗證程式沒有跑完（${detail}），不當成已發布`), { rssUnavailable: true })
     throw new Error(`${episodeArg} 沒有可驗的 RSS 上架證明（sync-published-registry --proof exit=${child.status}）：${detail}`)
   }
   let parsed
