@@ -619,7 +619,7 @@
     },
     {
       "path": "podcast/tools/discover-drive-deliveries.py",
-      "sha256": "55a8c495da715c3df2cdf109566470a4004ff6c79b26273c12bdbd58e4543b38"
+      "sha256": "71c173c80b4abe753f78e3d543f5143e6d69354f010089b1cde9578e486dca24"
     },
     {
       "path": "podcast/tools/ensure-production-episode.mjs",
@@ -810,6 +810,10 @@
       "sha256": "2c1b315c7b15d83b2f50032e62f41aa87b9fb4ccddccb18df068b5de2db57db9"
     },
     {
+      "path": "podcast/tools/lib/drive-api-reader.py",
+      "sha256": "96e0bf6ce9c177bbe7ca903d12b64349a9c8fdd4951d2dfc35cffbabe05795f3"
+    },
+    {
       "path": "podcast/tools/lib/drive-candidate-delivery.mjs",
       "sha256": "1437962ce44872a18c49b1df80a27c38d5af8803078a210d085b6fcc2df8e539"
     },
@@ -836,6 +840,10 @@
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
       "sha256": "dd1095e7960bcf7ce61d1eb6461146881dd2e6ad819b6b8740dfc9475ae9fd13"
+    },
+    {
+      "path": "podcast/tools/lib/drive_api_uploader.py",
+      "sha256": "cbef8a91626491c0dfe4a87b42a092b9999f68039eee184526b0bd0aab522ac1"
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",
@@ -1631,7 +1639,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "7be4eb6fba4d3ca11361e5135462f6e1164b53cc000450cbdffd0fa9f145e057"
+      "sha256": "d99344d646e009059a1fd2b443d2da9f5695bdd9a7d645479457e52be1d55138"
     },
     {
       "path": "podcast/tools/run-negative-fixtures.mjs",
