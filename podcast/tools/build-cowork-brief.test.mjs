@@ -1135,6 +1135,17 @@ test('JP-32 缺同集 holdings-source.md：research brief 照產並標持倉待�
   assert.match(rechecked.stdout, /COWORK_BRIEF_PASS ep51 phase=research inputs=21/u)
 })
 
+test('JP-32 research 同集 holdings-source.md 是斷掉的 symlink：不算缺檔，照舊擋', (t) => {
+  const fixture = makeWedFixture(t)
+  const target = path.join(fixture.root, 'ep51/holdings-source.md')
+  fs.unlinkSync(target)
+  fs.symlinkSync(path.join(fixture.root, 'ep51/no-such-holdings.md'), target)
+  const child = run(fixture)
+  assert.notEqual(child.status, 0, `${child.stdout}${child.stderr}`)
+  assert.match(`${child.stdout}${child.stderr}`, /COWORK_BRIEF_BLOCKED holdings_source/u)
+  assert.equal(fs.existsSync(path.join(fixture.root, 'ep51/cowork/brief.research.json')), false)
+})
+
 test('JP-32 writing 持倉規則不放寬：缺同集 holdings-source.md 仍擋，有檔才綁', (t) => {
   const fixture = makeWedFixture(t)
   fs.unlinkSync(path.join(fixture.root, 'ep51/holdings-source.md'))
