@@ -26,6 +26,8 @@ export const TRUSTED_VALIDATORS = new Map([
   ['1f97e6395263cabdf6f12a86d9cafecf7051c491ab56fb3c37fb1886b8aba8d3', '315d5f8debc44edf02970c5ec5d4f03fcf586b137213e2b7d7c32944e58a56e5'],
   // 7b7236f6: the version committed at the mac-mini producer's HEAD 05e80e0
   ['ccb8c23702a93e2ed2c377073e81bd3b4c93e6eebec4775246b7ec13104ee95b', 'dfedfd8c13534115b338cc5b3a9a76e2758d492873af53a889a670ecb2c301e9'],
+  // b294c5bf (JP-25, task/jp25-214-on-ep78): EP78 v3 overlay 5b72dfd3 + #214 FinMind maintenance, deploy candidate
+  ['8f7e33d2c673d13ae6bf4e4054204edb8354d8dce43c70af015370bc8b2e91aa', '3aa9f71e86768fda1b6cd2f81fe6448385843bb5935501eae5a384510e97e4ad'],
 ])
 
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
