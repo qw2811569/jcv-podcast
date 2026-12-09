@@ -170,6 +170,13 @@ jobs:
       - name: JP-104 brief and Drive delivery of TWSE flow check audit
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs
+      - name: JP-32 research brief source_policy dedupe, holdings pending and JP-31 auto-settle
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          node --test podcast/tools/jp32-brief-source-policy-dedupe.test.mjs
+          node --test --test-name-pattern="JP-32" podcast/tools/build-cowork-brief.test.mjs
+          node --test --test-name-pattern="必要輸入缺檔" podcast/tools/check-cowork-brief.test.mjs
+          node --test --test-name-pattern="JP-31" podcast/tools/prepare-industry-map-week.test.mjs
       - name: P3 CI admission guards
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'

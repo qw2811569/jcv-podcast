@@ -1217,6 +1217,95 @@ test('JP-31：registry 尚未 published 的集數不查 RSS、不記 covered；d
   assert.equal(stateRaw(root), before)
 })
 
+// ---- JP-32 併修 #233 agy minor：缺漏週不白抓 RSS、邊界分支補測 ----
+
+function setRegistry(root, mutate) {
+  const registryPath = path.join(root, 'episode-registry.json')
+  const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'))
+  mutate(registry)
+  writeJson(registryPath, registry)
+}
+
+test('JP-31（#233 minor）：前面有未結 deferred 週註定被擋時，直接擋、不去抓 RSS', (t) => {
+  const root = jp31Fixture(t)
+  assert.equal(run(root, '--finalize', '--episode', 'ep51', '--outcome', 'deferred', '--reason', '主持人臨時停播', '--write').status, 0)
+  const before = stateRaw(root)
+  // RSS 檔不存在：只要有去抓，就會出現「RSS 讀不到」。
+  const child = run(root, '--prepare', '--episode', 'ep59', '--rss-file', path.join(root, 'no-such-rss.xml'), '--write')
+  assert.equal(child.status, 1, child.stdout)
+  assert.match(child.stderr, /課表 W01（2026-09-09\(Wed\)）是 deferred（主持人臨時停播）/u)
+  assert.match(child.stderr, /課表 W02（2026-09-16\(Wed\)）尚未 covered（missing/u)
+  assert.doesNotMatch(child.stderr, /RSS 讀不到|自動結算未成立/u)
+  assert.equal(stateRaw(root), before)
+})
+
+test('JP-31（#233 minor）：缺漏週遇 RSS 讀不到，同一輪只抓一次、其餘週次不逐集重抓', (t) => {
+  const root = jp31Fixture(t)
+  const finalized = run(root, '--finalize', '--episode', 'ep51', '--outcome', 'covered', '--rss-file', writeRss(root, Object.values(JP31_ITEMS)), '--write')
+  assert.equal(finalized.status, 0, finalized.stderr)
+  const before = stateRaw(root)
+  const child = run(root, '--prepare', '--episode', 'ep59', '--rss-file', path.join(root, 'no-such-rss.xml'), '--write')
+  assert.equal(child.status, 1, child.stdout)
+  // W02–W04 三週缺 entry；只對第一週（ep53）抓一次 RSS，讀不到就整輪停。
+  assert.equal((child.stderr.match(/RSS 讀不到，無法證明已上架/gu) ?? []).length, 1, child.stderr)
+  assert.match(child.stderr, /自動結算未成立：課表 W02（2026-09-16\(Wed\)）：ep53 無法自動結算：RSS 結果＝ep53 RSS 讀不到/u)
+  assert.match(child.stderr, /RSS 讀不到，本輪不再對 W03、W04 逐集重抓/u)
+  for (const label of ['W03（2026-09-23(Wed)）', 'W04（2026-09-30(Wed)）']) assert.ok(child.stderr.includes(`課表 ${label}尚未 covered`), label)
+  assert.equal(stateRaw(root), before)
+})
+
+test('JP-31（#233 minor）：前一集 prepared 缺 input_refs 檔仍放行自動結算；本集自己的 prepared 缺檔照舊擋', (t) => {
+  const root = jp31Fixture(t)
+  const [ref] = state(root).episodes[0].input_refs
+  assert.ok(ref?.path, '前一集 prepared 要有 input_refs')
+  fs.rmSync(path.join(root, ref.path))
+  const child = run(root, '--prepare', '--episode', 'ep59', '--rss-file', writeRss(root, Object.values(JP31_ITEMS)), '--write')
+  assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`)
+  assert.match(child.stdout, /^AUTO_SETTLED INDUSTRY-MAP ep51 stage=covered/mu)
+  assert.equal(state(root).episodes[0].stage, 'covered')
+  assert.equal(run(root, '--status', '--episode', 'ep59').status, 0)
+
+  // 同一個缺檔若是本集自己的 prepared（refresh），不在放寬範圍。
+  const other = makeFixture()
+  cleanup(t, other)
+  createInputs(other)
+  assert.equal(run(other, '--prepare', '--episode', 'ep51', '--write').status, 0)
+  const [own] = state(other).episodes[0].input_refs
+  fs.rmSync(path.join(other, own.path))
+  const before = stateRaw(other)
+  const same = run(other, '--prepare', '--episode', 'ep51', '--write')
+  assert.equal(same.status, 1, same.stdout)
+  assert.match(same.stderr, /episodes\[0\]\.input_refs\[0\].* 找不到 /u)
+  assert.equal(stateRaw(other), before)
+})
+
+test('JP-31（#233 minor）：缺漏週對到的集數不在前後集之間就不插隊補寫，總表不動', (t) => {
+  // 上界：W03 那天在 registry 對到 ep63（比本集 ep59 還後面）。
+  let root = jp31Fixture(t)
+  setRegistry(root, (registry) => {
+    registry.episodes.ep63 = { ...registry.episodes.ep55, episode: 63, previous_published_episode: 'ep59' }
+    delete registry.episodes.ep55
+  })
+  let before = stateRaw(root)
+  let child = run(root, '--prepare', '--episode', 'ep59', '--rss-file', writeRss(root, Object.values(JP31_ITEMS)), '--write')
+  assert.equal(child.status, 1, child.stdout)
+  assert.match(child.stderr, /自動結算未成立：課表 W03 對到 ep63，不在 ep53 與 ep59 之間；不插隊補寫，請人工確認/u)
+  assert.doesNotMatch(child.stdout, /AUTO_SETTLED|PREPARED/u)
+  assert.equal(stateRaw(root), before)
+
+  // 下界：W04 那天對到 ep54（不比已補上的 ep55 新）。
+  root = jp31Fixture(t)
+  setRegistry(root, (registry) => {
+    registry.episodes.ep54 = { ...registry.episodes.ep57, episode: 54, previous_published_episode: 'ep53' }
+    registry.episodes.ep57.air_date = '2026-10-14'
+  })
+  before = stateRaw(root)
+  child = run(root, '--prepare', '--episode', 'ep59', '--rss-file', writeRss(root, Object.values(JP31_ITEMS)), '--write')
+  assert.equal(child.status, 1, child.stdout)
+  assert.match(child.stderr, /自動結算未成立：課表 W04 對到 ep54，不在 ep55 與 ep59 之間；不插隊補寫，請人工確認/u)
+  assert.equal(stateRaw(root), before)
+})
+
 test('JP-31 hostile：手寫 auto_settlement 掛在 prepared、時間對不上或觸發集不在後面時 status 全數 fail closed', (t) => {
   const root = jp31Fixture(t)
   assert.equal(run(root, '--prepare', '--episode', 'ep59', '--rss-file', writeRss(root, Object.values(JP31_ITEMS)), '--write').status, 0)
