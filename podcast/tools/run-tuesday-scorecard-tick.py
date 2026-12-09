@@ -148,6 +148,10 @@ def tick(args, *, now=None, env=None, hostname=None, u1=run_u1, notion=run_notio
             # U1 failing does not skip Notion: an earlier round's batch may exist, and a missing
             # batch is still recorded as a failed attempt in feed-status by the JP-65 runner.
             result['u1'] = u1(str(node), out_root)
+            if (result['u1'].get('exit') == 75
+                    and result['u1'].get('error', '').startswith('FINMIND_MAINTENANCE：')):
+                # No fresh batch. Do not ask Notion to publish it or flag it as missing.
+                return {**result, 'status': 'FINMIND_MAINTENANCE', 'ok': True}
         result['notion'] = notion(str(node), out_root / slot['batch_date'], args)
         # A failed U1 on Tuesday is a failed round even when an earlier batch was already written,
         # so systemd shows it (e.g. U1 "既有批次來源漂移" at 18:15 while Notion says ALREADY_DONE).

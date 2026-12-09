@@ -7,6 +7,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
+import { assertFinMindAvailable, childFinMindMaintenance, FINMIND_MAINTENANCE, FINMIND_MAINTENANCE_EXIT, FinMindMaintenanceError } from './lib/finmind-maintenance.mjs'
 import { addCalendarDays, cardDateLabel, podcastDir, playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -16,7 +17,7 @@ export const scorecardCodeFiles = [
   'run-weekly-scorecard.mjs', 'collect-weekly-scorecard.mjs', 'verify-weekly-scorecard.mjs', 'gen-weekly-scorecard.mjs', 'episode-types.json',
   'lib/workspace-roots.mjs', 'lib/episode-contract.mjs', 'lib/scorecard-render.mjs', 'lib/correction-display-decisions.mjs',
   'lib/episode-artifacts.mjs', 'lib/disclosure-ledger.mjs', 'lib/scorecard-sources.mjs', 'lib/card-font-paths.mjs',
-  'lib/weekly-scorecard-dividend.mjs', 'lib/official-capital-events.mjs',
+  'lib/weekly-scorecard-dividend.mjs', 'lib/official-capital-events.mjs', 'lib/finmind-maintenance.mjs',
 ]
 
 function regular(file) {
@@ -46,6 +47,7 @@ function atomicJson(file, value) {
 
 const escapeHtml = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 function failureStatus(error) {
+  if (error instanceof FinMindMaintenanceError) return FINMIND_MAINTENANCE
   return error.message.startsWith('BUSY：') ? 'BUSY' : error.code === 'REVIEW_REQUIRED_SOURCE_CHANGED' ? error.code : 'BLOCKED'
 }
 function needsReview(message) {
@@ -59,7 +61,8 @@ function writeCardPreview(root, receipt = null, attempt = null) {
     if (fs.existsSync(previous)) receipt = JSON.parse(regular(previous))
   }
   const status = attempt?.status ?? 'CARD_READY'
-  const message = status === 'CARD_READY' ? '本輪圖卡已備妥，待社群上架。' : status === 'REVIEW_REQUIRED_SOURCE_CHANGED'
+  const message = status === FINMIND_MAINTENANCE ? 'FinMind 維護中，沒有新資料。最近一次交付保留在下方。'
+    : status === 'CARD_READY' ? '本輪圖卡已備妥，待社群上架。' : status === 'REVIEW_REQUIRED_SOURCE_CHANGED'
     ? '資料或程式已更新，現有圖卡保留待複核。' : '本輪尚未完成，最近一次交付保留在下方。'
   let card = '<p>目前還沒有已驗收的圖卡。</p>'
   if (receipt && /^ep[1-9]\d*$/u.test(receipt.episode)) {
@@ -152,10 +155,18 @@ export async function inspectJpeg(file) {
   } finally { await browser.close() }
 }
 
-function executeDefault(root, script, args) {
-  const result = execFileSync(process.execPath, [path.join(root, 'tools', script), ...args], {
-    cwd: root, encoding: 'utf8', timeout: 240_000, maxBuffer: 4 * 1024 * 1024,
-  })
+export function executeScorecardTool(root, script, args) {
+  try {
+    return execFileSync(process.execPath, [path.join(root, 'tools', script), ...args], {
+      cwd: root, encoding: 'utf8', timeout: 240_000, maxBuffer: 4 * 1024 * 1024,
+    })
+  } catch (error) {
+    if (script === 'collect-weekly-scorecard.mjs' && childFinMindMaintenance(error.status, error.stderr)) throw new FinMindMaintenanceError()
+    throw error
+  }
+}
+function executeDefault(...args) {
+  const result = executeScorecardTool(...args)
   if (result) process.stdout.write(result)
 }
 
@@ -241,6 +252,7 @@ export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto
         if (fs.existsSync(path.join(epDir, 'cowork', 'brief.research.json')) || fs.existsSync(path.join(epDir, 'cowork', 'staged'))) {
           throw new Error('Cowork 已收到原料而對帳單缺件，禁止在消費中新增或換掉 raw')
         }
+        assertFinMindAvailable(now)
         await execute(root, 'collect-weekly-scorecard.mjs', ['--episode', ep, '--week-start', weekStart, '--end', end, '--out-dir', scratch])
         exactWindow(scratch)
       }
@@ -341,5 +353,13 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((error) => { console.error(`WEEKLY_SCORECARD_${failureStatus(error)} ${error.message}`); process.exitCode = 1 })
+  main().catch((error) => {
+    if (error instanceof FinMindMaintenanceError) {
+      console.error(error.message)
+      process.exitCode = FINMIND_MAINTENANCE_EXIT
+    } else {
+      console.error(`WEEKLY_SCORECARD_${failureStatus(error)} ${error.message}`)
+      process.exitCode = 1
+    }
+  })
 }

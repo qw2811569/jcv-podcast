@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { childFinMindMaintenance, FINMIND_MAINTENANCE } from './lib/finmind-maintenance.mjs'
 // 週五晚間補齊 release 原料；不進錄音 lane、不重抓已凍結的研究 brief。
 import fs from 'node:fs'
 import path from 'node:path'
@@ -103,6 +104,8 @@ export function runRelease({ root = ROOT, now = new Date(), runner = spawnSync,
   // run-slot deliberately returns 3 for REVIEW_REQUIRED: the data lane ran,
   // but editorial/card review still remains. This is not a source failure.
   const actual = runner(process.execPath, base, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+  if (childFinMindMaintenance(actual.status, actual.stderr)) return { ...plan, status: FINMIND_MAINTENANCE,
+    phase: 'release', exit_code: actual.status, output: actual.stdout ?? '', reason: actual.stderr }
   return { ...plan, status: actual.error || actual.status !== 3 ? 'BLOCKED' : 'RELEASE_RAN',
     phase: 'release', exit_code: actual.status ?? 1,
     output: actual.stdout ?? '', error: actual.error?.message ?? actual.stderr ?? '' }

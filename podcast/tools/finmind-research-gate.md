@@ -66,6 +66,8 @@ activation 記錄 `consensus.md:R13:B_trial`，expiry 必須在操作當下之�
 
 拒絕：`{"version":1,"ok":false,"code":"RESEARCH_FINMIND_BLOCKED","reason":"..."}`，exit **42**，一律不自動 retry。輸入格式、init 或指令錯誤：`code=GATE_INPUT_OR_STATE_INVALID`，exit **43**，同樣不自動 retry。reason 是給操作者看的診斷，不是 caller 用來放行的 permit。`status` 回 state／activation／expiry／cap／approval／rollingDebits／unknown；`export` 回 records。記帳使用 run／attempt／descriptor digest，URL 僅記固定 endpoint ID；dataset 只輸出內建已知名稱，其餘標 UNRECOGNIZED 並留 descriptor digest。
 
+每週日台北時間 00:00 起至 07:00 前，FinMind 維護中。研究工具先讀既有 cache／pin；需要連線時才查維護窗。錄音日拒收仍優先。每次請求或重試都過共用閘；連線就緒後，仍要在交付 HTTP 前重查時窗、到期與批准。維護拒絕帶 `reasonCode=FINMIND_MAINTENANCE`，不自動補跑。若 debit 已落盤，但程式確知還沒把 HTTP 交給連線，帳本附加 `not_sent`，保留原拒絕原因及已用過的嘗試識別碼，不計額度、不暫停。交付後結果不明，仍記 `unknown` 並暫停。
+
 Python 以 `subprocess.run([node, gate, 'send'], input=json.dumps(payload), text=True, capture_output=True, timeout=95)` 呼叫；先驗 returncode 與 ok，再 base64 decode。P3 的 `research_urlopen()` 已提供這層相容 adapter。Node 可用 `gateCommand('send', payload)` 或 `researchFetchFor(import.meta.url)`；既有 researchFetch／research_urlopen／日期 assert API 仍存在，日期 assert 單獨不構成發送許可。FinMind 的舊 fetchImpl 注入點由 gate 內建 transport 取代；非 FinMind 仍沿原 fetchImpl。
 
 ## 測試 override

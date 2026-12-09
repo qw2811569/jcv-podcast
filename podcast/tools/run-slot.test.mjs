@@ -18,6 +18,7 @@ import {
 } from './run-slot.mjs'
 import { nextSteps } from './lib/slot-steps.mjs'
 import { sha256File } from './lib/production-receipt.mjs'
+import { verifyProductionReceipt } from './check-production-receipt.mjs'
 
 const FAKE_TOOL_SOURCE = String.raw`#!/usr/bin/env node
 import fs from 'node:fs'
@@ -2137,6 +2138,31 @@ test('Friday preflight FAIL 不得跑 second/checker 或寫 history/ledger，且
   assert.equal(fs.existsSync(path.join(podcastDir, 'ledger-write.log')), false)
   const spawned = fs.readFileSync(path.join(podcastDir, 'spawn.log'), 'utf8')
   assert.doesNotMatch(spawned, /check-biaotai-scan-capability|check-ma20-coverage/)
+})
+
+test('R1 M2: run-slot writes a release maintenance receipt that only the ready recording lane can use', (t) => {
+  const { podcastDir } = makeFakeFridayPodcast(t)
+  fs.copyFileSync(path.join(import.meta.dirname, 'run-slot.mjs'), path.join(podcastDir, 'tools/run-slot.mjs'))
+  fs.writeFileSync(path.join(podcastDir, 'tools/preflight-new-call.mjs'),
+    'console.error("FINMIND_MAINTENANCE：FinMind 維護中");process.exitCode=75;')
+  const RealDate = Date
+  const clock = '2026-08-14T10:00:00Z'
+  globalThis.Date = class extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [clock])) }
+    static now() { return RealDate.parse(clock) }
+  }
+  let result
+  try {
+    result = runSlotShell({ podcastDir, episodeArg: 'ep46', week: '2026-08-10',
+      baseline: '2026-08-07', end: '2026-08-14', stdout: quietStream, stderr: quietStream })
+  } finally { globalThis.Date = RealDate }
+  assert.equal(result.status, 'FINMIND_MAINTENANCE')
+  assert.equal(result.recording_data_status, 'READY')
+  const args = { podcastDir, episodeArg: 'ep46' }
+  assert.throws(() => verifyProductionReceipt(args), /disposition.*REVIEW_REQUIRED/u)
+  const { receipt } = verifyProductionReceipt({ ...args, lane: 'recording' })
+  assert.equal(receipt.release_data_status, 'FINMIND_MAINTENANCE')
+  assert.deepEqual(receipt.failures.map(f => [f.lane, f.reason, f.exitCode]), [['release', 'FINMIND_MAINTENANCE', 75]])
 })
 
 test('final scanner 留下 PASS scan 後 nonzero，resume 驗 frozen first-pass 後只重跑 final', (t) => {

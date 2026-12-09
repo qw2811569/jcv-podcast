@@ -2,17 +2,17 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import http from 'node:http'
-import https from 'node:https'
 import crypto from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { assertResearchFinMindAllowed, ResearchFinMindBlockedError } from './finmind-research-calendar.mjs'
+import { FINMIND_MAINTENANCE, inFinMindMaintenance, requestFinMindOnce } from './finmind-maintenance.mjs'
 
 export const APPROVAL = 'consensus.md:R13:B_trial'
 // Each owner ruling extends the trial once; a later extension needs a new reviewed ruling here.
 export const RENEW_APPROVALS = new Set(['consensus.md:R18'])
 const HOUR = 3600000
 const SEVEN_DAYS = 7 * 24 * HOUR
+const NOT_SENT_REASONS = new Set([FINMIND_MAINTENANCE, 'BEFORE_HTTP_HANDOFF'])
 const DATASETS = new Set(['TaiwanStockPrice', 'TaiwanStockPriceAdj', 'TaiwanStockPER', 'TaiwanStockMonthRevenue',
   'TaiwanStockBalanceSheet', 'TaiwanStockFinancialStatements', 'TaiwanStockCashFlowsStatement', 'TaiwanStockShareholding',
   'TaiwanStockInstitutionalInvestorsBuySell', 'TaiwanStockMarginPurchaseShortSale', 'TaiwanStockHoldingSharesPer',
@@ -100,9 +100,11 @@ function readLedger(c, p) {
       requireThat(/^[a-f0-9]{64}$/.test(r.attempt) && !state.attempts.has(r.attempt) &&
         c.entries.some(e => e.entry === r.entry && e.sourceSha256 === r.sourceSha256), 'DEBIT_CORRUPT')
       state.attempts.set(r.attempt, { ...r, result: null })
-    } else if (r.type === 'result' || r.type === 'unknown') {
+    } else if (r.type === 'result' || r.type === 'unknown' || r.type === 'not_sent') {
       const a = state.attempts.get(r.attempt)
-      requireThat(a && !a.result && (r.type === 'unknown' || Number.isInteger(r.httpStatus)), 'RESULT_CORRUPT')
+      requireThat(a && !a.result && (r.type === 'unknown' || (r.type === 'not_sent'
+        ? NOT_SENT_REASONS.has(r.reason) && !r.pause
+        : Number.isInteger(r.httpStatus))), 'RESULT_CORRUPT')
       a.result = r.type
       if (r.type === 'unknown' || r.pause) state.paused = true
     } else if (r.type === 'pause') state.paused = true
@@ -205,7 +207,8 @@ export async function gateCommand(command, input = {}, options = {}) {
       unknown: [...final.state.attempts.values()].filter(a => a.result === 'unknown').length }
   })
 }
-const recent = (a, time) => a.at > time.at - HOUR || (a.boot === time.boot && time.monotonic - a.monotonic < HOUR)
+const recent = (a, time) => a.result !== 'not_sent' &&
+  (a.at > time.at - HOUR || (a.boot === time.boot && time.monotonic - a.monotonic < HOUR))
 function checkPolicy(c, log, time) {
   const s = log.state
   requireThat(s.active && time.at >= s.active.at && time.at < s.active.expiry, 'ACTIVATION_EXPIRED_OR_MISSING')
@@ -236,51 +239,52 @@ async function sendLocked(c, p, log, input, signal) {
   const descriptor = input.descriptor || JSON.stringify(Object.fromEntries(['dataset', 'data_id', 'start_date', 'end_date'].map(key => [key, url.searchParams.get(key)])))
   append(p, log, { type: 'debit', attempt, run: hash(runId), entry, sourceSha256, retry,
     endpoint: 'FinMind.v4.data', dataset: DATASETS.has(dataset) ? dataset : 'UNRECOGNIZED', descriptorDigest: hash(String(descriptor)) }, time)
+  let handedOff = false
   try {
-    // Recheck date/registry/expiry after durable debit, immediately before send.
-    // The cap already includes this debit; do not run cap check twice.
     time = nowChecked(log.state)
     requireThat(time.at < log.state.active.expiry, 'ACTIVATION_EXPIRED_OR_MISSING')
     assertResearchFinMindAllowed(new Date(time.at))
     requireThat(digest(readConfig(path.dirname(p.config))) === digest(c), 'CONFIG_DRIFT')
     requireThat(!signal?.aborted, 'CALLER_ABORTED')
     requireThat(hash(fs.readFileSync(approved.sourcePath)) === sourceSha256, 'APPROVED_SOURCE_DRIFT')
-    time = nowChecked(log.state)
-    requireThat(time.at < log.state.active.expiry, 'ACTIVATION_EXPIRED_OR_MISSING')
-    assertResearchFinMindAllowed(new Date(time.at))
     const destination = c.testReceiver ? new URL(url.pathname + url.search, c.testReceiver) : url
-    const result = await requestOnce(destination, input, Math.min(c.httpTimeoutMs, input.timeoutMs ?? c.httpTimeoutMs), signal)
+    const { status, headers, body } = await requestFinMindOnce(destination, {
+      method: input.method, headers: input.headers, signal,
+      body: input.bodyBase64 ? Buffer.from(input.bodyBase64, 'base64') : undefined,
+      timeoutMs: Math.min(c.httpTimeoutMs, input.timeoutMs ?? c.httpTimeoutMs),
+      beforeSend: () => {
+        requireThat(digest(readConfig(path.dirname(p.config))) === digest(c), 'CONFIG_DRIFT')
+        requireThat(hash(fs.readFileSync(approved.sourcePath)) === sourceSha256, 'APPROVED_SOURCE_DRIFT')
+        time = nowChecked(log.state)
+        requireThat(time.at < log.state.active.expiry, 'ACTIVATION_EXPIRED_OR_MISSING')
+        assertResearchFinMindAllowed(new Date(time.at))
+        // No intervening I/O after the last sample on the allowed path.
+        const clock = new Date()
+        requireThat(+clock < log.state.active.expiry, 'ACTIVATION_EXPIRED_OR_MISSING')
+        if (inFinMindMaintenance(clock)) assertResearchFinMindAllowed(clock)
+        requireThat(!signal?.aborted, 'CALLER_ABORTED')
+        handedOff = true
+      },
+    })
     time = nowChecked(log.state)
     let providerStatus
-    try { providerStatus = JSON.parse(Buffer.from(result.bodyBase64, 'base64').toString('utf8')).status } catch { /* HTTP status still classified */ }
-    const pause = [402, 429].includes(result.status) || [402, 429].includes(Number(providerStatus))
-    append(p, log, { type: 'result', attempt, httpStatus: result.status, pause }, time)
+    try { providerStatus = JSON.parse(body.toString('utf8')).status } catch { /* HTTP status still classified */ }
+    const pause = [402, 429].includes(status) || [402, 429].includes(Number(providerStatus))
+    append(p, log, { type: 'result', attempt, httpStatus: status, pause }, time)
     if (pause) deny('DURABLE_PAUSE')
-    if (result.status >= 300 && result.status < 400) deny('REDIRECT_FORBIDDEN')
-    return { ok: true, ...result }
+    if (status >= 300 && status < 400) deny('REDIRECT_FORBIDDEN')
+    return { ok: true, status, headers, bodyBase64: body.toString('base64') }
   } catch (error) {
     // A committed result (including 402) needs no second attempt outcome.
-    if (!log.rows.some(r => r.attempt === attempt && r.type === 'result')) {
+    if (!handedOff) {
+      // The transport never called end(). Keep the spent identity and the
+      // original refusal, but do not charge or pause for a proven non-send.
+      const reason = inFinMindMaintenance() ? FINMIND_MAINTENANCE : 'BEFORE_HTTP_HANDOFF'
+      append(p, log, { type: 'not_sent', attempt, reason }, nowChecked(log.state))
+    } else if (!log.rows.some(r => r.attempt === attempt && r.type === 'result')) {
       append(p, log, { type: 'unknown', attempt, reason: 'SEND_OUTCOME_UNTRUSTED', pause: true }, nowChecked(log.state))
     }
     if (error instanceof ResearchFinMindBlockedError) throw error
-    deny('UNKNOWN_OUTCOME_PAUSED')
+    deny(handedOff ? 'UNKNOWN_OUTCOME_PAUSED' : 'BEFORE_HTTP_HANDOFF')
   }
-}
-function requestOnce(url, input, timeoutMs, signal) {
-  return new Promise((resolve, reject) => {
-    let req, timer
-    const fail = () => { clearTimeout(timer); reject(new Error('HTTP_UNKNOWN')); req?.destroy() }
-    try {
-      req = (url.protocol === 'https:' ? https : http).request(url, { method: input.method || 'GET', headers: input.headers || {}, agent: false, signal }, response => {
-        const chunks = []; let size = 0
-        response.on('data', chunk => { size += chunk.length; if (size > 32 * 1024 * 1024) fail(); else chunks.push(chunk) })
-        response.on('error', fail); response.on('aborted', fail)
-        response.on('end', () => { clearTimeout(timer); resolve({ status: response.statusCode, headers: response.headers, bodyBase64: Buffer.concat(chunks).toString('base64') }) })
-      })
-      timer = setTimeout(fail, timeoutMs)
-      req.on('error', fail)
-      req.end(input.bodyBase64 ? Buffer.from(input.bodyBase64, 'base64') : undefined)
-    } catch { fail() }
-  })
 }

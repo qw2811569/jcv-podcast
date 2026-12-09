@@ -2,10 +2,10 @@
 // U1 只產可投遞資料；不讀 brief、不出圖、不碰既有 CARD_READY 或投遞狀態。
 import fs from 'node:fs'
 import path from 'node:path'
-import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { acquireScorecardLock, resolveWindow, scorecardCodeFiles } from './run-weekly-scorecard.mjs'
+import { acquireScorecardLock, executeScorecardTool, resolveWindow, scorecardCodeFiles } from './run-weekly-scorecard.mjs'
+import { assertFinMindAvailable, FinMindMaintenanceError, FINMIND_MAINTENANCE_EXIT } from './lib/finmind-maintenance.mjs'
 import { parseValueArgs, podcastDir } from './lib/episode-artifacts.mjs'
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
 import { assertDisclosureEvidence, parseDisclosureLedger, resolveMarkers } from './lib/disclosure-ledger.mjs'
@@ -155,14 +155,8 @@ export function tuesdayCsv(data) {
   return `${[headers, ...rows].map(row => row.map(csvCell).join(',')).join('\n')}\n`
 }
 
-function executeDefault(root, script, args) {
-  return execFileSync(process.execPath, [path.join(root, 'tools', script), ...args], {
-    cwd: root, encoding: 'utf8', timeout: 240_000, maxBuffer: 4 * 1024 * 1024,
-  })
-}
-
 export async function prepareTuesdayScorecard({ root = podcastDir, workspaceRoot = resolveWorkspaceRoot(root), outDir,
-  episodeArg = 'auto', now = () => new Date(), execute = executeDefault } = {}) {
+  episodeArg = 'auto', now = () => new Date(), execute = executeScorecardTool } = {}) {
   if (!outDir || !path.isAbsolute(outDir)) throw new Error('--out-dir 必須明給絕對路徑')
   root = path.resolve(root)
   outDir = path.resolve(outDir)
@@ -203,6 +197,7 @@ export async function prepareTuesdayScorecard({ root = podcastDir, workspaceRoot
       return { ...receipt, directory: batch, disposition: 'EXISTING_VERIFIED' }
     }
     stage = fs.mkdtempSync(path.join(outDir, `.pending-${end}-`))
+    assertFinMindAvailable(now())
     await execute(root, 'collect-weekly-scorecard.mjs', ['--episode', contract.episodeArg, '--week-start', weekStart, '--end', end, '--out-dir', stage])
     assertInputs(inputs)
     const data = json(path.join(stage, names[0]))
@@ -249,6 +244,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(JSON.stringify(await prepareTuesdayScorecard({ episodeArg: cli.episode ?? 'auto', outDir: cli['out-dir'] }), null, 2))
   } catch (error) {
     console.error(error.message)
-    process.exitCode = 1
+    process.exitCode = error instanceof FinMindMaintenanceError ? FINMIND_MAINTENANCE_EXIT : 1
   }
 }
