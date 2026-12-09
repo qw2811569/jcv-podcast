@@ -434,6 +434,7 @@
     "tools/lib/feed-status.py",
     "tools/lib/feed-status.test.py",
     "tools/lib/finalization-gap.mjs",
+    "tools/lib/finmind-maintenance.mjs",
     "tools/lib/finmind-research-gate.mjs",
     "tools/lib/finmind-research-guard.mjs",
     "tools/lib/forecast-role-rendered-text.mjs",

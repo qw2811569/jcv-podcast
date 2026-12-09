@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { resolveWorkspaceRoot, resolveEnvFile } from './lib/workspace-roots.mjs'
+import { assertFinMindAvailable, fetchFinMindOnce, FinMindMaintenanceError, FINMIND_MAINTENANCE_EXIT } from './lib/finmind-maintenance.mjs'
 // 每週對帳單資料管線
 // - 只用 --episode 決定集目錄與 payload identity
 // - 週起點接前一份已釘住 scorecard artifact 的截止日；期末取兩市最新共同官方收盤，
@@ -280,7 +281,7 @@ async function finmind(dataset, code, startDate, endDate, token) {
     start_date: startDate,
     end_date: endDate,
   })
-  const response = await fetch(`https://api.finmindtrade.com/api/v4/data?${params}`, {
+  const response = await fetchFinMindOnce(`https://api.finmindtrade.com/api/v4/data?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
   const body = await response.json()
@@ -288,6 +289,12 @@ async function finmind(dataset, code, startDate, endDate, token) {
     throw new Error(`FinMind ${dataset} ${code} 查詢失敗：HTTP ${response.status} / ${body.msg ?? 'unknown'}`)
   }
   return body.data
+}
+
+function checkFinMindMaintenance(error) {
+  if (!(error instanceof FinMindMaintenanceError)) throw error
+  console.error(error.message)
+  process.exit(FINMIND_MAINTENANCE_EXIT)
 }
 
 // 官方原件要**原文**進封存，所以走 text() 再自己 parse；用 response.json() 會把 bytes 丟掉，
@@ -314,21 +321,43 @@ const OFFICIAL_TIMEOUT_MS = 300_000
 // 之所以還沒調，是因為調它需要失敗率的分布資料，不是再換一個沒量過的數字。
 const OFFICIAL_ATTEMPTS = 3
 const OFFICIAL_BACKOFF_MS = [1_000, 3_000]
+const OFFICIAL_REDIRECT_LIMIT = 20 // Fetch's default hop limit.
+const OFFICIAL_MARKET_DOMAINS = ['twse.com.tw', 'tpex.org.tw']
 
 // opt-in：只有顯式標記 retriable 的錯誤才重試。寫成 opt-out 的話，
 // 程式錯誤（TypeError、EACCES）也會換來三次真實的官方站重抓。
 async function fetchOfficialOnce(url) {
   let response
-  try {
-    response = await fetch(url, {
-      headers: { 'user-agent': 'Mozilla/5.0' },
-      signal: AbortSignal.timeout(OFFICIAL_TIMEOUT_MS),
-    })
-  } catch (cause) {
-    const error = new Error(`官方抽核連線失敗（${url}）：${cause?.message ?? cause}`)
-    error.retriable = true
-    error.cause = cause
-    throw error
+  let target = new URL(url)
+  const signal = AbortSignal.timeout(OFFICIAL_TIMEOUT_MS)
+  for (let hops = 0; ; hops += 1) {
+    // Check every hop before dispatch. The official source path must never
+    // become a second, unguarded FinMind transport.
+    const host = target.hostname.replace(/\.+$/u, '')
+    if (target.protocol !== 'https:' || target.username || target.password || target.port ||
+        !OFFICIAL_MARKET_DOMAINS.some(domain => host === domain || host.endsWith(`.${domain}`))) {
+      throw new Error(`官方抽核拒絕轉址目的地（${host || '無主機名'}）`)
+    }
+    try {
+      response = await fetch(target, {
+        headers: { 'user-agent': 'Mozilla/5.0' },
+        redirect: 'manual',
+        signal,
+      })
+    } catch (cause) {
+      const error = new Error(`官方抽核連線失敗（${url}）：${cause?.message ?? cause}`)
+      error.retriable = true
+      error.cause = cause
+      throw error
+    }
+    if (![301, 302, 303, 307, 308].includes(response.status)) break
+    const location = response.headers.get('location')
+    if (location === null) break
+    void response.body?.cancel().catch(() => {})
+    // A policy refusal is not a network failure; do not retry it.
+    if (hops >= OFFICIAL_REDIRECT_LIMIT) throw new Error(`官方抽核轉址次數超過上限（${url}）`)
+    try { target = new URL(location, target) }
+    catch { throw new Error(`官方抽核轉址格式無效（${url}）`) }
   }
   if (!response.ok) {
     const error = new Error(`官方抽核 HTTP ${response.status}: ${url}`)
@@ -683,7 +712,6 @@ assertLedgerMatchesPriorCard(disclosureEvents, priorCard)
 const publicDisclosureCorrections = disclosureEvents
   .filter((event) => event.episode === episode.label && String(event.public_correction ?? '').trim())
   .map((event) => ({ event_id: event.event_id, text: event.public_correction }))
-const token = readToken()
 
 const bootstrap = bootstrapWeekStart()
 const expectedWeekStart = bootstrap.weekStart
@@ -726,19 +754,6 @@ const markers = resolveMarkers(disclosureEvents, endDate)
 const expectedFullEnd = addCalendarDays(weekStartDate, 7)
 const windowCompleteness = endDate === expectedFullEnd ? 'full' : 'partial'
 const queryStart = [...universe.map((row) => row.added_date), weekStartDate].sort()[0]
-
-// FinMind 會在同時打開十多條連線時偶發 ECONNRESET。對帳單只有單位數追蹤股，
-// 逐檔抓取的時間成本很低，卻能避免把上游限流誤判成「本週沒有資料」。
-const rawRows = []
-for (const row of universe) {
-  const prices = await finmind('TaiwanStockPrice', row.code, queryStart, endDate, token)
-  const dividends = await finmind('TaiwanStockDividendResult', row.code, queryStart, endDate, token)
-  rawRows.push({
-    row,
-    prices: prices.sort((left, right) => left.date.localeCompare(right.date)),
-    dividends,
-  })
-}
 
 const dividendPolicyDoc = await fetchOfficial('https://openapi.twse.com.tw/v1/opendata/t187ap45_L')
 if (!Array.isArray(dividendPolicyDoc.json) || dividendPolicyDoc.json.length === 0) {
@@ -801,6 +816,24 @@ const officialCapitalEventsByKey = new Map(
 const officialCapitalEventDates = (code, windowStart) => officialCapitalEvents
   .filter((event) => event.code === code && event.event_date > windowStart && event.event_date <= endDate)
   .map((event) => event.event_date)
+
+// The official sources above did not need FinMind; return before loading
+// credentials and publishing any new scorecard if the provider is unavailable.
+try { assertFinMindAvailable() } catch (error) { checkFinMindMaintenance(error) }
+const token = readToken()
+
+// FinMind 會在同時打開十多條連線時偶發 ECONNRESET。對帳單只有單位數追蹤股，
+// 逐檔抓取的時間成本很低，卻能避免把上游限流誤判成「本週沒有資料」。
+const rawRows = []
+for (const row of universe) {
+  const prices = await finmind('TaiwanStockPrice', row.code, queryStart, endDate, token).catch(checkFinMindMaintenance)
+  const dividends = await finmind('TaiwanStockDividendResult', row.code, queryStart, endDate, token).catch(checkFinMindMaintenance)
+  rawRows.push({
+    row,
+    prices: prices.sort((left, right) => left.date.localeCompare(right.date)),
+    dividends,
+  })
+}
 
 const startDates = rawRows.map(({ row, prices }) => {
   const first = prices.find((price) => price.date > row.added_date)

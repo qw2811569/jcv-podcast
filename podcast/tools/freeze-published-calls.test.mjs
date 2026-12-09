@@ -55,6 +55,7 @@ function fixture() {
   linkWorkspaceNodeModules(root)
   fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
+  fs.copyFileSync(path.join(toolsDir, 'lib/finmind-maintenance.mjs'), path.join(root, 'tools/lib/finmind-maintenance.mjs'))
   for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'friday-copy-cleanup-text.mjs', 'disclosure-stock-name.mjs', 'ep62-reselection.mjs', 'ep62-promotion-state.mjs', 'ep62-copy-cleanup.mjs', 'biaotai-seat-policy.mjs', 'q1-sector-confirmation.mjs', 'strategy-governance.mjs', 'workspace-roots.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(root, 'tools/lib', moduleName))
   for (const f of ['freeze-published-calls.mjs', 'preflight-new-call.mjs']) {
     fs.copyFileSync(path.join(toolsDir, f), path.join(root, 'tools', f))
@@ -177,6 +178,7 @@ function publicFixture(t, { zeroCall = false } = {}) {
   for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'friday-copy-cleanup-text.mjs', 'disclosure-stock-name.mjs', 'ep62-reselection.mjs', 'ep62-promotion-state.mjs', 'ep62-copy-cleanup.mjs', 'biaotai-seat-policy.mjs', 'q1-sector-confirmation.mjs', 'strategy-governance.mjs', 'workspace-roots.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(tools, 'lib', moduleName))
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'lib/finalization-gap.mjs'), path.join(tools, 'lib/finalization-gap.mjs'))
+  fs.copyFileSync(path.join(toolsDir, 'lib/finmind-maintenance.mjs'), path.join(tools, 'lib/finmind-maintenance.mjs'))
   fs.copyFileSync(
     path.join(toolsDir, 'lib/biaotai-public-issuance.mjs'),
     path.join(tools, 'lib/biaotai-public-issuance.mjs'),

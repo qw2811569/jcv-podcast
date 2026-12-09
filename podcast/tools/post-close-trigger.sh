@@ -121,6 +121,8 @@ witness = {
     "message": os.environ["PODCAST_WITNESS_MESSAGE"],
     "log_path": os.environ["PODCAST_WITNESS_LOG"],
 }
+if os.environ.get("PODCAST_WITNESS_PARTIAL"):
+    witness["partial"] = json.loads(os.environ["PODCAST_WITNESS_PARTIAL"])
 
 def atomic_write(target, payload):
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -148,10 +150,18 @@ emit_alert() {
   fi
 }
 
+finmind_maintenance_receipt() {
+  [ "$1" -eq 75 ] && tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep '^FINMIND_MAINTENANCE：' >/dev/null
+}
+
 prepare_weekly_scorecard() {
+  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
   "$NODE_BIN" tools/run-weekly-scorecard.mjs --episode "$ACTIVE_EPISODE" --prepare >> "$LOG" 2>&1
   local card_rc=$?
-  if [ "$card_rc" -ne 0 ]; then
+  if finmind_maintenance_receipt "$card_rc"; then
+    echo "$(log_stamp) 每週對帳單暫停：FinMind 維護中；沒有新資料" >> "$LOG"
+    return 0 # This branch is pending; let the independent preclose lane continue.
+  elif [ "$card_rc" -ne 0 ]; then
     emit_alert "每週對帳單需處理：${ACTIVE_EPISODE} exit=${card_rc}；請看 每週對帳單.html 與 .tmp/weekly-scorecard/last-attempt.json"
   else
     echo "$(log_stamp) 每週對帳單完成：${ACTIVE_EPISODE}；固定入口 每週對帳單.html" >> "$LOG"
@@ -187,11 +197,19 @@ prepare_cowork() {
     "$LOG_DIR/cowork-handoff-latest.json" "$ACTIVE_EPISODE" "$prepare_rc" "$check_rc" "$RUN_ID" >> "$LOG" 2>&1
   local receipt_rc=$?
   if [ "$receipt_rc" -ne 0 ]; then
-    emit_alert "Cowork 交接收據寫入失敗：${ACTIVE_EPISODE} exit=${receipt_rc}；原錄音 witness 保留"
+    if [ "${POST_CLOSE_PARTIAL_RESEARCH:-0}" = "1" ]; then
+      emit_alert "Cowork 交接收據寫入失敗：${ACTIVE_EPISODE} exit=${receipt_rc}；本輪是 PARTIAL_RESEARCH_ONLY，錄音／發布未就緒，PARTIAL witness 保留"
+    else
+      emit_alert "Cowork 交接收據寫入失敗：${ACTIVE_EPISODE} exit=${receipt_rc}；原錄音 witness 保留"
+    fi
     return "$receipt_rc"
   fi
   if [ "$prepare_rc" -ne 0 ] || [ "$check_rc" -ne 0 ]; then
-    emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；錄音 READY 保留，請看 cowork-handoff-latest.json"
+    if [ "${POST_CLOSE_PARTIAL_RESEARCH:-0}" = "1" ]; then
+      emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；本輪是 PARTIAL_RESEARCH_ONLY（只交研究），錄音／發布未就緒，請看 cowork-handoff-latest.json"
+    else
+      emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；錄音 READY 保留，請看 cowork-handoff-latest.json"
+    fi
     if [ "$prepare_rc" -ne 0 ]; then return "$prepare_rc"; fi
     return "$check_rc"
   fi
@@ -203,6 +221,13 @@ block_run() {
   local exit_code="$2"
   local message="$3"
   local status="BLOCKED"
+  case "$phase" in
+    weekly-scorecard-collect|recording-producer)
+      if finmind_maintenance_receipt "$exit_code"; then
+        defer_run "$phase" "FINMIND_MAINTENANCE：FinMind 維護中；沒有新資料"
+      fi
+      ;;
+  esac
   if [ "$exit_code" -eq 3 ]; then status="REVIEW_REQUIRED"; fi
   # Only known official-data availability failures from this command are pending.
   # Schema/date/frozen-source checker failures remain BLOCKED, with their original exit.
@@ -467,6 +492,34 @@ wednesday_intake_and_raw() {
     tools/verify-weekly-scorecard.mjs --episode "$ACTIVE_EPISODE" --data-only
 }
 
+# EP78 HA 12/4：研究專用 PARTIAL。recording／release／evaluation 一律不跑；witness 標 PARTIAL_RESEARCH_ONLY，
+# 帶 episode／air_date／run_id／具名 skip／缺段，明示不是 recording／release／publish 就緒；舊 run 的 witness 不動。
+partial_research_handoff() {
+  local skip_code="$1"
+  RECORDING_RC=-1
+  RELEASE_RC=-1
+  EVALUATION_RC=-1
+  local air_date
+  air_date="$("$NODE_BIN" -e 'const r=JSON.parse(require("fs").readFileSync("episode-registry.json","utf8"));process.stdout.write(r.episodes[process.argv[1]].air_date)' "$ACTIVE_EPISODE")" \
+    || block_run "partial-research" 1 "PARTIAL：讀不到 registry air_date"
+  PODCAST_WITNESS_PARTIAL="$(PARTIAL_EP="$ACTIVE_EPISODE" PARTIAL_AIR="$air_date" PARTIAL_RUN="$RUN_ID" PARTIAL_SKIP="$skip_code" /usr/bin/python3 -c '
+import json, os
+print(json.dumps({"schema": "post-close-partial-research/v1", "episode": os.environ["PARTIAL_EP"], "air_date": os.environ["PARTIAL_AIR"],
+  "run_id": os.environ["PARTIAL_RUN"], "skipped": [os.environ["PARTIAL_SKIP"]],
+  "missing_sections": ["上集公開預告母體（previous-window published-calls）：上集開獎、計分、勝率與事件判定未執行", "研究財報輸入（候選財報）：若本輪未成檔，不得引用財報數字"],
+  "recording_ready": False, "release_ready": False, "publish_ready": False}, ensure_ascii=False))')"
+  export PODCAST_WITNESS_PARTIAL
+  write_witness "PARTIAL_RESEARCH_ONLY" "research-only" 0 \
+    "PARTIAL_RESEARCH_ONLY ${skip_code}：reveal／definition-lock／adjudication／recording／release／evaluation 未執行；只交研究，非錄音／發布就緒" 1
+  unset PODCAST_WITNESS_PARTIAL
+  echo "$(log_stamp) PARTIAL_RESEARCH_ONLY ${skip_code}：開始研究交接（recording／release 未跑）" >> "$LOG"
+  POST_CLOSE_PARTIAL_RESEARCH=1
+  prepare_cowork
+  local handoff_rc=$?
+  echo "$(log_stamp) post-close trigger 結束 exit=${handoff_rc}（PARTIAL 研究交接；錄音／發布未就緒）" >> "$LOG"
+  exit "$handoff_rc"
+}
+
 # EP53+ 的完整盤後路徑：原料 -> recording lane -> evaluation -> 寫一次 witness -> 交接。
 # witness 必須寫在 prepare_cowork **之前**、之後不再寫：brief 綁的是 latest.json 的 bytes，
 # 交接後再寫一次就等於讓剛交出去的 SHA 當場失效。
@@ -481,8 +534,23 @@ raw_first_handoff() {
   elif [ "${ACTIVE_EPISODE#ep}" -ge 54 ]; then
     local reveal_mode="--write"
     if [ -e "$PODCAST_DIR/$ACTIVE_EPISODE/definition-lock.json" ]; then reveal_mode="--check"; fi
-    run_or_block "reveal-inputs-prepare" "上集開獎輸入初始化／來源核對失敗" \
-      tools/prepare-reveal-inputs.mjs --episode "$ACTIVE_EPISODE" --source previous-window --price-start "$LASTFRI" "$reveal_mode"
+    # EP78 HA 12/4 20:3x：只有「previous-window 恰好一集」找到 0 份（上集公開預告母體真缺件），且本集尚未有
+    # definition-lock／reveal-adjudication 時，才改走研究專用 PARTIAL：具名 skip 整個 reveal／definition／
+    # adjudication／recording／evaluation，不造空檔、不當 0 筆。其他錯（多份、錯集、來源不符…）照舊硬擋。
+    if [ "$reveal_mode" = "--write" ] && [ ! -e "$PODCAST_DIR/$ACTIVE_EPISODE/reveal-adjudication.json" ]; then
+      local reveal_out reveal_rc
+      reveal_out="$("$NODE_BIN" tools/prepare-reveal-inputs.mjs --episode "$ACTIVE_EPISODE" --source previous-window --price-start "$LASTFRI" "$reveal_mode" 2>&1)"
+      reveal_rc=$?
+      printf '%s\n' "$reveal_out" >> "$LOG"
+      if [ "$reveal_rc" -ne 0 ] && printf '%s' "$reveal_out" | grep -q 'previous-window 必須exact一集，找到 0：'; then
+        partial_research_handoff "REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING"
+      elif [ "$reveal_rc" -ne 0 ]; then
+        block_run "reveal-inputs-prepare" "$reveal_rc" "上集開獎輸入初始化／來源核對失敗"
+      fi
+    else
+      run_or_block "reveal-inputs-prepare" "上集開獎輸入初始化／來源核對失敗" \
+        tools/prepare-reveal-inputs.mjs --episode "$ACTIVE_EPISODE" --source previous-window --price-start "$LASTFRI" "$reveal_mode"
+    fi
     run_or_block "definition-lock-check" "上集計分母體／觀察窗驗證失敗" \
       tools/check-definition-lock.mjs "$ACTIVE_EPISODE"
     if [ ! -e "$PODCAST_DIR/$ACTIVE_EPISODE/reveal-adjudication.json" ]; then
@@ -497,6 +565,7 @@ raw_first_handoff() {
     block_run "recording-dry-run" "$dry_rc" "run-slot recording dry-run 失敗（exit ${dry_rc}）"
   fi
 
+  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
   "$NODE_BIN" tools/run-slot.mjs --episode auto --lane recording --week "$MONDAY" --baseline "$LASTFRI" --end "$TODAY" >> "$LOG" 2>&1
   RECORDING_RC=$?
   # recording lane 仍然要真的跑過：`check-post-close-witness.mjs` 只收 0 或 3，
@@ -958,6 +1027,7 @@ if [ "$DRY" -ne 0 ]; then
   block_run "recording-dry-run" "$DRY" "run-slot recording dry-run 失敗（exit ${DRY}）"
 fi
 
+COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
 "$NODE_BIN" tools/run-slot.mjs --episode auto --lane recording --week "$MONDAY" --baseline "$LASTFRI" --end "$TODAY" >> "$LOG" 2>&1
 RECORDING_RC=$?
 

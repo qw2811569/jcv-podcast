@@ -2020,6 +2020,23 @@ test('resume timestamp 不授權跳過 current 驗證：schema-valid 未來、�
   assert.match(checkCoworkBrief(resumeOptions(fixture)).errors.join('\n'), /recording_resume 與 current/u)
 })
 
+test('R1 M2: release maintenance can resume verified recording but not raw-first or all', (t) => {
+  const fixture = makeResumeFixture(t)
+  rewriteFixtureJson(fixture, 'ep52/production-run-receipt.json', (v) => {
+    v.requested_lane = 'all'
+    v.disposition = v.release_data_status = 'FINMIND_MAINTENANCE'
+    v.failures = [{ step: 'scan-biaotai', lane: 'release', gate: 'scan-biaotai', command: 'preflight-new-call.mjs',
+      exitCode: 75, error: null, reason: 'FINMIND_MAINTENANCE' }]
+  })
+  assert.equal(run(fixture).status, 1, 'ordinary raw-first must still reject the old witness')
+  const resumed = run(fixture, 'research', ['--resume-recording'])
+  assert.equal(resumed.status, 0, resumed.stderr)
+  assert.equal(readBrief(fixture, 'research').recording_resume.release_data_status, 'FINMIND_MAINTENANCE')
+  assert.equal(runCheckThroughBuilder(fixture).status, 0)
+  rewriteFixtureJson(fixture, 'ep52/production-run-receipt.json', v => { v.failures[0].lane = 'recording' })
+  assert.notEqual(run(fixture, 'research', ['--resume-recording']).status, 0)
+})
+
 // ── selection validation 接線 ───────────────────────────────────────────────
 // 這批測的是「本檔怎麼綁 report」，不是 root 的重播計算。verifier 是注入的假實作：
 // 它只負責回傳 { report, sourceRefs }，好讓必要性、去重、SHA drift、report 身分
@@ -4234,7 +4251,7 @@ import { marketPackCheckReceiptFields, marketPackReceiptValidation } from './col
 import { flowEstimateRecheckLines } from './lib/editorial-intake.mjs'
 import { formalReaderCollect, realWarningAudit, buildPack as jp104BuildPack, loadParts as jp104LoadParts } from './testlib/jp104-twse-flow-fixture.mjs'
 
-const JP104_GUARDRAIL = /^JP-104 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE：2026-11-23 twse dealer_proprietary\.sell 法人金額採 TWSE BFI82U 13948846743 元；.*兩者相差 148126576 元，超過容忍 140969733 元。.*差異原因未經證實/u
+const JP104_GUARDRAIL = /^JP-104 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE：2026-11-23 twse dealer_proprietary\.sell 法人金額採 TWSE BFI82U 13948846743 元；.*兩者相差 148126576 元，超過容忍 140969733 元。兩源算術相容，但差異原因未經證實/u
 
 test('JP-104 週五：真 postclose 警示 receipt → 真 builder 綁 audit → checkCoworkBrief → Drive 以 SHA 收件', t => {
   const f = methodFriFixture(t, 55), root = f.root, ep = f.episodeArg

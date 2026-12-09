@@ -127,3 +127,30 @@ test('negative：CLI episode 必須等於 registry active_episode', (t) => {
   assert.equal(child.status, 1)
   assert.match(child.stderr, /POST_CLOSE_WITNESS_BLOCKED 只允許 active_episode：requested=ep52 active=ep51/u)
 })
+
+// EP78 HA 12/4：研究專用 PARTIAL witness（測試資料）
+import { validatePostCloseWitnessValue as validatePartialCase } from './check-post-close-witness.mjs'
+test('EP78 PARTIAL_RESEARCH_ONLY：只在 allowPartialResearch 時接受；不得宣稱就緒、run_id／日期須同輪', () => {
+  const base = {
+    schema_version: 'post-close-operational-witness/v1', run_id: '20261204T121547Z-1', started_at: '2026-12-04T12:15:47Z', updated_at: '2026-12-04T12:20:00Z',
+    status: 'PARTIAL_RESEARCH_ONLY', phase: 'research-only', exit_code: 0, episode: 'auto', node_path: '/n', node_version: 'v24',
+    recording_lane_exit_code: -1, release_lane_exit_code: -1, strategy_evaluation_exit_code: -1, message: 'm', log_path: '/l',
+    partial: { schema: 'post-close-partial-research/v1', episode: 'ep78', air_date: '2026-12-04', run_id: '20261204T121547Z-1',
+      skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'], missing_sections: ['上集公開預告母體'], recording_ready: false, release_ready: false, publish_ready: false },
+  }
+  const opts = { airDate: '2026-12-04', episode: 'ep78' }
+  assert.throws(() => validatePartialCase(base, opts), /只供研究交接/)
+  assert.equal(validatePartialCase(base, { ...opts, allowPartialResearch: true }).status, 'PARTIAL_RESEARCH_ONLY')
+  for (const mutate of [
+    (w) => { w.partial.recording_ready = true },
+    (w) => { w.partial.run_id = 'other' },
+    (w) => { w.partial.air_date = '2026-12-03' },
+    (w) => { w.recording_lane_exit_code = 0 },
+    (w) => { w.partial.skipped = ['ANYTHING'] },
+    (w) => { w.partial.missing_sections = [] },
+    (w) => { w.phase = 'complete' },
+  ]) {
+    const w = structuredClone(base); mutate(w)
+    assert.throws(() => validatePartialCase(w, { ...opts, allowPartialResearch: true }))
+  }
+})

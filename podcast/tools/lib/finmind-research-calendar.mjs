@@ -1,6 +1,7 @@
 // B2: research only. Production collectors do not import this transport.
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { FINMIND_MAINTENANCE, FinMindMaintenanceError, inFinMindMaintenance } from './finmind-maintenance.mjs'
 
 export const RECORDING_WEEKDAYS = Object.freeze(['Wed', 'Fri'])
 const registryFile = fileURLToPath(new URL('../../episode-registry.json', import.meta.url))
@@ -13,6 +14,12 @@ export class ResearchFinMindBlockedError extends Error {
     this.code = 'RESEARCH_FINMIND_BLOCKED'
     this.noRetry = true
     this.retryable = false
+  }
+}
+export class ResearchFinMindMaintenanceError extends ResearchFinMindBlockedError {
+  constructor() {
+    super(new FinMindMaintenanceError().message)
+    this.reasonCode = FINMIND_MAINTENANCE
   }
 }
 export function isFinMindUrl(input) {
@@ -50,4 +57,5 @@ export function assertResearchFinMindAllowed(now = new Date()) {
   if (RECORDING_WEEKDAYS.includes(parts.weekday) || dates.includes(date)) {
     throw new ResearchFinMindBlockedError(`錄音日 ${date}(${parts.weekday}) Asia/Taipei 00:00–24:00`)
   }
+  if (inFinMindMaintenance(now)) throw new ResearchFinMindMaintenanceError()
 }

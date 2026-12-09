@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""台股資料抓取（FinMind 免 token 版＋證交所／櫃買中心／集保 open data），每份資料都附來源紀錄。
+"""台股資料抓取（FinMind 共用閘與證交所／櫃買中心／集保 open data），每份資料都附來源紀錄。
 
 用法：
   python3 tw_data.py snapshot 3711 --start 2023-01-01 --asof 2026-10-30 --out data/
@@ -17,7 +17,7 @@ company_basic（交易所基本資料，含已發行股數），以及 manifest.
   - 外資持股比例含策略性股東，跟盤面買賣超對不上時只做對帳說明，不硬湊。
   - 集保分級歷史（每週）FinMind 免費版拿不到；open data 只有最新一週。要看趨勢得另查集保網站，查不到就標「查不到」。
   - 證交所 openapi 的日期是民國年（1151030＝2026-10-30）。
-環境變數 FINMIND_TOKEN 有設就帶上（額度較高）；沒設也能用，但每小時有次數上限。
+FinMind 只經 P3 共用閘，需有核准入口與可用額度；不直連。不隨包提供憑證。
 """
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
+from market_transport import finmind_opener, is_finmind, open_official
 
 FINMIND = "https://api.finmindtrade.com/api/v4/data"
 UA = {"User-Agent": "Mozilla/5.0 (research-report-skill)"}
@@ -55,14 +56,20 @@ def _now():
 
 def _get(url, timeout=40, retries=2):
     last = None
+    finmind_source = is_finmind(url)
     for k in range(retries + 1):
         try:
             req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            opener = finmind_opener() if finmind_source else open_official
+            with opener(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001
+            if getattr(e, "no_retry", False):
+                raise
             last = e
             time.sleep(1.5 * (k + 1))
+    if finmind_source:
+        raise RuntimeError(f"FinMind 抓取失敗：{type(last).__name__}") from None
     raise RuntimeError(f"抓取失敗 {url}：{last}")
 
 
@@ -197,6 +204,12 @@ def snapshot(code, start, asof, out):
         except Exception as e:  # noqa: BLE001
             fails.append(f"{name}: {e}")
             print(f"  ✗ {name:16s} {e}")
+            if getattr(e, "no_retry", False):
+                manifest["_finmind"] = {
+                    "status": "FINMIND_MAINTENANCE" if "FINMIND_MAINTENANCE" in str(e) else "BLOCKED",
+                    "reason": str(e),
+                }
+                break
         time.sleep(0.4)
     try:
         cb = company_basic(code)
@@ -242,7 +255,13 @@ def main():
     if a.cmd == "snapshot":
         return snapshot(a.code, a.start, a.asof, a.out)
     if a.cmd == "fetch":
-        rows, meta = finmind(a.dataset, a.code, a.start, a.end)
+        try:
+            rows, meta = finmind(a.dataset, a.code, a.start, a.end)
+        except Exception as error:
+            if not getattr(error, "no_retry", False):
+                raise
+            print(error, file=sys.stderr)
+            return 3
         d = Path(a.out) / (a.code or "_all")
         d.mkdir(parents=True, exist_ok=True)
         m = {}

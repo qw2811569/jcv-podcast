@@ -468,6 +468,9 @@ const crosscheckOf = (r) => {
   } else {
     out.flow_vwap_legs = flowCross.vwap_legs
     out.flow_cross_method = flowCross.method ?? 'legacy_normalized_fixture'
+    // EP78 B3：保留 witness 原始 method（缺就是 undefined），供正式來源判定，不讓預設值把正式 witness 偽裝成 legacy。
+    out.flow_cross_raw_method = flowCross.method
+    out.flow_cross_has_selector = flowEv.selector !== undefined && flowEv.selector !== null
     out.flow_cross_coverage = flowCross.coverage ?? null
   }
   out.flow_cross = {
@@ -611,6 +614,19 @@ for (const [i, r] of rows.entries()) {
   // r.crosscheck——原本的寫法等於「合規的真 collector 產出永遠跳過交叉驗」，
   // 60 日校準完全沒被使用（Codex R31 §E3）。
   const x = crosscheckOf(r)
+  // EP78 B3：TWSE witness 帶正式標記（evidence selector、凍結輸入 SHA，或正式 T86 endpoint 且 method 缺／null），
+  // method 卻不是正式方法 → 契約錯（不可 override），不得走 legacy 逐欄比。真正 legacy（明寫非正式 method、
+  // 無 selector、無凍結輸入）與 TPEx 不受影響。
+  if (r.market === 'twse' && x.flow_vwap_legs) {
+    const formalMarked = x.flow_cross_has_selector
+      || x.flow_cross?.endpoint === 'derived: TWSE T86 shares × MI_INDEX security VWAP'
+        && (x.flow_cross_raw_method == null || Object.keys(x.flow_cross?.input_raw_sha256 ?? {}).length > 0)
+      || (Object.keys(x.flow_cross?.input_raw_sha256 ?? {}).length > 0 && x.flow_cross_raw_method == null)
+    if (formalMarked && x.flow_cross_raw_method !== TWSE_FLOW_ESTIMATE_METHOD) {
+      E(`${tag}：TWSE flow_cross 帶正式 T86 來源標記，witness method 卻是「${String(x.flow_cross_raw_method)}」，` +
+        `不是 ${TWSE_FLOW_ESTIMATE_METHOD} — 不得改走 legacy 比較`)
+    }
+  }
   if (x.index_close_alt !== undefined && Math.abs(x.index_close_alt - r.index_close) > 0.01) {
     CH(`${tag}：指數兩源差 ${(x.index_close_alt - r.index_close).toFixed(4)} 點 > 0.01 — ` +
       `兩源同為官方自己的表，結構性差異應為零；最常見是日期／row／cache 拿錯`)
@@ -696,6 +712,57 @@ for (const [i, r] of rows.entries()) {
           evidence: verdict.evidence,
           calibration: { calibrated_at: cal.calibrated_at, window: cal.window, sample_days: cal.sample_days },
         })
+      } else if (row.ok && row.exceeded.length > 0
+        && row.exceeded.every((key) => key === 'dealer_hedge.buy' || key === 'dealer_hedge.sell')
+        && row.exceeded.every((key) => {
+          const leg = row.legs[key]
+          return Number.isSafeInteger(leg?.official) && Number.isSafeInteger(leg?.recomputed?.estimate_ntd)
+            && Number.isFinite(leg?.tolerance) && Number.isSafeInteger(leg.recomputed.estimate_ntd - leg.official)
+        })) {
+        // EP78 最小修法（12/4 HA 裁定）：超限只在自營商避險買／賣腿（一或兩腿）、其餘八欄都在容忍內，
+        // 且 verifyTwseFlowRow 已驗過 BFI82U 原件身分／日期（= 本列日期）／算術、T86 與 MI_INDEX 同日、
+        // witness 十欄＝原件重算、股數無缺值、涵蓋完整 → 每腿留警示，金額採 BFI82U 原件值，不擋下游。
+        // 放行不以價格區間為條件（共用重算仍會算出上下界，但本路徑不採用、不寫入 audit），
+        // 不宣稱兩源一致、算術相容或差額原因已查明。
+        // 其他 actor、混腿、驗不齊、指數硬衝突一律照舊。
+        for (const key of row.exceeded) {
+          const { official, recomputed, floor, tolerance } = row.legs[key]
+          flowEstimateWarnings.push({
+            code: TWSE_FLOW_ESTIMATE_WARNING_CODE,
+            date: r.date,
+            market: r.market,
+            actor_leg: key,
+            bfi_ntd: official,
+            t86_vwap_ntd: recomputed.estimate_ntd,
+            diff_ntd: recomputed.estimate_ntd - official,
+            tolerance_ntd: flowToleranceWholeNtd(tolerance),
+            tolerance_exact_ntd: tolerance,
+            calibrated_floor_ntd: floor,
+            adopted_source: 'TWSE BFI82U',
+            adopted_ntd: official,
+            basis: 'dealer_hedge_bfi_adopted_unbracketed',
+            reason: `BFI82U 官方原件的身分、日期（${r.date}）、欄位與算術成立，T86×MI_INDEX 同日原件十欄重算成立；` +
+              `超限只在自營商避險腿（本列：${row.exceeded.join('、')}），其餘 actor×leg 都在容忍內。` +
+              '兩源金額不一致，差額原因未查明；本路徑未核價格區間，不宣稱算術相容。' +
+              '金額採 BFI82U，T86 只作交叉參考；不是雙源一致。此警示不構成同意錄音或發布。',
+            sources: {
+              flow_primary: { endpoint: x.flow_primary.endpoint, raw_sha256: x.flow_primary.raw_sha256, payload_date: r.date },
+              flow_cross: {
+                method: x.flow_cross_method,
+                raw_sha256: x.flow_cross.raw_sha256,
+                input_raw_sha256: x.flow_cross.input_raw_sha256,
+              },
+            },
+            evidence: {
+              bfi_raw_identity: 'PASS',
+              exceeded_actor_legs: row.exceeded,
+              recomputed_estimate_ntd: recomputed.estimate_ntd,
+              price_bracket_checked: false,
+              cause_verified: false,
+            },
+            calibration: { calibrated_at: cal.calibrated_at, window: cal.window, sample_days: cal.sample_days },
+          })
+        }
       } else {
         for (const key of row.exceeded) C(conflictText(key))
         if (row.exceeded.length > 1) {
@@ -768,12 +835,22 @@ if (softConflicts.length) {
   }
 }
 if (flowEstimateWarnings.length) {
-  console.log(`\n⚠ TWSE 法人金額估算口徑警示 ${flowEstimateWarnings.length} 項（原件重算只有此欄超限，BFI 落在 T86 股數×當日高低價區間＝算術相容；差異原因未經證實；金額採 BFI，不是雙源一致）：`)
-  for (const w of flowEstimateWarnings) {
-    console.log(`   ${TWSE_FLOW_ESTIMATE_WARNING_CODE} ${w.date} ${w.market} ${w.actor_leg}：` +
-      `BFI ${(w.bfi_ntd / 1e8).toFixed(2)} 億 vs T86 VWAP ${(w.t86_vwap_ntd / 1e8).toFixed(2)} 億，` +
-      `差 ${(Math.abs(w.diff_ntd) / 1e8).toFixed(2)} 億 > 容忍 ${(w.tolerance_ntd / 1e8).toFixed(2)} 億；` +
-      `價格區間 [${(w.evidence.price_bracket.lower_ntd / 1e8).toFixed(2)}, ${(w.evidence.price_bracket.upper_ntd / 1e8).toFixed(2)}] 億；採用 BFI ${w.adopted_ntd}`)
+  const bracketed = flowEstimateWarnings.filter((w) => w.evidence?.price_bracket)
+  const hedge = flowEstimateWarnings.filter((w) => !w.evidence?.price_bracket)
+  const amounts = (w) => `BFI ${(w.bfi_ntd / 1e8).toFixed(2)} 億 vs T86 VWAP ${(w.t86_vwap_ntd / 1e8).toFixed(2)} 億，` +
+    `差 ${(Math.abs(w.diff_ntd) / 1e8).toFixed(2)} 億 > 容忍 ${(w.tolerance_ntd / 1e8).toFixed(2)} 億`
+  if (bracketed.length) {
+    console.log(`\n⚠ TWSE 法人金額估算口徑警示 ${bracketed.length} 項（原件重算只有此欄超限，BFI 落在 T86 股數×當日高低價區間＝算術相容；差異原因未經證實；金額採 BFI，不是雙源一致）：`)
+    for (const w of bracketed) {
+      console.log(`   ${TWSE_FLOW_ESTIMATE_WARNING_CODE} ${w.date} ${w.market} ${w.actor_leg}：${amounts(w)}；` +
+        `價格區間 [${(w.evidence.price_bracket.lower_ntd / 1e8).toFixed(2)}, ${(w.evidence.price_bracket.upper_ntd / 1e8).toFixed(2)}] 億；採用 BFI ${w.adopted_ntd}`)
+    }
+  }
+  if (hedge.length) {
+    console.log(`\n⚠ TWSE 自營商避險腿金額警示 ${hedge.length} 項（原件身分／日期／重算已驗；兩源金額不一致、差額原因未查明；未核價格區間，不宣稱算術相容；金額採 BFI82U，不是雙源一致）：`)
+    for (const w of hedge) {
+      console.log(`   ${TWSE_FLOW_ESTIMATE_WARNING_CODE} ${w.date} ${w.market} ${w.actor_leg}：${amounts(w)}；未核價格區間；採用 BFI ${w.adopted_ntd}`)
+    }
   }
 }
 

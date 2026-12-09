@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+from market_transport import finmind_opener, is_finmind, open_official
 
 HOSTS = [
     ("FinMind（股價、財報、法人、融資）", "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInfo&data_id=2330"),
@@ -30,7 +31,8 @@ HOSTS = [
 def probe(url):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "JCV-Research-Skill/1.0"}, method="GET")
-        with urllib.request.urlopen(req, timeout=12) as r:
+        opener = finmind_opener() if is_finmind(url) else open_official
+        with opener(req, timeout=12) as r:
             r.read(256)
             return True, str(r.status)
     except Exception as e:  # noqa: BLE001
@@ -82,7 +84,11 @@ def main(argv=None):
     for name, url in ([] if a.offline else HOSTS):
         ok, msg = probe(url)
         net_ok += ok
-        print(f"網路 {name}: {'OK' if ok else '連不到'}（{msg}）")
+        if not ok and "FINMIND_MAINTENANCE" in msg:
+            print(f"網路 {name}: 維護中（未送出請求）")
+            gaps.append("FinMind 維護中；本輪未測 FinMind。")
+        else:
+            print(f"網路 {name}: {'OK' if ok else '連不到'}（{msg}）")
     if not a.offline and net_ok < 3:
         gaps.append("程式執行環境連不到台股資料網站。請本人到 Claude App「設定 → 功能（Capabilities）→ 程式執行與檔案建立」"
                     "開啟網路存取，允許網域至少加入：api.finmindtrade.com、openapi.twse.com.tw、www.tpex.org.tw、"

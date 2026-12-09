@@ -377,7 +377,7 @@ for (const scenario of [
     assert.deepEqual(calls[0], scenario.resume ? {
       tool: 'check-production-receipt.mjs', args: ['ep52', '--lane', 'recording', '--podcast-dir', root],
     } : {
-      tool: 'check-post-close-witness.mjs', args: ['--episode', 'ep52', '--check', '--podcast-dir', root],
+      tool: 'check-post-close-witness.mjs', args: ['--episode', 'ep52', '--check', '--allow-partial-research', '--podcast-dir', root],
     })
     assert.equal(calls.length, scenario.gateExit ? 1 : 3)
     if (!scenario.gateExit) assert.deepEqual(calls[1], {
