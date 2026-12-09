@@ -1104,6 +1104,85 @@ test('writing phase 才加入 staged research、audience 與 voice 三類輸入'
   assert.equal(brief.output_contract.staged_path, 'ep51/cowork/staged/broadcast-script.md')
 })
 
+// JP-32（EP79 2026-12-09 本人裁示）：持倉由寫稿端開工時直接向本人確認，research brief 不等持倉。
+const HOLDINGS_PENDING = /^HOLDINGS_PENDING_OWNER_CONFIRMATION：持倉待寫稿端向本人確認/u
+
+test('JP-32 缺同集 holdings-source.md：research brief 照產並標持倉待確認，不拿前集持倉頂替', (t) => {
+  const fixture = makeWedFixture(t)
+  fs.unlinkSync(path.join(fixture.root, 'ep51/holdings-source.md'))
+  // 前集持倉就在旁邊也不得被綁成本週事實。
+  writeText(path.join(fixture.root, 'ep50/holdings-source.md'), '上一集的持倉，不是本週事實')
+  const child = run(fixture)
+  assert.equal(child.status, 0, `${child.stdout}${child.stderr}`)
+  assert.match(child.stdout, /COWORK_BRIEF_WRITTEN ep51 phase=research inputs=21/u)
+  const brief = readBrief(fixture, 'research')
+  assert.equal(brief.required_inputs.some((receipt) => receipt.role === 'holdings_source'), false)
+  assert.equal(brief.required_inputs.some((receipt) => receipt.path.endsWith('holdings-source.md')), false)
+  const pending = brief.guardrails.source_policy.filter((line) => HOLDINGS_PENDING.test(line))
+  assert.equal(pending.length, 1)
+  assert.match(pending[0], /不得從前集.*沿用持倉當本週事實/u)
+  // 沒有新增 schema 欄位：input_dispositions 鍵維持原樣。
+  assert.equal(Object.hasOwn(brief.input_dispositions, 'holdings_source'), false)
+
+  const checked = runCheckThroughBuilder(fixture)
+  assert.equal(checked.status, 0, `${checked.stdout}${checked.stderr}`)
+  assert.match(checked.stdout, /COWORK_BRIEF_PASS ep51 phase=research inputs=21/u)
+
+  // 寫稿端向本人確認後才落檔：已產的 research brief 重驗仍通過，不因補檔漂移。
+  writeText(path.join(fixture.root, 'ep51/holdings-source.md'), '本人確認：本週無交易（測試資料）')
+  const rechecked = runCheckThroughBuilder(fixture)
+  assert.equal(rechecked.status, 0, `${rechecked.stdout}${rechecked.stderr}`)
+  assert.match(rechecked.stdout, /COWORK_BRIEF_PASS ep51 phase=research inputs=21/u)
+})
+
+test('JP-32 research 同集 holdings-source.md 是斷掉的 symlink：不算缺檔，照舊擋', (t) => {
+  const fixture = makeWedFixture(t)
+  const target = path.join(fixture.root, 'ep51/holdings-source.md')
+  fs.unlinkSync(target)
+  fs.symlinkSync(path.join(fixture.root, 'ep51/no-such-holdings.md'), target)
+  const child = run(fixture)
+  assert.notEqual(child.status, 0, `${child.stdout}${child.stderr}`)
+  assert.match(`${child.stdout}${child.stderr}`, /COWORK_BRIEF_BLOCKED holdings_source/u)
+  assert.equal(fs.existsSync(path.join(fixture.root, 'ep51/cowork/brief.research.json')), false)
+})
+
+test('JP-32 writing 持倉規則不放寬：缺同集 holdings-source.md 仍擋，有檔才綁', (t) => {
+  const fixture = makeWedFixture(t)
+  fs.unlinkSync(path.join(fixture.root, 'ep51/holdings-source.md'))
+  const blocked = run(fixture, 'writing')
+  assert.equal(blocked.status, 1, `${blocked.stdout}${blocked.stderr}`)
+  assert.match(blocked.stderr, /COWORK_BRIEF_BLOCKED holdings_source 缺檔或無法讀取：ep51\/holdings-source\.md/u)
+  assert.equal(fs.existsSync(path.join(fixture.root, 'ep51/cowork/brief.writing.json')), false)
+
+  writeText(path.join(fixture.root, 'ep51/holdings-source.md'), '本人確認的持倉（測試資料）')
+  const written = run(fixture, 'writing')
+  assert.equal(written.status, 0, `${written.stdout}${written.stderr}`)
+  const brief = readBrief(fixture, 'writing')
+  assert.equal(brief.required_inputs.find((receipt) => receipt.role === 'holdings_source')?.path, 'ep51/holdings-source.md')
+  assert.equal(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)), false)
+})
+
+test('JP-32 有同集 holdings-source.md：research 照舊綁 holdings_source，沒有待確認標記；brief 偽造標記被擋', (t) => {
+  const fixture = makeWedFixture(t)
+  const child = run(fixture)
+  assert.equal(child.status, 0, `${child.stdout}${child.stderr}`)
+  const brief = readBrief(fixture, 'research')
+  assert.equal(brief.required_inputs.find((receipt) => receipt.role === 'holdings_source')?.path, 'ep51/holdings-source.md')
+  assert.equal(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)), false)
+  // 已綁持倉的 brief 若被改成「待確認」但仍保留持倉 receipt，checker 重算後必不一致。
+  const pendingLine = (() => {
+    const absent = makeWedFixture(t)
+    fs.unlinkSync(path.join(absent.root, 'ep51/holdings-source.md'))
+    assert.equal(run(absent).status, 0)
+    return readBrief(absent, 'research').guardrails.source_policy.find((line) => HOLDINGS_PENDING.test(line))
+  })()
+  const file = path.join(fixture.root, 'ep51/cowork/brief.research.json')
+  writeJson(file, { ...brief, guardrails: { ...brief.guardrails, source_policy: [...brief.guardrails.source_policy, pendingLine] } })
+  const forged = runCheckThroughBuilder(fixture)
+  assert.equal(forged.status, 1, `${forged.stdout}${forged.stderr}`)
+  assert.match(forged.stderr, /required_inputs 有未授權 role=holdings_source/u)
+})
+
 test('Friday research brief 綁 reveal/calls，並把 release-only inputs 留在 non-consumable disposition', (t) => {
   const fixture = makeFriFixture(t)
   const child = run(fixture)
