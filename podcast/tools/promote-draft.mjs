@@ -26,8 +26,14 @@ if (!fs.existsSync(draft)) { console.error(`找不到 ${path.relative(podcastDir
 const isMarketPack = ['market-pack', 'recording-market-pack'].includes(kind)
 const checker = isMarketPack ? 'check-market-pack.mjs' : 'check-sector-board.mjs'
 const flag = isMarketPack ? '--pack' : '--scan'
-const extra = kind === 'sector-board' && fs.existsSync(path.join(podcastDir, epArg, 'market-pack.json'))
-  ? ['--market-pack', path.join(podcastDir, epArg, 'market-pack.json')] : []
+// 族群榜錨：完整 market-pack.json 優先；JP-30 起週三當日 T86 未定稿時只有
+// recording-market-pack.json（價格到播出日、法人停前一日），也要接上，不退化成不錨定。
+const boardAnchor = kind === 'sector-board'
+  ? ['market-pack.json', 'recording-market-pack.json']
+    .map((name) => path.join(podcastDir, epArg, name))
+    .find((file) => fs.existsSync(file))
+  : undefined
+const extra = boardAnchor ? ['--market-pack', boardAnchor] : []
 if (kind === 'recording-market-pack') extra.push('--profile', 'recording')
 
 try {
