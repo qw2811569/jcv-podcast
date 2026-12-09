@@ -20,6 +20,6 @@ try {
   process.stdout.write(`${JSON.stringify({ version: 1, ...result })}\n`)
 } catch (error) {
   const blocked = error instanceof ResearchFinMindBlockedError
-  process.stdout.write(`${JSON.stringify({ version: 1, ok: false, code: blocked ? error.code : 'GATE_INPUT_OR_STATE_INVALID', reason: blocked ? error.message : '輸入或帳本不可信；研究拒絕送出' })}\n`)
+  process.stdout.write(`${JSON.stringify({ version: 1, ok: false, code: blocked ? error.code : 'GATE_INPUT_OR_STATE_INVALID', reasonCode: blocked ? error.reasonCode : undefined, reason: blocked ? error.message : '輸入或帳本不可信；研究拒絕送出' })}\n`)
   process.exitCode = codes[error.code] || 43
 }

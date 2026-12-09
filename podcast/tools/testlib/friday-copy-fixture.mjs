@@ -17,6 +17,7 @@ const modules = [
   'lib/q1-sector-confirmation.mjs',
   'lib/strategy-governance.mjs',
   'lib/workspace-roots.mjs',
+  'lib/finmind-maintenance.mjs',
   'preflight-new-call.mjs',
 ]
 

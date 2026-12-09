@@ -86,9 +86,16 @@ function fixture(t) {
     '股東配發-盈餘分配之現金股利(元/股)': '0', '股東配發-法定盈餘公積發放之現金(元/股)': '0', '股東配發-資本公積發放之現金(元/股)': '0' }]
   const preload = path.join(base, 'fake-fetch.mjs')
   fs.writeFileSync(preload, `import fs from 'node:fs';
+import https from 'node:https';
+import { EventEmitter } from 'node:events';
+import { Readable } from 'node:stream';
 const fixture=JSON.parse(fs.readFileSync(${JSON.stringify(transport)}));
-globalThis.fetch=async input=>{
+const RealDate=Date;
+let now=RealDate.parse(process.env.FIXTURE_CLOCK || ${JSON.stringify(NOW.toISOString())});
+globalThis.Date=class extends RealDate { constructor(...args){super(...(args.length ? args : [now]))} static now(){return now} };
+const reply=async input=>{
  const url=new URL(input); let body;
+ if(process.env.FIXTURE_CALLS)fs.appendFileSync(process.env.FIXTURE_CALLS, url.hostname+'\\n');
  if(url.hostname==='api.finmindtrade.com') {
   const key=url.searchParams.get('dataset')+':'+url.searchParams.get('data_id');
   body={msg:'success',data:fixture.finmind[key]};
@@ -112,6 +119,56 @@ globalThis.fetch=async input=>{
  else body=fixture.routes[String(url)];
  if(!body) throw Error('UNKNOWN_FIXTURE_URL');
  return new Response(JSON.stringify(body),{headers:{'content-type':'application/json'}});
+};
+const nativeFetch=globalThis.fetch;
+if (process.env.FIXTURE_HOPS) {
+ const redirects=JSON.parse(process.env.FIXTURE_REDIRECTS);
+ // Keep native Fetch redirect handling. Only the terminal dispatcher is
+ // replaced, and records each would-be HTTP request including redirects.
+ const dispatcher={dispatch(options, handler) {
+  let aborted=false;
+  queueMicrotask(async()=>{
+   try {
+    handler.onConnect(()=>{aborted=true});
+    const url=new URL(options.path, options.origin);
+    const planned=redirects[url.href];
+    fs.appendFileSync(process.env.FIXTURE_HOPS, JSON.stringify({host:url.hostname,path:url.pathname,at:new Date().toISOString()})+'\\n');
+    if(planned?.clock)now=RealDate.parse(planned.clock);
+    const response=planned?.status
+      ? new Response(null,{status:planned.status,headers:planned.location?{location:planned.location}:{}})
+      : await reply(planned?.alias ?? url);
+    const bytes=Buffer.from(await response.arrayBuffer());
+    if(aborted)return;
+    const headers=[...response.headers].flatMap(([key,value])=>[Buffer.from(key),Buffer.from(value)]);
+    handler.onHeaders(response.status,headers,()=>{},response.statusText);
+    if(bytes.length)handler.onData(bytes);
+    handler.onComplete([]);
+   } catch(error){handler.onError(error)}
+  });
+  return true;
+ }};
+ globalThis.fetch=(input,init)=>nativeFetch(input,{...init,dispatcher});
+} else globalThis.fetch=reply;
+https.request=(url,options,receive)=>{
+ const req=new EventEmitter();
+ req.setHeader=()=>{};
+ req.destroy=()=>{req.destroyed=true};
+ req.end=async()=>{
+  try {
+   const result=await globalThis.fetch(url);
+   const stream=Readable.from([Buffer.from(await result.arrayBuffer())]);
+   stream.headers=Object.fromEntries(result.headers);
+   stream.statusCode=result.status;
+   receive(stream);
+  } catch(error){req.emit('error',error)}
+ };
+ queueMicrotask(()=>{ if(!req.destroyed) {
+   const socket=new EventEmitter();
+   socket.encrypted=true;
+   req.emit('socket',socket);
+   socket.emit('secureConnect');
+ }});
+ return req;
 };`)
   const finmind = {}
   for (const [code, , , start, basis] of ROSTER) {
@@ -136,12 +193,13 @@ globalThis.fetch=async input=>{
   fs.writeFileSync(envFile, 'FINMIND_TOKEN=synthetic-fixture-only\n')
   const calls = []
   let afterCollect = () => {}
+  const runTool = (targetRoot, script, args, extraEnv = {}) => spawnSync(process.execPath, ['--import', preload, path.join(targetRoot, 'tools', script), ...args], {
+      encoding: 'utf8', timeout: 20_000, env: { ...process.env, PODCAST_WORKSPACE_ROOT: base, PODCAST_ENV_FILE: envFile, ...extraEnv },
+    })
   const execute = async (targetRoot, script, args) => {
     calls.push(script)
     if (script === 'gen-weekly-scorecard.mjs') throw new Error('fixture renderer failed')
-    const result = spawnSync(process.execPath, ['--import', preload, path.join(targetRoot, 'tools', script), ...args], {
-      encoding: 'utf8', timeout: 20_000, env: { ...process.env, PODCAST_WORKSPACE_ROOT: base, PODCAST_ENV_FILE: envFile },
-    })
+    const result = runTool(targetRoot, script, args)
     if (result.status !== 0) throw new Error(result.stderr + result.stdout + (result.error?.message ?? ''))
     if (script === 'collect-weekly-scorecard.mjs') afterCollect()
     return result.stdout
@@ -171,7 +229,7 @@ globalThis.fetch=async input=>{
     write(registryFile, registry)
     return result
   }
-  return { base, root, outDir, universe, ledger, previous, transport, calls, execute, run, preparePreviousWindow, setAfterCollect: fn => { afterCollect = fn } }
+  return { base, root, outDir, universe, ledger, previous, transport, calls, execute, runTool, run, preparePreviousWindow, setAfterCollect: fn => { afterCollect = fn } }
 }
 
 function assertFullBatch(f, end) {
@@ -339,5 +397,103 @@ test('負件：交付後來源漂移、CSV 被改或既有不明批次，保留�
     const before = fs.readFileSync(target)
     await assert.rejects(f.run(), /來源漂移|SHA|既有批次|ENOENT/)
     assert.deepEqual(fs.readFileSync(target), before)
+  }
+})
+
+test('R1 M5: real collector reads both official markets but produces nothing at 06:59:59.999', t => {
+  const f = fixture(t)
+  fs.mkdirSync(f.outDir)
+  const visits = path.join(f.base, 'visited')
+  const result = f.runTool(f.root, 'collect-weekly-scorecard.mjs', ['--episode', 'ep75', '--week-start', START, '--end', END, '--out-dir', f.outDir], {
+    FIXTURE_CLOCK: '2026-11-29T06:59:59.999+08:00', FIXTURE_CALLS: visits,
+  })
+  assert.equal(result.status, 75, result.stderr)
+  assert.match(result.stderr, /FINMIND_MAINTENANCE.*維護中/u)
+  const seen = fs.existsSync(visits) ? fs.readFileSync(visits, 'utf8') : ''
+  assert.match(seen, /www.twse.com.tw/u)
+  assert.match(seen, /www.tpex.org.tw/u)
+  assert.doesNotMatch(seen, /finmindtrade/u)
+  assert.deepEqual(fs.readdirSync(f.outDir), [])
+})
+
+const FIRST_SUNDAY = '2026-11-29T00:00:00.000+08:00'
+const LAST_MAINTENANCE_MS = '2026-11-29T06:59:59.999+08:00'
+const REOPENED = '2026-11-29T07:00:00.000+08:00'
+const TWSE_CLOSE = `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${END.replaceAll('-', '')}&type=ALLBUT0999&response=json`
+const TPEX_CLOSE = `https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=${encodeURIComponent(END.replaceAll('-', '/'))}&response=json`
+const FINMIND_REDIRECT = 'https://API.FINMINDTRADE.COM./api/v4/data?dataset=TaiwanStockPrice'
+
+function collectWithRedirects(f, { clock, redirects, directory }) {
+  fs.mkdirSync(directory)
+  const hops = `${directory}.hops.jsonl`
+  const result = f.runTool(f.root, 'collect-weekly-scorecard.mjs',
+    ['--episode', 'ep75', '--week-start', START, '--end', END, '--out-dir', directory],
+    { FIXTURE_CLOCK: clock, FIXTURE_HOPS: hops, FIXTURE_REDIRECTS: JSON.stringify(redirects) })
+  const requests = fs.existsSync(hops) ? fs.readFileSync(hops, 'utf8').trim().split('\n').map(JSON.parse) : []
+  return { result, requests }
+}
+
+for (const chained of [false, true]) {
+  test(`B2: real collector refuses ${chained ? 'TPEx official-to-FinMind chain at 06:59:59.999' : 'TWSE -> FinMind at midnight'}`, t => {
+    const f = fixture(t)
+    const marketUrl = chained ? TPEX_CLOSE : TWSE_CLOSE
+    const intermediate = '/official-moved'
+    const blockedHost = new URL(FINMIND_REDIRECT).hostname
+    const { result, requests } = collectWithRedirects(f, {
+      clock: chained ? LAST_MAINTENANCE_MS : '2026-11-28T23:59:59.999+08:00',
+      redirects: {
+        [marketUrl]: { status: 302, location: chained ? intermediate : FINMIND_REDIRECT, clock: chained ? undefined : FIRST_SUNDAY },
+        ...(chained ? { [new URL(intermediate, marketUrl)]: { status: 307, location: FINMIND_REDIRECT } } : {}),
+        // Old automatic follow reaches this retryable reply three times.
+        [new URL(FINMIND_REDIRECT)]: { status: 503 },
+      },
+      directory: f.outDir,
+    })
+    const official = requests.filter(r => r.host === new URL(marketUrl).hostname)
+    const leaked = requests.filter(r => r.host === blockedHost)
+    t.diagnostic(JSON.stringify({ collector_exit: result.status, official: official.length, finmind: leaked.length,
+      finmind_times: leaked.map(r => r.at), output_files: fs.readdirSync(f.outDir).length }))
+    assert.equal(leaked.length, 0, 'native Fetch dispatched a FinMind redirect hop')
+    assert.equal(official.length, chained ? 2 : 1, 'blocked redirect is not retryable')
+    assert.match(result.stderr, /官方抽核拒絕轉址目的地/u)
+    assert.equal(result.status, 2)
+    assert.deepEqual(fs.readdirSync(f.outDir), [])
+  })
+}
+
+test('B2: valid official redirects preserve maintenance result and complete scorecard at reopening', t => {
+  const f = fixture(t)
+  const relative = '/daily-moved'
+  const movedAgain = 'https://www.twse.com.tw/daily-final'
+  const redirects = {
+    [TWSE_CLOSE]: { status: 301, location: relative },
+    [new URL(relative, TWSE_CLOSE)]: { status: 308, location: movedAgain },
+    [movedAgain]: { alias: TWSE_CLOSE },
+  }
+  for (const [clock, closed] of [[LAST_MAINTENANCE_MS, true], [REOPENED, false]]) {
+    const directory = path.join(f.base, closed ? 'maintenance' : 'reopened')
+    const { result, requests } = collectWithRedirects(f, { clock, redirects, directory })
+    const finmind = requests.filter(r => r.host === 'api.finmindtrade.com').length
+    assert.equal(requests.filter(r => r.path === '/daily-moved').length, 1)
+    assert.equal(requests.filter(r => r.path === '/daily-final').length, 1)
+    assert(requests.some(r => r.host === 'www.tpex.org.tw'))
+    const files = fs.readdirSync(directory)
+    t.diagnostic(JSON.stringify({ clock, collector_exit: result.status, finmind, output_files: files.length }))
+    if (closed) {
+      assert.equal(result.status, 75, result.stderr)
+      assert.match(result.stderr, /FINMIND_MAINTENANCE.*維護中/u)
+      assert.equal(finmind, 0)
+      assert.deepEqual(files, [])
+    } else {
+      assert.equal(result.status, 0, result.stderr)
+      assert.equal(finmind, 2 * ROSTER.length)
+      const data = read(path.join(directory, `weekly-scorecard-${END}-data.json`))
+      assert.equal(data.window.completeness, 'full')
+      assert.equal(data.rows.length, ROSTER.length)
+      const verify = f.runTool(f.root, 'verify-weekly-scorecard.mjs',
+        ['--episode', 'ep75', '--end', END, '--artifact-dir', directory, '--data-only'])
+      t.diagnostic(`data-only verifier exit=${verify.status}`)
+      assert.equal(verify.status, 0, verify.stderr + verify.stdout)
+    }
   }
 })

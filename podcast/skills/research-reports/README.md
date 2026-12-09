@@ -38,6 +38,7 @@ build_zips.py      組成 dist/jcv-stock-report.zip、dist/jcv-sector-report.zip
 ## R20 離線檢查與 PDF 降級
 
 - `python3 common/scripts/env_check.py --offline`：不連網、不安裝，只查既有字型、套件與 Chromium。網路一律標未測，最高 READY-WITH-GAPS；Chromium 與 WeasyPrint 都不可用時 NOT-READY。一般 env_check 也不再偷偷安裝套件／瀏覽器。
+- FinMind 只經 P3 工作區的共用研究閘。獨立技能包若沒有核准的共用閘，仍可查交易所和集保，但不直連 FinMind；需要 FinMind 時請用已核准的工作區入口，或沿用有日期的原件。
 - `python3 common/scripts/render.py report.html --engine weasyprint --no-install --expect-pages 2`：確定走現有 WeasyPrint；預設完全禁止 pip／Chromium 安裝（`--no-install` 是相容旗標），但 HTML 資源仍須自行保持本機相對路徑。
 - 預設 `--engine auto`：Playwright 缺失或 Chromium 啟動失敗都轉 WeasyPrint；明確 `--engine chromium` 則失敗，不偷偷改引擎。
 - WeasyPrint 僅 PDF，沒有瀏覽器版面量測、preview、PNG、contact 或圖片版 PDF。請求圖片成品會 exit 1 並寫 QA；PDF-only 可成功，但每頁須另開 PDF 目視檢查，不能把 error 0 當成整份報告交付完成。

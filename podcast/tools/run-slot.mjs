@@ -5,6 +5,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
+import { childFinMindMaintenance, FINMIND_MAINTENANCE, FINMIND_MAINTENANCE_EXIT, FinMindMaintenanceError } from './lib/finmind-maintenance.mjs'
 
 import {
   assertManifestMatchesContract,
@@ -876,7 +877,8 @@ function selectedProducerArtifacts(contract, lane) {
 function laneDataStatus(contract, state, failures, lane) {
   const artifacts = contract.type.producer_artifacts.filter((artifact) => artifact.lane === lane)
   if (artifacts.every((artifact) => state[artifact.id] === 'canonical')) return 'READY'
-  if (failures.some((failure) => failure.lane === lane)) return 'BLOCKED'
+  const laneFailures = failures.filter((failure) => failure.lane === lane)
+  if (laneFailures.length) return laneFailures.every(failure => failure.reason === FINMIND_MAINTENANCE) ? FINMIND_MAINTENANCE : 'BLOCKED'
   return 'INCOMPLETE'
 }
 
@@ -1077,14 +1079,18 @@ export function runSlotShell(options) {
           )
         }
         const umbrellaGate = GATE_BY_STEP[step]
+        const childScript = path.basename(command.args[0])
+        const maintenance = ['collect-weekly-scorecard.mjs', 'preflight-new-call.mjs'].includes(childScript) &&
+          childFinMindMaintenance(child.status, child.stderr)
         gateResults[umbrellaGate] = 'fail'
         failures.push({
           step,
           lane: artifactLaneById[ARTIFACT_ID_BY_STEP[step]],
           gate: command.failureGate ?? umbrellaGate,
-          command: path.basename(command.args[0]),
+          command: childScript,
           exitCode: child.status,
           error: child.error?.message ?? null,
+          ...(maintenance ? { reason: FINMIND_MAINTENANCE } : {}),
         })
         return {
           ...state,
@@ -1184,7 +1190,7 @@ export function runSlotShell(options) {
       : options?.dryRun
         ? 'DRY_RUN'
       : failures.length
-        ? 'BLOCKED'
+        ? failures.every(failure => failure.reason === FINMIND_MAINTENANCE) ? FINMIND_MAINTENANCE : 'BLOCKED'
         : 'REVIEW_REQUIRED',
     ran: coreResult.ran,
     state,
@@ -1297,11 +1303,16 @@ export function main(argv = process.argv.slice(2)) {
       process.stdout.write(`MANIFEST-PLAN roles=${roles.join(',')} planned=${planned.join(',') || 'none'}\n`)
     }
     for (const failure of result.failures) {
+      if (failure.reason === FINMIND_MAINTENANCE) continue
       process.stderr.write(
         `BLOCKED ${failure.gate}: ${failure.command} ${formatFailureCause(failure)}\n`
       )
     }
     if (result.status === 'BLOCKED') return 1
+    if (result.status === FINMIND_MAINTENANCE) {
+      process.stderr.write(`${new FinMindMaintenanceError().message}\n`)
+      return FINMIND_MAINTENANCE_EXIT
+    }
     if (result.status === 'REVIEW_REQUIRED') return 3
     return 0
   } catch (error) {

@@ -5,7 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { acquireScorecardLock, resolveWindow, runWeeklyScorecard, scorecardCodeFiles } from './run-weekly-scorecard.mjs'
+import { acquireScorecardLock, executeScorecardTool, resolveWindow, runWeeklyScorecard, scorecardCodeFiles } from './run-weekly-scorecard.mjs'
 
 const now = new Date('2026-09-08T20:45:00+08:00')
 const suffixes = ['data.csv', 'cumulative-scan.json', 'weekly-scan.json', 'cumulative-events.json', 'weekly-events.json', 'capital-events.json', 'data.json']
@@ -125,6 +125,27 @@ test('partial 不交付，不出圖；收集失敗可再跑', async t => {
   assert.equal(fs.existsSync(path.join(f.root, 'ep53', 'weekly-scorecard-delivery.json')), false)
   f.set({})
   assert.equal((await f.run()).status, 'CARD_READY')
+})
+
+test('FinMind 維護收據保留上次交付，不核發本輪圖卡或行情', async t => {
+  const f = fixture(t)
+  const operationDir = path.join(f.root, '.tmp', 'weekly-scorecard')
+  fs.mkdirSync(operationDir, { recursive: true })
+  const success = path.join(operationDir, 'last-success.json')
+  const previous = JSON.stringify({ status: 'CARD_READY', episode: 'ep51', window: { week_start: '2026-08-25', end: '2026-09-01' } })
+  fs.writeFileSync(success, previous)
+  fs.writeFileSync(path.join(f.root, 'tools', 'collect-weekly-scorecard.mjs'),
+    'console.error("FINMIND_MAINTENANCE：FinMind 維護中"); process.exitCode = 75\n')
+  await assert.rejects(f.run({ execute: executeScorecardTool }), { code: 'FINMIND_MAINTENANCE' })
+  const receipt = JSON.parse(fs.readFileSync(path.join(operationDir, 'latest.json')))
+  assert.equal(receipt.status, 'FINMIND_MAINTENANCE')
+  assert.match(receipt.message, /維護中/u)
+  assert.equal(fs.readFileSync(success, 'utf8'), previous)
+  assert(!fs.existsSync(path.join(f.root, 'ep53', 'weekly-scorecard-delivery.json')))
+  assert(!fs.existsSync(path.join(f.root, 'ep53', prefix + '-data.json')))
+  const preview = fs.readFileSync(path.join(f.root, '每週對帳單.html'), 'utf8')
+  assert.match(preview, /維護中，沒有新資料/u)
+  assert.match(preview, /EP51-每週對帳單-2026-09-01.jpg/u)
 })
 
 test('render 失敗保留 frozen raw；retry 不重抓行情', async t => {

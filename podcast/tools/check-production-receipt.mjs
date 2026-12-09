@@ -16,6 +16,10 @@ import {
 } from './lib/production-receipt.mjs'
 
 export const VERIFY_LANES = ['all', 'recording']
+// Wire values from the collector receipt. Offline receipt verification does
+// not import or invoke the provider transport.
+const FINMIND_MAINTENANCE = 'FINMIND_MAINTENANCE'
+const FINMIND_MAINTENANCE_EXIT = 75
 
 // Asia/Taipei 自 1979 起固定 UTC+8、無 DST；用固定位移換算，不吃 process TZ 也不看 wallclock。
 const TAIPEI_OFFSET_MS = 8 * 60 * 60 * 1000
@@ -25,9 +29,9 @@ function fail(message) {
   throw new Error(message)
 }
 
-function closedObject(value, label, allowed) {
+function closedObject(value, label, allowed, optional = []) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必須是 object`)
-  const unknown = Object.keys(value).filter((key) => !allowed.includes(key))
+  const unknown = Object.keys(value).filter((key) => !allowed.includes(key) && !optional.includes(key))
   if (unknown.length) fail(`${label} 有 schema 未宣告欄位：${unknown.join('、')}`)
   for (const key of allowed) {
     if (!Object.hasOwn(value, key)) fail(`${label} 缺必要欄位 ${key}`)
@@ -71,7 +75,7 @@ function validateReceiptSchema(receipt) {
       fail(`production receipt.requested_lane 不合法：${receipt.requested_lane}`)
     }
     for (const field of ['recording_data_status', 'release_data_status']) {
-      if (!['READY', 'BLOCKED', 'INCOMPLETE'].includes(receipt[field])) {
+      if (!['READY', 'BLOCKED', 'INCOMPLETE', FINMIND_MAINTENANCE].includes(receipt[field])) {
         fail(`production receipt.${field} 不合法：${receipt[field]}`)
       }
     }
@@ -93,9 +97,14 @@ function validateReceiptSchema(receipt) {
     const fields = current
       ? ['step', 'lane', 'gate', 'command', 'exitCode', 'error']
       : ['step', 'gate', 'command', 'exitCode', 'error']
-    closedObject(failure, `production receipt.failures[${index}]`, fields)
+    closedObject(failure, `production receipt.failures[${index}]`, fields, current ? ['reason'] : [])
     if (current && !['recording', 'release'].includes(failure.lane)) {
       fail(`production receipt.failures[${index}].lane 不合法：${failure.lane}`)
+    }
+    if (current && Object.hasOwn(failure, 'reason') && (failure.reason !== FINMIND_MAINTENANCE ||
+        failure.exitCode !== FINMIND_MAINTENANCE_EXIT ||
+        !['collect-weekly-scorecard.mjs', 'preflight-new-call.mjs'].includes(failure.command))) {
+      fail(`production receipt.failures[${index}].reason 不符合 FinMind 維護收據`)
     }
   }
   if (!Array.isArray(receipt.artifacts)) fail('production receipt.artifacts 必須是陣列')
@@ -190,8 +199,16 @@ export function verifyProductionReceipt({ podcastDir, episodeArg, lane = 'all' }
   validateReceiptSchema(receipt)
   if (receipt.episode !== contract.episodeArg) fail(`episode 不一致：${receipt.episode}`)
   if (receipt.slot_type !== contract.slotType) fail(`slot_type 不一致：${receipt.slot_type}`)
-  if (receipt.disposition !== 'REVIEW_REQUIRED') {
+  const recordingWithReleaseMaintenance = lane === 'recording' && receipt.disposition === FINMIND_MAINTENANCE &&
+    receipt.release_data_status === FINMIND_MAINTENANCE && receipt.failures.length > 0 &&
+    receipt.failures.every(failure => failure.lane === 'release' && failure.reason === FINMIND_MAINTENANCE)
+  if (receipt.disposition !== 'REVIEW_REQUIRED' && !recordingWithReleaseMaintenance) {
     fail(`disposition 必須是 REVIEW_REQUIRED，收到 ${receipt.disposition}`)
+  }
+  if (lane === 'all' && (receipt.release_data_status === FINMIND_MAINTENANCE ||
+      receipt.recording_data_status === FINMIND_MAINTENANCE ||
+      receipt.failures.some(failure => failure.reason === FINMIND_MAINTENANCE))) {
+    fail('FinMind 維護收據不能作為完整 READY 的證明')
   }
   const nodeMajor = Number(receipt.node.version.match(/^v(\d+)/)?.[1])
   if (!Number.isInteger(nodeMajor) || nodeMajor < 22) fail(`receipt Node 必須 >=22，收到 ${receipt.node.version}`)
