@@ -48,6 +48,7 @@ export const COWORK_PHASES = Object.freeze(['research', 'writing'])
 // 一個資料夾，驗 folder-local snapshot 自洽，不讀掛載外、不重建、不改寫。自 2026-09-18 起主流程由
 // 本機 Claude Code author runner 消費；這個 brief/schema 名稱保留相容性，不代表 Cowork 是主筆。
 export const TRACKING_UNIVERSE_AUTHORITIES = Object.freeze(['canonical', 'bound'])
+export const HOLDINGS_BINDINGS = Object.freeze(['auto', 'pending', 'bound'])
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
 const DAILY_ROOT = 'data/cowork-daily'
@@ -1822,6 +1823,22 @@ const COURSE_TRANSFER_UPDATE_POLICY_CURRENT = COURSE_TRANSFER_UPDATE_POLICY_LEGA
   '已錄ABF載板承諾只在開頭照實回收；未播週三主體按當季暫定課表與錄前重算結果決定，主筆不從舊排序自行換題。',
 )
 
+// JP-32（EP79 2026-12-09 本人裁示）：持倉由寫稿端（claude.ai 前端）開工時直接向本人確認，research brief
+// 不等持倉。同集 holdings-source.md 不存在時，research 不綁它，改在 source_policy 標這一條（沿用
+// IMAP_RANKING_DEFERRED 的 guardrail 標記，不新增 schema 欄位）；writing phase 仍必綁同集持倉。
+export const HOLDINGS_PENDING_POLICY = 'HOLDINGS_PENDING_OWNER_CONFIRMATION：持倉待寫稿端向本人確認。'
+  + '本集 holdings-source.md 在 research 綁定時尚未到位；持倉由寫稿端開工時直接向本人確認，研究不等持倉。'
+  + '研究包〈持倉事實、進出場條件與研究主題的界線〉只寫「持倉待寫稿端向本人確認」與研究名單不代表持倉；'
+  + '不得從前集 holdings-source.md、前集稿件或揭露帳本沿用持倉當本週事實，也不推定本週有無交易。'
+  + 'writing brief 仍須綁同集 holdings-source.md 才能產出。'
+
+// JP-32：schema 對 source_policy／required_sections 要求 uniqueItems。同一句 guardrail 可能由不同來源各帶一次
+// （EP79：postclose intake 的 market pack 與 R059 投影的 market_check 帶同一批 TWSE 警示），
+// 完全相同的條目只留第一次出現、其餘保序。
+function uniqueInOrder(items) {
+  return [...new Set(items)]
+}
+
 export function makeBriefPayload(
   contract,
   phase,
@@ -1835,6 +1852,7 @@ export function makeBriefPayload(
   marketProjection = null,
   industryMap = null,
   flowEstimateWarnings = [],
+  holdingsPending = false,
 ) {
   const episodeArg = contract.episodeArg
   // JP-104：TWSE 法人金額出現 BFI／T86 估算口徑警示時（算術相容、原因未證實），checker 放行但不是雙源一致。
@@ -1847,13 +1865,13 @@ export function makeBriefPayload(
   const stagedPath = phase === 'research'
     ? `${episodeArg}/cowork/staged/research-pack.md`
     : `${episodeArg}/cowork/staged/broadcast-script.md`
-  const requiredSections = phase === 'research'
+  const requiredSections = uniqueInOrder(phase === 'research'
     ? [...slotResearchSections(contract.slotType, selectionValidationBound, industry, contract.episode),
       ...(hasIndustryRelayContext(contract) ? [INDUSTRY_RELAY_SECTION] : []), ...(codeFirst ? [
       '外部觀點、來源立場與反證',
       '上次教訓、本次採用與下次驗證',
     ] : [])]
-    : writingSections(contract)
+    : writingSections(contract))
   const goal = codeFirst && phase === 'writing'
     ? '依同批研究原料與採用主張，交付三段廣播腳本、節目標題與敘述；例行受眾與口吻由既有 canonical 自行承接，重大主張分歧或未確認交易才交主持人。'
     : phase === 'research'
@@ -1908,7 +1926,7 @@ export function makeBriefPayload(
       canonical_write_policy: 'forbidden',
       forbidden_paths: CANONICAL_FORBIDDEN_BASENAMES.map((name) => `${episodeArg}/${name}`),
       forbidden_path_baseline: forbiddenPathBaseline,
-      source_policy: [
+      source_policy: uniqueInOrder([
         '同集重複審核依已綁 editorial_method〈同集論點重複〉；writing 自審在既有 review 留整稿逐段取捨，交稿前跑 check-script-repetition，不能以 focus topic 登錄代替。',
         ...(industryMap ? [industryMap.state === 'ready'
           ? 'industry_map_packet 只用凍結 packet 的 IMAP 機械評分，不重算分數、不解析 HTML、不讀 mutable latest。research／writing／consumed 綁同一 SHA；採用情境只限 freeze receipt 的 requiredScenarios。editorial recheck 保留選題、現金判斷、三把尺與市場脈絡，SHA 不代表行情雙證。'
@@ -1945,6 +1963,7 @@ export function makeBriefPayload(
           '新聞原料是來源提供的標題與摘要；只看到摘要時不能宣稱讀過全文或作者完整論證。針對主張補查的原連結、發布／取得时间與引文寫在研究包來源台帳，事實、媒體看法、自己的推論分開。',
           '每週檢討保留原 call、期限、分母與績效；將新教訓和適用範圍列入本次研究，不倒改舊規則。正式策略變更沿既有四週檢討、新 policy 向後生效。',
         ] : []),
+        ...(holdingsPending ? [HOLDINGS_PENDING_POLICY] : []),
         'required_inputs 每一筆都是鎖定來源；寫作前逐筆核對 path、sha256 與 bytes。',
         'input_dispositions 中 consumable=true 的 optional input 也是鎖定來源；使用前逐筆核對 path、sha256 與 bytes。',
         'input_dispositions 中 consumable=false 的 path 不得讀取或引用；它只記錄不屬於本階段的邊界。',
@@ -1977,7 +1996,7 @@ export function makeBriefPayload(
         'recording receipt 與 current SHA 只驗出處及一致性；editorial intake 另做 current 語意檢查，並未重新抓行情、重算 verdict 或認證研究結論。',
         'intake_* 與 postclose_* 是實際市場／事件原料。candidate_financials 與其 source receipts 提供財務原件；按 period_basis、unit、retrieved_at 與 retro_collected 比較，累計半年不可當單季，後補資料不可冒充事前已知。',
         'current_research_* 是本期決策與原始論證，source_research_mainline_issuance 是上一期原預測。分別標記 preclose captured_at、候選池截點及正式 issued_at；過時的 PENDING 不能蓋過較晚原件，也不能把收盤後決策倒填為盤前。',
-      ],
+      ]),
     },
     required_inputs: requiredInputs,
     input_dispositions: inputDispositions,
@@ -2017,9 +2036,15 @@ export function buildCoworkBrief({
   // JP-104：只有 producer（CLI --write）可把週三 TWSE 警示的 check audit 原件落檔；
   // checkCoworkBrief 等驗收重算維持 false，缺檔只報錯。
   persistMarketCheckAudit = false,
+  // JP-32：research 持倉綁定方式。auto（producer）＝同集檔案在就綁、不在就標待確認；checker 依已產 brief
+  // 重算：帶 HOLDINGS_PENDING_POLICY 傳 pending（寫稿端事後補檔不倒綁回 research），已綁 receipt 傳 bound
+  // （綁過的持倉消失照舊報缺檔）。writing 只接受 auto＝必綁。
+  holdingsBinding = 'auto',
 }) {
   assertEpisodeArg(episodeArg)
   assertPhase(phase)
+  if (!HOLDINGS_BINDINGS.includes(holdingsBinding)) fail(`holdingsBinding 必須是 ${HOLDINGS_BINDINGS.join('|')}：${String(holdingsBinding)}`)
+  if (holdingsBinding !== 'auto' && phase !== 'research') fail('holdingsBinding 只有 research phase 可指定；writing 持倉必綁同集原件')
   if (!TRACKING_UNIVERSE_AUTHORITIES.includes(trackingUniverseAuthority)) {
     fail(`trackingUniverseAuthority 必須是 ${TRACKING_UNIVERSE_AUTHORITIES.join('|')}：${String(trackingUniverseAuthority)}`)
   }
@@ -2114,6 +2139,9 @@ export function buildCoworkBrief({
   if (phase === 'research' && Number(contract.episode) >= FORWARD_VALUATION_SINCE_EPISODE) {
     assertForwardValuationMethod(root)
   }
+  const holdingsPath = `${episodeArg}/holdings-source.md`
+  const holdingsDeferred = phase === 'research'
+    && (holdingsBinding === 'pending' || (holdingsBinding === 'auto' && holdingsSourceAbsent(root, holdingsPath)))
   const pathPairs = [
     ...canonicalInputPaths(contract, industryMap),
     replay
@@ -2128,7 +2156,7 @@ export function buildCoworkBrief({
       : []),
     ...(intake?.postclosePairs ?? []),
     ...(intake?.sourcePairs ?? []),
-    ['holdings_source', `${episodeArg}/holdings-source.md`],
+    ...(holdingsDeferred ? [] : [['holdings_source', holdingsPath]]),
     ['prior_actual_transcript', priorTranscript],
     ...(phase === 'writing' ? writingInputPaths(contract) : []),
   ]
@@ -2193,7 +2221,18 @@ export function buildCoworkBrief({
     marketProjection,
     industryMap,
     intake?.flowEstimateWarnings ?? [],
+    holdingsDeferred,
   )
+}
+
+// 只有同集檔案確實不存在（ENOENT）才延後；symlink、非 regular file 等異常照舊交 receipt 報錯。
+function holdingsSourceAbsent(root, holdingsPath) {
+  try {
+    fs.lstatSync(path.join(root, holdingsPath))
+    return false
+  } catch (error) {
+    return error.code === 'ENOENT'
+  }
 }
 
 function writeAtomicJson(podcastDir, target, value) {
