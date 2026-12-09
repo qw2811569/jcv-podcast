@@ -110,6 +110,7 @@ rm "$HOME/.config/jcv-podcast/.qop28-maintenance"
 - **整版回退**：先放維護旗標，照第 3 節第 2 步確認六條都沒在跑，然後執行：
 
 ```sh
+export BK N PINS   # 第 3 節設定的同一組值；不 export 的話，下面新開的 /bin/sh 讀不到
 (/bin/sh -ec ': "${BK:?}"; : "${N:?}"; : "${PINS:?}"; cd "$BK/N"; /usr/bin/shasum -a 256 -c "$BK/originals.sha256"
   for rel in $(cat "$BK/existing.txt"); do t=$(/usr/bin/mktemp "$N/$rel.jp24back.XXXXXX"); /bin/cp -p "$rel" "$t"; /bin/mv -f "$t" "$N/$rel"; done
   t=$(/usr/bin/mktemp "$PINS.jp24back.XXXXXX"); /bin/cp -p "$BK/pins.env" "$t"; /bin/mv -f "$t" "$PINS"
