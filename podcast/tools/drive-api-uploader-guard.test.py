@@ -380,8 +380,13 @@ class AllowlistedReleasesWrite(InjectedRoot):
         self.assertIsNone(m.real_write_refusal())
         dotdot = self.root / 'x/..' / module.relative_to(self.root)
         self.assertIsNone(m.real_write_refusal(dotdot))
-        escape = module.parent / '../../../../../../jcv-podcast/podcast/tools/lib/drive_api_uploader.py'
+        escape = module.parent / '../../../../../../../jcv-podcast/podcast/tools/lib/drive_api_uploader.py'
+        self.assertEqual(escape.resolve(), self.root.resolve() / m.READ_ONLY_CHECKOUT)  # really lands on the checkout
         self.assertIsNotNone(m.real_write_refusal(escape))
+
+    def test_release_folder_name_with_trailing_newline_is_refused(self):
+        self.place(WEEKLY + '/' + SHA + '\n')
+        self.assertIsNotNone(m.real_write_refusal())
 
     def test_no_environment_variable_widens_the_allowlist(self):
         source = (TOOLS / 'lib/drive_api_uploader.py').read_text()

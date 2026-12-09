@@ -163,7 +163,7 @@ def real_write_refusal(module=None):
         parts = relative.relative_to(release_root).parts
         if len(parts) != len(SOURCE_PATH.parts) + 1 or Path(*parts[1:]) != SOURCE_PATH:
             return 'uploader is not <sha>/' + str(SOURCE_PATH) + ' under ' + str(release_root)
-        if not RELEASE_SHA_RE.match(parts[0]):
+        if not RELEASE_SHA_RE.fullmatch(parts[0]):
             return 'release folder is not a 40-hex commit'
         release = root / release_root / parts[0]
         try:
