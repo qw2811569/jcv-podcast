@@ -261,6 +261,14 @@ export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection
   return [...byFile.values()].sort((a, b) => a.mops_filename.localeCompare(b.mops_filename))
 }
 
+async function partialResearchRound(podcastRoot, episodeArg) {
+  const { validateCurrentPostCloseWitness, POST_CLOSE_PARTIAL_STATUS } = await import('./check-post-close-witness.mjs')
+  try {
+    const checked = validateCurrentPostCloseWitness({ podcastDir: path.resolve(podcastRoot), episodeArg, allowPartialResearch: true })
+    return checked.status === POST_CLOSE_PARTIAL_STATUS
+  } catch { return false }
+}
+
 export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, fetchedAt = new Date().toISOString(), replay = false } = {}) {
   requireExplicitReplayMode(podcastRoot, replay)
   if (replay) assertIsolatedReplayRoot({ podcastDir: podcastRoot, episodeArg })
@@ -270,7 +278,9 @@ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episo
   const selection = resolveMaterialCandidates({ podcastRoot, episodeArg })
   const producer = collect ?? (await import('./collect-candidate-financials.mjs')).collectCandidateFinancials
   const { confirmedDualMarketClosure } = await import('./lib/market-closure.mjs')
-  const result = await producer({
+  // EP78 HA 12/4：只有本輪已驗的研究專用 PARTIAL witness，且候選財報 collector 以官方端點傳輸耗盡失敗、
+  // 也沒留下任何候選財報檔時，才把候選財報列為具名缺件繼續交研究；其他錯誤照舊擋，不抓替代資料。
+  const financialArgs = {
     podcastRoot: path.resolve(podcastRoot), episodeArg,
     asOfDate: selection.asOfDate, stockIds: selection.stockIds, fetchedAt, write: true,
     // 休市錄音日遇 MOPS 單季端點整批 307：保留月營收／累計季報，
@@ -284,7 +294,16 @@ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episo
       external_peers: selection.externalPeers ?? [],
       source_refs: selection.sourceRefs,
     },
-  })
+  }
+  let result
+  try {
+    result = await producer(financialArgs)
+  } catch (error) {
+    const candidatePath = path.join(path.resolve(podcastRoot), episodeArg, 'editorial-intake-sources', 'research', 'candidate-financials.json')
+    if (replay || !/JSON transport exhausted/u.test(String(error?.message)) || fs.existsSync(candidatePath)
+      || !(await partialResearchRound(podcastRoot, episodeArg))) throw error
+    result = { manifest: null, manifestPath: null, financialGap: { code: 'CANDIDATE_FINANCIALS_UNAVAILABLE_PARTIAL', reason: String(error.message) } }
+  }
   const documentSources = resolveMaterialDocuments({ podcastRoot, selection })
   let marketResult = null
   if (fs.existsSync(path.join(podcastRoot, 'data/sector-taxonomy.json'))) {
@@ -346,9 +365,15 @@ async function main() {
     if (args[i - 1] === '--episode') episodeArg = value
     else podcastRoot = path.resolve(value)
   }
-  const { selection, manifest, manifestPath, newsResult } = await prepareCoworkMaterials({ podcastRoot, episodeArg, replay })
-  console.log(`COWORK_MATERIALS_COLLECTED ${episodeArg} candidates=${selection.stockIds.length} path=${manifestPath}`)
-  console.log(formatFinancialCoverageSummary(manifest))
+  const prepareCoworkMaterialsResult = prepareCoworkMaterials({ podcastRoot, episodeArg, replay })
+  const { selection, manifest, manifestPath, newsResult } = await prepareCoworkMaterialsResult
+  const materials = await prepareCoworkMaterialsResult
+  if (materials.financialGap) {
+    console.log(`COWORK_MATERIALS_FINANCIALS_MISSING_PARTIAL ${episodeArg} code=${materials.financialGap.code}；候選財報未成檔，研究 brief 須明寫缺件、不得引用財報數字／勝率／模型輸出：${materials.financialGap.reason}`)
+  } else {
+    console.log(`COWORK_MATERIALS_COLLECTED ${episodeArg} candidates=${selection.stockIds.length} path=${manifestPath}`)
+    console.log(formatFinancialCoverageSummary(manifest))
+  }
   if (selection.externalPeers?.length) {
     console.log(`EXTERNAL_PEERS ${selection.externalPeers.map((peer) => `${peer.ticker}${peer.name ? `(${peer.name})` : ''}`).join(' ')}`
       + '；海外同業保留官方研究參照與缺口，不進台股財務 collector')

@@ -249,11 +249,11 @@ for (const [handoffExit, checkExit] of [[0, 0], [9, -1], [0, 8]]) {
       'tools/collect-market-pack.mjs --episode ep53 --week 2026-09-07 --baseline 2026-09-04',
       'tools/check-market-pack.mjs --pack ep53/market-pack.draft.json',
       'tools/promote-draft.mjs ep53 market-pack',
+      // 升格後先驗市場錨 canonical 本體，通過才收集／升格族群榜。
+      'tools/check-market-pack.mjs --pack ep53/market-pack.json',
       'tools/collect-sector-board.mjs --episode ep53 --baseline 2026-09-04 --end 2026-09-09',
       'tools/check-sector-board.mjs --scan ep53/sector-board.draft.json --market-pack ep53/market-pack.json',
       'tools/promote-draft.mjs ep53 sector-board',
-      // 升格後再驗 canonical 本體一次：交接出去的是 canonical，不是 draft。
-      'tools/check-market-pack.mjs --pack ep53/market-pack.json',
       'tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/market-pack.json',
       'tools/collect-weekly-scorecard.mjs --episode ep53',
       'tools/verify-weekly-scorecard.mjs --episode ep53 --data-only',
@@ -1442,10 +1442,10 @@ const WED_RAW_FIRST_CALLS = [
   'tools/collect-market-pack.mjs --episode ep53 --week 2026-09-07 --baseline 2026-09-04',
   'tools/check-market-pack.mjs --pack ep53/market-pack.draft.json',
   'tools/promote-draft.mjs ep53 market-pack',
+  'tools/check-market-pack.mjs --pack ep53/market-pack.json',
   'tools/collect-sector-board.mjs --episode ep53 --baseline 2026-09-04 --end 2026-09-09',
   'tools/check-sector-board.mjs --scan ep53/sector-board.draft.json --market-pack ep53/market-pack.json',
   'tools/promote-draft.mjs ep53 sector-board',
-  'tools/check-market-pack.mjs --pack ep53/market-pack.json',
   'tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/market-pack.json',
   'tools/collect-weekly-scorecard.mjs --episode ep53',
   'tools/verify-weekly-scorecard.mjs --episode ep53 --data-only',
@@ -2052,10 +2052,10 @@ test('JP-30 重現 12/09 16:00：當日 T86「很抱歉，沒有符合條件的�
     'tools/collect-market-pack.mjs --episode ep53 --week 2026-09-07 --baseline 2026-09-04 --recording',
     'tools/check-market-pack.mjs --pack ep53/recording-market-pack.draft.json --profile recording',
     'tools/promote-draft.mjs ep53 recording-market-pack',
+    'tools/check-market-pack.mjs --pack ep53/recording-market-pack.json --profile recording',
     'tools/collect-sector-board.mjs --episode ep53 --baseline 2026-09-04 --end 2026-09-09 --market-pack ep53/recording-market-pack.json',
     'tools/check-sector-board.mjs --scan ep53/sector-board.draft.json --market-pack ep53/recording-market-pack.json',
     'tools/promote-draft.mjs ep53 sector-board',
-    'tools/check-market-pack.mjs --pack ep53/recording-market-pack.json --profile recording',
     'tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/recording-market-pack.json',
     'tools/collect-weekly-scorecard.mjs --episode ep53',
     'tools/verify-weekly-scorecard.mjs --episode ep53 --data-only',
@@ -2177,3 +2177,35 @@ test('JP-30 重試：已交付的 recording fallback 集只唯讀重驗 recordin
   assert.ok(calls.includes('tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/recording-market-pack.json'), calls.join('\n'))
   assert.doesNotMatch(calls.join('\n'), /collect-|promote-draft|run-cowork-handoff/u)
 })
+
+test('JP-30＋#232 minor 1：既有 recording-market-pack 壞掉或非 fallback 且無 sector-board 時，先於 market-pack 擋下，不留已升格 sector-board', t => {
+  for (const [label, body] of [
+    ['同日非 fallback', jp30RecordingPack({ is_fallback: false, institutional_as_of: '2026-09-09', fallback_reason: null })],
+    ['JSON 損壞', '{corrupt json'],
+  ]) {
+    const options = { ...JP30_WED_16, existingArtifacts: { 'recording-market-pack.json': body } }
+    const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), options)
+    assert.equal(f.child.status, 2, `${label}: ${f.logText()}`)
+    assert.equal(f.witness.phase, 'market-pack-check', label)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /collect-sector-board|promote-draft|run-cowork-handoff/u, label)
+    assert.equal(f.read('ep53/sector-board.json'), null, `${label} 不應升格 sector-board.json`)
+    assert.equal(f.read('ep53/sector-board.draft.json'), null, `${label} 不應收集 sector-board.draft.json`)
+  }
+})
+
+for (const [label, badDate] of [
+  ['空字串', ''],
+  ['非 ISO 字串', 'bad-date'],
+  ['無連字號緊湊格式', '20260908'],
+  ['無效曆日（2026-02-30）', '2026-02-30'],
+]) {
+  test(`JP-30＋#232 minor 2：institutional_as_of=${label} 須以 date.fromisoformat 嚴格拒收，不留 sector-board`, t => {
+    const options = { ...JP30_WED_16, existingArtifacts: { 'recording-market-pack.json': jp30RecordingPack({ institutional_as_of: badDate }) } }
+    const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), options)
+    assert.equal(f.child.status, 2, f.logText())
+    assert.equal(f.witness.phase, 'market-pack-check')
+    assert.match(f.witness.message, /不是早於 2026-09-09 的有效 ISO 日期/u)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /collect-sector-board|promote-draft|run-cowork-handoff/u)
+    assert.equal(f.read('ep53/sector-board.json'), null)
+  })
+}

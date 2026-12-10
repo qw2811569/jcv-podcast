@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "6d62d5ccc00d4158019c0d87a923afdf919b57d08659d578d1115adec36ec58d"
+      "sha256": "dd7bb6df434fa5612494f88294bdddf32db0635fc6e99f052897a3c9d2a7ba4c"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "91776453d2135fdf4a412b488bc3d5e96450e61146811ecb933cd63ce1a5389c"
+      "sha256": "a98eccef1a486b80c5dd61655bdfbd37a85cbd369f5a5fcf466aba14c2e5714d"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
-      "sha256": "4caeed3059872e388b1d26d138fd8e193a7c3108d32495eaf7cc1d231abba1cd"
+      "sha256": "b3119598a5a37244b167c358aea57c1e6cdfe80f0b8743c220f14330d3adc770"
     },
     {
       "path": "podcast/tools/check-metaphor-writeback.mjs",
@@ -451,7 +451,7 @@
     },
     {
       "path": "podcast/tools/check-post-close-witness.mjs",
-      "sha256": "cfa443f633358741d87f6f8eaf6ac321929da9d83a6bdb67a890be1d995574a5"
+      "sha256": "30dce5ba9c965e384e6c6ed14bbd88971cb4be3e289bd66bfa0cad6a87b67007"
     },
     {
       "path": "podcast/tools/check-predicate-parity.mjs",
@@ -603,7 +603,7 @@
     },
     {
       "path": "podcast/tools/cowork-brief.schema.json",
-      "sha256": "7ca5f91b27cb92033924ebd37ffb44032c7e00526f3e42365c99953c230f4660"
+      "sha256": "315d5f8debc44edf02970c5ec5d4f03fcf586b137213e2b7d7c32944e58a56e5"
     },
     {
       "path": "podcast/tools/cowork-session-guard.mjs",
@@ -939,7 +939,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-release-route.mjs",
-      "sha256": "944055ce2eb390b525d6265425385b8542e8c0ee1e56565e101bf872adc71042"
+      "sha256": "74da6cae60c60948d4b1bd555d281ffc9ecd00a4e2b9671dc21656adc7111361"
     },
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
@@ -1491,7 +1491,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "d758846cd20404501792838e8ec49d0b14eb509a393661442dc694c6c776907c"
+      "sha256": "8c789336b51377c7c3bd444ff1c1ea65e5f793d7e00ba45b698dc691d3b8cab0"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1503,7 +1503,7 @@
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
-      "sha256": "b59420ed5f05d33b6d5fb8d7dc747046bd6541aca918f136e09070714db57a6f"
+      "sha256": "f4cce9dc23a2ef3e234cf3bd0a2163086c0313d2da2def4d29c3ba881bfbd1c9"
     },
     {
       "path": "podcast/tools/prepare-ep58-friday-release.mjs",
@@ -1631,7 +1631,7 @@
     },
     {
       "path": "podcast/tools/run-cowork-handoff.mjs",
-      "sha256": "0157d64206b297625aa22f041291ad80913649a0ad8c4e25bd30ae3de637c281"
+      "sha256": "8e875cf4036f194d0572c229d580c6f3fdaa901568bfcc8500b9baead2dd70e3"
     },
     {
       "path": "podcast/tools/run-cowork-intake-job.mjs",
@@ -1815,7 +1815,7 @@
     },
     {
       "path": "podcast/tools/vendor/cowork-brief-validator.mjs",
-      "sha256": "624b3f722b33e45e5824efd565e020a15ba06439d2609802b71267c08ee072e5"
+      "sha256": "1f97e6395263cabdf6f12a86d9cafecf7051c491ab56fb3c37fb1886b8aba8d3"
     },
     {
       "path": "podcast/tools/verify-publication.mjs",

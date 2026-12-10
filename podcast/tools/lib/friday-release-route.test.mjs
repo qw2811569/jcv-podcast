@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { declareFridayReleaseRoute, readFridayReleaseRoute, appRawReceipts, sha } from './friday-release-route.mjs'
+import { declareFridayReleaseRoute, readFridayReleaseRoute, appRawReceipts, sha, validateRoute } from './friday-release-route.mjs'
 import { inspectRelease, runRelease, runReleaseTick } from '../run-podcast-release-job.mjs'
 import { appReleaseCalendarReceipt, prepareResearchMainlineCalendar } from '../prepare-research-mainline-calendar.mjs'
 import { reconcileResearchMainlineDeadline } from './research-mainline-deadline.mjs'
@@ -52,7 +52,8 @@ test('G15: declaration is append-only, exact registry/date/config bound; late, m
     if (mode === 'already-scanned') f.put('podcast/ep70/biaotai-scan.json', {})
     if (mode === 'symlink') { fs.rmdirSync(path.join(f.root, 'ep70')); fs.symlinkSync(f.repo, path.join(f.root, 'ep70')) }
     if (mode === 'mixed') { declareFridayReleaseRoute({ podcastDir: f.root, now: before }); f.registry.episodes.ep70.air_date = '2026-11-13'; f.put('podcast/episode-registry.json', f.registry) }
-    assert.throws(() => declareFridayReleaseRoute({ podcastDir: f.root, now: mode === 'late' ? friday : before }), /ROUTE_/)
+    // 12/4 HA 裁決：宣告時限改為播出日（台北）23:59:59 前（嚴格小於）；late 改用 23:59:59 整。
+    assert.throws(() => declareFridayReleaseRoute({ podcastDir: f.root, now: mode === 'late' ? new Date('2026-11-06T15:59:59Z') : before }), /ROUTE_/)
   })
 })
 
@@ -316,4 +317,35 @@ scan={'schema':'biaotai-app-raw/v1','authority':'raw_material_only','episode':70
   assert.doesNotMatch(bad.error, /reading 'length'/)
   const assertion = spawnSync(process.execPath, [...base, '--assert-slot', 'wed', '--dry-run'], { encoding: 'utf8' })
   assert.equal(assertion.status, 2); assert.match(assertion.stderr, /assertion 不得覆蓋 canonical registry/)
+})
+
+test('EP78 HA 12/4：宣告時限為播出日（台北）23:59:59 前，嚴格小於；只認播出日當天的真 declared_at', async t => {
+  const legal = ['2026-11-06T12:00:00Z', '2026-11-06T15:59:58.999Z', '2026-11-06T12:16:00Z']  // 20:00、23:59:58.999、20:16 台北
+  for (const at of legal) await t.test(`ok ${at}`, st => {
+    const f = fixture(st)
+    const route = declareFridayReleaseRoute({ podcastDir: f.root, now: new Date(at) })
+    assert.equal(route.declared_at, new Date(at).toISOString())
+    assert.deepEqual(readFridayReleaseRoute({ podcastDir: f.root, episode: 'ep70' }), route)
+  })
+  for (const at of ['2026-11-06T15:59:59Z', '2026-11-06T16:00:00Z', '2026-11-07T00:00:00Z']) await t.test(`late ${at}`, st => {
+    const f = fixture(st)
+    assert.throws(() => declareFridayReleaseRoute({ podcastDir: f.root, now: new Date(at) }), /FRIDAY_ROUTE_(BINDING_INVALID|NOT_EXACT_DAY)/)
+    assert.equal(fs.existsSync(path.join(f.root, 'ep70/friday-release-route.json')), false)
+  })
+  await t.test('讀回：檔內 declared_at 在 23:59:59、前一天、UTC 同日晚 8 小時（台北隔日）都拒', st => {
+    const f = fixture(st)
+    const route = declareFridayReleaseRoute({ podcastDir: f.root, now: new Date('2026-11-06T12:00:00Z') })
+    for (const bad of ['2026-11-06T15:59:59.000Z', '2026-11-05T15:59:59.999Z', '2026-11-06T23:59:00Z']) {
+      assert.throws(() => validateRoute({ ...route, declared_at: bad }, { episode: 'ep70', entry: f.registry.episodes.ep70 }), /FRIDAY_ROUTE_BINDING_INVALID/)
+    }
+    assert.equal(validateRoute({ ...route, declared_at: '2026-11-05T16:00:00.000Z' }, { episode: 'ep70', entry: f.registry.episodes.ep70 }).declared_at, '2026-11-05T16:00:00.000Z')
+  })
+  await t.test('scan 後宣告仍 DECLARATION_TOO_LATE；既有 route 不重選', st => {
+    const f = fixture(st)
+    f.put('podcast/ep70/biaotai-scan.json', {})
+    assert.throws(() => declareFridayReleaseRoute({ podcastDir: f.root, now: new Date('2026-11-06T13:00:00Z') }), /DECLARATION_TOO_LATE/)
+    const g = fixture(st)
+    const first = declareFridayReleaseRoute({ podcastDir: g.root, now: new Date('2026-11-06T12:30:00Z') })
+    assert.deepEqual(declareFridayReleaseRoute({ podcastDir: g.root, now: new Date('2026-11-06T15:00:00Z') }), first)
+  })
 })
