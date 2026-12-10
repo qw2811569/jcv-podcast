@@ -6,8 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
 
-const formalIdentity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
-  'project/project-id': 'jcv-dev-joyce-20260605' }
+const formalIdentity = { host: 'Mac-mini' }
 const fail = reason => { throw Error(reason) }
 function safe(file) {
   if (typeof file !== 'string' || !path.isAbsolute(file) || file.split(path.sep).includes('..')) fail('CANDIDATE_UNSAFE_PATH')
@@ -23,14 +22,9 @@ function read(file) {
   return fs.readFileSync(file)
 }
 async function hostIdentity() {
-  const identity = {}
-  for (const key of Object.keys(formalIdentity)) {
-    const response = await fetch('http://metadata.google.internal/computeMetadata/v1/' + key,
-      { headers: { 'Metadata-Flavor': 'Google' }, signal: AbortSignal.timeout(5000), redirect: 'error' })
-    if (!response.ok) fail('FORMAL_HOST_REQUIRED')
-    identity[key] = await response.text()
-  }
-  return identity
+  // mac-mini local host check (replaces GCP metadata identity, 2026-11-29)
+  const { hostname } = await import('node:os')
+  return { host: hostname().split('.')[0] }
 }
 
 // Release supplies exact roots in a local contract; there is no default writer

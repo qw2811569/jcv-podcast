@@ -19,8 +19,7 @@ class TickTests(unittest.TestCase):
             drive.close=lambda:None
             # Synthetic Drive seam; exact tracked EP67 originals, true discovery,
             # tick and Node CLI consumer. No native/recording claim.
-            identity={'instance/name':'jcv-dev','instance/id':'6713727124463636319',
-                      'project/project-id':'jcv-dev-joyce-20260605'}
+            identity={'host':'Mac-mini'}
             registry={'active_episode':'ep67','episodes':{'ep67':{'status':'in_production','air_date':'2026-10-28'}}}
             (root/'podcast/episode-registry.json').write_text(json.dumps(registry))
             c.update(schema='drive-candidate-runtime/v1',identity=identity,node_binary='node')
@@ -178,7 +177,7 @@ class TickTests(unittest.TestCase):
             contract_path=root/'deploy/drive-candidate-runtime.production.json'
             contract_path.write_text(json.dumps(c))
             config=root/'.podcast-local.json'
-            config.write_text(json.dumps({'mode':'production-vm','writerHost':'jcv-dev'}))
+            config.write_text(json.dumps({'mode':'production-vm','writerHost':'Mac-mini'}))
             manifest=root/'deploy/vm-runtime-manifest.json'
             required=['deploy/drive-candidate-runtime.production.json',
                 'deploy/systemd-user-formal/jcv-podcast-drive-receive.service',
@@ -197,22 +196,39 @@ class TickTests(unittest.TestCase):
             manifest.write_text(json.dumps({'schema':'podcast-vm-runtime/v1','files':rows}))
             env={'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest(),
                  'PODCAST_VM_CONFIG_SHA256':hashlib.sha256(config.read_bytes()).hexdigest()}
-            def metadata(request, timeout):
-                key=request.full_url.split('/computeMetadata/v1/')[1]
-                return BytesIO(m.IDENTITY[key].encode())
-            with patch.object(m,'ROOT',root), patch.object(m.urllib.request,'urlopen',metadata):
-                self.assertEqual(m.verify_release(contract_path,env),c)
-                sealed=manifest.read_bytes()
-                for missing in ('podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
-                                'podcast/tools/lib/drive_api_uploader.py'):
-                    reduced=json.loads(sealed);reduced['files']=[r for r in rows if r['path']!=missing]
-                    manifest.write_text(json.dumps(reduced))
-                    reduced_env={**env,'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
-                    with self.assertRaisesRegex(ValueError,'RUNTIME_REQUIRED_PIN_MISSING'):m.verify_release(contract_path,reduced_env)
-                manifest.write_bytes(sealed)
-                with self.assertRaisesRegex(ValueError,'MANIFEST_PIN_MISMATCH'):m.verify_release(contract_path,{})
-                contract_path.write_text(contract_path.read_text()+' ')
-                with self.assertRaisesRegex(ValueError,'SOURCE_PIN_MISMATCH'):m.verify_release(contract_path,env)
+            with patch.object(m,'ROOT',root):
+                with patch('socket.gethostname',return_value='Mac-mini.local'):
+                    self.assertEqual(m.verify_release(contract_path,env),c)
+                for bad_host in ('jcv-dev', 'jcv-code-dev', 'linux-ci'):
+                    with patch('socket.gethostname',return_value=bad_host), self.assertRaisesRegex(ValueError,'RUNTIME_FORMAL_HOST_REQUIRED'):
+                        m.verify_release(contract_path,env)
+                with patch('socket.gethostname',return_value='Mac-mini.local'):
+                    sealed_contract=contract_path.read_bytes()
+                    sealed=manifest.read_bytes()
+                    legacy_contract={**c,'host':'jcv-dev','identity':{'instance/name':'jcv-dev'}}
+                    contract_path.write_text(json.dumps(legacy_contract))
+                    legacy_rows=[{**r,'sha256':hashlib.sha256(contract_path.read_bytes()).hexdigest()} if r['path']=='deploy/drive-candidate-runtime.production.json' else r for r in rows]
+                    manifest.write_text(json.dumps({'schema':'podcast-vm-runtime/v1','files':legacy_rows}))
+                    legacy_env={**env,'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
+                    with self.assertRaisesRegex(ValueError,'RUNTIME_CONTRACT_INVALID'):
+                        m.verify_release(contract_path,legacy_env)
+                    contract_path.write_bytes(sealed_contract)
+                    manifest.write_bytes(sealed)
+                    config.write_text(json.dumps({'mode':'production-vm','writerHost':'jcv-dev'}))
+                    bad_cfg_env={**env,'PODCAST_VM_CONFIG_SHA256':hashlib.sha256(config.read_bytes()).hexdigest()}
+                    with self.assertRaisesRegex(ValueError,'RUNTIME_CONFIG_PIN_MISMATCH'):
+                        m.verify_release(contract_path,bad_cfg_env)
+                    config.write_text(json.dumps({'mode':'production-vm','writerHost':'Mac-mini'}))
+                    for missing in ('podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
+                                    'podcast/tools/lib/drive_api_uploader.py'):
+                        reduced=json.loads(sealed);reduced['files']=[r for r in rows if r['path']!=missing]
+                        manifest.write_text(json.dumps(reduced))
+                        reduced_env={**env,'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
+                        with self.assertRaisesRegex(ValueError,'RUNTIME_REQUIRED_PIN_MISSING'):m.verify_release(contract_path,reduced_env)
+                    manifest.write_bytes(sealed)
+                    with self.assertRaisesRegex(ValueError,'MANIFEST_PIN_MISMATCH'):m.verify_release(contract_path,{})
+                    contract_path.write_text(contract_path.read_text()+' ')
+                    with self.assertRaisesRegex(ValueError,'SOURCE_PIN_MISMATCH'):m.verify_release(contract_path,env)
     def test_slow_discovery_cannot_start_writer_after_deadline(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); m,c,s=self.fixture(root)

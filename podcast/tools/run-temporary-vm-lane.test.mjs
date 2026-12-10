@@ -76,18 +76,19 @@ test('production-vm mode runs on the writer host only, with its own config pin',
   fs.writeFileSync(path.join(podcastDir, 'tools/podcast-recording-preflight.mjs'), source)
   const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
   const writeConfig = config => { fs.writeFileSync(path.join(repo, '.podcast-local.json'), JSON.stringify(config)); return hash(fs.readFileSync(path.join(repo, '.podcast-local.json'))) }
-  const configSha = writeConfig({ mode: 'production-vm', writerHost: 'jcv-dev', enabledLanes: ['recording-preflight'] })
+  const configSha = writeConfig({ mode: 'production-vm', writerHost: 'Mac-mini', enabledLanes: ['recording-preflight'] })
   const manifestBytes = JSON.stringify({ schema: 'podcast-vm-runtime/v1', configuration_sha256: 'd'.repeat(64),
     files: [{ path: 'podcast/tools/podcast-recording-preflight.mjs', sha256: hash(source) }] })
   fs.writeFileSync(path.join(repo, 'deploy/vm-runtime-manifest.json'), manifestBytes)
   const env = { PODCAST_VM_MANIFEST_SHA256: hash(manifestBytes), PODCAST_VM_CONFIG_SHA256: configSha }
   const now = new Date('2026-10-13T18:30:00+08:00')
-  const run = (options = {}) => runTemporaryLane({ podcastDir, lane: 'recording-preflight', now, hostname: 'jcv-dev.asia-east1-b.c.example.internal', env, expectedMode: 'production-vm', ...options })
+  const run = (options = {}) => runTemporaryLane({ podcastDir, lane: 'recording-preflight', now, hostname: 'Mac-mini.local', env, expectedMode: 'production-vm', ...options })
   const result = await run()
   assert.equal(result.status, 'COMMAND_COMPLETED')
   assert.equal(fs.readFileSync(marker, 'utf8'), 'real-child')
   fs.rmSync(marker)
   await assert.rejects(run({ hostname: 'jcv-code-dev.asia-east1-b.c.example.internal' }), /VM_RUNTIME_WRITER_HOST_MISMATCH/)
+  await assert.rejects(run({ hostname: 'jcv-dev' }), /VM_RUNTIME_WRITER_HOST_MISMATCH/)
   await assert.rejects(run({ env: { PODCAST_VM_MANIFEST_SHA256: env.PODCAST_VM_MANIFEST_SHA256 } }), /VM_RUNTIME_CONFIG_PIN/)
   await assert.rejects(run({ env: { ...env, PODCAST_VM_CONFIG_SHA256: 'e'.repeat(64) } }), /VM_RUNTIME_CONFIG_PIN/)
   await assert.rejects(run({ env: { PODCAST_VM_CONFIG_SHA256: configSha } }), /VM_RUNTIME_MANIFEST_PIN/)
@@ -158,13 +159,14 @@ test('unit mode must match the config; non-writer hosts refuse first and silentl
     files: [{ path: 'podcast/tools/podcast-recording-preflight.mjs', sha256: hash(source) }] })
   fs.writeFileSync(path.join(repo, 'deploy/vm-runtime-manifest.json'), manifestBytes)
   const now = new Date('2026-10-13T18:30:00+08:00')
-  const host = 'jcv-dev.asia-east1-b.c.example.internal'
+  const host = 'Mac-mini.local'
   // A formal unit on a host still carrying a temporary config must not fall back to the temporary path.
   await assert.rejects(runTemporaryLane({ podcastDir, lane: 'recording-preflight', now, hostname: host, env: {}, expectedMode: 'production-vm' }), /VM_RUNTIME_MODE_MISMATCH/)
-  const productionSha = writeConfig({ mode: 'production-vm', writerHost: 'jcv-dev', enabledLanes: ['recording-preflight'] })
+  const productionSha = writeConfig({ mode: 'production-vm', writerHost: 'Mac-mini', enabledLanes: ['recording-preflight'] })
   // A temporary unit must not run a production config either.
   await assert.rejects(runTemporaryLane({ podcastDir, lane: 'recording-preflight', now, hostname: host, env: {} }), /VM_RUNTIME_MODE_MISMATCH/)
   // Wrong host is refused before (and regardless of) the pins.
+  await assert.rejects(runTemporaryLane({ podcastDir, lane: 'recording-preflight', now, hostname: 'jcv-dev', env: {}, expectedMode: 'production-vm' }), /VM_RUNTIME_WRITER_HOST_MISMATCH/)
   await assert.rejects(runTemporaryLane({ podcastDir, lane: 'recording-preflight', now, hostname: 'jcv-code-dev.x', env: {}, expectedMode: 'production-vm' }), /VM_RUNTIME_WRITER_HOST_MISMATCH/)
   assert.equal(startupFailureAction(Error('VM_RUNTIME_WRITER_HOST_MISMATCH')), 'silent')
   assert.equal(startupFailureAction(Error('VM_RUNTIME_MODE_MISMATCH')), 'silent')
@@ -172,7 +174,7 @@ test('unit mode must match the config; non-writer hosts refuse first and silentl
   // Read-only acceptance gate: same checks as a launch, never starts the producer.
   const env = { PODCAST_VM_MANIFEST_SHA256: hash(manifestBytes), PODCAST_VM_CONFIG_SHA256: productionSha }
   const gate = verifyLaneGate({ podcastDir, lane: 'recording-preflight', hostname: host, env, expectedMode: 'production-vm', now })
-  assert.deepEqual([gate.ok, gate.mode, gate.writer_host, gate.manifest_sha256], [true, 'production-vm', 'jcv-dev', hash(manifestBytes)])
+  assert.deepEqual([gate.ok, gate.mode, gate.writer_host, gate.manifest_sha256], [true, 'production-vm', 'Mac-mini', hash(manifestBytes)])
   assert.equal(fs.existsSync(marker), false)
   assert.equal(fs.existsSync(path.join(podcastDir, 'data/vm-runtime')), false, 'a gate check writes no receipt')
 })

@@ -400,7 +400,7 @@ class RuntimeTest(unittest.TestCase):
             for name in ('config.json', 'model.bin', 'tokenizer.json'):
                 (model / name).write_bytes(b'local model fixture')
                 model_files[name] = w.worker.identify(model / name)['sha256']
-            config = {'mode': 'production-vm', 'writerHost': 'jcv-dev', 'recordingNotionWriter': 'claude-app',
+            config = {'mode': 'production-vm', 'writerHost': 'Mac-mini', 'recordingNotionWriter': 'claude-app',
                 'postrecord': {'enabled': False, 'notion_append_enabled': False},
                 'postrecord_drive': {'enabled': True, 'python': sys.executable,
                     'model': str(model), 'model_files': model_files}}
@@ -420,27 +420,28 @@ class RuntimeTest(unittest.TestCase):
             manifest.write_bytes(w.worker.encoded({'schema': 'podcast-vm-runtime/v1', 'files': pins}))
             env = {'PODCAST_VM_CONFIG_SHA256': w.worker.identify(config_file)['sha256'],
                 'PODCAST_VM_MANIFEST_SHA256': w.worker.identify(manifest)['sha256']}
-            self.assertEqual(w.worker.verify_runtime(repo, target='drive', hostname='jcv-dev', env=env), config['postrecord_drive'])
+            self.assertEqual(w.worker.verify_runtime(repo, target='drive', hostname='Mac-mini', env=env), config['postrecord_drive'])
             with self.assertRaisesRegex(ValueError, 'POSTRECORD_NOT_CONFIGURED'):
-                w.worker.verify_runtime(repo, hostname='jcv-dev', env=env)
-            with self.assertRaisesRegex(ValueError, 'WRITER_HOST_MISMATCH'):
-                w.worker.verify_runtime(repo, target='drive', hostname='jcv-code-dev', env=env)
+                w.worker.verify_runtime(repo, hostname='Mac-mini', env=env)
+            for bad_host in ('jcv-code-dev', 'jcv-dev'):
+                with self.assertRaisesRegex(ValueError, 'WRITER_HOST_MISMATCH'):
+                    w.worker.verify_runtime(repo, target='drive', hostname=bad_host, env=env)
             with self.assertRaisesRegex(ValueError, 'CONFIG_PIN_MISMATCH'):
-                w.worker.verify_runtime(repo, target='drive', hostname='jcv-dev', env={})
+                w.worker.verify_runtime(repo, target='drive', hostname='Mac-mini', env={})
             (model / 'model.bin').write_bytes(b'drift')
             with self.assertRaisesRegex(ValueError, 'LOCAL_MODEL_PIN_MISMATCH'):
-                w.worker.verify_runtime(repo, target='drive', hostname='jcv-dev', env=env)
+                w.worker.verify_runtime(repo, target='drive', hostname='Mac-mini', env=env)
             (model / 'model.bin').write_bytes(b'local model fixture')
             missing = [p for p in pins if not p['path'].endswith('transcript-drive-adapter.py')]
             manifest.write_bytes(w.worker.encoded({'schema': 'podcast-vm-runtime/v1', 'files': missing}))
             env['PODCAST_VM_MANIFEST_SHA256'] = w.worker.identify(manifest)['sha256']
             with self.assertRaisesRegex(ValueError, 'POSTRECORD_DRIVE_SOURCE_PINS_REQUIRED'):
-                w.worker.verify_runtime(repo, target='drive', hostname='jcv-dev', env=env)
+                w.worker.verify_runtime(repo, target='drive', hostname='Mac-mini', env=env)
             manifest.write_bytes(w.worker.encoded({'schema': 'podcast-vm-runtime/v1', 'files': pins}))
             env['PODCAST_VM_MANIFEST_SHA256'] = w.worker.identify(manifest)['sha256']
             (repo / 'podcast/tools/run-postrecord-drive.py').write_bytes(b'drift')
             with self.assertRaisesRegex(ValueError, 'SOURCE_PIN_MISMATCH'):
-                w.worker.verify_runtime(repo, target='drive', hostname='jcv-dev', env=env)
+                w.worker.verify_runtime(repo, target='drive', hostname='Mac-mini', env=env)
 
 
 if __name__ == '__main__':

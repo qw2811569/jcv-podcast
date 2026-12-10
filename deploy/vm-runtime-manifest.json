@@ -7,7 +7,7 @@
     },
     {
       "path": "deploy/drive-candidate-runtime.production.json",
-      "sha256": "cc042aad23971dcafce5770b492b79e60a887c84aa3e71c149917802fd9191ce"
+      "sha256": "c0498e2e5e6f0e6f95656ecd1bf51f61de456fb313f6affc8b11347860fa5c6e"
     },
     {
       "path": "deploy/postrecord-drive.example.json",
@@ -831,15 +831,15 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "18dec313ea247d764a12048c900dff9570902fae6777f4b61bada976572e9d76"
+      "sha256": "e8105ce0392f50a1860f4c23a2d1276110d7f1d4c9bbc814885e84a493f633c6"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "8a36052b13fb7e96278245062c4cf092ea3f591b9f467ffb9d2e21fe97fbeb2a"
+      "sha256": "a4e4f805940bc478865c7edf772b4777ef3c57666071fe2f2a87616cb076596b"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
-      "sha256": "dd1095e7960bcf7ce61d1eb6461146881dd2e6ad819b6b8740dfc9475ae9fd13"
+      "sha256": "a11dff22342b5a489ac54bf0d8130470eae0e0cec3e0a11831060c0b7316cdb7"
     },
     {
       "path": "podcast/tools/lib/drive_api_uploader.py",
@@ -1639,11 +1639,11 @@
     },
     {
       "path": "podcast/tools/run-drive-candidate-delivery.mjs",
-      "sha256": "35ac4f1dcf65e6fe5f55bae89ceaf2c5a45db1e5807fbf9806c2107d98dddd7c"
+      "sha256": "20310148b6683c0193a96edd4ac82bc77bb90f2a7477a828a0f4cc5ba837114a"
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "d99344d646e009059a1fd2b443d2da9f5695bdd9a7d645479457e52be1d55138"
+      "sha256": "a3209dd64cc8dd6173a2eabf861fa9059c83bd9f56c57a0935270b01dc534151"
     },
     {
       "path": "podcast/tools/run-negative-fixtures.mjs",
@@ -1679,7 +1679,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "8314b3e2d7c97b06c470371536c513fd7677576970a4ac97341eb995f4bbeed3"
+      "sha256": "edd2014e0d6ce52c136a2f0c92229d735793600d8ff6ad67be1cff35804aaa0d"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",
