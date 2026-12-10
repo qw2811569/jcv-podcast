@@ -15,7 +15,7 @@
 
 1. **禁止在吸收完成前開啟自動 CD**：若直接用現有 `release/p3-drive-flow-v3` 覆蓋正式根，會將 Category A 的 EP78 overlay 與 Category B 的 mac-mini 本機化（`Mac-mini` identity、node/codex 路徑）直接洗掉，導致正式排程失敗或退化。
 2. **吸收目標**：在 `release/p3-drive-flow-v3` 吸收 Category A 的 EP78 行為修正、讓 Category B 的主機差異改由 `.cd-host-config.json` / `.podcast-local.json` / `deploy/cd/release.py` 注入（而非手改追蹤檔案）、並決定 Category C/D 是否合入正式基準，使正式根逐位元組等於某個乾淨的 `release/p3-drive-flow-v3` commit SHA。
-3. **防護機制**：`deploy/cd/release.py` 的 `preflight` 與 `healthcheck` 會在正式根尚未遷移為 `releases/<sha>` + `current`、或 `current` 內程式碼與 `SHA256SUMS` / `prev_sha` / pin 不符時拒絕換版（`UNMIGRATED_RUNTIME_ROOT`、`LIVE_SHA_MISMATCH_PREV_SHA`、`LIVE_RUNTIME_DRIFT_DETECTED`）。
+3. **防護機制**：`deploy/cd/release.py` 的 `preflight` 與 `healthcheck` 會在正式根尚未建立 `releases/<sha>` + `current`、或正式根內任一 manifest 碼檔與 `current`／`prev_sha`／pin 不符時拒絕換版（`UNMIGRATED_RUNTIME_ROOT`、`LIVE_SHA_MISMATCH_PREV_SHA`、`LIVE_RUNTIME_DRIFT_DETECTED`）。
 
 ---
 

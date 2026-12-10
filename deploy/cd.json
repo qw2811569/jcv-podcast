@@ -60,7 +60,9 @@
     ".github/workflows/**",
     "podcast/tools/cowork-brief.schema.json",
     "**/*.schema.json",
-    "podcast/tools/vendor/**"
+    "podcast/tools/vendor/**",
+    "package.json",
+    "package-lock.json"
   ],
   "components": [
     {
@@ -139,7 +141,8 @@
           "--target",
           "{release_dir}",
           "--link",
-          "{current_link}"
+          "{current_link}",
+          "--prev-sha={prev_sha}"
         ]
       ],
       "healthcheck": [
