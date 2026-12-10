@@ -32,7 +32,6 @@ from pathlib import Path
 import re
 import secrets
 import shutil
-import signal
 import stat
 import subprocess
 import sys
@@ -405,22 +404,23 @@ def _acquire_maintenance_marker(marker_path: Path, tx_id: str, phase: str, targe
     if marker_path.is_symlink():
         raise ReleaseError("UNSAFE_SYMLINK", f"maintenance marker must not be a symlink: {marker_path}")
     marker_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    try:
-        fd = os.open(str(marker_path), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
-    except OSError as exc:
-        if exc.errno == errno.EEXIST:
-            raise ReleaseError("MAINTENANCE_MARKER_ALREADY_PRESENT", f"maintenance marker already exists: {marker_path}") from None
-        raise ReleaseError("MARKER_WRITE_FAILED", f"cannot create marker {marker_path}: {type(exc).__name__}") from None
+    tmp = marker_path.with_name(f".{marker_path.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp")
+    fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(_marker_payload(tx_id, phase, target_sha))
             stream.flush()
             os.fsync(stream.fileno())
+        try:
+            os.link(str(tmp), str(marker_path))
+        except OSError as exc:
+            if exc.errno == errno.EEXIST:
+                raise ReleaseError("MAINTENANCE_MARKER_ALREADY_PRESENT", f"maintenance marker already exists: {marker_path}") from None
+            raise ReleaseError("MARKER_WRITE_FAILED", f"cannot link marker {marker_path}: {type(exc).__name__}") from None
         _fsync_dir(marker_path.parent)
-    except BaseException:
-        if marker_path.exists() and not marker_path.is_symlink():
-            marker_path.unlink(missing_ok=True)
-        raise
+    finally:
+        if tmp.exists() or tmp.is_symlink():
+            tmp.unlink(missing_ok=True)
 
 
 def _read_owned_marker(marker_path: Path) -> dict | None:
@@ -664,8 +664,10 @@ def _load_latest_journal_strict(runtime_root: Path) -> tuple[dict | None, Path |
         raise ReleaseError("CORRUPT_JOURNAL", f"invalid tx_id in latest.json: {tx_id!r}")
     jpath = _journal_root(runtime_root) / f"tx-{tx_id}" / "journal.json"
     journal = _load_json_regular(jpath, f"{JOURNAL_DIR_NAME}/tx-{tx_id}/journal.json", err_code="CORRUPT_JOURNAL")
-    if journal.get("schema") != "jcv.cd-journal/v1" or journal.get("tx_id") != tx_id or journal.get("state") not in ALL_JOURNAL_STATES or not isinstance(journal.get("mutated"), bool):
-        raise ReleaseError("CORRUPT_JOURNAL", f"malformed journal fields in tx-{tx_id}")
+    st, mut = journal.get("state"), journal.get("mutated")
+    valid_combo = (st in PRE_MUTATION_JOURNAL_STATES and mut is False) or (st in MUTATED_JOURNAL_STATES and mut is True)
+    if journal.get("schema") != "jcv.cd-journal/v1" or journal.get("tx_id") != tx_id or not valid_combo:
+        raise ReleaseError("CORRUPT_JOURNAL", f"malformed or inconsistent journal fields in tx-{tx_id} (state={st!r}, mutated={mut!r})")
     return journal, jpath
 
 
@@ -706,21 +708,22 @@ def _backup_live_file(runtime_root: Path, rel: str, backup_dir: Path, idx: int, 
     return {"rel": rel, "existed": True, "backup_file": bk_name, "mode": os.stat(str(live_f)).st_mode & 0o777, "sha256": hashlib.sha256(data).hexdigest()}
 
 
-def _verify_backup_entry(backup_dir: Path, entry: dict | None) -> bytes | None:
+def _verify_backup_entry(backup_dir: Path, entry: object) -> bytes | None:
     if not isinstance(entry, dict) or entry.get("existed") is False:
         return None
-    _validate_rel_path(entry.get("rel", ""), "journal backup rel")
-    bk_path = backup_dir / entry["backup_file"]
-    _assert_regular_file(bk_path, f"backup file {entry['backup_file']}")
+    rel = entry.get("rel")
+    bk_file = entry.get("backup_file")
+    exp_sha = entry.get("sha256")
+    mode = entry.get("mode")
+    if not isinstance(rel, str) or not isinstance(bk_file, str) or not isinstance(exp_sha, str) or not isinstance(mode, int):
+        raise ReleaseError("CORRUPT_JOURNAL", f"invalid backup entry metadata: {entry!r}")
+    _validate_rel_path(rel, "journal backup rel")
+    bk_path = backup_dir / bk_file
+    _assert_regular_file(bk_path, f"backup file {bk_file}")
     data = bk_path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
-        raise ReleaseError("BACKUP_CORRUPT", f"backup checksum mismatch for {entry['rel']}")
+    if hashlib.sha256(data).hexdigest() != exp_sha:
+        raise ReleaseError("BACKUP_CORRUPT", f"backup checksum mismatch for {rel}")
     return data
-
-
-def _maybe_test_kill(runtime_root: Path, step: str) -> None:
-    if not _is_prod_runtime_root(runtime_root) and os.environ.get("PODCAST_CD_TEST_KILL_AFTER_STEP") == step:
-        os.kill(os.getpid(), signal.SIGKILL)
 
 
 def cmd_preflight(
@@ -883,35 +886,13 @@ def cmd_activate(
     lock_wait_sec: float | None = None,
     launchd_probe=None,
 ) -> dict:
-    """Journal-first Option 1 switch: PREPARING journal -> marker -> wait/locks -> verify -> backups -> code -> manifest -> pin -> current."""
+    """Journal-first Option 1 switch: PREPARING journal -> verify target -> marker -> wait/locks -> verify live -> backups -> code -> manifest -> pin -> current."""
     _assert_real_dir(runtime_root, "runtime_root")
-    _assert_real_dir(target_dir, "target release_dir")
-    ok, err, verified = verify_release_dir(target_dir)
-    if not ok:
-        raise ReleaseError("TARGET_VERIFY_FAILED", f"cannot activate unverified release {target_dir}: {err}")
-
-    rel_meta = _load_json_regular(target_dir / RELEASE_MANIFEST_FILENAME, RELEASE_MANIFEST_FILENAME)
-    target_sha = rel_meta.get("sha")
-    if not isinstance(target_sha, str) or not SHA40_RE.fullmatch(target_sha) or target_dir.name != target_sha:
-        raise ReleaseError("INVALID_RELEASE_MANIFEST", f"release sha mismatch for {target_dir}")
-
-    _, target_map = _load_vm_manifest(target_dir, check_hashes=True)
-    target_ext_inputs = _load_external_inputs(target_dir)
-    _assert_manifest_boundary(target_map, target_ext_inputs)
-    target_manifest_bytes = (target_dir / VM_MANIFEST_REL).read_bytes()
-    target_manifest_sha = hashlib.sha256(target_manifest_bytes).hexdigest()
-    live_cfg_path = runtime_root / LOCAL_CONFIG_REL
-    _assert_regular_file(live_cfg_path, f"live {LOCAL_CONFIG_REL}")
-    if rel_meta.get("vm_runtime_manifest_sha256") != target_manifest_sha or rel_meta.get("vm_config_sha256") != _file_sha256(live_cfg_path):
-        raise ReleaseError("RELEASE_PIN_MISMATCH", "target release metadata does not match manifest or live config")
-
     _check_no_incomplete_journal(runtime_root)
     host_cfg = _load_host_config(runtime_root)
     marker_path = _resolve_maintenance_marker(runtime_root, maintenance_marker_arg)
-    if marker_path.is_symlink() or marker_path.exists():
-        raise ReleaseError("MAINTENANCE_MARKER_ALREADY_PRESENT", f"maintenance marker already exists: {marker_path}")
 
-    # Step 0: Write PREPARING journal BEFORE placing .qop28-maintenance so any crash/SIGKILL leaves a clear journal.
+    # Step 0: Write PREPARING journal BEFORE any target validation or marker placement so any early reject leaves ABORTED (never an old COMPLETED tx).
     tx_id = f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{os.getpid()}-{secrets.token_hex(4)}"
     tx_dir = _journal_root(runtime_root) / f"tx-{tx_id}"
     backup_dir = tx_dir / "backups"
@@ -928,7 +909,7 @@ def cmd_activate(
         "marker_owned": False,
         "from_sha": None,
         "from_release_dir": None,
-        "target_sha": target_sha,
+        "target_sha": target_dir.name if SHA40_RE.fullmatch(target_dir.name) else None,
         "target_release_dir": str(target_dir),
         "added_files": [],
         "replaced_files": [],
@@ -937,7 +918,7 @@ def cmd_activate(
         "external_inputs_backup": None,
         "pin_file": None,
         "prev_manifest_pin_sha256": None,
-        "target_manifest_pin_sha256": target_manifest_sha,
+        "target_manifest_pin_sha256": None,
         "failed_step": None,
         "error": None,
         "updated_at_utc": _utc_iso(),
@@ -947,12 +928,36 @@ def cmd_activate(
 
     lock_fds: list[int] = []
     mutated = False
-    current_step = "marker"
+    marker_created = False
+    current_step = "pre_marker_verify"
     try:
+        _assert_real_dir(target_dir, "target release_dir")
+        ok, err, verified = verify_release_dir(target_dir)
+        if not ok:
+            raise ReleaseError("TARGET_VERIFY_FAILED", f"cannot activate unverified release {target_dir}: {err}")
+
+        rel_meta = _load_json_regular(target_dir / RELEASE_MANIFEST_FILENAME, RELEASE_MANIFEST_FILENAME)
+        target_sha = rel_meta.get("sha")
+        if not isinstance(target_sha, str) or not SHA40_RE.fullmatch(target_sha) or target_dir.name != target_sha:
+            raise ReleaseError("INVALID_RELEASE_MANIFEST", f"release sha mismatch for {target_dir}")
+
+        _, target_map = _load_vm_manifest(target_dir, check_hashes=True)
+        target_ext_inputs = _load_external_inputs(target_dir)
+        _assert_manifest_boundary(target_map, target_ext_inputs)
+        target_manifest_bytes = (target_dir / VM_MANIFEST_REL).read_bytes()
+        target_manifest_sha = hashlib.sha256(target_manifest_bytes).hexdigest()
+        live_cfg_path = runtime_root / LOCAL_CONFIG_REL
+        _assert_regular_file(live_cfg_path, f"live {LOCAL_CONFIG_REL}")
+        if rel_meta.get("vm_runtime_manifest_sha256") != target_manifest_sha or rel_meta.get("vm_config_sha256") != _file_sha256(live_cfg_path):
+            raise ReleaseError("RELEASE_PIN_MISMATCH", "target release metadata does not match manifest or live config")
+
+        journal.update({"target_sha": target_sha, "target_manifest_pin_sha256": target_manifest_sha})
+
+        current_step = "marker"
         _acquire_maintenance_marker(marker_path, tx_id, "activate", target_sha)
+        marker_created = True
         journal.update({"state": "MARKER_SET", "marker_owned": True, "updated_at_utc": _utc_iso()})
         _atomic_write_json(journal_path, journal, mode=0o600)
-        _maybe_test_kill(runtime_root, "preparing")
 
         current_step = "wait_and_prechecks"
         lock_fds = _wait_lanes_and_acquire_locks(runtime_root, host_cfg, wait_sec=_default_lock_wait_sec(runtime_root, host_cfg, lock_wait_sec), launchd_probe=launchd_probe)
@@ -1031,13 +1036,11 @@ def cmd_activate(
                 _fsync_dir(dst_f.parent)
         journal.update({"state": "CODE_PROJECTED", "updated_at_utc": _utc_iso()})
         _atomic_write_json(journal_path, journal, mode=0o600)
-        _maybe_test_kill(runtime_root, "code")
 
         current_step = "manifest"
         _atomic_write_bytes(runtime_root / VM_MANIFEST_REL, target_manifest_bytes, 0o644)
         journal.update({"state": "MANIFEST_UPDATED", "updated_at_utc": _utc_iso()})
         _atomic_write_json(journal_path, journal, mode=0o600)
-        _maybe_test_kill(runtime_root, "manifest")
 
         current_step = "pin"
         pin_updated = False
@@ -1046,13 +1049,11 @@ def cmd_activate(
             pin_updated = True
         journal.update({"state": "PIN_UPDATED", "updated_at_utc": _utc_iso()})
         _atomic_write_json(journal_path, journal, mode=0o600)
-        _maybe_test_kill(runtime_root, "pin")
 
         current_step = "current"
         _atomic_symlink(target_dir, link_path)
         journal.update({"state": "CURRENT_SWITCHED", "updated_at_utc": _utc_iso()})
         _atomic_write_json(journal_path, journal, mode=0o600)
-        _maybe_test_kill(runtime_root, "current")
 
         journal.update({"state": "COMPLETED", "marker_owned": False, "updated_at_utc": _utc_iso()})
         _atomic_write_json(journal_path, journal, mode=0o600)
@@ -1063,7 +1064,8 @@ def cmd_activate(
             journal.update({"state": "FAILED", "failed_step": current_step, "error": f"{type(exc).__name__}: {exc}", "updated_at_utc": _utc_iso()})
             _atomic_write_json(journal_path, journal, mode=0o600)
         else:
-            _release_owned_maintenance_marker(marker_path, expected_tx_id=tx_id)
+            if marker_created:
+                _release_owned_maintenance_marker(marker_path, expected_tx_id=tx_id)
             journal.update({"state": "ABORTED", "marker_owned": False, "failed_step": current_step, "error": f"{type(exc).__name__}: {exc}", "updated_at_utc": _utc_iso()})
             _atomic_write_json(journal_path, journal, mode=0o600)
         raise
@@ -1098,11 +1100,21 @@ def cmd_rollback(
     host_cfg = _load_host_config(runtime_root)
     marker_default = _resolve_maintenance_marker(runtime_root, maintenance_marker_arg)
 
-    journal, journal_path = _load_latest_journal_strict(runtime_root)
+    try:
+        journal, journal_path = _load_latest_journal_strict(runtime_root)
+    except ReleaseError as exc:
+        if exc.code == "CORRUPT_JOURNAL" and not marker_default.exists() and not marker_default.is_symlink():
+            _acquire_maintenance_marker(marker_default, f"corrupt-{os.getpid()}", "rollback-corrupt-journal", "0" * 40)
+        raise
 
     # No journal or pre-mutation / already-rolled-back transaction: touch ZERO live files!
     if journal is None or journal["mutated"] is False or journal["state"] == "ROLLED_BACK":
         mpath = Path(journal["marker_path"]) if (journal and isinstance(journal.get("marker_path"), str)) else marker_default
+        owned_marker = _read_owned_marker(mpath)
+        if owned_marker is not None:
+            expected_tx = journal["tx_id"] if journal is not None else None
+            if expected_tx is None or owned_marker.get("tx_id") != expected_tx:
+                raise ReleaseError("CORRUPT_JOURNAL", f"marker tx_id={owned_marker.get('tx_id')!r} conflicts with journal tx_id={expected_tx!r}")
         cleaned = _release_owned_maintenance_marker(
             mpath,
             expected_tx_id=journal["tx_id"] if journal else None,
@@ -1121,30 +1133,23 @@ def cmd_rollback(
             "deleted_added_files": [],
         }
 
-    # Mutated transaction: validate ONLY target_dir (prev_release_dir) + transaction backups; never touch broken release.
-    _assert_real_dir(target_dir, "target release_dir")
-    ok, err, _ = verify_release_dir(target_dir)
-    if not ok:
-        raise ReleaseError("ROLLBACK_TARGET_INVALID", f"cannot rollback to unverified release {target_dir}: {err}")
-    rel_meta = _load_json_regular(target_dir / RELEASE_MANIFEST_FILENAME, RELEASE_MANIFEST_FILENAME)
-    target_sha = rel_meta.get("sha")
-    if not isinstance(target_sha, str) or not SHA40_RE.fullmatch(target_sha) or target_dir.name != target_sha:
-        raise ReleaseError("INVALID_RELEASE_MANIFEST", f"release sha mismatch for {target_dir}")
-    if journal.get("from_sha") != target_sha:
-        raise ReleaseError("JOURNAL_TARGET_MISMATCH", f"journal from_sha {journal.get('from_sha')!r} != rollback target {target_sha!r}")
-
+    # Mutated transaction: secure maintenance marker FIRST so any corrupt/target/backup error leaves lanes paused (M1).
     marker_path = Path(journal["marker_path"]) if isinstance(journal.get("marker_path"), str) else marker_default
     rb_tx_id = journal["tx_id"]
+    initial_state = journal["state"]
+    target_sha_hint = target_dir.name if SHA40_RE.fullmatch(target_dir.name) else ("0" * 40)
     created_fresh_marker = False
     existing_owned = _read_owned_marker(marker_path)
     if existing_owned is not None:
+        if existing_owned.get("tx_id") != rb_tx_id:
+            raise ReleaseError("CORRUPT_JOURNAL", f"marker tx_id={existing_owned.get('tx_id')!r} conflicts with journal tx_id={rb_tx_id!r}")
         if not _pid_dead_or_self(existing_owned.get("pid")):
             raise ReleaseError("MAINTENANCE_MARKER_IN_USE", f"active maintenance marker held by live pid {existing_owned.get('pid')}")
-        _atomic_write_bytes(marker_path, _marker_payload(rb_tx_id, "rollback", target_sha), 0o600)
+        _atomic_write_bytes(marker_path, _marker_payload(rb_tx_id, "rollback", target_sha_hint), 0o600)
     elif marker_path.exists() or marker_path.is_symlink():
         raise ReleaseError("MAINTENANCE_MARKER_ALREADY_PRESENT", f"operator maintenance marker present: {marker_path}")
     else:
-        _acquire_maintenance_marker(marker_path, rb_tx_id, "rollback", target_sha)
+        _acquire_maintenance_marker(marker_path, rb_tx_id, "rollback", target_sha_hint)
         created_fresh_marker = True
 
     lock_fds: list[int] = []
@@ -1152,6 +1157,18 @@ def cmd_rollback(
     restored_files = 0
     deleted_added: list[str] = []
     try:
+        # Validate ONLY target_dir (prev_release_dir) + transaction backups; never touch broken release.
+        _assert_real_dir(target_dir, "target release_dir")
+        ok, err, _ = verify_release_dir(target_dir)
+        if not ok:
+            raise ReleaseError("ROLLBACK_TARGET_INVALID", f"cannot rollback to unverified release {target_dir}: {err}")
+        rel_meta = _load_json_regular(target_dir / RELEASE_MANIFEST_FILENAME, RELEASE_MANIFEST_FILENAME)
+        target_sha = rel_meta.get("sha")
+        if not isinstance(target_sha, str) or not SHA40_RE.fullmatch(target_sha) or target_dir.name != target_sha:
+            raise ReleaseError("INVALID_RELEASE_MANIFEST", f"release sha mismatch for {target_dir}")
+        if journal.get("from_sha") != target_sha:
+            raise ReleaseError("JOURNAL_TARGET_MISMATCH", f"journal from_sha {journal.get('from_sha')!r} != rollback target {target_sha!r}")
+
         lock_fds = _wait_lanes_and_acquire_locks(
             runtime_root,
             host_cfg,
@@ -1161,20 +1178,30 @@ def cmd_rollback(
         backup_dir = journal_path.parent / "backups"
         _assert_real_dir(backup_dir, "journal backup dir")
 
-        # Verify ALL backups & compute protected external paths strictly from target_dir + journal (never live root!)
-        replaced_data = [(e, _verify_backup_entry(backup_dir, e)) for e in journal.get("replaced_files", [])]
-        removed_data = [(e, _verify_backup_entry(backup_dir, e)) for e in journal.get("removed_files", [])]
+        # Validate schema & verify ALL backups strictly from target_dir + journal (never live root!)
+        replaced_raw = journal.get("replaced_files")
+        removed_raw = journal.get("removed_files")
+        added_raw = journal.get("added_files")
+        if not isinstance(replaced_raw, list) or not isinstance(removed_raw, list) or not isinstance(added_raw, list):
+            raise ReleaseError("CORRUPT_JOURNAL", "journal file lists malformed")
+        replaced_data = [(e, _verify_backup_entry(backup_dir, e)) for e in replaced_raw]
+        removed_data = [(e, _verify_backup_entry(backup_dir, e)) for e in removed_raw]
         manifest_bk = journal.get("manifest_backup")
         if not isinstance(manifest_bk, dict) or manifest_bk.get("rel") != VM_MANIFEST_REL:
             raise ReleaseError("CORRUPT_JOURNAL", "journal missing manifest_backup")
         manifest_bytes = _verify_backup_entry(backup_dir, manifest_bk)
+        if manifest_bytes is None:
+            raise ReleaseError("CORRUPT_JOURNAL", "journal manifest_backup marked non-existent")
         ext_bk = journal.get("external_inputs_backup")
         ext_bytes = _verify_backup_entry(backup_dir, ext_bk)
 
         protected_ext = _load_external_inputs(target_dir)
         if ext_bytes is not None:
-            ext_doc = json.loads(ext_bytes.decode("utf-8"))
-            if isinstance(ext_doc.get("paths"), list):
+            try:
+                ext_doc = json.loads(ext_bytes.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError) as exc:
+                raise ReleaseError("CORRUPT_JOURNAL", f"corrupt external_inputs_backup JSON: {type(exc).__name__}") from None
+            if isinstance(ext_doc, dict) and isinstance(ext_doc.get("paths"), list):
                 protected_ext |= set(ext_doc["paths"])
 
         pin_file = _resolve_pin_file(runtime_root, pin_file_arg)
@@ -1183,6 +1210,8 @@ def cmd_rollback(
 
         rb_mutated = True
         for entry, data in replaced_data + removed_data:
+            if data is None:
+                raise ReleaseError("CORRUPT_JOURNAL", f"missing backup payload for {entry!r}")
             rel = entry["rel"]
             if _is_forbidden_projection_rel(rel, protected_ext):
                 raise ReleaseError("MANIFEST_POLICY_OVERLAP", f"refusing restore into protected path: {rel}")
@@ -1191,7 +1220,7 @@ def cmd_rollback(
             _atomic_write_bytes(dst, data, int(entry["mode"]) & 0o777)
             restored_files += 1
 
-        for rel in journal.get("added_files", []):
+        for rel in added_raw:
             _validate_rel_path(rel, "journal added_files")
             if _is_forbidden_projection_rel(rel, protected_ext):
                 continue
@@ -1217,9 +1246,15 @@ def cmd_rollback(
         journal.update({"state": "ROLLED_BACK", "mutated": False, "marker_owned": False, "rolled_back_at_utc": _utc_iso(), "updated_at_utc": _utc_iso()})
         _atomic_write_json(journal_path, journal, mode=0o600)
         _release_owned_maintenance_marker(marker_path, expected_tx_id=rb_tx_id)
-    except BaseException:
-        if not rb_mutated and created_fresh_marker:
-            # Rollback aborted before modifying any file from a COMPLETED state -> release freshly placed marker!
+    except BaseException as exc:
+        # M1: ONLY release freshly created marker if state was COMPLETED and abort happened strictly due to lane/lock busy!
+        if (
+            not rb_mutated
+            and created_fresh_marker
+            and initial_state == "COMPLETED"
+            and isinstance(exc, ReleaseError)
+            and exc.code in ("LANES_STILL_RUNNING", "RUNTIME_LOCK_BUSY")
+        ):
             _release_owned_maintenance_marker(marker_path, expected_tx_id=rb_tx_id)
         raise
     finally:
@@ -1353,11 +1388,10 @@ def cmd_bootstrap_baseline(
     repo: str = "qw2811569/jcv-podcast",
     branch: str = "release/p3-drive-flow-v3",
     component: str = "podcast-runtime",
-    allow_existing_link: bool = False,
 ) -> dict:
     """First-time enablement: verify live root matches `source_dir`, register `releases/<sha>` + `current`, run healthcheck."""
     link_path = runtime_root / "current"
-    if (link_path.exists() or link_path.is_symlink()) and not allow_existing_link:
+    if link_path.exists() or link_path.is_symlink():
         raise ReleaseError("ALREADY_MIGRATED", f"{link_path} already exists; refusing overwrite")
 
     preflight_res = cmd_preflight(source_dir, runtime_root, pin_file_arg=pin_file_arg, maintenance_marker_arg=maintenance_marker_arg, require_migrated=False, allow_maintenance_marker=True)
@@ -1447,7 +1481,6 @@ def main(argv: list[str] | None = None) -> int:
     p_boot.add_argument("--repo", default="qw2811569/jcv-podcast")
     p_boot.add_argument("--branch", default="release/p3-drive-flow-v3")
     p_boot.add_argument("--component", default="podcast-runtime")
-    p_boot.add_argument("--allow-existing-link", action="store_true")
 
     p_ver = sub.add_parser("verify")
     p_ver.add_argument("--release-dir", required=True)
@@ -1465,7 +1498,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "healthcheck":
             out = cmd_healthcheck(Path(args.runtime_root), args.expected_sha, Path(args.link), pin_file_arg=args.pin_file, maintenance_marker_arg=args.maintenance_marker, node_bin_arg=args.node_bin, python_bin_arg=args.python_bin, timeout_sec=args.timeout_sec, allow_maintenance_marker=args.allow_maintenance_marker)
         elif args.command == "bootstrap-baseline":
-            out = cmd_bootstrap_baseline(Path(args.source_dir), Path(args.runtime_root), args.sha, pin_file_arg=args.pin_file, maintenance_marker_arg=args.maintenance_marker, node_bin_arg=args.node_bin, python_bin_arg=args.python_bin, repo=args.repo, branch=args.branch, component=args.component, allow_existing_link=args.allow_existing_link)
+            out = cmd_bootstrap_baseline(Path(args.source_dir), Path(args.runtime_root), args.sha, pin_file_arg=args.pin_file, maintenance_marker_arg=args.maintenance_marker, node_bin_arg=args.node_bin, python_bin_arg=args.python_bin, repo=args.repo, branch=args.branch, component=args.component)
         else:
             ok, err, verified = verify_release_dir(Path(args.release_dir))
             if not ok:

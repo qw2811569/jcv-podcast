@@ -6,8 +6,8 @@
 
 ## 一、前置條件（缺一不可）
 
-1. **`JP-33`（`c4f650a3`）已合併，尚須完成剩餘本機化（如 `JP-34`）並換上正式機**：
-   - 現行漂移盤點見 [DRIFT-AUDIT-20261210.md](DRIFT-AUDIT-20261210.md)。`JP-33`（`c4f650a3`）已於 `release/p3-drive-flow-v3` 吸收 EP78／12-10 overlay 差異；正式根其餘 Mac-mini 本機化與落後檔（`JP-34`）仍須先合併並換上正式機，使正式根現行實檔與目標基準 `BASE_SHA` 一致（包含 `run-drive-receive-tick.py` 等本機化與 `PODCAST_VM_MANIFEST_SHA256` pin，否則 `healthcheck` 內的 `drive-receive --verify-only` 與漂移檢查會拒絕）。
+1. **`JP-33`（`c4f650a3`）與 `JP-34`（`dfa5e9a4`）已合併至 `release/p3-drive-flow-v3`，尚須換上正式機**：
+   - 現行漂移盤點見 [DRIFT-AUDIT-20261210.md](DRIFT-AUDIT-20261210.md)。`JP-33`（`c4f650a3`）已於 `release/p3-drive-flow-v3` 吸收 EP78／12-10 overlay 差異，`JP-34`（`dfa5e9a4`）亦已於 `release/p3-drive-flow-v3` 完成 Mac-mini 主機識別與路徑本機化並重封 `deploy/vm-runtime-manifest.json`；仍須先將該合併後基準換上正式機，使 `/Volumes/JCV-Projects/runtime/jcv-podcast` 現行實檔與目標基準 `BASE_SHA` 一致（包含 `run-drive-receive-tick.py` 等本機化與 `PODCAST_VM_MANIFEST_SHA256` pin，否則 `healthcheck` 內的 `drive-receive --verify-only` 與漂移檢查會拒絕）。
 2. **`jcv-ops` registry 設定同步（由 t8 開啟 registry）**：
    - 依 HA 12/9 23:0x 裁示 A，`qw2811569/jcv-podcast` 的 `release_branch` 設為 **`release/p3-drive-flow-v3`**。
    - `approved_contract_sha256` 填入 `deploy/cd.json` 的 SHA-256。
@@ -56,7 +56,7 @@
 
 ## 四、首次啟用步驟（由 HA 於週四白天執行）
 
-> 在 `JP-33` 已合併並換上正式機、正式根已對應 `BASE_SHA` 後執行；不搬任何資料、不改 plist。
+> 在 `JP-33`（`c4f650a3`）、`JP-34`（剩餘 Mac-mini 本機化與落後檔對齊）與 `CD-4` 均已合併至 `release/p3-drive-flow-v3` 且換上正式機、正式根已對應 `BASE_SHA` 後執行；不搬任何資料、不改 plist。
 
 ### 1. 先放維護標記，再確認排程停妥並備份
 
@@ -102,11 +102,11 @@ JSON
 chmod 600 "$RT/.cd-host-config.json"
 ```
 
-> 若正式機的 `deploy/drive-candidate-runtime.production.json` 仍需於 `prepare` 時覆寫為 Mac-mini 路徑（而非由 `JP-33` 統一），才在上方加入 `drive_candidate_runtime_override` 物件。
+> `JP-34`（`dfa5e9a4`）已將 `deploy/drive-candidate-runtime.production.json` 統一為 Mac-mini 路徑，故僅於日後需要額外主機覆寫時，才在上方加入 `drive_candidate_runtime_override` 物件。
 
 ### 3. 將現行正式根登記為第一個 `completed` release
 
-> `SRC_DIR` 為已包含 `JP-33` 與 `CD-4` 的乾淨 `release/p3-drive-flow-v3` 來源樹（`git archive` 匯出），`BASE_SHA` 為該 commit 40 碼 SHA。本指令預設**只做核對與登記**（建立 `releases/<BASE_SHA>/`、逐檔核對現行正式根與 `BASE_SHA` 及 pin 完全一致、設定 `current -> releases/<BASE_SHA>`、並以 `--allow-maintenance-marker` 跑完 5 lane ＋ `drive-receive --verify-only`），不會搬動任何資料，也不會移除你放的維護標記。
+> `SRC_DIR` 為已包含 `JP-33`、`JP-34` 與 `CD-4` 的乾淨 `release/p3-drive-flow-v3` 來源樹（`git archive` 匯出），`BASE_SHA` 為該 commit 40 碼 SHA。本指令預設**只做核對與登記**（建立 `releases/<BASE_SHA>/`、逐檔核對現行正式根與 `BASE_SHA` 及 pin 完全一致、設定 `current -> releases/<BASE_SHA>`、並以 `--allow-maintenance-marker` 跑完 5 lane ＋ `drive-receive --verify-only`），不會搬動任何資料，也不會移除你放的維護標記。
 
 ```sh
 /usr/bin/python3 -I -B "$SRC_DIR/deploy/cd/release.py" bootstrap-baseline \
@@ -139,28 +139,94 @@ grep -q '"manual-operator"' "$MNT" && rm -f "$MNT"
 
 ---
 
-## 六、緊急退回步驟
+## 六、合法更新 `.podcast-local.json` 後重建基準（`RELEASE_PIN_MISMATCH` 排除）
+
+因每個 `releases/<sha>/.jcv-release-manifest.json` 皆綁定當時 `.podcast-local.json` 的 SHA-256，若合法異動過 `.podcast-local.json`（例如調整 `enabledLanes`），既有 `releases/<CURRENT_SHA>` 會報 `RELEASE_PIN_MISMATCH`，須在安全時窗重新登記該 `CURRENT_SHA`：
 
 ```sh
 RT=/Volumes/JCV-Projects/runtime/jcv-podcast
 PIN="$HOME/.config/jcv-podcast/mac-pins.runtime-jcv-podcast.env"
 MNT="$HOME/.config/jcv-podcast/.qop28-maintenance"
 
-# 若有先前的交易紀錄與備份，優先執行純日誌還原（失敗時若為過期 dead-PID CD 標記可重跑接手）：
+[ ! -e "$MNT" ] && [ ! -L "$MNT" ] || { echo "ABORT: marker exists" >&2; exit 1; }
+printf '{"owned_by":"manual-operator"}\n' > "$MNT" && chmod 600 "$MNT"
+for j in postclose release mainline-deadline biaotai-preview recording-preflight drive-receive; do
+  launchctl print "gui/$(id -u)/local.jcv.podcast.$j" | grep -E 'state ='
+done
+
+# 若同時更新了 pin 檔內的 PODCAST_VM_CONFIG_SHA256，請先以安全方式寫入（切勿印出內容）
+rm -f "$RT/current"
+rm -rf "$RT/releases/$CURRENT_SHA"
+
+/usr/bin/python3 -I -B "$SRC_DIR/deploy/cd/release.py" bootstrap-baseline \
+  --source-dir "$SRC_DIR" \
+  --runtime-root "$RT" \
+  --sha "$CURRENT_SHA"
+
+grep -q '"manual-operator"' "$MNT" && rm -f "$MNT"
+/usr/bin/python3 -I -B "$RT/current/deploy/cd/release.py" healthcheck \
+  --runtime-root "$RT" --expected-sha "$CURRENT_SHA" --link "$RT/current"
+```
+
+---
+
+## 七、緊急退回與 `CORRUPT_JOURNAL` 人工復原步驟
+
+### 1. 標準純日誌退回（優先使用）
+
+```sh
+RT=/Volumes/JCV-Projects/runtime/jcv-podcast
+MNT="$HOME/.config/jcv-podcast/.qop28-maintenance"
+
+# 若有先前交易日誌與備份（或已完成上一版），執行純日誌還原：
 /usr/bin/python3 -I -B "$RT/releases/<PREV_SHA>/deploy/cd/release.py" rollback \
   --runtime-root "$RT" \
   --target "$RT/releases/<PREV_SHA>" \
   --link "$RT/current"
+```
 
-# 若遇 CORRUPT_JOURNAL 或需要人工接手停滯之維護標記：
-# 1. 先檢查 $MNT 內容（cat "$MNT"）與 .cd-journal/latest.json，確認 owned_by 與 pid 已結束，且無混版後才人工處置；
-# 2. 若需完全退回 CD-4 首次登記前狀態（尚未切過第二版）：
+### 2. `CORRUPT_JOURNAL` 人工復原（`rollback` 保留維護標記並拒絕猜測時）
+
+```sh
+RT=/Volumes/JCV-Projects/runtime/jcv-podcast
+PIN="$HOME/.config/jcv-podcast/mac-pins.runtime-jcv-podcast.env"
+MNT="$HOME/.config/jcv-podcast/.qop28-maintenance"
+BROKEN_BK="/Volumes/JCV-Projects/runtime/_cd/backups/corrupt-journal-$(date +%Y%m%dT%H%M%S)"
+
+# 1. 檢視維護標記與最近交易日誌，確認排程 pid 已結束且所有 lane 為 not running
+cat "$MNT"
+cat "$RT/.cd-journal/latest.json" || true
+ls -la "$RT/.cd-journal/"
+for j in postclose release mainline-deadline biaotai-preview recording-preflight drive-receive; do
+  launchctl print "gui/$(id -u)/local.jcv.podcast.$j" | grep -E 'state ='
+done
+
+# 2. 依對應 tx-<ID>/backups/（或已驗證之前版 releases/<PREV_SHA>/）與 journal 核對差異後手動還原碼檔／manifest／pin／current
+#    （backups/b*.bin 對應 journal.json 內 replaced_files / removed_files / manifest_backup；切勿印出 PIN 檔其他內容）
+#    若要清除損毀日誌以免 preflight 持續報 CORRUPT_JOURNAL，先搬移備存再建乾淨快照：
+mkdir -p "$BROKEN_BK" && chmod 700 "$BROKEN_BK"
+mv "$RT/.cd-journal" "$BROKEN_BK/cd-journal.corrupt"
+
+# 3. 解除前先以 --allow-maintenance-marker 確認 5 lane + drive-receive + 逐檔 sha 全過
+/usr/bin/python3 -I -B "$RT/releases/<PREV_SHA>/deploy/cd/release.py" healthcheck \
+  --runtime-root "$RT" --expected-sha "<PREV_SHA>" --link "$RT/current" --allow-maintenance-marker
+
+# 4. 確認該標記為 jcv-podcast-cd 或 rollback-corrupt-journal 所建後才移除，並再跑一次完整 healthcheck
+grep -Eq '"jcv-podcast-cd"|"manual-operator"' "$MNT" && rm -f "$MNT"
+/usr/bin/python3 -I -B "$RT/current/deploy/cd/release.py" healthcheck \
+  --runtime-root "$RT" --expected-sha "<PREV_SHA>" --link "$RT/current"
+```
+
+### 3. 退回 CD-4 首次登記前狀態（須同時刪 `current` 與 `releases/<BASE_SHA>`）
+
+```sh
 if [ ! -e "$MNT" ] && [ ! -L "$MNT" ]; then
-  printf '{"owned_by":"manual-operator"}\n' > "$MNT"
+  printf '{"owned_by":"manual-operator"}\n' > "$MNT" && chmod 600 "$MNT"
   for j in postclose release mainline-deadline biaotai-preview recording-preflight drive-receive; do
     launchctl print "gui/$(id -u)/local.jcv.podcast.$j" | grep -E 'state ='
   done
   rm -f "$RT/current"
+  rm -rf "$RT/releases/$BASE_SHA"
   grep -q '"manual-operator"' "$MNT" && rm -f "$MNT"
 fi
 ```

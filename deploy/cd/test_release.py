@@ -332,9 +332,12 @@ class PodcastCdTest(unittest.TestCase):
         self.assertLess(cd_release.DEFAULT_HEALTHCHECK_TIMEOUT_SEC, 60.0)
         self.assertIn("--prev-sha={prev_sha}", comp["activate"][0])
 
-        # Verify release.py has no --sync-live, no fallback overwrite, and repo tick compiles cleanly
+        # Verify release.py has no --sync-live, no --allow-existing-link, no test kill hook, and uses os.link (m3, m4, m8)
         release_src = RELEASE_PY.read_text(encoding="utf-8")
         self.assertNotIn("--sync-live", release_src)
+        self.assertNotIn("--allow-existing-link", release_src)
+        self.assertNotIn("PODCAST_CD_TEST_KILL_AFTER_STEP", release_src)
+        self.assertIn("os.link(", release_src)
         self.assertLess(len(release_src.splitlines()), 1600)
         cd_release._validate_python_syntax(REPO_ROOT / "podcast/tools/run-drive-receive-tick.py", "repo run-drive-receive-tick.py")
         _, manifest_map = cd_release._load_vm_manifest(REPO_ROOT, check_hashes=False)
@@ -449,8 +452,56 @@ class PodcastCdTest(unittest.TestCase):
             self.assertEqual(ctx_cj.exception.code, "CORRUPT_JOURNAL")
             self.assertTrue(marker_file.exists())
 
-    def test_real_sigkill_after_every_step_and_rollback_recovery(self) -> None:
+    def test_real_sigkill_at_all_nine_points_via_test_wrapper(self) -> None:
+        """m4 + m5: Real SIGKILL (-9) from test-side wrapper (no test hook in release.py) at 9 points."""
         sha1 = "a" * 40
+        kill_wrapper = (
+            "import importlib.util, os, signal, sys\n"
+            "from pathlib import Path\n"
+            "spec = importlib.util.spec_from_file_location('cd_release', sys.argv[1])\n"
+            "r = importlib.util.module_from_spec(spec); spec.loader.exec_module(r)\n"
+            "rt, target, link, prev_sha, point = Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5], sys.argv[6]\n"
+            "orig_json, orig_bytes = r._atomic_write_json, r._atomic_write_bytes\n"
+            "orig_acq, orig_rel = r._acquire_maintenance_marker, r._release_owned_maintenance_marker\n"
+            "seen = {'projecting': False, 'live_writes': 0}\n"
+            "def die(): os.kill(os.getpid(), signal.SIGKILL)\n"
+            "def w_acq(*a, **kw):\n"
+            "    if point == 'after_preparing': die()\n"
+            "    return orig_acq(*a, **kw)\n"
+            "def w_rel(*a, **kw):\n"
+            "    if point == 'after_completed_before_marker_clear': die()\n"
+            "    return orig_rel(*a, **kw)\n"
+            "def w_bytes(path, data, mode):\n"
+            "    res = orig_bytes(path, data, mode)\n"
+            "    if point == 'mid_code_partial' and seen['projecting'] and path.is_relative_to(rt) and '.cd-journal' not in path.parts:\n"
+            "        seen['live_writes'] += 1\n"
+            "        if seen['live_writes'] == 1: die()\n"
+            "    return res\n"
+            "def w_json(path, data, mode=0o600):\n"
+            "    res = orig_json(path, data, mode)\n"
+            "    if isinstance(data, dict) and data.get('schema') == 'jcv.cd-journal/v1':\n"
+            "        st = data.get('state')\n"
+            "        if st == 'CODE_PROJECTING': seen['projecting'] = True\n"
+            "        mapping = {'after_marker_set': 'MARKER_SET', 'after_backup_done': 'BACKUP_DONE',\n"
+            "                   'after_code_projected': 'CODE_PROJECTED', 'after_manifest_updated': 'MANIFEST_UPDATED',\n"
+            "                   'after_pin_updated': 'PIN_UPDATED', 'after_current_switched': 'CURRENT_SWITCHED'}\n"
+            "        if mapping.get(point) == st: die()\n"
+            "    return res\n"
+            "r._acquire_maintenance_marker, r._release_owned_maintenance_marker = w_acq, w_rel\n"
+            "r._atomic_write_bytes, r._atomic_write_json = w_bytes, w_json\n"
+            "r.cmd_activate(rt, target, link, prev_sha=prev_sha)\n"
+        )
+        points = (
+            ("after_preparing", False, False),
+            ("after_marker_set", True, False),
+            ("after_backup_done", True, False),
+            ("mid_code_partial", True, True),
+            ("after_code_projected", True, True),
+            ("after_manifest_updated", True, True),
+            ("after_pin_updated", True, True),
+            ("after_current_switched", True, True),
+            ("after_completed_before_marker_clear", True, True),
+        )
         with tempfile.TemporaryDirectory(prefix="p3-cd-kill-") as tmp:
             base = Path(tmp)
             src1, src2, rt = base / "src1", base / "src2", base / "runtime"
@@ -464,24 +515,21 @@ class PodcastCdTest(unittest.TestCase):
             pin_bytes_v1 = pin_file.read_bytes()
             rel1 = rt / "releases" / sha1
 
-            for idx, kill_step in enumerate(("preparing", "code", "manifest", "pin", "current")):
+            for idx, (point, expect_marker, expect_mutated) in enumerate(points):
                 sha2 = f"{idx}{'2' * 39}"
                 rel2 = rt / "releases" / sha2
                 cd_release.cmd_prepare(src2, rt, rel2, sha2)
 
-                env = dict(os.environ, PODCAST_CD_TEST_KILL_AFTER_STEP=kill_step)
                 proc = subprocess.run(
-                    [sys.executable, str(RELEASE_PY), "activate", "--runtime-root", str(rt), "--target", str(rel2), "--link", str(rt / "current"), "--prev-sha", sha1],
-                    env=env,
+                    [sys.executable, "-c", kill_wrapper, str(RELEASE_PY), str(rt), str(rel2), str(rt / "current"), sha1, point],
                     capture_output=True,
                     text=True,
                     check=False,
                 )
-                self.assertEqual(proc.returncode, -signal.SIGKILL, f"expected SIGKILL at {kill_step}, rc={proc.returncode}")
-                self.assertTrue(marker_file.is_file(), f"marker must stay up after SIGKILL at {kill_step}")
+                self.assertEqual(proc.returncode, -signal.SIGKILL, f"expected SIGKILL at {point}, rc={proc.returncode}, err={proc.stderr}")
+                self.assertEqual(marker_file.is_file(), expect_marker, f"marker state mismatch at {point}")
 
-                if kill_step != "preparing":
-                    # Corrupt v2 release dir to prove recovery never reads broken release
+                if expect_mutated:
                     (rel2 / "deploy/vm-runtime-manifest.json").write_text("{corrupt", encoding="utf-8")
 
                 rb_proc = subprocess.run(
@@ -490,10 +538,9 @@ class PodcastCdTest(unittest.TestCase):
                     text=True,
                     check=False,
                 )
-                self.assertEqual(rb_proc.returncode, 0, f"rollback failed after {kill_step}: {rb_proc.stderr}")
+                self.assertEqual(rb_proc.returncode, 0, f"rollback failed after {point}: {rb_proc.stderr}")
                 rb_out = json.loads(rb_proc.stdout)
-                expected_status = "NOTHING_TO_ROLL_BACK" if kill_step == "preparing" else "ROLLED_BACK"
-                self.assertEqual(rb_out["status"], expected_status)
+                self.assertEqual(rb_out["status"], "ROLLED_BACK" if expect_mutated else "NOTHING_TO_ROLL_BACK", point)
                 self.assertFalse(marker_file.exists())
                 self.assertEqual((rt / "current").resolve(), rel1.resolve())
                 self.assertEqual(pin_file.read_bytes(), pin_bytes_v1)
@@ -503,8 +550,25 @@ class PodcastCdTest(unittest.TestCase):
                     self.assertEqual((rt / rel).read_bytes(), content)
                 self.assertTrue(cd_release.cmd_healthcheck(rt, sha1, rt / "current")["ok"])
 
-    def test_rejections_followed_by_rollback_and_guards(self) -> None:
-        sha1, sha2 = "a" * 40, "b" * 40
+    def _snapshot_tree(self, runtime_root: Path, pin_file: Path) -> dict:
+        files: dict[str, tuple[bytes, int]] = {}
+        for root_str, dirs, fnames in os.walk(str(runtime_root), followlinks=False):
+            rp = Path(root_str)
+            dirs[:] = [d for d in dirs if d not in (".cd-journal", "releases")]
+            for fn in fnames:
+                fp = rp / fn
+                if fp.is_symlink() or fp.name == ".qop28-maintenance":
+                    continue
+                files[fp.relative_to(runtime_root).as_posix()] = (fp.read_bytes(), stat.S_IMODE(fp.stat().st_mode))
+        link = runtime_root / "current"
+        return {
+            "files": files,
+            "link": os.readlink(str(link)) if link.is_symlink() else None,
+            "pin": (pin_file.read_bytes(), stat.S_IMODE(pin_file.stat().st_mode)),
+        }
+
+    def test_rejections_byte_parity_m1_marker_retention_and_m2_journal_guards(self) -> None:
+        sha1, sha2, sha3 = "a" * 40, "b" * 40, "c" * 40
         with tempfile.TemporaryDirectory(prefix="p3-cd-guards-") as tmp:
             base = Path(tmp)
             src1, src2, rt = base / "src1", base / "src2", base / "runtime"
@@ -515,18 +579,20 @@ class PodcastCdTest(unittest.TestCase):
             _setup_runtime_root(rt, pin_file, marker_file)
             _populate_live_root_from_source(src1, rt, pin_file)
             cd_release.cmd_bootstrap_baseline(src1, rt, sha1)
-            rel1, rel2 = rt / "releases" / sha1, rt / "releases" / sha2
+            rel1, rel2, rel3 = rt / "releases" / sha1, rt / "releases" / sha2, rt / "releases" / sha3
             cd_release.cmd_prepare(src2, rt, rel2, sha2)
 
-            # 1. Lane busy rejection -> rollback returns NOTHING_TO_ROLL_BACK, live unchanged
+            # 1. m6: Lane busy rejection -> rollback returns NOTHING_TO_ROLL_BACK, full tree byte+mode unchanged
+            snap0 = self._snapshot_tree(rt, pin_file)
             with self.assertRaises(cd_release.ReleaseError) as ctx_lane:
                 cd_release.cmd_activate(rt, rel2, rt / "current", prev_sha=sha1, launchd_probe=lambda: ["local.jcv.podcast.postclose"])
             self.assertEqual(ctx_lane.exception.code, "LANES_STILL_RUNNING")
             self.assertFalse(marker_file.exists())
             self.assertEqual(cd_release.cmd_rollback(rt, rel1, rt / "current")["status"], "NOTHING_TO_ROLL_BACK")
             self.assertFalse(marker_file.exists())
+            self.assertEqual(self._snapshot_tree(rt, pin_file), snap0)
 
-            # 2. Lock busy rejection -> rollback returns NOTHING_TO_ROLL_BACK, live unchanged
+            # 2. m6: Lock busy rejection -> rollback returns NOTHING_TO_ROLL_BACK, full tree byte+mode unchanged
             prod_lock = rt / "podcast/.tmp/post-close/producer.lock"
             prod_lock.parent.mkdir(parents=True, exist_ok=True)
             lock_fd = os.open(str(prod_lock), os.O_CREAT | os.O_RDWR, 0o600)
@@ -537,21 +603,22 @@ class PodcastCdTest(unittest.TestCase):
                 self.assertEqual(ctx_lock.exception.code, "RUNTIME_LOCK_BUSY")
                 self.assertFalse(marker_file.exists())
                 self.assertEqual(cd_release.cmd_rollback(rt, rel1, rt / "current")["status"], "NOTHING_TO_ROLL_BACK")
+                self.assertEqual(self._snapshot_tree(rt, pin_file), snap0)
             finally:
                 fcntl.flock(lock_fd, fcntl.LOCK_UN)
                 os.close(lock_fd)
 
-            # 3. M1 + m7: Content drift, mode drift, & runtime-external-inputs.json drift -> rollback MUST NOT overwrite drift!
+            # 3. M1 + m6 + m7: Content drift, mode drift, & runtime-external-inputs.json drift -> rollback MUST NOT overwrite!
             live_trig = rt / "podcast/tools/post-close-trigger.sh"
             orig_trig = live_trig.read_bytes()
             live_trig.write_bytes(orig_trig + b"\n# live drift\n")
+            snap_drift = self._snapshot_tree(rt, pin_file)
             with self.assertRaises(cd_release.ReleaseError) as ctx_d:
                 cd_release.cmd_activate(rt, rel2, rt / "current", prev_sha=sha1)
             self.assertEqual(ctx_d.exception.code, "LIVE_RUNTIME_DRIFT_DETECTED")
             self.assertFalse(marker_file.exists())
-            rb_drift = cd_release.cmd_rollback(rt, rel1, rt / "current")
-            self.assertEqual(rb_drift["status"], "NOTHING_TO_ROLL_BACK")
-            self.assertIn(b"# live drift", live_trig.read_bytes())  # Drift was NOT overwritten!
+            self.assertEqual(cd_release.cmd_rollback(rt, rel1, rt / "current")["status"], "NOTHING_TO_ROLL_BACK")
+            self.assertEqual(self._snapshot_tree(rt, pin_file), snap_drift)
             live_trig.write_bytes(orig_trig)
 
             os.chmod(str(live_trig), 0o644)
@@ -568,45 +635,148 @@ class PodcastCdTest(unittest.TestCase):
             self.assertEqual(ctx_ext_d.exception.code, "LIVE_RUNTIME_DRIFT_DETECTED")
             live_ext.write_bytes(orig_ext)
 
-            # 4. B1: Rollback failing pre-mutation (busy lock after COMPLETED activate) cleans freshly created marker so retry works
+            # 4. m1: After v1->v2 COMPLETED, early reject of v3 (marker present / config mismatch) -> rollback(v2) returns NOTHING_TO_ROLL_BACK
             cd_release.cmd_activate(rt, rel2, rt / "current", prev_sha=sha1)
+            cd_release.cmd_prepare(src2, rt, rel3, sha3)
+            marker_file.parent.mkdir(parents=True, exist_ok=True)
+            marker_file.write_bytes(b"operator-hold\n")
+            with self.assertRaises(cd_release.ReleaseError) as ctx_early_op:
+                cd_release.cmd_activate(rt, rel3, rt / "current", prev_sha=sha2)
+            self.assertEqual(ctx_early_op.exception.code, "MAINTENANCE_MARKER_ALREADY_PRESENT")
+            self.assertEqual(marker_file.read_bytes(), b"operator-hold\n")
+            self.assertEqual(cd_release.cmd_rollback(rt, rel2, rt / "current")["status"], "NOTHING_TO_ROLL_BACK")
+            self.assertEqual(marker_file.read_bytes(), b"operator-hold\n")
+            marker_file.unlink()
+
+            # Early RELEASE_PIN_MISMATCH after COMPLETED v1->v2 also yields NOTHING_TO_ROLL_BACK (not JOURNAL_TARGET_MISMATCH)
+            # Re-activate cleanly into rel3 to test config mismatch after COMPLETED
+            cd_release.cmd_activate(rt, rel3, rt / "current", prev_sha=sha2)
+            rel_bad_cfg = rt / "releases" / ("d" * 40)
+            cd_release.cmd_prepare(src2, rt, rel_bad_cfg, "d" * 40)
+            orig_local_cfg = (rt / ".podcast-local.json").read_bytes()
+            (rt / ".podcast-local.json").write_bytes(orig_local_cfg.replace(b'"production-vm"', b'"production-vm" '))
+            with self.assertRaises(cd_release.ReleaseError) as ctx_pin_early:
+                cd_release.cmd_activate(rt, rel_bad_cfg, rt / "current", prev_sha=sha3)
+            self.assertEqual(ctx_pin_early.exception.code, "RELEASE_PIN_MISMATCH")
+            self.assertEqual(cd_release.cmd_rollback(rt, rel3, rt / "current")["status"], "NOTHING_TO_ROLL_BACK")
+            (rt / ".podcast-local.json").write_bytes(orig_local_cfg)
+
+            # 5. M1 (3 paths): Activate rel3 -> rel4 so latest.json is COMPLETED from_sha=sha3
+            sha4 = "e" * 40
+            rel4 = rt / "releases" / sha4
+            cd_release.cmd_prepare(src1, rt, rel4, sha4)
+            cd_release.cmd_activate(rt, rel4, rt / "current", prev_sha=sha3)
+
+            # Path A1: COMPLETED + busy lock -> clears fresh marker
             lock_fd = os.open(str(prod_lock), os.O_CREAT | os.O_RDWR, 0o600)
             fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             try:
                 with self.assertRaises(cd_release.ReleaseError) as ctx_rb_busy:
-                    cd_release.cmd_rollback(rt, rel1, rt / "current", lock_wait_sec=0.0)
+                    cd_release.cmd_rollback(rt, rel3, rt / "current", lock_wait_sec=0.0)
                 self.assertEqual(ctx_rb_busy.exception.code, "RUNTIME_LOCK_BUSY")
                 self.assertFalse(marker_file.exists())
             finally:
                 fcntl.flock(lock_fd, fcntl.LOCK_UN)
                 os.close(lock_fd)
-            self.assertEqual(cd_release.cmd_rollback(rt, rel1, rt / "current")["status"], "ROLLED_BACK")
 
-            # 5. Pre-existing operator marker untouched across preflight, activate, rollback (both no-op & mutated)
-            marker_file.parent.mkdir(parents=True, exist_ok=True)
-            marker_file.write_bytes(b"operator-hold\n")
-            for fn in (
-                lambda: cd_release.cmd_preflight(src2, rt, prev_sha=sha1),
-                lambda: cd_release.cmd_activate(rt, rel2, rt / "current", prev_sha=sha1),
-            ):
-                with self.assertRaises(cd_release.ReleaseError) as ctx_op:
-                    fn()
-                self.assertEqual(ctx_op.exception.code, "MAINTENANCE_MARKER_ALREADY_PRESENT")
-                self.assertEqual(marker_file.read_bytes(), b"operator-hold\n")
-            self.assertEqual(cd_release.cmd_rollback(rt, rel1, rt / "current")["status"], "NOTHING_TO_ROLL_BACK")
-            self.assertEqual(marker_file.read_bytes(), b"operator-hold\n")
+            latest_doc = json.loads((rt / ".cd-journal/latest.json").read_text(encoding="utf-8"))
+            tx_dir = rt / ".cd-journal" / f"tx-{latest_doc['tx_id']}"
+            j_path = tx_dir / "journal.json"
+            j_saved = j_path.read_bytes()
+            j_obj = json.loads(j_saved.decode("utf-8"))
+
+            # Path C: non-COMPLETED mutated journal (FAILED) with missing marker + busy lock -> MUST KEEP marker!
+            j_obj["state"] = "FAILED"
+            j_path.write_text(json.dumps(j_obj, indent=2), encoding="utf-8")
+            lock_fd = os.open(str(prod_lock), os.O_CREAT | os.O_RDWR, 0o600)
+            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            try:
+                with self.assertRaises(cd_release.ReleaseError) as ctx_fail_lock:
+                    cd_release.cmd_rollback(rt, rel3, rt / "current", lock_wait_sec=0.0)
+                self.assertEqual(ctx_fail_lock.exception.code, "RUNTIME_LOCK_BUSY")
+                self.assertTrue(marker_file.exists(), "M1: FAILED state must keep freshly placed marker on lock busy!")
+            finally:
+                fcntl.flock(lock_fd, fcntl.LOCK_UN)
+                os.close(lock_fd)
+            marker_file.unlink()
+            j_path.write_bytes(j_saved)
+
+            # Path A2: COMPLETED + BACKUP_CORRUPT -> MUST KEEP freshly placed marker!
+            bk_file = tx_dir / "backups" / j_obj["replaced_files"][0]["backup_file"]
+            bk_saved = bk_file.read_bytes()
+            bk_file.write_bytes(b"corrupted-backup")
+            with self.assertRaises(cd_release.ReleaseError) as ctx_bk:
+                cd_release.cmd_rollback(rt, rel3, rt / "current")
+            self.assertEqual(ctx_bk.exception.code, "BACKUP_CORRUPT")
+            self.assertTrue(marker_file.exists(), "M1: BACKUP_CORRUPT must keep marker!")
+            marker_file.unlink()
+            bk_file.write_bytes(bk_saved)
+
+            # Path A3: COMPLETED + missing manifest_backup -> CORRUPT_JOURNAL and MUST KEEP marker!
+            j_no_m = dict(j_obj)
+            j_no_m["manifest_backup"] = None
+            j_path.write_text(json.dumps(j_no_m, indent=2), encoding="utf-8")
+            with self.assertRaises(cd_release.ReleaseError) as ctx_nm:
+                cd_release.cmd_rollback(rt, rel3, rt / "current")
+            self.assertEqual(ctx_nm.exception.code, "CORRUPT_JOURNAL")
+            self.assertTrue(marker_file.exists(), "M1: missing manifest_backup must keep marker!")
+            marker_file.unlink()
+            j_path.write_bytes(j_saved)
+
+            # Path B: COMPLETED + no marker + corrupt latest.json -> MUST place marker before raising CORRUPT_JOURNAL!
+            latest_saved = (rt / ".cd-journal/latest.json").read_bytes()
+            (rt / ".cd-journal/latest.json").write_text("{corrupt", encoding="utf-8")
+            self.assertFalse(marker_file.exists())
+            with self.assertRaises(cd_release.ReleaseError) as ctx_cl:
+                cd_release.cmd_rollback(rt, rel3, rt / "current")
+            self.assertEqual(ctx_cl.exception.code, "CORRUPT_JOURNAL")
+            self.assertTrue(marker_file.exists(), "M1: corrupt latest.json must place maintenance marker before raising!")
+            marker_file.unlink()
+            (rt / ".cd-journal/latest.json").write_bytes(latest_saved)
+
+            # 6. m2: Contradictory state+mutated and marker/journal mismatch raise CORRUPT_JOURNAL & keep marker
+            j_bad_combo = dict(j_obj)
+            j_bad_combo["state"] = "CODE_PROJECTED"
+            j_bad_combo["mutated"] = False
+            j_path.write_text(json.dumps(j_bad_combo, indent=2), encoding="utf-8")
+            with self.assertRaises(cd_release.ReleaseError) as ctx_combo:
+                cd_release.cmd_rollback(rt, rel3, rt / "current")
+            self.assertEqual(ctx_combo.exception.code, "CORRUPT_JOURNAL")
+            self.assertTrue(marker_file.exists())
+            marker_file.unlink()
+            j_path.write_bytes(j_saved)
+
+            # Mutated journal + CD-owned marker with mismatched tx_id -> CORRUPT_JOURNAL & keeps marker
+            cd_release._acquire_maintenance_marker(marker_file, "other-tx", "activate", sha4)
+            marker_before = marker_file.read_bytes()
+            with self.assertRaises(cd_release.ReleaseError) as ctx_mut_txm:
+                cd_release.cmd_rollback(rt, rel3, rt / "current")
+            self.assertEqual(ctx_mut_txm.exception.code, "CORRUPT_JOURNAL")
+            self.assertEqual(marker_file.read_bytes(), marker_before)
             marker_file.unlink()
 
-            cd_release.cmd_activate(rt, rel2, rt / "current", prev_sha=sha1)
-            marker_file.write_bytes(b"operator-hold\n")
-            with self.assertRaises(cd_release.ReleaseError) as ctx_rb_op:
-                cd_release.cmd_rollback(rt, rel1, rt / "current")
-            self.assertEqual(ctx_rb_op.exception.code, "MAINTENANCE_MARKER_ALREADY_PRESENT")
-            self.assertEqual(marker_file.read_bytes(), b"operator-hold\n")
+            # Complete rollback rel4 -> rel3, then test missing latest.json with CD-owned marker & mismatched tx_id marker
+            self.assertEqual(cd_release.cmd_rollback(rt, rel3, rt / "current")["status"], "ROLLED_BACK")
+            latest_path = rt / ".cd-journal/latest.json"
+            latest_bytes = latest_path.read_bytes()
+            latest_path.unlink()
+            cd_release._acquire_maintenance_marker(marker_file, "ghost-tx", "activate", sha4)
+            with self.assertRaises(cd_release.ReleaseError) as ctx_orphan:
+                cd_release.cmd_rollback(rt, rel3, rt / "current")
+            self.assertEqual(ctx_orphan.exception.code, "CORRUPT_JOURNAL")
+            self.assertTrue(marker_file.exists())
             marker_file.unlink()
-            cd_release.cmd_rollback(rt, rel1, rt / "current")
+            latest_path.write_bytes(latest_bytes)
 
-            # 6. M3 fail-closed launchd check & SKIP_LAUNCHD_FORBIDDEN on prod root
+            # Marker tx_id != journal tx_id when journal is pre-mutation/rolled-back
+            cd_release._acquire_maintenance_marker(marker_file, "other-tx", "activate", sha4)
+            with self.assertRaises(cd_release.ReleaseError) as ctx_txm:
+                cd_release.cmd_rollback(rt, rel3, rt / "current")
+            self.assertEqual(ctx_txm.exception.code, "CORRUPT_JOURNAL")
+            self.assertTrue(marker_file.exists())
+            marker_file.unlink()
+
+            # 7. M3 fail-closed launchd check & SKIP_LAUNCHD_FORBIDDEN on prod root
             with self.assertRaises(cd_release.ReleaseError) as ctx_skip:
                 cd_release._running_podcast_lanes(Path(cd_release.PROD_RUNTIME_ROOT), {"skip_launchd_check": True})
             self.assertEqual(ctx_skip.exception.code, "SKIP_LAUNCHD_FORBIDDEN")

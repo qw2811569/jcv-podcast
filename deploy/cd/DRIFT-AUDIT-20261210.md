@@ -1,6 +1,45 @@
 # jcv-podcast 正式根漂移盤點（2026-12-10 overlay 部署後）
 
-> **後續進度附註**：下表為 2026-12-10 15:46 唯讀比對當下快照。`JP-33`（`c4f650a3`）隨後已於 `release/p3-drive-flow-v3` 吸收 EP78／12-10 overlay 差異（Category A 相關）；啟用 CD 前仍須完成剩餘 Mac-mini 本機化與落後檔對齊（`JP-34`）並換上正式機。
+> **後續進度附註**：下表為 2026-12-10 15:46 唯讀比對當下快照。`JP-33`（`c4f650a3`）已於 `release/p3-drive-flow-v3` 吸收 Category A 的 EP78／12-10 overlay 差異，且 `JP-34`（`dfa5e9a4`）亦已於 `release/p3-drive-flow-v3` 完成 Category B 的 Mac-mini 主機識別與路徑本機化；啟用 CD 前仍須先將該對齊後基準換上正式機 `/Volumes/JCV-Projects/runtime/jcv-podcast`。
+
+---
+
+## 2026-12-10 18:02 複查更新（`JP-33` `c4f650a3` ＋ `JP-34` `dfa5e9a4` 合併後，正式機尚未換版）
+
+- **操作模式**：`READ_ONLY`（`writes 0`），於 2026-12-10 18:02 唯讀比對正式根 `/Volumes/JCV-Projects/runtime/jcv-podcast` 與目前 `release/p3-drive-flow-v3` HEAD（`dfa5e9a44920f8ea9e7a82a48f7a7fd4e8aa2ad0`）。
+- **Manifest 狀態**：
+  - 正式根 `deploy/vm-runtime-manifest.json` SHA-256：`a7d13436d2c9cb32966d6e0a8753cf078743c0273366805de1beafcfe0087b31`（480 筆）。
+  - Release HEAD（`dfa5e9a4`）`deploy/vm-runtime-manifest.json` SHA-256：`1020adf048e126cccaa330e6ae4a1cccde57e1dddc54608db94c20fd445f8f73`（483 筆）。
+- **差異總數變化**：僅正式根有 0 檔；僅 release 有 3 檔（下表第四節）；兩邊皆有但內容不同由 27 檔降為 **19 檔**；**480/480 共同檔案的檔案權限（`mode`）比對結果為 0 差異**。
+- **已由 `JP-33`／`JP-34` 在 release 端對齊為逐位元組一致（9 檔）**：
+  - `deploy/drive-candidate-runtime.production.json`、`podcast/tools/check-market-pack.mjs`、`podcast/tools/check-post-close-witness.mjs`、`podcast/tools/cowork-brief.schema.json`、`podcast/tools/lib/drive-session/readonly-apps-client.py`、`podcast/tools/lib/friday-release-route.mjs`、`podcast/tools/run-cowork-handoff.mjs`、`podcast/tools/run-drive-candidate-delivery.mjs`、`podcast/tools/vendor/cowork-brief-validator.mjs`。
+- **尚待 HA 將 `dfa5e9a4` 換上正式機才會消除的 19 檔差異**（多因正式根尚未跟上 `JP-24`/`JP-33`/`JP-34` 新版）：
+
+| 檔案 | 正式根 SHA-256（前 12 碼） | Release `dfa5e9a4` SHA-256（前 12 碼） |
+|---|---|---|
+| `package.json` | `7eb6f024aedb` | `dd7bb6df434f` |
+| `podcast/EPISODE-PLAYBOOK.md` | `776e3408e6be` | `18f2b15e0851` |
+| `podcast/cowork-workflow.md` | `69f42f42e193` | `c152318dde80` |
+| `podcast/tools/build-cowork-brief.mjs` | `2a3617191f84` | `825bad7024ea` |
+| `podcast/tools/collect-candidate-financials.mjs` | `7f5be18c51ea` | `3193464d462e` |
+| `podcast/tools/discover-drive-deliveries.py` | `55a8c495da71` | `71c173c80b4a` |
+| `podcast/tools/episode-types.json` | `5593041fe7ee` | `2d62315ce7f2` |
+| `podcast/tools/lib/drive-session/card-materials.mjs` | `18dec313ea24` | `e8105ce0392f` |
+| `podcast/tools/lib/drive-session/formal-reader.py` | `f823c2b60884` | `a4e4f805940b` |
+| `podcast/tools/lib/industry-map-recording.mjs` | `87cca18d44ea` | `9982de4ab946` |
+| `podcast/tools/lib/market-fetch.mjs` | `1fe348008183` | `de9ca7317337` |
+| `podcast/tools/lib/official-vm-transport.mjs` | `aaf723307070` | `067c5d4fc7c0` |
+| `podcast/tools/podcast-biaotai-preview.mjs` | `580595965a74` | `1db4f2260928` |
+| `podcast/tools/post-close-trigger.sh` | `918fcebe8b7b` | `8c789336b513` |
+| `podcast/tools/prepare-cowork-materials.mjs` | `f4cce9dc23a2` | `2a8888839070` |
+| `podcast/tools/prepare-industry-map.mjs` | `2dfe3c5ea713` | `cdbf7b224c61` |
+| `podcast/tools/run-drive-receive-tick.py` | `fae9adddf09e` | `a3209dd64cc8` |
+| `podcast/tools/run-postrecord-transcript.py` | `df3cb4fb19a3` | `edd2014e0d6c` |
+| `podcast/tools/scan_biaotai.py` | `0f4e9934315b` | `a4245f62fbd1` |
+
+---
+
+## 2026-12-10 15:46 初次唯讀盤點快照（`1360e605` 基準）
 
 - **操作模式**：`READ_ONLY`（`writes 0`），於 2026-12-10 15:42:13 overlay 安裝完成後（15:46 起）唯讀比對正式根 `/Volumes/JCV-Projects/runtime/jcv-podcast` 與 `release/p3-drive-flow-v3`（HEAD `1360e60513948d37b2913359be3f7f46dec50085`）。
 - **正式根狀態**：
