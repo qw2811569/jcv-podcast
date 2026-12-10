@@ -17,6 +17,7 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     'podcast/tools/lib/friday-release-route.mjs', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
+    'podcast/tools/drive-batch-receipt.py', 'podcast/tools/drive-batch-plan.mjs', 'podcast/tools/drive-batch-receipt-ssh.py',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *['podcast/'+n for n in ['editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md']],
     *['podcast/method/'+n for n in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']]]
@@ -96,6 +97,23 @@ class InstallTest(unittest.TestCase):
                 capture_output=True,text=True)
             self.assertEqual(verify.returncode,0,verify.stderr)
             self.assertEqual(json.loads(verify.stdout)['status'],'VERIFIED_ONLY')
+            # The SSH forced-command entry runs the pinned receipt tool only after its own SHA256SUMS gate.
+            podcast=base/'podcast-root';podcast.mkdir();(podcast/'episode-registry.json').write_bytes(registry.read_bytes())
+            (base/'feed').mkdir()
+            def receipt_over_ssh(command,sums):
+                result=subprocess.run([sys.executable,'-I','-B',str(pinned/'podcast/tools/drive-batch-receipt-ssh.py'),
+                    '--sums-sha256',sums,'--podcast-root',str(podcast),'--feed-state',str(base/'feed'),
+                    '--rclone-remote','gdrive:','--out-dir',str(base/'receipt-out'),'--path',os.environ['PATH']],
+                    env={'HOME':str(base/'empty-home'),'SSH_ORIGINAL_COMMAND':command},capture_output=True,text=True)
+                return result.returncode,json.loads(result.stdout)
+            pinned_sums=hashlib.sha256((pinned/'SHA256SUMS').read_bytes()).hexdigest()
+            code,out=receipt_over_ssh('receipt 2026-11-05',pinned_sums)
+            self.assertEqual((code,out['exit'],out['summary']['status'],out['receipt']),(5,5,'NOT_DUE',None))
+            self.assertEqual(receipt_over_ssh('id',pinned_sums),(2,{'schema':'jcv-podcast-drive-batch-receipt-ssh/v1',
+                'exit':2,'error':'COMMAND_REFUSED','drive_writes':0}))
+            code,out=receipt_over_ssh('receipt 2026-11-05','0'*64)
+            self.assertEqual((code,out['error']),(2,'RELEASE_UNVERIFIED RELEASE_SUMS_MISMATCH'))
+            self.assertFalse((base/'receipt-out').exists())
             target=pinned/'podcast/tools/drive-cycle.py'
             target.chmod(0o644);target.write_text('drift')
             self.assertNotEqual(gate(),0)
