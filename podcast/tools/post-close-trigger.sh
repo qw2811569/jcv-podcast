@@ -121,6 +121,8 @@ witness = {
     "message": os.environ["PODCAST_WITNESS_MESSAGE"],
     "log_path": os.environ["PODCAST_WITNESS_LOG"],
 }
+if os.environ.get("PODCAST_WITNESS_PARTIAL"):
+    witness["partial"] = json.loads(os.environ["PODCAST_WITNESS_PARTIAL"])
 
 def atomic_write(target, payload):
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -187,11 +189,19 @@ prepare_cowork() {
     "$LOG_DIR/cowork-handoff-latest.json" "$ACTIVE_EPISODE" "$prepare_rc" "$check_rc" "$RUN_ID" >> "$LOG" 2>&1
   local receipt_rc=$?
   if [ "$receipt_rc" -ne 0 ]; then
-    emit_alert "Cowork 交接收據寫入失敗：${ACTIVE_EPISODE} exit=${receipt_rc}；原錄音 witness 保留"
+    if [ "${POST_CLOSE_PARTIAL_RESEARCH:-0}" = "1" ]; then
+      emit_alert "Cowork 交接收據寫入失敗：${ACTIVE_EPISODE} exit=${receipt_rc}；本輪是 PARTIAL_RESEARCH_ONLY，錄音／發布未就緒，PARTIAL witness 保留"
+    else
+      emit_alert "Cowork 交接收據寫入失敗：${ACTIVE_EPISODE} exit=${receipt_rc}；原錄音 witness 保留"
+    fi
     return "$receipt_rc"
   fi
   if [ "$prepare_rc" -ne 0 ] || [ "$check_rc" -ne 0 ]; then
-    emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；錄音 READY 保留，請看 cowork-handoff-latest.json"
+    if [ "${POST_CLOSE_PARTIAL_RESEARCH:-0}" = "1" ]; then
+      emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；本輪是 PARTIAL_RESEARCH_ONLY（只交研究），錄音／發布未就緒，請看 cowork-handoff-latest.json"
+    else
+      emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；錄音 READY 保留，請看 cowork-handoff-latest.json"
+    fi
     if [ "$prepare_rc" -ne 0 ]; then return "$prepare_rc"; fi
     return "$check_rc"
   fi
@@ -339,7 +349,9 @@ wed_market_pack_file() {
 # 擋；這裡補 checker 不知道的那一半——不准把昨天或舊週的 recording pack 當今天的錨。
 wed_recording_fallback_ok() {
   /usr/bin/python3 - "$1" "$TODAY" <<'WED_RECORDING_FALLBACK_PY'
+from datetime import date
 import json
+import re
 import sys
 
 path, today = sys.argv[1], sys.argv[2]
@@ -356,8 +368,15 @@ if pack.get("as_of") != today or fresh.get("price_as_of") != today:
 if fresh.get("is_fallback") is not True:
     problems.append("recording_freshness.is_fallback 不是 true")
 institutional = fresh.get("institutional_as_of")
-if not isinstance(institutional, str) or not institutional < today:
-    problems.append(f"institutional_as_of={institutional} 不早於今天")
+iso_re = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+try:
+    today_date = date.fromisoformat(today) if isinstance(today, str) and iso_re.fullmatch(today) else None
+    inst_date = date.fromisoformat(institutional) if isinstance(institutional, str) and iso_re.fullmatch(institutional) else None
+except ValueError:
+    today_date = None
+    inst_date = None
+if today_date is None or inst_date is None or not (inst_date < today_date):
+    problems.append(f"institutional_as_of={institutional} 不是早於 {today} 的有效 ISO 日期")
 if problems:
     print("；".join(problems))
     sys.exit(1)
@@ -384,7 +403,7 @@ if not match.group(2).strip().startswith(f"{today} TWSE T86 個股法人尚未�
 LATEST_T86_ONLY_PY
 }
 
-recheck_wed_canonicals() {
+recheck_wed_market_pack() {
   local runner="$1"
   local pack_file
   pack_file="$(wed_market_pack_file)"
@@ -404,8 +423,20 @@ recheck_wed_canonicals() {
     "$runner" "market-pack-check" "market pack canonical checker 未通過" \
       tools/check-market-pack.mjs --pack "${ACTIVE_EPISODE}/market-pack.json"
   fi
+}
+
+recheck_wed_sector_board() {
+  local runner="$1"
+  local pack_file
+  pack_file="$(wed_market_pack_file)"
   "$runner" "sector-board-check" "族群榜 canonical checker 未通過" \
     tools/check-sector-board.mjs --scan "${ACTIVE_EPISODE}/sector-board.json" --market-pack "${ACTIVE_EPISODE}/${pack_file}"
+}
+
+recheck_wed_canonicals() {
+  local runner="$1"
+  recheck_wed_market_pack "$runner"
+  recheck_wed_sector_board "$runner"
 }
 
 # 週三 canonical market pack 收集。先照舊收完整 pack；只有 latest_t86_only_failure 成立
@@ -554,6 +585,10 @@ wednesday_intake_and_raw() {
     collect_wed_market_pack
   fi
 
+  # 先驗市場錨（含 wed_recording_fallback_ok），通過才收集／升格族群榜，避免壞掉或非 fallback 的
+  # recording-market-pack.json 先留下已升格的 sector-board.json 才被擋下。
+  recheck_wed_market_pack run_or_block
+
   local market_pack_file
   market_pack_file="$(wed_market_pack_file)"
   if [ -f "$PODCAST_DIR/$ACTIVE_EPISODE/sector-board.json" ]; then
@@ -573,8 +608,8 @@ wednesday_intake_and_raw() {
       tools/promote-draft.mjs "$ACTIVE_EPISODE" sector-board
   fi
 
-  # 無條件驗 canonical 本體：新收也驗、沿用既有也驗。有分支的 gate 就有可以繞過它的輸入。
-  recheck_wed_canonicals run_or_block
+  # 無條件驗族群榜 canonical 本體：新收也驗、沿用既有也驗。
+  recheck_wed_sector_board run_or_block
 
   local scorecard_json
   scorecard_json="$(ls "$PODCAST_DIR/$ACTIVE_EPISODE"/weekly-scorecard-*-data.json 2>/dev/null | head -1)"
@@ -588,6 +623,34 @@ wednesday_intake_and_raw() {
   run_or_block "weekly-scorecard-data-only-verify" \
     "每週對帳單 --data-only 驗證未通過" \
     tools/verify-weekly-scorecard.mjs --episode "$ACTIVE_EPISODE" --data-only
+}
+
+# EP78 HA 12/4：研究專用 PARTIAL。recording／release／evaluation 一律不跑；witness 標 PARTIAL_RESEARCH_ONLY，
+# 帶 episode／air_date／run_id／具名 skip／缺段，明示不是 recording／release／publish 就緒；舊 run 的 witness 不動。
+partial_research_handoff() {
+  local skip_code="$1"
+  RECORDING_RC=-1
+  RELEASE_RC=-1
+  EVALUATION_RC=-1
+  local air_date
+  air_date="$("$NODE_BIN" -e 'const r=JSON.parse(require("fs").readFileSync("episode-registry.json","utf8"));process.stdout.write(r.episodes[process.argv[1]].air_date)' "$ACTIVE_EPISODE")" \
+    || block_run "partial-research" 1 "PARTIAL：讀不到 registry air_date"
+  PODCAST_WITNESS_PARTIAL="$(PARTIAL_EP="$ACTIVE_EPISODE" PARTIAL_AIR="$air_date" PARTIAL_RUN="$RUN_ID" PARTIAL_SKIP="$skip_code" /usr/bin/python3 -c '
+import json, os
+print(json.dumps({"schema": "post-close-partial-research/v1", "episode": os.environ["PARTIAL_EP"], "air_date": os.environ["PARTIAL_AIR"],
+  "run_id": os.environ["PARTIAL_RUN"], "skipped": [os.environ["PARTIAL_SKIP"]],
+  "missing_sections": ["上集公開預告母體（previous-window published-calls）：上集開獎、計分、勝率與事件判定未執行", "研究財報輸入（候選財報）：若本輪未成檔，不得引用財報數字"],
+  "recording_ready": False, "release_ready": False, "publish_ready": False}, ensure_ascii=False))')"
+  export PODCAST_WITNESS_PARTIAL
+  write_witness "PARTIAL_RESEARCH_ONLY" "research-only" 0 \
+    "PARTIAL_RESEARCH_ONLY ${skip_code}：reveal／definition-lock／adjudication／recording／release／evaluation 未執行；只交研究，非錄音／發布就緒" 1
+  unset PODCAST_WITNESS_PARTIAL
+  echo "$(log_stamp) PARTIAL_RESEARCH_ONLY ${skip_code}：開始研究交接（recording／release 未跑）" >> "$LOG"
+  POST_CLOSE_PARTIAL_RESEARCH=1
+  prepare_cowork
+  local handoff_rc=$?
+  echo "$(log_stamp) post-close trigger 結束 exit=${handoff_rc}（PARTIAL 研究交接；錄音／發布未就緒）" >> "$LOG"
+  exit "$handoff_rc"
 }
 
 # EP53+ 的完整盤後路徑：原料 -> recording lane -> evaluation -> 寫一次 witness -> 交接。
@@ -604,8 +667,23 @@ raw_first_handoff() {
   elif [ "${ACTIVE_EPISODE#ep}" -ge 54 ]; then
     local reveal_mode="--write"
     if [ -e "$PODCAST_DIR/$ACTIVE_EPISODE/definition-lock.json" ]; then reveal_mode="--check"; fi
-    run_or_block "reveal-inputs-prepare" "上集開獎輸入初始化／來源核對失敗" \
-      tools/prepare-reveal-inputs.mjs --episode "$ACTIVE_EPISODE" --source previous-window --price-start "$LASTFRI" "$reveal_mode"
+    # EP78 HA 12/4 20:3x：只有「previous-window 恰好一集」找到 0 份（上集公開預告母體真缺件），且本集尚未有
+    # definition-lock／reveal-adjudication 時，才改走研究專用 PARTIAL：具名 skip 整個 reveal／definition／
+    # adjudication／recording／evaluation，不造空檔、不當 0 筆。其他錯（多份、錯集、來源不符…）照舊硬擋。
+    if [ "$reveal_mode" = "--write" ] && [ ! -e "$PODCAST_DIR/$ACTIVE_EPISODE/reveal-adjudication.json" ]; then
+      local reveal_out reveal_rc
+      reveal_out="$("$NODE_BIN" tools/prepare-reveal-inputs.mjs --episode "$ACTIVE_EPISODE" --source previous-window --price-start "$LASTFRI" "$reveal_mode" 2>&1)"
+      reveal_rc=$?
+      printf '%s\n' "$reveal_out" >> "$LOG"
+      if [ "$reveal_rc" -ne 0 ] && printf '%s' "$reveal_out" | grep -q 'previous-window 必須exact一集，找到 0：'; then
+        partial_research_handoff "REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING"
+      elif [ "$reveal_rc" -ne 0 ]; then
+        block_run "reveal-inputs-prepare" "$reveal_rc" "上集開獎輸入初始化／來源核對失敗"
+      fi
+    else
+      run_or_block "reveal-inputs-prepare" "上集開獎輸入初始化／來源核對失敗" \
+        tools/prepare-reveal-inputs.mjs --episode "$ACTIVE_EPISODE" --source previous-window --price-start "$LASTFRI" "$reveal_mode"
+    fi
     run_or_block "definition-lock-check" "上集計分母體／觀察窗驗證失敗" \
       tools/check-definition-lock.mjs "$ACTIVE_EPISODE"
     if [ ! -e "$PODCAST_DIR/$ACTIVE_EPISODE/reveal-adjudication.json" ]; then
