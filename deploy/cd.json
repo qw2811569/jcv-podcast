@@ -1,0 +1,182 @@
+{
+  "schema": "jcv.cd-contract/v1",
+  "repo": "qw2811569/jcv-podcast",
+  "release_branch": "release/p3-drive-flow-v3",
+  "required_checks": [
+    "fast",
+    "app-python313"
+  ],
+  "blackout_windows": [
+    {
+      "kind": "weekly",
+      "weekdays": ["wed", "fri"],
+      "start": "15:00",
+      "end": "19:30",
+      "reason": "週三／週五錄音與放料窗（jcv-podcast-drive-feed 15:35/18:40、local.jcv.podcast.postclose 15:01–18:00、local.jcv.podcast.biaotai-preview 五 16:10–18:25）"
+    },
+    {
+      "kind": "weekly",
+      "weekdays": ["tue", "thu"],
+      "start": "18:20",
+      "end": "21:00",
+      "reason": "週二／週四盤後與錄前檢查窗（local.jcv.podcast.postclose 二 18:30/20:30、四 18:30；local.jcv.podcast.recording-preflight 二/四 20:00）"
+    },
+    {
+      "kind": "weekly",
+      "weekdays": ["wed", "fri"],
+      "start": "09:20",
+      "end": "09:50",
+      "reason": "週三／週五早間錄前檢查窗（local.jcv.podcast.recording-preflight 09:30）"
+    },
+    {
+      "kind": "weekly",
+      "weekdays": ["wed", "fri"],
+      "start": "12:20",
+      "end": "12:50",
+      "reason": "週三／週五午間錄前檢查窗（local.jcv.podcast.recording-preflight 12:30）"
+    },
+    {
+      "kind": "weekly",
+      "weekdays": ["sat"],
+      "start": "00:00",
+      "end": "02:00",
+      "reason": "週六主線截止檢查窗（local.jcv.podcast.mainline-deadline 00:05–01:35）"
+    }
+  ],
+  "manual_gate_paths": [
+    "deploy/cd.json",
+    "deploy/vm-runtime-manifest.json",
+    "deploy/runtime-external-inputs.json",
+    "deploy/drive-candidate-runtime.production.json",
+    "deploy/check-runtime-closure.py",
+    "deploy/cd/**",
+    "deploy/install-*.py",
+    "deploy/prepare-*.py",
+    "deploy/systemd-user/**",
+    "deploy/systemd-user-formal/**",
+    "deploy/prod-controller/**",
+    "deploy/legacy-exclusion/**",
+    ".host-runtime/**",
+    ".github/workflows/**",
+    "podcast/tools/cowork-brief.schema.json",
+    "**/*.schema.json",
+    "podcast/tools/vendor/**"
+  ],
+  "components": [
+    {
+      "id": "podcast-runtime",
+      "runtime_root": "/Volumes/JCV-Projects/runtime/jcv-podcast",
+      "path_filters": [
+        "podcast/tools/**",
+        "podcast/*.md",
+        "podcast/method/**",
+        "podcast/data/*.json",
+        "podcast/data/scanner-sources/**",
+        "podcast/data/strategy-evaluation/*-policy-*.json",
+        "podcast/vendor/**",
+        "podcast/產業地圖/**",
+        "deploy/vm-runtime-manifest.json",
+        "deploy/drive-candidate-runtime.production.json",
+        "deploy/postrecord-drive.example.json",
+        "deploy/runtime-external-inputs.json",
+        "deploy/cd/release.py",
+        "package.json",
+        "package-lock.json"
+      ],
+      "budget_sec": 180,
+      "keep_releases": 5,
+      "maintenance_marker": true,
+      "lock_files": [
+        "/Volumes/JCV-Projects/runtime/jcv-podcast/podcast/.tmp/post-close/producer.lock",
+        "/Volumes/JCV-Projects/runtime/jcv-podcast/podcast/data/drive-receive.lock"
+      ],
+      "preflight": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{source_dir}/deploy/cd/release.py",
+          "preflight",
+          "--source-dir",
+          "{source_dir}",
+          "--runtime-root",
+          "{runtime_root}",
+          "--prev-sha={prev_sha}"
+        ]
+      ],
+      "prepare_release": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{source_dir}/deploy/cd/release.py",
+          "prepare",
+          "--source-dir",
+          "{source_dir}",
+          "--runtime-root",
+          "{runtime_root}",
+          "--release-dir",
+          "{release_dir}",
+          "--sha",
+          "{sha}",
+          "--repo",
+          "{repo}",
+          "--branch",
+          "{release_branch}",
+          "--component",
+          "{component_id}"
+        ]
+      ],
+      "activate": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{release_dir}/deploy/cd/release.py",
+          "activate",
+          "--runtime-root",
+          "{runtime_root}",
+          "--target",
+          "{release_dir}",
+          "--link",
+          "{current_link}"
+        ]
+      ],
+      "healthcheck": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{current_link}/deploy/cd/release.py",
+          "healthcheck",
+          "--runtime-root",
+          "{runtime_root}",
+          "--expected-sha",
+          "{sha}",
+          "--link",
+          "{current_link}"
+        ]
+      ],
+      "rollback": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{prev_release_dir}/deploy/cd/release.py",
+          "rollback",
+          "--runtime-root",
+          "{runtime_root}",
+          "--target",
+          "{prev_release_dir}",
+          "--link",
+          "{current_link}"
+        ]
+      ],
+      "natural_acceptance": [
+        "確認下一次 local.jcv.podcast.release（300 秒）與 local.jcv.podcast.drive-receive（300 秒）log 無 VM_RUNTIME_MANIFEST_*／RUNTIME_UNSAFE_PATH 且 rc=0",
+        "確認下一次 local.jcv.podcast.postclose 自然輪完成且 podcast/data/vm-runtime/postclose/latest.json 的 runtime_manifest_sha256 與新 release 一致",
+        "確認週三／週五 jcv-podcast-drive-feed 正常讀取 /Volumes/JCV-Projects/runtime/jcv-podcast/podcast（無 FORMAL_MAC_* 錯誤）"
+      ]
+    }
+  ]
+}
