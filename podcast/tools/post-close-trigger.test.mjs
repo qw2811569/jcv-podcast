@@ -2209,3 +2209,123 @@ for (const [label, badDate] of [
     assert.equal(f.read('ep53/sector-board.json'), null)
   })
 }
+
+// ── EP78 PARTIAL_RESEARCH_ONLY 主流程行為測試（Opus 審查 major 1） ────────────────
+const PARTIAL_FRI_OPTIONS = {
+  today: '2026-09-11',
+  dow: '5',
+  now: '2026-09-11T15:30:00+08:00',
+  registryEntry: {
+    episode: 54,
+    air_date: '2026-09-11',
+    weekday: 'fri',
+    slot_type: 'fri',
+    previous_published_episode: 'ep53',
+  },
+}
+
+const partialRevealFakeNode = (revealStderr, revealExit = 1) => `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+if [ "$1" = "-e" ]; then exec ${JSON.stringify(process.execPath)} "$@"; fi
+printf '%s\\n' "$*" >> invocations
+if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  echo ${JSON.stringify(revealStderr)} >&2
+  exit ${revealExit}
+fi
+exit 0
+`
+
+function checkPartialWitnessCli(t, witnessBytes, allowPartial) {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'post-close-partial-verdict-'))
+  t.after(() => fs.rmSync(scratch, { recursive: true, force: true }))
+  const witness = JSON.parse(witnessBytes)
+  // 真 witness 會檢查 started_at 台北日期 === air_date；測試用固定歷史日期，故只對照齊日期戳，其餘欄位皆為 trigger 實產。
+  witness.started_at = `${witness.partial.air_date}T07:30:00Z`
+  fs.writeFileSync(path.join(scratch, 'episode-registry.json'), `${JSON.stringify({
+    schema_version: 1,
+    active_episode: witness.partial.episode,
+    episodes: {
+      [witness.partial.episode]: {
+        episode: Number(witness.partial.episode.slice(2)),
+        air_date: witness.partial.air_date,
+        weekday: 'fri',
+        slot_type: 'fri',
+        previous_published_episode: 'ep53',
+        status: 'in_production',
+        exception: null,
+      },
+    },
+  })}\n`)
+  fs.mkdirSync(path.join(scratch, '.tmp', 'post-close'), { recursive: true })
+  fs.writeFileSync(path.join(scratch, '.tmp', 'post-close', 'latest.json'), `${JSON.stringify(witness)}\n`)
+  const args = [
+    path.join(import.meta.dirname, 'check-post-close-witness.mjs'),
+    '--check', '--episode', witness.partial.episode, '--podcast-dir', scratch,
+    ...(allowPartial ? ['--allow-partial-research'] : []),
+  ]
+  return spawnSync(process.execPath, args, { encoding: 'utf8' })
+}
+
+test('EP78 PARTIAL 主流程：previous-window 找到 0 份且無 definition-lock／adjudication → 寫 PARTIAL witness 只交研究，不跑 recording／release', t => {
+  const f = makeFixture(t, partialRevealFakeNode('previous-window 必須exact一集，找到 0：無任何已發布前集'), PARTIAL_FRI_OPTIONS)
+  assert.equal(f.child.status, 0, `${f.child.stdout}${f.child.stderr}\n${f.logText()}`)
+  assert.equal(f.witness.status, 'PARTIAL_RESEARCH_ONLY')
+  assert.equal(f.witness.phase, 'research-only')
+  assert.equal(f.witness.exit_code, 0)
+  assert.equal(f.witness.recording_lane_exit_code, -1)
+  assert.equal(f.witness.release_lane_exit_code, -1)
+  assert.equal(f.witness.strategy_evaluation_exit_code, -1)
+  assert.deepEqual(f.witness.partial, {
+    schema: 'post-close-partial-research/v1',
+    episode: 'ep54',
+    air_date: '2026-09-11',
+    run_id: f.witness.run_id,
+    skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'],
+    missing_sections: [
+      '上集公開預告母體（previous-window published-calls）：上集開獎、計分、勝率與事件判定未執行',
+      '研究財報輸入（候選財報）：若本輪未成檔，不得引用財報數字',
+    ],
+    recording_ready: false,
+    release_ready: false,
+    publish_ready: false,
+  })
+  const calls = f.lines('invocations')
+  assert.ok(calls.includes('tools/run-cowork-handoff.mjs --episode ep54 --phase research --mode prepare'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-cowork-brief.mjs --episode ep54 --phase research --check'), calls.join('\n'))
+  assert.doesNotMatch(calls.join('\n'), /run-slot\.mjs|strategy-evaluation-loop\.mjs|check-definition-lock\.mjs|init-reveal-adjudication\.mjs/u)
+  const receipt = JSON.parse(f.read('.tmp/post-close/cowork-handoff-latest.json'))
+  assert.equal(receipt.status, 'RESEARCH_INPUT_READY')
+  const rejectedWithoutAllow = checkPartialWitnessCli(t, f.witnessBytesAfter, false)
+  assert.equal(rejectedWithoutAllow.status, 1, `${rejectedWithoutAllow.stdout}${rejectedWithoutAllow.stderr}`)
+  assert.match(rejectedWithoutAllow.stderr, /PARTIAL_RESEARCH_ONLY 只供研究交接/u)
+  const allowedPartial = checkPartialWitnessCli(t, f.witnessBytesAfter, true)
+  assert.equal(allowedPartial.status, 0, `${allowedPartial.stdout}${allowedPartial.stderr}`)
+  assert.match(allowedPartial.stdout, /POST_CLOSE_WITNESS_PASS ep54 .*status=PARTIAL_RESEARCH_ONLY/u)
+})
+
+for (const [label, stderrText] of [
+  ['previous-window 找到 2 份（歧義）', 'previous-window 必須exact一集，找到 2：ep50、ep52'],
+  ['其他 reveal 來源錯誤', 'previous-window 來源 hash 不符'],
+]) {
+  test(`EP78 PARTIAL negative：${label} 時照舊 BLOCK，不走 PARTIAL、不交接`, t => {
+    const f = makeFixture(t, partialRevealFakeNode(stderrText), PARTIAL_FRI_OPTIONS)
+    assert.equal(f.child.status, 1, `${label}: ${f.logText()}`)
+    assert.equal(f.witness.status, 'BLOCKED', label)
+    assert.equal(f.witness.phase, 'reveal-inputs-prepare', label)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /run-cowork-handoff\.mjs|run-slot\.mjs/u, label)
+    assert.equal(f.read('.tmp/post-close/cowork-handoff-latest.json'), null, label)
+  })
+}
+
+for (const existingName of ['definition-lock.json', 'reveal-adjudication.json']) {
+  test(`EP78 PARTIAL negative：已存在 ${existingName} 時即使缺 previous-window 也照舊 BLOCK，不退成 PARTIAL`, t => {
+    const f = makeFixture(t, partialRevealFakeNode('previous-window 必須exact一集，找到 0：無任何已發布前集'), {
+      ...PARTIAL_FRI_OPTIONS,
+      existingArtifacts: { [existingName]: '{"fixture":true}\n' },
+    })
+    assert.equal(f.child.status, 1, `${existingName}: ${f.logText()}`)
+    assert.equal(f.witness.status, 'BLOCKED', existingName)
+    assert.equal(f.witness.phase, 'reveal-inputs-prepare', existingName)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /run-cowork-handoff\.mjs|run-slot\.mjs/u, existingName)
+  })
+}

@@ -365,9 +365,8 @@ async function main() {
     if (args[i - 1] === '--episode') episodeArg = value
     else podcastRoot = path.resolve(value)
   }
-  const prepareCoworkMaterialsResult = prepareCoworkMaterials({ podcastRoot, episodeArg, replay })
-  const { selection, manifest, manifestPath, newsResult } = await prepareCoworkMaterialsResult
-  const materials = await prepareCoworkMaterialsResult
+  const materials = await prepareCoworkMaterials({ podcastRoot, episodeArg, replay })
+  const { selection, manifest, manifestPath, newsResult } = materials
   if (materials.financialGap) {
     console.log(`COWORK_MATERIALS_FINANCIALS_MISSING_PARTIAL ${episodeArg} code=${materials.financialGap.code}；候選財報未成檔，研究 brief 須明寫缺件、不得引用財報數字／勝率／模型輸出：${materials.financialGap.reason}`)
   } else {

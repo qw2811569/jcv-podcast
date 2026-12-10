@@ -1200,6 +1200,125 @@ test('JP-32＋overlay-b26922d8 minor：holdingsSourceAbsent 遇 ENOTDIR 等非 E
   assert.match(child.stderr, /COWORK_BRIEF_BLOCKED holdings_source 必須是 regular file/u)
 })
 
+test('EP78 PARTIAL＋JP-32 週五缺持倉＋缺開獎母體：research brief 省略缺件、保留待確認政策與對齊章節，過 checkCoworkBrief 且事後補持倉仍過', (t) => {
+  const fixture = makeFriFixture(t)
+  for (const rel of [
+    'ep52/holdings-source.md',
+    'ep52/reveal-scan-contract.json',
+    'ep52/reveal-daily.json',
+    'ep52/verdicts.computed.json',
+    'ep50/frozen-calls.json',
+    'ep50/published-calls.json',
+    'ep50/forecast-contracts.json',
+  ]) {
+    fs.unlinkSync(path.join(fixture.root, rel))
+  }
+  const runId = '20260904T070103Z-partial'
+  writeJson(path.join(fixture.root, '.tmp/post-close/latest.json'), {
+    schema_version: 'post-close-operational-witness/v1',
+    run_id: runId,
+    started_at: '2026-09-04T07:01:03Z',
+    updated_at: '2026-09-04T07:03:08Z',
+    status: 'PARTIAL_RESEARCH_ONLY',
+    phase: 'research-only',
+    exit_code: 0,
+    episode: 'auto',
+    node_path: '/fixture/node',
+    node_version: 'v24.13.1',
+    recording_lane_exit_code: -1,
+    release_lane_exit_code: -1,
+    strategy_evaluation_exit_code: -1,
+    message: 'PARTIAL_RESEARCH_ONLY REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING',
+    log_path: '/fixture/post-close.log',
+    partial: {
+      schema: 'post-close-partial-research/v1',
+      episode: 'ep52',
+      air_date: '2026-09-04',
+      run_id: runId,
+      skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'],
+      missing_sections: ['上集公開預告母體（previous-window published-calls）'],
+      recording_ready: false,
+      release_ready: false,
+      publish_ready: false,
+    },
+  })
+
+  const child = run(fixture)
+  assert.equal(child.status, 0, `${child.stdout}${child.stderr}`)
+  const brief = readBrief(fixture, 'research')
+  assert.equal(brief.post_close_witness.status, 'PARTIAL_RESEARCH_ONLY')
+  for (const omittedRole of ['holdings_source', 'reveal_scan', 'reveal_daily', 'verdicts', 'parent_published_calls', 'frozen_calls']) {
+    assert.equal(brief.required_inputs.some((receipt) => receipt.role === omittedRole), false, `不應綁定 ${omittedRole}`)
+  }
+  for (const sections of [brief.task.required_sections, brief.output_contract.required_sections]) {
+    assert.ok(sections.includes('說明上集公開預告母體與開獎缺件（未執行開獎、計分與事件判定），不作評分'))
+    assert.ok(sections.includes('說明 frozen calls／verdicts 本輪未產出、無法核對一致性；error ledger 只作既有紀錄參照，不作評分'))
+    assert.ok(sections.includes('持倉事實、進出場條件與研究主題的界線'))
+  }
+  assert.ok(brief.guardrails.source_policy.some((line) => line.startsWith(`PARTIAL_RESEARCH_ONLY（盤後 run ${runId}）`)))
+  assert.ok(brief.guardrails.source_policy.some((line) => line.startsWith('缺件：本人持倉交接缺件')))
+  assert.ok(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)))
+
+  const checked = runCheckThroughBuilder(fixture)
+  assert.equal(checked.status, 0, `${checked.stdout}${checked.stderr}`)
+
+  // 寫稿端稍後向本人確認並補齊 holdings-source.md，已產的 PARTIAL research brief 重驗仍須通過，不倒綁。
+  writeText(path.join(fixture.root, 'ep52/holdings-source.md'), '本人確認：本週無交易（測試資料）')
+  const rechecked = runCheckThroughBuilder(fixture)
+  assert.equal(rechecked.status, 0, `${rechecked.stdout}${rechecked.stderr}`)
+})
+
+test('EP78 PARTIAL＋JP-32 negative：非 PARTIAL witness（READY）缺開獎母體照擋；writing phase 遇 PARTIAL witness 照擋', (t) => {
+  const readyFixture = makeFriFixture(t)
+  for (const rel of [
+    'ep52/holdings-source.md',
+    'ep52/reveal-scan-contract.json',
+    'ep52/reveal-daily.json',
+    'ep52/verdicts.computed.json',
+    'ep50/frozen-calls.json',
+    'ep50/published-calls.json',
+    'ep50/forecast-contracts.json',
+  ]) {
+    fs.unlinkSync(path.join(readyFixture.root, rel))
+  }
+  const readyRes = run(readyFixture, 'research')
+  assert.equal(readyRes.status, 1, `${readyRes.stdout}${readyRes.stderr}`)
+  assert.equal(fs.existsSync(path.join(readyFixture.root, 'ep52/cowork/brief.research.json')), false)
+
+  const partialWritingFixture = makeFriFixture(t)
+  writeJson(path.join(partialWritingFixture.root, '.tmp/post-close/latest.json'), {
+    schema_version: 'post-close-operational-witness/v1',
+    run_id: '20260904T070103Z-partial',
+    started_at: '2026-09-04T07:01:03Z',
+    updated_at: '2026-09-04T07:03:08Z',
+    status: 'PARTIAL_RESEARCH_ONLY',
+    phase: 'research-only',
+    exit_code: 0,
+    episode: 'auto',
+    node_path: '/fixture/node',
+    node_version: 'v24.13.1',
+    recording_lane_exit_code: -1,
+    release_lane_exit_code: -1,
+    strategy_evaluation_exit_code: -1,
+    message: 'PARTIAL_RESEARCH_ONLY REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING',
+    log_path: '/fixture/post-close.log',
+    partial: {
+      schema: 'post-close-partial-research/v1',
+      episode: 'ep52',
+      air_date: '2026-09-04',
+      run_id: '20260904T070103Z-partial',
+      skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'],
+      missing_sections: ['上集公開預告母體（previous-window published-calls）'],
+      recording_ready: false,
+      release_ready: false,
+      publish_ready: false,
+    },
+  })
+  const writingRes = run(partialWritingFixture, 'writing')
+  assert.equal(writingRes.status, 1, `${writingRes.stdout}${writingRes.stderr}`)
+  assert.equal(fs.existsSync(path.join(partialWritingFixture.root, 'ep52/cowork/brief.writing.json')), false)
+})
+
 test('Friday research brief 綁 reveal/calls，並把 release-only inputs 留在 non-consumable disposition', (t) => {
   const fixture = makeFriFixture(t)
   const child = run(fixture)

@@ -1946,20 +1946,17 @@ function slotResearchSections(slotType, selectionValidationBound = false, indust
 }
 
 // EP78 HA 12/4＋JP-32 對齊：同輪研究專用 PARTIAL 時，必交章節改寫開獎與台帳兩段為缺件說明；
-// 持倉章節名與 JP-32 HOLDINGS_PENDING_POLICY 對齊為「持倉事實、進出場條件與研究主題的界線」，
-// 確保 required_sections 與 source_policy 章節名一致，且 check-cowork-brief.mjs 無需改動。
+// 持倉章節維持「持倉事實、進出場條件與研究主題的界線」，與 JP-32 HOLDINGS_PENDING_POLICY
+// 一致，確保 required_sections 與 source_policy 章節名一致，且 check-cowork-brief.mjs 無需改動。
 // 正常 Friday、READY、writing 不經過這裡的改寫。
 export const PARTIAL_REVEAL_SECTION = '說明上集公開預告母體與開獎缺件（未執行開獎、計分與事件判定），不作評分'
 export const PARTIAL_LEDGER_SECTION = '說明 frozen calls／verdicts 本輪未產出、無法核對一致性；error ledger 只作既有紀錄參照，不作評分'
-export const PARTIAL_HOLDINGS_SECTION = '持倉事實、進出場條件與研究主題的界線'
-export function partialResearchSections(sections, contract, witnessSummary, gaps) {
+export function partialResearchSections(sections, contract, witnessSummary) {
   if (contract.slotType !== 'fri' || witnessSummary?.status !== 'PARTIAL_RESEARCH_ONLY'
     || !witnessSummary.skipped?.includes('REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING')) return sections
-  const holdingsAbsent = gaps.some((gap) => gap.code === 'HOLDINGS_SOURCE_ABSENT')
   return sections.map((section) => {
     if (section === '上次公開主張逐條開獎、原始尺度、結果與錯誤分類') return PARTIAL_REVEAL_SECTION
     if (section === 'frozen calls、verdicts、error ledger 之間的一致性與待回收債務') return PARTIAL_LEDGER_SECTION
-    if (section === '持倉事實、進出場條件與研究主題的界線' && holdingsAbsent) return PARTIAL_HOLDINGS_SECTION
     return section
   })
 }
@@ -2044,7 +2041,7 @@ export function makeBriefPayload(
     ? `${episodeArg}/cowork/staged/research-pack.md`
     : `${episodeArg}/cowork/staged/broadcast-script.md`
   const requiredSections = uniqueInOrder(phase === 'research'
-    ? [...partialResearchSections(slotResearchSections(contract.slotType, selectionValidationBound, industry, contract.episode), contract, witnessSummary, partialGaps),
+    ? [...partialResearchSections(slotResearchSections(contract.slotType, selectionValidationBound, industry, contract.episode), contract, witnessSummary),
       ...(hasIndustryRelayContext(contract) ? [INDUSTRY_RELAY_SECTION] : []), ...(codeFirst ? [
       '外部觀點、來源立場與反證',
       '上次教訓、本次採用與下次驗證',
