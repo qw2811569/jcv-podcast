@@ -215,7 +215,7 @@ class VerifyRuntimeTest(unittest.TestCase):
             files.append({'path': rel, 'sha256': hashlib.sha256(rel.encode()).hexdigest()})
         manifest = json.dumps({'schema': 'podcast-vm-runtime/v1', 'files': files}).encode()
         (root / 'deploy/vm-runtime-manifest.json').write_bytes(manifest)
-        config = json.dumps({'mode': 'production-vm', 'writerHost': 'jcv-dev'}).encode()
+        config = json.dumps({'mode': 'production-vm', 'writerHost': 'Mac-mini'}).encode()
         (root / '.podcast-local.json').write_bytes(config)
         env = {'PODCAST_VM_CONFIG_SHA256': hashlib.sha256(config).hexdigest(),
                'PODCAST_VM_MANIFEST_SHA256': hashlib.sha256(manifest).hexdigest()}
@@ -223,21 +223,22 @@ class VerifyRuntimeTest(unittest.TestCase):
 
     def test_pinned_tree_passes(self):
         root, env, _ = self.tree()
-        tick_module.verify_runtime(root, env=env, hostname='jcv-dev.asia-east1-b.c.x.internal')
+        tick_module.verify_runtime(root, env=env, hostname='Mac-mini.local')
 
     def test_each_gate_refuses(self):
         root, env, files = self.tree()
         cases = [
-            ({**env, 'PODCAST_VM_CONFIG_SHA256': '0' * 64}, 'jcv-dev', 'CONFIG_PIN_MISMATCH'),
-            ({**env, 'PODCAST_VM_MANIFEST_SHA256': '0' * 64}, 'jcv-dev', 'MANIFEST_PIN_MISMATCH'),
+            ({**env, 'PODCAST_VM_CONFIG_SHA256': '0' * 64}, 'Mac-mini.local', 'CONFIG_PIN_MISMATCH'),
+            ({**env, 'PODCAST_VM_MANIFEST_SHA256': '0' * 64}, 'Mac-mini.local', 'MANIFEST_PIN_MISMATCH'),
             (env, 'jcv-code-dev', 'WRITER_HOST_MISMATCH'),
+            (env, 'jcv-dev', 'WRITER_HOST_MISMATCH'),
         ]
         for case_env, host, code in cases:
             with self.assertRaisesRegex(ValueError, code):
                 tick_module.verify_runtime(root, env=case_env, hostname=host)
         (root / tick_module.REQUIRED_PINS[3]).write_text('drifted')
         with self.assertRaisesRegex(ValueError, 'SOURCE_PIN_MISMATCH:podcast/tools/prepare-tuesday-scorecard.mjs'):
-            tick_module.verify_runtime(root, env=env, hostname='jcv-dev')
+            tick_module.verify_runtime(root, env=env, hostname='Mac-mini.local')
 
     def test_required_pin_missing_from_manifest_refuses(self):
         root, env, files = self.tree()
@@ -245,7 +246,7 @@ class VerifyRuntimeTest(unittest.TestCase):
         (root / 'deploy/vm-runtime-manifest.json').write_bytes(manifest)
         env = {**env, 'PODCAST_VM_MANIFEST_SHA256': hashlib.sha256(manifest).hexdigest()}
         with self.assertRaisesRegex(ValueError, 'REQUIRED_PIN_MISSING:deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.service'):
-            tick_module.verify_runtime(root, env=env, hostname='jcv-dev')
+            tick_module.verify_runtime(root, env=env, hostname='Mac-mini.local')
 
     def test_development_tree_is_not_production(self):
         # This checkout carries no production config, so the real gate cannot pass here.
@@ -380,7 +381,7 @@ class ManifestOnlyFakeNotionTest(unittest.TestCase):
             target = cls.runtime / row['path']; target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / row['path'], target)
         (cls.runtime / 'deploy/vm-runtime-manifest.json').write_bytes(manifest_raw)
-        config = (json.dumps({'mode': 'production-vm', 'writerHost': 'jcv-dev', 'recordingNotionWriter': 'claude-app'}) + '\n').encode()
+        config = (json.dumps({'mode': 'production-vm', 'writerHost': 'Mac-mini', 'recordingNotionWriter': 'claude-app'}) + '\n').encode()
         (cls.runtime / '.podcast-local.json').write_bytes(config)
         cls.env = {'PODCAST_VM_CONFIG_SHA256': hashlib.sha256(config).hexdigest(),
                    'PODCAST_VM_MANIFEST_SHA256': hashlib.sha256(manifest_raw).hexdigest()}
@@ -411,7 +412,7 @@ class ManifestOnlyFakeNotionTest(unittest.TestCase):
 
     def run_at(self, clock, u1=None):
         kwargs = {'u1': u1} if u1 else {}
-        return self.module.tick(self.args, now=taipei(clock), env=self.env, hostname='jcv-dev', **kwargs)
+        return self.module.tick(self.args, now=taipei(clock), env=self.env, hostname='Mac-mini.local', **kwargs)
 
     def page(self, title_prefix='EP.74'):
         return next(p for p in json.loads(self.state.read_text())['pages'] if p['title'].startswith(title_prefix))
