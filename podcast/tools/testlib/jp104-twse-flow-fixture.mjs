@@ -276,7 +276,7 @@ export function formalReaderCollect(root, { episode, airDate, slot }) {
     `spec = importlib.util.spec_from_file_location('reader', ${JSON.stringify(reader)})`,
     'm = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)',
     `root = Path(${JSON.stringify(root)})`,
-    "with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen', side_effect=lambda req, **kw: io.BytesIO(m.IDENTITY[req.full_url.split('/v1/')[1]].encode())):",
+    "with patch.object(m, 'ROOT', root), patch.object(m.socket, 'gethostname', return_value='Mac-mini.local'):",
     '    try:',
     `        value = m.collect({'episode': ${JSON.stringify(episode)}, 'air_date': ${JSON.stringify(airDate)}, 'slot': ${JSON.stringify(slot)}, 'require_active': True})`,
     "        print(json.dumps({'files': [{'path': r['path'], 'sha256': r['sha256']} for r in value['files']], 'gaps': value['gaps']}))",

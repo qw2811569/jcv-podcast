@@ -1034,8 +1034,7 @@ class PrepareResumeTest(unittest.TestCase):
         originals = {'episode-registry.json': json.dumps(registry).encode(), 'ep71/news.md': news,
             'ep71/cowork/brief.research.json': json.dumps(brief).encode()}
         snapshot = {'episode': 'ep71', 'active_episode': 'ep71', 'registry_entry': registry['episodes']['ep71'],
-            'at_utc': '2026-11-11T10:17:00Z', 'identity': {'instance/name': 'jcv-dev',
-            'project/project-id': 'jcv-dev-joyce-20260605'}, 'files': [{'path': name, 'bytes': len(raw),
+            'at_utc': '2026-11-11T10:17:00Z', 'identity': {'host': 'Mac-mini'}, 'files': [{'path': name, 'bytes': len(raw),
             'sha256': hashlib.sha256(raw).hexdigest(), 'base64': m.base64.b64encode(raw).decode()}
             for name, raw in originals.items()]}
         snap = write(root / 'source-snapshot.json', snapshot)

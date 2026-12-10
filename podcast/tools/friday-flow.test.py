@@ -248,8 +248,7 @@ class FridayFlow(unittest.TestCase):
             raw=b'{}';(root/'episode-registry.json').write_bytes(raw)
             row={'path':'episode-registry.json','bytes':len(raw),'sha256':mirror.digest(raw)}
             req={'anchors':[row,{'path':'ep71/cowork/brief.research.json','absent':True}], 'rows':[row],'verify_only':True}
-            import io
-            with patch.object(reader,'ROOT',root),patch.object(reader.urllib.request,'urlopen',side_effect=lambda req,**kw:io.BytesIO(reader.IDENTITY[req.full_url.split('/v1/')[1]].encode())):
+            with patch.object(reader,'ROOT',root),patch.object(reader.socket,'gethostname',return_value='Mac-mini.local'):
                 self.assertEqual(reader.read_source_batch(req)['verified'],['episode-registry.json'])
                 (root/'ep71/cowork/brief.research.json').write_bytes(b'{}')
                 with self.assertRaisesRegex(ValueError,'SOURCE_ABSENT_ANCHOR_CHANGED'):reader.read_source_batch(req)

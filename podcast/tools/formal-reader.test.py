@@ -11,12 +11,7 @@ sha = lambda raw: hashlib.sha256(raw).hexdigest()
 
 class ReaderTest(unittest.TestCase):
     def collect(self, root, request=None):
-        class Response:
-            def __init__(self, value): self.value = value
-            def __enter__(self): return self
-            def __exit__(self, *_): pass
-            def read(self): return self.value.encode()
-        with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen', side_effect=lambda request, timeout: Response(m.IDENTITY[request.full_url.split('/computeMetadata/v1/')[1]])):
+        with patch.object(m, 'ROOT', root), patch.object(m.socket, 'gethostname', return_value='Mac-mini.local'):
             return m.collect(request or {'episode': 'auto', 'air_date': '2026-10-30', 'slot': 'fri'})
 
     def materials_tree(self, root):
@@ -126,8 +121,8 @@ class ReaderTest(unittest.TestCase):
             self.assertFalse(any(base64.b64decode(r['base64'])==b'UNPLANNED' for r in result['files']))
             for r in result['files']:
                 if r['path'].endswith(('.html','.png','card-data.json')):
-                    self.assertEqual(r['readback']['host'],'jcv-dev')
-                    self.assertEqual(r['readback']['path'],'/home/chenkuichen/app/jcv-podcast/podcast/'+r['path'])
+                    self.assertEqual(r['readback']['host'],'Mac-mini')
+                    self.assertEqual(r['readback']['path'],'/Volumes/JCV-Projects/runtime/jcv-podcast/podcast/'+r['path'])
                     self.assertEqual(r['readback']['sha256'],r['sha256'])
                     self.assertEqual(r['readback']['validation'],'formal-readonly-original-bytes; no external verification')
 
@@ -169,12 +164,7 @@ class ReaderTest(unittest.TestCase):
             put('ep67/draft.md', b'unselected draft')
             selection = put('ep67/transcript-selection.g1.json', {'episode': 'ep67', 'review_status': 'human_reviewed', 'selected': selected})
             put('ep67/transcript-authority.json', {'episode': 'ep67', 'generation': 1, 'selection': selection})
-            class Response:
-                def __init__(self, value): self.value = value
-                def __enter__(self): return self
-                def __exit__(self, *_): pass
-                def read(self): return self.value.encode()
-            with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen', side_effect=lambda request, timeout: Response(m.IDENTITY[request.full_url.split('/computeMetadata/v1/')[1]])):
+            with patch.object(m, 'ROOT', root), patch.object(m.socket, 'gethostname', return_value='Mac-mini.local'):
                 result = m.collect({'episode': 'auto', 'air_date': '2026-10-30', 'slot': 'fri'})
             paths = {row['path'] for row in result['files']}
             self.assertIn('ep67/transcript-authority.json', paths)
@@ -230,8 +220,7 @@ class FridayBriefRegistryPublishTest(unittest.TestCase):
             self.assertNotIn('base64', row)
             anchors = [next(r for r in plan['files'] if r['path'] == name)
                        for name in ('episode-registry.json', 'ep68/cowork/brief.research.json')]
-            with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen',
-                    side_effect=lambda req, **kw: io.BytesIO(m.IDENTITY[req.full_url.split('/v1/')[1]].encode())):
+            with patch.object(m, 'ROOT', root), patch.object(m.socket, 'gethostname', return_value='Mac-mini.local'):
                 batch = m.read_source_batch({'anchors': anchors, 'rows': [{**row, 'offset': 0, 'length': len(raw)}]})
                 self.assertEqual(base64.b64decode(batch['chunks'][0]['base64']), raw)
                 self.assertTrue(m.read_source_batch({'anchors': anchors, 'rows': [row], 'verify_only': True})['verify_only'])
@@ -295,5 +284,15 @@ class AppRawBriefPinsTest(unittest.TestCase):
             put('ep68/biaotai-raw-scan.json', b'{"changed": true}')
             with self.assertRaisesRegex(ValueError, 'SOURCE_REFERENCE_BINDING_MISMATCH'):
                 self.collect(root)
+
+    def test_non_macmini_hosts_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for host in ('jcv-dev', 'jcv-code-dev', 'linux-ci'):
+                with self.subTest(host=host), patch.object(m, 'ROOT', root), patch.object(m.socket, 'gethostname', return_value=host):
+                    with self.assertRaisesRegex(ValueError, 'FORMAL_IDENTITY_MISMATCH'):
+                        m.collect({'episode': 'auto', 'air_date': '2026-10-30', 'slot': 'fri'})
+                    with self.assertRaisesRegex(ValueError, 'FORMAL_IDENTITY_MISMATCH'):
+                        m.read_source_batch({'rows': [{'path': 'episode-registry.json', 'offset': 0, 'length': 1}]})
 
 if __name__ == '__main__': unittest.main()

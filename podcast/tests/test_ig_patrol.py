@@ -238,7 +238,7 @@ class PatrolTest(unittest.TestCase):
             init_globals={'ROOT': root, 'base64': base64, 'hashlib': hashlib, 're': __import__('re')})
         registry_raw = self.originals['episode-registry.json']
         seed = {'schema': 'drive-formal-snapshot/v1', 'writes': 0, 'at_utc': self.now.isoformat(),
-                'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'},
+                'identity': {'host': 'Mac-mini'},
                 'files': [{'path': 'episode-registry.json', 'bytes': len(registry_raw),
                            'sha256': m.sha(registry_raw), 'base64': base64.b64encode(registry_raw).decode()}]}
         collected = helper['add_ig_publication_bindings'](deepcopy(seed))
@@ -269,7 +269,7 @@ class PatrolTest(unittest.TestCase):
             init_globals={'ROOT': root, 'base64': base64, 'hashlib': hashlib, 're': __import__('re')})
         registry = self.originals['episode-registry.json']
         seed = {'schema': 'drive-formal-snapshot/v1', 'writes': 0, 'at_utc': self.now.isoformat(),
-                'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'},
+                'identity': {'host': 'Mac-mini'},
                 'files': [{'path': 'episode-registry.json', 'bytes': len(registry),
                            'sha256': m.sha(registry), 'base64': base64.b64encode(registry).decode()}]}
         for filename in ('owner.JSON', 'owner.json.tmp'):
@@ -333,7 +333,7 @@ class PatrolTest(unittest.TestCase):
         history = root / 'tools/biaotai-history.json'; history.write_text('{}')
         helper = runpy.run_path(str(TOOLS / 'lib/drive-session/ig-patrol-reader.py'),
             init_globals={'ROOT': root, 'base64': base64, 'hashlib': hashlib, 're': __import__('re')})
-        seed = {'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'},
+        seed = {'identity': {'host': 'Mac-mini'},
                 'files': [{'path': 'existing-research.json', 'sha256': 'original'}]}
         original_open = Path.open
         def unreadable(file, *args, **kwargs):
@@ -396,13 +396,15 @@ class PatrolTest(unittest.TestCase):
         rows = [{'path': p, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
                  'base64': base64.b64encode(raw).decode()} for p, raw in self.originals.items()]
         value = {'schema': 'drive-formal-snapshot/v1', 'writes': 0, 'at_utc': self.now.isoformat(),
-                 'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'}, 'files': rows}
+                 'identity': {'host': 'Mac-mini'}, 'files': rows}
         source = self.root / 'snapshot.json'
         source.write_text(json.dumps(value))
         originals, _ = m.load_snapshot(source, self.now)
         self.assertEqual(m.pending_episodes(originals, self.now)[0]['ep68'], self.snapshot)
         for key, change in [('at_utc', (self.now - timedelta(days=9)).isoformat()),
-                             ('at_utc', (self.now + timedelta(seconds=1)).isoformat()), ('writes', 1)]:
+                             ('at_utc', (self.now + timedelta(seconds=1)).isoformat()), ('writes', 1),
+                             ('identity', {'host': 'jcv-dev'}),
+                             ('identity', {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'})]:
             bad = {**value, key: change}
             source.write_text(json.dumps(bad))
             with self.assertRaises(ValueError): m.load_snapshot(source, self.now)
@@ -419,7 +421,7 @@ class PatrolTest(unittest.TestCase):
         rows = [{'path': p, 'bytes': len(raw), 'sha256': m.sha(raw), 'base64': base64.b64encode(raw).decode()}
                 for p, raw in self.originals.items()]
         value = {'schema': 'drive-formal-snapshot/v1', 'writes': 0, 'at_utc': self.now.isoformat(),
-                 'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'}, 'files': rows}
+                 'identity': {'host': 'Mac-mini'}, 'files': rows}
         feed = self.root / 'runs/2026-10-30-fri/20261030T104000000000Z'; feed.mkdir(parents=True)
         (feed / '01-snapshot.json').write_text(json.dumps(value))
         _, source = m.latest_snapshot(feed.parent.parent, self.now)

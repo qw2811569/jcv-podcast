@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { chunkPlan, assembleBatch, collectFormal, CHUNK_BYTES, BATCH_BYTES } from './read-drive-formal-inputs.mjs'
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
-const identity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319', 'project/project-id': 'jcv-dev-joyce-20260605' }
+const identity = { host: 'Mac-mini' }
 const row = (path, raw) => ({ path, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
 test('JP54 Bridge process diagnostics survive failure without a snapshot or retries', () => {
   for (const failedStage of ['plan', 'batch-1', 'verify']) for (const kind of ['dns', 'login', 'timeout']) {

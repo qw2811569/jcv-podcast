@@ -41,7 +41,7 @@ class Fixtures(unittest.TestCase):
             raw=json.dumps(value).encode()
             rows.append({'path':name,'base64':base64.b64encode(raw).decode(),'bytes':len(raw),'sha256':mirror.digest(raw)})
         mirror.save(snapshot,{'schema':'drive-formal-snapshot/v1','at_utc':'2026-11-02T00:00:00+00:00',
-                             'identity':{'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'},
+                             'identity':{'host':'Mac-mini'},
                              'episode':episode,'active_episode':episode,'files':rows})
         mirror.materialize_snapshot(snapshot,content,episode)
         return snapshot
@@ -952,7 +952,7 @@ class Fixtures(unittest.TestCase):
                 raw=json.dumps(value).encode()
                 rows.append({'path':name,'base64':base64.b64encode(raw).decode(),'bytes':len(raw),'sha256':mirror.digest(raw)})
             mirror.save(source,{'schema':'drive-formal-snapshot/v1','at_utc':'2026-11-02T00:00:00+00:00',
-                                'identity':{'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'},
+                                'identity':{'host':'Mac-mini'},
                                 'episode':'ep68','active_episode':'ep68','files':rows})
             receipt=mirror.materialize_snapshot(source,content,'ep68')
             self.assertFalse(receipt['gaps'][0]['blocking'])

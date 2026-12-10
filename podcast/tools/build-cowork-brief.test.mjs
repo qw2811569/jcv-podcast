@@ -1283,6 +1283,7 @@ test('EP78 PARTIAL＋JP-32 negative：非 PARTIAL witness（READY）缺開獎母
   }
   const readyRes = run(readyFixture, 'research')
   assert.equal(readyRes.status, 1, `${readyRes.stdout}${readyRes.stderr}`)
+  assert.match(readyRes.stderr, /verdicts 缺檔或無法讀取：ep52\/verdicts\.computed\.json/u)
   assert.equal(fs.existsSync(path.join(readyFixture.root, 'ep52/cowork/brief.research.json')), false)
 
   const partialWritingFixture = makeFriFixture(t)
@@ -1316,6 +1317,7 @@ test('EP78 PARTIAL＋JP-32 negative：非 PARTIAL witness（READY）缺開獎母
   })
   const writingRes = run(partialWritingFixture, 'writing')
   assert.equal(writingRes.status, 1, `${writingRes.stdout}${writingRes.stderr}`)
+  assert.match(writingRes.stderr, /只供研究交接，這條路徑不接受/u)
   assert.equal(fs.existsSync(path.join(partialWritingFixture.root, 'ep52/cowork/brief.writing.json')), false)
 })
 

@@ -318,8 +318,7 @@ def episode_inputs(content_root, expect_episode=None):
 
 def snapshot_inputs(snapshot, expect_episode):
     if (snapshot.get('schema')!='drive-formal-snapshot/v1' or
-        snapshot.get('identity',{}).get('instance/name')!='jcv-dev' or
-        snapshot.get('identity',{}).get('project/project-id')!='jcv-dev-joyce-20260605' or
+        snapshot.get('identity',{}).get('host')!='Mac-mini' or
         snapshot.get('episode')!=expect_episode or snapshot.get('active_episode')!=expect_episode):
         raise ValueError('CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED')
     names={row.get('path') for row in snapshot.get('files',[])}

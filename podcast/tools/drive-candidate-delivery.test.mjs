@@ -141,6 +141,8 @@ test('legacy Notion checkpoint stops receive-only replay without page mutation',
 
 test('CLI requires pinned contract and formal host before receiving', async t => {
   const { spawnSync } = await import('node:child_process')
+  const os = await import('node:os')
+  const { runDriveCandidateCli } = await import('./run-drive-candidate-delivery.mjs')
   const f = setup(t), cli = new URL('./run-drive-candidate-delivery.mjs', import.meta.url)
   const argv = ['--receipt', f.receiptPath, '--candidate-root', f.args.candidateRoot,
     '--episode', 'ep67', '--revision', '2', '--selection', path.join(f.root, 'selection.json')]
@@ -149,16 +151,32 @@ test('CLI requires pinned contract and formal host before receiving', async t =>
   assert.equal(absent.status, 2)
   assert.equal(JSON.parse(absent.stdout).reason, 'FORMAL_RUNTIME_CONTRACT_REQUIRED')
   const contract = path.join(f.root, 'runtime-contract.json')
-  fs.writeFileSync(contract, JSON.stringify({ schema: 'drive-candidate-runtime/v1', podcast_dir: f.args.podcastDir,
+  const legacyContract = path.join(f.root, 'legacy-contract.json')
+  fs.writeFileSync(legacyContract, JSON.stringify({ schema: 'drive-candidate-runtime/v1', podcast_dir: f.args.podcastDir,
     candidate_root: f.args.candidateRoot, identity: { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
       'project/project-id': 'jcv-dev-joyce-20260605' } }))
-  const wrongHost = spawnSync(process.execPath, [cli.pathname, ...argv, '--runtime-contract', contract], { encoding: 'utf8' })
-  assert.equal(wrongHost.status, 2)
-  assert.equal(JSON.parse(wrongHost.stdout).reason, 'FORMAL_HOST_REQUIRED')
+  const legacy = spawnSync(process.execPath, [cli.pathname, ...argv, '--runtime-contract', legacyContract], { encoding: 'utf8' })
+  assert.equal(legacy.status, 2)
+  assert.equal(JSON.parse(legacy.stdout).reason, 'FORMAL_RUNTIME_CONTRACT_INVALID')
+  fs.writeFileSync(contract, JSON.stringify({ schema: 'drive-candidate-runtime/v1', podcast_dir: f.args.podcastDir,
+    candidate_root: f.args.candidateRoot, identity: { host: 'Mac-mini' } }))
+  if (os.default.hostname().split('.')[0] !== 'Mac-mini') {
+    const wrongHost = spawnSync(process.execPath, [cli.pathname, ...argv, '--runtime-contract', contract], { encoding: 'utf8' })
+    assert.equal(wrongHost.status, 2)
+    assert.equal(JSON.parse(wrongHost.stdout).reason, 'FORMAL_HOST_REQUIRED')
+  }
+  await assert.rejects(
+    () => runDriveCandidateCli({
+      argv: [...argv, '--runtime-contract', contract],
+      readHostIdentity: async () => ({ host: 'jcv-dev' }),
+      openClient: async () => assert.fail('Notion client opened'),
+    }),
+    /FORMAL_HOST_REQUIRED/,
+  )
   assert.deepEqual(fs.readdirSync(f.args.candidateRoot), [])
 })
 
-test('pinned formal CLI receives exact candidate without invoking Notion', async t => {
+test('pinned formal CLI receives exact candidate and rejects non-Mac-mini hosts without invoking Notion', async t => {
   const { runDriveCandidateCli } = await import('./run-drive-candidate-delivery.mjs')
   const f = setup(t)
   fs.writeFileSync(path.join(f.args.podcastDir, 'episode-registry.json'), JSON.stringify({
@@ -167,12 +185,24 @@ test('pinned formal CLI receives exact candidate without invoking Notion', async
   const selectionPath = path.join(f.root, 'selection.json')
   fs.writeFileSync(selectionPath, JSON.stringify(f.selection))
   const contractPath = path.join(f.root, 'runtime-contract.json')
-  const identity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
-    'project/project-id': 'jcv-dev-joyce-20260605' }
+  const identity = { host: 'Mac-mini' }
   fs.writeFileSync(contractPath, JSON.stringify({ schema: 'drive-candidate-runtime/v1',
     podcast_dir: f.args.podcastDir, candidate_root: f.args.candidateRoot, identity }))
   const argv = ['--receipt', f.receiptPath, '--candidate-root', f.args.candidateRoot,
     '--episode', 'ep67', '--revision', '2', '--selection', selectionPath, '--runtime-contract', contractPath]
+  for (const rejected of [{ host: 'jcv-dev' }, { host: 'jcv-code-dev' }, { host: 'linux-ci' }, { 'instance/name': 'jcv-dev' }]) {
+    await assert.rejects(
+      () => runDriveCandidateCli({ argv, readHostIdentity: async () => rejected,
+        openClient: async () => assert.fail('Notion client opened') }),
+      /FORMAL_HOST_REQUIRED/,
+    )
+  }
+  await assert.rejects(
+    () => runDriveCandidateCli({ argv, readHostIdentity: async () => { throw new Error('metadata unavailable') },
+      openClient: async () => assert.fail('Notion client opened') }),
+    /FORMAL_HOST_REQUIRED/,
+  )
+  assert.deepEqual(fs.readdirSync(f.args.candidateRoot), [])
   const result = await runDriveCandidateCli({ argv, readHostIdentity: async () => identity,
     openClient: async () => assert.fail('Notion client opened') })
   assert.equal(result.status, 'DELIVERED')

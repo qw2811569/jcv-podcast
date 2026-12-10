@@ -41,7 +41,7 @@ def _collect_ig_publication_bindings(snapshot):
                 gap(relative, 'changed_after_research_collection'); return
             row = {'path': relative, 'bytes': len(raw), 'sha256': digest,
                 'base64': base64.b64encode(raw).decode(), 'readback': {
-                    'host': snapshot['identity']['instance/name'], 'project': snapshot['identity']['project/project-id'],
+                    'host': snapshot['identity']['host'],
                     'path': str(file), 'sha256': digest, 'validation': 'formal-readonly-original-bytes; no external verification'}}
             cost = len(json.dumps(row, ensure_ascii=False).encode()) + len(json.dumps(relative).encode()) + 4
             if payload_used + cost > IG_BINDING_PAYLOAD_LIMIT - 8192:

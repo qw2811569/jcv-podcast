@@ -7,7 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
-IDENTITY = {'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319', 'project/project-id': 'jcv-dev-joyce-20260605'}
+IDENTITY = {'host': 'Mac-mini'}
 
 def module(name, source):
     spec = importlib.util.spec_from_file_location(name, source)
@@ -61,7 +61,7 @@ def verify_release(contract_path, env=None):
     if contract_path != ROOT/'deploy/drive-candidate-runtime.production.json' or str(contract_path.relative_to(ROOT)) not in pins:
         raise ValueError('RUNTIME_CONTRACT_NOT_PINNED')
     contract = json.loads(contract_path.read_bytes())
-    if contract.get('schema') != 'drive-candidate-runtime/v1' or contract.get('identity') != IDENTITY or contract.get('host') != 'jcv-dev':
+    if contract.get('schema') != 'drive-candidate-runtime/v1' or contract.get('identity') != IDENTITY or contract.get('host') != 'Mac-mini':
         raise ValueError('RUNTIME_CONTRACT_INVALID')
     if safe(contract['podcast_dir']) != ROOT/'podcast': raise ValueError('RUNTIME_EXECUTION_ROOT_MISMATCH')
     for key in ('candidate_root', 'received_root', 'state_root', 'lock_path', 'node_binary'): safe(contract[key])
@@ -70,13 +70,10 @@ def verify_release(contract_path, env=None):
         raise ValueError('RUNTIME_ROOT_OVERLAP')
     config_raw = safe(ROOT/'.podcast-local.json').read_bytes(); config = json.loads(config_raw)
     if (hashlib.sha256(config_raw).hexdigest() != env.get('PODCAST_VM_CONFIG_SHA256')
-        or config.get('mode') != 'production-vm' or config.get('writerHost') != 'jcv-dev'):
+        or config.get('mode') != 'production-vm' or config.get('writerHost') != 'Mac-mini'):
         raise ValueError('RUNTIME_CONFIG_PIN_MISMATCH')
-    identity = {}
-    for key in IDENTITY:
-        request = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/'+key, headers={'Metadata-Flavor': 'Google'})
-        with urllib.request.urlopen(request, timeout=5) as response: identity[key] = response.read().decode()
-    if identity != IDENTITY: raise ValueError('RUNTIME_FORMAL_HOST_REQUIRED')
+    import socket  # mac-mini local host check (replaces GCP metadata identity, 2026-11-29)
+    if {'host': socket.gethostname().split('.')[0]} != IDENTITY: raise ValueError('RUNTIME_FORMAL_HOST_REQUIRED')
     return contract
 
 

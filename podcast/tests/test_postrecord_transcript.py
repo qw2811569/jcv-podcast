@@ -571,9 +571,10 @@ globalThis.fetch=async(input,init={})=>{
     def test_runtime_refuses_development_host_before_any_job_write(self):
         repo = self.root.parent
         (repo / '.podcast-local.json').write_text(json.dumps({
-            'mode': 'production-vm', 'writerHost': 'jcv-dev', 'recordingNotionWriter': 'claude-app'}))
-        with self.assertRaisesRegex(ValueError, 'WRITER_HOST_MISMATCH'):
-            MODULE.verify_runtime(repo, hostname='jcv-code-dev', env={})
+            'mode': 'production-vm', 'writerHost': 'Mac-mini', 'recordingNotionWriter': 'claude-app'}))
+        for bad_host in ('jcv-code-dev', 'jcv-dev'):
+            with self.assertRaisesRegex(ValueError, 'WRITER_HOST_MISMATCH'):
+                MODULE.verify_runtime(repo, hostname=bad_host, env={})
         self.assertFalse((self.root / 'data').exists())
 
     def test_source_drift_during_asr_stops_before_build(self):
@@ -848,7 +849,7 @@ globalThis.fetch=async(input,init={})=>{
         self.settings.update(model=str(model), model_files=model_files, notion_config=str(repo / 'notion.toml'))
         self.settings['enabled'] = True
         (repo / 'notion.toml').write_text('fixture')
-        config = {'mode': 'production-vm', 'writerHost': 'jcv-dev',
+        config = {'mode': 'production-vm', 'writerHost': 'Mac-mini',
             'recordingNotionWriter': 'claude-app', 'postrecord': self.settings}
         (repo / '.podcast-local.json').write_text(json.dumps(config))
         pins = []
@@ -868,24 +869,24 @@ globalThis.fetch=async(input,init={})=>{
                 raise AssertionError('whole-file source/model read: ' + str(path))
             return original_read(path)
         with mock.patch.object(Path, 'read_bytes', forbid_source_and_model_read):
-            self.assertEqual(MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)['model'], str(model))
+            self.assertEqual(MODULE.verify_runtime(repo, hostname='Mac-mini', env=env)['model'], str(model))
         for required in ('tools/render-shorts.mjs', 'tools/voice-lexicon-candidates.py'):
             with self.subTest(required=required):
                 manifest.write_text(json.dumps({'schema': 'podcast-vm-runtime/v1',
                     'files': [p for p in pins if p['path'] != 'podcast/' + required]}))
                 env['PODCAST_VM_MANIFEST_SHA256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
                 with self.assertRaisesRegex(ValueError, 'POSTRECORD_SOURCE_PINS_REQUIRED'):
-                    MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)
+                    MODULE.verify_runtime(repo, hostname='Mac-mini', env=env)
         manifest.write_text(json.dumps({'schema': 'podcast-vm-runtime/v1', 'files': pins}))
         env['PODCAST_VM_MANIFEST_SHA256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
         (model / 'model.bin').write_bytes(b'foreign weights')
         with self.assertRaisesRegex(ValueError, 'LOCAL_MODEL_PIN_MISMATCH'):
-            MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)
+            MODULE.verify_runtime(repo, hostname='Mac-mini', env=env)
         (model / 'model.bin').write_bytes(b'model fixture')
         manifest.write_text(json.dumps({'schema': 'podcast-vm-runtime/v1', 'files': pins[1:]}))
         env['PODCAST_VM_MANIFEST_SHA256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
         with self.assertRaisesRegex(ValueError, 'POSTRECORD_SOURCE_PINS_REQUIRED'):
-            MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)
+            MODULE.verify_runtime(repo, hostname='Mac-mini', env=env)
 
     def test_crash_at_attempt_mkdir_can_resume_without_reusing_directory(self):
         original = Path.mkdir
@@ -989,6 +990,40 @@ globalThis.fetch=async(input,init={})=>{
             future.result(timeout=8)
         with lock.open('r') as challenger:
             fcntl.flock(challenger.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_main_exception_notification_only_fires_on_mac_mini(self):
+        import datetime as dt, io, runpy, socket, subprocess, types
+        class TuesdayDateTime(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                base = dt.datetime(2026, 12, 8, 4, 0, tzinfo=dt.timezone.utc)
+                return base.astimezone(tz) if tz else base
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / 'repo'
+            script = repo / 'podcast/tools/run-postrecord-transcript.py'
+            script.parent.mkdir(parents=True)
+            (repo / 'podcast/data').mkdir(parents=True)
+            script.write_bytes(MODULE_PATH.read_bytes())
+            calls = []
+            def fake_run(cmd, **kwargs):
+                calls.append(cmd)
+                return types.SimpleNamespace(returncode=0, stdout=json.dumps({'action': 'notified'}))
+            for host, expect_calls in (('Mac-mini.local', 1), ('jcv-dev', 0), ('jcv-code-dev', 0)):
+                calls.clear()
+                stderr = io.StringIO()
+                with mock.patch.object(sys, 'argv', [str(script), '--tick']), \
+                        mock.patch.object(sys, 'stderr', stderr), \
+                        mock.patch.object(dt, 'datetime', TuesdayDateTime), \
+                        mock.patch.object(socket, 'gethostname', return_value=host), \
+                        mock.patch.object(subprocess, 'run', side_effect=fake_run):
+                    with self.assertRaises(SystemExit) as cm:
+                        runpy.run_path(str(script), run_name='__main__')
+                self.assertEqual(cm.exception.code, 2, stderr.getvalue())
+                self.assertIn('POSTRECORD_BLOCKED:', stderr.getvalue())
+                self.assertEqual(len(calls), expect_calls, f'host={host} stderr={stderr.getvalue()}')
+                if expect_calls:
+                    self.assertEqual(calls[0][0], '/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node')
+                    self.assertIn('設定、來源檢查或上架資料讀取失敗', calls[0][4])
 
 
 if __name__ == '__main__':

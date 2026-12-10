@@ -1183,7 +1183,7 @@ test('G15: recorded / contract normal freeze→verify→formal-reader→card-mat
     f.json('episode-registry.json', registry)
     assert.equal(f.run('freeze', ep === 'ep66' ? f.args : prospective(f)).status, 0)
     assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
-    const program = `import importlib.util,json,sys\nfrom pathlib import Path\nfrom unittest.mock import patch\nspec=importlib.util.spec_from_file_location('reader',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nclass R:\n def __init__(self,v): self.v=v\n def __enter__(self): return self\n def __exit__(self,*a): pass\n def read(self): return self.v.encode()\nwith patch.object(m,'ROOT',Path(sys.argv[2])),patch.object(m.urllib.request,'urlopen',side_effect=lambda req,timeout:R(m.IDENTITY[req.full_url.split('/computeMetadata/v1/')[1]])):\n print(json.dumps(m.collect(json.loads(sys.argv[3]))))\n`
+    const program = `import importlib.util,json,sys\nfrom pathlib import Path\nfrom unittest.mock import patch\nspec=importlib.util.spec_from_file_location('reader',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nwith patch.object(m,'ROOT',Path(sys.argv[2])),patch.object(m.socket,'gethostname',return_value='Mac-mini.local'):\n print(json.dumps(m.collect(json.loads(sys.argv[3]))))\n`
     const request = { episode: ep, air_date: registry.episodes[ep].air_date, slot: 'fri' }
     const collect = () => {
       const run = spawnSync('python3', ['-c', program, path.join(tools, 'lib/drive-session/formal-reader.py'), f.root, JSON.stringify(request)], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })

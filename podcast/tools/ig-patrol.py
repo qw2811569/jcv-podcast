@@ -61,8 +61,7 @@ def load_snapshot(file, now):
         raise ValueError('UNSAFE_OR_OVERSIZED_SNAPSHOT')
     snapshot = json.loads(file.read_bytes())
     if (snapshot.get('schema') != 'drive-formal-snapshot/v1'
-            or snapshot.get('identity', {}).get('instance/name') != 'jcv-dev'
-            or snapshot.get('identity', {}).get('project/project-id') != 'jcv-dev-joyce-20260605'
+            or snapshot.get('identity', {}).get('host') != 'Mac-mini'
             or snapshot.get('writes') != 0):
         raise ValueError('FEED_SNAPSHOT_IDENTITY_MISMATCH')
     if not timedelta(0) <= now - instant(snapshot.get('at_utc')) <= timedelta(days=8):

@@ -880,8 +880,8 @@ if __name__ == '__main__':
     except Exception as error:
         # A pin/config/RSS failure must be visible too, even before a job exists.
         try:
-            node = '/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node'
-            if socket.gethostname().split('.')[0] == 'jcv-dev':
+            node = '/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node'
+            if socket.gethostname().split('.')[0] == 'Mac-mini':
                 notify_event(PODCAST_DIR, {'node': node}, '系統', 'BLOCKED', '設定、來源檢查或上架資料讀取失敗，請檢查紀錄')
         except Exception:
             print('POSTRECORD_NOTIFICATION_FAILED', file=sys.stderr)

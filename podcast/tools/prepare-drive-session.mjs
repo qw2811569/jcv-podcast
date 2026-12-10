@@ -47,7 +47,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const entry = snapshot.registry_entry
   const episode = snapshot.episode
   if (!entry || !/^ep[1-9]\d*$/.test(episode)) throw Error('SNAPSHOT_IDENTITY_INVALID')
-  if (!dryrun && (snapshot.active_episode !== episode || entry.status !== 'in_production' || snapshot.identity?.['instance/name'] !== 'jcv-dev' || snapshot.identity?.['project/project-id'] !== 'jcv-dev-joyce-20260605')) throw Error('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
+  if (!dryrun && (snapshot.active_episode !== episode || entry.status !== 'in_production' || snapshot.identity?.host !== 'Mac-mini')) throw Error('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
   const files = new Map()
   for (const row of snapshot.files) {
     safeRelative(row.path)
@@ -293,7 +293,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     if (keptOutOfInbox(relative)) continue
     const name = inboxName(episode, relative, sha(raw))
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
-    index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
+    index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.host ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
   }
   const note = `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料
 
