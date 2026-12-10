@@ -1,5 +1,7 @@
 # jcv-podcast 正式根漂移盤點（2026-12-10 overlay 部署後）
 
+> **後續進度附註**：下表為 2026-12-10 15:46 唯讀比對當下快照。`JP-33`（`c4f650a3`）隨後已於 `release/p3-drive-flow-v3` 吸收 EP78／12-10 overlay 差異（Category A 相關）；啟用 CD 前仍須完成剩餘 Mac-mini 本機化與落後檔對齊（`JP-34`）並換上正式機。
+
 - **操作模式**：`READ_ONLY`（`writes 0`），於 2026-12-10 15:42:13 overlay 安裝完成後（15:46 起）唯讀比對正式根 `/Volumes/JCV-Projects/runtime/jcv-podcast` 與 `release/p3-drive-flow-v3`（HEAD `1360e60513948d37b2913359be3f7f46dec50085`）。
 - **正式根狀態**：
   - `deploy/vm-runtime-manifest.json` SHA-256：`a7d13436d2c9cb32966d6e0a8753cf078743c0273366805de1beafcfe0087b31`（480 筆；與磁碟實際 bytes 逐檔比對 0 mismatch）。
