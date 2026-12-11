@@ -581,6 +581,9 @@ export async function loadOfficialCompanyMaster(asOf, { twseCandidateCodes = nul
       },
       ...(recentSource ? [recentSource] : []),
     ],
+    // 降級契約（A-P1-08）：twse_newlisting 降級時 sources 刻意不寫 twse_recent_listings，
+    // fallback_status 標為 'degraded'；回放工具（例如 scan_biaotai.py）仍要求具名雜湊才回放，
+    // 降級日依設計不構成可回放封包。
   }
 }
 

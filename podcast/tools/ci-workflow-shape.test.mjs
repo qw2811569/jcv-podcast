@@ -51,6 +51,7 @@ const requiredFast = [
   'python3 podcast/tools/jp37-path1-sync-registry.test.py',
   'python3 podcast/tools/jp37-path3-input-tolerance.test.py',
   'python3 podcast/tools/jp37-path4-input-tolerance.test.py',
+  'python3 podcast/tools/lib/feed-status.test.py',
   "python3 -m unittest discover -s scripts/ci -p 'test_*.py'",
   'podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs',
   'podcast/tools/lib/previous-friday.test.mjs',

@@ -47,7 +47,6 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
       .filter(([, entry]) => entry?.slot_type === 'fri' && Number(entry?.episode) < current.episode)
       .sort((left, right) => (
         Number(right[1]?.episode ?? 0) - Number(left[1]?.episode ?? 0)
-        || String(right[1]?.air_date ?? '').localeCompare(String(left[1]?.air_date ?? ''))
         || right[0].localeCompare(left[0])
       ))
     const matches = []

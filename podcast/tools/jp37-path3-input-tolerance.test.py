@@ -6,6 +6,7 @@ import json
 import re
 import tempfile
 import unittest
+from unittest import mock
 import zlib
 from pathlib import Path
 
@@ -224,5 +225,4 @@ class Path3ToleranceTest(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    import unittest.mock
     unittest.main()

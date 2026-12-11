@@ -1,9 +1,10 @@
 """Durable append-only attempt history; no transport, model, or retry authority."""
-import datetime, fcntl, json, os, re, shutil, subprocess, tempfile, uuid
+import datetime, fcntl, json, os, re, shutil, subprocess, sys, tempfile, uuid
 from pathlib import Path
 
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 PHASES = {'environment', 'collect', 'prepare', 'method_preflight', 'upload'}
+DEFAULT_NOTIFICATION_ROOT = Path('/home/chenkuichen/app/jcv-podcast/podcast')
 
 
 def _clean_gaps(gaps, fallback=()):
@@ -26,11 +27,14 @@ def _clean_gaps(gaps, fallback=()):
 
 
 class FeedStatus:
-    def __init__(self, root, *, date, slot, episode=None, notify=None):
+    def __init__(self, root, *, date, slot, episode=None, notify=None,
+                 notification_root=DEFAULT_NOTIFICATION_ROOT, runner=subprocess.run):
         self.root = Path(root)
         self.path = self.root / 'inbox/feed-status.json'
         self.date, self.slot, self.episode = date, slot, episode
         self.notify = notify
+        self.notification_root = Path(notification_root) if notification_root is not None else DEFAULT_NOTIFICATION_ROOT
+        self.runner = runner
 
     def _emit_corrupt_alert(self, archive_name, reason, notify=None):
         ep = self.episode or f'{self.date}-{self.slot or "unknown"}'
@@ -43,15 +47,28 @@ class FeedStatus:
             else:
                 tools = Path(__file__).resolve().parents[1]
                 node = shutil.which('node') or 'node'
-                subprocess.run(
-                    [node, str(tools / 'send-ops-alert.mjs'), title, body],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=5,
+                module_uri = (tools / 'send-ops-alert.mjs').as_uri()
+                script = ('import {sendOpsAlert} from ' + json.dumps(module_uri) + ';'
+                          'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
+                          'title:process.argv[2],body:process.argv[3]})))')
+                res = self.runner(
+                    [node, '--input-type=module', '-e', script, str(self.notification_root), title, body],
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
                     check=False,
                 )
-        except Exception:
-            pass
+                if res.returncode != 0:
+                    print(json.dumps({'status': 'FEED_STATUS_ALERT_FAILED', 'returncode': res.returncode}, ensure_ascii=False), file=sys.stderr)
+                else:
+                    try:
+                        parsed = json.loads((res.stdout or '').strip() or '{}')
+                    except ValueError:
+                        parsed = {}
+                    if parsed.get('action') in {'no_channel', 'send_failed', 'config_invalid'}:
+                        print(json.dumps({'status': 'FEED_STATUS_ALERT_UNSENT', 'notification': parsed}, ensure_ascii=False), file=sys.stderr)
+        except Exception as exc:
+            print(json.dumps({'status': 'FEED_STATUS_ALERT_ERROR', 'error': type(exc).__name__}, ensure_ascii=False), file=sys.stderr)
 
     def record(self, phase, result, *, error='', missing=(), unknown_write=False, attempt_id=None, notify=None):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -63,7 +80,7 @@ class FeedStatus:
                 try:
                     history = json.loads(self.path.read_bytes())
                     self.validate(history)
-                except (UnicodeError, ValueError) as exc:
+                except (UnicodeError, ValueError, TypeError) as exc:
                     ts = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
                     archive = self.path.with_name(f'{self.path.stem}.corrupt.{ts}{self.path.suffix}')
                     if archive.exists():
@@ -105,9 +122,9 @@ class FeedStatus:
                     or not isinstance(row['attempt_id'], str) or not re.fullmatch(r'[a-f0-9-]{36}', row['attempt_id']) \
                     or not isinstance(row['time_taipei'], str) or not row['time_taipei'].endswith('+08:00') \
                     or not isinstance(row['date'], str) or datetime.date.fromisoformat(row['date']).isoformat() != row['date'] \
-                    or row['slot'] not in {'wed','fri',None} \
-                    or (row['episode'] is not None and not re.fullmatch(r'ep[1-9][0-9]*', row['episode'])) \
-                    or row['phase'] not in PHASES or not isinstance(row['result'], str) or not row['result'] \
+                    or not isinstance(row['slot'], (str, type(None))) or row['slot'] not in {'wed','fri',None} \
+                    or (row['episode'] is not None and (not isinstance(row['episode'], str) or not re.fullmatch(r'ep[1-9][0-9]*', row['episode']))) \
+                    or not isinstance(row['phase'], str) or row['phase'] not in PHASES or not isinstance(row['result'], str) or not row['result'] \
                     or not isinstance(row['error'], str) or type(row['unknown_write']) is not bool \
                     or not isinstance(row['missing'], list) or not all(isinstance(gap, str) for gap in row['missing']):
                 raise ValueError('FEED_STATUS_INVALID_ATTEMPT')

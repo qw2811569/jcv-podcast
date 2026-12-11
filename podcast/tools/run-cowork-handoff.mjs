@@ -2,9 +2,11 @@
 
 import { APP_ROUTE, readFridayReleaseRoute } from './lib/friday-release-route.mjs'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { formatRoundSkipAlert } from './lib/input-tolerance.mjs'
 
 import { industryMapEnabled, deferIndustryMap } from './lib/industry-map-binding.mjs'
 import { assertIsolatedReplayRoot, requireExplicitReplayMode } from './check-replay-isolation.mjs'
@@ -271,10 +273,58 @@ export function buildCoworkHandoffPlan({
   return { episode, steps }
 }
 
+function flushConsolidatedResearchSkipAlert({ root, episode, skipFile, alertRunner }) {
+  if (!skipFile || !fs.existsSync(skipFile)) return null
+  const lines = fs.readFileSync(skipFile, 'utf8').split(/\r?\n/u).filter(Boolean)
+  if (!lines.length) return null
+  const records = []
+  for (const line of lines) {
+    try {
+      const parsed = JSON.parse(line)
+      if (parsed && Array.isArray(parsed.items)) records.push(parsed)
+    } catch { /* ignore truncated line */ }
+  }
+  const prepareRecords = records.filter((r) => r.step === 'prepare-cowork-materials' && r.items.length > 0)
+  const briefRecords = records.filter((r) => r.step === 'build-cowork-brief' && r.items.length > 0)
+  // 若 prepare-cowork-materials 已回報本輪缺件，build-cowork-brief 的 `缺件：` policy 是同一批缺件在 brief 層的投影，
+  // 合併為同一則告警避免重複計算或連發兩則。
+  const chosen = prepareRecords.length > 0 ? prepareRecords : briefRecords
+  if (!chosen.length) return null
+  const itemMap = new Map()
+  let maxTotal = 0
+  for (const rec of chosen) {
+    if (Number.isFinite(rec.totalCount)) maxTotal = Math.max(maxTotal, rec.totalCount)
+    for (const entry of rec.items) {
+      const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
+      if (!itemMap.has(key)) itemMap.set(key, entry)
+    }
+  }
+  const items = [...itemMap.values()]
+  if (!items.length) return null
+  const { title, body } = formatRoundSkipAlert({
+    pathLabel: 'research handoff',
+    episode,
+    skippedCount: items.length,
+    totalCount: Math.max(items.length, maxTotal),
+    items,
+  })
+  try {
+    if (typeof alertRunner === 'function') {
+      alertRunner({ podcastDir: root, title, body, skippedCount: items.length, totalCount: Math.max(items.length, maxTotal), items })
+    } else {
+      const alertModUrl = pathToFileURL(path.resolve(import.meta.dirname, 'send-ops-alert.mjs')).href
+      const script = `import { sendOpsAlert } from ${JSON.stringify(alertModUrl)}; console.log(JSON.stringify(await sendOpsAlert({ podcastDir: process.argv[1], title: process.argv[2], body: process.argv[3] })))`
+      spawnSync(process.execPath, ['--input-type=module', '-e', script, root, title, body], { encoding: 'utf8', timeout: 30000 })
+    }
+  } catch { /* 通知失敗絕不阻斷研究交接 */ }
+  return { title, body, skippedCount: items.length, totalCount: Math.max(items.length, maxTotal) }
+}
+
 export function executeCoworkHandoffPlan({
   podcastDir,
   plan,
   runner = spawnSync,
+  alertRunner = null,
 }) {
   const root = path.resolve(podcastDir)
   const mutating = plan.steps.some(step => step.args.includes('--write') || /^(prepare-|promote-)/u.test(step.tool))
@@ -303,38 +353,50 @@ export function executeCoworkHandoffPlan({
   }
   protectRecording()
   protectConsumedResearch()
-  for (const step of plan.steps) {
-    protectRecording()
-    protectConsumedResearch()
-    const toolPath = path.join(root, 'tools', step.tool)
-    const transcriptReview = step.tool === 'script-vs-delivery.py' && step.advisory === true
-    const child = runner(transcriptReview ? 'python3' : process.execPath, [toolPath, ...step.args, '--podcast-dir', root], {
-      cwd: root,
-      encoding: 'utf8',
-      ...(transcriptReview ? { timeout: 30000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } } : {}),
-    })
-    if (child.stdout) process.stdout.write(child.stdout)
-    if (child.stderr) process.stderr.write(child.stderr)
-    if (transcriptReview) {
-      const passed = !child.error && child.status === 0
-      console.log(`COWORK_TRANSCRIPT_REVIEW_${passed ? 'READY' : 'GAP'} ${plan.episode} exit=${child.status ?? 'error'} summary_target=${plan.episode}/cowork/review.md`)
-      if (child.error) console.error(`回看工具未完成：${child.error.message}；記缺件，寫稿繼續。`)
-      continue // 缺逐字稿不是研究／錄音 blocker；人工摘要由主筆寫進既有 review。
+  const tracksRoundSkips = plan.steps.some((step) => step.tool === 'prepare-cowork-materials.mjs' || step.tool === 'build-cowork-brief.mjs')
+  const skipFile = tracksRoundSkips
+    ? path.join(os.tmpdir(), `jcv-handoff-skips-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jsonl`)
+    : null
+  try {
+    for (const step of plan.steps) {
+      protectRecording()
+      protectConsumedResearch()
+      const toolPath = path.join(root, 'tools', step.tool)
+      const transcriptReview = step.tool === 'script-vs-delivery.py' && step.advisory === true
+      const baseEnv = skipFile ? { ...process.env, JCV_COWORK_ROUND_SKIP_FILE: skipFile } : process.env
+      const child = runner(transcriptReview ? 'python3' : process.execPath, [toolPath, ...step.args, '--podcast-dir', root], {
+        cwd: root,
+        encoding: 'utf8',
+        ...(transcriptReview ? { timeout: 30000, env: { ...baseEnv, PYTHONDONTWRITEBYTECODE: '1' } } : (skipFile ? { env: baseEnv } : {})),
+      })
+      if (child.stdout) process.stdout.write(child.stdout)
+      if (child.stderr) process.stderr.write(child.stderr)
+      if (transcriptReview) {
+        const passed = !child.error && child.status === 0
+        console.log(`COWORK_TRANSCRIPT_REVIEW_${passed ? 'READY' : 'GAP'} ${plan.episode} exit=${child.status ?? 'error'} summary_target=${plan.episode}/cowork/review.md`)
+        if (child.error) console.error(`回看工具未完成：${child.error.message}；記缺件，寫稿繼續。`)
+        continue // 缺逐字稿不是研究／錄音 blocker；人工摘要由主筆寫進既有 review。
+      }
+      if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 75) {
+        fail(`IMAP_NOT_YET ${plan.episode} 16:45（台北）前尚無合格當日 packet；下個 post-close／author tick 重試，不產 research brief。`, 75)
+      }
+      if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 2) {
+        deferIndustryMap({ podcastDir: root, episode: plan.episode, expectedDate: step.args[step.args.indexOf('--expected-date') + 1], reason: 'freeze-exit-2' })
+        console.log(`IMAP_RANKING_DEFERRED ${plan.episode} 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。`)
+        continue
+      }
+      if (child.error) fail(`${step.tool} 無法執行：${child.error.message}`)
+      if (child.status !== 0) {
+        fail(`${step.tool} 失敗（exit ${String(child.status)}）`, child.status ?? 1)
+      }
     }
-    if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 75) {
-      fail(`IMAP_NOT_YET ${plan.episode} 16:45（台北）前尚無合格當日 packet；下個 post-close／author tick 重試，不產 research brief。`, 75)
-    }
-    if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 2) {
-      deferIndustryMap({ podcastDir: root, episode: plan.episode, expectedDate: step.args[step.args.indexOf('--expected-date') + 1], reason: 'freeze-exit-2' })
-      console.log(`IMAP_RANKING_DEFERRED ${plan.episode} 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。`)
-      continue
-    }
-    if (child.error) fail(`${step.tool} 無法執行：${child.error.message}`)
-    if (child.status !== 0) {
-      fail(`${step.tool} 失敗（exit ${String(child.status)}）`, child.status ?? 1)
+    flushConsolidatedResearchSkipAlert({ root, episode: plan.episode, skipFile, alertRunner })
+    return plan
+  } finally {
+    if (skipFile) {
+      try { fs.rmSync(skipFile, { force: true }) } catch { /* best-effort cleanup */ }
     }
   }
-  return plan
 }
 
 function parseCli(argv) {

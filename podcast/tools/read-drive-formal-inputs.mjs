@@ -77,7 +77,8 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
     })
     if (result.status !== 0) {
       // A failed Bridge process did not prove a closed remote result. Preserve
-      // bounded diagnostics separately from any partial original; never retry it.
+      // bounded diagnostics separately from any partial original; read-only stage retries
+      // (N2) are gated by wait-drive-session.py, never upload.
       const body = Buffer.from(`process error:\n${String(result.error?.stack ?? result.error?.message ?? result.error ?? '')}\nstderr:\n${String(result.stderr ?? '')}\nstdout:\n${String(result.stdout ?? '')}`)
       const status = Number.isInteger(result.status) ? result.status : null
       const signal = typeof result.signal === 'string' ? result.signal.slice(0, 64) : null

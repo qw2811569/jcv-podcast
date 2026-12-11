@@ -438,33 +438,74 @@ export async function prepareCoworkMaterials({
       },
     })
   }
-  const skipItems = [
-    ...(selection.selectionGaps ?? []).map((g) => ({ item: g.raw_ticker ?? g.source, reason: g.reason })),
-    ...(result?.manifest?.dataset_gaps ?? []).map((g) => ({ item: g.dataset ?? g.source_url, reason: g.reason })),
-    ...(result?.manifest?.candidates ?? []).flatMap((c) => (c.gaps ?? []).map((g) => ({
-      item: c.stock_id,
-      reason: `${g.field}:${g.reason}`,
-    }))),
-    ...((documentResult?.manifest?.gaps ?? documentSkippedGaps).map((g) => ({
-      item: g.mops_filename ?? g.stock_id ?? 'doc',
-      reason: g.reason,
-    }))),
-    ...(marketResult?.manifest?.gaps ?? []).map((g) => ({
-      item: `${g.date ?? ''}:${g.stock_id ?? `${g.market ?? ''}_${g.kind ?? ''}`}`,
-      reason: g.reason,
-    })),
-  ]
+  const skipMap = new Map()
+  const addSkipItem = (key, item, reason) => {
+    const existing = skipMap.get(key)
+    if (!existing) {
+      skipMap.set(key, { item, reasons: new Set([reason]) })
+    } else {
+      existing.reasons.add(reason)
+    }
+  }
+  for (const g of selection.selectionGaps ?? []) {
+    const label = g.raw_ticker ?? g.source ?? 'ticker'
+    addSkipItem(`ticker:${label}`, label, g.reason)
+  }
+  for (const g of result?.manifest?.dataset_gaps ?? []) {
+    const label = g.dataset ?? g.source_url ?? 'dataset'
+    addSkipItem(`dataset:${label}`, label, g.reason)
+  }
+  for (const c of result?.manifest?.candidates ?? []) {
+    for (const g of c.gaps ?? []) {
+      addSkipItem(`financial:${c.stock_id}`, c.stock_id, `${g.field}:${g.reason}`)
+    }
+  }
+  for (const g of documentResult?.manifest?.gaps ?? documentSkippedGaps) {
+    const label = g.mops_filename ?? g.stock_id ?? 'doc'
+    addSkipItem(`doc:${label}`, label, g.reason)
+  }
+  const marketGaps = marketResult?.manifest?.gaps ?? []
+  const sourceMarketGapDates = new Set()
+  for (const g of marketGaps) {
+    if (!g.stock_id) {
+      if (g.date) sourceMarketGapDates.add(g.date)
+      const label = `${g.date ?? ''}:${g.market ?? ''}_${g.kind ?? ''}`
+      addSkipItem(`market_cell:${label}`, label, g.reason)
+    }
+  }
+  for (const g of marketGaps) {
+    if (g.stock_id && !sourceMarketGapDates.has(g.date)) {
+      addSkipItem(`market_stock:${g.stock_id}`, g.stock_id, g.reason)
+    }
+  }
+  const skipItems = [...skipMap.values()].map(({ item, reasons }) => ({ item, reason: [...reasons].join('+') }))
   if (skipItems.length > 0) {
-    const totalCount = selection.stockIds.length + documentSources.length + (selection.selectionGaps?.length ?? 0)
-    await emitRoundSkipAlert({
-      podcastDir: path.resolve(podcastRoot),
-      pathLabel: 'research prepare-cowork-materials',
-      episode: episodeArg,
-      skippedCount: skipItems.length,
-      totalCount: Math.max(skipItems.length, totalCount),
-      items: skipItems,
-      ...(notify ? { notify } : {}),
-    })
+    const marketCells = (marketResult?.manifest?.dates?.length ?? 0) * 4
+    const totalCount = (selection.stockIds.length + (selection.selectionGaps?.length ?? 0))
+      + (result?.manifest ? 4 : 0)
+      + (documentSources.length + documentSkippedGaps.length)
+      + marketCells
+    const effectiveTotal = Math.max(skipItems.length, totalCount)
+    const skipFile = process.env.JCV_COWORK_ROUND_SKIP_FILE
+    if (skipFile && !notify) {
+      fs.appendFileSync(skipFile, JSON.stringify({
+        step: 'prepare-cowork-materials',
+        episode: episodeArg,
+        skippedCount: skipItems.length,
+        totalCount: effectiveTotal,
+        items: skipItems,
+      }) + '\n', 'utf8')
+    } else {
+      await emitRoundSkipAlert({
+        podcastDir: path.resolve(podcastRoot),
+        pathLabel: 'research prepare-cowork-materials',
+        episode: episodeArg,
+        skippedCount: skipItems.length,
+        totalCount: effectiveTotal,
+        items: skipItems,
+        ...(notify ? { notify } : {}),
+      })
+    }
   }
   return { ...result, selection, documentResult, marketResult, newsResult }
 }

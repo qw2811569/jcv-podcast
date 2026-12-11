@@ -160,7 +160,7 @@ test('E2E Path 2 (EP80 fixture): .PDF+.PPTX+壞檔名+壞代號單輪彙總告�
   assert.equal(out.documentResult.manifest.complete, false)
   assert.ok(out.documentResult.manifest.gaps.some((g) => g.mops_filename === '842120261208M001.PPTX'))
   assert.equal(alerts.length, 1)
-  assert.match(alerts[0].body, /跳過 3 項、共 5 項/u)
+  assert.match(alerts[0].body, /跳過 3 項、共 6 項/u)
 
   // B-class gate: MOPS source SHA drift still throws
   writeRaw(root, 'ep80/editorial-intake.preclose.json', {

@@ -96,7 +96,8 @@ export async function collectResearchMarketHistory({ podcastRoot, episodeArg, as
         // 日期漂移、root 不符、symlink 等資料誠實問題一律停下。
         const msg = String(error?.message ?? '')
         const isIntegrity = /^(?:RESEARCH_COLLECT_DATE_MISMATCH|RESEARCH_COLLECT_ROOT_MISMATCH|RESEARCH_SYMLINK|UNSAFE_RESEARCH_PATH|INVALID_RESEARCH_)/u.test(msg)
-        const isTransport4xx = /\bHTTP 4\d{2}\b|\b40[0-9]\b|\b429\b/u.test(msg)
+        const isTransport4xx = (Number.isInteger(error?.status) && error.status >= 400 && error.status < 500)
+          || /\bHTTP\s*4\d{2}\b|\bstatus\s*4\d{2}\b/iu.test(msg)
         if (!isIntegrity && (error?.retriable === true || isTransport4xx)) {
           gaps.push({ date, prefix, market, kind, cacheKey, reason: msg })
           continue
@@ -254,11 +255,13 @@ export function buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate, 
         parsed[`${market}_${kind}`] = parseResearchMarketDay(raw.json, { market, kind, date, stockIds: orderedIds, gaps })
         refs[`${market}_${kind}`] = raw.receipt.path
       } catch (error) {
-        const msg = String(error?.message ?? '')
-        if (/^(?:UNSAFE_RESEARCH_PATH|RESEARCH_SYMLINK|RESEARCH_RAW_SHA_MISMATCH|FLOW_TOTAL_SYSTEMIC_MISMATCH|TPEX_FLOW_HEADER_DRIFT)/u.test(msg)) {
-          throw error
+        // 只允許單日官方 JSON 檔損毀（SyntaxError）退化為缺口；日期漂移、欄位不符、
+        // 安全檢查與 TPEx 數字／加總誠實錯誤一律重丟停下。
+        if (error instanceof SyntaxError) {
+          gaps.push({ date, market, kind, reason: 'OFFICIAL_JSON_CORRUPT' })
+          continue
         }
-        gaps.push({ date, market, kind, reason: msg })
+        throw error
       }
     }
     if (statuses.twse && statuses.tpex && statuses.twse !== statuses.tpex) throw Error(`RESEARCH_CALENDAR_DIVERGENCE ${date}`)

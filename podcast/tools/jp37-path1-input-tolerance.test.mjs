@@ -93,15 +93,15 @@ test('A-P1-02：tpexSuspensionRows 正規化未定／-- 為 null；非本集全�
     ),
     /停／復牌日全空/,
   )
-  // B 類 negative：代號讀不出照舊停
+  // B 類 negative：代號空白照舊停（Minor 1：非目標不因格式過嚴擋下）
   assert.throws(
     () => tpexSuspensionRows(
-      [{ SecuritiesCompanyCode: '??', DateOfSuspendedTrading: '1150818', DateOfResumedTrading: '' }],
+      [{ SecuritiesCompanyCode: '   ', DateOfSuspendedTrading: '1150818', DateOfResumedTrading: '' }],
       TARGET_CODES,
       WINDOW,
       { skipped: [] },
     ),
-    /SecuritiesCompanyCode 空白或不合法/,
+    /SecuritiesCompanyCode 空白/,
   )
 })
 

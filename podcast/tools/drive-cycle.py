@@ -28,6 +28,7 @@ status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file_
 feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.exec_module(feed_status)
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+DEFAULT_NOTIFICATION_ROOT = Path('/home/chenkuichen/app/jcv-podcast/podcast')
 METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 OPTIONAL_NEW_METHODS = {'app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'}
 
@@ -877,7 +878,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
                      'reason': f'{type(error).__name__}: {error}', 'preparation': ready})
 
 
-def execute_once(state_root, key, identity, prepare, upload):
+def execute_once(state_root, key, identity, prepare, upload, *, notification_root=DEFAULT_NOTIFICATION_ROOT):
     """One persistent intent per natural slot or approved replay, including unknown outcomes."""
     root = Path(state_root)
     root.mkdir(parents=True, exist_ok=True)
@@ -891,7 +892,8 @@ def execute_once(state_root, key, identity, prepare, upload):
                     **identity, 'previous': previous}
 
         history = feed_status.FeedStatus(root, date=identity.get('date') or datetime.datetime.now(TAIPEI).date().isoformat(),
-                                        slot=identity.get('slot'), episode=identity.get('episode'))
+                                        slot=identity.get('slot'), episode=identity.get('episode'),
+                                        notification_root=notification_root)
         return run_preparation(identity, prepare, upload, lambda value: save_intent(state_file, value), history)
 
 
@@ -1101,7 +1103,8 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
                     context['charged'][counter] = accounting['used'][counter] + observed
                     delivered = {**delivered, 'status': 'STOPPED', 'reason': 'RESUME_OBSERVED_BUDGET_EXCEEDED'}
             return delivered
-        history = feed_status.FeedStatus(root, date=identity['date'], slot=identity['slot'], episode=request['episode'])
+        history = feed_status.FeedStatus(root, date=identity['date'], slot=identity['slot'], episode=request['episode'],
+                                        notification_root=DEFAULT_NOTIFICATION_ROOT)
         return run_preparation(identity, prepare, bounded_upload, save, history)
 
 
@@ -1374,7 +1377,22 @@ def alert_slot_outcome(result, *, coordination=Path('/home/chenkuichen/app/test/
     gaps = [str(g) for g in raw_gaps] if isinstance(raw_gaps, list) else []
     if status in {'DONE', 'READY', 'READY_PARTIAL'} and gaps:
         episode = prep.get('episode') or result.get('episode') or 'unknown'
-        total = max(len(gaps), len(prep.get('files', [])) + len(gaps) if isinstance(prep.get('files'), list) else len(gaps))
+        file_count = None
+        raw_count = prep.get('file_count') if isinstance(prep.get('file_count'), int) else result.get('file_count')
+        if type(raw_count) is int and raw_count >= 0:
+            file_count = raw_count
+        elif isinstance(prep.get('files'), list):
+            file_count = len(prep['files'])
+        else:
+            manifest_ref = prep.get('manifest') or result.get('manifest')
+            if isinstance(manifest_ref, str) and manifest_ref:
+                try:
+                    manifest_data = json.loads(Path(manifest_ref).read_bytes())
+                    if isinstance(manifest_data.get('files'), list):
+                        file_count = len(manifest_data['files'])
+                except (OSError, ValueError, TypeError):
+                    file_count = None
+        total = max(len(gaps), (file_count or 0) + len(gaps))
         detail = '、'.join(g[:60] for g in gaps[:10])
         title = f'韭菜之聲｜drive-feed 本輪跳過部分項目（{episode}）'
         body = f'本輪 drive-feed（{episode}）跳過 {len(gaps)} 項、共 {total} 項。項目：{detail}'
@@ -1453,7 +1471,8 @@ def main(argv=None):
     now = datetime.datetime.now(datetime.timezone.utc)
     local = now.astimezone(TAIPEI)
     slot = slot_for(now)
-    history = feed_status.FeedStatus(args.state_root, date=local.date().isoformat(), slot=slot[1] if slot else None)
+    history = feed_status.FeedStatus(args.state_root, date=local.date().isoformat(), slot=slot[1] if slot else None,
+                                    notification_root=DEFAULT_NOTIFICATION_ROOT)
     history.run('environment', require_development_host)
     if not args.replay_manifest and not args.resume_prepare_key and no_slot_receipt(now) is not None:
         result = execute_slot(now, args.state_root, None, None)

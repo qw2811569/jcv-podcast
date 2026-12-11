@@ -808,7 +808,7 @@ export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null } 
       if (!Object.hasOwn(row ?? {}, key)) fail(`TPEx tpex_spendi_history[${index}] 缺 dataset fingerprint 欄 ${key}`)
     }
     const code = String(row?.SecuritiesCompanyCode ?? '').trim()
-    if (!code || !TWSE_SECURITY_ID.test(code)) fail(`TPEx tpex_spendi_history[${index}] SecuritiesCompanyCode 空白或不合法`)
+    if (!code) fail(`TPEx tpex_spendi_history[${index}] SecuritiesCompanyCode 空白`)
     const rawSuspended = normalizeOptionalTpexDateCell(row.DateOfSuspendedTrading)
     const rawResumed = normalizeOptionalTpexDateCell(row.DateOfResumedTrading)
     const suspended = rawSuspended ? rocToIso(rawSuspended) : null

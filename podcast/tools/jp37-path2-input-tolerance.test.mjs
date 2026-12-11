@@ -8,8 +8,9 @@ import test from 'node:test'
 
 import { collectResearchDocuments, classifyNonPdfMagic } from './collect-research-documents.mjs'
 import { collectCandidateFinancials, indexOpenApiRows, SOURCES } from './collect-candidate-financials.mjs'
-import { parseResearchMarketDay } from './build-research-market-history.mjs'
+import { buildResearchMarketHistory, canonical, hash, parseResearchMarketDay } from './build-research-market-history.mjs'
 import { prepareCoworkMaterials, resolveMaterialCandidates, resolveMaterialDocuments } from './prepare-cowork-materials.mjs'
+import { executeCoworkHandoffPlan } from './run-cowork-handoff.mjs'
 import { compileSharedResearch, todayTaipei } from './lib/shared-research.mjs'
 import { authorContext } from './lib/podcast-author-context.mjs'
 
@@ -524,7 +525,7 @@ test('A-P2-20, C-P2-05 & single round skip alert: prepareCoworkMaterials 跳過�
     warn: () => {},
   })
   assert.equal(notified.length, 1)
-  assert.match(notified[0].body, /跳過 2 項、共 3 項/u)
+  assert.match(notified[0].body, /跳過 2 項、共 4 項/u)
   assert.equal(result.selection.stockIds.includes('2330'), true)
 
   // Empty valid candidates still fails closed (B gate)
@@ -538,4 +539,163 @@ test('A-P2-20, C-P2-05 & single round skip alert: prepareCoworkMaterials 跳過�
     source_receipts: [], candidate_union: [], tracking_universe: [],
   })
   assert.throws(() => resolveMaterialCandidates({ podcastRoot: rootEmpty, episodeArg: 'ep52' }), /沒有可產製的候選/u)
+})
+
+test('M3: buildResearchMarketHistory 只容忍單日損毀 JSON，日期漂移／TPEx 數值誠實錯誤一律重丟', (t) => {
+  const setupMarketRoot = (mutate) => {
+    const root = makeTempRoot(t, 'jp37-mkt-')
+    writeJson(root, 'data/sector-taxonomy.json', { groups: { g1: ['2330'] } })
+    const asOfDate = '2026-09-04'
+    const compact = '20260904'
+    const payloads = {
+      mi_: {
+        date: compact, stat: 'OK',
+        tables: [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '開盤價', '最高價', '最低價', '收盤價', '成交股數', '成交金額', '本益比'], data: [['2330', '台積電', '900', '910', '895', '905', '1000', '905000', '20']] }],
+      },
+      tpex_q_: { date: compact, stat: 'ok', tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '開盤', '最高', '最低', '收盤', '成交股數', '成交金額(元)'], data: [['8086', '宏捷科', '100', '101', '99', '100', '500', '50000']] }] },
+      t86_: {
+        date: compact, stat: 'OK',
+        fields: ['證券代號', '證券名稱', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數'],
+        data: [['2330', '台積電', '10', '0', '5', '1', '16']],
+      },
+      tpex_detail_: {
+        date: compact, stat: 'ok',
+        tables: [{ fields: ['代號', '名稱', ...Array.from({ length: 7 }, () => ['買進股數', '賣出股數', '買賣超股數']).flat(), '三大法人買賣超股數合計'], data: [['8086', '宏捷科', 10, 3, 7, 2, 1, 1, 12, 4, 8, 5, 4, 1, 2, 1, 1, 3, 1, 2, 5, 2, 3, 12]] }],
+      },
+    }
+    if (mutate) mutate(payloads, root)
+    for (const [prefix, obj] of Object.entries(payloads)) {
+      if (obj === null) continue
+      const canon = canonical(obj)
+      const sha = hash(JSON.stringify(canon))
+      writeJson(root, `.cache/official/${prefix}${compact}.json`, canon)
+      writeJson(root, `data/raw/${sha}.json`, canon)
+    }
+    return { root, asOfDate }
+  }
+
+  // Positive: corrupt JSON in single-day cache becomes OFFICIAL_JSON_CORRUPT gap
+  const corruptCase = setupMarketRoot((_payloads, root) => {
+    writeJson(root, '.cache/official/mi_20260903.json', '{broken-json')
+  })
+  const okWithGap = buildResearchMarketHistory({
+    podcastRoot: corruptCase.root, episodeArg: 'ep52', asOfDate: corruptCase.asOfDate, stockIds: ['2330'],
+  })
+  assert.ok(okWithGap.manifest.gaps.some((g) => g.date === '2026-09-03' && g.reason === 'OFFICIAL_JSON_CORRUPT'))
+
+  // Negative 1: wrong date inside raw payload MUST throw (parseTwseDay date mismatch / calendar divergence never swallowed)
+  const wrongDateCase = setupMarketRoot((payloads) => {
+    payloads.mi_.date = '20260903'
+  })
+  assert.throws(
+    () => buildResearchMarketHistory({ podcastRoot: wrongDateCase.root, episodeArg: 'ep52', asOfDate: wrongDateCase.asOfDate, stockIds: ['2330'] }),
+    /日期.*≠/u,
+  )
+
+  // Negative 2: TPEx flow non-numeric cell (TPEX_FLOW_NUMBER) MUST throw
+  const badNumCase = setupMarketRoot((payloads) => {
+    payloads.tpex_detail_.tables[0].data[0][2] = 'N/A'
+  })
+  assert.throws(
+    () => buildResearchMarketHistory({ podcastRoot: badNumCase.root, episodeArg: 'ep52', asOfDate: badNumCase.asOfDate, stockIds: ['2330', '8086'] }),
+    /TPEX_FLOW_NUMBER/u,
+  )
+})
+
+test('M4: MOPS HTTP 4xx 計入系統性熔斷門檻，且含 MOPS_HTTP_4XX 的 manifest 不當 cache hit', async (t) => {
+  const twseMonthly = [makeTwseMonthlyRow('3101', 'A'), makeTwseMonthlyRow('3102', 'B'), makeTwseMonthlyRow('3103', 'C')]
+  const twseQuarterly = [makeTwseQuarterlyRow('3101', 'A'), makeTwseQuarterlyRow('3102', 'B'), makeTwseQuarterlyRow('3103', 'C')]
+  const makeBatchFetch = (overrides = {}) => async (url, options = {}) => {
+    if (url === SOURCES.monthly_revenue_twse.url) return { ok: true, status: 200, text: async () => JSON.stringify(twseMonthly) }
+    if (url === SOURCES.monthly_revenue_tpex.url) return { ok: true, status: 200, text: async () => '[]' }
+    if (url === SOURCES.quarterly_income_twse.url) return { ok: true, status: 200, text: async () => JSON.stringify(twseQuarterly) }
+    if (url === SOURCES.quarterly_income_tpex.url) return { ok: true, status: 200, text: async () => '[]' }
+    if (url === SOURCES.mops_income_statement.url) {
+      const stockId = new URLSearchParams(options.body).get('co_id')
+      if (Object.hasOwn(overrides, stockId)) return overrides[stockId]
+      return { ok: true, status: 200, headers: new Headers(), text: async () => VALID_MOPS_HTML }
+    }
+    throw new Error(`unexpected URL: ${url}`)
+  }
+
+  // Batch 403 >= threshold(3) throws MOPS_SYSTEMIC_UNAVAILABLE before 17:30
+  const rootFail = makeTempRoot(t, 'jp37-403-fail-')
+  await assert.rejects(
+    () => collectCandidateFinancials({
+      episodeArg: 'ep52', asOfDate: '2026-09-04', fetchedAt: '2026-09-04T16:00:00+08:00',
+      now: '2026-09-04T16:00:00+08:00', politeDelayMs: 0, podcastRoot: rootFail,
+      stockIds: ['3101', '3102', '3103'],
+      fetchImpl: makeBatchFetch({
+        '3101': { ok: false, status: 403, headers: new Headers() },
+        '3102': { ok: false, status: 403, headers: new Headers() },
+        '3103': { ok: false, status: 403, headers: new Headers() },
+      }),
+    }),
+    /MOPS_SYSTEMIC_UNAVAILABLE/u,
+  )
+
+  // Single 403 writes MOPS_HTTP_4XX gap with write:true, and rerun with same fingerprint does NOT reuse cache
+  const rootCache = makeTempRoot(t, 'jp37-403-cache-')
+  const firstRun = await collectCandidateFinancials({
+    episodeArg: 'ep52', asOfDate: '2026-09-04', fetchedAt: '2026-09-04T16:00:00+08:00',
+    now: '2026-09-04T16:00:00+08:00', politeDelayMs: 0, podcastRoot: rootCache,
+    stockIds: ['3101', '3102', '3103'], write: true,
+    fetchImpl: makeBatchFetch({ '3101': { ok: false, status: 403, headers: new Headers() } }),
+  })
+  assert.equal(firstRun.manifest.mops_transport_summary.count, 1)
+  assert.ok(firstRun.manifest.candidates.find((c) => c.stock_id === '3101').gaps.some((g) => g.reason === 'MOPS_HTTP_4XX'))
+
+  const rerun = await collectCandidateFinancials({
+    episodeArg: 'ep52', asOfDate: '2026-09-04', fetchedAt: '2026-09-04T16:05:00+08:00',
+    now: '2026-09-04T16:05:00+08:00', politeDelayMs: 0, podcastRoot: rootCache,
+    stockIds: ['3101', '3102', '3103'], write: true,
+    fetchImpl: makeBatchFetch({}),
+  })
+  assert.equal(rerun.manifest.cache.hit, false)
+  assert.equal(rerun.manifest.mops_transport_summary.count, 0)
+  assert.equal(rerun.manifest.mops_transport_summary.transport_success_count, 3)
+  assert.equal(rerun.manifest.candidates.find((c) => c.stock_id === '3101').gaps.some((g) => g.reason === 'MOPS_HTTP_4XX'), false)
+})
+
+test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警且 market gap 不依股票數倍增', (t) => {
+  const root = makeTempRoot(t, 'jp37-handoff-')
+  fs.mkdirSync(path.join(root, 'ep52/cowork'), { recursive: true })
+  const plan = {
+    episode: 'ep52',
+    steps: [
+      { tool: 'prepare-cowork-materials.mjs', args: ['--episode', 'ep52', '--write'] },
+      { tool: 'build-cowork-brief.mjs', args: ['--episode', 'ep52', '--phase', 'research', '--write'] },
+    ],
+  }
+  const alerts = []
+  executeCoworkHandoffPlan({
+    podcastDir: root,
+    plan,
+    runner: (_cmd, args, opts) => {
+      const skipFile = opts?.env?.JCV_COWORK_ROUND_SKIP_FILE
+      assert.ok(skipFile, 'JCV_COWORK_ROUND_SKIP_FILE must be provided to research producers')
+      const tool = path.basename(args[0])
+      if (tool === 'prepare-cowork-materials.mjs') {
+        fs.appendFileSync(skipFile, JSON.stringify({
+          step: 'prepare-cowork-materials',
+          episode: 'ep52',
+          skippedCount: 1,
+          totalCount: 12,
+          items: [{ item: '2026-09-04:twse_price', reason: 'OFFICIAL_INPUT_NOT_COLLECTED_OR_NON_SESSION' }],
+        }) + '\n')
+      } else if (tool === 'build-cowork-brief.mjs') {
+        fs.appendFileSync(skipFile, JSON.stringify({
+          step: 'build-cowork-brief',
+          episode: 'ep52',
+          skippedCount: 1,
+          totalCount: 5,
+          items: [{ item: 'policy_1', reason: '缺件：文件缺口' }],
+        }) + '\n')
+      }
+      return { status: 0, stdout: '', stderr: '' }
+    },
+    alertRunner: (payload) => alerts.push(payload),
+  })
+  assert.equal(alerts.length, 1, 'executeCoworkHandoffPlan must emit exactly 1 consolidated alert per round')
+  assert.match(alerts[0].body, /跳過 1 項、共 12 項/u)
 })

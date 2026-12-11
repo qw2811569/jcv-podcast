@@ -2655,14 +2655,25 @@ async function main() {
       .filter((rule) => rule.startsWith('缺件：'))
       .map((rule, index) => ({ item: `policy_${index + 1}`, reason: rule.slice(0, 60) }))
     if (alertItems.length > 0) {
-      await emitRoundSkipAlert({
-        podcastDir: options.podcastDir,
-        pathLabel: 'research build-cowork-brief',
-        episode: brief.episode,
-        skippedCount: alertItems.length,
-        totalCount: brief.required_inputs.length + alertItems.length,
-        items: alertItems,
-      })
+      const skipFile = process.env.JCV_COWORK_ROUND_SKIP_FILE
+      if (skipFile) {
+        fs.appendFileSync(skipFile, JSON.stringify({
+          step: 'build-cowork-brief',
+          episode: brief.episode,
+          skippedCount: alertItems.length,
+          totalCount: brief.required_inputs.length + alertItems.length,
+          items: alertItems,
+        }) + '\n', 'utf8')
+      } else {
+        await emitRoundSkipAlert({
+          podcastDir: options.podcastDir,
+          pathLabel: 'research build-cowork-brief',
+          episode: brief.episode,
+          skippedCount: alertItems.length,
+          totalCount: brief.required_inputs.length + alertItems.length,
+          items: alertItems,
+        })
+      }
     }
     const relative = posixRelative(fs.realpathSync(options.podcastDir), fs.realpathSync(result.target))
     console.log(

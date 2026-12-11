@@ -818,6 +818,9 @@ export function readCachedManifest(podcastRoot, manifestFile, fingerprint) {
     return null
   }
   if (cached?.request_fingerprint !== fingerprint) return null
+  if (Array.isArray(cached.candidates) && cached.candidates.some((c) => Array.isArray(c?.gaps) && c.gaps.some((g) => g?.reason === 'MOPS_HTTP_4XX'))) {
+    return null
+  }
   if (!Array.isArray(cached.source_receipts) || cached.source_receipts.length < 4) return null
   for (const key of ['monthly_revenue_twse', 'monthly_revenue_tpex', 'quarterly_income_twse', 'quarterly_income_tpex']) {
     if (!cached.source_receipts.some((receipt) => receipt.dataset === SOURCES[key].dataset)) return null
@@ -1109,9 +1112,12 @@ export async function collectCandidateFinancials({
         }
       }
       } catch (error) {
-        if (error.retriable !== true) {
-          if (Number.isInteger(error.status) && error.status >= 400 && error.status < 500) {
-            const gap = {
+        const isHttp4xx = error.retriable !== true && Number.isInteger(error.status) && error.status >= 400 && error.status < 500
+        if (error.retriable !== true && !isHttp4xx) {
+          throw error
+        }
+        const gap = isHttp4xx
+          ? {
               field: 'mops_income_statement',
               reason: 'MOPS_HTTP_4XX',
               status: error.status,
@@ -1119,33 +1125,36 @@ export async function collectCandidateFinancials({
               source_url: SOURCES.mops_income_statement.url,
               last_error: error.message,
             }
-            gaps.push(gap)
-            warn('MOPS_HTTP_4XX', `${stockId} MOPS 回應 HTTP ${error.status}；單檔標為缺口，繼續其餘候選`, { stock_id: stockId, ...gap })
-          } else {
-            throw error
-          }
-        } else {
-          const gap = {
-            field: 'mops_income_statement', reason: 'MOPS_TRANSPORT_EXHAUSTED',
-            status: error.status ?? null, attempts: error.attempt ?? null, location: error.location ?? null,
-            source_url: SOURCES.mops_income_statement.url, last_error: error.message,
-          }
-          gaps.push(gap)
-          warn('MOPS_TRANSPORT_EXHAUSTED', `${stockId} MOPS暫時傳輸失敗重試耗盡；單季財務未知，不得用累計或其他公司補值`, { stock_id: stockId, ...gap })
-          transportSummary.count++
-          transportSummary.stock_ids.push(stockId)
-          if (transportSummary.count >= transportSummary.threshold) {
-            if (allowSystemicGap || mopsCutoffPassed) {
-              systemicMopsUnavailable = true
-              warn(
-                allowSystemicGap ? 'MOPS_SYSTEMIC_UNAVAILABLE' : 'MOPS_SYSTEMIC_UNAVAILABLE_AFTER_CUTOFF',
-                `MOPS 單季損益 ${transportSummary.count}/${plannedMops} 檔傳輸耗盡；後續候選明列缺口，禁止引用單季口徑`,
-              )
-            } else {
-              const systemic = new CollectorError(`MOPS_SYSTEMIC_UNAVAILABLE exhausted=${transportSummary.count} planned=${plannedMops} threshold=${transportSummary.threshold} stock_ids=${transportSummary.stock_ids.join(',')}`)
-              systemic.mops_transport_summary = { ...transportSummary }
-              throw systemic
+          : {
+              field: 'mops_income_statement',
+              reason: 'MOPS_TRANSPORT_EXHAUSTED',
+              status: error.status ?? null,
+              attempts: error.attempt ?? null,
+              location: error.location ?? null,
+              source_url: SOURCES.mops_income_statement.url,
+              last_error: error.message,
             }
+        gaps.push(gap)
+        warn(
+          isHttp4xx ? 'MOPS_HTTP_4XX' : 'MOPS_TRANSPORT_EXHAUSTED',
+          isHttp4xx
+            ? `${stockId} MOPS 回應 HTTP ${error.status}；單檔標為缺口，繼續其餘候選`
+            : `${stockId} MOPS暫時傳輸失敗重試耗盡；單季財務未知，不得用累計或其他公司補值`,
+          { stock_id: stockId, ...gap },
+        )
+        transportSummary.count++
+        transportSummary.stock_ids.push(stockId)
+        if (transportSummary.count >= transportSummary.threshold) {
+          if (allowSystemicGap || mopsCutoffPassed) {
+            systemicMopsUnavailable = true
+            warn(
+              allowSystemicGap ? 'MOPS_SYSTEMIC_UNAVAILABLE' : 'MOPS_SYSTEMIC_UNAVAILABLE_AFTER_CUTOFF',
+              `MOPS 單季損益 ${transportSummary.count}/${plannedMops} 檔傳輸耗盡；後續候選明列缺口，禁止引用單季口徑`,
+            )
+          } else {
+            const systemic = new CollectorError(`MOPS_SYSTEMIC_UNAVAILABLE exhausted=${transportSummary.count} planned=${plannedMops} threshold=${transportSummary.threshold} stock_ids=${transportSummary.stock_ids.join(',')}`)
+            systemic.mops_transport_summary = { ...transportSummary }
+            throw systemic
           }
         }
       }

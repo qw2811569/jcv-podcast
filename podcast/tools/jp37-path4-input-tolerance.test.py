@@ -206,11 +206,11 @@ class Path4ToleranceTest(unittest.TestCase):
 
             res_skip = dc.alert_slot_outcome(
                 {'status': 'DONE', 'date': '2026-12-09', 'slot': 'wed', 'episode': 'ep79',
-                 'preparation': {'episode': 'ep79', 'files': [{'path': 'a'}], 'gaps': ['optional/x.json:missing']}},
+                 'preparation': {'episode': 'ep79', 'file_count': 3, 'gaps': ['optional/x.json:missing']}},
                 coordination=coord, notification_root=Path(tmp), runner=runner,
             )
             self.assertEqual(res_skip['status'], 'DRIVE_FEED_SKIP_ALERT')
-            self.assertRegex(calls[-1][-1], r'跳過 1 項、共 2 項')
+            self.assertRegex(calls[-1][-1], r'跳過 1 項、共 4 項')
 
     def test_a_p4_13_and_c_p4_06_feed_status_corrupt_archive_and_null_dict_gaps(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -293,7 +293,35 @@ class Path4ToleranceTest(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertEqual(clock[0], 300)
             self.assertEqual(len(calls), 3)
-            self.assertTrue(any((root / 'runs').glob('*/ready.json')))
+            ready_files = list((root / 'runs').glob('*/ready.json'))
+            self.assertEqual(len(ready_files), 1)
+            self.assertEqual(json.loads(ready_files[0].read_text())['file_count'], 0)
+
+            # Minor 2: persistent WAITING_TRANSPORT cutoff reports transport stage & error (not "no research originals")
+            tr_clock = [0]
+            def transport_fail_runner(command, **kwargs):
+                out_path = Path(command[command.index('--out') + 1])
+                out_path.with_name(out_path.stem + '-error.json').write_text(json.dumps({
+                    'stage': 'plan', 'failure_kind': 'bridge_process', 'closedObserved': False, 'exitCode': 1,
+                }))
+                return subprocess.CompletedProcess(command, 1, b'', b'BRIDGE_TRANSPORT_FAILED_SEE_TRANSPORT_RECEIPT: plan')
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                tr_rc = wait_mod.main(
+                    [
+                        '--bridge-exec', str(root / 'unused'), '--root', str(root / 'tr-runs'),
+                        '--method-root', str(root / 'methods'), '--episode', 'ep80',
+                        '--air-date', '2026-12-09', '--slot', 'fri',
+                    ],
+                    wall_now=datetime.datetime.fromisoformat('2026-12-09T15:35:00+08:00'),
+                    now=lambda: tr_clock[0],
+                    sleep=lambda dt: tr_clock.__setitem__(0, tr_clock[0] + dt),
+                    runner=transport_fail_runner,
+                )
+            self.assertEqual(tr_rc, 3)
+            tr_stopped = json.loads(next((root / 'tr-runs').glob('*.STOPPED.json')).read_text())
+            self.assertEqual(tr_stopped['status'], 'STOPPED')
+            self.assertIn('transport failed at stage=plan (bridge_process)', tr_stopped['reason'])
 
             # A-P4-15: wed SOURCE_CHANGED_DURING_READ retries to 16:30 cutoff
             wed_calls = []
