@@ -4,6 +4,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { sanitizeMopsFilename } from './collect-research-documents.mjs'
 import { parseDisclosureLedger, resolveMarkers } from './lib/disclosure-ledger.mjs'
 import { assertIsolatedReplayRoot, requireExplicitReplayMode } from './check-replay-isolation.mjs'
 import { findCurriculumWeek, loadCurriculum, resolveCurriculumValuationScopes, stampDate } from './check-industry-map-curriculum.mjs'
@@ -232,11 +233,26 @@ export function resolveMaterialCandidates({ podcastRoot = DEFAULT_ROOT, episodeA
   }
 }
 
+function validateMopsFilename(filename, stockId) {
+  if (typeof filename !== 'string') return 'INVALID_MOPS_FILENAME non_string：MOPS 簡報檔名不是字串'
+  if (filename.includes('/') || filename.includes('\\') || filename.includes('..')) {
+    return 'INVALID_MOPS_FILENAME path_not_allowed：MOPS 簡報檔名含路徑字元'
+  }
+  if (/^\d{12}[ME]\d{3}\.(?:[pP][dD][fF]|[pP][pP][tT][xX]?)$/u.test(filename)) {
+    return filename.startsWith(stockId) ? null : 'INVALID_MOPS_FILENAME stock_id_mismatch：MOPS 簡報檔名公司代號與事件不符'
+  }
+  if (/^\d{12}[ME]\d{3}\.[A-Za-z0-9_-]+$/u.test(filename)) {
+    return 'INVALID_MOPS_FILENAME disallowed_extension：MOPS 簡報副檔名不在允許清單'
+  }
+  return 'INVALID_MOPS_FILENAME invalid_format：MOPS 簡報檔名格式不符官方規則'
+}
+
 export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection }) {
   const root = path.resolve(podcastRoot)
   const ids = new Set(selection.stockIds)
   const byFile = new Map()
-  // 文件網址不猜：用 MOPS 已公布的 filename 與同站官方下載表單。
+  const byGap = new Map()
+  // 文件網址不猜：用 MOPS 已公布的 filename 與同站官方下載表單；單檔異常只跳過該檔並記缺口，不擋整批。
   for (const ref of selection.sourceRefs.filter((r) => /editorial-intake\./u.test(r.path))) {
     const intake = readSource(root, ref.path).value
     const nested = intake.current_source_receipts ?? intake.source_receipts ?? []
@@ -245,9 +261,25 @@ export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection
       if (raw.receipt.sha256 !== source.sha256) throw new Error('MOPS 文件名來源 SHA 漂移')
       for (const event of raw.value.events ?? []) {
         if (!ids.has(event.stock_id)) continue
-        const files = event.presentation_files_zh?.length ? event.presentation_files_zh : event.presentation_files_en ?? []
+        const rawFiles = event.presentation_files_zh != null && (!Array.isArray(event.presentation_files_zh) || event.presentation_files_zh.length > 0)
+          ? event.presentation_files_zh
+          : (event.presentation_files_en ?? [])
+        const files = Array.isArray(rawFiles) ? rawFiles : [rawFiles]
         for (const filename of files) {
-          if (!/^\d{12}[ME]\d{3}\.(?:pdf|ppt|pptx)$/u.test(filename) || !filename.startsWith(event.stock_id)) throw new Error('MOPS 文件名與公司不符')
+          const reason = validateMopsFilename(filename, event.stock_id)
+          if (reason) {
+            const safeName = sanitizeMopsFilename(filename)
+            const gapKey = `${event.stock_id}\0${safeName}\0${reason}`
+            if (!byGap.has(gapKey)) {
+              byGap.set(gapKey, {
+                stock_id: event.stock_id,
+                source_url: null,
+                mops_filename: safeName,
+                reason,
+              })
+            }
+            continue
+          }
           if (byFile.has(filename)) continue
           byFile.set(filename, {
             stock_id: event.stock_id, title: `${event.name} MOPS 法說簡報 ${filename}`,
@@ -258,7 +290,14 @@ export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection
       }
     }
   }
-  return [...byFile.values()].sort((a, b) => a.mops_filename.localeCompare(b.mops_filename))
+  return {
+    sources: [...byFile.values()].sort((a, b) => a.mops_filename.localeCompare(b.mops_filename)),
+    gaps: [...byGap.values()].sort((a, b) => (
+      a.stock_id.localeCompare(b.stock_id)
+      || a.mops_filename.localeCompare(b.mops_filename)
+      || a.reason.localeCompare(b.reason)
+    )),
+  }
 }
 
 async function partialResearchRound(podcastRoot, episodeArg) {
@@ -269,7 +308,7 @@ async function partialResearchRound(podcastRoot, episodeArg) {
   } catch { return false }
 }
 
-export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, fetchedAt = new Date().toISOString(), replay = false } = {}) {
+export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, fetchedAt = new Date().toISOString(), replay = false, warn = console.warn } = {}) {
   requireExplicitReplayMode(podcastRoot, replay)
   if (replay) assertIsolatedReplayRoot({ podcastDir: podcastRoot, episodeArg })
   // replay fixture 也要遵守同一條消費後不可覆寫規則；只有隔離 root 並由測試明示
@@ -304,7 +343,10 @@ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episo
       || !(await partialResearchRound(podcastRoot, episodeArg))) throw error
     result = { manifest: null, manifestPath: null, financialGap: { code: 'CANDIDATE_FINANCIALS_UNAVAILABLE_PARTIAL', reason: String(error.message) } }
   }
-  const documentSources = resolveMaterialDocuments({ podcastRoot, selection })
+  const { sources: documentSources, gaps: documentSkippedGaps } = resolveMaterialDocuments({ podcastRoot, selection })
+  for (const gap of documentSkippedGaps) {
+    warn(`COWORK_MATERIALS_DOCUMENT_SKIPPED stock_id=${gap.stock_id} filename=${gap.mops_filename} reason=${gap.reason}`)
+  }
   let marketResult = null
   if (fs.existsSync(path.join(podcastRoot, 'data/sector-taxonomy.json'))) {
     const { collectResearchMarketHistory, buildResearchMarketHistory } = await import('./build-research-market-history.mjs')
@@ -312,10 +354,11 @@ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episo
     marketResult = buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate: selection.asOfDate, stockIds: selection.stockIds })
   }
   let documentResult = null
-  if (documentSources.length) {
+  if (documentSources.length || documentSkippedGaps.length) {
     const documentProducer = collectDocuments ?? (await import('./collect-research-documents.mjs')).collectResearchDocuments
     documentResult = await documentProducer({
       podcastRoot, episodeArg, asOfDate: selection.asOfDate, sources: documentSources,
+      ...(documentSkippedGaps.length ? { initialGaps: documentSkippedGaps } : {}),
       selectionContext: { coverage: '本期已綁定 MOPS 名冊中研究對象的所有已登錄中文簡報（無中文時用英文）；保留同公司不同場次，供增量比對，並非完整歷年法說。', source_refs: selection.sourceRefs },
     })
   }

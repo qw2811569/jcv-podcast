@@ -1138,6 +1138,16 @@ function candidateFinancialReceipts(root, contract, receipts, makeReceipt, docum
     PARTIAL_RESEARCH_GAPS?.push({ code: marketHistory ? 'RESEARCH_MARKET_HISTORY_NO_VERIFIABLE_SOURCE' : 'RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE', path: relative, gaps: material.gaps.length })
     return [makeReceipt(`${role}_gap_evidence`, relative)]
   }
+  if (documents === true && material.version === 'research-documents/v1' && material.episode === contract.episodeArg
+      && material.as_of_date === contract.registry.air_date && Array.isArray(material.documents) && material.documents.length === 0
+      && Array.isArray(material.source_receipts) && material.source_receipts.length === 0 && material.complete === false
+      && Array.isArray(material.gaps) && material.gaps.length > 0 && material.gaps.every((gap) => typeof gap?.reason === 'string' && gap.reason.trim())) {
+    const retrievedMs = timestampMs(material.retrieved_at, `${role}.retrieved_at`)
+    if (retrievedMs > Date.now()) fail(`${role}.retrieved_at 不得在未來`)
+    const taipeiDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(retrievedMs))
+    if (material.retro_collected !== (taipeiDay > material.as_of_date)) fail(`${role}.retro_collected 與實際取得日不符`)
+    return [makeReceipt(role, relative)]
+  }
   if (material.episode !== contract.episodeArg || material.as_of_date !== contract.registry.air_date ||
       !Array.isArray(material[documents && !marketHistory ? 'documents' : 'candidates']) || material[documents && !marketHistory ? 'documents' : 'candidates'].length === 0 ||
       !Array.isArray(material.source_receipts) || material.source_receipts.length === 0) {

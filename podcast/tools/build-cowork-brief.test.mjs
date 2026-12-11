@@ -18,7 +18,8 @@ import {
 } from './build-cowork-brief.mjs'
 import { checkCoworkBrief } from './check-cowork-brief.mjs'
 import { checkEditorialIntake } from './check-editorial-intake.mjs'
-import { resolveMaterialCandidates } from './prepare-cowork-materials.mjs'
+import { prepareCoworkMaterials, resolveMaterialCandidates } from './prepare-cowork-materials.mjs'
+import { collectResearchDocuments } from './collect-research-documents.mjs'
 import { checkCoworkStaged } from './check-cowork-staged.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
@@ -4622,4 +4623,125 @@ test('JP-104 週三：真 checker 對 R059 送審 pack（含 11/23 凍結原件�
   fs.writeFileSync(path.join(root, auditRel), Buffer.concat([auditBytes, Buffer.from('\n')]))
   assert.equal(check().ok, false)
   assert.match(formalReaderCollect(root, { episode: 'ep63', airDate: f.airDate, slot: 'wed' }).error, /SOURCE_REFERENCE_BINDING_MISMATCH/u)
+})
+
+function updateFriMopsEvents(root, events) {
+  const mopsRel = 'ep52/editorial-intake-sources/postclose/mops-conferences-sii-202609.json'
+  const mopsFile = path.join(root, mopsRel)
+  writeJson(mopsFile, { market: 'sii', events })
+  const deltaFile = path.join(root, 'ep52/editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaFile, 'utf8'))
+  delta.current_source_receipts = delta.current_source_receipts.map((item) => (
+    item.path === mopsRel ? { ...item, sha256: sha256File(mopsFile) } : item
+  ))
+  writeJson(deltaFile, delta)
+}
+
+test('E2E MOPS 一好檔(.PDF)＋一壞檔：prepare 寫出 manifest → buildCoworkBrief（含缺持倉）與 checkCoworkBrief 全過、source_policy 無重複、authorContext 可讀', async (t) => {
+  const fixture = makeFriFixture(t)
+  fs.unlinkSync(path.join(fixture.root, 'ep52/holdings-source.md'))
+  updateFriMopsEvents(fixture.root, [
+    { stock_id: '3037', name: '欣興', presentation_files_zh: ['303720260903M001.PDF', '../303720260903M002.pdf'] },
+  ])
+  const pdf = Buffer.from('%PDF-1.4\n% e2e fixture\n%%EOF')
+  const warnings = []
+  const prepared = await prepareCoworkMaterials({
+    podcastRoot: fixture.root,
+    episodeArg: 'ep52',
+    collect: async () => ({ manifestPath: null }),
+    collectDocuments: (options) => collectResearchDocuments({
+      ...options,
+      fetchImpl: async () => new Response(pdf, { status: 200 }),
+    }),
+    warn: (line) => warnings.push(line),
+  })
+  assert.equal(warnings.length, 1)
+  assert.equal(prepared.documentResult.manifest.complete, false)
+  assert.equal(prepared.documentResult.manifest.documents.length, 1)
+  assert.equal(prepared.documentResult.manifest.gaps.length, 1)
+
+  const built = run(fixture)
+  assert.equal(built.status, 0, `${built.stdout}${built.stderr}`)
+  const brief = readBrief(fixture, 'research')
+  assert.equal(new Set(brief.guardrails.source_policy).size, brief.guardrails.source_policy.length)
+  assert.ok(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)))
+  assert.ok(brief.required_inputs.some((input) => input.role === 'research_documents'))
+
+  const checked = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research' })
+  assert.equal(checked.ok, true, checked.errors.join('\n'))
+  assert.equal(runCheckThroughBuilder(fixture).status, 0)
+
+  const ctx = authorContext(fixture.root, 'ep52', 'research')
+  assert.equal(ctx.document_index.complete, false)
+  assert.equal(ctx.document_index.documents.length, 1)
+  assert.equal(ctx.document_index.documents[0].mops_filename, '303720260903M001.PDF')
+  assert.equal(ctx.document_index.documents[0].reading_status, 'BOUND_SOURCE')
+  assert.equal(ctx.document_index.gaps.length, 1)
+  assert.match(ctx.document_index.gaps[0].reason, /INVALID_MOPS_FILENAME path_not_allowed/u)
+})
+
+test('E2E MOPS 全壞檔與 EP80 單檔 .PPTX（0 個可用 PDF）：非 PARTIAL normal witness 下 brief／checker／authorContext 全過', async (t) => {
+  for (const files of [['999920260903M001.pdf', '303720260903M001.exe'], ['303720261208M001.PPTX']]) {
+    const fixture = makeFriFixture(t)
+    fs.unlinkSync(path.join(fixture.root, 'ep52/holdings-source.md'))
+    updateFriMopsEvents(fixture.root, [
+      { stock_id: '3037', name: '欣興', presentation_files_zh: files },
+    ])
+    const prepared = await prepareCoworkMaterials({
+      podcastRoot: fixture.root,
+      episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: null }),
+      collectDocuments: (options) => collectResearchDocuments({
+        ...options,
+        fetchImpl: async () => { throw new Error('must not download invalid or PPTX file') },
+      }),
+      warn: () => {},
+    })
+    assert.equal(prepared.documentResult.manifest.complete, false)
+    assert.equal(prepared.documentResult.manifest.documents.length, 0)
+    assert.equal(prepared.documentResult.manifest.gaps.length, files.length)
+
+    const built = run(fixture)
+    assert.equal(built.status, 0, `${built.stdout}${built.stderr}`)
+    const brief = readBrief(fixture, 'research')
+    assert.equal(new Set(brief.guardrails.source_policy).size, brief.guardrails.source_policy.length)
+    assert.ok(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)))
+    const docInput = brief.required_inputs.find((input) => input.role === 'research_documents')
+    assert.ok(docInput)
+
+    const checked = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research' })
+    assert.equal(checked.ok, true, checked.errors.join('\n'))
+    assert.equal(runCheckThroughBuilder(fixture).status, 0)
+
+    const ctx = authorContext(fixture.root, 'ep52', 'research')
+    assert.equal(ctx.document_index.complete, false)
+    assert.deepEqual(ctx.document_index.documents, [])
+    assert.equal(ctx.document_index.gaps.length, files.length)
+  }
+})
+
+test('負向：畸形 gap-only research-documents.json（空 gaps、complete=true、空白 reason、未來的 retrieved_at）仍被 buildCoworkBrief 擋下', (t) => {
+  const baseManifest = {
+    version: 'research-documents/v1',
+    episode: 'ep52',
+    as_of_date: '2026-09-04',
+    retrieved_at: '2026-09-04T19:00:00+08:00',
+    retro_collected: false,
+    documents: [],
+    source_receipts: [],
+    gaps: [{ stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT PPTX' }],
+    complete: false,
+  }
+  const malformedCases = [
+    { ...baseManifest, gaps: [] },
+    { ...baseManifest, complete: true },
+    { ...baseManifest, gaps: [{ stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: '   ' }] },
+    { ...baseManifest, retrieved_at: '2099-01-01T00:00:00Z' },
+  ]
+  for (const manifest of malformedCases) {
+    const fixture = makeFriFixture(t)
+    writeJson(path.join(fixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), manifest)
+    const built = run(fixture)
+    assert.notEqual(built.status, 0, `應拒絕畸形 manifest: ${JSON.stringify(manifest)}`)
+  }
 })
