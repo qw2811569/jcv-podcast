@@ -21,14 +21,19 @@ MacBook 的 `local.jcv.auto-transcript`（每 30 分鐘）跑 `~/jcv-jobs/transc
 
 MacBook 沒掛 `/Volumes/JCV-Projects` 時，先把 `repoint.py` 複製過去並核對 SHA-256。
 
-| 印出 | 意思 |
-| --- | --- |
-| `APPLIED` | 已改好 |
-| `STOP` | 沒改，或已還原成原檔 |
-| `RESTORE_FAILED`（結束碼 3） | 檔案可能只改一半：先停排程，再用訊息裡的備份人工還原 |
+| 動作 | 印出 | 意思 |
+| --- | --- | --- |
+| apply | `APPLIED` | 已改好 |
+| apply | `STOP` | 沒改，或已還原成原檔 |
+| rollback | `ROLLED_BACK` | 已退回 |
+| rollback | `STOP` | **沒有退回**，檔案維持現狀 |
+| 兩者 | `RESTORE_FAILED`（結束碼 3） | 檔案可能只改一半：先停排程，再用訊息裡的備份人工還原 |
+
+整行註解不檢查也不改。12/11 在 MacBook 試跑，`auto.sh` 應該只改第 22 行（ssh heredoc 裡的 `cd`）。
 
 ## 驗收
 EP80 上架後，SSD 正式根的 `podcast/ep80/transcript-receipt.json` 存在，且 `~/app/jcv-podcast/podcast/ep80` 不存在。
+沒出現時，看 MacBook 的 `~/jcv-jobs/transcripts/logs/auto.log` 和 `state-last-ep`：還是 79，下一輪（30 分鐘）應會重試；已是 80 就不會自己重跑，要人工補。先回報，不要先 rollback，退回後會再寫進內碟。
 
 ## 沒涵蓋
 - `auto.sh` 原檔不在 mac-mini，主控沒看過；寫法依 jcv-ops `macmini/jobs/INVENTORY.md`。所以 `check` 的輸出要先看過再 `apply`。

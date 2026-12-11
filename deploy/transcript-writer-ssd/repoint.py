@@ -51,8 +51,11 @@ def plan(folder):
         if path.is_symlink() or not path.is_file():
             raise Stop(f'不是一般檔案 {path.name}')
         before = path.read_bytes(); text = before.decode('utf-8')
-        after = OLD.sub(lambda _: NEW, text)
-        left = [n for n, line in enumerate(after.splitlines(), 1) if SUSPECT.search(ALLOWED.sub('', line))]
+        # 整行都是註解的不檢查也不改；行尾註解照樣檢查。
+        lines = [line if line.lstrip().startswith('#') else OLD.sub(lambda _: NEW, line) for line in text.splitlines(True)]
+        after = ''.join(lines)
+        left = [n for n, line in enumerate(lines, 1)
+                if not line.lstrip().startswith('#') and SUSPECT.search(ALLOWED.sub('', line))]
         if left:
             raise Stop(f'{path.name} 第 {left} 行有看不懂的舊路徑寫法，請人工看')
         if after != text:

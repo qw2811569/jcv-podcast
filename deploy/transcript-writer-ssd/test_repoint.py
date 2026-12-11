@@ -85,6 +85,26 @@ class Repoint(unittest.TestCase):
         self.assertEqual(code, 3); self.assertIn('RESTORE_FAILED', out)
         self.assertEqual(self.run_('rollback')[0], 0); self.assertEqual(self.f.read_text(), SH)
 
+    def test_comment_lines_ignored_and_untouched(self):
+        note = '# Auto transcript for new jcv-podcast episodes\n   # old: ~/app/jcv-podcast\n'
+        self.f.write_text('#!/bin/zsh\n' + note + 'ssh mac-mini zsh <<EOF\ncd "$HOME/app/jcv-podcast/podcast"\nEOF\n')
+        code, out = self.run_('apply'); self.assertEqual(code, 0, out)
+        self.assertEqual(self.f.read_text(), '#!/bin/zsh\n' + note + f'ssh mac-mini zsh <<EOF\ncd "{NEW}/podcast"\nEOF\n')
+        self.assertEqual(out.count('改前'), 1)
+
+    def test_trailing_comment_does_not_hide_code(self):
+        self.f.write_text(SH + 'cd ~/app && cd jcv-podcast # note\n'); self.assertEqual(self.run_('apply')[0], 1)
+
+    def test_only_comment_mentions_stops(self):
+        self.f.write_text('# ~/app/jcv-podcast\necho ok\n'); self.assertEqual(self.run_('apply')[0], 1)
+
+    def test_real_syntax_check(self):
+        for name, good, bad in (('a.sh', 'echo ok\n', 'if then fi (\n'), ('a.py', 'x = 1\n', 'def x(:\n')):
+            f = self.d / name
+            f.write_text(good); r.syntax(f)
+            f.write_text(bad)
+            with self.assertRaises(RuntimeError): r.syntax(f)
+
     def test_nothing_to_change_stops(self):
         self.f.write_text('echo ok\n'); self.assertEqual(self.run_('apply')[0], 1)
 
