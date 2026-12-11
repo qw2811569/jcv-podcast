@@ -38,6 +38,7 @@ import { PREVIEW_COMPLETE_FILE, readCompletePreview } from './lib/biaotai-previe
 import { resolvePriorFriday } from './lib/previous-friday.mjs'
 import { episodeFileNames, PARENT_FRIDAY_TRANSCRIPT_FIRST_EPISODE, transcriptCandidateTiers } from './lib/transcript-tiers.mjs'
 import { FORWARD_VALUATION_METHOD_HEADING, FORWARD_VALUATION_SINCE_EPISODE } from './lib/forward-valuation-contract.mjs'
+import { emitRoundSkipAlert, isAtOrAfterTaipeiCutoff } from './lib/input-tolerance.mjs'
 
 export { METHOD_CANONICAL_INPUTS, VOICE_CALIBRATION_INPUTS, BOUND_METHOD_ROLES }
 
@@ -542,11 +543,12 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
   const valuationScopes = resolveCurriculumValuationScopes(season, week)
   const scopeCompanies = new Map()
   for (const company of valuation.companies ?? []) {
-    if (!(company.chains ?? []).some((label) => week.valuation_scope.includes(label))) continue
+    if (!company || typeof company !== 'object' || !Array.isArray(company.chains)) continue
+    if (!company.chains.some((label) => week.valuation_scope.includes(label))) continue
     scopeCompanies.set(company.ticker, company)
   }
   for (const label of week.valuation_scope) {
-    if (!(valuation.companies ?? []).some((company) => (company.chains ?? []).includes(label))) {
+    if (!(valuation.companies ?? []).some((company) => company && typeof company === 'object' && Array.isArray(company.chains) && company.chains.includes(label))) {
       fail(`industry_map_curriculum W${String(week.week).padStart(2, '0')}.valuation_scope 含 ${INDUSTRY_VALUATION_PATH} 沒有的標籤：${label}`)
     }
   }
@@ -1119,13 +1121,22 @@ export function researchBriefBinds(root, episodeArg, relative, sha256) {
 }
 
 // 只有同輪 PARTIAL 允許傳輸失敗類的缺口證據（research_documents_gap_evidence）；
-// 一般輪次只有在 0 份可用 PDF 且每筆 gap 皆屬檔名不合格或不支援格式時才放行，
-// 暫時性下載失敗（PDF_HTTP_*、逾時、PDF_MAGIC_INVALID 等）仍照舊阻擋以便後續重抓。
-const NON_RETRYABLE_DOCUMENT_GAP = /^(?:INVALID_MOPS_FILENAME|UNSUPPORTED_DOCUMENT_FORMAT) /u
+// 一般輪次只有在 0 份可用 PDF 且每筆 gap 皆屬不可重試缺口（檔名不合格／不支援格式／檔案過大）時才放行；
+// 暫時性下載失敗（PDF_HTTP_*、逾時、PDF_HTML_RESPONSE、PDF_MAGIC_INVALID 等）於 17:30 台北前仍阻擋重試，17:30 起才依 C-P2-03 放行。
+const NON_RETRYABLE_DOCUMENT_GAP = /^(?:INVALID_MOPS_FILENAME|UNSUPPORTED_DOCUMENT_FORMAT|PDF_TOO_LARGE)(?:\s|$)/u
 
 // EP78 HA 12/4：同輪研究專用 PARTIAL 的具名缺件，只在本次 build 記憶體中收集，交給 guardrail 文案。
 let PARTIAL_RESEARCH_GAPS = null
-function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false, partialResearch = false, onGapOnlyDocuments = null) {
+function candidateFinancialReceipts(
+  root,
+  contract,
+  receipts,
+  makeReceipt,
+  documents = false,
+  partialResearch = false,
+  onGapOnlyDocuments = null,
+  { now = new Date() } = {},
+) {
   const marketHistory = documents === 'market'
   const role = marketHistory ? 'research_market_history' : documents ? 'research_documents' : 'candidate_financials'
   const relative = `${contract.episodeArg}/editorial-intake-sources/research/${marketHistory ? 'market-history' : documents ? 'research-documents' : 'candidate-financials'}.json`
@@ -1145,22 +1156,26 @@ function candidateFinancialReceipts(root, contract, receipts, makeReceipt, docum
     PARTIAL_RESEARCH_GAPS?.push({ code: marketHistory ? 'RESEARCH_MARKET_HISTORY_NO_VERIFIABLE_SOURCE' : 'RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE', path: relative, gaps: material.gaps.length })
     return [makeReceipt(`${role}_gap_evidence`, relative)]
   }
+  const effectiveNow = now instanceof Date ? now : new Date(now ?? Date.now())
+  const documentsCutoffPassed = isAtOrAfterTaipeiCutoff(effectiveNow, contract.registry.air_date, 17, 30)
   if (documents === true && material.version === 'research-documents/v1' && material.episode === contract.episodeArg
       && material.as_of_date === contract.registry.air_date && Array.isArray(material.documents) && material.documents.length === 0
       && Array.isArray(material.source_receipts) && material.source_receipts.length === 0 && material.complete === false
       && Array.isArray(material.gaps) && material.gaps.length > 0
-      && material.gaps.every((gap) => typeof gap?.reason === 'string' && NON_RETRYABLE_DOCUMENT_GAP.test(gap.reason.trim()))) {
+      && material.gaps.every((gap) => typeof gap?.reason === 'string' && gap.reason.trim())
+      && (documentsCutoffPassed || material.gaps.every((gap) => NON_RETRYABLE_DOCUMENT_GAP.test(gap.reason.trim())))) {
     const retrievedMs = timestampMs(material.retrieved_at, `${role}.retrieved_at`)
-    if (retrievedMs > Date.now()) fail(`${role}.retrieved_at 不得在未來`)
+    const maxAllowedMs = Math.max(Date.now(), effectiveNow.getTime())
+    if (retrievedMs > maxAllowedMs) fail(`${role}.retrieved_at 不得在未來`)
     const taipeiDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(retrievedMs))
     if (material.retro_collected !== (taipeiDay > material.as_of_date)) fail(`${role}.retro_collected 與實際取得日不符`)
-    onGapOnlyDocuments?.()
+    onGapOnlyDocuments?.(material.gaps)
     return [makeReceipt(role, relative)]
   }
   if (material.episode !== contract.episodeArg || material.as_of_date !== contract.registry.air_date ||
       !Array.isArray(material[documents && !marketHistory ? 'documents' : 'candidates']) || material[documents && !marketHistory ? 'documents' : 'candidates'].length === 0 ||
       !Array.isArray(material.source_receipts) || material.source_receipts.length === 0) {
-    fail('candidate_financials 必須是本集當期、非空候選與原始來源')
+    fail(`${role} 必須是本集當期、非空候選與原始來源`)
   }
   const retrievedMs = timestampMs(material.retrieved_at, `${role}.retrieved_at`)
   if (retrievedMs > Date.now()) fail(`${role}.retrieved_at 不得在未來`)
@@ -1340,40 +1355,64 @@ function dailyAnalysisDisposition(podcastDir, requestedPath, airDate, producerOf
   } catch (error) {
     if (error.code !== 'ENOENT') fail(`daily_analysis 無法檢查：${expectedPath}（${error.message}）`)
     return {
-      role: 'daily_analysis',
-      path: expectedPath,
-      requirement: 'optional',
-      state: 'absent',
-      producer_lane: producer.lane,
-      consumable: false,
-      reason: 'not_present_at_prepare',
+      disposition: {
+        role: 'daily_analysis',
+        path: expectedPath,
+        requirement: 'optional',
+        state: 'absent',
+        producer_lane: producer.lane,
+        consumable: false,
+        reason: 'not_present_at_prepare',
+      },
+      invalidReason: null,
     }
   }
   const resolved = resolveRegularInput(podcastDir, expectedPath, 'daily_analysis')
   const bytes = fs.readFileSync(resolved.absolute)
-  if (bytes.length === 0) fail(`daily_analysis 不得為空檔：${resolved.relative}`)
-  const text = bytes.toString('utf8')
-  const firstLine = text.split(/\r?\n/u, 1)[0].trim()
-  const narration = /^(?:I'll|I will|Let me|First,? I|我(?:先|會|將)|首先(?:我|先))/iu
-  if (narration.test(firstLine)) {
-    fail(`daily_analysis 首行不得是 agent 操作自述：${firstLine}`)
+  let invalidReason = null
+  if (bytes.length === 0) {
+    invalidReason = 'empty_file'
+  } else {
+    const text = bytes.toString('utf8')
+    const firstLine = text.split(/\r?\n/u, 1)[0].trim()
+    const narration = /^(?:I'll|I will|Let me|First,? I|我(?:先|會|將)|首先(?:我|先))/iu
+    if (narration.test(firstLine)) {
+      invalidReason = 'agent_narration_header'
+    } else {
+      const metadata = /^<!--\s*as_of:\s*(\d{4}-\d{2}-\d{2})\s*-->$/u.exec(firstLine)
+      if (!metadata) {
+        invalidReason = 'missing_as_of_header'
+      } else if (metadata[1] !== airDate) {
+        fail(`daily_analysis as_of 漂移：registry=${airDate} metadata=${metadata[1]}`)
+      }
+    }
   }
-  const metadata = /^<!--\s*as_of:\s*(\d{4}-\d{2}-\d{2})\s*-->$/u.exec(firstLine)
-  if (!metadata) {
-    fail(`daily_analysis 首行必須是 <!-- as_of: ${airDate} --> metadata`)
-  }
-  if (metadata[1] !== airDate) {
-    fail(`daily_analysis as_of 漂移：registry=${airDate} metadata=${metadata[1]}`)
+  if (invalidReason) {
+    return {
+      disposition: {
+        role: 'daily_analysis',
+        path: resolved.relative,
+        requirement: 'optional',
+        state: 'absent',
+        producer_lane: producer.lane,
+        consumable: false,
+        reason: 'not_present_at_prepare',
+      },
+      invalidReason,
+    }
   }
   return {
-    role: 'daily_analysis',
-    path: resolved.relative,
-    requirement: 'optional',
-    state: 'present',
-    producer_lane: producer.lane,
-    consumable: true,
-    sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
-    bytes: bytes.length,
+    disposition: {
+      role: 'daily_analysis',
+      path: resolved.relative,
+      requirement: 'optional',
+      state: 'present',
+      producer_lane: producer.lane,
+      consumable: true,
+      sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+      bytes: bytes.length,
+    },
+    invalidReason: null,
   }
 }
 
@@ -2047,6 +2086,7 @@ export function makeBriefPayload(
   flowEstimateWarnings = [],
   holdingsPending = false,
   researchDocumentsGapOnly = false,
+  dailyAnalysisInvalidPolicy = null,
 ) {
   const episodeArg = contract.episodeArg
   const partialGaps = PARTIAL_RESEARCH_GAPS ?? []
@@ -2124,6 +2164,7 @@ export function makeBriefPayload(
       source_policy: uniqueInOrder([
         ...(witnessSummary?.status === 'PARTIAL_RESEARCH_ONLY' ? partialResearchGuardrails(witnessSummary, partialGaps) : []),
         ...(researchDocumentsGapOnly ? [RESEARCH_DOCUMENTS_GAP_ONLY_POLICY] : []),
+        ...(dailyAnalysisInvalidPolicy ? [dailyAnalysisInvalidPolicy] : []),
         '同集重複審核依已綁 editorial_method〈同集論點重複〉；writing 自審在既有 review 留整稿逐段取捨，交稿前跑 check-script-repetition，不能以 focus topic 登錄代替。',
         ...(industryMap ? [industryMap.state === 'ready'
           ? 'industry_map_packet 只用凍結 packet 的 IMAP 機械評分，不重算分數、不解析 HTML、不讀 mutable latest。research／writing／consumed 綁同一 SHA；採用情境只限 freeze receipt 的 requiredScenarios。editorial recheck 保留選題、現金判斷、三把尺與市場脈絡，SHA 不代表行情雙證。'
@@ -2238,6 +2279,7 @@ export function buildCoworkBrief({
   // 重算：帶 HOLDINGS_PENDING_POLICY 傳 pending（寫稿端事後補檔不倒綁回 research），已綁 receipt 傳 bound
   // （綁過的持倉消失照舊報缺檔）。writing 只接受 auto＝必綁。
   holdingsBinding = 'auto',
+  now = new Date(),
 }) {
   assertEpisodeArg(episodeArg)
   assertPhase(phase)
@@ -2303,12 +2345,16 @@ export function buildCoworkBrief({
     })
   }
 
-  const dailyDisposition = dailyAnalysisDisposition(
+  const dailyResult = dailyAnalysisDisposition(
     root,
     dailyAnalysis,
     contract.registry.air_date,
     producerOf,
   )
+  const dailyDisposition = dailyResult.disposition
+  const dailyAnalysisInvalidPolicy = dailyResult.invalidReason
+    ? `缺件：選用檔 daily_analysis（${dailyDisposition.path}）格式無效已跳過（${dailyResult.invalidReason}），不得引用。`
+    : null
   const fixedFriday = contract.slotType === 'fri' && Number(contract.episode) >= 61
   const inputDispositions = buildInputDispositions(contract, producerOf, dailyDisposition,
     fixedFriday ? (phase === 'research' ? researchPreviewDisposition(root, contract.episodeArg, methods)
@@ -2399,9 +2445,9 @@ export function buildCoworkBrief({
     if (!existing) receipts.push(input)
   }
   let researchDocumentsGapOnly = false
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, false, partialResearch))
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true, partialResearch, () => { researchDocumentsGapOnly = true }))
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, 'market', partialResearch))
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, false, partialResearch, null, { now }))
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true, partialResearch, () => { researchDocumentsGapOnly = true }, { now }))
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, 'market', partialResearch, null, { now }))
   receipts.push(...researchNewsReceipts(root, contract, receipts, makeReceipt))
   receipts.push(...valuationStationReceipts(root, contract, makeReceipt))
 
@@ -2436,6 +2482,7 @@ export function buildCoworkBrief({
     intake?.flowEstimateWarnings ?? [],
     holdingsDeferred,
     researchDocumentsGapOnly,
+    dailyAnalysisInvalidPolicy,
   )
 }
 
@@ -2568,7 +2615,7 @@ function parseCli(argv) {
   return options
 }
 
-function main() {
+async function main() {
   try {
     const options = parseCli(process.argv.slice(2))
     if (options.mode === 'check') {
@@ -2604,6 +2651,19 @@ function main() {
       persistMarketCheckAudit: true,
     })
     const result = writeCoworkBrief({ podcastDir: options.podcastDir, brief })
+    const alertItems = (brief.guardrails?.source_policy ?? [])
+      .filter((rule) => rule.startsWith('缺件：'))
+      .map((rule, index) => ({ item: `policy_${index + 1}`, reason: rule.slice(0, 60) }))
+    if (alertItems.length > 0) {
+      await emitRoundSkipAlert({
+        podcastDir: options.podcastDir,
+        pathLabel: 'research build-cowork-brief',
+        episode: brief.episode,
+        skippedCount: alertItems.length,
+        totalCount: brief.required_inputs.length + alertItems.length,
+        items: alertItems,
+      })
+    }
     const relative = posixRelative(fs.realpathSync(options.podcastDir), fs.realpathSync(result.target))
     console.log(
       `${result.changed ? 'COWORK_BRIEF_WRITTEN' : 'COWORK_BRIEF_CURRENT'} ` +
@@ -2616,4 +2676,4 @@ function main() {
 }
 
 const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
-if (isMain) main()
+if (isMain) await main()

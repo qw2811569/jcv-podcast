@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { emitRoundSkipAlert, sanitizeGapFilename } from './lib/input-tolerance.mjs'
 
 // 只有呼叫者明示注入 extractPdf 才擷取；正式 producer 只保存原 PDF，交本機 Claude Code 主筆閱讀。
 export const PDF_EXTRACTOR = `
@@ -93,6 +94,41 @@ export function sanitizeMopsFilename(raw) {
   return codePoints.length > 120 ? `${codePoints.slice(0, 120).join('')}…` : escaped
 }
 
+export const N1_RETRY_DEFAULTS = Object.freeze({
+  maxHtmlRetries: 2,
+  retryDelaysMs: Object.freeze([1500, 4000]),
+  consecutiveHtmlThreshold: 2,
+  cooldownMs: 10_000,
+  maxRetryBudgetMs: 90_000,
+})
+
+function sanitizeContentType(raw) {
+  if (typeof raw !== 'string') return null
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  return sanitizeGapFilename(trimmed, 120)
+}
+
+export function classifyNonPdfMagic(bytes, contentType = null) {
+  if (!bytes || bytes.length === 0) return 'empty'
+  const head = bytes.subarray(0, 512)
+  const ct = String(contentType ?? '').toLowerCase()
+  const leadText = head.toString('utf8').replace(/^\uFEFF/u, '').trimStart()
+  if (ct.includes('text/html') || /^(?:<!doctype\s+html\b|<html\b|<head\b|<body\b|<script\b|<title\b|<meta\b)/iu.test(leadText)) {
+    return 'html'
+  }
+  if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
+    return 'zip'
+  }
+  if (ct.includes('json') || /^(?:\{\s*"|\[\s*\{)/u.test(leadText)) {
+    return 'json'
+  }
+  if (!head.includes(0)) {
+    return 'text'
+  }
+  return 'binary'
+}
+
 export async function fetchPdf(url, fetchImpl = fetch, mopsFilename = null) {
   const target = new URL(url)
   if (target.protocol !== 'https:' || target.username || target.password) throw new Error('PDF_SOURCE_REQUIRES_PUBLIC_HTTPS')
@@ -113,11 +149,41 @@ export async function fetchPdf(url, fetchImpl = fetch, mopsFilename = null) {
     chunks.push(Buffer.from(chunk))
   }
   const bytes = Buffer.concat(chunks)
-  if (bytes.subarray(0, 5).toString() !== '%PDF-') throw new Error('PDF_MAGIC_INVALID')
+  if (bytes.subarray(0, 5).toString() !== '%PDF-') {
+    const contentType = sanitizeContentType(response.headers?.get?.('content-type') ?? null)
+    const magicKind = classifyNonPdfMagic(bytes, contentType)
+    const reasonCode = magicKind === 'html' ? 'PDF_HTML_RESPONSE' : 'PDF_MAGIC_INVALID'
+    const error = new Error(reasonCode === 'PDF_HTML_RESPONSE' ? 'PDF_MAGIC_INVALID PDF_HTML_RESPONSE' : 'PDF_MAGIC_INVALID')
+    error.reasonCode = reasonCode
+    error.retryable = magicKind === 'html'
+    error.gapMeta = {
+      content_type: contentType,
+      content_length: bytes.length,
+      magic_kind: magicKind,
+    }
+    throw error
+  }
   return bytes
 }
 
-export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDate, sources = [], initialGaps = [], selectionContext = null, fetchImpl, extract = null }) {
+export async function collectResearchDocuments({
+  podcastRoot,
+  episodeArg,
+  asOfDate,
+  sources = [],
+  initialGaps = [],
+  selectionContext = null,
+  fetchImpl,
+  extract = null,
+  maxHtmlRetries = N1_RETRY_DEFAULTS.maxHtmlRetries,
+  retryDelaysMs = N1_RETRY_DEFAULTS.retryDelaysMs,
+  consecutiveHtmlThreshold = N1_RETRY_DEFAULTS.consecutiveHtmlThreshold,
+  cooldownMs = N1_RETRY_DEFAULTS.cooldownMs,
+  maxRetryBudgetMs = N1_RETRY_DEFAULTS.maxRetryBudgetMs,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  nowFn = () => Date.now(),
+  notify = null,
+}) {
   if (!/^ep[1-9][0-9]*$/u.test(episodeArg) || !/^\d{4}-\d{2}-\d{2}$/u.test(asOfDate)) throw new Error('INVALID_EPISODE_DATE')
   if (!Array.isArray(sources) || !Array.isArray(initialGaps) || (sources.length === 0 && initialGaps.length === 0)) {
     throw new Error('NO_DOCUMENT_SOURCES')
@@ -149,25 +215,39 @@ export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDa
   let prior = null
   if (fs.existsSync(existing)) {
     if (!fs.lstatSync(existing).isFile() || fs.lstatSync(existing).isSymbolicLink()) throw new Error('UNSAFE_DOCUMENT_MANIFEST')
-    prior = JSON.parse(fs.readFileSync(existing))
-    const intact = prior.request_fingerprint === fingerprint && !prior.gaps?.length && prior.documents?.length === sources.length && prior.source_receipts?.length > 0 && prior.source_receipts.every((receipt) => {
-      if (!/^data\/raw\/[a-f0-9]{64}\.(pdf|json)$/u.test(receipt.path)) return false
-      const full = path.join(podcastRoot, receipt.path)
-      if (!fs.existsSync(full) || fs.lstatSync(full).isSymbolicLink()) return false
-      const bytes = fs.readFileSync(full)
-      return bytes.length === receipt.bytes && crypto.createHash('sha256').update(bytes).digest('hex') === receipt.sha256
-    })
-    if (intact) return { manifest: prior, manifestPath, cacheHit: true }
+    try {
+      const parsedPrior = JSON.parse(fs.readFileSync(existing, 'utf8'))
+      if (parsedPrior && typeof parsedPrior === 'object'
+          && Array.isArray(parsedPrior.source_receipts)
+          && Array.isArray(parsedPrior.documents)) {
+        prior = parsedPrior
+      }
+    } catch {
+      prior = null
+    }
+    if (prior) {
+      const intact = prior.request_fingerprint === fingerprint && !prior.gaps?.length && prior.documents.length === sources.length && prior.source_receipts.length > 0 && prior.source_receipts.every((receipt) => {
+        if (!receipt || typeof receipt.path !== 'string' || !/^data\/raw\/[a-f0-9]{64}\.(pdf|json)$/u.test(receipt.path)) return false
+        const full = path.join(podcastRoot, receipt.path)
+        if (!fs.existsSync(full) || fs.lstatSync(full).isSymbolicLink()) return false
+        const bytes = fs.readFileSync(full)
+        return bytes.length === receipt.bytes && crypto.createHash('sha256').update(bytes).digest('hex') === receipt.sha256
+      })
+      if (intact) return { manifest: prior, manifestPath, cacheHit: true }
+    }
   }
   const receipts = []
   const documents = []
   const gaps = [...normalizedInitialGaps]
-  const retrievedAt = new Date().toISOString()
-  const taipeiDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  const retrievedAt = new Date(nowFn()).toISOString()
+  const taipeiDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowFn()))
+  const retryDeadlineMs = nowFn() + Math.max(0, maxRetryBudgetMs)
+  let consecutiveHtmlCount = 0
+
   for (const source of sources) {
-    const previous = prior?.documents?.find((doc) => doc.source_url === source.url && doc.mops_filename === (source.mops_filename ?? null))
+    const previous = prior?.documents?.find((doc) => doc && doc.source_url === source.url && doc.mops_filename === (source.mops_filename ?? null))
     const previousPaths = previous && (shouldExtract ? [previous.pdf_path, previous.extracted_path] : [previous.pdf_path])
-    const previousRefs = previousPaths?.map((relative) => prior.source_receipts.find((ref) => ref.path === relative))
+    const previousRefs = previousPaths?.map((relative) => prior?.source_receipts?.find((ref) => ref?.path === relative))
     if (previousRefs?.every((ref) => ref && /^data\/raw\/[a-f0-9]{64}\.(pdf|json)$/u.test(ref.path) &&
         fs.existsSync(path.join(podcastRoot, ref.path)) && !fs.lstatSync(path.join(podcastRoot, ref.path)).isSymbolicLink() &&
         crypto.createHash('sha256').update(fs.readFileSync(path.join(podcastRoot, ref.path))).digest('hex') === ref.sha256 &&
@@ -177,44 +257,84 @@ export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDa
       receipts.push(...previousRefs)
       continue
     }
+    if (consecutiveHtmlCount >= consecutiveHtmlThreshold && cooldownMs > 0) {
+      const remaining = retryDeadlineMs - nowFn()
+      if (remaining > 0) {
+        await sleep(Math.min(cooldownMs, remaining))
+      }
+      consecutiveHtmlCount = 0
+    }
+    let attemptCount = 0
     try {
-    // MOPS 也正式公告 PPT/PPTX。保留原檔名供定點補讀，PDF extractor 尚不支援，不能改名或當成已讀。
-    const pptMatch = typeof source.mops_filename === 'string' ? source.mops_filename.match(/\.(ppt|pptx)$/iu) : null
-    if (pptMatch) {
-      throw new Error(`UNSUPPORTED_DOCUMENT_FORMAT ${pptMatch[1]}；尚未下載或解析原簡報`)
-    }
-    const bytes = await fetchPdf(source.url, fetchImpl, source.mops_filename ?? null)
-    const sha256 = crypto.createHash('sha256').update(bytes).digest('hex')
-    const relative = `data/raw/${sha256}.pdf`
-    safeOutput(podcastRoot, relative, bytes)
-    let extraction = null
-    let derivedPath = null
-    let derivedReceipt = null
-    if (shouldExtract) {
-      extraction = extract(bytes)
-      const derivedBytes = Buffer.from(JSON.stringify({ source_sha256: sha256, ...extraction }, null, 2) + '\n')
-      const derivedSha = crypto.createHash('sha256').update(derivedBytes).digest('hex')
-      derivedPath = `data/raw/${derivedSha}.json`
-      safeOutput(podcastRoot, derivedPath, derivedBytes)
-      derivedReceipt = { path: derivedPath, sha256: derivedSha, bytes: derivedBytes.length, derived_from: relative, fetched_at: retrievedAt }
-    }
-    receipts.push({ path: relative, sha256, bytes: bytes.length, source_url: source.url, fetched_at: retrievedAt })
-    if (derivedReceipt) receipts.push(derivedReceipt)
-    documents.push({
-      stock_id: source.stock_id, title: source.title, source_url: source.url,
-      mops_filename: source.mops_filename ?? null,
-      source_date_label: source.source_date_label ?? null,
-      publication_time_verified: false, pdf_path: relative, extracted_path: derivedPath,
-      page_count: extraction?.page_count ?? null,
-      extraction_status: shouldExtract ? 'UNVERIFIED_DERIVATIVE' : extractionMode,
-      warning,
-    })
+      // MOPS 也正式公告 PPT/PPTX。保留原檔名供定點補讀，PDF extractor 尚不支援，不能改名或當成已讀。
+      const pptMatch = typeof source.mops_filename === 'string' ? source.mops_filename.match(/\.(ppt|pptx)$/iu) : null
+      if (pptMatch) {
+        throw new Error(`UNSUPPORTED_DOCUMENT_FORMAT ${pptMatch[1]}；尚未下載或解析原簡報`)
+      }
+      let bytes
+      for (let retry = 0; ; retry += 1) {
+        attemptCount += 1
+        try {
+          bytes = await fetchPdf(source.url, fetchImpl, source.mops_filename ?? null)
+          consecutiveHtmlCount = 0
+          break
+        } catch (err) {
+          if (err?.retryable !== true || retry >= maxHtmlRetries) {
+            throw err
+          }
+          const remaining = retryDeadlineMs - nowFn()
+          if (remaining <= 0) {
+            err.budgetExhausted = true
+            throw err
+          }
+          const plannedDelay = retryDelaysMs[Math.min(retry, retryDelaysMs.length - 1)] ?? 0
+          const actualDelay = Math.min(plannedDelay, remaining)
+          if (actualDelay > 0) await sleep(actualDelay)
+          if (nowFn() >= retryDeadlineMs) {
+            err.budgetExhausted = true
+            throw err
+          }
+        }
+      }
+      const sha256 = crypto.createHash('sha256').update(bytes).digest('hex')
+      const relative = `data/raw/${sha256}.pdf`
+      safeOutput(podcastRoot, relative, bytes)
+      let extraction = null
+      let derivedPath = null
+      let derivedReceipt = null
+      if (shouldExtract) {
+        extraction = extract(bytes)
+        const derivedBytes = Buffer.from(JSON.stringify({ source_sha256: sha256, ...extraction }, null, 2) + '\n')
+        const derivedSha = crypto.createHash('sha256').update(derivedBytes).digest('hex')
+        derivedPath = `data/raw/${derivedSha}.json`
+        safeOutput(podcastRoot, derivedPath, derivedBytes)
+        derivedReceipt = { path: derivedPath, sha256: derivedSha, bytes: derivedBytes.length, derived_from: relative, fetched_at: retrievedAt }
+      }
+      receipts.push({ path: relative, sha256, bytes: bytes.length, source_url: source.url, fetched_at: retrievedAt })
+      if (derivedReceipt) receipts.push(derivedReceipt)
+      documents.push({
+        stock_id: source.stock_id, title: source.title, source_url: source.url,
+        mops_filename: source.mops_filename ?? null,
+        source_date_label: source.source_date_label ?? null,
+        publication_time_verified: false, pdf_path: relative, extracted_path: derivedPath,
+        page_count: extraction?.page_count ?? null,
+        extraction_status: shouldExtract ? 'UNVERIFIED_DERIVATIVE' : extractionMode,
+        warning,
+      })
     } catch (error) {
+      if (error?.gapMeta?.magic_kind === 'html') {
+        consecutiveHtmlCount += 1
+      } else {
+        consecutiveHtmlCount = 0
+      }
       gaps.push({
         stock_id: source.stock_id,
         source_url: source.url,
         mops_filename: source.mops_filename == null ? null : sanitizeMopsFilename(source.mops_filename),
-        reason: error.message,
+        reason: error.reasonCode ? `${error.reasonCode} (magic=${error.gapMeta?.magic_kind ?? 'unknown'})` : error.message,
+        ...(error.gapMeta ? error.gapMeta : {}),
+        ...(attemptCount > 0 ? { retry_attempts: attemptCount } : {}),
+        ...(error.budgetExhausted ? { budget_exhausted: true } : {}),
       })
     }
   }
@@ -223,6 +343,17 @@ export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDa
     selection_context: selectionContext, documents, source_receipts: receipts, gaps,
     complete: gaps.length === 0 && documents.length === sources.length }
   safeOutput(podcastRoot, manifestPath, Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
+  if (gaps.length > 0 && notify) {
+    await emitRoundSkipAlert({
+      podcastDir: podcastRoot,
+      pathLabel: 'research collect-research-documents',
+      episode: episodeArg,
+      skippedCount: gaps.length,
+      totalCount: sources.length + normalizedInitialGaps.length,
+      items: gaps,
+      notify,
+    })
+  }
   return { manifest, manifestPath }
 }
 

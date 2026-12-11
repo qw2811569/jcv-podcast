@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sanitizeMopsFilename } from './collect-research-documents.mjs'
+import { emitRoundSkipAlert, sanitizeGapFilename } from './lib/input-tolerance.mjs'
 import { parseDisclosureLedger, resolveMarkers } from './lib/disclosure-ledger.mjs'
 import { assertIsolatedReplayRoot, requireExplicitReplayMode } from './check-replay-isolation.mjs'
 import { findCurriculumWeek, loadCurriculum, resolveCurriculumValuationScopes, stampDate } from './check-industry-map-curriculum.mjs'
@@ -60,7 +61,7 @@ function readSource(root, relative) {
 // 當週機械課綱的研究名單：同層席位（chain 檔）＋本週估值範圍（valuation.json）。
 // 這一段不論有沒有既有候選池都要跑：候選池是「選股研究」的產物，課綱是「這週要教什麼」，
 // 兩者不是同一件事。只走其中一支，當週同業就會整批消失。
-function resolveLessonPeers({ root, episodeArg, airDate, add, addExternal, sources }) {
+function resolveLessonPeers({ root, episodeArg, airDate, add, addExternal, sources, selectionGaps }) {
   const state = readSource(root, SERIES_STATE_REL)
   const lessons = (state.value.episodes ?? []).filter((item) => item.episode === episodeArg)
   if (lessons.length !== 1) throw new Error('本集產業進度缺唯一 series entry，不能猜下一堂')
@@ -91,12 +92,21 @@ function resolveLessonPeers({ root, episodeArg, airDate, add, addExternal, sourc
     sources.push(chain.receipt)
     const sourceById = new Map((chain.value.sources ?? []).map((source) => [source.id, source]))
     for (const member of chain.value.competition?.members ?? []) {
-      if (TW_TICKER.test(String(member.ticker ?? ''))) {
-        add(member.ticker, 'industry_peer')
+      if (!member || typeof member !== 'object') {
+        selectionGaps.push({ source: lesson.chain_ref.path, raw_ticker: '<non-object>', reason: 'INVALID_MEMBER_SKIPPED' })
+        continue
+      }
+      const ticker = String(member.ticker ?? '').trim()
+      if (!ticker) {
+        selectionGaps.push({ source: lesson.chain_ref.path, raw_ticker: sanitizeGapFilename(member.ticker), reason: 'INVALID_TICKER_SKIPPED' })
+        continue
+      }
+      if (TW_TICKER.test(ticker)) {
+        add(ticker, 'industry_peer')
         continue
       }
       addExternal({
-        ticker: member.ticker,
+        ticker,
         name: member.name ?? null,
         membership: 'industry_peer',
         research_refs: (member.source_ids ?? []).map((id) => sourceById.get(id)).filter(Boolean),
@@ -110,13 +120,22 @@ function resolveLessonPeers({ root, episodeArg, airDate, add, addExternal, sourc
   sources.push(valuation.receipt)
   const valuationScopes = resolveCurriculumValuationScopes(season, week)
   for (const company of valuation.value.companies ?? []) {
-    if (!(company.chains ?? []).some((label) => valuationScopes.includes(label))) continue
-    if (TW_TICKER.test(String(company.ticker ?? ''))) {
-      add(company.ticker, 'valuation_scope')
+    if (!company || typeof company !== 'object' || !Array.isArray(company.chains)) {
+      selectionGaps.push({ source: VALUATION_REL, raw_ticker: '<invalid-company>', reason: 'INVALID_VALUATION_COMPANY_SKIPPED' })
+      continue
+    }
+    if (!company.chains.some((label) => valuationScopes.includes(label))) continue
+    const ticker = String(company.ticker ?? '').trim()
+    if (!ticker) {
+      selectionGaps.push({ source: VALUATION_REL, raw_ticker: sanitizeGapFilename(company.ticker), reason: 'INVALID_TICKER_SKIPPED' })
+      continue
+    }
+    if (TW_TICKER.test(ticker)) {
+      add(ticker, 'valuation_scope')
       continue
     }
     addExternal({
-      ticker: company.ticker,
+      ticker,
       name: company.name ?? null,
       membership: 'valuation_scope',
       research_refs: [],
@@ -134,10 +153,12 @@ export function resolveMaterialCandidates({ podcastRoot = DEFAULT_ROOT, episodeA
   if (!entry || !['wed', 'fri'].includes(entry.slot_type)) throw new Error('registry 缺有效 episode/slot')
   const sources = [registryReceipt]
   const selected = new Map()
+  const selectionGaps = []
   const add = (id, membership) => {
-    if (typeof id !== 'string' || !TW_TICKER.test(id)) throw new Error(`候選股票代號不合法：${id}`)
-    if (!selected.has(id)) selected.set(id, [])
-    if (!selected.get(id).includes(membership)) selected.get(id).push(membership)
+    const normalized = typeof id === 'string' ? id.trim() : ''
+    if (!normalized || !TW_TICKER.test(normalized)) throw new Error(`候選股票代號不合法：${id}`)
+    if (!selected.has(normalized)) selected.set(normalized, [])
+    if (!selected.get(normalized).includes(membership)) selected.get(normalized).push(membership)
   }
   const externals = new Map()
   const addExternal = ({ ticker, name, membership, research_refs = [], gaps = [] }) => {
@@ -175,7 +196,7 @@ export function resolveMaterialCandidates({ podcastRoot = DEFAULT_ROOT, episodeA
     if (bases.length !== 1) throw new Error('候選原料必須有唯一 preclose 或 late-start intake')
     const intake = readSource(root, bases[0])
     sources.push(intake.receipt)
-    resolveLessonPeers({ root, episodeArg, airDate: entry.air_date, add, addExternal, sources })
+    resolveLessonPeers({ root, episodeArg, airDate: entry.air_date, add, addExternal, sources, selectionGaps })
     const ledger = readSource(root, 'holdings-disclosure-ledger.json')
     sources.push(ledger.receipt)
     for (const [code, marker] of resolveMarkers(parseDisclosureLedger(ledger.value), entry.air_date)) {
@@ -212,7 +233,18 @@ export function resolveMaterialCandidates({ podcastRoot = DEFAULT_ROOT, episodeA
       throw new Error('研究補件範圍身分不符')
     }
     sources.push(requested.receipt)
-    for (const company of requested.value.additional_companies) add(company.stock_id, `research_peer:${company.group}`)
+    for (const company of requested.value.additional_companies) {
+      const stockId = typeof company?.stock_id === 'string' ? company.stock_id.trim() : ''
+      if (!TW_TICKER.test(stockId)) {
+        selectionGaps.push({
+          source: requestedPath,
+          raw_ticker: sanitizeGapFilename(company?.stock_id ?? null),
+          reason: 'INVALID_TICKER_SKIPPED',
+        })
+        continue
+      }
+      add(stockId, `research_peer:${company.group}`)
+    }
     coverageParts.push('另含本集研究者明列的同業／持倉／原預測對照，補件名單不改寫正式選股池。')
   }
   if (!selected.size) throw new Error('沒有可產製的候選，不能交空表')
@@ -230,6 +262,7 @@ export function resolveMaterialCandidates({ podcastRoot = DEFAULT_ROOT, episodeA
     membership: Object.fromEntries(selected),
     externalPeers: [...externals.values()].sort((a, b) => a.ticker.localeCompare(b.ticker)),
     sourceRefs: sources,
+    ...(selectionGaps.length ? { selectionGaps } : {}),
   }
 }
 
@@ -260,19 +293,34 @@ export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection
       const raw = readSource(root, source.path)
       if (raw.receipt.sha256 !== source.sha256) throw new Error('MOPS 文件名來源 SHA 漂移')
       for (const event of raw.value.events ?? []) {
-        if (!ids.has(event.stock_id)) continue
-        const rawFiles = event.presentation_files_zh != null && (!Array.isArray(event.presentation_files_zh) || event.presentation_files_zh.length > 0)
-          ? event.presentation_files_zh
-          : (event.presentation_files_en ?? [])
+        if (!event || typeof event !== 'object') {
+          const gapKey = `<non-object>\0${source.path}\0INVALID_MOPS_EVENT`
+          if (!byGap.has(gapKey)) {
+            byGap.set(gapKey, {
+              stock_id: null,
+              source_url: null,
+              mops_filename: null,
+              reason: 'INVALID_MOPS_EVENT',
+            })
+          }
+          continue
+        }
+        const stockId = String(event.stock_id ?? '').trim()
+        if (!ids.has(stockId)) continue
+        const zhRaw = event.presentation_files_zh
+        const zhHasContent = Array.isArray(zhRaw)
+          ? zhRaw.length > 0 && !zhRaw.every((item) => typeof item === 'string' && item.trim() === '')
+          : (typeof zhRaw === 'string' ? zhRaw.trim() !== '' : zhRaw != null)
+        const rawFiles = zhHasContent ? zhRaw : (event.presentation_files_en ?? [])
         const files = Array.isArray(rawFiles) ? rawFiles : [rawFiles]
         for (const filename of files) {
-          const reason = validateMopsFilename(filename, event.stock_id)
+          const reason = validateMopsFilename(filename, stockId)
           if (reason) {
             const safeName = sanitizeMopsFilename(filename)
-            const gapKey = `${event.stock_id}\0${safeName}\0${reason}`
+            const gapKey = `${stockId}\0${safeName}\0${reason}`
             if (!byGap.has(gapKey)) {
               byGap.set(gapKey, {
-                stock_id: event.stock_id,
+                stock_id: stockId,
                 source_url: null,
                 mops_filename: safeName,
                 reason,
@@ -282,7 +330,7 @@ export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection
           }
           if (byFile.has(filename)) continue
           byFile.set(filename, {
-            stock_id: event.stock_id, title: `${event.name} MOPS 法說簡報 ${filename}`,
+            stock_id: stockId, title: `${event.name ?? stockId} MOPS 法說簡報 ${filename}`,
             url: 'https://mopsov.twse.com.tw/server-java/FileDownLoad', mops_filename: filename,
             roster_ref: raw.receipt,
           })
@@ -293,8 +341,8 @@ export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection
   return {
     sources: [...byFile.values()].sort((a, b) => a.mops_filename.localeCompare(b.mops_filename)),
     gaps: [...byGap.values()].sort((a, b) => (
-      a.stock_id.localeCompare(b.stock_id)
-      || a.mops_filename.localeCompare(b.mops_filename)
+      String(a.stock_id ?? '').localeCompare(String(b.stock_id ?? ''))
+      || String(a.mops_filename ?? '').localeCompare(String(b.mops_filename ?? ''))
       || a.reason.localeCompare(b.reason)
     )),
   }
@@ -308,20 +356,36 @@ async function partialResearchRound(podcastRoot, episodeArg) {
   } catch { return false }
 }
 
-export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, fetchedAt = new Date().toISOString(), replay = false, warn = console.warn } = {}) {
+export async function prepareCoworkMaterials({
+  podcastRoot = DEFAULT_ROOT,
+  episodeArg,
+  collect,
+  collectDocuments,
+  collectNews,
+  fetchedAt = new Date().toISOString(),
+  now = null,
+  replay = false,
+  warn = console.warn,
+  notify = null,
+} = {}) {
   requireExplicitReplayMode(podcastRoot, replay)
   if (replay) assertIsolatedReplayRoot({ podcastDir: podcastRoot, episodeArg })
   // replay fixture 也要遵守同一條消費後不可覆寫規則；只有隔離 root 並由測試明示
   // 移除 receipt 才能重建，避免 replay 變成正式原料的繞道。
   assertResearchSourcesWritable({ podcastRoot, episodeArg })
   const selection = resolveMaterialCandidates({ podcastRoot, episodeArg })
+  for (const gap of selection.selectionGaps ?? []) {
+    warn(`COWORK_MATERIALS_TICKER_SKIPPED source=${gap.source} ticker=${gap.raw_ticker} reason=${gap.reason}`)
+  }
   const producer = collect ?? (await import('./collect-candidate-financials.mjs')).collectCandidateFinancials
   const { confirmedDualMarketClosure } = await import('./lib/market-closure.mjs')
   // EP78 HA 12/4：只有本輪已驗的研究專用 PARTIAL witness，且候選財報 collector 以官方端點傳輸耗盡失敗、
   // 也沒留下任何候選財報檔時，才把候選財報列為具名缺件繼續交研究；其他錯誤照舊擋，不抓替代資料。
   const financialArgs = {
     podcastRoot: path.resolve(podcastRoot), episodeArg,
-    asOfDate: selection.asOfDate, stockIds: selection.stockIds, fetchedAt, write: true,
+    asOfDate: selection.asOfDate, stockIds: selection.stockIds, fetchedAt,
+    ...(now !== null ? { now } : {}),
+    write: true,
     // 休市錄音日遇 MOPS 單季端點整批 307：保留月營收／累計季報，
     // 單季逐檔標缺，不把缺件假作 complete；一般交易日仍照原政策熔斷。
     allowSystemicGap: Boolean(confirmedDualMarketClosure(selection.asOfDate)),
@@ -372,6 +436,34 @@ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episo
         external_peers: selection.externalPeers ?? [],
         source_refs: selection.sourceRefs,
       },
+    })
+  }
+  const skipItems = [
+    ...(selection.selectionGaps ?? []).map((g) => ({ item: g.raw_ticker ?? g.source, reason: g.reason })),
+    ...(result?.manifest?.dataset_gaps ?? []).map((g) => ({ item: g.dataset ?? g.source_url, reason: g.reason })),
+    ...(result?.manifest?.candidates ?? []).flatMap((c) => (c.gaps ?? []).map((g) => ({
+      item: c.stock_id,
+      reason: `${g.field}:${g.reason}`,
+    }))),
+    ...((documentResult?.manifest?.gaps ?? documentSkippedGaps).map((g) => ({
+      item: g.mops_filename ?? g.stock_id ?? 'doc',
+      reason: g.reason,
+    }))),
+    ...(marketResult?.manifest?.gaps ?? []).map((g) => ({
+      item: `${g.date ?? ''}:${g.stock_id ?? `${g.market ?? ''}_${g.kind ?? ''}`}`,
+      reason: g.reason,
+    })),
+  ]
+  if (skipItems.length > 0) {
+    const totalCount = selection.stockIds.length + documentSources.length + (selection.selectionGaps?.length ?? 0)
+    await emitRoundSkipAlert({
+      podcastDir: path.resolve(podcastRoot),
+      pathLabel: 'research prepare-cowork-materials',
+      episode: episodeArg,
+      skippedCount: skipItems.length,
+      totalCount: Math.max(skipItems.length, totalCount),
+      items: skipItems,
+      ...(notify ? { notify } : {}),
     })
   }
   return { ...result, selection, documentResult, marketResult, newsResult }

@@ -250,7 +250,15 @@ export function prepareIndustryMap({ podcastDir = path.join(import.meta.dirname,
     protectEpisode(root, episode, mode)
     const frozen = readFrozen(root, episode)
     const localLatest = read(root, 'data/industry-map/latest.json')
-    const latest = localLatest ? parse(localLatest) : null
+    let latest = null
+    if (localLatest) {
+      try {
+        latest = parse(localLatest)
+      } catch (error) {
+        console.warn(`IMAP_LOCAL_LATEST_CORRUPT ignored: ${error.message}`)
+        latest = null
+      }
+    }
     const episodeState = { id: episode, frozen: frozen?.ref ?? null, consumed: isConsumed(root, episode) }
     let remote = null, fetchError = null
     if (!episodeState.consumed) {

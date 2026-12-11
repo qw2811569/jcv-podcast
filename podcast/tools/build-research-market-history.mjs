@@ -92,10 +92,15 @@ export async function collectResearchMarketHistory({ podcastRoot, episodeArg, as
         const bucket = result?.fromCache ? reused : fetched
         bucket.push({ date, prefix, market, kind, cacheKey })
       } catch (error) {
-        // 只有明確標記 retriable（連線層／5xx 這類網路問題）才記成 gap 續跑；
-        // schema 壞掉、日期漂移、root 不符都是資料誠實問題，整批停下不裝沒事
-        // ——不能把「這源這次抓不到」跟「這源給了錯資料」用同一種沉默吞掉。
-        if (error?.retriable === true) { gaps.push({ date, prefix, market, kind, cacheKey, reason: error.message }); continue }
+        // 只有非資料誠實／路徑安全錯誤（含連線、5xx 與單格 HTTP 4xx）才記成 gap 續跑；
+        // 日期漂移、root 不符、symlink 等資料誠實問題一律停下。
+        const msg = String(error?.message ?? '')
+        const isIntegrity = /^(?:RESEARCH_COLLECT_DATE_MISMATCH|RESEARCH_COLLECT_ROOT_MISMATCH|RESEARCH_SYMLINK|UNSAFE_RESEARCH_PATH|INVALID_RESEARCH_)/u.test(msg)
+        const isTransport4xx = /\bHTTP 4\d{2}\b|\b40[0-9]\b|\b429\b/u.test(msg)
+        if (!isIntegrity && (error?.retriable === true || isTransport4xx)) {
+          gaps.push({ date, prefix, market, kind, cacheKey, reason: msg })
+          continue
+        }
         throw error
       }
     }
@@ -114,7 +119,7 @@ function readPinned(root, relative) {
   return { json: JSON.parse(bytes), receipt: { path: relative, sha256: hash(bytes), bytes: bytes.length } }
 }
 
-export function parseResearchMarketDay(json, { market, kind, date, stockIds }) {
+export function parseResearchMarketDay(json, { market, kind, date, stockIds, gaps = null, maxFlowMismatchesPerDay = 5 }) {
   if (json.date !== date.replaceAll('-', '') || String(json.stat).toLowerCase() !== 'ok') throw Error(`RESEARCH_DATE_OR_STATUS ${market} ${kind} ${date}`)
   const table = kind === 'price'
     ? json.tables?.find((t) => t.fields?.includes(market === 'twse' ? '收盤價' : '收盤'))
@@ -132,8 +137,10 @@ export function parseResearchMarketDay(json, { market, kind, date, stockIds }) {
     if (JSON.stringify(table.fields) !== JSON.stringify(expected)) throw Error('TPEX_FLOW_HEADER_DRIFT')
   }
   const rows = {}
+  let flowMismatchCount = 0
   for (const row of table.data) {
-    const id = String(field(row, market === 'twse' ? '證券代號' : '代號')).trim()
+    if (!Array.isArray(row)) continue
+    const id = String(field(row, market === 'twse' ? '證券代號' : '代號') ?? '').trim()
     if (!stockIds.includes(id)) continue
     const output = { stock_id: id, name: String(field(row, market === 'twse' ? '證券名稱' : '名稱')).trim(), market }
     if (kind === 'price') {
@@ -154,13 +161,33 @@ export function parseResearchMarketDay(json, { market, kind, date, stockIds }) {
       const v = row.map((cell, i) => i < 2 ? cell : num(cell))
       if (v.slice(2).some((n) => !Number.isFinite(n))) throw Error(`TPEX_FLOW_NUMBER ${id}`)
       for (let i = 2; i <= 20; i += 3) if (v[i] - v[i + 1] !== v[i + 2]) throw Error(`TPEX_FLOW_IDENTITY ${id}`)
-      if (v[4] + v[7] !== v[10] || v[16] + v[19] !== v[22] || v[10] + v[13] + v[22] !== v[23]) throw Error(`TPEX_FLOW_TOTAL ${id}`)
+      if (v[4] + v[7] !== v[10] || v[16] + v[19] !== v[22] || v[10] + v[13] + v[22] !== v[23]) {
+        if (Array.isArray(gaps)) {
+          flowMismatchCount += 1
+          if (flowMismatchCount > maxFlowMismatchesPerDay) {
+            throw Error(`FLOW_TOTAL_SYSTEMIC_MISMATCH TPEX ${date} count=${flowMismatchCount}`)
+          }
+          gaps.push({ date, stock_id: id, market, kind: 'flow', reason: 'FLOW_TOTAL_MISMATCH' })
+          continue
+        }
+        throw Error(`TPEX_FLOW_TOTAL ${id}`)
+      }
       Object.assign(output, { foreign_ex_dealer_net_shares: v[4], foreign_dealer_net_shares: v[7], trust_net_shares: v[13], dealer_net_shares: v[22], total_net_shares: v[23] })
     }
     if (kind === 'flow') {
       output.actual_institutional_net_ntd = null
       const legs = ['foreign_ex_dealer_net_shares', 'foreign_dealer_net_shares', 'trust_net_shares', 'dealer_net_shares'].map((key) => output[key])
-      if (legs.every(Number.isFinite) && legs.reduce((a, b) => a + b, 0) !== output.total_net_shares) throw Error(`FLOW_TOTAL ${id}`)
+      if (legs.every(Number.isFinite) && legs.reduce((a, b) => a + b, 0) !== output.total_net_shares) {
+        if (Array.isArray(gaps)) {
+          flowMismatchCount += 1
+          if (flowMismatchCount > maxFlowMismatchesPerDay) {
+            throw Error(`FLOW_TOTAL_SYSTEMIC_MISMATCH ${market.toUpperCase()} ${date} count=${flowMismatchCount}`)
+          }
+          gaps.push({ date, stock_id: id, market, kind: 'flow', reason: 'FLOW_TOTAL_MISMATCH' })
+          continue
+        }
+        throw Error(`FLOW_TOTAL ${id}`)
+      }
     }
     rows[id] = output
   }
@@ -209,17 +236,30 @@ export function buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate, 
       if (kind === 'flow' && statuses.twse === 'CLOSED' && statuses.tpex === 'CLOSED') continue
       const cachePath = `.cache/official/${prefix}${date.replaceAll('-', '')}.json`
       if (!fs.existsSync(path.join(root, cachePath))) { gaps.push({ date, market, kind, reason: 'OFFICIAL_INPUT_NOT_COLLECTED_OR_NON_SESSION' }); continue }
-      const cache = readPinned(root, cachePath)
-      const sha = hash(JSON.stringify(canonical(cache.json)))
-      const raw = readPinned(root, `data/raw/${sha}.json`)
-      if (raw.receipt.sha256 !== sha) throw Error('RESEARCH_RAW_SHA_MISMATCH')
-      receipts.set(raw.receipt.path, raw.receipt)
-      if (kind === 'price') {
-        statuses[market] = (market === 'twse' ? parseTwseDay : parseTpexDay)(raw.json, date).status
-        if (statuses[market] === 'CLOSED') continue
+      try {
+        const cache = readPinned(root, cachePath)
+        const sha = hash(JSON.stringify(canonical(cache.json)))
+        const rawPath = `data/raw/${sha}.json`
+        if (!fs.existsSync(path.join(root, rawPath))) {
+          gaps.push({ date, market, kind, reason: 'OFFICIAL_RAW_MISSING' })
+          continue
+        }
+        const raw = readPinned(root, rawPath)
+        if (raw.receipt.sha256 !== sha) throw Error('RESEARCH_RAW_SHA_MISMATCH')
+        receipts.set(raw.receipt.path, raw.receipt)
+        if (kind === 'price') {
+          statuses[market] = (market === 'twse' ? parseTwseDay : parseTpexDay)(raw.json, date).status
+          if (statuses[market] === 'CLOSED') continue
+        }
+        parsed[`${market}_${kind}`] = parseResearchMarketDay(raw.json, { market, kind, date, stockIds: orderedIds, gaps })
+        refs[`${market}_${kind}`] = raw.receipt.path
+      } catch (error) {
+        const msg = String(error?.message ?? '')
+        if (/^(?:UNSAFE_RESEARCH_PATH|RESEARCH_SYMLINK|RESEARCH_RAW_SHA_MISMATCH|FLOW_TOTAL_SYSTEMIC_MISMATCH|TPEX_FLOW_HEADER_DRIFT)/u.test(msg)) {
+          throw error
+        }
+        gaps.push({ date, market, kind, reason: msg })
       }
-      parsed[`${market}_${kind}`] = parseResearchMarketDay(raw.json, { market, kind, date, stockIds: orderedIds })
-      refs[`${market}_${kind}`] = raw.receipt.path
     }
     if (statuses.twse && statuses.tpex && statuses.twse !== statuses.tpex) throw Error(`RESEARCH_CALENDAR_DIVERGENCE ${date}`)
     if (statuses.twse === 'CLOSED' && statuses.tpex === 'CLOSED') { closedDates.push(date); continue }

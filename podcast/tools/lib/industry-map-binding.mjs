@@ -69,7 +69,13 @@ export function resolveIndustryMapBinding({ podcastDir, contract, consume = fals
         if (typeof candidatePath !== 'string' || !candidatePath.startsWith(`${directory}/${episode}-freeze-`)) fail('RECEIPT_PATH')
         const bytes = read(root, candidatePath)
         if (!bytes) fail('RECEIPT_MISSING')
-        const candidate = JSON.parse(bytes)
+        let candidate
+        try {
+          candidate = JSON.parse(bytes)
+        } catch (error) {
+          if (marker) throw error
+          continue
+        }
         if (candidate.schema === 'imap.consumer-receipt/v1' && candidate.episode === episode && candidate.mode === 'freeze'
           && candidate.expectedMarketTradeDate === date && candidate.marketTradeDate === date
           && candidate.plan?.report === 'ready' && candidate.plan?.action === 'freeze-new'

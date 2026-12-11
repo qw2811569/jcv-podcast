@@ -36,7 +36,14 @@ function documentIndex(root, inputs) {
   // decides whether the author may open it.
   const allowed = new Map(inputs.filter(input => input.path !== manifestInput.path && input.consumable !== false).map(input => [input.path, input.role]))
   const counts = new Map()
+  const skippedDocuments = []
+  const validDocuments = []
   for (const doc of manifest.documents) {
+    if (!doc || typeof doc !== 'object') {
+      skippedDocuments.push({ reason: 'NON_OBJECT_DOCUMENT_ENTRY' })
+      continue
+    }
+    validDocuments.push(doc)
     if (doc.pdf_path && allowed.has(doc.pdf_path)) counts.set(doc.pdf_path, (counts.get(doc.pdf_path) ?? 0) + 1)
   }
   return {
@@ -46,9 +53,9 @@ function documentIndex(root, inputs) {
     retrieved_at: manifest.retrieved_at ?? null,
     complete: typeof manifest.complete === 'boolean' ? manifest.complete : null,
     retro_collected: typeof manifest.retro_collected === 'boolean' ? manifest.retro_collected : null,
-    gaps: Array.isArray(manifest.gaps) ? manifest.gaps : [],
+    gaps: [...(Array.isArray(manifest.gaps) ? manifest.gaps : []), ...skippedDocuments],
     selection_context: manifest.selection_context ?? null,
-    documents: manifest.documents.map(doc => {
+    documents: validDocuments.map(doc => {
       const readable = typeof doc.pdf_path === 'string' && allowed.has(doc.pdf_path)
       return {
         stock_id: doc.stock_id ?? null,
@@ -113,7 +120,8 @@ function sectorBoardIndex(source, input) {
     }
   }
   const observed = source.rows.filter(row =>
-    row.security?.security_type === 'ordinary' && row.measures?.return_status === 'ok'
+    row && typeof row === 'object'
+    && row.security?.security_type === 'ordinary' && row.measures?.return_status === 'ok'
     && Number.isFinite(row.measures?.published_return_pct))
   const ranked = observed.filter(row => row.measures.eligible === true)
     .sort((a, b) => b.measures.published_return_pct - a.measures.published_return_pct)
