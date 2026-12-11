@@ -6,6 +6,7 @@ CRLF pin preservation, healthcheck timeouts, and blackout windows.
 from __future__ import annotations
 
 import argparse
+import builtins
 from datetime import datetime, timedelta, timezone
 import fcntl
 import hashlib
@@ -13,6 +14,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import signal
 import socket
@@ -121,6 +123,45 @@ def _vendored_evaluate_blackout(now_utc: datetime, windows: list[dict], budget_s
     if min_until is not None and min_until <= float(budget_sec):
         return {"allowed": False, "in_blackout": False, "seconds_until_blackout": int(min_until), "window_reason": f"即將進入禁止窗（{upcoming_reason}，剩餘 {int(min_until)}s <= budget {budget_sec}s）"}
     return {"allowed": True, "in_blackout": False, "seconds_until_blackout": int(min_until) if min_until is not None else None, "window_reason": None}
+
+
+def _strip_dot_slash(text: str) -> str:
+    out = str(text)
+    while out.startswith("./"):
+        out = out[2:]
+    return out
+
+
+def _glob_to_regex(pattern: str) -> re.Pattern:
+    pat = _strip_dot_slash(pattern)
+    if pat.endswith("/"):
+        return re.compile("^" + re.escape(pat.rstrip("/")) + "(?:/.*)?$")
+    parts: list[str] = ["^"]
+    i = 0
+    n = len(pat)
+    while i < n:
+        if pat.startswith("**/", i):
+            parts.append("(?:.*/)?")
+            i += 3
+        elif pat.startswith("**", i):
+            parts.append(".*")
+            i += 2
+        elif pat[i] == "*":
+            parts.append("[^/]*")
+            i += 1
+        elif pat[i] == "?":
+            parts.append("[^/]")
+            i += 1
+        else:
+            parts.append(re.escape(pat[i]))
+            i += 1
+    parts.append("$")
+    return re.compile("".join(parts))
+
+
+def _vendored_match_path_pattern(rel_path: str, pattern: str) -> bool:
+    clean = _strip_dot_slash(rel_path)
+    return _glob_to_regex(pattern).fullmatch(clean) is not None
 
 
 FIXTURE_TICK_OK_TEMPLATE = """#!/usr/bin/env python3
@@ -323,8 +364,27 @@ class PodcastCdTest(unittest.TestCase):
         self.assertEqual(contract["repo"], "qw2811569/jcv-podcast")
         self.assertEqual(contract["release_branch"], "release/p3-drive-flow-v3")
         self.assertEqual(contract["required_checks"], ["fast", "app-python313"])
-        for gate in ("deploy/cd.json", "deploy/vm-runtime-manifest.json", ".host-runtime/**", "deploy/cd/**", "podcast/tools/vendor/**", "package.json", "package-lock.json"):
+        for gate in (
+            "deploy/cd.json",
+            ".host-runtime/**",
+            "deploy/cd/**",
+            ".github/workflows/**",
+            "**/*.plist",
+            "package.json",
+            "package-lock.json",
+            "deploy/runtime-external-inputs.json",
+            "deploy/drive-candidate-runtime.production.json",
+            "deploy/systemd-user/**",
+            "deploy/systemd-user-formal/**",
+        ):
             self.assertIn(gate, contract["manual_gate_paths"])
+        for auto_path in (
+            "deploy/vm-runtime-manifest.json",
+            "podcast/tools/cowork-brief.schema.json",
+            "**/*.schema.json",
+            "podcast/tools/vendor/**",
+        ):
+            self.assertNotIn(auto_path, contract["manual_gate_paths"])
 
         comp = contract["components"][0]
         self.assertTrue(comp["maintenance_marker"])
@@ -842,6 +902,366 @@ class PodcastCdTest(unittest.TestCase):
             self.assertEqual(to_proc.returncode, 1)
             err_json = json.loads(to_proc.stderr.strip())
             self.assertEqual((err_json["ok"], err_json["code"]), (False, "LANE_VERIFY_TIMEOUT"))
+
+    def test_cd_puller_gates_windows_and_no_real_telegram(self) -> None:
+        """2026-12-11 rules: product code + manifest auto-deploys outside blackout; gates catch .plist/.host-runtime/package-lock/deploy/cd; no real Telegram or ~/.config/jcv reads."""
+        contract = json.loads(CD_JSON.read_text(encoding="utf-8"))
+        gates = list(contract["manual_gate_paths"])
+
+        # Offline gate matcher parity check (runs on CI too)
+        for non_gate in (
+            "podcast/tools/run-drive-receive-tick.py",
+            "deploy/vm-runtime-manifest.json",
+            "podcast/tools/cowork-brief.schema.json",
+            "podcast/tools/vendor/cowork-brief-validator.mjs",
+        ):
+            self.assertFalse(any(_vendored_match_path_pattern(non_gate, pat) for pat in gates), non_gate)
+        for gated in (
+            "deploy/launchd/local.jcv.podcast.new.plist",
+            "local.jcv.podcast.root.plist",
+            ".host-runtime/bin/jcv-podcast-lane.sh",
+            "package-lock.json",
+            "deploy/cd/release.py",
+        ):
+            self.assertTrue(any(_vendored_match_path_pattern(gated, pat) for pat in gates), gated)
+
+        if not JCV_OPS_PULLER.is_file():
+            return
+
+        puller_spec = importlib.util.spec_from_file_location("cd_puller_live_e2e", JCV_OPS_PULLER)
+        cd_puller = importlib.util.module_from_spec(puller_spec)
+        puller_spec.loader.exec_module(cd_puller)
+
+        # Verify vendored matcher parity against live cd_puller.match_path_pattern
+        for sample in (
+            "podcast/tools/run-drive-receive-tick.py",
+            "deploy/vm-runtime-manifest.json",
+            "deploy/launchd/local.jcv.podcast.new.plist",
+            "local.jcv.podcast.root.plist",
+            ".host-runtime/bin/jcv-podcast-lane.sh",
+            "package-lock.json",
+            "deploy/cd/release.py",
+        ):
+            for pat in gates:
+                self.assertEqual(_vendored_match_path_pattern(sample, pat), cd_puller.match_path_pattern(sample, pat))
+
+        tmp_root = REPO_ROOT / ".tmp"
+        tmp_root.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="cd-puller-test-", dir=str(tmp_root)) as tmp:
+            base = Path(tmp)
+            no_tg_env = base / "no-tg.env"
+            self.assertFalse(no_tg_env.exists())
+
+            tg_dispatches: list[tuple[dict, str]] = []
+            tg_sends: list[tuple] = []
+            tg_env_reads: list[str] = []
+            opened_paths: list[str] = []
+
+            jcv_cfg_real = os.path.realpath(os.path.expanduser("~/.config/jcv"))
+            jcv_cfg_exp = os.path.expanduser("~/.config/jcv")
+
+            def _record_open_path(p_obj: object) -> None:
+                if isinstance(p_obj, (str, os.PathLike)):
+                    s = os.fspath(p_obj)
+                    opened_paths.append(s)
+                    real_s = os.path.realpath(os.path.expanduser(s))
+                    if s.startswith(jcv_cfg_exp) or real_s.startswith(jcv_cfg_real) or "portfolio-runtime.env" in s:
+                        raise AssertionError(f"forbidden config access during test: {s}")
+
+            orig_dispatch = cd_puller.dispatch_telegram
+            orig_send = cd_puller.send_telegram
+            orig_read_env = cd_puller.read_telegram_env
+            orig_fetch_checks = cd_puller.fetch_check_runs
+            orig_builtins_open = builtins.open
+            orig_os_open = os.open
+            orig_path_open = Path.open
+
+            def _fake_dispatch(tg_cfg: dict, text: str) -> tuple[bool, str]:
+                tg_dispatches.append((dict(tg_cfg), text))
+                return True, "stubbed"
+
+            def _forbidden_send(*args, **kwargs) -> dict:
+                tg_sends.append(args)
+                raise AssertionError("send_telegram must never be called in tests")
+
+            def _fake_read_env(env_file: str | Path) -> dict:
+                tg_env_reads.append(str(env_file))
+                return {"status": "missing", "enabled": False, "token": "", "chat_id": "", "missing_keys": ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_ALERT_ENABLED"]}
+
+            def _fake_fetch_checks(api_base: str, repo: str, sha: str, **kwargs) -> dict:
+                return {
+                    "not_modified": False,
+                    "etag": None,
+                    "api_calls": 0,
+                    "check_runs": [
+                        {"id": 1, "name": "fast", "status": "completed", "conclusion": "success"},
+                        {"id": 2, "name": "app-python313", "status": "completed", "conclusion": "success"},
+                    ],
+                }
+
+            def _wrapped_open(file, *args, **kwargs):
+                _record_open_path(file)
+                return orig_builtins_open(file, *args, **kwargs)
+
+            def _wrapped_os_open(path, *args, **kwargs):
+                _record_open_path(path)
+                return orig_os_open(path, *args, **kwargs)
+
+            def _wrapped_path_open(self_path: Path, *args, **kwargs):
+                _record_open_path(self_path)
+                return orig_path_open(self_path, *args, **kwargs)
+
+            def _git(cwd: Path, *args: str) -> str:
+                cp = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, check=False)
+                self.assertEqual(cp.returncode, 0, f"git {' '.join(args)} failed: {cp.stderr}")
+                return cp.stdout.strip()
+
+            cd_puller.dispatch_telegram = _fake_dispatch
+            cd_puller.send_telegram = _forbidden_send
+            cd_puller.read_telegram_env = _fake_read_env
+            cd_puller.fetch_check_runs = _fake_fetch_checks
+            builtins.open = _wrapped_open
+            os.open = _wrapped_os_open
+            Path.open = _wrapped_path_open
+            try:
+                # 1. Bare git repo + working tree for window & manual_gate_paths cases
+                remote_git = base / "remote.git"
+                remote_git.mkdir()
+                _git(remote_git, "init", "--bare", "-b", "release/p3-drive-flow-v3")
+                work = base / "work"
+                work.mkdir()
+                _git(work, "init", "-b", "release/p3-drive-flow-v3")
+                _git(work, "config", "user.email", "cd4-test@example.com")
+                _git(work, "config", "user.name", "CD4 Test")
+
+                gate_rt = base / "gate-rt"
+                gate_rt.mkdir()
+                c_doc = json.loads(CD_JSON.read_text(encoding="utf-8"))
+                c_doc["components"][0]["runtime_root"] = str(gate_rt)
+                c_doc["components"][0]["lock_files"] = [
+                    str(gate_rt / "podcast/.tmp/post-close/producer.lock"),
+                    str(gate_rt / "podcast/data/drive-receive.lock"),
+                ]
+                (work / "deploy").mkdir(parents=True, exist_ok=True)
+                (work / "deploy/cd.json").write_text(json.dumps(c_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                contract_sha = hashlib.sha256((work / "deploy/cd.json").read_bytes()).hexdigest()
+                for rel, body in (
+                    ("podcast/tools/run-drive-receive-tick.py", "#!/usr/bin/env python3\n# v1\n"),
+                    ("deploy/vm-runtime-manifest.json", '{"files":[]}\n'),
+                    (".host-runtime/bin/jcv-podcast-lane.sh", "#!/bin/sh\necho lane\n"),
+                    ("package-lock.json", '{"lockfileVersion":3}\n'),
+                    ("deploy/cd/release.py", "# cd release v1\n"),
+                ):
+                    p = work / rel
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text(body, encoding="utf-8")
+                _git(work, "add", "-A")
+                _git(work, "commit", "-m", "base")
+                _git(work, "remote", "add", "origin", str(remote_git))
+                _git(work, "push", "-u", "origin", "release/p3-drive-flow-v3")
+                sha_base = _git(work, "rev-parse", "HEAD")
+
+                cd_root = base / "cd-root"
+                cd_root.mkdir()
+                reg = {
+                    "schema": cd_puller.vc.REGISTRY_SCHEMA,
+                    "cd_root": str(cd_root),
+                    "allow_local_remotes": True,
+                    "require_ssd_mounted": False,
+                    "telegram": {"env_file": str(no_tg_env)},
+                    "repos": [
+                        {
+                            "repo": "qw2811569/jcv-podcast",
+                            "enabled": True,
+                            "release_branch": "release/p3-drive-flow-v3",
+                            "git_url": str(remote_git),
+                            "approved_contract_sha256": contract_sha,
+                            "allowed_runtime_roots": [str(base)],
+                            "allowed_lock_roots": [str(base)],
+                        }
+                    ],
+                }
+                state_init = {
+                    "schema": "jcv.cd-state/v1",
+                    "repos": {
+                        "qw2811569/jcv-podcast": {
+                            "last_completed_sha": sha_base,
+                            "ci_green_sha": None,
+                            "approved_contract_sha256": contract_sha,
+                            "ci_cache": {},
+                            "blocked_shas": {},
+                            "manual_gate_shas": {},
+                        }
+                    },
+                    "components": {
+                        "podcast-runtime": {
+                            "repo": "qw2811569/jcv-podcast",
+                            "current_sha": sha_base,
+                            "prev_sha": None,
+                            "consecutive_failures": 0,
+                        }
+                    },
+                }
+
+                # Case A: modify only podcast/tools/*.py + reseal deploy/vm-runtime-manifest.json
+                cd_puller.atomic_write_json(cd_root / "state.json", state_init)
+                _git(work, "checkout", "-B", "release/p3-drive-flow-v3", sha_base)
+                (work / "podcast/tools/run-drive-receive-tick.py").write_text("#!/usr/bin/env python3\n# v2\n", encoding="utf-8")
+                (work / "deploy/vm-runtime-manifest.json").write_text('{"files":[{"path":"podcast/tools/run-drive-receive-tick.py"}]}\n', encoding="utf-8")
+                _git(work, "add", "-A")
+                _git(work, "commit", "-m", "update product code and reseal manifest")
+                _git(work, "push", "-f", "origin", "release/p3-drive-flow-v3")
+
+                thu_open = datetime(2026, 12, 17, 10, 15, tzinfo=TAIPEI_TZ).astimezone(timezone.utc)
+                wed_blk = datetime(2026, 12, 16, 16, 0, tzinfo=TAIPEI_TZ).astimezone(timezone.utc)
+                fri_blk = datetime(2026, 12, 18, 16, 0, tzinfo=TAIPEI_TZ).astimezone(timezone.utc)
+
+                res_open = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=180)
+                self.assertEqual(res_open["repos"][0]["status"], "WOULD_DEPLOY", res_open)
+                self.assertEqual(res_open["repos"][0]["prev_sha"], sha_base, res_open)
+                res_wed = cd_puller.run_once(reg, now_utc=wed_blk, dry_run=True, budget_sec=180)
+                self.assertEqual(res_wed["repos"][0]["status"], "WAIT_WINDOW", res_wed)
+                res_fri = cd_puller.run_once(reg, now_utc=fri_blk, dry_run=True, budget_sec=180)
+                self.assertEqual(res_fri["repos"][0]["status"], "WAIT_WINDOW", res_fri)
+
+                # Case B: each gate category hits MANUAL_GATE via real cd_puller
+                for gate_rel in (
+                    "deploy/launchd/local.jcv.podcast.new.plist",
+                    "local.jcv.podcast.root.plist",
+                    ".host-runtime/bin/jcv-podcast-lane.sh",
+                    "package-lock.json",
+                    "deploy/cd/release.py",
+                ):
+                    cd_puller.atomic_write_json(cd_root / "state.json", state_init)
+                    _git(work, "checkout", "-B", "release/p3-drive-flow-v3", sha_base)
+                    gp = work / gate_rel
+                    gp.parent.mkdir(parents=True, exist_ok=True)
+                    gp.write_text(f"# modified {gate_rel}\n", encoding="utf-8")
+                    _git(work, "add", "-A")
+                    _git(work, "commit", "-m", f"touch {gate_rel}")
+                    _git(work, "push", "-f", "origin", "release/p3-drive-flow-v3")
+                    res_gate = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=180)
+                    self.assertEqual(res_gate["repos"][0]["status"], "MANUAL_GATE", f"{gate_rel}: {res_gate}")
+                    self.assertIn(gate_rel, res_gate["repos"][0]["detail"])
+
+                # Case C: dry_run=False on .plist commit asserts stubbed Telegram message content & zero real sends/file reads
+                cd_puller.atomic_write_json(cd_root / "state.json", state_init)
+                _git(work, "checkout", "-B", "release/p3-drive-flow-v3", sha_base)
+                plist_p = work / "deploy/launchd/local.jcv.podcast.new.plist"
+                plist_p.parent.mkdir(parents=True, exist_ok=True)
+                plist_p.write_text("<plist>new-job</plist>\n", encoding="utf-8")
+                _git(work, "add", "-A")
+                _git(work, "commit", "-m", "add plist")
+                _git(work, "push", "-f", "origin", "release/p3-drive-flow-v3")
+                res_gate_live = cd_puller.run_once(reg, now_utc=thu_open, dry_run=False, budget_sec=180)
+                self.assertEqual(res_gate_live["repos"][0]["status"], "MANUAL_GATE", res_gate_live)
+                self.assertTrue(any("[CD 人工閘門]" in msg and "local.jcv.podcast.new.plist" in msg for _, msg in tg_dispatches), tg_dispatches)
+
+                # Case D: dry_run=False isolated auto-rollback drill (v1 -> failing v2 -> ROLLED_BACK to v1)
+                drill_rt = base / "drill-rt"
+                drill_pin, drill_marker = base / "drill-pins.env", base / "drill-state" / ".qop28-maintenance"
+                drill_src = base / "drill-src"
+                drill_remote = base / "drill-remote.git"
+                drill_cd = base / "drill-cd"
+                drill_remote.mkdir()
+                drill_cd.mkdir()
+                _git(drill_remote, "init", "--bare", "-b", "release/p3-drive-flow-v3")
+
+                _setup_runtime_root(drill_rt, drill_pin, drill_marker, use_override=False)
+                _build_source_tree(drill_src, localize_runtime_root=drill_rt)
+                drill_c = json.loads(CD_JSON.read_text(encoding="utf-8"))
+                drill_c["components"][0]["runtime_root"] = str(drill_rt)
+                drill_c["components"][0]["lock_files"] = [
+                    str(drill_rt / "podcast/.tmp/post-close/producer.lock"),
+                    str(drill_rt / "podcast/data/drive-receive.lock"),
+                ]
+                (drill_src / "deploy/cd.json").write_text(json.dumps(drill_c, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                drill_contract_sha = hashlib.sha256((drill_src / "deploy/cd.json").read_bytes()).hexdigest()
+
+                _git(drill_src, "init", "-b", "release/p3-drive-flow-v3")
+                _git(drill_src, "config", "user.email", "cd4-test@example.com")
+                _git(drill_src, "config", "user.name", "CD4 Test")
+                _git(drill_src, "add", "-A")
+                _git(drill_src, "commit", "-m", "v1 baseline")
+                _git(drill_src, "remote", "add", "origin", str(drill_remote))
+                _git(drill_src, "push", "-u", "origin", "release/p3-drive-flow-v3")
+                drill_sha1 = _git(drill_src, "rev-parse", "HEAD")
+
+                _populate_live_root_from_source(drill_src, drill_rt, drill_pin, render_contract=False)
+                self.assertTrue(cd_release.cmd_bootstrap_baseline(drill_src, drill_rt, drill_sha1)["ok"])
+
+                # Update ONLY run-drive-receive-tick.py to fail healthcheck + reseal manifest (no gate hits!)
+                (drill_src / "podcast/tools/run-drive-receive-tick.py").write_text(FIXTURE_TICK_FAIL_PY, encoding="utf-8")
+                os.chmod(str(drill_src / "podcast/tools/run-drive-receive-tick.py"), 0o755)
+                m_doc = json.loads((drill_src / "deploy/vm-runtime-manifest.json").read_text(encoding="utf-8"))
+                for row in m_doc["files"]:
+                    if row["path"] == "podcast/tools/run-drive-receive-tick.py":
+                        row["sha256"] = _sha256_bytes((drill_src / row["path"]).read_bytes())
+                (drill_src / "deploy/vm-runtime-manifest.json").write_text(json.dumps(m_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                _git(drill_src, "add", "podcast/tools/run-drive-receive-tick.py", "deploy/vm-runtime-manifest.json")
+                _git(drill_src, "commit", "-m", "v2 failing tick")
+                _git(drill_src, "push", "origin", "release/p3-drive-flow-v3")
+
+                drill_reg = {
+                    "schema": cd_puller.vc.REGISTRY_SCHEMA,
+                    "cd_root": str(drill_cd),
+                    "allow_local_remotes": True,
+                    "require_ssd_mounted": False,
+                    "telegram": {"env_file": str(no_tg_env)},
+                    "repos": [
+                        {
+                            "repo": "qw2811569/jcv-podcast",
+                            "enabled": True,
+                            "release_branch": "release/p3-drive-flow-v3",
+                            "git_url": str(drill_remote),
+                            "approved_contract_sha256": drill_contract_sha,
+                            "allowed_runtime_roots": [str(base)],
+                            "allowed_lock_roots": [str(base)],
+                        }
+                    ],
+                }
+                cd_puller.atomic_write_json(
+                    drill_cd / "state.json",
+                    {
+                        "schema": "jcv.cd-state/v1",
+                        "repos": {
+                            "qw2811569/jcv-podcast": {
+                                "last_completed_sha": drill_sha1,
+                                "ci_green_sha": None,
+                                "approved_contract_sha256": drill_contract_sha,
+                                "ci_cache": {},
+                                "blocked_shas": {},
+                                "manual_gate_shas": {},
+                            }
+                        },
+                        "components": {
+                            "podcast-runtime": {
+                                "repo": "qw2811569/jcv-podcast",
+                                "current_sha": drill_sha1,
+                                "prev_sha": None,
+                                "consecutive_failures": 0,
+                            }
+                        },
+                    },
+                )
+                res_rb = cd_puller.run_once(drill_reg, now_utc=thu_open, dry_run=False, budget_sec=180)
+                self.assertEqual(res_rb["repos"][0]["status"], "ROLLED_BACK", res_rb)
+                self.assertEqual((drill_rt / "current").resolve(), (drill_rt / "releases" / drill_sha1).resolve())
+                self.assertTrue(any("[CD 回退]" in msg and drill_sha1[:12] in msg for _, msg in tg_dispatches), tg_dispatches)
+
+                # Assert Telegram & ~/.config/jcv isolation
+                self.assertEqual(tg_sends, [])
+                self.assertTrue(len(tg_env_reads) >= 2)
+                self.assertTrue(all(p == str(no_tg_env) for p in tg_env_reads), tg_env_reads)
+                self.assertFalse(any("portfolio-runtime.env" in p or os.path.realpath(os.path.expanduser(p)).startswith(jcv_cfg_real) for p in opened_paths))
+            finally:
+                cd_puller.dispatch_telegram = orig_dispatch
+                cd_puller.send_telegram = orig_send
+                cd_puller.read_telegram_env = orig_read_env
+                cd_puller.fetch_check_runs = orig_fetch_checks
+                builtins.open = orig_builtins_open
+                os.open = orig_os_open
+                Path.open = orig_path_open
 
 
 if __name__ == "__main__":

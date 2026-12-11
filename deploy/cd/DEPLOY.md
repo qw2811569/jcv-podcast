@@ -6,16 +6,25 @@
 
 ## 一、前置條件（缺一不可）
 
-1. **`JP-33`（`c4f650a3`）與 `JP-34`（`dfa5e9a4`）已合併至 `release/p3-drive-flow-v3`，尚須換上正式機**：
-   - 現行漂移盤點見 [DRIFT-AUDIT-20261210.md](DRIFT-AUDIT-20261210.md)。`JP-33`（`c4f650a3`）已於 `release/p3-drive-flow-v3` 吸收 EP78／12-10 overlay 差異，`JP-34`（`dfa5e9a4`）亦已於 `release/p3-drive-flow-v3` 完成 Mac-mini 主機識別與路徑本機化並重封 `deploy/vm-runtime-manifest.json`；仍須先將該合併後基準換上正式機，使 `/Volumes/JCV-Projects/runtime/jcv-podcast` 現行實檔與目標基準 `BASE_SHA` 一致（包含 `run-drive-receive-tick.py` 等本機化與 `PODCAST_VM_MANIFEST_SHA256` pin，否則 `healthcheck` 內的 `drive-receive --verify-only` 與漂移檢查會拒絕）。
+1. **`JP-33`（`c4f650a3`）與 `JP-34`（`dfa5e9a4`）已合併至 `release/p3-drive-flow-v3`，尚須完成 12/14 整版換版與驗證**：
+   - 現行漂移盤點見 [DRIFT-AUDIT-20261210.md](DRIFT-AUDIT-20261210.md)。`JP-33`（`c4f650a3`）已於 `release/p3-drive-flow-v3` 吸收 EP78／12-10 overlay 差異，`JP-34`（`dfa5e9a4`）亦已於 `release/p3-drive-flow-v3` 完成 Mac-mini 主機識別與路徑本機化並重封 `deploy/vm-runtime-manifest.json`。
+   - **12/14 整版換版完成前，CD-4 PR 不得合併，亦不得提前開啟 CD**：須先依本人裁示將正式機 `/Volumes/JCV-Projects/runtime/jcv-podcast` 整版換為 `release/p3-drive-flow-v3` 的 `dfa5e9a4` 並完成驗證，待主控通知後才可合併 CD-4，並使正式根與目標基準 `BASE_SHA` 一致（包含 `run-drive-receive-tick.py` 等本機化與 `PODCAST_VM_MANIFEST_SHA256` pin，否則 `healthcheck` 內的 `drive-receive --verify-only` 與漂移檢查會拒絕）。
 2. **`jcv-ops` registry 設定同步（由 t8 開啟 registry）**：
    - 依 HA 12/9 23:0x 裁示 A，`qw2811569/jcv-podcast` 的 `release_branch` 設為 **`release/p3-drive-flow-v3`**。
    - `approved_contract_sha256` 填入 `deploy/cd.json` 的 SHA-256。
-   - **人工關卡說明**：第一階段維持 `deploy/vm-runtime-manifest.json` 與 `package-lock.json` 在 `manual_gate_paths`。這代表**任何列管程式碼或相依鎖定檔改動都需要人工放行**（等於 CD 負責預備與一鍵切換）；開 registry 後是否放寬由 HA 決定。
    - **`required_checks` 與純文件 commit 行為**：`deploy/cd.json` 要求 `fast` 與 `app-python313` 皆為 `success`；`cd_puller.py` 的 `evaluate_required_checks` 將 `skipped` 視為未通過（`FAILED`），因此不會把先前紅燈的程式 commit 帶上線。副作用：若 `release/p3-drive-flow-v3` 最新 commit 只改文件（`app-python313` 被 skip），CD 會安全暫停在未部署狀態，直到下一個程式 commit 通過兩項檢查。
    - 先保持 `enabled: false`，直到完成下方首次登記並通過 `--dry-run` 再開啟。
-3. **契約與離線驗證**：
+3. **人工關卡與放行權責說明（依 2026-12-11 本人與 HA 裁示）**：
+   - **「CD 不用問」自動換版範圍**：CD 開通並完成自動還原演練後，凡已合併至 `release/p3-drive-flow-v3` 且同一 head CI 全綠的一般產品程式改動（包含隨程式更新重封的 `deploy/vm-runtime-manifest.json`、`**/*.schema.json`、`podcast/tools/vendor/**`），在非禁止窗由 CD 自動換上正式機，不再逐次問人；週三／週五 `15:00–19:30` 等 `blackout_windows` 一律不換。
+   - **保留於 `manual_gate_paths` 的受控路徑**：CD 自身（`deploy/cd.json`、`deploy/cd/**`）、CI（`.github/workflows/**`）、相依套件（`package.json`、`package-lock.json`）、排程與主機入口（`**/*.plist`、`.host-runtime/**`、`deploy/systemd-user*/**`）及其他部署控制檔（`deploy/runtime-external-inputs.json`、`deploy/drive-candidate-runtime.production.json`、`deploy/check-runtime-closure.py`、`deploy/install-*.py`、`deploy/prepare-*.py`、`deploy/prod-controller/**`、`deploy/legacy-exclusion/**`）。
+   - **HA 放行分級（誰放行、何時問本人）**：
+     - **必須先問本人**：新增常駐排程（含新增 `*.plist`）、需要 `sudo`、改權限、碰憑證。
+     - **由 HA 直接放行（不問本人）**：其餘命中關卡的改動（CD 本身、CI 設定、相依套件、既有排程與主機入口），由 HA 依 Opus 審查報告與 PR 內文「改檔摘要」核定放行。
+     - **PR 改檔摘要與套件揭露義務**：凡動到關卡檔或合併後可進 CD 的 PR，內文須附「改檔摘要」（動到哪些關卡檔、為什麼、怎麼退回）；若新增相依套件，PR 須寫明來源與鎖定版本。
+     - **路徑比對盲區規定**：`manual_gate_paths` 僅能比對檔案路徑，看不出「改權限」或「碰憑證」的內容改動；凡 PR 涉及這兩類修改，必須在 PR 改檔摘要顯式標註，並於合併前先問本人，以免合併後由 CD 直接帶上正式機。
+4. **契約與離線驗證，以及啟用前自動還原演練**：
    - `/usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/validate_contract.py /Volumes/JCV-Projects/app/jcv-podcast/deploy/cd.json --json` 回傳 `"ok": true`。
+   - **自動還原演練前置門**：正式將 `jcv-ops` registry 設為 `enabled: true` 之前，必須先在隔離暫存環境完成至少一次 `cd_puller` 自動還原演練（觸發 `healthcheck` 失敗 → 自動執行 `rollback` 回前一版並通過 `rollback_healthcheck`）且留下收據。
 
 ---
 
@@ -56,7 +65,7 @@
 
 ## 四、首次啟用步驟（由 HA 於週四白天執行）
 
-> 在 `JP-33`（`c4f650a3`）、`JP-34`（剩餘 Mac-mini 本機化與落後檔對齊）與 `CD-4` 均已合併至 `release/p3-drive-flow-v3` 且換上正式機、正式根已對應 `BASE_SHA` 後執行；不搬任何資料、不改 plist。
+> 在 `JP-33`（`c4f650a3`）、`JP-34`（`dfa5e9a4`）完成 12/14 正式機整版換版與驗證，且 `CD-4` 隨後已合併至 `release/p3-drive-flow-v3` 並換上正式根、正式根已對應 `BASE_SHA` 後執行；不搬任何資料、不改 plist。
 
 ### 1. 先放維護標記，再確認排程停妥並備份
 
@@ -136,6 +145,7 @@ grep -q '"manual-operator"' "$MNT" && rm -f "$MNT"
 1. 等待 `local.jcv.podcast.release`（300 秒）與 `local.jcv.podcast.drive-receive`（300 秒）各完成一次自然輪，確認 `~/Library/Logs/jcv-podcast/release.log` 與 `drive-receive.log` 皆為 `rc=0` 且無 `VM_RUNTIME_MANIFEST_*`／`VM_RUNTIME_CONFIG_*`。
 2. 確認 `/Volumes/JCV-Projects/runtime/jcv-podcast` 目錄 inode 仍為原值、`.git/` 完好，週三／週五 `jcv-podcast-drive-feed` 無 `FORMAL_MAC_*` 錯誤。
 3. 待 t8 在 `jcv-ops` `_cd/registry.json` 設 `release_branch = "release/p3-drive-flow-v3"` 並寫入初始 `state.json`（`last_completed_sha = BASE_SHA`、`components["podcast-runtime"].current_sha = BASE_SHA`）後，跑 `cd_puller.py run --dry-run` 確認無新提交時回報 `NO_CHANGE`（或有新提交時非禁止窗回報 `WOULD_DEPLOY`、禁止窗內回報 `WAIT_WINDOW`）。
+4. 確認已完成隔離環境的自動還原演練（`healthcheck` 失敗 → 自動 `rollback` 至前版並通過 `rollback_healthcheck`）且留存收據後，才可將 `enabled` 設為 `true`。
 
 ---
 

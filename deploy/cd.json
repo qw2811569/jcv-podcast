@@ -45,7 +45,6 @@
   ],
   "manual_gate_paths": [
     "deploy/cd.json",
-    "deploy/vm-runtime-manifest.json",
     "deploy/runtime-external-inputs.json",
     "deploy/drive-candidate-runtime.production.json",
     "deploy/check-runtime-closure.py",
@@ -58,9 +57,7 @@
     "deploy/legacy-exclusion/**",
     ".host-runtime/**",
     ".github/workflows/**",
-    "podcast/tools/cowork-brief.schema.json",
-    "**/*.schema.json",
-    "podcast/tools/vendor/**",
+    "**/*.plist",
     "package.json",
     "package-lock.json"
   ],
