@@ -42,17 +42,48 @@ class Repoint(unittest.TestCase):
         self.assertEqual(self.f.read_text(), SH); self.assertEqual(self.f.stat().st_mode & 0o777, 0o755)
 
     def test_unknown_form_stops(self):
-        for line in ('ssh mac-mini "cd app/jcv-podcast/podcast"\n', 'P=$R/app/jcv-podcast\n', 'P=$HOME/"app/jcv-podcast"\n'):
+        for line in ('ssh mac-mini "cd app/jcv-podcast/podcast"\n', 'P=$R/app/jcv-podcast\n', 'P=$HOME/"app/jcv-podcast"\n',
+                     'BASE=~/app\nP=$BASE/jcv-podcast\n', 'cd ~/app && cd jcv-podcast\n', 'P=~/app/"jcv-podcast"\n',
+                     'BASE=$HOME/app\n', 'ssh mac-mini "cd \\$HOME/app"\n', 'P=$HOME"/app"\n', 'P="$HOME"/app\n',
+                     "P=Path.home()/'app'/'jcv-podcast'\n", "P=Path.home() / 'app'\n", '~/app/jcv-podcast-lane.sh release\n'):
             self.f.write_text(SH + line)
             self.assertEqual(self.run_('apply')[0], 1, line); self.assertEqual(self.f.read_text(), SH + line)
 
     def test_known_and_unknown_on_one_line_stops(self):
         self.f.write_text('a=~/app/jcv-podcast; b=app/jcv-podcast\n'); self.assertEqual(self.run_('apply')[0], 1)
 
-    def test_similar_names_untouched(self):
-        self.f.write_text('a=~/app/jcv-podcast-lane.sh\nb=~/app/jcv-podcast/podcast\n')
+    def test_unrelated_names_allowed(self):
+        line = 'Q=/Volumes/JCV-Projects/tools/prod-requests/jcv-podcast-transcript/x\nA=~/apple\n'
+        self.f.write_text(SH + line)
+        self.assertEqual(self.run_('apply')[0], 0); self.assertTrue(self.f.read_text().endswith(line))
+
+    def test_check_shows_context_and_masks_long_tokens(self):
+        self.f.write_text('ssh mac-mini "K=' + 'a1' * 20 + ' cd ~/app/jcv-podcast/podcast"\n')
+        code, out = self.run_('check'); self.assertEqual(code, 0)
+        self.assertIn('ssh mac-mini', out); self.assertIn(NEW + '/podcast', out); self.assertNotIn('a1' * 20, out)
+
+    def test_backup_failure_leaves_no_trace(self):
+        real = r.replace
+        def boom(path, data, mode):
+            if path.name == 'receipt.json': raise OSError('disk full')
+            return real(path, data, mode)
+        with mock.patch.object(r, 'replace', side_effect=boom):
+            self.assertEqual(self.run_('apply')[0], 1)
+        self.assertEqual(self.f.read_text(), SH); self.assertEqual(len(list(self.d.iterdir())), 2)
         self.assertEqual(self.run_('apply')[0], 0)
-        self.assertEqual(self.f.read_text(), f'a=~/app/jcv-podcast-lane.sh\nb={NEW}/podcast\n')
+
+    def test_failed_restore_is_loud(self):
+        with mock.patch.object(r, 'syntax', side_effect=RuntimeError('x')), \
+                mock.patch.object(r, 'restore', side_effect=OSError('y')):
+            code, out = self.run_('apply')
+        self.assertEqual(code, 3); self.assertIn('RESTORE_FAILED', out); self.assertNotIn('STOP', out)
+
+    def test_manual_rollback_write_failure_is_loud(self):
+        self.run_('apply')
+        with mock.patch.object(r, 'replace', side_effect=OSError('disk full')):
+            code, out = self.run_('rollback')
+        self.assertEqual(code, 3); self.assertIn('RESTORE_FAILED', out)
+        self.assertEqual(self.run_('rollback')[0], 0); self.assertEqual(self.f.read_text(), SH)
 
     def test_nothing_to_change_stops(self):
         self.f.write_text('echo ok\n'); self.assertEqual(self.run_('apply')[0], 1)
@@ -68,9 +99,14 @@ class Repoint(unittest.TestCase):
 
 
 class Idle(unittest.TestCase):
-    def test_running_job_stops(self):
-        done = mock.Mock(returncode=0, stdout='\tstate = running\n')
-        with mock.patch.object(r.subprocess, 'run', return_value=done), self.assertRaises(r.Stop): r.idle()
+    def check(self, code, text, **kw):
+        with mock.patch.object(r.subprocess, 'run', return_value=mock.Mock(returncode=code, stdout=text)): r.idle(**kw)
+
+    def test_states(self):
+        for code, text in ((0, '\tstate = running\n'), (113, ''), (0, 'garbage\n')):
+            with self.assertRaises(r.Stop): self.check(code, text)
+        self.check(0, '\tstate = not running\n'); self.check(113, '', unloaded_ok=True)
+        with self.assertRaises(r.Stop): self.check(0, '\tstate = running\n', unloaded_ok=True)
 
 
 if __name__ == '__main__':

@@ -9,13 +9,23 @@ MacBook 的 `local.jcv.auto-transcript`（每 30 分鐘）跑 `~/jcv-jobs/transc
 它不進正式機 release，合不合併都不影響 12/14 換版；12/14 裝完前先不合併。
 
 ## 操作（MacBook，19:30 後、EP80 上架前）
-    D=/Volumes/JCV-Projects/tools/prod-requests/jcv-podcast-transcript-writer-ssd-20261211
-    python3 -I $D/repoint.py check      # 只看會改哪幾行
-    python3 -I $D/repoint.py apply      # 備份、改檔、語法檢查；失敗自動還原
-    python3 -I $D/repoint.py rollback   # 退回原檔
-    ssh mac-mini 'test -d /Volumes/JCV-Projects/runtime/jcv-podcast/podcast && echo ROOT_OK'
+1. 先確認 ssh 過去看得到、也可寫 SSD 正式根（不寫任何檔）：
+
+       ssh mac-mini 'R=/Volumes/JCV-Projects/runtime/jcv-podcast/podcast; test -d $R && test -w $R && test -f $R/tools/build-transcript.mjs && echo ROOT_OK'
+
+   `test -w` 看不出 macOS 隱私權限擋寫；但同一條 ssh 已經在寫同一顆 SSD 的 `tools/prod-requests/out/`，所以風險低。
+2. `D=/Volumes/JCV-Projects/tools/prod-requests/jcv-podcast-transcript-writer-ssd-20261211; python3 -I $D/repoint.py check`
+   逐行看「改前／改後」。**每一行都必須是在 mac-mini 上執行的路徑**（在 ssh 指令或 ssh 的 heredoc 裡）。若是 MacBook 本機要用的路徑，停下回報，不要 apply。
+3. `python3 -I $D/repoint.py apply`：備份、改檔、語法檢查。
+4. 要退回：`python3 -I $D/repoint.py rollback`。
+
 MacBook 沒掛 `/Volumes/JCV-Projects` 時，先把 `repoint.py` 複製過去並核對 SHA-256。
-印出 `STOP` 就是什麼都沒改。看不懂的路徑寫法會停下，不猜。
+
+| 印出 | 意思 |
+| --- | --- |
+| `APPLIED` | 已改好 |
+| `STOP` | 沒改，或已還原成原檔 |
+| `RESTORE_FAILED`（結束碼 3） | 檔案可能只改一半：先停排程，再用訊息裡的備份人工還原 |
 
 ## 驗收
 EP80 上架後，SSD 正式根的 `podcast/ep80/transcript-receipt.json` 存在，且 `~/app/jcv-podcast/podcast/ep80` 不存在。

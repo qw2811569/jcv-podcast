@@ -2,7 +2,7 @@
 """在 MacBook 執行：把逐字稿排程的目的地從 mac-mini 內碟舊樹改成 SSD 正式根。
 用法：python3 -I repoint.py check|apply|rollback [--dir ~/jcv-jobs/transcripts]
 只改 --dir 第一層 *.sh／*.py 裡的舊路徑。看不懂的寫法一律停下、什麼都不寫；寫到一半失敗會還原。"""
-import argparse, hashlib, json, os, re, subprocess, sys
+import argparse, hashlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 NEW = '/Volumes/JCV-Projects/runtime/jcv-podcast'
@@ -11,11 +11,18 @@ LABEL = 'local.jcv.auto-transcript'
 TAIL = r'app/jcv-podcast(?![\w.-])'
 # ~、$HOME、${HOME}（含 ssh 指令裡跳脫過的 \$HOME）、/Users/<名稱>。開發庫 /Volumes/…/app/jcv-podcast 不會命中。
 OLD = re.compile(r'(?<![\w./~}-])(?:~|\\*\$HOME|\\*\$\{HOME\}|/Users/[A-Za-z0-9._-]+)/' + TAIL)
-DEV = '/Volumes/JCV-Projects/app/jcv-podcast'
+# 換完後，除了這三種，任何 jcv-podcast 或家目錄下的 app 都算看不懂（拆開寫的路徑會漏改）。
+ALLOWED = re.compile('|'.join((re.escape(NEW) + r'(?![\w.-])', r'/Volumes/JCV-Projects/app/jcv-podcast(?![\w.-])',
+                               r'/prod-requests/jcv-podcast[\w.-]*')))
+SUSPECT = re.compile(r'''jcv-podcast|(?:~|HOME\}?|/Users/[A-Za-z0-9._-]+|home\(\))["']?\s*/\s*["']?app(?![\w.-])''')
 sha = lambda data: hashlib.sha256(data).hexdigest()
 
 
 class Stop(Exception):
+    pass
+
+
+class RestoreFailed(Exception):
     pass
 
 
@@ -27,10 +34,15 @@ def replace(path, data, mode):
     os.chmod(tmp, mode); os.replace(tmp, path)
 
 
-def idle():
+def idle(unloaded_ok=False):
     run = subprocess.run(['launchctl', 'print', f'gui/{os.getuid()}/{LABEL}'], capture_output=True, text=True)
-    if run.returncode == 0 and re.search(r'^\s*state = running', run.stdout, re.M):
-        raise Stop(f'排程執行中 {LABEL}，等它跑完再來')
+    if run.returncode:
+        if unloaded_ok:
+            return
+        raise Stop(f'查不到排程 {LABEL}；確定已卸載才加 --job-unloaded')
+    state = re.search(r'^\s*state = (.+?)\s*$', run.stdout, re.M)
+    if not state or state[1] != 'not running':
+        raise Stop(f'排程 {LABEL} 執行中或狀態不明，等它跑完再來')
 
 
 def plan(folder):
@@ -40,7 +52,7 @@ def plan(folder):
             raise Stop(f'不是一般檔案 {path.name}')
         before = path.read_bytes(); text = before.decode('utf-8')
         after = OLD.sub(lambda _: NEW, text)
-        left = [n for n, line in enumerate(after.splitlines(), 1) if re.search(TAIL, line.replace(DEV, ''))]
+        left = [n for n, line in enumerate(after.splitlines(), 1) if SUSPECT.search(ALLOWED.sub('', line))]
         if left:
             raise Stop(f'{path.name} 第 {left} 行有看不懂的舊路徑寫法，請人工看')
         if after != text:
@@ -58,11 +70,12 @@ def syntax(path):
 
 
 def show(changes):
+    mask = lambda line: re.sub(r'[A-Za-z0-9_+=-]{24,}', '<遮蔽>', line.strip())[:300]
     for path, before, after, _ in changes:
         print(f'{path.name} {sha(before)[:12]} -> {sha(after)[:12]}')
         for n, (a, b) in enumerate(zip(before.decode().splitlines(), after.decode().splitlines()), 1):
             if a != b:
-                print(f'  第 {n} 行：{len(OLD.findall(a))} 處改成 {NEW}')
+                print(f'  第 {n} 行\n    改前 {mask(a)}\n    改後 {mask(b)}')
 
 
 def restore(folder):
@@ -72,31 +85,39 @@ def restore(folder):
             raise Stop(f'備份 SHA 不符 {row["name"]}')
         if sha((folder / row['name']).read_bytes()) not in (row['before'], row['after']):
             raise Stop(f'{row["name"]} 改完後又被改過，不覆寫')
-    for row in rows:
-        (folder / (row['name'] + '.tmp-repoint')).unlink(missing_ok=True)
-        replace(folder / row['name'], (store / row['name']).read_bytes(), row['mode'])
-    store.rename(folder / f'{BACKUP}.rolled-back-{os.getpid()}')
+    try:
+        for row in rows:
+            (folder / (row['name'] + '.tmp-repoint')).unlink(missing_ok=True)
+            replace(folder / row['name'], (store / row['name']).read_bytes(), row['mode'])
+        store.rename(folder / f'{BACKUP}.rolled-back-{os.getpid()}')
+    except OSError as error:
+        raise RestoreFailed(f'{error}。備份在 {store}') from error
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('action', choices=['check', 'apply', 'rollback'])
+    parser.add_argument('--job-unloaded', action='store_true', help='排程已卸載時才用')
     parser.add_argument('--dir', type=Path, default=Path.home() / 'jcv-jobs/transcripts')
     args = parser.parse_args(argv); folder = args.dir.expanduser()
     try:
         if args.action == 'rollback':
-            idle(); restore(folder); print('ROLLED_BACK'); return 0
+            idle(args.job_unloaded); restore(folder); print('ROLLED_BACK'); return 0
         changes = plan(folder); show(changes)
         if args.action == 'check':
             print('CHECK_OK 尚未寫入'); return 0
-        idle(); store = folder / BACKUP
+        idle(args.job_unloaded); store = folder / BACKUP; draft = folder / (BACKUP + '.draft')
         if store.exists():
             raise Stop(f'備份已存在 {store}，不覆寫')
-        store.mkdir(mode=0o700)
-        for path, before, _, mode in changes:
-            replace(store / path.name, before, mode)
-        replace(store / 'receipt.json', json.dumps([{'name': p.name, 'before': sha(b), 'after': sha(a), 'mode': m}
-                                                    for p, b, a, m in changes]).encode(), 0o600)
+        draft.mkdir(mode=0o700)
+        try:
+            for path, before, _, mode in changes:
+                replace(draft / path.name, before, mode)
+            replace(draft / 'receipt.json', json.dumps([{'name': p.name, 'before': sha(b), 'after': sha(a), 'mode': m}
+                                                        for p, b, a, m in changes]).encode(), 0o600)
+            draft.rename(store)
+        except BaseException:
+            shutil.rmtree(draft); raise
         try:
             for path, _, after, mode in changes:
                 replace(path, after, mode)
@@ -105,8 +126,14 @@ def main(argv=None):
                     raise RuntimeError(f'讀回不符 {path.name}')
                 syntax(path)
         except BaseException as error:
-            restore(folder); raise Stop(f'寫入失敗，已還原：{error}')
+            try:
+                restore(folder)
+            except BaseException as failed:
+                raise RestoreFailed(f'{error}；還原也失敗：{failed}。備份在 {store}') from failed
+            raise Stop(f'寫入失敗，已還原：{error}')
         print(f'APPLIED 備份 {store}'); return 0
+    except RestoreFailed as error:
+        print(f'RESTORE_FAILED 檔案可能只改一半，先停排程再人工處理：{error}', file=sys.stderr); return 3
     except (Stop, OSError, ValueError) as error:
         print(f'STOP {error}', file=sys.stderr); return 1
 
