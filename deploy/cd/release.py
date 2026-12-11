@@ -40,6 +40,7 @@ import time
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 MANIFEST_PIN_BYTES_RE = re.compile(rb"^([ \t]*(?:export[ \t]+)?PODCAST_VM_MANIFEST_SHA256=)([^\r\n]*)$")
+CONFIG_PIN_BYTES_RE = re.compile(rb"^([ \t]*(?:export[ \t]+)?PODCAST_VM_CONFIG_SHA256=)([^\r\n]*)$")
 PROD_RUNTIME_ROOT = "/Volumes/JCV-Projects/runtime/jcv-podcast"
 
 SUPPORTED_LANES = (
@@ -72,7 +73,7 @@ DEFAULT_HEALTHCHECK_TIMEOUT_SEC = 50.0
 FINAL_JOURNAL_STATES = frozenset({"COMPLETED", "ROLLED_BACK", "ABORTED"})
 PRE_MUTATION_JOURNAL_STATES = frozenset({"PREPARING", "MARKER_SET", "BACKUP_DONE", "ABORTED", "ROLLED_BACK"})
 MUTATED_JOURNAL_STATES = frozenset(
-    {"CODE_PROJECTING", "CODE_PROJECTED", "MANIFEST_UPDATED", "PIN_UPDATED", "CURRENT_SWITCHED", "FAILED", "COMPLETED"}
+    {"CODE_PROJECTING", "CODE_PROJECTED", "MANIFEST_UPDATED", "PIN_UPDATED", "CURRENT_SWITCHED", "ROLLING_BACK", "FAILED", "COMPLETED"}
 )
 ALL_JOURNAL_STATES = PRE_MUTATION_JOURNAL_STATES | MUTATED_JOURNAL_STATES
 
@@ -312,8 +313,8 @@ def _strip_optional_quotes_bytes(raw: bytes) -> tuple[bytes, bytes]:
     return val, b""
 
 
-def _read_manifest_pin_sha(pin_path: Path, label: str) -> str:
-    """Read ONLY `PODCAST_VM_MANIFEST_SHA256` from `pin_path` (bytes mode). Never inspect or print other lines."""
+def _read_pin_sha(pin_path: Path, key: str, pattern: re.Pattern[bytes], label: str) -> str:
+    """Read ONLY `key` from `pin_path` (bytes mode). Never inspect or print values or other lines."""
     _assert_regular_file(pin_path, label)
     try:
         fd = os.open(str(pin_path), os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
@@ -324,22 +325,30 @@ def _read_manifest_pin_sha(pin_path: Path, label: str) -> str:
 
     found: str | None = None
     for raw_line in lines:
-        m = MANIFEST_PIN_BYTES_RE.match(raw_line)
+        m = pattern.match(raw_line)
         if not m:
             continue
         if found is not None:
-            raise ReleaseError("PIN_DUPLICATE_KEY", f"duplicate PODCAST_VM_MANIFEST_SHA256 in {label}")
+            raise ReleaseError("PIN_DUPLICATE_KEY", f"duplicate {key} in {label}")
         val_b, _ = _strip_optional_quotes_bytes(m.group(2))
         try:
             val = val_b.decode("ascii")
         except UnicodeDecodeError:
-            raise ReleaseError("PIN_KEY_MISSING_OR_INVALID", f"invalid PODCAST_VM_MANIFEST_SHA256 in {label}") from None
+            raise ReleaseError("PIN_KEY_MISSING_OR_INVALID", f"invalid {key} in {label}") from None
         if not SHA256_RE.fullmatch(val):
-            raise ReleaseError("PIN_KEY_MISSING_OR_INVALID", f"invalid PODCAST_VM_MANIFEST_SHA256 in {label}")
+            raise ReleaseError("PIN_KEY_MISSING_OR_INVALID", f"invalid {key} in {label}")
         found = val
     if found is None:
-        raise ReleaseError("PIN_KEY_MISSING_OR_INVALID", f"PODCAST_VM_MANIFEST_SHA256 missing in {label}")
+        raise ReleaseError("PIN_KEY_MISSING_OR_INVALID", f"{key} missing in {label}")
     return found
+
+
+def _read_manifest_pin_sha(pin_path: Path, label: str) -> str:
+    return _read_pin_sha(pin_path, "PODCAST_VM_MANIFEST_SHA256", MANIFEST_PIN_BYTES_RE, label)
+
+
+def _read_config_pin_sha(pin_path: Path, label: str) -> str:
+    return _read_pin_sha(pin_path, "PODCAST_VM_CONFIG_SHA256", CONFIG_PIN_BYTES_RE, label)
 
 
 def _prepare_manifest_pin_update(pin_path: Path, new_manifest_sha: str) -> tuple[bytes, int, str]:
@@ -1085,6 +1094,16 @@ def cmd_activate(
     }
 
 
+def _already_at_completed_target(journal: dict, target_dir: Path, link_path: Path, runtime_root: Path) -> bool:
+    if journal.get("state") != "COMPLETED" or target_dir.is_symlink() or not SHA40_RE.fullmatch(target_dir.name) or journal.get("target_sha") != target_dir.name:
+        return False
+    try:
+        active_sha, active_dir = _active_release_from_link(link_path, runtime_root)
+        return active_sha == target_dir.name and active_dir == target_dir.resolve()
+    except ReleaseError:
+        return False
+
+
 def cmd_rollback(
     runtime_root: Path,
     target_dir: Path,
@@ -1107,8 +1126,8 @@ def cmd_rollback(
             _acquire_maintenance_marker(marker_default, f"corrupt-{os.getpid()}", "rollback-corrupt-journal", "0" * 40)
         raise
 
-    # No journal or pre-mutation / already-rolled-back transaction: touch ZERO live files!
-    if journal is None or journal["mutated"] is False or journal["state"] == "ROLLED_BACK":
+    # No journal or pre-mutation / already-rolled-back / already-at-completed-target: touch ZERO live files!
+    if journal is None or journal["mutated"] is False or journal["state"] == "ROLLED_BACK" or _already_at_completed_target(journal, target_dir, link_path, runtime_root):
         mpath = Path(journal["marker_path"]) if (journal and isinstance(journal.get("marker_path"), str)) else marker_default
         owned_marker = _read_owned_marker(mpath)
         if owned_marker is not None:
@@ -1209,6 +1228,8 @@ def cmd_rollback(
         prepared_pin = _prepare_manifest_pin_update(pin_file, restore_pin_sha) if pin_file is not None else None
 
         rb_mutated = True
+        journal.update({"state": "ROLLING_BACK", "mutated": True, "marker_owned": True, "updated_at_utc": _utc_iso()})
+        _atomic_write_json(journal_path, journal, mode=0o600)
         for entry, data in replaced_data + removed_data:
             if data is None:
                 raise ReleaseError("CORRUPT_JOURNAL", f"missing backup payload for {entry!r}")
@@ -1310,7 +1331,10 @@ def cmd_healthcheck(
     if not ok:
         raise ReleaseError("HEALTHCHECK_VERIFY_FAILED", err)
 
-    manifest_sha, config_sha = _verify_live_parity(runtime_root, active_dir, _resolve_pin_file(runtime_root, pin_file_arg))
+    pin_file = _resolve_pin_file(runtime_root, pin_file_arg)
+    manifest_sha, config_sha = _verify_live_parity(runtime_root, active_dir, pin_file)
+    if pin_file is not None and _read_config_pin_sha(pin_file, "external pin file") != config_sha:
+        raise ReleaseError("EXTERNAL_CONFIG_PIN_MISMATCH", "external PODCAST_VM_CONFIG_SHA256 does not match .podcast-local.json")
 
     _validate_bash_syntax(runtime_root / "podcast/tools/post-close-trigger.sh", "live post-close-trigger.sh", _rem(5.0, "syntax_checks"))
     _validate_bash_syntax(runtime_root / "podcast/tools/podcast-release-trigger.sh", "live podcast-release-trigger.sh", _rem(5.0, "syntax_checks"))
@@ -1373,7 +1397,7 @@ def cmd_healthcheck(
     if dr_payload.get("status") != "VERIFIED_ONLY":
         raise ReleaseError("DRIVE_RECEIVE_VERIFY_NOT_OK", f"unexpected status={dr_payload.get('status')!r}")
 
-    return {"ok": True, "phase": "healthcheck", "sha": expected_sha, "active_dir": str(active_dir), "verified_lanes": verified_lanes, "drive_receive": dr_payload.get("status"), "timeout_budget_sec": float(timeout_sec)}
+    return {"ok": True, "phase": "healthcheck", "sha": expected_sha, "active_dir": str(active_dir), "config_pin_matched": pin_file is not None, "verified_lanes": verified_lanes, "drive_receive": dr_payload.get("status"), "timeout_budget_sec": float(timeout_sec)}
 
 
 def cmd_bootstrap_baseline(
