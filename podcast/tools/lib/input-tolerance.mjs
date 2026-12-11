@@ -1,4 +1,6 @@
 import fs from 'node:fs'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 export const TAIPEI_OFFSET = '+08:00'
 
@@ -136,7 +138,8 @@ export async function emitRoundSkipAlert({
     normalNotes,
   })
   try {
-    const sender = notify ?? (await import('../send-ops-alert.mjs')).sendOpsAlert
+    const alertUrl = pathToFileURL(path.resolve(import.meta.dirname, '..', 'send-ops-alert.mjs')).href
+    const sender = notify ?? (await import(alertUrl)).sendOpsAlert
     const result = await sender({ podcastDir, title, body, env, now })
     if (result && (result.action === 'no_channel' || result.action === 'send_failed' || result.action === 'config_invalid')) {
       console.error(JSON.stringify({ status: 'OPS_ALERT_UNSENT', notification: result }))

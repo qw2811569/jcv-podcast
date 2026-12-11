@@ -983,7 +983,7 @@
     },
     {
       "path": "podcast/tools/lib/input-tolerance.mjs",
-      "sha256": "f76ffd792cdae7de0c5c80c013231b38586cf6cb9705754d8c9f35b43ec92105"
+      "sha256": "5fcca2364e6be5d854b41b664d3459aceb0af6621dc65cf6368a861f30d23c3a"
     },
     {
       "path": "podcast/tools/lib/instagram-publication.mjs",
@@ -1922,19 +1922,19 @@
       "sha256": "b1b2e83ebb5ff90fb48201922b8587a9a68560671cf30d5efa94bf448d4244c8"
     },
     {
-      "path": "podcast/voice-lexicon-奎叔.md",
+      "path": "podcast/voice-lexicon-\u594e\u53d4.md",
       "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
     },
     {
-      "path": "podcast/voice-profile-奎叔.md",
+      "path": "podcast/voice-profile-\u594e\u53d4.md",
       "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
     },
     {
-      "path": "podcast/產業地圖/build-data.mjs",
+      "path": "podcast/\u7522\u696d\u5730\u5716/build-data.mjs",
       "sha256": "0107632d1752735be21e8f77709bdf203ce53aadd446a3f7c6ec5a52582c5488"
     },
     {
-      "path": "podcast/產業地圖/visual-geometry.mjs",
+      "path": "podcast/\u7522\u696d\u5730\u5716/visual-geometry.mjs",
       "sha256": "721cc5b2bfb2193a64b455c39b56e23401867af4b772bf2052c6d3fcb7bfefaa"
     }
   ],
