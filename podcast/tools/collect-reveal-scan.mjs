@@ -25,6 +25,7 @@ import {
   ymd,
 } from './lib/market-fetch.mjs'
 import { describeValue, strictFinite, strictPositive } from './lib/strict-number.mjs'
+import { emitRoundSkipAlert, sanitizeGapFilename } from './lib/input-tolerance.mjs'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const STOCK_ID = /^[1-9]\d{3}$/
@@ -214,14 +215,52 @@ function parseTwseCorporateActionDetail(json, expectedCode, label) {
   return Object.fromEntries(fields.map((field, index) => [field, data[0][index]]))
 }
 
-function validateTpexCorporateActionCoverage(json, priceWindow, label = 'TPEx tpex_exright_prepost') {
+function normalizeOptionalTpexDateCell(value) {
+  if (value === null || value === undefined) return null
+  const text = String(value).trim()
+  if (!text || text === '--' || text === '---' || text === '未定' || text.toUpperCase() === 'N/A') {
+    return null
+  }
+  return text
+}
+
+export function validateTpexCorporateActionCoverage(
+  json,
+  priceWindow,
+  label = 'TPEx tpex_exright_prepost',
+  { codeSet = null, skipped = null } = {},
+) {
   if (!Array.isArray(json) || json.length === 0) fail(`${label} root 必須是非空 array`)
-  const dates = json.map((row, index) => {
-    const date = rocToIso(row?.ExRrightsExDividendDate)
-    if (!date) fail(`${label}[${index}] 日期無法解析：${row?.ExRrightsExDividendDate}`)
-    parseIsoDate(date, `${label}[${index}] 日期`)
-    return date
-  })
+  const dates = []
+  for (const [index, row] of json.entries()) {
+    const code = String(row?.SecuritiesCompanyCode ?? '').trim()
+    const rawDate = row?.ExRrightsExDividendDate
+    const date = rocToIso(rawDate)
+    let isValid = false
+    if (date) {
+      try {
+        parseIsoDate(date, `${label}[${index}] 日期`)
+        isValid = true
+      } catch {
+        isValid = false
+      }
+    }
+    if (!isValid) {
+      if (codeSet && TWSE_SECURITY_ID.test(code) && !codeSet.has(code)) {
+        skipped?.push({
+          source: label,
+          stock_id: code,
+          reason: 'INVALID_TPEX_DATE',
+          raw_date: sanitizeGapFilename(String(rawDate ?? '')),
+        })
+        continue
+      }
+      if (!date) fail(`${label}[${index}] 日期無法解析：${rawDate}`)
+      parseIsoDate(date, `${label}[${index}] 日期`)
+    }
+    dates.push(date)
+  }
+  if (dates.length === 0) fail(`${label} 沒有任何有效日期列`)
   const earliest = [...dates].sort().at(0)
   if (earliest > priceWindow.start) {
     fail(`${label} 滾動快照最早只到 ${dateLabel(earliest)}，未覆蓋計價起點 ${dateLabel(priceWindow.start)}`)
@@ -565,8 +604,9 @@ function normalizeAction(action, label) {
   return normalized
 }
 
-export async function collectCorporateActions({ priceWindow, codes, fetcher }) {
+export async function collectCorporateActions({ priceWindow, codes, fetcher, skipped = null }) {
   const codeSet = new Set(codes)
+  const skippedList = Array.isArray(skipped) ? skipped : []
   const twseUrl = `https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=${ymd(priceWindow.start)}&endDate=${ymd(priceWindow.end)}&response=json`
   const tpexUrl = 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost'
   const twse = await fetchPinned(fetcher, twseUrl, `reveal_scan_twse_actions_${ymd(priceWindow.start)}_${ymd(priceWindow.end)}`)
@@ -645,7 +685,10 @@ export async function collectCorporateActions({ priceWindow, codes, fetcher }) {
     }
   }
 
-  validateTpexCorporateActionCoverage(tpex.json, priceWindow)
+  validateTpexCorporateActionCoverage(tpex.json, priceWindow, 'TPEx tpex_exright_prepost', {
+    codeSet,
+    skipped: skippedList,
+  })
   for (const row of tpex.json) {
     const code = String(row?.SecuritiesCompanyCode ?? '').trim()
     if (!codeSet.has(code)) continue
@@ -664,7 +707,7 @@ export async function collectCorporateActions({ priceWindow, codes, fetcher }) {
     }, `TPEx action ${code}:${date}`))
   }
   actions.sort((left, right) => left.code.localeCompare(right.code) || left.date.localeCompare(right.date))
-  return { actions, sources }
+  return { actions, sources, skipped: skippedList }
 }
 
 export function twseEventRows(
@@ -672,7 +715,7 @@ export function twseEventRows(
   dataset,
   codes,
   priceWindow,
-  { responseWindow = priceWindow, requireBindableBody = false, requireData = false } = {},
+  { responseWindow = priceWindow, requireBindableBody = false, requireData = false, skipped = null } = {},
 ) {
   const status = twseResponseStatus(json, dataset, { allowNoData: true })
   if (status === 'NO_DATA') {
@@ -714,29 +757,50 @@ export function twseEventRows(
   parseIsoDate(responseWindow.start, `${dataset} coverage start`)
   parseIsoDate(responseWindow.end, `${dataset} coverage end`)
   if (responseWindow.start > responseWindow.end) fail(`${dataset} coverage window 起訖顛倒`)
-  const validatedRows = data.map((row, index) => {
+  const validatedRows = []
+  for (const [index, row] of data.entries()) {
     if (!Array.isArray(row) || row.length !== fields.length) {
       fail(`${dataset} data[${index}] 欄數必須 exact 等於 fields`)
     }
     const code = String(row[codeIndex] ?? '').trim()
     if (!TWSE_SECURITY_ID.test(code)) fail(`${dataset} data[${index}] 股票代號不合法：${code || '空白'}`)
-    const date = officialRocDate(row[dateIndex])
-    if (!date) fail(`${dataset} data[${index}] ${code} 恢復買賣日期無法解析：${row[dateIndex]}`)
-    parseIsoDate(date, `${dataset} ${code} 恢復買賣日期`)
+    const canSkipNonTarget = Array.isArray(skipped) && !codeSet.has(code)
+    const rawDate = row[dateIndex]
+    const date = officialRocDate(rawDate)
+    if (!date) {
+      if (canSkipNonTarget) {
+        skipped.push({ source: dataset, stock_id: code, reason: 'INVALID_TWSE_EVENT_DATE', raw_date: sanitizeGapFilename(String(rawDate ?? '')) })
+        continue
+      }
+      fail(`${dataset} data[${index}] ${code} 恢復買賣日期無法解析：${rawDate}`)
+    }
+    try {
+      parseIsoDate(date, `${dataset} ${code} 恢復買賣日期`)
+    } catch (error) {
+      if (canSkipNonTarget) {
+        skipped.push({ source: dataset, stock_id: code, reason: 'INVALID_TWSE_EVENT_DATE', raw_date: sanitizeGapFilename(String(rawDate ?? '')) })
+        continue
+      }
+      throw error
+    }
     if (date < responseWindow.start || date > responseWindow.end) {
+      if (canSkipNonTarget) {
+        skipped.push({ source: dataset, stock_id: code, reason: 'OUT_OF_COVERAGE_WINDOW', raw_date: date })
+        continue
+      }
       fail(
         `${dataset} data[${index}] ${dateLabel(date)} 不在 coverage `
         + `${dateLabel(responseWindow.start)}→${dateLabel(responseWindow.end)}`,
       )
     }
-    return { row, code, date }
-  })
+    validatedRows.push({ row, code, date })
+  }
   return validatedRows
     .filter(({ code, date }) => codeSet.has(code) && date > priceWindow.start && date <= priceWindow.end)
     .map(({ row }) => row)
 }
 
-export function tpexSuspensionRows(json, codes, priceWindow) {
+export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null } = {}) {
   if (!Array.isArray(json) || json.length === 0) fail('TPEx tpex_spendi_history root 必須是非空 array')
   const codeSet = new Set(codes)
   return json.filter((row, index) => {
@@ -744,21 +808,32 @@ export function tpexSuspensionRows(json, codes, priceWindow) {
       if (!Object.hasOwn(row ?? {}, key)) fail(`TPEx tpex_spendi_history[${index}] 缺 dataset fingerprint 欄 ${key}`)
     }
     const code = String(row?.SecuritiesCompanyCode ?? '').trim()
-    if (!code) fail(`TPEx tpex_spendi_history[${index}] SecuritiesCompanyCode 空白`)
-    const suspended = rocToIso(row.DateOfSuspendedTrading)
-    const resumed = rocToIso(row.DateOfResumedTrading)
-    if (row.DateOfSuspendedTrading && !suspended) fail(`TPEx tpex_spendi_history ${code} 停牌日無法解析`)
-    if (suspended) parseIsoDate(suspended, `TPEx tpex_spendi_history ${code} 停牌日`)
-    if (row.DateOfResumedTrading && !resumed) fail(`TPEx tpex_spendi_history ${code} 復牌日無法解析`)
-    if (resumed) parseIsoDate(resumed, `TPEx tpex_spendi_history ${code} 復牌日`)
-    if (!suspended && !resumed) fail(`TPEx tpex_spendi_history ${code} 停／復牌日全空`)
-    return codeSet.has(code) && [suspended, resumed].some((date) => (
+    if (!code || !TWSE_SECURITY_ID.test(code)) fail(`TPEx tpex_spendi_history[${index}] SecuritiesCompanyCode 空白或不合法`)
+    const rawSuspended = normalizeOptionalTpexDateCell(row.DateOfSuspendedTrading)
+    const rawResumed = normalizeOptionalTpexDateCell(row.DateOfResumedTrading)
+    const suspended = rawSuspended ? rocToIso(rawSuspended) : null
+    const resumed = rawResumed ? rocToIso(rawResumed) : null
+    const isTarget = codeSet.has(code)
+    try {
+      if (rawSuspended && !suspended) fail(`TPEx tpex_spendi_history ${code} 停牌日無法解析`)
+      if (suspended) parseIsoDate(suspended, `TPEx tpex_spendi_history ${code} 停牌日`)
+      if (rawResumed && !resumed) fail(`TPEx tpex_spendi_history ${code} 復牌日無法解析`)
+      if (resumed) parseIsoDate(resumed, `TPEx tpex_spendi_history ${code} 復牌日`)
+      if (!suspended && !resumed) fail(`TPEx tpex_spendi_history ${code} 停／復牌日全空`)
+    } catch (error) {
+      if (!isTarget) {
+        skipped?.push({ source: 'TPEx tpex_spendi_history', stock_id: code, reason: 'INVALID_TPEX_SUSPENSION_DATES' })
+        return false
+      }
+      throw error
+    }
+    return isTarget && [suspended, resumed].some((date) => (
       date && date > priceWindow.start && date <= priceWindow.end
     ))
   })
 }
 
-async function collectExclusionChecks({ priceWindow, codes, fetcher }) {
+async function collectExclusionChecks({ priceWindow, codes, fetcher, skipped = null }) {
   // 窄窗無事件時 TWSE 只回通用 {stat}，body 本身無法綁定請求範圍。
   // 因此減資／面額變更改抓滾動 12 個月 positive-control window，要求官方
   // 回可綁定日期／action 的 OK body，再在本機只過濾 priceWindow 與目標 codes。
@@ -791,10 +866,11 @@ async function collectExclusionChecks({ priceWindow, codes, fetcher }) {
     responses[descriptor.key] = response.json
     sources.push({ dataset: descriptor.dataset, url: descriptor.url, raw_sha256: response.raw_sha256 })
   }
-  const options = { responseWindow: coverageWindow, requireBindableBody: true, requireData: false }
+  const skippedList = Array.isArray(skipped) ? skipped : []
+  const options = { responseWindow: coverageWindow, requireBindableBody: true, requireData: false, skipped: skippedList }
   const reductionRows = twseEventRows(responses.twseReduction, 'TWSE TWTAUU', codes, priceWindow, options)
   const parRows = twseEventRows(responses.twsePar, 'TWSE TWTB8U', codes, priceWindow, options)
-  const suspensionRows = tpexSuspensionRows(responses.tpexSuspension, codes, priceWindow)
+  const suspensionRows = tpexSuspensionRows(responses.tpexSuspension, codes, priceWindow, { skipped: skippedList })
   const result = {
     twse_reduction_resume_rows: reductionRows.length,
     twse_par_value_resume_rows: parRows.length,
@@ -1017,7 +1093,7 @@ function actionsFromPinnedRaw(doc, codes, priceWindow, podcastDir) {
 
   if (tpexSource) {
     const tpexJson = readPinnedRaw(podcastDir, tpexSource.raw_sha256, 'TPEx corporate actions')
-    validateTpexCorporateActionCoverage(tpexJson, priceWindow, 'TPEx corporate actions raw replay')
+    validateTpexCorporateActionCoverage(tpexJson, priceWindow, 'TPEx corporate actions raw replay', { codeSet, skipped: [] })
     for (const row of tpexJson) {
     const code = String(row?.SecuritiesCompanyCode ?? '').trim()
     if (!codeSet.has(code)) continue
@@ -1042,7 +1118,7 @@ function actionsFromPinnedRaw(doc, codes, priceWindow, podcastDir) {
 function verifyExclusionRaw(doc, codes, priceWindow, podcastDir) {
   const sourceByDataset = new Map(doc.meta.corporate_action_exclusion_checks.sources.map((source) => [source.dataset, source]))
   const coverageWindow = exclusionCoverageWindow(priceWindow)
-  const options = { responseWindow: coverageWindow, requireBindableBody: true, requireData: false }
+  const options = { responseWindow: coverageWindow, requireBindableBody: true, requireData: false, skipped: [] }
   const reduction = twseEventRows(
     readPinnedRaw(podcastDir, sourceByDataset.get('TWSE TWTAUU').raw_sha256, 'TWSE TWTAUU'),
     'TWSE TWTAUU', codes, priceWindow, options,
@@ -1053,7 +1129,7 @@ function verifyExclusionRaw(doc, codes, priceWindow, podcastDir) {
   )
   const suspension = tpexSuspensionRows(
     readPinnedRaw(podcastDir, sourceByDataset.get('TPEx tpex_spendi_history').raw_sha256, 'TPEx tpex_spendi_history'),
-    codes, priceWindow,
+    codes, priceWindow, { skipped: [] },
   )
   const expected = doc.meta.corporate_action_exclusion_checks
   if (
@@ -1596,6 +1672,7 @@ export async function collectRevealScan({
   episodeArg,
   podcastDir = defaultPodcastDir,
   fetcher = fetchOfficial,
+  notify = null,
 }) {
   const lockPath = path.join(podcastDir, episodeArg, 'definition-lock.json')
   if (!fs.existsSync(lockPath)) fail(`缺 ${episodeArg}/definition-lock.json`)
@@ -1606,9 +1683,10 @@ export async function collectRevealScan({
   const { calendar, marketDays } = await collectPinnedCalendar(lock, fetcher)
   const { priceWindow } = deriveWindowsFromPinnedCalendar(lock, calendar)
   const benchmark = await collectBenchmark(priceWindow, fetcher)
-  const { actions, sources } = await collectCorporateActions({ priceWindow, codes, fetcher })
-  const exclusionChecks = await collectExclusionChecks({ priceWindow, codes, fetcher })
-  return buildRevealScanContract({
+  const skipped = []
+  const { actions, sources } = await collectCorporateActions({ priceWindow, codes, fetcher, skipped })
+  const exclusionChecks = await collectExclusionChecks({ priceWindow, codes, fetcher, skipped })
+  const doc = buildRevealScanContract({
     episodeArg,
     lock,
     sourceCalls,
@@ -1619,6 +1697,21 @@ export async function collectRevealScan({
     corporateActionSources: sources,
     exclusionChecks,
   })
+  if (skipped.length > 0) {
+    doc.meta.skipped_non_target_rows = skipped
+    doc.meta.complete = false
+    console.warn(`REVEAL_SCAN_SKIPPED_NON_TARGET episode=${episodeArg} skipped=${skipped.length}`)
+    await emitRoundSkipAlert({
+      podcastDir,
+      pathLabel: 'postclose collect-reveal-scan',
+      episode: episodeArg,
+      skippedCount: skipped.length,
+      totalCount: skipped.length + codes.length,
+      items: skipped,
+      ...(notify ? { notify } : {}),
+    })
+  }
+  return doc
 }
 
 export function checkStoredRevealScan({

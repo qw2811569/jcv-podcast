@@ -16,6 +16,8 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -124,31 +126,74 @@ def prove(podcast_dir, rss_bytes, episode, now=None):
     return {"status": "PROVEN", "proof": proof, "rss_sha256": digest(rss_bytes)}
 
 
-def reconcile(podcast_dir, rss_bytes, write, now=None):
+def emit_skip_alert(podcast_dir, skipped, total_count):
+    if not skipped:
+        return
+    node = shutil.which("node")
+    tool = Path(__file__).with_name("send-ops-alert.mjs")
+    if not node or not tool.is_file():
+        return
+    labels = ", ".join(f"{row['episode']}({row['reason']})" for row in skipped[:10])
+    title = "韭菜之聲｜postclose RSS 對帳跳過部分集數"
+    body = f"本輪 sync-published-registry 跳過 {len(skipped)} 項、共 {total_count} 項：{labels}"
+    try:
+        subprocess.run(
+            [node, str(tool), title, body],
+            cwd=str(Path(podcast_dir)),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=False,
+        )
+    except Exception:
+        pass
+
+
+def reconcile(podcast_dir, rss_bytes, write, now=None, alert_fn=None):
     now = now or datetime.now(timezone.utc)
     registry_path = Path(podcast_dir) / "episode-registry.json"
     before = registry_path.read_bytes()
     registry = json.loads(before)
     items = rss_items(rss_bytes)
     marked = []
+    skipped = []
+    matched_count = 0
     for episode, entry in registry["episodes"].items():
         if entry["status"] != "in_production":
             continue
         prefix = f"EP.{entry['episode']}｜"
         matches = [item for item in items if (item.findtext("title") or "").strip().startswith(prefix)]
-        if len(matches) > 1:
-            raise ValueError(f"{episode} RSS 有 {len(matches)} 個同前綴 item，不能對帳")
         if not matches:
             continue
-        published_at, proof = evidence_for(matches[0], episode)
-        check_dates(published_at, proof, entry, episode, now)
-        marked.append(proof)
+        matched_count += 1
+        try:
+            if len(matches) > 1:
+                raise ValueError(f"{episode} RSS 有 {len(matches)} 個同前綴 item，不能對帳")
+            published_at, proof = evidence_for(matches[0], episode)
+            check_dates(published_at, proof, entry, episode, now)
+            marked.append(proof)
+        except ValueError as error:
+            skipped.append({"episode": episode, "reason": str(error)})
+    if not marked and skipped:
+        raise ValueError(skipped[0]["reason"])
     result = {
         "status": ("UPDATED" if write else "WOULD_UPDATE") if marked else "NOOP",
         "marked": marked,
+        "skipped": skipped,
+        "complete": len(skipped) == 0,
         "rss_sha256": digest(rss_bytes),
         "registry_sha256_before": digest(before),
     }
+    if skipped:
+        print(
+            f"PUBLISHED_REGISTRY_SYNC_SKIPPED skipped={len(skipped)} total={matched_count}",
+            file=sys.stderr,
+        )
+        notifier = alert_fn or emit_skip_alert
+        try:
+            notifier(podcast_dir, skipped, matched_count)
+        except Exception:
+            pass
     if not write or not marked:
         return result
     if registry_path.read_bytes() != before:

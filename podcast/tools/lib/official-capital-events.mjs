@@ -173,7 +173,7 @@ export function kindFlags(kind) {
   return { hasStock, hasCash }
 }
 
-export function parseTwseExRights(body, { sourceUrl = null } = {}) {
+export function parseTwseExRights(body, { sourceUrl = null, targetCodes = null, skipped = null } = {}) {
   const fields = body?.fields
   const data = body?.data
   if (!Array.isArray(fields) || !Array.isArray(data)) throw new Error('TWSE TWT49U 缺 fields／data')
@@ -182,35 +182,49 @@ export function parseTwseExRights(body, { sourceUrl = null } = {}) {
     if (!fields.includes(field)) throw new Error(`TWSE TWT49U 缺欄位：${field}`)
   }
   const at = Object.fromEntries(fields.map((field, index) => [field, index]))
+  const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
   return data.flatMap((row) => {
+    if (!Array.isArray(row)) throw new Error('TWSE TWT49U data 列必須是陣列')
     const code = String(row[at['股票代號']] ?? '').trim()
     if (!/^\d{4}$/u.test(code)) return []
-    const eventDate = rocLabelToIso(row[at['資料日期']])
-    if (!eventDate) throw new Error(`TWSE TWT49U 資料日期無法解析：${row[at['資料日期']]}`)
-    return [{
-      code,
-      name: String(row[at['股票名稱']] ?? '').trim(),
-      event_date: eventDate,
-      kind: String(row[at['權/息']] ?? '').trim(),
-      prior_close: requireNumber(row[at['除權息前收盤價']], `${code} ${eventDate} 除權息前收盤價`),
-      reference_price: requireNumber(row[at['除權息參考價']], `${code} ${eventDate} 除權息參考價`),
-      rights_and_dividend_value: requireNumber(row[at['權值+息值']], `${code} ${eventDate} 權值+息值`),
-      // TWT49U 只給合計，沒有拆開的權值／息值。null 是「這支表沒有」，不是 0。
-      rights_value: null,
-      dividend_value: null,
-      stock_ratio_official: null,
-      cash_official: null,
-      // TWT49U 沒有現增欄位。真有現增時，下面的參考價重建（現增率當 0）會對不上官方權值
-      // 而 fail closed；null 是「這支表沒說」，不能當成「確定沒有」。
-      subscription_shares_official: null,
-      market: 'TWSE',
-      dataset: TWSE_EX_RIGHTS_DATASET,
-      source_url: sourceUrl,
-    }]
+    const canSkipNonTarget = targetSet !== null && !targetSet.has(code)
+    try {
+      const eventDate = rocLabelToIso(row[at['資料日期']])
+      if (!eventDate) throw new Error(`TWSE TWT49U 資料日期無法解析：${row[at['資料日期']]}`)
+      return [{
+        code,
+        name: String(row[at['股票名稱']] ?? '').trim(),
+        event_date: eventDate,
+        kind: String(row[at['權/息']] ?? '').trim(),
+        prior_close: requireNumber(row[at['除權息前收盤價']], `${code} ${eventDate} 除權息前收盤價`),
+        reference_price: requireNumber(row[at['除權息參考價']], `${code} ${eventDate} 除權息參考價`),
+        rights_and_dividend_value: requireNumber(row[at['權值+息值']], `${code} ${eventDate} 權值+息值`),
+        // TWT49U 只給合計，沒有拆開的權值／息值。null 是「這支表沒有」，不是 0。
+        rights_value: null,
+        dividend_value: null,
+        stock_ratio_official: null,
+        cash_official: null,
+        // TWT49U 沒有現增欄位。真有現增時，下面的參考價重建（現增率當 0）會對不上官方權值
+        // 而 fail closed；null 是「這支表沒說」，不能當成「確定沒有」。
+        subscription_shares_official: null,
+        market: 'TWSE',
+        dataset: TWSE_EX_RIGHTS_DATASET,
+        source_url: sourceUrl,
+      }]
+    } catch (error) {
+      if (!canSkipNonTarget) throw error
+      skipped?.push({
+        source: 'twse_twt49u',
+        stock_id: code,
+        reason: 'MALFORMED_NON_TARGET_CAPITAL_EVENT',
+        detail: error.message,
+      })
+      return []
+    }
   })
 }
 
-export function parseTpexExRights(body, { sourceUrl = null } = {}) {
+export function parseTpexExRights(body, { sourceUrl = null, targetCodes = null, skipped = null } = {}) {
   const table = body?.tables?.find((candidate) => {
     const fields = candidate?.fields ?? []
     return ['除權息日期', '代號', '權/息', '現金股利', '每仟股無償配股'].every((field) => fields.includes(field))
@@ -218,29 +232,43 @@ export function parseTpexExRights(body, { sourceUrl = null } = {}) {
   if (!table || !Array.isArray(table.data)) throw new Error('TPEx exDailyQ 缺必要表格或欄位')
   const at = Object.fromEntries(table.fields.map((field, index) => [field, index]))
   const pick = (row, field) => (at[field] === undefined ? null : row[at[field]])
+  const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
   return table.data.flatMap((row) => {
+    if (!Array.isArray(row)) throw new Error('TPEx exDailyQ data 列必須是陣列')
     const code = String(row[at['代號']] ?? '').trim()
     if (!/^\d{4}$/u.test(code)) return []
-    const eventDate = rocSlashToIso(row[at['除權息日期']])
-    if (!eventDate) throw new Error(`TPEx exDailyQ 除權息日期無法解析：${row[at['除權息日期']]}`)
-    const perThousand = requireNumber(pick(row, '每仟股無償配股'), `${code} ${eventDate} 每仟股無償配股`)
-    return [{
-      code,
-      name: String(row[at['名稱']] ?? '').trim(),
-      event_date: eventDate,
-      kind: String(row[at['權/息']] ?? '').trim(),
-      prior_close: requireNumber(pick(row, '除權息前收盤價'), `${code} ${eventDate} 除權息前收盤價`),
-      reference_price: requireNumber(pick(row, '除權息參考價'), `${code} ${eventDate} 除權息參考價`),
-      rights_and_dividend_value: requireNumber(pick(row, '權值+息值'), `${code} ${eventDate} 權值+息值`),
-      rights_value: numberOrNull(pick(row, '權值')),
-      dividend_value: numberOrNull(pick(row, '息值')),
-      stock_ratio_official: perThousand / 1000,
-      cash_official: requireNumber(pick(row, '現金股利'), `${code} ${eventDate} 現金股利`),
-      subscription_shares_official: requireNumber(pick(row, '現金增資股數'), `${code} ${eventDate} 現金增資股數`),
-      market: 'TPEX',
-      dataset: TPEX_EX_RIGHTS_DATASET,
-      source_url: sourceUrl,
-    }]
+    const canSkipNonTarget = targetSet !== null && !targetSet.has(code)
+    try {
+      const eventDate = rocSlashToIso(row[at['除權息日期']])
+      if (!eventDate) throw new Error(`TPEx exDailyQ 除權息日期無法解析：${row[at['除權息日期']]}`)
+      const perThousand = requireNumber(pick(row, '每仟股無償配股'), `${code} ${eventDate} 每仟股無償配股`)
+      return [{
+        code,
+        name: String(row[at['名稱']] ?? '').trim(),
+        event_date: eventDate,
+        kind: String(row[at['權/息']] ?? '').trim(),
+        prior_close: requireNumber(pick(row, '除權息前收盤價'), `${code} ${eventDate} 除權息前收盤價`),
+        reference_price: requireNumber(pick(row, '除權息參考價'), `${code} ${eventDate} 除權息參考價`),
+        rights_and_dividend_value: requireNumber(pick(row, '權值+息值'), `${code} ${eventDate} 權值+息值`),
+        rights_value: numberOrNull(pick(row, '權值')),
+        dividend_value: numberOrNull(pick(row, '息值')),
+        stock_ratio_official: perThousand / 1000,
+        cash_official: requireNumber(pick(row, '現金股利'), `${code} ${eventDate} 現金股利`),
+        subscription_shares_official: requireNumber(pick(row, '現金增資股數'), `${code} ${eventDate} 現金增資股數`),
+        market: 'TPEX',
+        dataset: TPEX_EX_RIGHTS_DATASET,
+        source_url: sourceUrl,
+      }]
+    } catch (error) {
+      if (!canSkipNonTarget) throw error
+      skipped?.push({
+        source: 'tpex_exdailyq',
+        stock_id: code,
+        reason: 'MALFORMED_NON_TARGET_CAPITAL_EVENT',
+        detail: error.message,
+      })
+      return []
+    }
   })
 }
 
