@@ -2651,9 +2651,26 @@ async function main() {
       persistMarketCheckAudit: true,
     })
     const result = writeCoworkBrief({ podcastDir: options.podcastDir, brief })
+    const classifyBriefPolicySkip = (rule, index) => {
+      const prefixes = [
+        ['缺件：候選財報原料本輪未成檔', 'CANDIDATE_FINANCIALS_FILE_ABSENT', true],
+        ['缺件：研究用行情歷史沒有可驗證來源', 'RESEARCH_MARKET_HISTORY_NO_VERIFIABLE_SOURCE', true],
+        ['缺件：法說／研究文件沒有可驗證來源', 'RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE', true],
+        ['缺件：本輪研究文件沒有可引用的法說文件', 'RESEARCH_DOCUMENTS_GAP_ONLY', true],
+        ['缺件：選用檔 daily_analysis', 'DAILY_ANALYSIS_INVALID', false],
+        ['缺件：上集公開預告母體', 'PREVIOUS_WINDOW_ABSENT', false],
+        ['缺件：本人持倉交接缺件', 'HOLDINGS_SOURCE_ABSENT', false],
+      ]
+      for (const [prefix, code, overlapWithPrepare] of prefixes) {
+        if (rule.startsWith(prefix)) {
+          return { item: code, code, overlapWithPrepare, reason: rule.slice(0, 80) }
+        }
+      }
+      return { item: `brief_policy_${index + 1}`, code: 'BRIEF_POLICY_GAP', overlapWithPrepare: false, reason: rule.slice(0, 80) }
+    }
     const alertItems = (brief.guardrails?.source_policy ?? [])
       .filter((rule) => rule.startsWith('缺件：'))
-      .map((rule, index) => ({ item: `policy_${index + 1}`, reason: rule.slice(0, 60) }))
+      .map(classifyBriefPolicySkip)
     if (alertItems.length > 0) {
       const skipFile = process.env.JCV_COWORK_ROUND_SKIP_FILE
       if (skipFile) {

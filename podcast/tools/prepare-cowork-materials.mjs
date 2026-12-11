@@ -519,7 +519,8 @@ export function formatFinancialCoverageSummary(manifest) {
   const complete = candidates.filter(candidate => candidate?.complete === true
     && Array.isArray(candidate.gaps) && candidate.gaps.length === 0).length
   const exhaustedIds = [...new Set(candidates.filter(candidate => Array.isArray(candidate?.gaps)
-    && candidate.gaps.some(gap => gap?.field === 'mops_income_statement' && gap.reason === 'MOPS_TRANSPORT_EXHAUSTED'))
+    && candidate.gaps.some(gap => gap?.field === 'mops_income_statement'
+      && (gap.reason === 'MOPS_TRANSPORT_EXHAUSTED' || gap.reason === 'MOPS_HTTP_4XX')))
     .map(candidate => String(candidate.stock_id ?? 'unknown')))].sort()
   const cache = manifest.cache?.hit === true ? 'reused' : 'fresh'
   return `FINANCIAL_COVERAGE 財務完整=${complete}/${candidates.length} MOPS耗盡=${exhaustedIds.length}`

@@ -72,6 +72,7 @@ class FeedStatus:
 
     def record(self, phase, result, *, error='', missing=(), unknown_write=False, attempt_id=None, notify=None):
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        corrupt_alert = None
         with self.path.with_suffix('.lock').open('a+b') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             if self.path.is_symlink():
@@ -87,7 +88,7 @@ class FeedStatus:
                         archive = self.path.with_name(f'{self.path.stem}.corrupt.{ts}.{uuid.uuid4().hex[:8]}{self.path.suffix}')
                     os.replace(self.path, archive)
                     history = {'schema': 'feed-status/v1', 'attempts': []}
-                    self._emit_corrupt_alert(archive.name, f'{type(exc).__name__}: {exc}', notify=notify)
+                    corrupt_alert = (archive.name, f'{type(exc).__name__}: {exc}')
             else:
                 history = {'schema': 'feed-status/v1', 'attempts': []}
             safe_result = result if isinstance(result, str) and result else 'OK'
@@ -108,7 +109,9 @@ class FeedStatus:
                 finally: os.close(directory)
             finally:
                 if os.path.exists(output.name): os.unlink(output.name)
-            return entry
+        if corrupt_alert is not None:
+            self._emit_corrupt_alert(*corrupt_alert, notify=notify)
+        return entry
 
     @staticmethod
     def validate(value):

@@ -657,7 +657,7 @@ test('M4: MOPS HTTP 4xx 計入系統性熔斷門檻，且含 MOPS_HTTP_4XX 的 m
   assert.equal(rerun.manifest.candidates.find((c) => c.stock_id === '3101').gaps.some((g) => g.reason === 'MOPS_HTTP_4XX'), false)
 })
 
-test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警且 market gap 不依股票數倍增', (t) => {
+test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警（含 brief 專屬缺口與後續步驟失敗時仍送出）', (t) => {
   const root = makeTempRoot(t, 'jp37-handoff-')
   fs.mkdirSync(path.join(root, 'ep52/cowork'), { recursive: true })
   const plan = {
@@ -687,9 +687,12 @@ test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警且 market gap �
         fs.appendFileSync(skipFile, JSON.stringify({
           step: 'build-cowork-brief',
           episode: 'ep52',
-          skippedCount: 1,
+          skippedCount: 2,
           totalCount: 5,
-          items: [{ item: 'policy_1', reason: '缺件：文件缺口' }],
+          items: [
+            { item: 'RESEARCH_DOCUMENTS_GAP_ONLY', code: 'RESEARCH_DOCUMENTS_GAP_ONLY', overlapWithPrepare: true, reason: '缺件：本輪研究文件沒有可引用的法說文件' },
+            { item: 'DAILY_ANALYSIS_INVALID', code: 'DAILY_ANALYSIS_INVALID', overlapWithPrepare: false, reason: '缺件：選用檔 daily_analysis 格式無效已跳過' },
+          ],
         }) + '\n')
       }
       return { status: 0, stdout: '', stderr: '' }
@@ -697,5 +700,34 @@ test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警且 market gap �
     alertRunner: (payload) => alerts.push(payload),
   })
   assert.equal(alerts.length, 1, 'executeCoworkHandoffPlan must emit exactly 1 consolidated alert per round')
-  assert.match(alerts[0].body, /跳過 1 項、共 12 項/u)
+  assert.match(alerts[0].body, /跳過 2 項、共 13 項/u)
+  assert.match(alerts[0].body, /DAILY_ANALYSIS_INVALID/u)
+
+  // Later step exits 1 -> throws original failure AND still flushes prepare skip alert in finally
+  const failAlerts = []
+  assert.throws(
+    () => executeCoworkHandoffPlan({
+      podcastDir: root,
+      plan,
+      runner: (_cmd, args, opts) => {
+        const skipFile = opts?.env?.JCV_COWORK_ROUND_SKIP_FILE
+        const tool = path.basename(args[0])
+        if (tool === 'prepare-cowork-materials.mjs') {
+          fs.appendFileSync(skipFile, JSON.stringify({
+            step: 'prepare-cowork-materials',
+            episode: 'ep52',
+            skippedCount: 1,
+            totalCount: 12,
+            items: [{ item: '842120261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT' }],
+          }) + '\n')
+          return { status: 0, stdout: '', stderr: '' }
+        }
+        return { status: 1, stdout: '', stderr: 'brief failed before 17:30' }
+      },
+      alertRunner: (payload) => failAlerts.push(payload),
+    }),
+    /build-cowork-brief\.mjs 失敗（exit 1）/u,
+  )
+  assert.equal(failAlerts.length, 1, 'later-step failure must still flush consolidated skip alert')
+  assert.match(failAlerts[0].body, /跳過 1 項、共 12 項/u)
 })

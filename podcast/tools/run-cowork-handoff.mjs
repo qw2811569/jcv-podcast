@@ -286,38 +286,69 @@ function flushConsolidatedResearchSkipAlert({ root, episode, skipFile, alertRunn
   }
   const prepareRecords = records.filter((r) => r.step === 'prepare-cowork-materials' && r.items.length > 0)
   const briefRecords = records.filter((r) => r.step === 'build-cowork-brief' && r.items.length > 0)
-  // 若 prepare-cowork-materials 已回報本輪缺件，build-cowork-brief 的 `缺件：` policy 是同一批缺件在 brief 層的投影，
-  // 合併為同一則告警避免重複計算或連發兩則。
-  const chosen = prepareRecords.length > 0 ? prepareRecords : briefRecords
-  if (!chosen.length) return null
+  if (!prepareRecords.length && !briefRecords.length) return null
   const itemMap = new Map()
   let maxTotal = 0
-  for (const rec of chosen) {
-    if (Number.isFinite(rec.totalCount)) maxTotal = Math.max(maxTotal, rec.totalCount)
-    for (const entry of rec.items) {
-      const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
-      if (!itemMap.has(key)) itemMap.set(key, entry)
+  let addedBriefOnly = 0
+  if (prepareRecords.length > 0) {
+    for (const rec of prepareRecords) {
+      if (Number.isFinite(rec.totalCount)) maxTotal = Math.max(maxTotal, rec.totalCount)
+      for (const entry of rec.items) {
+        const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
+        if (!itemMap.has(key)) itemMap.set(key, entry)
+      }
+    }
+    // 僅跳過與 prepare 重複的財報／行情／文件缺口，保留 daily_analysis／前集／持倉等 brief 專屬缺口。
+    for (const rec of briefRecords) {
+      for (const entry of rec.items) {
+        if (entry?.overlapWithPrepare === true) continue
+        const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
+        if (!itemMap.has(key)) {
+          itemMap.set(key, entry)
+          addedBriefOnly += 1
+        }
+      }
+    }
+  } else {
+    for (const rec of briefRecords) {
+      if (Number.isFinite(rec.totalCount)) maxTotal = Math.max(maxTotal, rec.totalCount)
+      for (const entry of rec.items) {
+        const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
+        if (!itemMap.has(key)) itemMap.set(key, entry)
+      }
     }
   }
   const items = [...itemMap.values()]
   if (!items.length) return null
+  const totalCount = Math.max(items.length, maxTotal + addedBriefOnly)
   const { title, body } = formatRoundSkipAlert({
     pathLabel: 'research handoff',
     episode,
     skippedCount: items.length,
-    totalCount: Math.max(items.length, maxTotal),
+    totalCount,
     items,
   })
   try {
     if (typeof alertRunner === 'function') {
-      alertRunner({ podcastDir: root, title, body, skippedCount: items.length, totalCount: Math.max(items.length, maxTotal), items })
+      alertRunner({ podcastDir: root, title, body, skippedCount: items.length, totalCount, items })
     } else {
       const alertModUrl = pathToFileURL(path.resolve(import.meta.dirname, 'send-ops-alert.mjs')).href
       const script = `import { sendOpsAlert } from ${JSON.stringify(alertModUrl)}; console.log(JSON.stringify(await sendOpsAlert({ podcastDir: process.argv[1], title: process.argv[2], body: process.argv[3] })))`
-      spawnSync(process.execPath, ['--input-type=module', '-e', script, root, title, body], { encoding: 'utf8', timeout: 30000 })
+      const res = spawnSync(process.execPath, ['--input-type=module', '-e', script, root, title, body], { encoding: 'utf8', timeout: 30000 })
+      if (res.error || res.status !== 0) {
+        console.error(JSON.stringify({ status: 'HANDOFF_ALERT_FAILED', returncode: res.status ?? null, error: res.error?.code ?? res.error?.message ?? null }))
+      } else {
+        let parsed = {}
+        try { parsed = JSON.parse((res.stdout || '').trim() || '{}') } catch { parsed = {} }
+        if (parsed.action === 'no_channel' || parsed.action === 'send_failed' || parsed.action === 'config_invalid') {
+          console.error(JSON.stringify({ status: 'HANDOFF_ALERT_UNSENT', notification: parsed }))
+        }
+      }
     }
-  } catch { /* 通知失敗絕不阻斷研究交接 */ }
-  return { title, body, skippedCount: items.length, totalCount: Math.max(items.length, maxTotal) }
+  } catch (err) {
+    console.error(JSON.stringify({ status: 'HANDOFF_ALERT_ERROR', error: err?.code ?? err?.name ?? 'Error' }))
+  }
+  return { title, body, skippedCount: items.length, totalCount }
 }
 
 export function executeCoworkHandoffPlan({
@@ -390,10 +421,10 @@ export function executeCoworkHandoffPlan({
         fail(`${step.tool} 失敗（exit ${String(child.status)}）`, child.status ?? 1)
       }
     }
-    flushConsolidatedResearchSkipAlert({ root, episode: plan.episode, skipFile, alertRunner })
     return plan
   } finally {
     if (skipFile) {
+      try { flushConsolidatedResearchSkipAlert({ root, episode: plan.episode, skipFile, alertRunner }) } catch { /* 通知失敗絕不覆蓋步驟錯誤 */ }
       try { fs.rmSync(skipFile, { force: true }) } catch { /* best-effort cleanup */ }
     }
   }

@@ -1149,7 +1149,7 @@ export async function collectCandidateFinancials({
             systemicMopsUnavailable = true
             warn(
               allowSystemicGap ? 'MOPS_SYSTEMIC_UNAVAILABLE' : 'MOPS_SYSTEMIC_UNAVAILABLE_AFTER_CUTOFF',
-              `MOPS 單季損益 ${transportSummary.count}/${plannedMops} 檔傳輸耗盡；後續候選明列缺口，禁止引用單季口徑`,
+              `MOPS 單季損益 ${transportSummary.count}/${plannedMops} 檔傳輸耗盡或 HTTP 4xx；後續候選明列缺口，禁止引用單季口徑`,
             )
           } else {
             const systemic = new CollectorError(`MOPS_SYSTEMIC_UNAVAILABLE exhausted=${transportSummary.count} planned=${plannedMops} threshold=${transportSummary.threshold} stock_ids=${transportSummary.stock_ids.join(',')}`)
