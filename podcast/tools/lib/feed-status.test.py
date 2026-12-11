@@ -25,47 +25,12 @@ class FeedStatusTest(unittest.TestCase):
             self.assertTrue(all(a['time_taipei'].endswith('+08:00') for a in value['attempts']))
             self.assertEqual([a['sequence'] for a in value['attempts']], [1,2,3])
 
-    def test_corrupt_history_archives_original_and_alerts(self):
+    def test_corrupt_history_is_never_replaced_with_empty_history(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Path(tmp)/'inbox/feed-status.json'; ledger.parent.mkdir(); ledger.write_text('{broken')
-            alerts = []
-            entry = m.FeedStatus(tmp, date='2026-11-18', slot='wed', notify=lambda t, b: alerts.append((t, b))).record('environment', 'OK')
-            self.assertEqual(entry['sequence'], 1)
-            archived = list((Path(tmp)/'inbox').glob('feed-status.corrupt.*.json'))
-            self.assertEqual(len(archived), 1)
-            self.assertEqual(archived[0].read_text(), '{broken')
-            self.assertEqual(len(json.loads(ledger.read_text())['attempts']), 1)
-            self.assertEqual(len(alerts), 1)
-            self.assertRegex(alerts[0][1], r'跳過 1 項、共 1 項')
-
-    def test_unhashable_corrupt_types_archive_and_pass_notification_root(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            ledger = Path(tmp)/'inbox/feed-status.json'; ledger.parent.mkdir()
-            bad_payload = json.dumps({
-                'schema': 'feed-status/v1',
-                'attempts': [{
-                    'sequence': 1, 'attempt_id': '00000000-0000-0000-0000-000000000001',
-                    'time_taipei': '2026-11-18T15:35:00+08:00', 'date': '2026-11-18',
-                    'slot': ['wed'], 'episode': 'ep73', 'phase': {'bad': 1}, 'result': 'OK',
-                    'error': '', 'missing': [], 'unknown_write': False,
-                }],
-            })
-            ledger.write_text(bad_payload)
-            calls = []
-            class Completed:
-                returncode = 0
-                stdout = '{"action":"notified"}'
-                stderr = ''
-            def fake_runner(cmd, **kw):
-                calls.append(cmd)
-                return Completed()
-            notif_root = Path(tmp)/'notify-root'
-            entry = m.FeedStatus(tmp, date='2026-11-18', slot='wed',
-                                 notification_root=notif_root, runner=fake_runner).record('environment', 'OK')
-            self.assertEqual(entry['sequence'], 1)
-            self.assertEqual(len(list((Path(tmp)/'inbox').glob('feed-status.corrupt.*.json'))), 1)
-            self.assertEqual(len(calls), 1)
-            self.assertEqual(calls[0][4], str(notif_root))
+            with self.assertRaises(ValueError):
+                m.FeedStatus(tmp, date='2026-11-18', slot='wed').record('environment', 'OK')
+            self.assertEqual(ledger.read_text(), '{broken')
 
     def test_concurrent_attempts_are_all_kept_and_failed_replace_keeps_history(self):
         with tempfile.TemporaryDirectory() as tmp:

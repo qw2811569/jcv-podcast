@@ -8,13 +8,13 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 
 class WaitTest(unittest.TestCase):
-    def test_bridge_process_error_retries_in_window_until_deadline_then_stops(self):
+    def test_bridge_process_error_is_in_history_and_never_retries(self):
         reader=(Path(__file__).parent/'read-drive-formal-inputs.mjs').resolve().as_uri()
         for kind,message in [('dns','Error: getaddrinfo ENOTFOUND bridge.invalid'),
                              ('login','Error: Bridge login required'),('timeout','spawnSync node ETIMEDOUT'),
                              ('upstream-looking','ValueError: REGISTRY_TARGET_MISSING: 2026-11-18 wed; waiting for upstream episode initialization')]:
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
-                root=Path(tmp);calls=[];clock=[0]
+                root=Path(tmp);calls=[]
                 result=('{status:null,signal:"SIGTERM",error:Object.assign(new Error('+json.dumps(message)+'),{code:"ETIMEDOUT"})}'
                         if kind=='timeout' else '{status:1,stderr:'+json.dumps(message)+'}')
                 code=f'''import {{collectFormal}} from {json.dumps(reader)};
@@ -25,19 +25,17 @@ catch(error) {{console.error(error.message);process.exitCode=1}}'''
                     return subprocess.run(['node','--input-type=module','-e',code,command[command.index('--out')+1]],**kwargs)
                 args=['--bridge-exec',str(root/'unused'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
                       '--episode','auto','--air-date','2026-11-18','--slot','wed','--feed-status-root',str(root/'state')]
-                # Window for wed 15:35->16:30 is 3300s (12 attempts @ 300s).
                 def execute():
                     return m.main(args,wall_now=datetime.datetime.fromisoformat('2026-11-18T15:35:00+08:00'),
-                                  now=lambda:clock[0],sleep=lambda dt:clock.__setitem__(0,clock[0]+dt),runner=runner)
-                with contextlib.redirect_stdout(io.StringIO()):
-                    exit_code=execute()
-                self.assertEqual(exit_code,3)
+                                  now=lambda:0,sleep=self.fail,runner=runner)
+                with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(SystemExit,'READINESS_ERROR_STOP'):
+                    execute()
                 rows=json.loads((root/'state/inbox/feed-status.json').read_text())['attempts']
-                self.assertIn(message,rows[1]['error'])
-                self.assertFalse(rows[1]['unknown_write'])
-                count_before=len(calls)
+                self.assertIn(message,rows[-1]['error'])
+                self.assertFalse(rows[-1]['unknown_write'])
+                self.assertEqual(len(calls),1)
                 with self.assertRaisesRegex(SystemExit,'READINESS_SLOT_ALREADY_STOPPED'): execute()
-                self.assertEqual(len(calls),count_before)
+                self.assertEqual(len(calls),1)
 
     def test_error_receipt_cannot_read_outside_the_attempt_or_follow_a_symlink(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -268,7 +266,7 @@ catch(error) {{console.error(error.message);process.exitCode=1}}'''
             self.assertEqual(timeouts,[10]);self.assertEqual(clock[0],10)
             self.assertFalse(list((root/'runs').glob('*/*-snapshot.json')))
 
-    def test_friday_source_drift_and_n2_transport_retry_to_1600_while_deterministic_remote_error_stops(self):
+    def test_friday_source_drift_retries_to_1600_without_moving_cutoff_or_publishing_unstable_bytes(self):
         for closed in [False, True]:
             with self.subTest(closed=closed), tempfile.TemporaryDirectory() as tmp:
                 root=Path(tmp);clock=[0];reads=[]
@@ -282,27 +280,15 @@ catch(error) {{console.error(error.message);process.exitCode=1}}'''
                 def execute():return m.main(args,wall_now=datetime.datetime(2026,11,6,15,35,tzinfo=m.TAIPEI),
                     now=lambda:clock[0],sleep=lambda t:clock.__setitem__(0,clock[0]+t),runner=runner)
                 with contextlib.redirect_stdout(io.StringIO()):
-                    self.assertEqual(execute(),3)
-                self.assertEqual(reads,list(range(0,1500,300)))
-                self.assertEqual(clock[0],1500)
+                    if closed:self.assertEqual(execute(),3)
+                    else:
+                        with self.assertRaisesRegex(SystemExit,'READINESS_ERROR_STOP'):execute()
+                self.assertEqual(reads,list(range(0,1500,300)) if closed else [0])
+                self.assertEqual(clock[0],1500 if closed else 0)
                 self.assertFalse(list(root.rglob('upload-manifest.json')))
                 stopped=json.loads(next(root.glob('runs/*.STOPPED.json')).read_bytes())
                 self.assertEqual(stopped['status'],'STOPPED')
-                self.assertIn('16:00',stopped['reason'])
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);clock=[0];reads=[]
-            def runner_det(command,**kwargs):
-                reads.append(clock[0]);target=Path(command[command.index('--out')+1])
-                target.with_name(target.stem+'-error.json').write_text(json.dumps({'stage':'verify','closedObserved':True,
-                    'exitCode':1,'transient_source_drift':None}))
-                return subprocess.CompletedProcess(command,1,b'',b'FORMAL_READER_FAILED')
-            args=['--bridge-exec',str(root/'bridge'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
-                '--episode','auto','--air-date','2026-11-06','--slot','fri']
-            with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(SystemExit,'READINESS_ERROR_STOP'):
-                m.main(args,wall_now=datetime.datetime(2026,11,6,15,35,tzinfo=m.TAIPEI),
-                    now=lambda:clock[0],sleep=lambda t:clock.__setitem__(0,clock[0]+t),runner=runner_det)
-            self.assertEqual(reads,[0])
+                if closed:self.assertIn('16:00',stopped['reason'])
 
     def test_only_isolated_plan_upstream_error_can_wait_without_creating_snapshot(self):
         for stage in ['plan','batch-1']:

@@ -1059,7 +1059,7 @@ const payload = {
     scanned_from: officialScanStart,
     scanned_to: endDate,
     official_row_count: officialCapitalEvents.length,
-    ...(skippedCapitalEvents.length ? { skipped_non_target_events: skippedCapitalEvents, complete: false } : {}),
+    ...(skippedCapitalEvents.length ? { skipped_non_target_events: skippedCapitalEvents } : {}),
     universe_events: officialCapitalEvents
       .filter((event) => universe.some((row) => row.code === event.code))
       .filter((event) => event.event_date > officialScanStart && event.event_date <= endDate)

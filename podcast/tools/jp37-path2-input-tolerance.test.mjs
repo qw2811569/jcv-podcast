@@ -525,8 +525,39 @@ test('A-P2-20, C-P2-05 & single round skip alert: prepareCoworkMaterials 跳過�
     warn: () => {},
   })
   assert.equal(notified.length, 1)
-  assert.match(notified[0].body, /跳過 2 項、共 4 項/u)
+  assert.match(notified[0].body, /候選代號 1／2/u)
+  assert.match(notified[0].body, /法說文件 1／2/u)
+  assert.doesNotMatch(notified[0].body, /跳過 2 項、共 4 項/u)
   assert.equal(result.selection.stockIds.includes('2330'), true)
+
+  // RULING-2: normal-missing-only (NOT_IN_EITHER_MARKET_DATASET + NO_QUARTER_ANCHOR) triggers 0 alerts
+  const normalRoot = makeTempRoot(t, 'jp37-norm-only-')
+  writeJson(normalRoot, 'episode-registry.json', { episodes: { ep52: { air_date: '2026-09-04', slot_type: 'fri' } } })
+  writeJson(normalRoot, 'ep52/editorial-intake-sources/research/material-coverage.json', {
+    episode: 'ep52',
+    additional_companies: [{ stock_id: '2330', group: 'peer' }],
+  })
+  writeJson(normalRoot, 'ep52/editorial-intake.preclose.json', {
+    source_receipts: [], candidate_union: [], tracking_universe: [],
+  })
+  const normalNotified = []
+  await prepareCoworkMaterials({
+    podcastRoot: normalRoot,
+    episodeArg: 'ep52',
+    collect: async () => ({
+      manifestPath: 'fixture',
+      manifest: {
+        dataset_gaps: [],
+        candidates: [
+          { stock_id: '2330', gaps: [{ field: 'quarterly_income_cumulative', reason: 'NOT_IN_EITHER_MARKET_DATASET' }, { field: 'mops_income_statement', reason: 'NO_QUARTER_ANCHOR' }] },
+        ],
+      },
+    }),
+    collectDocuments: async () => ({ manifest: { documents: [], gaps: [] }, manifestPath: 'fixture' }),
+    notify: async (msg) => { normalNotified.push(msg) },
+    warn: () => {},
+  })
+  assert.equal(normalNotified.length, 0, 'normal missing items alone must trigger 0 alerts')
 
   // Empty valid candidates still fails closed (B gate)
   const rootEmpty = makeTempRoot(t)
@@ -657,7 +688,7 @@ test('M4: MOPS HTTP 4xx 計入系統性熔斷門檻，且含 MOPS_HTTP_4XX 的 m
   assert.equal(rerun.manifest.candidates.find((c) => c.stock_id === '3101').gaps.some((g) => g.reason === 'MOPS_HTTP_4XX'), false)
 })
 
-test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警（含 brief 專屬缺口與後續步驟失敗時仍送出）', (t) => {
+test('M5, M6 & RULING-2: executeCoworkHandoffPlan 正常缺件 0 則、混合只發 1 則分類告警且不計算正常缺件', (t) => {
   const root = makeTempRoot(t, 'jp37-handoff-')
   fs.mkdirSync(path.join(root, 'ep52/cowork'), { recursive: true })
   const plan = {
@@ -667,6 +698,39 @@ test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警（含 brief 專
       { tool: 'build-cowork-brief.mjs', args: ['--episode', 'ep52', '--phase', 'research', '--write'] },
     ],
   }
+
+  // Case 1 (RULING-2): ONLY normal missing items across prepare & brief -> 0 alerts
+  const normalAlerts = []
+  executeCoworkHandoffPlan({
+    podcastDir: root,
+    plan,
+    runner: (_cmd, args, opts) => {
+      const skipFile = opts?.env?.JCV_COWORK_ROUND_SKIP_FILE
+      const tool = path.basename(args[0])
+      if (tool === 'prepare-cowork-materials.mjs') {
+        fs.appendFileSync(skipFile, JSON.stringify({
+          step: 'prepare-cowork-materials',
+          episode: 'ep52',
+          categories: [],
+          items: [],
+          normalNotes: ['2330:NOT_IN_EITHER_MARKET_DATASET', '2026-09-04:twse_price:待收盤'],
+        }) + '\n')
+      } else if (tool === 'build-cowork-brief.mjs') {
+        fs.appendFileSync(skipFile, JSON.stringify({
+          step: 'build-cowork-brief',
+          episode: 'ep52',
+          categories: [],
+          items: [],
+          normalNotes: ['PREVIOUS_WINDOW_ABSENT', 'HOLDINGS_SOURCE_ABSENT'],
+        }) + '\n')
+      }
+      return { status: 0, stdout: '', stderr: '' }
+    },
+    alertRunner: (payload) => normalAlerts.push(payload),
+  })
+  assert.equal(normalAlerts.length, 0, 'normal missing items only must trigger 0 alerts in handoff')
+
+  // Case 2 (RULING-2 Mixed): real failures + normal missing -> 1 categorized alert excluding normal missing from counts
   const alerts = []
   executeCoworkHandoffPlan({
     podcastDir: root,
@@ -679,20 +743,23 @@ test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警（含 brief 專
         fs.appendFileSync(skipFile, JSON.stringify({
           step: 'prepare-cowork-materials',
           episode: 'ep52',
-          skippedCount: 1,
-          totalCount: 12,
-          items: [{ item: '2026-09-04:twse_price', reason: 'OFFICIAL_INPUT_NOT_COLLECTED_OR_NON_SESSION' }],
+          categories: [{ label: '法說文件', skipped: 1, total: 5 }, { label: '行情來源', skipped: 1, total: 12 }],
+          items: [
+            { item: '842120261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT' },
+            { item: '2026-09-04:twse_price', reason: 'OFFICIAL_JSON_CORRUPT' },
+          ],
+          normalNotes: ['2330:NO_QUARTER_ANCHOR'],
         }) + '\n')
       } else if (tool === 'build-cowork-brief.mjs') {
         fs.appendFileSync(skipFile, JSON.stringify({
           step: 'build-cowork-brief',
           episode: 'ep52',
-          skippedCount: 2,
-          totalCount: 5,
+          categories: [{ label: '研究原料', skipped: 1, total: 6 }, { label: '選用檔', skipped: 1, total: 1 }],
           items: [
-            { item: 'RESEARCH_DOCUMENTS_GAP_ONLY', code: 'RESEARCH_DOCUMENTS_GAP_ONLY', overlapWithPrepare: true, reason: '缺件：本輪研究文件沒有可引用的法說文件' },
-            { item: 'DAILY_ANALYSIS_INVALID', code: 'DAILY_ANALYSIS_INVALID', overlapWithPrepare: false, reason: '缺件：選用檔 daily_analysis 格式無效已跳過' },
+            { item: 'RESEARCH_DOCUMENTS_GAP_ONLY', code: 'RESEARCH_DOCUMENTS_GAP_ONLY', overlapWithPrepare: true, isNormalMissing: false, categoryLabel: '研究原料', reason: '缺件：本輪研究文件沒有可引用的法說文件' },
+            { item: 'DAILY_ANALYSIS_INVALID', code: 'DAILY_ANALYSIS_INVALID', overlapWithPrepare: false, isNormalMissing: false, categoryLabel: '選用檔', reason: '缺件：選用檔 daily_analysis 格式無效已跳過' },
           ],
+          normalNotes: ['HOLDINGS_SOURCE_ABSENT'],
         }) + '\n')
       }
       return { status: 0, stdout: '', stderr: '' }
@@ -700,10 +767,13 @@ test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警（含 brief 專
     alertRunner: (payload) => alerts.push(payload),
   })
   assert.equal(alerts.length, 1, 'executeCoworkHandoffPlan must emit exactly 1 consolidated alert per round')
-  assert.match(alerts[0].body, /跳過 2 項、共 13 項/u)
-  assert.match(alerts[0].body, /DAILY_ANALYSIS_INVALID/u)
+  assert.match(alerts[0].body, /法說文件 1／5/u)
+  assert.match(alerts[0].body, /行情來源 1／12/u)
+  assert.match(alerts[0].body, /選用檔 1／1/u)
+  assert.match(alerts[0].body, /另記正常缺件：.*HOLDINGS_SOURCE_ABSENT/u)
+  assert.doesNotMatch(alerts[0].body, /法說文件 2／/u)
 
-  // Later step exits 1 -> throws original failure AND still flushes prepare skip alert in finally
+  // Case 3: Later step exits 1 -> throws original failure AND still flushes real skip alert in finally
   const failAlerts = []
   assert.throws(
     () => executeCoworkHandoffPlan({
@@ -716,9 +786,9 @@ test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警（含 brief 專
           fs.appendFileSync(skipFile, JSON.stringify({
             step: 'prepare-cowork-materials',
             episode: 'ep52',
-            skippedCount: 1,
-            totalCount: 12,
+            categories: [{ label: '法說文件', skipped: 1, total: 5 }],
             items: [{ item: '842120261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT' }],
+            normalNotes: [],
           }) + '\n')
           return { status: 0, stdout: '', stderr: '' }
         }
@@ -729,5 +799,5 @@ test('M5 & M6: executeCoworkHandoffPlan 整合單一研究告警（含 brief 專
     /build-cowork-brief\.mjs 失敗（exit 1）/u,
   )
   assert.equal(failAlerts.length, 1, 'later-step failure must still flush consolidated skip alert')
-  assert.match(failAlerts[0].body, /跳過 1 項、共 12 項/u)
+  assert.match(failAlerts[0].body, /法說文件 1／5/u)
 })

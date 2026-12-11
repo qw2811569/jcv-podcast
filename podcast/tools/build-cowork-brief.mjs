@@ -2653,44 +2653,53 @@ async function main() {
     const result = writeCoworkBrief({ podcastDir: options.podcastDir, brief })
     const classifyBriefPolicySkip = (rule, index) => {
       const prefixes = [
-        ['缺件：候選財報原料本輪未成檔', 'CANDIDATE_FINANCIALS_FILE_ABSENT', true],
-        ['缺件：研究用行情歷史沒有可驗證來源', 'RESEARCH_MARKET_HISTORY_NO_VERIFIABLE_SOURCE', true],
-        ['缺件：法說／研究文件沒有可驗證來源', 'RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE', true],
-        ['缺件：本輪研究文件沒有可引用的法說文件', 'RESEARCH_DOCUMENTS_GAP_ONLY', true],
-        ['缺件：選用檔 daily_analysis', 'DAILY_ANALYSIS_INVALID', false],
-        ['缺件：上集公開預告母體', 'PREVIOUS_WINDOW_ABSENT', false],
-        ['缺件：本人持倉交接缺件', 'HOLDINGS_SOURCE_ABSENT', false],
+        ['缺件：候選財報原料本輪未成檔', 'CANDIDATE_FINANCIALS_FILE_ABSENT', true, false, '研究原料'],
+        ['缺件：研究用行情歷史沒有可驗證來源', 'RESEARCH_MARKET_HISTORY_NO_VERIFIABLE_SOURCE', true, false, '研究原料'],
+        ['缺件：法說／研究文件沒有可驗證來源', 'RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE', true, false, '研究原料'],
+        ['缺件：本輪研究文件沒有可引用的法說文件', 'RESEARCH_DOCUMENTS_GAP_ONLY', true, false, '研究原料'],
+        ['缺件：選用檔 daily_analysis', 'DAILY_ANALYSIS_INVALID', false, false, '選用檔'],
+        ['缺件：上集公開預告母體', 'PREVIOUS_WINDOW_ABSENT', false, true, '正常缺件'],
+        ['缺件：本人持倉交接缺件', 'HOLDINGS_SOURCE_ABSENT', false, true, '正常缺件'],
       ]
-      for (const [prefix, code, overlapWithPrepare] of prefixes) {
+      for (const [prefix, code, overlapWithPrepare, isNormalMissing, categoryLabel] of prefixes) {
         if (rule.startsWith(prefix)) {
-          return { item: code, code, overlapWithPrepare, reason: rule.slice(0, 80) }
+          return { item: code, code, overlapWithPrepare, isNormalMissing, categoryLabel, reason: rule.slice(0, 80) }
         }
       }
-      return { item: `brief_policy_${index + 1}`, code: 'BRIEF_POLICY_GAP', overlapWithPrepare: false, reason: rule.slice(0, 80) }
+      return { item: `brief_policy_${index + 1}`, code: 'BRIEF_POLICY_GAP', overlapWithPrepare: false, isNormalMissing: false, categoryLabel: '其他輸入', reason: rule.slice(0, 80) }
     }
-    const alertItems = (brief.guardrails?.source_policy ?? [])
+    const classifiedPolicies = (brief.guardrails?.source_policy ?? [])
       .filter((rule) => rule.startsWith('缺件：'))
       .map(classifyBriefPolicySkip)
-    if (alertItems.length > 0) {
-      const skipFile = process.env.JCV_COWORK_ROUND_SKIP_FILE
-      if (skipFile) {
-        fs.appendFileSync(skipFile, JSON.stringify({
-          step: 'build-cowork-brief',
-          episode: brief.episode,
-          skippedCount: alertItems.length,
-          totalCount: brief.required_inputs.length + alertItems.length,
-          items: alertItems,
-        }) + '\n', 'utf8')
-      } else {
-        await emitRoundSkipAlert({
-          podcastDir: options.podcastDir,
-          pathLabel: 'research build-cowork-brief',
-          episode: brief.episode,
-          skippedCount: alertItems.length,
-          totalCount: brief.required_inputs.length + alertItems.length,
-          items: alertItems,
-        })
-      }
+    const realBriefItems = classifiedPolicies.filter((entry) => !entry.isNormalMissing)
+    const normalBriefNotes = classifiedPolicies.filter((entry) => entry.isNormalMissing).map((entry) => entry.item)
+    const briefCategoryCounts = new Map()
+    for (const entry of realBriefItems) {
+      briefCategoryCounts.set(entry.categoryLabel, (briefCategoryCounts.get(entry.categoryLabel) ?? 0) + 1)
+    }
+    const briefCategories = [...briefCategoryCounts.entries()].map(([label, skipped]) => ({
+      label,
+      skipped,
+      total: label === '選用檔' ? skipped : brief.required_inputs.length + skipped,
+    }))
+    const skipFile = process.env.JCV_COWORK_ROUND_SKIP_FILE
+    if (skipFile && (realBriefItems.length > 0 || normalBriefNotes.length > 0)) {
+      fs.appendFileSync(skipFile, JSON.stringify({
+        step: 'build-cowork-brief',
+        episode: brief.episode,
+        categories: briefCategories,
+        items: realBriefItems,
+        normalNotes: normalBriefNotes,
+      }) + '\n', 'utf8')
+    } else if (realBriefItems.length > 0) {
+      await emitRoundSkipAlert({
+        podcastDir: options.podcastDir,
+        pathLabel: 'research build-cowork-brief',
+        episode: brief.episode,
+        categories: briefCategories,
+        items: realBriefItems,
+        normalNotes: normalBriefNotes,
+      })
     }
     const relative = posixRelative(fs.realpathSync(options.podcastDir), fs.realpathSync(result.target))
     console.log(

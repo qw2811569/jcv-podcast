@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "770d3e86e75e8cc54617cd720df7740a8750c047db8635d33aa2ce386d031ca6"
+      "sha256": "10571920484be37bb1996957aa3d81fd708c12fdd333fb9f59cec4d2725b5b2f"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -587,7 +587,7 @@
     },
     {
       "path": "podcast/tools/collect-weekly-scorecard.mjs",
-      "sha256": "57c4c447aa7dc85f03c35465ba4781f66ac6afd35dda1ecc9773dd5b5dd59165"
+      "sha256": "9041fbbdd55f649588b6bdc1519e0c52b125fb8a8be4dc3007c2307a53067bb6"
     },
     {
       "path": "podcast/tools/collect-weekly-taiwan-watch-calendar.mjs",
@@ -831,11 +831,11 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "d584057dc5dcf1d60d877406f96c2ebf1cbb7a93a5f1c4d6f97c42ab4a5e3f7c"
+      "sha256": "e8105ce0392f50a1860f4c23a2d1276110d7f1d4c9bbc814885e84a493f633c6"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "101043e6ec890bd8ab400ad2d27fe53d50e298b4a79a30db7d33c389c4dba3f6"
+      "sha256": "a4e4f805940bc478865c7edf772b4777ef3c57666071fe2f2a87616cb076596b"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
@@ -883,7 +883,7 @@
     },
     {
       "path": "podcast/tools/lib/feed-status.py",
-      "sha256": "687e51b3f7a62951c05afa7d0b9e4995f0b9c3953ea93d09774a2fd02819b7d9"
+      "sha256": "18d34bf09869b5d210db26dd56c405190c0dddd3393d144a982f0cd2007c1c1a"
     },
     {
       "path": "podcast/tools/lib/finalization-gap.mjs",
@@ -983,7 +983,7 @@
     },
     {
       "path": "podcast/tools/lib/input-tolerance.mjs",
-      "sha256": "f377f50134b43a36e21a3be82fc6e90b4d95f60bb477b512136785b15493e315"
+      "sha256": "4e308685f9996d8bf1f0eba81d792b072dd8a5f4baf5296a43547c472aeb467a"
     },
     {
       "path": "podcast/tools/lib/instagram-publication.mjs",
@@ -1507,7 +1507,7 @@
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
-      "sha256": "995484c07d077f618388cd79c36be3936a585178a7326491ec282eb058f24dd4"
+      "sha256": "d2a831d1516497236f5cde341df4b2b982bad197cdc83035ea95ce6f6b989c61"
     },
     {
       "path": "podcast/tools/prepare-ep58-friday-release.mjs",
@@ -1635,7 +1635,7 @@
     },
     {
       "path": "podcast/tools/run-cowork-handoff.mjs",
-      "sha256": "fffff74c04d8ae41cb793b9b3b6d7d319f8d40ce897adbe9e3c984b5ca34f02d"
+      "sha256": "0396932b7b3e7c27f3bef2cc382cef55dff61b8d8f499b617870f41fb96a2c6f"
     },
     {
       "path": "podcast/tools/run-cowork-intake-job.mjs",
@@ -1775,7 +1775,7 @@
     },
     {
       "path": "podcast/tools/sync-published-registry.py",
-      "sha256": "d3261bbdfc0b727d6bab618e7857faa8a6c6c5dc844decc1e5f37e3a76ad340c"
+      "sha256": "f0667c9e9789718801b7e96d8bc42f3bb1cb1d7daf4085df1589e38c2be1d255"
     },
     {
       "path": "podcast/tools/sync-staged-recording-notion.mjs",

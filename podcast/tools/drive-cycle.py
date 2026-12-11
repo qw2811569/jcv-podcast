@@ -28,7 +28,6 @@ status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file_
 feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.exec_module(feed_status)
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
-DEFAULT_NOTIFICATION_ROOT = Path('/home/chenkuichen/app/jcv-podcast/podcast')
 METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 OPTIONAL_NEW_METHODS = {'app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'}
 
@@ -93,7 +92,7 @@ def card_material_rows(manifest):
             raise ValueError('CARD_SOURCE_PATH_INVALID')
         sources.add(source)
         target = prefix + '/originals/' + source
-        extension = Path(source).suffix.lower()
+        extension = Path(source).suffix
         if row.get('folder_path') != str(Path(target).parent) or row.get('file_name') != Path(target).name \
                 or extension not in MATERIAL_MIME or row.get('mime_type') != MATERIAL_MIME[extension] \
                 or row.get('operation') != 'upload_or_reuse_exact' or row.get('publish_last') is not False or 'folder_id' in row:
@@ -546,11 +545,11 @@ def check_methods(manifest, evidence_root, *, read_only=None):
                 raise ValueError('METHOD_INVENTORY_INCOMPLETE')
             names = {row['file_name'] for row in candidates}
             for row in listing['files']:
-                name = row.get('name') or row.get('title')
+                name = row.get('name', row.get('title'))
                 if name not in names:
                     continue
                 meta = read(lambda: drive.metadata(row['id']))
-                if meta.get('id') != row['id'] or (meta.get('name') or meta.get('title')) != name \
+                if meta.get('id') != row['id'] or meta.get('name', meta.get('title')) != name \
                         or meta.get('parent_ids') != [METHOD_FOLDER] or meta.get('mime_type') != 'text/markdown':
                     raise ValueError('METHOD_RAW_INVENTORY_INVALID: ' + name)
                 raw = read(lambda: drive.raw(meta))
@@ -602,7 +601,7 @@ def preflight_upload(ready):
         drive = read_only(native_drive)
         try:
             meta = read_only(lambda: drive.metadata('1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'))
-            if meta.get('id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt' or meta.get('parent_ids') != [INBOX_FOLDER] or (meta.get('name') or meta.get('title')) != 'session-packet.json' or meta.get('mime_type') != 'application/json':
+            if meta.get('id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt' or meta.get('parent_ids') != [INBOX_FOLDER] or meta.get('name', meta.get('title')) != 'session-packet.json' or meta.get('mime_type') != 'application/json':
                 raise ValueError('SECOND_FEED_CURRENT_PACKET_SCOPE_MISMATCH')
             packet_raw = read_only(lambda: drive.raw(meta))
             if hashlib.sha256(packet_raw).hexdigest() != manifest.get('previous_feed_packet_sha256'):
@@ -878,7 +877,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
                      'reason': f'{type(error).__name__}: {error}', 'preparation': ready})
 
 
-def execute_once(state_root, key, identity, prepare, upload, *, notification_root=DEFAULT_NOTIFICATION_ROOT):
+def execute_once(state_root, key, identity, prepare, upload):
     """One persistent intent per natural slot or approved replay, including unknown outcomes."""
     root = Path(state_root)
     root.mkdir(parents=True, exist_ok=True)
@@ -892,8 +891,7 @@ def execute_once(state_root, key, identity, prepare, upload, *, notification_roo
                     **identity, 'previous': previous}
 
         history = feed_status.FeedStatus(root, date=identity.get('date') or datetime.datetime.now(TAIPEI).date().isoformat(),
-                                        slot=identity.get('slot'), episode=identity.get('episode'),
-                                        notification_root=notification_root)
+                                        slot=identity.get('slot'), episode=identity.get('episode'))
         return run_preparation(identity, prepare, upload, lambda value: save_intent(state_file, value), history)
 
 
@@ -1103,8 +1101,7 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
                     context['charged'][counter] = accounting['used'][counter] + observed
                     delivered = {**delivered, 'status': 'STOPPED', 'reason': 'RESUME_OBSERVED_BUDGET_EXCEEDED'}
             return delivered
-        history = feed_status.FeedStatus(root, date=identity['date'], slot=identity['slot'], episode=request['episode'],
-                                        notification_root=DEFAULT_NOTIFICATION_ROOT)
+        history = feed_status.FeedStatus(root, date=identity['date'], slot=identity['slot'], episode=request['episode'])
         return run_preparation(identity, prepare, bounded_upload, save, history)
 
 
@@ -1332,76 +1329,6 @@ def alert_friday_stop(result, *, coordination=Path('/home/chenkuichen/app/test/.
     return receipt
 
 
-def alert_slot_outcome(result, *, coordination=Path('/home/chenkuichen/app/test/.tmp/session-coordination.md'),
-                       notification_root=Path('/home/chenkuichen/app/jcv-podcast/podcast'), runner=subprocess.run):
-    if not isinstance(result, dict):
-        return None
-    slot = result.get('slot')
-    status = result.get('status')
-    if slot == 'fri' and status in {'STOPPED', 'ALREADY_STOPPED'}:
-        return alert_friday_stop(result, coordination=coordination, notification_root=notification_root, runner=runner)
-
-    def send_ops(title, body):
-        line = ' '.join(str(body).splitlines())
-        module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
-        script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
-                  'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
-                  'title:process.argv[2],body:process.argv[3]})))')
-        try:
-            sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), title, line],
-                          capture_output=True, text=True, timeout=30, check=True)
-            return {'notification': json.loads(sent.stdout)}
-        except (OSError, subprocess.SubprocessError, ValueError) as error:
-            return {'notification_error': type(error).__name__}
-
-    if slot == 'wed' and status in {'STOPPED', 'ALREADY_STOPPED'}:
-        stopped = result.get('previous', result)
-        reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
-        episode = (stopped.get('preparation') or {}).get('episode') or stopped.get('episode') or 'unknown'
-        key = f"{result.get('date', 'unknown')}-wed"
-        body = f"{episode} {key} stage={stopped.get('stage', 'unknown')} reason={reason}"
-        receipt = {'status': 'WEDNESDAY_FEED_STOPPED', 'key': key, 'reason': reason}
-        try:
-            with coordination.open('a') as output:
-                output.write('podcast:drive-feed STOPPED ' + ' '.join(body.splitlines()) + '\n')
-                output.flush(); os.fsync(output.fileno())
-            receipt['coordination'] = 'APPENDED'
-        except OSError as error:
-            receipt['coordination_error'] = type(error).__name__
-        receipt.update(send_ops('週三放料 STOPPED', body))
-        print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
-        return receipt
-
-    prep = result.get('preparation') if isinstance(result.get('preparation'), dict) else {}
-    raw_gaps = prep.get('gaps') if isinstance(prep.get('gaps'), list) else result.get('gaps')
-    gaps = [str(g) for g in raw_gaps] if isinstance(raw_gaps, list) else []
-    if status in {'DONE', 'READY', 'READY_PARTIAL'} and gaps:
-        episode = prep.get('episode') or result.get('episode') or 'unknown'
-        file_count = None
-        raw_count = prep.get('file_count') if isinstance(prep.get('file_count'), int) else result.get('file_count')
-        if type(raw_count) is int and raw_count >= 0:
-            file_count = raw_count
-        elif isinstance(prep.get('files'), list):
-            file_count = len(prep['files'])
-        else:
-            manifest_ref = prep.get('manifest') or result.get('manifest')
-            if isinstance(manifest_ref, str) and manifest_ref:
-                try:
-                    manifest_data = json.loads(Path(manifest_ref).read_bytes())
-                    if isinstance(manifest_data.get('files'), list):
-                        file_count = len(manifest_data['files'])
-                except (OSError, ValueError, TypeError):
-                    file_count = None
-        total = max(len(gaps), (file_count or 0) + len(gaps))
-        detail = '、'.join(g[:60] for g in gaps[:10])
-        title = f'韭菜之聲｜drive-feed 本輪跳過部分項目（{episode}）'
-        body = f'本輪 drive-feed（{episode}）跳過 {len(gaps)} 項、共 {total} 項。項目：{detail}'
-        receipt = {'status': 'DRIVE_FEED_SKIP_ALERT', 'episode': episode, 'skipped': len(gaps), 'total': total}
-        receipt.update(send_ops(title, body))
-        return receipt
-    return None
-
-
 def main(argv=None):
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1471,8 +1398,7 @@ def main(argv=None):
     now = datetime.datetime.now(datetime.timezone.utc)
     local = now.astimezone(TAIPEI)
     slot = slot_for(now)
-    history = feed_status.FeedStatus(args.state_root, date=local.date().isoformat(), slot=slot[1] if slot else None,
-                                    notification_root=DEFAULT_NOTIFICATION_ROOT)
+    history = feed_status.FeedStatus(args.state_root, date=local.date().isoformat(), slot=slot[1] if slot else None)
     history.run('environment', require_development_host)
     if not args.replay_manifest and not args.resume_prepare_key and no_slot_receipt(now) is not None:
         result = execute_slot(now, args.state_root, None, None)
@@ -1602,7 +1528,7 @@ operation=update_or_create_unique、publish_last=false 的該列：完整列舉�
     else:
         result = (execute_replay(now, args.state_root, replay, upload) if replay else
                   execute_slot(now, args.state_root, prepare, upload))
-    alert_slot_outcome(result)
+    alert_friday_stop(result)
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
 

@@ -77,8 +77,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
     })
     if (result.status !== 0) {
       // A failed Bridge process did not prove a closed remote result. Preserve
-      // bounded diagnostics separately from any partial original; read-only stage retries
-      // (N2) are gated by wait-drive-session.py, never upload.
+      // bounded diagnostics separately from any partial original; never retry it.
       const body = Buffer.from(`process error:\n${String(result.error?.stack ?? result.error?.message ?? result.error ?? '')}\nstderr:\n${String(result.stderr ?? '')}\nstdout:\n${String(result.stdout ?? '')}`)
       const status = Number.isInteger(result.status) ? result.status : null
       const signal = typeof result.signal === 'string' ? result.signal.slice(0, 64) : null
@@ -103,7 +102,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
         && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: ' + gap)
       const drift = label !== 'plan' && receipt.closedObserved === true && receipt.exitCode === 1 && absentBriefPath
         && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath)
-      const changed = receipt.closedObserved === true && receipt.exitCode === 1
+      const changed = request.slot === 'fri' && receipt.closedObserved === true && receipt.exitCode === 1
         ? fs.readFileSync(output + '.json', 'utf8').split('\n').map(line => line.replace(/\r$/u, '')).find(line => /^ValueError: SOURCE_CHANGED_DURING_READ: [^\r\n]+$/u.test(line))?.slice('ValueError: '.length) : null
       fs.writeFileSync(stem + '-error.json', JSON.stringify({ stage: label, closedObserved: receipt.closedObserved,
         exitCode: receipt.exitCode, upstream_gap: upstream ? gap : null, transient_source_drift: changed ?? (drift ? 'SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath : null), isolated_output: output + '.json',

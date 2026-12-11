@@ -70,7 +70,6 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     parser.add_argument('--feed-number', type=int, choices=[1, 2], default=1)
     parser.add_argument('--previous-manifest', type=Path)
     parser.add_argument('--feed-status-root', type=Path)
-    parser.add_argument('--notification-root', type=Path, default=Path('/home/chenkuichen/app/jcv-podcast/podcast'))
     parser.add_argument('--late-first', action='store_true', help='18:40 recovery before any first upload intent')
     args = parser.parse_args(argv)
     if (args.feed_number == 2) != bool(args.previous_manifest) or (args.slot == 'wed' and args.feed_number != 1):
@@ -94,8 +93,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     run = args.root.resolve() / datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     run.mkdir(parents=True, exist_ok=False)
     history = feed_status.FeedStatus(args.feed_status_root or run, date=args.air_date, slot=args.slot,
-                                    episode=None if args.episode == 'auto' else args.episode,
-                                    notification_root=args.notification_root)
+                                    episode=None if args.episode == 'auto' else args.episode)
     last = {}
     pinned_episode = None
     last_snapshot = None
@@ -177,15 +175,14 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             history.record(phase, details.get('status', 'OK' if result.returncode == 0 else 'ERROR'),
                 error=(collector_error(snapshot, result.stdout+result.stderr) if index == 0 else
                        (result.stdout+result.stderr).decode(errors='replace')) if result.returncode else '',
-                missing=(details.get('gaps') or []) + ((details.get('card_gaps') or []) if index == 0 else []),
+                missing=details.get('gaps', []) + (details.get('card_gaps', []) if index == 0 else []),
                 attempt_id=intent['attempt_id'])
             if result.returncode != 0:
                 if index == 0:
                     gap = f'REGISTRY_TARGET_MISSING: {args.air_date} {args.slot}; waiting for upstream episode initialization'
                     # The existing Node reader wraps a remote ValueError as exit 1.
-                    # Non-transport upstream/source drift errors and N2 read-only transport
-                    # failures (bridge_process / closedObserved=False on plan/batch-*/verify)
-                    # retry within the slot window; upload or UNKNOWN never retry.
+                    # Recover only that named error from its isolated, closed plan-failure witness;
+                    # arbitrary transport failures remain terminal.
                     direct = result.returncode == 3 and gap in (result.stdout + result.stderr).decode(errors='replace')
                     error_file = snapshot.with_name(snapshot.stem + '-error.json')
                     remote = False
@@ -204,22 +201,11 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                         last.update(status='WAITING_SOURCE_STABLE',source_gap=drift,collector_exit=1)
                         print(json.dumps({'attempt':number,**last}),flush=True)
                         return None
-                    if (error_file.is_file() and not snapshot.exists()
+                    if (args.slot == 'fri' and error_file.is_file() and not snapshot.exists()
                             and receipt.get('closedObserved') is True and receipt.get('exitCode') == 1
                             and re.fullmatch(r'(?:plan|batch-[1-9][0-9]*|verify)', str(receipt.get('stage')))
                             and isinstance(drift, str) and re.fullmatch(r'SOURCE_CHANGED_DURING_READ: [^\r\n]+', drift)):
                         last.update(status='WAITING_SOURCE_STABLE', source_gap=drift, collector_exit=1)
-                        print(json.dumps({'attempt': number, **last}), flush=True)
-                        return None
-                    if (error_file.is_file() and not snapshot.exists()
-                            and re.fullmatch(r'(?:plan|batch-[1-9][0-9]*|verify)', str(receipt.get('stage')))
-                            and (receipt.get('failure_kind') == 'bridge_process' or receipt.get('closedObserved') is False)):
-                        last.update(
-                            status='WAITING_TRANSPORT',
-                            transport_error=receipt.get('failure_kind') or 'closed_not_observed',
-                            stage=receipt.get('stage'),
-                            collector_exit=result.returncode,
-                        )
                         print(json.dumps({'attempt': number, **last}), flush=True)
                         return None
                     if direct or remote:
@@ -239,7 +225,6 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 or value.get('status') not in {'READY', 'READY_PARTIAL'}):
             raise SystemExit('MANIFEST_NOT_CURRENT_READY')
         pointer = {'status': value['status'], 'episode': pinned_episode, 'feed_number': args.feed_number, 'manifest': str(manifest),
-                   'file_count': len(value.get('files', [])) if isinstance(value.get('files'), list) else 0,
                    'core_ready': value['core_ready'], 'gaps': value['gaps'], 'core_gaps': value['core_gaps'],
                    'captured_at':current['at_utc'],'formal_snapshot':str(snapshot),'formal_snapshot_sha256':hashlib.sha256(snapshot.read_bytes()).hexdigest(),
                    'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
@@ -259,12 +244,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         print(json.dumps(stopped), flush=True)
         raise
     if result is None:
-        if last.get('status') == 'WAITING_TRANSPORT':
-            reason = (f"{cutoff_time[:5]} Taipei cutoff; transport failed at "
-                      f"stage={last.get('stage') or 'unknown'} ({last.get('transport_error') or 'bridge_process'})")
-        else:
-            reason = cutoff_time[:5] + ' Taipei cutoff; no research originals'
-        stopped = {**last, 'status': 'STOPPED', 'reason': reason, 'run': str(run)}
+        stopped = {**last, 'status': 'STOPPED', 'reason': cutoff_time[:5] + ' Taipei cutoff; no research originals', 'run': str(run)}
         save_stop(stopped)
         print(json.dumps(stopped), flush=True)
         return 3

@@ -22,10 +22,6 @@ spec_nat = importlib.util.spec_from_file_location('native_adapter', Path(__file_
 nat = importlib.util.module_from_spec(spec_nat)
 spec_nat.loader.exec_module(nat)
 
-spec_batch = importlib.util.spec_from_file_location('batch_receipt', Path(__file__).with_name('drive-batch-receipt.py'))
-batch = importlib.util.module_from_spec(spec_batch)
-spec_batch.loader.exec_module(batch)
-
 FOLDER = 'application/vnd.google-apps.folder'
 
 
@@ -171,57 +167,6 @@ class Path3ToleranceTest(unittest.TestCase):
             with unittest.mock.patch.object(disc, 'collect_revision', side_effect=incomplete_r0):
                 with self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
                     disc.discover('ep67', root / 'out', root / 'state', drive)
-
-    def test_c_p3_06_corrupt_older_fri_feed_state_skipped_only_when_newer_done_sha_verified(self):
-        brief = {'air_date': '2026-10-02', 'slot_type': 'fri'}
-        packet_sha = 'a' * 64
-        brief_sha = 'b' * 64
-        brief_row = {'drive_ids': ['brief-drive-1'], 'sha256': brief_sha}
-        done_state = {
-            'status': 'DONE',
-            'date': '2026-10-02',
-            'slot': 'fri',
-            'upload': {
-                'status': 'DONE',
-                'episode': 'ep60',
-                'packet_id': batch.PACKET_ID,
-                'packet_raw_sha256': packet_sha,
-                'verified_files': [
-                    {'drive_id': 'brief-drive-1', 'sha256': brief_sha, 'readback_sha256': brief_sha}
-                ],
-            },
-        }
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / '2026-10-02-fri.json').write_text('{corrupt-legacy-json')
-            (root / '2026-10-02-fri-1.json').write_text(json.dumps(done_state))
-            alerts = []
-            res = batch.check_handoff(root, 'ep60', brief, packet_sha, brief_row, notify=lambda t, b: alerts.append((t, b)))
-            self.assertEqual(res['status'], 'VERIFIED')
-            self.assertEqual(res['latest'], '2026-10-02-fri-1')
-            self.assertEqual(len(res['skipped_feed_states']), 1)
-            self.assertEqual(len(alerts), 1)
-            self.assertRegex(alerts[0][1], r'跳過 1 項、共 2 項')
-
-            # Notify throwing must not block check_handoff
-            res2 = batch.check_handoff(root, 'ep60', brief, packet_sha, brief_row, notify=lambda t, b: (_ for _ in ()).throw(OSError('alert down')))
-            self.assertEqual(res2['status'], 'VERIFIED')
-
-            # Negative 1: newer DONE state mismatches packet_sha -> raises
-            with self.assertRaises(batch.BatchError):
-                batch.check_handoff(root, 'ep60', brief, 'c' * 64, brief_row)
-
-            # Negative 2: newer state STOPPED + older corrupt -> raises
-            (root / '2026-10-02-fri-1.json').write_text(json.dumps({**done_state, 'status': 'STOPPED'}))
-            with self.assertRaises(batch.BatchError):
-                batch.check_handoff(root, 'ep60', brief, packet_sha, brief_row)
-
-            # Negative 3: newer fri-2 corrupt while fri DONE -> raises
-            (root / '2026-10-02-fri-1.json').write_text(json.dumps(done_state))
-            (root / '2026-10-02-fri-2.json').write_text('{corrupt-newer-json')
-            with self.assertRaises(batch.BatchError):
-                batch.check_handoff(root, 'ep60', brief, packet_sha, brief_row)
 
 
 if __name__ == '__main__':

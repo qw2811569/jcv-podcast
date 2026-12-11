@@ -438,74 +438,98 @@ export async function prepareCoworkMaterials({
       },
     })
   }
-  const skipMap = new Map()
-  const addSkipItem = (key, item, reason) => {
-    const existing = skipMap.get(key)
-    if (!existing) {
-      skipMap.set(key, { item, reasons: new Set([reason]) })
-    } else {
-      existing.reasons.add(reason)
-    }
+  const addSkip = (map, key, item, reason) => {
+    const existing = map.get(key)
+    if (!existing) map.set(key, { item, reasons: new Set([reason]) })
+    else existing.reasons.add(reason)
   }
+  const tickerSkips = new Map()
+  const datasetSkips = new Map()
+  const realFinancialSkips = new Map()
+  const docSkips = new Map()
+  const realMarketCellSkips = new Map()
+  const realMarketStockSkips = new Map()
+  const normalNotes = []
+  const NORMAL_FINANCIAL_GAPS = new Set(['NOT_IN_EITHER_MARKET_DATASET', 'NO_QUARTER_ANCHOR'])
+  const NORMAL_MARKET_GAPS = new Set(['OFFICIAL_INPUT_NOT_COLLECTED_OR_NON_SESSION'])
+
   for (const g of selection.selectionGaps ?? []) {
     const label = g.raw_ticker ?? g.source ?? 'ticker'
-    addSkipItem(`ticker:${label}`, label, g.reason)
+    addSkip(tickerSkips, label, label, g.reason)
   }
   for (const g of result?.manifest?.dataset_gaps ?? []) {
     const label = g.dataset ?? g.source_url ?? 'dataset'
-    addSkipItem(`dataset:${label}`, label, g.reason)
+    addSkip(datasetSkips, label, label, g.reason)
   }
   for (const c of result?.manifest?.candidates ?? []) {
     for (const g of c.gaps ?? []) {
-      addSkipItem(`financial:${c.stock_id}`, c.stock_id, `${g.field}:${g.reason}`)
+      if (NORMAL_FINANCIAL_GAPS.has(g.reason)) {
+        normalNotes.push(`${c.stock_id}:${g.reason}`)
+        continue
+      }
+      addSkip(realFinancialSkips, c.stock_id, c.stock_id, `${g.field}:${g.reason}`)
     }
   }
   for (const g of documentResult?.manifest?.gaps ?? documentSkippedGaps) {
     const label = g.mops_filename ?? g.stock_id ?? 'doc'
-    addSkipItem(`doc:${label}`, label, g.reason)
+    addSkip(docSkips, label, label, g.reason)
   }
   const marketGaps = marketResult?.manifest?.gaps ?? []
-  const sourceMarketGapDates = new Set()
+  const coveredMarketDates = new Set()
   for (const g of marketGaps) {
     if (!g.stock_id) {
-      if (g.date) sourceMarketGapDates.add(g.date)
+      if (g.date) coveredMarketDates.add(g.date)
       const label = `${g.date ?? ''}:${g.market ?? ''}_${g.kind ?? ''}`
-      addSkipItem(`market_cell:${label}`, label, g.reason)
+      if (NORMAL_MARKET_GAPS.has(g.reason)) {
+        normalNotes.push(`${label}:待收盤`)
+      } else {
+        addSkip(realMarketCellSkips, label, label, g.reason)
+      }
     }
   }
   for (const g of marketGaps) {
-    if (g.stock_id && !sourceMarketGapDates.has(g.date)) {
-      addSkipItem(`market_stock:${g.stock_id}`, g.stock_id, g.reason)
+    if (g.stock_id && !coveredMarketDates.has(g.date)) {
+      addSkip(realMarketStockSkips, g.stock_id, g.stock_id, g.reason)
     }
   }
-  const skipItems = [...skipMap.values()].map(({ item, reasons }) => ({ item, reason: [...reasons].join('+') }))
-  if (skipItems.length > 0) {
-    const marketCells = (marketResult?.manifest?.dates?.length ?? 0) * 4
-    const totalCount = (selection.stockIds.length + (selection.selectionGaps?.length ?? 0))
-      + (result?.manifest ? 4 : 0)
-      + (documentSources.length + documentSkippedGaps.length)
-      + marketCells
-    const effectiveTotal = Math.max(skipItems.length, totalCount)
-    const skipFile = process.env.JCV_COWORK_ROUND_SKIP_FILE
-    if (skipFile && !notify) {
-      fs.appendFileSync(skipFile, JSON.stringify({
-        step: 'prepare-cowork-materials',
-        episode: episodeArg,
-        skippedCount: skipItems.length,
-        totalCount: effectiveTotal,
-        items: skipItems,
-      }) + '\n', 'utf8')
-    } else {
-      await emitRoundSkipAlert({
-        podcastDir: path.resolve(podcastRoot),
-        pathLabel: 'research prepare-cowork-materials',
-        episode: episodeArg,
-        skippedCount: skipItems.length,
-        totalCount: effectiveTotal,
-        items: skipItems,
-        ...(notify ? { notify } : {}),
-      })
-    }
+
+  const toItems = (map) => [...map.values()].map(({ item, reasons }) => ({ item, reason: [...reasons].join('+') }))
+  const categories = [
+    ...(tickerSkips.size > 0 ? [{ label: '候選代號', skipped: tickerSkips.size, total: selection.stockIds.length + (selection.selectionGaps?.length ?? 0) }] : []),
+    ...(datasetSkips.size > 0 ? [{ label: '財報端點', skipped: datasetSkips.size, total: 4 }] : []),
+    ...(realFinancialSkips.size > 0 ? [{ label: '財報', skipped: realFinancialSkips.size, total: selection.stockIds.length }] : []),
+    ...(docSkips.size > 0 ? [{ label: '法說文件', skipped: docSkips.size, total: documentSources.length + documentSkippedGaps.length }] : []),
+    ...(realMarketCellSkips.size > 0 ? [{ label: '行情來源', skipped: realMarketCellSkips.size, total: (marketResult?.manifest?.dates?.length ?? 0) * 4 }] : []),
+    ...(realMarketStockSkips.size > 0 ? [{ label: '行情個股', skipped: realMarketStockSkips.size, total: marketResult?.manifest?.candidates?.length ?? selection.stockIds.length }] : []),
+  ]
+  const skipItems = [
+    ...toItems(tickerSkips),
+    ...toItems(datasetSkips),
+    ...toItems(realFinancialSkips),
+    ...toItems(docSkips),
+    ...toItems(realMarketCellSkips),
+    ...toItems(realMarketStockSkips),
+  ]
+  const uniqueNormalNotes = [...new Set(normalNotes)]
+  const skipFile = process.env.JCV_COWORK_ROUND_SKIP_FILE
+  if (skipFile && !notify && (categories.length > 0 || uniqueNormalNotes.length > 0)) {
+    fs.appendFileSync(skipFile, JSON.stringify({
+      step: 'prepare-cowork-materials',
+      episode: episodeArg,
+      categories,
+      items: skipItems,
+      normalNotes: uniqueNormalNotes,
+    }) + '\n', 'utf8')
+  } else if (categories.length > 0) {
+    await emitRoundSkipAlert({
+      podcastDir: path.resolve(podcastRoot),
+      pathLabel: 'research prepare-cowork-materials',
+      episode: episodeArg,
+      categories,
+      items: skipItems,
+      normalNotes: uniqueNormalNotes,
+      ...(notify ? { notify } : {}),
+    })
   }
   return { ...result, selection, documentResult, marketResult, newsResult }
 }

@@ -10,7 +10,6 @@ import { prepareRevealInputs } from './prepare-reveal-inputs.mjs'
 import { prepareCoworkMaterials, resolveMaterialCandidates } from './prepare-cowork-materials.mjs'
 import { collectResearchDocuments } from './collect-research-documents.mjs'
 import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
-import { buildSession } from './prepare-drive-session.mjs'
 import { emitRoundSkipAlert } from './lib/input-tolerance.mjs'
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
@@ -160,7 +159,8 @@ test('E2E Path 2 (EP80 fixture): .PDF+.PPTX+壞檔名+壞代號單輪彙總告�
   assert.equal(out.documentResult.manifest.complete, false)
   assert.ok(out.documentResult.manifest.gaps.some((g) => g.mops_filename === '842120261208M001.PPTX'))
   assert.equal(alerts.length, 1)
-  assert.match(alerts[0].body, /跳過 3 項、共 6 項/u)
+  assert.match(alerts[0].body, /候選代號 1／3/u)
+  assert.match(alerts[0].body, /法說文件 2／3/u)
 
   // B-class gate: MOPS source SHA drift still throws
   writeRaw(root, 'ep80/editorial-intake.preclose.json', {
@@ -179,7 +179,7 @@ test('E2E Path 2 (EP80 fixture): .PDF+.PPTX+壞檔名+壞代號單輪彙總告�
   )
 })
 
-test('E2E Path 3 & Path 4: UTF-8 壞字元告警＋非阻斷、大小寫/選用 JSON 容錯與 B-class symlink/BOM 拒收', async (t) => {
+test('E2E Path 3: UTF-8 壞字元告警＋非阻斷與 B-class 收據漂移拒收', async (t) => {
   // Path 3 delivery + C-P3-05 + non-blocking alert
   const root = makeTemp(t)
   writeRaw(root, 'tools/episode-types.json', fs.readFileSync(path.join(import.meta.dirname, 'episode-types.json')))
@@ -239,28 +239,6 @@ test('E2E Path 3 & Path 4: UTF-8 壞字元告警＋非阻斷、大小寫/選用 
     }),
     /CANDIDATE_RECEIPT_DRIFT/u,
   )
-
-  // Path 4 E2E: uppercase PDF + corrupt optional calendar + B-gate BOM in registry rejected
-  const entry = { episode: 80, air_date: '2026-12-11', slot_type: 'fri', status: 'in_production' }
-  const pdfRow = { path: 'ep80/editorial-intake-sources/research/FILE.PDF', bytes: 9, sha256: sha(Buffer.from('%PDF-1.4\n')), base64: Buffer.from('%PDF-1.4\n').toString('base64') }
-  const regBuf = Buffer.from(JSON.stringify({ active_episode: 'ep80', episodes: { ep80: entry } }))
-  const briefBuf = Buffer.from(JSON.stringify({ episode: 'ep80', air_date: '2026-12-11', slot_type: 'fri', phase: 'research', required_inputs: [{ role: 'r', path: pdfRow.path, bytes: pdfRow.bytes, sha256: pdfRow.sha256 }] }))
-  const calBuf = Buffer.from('{bad-calendar')
-  const sessRes = buildSession({
-    snapshot: {
-      episode: 'ep80', active_episode: 'ep80', registry_entry: entry, at_utc: '2026-12-11T08:00:00Z', identity: { host: 'Mac-mini' },
-      files: [
-        { path: 'episode-registry.json', bytes: regBuf.length, sha256: sha(regBuf), base64: regBuf.toString('base64') },
-        pdfRow,
-        { path: 'ep80/cowork/brief.research.json', bytes: briefBuf.length, sha256: sha(briefBuf), base64: briefBuf.toString('base64') },
-        { path: 'ep80/calendar.json', bytes: calBuf.length, sha256: sha(calBuf), base64: calBuf.toString('base64') },
-      ],
-    },
-    out: path.join(root, 'sess-out'),
-    dataAsOf: '2026-12-11',
-    dryrun: true,
-  })
-  assert.ok(sessRes.gaps.some((g) => g.includes('ep80/calendar.json: invalid JSON')))
 
   // Direct emitRoundSkipAlert resilience
   const alertRes = await emitRoundSkipAlert({

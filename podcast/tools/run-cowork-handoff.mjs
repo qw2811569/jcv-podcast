@@ -281,56 +281,81 @@ function flushConsolidatedResearchSkipAlert({ root, episode, skipFile, alertRunn
   for (const line of lines) {
     try {
       const parsed = JSON.parse(line)
-      if (parsed && Array.isArray(parsed.items)) records.push(parsed)
+      if (parsed && typeof parsed === 'object') records.push(parsed)
     } catch { /* ignore truncated line */ }
   }
-  const prepareRecords = records.filter((r) => r.step === 'prepare-cowork-materials' && r.items.length > 0)
-  const briefRecords = records.filter((r) => r.step === 'build-cowork-brief' && r.items.length > 0)
-  if (!prepareRecords.length && !briefRecords.length) return null
-  const itemMap = new Map()
-  let maxTotal = 0
-  let addedBriefOnly = 0
-  if (prepareRecords.length > 0) {
-    for (const rec of prepareRecords) {
-      if (Number.isFinite(rec.totalCount)) maxTotal = Math.max(maxTotal, rec.totalCount)
-      for (const entry of rec.items) {
-        const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
-        if (!itemMap.has(key)) itemMap.set(key, entry)
-      }
+  const prepareRecords = records.filter((r) => r.step === 'prepare-cowork-materials')
+  const briefRecords = records.filter((r) => r.step === 'build-cowork-brief')
+  const categoryMap = new Map()
+  const addCategory = (label, skipped, total) => {
+    if (!Number.isFinite(skipped) || skipped <= 0) return
+    const prev = categoryMap.get(label)
+    if (!prev) {
+      categoryMap.set(label, { label, skipped, total: Math.max(skipped, Number.isFinite(total) ? total : skipped) })
+    } else {
+      prev.skipped += skipped
+      prev.total = Math.max(prev.skipped, prev.total, Number.isFinite(total) ? total : prev.skipped)
     }
-    // 僅跳過與 prepare 重複的財報／行情／文件缺口，保留 daily_analysis／前集／持倉等 brief 專屬缺口。
+  }
+  const itemMap = new Map()
+  const normalSet = new Set()
+  const collectNotes = (recs) => {
+    for (const rec of recs) {
+      for (const note of rec.normalNotes ?? []) normalSet.add(String(note))
+    }
+  }
+  collectNotes(prepareRecords)
+  collectNotes(briefRecords)
+
+  const hasPrepareFailures = prepareRecords.some((r) => (r.items ?? []).length > 0)
+  for (const rec of prepareRecords) {
+    for (const cat of rec.categories ?? []) addCategory(cat.label, cat.skipped, cat.total)
+    for (const entry of rec.items ?? []) {
+      const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
+      if (!itemMap.has(key)) itemMap.set(key, entry)
+    }
+  }
+  if (hasPrepareFailures) {
+    // 僅跳過與 prepare 重複的財報／行情／文件缺口，保留 daily_analysis 等 brief 專屬異常項目與其同類計數。
+    const briefOnlyCounts = new Map()
     for (const rec of briefRecords) {
-      for (const entry of rec.items) {
-        if (entry?.overlapWithPrepare === true) continue
+      for (const entry of rec.items ?? []) {
+        if (entry?.overlapWithPrepare === true || entry?.isNormalMissing === true) continue
         const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
         if (!itemMap.has(key)) {
           itemMap.set(key, entry)
-          addedBriefOnly += 1
+          const label = entry?.categoryLabel || '選用檔'
+          briefOnlyCounts.set(label, (briefOnlyCounts.get(label) ?? 0) + 1)
         }
       }
     }
+    for (const [label, count] of briefOnlyCounts) addCategory(label, count, count)
   } else {
     for (const rec of briefRecords) {
-      if (Number.isFinite(rec.totalCount)) maxTotal = Math.max(maxTotal, rec.totalCount)
-      for (const entry of rec.items) {
+      for (const cat of rec.categories ?? []) addCategory(cat.label, cat.skipped, cat.total)
+      for (const entry of rec.items ?? []) {
+        if (entry?.isNormalMissing === true) continue
         const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
         if (!itemMap.has(key)) itemMap.set(key, entry)
       }
     }
   }
+
+  const categories = [...categoryMap.values()]
   const items = [...itemMap.values()]
-  if (!items.length) return null
-  const totalCount = Math.max(items.length, maxTotal + addedBriefOnly)
+  // RULING-2：只有真的有輸入壞掉或抓取失敗時才發通知；僅正常缺件時不觸發任何通知。
+  if (!categories.length || !items.length) return null
+  const normalNotes = [...normalSet]
   const { title, body } = formatRoundSkipAlert({
     pathLabel: 'research handoff',
     episode,
-    skippedCount: items.length,
-    totalCount,
+    categories,
     items,
+    normalNotes,
   })
   try {
     if (typeof alertRunner === 'function') {
-      alertRunner({ podcastDir: root, title, body, skippedCount: items.length, totalCount, items })
+      alertRunner({ podcastDir: root, title, body, categories, items, normalNotes })
     } else {
       const alertModUrl = pathToFileURL(path.resolve(import.meta.dirname, 'send-ops-alert.mjs')).href
       const script = `import { sendOpsAlert } from ${JSON.stringify(alertModUrl)}; console.log(JSON.stringify(await sendOpsAlert({ podcastDir: process.argv[1], title: process.argv[2], body: process.argv[3] })))`
@@ -348,7 +373,7 @@ function flushConsolidatedResearchSkipAlert({ root, episode, skipFile, alertRunn
   } catch (err) {
     console.error(JSON.stringify({ status: 'HANDOFF_ALERT_ERROR', error: err?.code ?? err?.name ?? 'Error' }))
   }
-  return { title, body, skippedCount: items.length, totalCount }
+  return { title, body, categories, items, normalNotes }
 }
 
 export function executeCoworkHandoffPlan({

@@ -137,16 +137,18 @@ def emit_skip_alert(podcast_dir, skipped, total_count):
     title = "韭菜之聲｜postclose RSS 對帳跳過部分集數"
     body = f"本輪 sync-published-registry 跳過 {len(skipped)} 項、共 {total_count} 項：{labels}"
     try:
-        subprocess.run(
+        res = subprocess.run(
             [node, str(tool), title, body],
             cwd=str(Path(podcast_dir)),
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
             timeout=10,
             check=False,
         )
-    except Exception:
-        pass
+        if res.returncode != 0 or (res.stderr or "").strip():
+            print(f"PUBLISHED_REGISTRY_ALERT_WARN rc={res.returncode} {res.stderr.strip()}", file=sys.stderr)
+    except Exception as exc:
+        print(f"PUBLISHED_REGISTRY_ALERT_WARN error={type(exc).__name__}", file=sys.stderr)
 
 
 def reconcile(podcast_dir, rss_bytes, write, now=None, alert_fn=None):
@@ -174,6 +176,10 @@ def reconcile(podcast_dir, rss_bytes, write, now=None, alert_fn=None):
             marked.append(proof)
         except ValueError as error:
             skipped.append({"episode": episode, "reason": str(error)})
+    active_ep = registry.get("active_episode")
+    for row in skipped:
+        if active_ep and row["episode"] == active_ep:
+            raise ValueError(f"ACTIVE_EPISODE_RECONCILE_FAILED {active_ep}: {row['reason']}")
     if not marked and skipped:
         raise ValueError(skipped[0]["reason"])
     result = {

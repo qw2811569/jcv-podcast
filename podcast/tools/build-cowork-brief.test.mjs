@@ -4776,6 +4776,9 @@ test('負向：畸形與含暫時性下載失敗的 gap-only research-documents.
     assert.match(built.stderr, error, `錯誤訊息應符合預期（${label}）`)
   }
 
+  const preCutoff = new Date('2026-09-04T17:00:00+08:00')
+  const atCutoff = new Date('2026-09-04T17:30:00+08:00')
+  const nextDay = new Date('2026-09-05T09:00:00+08:00')
   const tooLargeFixture = makeFriFixture(t)
   writeJson(path.join(tooLargeFixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), {
     ...baseManifest,
@@ -4801,8 +4804,6 @@ test('負向：畸形與含暫時性下載失敗的 gap-only research-documents.
       ],
     },
   ]
-  const preCutoff = new Date('2026-09-04T17:00:00+08:00')
-  const atCutoff = new Date('2026-09-04T17:30:00+08:00')
   for (const { label, gaps } of transientCases) {
     const fixture = makeFriFixture(t)
     writeJson(path.join(fixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), {
@@ -4819,6 +4820,8 @@ test('負向：畸形與含暫時性下載失敗的 gap-only research-documents.
     assert.ok(brief.guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY))
     const checked = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research', now: atCutoff })
     assert.equal(checked.ok, true, `${label}: ${checked.errors.join('\n')}`)
+    const checkedNextDay = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research', now: nextDay })
+    assert.equal(checkedNextDay.ok, true, `${label} next-day: ${checkedNextDay.errors.join('\n')}`)
   }
 })
 

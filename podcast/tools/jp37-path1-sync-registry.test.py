@@ -68,6 +68,18 @@ class Path1SyncRegistryTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mod.prove(tmp, rss, 'ep56', now=datetime(2026, 9, 18, 17, 0, tzinfo=timezone.utc))
 
+    def test_c_active_episode_failure_not_masked_by_other_episode_success(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            ep54_good = '<item><title>EP.54｜正常上架</title><guid>g-54</guid><pubDate>Fri, 11 Sep 2026 16:00:00 GMT</pubDate><enclosure url="https://cdn.example/54.mp3"/></item>'
+            ep56_bad = '<item><title>EP.56｜active集壞日期</title><guid>g-56</guid><pubDate>bad-date</pubDate><enclosure url="https://cdn.example/56.mp3"/></item>'
+            rss = self._setup(tmp, ep54_good + ep56_bad)
+            with self.assertRaisesRegex(ValueError, 'ACTIVE_EPISODE_RECONCILE_FAILED ep56'):
+                mod.reconcile(tmp, rss, write=True, now=datetime(2026, 9, 18, 17, 0, tzinfo=timezone.utc))
+            reg = json.loads((tmp / 'episode-registry.json').read_text(encoding='utf-8'))
+            self.assertEqual(reg['episodes']['ep54']['status'], 'in_production')
+            self.assertEqual(reg['episodes']['ep56']['status'], 'in_production')
+
 
 if __name__ == '__main__':
     unittest.main()

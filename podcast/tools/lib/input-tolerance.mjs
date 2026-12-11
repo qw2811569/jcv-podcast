@@ -53,12 +53,22 @@ export function tryReadJsonFile(filePath) {
 }
 
 /**
- * Format a consolidated round skip alert with explicit "跳過幾項、共幾項" counts.
+ * Format a consolidated round skip alert. Supports homogeneous categorized counts
+ * (`categories: [{ label, skipped, total }]`) without mixing incomparable units,
+ * plus optional `normalNotes` appended at the tail without incrementing failure counts.
  */
-export function formatRoundSkipAlert({ pathLabel, episode, skippedCount, totalCount, items = [] }) {
+export function formatRoundSkipAlert({
+  pathLabel,
+  episode,
+  skippedCount,
+  totalCount,
+  items = [],
+  categories = null,
+  normalNotes = [],
+}) {
   const safePath = sanitizeGapFilename(String(pathLabel || 'unknown'), 60)
   const safeEpisode = sanitizeGapFilename(String(episode || 'unknown'), 24)
-  const title = `韭菜之聲｜${safePath} 本輪跳過部分項目（${safeEpisode}）`
+  const title = `韭菜之聲｜${safePath} 本輪跳過異常項目（${safeEpisode}）`
   const labels = items
     .slice(0, 10)
     .map((item) => {
@@ -69,12 +79,34 @@ export function formatRoundSkipAlert({ pathLabel, episode, skippedCount, totalCo
     })
   const extra = items.length > 10 ? ` …另有 ${items.length - 10} 項` : ''
   const detailText = labels.length ? ` 項目：${labels.join('、')}${extra}` : ''
-  const body = `本輪 ${safePath}（${safeEpisode}）跳過 ${skippedCount} 項、共 ${totalCount} 項。${detailText}`
+  const cleanNotes = Array.isArray(normalNotes)
+    ? [...new Set(normalNotes.map((n) => sanitizeGapFilename(String(n), 48)).filter(Boolean))]
+    : []
+  const noteSuffix = cleanNotes.length
+    ? `（另記正常缺件：${cleanNotes.slice(0, 5).join('、')}${cleanNotes.length > 5 ? ` 等 ${cleanNotes.length} 項` : ''}）`
+    : ''
+  if (Array.isArray(categories)) {
+    const active = categories
+      .filter((c) => c && typeof c.label === 'string' && Number.isFinite(c.skipped) && c.skipped > 0)
+      .map((c) => ({
+        label: sanitizeGapFilename(c.label, 24),
+        skipped: c.skipped,
+        total: Math.max(c.skipped, Number.isFinite(c.total) ? c.total : c.skipped),
+      }))
+    const summary = active.map((c) => `${c.label} ${c.skipped}／${c.total}`).join('、')
+    const body = active.length === 1
+      ? `本輪 ${safePath}（${safeEpisode}）${active[0].label}跳過 ${active[0].skipped} 項、共 ${active[0].total} 項（${summary}）。${detailText}${noteSuffix}`
+      : `本輪 ${safePath}（${safeEpisode}）分類跳過：${summary}。${detailText}${noteSuffix}`
+    return { title, body }
+  }
+  const body = `本輪 ${safePath}（${safeEpisode}）跳過 ${skippedCount} 項、共 ${totalCount} 項。${detailText}${noteSuffix}`
   return { title, body }
 }
 
 /**
- * Emit a consolidated ops alert for skipped items; alert failure never blocks callers.
+ * Emit a consolidated ops alert for real failed/corrupt skipped items; alert failure
+ * logs to stderr and never blocks callers. When `categories` is supplied, emits 0 alerts
+ * if no category has skipped > 0.
  */
 export async function emitRoundSkipAlert({
   podcastDir,
@@ -83,22 +115,36 @@ export async function emitRoundSkipAlert({
   skippedCount,
   totalCount,
   items = [],
+  categories = null,
+  normalNotes = [],
   notify = sendOpsAlert,
   env = process.env,
   now = new Date(),
 }) {
-  if (!Number.isFinite(skippedCount) || skippedCount <= 0) return { ok: true, skipped: true }
+  if (Array.isArray(categories)) {
+    const hasFailure = categories.some((c) => Number.isFinite(c?.skipped) && c.skipped > 0)
+    if (!hasFailure) return { ok: true, skipped: true }
+  } else if (!Number.isFinite(skippedCount) || skippedCount <= 0) {
+    return { ok: true, skipped: true }
+  }
   const { title, body } = formatRoundSkipAlert({
     pathLabel,
     episode,
     skippedCount,
-    totalCount: Math.max(skippedCount, Number.isFinite(totalCount) ? totalCount : skippedCount),
+    totalCount: Math.max(skippedCount ?? 0, Number.isFinite(totalCount) ? totalCount : (skippedCount ?? 0)),
     items,
+    categories,
+    normalNotes,
   })
   try {
     const result = await notify({ podcastDir, title, body, env, now })
+    if (result && (result.action === 'no_channel' || result.action === 'send_failed' || result.action === 'config_invalid')) {
+      console.error(JSON.stringify({ status: 'OPS_ALERT_UNSENT', notification: result }))
+    }
     return { ok: true, result, title, body }
   } catch (error) {
-    return { ok: false, error: error?.message ?? 'OPS_ALERT_FAILED', title, body }
+    const msg = error?.message ?? 'OPS_ALERT_FAILED'
+    console.error(JSON.stringify({ status: 'OPS_ALERT_ERROR', error: msg }))
+    return { ok: false, error: msg, title, body }
   }
 }
