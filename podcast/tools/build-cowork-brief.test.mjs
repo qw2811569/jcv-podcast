@@ -14,6 +14,7 @@ import {
   resolvePriorActualTranscript,
   researchVoiceRoleLeaks,
   researchBriefBinds,
+  RESEARCH_DOCUMENTS_GAP_ONLY_POLICY,
   VALUATION_V1_STATIONS_FILE,
 } from './build-cowork-brief.mjs'
 import { checkCoworkBrief } from './check-cowork-brief.mjs'
@@ -4665,6 +4666,7 @@ test('E2E MOPS 一好檔(.PDF)＋一壞檔：prepare 寫出 manifest → buildCo
   const brief = readBrief(fixture, 'research')
   assert.equal(new Set(brief.guardrails.source_policy).size, brief.guardrails.source_policy.length)
   assert.ok(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)))
+  assert.equal(brief.guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY), false)
   assert.ok(brief.required_inputs.some((input) => input.role === 'research_documents'))
 
   const checked = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research' })
@@ -4706,6 +4708,7 @@ test('E2E MOPS 全壞檔與 EP80 單檔 .PPTX（0 個可用 PDF）：非 PARTIAL
     const brief = readBrief(fixture, 'research')
     assert.equal(new Set(brief.guardrails.source_policy).size, brief.guardrails.source_policy.length)
     assert.ok(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)))
+    assert.ok(brief.guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY))
     const docInput = brief.required_inputs.find((input) => input.role === 'research_documents')
     assert.ok(docInput)
 
@@ -4720,7 +4723,7 @@ test('E2E MOPS 全壞檔與 EP80 單檔 .PPTX（0 個可用 PDF）：非 PARTIAL
   }
 })
 
-test('負向：畸形 gap-only research-documents.json（空 gaps、complete=true、空白 reason、未來的 retrieved_at）仍被 buildCoworkBrief 擋下', (t) => {
+test('負向：畸形與含暫時性下載失敗的 gap-only research-documents.json 在非 PARTIAL 輪次仍被 buildCoworkBrief 擋下', (t) => {
   const baseManifest = {
     version: 'research-documents/v1',
     episode: 'ep52',
@@ -4729,19 +4732,106 @@ test('負向：畸形 gap-only research-documents.json（空 gaps、complete=tru
     retro_collected: false,
     documents: [],
     source_receipts: [],
-    gaps: [{ stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT PPTX' }],
+    gaps: [{ stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT PPTX；尚未下載或解析原簡報' }],
     complete: false,
   }
+  // 先證明 baseManifest 本身可以正常產出並通過 checker，下面的失敗才確由各欄位變異造成。
+  {
+    const okFixture = makeFriFixture(t)
+    writeJson(path.join(okFixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), baseManifest)
+    const okBuilt = run(okFixture)
+    assert.equal(okBuilt.status, 0, `${okBuilt.stdout}${okBuilt.stderr}`)
+    assert.ok(readBrief(okFixture, 'research').guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY))
+    assert.equal(checkCoworkBrief({ podcastDir: okFixture.root, episodeArg: 'ep52', phase: 'research' }).ok, true)
+  }
   const malformedCases = [
-    { ...baseManifest, gaps: [] },
-    { ...baseManifest, complete: true },
-    { ...baseManifest, gaps: [{ stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: '   ' }] },
-    { ...baseManifest, retrieved_at: '2099-01-01T00:00:00Z' },
+    { label: '空 gaps', manifest: { ...baseManifest, gaps: [] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: 'complete=true', manifest: { ...baseManifest, complete: true }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: '空白 reason', manifest: { ...baseManifest, gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.PPTX', reason: '   ' }] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: '未來 retrieved_at', manifest: { ...baseManifest, retrieved_at: '2099-01-01T00:00:00Z' }, error: /research_documents\.retrieved_at 不得在未來/u },
+    { label: 'retro_collected 不符', manifest: { ...baseManifest, retro_collected: true }, error: /research_documents\.retro_collected 與實際取得日不符/u },
+    { label: '全部 PDF_HTTP_500 暫時性下載失敗', manifest: { ...baseManifest, gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_500' }] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: 'PPTX 混暫時性下載失敗', manifest: { ...baseManifest, gaps: [
+      { stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT PPTX；尚未下載或解析原簡報' },
+      { stock_id: '2330', mops_filename: '233020260903M001.pdf', reason: 'PDF_HTTP_500' },
+    ] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
   ]
-  for (const manifest of malformedCases) {
+  for (const { label, manifest, error } of malformedCases) {
     const fixture = makeFriFixture(t)
     writeJson(path.join(fixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), manifest)
     const built = run(fixture)
-    assert.notEqual(built.status, 0, `應拒絕畸形 manifest: ${JSON.stringify(manifest)}`)
+    assert.notEqual(built.status, 0, `應拒絕 ${label}`)
+    assert.match(built.stderr, error, `錯誤訊息應符合預期（${label}）`)
   }
+})
+
+test('EP78 PARTIAL＋research_documents_gap_evidence：暫時性下載失敗仍綁缺口證據，authorContext 可讀 gaps 與空 documents', (t) => {
+  const fixture = makeFriFixture(t)
+  for (const rel of [
+    'ep52/holdings-source.md',
+    'ep52/reveal-scan-contract.json',
+    'ep52/reveal-daily.json',
+    'ep52/verdicts.computed.json',
+    'ep50/frozen-calls.json',
+    'ep50/published-calls.json',
+    'ep50/forecast-contracts.json',
+  ]) {
+    fs.unlinkSync(path.join(fixture.root, rel))
+  }
+  const runId = '20260904T070103Z-partial-doc'
+  writeJson(path.join(fixture.root, '.tmp/post-close/latest.json'), {
+    schema_version: 'post-close-operational-witness/v1',
+    run_id: runId,
+    started_at: '2026-09-04T07:01:03Z',
+    updated_at: '2026-09-04T07:03:08Z',
+    status: 'PARTIAL_RESEARCH_ONLY',
+    phase: 'research-only',
+    exit_code: 0,
+    episode: 'auto',
+    node_path: '/fixture/node',
+    node_version: 'v24.13.1',
+    recording_lane_exit_code: -1,
+    release_lane_exit_code: -1,
+    strategy_evaluation_exit_code: -1,
+    message: 'PARTIAL_RESEARCH_ONLY REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING',
+    log_path: '/fixture/post-close.log',
+    partial: {
+      schema: 'post-close-partial-research/v1',
+      episode: 'ep52',
+      air_date: '2026-09-04',
+      run_id: runId,
+      skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'],
+      missing_sections: ['上集公開預告母體（previous-window published-calls）'],
+      recording_ready: false,
+      release_ready: false,
+      publish_ready: false,
+    },
+  })
+  writeJson(path.join(fixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), {
+    version: 'research-documents/v1',
+    episode: 'ep52',
+    as_of_date: '2026-09-04',
+    retrieved_at: '2026-09-04T19:00:00+08:00',
+    retro_collected: false,
+    documents: [],
+    source_receipts: [],
+    gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_503' }],
+    complete: false,
+  })
+
+  const built = run(fixture)
+  assert.equal(built.status, 0, `${built.stdout}${built.stderr}`)
+  const brief = readBrief(fixture, 'research')
+  assert.ok(brief.required_inputs.some((input) => input.role === 'research_documents_gap_evidence'))
+  assert.equal(brief.required_inputs.some((input) => input.role === 'research_documents'), false)
+  assert.ok(brief.guardrails.source_policy.some((line) => /manifest 只記傳輸、檔名或格式缺口，已綁作缺口證據/u.test(line)))
+  assert.equal(brief.guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY), false)
+  assert.equal(checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research' }).ok, true)
+
+  const ctx = authorContext(fixture.root, 'ep52', 'research')
+  assert.equal(ctx.document_index.complete, false)
+  assert.deepEqual(ctx.document_index.documents, [])
+  assert.deepEqual(ctx.document_index.gaps, [
+    { stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_503' },
+  ])
 })
