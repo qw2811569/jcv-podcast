@@ -17,7 +17,7 @@ consumer acknowledgement / delivery recovery belongs to ticket 07.
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, datetime, fcntl, hashlib, importlib.util, json, re
+import argparse, datetime, fcntl, hashlib, importlib.util, json, re, shutil, subprocess
 from pathlib import Path
 
 OUTBOX_ID = '1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM'
@@ -125,7 +125,7 @@ def collect_card_revision(episode, revision, folder, output_root, drive):
             meta = drive.metadata(ident)
             if (meta.get('id') != ident or meta.get('title') != name
                 or folder['id'] not in (meta.get('parent_ids') or [])
-                or meta.get('mime_type', '').startswith('application/vnd.google-apps.')):
+                or (meta.get('mime_type') or '').startswith('application/vnd.google-apps.')):
                 raise ValueError('CARD_ORIGINAL_METADATA_MISMATCH')
             path = safe_path(target/name)
             old = prior.get(name)
@@ -169,7 +169,11 @@ def discover_cards(episode, episode_folder, output_root, drive):
         raise ValueError('CARD_FOLDER_AMBIGUOUS_OR_WRONG_PARENT')
     revisions = {}
     for row in all_items(drive, cards[0]['id'])['files']:
-        match = re.fullmatch(r'r(0|[1-9]\d*)', row.get('title', ''))
+        title = row.get('title')
+        if not isinstance(title, str):
+            result['warnings'].append('CARD_LISTING_NON_STRING_TITLE_SKIPPED')
+            continue
+        match = re.fullmatch(r'r(0|[1-9]\d*)', title)
         if match: revisions.setdefault(int(match[1]), []).append(row)
     for revision, folders in sorted(revisions.items()):
         try:
@@ -197,7 +201,7 @@ def collect_revision(episode, revision, folder, output_root, drive):
             path = target/('delivery.json' if index == 0 else 'delivery-extra-'+str(index)+'.json')
             if not preserve(path, raw):
                 committed = False; warnings.append('IMMUTABLE_MANIFEST_CHANGED')
-            if folder['id'] not in (meta.get('parent_ids') or []) or meta.get('mime_type','').startswith('application/vnd.google-apps.'):
+            if folder['id'] not in (meta.get('parent_ids') or []) or (meta.get('mime_type') or '').startswith('application/vnd.google-apps.'):
                 committed = False; warnings.append('MANIFEST_PARENT_OR_MIME_MISMATCH')
             if index == 0: declaration = json.loads(raw.decode('utf-8'))
         except Exception as error:
@@ -223,7 +227,30 @@ def collect_revision(episode, revision, folder, output_root, drive):
                 warnings=receipt['warnings'],receipt=str(target/'receipt.json'))
 
 
-def _discover(episode, output_root, state_root, drive):
+def _emit_round_skip_alert(path_label, episode, skipped_count, total_count, items, notify=None):
+    if skipped_count <= 0:
+        return
+    title = f'韭菜之聲｜{path_label} 本輪跳過部分項目（{episode}）'
+    detail = '、'.join(items[:10])
+    extra = f' …另有 {len(items) - 10} 項' if len(items) > 10 else ''
+    body = f'本輪 {path_label}（{episode}）跳過 {skipped_count} 項、共 {total_count} 項。項目：{detail}{extra}'
+    try:
+        if notify is not None:
+            notify(title, body)
+        else:
+            node = shutil.which('node') or 'node'
+            subprocess.run(
+                [node, str(Path(__file__).with_name('send-ops-alert.mjs')), title, body],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+                check=False,
+            )
+    except Exception:
+        pass
+
+
+def _discover(episode, output_root, state_root, drive, notify=None):
     state_path = safe_path(state_root/(episode+'.json'))
     previous = json.loads(state_path.read_text()) if state_path.exists() else {}
     if previous and previous.get('output_root') != str(output_root): raise ValueError('STATE_OUTPUT_ROOT_MISMATCH')
@@ -231,6 +258,8 @@ def _discover(episode, output_root, state_root, drive):
                   latest_complete_revision=None,selected_revision=None,selected_is_latest_seen=False,
                   ready_receipts=[],notionWrites=0,canonicalWrites=0,registryWrites=0)
     episode_anchored = False
+    skipped_items = []
+    total_checked = 0
     episodes = [r for r in all_items(drive,OUTBOX_ID)['files'] if r.get('title') == episode]
     if len(episodes) != 1:
         result['warnings'].append('EPISODE_FOLDER_MISSING_OR_AMBIGUOUS')
@@ -239,18 +268,45 @@ def _discover(episode, output_root, state_root, drive):
     else:
         episode_anchored = True
         revisions = {}
-        for row in all_items(drive,episodes[0]['id'])['files']:
-            match = re.fullmatch(r'r(0|[1-9]\d*)',row.get('title',''))
+        listing_rows = all_items(drive,episodes[0]['id'])['files']
+        total_checked += len(listing_rows)
+        skipped_title_rows = 0
+        for row in listing_rows:
+            title = row.get('title')
+            if not isinstance(title, str):
+                skipped_title_rows += 1
+                skipped_items.append('listing_row(NON_STRING_TITLE)')
+                continue
+            match = re.fullmatch(r'r(0|[1-9]\d*)',title)
             if match: revisions.setdefault(int(match[1]),[]).append(row)
+        if skipped_title_rows:
+            result['warnings'].append(f'SKIPPED_NON_STRING_TITLE_ROWS:{skipped_title_rows}')
         if revisions: result['latest_seen_revision'] = max(revisions)
         ambiguous = False
+        failed_revisions = []
         for revision, folders in sorted(revisions.items()):
             if len(folders) != 1 or not folder_matches(drive,folders[0],'r'+str(revision),episodes[0]['id']):
                 ambiguous = True; result['warnings'].append('REVISION_FOLDER_AMBIGUOUS_OR_WRONG_PARENT:r'+str(revision)); continue
-            record = collect_revision(episode,revision,folders[0],output_root,drive)
+            try:
+                record = collect_revision(episode,revision,folders[0],output_root,drive)
+            except Exception as error:
+                if isinstance(error, ValueError) and str(error) in ('INCOMPLETE_LISTING', 'LIST_INCOMPLETE'):
+                    raise
+                failed_revisions.append((revision, error))
+                reason = warning_reason(error)
+                result['warnings'].append('r'+str(revision)+': REVISION_COLLECT_ERROR:'+reason)
+                skipped_items.append(f'r{revision}({reason})')
+                continue
             result['revisions'].append(record)
             if record['warnings']: result['warnings'].append('r'+str(revision)+': '+ '; '.join(record['warnings']))
         complete = [r for r in result['revisions'] if r['complete']]
+        if failed_revisions:
+            if not complete:
+                raise failed_revisions[-1][1]
+            latest_complete_rev = max(r['revision'] for r in complete)
+            for failed_rev, failed_err in failed_revisions:
+                if failed_rev >= latest_complete_rev:
+                    raise failed_err
         if complete:
             latest = max(complete,key=lambda r:r['revision'])
             result['latest_complete_revision'] = latest['revision']
@@ -276,17 +332,19 @@ def _discover(episode, output_root, state_root, drive):
         try: result['cards'] = discover_cards(episode, episodes[0]['id'], output_root, drive)
         except Exception as error: result['cards']['warnings'].append('CARD_DISCOVERY_FAILED:'+warning_reason(error))
     receiver.save_json(state_path,result)
+    if skipped_items:
+        _emit_round_skip_alert('drive-receive discover', episode, len(skipped_items), max(total_checked, len(skipped_items)), skipped_items, notify=notify)
     return result
 
 
-def discover(episode, output_root, state_root, drive):
+def discover(episode, output_root, state_root, drive, notify=None):
     if not re.fullmatch(r'ep[1-9]\d*',episode): raise ValueError('INVALID_EPISODE')
     output_root = safe_path(output_root); state_root = safe_path(state_root)
     state_root.mkdir(parents=True,exist_ok=True)
     lock_path = safe_path(state_root/(episode+'.lock'))
     with lock_path.open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
-        return _discover(episode,output_root,state_root,drive)
+        return _discover(episode,output_root,state_root,drive,notify=notify)
 
 
 def main(argv=None, drive=None):

@@ -57,7 +57,7 @@ class ReadonlyDrive:
 
     def raw(self, meta):
         # EP67's already tested bounded legacy raw-fetch compatibility, never log returned URLs.
-        if meta.get('mime_type', '').startswith('application/vnd.google-apps.'):
+        if (meta.get('mime_type') or '').startswith('application/vnd.google-apps.'):
             raise ValueError('NATIVE_DOCUMENT_IS_NOT_ORIGINAL')
         value = self.tool('google_drive.fetch', {'url': meta['url'], 'download_raw_file': True, 'include_base64': True})
         if not isinstance(value.get('b64_string'), str):
