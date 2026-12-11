@@ -27,6 +27,7 @@ function readBoundFile(root, input) {
 
 function documentIndex(root, inputs) {
   const manifestInput = inputs.find(input => input.role === 'research_documents')
+    ?? inputs.find(input => input.role === 'research_documents_gap_evidence')
   if (!manifestInput || manifestInput.consumable === false) return null
   const manifest = readBoundFile(root, manifestInput)
   if (!Array.isArray(manifest.documents)) throw Error('AUTHOR_CONTEXT_DOCUMENTS_INVALID')

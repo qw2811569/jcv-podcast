@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "825bad7024ea8bffa98079bccaac27a95548bea0994d8ceb31c50158f1a261e9"
+      "sha256": "21f32c74ffde98625e7e33f9828cee41491b219235efb697bd62e9a48e2ec41b"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -563,7 +563,7 @@
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",
-      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e"
+      "sha256": "e7926eb44a56143611e1fd81da5dd2afd356ee76a8df98eb16dd283c1d2cb8b1"
     },
     {
       "path": "podcast/tools/collect-research-news.mjs",
@@ -1043,7 +1043,7 @@
     },
     {
       "path": "podcast/tools/lib/podcast-author-context.mjs",
-      "sha256": "d37294fa66f000cc4eccf08d0444060177e83a4c7bf0803b5873bb8a09173ec5"
+      "sha256": "8fac10f6b626b80abfcec8b7147530468a4dc968cfcd58a2755b258d02e8b14a"
     },
     {
       "path": "podcast/tools/lib/podcast-author-policy.mjs",
@@ -1503,7 +1503,7 @@
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
-      "sha256": "2a8888839070c70443e30da13f3ba501a609fe6e4db2a1ac7e28bd5451836116"
+      "sha256": "c18bd1df7440c3909e1dd4ad24e50f1d786dc9b47ce498f6f8d9e07febcd32fd"
     },
     {
       "path": "podcast/tools/prepare-ep58-friday-release.mjs",

@@ -80,10 +80,24 @@ function safeOutput(root, relative, bytes) {
   }
 }
 
+export function sanitizeMopsFilename(raw) {
+  if (typeof raw !== 'string') return raw === null ? '<non-string:null>' : `<non-string:${typeof raw}>`
+  if (raw === '') return '<empty>'
+  const escaped = raw
+    .replaceAll('/', '%2F')
+    .replaceAll('\\', '%5C')
+    .replaceAll('..', '%2E%2E')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu, (ch) =>
+      `<U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}>`)
+  const codePoints = [...escaped]
+  return codePoints.length > 120 ? `${codePoints.slice(0, 120).join('')}…` : escaped
+}
+
 export async function fetchPdf(url, fetchImpl = fetch, mopsFilename = null) {
   const target = new URL(url)
   if (target.protocol !== 'https:' || target.username || target.password) throw new Error('PDF_SOURCE_REQUIRES_PUBLIC_HTTPS')
-  if (mopsFilename !== null && (!/^\d{12}[ME]\d{3}\.pdf$/u.test(mopsFilename) ||
+  if (mopsFilename !== null && (typeof mopsFilename !== 'string' ||
+      !/^\d{12}[ME]\d{3}\.[pP][dD][fF]$/u.test(mopsFilename) ||
       target.href !== 'https://mopsov.twse.com.tw/server-java/FileDownLoad')) throw new Error('INVALID_MOPS_DOCUMENT')
   const request = mopsFilename === null ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -103,9 +117,22 @@ export async function fetchPdf(url, fetchImpl = fetch, mopsFilename = null) {
   return bytes
 }
 
-export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDate, sources, selectionContext = null, fetchImpl, extract = null }) {
+export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDate, sources = [], initialGaps = [], selectionContext = null, fetchImpl, extract = null }) {
   if (!/^ep[1-9][0-9]*$/u.test(episodeArg) || !/^\d{4}-\d{2}-\d{2}$/u.test(asOfDate)) throw new Error('INVALID_EPISODE_DATE')
-  if (!Array.isArray(sources) || !sources.length) throw new Error('NO_DOCUMENT_SOURCES')
+  if (!Array.isArray(sources) || !Array.isArray(initialGaps) || (sources.length === 0 && initialGaps.length === 0)) {
+    throw new Error('NO_DOCUMENT_SOURCES')
+  }
+  const normalizedInitialGaps = initialGaps.map((gap) => {
+    if (!gap || typeof gap !== 'object' || typeof gap.reason !== 'string' || !gap.reason.trim()) {
+      throw new Error('INVALID_INITIAL_GAP')
+    }
+    return {
+      stock_id: typeof gap.stock_id === 'string' ? gap.stock_id : null,
+      source_url: null,
+      mops_filename: gap.mops_filename == null ? null : sanitizeMopsFilename(gap.mops_filename),
+      reason: gap.reason.trim(),
+    }
+  })
   if (extract !== null && typeof extract !== 'function') throw new Error('INVALID_DOCUMENT_EXTRACTOR')
   const shouldExtract = typeof extract === 'function'
   const extractionMode = shouldExtract ? 'EXPLICIT_EXTRACTOR' : 'NOT_RUN_COWORK_READS_ORIGINAL'
@@ -113,7 +140,11 @@ export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDa
     ? '原 PDF 是來源；圖片內容未必擷取，圖表回 PDF 確認，OCR 數字與排序未核驗。下載日不代表當時已公開，禁止拿後補資料改寫原預測。'
     : '原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。'
   const manifestPath = `${episodeArg}/editorial-intake-sources/research/research-documents.json`
-  const fingerprint = crypto.createHash('sha256').update(JSON.stringify({ episodeArg, asOfDate, sources, selectionContext, extractionMode })).digest('hex')
+  const fingerprint = crypto.createHash('sha256').update(JSON.stringify({
+    episodeArg, asOfDate, sources,
+    ...(normalizedInitialGaps.length ? { initialGaps: normalizedInitialGaps } : {}),
+    selectionContext, extractionMode,
+  })).digest('hex')
   const existing = path.join(podcastRoot, manifestPath)
   let prior = null
   if (fs.existsSync(existing)) {
@@ -130,7 +161,7 @@ export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDa
   }
   const receipts = []
   const documents = []
-  const gaps = []
+  const gaps = [...normalizedInitialGaps]
   const retrievedAt = new Date().toISOString()
   const taipeiDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
   for (const source of sources) {
@@ -148,8 +179,9 @@ export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDa
     }
     try {
     // MOPS 也正式公告 PPT/PPTX。保留原檔名供定點補讀，PDF extractor 尚不支援，不能改名或當成已讀。
-    if (/\.(?:ppt|pptx)$/u.test(source.mops_filename ?? '')) {
-      throw new Error(`UNSUPPORTED_DOCUMENT_FORMAT ${path.extname(source.mops_filename).slice(1)}；尚未下載或解析原簡報`)
+    const pptMatch = typeof source.mops_filename === 'string' ? source.mops_filename.match(/\.(ppt|pptx)$/iu) : null
+    if (pptMatch) {
+      throw new Error(`UNSUPPORTED_DOCUMENT_FORMAT ${pptMatch[1]}；尚未下載或解析原簡報`)
     }
     const bytes = await fetchPdf(source.url, fetchImpl, source.mops_filename ?? null)
     const sha256 = crypto.createHash('sha256').update(bytes).digest('hex')
@@ -178,7 +210,12 @@ export async function collectResearchDocuments({ podcastRoot, episodeArg, asOfDa
       warning,
     })
     } catch (error) {
-      gaps.push({ stock_id: source.stock_id, source_url: source.url, mops_filename: source.mops_filename ?? null, reason: error.message })
+      gaps.push({
+        stock_id: source.stock_id,
+        source_url: source.url,
+        mops_filename: source.mops_filename == null ? null : sanitizeMopsFilename(source.mops_filename),
+        reason: error.message,
+      })
     }
   }
   const manifest = { version: 'research-documents/v1', episode: episodeArg, as_of_date: asOfDate,

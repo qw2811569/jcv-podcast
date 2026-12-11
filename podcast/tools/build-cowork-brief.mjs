@@ -1031,9 +1031,11 @@ function partialResearchGuardrails(witnessSummary, gaps) {
   if (has('CANDIDATE_FINANCIALS_FILE_ABSENT')) lines.push('缺件：候選財報原料本輪未成檔（官方端點傳輸失敗）；不得引用任何財報數字、成長率、估值或模型輸出。')
   if (has('HOLDINGS_SOURCE_ABSENT')) lines.push('缺件：本人持倉交接缺件，未核實，不描述持倉、買賣或曝險。')
   if (has('RESEARCH_MARKET_HISTORY_NO_VERIFIABLE_SOURCE')) lines.push('缺件：研究用行情歷史沒有可驗證來源（manifest 只記傳輸缺口，已綁作缺口證據），本輪無可引用的個股歷史價格／漲跌資料；這不代表股價沒有變動。')
-  if (has('RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE')) lines.push('缺件：法說／研究文件沒有可驗證來源（manifest 只記傳輸缺口，已綁作缺口證據），本輪無可引用的文件內容；這不代表沒有法說或新聞。')
+  if (has('RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE')) lines.push('缺件：法說／研究文件沒有可驗證來源（manifest 只記傳輸、檔名或格式缺口，已綁作缺口證據），本輪無可引用的文件內容；這不代表沒有法說或新聞。')
   return lines
 }
+
+export const RESEARCH_DOCUMENTS_GAP_ONLY_POLICY = '缺件：本輪研究文件沒有可引用的法說文件（manifest 僅含檔名不合格或不支援格式的缺口，已綁定供查閱），不得引用不存在的法說內容；這不代表沒有法說或新聞。'
 
 // 只有同集檔案確實不存在（ENOENT）才延後；symlink、非 regular file 或非 ENOENT 錯誤（如 EACCES／ENOTDIR）
 // 一律回傳 false，交由 makeReceipt 拋出 CoworkBriefError（CLI exit 1），與 #234 release 版一致。
@@ -1116,9 +1118,14 @@ export function researchBriefBinds(root, episodeArg, relative, sha256) {
   } catch { return false }
 }
 
+// 只有同輪 PARTIAL 允許傳輸失敗類的缺口證據（research_documents_gap_evidence）；
+// 一般輪次只有在 0 份可用 PDF 且每筆 gap 皆屬檔名不合格或不支援格式時才放行，
+// 暫時性下載失敗（PDF_HTTP_*、逾時、PDF_MAGIC_INVALID 等）仍照舊阻擋以便後續重抓。
+const NON_RETRYABLE_DOCUMENT_GAP = /^(?:INVALID_MOPS_FILENAME|UNSUPPORTED_DOCUMENT_FORMAT) /u
+
 // EP78 HA 12/4：同輪研究專用 PARTIAL 的具名缺件，只在本次 build 記憶體中收集，交給 guardrail 文案。
 let PARTIAL_RESEARCH_GAPS = null
-function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false, partialResearch = false) {
+function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false, partialResearch = false, onGapOnlyDocuments = null) {
   const marketHistory = documents === 'market'
   const role = marketHistory ? 'research_market_history' : documents ? 'research_documents' : 'candidate_financials'
   const relative = `${contract.episodeArg}/editorial-intake-sources/research/${marketHistory ? 'market-history' : documents ? 'research-documents' : 'candidate-financials'}.json`
@@ -1127,7 +1134,7 @@ function candidateFinancialReceipts(root, contract, receipts, makeReceipt, docum
     return []
   }
   const { value: material } = readJsonInput(root, relative, role)
-  // EP78：同輪 PARTIAL、manifest 身分正確、零可證來源、每筆缺口都有具名原因 → 只綁 manifest 本身作缺口證據（不當可引用資料）。
+  // EP78：同輪 PARTIAL、manifest 身分正確、零可證來源（含傳輸、檔名或格式缺口）、每筆缺口都有具名原因 → 只綁 manifest 本身作缺口證據（不當可引用資料）。
   // 有任何 source receipt、身分不符或缺口無原因，都回到原驗證（錯則照擋）。
   const listKey = documents && !marketHistory ? 'documents' : 'candidates'
   const expectedVersion = marketHistory ? 'research-market-history/v1' : documents ? 'research-documents/v1' : null
@@ -1137,6 +1144,18 @@ function candidateFinancialReceipts(root, contract, receipts, makeReceipt, docum
       && Array.isArray(material[listKey]) && (marketHistory || (material[listKey].length === 0 && material.complete === false))) {
     PARTIAL_RESEARCH_GAPS?.push({ code: marketHistory ? 'RESEARCH_MARKET_HISTORY_NO_VERIFIABLE_SOURCE' : 'RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE', path: relative, gaps: material.gaps.length })
     return [makeReceipt(`${role}_gap_evidence`, relative)]
+  }
+  if (documents === true && material.version === 'research-documents/v1' && material.episode === contract.episodeArg
+      && material.as_of_date === contract.registry.air_date && Array.isArray(material.documents) && material.documents.length === 0
+      && Array.isArray(material.source_receipts) && material.source_receipts.length === 0 && material.complete === false
+      && Array.isArray(material.gaps) && material.gaps.length > 0
+      && material.gaps.every((gap) => typeof gap?.reason === 'string' && NON_RETRYABLE_DOCUMENT_GAP.test(gap.reason.trim()))) {
+    const retrievedMs = timestampMs(material.retrieved_at, `${role}.retrieved_at`)
+    if (retrievedMs > Date.now()) fail(`${role}.retrieved_at 不得在未來`)
+    const taipeiDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(retrievedMs))
+    if (material.retro_collected !== (taipeiDay > material.as_of_date)) fail(`${role}.retro_collected 與實際取得日不符`)
+    onGapOnlyDocuments?.()
+    return [makeReceipt(role, relative)]
   }
   if (material.episode !== contract.episodeArg || material.as_of_date !== contract.registry.air_date ||
       !Array.isArray(material[documents && !marketHistory ? 'documents' : 'candidates']) || material[documents && !marketHistory ? 'documents' : 'candidates'].length === 0 ||
@@ -2027,6 +2046,7 @@ export function makeBriefPayload(
   industryMap = null,
   flowEstimateWarnings = [],
   holdingsPending = false,
+  researchDocumentsGapOnly = false,
 ) {
   const episodeArg = contract.episodeArg
   const partialGaps = PARTIAL_RESEARCH_GAPS ?? []
@@ -2103,6 +2123,7 @@ export function makeBriefPayload(
       forbidden_path_baseline: forbiddenPathBaseline,
       source_policy: uniqueInOrder([
         ...(witnessSummary?.status === 'PARTIAL_RESEARCH_ONLY' ? partialResearchGuardrails(witnessSummary, partialGaps) : []),
+        ...(researchDocumentsGapOnly ? [RESEARCH_DOCUMENTS_GAP_ONLY_POLICY] : []),
         '同集重複審核依已綁 editorial_method〈同集論點重複〉；writing 自審在既有 review 留整稿逐段取捨，交稿前跑 check-script-repetition，不能以 focus topic 登錄代替。',
         ...(industryMap ? [industryMap.state === 'ready'
           ? 'industry_map_packet 只用凍結 packet 的 IMAP 機械評分，不重算分數、不解析 HTML、不讀 mutable latest。research／writing／consumed 綁同一 SHA；採用情境只限 freeze receipt 的 requiredScenarios。editorial recheck 保留選題、現金判斷、三把尺與市場脈絡，SHA 不代表行情雙證。'
@@ -2377,8 +2398,9 @@ export function buildCoworkBrief({
     if (existing && existing.sha256 !== input.sha256) fail(`current research 去重時 SHA 漂移：${input.path}`)
     if (!existing) receipts.push(input)
   }
+  let researchDocumentsGapOnly = false
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, false, partialResearch))
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true, partialResearch))
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true, partialResearch, () => { researchDocumentsGapOnly = true }))
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, 'market', partialResearch))
   receipts.push(...researchNewsReceipts(root, contract, receipts, makeReceipt))
   receipts.push(...valuationStationReceipts(root, contract, makeReceipt))
@@ -2413,6 +2435,7 @@ export function buildCoworkBrief({
     industryMap,
     intake?.flowEstimateWarnings ?? [],
     holdingsDeferred,
+    researchDocumentsGapOnly,
   )
 }
 
