@@ -175,7 +175,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             history.record(phase, details.get('status', 'OK' if result.returncode == 0 else 'ERROR'),
                 error=(collector_error(snapshot, result.stdout+result.stderr) if index == 0 else
                        (result.stdout+result.stderr).decode(errors='replace')) if result.returncode else '',
-                missing=details.get('gaps', []) + (details.get('card_gaps', []) if index == 0 else []),
+                missing=(details.get('gaps') or []) + ((details.get('card_gaps') or []) if index == 0 else []),
                 attempt_id=intent['attempt_id'])
             if result.returncode != 0:
                 if index == 0:
@@ -201,11 +201,22 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                         last.update(status='WAITING_SOURCE_STABLE',source_gap=drift,collector_exit=1)
                         print(json.dumps({'attempt':number,**last}),flush=True)
                         return None
-                    if (args.slot == 'fri' and error_file.is_file() and not snapshot.exists()
+                    if (error_file.is_file() and not snapshot.exists()
                             and receipt.get('closedObserved') is True and receipt.get('exitCode') == 1
                             and re.fullmatch(r'(?:plan|batch-[1-9][0-9]*|verify)', str(receipt.get('stage')))
                             and isinstance(drift, str) and re.fullmatch(r'SOURCE_CHANGED_DURING_READ: [^\r\n]+', drift)):
                         last.update(status='WAITING_SOURCE_STABLE', source_gap=drift, collector_exit=1)
+                        print(json.dumps({'attempt': number, **last}), flush=True)
+                        return None
+                    if (error_file.is_file() and not snapshot.exists()
+                            and re.fullmatch(r'(?:plan|batch-[1-9][0-9]*|verify)', str(receipt.get('stage')))
+                            and (receipt.get('failure_kind') == 'bridge_process' or receipt.get('closedObserved') is False)):
+                        last.update(
+                            status='WAITING_TRANSPORT',
+                            transport_error=receipt.get('failure_kind') or 'closed_not_observed',
+                            stage=receipt.get('stage'),
+                            collector_exit=result.returncode,
+                        )
                         print(json.dumps({'attempt': number, **last}), flush=True)
                         return None
                     if direct or remote:

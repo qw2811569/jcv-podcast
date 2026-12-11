@@ -102,7 +102,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
         && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: ' + gap)
       const drift = label !== 'plan' && receipt.closedObserved === true && receipt.exitCode === 1 && absentBriefPath
         && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath)
-      const changed = request.slot === 'fri' && receipt.closedObserved === true && receipt.exitCode === 1
+      const changed = receipt.closedObserved === true && receipt.exitCode === 1
         ? fs.readFileSync(output + '.json', 'utf8').split('\n').map(line => line.replace(/\r$/u, '')).find(line => /^ValueError: SOURCE_CHANGED_DURING_READ: [^\r\n]+$/u.test(line))?.slice('ValueError: '.length) : null
       fs.writeFileSync(stem + '-error.json', JSON.stringify({ stage: label, closedObserved: receipt.closedObserved,
         exitCode: receipt.exitCode, upstream_gap: upstream ? gap : null, transient_source_drift: changed ?? (drift ? 'SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath : null), isolated_output: output + '.json',

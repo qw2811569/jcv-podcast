@@ -123,6 +123,14 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
     originals.set(row.path, { ...row, raw })
   }
   const json = name => originals.has(name) ? JSON.parse(originals.get(name).raw) : null
+  const tryJson = name => {
+    if (!originals.has(name)) return null
+    try { return JSON.parse(originals.get(name).raw) }
+    catch {
+      gap(`${name}: invalid JSON`)
+      return null
+    }
+  }
   const registry = json('episode-registry.json')
   if (!registry?.episodes) throw Error('CARD_REGISTRY_IDENTITY_INVALID')
   const current = registry.episodes[episode]
@@ -196,13 +204,13 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
   for (const ep of [previous, episode].filter(Boolean)) {
     const kind = ep === previous ? 'prior_episode_reference' : 'current'
     take(`${ep}/deliverables.json`, kind, ep === episode)
-    const manifest = json(`${ep}/deliverables.json`)
-    if (manifest && ((manifest.episode !== undefined && Number(String(manifest.episode).replace(/^ep/u, '')) !== Number(ep.slice(2)))
+    const manifest = tryJson(`${ep}/deliverables.json`)
+    if (manifest && ((manifest.episode !== undefined && Number(String(manifest.episode).replace(/^ep/iu, '')) !== Number(ep.slice(2)))
       || (manifest.slot !== undefined && manifest.slot !== slot))) throw Error('CARD_DELIVERABLES_IDENTITY_MISMATCH')
     for (const item of series) {
       let directory = item.directory
-      const windowEnd = json(`${ep}/weekly-scorecard-delivery.json`)?.window?.end
-      const declared = strings(manifest?.artifacts?.[item.role]).filter(p => /\.(html|png|jpe?g)$/u.test(p)).flatMap(p => {
+      const windowEnd = tryJson(`${ep}/weekly-scorecard-delivery.json`)?.window?.end
+      const declared = strings(manifest?.artifacts?.[item.role]).filter(p => /\.(html|png|jpe?g)$/iu.test(p)).flatMap(p => {
         if (p.includes('{window_end}')) {
           if (!validDate(windowEnd)) { gap(`${ep}/weekly-scorecard-delivery.json: missing valid window.end for declared template`); return [] }
           p = p.replaceAll('{window_end}', windowEnd)
@@ -224,14 +232,14 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
       }
       const names = [...originals.keys()].filter(p => p.startsWith(prefix) && !p.slice(prefix.length).includes('/'))
       if (ep === previous) {
-        const html = names.filter(p => p.endsWith('.html') && path.posix.basename(p).startsWith(ep.toUpperCase() + '-'))
-        const images = names.filter(p => /\.(png|jpe?g)$/u.test(p) && path.posix.basename(p).startsWith(ep.toUpperCase() + '-') && !/(?:^|[-_])(?:240|thumb)(?:[-_.]|$)/u.test(path.posix.basename(p)))
+        const html = names.filter(p => p.toLowerCase().endsWith('.html') && path.posix.basename(p).toUpperCase().startsWith(ep.toUpperCase() + '-'))
+        const images = names.filter(p => /\.(png|jpe?g)$/iu.test(p) && path.posix.basename(p).toUpperCase().startsWith(ep.toUpperCase() + '-') && !/(?:^|[-_])(?:240|thumb)(?:[-_.]|$)/iu.test(path.posix.basename(p)))
         const available = [...html, ...images, ...declared.filter(p => p.startsWith(directory + '/')).map(p => `${ep}/${p}`)]
         const priorComplete = html.length === 1 && images.length >= item.images && available.every(p => originals.get(p)?.bytes)
         if (priorComplete) for (const p of available) take(p, 'template')
         if (priorComplete) requirements.push({ role: item.role, source_episode: ep, directory, html: html[0], images, template_source: 'previous-same-type' })
         else {
-          for (const p of [...names.filter(p => /\.(html|png|jpe?g)$/u.test(p)), ...available]) excludedPriorTemplates.add(p)
+          for (const p of [...names.filter(p => /\.(html|png|jpe?g)$/iu.test(p)), ...available]) excludedPriorTemplates.add(p)
           const standard = repoStandard(item.role)
           for (const row of standard.files) selected.set(row.path, row)
           requirements.push({ role: item.role, source_episode: ep, directory, html: null, images: [],
@@ -242,7 +250,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
       }
       if (slot === 'fri') take(prefix + 'card-data.json', kind, ep === episode)
       // Preserve the series' producer originals, not just card-data's presentation fields.
-      for (const p of names.filter(p => /\.(json|csv)$/u.test(p))) take(p, kind)
+      for (const p of names.filter(p => /\.(json|csv)$/iu.test(p))) take(p, kind)
     }
   }
   if (!previous) for (const item of series) {
@@ -283,12 +291,12 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
     }
   } else {
     take('holdings-disclosure-ledger.json', 'current')
-    const end = json(`${episode}/weekly-scorecard-delivery.json`)?.window?.end
+    const end = tryJson(`${episode}/weekly-scorecard-delivery.json`)?.window?.end
     if (!validDate(end)) gap(`${episode}/weekly-scorecard-delivery.json: missing valid window.end`)
     else if (!take(`${episode}/weekly-scorecard-${end}-data.json`, 'current', false)
       && !take(`${episode}/weekly-scorecard-${end}-data.csv`, 'current', false)) gap(`${episode}/weekly-scorecard-${end}-data.json|csv: missing original`)
   }
-  const catalog = json('vendor/fonts/SOURCE.json')
+  const catalog = tryJson('vendor/fonts/SOURCE.json')
   const licensed = new Set()
   for (const family of FONT_FAMILIES) {
     const names = [...family.fonts, family.license]
@@ -308,7 +316,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
   // Follow exact named P3 references only; never reach into another checkout or read a token.
   const allowed = relative => relative === 'holdings-disclosure-ledger.json' || [episode, previous].filter(Boolean).some(ep => relative.startsWith(ep + '/'))
   for (const row of selected.values()) {
-    if (!row.path.endsWith('.json') || row.kind === 'registry' || row.kind === 'font') continue
+    if (!row.path.toLowerCase().endsWith('.json') || row.kind === 'registry' || row.kind === 'font') continue
     const follow = value => {
       if (!value || typeof value !== 'object') return
       if (typeof value.path === 'string' && typeof value.sha256 === 'string') {
@@ -328,10 +336,10 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
       }
       for (const v of Object.values(value)) if (v && typeof v === 'object') follow(v)
     }
-    follow(json(row.path))
+    follow(tryJson(row.path))
     if (selected.size > 1000) throw Error('CARD_REFERENCE_CAPACITY')
   }
-  for (const row of selected.values()) if (row.path.endsWith('.html')) {
+  for (const row of selected.values()) if (row.path.toLowerCase().endsWith('.html')) {
     const html = originals.get(row.path).raw.toString('utf8')
     const resources = [
       ...[...html.matchAll(/url\(\s*['"]?([^)'"\s]+)['"]?\s*\)/giu)].map(match => match[1]),
@@ -371,7 +379,7 @@ export function buildCardMaterials({ snapshot, episode, slot, out }) {
     fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 })
     fs.writeFileSync(target, Buffer.from(row.base64, 'base64'), { flag: 'wx', mode: 0o600 })
     files.push({ source: row.path, kind: row.kind, ...(row.template_source ? { template_source: row.template_source, git_commit: row.git_commit, git_path: row.git_path } : {}), local_path: target, folder_path: path.posix.dirname(relative),
-      ...(row.readback ? { readback: row.readback } : {}), file_name: path.posix.basename(relative), mime_type: MIME[path.extname(relative)] ?? 'application/octet-stream',
+      ...(row.readback ? { readback: row.readback } : {}), file_name: path.posix.basename(relative), mime_type: MIME[path.extname(relative).toLowerCase()] ?? 'application/octet-stream',
       bytes: row.bytes, sha256: row.sha256, operation: 'upload_or_reuse_exact', publish_last: false })
   }
   const { files: rawFiles, ...inventory } = plan

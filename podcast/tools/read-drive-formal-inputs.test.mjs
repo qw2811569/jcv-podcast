@@ -199,7 +199,7 @@ test('a brief appearing after an absence-pinned plan yields only a closed named 
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })
 
-test('Friday source drift requires exact closed error evidence', () => {
+test('Wed/Fri source drift requires exact closed error evidence', () => {
   for (const slot of ['wed', 'fri']) for (const closed of [false, true]) for (const prefix of ['', 'prefix ']) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-source-stable-'))
     try {
@@ -212,7 +212,7 @@ test('Friday source drift requires exact closed error evidence', () => {
       }
       assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request: { slot }, run }), /FORMAL_READER_FAILED/u)
       const failure = JSON.parse(fs.readFileSync(path.join(dir, 'snapshot-error.json')))
-      assert.equal(failure.transient_source_drift, slot === 'fri' && closed && !prefix ? gap : null)
+      assert.equal(failure.transient_source_drift, closed && !prefix ? gap : null)
       assert.equal(fs.existsSync(target), false)
     } finally { fs.rmSync(dir, { recursive: true, force: true }) }
   }

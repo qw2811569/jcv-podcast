@@ -92,7 +92,7 @@ def card_material_rows(manifest):
             raise ValueError('CARD_SOURCE_PATH_INVALID')
         sources.add(source)
         target = prefix + '/originals/' + source
-        extension = Path(source).suffix
+        extension = Path(source).suffix.lower()
         if row.get('folder_path') != str(Path(target).parent) or row.get('file_name') != Path(target).name \
                 or extension not in MATERIAL_MIME or row.get('mime_type') != MATERIAL_MIME[extension] \
                 or row.get('operation') != 'upload_or_reuse_exact' or row.get('publish_last') is not False or 'folder_id' in row:
@@ -545,11 +545,11 @@ def check_methods(manifest, evidence_root, *, read_only=None):
                 raise ValueError('METHOD_INVENTORY_INCOMPLETE')
             names = {row['file_name'] for row in candidates}
             for row in listing['files']:
-                name = row.get('name', row.get('title'))
+                name = row.get('name') or row.get('title')
                 if name not in names:
                     continue
                 meta = read(lambda: drive.metadata(row['id']))
-                if meta.get('id') != row['id'] or meta.get('name', meta.get('title')) != name \
+                if meta.get('id') != row['id'] or (meta.get('name') or meta.get('title')) != name \
                         or meta.get('parent_ids') != [METHOD_FOLDER] or meta.get('mime_type') != 'text/markdown':
                     raise ValueError('METHOD_RAW_INVENTORY_INVALID: ' + name)
                 raw = read(lambda: drive.raw(meta))
@@ -601,7 +601,7 @@ def preflight_upload(ready):
         drive = read_only(native_drive)
         try:
             meta = read_only(lambda: drive.metadata('1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'))
-            if meta.get('id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt' or meta.get('parent_ids') != [INBOX_FOLDER] or meta.get('name', meta.get('title')) != 'session-packet.json' or meta.get('mime_type') != 'application/json':
+            if meta.get('id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt' or meta.get('parent_ids') != [INBOX_FOLDER] or (meta.get('name') or meta.get('title')) != 'session-packet.json' or meta.get('mime_type') != 'application/json':
                 raise ValueError('SECOND_FEED_CURRENT_PACKET_SCOPE_MISMATCH')
             packet_raw = read_only(lambda: drive.raw(meta))
             if hashlib.sha256(packet_raw).hexdigest() != manifest.get('previous_feed_packet_sha256'):
@@ -1329,6 +1329,61 @@ def alert_friday_stop(result, *, coordination=Path('/home/chenkuichen/app/test/.
     return receipt
 
 
+def alert_slot_outcome(result, *, coordination=Path('/home/chenkuichen/app/test/.tmp/session-coordination.md'),
+                       notification_root=Path('/home/chenkuichen/app/jcv-podcast/podcast'), runner=subprocess.run):
+    if not isinstance(result, dict):
+        return None
+    slot = result.get('slot')
+    status = result.get('status')
+    if slot == 'fri' and status in {'STOPPED', 'ALREADY_STOPPED'}:
+        return alert_friday_stop(result, coordination=coordination, notification_root=notification_root, runner=runner)
+
+    def send_ops(title, body):
+        line = ' '.join(str(body).splitlines())
+        module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
+        script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
+                  'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
+                  'title:process.argv[2],body:process.argv[3]})))')
+        try:
+            sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), title, line],
+                          capture_output=True, text=True, timeout=30, check=True)
+            return {'notification': json.loads(sent.stdout)}
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            return {'notification_error': type(error).__name__}
+
+    if slot == 'wed' and status in {'STOPPED', 'ALREADY_STOPPED'}:
+        stopped = result.get('previous', result)
+        reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
+        episode = (stopped.get('preparation') or {}).get('episode') or stopped.get('episode') or 'unknown'
+        key = f"{result.get('date', 'unknown')}-wed"
+        body = f"{episode} {key} stage={stopped.get('stage', 'unknown')} reason={reason}"
+        receipt = {'status': 'WEDNESDAY_FEED_STOPPED', 'key': key, 'reason': reason}
+        try:
+            with coordination.open('a') as output:
+                output.write('podcast:drive-feed STOPPED ' + ' '.join(body.splitlines()) + '\n')
+                output.flush(); os.fsync(output.fileno())
+            receipt['coordination'] = 'APPENDED'
+        except OSError as error:
+            receipt['coordination_error'] = type(error).__name__
+        receipt.update(send_ops('週三放料 STOPPED', body))
+        print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
+        return receipt
+
+    prep = result.get('preparation') if isinstance(result.get('preparation'), dict) else {}
+    raw_gaps = prep.get('gaps') if isinstance(prep.get('gaps'), list) else result.get('gaps')
+    gaps = [str(g) for g in raw_gaps] if isinstance(raw_gaps, list) else []
+    if status in {'DONE', 'READY', 'READY_PARTIAL'} and gaps:
+        episode = prep.get('episode') or result.get('episode') or 'unknown'
+        total = max(len(gaps), len(prep.get('files', [])) + len(gaps) if isinstance(prep.get('files'), list) else len(gaps))
+        detail = '、'.join(g[:60] for g in gaps[:10])
+        title = f'韭菜之聲｜drive-feed 本輪跳過部分項目（{episode}）'
+        body = f'本輪 drive-feed（{episode}）跳過 {len(gaps)} 項、共 {total} 項。項目：{detail}'
+        receipt = {'status': 'DRIVE_FEED_SKIP_ALERT', 'episode': episode, 'skipped': len(gaps), 'total': total}
+        receipt.update(send_ops(title, body))
+        return receipt
+    return None
+
+
 def main(argv=None):
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1528,7 +1583,7 @@ operation=update_or_create_unique、publish_last=false 的該列：完整列舉�
     else:
         result = (execute_replay(now, args.state_root, replay, upload) if replay else
                   execute_slot(now, args.state_root, prepare, upload))
-    alert_friday_stop(result)
+    alert_slot_outcome(result)
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
 

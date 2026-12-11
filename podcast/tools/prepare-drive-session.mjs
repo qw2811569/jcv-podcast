@@ -25,7 +25,7 @@ export const routedOutsidePacket = (relative, episode, slot) => METHOD_FILES.inc
   || (slot === 'fri' && relative === `${episode}/sector-board.json`)
 // Binary/templates retain their original paths and MIME in the materials tree only.
 export const keptOutOfInbox = relative => relative.startsWith('vendor/fonts/')
-  || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(path.extname(relative))
+  || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(path.extname(relative).toLowerCase())
 // The one inbox file name for a source file; drive-batch-receipt locates arrivals by it.
 export const inboxName = (episode, relative, digest) =>
   `${episode.toUpperCase()}-${relative.replace(/[^\p{L}\p{N}._-]/gu, '__').slice(0, 145).replace(/\.[^.]+$/, '')}-${digest.slice(0, 16)}${path.extname(relative)}`
@@ -61,6 +61,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     files.set(extra.path, extra.raw)
   }
   const readJson = relative => files.has(relative) ? JSON.parse(files.get(relative)) : null
+  const tryReadJson = relative => {
+    if (!files.has(relative)) return { ok: false, missing: true }
+    try { return { ok: true, value: JSON.parse(files.get(relative)) } }
+    catch { return { ok: false, missing: false } }
+  }
   const registry = readJson('episode-registry.json')
   if (!registry || JSON.stringify(registry.episodes?.[episode]) !== JSON.stringify(entry) || registry.active_episode !== snapshot.active_episode) throw Error('REGISTRY_RAW_BINDING_MISMATCH')
   const packet = validatePacket(replayPacket ?? { episode, air_date: entry.air_date, slot: entry.slot_type, data_as_of: dataAsOf, phase: 'writing', ...(entry.slot_type === 'fri' && !dryrun ? { feed_number: feedNumber } : {}) })
@@ -111,7 +116,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   if (!transcriptRows.some(row => row.includes('review_status='))) warnings.push('recent published actual transcripts absent; do not substitute delivered scripts')
   const selectedTranscriptPaths = new Set(transcriptRows.filter(row => row.includes('review_status=')).map(row => row.split(' ')[0]))
   for (const relative of [...files.keys()]) {
-    if (/^ep\d+\/(?:draft|broadcast-script|transcript|actual-transcript|published-transcript)\.(?:md|txt)$/u.test(relative)
+    if (/^ep\d+\/(?:draft|broadcast-script|transcript|actual-transcript|published-transcript)\.(?:md|txt)$/iu.test(relative)
       && !relative.startsWith(`${episode}/`) && !selectedTranscriptPaths.has(relative)) files.delete(relative)
   }
   let boundCount = 0
@@ -138,16 +143,19 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     if (!transportCount && brief.required_inputs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no transportable required inputs`)
   } else coreGaps.push(`${episode}/cowork/brief.research.json: missing producer brief`)
   if (packet.slot === 'wed') {
-    const board = readJson(`${episode}/sector-board.json`)
+    const boardRes = tryReadJson(`${episode}/sector-board.json`)
+    const board = boardRes.ok ? boardRes.value : null
     if (!board || !([Number(episode.slice(2)), episode].includes(board.episode)) || board.window?.as_of !== packet.data_as_of) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
   }
-  const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
+  const weeklyRes = tryReadJson(`${episode}/weekly-scorecard-delivery.json`)
+  const weekly = weeklyRes.ok ? weeklyRes.value : null
   if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
-  if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`, 'iu').test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
   const materialOriginals = []
   if (packet.slot === 'fri') {
     for (const name of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) {
-      const value = readJson(`${episode}/${name}`)
+      const valueRes = tryReadJson(`${episode}/${name}`)
+      const value = valueRes.ok ? valueRes.value : null
       if (!value || (value.episode && value.episode !== episode)) otherGaps.push(`${episode}/${name}: missing/episode mismatch`)
     }
     const resolution = resolvePriorFriday(registry.episodes, { airDate: entry.air_date, episode: Number(episode.slice(2)) })
@@ -157,7 +165,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
       coreGaps.push('previous Friday publication not established')
     }
     if (prior) {
-      const published = readJson(`${prior.episodeArg}/published-calls.json`)
+      const pubRes = tryReadJson(`${prior.episodeArg}/published-calls.json`)
+      const published = pubRes.ok ? pubRes.value : null
       const required = ['published-calls.json']
       if (!published || typeof published !== 'object' || Array.isArray(published)) {
         coreGaps.push(`${prior.episodeArg}/published-calls.json: missing/invalid previous Friday snapshot`)
@@ -191,11 +200,16 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   nextMonday.setUTCDate(nextMonday.getUTCDate() + 6)
   const weekEnd = nextMonday.toISOString().slice(0, 10)
   const calendars = calendarPaths.filter(name => {
-    const value = readJson(name)
+    const res = tryReadJson(name)
+    if (!res.ok) {
+      if (!res.missing) otherGaps.push(`${name}: invalid JSON`)
+      return false
+    }
+    const value = res.value
     if (!value || !Array.isArray(value.events)) return false
     const window = value.window ?? value.target_window
     return (window?.start === weekStart && window?.end === weekEnd) || (value.events.length > 0 && value.events.every(e => {
-      const day = e.local_date ?? e.date
+      const day = e?.local_date ?? e?.date
       return typeof day === 'string' && day >= weekStart && day <= weekEnd
     }))
   })
@@ -289,7 +303,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
       if (old.sha256 !== sha(raw)) heldChanges.push(relative + ': already delivered; changed bytes withheld, no overwrite or rename')
       continue
     }
-    const extension = path.extname(relative)
+    const extension = path.extname(relative).toLowerCase()
     if (keptOutOfInbox(relative)) continue
     const name = inboxName(episode, relative, sha(raw))
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
