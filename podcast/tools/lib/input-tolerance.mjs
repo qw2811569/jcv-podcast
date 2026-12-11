@@ -1,5 +1,4 @@
 import fs from 'node:fs'
-import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 export const TAIPEI_OFFSET = '+08:00'
 
@@ -117,7 +116,7 @@ export async function emitRoundSkipAlert({
   items = [],
   categories = null,
   normalNotes = [],
-  notify = sendOpsAlert,
+  notify = null,
   env = process.env,
   now = new Date(),
 }) {
@@ -137,7 +136,8 @@ export async function emitRoundSkipAlert({
     normalNotes,
   })
   try {
-    const result = await notify({ podcastDir, title, body, env, now })
+    const sender = notify ?? (await import('../send-ops-alert.mjs')).sendOpsAlert
+    const result = await sender({ podcastDir, title, body, env, now })
     if (result && (result.action === 'no_channel' || result.action === 'send_failed' || result.action === 'config_invalid')) {
       console.error(JSON.stringify({ status: 'OPS_ALERT_UNSENT', notification: result }))
     }
