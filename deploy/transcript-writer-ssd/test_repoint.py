@@ -1,0 +1,77 @@
+import contextlib, importlib.util, io, os, tempfile, unittest
+from pathlib import Path
+from unittest import mock
+spec = importlib.util.spec_from_file_location('repoint', Path(__file__).with_name('repoint.py'))
+r = importlib.util.module_from_spec(spec); spec.loader.exec_module(r)
+NEW = r.NEW
+SH = '''#!/bin/zsh
+set -e
+rsync -a out/ mac-mini:/Volumes/JCV-Projects/tools/prod-requests/out/transcripts-backfill/
+ssh mac-mini "cd ~/app/jcv-podcast/podcast && ls"
+ssh mac-mini "cd \\"\\$HOME/app/jcv-podcast/podcast\\" && ls"
+P="${HOME}/app/jcv-podcast/podcast"; Q=/Users/someone/app/jcv-podcast/podcast
+DEV=/Volumes/JCV-Projects/app/jcv-podcast
+'''
+
+
+class Repoint(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.d = Path(self.tmp.name)
+        self.f = self.d / 'auto.sh'; self.f.write_text(SH); self.f.chmod(0o755)
+        (self.d / 'backfill.py').write_text('print("no path")\n')
+        p = mock.patch.object(r, 'idle'); p.start(); self.addCleanup(p.stop); self.addCleanup(self.tmp.cleanup)
+
+    def run_(self, action):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            return r.main([action, '--dir', str(self.d)]), out.getvalue()
+
+    def test_check_writes_nothing(self):
+        self.assertEqual(self.run_('check')[0], 0)
+        self.assertEqual(self.f.read_text(), SH); self.assertEqual(len(list(self.d.iterdir())), 2)
+
+    def test_apply_then_rollback_is_byte_identical(self):
+        self.assertEqual(self.run_('apply')[0], 0); text = self.f.read_text()
+        self.assertEqual(text.count(NEW), 4)
+        self.assertIn('DEV=/Volumes/JCV-Projects/app/jcv-podcast\n', text)
+        self.assertNotIn('$' + NEW, text); self.assertNotIn('\\' + NEW, text)
+        self.assertIn(f'cd \\"{NEW}/podcast\\"', text)
+        self.assertEqual(self.f.stat().st_mode & 0o777, 0o755)
+        self.assertEqual(self.run_('apply')[0], 1)
+        self.assertEqual(self.run_('rollback')[0], 0)
+        self.assertEqual(self.f.read_text(), SH); self.assertEqual(self.f.stat().st_mode & 0o777, 0o755)
+
+    def test_unknown_form_stops(self):
+        for line in ('ssh mac-mini "cd app/jcv-podcast/podcast"\n', 'P=$R/app/jcv-podcast\n', 'P=$HOME/"app/jcv-podcast"\n'):
+            self.f.write_text(SH + line)
+            self.assertEqual(self.run_('apply')[0], 1, line); self.assertEqual(self.f.read_text(), SH + line)
+
+    def test_known_and_unknown_on_one_line_stops(self):
+        self.f.write_text('a=~/app/jcv-podcast; b=app/jcv-podcast\n'); self.assertEqual(self.run_('apply')[0], 1)
+
+    def test_similar_names_untouched(self):
+        self.f.write_text('a=~/app/jcv-podcast-lane.sh\nb=~/app/jcv-podcast/podcast\n')
+        self.assertEqual(self.run_('apply')[0], 0)
+        self.assertEqual(self.f.read_text(), f'a=~/app/jcv-podcast-lane.sh\nb={NEW}/podcast\n')
+
+    def test_nothing_to_change_stops(self):
+        self.f.write_text('echo ok\n'); self.assertEqual(self.run_('apply')[0], 1)
+
+    def test_failed_syntax_restores(self):
+        with mock.patch.object(r, 'syntax', side_effect=RuntimeError('x')):
+            self.assertEqual(self.run_('apply')[0], 1)
+        self.assertEqual(self.f.read_text(), SH)
+
+    def test_rollback_refuses_later_edit(self):
+        self.run_('apply'); self.f.write_text('someone edited\n')
+        self.assertEqual(self.run_('rollback')[0], 1); self.assertEqual(self.f.read_text(), 'someone edited\n')
+
+
+class Idle(unittest.TestCase):
+    def test_running_job_stops(self):
+        done = mock.Mock(returncode=0, stdout='\tstate = running\n')
+        with mock.patch.object(r.subprocess, 'run', return_value=done), self.assertRaises(r.Stop): r.idle()
+
+
+if __name__ == '__main__':
+    unittest.main()
