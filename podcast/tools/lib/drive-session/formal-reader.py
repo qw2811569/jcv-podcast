@@ -15,6 +15,30 @@ MAC_FORMAL_CLONE = MAC_FORMAL_VOLUME / 'runtime/jcv-podcast'
 MAC_FORMAL_ROOT = MAC_FORMAL_CLONE / 'podcast'
 EXTENSIONS = {'.json', '.jsonl', '.md', '.csv', '.txt', '.pdf'}
 BATCH_EXTENSIONS = EXTENSIONS | {'.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2'}
+# Presentation originals are never transported (C-P4-01). A brief input with one of these
+# extensions still passes every path check below; only then is it listed as not transported.
+# prepare-drive-session.mjs / card-materials.mjs / drive-batch-plan.mjs apply the same rule.
+NOT_TRANSPORTED_EXTENSIONS = {'.ppt', '.pptx'}
+
+
+def extension(relative):
+    """An extension is compared lower-cased (.PDF is .pdf); the name, date and path are not touched."""
+    return Path(relative).suffix.lower()
+
+
+def case_authority(paths):
+    """Of paths that differ only in the case of their extension, the lower-case one is the original;
+    without it a single variant is accepted. Returns (chosen paths, ambiguous lower-case keys)."""
+    groups = {}
+    for relative in paths:
+        suffix = Path(relative).suffix
+        groups.setdefault(relative[:len(relative) - len(suffix)] + suffix.lower(), []).append(relative)
+    chosen, ambiguous = [], []
+    for key, members in groups.items():
+        if key in members: chosen.append(key)
+        elif len(members) == 1: chosen.append(members[0])
+        else: ambiguous.append(key)
+    return chosen, ambiguous
 MAC_LOCAL = 'mac-local/v1'
 METHOD_FILES = {'editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
                 'audience-and-tone.md', 'pre-write-transcript-review.md'}
@@ -261,11 +285,9 @@ def source_context(mac_local):
     return identity, ROOT.resolve(strict=True)
 
 
-def open_original(root, path, mac_local):
-    if not mac_local:
-        return path.open('rb')
-    # A publisher may rename files while we read. Do not follow a newly inserted
-    # link outside the authorized tree even between path validation and open.
+def _open_mac_directory(root, parts):
+    """An open descriptor of root/parts, walked from / one component at a time without following
+    links; every directory at/below the mount stays on the verified volume, the clone is the pinned one."""
     device, clone_inode = _MAC_VERIFIED_DEVICE, _MAC_VERIFIED_CLONE_INODE
     if device is None or clone_inode is None or root != MAC_FORMAL_ROOT:
         raise ValueError('FORMAL_MAC_ROOT_NOT_VERIFIED')
@@ -273,9 +295,8 @@ def open_original(root, path, mac_local):
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     directory = os.open(root.anchor, flags)
     try:
-        parts = path.relative_to(root).parts
         below = len(MAC_FORMAL_VOLUME.parts) - 1  # components from the volume mount down
-        for index, part in enumerate((*root.parts[1:], *parts[:-1])):
+        for index, part in enumerate((*root.parts[1:], *parts)):
             child = os.open(part, flags, dir_fd=directory)
             os.close(directory)
             directory = child
@@ -287,6 +308,44 @@ def open_original(root, path, mac_local):
                 # The opened clone directory is the HA-pinned one, not a same-named replacement.
                 if index == clone_index and opened.st_ino != clone_inode:
                     raise ValueError('FORMAL_MAC_DIRECTORY_PIN_MISMATCH')
+        return directory
+    except BaseException:
+        os.close(directory)
+        raise
+
+
+def list_directory(root, relative, mac_local):
+    """Names in root/relative, read from a directory descriptor opened without following links
+    (never a second lookup by path); on the Mac the same verified walk as open_original."""
+    parts = tuple(p for p in relative.split('/') if p) if relative else ()
+    if mac_local:
+        directory = _open_mac_directory(root, parts)
+    else:
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        directory = os.open(root, flags)
+        try:
+            for part in parts:
+                child = os.open(part, flags, dir_fd=directory)
+                os.close(directory)
+                directory = child
+        except BaseException:
+            os.close(directory)
+            raise
+    try:
+        return sorted(os.listdir(directory))
+    finally:
+        os.close(directory)
+
+
+def open_original(root, path, mac_local):
+    if not mac_local:
+        return path.open('rb')
+    # A publisher may rename files while we read. Do not follow a newly inserted
+    # link outside the authorized tree even between path validation and open.
+    device = _MAC_VERIFIED_DEVICE
+    parts = path.relative_to(root).parts
+    directory = _open_mac_directory(root, parts[:-1])
+    try:
         source = os.fdopen(os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory), 'rb')
         info = os.fstat(source.fileno())
         if not stat.S_ISREG(info.st_mode):
@@ -336,6 +395,7 @@ def compatible_friday_registry_publish(raw, episode, expected):
 def collect(request, *, mac_local=False, on_episode=None):
     identity, root = source_context(mac_local)
     files, gaps, card_gaps, visited = [], [], [], set()
+    not_transported = []
     total = card_total = 0
 
     card_only = set()
@@ -346,7 +406,8 @@ def collect(request, *, mac_local=False, on_episode=None):
         if not isinstance(relative, str) or '\\' in relative or any(ord(c) < 32 for c in relative) \
                 or relative.startswith('/') or any(p in ('', '.', '..') for p in relative.split('/')):
             raise ValueError('SOURCE_PATH_ESCAPE')
-        if mac_local and (Path(relative).suffix not in BATCH_EXTENSIONS
+        presentation = not card and extension(relative) in NOT_TRANSPORTED_EXTENSIONS
+        if mac_local and ((extension(relative) not in BATCH_EXTENSIONS and not presentation)
                           or any(p.startswith('.') for p in relative.split('/'))):
             raise ValueError('SOURCE_PATH_ESCAPE')
         if relative in visited:
@@ -367,6 +428,9 @@ def collect(request, *, mac_local=False, on_episode=None):
         if not path.is_file():
             if required: raise ValueError('SOURCE_REQUIRED_MISSING: ' + relative)
             omissions.append(relative + ':missing'); return
+        if presentation:
+            # C-P4-01: checked like any original above, never opened or transported.
+            not_transported.append(relative); return
         size = path.stat().st_size
         if size > (MAX_CARD_FILE if card else MAX_FILE) or \
                 (card_total + size > MAX_CARD_TOTAL if card else total + size > MAX_TOTAL) or len(files) >= MAX_FILES:
@@ -501,7 +565,7 @@ def collect(request, *, mac_local=False, on_episode=None):
                 for ref in evidence.get('episode_inputs', []):
                     relative = ref.get('path')
                     if not isinstance(relative, str) or not relative.startswith(previous + '/') \
-                            or Path(relative).suffix != '.json':
+                            or extension(relative) != '.json':
                         raise ValueError('TRANSCRIPT_RECEIPT_REFERENCE_INVALID')
                     add(relative, expected=ref, required=True)
         previous = registry['episodes'][previous].get('previous_published_episode')
@@ -527,9 +591,16 @@ def collect(request, *, mac_local=False, on_episode=None):
                     'predictions*.json', 'holdings-source.md', 'calendar*.json', 'calendar*.md', 'weekly-taiwan-watch*.json', 'cowork/shared-research.json', 'cowork/brief.writing.json',
                     'cowork/staged/research-pack.md', 'research.md', 'editorial-thesis.md',
                     'editorial-intake-sources/**/*', 'biaotai-preview/*']:
-        for path in sorted((root / episode).glob(pattern)):
-            if path.suffix in EXTENSIONS and path.is_file():
-                add(str(path.relative_to(root)))
+        # Each pattern keeps its name and path limits; only its extension matches in any case.
+        stem, dot, suffix = pattern.rpartition('.')
+        if dot and suffix.isalpha() and '/' not in suffix:
+            pattern = stem + '.' + ''.join(f'[{c.lower()}{c.upper()}]' for c in suffix)
+        found = [str(path.relative_to(root)) for path in sorted((root / episode).glob(pattern))
+                 if extension(path) in EXTENSIONS and path.is_file()]
+        chosen, ambiguous = case_authority(found)
+        gaps.extend(key + ':extension_case_ambiguous' for key in ambiguous)
+        for relative in sorted(chosen):
+            add(relative)
     for relative in ['holdings-disclosure-ledger.json', 'predictions.json', 'event-horizon.json',
                      'review/error-ledger.jsonl', 'data/industry-map-series-state.json', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
         add(relative)
@@ -542,7 +613,7 @@ def collect(request, *, mac_local=False, on_episode=None):
                     relative = value.get('path')
                     if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
                     if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
-                        if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
+                        if extension(relative) in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
                             raw_route_input = relative.startswith(episode + '/') and (relative.endswith('/friday-release-route.json') or relative.endswith(('/biaotai-raw-scan.json', '/biaotai-raw-scan.complete.json')) or '/research-mainline-trading-calendar-' in relative)
                             add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
                     for item in value.values(): follow(item)
@@ -604,11 +675,11 @@ def collect(request, *, mac_local=False, on_episode=None):
             parts = relative.split('/')
             if relative == 'holdings-disclosure-ledger.json': return relative
             if parts[0] not in card_episodes or any(p.startswith('.') for p in parts): return None
-            if len(parts) == 2 and Path(relative).suffix in {'.json', '.csv', '.md', '.txt'}:
+            if len(parts) == 2 and extension(relative) in {'.json', '.csv', '.md', '.txt'}:
                 return relative
             if relative in owner_refs: return relative
             if len(parts) != 3 or parts[1] not in series or any(p.startswith('.') for p in parts): return None
-            suffix = Path(relative).suffix
+            suffix = extension(relative)
             if suffix in {'.json', '.csv'}: return relative
             if suffix in {'.html', '.png', '.jpg', '.jpeg'} and parts[2].startswith(parts[0].upper() + '-') \
                     and not re.search(r'(?:^|[-_])(?:240|thumb)(?:[-_.]|$)', parts[2]):
@@ -642,7 +713,7 @@ def collect(request, *, mac_local=False, on_episode=None):
                     relative = canonical_card(ref.get('path'))
                     if relative is None or relative in seen or not relative.startswith(ep + '/owner-ruled-card/') \
                             or len(relative.split('/')) != 3 or not re.fullmatch(r'[a-f0-9]{64}', ref.get('sha256', '')) \
-                            or Path(relative).suffix not in {'.json', '.md', '.html', '.png'}:
+                            or extension(relative) not in {'.json', '.md', '.html', '.png'}:
                         raise ValueError('OWNER_REFERENCE_INVALID')
                     seen.add(relative); owner_refs[relative] = ref
                 if published.get('card_source') not in seen or owner_refs[published['card_source']]['sha256'] != published.get('card_sha256'):
@@ -671,19 +742,32 @@ def collect(request, *, mac_local=False, on_episode=None):
             weekly = card_json(f'{ep}/weekly-scorecard-delivery.json')
             end = weekly.get('window', {}).get('end') if isinstance(weekly, dict) else None
             if isinstance(end, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', end):
-                for suffix in ('json', 'csv'): plan(f'{ep}/weekly-scorecard-{end}-data.{suffix}')
+                # Same name, date and folder; the extension in any case, listed from the episode's
+                # directory descriptor. A lower-case original wins; two variants alone are not taken.
+                stem = f'weekly-scorecard-{end}-data'
+                try:
+                    names = list_directory(root, ep, mac_local)
+                except OSError:
+                    names = []
+                for suffix in ('.json', '.csv'):
+                    variants = [f'{ep}/{name}' for name in names
+                                if name[:-len(suffix)] == stem and name[-len(suffix):].lower() == suffix]
+                    chosen, ambiguous = case_authority(variants)
+                    card_gaps.extend(key + ':extension_case_ambiguous' for key in ambiguous)
+                    for relative in chosen or ([] if ambiguous else [f'{ep}/{stem}{suffix}']):
+                        plan(relative)
             for directory in series:
                 if entry['slot_type'] == 'fri': plan(f'{ep}/{directory}/card-data.json')
             declared = card_json(f'{ep}/deliverables.json')
             artifacts = declared.get('artifacts', {}) if isinstance(declared, dict) else {}
             for relative in values(artifacts):
                 if '{window_end}' in relative and isinstance(end, str): relative = relative.replace('{window_end}', end)
-                if relative.endswith(('.html', '.png', '.jpg', '.jpeg')):
+                if extension(relative) in {'.html', '.png', '.jpg', '.jpeg'}:
                     plan(ep + '/' + relative)
         plan('holdings-disclosure-ledger.json')
         followed = set()
         while True:
-            rows = [r for r in files if r['path'] in card_plan - followed and r['path'].endswith('.json')]
+            rows = [r for r in files if r['path'] in card_plan - followed and extension(r['path']) == '.json']
             if not rows: break
             for row in rows:
                 followed.add(row['path'])
@@ -724,7 +808,8 @@ def collect(request, *, mac_local=False, on_episode=None):
                              else 'REGISTRY_CHANGED_DURING_COLLECTION')
     return {'schema': 'drive-formal-snapshot/v1', 'at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
             'identity': identity, 'active_episode': registry['active_episode'], 'episode': episode,
-            'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan), 'writes': 0, 'models': 0}
+            'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan),
+            'not_transported': sorted(not_transported), 'writes': 0, 'models': 0}
 
 
 def transport_plan(snapshot):
@@ -751,7 +836,7 @@ def read_source_batch(request, *, mac_local=False):
         if not isinstance(relative, str) or '\\' in relative or relative.startswith('/') \
                 or any(ord(c) < 32 for c in relative) \
                 or any(p in ('', '.', '..') or p.startswith('.') for p in relative.split('/')) \
-                or Path(relative).suffix not in BATCH_EXTENSIONS:
+                or extension(relative) not in BATCH_EXTENSIONS:
             raise ValueError('SOURCE_PATH_ESCAPE')
         path = root / relative
         if any(p.is_symlink() for p in (path, *path.parents) if p == root or root in p.parents):

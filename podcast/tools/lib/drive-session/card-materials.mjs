@@ -116,6 +116,32 @@ export const SLOT_ORIGINALS = {
     'reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json',
     'event-forward-register.json', 'event-review-verdicts.json', 'research-mainline-shadow-settlement.json'],
 }
+// An extension is compared lower-cased (.Png is .png); the name, date and path are never changed.
+export const extensionOf = relative => path.posix.extname(relative).toLowerCase()
+// Presentation originals (.ppt/.pptx in any case) are never transported (C-P4-01). One rule for the
+// packet (prepare-drive-session.mjs), the receipt plan (drive-batch-plan.mjs) and these card materials;
+// formal-reader.py keeps the same list after its own path checks.
+export const NOT_TRANSPORTED_EXTENSIONS = ['.ppt', '.pptx']
+export const notTransportedOriginal = relative => NOT_TRANSPORTED_EXTENSIONS.includes(extensionOf(relative))
+// The path with only its extension lower-cased: the key under which case variants are one original.
+export const lowerExtension = relative => relative.slice(0, relative.length - path.posix.extname(relative).length) + extensionOf(relative)
+// Of paths that differ only in the case of their extension, the lower-case one is the original; without
+// it a single variant is accepted; two or more variants alone are ambiguous and none is taken.
+export function caseAuthority(paths) {
+  const groups = new Map()
+  for (const relative of paths) {
+    const key = lowerExtension(relative)
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(relative)
+  }
+  const chosen = [], ambiguous = []
+  for (const [key, members] of groups) {
+    if (members.includes(key)) chosen.push(key)
+    else if (members.length === 1) chosen.push(members[0])
+    else ambiguous.push(key)
+  }
+  return { chosen, ambiguous }
+}
 const MIME = { '.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.txt': 'text/plain', '.ttf': 'font/ttf', '.woff2': 'font/woff2' }
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
@@ -215,6 +241,10 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
   const gap = message => { if (!gaps.includes(message)) gaps.push(message) }
   const take = (relative, kind, required = true) => {
     safeRelative(relative)
+    if (notTransportedOriginal(relative)) {
+      referenceNotes.push({ source: 'card-materials', path: relative, reason: 'NOT_TRANSPORTED: presentation original (C-P4-01)' })
+      return false
+    }
     if (excludedPriorTemplates.has(relative)) return false
     if (previous && relative.startsWith(previous + '/') && kind !== 'template') kind = 'prior_episode_reference'
     const row = originals.get(relative)
@@ -237,7 +267,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
     for (const item of series) {
       let directory = item.directory
       const windowEnd = json(`${ep}/weekly-scorecard-delivery.json`)?.window?.end
-      const declared = strings(manifest?.artifacts?.[item.role]).filter(p => /\.(html|png|jpe?g)$/u.test(p)).flatMap(p => {
+      const declared = strings(manifest?.artifacts?.[item.role]).filter(p => ['.html', '.png', '.jpg', '.jpeg'].includes(extensionOf(p))).flatMap(p => {
         if (p.includes('{window_end}')) {
           if (!validDate(windowEnd)) { gap(`${ep}/weekly-scorecard-delivery.json: missing valid window.end for declared template`); return [] }
           p = p.replaceAll('{window_end}', windowEnd)
@@ -259,14 +289,14 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
       }
       const names = [...originals.keys()].filter(p => p.startsWith(prefix) && !p.slice(prefix.length).includes('/'))
       if (ep === previous) {
-        const html = names.filter(p => p.endsWith('.html') && path.posix.basename(p).startsWith(ep.toUpperCase() + '-'))
-        const images = names.filter(p => /\.(png|jpe?g)$/u.test(p) && path.posix.basename(p).startsWith(ep.toUpperCase() + '-') && !/(?:^|[-_])(?:240|thumb)(?:[-_.]|$)/u.test(path.posix.basename(p)))
+        const html = names.filter(p => extensionOf(p) === '.html' && path.posix.basename(p).startsWith(ep.toUpperCase() + '-'))
+        const images = names.filter(p => ['.png', '.jpg', '.jpeg'].includes(extensionOf(p)) && path.posix.basename(p).startsWith(ep.toUpperCase() + '-') && !/(?:^|[-_])(?:240|thumb)(?:[-_.]|$)/u.test(path.posix.basename(p)))
         const available = [...html, ...images, ...declared.filter(p => p.startsWith(directory + '/')).map(p => `${ep}/${p}`)]
         const priorComplete = html.length === 1 && images.length >= item.images && available.every(p => originals.get(p)?.bytes)
         if (priorComplete) for (const p of available) take(p, 'template')
         if (priorComplete) requirements.push({ role: item.role, source_episode: ep, directory, html: html[0], images, template_source: 'previous-same-type' })
         else {
-          for (const p of [...names.filter(p => /\.(html|png|jpe?g)$/u.test(p)), ...available]) excludedPriorTemplates.add(p)
+          for (const p of [...names.filter(p => ['.html', '.png', '.jpg', '.jpeg'].includes(extensionOf(p))), ...available]) excludedPriorTemplates.add(p)
           const standard = repoStandard(item.role)
           for (const row of standard.files) selected.set(row.path, row)
           requirements.push({ role: item.role, source_episode: ep, directory, html: null, images: [],
@@ -277,7 +307,9 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
       }
       if (slot === 'fri') take(prefix + 'card-data.json', kind, ep === episode)
       // Preserve the series' producer originals, not just card-data's presentation fields.
-      for (const p of names.filter(p => /\.(json|csv)$/u.test(p))) take(p, kind)
+      const producerOriginals = caseAuthority(names.filter(p => ['.json', '.csv'].includes(extensionOf(p))))
+      for (const key of producerOriginals.ambiguous) gap(key + ': several extension-case variants, none taken')
+      for (const p of producerOriginals.chosen) take(p, kind)
     }
   }
   if (!previous) for (const item of series) {
@@ -320,8 +352,18 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
     take('holdings-disclosure-ledger.json', 'current')
     const end = json(`${episode}/weekly-scorecard-delivery.json`)?.window?.end
     if (!validDate(end)) gap(`${episode}/weekly-scorecard-delivery.json: missing valid window.end`)
-    else if (!take(`${episode}/weekly-scorecard-${end}-data.json`, 'current', false)
-      && !take(`${episode}/weekly-scorecard-${end}-data.csv`, 'current', false)) gap(`${episode}/weekly-scorecard-${end}-data.json|csv: missing original`)
+    else {
+      // Same name, date and path; only the extension's case is free. A lower-case original is the
+      // authority; without it one variant is taken; several variants alone are a gap, never a pick.
+      const stem = `${episode}/weekly-scorecard-${end}-data`
+      const resolve = ext => {
+        const { chosen, ambiguous } = caseAuthority([...originals.keys()].filter(p => lowerExtension(p) === stem + ext))
+        if (ambiguous.length) gap(`${stem}${ext}: several extension-case variants, none taken`)
+        return chosen[0] ?? (ambiguous.length ? null : stem + ext)
+      }
+      const data = resolve('.json'), csv = resolve('.csv')
+      if (!(data && take(data, 'current', false)) && !(csv && take(csv, 'current', false))) gap(`${episode}/weekly-scorecard-${end}-data.json|csv: missing original`)
+    }
   }
   const catalog = json('vendor/fonts/SOURCE.json')
   const licensed = new Set()
@@ -343,7 +385,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
   // Follow exact named P3 references only; never reach into another checkout or read a token.
   const allowed = relative => relative === 'holdings-disclosure-ledger.json' || [episode, previous].filter(Boolean).some(ep => relative.startsWith(ep + '/'))
   for (const row of selected.values()) {
-    if (!row.path.endsWith('.json') || row.kind === 'registry' || row.kind === 'font') continue
+    if (extensionOf(row.path) !== '.json' || row.kind === 'registry' || row.kind === 'font') continue
     const follow = value => {
       if (!value || typeof value !== 'object') return
       if (typeof value.path === 'string' && typeof value.sha256 === 'string') {
@@ -351,7 +393,9 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
         try { relative = safeRelative(value.path) } catch {
           referenceNotes.push({ source: row.path, path: value.path, reason: 'external workspace reference; not read' }); return
         }
-        if (excludedPriorTemplates.has(relative)) {
+        if (notTransportedOriginal(relative)) {
+          referenceNotes.push({ source: row.path, path: relative, reason: 'NOT_TRANSPORTED: presentation original (C-P4-01)' })
+        } else if (excludedPriorTemplates.has(relative)) {
           referenceNotes.push({ source: row.path, path: relative, reason: 'partial prior template omitted; repo-standard supplies this series' })
         } else if (allowed(relative)) {
           const ref = originals.get(relative)
@@ -366,7 +410,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
     follow(json(row.path))
     if (selected.size > 1000) throw Error('CARD_REFERENCE_CAPACITY')
   }
-  for (const row of selected.values()) if (row.path.endsWith('.html')) {
+  for (const row of selected.values()) if (extensionOf(row.path) === '.html') {
     const html = originals.get(row.path).raw.toString('utf8')
     const resources = [
       ...[...html.matchAll(/url\(\s*['"]?([^)'"\s]+)['"]?\s*\)/giu)].map(match => match[1]),
@@ -408,7 +452,7 @@ export function buildCardMaterials({ snapshot, episode, slot, out, formalRoot = 
     fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 })
     fs.writeFileSync(target, Buffer.from(row.base64, 'base64'), { flag: 'wx', mode: 0o600 })
     files.push({ source: row.path, kind: row.kind, ...(row.template_source ? { template_source: row.template_source, git_commit: row.git_commit, git_path: row.git_path } : {}), local_path: target, folder_path: path.posix.dirname(relative),
-      ...(row.readback ? { readback: row.readback } : {}), file_name: path.posix.basename(relative), mime_type: MIME[path.extname(relative)] ?? 'application/octet-stream',
+      ...(row.readback ? { readback: row.readback } : {}), file_name: path.posix.basename(relative), mime_type: MIME[extensionOf(relative)] ?? 'application/octet-stream',
       bytes: row.bytes, sha256: row.sha256, operation: 'upload_or_reuse_exact', publish_last: false })
   }
   const { files: rawFiles, ...inventory } = plan
