@@ -96,7 +96,7 @@ Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project�
 | wrapper `--probe-config`（plist 的同一段 wrapper 加此旗標，以 job 身分執行） | 唯一設定入口的 path／physical／metadata／ACL／以本身分 `open()`（不讀任何 byte），分欄回報與 EUID／groups；不需 release、正式 clone 或 state | 啟動鏈、reader、mirror／weekly 的讀權 |
 | wrapper `--probe-launch` | 可信門、SUMS、state 位置、cutover、設定入口、release 內 reader 的 `source_context(True)` | 不跑排程、模型、Drive，不代表整個 slot 流程通過 |
 
-排程時段若可信門或設定入口不合格：state 根下 `preflight/<日期>-<slot>.STOPPED.json`（與 `state/` ledger 同層）以「寫暫存→fsync→link」一次完整建立，同 slot 已存在就不再處理。可信門失敗時不載入任何 release 程式，只寫協調紀錄行；可信門與 SUMS 都通過後的設定拒件，週五才沿 release 內既有 `alert_friday_stop`，結果另以 `<key>.alert.json` 原子記錄，中斷時維持 `UNKNOWN`、不當作已送、不再告警；週三只寫協調紀錄。然後停止，不執行 feed。
+排程時段若可信門或設定入口不合格：state 根下 `preflight/<日期>-<slot>.STOPPED.json`（與 `state/` ledger 同層）以「寫暫存→fsync→link」一次完整建立，同 slot 已存在就不再處理。可信門失敗時不載入任何 release 程式，只寫協調紀錄行；外接碟沒掛載（`TRUSTED_VOLUME_NOT_MOUNTED`）另在協調紀錄行與 `<key>.alert.json` 記 `no_channel_volume_unmounted`（通知不到人，JP-39 已知限制）。可信門與 SUMS 都通過後的設定拒件，週三、週五都沿 release 內 `alert_friday_stop` 通知（JP-39），結果另以 `<key>.alert.json` 原子記錄，中斷時維持 `UNKNOWN`、不當作已送、不再告警。然後停止，不執行 feed。
 
 Mac 安裝／乾跑都要求乾淨的來源工作樹；plist 裡的 wrapper 和檔案清單取自指定 SHA，不執行當前工作樹的 wrapper。第一次實際準備會建立 `state/`、`runs/`、`logs/` 與 `cutover.json`，記錄時間、來源及未複製舊 state。JP-90 的 EP76 週五時段在舊機從未跑過（11/25 16:26 已停機），故這次用新 state，不搬 `/Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed` 舊 JSON。若已存在沒有切換標記的 state，不覆蓋、先人工核對。
 

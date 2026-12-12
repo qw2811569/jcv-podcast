@@ -403,3 +403,21 @@ test('cards refuse an output inside a formal clone before creating it', () => {
   assert.throws(() => buildCardMaterials({ snapshot: {}, out: MAC_FORMAL_RUNTIME + '/podcast/cards' }), /FORMAL_OUTPUT_INSIDE_RUNTIME/u)
   assert.equal(assertOutsideFormalRuntime(path.join(os.tmpdir(), 'x', 'cards')), path.join(fs.realpathSync(os.tmpdir()), 'x', 'cards'))
 })
+
+test('JP-39: upper-case image/HTML extensions in real file names keep the prior template and their MIME', () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'card-materials-'))
+  try {
+    const s = fixture()
+    for (const row of s.files) if (row.path.startsWith('ep66/') && /\.(png|html)$/u.test(row.path)) {
+      row.path = row.path.replace(/\.png$/u, '.Png').replace(/\.html$/u, '.HTML')
+    }
+    const p = planCardMaterials({ snapshot: s })
+    assert.equal(p.complete, true, JSON.stringify(p.gaps))
+    assert.equal(p.files.filter(f => f.kind === 'template' && f.path.endsWith('.Png')).length, 12)
+    const m = JSON.parse(fs.readFileSync(buildCardMaterials({ snapshot: s, out: path.join(parent, 'out') }).manifest))
+    const images = m.files.filter(f => f.file_name.endsWith('.Png'))
+    assert.equal(images.length, 12)
+    assert.ok(images.every(f => f.mime_type === 'image/png'))
+    assert.ok(m.files.filter(f => f.file_name.endsWith('.HTML')).every(f => f.mime_type === 'text/html'))
+  } finally { fs.rmSync(parent, { recursive: true, force: true }) }
+})

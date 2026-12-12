@@ -13,7 +13,7 @@ export const CHUNK_BYTES = 2 * 1024 * 1024
 export const BATCH_BYTES = 12 * 1024 * 1024
 export const COLLECTION_TIMEOUT_MS = 900000
 const MAX_FILE = 32 * 1024 * 1024
-const MAX_TOTAL = 224 * 1024 * 1024
+const MAX_TOTAL = 352 * 1024 * 1024  // research 256 + card 96 MiB, the formal reader limits
 const MAX_BRIDGE_DIAGNOSTIC = 64 * 1024
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 function validPath(value) {
@@ -28,7 +28,7 @@ export function chunkPlan(files) {
     if (!validPath(row.path) || seen.has(row.path) || !Number.isSafeInteger(row.bytes) || row.bytes < 0
       || row.bytes > MAX_FILE || !/^[a-f0-9]{64}$/u.test(row.sha256)) throw Error('SOURCE_PLAN_INVALID: ' + row.path)
     seen.add(row.path); total += row.bytes
-    if (total > MAX_TOTAL) throw Error('SOURCE_PLAN_TOTAL_LIMIT: ' + row.path)
+    if (total > MAX_TOTAL) throw Error(`SOURCE_PLAN_TOTAL_LIMIT: ${row.path} (${(total / 1048576).toFixed(1)}/${(MAX_TOTAL / 1048576).toFixed(1)} MiB)`)
     for (let offset = 0; offset < row.bytes || offset === 0; offset += CHUNK_BYTES) {
       chunks.push({ path: row.path, bytes: row.bytes, sha256: row.sha256, offset, length: Math.min(CHUNK_BYTES, row.bytes - offset) })
     }

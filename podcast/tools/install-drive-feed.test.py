@@ -727,9 +727,17 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
             self.assertEqual(len(sink), 1)
             self.assertEqual(json.loads((state/'preflight/2026-12-18-fri-1.alert.json').read_text())['outcome'], 'NOT_SENT_ENTRY_UNVERIFIED')
             wednesday = dt.datetime(2026, 12, 9, 7, 35, tzinfo=dt.timezone.utc)
+            # JP-39: a Wednesday preflight STOP notifies through the verified release, like Friday.
             wed = stop(ROOT, state, wednesday, 'MAC_CONFIG_ENTRY_UNREADABLE', runner=isolated_sink)
-            self.assertEqual((wed['key'], wed['alert'], wed['notification']), ('2026-12-09-wed', {'coordination': 'APPENDED'}, 'NOT_APPLICABLE'))
-            self.assertEqual(len(sink), 1)
+            self.assertEqual((wed['key'], wed['notification'], wed['alert']['status']), ('2026-12-09-wed', 'PENDING', 'WEDNESDAY_FEED_STOPPED'))
+            self.assertEqual(json.loads((state/'preflight/2026-12-09-wed.alert.json').read_text())['outcome'], 'ATTEMPTED_RECEIPT')
+            self.assertEqual(len(sink), 2)
+            self.assertIn('2026-12-09-wed stage=preflight reason=MAC_CONFIG_ENTRY_UNREADABLE', sink[1])
+            # Without a verified entry a Wednesday stop never loads release code either.
+            unverified_wed = wrapper['preflight_stop'](ROOT, state, dt.datetime(2026, 12, 16, 7, 35, tzinfo=dt.timezone.utc),
+                                                        'MAC_CONFIG_ENTRY_MISSING', runner=isolated_sink)
+            self.assertEqual(len(sink), 2)
+            self.assertEqual(json.loads((state/'preflight/2026-12-16-wed.alert.json').read_text())['outcome'], 'NOT_SENT_ENTRY_UNVERIFIED')
             text = (state/'logs/session-coordination.md').read_text()
             self.assertTrue(all(line.startswith('podcast:drive-feed STOPPED ') for line in text.splitlines()))
             self.assertNotIn('NOT-A-SECRET-FIXTURE', text)

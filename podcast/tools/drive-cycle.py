@@ -15,6 +15,7 @@ import os
 import platform
 import subprocess
 import re
+import stat
 import time
 import tempfile
 import urllib.request
@@ -161,7 +162,7 @@ def card_material_rows(manifest):
             raise ValueError('CARD_SOURCE_PATH_INVALID')
         sources.add(source)
         target = prefix + '/originals/' + source
-        extension = Path(source).suffix
+        extension = Path(source).suffix.lower()
         if row.get('folder_path') != str(Path(target).parent) or row.get('file_name') != Path(target).name \
                 or extension not in MATERIAL_MIME or row.get('mime_type') != MATERIAL_MIME[extension] \
                 or row.get('operation') != 'upload_or_reuse_exact' or row.get('publish_last') is not False or 'folder_id' in row:
@@ -1638,6 +1639,9 @@ def publish_failure_notice(state_root, key, *, reader=None):
                 'error': error, 'upload_receipt': str(upload_receipt)}
 
 
+RESUME_SNAPSHOT_LIMIT = 480 * 1024 * 1024  # base64 snapshot of up to 256 MiB research + 96 MiB card originals
+
+
 def pinned_bytes(binding, limit=4 * 1024 * 1024):
     path = Path(binding['path'])
     if not path.is_absolute() or any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
@@ -1687,7 +1691,7 @@ def validate_prepare_resume(now, key, previous, original, request):
             or witness.get('isolated_output') != request['stop_log']['path'] \
             or log.rstrip().splitlines()[-1:] != [f'ValueError: SOURCE_REQUIRED_MISSING: {episode}/cowork/brief.research.json']:
         raise ValueError('RESUME_MISSING_BRIEF_STOP_WITNESS_REQUIRED')
-    snapshot = json.loads(pinned_bytes(request['snapshot'], 400 * 1024 * 1024))
+    snapshot = json.loads(pinned_bytes(request['snapshot'], RESUME_SNAPSHOT_LIMIT))
     captured = datetime.datetime.fromisoformat(snapshot['at_utc'].replace('Z', '+00:00'))
     if captured.tzinfo is None or captured.astimezone(TAIPEI).date().isoformat() != date or captured > now \
             or snapshot.get('episode') != episode or snapshot.get('registry_entry', {}).get('air_date') != date \
@@ -1809,7 +1813,7 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
                 '--data-as-of', brief.get('data_as_of') or previous['date'], '--method-root', str(ROOT / 'podcast')]
             result = subprocess.run(command, capture_output=True, text=True, timeout=30)
             (run / 'preparation.log').write_text(result.stdout + result.stderr)
-            pinned_bytes(request['snapshot'], 400 * 1024 * 1024)
+            pinned_bytes(request['snapshot'], RESUME_SNAPSHOT_LIMIT)
             if result.returncode != 0:
                 raise ValueError('RESUME_PRODUCER_NOT_READY_SEE_LOG')
             manifest = run / 'packet/upload-manifest.json'
@@ -2046,9 +2050,48 @@ def require_development_host():
                 raise ValueError('DEVELOPMENT_HOST_REQUIRED')
 
 
-def alert_friday_stop(result, *, coordination=None, notification_root=None, runner=subprocess.run):
-    if result.get('slot') != 'fri' or result.get('status') not in {'STOPPED', 'ALREADY_STOPPED'}:
+TELEGRAM_CHANNEL_REL = Path('data/production-notify/telegram-channel.json')
+CAPACITY_WARNING_RATIO = (4, 5)  # warn at >= 80% of the research transport limit; never stops
+
+
+def notification_config(notification_root, *, formal_volume=None, formal_root=None):
+    """Where the channel config is read from (read only): the state directory's own config, else on
+    Darwin the formal root's. Returns (config_dir, source); config_dir is None when the formal volume
+    is not mounted. Locks, dedupe state and logs always stay under notification_root."""
+    notification_root = Path(notification_root)
+    if platform.system() != 'Darwin' or os.path.lexists(notification_root / TELEGRAM_CHANNEL_REL):
+        return notification_root, 'state'
+    volume = Path(formal_volume or formal_reader.MAC_FORMAL_VOLUME)
+    try:
+        info = volume.lstat()
+    except OSError:
+        return None, 'formal_volume_unmounted'
+    if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode) or not os.path.ismount(volume):
+        return None, 'formal_volume_unmounted'
+    return Path(formal_root or formal_reader.MAC_FORMAL_ROOT), 'formal_root'
+
+
+def capacity_warning(result):
+    """'傳輸量 210／256 MiB' when the run's research originals reached 80% of the limit, else None."""
+    preparation = result.get('preparation')
+    usage = preparation.get('transport_usage') if isinstance(preparation, dict) else None
+    if not isinstance(usage, dict):
         return None
+    used, limit = usage.get('research_bytes'), usage.get('research_limit_bytes')
+    if type(used) is not int or type(limit) is not int or used < 0 or limit <= 0 \
+            or used * CAPACITY_WARNING_RATIO[1] < limit * CAPACITY_WARNING_RATIO[0]:
+        return None
+    return f'傳輸量 {used / 1048576:.0f}／{limit / 1048576:.0f} MiB'
+
+
+def alert_friday_stop(result, *, coordination=None, notification_root=None, runner=subprocess.run,
+                      formal_volume=None, formal_root=None):
+    """At most one ops alert per run (the name is kept for the wrapper and existing callers).
+    A Wednesday or Friday STOP always comes first and never depends on anything else being
+    readable; only a run that did not stop may send the non-stopping 80% capacity warning."""
+    if not isinstance(result, dict):
+        return None
+    slot = result.get('slot')
     if platform.system() == 'Darwin':
         local = Path.home() / '.local/state/jcv-podcast/drive-feed'
         coordination = coordination or local / 'logs/session-coordination.md'
@@ -2056,31 +2099,55 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     else:
         coordination = coordination or Path.home() / 'app/test/.tmp/session-coordination.md'
         notification_root = notification_root or Path.home() / 'app/jcv-podcast/podcast'
-    stopped = result.get('previous', result)
-    reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
-    episode = (stopped.get('preparation') or {}).get('episode', 'unknown')
-    key = f"{result['date']}-fri-{result.get('feed_number', '?')}"
-    body = f"{episode} {key} stage={stopped.get('stage', 'unknown')} reason={reason}"
-    # One line per observation; preserve the original terminal state and failed notification evidence.
-    line = ' '.join(body.splitlines())
-    receipt = {'status': 'FRIDAY_FEED_STOPPED', 'key': key, 'reason': reason}
-    try:
-        with coordination.open('a') as output:
-            output.write('podcast:drive-feed STOPPED ' + line + '\n')
-            output.flush(); os.fsync(output.fileno())
-        receipt['coordination'] = 'APPENDED'
-    except OSError as error:
-        receipt['coordination_error'] = type(error).__name__
-    module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
-    script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
-              'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
-              'title:"週五放料 STOPPED",body:process.argv[2]})))')
-    try:
-        sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), line],
-                      capture_output=True, text=True, timeout=30, check=True)
-        receipt['notification'] = json.loads(sent.stdout)
-    except (OSError, subprocess.SubprocessError, ValueError) as error:
-        receipt['notification_error'] = type(error).__name__
+    if slot in {'wed', 'fri'} and result.get('status') in {'STOPPED', 'ALREADY_STOPPED'}:
+        stopped = result.get('previous') if isinstance(result.get('previous'), dict) else result
+        reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
+        # Nothing else read here may hide the STOP: a malformed preparation only loses the episode label.
+        preparation = stopped.get('preparation')
+        episode = preparation.get('episode', 'unknown') if isinstance(preparation, dict) else 'unknown'
+        key = f"{result['date']}-wed" if slot == 'wed' else f"{result['date']}-fri-{result.get('feed_number', '?')}"
+        body = f"{episode} {key} stage={stopped.get('stage', 'unknown')} reason={reason}"
+        # One line per observation; preserve the original terminal state and failed notification evidence.
+        line = ' '.join(body.splitlines())
+        title = '週三放料 STOPPED' if slot == 'wed' else '週五放料 STOPPED'
+        receipt = {'status': 'WEDNESDAY_FEED_STOPPED' if slot == 'wed' else 'FRIDAY_FEED_STOPPED',
+                   'key': key, 'reason': reason}
+        try:
+            with coordination.open('a') as output:
+                output.write('podcast:drive-feed STOPPED ' + line + '\n')
+                output.flush(); os.fsync(output.fileno())
+            receipt['coordination'] = 'APPENDED'
+        except OSError as error:
+            receipt['coordination_error'] = type(error).__name__
+    else:
+        try:
+            warning = capacity_warning(result)
+        except Exception:
+            warning = None
+        if warning is None:
+            return None
+        episode = result['preparation'].get('episode', 'unknown')
+        key = f"{result.get('date', 'unknown')}-{slot}" + (f"-{result['feed_number']}" if 'feed_number' in result else '')
+        line = ' '.join(f'{episode} {key} {warning}（80% 預警，本輪不停）'.splitlines())
+        title = '放料傳輸量預警'
+        receipt = {'status': 'FEED_CAPACITY_WARNING', 'key': key, 'warning': warning}
+    config_dir, receipt['config_source'] = notification_config(
+        notification_root, formal_volume=formal_volume, formal_root=formal_root)
+    if config_dir is None:
+        # The release only runs from the formal volume, so this is reached by a direct caller only;
+        # the wrapper records the same code itself without loading release code.
+        receipt['notification'] = {'action': 'no_channel_volume_unmounted'}
+    else:
+        module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
+        script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
+                  'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
+                  'configDir:process.argv[2],title:process.argv[3],body:process.argv[4]})))')
+        try:
+            sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), str(config_dir), title, line],
+                          capture_output=True, text=True, timeout=30, check=True)
+            receipt['notification'] = json.loads(sent.stdout)
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            receipt['notification_error'] = type(error).__name__
     print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
     return receipt
 
@@ -2236,7 +2303,11 @@ def main(argv=None):
             notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': type(error).__name__}
         if notice is not None:
             print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
-    alert_friday_stop(result)
+    try:
+        alert_friday_stop(result)
+    except Exception as error:
+        # The feed result and exit code never depend on the alert path.
+        print(json.dumps({'status': 'FEED_ALERT_LOCAL_ERROR', 'error_type': type(error).__name__}), file=sys.stderr, flush=True)
     print(json.dumps(result, ensure_ascii=False), flush=True)
     if mac_local:
         # After the feed result is printed: the batch check never changes it or the exit code.

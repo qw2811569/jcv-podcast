@@ -34,10 +34,12 @@ function claim(dir, key, run) {
   throw Object.assign(Error('OPS_ALERT_LOCK_FAILED'), { code: r.error?.code ?? `EXIT_${r.status}` })
 }
 
-export async function sendOpsAlert({ podcastDir, title, body, env = process.env, now = new Date(), transport = null, lockRun = spawnSync }) {
+// configDir：只從這裡唯讀頻道設定（預設＝podcastDir，舊呼叫不變）。鎖、去重狀態與 log 一律寫在 podcastDir，
+// 所以 configDir 可以指向唯讀的正式根，而不在那裡留下任何檔案。
+export async function sendOpsAlert({ podcastDir, configDir = podcastDir, title, body, env = process.env, now = new Date(), transport = null, lockRun = spawnSync }) {
   if (env.PODCAST_DISABLE_TELEGRAM_ALERT === '1') return { action: 'disabled' }
   const notifyDir = path.join(podcastDir, 'data', 'production-notify')
-  const config = readTelegramChannelConfig(podcastDir)
+  const config = readTelegramChannelConfig(configDir)
   if (config.state === 'invalid') return { action: 'config_invalid', reason: config.reason }
   if (config.state !== 'enabled') return { action: 'no_channel' }
   const key = crypto.createHash('sha256').update(`${title}\n${body}`).digest('hex').slice(0, 16)

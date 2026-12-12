@@ -116,6 +116,8 @@ export const SLOT_ORIGINALS = {
     'reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json',
     'event-forward-register.json', 'event-review-verdicts.json', 'research-mainline-shadow-settlement.json'],
 }
+// Extensions are compared lower-cased (.Png, .HTML are the same type); MIME is decided from that.
+const extensionOf = relative => path.extname(relative).toLowerCase()
 const MIME = { '.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.txt': 'text/plain', '.ttf': 'font/ttf', '.woff2': 'font/woff2' }
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
@@ -259,14 +261,14 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
       }
       const names = [...originals.keys()].filter(p => p.startsWith(prefix) && !p.slice(prefix.length).includes('/'))
       if (ep === previous) {
-        const html = names.filter(p => p.endsWith('.html') && path.posix.basename(p).startsWith(ep.toUpperCase() + '-'))
-        const images = names.filter(p => /\.(png|jpe?g)$/u.test(p) && path.posix.basename(p).startsWith(ep.toUpperCase() + '-') && !/(?:^|[-_])(?:240|thumb)(?:[-_.]|$)/u.test(path.posix.basename(p)))
+        const html = names.filter(p => extensionOf(p) === '.html' && path.posix.basename(p).startsWith(ep.toUpperCase() + '-'))
+        const images = names.filter(p => /\.(png|jpe?g)$/iu.test(p) && path.posix.basename(p).startsWith(ep.toUpperCase() + '-') && !/(?:^|[-_])(?:240|thumb)(?:[-_.]|$)/u.test(path.posix.basename(p)))
         const available = [...html, ...images, ...declared.filter(p => p.startsWith(directory + '/')).map(p => `${ep}/${p}`)]
         const priorComplete = html.length === 1 && images.length >= item.images && available.every(p => originals.get(p)?.bytes)
         if (priorComplete) for (const p of available) take(p, 'template')
         if (priorComplete) requirements.push({ role: item.role, source_episode: ep, directory, html: html[0], images, template_source: 'previous-same-type' })
         else {
-          for (const p of [...names.filter(p => /\.(html|png|jpe?g)$/u.test(p)), ...available]) excludedPriorTemplates.add(p)
+          for (const p of [...names.filter(p => /\.(html|png|jpe?g)$/iu.test(p)), ...available]) excludedPriorTemplates.add(p)
           const standard = repoStandard(item.role)
           for (const row of standard.files) selected.set(row.path, row)
           requirements.push({ role: item.role, source_episode: ep, directory, html: null, images: [],
@@ -343,7 +345,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
   // Follow exact named P3 references only; never reach into another checkout or read a token.
   const allowed = relative => relative === 'holdings-disclosure-ledger.json' || [episode, previous].filter(Boolean).some(ep => relative.startsWith(ep + '/'))
   for (const row of selected.values()) {
-    if (!row.path.endsWith('.json') || row.kind === 'registry' || row.kind === 'font') continue
+    if (extensionOf(row.path) !== '.json' || row.kind === 'registry' || row.kind === 'font') continue
     const follow = value => {
       if (!value || typeof value !== 'object') return
       if (typeof value.path === 'string' && typeof value.sha256 === 'string') {
@@ -366,7 +368,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
     follow(json(row.path))
     if (selected.size > 1000) throw Error('CARD_REFERENCE_CAPACITY')
   }
-  for (const row of selected.values()) if (row.path.endsWith('.html')) {
+  for (const row of selected.values()) if (extensionOf(row.path) === '.html') {
     const html = originals.get(row.path).raw.toString('utf8')
     const resources = [
       ...[...html.matchAll(/url\(\s*['"]?([^)'"\s]+)['"]?\s*\)/giu)].map(match => match[1]),
@@ -408,7 +410,7 @@ export function buildCardMaterials({ snapshot, episode, slot, out, formalRoot = 
     fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 })
     fs.writeFileSync(target, Buffer.from(row.base64, 'base64'), { flag: 'wx', mode: 0o600 })
     files.push({ source: row.path, kind: row.kind, ...(row.template_source ? { template_source: row.template_source, git_commit: row.git_commit, git_path: row.git_path } : {}), local_path: target, folder_path: path.posix.dirname(relative),
-      ...(row.readback ? { readback: row.readback } : {}), file_name: path.posix.basename(relative), mime_type: MIME[path.extname(relative)] ?? 'application/octet-stream',
+      ...(row.readback ? { readback: row.readback } : {}), file_name: path.posix.basename(relative), mime_type: MIME[extensionOf(relative)] ?? 'application/octet-stream',
       bytes: row.bytes, sha256: row.sha256, operation: 'upload_or_reuse_exact', publish_last: false })
   }
   const { files: rawFiles, ...inventory } = plan

@@ -304,7 +304,9 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         pointer = {'status': value['status'], 'episode': pinned_episode, 'feed_number': args.feed_number, 'manifest': str(manifest),
                    'core_ready': value['core_ready'], 'gaps': value['gaps'], 'core_gaps': value['core_gaps'],
                    'captured_at':current['at_utc'],'formal_snapshot':str(snapshot),'formal_snapshot_sha256':hashlib.sha256(snapshot.read_bytes()).hexdigest(),
-                   'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
+                   'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest(),
+                   # Research bytes against the limit, for drive-cycle's one 80% warning per run.
+                   **({'transport_usage': current['transport_usage']} if isinstance(current.get('transport_usage'), dict) else {})}
         temporary=run/'.ready.json.tmp'
         temporary.write_text(json.dumps(pointer, indent=2)+'\n')
         os.replace(temporary,run/'ready.json')

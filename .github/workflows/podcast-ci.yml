@@ -149,6 +149,8 @@ jobs:
           python3 -m unittest discover -s podcast/tests -p test_drive_api_uploader.py
           python3 podcast/tools/fixed-units.test.py
           node --test podcast/tools/lib/episode-contract.test.mjs
+          node --test podcast/tools/jp39-feed-session.test.mjs
+          python3 podcast/tools/jp39-feed-three-fixes.test.py
           python3 podcast/tools/install-drive-feed.test.py
       - name: P3 CI admission guards
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}

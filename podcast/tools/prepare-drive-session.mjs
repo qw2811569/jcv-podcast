@@ -19,13 +19,19 @@ const fullDate = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday
 const fixedTypes = JSON.parse(fs.readFileSync(new URL('./episode-types.json', import.meta.url)))
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
 export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+// File extensions are compared lower-cased everywhere (.PDF, .Png are the same type as .pdf, .png).
+export const extensionOf = relative => path.extname(relative).toLowerCase()
+// Presentation originals (.ppt/.pptx, any case) are never transported (C-P4-01). formal-reader.py skips
+// the same brief inputs; drive-batch-plan.mjs reports them NOT_TRANSPORTED through routedOutsidePacket.
+export const notTransportedOriginal = relative => ['.ppt', '.pptx'].includes(extensionOf(relative))
 // The formal reader routes these brief inputs by a separate method/code boundary, not through the raw packet.
 export const routedOutsidePacket = (relative, episode, slot) => METHOD_FILES.includes(relative)
   || relative.startsWith('tools/') || relative.startsWith('vendor/') || relative.startsWith('.')
   || (slot === 'fri' && relative === `${episode}/sector-board.json`)
+  || notTransportedOriginal(relative)
 // Binary/templates retain their original paths and MIME in the materials tree only.
 export const keptOutOfInbox = relative => relative.startsWith('vendor/fonts/')
-  || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(path.extname(relative))
+  || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(extensionOf(relative))
 // The one inbox file name for a source file; drive-batch-receipt locates arrivals by it.
 export const inboxName = (episode, relative, digest) =>
   `${episode.toUpperCase()}-${relative.replace(/[^\p{L}\p{N}._-]/gu, '__').slice(0, 145).replace(/\.[^.]+$/, '')}-${digest.slice(0, 16)}${path.extname(relative)}`
@@ -131,6 +137,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       safeRelative(ref.path)
       if (seen.has(ref.path) || !Number.isSafeInteger(ref.bytes) || ref.bytes < 1 || !/^[a-f0-9]{64}$/.test(ref.sha256)) throw Error('RESEARCH_BRIEF_INPUT_INVALID')
       seen.add(ref.path)
+      if (notTransportedOriginal(ref.path)) otherGaps.push(`${ref.path}: presentation original not transported (C-P4-01)`)
       if (routedOutsidePacket(ref.path, episode, packet.slot)) continue
       transportCount += 1
       const raw = files.get(ref.path)
@@ -296,7 +303,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       if (old.sha256 !== sha(raw)) heldChanges.push(relative + ': already delivered; changed bytes withheld, no overwrite or rename')
       continue
     }
-    const extension = path.extname(relative)
+    const extension = extensionOf(relative)
     if (keptOutOfInbox(relative)) continue
     const name = inboxName(episode, relative, sha(raw))
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)

@@ -119,10 +119,16 @@ class FridayFlow(unittest.TestCase):
                 self.assertIn('ep72 2026-11-13-fri-1 stage='+stage,coord.read_text())
                 self.assertIn('sendOpsAlert',calls[-1][3])
             self.assertEqual(len(calls),3)
-            self.assertIsNone(cycle.alert_friday_stop(dict(stopped,slot='wed'),coordination=coord,runner=runner))
+            # JP-39: a Wednesday STOP notifies too (key without feed number); DONE without usage stays silent.
+            wed=cycle.alert_friday_stop(dict(stopped,slot='wed'),coordination=coord,notification_root=root,runner=runner)
+            self.assertEqual((wed['status'],wed['key']),('WEDNESDAY_FEED_STOPPED','2026-11-13-wed'))
+            self.assertEqual(calls[-1][-2:],['週三放料 STOPPED','ep72 2026-11-13-wed stage=upload reason=fixture upload'])
             self.assertIsNone(cycle.alert_friday_stop(dict(stopped,status='DONE'),coordination=coord,runner=runner))
-            # Actual existing notification code: absent dev channel is reported and sends nothing.
-            result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root)
+            # Actual existing notification code: absent dev channel is reported and sends nothing. The formal
+            # fallback (Darwin) points at an empty fixture root, never the real formal config.
+            fixture_formal=dict(formal_volume=root,formal_root=root/'formal');(root/'formal').mkdir()
+            with patch.object(cycle.os.path,'ismount',lambda p:Path(p)==root):
+                result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root,**fixture_formal)
             self.assertEqual(result['notification']['action'],'no_channel')
             def failed(*a,**kw):raise subprocess.TimeoutExpired('fixture',30)
             result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root,runner=failed)

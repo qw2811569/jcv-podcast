@@ -376,10 +376,13 @@ def preflight_stop(root, state, now, code, *, runner=subprocess.run, alert=True,
     if any(p.is_symlink() for p in (directory, *directory.parents)):
         raise ValueError('UNSAFE_PREFLIGHT_PATH')
     directory.mkdir(mode=0o700, exist_ok=True)
-    notify = alert and slot == 'fri'
+    # Wednesday and Friday stops both notify (JP-39). With the formal volume unmounted no release
+    # code can be loaded and its channel config is unreadable: record that distinct code locally.
+    notify = alert and slot in {'wed', 'fri'}
+    unmounted = not notify and code == 'TRUSTED_VOLUME_NOT_MOUNTED'
     record = {'schema': 'drive-feed-preflight-stop/v2', 'status': 'STOPPED', 'stage': 'preflight', 'key': key,
               'date': date, 'slot': slot, 'feed_number': feed_number, 'reason': code, 'release': root.name,
-              'notification': 'PENDING' if notify else 'NOT_APPLICABLE',
+              'notification': 'PENDING' if notify else 'no_channel_volume_unmounted' if unmounted else 'NOT_APPLICABLE',
               'time_utc': now.astimezone(dt.timezone.utc).isoformat(), 'models': 0, 'external_mutations': 0}
     if not _publish_once(directory, key + '.STOPPED.json', record):
         alert_file = directory / (key + '.alert.json')
@@ -401,22 +404,25 @@ def preflight_stop(root, state, now, code, *, runner=subprocess.run, alert=True,
                                                             'reason': record.get('entry_refusal', 'RELEASE_NOT_VERIFIED')})
     if entry is not None:
         cycle = runpy.run_path(str(entry), run_name='drive_cycle_preflight')
-        receipt = cycle['alert_friday_stop'](
-            {'status': 'STOPPED', 'slot': 'fri', 'date': date, 'feed_number': feed_number,
-             'stage': 'preflight', 'reason': code},
-            coordination=coordination, notification_root=state, runner=runner)
+        payload = {'status': 'STOPPED', 'slot': slot, 'date': date, 'stage': 'preflight', 'reason': code,
+                   **({'feed_number': feed_number} if feed_number else {})}
+        receipt = cycle['alert_friday_stop'](payload, coordination=coordination, notification_root=state, runner=runner)
         outcome = 'ATTEMPTED_RECEIPT' if isinstance(receipt, dict) and 'notification' in receipt else 'ATTEMPT_FAILED'
         _publish_once(directory, key + '.alert.json', {'key': key, 'outcome': outcome, 'receipt': receipt})
         record['alert'] = receipt
     else:
-        # No STOP notification here (Wednesday contract, or release not trusted): monitor line only.
+        # No STOP notification here (release not trusted or not verified): monitor line only.
+        suffix = ' notification=no_channel_volume_unmounted' if unmounted else ''
         try:
             with coordination.open('a') as output:
-                output.write(f'podcast:drive-feed STOPPED unknown {key} stage=preflight reason={code}\n')
+                output.write(f'podcast:drive-feed STOPPED unknown {key} stage=preflight reason={code}{suffix}\n')
                 output.flush(); os.fsync(output.fileno())
             record['alert'] = {'coordination': 'APPENDED'}
         except OSError as error:
             record['alert'] = {'coordination_error': type(error).__name__}
+        if unmounted:
+            record['alert']['notification'] = {'action': 'no_channel_volume_unmounted'}
+            _publish_once(directory, key + '.alert.json', {'key': key, 'outcome': 'no_channel_volume_unmounted'})
     print(json.dumps({'status': 'PREFLIGHT_STOPPED', 'key': key, 'reason': code}), file=sys.stderr)
     return record
 

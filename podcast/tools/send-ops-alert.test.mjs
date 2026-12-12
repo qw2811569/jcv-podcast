@@ -204,3 +204,21 @@ test('CLI 經 symlink 路徑呼叫照樣執行（macOS 的 /var、/tmp 都是 sy
   const r = spawnSync(process.execPath, [path.join(link, 'tools', 'send-ops-alert.mjs'), 'T', 'B'], { encoding: 'utf8', env: { HOME: os.homedir(), PATH: '/usr/bin:/bin' } })
   assert.deepEqual([r.status, JSON.parse(r.stdout.trim()).action, r.stderr.trim()], [0, 'config_invalid', 'OPS_ALERT_CONFIG_INVALID json'])
 })
+
+test('JP-39：configDir 只唯讀設定（唯讀目錄也能用），鎖、去重狀態與 log 全寫在 podcastDir；預設 configDir＝podcastDir', async (t) => {
+  const configRoot = fixture(t)
+  const stateRoot = fixture(t, null)
+  const readOnly = [path.join(configRoot, 'data/production-notify'), path.join(configRoot, 'data'), configRoot]
+  for (const dir of readOnly) fs.chmodSync(dir, 0o555)
+  const tg = recorder()
+  let sent
+  try { sent = await sendOpsAlert({ podcastDir: stateRoot, configDir: configRoot, env: {}, title: 'T', body: 'B', now: at(0), transport: tg.transport }) }
+  finally { for (const dir of [...readOnly].reverse()) fs.chmodSync(dir, 0o755) }
+  assert.equal(sent.action, 'notified')
+  assert.equal(tg.calls.length, 1)
+  assert.deepEqual(fs.readdirSync(path.join(configRoot, 'data/production-notify')), ['telegram-channel.json'])
+  assert.ok(fs.existsSync(path.join(stateRoot, 'data/production-notify/log.jsonl')))
+  assert.ok(fs.readdirSync(path.join(stateRoot, OPS_STATE_REL)).some(name => name.endsWith('.json')))
+  // Without configDir the state directory (no flag) is the config location, as before.
+  assert.equal((await sendOpsAlert({ podcastDir: stateRoot, env: {}, title: 'T2', body: 'B', transport: tg.transport })).action, 'no_channel')
+})
