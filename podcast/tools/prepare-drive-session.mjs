@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardMaterials, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS,
-  extensionOf, lowerExtension, notTransportedOriginal } from './lib/drive-session/card-materials.mjs'
+  extensionOf, lowerExtension, notTransportedOriginal, caseAuthority } from './lib/drive-session/card-materials.mjs'
 export { extensionOf, notTransportedOriginal }
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
@@ -25,7 +25,7 @@ export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 // Presentation originals (C-P4-01) are routed out too, so drive-batch-plan reports them NOT_TRANSPORTED.
 export const routedOutsidePacket = (relative, episode, slot) => METHOD_FILES.includes(relative)
   || relative.startsWith('tools/') || relative.startsWith('vendor/') || relative.startsWith('.')
-  || (slot === 'fri' && relative === `${episode}/sector-board.json`)
+  || (slot === 'fri' && lowerExtension(relative) === `${episode}/sector-board.json`)
   || notTransportedOriginal(relative)
 // Binary/templates retain their original paths and MIME in the materials tree only.
 export const keptOutOfInbox = relative => relative.startsWith('vendor/fonts/')
@@ -66,12 +66,22 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
           || row.readback.sha256 !== row.sha256)) throw Error('MAC_SOURCE_READBACK_BINDING_MISMATCH')
     files.set(row.path, raw)
   }
+  // The reader keeps one original per extension-case group (lower-case first); a snapshot with two is refused.
+  if (caseAuthority([...files.keys()]).chosen.length !== files.size) throw Error('RAW_SOURCE_EXTENSION_CASE_AMBIGUOUS')
+  // Presentations the reader checked (path, symlink and descriptor walk) and left unread (C-P4-01).
+  const readerNotTransported = new Set(Array.isArray(snapshot.not_transported) ? snapshot.not_transported : [])
   for (const extra of extras) {
     safeRelative(extra.path)
     if (!dryrun || files.has(extra.path)) throw Error('EXTRAS_ONLY_IN_DRYRUN')
     files.set(extra.path, extra.raw)
   }
-  const readJson = relative => files.has(relative) ? JSON.parse(files.get(relative)) : null
+  // A fixed lower-case name also reads its one extension-case variant when the lower-case original is absent.
+  const named = relative => {
+    if (files.has(relative)) return relative
+    const variants = [...files.keys()].filter(p => p !== relative && lowerExtension(p) === relative)
+    return variants.length === 1 ? variants[0] : relative
+  }
+  const readJson = relative => files.has(named(relative)) ? JSON.parse(files.get(named(relative))) : null
   const registry = readJson('episode-registry.json')
   if (!registry || JSON.stringify(registry.episodes?.[episode]) !== JSON.stringify(entry) || registry.active_episode !== snapshot.active_episode) throw Error('REGISTRY_RAW_BINDING_MISMATCH')
   const packet = validatePacket(replayPacket ?? { episode, air_date: entry.air_date, slot: entry.slot_type, data_as_of: dataAsOf, phase: 'writing', ...(entry.slot_type === 'fri' && !dryrun ? { feed_number: feedNumber } : {}) })
@@ -136,7 +146,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       safeRelative(ref.path)
       if (seen.has(ref.path) || !Number.isSafeInteger(ref.bytes) || ref.bytes < 1 || !/^[a-f0-9]{64}$/.test(ref.sha256)) throw Error('RESEARCH_BRIEF_INPUT_INVALID')
       seen.add(ref.path)
-      if (notTransportedOriginal(ref.path)) notTransported.push(ref.path)
+      if (notTransportedOriginal(ref.path)) {
+        // Listed only when the reader verified it; otherwise it is a missing original, never NOT_TRANSPORTED.
+        if (readerNotTransported.has(ref.path)) notTransported.push(ref.path)
+        else coreGaps.push(`${ref.path}: presentation original not verified by the formal reader`)
+      }
       if (routedOutsidePacket(ref.path, episode, packet.slot)) continue
       transportCount += 1
       const raw = files.get(ref.path)

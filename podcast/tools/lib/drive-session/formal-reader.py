@@ -1,7 +1,7 @@
 """Pinned formal source reader; reads files only, never runs a lane."""
 import sys
 sys.dont_write_bytecode = True
-import base64, datetime, errno, hashlib, json, os, platform, posixpath, pwd, re, stat, subprocess, urllib.request, uuid
+import base64, datetime, errno, fnmatch, hashlib, json, os, platform, posixpath, pwd, re, stat, subprocess, urllib.request, uuid
 from pathlib import Path
 
 IDENTITY = {'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
@@ -24,6 +24,12 @@ NOT_TRANSPORTED_EXTENSIONS = {'.ppt', '.pptx'}
 def extension(relative):
     """An extension is compared lower-cased (.PDF is .pdf); the name, date and path are not touched."""
     return Path(relative).suffix.lower()
+
+
+def lower_extension(relative):
+    """The path with only its extension lower-cased: the key under which case variants are one original."""
+    suffix = Path(relative).suffix
+    return relative[:len(relative) - len(suffix)] + suffix.lower()
 
 
 def case_authority(paths):
@@ -314,27 +320,56 @@ def _open_mac_directory(root, parts):
         raise
 
 
+def _open_directory(root, parts, mac_local):
+    """root/parts opened one component at a time without following links; on the Mac the verified walk."""
+    if mac_local:
+        return _open_mac_directory(root, parts)
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    directory = os.open(root, flags)
+    try:
+        for part in parts:
+            child = os.open(part, flags, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        return directory
+    except BaseException:
+        os.close(directory)
+        raise
+
+
 def list_directory(root, relative, mac_local):
     """Names in root/relative, read from a directory descriptor opened without following links
     (never a second lookup by path); on the Mac the same verified walk as open_original."""
-    parts = tuple(p for p in relative.split('/') if p) if relative else ()
-    if mac_local:
-        directory = _open_mac_directory(root, parts)
-    else:
-        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-        directory = os.open(root, flags)
-        try:
-            for part in parts:
-                child = os.open(part, flags, dir_fd=directory)
-                os.close(directory)
-                directory = child
-        except BaseException:
-            os.close(directory)
-            raise
+    directory = _open_directory(root, tuple(p for p in relative.split('/') if p) if relative else (), mac_local)
     try:
         return sorted(os.listdir(directory))
     finally:
         os.close(directory)
+
+
+def verify_unopened_original(root, relative, mac_local):
+    """An original that is never read (a presentation) still has to be a regular file reached through
+    the same no-follow descriptor walk as open_original, on the verified volume; nothing is opened."""
+    parts = tuple(relative.split('/'))
+    directory = _open_directory(root, parts[:-1], mac_local)
+    try:
+        info = os.stat(parts[-1], dir_fd=directory, follow_symlinks=False)
+    finally:
+        os.close(directory)
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError('SOURCE_NOT_REGULAR: ' + relative)
+    if mac_local and info.st_dev != _MAC_VERIFIED_DEVICE:
+        raise ValueError('FORMAL_MAC_VOLUME_MISMATCH')
+
+
+def extension_case_siblings(root, relative, mac_local):
+    """Same-folder names that differ from relative only in the case of the extension (itself included),
+    listed from the folder's no-follow descriptor."""
+    folder, _, name = relative.rpartition('/')
+    suffix = Path(name).suffix
+    stem = name[:len(name) - len(suffix)]
+    return [(folder + '/' if folder else '') + other for other in list_directory(root, folder, mac_local)
+            if other[:len(stem)] == stem and other[len(stem):].lower() == suffix.lower() and len(other) == len(name)]
 
 
 def open_original(root, path, mac_local):
@@ -428,8 +463,18 @@ def collect(request, *, mac_local=False, on_episode=None):
         if not path.is_file():
             if required: raise ValueError('SOURCE_REQUIRED_MISSING: ' + relative)
             omissions.append(relative + ':missing'); return
+        if Path(relative).suffix != Path(relative).suffix.lower():
+            # A lower-case original is the authority; an extension-case variant stands only alone.
+            try:
+                siblings = extension_case_siblings(root, relative, mac_local)
+            except OSError:
+                siblings = None
+            if siblings is None or relative not in siblings or len(siblings) != 1:
+                if required: raise ValueError('SOURCE_EXTENSION_CASE_AMBIGUOUS: ' + relative)
+                omissions.append(relative + ':extension_case_ambiguous'); return
         if presentation:
-            # C-P4-01: checked like any original above, never opened or transported.
+            # C-P4-01: every check above plus the descriptor walk, then listed; never opened or transported.
+            verify_unopened_original(root, relative, mac_local)
             not_transported.append(relative); return
         size = path.stat().st_size
         if size > (MAX_CARD_FILE if card else MAX_FILE) or \
@@ -516,13 +561,16 @@ def collect(request, *, mac_local=False, on_episode=None):
     for ref in brief.get('required_inputs', []):
         relative = ref.get('path')
         if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
-                and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
+                and not (entry['slot_type'] == 'fri' and lower_extension(relative) == f'{episode}/sector-board.json'):
             if relative == 'episode-registry.json' and entry['slot_type'] == 'fri' \
                     and compatible_friday_registry_publish(collected_raw(relative), episode, ref):
                 # Keep the actual collected registry bytes/SHA for transport and
                 # final drift checks; the brief and its original pin stay intact.
                 continue
-            add(relative, expected=ref, required=(root / relative).exists() or (root / relative).is_symlink())
+            # A named presentation is always required: listed not transported only after every check,
+            # never left as an optional omission the receipt would still count as not transported.
+            add(relative, expected=ref, required=(root / relative).exists() or (root / relative).is_symlink()
+                or extension(relative) in NOT_TRANSPORTED_EXTENSIONS)
     # Only the selected actual transcript may stand for a previous episode.
     previous = entry.get('previous_published_episode')
     for _ in range(2):
@@ -591,12 +639,23 @@ def collect(request, *, mac_local=False, on_episode=None):
                     'predictions*.json', 'holdings-source.md', 'calendar*.json', 'calendar*.md', 'weekly-taiwan-watch*.json', 'cowork/shared-research.json', 'cowork/brief.writing.json',
                     'cowork/staged/research-pack.md', 'research.md', 'editorial-thesis.md',
                     'editorial-intake-sources/**/*', 'biaotai-preview/*']:
-        # Each pattern keeps its name and path limits; only its extension matches in any case.
-        stem, dot, suffix = pattern.rpartition('.')
-        if dot and suffix.isalpha() and '/' not in suffix:
-            pattern = stem + '.' + ''.join(f'[{c.lower()}{c.upper()}]' for c in suffix)
         found = [str(path.relative_to(root)) for path in sorted((root / episode).glob(pattern))
                  if extension(path) in EXTENSIONS and path.is_file()]
+        # Extension-case variants: the pattern's folder is listed from its no-follow descriptor and the
+        # name matched with the same wildcard; only the extension's case is free (name and depth are not).
+        folder, _, name_pattern = pattern.rpartition('/')
+        suffix = Path(name_pattern).suffix
+        if '**' not in pattern and suffix and '*' not in suffix and '[' not in name_pattern:
+            stem_pattern = name_pattern[:len(name_pattern) - len(suffix)]
+            try:
+                names = list_directory(root, episode + ('/' + folder if folder else ''), mac_local)
+            except OSError:
+                names = []
+            for name in names:
+                if name[len(name) - len(suffix):].lower() == suffix and name[len(name) - len(suffix):] != suffix \
+                        and fnmatch.fnmatchcase(name[:len(name) - len(suffix)], stem_pattern):
+                    relative = f'{episode}/{folder + "/" if folder else ""}{name}'
+                    if (root / relative).is_file(): found.append(relative)
         chosen, ambiguous = case_authority(found)
         gaps.extend(key + ':extension_case_ambiguous' for key in ambiguous)
         for relative in sorted(chosen):
@@ -611,10 +670,12 @@ def collect(request, *, mac_local=False, on_episode=None):
             def follow(value):
                 if isinstance(value, dict):
                     relative = value.get('path')
-                    if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
+                    if entry['slot_type'] == 'fri' and isinstance(relative, str) \
+                            and lower_extension(relative) == f'{episode}/sector-board.json': relative = None
                     if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
                         if extension(relative) in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
-                            raw_route_input = relative.startswith(episode + '/') and (relative.endswith('/friday-release-route.json') or relative.endswith(('/biaotai-raw-scan.json', '/biaotai-raw-scan.complete.json')) or '/research-mainline-trading-calendar-' in relative)
+                            named = lower_extension(relative)
+                            raw_route_input = relative.startswith(episode + '/') and (named.endswith('/friday-release-route.json') or named.endswith(('/biaotai-raw-scan.json', '/biaotai-raw-scan.complete.json')) or '/research-mainline-trading-calendar-' in relative)
                             add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
                     for item in value.values(): follow(item)
                 elif isinstance(value, list):
@@ -640,7 +701,8 @@ def collect(request, *, mac_local=False, on_episode=None):
     # Errors in this optional material lane must never discard the research snapshot.
     card_plan = set()
     def card_json(relative):
-        row = next((r for r in files if r['path'] == relative), None)
+        row = next((r for r in files if r['path'] == relative), None) \
+            or next((r for r in files if lower_extension(r['path']) == relative), None)
         if not row: return None
         try:
             return json.loads(base64.b64decode(row['base64']))
@@ -686,9 +748,26 @@ def collect(request, *, mac_local=False, on_episode=None):
                 return relative
             return None
 
+        def authority(relative):
+            # A fixed lower-case name also finds its one extension-case variant, listed from the
+            # folder's no-follow descriptor, when the lower-case original is absent; add_raw then
+            # applies the same authority check, so two variants alone stay a gap.
+            if Path(relative).suffix != Path(relative).suffix.lower() or os.path.lexists(root / relative):
+                return relative
+            folder, _, name = relative.rpartition('/')
+            try:
+                listed = list_directory(root, folder, mac_local)
+            except OSError:
+                return relative
+            variants = [(folder + '/' if folder else '') + other for other in listed
+                        if other != name and lower_extension(other) == name]
+            if len(variants) > 1: card_gaps.append(relative + ':extension_case_ambiguous')
+            return variants[0] if len(variants) == 1 else relative
+
         def plan(relative, expected=None):
             relative = named_path(relative)
             if relative is None: return
+            relative = authority(relative)
             card_plan.add(relative)
             add(relative, card=True, expected=expected)
 
@@ -724,7 +803,7 @@ def collect(request, *, mac_local=False, on_episode=None):
                         relative = f'{ep}/owner-ruled-card/{name}'
                         if relative not in seen: raise ValueError('OWNER_CONTRACT_PIN_MISSING')
                         plan(f'{ep}/{name}', expected=owner_refs[relative])
-            route_exists = (root/ep/'friday-release-route.json').exists()
+            route_exists = (root / authority(f'{ep}/friday-release-route.json')).exists()
             if route_exists: plan(f'{ep}/friday-release-route.json')
             delegated = (card_json(f'{ep}/friday-release-route.json') or {}).get('route') == 'app-owner-ruled'
             for name in CARD_ROOTS:
@@ -737,7 +816,7 @@ def collect(request, *, mac_local=False, on_episode=None):
                 if entry['slot_type'] == 'fri' and name == 'sector-board.json': continue
                 if entry['slot_type'] == 'wed' and name not in {'deliverables.json', 'recording-binding.json', 'draft.md',
                         'broadcast-script.md', 'weekly-scorecard-delivery.json', 'sector-board.json'}: continue
-                if name in {'draft.md', 'broadcast-script.md'} and not (root/ep/name).is_file(): continue
+                if name in {'draft.md', 'broadcast-script.md'} and not (root / authority(f'{ep}/{name}')).is_file(): continue
                 plan(f'{ep}/{name}')
             weekly = card_json(f'{ep}/weekly-scorecard-delivery.json')
             end = weekly.get('window', {}).get('end') if isinstance(weekly, dict) else None
@@ -919,7 +998,8 @@ def mac_stage(label, request):
             reason = code if re.fullmatch(r'[A-Z][A-Z0-9_]{3,95}', code) else 'LOCAL_SOURCE_INVALID'
             if code in {'SOURCE_REQUIRED_MISSING', 'SOURCE_REQUIRED_SYMLINK', 'SOURCE_REQUIRED_NOT_COLLECTED',
                         'SOURCE_REFERENCE_BINDING_MISMATCH', 'SOURCE_CHANGED_DURING_READ',
-                        'SOURCE_ABSENT_ANCHOR_CHANGED', 'SOURCE_NOT_REGULAR', 'SOURCE_CAPACITY_EXCEEDED'} \
+                        'SOURCE_ABSENT_ANCHOR_CHANGED', 'SOURCE_NOT_REGULAR', 'SOURCE_CAPACITY_EXCEEDED',
+                        'SOURCE_EXTENSION_CASE_AMBIGUOUS'} \
                     and len(detail) <= 400 and not re.search(r'[\x00-\x1f\\]', detail) \
                     and all(part and not part.startswith('.') for part in detail.split('/')):
                 reason += ': ' + detail

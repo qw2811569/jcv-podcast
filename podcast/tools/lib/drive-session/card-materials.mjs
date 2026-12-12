@@ -183,7 +183,14 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
     if (originals.has(row.path) || raw.toString('base64') !== row.base64 || raw.length !== row.bytes || sha(raw) !== row.sha256) throw Error('MATERIAL_RAW_BINDING_MISMATCH')
     originals.set(row.path, { ...row, raw })
   }
-  const json = name => originals.has(name) ? JSON.parse(originals.get(name).raw) : null
+  // A fixed lower-case name also finds its one extension-case variant when the lower-case original is
+  // absent (the reader never snapshots two of one group); parsing stays strict JSON.
+  const named = name => {
+    if (originals.has(name)) return name
+    const variants = [...originals.keys()].filter(p => p !== name && lowerExtension(p) === name)
+    return variants.length === 1 ? variants[0] : name
+  }
+  const json = name => originals.has(named(name)) ? JSON.parse(originals.get(named(name)).raw) : null
   const registry = json('episode-registry.json')
   if (!registry?.episodes) throw Error('CARD_REGISTRY_IDENTITY_INVALID')
   const current = registry.episodes[episode]
@@ -246,6 +253,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
       return false
     }
     if (excludedPriorTemplates.has(relative)) return false
+    relative = named(relative)
     if (previous && relative.startsWith(previous + '/') && kind !== 'template') kind = 'prior_episode_reference'
     const row = originals.get(relative)
     if (!row?.bytes) { if (required) gap(relative + ': missing/empty original'); return false }
@@ -322,7 +330,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
   }
   // Current adopted/recorded wording is supplied as an original, never inferred from card text.
   take(`${episode}/recording-binding.json`, 'current')
-  const wording = ['broadcast-script.md', 'draft.md'].filter(p => originals.has(`${episode}/${p}`))
+  const wording = ['broadcast-script.md', 'draft.md'].filter(p => originals.has(named(`${episode}/${p}`)))
   for (const name of wording) take(`${episode}/${name}`, 'current')
   for (const name of slot === 'fri' ? fridayOriginals(episode) : SLOT_ORIGINALS[slot]) take(`${episode}/${name}`, 'current')
   if (slot === 'fri') {
@@ -332,7 +340,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
       const value = owner(ep)
       for (const ref of value?.source_refs ?? []) take(ref.path, ep === previous ? 'prior_episode_reference' : 'current')
       if (app(ep)) {
-        const routeRef = originals.get(`${ep}/friday-release-route.json`)
+        const routeRef = originals.get(named(`${ep}/friday-release-route.json`))
         const scan = json(`${ep}/biaotai-raw-scan.json`)
         if (scan && (scan.schema !== 'biaotai-app-raw/v1' || scan.episode !== Number(ep.slice(2))
           || scan.authority !== 'raw_material_only' || scan.selection_slot_date !== registry.episodes[ep].air_date
@@ -340,7 +348,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
           || scan.validation?.official_date_gate !== 'PASS')) throw Error('FRIDAY_RAW_SCAN_BINDING_INVALID')
         const completion = json(`${ep}/biaotai-raw-scan.complete.json`)
         if (completion) {
-          const matches = (ref, name) => { const row = originals.get(name); return row && ref?.path === name && ref.sha256 === row.sha256 && ref.bytes === row.bytes }
+          const matches = (ref, name) => { name = named(name); const row = originals.get(name); return row && ref?.path === name && ref.sha256 === row.sha256 && ref.bytes === row.bytes }
           if (completion.schema !== 'biaotai-app-raw-complete/v1' || completion.episode !== ep
             || !matches(completion.scan_ref, `${ep}/biaotai-raw-scan.json`)
             || !matches(completion.route_ref, `${ep}/friday-release-route.json`)
