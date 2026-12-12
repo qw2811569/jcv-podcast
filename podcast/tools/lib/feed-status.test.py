@@ -25,12 +25,35 @@ class FeedStatusTest(unittest.TestCase):
             self.assertTrue(all(a['time_taipei'].endswith('+08:00') for a in value['attempts']))
             self.assertEqual([a['sequence'] for a in value['attempts']], [1,2,3])
 
-    def test_corrupt_history_is_never_replaced_with_empty_history(self):
+    def test_corrupt_history_is_archived_and_notified_while_symlink_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Path(tmp)/'inbox/feed-status.json'; ledger.parent.mkdir(); ledger.write_text('{broken')
-            with self.assertRaises(ValueError):
+            alerts = []
+            entry = m.FeedStatus(tmp, date='2026-11-18', slot='wed', episode='ep73').record(
+                'environment', 'OK', notify=lambda title, body: alerts.append((title, body)))
+            self.assertEqual(entry['sequence'], 1)
+            archived = list((Path(tmp)/'inbox').glob('feed-status.corrupt.*.json'))
+            self.assertEqual(len(archived), 1)
+            self.assertEqual(archived[0].read_text(), '{broken')
+            self.assertEqual(len(alerts), 1)
+            self.assertIn('ep73', alerts[0][0])
+            self.assertIn('帳本 1／1', alerts[0][1])
+            self.assertIn(archived[0].name, alerts[0][1])
+            ledger.unlink()
+            ledger.symlink_to(archived[0])
+            with self.assertRaisesRegex(ValueError, 'FEED_STATUS_SYMLINK'):
                 m.FeedStatus(tmp, date='2026-11-18', slot='wed').record('environment', 'OK')
-            self.assertEqual(ledger.read_text(), '{broken')
+
+    def test_null_and_dict_gaps_or_status_are_normalized(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = m.FeedStatus(tmp, date='2026-11-18', slot='wed', episode='ep73')
+            row = tracker.record('prepare', None, error=None, missing=None)
+            self.assertEqual((row['result'], row['error'], row['missing']), ('OK', '', []))
+            res = tracker.run('prepare', lambda: {'status': None, 'gaps': [{'file': 'a.md'}, None, 'b.json'], 'reason': None}, missing=['fallback'])
+            self.assertIsNone(res['status'])
+            rows = json.loads(tracker.path.read_text())['attempts']
+            self.assertEqual(rows[-1]['result'], 'OK')
+            self.assertEqual(rows[-1]['missing'], ['{"file": "a.md"}', 'b.json'])
 
     def test_concurrent_attempts_are_all_kept_and_failed_replace_keeps_history(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -34,10 +34,10 @@ function claim(dir, key, run) {
   throw Object.assign(Error('OPS_ALERT_LOCK_FAILED'), { code: r.error?.code ?? `EXIT_${r.status}` })
 }
 
-export async function sendOpsAlert({ podcastDir, title, body, env = process.env, now = new Date(), transport = null, lockRun = spawnSync }) {
+export async function sendOpsAlert({ podcastDir, configDir = podcastDir, title, body, env = process.env, now = new Date(), transport = null, lockRun = spawnSync }) {
   if (env.PODCAST_DISABLE_TELEGRAM_ALERT === '1') return { action: 'disabled' }
   const notifyDir = path.join(podcastDir, 'data', 'production-notify')
-  const config = readTelegramChannelConfig(podcastDir)
+  const config = readTelegramChannelConfig(configDir)
   if (config.state === 'invalid') return { action: 'config_invalid', reason: config.reason }
   if (config.state !== 'enabled') return { action: 'no_channel' }
   const key = crypto.createHash('sha256').update(`${title}\n${body}`).digest('hex').slice(0, 16)

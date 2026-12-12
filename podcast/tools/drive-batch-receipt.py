@@ -55,6 +55,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -403,7 +404,39 @@ def check_packet(episode, brief, inbox, fetch):
     return {**out, 'status': 'VERIFIED' if same else 'PACKET_OTHER_BATCH'}
 
 
-def check_handoff(state_root, episode, brief, packet_sha, brief_row):
+def _emit_batch_skip_alert(episode, skipped_count, total_count, items, *, state_root=None, notify=None):
+    if skipped_count <= 0:
+        return
+    title = f'韭菜之聲｜drive-receive batch-receipt 本輪跳過部分項目（{episode}）'
+    detail = '、'.join(items[:10])
+    body = f'本輪 drive-feed batch-receipt（{episode}）跳過異常項目：狀態檔 {skipped_count}／{total_count}。項目：{detail}'
+    try:
+        if notify is not None:
+            notify(title, body)
+            return
+        spec = importlib.util.spec_from_file_location('feed_status', Path(__file__).with_name('lib') / 'feed-status.py')
+        feed_status = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(feed_status)
+        root = Path(state_root) if state_root is not None else Path.home() / '.local/state/jcv-podcast/drive-feed'
+        state_dir = root.parent if root.name == 'state' else root
+        default_state = Path.home() / '.local/state/jcv-podcast/drive-feed'
+        use_fallback = platform.system() == 'Darwin' and (state_dir == default_state or default_state in state_dir.parents)
+        sent = feed_status.send_ops_alert(state_dir, title, body, formal_fallback=use_fallback)
+        if 'notification_error' in sent:
+            print(json.dumps({'status': 'BATCH_RECEIPT_ALERT_FAILED',
+                              'config_source': sent.get('config_source'),
+                              'error': sent['notification_error']}, ensure_ascii=False), file=sys.stderr)
+        else:
+            action = (sent.get('notification') or {}).get('action')
+            if action in {'no_channel', 'no_channel_volume_unmounted', 'send_failed', 'config_invalid'}:
+                print(json.dumps({'status': 'BATCH_RECEIPT_ALERT_UNSENT',
+                                  'config_source': sent.get('config_source'),
+                                  'notification': sent['notification']}, ensure_ascii=False), file=sys.stderr)
+    except Exception as exc:
+        print(json.dumps({'status': 'BATCH_RECEIPT_ALERT_ERROR', 'error': type(exc).__name__}, ensure_ascii=False), file=sys.stderr)
+
+
+def check_handoff(state_root, episode, brief, packet_sha, brief_row, notify=None):
     """The feed writes the packet last and records it: the day's newest feed run for this slot must
     be DONE, for this episode, and must have written exactly the packet bytes Drive now holds; and
     one of the day's DONE runs for this episode must have read back this brief by Drive ID and SHA
@@ -416,27 +449,42 @@ def check_handoff(state_root, episode, brief, packet_sha, brief_row):
         raise BatchError('FEED_STATE_ROOT_MISSING')
     keys = [key.format(date=brief['air_date']) for key in FEED_KEYS[brief['slot_type']]]
     states = {}
+    parse_errors = []
     for key in keys:
         path = root / (key + '.json')
         if os.path.lexists(path):
-            state = load_json(path.read_bytes(), 'FEED_STATE')
-            if not isinstance(state, dict):
-                raise BatchError('FEED_STATE_INVALID ' + key)
-            states[key] = state
+            try:
+                state = load_json(path.read_bytes(), 'FEED_STATE')
+                if not isinstance(state, dict):
+                    raise BatchError('FEED_STATE_INVALID ' + key)
+                states[key] = state
+            except BatchError as error:
+                parse_errors.append((key, error))
     out['runs'] = {key: state.get('status') for key, state in states.items()}
     latest = next((key for key in keys if key in states), None)
     if latest is None:
+        if parse_errors:
+            raise parse_errors[0][1]
         return {**out, 'status': 'FEED_STATE_MISSING'}
+    for bad_key, bad_error in parse_errors:
+        if keys.index(bad_key) < keys.index(latest):
+            raise bad_error
     state = states[latest]
     upload = state.get('upload') if isinstance(state.get('upload'), dict) else {}
     # feed_number (Friday 1 or 2; a late first batch at 18:40 keeps 1) and transport identify which feed run handed off.
     out.update(latest=latest, feed_number=state.get('feed_number'), transport=upload.get('transport'),
                packet_raw_sha256=upload.get('packet_raw_sha256'))
     if state.get('status') != 'DONE' or upload.get('status') != 'DONE':
+        if parse_errors:
+            raise parse_errors[0][1]
         return {**out, 'status': 'FEED_NOT_DONE'}
     if state.get('date') != brief['air_date'] or state.get('slot') != brief['slot_type'] or upload.get('episode') != episode:
+        if parse_errors:
+            raise parse_errors[0][1]
         return {**out, 'status': 'FEED_OTHER_BATCH'}
     if upload.get('packet_id') != PACKET_ID or packet_sha is None or upload.get('packet_raw_sha256') != packet_sha:
+        if parse_errors:
+            raise parse_errors[0][1]
         return {**out, 'status': 'FEED_PACKET_MISMATCH'}
     delivered_by = []
     for key, run in states.items():
@@ -449,7 +497,19 @@ def check_handoff(state_root, episode, brief, packet_sha, brief_row):
             delivered_by.append(key)
     out['brief_delivered_by'] = delivered_by
     if not delivered_by:
+        if parse_errors:
+            raise parse_errors[0][1]
         return {**out, 'status': 'FEED_BRIEF_NOT_DELIVERED'}
+    if parse_errors:
+        out['skipped_feed_states'] = [{'key': bad_key, 'reason': str(bad_error)} for bad_key, bad_error in parse_errors]
+        _emit_batch_skip_alert(
+            episode,
+            len(parse_errors),
+            len(states) + len(parse_errors),
+            [f'{bad_key}({bad_error})' for bad_key, bad_error in parse_errors],
+            state_root=root,
+            notify=notify,
+        )
     return {**out, 'status': 'VERIFIED'}
 
 

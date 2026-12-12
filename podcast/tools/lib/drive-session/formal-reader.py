@@ -19,7 +19,7 @@ MAC_LOCAL = 'mac-local/v1'
 METHOD_FILES = {'editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
                 'audience-and-tone.md', 'pre-write-transcript-review.md'}
 MAX_FILE = 32 * 1024 * 1024
-MAX_TOTAL = 128 * 1024 * 1024
+MAX_TOTAL = 256 * 1024 * 1024
 CHUNK_BYTES = 2 * 1024 * 1024
 BATCH_BYTES = 12 * 1024 * 1024
 MAX_FILES = 800
@@ -346,7 +346,7 @@ def collect(request, *, mac_local=False, on_episode=None):
         if not isinstance(relative, str) or '\\' in relative or any(ord(c) < 32 for c in relative) \
                 or relative.startswith('/') or any(p in ('', '.', '..') for p in relative.split('/')):
             raise ValueError('SOURCE_PATH_ESCAPE')
-        if mac_local and (Path(relative).suffix not in BATCH_EXTENSIONS
+        if mac_local and (Path(relative).suffix.lower() not in BATCH_EXTENSIONS
                           or any(p.startswith('.') for p in relative.split('/'))):
             raise ValueError('SOURCE_PATH_ESCAPE')
         if relative in visited:
@@ -367,10 +367,24 @@ def collect(request, *, mac_local=False, on_episode=None):
         if not path.is_file():
             if required: raise ValueError('SOURCE_REQUIRED_MISSING: ' + relative)
             omissions.append(relative + ':missing'); return
+        def _fmt_mib(used_bytes, limit_bytes):
+            if limit_bytes < 1024 * 1024:
+                return f'{used_bytes / 1048576:.2f}/{limit_bytes / 1048576:.2f} MiB'
+            return f'{used_bytes / 1048576:.1f}/{limit_bytes / 1048576:.0f} MiB'
+
         size = path.stat().st_size
-        if size > (MAX_CARD_FILE if card else MAX_FILE) or \
-                (card_total + size > MAX_CARD_TOTAL if card else total + size > MAX_TOTAL) or len(files) >= MAX_FILES:
-            if required: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + relative)
+        file_limit = MAX_CARD_FILE if card else MAX_FILE
+        total_limit = MAX_CARD_TOTAL if card else MAX_TOTAL
+        projected = (card_total + size) if card else (total + size)
+        if size > file_limit or projected > total_limit or len(files) >= MAX_FILES:
+            if required:
+                if size > file_limit:
+                    detail = f'{relative} (file {_fmt_mib(size, file_limit)})'
+                elif projected > total_limit:
+                    detail = f'{relative} ({_fmt_mib(projected, total_limit)})'
+                else:
+                    detail = f'{relative} (files {len(files) + 1}/{MAX_FILES})'
+                raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + detail)
             omissions.append(relative + ':capacity'); return
         # Bounded read even if a producer grows the file between stat and read.
         with open_original(root, path, mac_local) as source:
@@ -449,8 +463,14 @@ def collect(request, *, mac_local=False, on_episode=None):
     research_brief = f'{episode}/cowork/brief.research.json'
     add(research_brief, required=(root / research_brief).exists() or (root / research_brief).is_symlink())
     brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
-    for ref in brief.get('required_inputs', []):
+    for ref in ((brief.get('required_inputs') if isinstance(brief, dict) else None) or []):
+        if not isinstance(ref, dict):
+            gaps.append(f'{research_brief}:invalid_required_input')
+            continue
         relative = ref.get('path')
+        if isinstance(relative, str) and Path(relative).suffix.lower() in {'.ppt', '.pptx'}:
+            gaps.append(f'{relative}:unsupported_format')
+            continue
         if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
                 and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
             if relative == 'episode-registry.json' and entry['slot_type'] == 'fri' \
@@ -473,14 +493,17 @@ def collect(request, *, mac_local=False, on_episode=None):
             if pointer.get('episode') != previous or not isinstance(generation, int) or generation < 1:
                 raise ValueError('TRANSCRIPT_POINTER_INVALID')
             selection_rel = f'{previous}/transcript-selection.g{generation}.json'
-            if pointer.get('selection', {}).get('path') != selection_rel:
+            selection_ref = pointer.get('selection')
+            if not isinstance(selection_ref, dict) or selection_ref.get('path') != selection_rel:
                 raise ValueError('TRANSCRIPT_SELECTION_PATH_INVALID')
             add(selection_rel, required=True)
             selection_raw = collected_raw(selection_rel)
-            if hashlib.sha256(selection_raw).hexdigest() != pointer['selection'].get('sha256'):
+            if hashlib.sha256(selection_raw).hexdigest() != selection_ref.get('sha256'):
                 raise ValueError('TRANSCRIPT_SELECTION_DRIFT')
             selection = json.loads(selection_raw)
-            selected = selection.get('selected', {})
+            selected = selection.get('selected')
+            if not isinstance(selected, dict):
+                raise ValueError('TRANSCRIPT_SELECTED_INVALID')
             selected_rel = selected.get('path')
             if selection.get('episode') != previous or selection.get('review_status') not in {'human_reviewed', 'asr_draft', 'unknown'} \
                     or not isinstance(selected_rel, str) or not selected_rel.startswith(previous + '/') \
@@ -491,17 +514,25 @@ def collect(request, *, mac_local=False, on_episode=None):
             if hashlib.sha256(selected_raw).hexdigest() != selected.get('sha256') or len(selected_raw) != selected.get('bytes'):
                 raise ValueError('TRANSCRIPT_SELECTED_DRIFT')
             # Carry the selected transcript's producer evidence, without audio or ASR execution.
-            receipt = selection.get('provenance', {}).get('transcript_receipt')
+            prov = selection.get('provenance')
+            receipt = prov.get('transcript_receipt') if isinstance(prov, dict) else None
             if receipt is not None:
                 receipt_rel = f'{previous}/transcript-receipt.json'
                 if not isinstance(receipt, dict) or receipt.get('path') != receipt_rel:
                     raise ValueError('TRANSCRIPT_RECEIPT_PATH_INVALID')
                 add(receipt_rel, expected=receipt, required=True)
                 evidence = json.loads(collected_raw(receipt_rel))
-                for ref in evidence.get('episode_inputs', []):
+                episode_inputs = evidence.get('episode_inputs')
+                if episode_inputs is None:
+                    episode_inputs = []
+                if not isinstance(episode_inputs, list):
+                    raise ValueError('TRANSCRIPT_RECEIPT_REFERENCE_INVALID')
+                for ref in episode_inputs:
+                    if not isinstance(ref, dict):
+                        raise ValueError('TRANSCRIPT_RECEIPT_REFERENCE_INVALID')
                     relative = ref.get('path')
                     if not isinstance(relative, str) or not relative.startswith(previous + '/') \
-                            or Path(relative).suffix != '.json':
+                            or Path(relative).suffix.lower() != '.json':
                         raise ValueError('TRANSCRIPT_RECEIPT_REFERENCE_INVALID')
                     add(relative, expected=ref, required=True)
         previous = registry['episodes'][previous].get('previous_published_episode')
@@ -528,23 +559,44 @@ def collect(request, *, mac_local=False, on_episode=None):
                     'cowork/staged/research-pack.md', 'research.md', 'editorial-thesis.md',
                     'editorial-intake-sources/**/*', 'biaotai-preview/*']:
         for path in sorted((root / episode).glob(pattern)):
-            if path.suffix in EXTENSIONS and path.is_file():
-                add(str(path.relative_to(root)))
+            rel = path.relative_to(root)
+            if any(part.startswith('.') for part in rel.parts):
+                continue
+            if path.suffix.lower() in EXTENSIONS and path.is_file():
+                add(str(rel))
     for relative in ['holdings-disclosure-ledger.json', 'predictions.json', 'event-horizon.json',
                      'review/error-ledger.jsonl', 'data/industry-map-series-state.json', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
         add(relative)
     # Brief is the producer's source map. Follow only named, bounded P3 files; no external checkout.
     for row in list(files):
         if row['path'].endswith(('brief.research.json', 'brief.writing.json')):
-            brief = json.loads(base64.b64decode(row['base64']))
+            if row['path'].endswith('brief.writing.json'):
+                try:
+                    brief = json.loads(base64.b64decode(row['base64']))
+                except (ValueError, UnicodeError):
+                    gaps.append(row['path'] + ':invalid')
+                    continue
+            else:
+                brief = json.loads(base64.b64decode(row['base64']))
             def follow(value):
                 if isinstance(value, dict):
                     relative = value.get('path')
                     if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
-                    if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
-                        if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
-                            raw_route_input = relative.startswith(episode + '/') and (relative.endswith('/friday-release-route.json') or relative.endswith(('/biaotai-raw-scan.json', '/biaotai-raw-scan.complete.json')) or '/research-mainline-trading-calendar-' in relative)
-                            add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
+                    if isinstance(relative, str):
+                        if ('\\' in relative or any(ord(c) < 32 for c in relative)
+                                or Path(relative).is_absolute()
+                                or any(p in ('', '..', '.') for p in relative.split('/'))):
+                            gaps.append(f'{row["path"]}:invalid_follow_path')
+                        elif relative in METHOD_FILES or relative.startswith(('tools/', 'vendor/')) or any(p.startswith('.') for p in relative.split('/')):
+                            if any(p.startswith('.') for p in relative.split('/')) and not relative.startswith('.'):
+                                gaps.append(f'{row["path"]}:invalid_follow_path')
+                        else:
+                            suffix = Path(relative).suffix.lower()
+                            if suffix in {'.ppt', '.pptx'}:
+                                gaps.append(f'{relative}:unsupported_format')
+                            elif suffix in EXTENSIONS:
+                                raw_route_input = relative.startswith(episode + '/') and (relative.endswith('/friday-release-route.json') or relative.endswith(('/biaotai-raw-scan.json', '/biaotai-raw-scan.complete.json')) or '/research-mainline-trading-calendar-' in relative)
+                                add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
                     for item in value.values(): follow(item)
                 elif isinstance(value, list):
                     for item in value: follow(item)
@@ -559,7 +611,15 @@ def collect(request, *, mac_local=False, on_episode=None):
             prev = prior[0][0]
             add(prev + '/published-calls.json')
             found = next((r for r in files if r['path'] == prev + '/published-calls.json'), None)
-            published = json.loads(base64.b64decode(found['base64'])) if found else {}
+            if found is not None:
+                try:
+                    published = json.loads(base64.b64decode(found['base64']))
+                except (ValueError, UnicodeError):
+                    raise ValueError('PREVIOUS_FRIDAY_SNAPSHOT_INVALID') from None
+                if not isinstance(published, dict):
+                    raise ValueError('PREVIOUS_FRIDAY_SNAPSHOT_INVALID')
+            else:
+                published = {}
             names = ['event-forward-register.json']
             if published.get('source') != 'owner-ruled-card' or published.get('verdict_source') != 'recorded':
                 names += ['frozen-calls.json', 'forecast-contracts.json']
@@ -604,14 +664,14 @@ def collect(request, *, mac_local=False, on_episode=None):
             parts = relative.split('/')
             if relative == 'holdings-disclosure-ledger.json': return relative
             if parts[0] not in card_episodes or any(p.startswith('.') for p in parts): return None
-            if len(parts) == 2 and Path(relative).suffix in {'.json', '.csv', '.md', '.txt'}:
+            if len(parts) == 2 and Path(relative).suffix.lower() in {'.json', '.csv', '.md', '.txt'}:
                 return relative
             if relative in owner_refs: return relative
             if len(parts) != 3 or parts[1] not in series or any(p.startswith('.') for p in parts): return None
-            suffix = Path(relative).suffix
+            suffix = Path(relative).suffix.lower()
             if suffix in {'.json', '.csv'}: return relative
-            if suffix in {'.html', '.png', '.jpg', '.jpeg'} and parts[2].startswith(parts[0].upper() + '-') \
-                    and not re.search(r'(?:^|[-_])(?:240|thumb)(?:[-_.]|$)', parts[2]):
+            if suffix in {'.html', '.png', '.jpg', '.jpeg'} and parts[2].upper().startswith(parts[0].upper() + '-') \
+                    and not re.search(r'(?:^|[-_])(?:240|thumb)(?:[-_.]|$)', parts[2], re.IGNORECASE):
                 return relative
             return None
 
@@ -642,7 +702,7 @@ def collect(request, *, mac_local=False, on_episode=None):
                     relative = canonical_card(ref.get('path'))
                     if relative is None or relative in seen or not relative.startswith(ep + '/owner-ruled-card/') \
                             or len(relative.split('/')) != 3 or not re.fullmatch(r'[a-f0-9]{64}', ref.get('sha256', '')) \
-                            or Path(relative).suffix not in {'.json', '.md', '.html', '.png'}:
+                            or Path(relative).suffix.lower() not in {'.json', '.md', '.html', '.png'}:
                         raise ValueError('OWNER_REFERENCE_INVALID')
                     seen.add(relative); owner_refs[relative] = ref
                 if published.get('card_source') not in seen or owner_refs[published['card_source']]['sha256'] != published.get('card_sha256'):
@@ -669,7 +729,8 @@ def collect(request, *, mac_local=False, on_episode=None):
                 if name in {'draft.md', 'broadcast-script.md'} and not (root/ep/name).is_file(): continue
                 plan(f'{ep}/{name}')
             weekly = card_json(f'{ep}/weekly-scorecard-delivery.json')
-            end = weekly.get('window', {}).get('end') if isinstance(weekly, dict) else None
+            weekly_window = weekly.get('window') if isinstance(weekly, dict) else None
+            end = weekly_window.get('end') if isinstance(weekly_window, dict) else None
             if isinstance(end, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', end):
                 for suffix in ('json', 'csv'): plan(f'{ep}/weekly-scorecard-{end}-data.{suffix}')
             for directory in series:
@@ -678,12 +739,12 @@ def collect(request, *, mac_local=False, on_episode=None):
             artifacts = declared.get('artifacts', {}) if isinstance(declared, dict) else {}
             for relative in values(artifacts):
                 if '{window_end}' in relative and isinstance(end, str): relative = relative.replace('{window_end}', end)
-                if relative.endswith(('.html', '.png', '.jpg', '.jpeg')):
+                if relative.lower().endswith(('.html', '.png', '.jpg', '.jpeg')):
                     plan(ep + '/' + relative)
         plan('holdings-disclosure-ledger.json')
         followed = set()
         while True:
-            rows = [r for r in files if r['path'] in card_plan - followed and r['path'].endswith('.json')]
+            rows = [r for r in files if r['path'] in card_plan - followed and r['path'].lower().endswith('.json')]
             if not rows: break
             for row in rows:
                 followed.add(row['path'])
@@ -724,7 +785,19 @@ def collect(request, *, mac_local=False, on_episode=None):
                              else 'REGISTRY_CHANGED_DURING_COLLECTION')
     return {'schema': 'drive-formal-snapshot/v1', 'at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
             'identity': identity, 'active_episode': registry['active_episode'], 'episode': episode,
-            'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan), 'writes': 0, 'models': 0}
+            'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan),
+            'transport_usage': {
+                'research_bytes': total,
+                'research_limit_bytes': MAX_TOTAL,
+                'card_bytes': card_total,
+                'card_limit_bytes': MAX_CARD_TOTAL,
+                'total_bytes': total + card_total,
+                'total_limit_bytes': MAX_TOTAL + MAX_CARD_TOTAL,
+                'research_warning': total * 5 > MAX_TOTAL * 4,
+                'card_warning': card_total * 5 > MAX_CARD_TOTAL * 4,
+                'total_warning': (total + card_total) * 5 > (MAX_TOTAL + MAX_CARD_TOTAL) * 4,
+            },
+            'writes': 0, 'models': 0}
 
 
 def transport_plan(snapshot):
@@ -751,7 +824,7 @@ def read_source_batch(request, *, mac_local=False):
         if not isinstance(relative, str) or '\\' in relative or relative.startswith('/') \
                 or any(ord(c) < 32 for c in relative) \
                 or any(p in ('', '.', '..') or p.startswith('.') for p in relative.split('/')) \
-                or Path(relative).suffix not in BATCH_EXTENSIONS:
+                or Path(relative).suffix.lower() not in BATCH_EXTENSIONS:
             raise ValueError('SOURCE_PATH_ESCAPE')
         path = root / relative
         if any(p.is_symlink() for p in (path, *path.parents) if p == root or root in p.parents):

@@ -211,7 +211,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             if index == 1 and (final or now() >= deadline):
                 command.append('--deadline-reached')
             phase = 'collect' if index == 0 else 'prepare'
-            intent = history.record(phase, 'STARTED', missing=last.get('gaps', []))
+            intent = history.record(phase, 'STARTED', missing=(last.get('gaps') or []))
             try:
                 timeout = 30
                 if index == 0:
@@ -222,7 +222,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             except subprocess.TimeoutExpired as error:
                 raw_error = str(error).encode() + b'\n' + (error.stdout or b'') + (error.stderr or b'')
                 history.record(phase, 'ERROR', error=collector_error(snapshot, raw_error) if index == 0 else raw_error.decode(errors='replace'),
-                               missing=last.get('gaps', []), attempt_id=intent['attempt_id'])
+                               missing=(last.get('gaps') or []), attempt_id=intent['attempt_id'])
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
             except BaseException as error:
                 history.record(phase, 'ERROR', error=str(error), attempt_id=intent['attempt_id'])
@@ -234,10 +234,10 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 history.episode = details['episode']
             elif index == 1 and (output/'readiness.json').is_file():
                 details = json.loads((output/'readiness.json').read_text())
-            history.record(phase, details.get('status', 'OK' if result.returncode == 0 else 'ERROR'),
+            history.record(phase, details.get('status') or ('OK' if result.returncode == 0 else 'ERROR'),
                 error=(collector_error(snapshot, result.stdout+result.stderr) if index == 0 else
                        (result.stdout+result.stderr).decode(errors='replace')) if result.returncode else '',
-                missing=details.get('gaps', []) + (details.get('card_gaps', []) if index == 0 else []),
+                missing=(details.get('gaps') or []) + ((details.get('card_gaps') or []) if index == 0 else []),
                 attempt_id=intent['attempt_id'])
             if result.returncode != 0:
                 if index == 0:
@@ -305,6 +305,9 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                    'core_ready': value['core_ready'], 'gaps': value['gaps'], 'core_gaps': value['core_gaps'],
                    'captured_at':current['at_utc'],'formal_snapshot':str(snapshot),'formal_snapshot_sha256':hashlib.sha256(snapshot.read_bytes()).hexdigest(),
                    'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
+        transport_usage = value.get('transport_usage') or current.get('transport_usage')
+        if isinstance(transport_usage, dict):
+            pointer['transport_usage'] = transport_usage
         temporary=run/'.ready.json.tmp'
         temporary.write_text(json.dumps(pointer, indent=2)+'\n')
         os.replace(temporary,run/'ready.json')

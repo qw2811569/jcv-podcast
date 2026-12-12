@@ -204,3 +204,23 @@ test('CLI 經 symlink 路徑呼叫照樣執行（macOS 的 /var、/tmp 都是 sy
   const r = spawnSync(process.execPath, [path.join(link, 'tools', 'send-ops-alert.mjs'), 'T', 'B'], { encoding: 'utf8', env: { HOME: os.homedir(), PATH: '/usr/bin:/bin' } })
   assert.deepEqual([r.status, JSON.parse(r.stdout.trim()).action, r.stderr.trim()], [0, 'config_invalid', 'OPS_ALERT_CONFIG_INVALID json'])
 })
+
+test('JP-38 Option 1：configDir 與 podcastDir 分離時，只從 configDir 唯讀設定，鎖與 log 全寫在 podcastDir', async (t) => {
+  const configRoot = fixture(t, { enabled: true, env_file: '/abs/.env.local' })
+  const stateRoot = fixture(t, null)
+  fs.chmodSync(path.join(configRoot, 'data/production-notify'), 0o555)
+  fs.chmodSync(configRoot, 0o555)
+  try {
+    const tg = recorder()
+    const res = await sendOpsAlert({ podcastDir: stateRoot, configDir: configRoot, env: {}, title: 'T', body: 'B', now: at(0), transport: tg.transport })
+    assert.equal(res.action, 'notified')
+    assert.equal(tg.calls.length, 1)
+    assert.equal(fs.existsSync(path.join(configRoot, OPS_STATE_REL)), false)
+    assert.equal(fs.existsSync(path.join(configRoot, 'data/production-notify/log.jsonl')), false)
+    assert.equal(fs.existsSync(path.join(stateRoot, 'data/production-notify/log.jsonl')), true)
+    assert.equal(fs.readdirSync(path.join(stateRoot, OPS_STATE_REL)).some(n => n.endsWith('.json')), true)
+  } finally {
+    fs.chmodSync(configRoot, 0o755)
+    fs.chmodSync(path.join(configRoot, 'data/production-notify'), 0o755)
+  }
+})

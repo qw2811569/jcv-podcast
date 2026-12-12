@@ -376,7 +376,7 @@ def preflight_stop(root, state, now, code, *, runner=subprocess.run, alert=True,
     if any(p.is_symlink() for p in (directory, *directory.parents)):
         raise ValueError('UNSAFE_PREFLIGHT_PATH')
     directory.mkdir(mode=0o700, exist_ok=True)
-    notify = alert and slot == 'fri'
+    notify = alert and slot in {'wed', 'fri'}
     record = {'schema': 'drive-feed-preflight-stop/v2', 'status': 'STOPPED', 'stage': 'preflight', 'key': key,
               'date': date, 'slot': slot, 'feed_number': feed_number, 'reason': code, 'release': root.name,
               'notification': 'PENDING' if notify else 'NOT_APPLICABLE',
@@ -401,15 +401,19 @@ def preflight_stop(root, state, now, code, *, runner=subprocess.run, alert=True,
                                                             'reason': record.get('entry_refusal', 'RELEASE_NOT_VERIFIED')})
     if entry is not None:
         cycle = runpy.run_path(str(entry), run_name='drive_cycle_preflight')
-        receipt = cycle['alert_friday_stop'](
-            {'status': 'STOPPED', 'slot': 'fri', 'date': date, 'feed_number': feed_number,
-             'stage': 'preflight', 'reason': code},
-            coordination=coordination, notification_root=state, runner=runner)
+        alert_fn = cycle.get('alert_slot_outcome') or cycle['alert_friday_stop']
+        payload = {'status': 'STOPPED', 'slot': slot, 'date': date, 'stage': 'preflight', 'reason': code}
+        if feed_number is not None:
+            payload['feed_number'] = feed_number
+        kwargs = {'coordination': coordination, 'notification_root': state, 'runner': runner}
+        if 'alert_slot_outcome' in cycle:
+            kwargs['formal_fallback'] = True
+        receipt = alert_fn(payload, **kwargs)
         outcome = 'ATTEMPTED_RECEIPT' if isinstance(receipt, dict) and 'notification' in receipt else 'ATTEMPT_FAILED'
         _publish_once(directory, key + '.alert.json', {'key': key, 'outcome': outcome, 'receipt': receipt})
         record['alert'] = receipt
     else:
-        # No STOP notification here (Wednesday contract, or release not trusted): monitor line only.
+        # No STOP notification here (trust gate failed, or release not trusted): monitor line only.
         try:
             with coordination.open('a') as output:
                 output.write(f'podcast:drive-feed STOPPED unknown {key} stage=preflight reason={code}\n')

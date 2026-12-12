@@ -161,7 +161,7 @@ def card_material_rows(manifest):
             raise ValueError('CARD_SOURCE_PATH_INVALID')
         sources.add(source)
         target = prefix + '/originals/' + source
-        extension = Path(source).suffix
+        extension = Path(source).suffix.lower()
         if row.get('folder_path') != str(Path(target).parent) or row.get('file_name') != Path(target).name \
                 or extension not in MATERIAL_MIME or row.get('mime_type') != MATERIAL_MIME[extension] \
                 or row.get('operation') != 'upload_or_reuse_exact' or row.get('publish_last') is not False or 'folder_id' in row:
@@ -639,11 +639,11 @@ def check_methods(manifest, evidence_root, *, read_only=None):
                 raise ValueError('METHOD_INVENTORY_INCOMPLETE')
             names = {row['file_name'] for row in candidates}
             for row in listing['files']:
-                name = row.get('name', row.get('title'))
+                name = row.get('name') or row.get('title')
                 if name not in names:
                     continue
                 meta = read(lambda: drive.metadata(row['id']))
-                if meta.get('id') != row['id'] or meta.get('name', meta.get('title')) != name \
+                if meta.get('id') != row['id'] or (meta.get('name') or meta.get('title')) != name \
                         or meta.get('parent_ids') != [METHOD_FOLDER] or meta.get('mime_type') != 'text/markdown':
                     raise ValueError('METHOD_RAW_INVENTORY_INVALID: ' + name)
                 raw = read(lambda: drive.raw(meta))
@@ -695,7 +695,7 @@ def preflight_upload(ready):
         drive = read_only(feed_reader)
         try:
             meta = read_only(lambda: drive.metadata('1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'))
-            if meta.get('id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt' or meta.get('parent_ids') != [INBOX_FOLDER] or meta.get('name', meta.get('title')) != 'session-packet.json' or meta.get('mime_type') != 'application/json':
+            if meta.get('id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt' or meta.get('parent_ids') != [INBOX_FOLDER] or (meta.get('name') or meta.get('title')) != 'session-packet.json' or meta.get('mime_type') != 'application/json':
                 raise ValueError('SECOND_FEED_CURRENT_PACKET_SCOPE_MISMATCH')
             packet_raw = read_only(lambda: drive.raw(meta))
             if hashlib.sha256(packet_raw).hexdigest() != manifest.get('previous_feed_packet_sha256'):
@@ -1433,6 +1433,19 @@ def run_preparation(identity, prepare, upload, save, history=None):
                      'reason': feed_status.redact(f'{type(error).__name__}: {error}'), 'preparation': ready})
 
 
+def _feed_status_kwargs(state_root):
+    root = Path(state_root)
+    state_dir = root.parent if root.name == 'state' else root
+    default_state = Path.home() / '.local/state/jcv-podcast/drive-feed'
+    use_fallback = platform.system() == 'Darwin' and (state_dir == default_state or default_state in state_dir.parents)
+    return {
+        'notification_root': state_dir,
+        'formal_fallback': use_fallback,
+        'formal_volume': formal_reader.MAC_FORMAL_VOLUME,
+        'formal_root': formal_reader.MAC_FORMAL_ROOT,
+    }
+
+
 def execute_once(state_root, key, identity, prepare, upload):
     """One persistent intent per natural slot or approved replay, including unknown outcomes."""
     root = Path(state_root)
@@ -1447,7 +1460,8 @@ def execute_once(state_root, key, identity, prepare, upload):
                     **identity, 'previous': previous}
 
         history = feed_status.FeedStatus(root, date=identity.get('date') or datetime.datetime.now(TAIPEI).date().isoformat(),
-                                        slot=identity.get('slot'), episode=identity.get('episode'))
+                                        slot=identity.get('slot'), episode=identity.get('episode'),
+                                        **_feed_status_kwargs(root))
         return run_preparation(identity, prepare, upload, lambda value: save_intent(state_file, value), history)
 
 
@@ -1542,7 +1556,7 @@ def publish_failure_notice(state_root, key, *, reader=None):
                         or listing.get('next_page_token'):
                     raise ValueError('FAILURE_NOTICE_LISTING_INCOMPLETE')
                 rows = [r for r in listing['files']
-                        if r.get('name', r.get('title')) == name]
+                        if (r.get('name') or r.get('title')) == name]
                 if len(rows) > 1:
                     raise ValueError('FAILURE_NOTICE_DUPLICATE_NAME')
                 if not rows:
@@ -1552,7 +1566,7 @@ def publish_failure_notice(state_root, key, *, reader=None):
                     raise ValueError('FAILURE_NOTICE_DRIVE_ID_INVALID')
                 meta = drive.metadata(ident)
                 if meta.get('id') != ident or meta.get('parent_ids') != [INBOX_FOLDER] \
-                        or meta.get('name', meta.get('title')) != name or meta.get('mime_type') != 'application/json' \
+                        or (meta.get('name') or meta.get('title')) != name or meta.get('mime_type') != 'application/json' \
                         or meta.get('trashed') or drive.raw(meta) != raw:
                     raise ValueError('FAILURE_NOTICE_READBACK_CONFLICT')
                 result = {**binding, 'status': 'FAILURE_NOTICE_CONFIRMED', 'drive_id': ident, 'transport': API_TRANSPORT}
@@ -1687,7 +1701,7 @@ def validate_prepare_resume(now, key, previous, original, request):
             or witness.get('isolated_output') != request['stop_log']['path'] \
             or log.rstrip().splitlines()[-1:] != [f'ValueError: SOURCE_REQUIRED_MISSING: {episode}/cowork/brief.research.json']:
         raise ValueError('RESUME_MISSING_BRIEF_STOP_WITNESS_REQUIRED')
-    snapshot = json.loads(pinned_bytes(request['snapshot'], 400 * 1024 * 1024))
+    snapshot = json.loads(pinned_bytes(request['snapshot'], 480 * 1024 * 1024))
     captured = datetime.datetime.fromisoformat(snapshot['at_utc'].replace('Z', '+00:00'))
     if captured.tzinfo is None or captured.astimezone(TAIPEI).date().isoformat() != date or captured > now \
             or snapshot.get('episode') != episode or snapshot.get('registry_entry', {}).get('air_date') != date \
@@ -1809,7 +1823,7 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
                 '--data-as-of', brief.get('data_as_of') or previous['date'], '--method-root', str(ROOT / 'podcast')]
             result = subprocess.run(command, capture_output=True, text=True, timeout=30)
             (run / 'preparation.log').write_text(result.stdout + result.stderr)
-            pinned_bytes(request['snapshot'], 400 * 1024 * 1024)
+            pinned_bytes(request['snapshot'], 480 * 1024 * 1024)
             if result.returncode != 0:
                 raise ValueError('RESUME_PRODUCER_NOT_READY_SEE_LOG')
             manifest = run / 'packet/upload-manifest.json'
@@ -1844,7 +1858,8 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
                     context['charged'][counter] = accounting['used'][counter] + observed
                     delivered = {**delivered, 'status': 'STOPPED', 'reason': 'RESUME_OBSERVED_BUDGET_EXCEEDED'}
             return delivered
-        history = feed_status.FeedStatus(root, date=identity['date'], slot=identity['slot'], episode=request['episode'])
+        history = feed_status.FeedStatus(root, date=identity['date'], slot=identity['slot'], episode=request['episode'],
+                                         **_feed_status_kwargs(root))
         return run_preparation(identity, prepare, bounded_upload, save, history)
 
 
@@ -2046,43 +2061,266 @@ def require_development_host():
                 raise ValueError('DEVELOPMENT_HOST_REQUIRED')
 
 
-def alert_friday_stop(result, *, coordination=None, notification_root=None, runner=subprocess.run):
-    if result.get('slot') != 'fri' or result.get('status') not in {'STOPPED', 'ALREADY_STOPPED'}:
-        return None
+def _notification_targets(*, coordination=None, notification_root=None, formal_fallback=None):
     if platform.system() == 'Darwin':
         local = Path.home() / '.local/state/jcv-podcast/drive-feed'
         coordination = coordination or local / 'logs/session-coordination.md'
+        use_fallback = (formal_fallback is not False) if notification_root is None else bool(formal_fallback)
         notification_root = notification_root or local
     else:
         coordination = coordination or Path.home() / 'app/test/.tmp/session-coordination.md'
+        use_fallback = bool(formal_fallback)
         notification_root = notification_root or Path.home() / 'app/jcv-podcast/podcast'
+    return Path(coordination), Path(notification_root), use_fallback
+
+
+def _append_coordination(coordination, line):
+    try:
+        coordination.parent.mkdir(parents=True, exist_ok=True)
+        with coordination.open('a') as output:
+            output.write(line + '\n')
+            output.flush(); os.fsync(output.fileno())
+        return {'coordination': 'APPENDED'}
+    except OSError as error:
+        return {'coordination_error': type(error).__name__}
+
+
+def alert_friday_stop(result, *, coordination=None, notification_root=None, config_root=None,
+                      formal_fallback=None, formal_volume=None, formal_root=None, runner=subprocess.run):
+    if not isinstance(result, dict) or result.get('slot') != 'fri' or result.get('status') not in {'STOPPED', 'ALREADY_STOPPED'}:
+        return None
+    coordination, notification_root, use_fallback = _notification_targets(
+        coordination=coordination, notification_root=notification_root, formal_fallback=formal_fallback)
     stopped = result.get('previous', result)
     reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
-    episode = (stopped.get('preparation') or {}).get('episode', 'unknown')
-    key = f"{result['date']}-fri-{result.get('feed_number', '?')}"
+    episode = (stopped.get('preparation') or {}).get('episode') or stopped.get('episode') or 'unknown'
+    feed_number = result.get('feed_number') if result.get('feed_number') is not None else stopped.get('feed_number', '?')
+    key = f"{result['date']}-fri-{feed_number}"
     body = f"{episode} {key} stage={stopped.get('stage', 'unknown')} reason={reason}"
     # One line per observation; preserve the original terminal state and failed notification evidence.
     line = ' '.join(body.splitlines())
     receipt = {'status': 'FRIDAY_FEED_STOPPED', 'key': key, 'reason': reason}
-    try:
-        with coordination.open('a') as output:
-            output.write('podcast:drive-feed STOPPED ' + line + '\n')
-            output.flush(); os.fsync(output.fileno())
-        receipt['coordination'] = 'APPENDED'
-    except OSError as error:
-        receipt['coordination_error'] = type(error).__name__
-    module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
-    script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
-              'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
-              'title:"週五放料 STOPPED",body:process.argv[2]})))')
-    try:
-        sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), line],
-                      capture_output=True, text=True, timeout=30, check=True)
-        receipt['notification'] = json.loads(sent.stdout)
-    except (OSError, subprocess.SubprocessError, ValueError) as error:
-        receipt['notification_error'] = type(error).__name__
+    receipt.update(_append_coordination(coordination, 'podcast:drive-feed STOPPED ' + line))
+    receipt.update(feed_status.send_ops_alert(
+        notification_root,
+        '週五放料 STOPPED',
+        line,
+        config_dir=config_root,
+        formal_fallback=use_fallback,
+        formal_volume=formal_volume or formal_reader.MAC_FORMAL_VOLUME,
+        formal_root=formal_root or formal_reader.MAC_FORMAL_ROOT,
+        runner=runner,
+        node=NODE,
+    ))
     print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
     return receipt
+
+
+_FAILURE_TOKENS = (
+    ':invalid',
+    ': invalid JSON',
+    ':unsupported_format',
+    ':invalid_follow_path',
+    ':symlink',
+    ':capacity',
+    ':escape',
+    ':sha_mismatch',
+    ':read_error',
+    'invalid previous Friday snapshot',
+    'CARD_PLAN_ERROR:',
+    'unresolved template resource',
+    'SOURCE.json SHA mismatch',
+    'OFL copyright/license not verified',
+    'unresolved artifact placeholder',
+    'series path mismatch',
+    '保留第一批：',
+)
+
+
+def _is_real_input_failure(gap):
+    return any(token in gap for token in _FAILURE_TOKENS)
+
+
+def _classify_skip_gaps(gaps):
+    research_failures, card_failures, normal_missing = [], [], 0
+    for raw in gaps:
+        gap = str(raw)
+        if not _is_real_input_failure(gap):
+            normal_missing += 1
+        elif gap.startswith('card-materials: '):
+            card_failures.append(gap)
+        else:
+            research_failures.append(gap)
+    return research_failures, card_failures, normal_missing
+
+
+def _skip_category_counts(result, prep):
+    research_ok, card_ok = None, None
+    manifest_ref = prep.get('manifest') or result.get('manifest')
+    if isinstance(manifest_ref, str) and manifest_ref:
+        try:
+            manifest_data = json.loads(Path(manifest_ref).read_bytes())
+            if isinstance(manifest_data.get('files'), list):
+                research_ok = len(manifest_data['files'])
+            card_meta = manifest_data.get('card_materials')
+            if isinstance(card_meta, dict) and isinstance(card_meta.get('local_path'), str):
+                cards_data = json.loads(Path(card_meta['local_path']).read_bytes())
+                if isinstance(cards_data.get('files'), list):
+                    card_ok = len(cards_data['files'])
+        except (OSError, ValueError, TypeError):
+            pass
+    if research_ok is None:
+        raw_count = prep.get('material_count') if isinstance(prep.get('material_count'), int) else result.get('material_count')
+        if type(raw_count) is int and raw_count >= 0:
+            research_ok = raw_count
+        elif isinstance(prep.get('files'), list):
+            research_ok = len(prep['files'])
+    return research_ok or 0, card_ok or 0
+
+
+def _capacity_warning_line(result, prep):
+    usage = prep.get('transport_usage') or result.get('transport_usage')
+    if not isinstance(usage, dict):
+        manifest_ref = prep.get('manifest') or result.get('manifest')
+        if isinstance(manifest_ref, str) and manifest_ref:
+            try:
+                mp = Path(manifest_ref)
+                if mp.is_file() and not mp.is_symlink():
+                    manifest_data = json.loads(mp.read_bytes())
+                    if isinstance(manifest_data.get('transport_usage'), dict):
+                        usage = manifest_data['transport_usage']
+            except (OSError, ValueError, TypeError):
+                usage = None
+    if not isinstance(usage, dict):
+        return None
+    def fmt(label, used, limit):
+        if type(used) is not int or type(limit) is not int or limit <= 0 or used * 5 <= limit * 4:
+            return None
+        if limit < 1024 * 1024:
+            return f'{label} {used / 1048576:.2f}／{limit / 1048576:.2f} MiB'
+        return f'{label} {round(used / 1048576)}／{round(limit / 1048576)} MiB'
+    return (
+        fmt('傳輸量', usage.get('research_bytes'), usage.get('research_limit_bytes'))
+        or fmt('總傳輸量', usage.get('total_bytes'), usage.get('total_limit_bytes'))
+    )
+
+
+def alert_slot_outcome(result, *, coordination=None, notification_root=None, config_root=None,
+                       formal_fallback=None, formal_volume=None, formal_root=None, runner=subprocess.run):
+    if not isinstance(result, dict):
+        return None
+    slot = result.get('slot')
+    status = result.get('status')
+    prep = result.get('preparation') if isinstance(result.get('preparation'), dict) else {}
+    capacity_line = _capacity_warning_line(result, prep)
+    if slot == 'fri' and status in {'STOPPED', 'ALREADY_STOPPED'}:
+        receipt = alert_friday_stop(
+            result,
+            coordination=coordination,
+            notification_root=notification_root,
+            config_root=config_root,
+            formal_fallback=formal_fallback,
+            formal_volume=formal_volume,
+            formal_root=formal_root,
+            runner=runner,
+        )
+        if receipt is not None and capacity_line:
+            receipt['capacity_warning'] = capacity_line
+        return receipt
+    coordination_path, state_dir, use_fallback = _notification_targets(
+        coordination=coordination, notification_root=notification_root, formal_fallback=formal_fallback)
+    vol = formal_volume or formal_reader.MAC_FORMAL_VOLUME
+    froot = formal_root or formal_reader.MAC_FORMAL_ROOT
+    if slot == 'wed' and status in {'STOPPED', 'ALREADY_STOPPED'}:
+        stopped = result.get('previous', result)
+        reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
+        episode = (stopped.get('preparation') or {}).get('episode') or stopped.get('episode') or 'unknown'
+        key = f"{result.get('date', 'unknown')}-wed"
+        body = f"{episode} {key} stage={stopped.get('stage', 'unknown')} reason={reason}"
+        if capacity_line:
+            body += f' {capacity_line}'
+        line = ' '.join(body.splitlines())
+        receipt = {'status': 'WEDNESDAY_FEED_STOPPED', 'key': key, 'reason': reason}
+        if capacity_line:
+            receipt['capacity_warning'] = capacity_line
+        receipt.update(_append_coordination(coordination_path, 'podcast:drive-feed STOPPED ' + line))
+        receipt.update(feed_status.send_ops_alert(
+            state_dir,
+            '週三放料 STOPPED',
+            line,
+            config_dir=config_root,
+            formal_fallback=use_fallback,
+            formal_volume=vol,
+            formal_root=froot,
+            runner=runner,
+            node=NODE,
+        ))
+        print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
+        return receipt
+    raw_gaps = prep.get('gaps') if isinstance(prep.get('gaps'), list) else result.get('gaps')
+    gaps = [str(g) for g in raw_gaps] if isinstance(raw_gaps, list) else []
+    if status in {'DONE', 'READY', 'READY_PARTIAL'}:
+        episode = prep.get('episode') or result.get('episode') or 'unknown'
+        research_failures, card_failures, normal_missing = _classify_skip_gaps(gaps) if gaps else ([], [], 0)
+        if research_failures or card_failures:
+            research_ok, card_ok = _skip_category_counts(result, prep)
+            parts, categories = [], {}
+            if research_failures:
+                total = max(len(research_failures), research_ok + len(research_failures))
+                parts.append(f'研究原件 {len(research_failures)}／{total}')
+                categories['research'] = {'skipped': len(research_failures), 'total': total}
+            if card_failures:
+                total = max(len(card_failures), card_ok + len(card_failures))
+                parts.append(f'圖卡材料 {len(card_failures)}／{total}')
+                categories['card_materials'] = {'skipped': len(card_failures), 'total': total}
+            detail = '、'.join(g[:80] for g in (research_failures + card_failures)[:10])
+            trailing = f'（另有 {normal_missing} 項一般選用檔缺件）' if normal_missing > 0 else ''
+            title = f'韭菜之聲｜drive-feed 本輪跳過部分項目（{episode}）'
+            body = f"本輪 drive-feed（{episode}）跳過異常項目：{'、'.join(parts)}。項目：{detail}{trailing}"
+            receipt = {
+                'status': 'DRIVE_FEED_SKIP_ALERT',
+                'episode': episode,
+                'categories': categories,
+                'normal_missing': normal_missing,
+            }
+            if capacity_line:
+                body += f'\n預警：{capacity_line}（已超過 80% 上限）'
+                receipt['capacity_warning'] = capacity_line
+            receipt.update(feed_status.send_ops_alert(
+                state_dir,
+                title,
+                body,
+                config_dir=config_root,
+                formal_fallback=use_fallback,
+                formal_volume=vol,
+                formal_root=froot,
+                runner=runner,
+                node=NODE,
+            ))
+            print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
+            return receipt
+        if capacity_line:
+            title = f'韭菜之聲｜drive-feed 傳輸量預警（{episode}）'
+            body = f'{capacity_line}（已超過 80% 上限，本輪照常完成，未停機）'
+            receipt = {
+                'status': 'DRIVE_FEED_CAPACITY_WARNING',
+                'episode': episode,
+                'capacity_warning': capacity_line,
+            }
+            receipt.update(feed_status.send_ops_alert(
+                state_dir,
+                title,
+                body,
+                config_dir=config_root,
+                formal_fallback=use_fallback,
+                formal_volume=vol,
+                formal_root=froot,
+                runner=runner,
+                node=NODE,
+            ))
+            print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
+            return receipt
+    return None
 
 
 def main(argv=None):
@@ -2169,7 +2407,8 @@ def main(argv=None):
     now = datetime.datetime.now(datetime.timezone.utc)
     local = now.astimezone(TAIPEI)
     slot = slot_for(now)
-    history = feed_status.FeedStatus(args.state_root, date=local.date().isoformat(), slot=slot[1] if slot else None)
+    history = feed_status.FeedStatus(args.state_root, date=local.date().isoformat(), slot=slot[1] if slot else None,
+                                     **_feed_status_kwargs(args.state_root))
     history.run('environment', require_development_host)
     if not args.replay_manifest and not args.resume_prepare_key and no_slot_receipt(now) is not None:
         result = execute_slot(now, args.state_root, None, None)
@@ -2236,7 +2475,7 @@ def main(argv=None):
             notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': type(error).__name__}
         if notice is not None:
             print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
-    alert_friday_stop(result)
+    alert_slot_outcome(result)
     print(json.dumps(result, ensure_ascii=False), flush=True)
     if mac_local:
         # After the feed result is printed: the batch check never changes it or the exit code.

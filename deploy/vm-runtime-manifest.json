@@ -827,11 +827,11 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "f4eb76f67e53ac68cf4d65698f4f3ebcc5ddc73a9bb2fc6047a30adcb681dd03"
+      "sha256": "b056ff2c1c590543fe6d36172193b65e8ed67a15626d56ac64296fc62d5fc813"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "017134ef6b8e625b49393ca4467658f202d82634f656cab86f4e675b4aba3636"
+      "sha256": "7fd8ac0e407d6601d9e31c778f17d57f6bdc7c000481a458ca652b97d661ec16"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
@@ -875,7 +875,7 @@
     },
     {
       "path": "podcast/tools/lib/feed-status.py",
-      "sha256": "8780fe869baab3546ce472aecbac60c7bb4770db63ccfe4fa9d5339b689ce55a"
+      "sha256": "9fea135c3959173d49bf5ccfa8e8b08020a02558a1460758276cb60bb9f404d6"
     },
     {
       "path": "podcast/tools/lib/finalization-gap.mjs",
@@ -1719,7 +1719,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "00c95dd2b1b1f5d9640633470f13b60a9b255ede4c5ba9a356d0ee4fd9328141"
+      "sha256": "c0f3aed7606419bdb7114362fb01c451855e6cdeffc005c6398e75fee41c06cd"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",
