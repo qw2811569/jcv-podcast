@@ -391,6 +391,7 @@
     "tools/freeze-ep62-reselection.mjs",
     "tools/freeze-published-calls.mjs",
     "tools/gen-sector-card.mjs",
+    "tools/flush-round-alerts.mjs",
     "tools/gen-weekly-scorecard.mjs",
     "tools/ig-patrol-shortcode.mjs",
     "tools/init-reveal-adjudication.mjs",
