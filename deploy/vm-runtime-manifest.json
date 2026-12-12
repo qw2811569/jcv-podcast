@@ -827,11 +827,11 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "f4eb76f67e53ac68cf4d65698f4f3ebcc5ddc73a9bb2fc6047a30adcb681dd03"
+      "sha256": "1b0974c244c7fe132ce9c6ee64f3865dbdefd9eecf955100b8920d6e19a2266b"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "017134ef6b8e625b49393ca4467658f202d82634f656cab86f4e675b4aba3636"
+      "sha256": "26e59655a4b5ea25b7e128042b4c080186b6fcff7b115eb5a67955c94f0a3f3b"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
