@@ -35,7 +35,7 @@ EP78 封包是 `NOT_READY`，原因是正式碟上 `ep76/published-calls.json` �
 
 - 352 MiB 的分塊計畫，snapshot 寫成 JSON 約 470 MiB（base64），在 Node 單一字串上限（約 512 MiB）以內；resume snapshot 480 MiB 也在這條線下。再往上加要先改 snapshot 的寫法。
 - 本機 reader 在 plan 階段會把原件 base64 留在記憶體，352 MiB 時約 0.8–1 GB，比舊上限多約 300 MB。
-- 停止理由的路徑超過 400 字時只留 MiB、不留路徑（本機回報有 400 字上限）。
+- 本機回報的停止詳情（`SOURCE_CAPACITY_EXCEEDED: ` 後面整段：路徑＋括號裡的用量）上限 400 字；整段超過時只留括號裡的用量、不留路徑。例如 390 字的路徑加上 ` (352.1/352.0 MiB)` 就會省略路徑。
 - 通知程式不在本票、沒改。容量停下（256 或 352）都帶集數，照既有流程週三、週五都會嘗試建 Drive 失敗通知，週五另有 Telegram STOP。和 d63b963e 唯一的差別：352 後備守門舊版不帶集數（理由是 `LOCAL_SOURCE_RESULT_UNPROVED`，Drive 失敗通知只留本機），新版跟 256 一樣會建 Drive 失敗通知（主控 12/12 裁示）。正常 reader 研究 256＋圖卡 96 封頂，352 實務上碰不到。
 
 ## 安裝步驟（草稿，12/17 本人同意後才做）
@@ -53,4 +53,4 @@ EP78 封包是 `NOT_READY`，原因是正式碟上 `ep76/published-calls.json` �
 2. 把 plist 換回步驟 4 備份的 d63b963e 版本（release 路徑與 pin 一起回到舊值），`launchctl` 重新載入同一個 label。
 3. 跑 `--probe-launch` 確認回到 `d63b963e` release。
 4. state、runs、ledger 不動、不刪。本票沒有新增 state 欄位，舊版可直接讀新版留下的紀錄。
-5. **resume 證據的相容性**：resume request 釘著 `drive-cycle.py` 的 runtime SHA，退回後新版建的 request 會先被舊版拒成 `RESUME_RUNTIME_PIN_MISMATCH`，不能直接重用。要在舊版續跑，得用舊版 runtime SHA 重建 request，並重新釘 snapshot 與 checker 證據；舊版 snapshot 上限仍是 400 MiB，超過會被拒成 `RESUME_EVIDENCE_PIN_MISMATCH`，這時要先產一份 400 MiB 以內的 snapshot，或等重新安裝新版。新版留下的證據保留不刪。
+5. **resume 證據的相容性**：resume request 釘著 `drive-cycle.py` 的 runtime SHA，退回後新版建的 request 會先被舊版拒成 `RESUME_RUNTIME_PIN_MISMATCH`，不能直接重用。要在舊版續跑，得用舊版 runtime SHA 重建 request，並重新釘 snapshot 與 checker 證據；舊版 snapshot 上限仍是 400 MiB，超過會被拒成 `RESUME_EVIDENCE_PIN_MISMATCH`，這時要先產一份 400 MiB 以內的 snapshot，或等重新安裝新版。新版留下的證據保留不刪。注意這套續跑本來就只適用一種情況：同一天、同一時段因為**缺 brief**（`SOURCE_REQUIRED_MISSING: <集>/cowork/brief.research.json`）停下、且還沒取得續跑 claim 的 STOP。**因容量停下的 STOP 不適用**：退回後同時段會回 `ALREADY_STOPPED`，即使重建 request，也會被 `RESUME_PROVEN_PREPARE_STOP_REQUIRED` 拒絕；這種情況要等下一個時段或重新安裝新版。

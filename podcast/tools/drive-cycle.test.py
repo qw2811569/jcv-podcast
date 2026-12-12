@@ -1718,10 +1718,24 @@ class PrepareResumeTest(unittest.TestCase):
     def test_resume_snapshot_minus_one_equal_pass_plus_one_stops_with_mib(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'snapshot.json'
-            # Sparse file at the real limit + 1: refused before any hashing, with the actual MiB.
-            with path.open('wb') as output: output.truncate(m.RESUME_SNAPSHOT_LIMIT + 1)
-            with self.assertRaisesRegex(ValueError, r'^SOURCE_CAPACITY_EXCEEDED: resume snapshot \(480\.1/480\.0 MiB\)$'):
-                m.pinned_snapshot({'path': str(path), 'sha256': '0' * 64})
+            # Sparse files over the real limit: refused from fstat, before any read or hashing.
+            reads = []
+            original_open = Path.open
+            class Counted:
+                def __init__(self, handle): self.handle = handle
+                def __enter__(self): return self
+                def __exit__(self, *exc): self.handle.close()
+                def fileno(self): return self.handle.fileno()
+                def read(self, n=-1): reads.append(n); return self.handle.read(n)
+            def counted_open(p, *args, **kwargs):
+                handle = original_open(p, *args, **kwargs)
+                return Counted(handle) if p == path else handle
+            for size, text in ((m.RESUME_SNAPSHOT_LIMIT + 1, '480.1'), (2 * m.RESUME_SNAPSHOT_LIMIT, '960.0')):
+                with path.open('wb') as output: output.truncate(size)
+                with patch.object(Path, 'open', counted_open), self.assertRaisesRegex(
+                        ValueError, r'^SOURCE_CAPACITY_EXCEEDED: resume snapshot \(' + text.replace('.', r'\.') + r'/480\.0 MiB\)$'):
+                    m.pinned_snapshot({'path': str(path), 'sha256': '0' * 64})
+            self.assertEqual(reads, [])
             raw = b's' * 4096; path.write_bytes(raw)
             binding = {'path': str(path), 'sha256': hashlib.sha256(raw).hexdigest()}
             for limit in (len(raw) + 1, len(raw)):
