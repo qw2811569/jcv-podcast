@@ -161,7 +161,8 @@ def card_material_rows(manifest):
             raise ValueError('CARD_SOURCE_PATH_INVALID')
         sources.add(source)
         target = prefix + '/originals/' + source
-        extension = Path(source).suffix
+        # The MIME follows the lower-cased extension (.Png is image/png); the name is kept as it is.
+        extension = Path(source).suffix.lower()
         if row.get('folder_path') != str(Path(target).parent) or row.get('file_name') != Path(target).name \
                 or extension not in MATERIAL_MIME or row.get('mime_type') != MATERIAL_MIME[extension] \
                 or row.get('operation') != 'upload_or_reuse_exact' or row.get('publish_last') is not False or 'folder_id' in row:

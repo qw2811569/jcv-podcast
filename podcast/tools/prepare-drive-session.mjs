@@ -6,7 +6,9 @@ import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
-import { planCardMaterials, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { planCardMaterials, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS,
+  extensionOf, lowerExtension, notTransportedOriginal, caseAuthority } from './lib/drive-session/card-materials.mjs'
+export { extensionOf, notTransportedOriginal }
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -20,12 +22,14 @@ const fixedTypes = JSON.parse(fs.readFileSync(new URL('./episode-types.json', im
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
 export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 // The formal reader routes these brief inputs by a separate method/code boundary, not through the raw packet.
+// Presentation originals (C-P4-01) are routed out too, so drive-batch-plan reports them NOT_TRANSPORTED.
 export const routedOutsidePacket = (relative, episode, slot) => METHOD_FILES.includes(relative)
   || relative.startsWith('tools/') || relative.startsWith('vendor/') || relative.startsWith('.')
-  || (slot === 'fri' && relative === `${episode}/sector-board.json`)
+  || (slot === 'fri' && lowerExtension(relative) === `${episode}/sector-board.json`)
+  || notTransportedOriginal(relative)
 // Binary/templates retain their original paths and MIME in the materials tree only.
 export const keptOutOfInbox = relative => relative.startsWith('vendor/fonts/')
-  || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(path.extname(relative))
+  || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(extensionOf(relative))
 // The one inbox file name for a source file; drive-batch-receipt locates arrivals by it.
 export const inboxName = (episode, relative, digest) =>
   `${episode.toUpperCase()}-${relative.replace(/[^\p{L}\p{N}._-]/gu, '__').slice(0, 145).replace(/\.[^.]+$/, '')}-${digest.slice(0, 16)}${path.extname(relative)}`
@@ -62,12 +66,22 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
           || row.readback.sha256 !== row.sha256)) throw Error('MAC_SOURCE_READBACK_BINDING_MISMATCH')
     files.set(row.path, raw)
   }
+  // The reader keeps one original per extension-case group (lower-case first); a snapshot with two is refused.
+  if (caseAuthority([...files.keys()]).chosen.length !== files.size) throw Error('RAW_SOURCE_EXTENSION_CASE_AMBIGUOUS')
+  // Presentations the reader checked (path, symlink and descriptor walk) and left unread (C-P4-01).
+  const readerNotTransported = new Set(Array.isArray(snapshot.not_transported) ? snapshot.not_transported : [])
   for (const extra of extras) {
     safeRelative(extra.path)
     if (!dryrun || files.has(extra.path)) throw Error('EXTRAS_ONLY_IN_DRYRUN')
     files.set(extra.path, extra.raw)
   }
-  const readJson = relative => files.has(relative) ? JSON.parse(files.get(relative)) : null
+  // A fixed lower-case name also reads its one extension-case variant when the lower-case original is absent.
+  const named = relative => {
+    if (files.has(relative)) return relative
+    const variants = [...files.keys()].filter(p => p !== relative && lowerExtension(p) === relative)
+    return variants.length === 1 ? variants[0] : relative
+  }
+  const readJson = relative => files.has(named(relative)) ? JSON.parse(files.get(named(relative))) : null
   const registry = readJson('episode-registry.json')
   if (!registry || JSON.stringify(registry.episodes?.[episode]) !== JSON.stringify(entry) || registry.active_episode !== snapshot.active_episode) throw Error('REGISTRY_RAW_BINDING_MISMATCH')
   const packet = validatePacket(replayPacket ?? { episode, air_date: entry.air_date, slot: entry.slot_type, data_as_of: dataAsOf, phase: 'writing', ...(entry.slot_type === 'fri' && !dryrun ? { feed_number: feedNumber } : {}) })
@@ -118,10 +132,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (!transcriptRows.some(row => row.includes('review_status='))) warnings.push('recent published actual transcripts absent; do not substitute delivered scripts')
   const selectedTranscriptPaths = new Set(transcriptRows.filter(row => row.includes('review_status=')).map(row => row.split(' ')[0]))
   for (const relative of [...files.keys()]) {
-    if (/^ep\d+\/(?:draft|broadcast-script|transcript|actual-transcript|published-transcript)\.(?:md|txt)$/u.test(relative)
+    if (/^ep\d+\/(?:draft|broadcast-script|transcript|actual-transcript|published-transcript)\.(?:md|txt)$/u.test(lowerExtension(relative))
       && !relative.startsWith(`${episode}/`) && !selectedTranscriptPaths.has(relative)) files.delete(relative)
   }
   let boundCount = 0
+  const notTransported = []
   if (files.has(`${episode}/cowork/brief.research.json`)) {
     if (!brief || brief.episode !== episode || brief.air_date !== packet.air_date || brief.slot_type !== packet.slot || brief.phase !== 'research' || (brief.data_as_of && brief.data_as_of !== packet.data_as_of) || !Array.isArray(brief.required_inputs)) throw Error('RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH')
     if (!brief.required_inputs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no required inputs`)
@@ -131,6 +146,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       safeRelative(ref.path)
       if (seen.has(ref.path) || !Number.isSafeInteger(ref.bytes) || ref.bytes < 1 || !/^[a-f0-9]{64}$/.test(ref.sha256)) throw Error('RESEARCH_BRIEF_INPUT_INVALID')
       seen.add(ref.path)
+      if (notTransportedOriginal(ref.path)) {
+        // Listed only when the reader verified it; otherwise it is a missing original, never NOT_TRANSPORTED.
+        if (readerNotTransported.has(ref.path)) notTransported.push(ref.path)
+        else coreGaps.push(`${ref.path}: presentation original not verified by the formal reader`)
+      }
       if (routedOutsidePacket(ref.path, episode, packet.slot)) continue
       transportCount += 1
       const raw = files.get(ref.path)
@@ -150,7 +170,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
   if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
-  if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(lowerExtension(p)))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
   const materialOriginals = []
   if (packet.slot === 'fri') {
     for (const name of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) {
@@ -248,7 +268,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const statusGaps = packet.slot === 'wed' ? [...coreGaps, ...otherGaps.filter(gap => !/^(?:上一個週三預告清單缺件|下週行事曆原件缺件)/u.test(gap))] : gaps
   const allGaps = [...gaps, ...cardPlan.gaps.map(gap => 'card-materials: ' + gap), ...methodGaps.map(gap => 'method: ' + gap.file_name + '：' + gap.reason)]
   const coreReady = coreGaps.length === 0
-  const materialCount = [...files].filter(([name, raw]) => name !== 'episode-registry.json' && !name.endsWith('/brief.research.json') && !name.startsWith('vendor/') && !name.startsWith('tools/') && raw.length).length
+  const materialCount = [...files].filter(([name, raw]) => name !== 'episode-registry.json' && !name.endsWith('/brief.research.json') && !name.startsWith('vendor/') && !name.startsWith('tools/') && !notTransportedOriginal(name) && raw.length).length
   const ready = packet.slot === 'wed'
     ? materialCount > 0 && ((coreReady && boundCount > 0) || deadlineReached)
     : materialCount > 0 && (feedNumber === 2 || (coreReady && boundCount > 0) || deadlineReached)
@@ -259,11 +279,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const readiness = { status, episode, core_ready: coreReady, bound_input_count: boundCount, deadline_reached: deadlineReached,
     research_ready: coreReady && boundCount > 0 && !cardPlan.gaps.length && !methodGaps.length, material_originals: materialOriginals, material_count: materialCount,
     core_basis: `${episode}/cowork/brief.research.json:required_inputs; material delivery is separate from research readiness`,
-    core_gaps: coreGaps, other_gaps: otherGaps, gaps: allGaps, research_gaps: gaps, card_materials_gaps: cardPlan.gaps, method_gaps: methodGaps, warnings, snapshot_at_utc: snapshot.at_utc }
+    core_gaps: coreGaps, other_gaps: otherGaps, not_transported: notTransported, gaps: allGaps, research_gaps: gaps, card_materials_gaps: cardPlan.gaps, method_gaps: methodGaps, warnings, snapshot_at_utc: snapshot.at_utc }
   fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
   if (!ready && !dryrun) return { ...readiness, manifest: null }
   const parent = dryrun ? DRYRUN : INBOX
-  const manifest = { schema: 'drive-agent-upload/v1', episode, feed_number: feedNumber, bound_input_count: boundCount, research_ready: readiness.research_ready, material_originals: materialOriginals, snapshot_at_utc: snapshot.at_utc, ...(previousManifest ? { previous_feed_packet_sha256: previousManifest.files.at(-1).sha256 } : {}), dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, method_gaps: methodGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
+  const manifest = { schema: 'drive-agent-upload/v1', episode, feed_number: feedNumber, bound_input_count: boundCount, research_ready: readiness.research_ready, material_originals: materialOriginals, snapshot_at_utc: snapshot.at_utc, ...(previousManifest ? { previous_feed_packet_sha256: previousManifest.files.at(-1).sha256 } : {}), dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, not_transported: notTransported, method_gaps: methodGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
   let cards = null
   if (!cardPlanFailed && feedNumber === 1) try {
     cards = buildCardMaterials({ snapshot, episode, slot: packet.slot, out: path.join(out, 'cards'), formalRoot })
@@ -296,8 +316,9 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       if (old.sha256 !== sha(raw)) heldChanges.push(relative + ': already delivered; changed bytes withheld, no overwrite or rename')
       continue
     }
-    const extension = path.extname(relative)
-    if (keptOutOfInbox(relative)) continue
+    const extension = extensionOf(relative)
+    // Presentation originals never become upload rows, even when a snapshot carries their bytes.
+    if (keptOutOfInbox(relative) || notTransportedOriginal(relative)) continue
     const name = inboxName(episode, relative, sha(raw))
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
@@ -322,7 +343,7 @@ ${heldChanges.map(gap => '- 保留第一批：' + gap).join('\n')}
 
 只讀本集原件；保留日期／來源口徑，舊稿不是實錄。先讀 method/app-card-rules.md、app-writing-rules.md、delivery-contract.md，再讀 editorial-method.md。缺來源不補造交易或數字。盤後晚間正式選股尚未生成不當作已有。交件前用 dev-channel/tools/check-fixed-units/ 檢查 broadcast-script.md，candidate-review 列固定單元核對表，缺一段就在對話第一句講。
 
-## 最近兩集選定實錄
+${notTransported.length ? '## 未傳原件（簡報，C-P4-01）\n' + notTransported.map(name => '- ' + name).join('\n') + '\n\n' : ''}## 最近兩集選定實錄
 ${transcriptRows.map(row => '- ' + row).join('\n')}
 ${warnings.join('; ')}
 

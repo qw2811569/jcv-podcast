@@ -403,3 +403,92 @@ test('cards refuse an output inside a formal clone before creating it', () => {
   assert.throws(() => buildCardMaterials({ snapshot: {}, out: MAC_FORMAL_RUNTIME + '/podcast/cards' }), /FORMAL_OUTPUT_INSIDE_RUNTIME/u)
   assert.equal(assertOutsideFormalRuntime(path.join(os.tmpdir(), 'x', 'cards')), path.join(fs.realpathSync(os.tmpdir()), 'x', 'cards'))
 })
+
+// JP-41: an extension compares lower-cased; the name, date and path stay as they are.
+const scorecardStem = s => `ep67/weekly-scorecard-${JSON.parse(Buffer.from(s.files.find(r => r.path === 'episode-registry.json').base64, 'base64')).episodes.ep67.air_date}-data`
+const dropScorecard = s => { s.files = s.files.filter(row => !row.path.startsWith(scorecardStem(s))) }
+test('JP-41 upper-case extensions: .CSV scorecard, .Png/.HTML template and .JSON series original keep their names and get lower-case MIME', () => {
+  const s = fixture('wed'); dropScorecard(s)
+  add(s, scorecardStem(s) + '.CSV', 'code\n2330\n')
+  // The prior series shipped with upper-case extensions.
+  s.files = s.files.filter(row => !row.path.startsWith('ep65/每週對帳單/'))
+  add(s, 'ep65/每週對帳單/EP65-每週對帳單-2026-10-21.HTML', '<html>standard</html>')
+  add(s, 'ep65/每週對帳單/EP65-每週對帳單-2026-10-21.Png', Buffer.from([137, 80, 78, 71]))
+  add(s, 'ep67/每週對帳單/scan.JSON', { ok: true })
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  const paths = p.files.map(f => f.path)
+  for (const name of [scorecardStem(s) + '.CSV', 'ep65/每週對帳單/EP65-每週對帳單-2026-10-21.HTML', 'ep65/每週對帳單/EP65-每週對帳單-2026-10-21.Png', 'ep67/每週對帳單/scan.JSON']) assert.ok(paths.includes(name), name)
+  assert.equal(p.requirements.find(r => r.role === 'weekly_scorecard').template_source, 'previous-same-type')
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'jp41-cards-')), 'cards')
+  try {
+    const built = buildCardMaterials({ snapshot: s, out })
+    const manifest = JSON.parse(fs.readFileSync(built.manifest, 'utf8'))
+    const mime = Object.fromEntries(manifest.files.map(f => [f.source, f.mime_type]))
+    assert.equal(mime[scorecardStem(s) + '.CSV'], 'text/csv')
+    assert.equal(mime['ep65/每週對帳單/EP65-每週對帳單-2026-10-21.Png'], 'image/png')
+    assert.equal(mime['ep65/每週對帳單/EP65-每週對帳單-2026-10-21.HTML'], 'text/html')
+    assert.equal(mime['ep67/每週對帳單/scan.JSON'], 'application/json')
+    assert.ok(manifest.files.some(f => f.file_name === 'EP65-每週對帳單-2026-10-21.Png'))
+  } finally { fs.rmSync(path.dirname(out), { recursive: true, force: true }) }
+})
+test('JP-41 a lower-case original is the authority over a .JSON variant, and stays strictly parsed', () => {
+  const s = fixture('wed'); dropScorecard(s)
+  add(s, scorecardStem(s) + '.JSON', { valid: true })
+  add(s, scorecardStem(s) + '.json', { lower: true })
+  let p = planCardMaterials({ snapshot: s })
+  assert.ok(p.files.some(f => f.path === scorecardStem(s) + '.json'))
+  assert.ok(!p.files.some(f => f.path === scorecardStem(s) + '.JSON'))
+  // A broken lower-case original is not covered up by a valid upper-case one (snapshot order either way).
+  for (const order of ['upper-first', 'lower-first']) {
+    const t = fixture('wed'); dropScorecard(t)
+    const broken = () => { const raw = Buffer.from('{broken'); t.files.push({ path: scorecardStem(t) + '.json', bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') }) }
+    if (order === 'lower-first') broken()
+    add(t, scorecardStem(t) + '.JSON', { valid: true })
+    if (order === 'upper-first') broken()
+    assert.throws(() => planCardMaterials({ snapshot: t }), SyntaxError, order)
+  }
+  // Same for series originals in the episode folder.
+  const u = fixture('wed')
+  add(u, 'ep67/每週對帳單/scan.json', { lower: true }); add(u, 'ep67/每週對帳單/scan.JSON', { upper: true })
+  p = planCardMaterials({ snapshot: u })
+  assert.ok(p.files.some(f => f.path === 'ep67/每週對帳單/scan.json'))
+  assert.ok(!p.files.some(f => f.path === 'ep67/每週對帳單/scan.JSON'))
+})
+test('JP-41 two case variants with no lower-case original are a gap; neither is taken', () => {
+  const s = fixture('wed'); dropScorecard(s)
+  add(s, scorecardStem(s) + '.JSON', { a: 1 }); add(s, scorecardStem(s) + '.Json', { b: 2 })
+  add(s, 'ep67/每週對帳單/scan.CSV', 'a\n'); add(s, 'ep67/每週對帳單/scan.Csv', 'b\n')
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, false)
+  assert.ok(p.gaps.includes(scorecardStem(s) + '.json: several extension-case variants, none taken'), JSON.stringify(p.gaps))
+  assert.ok(p.gaps.includes('ep67/每週對帳單/scan.csv: several extension-case variants, none taken'), JSON.stringify(p.gaps))
+  assert.ok(p.gaps.includes(`${scorecardStem(s).replace('-data', '')}-data.json|csv: missing original`), JSON.stringify(p.gaps))
+  assert.ok(!p.files.some(f => /scan\.csv$/iu.test(f.path) || f.path.startsWith(scorecardStem(s))))
+})
+test('JP-41 a card JSON referencing a presentation (any case) never selects it; it is noted NOT_TRANSPORTED', () => {
+  const s = fixture('wed')
+  const deck = Buffer.from('PK deck')
+  add(s, 'ep67/research/法說會.PPTX', deck)
+  add(s, 'ep67/sector-board.json', { episode: 'ep67', sources: [{ path: 'ep67/research/法說會.PPTX', sha256: sha(deck) }, { path: 'ep67/research/old.ppt', sha256: 'a'.repeat(64) }] })
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  assert.ok(!p.files.some(f => /\.pptx?$/iu.test(f.path)))
+  assert.deepEqual(p.reference_notes.filter(n => n.reason.startsWith('NOT_TRANSPORTED')).map(n => n.path).sort(), ['ep67/research/old.ppt', 'ep67/research/法說會.PPTX'])
+})
+test('JP-41 fixed-name authority files are found as their one .JSON variant when the lower-case original is absent, still strictly parsed', () => {
+  const rename = (s, from, to) => { const row = s.files.find(f => f.path === from); assert.ok(row, from); row.path = to }
+  const s = fixture('wed')
+  rename(s, 'ep67/deliverables.json', 'ep67/deliverables.JSON')
+  rename(s, 'ep67/weekly-scorecard-delivery.json', 'ep67/weekly-scorecard-delivery.JSON')
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  const paths = p.files.map(f => f.path)
+  for (const name of ['ep67/deliverables.JSON', 'ep67/weekly-scorecard-delivery.JSON']) assert.ok(paths.includes(name), name)
+  assert.ok(!p.gaps.some(g => /deliverables|window\.end/u.test(g)), JSON.stringify(p.gaps))
+  // Strict JSON is unchanged: a broken variant throws, never falls back.
+  s.files.find(f => f.path === 'ep67/weekly-scorecard-delivery.JSON').base64 = Buffer.from('{').toString('base64')
+  const row = s.files.find(f => f.path === 'ep67/weekly-scorecard-delivery.JSON')
+  row.bytes = 1; row.sha256 = crypto.createHash('sha256').update('{').digest('hex')
+  assert.throws(() => planCardMaterials({ snapshot: s }), SyntaxError)
+})

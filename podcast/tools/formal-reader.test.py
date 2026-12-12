@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import copy, importlib.util, io, json, hashlib, base64, os, subprocess, tempfile, unittest
+import copy, importlib.util, io, json, hashlib, base64, os, re, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -508,5 +508,342 @@ class MacFormalRootTest(unittest.TestCase):
         with patch.object(m.platform, 'system', lambda: 'Linux'):
             with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_ONLY$'):
                 m.source_context(True)
+
+class UpperCaseExtensionTest(unittest.TestCase):
+    """JP-41: an extension compares lower-cased; .ppt/.pptx pass the path checks, then are not transported.
+
+    Runs the real Mac branch (source_context, open_original, list_directory) on the MacFormalRootTest
+    fixture volume, then the real packet builder, receipt plan and card destination check on its output.
+    Nothing reads the formal root, Google or Telegram."""
+    HOST, VOLUME = MacFormalRootTest.HOST, MacFormalRootTest.VOLUME
+    tree, context = MacFormalRootTest.tree, MacFormalRootTest.context
+    EP, AIR = 'ep81', '2026-12-16'
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.volume, self.clone, self.root = self.tree(self.base)
+        self.outside = self.base / 'outside'; self.outside.mkdir()
+
+    def put(self, relative, raw):
+        path = self.root / relative; path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw if isinstance(raw, bytes) else json.dumps(raw, ensure_ascii=False).encode())
+        data = path.read_bytes()
+        return {'role': 'input_' + str(len(relative)), 'path': relative, 'bytes': len(data), 'sha256': sha(data)}
+
+    def wednesday(self, inputs=()):
+        self.put('episode-registry.json', {'active_episode': self.EP, 'episodes': {
+            'ep79': {'episode': 79, 'air_date': '2026-12-09', 'slot_type': 'wed', 'status': 'published'},
+            self.EP: {'episode': 81, 'air_date': self.AIR, 'slot_type': 'wed', 'status': 'in_production'}}})
+        self.put(f'{self.EP}/cowork/brief.research.json', {'episode': self.EP, 'air_date': self.AIR, 'slot_type': 'wed',
+                                                           'phase': 'research', 'required_inputs': list(inputs)})
+        return {'episode': self.EP, 'air_date': self.AIR, 'slot': 'wed'}
+
+    def collect(self, request):
+        return self.context(self.volume, self.clone, self.root, call=lambda: m.collect(request, mac_local=True))
+
+    def mixed_tree(self):
+        """Real-looking names with .PDF .PPTX .ppt .Png .JSON .MD .CSV mixed in."""
+        inputs = [self.put(f'{self.EP}/research/2026Q3 台積電法說會.PDF', b'%PDF-1.7 fixture'),
+                  self.put(f'{self.EP}/research/法說會 Deck.PPTX', b'PK\x03\x04 deck'),
+                  self.put(f'{self.EP}/research/old-deck.ppt', b'\xd0\xcf\x11\xe0 deck'),
+                  self.put(f'{self.EP}/research/產業筆記.MD', b'# notes'),
+                  self.put(f'{self.EP}/research/持股明細.CSV', b'code\n2330\n'),
+                  self.put(f'{self.EP}/research/法人買賣超.JSON', {'rows': []})]
+        self.put(f'{self.EP}/weekly-scorecard-delivery.json', {'episode': self.EP, 'window': {'end': self.AIR}})
+        self.put(f'{self.EP}/weekly-scorecard-{self.AIR}-data.CSV', b'code,day\n2330,2026-12-16(Wed)\n')
+        self.put(f'{self.EP}/sector-board.json', {'episode': self.EP, 'window': {'as_of': self.AIR}})
+        self.put(f'{self.EP}/event-法說會.JSON', {'events': []})
+        self.put(f'{self.EP}/calendar-week.MD', b'# week')
+        self.put(f'{self.EP}/deliverables.json', {'episode': 81, 'artifacts': {'weekly_scorecard': {'images': ['每週對帳單/EP81-cover.Png']}}})
+        self.put(f'{self.EP}/每週對帳單/EP81-cover.Png', b'\x89PNG fixture')
+        # The predecessor's template series, upper-case extensions included, goes to the card materials.
+        self.put('ep79/deliverables.json', {'episode': 79, 'artifacts': {'weekly_scorecard': {
+            'html': '每週對帳單/EP79-scorecard.HTML', 'images': ['每週對帳單/EP79-scorecard.Png']}}})
+        self.put('ep79/每週對帳單/EP79-scorecard.HTML', b'<html>prior</html>')
+        self.put('ep79/每週對帳單/EP79-scorecard.Png', b'\x89PNG prior')
+        return inputs
+
+    def test_mixed_upper_case_extensions_are_collected_and_presentations_are_not_transported(self):
+        self.collect_mixed()
+
+    def collect_mixed(self):
+        inputs = self.mixed_tree()
+        snapshot = self.collect(self.wednesday(inputs))
+        paths = [row['path'] for row in snapshot['files']]
+        for ref in inputs[:1] + inputs[3:]:
+            self.assertIn(ref['path'], paths)
+        for name in ('event-法說會.JSON', 'calendar-week.MD', f'weekly-scorecard-{self.AIR}-data.CSV', '每週對帳單/EP81-cover.Png'):
+            self.assertEqual(paths.count(f'{self.EP}/{name}'), 1, name)
+        self.assertIn(f'{self.EP}/weekly-scorecard-{self.AIR}-data.CSV', snapshot['card_plan_paths'])
+        self.assertEqual(snapshot['not_transported'], sorted([inputs[1]['path'], inputs[2]['path']]))
+        self.assertFalse([p for p in paths if p.lower().endswith(('.ppt', '.pptx'))])
+        self.assertFalse([g for g in snapshot['gaps'] + snapshot['card_gaps'] if 'escape' in g.lower() or 'research/' in g])
+        # The batch reader (Mac branch) takes .PDF/.Png rows and still refuses a presentation row.
+        anchors = [{k: row[k] for k in ('path', 'bytes', 'sha256')} for row in snapshot['files'][:2]]
+        rows = [{**{k: row[k] for k in ('path', 'bytes', 'sha256')}, 'offset': 0, 'length': row['bytes']}
+                for row in snapshot['files'] if row['path'] in (inputs[0]['path'], f'{self.EP}/每週對帳單/EP81-cover.Png')]
+        batch = self.context(self.volume, self.clone, self.root, call=lambda: m.read_source_batch({'anchors': anchors, 'rows': rows}, mac_local=True))
+        self.assertEqual(sorted(batch['verified']), sorted(r['path'] for r in rows))
+        deck = {**{k: inputs[1][k] for k in ('path', 'bytes', 'sha256')}, 'offset': 0, 'length': inputs[1]['bytes']}
+        with self.assertRaisesRegex(ValueError, '^SOURCE_PATH_ESCAPE$'):
+            self.context(self.volume, self.clone, self.root, call=lambda: m.read_source_batch({'anchors': anchors, 'rows': [deck]}, mac_local=True))
+        return snapshot, inputs
+
+    def test_packet_receipt_and_card_check_agree_on_not_transported(self):
+        """prepare-drive-session (manifest), drive-batch-plan/receipt and drive-cycle on one collected fixture."""
+        snapshot, inputs = self.collect_mixed()
+        # A snapshot that still carries presentation bytes (an older or forged one) never turns them into upload rows.
+        deck_raw = (self.root / inputs[1]['path']).read_bytes()
+        snapshot['files'].append({'path': inputs[1]['path'], 'bytes': len(deck_raw), 'sha256': sha(deck_raw),
+                                  'base64': base64.b64encode(deck_raw).decode(),
+                                  'readback': {'host': m.MAC_LOCAL, 'path': str(self.root / inputs[1]['path']), 'sha256': sha(deck_raw)}})
+        work = self.base / 'work'; work.mkdir()
+        (work / 'snapshot.json').write_text(json.dumps(snapshot, ensure_ascii=False))
+        script = ("import fs from 'node:fs';const [mod,snap,out,root]=process.argv.slice(1);const {buildSession}=await import(mod);"
+                  "const r=buildSession({snapshot:JSON.parse(fs.readFileSync(snap,'utf8')),out,dataAsOf:'2026-12-16',macLocal:true,formalRoot:root,dryrun:true});"
+                  "console.log(JSON.stringify({manifest:r.manifest}))")
+        result = subprocess.run(['node', '--input-type=module', '-e', script, (Path(__file__).parent / 'prepare-drive-session.mjs').as_uri(),
+                                 str(work / 'snapshot.json'), str(work / 'session'), str(self.root)], capture_output=True, text=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stderr[-1500:])
+        manifest = json.loads(Path(json.loads(result.stdout.strip().splitlines()[-1])['manifest']).read_text())
+        sources = {row['source']: row['mime_type'] for row in manifest['files']}
+        self.assertEqual(manifest['not_transported'], [inputs[1]['path'], inputs[2]['path']])
+        self.assertFalse([s for s in sources if s.lower().endswith(('.ppt', '.pptx'))])
+        self.assertEqual(sources[inputs[0]['path']], 'application/pdf')
+        self.assertEqual(sources[inputs[3]['path']], 'text/markdown')
+        self.assertEqual(sources[inputs[4]['path']], 'text/csv')
+        self.assertEqual(sources[inputs[5]['path']], 'application/json')
+        self.assertEqual(sources[f'{self.EP}/weekly-scorecard-{self.AIR}-data.CSV'], 'text/csv')
+        self.assertNotIn(f'{self.EP}/weekly-scorecard-{self.AIR}-data.json|csv: missing', manifest['gaps'])
+        start = next(Path(r['local_path']) for r in manifest['files'] if r['file_name'].startswith('START-HERE')).read_text()
+        self.assertIn('未傳原件（簡報，C-P4-01）', start)
+        # Card destinations: the .Png keeps its name and gets image/png; no presentation in the card plan.
+        spec = importlib.util.spec_from_file_location('drive_cycle_jp41', Path(__file__).parent / 'drive-cycle.py')
+        cycle = importlib.util.module_from_spec(spec); spec.loader.exec_module(cycle)
+        cards = {row['source']: row for row in cycle.card_material_rows(manifest)[0]}
+        self.assertEqual(cards['ep79/每週對帳單/EP79-scorecard.Png']['mime_type'], 'image/png')
+        self.assertEqual(cards['ep79/每週對帳單/EP79-scorecard.Png']['file_name'], 'EP79-scorecard.Png')
+        self.assertEqual(cards['ep79/每週對帳單/EP79-scorecard.HTML']['mime_type'], 'text/html')
+        self.assertEqual(cards[f'{self.EP}/weekly-scorecard-{self.AIR}-data.CSV']['mime_type'], 'text/csv')
+        self.assertFalse([s for s in cards if s.lower().endswith(('.ppt', '.pptx'))])
+        # Receipt: the same brief through drive-batch-plan, then the arrival match. Presentations are
+        # NOT_TRANSPORTED, never MISSING, and do not hold the batch open.
+        receipt_spec = importlib.util.spec_from_file_location('drive_batch_receipt_jp41', Path(__file__).parent / 'drive-batch-receipt.py')
+        receipt = importlib.util.module_from_spec(receipt_spec); receipt_spec.loader.exec_module(receipt)
+        brief = json.loads((Path(__file__).parent.parent / 'ep60/cowork/brief.research.json').read_text())
+        brief['required_inputs'] = [dict(brief['required_inputs'][0], role=f'input_{n}', **{k: ref[k] for k in ('path', 'bytes', 'sha256')})
+                                    for n, ref in enumerate(inputs)]
+        brief_text = json.dumps(brief, ensure_ascii=False).replace('ep81/', 'ep60/')
+        brief = json.loads(brief_text)
+        plan = receipt.contract({'mode': 'plan', 'brief': brief_text, 'brief_sha256': 'd' * 64, 'schema_root': str(Path(__file__).parent.parent)})
+        self.assertTrue(plan['valid'], plan.get('errors'))
+        self.assertEqual([item['route'] for item in plan['items']], ['inbox', 'boundary', 'boundary', 'inbox', 'inbox', 'inbox'])
+        self.assertEqual(plan['transportable'], 4)
+        items = [{'role': ref['role'], 'path': ref['path'], 'bytes': ref['bytes'], 'sha256': ref['sha256'],
+                  'route': item['route'], 'inbox_name': item['inbox_name']} for ref, item in zip(brief['required_inputs'], plan['items'])]
+        inbox = [{'id': f'id{n}', 'name': item['inbox_name'], 'bytes': ref['bytes'], 'sha256': ref['sha256']}
+                 for n, (ref, item) in enumerate(zip(brief['required_inputs'], plan['items'])) if item['route'] == 'inbox']
+        rows = receipt.match('ep60', 'wed', items, inbox, [], None)
+        self.assertEqual([row['status'] for row in rows], ['VERIFIED', 'NOT_TRANSPORTED', 'NOT_TRANSPORTED', 'VERIFIED', 'VERIFIED', 'VERIFIED'])
+        # The packet side applies the very same rule to the very same paths.
+        node = ('import { routedOutsidePacket } from %s; console.log(JSON.stringify(JSON.parse(process.argv[1])'
+                '.map(p => routedOutsidePacket(p, "ep60", "wed"))))') % json.dumps((Path(__file__).parent / 'prepare-drive-session.mjs').as_uri())
+        packet_side = json.loads(subprocess.run(['node', '--input-type=module', '-e', node, json.dumps([r['path'] for r in items])],
+                                                capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(packet_side, [item['route'] == 'boundary' for item in plan['items']])
+
+    def test_presentation_still_passes_the_original_path_checks_first(self):
+        for bad in (f'{self.EP}/research/deck\x01.pptx', f'{self.EP}/.hidden/deck.PPTX', f'{self.EP}/research/../deck.ppt',
+                    '/abs/deck.pptx', f'{self.EP}\\deck.pptx', f'{self.EP}//deck.PPT'):
+            with self.subTest(bad):
+                request = self.wednesday([{'path': bad, 'bytes': 3, 'sha256': 'a' * 64}])
+                with self.assertRaisesRegex(ValueError, '^SOURCE_PATH_ESCAPE$'):
+                    self.collect(request)
+
+    def test_symlinked_presentation_or_parent_is_refused_not_listed(self):
+        (self.outside / 'deck.PPTX').write_bytes(b'PK outside')
+        (self.root / self.EP / 'research').mkdir(parents=True)
+        (self.root / self.EP / 'research/deck.PPTX').symlink_to(self.outside / 'deck.PPTX')
+        (self.root / self.EP / 'linked').symlink_to(self.outside)
+        for relative in (f'{self.EP}/research/deck.PPTX', f'{self.EP}/linked/deck.PPTX'):
+            with self.subTest(relative):
+                request = self.wednesday([{'path': relative, 'bytes': 10, 'sha256': 'a' * 64}])
+                with self.assertRaisesRegex(ValueError, '^SOURCE_REQUIRED_SYMLINK: ' + re.escape(relative) + '$'):
+                    self.collect(request)
+
+    def test_directory_listing_uses_the_verified_descriptor_never_a_path(self):
+        source = (Path(__file__).parent / 'lib/drive-session/formal-reader.py').read_text()
+        self.assertEqual(re.findall(r'os\.listdir\(([^)]*)\)', source), ['directory'])
+        self.assertEqual(source.count('.glob('), 1)  # the one existing supplement glob, no new one
+        (self.root / self.EP).mkdir()
+        (self.root / self.EP / 'swapped').symlink_to(self.outside)
+        (self.outside / f'weekly-scorecard-{self.AIR}-data.CSV').write_bytes(b'outside')
+        def listing(relative, mac_local):
+            def call():
+                m.source_context(True)  # the Mac walk only runs below a verified root
+                return m.list_directory(self.root, relative, mac_local)
+            return self.context(self.volume, self.clone, self.root, call=call)
+        self.assertIn('swapped', listing(self.EP, True))
+        for mac_local in (True, False):
+            with self.subTest(mac_local=mac_local), self.assertRaises(OSError):
+                listing(f'{self.EP}/swapped', mac_local)
+        # The card lookup asks the descriptor walk for the episode folder, on the Mac branch.
+        calls = []
+        real = m.list_directory
+        def recorded(root, relative, mac_local):
+            calls.append((relative, mac_local)); return real(root, relative, mac_local)
+        self.put(f'{self.EP}/weekly-scorecard-delivery.json', {'episode': self.EP, 'window': {'end': self.AIR}})
+        with patch.object(m, 'list_directory', recorded):
+            snapshot = self.collect(self.wednesday())
+        self.assertIn((self.EP, True), calls)
+        self.assertFalse([row for row in snapshot['files'] if 'outside' in base64.b64decode(row['base64']).decode('latin1')])
+
+    def require_case_sensitive(self):
+        probe = self.base / 'case-probe'; probe.write_bytes(b'')
+        if (self.base / 'CASE-PROBE').exists():
+            self.skipTest('case-insensitive TMPDIR; run on a case-sensitive volume (the formal SSD is one) or CI Linux')
+
+    def test_presentation_is_required_and_checked_on_the_descriptor_before_it_is_listed(self):
+        """Review R1: a brief presentation is listed not transported only after every check, the
+        descriptor walk included; missing, dangling-linked or non-regular ones stop the run."""
+        (self.root / self.EP / 'research').mkdir(parents=True)
+        (self.root / self.EP / 'dangling').symlink_to(self.base / 'nowhere')
+        (self.root / self.EP / 'research/folder.pptx').mkdir()
+        os.mkfifo(self.root / self.EP / 'research/pipe.PPTX')
+        for relative, code in ((f'{self.EP}/research/absent.PPTX', 'SOURCE_REQUIRED_MISSING'),
+                               (f'{self.EP}/dangling/deck.PPTX', 'SOURCE_REQUIRED_SYMLINK'),
+                               (f'{self.EP}/research/folder.pptx', 'SOURCE_REQUIRED_MISSING'),
+                               (f'{self.EP}/research/pipe.PPTX', 'SOURCE_REQUIRED_MISSING')):
+            with self.subTest(relative):
+                with self.assertRaisesRegex(ValueError, '^' + code + ': ' + re.escape(relative) + '$'):
+                    self.collect(self.wednesday([{'path': relative, 'bytes': 3, 'sha256': 'a' * 64}]))
+        # The descriptor walk itself: a regular file passes, anything else is refused without opening it.
+        self.put(f'{self.EP}/research/deck.PPTX', b'PK deck')
+        def check(relative):
+            def call():
+                m.source_context(True)
+                return m.verify_unopened_original(self.root, relative, True)
+            return self.context(self.volume, self.clone, self.root, call=call)
+        self.assertIsNone(check(f'{self.EP}/research/deck.PPTX'))
+        with self.assertRaisesRegex(ValueError, '^SOURCE_NOT_REGULAR: '):
+            check(f'{self.EP}/research/pipe.PPTX')
+        (self.root / self.EP / 'research/link.pptx').symlink_to(self.root / self.EP / 'research/deck.PPTX')
+        with self.assertRaisesRegex(ValueError, '^SOURCE_NOT_REGULAR: '):
+            check(f'{self.EP}/research/link.pptx')
+        with self.assertRaises(OSError):
+            check(f'{self.EP}/dangling/deck.PPTX')
+
+    def test_supplement_variants_come_only_from_the_descriptor_listing(self):
+        """Review R1: the existing glob is unchanged; a linked folder is never listed for variants."""
+        source = (Path(__file__).parent / 'lib/drive-session/formal-reader.py').read_text()
+        self.assertIn("for path in sorted((root / episode).glob(pattern))", source)
+        self.assertNotIn('[{c.lower()}{c.upper()}]', source)
+        (self.outside / 'brief.writing.JSON').write_bytes(b'{}')
+        (self.outside / 'shared-research.json').write_bytes(b'{}')
+        (self.root / self.EP).mkdir()
+        (self.root / self.EP / 'cowork').symlink_to(self.outside)
+        listed = []
+        real = m.list_directory
+        def recorded(root, relative, mac_local):
+            listed.append(relative); return real(root, relative, mac_local)
+        with patch.object(m, 'list_directory', recorded):
+            # The brief itself lives under cowork/: keep it out of the linked folder for this case.
+            request = {'episode': self.EP, 'air_date': self.AIR, 'slot': 'wed'}
+            self.put('episode-registry.json', {'active_episode': self.EP, 'episodes': {
+                self.EP: {'episode': 81, 'air_date': self.AIR, 'slot_type': 'wed', 'status': 'in_production'}}})
+            snapshot = self.collect(request)
+        paths = [row['path'] for row in snapshot['files']]
+        self.assertFalse([p for p in paths if p.startswith(f'{self.EP}/cowork/')])
+        self.assertIn(f'{self.EP}/cowork', listed)  # asked, and the no-follow walk refused it
+        # The lower-case file behind the link keeps its old outcome: found by the old glob, refused as a symlink.
+        self.assertIn(f'{self.EP}/cowork/shared-research.json:symlink', snapshot['gaps'])
+
+    def test_friday_sector_board_exclusion_and_pinned_route_inputs_ignore_extension_case(self):
+        """Review R1: .JSON can neither slip the Friday sector-board exclusion nor skip a route pin."""
+        board = self.put('ep82/sector-board.JSON', {'episode': 'ep82'})
+        route = self.put('ep82/friday-release-route.JSON', {'route': 'app-owner-ruled'})
+        self.put('episode-registry.json', {'active_episode': 'ep82', 'episodes': {
+            'ep80': {'episode': 80, 'air_date': '2026-12-11', 'slot_type': 'fri', 'status': 'published'},
+            'ep82': {'episode': 82, 'air_date': '2026-12-18', 'slot_type': 'fri', 'status': 'in_production'}}})
+        self.put('ep82/cowork/brief.research.json', {'episode': 'ep82', 'required_inputs': [board]})
+        request = {'episode': 'ep82', 'air_date': '2026-12-18', 'slot': 'fri'}
+        snapshot = self.collect(request)
+        self.assertNotIn('ep82/sector-board.JSON', [row['path'] for row in snapshot['files']])
+        self.put('ep82/cowork/brief.writing.json', {'inputs': [{'path': route['path'], 'sha256': 'f' * 64}]})
+        with self.assertRaisesRegex(ValueError, '^SOURCE_REFERENCE_BINDING_MISMATCH: ep82/friday-release-route.JSON$'):
+            self.collect(request)
+        self.put('ep82/cowork/brief.writing.json', {'inputs': [route]})
+        self.assertIn(route['path'], [row['path'] for row in self.collect(request)['files']])
+
+    def test_an_exact_reference_cannot_bypass_the_lower_case_authority(self):
+        """Review R1: a brief naming a .JSON variant while the .json original exists, or one of two
+        variants, stops instead of shipping both or picking one."""
+        self.require_case_sensitive()
+        lower = self.put(f'{self.EP}/event-a.json', b'{"lower": 1}')
+        upper = self.put(f'{self.EP}/event-a.JSON', b'{"upper": 1}')
+        with self.assertRaisesRegex(ValueError, '^SOURCE_EXTENSION_CASE_AMBIGUOUS: ep81/event-a.JSON$'):
+            self.collect(self.wednesday([upper]))
+        self.assertEqual([row['path'] for row in self.collect(self.wednesday([lower]))['files'] if 'event-a' in row['path']],
+                         [lower['path']])
+        (self.root / lower['path']).unlink()
+        other = self.put(f'{self.EP}/event-a.Json', b'{"other": 1}')
+        for ref in (upper, other):
+            with self.subTest(ref['path']), self.assertRaisesRegex(ValueError, '^SOURCE_EXTENSION_CASE_AMBIGUOUS: '):
+                self.collect(self.wednesday([ref]))
+        (self.root / other['path']).unlink()
+        self.assertIn(upper['path'], [row['path'] for row in self.collect(self.wednesday([upper]))['files']])
+
+    def test_fixed_card_names_find_their_one_variant_and_two_variants_stay_a_gap(self):
+        """Review R1: deliverables / scorecard delivery as .JSON alone are found and followed."""
+        self.require_case_sensitive()  # the formal SSD volume is case-sensitive APFS
+        self.put(f'{self.EP}/weekly-scorecard-delivery.JSON', {'episode': self.EP, 'window': {'end': self.AIR}})
+        self.put(f'{self.EP}/weekly-scorecard-{self.AIR}-data.csv', b'code\n2330\n')
+        self.put(f'{self.EP}/deliverables.JSON', {'episode': 81, 'artifacts': {'weekly_scorecard': {'images': ['每週對帳單/EP81-cover.png']}}})
+        self.put(f'{self.EP}/每週對帳單/EP81-cover.png', b'\x89PNG fixture')
+        snapshot = self.collect(self.wednesday())
+        for name in ('deliverables.JSON', 'weekly-scorecard-delivery.JSON', f'weekly-scorecard-{self.AIR}-data.csv', '每週對帳單/EP81-cover.png'):
+            self.assertIn(f'{self.EP}/{name}', snapshot['card_plan_paths'], name)
+        self.assertFalse([g for g in snapshot['card_gaps'] if g.startswith(self.EP + '/') and ('deliverables' in g or 'weekly-scorecard-delivery' in g)], snapshot['card_gaps'])
+        self.put(f'{self.EP}/deliverables.Json', {'episode': 81, 'artifacts': {}})
+        snapshot = self.collect(self.wednesday())
+        self.assertIn(f'{self.EP}/deliverables.json:extension_case_ambiguous', snapshot['card_gaps'])
+        # Neither variant is taken; the lower-case name stays planned and is reported missing, as before.
+        self.assertFalse([row['path'] for row in snapshot['files'] if row['path'].lower() == f'{self.EP}/deliverables.json'])
+        self.assertIn(f'{self.EP}/deliverables.json:missing', snapshot['card_gaps'])
+
+    def test_lower_case_original_is_the_authority_and_two_variants_alone_stop(self):
+        self.require_case_sensitive()
+        stem = f'{self.EP}/weekly-scorecard-{self.AIR}-data'
+        self.put(f'{self.EP}/weekly-scorecard-delivery.json', {'episode': self.EP, 'window': {'end': self.AIR}})
+        self.put(stem + '.json', b'{"lower": true}')
+        self.put(stem + '.JSON', b'{"upper": true}')
+        self.put(f'{self.EP}/event-a.json', b'{}'); self.put(f'{self.EP}/event-a.Json', b'{}')
+        self.put(f'{self.EP}/event-b.JSON', b'{}'); self.put(f'{self.EP}/event-b.Json', b'{}')
+        snapshot = self.collect(self.wednesday())
+        paths = [row['path'] for row in snapshot['files']]
+        self.assertIn(stem + '.json', paths); self.assertNotIn(stem + '.JSON', paths)
+        self.assertIn(stem + '.json', snapshot['card_plan_paths']); self.assertNotIn(stem + '.JSON', snapshot['card_plan_paths'])
+        self.assertIn(f'{self.EP}/event-a.json', paths); self.assertNotIn(f'{self.EP}/event-a.Json', paths)
+        self.assertFalse([p for p in paths if p.startswith(f'{self.EP}/event-b.')])
+        self.assertIn(f'{self.EP}/event-b.json:extension_case_ambiguous', snapshot['gaps'])
+        # Card lookup: two variants with no lower-case original are a gap, neither is taken.
+        (self.root / (stem + '.json')).unlink(); self.put(stem + '.Json', b'{}')
+        snapshot = self.collect(self.wednesday())
+        self.assertIn(stem + '.json:extension_case_ambiguous', snapshot['card_gaps'])
+        self.assertFalse([p for p in snapshot['card_plan_paths'] if p.startswith(stem + '.') and p.lower().endswith('.json')])
+
+    def test_supplement_patterns_keep_their_name_limits(self):
+        self.require_case_sensitive()  # the formal SSD volume is case-sensitive APFS
+        for relative in ('EVENT-a.json', 'Calendar-y.md', 'calendar-x.MD', 'event-c.JSON', 'research.MD', 'Editorial-thesis.md',
+                         f'weekly-scorecard-{self.AIR}-data.Md', 'holdings-source.MD', 'eventx.json', 'cowork/STAGED/research-pack.md'):
+            self.put(f'{self.EP}/{relative}', b'{}')
+        paths = {row['path'] for row in self.collect(self.wednesday())['files']}
+        for taken in ('calendar-x.MD', 'event-c.JSON', 'research.MD', 'holdings-source.MD'):
+            self.assertIn(f'{self.EP}/{taken}', paths)
+        for left in ('EVENT-a.json', 'Calendar-y.md', 'Editorial-thesis.md', f'weekly-scorecard-{self.AIR}-data.Md', 'eventx.json',
+                     'cowork/STAGED/research-pack.md'):
+            self.assertNotIn(f'{self.EP}/{left}', paths)
+
 
 if __name__ == '__main__': unittest.main()

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
-import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID } from './prepare-drive-session.mjs'
+import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID, routedOutsidePacket } from './prepare-drive-session.mjs'
 const packet = { episode: 'ep68', air_date: '2026-10-30', slot: 'fri', data_as_of: '2026-10-30', phase: 'writing', feed_number: 1 }
 function snapshot() {
   const entry = { episode: 68, air_date: packet.air_date, slot_type: 'fri', status: 'in_production' }
@@ -550,4 +550,108 @@ test('JP54 EP73 first screen names research and card omissions before fixed unit
   } })
   s.files = s.files.filter(row => row.path === 'episode-registry.json')
   assert.equal(run(s, { dataAsOf: date, deadlineReached: true }).status, 'STOPPED')
+})
+
+// JP-41: an extension compares lower-cased; presentation brief inputs (C-P4-01) never become upload rows.
+function addRaw(s, relative, raw) {
+  raw = Buffer.from(raw)
+  s.files = s.files.filter(row => row.path !== relative)
+  s.files.push({ path: relative, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+  return { path: relative, bytes: raw.length, sha256: sha(raw) }
+}
+test('JP-41 upper-case research originals ship under their own names with lower-case MIME; .CSV scorecard is not missing', () => {
+  const s = snapshot()
+  s.files = s.files.filter(row => row.path !== 'ep68/weekly-scorecard-2026-10-30-data.csv')
+  addRaw(s, 'ep68/weekly-scorecard-2026-10-30-data.CSV', 'code,day\n2330,2026-10-30(Fri)\n')
+  const refs = [addRaw(s, 'ep68/research/2026Q3 法說會.PDF', '%PDF-1.7'), addRaw(s, 'ep68/research/筆記.MD', '# n'),
+    addRaw(s, 'ep68/research/明細.CSV', 'a\n'), addRaw(s, 'ep68/research/買賣超.JSON', '{}')]
+  setBrief(s, { ...readBrief(s), required_inputs: [...readBrief(s).required_inputs, ...refs.map((ref, n) => ({ role: 'r' + n, ...ref }))] })
+  run(s, { inspect(result) {
+    assert.equal(result.status, 'READY', JSON.stringify(result.gaps))
+    assert.ok(!result.gaps.some(gap => gap.includes('json|csv: missing')))
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    const mime = Object.fromEntries(manifest.files.map(row => [row.source, [row.mime_type, row.file_name]]))
+    assert.equal(mime['ep68/research/2026Q3 法說會.PDF'][0], 'application/pdf')
+    assert.match(mime['ep68/research/2026Q3 法說會.PDF'][1], /\.PDF$/u)
+    assert.equal(mime['ep68/research/筆記.MD'][0], 'text/markdown')
+    assert.equal(mime['ep68/research/明細.CSV'][0], 'text/csv')
+    assert.equal(mime['ep68/research/買賣超.JSON'][0], 'application/json')
+    assert.equal(mime['ep68/weekly-scorecard-2026-10-30-data.CSV'][0], 'text/csv')
+  } })
+})
+test('JP-41 presentation brief inputs are listed not transported and never become upload rows, even when the snapshot carries their bytes', () => {
+  const baseline = run(snapshot())
+  const s = snapshot()
+  const deck = addRaw(s, 'ep68/research/法說會 Deck.PPTX', 'PK deck')
+  const old = { path: 'ep68/research/old.ppt', bytes: 3, sha256: 'c'.repeat(64) }
+  setBrief(s, { ...readBrief(s), required_inputs: [...readBrief(s).required_inputs, { role: 'deck', ...deck }, { role: 'old', ...old }] })
+  s.not_transported = [deck.path, old.path]  // the reader checked both and left them unread
+  run(s, { inspect(result) {
+    assert.equal(result.status, baseline.status)
+    assert.equal(result.bound_input_count, baseline.bound_input_count)
+    assert.deepEqual(result.not_transported, [deck.path, old.path])
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    assert.deepEqual(manifest.not_transported, [deck.path, old.path])
+    assert.ok(!manifest.files.some(row => /\.pptx?$/iu.test(row.source) || /\.pptx?$/iu.test(row.file_name)), JSON.stringify(manifest.files.map(r => r.source)))
+    const material = JSON.parse(fs.readFileSync(manifest.card_materials.local_path))
+    assert.ok(!material.files.some(row => /\.pptx?$/iu.test(row.source)))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.match(note, /未傳原件（簡報，C-P4-01）\n- ep68\/research\/法說會 Deck\.PPTX\n- ep68\/research\/old\.ppt/u)
+  } })
+})
+test('JP-41 unselected previous .MD/.TXT scripts are dropped like .md/.txt; the selected .MD transcript ships', () => {
+  const s = snapshot()
+  s.registry_entry.previous_published_episode = 'ep67'
+  const registry = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+  registry.episodes.ep68.previous_published_episode = 'ep67'
+  registry.episodes.ep67 = { air_date: '2026-10-28', slot_type: 'wed', status: 'published', previous_published_episode: 'ep66' }
+  s.files.shift()
+  s.files.unshift({ path: 'episode-registry.json', bytes: Buffer.byteLength(JSON.stringify(registry)), sha256: sha(JSON.stringify(registry)), base64: Buffer.from(JSON.stringify(registry)).toString('base64') })
+  const actual = addRaw(s, 'ep67/actual-transcript.MD', 'actual transcript')
+  const selection = addRaw(s, 'ep67/transcript-selection.g1.json', JSON.stringify({ episode: 'ep67', review_status: 'human_reviewed', selected: actual }))
+  addRaw(s, 'ep67/transcript-authority.json', JSON.stringify({ episode: 'ep67', generation: 1, selection: { path: selection.path, sha256: selection.sha256 } }))
+  for (const name of ['draft.MD', 'broadcast-script.TXT', 'transcript.Md', 'published-transcript.txt']) addRaw(s, 'ep67/' + name, 'old unselected ' + name)
+  addRaw(s, 'ep67/Draft.md', 'not a script name: the name itself is never case-folded')
+  run(s, { inspect(result) {
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    const sources = manifest.files.map(row => row.source)
+    assert.ok(sources.includes('ep67/actual-transcript.MD'))
+    assert.equal(manifest.files.find(row => row.source === 'ep67/actual-transcript.MD').mime_type, 'text/markdown')
+    for (const name of ['draft.MD', 'broadcast-script.TXT', 'transcript.Md', 'published-transcript.txt']) assert.ok(!sources.includes('ep67/' + name), name)
+    assert.ok(sources.includes('ep67/Draft.md'))
+  } })
+})
+test('JP-41 a presentation the reader did not verify is a missing original, never NOT_TRANSPORTED', () => {
+  const s = snapshot()
+  const deck = { path: 'ep68/research/deck.PPTX', bytes: 3, sha256: 'b'.repeat(64) }
+  setBrief(s, { ...readBrief(s), required_inputs: [...readBrief(s).required_inputs, { role: 'deck', ...deck }] })
+  for (const listed of [undefined, [], ['ep68/research/other.pptx']]) {
+    s.not_transported = listed
+    const result = run(s)
+    assert.equal(result.status, 'NOT_READY')
+    assert.deepEqual(result.not_transported, [])
+    assert.ok(result.core_gaps.includes('ep68/research/deck.PPTX: presentation original not verified by the formal reader'), JSON.stringify(result.core_gaps))
+  }
+})
+test('JP-41 Friday sector-board is routed outside the packet whatever the case of its extension', () => {
+  for (const name of ['ep68/sector-board.json', 'ep68/sector-board.JSON', 'ep68/sector-board.Json']) assert.equal(routedOutsidePacket(name, 'ep68', 'fri'), true, name)
+  assert.equal(routedOutsidePacket('ep68/sector-board.JSON', 'ep68', 'wed'), false)
+  assert.equal(routedOutsidePacket('ep68/Sector-board.json', 'ep68', 'fri'), false)  // the name is never case-folded
+})
+test('JP-41 a snapshot holding two extension-case variants of one original is refused', () => {
+  for (const pair of [['ep68/event-a.json', 'ep68/event-a.JSON'], ['ep68/event-b.JSON', 'ep68/event-b.Json']]) {
+    const s = snapshot()
+    for (const relative of pair) addRaw(s, relative, '{}')
+    assert.throws(() => run(s), /RAW_SOURCE_EXTENSION_CASE_AMBIGUOUS/u)
+  }
+})
+test('JP-41 the scorecard delivery found as its one .JSON variant is read, not reported missing', () => {
+  const s = snapshot()
+  const row = s.files.find(f => f.path === 'ep68/weekly-scorecard-delivery.json')
+  assert.ok(row)
+  row.path = 'ep68/weekly-scorecard-delivery.JSON'
+  run(s, { inspect(result) {
+    assert.equal(result.status, 'READY', JSON.stringify(result.gaps))
+    assert.ok(!result.gaps.some(gap => gap.includes('weekly-scorecard-delivery')), JSON.stringify(result.gaps))
+  } })
 })
