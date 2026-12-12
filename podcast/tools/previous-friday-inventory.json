@@ -277,7 +277,8 @@
     "tools/run-postrecord-transcript.py": "只以 episode-registry.json 的本集 episode／status 篩選 published，套用 EP70 起點與明列 backfill，再驗本集 RSS；不查找上一個週五或任何前集。",
     "tools/run-postrecord-drive.py": "只讀本集 episode／status／air_date 與 RSS 集號，從 EP71 起逐集補缺並核對本集上架日期；不查找上一個週五或任何前集。",
     "tools/postrecord-drive.test.py": "離線測試只建立隔離 episode-registry.json 與本集日期反例，驗每日補缺及拒交；不作正式前集查找。",
-    "tools/friday-flow.test.py": "離線測試合成的 packet／snapshot／恢復 key、UTC 邊界與原件日期；不在產品執行路徑選前週五。"
+    "tools/friday-flow.test.py": "離線測試合成的 packet／snapshot／恢復 key、UTC 邊界與原件日期；不在產品執行路徑選前週五。",
+    "tools/jp39-feed-three-fixes.test.py": "離線測試合成的 episode-registry.json（本集與一個已發布前週五）與 STOP 結果 fixture；只驗通知路由、容量上限與 published-calls 必讀、副檔名大小寫，前週五由 formal-reader 既有規則決定，不自行選前集。"
   },
   "no_registry_fields": [
     "tools/amend-friday-copy.mjs",
