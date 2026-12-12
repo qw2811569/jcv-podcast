@@ -102,7 +102,7 @@ Mac 安裝／乾跑都要求乾淨的來源工作樹；plist 裡的 wrapper 和�
 
 若 `runs/` 已有紀錄，但 `state/` 遺失或沒有任何具名時段收據，wrapper 會報 `MAC_FEED_STATE_MISSING_AFTER_RUN`，不自動重傳；先讀回 Drive 核對、恢復正確 state，再由主控處理。不曾有 run 的初次切換正常放行。
 
-週三、週五 STOP 的 Telegram 告警（JP-39）讀設定的順序：先用 state 目錄自己的 `data/production-notify/telegram-channel.json`（安裝時加 `--telegram-channel-config /絕對路徑/telegram-channel.json` 建立的連結也算，指向本人已配置的 channel JSON，不是 env 憑證檔）；state 沒有時，才唯讀正式根的同名設定，而且要先過 reader 的宿主／卷／clone 目錄 pin，從卷到設定檔每一層都不能是 symlink、不能跨卷，否則記 `formal_config_untrusted:<代碼>`、`no_channel_config_untrusted`，不送。安裝器只建立新連結，不讀設定內容、不覆蓋既有設定；乾跑只檢查路徑，不建立連結。沒指定、且本機沒有 channel 設定檔時，安裝輸出會警告 `MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED`（表示改走正式根設定，那份也不合格時 STOP 只留本機紀錄）。
+週三、週五 STOP 的 Telegram 告警（JP-39）讀設定的順序：先用 state 目錄自己的 `data/production-notify/telegram-channel.json`（安裝時加 `--telegram-channel-config /絕對路徑/telegram-channel.json` 建立的連結也算，指向本人已配置的 channel JSON，不是 env 憑證檔）；state 沒有時，才唯讀正式根的同名設定，而且要先過 reader 的宿主／卷／clone 目錄 pin，再由 reader 的描述符守門開檔（每一層不跟 symlink、不跨卷），Node 只讀那個 FD，否則記 `formal_config_untrusted:<代碼>`、`no_channel_config_untrusted`，不送。安裝器只建立新連結，不讀設定內容、不覆蓋既有設定；乾跑只檢查路徑，不建立連結。沒指定、且本機沒有 channel 設定檔時，安裝輸出會警告 `MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED`（表示改走正式根設定，那份也不合格時 STOP 只留本機紀錄）。
 
 LaunchAgent 每週三 15:35、週五 15:35／18:40 啟動。launchd 用主機時區觸發，wrapper 以 Taipei 時間再核一次：**只接受該分鐘**，醒太晚的補跑記 `SKIP_MISSED_LAUNCHD_SLOT`，不啟動 feed。週五 18:40 仍保留原有合法首批補投判斷。22500 秒從 wrapper 啟動起算（含驗檔）；到期終止 feed 群組、已知子孫及帶本次一次性標記的孤兒程序（不記錄 `ps` 原始輸出）。比對 plist 釘住的 `SHA256SUMS` 後再逐檔驗證；umask 077、原 6 個環境設定外只加本機程序清理標記。標準輸出／錯誤及週五本機協調紀錄在 `~/.local/state/jcv-podcast/drive-feed/logs/`。
 

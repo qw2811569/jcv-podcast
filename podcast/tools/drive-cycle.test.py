@@ -1312,6 +1312,33 @@ class PrepareResumeTest(unittest.TestCase):
             return m.resume_prepare(self.now, root / 'state', root / 'runs', self.key, path,
                 hashlib.sha256(path.read_bytes()).hexdigest(), upload)
 
+    def test_resume_snapshot_over_capacity_stops_once_with_the_slot_and_alerts_once(self):
+        """JP-39: the capacity refusal carries the resumed slot and reaches the one STOP alert (mocked sender)."""
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state, stopped, request = self.fixture(root)
+            with patch.object(m, 'RESUME_SNAPSHOT_LIMIT', 8):
+                result = self.resume(root, request, self.fail)
+            self.assertEqual((result['status'], result['mode']), ('STOPPED', 'PREPARE_RESUME_REJECTED'))
+            self.assertRegex(result['reason'], r'^SOURCE_CAPACITY_EXCEEDED: \S+ \([0-9.]+/0\.0 MiB\)$')
+            self.assertEqual((result['date'], result['slot'], result['stage']), ('2026-11-11', 'wed', 'resume_prepare'))
+            calls = []
+            def sender(command, **kwargs):
+                calls.append(command)
+                return subprocess.CompletedProcess(command, 0, '{"action":"notified"}', '')
+            with patch.object(m.platform, 'system', return_value='Linux'):
+                receipt = m.alert_friday_stop(result, coordination=root / 'coordination.md', notification_root=root / 'notify', runner=sender)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0][-2:], ['週三放料 STOPPED', 'unknown 2026-11-11-wed stage=resume_prepare reason=' + result['reason']])
+            self.assertEqual(receipt['status'], 'WEDNESDAY_FEED_STOPPED')
+            # Other resume refusals keep their existing result: no slot, so no alert.
+            bad = {**request, 'brief_sha256': '0' * 64}
+            other = self.resume(root, bad, self.fail)
+            self.assertNotIn('slot', other)
+            with patch.object(m.platform, 'system', return_value='Linux'):
+                self.assertIsNone(m.alert_friday_stop(other, coordination=root / 'coordination.md', notification_root=root / 'notify', runner=sender))
+            self.assertEqual(len(calls), 1)
+
     def test_repaired_brief_reaches_existing_builder_and_same_intent_upload_once(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); state, stopped, request = self.fixture(root)

@@ -28,6 +28,11 @@ export function readTelegramChannelConfig(podcastDir) {
     if (code === 'ENOENT' && provenAbsent(podcastDir, TELEGRAM_CHANNEL_FLAG_REL)) return { state: 'absent' }
     return { state: 'invalid', reason: code === 'ENOENT' ? 'dangling' : `unreadable:${CODE.test(code) ? code : 'unknown'}` }
   }
+  return parseTelegramChannelConfig(text)
+}
+
+// 旗標內容的唯一解讀規則；呼叫端已用自己的守門開好檔案（例如 drive-cycle 交下來的已驗證 FD）時直接用這個。
+export function parseTelegramChannelConfig(text) {
   let config
   try { config = JSON.parse(text) } catch { return { state: 'invalid', reason: 'json' } }
   if (config?.enabled === false) return { state: 'disabled' }

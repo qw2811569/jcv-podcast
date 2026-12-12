@@ -827,11 +827,11 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "fbf8f43f8670d73dc2923bd60840018ac36af841164b7572ceef6406d69eec0d"
+      "sha256": "538444121747aad0464af008112f8fa4b003e33da05359bf66915cb01a134c0e"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "4156f626489f65d32191fe7d1d5dba3d4843cde1a02ef27383d85c318ab07cef"
+      "sha256": "48a5c6ddab422816c52ab242c05560e73bdc3ad0fcde94553b59c4fbc4e8f448"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
@@ -1355,7 +1355,7 @@
     },
     {
       "path": "podcast/tools/lib/telegram-channel-config.mjs",
-      "sha256": "c7c61f393ae340d6fe586f9b62c43ed8243da8558631a512c8281ca6da06d416"
+      "sha256": "21f22654a5161a14086e0046659982ca39fd3a0eed5e7c505146f1e5ea6a8958"
     },
     {
       "path": "podcast/tools/lib/telegram-transport.mjs",
@@ -1719,7 +1719,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "ca506492a84780ae354615261a817888349f83eef3271ec8b1a7b891eeac7bcd"
+      "sha256": "d5abdf144b43865c3de760c87284b64940f3301e56d0dc7e81bf5cc0510ed2ad"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",

@@ -322,8 +322,12 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
     take('holdings-disclosure-ledger.json', 'current')
     const end = json(`${episode}/weekly-scorecard-delivery.json`)?.window?.end
     if (!validDate(end)) gap(`${episode}/weekly-scorecard-delivery.json: missing valid window.end`)
-    else if (!take(`${episode}/weekly-scorecard-${end}-data.json`, 'current', false)
-      && !take(`${episode}/weekly-scorecard-${end}-data.csv`, 'current', false)) gap(`${episode}/weekly-scorecard-${end}-data.json|csv: missing original`)
+    else {
+      // Same name, date and path; only the extension's case is free.
+      const stem = `${episode}/weekly-scorecard-${end}-data`
+      const actual = ext => [...originals.keys()].find(p => extensionOf(p) === ext && p.slice(0, -ext.length) === stem) ?? stem + ext
+      if (!take(actual('.json'), 'current', false) && !take(actual('.csv'), 'current', false)) gap(`${episode}/weekly-scorecard-${end}-data.json|csv: missing original`)
+    }
   }
   const catalog = json('vendor/fonts/SOURCE.json')
   const licensed = new Set()

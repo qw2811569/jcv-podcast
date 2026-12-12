@@ -157,7 +157,9 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
   if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
-  if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  // Same name, date and path; only the extension's case is free (.CSV is the scorecard csv).
+  const scorecardStem = `${episode}/weekly-scorecard-${packet.data_as_of}-data`
+  if (!names.some(p => ['.json', '.csv'].includes(extensionOf(p)) && p.slice(0, -extensionOf(p).length) === scorecardStem)) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
   const materialOriginals = []
   if (packet.slot === 'fri') {
     for (const name of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) {

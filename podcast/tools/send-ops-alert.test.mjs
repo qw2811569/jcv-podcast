@@ -222,3 +222,34 @@ test('JP-39：configDir 只唯讀設定（唯讀目錄也能用），鎖、去�
   // Without configDir the state directory (no flag) is the config location, as before.
   assert.equal((await sendOpsAlert({ podcastDir: stateRoot, env: {}, title: 'T2', body: 'B', transport: tg.transport })).action, 'no_channel')
 })
+
+test('JP-39：configFd 只讀呼叫端交下的 FD（不再按路徑重開）；state 底下的目錄或檔案被連結導走時，送出前就拒寫', async (t) => {
+  const config = fixture(t)
+  const flagPath = path.join(config, 'data/production-notify/telegram-channel.json')
+  const open = () => { const fd = fs.openSync(flagPath, 'r'); t.after(() => { try { fs.closeSync(fd) } catch {} }); return fd }
+  // The descriptor is what is read: the path is replaced after opening and the open file still wins.
+  const tg = recorder()
+  const state = fixture(t, null)
+  const fd = open()
+  fs.renameSync(flagPath, flagPath + '.moved'); fs.writeFileSync(flagPath, '{bad-json')
+  const sent = await sendOpsAlert({ podcastDir: state, configFd: fd, env: {}, title: 'T', body: 'B', now: at(0), transport: tg.transport })
+  assert.equal(sent.action, 'notified'); assert.equal(tg.calls.length, 1)
+  assert.equal((await sendOpsAlert({ podcastDir: fixture(t, null), configFd: 'absent', env: {}, title: 'T', body: 'B', transport: tg.transport })).action, 'no_channel')
+  // Each redirect below is refused before the transport is called, and nothing lands at the link target.
+  fs.renameSync(flagPath + '.moved', flagPath)
+  const elsewhere = fixture(t, null)
+  const cases = {
+    'data/production-notify is a link': root => { fs.rmSync(path.join(root, 'data/production-notify'), { recursive: true }); fs.symlinkSync(path.join(elsewhere, 'data/production-notify'), path.join(root, 'data/production-notify')) },
+    'ops-alert is a link': root => { fs.mkdirSync(path.join(elsewhere, 'x')); fs.symlinkSync(path.join(elsewhere, 'x'), path.join(root, OPS_STATE_REL)) },
+    'log.jsonl is a link': root => fs.symlinkSync(path.join(elsewhere, 'log-target.jsonl'), path.join(root, 'data/production-notify/log.jsonl')),
+  }
+  for (const [name, redirect] of Object.entries(cases)) {
+    const root = fixture(t, null); redirect(root)
+    const before = fs.readdirSync(elsewhere, { recursive: true }).sort()
+    const tgRedirected = recorder()
+    await assert.rejects(sendOpsAlert({ podcastDir: root, configFd: open(), env: {}, title: name, body: 'B', now: at(0), transport: tgRedirected.transport }),
+      error => error.code === 'OPS_ALERT_STATE_REDIRECTED' || error.code === 'ELOOP', name)
+    assert.equal(tgRedirected.calls.length, 0, name)
+    assert.deepEqual(fs.readdirSync(elsewhere, { recursive: true }).sort(), before, name)
+  }
+})

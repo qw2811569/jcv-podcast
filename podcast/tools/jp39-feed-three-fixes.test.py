@@ -137,23 +137,47 @@ class StopNotificationTest(unittest.TestCase):
                                               runner=runner, formal_volume=self.volume, formal_root=elsewhere)
         self.assertEqual((runner.calls, receipt['config_source']), ([], 'formal_config_untrusted:FORMAL_CONFIG_OUTSIDE_VOLUME'))
 
-    def test_production_fallback_passes_the_reader_pins_first(self):
-        """Without a fixture root the formal root comes only from the reader's host/volume/clone pins."""
-        def alert(context):
-            runner = Recorder()
+    def test_production_fallback_passes_the_reader_pins_then_its_descriptor_guard(self):
+        """Without a fixture root: the reader's pins (source_context), then the reader's own open_original
+        opens the config; Node gets that descriptor (fd:N), never a path to reopen."""
+        clone = self.formal.parent
+        def alert(context, runner=None):
+            runner = runner or Recorder()
             with patch.object(cycle.platform, 'system', lambda: 'Darwin'), \
                     patch.object(cycle.os.path, 'ismount', lambda p: Path(p) == self.volume), \
                     patch.object(cycle.formal_reader, 'MAC_FORMAL_VOLUME', self.volume), \
+                    patch.object(cycle.formal_reader, 'MAC_FORMAL_CLONE', clone), \
+                    patch.object(cycle.formal_reader, 'MAC_FORMAL_ROOT', self.formal), \
                     patch.object(cycle.formal_reader, 'source_context', context):
                 return cycle.alert_friday_stop(self.stop('fri'), coordination=self.coord,
                                                notification_root=self.state, runner=runner), runner
+        def verified(mac_local, clone_inode=None):
+            # What require_mac_formal_root records after the real host/volume/pin checks pass.
+            cycle.formal_reader._MAC_VERIFIED_DEVICE = self.volume.lstat().st_dev
+            cycle.formal_reader._MAC_VERIFIED_CLONE_INODE = clone_inode or clone.lstat().st_ino
+            return {'kind': 'mac-local/v1'}, self.formal
+        self.addCleanup(setattr, cycle.formal_reader, '_MAC_VERIFIED_DEVICE', None)
+        self.addCleanup(setattr, cycle.formal_reader, '_MAC_VERIFIED_CLONE_INODE', None)
         def pin_mismatch(mac_local):
             raise ValueError('FORMAL_MAC_DIRECTORY_PIN_MISMATCH')
         receipt, runner = alert(pin_mismatch)
         self.assertEqual((runner.calls, receipt['config_source']), ([], 'formal_config_untrusted:FORMAL_MAC_DIRECTORY_PIN_MISMATCH'))
-        receipt, runner = alert(lambda mac_local: ({'kind': 'mac-local/v1'}, self.formal) if mac_local is True else None)
-        self.assertEqual(receipt['config_source'], 'formal_root')
-        self.assertEqual(runner.calls[0][4:6], [str(self.state), str(self.formal)])
+        # Absent config: proven by the guarded open, Node is told 'absent' and reads nothing.
+        receipt, runner = alert(verified)
+        self.assertEqual((receipt['config_source'], runner.calls[0][4:7]), ('formal_root', [str(self.state), str(self.formal), 'absent']))
+        # Present config: Node reads the one descriptor the guard opened; a real Node run proves it.
+        flag = self.formal / FLAG; flag.parent.mkdir(parents=True); flag.write_text('{"enabled":false}')
+        receipt, _ = alert(verified, subprocess.run)
+        self.assertEqual((receipt['config_source'], receipt['notification']), ('formal_root', {'action': 'no_channel'}))
+        receipt, runner = alert(verified)
+        self.assertRegex(runner.calls[0][6], r'^fd:[0-9]+$')
+        # A replaced clone directory (inode differs from the pin) or a linked directory is refused by the guard.
+        receipt, runner = alert(lambda mac_local: verified(mac_local, clone.lstat().st_ino + 1))
+        self.assertEqual((runner.calls, receipt['config_source']), ([], 'formal_config_untrusted:FORMAL_MAC_DIRECTORY_PIN_MISMATCH'))
+        elsewhere = self.base / 'elsewhere'; elsewhere.mkdir()
+        (self.formal / 'data').rename(elsewhere / 'data'); (self.formal / 'data').symlink_to(elsewhere / 'data', target_is_directory=True)
+        receipt, runner = alert(verified)
+        self.assertEqual((runner.calls, receipt['config_source']), ([], 'formal_config_untrusted:FORMAL_CONFIG_PATH_REDIRECTED'))
 
     def test_installer_state_link_is_still_the_state_config(self):
         target = self.base / 'own-channel.json'; target.write_text('{"enabled":false}')
@@ -383,6 +407,59 @@ class CapacityAndExtensionTest(unittest.TestCase):
             self.assertEqual(sorted(batch['verified']), sorted([pdf['path'], image['path']]))
             with self.assertRaisesRegex(ValueError, '^SOURCE_PATH_ESCAPE$'):
                 reader.read_source_batch({'anchors': anchors, 'rows': [{**deck, 'offset': 0, 'length': deck['bytes']}]}, mac_local=True)
+
+    def test_presentation_inputs_still_pass_the_original_path_checks(self):
+        """Round 2: a .ppt/.pptx brief input is left untransported only after the reader's own path checks."""
+        identity = {'kind': reader.MAC_LOCAL, 'root': str(self.root)}
+        for bad in ('ep81/research/deck\x01.pptx', 'ep81/.hidden/deck.PPTX', 'ep81/research/../deck.ppt', '/abs/deck.pptx', 'ep81\\deck.pptx'):
+            with self.subTest(bad):
+                request = self.wednesday([{'path': bad, 'bytes': 3, 'sha256': 'a' * 64}])
+                with patch.object(reader, 'source_context', lambda mac_local: (identity, self.root)), \
+                        patch.object(reader, 'open_original', lambda root, path, mac_local: path.open('rb')), \
+                        self.assertRaisesRegex(ValueError, '^SOURCE_PATH_ESCAPE$'):
+                    reader.collect(request, mac_local=True)
+        good = {'path': 'ep81/research/法說會 Deck.PPTX', 'bytes': 3, 'sha256': 'a' * 64}
+        with patch.object(reader, 'source_context', lambda mac_local: (identity, self.root)), \
+                patch.object(reader, 'open_original', lambda root, path, mac_local: path.open('rb')):
+            value = reader.collect(self.wednesday([good]), mac_local=True)
+        self.assertNotIn(good['path'], [row['path'] for row in value['files']])
+
+    def scorecard_packet(self, name):
+        """Collect one Wednesday fixture, then run the real packet and card builders (dry run) on it."""
+        csv = self.write('ep81/' + name, b'code\n2330\n')
+        self.write('ep81/weekly-scorecard-delivery.json', json.dumps({'episode': 'ep81', 'window': {'end': '2026-12-16'}}).encode())
+        self.write('ep81/weekly-scorecard-2026-12-16-data.md', b'not a data original')  # same stem, other type: never taken
+        identity = {'kind': reader.MAC_LOCAL, 'host_uuid_sha256': '0' * 64, 'volume_uuid_sha256': '1' * 64, 'root': str(self.root)}
+        with patch.object(reader, 'source_context', lambda mac_local: (identity, self.root)), \
+                patch.object(reader, 'open_original', lambda root, path, mac_local: path.open('rb')):
+            request = self.wednesday([])
+            self.write('ep81/cowork/brief.research.json', json.dumps({'episode': 'ep81', 'air_date': '2026-12-16', 'slot_type': 'wed',
+                                                                     'phase': 'research', 'required_inputs': []}).encode())
+            snapshot = reader.collect(request, mac_local=True)
+        paths = [row['path'] for row in snapshot['files']]
+        self.assertEqual(paths.count(csv['path']), 1)
+        self.assertNotIn('ep81/weekly-scorecard-2026-12-16-data.md', paths)
+        work = Path(tempfile.mkdtemp(prefix='jp39-packet-')); self.addCleanup(__import__('shutil').rmtree, work, True)
+        (work / 'snap.json').write_text(json.dumps(snapshot))
+        script = (
+            "import fs from 'node:fs';const [m,snap,out,root,source]=process.argv.slice(1);const {buildSession}=await import(m);"
+            "const r=buildSession({snapshot:JSON.parse(fs.readFileSync(snap,'utf8')),out,dataAsOf:'2026-12-16',macLocal:true,formalRoot:root,dryrun:true});"
+            "const manifest=JSON.parse(fs.readFileSync(r.manifest,'utf8'));"
+            "console.log(JSON.stringify({gaps:[...r.other_gaps,...r.card_materials_gaps],csv:manifest.files.filter(f=>f.source===source).map(f=>f.mime_type)}))")
+        result = subprocess.run(['node', '--input-type=module', '-e', script, (TOOLS / 'prepare-drive-session.mjs').as_uri(),
+                                 str(work / 'snap.json'), str(work / 'session'), str(self.root), csv['path']],
+                                capture_output=True, text=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stderr[-800:])
+        (self.root / csv['path']).unlink()
+        return json.loads(result.stdout.strip().splitlines()[-1])
+
+    def test_scorecard_data_upper_case_csv_from_collect_to_packet(self):
+        """Round 2: a .CSV scorecard gives exactly the gaps of the same .csv file, and ships as text/csv."""
+        lower = self.scorecard_packet('weekly-scorecard-2026-12-16-data.csv')
+        upper = self.scorecard_packet('weekly-scorecard-2026-12-16-data.CSV')
+        self.assertEqual(upper['csv'], ['text/csv'])
+        self.assertEqual(sorted(upper['gaps']), sorted(lower['gaps']))
+        self.assertFalse([gap for gap in upper['gaps'] if 'json|csv' in gap or 'data.csv' in gap.lower()], upper['gaps'])
 
     def pin(self, relative):
         raw = (self.root / relative).read_bytes()

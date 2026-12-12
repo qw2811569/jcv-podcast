@@ -18,6 +18,8 @@ BATCH_EXTENSIONS = EXTENSIONS | {'.html', '.png', '.jpg', '.jpeg', '.ttf', '.wof
 # Presentation originals are not transported (C-P4-01); prepare-drive-session.mjs routes the same
 # brief inputs outside the packet so drive-batch-plan reports them NOT_TRANSPORTED.
 NOT_TRANSPORTED_EXTENSIONS = {'.ppt', '.pptx'}
+# Weekly scorecard data originals by their lower-cased extension (collect's supplement globs).
+SCORECARD_DATA = {'weekly-scorecard-*-data.json': '.json', 'weekly-scorecard-*-data.csv': '.csv'}
 
 
 def extension(relative):
@@ -353,14 +355,19 @@ def collect(request, *, mac_local=False, on_episode=None):
 
     card_only = set()
 
-    def add_raw(relative, card=False, expected=None, required=False):
-        nonlocal total, card_total
-        omissions = card_gaps if card else gaps
+    def check_path(relative):
+        # The original path checks; presentation inputs pass them before being left untransported.
         if not isinstance(relative, str) or '\\' in relative or any(ord(c) < 32 for c in relative) \
                 or relative.startswith('/') or any(p in ('', '.', '..') for p in relative.split('/')):
             raise ValueError('SOURCE_PATH_ESCAPE')
-        if mac_local and (extension(relative) not in BATCH_EXTENSIONS
-                          or any(p.startswith('.') for p in relative.split('/'))):
+        if mac_local and any(p.startswith('.') for p in relative.split('/')):
+            raise ValueError('SOURCE_PATH_ESCAPE')
+
+    def add_raw(relative, card=False, expected=None, required=False):
+        nonlocal total, card_total
+        omissions = card_gaps if card else gaps
+        check_path(relative)
+        if mac_local and extension(relative) not in BATCH_EXTENSIONS:
             raise ValueError('SOURCE_PATH_ESCAPE')
         if relative in visited:
             row = next((r for r in files if r['path'] == relative), None)
@@ -472,6 +479,8 @@ def collect(request, *, mac_local=False, on_episode=None):
     brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
     for ref in brief.get('required_inputs', []):
         relative = ref.get('path')
+        if isinstance(relative, str) and extension(relative) in NOT_TRANSPORTED_EXTENSIONS:
+            check_path(relative)
         if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
                 and extension(relative) not in NOT_TRANSPORTED_EXTENSIONS \
                 and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
@@ -549,8 +558,10 @@ def collect(request, *, mac_local=False, on_episode=None):
                     'predictions*.json', 'holdings-source.md', 'calendar*.json', 'calendar*.md', 'weekly-taiwan-watch*.json', 'cowork/shared-research.json', 'cowork/brief.writing.json',
                     'cowork/staged/research-pack.md', 'research.md', 'editorial-thesis.md',
                     'editorial-intake-sources/**/*', 'biaotai-preview/*']:
-        for path in sorted((root / episode).glob(pattern)):
-            if extension(path) in EXTENSIONS and path.is_file():
+        # The scorecard data originals keep their name, date and path; only the extension's case is free.
+        wanted = SCORECARD_DATA.get(pattern)
+        for path in sorted((root / episode).glob('weekly-scorecard-*-data.*' if wanted else pattern)):
+            if extension(path) in EXTENSIONS and path.is_file() and (wanted is None or extension(path) == wanted):
                 add(str(path.relative_to(root)))
     for relative in ['holdings-disclosure-ledger.json', 'predictions.json', 'event-horizon.json',
                      'review/error-ledger.jsonl', 'data/industry-map-series-state.json', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
@@ -640,6 +651,15 @@ def collect(request, *, mac_local=False, on_episode=None):
                 return relative
             return None
 
+        def scorecard_data(ep, end, suffix):
+            # The actual file named weekly-scorecard-<end>-data.<suffix in any case>; nothing else differs.
+            stem = f'weekly-scorecard-{end}-data'
+            try:
+                names = sorted(os.listdir(root / ep))
+            except OSError:
+                return []
+            return [f'{ep}/{name}' for name in names if Path(name).stem == stem and extension(name) == suffix]
+
         def plan(relative, expected=None):
             relative = named_path(relative)
             if relative is None: return
@@ -696,7 +716,9 @@ def collect(request, *, mac_local=False, on_episode=None):
             weekly = card_json(f'{ep}/weekly-scorecard-delivery.json')
             end = weekly.get('window', {}).get('end') if isinstance(weekly, dict) else None
             if isinstance(end, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', end):
-                for suffix in ('json', 'csv'): plan(f'{ep}/weekly-scorecard-{end}-data.{suffix}')
+                for suffix in ('.json', '.csv'):
+                    for relative in scorecard_data(ep, end, suffix) or [f'{ep}/weekly-scorecard-{end}-data{suffix}']:
+                        plan(relative)
             for directory in series:
                 if entry['slot_type'] == 'fri': plan(f'{ep}/{directory}/card-data.json')
             declared = card_json(f'{ep}/deliverables.json')

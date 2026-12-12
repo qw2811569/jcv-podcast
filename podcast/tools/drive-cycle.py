@@ -1779,6 +1779,11 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
                 'reason': str(error), 'original_state_sha256': hashlib.sha256(original).hexdigest(),
                 'request_sha256': request_sha, 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 'new_models': 0, 'new_external_mutations': 0}
+            slot_key = re.fullmatch(r'(\d{4}-\d{2}-\d{2})-(wed|fri-1)', key)
+            if str(error).startswith('SOURCE_CAPACITY_EXCEEDED: ') and slot_key:
+                # A capacity stop of the resumed slot reaches the same STOP alert as the scheduled run (JP-39).
+                slot = slot_key[2][:3]
+                result.update(date=slot_key[1], slot=slot, stage='resume_prepare', **({'feed_number': 1} if slot == 'fri' else {}))
             number = 1
             while (root / f'{key}.prepare-resume-rejected-{number}.json').exists():
                 number += 1
@@ -2059,9 +2064,9 @@ CAPACITY_WARNING_RATIO = (4, 5)  # warn at >= 80% of the research transport limi
 
 
 def formal_config_on_volume(volume, root):
-    """Raise ValueError unless every directory from the mounted volume down to the channel config is
-    a real directory on that volume (opened without following links), and the config itself is a
-    regular file there or absent. Absence is left to the config reader to prove and report."""
+    """Open the channel config read only, or return None when it is absent. Every directory from the
+    mounted volume down is opened without following links and stays on that volume; the config itself
+    is a regular file there. The caller reads this same descriptor, never the path again."""
     try:
         relative = (Path(root) / TELEGRAM_CHANNEL_REL).relative_to(volume)
     except ValueError:
@@ -2076,7 +2081,7 @@ def formal_config_on_volume(volume, root):
             try:
                 child = os.open(part, flags, dir_fd=directory)
             except FileNotFoundError:
-                return
+                return None
             except OSError:
                 raise ValueError('FORMAL_CONFIG_PATH_REDIRECTED') from None
             os.close(directory)
@@ -2084,40 +2089,63 @@ def formal_config_on_volume(volume, root):
             if os.fstat(directory).st_dev != device:
                 raise ValueError('FORMAL_CONFIG_VOLUME_MISMATCH')
         try:
-            info = os.stat(relative.parts[-1], dir_fd=directory, follow_symlinks=False)
+            config = os.open(relative.parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
         except FileNotFoundError:
-            return
-        if not stat.S_ISREG(info.st_mode):
-            raise ValueError('FORMAL_CONFIG_PATH_REDIRECTED')
-        if info.st_dev != device:
-            raise ValueError('FORMAL_CONFIG_VOLUME_MISMATCH')
+            return None
+        except OSError:
+            raise ValueError('FORMAL_CONFIG_PATH_REDIRECTED') from None
+        info = os.fstat(config)
+        if not stat.S_ISREG(info.st_mode) or info.st_dev != device:
+            os.close(config)
+            raise ValueError('FORMAL_CONFIG_PATH_REDIRECTED' if not stat.S_ISREG(info.st_mode) else 'FORMAL_CONFIG_VOLUME_MISMATCH')
+        return config
     finally:
         os.close(directory)
+
+
+def formal_config_descriptor(root):
+    """Production fallback: the formal reader's own descriptor guard (no-follow walk from /, verified
+    volume device, pinned clone directory) opens the config; None when it is absent."""
+    try:
+        source = formal_reader.open_original(root, root / TELEGRAM_CHANNEL_REL, True)
+    except FileNotFoundError:
+        return None
+    except OSError:
+        raise ValueError('FORMAL_CONFIG_PATH_REDIRECTED') from None
+    try:
+        return os.dup(source.fileno())
+    finally:
+        source.close()
 
 
 def notification_config(notification_root, *, formal_volume=None, formal_root=None):
     """Where the channel config is read from (read only): the state directory's own config (the
     installer's link included), else on Darwin the formal root's. The formal fallback first passes
-    the reader's own host, volume and clone-directory pins (source_context), then the path walk
-    above. Returns (config_dir, source); config_dir is None when no trusted config can be named.
-    Locks, dedupe state and logs always stay under notification_root."""
+    the reader's host, volume and clone-directory pins (source_context), then opens the config with
+    the reader's descriptor guard; Node reads that one descriptor. Returns (config_dir, source, fd):
+    fd is None for the state config (read by path, as before) or an absent formal config; config_dir
+    is None when no trusted config can be named. Locks, dedupe state and logs stay under notification_root."""
     notification_root = Path(notification_root)
     if platform.system() != 'Darwin' or os.path.lexists(notification_root / TELEGRAM_CHANNEL_REL):
-        return notification_root, 'state'
+        return notification_root, 'state', None
     volume = Path(formal_volume or formal_reader.MAC_FORMAL_VOLUME)
     try:
         info = volume.lstat()
     except OSError:
-        return None, 'formal_volume_unmounted'
+        return None, 'formal_volume_unmounted', None
     if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode) or not os.path.ismount(volume):
-        return None, 'formal_volume_unmounted'
+        return None, 'formal_volume_unmounted', None
     try:
-        root = Path(formal_root) if formal_root is not None else formal_reader.source_context(True)[1]
-        formal_config_on_volume(volume, root)
+        if formal_root is None:
+            root = formal_reader.source_context(True)[1]
+            fd = formal_config_descriptor(root)
+        else:  # fixture roots in tests: the same no-follow, same-volume walk from the fixture volume
+            root = Path(formal_root)
+            fd = formal_config_on_volume(volume, root)
     except (ValueError, OSError) as error:
         code = str(error).split(':', 1)[0] if isinstance(error, ValueError) else type(error).__name__
-        return None, 'formal_config_untrusted:' + (code if re.fullmatch(r'[A-Z][A-Z0-9_]{2,63}|[A-Za-z]{1,40}', code) else 'UNKNOWN')
-    return root, 'formal_root'
+        return None, 'formal_config_untrusted:' + (code if re.fullmatch(r'[A-Z][A-Z0-9_]{2,63}|[A-Za-z]{1,40}', code) else 'UNKNOWN'), None
+    return root, 'formal_root', fd
 
 
 def capacity_warning(result):
@@ -2180,7 +2208,7 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         line = ' '.join(f'{episode} {key} {warning}（80% 預警，本輪不停）'.splitlines())
         title = '放料傳輸量預警'
         receipt = {'status': 'FEED_CAPACITY_WARNING', 'key': key, 'warning': warning}
-    config_dir, receipt['config_source'] = notification_config(
+    config_dir, receipt['config_source'], config_fd = notification_config(
         notification_root, formal_volume=formal_volume, formal_root=formal_root)
     if config_dir is None:
         # Unmounted: reached by a direct caller only (the wrapper records the same code itself without
@@ -2189,15 +2217,23 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
             if receipt['config_source'] == 'formal_volume_unmounted' else {'action': 'no_channel_config_untrusted'}
     else:
         module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
+        # argv: state dir, config dir, config source ('path' for the state config, 'fd:N' for the formal
+        # descriptor opened above, 'absent' when the formal config was proven absent), title, body.
         script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
-                  'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
-                  'configDir:process.argv[2],title:process.argv[3],body:process.argv[4]})))')
+                  'const [s,c,src,title,body]=process.argv.slice(1);'
+                  "const via=src==='path'?{configDir:c}:src==='absent'?{configFd:'absent'}:{configFd:Number(src.slice(3))};"
+                  'console.log(JSON.stringify(await sendOpsAlert({podcastDir:s,...via,title,body})))')
+        source = 'path' if receipt['config_source'] == 'state' else f'fd:{config_fd}' if config_fd is not None else 'absent'
         try:
-            sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), str(config_dir), title, line],
-                          capture_output=True, text=True, timeout=30, check=True)
+            sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), str(config_dir), source, title, line],
+                          capture_output=True, text=True, timeout=30, check=True,
+                          **({'pass_fds': (config_fd,)} if config_fd is not None else {}))
             receipt['notification'] = json.loads(sent.stdout)
         except (OSError, subprocess.SubprocessError, ValueError) as error:
             receipt['notification_error'] = type(error).__name__
+        finally:
+            if config_fd is not None:
+                os.close(config_fd)
     print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
     return receipt
 

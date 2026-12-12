@@ -571,6 +571,17 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
                 alert = json.loads((st/'preflight/2026-12-16-wed.alert.json').read_text())
                 self.assertEqual(alert['outcome'], 'ATTEMPTED_RECEIPT')
                 (st/'cutover.json').write_bytes(marker)
+                # An unreadable marker (PermissionError) or a broken one (JSON) is one fixed code, one STOP, one alert.
+                for when, failure, slot_key in ((dt.datetime(2026, 12, 18, 7, 35, tzinfo=dt.timezone.utc), PermissionError(13, 'denied'), '2026-12-18-fri-1'),
+                                                (dt.datetime(2026, 12, 23, 7, 35, tzinfo=dt.timezone.utc), json.JSONDecodeError('Expecting value', '', 0), '2026-12-23-wed')):
+                    friday = when; before = len(sink)
+                    def unreadable(state, failure=failure): raise failure
+                    with patch.dict(g, {'verify_cutover': unreadable}):
+                        self.assertEqual(g['run_feed'](release, pin, st, pins), 1)
+                    self.assertEqual((len(sink) - before, sink[-1][0]['reason'], executed), (1, 'MAC_CUTOVER_UNREADABLE', []))
+                    stop = json.loads((st/f'preflight/{slot_key}.STOPPED.json').read_text())
+                    self.assertEqual((stop['reason'], stop['notification']), ('MAC_CUTOVER_UNREADABLE', 'PENDING'))
+                    self.assertEqual(json.loads((st/f'preflight/{slot_key}.alert.json').read_text())['outcome'], 'ATTEMPTED_RECEIPT')
                 # Trusted, config OK: exec of the verified release with the HA directory pin handed down.
                 entry.write_bytes(b'NOT-A-SECRET-FIXTURE'); entry.chmod(0o600)
                 cwd = os.getcwd()

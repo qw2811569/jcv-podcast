@@ -446,9 +446,12 @@ def run_feed(root, expected, state, pins_raw, *, runner=subprocess.run):
     os.environ[DIRECTORY_PIN_ENV] = f'clone={pins["clone"]}'
     try:
         verify_cutover(state)
-    except ValueError as error:
-        # Release verified, state refused: same one STOP and notification as a config refusal (JP-39).
-        preflight_stop(root, state, started, str(error).split(':', 1)[0], runner=runner, verified=verified, device=device)
+    except (ValueError, OSError) as error:
+        # Release verified, state refused or unreadable: same one STOP and notification as a config
+        # refusal (JP-39). Only the wrapper's own MAC_ codes pass through; anything else is one fixed code.
+        code = str(error).split(':', 1)[0] if type(error) is ValueError else ''
+        code = code if re.fullmatch(r'MAC_[A-Z0-9_]{3,60}', code) else 'MAC_CUTOVER_UNREADABLE'
+        preflight_stop(root, state, started, code, runner=runner, verified=verified, device=device)
         return 1
     report = config_entry_report()
     if report['status'] != 'OK':

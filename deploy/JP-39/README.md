@@ -8,10 +8,10 @@
 
 | 檔案 | 第幾件 | 改了什麼 |
 |---|---|---|
-| `podcast/tools/send-ops-alert.mjs` | 1 | 加選用參數 `configDir`（預設＝`podcastDir`，舊呼叫不變）：設定只從 `configDir` 讀，鎖／去重／log 仍寫 `podcastDir`。 |
-| `podcast/tools/drive-cycle.py` | 1、2、3 | `alert_friday_stop`（名稱保留給 wrapper 與既有呼叫）改成週三、週五 STOP 都通知；設定位置 state 優先（安裝器建的連結也算）、Darwin 退回唯讀正式根，但正式根要先過 reader 的宿主／卷／clone 目錄 pin，從卷到設定檔逐層不跟 symlink、不跨卷，不合格記 `formal_config_untrusted:<代碼>` 不送；外接碟沒掛載記 `no_channel_volume_unmounted`；沒停的那輪用到 80% 發一則預警；STOP 優先、其他資訊讀不到不影響 STOP；`main()` 先送 STOP 通知，再做可能等 120 秒的 Drive 失敗收據，通知失敗不影響結果輸出。resume snapshot 上限 400→480 MiB，超過時報 `SOURCE_CAPACITY_EXCEEDED` 帶 MiB（不再混進 SHA 不符）。圖卡列副檔名小寫後再比對 MIME。 |
-| `deploy/drive-feed-launchd-wrapper.py` | 1 | preflight STOP 週三也通知（照舊只載入驗過的 release）；release 驗過後 state 的 cutover 檢查被拒（例如 `MAC_CUTOVER_MARKER_REQUIRED`）也走同一個 preflight STOP＋通知；目錄 pin 在通知前交給 release 的 reader 守門。`TRUSTED_VOLUME_NOT_MOUNTED` 時不載入任何 release 程式，只在本機協調紀錄行與 `<key>.alert.json` 記 `no_channel_volume_unmounted`。 |
-| `podcast/tools/lib/drive-session/formal-reader.py` | 2、3 | `MAX_TOTAL` 128→256 MiB；超限照樣停，理由 `SOURCE_CAPACITY_EXCEEDED: <路徑> (<實際>/<上限> MiB)`；snapshot 帶 `transport_usage`；`prev/published-calls.json` 存在時 required（不會因容量被跳過再當 `{}`），不存在照舊；副檔名一律小寫比對（add_raw、read_source_batch、collect、圖卡路徑）；brief 的 `.ppt/.pptx`（任何大小寫）不讀不傳。 |
+| `podcast/tools/send-ops-alert.mjs`、`podcast/tools/lib/telegram-channel-config.mjs` | 1 | 加選用參數 `configDir`（預設＝`podcastDir`，舊呼叫不變）與 `configFd`：設定只從 `configDir` 讀，或只讀呼叫端交下的已驗證 FD（不再按路徑重開）；鎖／去重／log 仍寫 `podcastDir`。`configFd` 模式下 state 底下每層目錄必須是真目錄、檔案不跟隨連結，被導走時送出前就拒寫。設定內容的解讀規則抽成 `parseTelegramChannelConfig`（規則不變）。 |
+| `podcast/tools/drive-cycle.py` | 1、2、3 | `alert_friday_stop`（名稱保留給 wrapper 與既有呼叫）改成週三、週五 STOP 都通知；設定位置 state 優先（安裝器建的連結也算）、Darwin 退回唯讀正式根，但正式根要先過 reader 的宿主／卷／clone 目錄 pin，再用 reader 自己的 `open_original` 描述符守門開檔，交同一個 FD 給 Node 讀；不合格記 `formal_config_untrusted:<代碼>` 不送；外接碟沒掛載記 `no_channel_volume_unmounted`；沒停的那輪用到 80% 發一則預警；STOP 優先、其他資訊讀不到不影響 STOP；`main()` 先送 STOP 通知，再做可能等 120 秒的 Drive 失敗收據，通知失敗不影響結果輸出。resume snapshot 上限 400→480 MiB，超過時報 `SOURCE_CAPACITY_EXCEEDED` 帶 MiB（不再混進 SHA 不符），並帶上時段走同一個 STOP 通知。圖卡列副檔名小寫後再比對 MIME。 |
+| `deploy/drive-feed-launchd-wrapper.py` | 1 | preflight STOP 週三也通知（照舊只載入驗過的 release）；release 驗過後 state 的 cutover 檢查被拒（例如 `MAC_CUTOVER_MARKER_REQUIRED`）或讀不到（`MAC_CUTOVER_UNREADABLE`）也走同一個 preflight STOP＋通知；目錄 pin 在通知前交給 release 的 reader 守門。`TRUSTED_VOLUME_NOT_MOUNTED` 時不載入任何 release 程式，只在本機協調紀錄行與 `<key>.alert.json` 記 `no_channel_volume_unmounted`。 |
+| `podcast/tools/lib/drive-session/formal-reader.py` | 2、3 | `MAX_TOTAL` 128→256 MiB；超限照樣停，理由 `SOURCE_CAPACITY_EXCEEDED: <路徑> (<實際>/<上限> MiB)`；snapshot 帶 `transport_usage`；`prev/published-calls.json` 存在時 required（不會因容量被跳過再當 `{}`），不存在照舊；副檔名一律小寫比對（add_raw、read_source_batch、collect、圖卡路徑）；brief 的 `.ppt/.pptx`（任何大小寫）先過原有路徑檢查，才不讀不傳；每週對帳單 data 原件只放寬副檔名大小寫（檔名、日期、路徑不變），封包與圖卡端同一規則。 |
 | `podcast/tools/read-drive-formal-inputs.mjs` | 2 | 分塊計畫合計上限 224→352 MiB，超限訊息帶 MiB。 |
 | `podcast/tools/wait-drive-session.py` | 2 | READY 指標多帶 snapshot 的 `transport_usage`（給 80% 預警用）。 |
 | `podcast/tools/prepare-drive-session.mjs` | 3 | `extensionOf` 小寫；`.ppt/.pptx` 併入 `routedOutsidePacket`（drive-batch-plan 共用同一條規則，收據列 `NOT_TRANSPORTED`），產生 upload manifest 時同一條規則也擋（snapshot 裡就算有簡報 bytes 也不排入），並在 other_gaps 記一行「presentation original not transported (C-P4-01)」。 |
@@ -26,9 +26,8 @@
 
 - **外接碟沒掛載時通知不到人。** wrapper 不載入 SSD 上的程式（紅線），設定也在 SSD 上，所以只在本機留 `no_channel_volume_unmounted`（協調紀錄行＋`preflight/<key>.alert.json`），沒有第二套通知程式。
 - 其他可信門失敗（卷不符、目錄 pin 不符、release 驗不過）一樣不載入 release，照舊只寫協調紀錄（`NOT_APPLICABLE`），通知不到人。
-- 正式根設定逐層確認後，Node 讀檔時再按路徑開一次；確認與讀取之間被換掉（TOCTOU）的競態不在保證內，與 `telegram-channel-config.mjs` 既有的殘餘風險相同。
 - 分塊計畫的 352 MiB 等於 reader 兩個上限（研究 256＋圖卡 96）相加，正常流程碰不到；真正會先擋下的是 collect 的 `SOURCE_CAPACITY_EXCEEDED`（帶 MiB，經可信的本機回報一路到 STOP 與通知）。352 只是後備守門，萬一觸發仍是 `LOCAL_SOURCE_RESULT_UNPROVED`。
-- resume（本人手動續跑）超過 480 MiB 會在續跑結果與稽核檔寫 `SOURCE_CAPACITY_EXCEEDED`，續跑結果照舊不發 Telegram。
+- resume（本人手動續跑）只有容量拒絕會帶上時段並發 STOP 通知；其他 resume 拒絕照舊不發。
 - 80% 預警只看研究原件（256 MiB）；圖卡 96 MiB 超量照舊只記圖卡缺口。週五兩次放料各自最多一則。
 - brief 裡有簡報檔時，該輪會多一行 other_gaps，週五 `READY` 會變 `READY_PARTIAL`（照常上傳）。
 
