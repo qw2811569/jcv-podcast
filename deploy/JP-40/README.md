@@ -12,8 +12,8 @@ EP78 研究原件 159.06 MiB，超過舊上限 128 MiB，collect 整輪停在 `S
 
 | 檔案 | 改了什麼 |
 |---|---|
-| `podcast/tools/lib/drive-session/formal-reader.py` | 研究原件每輪上限 `MAX_TOTAL` 128→256 MiB。超過照樣停，停止理由仍是 `SOURCE_CAPACITY_EXCEEDED`，後面多帶實際用量：`<路徑> (<實際>/<上限> MiB)`、單檔 `(... MiB per file)`、檔數 `(files 801/800)`；用量無條件進位到 0.1 MiB，超 1 byte 也不會顯示成相等。`read_source_batch` 的 352 MiB 後備守門改用同一個代碼加 MiB（原 `SOURCE_BATCH_TOTAL_LIMIT`）。上一個週五的 `published-calls.json`：**路徑上有東西就列為 required**，超過容量就停，不會被跳過再當成 `{}`；**不存在**照原本（列缺件、當 `{}`）；壞檔照原本（JSON 解析失敗就停）。 |
-| `podcast/tools/read-drive-formal-inputs.mjs` | 分塊計畫上限 224→352 MiB（研究 256＋圖卡 96）。超過時代碼改成 `SOURCE_CAPACITY_EXCEEDED` 帶 MiB；Mac 本機路線上，已通過綁定檢查的計畫若超過，就在 plan 階段以既有的本機回報檔（`-error.json`、`-plan.json`、`-plan-transport.json`）收尾，`wait-drive-session` 讀得到同一個代碼和 MiB，不再變成 `LOCAL_SOURCE_RESULT_UNPROVED`。回報檔多一欄 `rejected_by: collector_transport_capacity`，標明是收集端擋下的。綁定不符的計畫照舊先報 `FORMAL_LOCAL_PLAN_BINDING_MISMATCH`。 |
+| `podcast/tools/lib/drive-session/formal-reader.py` | 研究原件每輪上限 `MAX_TOTAL` 128→256 MiB。超過照樣停，停止理由仍是 `SOURCE_CAPACITY_EXCEEDED`，後面多帶實際用量：`<路徑> (<實際>/<上限> MiB)`、單檔 `(... MiB per file)`、檔數 `(files 801/800; <實際>/<上限> MiB)`；用量無條件進位到 0.1 MiB，超 1 byte 也不會顯示成相等。`read_source_batch` 的 352 MiB 後備守門改用同一個代碼加 MiB（原 `SOURCE_BATCH_TOTAL_LIMIT`）。上一個週五的 `published-calls.json`：**存在、且通過原有的路徑／symlink／一般檔檢查時**，超過容量就停，不會被跳過再當成 `{}`；這個判斷排在原有守門之後，不會先去查正式根以外的路徑。**不存在**、是連結、壞檔都照原本（缺件或連結列 gap 並當 `{}`；JSON 解析失敗就停）。 |
+| `podcast/tools/read-drive-formal-inputs.mjs` | 分塊計畫上限 224→352 MiB（研究 256＋圖卡 96）。超過時代碼改成 `SOURCE_CAPACITY_EXCEEDED` 帶 MiB；Mac 本機路線上，已通過綁定檢查的計畫若超過，就在 plan 階段以既有的本機回報檔（`-error.json`、`-plan.json`、`-plan-transport.json`）收尾，`wait-drive-session` 讀得到同一個代碼和 MiB，不再變成 `LOCAL_SOURCE_RESULT_UNPROVED`。回報檔多一欄 `rejected_by: collector_transport_capacity`，標明是收集端擋下的；集數照舊留空（舊版這裡沒有回報檔，也沒有集數），所以不會多觸發 Drive 失敗通知。綁定不符的計畫照舊先報 `FORMAL_LOCAL_PLAN_BINDING_MISMATCH`。停止理由的路徑若會被診斷遮罩改到（例如檔名含 `Bearer `），只留 `(<實際>/<上限> MiB)`，MiB 一定送得到。 |
 | `podcast/tools/drive-cycle.py` | 只改 resume snapshot 的上限 400→480 MiB：新函式 `pinned_snapshot()`，路徑與 SHA 檢查和 `pinned_bytes()` 相同，超過時停在 `SOURCE_CAPACITY_EXCEEDED: resume snapshot (<實際>/480.0 MiB)`。`pinned_bytes()` 本身、resume request、STOP witness、checker、accounting 等其他證據的上限（4 MiB）與代碼（`RESUME_EVIDENCE_PIN_MISMATCH`）都沒動。 |
 | `deploy/vm-runtime-manifest.json` | `formal-reader.py` 的新 SHA。 |
 | 測試 | `formal-reader.test.py`（`FeedCapacityTest`）、`read-drive-formal-inputs.test.mjs`（兩個 JP-40 測試）、`drive-cycle.test.py`（`PrepareResumeTest` 三個 JP-40 測試），都在既有 CI 步驟裡。 |
@@ -22,7 +22,7 @@ EP78 研究原件 159.06 MiB，超過舊上限 128 MiB，collect 整輪停在 `S
 
 ## Dry run（唯讀複本，不在 repo）
 
-正式根以 APFS clone 複製到工作樹 `.tmp`（刪掉 `telegram-channel.json`／`.env`、跳過 `data/production-notify`、全部設唯讀），再把 registry 釘回該集製作中的狀態。用量是 reader 自己的研究原件計數。
+正式根以 APFS clone 複製到工作樹 `.tmp`：走目錄時就跳過 `data/production-notify`、`telegram-channel.json`、`.env*`／`*.env`、`*.pem`、`*.key`、名稱含 credential／secret 的檔，**複製前排除**，這些檔從頭到尾沒被複製或打開；複本全部設唯讀，再把 registry 釘回該集製作中的狀態。用量是 reader 自己的研究原件計數（在它比對上限的那一行觀測）。
 
 | 集 | d63b963e | 本票 |
 |---|---|---|
@@ -36,7 +36,7 @@ EP78 封包是 `NOT_READY`，原因是正式碟上 `ep76/published-calls.json` �
 - 352 MiB 的分塊計畫，snapshot 寫成 JSON 約 470 MiB（base64），在 Node 單一字串上限（約 512 MiB）以內；resume snapshot 480 MiB 也在這條線下。再往上加要先改 snapshot 的寫法。
 - 本機 reader 在 plan 階段會把原件 base64 留在記憶體，352 MiB 時約 0.8–1 GB，比舊上限多約 300 MB。
 - 停止理由的路徑超過 400 字時只留 MiB、不留路徑（本機回報有 400 字上限）。
-- 通知不在本票：容量停下時，週五照 d63b963e 既有的 STOP 通知；週三照舊只留本機紀錄。
+- 通知不在本票，行為與 d63b963e 相同：collect 的 256 MiB 停下時帶集數，照既有流程週三、週五都會嘗試建 Drive 失敗通知，週五另有 Telegram STOP；352 MiB 後備守門停下時沒有集數，Drive 失敗通知只留本機（`FAILURE_NOTICE_LOCAL_ONLY_EPISODE_UNVERIFIED`），週五 Telegram 照舊。
 
 ## 安裝步驟（草稿，12/17 本人同意後才做）
 
