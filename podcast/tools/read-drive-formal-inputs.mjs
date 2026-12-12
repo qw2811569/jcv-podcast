@@ -109,8 +109,9 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
     // stop keeps SOURCE_CAPACITY_EXCEEDED and the MiB through the existing local witness.
     const overCapacity = label === 'plan' && envelope?.data && !envelope.error && planBound(envelope.data)
       ? capacityStop(envelope.data.files) : null
-    // No episode, as before this backstop had a witness: the stop keeps its old notification reach.
-    if (overCapacity) envelope = { error: { reason: overCapacity, episode: null, temporary: false } }
+    // The bound episode, as the reader's own 256 MiB capacity stop carries: the same stop path, so a
+    // Friday second feed keeps the reason and the MiB instead of SECOND_FEED_EPISODE_CHANGED.
+    if (overCapacity) envelope = { error: { reason: overCapacity, episode: envelope.data.episode, temporary: false } }
     const closed = Boolean(envelope?.data || envelope?.error)
     const receipt = { source_route: MAC_LOCAL_SOURCE, closedObserved: closed,
       exitCode: closed ? (envelope.error ? 1 : 0) : (Number.isInteger(result.status) && result.status !== 0 ? result.status : null),

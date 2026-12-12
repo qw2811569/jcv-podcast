@@ -637,7 +637,8 @@ class FeedCapacityTest(unittest.TestCase):
             root = Path(tmp) / 'podcast'; root.mkdir(); put = self.materials_tree(root)
             registry = json.loads((root/'episode-registry.json').read_bytes())
             registry['episodes'] = {k: v for k, v in registry['episodes'].items() if k == 'ep68'}
-            registry['episodes']['../outside'] = {'episode': 66, 'air_date': '2026-10-23', 'slot_type': 'fri', 'status': 'published'}
+            # in_production reaches the published-calls lookup (round 1's exists() probed the outside path here).
+            registry['episodes']['../outside'] = {'episode': 66, 'air_date': '2026-10-23', 'slot_type': 'fri', 'status': 'in_production'}
             put('episode-registry.json', json.dumps(registry).encode())
             (Path(tmp)/'outside').mkdir(); (Path(tmp)/'outside/published-calls.json').write_bytes(b'{}')
             looked = []
