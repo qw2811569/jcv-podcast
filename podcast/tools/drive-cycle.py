@@ -1661,11 +1661,8 @@ def pinned_snapshot(binding):
         raise ValueError('RESUME_EVIDENCE_PATH_UNSAFE')
     with path.open('rb') as source:
         size = os.fstat(source.fileno()).st_size
-        # Already over at open: refuse without reading; the bounded read still catches later growth.
-        raw = b'' if size > RESUME_SNAPSHOT_LIMIT else source.read(RESUME_SNAPSHOT_LIMIT + 1)
-        if len(raw) > RESUME_SNAPSHOT_LIMIT:   # grew after the first fstat: report its size now
-            size = max(size, os.fstat(source.fileno()).st_size)
-    if size > RESUME_SNAPSHOT_LIMIT or len(raw) > RESUME_SNAPSHOT_LIMIT:
+        raw = source.read(RESUME_SNAPSHOT_LIMIT + 1)
+    if len(raw) > RESUME_SNAPSHOT_LIMIT:
         actual = -(-max(size, len(raw)) * 10 // 1048576) / 10  # rounded up to 0.1 MiB
         raise ValueError(f'SOURCE_CAPACITY_EXCEEDED: resume snapshot ({actual:.1f}/{RESUME_SNAPSHOT_LIMIT / 1048576:.1f} MiB)')
     if hashlib.sha256(raw).hexdigest() != binding['sha256']:
