@@ -41,7 +41,6 @@ export function parseTpexExDailyQ(body, { targetCodes = null, skipped = null } =
   const index = Object.fromEntries(table.fields.map((field, position) => [field, position]))
   const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
   return table.data.flatMap((row) => {
-    if (!Array.isArray(row)) throw new Error('TPEx exDailyQ data 列必須是陣列')
     const code = String(row[index['代號']] ?? '').trim()
     if (!/^\d{4}$/u.test(code)) return []
     const canSkipNonTarget = targetSet !== null && !targetSet.has(code)

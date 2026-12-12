@@ -70,15 +70,19 @@ if [ "$(uname -s)" != Darwin ]; then
 fi
 # M8（JP-37）：同一次盤後執行最多發一則「跳過異常項目」通知。各步驟（對帳單、開獎行情、
 # 策略評估、RSS 對帳）只把摘要記進本輪 spool，整輪結束時合併送出一則；沒有跳過就不發。
-JCV_ROUND_ALERT_SPOOL="$LOG_DIR/round-alerts-$RUN_ID.jsonl"
+# spool 由 mktemp 新建（一般檔、本輪獨占）；上次沒送成的內容留在 pending，下一輪一起送。
+# flush 自己最多跑 45 秒，不會拖住排程結束；原 exit code 保留。
+JCV_ROUND_ALERT_SPOOL="$(mktemp "$LOG_DIR/round-alerts-$RUN_ID.XXXXXX")" || JCV_ROUND_ALERT_SPOOL="$LOG_DIR/round-alerts-$RUN_ID.jsonl"
+ROUND_ALERT_PENDING="$LOG_DIR/round-alerts-pending.jsonl"
 export JCV_ROUND_ALERT_SPOOL
 flush_round_alerts() {
   local rc=$?
   local spool="$JCV_ROUND_ALERT_SPOOL"
-  if [ -s "$spool" ]; then
-    "$NODE_BIN" "$PODCAST_DIR/tools/flush-round-alerts.mjs" --spool "$spool" --label postclose --podcast-dir "$PODCAST_DIR" >> "$LOG" 2>&1 || true
+  if [ -n "$spool" ] && { [ -s "$spool" ] || [ -s "$ROUND_ALERT_PENDING" ]; }; then
+    "$NODE_BIN" "$PODCAST_DIR/tools/flush-round-alerts.mjs" --spool "$spool" --pending "$ROUND_ALERT_PENDING" \
+      --label postclose --podcast-dir "$PODCAST_DIR" >> "$LOG" 2>&1 || true
   fi
-  rm -f "$spool"
+  [ -n "$spool" ] && rm -f "$spool"
   return "$rc"
 }
 trap flush_round_alerts EXIT

@@ -128,9 +128,15 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     const persist = async next => { await check(true); durable(statePath, next); state = next; await save(next) }
     const sourceVersion = { episode, revision, script_sha256: sources[names[0]].sha256, title_sha256: sources[names[1]].sha256 }
     let diagnostics
+    // C-P3-05：只有「稿件本身解不出 UTF-8」算跳過診斷；其他診斷錯誤照原版只記 ERROR、不另發通知。
+    const undecodable = []
+    const decode = (name) => {
+      try { return new TextDecoder('utf-8', { fatal: true }).decode(originals.get(name)) }
+      catch (error) { undecodable.push(name); throw error }
+    }
     try {
-      const script = new TextDecoder('utf-8', { fatal: true }).decode(originals.get(names[0]))
-      const titleText = new TextDecoder('utf-8', { fatal: true }).decode(originals.get(names[1]))
+      const script = decode(names[0])
+      const titleText = decode(names[1])
       diagnostics = await diagnose({ receipt, script, titleText, podcastDir: root })
     } catch (error) {
       diagnostics = { source_version: sourceVersion, notion_version: { status: 'UNKNOWN', native_verified: false }, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
@@ -141,16 +147,15 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
         reason: 'DIAGNOSTICS_VERSION_MISMATCH', reported_source_version: diagnostics?.source_version ?? null }] }
     }
     const warnings = [...(receipt.warnings ?? [])]
-    const errorChecks = (diagnostics?.checks ?? []).filter((check) => check?.status === 'ERROR')
-    if (errorChecks.length > 0) {
+    if (undecodable.length > 0) {
       warnings.push('CANDIDATE_DIAGNOSTICS_ERROR')
       await emitRoundSkipAlert({
         podcastDir: root,
         pathLabel: 'drive-receive candidate-delivery',
         episode,
-        skippedCount: errorChecks.length,
-        totalCount: Math.max(errorChecks.length, diagnostics?.checks?.length ?? errorChecks.length),
-        items: errorChecks.map((check) => ({ item: check.name ?? 'candidate-diagnostics', reason: check.reason ?? 'ERROR' })),
+        skippedCount: undecodable.length,
+        totalCount: 2, // 診斷要讀的兩份稿件：broadcast-script.md、title-and-description.md
+        items: undecodable.map((name) => ({ item: name, reason: 'INVALID_UTF8' })),
         ...(notify ? { notify } : {}),
       })
     }

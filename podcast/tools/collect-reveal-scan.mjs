@@ -219,9 +219,10 @@ export function validateTpexCorporateActionCoverage(
   json,
   priceWindow,
   label = 'TPEx tpex_exright_prepost',
-  { codeSet = null, skipped = null } = {},
+  { codeSet = null, skipped = null, stats = null } = {},
 ) {
   if (!Array.isArray(json) || json.length === 0) fail(`${label} root 必須是非空 array`)
+  if (stats) stats.rows += json.length
   const dates = []
   for (const [index, row] of json.entries()) {
     const code = String(row?.SecuritiesCompanyCode ?? '').trim()
@@ -595,7 +596,7 @@ function normalizeAction(action, label) {
   return normalized
 }
 
-export async function collectCorporateActions({ priceWindow, codes, fetcher, skipped = null }) {
+export async function collectCorporateActions({ priceWindow, codes, fetcher, skipped = null, stats = null }) {
   const codeSet = new Set(codes)
   const skippedList = Array.isArray(skipped) ? skipped : []
   const twseUrl = `https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=${ymd(priceWindow.start)}&endDate=${ymd(priceWindow.end)}&response=json`
@@ -679,6 +680,7 @@ export async function collectCorporateActions({ priceWindow, codes, fetcher, ski
   validateTpexCorporateActionCoverage(tpex.json, priceWindow, 'TPEx tpex_exright_prepost', {
     codeSet,
     skipped: skippedList,
+    stats,
   })
   for (const row of tpex.json) {
     const code = String(row?.SecuritiesCompanyCode ?? '').trim()
@@ -706,7 +708,7 @@ export function twseEventRows(
   dataset,
   codes,
   priceWindow,
-  { responseWindow = priceWindow, requireBindableBody = false, requireData = false, skipped = null } = {},
+  { responseWindow = priceWindow, requireBindableBody = false, requireData = false, skipped = null, stats = null } = {},
 ) {
   const status = twseResponseStatus(json, dataset, { allowNoData: true })
   if (status === 'NO_DATA') {
@@ -749,6 +751,8 @@ export function twseEventRows(
   parseIsoDate(responseWindow.end, `${dataset} coverage end`)
   if (responseWindow.start > responseWindow.end) fail(`${dataset} coverage window 起訖顛倒`)
   const validatedRows = []
+  let skippedHere = 0
+  if (stats) stats.rows += data.length
   for (const [index, row] of data.entries()) {
     if (!Array.isArray(row) || row.length !== fields.length) {
       fail(`${dataset} data[${index}] 欄數必須 exact 等於 fields`)
@@ -761,6 +765,7 @@ export function twseEventRows(
     if (!date) {
       if (canSkipNonTarget) {
         skipped.push({ source: dataset, stock_id: code, reason: 'INVALID_TWSE_EVENT_DATE', raw_date: sanitizeGapFilename(String(rawDate ?? '')) })
+        skippedHere += 1
         continue
       }
       fail(`${dataset} data[${index}] ${code} 恢復買賣日期無法解析：${rawDate}`)
@@ -770,6 +775,7 @@ export function twseEventRows(
     } catch (error) {
       if (canSkipNonTarget) {
         skipped.push({ source: dataset, stock_id: code, reason: 'INVALID_TWSE_EVENT_DATE', raw_date: sanitizeGapFilename(String(rawDate ?? '')) })
+        skippedHere += 1
         continue
       }
       throw error
@@ -782,15 +788,19 @@ export function twseEventRows(
     }
     validatedRows.push({ row, code, date })
   }
+  // 整份來源每一列都壞：不是「零件事件」，照原版停。
+  if (data.length > 0 && skippedHere === data.length) fail(`${dataset} 全部 ${data.length} 列日期都無法解析，不能當成沒有事件`)
   return validatedRows
     .filter(({ code, date }) => codeSet.has(code) && date > priceWindow.start && date <= priceWindow.end)
     .map(({ row }) => row)
 }
 
-export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null } = {}) {
+export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null, stats = null } = {}) {
   if (!Array.isArray(json) || json.length === 0) fail('TPEx tpex_spendi_history root 必須是非空 array')
+  if (stats) stats.rows += json.length
   const codeSet = new Set(codes)
-  return json.filter((row, index) => {
+  let skippedHere = 0
+  const rows = json.filter((row, index) => {
     for (const key of ['SecuritiesCompanyCode', 'DateOfSuspendedTrading', 'DateOfResumedTrading']) {
       if (!Object.hasOwn(row ?? {}, key)) fail(`TPEx tpex_spendi_history[${index}] 缺 dataset fingerprint 欄 ${key}`)
     }
@@ -812,6 +822,7 @@ export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null } 
     } catch (error) {
       if (!isTarget && TWSE_SECURITY_ID.test(code) && Array.isArray(skipped)) {
         skipped.push({ source: 'TPEx tpex_spendi_history', stock_id: code, reason: 'INVALID_TPEX_SUSPENSION_DATES' })
+        skippedHere += 1
         return false
       }
       throw error
@@ -820,9 +831,12 @@ export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null } 
       date && date > priceWindow.start && date <= priceWindow.end
     ))
   })
+  // 整份來源每一列都壞：不是「零件停復牌」，照原版停。
+  if (skippedHere === json.length) fail(`TPEx tpex_spendi_history 全部 ${json.length} 列日期都無法解析，不能當成沒有停復牌`)
+  return rows
 }
 
-async function collectExclusionChecks({ priceWindow, codes, fetcher, skipped = null }) {
+async function collectExclusionChecks({ priceWindow, codes, fetcher, skipped = null, stats = null }) {
   // 窄窗無事件時 TWSE 只回通用 {stat}，body 本身無法綁定請求範圍。
   // 因此減資／面額變更改抓滾動 12 個月 positive-control window，要求官方
   // 回可綁定日期／action 的 OK body，再在本機只過濾 priceWindow 與目標 codes。
@@ -856,10 +870,10 @@ async function collectExclusionChecks({ priceWindow, codes, fetcher, skipped = n
     sources.push({ dataset: descriptor.dataset, url: descriptor.url, raw_sha256: response.raw_sha256 })
   }
   const skippedList = Array.isArray(skipped) ? skipped : []
-  const options = { responseWindow: coverageWindow, requireBindableBody: true, requireData: false, skipped: skippedList }
+  const options = { responseWindow: coverageWindow, requireBindableBody: true, requireData: false, skipped: skippedList, stats }
   const reductionRows = twseEventRows(responses.twseReduction, 'TWSE TWTAUU', codes, priceWindow, options)
   const parRows = twseEventRows(responses.twsePar, 'TWSE TWTB8U', codes, priceWindow, options)
-  const suspensionRows = tpexSuspensionRows(responses.tpexSuspension, codes, priceWindow, { skipped: skippedList })
+  const suspensionRows = tpexSuspensionRows(responses.tpexSuspension, codes, priceWindow, { skipped: skippedList, stats })
   const result = {
     twse_reduction_resume_rows: reductionRows.length,
     twse_par_value_resume_rows: parRows.length,
@@ -1673,8 +1687,9 @@ export async function collectRevealScan({
   const { priceWindow } = deriveWindowsFromPinnedCalendar(lock, calendar)
   const benchmark = await collectBenchmark(priceWindow, fetcher)
   const skipped = []
-  const { actions, sources } = await collectCorporateActions({ priceWindow, codes, fetcher, skipped })
-  const exclusionChecks = await collectExclusionChecks({ priceWindow, codes, fetcher, skipped })
+  const stats = { rows: 0 }
+  const { actions, sources } = await collectCorporateActions({ priceWindow, codes, fetcher, skipped, stats })
+  const exclusionChecks = await collectExclusionChecks({ priceWindow, codes, fetcher, skipped, stats })
   const doc = buildRevealScanContract({
     episodeArg,
     lock,
@@ -1694,7 +1709,8 @@ export async function collectRevealScan({
       pathLabel: 'postclose collect-reveal-scan',
       episode: episodeArg,
       skippedCount: skipped.length,
-      totalCount: skipped.length + codes.length,
+      // 同一單位：官方全市場原表的列數，跳過幾列、共幾列。
+      totalCount: Math.max(stats.rows, skipped.length),
       items: skipped,
       ...(notify ? { notify } : {}),
     })

@@ -1657,7 +1657,6 @@ export function findTwseDetailRequests(payload, baseline, endDate, { targetCodes
       }
       fail(`TWSE TWT49U detail key 不合法：${stockId}:${date}`)
     }
-    if (targetSet && !targetSet.has(stockId)) continue
     rows.push({ stockId, date, key: parts })
   }
   return rows.sort((left, right) => left.stockId.localeCompare(right.stockId) || left.date.localeCompare(right.date))
@@ -1714,12 +1713,13 @@ export async function collectCanonicalMarketRequests({
     : null
   const skippedDetails = []
   if (twseActions.ok) {
-    for (const detail of findTwseDetailRequests(
+    const detailRequests = findTwseDetailRequests(
       twseActions.json,
       adapted.selectionWeekEnd,
       adapted.evaluationWindow.end,
       { targetCodes: unionStockIds, skipped: skippedDetails },
-    )) {
+    )
+    for (const detail of detailRequests) {
       await accept(canonicalRequest({
         date: adapted.evaluationWindow.end,
         provider: 'TWSE',
@@ -1737,7 +1737,8 @@ export async function collectCanonicalMarketRequests({
         pathLabel: 'postclose strategy-evaluation',
         episode: adapted?.experimentId ?? 'strategy-eval',
         skippedCount: skippedDetails.length,
-        totalCount: skippedDetails.length + (unionStockIds?.length ?? 0),
+        // 同一單位：窗內 TWT49U 除權明細列，跳過幾列、共幾列。
+        totalCount: skippedDetails.length + detailRequests.length,
         items: skippedDetails,
       })
     }

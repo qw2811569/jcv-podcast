@@ -184,7 +184,6 @@ export function parseTwseExRights(body, { sourceUrl = null, targetCodes = null, 
   const at = Object.fromEntries(fields.map((field, index) => [field, index]))
   const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
   return data.flatMap((row) => {
-    if (!Array.isArray(row)) throw new Error('TWSE TWT49U data 列必須是陣列')
     const code = String(row[at['股票代號']] ?? '').trim()
     if (!/^\d{4}$/u.test(code)) return []
     const canSkipNonTarget = targetSet !== null && !targetSet.has(code)
@@ -234,7 +233,6 @@ export function parseTpexExRights(body, { sourceUrl = null, targetCodes = null, 
   const pick = (row, field) => (at[field] === undefined ? null : row[at[field]])
   const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
   return table.data.flatMap((row) => {
-    if (!Array.isArray(row)) throw new Error('TPEx exDailyQ data 列必須是陣列')
     const code = String(row[at['代號']] ?? '').trim()
     if (!/^\d{4}$/u.test(code)) return []
     const canSkipNonTarget = targetSet !== null && !targetSet.has(code)

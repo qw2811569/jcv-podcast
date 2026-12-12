@@ -2,7 +2,7 @@
 """Formal-only discover -> 07 tick. No model turns; source preparation is not activation."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, datetime, fcntl, hashlib, importlib.util, json, os, re, stat, subprocess, urllib.request
+import argparse, datetime, fcntl, hashlib, importlib.util, json, os, re, stat, subprocess, tempfile, urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -103,7 +103,8 @@ def program_codes(sources):
 
 
 def deliver_cli(argv):
-    result = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=600, check=False)
+    result = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=600, check=False)
+    relay_alert_diagnostics(getattr(result, "stderr", None))
     try: value = json.loads(result.stdout)
     except (ValueError, UnicodeError): raise ValueError('RUNTIME_DELIVERY_RESPONSE_INVALID')
     if not isinstance(value, dict) or not isinstance(value.get('status'), str): raise ValueError('RUNTIME_DELIVERY_RESPONSE_INVALID')
@@ -117,16 +118,29 @@ def deliver_cli(argv):
 
 
 ROUND_ALERT_SPOOL_ENV = 'JCV_ROUND_ALERT_SPOOL'
+ROUND_ALERT_PENDING = 'round-alerts-pending.jsonl'
+
+
+def relay_alert_diagnostics(raw):
+    """Pass on only the delivery child's own alert diagnostics (OPS_ALERT_* JSON lines); the rest stays dropped."""
+    for line in (raw or b'').decode('utf-8', 'replace').splitlines():
+        try: value = json.loads(line)
+        except ValueError: continue
+        if isinstance(value, dict) and isinstance(value.get('status'), str) and re.fullmatch(r'OPS_ALERT_[A-Z_]+', value['status']):
+            print(json.dumps({'status': value['status'], 'error': str(value.get('error', ''))[:80]}), file=sys.stderr)
 
 
 def flush_round_alerts(contract, spool):
     """Send this tick's spooled skip summaries as one alert; never raises, never prints to stdout."""
     try:
-        if not spool.exists() or spool.stat().st_size == 0:
+        pending = spool.parent/ROUND_ALERT_PENDING
+        if (not spool.exists() or spool.stat().st_size == 0) and not (pending.is_file() and pending.stat().st_size):
             spool.unlink(missing_ok=True); return
         env = {k: v for k, v in os.environ.items() if k != ROUND_ALERT_SPOOL_ENV}
+        pending = spool.parent/ROUND_ALERT_PENDING
         res = subprocess.run([contract['node_binary'], str(ROOT/'podcast/tools/flush-round-alerts.mjs'),
-                              '--spool', str(spool), '--label', 'drive-receive', '--podcast-dir', str(contract['podcast_dir'])],
+                              '--spool', str(spool), '--pending', str(pending),
+                              '--label', 'drive-receive', '--podcast-dir', str(contract['podcast_dir'])],
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                              text=True, timeout=60, check=False, env=env)
         if res.returncode or (res.stderr or '').strip():
@@ -154,7 +168,10 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
         except BlockingIOError: return {'status': 'BUSY'}
         # M8 (JP-37): discovery and every delivery child only spool their skip summaries;
         # this tick sends at most one combined alert when it ends.
-        spool = lock_path.parent/'round-alerts.jsonl'
+        # A fresh regular file owned by this tick (mkstemp: O_EXCL, never a FIFO or someone else's file).
+        spool_fd, spool_name = tempfile.mkstemp(prefix='round-alerts-', suffix='.jsonl', dir=lock_path.parent)
+        os.close(spool_fd)
+        spool = Path(spool_name)
         previous_spool_env = os.environ.get(ROUND_ALERT_SPOOL_ENV)
         os.environ[ROUND_ALERT_SPOOL_ENV] = str(spool)
         try:

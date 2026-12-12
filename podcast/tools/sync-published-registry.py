@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -126,6 +127,17 @@ def prove(podcast_dir, rss_bytes, episode, now=None):
     return {"status": "PROVEN", "proof": proof, "rss_sha256": digest(rss_bytes)}
 
 
+def append_spool_entry(spool, entry):
+    """M8 run spool: regular file only (O_NOFOLLOW; O_NONBLOCK so a FIFO fails instead of blocking)."""
+    fd = os.open(spool, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError('SPOOL_NOT_REGULAR_FILE')
+        os.write(fd, (json.dumps(entry, ensure_ascii=False) + '\n').encode('utf-8'))
+    finally:
+        os.close(fd)
+
+
 def emit_skip_alert(podcast_dir, skipped, total_count):
     if not skipped:
         return
@@ -136,9 +148,10 @@ def emit_skip_alert(podcast_dir, skipped, total_count):
     if spool:
         # M8: post-close-trigger.sh merges every step's summary into one alert per run.
         try:
-            with open(spool, "a", encoding="utf-8") as stream:
-                stream.write(json.dumps({"path_label": "postclose sync-published-registry", "episode": "",
-                                         "title": title, "body": body}, ensure_ascii=False) + "\n")
+            append_spool_entry(spool, {"path_label": "postclose sync-published-registry", "episode": "",
+                                       "skipped": len(skipped), "total": total_count,
+                                       "items": [f"{row['episode']}({str(row['reason'])[:60]})" for row in skipped[:10]],
+                                       "title": title, "body": body})
         except OSError as exc:
             print(f"PUBLISHED_REGISTRY_ALERT_WARN spool={type(exc).__name__}", file=sys.stderr)
         return
@@ -176,12 +189,13 @@ def reconcile(podcast_dir, rss_bytes, write, now=None, alert_fn=None):
             continue
         prefix = f"EP.{entry['episode']}｜"
         matches = [item for item in items if (item.findtext("title") or "").strip().startswith(prefix)]
+        if len(matches) > 1:
+            # 同集重複命中不在 A-P1-06 核可範圍：照原版整輪停。
+            raise ValueError(f"{episode} RSS 有 {len(matches)} 個同前綴 item，不能對帳")
         if not matches:
             continue
         matched_count += 1
         try:
-            if len(matches) > 1:
-                raise ValueError(f"{episode} RSS 有 {len(matches)} 個同前綴 item，不能對帳")
             published_at, proof = evidence_for(matches[0], episode)
             check_dates(published_at, proof, entry, episode, now)
             marked.append(proof)
@@ -206,11 +220,13 @@ def reconcile(podcast_dir, rss_bytes, write, now=None, alert_fn=None):
             f"PUBLISHED_REGISTRY_SYNC_SKIPPED skipped={len(skipped)} total={matched_count}",
             file=sys.stderr,
         )
-        notifier = alert_fn or emit_skip_alert
-        try:
-            notifier(podcast_dir, skipped, matched_count)
-        except Exception:
-            pass
+        # 只有真的寫入（--write）才通知；--check／預覽只回傳 skipped，不發通知。
+        if write:
+            notifier = alert_fn or emit_skip_alert
+            try:
+                notifier(podcast_dir, skipped, matched_count)
+            except Exception as exc:
+                print(f"PUBLISHED_REGISTRY_ALERT_WARN error={type(exc).__name__}", file=sys.stderr)
     if not write or not marked:
         return result
     if registry_path.read_bytes() != before:

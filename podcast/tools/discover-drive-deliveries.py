@@ -17,7 +17,7 @@ consumer acknowledgement / delivery recovery belongs to ticket 07.
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, datetime, fcntl, hashlib, importlib.util, json, os, re, shutil, subprocess
+import argparse, datetime, fcntl, hashlib, importlib.util, json, os, re, shutil, stat, subprocess
 from pathlib import Path
 
 OUTBOX_ID = '1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM'
@@ -206,6 +206,10 @@ def collect_revision(episode, revision, folder, output_root, drive):
     if not valid: warnings.append('MANIFEST_NOT_VALID_FOR_THIS_EPISODE_AND_REVISION')
     # Invalid/missing declarations cannot authorize even a partial draft download.
     ids = declaration['files'] if valid else {}
+    # The original receive() reads this receipt first; a decode failure there is the only
+    # error C-P3-04 may pass over. Everything above (listing, pagination, manifest) already ran.
+    corrupt = local_receipt_corruption(safe_path(target/'receipt.json'))
+    if corrupt is not None: raise LocalReceiptCorrupt(corrupt)
     target, receipt = receiver.receive(episode, ids, output_root, drive, folder['id'], resume_target=target)
     receipt.update(revision=revision, data_as_of=declaration.get('data_as_of') if isinstance(declaration,dict) else None,
                    commit_present=committed, declaration_valid=valid)
@@ -226,8 +230,16 @@ def collect_revision(episode, revision, folder, output_root, drive):
 ROUND_ALERT_SPOOL_ENV = 'JCV_ROUND_ALERT_SPOOL'
 
 
+class LocalReceiptCorrupt(Exception):
+    """C-P3-04: this round's own local receipt.json no longer decodes (raised at the exact point
+    the original flow would read it, after the listing and manifest checks)."""
+    def __init__(self, cause):
+        super().__init__(type(cause).__name__)
+        self.cause = cause
+
+
 def local_receipt_corruption(path):
-    """C-P3-04: only an existing local receipt.json that no longer decodes counts as old-round damage."""
+    """Only an existing local receipt.json that no longer decodes counts as old-round damage."""
     if not path.exists(): return None
     try:
         json.loads(path.read_text())
@@ -236,9 +248,21 @@ def local_receipt_corruption(path):
         return error
 
 
+def append_spool_entry(spool, entry):
+    """M8 run spool: regular file only (O_NOFOLLOW; O_NONBLOCK so a FIFO fails instead of blocking)."""
+    fd = os.open(spool, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError('SPOOL_NOT_REGULAR_FILE')
+        os.write(fd, (json.dumps(entry, ensure_ascii=False) + '\n').encode('utf-8'))
+    finally:
+        os.close(fd)
+
+
 def _emit_round_skip_alert(path_label, episode, skipped_count, total_count, items, notify=None, env=None):
+    """Return True only when the summary was handed on (spooled, or sent without error)."""
     if skipped_count <= 0:
-        return
+        return True
     env = os.environ if env is None else env
     title = f'韭菜之聲｜{path_label} 本輪跳過部分項目（{episode}）'
     detail = '、'.join(items[:10])
@@ -247,13 +271,13 @@ def _emit_round_skip_alert(path_label, episode, skipped_count, total_count, item
     try:
         if notify is not None:
             notify(title, body)
-            return
+            return True
         spool = env.get(ROUND_ALERT_SPOOL_ENV)
         if spool:
             # M8: the scheduled run (run-drive-receive-tick) sends one combined alert for the whole run.
-            with open(spool, 'a', encoding='utf-8') as stream:
-                stream.write(json.dumps({'path_label': path_label, 'episode': episode, 'title': title, 'body': body}, ensure_ascii=False) + '\n')
-            return
+            append_spool_entry(spool, {'path_label': path_label, 'episode': episode, 'skipped': skipped_count,
+                                       'total': total_count, 'items': items[:10], 'title': title, 'body': body})
+            return True
         node = shutil.which('node') or 'node'
         res = subprocess.run(
             [node, str(Path(__file__).with_name('send-ops-alert.mjs')), title, body],
@@ -262,8 +286,11 @@ def _emit_round_skip_alert(path_label, episode, skipped_count, total_count, item
         )
         if res.returncode != 0 or (res.stderr or '').strip():
             print(f'DRIVE_DISCOVER_ALERT_WARN rc={res.returncode} {(res.stderr or "").strip()[:300]}', file=sys.stderr)
+            return False
+        return True
     except Exception as error:
         print(f'DRIVE_DISCOVER_ALERT_WARN error={type(error).__name__}', file=sys.stderr)
+        return False
 
 
 def _discover(episode, output_root, state_root, drive, notify=None):
@@ -297,14 +324,14 @@ def _discover(episode, output_root, state_root, drive, notify=None):
             # C-P3-04 only: an older round whose local receipt.json no longer decodes may be
             # passed over when a strictly newer round is complete. Listing, pagination, identity,
             # path and Drive errors (B-P3-08/09) are never caught here and keep stopping the tick.
-            corrupt = local_receipt_corruption(safe_path(Path(output_root)/episode/('r'+str(revision))/'receipt.json'))
-            if corrupt is not None:
-                failed_revisions.append((revision, corrupt))
-                reason = warning_reason(corrupt)
+            try:
+                record = collect_revision(episode,revision,folders[0],output_root,drive)
+            except LocalReceiptCorrupt as error:
+                failed_revisions.append((revision, error.cause))
+                reason = warning_reason(error.cause)
                 result['warnings'].append('r'+str(revision)+': LOCAL_RECEIPT_CORRUPT:'+reason)
                 skipped_items.append(f'r{revision}(LOCAL_RECEIPT_CORRUPT)')
                 continue
-            record = collect_revision(episode,revision,folders[0],output_root,drive)
             result['revisions'].append(record)
             if record['warnings']: result['warnings'].append('r'+str(revision)+': '+ '; '.join(record['warnings']))
         complete = [r for r in result['revisions'] if r['complete']]
@@ -340,13 +367,18 @@ def _discover(episode, output_root, state_root, drive, notify=None):
         try: result['cards'] = discover_cards(episode, episodes[0]['id'], output_root, drive)
         except Exception as error: result['cards']['warnings'].append('CARD_DISCOVERY_FAILED:'+warning_reason(error))
     result['skipped_revisions'] = skipped_items
-    receiver.save_json(state_path,result)
     # Alert once per change: the tick repeats every few minutes and the same damaged old round
-    # must not page again on every tick.
-    if skipped_items and skipped_items != previous.get('skipped_revisions'):
-        _emit_round_skip_alert('drive-receive discover', episode, len(skipped_items),
-                               max(revision_total, len(skipped_items)),
-                               skipped_items, notify=notify)
+    # must not page again on every tick. The set counts as alerted only after it was handed on,
+    # so a failed hand-off is retried on the next tick instead of being lost.
+    alerted = previous.get('alerted_skipped_revisions', [])
+    if skipped_items and skipped_items != alerted:
+        if _emit_round_skip_alert('drive-receive discover', episode, len(skipped_items),
+                                  max(revision_total, len(skipped_items)), skipped_items, notify=notify):
+            alerted = skipped_items
+    elif not skipped_items:
+        alerted = []
+    result['alerted_skipped_revisions'] = alerted
+    receiver.save_json(state_path,result)
     return result
 
 

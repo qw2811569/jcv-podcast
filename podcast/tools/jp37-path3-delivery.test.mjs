@@ -74,6 +74,7 @@ test('C-P3-05: 稿件含無效 UTF-8 位元組時保留原件交付、標 ERROR 
   assert.equal(result.diagnostics.checks[0].status, 'ERROR')
   assert.ok(result.warnings.includes('CANDIDATE_DIAGNOSTICS_ERROR'))
   assert.equal(alerts.length, 1)
-  assert.match(alerts[0].body, /跳過 1 項、共 1 項/u)
+  assert.match(alerts[0].body, /跳過 1 項、共 2 項/u)
+  assert.match(alerts[0].body, /broadcast-script\.md\(INVALID_UTF8\)/u)
   assert.deepEqual(fs.readFileSync(path.join(candidateRoot, 'ep67', 'r2', 'broadcast-script.md')), invalidScriptBytes)
 })

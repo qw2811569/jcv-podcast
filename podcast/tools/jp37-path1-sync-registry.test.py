@@ -81,5 +81,34 @@ class Path1SyncRegistryTest(unittest.TestCase):
             self.assertEqual(reg['episodes']['ep56']['status'], 'in_production')
 
 
+    def test_duplicate_prefix_still_stops_whole_run_even_with_valid_active_episode(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            ep54 = '<item><title>EP.54｜重複</title><guid>g-54a</guid><pubDate>Fri, 11 Sep 2026 16:00:00 GMT</pubDate><enclosure url="https://cdn.example/54.mp3"/></item>'
+            ep54b = ep54.replace('g-54a', 'g-54b')
+            ep56 = '<item><title>EP.56｜正常上架</title><guid>g-56</guid><pubDate>Fri, 18 Sep 2026 16:00:00 GMT</pubDate><enclosure url="https://cdn.example/56.mp3"/></item>'
+            rss = self._setup(tmp, ep54 + ep54b + ep56)
+            alerts = []
+            with self.assertRaisesRegex(ValueError, 'ep54 RSS 有 2 個同前綴 item'):
+                mod.reconcile(tmp, rss, write=True, now=datetime(2026, 9, 18, 17, 0, tzinfo=timezone.utc),
+                              alert_fn=lambda *a: alerts.append(a))
+            reg = json.loads((tmp / 'episode-registry.json').read_text(encoding='utf-8'))
+            self.assertEqual(reg['episodes']['ep56']['status'], 'in_production')
+            self.assertEqual(alerts, [])
+
+    def test_check_mode_reports_skips_but_sends_no_alert(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            good = '<item><title>EP.56｜正常上架</title><guid>g-56</guid><pubDate>Fri, 18 Sep 2026 16:00:00 GMT</pubDate><enclosure url="https://cdn.example/56.mp3"/></item>'
+            bad = '<item><title>EP.54｜壞日期</title><guid>g-54</guid><pubDate>not-a-date</pubDate><enclosure url="https://cdn.example/54.mp3"/></item>'
+            rss = self._setup(tmp, good + bad)
+            alerts = []
+            res = mod.reconcile(tmp, rss, write=False, now=datetime(2026, 9, 18, 17, 0, tzinfo=timezone.utc),
+                                alert_fn=lambda *a: alerts.append(a))
+            self.assertEqual(res['status'], 'WOULD_UPDATE')
+            self.assertEqual([x['episode'] for x in res['skipped']], ['ep54'])
+            self.assertEqual(alerts, [])
+
+
 if __name__ == '__main__':
     unittest.main()

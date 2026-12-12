@@ -146,6 +146,28 @@ class Path3ToleranceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'INVALID_OR_REPEATED_PAGE_TOKEN'):
                 disc.discover('ep67', root / 'out', root / 'state', drive)
 
+    def test_b_p3_09_corrupt_receipt_does_not_hide_listing_error_on_same_round(self):
+        drive = FakeDrive()
+        r0_folder, _ = drive.add_revision(0, complete=True)
+        drive.add_revision(1, complete=True)
+        real_listing = drive.listing
+        calls = []
+
+        def listing(ident, page_token=None):
+            if ident == r0_folder: calls.append(page_token)
+            page = real_listing(ident, page_token)
+            if ident == r0_folder and page.get('next_page_token'):
+                page['next_page_token'] = '1'
+            return page
+
+        drive.listing = listing
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.corrupt_local_receipt(root, 0)
+            with self.assertRaisesRegex(ValueError, 'INVALID_OR_REPEATED_PAGE_TOKEN'):
+                disc.discover('ep67', root / 'out', root / 'state', drive)
+        self.assertGreaterEqual(len(calls), 2)
+
     def test_a_p3_03_out_of_scope_null_title_listing_row_stops_as_before(self):
         drive = FakeDrive()
         drive.add_revision(1, complete=True)
@@ -183,6 +205,42 @@ class Path3ToleranceTest(unittest.TestCase):
             rows = [json.loads(line) for line in spool.read_text().splitlines()]
             self.assertEqual(len(rows), 1)
             self.assertRegex(rows[0]['body'], r'跳過 1 項、共 2 項')
+
+
+    def test_discover_retries_alert_next_tick_when_spool_write_failed(self):
+        drive = FakeDrive()
+        drive.add_revision(0, complete=True)
+        drive.add_revision(1, complete=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.corrupt_local_receipt(root, 0)
+            broken = root / 'not-a-file'
+            broken.mkdir()  # opening a directory for append fails
+            with mock.patch.dict(os.environ, {'JCV_ROUND_ALERT_SPOOL': str(broken)}):
+                first = disc.discover('ep67', root / 'out', root / 'state', drive)
+            self.assertEqual(first['selected_revision'], 1)
+            self.assertEqual(first['alerted_skipped_revisions'], [])
+            spool = root / 'spool.jsonl'
+            with mock.patch.dict(os.environ, {'JCV_ROUND_ALERT_SPOOL': str(spool)}):
+                second = disc.discover('ep67', root / 'out', root / 'state', drive)
+                third = disc.discover('ep67', root / 'out', root / 'state', drive)
+            self.assertEqual(second['alerted_skipped_revisions'], ['r0(LOCAL_RECEIPT_CORRUPT)'])
+            self.assertEqual(third['alerted_skipped_revisions'], ['r0(LOCAL_RECEIPT_CORRUPT)'])
+            self.assertEqual(len(spool.read_text().splitlines()), 1)
+
+    def test_discover_spool_fifo_fails_fast_without_blocking(self):
+        drive = FakeDrive()
+        drive.add_revision(0, complete=True)
+        drive.add_revision(1, complete=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.corrupt_local_receipt(root, 0)
+            fifo = root / 'fifo'
+            os.mkfifo(fifo)
+            with mock.patch.dict(os.environ, {'JCV_ROUND_ALERT_SPOOL': str(fifo)}):
+                result = disc.discover('ep67', root / 'out', root / 'state', drive)
+            self.assertEqual(result['selected_revision'], 1)
+            self.assertEqual(result['alerted_skipped_revisions'], [])
 
 
 class OneAlertPerDriveTickTest(unittest.TestCase):
@@ -277,6 +335,27 @@ class OneAlertPerDriveTickTest(unittest.TestCase):
                               flush_alerts=flush)
             self.assertEqual(len(sent), 1)
             self.assertNotIn('JCV_ROUND_ALERT_SPOOL', os.environ)
+
+
+    def test_each_tick_gets_its_own_regular_spool_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'round-alerts.jsonl').mkdir()  # stale/hostile fixed name is never used
+            result, sent, spools = self.run_tick(root, {'discover'})
+            self.assertEqual(result['status'], 'DELIVERED')
+            self.assertEqual(len(sent), 1)
+            self.assertNotEqual(Path(spools[0]).name, 'round-alerts.jsonl')
+            self.assertFalse(Path(spools[0]).exists())
+
+    def test_delivery_child_alert_diagnostics_are_relayed(self):
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stderr(buf):
+            tick.relay_alert_diagnostics(b'secret noise\n{"status":"OPS_ALERT_SPOOL_ERROR","error":"EACCES"}\n{"status":"OTHER"}\n')
+        lines = buf.getvalue().splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertIn('OPS_ALERT_SPOOL_ERROR', lines[0])
+        self.assertNotIn('secret', buf.getvalue())
 
 
 if __name__ == '__main__':
