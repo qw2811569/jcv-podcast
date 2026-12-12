@@ -13,7 +13,7 @@ config that is disabled or invalid. No real formal root or Google is read.
 """
 import sys
 sys.dont_write_bytecode = True
-import base64, hashlib, importlib.util, io, json, os, subprocess, tempfile, unittest
+import base64, hashlib, importlib.util, io, json, os, re, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -112,6 +112,55 @@ class StopNotificationTest(unittest.TestCase):
         self.assertEqual(receipt['notification'], {'action': 'no_channel_volume_unmounted'})
         self.assertEqual(receipt['config_source'], 'formal_volume_unmounted')
         self.assertIn('podcast:drive-feed STOPPED ep80 2026-12-11-fri-1', self.coord.read_text())
+
+    def test_redirected_formal_config_path_is_never_read(self):
+        """A link anywhere from the volume down to the config (directory or file) names no channel."""
+        elsewhere = self.base / 'elsewhere'; (elsewhere / 'production-notify').mkdir(parents=True)
+        (elsewhere / 'production-notify/telegram-channel.json').write_text('{"enabled":true,"env_file":"/x"}')
+        (self.formal / 'data').symlink_to(elsewhere, target_is_directory=True)
+        runner = Recorder()
+        receipt = self.alert(self.stop('fri'), runner)
+        self.assertEqual(runner.calls, [])
+        self.assertEqual(receipt['config_source'], 'formal_config_untrusted:FORMAL_CONFIG_PATH_REDIRECTED')
+        self.assertEqual(receipt['notification'], {'action': 'no_channel_config_untrusted'})
+        self.assertIn('podcast:drive-feed STOPPED ep80 2026-12-11-fri-1', self.coord.read_text())
+        (self.formal / 'data').unlink(); (self.formal / FLAG).parent.mkdir(parents=True)
+        (self.formal / FLAG).symlink_to(elsewhere / 'production-notify/telegram-channel.json')
+        runner = Recorder()
+        receipt = self.alert(self.stop('wed'), runner)
+        self.assertEqual((runner.calls, receipt['config_source']), ([], 'formal_config_untrusted:FORMAL_CONFIG_PATH_REDIRECTED'))
+        # A formal root outside the mounted volume is refused before any open.
+        runner = Recorder()
+        with patch.object(cycle.platform, 'system', lambda: 'Darwin'), \
+                patch.object(cycle.os.path, 'ismount', lambda p: Path(p) == self.volume):
+            receipt = cycle.alert_friday_stop(self.stop('fri'), coordination=self.coord, notification_root=self.state,
+                                              runner=runner, formal_volume=self.volume, formal_root=elsewhere)
+        self.assertEqual((runner.calls, receipt['config_source']), ([], 'formal_config_untrusted:FORMAL_CONFIG_OUTSIDE_VOLUME'))
+
+    def test_production_fallback_passes_the_reader_pins_first(self):
+        """Without a fixture root the formal root comes only from the reader's host/volume/clone pins."""
+        def alert(context):
+            runner = Recorder()
+            with patch.object(cycle.platform, 'system', lambda: 'Darwin'), \
+                    patch.object(cycle.os.path, 'ismount', lambda p: Path(p) == self.volume), \
+                    patch.object(cycle.formal_reader, 'MAC_FORMAL_VOLUME', self.volume), \
+                    patch.object(cycle.formal_reader, 'source_context', context):
+                return cycle.alert_friday_stop(self.stop('fri'), coordination=self.coord,
+                                               notification_root=self.state, runner=runner), runner
+        def pin_mismatch(mac_local):
+            raise ValueError('FORMAL_MAC_DIRECTORY_PIN_MISMATCH')
+        receipt, runner = alert(pin_mismatch)
+        self.assertEqual((runner.calls, receipt['config_source']), ([], 'formal_config_untrusted:FORMAL_MAC_DIRECTORY_PIN_MISMATCH'))
+        receipt, runner = alert(lambda mac_local: ({'kind': 'mac-local/v1'}, self.formal) if mac_local is True else None)
+        self.assertEqual(receipt['config_source'], 'formal_root')
+        self.assertEqual(runner.calls[0][4:6], [str(self.state), str(self.formal)])
+
+    def test_installer_state_link_is_still_the_state_config(self):
+        target = self.base / 'own-channel.json'; target.write_text('{"enabled":false}')
+        flag = self.state / FLAG; flag.parent.mkdir(parents=True); flag.symlink_to(target)
+        runner = Recorder()
+        self.assertEqual(self.alert(self.stop('fri'), runner)['config_source'], 'state')
+        self.assertEqual(runner.calls[0][4:6], [str(self.state), str(self.state)])
 
     def test_real_sender_reads_formal_config_read_only_and_writes_only_state(self):
         """Node sendOpsAlert end to end with fixture configs; neither can reach Telegram."""
@@ -240,6 +289,20 @@ class CapacityAndExtensionTest(unittest.TestCase):
                          (256 * MiB, 32 * MiB, 96 * MiB, 800))
         self.assertEqual(reader.transport_plan({'files': []})['transport']['max_total_bytes'], 352 * MiB)
         self.assertEqual(cycle.RESUME_SNAPSHOT_LIMIT, 480 * MiB)
+        # The chunk plan's 352 MiB total is the reader's two per-run limits added up; collect stops first
+        # (SOURCE_CAPACITY_EXCEEDED with MiB, through the trusted local envelope), so it is a backstop only.
+        chunk_limit = re.search(r'^const MAX_TOTAL = (\d+) \* 1024 \* 1024\b', (TOOLS / 'read-drive-formal-inputs.mjs').read_text(), re.M)[1]
+        self.assertEqual(int(chunk_limit) * MiB, reader.MAX_TOTAL + reader.MAX_CARD_TOTAL)
+
+    def test_resume_snapshot_over_480_mib_is_a_capacity_stop_not_a_pin_mismatch(self):
+        tmp = self.root / 'resume'; tmp.mkdir()
+        snapshot = tmp / 'snapshot.json'; snapshot.write_bytes(b'x' * 11)
+        binding = {'path': str(snapshot), 'sha256': sha(b'x' * 11)}
+        self.assertEqual(cycle.pinned_bytes(binding, 11), b'x' * 11)
+        with self.assertRaisesRegex(ValueError, r'^SOURCE_CAPACITY_EXCEEDED: snapshot\.json \(0\.0/0\.0 MiB\)$'):
+            cycle.pinned_bytes(binding, 10)
+        with self.assertRaisesRegex(ValueError, '^RESUME_EVIDENCE_PIN_MISMATCH$'):
+            cycle.pinned_bytes({**binding, 'sha256': '0' * 64}, 11)
 
     def test_research_total_at_limit_minus_one_equal_and_plus_one(self):
         big = self.write('ep81/big.json', b'x' * 4096)

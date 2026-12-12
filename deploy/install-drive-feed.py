@@ -119,7 +119,8 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
             result['config_entry'] = str(error)
         channel = mac_channel_target(mac['home'], telegram_channel)
         if telegram_channel is None and not channel.is_file():
-            result['warning'] = 'MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED: Friday STOP Telegram delivery is disabled'
+            result['warning'] = ('MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED: no state channel config; Wednesday/Friday STOP alerts '
+                                 'read the formal root config (read only) once its volume and path pins pass, else stay local')
         name = 'jcv-podcast-drive-feed.plist'
         # Directory identities are taken here, by the trusted installer, from the real directories
         # (never by the release itself). Until HA installs the clone and release they stay pending.

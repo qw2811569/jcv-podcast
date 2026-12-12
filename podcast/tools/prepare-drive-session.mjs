@@ -304,7 +304,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       continue
     }
     const extension = extensionOf(relative)
-    if (keptOutOfInbox(relative)) continue
+    // Presentation originals never become upload rows, even when a snapshot carries their bytes.
+    if (keptOutOfInbox(relative) || notTransportedOriginal(relative)) continue
     const name = inboxName(episode, relative, sha(raw))
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)

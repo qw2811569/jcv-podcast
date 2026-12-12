@@ -421,3 +421,25 @@ test('JP-39: upper-case image/HTML extensions in real file names keep the prior 
     assert.ok(m.files.filter(f => f.file_name.endsWith('.HTML')).every(f => f.mime_type === 'text/html'))
   } finally { fs.rmSync(parent, { recursive: true, force: true }) }
 })
+
+test('JP-39: mixed-case names declared in deliverables.json and series producer originals are matched lower-cased', () => {
+  // A declared .Png that is missing switches the series to repo standard (it was silently skipped before).
+  const missing = fixture(); add(missing, 'ep66/deliverables.json', { artifacts: { friday_carousel: { evidence: '下週族群風向/EP66-evidence.Png' } } })
+  let p = planCardMaterials({ snapshot: missing })
+  assert.equal(p.requirements.find(r => r.role === 'friday_carousel').template_source, 'repo-standard')
+  // A declared .JPG that is present travels as a template with the prior series.
+  const present = fixture('wed')
+  add(present, 'ep65/deliverables.json', { artifacts: { weekly_scorecard: '每週對帳單/EP65-每週對帳單-{window_end}.JPG' } })
+  add(present, 'ep65/每週對帳單/EP65-每週對帳單-2026-10-21.JPG', Buffer.from([255, 216, 255, 1]))
+  p = planCardMaterials({ snapshot: present })
+  assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  assert.ok(p.files.some(f => f.kind === 'template' && f.path === 'ep65/每週對帳單/EP65-每週對帳單-2026-10-21.JPG'))
+  // Series producer originals named .JSON / .CSV are kept like their lower-case siblings.
+  const series = fixture()
+  add(series, 'ep68/每週台股大小事/producer-source.JSON', { episode: 'ep68' })
+  add(series, 'ep66/每週台股大小事/producer-rows.CSV', 'code\n2330\n')
+  p = planCardMaterials({ snapshot: series })
+  assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  assert.ok(p.files.some(f => f.path === 'ep68/每週台股大小事/producer-source.JSON' && f.kind === 'current'))
+  assert.ok(p.files.some(f => f.path === 'ep66/每週台股大小事/producer-rows.CSV' && f.kind === 'prior_episode_reference'))
+})

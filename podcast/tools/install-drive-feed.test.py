@@ -560,6 +560,17 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
                 self.assertEqual(sink[0][0]['reason'], 'MAC_CONFIG_ENTRY_MISSING')
                 alert = json.loads((st/'preflight/2026-12-11-fri-2.alert.json').read_text())
                 self.assertEqual(alert['outcome'], 'ATTEMPTED_RECEIPT')
+                # JP-39: release verified but the state cutover refused (Wednesday slot): the same one STOP
+                # and notification through the verified release, with the directory pin handed to it.
+                marker = (st/'cutover.json').read_bytes(); (st/'cutover.json').unlink()
+                friday = dt.datetime(2026, 12, 16, 7, 35, tzinfo=dt.timezone.utc)
+                os.environ.pop('JCV_FEED_FORMAL_DIRECTORY_PIN', None)
+                self.assertEqual(g['run_feed'](release, pin, st, pins), 1)
+                self.assertEqual((sink[-1][0]['reason'], sink[-1][0]['slot'], executed), ('MAC_CUTOVER_MARKER_REQUIRED', 'wed', []))
+                self.assertEqual(os.environ['JCV_FEED_FORMAL_DIRECTORY_PIN'], f'clone={clone.lstat().st_ino}')
+                alert = json.loads((st/'preflight/2026-12-16-wed.alert.json').read_text())
+                self.assertEqual(alert['outcome'], 'ATTEMPTED_RECEIPT')
+                (st/'cutover.json').write_bytes(marker)
                 # Trusted, config OK: exec of the verified release with the HA directory pin handed down.
                 entry.write_bytes(b'NOT-A-SECRET-FIXTURE'); entry.chmod(0o600)
                 cwd = os.getcwd()
@@ -695,6 +706,9 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve(); home, entry = self.home(base)
             state = base/'state'; (state/'logs').mkdir(parents=True)
+            # The state directory's own (fixture, disabled) channel config: on a Mac the release never
+            # falls back to the real formal volume's pins or config here.
+            flag = state/'data/production-notify/telegram-channel.json'; flag.parent.mkdir(parents=True); flag.write_text('{"enabled":false}')
             sink = []
             def isolated_sink(command, **kwargs):
                 sink.append(command[-1])  # the de-identified body; never a real channel

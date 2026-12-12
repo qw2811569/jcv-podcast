@@ -976,7 +976,7 @@ class FailureNoticeDriveApiTest(FakeDriveCase):
         state_path.write_bytes(raw)
         return raw
 
-    def run_mac_stopped_main(self, state_root, run_root, key='2026-12-04-fri-1', episode='ep78'):
+    def run_mac_stopped_main(self, state_root, run_root, key='2026-12-04-fri-1', episode='ep78', alert=None):
         class Clock(datetime.datetime):
             @classmethod
             def now(cls, tz=None):
@@ -1001,11 +1001,26 @@ class FailureNoticeDriveApiTest(FakeDriveCase):
                 mock.patch.object(self.dc.platform, 'system', return_value='Darwin'), \
                 mock.patch.object(self.dc, 'require_development_host'), \
                 mock.patch.object(self.dc, 'market_closure', return_value=None), \
-                mock.patch.object(self.dc, 'alert_friday_stop'), \
+                mock.patch.object(self.dc, 'alert_friday_stop', *([alert] if alert else [])), \
                 mock.patch.object(self.dc.subprocess, 'run', side_effect=dispatch_run), \
                 contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
             code = self.dc.main(['--state-root', str(state_root), '--run-root', str(run_root)])
         return code, stdout_buf.getvalue(), stderr_buf.getvalue()
+
+    def test_stop_alert_is_sent_before_the_drive_failure_notice(self):
+        """JP-39: the Drive notice may wait on the uploader; the STOP alert never waits behind it."""
+        state_root = Path(self.tmp.name).resolve() / 'fn-order'
+        order = []
+        def alert(result):
+            order.append(('alert', result['status']))
+            return {'notification': {'action': 'TEST_SINK'}}
+        def notice(root, key, **kwargs):
+            order.append(('notice', key))
+            return {'status': 'FAILURE_NOTICE_TEST_SINK', 'key': key}
+        with mock.patch.object(self.dc, 'publish_failure_notice', notice):
+            code, stdout, _ = self.run_mac_stopped_main(state_root, Path(self.tmp.name).resolve() / 'fn-order-runs', alert=alert)
+        self.assertEqual(json.loads(stdout.strip().splitlines()[-1])['status'], 'STOPPED')
+        self.assertEqual(order, [('alert', 'STOPPED'), ('notice', '2026-12-04-fri-1')])
 
     def test_failure_notice_created_reused_and_confirmed_without_codex(self):
         state_root = Path(self.tmp.name).resolve() / 'fn-ok'

@@ -442,7 +442,14 @@ def run_feed(root, expected, state, pins_raw, *, runner=subprocess.run):
         # Nothing from the release has run; record the first error without loading release code.
         preflight_stop(root, state, started, str(error), runner=runner, alert=False)
         return 1
-    verify_cutover(state)
+    # The release's STOP alert re-verifies the formal config path through the reader's own pins.
+    os.environ[DIRECTORY_PIN_ENV] = f'clone={pins["clone"]}'
+    try:
+        verify_cutover(state)
+    except ValueError as error:
+        # Release verified, state refused: same one STOP and notification as a config refusal (JP-39).
+        preflight_stop(root, state, started, str(error).split(':', 1)[0], runner=runner, verified=verified, device=device)
+        return 1
     report = config_entry_report()
     if report['status'] != 'OK':
         # Stop immediately; leave a slot-correlated, de-identified STOP for the monitor.

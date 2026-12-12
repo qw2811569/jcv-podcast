@@ -239,7 +239,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
     for (const item of series) {
       let directory = item.directory
       const windowEnd = json(`${ep}/weekly-scorecard-delivery.json`)?.window?.end
-      const declared = strings(manifest?.artifacts?.[item.role]).filter(p => /\.(html|png|jpe?g)$/u.test(p)).flatMap(p => {
+      const declared = strings(manifest?.artifacts?.[item.role]).filter(p => /\.(html|png|jpe?g)$/iu.test(p)).flatMap(p => {
         if (p.includes('{window_end}')) {
           if (!validDate(windowEnd)) { gap(`${ep}/weekly-scorecard-delivery.json: missing valid window.end for declared template`); return [] }
           p = p.replaceAll('{window_end}', windowEnd)
@@ -279,7 +279,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
       }
       if (slot === 'fri') take(prefix + 'card-data.json', kind, ep === episode)
       // Preserve the series' producer originals, not just card-data's presentation fields.
-      for (const p of names.filter(p => /\.(json|csv)$/u.test(p))) take(p, kind)
+      for (const p of names.filter(p => /\.(json|csv)$/iu.test(p))) take(p, kind)
     }
   }
   if (!previous) for (const item of series) {

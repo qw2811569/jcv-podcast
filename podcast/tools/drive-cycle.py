@@ -1648,7 +1648,11 @@ def pinned_bytes(binding, limit=4 * 1024 * 1024):
         raise ValueError('RESUME_EVIDENCE_PATH_UNSAFE')
     with path.open('rb') as source:
         raw = source.read(limit + 1)
-    if len(raw) > limit or hashlib.sha256(raw).hexdigest() != binding['sha256']:
+    if len(raw) > limit:
+        # Over the size bound is a capacity stop with the actual MiB, not a pin mismatch (JP-39).
+        size = max(len(raw), path.stat().st_size)
+        raise ValueError(f'SOURCE_CAPACITY_EXCEEDED: {path.name} ({size / 1048576:.1f}/{limit / 1048576:.1f} MiB)')
+    if hashlib.sha256(raw).hexdigest() != binding['sha256']:
         raise ValueError('RESUME_EVIDENCE_PIN_MISMATCH')
     return raw
 
@@ -2054,10 +2058,49 @@ TELEGRAM_CHANNEL_REL = Path('data/production-notify/telegram-channel.json')
 CAPACITY_WARNING_RATIO = (4, 5)  # warn at >= 80% of the research transport limit; never stops
 
 
+def formal_config_on_volume(volume, root):
+    """Raise ValueError unless every directory from the mounted volume down to the channel config is
+    a real directory on that volume (opened without following links), and the config itself is a
+    regular file there or absent. Absence is left to the config reader to prove and report."""
+    try:
+        relative = (Path(root) / TELEGRAM_CHANNEL_REL).relative_to(volume)
+    except ValueError:
+        raise ValueError('FORMAL_CONFIG_OUTSIDE_VOLUME') from None
+    if '..' in relative.parts:
+        raise ValueError('FORMAL_CONFIG_OUTSIDE_VOLUME')
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    directory = os.open(volume, flags)
+    try:
+        device = os.fstat(directory).st_dev
+        for part in relative.parts[:-1]:
+            try:
+                child = os.open(part, flags, dir_fd=directory)
+            except FileNotFoundError:
+                return
+            except OSError:
+                raise ValueError('FORMAL_CONFIG_PATH_REDIRECTED') from None
+            os.close(directory)
+            directory = child
+            if os.fstat(directory).st_dev != device:
+                raise ValueError('FORMAL_CONFIG_VOLUME_MISMATCH')
+        try:
+            info = os.stat(relative.parts[-1], dir_fd=directory, follow_symlinks=False)
+        except FileNotFoundError:
+            return
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError('FORMAL_CONFIG_PATH_REDIRECTED')
+        if info.st_dev != device:
+            raise ValueError('FORMAL_CONFIG_VOLUME_MISMATCH')
+    finally:
+        os.close(directory)
+
+
 def notification_config(notification_root, *, formal_volume=None, formal_root=None):
-    """Where the channel config is read from (read only): the state directory's own config, else on
-    Darwin the formal root's. Returns (config_dir, source); config_dir is None when the formal volume
-    is not mounted. Locks, dedupe state and logs always stay under notification_root."""
+    """Where the channel config is read from (read only): the state directory's own config (the
+    installer's link included), else on Darwin the formal root's. The formal fallback first passes
+    the reader's own host, volume and clone-directory pins (source_context), then the path walk
+    above. Returns (config_dir, source); config_dir is None when no trusted config can be named.
+    Locks, dedupe state and logs always stay under notification_root."""
     notification_root = Path(notification_root)
     if platform.system() != 'Darwin' or os.path.lexists(notification_root / TELEGRAM_CHANNEL_REL):
         return notification_root, 'state'
@@ -2068,7 +2111,13 @@ def notification_config(notification_root, *, formal_volume=None, formal_root=No
         return None, 'formal_volume_unmounted'
     if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode) or not os.path.ismount(volume):
         return None, 'formal_volume_unmounted'
-    return Path(formal_root or formal_reader.MAC_FORMAL_ROOT), 'formal_root'
+    try:
+        root = Path(formal_root) if formal_root is not None else formal_reader.source_context(True)[1]
+        formal_config_on_volume(volume, root)
+    except (ValueError, OSError) as error:
+        code = str(error).split(':', 1)[0] if isinstance(error, ValueError) else type(error).__name__
+        return None, 'formal_config_untrusted:' + (code if re.fullmatch(r'[A-Z][A-Z0-9_]{2,63}|[A-Za-z]{1,40}', code) else 'UNKNOWN')
+    return root, 'formal_root'
 
 
 def capacity_warning(result):
@@ -2134,9 +2183,10 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     config_dir, receipt['config_source'] = notification_config(
         notification_root, formal_volume=formal_volume, formal_root=formal_root)
     if config_dir is None:
-        # The release only runs from the formal volume, so this is reached by a direct caller only;
-        # the wrapper records the same code itself without loading release code.
-        receipt['notification'] = {'action': 'no_channel_volume_unmounted'}
+        # Unmounted: reached by a direct caller only (the wrapper records the same code itself without
+        # loading release code). Untrusted: the formal config path failed its pins; nothing is read.
+        receipt['notification'] = {'action': 'no_channel_volume_unmounted'} \
+            if receipt['config_source'] == 'formal_volume_unmounted' else {'action': 'no_channel_config_untrusted'}
     else:
         module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
         script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
@@ -2294,6 +2344,12 @@ def main(argv=None):
         result = (execute_replay(now, args.state_root, replay, upload) if replay else
                   execute_slot(now, args.state_root, prepare, upload,
                                source_route=formal_reader.MAC_LOCAL if mac_local else None))
+    # The STOP alert goes first (JP-39): the Drive failure notice below may wait on the uploader.
+    try:
+        alert_friday_stop(result)
+    except Exception as error:
+        # The feed result and exit code never depend on the alert path.
+        print(json.dumps({'status': 'FEED_ALERT_LOCAL_ERROR', 'error_type': type(error).__name__}), file=sys.stderr, flush=True)
     if mac_local and not replay and not args.resume_prepare_key and result['status'] in {'STOPPED', 'ALREADY_STOPPED', 'RETRYABLE'}:
         date, kind = slot
         key = f'{date}-{kind}' + (f'-{feed_number_for(now)}' if kind == 'fri' else '')
@@ -2303,11 +2359,6 @@ def main(argv=None):
             notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': type(error).__name__}
         if notice is not None:
             print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
-    try:
-        alert_friday_stop(result)
-    except Exception as error:
-        # The feed result and exit code never depend on the alert path.
-        print(json.dumps({'status': 'FEED_ALERT_LOCAL_ERROR', 'error_type': type(error).__name__}), file=sys.stderr, flush=True)
     print(json.dumps(result, ensure_ascii=False), flush=True)
     if mac_local:
         # After the feed result is printed: the batch check never changes it or the exit code.

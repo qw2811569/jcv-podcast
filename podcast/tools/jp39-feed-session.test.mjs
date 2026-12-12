@@ -63,6 +63,17 @@ test('a brief with .PDF and .PPTX inputs is ready: PDF ships as application/pdf,
   })
 })
 
+test('presentation bytes inside a snapshot are never an upload row, in any case', () => {
+  const s = snapshot(s => [add(s, 'ep68/research/法說會 Deck.PPTX', Buffer.from('PK deck fixture')), add(s, 'ep68/research/old.ppt', Buffer.from('legacy deck'))])
+  add(s, 'ep68/research/loose Deck.Pptx', Buffer.from('PK loose deck'))
+  build(s, result => {
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    assert.deepEqual(manifest.files.filter(row => /\.pptx?$/iu.test(row.source ?? '') || /\.pptx?$/iu.test(row.file_name)), [])
+    assert.ok(result.other_gaps.includes('ep68/research/法說會 Deck.PPTX: presentation original not transported (C-P4-01)'))
+    assert.ok(result.other_gaps.includes('ep68/research/old.ppt: presentation original not transported (C-P4-01)'))
+  })
+})
+
 test('chunk plan total: 352 MiB passes, one byte more stops with the actual MiB', () => {
   const rows = n => Array.from({ length: n }, (_, i) => ({ path: `ep80/r${i}.json`, bytes: 32 * MiB, sha256: 'b'.repeat(64) }))
   const chunks = batches => batches.flat().length
