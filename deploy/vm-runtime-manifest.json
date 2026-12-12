@@ -299,7 +299,7 @@
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
-      "sha256": "5811f344713cd6284a18bd101d1616d8524ad758a4c9ab15b0e1732510a6c22f"
+      "sha256": "ea298a738240ae10c061001367d123044bed201200b44f4a5bc32892a7fddc87"
     },
     {
       "path": "podcast/tools/build-transcript-reading-projection.mjs",
@@ -551,11 +551,11 @@
     },
     {
       "path": "podcast/tools/collect-candidate-financials.mjs",
-      "sha256": "eeaf77b53ed59a717fc68c91a21adfe507ab525915cd9b9190e4e067455d6bd4"
+      "sha256": "0fa6e07f0aaa8e8cb14a985b34dcc3ae95e766ef7ba2b013361480d584fec80c"
     },
     {
       "path": "podcast/tools/collect-editorial-intake.mjs",
-      "sha256": "a30ae62a6186901bd70a4f99369d5ed48212878e5236e19535a7cae04b68b737"
+      "sha256": "d376c017a94dd3829840a3d6beb5eec0221b4a9f9f59e5f3cb6c1b52df80e467"
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
@@ -575,7 +575,7 @@
     },
     {
       "path": "podcast/tools/collect-reveal-scan.mjs",
-      "sha256": "d693d02ea014465071e7b7096ed1c606993eaa0dbdf41daf51e20c7bbea1b55f"
+      "sha256": "05ed6615b2d906d245fbd9dab184aabc44a9f73b11e46acfb29e0349dbde159f"
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
@@ -1507,7 +1507,7 @@
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
-      "sha256": "d2a831d1516497236f5cde341df4b2b982bad197cdc83035ea95ce6f6b989c61"
+      "sha256": "0d42ad5dc55f4b9cc60a1e580e1dae4992cbf06299f49e13c858945c8acd8aa3"
     },
     {
       "path": "podcast/tools/prepare-ep58-friday-release.mjs",

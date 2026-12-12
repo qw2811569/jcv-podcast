@@ -163,14 +163,6 @@ export function parseResearchMarketDay(json, { market, kind, date, stockIds, gap
       if (v.slice(2).some((n) => !Number.isFinite(n))) throw Error(`TPEX_FLOW_NUMBER ${id}`)
       for (let i = 2; i <= 20; i += 3) if (v[i] - v[i + 1] !== v[i + 2]) throw Error(`TPEX_FLOW_IDENTITY ${id}`)
       if (v[4] + v[7] !== v[10] || v[16] + v[19] !== v[22] || v[10] + v[13] + v[22] !== v[23]) {
-        if (Array.isArray(gaps)) {
-          flowMismatchCount += 1
-          if (flowMismatchCount > maxFlowMismatchesPerDay) {
-            throw Error(`FLOW_TOTAL_SYSTEMIC_MISMATCH TPEX ${date} count=${flowMismatchCount}`)
-          }
-          gaps.push({ date, stock_id: id, market, kind: 'flow', reason: 'FLOW_TOTAL_MISMATCH' })
-          continue
-        }
         throw Error(`TPEX_FLOW_TOTAL ${id}`)
       }
       Object.assign(output, { foreign_ex_dealer_net_shares: v[4], foreign_dealer_net_shares: v[7], trust_net_shares: v[13], dealer_net_shares: v[22], total_net_shares: v[23] })
@@ -179,10 +171,10 @@ export function parseResearchMarketDay(json, { market, kind, date, stockIds, gap
       output.actual_institutional_net_ntd = null
       const legs = ['foreign_ex_dealer_net_shares', 'foreign_dealer_net_shares', 'trust_net_shares', 'dealer_net_shares'].map((key) => output[key])
       if (legs.every(Number.isFinite) && legs.reduce((a, b) => a + b, 0) !== output.total_net_shares) {
-        if (Array.isArray(gaps)) {
+        if (market === 'twse' && Array.isArray(gaps)) {
           flowMismatchCount += 1
           if (flowMismatchCount > maxFlowMismatchesPerDay) {
-            throw Error(`FLOW_TOTAL_SYSTEMIC_MISMATCH ${market.toUpperCase()} ${date} count=${flowMismatchCount}`)
+            throw Error(`FLOW_TOTAL_SYSTEMIC_MISMATCH TWSE ${date} count=${flowMismatchCount}`)
           }
           gaps.push({ date, stock_id: id, market, kind: 'flow', reason: 'FLOW_TOTAL_MISMATCH' })
           continue

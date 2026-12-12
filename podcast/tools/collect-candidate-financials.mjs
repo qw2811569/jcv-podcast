@@ -895,29 +895,9 @@ export async function collectCandidateFinancials({
   let firstDatasetError = null
   for (const key of datasetKeys) {
     const source = SOURCES[key]
+    let fetched
     try {
-      const { json, bytes, transport } = await fetchJson(resolvedFetch, source.url)
-      const indexed = indexOpenApiRows(json, source.dataset)
-      if (indexed.skippedRows > 0) {
-        warn('OPENAPI_NON_OBJECT_ROWS_SKIPPED', `${source.dataset} 跳過 ${indexed.skippedRows} 筆非 object 列`, { dataset: source.dataset, skipped_rows: indexed.skippedRows })
-      }
-      datasets[key] = { source, indexed }
-      const frozen = freezeRawUnder(podcastRoot, json, { write })
-      receipts.push({
-        dataset: source.dataset,
-        source_url: source.url,
-        market: source.market,
-        kind: source.kind,
-        period_basis: source.period_basis,
-        unit: source.unit,
-        path: frozen.path,
-        sha256: frozen.sha256,
-        bytes: frozen.bytes,
-        response_bytes: bytes,
-        ...(transport ? { transport } : {}),
-        row_count: indexed.rowCount,
-        fetched_at: retrievedAt,
-      })
+      fetched = await fetchJson(resolvedFetch, source.url)
     } catch (error) {
       if (!firstDatasetError) firstDatasetError = error
       datasets[key] = null
@@ -927,8 +907,31 @@ export async function collectCandidateFinancials({
         source_url: source.url,
         reason: error.message,
       })
-      warn('OPENAPI_DATASET_UNAVAILABLE', `${source.dataset} 抓取／解析失敗，相關市場候選將標為缺口：${error.message}`, { dataset: source.dataset })
+      warn('OPENAPI_DATASET_UNAVAILABLE', `${source.dataset} 抓取失敗，相關市場候選將標為缺口：${error.message}`, { dataset: source.dataset })
+      continue
     }
+    const { json, bytes, transport } = fetched
+    const indexed = indexOpenApiRows(json, source.dataset)
+    if (indexed.skippedRows > 0) {
+      warn('OPENAPI_NON_OBJECT_ROWS_SKIPPED', `${source.dataset} 跳過 ${indexed.skippedRows} 筆非 object 列`, { dataset: source.dataset, skipped_rows: indexed.skippedRows })
+    }
+    datasets[key] = { source, indexed }
+    const frozen = freezeRawUnder(podcastRoot, json, { write })
+    receipts.push({
+      dataset: source.dataset,
+      source_url: source.url,
+      market: source.market,
+      kind: source.kind,
+      period_basis: source.period_basis,
+      unit: source.unit,
+      path: frozen.path,
+      sha256: frozen.sha256,
+      bytes: frozen.bytes,
+      response_bytes: bytes,
+      ...(transport ? { transport } : {}),
+      row_count: indexed.rowCount,
+      fetched_at: retrievedAt,
+    })
   }
   if (datasetKeys.every((key) => datasets[key] === null)) {
     throw firstDatasetError ?? new CollectorError('ALL_OPENAPI_DATASETS_UNAVAILABLE')

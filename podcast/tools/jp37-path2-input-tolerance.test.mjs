@@ -261,6 +261,60 @@ test('A-P2-06, A-P2-07, A-P2-08, C-P2-01, C-P2-02: 財報單檔降級、OpenAPI�
   assert.equal(c6223.complete, false)
   assert.ok(c6223.gaps.some((g) => g.reason === 'EMPTY_HTML_RESPONSE'))
 
+  // B-P2-06: 單一端點缺欄名、0 列一律停；只有單一端點連線失敗才續跑並留缺口
+  await assert.rejects(
+    collectCandidateFinancials({
+      episodeArg: 'ep52',
+      asOfDate: '2026-09-04',
+      fetchedAt: '2026-09-04T16:00:00+08:00',
+      now: '2026-09-04T16:00:00+08:00',
+      politeDelayMs: 0,
+      podcastRoot: makeTempRoot(t),
+      stockIds: ['3026'],
+      fetchImpl: async (url, opts) => {
+        if (url === SOURCES.quarterly_income_tpex.url) {
+          return { ok: true, status: 200, text: async () => JSON.stringify([{ WrongCol: '9999' }]) }
+        }
+        return makeOpenApiFetch()(url, opts)
+      },
+    }),
+    /缺欄名/u,
+  )
+  await assert.rejects(
+    collectCandidateFinancials({
+      episodeArg: 'ep52',
+      asOfDate: '2026-09-04',
+      fetchedAt: '2026-09-04T16:00:00+08:00',
+      now: '2026-09-04T16:00:00+08:00',
+      politeDelayMs: 0,
+      podcastRoot: makeTempRoot(t),
+      stockIds: ['3026'],
+      fetchImpl: async (url, opts) => {
+        if (url === SOURCES.monthly_revenue_tpex.url) {
+          return { ok: true, status: 200, text: async () => '[]' }
+        }
+        return makeOpenApiFetch()(url, opts)
+      },
+    }),
+    /回傳 0 列/u,
+  )
+  const netFailOpenApi = await collectCandidateFinancials({
+    episodeArg: 'ep52',
+    asOfDate: '2026-09-04',
+    fetchedAt: '2026-09-04T16:00:00+08:00',
+    now: '2026-09-04T16:00:00+08:00',
+    politeDelayMs: 0,
+    podcastRoot: makeTempRoot(t),
+    stockIds: ['9999'],
+    fetchImpl: async (url, opts) => {
+      if (url === SOURCES.monthly_revenue_tpex.url) throw new Error('ECONNRESET')
+      return makeOpenApiFetch()(url, opts)
+    },
+  })
+  assert.equal(netFailOpenApi.manifest.dataset_gaps.length, 1)
+  assert.equal(netFailOpenApi.manifest.dataset_gaps[0].dataset, SOURCES.monthly_revenue_tpex.dataset)
+  assert.ok(netFailOpenApi.manifest.candidates[0].gaps.some((g) => g.reason === 'OPENAPI_DATASET_UNAVAILABLE'))
+
   // C-P2-01: 3 of 4 OpenAPI datasets fail -> degrades with dataset_gaps; 4 of 4 fails
   const partialOpenApi = await collectCandidateFinancials({
     episodeArg: 'ep52',
@@ -382,7 +436,7 @@ test('A-P2-10 & C-P2-06: market-history 跳過壞列與 TWSE/TPEx FLOW_TOTAL <=5
     /FLOW_TOTAL_SYSTEMIC_MISMATCH TWSE 2026-09-04 count=6/u,
   )
 
-  // 3) TPEx FLOW_TOTAL <=5 degrades, >5 throws
+  // 3) B-P2-07: TPEx 加總不符直接丟錯（即使傳入 gaps 也必須停）
   const tpexRow = (code, totalMismatch = false) => [
     code, 'Name', 10, 3, 7, 2, 1, 1, 12, 4, 8, 5, 4, 1, 2, 1, 1, 3, 1, 2, 5, 2, 3, totalMismatch ? 999 : 12,
   ]
@@ -394,11 +448,10 @@ test('A-P2-10 & C-P2-06: market-history 跳過壞列與 TWSE/TPEx FLOW_TOTAL <=5
       data: [null, tpexRow('8086', true), tpexRow('6223', false)],
     }],
   }
-  const tpexGaps = []
-  const tpexRows = parseResearchMarketDay(tpexRaw, { market: 'tpex', kind: 'flow', date: '2026-09-04', stockIds: ['8086', '6223'], gaps: tpexGaps })
-  assert.equal(tpexGaps.length, 1)
-  assert.equal(tpexGaps[0].reason, 'FLOW_TOTAL_MISMATCH')
-  assert.equal(tpexRows['6223'].total_net_shares, 12)
+  assert.throws(
+    () => parseResearchMarketDay(tpexRaw, { market: 'tpex', kind: 'flow', date: '2026-09-04', stockIds: ['8086', '6223'], gaps: [] }),
+    /TPEX_FLOW_TOTAL 8086/u,
+  )
 })
 
 test('A-P2-14, A-P2-15, A-P2-16: shared-research 逐行 JSONL、舊選股驗證報告與空/重複項目容錯', (t) => {
@@ -631,16 +684,26 @@ test('M3: buildResearchMarketHistory 只容忍單日損毀 JSON，日期漂移�
     () => buildResearchMarketHistory({ podcastRoot: badNumCase.root, episodeArg: 'ep52', asOfDate: badNumCase.asOfDate, stockIds: ['2330', '8086'] }),
     /TPEX_FLOW_NUMBER/u,
   )
+  // Negative 3: TPEx flow total mismatch (TPEX_FLOW_TOTAL) MUST throw inside buildResearchMarketHistory
+  const badTpexTotalCase = setupMarketRoot((payloads) => {
+    payloads.tpex_detail_.tables[0].data[0][23] = 999
+  })
+  assert.throws(
+    () => buildResearchMarketHistory({ podcastRoot: badTpexTotalCase.root, episodeArg: 'ep52', asOfDate: badTpexTotalCase.asOfDate, stockIds: ['2330', '8086'] }),
+    /TPEX_FLOW_TOTAL 8086/u,
+  )
 })
 
 test('M4: MOPS HTTP 4xx 計入系統性熔斷門檻，且含 MOPS_HTTP_4XX 的 manifest 不當 cache hit', async (t) => {
   const twseMonthly = [makeTwseMonthlyRow('3101', 'A'), makeTwseMonthlyRow('3102', 'B'), makeTwseMonthlyRow('3103', 'C')]
   const twseQuarterly = [makeTwseQuarterlyRow('3101', 'A'), makeTwseQuarterlyRow('3102', 'B'), makeTwseQuarterlyRow('3103', 'C')]
+  const tpexMonthly = [makeTwseMonthlyRow('9999', '上櫃')]
+  const tpexQuarterly = [{ Date: '1150901', Year: '115', Season: '2', SecuritiesCompanyCode: '9999', CompanyName: '上櫃', OperatingIncome: '1000' }]
   const makeBatchFetch = (overrides = {}) => async (url, options = {}) => {
     if (url === SOURCES.monthly_revenue_twse.url) return { ok: true, status: 200, text: async () => JSON.stringify(twseMonthly) }
-    if (url === SOURCES.monthly_revenue_tpex.url) return { ok: true, status: 200, text: async () => '[]' }
+    if (url === SOURCES.monthly_revenue_tpex.url) return { ok: true, status: 200, text: async () => JSON.stringify(tpexMonthly) }
     if (url === SOURCES.quarterly_income_twse.url) return { ok: true, status: 200, text: async () => JSON.stringify(twseQuarterly) }
-    if (url === SOURCES.quarterly_income_tpex.url) return { ok: true, status: 200, text: async () => '[]' }
+    if (url === SOURCES.quarterly_income_tpex.url) return { ok: true, status: 200, text: async () => JSON.stringify(tpexQuarterly) }
     if (url === SOURCES.mops_income_statement.url) {
       const stockId = new URLSearchParams(options.body).get('co_id')
       if (Object.hasOwn(overrides, stockId)) return overrides[stockId]
@@ -800,4 +863,209 @@ test('M5, M6 & RULING-2: executeCoworkHandoffPlan 正常缺件 0 則、混合只
   )
   assert.equal(failAlerts.length, 1, 'later-step failure must still flush consolidated skip alert')
   assert.match(failAlerts[0].body, /法說文件 1／5/u)
+})
+
+test('RULING-3 M3 & M4: prepareCoworkMaterials 行情抓取錯誤通知、未收盤／FLOW_ROW_MISSING 0 則與跨市不互相遮蔽', async (t) => {
+  const twsePricePayload = (compact, stockIds = ['2330']) => ({
+    date: compact,
+    stat: 'OK',
+    tables: [{
+      title: '每日收盤行情',
+      fields: ['證券代號', '證券名稱', '開盤價', '最高價', '最低價', '收盤價', '成交股數', '成交金額', '本益比'],
+      data: stockIds.map((id) => [id, `TWSE_${id}`, '900', '910', '895', '905', '1000', '905000', '20']),
+    }],
+  })
+  const tpexPricePayload = (compact, stockIds = ['8086']) => ({
+    date: compact,
+    stat: 'ok',
+    tables: [{
+      title: '上櫃股票行情',
+      fields: ['代號', '名稱', '開盤', '最高', '最低', '收盤', '成交股數', '成交金額(元)'],
+      data: stockIds.map((id) => [id, `TPEX_${id}`, '100', '101', '99', '100', '500', '50000']),
+    }],
+  })
+  const twseFlowPayload = (compact, rows) => ({
+    date: compact,
+    stat: 'OK',
+    fields: ['證券代號', '證券名稱', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數'],
+    data: rows,
+  })
+  const tpexDetailPayload = (compact, stockIds = ['8086']) => ({
+    date: compact,
+    stat: 'ok',
+    tables: [{
+      fields: ['代號', '名稱', ...Array.from({ length: 7 }, () => ['買進股數', '賣出股數', '買賣超股數']).flat(), '三大法人買賣超股數合計'],
+      data: stockIds.map((id) => [id, `TPEX_${id}`, 10, 3, 7, 2, 1, 1, 12, 4, 8, 5, 4, 1, 2, 1, 1, 3, 1, 2, 5, 2, 3, 12]),
+    }],
+  })
+
+  const writeMarketCache = (root, cacheKey, json) => {
+    const canon = canonical(json)
+    const sha = hash(JSON.stringify(canon))
+    writeJson(root, `.cache/official/${cacheKey}.json`, canon)
+    writeJson(root, `data/raw/${sha}.json`, canon)
+  }
+
+  const setupPreparedRoot = (suffix, stockIds = ['2330']) => {
+    const root = makeTempRoot(t, `jp37-m34-${suffix}-`)
+    writeJson(root, 'episode-registry.json', { episodes: { ep52: { air_date: '2026-09-04', slot_type: 'fri' } } })
+    writeJson(root, 'data/sector-taxonomy.json', { groups: { g1: stockIds } })
+    writeJson(root, 'ep52/editorial-intake-sources/research/material-coverage.json', {
+      episode: 'ep52',
+      additional_companies: stockIds.map((stock_id) => ({ stock_id, group: 'peer' })),
+    })
+    writeJson(root, 'ep52/editorial-intake.preclose.json', {
+      source_receipts: [], candidate_union: [], tracking_universe: [],
+    })
+    return root
+  }
+
+  const buildTransport = (root, { overrides = {}, twseFlowRows, twsePriceIds = ['2330'], tpexIds = ['8086'] } = {}) => async (_url, cacheKey) => {
+    if (overrides[cacheKey]) return overrides[cacheKey](cacheKey)
+    const [, prefix, compact] = cacheKey.match(/^(mi_|tpex_q_|t86_|tpex_detail_)(\d{8})$/)
+    let json
+    if (prefix === 'mi_') json = twsePricePayload(compact, twsePriceIds)
+    else if (prefix === 'tpex_q_') json = tpexPricePayload(compact, tpexIds)
+    else if (prefix === 't86_') json = twseFlowRows ? twseFlowRows(compact) : twseFlowPayload(compact, twsePriceIds.map((id) => [id, `TWSE_${id}`, '10', '0', '5', '1', '16']))
+    else json = tpexDetailPayload(compact, tpexIds)
+    writeMarketCache(root, cacheKey, json)
+    return { json, fromCache: false }
+  }
+
+  // 1) HTTP 5xx emits 1 alert containing the true error reason
+  {
+    const root = setupPreparedRoot('http503')
+    const alerts = []
+    await prepareCoworkMaterials({
+      podcastRoot: root,
+      episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: 'fixture', manifest: { dataset_gaps: [], candidates: [] } }),
+      marketTransport: buildTransport(root, {
+        overrides: {
+          mi_20260904: () => { throw Object.assign(Error('HTTP 503 Service Unavailable'), { retriable: true }) },
+        },
+      }),
+      notify: async (m) => { alerts.push(m); return { ok: true } },
+      warn: () => {},
+    })
+    assert.equal(alerts.length, 1)
+    assert.match(alerts[0].body, /行情來源/u)
+    assert.match(alerts[0].body, /2026-09-04:twse_price/u)
+    assert.match(alerts[0].body, /HTTP 503/u)
+  }
+
+  // 2) Unclosed day (no fetch errors, official cache absent) emits 0 alerts
+  {
+    const root = setupPreparedRoot('unclosed')
+    const alerts = []
+    await prepareCoworkMaterials({
+      podcastRoot: root,
+      episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: 'fixture', manifest: { dataset_gaps: [], candidates: [] } }),
+      marketTransport: buildTransport(root, {
+        overrides: {
+          mi_20260904: () => ({ json: { stat: '很抱歉，沒有符合條件的資料!' }, fromCache: false }),
+          tpex_q_20260904: () => ({ json: { date: '20260904', stat: 'ok', tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: [] }] }, fromCache: false }),
+          t86_20260904: () => ({ json: { stat: '很抱歉，沒有符合條件的資料!' }, fromCache: false }),
+          tpex_detail_20260904: () => ({ json: { date: '20260904', stat: 'ok', tables: [{ fields: ['代號', '名稱', '三大法人買賣超股數合計'], data: [] }] }, fromCache: false }),
+        },
+      }),
+      notify: async (m) => { alerts.push(m); return { ok: true } },
+      warn: () => {},
+    })
+    assert.equal(alerts.length, 0)
+  }
+
+  // 3) One market missing (TPEx absent on 2026-09-04) must NOT mask TWSE FLOW_TOTAL_MISMATCH
+  {
+    const root = setupPreparedRoot('cross-market-mask', ['2330'])
+    const alerts = []
+    await prepareCoworkMaterials({
+      podcastRoot: root,
+      episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: 'fixture', manifest: { dataset_gaps: [], candidates: [] } }),
+      marketTransport: buildTransport(root, {
+        twseFlowRows: (compact) => twseFlowPayload(compact, [
+          ['2330', 'TWSE_2330', '10', '0', '5', '1', compact === '20260904' ? '999' : '16'],
+        ]),
+        overrides: {
+          tpex_q_20260904: () => ({ json: { date: '20260904', stat: 'ok', tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: [] }] }, fromCache: false }),
+          tpex_detail_20260904: () => ({ json: { date: '20260904', stat: 'ok', tables: [{ fields: ['代號', '名稱', '三大法人買賣超股數合計'], data: [] }] }, fromCache: false }),
+        },
+      }),
+      notify: async (m) => { alerts.push(m); return { ok: true } },
+      warn: () => {},
+    })
+    assert.equal(alerts.length, 1)
+    assert.match(alerts[0].body, /行情個股/u)
+    assert.match(alerts[0].body, /2330\(FLOW_TOTAL_MISMATCH\)/u)
+  }
+
+  // 4) Cold stock FLOW_ROW_MISSING only (flow file parsed successfully) -> 0 alerts
+  {
+    const root = setupPreparedRoot('cold-flow-missing', ['2330', '2454'])
+    const alerts = []
+    await prepareCoworkMaterials({
+      podcastRoot: root,
+      episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: 'fixture', manifest: { dataset_gaps: [], candidates: [] } }),
+      marketTransport: buildTransport(root, {
+        twsePriceIds: ['2330', '2454'],
+        twseFlowRows: (compact) => twseFlowPayload(
+          compact,
+          compact === '20260904'
+            ? [['2454', 'TWSE_2454', '10', '0', '5', '1', '16']]
+            : [['2330', 'TWSE_2330', '10', '0', '5', '1', '16'], ['2454', 'TWSE_2454', '10', '0', '5', '1', '16']],
+        ),
+      }),
+      notify: async (m) => { alerts.push(m); return { ok: true } },
+      warn: () => {},
+    })
+    assert.equal(alerts.length, 0)
+  }
+
+  // 5) Corrupt flow file -> reported once at file layer, NOT repeated per stock for FLOW_ROW_MISSING
+  {
+    const root = setupPreparedRoot('corrupt-flow-once', ['2330', '2454'])
+    const alerts = []
+    await prepareCoworkMaterials({
+      podcastRoot: root,
+      episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: 'fixture', manifest: { dataset_gaps: [], candidates: [] } }),
+      marketTransport: buildTransport(root, {
+        twsePriceIds: ['2330', '2454'],
+        overrides: {
+          t86_20260904: (cacheKey) => {
+            writeJson(root, `.cache/official/${cacheKey}.json`, '{corrupt-flow-json')
+            return { json: null, fromCache: false }
+          },
+        },
+      }),
+      notify: async (m) => { alerts.push(m); return { ok: true } },
+      warn: () => {},
+    })
+    assert.equal(alerts.length, 1)
+    assert.match(alerts[0].body, /2026-09-04:twse_flow\(OFFICIAL_JSON_CORRUPT\)/u)
+    assert.doesNotMatch(alerts[0].body, /FLOW_ROW_MISSING/u)
+    assert.doesNotMatch(alerts[0].body, /行情個股/u)
+  }
+
+  // 6) PRICE_ROW_MISSING (price files parsed successfully, stock missing) still alerts as real failure
+  {
+    const root = setupPreparedRoot('price-row-missing', ['2330', '2454'])
+    const alerts = []
+    await prepareCoworkMaterials({
+      podcastRoot: root,
+      episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: 'fixture', manifest: { dataset_gaps: [], candidates: [] } }),
+      marketTransport: buildTransport(root, {
+        twsePriceIds: ['2454'],
+      }),
+      notify: async (m) => { alerts.push(m); return { ok: true } },
+      warn: () => {},
+    })
+    assert.equal(alerts.length, 1)
+    assert.match(alerts[0].body, /行情個股/u)
+    assert.match(alerts[0].body, /2330\(PRICE_ROW_MISSING\)/u)
+  }
 })

@@ -784,10 +784,6 @@ export function twseEventRows(
       throw error
     }
     if (date < responseWindow.start || date > responseWindow.end) {
-      if (canSkipNonTarget) {
-        skipped.push({ source: dataset, stock_id: code, reason: 'OUT_OF_COVERAGE_WINDOW', raw_date: date })
-        continue
-      }
       fail(
         `${dataset} data[${index}] ${dateLabel(date)} 不在 coverage `
         + `${dateLabel(responseWindow.start)}→${dateLabel(responseWindow.end)}`,

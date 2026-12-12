@@ -362,6 +362,7 @@ export async function prepareCoworkMaterials({
   collect,
   collectDocuments,
   collectNews,
+  marketTransport,
   fetchedAt = new Date().toISOString(),
   now = null,
   replay = false,
@@ -411,10 +412,17 @@ export async function prepareCoworkMaterials({
   for (const gap of documentSkippedGaps) {
     warn(`COWORK_MATERIALS_DOCUMENT_SKIPPED stock_id=${gap.stock_id} filename=${gap.mops_filename} reason=${gap.reason}`)
   }
+  let marketCollectResult = null
   let marketResult = null
   if (fs.existsSync(path.join(podcastRoot, 'data/sector-taxonomy.json'))) {
     const { collectResearchMarketHistory, buildResearchMarketHistory } = await import('./build-research-market-history.mjs')
-    await collectResearchMarketHistory({ podcastRoot, episodeArg, asOfDate: selection.asOfDate, stockIds: selection.stockIds })
+    marketCollectResult = await collectResearchMarketHistory({
+      podcastRoot,
+      episodeArg,
+      asOfDate: selection.asOfDate,
+      stockIds: selection.stockIds,
+      ...(marketTransport ? { transport: marketTransport } : {}),
+    })
     marketResult = buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate: selection.asOfDate, stockIds: selection.stockIds })
   }
   let documentResult = null
@@ -474,21 +482,94 @@ export async function prepareCoworkMaterials({
     const label = g.mops_filename ?? g.stock_id ?? 'doc'
     addSkip(docSkips, label, label, g.reason)
   }
+  const collectMarketGapByCell = new Map()
+  for (const g of marketCollectResult?.gaps ?? []) {
+    if (g?.date && g?.market && g?.kind) {
+      collectMarketGapByCell.set(`${g.date}:${g.market}:${g.kind}`, g.reason ?? 'MARKET_COLLECT_FAILED')
+    }
+  }
+  const stockMarketByDate = new Map()
+  const knownStockMarket = new Map()
+  for (const c of result?.manifest?.candidates ?? []) {
+    const m = c?.monthly_revenue?.market ?? c?.quarterly_income_cumulative?.market
+    if (c?.stock_id && typeof m === 'string') knownStockMarket.set(c.stock_id, m.toLowerCase())
+  }
+  for (const c of marketResult?.manifest?.candidates ?? []) {
+    for (const day of c?.series ?? []) {
+      if (day?.price?.market) {
+        stockMarketByDate.set(`${day.date}:${c.stock_id}`, day.price.market)
+        knownStockMarket.set(c.stock_id, day.price.market)
+      }
+    }
+  }
+
   const marketGaps = marketResult?.manifest?.gaps ?? []
-  const coveredMarketDates = new Set()
+  const coveredDateMarkets = new Set()
+  const coveredPriceDateMarkets = new Set()
+  const coveredFlowDateMarkets = new Set()
+  const matchedCollectCells = new Set()
   for (const g of marketGaps) {
     if (!g.stock_id) {
-      if (g.date) coveredMarketDates.add(g.date)
+      if (g.date && g.market) {
+        coveredDateMarkets.add(`${g.date}:${g.market}`)
+        if (g.kind === 'price') coveredPriceDateMarkets.add(`${g.date}:${g.market}`)
+        if (g.kind === 'flow') coveredFlowDateMarkets.add(`${g.date}:${g.market}`)
+      }
+      const cellKey = `${g.date ?? ''}:${g.market ?? ''}:${g.kind ?? ''}`
       const label = `${g.date ?? ''}:${g.market ?? ''}_${g.kind ?? ''}`
-      if (NORMAL_MARKET_GAPS.has(g.reason)) {
+      const collectReason = collectMarketGapByCell.get(cellKey)
+      if (collectReason) {
+        matchedCollectCells.add(cellKey)
+        addSkip(realMarketCellSkips, label, label, collectReason)
+      } else if (NORMAL_MARKET_GAPS.has(g.reason)) {
         normalNotes.push(`${label}:待收盤`)
       } else {
         addSkip(realMarketCellSkips, label, label, g.reason)
       }
     }
   }
+  for (const g of marketCollectResult?.gaps ?? []) {
+    if (!g?.date || !g?.market || !g?.kind) continue
+    const cellKey = `${g.date}:${g.market}:${g.kind}`
+    if (matchedCollectCells.has(cellKey)) continue
+    coveredDateMarkets.add(`${g.date}:${g.market}`)
+    if (g.kind === 'price') coveredPriceDateMarkets.add(`${g.date}:${g.market}`)
+    if (g.kind === 'flow') coveredFlowDateMarkets.add(`${g.date}:${g.market}`)
+    const label = `${g.date}:${g.market}_${g.kind}`
+    addSkip(realMarketCellSkips, label, label, g.reason ?? 'MARKET_COLLECT_FAILED')
+  }
+  const flowMismatchKeys = new Set(
+    marketGaps
+      .filter((g) => g.stock_id && g.reason === 'FLOW_TOTAL_MISMATCH')
+      .map((g) => `${g.date}:${g.stock_id}`),
+  )
   for (const g of marketGaps) {
-    if (g.stock_id && !coveredMarketDates.has(g.date)) {
+    if (!g.stock_id) continue
+    if (g.reason === 'FLOW_ROW_MISSING') {
+      if (flowMismatchKeys.has(`${g.date}:${g.stock_id}`)) continue
+      const market = g.market ?? stockMarketByDate.get(`${g.date}:${g.stock_id}`) ?? knownStockMarket.get(g.stock_id)
+      const flowFileCovered = market
+        ? coveredFlowDateMarkets.has(`${g.date}:${market}`)
+        : (coveredFlowDateMarkets.has(`${g.date}:twse`) || coveredFlowDateMarkets.has(`${g.date}:tpex`))
+      if (flowFileCovered) continue
+      normalNotes.push(`${g.stock_id}:FLOW_ROW_MISSING`)
+      continue
+    }
+    if (g.reason === 'PRICE_ROW_MISSING') {
+      const market = g.market ?? knownStockMarket.get(g.stock_id)
+      const priceFileCovered = market
+        ? coveredPriceDateMarkets.has(`${g.date}:${market}`)
+        : (coveredPriceDateMarkets.has(`${g.date}:twse`) && coveredPriceDateMarkets.has(`${g.date}:tpex`))
+      if (!priceFileCovered) {
+        addSkip(realMarketStockSkips, g.stock_id, g.stock_id, g.reason)
+      }
+      continue
+    }
+    const market = g.market ?? stockMarketByDate.get(`${g.date}:${g.stock_id}`) ?? knownStockMarket.get(g.stock_id)
+    const isCovered = g.kind === 'flow'
+      ? (market ? coveredFlowDateMarkets.has(`${g.date}:${market}`) : false)
+      : (market ? coveredDateMarkets.has(`${g.date}:${market}`) : false)
+    if (!isCovered) {
       addSkip(realMarketStockSkips, g.stock_id, g.stock_id, g.reason)
     }
   }

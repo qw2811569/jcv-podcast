@@ -174,19 +174,33 @@ function monthKeys(startDate, endDate) {
   return output
 }
 
-const MOPS_EMPTY_CONFIRMATION = /(?:查無符合條件(?:之)?資料|資料庫中查無需求資料|查無資料)/u
+const MOPS_EMPTY_CONFIRMATION = /^查無符合條件資料[!！]?$/u
 const MOPS_BLOCKED_OR_ERROR = /(?:過於頻繁|查詢過於頻繁|存取過於頻繁|系統維護|維護中|access\s+denied|request\s+rejected|captcha|cloudflare|forbidden|unauthorized|bad\s+gateway|service\s+unavailable)/iu
 
-export function isConfirmedMopsEmptyHtml(html) {
-  const text = String(html ?? '')
+function normalizeHtmlText(fragment) {
+  return String(fragment ?? '')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/giu, ' ')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/giu, ' ')
+    .replace(/<!--[\s\S]*?-->/gu, ' ')
     .replace(/<[^>]+>/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
-  if (!text) return false
-  if (MOPS_BLOCKED_OR_ERROR.test(text)) return false
-  return MOPS_EMPTY_CONFIRMATION.test(text)
+}
+
+export function isConfirmedMopsEmptyHtml(html) {
+  const cleanedHtml = String(html ?? '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/giu, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/giu, ' ')
+    .replace(/<!--[\s\S]*?-->/gu, ' ')
+  const fullText = normalizeHtmlText(cleanedHtml)
+  if (!fullText) return false
+  if (MOPS_BLOCKED_OR_ERROR.test(fullText)) return false
+  const blockPattern = /<(h[1-6]|center|font)\b[^>]*>([\s\S]*?)<\/\1>/giu
+  for (const match of cleanedHtml.matchAll(blockPattern)) {
+    const blockText = normalizeHtmlText(match[2])
+    if (MOPS_EMPTY_CONFIRMATION.test(blockText)) return true
+  }
+  return false
 }
 
 export async function fetchMopsMonth({

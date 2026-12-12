@@ -128,7 +128,15 @@ test('A-P1-03：twseEventRows 傳入 skipped 時跳過非本集壞日期列；�
   assert.equal(skipped.length, 1)
   assert.equal(skipped[0].stock_id, '9999')
 
-  // B 類 negative：本集壞日照舊停；未傳 skipped 也保留原嚴格行為
+  // B 類 negative：本集壞日照舊停；非本集日期合法但超窗照舊停；未傳 skipped 也保留原嚴格行為
+  assert.throws(
+    () => twseEventRows({ ...response, data: [['114年08月20日', '9999']] }, 'TWSE TWTAUU', TARGET_CODES, WINDOW, {
+      responseWindow: { start: '2025-08-21', end: '2026-08-21' },
+      requireBindableBody: true,
+      skipped: [],
+    }),
+    /不在 coverage/,
+  )
   assert.throws(
     () => twseEventRows({ ...response, data: [['待定', '2330']] }, 'TWSE TWTAUU', TARGET_CODES, WINDOW, {
       responseWindow: { start: '2025-08-21', end: '2026-08-21' },
@@ -378,10 +386,16 @@ test('C-P1-01：prepareRevealInputs 保護最近 2 個週五嚴格 fail-closed�
   )
 })
 
-test('C-P1-04：fetchMopsMonth 僅明確命中官方查無資料原文回空並標 empty_confirmed；WAF／空白頁仍停', async () => {
+test('C-P1-04：fetchMopsMonth 僅訊息區塊內明確命中官方查無符合條件資料原文回空並標 empty_confirmed；其他字樣／整頁掃描／WAF 仍停', async () => {
   assert.equal(isConfirmedMopsEmptyHtml('<center><h3>查無符合條件資料！</h3></center>'), true)
-  assert.equal(isConfirmedMopsEmptyHtml('<script>/* 查無資料 */</script><p>請稍後再試</p>'), false)
-  assert.equal(isConfirmedMopsEmptyHtml('<html><body>查無資料，存取過於頻繁</body></html>'), false)
+  assert.equal(isConfirmedMopsEmptyHtml('<center><h4><font color="red">查無符合條件資料！</font></h4></center>'), true)
+  assert.equal(isConfirmedMopsEmptyHtml('<html><body><h4>查無資料</h4></body></html>'), false)
+  assert.equal(isConfirmedMopsEmptyHtml('<html><body><h4>資料庫中查無需求資料</h4></body></html>'), false)
+  assert.equal(isConfirmedMopsEmptyHtml('<html><body><div>查無符合條件資料</div></body></html>'), false)
+  assert.equal(isConfirmedMopsEmptyHtml('<html><body><h4>公告：若查無符合條件資料請稍後再試</h4></body></html>'), false)
+  assert.equal(isConfirmedMopsEmptyHtml('<center><p>其他說明</p><h3>查無符合條件資料！</h3></center>'), false)
+  assert.equal(isConfirmedMopsEmptyHtml('<script>/* 查無符合條件資料 */</script><p>請稍後再試</p>'), false)
+  assert.equal(isConfirmedMopsEmptyHtml('<html><body><h4>查無符合條件資料</h4><p>存取過於頻繁</p></body></html>'), false)
 
   const ok = await fetchMopsMonth({
     market: 'otc',
@@ -393,7 +407,17 @@ test('C-P1-04：fetchMopsMonth 僅明確命中官方查無資料原文回空並�
   assert.equal(ok.empty_confirmed, true)
   assert.deepEqual(ok.events, [])
 
-  // B 類 negative：無 myTable 且非官方查無資料句式（WAF / 空白頁）照舊拋錯
+  // B 類 negative：無 myTable 且非官方查無符合條件資料句式（如 WAF / 空白頁 / 僅含「查無資料」）照舊拋錯
+  await assert.rejects(
+    () => fetchMopsMonth({
+      market: 'sii',
+      year: 2026,
+      month: 9,
+      fetchImpl: async () => new Response('<html><body><h4>查無資料</h4></body></html>', { status: 200 }),
+      sleep: async () => {},
+    }),
+    /沒有 myTable/,
+  )
   await assert.rejects(
     () => fetchMopsMonth({
       market: 'sii',
