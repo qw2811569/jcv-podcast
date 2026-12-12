@@ -476,3 +476,19 @@ test('JP-41 a card JSON referencing a presentation (any case) never selects it; 
   assert.ok(!p.files.some(f => /\.pptx?$/iu.test(f.path)))
   assert.deepEqual(p.reference_notes.filter(n => n.reason.startsWith('NOT_TRANSPORTED')).map(n => n.path).sort(), ['ep67/research/old.ppt', 'ep67/research/法說會.PPTX'])
 })
+test('JP-41 fixed-name authority files are found as their one .JSON variant when the lower-case original is absent, still strictly parsed', () => {
+  const rename = (s, from, to) => { const row = s.files.find(f => f.path === from); assert.ok(row, from); row.path = to }
+  const s = fixture('wed')
+  rename(s, 'ep67/deliverables.json', 'ep67/deliverables.JSON')
+  rename(s, 'ep67/weekly-scorecard-delivery.json', 'ep67/weekly-scorecard-delivery.JSON')
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  const paths = p.files.map(f => f.path)
+  for (const name of ['ep67/deliverables.JSON', 'ep67/weekly-scorecard-delivery.JSON']) assert.ok(paths.includes(name), name)
+  assert.ok(!p.gaps.some(g => /deliverables|window\.end/u.test(g)), JSON.stringify(p.gaps))
+  // Strict JSON is unchanged: a broken variant throws, never falls back.
+  s.files.find(f => f.path === 'ep67/weekly-scorecard-delivery.JSON').base64 = Buffer.from('{').toString('base64')
+  const row = s.files.find(f => f.path === 'ep67/weekly-scorecard-delivery.JSON')
+  row.bytes = 1; row.sha256 = crypto.createHash('sha256').update('{').digest('hex')
+  assert.throws(() => planCardMaterials({ snapshot: s }), SyntaxError)
+})

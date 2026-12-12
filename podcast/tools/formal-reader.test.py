@@ -704,6 +704,114 @@ class UpperCaseExtensionTest(unittest.TestCase):
         if (self.base / 'CASE-PROBE').exists():
             self.skipTest('case-insensitive TMPDIR; run on a case-sensitive volume (the formal SSD is one) or CI Linux')
 
+    def test_presentation_is_required_and_checked_on_the_descriptor_before_it_is_listed(self):
+        """Review R1: a brief presentation is listed not transported only after every check, the
+        descriptor walk included; missing, dangling-linked or non-regular ones stop the run."""
+        (self.root / self.EP / 'research').mkdir(parents=True)
+        (self.root / self.EP / 'dangling').symlink_to(self.base / 'nowhere')
+        (self.root / self.EP / 'research/folder.pptx').mkdir()
+        os.mkfifo(self.root / self.EP / 'research/pipe.PPTX')
+        for relative, code in ((f'{self.EP}/research/absent.PPTX', 'SOURCE_REQUIRED_MISSING'),
+                               (f'{self.EP}/dangling/deck.PPTX', 'SOURCE_REQUIRED_SYMLINK'),
+                               (f'{self.EP}/research/folder.pptx', 'SOURCE_REQUIRED_MISSING'),
+                               (f'{self.EP}/research/pipe.PPTX', 'SOURCE_REQUIRED_MISSING')):
+            with self.subTest(relative):
+                with self.assertRaisesRegex(ValueError, '^' + code + ': ' + re.escape(relative) + '$'):
+                    self.collect(self.wednesday([{'path': relative, 'bytes': 3, 'sha256': 'a' * 64}]))
+        # The descriptor walk itself: a regular file passes, anything else is refused without opening it.
+        self.put(f'{self.EP}/research/deck.PPTX', b'PK deck')
+        def check(relative):
+            def call():
+                m.source_context(True)
+                return m.verify_unopened_original(self.root, relative, True)
+            return self.context(self.volume, self.clone, self.root, call=call)
+        self.assertIsNone(check(f'{self.EP}/research/deck.PPTX'))
+        with self.assertRaisesRegex(ValueError, '^SOURCE_NOT_REGULAR: '):
+            check(f'{self.EP}/research/pipe.PPTX')
+        (self.root / self.EP / 'research/link.pptx').symlink_to(self.root / self.EP / 'research/deck.PPTX')
+        with self.assertRaisesRegex(ValueError, '^SOURCE_NOT_REGULAR: '):
+            check(f'{self.EP}/research/link.pptx')
+        with self.assertRaises(OSError):
+            check(f'{self.EP}/dangling/deck.PPTX')
+
+    def test_supplement_variants_come_only_from_the_descriptor_listing(self):
+        """Review R1: the existing glob is unchanged; a linked folder is never listed for variants."""
+        source = (Path(__file__).parent / 'lib/drive-session/formal-reader.py').read_text()
+        self.assertIn("for path in sorted((root / episode).glob(pattern))", source)
+        self.assertNotIn('[{c.lower()}{c.upper()}]', source)
+        (self.outside / 'brief.writing.JSON').write_bytes(b'{}')
+        (self.outside / 'shared-research.json').write_bytes(b'{}')
+        (self.root / self.EP).mkdir()
+        (self.root / self.EP / 'cowork').symlink_to(self.outside)
+        listed = []
+        real = m.list_directory
+        def recorded(root, relative, mac_local):
+            listed.append(relative); return real(root, relative, mac_local)
+        with patch.object(m, 'list_directory', recorded):
+            # The brief itself lives under cowork/: keep it out of the linked folder for this case.
+            request = {'episode': self.EP, 'air_date': self.AIR, 'slot': 'wed'}
+            self.put('episode-registry.json', {'active_episode': self.EP, 'episodes': {
+                self.EP: {'episode': 81, 'air_date': self.AIR, 'slot_type': 'wed', 'status': 'in_production'}}})
+            snapshot = self.collect(request)
+        paths = [row['path'] for row in snapshot['files']]
+        self.assertFalse([p for p in paths if p.startswith(f'{self.EP}/cowork/')])
+        self.assertIn(f'{self.EP}/cowork', listed)  # asked, and the no-follow walk refused it
+        # The lower-case file behind the link keeps its old outcome: found by the old glob, refused as a symlink.
+        self.assertIn(f'{self.EP}/cowork/shared-research.json:symlink', snapshot['gaps'])
+
+    def test_friday_sector_board_exclusion_and_pinned_route_inputs_ignore_extension_case(self):
+        """Review R1: .JSON can neither slip the Friday sector-board exclusion nor skip a route pin."""
+        board = self.put('ep82/sector-board.JSON', {'episode': 'ep82'})
+        route = self.put('ep82/friday-release-route.JSON', {'route': 'app-owner-ruled'})
+        self.put('episode-registry.json', {'active_episode': 'ep82', 'episodes': {
+            'ep80': {'episode': 80, 'air_date': '2026-12-11', 'slot_type': 'fri', 'status': 'published'},
+            'ep82': {'episode': 82, 'air_date': '2026-12-18', 'slot_type': 'fri', 'status': 'in_production'}}})
+        self.put('ep82/cowork/brief.research.json', {'episode': 'ep82', 'required_inputs': [board]})
+        request = {'episode': 'ep82', 'air_date': '2026-12-18', 'slot': 'fri'}
+        snapshot = self.collect(request)
+        self.assertNotIn('ep82/sector-board.JSON', [row['path'] for row in snapshot['files']])
+        self.put('ep82/cowork/brief.writing.json', {'inputs': [{'path': route['path'], 'sha256': 'f' * 64}]})
+        with self.assertRaisesRegex(ValueError, '^SOURCE_REFERENCE_BINDING_MISMATCH: ep82/friday-release-route.JSON$'):
+            self.collect(request)
+        self.put('ep82/cowork/brief.writing.json', {'inputs': [route]})
+        self.assertIn(route['path'], [row['path'] for row in self.collect(request)['files']])
+
+    def test_an_exact_reference_cannot_bypass_the_lower_case_authority(self):
+        """Review R1: a brief naming a .JSON variant while the .json original exists, or one of two
+        variants, stops instead of shipping both or picking one."""
+        self.require_case_sensitive()
+        lower = self.put(f'{self.EP}/event-a.json', b'{"lower": 1}')
+        upper = self.put(f'{self.EP}/event-a.JSON', b'{"upper": 1}')
+        with self.assertRaisesRegex(ValueError, '^SOURCE_EXTENSION_CASE_AMBIGUOUS: ep81/event-a.JSON$'):
+            self.collect(self.wednesday([upper]))
+        self.assertEqual([row['path'] for row in self.collect(self.wednesday([lower]))['files'] if 'event-a' in row['path']],
+                         [lower['path']])
+        (self.root / lower['path']).unlink()
+        other = self.put(f'{self.EP}/event-a.Json', b'{"other": 1}')
+        for ref in (upper, other):
+            with self.subTest(ref['path']), self.assertRaisesRegex(ValueError, '^SOURCE_EXTENSION_CASE_AMBIGUOUS: '):
+                self.collect(self.wednesday([ref]))
+        (self.root / other['path']).unlink()
+        self.assertIn(upper['path'], [row['path'] for row in self.collect(self.wednesday([upper]))['files']])
+
+    def test_fixed_card_names_find_their_one_variant_and_two_variants_stay_a_gap(self):
+        """Review R1: deliverables / scorecard delivery as .JSON alone are found and followed."""
+        self.require_case_sensitive()  # the formal SSD volume is case-sensitive APFS
+        self.put(f'{self.EP}/weekly-scorecard-delivery.JSON', {'episode': self.EP, 'window': {'end': self.AIR}})
+        self.put(f'{self.EP}/weekly-scorecard-{self.AIR}-data.csv', b'code\n2330\n')
+        self.put(f'{self.EP}/deliverables.JSON', {'episode': 81, 'artifacts': {'weekly_scorecard': {'images': ['每週對帳單/EP81-cover.png']}}})
+        self.put(f'{self.EP}/每週對帳單/EP81-cover.png', b'\x89PNG fixture')
+        snapshot = self.collect(self.wednesday())
+        for name in ('deliverables.JSON', 'weekly-scorecard-delivery.JSON', f'weekly-scorecard-{self.AIR}-data.csv', '每週對帳單/EP81-cover.png'):
+            self.assertIn(f'{self.EP}/{name}', snapshot['card_plan_paths'], name)
+        self.assertFalse([g for g in snapshot['card_gaps'] if g.startswith(self.EP + '/') and ('deliverables' in g or 'weekly-scorecard-delivery' in g)], snapshot['card_gaps'])
+        self.put(f'{self.EP}/deliverables.Json', {'episode': 81, 'artifacts': {}})
+        snapshot = self.collect(self.wednesday())
+        self.assertIn(f'{self.EP}/deliverables.json:extension_case_ambiguous', snapshot['card_gaps'])
+        # Neither variant is taken; the lower-case name stays planned and is reported missing, as before.
+        self.assertFalse([row['path'] for row in snapshot['files'] if row['path'].lower() == f'{self.EP}/deliverables.json'])
+        self.assertIn(f'{self.EP}/deliverables.json:missing', snapshot['card_gaps'])
+
     def test_lower_case_original_is_the_authority_and_two_variants_alone_stop(self):
         self.require_case_sensitive()
         stem = f'{self.EP}/weekly-scorecard-{self.AIR}-data'
@@ -726,6 +834,7 @@ class UpperCaseExtensionTest(unittest.TestCase):
         self.assertFalse([p for p in snapshot['card_plan_paths'] if p.startswith(stem + '.') and p.lower().endswith('.json')])
 
     def test_supplement_patterns_keep_their_name_limits(self):
+        self.require_case_sensitive()  # the formal SSD volume is case-sensitive APFS
         for relative in ('EVENT-a.json', 'Calendar-y.md', 'calendar-x.MD', 'event-c.JSON', 'research.MD', 'Editorial-thesis.md',
                          f'weekly-scorecard-{self.AIR}-data.Md', 'holdings-source.MD', 'eventx.json', 'cowork/STAGED/research-pack.md'):
             self.put(f'{self.EP}/{relative}', b'{}')

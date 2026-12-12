@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
-import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID } from './prepare-drive-session.mjs'
+import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID, routedOutsidePacket } from './prepare-drive-session.mjs'
 const packet = { episode: 'ep68', air_date: '2026-10-30', slot: 'fri', data_as_of: '2026-10-30', phase: 'writing', feed_number: 1 }
 function snapshot() {
   const entry = { episode: 68, air_date: packet.air_date, slot_type: 'fri', status: 'in_production' }
@@ -585,6 +585,7 @@ test('JP-41 presentation brief inputs are listed not transported and never becom
   const deck = addRaw(s, 'ep68/research/法說會 Deck.PPTX', 'PK deck')
   const old = { path: 'ep68/research/old.ppt', bytes: 3, sha256: 'c'.repeat(64) }
   setBrief(s, { ...readBrief(s), required_inputs: [...readBrief(s).required_inputs, { role: 'deck', ...deck }, { role: 'old', ...old }] })
+  s.not_transported = [deck.path, old.path]  // the reader checked both and left them unread
   run(s, { inspect(result) {
     assert.equal(result.status, baseline.status)
     assert.equal(result.bound_input_count, baseline.bound_input_count)
@@ -618,5 +619,39 @@ test('JP-41 unselected previous .MD/.TXT scripts are dropped like .md/.txt; the 
     assert.equal(manifest.files.find(row => row.source === 'ep67/actual-transcript.MD').mime_type, 'text/markdown')
     for (const name of ['draft.MD', 'broadcast-script.TXT', 'transcript.Md', 'published-transcript.txt']) assert.ok(!sources.includes('ep67/' + name), name)
     assert.ok(sources.includes('ep67/Draft.md'))
+  } })
+})
+test('JP-41 a presentation the reader did not verify is a missing original, never NOT_TRANSPORTED', () => {
+  const s = snapshot()
+  const deck = { path: 'ep68/research/deck.PPTX', bytes: 3, sha256: 'b'.repeat(64) }
+  setBrief(s, { ...readBrief(s), required_inputs: [...readBrief(s).required_inputs, { role: 'deck', ...deck }] })
+  for (const listed of [undefined, [], ['ep68/research/other.pptx']]) {
+    s.not_transported = listed
+    const result = run(s)
+    assert.equal(result.status, 'NOT_READY')
+    assert.deepEqual(result.not_transported, [])
+    assert.ok(result.core_gaps.includes('ep68/research/deck.PPTX: presentation original not verified by the formal reader'), JSON.stringify(result.core_gaps))
+  }
+})
+test('JP-41 Friday sector-board is routed outside the packet whatever the case of its extension', () => {
+  for (const name of ['ep68/sector-board.json', 'ep68/sector-board.JSON', 'ep68/sector-board.Json']) assert.equal(routedOutsidePacket(name, 'ep68', 'fri'), true, name)
+  assert.equal(routedOutsidePacket('ep68/sector-board.JSON', 'ep68', 'wed'), false)
+  assert.equal(routedOutsidePacket('ep68/Sector-board.json', 'ep68', 'fri'), false)  // the name is never case-folded
+})
+test('JP-41 a snapshot holding two extension-case variants of one original is refused', () => {
+  for (const pair of [['ep68/event-a.json', 'ep68/event-a.JSON'], ['ep68/event-b.JSON', 'ep68/event-b.Json']]) {
+    const s = snapshot()
+    for (const relative of pair) addRaw(s, relative, '{}')
+    assert.throws(() => run(s), /RAW_SOURCE_EXTENSION_CASE_AMBIGUOUS/u)
+  }
+})
+test('JP-41 the scorecard delivery found as its one .JSON variant is read, not reported missing', () => {
+  const s = snapshot()
+  const row = s.files.find(f => f.path === 'ep68/weekly-scorecard-delivery.json')
+  assert.ok(row)
+  row.path = 'ep68/weekly-scorecard-delivery.JSON'
+  run(s, { inspect(result) {
+    assert.equal(result.status, 'READY', JSON.stringify(result.gaps))
+    assert.ok(!result.gaps.some(gap => gap.includes('weekly-scorecard-delivery')), JSON.stringify(result.gaps))
   } })
 })
