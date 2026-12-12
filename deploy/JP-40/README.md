@@ -1,0 +1,55 @@
+# JP-40：drive-feed 只放寬每輪容量上限（部署卡草稿）
+
+施工 base：`ha/qop28-a-drive-api` @ `d63b963e`（正式機 drive-feed 現行版）。本卡是草稿：12/17（四）手動安裝要本人同意，週三、週五 15:00–19:30 不安裝、不讀正式根。安裝方式照 [drive-feed-install.md](../drive-feed-install.md) 的 mac-mini 段，本卡只寫這次的差異。
+
+## 為什麼
+
+EP78 研究原件 159.06 MiB，超過舊上限 128 MiB，collect 整輪停在 `SOURCE_CAPACITY_EXCEEDED`；EP79 已用到上限的 89%。EP82（12/18）很可能撞線。
+
+## 改檔摘要
+
+**憑證：沒碰。** 不新增、不讀、不複製、不印任何憑證或設定檔；不碰通知（`send-ops-alert.mjs`、launchd wrapper、安裝器都沒改）。
+
+| 檔案 | 改了什麼 |
+|---|---|
+| `podcast/tools/lib/drive-session/formal-reader.py` | 研究原件每輪上限 `MAX_TOTAL` 128→256 MiB。超過照樣停，停止理由仍是 `SOURCE_CAPACITY_EXCEEDED`，後面多帶實際用量：`<路徑> (<實際>/<上限> MiB)`、單檔 `(... MiB per file)`、檔數 `(files 801/800)`；用量無條件進位到 0.1 MiB，超 1 byte 也不會顯示成相等。`read_source_batch` 的 352 MiB 後備守門改用同一個代碼加 MiB（原 `SOURCE_BATCH_TOTAL_LIMIT`）。上一個週五的 `published-calls.json`：**路徑上有東西就列為 required**，超過容量就停，不會被跳過再當成 `{}`；**不存在**照原本（列缺件、當 `{}`）；壞檔照原本（JSON 解析失敗就停）。 |
+| `podcast/tools/read-drive-formal-inputs.mjs` | 分塊計畫上限 224→352 MiB（研究 256＋圖卡 96）。超過時代碼改成 `SOURCE_CAPACITY_EXCEEDED` 帶 MiB；Mac 本機路線上，已通過綁定檢查的計畫若超過，就在 plan 階段以既有的本機回報檔（`-error.json`、`-plan.json`、`-plan-transport.json`）收尾，`wait-drive-session` 讀得到同一個代碼和 MiB，不再變成 `LOCAL_SOURCE_RESULT_UNPROVED`。回報檔多一欄 `rejected_by: collector_transport_capacity`，標明是收集端擋下的。綁定不符的計畫照舊先報 `FORMAL_LOCAL_PLAN_BINDING_MISMATCH`。 |
+| `podcast/tools/drive-cycle.py` | 只改 resume snapshot 的上限 400→480 MiB：新函式 `pinned_snapshot()`，路徑與 SHA 檢查和 `pinned_bytes()` 相同，超過時停在 `SOURCE_CAPACITY_EXCEEDED: resume snapshot (<實際>/480.0 MiB)`。`pinned_bytes()` 本身、resume request、STOP witness、checker、accounting 等其他證據的上限（4 MiB）與代碼（`RESUME_EVIDENCE_PIN_MISMATCH`）都沒動。 |
+| `deploy/vm-runtime-manifest.json` | `formal-reader.py` 的新 SHA。 |
+| 測試 | `formal-reader.test.py`（`FeedCapacityTest`）、`read-drive-formal-inputs.test.mjs`（兩個 JP-40 測試）、`drive-cycle.test.py`（`PrepareResumeTest` 三個 JP-40 測試），都在既有 CI 步驟裡。 |
+
+不變：單檔 32 MiB、800 檔、圖卡 96 MiB；停止路徑都是 d63b963e 原本那條，只改停止理由文字。B 類守門（防重複上傳、UNKNOWN 不重送、SHA 讀回、日期／路徑／symlink 檢查、圖卡權威檔嚴格解析）一處都沒放寬。
+
+## Dry run（唯讀複本，不在 repo）
+
+正式根以 APFS clone 複製到工作樹 `.tmp`（刪掉 `telegram-channel.json`／`.env`、跳過 `data/production-notify`、全部設唯讀），再把 registry 釘回該集製作中的狀態。用量是 reader 自己的研究原件計數。
+
+| 集 | d63b963e | 本票 |
+|---|---|---|
+| EP78（週五 12/04） | collect 停：`SOURCE_CAPACITY_EXCEEDED` | collect 通過：研究原件 159.06 MiB（166,787,374 bytes），新上限的 62%；357 檔，0 個容量缺件；與「舊版只把上限改 256」逐檔、缺件清單全同 |
+| EP79（週三 12/09，brief 未改寫） | 114.17 MiB，舊上限的 89%，`READY_PARTIAL` | 114.17 MiB，新上限的 45%，`READY_PARTIAL`，core_ready，逐檔與缺件清單和舊版全同 |
+
+EP78 封包是 `NOT_READY`，原因是正式碟上 `ep76/published-calls.json` 本來就不存在（core gap），與容量無關；依 brief，不存在時照原本行為。
+
+## 已知限制
+
+- 352 MiB 的分塊計畫，snapshot 寫成 JSON 約 470 MiB（base64），在 Node 單一字串上限（約 512 MiB）以內；resume snapshot 480 MiB 也在這條線下。再往上加要先改 snapshot 的寫法。
+- 本機 reader 在 plan 階段會把原件 base64 留在記憶體，352 MiB 時約 0.8–1 GB，比舊上限多約 300 MB。
+- 停止理由的路徑超過 400 字時只留 MiB、不留路徑（本機回報有 400 字上限）。
+- 通知不在本票：容量停下時，週五照 d63b963e 既有的 STOP 通知；週三照舊只留本機紀錄。
+
+## 安裝步驟（草稿，12/17 本人同意後才做）
+
+1. 確認 PR 同 head CI 綠、Codex 審查 0 blocker／0 major，記下最終 head SHA（以下稱 `JP40_SHA`）。
+2. 時間檢查：不是週三、週五 15:00–19:30。
+3. 在乾淨的來源工作樹照 drive-feed-install.md 跑乾跑，`--release-sha JP40_SHA`、`--unit-output` 指到隔離目錄；比對新 plist 與現行 plist，只應有 release 路徑／pin 與 SUMS 的差異（wrapper 沒改）。
+4. 備份現行 plist 與現行 release 目錄的 pin（`d63b963e…`），不要刪舊 release。
+5. 由 HA 依 drive-feed-install.md 實裝新 release 與 plist（取得目錄身分 pin），再跑 wrapper `--probe-config`、`--probe-launch`，兩個都要 `OK`／`VERIFIED_ONLY`。
+6. 12/18（五）15:35 EP82 照常跑；跑完看 `~/.local/state/jcv-podcast/drive-feed/logs/` 的 stderr。若停在容量，理由會是 `SOURCE_CAPACITY_EXCEEDED: ... (<實際>/<上限> MiB)`。
+
+## 退回步驟（草稿）
+
+1. 時間檢查同上。
+2. 把 plist 換回步驟 4 備份的 d63b963e 版本（release 路徑與 pin 一起回到舊值），`launchctl` 重新載入同一個 label。
+3. 跑 `--probe-launch` 確認回到 `d63b963e` release。
+4. state、runs、ledger 不動、不刪。本票沒有新增 state 欄位，舊版可直接讀新版留下的紀錄。
