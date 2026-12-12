@@ -22,7 +22,7 @@ EP78 研究原件 159.06 MiB，超過舊上限 128 MiB，collect 整輪停在 `S
 
 ## Dry run（唯讀複本，不在 repo）
 
-正式根以 APFS clone 複製到工作樹 `.tmp`：走目錄時就跳過 `data/production-notify`、`telegram-channel.json`、`.env*`／`*.env`、`*.pem`、`*.key`、名稱含 credential／secret 的檔（檔名與目錄名都不分大小寫），**複製前排除**，這些檔從頭到尾沒被複製或打開（目錄名改成不分大小寫前已建好的複本，事後以不分大小寫的檔名查詢核對：正式根只有小寫的 `data/production-notify`、`data/drive-receive.lock`，都已排除）；複本全部設唯讀，再把 registry 釘回該集製作中的狀態。用量是 reader 自己的研究原件計數（在它比對上限的那一行觀測）。
+正式根以 APFS clone 複製到工作樹 `.tmp`：走目錄時就跳過 `data/production-notify`、`telegram-channel.json`、`.env*`／`*.env`、`*.pem`、`*.key`、名稱含 credential／secret 的檔（檔名與目錄名都不分大小寫），**複製前排除**，這些檔從頭到尾沒被複製或打開（目錄名改成不分大小寫前已建好的複本，事後以不分大小寫的檔名查詢核對，只看名稱不讀內容，收據 `.tmp/proof/formal-name-check.txt`：`data/production-notify`、`data/drive-receive.lock` 在正式根都只有這一種拼法，複製收據 `.tmp/proof/clone-receipt.txt` 顯示兩者都在複製前排除）；複本全部設唯讀，再把 registry 釘回該集製作中的狀態。用量是 reader 自己的研究原件計數（在它比對上限的那一行觀測）。
 
 | 集 | d63b963e | 本票 |
 |---|---|---|
@@ -35,7 +35,7 @@ EP78 封包是 `NOT_READY`，原因是正式碟上 `ep76/published-calls.json` �
 
 - 352 MiB 的分塊計畫，snapshot 寫成 JSON 約 470 MiB（base64），在 Node 單一字串上限（約 512 MiB）以內；resume snapshot 480 MiB 也在這條線下。再往上加要先改 snapshot 的寫法。
 - 本機 reader 在 plan 階段會把原件 base64 留在記憶體，352 MiB 時約 0.8–1 GB，比舊上限多約 300 MB。
-- 本機回報的停止詳情（`SOURCE_CAPACITY_EXCEEDED: ` 後面整段：路徑＋括號裡的用量）上限 400 字；整段超過時只留括號裡的用量、不留路徑。例如 390 字的路徑加上 ` (352.1/352.0 MiB)` 就會省略路徑。
+- 本機回報的停止詳情（`SOURCE_CAPACITY_EXCEEDED: ` 後面整段：路徑＋括號裡的用量）上限 400 字；整段超過時只留括號裡的用量、不留路徑。計數單位兩端不同：reader（Python）數 Unicode 字元，收集端（JS）數 UTF-16 碼元，所以路徑含 emoji 或罕用漢字時，收集端可能比 reader 早一點省略路徑。例如 390 字的路徑加上 ` (352.1/352.0 MiB)` 就會省略路徑。
 - 通知程式不在本票、沒改。容量停下（256 或 352）都帶集數，照既有流程週三、週五都會嘗試建 Drive 失敗通知，週五另有 Telegram STOP。和 d63b963e 唯一的差別：352 後備守門舊版不帶集數（理由是 `LOCAL_SOURCE_RESULT_UNPROVED`，Drive 失敗通知只留本機），新版跟 256 一樣會建 Drive 失敗通知（主控 12/12 裁示）。正常 reader 研究 256＋圖卡 96 封頂，352 實務上碰不到。
 
 ## 安裝步驟（草稿，12/17 本人同意後才做）
@@ -53,4 +53,4 @@ EP78 封包是 `NOT_READY`，原因是正式碟上 `ep76/published-calls.json` �
 2. 把 plist 換回步驟 4 備份的 d63b963e 版本（release 路徑與 pin 一起回到舊值），`launchctl` 重新載入同一個 label。
 3. 跑 `--probe-launch` 確認回到 `d63b963e` release。
 4. state、runs、ledger 不動、不刪。本票沒有新增 state 欄位，舊版可直接讀新版留下的紀錄。
-5. **resume 證據的相容性**：resume request 釘著 `drive-cycle.py` 的 runtime SHA，退回後新版建的 request 會先被舊版拒成 `RESUME_RUNTIME_PIN_MISMATCH`，不能直接重用。要在舊版續跑，得用舊版 runtime SHA 重建 request，並重新釘 snapshot 與 checker 證據；舊版 snapshot 上限仍是 400 MiB，超過會被拒成 `RESUME_EVIDENCE_PIN_MISMATCH`，這時要先產一份 400 MiB 以內的 snapshot，或等重新安裝新版。新版留下的證據保留不刪。注意這套續跑本來就只適用一種情況：同一天、同一時段因為**缺 brief**（`SOURCE_REQUIRED_MISSING: <集>/cowork/brief.research.json`）停下、且還沒取得續跑 claim 的 STOP。**因容量停下的 STOP 不適用**：同一時段的 STOP 會一直保留，退回舊版或重新安裝新版都一樣——同時段回 `ALREADY_STOPPED`，週五 18:40 補送回 `FIRST_FEED_PREPARE_REQUIRES_READBACK`，重建 request 也會被 `RESUME_PROVEN_PREPARE_STOP_REQUIRED` 拒絕。安裝或退回都不會讓那個時段重跑，要等下一個時段。
+5. **resume 續跑**：退回後不要拿新版留下的證據在舊版續跑，也不要靠重裝來讓已停的時段重跑。真的要續跑時，被拒就停下：記下實際回傳的代碼，回報 HA，不重試、不改 state、不刪紀錄。會被拒的原因不只一種（runtime SHA 不同、舊版 snapshot 上限仍是 400 MiB、續跑本來就只收同日缺 brief 的 STOP、週五兩批的既有狀態等），實際代碼依時段和既有狀態而定，所以這裡不列固定代碼。新版留下的證據保留不刪。
