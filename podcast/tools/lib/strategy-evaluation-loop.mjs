@@ -1643,13 +1643,7 @@ export function findTwseDetailRequests(payload, baseline, endDate, { targetCodes
     if (!/^\d{7}$/.test(digits)) continue
     const date = `${Number(digits.slice(0, 3)) + 1911}-${digits.slice(3, 5)}-${digits.slice(5, 7)}`
     const stockId = String(row[codeIndex] ?? '').trim()
-    if (date <= baseline || date > endDate) continue
-    if (!/^\d{4}$/.test(stockId)) {
-      if (!stockId || !/^[0-9A-Z]{2,12}$/u.test(stockId)) {
-        fail(`TWSE TWT49U 除權列股票代號無法辨識：${stockId || '空白'}:${date}`)
-      }
-      continue
-    }
+    if (date <= baseline || date > endDate || !/^\d{4}$/.test(stockId)) continue
     const parts = String(row[detailIndex] ?? '').replace(/[^\w,.-]/g, '').split(',')
     if (parts.length !== 2 || !parts[0] || !parts[1]) {
       if (targetSet && !targetSet.has(stockId)) {

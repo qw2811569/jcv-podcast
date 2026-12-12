@@ -116,7 +116,29 @@ def deliver_cli(argv):
     return {'status': 'STOPPED', 'reason': reason if known else 'CANDIDATE_INPUT_OR_DELIVERY_ERROR'}
 
 
-def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, trace=None):
+ROUND_ALERT_SPOOL_ENV = 'JCV_ROUND_ALERT_SPOOL'
+
+
+def flush_round_alerts(contract, spool):
+    """Send this tick's spooled skip summaries as one alert; never raises, never prints to stdout."""
+    try:
+        if not spool.exists() or spool.stat().st_size == 0:
+            spool.unlink(missing_ok=True); return
+        env = {k: v for k, v in os.environ.items() if k != ROUND_ALERT_SPOOL_ENV}
+        res = subprocess.run([contract['node_binary'], str(ROOT/'podcast/tools/flush-round-alerts.mjs'),
+                              '--spool', str(spool), '--label', 'drive-receive', '--podcast-dir', str(contract['podcast_dir'])],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                             text=True, timeout=60, check=False, env=env)
+        if res.returncode or (res.stderr or '').strip():
+            print('DRIVE_RECEIVE_ALERT_WARN rc=' + str(res.returncode) + ' ' + (res.stderr or '').strip()[:300], file=sys.stderr)
+    except Exception as error:
+        print('DRIVE_RECEIVE_ALERT_WARN error=' + type(error).__name__, file=sys.stderr)
+    finally:
+        try: spool.unlink(missing_ok=True)
+        except OSError: pass
+
+
+def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, trace=None, flush_alerts=None):
     trace = {} if trace is None else trace
     trace['stage'] = 'window'
     live_clock = now is None
@@ -130,88 +152,98 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
         if not stat.S_ISREG(os.fstat(lock.fileno()).st_mode) or os.fstat(lock.fileno()).st_nlink != 1: raise ValueError('RUNTIME_INVALID_LOCK')
         try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError: return {'status': 'BUSY'}
-        if live_clock and not in_window(datetime.datetime.now(datetime.timezone.utc), contract['window']):
-            return {'status': 'OUTSIDE_WINDOW'}
-        trace['stage'] = 'registry'
-        podcast_dir = safe(contract['podcast_dir'])
-        registry = json.loads((podcast_dir/'episode-registry.json').read_bytes())
-        episode = registry.get('active_episode')
-        if not isinstance(episode, str) or not re.fullmatch(r'ep[1-9]\d*', episode): raise ValueError('RUNTIME_EPISODE_INVALID')
-        # JP-24: Drive API read-only by default; codex_apps only if PODCAST_DRIVE_READER=codex-apps.
-        if drive_factory is None: drive_factory = module('drive_api_reader', ROOT/'podcast/tools/lib/drive-api-reader.py').open_reader
-        if discover is None: discover = module('drive_discovery', ROOT/'podcast/tools/discover-drive-deliveries.py').discover
-        trace['stage'] = 'drive_open'
-        drive = drive_factory()
+        # M8 (JP-37): discovery and every delivery child only spool their skip summaries;
+        # this tick sends at most one combined alert when it ends.
+        spool = lock_path.parent/'round-alerts.jsonl'
+        previous_spool_env = os.environ.get(ROUND_ALERT_SPOOL_ENV)
+        os.environ[ROUND_ALERT_SPOOL_ENV] = str(spool)
         try:
-            # Opening Apps may be slow; never start discovery after the window closes.
             if live_clock and not in_window(datetime.datetime.now(datetime.timezone.utc), contract['window']):
                 return {'status': 'OUTSIDE_WINDOW'}
-            trace['stage'] = 'discover'
-            selection = discover(episode, safe(contract['received_root']), safe(contract['state_root']), drive)
-        finally: drive.close()
-        trace['stage'] = 'selection'
-        # Discovery's selected_revision remains complete-only. A readable pair
-        # is a separate candidate-only delivery, never a replacement selection.
-        reason = selection.get('selection_reason')
-        revision = selection.get('selected_revision')
-        revisions = selection.get('revisions', [])
-        if any(re.search(r'AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED', w) for w in selection.get('warnings', [])):
-            return {'status': 'NO_LATEST_COMPLETE'}
-        selected = [r for r in revisions if r['revision'] == revision]
-        newer = [r for r in revisions if revision is None or r['revision'] > revision]
-        if revision is not None:
-            if (reason not in ('LATEST_COMPLETE', 'OLDER_COMPLETE_NEWER_INCOMPLETE')
-                or len(selected) != 1 or not selected[0]['complete'] or selection['latest_complete_revision'] != revision
-                or selection['latest_seen_revision'] < revision or any(r['complete'] for r in newer)
-                or (reason == 'LATEST_COMPLETE' and newer)
-                or (reason == 'OLDER_COMPLETE_NEWER_INCOMPLETE' and not newer)):
+            trace['stage'] = 'registry'
+            podcast_dir = safe(contract['podcast_dir'])
+            registry = json.loads((podcast_dir/'episode-registry.json').read_bytes())
+            episode = registry.get('active_episode')
+            if not isinstance(episode, str) or not re.fullmatch(r'ep[1-9]\d*', episode): raise ValueError('RUNTIME_EPISODE_INVALID')
+            # JP-24: Drive API read-only by default; codex_apps only if PODCAST_DRIVE_READER=codex-apps.
+            if drive_factory is None: drive_factory = module('drive_api_reader', ROOT/'podcast/tools/lib/drive-api-reader.py').open_reader
+            if discover is None: discover = module('drive_discovery', ROOT/'podcast/tools/discover-drive-deliveries.py').discover
+            trace['stage'] = 'drive_open'
+            drive = drive_factory()
+            try:
+                # Opening Apps may be slow; never start discovery after the window closes.
+                if live_clock and not in_window(datetime.datetime.now(datetime.timezone.utc), contract['window']):
+                    return {'status': 'OUTSIDE_WINDOW'}
+                trace['stage'] = 'discover'
+                selection = discover(episode, safe(contract['received_root']), safe(contract['state_root']), drive)
+            finally: drive.close()
+            trace['stage'] = 'selection'
+            # Discovery's selected_revision remains complete-only. A readable pair
+            # is a separate candidate-only delivery, never a replacement selection.
+            reason = selection.get('selection_reason')
+            revision = selection.get('selected_revision')
+            revisions = selection.get('revisions', [])
+            if any(re.search(r'AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED', w) for w in selection.get('warnings', [])):
+                return {'status': 'NO_LATEST_COMPLETE'}
+            selected = [r for r in revisions if r['revision'] == revision]
+            newer = [r for r in revisions if revision is None or r['revision'] > revision]
+            if revision is not None:
+                if (reason not in ('LATEST_COMPLETE', 'OLDER_COMPLETE_NEWER_INCOMPLETE')
+                    or len(selected) != 1 or not selected[0]['complete'] or selection['latest_complete_revision'] != revision
+                    or selection['latest_seen_revision'] < revision or any(r['complete'] for r in newer)
+                    or (reason == 'LATEST_COMPLETE' and newer)
+                    or (reason == 'OLDER_COMPLETE_NEWER_INCOMPLETE' and not newer)):
+                    raise ValueError('RUNTIME_SELECTION_INVALID')
+            elif reason != 'NO_UNAMBIGUOUS_COMPLETE_REVISION' or selection.get('latest_complete_revision') is not None:
                 raise ValueError('RUNTIME_SELECTION_INVALID')
-        elif reason != 'NO_UNAMBIGUOUS_COMPLETE_REVISION' or selection.get('latest_complete_revision') is not None:
-            raise ValueError('RUNTIME_SELECTION_INVALID')
-        partials = []
-        for row in revisions:
-            if row.get('complete') is not False or (revision is not None and row['revision'] < revision): continue
-            number = row.get('revision')
-            if type(number) is not int or number < 0: raise ValueError('RUNTIME_SELECTION_INVALID')
-            receipt_path = safe(row['receipt'])
-            expected = safe(contract['received_root'])/episode/('r'+str(number))/'receipt.json'
-            if receipt_path != expected: raise ValueError('RUNTIME_PARTIAL_RECEIPT_PATH')
-            receipt = json.loads(receipt_path.read_bytes())
-            if receipt.get('episode') != episode or receipt.get('revision') != number or receipt.get('complete') is not False:
-                raise ValueError('RUNTIME_PARTIAL_RECEIPT_IDENTITY')
-            roles = [f['name'] for f in receipt.get('files', [])]
-            if len(roles) != len(set(roles)): raise ValueError('RUNTIME_PARTIAL_DUPLICATE_ROLE')
-            if {'broadcast-script.md','title-and-description.md'}.issubset(roles): partials.append(row)
-        readable = max(partials, key=lambda row:row['revision']) if partials else None
-        targets = selected + ([readable] if readable else [])
-        if not targets: return {'status': 'NO_LATEST_COMPLETE'}
-        delivered = []
-        def rounds_so_far():
-            return [{'revision': row['revision'], 'status': d.get('status'), **({'reason': d['reason']} if 'reason' in d else {})}
-                    for row, d in zip(targets, delivered)]
-        for row in targets:
-            current = datetime.datetime.now(datetime.timezone.utc) if live_clock else now
-            if not in_window(current, contract['window']):
-                rounds = rounds_so_far()
-                stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
-                closed = {'status': 'OUTSIDE_WINDOW', 'deliveries': rounds}
-                # A stop that already happened is still a stop: keep it visible and non-zero.
-                if stopped: closed.update(stage='deliver', stopped_rounds=len(stopped), window_closed_before_revision=row['revision'])
-                return closed
-            trace['stage'] = 'deliver'
-            result = deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
-                '--runtime-contract', str(contract_path), '--receipt', row['receipt'],
-                '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(row['revision']),
-                '--selection', str(safe(contract['state_root'])/(episode+'.json'))])
-            delivered.append(result)
-        rounds = rounds_so_far()
-        stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
-        return {**delivered[0], **({'stage': 'deliver', 'stopped_rounds': len(stopped)} if stopped else {}),
-                'deliveries': rounds, 'selected_revision': revision,
-                'readable_revision': max(row['revision'] for row in targets),
-                'partial_candidates': delivered[len(selected):],
-                'latest_seen_revision': selection['latest_seen_revision'],
-                'newer_partial': [{'revision': r['revision'], 'missing': r.get('missing', [])} for r in newer if not r['complete']]}
+            partials = []
+            for row in revisions:
+                if row.get('complete') is not False or (revision is not None and row['revision'] < revision): continue
+                number = row.get('revision')
+                if type(number) is not int or number < 0: raise ValueError('RUNTIME_SELECTION_INVALID')
+                receipt_path = safe(row['receipt'])
+                expected = safe(contract['received_root'])/episode/('r'+str(number))/'receipt.json'
+                if receipt_path != expected: raise ValueError('RUNTIME_PARTIAL_RECEIPT_PATH')
+                receipt = json.loads(receipt_path.read_bytes())
+                if receipt.get('episode') != episode or receipt.get('revision') != number or receipt.get('complete') is not False:
+                    raise ValueError('RUNTIME_PARTIAL_RECEIPT_IDENTITY')
+                roles = [f['name'] for f in receipt.get('files', [])]
+                if len(roles) != len(set(roles)): raise ValueError('RUNTIME_PARTIAL_DUPLICATE_ROLE')
+                if {'broadcast-script.md','title-and-description.md'}.issubset(roles): partials.append(row)
+            readable = max(partials, key=lambda row:row['revision']) if partials else None
+            targets = selected + ([readable] if readable else [])
+            if not targets: return {'status': 'NO_LATEST_COMPLETE'}
+            delivered = []
+            def rounds_so_far():
+                return [{'revision': row['revision'], 'status': d.get('status'), **({'reason': d['reason']} if 'reason' in d else {})}
+                        for row, d in zip(targets, delivered)]
+            for row in targets:
+                current = datetime.datetime.now(datetime.timezone.utc) if live_clock else now
+                if not in_window(current, contract['window']):
+                    rounds = rounds_so_far()
+                    stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
+                    closed = {'status': 'OUTSIDE_WINDOW', 'deliveries': rounds}
+                    # A stop that already happened is still a stop: keep it visible and non-zero.
+                    if stopped: closed.update(stage='deliver', stopped_rounds=len(stopped), window_closed_before_revision=row['revision'])
+                    return closed
+                trace['stage'] = 'deliver'
+                result = deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
+                    '--runtime-contract', str(contract_path), '--receipt', row['receipt'],
+                    '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(row['revision']),
+                    '--selection', str(safe(contract['state_root'])/(episode+'.json'))])
+                delivered.append(result)
+            rounds = rounds_so_far()
+            stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
+            return {**delivered[0], **({'stage': 'deliver', 'stopped_rounds': len(stopped)} if stopped else {}),
+                    'deliveries': rounds, 'selected_revision': revision,
+                    'readable_revision': max(row['revision'] for row in targets),
+                    'partial_candidates': delivered[len(selected):],
+                    'latest_seen_revision': selection['latest_seen_revision'],
+                    'newer_partial': [{'revision': r['revision'], 'missing': r.get('missing', [])} for r in newer if not r['complete']]}
+        finally:
+            if previous_spool_env is None: os.environ.pop(ROUND_ALERT_SPOOL_ENV, None)
+            else: os.environ[ROUND_ALERT_SPOOL_ENV] = previous_spool_env
+            (flush_alerts or flush_round_alerts)(contract, spool)
 
 
 

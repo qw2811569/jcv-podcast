@@ -129,13 +129,24 @@ def prove(podcast_dir, rss_bytes, episode, now=None):
 def emit_skip_alert(podcast_dir, skipped, total_count):
     if not skipped:
         return
-    node = shutil.which("node")
-    tool = Path(__file__).with_name("send-ops-alert.mjs")
-    if not node or not tool.is_file():
-        return
     labels = ", ".join(f"{row['episode']}({row['reason']})" for row in skipped[:10])
     title = "韭菜之聲｜postclose RSS 對帳跳過部分集數"
     body = f"本輪 sync-published-registry 跳過 {len(skipped)} 項、共 {total_count} 項：{labels}"
+    spool = os.environ.get("JCV_ROUND_ALERT_SPOOL")
+    if spool:
+        # M8: post-close-trigger.sh merges every step's summary into one alert per run.
+        try:
+            with open(spool, "a", encoding="utf-8") as stream:
+                stream.write(json.dumps({"path_label": "postclose sync-published-registry", "episode": "",
+                                         "title": title, "body": body}, ensure_ascii=False) + "\n")
+        except OSError as exc:
+            print(f"PUBLISHED_REGISTRY_ALERT_WARN spool={type(exc).__name__}", file=sys.stderr)
+        return
+    node = shutil.which("node")
+    tool = Path(__file__).with_name("send-ops-alert.mjs")
+    if not node or not tool.is_file():
+        print("PUBLISHED_REGISTRY_ALERT_WARN sender_missing", file=sys.stderr)
+        return
     try:
         res = subprocess.run(
             [node, str(tool), title, body],

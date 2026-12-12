@@ -215,15 +215,6 @@ function parseTwseCorporateActionDetail(json, expectedCode, label) {
   return Object.fromEntries(fields.map((field, index) => [field, data[0][index]]))
 }
 
-function normalizeOptionalTpexDateCell(value) {
-  if (value === null || value === undefined) return null
-  const text = String(value).trim()
-  if (!text || text === '--' || text === '---' || text === '未定' || text.toUpperCase() === 'N/A') {
-    return null
-  }
-  return text
-}
-
 export function validateTpexCorporateActionCoverage(
   json,
   priceWindow,
@@ -805,20 +796,22 @@ export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null } 
     }
     const code = String(row?.SecuritiesCompanyCode ?? '').trim()
     if (!code) fail(`TPEx tpex_spendi_history[${index}] SecuritiesCompanyCode 空白`)
-    const rawSuspended = normalizeOptionalTpexDateCell(row.DateOfSuspendedTrading)
-    const rawResumed = normalizeOptionalTpexDateCell(row.DateOfResumedTrading)
-    const suspended = rawSuspended ? rocToIso(rawSuspended) : null
-    const resumed = rawResumed ? rocToIso(rawResumed) : null
+    // B-P1-21：日期照原版逐格判讀（`未定`／`--` 不先轉成空值）；本集標的的壞日期照舊停，
+    // 只有代號可辨識且確定不在本集名單的列（A-P1-02）才跳過。
     const isTarget = codeSet.has(code)
+    let suspended = null
+    let resumed = null
     try {
-      if (rawSuspended && !suspended) fail(`TPEx tpex_spendi_history ${code} 停牌日無法解析`)
+      suspended = rocToIso(row.DateOfSuspendedTrading)
+      resumed = rocToIso(row.DateOfResumedTrading)
+      if (row.DateOfSuspendedTrading && !suspended) fail(`TPEx tpex_spendi_history ${code} 停牌日無法解析`)
       if (suspended) parseIsoDate(suspended, `TPEx tpex_spendi_history ${code} 停牌日`)
-      if (rawResumed && !resumed) fail(`TPEx tpex_spendi_history ${code} 復牌日無法解析`)
+      if (row.DateOfResumedTrading && !resumed) fail(`TPEx tpex_spendi_history ${code} 復牌日無法解析`)
       if (resumed) parseIsoDate(resumed, `TPEx tpex_spendi_history ${code} 復牌日`)
       if (!suspended && !resumed) fail(`TPEx tpex_spendi_history ${code} 停／復牌日全空`)
     } catch (error) {
-      if (!isTarget) {
-        skipped?.push({ source: 'TPEx tpex_spendi_history', stock_id: code, reason: 'INVALID_TPEX_SUSPENSION_DATES' })
+      if (!isTarget && TWSE_SECURITY_ID.test(code) && Array.isArray(skipped)) {
+        skipped.push({ source: 'TPEx tpex_spendi_history', stock_id: code, reason: 'INVALID_TPEX_SUSPENSION_DATES' })
         return false
       }
       throw error
@@ -1695,7 +1688,6 @@ export async function collectRevealScan({
   })
   if (skipped.length > 0) {
     doc.meta.skipped_non_target_rows = skipped
-    doc.meta.complete = false
     console.warn(`REVEAL_SCAN_SKIPPED_NON_TARGET episode=${episodeArg} skipped=${skipped.length}`)
     await emitRoundSkipAlert({
       podcastDir,

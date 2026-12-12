@@ -199,7 +199,7 @@ class NativeDrive:
         raise ValueError('SEARCH_PAGE_LIMIT_REACHED')
 
     def raw(self, meta):
-        if (meta.get('mime_type') or '').startswith('application/vnd.google-apps.'):
+        if meta.get('mime_type', '').startswith('application/vnd.google-apps.'):
             raise ValueError('NATIVE_DOCUMENT_IS_NOT_ORIGINAL')
         ident = meta.get('id')
         if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident): raise ValueError('INVALID_FILE_ID')

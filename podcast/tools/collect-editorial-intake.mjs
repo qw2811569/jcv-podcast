@@ -174,42 +174,7 @@ function monthKeys(startDate, endDate) {
   return output
 }
 
-const MOPS_EMPTY_CONFIRMATION = /^查無符合條件資料[!！]?$/u
-const MOPS_BLOCKED_OR_ERROR = /(?:過於頻繁|查詢過於頻繁|存取過於頻繁|系統維護|維護中|access\s+denied|request\s+rejected|captcha|cloudflare|forbidden|unauthorized|bad\s+gateway|service\s+unavailable)/iu
-
-function normalizeHtmlText(fragment) {
-  return String(fragment ?? '')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/giu, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/giu, ' ')
-    .replace(/<!--[\s\S]*?-->/gu, ' ')
-    .replace(/<[^>]+>/gu, ' ')
-    .replace(/\s+/gu, ' ')
-    .trim()
-}
-
-export function isConfirmedMopsEmptyHtml(html) {
-  const cleanedHtml = String(html ?? '')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/giu, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/giu, ' ')
-    .replace(/<!--[\s\S]*?-->/gu, ' ')
-  const fullText = normalizeHtmlText(cleanedHtml)
-  if (!fullText) return false
-  if (MOPS_BLOCKED_OR_ERROR.test(fullText)) return false
-  const blockPattern = /<(h[1-6]|center|font)\b[^>]*>([\s\S]*?)<\/\1>/giu
-  for (const match of cleanedHtml.matchAll(blockPattern)) {
-    const blockText = normalizeHtmlText(match[2])
-    if (MOPS_EMPTY_CONFIRMATION.test(blockText)) return true
-  }
-  return false
-}
-
-export async function fetchMopsMonth({
-  market,
-  year,
-  month,
-  fetchImpl = fetch,
-  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-}) {
+async function fetchMopsMonth({ market, year, month }) {
   const body = new URLSearchParams({
     encodeURIComponent: '1',
     step: '1',
@@ -223,7 +188,7 @@ export async function fetchMopsMonth({
   let lastError
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
-      const response = await fetchImpl(MOPS_URL, {
+      const response = await fetch(MOPS_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
@@ -236,15 +201,12 @@ export async function fetchMopsMonth({
       if (!response.ok) throw new Error(`MOPS ${market} ${year}-${month} HTTP ${response.status}`)
       const html = await response.text()
       if (!/<table\b[^>]*id=["']myTable["']/iu.test(html)) {
-        if (isConfirmedMopsEmptyHtml(html)) {
-          return { html, events: [], empty_confirmed: true }
-        }
         throw new Error(`MOPS ${market} ${year}-${month} 沒有 myTable，可能回錯頁`)
       }
-      return { html, events: parseMopsConferenceHtml(html, { market }), empty_confirmed: false }
+      return { html, events: parseMopsConferenceHtml(html, { market }) }
     } catch (error) {
       lastError = error
-      if (attempt < 2) await sleep(1_500)
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1_500))
     }
   }
   throw lastError
@@ -269,17 +231,11 @@ async function collectMopsSnapshots({ stageDir, podcastDir, weekStart, airDate }
         fetched_at: taipeiTimestamp(),
         html_sha256: htmlSha256,
         raw_sha256: freezeRaw({ market, year, month, html_sha256: htmlSha256, events: result.events }),
-        ...(result.empty_confirmed ? { empty_confirmed: true } : {}),
         events: result.events,
       }
       fs.writeFileSync(htmlFile, result.html, { mode: 0o600 })
       fs.writeFileSync(jsonFile, `${JSON.stringify(payload, null, 2)}\n`, { mode: 0o600 })
-      snapshots.push({
-        file: jsonFile,
-        market,
-        year_month: `${year}-${String(month).padStart(2, '0')}`,
-        empty_confirmed: Boolean(result.empty_confirmed),
-      })
+      snapshots.push({ file: jsonFile, market, year_month: `${year}-${String(month).padStart(2, '0')}` })
       allEvents.push(...result.events)
       await new Promise((resolve) => setTimeout(resolve, 1_200))
     }
@@ -289,7 +245,6 @@ async function collectMopsSnapshots({ stageDir, podcastDir, weekStart, airDate }
     receipts: snapshots.map((snapshot) => receipt(podcastDir, snapshot.file, {
       market: snapshot.market,
       year_month: snapshot.year_month,
-      ...(snapshot.empty_confirmed ? { empty_confirmed: true } : {}),
     })),
   }
 }

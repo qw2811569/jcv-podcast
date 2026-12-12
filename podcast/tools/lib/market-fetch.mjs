@@ -465,14 +465,18 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
  * must_exist_in_official_master 排掉。recent-listing endpoint 明列股票上市
  * 買賣日，所以只在 listing_date <= asOf 且 primary master 尚未出現時補入。
  */
-export async function loadOfficialCompanyMaster(asOf, { twseCandidateCodes = null, fetcher = fetchOfficial } = {}) {
-  const twse = await fetcher(
+export async function loadOfficialCompanyMaster(asOf, { twseCandidateCodes = null } = {}) {
+  const twse = await fetchOfficial(
     'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',
     'twse_master',
   )
-  const tpex = await fetcher(
+  const tpex = await fetchOfficial(
     'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O',
     'tpex_master',
+  )
+  const recent = await fetchOfficial(
+    'https://www.twse.com.tw/rwd/zh/company/newlisting?response=json',
+    'twse_newlisting',
   )
 
   const master = new Map()
@@ -499,71 +503,36 @@ export async function loadOfficialCompanyMaster(asOf, { twseCandidateCodes = nul
     })
   }
 
-  const candidateSet = twseCandidateCodes ? new Set([...twseCandidateCodes].map((c) => String(c).trim())) : null
+  const fields = recent.json.fields ?? recent.json.tables?.[0]?.fields ?? []
+  const data = recent.json.data ?? recent.json.tables?.[0]?.data ?? []
+  const codeIdx = colIndex(fields, '公司代號')
+  const nameIdx = colIndex(fields, '公司簡稱')
+  const dateIdx = colIndex(fields, '股票上市買賣日期')
   const fallbackCodes = []
-  let recentSource = null
-  let fallbackStatus = 'ok'
-  let degradedReason = null
-
-  try {
-    const recent = await fetcher(
-      'https://www.twse.com.tw/rwd/zh/company/newlisting?response=json',
-      'twse_newlisting',
-    )
-    const fields = recent.json?.fields ?? recent.json?.tables?.[0]?.fields ?? []
-    const data = recent.json?.data ?? recent.json?.tables?.[0]?.data ?? []
-    const codeIdx = colIndex(fields, '公司代號')
-    const nameIdx = colIndex(fields, '公司簡稱')
-    const dateIdx = colIndex(fields, '股票上市買賣日期')
-    for (const row of data) {
-      const code = String(row[codeIdx] ?? '').trim()
-      const listedAt = rocDotToIso(row[dateIdx])
-      if (
-        !/^[1-9]\d{3}$/.test(code)
-        || !listedAt
-        || listedAt > asOf
-        || master.has(code)
-        || (candidateSet && !candidateSet.has(code))
-      ) continue
-      master.set(code, {
-        industry_code: '',
-        name: String(row[nameIdx] ?? '').trim(),
-        market: 'twse',
-        master_source: 'twse_company_newlisting',
-        listed_at: listedAt,
-      })
-      fallbackCodes.push(code)
-    }
-    recentSource = {
-      source_id: 'twse_recent_listings',
+  const candidateSet = twseCandidateCodes ? new Set(twseCandidateCodes) : null
+  for (const row of data) {
+    const code = String(row[codeIdx] ?? '').trim()
+    const listedAt = rocDotToIso(row[dateIdx])
+    if (
+      !/^[1-9]\d{3}$/.test(code)
+      || !listedAt
+      || listedAt > asOf
+      || master.has(code)
+      || (candidateSet && !candidateSet.has(code))
+    ) continue
+    master.set(code, {
+      industry_code: '',
+      name: String(row[nameIdx] ?? '').trim(),
       market: 'twse',
-      endpoint: 'TWSE company/newlisting',
-      // 此 endpoint 的 response date 為 null；returned_date 是本次查詢的 as-of，
-      // 不是偽造的來源回報日期。語意另以 date_semantics 明載。
-      returned_date: asOf,
-      date_semantics: 'request_as_of_endpoint_response_date_null',
-      fallback_codes_used: fallbackCodes.sort(),
-      raw_sha256: recent.raw_sha256,
-    }
-  } catch (error) {
-    if (!candidateSet) throw error
-    const missingOrdinary = [...candidateSet]
-      .filter((code) => /^[1-9]\d{3}$/.test(code) && !master.has(code))
-      .sort()
-    if (missingOrdinary.length > 0) {
-      throw new Error(
-        `twse_newlisting 失敗且有四碼普通股未在主表（${missingOrdinary.slice(0, 10).join(',')}）：${error.message}`,
-      )
-    }
-    fallbackStatus = 'degraded'
-    degradedReason = error.message
+      master_source: 'twse_company_newlisting',
+      listed_at: listedAt,
+    })
+    fallbackCodes.push(code)
   }
 
   return {
     master,
     fallback_codes: fallbackCodes.sort(),
-    fallback_status: fallbackStatus,
-    ...(degradedReason ? { degraded_reason: degradedReason } : {}),
     sources: [
       {
         source_id: 'twse_master',
@@ -579,11 +548,18 @@ export async function loadOfficialCompanyMaster(asOf, { twseCandidateCodes = nul
         returned_date: tpexReturnedDate,
         raw_sha256: tpex.raw_sha256,
       },
-      ...(recentSource ? [recentSource] : []),
+      {
+        source_id: 'twse_recent_listings',
+        market: 'twse',
+        endpoint: 'TWSE company/newlisting',
+        // 此 endpoint 的 response date 為 null；returned_date 是本次查詢的 as-of，
+        // 不是偽造的來源回報日期。語意另以 date_semantics 明載。
+        returned_date: asOf,
+        date_semantics: 'request_as_of_endpoint_response_date_null',
+        fallback_codes_used: fallbackCodes.sort(),
+        raw_sha256: recent.raw_sha256,
+      },
     ],
-    // 降級契約（A-P1-08）：twse_newlisting 降級時 sources 刻意不寫 twse_recent_listings，
-    // fallback_status 標為 'degraded'；回放工具（例如 scan_biaotai.py）仍要求具名雜湊才回放，
-    // 降級日依設計不構成可回放封包。
   }
 }
 

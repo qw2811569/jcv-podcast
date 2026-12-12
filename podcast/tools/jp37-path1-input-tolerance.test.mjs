@@ -16,10 +16,8 @@ import {
 import { parseTpexExDailyQ } from './lib/weekly-scorecard-dividend.mjs'
 import { findTwseDetailRequests } from './lib/strategy-evaluation-loop.mjs'
 import { parseCorporateActionRequests } from './lib/strategy-evaluation.mjs'
-import { loadOfficialCompanyMaster } from './lib/market-fetch.mjs'
-import { prepareRevealInputs } from './prepare-reveal-inputs.mjs'
-import { fetchMopsMonth, isConfirmedMopsEmptyHtml } from './collect-editorial-intake.mjs'
-import { emitRoundSkipAlert } from './lib/input-tolerance.mjs'
+import { spawnSync } from 'node:child_process'
+import { emitRoundSkipAlert, flushRoundAlertSpool, ROUND_ALERT_SPOOL_ENV } from './lib/input-tolerance.mjs'
 
 const TARGET_CODES = ['2330', '2454']
 const WINDOW = { start: '2026-08-14', end: '2026-08-21' }
@@ -65,35 +63,65 @@ test('A-P1-01：TPEx 除權息快照中非本集壞日期列跳過；本集或�
   )
 })
 
-test('A-P1-02：tpexSuspensionRows 正規化未定／-- 為 null；非本集全空或壞日跳過，本集／無代號照舊停', () => {
+test('A-P1-02／B-P1-21：tpexSuspensionRows 非本集壞日跳過；本集停復牌日 未定／-- 照原版停', () => {
   const skipped = []
   const rows = tpexSuspensionRows(
     [
-      // 本集未定復牌但有停牌日 -> 正規化 null 後視為有效且不在窗內
-      { SecuritiesCompanyCode: '2330', DateOfSuspendedTrading: '1140102', DateOfResumedTrading: '未定' },
-      // 非本集雙空與壞日期 -> 跳過
+      // 本集正常停牌、復牌日空白 -> 照原版視為有效且不在窗內
+      { SecuritiesCompanyCode: '2330', DateOfSuspendedTrading: '1140102', DateOfResumedTrading: '' },
+      // 非本集壞日期 -> 跳過並記錄
       { SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '--', DateOfResumedTrading: 'N/A' },
-      { SecuritiesCompanyCode: '9998', DateOfSuspendedTrading: 'garbage', DateOfResumedTrading: '---' },
+      { SecuritiesCompanyCode: '9998', DateOfSuspendedTrading: 'garbage', DateOfResumedTrading: '未定' },
     ],
     TARGET_CODES,
     WINDOW,
     { skipped },
   )
   assert.deepEqual(rows, [])
-  assert.equal(skipped.length, 2)
   assert.deepEqual(skipped.map((x) => x.stock_id), ['9999', '9998'])
 
-  // B 類 negative：本集壞日或雙空仍停
+  // B-P1-21：本集標的窗前停牌、復牌日為 未定 或 -- 時，舊版報日期解析錯誤，現在也要停。
+  for (const resumed of ['未定', '--', '---', 'N/A']) {
+    assert.throws(
+      () => tpexSuspensionRows(
+        [{ SecuritiesCompanyCode: '2330', DateOfSuspendedTrading: '1140102', DateOfResumedTrading: resumed }],
+        TARGET_CODES,
+        WINDOW,
+        { skipped: [] },
+      ),
+      /復牌日無法解析/,
+      `本集復牌日 ${resumed} 必須停`,
+    )
+  }
   assert.throws(
     () => tpexSuspensionRows(
-      [{ SecuritiesCompanyCode: '2330', DateOfSuspendedTrading: '', DateOfResumedTrading: '未定' }],
+      [{ SecuritiesCompanyCode: '2330', DateOfSuspendedTrading: '--', DateOfResumedTrading: '' }],
+      TARGET_CODES,
+      WINDOW,
+      { skipped: [] },
+    ),
+    /停牌日無法解析/,
+  )
+  // 沒給 skipped（直接呼叫）時，非本集壞列也照原版停。
+  assert.throws(
+    () => tpexSuspensionRows(
+      [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '--', DateOfResumedTrading: '' }],
+      TARGET_CODES,
+      WINDOW,
+    ),
+    /停牌日無法解析/,
+  )
+  // 本集雙空仍停
+  assert.throws(
+    () => tpexSuspensionRows(
+      [{ SecuritiesCompanyCode: '2330', DateOfSuspendedTrading: '', DateOfResumedTrading: '' }],
       TARGET_CODES,
       WINDOW,
       { skipped: [] },
     ),
     /停／復牌日全空/,
   )
-  // B 類 negative：代號空白照舊停（Minor 1：非目標不因格式過嚴擋下）
+  // 代號空白照舊停
   assert.throws(
     () => tpexSuspensionRows(
       [{ SecuritiesCompanyCode: '   ', DateOfSuspendedTrading: '1150818', DateOfResumedTrading: '' }],
@@ -267,166 +295,10 @@ test('A-P1-05：strategy-evaluation 僅保留／驗證 union 名單除權細節�
     () => findTwseDetailRequests({ ...payload, data: [['115年08月18日', '2330', '權', 'broken']] }, '2026-08-14', '2026-08-21', { targetCodes: TARGET_CODES }),
     /detail key 不合法/,
   )
-  assert.throws(
-    () => findTwseDetailRequests({ ...payload, data: [['115年08月18日', 'invalid!', '權', 'x,y']] }, '2026-08-14', '2026-08-21', { targetCodes: TARGET_CODES }),
-    /股票代號無法辨識/,
-  )
-})
-
-test('A-P1-08：twse_newlisting 失敗時，只有無缺漏四碼普通股才降級；只要有缺漏仍停', async () => {
-  const baseFetcher = (newListingImpl) => async (url, key) => {
-    if (key === 'twse_master') {
-      return { json: [{ '出表日期': '1150821', '公司代號': '2330', '產業別': '24', '公司簡稱': '台積電' }], raw_sha256: '1'.repeat(64) }
-    }
-    if (key === 'tpex_master') {
-      return { json: [{ Date: '1150821', SecuritiesCompanyCode: '6488', SecuritiesIndustryCode: '24', CompanyAbbreviation: '環球晶' }], raw_sha256: '2'.repeat(64) }
-    }
-    return newListingImpl(url, key)
-  }
-
-  // 全在主表內 (+ 0050 非普通股忽略) -> 降級通過
-  const ok = await loadOfficialCompanyMaster('2026-08-21', {
-    twseCandidateCodes: ['2330', '0050'],
-    fetcher: baseFetcher(async () => { throw new Error('HTTP 503 newlisting unavailable') }),
-  })
-  assert.equal(ok.fallback_status, 'degraded')
-  assert.equal(ok.sources.some((s) => s.source_id === 'twse_recent_listings'), false)
-  assert.ok(ok.master.has('2330'))
-
-  // B 類 negative：行情有四碼普通股 7799 不在主表 -> 必須照舊停
-  await assert.rejects(
-    () => loadOfficialCompanyMaster('2026-08-21', {
-      twseCandidateCodes: ['2330', '7799'],
-      fetcher: baseFetcher(async () => { throw new Error('HTTP 503 newlisting unavailable') }),
-    }),
-    /有四碼普通股未在主表.*7799/,
-  )
-})
-
-test('C-P1-01：prepareRevealInputs 保護最近 2 個週五嚴格 fail-closed；更早歷史壞檔跳過並告警', async (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp37-cp101-'))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-
-  const sha = (buf) => import('node:crypto').then(({ createHash }) => createHash('sha256').update(buf).digest('hex'))
-  const { createHash } = await import('node:crypto')
-  const h = (text) => createHash('sha256').update(text).digest('hex')
-
-  const writeFile = (rel, content) => {
-    const full = path.join(root, rel)
-    fs.mkdirSync(path.dirname(full), { recursive: true })
-    fs.writeFileSync(full, content)
-    return h(content)
-  }
-  writeFile(
-    'tools/episode-types.json',
-    fs.readFileSync(path.join(import.meta.dirname, 'episode-types.json'), 'utf8'),
-  )
-
-  // ep40 (oldest historical), ep48 (2nd newest), ep50 (newest), current = ep52 (2026-08-21)
-  const cardHtml = '<html><body>card</body></html>'
-  const cardSha = writeFile('ep50/card.html', cardHtml)
-  writeFile('ep40/published-calls.json', '{corrupt json!!')
-  writeFile('ep48/published-calls.json', JSON.stringify({ episode: 'EP48', window: { start: '2026-08-01', end: '2026-08-07' }, calls: [] }))
-  const ep50Calls = JSON.stringify({
-    episode: 'EP50',
-    forecast_role_policy: 'quadrants-v2',
-    window: { start: '2026-08-17', end: '2026-08-21' },
-    card_source: 'ep50/card.html',
-    card_sha256: cardSha,
-    source: 'owner-ruled-card',
-    calls: [{ code: '2330', call_id: 'EP50-2330', scored: true }],
-  })
-  writeFile('ep50/published-calls.json', ep50Calls)
-  writeFile('ep50/forecast-contracts.json', JSON.stringify({
-    episode: 'EP50',
-    parent_population: 'published-calls.json',
-    window: { start: '2026-08-17', end: '2026-08-21' },
-    evaluation_order: ['data_pending', 'invalidation', 'threshold', 'large_hit_upgrade'],
-    benchmark: 'TAIEX',
-    profile_snapshots: { default: { id: 'default' } },
-    contracts: [{ call_id: 'EP50-2330', contract_profile: 'default' }],
-  }))
-  const registry = {
-    schema_version: 1,
-    active_episode: 'ep52',
-    episodes: {
-      ep40: { episode: 40, air_date: '2026-06-12', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep39', status: 'published', exception: null },
-      ep48: { episode: 48, air_date: '2026-08-07', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep40', status: 'published', exception: null },
-      ep50: { episode: 50, air_date: '2026-08-14', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep48', status: 'published', exception: null },
-      ep52: { episode: 52, air_date: '2026-08-21', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep50', status: 'in_production', exception: null },
-    },
-  }
-  writeFile('episode-registry.json', JSON.stringify(registry))
-
-  const alerts = []
-  const result = prepareRevealInputs({
-    podcastDir: root,
-    episodeArg: 'ep52',
-    sourceArg: 'previous-window',
-    priceStart: '2026-08-14',
-    notify: async (payload) => { alerts.push(payload); return { action: 'notified' } },
-  })
-  await new Promise((r) => setTimeout(r, 10))
-  assert.equal(result.lock.scoring_population.source_episode, 'EP50')
-  assert.equal(result.skipped_historical_fridays.length, 1)
-  assert.equal(result.skipped_historical_fridays[0].episode, 'ep40')
-  assert.equal(alerts.length, 1)
-  assert.match(alerts[0].body, /跳過 1 項、共 3 項/)
-
-  // B 類 negative：最近 2 個週五之一（ep48）損毀仍必須停止
-  writeFile('ep48/published-calls.json', '{corrupt newest-2!!')
-  assert.throws(
-    () => prepareRevealInputs({
-      podcastDir: root,
-      episodeArg: 'ep52',
-      sourceArg: 'previous-window',
-      priceStart: '2026-08-14',
-    }),
-    /JSON/i,
-  )
-})
-
-test('C-P1-04：fetchMopsMonth 僅訊息區塊內明確命中官方查無符合條件資料原文回空並標 empty_confirmed；其他字樣／整頁掃描／WAF 仍停', async () => {
-  assert.equal(isConfirmedMopsEmptyHtml('<center><h3>查無符合條件資料！</h3></center>'), true)
-  assert.equal(isConfirmedMopsEmptyHtml('<center><h4><font color="red">查無符合條件資料！</font></h4></center>'), true)
-  assert.equal(isConfirmedMopsEmptyHtml('<html><body><h4>查無資料</h4></body></html>'), false)
-  assert.equal(isConfirmedMopsEmptyHtml('<html><body><h4>資料庫中查無需求資料</h4></body></html>'), false)
-  assert.equal(isConfirmedMopsEmptyHtml('<html><body><div>查無符合條件資料</div></body></html>'), false)
-  assert.equal(isConfirmedMopsEmptyHtml('<html><body><h4>公告：若查無符合條件資料請稍後再試</h4></body></html>'), false)
-  assert.equal(isConfirmedMopsEmptyHtml('<center><p>其他說明</p><h3>查無符合條件資料！</h3></center>'), false)
-  assert.equal(isConfirmedMopsEmptyHtml('<script>/* 查無符合條件資料 */</script><p>請稍後再試</p>'), false)
-  assert.equal(isConfirmedMopsEmptyHtml('<html><body><h4>查無符合條件資料</h4><p>存取過於頻繁</p></body></html>'), false)
-
-  const ok = await fetchMopsMonth({
-    market: 'otc',
-    year: 2026,
-    month: 9,
-    fetchImpl: async () => new Response('<html><body><h4>查無符合條件資料</h4></body></html>', { status: 200 }),
-    sleep: async () => {},
-  })
-  assert.equal(ok.empty_confirmed, true)
-  assert.deepEqual(ok.events, [])
-
-  // B 類 negative：無 myTable 且非官方查無符合條件資料句式（如 WAF / 空白頁 / 僅含「查無資料」）照舊拋錯
-  await assert.rejects(
-    () => fetchMopsMonth({
-      market: 'sii',
-      year: 2026,
-      month: 9,
-      fetchImpl: async () => new Response('<html><body><h4>查無資料</h4></body></html>', { status: 200 }),
-      sleep: async () => {},
-    }),
-    /沒有 myTable/,
-  )
-  await assert.rejects(
-    () => fetchMopsMonth({
-      market: 'sii',
-      year: 2026,
-      month: 9,
-      fetchImpl: async () => new Response('<html><body>Access Denied</body></html>', { status: 200 }),
-      sleep: async () => {},
-    }),
-    /沒有 myTable/,
+  // 非四碼代號列照原版略過（不新增停止條件）
+  assert.deepEqual(
+    findTwseDetailRequests({ ...payload, data: [['115年08月18日', 'invalid!', '權', 'x,y']] }, '2026-08-14', '2026-08-21', { targetCodes: TARGET_CODES }),
+    [],
   )
 })
 
@@ -442,4 +314,64 @@ test('emitRoundSkipAlert 失敗絕不阻斷主流程且內含計數', async () =
   })
   assert.equal(res.ok, false)
   assert.match(res.body, /跳過 2 項、共 5 項/)
+})
+
+test('M8：同一次盤後執行多個步驟都有跳過時，只發一則通知', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp37-m8-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const spool = path.join(dir, 'round-alerts.jsonl')
+  const env = { ...process.env, [ROUND_ALERT_SPOOL_ENV]: spool }
+  const sentDirect = []
+
+  // 步驟 1、2：Node 端兩支 collector（例如對帳單、開獎行情）各記一筆，不直接送。
+  for (const label of ['postclose collect-weekly-scorecard', 'postclose collect-reveal-scan']) {
+    const res = await emitRoundSkipAlert({
+      podcastDir: dir, pathLabel: label, episode: 'ep80', skippedCount: 1, totalCount: 4,
+      items: [{ stock_id: '9999', reason: 'BAD_DATE' }], env,
+    })
+    assert.equal(res.spooled, true)
+  }
+  // 步驟 3：Python 的 RSS 對帳也寫進同一個 spool。
+  const py = spawnSync('python3', ['-c', `
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location('spr', sys.argv[1])
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+m.emit_skip_alert(sys.argv[2], [{'episode': 'ep79', 'reason': 'NO_PUBDATE'}], 2)
+`, path.join(import.meta.dirname, 'sync-published-registry.py'), dir], { env, encoding: 'utf8' })
+  assert.equal(py.status, 0, py.stderr)
+  assert.equal(fs.readFileSync(spool, 'utf8').trim().split('\n').length, 3)
+
+  const flushed = await flushRoundAlertSpool({
+    spoolPath: spool, runLabel: 'postclose', podcastDir: dir, env,
+    notify: async (msg) => { sentDirect.push(msg); return { action: 'sent' } },
+  })
+  assert.equal(flushed.sent, 1)
+  assert.equal(sentDirect.length, 1)
+  assert.match(sentDirect[0].body, /共 3 個步驟有跳過項目/)
+  assert.match(sentDirect[0].body, /collect-weekly-scorecard/)
+  assert.match(sentDirect[0].body, /collect-reveal-scan/)
+  assert.match(sentDirect[0].body, /sync-published-registry/)
+  assert.equal(sentDirect[0].env[ROUND_ALERT_SPOOL_ENV], undefined)
+  assert.equal(fs.existsSync(spool), false)
+
+  // 沒有任何步驟跳過：0 則。
+  const empty = await flushRoundAlertSpool({
+    spoolPath: spool, runLabel: 'postclose', podcastDir: dir, env,
+    notify: async (msg) => { sentDirect.push(msg) },
+  })
+  assert.equal(empty.sent, 0)
+  assert.equal(sentDirect.length, 1)
+})
+
+test('M8：盤後入口設好本輪 spool 並在結束時合併送出', () => {
+  const trigger = fs.readFileSync(path.join(import.meta.dirname, 'post-close-trigger.sh'), 'utf8')
+  assert.match(trigger, /^export JCV_ROUND_ALERT_SPOOL$/m)
+  assert.match(trigger, /^JCV_ROUND_ALERT_SPOOL="\$LOG_DIR\/round-alerts-\$RUN_ID\.jsonl"$/m)
+  assert.match(trigger, /^trap flush_round_alerts EXIT$/m)
+  assert.match(trigger, /tools\/flush-round-alerts\.mjs" --spool "\$spool" --label postclose/)
+  // spool 要在任何會發通知的步驟之前設好。
+  const spoolAt = trigger.indexOf('export JCV_ROUND_ALERT_SPOOL')
+  for (const step of ['tools/collect-weekly-scorecard.mjs', 'tools/run-slot.mjs', 'tools/sync-published-registry.py']) {
+    assert.ok(spoolAt < trigger.indexOf(step), step)
+  }
 })

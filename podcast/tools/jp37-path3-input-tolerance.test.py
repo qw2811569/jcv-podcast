@@ -1,13 +1,12 @@
 import sys
 sys.dont_write_bytecode = True
-import base64
+import datetime as dt
+import os
 import importlib.util
 import json
-import re
 import tempfile
 import unittest
 from unittest import mock
-import zlib
 from pathlib import Path
 
 spec_disc = importlib.util.spec_from_file_location('discover_drive', Path(__file__).with_name('discover-drive-deliveries.py'))
@@ -18,9 +17,9 @@ spec_recv = importlib.util.spec_from_file_location('receive_drive', Path(__file_
 recv = importlib.util.module_from_spec(spec_recv)
 spec_recv.loader.exec_module(recv)
 
-spec_nat = importlib.util.spec_from_file_location('native_adapter', Path(__file__).parent / 'lib/drive-native-adapter.py')
-nat = importlib.util.module_from_spec(spec_nat)
-spec_nat.loader.exec_module(nat)
+spec_tick = importlib.util.spec_from_file_location('receive_tick', Path(__file__).with_name('run-drive-receive-tick.py'))
+tick = importlib.util.module_from_spec(spec_tick)
+spec_tick.loader.exec_module(tick)
 
 FOLDER = 'application/vnd.google-apps.folder'
 
@@ -69,104 +68,215 @@ class FakeDrive:
 
 
 class Path3ToleranceTest(unittest.TestCase):
-    def test_a_p3_03_null_title_row_skipped_in_discover_and_cards(self):
-        drive = FakeDrive()
-        drive.add_revision(1, complete=True)
-        # Inject null title listing rows in episode root & cards folder
-        drive.add('null-ep-row', None, 'ep-folder', 'text/plain')
-        drive.add('cards-dir', 'cards', 'ep-folder', FOLDER)
-        drive.add('null-card-row', None, 'cards-dir', 'text/plain')
-        drive.add('cards-r0', 'r0', 'cards-dir', FOLDER)
-        drive.add('card-readme', 'README.md', 'cards-r0', 'text/markdown', b'ok')
-        drive.add('card-data', 'card-data.json', 'cards-r0', 'application/json', b'{"ok":true}')
+    def corrupt_local_receipt(self, root, revision):
+        target = root / 'out' / 'ep67' / f'r{revision}'
+        target.mkdir(parents=True, exist_ok=True)
+        (target / 'receipt.json').write_text('{corrupt-local-receipt')
 
+    def test_c_p3_04_older_corrupt_local_receipt_skipped_when_strictly_newer_complete_exists(self):
+        drive = FakeDrive()
+        drive.add_revision(0, complete=True)
+        drive.add_revision(1, complete=True)
         alerts = []
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            self.corrupt_local_receipt(root, 0)
             result = disc.discover('ep67', root / 'out', root / 'state', drive, notify=lambda t, b: alerts.append((t, b)))
-        self.assertEqual(result['selected_revision'], 1)
-        self.assertIn('SKIPPED_NON_STRING_TITLE_ROWS:1', result['warnings'])
-        self.assertIn('CARD_LISTING_NON_STRING_TITLE_SKIPPED', result['cards']['warnings'])
-        self.assertEqual(len(alerts), 1)
-        self.assertRegex(alerts[0][1], r'跳過 1 項、共 \d+ 項')
+            self.assertEqual(result['selected_revision'], 1)
+            self.assertEqual(result['latest_complete_revision'], 1)
+            self.assertIn('r0: LOCAL_RECEIPT_CORRUPT:JSONDecodeError', result['warnings'])
+            self.assertEqual(len(alerts), 1)
+            self.assertRegex(alerts[0][1], r'跳過 1 項、共 2 項')
+            # The 5-minute tick repeats: the same damaged round must not alert again.
+            again = disc.discover('ep67', root / 'out', root / 'state', drive, notify=lambda t, b: alerts.append((t, b)))
+            self.assertEqual(again['selected_revision'], 1)
+            self.assertEqual(len(alerts), 1)
 
-    def test_a_p3_04_null_mime_type_does_not_crash_with_attribute_error(self):
-        meta_null_mime = {'id': 'abc123', 'title': 'README.md', 'parent_ids': ['folder1'], 'mime_type': None}
+    def test_c_p3_04_still_stops_when_corrupt_round_is_newest_or_nothing_complete(self):
+        for corrupt in (1, 0):
+            with self.subTest(corrupt=corrupt):
+                drive = FakeDrive()
+                drive.add_revision(0, complete=True)
+                if corrupt == 1:
+                    drive.add_revision(1, complete=True)
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    self.corrupt_local_receipt(root, corrupt)
+                    with self.assertRaises(json.JSONDecodeError):
+                        disc.discover('ep67', root / 'out', root / 'state', drive)
 
-        # 1) receive-drive-drafts ReadonlyDrive.raw
-        rd = object.__new__(recv.ReadonlyDrive)
-        rd.tool = lambda name, args: {'b64_string': base64.b64encode(b'hello').decode(), 'file_size_bytes': 5}
-        self.assertEqual(rd.raw({**meta_null_mime, 'url': 'https://example.invalid'}), b'hello')
+    def test_b_p3_08_09_old_round_listing_identity_and_path_errors_still_stop(self):
+        # RULING-4: an older round hitting any of these must stop; a newer round is never picked instead.
+        codes = ['LIST_DUPLICATE_ID', 'INVALID_OR_REPEATED_PAGE_TOKEN', 'LIST_PAGE_LIMIT_REACHED',
+                 'UNSAFE_ROOT_OR_PATH', 'INCOMPLETE_LISTING', 'SAVED_ORIGINAL_CONFLICT', 'METADATA_ID_MISMATCH']
+        orig_collect = disc.collect_revision
+        for code in codes:
+            with self.subTest(code=code):
+                drive = FakeDrive()
+                drive.add_revision(0, complete=True)
+                drive.add_revision(1, complete=True)
 
-        # 2) lib/drive-native-adapter NativeDrive.raw
-        ad = object.__new__(nat.NativeDrive)
-        ad.tool = lambda name, args: {'b64_string': base64.b64encode(b'hello').decode(), 'file_size_bytes': 5}
-        self.assertEqual(ad.raw(meta_null_mime), b'hello')
+                def fail_r0(episode, revision, folder, output_root, d, code=code):
+                    if revision == 0:
+                        raise ValueError(code)
+                    return orig_collect(episode, revision, folder, output_root, d)
 
-        # 3) discover-drive-deliveries null mime_type on card original succeeds cleanly
-        drive = FakeDrive()
-        drive.add_revision(0, complete=True)
-        drive.add('cards-dir', 'cards', 'ep-folder', FOLDER)
-        drive.add('cards-r0', 'r0', 'cards-dir', FOLDER)
-        drive.add('card-readme', 'README.md', 'cards-r0', None, b'card readme')
-        drive.add('card-data', 'card-data.json', 'cards-r0', None, b'{"ok":true}')
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            result = disc.discover('ep67', root / 'out', root / 'state', drive)
-        self.assertEqual(result['cards']['revisions'][0]['complete'], True)
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    with mock.patch.object(disc, 'collect_revision', side_effect=fail_r0):
+                        with self.assertRaisesRegex(ValueError, code):
+                            disc.discover('ep67', root / 'out', root / 'state', drive)
+                    self.assertFalse((root / 'state' / 'ep67.json').exists())
 
-    def test_c_p3_04_older_failed_revision_skipped_when_strictly_newer_complete_exists(self):
+    def test_b_p3_09_real_repeated_page_token_on_old_round_stops(self):
         drive = FakeDrive()
         r0_folder, _ = drive.add_revision(0, complete=True)
         drive.add_revision(1, complete=True)
+        real_listing = drive.listing
 
-        orig_collect = disc.collect_revision
+        def listing(ident, page_token=None):
+            page = real_listing(ident, page_token)
+            if ident == r0_folder and page.get('next_page_token'):
+                page['next_page_token'] = '1'  # Drive hands back the same token again
+            return page
 
-        def patched_collect(episode, revision, folder, output_root, d):
-            if revision == 0:
-                raise RuntimeError('transient corrupt local r0 receipt')
-            return orig_collect(episode, revision, folder, output_root, d)
-
-        alerts = []
+        drive.listing = listing
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with unittest.mock.patch.object(disc, 'collect_revision', side_effect=patched_collect):
-                result = disc.discover('ep67', root / 'out', root / 'state', drive, notify=lambda t, b: alerts.append((t, b)))
-        self.assertEqual(result['selected_revision'], 1)
-        self.assertEqual(result['latest_complete_revision'], 1)
-        self.assertTrue(any('r0: REVISION_COLLECT_ERROR:RuntimeError' in w for w in result['warnings']))
-        self.assertEqual(len(alerts), 1)
-        self.assertRegex(alerts[0][1], r'跳過 1 項、共 \d+ 項')
+            with self.assertRaisesRegex(ValueError, 'INVALID_OR_REPEATED_PAGE_TOKEN'):
+                disc.discover('ep67', root / 'out', root / 'state', drive)
 
-    def test_c_p3_04_blocks_when_failed_revision_ge_latest_complete_or_incomplete_listing(self):
-        # 1) failed revision >= latest_complete (r1 fails while r0 complete) -> raises
+    def test_a_p3_03_out_of_scope_null_title_listing_row_stops_as_before(self):
+        drive = FakeDrive()
+        drive.add_revision(1, complete=True)
+        drive.add('null-ep-row', None, 'ep-folder', 'text/plain')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaises(TypeError):
+                disc.discover('ep67', root / 'out', root / 'state', drive)
+
+    def test_a_p2_08_card_listing_non_string_title_is_not_skipped(self):
+        drive = FakeDrive()
+        drive.add_revision(1, complete=True)
+        drive.add('cards-dir', 'cards', 'ep-folder', FOLDER)
+        drive.add('null-card-row', None, 'cards-dir', 'text/plain')
+        drive.add('cards-r0', 'r0', 'cards-dir', FOLDER)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = disc.discover('ep67', root / 'out', root / 'state', drive)
+        # Original behaviour: the whole card scan fails closed (no card round accepted), drafts unaffected.
+        self.assertEqual(result['cards']['revisions'], [])
+        self.assertIn('CARD_DISCOVERY_FAILED:TypeError', result['cards']['warnings'])
+        self.assertNotIn('CARD_LISTING_NON_STRING_TITLE_SKIPPED', json.dumps(result))
+
+    def test_discover_alert_goes_to_run_spool_when_set(self):
         drive = FakeDrive()
         drive.add_revision(0, complete=True)
         drive.add_revision(1, complete=True)
-        orig_collect = disc.collect_revision
-
-        def fail_r1(episode, revision, folder, output_root, d):
-            if revision == 1:
-                raise RuntimeError('newer r1 broken')
-            return orig_collect(episode, revision, folder, output_root, d)
-
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with unittest.mock.patch.object(disc, 'collect_revision', side_effect=fail_r1):
-                with self.assertRaises(RuntimeError):
-                    disc.discover('ep67', root / 'out', root / 'state', drive)
+            self.corrupt_local_receipt(root, 0)
+            spool = root / 'spool.jsonl'
+            with mock.patch.dict(os.environ, {'JCV_ROUND_ALERT_SPOOL': str(spool)}), \
+                    mock.patch.object(disc.subprocess, 'run', side_effect=AssertionError('must not send directly')):
+                disc.discover('ep67', root / 'out', root / 'state', drive)
+            rows = [json.loads(line) for line in spool.read_text().splitlines()]
+            self.assertEqual(len(rows), 1)
+            self.assertRegex(rows[0]['body'], r'跳過 1 項、共 2 項')
 
-        # 2) INCOMPLETE_LISTING on older r0 still stops immediately
-        def incomplete_r0(episode, revision, folder, output_root, d):
-            if revision == 0:
+
+class OneAlertPerDriveTickTest(unittest.TestCase):
+    """M8: discover and each delivery child spool; the tick sends at most one alert."""
+
+    def fixture(self, root):
+        contract = json.loads((Path(__file__).parents[2] / 'deploy/drive-candidate-runtime.production.json').read_text())
+        contract.update(podcast_dir=str(root / 'podcast'), candidate_root=str(root / 'candidates'),
+                        received_root=str(root / 'received'), state_root=str(root / 'state'),
+                        lock_path=str(root / 'receive.lock'), node_binary=str(root / 'node'))
+        (root / 'podcast').mkdir()
+        (root / 'podcast/episode-registry.json').write_text(json.dumps({'active_episode': 'ep67'}))
+        (root / 'state').mkdir()
+        partial = root / 'received/ep67/r3/receipt.json'
+        partial.parent.mkdir(parents=True)
+        partial.write_text(json.dumps({'episode': 'ep67', 'revision': 3, 'complete': False,
+                                       'files': [{'name': 'broadcast-script.md'}, {'name': 'title-and-description.md'}]}))
+        selection = {'episode': 'ep67', 'selection_reason': 'OLDER_COMPLETE_NEWER_INCOMPLETE', 'selected_revision': 2,
+                     'latest_seen_revision': 3, 'latest_complete_revision': 2, 'ready_receipts': [],
+                     'revisions': [{'revision': 2, 'receipt': str(root / 'received/ep67/r2/receipt.json'), 'complete': True},
+                                   {'revision': 3, 'receipt': str(partial), 'complete': False, 'missing': ['candidate-review.md']}]}
+        return contract, selection
+
+    def run_tick(self, root, steps_that_skip):
+        contract, selection = self.fixture(root)
+        seen_spools = []
+
+        class Drive:
+            def close(self): pass
+
+        def spool_line(label):
+            spool = os.environ['JCV_ROUND_ALERT_SPOOL']
+            seen_spools.append(spool)
+            with open(spool, 'a', encoding='utf-8') as stream:
+                stream.write(json.dumps({'path_label': label, 'episode': 'ep67', 'title': 't', 'body': label + ' 跳過 1 項、共 2 項'}) + '\n')
+
+        def discover(*_args):
+            if 'discover' in steps_that_skip: spool_line('discover')
+            return selection
+
+        def deliver(argv):
+            if 'deliver' in steps_that_skip: spool_line('deliver r' + argv[argv.index('--revision') + 1])
+            return {'status': 'DELIVERED'}
+
+        sent = []
+
+        def flush(c, spool):
+            lines = spool.read_text().splitlines() if spool.exists() else []
+            if lines: sent.append(lines)
+            spool.unlink(missing_ok=True)
+
+        result = tick.run_tick(contract, root / 'c.json', now=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00'),
+                               drive_factory=Drive, discover=discover, deliver=deliver, flush_alerts=flush)
+        return result, sent, seen_spools
+
+    def test_discover_and_two_deliveries_skipping_send_exactly_one_alert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, sent, spools = self.run_tick(Path(tmp), {'discover', 'deliver'})
+        self.assertEqual(result['status'], 'DELIVERED')
+        self.assertEqual(len(spools), 3)
+        self.assertEqual(len(set(spools)), 1)
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(len(sent[0]), 3)
+        self.assertNotIn('JCV_ROUND_ALERT_SPOOL', os.environ)
+
+    def test_nothing_skipped_sends_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, sent, _ = self.run_tick(Path(tmp), set())
+        self.assertEqual(result['status'], 'DELIVERED')
+        self.assertEqual(sent, [])
+
+    def test_alert_is_flushed_once_even_when_the_tick_stops(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            contract, selection = self.fixture(root)
+            sent = []
+
+            class Drive:
+                def close(self): pass
+
+            def discover(*_args):
+                with open(os.environ['JCV_ROUND_ALERT_SPOOL'], 'a', encoding='utf-8') as stream:
+                    stream.write(json.dumps({'body': 'discover 跳過 1 項、共 2 項'}) + '\n')
                 raise ValueError('INCOMPLETE_LISTING')
-            return orig_collect(episode, revision, folder, output_root, d)
 
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            with unittest.mock.patch.object(disc, 'collect_revision', side_effect=incomplete_r0):
-                with self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
-                    disc.discover('ep67', root / 'out', root / 'state', drive)
+            def flush(c, spool):
+                sent.append(spool.read_text().splitlines()); spool.unlink()
+
+            with self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
+                tick.run_tick(contract, root / 'c.json', now=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00'),
+                              drive_factory=Drive, discover=discover, deliver=lambda a: {'status': 'DELIVERED'},
+                              flush_alerts=flush)
+            self.assertEqual(len(sent), 1)
+            self.assertNotIn('JCV_ROUND_ALERT_SPOOL', os.environ)
 
 
 if __name__ == '__main__':

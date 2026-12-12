@@ -68,6 +68,20 @@ if [ "$(uname -s)" != Darwin ]; then
   fi
   export PATH="$(dirname "$NODE_BIN"):${HOME}/.local/bin:${PATH:-/usr/local/bin:/usr/bin:/bin}"
 fi
+# M8（JP-37）：同一次盤後執行最多發一則「跳過異常項目」通知。各步驟（對帳單、開獎行情、
+# 策略評估、RSS 對帳）只把摘要記進本輪 spool，整輪結束時合併送出一則；沒有跳過就不發。
+JCV_ROUND_ALERT_SPOOL="$LOG_DIR/round-alerts-$RUN_ID.jsonl"
+export JCV_ROUND_ALERT_SPOOL
+flush_round_alerts() {
+  local rc=$?
+  local spool="$JCV_ROUND_ALERT_SPOOL"
+  if [ -s "$spool" ]; then
+    "$NODE_BIN" "$PODCAST_DIR/tools/flush-round-alerts.mjs" --spool "$spool" --label postclose --podcast-dir "$PODCAST_DIR" >> "$LOG" 2>&1 || true
+  fi
+  rm -f "$spool"
+  return "$rc"
+}
+trap flush_round_alerts EXIT
 NODE_VERSION="unavailable"
 RECORDING_RC=-1
 RELEASE_RC=-1

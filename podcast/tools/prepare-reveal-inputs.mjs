@@ -10,7 +10,6 @@ import { isDeepStrictEqual } from 'node:util'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { evaluationOrderProblems } from './lib/evaluation-plan.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
-import { emitRoundSkipAlert } from './lib/input-tolerance.mjs'
 
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -35,61 +34,19 @@ function read(root, rel) {
 function same(a, b, label) {
   if (!isDeepStrictEqual(a, b)) fail(`${label} 不一致`)
 }
-export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date(), notify = null } = {}) {
+export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date() }) {
   episode(episodeArg); date(priceStart, 'price-start')
   const current = loadEpisodeContract({ podcastDir, episodeArg })
   const expectedWindowEnd = confirmedDualMarketClosure(current.registry.air_date)?.last_complete_session
     ?? current.registry.air_date
-  const skippedHistorical = []
   if (sourceArg === 'previous-window') {
     const registry = read(podcastDir, 'episode-registry.json').value
-    const priorFridays = Object.entries(registry.episodes ?? {})
-      .filter(([, entry]) => entry?.slot_type === 'fri' && Number(entry?.episode) < current.episode)
-      .sort((left, right) => (
-        Number(right[1]?.episode ?? 0) - Number(left[1]?.episode ?? 0)
-        || right[0].localeCompare(left[0])
-      ))
     const matches = []
-    for (const [index, [key]] of priorFridays.entries()) {
-      const candidatePath = path.join(podcastDir, key, 'published-calls.json')
-      let existsOrSymlink = false
-      try {
-        fs.lstatSync(candidatePath)
-        existsOrSymlink = true
-      } catch (error) {
-        if (error.code !== 'ENOENT') {
-          if (index < 2) throw error
-          existsOrSymlink = true
-        }
-      }
-      if (!existsOrSymlink) continue
-      if (index < 2) {
-        const candidate = read(podcastDir, `${key}/published-calls.json`).value
-        if (candidate.window?.end === expectedWindowEnd) matches.push(key)
-        continue
-      }
-      try {
-        const candidate = read(podcastDir, `${key}/published-calls.json`).value
-        if (candidate.window?.end === expectedWindowEnd) matches.push(key)
-      } catch (error) {
-        skippedHistorical.push({
-          episode: key,
-          path: `${key}/published-calls.json`,
-          reason: error.message,
-        })
-        console.warn(`REVEAL_SKIPPED_HISTORICAL_FRIDAY episode=${key} reason=${error.message}`)
-      }
-    }
-    if (skippedHistorical.length > 0) {
-      void emitRoundSkipAlert({
-        podcastDir,
-        pathLabel: 'postclose prepare-reveal-inputs',
-        episode: episodeArg,
-        skippedCount: skippedHistorical.length,
-        totalCount: priorFridays.length,
-        items: skippedHistorical,
-        ...(notify ? { notify } : {}),
-      }).catch(() => {})
+    for (const [key, entry] of Object.entries(registry.episodes)) {
+      if (entry.slot_type !== 'fri' || entry.episode >= current.episode) continue
+      if (!fs.existsSync(path.join(podcastDir, key, 'published-calls.json'))) continue
+      const candidate = read(podcastDir, `${key}/published-calls.json`).value
+      if (candidate.window?.end === expectedWindowEnd) matches.push(key)
     }
     if (matches.length !== 1) fail(`previous-window 必須exact一集，找到 ${matches.length}：${matches.join(',')}`)
     sourceArg = matches[0]
@@ -162,10 +119,10 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
     same([...(existing.scoring_population?.codes ?? [])].sort(), [...lock.scoring_population.codes].sort(), 'scoring_population.codes')
     for (const key of ['start', 'end']) same(existing.evaluation_window?.[key], lock.evaluation_window[key], `evaluation_window.${key}`)
     for (const key of ['start_rule', 'start_expected', 'end']) same(existing.price_window?.[key], lock.price_window[key], `price_window.${key}`)
-    return { status: 'CHECK_PASS', lock: existing, ...(skippedHistorical.length ? { skipped_historical_fridays: skippedHistorical } : {}) }
+    return { status: 'CHECK_PASS', lock: existing }
   }
   if (check) fail('CHECK_MISSING: definition-lock.json 不存在')
-  if (!write) return { status: 'PREVIEW', lock, ...(skippedHistorical.length ? { skipped_historical_fridays: skippedHistorical } : {}) }
+  if (!write) return { status: 'PREVIEW', lock }
   // Re-read source pins immediately before publishing; no silent overwrite on concurrent init.
   for (const source of [snapshot, contracts]) same(read(podcastDir, source.path).sha256, source.sha256, `${source.path} write前SHA`)
   const temp = `${target}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`
@@ -175,7 +132,7 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
   } finally {
     if (fs.existsSync(temp)) fs.unlinkSync(temp)
   }
-  return { status: 'CREATED', lock, ...(skippedHistorical.length ? { skipped_historical_fridays: skippedHistorical } : {}) }
+  return { status: 'CREATED', lock }
 }
 
 export function parseArgs(argv) {

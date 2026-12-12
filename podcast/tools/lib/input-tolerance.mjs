@@ -3,6 +3,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 export const TAIPEI_OFFSET = '+08:00'
+export const ROUND_ALERT_SPOOL_ENV = 'JCV_ROUND_ALERT_SPOOL'
 
 /**
  * Check whether an instant is at or after HH:MM Asia/Taipei on airDate.
@@ -137,6 +138,22 @@ export async function emitRoundSkipAlert({
     categories,
     normalNotes,
   })
+  const spool = notify ? null : env?.[ROUND_ALERT_SPOOL_ENV]
+  if (spool) {
+    // M8：排程入口（post-close-trigger.sh、run-drive-receive-tick.py）設了 spool 時，
+    // 這一步只把內容記下，整次執行結束時由 flushRoundAlertSpool 合併成一則送出。
+    try {
+      fs.appendFileSync(spool, `${JSON.stringify({ path_label: String(pathLabel ?? ''), episode: String(episode ?? ''), title, body })}\n`, { mode: 0o600 })
+      return { ok: true, spooled: true, title, body }
+    } catch (error) {
+      console.error(JSON.stringify({ status: 'OPS_ALERT_SPOOL_ERROR', error: error?.code ?? error?.message ?? 'SPOOL_WRITE_FAILED' }))
+      return { ok: false, error: 'OPS_ALERT_SPOOL_ERROR', title, body }
+    }
+  }
+  return sendAlert({ podcastDir, title, body, notify, env, now })
+}
+
+async function sendAlert({ podcastDir, title, body, notify, env, now }) {
   try {
     const alertUrl = pathToFileURL(path.resolve(import.meta.dirname, '..', 'send-ops-alert.mjs')).href
     const sender = notify ?? (await import(alertUrl)).sendOpsAlert
@@ -150,4 +167,54 @@ export async function emitRoundSkipAlert({
     console.error(JSON.stringify({ status: 'OPS_ALERT_ERROR', error: msg }))
     return { ok: false, error: msg, title, body }
   }
+}
+
+/**
+ * M8：同一次排程執行只發一則通知。讀 spool 內各步驟記下的跳過摘要，合併成一則送出，
+ * 送完（或送失敗）都刪掉 spool。spool 不存在或是空的就不發。任何錯誤只寫 stderr，不擋排程。
+ */
+export async function flushRoundAlertSpool({
+  spoolPath,
+  runLabel,
+  podcastDir,
+  notify = null,
+  env = process.env,
+  now = new Date(),
+}) {
+  let raw = ''
+  try {
+    raw = fs.readFileSync(spoolPath, 'utf8')
+  } catch (error) {
+    if (error?.code === 'ENOENT') return { ok: true, sent: 0 }
+    console.error(JSON.stringify({ status: 'OPS_ALERT_SPOOL_READ_ERROR', error: error?.code ?? 'READ_ERROR' }))
+    return { ok: false, sent: 0 }
+  }
+  const entries = []
+  let unreadable = 0
+  for (const line of raw.split('\n')) {
+    if (!line.trim()) continue
+    try {
+      const entry = JSON.parse(line)
+      if (typeof entry?.body === 'string' && entry.body) entries.push(entry)
+      else unreadable += 1
+    } catch {
+      unreadable += 1
+    }
+  }
+  try {
+    fs.rmSync(spoolPath, { force: true })
+  } catch (error) {
+    console.error(JSON.stringify({ status: 'OPS_ALERT_SPOOL_CLEANUP_ERROR', error: error?.code ?? 'RM_ERROR' }))
+  }
+  if (entries.length === 0 && unreadable === 0) return { ok: true, sent: 0 }
+  const safeLabel = sanitizeGapFilename(String(runLabel || 'unknown'), 40)
+  const episodes = [...new Set(entries.map((entry) => sanitizeGapFilename(String(entry.episode || ''), 24)).filter(Boolean))]
+  const title = `韭菜之聲｜${safeLabel} 本輪跳過異常項目${episodes.length ? `（${episodes.join('、')}）` : ''}`
+  const lines = entries.map((entry, index) => `${index + 1}. ${entry.body}`)
+  if (unreadable) lines.push(`另有 ${unreadable} 則摘要無法解讀，請看本輪 log`)
+  const body = `本輪 ${safeLabel} 共 ${entries.length} 個步驟有跳過項目：\n${lines.join('\n')}`
+  const childEnv = { ...env }
+  delete childEnv[ROUND_ALERT_SPOOL_ENV]
+  const sent = await sendAlert({ podcastDir, title, body, notify, env: childEnv, now })
+  return { ...sent, sent: 1, steps: entries.length }
 }

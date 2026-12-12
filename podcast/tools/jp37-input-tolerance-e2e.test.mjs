@@ -7,8 +7,6 @@ import test from 'node:test'
 
 import { twseEventRows } from './collect-reveal-scan.mjs'
 import { prepareRevealInputs } from './prepare-reveal-inputs.mjs'
-import { prepareCoworkMaterials, resolveMaterialCandidates } from './prepare-cowork-materials.mjs'
-import { collectResearchDocuments } from './collect-research-documents.mjs'
 import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
 import { emitRoundSkipAlert } from './lib/input-tolerance.mjs'
 
@@ -28,7 +26,7 @@ function writeRaw(root, rel, content) {
   return { path: rel, sha256: sha(buf), bytes: buf.length, base64: buf.toString('base64') }
 }
 
-test('E2E Path 1 (EP78 fixture): 跳過非本集壞列與舊週損毀檔案並發單一告警；核心 B-class 門仍阻斷', async (t) => {
+test('E2E Path 1 (EP78 fixture): 跳過非本集壞列；舊週損毀檔案與核心 B-class 門照舊阻斷', async (t) => {
   // Non-target row with invalid reason/date skips; target row with invalid data still throws
   const skipped = []
   const response = {
@@ -100,82 +98,16 @@ test('E2E Path 1 (EP78 fixture): 跳過非本集壞列與舊週損毀檔案並�
     },
   })
 
-  const alerts = []
-  const res = prepareRevealInputs({
-    podcastDir: root,
-    episodeArg: 'ep80',
-    sourceArg: 'previous-window',
-    priceStart: '2026-12-04',
-    notify: async (msg) => { alerts.push(msg); return { ok: true } },
-  })
-  await new Promise((r) => setTimeout(r, 10))
-  assert.equal(res.skipped_historical_fridays.length, 1)
-  assert.equal(alerts.length, 1)
-  assert.match(alerts[0].body, /跳過 1 項、共 3 項/u)
+  // C-P1-01 已依 RULING-4 拿出範圍：第三近及更早的週五壞檔照原版停，不跳過。
+  assert.throws(
+    () => prepareRevealInputs({ podcastDir: root, episodeArg: 'ep80', sourceArg: 'previous-window', priceStart: '2026-12-04' }),
+    /JSON/iu,
+  )
 
   writeRaw(root, 'ep78/published-calls.json', '{corrupt-newest-friday')
   assert.throws(
     () => prepareRevealInputs({ podcastDir: root, episodeArg: 'ep80', sourceArg: 'previous-window', priceStart: '2026-12-04' }),
     /JSON/iu,
-  )
-})
-
-test('E2E Path 2 (EP80 fixture): .PDF+.PPTX+壞檔名+壞代號單輪彙總告警，notify 失敗不阻斷；B-class 門仍阻斷', async (t) => {
-  const root = makeTemp(t)
-  writeRaw(root, 'tools/episode-types.json', fs.readFileSync(path.join(import.meta.dirname, 'episode-types.json')))
-  writeRaw(root, 'episode-registry.json', { episodes: { ep80: { air_date: '2026-12-11', slot_type: 'fri' } } })
-  writeRaw(root, 'ep80/editorial-intake-sources/research/material-coverage.json', {
-    episode: 'ep80',
-    additional_companies: [{ stock_id: 'BAD_TICKER', group: 'peer' }, { stock_id: '2330', group: 'peer' }, { stock_id: '8421', group: 'peer' }],
-  })
-  const mopsRaw = writeRaw(root, 'ep80/editorial-intake-sources/preclose/mops.json', {
-    events: [
-      { stock_id: '2330', name: '台積電', presentation_files_zh: ['233020261208M001.pdf', '..\nEVIL.exe'] },
-      { stock_id: '8421', name: '旭源', presentation_files_zh: ['842120261208M001.PPTX'] },
-    ],
-  })
-  writeRaw(root, 'ep80/editorial-intake.preclose.json', {
-    source_receipts: [{ id: 'mops_conferences_1', path: mopsRaw.path, sha256: mopsRaw.sha256 }],
-    candidate_union: [],
-    tracking_universe: [],
-  })
-
-  const alerts = []
-  const out = await prepareCoworkMaterials({
-    podcastRoot: root,
-    episodeArg: 'ep80',
-    collect: async () => ({ manifestPath: 'fixture' }),
-    collectDocuments: (opts) => collectResearchDocuments({
-      ...opts,
-      fetchImpl: async () => new Response(Buffer.from('%PDF-1.4\n%%EOF'), { status: 200 }),
-    }),
-    notify: async (msg) => {
-      alerts.push(msg)
-      throw new Error('ALERT_CHANNEL_DOWN')
-    },
-    warn: () => {},
-  })
-  assert.equal(out.documentResult.manifest.documents.length, 1)
-  assert.equal(out.documentResult.manifest.complete, false)
-  assert.ok(out.documentResult.manifest.gaps.some((g) => g.mops_filename === '842120261208M001.PPTX'))
-  assert.equal(alerts.length, 1)
-  assert.match(alerts[0].body, /候選代號 1／3/u)
-  assert.match(alerts[0].body, /法說文件 2／3/u)
-
-  // B-class gate: MOPS source SHA drift still throws
-  writeRaw(root, 'ep80/editorial-intake.preclose.json', {
-    source_receipts: [{ id: 'mops_conferences_1', path: mopsRaw.path, sha256: '0'.repeat(64) }],
-    candidate_union: [{ stock_id: '2330' }],
-    tracking_universe: [],
-  })
-  await assert.rejects(
-    prepareCoworkMaterials({
-      podcastRoot: root,
-      episodeArg: 'ep80',
-      collect: async () => ({ manifestPath: 'fixture' }),
-      collectDocuments: (opts) => collectResearchDocuments({ ...opts, fetchImpl: async () => new Response('%PDF') }),
-    }),
-    /SHA 漂移/u,
   )
 })
 

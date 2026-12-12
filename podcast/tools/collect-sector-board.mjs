@@ -31,7 +31,6 @@ import { isOrdinaryShare, runCanary, rule as ordinaryRule } from './lib/ordinary
 import { resolveTpexQuote } from './lib/market-pack-quote-raw.mjs'
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { tradingSessionDates } from './lib/sector-card-window.mjs'
-import { emitRoundSkipAlert } from './lib/input-tolerance.mjs'
 
 const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : d }
 const episode = parseEpisodeArg(arg('--episode'))
@@ -159,17 +158,6 @@ if (errors.length) {
 const masterBundle = await loadOfficialCompanyMaster(endDate, {
   twseCandidateCodes: endQ.twse.keys(),
 })
-if (masterBundle.fallback_status === 'degraded') {
-  console.warn(`TWSE_NEWLISTING_DEGRADED reason=${masterBundle.degraded_reason}`)
-  await emitRoundSkipAlert({
-    podcastDir,
-    pathLabel: 'postclose collect-sector-board',
-    episode,
-    skippedCount: 1,
-    totalCount: 3,
-    items: [{ item: 'twse_newlisting', reason: masterBundle.degraded_reason }],
-  })
-}
 const master = masterBundle.master
 for (const source of masterBundle.sources) {
   addEvidence(
@@ -382,9 +370,6 @@ const scan = {
     claim_scope: 'all_market_ordinary', candidate_source: 'official_full_market',
     ordinary_rule_id: ordinaryRule.rule_id, rank_metric: 'published_return_pct',
     ordinary_master_fallback_codes: masterBundle.fallback_codes,
-    ...(masterBundle.fallback_status === 'degraded'
-      ? { ordinary_master_fallback_status: 'degraded', ordinary_master_degraded_reason: masterBundle.degraded_reason }
-      : {}),
     return_basis: 'published_total_return_adjusted_when_action',
     debug_raw_metric: 'debug_raw_return_pct',
     min_turnover_ntd: MIN_TURNOVER, turnover_window: 'end_day',
