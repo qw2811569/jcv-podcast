@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import copy, importlib.util, io, json, hashlib, base64, os, subprocess, tempfile, unittest
+import copy, importlib.util, io, json, hashlib, base64, os, re, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -508,5 +508,127 @@ class MacFormalRootTest(unittest.TestCase):
         with patch.object(m.platform, 'system', lambda: 'Linux'):
             with self.assertRaisesRegex(ValueError, '^FORMAL_MAC_ONLY$'):
                 m.source_context(True)
+
+
+class FeedCapacityTest(unittest.TestCase):
+    """JP-40: per-run research capacity 256 MiB; stop reasons carry the code and the MiB."""
+    MiB = 1024 * 1024
+    collect = ReaderTest.collect
+    materials_tree = ReaderTest.materials_tree
+
+    def test_limits_are_256_research_96_card_32_per_file_800_files(self):
+        self.assertEqual((m.MAX_TOTAL, m.MAX_CARD_TOTAL, m.MAX_FILE, m.MAX_CARD_FILE, m.MAX_FILES),
+                         (256 * self.MiB, 96 * self.MiB, 32 * self.MiB, 32 * self.MiB, 800))
+
+    def test_research_total_limit_minus_one_equal_pass_plus_one_stops_with_mib(self):
+        # MiB-scale fixture against a limit set at the required original's running total:
+        # the same comparison the 256 MiB constant uses.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put = self.materials_tree(root)
+            big = b'x' * (3 * self.MiB // 2)
+            put('ep68/editorial-intake-sources/a.json', big)
+            put('ep68/cowork/brief.research.json', json.dumps({'required_inputs': [
+                {'path': 'ep68/editorial-intake-sources/a.json', 'bytes': len(big), 'sha256': sha(big)}]}).encode())
+            snapshot = self.collect(root)
+            paths = [r['path'] for r in snapshot['files']]
+            index = paths.index('ep68/editorial-intake-sources/a.json')
+            usage = sum(r['bytes'] for r in snapshot['files'][:index + 1])
+            for limit in (usage + 1, usage):   # one below the limit, exactly at it
+                with patch.object(m, 'MAX_TOTAL', limit):
+                    self.assertIn('ep68/editorial-intake-sources/a.json', [r['path'] for r in self.collect(root)['files']])
+            up = lambda value: f'{-(-value * 10 // self.MiB) / 10:.1f}'
+            with patch.object(m, 'MAX_TOTAL', usage - 1), self.assertRaisesRegex(   # one over
+                    ValueError, '^' + re.escape(f'SOURCE_CAPACITY_EXCEEDED: ep68/editorial-intake-sources/a.json '
+                                                f'({up(usage)}/{up(usage - 1)} MiB)') + '$'):
+                self.collect(root)
+            with patch.object(m, 'MAX_TOTAL', self.MiB), self.assertRaisesRegex(
+                    ValueError, r'^SOURCE_CAPACITY_EXCEEDED: ep68/editorial-intake-sources/a\.json \(1\.[5-9]/1\.0 MiB\)$'):
+                self.collect(root)
+
+    def test_per_file_and_file_count_stops_name_their_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put = self.materials_tree(root)
+            raw = b'y' * (self.MiB + 1)
+            put('ep68/editorial-intake-sources/a.json', raw)
+            put('ep68/cowork/brief.research.json', json.dumps({'required_inputs': [
+                {'path': 'ep68/editorial-intake-sources/a.json', 'bytes': len(raw), 'sha256': sha(raw)}]}).encode())
+            with patch.object(m, 'MAX_FILE', self.MiB), self.assertRaisesRegex(
+                    ValueError, r'^SOURCE_CAPACITY_EXCEEDED: ep68/editorial-intake-sources/a\.json \(1\.1/1\.0 MiB per file\)$'):
+                self.collect(root)
+            with patch.object(m, 'MAX_FILES', 2), self.assertRaisesRegex(
+                    ValueError, r'^SOURCE_CAPACITY_EXCEEDED: ep68/editorial-intake-sources/a\.json \(files 3/2\)$'):
+                self.collect(root)
+
+    def test_reason_with_mib_leaves_the_local_reader_intact(self):
+        for label, target, reason in [
+                ('plan', 'collect', 'SOURCE_CAPACITY_EXCEEDED: ep66/published-calls.json (300.1/256.0 MiB)'),
+                ('batch-1', 'read_source_batch', 'SOURCE_CAPACITY_EXCEEDED: batch total (352.1/352.0 MiB)')]:
+            with patch.object(m, target, side_effect=ValueError(reason)):
+                result = m.mac_stage(label, {'require_active': True})
+            self.assertEqual(result['error']['reason'], reason)
+
+    def test_batch_backstop_at_352_mib_uses_the_capacity_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put = self.materials_tree(root)
+            put('ep68/cowork/brief.research.json', b'{}')
+            anchors = [{'path': p, 'bytes': (root/p).stat().st_size, 'sha256': sha((root/p).read_bytes())}
+                       for p in ('episode-registry.json', 'ep68/cowork/brief.research.json')]
+            rows = [{'path': f'ep68/r{i}.json', 'bytes': 32 * self.MiB, 'sha256': 'a' * 64} for i in range(11)]
+            with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen', side_effect=lambda request, timeout: io.BytesIO(
+                    m.IDENTITY[request.full_url.split('/computeMetadata/v1/')[1]].encode())):
+                rows.append({'path': 'ep68/one-more.json', 'bytes': 1, 'sha256': 'b' * 64})
+                with self.assertRaisesRegex(ValueError, r'^SOURCE_CAPACITY_EXCEEDED: batch total \(352\.1/352\.0 MiB\)$'):
+                    m.read_source_batch({'anchors': anchors, 'rows': rows, 'verify_only': True})
+                # At exactly 352 MiB the total passes and the next pinned check runs as before.
+                with self.assertRaisesRegex(ValueError, '^SOURCE_REQUIRED_MISSING: ep68/r0.json$'):
+                    m.read_source_batch({'anchors': anchors, 'rows': rows[:-1], 'verify_only': True})
+
+    def published_calls_fixture(self, root):
+        put = self.materials_tree(root)
+        calls = json.dumps({'episode': 'ep66', 'source': 'owner-ruled-card', 'verdict_source': 'recorded',
+                            'pad': 'p' * 4000}).encode()
+        put('ep66/published-calls.json', calls)
+        put('ep66/frozen-calls.json', b'{"frozen":true}')
+        return put, calls
+
+    def test_present_published_calls_over_capacity_stops_instead_of_reading_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, calls = self.published_calls_fixture(root)
+            snapshot = self.collect(root)
+            paths = [r['path'] for r in snapshot['files']]
+            self.assertIn('ep66/published-calls.json', paths)
+            self.assertNotIn('ep66/frozen-calls.json', paths)   # owner-ruled: frozen calls not needed
+            before = sum(r['bytes'] for r in snapshot['files'][:paths.index('ep66/published-calls.json')])
+            for limit in (before + len(calls) + 1, before + len(calls)):
+                with patch.object(m, 'MAX_TOTAL', limit):
+                    self.assertIn('ep66/published-calls.json', [r['path'] for r in self.collect(root)['files']])
+            with patch.object(m, 'MAX_TOTAL', before + len(calls) - 1), self.assertRaisesRegex(
+                    ValueError, r'^SOURCE_CAPACITY_EXCEEDED: ep66/published-calls\.json \([0-9.]+/[0-9.]+ MiB\)$'):
+                self.collect(root)
+            with patch.object(m, 'MAX_FILE', len(calls) - 1), self.assertRaisesRegex(
+                    ValueError, r'^SOURCE_CAPACITY_EXCEEDED: ep66/published-calls\.json \([0-9.]+/[0-9.]+ MiB per file\)$'):
+                self.collect(root)
+
+    def test_absent_published_calls_keeps_the_previous_optional_behavior(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, _ = self.published_calls_fixture(root)
+            (root/'ep66/published-calls.json').unlink()
+            snapshot = self.collect(root)
+            self.assertIn('ep66/published-calls.json:missing', snapshot['gaps'])
+            # Read as {} exactly as before: the frozen-call fallbacks are collected.
+            self.assertIn('ep66/frozen-calls.json', [r['path'] for r in snapshot['files']])
+            self.assertIn('ep66/forecast-contracts.json:missing', snapshot['gaps'])
+
+    def test_corrupt_published_calls_fails_as_before_and_a_link_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, calls = self.published_calls_fixture(root)
+            put('ep66/published-calls.json', b'{not json')
+            with self.assertRaises(json.JSONDecodeError):
+                self.collect(root)
+            (root/'ep66/published-calls.json').unlink()
+            put('elsewhere/published-calls.json', calls)
+            (root/'ep66/published-calls.json').symlink_to(root/'elsewhere/published-calls.json')
+            with self.assertRaisesRegex(ValueError, '^SOURCE_REQUIRED_SYMLINK: ep66/published-calls.json$'):
+                self.collect(root)
 
 if __name__ == '__main__': unittest.main()

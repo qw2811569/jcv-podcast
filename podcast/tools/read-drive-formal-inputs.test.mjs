@@ -468,3 +468,57 @@ for (const slot of ['wed', 'fri']) test(`JP54 ${slot} transports missing brief w
     assert.deepEqual(JSON.parse(fs.readFileSync(target)).files, originals)
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })
+test('JP-40 352 MiB transport backstop: limit -1 / equal pass, +1 stops with SOURCE_CAPACITY_EXCEEDED and MiB', () => {
+  const MiB = 1024 * 1024
+  const rows = last => [...Array.from({ length: 10 }, (_, i) => ({ path: `ep82/research-${i}.pdf`, bytes: 32 * MiB, sha256: 'a'.repeat(64) })),
+    { path: 'ep82/research-last.pdf', bytes: last, sha256: 'b'.repeat(64) }]
+  assert.ok(chunkPlan(rows(32 * MiB - 1)).length > 0)   // 352 MiB - 1
+  assert.ok(chunkPlan(rows(32 * MiB)).length > 0)       // exactly 352 MiB
+  assert.throws(() => chunkPlan([...rows(32 * MiB), { path: 'ep82/one-more.json', bytes: 1, sha256: 'c'.repeat(64) }]),
+    error => error.message === 'SOURCE_CAPACITY_EXCEEDED: ep82/one-more.json (352.1/352.0 MiB)')
+  assert.throws(() => chunkPlan([...rows(32 * MiB), { path: 'ep82/' + 'x'.repeat(390) + '.json', bytes: 1, sha256: 'c'.repeat(64) }]),
+    error => error.message === 'SOURCE_CAPACITY_EXCEEDED: (352.1/352.0 MiB)')
+})
+
+test('JP-40 a bound plan over 352 MiB stops through the existing local witness, never LOCAL_SOURCE_RESULT_UNPROVED', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp40-capacity-'))
+  try {
+    const MiB = 1024 * 1024
+    const formal = path.join(dir, 'Volumes/JCV-Projects/runtime/jcv-podcast/podcast')
+    const request = { episode: 'auto', slot: 'fri', air_date: '2026-12-18', require_active: true }
+    const plan = (files, airDate = request.air_date) => ({
+      identity: { kind: 'mac-local/v1', host_uuid_sha256: 'a'.repeat(64), volume_uuid_sha256: 'b'.repeat(64), root: formal },
+      writes: 0, models: 0, episode: 'ep82', active_episode: 'ep82',
+      registry_entry: { air_date: airDate, slot_type: 'fri', status: 'in_production' }, files, gaps: [], card_gaps: [] })
+    const over = [...Array.from({ length: 11 }, (_, i) => ({ path: `ep82/research-${i}.pdf`, bytes: 32 * MiB, sha256: 'a'.repeat(64) })),
+      { path: 'ep82/cowork/brief.research.json', bytes: 1, sha256: 'c'.repeat(64) }]
+    const stages = []
+    const runFor = value => (bin, args, opts) => {
+      stages.push(opts.input.split('\nprint(json.dumps(mac_stage(').at(-1).split(',')[0])
+      return { status: 0, stdout: JSON.stringify({ data: value }) }
+    }
+    const target = path.join(dir, 'snapshot.json')
+    assert.throws(() => collectFormal({ macLocal: true, target, request, run: runFor(plan(over)), formalRoot: formal }),
+      /^Error: FORMAL_READER_FAILED: plan: SOURCE_CAPACITY_EXCEEDED: ep82\/cowork\/brief\.research\.json \(352\.1\/352\.0 MiB\)$/u)
+    assert.deepEqual(stages, ['"plan"'])   // stopped before any batch read
+    assert.equal(fs.existsSync(target), false)
+    const failure = JSON.parse(fs.readFileSync(path.join(dir, 'snapshot-error.json')))
+    assert.equal(failure.reason, 'SOURCE_CAPACITY_EXCEEDED: ep82/cowork/brief.research.json (352.1/352.0 MiB)')
+    assert.equal(failure.episode, 'ep82')
+    assert.equal(failure.rejected_by, 'collector_transport_capacity')
+    // The feed waiter accepts the witness as-is: same code and MiB, no retry.
+    const waiter = fileURLToPath(new URL('./wait-drive-session.py', import.meta.url))
+    const check = spawnSync('python3', ['-I', '-c', `
+import importlib.util, json, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('waiter', sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+print(json.dumps(m.mac_read_failure(Path(sys.argv[2]), '2026-12-18', 'fri', 'auto')))`, waiter, target], { encoding: 'utf8' })
+    assert.equal(check.status, 0, check.stderr)
+    assert.deepEqual(JSON.parse(check.stdout), ['SOURCE_CAPACITY_EXCEEDED: ep82/cowork/brief.research.json (352.1/352.0 MiB)', 'ep82', false])
+    // An unbound plan keeps its original binding stop, even when it is also over capacity.
+    const unbound = path.join(dir, 'unbound.json')
+    assert.throws(() => collectFormal({ macLocal: true, target: unbound, request, run: runFor(plan(over, '2026-12-11')), formalRoot: formal }),
+      /FORMAL_LOCAL_PLAN_BINDING_MISMATCH/u)
+    assert.equal(fs.existsSync(path.join(dir, 'unbound-error.json')), false)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})
