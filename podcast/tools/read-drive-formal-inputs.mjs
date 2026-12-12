@@ -50,6 +50,13 @@ export function chunkPlan(files) {
   if (batch.length) batches.push(batch)
   return batches
 }
+// A capacity stop keeps its usage: when redaction would change the path part (or push it past the
+// bounded diagnostic), only the usage in parentheses is kept, so the MiB always reaches the STOP.
+function keepCapacityUsage(reason) {
+  if (typeof reason !== 'string' || !reason.startsWith('SOURCE_CAPACITY_EXCEEDED: ') || redactBridgeDiagnostic(reason) === reason) return reason
+  const usage = /\(((?:files [0-9]+\/[0-9]+; )?[0-9]+\.[0-9]\/[0-9]+\.[0-9] MiB(?: per file)?)\)$/u.exec(reason)?.[1]
+  return usage ? `SOURCE_CAPACITY_EXCEEDED: (${usage})` : 'SOURCE_CAPACITY_EXCEEDED'
+}
 export function assembleBatch(expected, result, buffers, identity) {
   if (JSON.stringify(result.identity) !== JSON.stringify(identity) || result.writes !== 0 || result.models !== 0
     || !Array.isArray(result.chunks) || result.chunks.length !== expected.length) throw Error('SOURCE_BATCH_BINDING_MISMATCH')
@@ -102,7 +109,8 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
     // stop keeps SOURCE_CAPACITY_EXCEEDED and the MiB through the existing local witness.
     const overCapacity = label === 'plan' && envelope?.data && !envelope.error && planBound(envelope.data)
       ? capacityStop(envelope.data.files) : null
-    if (overCapacity) envelope = { error: { reason: overCapacity, episode: envelope.data.episode, temporary: false } }
+    // No episode, as before this backstop had a witness: the stop keeps its old notification reach.
+    if (overCapacity) envelope = { error: { reason: overCapacity, episode: null, temporary: false } }
     const closed = Boolean(envelope?.data || envelope?.error)
     const receipt = { source_route: MAC_LOCAL_SOURCE, closedObserved: closed,
       exitCode: closed ? (envelope.error ? 1 : 0) : (Number.isInteger(result.status) && result.status !== 0 ? result.status : null),
@@ -112,8 +120,9 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
     receipts.push(receipt)
     if (!closed || envelope.error) {
       const failure = envelope?.error ?? {}
-      const reason = typeof failure.reason === 'string' && /^[A-Z][A-Z0-9_]{3,95}(?:: [^\r\n]{1,400})?$/u.test(failure.reason)
-        ? redactBridgeDiagnostic(failure.reason) : (result.error?.code === 'ETIMEDOUT' ? 'LOCAL_SOURCE_PROCESS_TIMEOUT' : 'LOCAL_SOURCE_PROCESS_FAILED')
+      const stated = keepCapacityUsage(failure.reason)
+      const reason = typeof stated === 'string' && /^[A-Z][A-Z0-9_]{3,95}(?:: [^\r\n]{1,400})?$/u.test(stated)
+        ? redactBridgeDiagnostic(stated) : (result.error?.code === 'ETIMEDOUT' ? 'LOCAL_SOURCE_PROCESS_TIMEOUT' : 'LOCAL_SOURCE_PROCESS_FAILED')
       const episode = boundEpisode ?? (/^ep[1-9][0-9]*$/u.test(failure.episode ?? '') ? failure.episode : null)
       const diagnostic = { ...receipt, stage: label, reason, episode,
         air_date: request.air_date, slot: request.slot,

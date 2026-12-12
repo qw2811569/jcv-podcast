@@ -355,7 +355,7 @@ def collect(request, *, mac_local=False, on_episode=None):
 
     card_only = set()
 
-    def add_raw(relative, card=False, expected=None, required=False):
+    def add_raw(relative, card=False, expected=None, required=False, capacity_stop=False):
         nonlocal total, card_total
         omissions = card_gaps if card else gaps
         if not isinstance(relative, str) or '\\' in relative or any(ord(c) < 32 for c in relative) \
@@ -370,6 +370,8 @@ def collect(request, *, mac_local=False, on_episode=None):
                 if relative in over_capacity:
                     raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + over_capacity[relative])
                 raise ValueError('SOURCE_REQUIRED_NOT_COLLECTED: ' + relative)
+            if capacity_stop and row is None and relative in over_capacity:
+                raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + over_capacity[relative])
             if row and expected and (row['sha256'] != expected.get('sha256') or
                                       ('bytes' in expected and row['bytes'] != expected['bytes'])):
                 raise ValueError('SOURCE_REFERENCE_BINDING_MISMATCH: ' + relative)
@@ -391,8 +393,8 @@ def collect(request, *, mac_local=False, on_episode=None):
             # Same stop as before; the reason now carries the actual MiB against the limit.
             detail = capacity_detail(relative, f'{mib(size)}/{mib(file_limit)} MiB per file' if size > file_limit else
                                      f'{mib(projected)}/{mib(total_limit)} MiB' if projected > total_limit else
-                                     f'files {len(files) + 1}/{MAX_FILES}')
-            if required: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + detail)
+                                     f'files {len(files) + 1}/{MAX_FILES}; {mib(projected)}/{mib(total_limit)} MiB')
+            if required or capacity_stop: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + detail)
             over_capacity[relative] = detail
             omissions.append(relative + ':capacity'); return
         # Bounded read even if a producer grows the file between stat and read.
@@ -580,11 +582,10 @@ def collect(request, *, mac_local=False, on_episode=None):
             raise ValueError('PREVIOUS_FRIDAY_AMBIGUOUS')
         elif prior:
             prev = prior[0][0]
-            # Previous Friday's published calls: when anything is at the path it is required, so
-            # it stops the run instead of being dropped for capacity and then read as {}.
-            # Absent: unchanged (optional); an unreadable or corrupt file fails as before.
-            published_rel = prev + '/published-calls.json'
-            add(published_rel, required=(root / published_rel).exists() or (root / published_rel).is_symlink())
+            # Previous Friday's published calls: a present original that passes the usual path,
+            # symlink and regular-file checks is never dropped for capacity and then read as {};
+            # it stops the run. Absent, linked or corrupt: unchanged from before.
+            add_raw(prev + '/published-calls.json', capacity_stop=True)
             found = next((r for r in files if r['path'] == prev + '/published-calls.json'), None)
             published = json.loads(base64.b64decode(found['base64'])) if found else {}
             names = ['event-forward-register.json']

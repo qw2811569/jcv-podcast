@@ -504,7 +504,7 @@ test('JP-40 a bound plan over 352 MiB stops through the existing local witness, 
     assert.equal(fs.existsSync(target), false)
     const failure = JSON.parse(fs.readFileSync(path.join(dir, 'snapshot-error.json')))
     assert.equal(failure.reason, 'SOURCE_CAPACITY_EXCEEDED: ep82/cowork/brief.research.json (352.1/352.0 MiB)')
-    assert.equal(failure.episode, 'ep82')
+    assert.equal(failure.episode, null)   // as before: no episode, so no new Drive failure notice
     assert.equal(failure.rejected_by, 'collector_transport_capacity')
     // The feed waiter accepts the witness as-is: same code and MiB, no retry.
     const waiter = fileURLToPath(new URL('./wait-drive-session.py', import.meta.url))
@@ -514,7 +514,15 @@ from pathlib import Path
 spec = importlib.util.spec_from_file_location('waiter', sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 print(json.dumps(m.mac_read_failure(Path(sys.argv[2]), '2026-12-18', 'fri', 'auto')))`, waiter, target], { encoding: 'utf8' })
     assert.equal(check.status, 0, check.stderr)
-    assert.deepEqual(JSON.parse(check.stdout), ['SOURCE_CAPACITY_EXCEEDED: ep82/cowork/brief.research.json (352.1/352.0 MiB)', 'ep82', false])
+    assert.deepEqual(JSON.parse(check.stdout), ['SOURCE_CAPACITY_EXCEEDED: ep82/cowork/brief.research.json (352.1/352.0 MiB)', null, false])
+    // A path the diagnostic redaction would change keeps only the usage, so the MiB still arrives.
+    for (const [name, last] of [['bearer', 'ep82/Bearer a.json'], ['auth', 'ep82/authorization=overview.json']]) {
+      const out = path.join(dir, name + '.json')
+      assert.throws(() => collectFormal({ macLocal: true, target: out, request, formalRoot: formal,
+        run: runFor(plan([...over.slice(0, -1), { path: last, bytes: 1, sha256: 'c'.repeat(64) }])) }),
+      /FORMAL_READER_FAILED: plan: SOURCE_CAPACITY_EXCEEDED: \(352\.1\/352\.0 MiB\)$/u)
+      assert.equal(JSON.parse(fs.readFileSync(path.join(dir, name + '-error.json'))).reason, 'SOURCE_CAPACITY_EXCEEDED: (352.1/352.0 MiB)')
+    }
     // An unbound plan keeps its original binding stop, even when it is also over capacity.
     const unbound = path.join(dir, 'unbound.json')
     assert.throws(() => collectFormal({ macLocal: true, target: unbound, request, run: runFor(plan(over, '2026-12-11')), formalRoot: formal }),

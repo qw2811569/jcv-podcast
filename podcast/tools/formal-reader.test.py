@@ -556,7 +556,7 @@ class FeedCapacityTest(unittest.TestCase):
                     ValueError, r'^SOURCE_CAPACITY_EXCEEDED: ep68/editorial-intake-sources/a\.json \(1\.1/1\.0 MiB per file\)$'):
                 self.collect(root)
             with patch.object(m, 'MAX_FILES', 2), self.assertRaisesRegex(
-                    ValueError, r'^SOURCE_CAPACITY_EXCEEDED: ep68/editorial-intake-sources/a\.json \(files 3/2\)$'):
+                    ValueError, r'^SOURCE_CAPACITY_EXCEEDED: ep68/editorial-intake-sources/a\.json \(files 3/2; [0-9]+\.[0-9]/256\.0 MiB\)$'):
                 self.collect(root)
 
     def test_reason_with_mib_leaves_the_local_reader_intact(self):
@@ -619,7 +619,7 @@ class FeedCapacityTest(unittest.TestCase):
             self.assertIn('ep66/frozen-calls.json', [r['path'] for r in snapshot['files']])
             self.assertIn('ep66/forecast-contracts.json:missing', snapshot['gaps'])
 
-    def test_corrupt_published_calls_fails_as_before_and_a_link_is_refused(self):
+    def test_corrupt_or_linked_published_calls_keep_the_previous_behavior(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); put, calls = self.published_calls_fixture(root)
             put('ep66/published-calls.json', b'{not json')
@@ -628,7 +628,27 @@ class FeedCapacityTest(unittest.TestCase):
             (root/'ep66/published-calls.json').unlink()
             put('elsewhere/published-calls.json', calls)
             (root/'ep66/published-calls.json').symlink_to(root/'elsewhere/published-calls.json')
-            with self.assertRaisesRegex(ValueError, '^SOURCE_REQUIRED_SYMLINK: ep66/published-calls.json$'):
+            snapshot = self.collect(root)   # a link stays a gap and is read as {}, as before
+            self.assertIn('ep66/published-calls.json:symlink', snapshot['gaps'])
+            self.assertIn('ep66/frozen-calls.json', [r['path'] for r in snapshot['files']])
+
+    def test_previous_friday_key_outside_the_root_is_refused_before_any_lookup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'podcast'; root.mkdir(); put = self.materials_tree(root)
+            registry = json.loads((root/'episode-registry.json').read_bytes())
+            registry['episodes'] = {k: v for k, v in registry['episodes'].items() if k == 'ep68'}
+            registry['episodes']['../outside'] = {'episode': 66, 'air_date': '2026-10-23', 'slot_type': 'fri', 'status': 'published'}
+            put('episode-registry.json', json.dumps(registry).encode())
+            (Path(tmp)/'outside').mkdir(); (Path(tmp)/'outside/published-calls.json').write_bytes(b'{}')
+            looked = []
+            def spy(name):
+                original = getattr(Path, name)
+                def wrapper(path, *args, **kwargs):
+                    looked.append(str(path)); return original(path, *args, **kwargs)
+                return patch.object(Path, name, wrapper)
+            with spy('exists'), spy('is_symlink'), spy('is_file'), spy('stat'), spy('lstat'), \
+                    self.assertRaisesRegex(ValueError, '^SOURCE_PATH_ESCAPE$'):
                 self.collect(root)
+            self.assertEqual([p for p in looked if 'outside' in p], [])
 
 if __name__ == '__main__': unittest.main()
