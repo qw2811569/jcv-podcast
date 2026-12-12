@@ -819,11 +819,12 @@ function corporateActionEvent(stockId, date, values, sourceRequestSha256) {
   }
 }
 
-function parseCorporateActionRequests(records, baseline, endDate) {
+export function parseCorporateActionRequests(records, baseline, endDate, { targetCodes = null, skipped = null } = {}) {
   const events = new Map()
   const detail = new Map()
+  const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
   const append = (event, priority) => {
-    if (!event.date || event.date <= baseline || event.date > endDate || !STOCK_ID.test(event.stock_id)) return
+    if (!event?.date || event.date <= baseline || event.date > endDate || !STOCK_ID.test(event.stock_id)) return
     const key = `${event.stock_id}:${event.date}`
     const prior = events.get(key)
     if (prior && stableJson(prior.event) !== stableJson(event) && prior.priority === priority) {
@@ -834,7 +835,19 @@ function parseCorporateActionRequests(records, baseline, endDate) {
   for (const record of records.filter((row) => row.request.dataset === 'TWSE_TWT49U_DETAIL')) {
     const fields = record.pinned.value?.fields ?? []
     const row = record.pinned.value?.data?.[0]
-    if (!row) fail(`TWSE_TWT49U_DETAIL ${record.request.stock_id} 無資料`)
+    const reqStockId = String(record.request.stock_id ?? '').trim()
+    if (!row) {
+      if (targetSet && STOCK_ID.test(reqStockId) && !targetSet.has(reqStockId)) {
+        skipped?.push({
+          source: 'TWSE_TWT49U_DETAIL',
+          stock_id: reqStockId,
+          event_date: record.request.event_date ?? null,
+          reason: 'NON_TARGET_DETAIL_EMPTY',
+        })
+        continue
+      }
+      fail(`TWSE_TWT49U_DETAIL ${record.request.stock_id} 無資料`)
+    }
     const map = Object.fromEntries(fields.map((field, index) => [field, row[index]]))
     const first = (value) => {
       const matched = String(value ?? '').replaceAll(',', '').match(/-?\d+(?:\.\d+)?/)
@@ -866,7 +879,18 @@ function parseCorporateActionRequests(records, baseline, endDate) {
         const event = kind.includes('權')
           ? detail.get(`${stockId}:${date}`)
           : corporateActionEvent(stockId, date, { cash_dividend: marketNumber(row[valueIndex]) ?? 0 }, record.request_sha256)
-        if (kind.includes('權') && !event) fail(`TWSE_TWT49U ${stockId}:${date} 缺 detail request`)
+        if (kind.includes('權') && !event) {
+          if (targetSet && STOCK_ID.test(stockId) && !targetSet.has(stockId)) {
+            skipped?.push({
+              source: 'TWSE_TWT49U',
+              stock_id: stockId,
+              event_date: date ?? null,
+              reason: 'NON_TARGET_DETAIL_MISSING',
+            })
+            continue
+          }
+          fail(`TWSE_TWT49U ${stockId}:${date} 缺 detail request`)
+        }
         append(event, 0)
       }
     }
@@ -1163,10 +1187,17 @@ export function deriveUnionReturnSource(source, adapted, sourcePath, { validateD
     || tpexAction.request.event_date !== null
   )) fail('TPEX_EXRIGHT_PREPOST request 與 frozen evaluation window 不一致')
   let actionEvents = []
+  const skippedCorporateActions = []
   try {
-    actionEvents = parseCorporateActionRequests(actionRecords, baseline, endTradingDate ?? adapted.evaluationWindow.end)
+    actionEvents = parseCorporateActionRequests(actionRecords, baseline, endTradingDate ?? adapted.evaluationWindow.end, {
+      targetCodes: expectedIds,
+      skipped: skippedCorporateActions,
+    })
   } catch {
     reasons.add('CORPORATE_ACTION_UNVERIFIED')
+  }
+  if (skippedCorporateActions.length > 0) {
+    console.warn(`STRATEGY_EVAL_SKIPPED_CORPORATE_ACTIONS skipped=${skippedCorporateActions.length}`)
   }
   const coverage = {
     baseline_date: baseline,

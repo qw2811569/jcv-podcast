@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { withProductionLock } from './production-lock.mjs'
 import { classifyRecordingState } from './recording-state.mjs'
 import { diagnoseDriveCandidate } from './drive-candidate-diagnostics.mjs'
+import { emitRoundSkipAlert } from './input-tolerance.mjs'
 
 const names = ['broadcast-script.md', 'title-and-description.md', 'candidate-review.md']
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
@@ -36,7 +37,7 @@ function durable(file, value) {
 // The caller pins the host/execution root. This module never authenticates or
 // transfers between hosts; tests inject only external identity and diagnostics.
 export async function deliverDriveCandidate({ receipt, receiptPath, selection, episode, revision,
-  podcastDir, candidateRoot, readIdentity, save = async () => {}, diagnose = diagnoseDriveCandidate }) {
+  podcastDir, candidateRoot, readIdentity, save = async () => {}, diagnose = diagnoseDriveCandidate, notify = null }) {
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || !Number.isSafeInteger(revision) || revision < 0) fail('IDENTITY_INVALID')
   if (receipt?.episode !== episode || receipt.revision !== revision || !Array.isArray(receipt.files)) fail('RECEIPT_IDENTITY')
   const selected = selection?.revisions?.filter(r => r.revision === revision)
@@ -125,12 +126,19 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     if (prior?.status === 'DELIVERED' && !upgrading) return prior
     let state = prior ?? { status: 'PENDING', episode, revision, signature }
     const persist = async next => { await check(true); durable(statePath, next); state = next; await save(next) }
-    const script = new TextDecoder('utf-8', { fatal: true }).decode(originals.get(names[0]))
-    const titleText = new TextDecoder('utf-8', { fatal: true }).decode(originals.get(names[1]))
     const sourceVersion = { episode, revision, script_sha256: sources[names[0]].sha256, title_sha256: sources[names[1]].sha256 }
     let diagnostics
-    try { diagnostics = await diagnose({ receipt, script, titleText, podcastDir: root }) }
-    catch (error) {
+    // C-P3-05：只有「稿件本身解不出 UTF-8」算跳過診斷；其他診斷錯誤照原版只記 ERROR、不另發通知。
+    const undecodable = []
+    const decode = (name) => {
+      try { return new TextDecoder('utf-8', { fatal: true }).decode(originals.get(name)) }
+      catch (error) { undecodable.push(name); throw error }
+    }
+    try {
+      const script = decode(names[0])
+      const titleText = decode(names[1])
+      diagnostics = await diagnose({ receipt, script, titleText, podcastDir: root })
+    } catch (error) {
       diagnostics = { source_version: sourceVersion, notion_version: { status: 'UNKNOWN', native_verified: false }, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
         reason: error.message, error: { name: error.name, code: error.code ?? null, message: error.message } }] }
     }
@@ -139,6 +147,18 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
         reason: 'DIAGNOSTICS_VERSION_MISMATCH', reported_source_version: diagnostics?.source_version ?? null }] }
     }
     const warnings = [...(receipt.warnings ?? [])]
+    if (undecodable.length > 0) {
+      warnings.push('CANDIDATE_DIAGNOSTICS_ERROR')
+      await emitRoundSkipAlert({
+        podcastDir: root,
+        pathLabel: 'drive-receive candidate-delivery',
+        episode,
+        skippedCount: undecodable.length,
+        totalCount: 2, // 診斷要讀的兩份稿件：broadcast-script.md、title-and-description.md
+        items: undecodable.map((name) => ({ item: name, reason: 'INVALID_UTF8' })),
+        ...(notify ? { notify } : {}),
+      })
+    }
     if (!originals.has(names[2])) warnings.push('MISSING_CANDIDATE_REVIEW')
     await check(true)
     const receiptRel = `receipt-${sha(receiptRaw)}.json`

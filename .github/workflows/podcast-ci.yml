@@ -177,6 +177,12 @@ jobs:
           node --test --test-name-pattern="JP-32" podcast/tools/build-cowork-brief.test.mjs
           node --test --test-name-pattern="必要輸入缺檔" podcast/tools/check-cowork-brief.test.mjs
           node --test --test-name-pattern="JP-31" podcast/tools/prepare-industry-map-week.test.mjs
+      - name: JP-37 Batch-1 input tolerance and E2E suites
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          node --test podcast/tools/jp37-path1-input-tolerance.test.mjs podcast/tools/jp37-path3-delivery.test.mjs podcast/tools/jp37-input-tolerance-e2e.test.mjs
+          python3 podcast/tools/jp37-path1-sync-registry.test.py
+          python3 podcast/tools/jp37-path3-input-tolerance.test.py
       - name: P3 CI admission guards
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'

@@ -41,6 +41,7 @@ import {
 } from './strategy-evaluation.mjs'
 import { fetchOfficial } from './market-fetch.mjs'
 import { loadEpisodeContract } from './episode-contract.mjs'
+import { emitRoundSkipAlert } from './input-tolerance.mjs'
 import {
   canonicalSha256,
   STRATEGY_COHORT_CONTRACT_VERSION,
@@ -1626,7 +1627,7 @@ async function collectRequest({ descriptor, sourcePath, podcastDir, fetcher }) {
   }
 }
 
-function findTwseDetailRequests(payload, baseline, endDate) {
+export function findTwseDetailRequests(payload, baseline, endDate, { targetCodes = null, skipped = null } = {}) {
   const fields = payload?.fields ?? []
   const exact = (name) => fields.findIndex((field) => String(field).replace(/[\s　]/g, '') === name.replace(/[\s　]/g, ''))
   const dateIndex = exact('資料日期')
@@ -1634,6 +1635,7 @@ function findTwseDetailRequests(payload, baseline, endDate) {
   const kindIndex = exact('權/息')
   const detailIndex = exact('詳細資料')
   if ([dateIndex, codeIndex, kindIndex, detailIndex].some((index) => index < 0)) return []
+  const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
   const rows = []
   for (const row of payload?.data ?? []) {
     if (!String(row[kindIndex] ?? '').includes('權')) continue
@@ -1643,7 +1645,18 @@ function findTwseDetailRequests(payload, baseline, endDate) {
     const stockId = String(row[codeIndex] ?? '').trim()
     if (date <= baseline || date > endDate || !/^\d{4}$/.test(stockId)) continue
     const parts = String(row[detailIndex] ?? '').replace(/[^\w,.-]/g, '').split(',')
-    if (parts.length !== 2 || !parts[0] || !parts[1]) fail(`TWSE TWT49U detail key 不合法：${stockId}:${date}`)
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      if (targetSet && !targetSet.has(stockId)) {
+        skipped?.push({
+          source: 'TWSE_TWT49U',
+          stock_id: stockId,
+          event_date: date,
+          reason: 'INVALID_NON_TARGET_DETAIL_KEY',
+        })
+        continue
+      }
+      fail(`TWSE TWT49U detail key 不合法：${stockId}:${date}`)
+    }
     rows.push({ stockId, date, key: parts })
   }
   return rows.sort((left, right) => left.stockId.localeCompare(right.stockId) || left.date.localeCompare(right.date))
@@ -1695,12 +1708,18 @@ export async function collectCanonicalMarketRequests({
     url: 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost',
     cacheKey: 'strategy_eval_tpex_exright_prepost',
   }))
+  const unionStockIds = adapted?.rosters
+    ? [...new Set(Object.values(adapted.rosters).flatMap((roster) => roster?.actual_selected_stock_ids ?? []))]
+    : null
+  const skippedDetails = []
   if (twseActions.ok) {
-    for (const detail of findTwseDetailRequests(
+    const detailRequests = findTwseDetailRequests(
       twseActions.json,
       adapted.selectionWeekEnd,
       adapted.evaluationWindow.end,
-    )) {
+      { targetCodes: unionStockIds, skipped: skippedDetails },
+    )
+    for (const detail of detailRequests) {
       await accept(canonicalRequest({
         date: adapted.evaluationWindow.end,
         provider: 'TWSE',
@@ -1710,6 +1729,18 @@ export async function collectCanonicalMarketRequests({
         stockId: detail.stockId,
         eventDate: detail.date,
       }))
+    }
+    if (skippedDetails.length > 0) {
+      console.warn(`STRATEGY_EVAL_SKIPPED_DETAIL_REQUESTS skipped=${skippedDetails.length}`)
+      await emitRoundSkipAlert({
+        podcastDir,
+        pathLabel: 'postclose strategy-evaluation',
+        episode: adapted?.experimentId ?? 'strategy-eval',
+        skippedCount: skippedDetails.length,
+        // 同一單位：窗內 TWT49U 除權明細列，跳過幾列、共幾列。
+        totalCount: skippedDetails.length + detailRequests.length,
+        items: skippedDetails,
+      })
     }
   }
   const ledgerPath = resolve(podcastDir, 'data/tpex-corporate-actions.json')

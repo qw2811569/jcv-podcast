@@ -317,9 +317,10 @@ if (requiresOfficialEventEvidence) {
       `scan=${scanMeta?.twse_url}／${scanMeta?.tpex_url}，封存=${twseDoc.url}／${tpexDoc.url}`
     )
   }
+  const targetCodes = Array.isArray(data.rows) ? data.rows.map((row) => row.code).filter(Boolean) : null
   const events = [
-    ...parseTwseExRights(parsed('twse_twt49u'), { sourceUrl: twseDoc.url }),
-    ...parseTpexExRights(parsed('tpex_exdailyq'), { sourceUrl: tpexDoc.url }),
+    ...parseTwseExRights(parsed('twse_twt49u'), { sourceUrl: twseDoc.url, targetCodes }),
+    ...parseTpexExRights(parsed('tpex_exdailyq'), { sourceUrl: tpexDoc.url, targetCodes }),
   ]
   if (events.length === 0) {
     throw new Error('封存的官方除權息原件解析出 0 筆——空集合不得當成「沒有事件」')
