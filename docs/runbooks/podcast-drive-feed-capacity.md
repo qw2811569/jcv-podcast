@@ -1,5 +1,7 @@
 # Drive feed 容量修復與覆核原件
 
+> **JP-38（2026-12-12）容量上限更新**：配合真實集數成長（EP78 實傳研究原件 158.82 MiB、EP79 114.12 MiB），研究原件總量上限由 `128 MiB` 調高為 `256 MiB`（`formal-reader.py` `MAX_TOTAL`）、前端分塊計畫合計上限由 `224 MiB` 調高為 `352 MiB`（`read-drive-formal-inputs.mjs` `MAX_TOTAL`，研究 256＋圖卡 96）、`resume_prepare` snapshot 上限由 `400 MiB` 調高為 `480 MiB`（`drive-cycle.py`）；單檔 `32 MiB`、合計 `800` 份、圖卡 `96 MiB` 與超限 fail-closed 皆不變，並新增研究／圖卡逾 80% 非停機預警與超限 `SOURCE_CAPACITY_EXCEEDED` 含 MiB 數的 C-P4-08 告警。以下為原 `P3-feed-capacity-20261105` 歷史紀錄。
+
 工單 `P3-feed-capacity-20261105`，基底為正式 `5ab3e9ff9f8543238bd1729df225ffcca2f6fb37`，PR base 必須是 `recovery-base/p3-production-5ab3e9ff-20261104`。本頁記錄候選程式與唯讀預演；安裝、Claude exact-head ACCEPT、CI 及 release forward 另以協調檔及 `.tmp/feed-capacity/summary.md` 讀回，不能由此頁代證。未改 G15、正式程式、timer、packet 五欄及核心綁定。
 
 ## 收料與完整性

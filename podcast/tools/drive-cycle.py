@@ -2143,8 +2143,13 @@ def _is_real_input_failure(gap):
 
 def _classify_skip_gaps(gaps):
     research_failures, card_failures, normal_missing = [], [], 0
-    for raw in gaps:
-        gap = str(raw)
+    raw_list = [str(raw) for raw in gaps]
+    non_card = {g for g in raw_list if not g.startswith('card-materials: ')}
+    for gap in raw_list:
+        if gap.startswith('card-materials: snapshot: '):
+            inner = gap[len('card-materials: snapshot: '):]
+            if inner in non_card:
+                continue
         if not _is_real_input_failure(gap):
             normal_missing += 1
         elif gap.startswith('card-materials: '):
@@ -2199,10 +2204,17 @@ def _capacity_warning_line(result, prep):
         if limit < 1024 * 1024:
             return f'{label} {used / 1048576:.2f}／{limit / 1048576:.2f} MiB'
         return f'{label} {round(used / 1048576)}／{round(limit / 1048576)} MiB'
-    return (
-        fmt('傳輸量', usage.get('research_bytes'), usage.get('research_limit_bytes'))
-        or fmt('總傳輸量', usage.get('total_bytes'), usage.get('total_limit_bytes'))
-    )
+    parts = [
+        p for p in (
+            fmt('傳輸量', usage.get('research_bytes'), usage.get('research_limit_bytes')),
+            fmt('圖卡傳輸量', usage.get('card_bytes'), usage.get('card_limit_bytes')),
+        ) if p
+    ]
+    if not parts:
+        total_part = fmt('總傳輸量', usage.get('total_bytes'), usage.get('total_limit_bytes'))
+        if total_part:
+            parts.append(total_part)
+    return '、'.join(parts) if parts else None
 
 
 def alert_slot_outcome(result, *, coordination=None, notification_root=None, config_root=None,
@@ -2475,7 +2487,11 @@ def main(argv=None):
             notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': type(error).__name__}
         if notice is not None:
             print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
-    alert_slot_outcome(result)
+    try:
+        alert_slot_outcome(result)
+    except Exception as error:
+        print(json.dumps({'status': 'SLOT_ALERT_LOCAL_ERROR', 'error_type': type(error).__name__}, ensure_ascii=False),
+              file=sys.stderr, flush=True)
     print(json.dumps(result, ensure_ascii=False), flush=True)
     if mac_local:
         # After the feed result is printed: the batch check never changes it or the exit code.

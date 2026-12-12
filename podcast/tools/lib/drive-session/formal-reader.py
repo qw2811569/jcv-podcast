@@ -761,16 +761,23 @@ def collect(request, *, mac_local=False, on_episode=None):
         catalog_path = 'vendor/fonts/SOURCE.json'
         card_plan.add(catalog_path); add(catalog_path, card=True)
         catalog = card_json(catalog_path)
+        if catalog is None:
+            if not any(g.startswith(catalog_path + ':') for g in card_gaps):
+                card_gaps.append(catalog_path + ':missing_pin_catalog')
+            return
         if not isinstance(catalog, dict) or not isinstance(catalog.get('files'), list):
-            card_gaps.append(catalog_path + ':missing_or_invalid_pin_catalog')
+            card_gaps.append(catalog_path + ':invalid_pin_catalog')
             return
         for name in CARD_FONTS:
             if name == 'SOURCE.json': continue
             relative = 'vendor/fonts/' + name
             pins = [p for p in catalog['files'] if isinstance(p, dict) and p.get('file') == name]
+            if not pins:
+                card_gaps.append(relative + ':missing_pin')
+                continue
             if len(pins) != 1 or not isinstance(pins[0].get('sha256'), str) \
                     or not re.fullmatch(r'[a-f0-9]{64}', pins[0]['sha256']):
-                card_gaps.append(relative + ':missing_or_invalid_pin')
+                card_gaps.append(relative + ':invalid_pin')
                 continue
             card_plan.add(relative); add(relative, card=True, expected=pins[0])
 

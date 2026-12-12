@@ -173,17 +173,18 @@ test('Capacity limits (352 MiB chunkPlan boundaries -1/==/+1) & 80% warning prop
   snap.transport_usage = {
     research_bytes: 210 * 1024 * 1024,
     research_limit_bytes: 256 * 1024 * 1024,
-    card_bytes: 0,
+    card_bytes: 85 * 1024 * 1024,
     card_limit_bytes: 96 * 1024 * 1024,
-    total_bytes: 210 * 1024 * 1024,
+    total_bytes: 295 * 1024 * 1024,
     total_limit_bytes: 352 * 1024 * 1024,
     research_warning: true,
-    card_warning: false,
-    total_warning: false,
+    card_warning: true,
+    total_warning: true,
   }
   const res = buildSession({ snapshot: snap, out: path.join(out, 'pkt'), dataAsOf: '2026-12-11', macLocal: true })
   assert.equal(res.core_ready, true)
   assert.ok(['READY', 'READY_PARTIAL'].includes(res.status))
   assert.ok(res.warnings.some(w => w.includes('傳輸量 210／256 MiB')))
+  assert.ok(res.warnings.some(w => w.includes('圖卡傳輸量 85／96 MiB')))
   assert.equal(res.transport_usage.research_bytes, 210 * 1024 * 1024)
 })

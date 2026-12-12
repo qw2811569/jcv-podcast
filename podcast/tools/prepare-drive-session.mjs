@@ -91,12 +91,18 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const warnings = []
   const transportUsage = (snapshot.transport_usage && typeof snapshot.transport_usage === 'object' && !Array.isArray(snapshot.transport_usage))
     ? snapshot.transport_usage : null
-  if (transportUsage && Number.isInteger(transportUsage.research_bytes) && Number.isInteger(transportUsage.research_limit_bytes)
-      && transportUsage.research_limit_bytes > 0 && transportUsage.research_bytes * 5 > transportUsage.research_limit_bytes * 4) {
-    const small = transportUsage.research_limit_bytes < 1024 * 1024
-    const usedLabel = small ? (transportUsage.research_bytes / 1048576).toFixed(2) : String(Math.round(transportUsage.research_bytes / 1048576))
-    const limitLabel = small ? (transportUsage.research_limit_bytes / 1048576).toFixed(2) : String(Math.round(transportUsage.research_limit_bytes / 1048576))
-    warnings.push(`傳輸量 ${usedLabel}／${limitLabel} MiB（超過 80% 上限）`)
+  if (transportUsage) {
+    for (const [label, used, limit] of [
+      ['傳輸量', transportUsage.research_bytes, transportUsage.research_limit_bytes],
+      ['圖卡傳輸量', transportUsage.card_bytes, transportUsage.card_limit_bytes],
+    ]) {
+      if (Number.isInteger(used) && Number.isInteger(limit) && limit > 0 && used * 5 > limit * 4) {
+        const small = limit < 1024 * 1024
+        const usedLabel = small ? (used / 1048576).toFixed(2) : String(Math.round(used / 1048576))
+        const limitLabel = small ? (limit / 1048576).toFixed(2) : String(Math.round(limit / 1048576))
+        warnings.push(`${label} ${usedLabel}／${limitLabel} MiB（超過 80% 上限）`)
+      }
+    }
   }
   const coreGaps = [], otherGaps = []
   const names = [...files.keys()]

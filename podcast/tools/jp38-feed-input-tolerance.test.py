@@ -643,6 +643,96 @@ class DriveCycleWaiterAndNotificationTest(unittest.TestCase):
                 self.assertIn('研究原件 1／10', sent_warn[-1][1])
                 self.assertIn('傳輸量 210／256 MiB', sent_warn[-1][1])
 
+                # m2: card_bytes > 80% of 96 MiB warns even when research_bytes is small
+                card_warn = dc.alert_slot_outcome({
+                    'status': 'DONE', 'date': '2026-12-04', 'slot': 'fri',
+                    'preparation': {
+                        'episode': 'ep78', 'material_count': 10, 'gaps': [],
+                        'transport_usage': {
+                            'research_bytes': 10 * 1024 * 1024, 'research_limit_bytes': limit_256,
+                            'card_bytes': 85 * 1024 * 1024, 'card_limit_bytes': 96 * 1024 * 1024,
+                            'total_bytes': 95 * 1024 * 1024, 'total_limit_bytes': 352 * 1024 * 1024,
+                        },
+                    },
+                }, coordination=coord, notification_root=state_dir, runner=warn_runner)
+                self.assertEqual(card_warn['status'], 'DRIVE_FEED_CAPACITY_WARNING')
+                self.assertIn('圖卡傳輸量 85／96 MiB', sent_warn[-1][1])
+
+    def test_m1_real_build_session_dedup_m1_main_alert_guard_and_m4_font_pin(self):
+        # M1 regression: real buildSession() prep output has both X and 'card-materials: snapshot: X'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            _base_friday_tree(root)
+            _put(root, 'ep68/cowork/brief.writing.json', b'{bad-json')
+            _put(root, 'ep68/research/OK.PDF', b'%PDF-1.4\n')
+            _put(root, 'ep68/cowork/brief.research.json', {
+                'episode': 'ep68', 'air_date': '2026-10-30', 'slot_type': 'fri', 'phase': 'research',
+                'required_inputs': [{'path': 'ep68/research/OK.PDF', 'bytes': 9, 'sha256': sha(b'%PDF-1.4\n')}],
+            })
+            # Inject an invalid SHA-256 format font pin (m4) while keeping Gloock absent from files
+            _put(root, 'vendor/fonts/SOURCE.json', {'files': [{'file': 'Gloock-Regular.ttf', 'sha256': 'not-a-sha256'}]})
+            snap = _collect_local(root, {'episode': 'auto', 'air_date': '2026-10-30', 'slot': 'fri'}, mac_local=True)
+            self.assertIn('vendor/fonts/Gloock-Regular.ttf:invalid_pin', snap['card_gaps'])
+            snap_file = root / 'snap.json'
+            snap_file.write_text(json.dumps(snap))
+            out_dir = root / 'pkt'
+            node_cmd = (
+                f"import fs from 'node:fs';"
+                f"import {{ buildSession }} from {(TOOLS / 'prepare-drive-session.mjs').as_uri()!r};"
+                f"const res = buildSession({{ snapshot: JSON.parse(fs.readFileSync({str(snap_file)!r})), out: {str(out_dir)!r}, dataAsOf: '2026-10-30', dryrun: false, macLocal: true, deadlineReached: true, formalRoot: {str(root)!r} }});"
+                f"console.log(JSON.stringify(res));"
+            )
+            proc = subprocess.run(['node', '--input-type=module', '-e', node_cmd], capture_output=True, text=True, check=True)
+            prep = json.loads(proc.stdout.strip().splitlines()[-1])
+            # Confirm buildSession output really contains duplicate snapshot: prefix for brief.writing.json:invalid
+            self.assertIn('ep68/cowork/brief.writing.json:invalid', prep['gaps'])
+            self.assertIn('card-materials: snapshot: ep68/cowork/brief.writing.json:invalid', prep['gaps'])
+
+            coord = root / 'coord.md'
+            state_dir = root / 'state'
+            _put(state_dir, 'data/production-notify/telegram-channel.json', {'enabled': True, 'env_file': '/tmp/fake.env'})
+            sent = []
+            def capture_runner(cmd, **kwargs):
+                sent.append((cmd[-2], cmd[-1]))
+                return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
+            with contextlib.redirect_stderr(io.StringIO()):
+                res = dc.alert_slot_outcome(
+                    {'status': prep['status'], 'date': '2026-10-30', 'slot': 'fri', 'preparation': prep},
+                    coordination=coord, notification_root=state_dir, runner=capture_runner,
+                )
+            self.assertEqual(res['status'], 'DRIVE_FEED_SKIP_ALERT')
+            # Research counts brief.writing.json:invalid ONCE (1); card_materials counts :invalid_pin + SOURCE.json etc., NOT snapshot: brief.writing.json:invalid!
+            self.assertEqual(res['categories']['research']['skipped'], 1)
+            self.assertNotIn('card-materials: snapshot: ep68/cowork/brief.writing.json:invalid', sent[0][1])
+            self.assertTrue(any('invalid_pin' in g for g in prep['gaps']))
+
+            # m4 direct verification: missing_pin alone does not alert; invalid_pin alerts
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertIsNone(dc.alert_slot_outcome({
+                    'status': 'READY_PARTIAL', 'date': '2026-10-30', 'slot': 'fri',
+                    'preparation': {'episode': 'ep68', 'material_count': 5, 'gaps': ['card-materials: snapshot: vendor/fonts/Gloock-Regular.ttf:missing_pin']},
+                }, coordination=coord, notification_root=state_dir, runner=capture_runner))
+                pin_alert = dc.alert_slot_outcome({
+                    'status': 'READY_PARTIAL', 'date': '2026-10-30', 'slot': 'fri',
+                    'preparation': {'episode': 'ep68', 'material_count': 5, 'gaps': ['card-materials: snapshot: vendor/fonts/Gloock-Regular.ttf:invalid_pin']},
+                }, coordination=coord, notification_root=state_dir, runner=capture_runner)
+            self.assertEqual(pin_alert['status'], 'DRIVE_FEED_SKIP_ALERT')
+            self.assertIn('invalid_pin', sent[-1][1])
+
+            # m1: unexpected exception in alert_slot_outcome does not crash dc.main or swallow result
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with patch.object(dc, 'require_development_host'), \
+                    patch.object(dc, 'no_slot_receipt', return_value=None), \
+                    patch.object(dc, 'slot_for', return_value=('2026-12-09', 'wed')), \
+                    patch.object(dc, 'execute_slot', return_value={'status': 'DONE', 'date': '2026-12-09', 'slot': 'wed', 'episode': 'ep79'}), \
+                    patch.object(dc, 'alert_slot_outcome', side_effect=RuntimeError('boom')), \
+                    patch.object(dc, 'after_feed', return_value=None), \
+                    contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                code = dc.main(['--state-root', str(root / 'dc-state'), '--run-root', str(root / 'dc-run')])
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(stdout.getvalue())['status'], 'DONE')
+            self.assertIn('SLOT_ALERT_LOCAL_ERROR', stderr.getvalue())
+
 
 if __name__ == '__main__':
     unittest.main()
