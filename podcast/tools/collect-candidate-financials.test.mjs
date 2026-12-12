@@ -596,7 +596,7 @@ test('systemic threshold用全部有季度錨點候選為分母：16檔前三檔
     const base=makeFetch({twseQuarterly:quarterly,twseMonthly:monthly,mops:Object.fromEntries(ids.map((id)=>[id,MOPS_3026]))})
     const fetchImpl=async(url,options)=>url===SOURCES.mops_income_statement.url && ids.slice(0,failureCount).includes(new URLSearchParams(options.body).get('co_id'))
       ? {ok:false,status:503,headers:new Headers(),text:async()=>''} : base(url,options)
-    const options={...BASE,podcastRoot,stockIds:[...ids,'9999'],fetchImpl,write:true,mopsFetchOptions:FAST_MOPS,now:'2026-09-04T17:00:00+08:00'}
+    const options={...BASE,podcastRoot,stockIds:[...ids,'9999'],fetchImpl,write:true,mopsFetchOptions:FAST_MOPS}
     if(failureCount===3) {
       const {manifest}=await collectCandidateFinancials(options)
       assert.equal(manifest.mops_transport_summary.planned,16)
@@ -636,47 +636,16 @@ test('明示降級時 MOPS 系統性失效仍交財務缺口，不再請求後�
   assert.equal(manifest.candidates.filter((candidate)=>candidate.gaps.some((gap)=>gap.reason==='MOPS_SYSTEMIC_UNAVAILABLE')).length,12)
   assert.ok(manifest.warnings.some((warning)=>warning.code==='MOPS_SYSTEMIC_UNAVAILABLE'))
 })
-test('MOPS challenge 與全部 OpenAPI 失敗仍 hardfail；單檔 400 與單一 OpenAPI 失效改為局部降級', async(t) => {
-  for (const mode of ['challenge', 'all_shared']) {
-    const base = makeFetch()
-    const openapiUrls = new Set([
-      SOURCES.monthly_revenue_twse.url,
-      SOURCES.monthly_revenue_tpex.url,
-      SOURCES.quarterly_income_twse.url,
-      SOURCES.quarterly_income_tpex.url,
-    ])
-    const fetchImpl = async (url, options) => {
-      if (mode === 'all_shared' && openapiUrls.has(url)) return { ok: false, status: 503 }
-      if (mode === 'challenge' && url === SOURCES.mops_income_statement.url) return htmlResponse('<html>Access Denied</html>')
-      return base(url, options)
+test('永久400／challenge及共用OpenAPI失敗仍hardfail，不降級candidate gap', async(t) => {
+  for(const mode of ['400','challenge','shared']) {
+    const base=makeFetch()
+    const fetchImpl=async(url,options)=> {
+      if(mode==='shared'&&url===SOURCES.monthly_revenue_twse.url) return {ok:false,status:503}
+      if(url===SOURCES.mops_income_statement.url) return mode==='challenge'
+        ? htmlResponse('<html>Access Denied</html>') : {ok:false,status:400,headers:new Headers()}
+      return base(url,options)
     }
-    await assert.rejects(
-      collectCandidateFinancials({ ...BASE, podcastRoot: tempRoot(t), stockIds: ['3026'], fetchImpl, mopsFetchOptions: FAST_MOPS }),
-      mode === 'challenge' ? /MOPS_ACCESS_CHALLENGE/ : /HTTP 503/,
-    )
-  }
-
-  for (const mode of ['400', 'shared']) {
-    const base = makeFetch()
-    const fetchImpl = async (url, options) => {
-      if (mode === 'shared' && url === SOURCES.monthly_revenue_twse.url) return { ok: false, status: 503 }
-      if (mode === '400' && url === SOURCES.mops_income_statement.url) return { ok: false, status: 400, headers: new Headers() }
-      return base(url, options)
-    }
-    const { manifest } = await collectCandidateFinancials({
-      ...BASE,
-      podcastRoot: tempRoot(t),
-      stockIds: ['3026'],
-      fetchImpl,
-      mopsFetchOptions: FAST_MOPS,
-    })
-    assert.equal(manifest.candidates[0].complete, false)
-    if (mode === '400') {
-      assert.ok(manifest.candidates[0].gaps.some((g) => g.reason === 'MOPS_HTTP_4XX'))
-    } else {
-      assert.ok(manifest.dataset_gaps.some((g) => g.dataset === SOURCES.monthly_revenue_twse.dataset && /HTTP 503/u.test(g.reason)))
-      assert.ok(manifest.candidates[0].gaps.some((g) => g.reason === 'OPENAPI_DATASET_UNAVAILABLE'))
-    }
+    await assert.rejects(collectCandidateFinancials({...BASE,podcastRoot:tempRoot(t),stockIds:['3026'],fetchImpl,mopsFetchOptions:FAST_MOPS}), /HTTP 400|MOPS_ACCESS_CHALLENGE|HTTP 503/)
   }
 })
 

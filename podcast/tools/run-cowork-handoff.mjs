@@ -2,11 +2,9 @@
 
 import { APP_ROUTE, readFridayReleaseRoute } from './lib/friday-release-route.mjs'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-import { formatRoundSkipAlert } from './lib/input-tolerance.mjs'
+import { fileURLToPath } from 'node:url'
 
 import { industryMapEnabled, deferIndustryMap } from './lib/industry-map-binding.mjs'
 import { assertIsolatedReplayRoot, requireExplicitReplayMode } from './check-replay-isolation.mjs'
@@ -273,114 +271,10 @@ export function buildCoworkHandoffPlan({
   return { episode, steps }
 }
 
-function flushConsolidatedResearchSkipAlert({ root, episode, skipFile, alertRunner }) {
-  if (!skipFile || !fs.existsSync(skipFile)) return null
-  const lines = fs.readFileSync(skipFile, 'utf8').split(/\r?\n/u).filter(Boolean)
-  if (!lines.length) return null
-  const records = []
-  for (const line of lines) {
-    try {
-      const parsed = JSON.parse(line)
-      if (parsed && typeof parsed === 'object') records.push(parsed)
-    } catch { /* ignore truncated line */ }
-  }
-  const prepareRecords = records.filter((r) => r.step === 'prepare-cowork-materials')
-  const briefRecords = records.filter((r) => r.step === 'build-cowork-brief')
-  const categoryMap = new Map()
-  const addCategory = (label, skipped, total) => {
-    if (!Number.isFinite(skipped) || skipped <= 0) return
-    const prev = categoryMap.get(label)
-    if (!prev) {
-      categoryMap.set(label, { label, skipped, total: Math.max(skipped, Number.isFinite(total) ? total : skipped) })
-    } else {
-      prev.skipped += skipped
-      prev.total = Math.max(prev.skipped, prev.total, Number.isFinite(total) ? total : prev.skipped)
-    }
-  }
-  const itemMap = new Map()
-  const normalSet = new Set()
-  const collectNotes = (recs) => {
-    for (const rec of recs) {
-      for (const note of rec.normalNotes ?? []) normalSet.add(String(note))
-    }
-  }
-  collectNotes(prepareRecords)
-  collectNotes(briefRecords)
-
-  const hasPrepareFailures = prepareRecords.some((r) => (r.items ?? []).length > 0)
-  for (const rec of prepareRecords) {
-    for (const cat of rec.categories ?? []) addCategory(cat.label, cat.skipped, cat.total)
-    for (const entry of rec.items ?? []) {
-      const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
-      if (!itemMap.has(key)) itemMap.set(key, entry)
-    }
-  }
-  if (hasPrepareFailures) {
-    // 僅跳過與 prepare 重複的財報／行情／文件缺口，保留 daily_analysis 等 brief 專屬異常項目與其同類計數。
-    const briefOnlyCounts = new Map()
-    for (const rec of briefRecords) {
-      for (const entry of rec.items ?? []) {
-        if (entry?.overlapWithPrepare === true || entry?.isNormalMissing === true) continue
-        const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
-        if (!itemMap.has(key)) {
-          itemMap.set(key, entry)
-          const label = entry?.categoryLabel || '選用檔'
-          briefOnlyCounts.set(label, (briefOnlyCounts.get(label) ?? 0) + 1)
-        }
-      }
-    }
-    for (const [label, count] of briefOnlyCounts) addCategory(label, count, count)
-  } else {
-    for (const rec of briefRecords) {
-      for (const cat of rec.categories ?? []) addCategory(cat.label, cat.skipped, cat.total)
-      for (const entry of rec.items ?? []) {
-        if (entry?.isNormalMissing === true) continue
-        const key = `${String(entry?.item ?? '')}\0${String(entry?.reason ?? '')}`
-        if (!itemMap.has(key)) itemMap.set(key, entry)
-      }
-    }
-  }
-
-  const categories = [...categoryMap.values()]
-  const items = [...itemMap.values()]
-  // RULING-2：只有真的有輸入壞掉或抓取失敗時才發通知；僅正常缺件時不觸發任何通知。
-  if (!categories.length || !items.length) return null
-  const normalNotes = [...normalSet]
-  const { title, body } = formatRoundSkipAlert({
-    pathLabel: 'research handoff',
-    episode,
-    categories,
-    items,
-    normalNotes,
-  })
-  try {
-    if (typeof alertRunner === 'function') {
-      alertRunner({ podcastDir: root, title, body, categories, items, normalNotes })
-    } else {
-      const alertModUrl = pathToFileURL(path.resolve(import.meta.dirname, 'send-ops-alert.mjs')).href
-      const script = `import { sendOpsAlert } from ${JSON.stringify(alertModUrl)}; console.log(JSON.stringify(await sendOpsAlert({ podcastDir: process.argv[1], title: process.argv[2], body: process.argv[3] })))`
-      const res = spawnSync(process.execPath, ['--input-type=module', '-e', script, root, title, body], { encoding: 'utf8', timeout: 30000 })
-      if (res.error || res.status !== 0) {
-        console.error(JSON.stringify({ status: 'HANDOFF_ALERT_FAILED', returncode: res.status ?? null, error: res.error?.code ?? res.error?.message ?? null }))
-      } else {
-        let parsed = {}
-        try { parsed = JSON.parse((res.stdout || '').trim() || '{}') } catch { parsed = {} }
-        if (parsed.action === 'no_channel' || parsed.action === 'send_failed' || parsed.action === 'config_invalid') {
-          console.error(JSON.stringify({ status: 'HANDOFF_ALERT_UNSENT', notification: parsed }))
-        }
-      }
-    }
-  } catch (err) {
-    console.error(JSON.stringify({ status: 'HANDOFF_ALERT_ERROR', error: err?.code ?? err?.name ?? 'Error' }))
-  }
-  return { title, body, categories, items, normalNotes }
-}
-
 export function executeCoworkHandoffPlan({
   podcastDir,
   plan,
   runner = spawnSync,
-  alertRunner = null,
 }) {
   const root = path.resolve(podcastDir)
   const mutating = plan.steps.some(step => step.args.includes('--write') || /^(prepare-|promote-)/u.test(step.tool))
@@ -409,50 +303,38 @@ export function executeCoworkHandoffPlan({
   }
   protectRecording()
   protectConsumedResearch()
-  const tracksRoundSkips = plan.steps.some((step) => step.tool === 'prepare-cowork-materials.mjs' || step.tool === 'build-cowork-brief.mjs')
-  const skipFile = tracksRoundSkips
-    ? path.join(os.tmpdir(), `jcv-handoff-skips-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jsonl`)
-    : null
-  try {
-    for (const step of plan.steps) {
-      protectRecording()
-      protectConsumedResearch()
-      const toolPath = path.join(root, 'tools', step.tool)
-      const transcriptReview = step.tool === 'script-vs-delivery.py' && step.advisory === true
-      const baseEnv = skipFile ? { ...process.env, JCV_COWORK_ROUND_SKIP_FILE: skipFile } : process.env
-      const child = runner(transcriptReview ? 'python3' : process.execPath, [toolPath, ...step.args, '--podcast-dir', root], {
-        cwd: root,
-        encoding: 'utf8',
-        ...(transcriptReview ? { timeout: 30000, env: { ...baseEnv, PYTHONDONTWRITEBYTECODE: '1' } } : (skipFile ? { env: baseEnv } : {})),
-      })
-      if (child.stdout) process.stdout.write(child.stdout)
-      if (child.stderr) process.stderr.write(child.stderr)
-      if (transcriptReview) {
-        const passed = !child.error && child.status === 0
-        console.log(`COWORK_TRANSCRIPT_REVIEW_${passed ? 'READY' : 'GAP'} ${plan.episode} exit=${child.status ?? 'error'} summary_target=${plan.episode}/cowork/review.md`)
-        if (child.error) console.error(`回看工具未完成：${child.error.message}；記缺件，寫稿繼續。`)
-        continue // 缺逐字稿不是研究／錄音 blocker；人工摘要由主筆寫進既有 review。
-      }
-      if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 75) {
-        fail(`IMAP_NOT_YET ${plan.episode} 16:45（台北）前尚無合格當日 packet；下個 post-close／author tick 重試，不產 research brief。`, 75)
-      }
-      if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 2) {
-        deferIndustryMap({ podcastDir: root, episode: plan.episode, expectedDate: step.args[step.args.indexOf('--expected-date') + 1], reason: 'freeze-exit-2' })
-        console.log(`IMAP_RANKING_DEFERRED ${plan.episode} 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。`)
-        continue
-      }
-      if (child.error) fail(`${step.tool} 無法執行：${child.error.message}`)
-      if (child.status !== 0) {
-        fail(`${step.tool} 失敗（exit ${String(child.status)}）`, child.status ?? 1)
-      }
+  for (const step of plan.steps) {
+    protectRecording()
+    protectConsumedResearch()
+    const toolPath = path.join(root, 'tools', step.tool)
+    const transcriptReview = step.tool === 'script-vs-delivery.py' && step.advisory === true
+    const child = runner(transcriptReview ? 'python3' : process.execPath, [toolPath, ...step.args, '--podcast-dir', root], {
+      cwd: root,
+      encoding: 'utf8',
+      ...(transcriptReview ? { timeout: 30000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } } : {}),
+    })
+    if (child.stdout) process.stdout.write(child.stdout)
+    if (child.stderr) process.stderr.write(child.stderr)
+    if (transcriptReview) {
+      const passed = !child.error && child.status === 0
+      console.log(`COWORK_TRANSCRIPT_REVIEW_${passed ? 'READY' : 'GAP'} ${plan.episode} exit=${child.status ?? 'error'} summary_target=${plan.episode}/cowork/review.md`)
+      if (child.error) console.error(`回看工具未完成：${child.error.message}；記缺件，寫稿繼續。`)
+      continue // 缺逐字稿不是研究／錄音 blocker；人工摘要由主筆寫進既有 review。
     }
-    return plan
-  } finally {
-    if (skipFile) {
-      try { flushConsolidatedResearchSkipAlert({ root, episode: plan.episode, skipFile, alertRunner }) } catch { /* 通知失敗絕不覆蓋步驟錯誤 */ }
-      try { fs.rmSync(skipFile, { force: true }) } catch { /* best-effort cleanup */ }
+    if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 75) {
+      fail(`IMAP_NOT_YET ${plan.episode} 16:45（台北）前尚無合格當日 packet；下個 post-close／author tick 重試，不產 research brief。`, 75)
+    }
+    if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 2) {
+      deferIndustryMap({ podcastDir: root, episode: plan.episode, expectedDate: step.args[step.args.indexOf('--expected-date') + 1], reason: 'freeze-exit-2' })
+      console.log(`IMAP_RANKING_DEFERRED ${plan.episode} 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。`)
+      continue
+    }
+    if (child.error) fail(`${step.tool} 無法執行：${child.error.message}`)
+    if (child.status !== 0) {
+      fail(`${step.tool} 失敗（exit ${String(child.status)}）`, child.status ?? 1)
     }
   }
+  return plan
 }
 
 function parseCli(argv) {

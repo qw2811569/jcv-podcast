@@ -47,7 +47,6 @@ import { fileURLToPath } from 'node:url'
 
 import { sha256 } from './lib/market-fetch.mjs'
 import { fetchViaOfficialRelay, supportsOfficialRelay, officialRelayEnabled } from './lib/official-vm-transport.mjs'
-import { isAtOrAfterTaipeiCutoff } from './lib/input-tolerance.mjs'
 
 const THIS_FILE = fileURLToPath(import.meta.url)
 const DEFAULT_PODCAST_ROOT = path.resolve(path.dirname(THIS_FILE), '..')
@@ -256,22 +255,16 @@ export function indexOpenApiRows(rows, dataset) {
   ensure(fields, `未知 dataset：${dataset}`)
   ensure(Array.isArray(rows), `${dataset} 回傳不是 array`)
   ensure(rows.length > 0, `${dataset} 回傳 0 列`)
-  const sample = rows.find((row) => row && typeof row === 'object' && !Array.isArray(row))
-  ensure(Boolean(sample), `${dataset} 沒有合法 object 列`)
+  const sample = rows[0]
   for (const [role, key] of Object.entries(fields)) {
     ensure(Object.hasOwn(sample, key), `${dataset} 缺欄名 ${key}（role=${role}）— 官方改欄名了，禁位置 fallback`)
   }
   const byCode = new Map()
-  let skippedRows = 0
   for (const row of rows) {
-    if (!row || typeof row !== 'object' || Array.isArray(row)) {
-      skippedRows += 1
-      continue
-    }
     const code = String(row[fields.code] ?? '').trim()
     if (code) byCode.set(code, row)
   }
-  return { fields, byCode, rowCount: rows.length, skippedRows }
+  return { fields, byCode, rowCount: rows.length }
 }
 
 export function normalizeMonthlyRevenueRow(row, { dataset, market }) {
@@ -381,10 +374,7 @@ export function parseMopsPeriodLabel(label) {
 }
 
 export function parseMopsIncomeStatement(html, { stockId }) {
-  ensure(typeof html === 'string', `${stockId} MOPS 回應不是字串`)
-  if (html.trim().length === 0) {
-    return { ok: false, reason: 'EMPTY_HTML_RESPONSE', columns: [], unit_declared: null, statement_scope: null, lines: {} }
-  }
+  ensure(typeof html === 'string' && html.length > 0, `${stockId} MOPS 回應是空的`)
   const visibleText = stripTags(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/giu, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/giu, ''))
   const scopeLabels = new Set([...visibleText.matchAll(/(合併|個別|個體)(?:綜合)?損益表/gu)].map((match) => match[1] === '合併' ? 'consolidated' : 'individual'))
   const statementScope = scopeLabels.size === 1 ? [...scopeLabels][0] : null
@@ -818,9 +808,6 @@ export function readCachedManifest(podcastRoot, manifestFile, fingerprint) {
     return null
   }
   if (cached?.request_fingerprint !== fingerprint) return null
-  if (Array.isArray(cached.candidates) && cached.candidates.some((c) => Array.isArray(c?.gaps) && c.gaps.some((g) => g?.reason === 'MOPS_HTTP_4XX'))) {
-    return null
-  }
   if (!Array.isArray(cached.source_receipts) || cached.source_receipts.length < 4) return null
   for (const key of ['monthly_revenue_twse', 'monthly_revenue_tpex', 'quarterly_income_twse', 'quarterly_income_tpex']) {
     if (!cached.source_receipts.some((receipt) => receipt.dataset === SOURCES[key].dataset)) return null
@@ -837,7 +824,6 @@ export async function collectCandidateFinancials({
   asOfDate,
   stockIds,
   fetchedAt,
-  now = null,
   fetchImpl,
   write = false,
   refresh = false,
@@ -890,31 +876,10 @@ export async function collectCandidateFinancials({
 
   const receipts = []
   const datasets = {}
-  const datasetGaps = []
-  const datasetKeys = ['monthly_revenue_twse', 'monthly_revenue_tpex', 'quarterly_income_twse', 'quarterly_income_tpex']
-  let firstDatasetError = null
-  for (const key of datasetKeys) {
+  for (const key of ['monthly_revenue_twse', 'monthly_revenue_tpex', 'quarterly_income_twse', 'quarterly_income_tpex']) {
     const source = SOURCES[key]
-    let fetched
-    try {
-      fetched = await fetchJson(resolvedFetch, source.url)
-    } catch (error) {
-      if (!firstDatasetError) firstDatasetError = error
-      datasets[key] = null
-      datasetGaps.push({
-        key,
-        dataset: source.dataset,
-        source_url: source.url,
-        reason: error.message,
-      })
-      warn('OPENAPI_DATASET_UNAVAILABLE', `${source.dataset} 抓取失敗，相關市場候選將標為缺口：${error.message}`, { dataset: source.dataset })
-      continue
-    }
-    const { json, bytes, transport } = fetched
+    const { json, bytes, transport } = await fetchJson(resolvedFetch, source.url)
     const indexed = indexOpenApiRows(json, source.dataset)
-    if (indexed.skippedRows > 0) {
-      warn('OPENAPI_NON_OBJECT_ROWS_SKIPPED', `${source.dataset} 跳過 ${indexed.skippedRows} 筆非 object 列`, { dataset: source.dataset, skipped_rows: indexed.skippedRows })
-    }
     datasets[key] = { source, indexed }
     const frozen = freezeRawUnder(podcastRoot, json, { write })
     receipts.push({
@@ -933,21 +898,16 @@ export async function collectCandidateFinancials({
       fetched_at: retrievedAt,
     })
   }
-  if (datasetKeys.every((key) => datasets[key] === null)) {
-    throw firstDatasetError ?? new CollectorError('ALL_OPENAPI_DATASETS_UNAVAILABLE')
-  }
 
   const plannedMops = ids.filter((stockId) => {
     for (const key of ['quarterly_income_twse', 'quarterly_income_tpex']) {
-      const row = datasets[key]?.indexed.byCode.get(stockId)
+      const row = datasets[key].indexed.byCode.get(stockId)
       if (!row) continue
       const quarter = normalizeQuarterlyIncomeRow(row, { dataset: datasets[key].source.dataset, market: datasets[key].source.market })
       return Boolean(quarter.roc_year && quarter.season)
     }
     return false
   }).length
-  const effectiveNow = now ? new Date(now) : retrievedInstant
-  const mopsCutoffPassed = isAtOrAfterTaipeiCutoff(effectiveNow, asOfDate, 17, 30)
   const transportSummary = {
     planned: plannedMops, count: 0, stock_ids: [], threshold: Math.max(3, Math.ceil(plannedMops * 0.2)),
     transport_success_count: 0, transport_success_ratio: null,
@@ -960,17 +920,14 @@ export async function collectCandidateFinancials({
     let market = null
     let monthly = null
     for (const key of ['monthly_revenue_twse', 'monthly_revenue_tpex']) {
-      const ds = datasets[key]
-      if (!ds) continue
-      const row = ds.indexed.byCode.get(stockId)
+      const row = datasets[key].indexed.byCode.get(stockId)
       if (!row) continue
-      market = ds.source.market
-      monthly = normalizeMonthlyRevenueRow(row, { dataset: ds.source.dataset, market })
+      market = datasets[key].source.market
+      monthly = normalizeMonthlyRevenueRow(row, { dataset: datasets[key].source.dataset, market })
       break
     }
     if (!monthly) {
-      const monthlyFailed = ['monthly_revenue_twse', 'monthly_revenue_tpex'].some((key) => datasets[key] === null)
-      gaps.push({ field: 'monthly_revenue', reason: monthlyFailed ? 'OPENAPI_DATASET_UNAVAILABLE' : 'NOT_IN_EITHER_MARKET_DATASET' })
+      gaps.push({ field: 'monthly_revenue', reason: 'NOT_IN_EITHER_MARKET_DATASET' })
       warn('CANDIDATE_MISSING_MONTHLY', `${stockId} 在 TWSE 與 TPEx 月營收兩份資料集都查無此列`, { stock_id: stockId })
     } else {
       for (const key of ['revenue', 'revenue_prior_year_same_month', 'revenue_yoy_pct_computed']) {
@@ -982,21 +939,18 @@ export async function collectCandidateFinancials({
 
     let quarterly = null
     for (const key of ['quarterly_income_twse', 'quarterly_income_tpex']) {
-      const ds = datasets[key]
-      if (!ds) continue
-      const row = ds.indexed.byCode.get(stockId)
+      const row = datasets[key].indexed.byCode.get(stockId)
       if (!row) continue
-      const rowMarket = ds.source.market
+      const rowMarket = datasets[key].source.market
       if (market && market !== rowMarket) {
         warn('MARKET_MISMATCH', `${stockId} 月營收在 ${market} 但季報在 ${rowMarket}`, { stock_id: stockId })
       }
       market = market ?? rowMarket
-      quarterly = normalizeQuarterlyIncomeRow(row, { dataset: ds.source.dataset, market: rowMarket })
+      quarterly = normalizeQuarterlyIncomeRow(row, { dataset: datasets[key].source.dataset, market: rowMarket })
       break
     }
     if (!quarterly) {
-      const quarterlyFailed = ['quarterly_income_twse', 'quarterly_income_tpex'].some((key) => datasets[key] === null)
-      gaps.push({ field: 'quarterly_income_cumulative', reason: quarterlyFailed ? 'OPENAPI_DATASET_UNAVAILABLE' : 'NOT_IN_EITHER_MARKET_DATASET' })
+      gaps.push({ field: 'quarterly_income_cumulative', reason: 'NOT_IN_EITHER_MARKET_DATASET' })
       warn('CANDIDATE_MISSING_QUARTER', `${stockId} 在兩市當期季報資料集都查無此列（可能未申報或非本期）`, { stock_id: stockId })
     }
 
@@ -1115,49 +1069,24 @@ export async function collectCandidateFinancials({
         }
       }
       } catch (error) {
-        const isHttp4xx = error.retriable !== true && Number.isInteger(error.status) && error.status >= 400 && error.status < 500
-        if (error.retriable !== true && !isHttp4xx) {
-          throw error
+        if (error.retriable !== true) throw error
+        const gap = {
+          field: 'mops_income_statement', reason: 'MOPS_TRANSPORT_EXHAUSTED',
+          status: error.status ?? null, attempts: error.attempt ?? null, location: error.location ?? null,
+          source_url: SOURCES.mops_income_statement.url, last_error: error.message,
         }
-        const gap = isHttp4xx
-          ? {
-              field: 'mops_income_statement',
-              reason: 'MOPS_HTTP_4XX',
-              status: error.status,
-              attempts: error.attempt ?? null,
-              source_url: SOURCES.mops_income_statement.url,
-              last_error: error.message,
-            }
-          : {
-              field: 'mops_income_statement',
-              reason: 'MOPS_TRANSPORT_EXHAUSTED',
-              status: error.status ?? null,
-              attempts: error.attempt ?? null,
-              location: error.location ?? null,
-              source_url: SOURCES.mops_income_statement.url,
-              last_error: error.message,
-            }
         gaps.push(gap)
-        warn(
-          isHttp4xx ? 'MOPS_HTTP_4XX' : 'MOPS_TRANSPORT_EXHAUSTED',
-          isHttp4xx
-            ? `${stockId} MOPS 回應 HTTP ${error.status}；單檔標為缺口，繼續其餘候選`
-            : `${stockId} MOPS暫時傳輸失敗重試耗盡；單季財務未知，不得用累計或其他公司補值`,
-          { stock_id: stockId, ...gap },
-        )
+        warn('MOPS_TRANSPORT_EXHAUSTED', `${stockId} MOPS暫時傳輸失敗重試耗盡；單季財務未知，不得用累計或其他公司補值`, { stock_id: stockId, ...gap })
         transportSummary.count++
         transportSummary.stock_ids.push(stockId)
         if (transportSummary.count >= transportSummary.threshold) {
-          if (allowSystemicGap || mopsCutoffPassed) {
+          if (allowSystemicGap) {
             systemicMopsUnavailable = true
-            warn(
-              allowSystemicGap ? 'MOPS_SYSTEMIC_UNAVAILABLE' : 'MOPS_SYSTEMIC_UNAVAILABLE_AFTER_CUTOFF',
-              `MOPS 單季損益 ${transportSummary.count}/${plannedMops} 檔傳輸耗盡或 HTTP 4xx；後續候選明列缺口，禁止引用單季口徑`,
-            )
+            warn('MOPS_SYSTEMIC_UNAVAILABLE', `MOPS 單季損益 ${transportSummary.count}/${plannedMops} 檔傳輸耗盡；後續候選明列缺口，禁止引用單季口徑`)
           } else {
-            const systemic = new CollectorError(`MOPS_SYSTEMIC_UNAVAILABLE exhausted=${transportSummary.count} planned=${plannedMops} threshold=${transportSummary.threshold} stock_ids=${transportSummary.stock_ids.join(',')}`)
-            systemic.mops_transport_summary = { ...transportSummary }
-            throw systemic
+          const systemic = new CollectorError(`MOPS_SYSTEMIC_UNAVAILABLE exhausted=${transportSummary.count} planned=${plannedMops} threshold=${transportSummary.threshold} stock_ids=${transportSummary.stock_ids.join(',')}`)
+          systemic.mops_transport_summary = { ...transportSummary }
+          throw systemic
           }
         }
       }
@@ -1235,7 +1164,6 @@ export async function collectCandidateFinancials({
       : null,
     candidates,
     mops_transport_summary: transportSummary,
-    ...(datasetGaps.length ? { dataset_gaps: datasetGaps } : {}),
     source_receipts: receipts,
     warnings,
     cache: { hit: false },

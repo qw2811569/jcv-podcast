@@ -1406,25 +1406,8 @@ test('W2 negative：daily as_of 必須等於 air_date，首行不得 agent 操�
 
   writeText(daily, "I'll start by confirming the date and reading the required project docs.\n# narration")
   child = run(fixture)
-  assert.equal(child.status, 0, `${child.stdout}${child.stderr}`)
-  const brief = readBrief(fixture, 'research')
-  assert.equal(brief.input_dispositions.daily_analysis.state, 'absent')
-  assert.equal(brief.input_dispositions.daily_analysis.reason, 'not_present_at_prepare')
-  assert.ok(brief.guardrails.source_policy.some((rule) => rule.includes('daily_analysis') && rule.includes('agent_narration_header')))
-  const checked = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep51', phase: 'research' })
-  assert.equal(checked.ok, true, checked.errors.join('\n'))
-
-  for (const { body, expectedReason } of [
-    { body: '', expectedReason: 'empty_file' },
-    { body: '# missing as_of header\n', expectedReason: 'missing_as_of_header' },
-  ]) {
-    fs.writeFileSync(daily, body)
-    const builtInvalid = run(fixture)
-    assert.equal(builtInvalid.status, 0, `${expectedReason}: ${builtInvalid.stdout}${builtInvalid.stderr}`)
-    const invalidBrief = readBrief(fixture, 'research')
-    assert.equal(invalidBrief.input_dispositions.daily_analysis.state, 'absent')
-    assert.ok(invalidBrief.guardrails.source_policy.some((rule) => rule.includes(expectedReason)))
-  }
+  assert.equal(child.status, 1)
+  assert.match(child.stderr, /daily_analysis 首行不得是 agent 操作自述/u)
 })
 
 test('daily_analysis 由 air_date 自動定位；缺檔是 explicit optional absent，不阻擋 research', (t) => {
@@ -4762,11 +4745,16 @@ test('負向：畸形與含暫時性下載失敗的 gap-only research-documents.
     assert.equal(checkCoworkBrief({ podcastDir: okFixture.root, episodeArg: 'ep52', phase: 'research' }).ok, true)
   }
   const malformedCases = [
-    { label: '空 gaps', manifest: { ...baseManifest, gaps: [] }, error: /research_documents 必須是本集當期、非空候選與原始來源/u },
-    { label: 'complete=true', manifest: { ...baseManifest, complete: true }, error: /research_documents 必須是本集當期、非空候選與原始來源/u },
-    { label: '空白 reason', manifest: { ...baseManifest, gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.PPTX', reason: '   ' }] }, error: /research_documents 必須是本集當期、非空候選與原始來源/u },
+    { label: '空 gaps', manifest: { ...baseManifest, gaps: [] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: 'complete=true', manifest: { ...baseManifest, complete: true }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: '空白 reason', manifest: { ...baseManifest, gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.PPTX', reason: '   ' }] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
     { label: '未來 retrieved_at', manifest: { ...baseManifest, retrieved_at: '2099-01-01T00:00:00Z' }, error: /research_documents\.retrieved_at 不得在未來/u },
     { label: 'retro_collected 不符', manifest: { ...baseManifest, retro_collected: true }, error: /research_documents\.retro_collected 與實際取得日不符/u },
+    { label: '全部 PDF_HTTP_500 暫時性下載失敗', manifest: { ...baseManifest, gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_500' }] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: 'PPTX 混暫時性下載失敗', manifest: { ...baseManifest, gaps: [
+      { stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT PPTX；尚未下載或解析原簡報' },
+      { stock_id: '2330', mops_filename: '233020260903M001.pdf', reason: 'PDF_HTTP_500' },
+    ] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
   ]
   for (const { label, manifest, error } of malformedCases) {
     const fixture = makeFriFixture(t)
@@ -4774,54 +4762,6 @@ test('負向：畸形與含暫時性下載失敗的 gap-only research-documents.
     const built = run(fixture)
     assert.notEqual(built.status, 0, `應拒絕 ${label}`)
     assert.match(built.stderr, error, `錯誤訊息應符合預期（${label}）`)
-  }
-
-  const preCutoff = new Date('2026-09-04T17:00:00+08:00')
-  const atCutoff = new Date('2026-09-04T17:30:00+08:00')
-  const nextDay = new Date('2026-09-05T09:00:00+08:00')
-  const tooLargeFixture = makeFriFixture(t)
-  writeJson(path.join(tooLargeFixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), {
-    ...baseManifest,
-    gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_TOO_LARGE 303720260903M001.pdf' }],
-  })
-  const tooLargeBrief = buildCoworkBrief({ podcastDir: tooLargeFixture.root, episodeArg: 'ep52', phase: 'research', now: preCutoff })
-  assert.ok(tooLargeBrief.guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY))
-
-  const transientCases = [
-    {
-      label: '全部 PDF_HTTP_500 暫時性下載失敗',
-      gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_500' }],
-    },
-    {
-      label: 'PDF_MAGIC_INVALID 非 PDF 回應於截點前仍屬可重試',
-      gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_MAGIC_INVALID (magic=zip)' }],
-    },
-    {
-      label: 'PPTX 混暫時性下載失敗',
-      gaps: [
-        { stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT PPTX；尚未下載或解析原簡報' },
-        { stock_id: '2330', mops_filename: '233020260903M001.pdf', reason: 'PDF_HTTP_500' },
-      ],
-    },
-  ]
-  for (const { label, gaps } of transientCases) {
-    const fixture = makeFriFixture(t)
-    writeJson(path.join(fixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), {
-      ...baseManifest,
-      gaps,
-    })
-    assert.throws(
-      () => buildCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research', now: preCutoff }),
-      /research_documents 必須是本集當期、非空候選與原始來源/u,
-      `17:30 前應拒絕 ${label}`,
-    )
-    const brief = buildCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research', now: atCutoff })
-    writeCoworkBrief({ podcastDir: fixture.root, brief })
-    assert.ok(brief.guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY))
-    const checked = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research', now: atCutoff })
-    assert.equal(checked.ok, true, `${label}: ${checked.errors.join('\n')}`)
-    const checkedNextDay = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research', now: nextDay })
-    assert.equal(checkedNextDay.ok, true, `${label} next-day: ${checkedNextDay.errors.join('\n')}`)
   }
 })
 

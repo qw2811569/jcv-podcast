@@ -47,7 +47,7 @@ const requiredFast = [
   'python3 podcast/tools/drive-cycle.test.py',
   'python3 podcast/tools/drive-batch-receipt.test.py',
   'python3 podcast/tools/install-drive-feed.test.py',
-  'node --test podcast/tools/jp37-path1-input-tolerance.test.mjs podcast/tools/jp37-path2-input-tolerance.test.mjs podcast/tools/jp37-path3-delivery.test.mjs podcast/tools/jp37-input-tolerance-e2e.test.mjs',
+  'node --test podcast/tools/jp37-path1-input-tolerance.test.mjs podcast/tools/jp37-path3-delivery.test.mjs podcast/tools/jp37-input-tolerance-e2e.test.mjs',
   'node --test --test-name-pattern="gap-only research-documents|daily as_of" podcast/tools/build-cowork-brief.test.mjs',
   'python3 podcast/tools/jp37-path1-sync-registry.test.py',
   'python3 podcast/tools/jp37-path3-input-tolerance.test.py',

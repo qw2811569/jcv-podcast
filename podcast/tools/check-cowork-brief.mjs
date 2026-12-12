@@ -212,7 +212,6 @@ export function checkCoworkBrief({
   episodeArg,
   phase,
   dailyAnalysis = null,
-  now = new Date(),
   // 重算 expected 時要走跟 builder 同一個 selection validation 驗證器；
   // 預設 null＝用 tools/selection-validation.mjs 的匯出。
   verifySelectionValidation = null,
@@ -262,7 +261,6 @@ export function checkCoworkBrief({
       trackingUniverseAuthority: 'bound',
       // JP-32：research brief 產出時持倉待寫稿端向本人確認；之後補上的 holdings-source.md 不倒綁回 research。
       holdingsBinding: researchHoldingsBinding(actualRecord.value, phase),
-      now,
     })
   } catch (error) {
     errors.push(error.message)

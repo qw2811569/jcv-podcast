@@ -96,14 +96,9 @@ export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTai
     return { value: JSON.parse(bytes), source }
   }
   const addRecord = (source, values) => {
-    if (!values || typeof values !== 'object') return
     const sourceDate = dateOf(values.as_of)
     if (!sourceDate || sourceDate > asOf) {
       gaps.push(`排除日期缺失或晚於截點的研究：${values.id}`)
-      return
-    }
-    if (!String(values.id ?? '').startsWith('lesson:') && records.some(item => item.id === values.id)) {
-      gaps.push(`跳過重複研究紀錄：${values.id}`)
       return
     }
     records.push({
@@ -117,25 +112,14 @@ export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTai
   }
   attempt('產業研究入口', () => {
   const { value: overview } = addSource('產業地圖/data/overview.json')
-  for (const filename of Array.isArray(overview?.chain_files) ? overview.chain_files : []) {
-    if (typeof filename !== 'string' || !filename.trim()) {
-      gaps.push('產業鏈 項目無效已跳過：缺少檔名')
-      continue
-    }
+  for (const filename of overview.chain_files) {
     attempt(`產業鏈 ${filename}`, () => {
     const { value: chain, source } = addSource(`產業地圖/data/chains/${filename}`)
-    if (!chain || typeof chain !== 'object') throw new Error('SHARED_RESEARCH_INVALID_CHAIN')
-    const members = (Array.isArray(chain.competition?.members) ? chain.competition.members : [])
-      .filter(member => member && typeof member === 'object')
-    const codes = members.map(member => member.ticker).filter(code => typeof code === 'string' && /^\d{4}$/u.test(code))
-    const chainSources = (Array.isArray(chain.sources) ? chain.sources : []).filter(item => item && typeof item === 'object')
-    const citations = ids => strings(ids).map(id => chainSources.find(item => item.id === id))
+    const members = chain.competition?.members || []
+    const codes = members.map(member => member.ticker).filter(code => /^\d{4}$/u.test(code))
+    const citations = ids => strings(ids).map(id => (chain.sources || []).find(item => item.id === id))
       .filter(Boolean).map(item => `${item.organization}：${item.url}`).join('；')
-    for (const claim of Array.isArray(chain.current_claims) ? chain.current_claims : []) {
-      if (!claim || typeof claim !== 'object' || !text(claim.id) || !text(claim.text)) {
-        gaps.push(`產業鏈 ${filename} 跳過無效 claim`)
-        continue
-      }
+    for (const claim of chain.current_claims || []) {
       addRecord(source, {
         id: `chain:${chain.id}:${claim.id}`, kind: 'industry_research', as_of: claim.as_of || chain.as_of,
         stock_codes: codes, chain_ids: [chain.id], status: `source-${claim.status || chain.status}`,
@@ -145,10 +129,6 @@ export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTai
       })
     }
     for (const member of members) {
-      if (!text(member.ticker) || !text(member.name)) {
-        gaps.push(`產業鏈 ${filename} 跳過無效 member`)
-        continue
-      }
       addRecord(source, {
         id: `company:${chain.id}:${member.ticker}`, kind: 'company_research', as_of: chain.as_of,
         stock_codes: [member.ticker], chain_ids: [chain.id], status: 'sourced-research-not-ranking',
@@ -165,21 +145,15 @@ export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTai
 
   attempt('延伸族群公司研究', () => {
     const { value, source } = addSource('產業地圖/data/valuation.json')
-    for (const company of Array.isArray(value?.companies) ? value.companies : []) {
-      if (!company || typeof company !== 'object' || !text(company.ticker) || !text(company.name)) {
-        gaps.push('延伸族群公司研究 跳過無效 company 項目')
-        continue
-      }
+    for (const company of value.companies || []) {
       const research = company.research
-      if (!research || typeof research !== 'object' || !Array.isArray(research.sources) || !research.sources.length) continue
-      const validSources = research.sources.filter(s => s && typeof s === 'object' && text(s.label) && text(s.url))
-      if (!validSources.length) continue
+      if (!research || !Array.isArray(research.sources) || !research.sources.length) continue
       addRecord(source, {
         id: `company:extension:${company.ticker}`, kind: 'company_research', as_of: research.as_of,
         stock_codes: [company.ticker], title: `${company.name} ${company.ticker}｜${research.role}`,
         status: 'sourced-extension-research-not-current-valuation',
         text: [`原研究：${research.fact}`, `競爭力判讀：${research.strength}`, `邊界：${research.limit}`,
-          `失效條件：${research.invalidation}`, `來源：${validSources.map(s => `${s.label}：${s.url}`).join('；')}`,
+          `失效條件：${research.invalidation}`, `來源：${research.sources.map(s => `${s.label}：${s.url}`).join('；')}`,
           '此筆只承接具日期的公司研究；價格、本益比與估值位置仍須按本次資料更新。'].join('\n'),
         next_check: text(research.next_receipt),
       })
@@ -191,15 +165,7 @@ export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTai
     const bytes = readContained(workspaceRoot, relative)
     const source = { id: `workspace/${relative}`, path: `workspace/${relative}`, sha256: hash(bytes), bytes: bytes.length }
     sources.push(source)
-    const parsedProfiles = JSON.parse(bytes)
-    if (!parsedProfiles || typeof parsedProfiles !== 'object' || Array.isArray(parsedProfiles)) {
-      throw new Error('SHARED_RESEARCH_INVALID_COMPANY_PROFILES')
-    }
-    for (const [code, profile] of Object.entries(parsedProfiles)) {
-      if (!profile || typeof profile !== 'object') {
-        gaps.push(`公司基本資料 跳過無效列：${code}`)
-        continue
-      }
+    for (const [code, profile] of Object.entries(JSON.parse(bytes))) {
       if (!/^\d{4}$/u.test(code) || !validDate(profile.verified_on) || !text(profile.description)
         || !Array.isArray(profile.sources) || !profile.sources.length
         || profile.sources.some(url => typeof url !== 'string' || !url.startsWith('https://'))) continue
@@ -218,21 +184,8 @@ export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTai
   const ledgerBytes = readContained(podcastDir, ledgerPath)
   const ledgerSource = { id: ledgerPath, path: ledgerPath, sha256: hash(ledgerBytes), bytes: ledgerBytes.length }
   sources.push(ledgerSource)
-  const nonEmptyLines = ledgerBytes.toString('utf8').split(/\r?\n/u).filter(raw => raw.trim())
-  let parsedLines = 0
-  for (const [lineIdx, line] of nonEmptyLines.entries()) {
-    let item
-    try {
-      item = JSON.parse(line)
-    } catch {
-      gaps.push(`已審研究教訓 跳過損毀 JSONL 第 ${lineIdx + 1} 行`)
-      continue
-    }
-    if (!item || typeof item !== 'object' || !text(item.call_id)) {
-      gaps.push(`已審研究教訓 跳過無效項目第 ${lineIdx + 1} 行`)
-      continue
-    }
-    parsedLines += 1
+  for (const line of ledgerBytes.toString('utf8').split(/\r?\n/u).filter(line => line.trim())) {
+    const item = JSON.parse(line)
     // Exclude editorial/operations and any private trade description. Generic
     // investment error classifications and the reviewed methodology lane remain.
     if (!/^P[124]$/u.test(item.primary_type || '') && item.group !== 'Cowork研究方法') continue
@@ -245,28 +198,16 @@ export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTai
       next_check: '核對原檢討及當期原料，寫採用或反駁理由；不自動調參。',
     })
   }
-  if (nonEmptyLines.length > 0 && parsedLines === 0) {
-    throw new Error('SHARED_RESEARCH_CORRUPT_LEDGER')
-  }
   })
 
   attempt('歷史選股驗證', () => {
   // The newest report already retains all historical wins/misses/ties/abstains;
   // importing every report would repeatedly count the same original calls.
-  const candidateFiles = fs.readdirSync(podcastDir).filter(name => /^ep[1-9]\d*$/u.test(name))
+  const reports = fs.readdirSync(podcastDir).filter(name => /^ep[1-9]\d*$/u.test(name))
     .map(name => `${name}/selection-validation-report.json`).filter(relative => fs.existsSync(path.join(podcastDir, relative)))
-  const reports = []
-  for (const relative of candidateFiles) {
-    try {
-      const value = JSON.parse(readContained(podcastDir, relative))
-      if (value && typeof value === 'object' && dateOf(value.market_outcomes_through) && dateOf(value.market_outcomes_through) <= asOf) {
-        reports.push({ relative, value })
-      }
-    } catch {
-      gaps.push(`歷史選股驗證 跳過損毀報告：${relative}`)
-    }
-  }
-  reports.sort((a, b) => b.value.market_outcomes_through.localeCompare(a.value.market_outcomes_through) || b.relative.localeCompare(a.relative))
+    .map(relative => ({ relative, value: JSON.parse(readContained(podcastDir, relative)) }))
+    .filter(({ value }) => dateOf(value.market_outcomes_through) && dateOf(value.market_outcomes_through) <= asOf)
+    .sort((a, b) => b.value.market_outcomes_through.localeCompare(a.value.market_outcomes_through) || b.relative.localeCompare(a.relative))
   if (reports.length) {
     const { value: report, source } = addSource(reports[0].relative)
     if (report.schema_version !== 'selection-validation-report/v1') throw new Error('SHARED_RESEARCH_UNSUPPORTED_SELECTION_REPORT')
@@ -279,12 +220,8 @@ export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTai
       title: '選股驗證的用途與限制', text: [JSON.stringify(report.method), ...(report.limitations || [])].join('\n'),
       next_check: text(report.decision?.next_action),
     })
-    for (const call of Array.isArray(report.calls) ? report.calls : []) {
-      if (!call || typeof call !== 'object' || !text(call.call_id) || !text(call.code)) {
-        gaps.push('歷史選股驗證 跳過無效 call 項目')
-        continue
-      }
-      const week = (Array.isArray(report.weeks) ? report.weeks : []).find(item => item && item.source_episode === call.source_episode)
+    for (const call of report.calls || []) {
+      const week = report.weeks?.find(item => item.source_episode === call.source_episode)
       addRecord(source, {
         id: `outcome:${call.call_id}`, kind: 'selection_outcome', as_of: sourceDate, stock_codes: [call.code],
         status: call.comparable === true ? 'historical-comparable' : 'historical-excluded',
