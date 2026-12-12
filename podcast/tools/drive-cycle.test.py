@@ -1705,6 +1705,58 @@ class PrepareResumeTest(unittest.TestCase):
             verifier.assert_called_once_with(ready, delivered)
 
 
+    # JP-40: only the resume snapshot's limit moves (400 -> 480 MiB) and only it stops with
+    # SOURCE_CAPACITY_EXCEEDED and the MiB; every other resume evidence keeps pinned_bytes().
+    def test_resume_snapshot_limit_is_480_mib_and_other_evidence_keeps_its_4_mib_pin(self):
+        import inspect
+        self.assertEqual(m.RESUME_SNAPSHOT_LIMIT, 480 * 1024 * 1024)
+        self.assertEqual(inspect.signature(m.pinned_bytes).parameters['limit'].default, 4 * 1024 * 1024)
+        source = inspect.getsource(m)
+        self.assertEqual(source.count('pinned_snapshot(request['), 2)
+        self.assertNotIn('400 * 1024 * 1024', source)
+
+    def test_resume_snapshot_minus_one_equal_pass_plus_one_stops_with_mib(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'snapshot.json'
+            # Sparse file at the real limit + 1: refused before any hashing, with the actual MiB.
+            with path.open('wb') as output: output.truncate(m.RESUME_SNAPSHOT_LIMIT + 1)
+            with self.assertRaisesRegex(ValueError, r'^SOURCE_CAPACITY_EXCEEDED: resume snapshot \(480\.1/480\.0 MiB\)$'):
+                m.pinned_snapshot({'path': str(path), 'sha256': '0' * 64})
+            raw = b's' * 4096; path.write_bytes(raw)
+            binding = {'path': str(path), 'sha256': hashlib.sha256(raw).hexdigest()}
+            for limit in (len(raw) + 1, len(raw)):
+                with patch.object(m, 'RESUME_SNAPSHOT_LIMIT', limit):
+                    self.assertEqual(m.pinned_snapshot(binding), raw)
+            with patch.object(m, 'RESUME_SNAPSHOT_LIMIT', len(raw) - 1), \
+                    self.assertRaisesRegex(ValueError, r'^SOURCE_CAPACITY_EXCEEDED: resume snapshot \(0\.1/0\.0 MiB\)$'):
+                m.pinned_snapshot(binding)
+            # Within the limit a SHA mismatch or an unsafe path keeps its original code.
+            with self.assertRaisesRegex(ValueError, '^RESUME_EVIDENCE_PIN_MISMATCH$'):
+                m.pinned_snapshot({**binding, 'sha256': '0' * 64})
+            (Path(tmp) / 'link.json').symlink_to(path)
+            with self.assertRaisesRegex(ValueError, '^RESUME_EVIDENCE_PATH_UNSAFE$'):
+                m.pinned_snapshot({**binding, 'path': str(Path(tmp) / 'link.json')})
+
+    def test_resume_rejections_snapshot_capacity_named_other_evidence_unchanged(self):
+        for case in ('snapshot_over', 'checker_over', 'witness_over', 'snapshot_sha'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); state, _, request = self.fixture(root)
+                limit = m.RESUME_SNAPSHOT_LIMIT
+                if case == 'snapshot_over': limit = Path(request['snapshot']['path']).stat().st_size - 1
+                if case == 'checker_over': self.update_binding(request, 'checker', lambda c: c.update(pad='x' * (4 * 1024 * 1024)))
+                if case == 'witness_over': self.update_binding(request, 'stop_witness', lambda w: w.update(pad='x' * (4 * 1024 * 1024)))
+                if case == 'snapshot_sha': request['snapshot']['sha256'] = '0' * 64
+                before = (state / (self.key + '.json')).read_bytes()
+                with patch.object(m, 'RESUME_SNAPSHOT_LIMIT', limit):
+                    result = self.resume(root, request, self.fail)
+                self.assertEqual(result['mode'], 'PREPARE_RESUME_REJECTED', result)
+                if case == 'snapshot_over':
+                    self.assertRegex(result['reason'], r'^SOURCE_CAPACITY_EXCEEDED: resume snapshot \([0-9]+\.[0-9]/[0-9]+\.[0-9] MiB\)$')
+                else:
+                    self.assertEqual(result['reason'], 'RESUME_EVIDENCE_PIN_MISMATCH')
+                self.assertEqual((state / (self.key + '.json')).read_bytes(), before)
+
+
 class MacStateIsolation(unittest.TestCase):
     def test_state_and_run_roots_inside_a_formal_clone_stop_before_any_write(self):
         with tempfile.TemporaryDirectory() as tmp:

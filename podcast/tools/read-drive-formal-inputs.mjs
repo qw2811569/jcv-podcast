@@ -13,9 +13,10 @@ export const CHUNK_BYTES = 2 * 1024 * 1024
 export const BATCH_BYTES = 12 * 1024 * 1024
 export const COLLECTION_TIMEOUT_MS = 900000
 const MAX_FILE = 32 * 1024 * 1024
-const MAX_TOTAL = 224 * 1024 * 1024
+const MAX_TOTAL = 352 * 1024 * 1024  // the formal reader's research 256 + card 96 MiB
 const MAX_BRIDGE_DIAGNOSTIC = 64 * 1024
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+const mib = value => (Math.ceil(value * 10 / 1048576) / 10).toFixed(1)  // rounded up: over never reads as equal
 function validPath(value) {
   return typeof value === 'string' && !/[\\\u0000-\u001f]/u.test(value) && !value.startsWith('/')
     && value.split('/').every(part => part && !part.startsWith('.'))
@@ -28,7 +29,12 @@ export function chunkPlan(files) {
     if (!validPath(row.path) || seen.has(row.path) || !Number.isSafeInteger(row.bytes) || row.bytes < 0
       || row.bytes > MAX_FILE || !/^[a-f0-9]{64}$/u.test(row.sha256)) throw Error('SOURCE_PLAN_INVALID: ' + row.path)
     seen.add(row.path); total += row.bytes
-    if (total > MAX_TOTAL) throw Error('SOURCE_PLAN_TOTAL_LIMIT: ' + row.path)
+    if (total > MAX_TOTAL) {
+      // Same stop as the formal reader's: the code and the actual MiB; a path too long for the
+      // bounded local diagnostic (400 characters) is dropped so the MiB always survives.
+      const usage = `${mib(total)}/${mib(MAX_TOTAL)} MiB`
+      throw Error('SOURCE_CAPACITY_EXCEEDED: ' + (row.path.length + usage.length + 3 <= 400 ? `${row.path} (${usage})` : `(${usage})`))
+    }
     for (let offset = 0; offset < row.bytes || offset === 0; offset += CHUNK_BYTES) {
       chunks.push({ path: row.path, bytes: row.bytes, sha256: row.sha256, offset, length: Math.min(CHUNK_BYTES, row.bytes - offset) })
     }
@@ -43,6 +49,13 @@ export function chunkPlan(files) {
   }
   if (batch.length) batches.push(batch)
   return batches
+}
+// A capacity stop keeps its usage: when redaction would change the path part (or push it past the
+// bounded diagnostic), only the usage in parentheses is kept, so the MiB always reaches the STOP.
+function keepCapacityUsage(reason) {
+  if (typeof reason !== 'string' || !reason.startsWith('SOURCE_CAPACITY_EXCEEDED: ') || redactBridgeDiagnostic(reason) === reason) return reason
+  const usage = /\(((?:files [0-9]+\/[0-9]+; )?[0-9]+\.[0-9]\/[0-9]+\.[0-9] MiB(?: per file)?)\)$/u.exec(reason)?.[1]
+  return usage ? `SOURCE_CAPACITY_EXCEEDED: (${usage})` : 'SOURCE_CAPACITY_EXCEEDED'
 }
 export function assembleBatch(expected, result, buffers, identity) {
   if (JSON.stringify(result.identity) !== JSON.stringify(identity) || result.writes !== 0 || result.models !== 0
@@ -92,16 +105,25 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
     if (result.status === 0) {
       try { envelope = JSON.parse(result.stdout) } catch {}
     }
+    // The 352 MiB transport backstop rejects a bound plan as this stage's closed result, so the
+    // stop keeps SOURCE_CAPACITY_EXCEEDED and the MiB through the existing local witness.
+    const overCapacity = label === 'plan' && envelope?.data && !envelope.error && planBound(envelope.data)
+      ? capacityStop(envelope.data.files) : null
+    // The bound episode, as the reader's own 256 MiB capacity stop carries: the same stop path, so a
+    // Friday second feed keeps the reason and the MiB instead of SECOND_FEED_EPISODE_CHANGED.
+    if (overCapacity) envelope = { error: { reason: overCapacity, episode: envelope.data.episode, temporary: false } }
     const closed = Boolean(envelope?.data || envelope?.error)
     const receipt = { source_route: MAC_LOCAL_SOURCE, closedObserved: closed,
       exitCode: closed ? (envelope.error ? 1 : 0) : (Number.isInteger(result.status) && result.status !== 0 ? result.status : null),
-      sourceSha256: sha(source), models: 0, external_mutations: 0 }
+      sourceSha256: sha(source), models: 0, external_mutations: 0,
+      ...(overCapacity ? { rejected_by: 'collector_transport_capacity' } : {}) }
     fs.writeFileSync(output + '-transport.json', JSON.stringify(receipt) + '\n', { flag: 'wx', mode: 0o600 })
     receipts.push(receipt)
     if (!closed || envelope.error) {
       const failure = envelope?.error ?? {}
-      const reason = typeof failure.reason === 'string' && /^[A-Z][A-Z0-9_]{3,95}(?:: [^\r\n]{1,400})?$/u.test(failure.reason)
-        ? redactBridgeDiagnostic(failure.reason) : (result.error?.code === 'ETIMEDOUT' ? 'LOCAL_SOURCE_PROCESS_TIMEOUT' : 'LOCAL_SOURCE_PROCESS_FAILED')
+      const stated = keepCapacityUsage(failure.reason)
+      const reason = typeof stated === 'string' && /^[A-Z][A-Z0-9_]{3,95}(?:: [^\r\n]{1,400})?$/u.test(stated)
+        ? redactBridgeDiagnostic(stated) : (result.error?.code === 'ETIMEDOUT' ? 'LOCAL_SOURCE_PROCESS_TIMEOUT' : 'LOCAL_SOURCE_PROCESS_FAILED')
       const episode = boundEpisode ?? (/^ep[1-9][0-9]*$/u.test(failure.episode ?? '') ? failure.episode : null)
       const diagnostic = { ...receipt, stage: label, reason, episode,
         air_date: request.air_date, slot: request.slot,
@@ -158,12 +180,21 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
     if (fs.statSync(output + '.json').size > 18 * 1024 * 1024) throw Error('SOURCE_TRANSPORT_BYTES_LIMIT')
     return JSON.parse(fs.readFileSync(output + '.json'))
   }
+  function planBound(plan) {
+    return isFormalIdentity(plan.identity, true, { formalRoot }) && plan.writes === 0 && plan.models === 0
+      && /^ep[1-9][0-9]*$/u.test(plan.episode ?? '') && plan.active_episode === plan.episode
+      && (request.episode === 'auto' || plan.episode === request.episode)
+      && plan.registry_entry?.air_date === request.air_date && plan.registry_entry?.slot_type === request.slot
+      && plan.registry_entry?.status === 'in_production'
+  }
+  function capacityStop(files) {
+    try { chunkPlan(files) } catch (error) {
+      if (/^SOURCE_CAPACITY_EXCEEDED: /u.test(error.message)) return error.message
+    }
+    return null
+  }
   const plan = macLocal ? local('plan', request) : remote('plan', `print(json.dumps(transport_plan(add_ig_publication_bindings(collect(json.loads(${literal(request)})))),ensure_ascii=False))`)
-  if (macLocal && (!isFormalIdentity(plan.identity, true, { formalRoot }) || plan.writes !== 0 || plan.models !== 0
-      || !/^ep[1-9][0-9]*$/u.test(plan.episode ?? '') || plan.active_episode !== plan.episode
-      || (request.episode !== 'auto' && plan.episode !== request.episode)
-      || plan.registry_entry?.air_date !== request.air_date || plan.registry_entry?.slot_type !== request.slot
-      || plan.registry_entry?.status !== 'in_production')) throw Error('FORMAL_LOCAL_PLAN_BINDING_MISMATCH')
+  if (macLocal && !planBound(plan)) throw Error('FORMAL_LOCAL_PLAN_BINDING_MISMATCH')
   boundEpisode = plan.episode
   const batches = chunkPlan(plan.files)
   const anchors = ['episode-registry.json', `${plan.episode}/cowork/brief.research.json`].map(name => {

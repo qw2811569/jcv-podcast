@@ -19,12 +19,26 @@ MAC_LOCAL = 'mac-local/v1'
 METHOD_FILES = {'editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
                 'audience-and-tone.md', 'pre-write-transcript-review.md'}
 MAX_FILE = 32 * 1024 * 1024
-MAX_TOTAL = 128 * 1024 * 1024
+MAX_TOTAL = 256 * 1024 * 1024  # research originals per run (JP-40: EP78 carried 159 MiB)
 CHUNK_BYTES = 2 * 1024 * 1024
 BATCH_BYTES = 12 * 1024 * 1024
 MAX_FILES = 800
 MAX_CARD_FILE = 32 * 1024 * 1024
 MAX_CARD_TOTAL = 96 * 1024 * 1024
+
+
+def mib(value):
+    # Rounded up to 0.1 MiB, so a usage just over its limit never reads as equal to it.
+    return f'{-(-value * 10 // 1048576) / 10:.1f}'
+
+
+def capacity_detail(relative, usage):
+    # The stop reason names the path and the actual MiB; a path too long for the bounded
+    # local diagnostic (400 characters) is dropped so the MiB always survives.
+    detail = f'{relative} ({usage})'
+    return detail if len(detail) <= 400 else f'({usage})'
+
+
 CARD_SERIES = {'wed': ('每週對帳單', '本週族群榜'),
                'fri': ('每週台股大小事', '上週大小事開獎', '大小事後來呢', '下週族群風向')}
 CARD_FONTS = ('SOURCE.json', 'NotoSerifTC-VariableFont_wght.ttf', 'NotoSerifTC-OFL.txt',
@@ -337,10 +351,11 @@ def collect(request, *, mac_local=False, on_episode=None):
     identity, root = source_context(mac_local)
     files, gaps, card_gaps, visited = [], [], [], set()
     total = card_total = 0
+    over_capacity = {}
 
     card_only = set()
 
-    def add_raw(relative, card=False, expected=None, required=False):
+    def add_raw(relative, card=False, expected=None, required=False, capacity_stop=False):
         nonlocal total, card_total
         omissions = card_gaps if card else gaps
         if not isinstance(relative, str) or '\\' in relative or any(ord(c) < 32 for c in relative) \
@@ -352,7 +367,11 @@ def collect(request, *, mac_local=False, on_episode=None):
         if relative in visited:
             row = next((r for r in files if r['path'] == relative), None)
             if required and row is None:
+                if relative in over_capacity:
+                    raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + over_capacity[relative])
                 raise ValueError('SOURCE_REQUIRED_NOT_COLLECTED: ' + relative)
+            if capacity_stop and row is None and relative in over_capacity:
+                raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + over_capacity[relative])
             if row and expected and (row['sha256'] != expected.get('sha256') or
                                       ('bytes' in expected and row['bytes'] != expected['bytes'])):
                 raise ValueError('SOURCE_REFERENCE_BINDING_MISMATCH: ' + relative)
@@ -368,9 +387,15 @@ def collect(request, *, mac_local=False, on_episode=None):
             if required: raise ValueError('SOURCE_REQUIRED_MISSING: ' + relative)
             omissions.append(relative + ':missing'); return
         size = path.stat().st_size
-        if size > (MAX_CARD_FILE if card else MAX_FILE) or \
-                (card_total + size > MAX_CARD_TOTAL if card else total + size > MAX_TOTAL) or len(files) >= MAX_FILES:
-            if required: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + relative)
+        file_limit, total_limit = (MAX_CARD_FILE, MAX_CARD_TOTAL) if card else (MAX_FILE, MAX_TOTAL)
+        projected = (card_total if card else total) + size
+        if size > file_limit or projected > total_limit or len(files) >= MAX_FILES:
+            # Same stop as before; the reason now carries the actual MiB against the limit.
+            detail = capacity_detail(relative, f'{mib(size)}/{mib(file_limit)} MiB per file' if size > file_limit else
+                                     f'{mib(projected)}/{mib(total_limit)} MiB' if projected > total_limit else
+                                     f'files {len(files) + 1}/{MAX_FILES}; {mib(projected)}/{mib(total_limit)} MiB')
+            if required or capacity_stop: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + detail)
+            over_capacity[relative] = detail
             omissions.append(relative + ':capacity'); return
         # Bounded read even if a producer grows the file between stat and read.
         with open_original(root, path, mac_local) as source:
@@ -557,7 +582,10 @@ def collect(request, *, mac_local=False, on_episode=None):
             raise ValueError('PREVIOUS_FRIDAY_AMBIGUOUS')
         elif prior:
             prev = prior[0][0]
-            add(prev + '/published-calls.json')
+            # Previous Friday's published calls: a present original that passes the usual path,
+            # symlink and regular-file checks is never dropped for capacity and then read as {};
+            # it stops the run. Absent, linked or corrupt: unchanged from before.
+            add_raw(prev + '/published-calls.json', capacity_stop=True)
             found = next((r for r in files if r['path'] == prev + '/published-calls.json'), None)
             published = json.loads(base64.b64decode(found['base64'])) if found else {}
             names = ['event-forward-register.json']
@@ -785,8 +813,9 @@ def read_source_batch(request, *, mac_local=False):
         else: check(row)
     for row in anchors: check_anchor(row)
     unique = {row['path']: row for row in rows}
-    if sum(row['bytes'] for row in unique.values()) > MAX_TOTAL + MAX_CARD_TOTAL:
-        raise ValueError('SOURCE_BATCH_TOTAL_LIMIT')
+    batch_total = sum(row['bytes'] for row in unique.values())
+    if batch_total > MAX_TOTAL + MAX_CARD_TOTAL:
+        raise ValueError(f'SOURCE_CAPACITY_EXCEEDED: batch total ({mib(batch_total)}/{mib(MAX_TOTAL + MAX_CARD_TOTAL)} MiB)')
     for row in unique.values(): check(row)
     chunks = []
     if not verify:
