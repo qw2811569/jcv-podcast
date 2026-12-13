@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""Read-only local Podcast audit for Home Assistant (Python 3.9, no services)."""
+import argparse
+from datetime import date, datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+
+
+TAIPEI = timezone(timedelta(hours=8))
+DAY = timedelta(days=1)
+ROOT = Path(__file__).resolve().parents[2]
+POST = {1: (1830, 2030), 2: (1501, 1600, 1700, 1730, 1800),
+        3: (1830,), 4: (1530, 1600, 1700, 1730, 1800)}
+PREFLIGHT = {1: (2000,), 2: (930, 1230), 3: (2000,), 4: (930, 1230)}
+FEED = {2: (1535,), 4: (1535, 1840)}
+DEADLINE = {5: (5, 35, 105, 135)}
+SEVERITY = ('ok', 'log_error', 'stale', 'empty')
+
+
+def timestamp(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        return (dt if dt.tzinfo else dt.replace(tzinfo=TAIPEI)).astimezone(TAIPEI)
+    except (ValueError, OverflowError):
+        return None
+
+
+def day(value):
+    dt = timestamp(value)
+    return dt.date() if dt else None
+
+
+def at(d, hhmm):
+    return datetime(d.year, d.month, d.day, hhmm // 100, hhmm % 100, tzinfo=TAIPEI)
+
+
+def due(now, schedule):
+    for offset in range(8):
+        d = now.date() - DAY * offset
+        for hhmm in reversed(schedule.get(d.weekday(), ())):
+            if at(d, hhmm) <= now:
+                return at(d, hhmm)
+
+
+def iso(dt):
+    return dt.isoformat() if dt else None
+
+
+def obj(value):
+    return value if isinstance(value, dict) else {}
+
+
+def rows(value):
+    return [r for r in value if isinstance(r, dict)] if isinstance(value, list) else []
+
+
+# All file names are constants or matched against a narrow grammar. Never use
+# paths from receipts, follow symlinks, or open special files (including FIFOs).
+def metadata(path):
+    if any(p.is_symlink() for p in path.parents):
+        return None
+    try:
+        info = path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    if stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode):
+        return info
+
+
+def files(directory, pattern):
+    info = metadata(directory)
+    if info and stat.S_ISDIR(info.st_mode):
+        return sorted(p for p in directory.iterdir() if re.fullmatch(pattern, p.name))
+    return []
+
+
+def nonempty(path):
+    info = metadata(path)
+    return bool(info and stat.S_ISREG(info.st_mode) and info.st_size)
+
+
+def read(path, tail=0):
+    info = metadata(path)
+    if not info or not stat.S_ISREG(info.st_mode) or (not tail and info.st_size > 8 << 20):
+        return ''
+    try:
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as f:
+            if tail and info.st_size > tail:
+                f.seek(-tail, os.SEEK_END)
+            return f.read(tail or (8 << 20)).decode('utf-8', 'replace')
+    except (FileNotFoundError, NotADirectoryError):
+        return ''
+
+
+def decode(text):
+    try:
+        return obj(json.loads(text))
+    except ValueError:
+        return {}
+
+
+def data(path):
+    return decode(read(path))
+
+
+def calendar_for(root, year):
+    # A pre-install audit may point at an older runtime without the calendar.
+    for base in (root, ROOT / 'podcast'):
+        candidates = files(base / 'app-tools/twse-fetch',
+                           rf'trading-calendar-{year}(?:-v[0-9.]+)?\.json')
+        if candidates:
+            newest = max(candidates, key=lambda p: tuple(map(int, re.findall(r'\d+', p.name))))
+            cal = data(newest)
+            if cal.get('year') == year and isinstance(cal.get('non_trading_dates'), list):
+                return {day(s) for s in cal['non_trading_dates']}
+            break
+
+
+def market_due(root, now, hhmm):
+    calendars = {}
+    for offset in range(32):
+        d = now.date() - offset * DAY
+        if d.weekday() >= 5 or now < at(d, hhmm):
+            continue
+        if d.year not in calendars:
+            calendars[d.year] = calendar_for(root, d.year)
+        closed = calendars[d.year]
+        if closed is None:
+            return None, False
+        if d not in closed:
+            friday = d + DAY * (4 - d.weekday())
+            return d, all(d + DAY * n in closed for n in range(1, (friday - d).days + 1))
+    return None, False
+
+
+def check(latest, expected, *, missing=False, error=False):
+    if missing or not latest or not expected:
+        return 'empty'
+    if latest < expected:
+        return 'stale'
+    return 'log_error' if error else 'ok'
+
+
+def worst(*statuses):
+    return max(statuses, key=SEVERITY.index)
+
+
+def lane_runs(log, name, now):
+    """Keep only completed runs. A subsequent start must not replace card_audit."""
+    marker = re.compile(r'^=== (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) (start|end) '
+                        + re.escape(name) + r'(?: rc=(-?\d+))?\s*$', re.M)
+    start = 0
+    for m in marker.finditer(log):
+        if m[2] == 'start':
+            start = m.end()
+            continue
+        stamp = timestamp(m[1])
+        if stamp and stamp <= now and m[3] is not None:
+            yield stamp, int(m[3]), log[start:m.start()]
+        start = m.end()
+
+
+def audit_results(body):
+    for match in re.finditer(r'^\s*\{', body, re.M):
+        try:
+            value, _ = json.JSONDecoder().raw_decode(body, match.end() - 1)
+        except ValueError:
+            continue
+        if 'card_audit' in obj(value):
+            return rows(obj(value['card_audit']).get('results'))
+    return []
+
+
+def pending(record, witness):
+    start = timestamp(record.get('started_at'))
+    end = timestamp(record.get('finished_at'))
+    updated = timestamp(witness.get('updated_at'))
+    return (witness.get('status') == 'PENDING_OFFICIAL_DATA'
+            and start and updated and end and start <= updated <= end
+            and record.get('exit_code') == witness.get('exit_code')
+            and not record.get('signal') and not record.get('error_code'))
+
+
+class Audit:
+    def __init__(self, runtime, logs, state, now):
+        self.root = runtime / 'podcast'
+        self.logs = logs
+        self.state = state
+        self.now = now
+        self.since = now - 7 * DAY
+        self.items = []
+        self.lanes = {}
+        self.episodes = {}
+        registry = data(self.root / 'episode-registry.json')
+        for ep, entry in obj(registry.get('episodes')).items():
+            d = day(obj(entry).get('air_date'))
+            if re.fullmatch(r'ep[1-9]\d{0,8}', ep) and d:
+                self.episodes[d] = (ep, entry.get('status'))
+
+    def add(self, key, name, latest, expected, detail, *, status=None, **conditions):
+        self.items.append(dict(id=key, name=name, latest=iso(latest), expected=iso(expected),
+                               status=status or check(latest, expected, **conditions),
+                               detail=detail[:200]))
+
+    def episode(self, d):
+        return self.episodes.get(d, (None, None))[0]
+
+    def receipt(self, d, filename):
+        ep = self.episode(d)
+        if ep:
+            doc = data(self.root / ep / filename)
+            if str(doc.get('episode', ep)).lower() == ep:
+                return doc
+        return {}
+
+    def lane(self, key, name, expected, *, receipt=False):
+        log = read(self.logs / (key + '.log'), 8 << 20)
+        runs = list(lane_runs(log, key, self.now))
+        latest, rc, body = runs[-1] if runs else (None, None, '')
+        record = data(self.root / 'data/vm-runtime' / key / 'latest.json') if receipt else {}
+        stamp = timestamp(record.get('started_at'))
+        witness = {}
+        if key == 'postclose':
+            witness = data(self.root / '.tmp/post-close/latest.json')
+        waiting = pending(record, witness)
+        failures = 0
+        last_failed = False
+        for end, code, output in runs:
+            if end < self.since or code == 0 or (key == 'release' and code == 75):
+                continue
+            if key == 'drive-receive' and 'NO_LATEST_COMPLETE' in output:
+                continue
+            if key == 'postclose':
+                if 'PENDING_OFFICIAL_DATA' in output or (waiting and end == latest and
+                        abs((end - timestamp(record['finished_at'])).total_seconds()) < 2):
+                    continue
+            if key == 'biaotai-preview' and re.search(
+                    r'T86 日期不符|company profile (?:出表日期|Date) 不符', output):
+                if any(t.date() == end.date() and t > end and c == 0 for t, c, _ in runs):
+                    continue
+            failures += 1
+            last_failed = end == latest
+        status = check(latest, expected, error=last_failed)
+        if receipt:
+            failed = record.get('exit_code') != 0 or record.get('status') == 'COMMAND_FAILED'
+            status = worst(status, check(stamp, expected, error=failed and not waiting))
+            latest = min(latest, stamp) if latest and stamp else None
+            if key == 'postclose':
+                updated = timestamp(witness.get('updated_at'))
+                status = worst(status, check(updated, expected, error=witness.get('status') in
+                                             ('BLOCKED', 'PARTIAL_RESEARCH_ONLY', 'FAILED')))
+                latest = min(latest, updated) if latest and updated else None
+        self.lanes[key] = status
+        if failures:
+            status = worst(status, 'log_error')
+        self.add(key, name, latest, expected, f'近七天異常結束 {failures} 次', status=status)
+        if key == 'release':
+            # Lock contention produces no audit. Use the last completed audit.
+            return next((b for t, code, b in reversed(runs) if code != 75 and t >= self.since), '')
+        return body
+
+    def episode_checks(self):
+        # A missing registry entry must not freeze the expected date forever.
+        recent = due(self.now, {2: (1800,), 4: (1800,)}).date()
+        previous = due(at(recent, 0), {2: (1800,), 4: (1800,)}).date()
+        friday = due(self.now, {4: (1800,)}).date()
+        briefs = [d for d in (recent, previous) if self.receipt(d, 'cowork/brief.research.json')]
+        self.add('research-brief', '研究簡報', max(briefs, default=None), recent,
+                 f'最近兩集有研究 brief 的集數 {len(briefs)}', missing=len(briefs) != 2)
+
+        calls = next((d for d in sorted(self.episodes, reverse=True)
+                      if d <= friday and d.weekday() == 4 and self.receipt(d, 'published-calls.json')), None)
+        self.add('published-calls', '週五開獎母體', calls, friday - 7 * DAY, '允許最近兩個週五任一集')
+
+        self.lane('mainline-deadline', '研究主線截止檢查', due(self.now, DEADLINE), receipt=True)
+        index = data(self.root / 'data/strategy-evaluation/research-mainline-shadow-index.json')
+        weekly = [(day(e.get('selection_date')), e) for e in rows(index.get('entries'))
+                  if e.get('cohort_kind') == 'WEEKLY']
+        weekly = [(d, e) for d, e in weekly if d and d <= self.now.date()]
+        latest = max((d for d, _ in weekly), default=None)
+        unsettled = [d for d, e in weekly if not e.get('settlement_ref')]
+        self.add('research-mainline', '研究主線週度紀錄', latest, friday,
+                 f'未結算 {len(unsettled)} 筆 ' + '、'.join(map(iso, unsettled[-6:])))
+
+        preview = due(self.now, {4: (1825,)}).date()
+
+        def generated(d):
+            folder = self.root / self.episode(d) / 'biaotai-preview/generations'
+            return any(nonempty(p / 'biaotai-scan.json') for p in files(folder, r'g[\w-]+'))
+        generation = next((d for d in sorted(self.episodes, reverse=True)
+                           if d <= self.now.date() and d.weekday() == 4 and generated(d)), None)
+        self.lane('biaotai-preview', '族群表態預覽', at(preview, 1825))
+        self.items[-1].update(latest=iso(generation), expected=iso(preview),
+                              status=worst(check(generation, preview), self.items[-1]['status']))
+
+    def feed(self):
+        folder = self.state / 'drive-feed'
+        expected = due(self.now, FEED)
+        latest, doc = None, {}
+        for path in reversed(files(folder / 'state', r'\d{4}-\d\d-\d\d-(?:wed|fri-[12])\.json')):
+            d = day(path.name[:10])
+            if not d or d.weekday() not in FEED:
+                continue
+            slot = at(d, 1840 if 'fri-2' in path.name else 1535)
+            if slot <= self.now:
+                doc = data(path)
+                if day(doc.get('date')) == d:
+                    latest = slot
+                break
+        prep = obj(doc.get('preparation'))
+        incomplete = prep.get('core_ready') is not True or prep.get('status') == 'READY_PARTIAL'
+        log = read(folder / 'logs/stderr.log', 1 << 20)
+        for line in log.splitlines():
+            if 'BATCH_RECEIPT' in line and 'INCOMPLETE' in line:
+                match = re.search(r'\d{4}-\d\d-\d\d', line)
+                if match and self.since.date().isoformat() <= match[0] <= iso(self.now.date()):
+                    incomplete = True
+        failed = doc.get('status') != 'DONE'
+        self.lanes['drive-feed'] = check(latest, expected, error=failed)
+        self.add('drive-feed', '雲端放料與回執', latest, expected,
+                 '放料未完成' if failed else '核心資料或回執不完整' if incomplete else '放料完整',
+                 error=failed or incomplete)
+
+    def mirror(self, weekly):
+        key = 'weekly-market' if weekly else 'blocked-data-mirror'
+        folder = self.state / 'blocked-data-mirror'
+        expected, full = market_due(self.root, self.now, 1820 if weekly else 810)
+        prefix = 'weekly-' if weekly else ''
+        paths = files(folder / 'batches', prefix + r'\d{8}T\d{6}(?:\d+)?(?:[+-]\d{4})?')
+        report = data(paths[-1] / 'report.json') if paths else {}
+        latest = day(report.get('data_date'))
+        upload = obj(report.get('upload' if weekly else 'margin_upload')).get('status')
+        failed = upload not in ('DONE', 'NO_NEW_FILES')
+        if weekly and report.get('status') not in (('FULL_WEEK',) if full else ('FULL_WEEK', 'WEEK_TO_DATE')):
+            failed = True
+        stderr = folder / 'logs' / (key + '.stderr.log')
+        info = metadata(stderr)
+        recent = info and self.since.timestamp() <= info.st_mtime < self.now.timestamp() + 1
+        errors = recent and any(line.strip() and 'BUSY_SHARED_MIRROR_LOCK' not in line
+                                for line in read(stderr, 1 << 20).splitlines())
+        self.lanes[key] = check(latest, expected, error=failed)
+        detail = ('缺交易日曆' if expected is None else '批次未完成' if failed else
+                  '七天內 stderr 有錯誤，最新批次完成' if errors else '最新批次完成')
+        self.add(key, '週市場材料' if weekly else '官方資料鏡像', latest, expected,
+                 detail, error=errors or failed)
+
+    def publication(self, release):
+        # No fixed airtime. Require local evidence by the end of the air day,
+        # or as soon as either the registry or transcript already records it.
+        today = self.now.date()
+        scheduled = due(at(today, 0), {2: (2359,), 4: (2359,)}).date()
+        published = {d for d, (_, status) in self.episodes.items() if d <= today and status == 'published'}
+        dated = sorted((d for d in self.episodes if d <= today), reverse=True)
+        transcript = next((d for d in dated if self.receipt(d, 'transcript-receipt.json')), None)
+        evidence = max(published | ({transcript} if transcript else set()), default=None)
+        expected = max(scheduled, evidence) if evidence else scheduled
+        self.add('local-airing', '本機已播證據', evidence, expected, '依登錄或逐字稿收據，未連線查詢 RSS')
+
+        last_sync = due(self.now, POST).date()
+        sync_due = due(at(last_sync, 0), {2: (2359,), 4: (2359,)}).date()
+        self.add('registry-sync', '已播登錄同步', max(published, default=None), sync_due,
+                 '播出後下一次盤後排程才到期', missing=not self.episode(sync_due),
+                 error=sync_due not in published)
+        ep = self.episode(expected)
+        complete = ep and all(nonempty(self.root / ep / path) for path in
+                              (ep + '-逐字稿.md', 'published-asr.srt', 'shorts-candidates.json'))
+        self.add('postrecord', '逐字稿、字幕與短影音', transcript, expected,
+                 '核對逐字稿收據與三份成品', missing=transcript == expected and not complete)
+
+        friday = due(self.now, {4: (1800,)}).date()
+        ledgers = {str(row.get('episode')).lower(): obj(row.get('ledger')).get('status')
+                   for row in audit_results(release)}
+        verified = next((d for d in dated if d.weekday() == 4
+                         and ledgers.get(self.episode(d)) == 'VERIFIED'), None)
+        ledger = ledgers.get(self.episode(friday))
+        self.add('card-ledger', '週五圖卡入帳', verified, friday,
+                 '已核實' if ledger == 'VERIFIED' else '最新週五圖卡未核實',
+                 missing=ledger != 'VERIFIED')
+
+        tuesday = due(self.now, {1: (1830,)}).date()
+        score = self.receipt(tuesday + DAY, 'weekly-scorecard-delivery.json')
+        stamp = day(score.get('generated_at'))
+        ep = self.episode(tuesday + DAY)
+        jpg = ep and nonempty(self.root / ep / '每週對帳單' / f'{ep.upper()}-每週對帳單-{iso(tuesday)}.jpg')
+        self.add('weekly-scorecard', '每週對帳單', stamp, tuesday, '核對週三集的製卡收據與圖片',
+                 missing=not jpg, error=score.get('status') != 'CARD_READY')
+
+    def notifications(self):
+        log = read(self.root / 'data/production-notify/log.jsonl', 1 << 20)
+        sent = None
+        failed = False
+        for line in log.splitlines():
+            event = decode(line)
+            stamp = timestamp(event.get('at'))
+            if event.get('channel') != 'telegram' or not stamp or stamp > self.now:
+                continue
+            if event.get('outcome') == 'sent':
+                sent = max(stamp, sent) if sent else stamp
+            elif stamp >= self.since:
+                failed = True
+        self.add('ops-notify', '營運通知', sent, self.since, '核對近七天 Telegram 送達紀錄', error=failed)
+
+    def run(self):
+        cutoff = self.now - timedelta(minutes=10)
+        release = self.lane('release', '發布巡查', cutoff)
+        self.lane('drive-receive', '候選稿收件', cutoff)
+        self.lane('postclose', '盤後原料與研究交接', due(self.now, POST), receipt=True)
+        self.episode_checks()
+        self.lane('recording-preflight', '錄前檢查', due(self.now, PREFLIGHT), receipt=True)
+        self.feed()
+        self.mirror(False)
+        self.mirror(True)
+        self.publication(release)
+        self.notifications()
+        bad = [k for k, status in self.lanes.items() if status != 'ok']
+        self.add('lane-exits', '排程結束狀態總覽', None, None,
+                 '異常排程 ' + '、'.join(bad) if bad else '各排程均有正常紀錄',
+                 status=worst(*self.lanes.values()))
+        return dict(schema='jcv.prod-check/v1', repo='jcv-podcast',
+                    checked_at=iso(self.now), items=self.items)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--runtime-root', type=Path, default=ROOT)
+    parser.add_argument('--logs-dir', type=Path, default=Path.home() / 'Library/Logs/jcv-podcast')
+    parser.add_argument('--state-dir', type=Path, default=Path.home() / '.local/state/jcv-podcast')
+    parser.add_argument('--now')
+    args = parser.parse_args()
+    now = timestamp(args.now) if args.now is not None else datetime.now(TAIPEI).replace(microsecond=0)
+    if not now:
+        parser.error('invalid ISO time')
+    report = Audit(args.runtime_root.absolute(), args.logs_dir.absolute(),
+                   args.state_dir.absolute(), now).run()
+    payload = (json.dumps(report, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
+    if len(payload) > 65536:
+        raise ValueError('output too large')
+    sys.stdout.buffer.write(payload)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as exc:
+        print('prod-check failed:', type(exc).__name__, file=sys.stderr)
+        sys.exit(1)
