@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the real isolated entry point against a synthetic installation."""
+import ast
 import json
 import os
 from pathlib import Path
@@ -154,7 +155,9 @@ class ProductionCheck(unittest.TestCase):
 
     def test_official_wait_bound_to_same_run(self):
         write(self.logs / 'postclose.log', run('postclose', '2025-06-06 18:00:05', 1))
+        witness = dict(updated_at='2025-06-06 18:00:02', status='PENDING_OFFICIAL_DATA', exit_code=1)
         write(self.vm / 'postclose/latest.json', dict(started_at='2025-06-06 18:00:01',
+              diagnostic='OFFICIAL_DATA_PENDING', postclose_witness=witness,
               finished_at='2025-06-06 18:00:05', exit_code=1, status='COMMAND_FAILED'))
         write(self.witness, dict(updated_at='2025-06-06 18:00:02',
                                 status='PENDING_OFFICIAL_DATA', exit_code=1))
@@ -165,7 +168,7 @@ class ProductionCheck(unittest.TestCase):
 
     def test_earlier_pending_does_not_mask_other_failures(self):
         log = self.logs / 'postclose.log'
-        record = dict(started_at='2025-06-06 16:00:01', finished_at='2025-06-06 16:00:05',
+        record = dict(diagnostic='OFFICIAL_DATA_PENDING', started_at='2025-06-06 16:00:01', finished_at='2025-06-06 16:00:05',
                       exit_code=1, postclose_witness=dict(updated_at='2025-06-06 16:00:03',
                       status='PENDING_OFFICIAL_DATA', exit_code=1))
         write(log, run('postclose', '2025-06-06 16:00:05', 1, json.dumps(record)) + log.read_text())
@@ -190,7 +193,11 @@ class ProductionCheck(unittest.TestCase):
 
     def test_registry_grace_ends_at_next_postclose(self):
         self.assertEqual(self.execute('2025-06-10T18:29:59')['registry-sync']['status'], 'ok')
-        result = self.execute('2025-06-10T18:30:00')
+        for now in ['2025-06-10T18:30:00', '2025-06-10T18:34:59']:
+            report = self.execute(now)
+            for key in ['registry-sync', 'postclose', 'weekly-scorecard']:
+                self.assertEqual(report[key]['status'], 'ok', key)
+        result = self.execute('2025-06-10T18:45:00')
         self.assertEqual(result['registry-sync']['status'], 'stale')
         self.assertEqual(result['registry-sync']['expected'], '2025-06-06')
         self.assertEqual(result['postclose']['status'], 'stale')
@@ -277,6 +284,78 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(report['release']['status'], 'empty')
         self.assertEqual(report['drive-receive']['status'], 'log_error')
         self.assertNotIn('DO_NOT_ECHO', json.dumps(report))
+
+    def test_missing_or_running_batch_and_busy_after_old_stderr(self):
+        self.stderr('weekly-market', 'Traceback old error\nBUSY_SHARED_MIRROR_LOCK\n')
+        self.all_ok()
+        for prefix, key in [('', 'blocked-data-mirror'), ('weekly-', 'weekly-market')]:
+            folder = self.mirror / 'batches' / (prefix + '20250609T005800123456+0800')
+            folder.mkdir()
+            self.assertEqual(self.execute()[key]['status'], 'ok')
+            self.assertEqual(self.execute('2025-06-09T01:40:00')[key]['status'], 'empty')
+
+    def test_first_batch_in_progress_and_missing_calendar(self):
+        (self.mirror / 'batches/20250609T081000').mkdir()
+        self.assertEqual(self.execute('2025-06-09T08:25:00')['blocked-data-mirror']['status'], 'ok')
+        self.calendar.unlink()
+        self.assertEqual(self.execute()['weekly-market']['status'], 'empty')
+
+    def test_weekly_market_and_upload_failures(self):
+        for status, upload, d, expected in [('FULL_WEEK', 'FAILED', '2025-06-06', 'log_error'),
+                                            ('WEEK_TO_DATE', 'DONE', '2025-06-06', 'log_error'),
+                                            ('FULL_WEEK', 'DONE', '2025-05-30', 'stale')]:
+            write(self.weekly, dict(status=status, upload=dict(status=upload), data_date=d))
+            self.assertEqual(self.execute()['weekly-market']['status'], expected)
+        write(self.daily, dict(data_date='2025-06-06', margin_upload=dict(status='DONE'),
+                               upload=dict(status='FAILED')))
+        self.assertEqual(self.execute()['blocked-data-mirror']['status'], 'log_error')
+
+    def test_failed_preview_preflight_scorecard_and_delivery(self):
+        write(self.logs / 'biaotai-preview.log',
+              run('biaotai-preview', '2025-06-06 18:25:00', 3, 'ABORT: TWSE T86 日期不符'))
+        write(self.vm / 'recording-preflight/latest.json', dict(started_at='2025-06-06 12:30:02',
+              exit_code=1, status='COMMAND_FAILED'))
+        write(self.root / 'ep11/weekly-scorecard-delivery.json',
+              dict(status='BLOCKED', generated_at='2025-06-03 18:33:00'))
+        for outcome in ('failed', 'unknown'):
+            write(self.notify, self.notify.read_text() + '\n' +
+                  json.dumps(dict(channel='telegram', outcome=outcome, at=NOW)))
+            result = self.execute()
+            for key in ['weekly-scorecard', 'recording-preflight', 'biaotai-preview', 'ops-notify']:
+                self.assertEqual(result[key]['status'], 'log_error', key)
+
+    def test_friday_episode_shifted_to_saturday(self):
+        self.episodes['ep12'].update(air_date='2025-06-07', slot_type='fri')
+        write(self.registry, dict(episodes=self.episodes))
+        write(self.friday / 'published-calls.json', dict(episode='ep12', calls=[{}]))
+        result = self.execute()
+        for key in ['research-brief', 'card-ledger', 'published-calls', 'biaotai-preview',
+                    'local-airing', 'postrecord']:
+            self.assertEqual(result[key]['status'], 'ok', key)
+            self.assertEqual(result[key]['latest'], '2025-06-07', key)
+        before = self.execute('2025-06-06T21:00:00')
+        self.assertEqual(before['research-brief']['expected'], '2025-06-04')
+        self.assertEqual(before['card-ledger']['expected'], '2025-05-30')
+        self.assertEqual(self.execute('2025-06-10T19:00:00')['registry-sync']['expected'], '2025-06-07')
+
+    def test_holiday_does_not_require_closed_market_inputs(self):
+        write(self.calendar, dict(year=2025, non_trading_dates=['2025-06-06']))
+        del self.episodes['ep12']
+        write(self.registry, dict(episodes=self.episodes))
+        report = self.execute()
+        self.assertEqual(report['postclose']['expected'][:10], '2025-06-05')
+        self.assertEqual(report['biaotai-preview']['expected'], '2025-05-30')
+        self.assertEqual(report['research-brief']['expected'], '2025-06-04')
+        self.assertEqual(report['local-airing']['expected'], '2025-06-04')
+
+    def test_failed_release_preserves_previous_card_audit(self):
+        write(self.release, self.release.read_text() + run('release', '2025-06-09 00:59:00', 1))
+        report = self.execute()
+        self.assertEqual(report['release']['status'], 'log_error')
+        self.assertEqual(report['card-ledger']['status'], 'ok')
+
+    def test_python39_syntax(self):
+        ast.parse(SCRIPT.read_text(encoding='utf-8'), feature_version=(3, 9))
 
     def test_invalid_clock_is_a_checker_error(self):
         result = subprocess.run([sys.executable, '-I', '-B', str(self.script), '--now', 'bad'],

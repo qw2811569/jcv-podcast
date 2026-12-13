@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only local Podcast audit for Home Assistant (Python 3.9, no services)."""
 import argparse
+import errno
 from datetime import date, datetime, timedelta, timezone
 import json
 import os
@@ -12,6 +13,9 @@ import sys
 
 TAIPEI = timezone(timedelta(hours=8))
 DAY = timedelta(days=1)
+# Give scheduled producers time to finish before requiring their output.
+GRACE = timedelta(minutes=10)
+BATCH_GRACE = timedelta(minutes=30)
 ROOT = Path(__file__).resolve().parents[2]
 POST = {1: (1830, 2030), 2: (1501, 1600, 1700, 1730, 1800),
         3: (1830,), 4: (1530, 1600, 1700, 1730, 1800)}
@@ -40,9 +44,11 @@ def at(d, hhmm):
     return datetime(d.year, d.month, d.day, hhmm // 100, hhmm % 100, tzinfo=TAIPEI)
 
 
-def due(now, schedule):
-    for offset in range(8):
+def due(now, schedule, skip=None):
+    for offset in range(35):
         d = now.date() - DAY * offset
+        if skip and skip(d):
+            continue
         for hhmm in reversed(schedule.get(d.weekday(), ())):
             if at(d, hhmm) <= now:
                 return at(d, hhmm)
@@ -94,8 +100,10 @@ def read(path, tail=0):
             if tail and info.st_size > tail:
                 f.seek(-tail, os.SEEK_END)
             return f.read(tail or (8 << 20)).decode('utf-8', 'replace')
-    except (FileNotFoundError, NotADirectoryError):
-        return ''
+    except OSError as exc:
+        if exc.errno in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP, errno.EISDIR):
+            return ''
+        raise
 
 
 def decode(text):
@@ -122,20 +130,17 @@ def calendar_for(root, year):
             break
 
 
-def market_due(root, now, hhmm):
-    calendars = {}
+def market_due(calendar, now, hhmm):
     for offset in range(32):
         d = now.date() - offset * DAY
         if d.weekday() >= 5 or now < at(d, hhmm):
             continue
-        if d.year not in calendars:
-            calendars[d.year] = calendar_for(root, d.year)
-        closed = calendars[d.year]
+        closed = calendar(d.year)
         if closed is None:
             return None, False
         if d not in closed:
-            friday = d + DAY * (4 - d.weekday())
-            return d, all(d + DAY * n in closed for n in range(1, (friday - d).days + 1))
+            later = (d + DAY * n for n in range(1, 5 - d.weekday()))
+            return d, all(other in (calendar(other.year) or ()) for other in later)
     return None, False
 
 
@@ -181,7 +186,10 @@ def pending(record, witness):
     start = timestamp(record.get('started_at'))
     end = timestamp(record.get('finished_at'))
     updated = timestamp(witness.get('updated_at'))
-    return (witness.get('status') == 'PENDING_OFFICIAL_DATA'
+    embedded = obj(record.get('postclose_witness'))
+    return (record.get('diagnostic') == 'OFFICIAL_DATA_PENDING'
+            and embedded.get('status') == witness.get('status') == 'PENDING_OFFICIAL_DATA'
+            and timestamp(embedded.get('updated_at')) == updated
             and start and updated and end and start <= updated <= end
             and record.get('exit_code') == witness.get('exit_code')
             and not record.get('signal') and not record.get('error_code'))
@@ -194,6 +202,9 @@ class Audit:
         self.state = state
         self.now = now
         self.since = now - 7 * DAY
+        self.settled = now - GRACE
+        self.calendars = {}
+        self.slots = {}
         self.items = []
         self.lanes = {}
         self.episodes = {}
@@ -202,6 +213,38 @@ class Audit:
             d = day(obj(entry).get('air_date'))
             if re.fullmatch(r'ep[1-9]\d{0,8}', ep) and d:
                 self.episodes[d] = (ep, entry.get('status'))
+                weekday = {'wed': 2, 'fri': 4}.get(str(entry.get('slot_type')), d.weekday())
+                if weekday in (2, 4):
+                    # Map a shifted air date to the closest nominal slot.
+                    nominal = d + DAY * ((weekday - d.weekday() + 3) % 7 - 3)
+                    self.slots[nominal] = d
+
+    def calendar(self, year):
+        if year not in self.calendars:
+            self.calendars[year] = calendar_for(self.root, year)
+        return self.calendars[year]
+
+    def closed(self, d):
+        return d in (self.calendar(d.year) or ())
+
+    def scheduled_episodes(self, until, hhmm, friday_only=False, market=False):
+        # Use registered exceptions first. Otherwise retain the cadence even
+        # when a stalled registry has not created the next episode.
+        dates = []
+        for offset in range(-3, 42):
+            nominal = until.date() - DAY * offset
+            if nominal.weekday() not in ((4,) if friday_only else (2, 4)):
+                continue
+            if self.closed(nominal) and (market or nominal not in self.slots):
+                continue
+            air = self.slots.get(nominal, nominal)
+            if at(air, hhmm) <= until:
+                dates.append(air)
+        return sorted(set(dates), reverse=True)
+
+    def friday_dates(self):
+        return sorted((d for slot, d in self.slots.items()
+                       if slot.weekday() == 4 and d <= self.now.date()), reverse=True)
 
     def add(self, key, name, latest, expected, detail, *, status=None, **conditions):
         self.items.append(dict(id=key, name=name, latest=iso(latest), expected=iso(expected),
@@ -269,23 +312,22 @@ class Audit:
         self.add(key, name, latest, expected, f'近七天異常結束 {failures} 次', status=status)
         if key == 'release':
             # Lock contention produces no audit. Use the last completed audit.
-            return next((b for t, code, b in reversed(runs) if code != 75 and t >= self.since), '')
+            return next((b for t, code, b in reversed(runs) if code != 75 and t >= self.since
+                         and '"card_audit"' in b), '')
 
     def episode_checks(self):
         # A missing registry entry must not freeze the expected date forever.
-        recent = due(self.now, {2: (1800,), 4: (1800,)}).date()
-        previous = due(at(recent, 0), {2: (1800,), 4: (1800,)}).date()
-        friday = due(self.now, {4: (1800,)}).date()
+        recent, previous = self.scheduled_episodes(self.settled, 1800)[:2]
+        friday, prior = self.scheduled_episodes(self.settled, 1800, friday_only=True)[:2]
         briefs = [d for d in (recent, previous) if self.receipt(d, 'cowork/brief.research.json')]
         self.add('research-brief', '研究交接 brief', max(briefs, default=None), recent,
                  f'最近兩集有研究 brief 的集數 {len(briefs)}', missing=len(briefs) != 2)
 
-        calls = next((d for d in sorted(self.episodes, reverse=True)
-                      if d <= friday and d.weekday() == 4
+        calls = next((d for d in self.friday_dates() if d <= friday
                       and self.receipt(d, 'published-calls.json').get('calls')), None)
-        self.add('published-calls', '週五開獎母體', calls, friday - 7 * DAY, '允許最近兩個週五任一集')
+        self.add('published-calls', '週五開獎母體', calls, prior, '允許最近兩個週五任一集')
 
-        self.lane('mainline-deadline', '研究主線截止檢查', due(self.now, DEADLINE), receipt=True)
+        self.lane('mainline-deadline', '研究主線截止檢查', due(self.settled, DEADLINE), receipt=True)
         index = data(self.root / 'data/strategy-evaluation/research-mainline-shadow-index.json')
         weekly = [(day(e.get('selection_date')), e) for e in rows(index.get('entries'))
                   if e.get('cohort_kind') == 'WEEKLY']
@@ -293,30 +335,30 @@ class Audit:
         latest = max((d for d, _ in weekly), default=None)
         unsettled = [d for d, e in weekly if not e.get('settlement_ref')]
         dates = [self.episode(d) or iso(d) for d in unsettled[-6:]]
-        self.add('research-mainline', '研究主線週度紀錄', latest, friday,
+        selection = due(self.settled, {4: (1800,)}, self.closed).date()
+        self.add('research-mainline', '研究主線週度紀錄', latest, selection,
                  f'未結算 {len(unsettled)} 筆 ' + '、'.join(dates))
 
-        preview = due(self.now, {4: (1825,)}).date()
+        preview = self.scheduled_episodes(self.settled, 1825, friday_only=True, market=True)[0]
 
         def generated(d):
             folder = self.root / self.episode(d) / 'biaotai-preview/generations'
             return any(nonempty(p / 'biaotai-scan.json') for p in files(folder, r'g[\w-]+'))
-        generation = next((d for d in sorted(self.episodes, reverse=True)
-                           if d <= self.now.date() and d.weekday() == 4 and generated(d)), None)
-        self.lane('biaotai-preview', '族群表態預覽', at(preview, 1825))
+        generation = next((d for d in self.friday_dates() if generated(d)), None)
+        self.lane('biaotai-preview', '族群表態預覽', due(self.settled, {4: (1825,)}, self.closed))
         self.items[-1].update(latest=iso(generation), expected=iso(preview),
                               status=worst(check(generation, preview), self.items[-1]['status']))
 
     def feed(self):
         folder = self.state / 'drive-feed'
-        expected = due(self.now, FEED)
+        expected = due(self.settled, FEED)
         latest, doc = None, {}
-        for path in reversed(files(folder / 'state', r'\d{4}-\d\d-\d\d-(?:wed|fri-[12])\.json')):
+        for path in reversed(files(folder / 'state', r'\d{4}-\d\d-\d\d-(?:wed|fri(?:-[12])?)\.json')):
             d = day(path.name[:10])
             if not d or d.weekday() not in FEED or (d.weekday() == 2) != ('-wed.' in path.name):
                 continue
             slot = at(d, 1840 if 'fri-2' in path.name else 1535)
-            if slot <= self.now:
+            if slot <= self.settled:
                 doc = data(path)
                 if day(doc.get('date')) == d:
                     latest = slot
@@ -338,10 +380,22 @@ class Audit:
     def mirror(self, weekly):
         key = 'weekly-market' if weekly else 'blocked-data-mirror'
         folder = self.state / 'blocked-data-mirror'
-        expected, full = market_due(self.root, self.now, 1820 if weekly else 810)
+        cutoff = self.settled
         prefix = 'weekly-' if weekly else ''
         paths = files(folder / 'batches', prefix + r'\d{8}T\d{6}(?:\d+)?(?:[+-]\d{4})?')
-        report = data(paths[-1] / 'report.json') if paths else {}
+        report = {}
+        for path in reversed(paths):
+            try:
+                started = datetime.strptime(path.name[len(prefix):][:15], '%Y%m%dT%H%M%S').replace(tzinfo=TAIPEI)
+            except ValueError:
+                continue
+            if started > self.now:
+                continue
+            report = data(path / 'report.json')
+            if report or self.now - started > BATCH_GRACE:
+                break
+            cutoff = self.now - BATCH_GRACE
+        expected, full = market_due(self.calendar, cutoff, 1820 if weekly else 810)
         latest = day(report.get('data_date'))
         upload = obj(report.get('upload' if weekly else 'margin_upload')).get('status')
         failed = upload not in ('DONE', 'NO_NEW_FILES')
@@ -353,8 +407,9 @@ class Audit:
         stderr = folder / 'logs' / (key + '.stderr.log')
         info = metadata(stderr)
         recent = info and self.since.timestamp() <= info.st_mtime < self.now.timestamp() + 1
-        errors = recent and any(line.strip() and 'BUSY_SHARED_MIRROR_LOCK' not in line
-                                for line in read(stderr, 1 << 20).splitlines())
+        # Only the last undated message can be attributed to the file mtime.
+        last = read(stderr, 1 << 20).rstrip().splitlines() if recent else []
+        errors = bool(last and 'BUSY_SHARED_MIRROR_LOCK' not in last[-1])
         self.lanes[key] = check(latest, expected, error=failed)
         detail = ('缺交易日曆' if expected is None else '批次未完成' if failed else
                   '七天內 stderr 有錯誤，最新批次完成' if errors else '最新批次完成')
@@ -365,7 +420,7 @@ class Audit:
         # No fixed airtime. Require local evidence by the end of the air day,
         # or as soon as either the registry or transcript already records it.
         today = self.now.date()
-        scheduled = due(at(today, 0), {2: (2359,), 4: (2359,)}).date()
+        scheduled = self.scheduled_episodes(at(today, 0), 2359)[0]
         published = {d for d, (_, status) in self.episodes.items() if d <= today and status == 'published'}
         dated = sorted((d for d in self.episodes if d <= today), reverse=True)
         transcript = next((d for d in dated if self.receipt(d, 'transcript-receipt.json')), None)
@@ -373,8 +428,8 @@ class Audit:
         expected = max(scheduled, evidence) if evidence else scheduled
         self.add('local-airing', '本機已播證據', evidence, expected, '依登錄或逐字稿收據，未連線查詢 RSS')
 
-        last_sync = due(self.now, POST).date()
-        sync_due = due(at(last_sync, 0), {2: (2359,), 4: (2359,)}).date()
+        last_sync = due(self.settled, POST, self.closed).date()
+        sync_due = self.scheduled_episodes(at(last_sync, 0), 2359)[0]
         self.add('registry-sync', '已播登錄同步', max(published, default=None), sync_due,
                  '播出後下一次盤後排程才到期', missing=not self.episode(sync_due),
                  error=sync_due not in published)
@@ -384,20 +439,20 @@ class Audit:
         self.add('postrecord', '逐字稿、字幕與短影音', transcript, expected,
                  '核對逐字稿收據與三份成品', missing=transcript == expected and not complete)
 
-        friday = due(self.now, {4: (1800,)}).date()
+        friday = self.scheduled_episodes(self.settled, 1800, friday_only=True)[0]
         ledgers = {str(row.get('episode')).lower(): obj(row.get('ledger')).get('status')
                    for row in audit_results(release)}
-        verified = next((d for d in dated if d.weekday() == 4
-                         and ledgers.get(self.episode(d)) == 'VERIFIED'), None)
+        verified = next((d for d in self.friday_dates() if ledgers.get(self.episode(d)) == 'VERIFIED'), None)
         ledger = ledgers.get(self.episode(friday))
         self.add('card-ledger', '週五圖卡入帳', verified, friday,
                  '已核實' if ledger == 'VERIFIED' else '最新週五圖卡未核實',
                  missing=ledger != 'VERIFIED')
 
-        tuesday = due(self.now, {1: (1830,)}).date()
-        score = self.receipt(tuesday + DAY, 'weekly-scorecard-delivery.json')
+        tuesday = due(self.settled, {1: (1830,)}, self.closed).date()
+        target = self.slots.get(tuesday + DAY, tuesday + DAY)
+        score = self.receipt(target, 'weekly-scorecard-delivery.json')
         stamp = day(score.get('generated_at'))
-        ep = self.episode(tuesday + DAY)
+        ep = self.episode(target)
         jpg = ep and nonempty(self.root / ep / '每週對帳單' / f'{ep.upper()}-每週對帳單-{iso(tuesday)}.jpg')
         self.add('weekly-scorecard', '每週對帳單', stamp, tuesday, '核對週三集的製卡收據與圖片',
                  missing=not jpg, error=score.get('status') != 'CARD_READY')
@@ -421,9 +476,9 @@ class Audit:
         cutoff = self.now - timedelta(minutes=10)
         release = self.lane('release', '發布巡查', cutoff)
         self.lane('drive-receive', '候選稿收件', cutoff)
-        self.lane('postclose', '盤後原料與研究交接', due(self.now, POST), receipt=True)
+        self.lane('postclose', '盤後原料與研究交接', due(self.settled, POST, self.closed), receipt=True)
         self.episode_checks()
-        self.lane('recording-preflight', '錄前檢查', due(self.now, PREFLIGHT), receipt=True)
+        self.lane('recording-preflight', '錄前檢查', due(self.settled, PREFLIGHT), receipt=True)
         self.feed()
         self.mirror(False)
         self.mirror(True)
