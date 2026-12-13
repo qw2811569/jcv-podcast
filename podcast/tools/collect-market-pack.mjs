@@ -472,6 +472,7 @@ async function collectTwse(iso) {
   }
 }
 
+const TPEX_NOT_PUBLISHED = Symbol('TPEX_NOT_PUBLISHED')
 async function collectTpex(iso, { includeInstitutional = true } = {}) {
   const roc = (() => { const [y, m, d] = iso.split('-'); return `${Number(y) - 1911}/${m}/${d}` })()
   const { json: hl, raw_sha256: hlRawSha256 } = await fetchSessionOfficial(
@@ -480,7 +481,14 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     iso,
   )
   const t = hl.tables?.[0]
-  if (!t?.data?.length) return null   // 非交易日
+  if (!t?.data?.length) {
+    // 上市已有行情。只有明確空表或官方查無資料才可能是晚到，欄位消失、日期錯誤仍擋。
+    const empty = Array.isArray(hl.tables)
+      ? hl.tables.every(table => Array.isArray(table?.data) && table.data.length === 0)
+      : hl.total === 0 || hl.totalCount === 0 || hl.iTotalRecords === 0 || hl.stat === '查無資料'
+    if (empty && (hl.date == null || [ymd(iso), iso, roc].includes(hl.date))) return TPEX_NOT_PUBLISHED
+    return null
+  }
   const f = t.fields
   const row = t.data[0]
   const g = (...names) => num(row[colIndex(f, ...names)])
@@ -641,6 +649,7 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
 
 const sessions = []
 const fallbackSessions = []
+let pairingFailure = null
 for (const iso of candidateDates) {
   if (iso === todayTaipei && hourTaipei < 15 && !provisional) {
     errors.push(`${iso} 是今天且未到 15:00（Asia/Taipei）— 盤後全表未齊，加 --provisional 才產出，但 provisional 不進 canonical`)
@@ -650,7 +659,11 @@ for (const iso of candidateDates) {
     const twResult = await collectTwse(iso)
     if (!twResult) continue          // 非交易日
     const tp = await collectTpex(iso, { includeInstitutional: twResult.institutionalComplete })
-    if (!tp) { errors.push(`${iso} 上市有資料但上櫃沒有 — 兩市必須成對，單市場 pack 不得當全市場錨`); continue }
+    if (!tp || tp === TPEX_NOT_PUBLISHED) {
+      pairingFailure = tp === TPEX_NOT_PUBLISHED ? `TPEX_NOT_PUBLISHED ${iso}` : 'UNPAIRED'
+      errors.push(`${iso} 上市有資料但上櫃沒有 — 兩市必須成對，單市場 pack 不得當全市場錨`)
+      continue
+    }
     rows.push(twResult.row, tp)
     sessions.push(iso)
     if (!twResult.institutionalComplete) {
@@ -679,6 +692,8 @@ if (recording && rows.length) {
 
 // R31 §B2 定案：部分成功不 publish。四天的 pack 會被講成「本週」。
 if (errors.length) {
+  // 交給 trigger 依本輪日期分類。混合錯誤不可被其他「尚未發布」字樣蓋掉。
+  if (pairingFailure) console.error(`MARKET_PACK_FAILURE ${errors.length === 1 ? pairingFailure : 'MULTIPLE'}`)
   console.error(`❌ 收集未完成（${errors.length} 項）：`)
   for (const e of errors) console.error(`   ${e}`)
   console.error('\nINCOMPLETE：不產出 pack。部分成功的 pack 會被下游當「本週」講，')

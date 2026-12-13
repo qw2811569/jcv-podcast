@@ -559,7 +559,7 @@
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
-      "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7"
+      "sha256": "8e73d907139e51c46ffc3e3313408df0dc5a3cf879483dea37b5be57b207b3d6"
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",
@@ -1491,7 +1491,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "8c789336b51377c7c3bd444ff1c1ea65e5f793d7e00ba45b698dc691d3b8cab0"
+      "sha256": "d754f7d2e99c5df5bb1badfe0c5d553c999a593c1811d3490e2443db4674c52e"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1695,7 +1695,7 @@
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
-      "sha256": "37306fad96c32c675338907a792be64dd452b36cc9d1312991118f6efa3693c2"
+      "sha256": "dde8cc31f5e36016717522576787188aeca2b5e089f1b34351190cbf6258f3f0"
     },
     {
       "path": "podcast/tools/run-tuesday-scorecard-notion.py",
