@@ -348,6 +348,21 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(report['research-brief']['expected'], '2025-06-04')
         self.assertEqual(report['local-airing']['expected'], '2025-06-04')
 
+    def test_release_lock_contention_does_not_refresh_completion(self):
+        busy = (run('release', '2025-06-09 00:54:30', 75, 'RELEASE_PRODUCER_BUSY') +
+                run('release', '2025-06-09 00:59:30', 75, 'RELEASE_PRODUCER_BUSY'))
+        for stamp, code, expected in [('2025-06-06 18:00:00', 0, 'stale'),
+                                      (None, None, 'empty'),
+                                      ('2025-06-09 00:50:00', 0, 'ok'),
+                                      ('2025-06-09 00:50:00', 1, 'log_error')]:
+            with self.subTest(stamp=stamp, code=code):
+                write(self.release, (run('release', stamp, code, cards()) if stamp else '') + busy)
+                report = self.execute()
+                self.assertEqual(report['release']['status'], expected)
+                self.assertEqual(report['lane-exits']['status'], expected)
+                self.assertEqual(report['release']['latest'],
+                                 stamp.replace(' ', 'T') + '+08:00' if stamp else None)
+
     def test_failed_release_preserves_previous_card_audit(self):
         write(self.release, self.release.read_text() + run('release', '2025-06-09 00:59:00', 1))
         report = self.execute()

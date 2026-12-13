@@ -264,7 +264,9 @@ class Audit:
 
     def lane(self, key, name, expected, *, receipt=False):
         log = read(self.logs / (key + '.log'), 8 << 20)
-        runs = list(lane_runs(log, key, self.now))
+        # A busy producer exits before the release audit even starts.
+        runs = [(end, code, body) for end, code, body in lane_runs(log, key, self.now)
+                if key != 'release' or code != 75]
         latest = runs[-1][0] if runs else None
         record = data(self.root / 'data/vm-runtime' / key / 'latest.json') if receipt else {}
         stamp = timestamp(record.get('started_at'))
@@ -278,7 +280,7 @@ class Audit:
         failures = 0
         last_failed = False
         for end, code, output in runs:
-            if end < self.since or code == 0 or (key == 'release' and code == 75):
+            if end < self.since or code == 0:
                 continue
             if key == 'drive-receive' and 'NO_LATEST_COMPLETE' in output:
                 continue
@@ -314,9 +316,7 @@ class Audit:
             status = worst(status, 'log_error')
         self.add(key, name, latest, expected, f'近七天異常結束 {failures} 次', status=status)
         if key == 'release':
-            # Lock contention produces no audit. Use the last completed audit.
-            return next((b for t, code, b in reversed(runs) if code != 75 and t >= self.since
-                         and '"card_audit"' in b), '')
+            return next((b for t, _, b in reversed(runs) if t >= self.since and '"card_audit"' in b), '')
 
     def episode_checks(self):
         # A missing registry entry must not freeze the expected date forever.
