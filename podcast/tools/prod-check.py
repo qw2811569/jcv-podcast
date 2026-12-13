@@ -269,7 +269,10 @@ class Audit:
         record = data(self.root / 'data/vm-runtime' / key / 'latest.json') if receipt else {}
         stamp = timestamp(record.get('started_at'))
         witness = {}
-        if key == 'postclose':
+        # T-1 collects preclose inputs without writing a delivery witness.
+        # Successful retries also leave the first delivery's witness intact.
+        needs_witness = key == 'postclose' and expected.weekday() in (2, 4)
+        if needs_witness:
             witness = data(self.root / '.tmp/post-close/latest.json')
         waiting = pending(record, witness)
         failures = 0
@@ -301,11 +304,11 @@ class Audit:
             failed = record.get('exit_code') != 0 or record.get('status') == 'COMMAND_FAILED'
             status = worst(status, check(stamp, expected, error=failed and not waiting))
             latest = min(latest, stamp) if latest and stamp else None
-            if key == 'postclose':
+            if needs_witness:
+                first = at(expected.date(), POST[expected.weekday()][0])
                 updated = timestamp(witness.get('updated_at'))
-                status = worst(status, check(updated, expected, error=witness.get('status') in
+                status = worst(status, check(updated, first, error=witness.get('status') in
                                              ('BLOCKED', 'PARTIAL_RESEARCH_ONLY', 'FAILED')))
-                latest = min(latest, updated) if latest and updated else None
         self.lanes[key] = status
         if failures:
             status = worst(status, 'log_error')
@@ -351,11 +354,11 @@ class Audit:
 
     def feed(self):
         folder = self.state / 'drive-feed'
-        expected = due(self.settled, FEED)
+        expected = due(self.settled, FEED, self.closed)
         latest, doc = None, {}
         for path in reversed(files(folder / 'state', r'\d{4}-\d\d-\d\d-(?:wed|fri(?:-[12])?)\.json')):
             d = day(path.name[:10])
-            if not d or d.weekday() not in FEED or (d.weekday() == 2) != ('-wed.' in path.name):
+            if not d or self.closed(d) or d.weekday() not in FEED or (d.weekday() == 2) != ('-wed.' in path.name):
                 continue
             slot = at(d, 1840 if 'fri-2' in path.name else 1535)
             if slot <= self.settled:
@@ -448,7 +451,10 @@ class Audit:
                  '已核實' if ledger == 'VERIFIED' else '最新週五圖卡未核實',
                  missing=ledger != 'VERIFIED')
 
-        tuesday = due(self.settled, {1: (1830,)}, self.closed).date()
+        def skip_scorecard(d):
+            return self.closed(d) or (self.closed(d + DAY) and d + DAY not in self.slots)
+
+        tuesday = due(self.settled, {1: (1830,)}, skip_scorecard).date()
         target = self.slots.get(tuesday + DAY, tuesday + DAY)
         score = self.receipt(target, 'weekly-scorecard-delivery.json')
         stamp = day(score.get('generated_at'))

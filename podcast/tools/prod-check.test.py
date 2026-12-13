@@ -354,6 +354,46 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(report['release']['status'], 'log_error')
         self.assertEqual(report['card-ledger']['status'], 'ok')
 
+    def postclose_run(self, start, now, witness):
+        write(self.logs / 'postclose.log', run('postclose', start))
+        write(self.vm / 'postclose/latest.json',
+              dict(started_at=start, status='COMMAND_COMPLETED', exit_code=0))
+        write(self.witness, dict(updated_at=witness, status='DONE'))
+        return self.execute(now)['postclose']
+
+    def test_wednesday_success_then_read_only_retries(self):
+        for hour in (16, 18):
+            stamp = f'2025-06-04 {hour}:00:01'
+            row = self.postclose_run(stamp, f'2025-06-04 {hour}:20:00', '2025-06-04 15:03:00')
+            self.assertEqual(row['status'], 'ok')
+            self.assertEqual(row['latest'][:19], stamp.replace(' ', 'T'))
+        stale = self.postclose_run('2025-06-04 18:00:01', '2025-06-04 18:30:00', '2025-05-30 15:31:00')
+        self.assertEqual(stale['status'], 'stale')
+
+    def test_tuesday_preclose_leaves_friday_witness_unchanged(self):
+        self.assertEqual(self.postclose_run('2025-06-10 18:30:01', '2025-06-10 19:00:00',
+                                           '2025-06-06 15:40:00')['status'], 'ok')
+
+    def test_thursday_preclose_leaves_wednesday_witness_unchanged(self):
+        self.assertEqual(self.postclose_run('2025-06-05 18:30:01', '2025-06-05 19:00:00',
+                                           '2025-06-04 15:10:00')['status'], 'ok')
+
+    def test_closed_friday_has_no_feed_slot(self):
+        write(self.calendar, dict(year=2025, non_trading_dates=['2025-06-06']))
+        self.feed.unlink()
+        write(self.feed.with_name('2025-06-04-wed.json'),
+              dict(date='2025-06-04', status='DONE', preparation=dict(core_ready=True)))
+        write(self.feed.parent / 'noops/2025-06-06.json', dict(date='2025-06-06', status='MARKET_CLOSED'))
+        row = self.execute()['drive-feed']
+        self.assertEqual(row['status'], 'ok')
+        self.assertEqual(row['expected'][:10], '2025-06-04')
+
+    def test_closed_wednesday_without_episode_keeps_previous_scorecard(self):
+        write(self.calendar, dict(year=2025, non_trading_dates=['2025-06-11']))
+        del self.episodes['ep13']
+        write(self.registry, dict(episodes=self.episodes))
+        self.assertEqual(self.execute('2025-06-10T20:00:00')['weekly-scorecard']['status'], 'ok')
+
     def test_python39_syntax(self):
         ast.parse(SCRIPT.read_text(encoding='utf-8'), feature_version=(3, 9))
 
