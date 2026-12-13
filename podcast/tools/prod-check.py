@@ -222,7 +222,7 @@ class Audit:
     def lane(self, key, name, expected, *, receipt=False):
         log = read(self.logs / (key + '.log'), 8 << 20)
         runs = list(lane_runs(log, key, self.now))
-        latest, rc, body = runs[-1] if runs else (None, None, '')
+        latest = runs[-1][0] if runs else None
         record = data(self.root / 'data/vm-runtime' / key / 'latest.json') if receipt else {}
         stamp = timestamp(record.get('started_at'))
         witness = {}
@@ -237,9 +237,16 @@ class Audit:
             if key == 'drive-receive' and 'NO_LATEST_COMPLETE' in output:
                 continue
             if key == 'postclose':
-                if 'PENDING_OFFICIAL_DATA' in output or (waiting and end == latest and
-                        abs((end - timestamp(record['finished_at'])).total_seconds()) < 2):
+                # A prior wait can outlive latest.json. Match the embedded receipt
+                # from that run, not arbitrary text in a later diagnostic.
+                if waiting and end == latest and code == record.get('exit_code') and abs(
+                        (end - timestamp(record['finished_at'])).total_seconds()) < 2:
                     continue
+                if 'PENDING_OFFICIAL_DATA' in output:
+                    history = [decode(line) for line in output.splitlines()]
+                    if any(r.get('exit_code') == code and pending(r, obj(r.get('postclose_witness')))
+                           for r in history):
+                        continue
             if key == 'biaotai-preview' and re.search(
                     r'T86 日期不符|company profile (?:出表日期|Date) 不符', output):
                 if any(t.date() == end.date() and t > end and c == 0 for t, c, _ in runs):
@@ -263,7 +270,6 @@ class Audit:
         if key == 'release':
             # Lock contention produces no audit. Use the last completed audit.
             return next((b for t, code, b in reversed(runs) if code != 75 and t >= self.since), '')
-        return body
 
     def episode_checks(self):
         # A missing registry entry must not freeze the expected date forever.
@@ -271,11 +277,12 @@ class Audit:
         previous = due(at(recent, 0), {2: (1800,), 4: (1800,)}).date()
         friday = due(self.now, {4: (1800,)}).date()
         briefs = [d for d in (recent, previous) if self.receipt(d, 'cowork/brief.research.json')]
-        self.add('research-brief', '研究簡報', max(briefs, default=None), recent,
+        self.add('research-brief', '研究交接 brief', max(briefs, default=None), recent,
                  f'最近兩集有研究 brief 的集數 {len(briefs)}', missing=len(briefs) != 2)
 
         calls = next((d for d in sorted(self.episodes, reverse=True)
-                      if d <= friday and d.weekday() == 4 and self.receipt(d, 'published-calls.json')), None)
+                      if d <= friday and d.weekday() == 4
+                      and self.receipt(d, 'published-calls.json').get('calls')), None)
         self.add('published-calls', '週五開獎母體', calls, friday - 7 * DAY, '允許最近兩個週五任一集')
 
         self.lane('mainline-deadline', '研究主線截止檢查', due(self.now, DEADLINE), receipt=True)
@@ -285,8 +292,9 @@ class Audit:
         weekly = [(d, e) for d, e in weekly if d and d <= self.now.date()]
         latest = max((d for d, _ in weekly), default=None)
         unsettled = [d for d, e in weekly if not e.get('settlement_ref')]
+        dates = [self.episode(d) or iso(d) for d in unsettled[-6:]]
         self.add('research-mainline', '研究主線週度紀錄', latest, friday,
-                 f'未結算 {len(unsettled)} 筆 ' + '、'.join(map(iso, unsettled[-6:])))
+                 f'未結算 {len(unsettled)} 筆 ' + '、'.join(dates))
 
         preview = due(self.now, {4: (1825,)}).date()
 
@@ -305,7 +313,7 @@ class Audit:
         latest, doc = None, {}
         for path in reversed(files(folder / 'state', r'\d{4}-\d\d-\d\d-(?:wed|fri-[12])\.json')):
             d = day(path.name[:10])
-            if not d or d.weekday() not in FEED:
+            if not d or d.weekday() not in FEED or (d.weekday() == 2) != ('-wed.' in path.name):
                 continue
             slot = at(d, 1840 if 'fri-2' in path.name else 1535)
             if slot <= self.now:
@@ -337,8 +345,11 @@ class Audit:
         latest = day(report.get('data_date'))
         upload = obj(report.get('upload' if weekly else 'margin_upload')).get('status')
         failed = upload not in ('DONE', 'NO_NEW_FILES')
-        if weekly and report.get('status') not in (('FULL_WEEK',) if full else ('FULL_WEEK', 'WEEK_TO_DATE')):
-            failed = True
+        if weekly:
+            allowed = ('FULL_WEEK',) if full else ('FULL_WEEK', 'WEEK_TO_DATE')
+            failed = failed or report.get('status') not in allowed
+        elif 'upload' in report:
+            failed = failed or obj(report['upload']).get('status') not in ('DONE', 'NO_NEW_FILES')
         stderr = folder / 'logs' / (key + '.stderr.log')
         info = metadata(stderr)
         recent = info and self.since.timestamp() <= info.st_mtime < self.now.timestamp() + 1

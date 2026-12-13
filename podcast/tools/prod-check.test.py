@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Exercise the real isolated entry point against a synthetic installation."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+SCRIPT = Path(__file__).with_name('prod-check.py').resolve()
+NOW = '2025-06-09T01:00:00+08:00'
+IDS = ('release drive-receive postclose research-brief published-calls mainline-deadline '
+       'research-mainline biaotai-preview recording-preflight drive-feed blocked-data-mirror '
+       'weekly-market local-airing registry-sync postrecord card-ledger weekly-scorecard '
+       'ops-notify lane-exits').split()
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(value if isinstance(value, str) else json.dumps(value), encoding='utf-8')
+
+
+def inventory(root):
+    return {p: p.lstat().st_mtime_ns for p in [root, *root.rglob('*')]}
+
+
+def run(name, stamp, rc=0, body=''):
+    return f'=== {stamp} start {name}\n{body}\n=== {stamp} end {name} rc={rc}\n'
+
+
+def cards(status='VERIFIED'):
+    return json.dumps({'card_audit': {'results': [
+        {'episode': 'ep12', 'ledger': {'status': status}}]}}, indent=2)
+
+
+class ProductionCheck(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.root = self.base / 'podcast'
+        self.logs = self.base / 'Library/Logs/jcv-podcast'
+        self.state = self.base / '.local/state/jcv-podcast'
+        self.script = self.root / 'tools/prod-check.py'
+        self.script.parent.mkdir(parents=True)
+        shutil.copyfile(SCRIPT, self.script)
+        self.calendar = self.root / 'app-tools/twse-fetch/trading-calendar-2025-v1.0.json'
+        write(self.calendar, dict(year=2025, non_trading_dates=[]))
+        self.registry = self.root / 'episode-registry.json'
+        self.episodes = {
+            'ep8': dict(air_date='2025-05-23', status='published'),
+            'ep10': dict(air_date='2025-05-30', status='published'),
+            'ep11': dict(air_date='2025-06-04', status='published'),
+            'ep12': dict(air_date='2025-06-06', status='in_production'),
+            'ep13': dict(air_date='2025-06-11', status='planned')}
+        write(self.registry, dict(episodes=self.episodes))
+        self.release = self.logs / 'release.log'
+        write(self.release, run('release', '2025-06-09 00:55:00', body=cards()))
+        write(self.logs / 'drive-receive.log', run('drive-receive', '2025-06-09 00:51:00'))
+        self.vm = self.root / 'data/vm-runtime'
+        for key, stamp in [('postclose', '2025-06-06 18:00:00'),
+                           ('mainline-deadline', '2025-06-07 01:35:00'),
+                           ('recording-preflight', '2025-06-06 12:30:00'),
+                           ('biaotai-preview', '2025-06-06 18:25:00')]:
+            write(self.logs / (key + '.log'), run(key, stamp))
+            write(self.vm / key / 'latest.json', dict(started_at=stamp, exit_code=0,
+                  status='NOT_DUE' if key == 'recording-preflight' else 'COMMAND_COMPLETED'))
+        self.witness = self.root / '.tmp/post-close/latest.json'
+        write(self.witness, dict(updated_at='2025-06-06T10:00:01.123456Z', status='DONE'))
+        for ep in ['ep11', 'ep12']:
+            write(self.root / ep / 'cowork/brief.research.json', dict(episode=ep))
+        self.friday = self.root / 'ep12'
+        self.calls = self.root / 'ep10/published-calls.json'
+        write(self.calls, dict(episode='EP10', calls=[{}]))
+        self.index = self.root / 'data/strategy-evaluation/research-mainline-shadow-index.json'
+        write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2025-06-06')]))
+        write(self.friday / 'biaotai-preview/generations/g100/biaotai-scan.json', '{"ok":true}')
+        self.feed = self.state / 'drive-feed/state/2025-06-06-fri-2.json'
+        write(self.feed, dict(date='2025-06-06', status='DONE', preparation=dict(core_ready=True)))
+        self.mirror = self.state / 'blocked-data-mirror'
+        self.daily = self.mirror / 'batches/20250606T234004000000+0800/report.json'
+        self.weekly = self.mirror / 'batches/weekly-20250606T202004/report.json'
+        write(self.daily, dict(data_date='2025-06-06', margin_upload=dict(status='NO_NEW_FILES')))
+        write(self.weekly, dict(data_date='2025-06-06', status='FULL_WEEK', upload=dict(status='DONE')))
+        write(self.friday / 'transcript-receipt.json', dict(episode='ep12'))
+        for path in ['ep12-逐字稿.md', 'published-asr.srt', 'shorts-candidates.json']:
+            write(self.friday / path, '[]')
+        self.jpg = self.root / 'ep11/每週對帳單/EP11-每週對帳單-2025-06-03.jpg'
+        write(self.jpg, 'image')
+        write(self.root / 'ep11/weekly-scorecard-delivery.json',
+              dict(status='CARD_READY', generated_at='2025-06-03T10:31:00.123Z', episode='ep11'))
+        self.notify = self.root / 'data/production-notify/log.jsonl'
+        write(self.notify, dict(channel='telegram', outcome='sent', at='2025-06-06T08:00:00Z'))
+
+    def execute(self, now=NOW, defaults=False):
+        cmd = [sys.executable, '-I', '-B', str(self.script), '--now', now]
+        if not defaults:
+            cmd.extend(['--runtime-root', str(self.base), '--state-dir', str(self.state),
+                        '--logs-dir', str(self.logs)])
+        before = inventory(self.base)
+        result = subprocess.run(cmd, cwd='/', env={'HOME': str(self.base), 'TZ': 'UTC'},
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+        self.assertEqual(before, inventory(self.base))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertLessEqual(len(result.stdout), 65536)
+        report = json.loads(result.stdout.decode('utf-8'))
+        self.assertEqual(report['schema'], 'jcv.prod-check/v1')
+        self.assertEqual(report['repo'], 'jcv-podcast')
+        self.assertTrue(report['checked_at'].endswith('+08:00'))
+        self.assertEqual([i['id'] for i in report['items']], IDS)
+        for item in report['items']:
+            self.assertRegex(item['id'], r'^[a-z0-9-]{1,40}$')
+            self.assertLessEqual(len(item['name']), 30)
+            self.assertLessEqual(len(item['detail']), 200)
+            self.assertIn(item['status'], ('ok', 'empty', 'stale', 'log_error'))
+            if item['id'] != 'lane-exits' and item['status'] == 'ok':
+                self.assertTrue(item['latest'] and item['expected'])
+        return {i['id']: i for i in report['items']}
+
+    def all_ok(self, **kwargs):
+        bad = {k: v for k, v in self.execute(**kwargs).items() if v['status'] != 'ok'}
+        self.assertEqual(bad, {})
+
+    def test_all_items_isolated_defaults_and_overrides(self):
+        self.all_ok(defaults=True)
+        self.all_ok(now='2025-06-08T17:00:00Z')
+        self.all_ok(now='2025-06-09T01:00:00')
+
+    def test_missing_installation_and_corrupt_json(self):
+        for path in [self.logs, self.state, self.root / 'data', self.root / '.tmp']:
+            shutil.rmtree(path)
+        write(self.registry, '{')
+        self.assertEqual({v['status'] for v in self.execute().values()}, {'empty'})
+
+    def test_exclusions_and_incomplete_last_run(self):
+        write(self.release, self.release.read_text() +
+              run('release', '2025-06-09 00:59:30', 75, 'RELEASE_PRODUCER_BUSY') +
+              '=== 2025-06-09 00:59:59 start release\n' + cards('MISSING'))
+        write(self.logs / 'drive-receive.log',
+              run('drive-receive', '2025-06-09 00:55:00', 1, 'NO_LATEST_COMPLETE'))
+        for lane in ['cards', 'author', 'notion', 'mainline-preflight',
+                     'recording-deadline', 'recording-refresh']:
+            write(self.vm / lane / 'latest.json', dict(status='COMMAND_FAILED', exit_code=1))
+        self.stderr('weekly-market', 'BUSY_SHARED_MIRROR_LOCK')
+        write(self.notify, self.notify.read_text() + '\n' +
+              json.dumps(dict(channel='macos', outcome='disabled', at=NOW)))
+        preview = self.logs / 'biaotai-preview.log'
+        write(preview, run('biaotai-preview', '2025-06-06 16:11:00', 3, 'ABORT: TWSE T86 日期不符')
+              + preview.read_text())
+        self.all_ok()
+
+    def test_official_wait_bound_to_same_run(self):
+        write(self.logs / 'postclose.log', run('postclose', '2025-06-06 18:00:05', 1))
+        write(self.vm / 'postclose/latest.json', dict(started_at='2025-06-06 18:00:01',
+              finished_at='2025-06-06 18:00:05', exit_code=1, status='COMMAND_FAILED'))
+        write(self.witness, dict(updated_at='2025-06-06 18:00:02',
+                                status='PENDING_OFFICIAL_DATA', exit_code=1))
+        self.all_ok()
+        write(self.witness, dict(updated_at='2025-06-06 18:00:06',
+                                status='PENDING_OFFICIAL_DATA', exit_code=1))
+        self.assertEqual(self.execute()['postclose']['status'], 'log_error')
+
+    def test_earlier_pending_does_not_mask_other_failures(self):
+        log = self.logs / 'postclose.log'
+        record = dict(started_at='2025-06-06 16:00:01', finished_at='2025-06-06 16:00:05',
+                      exit_code=1, postclose_witness=dict(updated_at='2025-06-06 16:00:03',
+                      status='PENDING_OFFICIAL_DATA', exit_code=1))
+        write(log, run('postclose', '2025-06-06 16:00:05', 1, json.dumps(record)) + log.read_text())
+        self.all_ok()
+        write(log, run('postclose', '2025-06-06 15:33:05', 1, 'not PENDING_OFFICIAL_DATA') + log.read_text())
+        result = self.execute()
+        self.assertEqual(result['postclose']['status'], 'log_error')
+        self.assertEqual(result['lane-exits']['status'], 'ok')
+
+    def test_missing_latest_brief_empty_calls_and_unsettled(self):
+        (self.friday / 'cowork/brief.research.json').unlink()
+        write(self.friday / 'published-calls.json', dict(episode='ep12', calls=[]))
+        self.calls.rename(self.calls.with_name('unused.json'))
+        write(self.root / 'ep8/published-calls.json', dict(episode='EP8', calls=[{}]))
+        write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2025-05-23'),
+                                       dict(cohort_kind='OTHER', selection_date='2025-06-06')]))
+        result = self.execute()
+        self.assertEqual(result['research-brief']['status'], 'empty')
+        self.assertEqual(result['published-calls']['status'], 'stale')
+        self.assertEqual(result['research-mainline']['status'], 'stale')
+        self.assertIn('ep8', result['research-mainline']['detail'])
+
+    def test_registry_grace_ends_at_next_postclose(self):
+        self.assertEqual(self.execute('2025-06-10T18:29:59')['registry-sync']['status'], 'ok')
+        result = self.execute('2025-06-10T18:30:00')
+        self.assertEqual(result['registry-sync']['status'], 'stale')
+        self.assertEqual(result['registry-sync']['expected'], '2025-06-06')
+        self.assertEqual(result['postclose']['status'], 'stale')
+        self.assertEqual(result['weekly-scorecard']['status'], 'empty')
+
+    def test_missing_older_brief_and_publication_files(self):
+        (self.root / 'ep11/cowork/brief.research.json').unlink()
+        (self.friday / 'published-asr.srt').unlink()
+        self.jpg.unlink()
+        write(self.release, run('release', '2025-06-09 00:55:00', body=cards('MISSING')))
+        report = self.execute()
+        for key in ['research-brief', 'postrecord', 'weekly-scorecard', 'card-ledger']:
+            self.assertEqual(report[key]['status'], 'empty', key)
+        self.assertEqual(report['local-airing']['status'], 'ok')
+        (self.friday / 'transcript-receipt.json').unlink()
+        report = self.execute()
+        self.assertEqual(report['local-airing']['status'], 'stale')
+        self.assertEqual(report['postrecord']['status'], 'empty')
+
+    def test_frozen_registry_cannot_hide_missing_new_episode(self):
+        report = self.execute('2025-06-14T10:00:00')
+        for key in ['research-brief', 'card-ledger']:
+            self.assertEqual(report[key]['status'], 'empty')
+        for key in ['published-calls', 'research-mainline', 'biaotai-preview',
+                    'local-airing', 'postrecord', 'recording-preflight', 'mainline-deadline']:
+            self.assertEqual(report[key]['status'], 'stale', key)
+
+    def test_feed_slots_and_incomplete_receipt(self):
+        self.feed.rename(self.feed.with_name('2025-06-06-fri-1.json'))
+        self.assertEqual(self.execute('2025-06-06T18:39:00')['drive-feed']['status'], 'ok')
+        self.assertEqual(self.execute()['drive-feed']['status'], 'stale')
+        write(self.feed, dict(date='2025-06-06', status='DONE',
+                              preparation=dict(status='READY_PARTIAL', core_ready=False)))
+        self.assertEqual(self.execute()['drive-feed']['status'], 'log_error')
+        write(self.feed, dict(date='2025-06-06', status='DONE', preparation=dict(core_ready=True)))
+        write(self.state / 'drive-feed/logs/stderr.log', 'BATCH_RECEIPT 2025-06-06 INCOMPLETE')
+        self.assertEqual(self.execute()['drive-feed']['status'], 'log_error')
+
+    def stderr(self, key, text, age=1):
+        from datetime import datetime
+        path = self.mirror / 'logs' / (key + '.stderr.log')
+        write(path, text)
+        when = datetime.fromisoformat(NOW).timestamp() - age * 86400
+        os.utime(path, (when, when))
+
+    def test_mirror_calendar_upload_and_severity(self):
+        self.stderr('weekly-market', 'TimeoutExpired', 8)
+        self.stderr('blocked-data-mirror', 'UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED')
+        result = self.execute()
+        self.assertEqual(result['weekly-market']['status'], 'ok')
+        self.assertEqual(result['blocked-data-mirror']['status'], 'log_error')
+        write(self.daily, dict(data_date='2025-06-05', margin_upload=dict(status='FAILED')))
+        self.assertEqual(self.execute()['blocked-data-mirror']['status'], 'stale')
+        write(self.calendar, dict(year=2025, non_trading_dates=['2025-06-06', '2025-06-09']))
+        report = self.execute('2025-06-09T21:00:00')
+        self.assertEqual(report['blocked-data-mirror']['expected'], '2025-06-05')
+        self.assertEqual(report['weekly-market']['expected'], '2025-06-05')
+        self.assertEqual(report['blocked-data-mirror']['status'], 'log_error')
+        self.daily.unlink()
+        self.assertEqual(self.execute()['blocked-data-mirror']['status'], 'empty')
+        self.assertEqual(self.execute()['lane-exits']['status'], 'empty')
+
+    def test_stopped_work_and_seven_day_window(self):
+        write(self.release, 'x' * (11 << 20) + '\n' +
+              run('release', '2025-06-02 00:59:59', 1) + self.release.read_text())
+        self.all_ok()
+        write(self.release, self.release.read_text() + run('release', '2025-06-09 00:59:59', 1))
+        write(self.logs / 'mainline-deadline.log', run('mainline-deadline', '2025-06-07 01:35:05', 4))
+        write(self.notify, dict(channel='telegram', outcome='sent', at='2025-05-01T00:00:00Z'))
+        report = self.execute()
+        for key in ['release', 'mainline-deadline', 'lane-exits']:
+            self.assertEqual(report[key]['status'], 'log_error', key)
+        self.assertEqual(report['ops-notify']['status'], 'stale')
+        self.assertEqual(self.execute('2025-06-09T01:10:00')['release']['status'], 'stale')
+
+    def test_untrusted_names_links_and_diagnostics(self):
+        marker = 'https://invalid.example/?token=DO_NOT_ECHO'
+        write(self.base / '.env.local', self.release.read_text() + marker)
+        self.release.unlink()
+        self.release.symlink_to(self.base / '.env.local')
+        write(self.state / 'drive-feed/state/token.json', marker)
+        write(self.logs / 'drive-receive.log', run('drive-receive', '2025-06-09 00:59:00', 1, marker))
+        report = self.execute()
+        self.assertEqual(report['release']['status'], 'empty')
+        self.assertEqual(report['drive-receive']['status'], 'log_error')
+        self.assertNotIn('DO_NOT_ECHO', json.dumps(report))
+
+    def test_invalid_clock_is_a_checker_error(self):
+        result = subprocess.run([sys.executable, '-I', '-B', str(self.script), '--now', 'bad'],
+                                capture_output=True, timeout=10)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(result.stderr)
+        self.assertFalse(result.stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()
