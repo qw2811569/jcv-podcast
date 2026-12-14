@@ -131,9 +131,13 @@ def calendar_for(root, year):
             cal = data(newest)
             if cal.get('year') == year and isinstance(cal.get('non_trading_dates'), list):
                 dates = {day(s) for s in cal['non_trading_dates']}
-                if all(d and d.year == year for d in dates):
-                    return dates
-            break
+                days = [date(year, 1, 1) + i * DAY for i in range(366)]
+                if (all(d and d.year == year for d in dates)
+                        and all(d in dates for d in days if d.year == year and d.weekday() >= 5)
+                        and any(d not in dates for d in days if d.year == year)):
+                    return dates, None
+            return None, f'交易日曆無效 {year}'
+    return None, f'缺交易日曆 {year}'
 
 
 def market_due(calendar, now, hhmm, weekly=True):
@@ -269,6 +273,7 @@ class Audit:
         self.since = now - 7 * DAY
         self.settled = now - GRACE
         self.calendars = {}
+        self.calendar_error = None
         self.slots = {}
         self.items = []
         self.lanes = {}
@@ -287,7 +292,10 @@ class Audit:
     def calendar(self, year):
         if year not in self.calendars:
             self.calendars[year] = calendar_for(self.root, year)
-        return self.calendars[year]
+        dates, error = self.calendars[year]
+        if error:
+            self.calendar_error = error
+        return dates
 
     def closed(self, d):
         holidays = self.calendar(d.year)
@@ -316,10 +324,10 @@ class Audit:
                        if slot.weekday() == 4 and d <= self.now.date()), reverse=True)
 
     def add(self, key, name, latest, expected, detail, *, status=None, **conditions):
-        if expected is None and key not in ('lane-exits', 'cd-puller'):
-            missing = sorted(str(y) for y, dates in self.calendars.items() if dates is None)
-            status = 'empty'
-            detail = '缺交易日曆 ' + '、'.join(missing) if missing else '無法判定到期日'
+        # A calendar gap belongs to the current calculation only.
+        if expected is None and self.calendar_error:
+            status, detail = 'empty', self.calendar_error
+        self.calendar_error = None
         self.items.append(dict(id=key, name=name, latest=iso(latest), expected=iso(expected),
                                status=status or check(latest, expected, **conditions),
                                detail=detail[:200]))
@@ -393,12 +401,12 @@ class Audit:
 
     def episode_checks(self):
         # A missing registry entry must not freeze the expected date forever.
-        recent, previous = self.scheduled_episodes(self.settled, 1800)[:2]
-        friday, prior = self.scheduled_episodes(self.settled, 1800, friday_only=True)[:2]
+        recent, previous = self.scheduled_episodes(self.settled, 1800)
         briefs = [d for d in (recent, previous) if self.receipt(d, 'cowork/brief.research.json')]
         self.add('research-brief', '研究交接 brief', max(briefs, default=None), recent if previous else None,
                  f'最近兩集有研究 brief 的集數 {len(briefs)}', missing=len(briefs) != 2)
 
+        friday, prior = self.scheduled_episodes(self.settled, 1800, friday_only=True)
         calls = next((d for d in self.friday_dates() if friday and d <= friday
                       and self.receipt(d, 'published-calls.json').get('calls')), None)
         self.add('published-calls', '週五開獎母體', calls, prior, '允許最近兩個週五任一集')
@@ -431,6 +439,8 @@ class Audit:
         latest, doc = None, {}
         for path in reversed(files(folder / 'state', r'\d{4}-\d\d-\d\d-(?:wed|fri(?:-[12])?)\.json')):
             d = day(path.name[:10])
+            if expected is None:
+                break
             if not d or d.weekday() not in FEED or (d.weekday() == 2) != ('-wed.' in path.name):
                 continue
             slot = at(d, 1840 if 'fri-2' in path.name else 1535)
@@ -508,6 +518,7 @@ class Audit:
         transcript = next((d for d in dated if self.receipt(d, 'transcript-receipt.json')), None)
         evidence = max(published | ({transcript} if transcript else set()), default=None)
         expected = max(scheduled, evidence) if scheduled and evidence else scheduled
+        airing_error = self.calendar_error if scheduled is None else None
         self.add('local-airing', '本機已播證據', evidence, expected, '依登錄或逐字稿收據，未連線查詢 RSS')
 
         last_sync = due(self.settled, POST, self.closed)
@@ -519,7 +530,7 @@ class Audit:
         complete = ep and all(nonempty(self.root / ep / path) for path in
                               (ep + '-逐字稿.md', 'published-asr.srt', 'shorts-candidates.json'))
         self.add('postrecord', '逐字稿、字幕與短影音', transcript, expected,
-                 '核對逐字稿收據與三份成品', missing=transcript == expected and not complete)
+                 airing_error or '核對逐字稿收據與三份成品', missing=transcript == expected and not complete)
 
         friday = self.scheduled_episodes(self.settled, 1800, friday_only=True)[0]
         ledgers = {str(row.get('episode')).lower(): obj(row.get('ledger')).get('status')

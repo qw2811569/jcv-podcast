@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the real isolated entry point against a synthetic installation."""
 import ast
+from datetime import date, timedelta
 import json
 import os
 from pathlib import Path
@@ -22,6 +23,12 @@ IDS = ('release drive-receive postclose research-brief published-calls mainline-
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(value if isinstance(value, str) else json.dumps(value), encoding='utf-8')
+
+
+def calendar_fixture(year, *holidays):
+    days = (date(year, 1, 1) + timedelta(days=i) for i in range(366))
+    weekends = {d.isoformat() for d in days if d.year == year and d.weekday() >= 5}
+    return dict(year=year, non_trading_dates=sorted(weekends.union(holidays)))
 
 
 def inventory(root):
@@ -56,7 +63,7 @@ class ProductionCheck(unittest.TestCase):
         self.script.parent.mkdir(parents=True)
         shutil.copyfile(SCRIPT, self.script)
         self.calendar = self.root / 'app-tools/twse-fetch/trading-calendar-2025-v1.0.json'
-        write(self.calendar, dict(year=2025, non_trading_dates=[]))
+        write(self.calendar, calendar_fixture(2025))
         self.registry = self.root / 'episode-registry.json'
         self.episodes = {
             'ep8': dict(air_date='2025-05-23', status='published'),
@@ -311,7 +318,7 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(result['blocked-data-mirror']['status'], 'log_error')
         write(self.daily, dict(data_date='2025-06-05', margin_upload=dict(status='FAILED')))
         self.assertEqual(self.execute()['blocked-data-mirror']['status'], 'stale')
-        write(self.calendar, dict(year=2025, non_trading_dates=['2025-06-06', '2025-06-09']))
+        write(self.calendar, calendar_fixture(2025, '2025-06-06', '2025-06-09'))
         report = self.execute('2025-06-09T21:00:00')
         self.assertEqual(report['blocked-data-mirror']['expected'], '2025-06-05')
         self.assertEqual(report['weekly-market']['expected'], '2025-06-05')
@@ -362,9 +369,9 @@ class ProductionCheck(unittest.TestCase):
 
     def test_new_year_holiday_weekend_and_first_session(self):
         write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
-              dict(year=2026, non_trading_dates=[]))
+              calendar_fixture(2026))
         write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
-              dict(year=2027, non_trading_dates=['2027-01-01', '2027-01-02', '2027-01-03']))
+              calendar_fixture(2027, '2027-01-01'))
         write(self.weekly, dict(data_date='2026-12-31', status='WEEK_TO_DATE', upload=dict(status='DONE')))
         for now in ('2027-01-02', '2027-01-04'):
             items = self.execute(now)
@@ -391,9 +398,25 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(items['lane-exits']['status'], 'empty')
         self.assertEqual(items['recording-preflight']['status'], 'ok')
 
+    def test_unusable_calendar_is_not_an_open_market(self):
+        for dates in ([], ['2025-01-01'], ['2024-12-31'], ['invalid']):
+            write(self.calendar, dict(year=2025, non_trading_dates=dates))
+            items = self.execute()
+            for key in ('postclose', 'weekly-market'):
+                self.assertEqual(items[key]['status'], 'empty')
+                self.assertIn('2025', items[key]['detail'])
+                self.assertIn('無效', items[key]['detail'])
+
+    def test_calendar_diagnostics_only_report_the_affected_year(self):
+        self.calendar.unlink()
+        items = self.execute('2027-01-01T10:00:00+08:00')
+        for key, year in [('postclose', '2026'), ('blocked-data-mirror', '2027'),
+                          ('local-airing', '2026'), ('postrecord', '2026')]:
+            self.assertEqual(items[key]['detail'], '缺交易日曆 ' + year, key)
+
     def test_cross_year_missing_friday_cannot_certify_week(self):
         write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
-              dict(year=2026, non_trading_dates=[]))
+              calendar_fixture(2026))
         write(self.weekly, dict(data_date='2026-12-31', status='WEEK_TO_DATE', upload=dict(status='DONE')))
         items = self.execute('2026-12-31T20:00:00+08:00')
         self.assertEqual(items['weekly-market']['status'], 'empty')
@@ -440,7 +463,7 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(self.execute('2025-06-10T19:00:00')['registry-sync']['expected'], '2025-06-07')
 
     def test_holiday_does_not_require_closed_market_inputs(self):
-        write(self.calendar, dict(year=2025, non_trading_dates=['2025-06-06']))
+        write(self.calendar, calendar_fixture(2025, '2025-06-06'))
         del self.episodes['ep12']
         write(self.registry, dict(episodes=self.episodes))
         report = self.execute()
@@ -495,7 +518,7 @@ class ProductionCheck(unittest.TestCase):
                                            '2025-06-04 15:10:00')['status'], 'ok')
 
     def test_closed_friday_has_no_feed_slot(self):
-        write(self.calendar, dict(year=2025, non_trading_dates=['2025-06-06']))
+        write(self.calendar, calendar_fixture(2025, '2025-06-06'))
         self.feed.unlink()
         write(self.feed.with_name('2025-06-04-wed.json'),
               dict(date='2025-06-04', status='DONE', preparation=dict(core_ready=True)))
@@ -505,7 +528,7 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(row['expected'][:10], '2025-06-04')
 
     def test_closed_wednesday_without_episode_keeps_previous_scorecard(self):
-        write(self.calendar, dict(year=2025, non_trading_dates=['2025-06-11']))
+        write(self.calendar, calendar_fixture(2025, '2025-06-11'))
         del self.episodes['ep13']
         write(self.registry, dict(episodes=self.episodes))
         self.assertEqual(self.execute('2025-06-10T20:00:00')['weekly-scorecard']['status'], 'ok')
