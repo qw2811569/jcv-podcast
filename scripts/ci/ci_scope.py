@@ -17,9 +17,9 @@ def documentation_only(path):
         return False
     if path in DOC_ROOTS:
         return True
-    # docs/podcast contains engine contracts. Podcast method/skill Markdown is
-    # also executable input and is deliberately outside this allowlist.
-    return (path.startswith('docs/') and not path.startswith('docs/podcast/')
+    # Engine contracts and ops runbooks (e.g. G7 reads RESTORE.md) are test
+    # inputs. Cover whole directories so renames and new inputs stay covered.
+    return (path.startswith('docs/') and not path.startswith(('docs/podcast/', 'docs/ops/'))
             and p.suffix in {'.md', '.rst'}) or (
                 path.startswith('.github/ISSUE_TEMPLATE/') and p.suffix == '.md')
 

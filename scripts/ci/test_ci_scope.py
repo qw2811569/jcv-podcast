@@ -43,6 +43,13 @@ class Scope(unittest.TestCase):
             self.assertFalse(documentation_only(path), path)
             self.assertTrue(select('pull_request', self.event(), [path])['full_fast'])
 
+    def test_restore_alone_requires_full_fast(self):
+        for path in ['docs/ops/RESTORE.md', 'docs/ops/nested/new-runbook.rst']:
+            with self.subTest(path=path):
+                self.assertFalse(documentation_only(path))
+                self.assertTrue(select('pull_request', self.event(), [path])['full_fast'])
+                self.assertTrue(select('push', {}, [path])['full_fast'])
+
     def test_unknown_and_manual_scope_do_not_reduce_coverage(self):
         for paths in [None, []]:
             for event in ['push', 'workflow_dispatch']:
