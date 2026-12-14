@@ -79,6 +79,20 @@ class WeeklyFixtures(unittest.TestCase):
             m.ranking({'quotes':[{'證券代號':'2330','收盤價':'10'}]*2},[{'證券代號':'2330'}])
         days={'2026-11-02':pair('2026-11-02',[('2330','10','1','-1')])};value=self.collected(days,end='2026-11-02');value['days']*=2
         self.assertIn('DUPLICATE_DAY',m.weekly_ranking(value,'2026-11-02','2026-11-02')['error'])
+    def test_2027_first_week_explicit_calendar(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            profile = root / 'calendar.json'
+            profile.write_text(json.dumps(dict(year=2027, canonical_sha256='a' * 64,
+                non_trading_dates=['2027-01-01', '2027-01-02', '2027-01-03'])))
+            day = '2027-01-04'
+            transport = FixtureTransport({day: pair(day, [])})
+            w.collect(root, day, transport, profile, now=m.dt.datetime(2027, 1, 4, 19, tzinfo=m.TAIPEI))
+            self.assertEqual(len(transport.calls), 2)
+            with self.assertRaises(FileNotFoundError):
+                w.collect(root, day, transport, root / 'missing.json')
+            self.assertEqual(len(transport.calls), 2)
+
     def test_calendar_and_same_week_validation(self):
         with self.assertRaisesRegex(ValueError,'MONDAY_START'):m.week_dates('2026-11-03','2026-10-30')
         with self.assertRaisesRegex(ValueError,'SAME_WEEK_END'):m.week_dates('2026-11-02','2026-11-09')

@@ -360,6 +360,47 @@ class ProductionCheck(unittest.TestCase):
         self.calendar.unlink()
         self.assertEqual(self.execute()['weekly-market']['status'], 'empty')
 
+    def test_new_year_holiday_weekend_and_first_session(self):
+        write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
+              dict(year=2026, non_trading_dates=[]))
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              dict(year=2027, non_trading_dates=['2027-01-01', '2027-01-02', '2027-01-03']))
+        write(self.weekly, dict(data_date='2026-12-31', status='WEEK_TO_DATE', upload=dict(status='DONE')))
+        for now in ('2027-01-02', '2027-01-04'):
+            items = self.execute(now)
+            self.assertEqual(items['blocked-data-mirror']['expected'], '2026-12-31')
+            self.assertEqual(items['weekly-market']['expected'], '2026-12-31')
+            self.assertEqual(items['weekly-market']['status'], 'log_error')  # Thursday closed the week
+            self.assertEqual(items['drive-feed']['expected'][:10], '2026-12-30')
+            self.assertEqual(items['postclose']['expected'][:10], '2026-12-31')
+            self.assertEqual(items['research-mainline']['expected'], '2026-12-25')
+        items = self.execute('2027-01-04T19:00:00+08:00')
+        for key in ('blocked-data-mirror', 'weekly-market'):
+            self.assertEqual(items[key]['expected'], '2027-01-04')
+
+    def test_missing_calendar_never_reports_normal_schedule(self):
+        self.calendar.unlink()
+        items = self.execute()
+        for key in ('postclose', 'research-brief', 'published-calls', 'research-mainline',
+                    'biaotai-preview', 'drive-feed', 'blocked-data-mirror', 'weekly-market',
+                    'local-airing', 'registry-sync', 'postrecord', 'card-ledger', 'weekly-scorecard'):
+            with self.subTest(key=key):
+                self.assertEqual(items[key]['status'], 'empty', key)
+                self.assertIsNone(items[key]['expected'])
+                self.assertIn('缺交易日曆', items[key]['detail'])
+        self.assertEqual(items['lane-exits']['status'], 'empty')
+        self.assertEqual(items['recording-preflight']['status'], 'ok')
+
+    def test_cross_year_missing_friday_cannot_certify_week(self):
+        write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
+              dict(year=2026, non_trading_dates=[]))
+        write(self.weekly, dict(data_date='2026-12-31', status='WEEK_TO_DATE', upload=dict(status='DONE')))
+        items = self.execute('2026-12-31T20:00:00+08:00')
+        self.assertEqual(items['weekly-market']['status'], 'empty')
+        self.assertIn('缺交易日曆', items['weekly-market']['detail'])
+        self.assertEqual(items['blocked-data-mirror']['expected'], '2026-12-31')
+        self.assertEqual(items['postclose']['expected'][:10], '2026-12-31')
+
     def test_weekly_market_and_upload_failures(self):
         for status, upload, d, expected in [('FULL_WEEK', 'FAILED', '2025-06-06', 'log_error'),
                                             ('WEEK_TO_DATE', 'DONE', '2025-06-06', 'log_error'),

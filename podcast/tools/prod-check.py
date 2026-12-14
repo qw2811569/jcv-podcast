@@ -48,10 +48,13 @@ def at(d, hhmm):
 def due(now, schedule, skip=None):
     for offset in range(35):
         d = now.date() - DAY * offset
-        if skip and skip(d):
-            continue
         for hhmm in reversed(schedule.get(d.weekday(), ())):
             if at(d, hhmm) <= now:
+                skipped = skip(d) if skip else False
+                if skipped is None:  # Unknown calendar, so no earlier date is safe.
+                    return None
+                if skipped:
+                    break
                 return at(d, hhmm)
 
 
@@ -127,11 +130,13 @@ def calendar_for(root, year):
             newest = max(candidates, key=lambda p: tuple(map(int, re.findall(r'\d+', p.name))))
             cal = data(newest)
             if cal.get('year') == year and isinstance(cal.get('non_trading_dates'), list):
-                return {day(s) for s in cal['non_trading_dates']}
+                dates = {day(s) for s in cal['non_trading_dates']}
+                if all(d and d.year == year for d in dates):
+                    return dates
             break
 
 
-def market_due(calendar, now, hhmm):
+def market_due(calendar, now, hhmm, weekly=True):
     for offset in range(32):
         d = now.date() - offset * DAY
         if d.weekday() >= 5 or now < at(d, hhmm):
@@ -140,8 +145,16 @@ def market_due(calendar, now, hhmm):
         if closed is None:
             return None, False
         if d not in closed:
-            later = (d + DAY * n for n in range(1, 5 - d.weekday()))
-            return d, all(other in (calendar(other.year) or ()) for other in later)
+            if not weekly:
+                return d, False
+            for n in range(1, 5 - d.weekday()):
+                other = d + DAY * n
+                holidays = calendar(other.year)
+                if holidays is None:
+                    return None, False
+                if other not in holidays:
+                    return d, False
+            return d, True
     return None, False
 
 
@@ -277,7 +290,8 @@ class Audit:
         return self.calendars[year]
 
     def closed(self, d):
-        return d in (self.calendar(d.year) or ())
+        holidays = self.calendar(d.year)
+        return None if holidays is None else d in holidays
 
     def scheduled_episodes(self, until, hhmm, friday_only=False, market=False):
         # Use registered exceptions first. Otherwise retain the cadence even
@@ -287,18 +301,25 @@ class Audit:
             nominal = until.date() - DAY * offset
             if nominal.weekday() not in ((4,) if friday_only else (2, 4)):
                 continue
-            if self.closed(nominal) and (market or nominal not in self.slots):
-                continue
             air = self.slots.get(nominal, nominal)
             if at(air, hhmm) <= until:
-                dates.append(air)
-        return sorted(set(dates), reverse=True)
+                closed = self.closed(nominal)
+                if closed is None:
+                    break
+                if not closed or (not market and nominal in self.slots):
+                    dates.append(air)
+        # Consumers need at most two dates. Never fill a gap with an older slot.
+        return (sorted(set(dates), reverse=True) + [None, None])[:2]
 
     def friday_dates(self):
         return sorted((d for slot, d in self.slots.items()
                        if slot.weekday() == 4 and d <= self.now.date()), reverse=True)
 
     def add(self, key, name, latest, expected, detail, *, status=None, **conditions):
+        if expected is None and key not in ('lane-exits', 'cd-puller'):
+            missing = sorted(str(y) for y, dates in self.calendars.items() if dates is None)
+            status = 'empty'
+            detail = '缺交易日曆 ' + '、'.join(missing) if missing else '無法判定到期日'
         self.items.append(dict(id=key, name=name, latest=iso(latest), expected=iso(expected),
                                status=status or check(latest, expected, **conditions),
                                detail=detail[:200]))
@@ -325,7 +346,7 @@ class Audit:
         witness = {}
         # T-1 collects preclose inputs without writing a delivery witness.
         # Successful retries also leave the first delivery's witness intact.
-        needs_witness = key == 'postclose' and expected.weekday() in (2, 4)
+        needs_witness = key == 'postclose' and expected and expected.weekday() in (2, 4)
         if needs_witness:
             witness = data(self.root / '.tmp/post-close/latest.json')
         waiting = pending(record, witness)
@@ -375,10 +396,10 @@ class Audit:
         recent, previous = self.scheduled_episodes(self.settled, 1800)[:2]
         friday, prior = self.scheduled_episodes(self.settled, 1800, friday_only=True)[:2]
         briefs = [d for d in (recent, previous) if self.receipt(d, 'cowork/brief.research.json')]
-        self.add('research-brief', '研究交接 brief', max(briefs, default=None), recent,
+        self.add('research-brief', '研究交接 brief', max(briefs, default=None), recent if previous else None,
                  f'最近兩集有研究 brief 的集數 {len(briefs)}', missing=len(briefs) != 2)
 
-        calls = next((d for d in self.friday_dates() if d <= friday
+        calls = next((d for d in self.friday_dates() if friday and d <= friday
                       and self.receipt(d, 'published-calls.json').get('calls')), None)
         self.add('published-calls', '週五開獎母體', calls, prior, '允許最近兩個週五任一集')
 
@@ -390,8 +411,8 @@ class Audit:
         latest = max((d for d, _ in weekly), default=None)
         unsettled = [d for d, e in weekly if not e.get('settlement_ref')]
         dates = [self.episode(d) or iso(d) for d in unsettled[-6:]]
-        selection = due(self.settled, {4: (1800,)}, self.closed).date()
-        self.add('research-mainline', '研究主線週度紀錄', latest, selection,
+        selection = due(self.settled, {4: (1800,)}, self.closed)
+        self.add('research-mainline', '研究主線週度紀錄', latest, selection and selection.date(),
                  f'未結算 {len(unsettled)} 筆 ' + '、'.join(dates))
 
         preview = self.scheduled_episodes(self.settled, 1825, friday_only=True, market=True)[0]
@@ -410,10 +431,16 @@ class Audit:
         latest, doc = None, {}
         for path in reversed(files(folder / 'state', r'\d{4}-\d\d-\d\d-(?:wed|fri(?:-[12])?)\.json')):
             d = day(path.name[:10])
-            if not d or self.closed(d) or d.weekday() not in FEED or (d.weekday() == 2) != ('-wed.' in path.name):
+            if not d or d.weekday() not in FEED or (d.weekday() == 2) != ('-wed.' in path.name):
                 continue
             slot = at(d, 1840 if 'fri-2' in path.name else 1535)
             if slot <= self.settled:
+                closed = self.closed(d)
+                if closed is None:
+                    expected = None
+                    break
+                if closed:
+                    continue
                 doc = data(path)
                 if day(doc.get('date')) == d:
                     latest = slot
@@ -450,7 +477,7 @@ class Audit:
             if report or self.now - started > BATCH_GRACE:
                 break
             cutoff = self.now - BATCH_GRACE
-        expected, full = market_due(self.calendar, cutoff, 1820 if weekly else 810)
+        expected, full = market_due(self.calendar, cutoff, 1820 if weekly else 810, weekly)
         latest = day(report.get('data_date'))
         upload = obj(report.get('upload' if weekly else 'margin_upload')).get('status')
         failed = upload not in ('DONE', 'NO_NEW_FILES')
@@ -480,11 +507,11 @@ class Audit:
         dated = sorted((d for d in self.episodes if d <= today), reverse=True)
         transcript = next((d for d in dated if self.receipt(d, 'transcript-receipt.json')), None)
         evidence = max(published | ({transcript} if transcript else set()), default=None)
-        expected = max(scheduled, evidence) if evidence else scheduled
+        expected = max(scheduled, evidence) if scheduled and evidence else scheduled
         self.add('local-airing', '本機已播證據', evidence, expected, '依登錄或逐字稿收據，未連線查詢 RSS')
 
-        last_sync = due(self.settled, POST, self.closed).date()
-        sync_due = self.scheduled_episodes(at(last_sync, 0), 2359)[0]
+        last_sync = due(self.settled, POST, self.closed)
+        sync_due = last_sync and self.scheduled_episodes(at(last_sync.date(), 0), 2359)[0]
         self.add('registry-sync', '已播登錄同步', max(published, default=None), sync_due,
                  '播出後下一次盤後排程才到期', missing=not self.episode(sync_due),
                  error=sync_due not in published)
@@ -504,10 +531,14 @@ class Audit:
                  missing=ledger != 'VERIFIED')
 
         def skip_scorecard(d):
-            return self.closed(d) or (self.closed(d + DAY) and d + DAY not in self.slots)
+            closed = self.closed(d)
+            if closed is None or closed or d + DAY in self.slots:
+                return closed
+            return self.closed(d + DAY)
 
-        tuesday = due(self.settled, {1: (1830,)}, skip_scorecard).date()
-        target = self.slots.get(tuesday + DAY, tuesday + DAY)
+        deadline = due(self.settled, {1: (1830,)}, skip_scorecard)
+        tuesday = deadline and deadline.date()
+        target = tuesday and self.slots.get(tuesday + DAY, tuesday + DAY)
         score = self.receipt(target, 'weekly-scorecard-delivery.json')
         stamp = day(score.get('generated_at'))
         ep = self.episode(target)
