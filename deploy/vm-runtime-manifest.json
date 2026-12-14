@@ -122,6 +122,10 @@
       "sha256": "18f2b15e08513289b531022d9866a0a25db33ff33cbce65782af293b52ab0b9e"
     },
     {
+      "path": "podcast/app-tools/twse-fetch/trading-calendar-2026-v1.0.1.json",
+      "sha256": "04f7267c6947e4849109e46dede2bda96acf8a724fad5756713ef7a69f995a74"
+    },
+    {
       "path": "podcast/audience-and-tone.md",
       "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
     },
@@ -1544,6 +1548,10 @@
     {
       "path": "podcast/tools/prepare-tuesday-scorecard.mjs",
       "sha256": "e96355b8e6e6d4734e4485dd5d91ff7baa47077cd6d1a0b2a1d99d9866ae6306"
+    },
+    {
+      "path": "podcast/tools/prod-check.py",
+      "sha256": "d02c944c99e0276d0532cd657e9aeac1a7e17ce0bd439bb1d70d6e0e8194957c"
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",

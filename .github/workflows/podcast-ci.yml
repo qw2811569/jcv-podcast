@@ -102,6 +102,9 @@ jobs:
           test_drive_receive_runtime
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests
+      - name: Read-only Podcast production audit
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 podcast/tools/prod-check.test.py
       - name: Runtime manifest closure and manifest-only lane verification
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/runtime-manifest.test.py
