@@ -16,7 +16,7 @@
    - 先保持 `enabled: false`，直到完成下方首次登記並通過 `--dry-run` 再開啟。
 3. **人工關卡與放行權責說明（依 2026-12-11 本人與 HA 裁示）**：
    - **「CD 不用問」自動換版範圍**：CD 開通並完成自動還原演練後，凡已合併至 `release/p3-drive-flow-v3` 且同一 head CI 全綠的一般產品程式改動（包含隨程式更新重封的 `deploy/vm-runtime-manifest.json`、`**/*.schema.json`、`podcast/tools/vendor/**`），在非禁止窗由 CD 自動換上正式機，不再逐次問人；週三／週五 `15:00–19:30` 等 `blackout_windows` 一律不換。
-   - **保留於 `manual_gate_paths` 的受控路徑**：CD 自身（`deploy/cd.json`、`deploy/cd/**`）、CI（`.github/workflows/**`）、相依套件（`package.json`、`package-lock.json`）、排程與主機入口（`**/*.plist`、`.host-runtime/**`、`deploy/systemd-user*/**`）及其他部署控制檔（`deploy/runtime-external-inputs.json`、`deploy/drive-candidate-runtime.production.json`、`deploy/check-runtime-closure.py`、`deploy/install-*.py`、`deploy/prepare-*.py`、`deploy/prod-controller/**`、`deploy/legacy-exclusion/**`）。
+   - **保留於 `manual_gate_paths` 的受控路徑**：CD 自身（`deploy/cd.json`、`deploy/cd/**`）、CI（`.github/workflows/**`、`scripts/ci/**`）、相依套件（`package.json`、`package-lock.json`）、排程與主機入口（`**/*.plist`、`.host-runtime/**`、`deploy/systemd-user*/**`）及其他部署控制檔（`deploy/runtime-external-inputs.json`、`deploy/drive-candidate-runtime.production.json`、`deploy/check-runtime-closure.py`、`deploy/install-*.py`、`deploy/prepare-*.py`、`deploy/prod-controller/**`、`deploy/legacy-exclusion/**`）。
    - **HA 放行分級（誰放行、何時問本人）**：
      - **必須先問本人**：新增常駐排程（含新增 `*.plist`）、需要 `sudo`、改權限、碰憑證。
      - **由 HA 直接放行（不問本人）**：其餘命中關卡的改動（CD 本身、CI 設定、相依套件、既有排程與主機入口），由 HA 依 Opus 審查報告與 PR 內文「改檔摘要」核定放行。
@@ -58,7 +58,8 @@
 4. **中途失敗保留標記**：進入寫入階段（`mutated=True`）後任一步失敗或被 `SIGKILL`，日誌留存步驟且**保留 `.qop28-maintenance` 不移除**，讓所有 lane 維持 exit 75 停住，不跑混版。
 5. **純日誌 `rollback`（無後備覆寫）**：
    - **無日誌或未動過檔**（`PREPARING`／`MARKER_SET`／`BACKUP_DONE`／`ABORTED`／`ROLLED_BACK`）：**一個檔都不動**，僅清除自己所建且原行程已死的標記（絕不刪操作者標記），回報 `NOTHING_TO_ROLL_BACK`，絕不覆寫正式根既有漂移。
-   - **動過檔的交易**（`CODE_PROJECTING`..`COMPLETED`／`FAILED`）：只用該筆日誌＋備份還原（含刪除新版新增檔與復原被刪檔），**絕不讀取壞版本的 manifest 或任何新版程式**；可重複執行且可接手已死行程的同類標記。
+   - **已在目標版**（`COMPLETED` 且日誌目標、退回目標和 `current` 一致）也回 `NOTHING_TO_ROLL_BACK`，不覆寫檔案。
+   - **其餘動過檔的交易**（`CODE_PROJECTING`..`COMPLETED`／`FAILED`／`ROLLING_BACK`）：只用該筆日誌＋備份還原（含刪除新版新增檔與復原被刪檔），**絕不讀取壞版本的 manifest 或任何新版程式**；可重複執行且可接手已死行程的同類標記。
    - **日誌損毀（`CORRUPT_JOURNAL`）**：立即停住、**保留維護標記讓 lane 停住**、報錯交由人工處理，絕不猜測還原。
 
 ---
@@ -67,27 +68,34 @@
 
 > 在 `JP-33`（`c4f650a3`）、`JP-34`（`dfa5e9a4`）完成 12/14 正式機整版換版與驗證，且 `CD-4` 隨後已合併至 `release/p3-drive-flow-v3` 並換上正式根、正式根已對應 `BASE_SHA` 後執行；不搬任何資料、不改 plist。
 
+**lane 未停時的處理（§四、§六、§七.3 共用）**：每段在獨立 shell 執行。若查詢失敗或尚在執行，標記會擋下後續排程，既有工作仍須等它結束。僅限剛建立標記、在首次 lane 檢查就中止且尚未改檔時，保留標記，隔 30 秒重新執行該段的 `for j ... done`（§四另查 drive-feed），最多等 5 分鐘。全部明確為 `not running` 後，以畫面上的路徑、建立時間及 `manual-operator` 內容核對是本人這次建立且無他人接手，才用 `rm "$MNT"` 移除並重跑整段。逾時、來源不明、已動檔或健檢失敗都要保留標記交 HA。§七.2 的 CD 標記只依復原程序解除。
+
 ### 1. 先放維護標記，再確認排程停妥並備份
 
 ```sh
-RT=/Volumes/JCV-Projects/runtime/jcv-podcast
-PIN="$HOME/.config/jcv-podcast/mac-pins.runtime-jcv-podcast.env"
-MNT="$HOME/.config/jcv-podcast/.qop28-maintenance"
-BK="/Volumes/JCV-Projects/runtime/_cd/backups/jcv-podcast-pre-cd4-$(date +%Y%m%dT%H%M%S)"
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+PIN="${PIN:-$HOME/.config/jcv-podcast/mac-pins.runtime-jcv-podcast.env}"
+MNT="${MNT:-$HOME/.config/jcv-podcast/.qop28-maintenance}"
+BK="${BK:-/Volumes/JCV-Projects/runtime/_cd/backups/jcv-podcast-pre-cd4-$(date +%Y%m%dT%H%M%S)}"
+: "${RT:?}" "${PIN:?}" "${MNT:?}" "${BK:?}"
 
 # 1. 先確認沒有其他人既有的維護標記，確認無誤後才建立（切勿覆蓋或誤刪他人標記）
 if [ -e "$MNT" ] || [ -L "$MNT" ]; then
   echo "ABORT: maintenance marker already exists: $MNT" >&2
   exit 1
 fi
-printf '{"owned_by":"manual-operator"}\n' > "$MNT"
+mkdir -p "$(dirname "$MNT")"
+(umask 077; set -C; printf '{"owned_by":"manual-operator"}\n' > "$MNT")
 chmod 600 "$MNT"
 
-# 2. 等待並確認 6 支 local.jcv.podcast.* 與 drive-feed 均為 not running
+# 2. 阻塞式確認 6 支 local.jcv.podcast.* 與 drive-feed 均為 not running（任一仍在跑或查詢失敗立即中止）
 for j in postclose release mainline-deadline biaotai-preview recording-preflight drive-receive; do
-  launchctl print "gui/$(id -u)/local.jcv.podcast.$j" | grep -E 'state =|last exit code ='
+  out=$(launchctl print "gui/$(id -u)/local.jcv.podcast.$j" 2>&1) || { echo "ABORT: launchctl probe failed for $j；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
+  printf '%s\n' "$out" | grep -Eq '(^|[[:space:]])state[[:space:]]*=[[:space:]]*not running([[:space:]]|$)' || { echo "ABORT: lane $j is not stopped；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
 done
-launchctl print "gui/$(id -u)/jcv-podcast-drive-feed" | grep -E 'state =|last exit code ='
+df_out=$(launchctl print "gui/$(id -u)/jcv-podcast-drive-feed" 2>&1) || { echo "ABORT: launchctl probe failed for jcv-podcast-drive-feed；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
+printf '%s\n' "$df_out" | grep -Eq '(^|[[:space:]])state[[:space:]]*=[[:space:]]*not running([[:space:]]|$)' || { echo "ABORT: jcv-podcast-drive-feed is not stopped；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
 
 # 3. 唯讀備份現行 manifest、config 與 pin（不印出 pin 內容）
 mkdir -p "$BK"
@@ -100,6 +108,10 @@ cp -p "$RT/deploy/vm-runtime-manifest.json" "$BK/vm-runtime-manifest.json.bak"
 ### 2. 建立 `.cd-host-config.json`（僅寫本機路徑與執行檔，不含密鑰）
 
 ```sh
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+: "${RT:?}"
+
 cat > "$RT/.cd-host-config.json" <<'JSON'
 {
   "pin_file": "~/.config/jcv-podcast/mac-pins.runtime-jcv-podcast.env",
@@ -118,6 +130,13 @@ chmod 600 "$RT/.cd-host-config.json"
 > `SRC_DIR` 為已包含 `JP-33`、`JP-34` 與 `CD-4` 的乾淨 `release/p3-drive-flow-v3` 來源樹（`git archive` 匯出），`BASE_SHA` 為該 commit 40 碼 SHA。本指令預設**只做核對與登記**（建立 `releases/<BASE_SHA>/`、逐檔核對現行正式根與 `BASE_SHA` 及 pin 完全一致、設定 `current -> releases/<BASE_SHA>`、並以 `--allow-maintenance-marker` 跑完 5 lane ＋ `drive-receive --verify-only`），不會搬動任何資料，也不會移除你放的維護標記。
 
 ```sh
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+: "${RT:?}" "${SRC_DIR:?}" "${BASE_SHA:?}"
+[ -d "$SRC_DIR" ] || { echo "ABORT: missing SRC_DIR: $SRC_DIR" >&2; exit 1; }
+[ "${#BASE_SHA}" -eq 40 ] || { echo "ABORT: BASE_SHA must be 40-char hex" >&2; exit 1; }
+case "$BASE_SHA" in *[!0-9a-f]*) echo "ABORT: BASE_SHA must be 40-char hex" >&2; exit 1 ;; esac
+
 /usr/bin/python3 -I -B "$SRC_DIR/deploy/cd/release.py" bootstrap-baseline \
   --source-dir "$SRC_DIR" \
   --runtime-root "$RT" \
@@ -129,8 +148,16 @@ chmod 600 "$RT/.cd-host-config.json"
 ### 4. 確認標記歸屬後移除維護標記並驗證完整 healthcheck
 
 ```sh
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+MNT="${MNT:-$HOME/.config/jcv-podcast/.qop28-maintenance}"
+: "${RT:?}" "${MNT:?}" "${BASE_SHA:?}"
+[ "${#BASE_SHA}" -eq 40 ] || { echo "ABORT: BASE_SHA must be 40-char hex" >&2; exit 1; }
+case "$BASE_SHA" in *[!0-9a-f]*) echo "ABORT: BASE_SHA must be 40-char hex" >&2; exit 1 ;; esac
+
 # 僅移除自己上面建立的 manual-operator 標記（不可誤刪 CD 程式正在使用的 jcv-podcast-cd 標記）
-grep -q '"manual-operator"' "$MNT" && rm -f "$MNT"
+grep -Fxq '{"owned_by":"manual-operator"}' "$MNT"
+rm "$MNT"
 
 /usr/bin/python3 -I -B "$RT/current/deploy/cd/release.py" healthcheck \
   --runtime-root "$RT" \
@@ -149,31 +176,99 @@ grep -q '"manual-operator"' "$MNT" && rm -f "$MNT"
 
 ---
 
-## 六、合法更新 `.podcast-local.json` 後重建基準（`RELEASE_PIN_MISMATCH` 排除）
+### 隔離還原演練與收據
 
-因每個 `releases/<sha>/.jcv-release-manifest.json` 皆綁定當時 `.podcast-local.json` 的 SHA-256，若合法異動過 `.podcast-local.json`（例如調整 `enabledLanes`），既有 `releases/<CURRENT_SHA>` 會報 `RELEASE_PIN_MISMATCH`，須在安全時窗重新登記該 `CURRENT_SHA`：
+在 mac-mini 已審查的任務 worktree 根目錄執行。使用開發端的真 `cd_puller.py`、本機合成 Git 版本與隔離 runtime。GitHub checks、launchctl、Telegram 用替身，測試指定不存在的 `no-tg.env`。
 
 ```sh
-RT=/Volumes/JCV-Projects/runtime/jcv-podcast
-PIN="$HOME/.config/jcv-podcast/mac-pins.runtime-jcv-podcast.env"
-MNT="$HOME/.config/jcv-podcast/.qop28-maintenance"
+set -eu
+: "${PWD:?}"
+mkdir -p .tmp
+TMPDIR="$PWD/.tmp" PYTHONDONTWRITEBYTECODE=1 PODCAST_SAVE_REHEARSAL=1 python3 deploy/cd/test_release.py -v PodcastCdTest.test_real_cd_puller_gates_windows_auto_rollback_and_deploy
+```
+
+只驗本次輸出 `Rehearsal receipt:` 所指的 `.tmp/rehearsal-receipt/<tx_id>.json`，交主控移至 tools/ 保存。`skipped`、無新檔或只有舊收據都不算通過。核對 `state=ROLLED_BACK`、不同的 `from_sha`（前版）與 `target_sha`（失敗新版）、非空 `rolled_back_at_utc`，以及四步 `returncode` 依序為 `activate=0`、`healthcheck=1`（刻意觸發）、`rollback=0`、`rollback_healthcheck=0`。
+
+## 六、合法更新 `.podcast-local.json` 後重建基準（`RELEASE_PIN_MISMATCH` 排除）
+
+因每個 `releases/<sha>/.jcv-release-manifest.json` 皆綁定當時 `.podcast-local.json` 的 SHA-256，若合法異動過 `.podcast-local.json`（例如調整 `enabledLanes`），既有 `releases/<CURRENT_SHA>` 會報 `RELEASE_PIN_MISMATCH`，且必須同步更新 pin 檔內的 `PODCAST_VM_CONFIG_SHA256`（否則 `healthcheck` 與各 lane 會報 `EXTERNAL_CONFIG_PIN_MISMATCH`／`VM_RUNTIME_CONFIG_PIN_MISMATCH`），須在安全時窗重新登記該 `CURRENT_SHA`：
+
+從已審查的 CD-4b 原始碼根目錄執行，`SRC_DIR` 須為現版的乾淨匯出。先驗證候選版與現版一致，再把舊版移入畫面列出的重建目錄，健檢通過才刪備份。失敗時保留標記，確認 `current`、重建目錄下的 `previous` 與設定 pin，交 HA 排除後重試。**重建後不能直接退回更早的版本**，前版仍綁舊設定。遇到 `RELEASE_PIN_MISMATCH` 時停止，不可改走 §七的 activate 或手動還原。交 HA 先核准並恢復相容設定和 pin，再重建現版基準。
+
+```sh
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+PIN="${PIN:-$HOME/.config/jcv-podcast/mac-pins.runtime-jcv-podcast.env}"
+MNT="${MNT:-$HOME/.config/jcv-podcast/.qop28-maintenance}"
+: "${RT:?}" "${PIN:?}" "${MNT:?}" "${CURRENT_SHA:?}" "${SRC_DIR:?}"
+[ -d "$SRC_DIR" ] || { echo "ABORT: missing SRC_DIR: $SRC_DIR" >&2; exit 1; }
+[ "${#CURRENT_SHA}" -eq 40 ] || { echo "ABORT: CURRENT_SHA must be 40-char hex" >&2; exit 1; }
+case "$CURRENT_SHA" in *[!0-9a-f]*) echo "ABORT: CURRENT_SHA must be 40-char hex" >&2; exit 1 ;; esac
+[ ! -L "$RT/releases" ] && [ ! -L "$RT/releases/$CURRENT_SHA" ] && [ -d "$RT/releases/$CURRENT_SHA" ] &&
+  [ "$(readlink "$RT/current")" = "$RT/releases/$CURRENT_SHA" ] || { echo "ABORT: current does not match CURRENT_SHA" >&2; exit 1; }
 
 [ ! -e "$MNT" ] && [ ! -L "$MNT" ] || { echo "ABORT: marker exists" >&2; exit 1; }
-printf '{"owned_by":"manual-operator"}\n' > "$MNT" && chmod 600 "$MNT"
+mkdir -p "$(dirname "$MNT")"
+(umask 077; set -C; printf '{"owned_by":"manual-operator"}\n' > "$MNT")
+chmod 600 "$MNT"
 for j in postclose release mainline-deadline biaotai-preview recording-preflight drive-receive; do
-  launchctl print "gui/$(id -u)/local.jcv.podcast.$j" | grep -E 'state ='
+  out=$(launchctl print "gui/$(id -u)/local.jcv.podcast.$j" 2>&1) || { echo "ABORT: launchctl probe failed for $j；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
+  printf '%s\n' "$out" | grep -Eq '(^|[[:space:]])state[[:space:]]*=[[:space:]]*not running([[:space:]]|$)' || { echo "ABORT: lane $j is not stopped；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
 done
 
-# 若同時更新了 pin 檔內的 PODCAST_VM_CONFIG_SHA256，請先以安全方式寫入（切勿印出內容）
-rm -f "$RT/current"
-rm -rf "$RT/releases/$CURRENT_SHA"
+# 從審查過的 CD-4b 原始碼根目錄操作。先準備候選版，不碰現版。
+/usr/bin/python3 -I -B - "$RT" "$PIN" "$MNT" "$CURRENT_SHA" "$SRC_DIR" <<'PY'
+import os, re, shutil, sys, tempfile
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd() / "deploy/cd"))
+import release as cd
 
-/usr/bin/python3 -I -B "$SRC_DIR/deploy/cd/release.py" bootstrap-baseline \
-  --source-dir "$SRC_DIR" \
-  --runtime-root "$RT" \
-  --sha "$CURRENT_SHA"
+rt, pin, marker, sha, src = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4], Path(sys.argv[5])
+link, current = rt/"current", rt/"releases"/sha
+if cd._resolve_pin_file(rt, None) != pin or cd._resolve_maintenance_marker(rt, None) != marker:
+    raise SystemExit("ABORT: host paths differ")
+cd.cmd_preflight(src, rt, require_migrated=False, allow_maintenance_marker=True)
+if not cd.verify_release_dir(current)[0]:
+    raise SystemExit("ABORT: current verification failed")
+stage = Path(tempfile.mkdtemp(prefix=".rebuild-", dir=rt))
+candidate, backup = stage/"candidate", stage/"previous"
+print("Rebuild directory:", stage, flush=True)
+cd.cmd_prepare(src, rt, candidate, sha)
+# 僅允許設定雜湊變動，程式、政策檔、wrapper 必須同版。
+for rel in (cd.VM_MANIFEST_REL, cd.EXTERNAL_INPUTS_REL, "deploy/cd/release.py"):
+    if (candidate/rel).read_bytes() != (current/rel).read_bytes():
+        raise SystemExit("ABORT: source differs from current")
+cd._verify_live_parity(rt, candidate, pin)
+cd._assert_regular_file(pin, "pin")
+raw = pin.read_bytes()
+def update(m):
+    _, quote = cd._strip_optional_quotes_bytes(m[2].strip())
+    return m[1] + quote + cd._file_sha256(rt/cd.LOCAL_CONFIG_REL).encode("ascii") + quote + m[3]
+updated, count = re.subn(rb"^([ \t]*(?:export[ \t]+)?PODCAST_VM_CONFIG_SHA256=)([^\r\n]*)(\r?)$", update, raw, flags=re.M)
+if count != 1:
+    raise SystemExit("ABORT: expected exactly one config pin")
+locks = cd._wait_lanes_and_acquire_locks(rt, cd._load_host_config(rt), wait_sec=5)
+try:
+    if os.readlink(link) != str(current):
+        raise SystemExit("ABORT: current changed")
+    current.rename(backup)
+    try:
+        candidate.rename(current)
+        cd._atomic_write_bytes(pin, updated, pin.stat().st_mode & 0o777)
+        cd.cmd_healthcheck(rt, sha, link, allow_maintenance_marker=True)
+    except BaseException:
+        if current.exists():
+            current.rename(candidate)
+        backup.rename(current)
+        raise
+    shutil.rmtree(backup)
+    stage.rmdir()
+finally:
+    cd._release_runtime_locks(locks)
+PY
 
-grep -q '"manual-operator"' "$MNT" && rm -f "$MNT"
+grep -Fxq '{"owned_by":"manual-operator"}' "$MNT"
+rm "$MNT"
 /usr/bin/python3 -I -B "$RT/current/deploy/cd/release.py" healthcheck \
   --runtime-root "$RT" --expected-sha "$CURRENT_SHA" --link "$RT/current"
 ```
@@ -184,60 +279,231 @@ grep -q '"manual-operator"' "$MNT" && rm -f "$MNT"
 
 ### 1. 標準純日誌退回（優先使用）
 
-```sh
-RT=/Volumes/JCV-Projects/runtime/jcv-podcast
-MNT="$HOME/.config/jcv-podcast/.qop28-maintenance"
+> **退回判定準則**：**必須看到 `"status": "ROLLED_BACK"` 才算完成退回**。若先前有一次換版因 lane 忙或 preflight 被拒而留下 `ABORTED` 日誌，`rollback` 會回傳 `ok: true` 與 `"status": "NOTHING_TO_ROLL_BACK"` 且正式機仍留在現版（`CURRENT_SHA`）。若看到 `NOTHING_TO_ROLL_BACK` 且 `current` 尚未指向 `PREV_SHA`，下方腳本會回傳 exit code 2 提醒改跑緊接在後的舊版 `activate` 指令。
 
-# 若有先前交易日誌與備份（或已完成上一版），執行純日誌還原：
-/usr/bin/python3 -I -B "$RT/releases/<PREV_SHA>/deploy/cd/release.py" rollback \
+```sh
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+: "${RT:?}" "${PREV_SHA:?}"
+[ "${#PREV_SHA}" -eq 40 ] || { echo "ABORT: PREV_SHA must be 40-char hex" >&2; exit 1; }
+case "$PREV_SHA" in *[!0-9a-f]*) echo "ABORT: PREV_SHA must be 40-char hex" >&2; exit 1 ;; esac
+
+RB_OUT=$(/usr/bin/python3 -I -B "$RT/releases/$PREV_SHA/deploy/cd/release.py" rollback \
   --runtime-root "$RT" \
-  --target "$RT/releases/<PREV_SHA>" \
-  --link "$RT/current"
+  --target "$RT/releases/$PREV_SHA" \
+  --link "$RT/current")
+printf '%s\n' "$RB_OUT"
+
+RB_STATUS=$(printf '%s' "$RB_OUT" | /usr/bin/python3 -I -B -c 'import json,sys; print(json.load(sys.stdin).get("status",""))')
+if [ "$RB_STATUS" = "ROLLED_BACK" ]; then
+  /usr/bin/python3 -I -B "$RT/current/deploy/cd/release.py" healthcheck \
+    --runtime-root "$RT" --expected-sha "$PREV_SHA" --link "$RT/current"
+elif [ "$RB_STATUS" = "NOTHING_TO_ROLL_BACK" ]; then
+  CUR_TARGET=$(readlink "$RT/current" 2>/dev/null || true)
+  case "$CUR_TARGET" in
+    *"/$PREV_SHA"|"$PREV_SHA")
+      echo "current already points to $PREV_SHA"
+      /usr/bin/python3 -I -B "$RT/current/deploy/cd/release.py" healthcheck \
+        --runtime-root "$RT" --expected-sha "$PREV_SHA" --link "$RT/current"
+      ;;
+    *)
+      echo "ABORT: rollback returned NOTHING_TO_ROLL_BACK while current ($CUR_TARGET) != $PREV_SHA; run activate fallback below." >&2
+      exit 2
+      ;;
+  esac
+else
+  echo "ABORT: unexpected rollback status: $RB_STATUS" >&2
+  exit 1
+fi
+```
+
+若上面因先前 `ABORTED` 日誌而回報 `NOTHING_TO_ROLL_BACK`（exit 2）且 `current` 仍在 `$CURRENT_SHA`，改執行舊版 `activate` 退回 `$PREV_SHA`：
+
+```sh
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+: "${RT:?}" "${PREV_SHA:?}" "${CURRENT_SHA:?}"
+for s in "$PREV_SHA" "$CURRENT_SHA"; do
+  [ "${#s}" -eq 40 ] || { echo "ABORT: SHA must be 40-char hex" >&2; exit 1; }
+  case "$s" in *[!0-9a-f]*) echo "ABORT: SHA must be 40-char hex" >&2; exit 1 ;; esac
+done
+
+/usr/bin/python3 -I -B "$RT/releases/$PREV_SHA/deploy/cd/release.py" activate \
+  --runtime-root "$RT" \
+  --target "$RT/releases/$PREV_SHA" \
+  --link "$RT/current" \
+  --prev-sha="$CURRENT_SHA"
+
+/usr/bin/python3 -I -B "$RT/current/deploy/cd/release.py" healthcheck \
+  --runtime-root "$RT" --expected-sha "$PREV_SHA" --link "$RT/current"
 ```
 
 ### 2. `CORRUPT_JOURNAL` 人工復原（`rollback` 保留維護標記並拒絕猜測時）
 
-```sh
-RT=/Volumes/JCV-Projects/runtime/jcv-podcast
-PIN="$HOME/.config/jcv-podcast/mac-pins.runtime-jcv-podcast.env"
-MNT="$HOME/.config/jcv-podcast/.qop28-maintenance"
-BROKEN_BK="/Volumes/JCV-Projects/runtime/_cd/backups/corrupt-journal-$(date +%Y%m%dT%H%M%S)"
+先暫停 CD，核對這次失敗的換版收據、維護標記與行程已退出。先查交易編號，這段不需要 `TX_ID`。
 
-# 1. 檢視維護標記與最近交易日誌，確認排程 pid 已結束且所有 lane 為 not running
+```sh
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+MNT="${MNT:-$HOME/.config/jcv-podcast/.qop28-maintenance}"
+: "${RT:?}" "${MNT:?}"
 cat "$MNT"
 cat "$RT/.cd-journal/latest.json" || true
-ls -la "$RT/.cd-journal/"
+ls -lt "$RT/.cd-journal/"
+```
+
+從 `latest.json` 的 `tx_id` 取得 `TX_ID`。若損毀，從 `tx-<id>` 取掉前綴，依收據時間、換版前後 SHA 與標記交叉核對，不可只看排序。從同一次換版收據填入前版 `PREV_SHA`、失敗新版 `TARGET_SHA`，無法唯一確認就保留標記交 HA。以下從已審查的 CD-4b 原始碼根目錄執行，先確認兩版是可信的唯讀版本、標記確屬這次 CD 且無人持有。
+
+- 預設使用交易備份。任一驗證失敗就停，不會自動改走別條路。
+- 若連 `journal.json` 都壞了，先以換版前備份核實新版獨有路徑原先均不存在，兩版清單無誤後，才由 HA 設 `RECOVERY_SOURCE=release` 執行同一段。直接用 `releases/$PREV_SHA` 還原，僅移除內容仍符合新版清單的新增檔。若任一版本無法驗證、設定不符或新檔原先已有資料，停止並交 HA 找完整備份。完成後取消該變數。
+- 健檢失敗時保留原日誌和標記，排除原因後用同一筆交易重跑，無須手動搬回日誌。
+
+```sh
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+PIN="${PIN:-$HOME/.config/jcv-podcast/mac-pins.runtime-jcv-podcast.env}"
+MNT="${MNT:-$HOME/.config/jcv-podcast/.qop28-maintenance}"
+BROKEN_BK="${BROKEN_BK:-/Volumes/JCV-Projects/runtime/_cd/backups/corrupt-journal-$(date +%Y%m%dT%H%M%S)}"
+: "${RT:?}" "${PIN:?}" "${MNT:?}" "${BROKEN_BK:?}" "${PREV_SHA:?}" "${TARGET_SHA:?}" "${TX_ID:?}"
+for s in "$PREV_SHA" "$TARGET_SHA"; do
+  [ "${#s}" -eq 40 ] || exit 1
+  case "$s" in *[!0-9a-f]*) exit 1 ;; esac
+done
+case "$TX_ID" in ""|*[!A-Za-z0-9._-]*) echo "ABORT: invalid TX_ID" >&2; exit 1 ;; esac
+[ ! -e "$BROKEN_BK" ] && [ ! -L "$BROKEN_BK" ] || exit 1
 for j in postclose release mainline-deadline biaotai-preview recording-preflight drive-receive; do
-  launchctl print "gui/$(id -u)/local.jcv.podcast.$j" | grep -E 'state ='
+  out=$(launchctl print "gui/$(id -u)/local.jcv.podcast.$j" 2>&1) || { echo "ABORT: launchctl probe failed for $j；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
+  printf '%s\n' "$out" | grep -Eq '(^|[[:space:]])state[[:space:]]*=[[:space:]]*not running([[:space:]]|$)' || { echo "ABORT: lane $j is not stopped；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
 done
 
-# 2. 依對應 tx-<ID>/backups/（或已驗證之前版 releases/<PREV_SHA>/）與 journal 核對差異後手動還原碼檔／manifest／pin／current
-#    （backups/b*.bin 對應 journal.json 內 replaced_files / removed_files / manifest_backup；切勿印出 PIN 檔其他內容）
-#    若要清除損毀日誌以免 preflight 持續報 CORRUPT_JOURNAL，先搬移備存再建乾淨快照：
-mkdir -p "$BROKEN_BK" && chmod 700 "$BROKEN_BK"
+/usr/bin/python3 -I -B - "$RT" "$PIN" "$MNT" "$PREV_SHA" "$TARGET_SHA" "$TX_ID" "${RECOVERY_SOURCE:-journal}" <<'PY'
+import os, re, stat, sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd() / "deploy/cd"))
+import release as cd
+
+rt, pin, marker = map(Path, sys.argv[1:4])
+prev, target, tx, source = sys.argv[4:]
+def require(ok, reason):
+    if not ok:
+        raise SystemExit("ABORT: " + reason)
+
+require(prev != target and source in ("journal", "release"), "check SHAs and recovery source")
+for d in (rt, rt/"releases", rt/".cd-journal", rt/".cd-journal"/("tx-"+tx)):
+    cd._assert_real_dir(d, "recovery directory")
+require(cd._resolve_pin_file(rt, None) == pin and cd._resolve_maintenance_marker(rt, None) == marker,
+        "host paths differ")
+owner = cd._read_owned_marker(marker)
+require(owner and (owner.get("tx_id") == tx or owner.get("phase") == "rollback-corrupt-journal")
+        and cd._pid_dead_or_self(owner.get("pid")), "unexpected or busy marker")
+link = rt/"current"
+require(cd._active_release_from_link(link, rt)[0] in (prev, target), "unexpected current")
+old, new = rt/"releases"/prev, rt/"releases"/target
+protected = set()
+for root in (old, new):
+    require(cd.verify_release_dir(root)[0], "release verification failed")
+    meta = cd._load_json_regular(root/cd.RELEASE_MANIFEST_FILENAME, "release metadata")
+    require(meta["sha"] == root.name and meta["vm_runtime_manifest_sha256"] == cd._file_sha256(root/cd.VM_MANIFEST_REL),
+            "release identity mismatch")
+    protected.update(cd._load_external_inputs(root))
+cd._assert_regular_file(rt/cd.LOCAL_CONFIG_REL, "config")
+require(cd._load_json_regular(old/cd.RELEASE_MANIFEST_FILENAME, "previous")["vm_config_sha256"]
+        == cd._file_sha256(rt/cd.LOCAL_CONFIG_REL), "previous config mismatch")
+before = cd._load_vm_manifest(old)[1]
+after = cd._load_vm_manifest(new)[1]
+policies = [cd.EXTERNAL_INPUTS_REL, cd.VM_MANIFEST_REL]
+added = set(after) - set(before)
+require(not set(policies).intersection(set(before) | set(after)), "policy overlap")
+for rel in set(before) | set(after) | set(policies):
+    cd._validate_rel_path(rel, "projection")
+    require(not cd._is_forbidden_projection_rel(rel, protected), "protected path")
+    dst = rt/rel
+    cd._assert_no_symlink_ancestors(dst, rt)
+    require(not dst.is_symlink() and (not dst.exists() or dst.is_file()), "unsafe destination")
+for rel in added:
+    require(not (rt/rel).exists() or cd._file_sha256(rt/rel) == after[rel], "changed new file")
+
+# 寫入和刪除清單只取自已核對的版本，日誌不能擴大範圍。
+entries = {}
+if source == "journal":
+    txdir = rt/".cd-journal"/("tx-"+tx)
+    cd._assert_real_dir(txdir/"backups", "backups")
+    j = cd._load_json_regular(txdir/"journal.json", "journal")
+    require(j["schema"] == "jcv.cd-journal/v1" and j["tx_id"] == tx and j["from_sha"] == prev
+            and j["target_sha"] == target and j["mutated"] is True and j["state"] in cd.MUTATED_JOURNAL_STATES,
+            "wrong transaction")
+    for key, expected in (("replaced_files", set(before) & set(after)), ("removed_files", set(before)-set(after))):
+        rows = j[key]
+        require(sorted(e["rel"] for e in rows) == sorted(expected), "unexpected backup list")
+        entries.update((e["rel"], e) for e in rows)
+    require(sorted(j["added_files"]) == sorted(added), "unexpected deletion list")
+    entries[cd.EXTERNAL_INPUTS_REL] = j["external_inputs_backup"]
+    entries[cd.VM_MANIFEST_REL] = j["manifest_backup"]
+
+writes = []
+for rel in sorted(before) + policies:
+    data = (old/rel).read_bytes()
+    mode = stat.S_IMODE((old/rel).stat().st_mode)
+    if source == "journal":
+        e = entries[rel]
+        require(e["rel"] == rel and e["mode"] == mode and re.fullmatch(r"b[0-9]{4,}\.bin", e["backup_file"]),
+                "unsafe backup metadata")
+        backup = cd._verify_backup_entry(txdir/"backups", e)
+        require(backup == data, "backup differs from previous release")
+        data = backup
+    writes.append((rt/rel, data, mode))
+pin_bytes, pin_mode, _ = cd._prepare_manifest_pin_update(pin, cd._file_sha256(old/cd.VM_MANIFEST_REL))
+locks = cd._wait_lanes_and_acquire_locks(rt, cd._load_host_config(rt), wait_sec=5)
+try:
+    for path, data, mode in writes:
+        cd._atomic_write_bytes(path, data, mode)
+    for rel in added:
+        (rt/rel).unlink(missing_ok=True)
+    cd._atomic_write_bytes(pin, pin_bytes, pin_mode)
+    cd._atomic_symlink(old, link)
+finally:
+    cd._release_runtime_locks(locks)
+PY
+
+if ! /usr/bin/python3 -I -B "$RT/releases/$PREV_SHA/deploy/cd/release.py" healthcheck \
+  --runtime-root "$RT" --expected-sha "$PREV_SHA" --link "$RT/current" --allow-maintenance-marker; then
+  echo "ABORT: healthcheck failed; maintenance marker preserved at $MNT" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$BROKEN_BK")"
+mkdir -m 700 "$BROKEN_BK"
 mv "$RT/.cd-journal" "$BROKEN_BK/cd-journal.corrupt"
-
-# 3. 解除前先以 --allow-maintenance-marker 確認 5 lane + drive-receive + 逐檔 sha 全過
-/usr/bin/python3 -I -B "$RT/releases/<PREV_SHA>/deploy/cd/release.py" healthcheck \
-  --runtime-root "$RT" --expected-sha "<PREV_SHA>" --link "$RT/current" --allow-maintenance-marker
-
-# 4. 確認該標記為 jcv-podcast-cd 或 rollback-corrupt-journal 所建後才移除，並再跑一次完整 healthcheck
-grep -Eq '"jcv-podcast-cd"|"manual-operator"' "$MNT" && rm -f "$MNT"
+rm "$MNT"
 /usr/bin/python3 -I -B "$RT/current/deploy/cd/release.py" healthcheck \
-  --runtime-root "$RT" --expected-sha "<PREV_SHA>" --link "$RT/current"
+  --runtime-root "$RT" --expected-sha "$PREV_SHA" --link "$RT/current"
 ```
 
 ### 3. 退回 CD-4 首次登記前狀態（須同時刪 `current` 與 `releases/<BASE_SHA>`）
 
 ```sh
-if [ ! -e "$MNT" ] && [ ! -L "$MNT" ]; then
-  printf '{"owned_by":"manual-operator"}\n' > "$MNT" && chmod 600 "$MNT"
-  for j in postclose release mainline-deadline biaotai-preview recording-preflight drive-receive; do
-    launchctl print "gui/$(id -u)/local.jcv.podcast.$j" | grep -E 'state ='
-  done
-  rm -f "$RT/current"
-  rm -rf "$RT/releases/$BASE_SHA"
-  grep -q '"manual-operator"' "$MNT" && rm -f "$MNT"
+set -eu
+RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+MNT="${MNT:-$HOME/.config/jcv-podcast/.qop28-maintenance}"
+: "${RT:?}" "${MNT:?}" "${BASE_SHA:?}"
+[ "${#BASE_SHA}" -eq 40 ] || { echo "ABORT: BASE_SHA must be 40-char hex" >&2; exit 1; }
+case "$BASE_SHA" in *[!0-9a-f]*) echo "ABORT: BASE_SHA must be 40-char hex" >&2; exit 1 ;; esac
+[ ! -L "$RT/releases" ] && [ ! -L "$RT/releases/$BASE_SHA" ] && [ -d "$RT/releases/$BASE_SHA" ] &&
+  [ "$(readlink "$RT/current")" = "$RT/releases/$BASE_SHA" ] || { echo "ABORT: current does not match BASE_SHA" >&2; exit 1; }
+
+if [ -e "$MNT" ] || [ -L "$MNT" ]; then
+  echo "ABORT: maintenance marker already exists: $MNT" >&2
+  exit 1
 fi
+mkdir -p "$(dirname "$MNT")"
+(umask 077; set -C; printf '{"owned_by":"manual-operator"}\n' > "$MNT")
+chmod 600 "$MNT"
+for j in postclose release mainline-deadline biaotai-preview recording-preflight drive-receive; do
+  out=$(launchctl print "gui/$(id -u)/local.jcv.podcast.$j" 2>&1) || { echo "ABORT: launchctl probe failed for $j；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
+  printf '%s\n' "$out" | grep -Eq '(^|[[:space:]])state[[:space:]]*=[[:space:]]*not running([[:space:]]|$)' || { echo "ABORT: lane $j is not stopped；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
+done
+rm -f "$RT/current"
+rm -rf "$RT/releases/$BASE_SHA"
+grep -Fxq '{"owned_by":"manual-operator"}' "$MNT"
+rm "$MNT"
 ```
 確認 `~/Library/Logs/jcv-podcast/release.log` 下一輪 `rc=0`，且 `jcv-ops` 端保持 `enabled: false` 或暫停 `podcast-runtime`。
