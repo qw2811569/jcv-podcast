@@ -59,6 +59,7 @@
 5. **純日誌 `rollback`（無後備覆寫）**：
    - **無日誌或未動過檔**（`PREPARING`／`MARKER_SET`／`BACKUP_DONE`／`ABORTED`／`ROLLED_BACK`）：**一個檔都不動**，僅清除自己所建且原行程已死的標記（絕不刪操作者標記），回報 `NOTHING_TO_ROLL_BACK`，絕不覆寫正式根既有漂移。
    - **已在目標版**（`COMPLETED` 且日誌目標、退回目標和 `current` 一致）也回 `NOTHING_TO_ROLL_BACK`，不覆寫檔案。
+   - **已完成換版**（`COMPLETED`）且要退回前版時，先核對日誌的 `from_sha`、目標版完整性和設定。任一不符就拒絕，不改檔也不建標記。未完成交易仍先掛標記。
    - **其餘動過檔的交易**（`CODE_PROJECTING`..`COMPLETED`／`FAILED`／`ROLLING_BACK`）：只用該筆日誌＋備份還原（含刪除新版新增檔與復原被刪檔），**絕不讀取壞版本的 manifest 或任何新版程式**；可重複執行且可接手已死行程的同類標記。
    - **日誌損毀（`CORRUPT_JOURNAL`）**：立即停住、**保留維護標記讓 lane 停住**、報錯交由人工處理，絕不猜測還原。
 
@@ -187,13 +188,13 @@ mkdir -p .tmp
 TMPDIR="$PWD/.tmp" PYTHONDONTWRITEBYTECODE=1 PODCAST_SAVE_REHEARSAL=1 python3 deploy/cd/test_release.py -v PodcastCdTest.test_real_cd_puller_gates_windows_auto_rollback_and_deploy
 ```
 
-只驗本次輸出 `Rehearsal receipt:` 所指的 `.tmp/rehearsal-receipt/<tx_id>.json`，交主控移至 tools/ 保存。`skipped`、無新檔或只有舊收據都不算通過。核對 `state=ROLLED_BACK`、不同的 `from_sha`（前版）與 `target_sha`（失敗新版）、非空 `rolled_back_at_utc`，以及四步 `returncode` 依序為 `activate=0`、`healthcheck=1`（刻意觸發）、`rollback=0`、`rollback_healthcheck=0`。
+只驗本次輸出 `Rehearsal receipt:` 所指的 `.tmp/rehearsal-receipt/<tx_id>.json`，交主控移至 tools/ 保存。`skipped`、無新檔或只有舊收據都不算通過。核對 `tested_head_sha` 與受審 HEAD 一致、`cd_puller_sha256` 與本次使用的 `cd_puller.py` SHA-256 一致、`tx_id` 與檔名一致。再核對 `state=ROLLED_BACK`、不同的 `from_sha`（前版）與 `target_sha`（失敗新版）、非空 `rolled_back_at_utc`，以及四步 `returncode` 依序為 `activate=0`、`healthcheck=1`（刻意觸發）、`rollback=0`、`rollback_healthcheck=0`。
 
 ## 六、合法更新 `.podcast-local.json` 後重建基準（`RELEASE_PIN_MISMATCH` 排除）
 
 因每個 `releases/<sha>/.jcv-release-manifest.json` 皆綁定當時 `.podcast-local.json` 的 SHA-256，若合法異動過 `.podcast-local.json`（例如調整 `enabledLanes`），既有 `releases/<CURRENT_SHA>` 會報 `RELEASE_PIN_MISMATCH`，且必須同步更新 pin 檔內的 `PODCAST_VM_CONFIG_SHA256`（否則 `healthcheck` 與各 lane 會報 `EXTERNAL_CONFIG_PIN_MISMATCH`／`VM_RUNTIME_CONFIG_PIN_MISMATCH`），須在安全時窗重新登記該 `CURRENT_SHA`：
 
-從已審查的 CD-4b 原始碼根目錄執行，`SRC_DIR` 須為現版的乾淨匯出。先驗證候選版與現版一致，再把舊版移入畫面列出的重建目錄，健檢通過才刪備份。失敗時保留標記，確認 `current`、重建目錄下的 `previous` 與設定 pin，交 HA 排除後重試。**重建後不能直接退回更早的版本**，前版仍綁舊設定。遇到 `RELEASE_PIN_MISMATCH` 時停止，不可改走 §七的 activate 或手動還原。交 HA 先核准並恢復相容設定和 pin，再重建現版基準。
+從已審查的 CD-4c 原始碼根目錄執行，`SRC_DIR` 須為現版的乾淨匯出。先驗證候選版與現版一致，再把舊版移入畫面列出的重建目錄，健檢通過才刪備份。換版前中止會清除本次候選目錄。換版時健檢失敗會還原原版與 pin，保留重建目錄供排查。兩者都保留標記，交 HA 核對 `current`、設定與 pin 後重試。**重建後不能直接退回更早的版本**，前版仍綁舊設定。遇到 `RELEASE_PIN_MISMATCH` 時停止，不可改走 §七的 activate 或手動還原。交 HA 先核准並恢復相容設定和 pin，再重建現版基準。
 
 ```sh
 set -eu
@@ -216,7 +217,7 @@ for j in postclose release mainline-deadline biaotai-preview recording-preflight
   printf '%s\n' "$out" | grep -Eq '(^|[[:space:]])state[[:space:]]*=[[:space:]]*not running([[:space:]]|$)' || { echo "ABORT: lane $j is not stopped；標記仍在 $MNT，lane 全部暫停，請依 §四 等停後核對歸屬" >&2; exit 1; }
 done
 
-# 從審查過的 CD-4b 原始碼根目錄操作。先準備候選版，不碰現版。
+# 從審查過的 CD-4c 原始碼根目錄操作。先準備候選版，不碰現版。
 /usr/bin/python3 -I -B - "$RT" "$PIN" "$MNT" "$CURRENT_SHA" "$SRC_DIR" <<'PY'
 import os, re, shutil, sys, tempfile
 from pathlib import Path
@@ -231,35 +232,43 @@ cd.cmd_preflight(src, rt, require_migrated=False, allow_maintenance_marker=True)
 if not cd.verify_release_dir(current)[0]:
     raise SystemExit("ABORT: current verification failed")
 stage = Path(tempfile.mkdtemp(prefix=".rebuild-", dir=rt))
-candidate, backup = stage/"candidate", stage/"previous"
-print("Rebuild directory:", stage, flush=True)
-cd.cmd_prepare(src, rt, candidate, sha)
-# 僅允許設定雜湊變動，程式、政策檔、wrapper 必須同版。
-for rel in (cd.VM_MANIFEST_REL, cd.EXTERNAL_INPUTS_REL, "deploy/cd/release.py"):
-    if (candidate/rel).read_bytes() != (current/rel).read_bytes():
-        raise SystemExit("ABORT: source differs from current")
-cd._verify_live_parity(rt, candidate, pin)
-cd._assert_regular_file(pin, "pin")
-raw = pin.read_bytes()
-def update(m):
-    _, quote = cd._strip_optional_quotes_bytes(m[2].strip())
-    return m[1] + quote + cd._file_sha256(rt/cd.LOCAL_CONFIG_REL).encode("ascii") + quote + m[3]
-updated, count = re.subn(rb"^([ \t]*(?:export[ \t]+)?PODCAST_VM_CONFIG_SHA256=)([^\r\n]*)(\r?)$", update, raw, flags=re.M)
-if count != 1:
-    raise SystemExit("ABORT: expected exactly one config pin")
-locks = cd._wait_lanes_and_acquire_locks(rt, cd._load_host_config(rt), wait_sec=5)
+locks = []
 try:
+    candidate, backup = stage/"candidate", stage/"previous"
+    print("Rebuild directory:", stage, flush=True)
+    cd.cmd_prepare(src, rt, candidate, sha)
+    # 僅允許設定雜湊變動，程式、政策檔、wrapper 必須同版。
+    for rel in (cd.VM_MANIFEST_REL, cd.EXTERNAL_INPUTS_REL, "deploy/cd/release.py"):
+        if (candidate/rel).read_bytes() != (current/rel).read_bytes():
+            raise SystemExit("ABORT: source differs from current")
+    cd._verify_live_parity(rt, candidate, pin)
+    cd._assert_regular_file(pin, "pin")
+    raw, mode = pin.read_bytes(), pin.stat().st_mode & 0o777
+    def update(m):
+        _, quote = cd._strip_optional_quotes_bytes(m[2].strip())
+        return m[1] + quote + cd._file_sha256(rt/cd.LOCAL_CONFIG_REL).encode("ascii") + quote + m[3]
+    updated, count = re.subn(rb"^([ \t]*(?:export[ \t]+)?PODCAST_VM_CONFIG_SHA256=)([^\r\n]*)(\r?)$", update, raw, flags=re.M)
+    if count != 1:
+        raise SystemExit("ABORT: expected exactly one config pin")
+    locks = cd._wait_lanes_and_acquire_locks(rt, cd._load_host_config(rt), wait_sec=5)
     if os.readlink(link) != str(current):
         raise SystemExit("ABORT: current changed")
     current.rename(backup)
+except BaseException:
+    cd._release_runtime_locks(locks)
+    if not backup.exists():
+        shutil.rmtree(stage)
+    raise
+try:
     try:
         candidate.rename(current)
-        cd._atomic_write_bytes(pin, updated, pin.stat().st_mode & 0o777)
+        cd._atomic_write_bytes(pin, updated, mode)
         cd.cmd_healthcheck(rt, sha, link, allow_maintenance_marker=True)
     except BaseException:
         if current.exists():
             current.rename(candidate)
         backup.rename(current)
+        cd._atomic_write_bytes(pin, raw, mode)
         raise
     shutil.rmtree(backup)
     stage.rmdir()
@@ -281,14 +290,35 @@ rm "$MNT"
 
 > **退回判定準則**：**必須看到 `"status": "ROLLED_BACK"` 才算完成退回**。若先前有一次換版因 lane 忙或 preflight 被拒而留下 `ABORTED` 日誌，`rollback` 會回傳 `ok: true` 與 `"status": "NOTHING_TO_ROLL_BACK"` 且正式機仍留在現版（`CURRENT_SHA`）。若看到 `NOTHING_TO_ROLL_BACK` 且 `current` 尚未指向 `PREV_SHA`，下方腳本會回傳 exit code 2 提醒改跑緊接在後的舊版 `activate` 指令。
 
+從已審查的 CD-4c 原始碼根目錄執行，確保即使前版較舊也會先驗證目標。失敗時依畫面核對標記，若仍在，保留並交 HA 處理。
+
 ```sh
 set -eu
 RT="${RT:-/Volumes/JCV-Projects/runtime/jcv-podcast}"
+report_marker() {
+  [ "$?" -ne 0 ] || return 0
+  /usr/bin/python3 -I -B - "$RT" >&2 <<'PY_MARKER' || echo "標記狀態不明，請交 HA 核對" >&2
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd() / "deploy/cd"))
+import release as cd
+rt = Path(sys.argv[1])
+marker = cd._resolve_maintenance_marker(rt, None)
+try:
+    journal, _ = cd._load_latest_journal_strict(rt)
+except cd.ReleaseError:
+    journal = None
+if journal and isinstance(journal.get("marker_path"), str):
+    marker = Path(journal["marker_path"])
+print("標記仍在" if marker.exists() or marker.is_symlink() else "未留標記", marker)
+PY_MARKER
+}
+trap report_marker EXIT
 : "${RT:?}" "${PREV_SHA:?}"
 [ "${#PREV_SHA}" -eq 40 ] || { echo "ABORT: PREV_SHA must be 40-char hex" >&2; exit 1; }
 case "$PREV_SHA" in *[!0-9a-f]*) echo "ABORT: PREV_SHA must be 40-char hex" >&2; exit 1 ;; esac
 
-RB_OUT=$(/usr/bin/python3 -I -B "$RT/releases/$PREV_SHA/deploy/cd/release.py" rollback \
+RB_OUT=$(/usr/bin/python3 -I -B deploy/cd/release.py rollback \
   --runtime-root "$RT" \
   --target "$RT/releases/$PREV_SHA" \
   --link "$RT/current")

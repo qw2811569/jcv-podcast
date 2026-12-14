@@ -1355,6 +1355,10 @@ class PodcastCdTest(unittest.TestCase):
 
         tmp_root = REPO_ROOT / ".tmp"
         tmp_root.mkdir(exist_ok=True)
+        save_receipt = os.environ.get("PODCAST_SAVE_REHEARSAL") == "1"
+        if save_receipt:
+            tested_head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True).strip()
+            puller_sha = _sha256_bytes(JCV_OPS_PULLER.read_bytes())
         with tempfile.TemporaryDirectory(prefix="cd-puller-test-", dir=str(tmp_root)) as tmp:
             base = Path(tmp)
             with _isolated_cd_puller(base) as iso:
@@ -1655,11 +1659,12 @@ class PodcastCdTest(unittest.TestCase):
                 self.assertTrue(all(p == str(no_tg_env) for p in tg_env_reads), tg_env_reads)
                 self.assertFalse(any("portfolio-runtime.env" in p or os.path.realpath(os.path.expanduser(p)).startswith(jcv_cfg_real) for p in opened_paths))
 
-                # Keep only the verified journal fields and real puller return codes.
-                if os.environ.get("PODCAST_SAVE_REHEARSAL") == "1":
+                # Bind the verified transaction to the same code before and after the drill.
+                if save_receipt:
                     receipt_dir = tmp_root / "rehearsal-receipt"
                     receipt_dir.mkdir(exist_ok=True)
-                    receipt = {k: drill_journal[k] for k in ("from_sha", "target_sha", "rolled_back_at_utc", "state")}
+                    receipt = {k: drill_journal[k] for k in ("tx_id", "from_sha", "target_sha", "rolled_back_at_utc", "state")}
+                    receipt.update(tested_head_sha=tested_head, cd_puller_sha256=puller_sha)
                     receipt["steps"] = [
                         {"phase": phase, "returncode": steps_by_phase[phase]["returncode"]}
                         for phase in ("activate", "healthcheck", "rollback", "rollback_healthcheck")

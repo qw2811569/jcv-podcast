@@ -1152,21 +1152,27 @@ def cmd_rollback(
             "deleted_added_files": [],
         }
 
-    # A completed version can stay online when the requested release predates a config rebuild.
-    # Unreadable metadata, broken targets and interrupted transactions still take the guarded path.
-    if journal["state"] == "COMPLETED" and journal.get("from_sha") == target_dir.name:
-        try:
-            meta = _load_json_regular(target_dir / RELEASE_MANIFEST_FILENAME, RELEASE_MANIFEST_FILENAME)
-            _assert_regular_file(runtime_root / LOCAL_CONFIG_REL, LOCAL_CONFIG_REL)
-            config_sha = _file_sha256(runtime_root / LOCAL_CONFIG_REL)
-        except (OSError, ReleaseError):
-            pass
-        else:
-            if (meta.get("sha") == target_dir.name and meta.get("vm_config_sha256") != config_sha
-                    and verify_release_dir(target_dir)[0]):
-                raise ReleaseError("RELEASE_PIN_MISMATCH", "rollback target does not match live config")
+    def validate_target() -> dict:
+        _assert_real_dir(target_dir, "target release_dir")
+        ok, err, _ = verify_release_dir(target_dir)
+        if not ok:
+            raise ReleaseError("ROLLBACK_TARGET_INVALID", f"cannot rollback to unverified release {target_dir}: {err}")
+        rel_meta = _load_json_regular(target_dir / RELEASE_MANIFEST_FILENAME, RELEASE_MANIFEST_FILENAME)
+        target_sha = rel_meta.get("sha")
+        if not isinstance(target_sha, str) or not SHA40_RE.fullmatch(target_sha) or target_dir.name != target_sha:
+            raise ReleaseError("INVALID_RELEASE_MANIFEST", f"release sha mismatch for {target_dir}")
+        if journal.get("from_sha") != target_sha:
+            raise ReleaseError("JOURNAL_TARGET_MISMATCH", f"journal from_sha {journal.get('from_sha')!r} != rollback target {target_sha!r}")
+        return rel_meta
 
-    # Mutated transaction: secure maintenance marker FIRST so any corrupt/target/backup error leaves lanes paused (M1).
+    # Reject a bad request before pausing a completed release. Interrupted transactions
+    # still need the marker first, even if their rollback target is unusable.
+    if journal["state"] == "COMPLETED":
+        meta = validate_target()
+        _assert_regular_file(runtime_root / LOCAL_CONFIG_REL, LOCAL_CONFIG_REL)
+        if meta.get("vm_config_sha256") != _file_sha256(runtime_root / LOCAL_CONFIG_REL):
+            raise ReleaseError("RELEASE_PIN_MISMATCH", "rollback target does not match live config")
+
     marker_path = Path(journal["marker_path"]) if isinstance(journal.get("marker_path"), str) else marker_default
     rb_tx_id = journal["tx_id"]
     initial_state = journal["state"]
@@ -1190,18 +1196,8 @@ def cmd_rollback(
     restored_files = 0
     deleted_added: list[str] = []
     try:
-        # Validate ONLY target_dir (prev_release_dir) + transaction backups; never touch broken release.
-        _assert_real_dir(target_dir, "target release_dir")
-        ok, err, _ = verify_release_dir(target_dir)
-        if not ok:
-            raise ReleaseError("ROLLBACK_TARGET_INVALID", f"cannot rollback to unverified release {target_dir}: {err}")
-        rel_meta = _load_json_regular(target_dir / RELEASE_MANIFEST_FILENAME, RELEASE_MANIFEST_FILENAME)
-        target_sha = rel_meta.get("sha")
-        if not isinstance(target_sha, str) or not SHA40_RE.fullmatch(target_sha) or target_dir.name != target_sha:
-            raise ReleaseError("INVALID_RELEASE_MANIFEST", f"release sha mismatch for {target_dir}")
-        if journal.get("from_sha") != target_sha:
-            raise ReleaseError("JOURNAL_TARGET_MISMATCH", f"journal from_sha {journal.get('from_sha')!r} != rollback target {target_sha!r}")
-
+        rel_meta = validate_target()
+        target_sha = rel_meta["sha"]
         lock_fds = _wait_lanes_and_acquire_locks(
             runtime_root,
             host_cfg,
