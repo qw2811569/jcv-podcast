@@ -128,9 +128,15 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
         record.diagnostic = 'OFFICIAL_DATA_PENDING'
       }
     }
-    if (result.exit_code !== 0 && lane === 'postclose' && record.diagnostic !== 'OFFICIAL_DATA_PENDING') {
+    // 與 trigger 的 retry_action 同界線。只用已驗證屬於本輪的回執時間，不轉送原始訊息。
+    const finalPending = record.diagnostic === 'OFFICIAL_DATA_PENDING'
+      && Date.parse(record.postclose_witness.updated_at) >= Date.parse(`${record.target.date}T18:00:00+08:00`)
+    if (result.exit_code !== 0 && lane === 'postclose' && (record.diagnostic !== 'OFFICIAL_DATA_PENDING' || finalPending)) {
       try {
-        record.notification = await notify({ podcastDir, title: '韭菜之聲｜VM 盤後製作待修',
+        record.notification = await notify(finalPending ? {
+          podcastDir, title: '韭菜之聲｜盤後官方資料仍未齊',
+          body: '已到18:00末輪，請查本輪回執與官方資料。',
+        } : { podcastDir, title: '韭菜之聲｜VM 盤後製作待修',
           body: `今日 VM postclose 結束碼 ${result.exit_code}；請查看 ${podcastDir}/data/vm-runtime/postclose/latest.json 與該輪盤後回執。` })
       } catch { record.notification = { action: 'send_failed', error: 'VM_ALERT_FAILED' } }
     }
