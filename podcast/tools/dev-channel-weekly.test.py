@@ -16,7 +16,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-m=load('twse_weekly_fixture',ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py')
+m=load('twse_weekly_fixture',ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py')
 w=load('weekly_material_fixture',ROOT/'podcast/tools/weekly-market-materials.py')
 
 
@@ -83,10 +83,140 @@ class WeeklyFixtures(unittest.TestCase):
             m.ranking({'quotes':[{'證券代號':'2330','收盤價':'10'}]*2},[{'證券代號':'2330'}])
         days={'2026-11-02':pair('2026-11-02',[('2330','10','1','-1')])};value=self.collected(days,end='2026-11-02');value['days']*=2
         self.assertIn('DUPLICATE_DAY',m.weekly_ranking(value,'2026-11-02','2026-11-02')['error'])
+    def test_2027_first_week_explicit_calendar(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            profile = root / 'calendar.json'
+            profile.write_text(json.dumps(dict(year=2027, canonical_sha256='a' * 64,
+                non_trading_dates=['2027-01-01', '2027-01-02', '2027-01-03'])))
+            day = '2027-01-04'
+            transport = FixtureTransport({day: pair(day, [])})
+            w.collect(root, day, transport, profile, now=m.dt.datetime(2027, 1, 4, 19, tzinfo=m.TAIPEI))
+            self.assertEqual(len(transport.calls), 2)
+            missing = w.collect(root, day, transport, root / 'missing.json')
+            self.assertIn('CALENDAR_UNAVAILABLE', missing['error'])
+            self.assertEqual(len(transport.calls), 2)
+
+    def isolated_market(self, root, years=(2026, 2027)):
+        # Load the exact reader selected by the runner, beside synthetic profiles only.
+        source = Path(w.market.__file__)
+        reader = root / source.name
+        reader.write_bytes(source.read_bytes())
+        for year, version in [(2026, '1.0.1'), (2027, '1.0.0')]:
+            if year in years:
+                profile = root / f'trading-calendar-{year}-v{version}.json'
+                profile.write_text(json.dumps(dict(year=year, canonical_sha256='a' * 64,
+                    non_trading_dates=[f'{year}-01-01'])))
+        return load('isolated_weekly', reader)
+
+    def test_cross_year_week(self):
+        with tempfile.TemporaryDirectory() as folder:
+            reader = self.isolated_market(Path(folder))
+            days = [f'2026-12-{n}' for n in range(28, 32)]
+            for end in ['2027-01-01', '2026-12-31', '2026-12-30']:
+                with self.subTest(through=end):
+                    expected = [day for day in days if day <= end]
+                    transport = FixtureTransport({day: pair(day, [('0000','2','3','-1')]) for day in expected})
+                    result = reader.collect(days[0], end, [], transport, sources={'MI_INDEX','T86'})
+                    weekly = reader.weekly_ranking(result, days[0], end)
+                    complete = len(expected) == 4
+                    self.assertIsNone(weekly['error'])
+                    self.assertEqual(weekly['status'], 'FULL_WEEK' if complete else 'WEEK_TO_DATE')
+                    self.assertEqual(weekly['full_week'], complete)
+                    self.assertEqual(weekly['expected_trading_days'], list(map(reader.label, expected)))
+                    self.assertEqual(len(transport.calls), 2 * len(expected))
+                    self.assertEqual(weekly['data']['foreign']['buy_top10'][0]['amount_estimate_twd'], 6 * len(expected))
+                    if end == '2027-01-01':
+                        self.assertEqual(result['days'][-1]['error'], 'NON_TRADING_DAY')
+
+    def test_runner_full_weeks_and_missing_profiles(self):
+        for end, years, expected in [
+            ('2027-01-01', (2026, 2027), [f'2026-12-{n}' for n in range(28, 32)]),
+            ('2027-01-08', (2027,), [f'2027-01-{n:02}' for n in range(4, 9)]),
+            ('2026-12-31', (2026,), None),
+            ('2027-01-01', (2026,), None),
+            ('2027-01-01', (2027,), None),
+            ('2027-01-08', (2026,), None),
+        ]:
+            with self.subTest(end=end, years=years), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                reader = self.isolated_market(root, years)
+                now = m.dt.datetime.fromisoformat(end + 'T19:00:00+08:00')
+                start = now.date() - m.dt.timedelta(days=now.weekday())
+                days = [day.isoformat() for day in reader.week_dates(start.isoformat(), end)
+                        if day.year in years and day.isoformat() != '2027-01-01']
+                transport = FixtureTransport({day: pair(day, [('0000','2','3','-1')]) for day in days})
+                with patch.object(w, 'market', reader):
+                    result = w.collect(root, end, transport, now=now)
+                path = f'{start}/through-{end}.json'
+                if expected is None:
+                    self.assertEqual(result['status'], 'UNAVAILABLE')
+                    self.assertTrue(result['error'].startswith('CALENDAR_UNAVAILABLE: '), result)
+                    self.assertFalse((root/'data-cache/weekly').exists())
+                    diagnostic = json.loads((root/'state/weekly-results/weekly'/path).read_bytes())
+                    self.assertIsNone(diagnostic['weekly_estimated_top10']['data'])
+                else:
+                    self.assertEqual(result['status'], 'FULL_WEEK', result)
+                    self.assertEqual(len(transport.calls), 2 * len(expected))
+                    artifact = json.loads((root/'data-cache/weekly'/path).read_bytes())
+                    self.assertEqual(artifact['version'], '1.1.2')
+                    self.assertEqual(artifact['weekly_estimated_top10']['expected_trading_days'],
+                                     list(map(reader.label, expected)))
+
+    def test_mirror_uses_requested_year_across_week(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            current = root / 'openapi.json'
+            current.write_text(json.dumps([dict(Name='元旦', Date='1160101', Weekday='五', Description='休市')]))
+            previous = json.dumps([dict(Name='元旦', Date='1150101', Weekday='四', Description='休市')]).encode()
+            now = m.dt.datetime(2027, 1, 1, 19, tzinfo=m.TAIPEI)
+            with patch.object(w.Offline, 'fetch', return_value=(previous, {})) as fetch:
+                for n in range(5):
+                    day = (now.date() - m.dt.timedelta(days=4-n)).isoformat()
+                    result = w.mirror.trading_calendar(root, w.Offline(), now, day, current)
+                    self.assertEqual(result['is_trading_day'], n < 4)
+                    self.assertEqual(result['calendar_source'], w.mirror.CALENDAR_BY_YEAR.format(year=2026)
+                                     if n < 4 else w.mirror.CALENDAR)
+                self.assertEqual(fetch.call_count, 4)
+                for call in fetch.call_args_list:
+                    self.assertEqual(call.args, (w.mirror.CALENDAR_BY_YEAR.format(year=2026),))
+
+    def test_explicit_single_file_never_falls_back_to_bundled_year(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            profile = root / 'calendar.json'
+            start, end = '2026-12-28', '2026-12-31'
+            for year, missing in [(2026, '2027-01-01'), (2027, start)]:
+                profile.write_text(json.dumps(dict(year=year, canonical_sha256='a' * 64,
+                    non_trading_dates=[f'{year}-01-01'])))
+                result = m.weekly_ranking({'days': []}, start, end, profile)
+                self.assertEqual(result['status'], 'UNAVAILABLE')
+                self.assertIn('CALENDAR_UNAVAILABLE: CALENDAR_YEAR_MISMATCH: ' + missing, result['error'])
+            profile.write_text(json.dumps(dict(year=2026, canonical_sha256='a' * 64,
+                non_trading_dates=['2026-01-01'])))
+            days = {f'2026-12-{n}': pair(f'2026-12-{n}', []) for n in range(28, 32)}
+            result = w.collect(root, end, FixtureTransport(days), profile,
+                               now=m.dt.datetime(2026, 12, 31, 19, tzinfo=m.TAIPEI))
+            self.assertEqual(result['status'], 'UNAVAILABLE')
+            self.assertIn('CALENDAR_YEAR_MISMATCH: 2027-01-01', result['error'])
+            result = w.collect(root, '2027-01-04', FixtureTransport({}), profile)
+            self.assertIn('CALENDAR_UNAVAILABLE: CALENDAR_YEAR_MISMATCH: 2027-01-04', result['error'])
+
+    def test_explicit_holiday_skips_collection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            profile = root / 'calendar.json'
+            profile.write_text(json.dumps(dict(year=2027, canonical_sha256='a' * 64,
+                non_trading_dates=['2027-03-01'])))
+            transport = FixtureTransport({})
+            result = w.collect(root, '2027-03-01', transport, profile)
+            self.assertEqual(transport.calls, [])
+            self.assertEqual(result['error'], 'NO_TRADING_DAYS')
+
     def test_calendar_and_same_week_validation(self):
         with self.assertRaisesRegex(ValueError,'MONDAY_START'):m.week_dates('2026-11-03','2026-10-30')
         with self.assertRaisesRegex(ValueError,'SAME_WEEK_END'):m.week_dates('2026-11-02','2026-11-09')
-        out=m.weekly_ranking({'days':[]},'2027-01-04','2027-01-08')
+        out=m.weekly_ranking({'days':[]},'2028-01-03','2028-01-07')
         self.assertIn('CALENDAR_UNAVAILABLE',out['error'])
     def test_full_week_and_tie_order_and_zero(self):
         days={f'2026-11-{d:02d}':pair(f'2026-11-{d:02d}',[('2330','10','1','-1'),('2317','10','1','-1'),('2303','10','0','0')]) for d in range(2,7)}
@@ -284,7 +414,7 @@ class WeeklyFixtures(unittest.TestCase):
             sha=git('rev-parse','HEAD').decode().strip()
             workspace=root/'workspace'
             value=prepare.prepare(repo,sha,root/'pins',root/'units',workspace)
-            self.assertFalse(value['activated']);self.assertEqual(value['files'],18)
+            self.assertFalse(value['activated']);self.assertEqual(value['files'],19)
             self.assertTrue((root/'pins'/sha/'podcast/tools/lib/codex_refusal.py').is_file())
             self.assertTrue((root/'pins'/sha/'podcast/tools/lib/mirror_telegram_alert.py').is_file())
             # JP-22: weekly-market runs the same mirror upload(), so its pin carries the Drive API uploader too.
@@ -304,6 +434,27 @@ class WeeklyFixtures(unittest.TestCase):
 
 
 class MacMigration(unittest.TestCase):
+    def test_weekly_cli_delegates_darwin_host_check_to_mirror(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(w.mirror.platform, 'system', return_value='Darwin'), \
+             patch.object(w.mirror.socket, 'gethostname', return_value='fixture-mac'), \
+             patch.object(w.mirror, 'require_development_host') as gate, \
+             patch.object(w, 'collect', return_value={'error': None}) as collect, \
+             patch('sys.argv', ['weekly-market-materials.py', '--root', tmp, '--date', '2026-11-02']), \
+             patch('sys.stdout', new_callable=io.StringIO), patch('sys.stderr', new_callable=io.StringIO) as err:
+            gate.side_effect = ValueError('MAC_GATE_DENIED')
+            with self.assertRaises(SystemExit):
+                w.main()
+            self.assertIn('MAC_GATE_DENIED', err.getvalue())
+            gate.assert_called_once_with()
+            collect.assert_not_called()
+            gate.reset_mock()
+            gate.side_effect = None
+            self.assertEqual(w.main(), 0)
+            gate.assert_called_once_with()
+            collect.assert_called_once()
+            self.assertIsNone(collect.call_args.args[3])
+
     def test_host_uses_jp90_check_and_preserves_linux_gate(self):
         uid = '6ded3181-eeea-4c25-b228-759662646489'
         with tempfile.TemporaryDirectory() as tmp, patch.object(w.mirror.platform,'system',return_value='Darwin'), \
