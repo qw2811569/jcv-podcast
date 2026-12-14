@@ -12,7 +12,7 @@ REPO=Path(__file__).resolve().parents[2]
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path)
     value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
-market=load('weekly_twse',REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py')
+market=load('weekly_twse',REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py')
 mirror=load('weekly_mirror',REPO/'podcast/tools/blocked-data-mirror.py')
 
 
@@ -44,15 +44,18 @@ class Offline:
         return None,{'error':'MIRROR_NOT_AVAILABLE','source_endpoint':url,'fetched_at':market.timestamp()}
 
 
-def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR, now=None, supersede_final=False):
+def collect(root, through, transport, calendar_file=None, now=None, supersede_final=False):
     """Reuse the mirror's immutable records and the app tool's full-universe calculation."""
     now=now or dt.datetime.now(market.TAIPEI)
     end=dt.date.fromisoformat(through);start=end-dt.timedelta(days=end.weekday())
-    market.week_dates(start.isoformat(),through)
     cache=root/'data-cache'; folder=cache/'twse';new=[];valid=[];gaps=[]
     for day in market.week_dates(start.isoformat(),through):
         iso=day.isoformat()
-        if not market.calendar_status(iso,calendar_file):continue
+        try:
+            if not market.calendar_status(iso,calendar_file):continue
+        except (OSError, ValueError, TypeError):
+            # The offline collector and weekly_ranking below report CALENDAR_UNAVAILABLE.
+            continue
         compact=iso.replace('-','')
         for name,url,form in market.source_specs(iso):
             if name not in ('MI_INDEX','T86'):continue
@@ -127,7 +130,7 @@ def main():
     p.add_argument('--root',type=Path,required=True,help='Existing blocked-data-mirror runtime root; shares mirror.lock')
     p.add_argument('--date',help='Manual through-date; default Taipei today')
     p.add_argument('--supersede-final',action='store_true',help='With --date, explicitly retry past final failures and append immutable supersession markers')
-    p.add_argument('--calendar-file',type=Path,default=market.DEFAULT_CALENDAR)
+    p.add_argument('--calendar-file',type=Path,help='Override automatic yearly profiles with a single calendar file')
     p.add_argument('--upload',action='store_true',help='Use existing approved mirror uploader')
     args=p.parse_args()
     if args.supersede_final and not args.date:p.error('--supersede-final requires --date')

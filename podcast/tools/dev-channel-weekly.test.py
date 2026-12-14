@@ -12,7 +12,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-m=load('twse_weekly_fixture',ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py')
+m=load('twse_weekly_fixture',ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py')
 w=load('weekly_material_fixture',ROOT/'podcast/tools/weekly-market-materials.py')
 
 
@@ -89,13 +89,95 @@ class WeeklyFixtures(unittest.TestCase):
             transport = FixtureTransport({day: pair(day, [])})
             w.collect(root, day, transport, profile, now=m.dt.datetime(2027, 1, 4, 19, tzinfo=m.TAIPEI))
             self.assertEqual(len(transport.calls), 2)
-            with self.assertRaises(FileNotFoundError):
-                w.collect(root, day, transport, root / 'missing.json')
+            missing = w.collect(root, day, transport, root / 'missing.json')
+            self.assertIn('CALENDAR_UNAVAILABLE', missing['error'])
             self.assertEqual(len(transport.calls), 2)
 
-    def test_single_year_weekly_limit_pending_jp49(self):
-        # Even through Thursday, v1.1.1 needs Friday of the next year.
-        # The current weekly-market package only ships 2026, so 2027 weeks fail too.
+    def isolated_market(self, root, years=(2026, 2027)):
+        # Load the exact reader selected by the runner, beside synthetic profiles only.
+        source = Path(w.market.__file__)
+        reader = root / source.name
+        reader.write_bytes(source.read_bytes())
+        for year, version in [(2026, '1.0.1'), (2027, '1.0.0')]:
+            if year in years:
+                profile = root / f'trading-calendar-{year}-v{version}.json'
+                profile.write_text(json.dumps(dict(year=year, canonical_sha256='a' * 64,
+                    non_trading_dates=[f'{year}-01-01'])))
+        return load('isolated_weekly', reader)
+
+    def test_cross_year_week(self):
+        with tempfile.TemporaryDirectory() as folder:
+            reader = self.isolated_market(Path(folder))
+            days = [f'2026-12-{n}' for n in range(28, 32)]
+            for end in ['2027-01-01', '2026-12-31', '2026-12-30']:
+                with self.subTest(through=end):
+                    expected = [day for day in days if day <= end]
+                    transport = FixtureTransport({day: pair(day, [('0000','2','3','-1')]) for day in expected})
+                    result = reader.collect(days[0], end, [], transport, sources={'MI_INDEX','T86'})
+                    weekly = reader.weekly_ranking(result, days[0], end)
+                    complete = len(expected) == 4
+                    self.assertIsNone(weekly['error'])
+                    self.assertEqual(weekly['status'], 'FULL_WEEK' if complete else 'WEEK_TO_DATE')
+                    self.assertEqual(weekly['full_week'], complete)
+                    self.assertEqual(weekly['expected_trading_days'], list(map(reader.label, expected)))
+                    self.assertEqual(len(transport.calls), 2 * len(expected))
+                    self.assertEqual(weekly['data']['foreign']['buy_top10'][0]['amount_estimate_twd'], 6 * len(expected))
+                    if end == '2027-01-01':
+                        self.assertEqual(result['days'][-1]['error'], 'NON_TRADING_DAY')
+
+    def test_runner_full_weeks_and_missing_profiles(self):
+        for end, years, expected in [
+            ('2027-01-01', (2026, 2027), [f'2026-12-{n}' for n in range(28, 32)]),
+            ('2027-01-08', (2027,), [f'2027-01-{n:02}' for n in range(4, 9)]),
+            ('2026-12-31', (2026,), None),
+            ('2027-01-01', (2026,), None),
+            ('2027-01-01', (2027,), None),
+            ('2027-01-08', (2026,), None),
+        ]:
+            with self.subTest(end=end, years=years), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                reader = self.isolated_market(root, years)
+                now = m.dt.datetime.fromisoformat(end + 'T19:00:00+08:00')
+                start = now.date() - m.dt.timedelta(days=now.weekday())
+                days = [day.isoformat() for day in reader.week_dates(start.isoformat(), end)
+                        if day.year in years and day.isoformat() != '2027-01-01']
+                transport = FixtureTransport({day: pair(day, [('0000','2','3','-1')]) for day in days})
+                with patch.object(w, 'market', reader):
+                    result = w.collect(root, end, transport, now=now)
+                path = f'{start}/through-{end}.json'
+                if expected is None:
+                    self.assertEqual(result['status'], 'UNAVAILABLE')
+                    self.assertTrue(result['error'].startswith('CALENDAR_UNAVAILABLE: '), result)
+                    self.assertFalse((root/'data-cache/weekly').exists())
+                    diagnostic = json.loads((root/'state/weekly-results/weekly'/path).read_bytes())
+                    self.assertIsNone(diagnostic['weekly_estimated_top10']['data'])
+                else:
+                    self.assertEqual(result['status'], 'FULL_WEEK', result)
+                    self.assertEqual(len(transport.calls), 2 * len(expected))
+                    artifact = json.loads((root/'data-cache/weekly'/path).read_bytes())
+                    self.assertEqual(artifact['version'], '1.1.2')
+                    self.assertEqual(artifact['weekly_estimated_top10']['expected_trading_days'],
+                                     list(map(reader.label, expected)))
+
+    def test_mirror_uses_requested_year_across_week(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            current = root / 'openapi.json'
+            current.write_text(json.dumps([dict(Name='元旦', Date='1160101', Weekday='五', Description='休市')]))
+            previous = json.dumps([dict(Name='元旦', Date='1150101', Weekday='四', Description='休市')]).encode()
+            now = m.dt.datetime(2027, 1, 1, 19, tzinfo=m.TAIPEI)
+            with patch.object(w.Offline, 'fetch', return_value=(previous, {})) as fetch:
+                for n in range(5):
+                    day = (now.date() - m.dt.timedelta(days=4-n)).isoformat()
+                    result = w.mirror.trading_calendar(root, w.Offline(), now, day, current)
+                    self.assertEqual(result['is_trading_day'], n < 4)
+                    self.assertEqual(result['calendar_source'], w.mirror.CALENDAR_BY_YEAR.format(year=2026)
+                                     if n < 4 else w.mirror.CALENDAR)
+                self.assertEqual(fetch.call_count, 4)
+                for call in fetch.call_args_list:
+                    self.assertEqual(call.args, (w.mirror.CALENDAR_BY_YEAR.format(year=2026),))
+
+    def test_explicit_single_file_never_falls_back_to_bundled_year(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             profile = root / 'calendar.json'
@@ -113,8 +195,8 @@ class WeeklyFixtures(unittest.TestCase):
                                now=m.dt.datetime(2026, 12, 31, 19, tzinfo=m.TAIPEI))
             self.assertEqual(result['status'], 'UNAVAILABLE')
             self.assertIn('CALENDAR_YEAR_MISMATCH: 2027-01-01', result['error'])
-            with self.assertRaisesRegex(ValueError, 'CALENDAR_YEAR_MISMATCH: 2027-01-04'):
-                w.collect(root, '2027-01-04', FixtureTransport({}), profile)
+            result = w.collect(root, '2027-01-04', FixtureTransport({}), profile)
+            self.assertIn('CALENDAR_UNAVAILABLE: CALENDAR_YEAR_MISMATCH: 2027-01-04', result['error'])
 
     def test_explicit_holiday_skips_collection(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -130,7 +212,7 @@ class WeeklyFixtures(unittest.TestCase):
     def test_calendar_and_same_week_validation(self):
         with self.assertRaisesRegex(ValueError,'MONDAY_START'):m.week_dates('2026-11-03','2026-10-30')
         with self.assertRaisesRegex(ValueError,'SAME_WEEK_END'):m.week_dates('2026-11-02','2026-11-09')
-        out=m.weekly_ranking({'days':[]},'2027-01-04','2027-01-08')
+        out=m.weekly_ranking({'days':[]},'2028-01-03','2028-01-07')
         self.assertIn('CALENDAR_UNAVAILABLE',out['error'])
     def test_full_week_and_tie_order_and_zero(self):
         days={f'2026-11-{d:02d}':pair(f'2026-11-{d:02d}',[('2330','10','1','-1'),('2317','10','1','-1'),('2303','10','0','0')]) for d in range(2,7)}
