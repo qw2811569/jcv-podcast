@@ -299,7 +299,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "825bad7024ea8bffa98079bccaac27a95548bea0994d8ceb31c50158f1a261e9"
+      "sha256": "21f32c74ffde98625e7e33f9828cee41491b219235efb697bd62e9a48e2ec41b"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -563,11 +563,11 @@
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
-      "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7"
+      "sha256": "8e73d907139e51c46ffc3e3313408df0dc5a3cf879483dea37b5be57b207b3d6"
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",
-      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e"
+      "sha256": "e7926eb44a56143611e1fd81da5dd2afd356ee76a8df98eb16dd283c1d2cb8b1"
     },
     {
       "path": "podcast/tools/collect-research-news.mjs",
@@ -1047,7 +1047,7 @@
     },
     {
       "path": "podcast/tools/lib/podcast-author-context.mjs",
-      "sha256": "d37294fa66f000cc4eccf08d0444060177e83a4c7bf0803b5873bb8a09173ec5"
+      "sha256": "8fac10f6b626b80abfcec8b7147530468a4dc968cfcd58a2755b258d02e8b14a"
     },
     {
       "path": "podcast/tools/lib/podcast-author-policy.mjs",
@@ -1495,7 +1495,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "8c789336b51377c7c3bd444ff1c1ea65e5f793d7e00ba45b698dc691d3b8cab0"
+      "sha256": "d754f7d2e99c5df5bb1badfe0c5d553c999a593c1811d3490e2443db4674c52e"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1507,7 +1507,7 @@
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
-      "sha256": "2a8888839070c70443e30da13f3ba501a609fe6e4db2a1ac7e28bd5451836116"
+      "sha256": "c18bd1df7440c3909e1dd4ad24e50f1d786dc9b47ce498f6f8d9e07febcd32fd"
     },
     {
       "path": "podcast/tools/prepare-ep58-friday-release.mjs",
@@ -1703,7 +1703,7 @@
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
-      "sha256": "37306fad96c32c675338907a792be64dd452b36cc9d1312991118f6efa3693c2"
+      "sha256": "dde8cc31f5e36016717522576787188aeca2b5e089f1b34351190cbf6258f3f0"
     },
     {
       "path": "podcast/tools/run-tuesday-scorecard-notion.py",

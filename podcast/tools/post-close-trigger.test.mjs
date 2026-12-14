@@ -1025,6 +1025,20 @@ esac
   assert.doesNotMatch(invocations, /strategy-evaluation-loop\.mjs/u)
 })
 
+test('JP-44 凍結來源重驗失敗仍 BLOCKED，不借用缺件訊息', t => {
+  const f = makeFixture(t, `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+if [[ "$*" == *check-editorial-intake.mjs*postclose* ]]; then
+  echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-04'
+  exit 1
+fi
+exit 0
+`, { ...fridayOptions(), postcloseCanonical: { schema_version: 'fixture' } })
+  assert.equal(f.child.status, 1)
+  assert.equal(f.witness.phase, 'editorial-intake-postclose-check')
+  assert.equal(f.witness.status, 'BLOCKED')
+})
+
 test('P1 Friday：15:30 hard floor 未到只 DEFERRED，任何 producer 與 canonical collect 都不跑', (t) => {
   const fixture = makeFixture(t, `#!/bin/bash
 if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
@@ -1390,7 +1404,8 @@ case "$1" in
     /usr/bin/python3 -c 'import json,sys; w=json.load(open(".tmp/post-close/latest.json")); sys.exit(0 if w.get("status") in ("READY","RECORDING_DATA_READY_RELEASE_BLOCKED") else 1)'
     exit $? ;;
   *collect-editorial-intake.mjs)
-    if [ "$mode" = "1501-tpex-missing" ]; then echo '2026-09-09 上市有資料但上櫃沒有 — 兩市必須成對'; exit 1; fi
+    if [ "$mode" = "1501-tpex-missing" ]; then echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-09'; exit 1; fi
+    if [ "$mode" = "historical-gap" ]; then echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-08'; exit 1; fi
     echo "{\\"run\\":\\"$mode\\"}" > ep53/editorial-intake.postclose-delta.json; exit 0 ;;
   *collect-market-pack.mjs) echo "{\\"run\\":\\"$mode\\"}" > ep53/market-pack.draft.json; exit 0 ;;
   *collect-sector-board.mjs) echo "{\\"run\\":\\"$mode\\"}" > ep53/sector-board.draft.json; exit 0 ;;
@@ -1471,7 +1486,7 @@ const WED_CANONICALS = [
   'ep53/weekly-scorecard-2026-09-09-data.json',
 ]
 
-test('週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 → 17:30 delivered 只重驗，不重抓、不換 witness、不重建 brief', t => {
+test('週三補跑格：15:01 PENDING → 16:00 補跑 first-delivery 交付 → 17:30 delivered 只重驗，不重抓、不換 witness、不重建 brief', t => {
   const fixture = setupFixtureDir(t, WEDNESDAY_EP53)
   const at = (relative) => path.join(fixture.podcastDir, relative)
   const setMode = (mode) => fs.writeFileSync(at('fake-mode'), mode)
@@ -1483,11 +1498,11 @@ test('週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 →
   }
   const witnessBytes = () => fs.readFileSync(at('.tmp/post-close/latest.json'), 'utf8')
 
-  // 15:01：TPEx 缺 → collect-editorial-intake 非零 → BLOCKED。phase／exit 與真 log 同。
+  // 15:01：TPEx 缺 → collect-editorial-intake 非零 → PENDING。phase／exit 與真 log 同。
   setMode('1501-tpex-missing')
   const first = runTrigger(fixture, SEQUENCE_FAKE_NODE, WEDNESDAY_EP53)
   assert.equal(first.child.status, 1, `${first.child.stdout}${first.child.stderr}`)
-  assert.equal(first.witness.status, 'BLOCKED')
+  assert.equal(first.witness.status, 'PENDING_OFFICIAL_DATA')
   assert.equal(first.witness.phase, 'editorial-intake-postclose-collect')
   assert.equal(first.witness.exit_code, 1)
   assert.equal(first.alerts.length, 1)
@@ -1501,7 +1516,7 @@ test('週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 →
   assert.equal(blockedVerdict.status, 1, blockedVerdict.stdout)
   assert.match(blockedVerdict.stderr, /status 只能是 READY 或 RECORDING_DATA_READY_RELEASE_BLOCKED/u)
 
-  // 16:00：資料已齊。分類看到的是 15:01 留下的 BLOCKED bytes → first-delivery → 全套原料 → witness → brief。
+  // 16:00：資料已齊。分類看到的是 15:01 留下的 PENDING bytes → first-delivery → 全套原料 → witness → brief。
   setMode('1600-retry')
   const second = runTrigger(fixture, SEQUENCE_FAKE_NODE, { ...WEDNESDAY_EP53, now: '2026-09-09T16:00:00+08:00' })
   assert.equal(second.child.status, 0, `${second.child.stdout}${second.child.stderr}`)
@@ -1553,10 +1568,10 @@ test('週三補跑格：15:01、16:00 連續 BLOCKED 時 17:30 仍走 first-deli
   const fixture = setupFixtureDir(t, WEDNESDAY_EP53)
   const at = (relative) => path.join(fixture.podcastDir, relative)
   const setMode = (mode) => fs.writeFileSync(at('fake-mode'), mode)
-  setMode('1501-tpex-missing')
+  setMode('historical-gap')
   const first = runTrigger(fixture, SEQUENCE_FAKE_NODE, WEDNESDAY_EP53)
   assert.equal(first.child.status, 1)
-  setMode('1501-tpex-missing')
+  setMode('historical-gap')
   const second = runTrigger(fixture, SEQUENCE_FAKE_NODE, { ...WEDNESDAY_EP53, now: '2026-09-09T16:00:00+08:00' })
   assert.equal(second.child.status, 1, `${second.child.stdout}${second.child.stderr}`)
   assert.equal(second.witness.status, 'BLOCKED')
@@ -1937,7 +1952,7 @@ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not
 const JP30_DATES = ['2026-09-07', '2026-09-08', '2026-09-09']
 const T86_NOT_FOUND = { stat: '很抱歉，沒有符合條件的資料!' }
 
-function installRealMarketPackTools(podcastDir, { t86Missing = ['2026-09-09'], tpexMissing = [] } = {}) {
+function installRealMarketPackTools(podcastDir, { t86Missing = ['2026-09-09'], tpexMissing = [], dates = JP30_DATES } = {}) {
   const toolsDir = path.join(podcastDir, 'tools')
   const libDir = path.join(toolsDir, 'lib')
   for (const name of ['collect-market-pack.mjs', 'check-market-pack.mjs', 'promote-draft.mjs', 'market-pack.schema.json']) {
@@ -1971,7 +1986,7 @@ function installRealMarketPackTools(podcastDir, { t86Missing = ['2026-09-09'], t
     ['自營商(自行買賣)', 300, 100], ['自營商(避險)', 200, 150], ['投信', 400, 200],
     ['外資及陸資(不含外資自營商)', 1000, 600], ['外資自營商', 50, 50],
   ]
-  for (const [index, iso] of JP30_DATES.entries()) {
+  for (const [index, iso] of dates.entries()) {
     const compact = iso.replaceAll('-', '')
     const [, month, day] = iso.split('-')
     const roc = `115/${month}/${day}`
@@ -2010,7 +2025,7 @@ function installRealMarketPackTools(podcastDir, { t86Missing = ['2026-09-09'], t
     })
   }
   // 週四、週五還沒開盤：官方查無資料（離線模式下照用），collector 視為非交易日略過。
-  for (const iso of ['2026-09-10', '2026-09-11']) cache(`mi_${iso.replaceAll('-', '')}`, { stat: '很抱歉，沒有符合條件的資料!' })
+  for (const iso of ['2026-09-10', '2026-09-11'].filter(day => !dates.includes(day))) cache(`mi_${iso.replaceAll('-', '')}`, { stat: '很抱歉，沒有符合條件的資料!' })
 }
 
 // 真的 collect／check／promote 交給 node；其餘照 RAW_FIRST_FAKE_NODE 記錄並回 0。
@@ -2113,8 +2128,53 @@ test('JP-30 不放寬：今天 TPEx 沒到（兩市不成對）時，退回 reco
   assert.equal(f.child.status, 1, f.logText())
   assert.equal(f.witness.phase, 'market-pack-collect')
   assert.match(f.logText(), /上市有資料但上櫃沒有 — 兩市必須成對/u)
+  assert.equal(f.witness.status, 'PENDING_OFFICIAL_DATA')
+  assert.equal(f.witness.exit_code, 1)
+  assert.match(f.witness.message, /下個排程補跑/u)
   assert.doesNotMatch(f.lines('invocations').join('\n'), /check-market-pack|promote-draft|collect-sector-board|run-cowork-handoff/u)
   assert.equal(f.read('ep53/recording-market-pack.json'), null)
+})
+
+for (const [slot, today, time] of [['wed', '2026-09-09', '15:01'], ['fri', '2026-09-11', '15:30'], ['fri', '2026-09-11', '18:00']]) {
+  test(`JP-44 ${slot} ${time} 當日 TPEx 未到：真 intake 與 collector 擋下，不交 pack 或 brief`, t => {
+    const friday = slot === 'fri'
+    const options = { today, dow: friday ? '5' : '3', now: `${today}T${time}:00+08:00`,
+      registryEntry: { episode: friday ? 54 : 53, air_date: today, weekday: slot, slot_type: slot, previous_published_episode: friday ? 'ep53' : 'ep52' } }
+    const fixture = setupFixtureDir(t, options)
+    installRealMarketPackTools(fixture.podcastDir, { dates: friday ? [...JP30_DATES, '2026-09-10', today] : JP30_DATES,
+      tpexMissing: [today], t86Missing: [today] })
+    for (const name of ['collect-editorial-intake.mjs', 'sync-tracking-universe.mjs']) {
+      fs.copyFileSync(path.join(import.meta.dirname, name), path.join(fixture.toolsDir, name))
+    }
+    const f = runTrigger(fixture, JP30_FAKE_NODE.replace('*collect-market-pack.mjs', '*collect-editorial-intake.mjs|*collect-market-pack.mjs'), options)
+    assert.equal(f.child.status, 1, f.logText())
+    assert.match(f.logText(), /上市有資料但上櫃沒有/u, f.logText())
+    assert.equal(f.witness.phase, 'editorial-intake-postclose-collect')
+    assert.equal(f.witness.exit_code, 1)
+    assert.equal(f.witness.status, 'PENDING_OFFICIAL_DATA')
+    assert.match(f.witness.message, time === '18:00' ? /已到18:00末輪，請查本輪回執與官方資料/u : /下個排程補跑/u)
+    assert.equal(f.alerts.length, 1)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /promote-draft|run-cowork-handoff|run-slot/u)
+    assert.deepEqual(fs.readdirSync(path.join(f.podcastDir, fixture.episodeArg), { recursive: true })
+      .filter(name => /market-pack.*json|brief.research.json|postclose-delta.json/u.test(name)), [])
+  })
+}
+
+for (const [name, missing, t86, badHighlight] of [
+  ['歷史缺口', ['2026-09-08'], []],
+  ['歷史缺口與今天 T86 未到同輪', ['2026-09-08'], ['2026-09-09']],
+  ['歷史與當日都缺', ['2026-09-08', '2026-09-09'], []],
+  ['highlight schema 壞掉', [], [], { tables: [{}] }],
+  ['highlight 日期不符', [], [], { date: '20260908', tables: [{ data: [] }] }],
+]) test(`JP-44 ${name} 仍 BLOCKED`, t => {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  installRealMarketPackTools(fixture.podcastDir, { tpexMissing: missing, t86Missing: t86 })
+  if (badHighlight) fs.writeFileSync(path.join(fixture.podcastDir, '.cache/official/tpex_hl_20260909.json'), JSON.stringify(badHighlight))
+  const f = runTrigger(fixture, JP30_FAKE_NODE, JP30_WED_16)
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.witness.phase, 'market-pack-collect')
+  assert.equal(f.witness.status, 'BLOCKED')
+  assert.doesNotMatch(f.lines('invocations').join('\n'), /promote-draft|run-cowork-handoff/u)
 })
 
 const jp30RecordingPack = (overrides = {}) => `${JSON.stringify({
