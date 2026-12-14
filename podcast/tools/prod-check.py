@@ -17,6 +17,7 @@ DAY = timedelta(days=1)
 GRACE = timedelta(minutes=10)
 BATCH_GRACE = timedelta(minutes=30)
 ROOT = Path(__file__).resolve().parents[2]
+CD_REGISTRY = Path('/Volumes/JCV-Projects/runtime/_cd/registry.json')
 POST = {1: (1830, 2030), 2: (1501, 1600, 1700, 1730, 1800),
         3: (1830,), 4: (1530, 1600, 1700, 1730, 1800)}
 PREFLIGHT = {1: (2000,), 2: (930, 1230), 3: (2000,), 4: (930, 1230)}
@@ -154,6 +155,57 @@ def check(latest, expected, *, missing=False, error=False):
 
 def worst(*statuses):
     return max(statuses, key=SEVERITY.index)
+
+
+def cd_status(registry_path, now):
+    registry = data(registry_path)
+    repos = registry.get('repos')
+    if not isinstance(repos, list):
+        return 'empty', None, 'CD 登錄檔無法讀取'
+    for entry in repos:
+        repo = obj(entry).get('repo')
+        if not isinstance(repo, str) or not repo:
+            return 'empty', None, 'CD 登錄檔無法讀取'
+        if repo in ('qw2811569/jcv-podcast', 'jcv-podcast'):
+            enabled = entry.get('enabled', True)
+            if not isinstance(enabled, bool):
+                return 'empty', None, 'CD 開通狀態不明'
+            if enabled:
+                break
+    else:
+        return 'ok', None, 'CD 未開通'
+
+    root = registry.get('cd_root')
+    if not isinstance(root, str) or not Path(root).is_absolute() or '..' in Path(root).parts:
+        return 'empty', None, 'CD 根目錄無效'
+    root = Path(root)
+    state = data(root / 'state.json')
+    component = obj(obj(state.get('components')).get('jcv-podcast'))
+    if not isinstance(component.get('paused'), bool):
+        return 'empty', None, 'CD 狀態無法讀取'
+
+    issues = []
+    paused_at = None
+    if component['paused']:
+        # Only expose fixed puller reason codes, never arbitrary diagnostics.
+        reason = component.get('pause_reason')
+        if reason not in ('CONSECUTIVE_FAILURES', 'ROLLBACK_UNAVAILABLE', 'ROLLBACK_FAILED'):
+            reason = '原因不明'
+        paused_at = timestamp(component.get('paused_at_utc'))
+        issues.append(f'已暫停 {reason}，{iso(paused_at) or "時間不明"}')
+
+    marker = root / 'maintenance/jcv-podcast.json'
+    expired = None
+    if metadata(marker):
+        expires = timestamp(data(marker).get('expires_at_utc'))
+        if not expires:
+            return 'empty', paused_at, '、'.join(issues + ['維護標記無法讀取'])
+        if expires <= now:
+            expired = expires
+            issues.append(f'維護標記已過期 {iso(expires)}')
+    if issues:
+        return 'stale', paused_at or expired, '、'.join(issues)
+    return 'ok', None, 'CD 已開通，未暫停'
 
 
 def lane_runs(log, name, now):
@@ -478,7 +530,7 @@ class Audit:
                 failed = True
         self.add('ops-notify', '營運通知', sent, self.since, '核對近七天 Telegram 送達紀錄', error=failed)
 
-    def run(self):
+    def run(self, cd_registry):
         cutoff = self.now - timedelta(minutes=10)
         release = self.lane('release', '發布巡查', cutoff)
         self.lane('drive-receive', '候選稿收件', cutoff)
@@ -494,6 +546,11 @@ class Audit:
         self.add('lane-exits', '排程結束狀態總覽', None, None,
                  '異常排程 ' + '、'.join(bad) if bad else '各排程均有正常紀錄',
                  status=worst(*self.lanes.values()))
+        try:
+            status, latest, detail = cd_status(cd_registry, self.now)
+        except (OSError, ValueError, RecursionError):
+            status, latest, detail = 'empty', None, 'CD 資料無法讀取'
+        self.add('cd-puller', 'CD 自動部署', latest, None, detail, status=status)
         return dict(schema='jcv.prod-check/v1', repo='jcv-podcast',
                     checked_at=iso(self.now), items=self.items)
 
@@ -503,13 +560,14 @@ def main():
     parser.add_argument('--runtime-root', type=Path, default=ROOT)
     parser.add_argument('--logs-dir', type=Path, default=Path.home() / 'Library/Logs/jcv-podcast')
     parser.add_argument('--state-dir', type=Path, default=Path.home() / '.local/state/jcv-podcast')
+    parser.add_argument('--cd-registry', type=Path, default=CD_REGISTRY)
     parser.add_argument('--now')
     args = parser.parse_args()
     now = timestamp(args.now) if args.now is not None else datetime.now(TAIPEI).replace(microsecond=0)
     if not now:
         parser.error('invalid ISO time')
     report = Audit(args.runtime_root.absolute(), args.logs_dir.absolute(),
-                   args.state_dir.absolute(), now).run()
+                   args.state_dir.absolute(), now).run(args.cd_registry.absolute())
     payload = (json.dumps(report, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
     if len(payload) > 65536:
         raise ValueError('output too large')

@@ -16,7 +16,7 @@ NOW = '2025-06-09T01:00:00+08:00'
 IDS = ('release drive-receive postclose research-brief published-calls mainline-deadline '
        'research-mainline biaotai-preview recording-preflight drive-feed blocked-data-mirror '
        'weekly-market local-airing registry-sync postrecord card-ledger weekly-scorecard '
-       'ops-notify lane-exits').split()
+       'ops-notify lane-exits cd-puller').split()
 
 
 def write(path, value):
@@ -45,6 +45,13 @@ class ProductionCheck(unittest.TestCase):
         self.root = self.base / 'podcast'
         self.logs = self.base / 'Library/Logs/jcv-podcast'
         self.state = self.base / '.local/state/jcv-podcast'
+        self.cd_registry = self.base / '_cd/registry.json'
+        self.cd_root = self.base / 'deploy-state'
+        self.cd_state = self.cd_root / 'state.json'
+        self.marker = self.cd_root / 'maintenance/jcv-podcast.json'
+        self.repo = dict(repo='qw2811569/jcv-podcast')
+        write(self.cd_registry, dict(cd_root=str(self.cd_root), repos=[self.repo]))
+        write(self.cd_state, dict(components={'jcv-podcast': dict(paused=False)}))
         self.script = self.root / 'tools/prod-check.py'
         self.script.parent.mkdir(parents=True)
         shutil.copyfile(SCRIPT, self.script)
@@ -97,7 +104,8 @@ class ProductionCheck(unittest.TestCase):
         write(self.notify, dict(channel='telegram', outcome='sent', at='2025-06-06T08:00:00Z'))
 
     def execute(self, now=NOW, defaults=False):
-        cmd = [sys.executable, '-I', '-B', str(self.script), '--now', now]
+        cmd = [sys.executable, '-I', '-B', str(self.script), '--now', now,
+               '--cd-registry', str(self.cd_registry)]
         if not defaults:
             cmd.extend(['--runtime-root', str(self.base), '--state-dir', str(self.state),
                         '--logs-dir', str(self.logs)])
@@ -117,7 +125,7 @@ class ProductionCheck(unittest.TestCase):
             self.assertLessEqual(len(item['name']), 30)
             self.assertLessEqual(len(item['detail']), 200)
             self.assertIn(item['status'], ('ok', 'empty', 'stale', 'log_error'))
-            if item['id'] != 'lane-exits' and item['status'] == 'ok':
+            if item['id'] not in ('lane-exits', 'cd-puller') and item['status'] == 'ok':
                 self.assertTrue(item['latest'] and item['expected'])
         return {i['id']: i for i in report['items']}
 
@@ -134,7 +142,59 @@ class ProductionCheck(unittest.TestCase):
         for path in [self.logs, self.state, self.root / 'data', self.root / '.tmp']:
             shutil.rmtree(path)
         write(self.registry, '{')
+        self.cd_registry.unlink()
         self.assertEqual({v['status'] for v in self.execute().values()}, {'empty'})
+
+    def test_cd_not_enabled(self):
+        self.cd_state.unlink()
+        for repos in ([], [dict(repo='other/jcv-podcast')], [dict(self.repo, enabled=False)]):
+            write(self.cd_registry, dict(cd_root=str(self.cd_root), repos=repos))
+            item = self.execute()['cd-puller']
+            self.assertEqual(item['name'], 'CD 自動部署')
+            self.assertEqual((item['status'], item['detail']), ('ok', 'CD 未開通'))
+
+    def test_cd_pause_and_redaction(self):
+        for reason in ('CONSECUTIVE_FAILURES', 'ROLLBACK_UNAVAILABLE', 'ROLLBACK_FAILED',
+                       'https://example.invalid/private'):
+            state = dict(paused=True, pause_reason=reason, paused_at_utc='2025-06-08T16:30:00Z')
+            write(self.cd_state, dict(components={'jcv-podcast': state}))
+            item = self.execute()['cd-puller']
+            self.assertEqual(item['status'], 'stale')
+            self.assertIn('2025-06-09T00:30:00+08:00', item['detail'])
+            if reason.startswith('https'):
+                self.assertNotIn(reason, item['detail'])
+            else:
+                self.assertIn(reason, item['detail'])
+
+    def test_cd_maintenance_expiry(self):
+        write(self.cd_registry, dict(cd_root=str(self.cd_root), repos=[dict(self.repo, enabled=True)]))
+        write(self.marker.with_name('other.json'), dict(expires_at_utc='2025-06-08T15:00:00Z'))
+        write(self.marker, dict(expires_at_utc='2025-06-08T17:00:01Z'))
+        self.all_ok()
+        result = self.execute(now='2025-06-09T01:00:02+08:00')
+        self.assertEqual(result['cd-puller']['status'], 'stale')
+        self.assertIn('維護', result['cd-puller']['detail'])
+        self.assertEqual(result['lane-exits']['status'], 'ok')
+        write(self.cd_state, dict(components={'jcv-podcast': dict(paused=True,
+              pause_reason='ROLLBACK_FAILED', paused_at_utc='2025-06-08T16:30:00Z')}))
+        item = self.execute(now='2025-06-09T01:00:02+08:00')['cd-puller']
+        self.assertEqual(item['status'], 'stale')
+        self.assertIn('ROLLBACK_FAILED', item['detail'])
+        self.assertIn('維護', item['detail'])
+
+    def test_cd_unreadable(self):
+        write(self.marker, '{')
+        self.assertEqual(self.execute()['cd-puller']['status'], 'empty')
+        self.marker.unlink()
+        original = self.cd_state.rename(self.cd_root / 'original.json')
+        self.assertEqual(self.execute()['cd-puller']['status'], 'empty')
+        self.cd_state.symlink_to(original)
+        self.assertEqual(self.execute()['cd-puller']['status'], 'empty')
+        self.cd_state.unlink()
+        for path, bad in [(self.cd_state, '{'), (self.cd_state, dict(components={})),
+                          (self.cd_registry, '{'), (self.cd_registry, dict(repos=None))]:
+            write(path, bad)
+            self.assertEqual(self.execute()['cd-puller']['status'], 'empty')
 
     def test_exclusions_and_incomplete_last_run(self):
         write(self.release, self.release.read_text() +
