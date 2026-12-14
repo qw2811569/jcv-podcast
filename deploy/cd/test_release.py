@@ -1129,6 +1129,96 @@ class PodcastCdTest(unittest.TestCase):
             self.assertEqual(ctx_missing.exception.code, "PIN_KEY_MISSING_OR_INVALID")
             self.assertNotIn("keep-me-untouched", str(ctx_missing.exception))
 
+    def test_completed_rollback_refuses_wrong_or_broken_target_before_marker(self) -> None:
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory(prefix="p3-cd-target-") as tmp:
+            base = Path(tmp)
+            src, rt, pin, marker = base / "src", base / "runtime", base / "pins", base / "marker"
+            _build_source_tree(src)
+            _setup_runtime_root(rt, pin, marker)
+            _populate_live_root_from_source(src, rt, pin)
+            prev, current, other = [rt / "releases" / (c * 40) for c in "abc"]
+            link = rt / "current"
+            cd_release.cmd_bootstrap_baseline(src, rt, prev.name)
+            for target in (current, other):
+                cd_release.cmd_prepare(src, rt, target, target.name)
+            cd_release.cmd_activate(rt, current, link, prev_sha=prev.name)
+            _, journal = cd_release._load_latest_journal_strict(rt)
+            saved, before = journal.read_bytes(), self._snapshot_tree(rt, pin)
+            (prev / "SHA256SUMS").write_bytes(b"broken\n")
+            for target, code in ((other, "JOURNAL_TARGET_MISMATCH"), (prev, "ROLLBACK_TARGET_INVALID")):
+                with self.subTest(code=code), patch.object(cd_release, "_acquire_maintenance_marker",
+                                                          wraps=cd_release._acquire_maintenance_marker) as acquire:
+                    with self.assertRaises(cd_release.ReleaseError) as caught:
+                        cd_release.cmd_rollback(rt, target, link)
+                    self.assertEqual(caught.exception.code, code)
+                    acquire.assert_not_called()
+                    self.assertFalse(marker.exists())
+                    self.assertEqual(journal.read_bytes(), saved)
+                    self.assertEqual(self._snapshot_tree(rt, pin), before)
+                    self.assertTrue(cd_release.cmd_healthcheck(rt, current.name, link)["ok"])
+
+            for held in (False, True):
+                with self.subTest(marker=held):
+                    if held:
+                        marker.write_bytes(b"operator-hold\n")
+                    proc = self._run_card("七", rt, pin, marker, PREV_SHA=other.name)
+                    self.assertEqual(proc.returncode, 1, proc.stderr)
+                    self.assertIn(("標記仍在 " if held else "未留標記 ") + str(marker), proc.stderr)
+                    if held:
+                        self.assertEqual(marker.read_bytes(), b"operator-hold\n")
+
+    def _run_card(self, section, rt, pin, marker, **settings):
+        doc = (RELEASE_PY.parent / "DEPLOY.md").read_text(encoding="utf-8")
+        script = doc.split(f"## {section}、", 1)[1].split("```sh\n", 1)[1].split("\n```", 1)[0]
+        env = dict(HOME=str(rt.parent), TMPDIR=str(rt.parent), PATH=os.environ["PATH"], RT=str(rt), PIN=str(pin),
+                   MNT=str(marker), **settings)
+        return subprocess.run(["/bin/sh", "-c", 'launchctl() { echo "state = not running"; }\n' + script],
+                              cwd=REPO_ROOT, env=env, timeout=60, capture_output=True, text=True)
+
+    def test_rebuild_card_restores_pin_and_cleans_only_before_swap(self) -> None:
+        for failure in ("missing lane", "source differs", "expected exactly one config pin", None):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory(prefix="p3-cd-card-") as tmp:
+                base = Path(tmp)
+                src, rt, pin, marker = base / "src", base / "runtime", base / "pins", base / "marker"
+                _build_source_tree(src)
+                _setup_runtime_root(rt, pin, marker)
+                _populate_live_root_from_source(src, rt, pin)
+                sha = "a" * 40
+                cd_release.cmd_bootstrap_baseline(src, rt, sha)
+                current = rt / "releases" / sha
+                sums = (current / "SHA256SUMS").read_bytes()
+                cfg = rt / cd_release.LOCAL_CONFIG_REL
+                data = json.loads(cfg.read_bytes())
+                if failure == "missing lane":
+                    data["enabledLanes"].pop()
+                elif failure == "source differs":
+                    _build_source_tree(src, bump_comment="wrong version")
+                elif failure:
+                    pin.write_bytes(pin.read_bytes().replace(b"PODCAST_VM_CONFIG_SHA256=", b"OLD_CONFIG="))
+                cfg.write_text(json.dumps(data) + "\n", encoding="utf-8")
+                original_pin = (pin.read_bytes(), stat.S_IMODE(pin.stat().st_mode))
+                proc = self._run_card("六", rt, pin, marker, CURRENT_SHA=sha, SRC_DIR=str(src))
+                stages = list(rt.glob(".rebuild-*"))
+                if not failure:
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    self.assertFalse(marker.exists())
+                    self.assertFalse(stages)
+                    self.assertTrue(cd_release.cmd_healthcheck(rt, sha, rt / "current")["ok"])
+                    continue
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertTrue(marker.exists())
+                self.assertEqual((current / "SHA256SUMS").read_bytes(), sums)
+                if failure == "missing lane":
+                    self.assertIn("missing required lane", proc.stderr)
+                    self.assertEqual(len(stages), 1)
+                    self.assertTrue((stages[0] / "candidate").is_dir())
+                else:
+                    self.assertIn(failure, proc.stderr)
+                    self.assertFalse(stages)
+                self.assertEqual((pin.read_bytes(), stat.S_IMODE(pin.stat().st_mode)), original_pin)
+                self.assertEqual((rt / "current").resolve(), current.resolve())
+
     def test_rollback_after_config_rebuild_rejects_before_any_overwrite(self) -> None:
         sha1, sha2 = "a" * 40, "b" * 40
         with tempfile.TemporaryDirectory(prefix="p3-cd-rebuild-") as tmp:
@@ -1265,6 +1355,10 @@ class PodcastCdTest(unittest.TestCase):
 
         tmp_root = REPO_ROOT / ".tmp"
         tmp_root.mkdir(exist_ok=True)
+        save_receipt = os.environ.get("PODCAST_SAVE_REHEARSAL") == "1"
+        if save_receipt:
+            tested_head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True).strip()
+            puller_sha = _sha256_bytes(JCV_OPS_PULLER.read_bytes())
         with tempfile.TemporaryDirectory(prefix="cd-puller-test-", dir=str(tmp_root)) as tmp:
             base = Path(tmp)
             with _isolated_cd_puller(base) as iso:
@@ -1565,16 +1659,20 @@ class PodcastCdTest(unittest.TestCase):
                 self.assertTrue(all(p == str(no_tg_env) for p in tg_env_reads), tg_env_reads)
                 self.assertFalse(any("portfolio-runtime.env" in p or os.path.realpath(os.path.expanduser(p)).startswith(jcv_cfg_real) for p in opened_paths))
 
-                # Keep only the verified journal fields and real puller return codes.
-                if os.environ.get("PODCAST_SAVE_REHEARSAL") == "1":
+                # Bind the verified transaction to the same code before and after the drill.
+                if save_receipt:
                     receipt_dir = tmp_root / "rehearsal-receipt"
                     receipt_dir.mkdir(exist_ok=True)
-                    receipt = {k: drill_journal[k] for k in ("from_sha", "target_sha", "rolled_back_at_utc", "state")}
+                    receipt = {k: drill_journal[k] for k in ("tx_id", "from_sha", "target_sha", "rolled_back_at_utc", "state")}
+                    receipt.update(tested_head_sha=tested_head, cd_puller_sha256=puller_sha)
                     receipt["steps"] = [
                         {"phase": phase, "returncode": steps_by_phase[phase]["returncode"]}
                         for phase in ("activate", "healthcheck", "rollback", "rollback_healthcheck")
                     ]
                     out = receipt_dir / f"{drill_latest['tx_id']}.json"
+                    self.assertEqual(receipt.get("tested_head_sha"), _git(REPO_ROOT, "rev-parse", "HEAD"))
+                    self.assertEqual(receipt.get("cd_puller_sha256"), _sha256_bytes(JCV_OPS_PULLER.read_bytes()))
+                    self.assertEqual(receipt.get("tx_id"), out.stem)
                     with out.open("x", encoding="utf-8") as fh:
                         json.dump(receipt, fh, indent=2)
                         fh.write("\n")
