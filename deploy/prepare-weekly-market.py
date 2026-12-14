@@ -9,8 +9,9 @@ import re
 import subprocess
 
 FILES = ('podcast/tools/weekly-market-materials.py',
-         'podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py',
+         'podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py',
          'podcast/app-tools/twse-fetch/trading-calendar-2026-v1.0.1.json',
+         'podcast/app-tools/twse-fetch/trading-calendar-2027-v1.0.0.json',
          'podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
          'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py',
          'podcast/tools/lib/research-mainline-strategy.mjs','podcast/tools/lib/editorial-intake.mjs',
@@ -41,6 +42,8 @@ def prepare(repository, commit, releases, unit_output, workspace_root):
         blobs[name]=git('show',commit+':'+name)
     manifest={'release_commit':commit,'files':[{'path':n,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()} for n,b in blobs.items()]}
     blobs['source-manifest.json']=(json.dumps(manifest,indent=2)+'\n').encode()
+    blobs['SHA256SUMS']=''.join(hashlib.sha256(raw).hexdigest()+'  '+name+'\n'
+                               for name,raw in sorted(blobs.items())).encode()
     destination=releases/commit
     for name,raw in blobs.items():
         p=destination/name;p.parent.mkdir(parents=True,exist_ok=True)
