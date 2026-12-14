@@ -2,6 +2,23 @@
 
 輸入含頭尾的日期區間，抓官方盤後資料、列日期／錯誤與逐檔金額前十。Python 3.9+ 標準函式庫（台北固定 +08:00，不依賴 tzdata），無 requirements、無安裝；app 能力依 dev-channel/app-capabilities.md 的 Python 3.13／python3 -I 實測。程式不碰 Drive、Notion、密鑰，不呼叫其他程式或模型。
 
+## 2027 年交易日曆
+
+2026-12-14 取自[臺灣證券交易所市場開休市日期 OpenAPI](https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule)（民國 116 年）。29 列逐欄核對與 repo 留存的官方原件一致。用既有解析器產生 `trading-calendar-2027-v1.0.0.json`，`canonical_sha256` 指向該原件。
+
+```bash
+node podcast/tools/blocked-data-calendar.mjs calendar-profile podcast/tools/fixtures/twse-holiday-schedule/openapi-2027.json
+```
+
+全年 104 個週末日，另有 19 個平日無交易。2/2、2/3 僅結算交割，12/31 為隔年元旦補假。1/4、2/1、2/11 是交易日。
+已發行的 Python 工具預設使用 2026 年檔案。查詢 2027 年時請指定 `--calendar-file trading-calendar-2027-v1.0.0.json`，只有日資料能分年查詢。
+
+**週榜限制**　v1.1.1 每次都檢查週一至週五。2026-12-28 至 2027-01-01 橫跨兩年，即使只算到 12/31，指定任一年度檔都會回 `CALENDAR_UNAVAILABLE`，也無法拆週計算。現有 weekly-market 套件只帶 2026 日曆，預設執行時 2027 每週都會失敗。跨年週榜與 weekly-market 打包 2027 日曆由 JP-49 處理。
+
+2027 年日曆檔 SHA-256 為 `da02c465e51fe4e16bd5e1f3103a0785091b9c7937feec3b2b3fe9e632a824d7`。
+
+## 使用方式
+
 ```bash
 python3 -I twse-fetch-v1.0.2.py --start 2026-10-27 --end 2026-10-30 --stocks 2330,2317 --out result.json
 python3 -I twse-fetch-v1.0.2.py --start 2026-10-30 --end 2026-10-30 --mirror-dir /PATH/TO/downloaded/twse --raw-dir raw --out result.json

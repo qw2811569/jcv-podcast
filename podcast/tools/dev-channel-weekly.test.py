@@ -79,6 +79,54 @@ class WeeklyFixtures(unittest.TestCase):
             m.ranking({'quotes':[{'證券代號':'2330','收盤價':'10'}]*2},[{'證券代號':'2330'}])
         days={'2026-11-02':pair('2026-11-02',[('2330','10','1','-1')])};value=self.collected(days,end='2026-11-02');value['days']*=2
         self.assertIn('DUPLICATE_DAY',m.weekly_ranking(value,'2026-11-02','2026-11-02')['error'])
+    def test_2027_first_week_explicit_calendar(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            profile = root / 'calendar.json'
+            profile.write_text(json.dumps(dict(year=2027, canonical_sha256='a' * 64,
+                non_trading_dates=['2027-01-01', '2027-01-02', '2027-01-03'])))
+            day = '2027-01-04'
+            transport = FixtureTransport({day: pair(day, [])})
+            w.collect(root, day, transport, profile, now=m.dt.datetime(2027, 1, 4, 19, tzinfo=m.TAIPEI))
+            self.assertEqual(len(transport.calls), 2)
+            with self.assertRaises(FileNotFoundError):
+                w.collect(root, day, transport, root / 'missing.json')
+            self.assertEqual(len(transport.calls), 2)
+
+    def test_single_year_weekly_limit_pending_jp49(self):
+        # Even through Thursday, v1.1.1 needs Friday of the next year.
+        # The current weekly-market package only ships 2026, so 2027 weeks fail too.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            profile = root / 'calendar.json'
+            start, end = '2026-12-28', '2026-12-31'
+            for year, missing in [(2026, '2027-01-01'), (2027, start)]:
+                profile.write_text(json.dumps(dict(year=year, canonical_sha256='a' * 64,
+                    non_trading_dates=[f'{year}-01-01'])))
+                result = m.weekly_ranking({'days': []}, start, end, profile)
+                self.assertEqual(result['status'], 'UNAVAILABLE')
+                self.assertIn('CALENDAR_UNAVAILABLE: CALENDAR_YEAR_MISMATCH: ' + missing, result['error'])
+            profile.write_text(json.dumps(dict(year=2026, canonical_sha256='a' * 64,
+                non_trading_dates=['2026-01-01'])))
+            days = {f'2026-12-{n}': pair(f'2026-12-{n}', []) for n in range(28, 32)}
+            result = w.collect(root, end, FixtureTransport(days), profile,
+                               now=m.dt.datetime(2026, 12, 31, 19, tzinfo=m.TAIPEI))
+            self.assertEqual(result['status'], 'UNAVAILABLE')
+            self.assertIn('CALENDAR_YEAR_MISMATCH: 2027-01-01', result['error'])
+            with self.assertRaisesRegex(ValueError, 'CALENDAR_YEAR_MISMATCH: 2027-01-04'):
+                w.collect(root, '2027-01-04', FixtureTransport({}), profile)
+
+    def test_explicit_holiday_skips_collection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            profile = root / 'calendar.json'
+            profile.write_text(json.dumps(dict(year=2027, canonical_sha256='a' * 64,
+                non_trading_dates=['2027-03-01'])))
+            transport = FixtureTransport({})
+            result = w.collect(root, '2027-03-01', transport, profile)
+            self.assertEqual(transport.calls, [])
+            self.assertEqual(result['error'], 'NO_TRADING_DAYS')
+
     def test_calendar_and_same_week_validation(self):
         with self.assertRaisesRegex(ValueError,'MONDAY_START'):m.week_dates('2026-11-03','2026-10-30')
         with self.assertRaisesRegex(ValueError,'SAME_WEEK_END'):m.week_dates('2026-11-02','2026-11-09')
