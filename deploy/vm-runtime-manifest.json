@@ -126,6 +126,10 @@
       "sha256": "04f7267c6947e4849109e46dede2bda96acf8a724fad5756713ef7a69f995a74"
     },
     {
+      "path": "podcast/app-tools/twse-fetch/trading-calendar-2027-v1.0.0.json",
+      "sha256": "da02c465e51fe4e16bd5e1f3103a0785091b9c7937feec3b2b3fe9e632a824d7"
+    },
+    {
       "path": "podcast/audience-and-tone.md",
       "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
     },
