@@ -813,6 +813,18 @@ class MacDeployCutoverPrepareTests(unittest.TestCase):
                     self.assertTrue(plist_path.is_file())
                     plist = plistlib.loads(plist_path.read_bytes())
                     self.assertEqual(plist['Label'], f'jcv-podcast-{job}')
+                    if job == 'weekly-market':
+                        sums = (release_dir / 'SHA256SUMS').read_bytes()
+                        self.assertEqual(plist['ProgramArguments'][5:7],
+                                         [str(release_dir), hashlib.sha256(sums).hexdigest()])
+                        packaged = load_module('packaged_weekly', release_dir / 'podcast/tools/weekly-market-materials.py')
+                        self.assertEqual(packaged.market.VERSION, '1.1.2')
+                        self.assertEqual(set(packaged.market.CALENDAR_FILES), {2026, 2027})
+                        reader = Path(packaged.market.__file__)
+                        for path in [reader, *(reader.with_name(name) for name in packaged.market.CALENDAR_FILES.values())]:
+                            rel = path.relative_to(release_dir)
+                            self.assertEqual(path.read_bytes(), (REPO / rel).read_bytes())
+                            self.assertIn(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {rel}', sums.decode().splitlines())
 
     def test_prepare_rejects_symlinked_legacy_root_when_marker_missing(self):
         with tempfile.TemporaryDirectory() as tmp:

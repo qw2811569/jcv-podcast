@@ -10,8 +10,9 @@ import subprocess
 import sys
 
 FILES = ('podcast/tools/weekly-market-materials.py',
-         'podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py',
+         'podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py',
          'podcast/app-tools/twse-fetch/trading-calendar-2026-v1.0.1.json',
+         'podcast/app-tools/twse-fetch/trading-calendar-2027-v1.0.0.json',
          'podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
          'podcast/tools/lib/codex_refusal.py','podcast/tools/lib/drive_api_uploader.py',
          'podcast/tools/lib/mirror_telegram_alert.py',
