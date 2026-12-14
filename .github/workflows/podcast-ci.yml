@@ -105,6 +105,9 @@ jobs:
       - name: Runtime manifest closure and manifest-only lane verification
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/runtime-manifest.test.py
+      - name: Mac-mini pull CD lifecycle and contract checks
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 deploy/cd/test_release.py -v
       - name: Production deploy controller on a package built from Git
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/prod-controller/test_controller.py
