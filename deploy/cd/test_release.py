@@ -1129,6 +1129,45 @@ class PodcastCdTest(unittest.TestCase):
             self.assertEqual(ctx_missing.exception.code, "PIN_KEY_MISSING_OR_INVALID")
             self.assertNotIn("keep-me-untouched", str(ctx_missing.exception))
 
+    def test_rollback_after_config_rebuild_rejects_before_any_overwrite(self) -> None:
+        sha1, sha2 = "a" * 40, "b" * 40
+        with tempfile.TemporaryDirectory(prefix="p3-cd-rebuild-") as tmp:
+            base = Path(tmp)
+            src1, src2, rt = base / "src1", base / "src2", base / "runtime"
+            pin, marker = base / "mac-pins.env", base / "state" / ".qop28-maintenance"
+            _build_source_tree(src1, include_old_helper=True)
+            _build_source_tree(src2, bump_comment="v2", add_new_helper=True)
+            _setup_runtime_root(rt, pin, marker)
+            _populate_live_root_from_source(src1, rt, pin)
+            cd_release.cmd_bootstrap_baseline(src1, rt, sha1)
+            rel1, rel2 = rt / "releases" / sha1, rt / "releases" / sha2
+            link = rt / "current"
+            cd_release.cmd_prepare(src2, rt, rel2, sha2)
+            cd_release.cmd_activate(rt, rel2, link, prev_sha=sha1)
+
+            # Re-register only current after a legitimate local config edit (§六).
+            cfg = rt / ".podcast-local.json"
+            old = cd_release._file_sha256(cfg)
+            cfg.write_bytes(cfg.read_bytes() + b"\n")
+            pin.write_bytes(pin.read_bytes().replace(old.encode(), cd_release._file_sha256(cfg).encode()))
+            rel2.rename(base / "old-release")
+            link.unlink()
+            cd_release.cmd_bootstrap_baseline(src2, rt, sha2)
+            before = self._snapshot_tree(rt, pin)
+            _, journal = cd_release._load_latest_journal_strict(rt)
+            saved = journal.read_bytes()
+            from unittest.mock import patch
+            with patch.object(cd_release, "_acquire_maintenance_marker", wraps=cd_release._acquire_maintenance_marker) as acquire:
+                with self.assertRaises(cd_release.ReleaseError) as ctx:
+                    cd_release.cmd_rollback(rt, rel1, link)
+                acquire.assert_not_called()
+            self.assertEqual(ctx.exception.code, "RELEASE_PIN_MISMATCH")
+            self.assertEqual(os.readlink(link), before["link"])
+            self.assertEqual(journal.read_bytes(), saved)
+            self.assertEqual(self._snapshot_tree(rt, pin), before)
+            self.assertFalse(marker.exists())
+            self.assertTrue(cd_release.cmd_healthcheck(rt, sha2, link)["ok"])
+
     def test_rollback_mid_overwrite_persists_rolling_back_and_prejournal_activate_failure_is_noop(self) -> None:
         """Minor 1 & Minor 2: ROLLING_BACK persisted before live overwrites; pre-PREPARING activate failure leaves rollback as NOOP."""
         sha1, sha2, sha3 = "a" * 40, "b" * 40, "c" * 40
@@ -1525,6 +1564,21 @@ class PodcastCdTest(unittest.TestCase):
                 self.assertTrue(len(tg_env_reads) >= 3)
                 self.assertTrue(all(p == str(no_tg_env) for p in tg_env_reads), tg_env_reads)
                 self.assertFalse(any("portfolio-runtime.env" in p or os.path.realpath(os.path.expanduser(p)).startswith(jcv_cfg_real) for p in opened_paths))
+
+                # Keep only the verified journal fields and real puller return codes.
+                if os.environ.get("PODCAST_SAVE_REHEARSAL") == "1":
+                    receipt_dir = tmp_root / "rehearsal-receipt"
+                    receipt_dir.mkdir(exist_ok=True)
+                    receipt = {k: drill_journal[k] for k in ("from_sha", "target_sha", "rolled_back_at_utc", "state")}
+                    receipt["steps"] = [
+                        {"phase": phase, "returncode": steps_by_phase[phase]["returncode"]}
+                        for phase in ("activate", "healthcheck", "rollback", "rollback_healthcheck")
+                    ]
+                    out = receipt_dir / f"{drill_latest['tx_id']}.json"
+                    with out.open("x", encoding="utf-8") as fh:
+                        json.dump(receipt, fh, indent=2)
+                        fh.write("\n")
+                    print(f"Rehearsal receipt: {out}")
 
 
 if __name__ == "__main__":

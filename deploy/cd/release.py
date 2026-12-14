@@ -1152,6 +1152,20 @@ def cmd_rollback(
             "deleted_added_files": [],
         }
 
+    # A completed version can stay online when the requested release predates a config rebuild.
+    # Unreadable metadata, broken targets and interrupted transactions still take the guarded path.
+    if journal["state"] == "COMPLETED" and journal.get("from_sha") == target_dir.name:
+        try:
+            meta = _load_json_regular(target_dir / RELEASE_MANIFEST_FILENAME, RELEASE_MANIFEST_FILENAME)
+            _assert_regular_file(runtime_root / LOCAL_CONFIG_REL, LOCAL_CONFIG_REL)
+            config_sha = _file_sha256(runtime_root / LOCAL_CONFIG_REL)
+        except (OSError, ReleaseError):
+            pass
+        else:
+            if (meta.get("sha") == target_dir.name and meta.get("vm_config_sha256") != config_sha
+                    and verify_release_dir(target_dir)[0]):
+                raise ReleaseError("RELEASE_PIN_MISMATCH", "rollback target does not match live config")
+
     # Mutated transaction: secure maintenance marker FIRST so any corrupt/target/backup error leaves lanes paused (M1).
     marker_path = Path(journal["marker_path"]) if isinstance(journal.get("marker_path"), str) else marker_default
     rb_tx_id = journal["tx_id"]
@@ -1226,6 +1240,11 @@ def cmd_rollback(
         pin_file = _resolve_pin_file(runtime_root, pin_file_arg)
         restore_pin_sha = str(journal.get("prev_manifest_pin_sha256") or hashlib.sha256((target_dir / VM_MANIFEST_REL).read_bytes()).hexdigest())
         prepared_pin = _prepare_manifest_pin_update(pin_file, restore_pin_sha) if pin_file is not None else None
+
+        # Check under lock too, including retries of incomplete transactions.
+        _assert_regular_file(runtime_root / LOCAL_CONFIG_REL, LOCAL_CONFIG_REL)
+        if rel_meta.get("vm_config_sha256") != _file_sha256(runtime_root / LOCAL_CONFIG_REL):
+            raise ReleaseError("RELEASE_PIN_MISMATCH", "rollback target does not match live config")
 
         rb_mutated = True
         journal.update({"state": "ROLLING_BACK", "mutated": True, "marker_owned": True, "updated_at_utc": _utc_iso()})
