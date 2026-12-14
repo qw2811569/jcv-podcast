@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline positive/negative fixtures for G6; never reaches external services."""
+import hashlib
 import importlib.util
 import io
 import json
@@ -409,7 +410,22 @@ class WeeklyFixtures(unittest.TestCase):
             sha=git('rev-parse','HEAD').decode().strip()
             workspace=root/'workspace';(workspace/'scripts').mkdir(parents=True);(workspace/'scripts/launch-codex.sh').write_text('# fixture')
             value=prepare.prepare(repo,sha,root/'pins',root/'units',workspace)
-            self.assertFalse(value['activated']);self.assertEqual(value['files'],15)
+            self.assertFalse(value['activated']);self.assertEqual(value['files'],16)
+            pin = root/'pins'/sha
+            manifest = json.loads((pin/'source-manifest.json').read_bytes())
+            self.assertEqual(manifest['release_commit'], sha)
+            self.assertEqual({entry['path'] for entry in manifest['files']}, set(prepare.FILES))
+            for entry in manifest['files']:
+                raw = (pin/entry['path']).read_bytes()
+                self.assertEqual(entry['sha256'], hashlib.sha256(raw).hexdigest())
+                self.assertEqual(entry['bytes'], len(raw))
+            sums = (pin/'SHA256SUMS').read_text().splitlines()
+            self.assertCountEqual(sums, [hashlib.sha256((pin/name).read_bytes()).hexdigest()+'  '+name
+                                         for name in (*prepare.FILES, 'source-manifest.json')])
+            packaged = load('packaged_weekly', pin/'podcast/tools/weekly-market-materials.py')
+            self.assertEqual(packaged.market.VERSION, '1.1.2')
+            for filename in packaged.market.CALENDAR_FILES.values():
+                self.assertIn('podcast/app-tools/twse-fetch/'+filename, prepare.FILES)
             unit=root/'units/jcv-podcast-weekly-market.service'
             self.assertIn(str((root/'pins'/sha).resolve()),unit.read_text())
             target=root/'pins'/sha/prepare.FILES[0];target.chmod(0o644);target.write_text('drift')
