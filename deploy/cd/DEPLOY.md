@@ -537,3 +537,28 @@ grep -Fxq '{"owned_by":"manual-operator"}' "$MNT"
 rm "$MNT"
 ```
 確認 `~/Library/Logs/jcv-podcast/release.log` 下一輪 `rc=0`，且 `jcv-ops` 端保持 `enabled: false` 或暫停 `podcast-runtime`。
+
+## 八、已知限制
+
+### 自動退回用的是前版的程式
+
+新版健檢失敗時，puller 會執行 `{prev_release_dir}/deploy/cd/release.py`。前版的退回程式有問題，退回也可能失敗。只有前版已含 CD-4c，自動退回才會依 §三對 `COMPLETED` 交易先核對目標，再建立維護標記。
+
+- **怎麼看**：從換版收據確認前版 SHA，查該版是否已含 CD-4c。若出現 `ROLLBACK_FAILED`，或 `rollback`、`rollback_healthcheck` 任一步未成功，不能認定已退回。
+- **怎麼做**：保留收據、交易日誌與現有標記，交 HA 核對 `current` 和前版 SHA。若仍需退回，確認前版完整且設定相容後，依 §七.1 從已審查的原始碼手動退回並確認健檢通過。日誌損毀時依 §七.2 處理。
+
+### 手動退回未驗證操作目錄
+
+§七.1 用相對路徑執行 `deploy/cd/release.py`。在錯誤的目錄執行時，Python 可能找不到檔案，畫面也可能顯示「標記狀態不明」。若剛好在另一份 checkout，可能直接執行未審查的版本。
+
+- **怎麼看**：執行前比對 `pwd -P` 與 `git rev-parse --show-toplevel`，兩者都應指向已審查的 CD-4c 原始碼根目錄。確認 `test -f deploy/cd/release.py` 成功、`git rev-parse HEAD` 等於受審 SHA，且 `git status --porcelain` 成功且無輸出。
+- **怎麼做**：任一項不符就停下，切到正確且乾淨的工作樹，重新核對後才執行 §七.1。若已執行過，先交 HA 查明標記和交易狀態，勿直接重跑。
+
+### 演練收據未排除未提交的變更
+
+§五的演練會把 `HEAD` 寫入 `tested_head_sha`。即使本機改過退回程式但尚未提交，收據仍可能顯示受審 SHA，無法單靠收據證明演練用的是受審內容。
+
+- **怎麼看**：演練前後都在同一工作樹執行 `git status --porcelain` 和 `git rev-parse HEAD`，留存結果。前者須成功且無輸出，後者須與受審 SHA 和收據的 `tested_head_sha` 一致。
+- **怎麼做**：有差異或無法確認時，不採用該次收據。改用受審 SHA 的乾淨工作樹，依 §五重跑隔離演練，只驗本次新產生的收據。
+
+puller 暫停時，JP-43 檢查程式每小時回報給 `ha-pending`。
