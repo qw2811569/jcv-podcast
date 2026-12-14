@@ -293,7 +293,8 @@ test('單一 prepare 真會呼叫文件 producer：只用 MOPS 公告檔名，�
     candidate_union: [{ stock_id: '3026' }], tracking_universe: [],
   })
   const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: 'ep52' })
-  const sources = resolveMaterialDocuments({ podcastRoot: root, selection })
+  const { sources, gaps } = resolveMaterialDocuments({ podcastRoot: root, selection })
+  assert.deepEqual(gaps, [])
   assert.equal(sources.length, 2)
   assert.equal(sources[1].mops_filename, '302620260904M001.pdf')
   let called = false
@@ -355,22 +356,201 @@ test('MOPS 官方 PPT/PPTX 原檔名保留且重複公告去重，不改成 PDF'
     candidate_union: events.map(({ stock_id }) => ({ stock_id })), tracking_universe: [],
   })
   const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: 'ep52' })
-  const sources = resolveMaterialDocuments({ podcastRoot: root, selection })
+  const { sources, gaps } = resolveMaterialDocuments({ podcastRoot: root, selection })
+  assert.deepEqual(gaps, [])
   assert.deepEqual(sources.map((source) => source.mops_filename), [...files].sort())
   assert.ok(sources.every((source) => source.url === 'https://mopsov.twse.com.tw/server-java/FileDownLoad'))
   assert.ok(sources.every((source) => source.mops_filename.startsWith(source.stock_id) && source.roster_ref.sha256 === raw.sha256))
 })
 
-test('MOPS 新格式仍拒絕跨公司、路徑穿越與非允許副檔名', (t) => {
+test('MOPS 檔名大小寫副檔名全收且 mops_filename 逐字保留原樣', (t) => {
   const { root, write } = fixture(t)
-  for (const filename of ['473920260909M001.pptx', '../528420260903M001.pptx', '528420260903M001.exe']) {
+  const files = [
+    '110120260901M001.pdf',
+    '110220260901M001.PDF',
+    '110320260901M001.ppt',
+    '110420260901M001.PPT',
+    '110520260901M001.pptx',
+    '110620260901M001.PPTX',
+    '110720260901E001.Pptx',
+  ]
+  const events = files.map((filename) => ({ stock_id: filename.slice(0, 4), name: 'fixture', presentation_files_zh: [filename] }))
+  const raw = write('ep52/editorial-intake-sources/preclose/mops.json', { events })
+  write('ep52/editorial-intake.preclose.json', {
+    source_receipts: [{ id: 'mops_conferences_1', ...raw }],
+    candidate_union: events.map(({ stock_id }) => ({ stock_id })), tracking_universe: [],
+  })
+  const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: 'ep52' })
+  const { sources, gaps } = resolveMaterialDocuments({ podcastRoot: root, selection })
+  assert.deepEqual(gaps, [])
+  assert.deepEqual(sources.map((source) => source.mops_filename), [...files].sort())
+  for (const filename of files) {
+    assert.ok(sources.some((source) => source.mops_filename === filename && source.title.endsWith(filename)))
+  }
+})
+
+test('EP80 回歸：8421 旭源 842120261208M001.PPTX 不再 throw，交給 collectResearchDocuments 記缺口且不下假檔案', async (t) => {
+  const { root, write } = fixture(t)
+  write('episode-registry.json', { episodes: { ep80: { air_date: '2026-12-11', slot_type: 'fri' } } })
+  const raw = write('ep80/editorial-intake-sources/preclose/mops.json', {
+    events: [{ stock_id: '8421', name: '旭源', presentation_files_zh: ['842120261208M001.PPTX'] }],
+  })
+  write('ep80/editorial-intake.preclose.json', {
+    source_receipts: [{ id: 'mops_conferences_1', ...raw }],
+    candidate_union: [{ stock_id: '8421' }], tracking_universe: [],
+  })
+  const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: 'ep80' })
+  const resolved = resolveMaterialDocuments({ podcastRoot: root, selection })
+  assert.deepEqual(resolved.gaps, [])
+  assert.equal(resolved.sources.length, 1)
+  assert.equal(resolved.sources[0].mops_filename, '842120261208M001.PPTX')
+
+  const { collectResearchDocuments } = await import('./collect-research-documents.mjs')
+  const warnings = []
+  let fetched = 0
+  const result = await prepareCoworkMaterials({
+    podcastRoot: root, episodeArg: 'ep80',
+    collect: async () => ({ manifestPath: 'fixture' }),
+    collectDocuments: (options) => collectResearchDocuments({
+      ...options,
+      fetchImpl: async () => { fetched++; return new Response('%PDF-must-not-fetch') },
+    }),
+    warn: (msg) => warnings.push(msg),
+  })
+  assert.equal(fetched, 0)
+  assert.deepEqual(warnings, [])
+  const manifest = result.documentResult.manifest
+  assert.equal(manifest.complete, false)
+  assert.deepEqual(manifest.documents, [])
+  assert.deepEqual(manifest.source_receipts, [])
+  assert.equal(manifest.gaps.length, 1)
+  assert.equal(manifest.gaps[0].stock_id, '8421')
+  assert.equal(manifest.gaps[0].mops_filename, '842120261208M001.PPTX')
+  assert.match(manifest.gaps[0].reason, /^UNSUPPORTED_DOCUMENT_FORMAT PPTX/u)
+})
+
+test('MOPS 單檔異常（跨公司／路徑穿越／非允許副檔名／非字串／控制字元／過長）只跳過該檔並記安全 gap，同批好檔照常留下', (t) => {
+  const { root, write } = fixture(t)
+  const good = '528420260903M001.PDF'
+  const badCases = [
+    { input: '473920260909M001.pptx', pattern: /stock_id_mismatch/u },
+    { input: '../528420260903M001.pptx', pattern: /path_not_allowed/u },
+    { input: '..\\528420260903M001.pptx', pattern: /path_not_allowed/u },
+    { input: '528420260903M001.exe', pattern: /disallowed_extension/u },
+    { input: '528420260903m001.pdf', pattern: /invalid_format/u },
+    { input: 123, pattern: /non_string/u },
+    { input: null, pattern: /non_string/u },
+    { input: { bad: true }, pattern: /non_string/u },
+    { input: '5284\n\x1b[31mFAKE', pattern: /invalid_format/u },
+    { input: '5284_' + 'A'.repeat(160) + '.pdf', pattern: /invalid_format/u },
+  ]
+  for (const { input, pattern } of badCases) {
     const raw = write('ep52/editorial-intake-sources/preclose/mops.json', {
-      events: [{ stock_id: '5284', name: 'fixture', presentation_files_zh: [filename] }],
+      events: [{ stock_id: '5284', name: 'fixture', presentation_files_zh: [good, input] }],
     })
     write('ep52/editorial-intake.preclose.json', {
       source_receipts: [{ id: 'mops_conferences_1', ...raw }], candidate_union: [{ stock_id: '5284' }], tracking_universe: [],
     })
     const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: 'ep52' })
-    assert.throws(() => resolveMaterialDocuments({ podcastRoot: root, selection }), /MOPS 文件名與公司不符/u)
+    const { sources, gaps } = resolveMaterialDocuments({ podcastRoot: root, selection })
+    assert.deepEqual(sources.map((s) => s.mops_filename), [good])
+    assert.equal(gaps.length, 1)
+    assert.equal(gaps[0].stock_id, '5284')
+    assert.equal(gaps[0].source_url, null)
+    assert.match(gaps[0].reason, pattern)
+    assert.ok(!/[\/\\]/u.test(gaps[0].mops_filename))
+    assert.ok(!gaps[0].mops_filename.includes('..'))
+    assert.ok(!/[\u0000-\u001f\u007f-\u009f]/u.test(gaps[0].mops_filename))
+    assert.ok([...gaps[0].mops_filename].length <= 121)
+  }
+})
+
+test('prepareCoworkMaterials 遇到壞檔與全壞檔時印單行安全警告並寫出 incomplete manifest', async (t) => {
+  const { collectResearchDocuments } = await import('./collect-research-documents.mjs')
+  const pdf = Buffer.from('%PDF-1.4\n%%EOF')
+
+  // 1) 一好一壞：警告單行、好檔照抓、manifest.complete=false 且含 gap
+  {
+    const { root, write } = fixture(t)
+    const raw = write('ep52/editorial-intake-sources/preclose/mops.json', {
+      events: [{ stock_id: '5284', name: 'fixture', presentation_files_zh: ['528420260903M001.PDF', '../528420260903M002.pdf\nEVIL'] }],
+    })
+    write('ep52/editorial-intake.preclose.json', {
+      source_receipts: [{ id: 'mops_conferences_1', ...raw }], candidate_union: [{ stock_id: '5284' }], tracking_universe: [],
+    })
+    const warnings = []
+    const result = await prepareCoworkMaterials({
+      podcastRoot: root, episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: 'fixture' }),
+      collectDocuments: (options) => collectResearchDocuments({
+        ...options, fetchImpl: async () => new Response(pdf, { status: 200 }),
+      }),
+      warn: (line) => warnings.push(line),
+    })
+    assert.equal(warnings.length, 1)
+    assert.ok(!warnings[0].includes('\n') && !warnings[0].includes('\r'))
+    assert.match(warnings[0], /^COWORK_MATERIALS_DOCUMENT_SKIPPED stock_id=5284 /u)
+    const manifest = result.documentResult.manifest
+    assert.equal(manifest.complete, false)
+    assert.equal(manifest.documents.length, 1)
+    assert.equal(manifest.documents[0].mops_filename, '528420260903M001.PDF')
+    assert.equal(manifest.gaps.length, 1)
+    assert.match(manifest.gaps[0].reason, /INVALID_MOPS_FILENAME path_not_allowed/u)
+  }
+
+  // 2) 全壞（0 個可用檔案）：不擋、不抓任何檔、照常產出 research-documents.json
+  {
+    const { root, write } = fixture(t)
+    const raw = write('ep52/editorial-intake-sources/preclose/mops.json', {
+      events: [{ stock_id: '5284', name: 'fixture', presentation_files_zh: ['473920260909M001.pdf', '528420260903M001.exe'] }],
+    })
+    write('ep52/editorial-intake.preclose.json', {
+      source_receipts: [{ id: 'mops_conferences_1', ...raw }], candidate_union: [{ stock_id: '5284' }], tracking_universe: [],
+    })
+    const warnings = []
+    let fetched = 0
+    const result = await prepareCoworkMaterials({
+      podcastRoot: root, episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: 'fixture' }),
+      collectDocuments: (options) => collectResearchDocuments({
+        ...options, fetchImpl: async () => { fetched++; return new Response(pdf, { status: 200 }) },
+      }),
+      warn: (line) => warnings.push(line),
+    })
+    assert.equal(fetched, 0)
+    assert.equal(warnings.length, 2)
+    const manifest = result.documentResult.manifest
+    assert.equal(manifest.complete, false)
+    assert.deepEqual(manifest.documents, [])
+    assert.deepEqual(manifest.source_receipts, [])
+    assert.equal(manifest.gaps.length, 2)
+    assert.ok(fs.existsSync(path.join(root, result.documentResult.manifestPath)))
+  }
+})
+
+test('負向 gate 不放寬：MOPS 來源 JSON SHA 漂移與缺檔仍照舊 fail-closed throw', (t) => {
+  // 1) SHA 漂移
+  {
+    const { root, write } = fixture(t)
+    const raw = write('ep52/editorial-intake-sources/preclose/mops.json', {
+      events: [{ stock_id: '5284', name: 'fixture', presentation_files_zh: ['528420260903M001.pdf'] }],
+    })
+    write('ep52/editorial-intake.preclose.json', {
+      source_receipts: [{ id: 'mops_conferences_1', path: raw.path, sha256: '0'.repeat(64) }],
+      candidate_union: [{ stock_id: '5284' }], tracking_universe: [],
+    })
+    const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: 'ep52' })
+    assert.throws(() => resolveMaterialDocuments({ podcastRoot: root, selection }), /MOPS 文件名來源 SHA 漂移/u)
+  }
+
+  // 2) 來源檔缺失
+  {
+    const { root, write } = fixture(t)
+    write('ep52/editorial-intake.preclose.json', {
+      source_receipts: [{ id: 'mops_conferences_1', path: 'ep52/editorial-intake-sources/preclose/missing-mops.json', sha256: '0'.repeat(64) }],
+      candidate_union: [{ stock_id: '5284' }], tracking_universe: [],
+    })
+    const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: 'ep52' })
+    assert.throws(() => resolveMaterialDocuments({ podcastRoot: root, selection }), /ENOENT/u)
   }
 })

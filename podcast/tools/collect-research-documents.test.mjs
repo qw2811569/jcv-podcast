@@ -16,15 +16,21 @@ test('過大檔案、非HTTPS來源停止', async () => {
   await assert.rejects(fetchPdf('http://example.org/report.pdf'), /PUBLIC_HTTPS/)
 })
 
-test('MOPS 下載只用已驗官方表單，不把輸入檔名當任意路徑', async () => {
-  let request
-  await fetchPdf('https://mopsov.twse.com.tw/server-java/FileDownLoad', async (_url, options) => {
-    request = options
-    return new Response('%PDF-fixture')
-  }, '302620260904M001.pdf')
-  assert.equal(request.method, 'POST')
-  assert.equal(new URLSearchParams(request.body).get('filePath'), '/home/html/nas/STR/')
+test('MOPS 下載只用已驗官方表單，大寫 .PDF／.Pdf 逐字傳送，不把輸入檔名當任意路徑', async () => {
+  for (const mopsFilename of ['302620260904M001.pdf', '302620260904M001.PDF', '302620260904E002.Pdf']) {
+    let request
+    await fetchPdf('https://mopsov.twse.com.tw/server-java/FileDownLoad', async (_url, options) => {
+      request = options
+      return new Response('%PDF-fixture')
+    }, mopsFilename)
+    assert.equal(request.method, 'POST')
+    const params = new URLSearchParams(request.body)
+    assert.equal(params.get('filePath'), '/home/html/nas/STR/')
+    assert.equal(params.get('fileName'), mopsFilename)
+  }
   await assert.rejects(fetchPdf('https://example.org/file', undefined, '../../file'), /INVALID_MOPS_DOCUMENT/)
+  await assert.rejects(fetchPdf('https://mopsov.twse.com.tw/server-java/FileDownLoad', undefined, '528420260903M001.PPTX'), /INVALID_MOPS_DOCUMENT/)
+  await assert.rejects(fetchPdf('https://mopsov.twse.com.tw/server-java/FileDownLoad', undefined, 123), /INVALID_MOPS_DOCUMENT/)
 })
 
 test('PDF 擷取失敗不可回傳空內容當成功', () => {
@@ -78,10 +84,10 @@ test('單份下載失敗保留成功資料，重跑只補失敗文件', async (t
   assert.equal(second.manifest.complete, true)
 })
 
-test('PPT/PPTX 明列原件補讀缺口；只下載與擷取 PDF，不造 receipt', async (t) => {
+test('PPT/PPTX（含大寫 .PPT/.PPTX/.Pptx）明列原件補讀缺口；只下載與擷取 .PDF，不造 receipt', async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-document-formats-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const filenames = ['302620260904M001.pdf', '301420260901M001.ppt', '528420260903M001.pptx']
+  const filenames = ['302620260904M001.PDF', '301420260901M001.ppt', '528420260903M001.pptx', '842120261208M001.PPTX', '233020260905M001.PPT', '245420260906E001.Pptx']
   const sources = filenames.map((mops_filename) => ({ stock_id: mops_filename.slice(0, 4), title: 'fixture',
     url: 'https://mopsov.twse.com.tw/server-java/FileDownLoad', mops_filename }))
   const fetched = []
@@ -91,16 +97,62 @@ test('PPT/PPTX 明列原件補讀缺口；只下載與擷取 PDF，不造 receip
     fetchImpl: async (_url, options) => { fetched.push(new URLSearchParams(options.body).get('fileName')); return new Response('%PDF-fixture') },
     extract: () => { extracted++; return { page_count: 1, pages: [{ page: 1, native_text: 'fixture', ocr_lines: [] }] } },
   })
-  assert.deepEqual(fetched, [filenames[0]])
+  assert.deepEqual(fetched, ['302620260904M001.PDF'])
   assert.equal(extracted, 1)
   assert.equal(manifest.complete, false)
   assert.equal(manifest.documents.length, 1)
+  assert.equal(manifest.documents[0].mops_filename, '302620260904M001.PDF')
   assert.equal(manifest.source_receipts.length, 2)
   assert.equal(fs.readdirSync(path.join(root, 'data/raw')).length, 2)
   assert.deepEqual(manifest.gaps.map(({ stock_id, source_url, mops_filename }) => ({ stock_id, source_url, mops_filename })),
     sources.slice(1).map(({ stock_id, url: source_url, mops_filename }) => ({ stock_id, source_url, mops_filename })))
-  assert.ok(manifest.gaps.every((gap) => /^UNSUPPORTED_DOCUMENT_FORMAT /u.test(gap.reason)))
+  assert.ok(manifest.gaps.every((gap) => /^UNSUPPORTED_DOCUMENT_FORMAT (?:ppt|pptx|PPT|PPTX|Pptx)/u.test(gap.reason)))
   assert.match(manifest.documents[0].warning, /圖片內容未必擷取.*圖表回 PDF 確認/u)
+})
+
+test('單一 PDF 擷取失敗只記 gap，不影響同批其他 PDF 產出', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-document-extract-gap-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  let count = 0
+  const { manifest } = await collectResearchDocuments({
+    podcastRoot: root, episodeArg: 'ep52', asOfDate: '2026-09-04',
+    sources: [
+      { stock_id: '3026', title: 'good', url: 'https://mopsov.twse.com.tw/server-java/FileDownLoad', mops_filename: '302620260904M001.PDF' },
+      { stock_id: '6223', title: 'locked', url: 'https://mopsov.twse.com.tw/server-java/FileDownLoad', mops_filename: '622320260904M001.pdf' },
+    ],
+    fetchImpl: async () => new Response('%PDF-fixture'),
+    extract: () => {
+      count += 1
+      if (count === 2) throw new Error('PDF_EXTRACT_FAILED PDF_LOCKED')
+      return { page_count: 1, pages: [{ page: 1, native_text: 'ok', ocr_lines: [] }] }
+    },
+  })
+  assert.equal(manifest.complete, false)
+  assert.equal(manifest.documents.length, 1)
+  assert.equal(manifest.documents[0].stock_id, '3026')
+  assert.equal(manifest.gaps.length, 1)
+  assert.equal(manifest.gaps[0].stock_id, '6223')
+  assert.match(manifest.gaps[0].reason, /PDF_LOCKED/u)
+})
+
+test('initialGaps 可單獨或併同好檔寫入 research-documents.json 且安全處理檔名；兩者皆空仍擋', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-initial-gaps-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  await assert.rejects(
+    () => collectResearchDocuments({ podcastRoot: root, episodeArg: 'ep52', asOfDate: '2026-09-04', sources: [], initialGaps: [] }),
+    /NO_DOCUMENT_SOURCES/u,
+  )
+  const { manifest } = await collectResearchDocuments({
+    podcastRoot: root, episodeArg: 'ep52', asOfDate: '2026-09-04',
+    sources: [],
+    initialGaps: [{ stock_id: '8421', mops_filename: '../bad/path\n.exe', reason: 'INVALID_MOPS_FILENAME path_not_allowed' }],
+  })
+  assert.equal(manifest.complete, false)
+  assert.deepEqual(manifest.documents, [])
+  assert.deepEqual(manifest.source_receipts, [])
+  assert.equal(manifest.gaps.length, 1)
+  assert.ok(!/[\/\\\n]/u.test(manifest.gaps[0].mops_filename))
+  assert.ok(!manifest.gaps[0].mops_filename.includes('..'))
 })
 
 function runExtractorDecision(nativeText) {
