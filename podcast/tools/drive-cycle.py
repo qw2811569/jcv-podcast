@@ -1649,6 +1649,27 @@ def pinned_bytes(binding, limit=4 * 1024 * 1024):
     return raw
 
 
+RESUME_SNAPSHOT_LIMIT = 480 * 1024 * 1024  # a 352 MiB transport snapshot as base64 JSON (JP-40)
+
+
+def pinned_snapshot(binding):
+    """The resume snapshot only: same path and SHA pins as pinned_bytes(), but going over its
+    limit stops with SOURCE_CAPACITY_EXCEEDED and the actual MiB. Every other resume
+    evidence keeps pinned_bytes() with its own limit and code."""
+    path = Path(binding['path'])
+    if not path.is_absolute() or any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
+        raise ValueError('RESUME_EVIDENCE_PATH_UNSAFE')
+    with path.open('rb') as source:
+        size = os.fstat(source.fileno()).st_size
+        raw = source.read(RESUME_SNAPSHOT_LIMIT + 1)
+    if len(raw) > RESUME_SNAPSHOT_LIMIT:
+        actual = -(-max(size, len(raw)) * 10 // 1048576) / 10  # rounded up to 0.1 MiB
+        raise ValueError(f'SOURCE_CAPACITY_EXCEEDED: resume snapshot ({actual:.1f}/{RESUME_SNAPSHOT_LIMIT / 1048576:.1f} MiB)')
+    if hashlib.sha256(raw).hexdigest() != binding['sha256']:
+        raise ValueError('RESUME_EVIDENCE_PIN_MISMATCH')
+    return raw
+
+
 def validate_prepare_resume(now, key, previous, original, request):
     match = re.fullmatch(r'(\d{4}-\d{2}-\d{2})-(wed|fri-1)', key)
     if not match or not isinstance(request, dict) or request.get('schema') != 'drive-prepare-resume/v1' or request.get('key') != key:
@@ -1687,7 +1708,7 @@ def validate_prepare_resume(now, key, previous, original, request):
             or witness.get('isolated_output') != request['stop_log']['path'] \
             or log.rstrip().splitlines()[-1:] != [f'ValueError: SOURCE_REQUIRED_MISSING: {episode}/cowork/brief.research.json']:
         raise ValueError('RESUME_MISSING_BRIEF_STOP_WITNESS_REQUIRED')
-    snapshot = json.loads(pinned_bytes(request['snapshot'], 400 * 1024 * 1024))
+    snapshot = json.loads(pinned_snapshot(request['snapshot']))
     captured = datetime.datetime.fromisoformat(snapshot['at_utc'].replace('Z', '+00:00'))
     if captured.tzinfo is None or captured.astimezone(TAIPEI).date().isoformat() != date or captured > now \
             or snapshot.get('episode') != episode or snapshot.get('registry_entry', {}).get('air_date') != date \
@@ -1809,7 +1830,7 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
                 '--data-as-of', brief.get('data_as_of') or previous['date'], '--method-root', str(ROOT / 'podcast')]
             result = subprocess.run(command, capture_output=True, text=True, timeout=30)
             (run / 'preparation.log').write_text(result.stdout + result.stderr)
-            pinned_bytes(request['snapshot'], 400 * 1024 * 1024)
+            pinned_snapshot(request['snapshot'])
             if result.returncode != 0:
                 raise ValueError('RESUME_PRODUCER_NOT_READY_SEE_LOG')
             manifest = run / 'packet/upload-manifest.json'
