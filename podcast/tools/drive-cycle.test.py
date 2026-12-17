@@ -88,6 +88,125 @@ class DevelopmentHost(unittest.TestCase):
                             m.first_feed(tmp, '2026-11-27')
 
 
+class StopAlert(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.coord = self.root/'coordination.md'
+        self.stop = {'date': '2026-12-16', 'slot': 'wed', 'status': 'STOPPED', 'stage': 'method_preflight',
+                     'reason': 'ValueError: DRIVE_API_TOKEN_REFRESH_REJECTED', 'preparation': {'episode': 'ep81'}}
+
+    def test_both_slots_use_existing_sender_key_and_lock_on_repeat(self):
+        # Run the real JS deduper against an isolated flag, with a fake transport only.
+        config = self.root/'data/production-notify/telegram-channel.json'
+        config.parent.mkdir(parents=True)
+        config.write_text(json.dumps({'enabled': True, 'env_file': str(self.root/'unused')}))
+        def runner(command, **kw):
+            self.assertEqual(command[-2], str(self.root))
+            self.assertIn('sendOpsAlert({', command[3])
+            command[3] = command[3].replace('sendOpsAlert({',
+                'sendOpsAlert({env:{},transport:async()=>({outcome:"sent"}),')
+            return subprocess.run(command, **kw)
+        for state in (self.stop, dict(self.stop, date='2026-12-18', slot='fri', feed_number=1)):
+            first = m.alert_friday_stop(state, coordination=self.coord, notification_root=self.root, runner=runner)
+            again = m.alert_friday_stop(dict(state, status='ALREADY_STOPPED', previous=state),
+                                        coordination=self.coord, notification_root=self.root, runner=runner)
+            self.assertEqual((first['notification']['action'], again['notification']['action']), ('notified', 'deduped'))
+            self.assertEqual(first['notification']['key'], again['notification']['key'])
+        self.assertEqual(len((config.parent/'log.jsonl').read_text().splitlines()), 2)
+        for status in ('DONE', 'READY', 'ALREADY_DONE', 'RETRYABLE'):
+            self.assertIsNone(m.alert_friday_stop(dict(self.stop, status=status), coordination=self.coord, runner=self.fail))
+
+    def test_mac_requires_physical_root_with_exact_mode(self):
+        good = self.root/'podcast'
+        good.mkdir(mode=0o700)
+        link = self.root/'link'
+        link.symlink_to(good)
+        (good/'child').mkdir(mode=0o755)
+        unsafe = self.root/'unsafe'
+        unsafe.mkdir()
+        unsafe.chmod(0o750)
+        with patch.object(m.platform, 'system', return_value='Darwin'):
+            for target in (link, link/'child', self.root/'missing', unsafe, self.coord):
+                for status in ('STOPPED', 'ALREADY_STOPPED'):
+                    state = dict(self.stop, status=status)
+                    alert = m.alert_friday_stop(state, coordination=self.coord, notification_root=target,
+                                                runner=lambda *a, **kw: self.fail('unsafe root'))
+                    self.assertEqual(alert['notification'], {'action': 'root_unavailable'})
+                    self.assertEqual(state['status'], status)
+            for mode in (0o700, 0o755):
+                good.chmod(mode)
+                with patch.object(m.formal_reader, 'MAC_FORMAL_ROOT', good), patch.object(m.subprocess, 'run') as run:
+                    run.return_value.stdout = '{"action":"no_channel"}'
+                    self.assertEqual(m.alert_friday_stop(self.stop, coordination=self.coord)['notification']['action'], 'no_channel')
+                    self.assertEqual(run.call_args.args[0][-2], str(good))
+
+    def test_linux_paths_and_allowlisted_alert_only(self):
+        coord = self.root/'app/test/.tmp/session-coordination.md'
+        coord.parent.mkdir(parents=True)
+        fake_id = '1' + 'Ab_09-' * 6
+        secret = 'fake-secret-value'
+        state = dict(self.stop, reason=self.stop['reason'] + ': token=' + secret + ' /private/' + fake_id,
+                     google_reason=fake_id)
+        with patch.object(m.platform, 'system', return_value='Linux'), patch.object(Path, 'home', return_value=self.root), \
+                patch.object(m.subprocess, 'run') as run:
+            run.return_value.stdout = '{"action":"disabled"}'
+            m.alert_friday_stop(state)
+            command = run.call_args.args[0]
+            self.assertEqual(command[-2], str(self.root/'app/jcv-podcast/podcast'))
+            self.assertEqual(command[-1], 'ep81 2026-12-16-wed reason=DRIVE_API_TOKEN_REFRESH_REJECTED')
+            bad = dict(state, preparation={'episode': fake_id}, reason='Bearer ' + secret, google_reason='token=' + secret)
+            m.alert_friday_stop(bad)
+            self.assertEqual(run.call_args.args[0][-1], 'unknown 2026-12-16-wed reason=METHOD_PREFLIGHT_STOPPED')
+            for leak in (secret, fake_id, '/private/'):
+                self.assertNotIn(leak, coord.read_text() + str(run.call_args_list))
+
+    def test_mac_preflight_google_stop_stdout_and_run_receipt(self):
+        class Clock(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 16, 7, 35, tzinfo=datetime.timezone.utc).astimezone(tz)
+        reader = m.ApiReader.__new__(m.ApiReader)
+        def rejected():
+            raise m.api_module().Stop('TOKEN_REFRESH_REJECTED', 'HTTP 400 invalid_grant')
+        state, runs = self.root/'state', self.root/'runs'
+        ready = CycleTest().method_fixture(self.root, ['editorial-method.md'])
+        ready['episode'] = 'ep81'
+        manifest = Path(ready['manifest'])
+        manifest.write_text(json.dumps({**json.loads(manifest.read_bytes()), 'episode': ready['episode']}))
+        ready['manifest_sha256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+        def runner(command, **kwargs):
+            if command[1].endswith('wait-drive-session.py'):
+                return subprocess.CompletedProcess(command, 0, json.dumps(ready), '')
+            self.assertIn('sendOpsAlert', command[3])
+            self.assertEqual(command[-2], str(self.root))
+            self.assertEqual(command[-1], 'ep81 2026-12-16-wed reason=DRIVE_API_TOKEN_REFRESH_REJECTED google=invalid_grant')
+            return subprocess.CompletedProcess(command, 0, json.dumps({'action': action}), '')
+        with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                patch.object(m.formal_reader, 'MAC_FORMAL_ROOT', self.root), patch.object(m, 'require_development_host'), \
+                patch.object(m, 'market_closure', return_value=None), patch.object(m.subprocess, 'run', side_effect=runner), \
+                patch.object(m, 'feed_reader', side_effect=lambda: reader.call(rejected)), \
+                patch.object(m, 'publish_failure_notice', return_value={'status': 'FAILURE_NOTICE_NOT_WRITTEN'}):
+            for i, action in enumerate(('sent', 'no_channel', 'config_invalid', 'disabled', 'root_unavailable')):
+                if action == 'root_unavailable':
+                    m.formal_reader.MAC_FORMAL_ROOT = self.root/'missing'
+                output = io.StringIO()
+                prior = set(runs.glob('*.alert.json'))
+                with contextlib.redirect_stdout(output):
+                    self.assertEqual(m.main(['--state-root', str(state), '--run-root', str(runs)]), 3)
+                result = json.loads(output.getvalue())
+                receipt, = set(runs.glob('*.alert.json')) - prior
+                for record in (result, json.loads(receipt.read_bytes())):
+                    self.assertEqual(record['status'], 'ALREADY_STOPPED' if i else 'STOPPED')
+                    self.assertEqual(record['notification'], {'action': action})
+                intent = (state/'2026-12-16-wed.json').read_bytes()
+                if not i:
+                    original = intent
+                    self.assertEqual(json.loads(intent)['google_reason'], 'invalid_grant')
+                self.assertEqual(intent, original)
+
+
 class FailureNotice(unittest.TestCase):
     key = '2026-12-04-fri-1'
     first = datetime.datetime(2026, 12, 4, 15, 35, tzinfo=m.TAIPEI)
@@ -122,7 +241,7 @@ class FailureNotice(unittest.TestCase):
                     patch.object(m, 'require_development_host'), patch.object(m, 'market_closure', return_value=None), \
                     patch.object(m.roots, 'resolve_workspace_root', return_value=workspace), \
                     patch.object(m, 'publish_failure_notice', return_value=None) as notice, \
-                    patch.object(m, 'alert_friday_stop'), patch.object(m.subprocess, 'run', side_effect=run):
+                    patch.object(m, 'alert_friday_stop', return_value=None), patch.object(m.subprocess, 'run', side_effect=run):
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(m.main(['--state-root', str(root/'state'), '--run-root', str(root/'runs')]), 3)
             notice.assert_called_once_with(root/'state', self.key)

@@ -13,6 +13,7 @@ import importlib.util
 import json
 import os
 import platform
+import stat
 import subprocess
 import re
 import time
@@ -60,6 +61,17 @@ def api_module():
     return _API
 
 
+def google_reason(detail):
+    # Google may return free text (even a file name). Only forward known short reasons.
+    reason = re.sub(r'^HTTP [0-9]{3} ', '', feed_status.redact(str(detail)))
+    if reason in {'invalid_grant', 'invalid_client', 'invalid_request', 'invalid_scope',
+                  'unauthorized_client', 'access_denied', 'unsupported_grant_type',
+                  'temporarily_unavailable', 'server_error', 'UNAUTHENTICATED', 'PERMISSION_DENIED',
+                  'NOT_FOUND', 'RESOURCE_EXHAUSTED', 'INVALID_ARGUMENT', 'UNAVAILABLE'}:
+        return reason
+    return None
+
+
 class ApiReader:
     """Read-only Drive API view with the NativeDrive interface (listing/metadata/raw/close).
 
@@ -79,7 +91,9 @@ class ApiReader:
         try:
             return method(*args)
         except api_module().Stop as error:
-            raise ValueError('DRIVE_API_' + error.code) from None
+            failure = ValueError('DRIVE_API_' + error.code)
+            failure.google_reason = google_reason(error.detail)
+            raise failure from None
 
     @staticmethod
     def row(value):
@@ -1263,7 +1277,9 @@ def api_upload(ready, reader=None):
         return {**base, 'status': 'RETRYABLE', 'reason': 'DRIVE_API_NOT_WRITTEN', 'error': error,
                 'write_state': 'NOT_WRITTEN', 'pre_execution': True, 'external_mutations': 0}
     if code != 0 or value.get('status') != 'DONE':
+        detail = google_reason(value.get('error_detail'))
         return {**base, 'status': 'STOPPED', 'reason': 'DRIVE_API_RESULT_UNKNOWN_READBACK_REQUIRED',
+                **({'google_reason': detail} if detail else {}),
                 'write_state': value.get('write_state'), 'error': error, 'created': value.get('created')}
     try:
         delivered = {**base, **api_delivered(ready, final, plan_manifest, value),
@@ -1274,7 +1290,9 @@ def api_upload(ready, reader=None):
             readback, (json.dumps(evidence, ensure_ascii=False, indent=2) + '\n').encode()))
         return verify_upload_receipt(ready, delivered)
     except (KeyError, ValueError, OSError, TypeError, IndexError) as failure:
+        detail = getattr(failure, 'google_reason', None)
         return {**base, 'status': 'STOPPED', 'reason': 'DRIVE_API_DONE_NOT_PROVEN: ' + feed_status.redact(str(failure)),
+                **({'google_reason': detail} if detail else {}),
                 'write_state': 'DONE_UNPROVEN'}
 
 
@@ -1429,7 +1447,9 @@ def run_preparation(identity, prepare, upload, save, history=None):
                          'upload': delivered})
         return save({'status': 'DONE', **identity, 'preparation': ready, 'upload': delivered})
     except Exception as error:
+        detail = getattr(error, 'google_reason', None)
         return save({'status': 'STOPPED', **identity, 'stage': stage,
+                     **({'google_reason': detail} if detail else {}),
                      'reason': feed_status.redact(f'{type(error).__name__}: {error}'), 'preparation': ready})
 
 
@@ -2067,43 +2087,104 @@ def require_development_host():
                 raise ValueError('DEVELOPMENT_HOST_REQUIRED')
 
 
-def alert_friday_stop(result, *, coordination=None, notification_root=None, runner=subprocess.run):
-    if result.get('slot') != 'fri' or result.get('status') not in {'STOPPED', 'ALREADY_STOPPED'}:
+def valid_notification_root(root):
+    try:
+        if not root.is_absolute() or root.resolve(strict=True) != root:
+            return False
+        mode = root.lstat().st_mode
+        return stat.S_ISDIR(mode) and stat.S_IMODE(mode) in {0o700, 0o755}
+    except (OSError, RuntimeError, ValueError):
+        return False
+
+
+def stop_reason_code(stopped):
+    # Never interpolate exception messages, paths or arbitrary identifiers into Telegram.
+    stage = stopped.get('stage')
+    reason = stopped.get('reason')
+    if stage == 'upload':
+        reason = (stopped.get('upload') or {}).get('reason') or reason
+    code = re.sub(r'^(?:ValueError|RuntimeError): ', '', str(reason)).partition(':')[0]
+    if re.fullmatch(r'(?:DRIVE|METHOD|MANIFEST|SECOND|FIRST|LEGACY|SOURCE|LOCAL|FORMAL|MAC|'
+                    r'READINESS|RESUME|API|CARD|RPC|BOUNDED|UPLOAD|PREPARATION|FEED|PACKET)'
+                    r'(?:_[A-Z0-9]{1,16}){1,10}', code):
+        return code
+    return {'prepare': 'PREPARATION_STOPPED', 'method_preflight': 'METHOD_PREFLIGHT_STOPPED',
+            'upload': 'UPLOAD_STOPPED', 'preflight': 'PREFLIGHT_STOPPED'}.get(stage, 'UNKNOWN_STOP_REASON')
+
+
+def alert_friday_stop(result, *, coordination=None, notification_root=None, runner=None):
+    """Keep the launchd entry name. Both scheduled days share sendOpsAlert's lock and key."""
+    slot = result.get('slot')
+    if slot not in {'wed', 'fri'} or result.get('status') not in {'STOPPED', 'ALREADY_STOPPED'}:
         return None
-    if platform.system() == 'Darwin':
+    mac = platform.system() == 'Darwin'
+    if mac:
         local = Path.home() / '.local/state/jcv-podcast/drive-feed'
         coordination = coordination or local / 'logs/session-coordination.md'
-        notification_root = notification_root or local
+        notification_root = notification_root or formal_reader.MAC_FORMAL_ROOT
     else:
         coordination = coordination or Path.home() / 'app/test/.tmp/session-coordination.md'
         notification_root = notification_root or Path.home() / 'app/jcv-podcast/podcast'
     stopped = result.get('previous', result)
-    reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
-    episode = (stopped.get('preparation') or {}).get('episode', 'unknown')
-    key = f"{result['date']}-fri-{result.get('feed_number', '?')}"
-    body = f"{episode} {key} stage={stopped.get('stage', 'unknown')} reason={reason}"
-    # One line per observation; preserve the original terminal state and failed notification evidence.
-    line = ' '.join(body.splitlines())
-    receipt = {'status': 'FRIDAY_FEED_STOPPED', 'key': key, 'reason': reason}
+    reason = stop_reason_code(stopped)
+    episode = (stopped.get('preparation') or {}).get('episode') or stopped.get('episode')
+    if not re.fullmatch(r'ep[1-9][0-9]{0,8}', str(episode)):
+        episode = 'unknown'
+    date = result.get('date')
+    if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', str(date)):
+        date = 'unknown'
+    key = f'{date}-{slot}'
+    if slot == 'fri':
+        # The late fallback still belongs to the second window, even if it prepared feed 1.
+        number = 2 if stopped.get('fallback_first') else result.get('feed_number')
+        key += '-' + (str(number) if number in (1, 2) else '?')
+    detail = google_reason(stopped.get('google_reason') or (stopped.get('upload') or {}).get('google_reason'))
+    body = f'{episode} {key} reason={reason}' + (f' google={detail}' if detail else '')
+    day = 'FRIDAY' if slot == 'fri' else 'WEDNESDAY'
+    receipt = {'status': day + '_FEED_STOPPED', 'key': key, 'reason': reason}
     try:
         with coordination.open('a') as output:
-            output.write('podcast:drive-feed STOPPED ' + line + '\n')
+            stage = stopped.get('stage', 'unknown')
+            output.write(f'podcast:drive-feed STOPPED {episode} {key} stage={stage} reason={reason}\n')
             output.flush(); os.fsync(output.fileno())
         receipt['coordination'] = 'APPENDED'
     except OSError as error:
         receipt['coordination_error'] = type(error).__name__
-    module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
-    script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
-              'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
-              'title:"週五放料 STOPPED",body:process.argv[2]})))')
-    try:
-        sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), line],
-                      capture_output=True, text=True, timeout=30, check=True)
-        receipt['notification'] = json.loads(sent.stdout)
-    except (OSError, subprocess.SubprocessError, ValueError) as error:
-        receipt['notification_error'] = type(error).__name__
+    if mac and not valid_notification_root(notification_root):
+        receipt['notification'] = {'action': 'root_unavailable'}
+    else:
+        module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
+        title = '週五放料 STOPPED' if slot == 'fri' else '週三放料 STOPPED'
+        script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
+                  'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
+                  'title:' + json.dumps(title) + ',body:process.argv[2]})))')
+        try:
+            sent = (runner or subprocess.run)([NODE, '--input-type=module', '-e', script, str(notification_root), body],
+                                             capture_output=True, text=True, timeout=30, check=True)
+            receipt['notification'] = json.loads(sent.stdout)
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            receipt['notification_error'] = type(error).__name__
     print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
     return receipt
+
+
+def record_stop_alert(result, run_root):
+    alert = alert_friday_stop(result)
+    if not isinstance(alert, dict):
+        return
+    for field in ('notification', 'notification_error'):
+        if field in alert:
+            result[field] = alert[field]
+    # One observation per invocation. Never rewrite the intent pinned by readback/resume.
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', dir=run_root, prefix=alert['key'] + '.',
+                                         suffix='.alert.json', delete=False) as output:
+            json.dump({**alert, 'status': result['status']}, output, ensure_ascii=False)
+            output.write('\n')
+            output.flush()
+            os.fsync(output.fileno())
+    except OSError as error:
+        result['alert_receipt_error'] = type(error).__name__
 
 
 def main(argv=None):
@@ -2257,7 +2338,7 @@ def main(argv=None):
             notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': type(error).__name__}
         if notice is not None:
             print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
-    alert_friday_stop(result)
+    record_stop_alert(result, args.run_root)
     print(json.dumps(result, ensure_ascii=False), flush=True)
     if mac_local:
         # After the feed result is printed: the batch check never changes it or the exit code.

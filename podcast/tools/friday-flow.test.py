@@ -106,7 +106,7 @@ class FridayFlow(unittest.TestCase):
     def test_friday_stop_alert_records_named_coordination_and_uses_existing_notification(self):
         import subprocess
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);coord=root/'coordination.md';calls=[]
+            root=Path(tmp).resolve();coord=root/'coordination.md';calls=[]
             def runner(command,**kw):
                 calls.append(command)
                 return subprocess.CompletedProcess(command,0,'{"action":"notified"}','')
@@ -119,7 +119,7 @@ class FridayFlow(unittest.TestCase):
                 self.assertIn('ep72 2026-11-13-fri-1 stage='+stage,coord.read_text())
                 self.assertIn('sendOpsAlert',calls[-1][3])
             self.assertEqual(len(calls),3)
-            self.assertIsNone(cycle.alert_friday_stop(dict(stopped,slot='wed'),coordination=coord,runner=runner))
+            self.assertIsNone(cycle.alert_friday_stop(dict(stopped,slot='thu'),coordination=coord,runner=runner))
             self.assertIsNone(cycle.alert_friday_stop(dict(stopped,status='DONE'),coordination=coord,runner=runner))
             # Actual existing notification code: absent dev channel is reported and sends nothing.
             result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root)
