@@ -4,7 +4,7 @@
 
 - 上傳：`<目前的 python> -I <release>/podcast/tools/lib/drive_api_uploader.py upload --manifest <attempt>/upload-manifest.json --receipt <attempt>/upload-receipt.json`。不傳 `--credentials`，用上傳器預設的 `~/.config/jcv/podcast-drive/oauth.json`（0600，資料夾 0700）。`<attempt>` 是 `<run>/drive-api-1/`。
 - 讀取：method 預檢、週五第二批的 packet 寫前核對、DONE 後的獨立 readback，都用同一支上傳器的唯讀 GET 函式（`drive-cycle.py` 的 `ApiReader`，沒有任何寫入方法）。
-- 仍走舊 Apps 傳輸的只剩失敗通知（`publish_failure_notice`），它不在上傳步驟內；之後另案處理。
+- 失敗通知（`publish_failure_notice`）也已改走同一支 `drive_api_uploader.py`（`create_or_reuse_exact`，只建立或重用同名同 SHA 的檔），並以 `ApiReader` 做 readback 恢復；不再呼叫 `codex_apps`／`native_drive()`。
 - 原本給模型的 `deploy/briefs/podcast-drive-feed.md` 和 `launch-codex.sh` 不再是執行依賴。舊收據（Apps 事件重播）仍可照原規則驗證。
 
 ## 流程

@@ -88,6 +88,125 @@ class DevelopmentHost(unittest.TestCase):
                             m.first_feed(tmp, '2026-11-27')
 
 
+class StopAlert(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.coord = self.root/'coordination.md'
+        self.stop = {'date': '2026-12-16', 'slot': 'wed', 'status': 'STOPPED', 'stage': 'method_preflight',
+                     'reason': 'ValueError: DRIVE_API_TOKEN_REFRESH_REJECTED', 'preparation': {'episode': 'ep81'}}
+
+    def test_both_slots_use_existing_sender_key_and_lock_on_repeat(self):
+        # Run the real JS deduper against an isolated flag, with a fake transport only.
+        config = self.root/'data/production-notify/telegram-channel.json'
+        config.parent.mkdir(parents=True)
+        config.write_text(json.dumps({'enabled': True, 'env_file': str(self.root/'unused')}))
+        def runner(command, **kw):
+            self.assertEqual(command[-2], str(self.root))
+            self.assertIn('sendOpsAlert({', command[3])
+            command[3] = command[3].replace('sendOpsAlert({',
+                'sendOpsAlert({env:{},transport:async()=>({outcome:"sent"}),')
+            return subprocess.run(command, **kw)
+        for state in (self.stop, dict(self.stop, date='2026-12-18', slot='fri', feed_number=1)):
+            first = m.alert_friday_stop(state, coordination=self.coord, notification_root=self.root, runner=runner)
+            again = m.alert_friday_stop(dict(state, status='ALREADY_STOPPED', previous=state),
+                                        coordination=self.coord, notification_root=self.root, runner=runner)
+            self.assertEqual((first['notification']['action'], again['notification']['action']), ('notified', 'deduped'))
+            self.assertEqual(first['notification']['key'], again['notification']['key'])
+        self.assertEqual(len((config.parent/'log.jsonl').read_text().splitlines()), 2)
+        for status in ('DONE', 'READY', 'ALREADY_DONE', 'RETRYABLE'):
+            self.assertIsNone(m.alert_friday_stop(dict(self.stop, status=status), coordination=self.coord, runner=self.fail))
+
+    def test_mac_requires_physical_root_with_exact_mode(self):
+        good = self.root/'podcast'
+        good.mkdir(mode=0o700)
+        link = self.root/'link'
+        link.symlink_to(good)
+        (good/'child').mkdir(mode=0o755)
+        unsafe = self.root/'unsafe'
+        unsafe.mkdir()
+        unsafe.chmod(0o750)
+        with patch.object(m.platform, 'system', return_value='Darwin'):
+            for target in (link, link/'child', self.root/'missing', unsafe, self.coord):
+                for status in ('STOPPED', 'ALREADY_STOPPED'):
+                    state = dict(self.stop, status=status)
+                    alert = m.alert_friday_stop(state, coordination=self.coord, notification_root=target,
+                                                runner=lambda *a, **kw: self.fail('unsafe root'))
+                    self.assertEqual(alert['notification'], {'action': 'root_unavailable'})
+                    self.assertEqual(state['status'], status)
+            for mode in (0o700, 0o755):
+                good.chmod(mode)
+                with patch.object(m.formal_reader, 'MAC_FORMAL_ROOT', good), patch.object(m.subprocess, 'run') as run:
+                    run.return_value.stdout = '{"action":"no_channel"}'
+                    self.assertEqual(m.alert_friday_stop(self.stop, coordination=self.coord)['notification']['action'], 'no_channel')
+                    self.assertEqual(run.call_args.args[0][-2], str(good))
+
+    def test_linux_paths_and_allowlisted_alert_only(self):
+        coord = self.root/'app/test/.tmp/session-coordination.md'
+        coord.parent.mkdir(parents=True)
+        fake_id = '1' + 'Ab_09-' * 6
+        secret = 'fake-secret-value'
+        state = dict(self.stop, reason=self.stop['reason'] + ': token=' + secret + ' /private/' + fake_id,
+                     google_reason=fake_id)
+        with patch.object(m.platform, 'system', return_value='Linux'), patch.object(Path, 'home', return_value=self.root), \
+                patch.object(m.subprocess, 'run') as run:
+            run.return_value.stdout = '{"action":"disabled"}'
+            m.alert_friday_stop(state)
+            command = run.call_args.args[0]
+            self.assertEqual(command[-2], str(self.root/'app/jcv-podcast/podcast'))
+            self.assertEqual(command[-1], 'ep81 2026-12-16-wed reason=DRIVE_API_TOKEN_REFRESH_REJECTED')
+            bad = dict(state, preparation={'episode': fake_id}, reason='Bearer ' + secret, google_reason='token=' + secret)
+            m.alert_friday_stop(bad)
+            self.assertEqual(run.call_args.args[0][-1], 'unknown 2026-12-16-wed reason=METHOD_PREFLIGHT_STOPPED')
+            for leak in (secret, fake_id, '/private/'):
+                self.assertNotIn(leak, coord.read_text() + str(run.call_args_list))
+
+    def test_mac_preflight_google_stop_stdout_and_run_receipt(self):
+        class Clock(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 16, 7, 35, tzinfo=datetime.timezone.utc).astimezone(tz)
+        reader = m.ApiReader.__new__(m.ApiReader)
+        def rejected():
+            raise m.api_module().Stop('TOKEN_REFRESH_REJECTED', 'HTTP 400 invalid_grant')
+        state, runs = self.root/'state', self.root/'runs'
+        ready = CycleTest().method_fixture(self.root, ['editorial-method.md'])
+        ready['episode'] = 'ep81'
+        manifest = Path(ready['manifest'])
+        manifest.write_text(json.dumps({**json.loads(manifest.read_bytes()), 'episode': ready['episode']}))
+        ready['manifest_sha256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+        def runner(command, **kwargs):
+            if command[1].endswith('wait-drive-session.py'):
+                return subprocess.CompletedProcess(command, 0, json.dumps(ready), '')
+            self.assertIn('sendOpsAlert', command[3])
+            self.assertEqual(command[-2], str(self.root))
+            self.assertEqual(command[-1], 'ep81 2026-12-16-wed reason=DRIVE_API_TOKEN_REFRESH_REJECTED google=invalid_grant')
+            return subprocess.CompletedProcess(command, 0, json.dumps({'action': action}), '')
+        with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                patch.object(m.formal_reader, 'MAC_FORMAL_ROOT', self.root), patch.object(m, 'require_development_host'), \
+                patch.object(m, 'market_closure', return_value=None), patch.object(m.subprocess, 'run', side_effect=runner), \
+                patch.object(m, 'feed_reader', side_effect=lambda: reader.call(rejected)), \
+                patch.object(m, 'publish_failure_notice', return_value={'status': 'FAILURE_NOTICE_NOT_WRITTEN'}):
+            for i, action in enumerate(('sent', 'no_channel', 'config_invalid', 'disabled', 'root_unavailable')):
+                if action == 'root_unavailable':
+                    m.formal_reader.MAC_FORMAL_ROOT = self.root/'missing'
+                output = io.StringIO()
+                prior = set(runs.glob('*.alert.json'))
+                with contextlib.redirect_stdout(output):
+                    self.assertEqual(m.main(['--state-root', str(state), '--run-root', str(runs)]), 3)
+                result = json.loads(output.getvalue())
+                receipt, = set(runs.glob('*.alert.json')) - prior
+                for record in (result, json.loads(receipt.read_bytes())):
+                    self.assertEqual(record['status'], 'ALREADY_STOPPED' if i else 'STOPPED')
+                    self.assertEqual(record['notification'], {'action': action})
+                intent = (state/'2026-12-16-wed.json').read_bytes()
+                if not i:
+                    original = intent
+                    self.assertEqual(json.loads(intent)['google_reason'], 'invalid_grant')
+                self.assertEqual(intent, original)
+
+
 class FailureNotice(unittest.TestCase):
     key = '2026-12-04-fri-1'
     first = datetime.datetime(2026, 12, 4, 15, 35, tzinfo=m.TAIPEI)
@@ -122,7 +241,7 @@ class FailureNotice(unittest.TestCase):
                     patch.object(m, 'require_development_host'), patch.object(m, 'market_closure', return_value=None), \
                     patch.object(m.roots, 'resolve_workspace_root', return_value=workspace), \
                     patch.object(m, 'publish_failure_notice', return_value=None) as notice, \
-                    patch.object(m, 'alert_friday_stop'), patch.object(m.subprocess, 'run', side_effect=run):
+                    patch.object(m, 'alert_friday_stop', return_value=None), patch.object(m.subprocess, 'run', side_effect=run):
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(m.main(['--state-root', str(root/'state'), '--run-root', str(root/'runs')]), 3)
             notice.assert_called_once_with(root/'state', self.key)
@@ -156,10 +275,7 @@ class FailureNotice(unittest.TestCase):
                 self.assertEqual(stopped['status'], 'STOPPED')
                 key, calls, visible = self.key, [], {}
                 test = self
-                class FixtureDrive:
-                    thread_id = 'fixture'
-                    def __init__(self):
-                        self.client = self
+                class FixtureReader:
                     def listing(self, folder):
                         test.assertEqual(folder, m.INBOX_FOLDER)
                         return {'completeness': 'below_top_k_no_flags', 'files': list(visible.values())}
@@ -167,26 +283,35 @@ class FailureNotice(unittest.TestCase):
                         return visible[ident]
                     def raw(self, meta):
                         return meta['raw']
-                    def rpc(self, method, params, timeout):
-                        test.assertEqual((method, params['server'], params['tool'], timeout),
-                                         ('mcpServer/tool/call', 'codex_apps', 'google_drive.upload_file', 90))
-                        args = params['arguments']
-                        test.assertEqual(args['parent_folder_id'], m.INBOX_FOLDER)
-                        test.assertEqual(args['file_name'], 'FEED-FAILURE-EP78-2026-12-04-fri-1.json')
-                        claim = root/'failure-notices'/key/'dispatch.json'
-                        test.assertEqual(json.loads(claim.read_bytes())['status'], 'REQUESTED_UNCONFIRMED')
-                        test.assertEqual(args['mime_type'], 'application/json')
-                        raw = Path(args['file_uri']).read_bytes()
-                        calls.append(raw)
-                        if result_after_write:
-                            visible['fixture-id'] = {'id': 'fixture-id', 'title': args['file_name'], 'raw': raw,
-                                'parent_ids': [m.INBOX_FOLDER], 'mime_type': 'application/json'}
-                        raise TimeoutError('provider payload should not be recorded')
                     def close(self): pass
+                def fake_upload_run(command, **kwargs):
+                    test.assertEqual(command[2], str(m.UPLOADER))
+                    test.assertIn('upload', command)
+                    manifest_path = Path(command[command.index('--manifest') + 1])
+                    receipt_path = Path(command[command.index('--receipt') + 1])
+                    manifest = json.loads(manifest_path.read_bytes())
+                    test.assertEqual(manifest['allowed_root'], m.INBOX_FOLDER)
+                    test.assertEqual(len(manifest['files']), 1)
+                    row = manifest['files'][0]
+                    test.assertEqual(row['relative_path'], 'FEED-FAILURE-EP78-2026-12-04-fri-1.json')
+                    test.assertEqual(row['mime'], 'application/json')
+                    test.assertEqual(row['operation'], 'create_or_reuse_exact')
+                    claim = root / 'failure-notices' / key / 'dispatch.json'
+                    test.assertEqual(json.loads(claim.read_bytes())['status'], 'REQUESTED_UNCONFIRMED')
+                    raw = Path(row['local_path']).read_bytes()
+                    calls.append(raw)
+                    if result_after_write:
+                        visible['fixture-id'] = {'id': 'fixture-id', 'title': row['relative_path'], 'raw': raw,
+                                                 'parent_ids': [m.INBOX_FOLDER], 'mime_type': 'application/json'}
+                    receipt_path.write_text(json.dumps({
+                        'status': 'STOPPED', 'write_state': 'UNKNOWN', 'error': 'UPLOAD_RESULT_UNKNOWN',
+                        'files': [], 'created': [], 'unknown_write': {'kind': 'file'}}))
+                    return subprocess.CompletedProcess(command, 3, '', 'provider payload should not be recorded')
                 original_state = (root/(key+'.json')).read_bytes()
-                first = m.publish_failure_notice(root, key, reader=FixtureDrive)
-                second = m.publish_failure_notice(root, key, reader=FixtureDrive)
-                third = m.publish_failure_notice(root, key, reader=FixtureDrive)
+                with patch.object(m.subprocess, 'run', side_effect=fake_upload_run):
+                    first = m.publish_failure_notice(root, key, reader=FixtureReader)
+                    second = m.publish_failure_notice(root, key, reader=FixtureReader)
+                    third = m.publish_failure_notice(root, key, reader=FixtureReader)
                 self.assertEqual(first['status'], 'FAILURE_NOTICE_UNKNOWN_DO_NOT_RESEND')
                 self.assertEqual(second['status'], 'FAILURE_NOTICE_CONFIRMED' if result_after_write else first['status'])
                 self.assertEqual(third['status'], 'FAILURE_NOTICE_ALREADY_CONFIRMED' if result_after_write else first['status'])
@@ -196,6 +321,7 @@ class FailureNotice(unittest.TestCase):
                                  ('ep78', '15:35', 'NOT_STARTED'))
                 self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', msg['reason'])
                 self.assertNotIn(b'provider payload', calls[0])
+                self.assertNotIn('provider payload', json.dumps(first))
                 self.assertEqual((root/(key+'.json')).read_bytes(), original_state)
 
     def test_unknown_feed_never_reuploads_and_notice_remains_an_explicit_readback_request(self):
@@ -1696,6 +1822,58 @@ class PrepareResumeTest(unittest.TestCase):
             with patch.object(m, 'verify_upload_receipt', return_value=delivered) as verifier:
                 self.assertEqual(m.first_feed(root, '2026-11-13'), ('ep71', str(manifest)))
             verifier.assert_called_once_with(ready, delivered)
+
+
+    # JP-40: only the resume snapshot's limit moves (400 -> 480 MiB) and only it stops with
+    # SOURCE_CAPACITY_EXCEEDED and the MiB; every other resume evidence keeps pinned_bytes().
+    def test_resume_snapshot_limit_is_480_mib_and_other_evidence_keeps_its_4_mib_pin(self):
+        import inspect
+        self.assertEqual(m.RESUME_SNAPSHOT_LIMIT, 480 * 1024 * 1024)
+        self.assertEqual(inspect.signature(m.pinned_bytes).parameters['limit'].default, 4 * 1024 * 1024)
+        source = inspect.getsource(m)
+        self.assertEqual(source.count('pinned_snapshot(request['), 2)
+        self.assertNotIn('400 * 1024 * 1024', source)
+
+    def test_resume_snapshot_minus_one_equal_pass_plus_one_stops_with_mib(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'snapshot.json'
+            # Sparse file at the real limit + 1: refused before any hashing, with the actual MiB.
+            with path.open('wb') as output: output.truncate(m.RESUME_SNAPSHOT_LIMIT + 1)
+            with self.assertRaisesRegex(ValueError, r'^SOURCE_CAPACITY_EXCEEDED: resume snapshot \(480\.1/480\.0 MiB\)$'):
+                m.pinned_snapshot({'path': str(path), 'sha256': '0' * 64})
+            raw = b's' * 4096; path.write_bytes(raw)
+            binding = {'path': str(path), 'sha256': hashlib.sha256(raw).hexdigest()}
+            for limit in (len(raw) + 1, len(raw)):
+                with patch.object(m, 'RESUME_SNAPSHOT_LIMIT', limit):
+                    self.assertEqual(m.pinned_snapshot(binding), raw)
+            with patch.object(m, 'RESUME_SNAPSHOT_LIMIT', len(raw) - 1), \
+                    self.assertRaisesRegex(ValueError, r'^SOURCE_CAPACITY_EXCEEDED: resume snapshot \(0\.1/0\.0 MiB\)$'):
+                m.pinned_snapshot(binding)
+            # Within the limit a SHA mismatch or an unsafe path keeps its original code.
+            with self.assertRaisesRegex(ValueError, '^RESUME_EVIDENCE_PIN_MISMATCH$'):
+                m.pinned_snapshot({**binding, 'sha256': '0' * 64})
+            (Path(tmp) / 'link.json').symlink_to(path)
+            with self.assertRaisesRegex(ValueError, '^RESUME_EVIDENCE_PATH_UNSAFE$'):
+                m.pinned_snapshot({**binding, 'path': str(Path(tmp) / 'link.json')})
+
+    def test_resume_rejections_snapshot_capacity_named_other_evidence_unchanged(self):
+        for case in ('snapshot_over', 'checker_over', 'witness_over', 'snapshot_sha'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); state, _, request = self.fixture(root)
+                limit = m.RESUME_SNAPSHOT_LIMIT
+                if case == 'snapshot_over': limit = Path(request['snapshot']['path']).stat().st_size - 1
+                if case == 'checker_over': self.update_binding(request, 'checker', lambda c: c.update(pad='x' * (4 * 1024 * 1024)))
+                if case == 'witness_over': self.update_binding(request, 'stop_witness', lambda w: w.update(pad='x' * (4 * 1024 * 1024)))
+                if case == 'snapshot_sha': request['snapshot']['sha256'] = '0' * 64
+                before = (state / (self.key + '.json')).read_bytes()
+                with patch.object(m, 'RESUME_SNAPSHOT_LIMIT', limit):
+                    result = self.resume(root, request, self.fail)
+                self.assertEqual(result['mode'], 'PREPARE_RESUME_REJECTED', result)
+                if case == 'snapshot_over':
+                    self.assertRegex(result['reason'], r'^SOURCE_CAPACITY_EXCEEDED: resume snapshot \([0-9]+\.[0-9]/[0-9]+\.[0-9] MiB\)$')
+                else:
+                    self.assertEqual(result['reason'], 'RESUME_EVIDENCE_PIN_MISMATCH')
+                self.assertEqual((state / (self.key + '.json')).read_bytes(), before)
 
 
 class MacStateIsolation(unittest.TestCase):

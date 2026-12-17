@@ -106,7 +106,7 @@ class FridayFlow(unittest.TestCase):
     def test_friday_stop_alert_records_named_coordination_and_uses_existing_notification(self):
         import subprocess
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);coord=root/'coordination.md';calls=[]
+            root=Path(tmp).resolve();coord=root/'coordination.md';calls=[]
             def runner(command,**kw):
                 calls.append(command)
                 return subprocess.CompletedProcess(command,0,'{"action":"notified"}','')
@@ -119,7 +119,7 @@ class FridayFlow(unittest.TestCase):
                 self.assertIn('ep72 2026-11-13-fri-1 stage='+stage,coord.read_text())
                 self.assertIn('sendOpsAlert',calls[-1][3])
             self.assertEqual(len(calls),3)
-            self.assertIsNone(cycle.alert_friday_stop(dict(stopped,slot='wed'),coordination=coord,runner=runner))
+            self.assertIsNone(cycle.alert_friday_stop(dict(stopped,slot='thu'),coordination=coord,runner=runner))
             self.assertIsNone(cycle.alert_friday_stop(dict(stopped,status='DONE'),coordination=coord,runner=runner))
             # Actual existing notification code: absent dev channel is reported and sends nothing.
             result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root)
@@ -139,6 +139,17 @@ class FridayFlow(unittest.TestCase):
             root=Path(tmp);(root/'2026-11-13-fri.json').write_text('{"status":"UPLOAD_INTENT_UNKNOWN"}')
             result=cycle.execute_slot(clock('2026-11-13',15,35),root,lambda *a,**k:self.fail('no prepare'),None)
             self.assertIn('LEGACY_FRIDAY_STATE',result['reason'])
+
+    def test_jp40_supplement_keeps_a_same_episode_capacity_stop_with_its_mib(self):
+        reason='SOURCE_CAPACITY_EXCEEDED: ep72/cowork/brief.research.json (352.1/352.0 MiB)'
+        for episode,expected in [('ep72',reason),(None,'SECOND_FEED_EPISODE_CHANGED')]:
+            with self.subTest(episode=episode),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                with patch.object(cycle,'first_feed',return_value=('ep72','/first.json')):
+                    result=cycle.execute_slot(clock('2026-11-13',18,40),root,
+                        lambda *a,**k:{'status':'STOPPED','reason':reason,'episode':episode},lambda r:self.fail('no upload'))
+                self.assertEqual(result['status'],'STOPPED')
+                self.assertIn(expected,result['reason'])
 
     def test_first_delivery_receipt_is_reverified_before_supplement(self):
         replay=load('friday_replay',TOOLS/'drive-agent-route.test.py')

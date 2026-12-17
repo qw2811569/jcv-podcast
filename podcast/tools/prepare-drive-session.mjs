@@ -12,13 +12,23 @@ export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
 export const METHOD = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 export const PACKET_ID = '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'
-const METHOD_FILES = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']
+export const METHOD_FILES = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']
 export const APP_METHOD_FILES = ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']
 export const METHOD_SOURCES = [...METHOD_FILES, ...APP_METHOD_FILES.map(name => 'method/' + name)]
 const fullDate = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))})`
 const fixedTypes = JSON.parse(fs.readFileSync(new URL('./episode-types.json', import.meta.url)))
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
 export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+// The formal reader routes these brief inputs by a separate method/code boundary, not through the raw packet.
+export const routedOutsidePacket = (relative, episode, slot) => METHOD_FILES.includes(relative)
+  || relative.startsWith('tools/') || relative.startsWith('vendor/') || relative.startsWith('.')
+  || (slot === 'fri' && relative === `${episode}/sector-board.json`)
+// Binary/templates retain their original paths and MIME in the materials tree only.
+export const keptOutOfInbox = relative => relative.startsWith('vendor/fonts/')
+  || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(path.extname(relative))
+// The one inbox file name for a source file; drive-batch-receipt locates arrivals by it.
+export const inboxName = (episode, relative, digest) =>
+  `${episode.toUpperCase()}-${relative.replace(/[^\p{L}\p{N}._-]/gu, '__').slice(0, 145).replace(/\.[^.]+$/, '')}-${digest.slice(0, 16)}${path.extname(relative)}`
 export function validatePacket(packet) {
   if (Object.keys(packet).some(key => ![...FIELDS, 'feed_number'].includes(key)) || (packet.feed_number !== undefined && (packet.slot !== 'fri' || ![1, 2].includes(packet.feed_number))) || FIELDS.some(key => typeof packet[key] !== 'string' || !packet[key].trim())) throw Error('PACKET_MUST_HAVE_EXACTLY_FIVE_NONEMPTY_FIELDS')
   if (!/^ep[1-9]\d*$/.test(packet.episode) || !['wed', 'fri'].includes(packet.slot)) throw Error('PACKET_IDENTITY_INVALID')
@@ -28,7 +38,7 @@ export function validatePacket(packet) {
   if (packet.data_as_of > packet.air_date || new Date(packet.air_date + 'T00:00:00Z').getUTCDay() !== ({ wed: 3, fri: 5 })[packet.slot]) throw Error('PACKET_DATE_OR_WEEKDAY_MISMATCH')
   return packet
 }
-function safeRelative(relative) {
+export function safeRelative(relative) {
   if (typeof relative !== 'string' || relative.includes('\\') || path.posix.isAbsolute(relative) || relative.split('/').some(x => !x || x === '.' || x === '..')) throw Error('UNSAFE_SOURCE_PATH')
   return relative
 }
@@ -121,10 +131,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       safeRelative(ref.path)
       if (seen.has(ref.path) || !Number.isSafeInteger(ref.bytes) || ref.bytes < 1 || !/^[a-f0-9]{64}$/.test(ref.sha256)) throw Error('RESEARCH_BRIEF_INPUT_INVALID')
       seen.add(ref.path)
-      // The formal reader routes these by a separate method/code boundary, not through the raw packet.
-      if (METHOD_FILES.includes(ref.path) || ref.path.startsWith('tools/')
-        || ref.path.startsWith('vendor/') || ref.path.startsWith('.')
-        || (packet.slot === 'fri' && ref.path === `${episode}/sector-board.json`)) continue
+      if (routedOutsidePacket(ref.path, episode, packet.slot)) continue
       transportCount += 1
       const raw = files.get(ref.path)
       if (!raw?.length) coreGaps.push(`${ref.path}: missing/empty required original`)
@@ -290,9 +297,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       continue
     }
     const extension = path.extname(relative)
-    // Binary/templates retain their original paths and MIME in the materials tree only.
-    if (relative.startsWith('vendor/fonts/') || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(extension)) continue
-    const name = `${episode.toUpperCase()}-${relative.replace(/[^\p{L}\p{N}._-]/gu, '__').slice(0, 145).replace(/\.[^.]+$/, '')}-${sha(raw).slice(0, 16)}${extension}`
+    if (keptOutOfInbox(relative)) continue
+    const name = inboxName(episode, relative, sha(raw))
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
   }

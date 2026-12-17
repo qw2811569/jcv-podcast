@@ -8,6 +8,7 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     'podcast/tools/lib/feed-status.py',
     'podcast/tools/lib/codex_refusal.py',
     'podcast/tools/lib/drive_api_uploader.py',
+    'podcast/tools/drive-batch-receipt.py', 'podcast/tools/drive-batch-plan.mjs',
     'podcast/tools/lib/drive-session/bridge-local-config.mjs', 'podcast/tools/episode-types.json', 'podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
@@ -693,15 +694,19 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
         stop = functools.partial(wrapper['preflight_stop'], verified=verified, device=info.st_dev)
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve(); home, entry = self.home(base)
+            g['MAC_FORMAL_CLONE'] = base/'clone'
+            podcast = g['MAC_FORMAL_CLONE']/'podcast'
+            podcast.mkdir(mode=0o700, parents=True)
             state = base/'state'; (state/'logs').mkdir(parents=True)
             sink = []
             def isolated_sink(command, **kwargs):
+                self.assertEqual(command[-2], str(podcast))
                 sink.append(command[-1])  # the de-identified body; never a real channel
-                return subprocess.CompletedProcess(command, 0, stdout='{"status":"SENT_TO_TEST_SINK"}', stderr='')
+                return subprocess.CompletedProcess(command, 0, stdout='{"action":"sent"}', stderr='')
             friday = dt.datetime(2026, 12, 11, 7, 35, tzinfo=dt.timezone.utc)   # Fri 15:35 Taipei
             first = stop(ROOT, state, friday, 'MAC_CONFIG_ENTRY_MISSING', runner=isolated_sink)
             self.assertEqual((first['key'], first['reason'], first['stage']), ('2026-12-11-fri-1', 'MAC_CONFIG_ENTRY_MISSING', 'preflight'))
-            self.assertEqual(len(sink), 1); self.assertIn('2026-12-11-fri-1 stage=preflight reason=MAC_CONFIG_ENTRY_MISSING', sink[0])
+            self.assertEqual(sink, ['unknown 2026-12-11-fri-1 reason=MAC_CONFIG_ENTRY_MISSING'])
             self.assertEqual(json.loads((state/'preflight/2026-12-11-fri-1.alert.json').read_text())['outcome'], 'ATTEMPTED_RECEIPT')
             self.assertIsNone(stop(ROOT, state, friday, 'MAC_CONFIG_ENTRY_MISSING', runner=isolated_sink))
             self.assertEqual(len(sink), 1)
@@ -727,8 +732,10 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
             self.assertEqual(json.loads((state/'preflight/2026-12-18-fri-1.alert.json').read_text())['outcome'], 'NOT_SENT_ENTRY_UNVERIFIED')
             wednesday = dt.datetime(2026, 12, 9, 7, 35, tzinfo=dt.timezone.utc)
             wed = stop(ROOT, state, wednesday, 'MAC_CONFIG_ENTRY_UNREADABLE', runner=isolated_sink)
-            self.assertEqual((wed['key'], wed['alert'], wed['notification']), ('2026-12-09-wed', {'coordination': 'APPENDED'}, 'NOT_APPLICABLE'))
-            self.assertEqual(len(sink), 1)
+            self.assertEqual((wed['key'], wed['alert']['notification']), ('2026-12-09-wed', {'action': 'sent'}))
+            self.assertIsNone(stop(ROOT, state, wednesday, 'MAC_CONFIG_ENTRY_UNREADABLE', runner=isolated_sink))
+            self.assertEqual(len(sink), 2)
+            self.assertEqual(sink[1], 'unknown 2026-12-09-wed reason=MAC_CONFIG_ENTRY_UNREADABLE')
             text = (state/'logs/session-coordination.md').read_text()
             self.assertTrue(all(line.startswith('podcast:drive-feed STOPPED ') for line in text.splitlines()))
             self.assertNotIn('NOT-A-SECRET-FIXTURE', text)
