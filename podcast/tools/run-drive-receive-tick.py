@@ -53,6 +53,8 @@ def verify_release(contract_path, env=None):
         'podcast/tools/run-drive-receive-tick.py', 'podcast/tools/run-drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
         'podcast/tools/lib/drive-api-reader.py', 'podcast/tools/lib/drive_api_uploader.py',
+        'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
+        'podcast/tools/lib/telegram-channel-config.mjs',
         'podcast/tools/lib/drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-candidate-diagnostics.mjs',
     }
