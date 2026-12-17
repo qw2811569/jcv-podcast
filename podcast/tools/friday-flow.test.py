@@ -140,6 +140,17 @@ class FridayFlow(unittest.TestCase):
             result=cycle.execute_slot(clock('2026-11-13',15,35),root,lambda *a,**k:self.fail('no prepare'),None)
             self.assertIn('LEGACY_FRIDAY_STATE',result['reason'])
 
+    def test_jp40_supplement_keeps_a_same_episode_capacity_stop_with_its_mib(self):
+        reason='SOURCE_CAPACITY_EXCEEDED: ep72/cowork/brief.research.json (352.1/352.0 MiB)'
+        for episode,expected in [('ep72',reason),(None,'SECOND_FEED_EPISODE_CHANGED')]:
+            with self.subTest(episode=episode),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                with patch.object(cycle,'first_feed',return_value=('ep72','/first.json')):
+                    result=cycle.execute_slot(clock('2026-11-13',18,40),root,
+                        lambda *a,**k:{'status':'STOPPED','reason':reason,'episode':episode},lambda r:self.fail('no upload'))
+                self.assertEqual(result['status'],'STOPPED')
+                self.assertIn(expected,result['reason'])
+
     def test_first_delivery_receipt_is_reverified_before_supplement(self):
         replay=load('friday_replay',TOOLS/'drive-agent-route.test.py')
         with tempfile.TemporaryDirectory() as tmp:
