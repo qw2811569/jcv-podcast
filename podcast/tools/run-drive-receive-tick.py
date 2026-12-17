@@ -243,6 +243,58 @@ def failure_detail(error, trace):
 
 
 STAGES = ('verify_release', 'window', 'lock', 'registry', 'drive_open', 'discover', 'selection', 'deliver')
+WAITING = ('OUTSIDE_WINDOW', 'BUSY', 'NO_LATEST_COMPLETE')
+
+
+def google_reason(error):
+    # DriveApiReader raises ValueError(code) from None. Never forward the
+    # underlying Stop.detail, which can contain an arbitrary Google message.
+    stop = error.__context__
+    if getattr(stop, 'code', None) != str(error): return ''
+    detail = getattr(stop, 'detail', None)
+    if not isinstance(detail, str): return ''
+    match = re.fullmatch(r'HTTP [0-9]{3} ([a-zA-Z_]+)', detail)
+    if match and match[1] in ('invalid_grant', 'invalid_client', 'invalid_request', 'invalid_scope',
+                              'unauthorized_client', 'access_denied', 'UNAUTHENTICATED', 'PERMISSION_DENIED',
+                              'NOT_FOUND', 'RESOURCE_EXHAUSTED', 'UNAVAILABLE', 'INTERNAL'):
+        return match[1]
+    return ''
+
+
+def notify_stop(contract, result, google):
+    stopped = next((row for row in result.get('deliveries', []) if row['status'] == 'STOPPED'), result)
+    reason = stopped.get('reason')
+    if reason in WAITING: return 'skipped'
+    if reason not in program_codes(TICK_SOURCES) and reason not in program_codes(DELIVERY_SOURCES):
+        reason = GENERIC
+    stage = result.get('stage')
+    if stage not in STAGES: stage = 'unknown'
+    day = datetime.datetime.now(ZoneInfo(contract['window']['timezone'])).date().isoformat()
+    podcast = safe(contract['podcast_dir'])
+    directory = safe(podcast/'data/production-notify/ops-alert')
+    directory.mkdir(parents=True, exist_ok=True)
+    # Ops dedupes identical messages for only one hour. Serialize by reason
+    # across ticks and remember the last successful local date, even if stage changes.
+    fd = os.open(directory/('receive-' + reason + '.lock'), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, 'r+b') as marker:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1: return 'send_failed'
+        try: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError: return 'claimed_elsewhere'
+        if marker.read(len(day) + 1) == day.encode(): return 'deduped'
+        body = ' '.join(filter(None, (day, stage, reason, google)))
+        proc = subprocess.run([contract['node_binary'], str(podcast/'tools/send-ops-alert.mjs'),
+                               'Drive 收稿停止', body], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.DEVNULL, timeout=20, check=True)
+        action = json.loads(proc.stdout)['action']
+        if action not in ('notified', 'deduped', 'send_failed', 'disabled', 'no_channel',
+                          'config_invalid', 'claimed_elsewhere'):
+            return 'send_failed'
+        if action in ('notified', 'deduped'):
+            marker.seek(0)
+            marker.write(day.encode())
+            marker.truncate()
+        return action
 
 
 def main(argv=None):
@@ -251,13 +303,22 @@ def main(argv=None):
     parser.add_argument('--verify-only', action='store_true')
     args = parser.parse_args(argv)
     trace = {'stage': 'verify_release'}
+    contract = None
+    google = ''
     try:
         contract = verify_release(args.runtime_contract)
         result = {'status': 'VERIFIED_ONLY'} if args.verify_only else run_tick(contract, args.runtime_contract, trace=trace)
-        print(json.dumps(result))
-        if result.get('stopped_rounds'): return 2
-        return 0 if result['status'] in ('VERIFIED_ONLY', 'OUTSIDE_WINDOW', 'BUSY', 'NO_LATEST_COMPLETE', 'DELIVERED') else 2
     except Exception as error:
-        print(json.dumps({'status': 'STOPPED', 'reason': stop_reason(error), **failure_detail(error, trace)})); return 2
+        result = {'status': 'STOPPED', 'reason': stop_reason(error), **failure_detail(error, trace)}
+        google = google_reason(error)
+    if result['status'] == 'STOPPED' or result.get('stopped_rounds'):
+        # Never execute a node binary or write to a directory from an unverified contract.
+        try:
+            result['notification'] = notify_stop(contract, result, google) if contract else 'unverified_contract'
+        except Exception:
+            result['notification'] = 'send_failed'
+    print(json.dumps(result))
+    if result.get('stopped_rounds'): return 2
+    return 0 if result['status'] in ('VERIFIED_ONLY', *WAITING, 'DELIVERED') else 2
 
 if __name__ == '__main__': sys.exit(main())

@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import copy, datetime as dt, fcntl, hashlib, importlib.util, json, os, subprocess, tempfile, unittest
+import copy, datetime as dt, fcntl, hashlib, importlib.util, json, os, shutil, subprocess, tempfile, unittest
 from unittest.mock import patch
 from pathlib import Path
 
@@ -310,12 +310,13 @@ class TickTests(unittest.TestCase):
                 tick=lambda contract,path,trace:original(contract,path,now=at,trace=trace,**injected)
                 with patch.object(m,'verify_release',return_value=c),patch.object(m,'run_tick',tick),contextlib.redirect_stdout(out):
                     self.assertEqual(m.main(['--runtime-contract',str(root/'contract.json')]),2)
-                self.assertEqual(json.loads(out.getvalue()),expected)
+                self.assertEqual(json.loads(out.getvalue()),{**expected,'notification':'send_failed'})
                 self.assertNotIn('secret',out.getvalue());self.assertNotIn('/Users',out.getvalue())
             out=io.StringIO()
             with patch.object(m,'verify_release',side_effect=ValueError('RUNTIME_MANIFEST_PIN_MISMATCH')),contextlib.redirect_stdout(out):
                 self.assertEqual(m.main(['--runtime-contract',str(root/'contract.json')]),2)
             self.assertEqual(json.loads(out.getvalue())['stage'],'verify_release')
+            self.assertEqual(json.loads(out.getvalue())['notification'],'unverified_contract')
 
     def run_main(self,m,c,tick):
         import contextlib,io
@@ -323,6 +324,93 @@ class TickTests(unittest.TestCase):
         with patch.object(m,'verify_release',return_value=c),patch.object(m,'run_tick',tick),contextlib.redirect_stdout(out):
             rc=m.main(['--runtime-contract','/nonexistent/contract.json'])
         return rc,out.getvalue()
+
+    def fake_alert(self, c):
+        # Keep the real ops key, lock, channel check and receipts. Never load credentials.
+        podcast = Path(c['podcast_dir'])
+        c['node_binary'] = shutil.which('node')
+        ops = Path(__file__).resolve().with_name('send-ops-alert.mjs')
+        (podcast/'tools').mkdir()
+        (podcast/'tools/send-ops-alert.mjs').write_text("""
+import { sendOpsAlert } from %s
+import fs from 'node:fs'
+const [title, body] = process.argv.slice(2)
+const podcastDir = %s
+const transport = async message => {
+  fs.appendFileSync(podcastDir + '/sent', JSON.stringify(message) + '\\n')
+  return { outcome: fs.existsSync(podcastDir + '/fail') ? 'failed' : 'sent' }
+}
+console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transport, env: {}})))
+""" % (json.dumps(ops.as_uri()), json.dumps(str(podcast))))
+        notify = podcast/'data/production-notify'
+        notify.mkdir(parents=True)
+        (notify/'telegram-channel.json').write_text(json.dumps({'enabled': True, 'env_file': str(podcast/'unused')}))
+        return podcast
+
+    def test_token_rejection_daily_alert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m,c,_ = self.fixture(Path(tmp))
+            podcast = self.fake_alert(c)
+            reader = m.module('reader', Path(__file__).resolve().parent/'lib/drive-api-reader.py')
+            drive = reader.DriveApiReader.__new__(reader.DriveApiReader)
+            drive.api = m.module('api', reader.UPLOADER)
+            def rejected(contract, path, trace):
+                trace['stage'] = 'discover'
+                def refresh():
+                    raise drive.api.Stop('TOKEN_REFRESH_REJECTED', 'HTTP 400 invalid_grant')
+                drive._call(refresh)
+            def tick(at, run=rejected):
+                class Clock(dt.datetime):
+                    @classmethod
+                    def now(cls,tz): return cls.fromisoformat(at).astimezone(tz)
+                with patch.object(m.datetime,'datetime',Clock):
+                    rc,out = self.run_main(m,c,run)
+                self.assertEqual(rc,2)
+                return json.loads(out)
+            first = tick('2026-12-16T05:36:00+00:00')
+            self.assertEqual(first['reason'],'TOKEN_REFRESH_REJECTED')
+            self.assertEqual(first.get('notification'),'notified')
+            self.assertEqual(tick('2026-12-16T05:41:00+00:00')['notification'],'deduped')
+            def changed(contract,path,trace):
+                trace['stage'] = 'drive_open'
+                raise ValueError('TOKEN_REFRESH_REJECTED')
+            self.assertEqual(tick('2026-12-16T12:55:00+00:00',changed)['notification'],'deduped')
+            def other(contract,path,trace):
+                trace['stage'] = 'discover'
+                try: raise drive.api.Stop('DRIVE_READ_REJECTED','HTTP 403 fake-token drive-id draft.md')
+                except drive.api.Stop: raise ValueError('DRIVE_READ_REJECTED') from None
+            self.assertEqual(tick('2026-12-16T12:56:00+00:00',other)['notification'],'notified')
+            self.assertEqual(tick('2026-12-16T16:01:00+00:00')['notification'],'notified')
+            sent = [json.loads(line) for line in (podcast/'sent').read_text().splitlines()]
+            self.assertEqual(len(sent),3)
+            self.assertEqual([row['body'] for row in sent], [
+                '2026-12-16 discover TOKEN_REFRESH_REJECTED invalid_grant',
+                '2026-12-16 discover DRIVE_READ_REJECTED',
+                '2026-12-17 discover TOKEN_REFRESH_REJECTED invalid_grant'])
+            self.assertNotRegex(json.dumps(sent),r'fake-token|drive-id|draft.md')
+
+    def test_waits_do_not_touch_notifications(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m,c,_ = self.fixture(Path(tmp))
+            for status in ('OUTSIDE_WINDOW','BUSY','NO_LATEST_COMPLETE'):
+                with patch.object(m.subprocess,'run') as node:
+                    rc,out = self.run_main(m,c,lambda *a,**kw:{'status':status})
+                    node.assert_not_called()
+                self.assertEqual((rc,json.loads(out)),(0,{'status':status}))
+                self.assertFalse((Path(c['podcast_dir'])/'data/production-notify').exists())
+
+    def test_failed_alert_retries_and_preserves_stop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m,c,_ = self.fixture(Path(tmp))
+            podcast = self.fake_alert(c)
+            (podcast/'fail').touch()
+            stop = {'status':'STOPPED','stage':'discover','reason':'TOKEN_REFRESH_REJECTED'}
+            for expected in ('send_failed','notified'):
+                rc,out = self.run_main(m,c,lambda *a,**kw:dict(stop))
+                self.assertEqual((rc,json.loads(out)),(2,{**stop,'notification':expected}))
+                if expected == 'send_failed': (podcast/'fail').unlink()
+            self.assertEqual(len((podcast/'sent').read_text().splitlines()),2)
+
     def test_only_program_defined_codes_reach_reason_or_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);m,c,s=self.fixture(root)
@@ -349,7 +437,7 @@ class TickTests(unittest.TestCase):
             for error,expected in cases:
                 rc,out=self.run_main(m,c,raising(error))
                 self.assertEqual(rc,2)
-                self.assertEqual(json.loads(out),{'status':'STOPPED','stage':'discover',**expected},out)
+                self.assertEqual(json.loads(out),{'status':'STOPPED','stage':'discover','notification':'send_failed',**expected},out)
                 self.assertNotIn('SECRET',out)
     def test_slow_apps_open_cannot_start_discovery_after_deadline(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -393,8 +481,11 @@ class TickTests(unittest.TestCase):
                 return lambda contract,path,trace:m.__dict__['_orig_run_tick'](contract,path,now=at,trace=trace,drive_factory=Drive,
                                                                        discover=lambda *a:s,deliver=lambda a:next(answers))
             m._orig_run_tick=m.run_tick
+            podcast = self.fake_alert(c)
             rc,out=self.run_main(m,c,tick_with([{'status':'DELIVERED'},{'status':'STOPPED','reason':'CANDIDATE_SELECTION_DRIFT'}]))
             value=json.loads(out)
+            self.assertEqual(value['notification'],'notified')
+            self.assertTrue(json.loads((podcast/'sent').read_text())['body'].endswith(' deliver CANDIDATE_SELECTION_DRIFT'))
             self.assertEqual(rc,2);self.assertEqual(value['status'],'DELIVERED');self.assertEqual(value['stage'],'deliver')
             self.assertEqual(value['stopped_rounds'],1)
             self.assertEqual(value['deliveries'],[{'revision':2,'status':'DELIVERED'},{'revision':3,'status':'STOPPED','reason':'CANDIDATE_SELECTION_DRIFT'}])
@@ -404,6 +495,7 @@ class TickTests(unittest.TestCase):
             self.assertEqual([r['status'] for r in value['deliveries']],['DELIVERED','DELIVERED'])
             rc,out=self.run_main(m,c,tick_with([{'status':'STOPPED','reason':'CANDIDATE_REGISTRY_IDENTITY'},{'status':'DELIVERED'}]))
             value=json.loads(out)
+            self.assertEqual(value['notification'],'notified')
             self.assertEqual(rc,2);self.assertEqual((value['status'],value['reason'],value['stage']),('STOPPED','CANDIDATE_REGISTRY_IDENTITY','deliver'))
 
     def test_decoded_rpc_code_prints_only_through_the_real_decoder(self):
@@ -446,11 +538,12 @@ class TickTests(unittest.TestCase):
             def clock(first):
                 class Clock(dt.datetime):
                     # start, after lock, after Apps open, before r2, before r3 (closed)
-                    values=iter([inside,inside,inside,inside,outside])
+                    values=iter([inside,inside,inside,inside,outside,outside])
                     @classmethod
                     def now(cls,tz):return next(cls.values)
                 return Clock
             orig=m.run_tick
+            self.fake_alert(c)
             for first,expected_rc in (({'status':'STOPPED','reason':'CANDIDATE_REGISTRY_IDENTITY'},2),({'status':'DELIVERED'},0)):
                 calls=[]
                 tick=lambda contract,path,trace:orig(contract,path,trace=trace,drive_factory=Drive,discover=lambda *a:s,
@@ -461,8 +554,10 @@ class TickTests(unittest.TestCase):
                 self.assertEqual(len(calls),1);self.assertEqual(rc,expected_rc);self.assertEqual(value['status'],'OUTSIDE_WINDOW')
                 self.assertEqual(value['deliveries'],[{'revision':2,**first}])
                 if expected_rc:
+                    self.assertEqual(value['notification'],'notified')
                     self.assertEqual((value['stage'],value['stopped_rounds'],value['window_closed_before_revision']),('deliver',1,3))
                 else:
+                    self.assertNotIn('notification',value)
                     self.assertNotIn('stopped_rounds',value)
 
 if __name__ == '__main__': unittest.main()
