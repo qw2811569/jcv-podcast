@@ -173,6 +173,9 @@ class StopAlert(unittest.TestCase):
         state, runs = self.root/'state', self.root/'runs'
         ready = CycleTest().method_fixture(self.root, ['editorial-method.md'])
         ready['episode'] = 'ep81'
+        manifest = Path(ready['manifest'])
+        manifest.write_text(json.dumps({**json.loads(manifest.read_bytes()), 'episode': ready['episode']}))
+        ready['manifest_sha256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
         def runner(command, **kwargs):
             if command[1].endswith('wait-drive-session.py'):
                 return subprocess.CompletedProcess(command, 0, json.dumps(ready), '')
