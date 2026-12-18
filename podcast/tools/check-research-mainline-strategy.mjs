@@ -184,11 +184,16 @@ export function checkAllResearchMainlineStrategyState(podcastDir) {
 }
 
 export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
-  const episode = normalizeResearchMainlineEpisode(episodeInput)
-  const episodeNo = Number(episode.slice(2))
   const indexPath = resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const indexLoaded = readJson(indexPath, 'canonical research-mainline index')
-  const index = validateResearchMainlineIndex(indexLoaded.value)
+  return checkProposedMainlineIndex(podcastDir, episodeInput, indexLoaded.value)
+}
+
+// The review writer must validate the whole prospective ledger before publishing it.
+export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIndex) {
+  const episode = normalizeResearchMainlineEpisode(episodeInput)
+  const episodeNo = Number(episode.slice(2))
+  const index = validateResearchMainlineIndex(candidateIndex)
   // active policy 可換版；鏈尾必須是原 v1 BASE bytes，舊 cohort 永遠讀自己當時的 policy。
   const lineage = loadResearchMainlinePolicyLineage({ podcastDir, activeRef: index.active_policy_ref })
   const policiesByPath = new Map(lineage.map((row) => [row.ref.path, row.policy]))
