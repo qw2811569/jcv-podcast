@@ -245,15 +245,29 @@ test('retro 僅 freeze 核對執行者，帳本不存帳號或雜湊', t => {
   pass(f.verify())
 })
 
-test('retro 有 Friday copy 時裸跑和指定來源都重驗修訂鏈', t => {
+const copyBlock = /retro 補帳不支援已有 Friday copy 修訂鏈的集數，請主控另案/u
+
+test('retro 已有 Friday copy 時拒絕 freeze，不寫任何帳本', t => {
+  const f = fixture(t)
+  fs.mkdirSync(f.file('data/card-jobs/ep70'), { recursive: true })
+  f.json('data/card-jobs/ep70/friday-copy-amendments.jsonl', { episode: 'ep70' })
+  block(f.freeze(), copyBlock)
+  for (const name of [f.snapshot, f.archive, 'ep70/.owner-ruled-freeze', 'tools/biaotai-history.json']) {
+    assert.equal(fs.existsSync(f.file(name)), false)
+  }
+})
+
+test('retro 入帳後出現 Friday copy 時拒絕 verify、settle 和交易接續', t => {
   const f = fixture(t)
   pass(f.freeze())
-  const dir = 'data/card-jobs/ep70'
-  fs.mkdirSync(f.file(`${dir}/copy-versions`), { recursive: true })
-  for (const flags of [[], source]) block(f.verify(flags), /修訂鏈消失/u)
-  f.json(`${dir}/friday-copy-amendments.jsonl`, { episode: 'ep70' })
-  f.json(`${dir}/friday-release.jsonl`, { stage: 'FROZEN', episode: 'ep70', outputs: {} })
-  for (const flags of [[], source]) block(f.verify(flags), /FROZEN 未綁/u)
+  const history = fs.readFileSync(f.file('tools/biaotai-history.json'))
+  fs.mkdirSync(f.file('data/card-jobs/ep70/copy-versions'), { recursive: true })
+  for (const flags of [[], source]) block(f.verify(flags), copyBlock)
+  block(f.freeze([...source, '--settle']), copyBlock)
+  fs.mkdirSync(f.file('ep70/.owner-ruled-settle'))
+  block(f.freeze([...source, '--settle']), copyBlock)
+  assert.deepEqual(fs.readFileSync(f.file('tools/biaotai-history.json')), history)
+  assert.equal(fs.existsSync(f.file('ep70/owner-ruled-result.json')), false)
 })
 
 test('retro 中斷後續寫同一筆交易，完成後不能再入帳', t => {

@@ -12,7 +12,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'parse5'
 import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
-import { hasFridayCopy, resolveFridayCopy } from './friday-copy-amendment.mjs'
+import { hasFridayCopy } from './friday-copy-amendment.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -222,6 +222,10 @@ function checkRecordedPopulation(root, snapshot, result) {
 const RETRO_EPISODES = new Set(['EP70', 'EP72', 'EP74', 'EP76', 'EP78', 'EP80'])
 const RETRO_REVIEWERS = new Set(['reviewer-a'])
 
+function requireNoRetroCopy(root, ep) {
+  requireThat(!hasFridayCopy(root, ep), 'retro 補帳不支援已有 Friday copy 修訂鏈的集數，請主控另案')
+}
+
 function checkRetroOperator(reviewer) {
   let username
   try {
@@ -369,6 +373,8 @@ function commitTransaction(root, ep, kind, args, { sourceFiles, writes, historyK
 function resumeTransaction(root, ep, kind, args) {
   const directory = path.join(root, ep, `.owner-ruled-${kind}`)
   if (!fs.existsSync(directory)) return false
+  // A pending settlement can write before normal verification runs.
+  if (kind === 'settle' && Object.hasOwn(json(path.join(root, ep, 'published-calls.json')), 'retro')) requireNoRetroCopy(root, ep)
   finishTransaction(root, directory, requestFingerprint(args))
   return true
 }
@@ -384,6 +390,7 @@ export async function freezeOwnerRuledCard(root, args) {
     requireThat(retroFile && revealFile, '補帳須同時提供 --retro-ruling 與 --reveal-attestation')
     requireThat(!args.includes('--settle') && option(args, '--verdict-source') === 'recorded', '補帳只限 recorded 入帳')
     requireThat(option(args, '--official-list'), '補帳須 --official-list 離線封包')
+    requireNoRetroCopy(root, ep)
     // Completed retro freezes are create-only. Keep interrupted transaction recovery.
     const history = path.join(root, 'tools/biaotai-history.json')
     requireThat(!fs.existsSync(history) || !json(history).owner_ruled_cards?.some(row => row.episode === ep.toUpperCase()),
@@ -649,6 +656,8 @@ export function verifyOwnerRuledCard(root, args) {
     'owner-ruled-card 有未完成 intent；請明確執行 mark-published --resume')
   const snapshot = json(path.join(root, ep, 'published-calls.json'))
   requireThat(snapshot.source === MODE && snapshot.owner_ruling_id === 'R075' && snapshot.episode === ep.toUpperCase(), '本人裁示模式身分不符')
+  const retro = Object.hasOwn(snapshot, 'retro')
+  if (retro) requireNoRetroCopy(root, ep)
   requireThat([`${ep}/${MODE}/card.html`, `${ep}/${MODE}/card.png`].includes(snapshot.card_source), 'card_source 必須綁本集封存原卡')
   const files = new Map()
   for (const ref of snapshot.source_refs ?? []) {
@@ -664,8 +673,6 @@ export function verifyOwnerRuledCard(root, args) {
   validateCard(card, snapshot.card_source, decode('manifest.json'), decode('reviewer-attestation.json'), ep)
   const calls = validateRoster(decode('roster.json'), ep, card, decode('manifest.json'), decode('official-list.json'), decode('reviewer-attestation.json'))
   requireThat(isDeepStrictEqual(snapshot.calls, calls), 'calls 與原件 roster 不符')
-  const retro = Object.hasOwn(snapshot, 'retro')
-  if (retro && hasFridayCopy(root, ep)) resolveFridayCopy({ podcastDir: root, episodeArg: ep })
   const retroFiles = ['recorded-card.png', 'retro-ruling.json', 'reveal-attestation.json']
   requireThat(retro ? snapshot.verdict_source === 'recorded' && retroFiles.every(name => files.has(name)) && !files.has('recorded-card.html')
     : !retroFiles.some(name => files.has(name)), 'retro 標記與補帳原件／模式不符')
