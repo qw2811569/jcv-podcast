@@ -282,6 +282,10 @@
       "sha256": "0185130295dc3ab3034c4d76b7dd8184c45fd97aa1f7357ae31ecd7a64c20b96"
     },
     {
+      "path": "podcast/tools/backfill-definition-lock.mjs",
+      "sha256": "817f2cf88c981fb0c3fa3a04bf2d58816a293cc723265168e10dabaea72b64d3"
+    },
+    {
       "path": "podcast/tools/backtest_biaotai_q34.py",
       "sha256": "ab6cceebca6a9fabee845f31f9ccc170a3f2aa688eefb44bfcf57051ada75bb9"
     },
@@ -483,7 +487,7 @@
     },
     {
       "path": "podcast/tools/check-research-mainline-strategy.mjs",
-      "sha256": "1743f59b85c819125bbf238d67884e89c0205c6e8cdde763235fddd62e322dbe"
+      "sha256": "467468312c5b9dfacc387265e1d9fc13594d31d11d2ed220b9d35da5bc977005"
     },
     {
       "path": "podcast/tools/check-reveal-daily.mjs",
@@ -1602,6 +1606,10 @@
       "sha256": "1179e9b5f27231cb8f1b537fa01ba877d9a1d7188f736676aec772fc211f185b"
     },
     {
+      "path": "podcast/tools/record-research-mainline-review.mjs",
+      "sha256": "f761ecfe4c47e7c316c76d1ef221bf162f4e50abd4f56c9a94df2f3129ec59d9"
+    },
+    {
       "path": "podcast/tools/render-friday-carousel-draft.mjs",
       "sha256": "57e70a77456d50e20a60ab01009061aa02a5518ec445566b99d0f95d4513a3ed"
     },
@@ -1759,7 +1767,7 @@
     },
     {
       "path": "podcast/tools/settle-research-mainline.mjs",
-      "sha256": "783085f2ecc9628129ecdfb0017d1e7bfe01276fe27071a85db0957e3a480c6f"
+      "sha256": "7302f3eede16c320cbd40b303bcbb06c510cd6ac84d4a576afbe53941e86a489"
     },
     {
       "path": "podcast/tools/settle-strategy-evaluation.mjs",
