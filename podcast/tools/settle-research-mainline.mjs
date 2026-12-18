@@ -2,11 +2,9 @@
 
 import { isDeepStrictEqual } from 'node:util'
 import { createHash, randomBytes } from 'node:crypto'
-import {
+import fs, {
   existsSync,
   linkSync,
-  mkdirSync,
-  rmdirSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -395,6 +393,26 @@ export function backfillDefinitionLock({ podcastDir, revealEpisode, write = fals
   return lock
 }
 
+export function withMainlineSettlementLock(indexPath, write) {
+  const lock = resolve(dirname(indexPath), '.process-settlement-lock')
+  try { fs.mkdirSync(lock) }
+  catch (error) {
+    if (error.code === 'EEXIST') fail(`EEXIST: ${lock}，請人工確認沒有執行中的寫入程序後再移除殘鎖`)
+    throw error
+  }
+  let completed = false
+  try {
+    write()
+    completed = true
+  } finally {
+    try { fs.rmdirSync(lock) }
+    catch (error) {
+      // Report a leftover lock after success, never mask the original write failure.
+      if (completed) throw error
+    }
+  }
+}
+
 export function settleResearchMainline({
   podcastDir,
   revealEpisode: revealEpisodeInput,
@@ -518,13 +536,7 @@ export function settleResearchMainline({
   validateResearchMainlineIndex(updatedIndex)
 
   if (write) {
-    const lock = resolve(dirname(indexPath), '.process-settlement-lock')
-    try { mkdirSync(lock) }
-    catch (error) {
-      if (error.code === 'EEXIST') fail(`EEXIST: ${lock}，請人工確認沒有執行中的寫入程序後再移除殘鎖`)
-      throw error
-    }
-    try {
+    withMainlineSettlementLock(indexPath, () => {
       const assertCurrent = () => {
         const current = readFileSync(containedFile(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX))
         if (sha256(current) !== indexLoaded.sha256) fail('canonical index 在 producer 執行期間已改變；拒絕以 stale index 覆寫')
@@ -535,7 +547,7 @@ export function settleResearchMainline({
         assertCurrent()
       }
       replaceFileAtomically(root, indexPath, jsonBytes(updatedIndex), CANONICAL_RESEARCH_MAINLINE_INDEX)
-    } finally { rmdirSync(lock) }
+    })
   }
   return {
     episode,

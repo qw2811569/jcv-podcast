@@ -52,7 +52,7 @@ JS
 
 ### 按週追加
 
-先比對兩份同年度 TWSE 原件，完全相同才以原始 bytes 補足複本內 EP74 缺少的全年休市表。此項模擬不代表 11/20 當時取得過該檔。正式寫入前由主控另核 EP74 日曆，缺件須列出並停下。每週檢查只剩已過期限，再寫 MISSED 並回讀。下方 fixture 僅供複本驗證，保留 SIMULATION 標記。
+先比對兩份同年度 TWSE 原件，完全相同才以原始 bytes 補足複本內 EP74 缺少的全年休市表。此項模擬不代表 11/20 當時取得過該檔。正式寫入前由主控另核 EP74 日曆，缺件須列出並停下。每週檢查只剩已過期限，再寫 MISSED 並回讀。正式工具拒收簽章聲明或摘要含 SIMULATION 的回顧。下方先驗證拒寫且 index 未變，再用預覽列建立複本測試資料，保留所有模擬標記。這段不代表已登錄正式回顧。
 
 ```bash
 node --input-type=module <<'JS'
@@ -104,8 +104,18 @@ function fixture(index, end) {
 function review(end) {
   const raw = read(INDEX)
   const reviewPath = fixture(JSON.parse(raw), end)
-  const row = recordResearchMainlineReview({ podcastDir, reviewPath, indexSha256: sha(raw), write: true })
-  console.log('SIMULATION review', row.start_sequence, row.end_sequence, 'verified and appended')
+  const opts = { podcastDir, reviewPath, indexSha256: sha(raw) }
+  assert.throws(() => recordResearchMainlineReview({ ...opts, write: true }), /SIMULATION/)
+  assert.deepEqual(read(INDEX), raw)
+  const row = recordResearchMainlineReview(opts)
+  // Test fixture only. No override flag exists on the writer.
+  const file = podcastDir + '/' + INDEX
+  assert.equal(fs.realpathSync(file), process.cwd() + '/.tmp/replay/podcast/' + INDEX)
+  const simulated = JSON.parse(raw)
+  simulated.reviews.push(row)
+  assert.deepEqual(read(INDEX), raw)
+  fs.writeFileSync(file, JSON.stringify(simulated, null, 2) + '\n')
+  console.log('SIMULATION review', row.start_sequence, row.end_sequence, 'write refused, fixture only')
 }
 
 const annual = read('ep72/research-mainline-trading-calendar-2026-11-13.json')

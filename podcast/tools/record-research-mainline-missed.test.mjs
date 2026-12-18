@@ -241,3 +241,73 @@ test('review preserves a concurrent index edit immediately before replacement', 
   assert.throws(() => recordResearchMainlineReview(options), /stale index/)
   assert.equal(fs.readFileSync(file, 'utf8'), before + '\n')
 })
+
+test('simulation markers in either signature or the summary are preview-only', t => {
+  for (const role of ['codex', 'claude', 'summary']) {
+    const { root, before, review, options } = reviewInputs(t)
+    if (role === 'summary') review.metrics.summary = 'fixture SIMULATION only'
+    else {
+      const ref = review.review_evidence_refs.signoff
+      const file = path.join(root, ref.path)
+      const signoff = JSON.parse(fs.readFileSync(file))
+      signoff.reviewers[role].statement = 'simulation only'
+      const bytes = JSON.stringify(signoff)
+      fs.writeFileSync(file, bytes)
+      ref.sha256 = digest(bytes)
+    }
+    fs.writeFileSync(path.join(root, options.reviewPath), JSON.stringify(review))
+    assert.equal(recordResearchMainlineReview({ ...options, write: false }).end_sequence, 4)
+    assert.throws(() => recordResearchMainlineReview(options), /SIMULATION/)
+    assert.deepEqual(fs.readFileSync(path.join(root, indexRel)), before)
+    assert.equal(fs.existsSync(path.join(root, 'data/strategy-evaluation/.process-settlement-lock')), false)
+  }
+})
+
+test('review refuses an existing process lock without replacing the index or stealing the lock', t => {
+  const { root, before, options } = reviewInputs(t)
+  const lock = path.join(root, 'data/strategy-evaluation/.process-settlement-lock')
+  fs.mkdirSync(lock)
+  assert.throws(() => recordResearchMainlineReview(options), error =>
+    error.message.includes(`EEXIST: ${lock}`) && error.message.includes('人工確認'))
+  assert.ok(fs.statSync(lock).isDirectory())
+  assert.deepEqual(fs.readFileSync(path.join(root, indexRel)), before)
+})
+
+test('failed review releases its lock and preserves the index', t => {
+  const { root, before, options } = reviewInputs(t)
+  t.mock.method(fs, 'renameSync', () => { throw Error('index rename failed') })
+  assert.throws(() => recordResearchMainlineReview(options), /index rename failed/)
+  assert.equal(fs.existsSync(path.join(root, 'data/strategy-evaluation/.process-settlement-lock')), false)
+  assert.deepEqual(fs.readFileSync(path.join(root, indexRel)), before)
+})
+
+test('failure to remove the lock does not hide an earlier write error', t => {
+  const { root, before, options } = reviewInputs(t)
+  t.mock.method(fs, 'renameSync', () => { throw Error('index rename failed') })
+  const release = t.mock.method(fs, 'rmdirSync', () => { throw Error('lock removal failed') })
+  try { assert.throws(() => recordResearchMainlineReview(options), /index rename failed/) }
+  finally { release.mock.restore() }
+  assert.deepEqual(fs.readFileSync(path.join(root, indexRel)), before)
+})
+
+test('review rejects wrong paths, ranges and future timestamps without index mutation', t => {
+  const { root, before, review, options } = reviewInputs(t)
+  const check = (changes, pattern) => {
+    assert.throws(() => recordResearchMainlineReview({ ...options, ...changes }), pattern)
+    assert.deepEqual(fs.readFileSync(path.join(root, indexRel)), before)
+  }
+  check({ reviewPath: '../review.json' }, /podcast-relative/)
+  const update = (edit, pattern) => {
+    const changed = structuredClone(review)
+    edit(changed)
+    fs.writeFileSync(path.join(root, options.reviewPath), JSON.stringify(changed))
+    check({}, pattern)
+  }
+  update(r => { r.reviewed_at = '2099-01-01T00:00:00+08:00' }, /future review/)
+  update(r => { r.range.end_sequence = 8 }, /4 個連續|four-week/)
+  update(r => { Object.assign(r.range, { start_sequence: 5, end_sequence: 8 }) }, /only the next/)
+  update(r => {
+    const memo = r.review_evidence_refs.codex_memo
+    memo.path = memo.path.replace('0001-0004', '0005-0008')
+  }, /evidence range mismatch/)
+})

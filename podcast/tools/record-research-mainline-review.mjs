@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
+import { withMainlineSettlementLock } from './settle-research-mainline.mjs'
 import { checkProposedMainlineIndex } from './check-research-mainline-strategy.mjs'
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX as INDEX,
@@ -34,7 +35,8 @@ export function recordResearchMainlineReview({ podcastDir, reviewPath, indexSha2
   const raw = read(root, reviewPath)
   const review = validateResearchMainlineReview(JSON.parse(raw))
   const { start_sequence, end_sequence } = review.range
-  if (start_sequence !== (index.reviews.at(-1)?.end_sequence ?? 0) + 1 || end_sequence % 4 !== 0) {
+  if (end_sequence - start_sequence !== 3 || end_sequence % 4 !== 0
+    || start_sequence !== (index.reviews.at(-1)?.end_sequence ?? 0) + 1) {
     throw Error('only the next four-week review may be appended')
   }
   if (Date.parse(review.reviewed_at) > Date.now()) throw Error('future review')
@@ -54,22 +56,31 @@ export function recordResearchMainlineReview({ podcastDir, reviewPath, indexSha2
     for (const ref of [row.review_ref, ...refs]) {
       const bytes = read(root, ref.path)
       if (!bytes.toString().trim() || sha(bytes) !== ref.sha256) throw Error('review evidence missing or changed')
+      if (write && ref === review.review_evidence_refs.signoff) {
+        const { codex, claude } = JSON.parse(bytes).reviewers
+        if ([review.metrics.summary, codex.statement, claude.statement].some(text => /SIMULATION/iu.test(text))) {
+          throw Error('SIMULATION evidence cannot be registered')
+        }
+      }
     }
   }
   if (write) {
     const file = path.join(root, INDEX)
-    const lock = path.join(path.dirname(file), '.process-settlement-lock')
-    const temporary = `${file}.${randomUUID()}.tmp`
-    fs.mkdirSync(lock)
-    try {
-      fs.writeFileSync(temporary, JSON.stringify(index, null, 2) + '\n', { flag: 'wx' })
+    withMainlineSettlementLock(file, () => {
       verifyEvidence()
-      current()
-      fs.renameSync(temporary, file)
-    } finally {
-      if (fs.existsSync(temporary)) fs.unlinkSync(temporary)
-      fs.rmdirSync(lock)
-    }
+      const temporary = `${file}.${randomUUID()}.tmp`
+      try {
+        fs.writeFileSync(temporary, JSON.stringify(index, null, 2) + '\n', { flag: 'wx' })
+        verifyEvidence()
+        current()
+        fs.renameSync(temporary, file)
+      } catch (error) {
+        if (error.code !== 'EEXIST') {
+          try { fs.unlinkSync(temporary) } catch { /* keep the write failure */ }
+        }
+        throw error
+      }
+    })
   } else verifyEvidence()
   return row
 }
