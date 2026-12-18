@@ -1559,7 +1559,7 @@
     },
     {
       "path": "podcast/tools/prod-check.py",
-      "sha256": "cdacf33eb247bc2e0fdee04e5bfdf5b13cbace1e851b8f71abd8a5b9e78edbfa"
+      "sha256": "85c612101028fdb6136645f40c4856aa611e26630c6fd0279116f0b390d40cf0"
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",
@@ -1710,12 +1710,16 @@
       "sha256": "b3fc2d620fba8d80fdda52289df59c3349548b2d6443e5cd893089341be84e2c"
     },
     {
+      "path": "podcast/tools/run-research-mainline-weekly.mjs",
+      "sha256": "e2388254965ef8b496b396be7c779185f61726d3cfa9bd415144a334fff44cc0"
+    },
+    {
       "path": "podcast/tools/run-slot.mjs",
       "sha256": "330ddab8824e5ed7ef492343f5bebaafc0ca8e8e682caab3b712ed1bfc8240a5"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
-      "sha256": "dde8cc31f5e36016717522576787188aeca2b5e089f1b34351190cbf6258f3f0"
+      "sha256": "50ec1edba8373e3c45fed29a3f2f33bca96202b8331d91143dc94dc7df516d51"
     },
     {
       "path": "podcast/tools/run-tuesday-scorecard-notion.py",
@@ -1767,7 +1771,7 @@
     },
     {
       "path": "podcast/tools/settle-research-mainline.mjs",
-      "sha256": "7302f3eede16c320cbd40b303bcbb06c510cd6ac84d4a576afbe53941e86a489"
+      "sha256": "fc0dbffd712833fd3adfccebca2e5bbc0bc5e8a4b4e67516c3058aeaf639ed01"
     },
     {
       "path": "podcast/tools/settle-strategy-evaluation.mjs",

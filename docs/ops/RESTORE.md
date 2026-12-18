@@ -19,15 +19,16 @@
 
 ## launchd 排程與日誌
 
-九支排程的檔案都在 `~/Library/LaunchAgents/`。下表列檔名與用途。檔案存在只能證明已放置，載入與執行結果須另驗。
+排程檔案放在 `~/Library/LaunchAgents/`。下表列檔名與用途。檔案存在只能證明已放置，載入與執行結果須另驗。
 
-前六支由正式根下的 `.host-runtime/bin/jcv-podcast-lane.sh` 啟動，日誌在 `~/Library/Logs/jcv-podcast/`。
+下表各支由正式根下的 `.host-runtime/bin/jcv-podcast-lane.sh` 啟動，日誌在 `~/Library/Logs/jcv-podcast/`。
 
 | LaunchAgent 檔名 | 用途 | 日誌 |
 | --- | --- | --- |
 | `local.jcv.podcast.postclose.plist` | 盤後收料與行情更新 | `postclose.log` |
 | `local.jcv.podcast.biaotai-preview.plist` | 週五表態早版掃描 | `biaotai-preview.log` |
 | `local.jcv.podcast.recording-preflight.plist` | 錄音前檢查 | `recording-preflight.log` |
+| `local.jcv.podcast.mainline-weekly.plist` | 週五 16:30、18:30 結算到期週、準備日曆、選股及預檢（[候選安裝與退回](../../deploy/mainline-weekly/README.md)，依 HA 安裝紀錄復原） | `mainline-weekly.log` |
 | `local.jcv.podcast.mainline-deadline.plist` | 核對歷史漏登與未結算項目 | `mainline-deadline.log` |
 | `local.jcv.podcast.drive-receive.plist` | 接收 Drive 候選稿並存檔 | `drive-receive.log` |
 | `local.jcv.podcast.release.plist` | 巡查日曆、補跑週五材料，不負責程式換版 | `release.log` |
@@ -47,7 +48,7 @@
 
 1. **先保留舊資料。** 記下核准版本、私有備份日期與清單。由 HA 在 SSD 隔離位置核對備份清單及資料校驗碼，對照最近一次收件、送件和已錄／已發布紀錄。缺件或狀態不明就停止，不清鎖、不重送、不用空白狀態取代原件。
 2. **分開復原程式和帳號。** 依上表核對開發版、正式版和備料版本。由本人或原發行者重新授權下列項目，不從舊機複製憑證。設定檔、env 和憑證只核對名稱與位置，不開啟、不列印、不雜湊。
-3. **正式機交 HA 處理。** 將目標 SHA、資料範圍、前版、退回方式與驗收項目寫入 `/Volumes/JCV-Projects/tools/prod-requests/`。正式機換版須先取得本人同意，再由 MacBook Home Assistant（HA）執行。週三、週五 15:00–19:30（台北時間）不讀正式根、不換版。
+3. **正式機交 HA 處理。** 將目標 SHA、資料範圍、前版、退回方式與驗收項目寫入 `/Volumes/JCV-Projects/tools/prod-requests/`。正式機換版須先取得本人同意，再由 MacBook Home Assistant（HA）執行。週三、週五 15:00–19:30（台北時間）不讀正式根、不換版。週五研究主線晚輪另禁換版至 23:00，若仍在執行則等本輪結束。
 4. **逐項驗收。** 由 HA 核對程式版本、資料清單、排程載入及各自的自然執行結果。比對日誌、批次與收送回執，確認沒有漏件或重送。若版本不符或檢查失敗，保留原件與紀錄，交 HA 依換版前收據處理。合併、排程載入或單次成功都不能代替整體復原驗收。
 
 ### 主機設定與重新授權

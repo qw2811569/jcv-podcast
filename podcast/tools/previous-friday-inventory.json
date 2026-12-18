@@ -264,6 +264,7 @@
     "tools/run-podcast-inbox-job.mjs": "scan-2026-10-03",
     "tools/run-podcast-production-tick.mjs": "scan-2026-10-03",
     "tools/run-podcast-release-job.mjs": "scan-2026-10-03",
+    "tools/run-research-mainline-weekly.mjs": "按發行檔的交易週查唯一週五開獎集，不找前一集。",
     "tools/run-slot.mjs": "scan-2026-10-03",
     "tools/run-temporary-vm-lane.mjs": "讀 registry 將當次 runtime target 綁 active episode／date",
     "tools/scan_biaotai.py": "scan-2026-10-03-r16",
