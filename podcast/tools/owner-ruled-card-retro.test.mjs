@@ -60,7 +60,7 @@ function fixture(t, number = 70) {
   const args = [...source, '--owner-ruling', 'R075', '--card', 'forecast.html', '--card-sha256', sha(html),
     '--roster', 'roster.json', '--official-list', 'official.json', '--verdict-source', 'recorded',
     '--recorded-verdicts', 'packet.json', '--retro-ruling', 'ruling.json', '--reveal-attestation', 'attest.json']
-  return { args, file, json, read, write, snapshot, archive, freeze: () => run('freeze', args), verify: () => run('verify', source) }
+  return { args, file, json, read, write, snapshot, archive, freeze: () => run('freeze', args), verify: (flags = source) => run('verify', flags) }
 }
 
 function pass(result) { assert.equal(result.status, 0, result.stderr) }
@@ -77,6 +77,28 @@ test('retro PNG 凍結四詞與原件，verify 可離線重驗', t => {
     assert.deepEqual(fs.readFileSync(f.file(`${f.archive}/${saved}`)), fs.readFileSync(f.file(input)))
   }
   pass(f.verify())
+  pass(f.verify([]))
+})
+
+test('retro 卡②和卡④各自封存 PNG 和審閱證據', t => {
+  const f = fixture(t, 74)
+  const forecast = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGOo+A8AAfIBeADnajQAAAAASUVORK5CYII=', 'base64')
+  f.write('forecast.png', forecast)
+  f.json('manifest.json', { ...f.read('roster.json'), card_sha256: sha(forecast) })
+  f.json('forecast-review.json', {
+    episode: 'EP74', card_sha256: sha(forecast), reviewer: 'forecast-reviewer', reviewed_at: '2026-11-14T00:00:00Z',
+    statement: 'I inspected the PNG and transcribed every forecast-role stock code and name',
+    forecast_role_html: fs.readFileSync(f.file('forecast.html'), 'utf8'),
+  })
+  f.args[f.args.indexOf('--card') + 1] = 'forecast.png'
+  f.args[f.args.indexOf('--card-sha256') + 1] = sha(forecast)
+  f.args.push('--manifest', 'manifest.json', '--reviewer-attestation', 'forecast-review.json')
+  pass(f.freeze())
+  pass(f.verify())
+  assert.deepEqual(fs.readFileSync(f.file(`${f.archive}/card.png`)), forecast)
+  assert.equal(f.read(f.snapshot).retro.attested_by, 'fixture-reviewer')
+  f.write(`${f.archive}/recorded-card.png`, forecast)
+  block(f.verify(), /原件 SHA 不符/u)
 })
 
 test('retro 同集同參數重跑拒絕覆寫快照、證據或 history', t => {
@@ -155,6 +177,7 @@ test('retro verify 拒絕刪除或竄改補帳標記', t => {
   snapshot.retro.attested_by = 'another-reviewer'
   f.json(f.snapshot, snapshot)
   block(f.verify(), /retro/u)
+  block(f.verify([]), /retro/u)
   delete snapshot.retro
   f.json(f.snapshot, snapshot)
   block(f.verify(), /retro/u)
