@@ -538,6 +538,11 @@ class PodcastCdTest(unittest.TestCase):
         windows = contract["blackout_windows"]
         cases = [
             ("wed_drive_feed", datetime(2026, 12, 16, 15, 35, tzinfo=TAIPEI_TZ), False),
+            ("fri_mainline_first", datetime(2026, 12, 18, 16, 30, tzinfo=TAIPEI_TZ), False),
+            ("fri_mainline_second", datetime(2026, 12, 18, 18, 30, tzinfo=TAIPEI_TZ), False),
+            ("fri_mainline_late", datetime(2026, 12, 18, 22, 30, tzinfo=TAIPEI_TZ), False),
+            ("fri_after_mainline", datetime(2026, 12, 18, 23, 5, tzinfo=TAIPEI_TZ), True),
+            ("wed_no_mainline", datetime(2026, 12, 16, 20, 0, tzinfo=TAIPEI_TZ), True),
             ("fri_biaotai", datetime(2026, 12, 18, 17, 0, tzinfo=TAIPEI_TZ), False),
             ("tue_postclose_1", datetime(2026, 12, 15, 18, 30, tzinfo=TAIPEI_TZ), False),
             ("tue_postclose_2", datetime(2026, 12, 15, 20, 30, tzinfo=TAIPEI_TZ), False),
