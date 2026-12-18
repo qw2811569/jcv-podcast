@@ -12,6 +12,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'parse5'
 import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
+import { hasFridayCopy, resolveFridayCopy } from './friday-copy-amendment.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -219,16 +220,17 @@ function checkRecordedPopulation(root, snapshot, result) {
   } finally { fs.rmSync(temp, { recursive: true }) }
 }
 const RETRO_EPISODES = new Set(['EP70', 'EP72', 'EP74', 'EP76', 'EP78', 'EP80'])
-const reviewerId = value => value.normalize('NFKC').trim().toLowerCase()
+const RETRO_REVIEWERS = new Set(['reviewer-a'])
 
-function retroOperatorHash() {
+function checkRetroOperator(reviewer) {
+  let username
   try {
-    const username = reviewerId(os.userInfo().username)
-    if (username) return sha(username)
+    username = os.userInfo().username.normalize('NFKC').trim().toLowerCase()
   } catch {
     // Some containers have no passwd entry for the effective uid.
   }
-  throw new Error('補帳無法取得作業系統帳號，不能確認獨立審閱者')
+  requireThat(username, '補帳無法取得作業系統帳號，不能確認獨立審閱者')
+  requireThat(username !== reviewer, '卡②須獨立審閱者，不得自行簽核')
 }
 
 function validateReviewTime(value, airDate) {
@@ -240,16 +242,13 @@ function validateReviewTime(value, airDate) {
   requireThat(reviewed <= Date.now(), '卡②審閱時間不得晚於現在')
 }
 
-function validateRetroReveal({ ruling, attestation, operatorHash, registry }, packet, roster, recording, revealCard) {
+function validateRetroReveal({ ruling, attestation, registry }, packet, roster, recording, revealCard) {
   requireThat(RETRO_EPISODES.has(packet.episode) && ruling?.ruling_id === 'OWNER-20261218-ABG'
     && ruling.episode === packet.episode && typeof ruling.reason === 'string' && ruling.reason.trim(), 'retro-ruling 裁示／集數／原因不符')
   requireThat(revealCard.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')), '補帳卡②必須是 PNG')
   requireThat(attestation?.episode === packet.episode && attestation.reveal_episode === packet.reveal_episode, '卡②轉錄集數不符')
   requireThat(attestation.reveal_card_sha256 === sha(revealCard), '卡②轉錄 SHA 不符')
-  const reviewer = typeof attestation.reviewer === 'string' && reviewerId(attestation.reviewer)
-  requireThat(reviewer && !['self', '本人', '施工者'].includes(reviewer)
-    && typeof operatorHash === 'string' && /^[a-f0-9]{64}$/u.test(operatorHash) && sha(reviewer) !== operatorHash,
-    '卡②須獨立審閱者，不得自行簽核')
+  requireThat(RETRO_REVIEWERS.has(attestation.reviewer), '卡②須使用已登錄的獨立審閱者代號')
   validateReviewTime(attestation.reviewed_at, registry.episodes?.[packet.reveal_episode.toLowerCase()]?.air_date)
   requireThat(attestation.statement === 'I independently inspected the PNG and transcribed every reveal code, name and verdict',
     '卡②須使用固定的獨立審閱聲明')
@@ -277,8 +276,7 @@ function recordedEvidence(packet, roster, ep, recording, revealCard, retro) {
   return {
     marker,
     recorded: { episode: packet.episode, reveal_episode: packet.reveal_episode, section: packet.section,
-      items: packet.items, recording: { sha256: sha(recording) }, reveal_card: { sha256: sha(revealCard) },
-      ...(retro ? { operator_sha256: retro.operatorHash } : {}) },
+      items: packet.items, recording: { sha256: sha(recording) }, reveal_card: { sha256: sha(revealCard) } },
   }
 }
 function validateRecordedHtml(packet, roster, recording, revealCard) {
@@ -381,6 +379,7 @@ export async function freezeOwnerRuledCard(root, args) {
   requireThat(!args.includes('--force'), '本人裁示模式為 append-only，不接受 --force')
   const retroFile = option(args, '--retro-ruling')
   const revealFile = option(args, '--reveal-attestation')
+  let attestationBytes, revealAttestation
   if (retroFile || revealFile) {
     requireThat(retroFile && revealFile, '補帳須同時提供 --retro-ruling 與 --reveal-attestation')
     requireThat(!args.includes('--settle') && option(args, '--verdict-source') === 'recorded', '補帳只限 recorded 入帳')
@@ -389,6 +388,10 @@ export async function freezeOwnerRuledCard(root, args) {
     const history = path.join(root, 'tools/biaotai-history.json')
     requireThat(!fs.existsSync(history) || !json(history).owner_ruled_cards?.some(row => row.episode === ep.toUpperCase()),
       '補帳 history 已存在，不得重跑')
+    // Compare only in memory, including on recovery. Never persist an account identifier.
+    attestationBytes = fs.readFileSync(revealFile)
+    revealAttestation = JSON.parse(attestationBytes)
+    checkRetroOperator(revealAttestation?.reviewer)
   }
   if (args.includes('--settle')) {
     if (resumeTransaction(root, ep, 'settle', args)) { verifyOwnerRuledCard(root, [ep, '--source', MODE]); return }
@@ -434,11 +437,7 @@ export async function freezeOwnerRuledCard(root, args) {
     const recording = fs.readFileSync(input.recording.file)
     const revealCard = fs.readFileSync(input.reveal_card.file)
     const rulingBytes = retroFile && fs.readFileSync(retroFile)
-    const attestationBytes = revealFile && fs.readFileSync(revealFile)
-    const retro = retroFile && {
-      ruling: JSON.parse(rulingBytes), attestation: JSON.parse(attestationBytes),
-      operatorHash: retroOperatorHash(), registry,
-    }
+    const retro = retroFile && { ruling: JSON.parse(rulingBytes), attestation: revealAttestation, registry }
     const evidence = recordedEvidence(input, roster, ep, recording, revealCard, retro)
     marker = evidence.marker
     recordedFiles['recorded-verdicts.json'] = encode(evidence.recorded)
@@ -666,6 +665,7 @@ export function verifyOwnerRuledCard(root, args) {
   const calls = validateRoster(decode('roster.json'), ep, card, decode('manifest.json'), decode('official-list.json'), decode('reviewer-attestation.json'))
   requireThat(isDeepStrictEqual(snapshot.calls, calls), 'calls 與原件 roster 不符')
   const retro = Object.hasOwn(snapshot, 'retro')
+  if (retro && hasFridayCopy(root, ep)) resolveFridayCopy({ podcastDir: root, episodeArg: ep })
   const retroFiles = ['recorded-card.png', 'retro-ruling.json', 'reveal-attestation.json']
   requireThat(retro ? snapshot.verdict_source === 'recorded' && retroFiles.every(name => files.has(name)) && !files.has('recorded-card.html')
     : !retroFiles.some(name => files.has(name)), 'retro 標記與補帳原件／模式不符')
@@ -676,7 +676,7 @@ export function verifyOwnerRuledCard(root, args) {
     const revealCard = files.get(retro ? 'recorded-card.png' : 'recorded-card.html')
     requireThat(recorded && files.has('recording.md') && revealCard, '缺 recorded 原件')
     const { marker } = recordedEvidence(recorded, decode('roster.json'), ep, files.get('recording.md'), revealCard, retro && {
-      ruling: decode('retro-ruling.json'), attestation: decode('reveal-attestation.json'), operatorHash: recorded.operator_sha256, registry,
+      ruling: decode('retro-ruling.json'), attestation: decode('reveal-attestation.json'), registry,
     })
     if (retro) {
       requireThat(isDeepStrictEqual(snapshot.retro, marker), 'retro 與補帳裁示／審閱者不符')
