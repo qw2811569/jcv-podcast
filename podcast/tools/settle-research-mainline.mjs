@@ -321,7 +321,7 @@ function buildSettlement({ issuance, issuanceRef, now, priceEvidence }) {
   }
 }
 
-function loadFrozenIssuance(root, entry) {
+export function loadFrozenIssuance(root, entry) {
   const { episode } = entry
   if (entry.issuance_ref === null) fail(`${episode} index entry 沒有 frozen issuance；不得用 settlement 補造 issuance`)
   const issuancePath = `${episode}/${RESEARCH_MAINLINE_ISSUANCE_BASENAME}`

@@ -14,7 +14,7 @@ import unittest
 
 SCRIPT = Path(__file__).with_name('prod-check.py').resolve()
 NOW = '2025-06-09T01:00:00+08:00'
-IDS = ('release drive-receive postclose research-brief published-calls mainline-deadline '
+IDS = ('release drive-receive postclose research-brief published-calls mainline-weekly mainline-deadline '
        'research-mainline biaotai-preview recording-preflight drive-feed blocked-data-mirror '
        'weekly-market local-airing registry-sync postrecord card-ledger weekly-scorecard '
        'ops-notify lane-exits cd-puller').split()
@@ -77,6 +77,7 @@ class ProductionCheck(unittest.TestCase):
         write(self.logs / 'drive-receive.log', run('drive-receive', '2025-06-09 00:51:00'))
         self.vm = self.root / 'data/vm-runtime'
         for key, stamp in [('postclose', '2025-06-06 18:00:00'),
+                           ('mainline-weekly', '2025-06-06 18:30:00'),
                            ('mainline-deadline', '2025-06-07 01:35:00'),
                            ('recording-preflight', '2025-06-06 12:30:00'),
                            ('biaotai-preview', '2025-06-06 18:25:00')]:
@@ -291,6 +292,26 @@ class ProductionCheck(unittest.TestCase):
         for key in ['published-calls', 'research-mainline', 'biaotai-preview',
                     'local-airing', 'postrecord', 'recording-preflight', 'mainline-deadline']:
             self.assertEqual(report[key]['status'], 'stale', key)
+
+    def test_mainline_weekly_requires_both_friday_runs_and_receipts(self):
+        key = 'mainline-weekly'
+        receipt = self.vm / key / 'latest.json'
+        log = self.logs / (key + '.log')
+        first, second = '2025-06-06 16:30:00', '2025-06-06 18:30:00'
+        write(log, run(key, first))
+        write(receipt, dict(started_at=first, exit_code=0, status='COMMAND_COMPLETED'))
+        early = self.execute('2025-06-06T16:40:00')[key]
+        self.assertEqual(early['expected'], '2025-06-06T16:30:00+08:00')
+        self.assertEqual(early['status'], 'ok')
+        self.assertEqual(self.execute('2025-06-06T18:40:00')[key]['status'], 'stale')
+        write(log, run(key, first) + run(key, second))
+        self.assertEqual(self.execute()[key]['status'], 'stale')
+        write(receipt, dict(started_at=second, exit_code=78, status='COMMAND_FAILED', diagnostic='BLOCKED'))
+        report = self.execute()
+        for item in [key, 'lane-exits']:
+            self.assertEqual(report[item]['status'], 'log_error')
+        receipt.unlink()
+        self.assertEqual(self.execute()[key]['status'], 'empty')
 
     def test_feed_slots_and_incomplete_receipt(self):
         self.feed.rename(self.feed.with_name('2025-06-06-fri-1.json'))

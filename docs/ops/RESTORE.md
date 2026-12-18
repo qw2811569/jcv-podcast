@@ -19,15 +19,16 @@
 
 ## launchd 排程與日誌
 
-九支排程的檔案都在 `~/Library/LaunchAgents/`。下表列檔名與用途。檔案存在只能證明已放置，載入與執行結果須另驗。
+排程檔案放在 `~/Library/LaunchAgents/`。下表列檔名與用途。檔案存在只能證明已放置，載入與執行結果須另驗。
 
-前六支由正式根下的 `.host-runtime/bin/jcv-podcast-lane.sh` 啟動，日誌在 `~/Library/Logs/jcv-podcast/`。
+下表各支由正式根下的 `.host-runtime/bin/jcv-podcast-lane.sh` 啟動，日誌在 `~/Library/Logs/jcv-podcast/`。
 
 | LaunchAgent 檔名 | 用途 | 日誌 |
 | --- | --- | --- |
 | `local.jcv.podcast.postclose.plist` | 盤後收料與行情更新 | `postclose.log` |
 | `local.jcv.podcast.biaotai-preview.plist` | 週五表態早版掃描 | `biaotai-preview.log` |
 | `local.jcv.podcast.recording-preflight.plist` | 錄音前檢查 | `recording-preflight.log` |
+| `local.jcv.podcast.mainline-weekly.plist` | 週五 16:30、18:30 結算到期週、準備日曆、選股及預檢（[候選安裝與退回](../../deploy/mainline-weekly/README.md)，依 HA 安裝紀錄復原） | `mainline-weekly.log` |
 | `local.jcv.podcast.mainline-deadline.plist` | 核對歷史漏登與未結算項目 | `mainline-deadline.log` |
 | `local.jcv.podcast.drive-receive.plist` | 接收 Drive 候選稿並存檔 | `drive-receive.log` |
 | `local.jcv.podcast.release.plist` | 巡查日曆、補跑週五材料，不負責程式換版 | `release.log` |

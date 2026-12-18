@@ -12,6 +12,7 @@ import { runtimeTarget, isExpectedPostclosePending } from './lib/runtime-result.
 export const lanes = Object.freeze({
   postclose: ['post-close-trigger.sh'],
   release: ['podcast-release-trigger.sh'],
+  'mainline-weekly': ['run-research-mainline-weekly.mjs'],
   'mainline-deadline': ['run-research-mainline-preflight.mjs'],
   'biaotai-preview': ['podcast-biaotai-preview.mjs'],
   'recording-preflight': ['podcast-recording-preflight.mjs'],
@@ -118,6 +119,7 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
       child.once('close', (code, signal) => resolve({ exit_code: code ?? 128, signal }))
     })
     Object.assign(record, result, { status: result.exit_code === 0 ? 'COMMAND_COMPLETED' : 'COMMAND_FAILED', finished_at: new Date().toISOString() })
+    if (lane === 'mainline-weekly' && result.exit_code === 78) record.diagnostic = 'BLOCKED'
     if (lane === 'postclose') {
       const witness = readResult(path.join(podcastDir, '.tmp/post-close/latest.json'))
       if (isExpectedPostclosePending({ record, witness, target: record.target,

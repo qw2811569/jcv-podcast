@@ -12,7 +12,7 @@
       "weekdays": ["wed", "fri"],
       "start": "15:00",
       "end": "19:30",
-      "reason": "週三／週五錄音與放料窗（jcv-podcast-drive-feed 15:35/18:40、local.jcv.podcast.postclose 15:01–18:00、local.jcv.podcast.biaotai-preview 五 16:10–18:25）"
+      "reason": "週三／週五錄音與放料窗（jcv-podcast-drive-feed 15:35/18:40、local.jcv.podcast.postclose 15:01–18:00、local.jcv.podcast.biaotai-preview 五 16:10–18:25、local.jcv.podcast.mainline-weekly 五 16:30/18:30）"
     },
     {
       "kind": "weekly",

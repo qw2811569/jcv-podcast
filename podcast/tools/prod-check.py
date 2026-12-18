@@ -22,6 +22,7 @@ POST = {1: (1830, 2030), 2: (1501, 1600, 1700, 1730, 1800),
         3: (1830,), 4: (1530, 1600, 1700, 1730, 1800)}
 PREFLIGHT = {1: (2000,), 2: (930, 1230), 3: (2000,), 4: (930, 1230)}
 FEED = {2: (1535,), 4: (1535, 1840)}
+MAINLINE_WEEKLY = {4: (1630, 1830)}
 DEADLINE = {5: (5, 35, 105, 135)}
 SEVERITY = ('ok', 'log_error', 'stale', 'empty')
 
@@ -411,6 +412,7 @@ class Audit:
                       and self.receipt(d, 'published-calls.json').get('calls')), None)
         self.add('published-calls', '週五開獎母體', calls, prior, '允許最近兩個週五任一集')
 
+        self.lane('mainline-weekly', '研究主線週五結算與選股', due(self.settled, MAINLINE_WEEKLY), receipt=True)
         self.lane('mainline-deadline', '研究主線截止檢查', due(self.settled, DEADLINE), receipt=True)
         index = data(self.root / 'data/strategy-evaluation/research-mainline-shadow-index.json')
         weekly = [(day(e.get('selection_date')), e) for e in rows(index.get('entries'))
