@@ -32,6 +32,7 @@ import {
   validateResearchMainlineSignoff,
   validateResearchMainlineSettlement,
 } from './lib/research-mainline-strategy.mjs'
+import { backfillDefinitionLock, settleResearchMainline } from './settle-research-mainline.mjs'
 import { assertNoIssuanceTerminalTiming, checkResearchMainlineStrategyState, main as checkMain } from './check-research-mainline-strategy.mjs'
 
 import { RAW_MANIFEST_PATH, deriveResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
@@ -1287,3 +1288,44 @@ test('CLI verifies the canonical policy/index/episode issuance and every source 
   }), 1)
   assert.match(err.get(), /current bytes 不一致/u)
 })
+
+for (const [episode, revealEpisode] of [['ep64', 'ep66'], ['ep66', 'ep68']]) {
+  test(`--reveal ${revealEpisode} checks a cash backfill and rejects a changed lock or missing settlement`, t => {
+    const { podcastDir, policySha } = cliFixture(t)
+    writeJson(join(podcastDir, 'episode-registry.json'), { episodes: {
+      [episode]: { episode: Number(episode.slice(2)), slot_type: 'fri', air_date: '2026-09-04' },
+      [revealEpisode]: { episode: Number(revealEpisode.slice(2)), slot_type: 'fri', air_date: '2026-09-11' },
+    } })
+    const refs = sourceRefs(undefined, undefined, {
+      universePath: `${episode}/research-mainline-candidate-universe-2026-09-04.json`,
+    }).filter(ref => !['CATALYST', 'PEER', 'MARKET'].includes(ref.role))
+    for (const ref of refs) {
+      const file = join(podcastDir, ref.path)
+      if (ref.role === 'UNIVERSE') ref.sha256 = writeJson(file, candidateUniverseFixture({ episode }))
+      else {
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, ref.role)
+        ref.sha256 = H(ref.role)
+      }
+    }
+    const issuance = issuanceFixture({ episode, policySha, refs,
+      calls: [{ kind: 'CASH', reason: 'fixture', reentry_checkpoint: 'fixture' }] })
+    const pin = writeJson(join(podcastDir, episode, 'research-mainline-shadow-issuance.json'), issuance)
+    writeJson(join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), indexFixture(policySha, [indexEntry(issuance, pin)]))
+    mkdirSync(join(podcastDir, revealEpisode))
+    const options = { podcastDir, revealEpisode, write: true }
+    const lock = backfillDefinitionLock(options)
+    const check = (expected, pattern) => {
+      const output = capture()
+      assert.equal(checkMain(['--reveal', revealEpisode], { podcastDir, stdout: output.stream, stderr: output.stream }),
+        expected, output.get())
+      assert.match(output.get(), pattern)
+    }
+    check(1, /缺已結算/)
+    settleResearchMainline({ ...options, now: '2026-09-12T00:00:00+08:00' })
+    check(0, new RegExp(`source=${episode} settlement=CLOSED_CASH`))
+    lock.mainline_issuance_ref.sha256 = H('tampered')
+    writeJson(join(podcastDir, revealEpisode, 'definition-lock.json'), lock)
+    check(1, /backfill lock mismatch/)
+  })
+}

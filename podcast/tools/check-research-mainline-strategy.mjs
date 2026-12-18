@@ -36,6 +36,7 @@ import {
 } from './lib/research-mainline-lineage.mjs'
 import { checkResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
 import { spawnSync } from 'node:child_process'
+import { verifyCashBackfill } from './settle-research-mainline.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 const USAGE = `Usage:
@@ -184,11 +185,16 @@ export function checkAllResearchMainlineStrategyState(podcastDir) {
 }
 
 export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
-  const episode = normalizeResearchMainlineEpisode(episodeInput)
-  const episodeNo = Number(episode.slice(2))
   const indexPath = resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const indexLoaded = readJson(indexPath, 'canonical research-mainline index')
-  const index = validateResearchMainlineIndex(indexLoaded.value)
+  return checkProposedMainlineIndex(podcastDir, episodeInput, indexLoaded.value)
+}
+
+// The review writer must validate the whole prospective ledger before publishing it.
+export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIndex) {
+  const episode = normalizeResearchMainlineEpisode(episodeInput)
+  const episodeNo = Number(episode.slice(2))
+  const index = validateResearchMainlineIndex(candidateIndex)
   // active policy 可換版；鏈尾必須是原 v1 BASE bytes，舊 cohort 永遠讀自己當時的 policy。
   const lineage = loadResearchMainlinePolicyLineage({ podcastDir, activeRef: index.active_policy_ref })
   const policiesByPath = new Map(lineage.map((row) => [row.ref.path, row.policy]))
@@ -410,6 +416,15 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput) {
   const source = normalizeResearchMainlineEpisode(lock.scoring_population?.source_episode, 'reveal source')
   if (Number(source.slice(2)) >= Number(reveal.slice(2))) fail('reveal source 必須早於本集')
   if (registry.episodes?.[source]?.slot_type !== 'fri') fail('reveal source 必須為已登記 Friday')
+  if (Object.hasOwn(lock, 'backfill') || Object.hasOwn(lock, 'mainline_issuance_ref')) {
+    const index = validateResearchMainlineIndex(readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value)
+    try { verifyCashBackfill(resolve(podcastDir), reveal, index, lock) }
+    catch (error) { fail(error.message) }
+    const checked = checkProposedMainlineIndex(podcastDir, source, index)
+    const result = checkedRevealSettlement(podcastDir, reveal, source, lock.evaluation_window, checked, index)
+    if (result.settlement_status !== 'CLOSED_CASH') fail('backfill requires CLOSED_CASH')
+    return result
+  }
   const sources = {}
   for (const [field, basename] of [['source_contract_snapshot', 'forecast-contracts.json'], ['source_published_snapshot', 'published-calls.json']]) {
     const ref = lock.scoring_population?.[field]
@@ -453,6 +468,10 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput) {
   // review. Only the required-issuance target is the source episode.
   const checked = checkResearchMainlineStrategyState(podcastDir, source)
   const index = readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value
+  return checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, checked, index)
+}
+
+function checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, checked, index) {
   const entry = index.entries.find((row) => row.episode === source)
   if (!entry && Number(source.slice(2)) < 52) return { ...checked, reveal_episode: reveal, settlement_status: 'LEGACY_NOT_INDEXED' }
   if (!entry?.settlement_ref) fail(`${source} reveal 缺已結算 indexed settlement`)
