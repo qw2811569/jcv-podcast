@@ -17,6 +17,7 @@ import {
 } from './lib/research-mainline-strategy.mjs'
 import {
   RESEARCH_MAINLINE_SETTLEMENT_BASENAME,
+  backfillDefinitionLock,
   deriveAdjustmentFromVerifiedScanRow,
   settleResearchMainline,
 } from './settle-research-mainline.mjs'
@@ -582,4 +583,53 @@ test('CASH cohort 不需要價格 fallback，但仍等 Friday close 後才正式
   assert.equal(result.settlement.price_evidence_ref, null)
   assert.deepEqual(result.settlement.results, [])
   assert.match(result.settlement.reason, /不灌成失準/u)
+})
+
+function cashBackfill(t, { cash = true } = {}) {
+  const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cash-lock-'))
+  t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
+  const source = issuance({ cash })
+  source.episode = 'ep64'
+  source.source_refs = sourceRefs({ episode: source.episode, cash })
+  const file = 'ep64/research-mainline-shadow-issuance.json'
+  const index = canonicalIndex(writeJson(path.join(podcastDir, file), source))
+  index.entries[0].episode = source.episode
+  index.entries[0].issuance_ref.path = file
+  writeJson(path.join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), index)
+  fs.mkdirSync(path.join(podcastDir, 'ep66'))
+  writeJson(path.join(podcastDir, 'episode-registry.json'), { episodes: {
+    ep64: { episode: 64, slot_type: 'fri', air_date: BASE_DATE },
+    ep66: { episode: 66, slot_type: 'fri', air_date: EXIT_DATE },
+  } })
+  return { podcastDir, revealEpisode: 'ep66', write: true }
+}
+
+test('cash backfill rejects other reveals, STOCK and registry drift before writing', t => {
+  const options = cashBackfill(t)
+  for (const revealEpisode of ['ep64', 'EP66', 'ep70', '../ep66']) {
+    assert.throws(() => backfillDefinitionLock({ ...options, revealEpisode }), /only supports/)
+  }
+  assert.throws(() => backfillDefinitionLock(cashBackfill(t, { cash: false })), /CASH only/)
+  writeJson(path.join(options.podcastDir, 'episode-registry.json'), { episodes: {} })
+  assert.throws(() => backfillDefinitionLock(options), /registry mismatch/)
+  assert.equal(fs.existsSync(path.join(options.podcastDir, 'ep66/definition-lock.json')), false)
+})
+
+test('create-only cash lock settles without market files and is rechecked on replay', t => {
+  const options = cashBackfill(t)
+  const file = path.join(options.podcastDir, 'ep66/definition-lock.json')
+  const preview = backfillDefinitionLock({ ...options, write: false })
+  assert.equal(fs.existsSync(file), false)
+  assert.deepEqual(backfillDefinitionLock(options), preview)
+  assert.deepEqual(preview.backfill, { ruling_id: 'OWNER-20261218-ABG' })
+  assert.throws(() => backfillDefinitionLock(options), /REFUSE_OVERWRITE/)
+  writeJson(file, { ...preview, evaluation_window: { start: BASE_DATE, end: EXIT_DATE } })
+  assert.throws(() => settleResearchMainline(options), /backfill lock mismatch/)
+  writeJson(file, preview)
+  const result = settleResearchMainline({ ...options, now: '2026-09-12T00:00:00+08:00' })
+  assert.equal(result.settlement.status, 'CLOSED_CASH')
+  assert.equal(result.settlement.price_evidence_ref, null)
+  assert.equal(settleResearchMainline(options).skip_reason, 'ALREADY_SETTLED')
+  writeJson(file, { ...preview, backfill: {} })
+  assert.throws(() => settleResearchMainline(options), /backfill lock mismatch/)
 })
