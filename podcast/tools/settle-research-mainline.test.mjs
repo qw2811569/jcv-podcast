@@ -633,3 +633,16 @@ test('create-only cash lock settles without market files and is rechecked on rep
   writeJson(file, { ...preview, backfill: {} })
   assert.throws(() => settleResearchMainline(options), /backfill lock mismatch/)
 })
+
+test('settlement does not steal the process lock or create an orphan while locked', t => {
+  const options = cashBackfill(t)
+  backfillDefinitionLock(options)
+  const index = path.join(options.podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)
+  const before = fs.readFileSync(index)
+  const lock = path.join(path.dirname(index), '.process-settlement-lock')
+  fs.mkdirSync(lock)
+  assert.throws(() => settleResearchMainline(options), /EEXIST: .*process-settlement-lock.*人工確認/)
+  assert.ok(fs.statSync(lock).isDirectory())
+  assert.deepEqual(fs.readFileSync(index), before)
+  assert.equal(fs.existsSync(path.join(options.podcastDir, 'ep64', RESEARCH_MAINLINE_SETTLEMENT_BASENAME)), false)
+})

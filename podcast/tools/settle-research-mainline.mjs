@@ -5,6 +5,8 @@ import { createHash, randomBytes } from 'node:crypto'
 import {
   existsSync,
   linkSync,
+  mkdirSync,
+  rmdirSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -356,7 +358,7 @@ function deriveCashLock(root, reveal, index) {
   if (!entry || entry.cohort_kind !== 'WEEKLY') fail('backfill requires indexed WEEKLY source')
   const frozen = loadFrozenIssuance(root, entry)
   const { calls, selection_date, execution } = frozen.issuance
-  if (!calls.every(call => call.kind === 'CASH')) fail('backfill requires CASH only')
+  if (calls.length !== 1 || calls[0].kind !== 'CASH') fail('backfill requires CASH only')
   const { episodes } = readJson(root, resolve(root, 'episode-registry.json'), 'registry').value
   const friday = researchMainlineWeekFriday(execution.entry_date)
   for (const [key, date] of [[source, selection_date], [reveal, friday]]) {
@@ -373,6 +375,13 @@ function deriveCashLock(root, reveal, index) {
     backfill: { ruling_id: 'OWNER-20261218-ABG' },
   }
   return { lock, frozen }
+}
+
+export function verifyCashBackfill(root, reveal, index, lock) {
+  if (!Object.hasOwn(lock, 'backfill') && !Object.hasOwn(lock, 'mainline_issuance_ref')) return null
+  const derived = deriveCashLock(root, reveal, index)
+  if (!isDeepStrictEqual(lock, derived.lock)) fail('backfill lock mismatch')
+  return derived.frozen
 }
 
 export function backfillDefinitionLock({ podcastDir, revealEpisode, write = false }) {
@@ -414,12 +423,7 @@ export function settleResearchMainline({
   const indexPath = resolve(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const indexLoaded = readJson(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const index = validateResearchMainlineIndex(indexLoaded.value)
-  let frozen
-  if (Object.hasOwn(lockLoaded.value, 'backfill') || Object.hasOwn(lockLoaded.value, 'mainline_issuance_ref')) {
-    const derived = deriveCashLock(root, revealEpisode, index)
-    if (!isDeepStrictEqual(lockLoaded.value, derived.lock)) fail('backfill lock mismatch')
-    frozen = derived.frozen
-  }
+  const frozen = verifyCashBackfill(root, revealEpisode, index, lockLoaded.value)
   const entry = index.entries.find((candidate) => candidate.episode === episode)
   if (!entry) {
     return {
@@ -514,14 +518,24 @@ export function settleResearchMainline({
   validateResearchMainlineIndex(updatedIndex)
 
   if (write) {
-    if (!adoptedOrphan) {
-      writeNewFileAtomically(root, absoluteSettlementPath, settlementRaw, `${episode} settlement`)
+    const lock = resolve(dirname(indexPath), '.process-settlement-lock')
+    try { mkdirSync(lock) }
+    catch (error) {
+      if (error.code === 'EEXIST') fail(`EEXIST: ${lock}，請人工確認沒有執行中的寫入程序後再移除殘鎖`)
+      throw error
     }
-    const currentIndex = readFileSync(containedFile(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX))
-    if (sha256(currentIndex) !== indexLoaded.sha256) {
-      fail('canonical index 在 producer 執行期間已改變；拒絕以 stale index 覆寫')
-    }
-    replaceFileAtomically(root, indexPath, jsonBytes(updatedIndex), CANONICAL_RESEARCH_MAINLINE_INDEX)
+    try {
+      const assertCurrent = () => {
+        const current = readFileSync(containedFile(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX))
+        if (sha256(current) !== indexLoaded.sha256) fail('canonical index 在 producer 執行期間已改變；拒絕以 stale index 覆寫')
+      }
+      assertCurrent()
+      if (!adoptedOrphan) {
+        writeNewFileAtomically(root, absoluteSettlementPath, settlementRaw, `${episode} settlement`)
+        assertCurrent()
+      }
+      replaceFileAtomically(root, indexPath, jsonBytes(updatedIndex), CANONICAL_RESEARCH_MAINLINE_INDEX)
+    } finally { rmdirSync(lock) }
   }
   return {
     episode,

@@ -1,10 +1,10 @@
 # 研究主線補結算複本演練
 
-從任務 worktree 根目錄執行。限 mac-mini 上另複製的快照，禁止把演練產物搬回原始快照或正式根。主控裁示允許在複本模擬兩份雙簽、EP82 委派及 EP84 建集。測試簽章沒有審閱效力。見到任何錯誤即停，保留 log 與複本，勿覆寫、清鎖或重跑半成品。
+從任務 worktree 根目錄執行。限 mac-mini 上另複製的快照，禁止把演練產物搬回原始快照或正式根。主控裁示允許四項複本模擬，分別為兩組回顧的測試雙簽、EP74 借用全年日曆、EP82 委派及 EP84 建集。測試簽章沒有審閱效力。見到任何錯誤即停，保留 log 與複本，勿覆寫、清鎖或重跑半成品。
 
 ## 原件與寫入方式
 
-補鎖只服務研究主線的 CASH 結算，不能當成事前預測或公開發行證明。既有第 9 週已結案，須在第 10 週前補第 5–8 週回顧，記完第 12 週再補第 9–12 週回顧。依本次裁示只對指定六週直接呼叫既有漏發工具，不增刪歷史路由。工具與 job 都從首週起每七天算一週，無須改週序。勿執行會觸發寫入或通知的 deadline CLI。
+補鎖只服務研究主線的 CASH 結算，不能當成事前預測或公開發行證明。普通圖卡工具仍要求各自的公開契約，不能用此鎖代替。重跑結算時仍會重新驗證 registry、發行檔及其日曆，漂移即停。寫入者遇到 `.process-settlement-lock` 不搶鎖，需人工確認無活躍程序後才可處理殘鎖。既有第 9 週已結案，須在第 10 週前補第 5–8 週回顧，記完第 12 週再補第 9–12 週回顧。依本次裁示只對指定六週直接呼叫既有漏發工具，不增刪歷史路由。工具與 job 都從首週起每七天算一週，無須改週序。勿執行會觸發寫入或通知的 deadline CLI。
 
 若有真實回顧，應使用已審定的 review JSON、兩份各自的 memo、互審檔及雙簽 signoff。四個檔案各有獨立路徑與 SHA，命名、時間及欄位見 `validateResearchMainlineReview`、`validateResearchMainlineSignoff`。兩位審閱者分別填寫 `reviewers.codex` 與 `reviewers.claude`，對應 `review_evidence_refs.codex_memo` 與 `claude_memo`。使用審閱時保存的 index SHA。舊 SHA 遭拒時重新核對，不能直接取新 SHA 重送。
 
@@ -52,7 +52,7 @@ JS
 
 ### 按週追加
 
-先比對兩份同年度 TWSE 原件，完全相同才以原始 bytes 補足複本內 EP74 缺少的全年休市表。每週檢查只剩已過期限，再寫 MISSED 並回讀。下方 fixture 僅供複本驗證，保留 SIMULATION 標記。
+先比對兩份同年度 TWSE 原件，完全相同才以原始 bytes 補足複本內 EP74 缺少的全年休市表。此項模擬不代表 11/20 當時取得過該檔。正式寫入前由主控另核 EP74 日曆，缺件須列出並停下。每週檢查只剩已過期限，再寫 MISSED 並回讀。下方 fixture 僅供複本驗證，保留 SIMULATION 標記。
 
 ```bash
 node --input-type=module <<'JS'
@@ -112,7 +112,7 @@ const annual = read('ep72/research-mainline-trading-calendar-2026-11-13.json')
 assert.deepEqual(annual, read('ep76/research-mainline-trading-calendar-2026-11-27.json'))
 assert.deepEqual(parseResearchMainlineTradingCalendar(annual).years, [2026])
 create('ep74/research-mainline-trading-calendar-2026-11-20.json', annual)
-console.log('EP74 annual TWSE calendar matches EP72 and EP76', sha(annual))
+console.log('SIMULATION EP74 annual TWSE calendar matches EP72 and EP76', sha(annual))
 review(8)
 for (const episode of ['ep70', 'ep72', 'ep74', 'ep76', 'ep78', 'ep80']) {
   const job = inspectResearchMainlineJob({ podcastDir, episode })
@@ -128,7 +128,7 @@ JS
 
 ### EP84 預檢
 
-先保留未模擬路由與建集時的結果。再於複本宣告測試路由，模擬 EP84 已建集並啟用。固定在 12/25 台北 15:00，已進入該週五、尚未到 16:30，預期 `ep84 NOT_DUE`。先前週次若缺回顧、驗證失敗或逾期未登記，仍須被攔下。此結果不能證明正式雙簽、EP82 真實委派、EP84 已建集或當日發行成功。
+先跑兩集 `--reveal`，再保留未模擬路由與建集時的結果。再於複本宣告測試路由，模擬 EP84 已建集並啟用。此處 `recordingNotionWriter` 只選擇路由。`declareFridayReleaseRoute` 僅讀取複本設定、registry 與當集檔案，以 create-only 在複本寫入路由 JSON。預檢直接呼叫唯讀的 `inspectResearchMainlinePreflight`。這兩個呼叫都不會寫 Notion、發通知或啟動外部工作。固定在 12/25 台北 15:00，已進入該週五、尚未到 16:30，預期 `ep84 NOT_DUE`。先前週次若缺回顧、驗證失敗或逾期未登記，仍須被攔下。此結果不能證明正式雙簽、EP82 真實委派、EP84 已建集或當日發行成功。
 
 ```bash
 node --input-type=module <<'JS'
@@ -136,9 +136,12 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import { declareFridayReleaseRoute } from './podcast/tools/lib/friday-release-route.mjs'
 import { inspectResearchMainlinePreflight } from './podcast/tools/lib/research-mainline-preflight.mjs'
-import { checkResearchMainlineStrategyState } from './podcast/tools/check-research-mainline-strategy.mjs'
+import { checkResearchMainlineStrategyState, main as checkMain } from './podcast/tools/check-research-mainline-strategy.mjs'
 const podcastDir = '.tmp/replay/podcast'
 assert.equal(fs.realpathSync(podcastDir), process.cwd() + '/' + podcastDir)
+for (const ep of ['ep66', 'ep68']) {
+  assert.equal(checkMain(['--reveal', ep], { podcastDir }), 0)
+}
 const checked = checkResearchMainlineStrategyState(podcastDir, 'ep80')
 assert.equal(checked.reviews, 3)
 console.log('CHECK ep80', JSON.stringify(checked.completed_review_groups))
