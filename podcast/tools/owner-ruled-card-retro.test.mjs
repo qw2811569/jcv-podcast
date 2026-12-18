@@ -33,7 +33,10 @@ function fixture(t, number = 70) {
   const calls = ['甲樣本', '乙樣本', '丙樣本', '丁樣本'].map((name, i) => ({
     code: `000${i + 1}`, name, order: i + 1, quadrant: 2,
   }))
-  json('episode-registry.json', { episodes: { [ep]: { episode: number, slot_type: 'fri', air_date: '2026-11-06' } } })
+  json('episode-registry.json', { episodes: {
+    [ep]: { episode: number, slot_type: 'fri', air_date: '2026-11-06' },
+    [reveal_episode.toLowerCase()]: { episode: number + 2, slot_type: 'fri', air_date: '2026-11-13' },
+  } })
   json('roster.json', { episode, calls })
   function receipt(market, url, rows) {
     const raw = Buffer.from(JSON.stringify({ status: 200, final_url: url, body_base64: Buffer.from(JSON.stringify(rows)).toString('base64') }))
@@ -51,7 +54,7 @@ function fixture(t, number = 70) {
   const transcript = calls.map(c => c.name).join('、')
   write('recording.md', transcript)
   write('reveal.png', png)
-  const items = calls.map(({ code, name }, i) => ({ code, name, verdict: ['中', '失準', '平手', '大中'][i] }))
+  const items = calls.map(({ code, name }, i) => ({ code, name, verdict: ['中', '失準', '平手', '中'][i] }))
   json('packet.json', { episode, reveal_episode, section: 'S1', items: items.map(({ code, verdict }) => ({ code, verdict })),
     recording: { file: 'recording.md', sha256: sha(transcript) }, reveal_card: { file: 'reveal.png', sha256: sha(png) } })
   json('ruling.json', { ruling_id: 'OWNER-20261218-ABG', episode, reason: '合成補帳測試' })
@@ -69,7 +72,7 @@ function block(result, message) {
   assert.match(result.stderr, message)
 }
 
-test('retro PNG 凍結四詞與原件，verify 可離線重驗', t => {
+test('retro PNG 凍結三詞與原件，verify 可離線重驗', t => {
   const f = fixture(t)
   pass(f.freeze())
   assert.deepEqual(f.read(f.snapshot).retro, { ruling_id: 'OWNER-20261218-ABG', attested_by: 'fixture-reviewer' })
@@ -78,6 +81,24 @@ test('retro PNG 凍結四詞與原件，verify 可離線重驗', t => {
   }
   pass(f.verify())
   pass(f.verify([]))
+})
+
+test('retro 以開獎集台北時間零時為下限', t => {
+  const f = fixture(t)
+  f.json('attest.json', { ...f.read('attest.json'), reviewed_at: '2026-11-12T16:00:00.000Z' })
+  pass(f.freeze())
+  pass(f.verify())
+  const registry = f.read('episode-registry.json')
+  delete registry.episodes.ep72
+  f.json('episode-registry.json', registry)
+  block(f.verify(), /air_date/u)
+})
+
+test('retro 讀不到作業系統帳號時明確拒絕', t => {
+  const f = fixture(t)
+  f.write('offline.mjs', "import os from 'node:os'; os.userInfo = () => { throw Error('missing passwd') }")
+  block(f.freeze(), /BLOCK: .*帳號/u)
+  assert.equal(fs.existsSync(f.file(f.archive)), false)
 })
 
 test('retro 卡②和卡④各自封存 PNG 和審閱證據', t => {
@@ -119,6 +140,23 @@ for (const [name, change, error] of [
   ['缺離線封包', f => f.args.splice(f.args.indexOf('--official-list'), 2), /official-list/u],
   ['契約模式', f => { f.args[f.args.indexOf('recorded')] = 'contract' }, /recorded/u],
   ['裁示編號不符', f => f.json('ruling.json', { ...f.read('ruling.json'), ruling_id: 'other' }), /retro-ruling/u],
+  ['缺開獎集日期', f => {
+    const registry = f.read('episode-registry.json')
+    delete registry.episodes.ep74
+    f.json('episode-registry.json', registry)
+  }, /air_date/u],
+  ['轉錄和判定檔皆為大中', f => {
+    for (const file of ['packet.json', 'attest.json']) {
+      const data = f.read(file)
+      data.items[0].verdict = '大中'
+      f.json(file, data)
+    }
+  }, /recorded 結算目前只認三詞/u],
+  ['僅判定檔為大中', f => {
+    const packet = f.read('packet.json')
+    packet.items[0].verdict = '大中'
+    f.json('packet.json', packet)
+  }, /recorded 結算目前只認三詞/u],
   ['錄音缺名', f => {
     const text = '甲樣本、丙樣本、丁樣本'
     f.write('recording.md', text)
@@ -147,10 +185,16 @@ for (const [name, change, error] of [
   ['開獎集', a => { a.reveal_episode = 'EP90' }, /集/u],
   ['順序', a => a.items.reverse(), /排序/u],
   ['姓名', a => { a.items[0].name = '其他' }, /姓名/u],
-  ['非四詞', a => { a.items[0].verdict = '未知' }, /四詞/u],
+  ['非三詞', a => { a.items[0].verdict = '未知' }, /三詞/u],
+  ['大中', a => { a.items[0].verdict = '大中' }, /recorded 結算目前只認三詞/u],
   ['與錄音判定檔矛盾', a => { a.items[0].verdict = '平手' }, /判定/u],
   ['本人簽核', a => { a.reviewer = ` ${os.userInfo().username.toUpperCase()} ` }, /獨立/u],
   ['未審閱', a => { a.statement = ' ' }, /聲明/u],
+  ['聲明不符', a => { a.statement = '已看過' }, /聲明/u],
+  ['缺時區', a => { a.reviewed_at = '2026-11-13T00:00:00' }, /ISO/u],
+  ['非 ISO', a => { a.reviewed_at = 'November 14, 2026' }, /ISO/u],
+  ['無效日期', a => { a.reviewed_at = '2026-11-31T00:00:00Z' }, /ISO/u],
+  ['早於開獎集', a => { a.reviewed_at = '2026-11-12T15:59:59.999Z' }, /air_date/u],
   ['未來時間', a => { a.reviewed_at = '2999-01-01T00:00:00Z' }, /時間/u],
 ]) {
   test(`retro freeze 和 verify 都擋轉錄異常，重算原件 SHA 後仍擋${name}`, t => {
