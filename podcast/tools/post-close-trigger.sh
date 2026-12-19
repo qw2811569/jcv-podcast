@@ -226,6 +226,16 @@ prepare_cowork() {
   return 0
 }
 
+official_data_pending() {
+  local failure
+  failure="$(tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep '^MARKET_PACK_FAILURE ')"
+  if [ -n "$failure" ]; then
+    [ "$1" != "sector-board-collect" ] && [ "$2" -eq 1 ] && [ "$failure" = "MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED $TODAY" ]
+    return
+  fi
+  tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep -E 'TPEx.*(尚未|缺資料|無資料|terminated)|TWSE.*(尚未|無資料)|雙市場.*(未齊|資料不足)|response body.*terminated' >/dev/null
+}
+
 block_run() {
   local phase="$1"
   local exit_code="$2"
@@ -236,7 +246,7 @@ block_run() {
   # Schema/date/frozen-source checker failures remain BLOCKED, with their original exit.
   case "$phase" in
     editorial-intake-postclose-collect|market-pack-collect|sector-board-collect)
-      if tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep -Eq 'TPEx.*(尚未|缺資料|無資料|terminated)|TWSE.*(尚未|無資料)|雙市場.*(未齊|資料不足)|response body.*terminated'; then
+      if official_data_pending "$phase" "$exit_code"; then
         status="PENDING_OFFICIAL_DATA"
         local retry_action
         retry_action="$(/usr/bin/python3 - "${PODCAST_TEST_NOW:-}" <<'RETRY_ACTION_PY'

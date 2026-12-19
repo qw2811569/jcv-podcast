@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
+import { isDeepStrictEqual } from 'node:util'
 import { createHash, randomBytes } from 'node:crypto'
-import {
+import fs, {
   existsSync,
   linkSync,
   readFileSync,
@@ -320,6 +321,98 @@ function buildSettlement({ issuance, issuanceRef, now, priceEvidence }) {
   }
 }
 
+export function loadFrozenIssuance(root, entry) {
+  const { episode } = entry
+  if (entry.issuance_ref === null) fail(`${episode} index entry 沒有 frozen issuance；不得用 settlement 補造 issuance`)
+  const issuancePath = `${episode}/${RESEARCH_MAINLINE_ISSUANCE_BASENAME}`
+  if (entry.issuance_ref.path !== issuancePath) {
+    fail(`${episode} issuance_ref.path 必須是 canonical ${issuancePath}`)
+  }
+  const issuanceLoaded = readJson(root, resolve(root, issuancePath), `${episode} issuance`)
+  if (issuanceLoaded.sha256 !== entry.issuance_ref.sha256) {
+    fail(`${episode} issuance current bytes 與 index SHA 不一致`)
+  }
+  // v2 首個交易日開盤：進場日由 issuance 釘住的官方休市表重算，不信 issuance 自填。
+  const calendar = loadResearchMainlineCalendarForIssuance({ podcastDir: root, issuance: issuanceLoaded.value })
+  const issuance = validateResearchMainlineIssuance(issuanceLoaded.value, { calendar })
+  if (
+    issuance.episode !== entry.episode
+    || issuance.cohort_kind !== entry.cohort_kind
+    || issuance.sequence !== entry.sequence
+    || issuance.selection_date !== entry.selection_date
+  ) fail(`${episode} issuance identity 與 canonical index 不一致`)
+
+  return { issuance, calendar }
+}
+
+const BACKFILL_SOURCES = new Map([['ep66', 'ep64'], ['ep68', 'ep66']])
+
+// This is only a mainline settlement binding. No public forecast population,
+// price window or claim of a pre-publication lock is reconstructed.
+function deriveCashLock(root, reveal, index) {
+  const source = BACKFILL_SOURCES.get(reveal)
+  if (!source) fail('backfill only supports ep66 and ep68')
+  const entry = index.entries.find(row => row.episode === source)
+  if (!entry || entry.cohort_kind !== 'WEEKLY') fail('backfill requires indexed WEEKLY source')
+  const frozen = loadFrozenIssuance(root, entry)
+  const { calls, selection_date, execution } = frozen.issuance
+  if (calls.length !== 1 || calls[0].kind !== 'CASH') fail('backfill requires CASH only')
+  const { episodes } = readJson(root, resolve(root, 'episode-registry.json'), 'registry').value
+  const friday = researchMainlineWeekFriday(execution.entry_date)
+  for (const [key, date] of [[source, selection_date], [reveal, friday]]) {
+    const row = episodes?.[key]
+    if (row?.episode !== Number(key.slice(2)) || row.slot_type !== 'fri' || row.air_date !== date) {
+      fail(`backfill registry mismatch: ${key}`)
+    }
+  }
+  const lock = {
+    episode: reveal.toUpperCase(),
+    scoring_population: { source_episode: source.toUpperCase(), codes: [] },
+    mainline_issuance_ref: entry.issuance_ref,
+    evaluation_window: { start: execution.entry_date, end: execution.exit_date ?? friday },
+    backfill: { ruling_id: 'OWNER-20261218-ABG' },
+  }
+  return { lock, frozen }
+}
+
+export function verifyCashBackfill(root, reveal, index, lock) {
+  if (!Object.hasOwn(lock, 'backfill') && !Object.hasOwn(lock, 'mainline_issuance_ref')) return null
+  const derived = deriveCashLock(root, reveal, index)
+  if (!isDeepStrictEqual(lock, derived.lock)) fail('backfill lock mismatch')
+  return derived.frozen
+}
+
+export function backfillDefinitionLock({ podcastDir, revealEpisode, write = false }) {
+  const root = realpathSync(podcastDir)
+  const loaded = readJson(root, resolve(root, CANONICAL_RESEARCH_MAINLINE_INDEX), CANONICAL_RESEARCH_MAINLINE_INDEX)
+  const { lock } = deriveCashLock(root, revealEpisode, validateResearchMainlineIndex(loaded.value))
+  const target = resolve(root, revealEpisode, 'definition-lock.json')
+  if (realpathSync(dirname(target)) !== dirname(target)) fail('backfill symlink rejected')
+  if (existsSync(target)) fail('REFUSE_OVERWRITE: definition-lock.json already exists')
+  if (write) writeNewFileAtomically(root, target, jsonBytes(lock), 'definition-lock.json')
+  return lock
+}
+
+export function withMainlineSettlementLock(indexPath, write) {
+  const lock = resolve(dirname(indexPath), '.process-settlement-lock')
+  try { fs.mkdirSync(lock) }
+  catch (error) {
+    if (error.code === 'EEXIST') fail(`EEXIST: ${lock}，請人工確認沒有執行中的寫入程序後再移除殘鎖`)
+    throw error
+  }
+  let completed = false
+  try {
+    write()
+    completed = true
+  } finally {
+    try { fs.rmdirSync(lock) }
+    catch (error) {
+      // Report a leftover lock after success, never mask the original write failure.
+      if (completed) throw error
+    }
+  }
+}
+
 export function settleResearchMainline({
   podcastDir,
   revealEpisode: revealEpisodeInput,
@@ -348,6 +441,7 @@ export function settleResearchMainline({
   const indexPath = resolve(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const indexLoaded = readJson(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const index = validateResearchMainlineIndex(indexLoaded.value)
+  const frozen = verifyCashBackfill(root, revealEpisode, index, lockLoaded.value)
   const entry = index.entries.find((candidate) => candidate.episode === episode)
   if (!entry) {
     return {
@@ -389,24 +483,7 @@ export function settleResearchMainline({
       written: false,
     }
   }
-  if (entry.issuance_ref === null) fail(`${episode} index entry 沒有 frozen issuance；不得用 settlement 補造 issuance`)
-  const issuancePath = `${episode}/${RESEARCH_MAINLINE_ISSUANCE_BASENAME}`
-  if (entry.issuance_ref.path !== issuancePath) {
-    fail(`${episode} issuance_ref.path 必須是 canonical ${issuancePath}`)
-  }
-  const issuanceLoaded = readJson(root, resolve(root, issuancePath), `${episode} issuance`)
-  if (issuanceLoaded.sha256 !== entry.issuance_ref.sha256) {
-    fail(`${episode} issuance current bytes 與 index SHA 不一致`)
-  }
-  // v2 首個交易日開盤：進場日由 issuance 釘住的官方休市表重算，不信 issuance 自填。
-  const calendar = loadResearchMainlineCalendarForIssuance({ podcastDir: root, issuance: issuanceLoaded.value })
-  const issuance = validateResearchMainlineIssuance(issuanceLoaded.value, { calendar })
-  if (
-    issuance.episode !== entry.episode
-    || issuance.cohort_kind !== entry.cohort_kind
-    || issuance.sequence !== entry.sequence
-    || issuance.selection_date !== entry.selection_date
-  ) fail(`${episode} issuance identity 與 canonical index 不一致`)
+  const { issuance, calendar } = frozen ?? loadFrozenIssuance(root, entry)
 
   const exitDate = issuance.execution.exit_date ?? researchMainlineWeekFriday(issuance.execution.entry_date)
   requireClosedWindow(now, exitDate)
@@ -459,14 +536,18 @@ export function settleResearchMainline({
   validateResearchMainlineIndex(updatedIndex)
 
   if (write) {
-    if (!adoptedOrphan) {
-      writeNewFileAtomically(root, absoluteSettlementPath, settlementRaw, `${episode} settlement`)
-    }
-    const currentIndex = readFileSync(containedFile(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX))
-    if (sha256(currentIndex) !== indexLoaded.sha256) {
-      fail('canonical index 在 producer 執行期間已改變；拒絕以 stale index 覆寫')
-    }
-    replaceFileAtomically(root, indexPath, jsonBytes(updatedIndex), CANONICAL_RESEARCH_MAINLINE_INDEX)
+    withMainlineSettlementLock(indexPath, () => {
+      const assertCurrent = () => {
+        const current = readFileSync(containedFile(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX))
+        if (sha256(current) !== indexLoaded.sha256) fail('canonical index 在 producer 執行期間已改變；拒絕以 stale index 覆寫')
+      }
+      assertCurrent()
+      if (!adoptedOrphan) {
+        writeNewFileAtomically(root, absoluteSettlementPath, settlementRaw, `${episode} settlement`)
+        assertCurrent()
+      }
+      replaceFileAtomically(root, indexPath, jsonBytes(updatedIndex), CANONICAL_RESEARCH_MAINLINE_INDEX)
+    })
   }
   return {
     episode,

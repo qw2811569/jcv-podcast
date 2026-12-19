@@ -1,8 +1,8 @@
-# G6 週金額四榜與 MI_INDEX 開發備料
+# 週市場材料與 MI_INDEX 鏡像
 
-既有對應物／交接：twse-fetch-v1.0.2 的 Transport、parse_mi、ranking、calendar_status；blocked-data-mirror 的 record、immutable、pending_uploads、upload 與 mirror.lock。G2 繼續擁有原mirror五項修正；本票不改原mirror／installer／service。新版程式依頻道規則另開版本檔名，計算語義不分叉。
+`weekly-market-materials.py` 載入 [twse-fetch v1.1.2](../podcast/app-tools/twse-fetch/README-v1.1.2.md)，從 MI_INDEX 和 T86 計算每日完整母體，再按週累加外資與投信的買賣超粗估金額。四榜附日期、來源、SHA 與缺件清單，發布前仍須獨立查證。
 
-producer：官方 MI_INDEX＋T86 → 保真raw/meta → v1.1.1逐日完整母體ranking → 每日粗估金額累加 → 四榜JSON／Markdown → 既有 uploader → app工具／資料消費。每榜包含每日明細、來源／日期／SHA、缺件清單，單源內部備料不是發布雙證。規格與完整用法見 `podcast/app-tools/twse-fetch/README-v1.1.1.md`。
+預設按週一到週五各自的年份讀日曆。2026-12-28 至 2027-01-01 跨年，元旦休市，12/31 收齊四天即為完整週。2027-01-04 至 01-08 改用 2027 日曆。缺週內任一年度時回 `CALENDAR_UNAVAILABLE`，診斷留在 `state/weekly-results/weekly/`，不發布該週榜。跨年不要指定單檔 `--calendar-file`。
 
 ```bash
 # 手動歷史驗證，不宣稱及時性；日期必須≤台北今日。
@@ -11,19 +11,23 @@ python3 podcast/tools/weekly-market-materials.py --root /PATH/TO/runtime --date 
 python3 podcast/tools/weekly-market-materials.py --root /PATH/TO/runtime --upload
 ```
 
-新timer獨立於原08:10～20:40 mirror timer，Mon..Fri 18:20～20:50每30分鐘，預留原T86槽10分鐘。共用lock防止兩程序搶寫。每次補同週已到收盤日缺的MI_INDEX及T86，成功raw不重抓；壞raw不自動覆蓋；WAF原文保留state/failures並可於下槽正常重試，不繞封鎖。pending不發布；20:50最後槽失敗才透過mirror.final_failure交一次終態meta，後續成功沿mirror.supersede_failure新增不可變resolution（綁舊meta SHA及成功raw），保留舊meta與SHA版本；app按同批合法版本讀取。週榜狀態FULL_WEEK／WEEK_TO_DATE／UNAVAILABLE分開；來源不齊的週榜null／四表說明只留state/weekly-results；不把失敗診斷當有效新原件叫醒。公開端以final-failure meta及app工具null說明缺件，有可算週榜才寫data-cache/weekly。未知upload intent透過mirror.check_prior_batches統一阻止新批次；legacy DONE與現代缺MIME恢復都沿G2，不另寫第二套守門，沿原批次readback恢復，不盲重送。
+週榜與原鏡像分開排程，Mon..Fri 18:20～20:50每30分鐘，預留原T86槽10分鐘。共用lock防止兩程序搶寫。每次補同週已到收盤日缺的MI_INDEX及T86，成功raw不重抓；壞raw不自動覆蓋；WAF原文保留state/failures並可於下槽正常重試，不繞封鎖。pending不發布；20:50最後槽失敗才透過mirror.final_failure交一次終態meta，後續成功沿mirror.supersede_failure新增不可變resolution（綁舊meta SHA及成功raw），保留舊meta與SHA版本；app按同批合法版本讀取。週榜狀態FULL_WEEK／WEEK_TO_DATE／UNAVAILABLE分開；來源不齊的週榜null／四表說明只留state/weekly-results；不把失敗診斷當有效新原件叫醒。公開端以final-failure meta及app工具null說明缺件，有可算週榜才寫data-cache/weekly。未知upload intent透過mirror.check_prior_batches統一阻止新批次；legacy DONE與現代缺MIME恢復都沿G2，不另寫第二套守門，沿原批次readback恢復，不盲重送。
 
-## 安裝與回退
+## 準備候選包
 
-只在開發機jcv-code-dev。shared-context必須PASS、同headCI全綠、Claude啟動後exact ACCEPT、merge commit進release，才安裝；正式部署=no。釘版沿既有Git物件準備方式，13檔閉包含舊mirror及新程式／日曆／unit。若G2先合入改了mirror的import閉包，合後須核prepare清單是否完整，缺依賴先修再驗。
+在開發工作樹指定合併後完整 SHA、獨立暫存目錄與既有 workspace。下列命令只產生候選檔，不能拿產出的 Linux systemd unit 安裝到 macOS。
 
 ```bash
-python3 deploy/prepare-weekly-market.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --workspace-root /PATH/TO/explicit-workspace --unit-output /PATH/TO/candidate-units
-systemd-analyze --user verify /PATH/TO/candidate-units/*.service /PATH/TO/candidate-units/*.timer
+python3 deploy/prepare-weekly-market.py --repository "$PWD" --commit "$SHA" \
+  --workspace-root "$WORKSPACE" --releases-root "$STAGE/releases" --unit-output "$STAGE/units"
+(cd "$STAGE/releases/$SHA" && shasum -a 256 -c SHA256SUMS)
 ```
 
-prepare不啟動、不安裝；保留既有runtime／舊pin。新unit複製至 `~/.config/systemd/user/` 後daemon-reload、enable --now jcv-podcast-weekly-market.timer，讀回實際unit、NextElapseUSecRealtime及pin原SHA。使用既有blocked-data-mirror runtime root，不搬憑證。安裝前把本票已交raw／meta以不覆寫異SHA的方式seed，對照本批RAW_SHA_BYTES_PARENT_MIME_VERIFIED收據，透過既有 --seed-readback 種入done，pending=0。不可用新擷取冒稱歷史交付。
+核對 `source-manifest.json` 的 release_commit、16 個來源檔及其長度和 SHA。另以 `SHA256SUMS` 驗證來源檔與 manifest。prepare 不啟動服務，重做同一版遇到檔案內容不符會中止。
 
-回退：`systemctl --user disable --now jcv-podcast-weekly-market.timer`；既有mirror timer保留，已執行oneshot自然結束。state、raw、Drive原件與舊pin不刪。不要把timer active／next讀回當作首跑／每週到達／app採用／手機完成。
+## 正式機換版與回退（交 HA，僅說明）
 
-G2 #86介面回覆：upload(root,batch,paths=None)維持相容；新pin明列 canonical workspace-roots.mjs 並由prepare必填 --workspace-root 注入 PODCAST_WORKSPACE_ROOT，避免從不含local config的pin猜workspace。此路徑依現有顯式workspace設定核對；不讀憑證。
+1. 依 [正式機復原手冊](../docs/ops/RESTORE.md) 取得核准，在允許時段核對現用版、啟動路徑、工作目錄與主機檢查。原始碼的 CLI 仍限 `jcv-code-dev`。須先核實現行 mac-mini 如何套用已核准的主機設定，不能直接用這份 CLI 覆蓋正式版或略過檢查。若有差異，先核對差異及實裝檔的校驗清單再切換。
+2. 週市場材料獨立放在 `~/.local/share/jcv-podcast/weekly-market/releases/<合併後完整 SHA>/`。保留舊目錄，整包換版。新版入口為 `podcast/tools/weekly-market-materials.py`，同包的 `podcast/app-tools/twse-fetch/` 必須包含 `twse-fetch-v1.1.2.py`、`trading-calendar-2026-v1.0.1.json` 和 `trading-calendar-2027-v1.0.0.json`。保留鏡像所需的 v1.0.2。共用的 `~/.local/state/jcv-podcast/blocked-data-mirror/`、鎖、原件與上傳狀態維持原樣。
+3. 不新增 launchd 工作，不改時段。核對 `jcv-podcast-weekly-market.plist`，若寫死舊 release 路徑，只更新該路徑並重新載入。若經固定入口，僅切換其目標。驗證實際入口及下一輪日誌與週榜 JSON 的版本、日期和狀態。回退時恢復先前入口與版本，保留新舊原件。
+4. `blocked-data-mirror.py` 每次只判斷指定日。OpenAPI 年份不符時，依日期查同年官方端點，再嘗試該年封存原件，缺件會中止。合成跨年週測試已覆蓋年度切換，不需更換獨立的鏡像排程。

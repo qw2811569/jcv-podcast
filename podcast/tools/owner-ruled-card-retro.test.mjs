@@ -1,0 +1,314 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+
+const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
+const source = ['--source', 'owner-ruled-card']
+
+function fixture(t, number = 70) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const ep = `ep${number}`, episode = ep.toUpperCase(), reveal_episode = `EP${number + 2}`
+  const file = name => path.join(root, name)
+  const write = (name, bytes) => fs.writeFileSync(file(name), bytes)
+  const json = (name, obj) => write(name, JSON.stringify(obj))
+  const read = name => JSON.parse(fs.readFileSync(file(name)))
+  const snapshot = `${ep}/published-calls.json`
+  const archive = `${ep}/owner-ruled-card`
+  fs.mkdirSync(file(ep))
+  fs.mkdirSync(file('tools'))
+  fs.symlinkSync(path.join(import.meta.dirname, 'lib'), file('tools/lib'))
+  for (const tool of ['freeze', 'verify']) {
+    const script = `${tool}-published-calls.mjs`
+    fs.copyFileSync(path.join(import.meta.dirname, script), file(`tools/${script}`))
+  }
+  write('offline.mjs', "globalThis.fetch = () => { throw Error('unexpected fetch') }")
+  const run = (tool, flags) => spawnSync(process.execPath, ['--import', file('offline.mjs'),
+    file(`tools/${tool}-published-calls.mjs`), ep, ...flags], { cwd: root, encoding: 'utf8' })
+  const calls = ['甲樣本', '乙樣本', '丙樣本', '丁樣本'].map((name, i) => ({
+    code: `000${i + 1}`, name, order: i + 1, quadrant: 2,
+  }))
+  json('episode-registry.json', { episodes: {
+    [ep]: { episode: number, slot_type: 'fri', air_date: '2026-11-06' },
+    [reveal_episode.toLowerCase()]: { episode: number + 2, slot_type: 'fri', air_date: '2026-11-13' },
+  } })
+  json('roster.json', { episode, calls })
+  function receipt(market, url, rows) {
+    const raw = Buffer.from(JSON.stringify({ status: 200, final_url: url, body_base64: Buffer.from(JSON.stringify(rows)).toString('base64') }))
+    return { market, url, fetch_receipt_base64: raw.toString('base64'), fetch_receipt_sha256: sha(raw) }
+  }
+  json('official.json', { sources: [
+    receipt('twse', 'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',
+      calls.slice(0, 2).map(row => ({ 公司代號: row.code, 公司簡稱: row.name }))),
+    receipt('tpex', 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O',
+      calls.slice(2).map(row => ({ SecuritiesCompanyCode: row.code, CompanyName: row.name }))),
+  ] })
+  const html = `<section data-role="quadrants" data-quadrant="2">${calls.map(c =>
+    `<div class="q-stock" data-stock-code="${c.code}">${c.code} ${c.name}</div>`).join('')}</section>`
+  write('forecast.html', html)
+  const transcript = calls.map(c => c.name).join('、')
+  write('recording.md', transcript)
+  write('reveal.png', png)
+  const items = calls.map(({ code, name }, i) => ({ code, name, verdict: ['中', '失準', '平手', '中'][i] }))
+  json('packet.json', { episode, reveal_episode, section: 'S1', items: items.map(({ code, verdict }) => ({ code, verdict })),
+    recording: { file: 'recording.md', sha256: sha(transcript) }, reveal_card: { file: 'reveal.png', sha256: sha(png) } })
+  json('ruling.json', { ruling_id: 'OWNER-20261218-ABG', episode, reason: '合成補帳測試' })
+  json('attest.json', { episode, reveal_episode, reveal_card_sha256: sha(png), reviewer: 'reviewer-a',
+    reviewed_at: '2026-11-14T00:00:00Z', statement: 'I independently inspected the PNG and transcribed every reveal code, name and verdict', items })
+  const args = [...source, '--owner-ruling', 'R075', '--card', 'forecast.html', '--card-sha256', sha(html),
+    '--roster', 'roster.json', '--official-list', 'official.json', '--verdict-source', 'recorded',
+    '--recorded-verdicts', 'packet.json', '--retro-ruling', 'ruling.json', '--reveal-attestation', 'attest.json']
+  return { args, file, json, read, write, snapshot, archive, freeze: (flags = args) => run('freeze', flags), verify: (flags = source) => run('verify', flags) }
+}
+
+function pass(result) { assert.equal(result.status, 0, result.stderr) }
+function block(result, message) {
+  assert.equal(result.status, 2, result.stderr)
+  assert.match(result.stderr, message)
+}
+
+test('retro PNG 凍結三詞與原件，verify 可離線重驗', t => {
+  const f = fixture(t)
+  pass(f.freeze())
+  assert.deepEqual(f.read(f.snapshot).retro, { ruling_id: 'OWNER-20261218-ABG', attested_by: 'reviewer-a' })
+  for (const [input, saved] of [['reveal.png', 'recorded-card.png'], ['attest.json', 'reveal-attestation.json'], ['ruling.json', 'retro-ruling.json']]) {
+    assert.deepEqual(fs.readFileSync(f.file(`${f.archive}/${saved}`)), fs.readFileSync(f.file(input)))
+  }
+  pass(f.verify())
+  pass(f.verify([]))
+})
+
+test('retro 以開獎集台北時間零時為下限', t => {
+  const f = fixture(t)
+  f.json('attest.json', { ...f.read('attest.json'), reviewed_at: '2026-11-12T16:00:00.000Z' })
+  pass(f.freeze())
+  pass(f.verify())
+  const registry = f.read('episode-registry.json')
+  delete registry.episodes.ep72
+  f.json('episode-registry.json', registry)
+  block(f.verify(), /air_date/u)
+})
+
+test('retro 讀不到作業系統帳號時明確拒絕', t => {
+  const f = fixture(t)
+  f.write('offline.mjs', "import os from 'node:os'; os.userInfo = () => { throw Error('missing passwd') }")
+  block(f.freeze(), /BLOCK: .*帳號/u)
+  assert.equal(fs.existsSync(f.file(f.archive)), false)
+})
+
+test('retro 卡②和卡④各自封存 PNG 和審閱證據', t => {
+  const f = fixture(t, 74)
+  const forecast = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGOo+A8AAfIBeADnajQAAAAASUVORK5CYII=', 'base64')
+  f.write('forecast.png', forecast)
+  f.json('manifest.json', { ...f.read('roster.json'), card_sha256: sha(forecast) })
+  f.json('forecast-review.json', {
+    episode: 'EP74', card_sha256: sha(forecast), reviewer: 'forecast-reviewer', reviewed_at: '2026-11-14T00:00:00Z',
+    statement: 'I inspected the PNG and transcribed every forecast-role stock code and name',
+    forecast_role_html: fs.readFileSync(f.file('forecast.html'), 'utf8'),
+  })
+  f.args[f.args.indexOf('--card') + 1] = 'forecast.png'
+  f.args[f.args.indexOf('--card-sha256') + 1] = sha(forecast)
+  f.args.push('--manifest', 'manifest.json', '--reviewer-attestation', 'forecast-review.json')
+  pass(f.freeze())
+  pass(f.verify())
+  assert.deepEqual(fs.readFileSync(f.file(`${f.archive}/card.png`)), forecast)
+  assert.equal(f.read(f.snapshot).retro.attested_by, 'reviewer-a')
+  f.write(`${f.archive}/recorded-card.png`, forecast)
+  block(f.verify(), /原件 SHA 不符/u)
+})
+
+test('retro 同集同參數重跑拒絕覆寫快照、證據或 history', t => {
+  const f = fixture(t, 80)
+  pass(f.freeze())
+  const bytes = () => [f.snapshot, 'tools/biaotai-history.json', `${f.archive}/recorded-card.png`].map(name => fs.readFileSync(f.file(name)))
+  const before = bytes()
+  block(f.freeze(), /已存在/u)
+  assert.deepEqual(bytes(), before)
+  pass(f.verify())
+})
+
+for (const [name, change, error] of [
+  ['清單外', () => {}, /retro-ruling/u],
+  ['缺裁示', f => f.args.splice(f.args.indexOf('--retro-ruling'), 4), /卡②須唯一點名/u],
+  ['只有轉錄', f => f.args.splice(f.args.indexOf('--retro-ruling'), 2), /retro-ruling/u],
+  ['缺轉錄', f => f.args.splice(f.args.indexOf('--reveal-attestation'), 2), /reveal-attestation/u],
+  ['缺離線封包', f => f.args.splice(f.args.indexOf('--official-list'), 2), /official-list/u],
+  ['契約模式', f => { f.args[f.args.indexOf('recorded')] = 'contract' }, /recorded/u],
+  ['裁示編號不符', f => f.json('ruling.json', { ...f.read('ruling.json'), ruling_id: 'other' }), /retro-ruling/u],
+  ['缺開獎集日期', f => {
+    const registry = f.read('episode-registry.json')
+    delete registry.episodes.ep74
+    f.json('episode-registry.json', registry)
+  }, /air_date/u],
+  ['轉錄和判定檔皆為大中', f => {
+    for (const file of ['packet.json', 'attest.json']) {
+      const data = f.read(file)
+      data.items[0].verdict = '大中'
+      f.json(file, data)
+    }
+  }, /recorded 結算目前只認三詞/u],
+  ['僅判定檔為大中', f => {
+    const packet = f.read('packet.json')
+    packet.items[0].verdict = '大中'
+    f.json('packet.json', packet)
+  }, /recorded 結算目前只認三詞/u],
+  ['錄音缺名', f => {
+    const text = '甲樣本、丙樣本、丁樣本'
+    f.write('recording.md', text)
+    const packet = f.read('packet.json')
+    packet.recording.sha256 = sha(text)
+    f.json('packet.json', packet)
+  }, /錄音缺 乙樣本/u],
+  ['假 PNG', f => {
+    f.write('reveal.png', 'text')
+    const packet = f.read('packet.json')
+    packet.reveal_card.sha256 = sha('text')
+    f.json('packet.json', packet)
+    f.json('attest.json', { ...f.read('attest.json'), reveal_card_sha256: sha('text') })
+  }, /PNG/u],
+]) {
+  test(`retro 拒絕${name}`, t => {
+    const f = fixture(t, name === '清單外' ? 71 : 72)
+    change(f)
+    block(f.freeze(), error)
+    for (const target of [f.snapshot, f.archive, 'tools/biaotai-history.json']) assert.equal(fs.existsSync(f.file(target)), false)
+  })
+}
+
+for (const [name, change, error] of [
+  ['原圖 SHA', a => { a.reveal_card_sha256 = '0'.repeat(64) }, /SHA/u],
+  ['開獎集', a => { a.reveal_episode = 'EP90' }, /集/u],
+  ['順序', a => a.items.reverse(), /排序/u],
+  ['姓名', a => { a.items[0].name = '其他' }, /姓名/u],
+  ['非三詞', a => { a.items[0].verdict = '未知' }, /三詞/u],
+  ['大中', a => { a.items[0].verdict = '大中' }, /recorded 結算目前只認三詞/u],
+  ['與錄音判定檔矛盾', a => { a.items[0].verdict = '平手' }, /判定/u],
+  ['未登錄代號', a => { a.reviewer = 'unregistered' }, /代號/u],
+  ['未審閱', a => { a.statement = ' ' }, /聲明/u],
+  ['聲明不符', a => { a.statement = '已看過' }, /聲明/u],
+  ['缺時區', a => { a.reviewed_at = '2026-11-13T00:00:00' }, /ISO/u],
+  ['非 ISO', a => { a.reviewed_at = 'November 14, 2026' }, /ISO/u],
+  ['無效日期', a => { a.reviewed_at = '2026-11-31T00:00:00Z' }, /ISO/u],
+  ['早於開獎集', a => { a.reviewed_at = '2026-11-12T15:59:59.999Z' }, /air_date/u],
+  ['未來時間', a => { a.reviewed_at = '2999-01-01T00:00:00Z' }, /時間/u],
+]) {
+  test(`retro freeze 和 verify 都擋轉錄異常，重算原件 SHA 後仍擋${name}`, t => {
+    const f = fixture(t, 76)
+    const good = f.read('attest.json'), bad = structuredClone(good)
+    change(bad)
+    f.json('attest.json', bad)
+    block(f.freeze(), error)
+    f.json('attest.json', good)
+    pass(f.freeze())
+    const saved = `${f.archive}/reveal-attestation.json`
+    f.json(saved, bad)
+    const snapshot = f.read(f.snapshot)
+    snapshot.source_refs.find(ref => ref.path === saved).sha256 = sha(fs.readFileSync(f.file(saved)))
+    f.json(f.snapshot, snapshot)
+    block(f.verify(), error)
+  })
+}
+
+test('retro verify 拒絕刪除或竄改補帳標記', t => {
+  const f = fixture(t, 78)
+  pass(f.freeze())
+  const snapshot = f.read(f.snapshot)
+  snapshot.retro.attested_by = 'another-reviewer'
+  f.json(f.snapshot, snapshot)
+  block(f.verify(), /retro/u)
+  block(f.verify([]), /retro/u)
+  delete snapshot.retro
+  f.json(f.snapshot, snapshot)
+  block(f.verify(), /retro/u)
+})
+
+test('retro 僅 freeze 核對執行者，帳本不存帳號或雜湊', t => {
+  const f = fixture(t)
+  const user = username => f.write('offline.mjs', `import os from 'node:os'; os.userInfo = () => ({ username: ${JSON.stringify(username)} })`)
+  user(' REVIEWER-A ')
+  block(f.freeze(), /獨立/u)
+  user('synthetic-operator')
+  pass(f.freeze())
+  const recorded = f.read(`${f.archive}/recorded-verdicts.json`)
+  assert.equal(Object.hasOwn(recorded, 'operator_sha256'), false)
+  for (const name of [f.snapshot, 'tools/biaotai-history.json', 'ep70/.owner-ruled-freeze/plan.json',
+    ...fs.readdirSync(f.file(f.archive)).map(base => `${f.archive}/${base}`)]) {
+    const data = fs.readFileSync(f.file(name))
+    assert.ok(!data.includes('synthetic-operator') && !data.includes(sha('synthetic-operator')))
+  }
+  f.write('offline.mjs', "import os from 'node:os'; os.userInfo = () => { throw Error('no account') }")
+  pass(f.verify())
+})
+
+const copyBlock = /retro 補帳不支援已有 Friday copy 修訂鏈的集數，請主控另案/u
+
+test('retro 已有 Friday copy 時拒絕 freeze，不寫任何帳本', t => {
+  const f = fixture(t)
+  fs.mkdirSync(f.file('data/card-jobs/ep70'), { recursive: true })
+  f.json('data/card-jobs/ep70/friday-copy-amendments.jsonl', { episode: 'ep70' })
+  block(f.freeze(), copyBlock)
+  for (const name of [f.snapshot, f.archive, 'ep70/.owner-ruled-freeze', 'tools/biaotai-history.json']) {
+    assert.equal(fs.existsSync(f.file(name)), false)
+  }
+})
+
+test('retro 入帳後出現 Friday copy 時拒絕 verify、settle 和交易接續', t => {
+  const f = fixture(t)
+  pass(f.freeze())
+  const history = fs.readFileSync(f.file('tools/biaotai-history.json'))
+  fs.mkdirSync(f.file('data/card-jobs/ep70/copy-versions'), { recursive: true })
+  for (const flags of [[], source]) block(f.verify(flags), copyBlock)
+  block(f.freeze([...source, '--settle']), copyBlock)
+  fs.mkdirSync(f.file('ep70/.owner-ruled-settle'))
+  block(f.freeze([...source, '--settle']), copyBlock)
+  assert.deepEqual(fs.readFileSync(f.file('tools/biaotai-history.json')), history)
+  assert.equal(fs.existsSync(f.file('ep70/owner-ruled-result.json')), false)
+})
+
+test('retro 中斷後續寫同一筆交易，完成後不能再入帳', t => {
+  const f = fixture(t)
+  fs.mkdirSync(f.file(f.snapshot))
+  assert.notEqual(f.freeze().status, 0)
+  assert.ok(fs.existsSync(f.file('ep70/.owner-ruled-freeze/plan.json')))
+  assert.equal(fs.existsSync(f.file('tools/biaotai-history.json')), false)
+  fs.rmdirSync(f.file(f.snapshot))
+  f.write('offline.mjs', "import os from 'node:os'; os.userInfo = () => ({ username: 'reviewer-a' })")
+  block(f.freeze(), /獨立/u)
+  assert.equal(fs.existsSync(f.file(f.snapshot)), false)
+  f.write('offline.mjs', "import os from 'node:os'; os.userInfo = () => ({ username: 'recovery-operator' })")
+  pass(f.freeze())
+  pass(f.verify())
+  block(f.freeze(), /已存在/u)
+  assert.equal(f.read('tools/biaotai-history.json').owner_ruled_cards.length, 1)
+})
+
+test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
+  const f = fixture(t, 80)
+  fs.mkdirSync(f.file('ep82'))
+  const calls = f.read('roster.json').calls
+  const quotes = ['20261106', '20261113'].flatMap((date, i) => [
+    { market: 'twse', url: `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${date}&type=ALLBUT0999&response=json`,
+      payload: { date, stat: 'OK', tables: [
+        { fields: ['指數', '收盤指數'], data: [['發行量加權股價指數', 100 + i]] },
+        { fields: ['證券代號', '收盤價'], data: calls.slice(0, 2).map(row => [row.code, 50 + i]) },
+      ] } },
+    { market: 'tpex', url: `https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=115/11/${date.slice(6)}&response=json`,
+      payload: { date, stat: 'OK', tables: [
+        { fields: ['代號', '收盤'], data: calls.slice(2).map(row => [row.code, 60 - i]) },
+      ] } },
+  ])
+  f.json('prices.json', { quotes })
+  pass(f.freeze())
+  const snapshot = fs.readFileSync(f.file(f.snapshot))
+  pass(f.freeze([...source, '--settle', '--official-prices', 'prices.json']))
+  const scoring = f.read('ep82/scoring-population.json')
+  assert.deepEqual(scoring.items.map(row => row.verdict), f.read('attest.json').items.map(row => row.verdict))
+  assert.deepEqual(scoring.items.map(row => row.price_end), [51, 51, 59, 59])
+  assert.deepEqual(fs.readFileSync(f.file(f.snapshot)), snapshot)
+  pass(f.verify())
+})

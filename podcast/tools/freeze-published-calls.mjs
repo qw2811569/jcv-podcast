@@ -33,7 +33,8 @@ import {
   waitForForecastRoleReady,
 } from './lib/forecast-role-rendered-text.mjs'
 
-if (process.argv.includes('--source')) {
+// R075 recorded PNG 補帳另附 --retro-ruling FILE --reveal-attestation FILE --official-list FILE。
+if (process.argv.some(arg => ['--source', '--retro-ruling', '--reveal-attestation'].includes(arg))) {
   try {
     const { freezeOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
     await freezeOwnerRuledCard(path.resolve(import.meta.dirname, '..'), process.argv.slice(2))
