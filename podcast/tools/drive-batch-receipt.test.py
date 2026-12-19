@@ -398,8 +398,20 @@ class BatchReceiptTest(unittest.TestCase):
             # resolve() left as spelled stands in for case on a case-insensitive volume or a macOS firmlink
             with mock.patch.object(Path, 'resolve', Path.absolute):
                 refused(*live, '--schema-root', str(PODCAST), '--out-dir', str(link / 'receipts'))
+        with self.subTest('an existing folder above one, under a spelling the name check cannot reduce'):
+            above = self.b.root / 'root-link'; above.symlink_to(self.b.root)
+            with mock.patch.object(Path, 'resolve', Path.absolute):
+                refused(*live, '--schema-root', str(PODCAST), '--out-dir', str(above))
         self.assertEqual(sorted(p.name for p in self.b.root.rglob('receipts')), [])
         self.assertEqual(sorted(p.name for p in self.b.feed.iterdir()), ['2026-10-02-fri-1.json'])
+        # Only <epN>/cowork/<brief> marks a podcast root two levels up; any other folder guards just itself.
+        for folder in ('loose', 'notes/cowork', 'ep60/drafts'):
+            with self.subTest('a --brief in ' + folder + ' guards only its own folder'):
+                place = self.b.root / 'other' / folder; place.mkdir(parents=True)
+                shutil.copy(self.b.brief_path, place / 'brief.json')
+                code, _, receipt = self.b.main(['--brief', str(place / 'brief.json'), *brief[2:], '--schema-root', str(PODCAST),
+                                                '--out-dir', str(self.b.root / 'other' / 'receipts')])
+                self.assertEqual((code, receipt['episode']), (3, 'ep60'))
 
     def test_bad_registry_json_is_an_error_not_a_crash(self):
         (self.b.podcast / 'episode-registry.json').write_text(
