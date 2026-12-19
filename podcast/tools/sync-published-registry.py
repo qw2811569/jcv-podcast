@@ -16,6 +16,9 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
+import stat
+import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -124,31 +127,106 @@ def prove(podcast_dir, rss_bytes, episode, now=None):
     return {"status": "PROVEN", "proof": proof, "rss_sha256": digest(rss_bytes)}
 
 
-def reconcile(podcast_dir, rss_bytes, write, now=None):
+def append_spool_entry(spool, entry):
+    """M8 run spool: regular file only (O_NOFOLLOW; O_NONBLOCK so a FIFO fails instead of blocking)."""
+    fd = os.open(spool, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError('SPOOL_NOT_REGULAR_FILE')
+        os.write(fd, (json.dumps(entry, ensure_ascii=False) + '\n').encode('utf-8'))
+    finally:
+        os.close(fd)
+
+
+def emit_skip_alert(podcast_dir, skipped, total_count):
+    if not skipped:
+        return
+    labels = ", ".join(f"{row['episode']}({row['reason']})" for row in skipped[:10])
+    title = "韭菜之聲｜postclose RSS 對帳跳過部分集數"
+    body = f"本輪 sync-published-registry 跳過 {len(skipped)} 項、共 {total_count} 項：{labels}"
+    spool = os.environ.get("JCV_ROUND_ALERT_SPOOL")
+    if spool:
+        # M8: post-close-trigger.sh merges every step's summary into one alert per run.
+        try:
+            append_spool_entry(spool, {"path_label": "postclose sync-published-registry", "episode": "",
+                                       "skipped": len(skipped), "total": total_count,
+                                       "items": [f"{row['episode']}({str(row['reason'])[:60]})" for row in skipped[:10]],
+                                       "title": title, "body": body})
+        except OSError as exc:
+            print(f"PUBLISHED_REGISTRY_ALERT_WARN spool={type(exc).__name__}", file=sys.stderr)
+        return
+    node = shutil.which("node")
+    tool = Path(__file__).with_name("send-ops-alert.mjs")
+    if not node or not tool.is_file():
+        print("PUBLISHED_REGISTRY_ALERT_WARN sender_missing", file=sys.stderr)
+        return
+    try:
+        res = subprocess.run(
+            [node, str(tool), title, body],
+            cwd=str(Path(podcast_dir)),
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        if res.returncode != 0 or (res.stderr or "").strip():
+            print(f"PUBLISHED_REGISTRY_ALERT_WARN rc={res.returncode} {res.stderr.strip()}", file=sys.stderr)
+    except Exception as exc:
+        print(f"PUBLISHED_REGISTRY_ALERT_WARN error={type(exc).__name__}", file=sys.stderr)
+
+
+def reconcile(podcast_dir, rss_bytes, write, now=None, alert_fn=None):
     now = now or datetime.now(timezone.utc)
     registry_path = Path(podcast_dir) / "episode-registry.json"
     before = registry_path.read_bytes()
     registry = json.loads(before)
     items = rss_items(rss_bytes)
     marked = []
+    skipped = []
+    matched_count = 0
     for episode, entry in registry["episodes"].items():
         if entry["status"] != "in_production":
             continue
         prefix = f"EP.{entry['episode']}｜"
         matches = [item for item in items if (item.findtext("title") or "").strip().startswith(prefix)]
         if len(matches) > 1:
+            # 同集重複命中不在 A-P1-06 核可範圍：照原版整輪停。
             raise ValueError(f"{episode} RSS 有 {len(matches)} 個同前綴 item，不能對帳")
         if not matches:
             continue
-        published_at, proof = evidence_for(matches[0], episode)
-        check_dates(published_at, proof, entry, episode, now)
-        marked.append(proof)
+        matched_count += 1
+        try:
+            published_at, proof = evidence_for(matches[0], episode)
+            check_dates(published_at, proof, entry, episode, now)
+            marked.append(proof)
+        except ValueError as error:
+            skipped.append({"episode": episode, "reason": str(error)})
+    active_ep = registry.get("active_episode")
+    for row in skipped:
+        if active_ep and row["episode"] == active_ep:
+            raise ValueError(f"ACTIVE_EPISODE_RECONCILE_FAILED {active_ep}: {row['reason']}")
+    if not marked and skipped:
+        raise ValueError(skipped[0]["reason"])
     result = {
         "status": ("UPDATED" if write else "WOULD_UPDATE") if marked else "NOOP",
         "marked": marked,
+        "skipped": skipped,
+        "complete": len(skipped) == 0,
         "rss_sha256": digest(rss_bytes),
         "registry_sha256_before": digest(before),
     }
+    if skipped:
+        print(
+            f"PUBLISHED_REGISTRY_SYNC_SKIPPED skipped={len(skipped)} total={matched_count}",
+            file=sys.stderr,
+        )
+        # 只有真的寫入（--write）才通知；--check／預覽只回傳 skipped，不發通知。
+        if write:
+            notifier = alert_fn or emit_skip_alert
+            try:
+                notifier(podcast_dir, skipped, matched_count)
+            except Exception as exc:
+                print(f"PUBLISHED_REGISTRY_ALERT_WARN error={type(exc).__name__}", file=sys.stderr)
     if not write or not marked:
         return result
     if registry_path.read_bytes() != before:

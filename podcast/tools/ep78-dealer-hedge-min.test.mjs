@@ -51,11 +51,11 @@ test('指數雙源衝突 → DATA_CONFLICT_HARD，不放行', (t) => {
   assert.equal(r.audit.passed, false)
 })
 
-test('混入其他 actor 超限 → 照舊 DATA_CONFLICT', (t) => {
+test('混入其他 actor 超限 → 三欄都採 BFI 並警示（JP-37／#207 裁示，原本會擋）', (t) => {
   const r = run(t, buildPack(t, hedge((parts) => setBfiLeg(parts, 'investment_trust', 'buy', 20_000_000_000))))
-  assert.equal(r.status, 2, r.output)
-  assert.equal(r.audit.status, 'DATA_CONFLICT')
-  assert.deepEqual(r.audit.flow_estimate_warnings, [])
+  assert.equal(r.status, 0, r.output)
+  assert.equal(r.audit.status, 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING')
+  assert.deepEqual(r.audit.flow_estimate_warnings.map((w) => w.basis), Array(3).fill('twse_flow_bfi_adopted_unbracketed'))
 })
 
 test('T86 錯日（原件驗不齊）→ 照舊擋，不出避險警示', (t) => {

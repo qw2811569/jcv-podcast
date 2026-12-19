@@ -30,6 +30,7 @@ import {
   resolveMarkers,
 } from './lib/disclosure-ledger.mjs'
 import { sourceMemberships } from './lib/scorecard-sources.mjs'
+import { emitRoundSkipAlert } from './lib/input-tolerance.mjs'
 import { actualOfficialDividendDatasets } from './lib/weekly-scorecard-dividend.mjs'
 import {
   TPEX_EX_RIGHTS_DATASET,
@@ -761,10 +762,23 @@ const twseExRightsUrlUsed = twseExRightsUrl(officialScanStart, endDate)
 const tpexExRightsUrlUsed = tpexExRightsUrl(officialScanStart, endDate)
 const twseExRightsDoc = await fetchOfficial(twseExRightsUrlUsed)
 const tpexExRightsDoc = await fetchOfficial(tpexExRightsUrlUsed)
+const targetScorecardCodes = universe.map((row) => row.code)
+const skippedCapitalEvents = []
 const officialCapitalEvents = [
-  ...parseTwseExRights(twseExRightsDoc.json, { sourceUrl: twseExRightsUrlUsed }),
-  ...parseTpexExRights(tpexExRightsDoc.json, { sourceUrl: tpexExRightsUrlUsed }),
+  ...parseTwseExRights(twseExRightsDoc.json, { sourceUrl: twseExRightsUrlUsed, targetCodes: targetScorecardCodes, skipped: skippedCapitalEvents }),
+  ...parseTpexExRights(tpexExRightsDoc.json, { sourceUrl: tpexExRightsUrlUsed, targetCodes: targetScorecardCodes, skipped: skippedCapitalEvents }),
 ]
+if (skippedCapitalEvents.length > 0) {
+  console.warn(`SCORECARD_SKIPPED_NON_TARGET_CAPITAL_EVENTS skipped=${skippedCapitalEvents.length}`)
+  await emitRoundSkipAlert({
+    podcastDir,
+    pathLabel: 'postclose collect-weekly-scorecard',
+    episode: cli.episode,
+    skippedCount: skippedCapitalEvents.length,
+    totalCount: skippedCapitalEvents.length + officialCapitalEvents.length,
+    items: skippedCapitalEvents,
+  })
+}
 
 // 四份官方原件的**精確 bytes** 進 payload（gzip+base64，SHA-256 記的是原文）。
 // verifier 從這裡重新 parse 出自己的期望事件集合與配股率，不看 producer 的萃取結果——
@@ -1045,6 +1059,7 @@ const payload = {
     scanned_from: officialScanStart,
     scanned_to: endDate,
     official_row_count: officialCapitalEvents.length,
+    ...(skippedCapitalEvents.length ? { skipped_non_target_events: skippedCapitalEvents } : {}),
     universe_events: officialCapitalEvents
       .filter((event) => universe.some((row) => row.code === event.code))
       .filter((event) => event.event_date > officialScanStart && event.event_date <= endDate)
