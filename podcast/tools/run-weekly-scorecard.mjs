@@ -16,7 +16,7 @@ export const scorecardCodeFiles = [
   'run-weekly-scorecard.mjs', 'collect-weekly-scorecard.mjs', 'verify-weekly-scorecard.mjs', 'gen-weekly-scorecard.mjs', 'episode-types.json',
   'lib/workspace-roots.mjs', 'lib/episode-contract.mjs', 'lib/scorecard-render.mjs', 'lib/correction-display-decisions.mjs',
   'lib/episode-artifacts.mjs', 'lib/disclosure-ledger.mjs', 'lib/scorecard-sources.mjs', 'lib/card-font-paths.mjs',
-  'lib/weekly-scorecard-dividend.mjs', 'lib/official-capital-events.mjs',
+  'lib/weekly-scorecard-dividend.mjs', 'lib/official-capital-events.mjs', 'lib/input-tolerance.mjs',
 ]
 
 function regular(file) {

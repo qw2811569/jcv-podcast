@@ -39,6 +39,7 @@ const fixtureFiles = [
   'tools/lib/reveal-daily-contract.mjs',
   'tools/lib/market-fetch.mjs',
   'tools/lib/official-vm-transport.mjs',
+  'tools/lib/input-tolerance.mjs',
   'tools/collect-reveal-scan.mjs',
   'ep44/forecast-contracts.json',
   'ep44/published-calls.json',

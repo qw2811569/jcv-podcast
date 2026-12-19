@@ -1739,7 +1739,7 @@
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
-      "sha256": "768eade7c1e105e250fe3940abd214f1c1bd537c1cfa0cc39ccea330fb22f2ce"
+      "sha256": "188731808c95bb22983907f57d905c2857872ea291530f8dbb45318015b5f646"
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
