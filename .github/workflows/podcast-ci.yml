@@ -169,6 +169,8 @@ jobs:
           node --test podcast/tools/check-market-pack-twse-flow-estimate.test.mjs
           podcast/tools/jp104-postclose-twse-flow-warning.test.mjs
           podcast/tools/jp104-wednesday-projection-warning.test.mjs
+          podcast/tools/jp37-207-twse-bfi-adopted.test.mjs
+          podcast/tools/lib/editorial-intake.test.mjs
           podcast/tools/wednesday-market-projection.test.mjs
           podcast/tools/recording-market-pack.test.mjs
           podcast/tools/collect-editorial-intake.test.mjs

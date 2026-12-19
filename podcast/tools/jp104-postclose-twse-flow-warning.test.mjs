@@ -469,3 +469,38 @@ test('EP78 B2：audit 與 receipt 同步改 BFI +1、T86 +20（SHA 重綁、inta
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'ep76' })
   assert.throws(() => resolveEditorialIntake(root, contract), /金額與 pack 原列／BFI82U 原件／T86 witness 不符/)
 })
+
+test('JP-37／#207：投信＋避險混腿（12/16 型）不擋 postclose，逐筆進 required_rechecks、brief 警示與缺件', async (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', 14_096_973_319)
+  setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
+  setBfiLeg(parts, 'dealer_hedge', 'buy', 6_647_345_249)
+  setBfiLeg(parts, 'dealer_hedge', 'sell', 2_560_902_614)
+  const legs = ['investment_trust.buy', 'dealer_hedge.buy', 'dealer_hedge.sell']
+  const root = makePodcastDir(t, buildPack(t, parts, { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const delta = JSON.parse(fs.readFileSync(path.join(root, 'ep76', 'editorial-intake.postclose-delta.json'), 'utf8'))
+  for (const leg of legs) {
+    assert.ok(delta.required_rechecks.some((line) => line.includes(`2026-11-23 twse ${leg} 採 TWSE BFI82U`)), leg)
+  }
+  const result = checkEditorialIntake({ podcastDir: root, episodeArg: 'ep76', phase: 'postclose' })
+  assert.equal(result.status, 'PASS', result.errors.join('\n'))
+  const { lines, contract, intake } = guardrails(root)
+  assert.equal(lines.length, 3)
+  for (const line of lines) assert.doesNotMatch(line, /算術相容/)
+  const brief = makeBriefPayload(contract, 'research', [], {}, [], null, null, false, null, null, null, intake.flowEstimateWarnings)
+  assert.deepEqual(new Set(brief.market_check_warnings.map((item) => item.actor_leg)), new Set(legs))
+  const missing = brief.guardrails.source_policy.filter((line) => line.startsWith('缺件：TWSE 法人金額'))
+  assert.equal(missing.length, 1)
+  for (const leg of legs) assert.ok(missing[0].includes(`2026-11-23 ${leg}`), leg)
+})
+
+test('JP-37／#207：算術相容已證的單欄警示不列缺件（現行 JP-104 用語不變）', async (t) => {
+  const root = makePodcastDir(t, buildPack(t, loadParts(), { mode: 'recording-friday' }))
+  stubMops(t)
+  await runPostclose(root)
+  const { contract, intake } = guardrails(root)
+  const brief = makeBriefPayload(contract, 'research', [], {}, [], null, null, false, null, null, null, intake.flowEstimateWarnings)
+  assert.equal(brief.guardrails.source_policy.some((line) => line.startsWith('缺件：TWSE 法人金額')), false)
+})

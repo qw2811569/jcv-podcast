@@ -461,3 +461,20 @@ test('R059 新週三 late-start gap 只限候選原件，保留 excluded 事實�
   assert.equal(wed.lost_capability, 'preclose_to_postclose_delta')
   assert.match(lateStart({ episode: 'EP64' }).gap_labels.find(item => item.id === gap.id).statement, /口播必須/u)
 })
+
+test('late-start：TWSE 法人金額警示列進 gap_labels；沒有警示就不加', () => {
+  const id = 'twse_flow_second_source_unconfirmed'
+  assert.equal(lateStart().gap_labels.some((label) => label.id === id), false)
+  const intake = lateStart({
+    marketPackReceipt: {
+      ...receipt('.tmp/editorial/late-market.json'),
+      flow_estimate_warnings: [
+        { date: '2026-08-26', actor_leg: 'investment_trust.buy' },
+        { date: '2026-08-26', actor_leg: 'dealer_hedge.buy' },
+      ],
+    },
+  })
+  const label = intake.gap_labels.find((item) => item.id === id)
+  assert.match(label.statement, /2026-08-26 investment_trust\.buy、2026-08-26 dealer_hedge\.buy/)
+  assert.match(label.statement, /只採 BFI82U，不得稱法人數字雙源一致/)
+})

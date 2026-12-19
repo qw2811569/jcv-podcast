@@ -60,6 +60,7 @@ const requiredFast = [
   'node --test podcast/tools/check-market-pack-twse-flow-estimate.test.mjs',
   'podcast/tools/jp104-postclose-twse-flow-warning.test.mjs',
   'podcast/tools/jp104-wednesday-projection-warning.test.mjs',
+  'podcast/tools/jp37-207-twse-bfi-adopted.test.mjs',
   'node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs',
   'node --test podcast/tools/jp32-brief-source-policy-dedupe.test.mjs',
   'node --test --test-name-pattern="JP-32" podcast/tools/build-cowork-brief.test.mjs',

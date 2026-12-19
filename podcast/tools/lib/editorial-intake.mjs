@@ -601,6 +601,7 @@ export const LATE_START_GAP_LABEL_IDS = Object.freeze([
   'same_day_deck_timing_unknown',
   'air_date_market_session_intentionally_excluded',
   'layered_institutional_as_of',
+  'twse_flow_second_source_unconfirmed',
 ])
 
 // 前四個與資料內容無關，永遠成立；第五個只有在 market pack 真的分層 as-of 時才准出現。
@@ -715,7 +716,7 @@ function requireLateStartMarketPack(marketPack, airDate) {
   return { sessions, freshness }
 }
 
-function lateStartGapLabels({ airDate, freshness, episode, slotType }) {
+function lateStartGapLabels({ airDate, freshness, episode, slotType, flowEstimateWarnings = [] }) {
   const labels = [
     {
       id: 'preclose_window_missed',
@@ -744,6 +745,14 @@ function lateStartGapLabels({ airDate, freshness, episode, slotType }) {
     labels.push({
       id: 'layered_institutional_as_of',
       statement: `價格 as-of 是 ${freshness.price_as_of}，法人 as-of 只到 ${freshness.institutional_as_of}（${freshness.fallback_reason ?? '未載明原因'}）；法人累計只能算到 institutional_as_of。`,
+    })
+  }
+  // #207：TWSE 法人金額採 BFI82U、第二來源 T86 對不上時，缺口清單也要列，不能只留在 receipt 警示。
+  if (flowEstimateWarnings.length) {
+    labels.push({
+      id: 'twse_flow_second_source_unconfirmed',
+      statement: `TWSE 法人金額的第二來源（T86 股數×VWAP）與 BFI82U 相差超過容忍、差異原因未經證實：`
+        + `${flowEstimateWarnings.map((warning) => `${warning.date} ${warning.actor_leg}`).join('、')}；金額只採 BFI82U，不得稱法人數字雙源一致。`,
     })
   }
   return labels
@@ -803,7 +812,9 @@ export function buildLateStartIntake({
     preclose_window_close: precloseWindowClose(airDate),
     late_start_opens_at: opensAt,
     lost_capability: LATE_START_LOST_CAPABILITY,
-    gap_labels: lateStartGapLabels({ airDate, freshness, episode, slotType }),
+    gap_labels: lateStartGapLabels({
+      airDate, freshness, episode, slotType, flowEstimateWarnings: marketPackReceipt.flow_estimate_warnings,
+    }),
     data_cutoff: {
       market_as_of: dateLabel(marketPack.as_of),
       completed_sessions: sessions.map(dateLabel),

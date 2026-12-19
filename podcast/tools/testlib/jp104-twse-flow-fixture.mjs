@@ -55,6 +55,11 @@ export function loadParts() {
   }
 }
 
+/** 2026-12-16 EP82 停線那一列：大盤彙總，來源 SHA 見 fixtures/jp37-twse-20261216/SOURCE.md。 */
+export const loadParts20261216 = () => JSON.parse(fs.readFileSync(
+  path.join(FIXTURE_DIR, '..', 'jp37-twse-20261216', 'parts.json'), 'utf8',
+))
+
 const BFI_NAMES = {
   dealer_proprietary: '自營商(自行買賣)',
   dealer_hedge: '自營商(避險)',
@@ -171,27 +176,28 @@ const evidence = (t, date, market, role, endpoint, raw) => ({
  * witnessMode：'frozen'（真 collector 的 detail_shares_x_daily_security_vwap＋凍結輸入）或 'legacy'（無凍結輸入）
  */
 export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen', tpexWitnessMethod = 'detail_shares_x_daily_security_vwap', tpexVwapLegs = null, tpexZeroActor = null } = {}) {
+  const date = parts.twseRow.date
   const sources = []
   const rows = []
   const miSha = writeRaw(t, parts.mi)
   const t86Sha = writeRaw(t, parts.t86)
   sources.push(
-    { ...evidence(t, DATE, 'twse', 'index_primary', 'TWSE MI_INDEX 價格指數', parts.mi) },
-    { ...evidence(t, DATE, 'twse', 'index_cross', 'TWSE FMTQIK', parts.fmtqik) },
-    { ...evidence(t, DATE, 'twse', 'flow_primary', 'TWSE BFI82U', parts.bfi) },
+    { ...evidence(t, date, 'twse', 'index_primary', 'TWSE MI_INDEX 價格指數', parts.mi) },
+    { ...evidence(t, date, 'twse', 'index_cross', 'TWSE FMTQIK', parts.fmtqik) },
+    { ...evidence(t, date, 'twse', 'flow_primary', 'TWSE BFI82U', parts.bfi) },
   )
   const witness = witnessMode === 'frozen'
     ? {
-        date: DATE,
+        date,
         market: 'twse',
         method: parts.witness.method,
         input_raw_sha256: { quotes: miSha, institutional_detail: t86Sha },
         coverage: parts.witness.coverage,
         vwap_legs: parts.witness.vwap_legs,
       }
-    : { date: DATE, market: 'twse', method: 'legacy_normalized_fixture', vwap_legs: parts.witness.vwap_legs }
+    : { date, market: 'twse', method: 'legacy_normalized_fixture', vwap_legs: parts.witness.vwap_legs }
   sources.push({
-    ...evidence(t, DATE, 'twse', 'flow_cross', 'derived: TWSE T86 shares × MI_INDEX security VWAP', witness),
+    ...evidence(t, date, 'twse', 'flow_cross', 'derived: TWSE T86 shares × MI_INDEX security VWAP', witness),
     ...(witnessMode === 'frozen' ? { selector: { method: witness.method, input_raw_sha256: witness.input_raw_sha256 } } : {}),
   })
   rows.push(parts.twseRow)
@@ -204,14 +210,14 @@ export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen',
       tpexFlows.three_major_total[key] = MEMBERS.reduce((sum, actor) => sum + tpexFlows[actor][key], 0)
     }
   }
-  const tpexRow = syntheticRow(DATE, 'tpex', tpexFlows, 270.9)
+  const tpexRow = syntheticRow(date, 'tpex', tpexFlows, 270.9)
   rows.push(tpexRow)
   sources.push(
-    evidence(t, DATE, 'tpex', 'index_primary', 'TPEx highlight', { date: DATE, market: 'tpex', role: 'index_primary' }),
-    evidence(t, DATE, 'tpex', 'index_cross', 'TPEx tradingIndex', { date: DATE, market: 'tpex', role: 'index_cross', index_close: 270.9 }),
-    evidence(t, DATE, 'tpex', 'flow_primary', 'TPEx insti/summary', tpexSummaryRaw(DATE, tpexFlows)),
-    evidence(t, DATE, 'tpex', 'flow_cross', 'derived: TPEx insti/dailyTrade shares × dailyQuotes security VWAP', {
-      date: DATE,
+    evidence(t, date, 'tpex', 'index_primary', 'TPEx highlight', { date, market: 'tpex', role: 'index_primary' }),
+    evidence(t, date, 'tpex', 'index_cross', 'TPEx tradingIndex', { date, market: 'tpex', role: 'index_cross', index_close: 270.9 }),
+    evidence(t, date, 'tpex', 'flow_primary', 'TPEx insti/summary', tpexSummaryRaw(date, tpexFlows)),
+    evidence(t, date, 'tpex', 'flow_cross', 'derived: TPEx insti/dailyTrade shares × dailyQuotes security VWAP', {
+      date,
       market: 'tpex',
       method: tpexWitnessMethod,
       coverage: { matched_rows: 1, unmatched_rows: 0 },
@@ -219,7 +225,7 @@ export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen',
       input_raw_sha256: {},
     }),
   )
-  const sessions = [DATE]
+  const sessions = [date]
   if (mode === 'recording-friday') {
     sessions.push(FRIDAY)
     for (const [market, close] of [['twse', 37000], ['tpex', 272]]) {
@@ -252,12 +258,12 @@ export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen',
     extensions: {},
   }
   if (mode === 'recording') {
-    pack.extensions.recording_freshness = { price_as_of: DATE, institutional_as_of: DATE, is_fallback: false, fallback_reason: null }
+    pack.extensions.recording_freshness = { price_as_of: date, institutional_as_of: date, is_fallback: false, fallback_reason: null }
   }
   if (mode === 'recording-friday') {
     pack.extensions.recording_freshness = {
       price_as_of: FRIDAY,
-      institutional_as_of: DATE,
+      institutional_as_of: date,
       is_fallback: true,
       fallback_reason: `${FRIDAY} TWSE T86 尚未發布（JP-104 隔離 fixture）`,
     }

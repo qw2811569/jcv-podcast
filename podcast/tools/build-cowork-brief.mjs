@@ -2056,6 +2056,8 @@ export function makeBriefPayload(
     ...flowEstimateWarnings,
     ...(marketProjection?.status === 'READY' ? marketProjection.market_check?.flow_estimate_warnings ?? [] : []),
   ]
+  // #207：算術相容也沒證成的警示，另列一行缺件，讓寫稿端在缺件清單看得到。
+  const unconfirmedFlows = twseFlowWarnings.filter((warning) => ARITHMETIC_PROVEN.get(warning) !== true)
   const codeFirst = isCodeFirst(contract)
   const stagedPath = phase === 'research'
     ? `${episodeArg}/cowork/staged/research-pack.md`
@@ -2138,6 +2140,10 @@ export function makeBriefPayload(
           + `兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元。`
           + (ARITHMETIC_PROVEN.get(warning) === true ? '兩源算術相容，但差異原因未經證實；' : '金額採 BFI82U，未驗價格區間；差異原因未經證實；')
           + '稿與卡不得稱法人數字雙源一致，完整證據見已綁 check audit／市場投影。'),
+        ...(unconfirmedFlows.length ? [
+          `缺件：TWSE 法人金額沒有能互相印證的第二來源（T86 估算與 BFI82U 相差超過容忍，原因未查明）：`
+          + `${unconfirmedFlows.map((warning) => `${warning.date} ${warning.actor_leg}`).join('、')}；這幾筆只有 BFI82U 官方值可用，不得寫成兩源相符。`,
+        ] : []),
         ...(marketProjection?.status === 'READY' ? [
           'R059（2026-10-07 本人裁示）：EP62 起週三第一段大盤週報＋本週族群榜強制使用 wednesday_market_projection 選定的同集 air-date 投影與已綁 market／sector 原件，不依 thesis 是否改判，也不能只補廣度。自然口播「算到十月X日收盤」；法人若晚一天，在用到法人處說「法人截至哪天」。休市明說錄音日休市與最新完整交易日，不造當日 row。',
           'late-start intake_* 的 frozen 窗口與 gap 只限制候選來源及事前性，不限制第一段公開市場回顧；保留原件、captured_at、lost_capability，不得自稱盤前選中或產假 delta。當日來源未齊就是未就緒；已綁來源消失、損壞或漂移停下受控修訂與同版互審，不選回昨天或沿用舊 READY。',

@@ -307,7 +307,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "21f32c74ffde98625e7e33f9828cee41491b219235efb697bd62e9a48e2ec41b"
+      "sha256": "724df529c55cb282ed3df6405b491adaef0cc3e29036a11942d52ebf7f7fd7ad"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -395,7 +395,7 @@
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
-      "sha256": "97d7c6d042a0b052d773c71dc7f6acabc51edcc187d105176b6935aff8a9a861"
+      "sha256": "c60eb91f484a32e9ca306452edff11f6bdff778054209477ec59c0b9731f89bc"
     },
     {
       "path": "podcast/tools/check-ep-deliverables.mjs",
@@ -447,7 +447,7 @@
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
-      "sha256": "b3119598a5a37244b167c358aea57c1e6cdfe80f0b8743c220f14330d3adc770"
+      "sha256": "4ef4db0958015d2648f1af7c189fe1e17d0e7c53f79c1e75094948c68cbc4afd"
     },
     {
       "path": "podcast/tools/check-metaphor-writeback.mjs",
@@ -863,7 +863,7 @@
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",
-      "sha256": "42aa001f9a0748d939f48064dd65280c854fcb4d225551cf79949f6c8ada2c8e"
+      "sha256": "a639ae4b3078c7c256d0d478aed28ac4bc321aaf37d4ee6068b718a0bbe4dd9e"
     },
     {
       "path": "podcast/tools/lib/ep62-copy-cleanup.mjs",
