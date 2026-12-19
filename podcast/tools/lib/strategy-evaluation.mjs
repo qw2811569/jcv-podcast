@@ -819,6 +819,12 @@ function corporateActionEvent(stockId, date, values, sourceRequestSha256) {
   }
 }
 
+// TWT49U「詳細資料」格應是「代號,日期」兩段；不是兩段就沒辦法組出 detail request，回 null。
+export function twseDetailKey(cell) {
+  const parts = String(cell ?? '').replace(/[^\w,.-]/g, '').split(',')
+  return parts.length === 2 && parts[0] && parts[1] ? parts : null
+}
+
 export function parseCorporateActionRequests(records, baseline, endDate, { targetCodes = null, skipped = null } = {}) {
   const events = new Map()
   const detail = new Map()
@@ -835,19 +841,9 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
   for (const record of records.filter((row) => row.request.dataset === 'TWSE_TWT49U_DETAIL')) {
     const fields = record.pinned.value?.fields ?? []
     const row = record.pinned.value?.data?.[0]
-    const reqStockId = String(record.request.stock_id ?? '').trim()
-    if (!row) {
-      if (targetSet && STOCK_ID.test(reqStockId) && !targetSet.has(reqStockId)) {
-        skipped?.push({
-          source: 'TWSE_TWT49U_DETAIL',
-          stock_id: reqStockId,
-          event_date: record.request.event_date ?? null,
-          reason: 'NON_TARGET_DETAIL_EMPTY',
-        })
-        continue
-      }
-      fail(`TWSE_TWT49U_DETAIL ${record.request.stock_id} 無資料`)
-    }
+    // 官方 detail 回空照原版停（CORPORATE_ACTION_UNVERIFIED）。放寬它會讓舊版已封存的
+    // INCOMPLETE 結果重播時對不上，所以 A-P1-05 只留「原始 key 就壞掉」這一種跳過。
+    if (!row) fail(`TWSE_TWT49U_DETAIL ${record.request.stock_id} 無資料`)
     const map = Object.fromEntries(fields.map((field, index) => [field, row[index]]))
     const first = (value) => {
       const matched = String(value ?? '').replaceAll(',', '').match(/-?\d+(?:\.\d+)?/)
@@ -872,6 +868,7 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
       const codeIndex = fieldIndex(fields, ['股票代號'], 'TWSE_TWT49U')
       const valueIndex = fieldIndex(fields, ['權值+息值'], 'TWSE_TWT49U')
       const kindIndex = fieldIndex(fields, ['權/息'], 'TWSE_TWT49U')
+      const detailIndex = fields.findIndex((field) => String(field).replace(/[\s　]/g, '') === '詳細資料')
       for (const row of record.pinned.value?.data ?? []) {
         const stockId = String(row[codeIndex] ?? '').trim()
         const date = rocDate(row[dateIndex])
@@ -880,12 +877,14 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
           ? detail.get(`${stockId}:${date}`)
           : corporateActionEvent(stockId, date, { cash_dividend: marketNumber(row[valueIndex]) ?? 0 }, record.request_sha256)
         if (kind.includes('權') && !event) {
-          if (targetSet && STOCK_ID.test(stockId) && !targetSet.has(stockId)) {
+          // 收集端只會因為原始 key 壞掉而沒送 request；key 合法卻沒有 detail 收據，是收據缺漏，照原版停。
+          const brokenKey = detailIndex >= 0 && twseDetailKey(row[detailIndex]) === null
+          if (brokenKey && targetSet && STOCK_ID.test(stockId) && !targetSet.has(stockId)) {
             skipped?.push({
               source: 'TWSE_TWT49U',
               stock_id: stockId,
               event_date: date ?? null,
-              reason: 'NON_TARGET_DETAIL_MISSING',
+              reason: 'INVALID_NON_TARGET_DETAIL_KEY',
             })
             continue
           }

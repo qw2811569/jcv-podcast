@@ -105,6 +105,19 @@ class Path3ToleranceTest(unittest.TestCase):
                     with self.assertRaises(json.JSONDecodeError):
                         disc.discover('ep67', root / 'out', root / 'state', drive)
 
+    def test_c_p3_04_ambiguous_round_keeps_the_original_stop(self):
+        drive = FakeDrive()
+        drive.add_revision(0, complete=True)
+        drive.add('rev-1a', 'r1', 'ep-folder', FOLDER)
+        drive.add('rev-1b', 'r1', 'ep-folder', FOLDER)
+        drive.add_revision(2, complete=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.corrupt_local_receipt(root, 0)
+            with self.assertRaises(json.JSONDecodeError):
+                disc.discover('ep67', root / 'out', root / 'state', drive)
+            self.assertFalse((root / 'state' / 'ep67.json').exists())
+
     def test_b_p3_08_09_old_round_listing_identity_and_path_errors_still_stop(self):
         # RULING-4: an older round hitting any of these must stop; a newer round is never picked instead.
         codes = ['LIST_DUPLICATE_ID', 'INVALID_OR_REPEATED_PAGE_TOKEN', 'LIST_PAGE_LIMIT_REACHED',
@@ -346,6 +359,31 @@ class OneAlertPerDriveTickTest(unittest.TestCase):
             self.assertEqual(len(sent), 1)
             self.assertNotEqual(Path(spools[0]).name, 'round-alerts.jsonl')
             self.assertFalse(Path(spools[0]).exists())
+
+    def test_spool_creation_failure_does_not_stop_receiving(self):
+        import contextlib, io
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(err), \
+                mock.patch.object(tick.tempfile, 'mkstemp', side_effect=PermissionError(13, 'denied')):
+            result, sent, spools = self.run_tick(Path(tmp), {'discover'})
+        self.assertEqual(result['status'], 'DELIVERED')
+        self.assertEqual(len(spools), 1)  # children still only record into a spool path
+        self.assertEqual(len(sent), 1)
+        self.assertIn('spool_create error=PermissionError', err.getvalue())
+
+    def test_unflushed_spool_is_moved_to_pending_not_deleted(self):
+        import contextlib, io
+        timeout = tick.subprocess.TimeoutExpired('node', 60)
+        for failure in (timeout, FileNotFoundError()):
+            with self.subTest(failure=type(failure).__name__), tempfile.TemporaryDirectory() as tmp, \
+                    contextlib.redirect_stderr(io.StringIO()), \
+                    mock.patch.object(tick.subprocess, 'run', side_effect=failure):
+                root = Path(tmp)
+                spool, pending = root / 'round-alerts-x.jsonl', root / tick.ROUND_ALERT_PENDING
+                spool.write_text('{"body":"new"}\n'); pending.write_text('{"body":"old"}\n')
+                tick.flush_round_alerts({'node_binary': 'node', 'podcast_dir': tmp}, spool)
+                self.assertEqual(pending.read_text(), '{"body":"old"}\n{"body":"new"}\n')
+                self.assertFalse(spool.exists())
 
     def test_delivery_child_alert_diagnostics_are_relayed(self):
         import io, contextlib

@@ -123,7 +123,34 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     const legacyNotionPath = safe(path.join(candidateRoot, episode, 'notion-delivery-state.json'))
     if (prior?.notion || fs.existsSync(legacyNotionPath)) fail('LEGACY_NOTION_STATE_PRESENT')
     await check(true)
-    if (prior?.status === 'DELIVERED' && !upgrading) return prior
+    // 已交付、但「稿件解不出來」的摘要當時沒記成（例如 spool 寫不進去）：留在這個檔，下一輪再試。
+    // 不寫進 delivery-state.json，因為錄音綁定會核它的 SHA。
+    const unsentAlertPath = safe(path.join(target, 'skip-alert-unsent.json'))
+    const alertUndecodable = async (files) => {
+      const sent = await emitRoundSkipAlert({
+        podcastDir: root,
+        pathLabel: 'drive-receive candidate-delivery',
+        episode: `${episode} r${revision}`, // 帶修訂輪：不同輪的同名壞稿不是同一件事，不能互相去重
+        skippedCount: files.length,
+        totalCount: 2, // 診斷要讀的兩份稿件：broadcast-script.md、title-and-description.md
+        items: files.map((name) => ({ item: name, reason: 'INVALID_UTF8' })),
+        ...(notify ? { notify } : {}),
+      })
+      try {
+        if (sent.ok) fs.rmSync(unsentAlertPath, { force: true })
+        else fs.writeFileSync(unsentAlertPath, `${JSON.stringify(files)}\n`, { mode: 0o600 })
+      } catch (error) {
+        console.error(JSON.stringify({ status: 'OPS_ALERT_RETRY_RECORD_ERROR', error: error?.code ?? 'WRITE_ERROR' }))
+      }
+    }
+    if (prior?.status === 'DELIVERED' && !upgrading) {
+      if (fs.existsSync(unsentAlertPath)) {
+        let files = names.slice(0, 2)
+        try { files = JSON.parse(bytes(unsentAlertPath)).filter((name) => names.includes(name)) } catch { /* 紀錄壞掉就兩份都列 */ }
+        if (files.length) await alertUndecodable(files)
+      }
+      return prior
+    }
     let state = prior ?? { status: 'PENDING', episode, revision, signature }
     const persist = async next => { await check(true); durable(statePath, next); state = next; await save(next) }
     const sourceVersion = { episode, revision, script_sha256: sources[names[0]].sha256, title_sha256: sources[names[1]].sha256 }
@@ -132,11 +159,15 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     const undecodable = []
     const decode = (name) => {
       try { return new TextDecoder('utf-8', { fatal: true }).decode(originals.get(name)) }
-      catch (error) { undecodable.push(name); throw error }
+      catch (error) { undecodable.push(name); return error }
     }
     try {
-      const script = decode(names[0])
-      const titleText = decode(names[1])
+      // 兩份各自解碼，都壞就兩份都報，不要停在第一份。
+      const [script, titleText] = [decode(names[0]), decode(names[1])]
+      if (undecodable.length) {
+        const first = script instanceof Error ? script : titleText
+        throw Object.assign(first, { message: `${undecodable.join('、')}：${first.message}` })
+      }
       diagnostics = await diagnose({ receipt, script, titleText, podcastDir: root })
     } catch (error) {
       diagnostics = { source_version: sourceVersion, notion_version: { status: 'UNKNOWN', native_verified: false }, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
@@ -149,15 +180,7 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     const warnings = [...(receipt.warnings ?? [])]
     if (undecodable.length > 0) {
       warnings.push('CANDIDATE_DIAGNOSTICS_ERROR')
-      await emitRoundSkipAlert({
-        podcastDir: root,
-        pathLabel: 'drive-receive candidate-delivery',
-        episode,
-        skippedCount: undecodable.length,
-        totalCount: 2, // 診斷要讀的兩份稿件：broadcast-script.md、title-and-description.md
-        items: undecodable.map((name) => ({ item: name, reason: 'INVALID_UTF8' })),
-        ...(notify ? { notify } : {}),
-      })
+      await alertUndecodable(undecodable)
     }
     if (!originals.has(names[2])) warnings.push('MISSING_CANDIDATE_REVIEW')
     await check(true)

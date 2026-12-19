@@ -173,6 +173,14 @@ export function kindFlags(kind) {
   return { hasStock, hasCash }
 }
 
+// A-P1-04 只准跳過零星壞列。單一來源的個股列全部被跳過，是那份來源壞了，不是沒有事件；
+// 逐來源判斷，另一市的有效列不能把它蓋掉。原本就沒有個股列的合法空表不受影響。
+function assertNotAllSkipped(label, events, skippedCount) {
+  if (skippedCount > 0 && events.length === 0) {
+    throw new Error(`${label} 全部 ${skippedCount} 列個股資料都無法解析，不能當成沒有事件`)
+  }
+}
+
 export function parseTwseExRights(body, { sourceUrl = null, targetCodes = null, skipped = null } = {}) {
   const fields = body?.fields
   const data = body?.data
@@ -183,7 +191,8 @@ export function parseTwseExRights(body, { sourceUrl = null, targetCodes = null, 
   }
   const at = Object.fromEntries(fields.map((field, index) => [field, index]))
   const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
-  return data.flatMap((row) => {
+  let skippedHere = 0
+  const events = data.flatMap((row) => {
     const code = String(row[at['股票代號']] ?? '').trim()
     if (!/^\d{4}$/u.test(code)) return []
     const canSkipNonTarget = targetSet !== null && !targetSet.has(code)
@@ -212,6 +221,7 @@ export function parseTwseExRights(body, { sourceUrl = null, targetCodes = null, 
       }]
     } catch (error) {
       if (!canSkipNonTarget) throw error
+      skippedHere += 1
       skipped?.push({
         source: 'twse_twt49u',
         stock_id: code,
@@ -221,6 +231,8 @@ export function parseTwseExRights(body, { sourceUrl = null, targetCodes = null, 
       return []
     }
   })
+  assertNotAllSkipped('TWSE TWT49U', events, skippedHere)
+  return events
 }
 
 export function parseTpexExRights(body, { sourceUrl = null, targetCodes = null, skipped = null } = {}) {
@@ -232,7 +244,8 @@ export function parseTpexExRights(body, { sourceUrl = null, targetCodes = null, 
   const at = Object.fromEntries(table.fields.map((field, index) => [field, index]))
   const pick = (row, field) => (at[field] === undefined ? null : row[at[field]])
   const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
-  return table.data.flatMap((row) => {
+  let skippedHere = 0
+  const events = table.data.flatMap((row) => {
     const code = String(row[at['代號']] ?? '').trim()
     if (!/^\d{4}$/u.test(code)) return []
     const canSkipNonTarget = targetSet !== null && !targetSet.has(code)
@@ -259,6 +272,7 @@ export function parseTpexExRights(body, { sourceUrl = null, targetCodes = null, 
       }]
     } catch (error) {
       if (!canSkipNonTarget) throw error
+      skippedHere += 1
       skipped?.push({
         source: 'tpex_exdailyq',
         stock_id: code,
@@ -268,6 +282,8 @@ export function parseTpexExRights(body, { sourceUrl = null, targetCodes = null, 
       return []
     }
   })
+  assertNotAllSkipped('TPEx exDailyQ', events, skippedHere)
+  return events
 }
 
 const POLICY_CASH_FIELDS = [

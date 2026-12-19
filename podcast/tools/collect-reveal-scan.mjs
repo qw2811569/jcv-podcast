@@ -806,33 +806,32 @@ export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null, s
     }
     const code = String(row?.SecuritiesCompanyCode ?? '').trim()
     if (!code) fail(`TPEx tpex_spendi_history[${index}] SecuritiesCompanyCode 空白`)
-    // B-P1-21：日期照原版逐格判讀（`未定`／`--` 不先轉成空值）；本集標的的壞日期照舊停，
-    // 只有代號可辨識且確定不在本集名單的列（A-P1-02）才跳過。
+    // B-P1-21：日期照原版逐格判讀（`未定`／`--` 不先轉成空值）；本集標的的壞日期照舊停。
+    // A-P1-02 只核可「非本集列的復牌日異常」；停牌日壞掉、兩格全空，不論哪一檔都照原版停。
     const isTarget = codeSet.has(code)
-    let suspended = null
+    const suspended = rocToIso(row.DateOfSuspendedTrading)
+    if (row.DateOfSuspendedTrading && !suspended) fail(`TPEx tpex_spendi_history ${code} 停牌日無法解析`)
+    if (suspended) parseIsoDate(suspended, `TPEx tpex_spendi_history ${code} 停牌日`)
     let resumed = null
     try {
-      suspended = rocToIso(row.DateOfSuspendedTrading)
       resumed = rocToIso(row.DateOfResumedTrading)
-      if (row.DateOfSuspendedTrading && !suspended) fail(`TPEx tpex_spendi_history ${code} 停牌日無法解析`)
-      if (suspended) parseIsoDate(suspended, `TPEx tpex_spendi_history ${code} 停牌日`)
       if (row.DateOfResumedTrading && !resumed) fail(`TPEx tpex_spendi_history ${code} 復牌日無法解析`)
       if (resumed) parseIsoDate(resumed, `TPEx tpex_spendi_history ${code} 復牌日`)
-      if (!suspended && !resumed) fail(`TPEx tpex_spendi_history ${code} 停／復牌日全空`)
     } catch (error) {
       if (!isTarget && TWSE_SECURITY_ID.test(code) && Array.isArray(skipped)) {
-        skipped.push({ source: 'TPEx tpex_spendi_history', stock_id: code, reason: 'INVALID_TPEX_SUSPENSION_DATES' })
+        skipped.push({ source: 'TPEx tpex_spendi_history', stock_id: code, reason: 'INVALID_TPEX_RESUMPTION_DATE' })
         skippedHere += 1
         return false
       }
       throw error
     }
+    if (!suspended && !resumed) fail(`TPEx tpex_spendi_history ${code} 停／復牌日全空`)
     return isTarget && [suspended, resumed].some((date) => (
       date && date > priceWindow.start && date <= priceWindow.end
     ))
   })
   // 整份來源每一列都壞：不是「零件停復牌」，照原版停。
-  if (skippedHere === json.length) fail(`TPEx tpex_spendi_history 全部 ${json.length} 列日期都無法解析，不能當成沒有停復牌`)
+  if (skippedHere === json.length) fail(`TPEx tpex_spendi_history 全部 ${json.length} 列復牌日都無法解析，不能當成沒有停復牌`)
   return rows
 }
 

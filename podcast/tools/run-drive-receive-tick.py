@@ -134,12 +134,11 @@ def relay_alert_diagnostics(raw):
 
 def flush_round_alerts(contract, spool):
     """Send this tick's spooled skip summaries as one alert; never raises, never prints to stdout."""
+    pending = spool.parent/ROUND_ALERT_PENDING
     try:
-        pending = spool.parent/ROUND_ALERT_PENDING
         if (not spool.exists() or spool.stat().st_size == 0) and not (pending.is_file() and pending.stat().st_size):
             spool.unlink(missing_ok=True); return
         env = {k: v for k, v in os.environ.items() if k != ROUND_ALERT_SPOOL_ENV}
-        pending = spool.parent/ROUND_ALERT_PENDING
         res = subprocess.run([contract['node_binary'], str(ROOT/'podcast/tools/flush-round-alerts.mjs'),
                               '--spool', str(spool), '--pending', str(pending),
                               '--label', 'drive-receive', '--podcast-dir', str(contract['podcast_dir'])],
@@ -149,9 +148,23 @@ def flush_round_alerts(contract, spool):
             print('DRIVE_RECEIVE_ALERT_WARN rc=' + str(res.returncode) + ' ' + (res.stderr or '').strip()[:300], file=sys.stderr)
     except Exception as error:
         print('DRIVE_RECEIVE_ALERT_WARN error=' + type(error).__name__, file=sys.stderr)
-    finally:
-        try: spool.unlink(missing_ok=True)
-        except OSError: pass
+    finally: keep_unsent(spool, pending)
+
+
+def keep_unsent(spool, pending):
+    """The flush child removes the spool once its content is safe in pending. Anything still here
+    (child missing, killed or timed out) moves to pending for the next tick instead of being dropped."""
+    try:
+        if not spool.exists(): return
+        raw = spool.read_bytes()
+        if raw:
+            fd = os.open(pending, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+            with os.fdopen(fd, 'ab') as stream:
+                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode): raise OSError('PENDING_NOT_REGULAR_FILE')
+                stream.write(raw if raw.endswith(b'\n') else raw + b'\n')
+        spool.unlink()
+    except OSError as error:
+        print('DRIVE_RECEIVE_ALERT_WARN kept_spool error=' + type(error).__name__, file=sys.stderr)
 
 
 def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, trace=None, flush_alerts=None):
@@ -171,9 +184,15 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
         # M8 (JP-37): discovery and every delivery child only spool their skip summaries;
         # this tick sends at most one combined alert when it ends.
         # A fresh regular file owned by this tick (mkstemp: O_EXCL, never a FIFO or someone else's file).
-        spool_fd, spool_name = tempfile.mkstemp(prefix='round-alerts-', suffix='.jsonl', dir=lock_path.parent)
-        os.close(spool_fd)
-        spool = Path(spool_name)
+        # Alerting never stops receiving: if it cannot be created, the children still get a spool path
+        # (so they only record, never send on their own) and report their own write failure.
+        try:
+            spool_fd, spool_name = tempfile.mkstemp(prefix='round-alerts-', suffix='.jsonl', dir=lock_path.parent)
+            os.close(spool_fd)
+            spool = Path(spool_name)
+        except OSError as error:
+            print('DRIVE_RECEIVE_ALERT_WARN spool_create error=' + type(error).__name__, file=sys.stderr)
+            spool = lock_path.parent/('round-alerts-' + str(os.getpid()) + '.jsonl')
         previous_spool_env = os.environ.get(ROUND_ALERT_SPOOL_ENV)
         os.environ[ROUND_ALERT_SPOOL_ENV] = str(spool)
         try:

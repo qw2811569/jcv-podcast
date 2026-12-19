@@ -336,8 +336,10 @@ def _discover(episode, output_root, state_root, drive, notify=None):
             if record['warnings']: result['warnings'].append('r'+str(revision)+': '+ '; '.join(record['warnings']))
         complete = [r for r in result['revisions'] if r['complete']]
         if failed_revisions:
-            if not complete:
-                raise failed_revisions[-1][1]
+            # Only an actually selectable, strictly newer complete round may pass over the damage:
+            # with any ambiguous round nothing is selected, so stop on the receipt error as before.
+            if ambiguous or not complete:
+                raise failed_revisions[0][1]
             latest_complete_rev = max(r['revision'] for r in complete)
             for failed_rev, failed_err in failed_revisions:
                 if failed_rev >= latest_complete_rev:

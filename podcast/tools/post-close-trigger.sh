@@ -71,7 +71,9 @@ fi
 # M8（JP-37）：同一次盤後執行最多發一則「跳過異常項目」通知。各步驟（對帳單、開獎行情、
 # 策略評估、RSS 對帳）只把摘要記進本輪 spool，整輪結束時合併送出一則；沒有跳過就不發。
 # spool 由 mktemp 新建（一般檔、本輪獨占）；上次沒送成的內容留在 pending，下一輪一起送。
-# flush 自己最多跑 45 秒，不會拖住排程結束；原 exit code 保留。
+# flush 先把內容存進 pending 再送；它自己 45 秒收工，卡在同步 I/O（鎖檔、log）時由外層 60 秒 SIGALRM 結束，
+# 不會拖住排程。flush 沒跑完而留下的 spool 併進 pending，不刪掉。原 exit code 保留。
+ROUND_ALERT_FLUSH_SECONDS=60
 JCV_ROUND_ALERT_SPOOL="$(mktemp "$LOG_DIR/round-alerts-$RUN_ID.XXXXXX")" || JCV_ROUND_ALERT_SPOOL="$LOG_DIR/round-alerts-$RUN_ID.jsonl"
 ROUND_ALERT_PENDING="$LOG_DIR/round-alerts-pending.jsonl"
 export JCV_ROUND_ALERT_SPOOL
@@ -79,10 +81,20 @@ flush_round_alerts() {
   local rc=$?
   local spool="$JCV_ROUND_ALERT_SPOOL"
   if [ -n "$spool" ] && { [ -s "$spool" ] || [ -s "$ROUND_ALERT_PENDING" ]; }; then
-    "$NODE_BIN" "$PODCAST_DIR/tools/flush-round-alerts.mjs" --spool "$spool" --pending "$ROUND_ALERT_PENDING" \
+    /usr/bin/perl -e 'alarm shift @ARGV; exec @ARGV or exit 127' "$ROUND_ALERT_FLUSH_SECONDS" \
+      "$NODE_BIN" "$PODCAST_DIR/tools/flush-round-alerts.mjs" --spool "$spool" --pending "$ROUND_ALERT_PENDING" \
       --label postclose --podcast-dir "$PODCAST_DIR" >> "$LOG" 2>&1 || true
   fi
-  [ -n "$spool" ] && rm -f "$spool"
+  if [ -n "$spool" ] && [ -f "$spool" ] && [ -s "$spool" ]; then
+    if [ ! -L "$ROUND_ALERT_PENDING" ] && { [ ! -e "$ROUND_ALERT_PENDING" ] || [ -f "$ROUND_ALERT_PENDING" ]; } \
+      && (umask 077; cat "$spool" >> "$ROUND_ALERT_PENDING") 2>> "$LOG"; then
+      rm -f "$spool"
+    else
+      echo "ROUND_ALERT_SPOOL_KEPT $spool" >> "$LOG"
+    fi
+  elif [ -n "$spool" ]; then
+    rm -f "$spool"
+  fi
   return "$rc"
 }
 trap flush_round_alerts EXIT

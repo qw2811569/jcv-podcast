@@ -587,7 +587,7 @@
     },
     {
       "path": "podcast/tools/collect-reveal-scan.mjs",
-      "sha256": "f1b8df6c5e3c25712079971f16605150c0daf93f0f4b59cc83f88338bdeca365"
+      "sha256": "26c09adcfe1dbddb886bb0b7da61e9a342273129d6404628ed0ce2606f872c3e"
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
@@ -631,7 +631,7 @@
     },
     {
       "path": "podcast/tools/discover-drive-deliveries.py",
-      "sha256": "e1ab9ae48da944f4d0f8f32091a6f8034c3e77bdea34b1ab3b378531e5e06943"
+      "sha256": "30a30e698bcd15617346404ed5915b30f52bf0f34fccb8c33c481ff9b01ee50b"
     },
     {
       "path": "podcast/tools/ensure-production-episode.mjs",
@@ -667,7 +667,7 @@
     },
     {
       "path": "podcast/tools/flush-round-alerts.mjs",
-      "sha256": "feb53d0edd20725683684c2c8ac8a694950bde54a4dba1af4ac8e53a0058e05f"
+      "sha256": "980fbab5272d59e1a2524ce7862e59a4f68b873c2ca2d6c90216c9c2883e8683"
     },
     {
       "path": "podcast/tools/freeze-ep62-reselection.mjs",
@@ -831,7 +831,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-candidate-delivery.mjs",
-      "sha256": "e25fbe4f35a1358ae8acdd122a084f1e0028a293cc30d4fd127270842d1d2230"
+      "sha256": "a05d7de38d122d72b001cb0f23fea549882a543e3e76cee5cf191d9498032713"
     },
     {
       "path": "podcast/tools/lib/drive-candidate-diagnostics.mjs",
@@ -999,7 +999,7 @@
     },
     {
       "path": "podcast/tools/lib/input-tolerance.mjs",
-      "sha256": "a19c00e7c07451a7b0a13602e8365cd59c6d4d2aa1a4d2cfd1b6cf5d453964ba"
+      "sha256": "7e71e1f076956a55c634316ced96a763b6da62f062042197849791bb8c50d91c"
     },
     {
       "path": "podcast/tools/lib/instagram-publication.mjs",
@@ -1039,7 +1039,7 @@
     },
     {
       "path": "podcast/tools/lib/official-capital-events.mjs",
-      "sha256": "91539452b3d82ca808a613ebdf684bc5e052c86041f2dcf7798060a468a14433"
+      "sha256": "bb70f75883bff1ec0a66fe9126a3e10018940ba8ea78c8dbd6aa7e13b90ebdc7"
     },
     {
       "path": "podcast/tools/lib/official-vm-transport.mjs",
@@ -1371,11 +1371,11 @@
     },
     {
       "path": "podcast/tools/lib/strategy-evaluation-loop.mjs",
-      "sha256": "72452d3db45ddfeee1d37d99675810a3fff145bd92648d4f8025062453e4b2e2"
+      "sha256": "e5b6c2c7c68fec6a5f4cdd814ad925e5d5d12c800de602029747d9f35d0e1a2c"
     },
     {
       "path": "podcast/tools/lib/strategy-evaluation.mjs",
-      "sha256": "b849c8a8f3c6d091b426343158d28704a2d7354d91a56f87c2d8c56d2700203a"
+      "sha256": "7939a2f558bc0ba5a772b1250a3e9e40680c1e24d7fc20dd434b2e7f744a0d3c"
     },
     {
       "path": "podcast/tools/lib/strategy-governance.mjs",
@@ -1511,7 +1511,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "51b7f4e6541d6f08e0a2bbb5a40c62e02927b6f8ac15f854b56caa24d57f1913"
+      "sha256": "c65f3eb5f3112ada12bbf61feb74f61591fed1bd4fef264403b3b969d1ea060c"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1671,7 +1671,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "ca167e6ea26c9340be98b0109ad69504c221a7aeab405ea6c15163081111cbe5"
+      "sha256": "67105e95d07ca44bf03d3bad7d302b232443d98b9e8dc81b9aab9bd5130efa1a"
     },
     {
       "path": "podcast/tools/run-negative-fixtures.mjs",

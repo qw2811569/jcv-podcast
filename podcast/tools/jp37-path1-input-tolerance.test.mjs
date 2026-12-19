@@ -70,8 +70,8 @@ test('A-P1-02／B-P1-21：tpexSuspensionRows 非本集壞日跳過；本集停�
       // 本集正常停牌、復牌日空白 -> 照原版視為有效且不在窗內
       { SecuritiesCompanyCode: '2330', DateOfSuspendedTrading: '1140102', DateOfResumedTrading: '' },
       // 非本集壞日期 -> 跳過並記錄
-      { SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '--', DateOfResumedTrading: 'N/A' },
-      { SecuritiesCompanyCode: '9998', DateOfSuspendedTrading: 'garbage', DateOfResumedTrading: '未定' },
+      { SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1140102', DateOfResumedTrading: 'N/A' },
+      { SecuritiesCompanyCode: '9998', DateOfSuspendedTrading: '', DateOfResumedTrading: '未定' },
     ],
     TARGET_CODES,
     WINDOW,
@@ -79,6 +79,16 @@ test('A-P1-02／B-P1-21：tpexSuspensionRows 非本集壞日跳過；本集停�
   )
   assert.deepEqual(rows, [])
   assert.deepEqual(skipped.map((x) => x.stock_id), ['9999', '9998'])
+
+  // 只核可復牌日：非本集列的停牌日壞掉、或兩格全空，混在有效列裡也照原版停。
+  for (const [row, pattern] of [
+    [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '--', DateOfResumedTrading: '1150818' }, /9999 停牌日無法解析/],
+    [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '', DateOfResumedTrading: '' }, /9999 停／復牌日全空/],
+  ]) {
+    assert.throws(() => tpexSuspensionRows([
+      { SecuritiesCompanyCode: '2330', DateOfSuspendedTrading: '1140102', DateOfResumedTrading: '' }, row,
+    ], TARGET_CODES, WINDOW, { skipped: [] }), pattern)
+  }
 
   // B-P1-21：本集標的窗前停牌、復牌日為 未定 或 -- 時，舊版報日期解析錯誤，現在也要停。
   for (const resumed of ['未定', '--', '---', 'N/A']) {
@@ -186,10 +196,10 @@ test('A-P1-03：twseEventRows 傳入 skipped 時跳過非本集壞日期列；�
 test('A-P1-02／03：整份來源每一列都壞（全是非本集）時照原版停，不當成零件事件', () => {
   assert.throws(
     () => tpexSuspensionRows(
-      [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '--', DateOfResumedTrading: '未定' }],
+      [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1140102', DateOfResumedTrading: '未定' }],
       TARGET_CODES, WINDOW, { skipped: [] },
     ),
-    /全部 1 列日期都無法解析/,
+    /全部 1 列復牌日都無法解析/,
   )
   const response = {
     stat: 'OK', title: '股票減資恢復買賣參考價格', strDate: '20250821', endDate: '20260821',
@@ -275,6 +285,18 @@ test('A-P1-04：official-capital-events 與 weekly-scorecard-dividend 跳過非�
   )
 })
 
+test('A-P1-04：單一來源的個股列全壞就停，不能被另一市的有效列蓋掉；合法空表照舊', () => {
+  const twse = (data) => ({ fields: ['資料日期', '股票代號', '股票名稱', '除權息前收盤價', '除權息參考價', '權值+息值', '權/息'], data })
+  const tpex = (data) => ({ tables: [{ fields: ['除權息日期', '代號', '名稱', '權/息', '除權息前收盤價', '除權息參考價', '權值+息值', '現金股利', '每仟股無償配股', '現金增資股數'], data }] })
+  const options = { targetCodes: TARGET_CODES, skipped: [] }
+  assert.throws(() => parseTwseExRights(twse([['115年08月18日', '9999', '無關股', '--', '50', '1', '息']]), options), /TWSE TWT49U 全部 1 列/)
+  assert.throws(() => parseTpexExRights(tpex([['115/08/18', '8888', '無關股', '息', '--', '10', '1', '1', '0', '0']]), options), /TPEx exDailyQ 全部 1 列/)
+  // verifier 重播不帶 skipped，也要停。
+  assert.throws(() => parseTwseExRights(twse([['bad', '9999', '無關股', '1', '50', '1', '息']]), { targetCodes: TARGET_CODES }), /全部 1 列/)
+  assert.deepEqual(parseTwseExRights(twse([]), options), [])
+  assert.deepEqual(parseTpexExRights(tpex([]), options), [])
+})
+
 test('A-P1-05：strategy-evaluation 僅保留／驗證 union 名單除權細節，非名單壞 detail 跳過；名單內或無代號仍停', () => {
   const skippedDetails = []
   const payload = {
@@ -294,9 +316,8 @@ test('A-P1-05：strategy-evaluation 僅保留／驗證 union 名單除權細節�
   assert.equal(skippedDetails.length, 1)
   assert.equal(skippedDetails[0].stock_id, '9999')
 
-  // parseCorporateActionRequests 跳過非 union 的壞 TWT49U_DETAIL／缺 detail
-  const skippedParse = []
-  const events = parseCorporateActionRequests([
+  // 重播時只有「原始 key 就壞掉」的非 union 列可以沒有 detail。
+  const replay = (key, extra = []) => [
     {
       request: { dataset: 'TWSE_TWT49U_DETAIL', stock_id: '2330', event_date: '2026-08-18' },
       request_sha256: 'a'.repeat(64),
@@ -307,28 +328,36 @@ test('A-P1-05：strategy-evaluation 僅保留／驗證 union 名單除權細節�
         },
       },
     },
-    {
-      request: { dataset: 'TWSE_TWT49U_DETAIL', stock_id: '9999', event_date: '2026-08-18' },
-      request_sha256: 'b'.repeat(64),
-      pinned: { value: { fields: [], data: [] } },
-    },
+    ...extra,
     {
       request: { dataset: 'TWSE_TWT49U' },
       request_sha256: 'c'.repeat(64),
       pinned: {
         value: {
-          fields: ['資料日期', '股票代號', '權值+息值', '權/息'],
+          fields: ['資料日期', '股票代號', '權值+息值', '權/息', '詳細資料'],
           data: [
-            ['115年08月18日', '2330', '0', '權'],
-            ['115年08月18日', '9999', '0', '權'],
+            ['115年08月18日', '2330', '0', '權', '2330,20260818'],
+            ['115年08月18日', '9999', '0', '權', key],
           ],
         },
       },
     },
-  ], '2026-08-14', '2026-08-21', { targetCodes: TARGET_CODES, skipped: skippedParse })
-  assert.equal(events.length, 1)
-  assert.equal(events[0].stock_id, '2330')
-  assert.equal(skippedParse.length, 2)
+  ]
+  const parse = (records, skipped = []) => parseCorporateActionRequests(records, '2026-08-14', '2026-08-21', { targetCodes: TARGET_CODES, skipped })
+  const skippedParse = []
+  const events = parse(replay('broken_key'), skippedParse)
+  assert.deepEqual(events.map((event) => event.stock_id), ['2330'])
+  // 同一股同一事件只計一次，跟收集端一致。
+  assert.deepEqual(skippedParse.map((row) => [row.stock_id, row.reason]), [['9999', 'INVALID_NON_TARGET_DETAIL_KEY']])
+
+  // key 合法卻沒有 detail 收據：收據缺漏，非 union 也照原版停。
+  assert.throws(() => parse(replay('9999,20260819')), /9999:2026-08-18 缺 detail request/)
+  // 官方 detail 回空照原版停，舊版封存的 INCOMPLETE（CORPORATE_ACTION_UNVERIFIED）重播才會一致。
+  assert.throws(() => parse(replay('9999,20260818', [{
+    request: { dataset: 'TWSE_TWT49U_DETAIL', stock_id: '9999', event_date: '2026-08-18' },
+    request_sha256: 'b'.repeat(64),
+    pinned: { value: { fields: [], data: [] } },
+  }])), /TWSE_TWT49U_DETAIL 9999 無資料/)
 
   // B 類 negative：union 內壞 key／缺 detail 仍停
   assert.throws(
@@ -383,7 +412,7 @@ m.emit_skip_alert(sys.argv[2], [{'episode': 'ep79', 'reason': 'NO_PUBDATE'}], 2)
 
   const flushed = await flushRoundAlertSpool({
     spoolPath: spool, runLabel: 'postclose', podcastDir: dir, env,
-    notify: async (msg) => { sentDirect.push(msg); return { action: 'sent' } },
+    notify: async (msg) => { sentDirect.push(msg); return { action: 'notified' } },
   })
   assert.equal(flushed.sent, 1)
   assert.equal(sentDirect.length, 1)
@@ -410,6 +439,7 @@ test('M8：盤後入口設好本輪 spool 並在結束時合併送出', () => {
   assert.match(trigger, /--pending "\$ROUND_ALERT_PENDING"/)
   assert.match(trigger, /^trap flush_round_alerts EXIT$/m)
   assert.match(trigger, /tools\/flush-round-alerts\.mjs" --spool "\$spool"/)
+  assert.match(trigger, /^ROUND_ALERT_FLUSH_SECONDS=60$/m)
   // spool 要在任何會發通知的步驟之前設好。
   const spoolAt = trigger.indexOf('export JCV_ROUND_ALERT_SPOOL')
   for (const step of ['tools/collect-weekly-scorecard.mjs', 'tools/run-slot.mjs', 'tools/sync-published-registry.py']) {
@@ -466,5 +496,77 @@ test('M8：spool 若是 FIFO，寫入立刻失敗不卡住，也不改走直接�
   assert.ok(Date.now() - started < 2000)
   const flushed = await flushRoundAlertSpool({ spoolPath: fifo, runLabel: 'postclose', podcastDir: dir,
     notify: async () => { throw new Error('must not send') } })
-  assert.equal(flushed.sent, 1) // 一則「摘要無法解讀」的提醒，而不是卡住
+  assert.equal(flushed.steps, 1) // 有嘗試送一則「摘要無法解讀」的提醒，而不是卡住
+  assert.equal(flushed.sent, 0)
+})
+
+test('M8：沒有真的送到就不清掉，也不回報已送；送到一半被中斷時內容已在 pending', async (t) => {
+  for (const action of ['claimed_elsewhere', 'no_channel', 'config_invalid', 'send_failed', undefined]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp37-m8-unsettled-'))
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    const spool = path.join(dir, 'spool.jsonl')
+    const pending = path.join(dir, 'pending.jsonl')
+    const env = { ...process.env, [ROUND_ALERT_SPOOL_ENV]: spool }
+    await emitRoundSkipAlert({ podcastDir: dir, pathLabel: 'step-a', episode: 'ep80', skippedCount: 1, totalCount: 3, items: ['x'], env })
+    let savedBeforeSend = false
+    const result = await flushRoundAlertSpool({ spoolPath: spool, pendingPath: pending, runLabel: 'postclose', podcastDir: dir, env,
+      notify: async () => { savedBeforeSend = fs.readFileSync(pending, 'utf8').includes('step-a'); return action && { action } } })
+    assert.equal(savedBeforeSend, true, String(action))
+    assert.equal(result.sent, 0, String(action))
+    assert.equal(result.retry_pending, true, String(action))
+    assert.match(fs.readFileSync(pending, 'utf8'), /step-a/, String(action))
+  }
+})
+
+test('M8：pending 與 spool 有同一行（上次中斷留下）時只送一次', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp37-m8-dup-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const spool = path.join(dir, 'spool.jsonl')
+  const pending = path.join(dir, 'pending.jsonl')
+  const line = `${JSON.stringify({ path_label: 'step-a', episode: 'ep80', skipped: 1, total: 3, items: [], body: 'x' })}\n`
+  fs.writeFileSync(spool, line)
+  fs.writeFileSync(pending, line + line)
+  const sent = []
+  await flushRoundAlertSpool({ spoolPath: spool, pendingPath: pending, runLabel: 'postclose', podcastDir: dir,
+    notify: async (msg) => { sent.push(msg); return { action: 'deduped' } } })
+  assert.equal(sent[0].body.match(/step-a/g).length, 1)
+  assert.equal(fs.existsSync(spool) || fs.existsSync(pending), false)
+})
+
+test('M8：累積 50 則舊摘要時整則仍在 Telegram 上限內，本輪每一步的計數都在', () => {
+  const entry = (label, index) => ({ path_label: `${label}-${index}-${'長'.repeat(40)}`, episode: `ep80 r${index}`, skipped: 2, total: 9, items: ['明細'.repeat(40)], body: 'x' })
+  const entries = [0, 1, 2, 3, 4].map((index) => entry('本輪步驟', index))
+  const carried = Array.from({ length: 45 }, (_, index) => entry('舊摘要', index))
+  const { title, body } = composeRoundAlert({ runLabel: 'postclose', entries, carried })
+  assert.ok(`${title}\n${body}`.length < 3900, String(body.length))
+  for (const index of [0, 1, 2, 3, 4]) assert.match(body, new RegExp(`本輪步驟-${index}-長+（ep80 r${index}）：跳過 2 項、共 9 項`))
+  assert.match(body, /先前未送出的舊摘要 45 則（合計跳過 90 項）/)
+  // 本輪步驟本身就多到放不下時，剩下的併成一行合計，不會無聲消失。
+  const many = composeRoundAlert({ runLabel: 'postclose', entries: Array.from({ length: 50 }, (_, index) => entry('本輪步驟', index)) })
+  assert.ok(`${many.title}\n${many.body}`.length < 3900)
+  const listed = many.body.match(/跳過 2 項、共 9 項/g).length
+  assert.match(many.body, new RegExp(`其餘 ${50 - listed} 個步驟合計跳過 ${(50 - listed) * 2} 項`))
+})
+
+test('M8：盤後 trap 在 flush 卡住或啟動失敗時限時結束、保留原 exit code，內容併進 pending', (t) => {
+  const trigger = fs.readFileSync(path.join(import.meta.dirname, 'post-close-trigger.sh'), 'utf8')
+  const fn = trigger.slice(trigger.indexOf('flush_round_alerts() {'), trigger.indexOf('trap flush_round_alerts EXIT'))
+  for (const [name, node] of [['卡住', '#!/bin/bash\nexec sleep 30\n'], ['失敗', '#!/bin/bash\nexit 3\n']]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp37-m8-trap-'))
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    fs.writeFileSync(path.join(dir, 'node'), node, { mode: 0o755 })
+    fs.writeFileSync(path.join(dir, 'spool'), '{"body":"new"}\n')
+    fs.writeFileSync(path.join(dir, 'pending'), '{"body":"old"}\n')
+    const started = Date.now()
+    const child = spawnSync('/bin/bash', ['-c', `set -uo pipefail
+JCV_ROUND_ALERT_SPOOL="$1/spool"; ROUND_ALERT_PENDING="$1/pending"; LOG="$1/log"; NODE_BIN="$1/node"; PODCAST_DIR="$1"
+ROUND_ALERT_FLUSH_SECONDS=1
+${fn}
+trap flush_round_alerts EXIT
+exit 7`, 'trap-test', dir], { encoding: 'utf8', timeout: 20_000 })
+    assert.equal(child.status, 7, name + child.stderr)
+    assert.ok(Date.now() - started < 10_000, name)
+    assert.equal(fs.readFileSync(path.join(dir, 'pending'), 'utf8'), '{"body":"old"}\n{"body":"new"}\n', name)
+    assert.equal(fs.existsSync(path.join(dir, 'spool')), false, name)
+  }
 })

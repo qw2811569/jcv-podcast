@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // M8：排程結束時把本次執行各步驟記下的跳過摘要合併成一則通知。永遠 exit 0，不擋排程；
-// 最多跑 FLUSH_DEADLINE_MS，網路卡住也不會拖住排程結束。
+// 最多跑 FLUSH_DEADLINE_MS，網路卡住也不會拖住排程結束。這個計時器中斷不了同步 I/O，
+// 所以兩個排程入口另外各有 60 秒的外層上限。
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'

@@ -28,6 +28,7 @@ import {
   appendEvaluationRow,
   buildReport,
   deriveUnionReturnSource,
+  twseDetailKey,
   expectedCoverageFailureTerminal,
   loadAuthority,
   readLedger,
@@ -1644,8 +1645,8 @@ export function findTwseDetailRequests(payload, baseline, endDate, { targetCodes
     const date = `${Number(digits.slice(0, 3)) + 1911}-${digits.slice(3, 5)}-${digits.slice(5, 7)}`
     const stockId = String(row[codeIndex] ?? '').trim()
     if (date <= baseline || date > endDate || !/^\d{4}$/.test(stockId)) continue
-    const parts = String(row[detailIndex] ?? '').replace(/[^\w,.-]/g, '').split(',')
-    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+    const parts = twseDetailKey(row[detailIndex])
+    if (!parts) {
       if (targetSet && !targetSet.has(stockId)) {
         skipped?.push({
           source: 'TWSE_TWT49U',

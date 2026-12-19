@@ -93,7 +93,7 @@ async function sendAlert({ podcastDir, title, body, notify, env, now }) {
     const alertUrl = pathToFileURL(path.resolve(import.meta.dirname, '..', 'send-ops-alert.mjs')).href
     const sender = notify ?? (await import(alertUrl)).sendOpsAlert
     const result = await sender({ podcastDir, title, body, env, now })
-    if (result && (result.action === 'no_channel' || result.action === 'send_failed' || result.action === 'config_invalid')) {
+    if (result && ['no_channel', 'send_failed', 'config_invalid', 'claimed_elsewhere'].includes(result.action)) {
       console.error(JSON.stringify({ status: 'OPS_ALERT_UNSENT', notification: result }))
     }
     return { ok: true, result, title, body }
@@ -170,42 +170,81 @@ function removeQuietly(file) {
   }
 }
 
-const ALERT_BODY_BUDGET = 3000
+// telegram-transport 把「標題＋換行＋內文」截到 3,900 字元；整則（不只明細）都要留在這個長度內。
+const ALERT_TEXT_BUDGET = 3600
 const MAX_PENDING_ENTRIES = 50
-const RETRY_ACTIONS = new Set(['send_failed'])
+// 只有這幾種結果代表不必再送：已送出、一小時內送過同一則、或維運明確停用通知。
+// claimed_elsewhere、no_channel、config_invalid、send_failed 都還沒送到人手上，要留著。
+const SETTLED_ACTIONS = new Set(['notified', 'deduped', 'disabled'])
 
-export function composeRoundAlert({ runLabel, entries, unreadable = 0 }) {
+const sumSkipped = (entries) => entries.reduce((sum, entry) => sum + (Number.isFinite(entry.skipped) ? entry.skipped : 0), 0)
+
+function headline(entry, prefix) {
+  const label = sanitizeGapFilename(String(entry.path_label || 'step'), 60)
+  const counted = Number.isFinite(entry.skipped) && Number.isFinite(entry.total)
+    ? `跳過 ${entry.skipped} 項、共 ${entry.total} 項`
+    : sanitizeGapFilename(String(entry.body), 160)
+  return `${prefix}${label}${entry.episode ? `（${sanitizeGapFilename(String(entry.episode), 24)}）` : ''}：${counted}`
+}
+
+/**
+ * entries 是本輪各步驟，carried 是先前沒送成的舊摘要。依序放：本輪每一步的總結行、舊摘要、明細；
+ * 放不下的合計成一行，所以本輪的跳過數不會被截掉。
+ */
+export function composeRoundAlert({ runLabel, entries, carried = [], unreadable = 0 }) {
   const safeLabel = sanitizeGapFilename(String(runLabel || 'unknown'), 40)
   const episodes = [...new Set(entries.map((entry) => sanitizeGapFilename(String(entry.episode || ''), 24)).filter(Boolean))]
-  const title = `韭菜之聲｜${safeLabel} 本輪跳過異常項目${episodes.length ? `（${episodes.join('、')}）` : ''}`
-  // 先放每個步驟的一行總結（同一來源同一單位），保證長明細不會把後面的步驟擠掉。
-  const headlines = entries.map((entry, index) => {
-    const label = sanitizeGapFilename(String(entry.path_label || 'step'), 60)
-    const counted = Number.isFinite(entry.skipped) && Number.isFinite(entry.total)
-      ? `跳過 ${entry.skipped} 項、共 ${entry.total} 項`
-      : sanitizeGapFilename(String(entry.body), 160)
-    return `${index + 1}. ${label}${entry.episode ? `（${sanitizeGapFilename(String(entry.episode), 24)}）` : ''}：${counted}`
-  })
-  if (unreadable) headlines.push(`另有 ${unreadable} 則摘要無法解讀，請看本輪 log`)
-  let body = `本輪 ${safeLabel} 共 ${entries.length} 個步驟有跳過項目：\n${headlines.join('\n')}`
+  const shown = episodes.length > 5 ? [...episodes.slice(0, 5), `等 ${episodes.length} 集／輪`] : episodes
+  const title = `韭菜之聲｜${safeLabel} 本輪跳過異常項目${shown.length ? `（${shown.join('、')}）` : ''}`
+  const budget = ALERT_TEXT_BUDGET - title.length - 1
+  const lines = [entries.length ? `本輪 ${safeLabel} 共 ${entries.length} 個步驟有跳過項目：` : `本輪 ${safeLabel} 沒有新的跳過項目。`]
+  const length = () => lines.join('\n').length
+  // 每段都先留出「合計」那幾行的位置（reserve），放不下的步驟才併成合計。
+  const addAll = (rows, prefix, reserve, rest) => {
+    let index = 0
+    for (; index < rows.length; index += 1) {
+      const line = headline(rows[index], prefix(index))
+      if (length() + 1 + line.length + reserve > budget) break
+      lines.push(line)
+    }
+    if (index < rows.length) lines.push(rest(rows.slice(index)))
+  }
+  addAll(entries, (index) => `${index + 1}. `, 400, (left) => `…其餘 ${left.length} 個步驟合計跳過 ${sumSkipped(left)} 項`)
+  if (unreadable) lines.push(`另有 ${unreadable} 則摘要無法解讀，請看本輪 log`)
+  if (carried.length) {
+    lines.push(`另有先前未送出的舊摘要 ${carried.length} 則（合計跳過 ${sumSkipped(carried)} 項）：`)
+    addAll(carried, () => '・', 200, (left) => `…其餘 ${left.length} 則舊摘要未列`)
+  }
   const details = []
   let omitted = 0
   for (const [index, entry] of entries.entries()) {
     for (const label of Array.isArray(entry.items) ? entry.items : []) {
       const line = `${index + 1}. ${sanitizeGapFilename(String(label), 80)}`
-      if (body.length + 6 + [...details, line].join('、').length > ALERT_BODY_BUDGET) { omitted += 1; continue }
+      if (length() + 60 + [...details, line].join('、').length > budget) { omitted += 1; continue }
       details.push(line)
     }
   }
-  if (details.length) body += `\n項目：${details.join('、')}`
-  if (omitted) body += `\n…另有 ${omitted} 項明細未列，請看本輪 log`
-  return { title, body }
+  if (details.length) lines.push(`項目：${details.join('、')}`)
+  if (omitted) lines.push(`…另有 ${omitted} 項明細未列，請看本輪 log`)
+  return { title, body: lines.join('\n') }
+}
+
+function writePending(pendingPath, entries) {
+  const temp = `${pendingPath}.${process.pid}.tmp`
+  try {
+    fs.writeFileSync(temp, entries.map((entry) => JSON.stringify(entry)).join('\n') + '\n', { mode: 0o600, flag: 'wx' })
+    fs.renameSync(temp, pendingPath)
+    return true
+  } catch (error) {
+    console.error(JSON.stringify({ status: 'OPS_ALERT_PENDING_WRITE_ERROR', error: error?.code ?? 'WRITE_ERROR' }))
+    return false
+  }
 }
 
 /**
  * M8：同一次排程執行只發一則通知。讀本輪 spool 與上次沒送成的 pending，合併成一則送出。
- * 送成功（或 sender 判定已送過）才清 pending；送失敗就把內容留進 pending 給下一次執行。
- * spool 一律刪除。沒有內容就不發。任何錯誤只寫 stderr，不擋排程。
+ * 先把內容存進 pending，再交給 sender：送到一半被中斷也不會遺失。只有 SETTLED_ACTIONS 才清 pending；
+ * 其他結果都留給下一次執行。沒有內容就不發。任何錯誤只寫 stderr，不擋排程。
  */
 export async function flushRoundAlertSpool({
   spoolPath,
@@ -217,28 +256,35 @@ export async function flushRoundAlertSpool({
   now = new Date(),
 }) {
   const current = readSpoolEntries(spoolPath)
-  const carried = pendingPath ? readSpoolEntries(pendingPath) : { entries: [], unreadable: 0 }
-  removeQuietly(spoolPath)
-  const entries = [...carried.entries, ...current.entries].slice(-MAX_PENDING_ENTRIES)
-  const unreadable = current.unreadable + carried.unreadable
-  if (entries.length === 0 && unreadable === 0) return { ok: true, sent: 0 }
-  const { title, body } = composeRoundAlert({ runLabel, entries, unreadable })
+  const prior = pendingPath ? readSpoolEntries(pendingPath) : { entries: [], unreadable: 0 }
+  // 中斷過的那一輪，同一行可能 spool、pending 各有一份；內容完全相同的只留一份。
+  const seen = new Set()
+  const unique = (rows) => rows.filter((entry) => {
+    const key = JSON.stringify(entry)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  const entries = unique(current.entries).slice(-MAX_PENDING_ENTRIES)
+  const room = MAX_PENDING_ENTRIES - entries.length
+  const carried = room > 0 ? unique(prior.entries).slice(-room) : []
+  const unreadable = current.unreadable + prior.unreadable
+  if (entries.length === 0 && carried.length === 0 && unreadable === 0) {
+    removeQuietly(spoolPath)
+    return { ok: true, sent: 0 }
+  }
+  const kept = [...carried, ...entries]
+  if (unreadable) kept.push({ path_label: `${runLabel} 無法解讀的摘要`, episode: '', items: [], body: `${unreadable} 則摘要無法解讀` })
+  const saved = pendingPath ? writePending(pendingPath, kept) : false
+  if (saved) removeQuietly(spoolPath)
+  const { title, body } = composeRoundAlert({ runLabel, entries, carried, unreadable })
   const childEnv = { ...env }
   delete childEnv[ROUND_ALERT_SPOOL_ENV]
   const result = await sendAlert({ podcastDir, title, body, notify, env: childEnv, now })
-  const retry = !result.ok || RETRY_ACTIONS.has(result.result?.action)
-  if (pendingPath) {
-    if (retry) {
-      try {
-        const temp = `${pendingPath}.${process.pid}.tmp`
-        fs.writeFileSync(temp, entries.map((entry) => JSON.stringify(entry)).join('\n') + '\n', { mode: 0o600, flag: 'wx' })
-        fs.renameSync(temp, pendingPath)
-      } catch (error) {
-        console.error(JSON.stringify({ status: 'OPS_ALERT_PENDING_WRITE_ERROR', error: error?.code ?? 'WRITE_ERROR' }))
-      }
-    } else {
-      removeQuietly(pendingPath)
-    }
+  const settled = result.ok && SETTLED_ACTIONS.has(result.result?.action)
+  if (settled) {
+    removeQuietly(spoolPath)
+    if (pendingPath) removeQuietly(pendingPath)
   }
-  return { ...result, sent: 1, steps: entries.length, retry_pending: Boolean(retry && pendingPath) }
+  return { ...result, sent: settled ? 1 : 0, steps: kept.length, retry_pending: !settled }
 }
