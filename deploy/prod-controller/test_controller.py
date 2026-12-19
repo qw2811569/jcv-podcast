@@ -24,6 +24,8 @@ class Fixture(c.Native):
         self.root.mkdir(parents=True);self.conf.mkdir(parents=True);self.units.mkdir(parents=True)
         with tarfile.open(OLD) as t:t.extractall(self.root,filter='data')
         c.checked_manifest(self.root,c.BASE_MANIFEST)
+        # v9 runbook stages an empty parent; the controller never creates directories for runtime files.
+        (self.root/'podcast/tools/lib/twse-holiday-schedule').mkdir()
         self.backup=self.home/'.local/state/jcv-podcast/deploy-backups'/c.ATTEMPT
         self.node=P(shutil.which('node'));self.env={'HOME':str(self.home),'PATH':str(self.node.parent)+':/usr/bin:/bin','TZ':'Asia/Taipei','PYTHONDONTWRITEBYTECODE':'1','PODCAST_DISABLE_DESKTOP_ALERT':'1','PODCAST_DISABLE_TELEGRAM_ALERT':'1'}
         cfg={'mode':'production-vm','writerHost':'jcv-dev','recordingNotionWriter':'claude-app','enabledLanes':c.LANES}
@@ -159,8 +161,8 @@ def census(b,obj):
         if is_new:now['new_absent' if here=={'kind':'absent'} else 'new_present']+=1
         else:now['base' if here==obj.entry(obj.s['entries'][name]) else 'target' if here==row['record'] else 'other']+=1
     return now
-ALL_BASE={'base':23,'target':0,'new_present':0,'new_absent':5}
-PROOF={'old_files_equal_base':23,'new_files_absent':5,'pending_files':0}
+ALL_BASE={'base':27,'target':0,'new_present':0,'new_absent':14}
+PROOF={'old_files_equal_base':27,'new_files_absent':14,'pending_files':0}
 @contextlib.contextmanager
 def writes_refused(b,when=lambda p:True):
     """Real atomic(), but creating the temp file for a program, pin or release path is refused, as on 2026-11-24."""
@@ -641,11 +643,11 @@ class Scenarios(unittest.TestCase):
         save_receipt('started-all-base-resumed',b,controller(b),{'cli_trace':b.cli_trace,'proof':PROOF})
 
     def test_43_replay_20261124_half_installed_refused_then_rollback_failed_all_base_resumes(self):
-        # The real order: 3 new files and 6 old ones were written before drive-session/ refused; rollback put those 9 back and died in the same place.
+        # v9 order: 5 new and 6 old paths are written before drive-session/ refuses; rollback restores those first.
         b=cli_drained('replay-20261124');before=b.protected_tree();d=b.root/'podcast/tools/lib/drive-session';d.chmod(0o555)
         try:
             self.assertIn('/podcast/tools/lib/drive-session/card-materials.mjs.'+c.ATTEMPT,cli(b,'install',expected=2)['reason'])
-            obj=controller(b);half=census(b,obj);self.assertEqual(half,{'base':17,'target':6,'new_present':3,'new_absent':2})
+            obj=controller(b);half=census(b,obj);self.assertEqual(half,{'base':21,'target':6,'new_present':5,'new_absent':9})
             self.refused(b,'UNCHANGED_','INSTALLING')
             self.assertIn('/podcast/tools/lib/drive-session/card-materials.mjs.'+c.ATTEMPT,cli(b,'rollback',expected=2)['reason'])
             obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj)),('ROLLBACK_FAILED',ALL_BASE));self.assertEqual(b.protected_tree(),before)
@@ -760,14 +762,14 @@ class Scenarios(unittest.TestCase):
         with self.subTest('only one new file had been created'):
             b=cli_drained('put-back-new')
             with writes_refused(b,lambda p:not p.name.startswith('postrecord-drive.example.json.')):cli(b,'install',expected=2)
-            self.assertEqual(census(b,controller(b)),{'base':23,'target':0,'new_present':1,'new_absent':4});self.refused(b,'UNCHANGED_NEW_FILE_PRESENT','INSTALLING')
+            self.assertEqual(census(b,controller(b)),{'base':27,'target':0,'new_present':1,'new_absent':13});self.refused(b,'UNCHANGED_NEW_FILE_PRESENT','INSTALLING')
             self.assertTrue(rollback_fails_too(b).s['restore_wrote']);self.allowed(b,verify_first=True)
         with self.subTest('only old files differ: someone removed the new ones first'):
             b=cli_drained('put-back-old')
             with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'install',expected=2)
             obj=controller(b)
             for name in obj.s['new_files']:P(name).unlink(missing_ok=True)
-            self.assertEqual(census(b,obj),{'base':17,'target':6,'new_present':0,'new_absent':5});self.refused(b,'UNCHANGED_FILE_NOT_BASE','INSTALLING')
+            self.assertEqual(census(b,obj),{'base':21,'target':6,'new_present':0,'new_absent':14});self.refused(b,'UNCHANGED_FILE_NOT_BASE','INSTALLING')
             with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'rollback',expected=2)
             obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj)),('ROLLBACK_FAILED',ALL_BASE));self.assertTrue(obj.s['restore_wrote']);self.allowed(b,verify_first=True)
 
@@ -781,7 +783,7 @@ class Scenarios(unittest.TestCase):
     def test_54_refused_resume_never_ends_a_rollback_in_progress(self):
         b=cli_drained('rollback-in-progress');before=b.protected_tree()
         with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'install',expected=2)
-        self.assertEqual(census(b,controller(b)),{'base':17,'target':6,'new_present':3,'new_absent':2})
+        self.assertEqual(census(b,controller(b)),{'base':21,'target':6,'new_present':5,'new_absent':9})
         b.live=[12345];self.assertEqual(cli(b,'rollback')['status'],'ROLLBACK_DRAINING');self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','ROLLBACK_DRAINING')
         b.live=[];self.assertEqual(cli(b,'observe')['status'],'ROLLBACK_READY');self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','ROLLBACK_READY')
         self.assertEqual(cli(b,'restore')['status'],'ROLLED_BACK');self.assertEqual(b.protected_tree(),before);self.assertEqual(len(starts(b)),1)
