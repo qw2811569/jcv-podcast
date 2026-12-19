@@ -152,6 +152,38 @@ function twseQuoteTable(quotesRaw) {
 }
 
 /**
+ * MI_INDEX 逐檔行情表自身的缺陷：同型表不只一張、必要欄名重複、同代號重複、最高／最低價不合法。
+ * 官方以兩端都是「--」表示沒有整股成交價，這是合法缺值，不算缺陷。
+ * 只供「超限仍採 BFI」放行前核對；不併入 errors，所以沒超限的列與 JP-104 單欄路徑的判定不變。
+ */
+function twseQuoteDefects(quotesRaw) {
+  const clean = (field) => String(field).replace(/\s|　/g, '')
+  const tables = (quotesRaw?.tables ?? []).filter((table) => Array.isArray(table?.fields)
+    && ['證券代號', '成交股數', '成交金額'].every((name) => table.fields.map(clean).includes(name)))
+  if (tables.length !== 1) return [`MI_INDEX 有 ${tables.length} 張逐檔行情表，不能決定採哪一張`]
+  const fields = tables[0].fields.map(clean)
+  const repeated = ['證券代號', '成交股數', '成交金額', '最高價', '最低價'].filter((name) => fields.filter((field) => field === name).length !== 1)
+  if (repeated.length) return [`MI_INDEX 欄位 ${repeated.join('、')} 不唯一`]
+  const [codeAt, highAt, lowAt] = ['證券代號', '最高價', '最低價'].map((name) => fields.indexOf(name))
+  const seen = new Set()
+  let duplicated = 0
+  let illegal = 0
+  for (const row of tables[0].data ?? []) {
+    const code = String(row[codeAt]).trim()
+    if (seen.has(code)) duplicated += 1
+    seen.add(code)
+    const cells = [row[highAt], row[lowAt]].map((cell) => String(cell ?? '').trim())
+    if (cells.every((cell) => cell === '--')) continue
+    const [high, low] = cells.map((cell) => (cell ? Number(cell.replaceAll(',', '')) : NaN))
+    if (!(Number.isFinite(high) && low > 0 && high >= low)) illegal += 1
+  }
+  return [
+    ...(duplicated ? [`MI_INDEX 有 ${duplicated} 列證券代號重複`] : []),
+    ...(illegal ? [`MI_INDEX 有 ${illegal} 列最高／最低價不合法`] : []),
+  ]
+}
+
+/**
  * 用凍結的 T86（股數）與 MI_INDEX（逐檔行情）重算每個 actor×leg 的
  *   estimate_ntd：股數 × 日 VWAP（與 collector 同順序、同算法，四捨五入到元）
  *   lower_ntd／upper_ntd：股數 × 當日最低價／最高價
@@ -338,7 +370,7 @@ export function verifyTwseFlowRow({
       if (exceedsFlowTolerance(official - recomputed.estimate_ntd, tolerance)) exceeded.push(key)
     }
   }
-  return { ok: reasons.length === 0, reasons, legs, exceeded }
+  return { ok: reasons.length === 0, reasons, legs, exceeded, quote_defects: twseQuoteDefects(quotesRaw) }
 }
 
 /**

@@ -131,6 +131,32 @@ test('界線 1：T86 原件驗不齊（日期不是本列）→ 照舊擋；人�
   assert.equal(ruled.audit.status, 'PASS_ADJUDICATED')
 })
 
+test('界線 1：MI_INDEX 行情表本身壞掉（重複代號、非法價、兩張同型表、欄名重複）→ 照舊擋，不採 BFI', (t) => {
+  const quoteTable = (parts) => parts.mi.tables.find((table) => table.fields.includes('證券代號'))
+  const at = (table, name) => table.fields.indexOf(name)
+  const setPrices = (high, low) => (parts) => {
+    const table = quoteTable(parts)
+    table.data[0][at(table, '最高價')] = high
+    table.data[0][at(table, '最低價')] = low
+  }
+  const cases = {
+    重複代號: (parts) => { const table = quoteTable(parts); table.data.push([...table.data[0]]) },
+    最高價低於最低價: setPrices('1', '2'),
+    只有一端缺值: setPrices('--', '1'),
+    兩張同型表: (parts) => { parts.mi.tables.push(structuredClone(quoteTable(parts))) },
+    欄名重複: (parts) => { const table = quoteTable(parts); table.fields.push('最高價'); for (const row of table.data) row.push('1') },
+  }
+  for (const [name, broken] of Object.entries(cases)) {
+    const result = runChecker(t, pack1216(t, broken))
+    assert.equal(result.status, 2, `${name}\n${result.output}`)
+    assert.equal(result.audit.status, 'DATA_CONFLICT', name)
+    assert.deepEqual(result.audit.flow_estimate_warnings, [], name)
+  }
+  // 兩端都是官方「--」（只有零股成交）是合法缺值，不擋。
+  const legal = runChecker(t, pack1216(t, setPrices('--', '--')))
+  assert.equal(legal.status, 0, legal.output)
+})
+
 test('界線 2：TPEx 超限 → 照舊擋，同一份 pack 的 TWSE 警示不會把它帶過', (t) => {
   const pack = buildPack(t, loadParts20261216(), {
     mode: 'recording', tpexWitnessMethod: 'fixture_vwap', tpexVwapLegs: { 'foreign_ex_dealer.buy': 10_000_000_000 },

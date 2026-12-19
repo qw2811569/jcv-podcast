@@ -723,7 +723,7 @@ for (const [i, r] of rows.entries()) {
           evidence: verdict.evidence,
           calibration: { calibrated_at: cal.calibrated_at, window: cal.window, sample_days: cal.sample_days },
         })
-      } else if (row.exceeded.length > 0
+      } else if (row.exceeded.length > 0 && row.quote_defects.length === 0
         && (hedgeOnly || !row.exceeded.every((key) => adjudicatedLegs.has(`${r.date} ${r.market} ${key}`)))
         && row.exceeded.every((key) => {
           const leg = row.legs[key]
@@ -732,7 +732,7 @@ for (const [i, r] of rows.entries()) {
         })) {
         // EP78 最小修法（12/4）只放避險兩腿；JP-37／#207（12/18 裁示）擴到所有 actor×leg、不限欄數。
         // 前提不變：verifyTwseFlowRow 已驗過 BFI82U 原件身分／日期（= 本列日期）／算術、T86 與 MI_INDEX 同日、
-        // witness 十欄＝原件重算、股數無缺值、涵蓋完整 → 每腿留警示，金額採 BFI82U 原件值，不擋下游。
+        // witness 十欄＝原件重算、股數無缺值、涵蓋完整、行情表本身無缺陷 → 每腿留警示，金額採 BFI82U 原件值，不擋下游。
         // 放行不以價格區間為條件（共用重算仍會算出上下界，但本路徑不採用、不寫入 audit），
         // 不宣稱兩源一致、算術相容或差額原因已查明。
         // 驗不齊、TPEx、published 全 0、母體未命中、指數硬衝突一律照舊。
@@ -775,8 +775,10 @@ for (const [i, r] of rows.entries()) {
           })
         }
       } else {
-        // 只剩兩種：人工裁決已點名的欄（照舊列為已裁決衝突），或金額不是安全整數、不能寫成警示。
+        // 只剩三種：行情表本身有缺陷（原件沒驗齊）、人工裁決已點名的欄（照舊列為已裁決衝突），
+        // 或金額不是安全整數、不能寫成警示。
         for (const key of row.exceeded) C(conflictText(key))
+        if (row.quote_defects.length) notes.push(`${tag}：行情原件有缺陷，不採 BFI 放行 — ${row.quote_defects.join('；')}`)
         if (row.exceeded.length > 1) {
           notes.push(`${tag}：${row.exceeded.length} 個 actor×leg 同日超限，不屬單欄估算口徑差異，維持阻擋`)
         } else if (row.exceeded.length === 1) {
