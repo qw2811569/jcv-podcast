@@ -54,6 +54,7 @@ for (const now of beforeDue) {
     const f = fixture(t), { code, result, lines } = await f.run(now)
     assert.equal(result.status, 'NOT_DUE')
     assert.equal(result.reason, 'CANDIDATE_NOT_DUE')
+    assert.match(result.notes.join(' '), /還沒收到稿/u)
     assert.equal(result.candidate_due_at, '2026-11-25T18:30:00+08:00')
     assert.equal(result.episode, 'ep75')
     assert.equal(result.app.candidate, 'NOT_RECEIVED', '沒收到就是沒收到，不假裝備妥')

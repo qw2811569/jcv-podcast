@@ -11,6 +11,99 @@ def load():
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 class TickTests(unittest.TestCase):
+    def test_received_preflight(self):
+        import contextlib, io
+        # Fake Drive and both transports. Run the actual preflight CLI parser,
+        # candidate checks, receipt writer and notification dedupe in Node.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            m, contract, _ = self.fixture(root)
+            podcast = root/'podcast'
+            episode = 'ep901'
+            (root/'.podcast-local.json').write_text(json.dumps({'recordingNotionWriter':'claude-app'}))
+            (podcast/'episode-registry.json').write_text(json.dumps({'active_episode':episode, 'episodes':{
+                episode:{'air_date':'2032-01-02', 'slot_type':'fri', 'status':'in_production'}}}))
+            contract.update(candidate_root=str(podcast/'data/drive-candidates'), node_binary='node')
+            latest = podcast/'data/recording-preflight'/episode/'latest.json'
+            calls, messages = [], root/'telegram.jsonl'
+            def telegram():
+                return [json.loads(s) for s in messages.read_text().splitlines()] if messages.exists() else []
+            class Drive:
+                def close(self): pass
+            node = subprocess.run
+            wrapper = """
+                import fs from 'node:fs'
+                const [script, podcastDir, messages, ...argv] = process.argv.slice(1)
+                process.argv = [process.execPath]
+                const { runRecordingPreflightCli } = await import(script)
+                const { notifyLaneResult, settleSecondaries } = await import(new URL('./lib/production-notify.mjs', 'file://' + script))
+                const notify = args => notifyLaneResult({...args, transport: async () => ({outcome:'sent'}),
+                    secondaries:[{channel:'telegram', transport:async message => {
+                        fs.appendFileSync(messages, JSON.stringify(message) + '\\n')
+                        return {outcome:'sent', channel:'telegram'}
+                    }}]})
+                process.exitCode = await runRecordingPreflightCli({argv, podcastDir, notify})
+                await settleSecondaries()
+            """
+            def tick(revision, script, fault=None):
+                row = dict(revision=revision, complete=True, receipt='synthetic')
+                selection = dict(selection_reason='LATEST_COMPLETE', selected_revision=revision,
+                                 latest_seen_revision=revision, latest_complete_revision=revision, revisions=[row])
+                directory = Path(contract['candidate_root'])/episode/f'r{revision}'
+                state = directory/'delivery-state.json'
+                def deliver(argv):
+                    if not state.exists():
+                        directory.mkdir(parents=True)
+                        sources = {}
+                        for name, raw in [('broadcast-script.md',script), ('title-and-description.md',b'title'),
+                                          ('candidate-review.md',b'review')]:
+                            (directory/name).write_bytes(raw)
+                            sources[name] = dict(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
+                        state.write_text(json.dumps(dict(status='DELIVERED', episode=episode, revision=revision,
+                            candidate_path=str(directory), complete=True, sources=sources)))
+                    return {'status':'DELIVERED'}
+                def child(argv, **kwargs):
+                    calls.append(revision)
+                    if fault == 'TIMEOUT': raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
+                    if fault: raise OSError('private error')
+                    return node(['node','--input-type=module','-e',wrapper,'--',argv[1],str(podcast),str(messages),
+                                 *argv[2:]], **kwargs)
+                log = io.StringIO()
+                with patch.object(m.subprocess,'run',side_effect=child), contextlib.redirect_stderr(log):
+                    result = m.run_tick(contract, root/'contract.json', now=dt.datetime.fromisoformat('2032-01-02T14:00:00+08:00'),
+                                        drive_factory=Drive, discover=lambda *args:selection, deliver=deliver)
+                self.assertEqual(result['status'], 'DELIVERED')
+                print(f'r{revision}', result['status'], 'preflight', result.get('preflight'), 'latest', latest.exists(),
+                      'calls', len(calls), 'Telegram', len(telegram()), log.getvalue().strip())
+                if fault:
+                    self.assertIn(fault, result['preflight']['reason'])
+                    self.assertIn(result['preflight']['reason'], log.getvalue())
+                    self.assertNotIn('private error', str(result) + log.getvalue())
+                return state.stat().st_mtime_ns
+            first = tick(0, b'one')
+            self.assertEqual(calls, [0])
+            self.assertEqual(tick(0, b'one'), first)
+            tick(1, b'one')
+            self.assertEqual(calls, [0])
+            self.assertEqual(len(telegram()), 1)
+            for rev, raw, status in [(2,b'two','READY'), (3,b' ','CODE_ACTION_REQUIRED')]:
+                tick(rev, raw)
+                receipt = json.loads(latest.read_bytes())
+                self.assertEqual(receipt['episode'], episode)
+                self.assertEqual(receipt['revision'], rev)
+                self.assertEqual(receipt['script_sha256'], hashlib.sha256(raw).hexdigest())
+                self.assertEqual(receipt['status'], status)
+                self.assertIn(f'r{rev}', str(telegram()[-1]))
+            self.assertEqual(len(telegram()), 3)
+            print(messages.read_text().strip())
+            before = latest.read_bytes()
+            for rev, fault in [(4,'ERROR'), (5,'TIMEOUT')]:
+                stamp = tick(rev, bytes([rev]), fault)
+                self.assertEqual(tick(rev, bytes([rev])), stamp)
+                self.assertEqual(calls.count(rev), 1)
+                self.assertEqual(latest.read_bytes(), before)
+            self.assertEqual(len(telegram()), 3)
+
     def test_t26_real_discovery_partial_pair_reaches_real_candidate_consumer(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); m,c,_=self.fixture(root)
