@@ -264,6 +264,35 @@ class ScheduledRetry(unittest.TestCase):
         self.assertEqual((result['status'], process.call_count), ('STOPPED', 3), result.get('reason'))
         self.assertTrue(m.api_not_written(result['upload']))
 
+    def test_collection_command_timeout_does_not_restart_the_collector(self):
+        for case in ('mac', 'prior_gap', 'outer'):
+            with self.subTest(case=case):
+                self.sleep.reset_mock()
+                reason = ('SOURCE_CHANGED_DURING_READ: ep99/cowork/brief.research.json'
+                          if case == 'prior_gap' else 'PACKET_OR_COLLECTION_COMMAND_TIMEOUT')
+                # wait-drive-session may retain an earlier source gap on a terminal timeout.
+                pointer = dict(self.ready, status='STOPPED', reason=reason, failure_reason=reason,
+                               late_first_allowed=False)
+                calls = []
+                def prepare(*args, **kwargs):
+                    calls.append(1)
+                    if case == 'outer':
+                        raise subprocess.TimeoutExpired('wait-drive-session.py', 5700)
+                    return dict(self.ready, status='STOPPED', reason=reason, pointer=pointer)
+                result = m.execute_slot(self.fri, self.root/case, prepare, self.fail,
+                                        source_route=m.formal_reader.MAC_LOCAL)
+                self.assertEqual((result['status'], len(calls)), ('STOPPED', 1))
+                self.assertIn('TimeoutExpired' if case == 'outer' else reason, result['reason'])
+                self.sleep.assert_not_called()
+                self.preflight_upload.assert_not_called()
+
+    def test_read_only_preflight_timeout_retries_without_new_collection(self):
+        self.preflight_upload.side_effect = [subprocess.TimeoutExpired('metadata', 30), self.ready]
+        with patch.object(m, 'prepare_mainline', return_value=self.ready) as prepare:
+            result = m.execute_slot(self.wed, self.root, prepare, lambda ready: self.done)
+        self.assertEqual((result['status'], prepare.call_count, self.preflight_upload.call_count), ('DONE', 1, 2))
+        self.sleep.assert_called_once_with(5)
+
     def test_mac_cutoff_preserves_filename_without_new_collection(self):
         reason = 'SOURCE_CHANGED_DURING_READ: ep99/cowork/brief.research.json'
         failure = dict(self.ready, status='STOPPED', reason='16:30 Taipei cutoff; ' + reason,

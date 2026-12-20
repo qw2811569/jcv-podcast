@@ -419,8 +419,12 @@ def temporary_api_error(code, detail):
             and bool(re.search(r'\bHTTP (?:408|429|5[0-9]{2})\b|HTTP 0 session start failed: transport ', detail or '')))
 
 
-def temporary_read(error):
-    return (isinstance(error, (FileNotFoundError, TimeoutError, ConnectionError, subprocess.TimeoutExpired))
+def temporary_read(error, stage):
+    # A timed-out collector may still have children running. Only the read-only
+    # method preflight can repeat a subprocess timeout.
+    if isinstance(error, subprocess.TimeoutExpired):
+        return stage == 'method_preflight'
+    return (isinstance(error, (FileNotFoundError, TimeoutError, ConnectionError))
             or isinstance(error, OSError) and error.errno in {
                 errno.EAGAIN, errno.EBUSY, errno.ESTALE, errno.EIO, errno.ECONNRESET, errno.ECONNREFUSED,
                 errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ETIMEDOUT, errno.EPIPE}
@@ -428,7 +432,7 @@ def temporary_read(error):
             or str(error).partition(':')[0] in {
                 'SOURCE_REQUIRED_MISSING', 'SOURCE_CHANGED_DURING_READ', 'LOCAL_SOURCE_IO_EAGAIN',
                 'LOCAL_SOURCE_IO_EBUSY', 'LOCAL_SOURCE_IO_ESTALE', 'LOCAL_SOURCE_IO_ETIMEDOUT',
-                'LOCAL_SOURCE_IO_ENOENT', 'LOCAL_SOURCE_IO_EIO', 'PACKET_OR_COLLECTION_COMMAND_TIMEOUT',
+                'LOCAL_SOURCE_IO_ENOENT', 'LOCAL_SOURCE_IO_EIO',
                 'DRIVE_API_DRIVE_READ_FAILED', 'DRIVE_API_TOKEN_REFRESH_TRANSPORT',
                 'BOUNDED_RPC_METADATA_DEADLINE', 'RPC_ERROR_CODE_429', 'RPC_ERROR_CODE_500',
                 'RPC_ERROR_CODE_502', 'RPC_ERROR_CODE_503', 'RPC_ERROR_CODE_504'})
@@ -1838,7 +1842,11 @@ def run_preparation(identity, prepare, upload, save, history=None):
                         reason = ready.get('reason', 'preparation did not return a ready packet')
                         if retry and ' Taipei cutoff;' in reason:
                             return stopped(reason, exhausted=True)
-                        if retry and temporary_read(reason):
+                        # wait-drive-session can retain a previous source gap
+                        # as the reason even when the collector timed out.
+                        if retry and (ready.get('pointer') or {}).get('late_first_allowed') is False:
+                            return stopped(reason)
+                        if retry and temporary_read(reason, stage):
                             if retry.wait():
                                 continue
                             return stopped(reason, exhausted=True)
@@ -1850,7 +1858,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
                          if history else preflight_upload(ready))
                 break
             except Exception as error:
-                if not retry or not temporary_read(error) or not retry.wait():
+                if not retry or not temporary_read(error, stage) or not retry.wait():
                     raise
 
         # Preserve one status snapshot and one frozen packet across proven no-write attempts.
@@ -1909,7 +1917,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
     except Exception as error:
         detail = getattr(error, 'google_reason', None)
         return stopped(feed_status.redact(f'{type(error).__name__}: {error}'),
-                       exhausted=stage != 'upload' and temporary_read(error), missing=getattr(error, 'filename', None),
+                       exhausted=stage != 'upload' and temporary_read(error, stage), missing=getattr(error, 'filename', None),
                        **({'google_reason': detail} if detail else {}))
 
 
