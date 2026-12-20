@@ -246,6 +246,22 @@ class FeedApiTest(unittest.TestCase):
                     self.assertEqual(self.supplement(root)['status'], 'STOPPED')
                 self.assertEqual(self.puts(), [])
 
+    def test_jp65_pending_commit_is_not_an_issuance(self):
+        root, source = self.mainline_tree('CASH')
+        journal = root / 'data/mainline-jobs/ep78/commit-journal.json'
+        journal.parent.mkdir(parents=True)
+        commit = {'phase': 'COMMITTED', 'issuance_path': source.relative_to(root).as_posix(),
+                  'issuance_sha256': sha(source.read_bytes())}
+        request = {'air_date': '2026-12-04', 'slot': 'fri'}
+        for fault in ({'phase': 'WRITTEN'}, {'issuance_sha256': 'a'*64}):
+            journal.write_text(json.dumps({**commit, **fault}))
+            with self.assertRaisesRegex(ValueError, 'MAINLINE_COMMIT'):
+                route.collect_local(root, request)
+        journal.write_text(json.dumps(commit))
+        paths = [r['path'] for r in route.collect_local(root, request)['files']]
+        self.assertIn(commit['issuance_path'], paths)
+        self.assertNotIn(journal.relative_to(root).as_posix(), paths)
+
     def test_jp65_supplement_conflict_no_overwrite_or_retry(self):
         root, source = self.mainline_tree('CASH')
         parent = INBOX

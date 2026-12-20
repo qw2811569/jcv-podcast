@@ -103,6 +103,14 @@ test('JP-65 app receipts pin the issued decision or a no-issuance terminal origi
     f.put('podcast/' + issuance, { episode: 'ep70', status: 'FROZEN', selection_date: '2026-11-06', calls: [{ kind }] })
     assert.deepEqual(receipts().slice(4), [pin(issuance)])
   }
+  const journal = 'podcast/data/mainline-jobs/ep70/commit-journal.json'
+  const commit = { phase: 'COMMITTED', issuance_path: issuance, issuance_sha256: pin(issuance).sha256 }
+  for (const fault of [{ phase: 'WRITTEN' }, { issuance_sha256: 'b'.repeat(64) }]) {
+    f.put(journal, { ...commit, ...fault })
+    assert.throws(receipts, /MAINLINE_COMMIT/)
+  }
+  f.put(journal, commit)
+  assert.deepEqual(receipts().slice(4), [pin(issuance)])
 })
 
 test('G15: raw receipts pin route, calendar, same episode, source gates and SHA; corruption refuses', t => {
