@@ -440,7 +440,7 @@ test('mac launcher brackets each watched lane, preserves exit on hook errors and
   const calls = path.join(root, 'calls')
   const node = path.join(root, 'node')
   fs.writeFileSync(node, `#!/bin/bash
-echo "\${1##*/} $2 $3 $4|$INVOCATION_ID|$SERVICE_RESULT|$EXIT_CODE|$EXIT_STATUS" >> "$CALLS"
+echo "\${1##*/} $2 $3 $4|$INVOCATION_ID|$SERVICE_RESULT|$EXIT_CODE|$EXIT_STATUS|$PODCAST_DISABLE_DESKTOP_ALERT|$PODCAST_NOTIFY_ISOLATE_SECONDARY" >> "$CALLS"
 case "$1" in
   */lane-health-watch.mjs) exit 9 ;;
   */run-temporary-vm-lane.mjs) exit "$LANE_RC" ;;
@@ -450,7 +450,9 @@ esac
   const invoke = (lane, rc) => {
     fs.writeFileSync(calls, '')
     const result = spawnSync('/bin/bash', [script, node, lane], {
-      env: { ...process.env, CALLS: calls, LANE_RC: String(rc) }, encoding: 'utf8', timeout: 10000,
+      env: { ...process.env, CALLS: calls, LANE_RC: String(rc),
+        PODCAST_DISABLE_DESKTOP_ALERT: '0', PODCAST_NOTIFY_ISOLATE_SECONDARY: '0' },
+      encoding: 'utf8', timeout: 10000,
     })
     assert.equal(result.status, rc, result.stderr)
     return fs.readFileSync(calls, 'utf8').trim().split('\n').map(line => line.split('|'))
@@ -467,11 +469,14 @@ esac
       assert.match(id, /^[A-Za-z0-9_-]{1,64}$/u)
       assert.ok(!ids.has(id))
       ids.add(id)
-      assert.deepEqual(rows[2].slice(1), [id, rc ? 'exit-code' : 'success', 'exited', String(rc)])
+      assert.deepEqual(rows[0].slice(-2), ['1', '1'])
+      assert.deepEqual(rows[1].slice(-2), ['0', '0'], 'producer retains the host notification settings')
+      assert.deepEqual(rows[2].slice(1), [id, rc ? 'exit-code' : 'success', 'exited', String(rc), '1', '1'])
     }
   }
   const timer = invoke('lane-health', 9)
   assert.equal(timer.length, 1)
+  assert.deepEqual(timer[0].slice(-2), ['1', '1'])
   assert.equal(timer[0][0].trim(), 'lane-health-watch.mjs')
 })
 

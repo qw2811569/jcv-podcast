@@ -32,6 +32,7 @@
 | `local.jcv.podcast.mainline-deadline.plist` | 核對歷史漏登與未結算項目 | `mainline-deadline.log` |
 | `local.jcv.podcast.drive-receive.plist` | 接收 Drive 候選稿並存檔 | `drive-receive.log` |
 | `local.jcv.podcast.release.plist` | 巡查日曆、補跑週五材料，不負責程式換版 | `release.log` |
+| `local.jcv.podcast.lane-health.plist` | 每五分鐘巡查失敗與缺產出（[候選安裝與退回](../../deploy/lane-health/README.md)，依 HA 安裝紀錄連同 wrapper 分流復原） | `lane-health.log` |
 
 其餘三支各有獨立版本。後兩支共用鏡像資料與日誌目錄。
 
