@@ -26,6 +26,7 @@ class TickTests(unittest.TestCase):
             contract.update(candidate_root=str(podcast/'data/drive-candidates'),
                             received_root=str(podcast/'data/drive-received'), node_binary='node')
             latest = podcast/'data/recording-preflight'/episode/'latest.json'
+            alerts = []
             calls, messages = [], root/'telegram.jsonl'
             def telegram():
                 return [json.loads(s) for s in messages.read_text().splitlines()] if messages.exists() else []
@@ -71,11 +72,17 @@ class TickTests(unittest.TestCase):
                             candidate_path=str(directory), complete=True, sources=sources)))
                     return {'status':'DELIVERED'}
                 def child(argv, **kwargs):
+                    if Path(argv[1]).name == 'send-ops-alert.mjs':
+                        alerts.append(argv[-1])
+                        return subprocess.CompletedProcess(argv, 0, b'{"action":"notified"}')
                     calls.append(revision)
                     if fault == 'TIMEOUT': raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
-                    if fault: raise OSError('private error')
-                    return node(['node','--input-type=module','-e',wrapper,'--',argv[1],str(podcast),str(messages),
-                                 *argv[2:]], **kwargs)
+                    if fault == 'ERROR': raise OSError('private error')
+                    if fault == 'CHILD': return subprocess.CompletedProcess(argv, 1, b'', b'private error')
+                    result = node(['node','--input-type=module','-e',wrapper,'--',argv[1],str(podcast),str(messages),
+                                   *argv[2:]], **kwargs)
+                    if fault == 'AFTER_WRITE': raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
+                    return result
                 log = io.StringIO()
                 with patch.object(m.subprocess,'run',side_effect=child), contextlib.redirect_stderr(log):
                     result = m.run_tick(contract, root/'contract.json', now=dt.datetime.fromisoformat('2032-01-02T14:00:00+08:00'),
@@ -83,7 +90,7 @@ class TickTests(unittest.TestCase):
                 self.assertEqual(result['status'], 'DELIVERED')
                 print(f'r{revision}', result['status'], 'preflight', result.get('preflight'), 'latest', latest.exists(),
                       'calls', len(calls), 'Telegram', len(telegram()), log.getvalue().strip())
-                if fault:
+                if fault and fault != 'AFTER_WRITE':
                     self.assertIn(fault, result['preflight']['reason'])
                     self.assertIn(result['preflight']['reason'], log.getvalue())
                     self.assertNotIn('private error', str(result) + log.getvalue())
@@ -109,20 +116,37 @@ class TickTests(unittest.TestCase):
             self.assertEqual(calls, [0,1,2,3])
             self.assertEqual(len(telegram()), 3)
             print(messages.read_text().strip())
+            tick(3, b' ')
+            self.assertEqual(calls.count(3), 1, 'a written CODE_ACTION_REQUIRED counts')
             before = latest.read_bytes()
-            for rev, fault in [(4,'ERROR'), (5,'TIMEOUT')]:
-                stamp = tick(rev, bytes([rev]), fault)
-                self.assertEqual(tick(rev, bytes([rev])), stamp)
-                self.assertEqual(calls.count(rev), 1)
+            stamp = tick(4, b'recovery', 'ERROR')
+            self.assertEqual(latest.read_bytes(), before)
+            self.assertEqual(tick(4, b'recovery'), stamp)
+            tick(4, b'recovery')
+            self.assertEqual(calls.count(4), 2)
+            self.assertEqual(json.loads(latest.read_bytes())['checked_draft']['revision'], 'r4')
+            self.assertEqual(alerts, [])
+            before = latest.read_bytes()
+            for fault in ['TIMEOUT','CHILD','TIMEOUT']:
+                tick(5, b'timeout', fault)
                 self.assertEqual(latest.read_bytes(), before)
-            self.assertEqual(len(telegram()), 3)
+                self.assertEqual(len(alerts), int(calls.count(5) == 3))
+            tick(5, b'timeout')
+            self.assertEqual(calls.count(5), 3)
+            self.assertEqual(alerts, ['ep901 r5 錄前檢查跑不起來：PREFLIGHT_TIMEOUT'])
+            print('ops alert', alerts[0])
+            self.assertEqual(len(telegram()), 4)
             tick(6, b'two')
             (podcast/episode).mkdir()
             (podcast/episode/'owner-dependency.json').write_text('{}')
             tick(7, b'two')
-            self.assertEqual(len(telegram()), 5)
+            self.assertEqual(len(telegram()), 6)
             self.assertIn('CODE_ACTION_REQUIRED', telegram()[-1]['body'])
             self.assertIn('r7', telegram()[-1]['title'])
+            tick(8, b'written', 'AFTER_WRITE')
+            tick(8, b'written')
+            self.assertEqual(calls.count(8), 1, 'timeout after writing must not retry')
+            self.assertEqual(len(alerts), 1)
 
     def test_t26_real_discovery_partial_pair_reaches_real_candidate_consumer(self):
         with tempfile.TemporaryDirectory() as tmp:

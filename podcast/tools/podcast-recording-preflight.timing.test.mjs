@@ -81,7 +81,22 @@ test('定時入口說明尚未收到稿；收到後不重查、不覆蓋收件�
   fs.writeFileSync(f.latest, 'prior receipt')
   assert.equal(await reminder(afterDue), 0)
   assert.equal(lines.at(-1).status, 'REMINDER')
+  assert.equal(lines.at(-1).message, 'ep75 r0 收到了但錄前檢查還沒有結果')
   assert.equal(fs.readFileSync(f.latest, 'utf8'), 'prior receipt')
+})
+
+test('同稿同缺件，磁碟剩餘數字浮動不重發；新增缺件仍通知', async t => {
+  const f = fixture(t), messages = []
+  for (const [revision, amount] of [[0, 4.8], [1, 4.7], [2, 4.6]]) {
+    f.candidate(revision)
+    const result = inspectRecordingPreflight({ podcastDir: f.podcastDir, now: afterDue, freeBytes: amount * 1024 ** 3 })
+    result.checked_draft = { revision: 'r' + revision, script_sha256: sha('same') }
+    if (revision === 2) result.code_issues.push('another missing item')
+    await notifyLaneResult({ podcastDir: f.podcastDir, lane: 'preflight', result, secondaries: [],
+      transport: async message => { messages.push(message); return { outcome: 'sent' } } })
+    assert.equal(messages.length, revision === 2 ? 2 : 1)
+  }
+  assert.match(messages[0].body, /4\.8 GiB/u)
 })
 
 test('收稿後候選三稿齊全：READY、exit 0、不通知，沒有本人依賴收據也不擋', async t => {
