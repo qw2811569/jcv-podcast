@@ -417,6 +417,11 @@ for (const routeFirst of [true, false]) {
     let output = ''
     const stream = { write: line => { output += line } }
     const check = args => checkStrategy(args, { podcastDir: f.podcastDir, stdout: stream, stderr: stream })
+    // 首輪錄音在週排程之前已備料，已結算的 CASH 週不可重算。
+    if (routeFirst) {
+      assert.equal(settleResearchMainline({ ...options, write: true }).settlement.status, 'CLOSED_CASH')
+      assert.equal(check(['--weekly-reveal', 'ep86']), 0)
+    }
     const result = runWeekly({ podcastDir: f.podcastDir, now, run(podcastDir, script, ...args) {
       steps.push(script)
       if (script === 'settle-research-mainline.mjs' && !args.includes('--prepare')) settleResearchMainline({ podcastDir, revealEpisode: args[0], now, write: true })
@@ -424,13 +429,20 @@ for (const routeFirst of [true, false]) {
     } })
     assert.equal(result.status, 'COMMAND_COMPLETED', output)
     assert.match(output, /source=ep84 settlement=CLOSED_CASH/)
-    assert.deepEqual(steps.slice(0, 2), ['settle-research-mainline.mjs', 'check-research-mainline-strategy.mjs'])
+    if (routeFirst) assert.ok(!steps.includes('settle-research-mainline.mjs'))
+    else assert.deepEqual(steps.slice(0, 2), ['settle-research-mainline.mjs', 'check-research-mainline-strategy.mjs'])
     assert.ok(steps.includes('run-research-mainline-job.mjs'))
     assert.equal(check(['--reveal', 'ep86']), 1, '錄音入口仍驗圖卡')
     const settlement = f.read('ep84/research-mainline-shadow-settlement.json')
     assert.equal(settlement.status, 'CLOSED_CASH')
     assert.equal(settlement.window.exit_date, '2026-12-31')
     assert.equal(inspectResearchMainlinePreflight(f).status, 'ISSUED_VERIFIED')
+    assert.equal(await prepareMainlineEvidence(options), 'EXISTING')
+    const lock = f.file('ep86/research-mainline/definition-lock.json')
+    fs.renameSync(lock, lock + '.hold')
+    await assert.rejects(prepareMainlineEvidence(options), /缺主線鎖/)
+    assert.equal(check(['--weekly-reveal', 'ep86']), 1)
+    fs.renameSync(lock + '.hold', lock)
     if (routeFirst) assert.equal(fs.readFileSync(f.file(card), 'utf8'), '{')
     assert.deepEqual(fs.readdirSync(f.file('ep84')).filter(name => !name.startsWith('research-mainline-')).sort(),
       routeFirst ? ['friday-release-route.json', 'published-calls.json'] : ['friday-release-route.json'])
@@ -536,13 +548,23 @@ test('JP-60 EP84 名單外股票獨立結算、缺件阻擋、原件與舊帳重
   assert.deepEqual(commands, [['settle-research-mainline.mjs', 'ep86', '--prepare', '--write']])
   assert.equal(blocked.status, 'BLOCKED')
   assert.match(blocked.reason, /definition-lock.json/)
+  // 錄音先開始，抓價期間週排程先完成發布。兩條路徑均須回讀同一組原件。
+  let release
+  const wait = new Promise(resolve => { release = resolve })
+  const recording = prepareMainlineEvidence({ ...options, fetcher: async (...args) => {
+    await wait
+    return options.fetcher(...args)
+  } })
   assert.equal(await prepareMainlineEvidence(options), 'CREATED')
+  release()
+  assert.equal(await recording, 'EXISTING')
   const lock = f.read(dir + 'definition-lock.json')
   assert.equal(lock.price_window.start_expected, '2026-12-24')
   assert.deepEqual(lock.mainline_issuance_ref, before.entries.at(-1).issuance_ref)
   for (const name of ['definition-lock.json', 'reveal-scan-contract.json', 'reveal-daily.json']) {
     const file = f.file(dir + name)
     fs.renameSync(file, file + '.hold')
+    await assert.rejects(prepareMainlineEvidence(options), error => error.message.includes(dir + name))
     assert.throws(() => settleResearchMainline(options), error => error.message.includes(dir + name))
     const blocked = runWeekly({ ...options, run: () => assert.fail('缺件不得繼續') })
     assert.ok(blocked.reason.endsWith(name))
@@ -562,6 +584,9 @@ test('JP-60 EP84 名單外股票獨立結算、缺件阻擋、原件與舊帳重
   assert.deepEqual(fs.readFileSync(f.file(card)), cardBytes)
   assert.deepEqual(f.read(indexRel).entries.slice(0, -1), before.entries.slice(0, -1))
   assert.equal(settleResearchMainline(options).skip_reason, 'ALREADY_SETTLED')
+  const later = []
+  assert.equal(runWeekly({ ...options, run: (_, script) => later.push(script) }).status, 'COMMAND_COMPLETED')
+  assert.ok(!later.includes('settle-research-mainline.mjs'))
   assert.equal(checkStrategy(['--weekly-reveal', 'ep86'], options), 0)
   assert.ok(deriveResearchMainlineRawManifest(f.podcastDir).raw.length > 0)
   const daily = f.read(dir + 'reveal-daily.json')

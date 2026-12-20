@@ -1723,7 +1723,7 @@
     },
     {
       "path": "podcast/tools/run-slot.mjs",
-      "sha256": "60c09690f5644613b2e2390842c0be02564f1373d40e1ae15d6f9df612f7ad8c"
+      "sha256": "304ed59be248e1e1a6237149ecdb0c6da7e3a3e8856f922dc8b368a9e18f8e95"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
@@ -1779,7 +1779,7 @@
     },
     {
       "path": "podcast/tools/settle-research-mainline.mjs",
-      "sha256": "c559b12ebe8e13885dbef0918aacb3853df5de8151799829eede3ee9e1d7498f"
+      "sha256": "4241046d53e6ef5c73860202f545d3a24728038b119b88c565725afb33327b28"
     },
     {
       "path": "podcast/tools/settle-strategy-evaluation.mjs",

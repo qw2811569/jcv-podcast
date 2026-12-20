@@ -499,10 +499,16 @@ export async function prepareMainlineEvidence({ podcastDir, revealEpisode, now =
   requireClosedWindow(asDate(now, 'now'), lock.evaluation_window.end)
   const parent = resolve(root, reveal)
   const target = resolve(parent, 'research-mainline')
-  if (existsSync(target) || entry.settlement_ref) {
-    verifyMainlineLock(root, reveal, index)
+  const verifyExisting = current => {
+    const binding = verifyMainlineLock(root, reveal, current)
+    if (!isDeepStrictEqual(binding.lock, lock)) fail('mainline issuance changed during collection')
+    if (lock.scoring_population.codes.length) {
+      loadPinnedPriceEvidence({ podcastDir: root, revealEpisode: reveal, independent: true,
+        stockIds: lock.scoring_population.codes, entryDate: lock.evaluation_window.start, exitDate: lock.evaluation_window.end })
+    }
     return 'EXISTING'
   }
+  if (existsSync(target) || entry.settlement_ref) return verifyExisting(index)
   const files = { 'definition-lock.json': jsonBytes(lock) }
   if (lock.scoring_population.codes.length) {
     const sourceCalls = readMainlineScanCalls(root, lock)
@@ -514,10 +520,16 @@ export async function prepareMainlineEvidence({ podcastDir, revealEpisode, now =
     validateRevealDailyContract({ lock, scan, daily, episodeArg: reveal, podcastDir: root, mainline: true })
     files['reveal-daily.json'] = jsonBytes(daily)
   }
+  // 另一個 producer 可能在抓價期間已完成。沿用先發布者，必須重驗整組。
+  let existing = null
   withMainlineSettlementLock(indexFile, () => {
     const current = validateResearchMainlineIndex(JSON.parse(regularBytes(root, CANONICAL_RESEARCH_MAINLINE_INDEX)))
     const fresh = deriveMainlineLock(root, reveal, current)
-    if (!isDeepStrictEqual(lock, fresh.lock) || fresh.entry.settlement_ref) fail('mainline issuance changed during collection')
+    if (!isDeepStrictEqual(lock, fresh.lock)) fail('mainline issuance changed during collection')
+    if (existsSync(target) || fresh.entry.settlement_ref) {
+      existing = current
+      return
+    }
     if (!existsSync(parent)) fs.mkdirSync(parent)
     if (realpathSync(parent) !== parent || existsSync(target)) fail('mainline evidence path changed')
     const staging = fs.mkdtempSync(resolve(parent, '.research-mainline-'))
@@ -528,7 +540,7 @@ export async function prepareMainlineEvidence({ podcastDir, revealEpisode, now =
       if (existsSync(staging)) fs.rmSync(staging, { recursive: true })
     }
   })
-  return 'CREATED'
+  return existing ? verifyExisting(existing) : 'CREATED'
 }
 
 export function settleResearchMainline({

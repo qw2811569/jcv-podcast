@@ -696,6 +696,11 @@ export function buildCommands(step, params) {
     case 'compute-verdicts': {
       const independentSource = independentCardSource(params.podcastDir, episodeArg)
       return [
+        // 錄音可能早於週排程。只透過主線 producer 準備整組，既有殘件照擋。
+        ...(independentSource ? [{
+          ...nodeCommand('settle-research-mainline.mjs', episodeArg, '--prepare', '--write'),
+          failureGate: 'research-mainline-settlement', independentSource,
+        }] : []),
         {
           ...nodeCommand('settle-research-mainline.mjs', episodeArg, '--write'),
           failureGate: 'research-mainline-settlement',
@@ -1116,6 +1121,8 @@ export function runSlotShell(options) {
       return { ...state, [artifact]: status }
     }
     for (const command of commands) {
+      // 備料失敗已記錄，勿重複告警或拿半套行情結算。策略檢查與圖卡仍獨立跑。
+      if (command.independentSource && gateResults[command.failureGate] === 'fail') continue
       const child = spawnSync(command.file, command.args, {
         cwd: podcastDir,
         encoding: 'utf8',

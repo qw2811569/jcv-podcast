@@ -1633,6 +1633,10 @@ function independentRecording(t, failure) {
   // 模擬子程序的邊界。--reveal 驗的是圖卡原件，主線另驗 EP84 的索引與結算。
   fs.writeFileSync(file('tools/settle-research-mainline.mjs'), `
     import fs from 'node:fs'
+    if (process.argv.includes('--prepare')) {
+      fs.appendFileSync('spawn.log', 'prepare EP86\\n')
+      process.exit(${failure === 'prepare' ? 7 : 0})
+    }
     fs.appendFileSync('spawn.log', 'settle EP86\\n')
     if (${failure === 'settlement'}) { console.error('missing price evidence outside card'); process.exit(9) }`)
   fs.writeFileSync(file('tools/check-research-mainline-strategy.mjs'), `
@@ -2300,4 +2304,18 @@ test('JP-60 圖卡通過時同輪錄音收據仍須釘住主線錯誤', t => {
   assert.deepEqual(receipt.mainline_errors, [{
     gate: 'research-mainline-settlement', exit_code: 9, path: log, sha256: sha256File(f.file(log)),
   }])
+})
+
+test('JP-60 首輪錄音先備主線原件再結算，備料失敗只記一次且圖卡照判', t => {
+  const success = independentRecording(t, null)
+  const result = success.run()
+  assert.match(success.log(), /prepare EP86\nsettle EP86/)
+  assert.equal(result.recording_data_status, 'READY')
+  assert.deepEqual(result.mainlineErrors, [])
+  const failed = independentRecording(t, 'prepare')
+  const red = failed.run()
+  assert.equal(red.recording_data_status, 'READY')
+  assert.doesNotMatch(failed.log(), /settle EP86/)
+  assert.match(failed.log(), /check --reveal ep86[\s\S]*compute-verdicts/)
+  assert.deepEqual(red.mainlineErrors.map(row => row.exit_code), [7])
 })
