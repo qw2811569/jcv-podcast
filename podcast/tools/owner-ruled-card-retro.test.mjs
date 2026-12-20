@@ -312,3 +312,157 @@ test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
   assert.deepEqual(fs.readFileSync(f.file(f.snapshot)), snapshot)
   pass(f.verify())
 })
+
+function amend(f, file, change) {
+  const data = f.read(file)
+  change(data)
+  f.json(file, data)
+}
+
+const review = { episode: 'EP70', reveal_episode: 'EP72', reviewer: 'reviewer-a', reviewed_at: '2026-11-14T00:00:00Z' }
+const asr = '[00:05] 假樣，今天\n[00:15] 漲兩成四。\n[00:24] 已樣，追高別上。\n[00:40] 丙樣本、丁樣本'
+
+function withAliases(f, text = asr) {
+  f.write('recording.md', text)
+  amend(f, 'packet.json', p => { p.recording.sha256 = sha(text) })
+  amend(f, 'attest.json', a => {
+    a.items[0].return_pct = '+24.0%'
+    a.items[1].role = '追高別上'
+  })
+  f.json('aliases.json', { ...review, transcript_sha256: sha(text),
+    statement: 'I independently checked each transcript alias against the recording transcript and reveal card',
+    items: [
+      { code: '0001', name: '甲樣本', at: '[00:05]', heard: '假樣', evidence: '漲兩成四' },
+      { code: '0002', name: '乙樣本', at: '[00:24]', heard: '已樣', evidence: '追高別上' },
+    ] })
+  f.args.push('--transcript-aliases', 'aliases.json')
+}
+
+function withPublished(f) {
+  const items = f.read('attest.json').items
+  items[0].verdict = '失準'
+  items[2].verdict = '中'
+  const body = items.map(row => row.name + ' ' + row.verdict).join('\n')
+  f.write('body.txt', body)
+  f.json('published.json', { ...review, platform: 'IG', publication_id: 'synthetic-post',
+    published_at: '2026-11-12T16:00:00Z', body: { file: 'body.txt', sha256: sha(body) },
+    statement: 'I independently inspected the published text and transcribed every reveal verdict', items })
+  amend(f, 'attest.json', a => { a.items[0].verdict = ''; delete a.items[1].verdict })
+  f.args.push('--published-verdicts', 'published.json')
+}
+
+test('retro 錯字對照與已發布內文可合用，保留逐字稿、兩種推定及原件，脫離輸入重驗', t => {
+  const f = fixture(t)
+  withAliases(f)
+  withPublished(f)
+  pass(f.freeze())
+  const recorded = f.read(`${f.archive}/recorded-verdicts.json`)
+  assert.deepEqual(recorded.transcript_aliases, {
+    source: '依聽寫錯字對照推定', codes: ['0001', '0002'], window_seconds: 10,
+    sha256: sha(fs.readFileSync(f.file('aliases.json'))),
+  })
+  assert.equal(recorded.published_verdicts.source, '已發布內文（推定）')
+  assert.equal(recorded.published_verdicts.body_sha256, f.read('published.json').body.sha256)
+  assert.deepEqual(recorded.items, f.read('published.json').items.map(({ code, verdict }) => ({ code, verdict })))
+  for (const [file, saved] of [['recording.md', 'recording.md'], ['aliases.json', 'transcript-aliases.json'],
+    ['published.json', 'published-verdicts.json'], ['body.txt', 'published-body.txt']]) {
+    assert.deepEqual(fs.readFileSync(f.file(file)), fs.readFileSync(f.file(`${f.archive}/${saved}`)))
+    fs.unlinkSync(f.file(file))
+  }
+  pass(f.verify([]))
+  pass(f.verify())
+})
+
+test('retro 單用對照可採負報酬，窗外同字可分屬兩檔', t => {
+  const f = fixture(t)
+  withAliases(f, asr.replace('漲兩成四', '跌24%').replace('00:24', '00:26').replace('已樣', '假樣'))
+  amend(f, 'attest.json', a => { a.items[0].return_pct = '-24.0%' })
+  amend(f, 'aliases.json', a => {
+    a.items[0].evidence = '跌24%'
+    Object.assign(a.items[1], { heard: '假樣', at: '[00:26]' })
+  })
+  pass(f.freeze())
+  pass(f.verify())
+})
+
+test('retro 只採內文時允許卡②和 recorded 都無判定，回驗會重比判定', t => {
+  const f = fixture(t)
+  withPublished(f)
+  for (const file of ['attest.json', 'packet.json']) amend(f, file, a => a.items.forEach(row => { delete row.verdict }))
+  pass(f.freeze())
+  pass(f.verify())
+  const saved = `${f.archive}/recorded-verdicts.json`
+  amend(f, saved, a => { a.items[0].verdict = '平手' })
+  amend(f, f.snapshot, s => { s.source_refs.find(r => r.path === saved).sha256 = sha(fs.readFileSync(f.file(saved))) })
+  block(f.verify(), /判定/u)
+})
+
+for (const [name, change, error] of [
+  ['不存在時間', a => { a.items[0].at = '[00:06]' }, /時間點/u],
+  ['heard 在別行', a => { a.items[0].heard = '已樣' }, /heard/u],
+  ['空聽寫字', a => { a.items[0].heard = '' }, /heard/u],
+  ['跨窗', a => { a.items[0].evidence = '追高別上' }, /窗/u],
+  ['數字不符', (_, f) => amend(f, 'attest.json', a => { a.items[0].return_pct = '+25%' }), /佐證/u],
+  ['正負相反', (_, f) => amend(f, 'attest.json', a => { a.items[0].return_pct = '-24%' }), /佐證/u],
+  ['角色不符', (_, f) => amend(f, 'attest.json', a => { a.items[1].role = '先等等' }), /佐證/u],
+  ['同窗同字', a => { for (const row of a.items) row.heard = '樣' }, /同窗/u],
+  ['錯綁原件', a => { a.transcript_sha256 = '0'.repeat(64) }, /SHA/u],
+  ['缺一列', a => a.items.pop(), /錄音缺 乙樣本/u],
+  ['跨檔姓名', a => { a.items[0].name = '乙樣本' }, /姓名/u],
+  ['重複代號', a => a.items.push(a.items[0]), /重複/u],
+]) {
+  test(`retro 錯字對照拒絕${name}`, t => {
+    const f = fixture(t)
+    withAliases(f)
+    amend(f, 'aliases.json', a => change(a, f))
+    block(f.freeze(), error)
+    assert.equal(fs.existsSync(f.file(f.archive)), false)
+  })
+}
+
+for (const [name, change, error] of [
+  ['非三詞', p => { p.items[0].verdict = '大中' }, /三詞/u],
+  ['順序', p => p.items.reverse(), /排序/u],
+  ['名稱', p => { p.items[0].name = '乙樣本' }, /姓名/u],
+  ['缺平台', p => { p.platform = ' ' }, /平台/u],
+  ['缺發布識別碼', p => { delete p.publication_id }, /識別碼/u],
+  ['原件不符', p => { p.body.sha256 = '0'.repeat(64) }, /SHA/u],
+  ['無時區', p => { p.published_at = '2026-11-13T00:00:00' }, /ISO/u],
+  ['發布太早', p => { p.published_at = '2026-11-12T15:59:59Z' }, /air_date/u],
+  ['發布在未來', p => { p.published_at = '2999-01-01T00:00:00Z' }, /時間/u],
+  ['卡②姓名不符', (_, f) => amend(f, 'attest.json', a => { a.items[0].name = '乙樣本' }), /卡②轉錄姓名/u],
+  ['卡②順序不符', (_, f) => amend(f, 'attest.json', a => a.items.reverse()), /卡②轉錄名單/u],
+]) {
+  test(`retro 已發布內文拒絕${name}`, t => {
+    const f = fixture(t)
+    withPublished(f)
+    amend(f, 'published.json', p => change(p, f))
+    block(f.freeze(), error)
+    assert.equal(fs.existsSync(f.file(f.snapshot)), false)
+  })
+}
+
+for (const [flag, file, setup] of [
+  ['--transcript-aliases', 'aliases.json', withAliases],
+  ['--published-verdicts', 'published.json', withPublished],
+]) {
+  for (const [key, value, error] of [
+    ['reviewer', 'unknown', /代號/u], ['statement', 'other', /聲明/u],
+    ['reviewed_at', '2026-11-12T15:59:59Z', /air_date/u], ['reviewed_at', '2999-11-14T00:00:00Z', /時間/u],
+  ]) {
+    test(`retro ${flag} 拒絕錯誤 ${key} ${value}`, t => {
+      const f = fixture(t)
+      setup(f)
+      amend(f, file, data => { data[key] = value })
+      block(f.freeze(), error)
+    })
+  }
+  test(`一般路徑與重驗不接受 ${flag}`, t => {
+    const f = fixture(t)
+    block(f.freeze([...f.args.slice(0, -4), flag, file]), /retro/u)
+    block(f.freeze([flag, file]), /retro/u)
+    pass(f.freeze())
+    block(f.verify([flag, file]), /retro/u)
+    block(f.verify([...source, flag, file]), /retro/u)
+  })
+}
