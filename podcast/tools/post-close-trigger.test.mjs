@@ -1930,13 +1930,17 @@ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not
 
 test('JP-67 週五晚發行，重驗漂移保留 witness、寫 STOPPED，重跑只通知一次', async t => {
   const { compareReceipts } = await import('./check-cowork-brief.mjs')
+  const { mainlineReceipt } = await import('./lib/friday-release-route.mjs')
   const options = {
     today: '2026-12-04', dow: '5', now: '2026-12-04T17:30:00+08:00',
     registryEntry: { episode: 78, air_date: '2026-12-04', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep77' },
     existingWitness: CURRENT_WITNESS,
     existingFiles: {
       'ep78/cowork/brief.research.json': '{"required_inputs":[]}',
-      'ep78/research-mainline-shadow-issuance.json': '{"calls":[{"stock_id":"0007","name":"測試七號"}]}',
+      'ep78/research-mainline-shadow-issuance.json': JSON.stringify({
+        episode: 'ep78', selection_date: '2026-12-04', status: 'FROZEN',
+        calls: [{ kind: 'STOCK', stock_id: '0007', name: '測試七號' }],
+      }),
     },
   }
   const fixture = setupFixtureDir(t, options)
@@ -1958,8 +1962,10 @@ test('JP-67 週五晚發行，重驗漂移保留 witness、寫 STOPPED，重跑�
       return { outcome: 'sent' }
     }`)
   const actual = JSON.parse(fs.readFileSync(path.join(root, 'ep78/cowork/brief.research.json')))
+  const issuance = mainlineReceipt('ep78', options.today, name => fs.readFileSync(path.join(root, name)))
+  assert.ok(issuance)
   const run = role => {
-    const [error] = compareReceipts(actual, { required_inputs: [{ role }] }, { podcastDir: root, episodeArg: 'ep78' })
+    const [error] = compareReceipts(actual, { required_inputs: [{ role, ...issuance }] }, { podcastDir: root, episodeArg: 'ep78' })
     const body = RETRY_FAKE_NODE(`
       if [[ "$1" == *check-cowork-brief.mjs ]]; then echo "COWORK_BRIEF_BLOCKED ${error}" >&2; exit 1; fi
       if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi`)
@@ -1973,18 +1979,19 @@ test('JP-67 週五晚發行，重驗漂移保留 witness、寫 STOPPED，重跑�
   const runs = path.join(root, '.local/state/jcv-podcast/drive-feed/runs')
   assert.deepEqual(run('source_research_mainline_issuance').lines('sent'), [])
   assert.equal(fs.existsSync(runs), false)
-  run('current_research_mainline_issuance')
-  const f = run('current_research_mainline_issuance')
+  const role = 'current_research_mainline_issuance'
+  run(role)
+  const f = run(role)
   const receipts = fs.existsSync(runs) ? fs.readdirSync(runs).filter(n => n.endsWith('.alert.json'))
     .map(n => JSON.parse(fs.readFileSync(path.join(runs, n)))) : []
   assert.deepEqual([f.lines('sent').length, receipts.length], [1, 2], f.logText())
-  assert.deepEqual(f.lines('sent').map(JSON.parse), [{
+  assert.deepEqual(f.lines('sent').map(line => JSON.parse(line)), [{
     title: '週五放料 STOPPED', body: '2026-12-04 ep78 本週研究主線名單沒送到寫稿端，原因是名單重驗跟發行時不一致。請 t11 處理。',
   }])
   assert.deepEqual(receipts.map(r => r.notification.action).sort(), ['deduped', 'notified'])
   for (const r of receipts) {
     assert.equal(r.status, 'STOPPED')
     assert.equal(r.reason, 'SOURCE_MAINLINE_RECHECK_DRIFT')
-    assert.doesNotMatch(JSON.stringify(r), /0007|測試七號/u)
+    assert.doesNotMatch(JSON.stringify(r), /測試七號|stock_id|calls/u)
   }
 })

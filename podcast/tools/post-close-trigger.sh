@@ -302,8 +302,22 @@ run_or_block_retry() {
   local phase="$1"
   local label="$2"
   shift 2
-  "$NODE_BIN" "$@" >> "$LOG" 2>&1
-  local rc=$?
+  local rc report
+  if [ "$phase" = "cowork-brief-recheck" ] && [ "$DOW" -eq 5 ]; then
+    # Only this invocation's current-episode issuance. A previous episode's
+    # source_research_mainline_issuance or an unrelated drift must stay local.
+    report="$("$NODE_BIN" "$@" 2>&1)"
+    rc=$?
+    printf '%s\n' "$report" >> "$LOG"
+    if [ "$rc" -ne 0 ] && printf '%s\n' "$report" | grep -E \
+        -e '^COWORK_BRIEF_BLOCKED (required input 缺|required_inputs 有未授權|(path|bytes|SHA) 漂移) role=current_research_mainline_issuance( |$)' \
+        -e '^COWORK_BRIEF_BLOCKED current research issuance SHA 漂移$' >/dev/null; then
+      "$NODE_BIN" tools/send-ops-alert.mjs --friday-mainline-drift "$TODAY" "$ACTIVE_EPISODE" >> "$LOG" 2>&1
+    fi
+  else
+    "$NODE_BIN" "$@" >> "$LOG" 2>&1
+    rc=$?
+  fi
   if [ "$rc" -ne 0 ]; then
     block_retry "$phase" "$rc" "${label}（exit ${rc}）；已保留既有 post-close witness bytes"
   fi

@@ -1475,7 +1475,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "1a80371df155eec002939e7b44beca88f646517c8e2379d330d88d386d4d6528"
+      "sha256": "a0597dfa8bbfd12a8a7e7371a1abfe976056a3f1ae21aee7b825bc683c9fe396"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1719,7 +1719,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "00c95dd2b1b1f5d9640633470f13b60a9b255ede4c5ba9a356d0ee4fd9328141"
+      "sha256": "9a4b5b27c7e67418566ca8a69ae13a0df87d717eaf25a7ff07d0353ede65ac94"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",

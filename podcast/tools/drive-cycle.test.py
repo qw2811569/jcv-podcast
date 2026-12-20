@@ -113,6 +113,7 @@ class StopAlert(unittest.TestCase):
         config = self.root/'data/production-notify/telegram-channel.json'
         config.parent.mkdir(parents=True)
         config.write_text(json.dumps({'enabled': True, 'env_file': str(self.root/'unused')}))
+        (self.root/'.local/state/jcv-podcast/drive-feed/logs').mkdir(parents=True)
         sent = self.root/'sent'
         run = subprocess.run
         def fake(command, **kw):
@@ -125,11 +126,11 @@ class StopAlert(unittest.TestCase):
         with patch.object(m.platform, 'system', return_value='Darwin'), patch.object(Path, 'home', return_value=self.root), \
                 patch.object(m.formal_reader, 'MAC_FORMAL_ROOT', self.root), patch.object(m.subprocess, 'run', fake), \
                 patch.object(m.time, 'sleep') as sleep, m.writer_lock(state, 'other'):
-            for _ in range(2):
+            for count in (1, 2):
                 result = self.mainline_run()
                 m.record_stop_alert(result, self.root/'runs')
                 receipts = [json.loads(p.read_text()) for p in (self.root/'runs').glob('*.alert.json')]
-                self.assertEqual((result['status'], len(receipts), sent.exists()), ('STOPPED', _+1, True))
+                self.assertEqual((result['status'], len(receipts), sent.exists()), ('STOPPED', count, True))
                 self.assertEqual(sleep.call_count, 6)
                 self.assertTrue(all(call.args == (10,) for call in sleep.call_args_list))
                 sleep.reset_mock()

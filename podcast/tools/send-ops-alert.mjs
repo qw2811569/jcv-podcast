@@ -10,6 +10,7 @@
 // 所有失敗都在 stderr 留一行安全的錯誤種類（trigger 讓 stderr 進 launchd 錯誤日誌），不印內文、網址或憑證。
 import crypto from 'node:crypto'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -34,7 +35,7 @@ function claim(dir, key, run) {
   throw Object.assign(Error('OPS_ALERT_LOCK_FAILED'), { code: r.error?.code ?? `EXIT_${r.status}` })
 }
 
-export async function sendOpsAlert({ podcastDir, title, body, env = process.env, now = new Date(), transport = null, lockRun = spawnSync }) {
+export async function sendOpsAlert({ podcastDir, title, body, env = process.env, now = new Date(), transport = null, lockRun = spawnSync, once = false }) {
   if (env.PODCAST_DISABLE_TELEGRAM_ALERT === '1') return { action: 'disabled' }
   const notifyDir = path.join(podcastDir, 'data', 'production-notify')
   const config = readTelegramChannelConfig(podcastDir)
@@ -52,7 +53,8 @@ export async function sendOpsAlert({ podcastDir, title, body, env = process.env,
     try { prior = JSON.parse(fs.readFileSync(stateFile, 'utf8')) } catch { prior = null }
     const lastSent = prior?.outcome === 'sent' ? Date.parse(prior.at) : NaN
     const sinceLast = now.getTime() - lastSent
-    if (Number.isFinite(sinceLast) && sinceLast >= 0 && sinceLast < OPS_RESEND_MS) return { action: 'deduped', key }
+    // Mainline STOP messages already identify the day, episode and reason.
+    if (Number.isFinite(sinceLast) && (once || (sinceLast >= 0 && sinceLast < OPS_RESEND_MS))) return { action: 'deduped', key }
     const send = transport ?? telegramTransport({ credentials: readTelegramCredentials({ env, envFile: config.envFile }) })
     let sent
     try { sent = await send({ title, body }) } catch { sent = { outcome: 'failed', error: 'TRANSPORT_THREW' } }
@@ -69,15 +71,44 @@ export async function sendOpsAlert({ podcastDir, title, body, env = process.env,
   }
 }
 
+// Post-close runs outside the drive-feed release. Mirror its STOP receipt
+// without changing the delivered witness or claiming the upload intent.
+async function fridayMainlineDrift(date, episode) {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(date) || !/^ep[1-9]\d{0,8}$/u.test(episode)) throw Error('INVALID_SLOT')
+  const podcastDir = '/Volumes/JCV-Projects/runtime/jcv-podcast/podcast'
+  const key = `${date}-fri-mainline`
+  const receipt = { status: 'STOPPED', key, episode, reason: 'SOURCE_MAINLINE_RECHECK_DRIFT' }
+  const body = `${date} ${episode} 本週研究主線名單沒送到寫稿端，原因是名單重驗跟發行時不一致。請 t11 處理。`
+  try {
+    const stat = fs.lstatSync(podcastDir)
+    if (!stat.isDirectory() || fs.realpathSync(podcastDir) !== podcastDir || ![0o700, 0o755].includes(stat.mode & 0o7777)) {
+      receipt.notification = { action: 'root_unavailable' }
+    } else {
+      receipt.notification = await sendOpsAlert({ podcastDir, title: '週五放料 STOPPED', body, once: true })
+    }
+  } catch (error) {
+    receipt.notification_error = safeErrorKind(error)
+  }
+  console.error(JSON.stringify(receipt))
+  const runs = path.join(os.homedir(), '.local/state/jcv-podcast/drive-feed/runs')
+  fs.mkdirSync(runs, { recursive: true, mode: 0o700 })
+  fs.writeFileSync(path.join(runs, `${key}.${crypto.randomUUID()}.alert.json`), JSON.stringify(receipt) + '\n',
+    { flag: 'wx', mode: 0o600, flush: true })
+}
+
 // 「是否被直接執行」用 realpath 比：經 symlink 路徑呼叫時（例如 macOS 的 /var），只比字面路徑會不相等而整段靜默略過。
 const invokedDirectly = (() => { try { return Boolean(process.argv[1]) && fs.realpathSync(process.argv[1]) === THIS_FILE } catch { return false } })()
 if (invokedDirectly) {
   const [title = '', body = ''] = process.argv.slice(2)
   try {
-    const result = await sendOpsAlert({ podcastDir: path.resolve(path.dirname(THIS_FILE), '..'), title, body })
-    console.log(JSON.stringify(result))
-    if (result.action === 'send_failed') console.error(`OPS_ALERT_SEND_FAILED ${result.error}`)
-    if (result.action === 'config_invalid') console.error(`OPS_ALERT_CONFIG_INVALID ${result.reason}`)
+    if (title === '--friday-mainline-drift') {
+      await fridayMainlineDrift(body, process.argv[4])
+    } else {
+      const result = await sendOpsAlert({ podcastDir: path.resolve(path.dirname(THIS_FILE), '..'), title, body })
+      console.log(JSON.stringify(result))
+      if (result.action === 'send_failed') console.error(`OPS_ALERT_SEND_FAILED ${result.error}`)
+      if (result.action === 'config_invalid') console.error(`OPS_ALERT_CONFIG_INVALID ${result.reason}`)
+    }
   } catch (error) {
     // 永不讓 shell 失敗；只印錯誤種類（名稱＋系統代碼），不印訊息內容（可能含路徑或憑證線索）。
     console.error(`OPS_ALERT_FAILED ${safeErrorKind(error)}`)

@@ -1422,17 +1422,55 @@ def delivered_mainline(state_root, date, episode):
     return None
 
 
+def mainline_stop_episode(date):
+    # A busy writer has no preparation receipt. Read only the verified registry.
+    try:
+        _, root = formal_reader.source_context(True)
+        with formal_reader.open_original(root, root / 'episode-registry.json', True) as source:
+            registry = json.loads(source.read(formal_reader.MAX_FILE))
+        episode = registry['active_episode']
+        entry = registry['episodes'][episode]
+        if entry['air_date'] == date and entry['slot_type'] == 'fri' and re.fullmatch(r'ep[1-9][0-9]{0,8}', episode):
+            return episode
+    except Exception:
+        pass  # A missing identity must not suppress the STOP.
+    return 'unknown'
+
+
 def execute_mainline(now, state_root, run_root):
     local = now.astimezone(TAIPEI)
+    started = time.monotonic()
     date = local.date().isoformat()
     if local.weekday() != 4 or not (datetime.time(17, 20) <= local.time() < datetime.time(17, 30)):
         return {'status': 'NO_SLOT', 'date': date, 'external_mutations': 0}
     skipped = no_slot_receipt(now)
     if skipped:
         return skipped
-    return execute_once(state_root, date + '-fri-mainline',
-                        {'date': date, 'slot': 'fri', 'feed_number': 'mainline', 'source_route': formal_reader.MAC_LOCAL},
-                        lambda: prepare_mainline(date, state_root, run_root), upload_mainline)
+    key = date + '-fri-mainline'
+    identity = {'date': date, 'slot': 'fri', 'feed_number': 'mainline', 'source_route': formal_reader.MAC_LOCAL}
+    deadline = started + (local.replace(hour=17, minute=29, second=0, microsecond=0) - local).total_seconds()
+    retries, interval = 6, 10
+    for attempt in range(retries + 1):
+        result = execute_once(state_root, key, identity, lambda: prepare_mainline(date, state_root, run_root), upload_mainline)
+        if result['status'] != 'BUSY':
+            return result
+        # Another writer may already have finished this slot. Never replace its intent.
+        state = Path(state_root) / (key + '.json')
+        if not state.is_symlink() and state.is_file():
+            try:
+                previous = json.loads(state.read_bytes())
+            except (OSError, ValueError):
+                previous = None
+            if isinstance(previous, dict) and previous.get('status') == 'DONE':
+                return {'status': 'ALREADY_DONE', **identity, 'previous': previous}
+        if attempt == retries or time.monotonic() + interval >= deadline:
+            break
+        time.sleep(interval)
+        if time.monotonic() >= deadline:
+            break
+    # No writer lock: persist the STOP only in runs via record_stop_alert.
+    return {'status': 'STOPPED', **identity, 'stage': 'lock', 'reason': 'DRIVE_WRITER_BUSY',
+            'episode': mainline_stop_episode(date), 'external_mutations': 0}
 
 
 def execute_slot(now, state_root, prepare, upload, *, source_route=None):
@@ -2282,8 +2320,13 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         key += '-' + (str(number) if number in (1, 2, 'mainline') else '?')
     detail = google_reason(stopped.get('google_reason') or (stopped.get('upload') or {}).get('google_reason'))
     body = f'{episode} {key} reason={reason}' + (f' google={detail}' if detail else '')
+    busy = slot == 'fri' and result.get('feed_number') == 'mainline' and reason == 'DRIVE_WRITER_BUSY'
+    if busy:
+        body = f'{date} {episode} 本週研究主線名單沒送到寫稿端，原因是鎖忙。請 t11 處理。'
     day = 'FRIDAY' if slot == 'fri' else 'WEDNESDAY'
     receipt = {'status': day + '_FEED_STOPPED', 'key': key, 'reason': reason}
+    if busy:
+        receipt['episode'] = episode
     try:
         with coordination.open('a') as output:
             stage = stopped.get('stage', 'unknown')
@@ -2299,7 +2342,7 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         title = '週五放料 STOPPED' if slot == 'fri' else '週三放料 STOPPED'
         script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
                   'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
-                  'title:' + json.dumps(title) + ',body:process.argv[2]})))')
+                  'title:' + json.dumps(title) + ',body:process.argv[2],once:' + json.dumps(busy) + '})))')
         try:
             sent = (runner or subprocess.run)([NODE, '--input-type=module', '-e', script, str(notification_root), body],
                                              capture_output=True, text=True, timeout=30, check=True)
