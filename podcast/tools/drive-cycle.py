@@ -362,24 +362,34 @@ def retryable_no_upload(result):
 slot_retry = ContextVar('slot_retry', default=None)
 
 
+class RetryWindowClosed(Exception):
+    """Raised before starting a writer, never after the subprocess was launched."""
+
+
 class SlotRetry:
     def __init__(self, deadline):
         self.deadline = deadline
         self.attempt = 1
         self.previous_upload = None
+        self.reserve = 120  # allow at least one normal Drive request, or the last attempt's elapsed time
         self.episode = None
 
-    def wait(self):
+    def wait(self, *, upload=False):
         if self.attempt >= 3:
             return False
         delay = 5 * self.attempt
-        if time.monotonic() + delay >= self.deadline:
+        reserve = self.reserve if upload else 0
+        if time.monotonic() + delay + reserve >= self.deadline:
             return False
         time.sleep(delay)
-        if time.monotonic() >= self.deadline:
+        if time.monotonic() + reserve >= self.deadline:
             return False
         self.attempt += 1
         return True
+
+    def check_writer(self):
+        if self.attempt > 1 and time.monotonic() + self.reserve >= self.deadline:
+            raise RetryWindowClosed('FEED_RETRY_DEADLINE')
 
     def timeout(self, maximum):
         # Preserve the original first invocation, including cutoff partials.
@@ -1136,7 +1146,13 @@ def api_delivered(ready, final, plan_manifest, receipt):
 def independent_readback(plan_manifest, receipt, reader=None):
     """Fresh read-only check of every folder and file in the receipt: parent, name, MIME,
     bytes, raw SHA-256 and that the ID is the only one with that name in its parent."""
-    drive = reader or feed_reader()
+    # Once the uploader reports success, use the original read-only transport
+    # budget, even when the last write finished at the retry cutoff.
+    token = slot_retry.set(None)
+    try:
+        drive = reader or feed_reader()
+    finally:
+        slot_retry.reset(token)
     listings = {}
 
     def only(parent, name, ident, code):
@@ -1228,14 +1244,18 @@ def verify_api_evidence(ready, delivered, final):
     resolve_card_destinations(final, delivered)
 
 
-def run_api_uploader(manifest, receipt, log, *, timeout=5400):
+def run_api_uploader(manifest, receipt, log, *, timeout=5400, mainline=False):
     """The only Drive writer: `<this python> -I drive_api_uploader.py upload` (no model, no codex)."""
     retry = slot_retry.get()
     if retry:
+        retry.check_writer()
         timeout = retry.timeout(timeout)
     command = [sys.executable, '-I', str(UPLOADER), 'upload', '--manifest', str(manifest), '--receipt', str(receipt)]
     if DRIVE_API_BASE is not None:
         command += ['--api-base', DRIVE_API_BASE, '--backoff', '0', '--read-retries', '1', '--timeout', '10']
+    elif mainline:
+        # A stalled GET must finish with a receipt before the 420s outer limit.
+        command += ['--timeout', '30', '--read-retries', '1']
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
         output, code = result.stdout + result.stderr, result.returncode
@@ -1426,13 +1446,18 @@ def prepare_mainline(date, state_root, run_root):
     if expected and expected != episode:
         raise ValueError('FIRST_FEED_EPISODE_MISMATCH')
     run = Path(run_root).resolve() / f'{date}-fri-mainline'
-    run.mkdir(mode=0o700, parents=True, exist_ok=False)
+    # Do not publish a half-built directory. Local IO retries get a fresh
+    # staging area, while successful plans still bind the canonical run paths.
+    run.parent.mkdir(parents=True, exist_ok=True)
+    if run.exists() or run.is_symlink():
+        raise FileExistsError(run)
+    staging = Path(tempfile.mkdtemp(prefix=run.name + '.prepare-', dir=run.parent))
     rows = []
 
     def freeze(relative, raw):
         target = run / Path(relative).name
         rows.append({'relative_path': relative, 'local_path': str(target), 'bytes': len(raw),
-                     'sha256': write_new(target, raw), 'mime': MATERIAL_MIME[target.suffix],
+                     'sha256': write_new(staging / target.name, raw), 'mime': MATERIAL_MIME[target.suffix],
                      'operation': 'create_or_reuse_exact', 'publish_last': False})
 
     issuance = f'{episode}/{formal_reader.MAINLINE_ISSUANCE}'
@@ -1477,8 +1502,10 @@ def prepare_mainline(date, state_root, run_root):
     rows[-1]['publish_last'] = True
     plan = {'allowed_root': INBOX_FOLDER, 'receipt': str(run / 'upload-receipt.json'), 'files': rows}
     path = run / 'upload-manifest.json'
+    digest = write_new(staging / path.name, json.dumps(plan).encode())
+    staging.rename(run)
     return {'status': 'READY_PARTIAL' if gaps else 'READY', 'episode': episode, 'gaps': gaps,
-            'manifest': str(path), 'manifest_sha256': write_new(path, json.dumps(plan).encode())}
+            'manifest': str(path), 'manifest_sha256': digest}
 
 
 def upload_mainline(ready):
@@ -1495,7 +1522,7 @@ def upload_mainline(ready):
     receipt = attempt / 'upload-receipt.json'
     if receipt.exists() or receipt.is_symlink():
         raise ValueError('DRIVE_MAINLINE_READBACK_REQUIRED')
-    code = run_api_uploader(attempt / path.name, receipt, attempt / 'uploader.log', timeout=420)
+    code = run_api_uploader(attempt / path.name, receipt, attempt / 'uploader.log', timeout=420, mainline=True)
     if not receipt.is_file() or receipt.is_symlink():
         raise ValueError('DRIVE_MAINLINE_READBACK_REQUIRED')
     raw = receipt.read_bytes()
@@ -1719,10 +1746,13 @@ def safe_alert_name(name):
 
 def unsent_names(ready, delivered, reason, mainline, missing=None):
     """Freeze only basenames from pinned local inputs. Never forward paths or API error text."""
-    names = []
+    names, hidden = [], 0
     def add(name):
+        nonlocal hidden
         if safe_alert_name(name):
             names.append(name)
+        else:
+            hidden += 1
     try:
         if delivered.get('api_manifest_path'):
             manifest = pinned_json(delivered['api_manifest_path'], delivered['api_manifest_sha256'], 'API_MANIFEST')
@@ -1745,14 +1775,16 @@ def unsent_names(ready, delivered, reason, mainline, missing=None):
     if not names:
         if isinstance(missing, str):
             add(Path(missing).name)
-        match = re.search(r'SOURCE_(?:REQUIRED_MISSING|CHANGED_DURING_READ): ([^\r\n]+)$', reason)
-        if match:
-            add(Path(match[1]).name)
+        pointer = ready.get('pointer') or {}
+        for detail in (reason, pointer.get('failure_reason'), pointer.get('source_gap')):
+            match = re.search(r'SOURCE_(?:REQUIRED_MISSING|CHANGED_DURING_READ): ([^\r\n]+)$', str(detail))
+            if match:
+                add(Path(match[1]).name)
         if not mainline:
             add('session-packet.json')
         elif not names:
             add(formal_reader.MAINLINE_ISSUANCE)
-    return list(dict.fromkeys(names))
+    return list(dict.fromkeys(names)), hidden
 
 
 def run_preparation(identity, prepare, upload, save, history=None):
@@ -1767,7 +1799,10 @@ def run_preparation(identity, prepare, upload, save, history=None):
             state['upload'] = delivered
         if retry and exhausted:
             state['retry_exhausted'] = True
-            state['unsent_files'] = unsent_names(ready or {}, delivered or {}, reason, mainline, missing)
+            names, hidden = unsent_names(ready or {}, delivered or {}, reason, mainline, missing)
+            state['unsent_files'] = names
+            if hidden:
+                state['hidden_file_count'] = hidden
             if not (ready or {}).get('episode'):
                 state['episode'] = retry.episode or mainline_stop_episode(identity['date'], identity['slot'])
         return save(state)
@@ -1786,6 +1821,8 @@ def run_preparation(identity, prepare, upload, save, history=None):
                         retry.episode = retry.episode or ready.get('episode')
                     if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
                         reason = ready.get('reason', 'preparation did not return a ready packet')
+                        if retry and ' Taipei cutoff;' in reason:
+                            return stopped(reason, exhausted=True)
                         if retry and temporary_read(reason):
                             if retry.wait():
                                 continue
@@ -1803,7 +1840,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
 
         # Preserve one status snapshot and one frozen packet across proven no-write attempts.
         if retry:
-            retry.timeout(5400)
+            retry.check_writer()
         stage = 'upload'
         def deliver():
             nonlocal ready
@@ -1811,24 +1848,35 @@ def run_preparation(identity, prepare, upload, save, history=None):
                     and not (retry and retry.previous_upload):
                 ready = attach_feed_status(ready, history)
             if retry:
-                retry.timeout(5400)
+                retry.check_writer()
             save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
             return upload(ready)
 
         while True:
+            began = time.monotonic()
             delivered = (history.run(stage, deliver, missing=ready.get('gaps', []), unknown_write=True)
                          if history else deliver())
             if not retry or not temporary_no_upload(delivered):
                 break
-            if not retry.wait():
-                return stopped(delivered['reason'], delivered, exhausted=True)
+            # A crash while sleeping must leave the proved non-write available
+            # to the existing late-first rule, never an ambiguous write intent.
+            save({'status': 'RETRYABLE', **identity, 'stage': stage, 'reason': delivered['reason'],
+                  'preparation': ready, 'upload': delivered})
             retry.previous_upload = delivered
+            retry.reserve = max(retry.reserve, time.monotonic() - began)
+            if not retry.wait(upload=True):
+                return stopped(delivered['reason'], delivered, exhausted=True)
         if retryable_no_upload(delivered):
             return save({'status': 'RETRYABLE', **identity, 'stage': stage, 'reason': delivered['reason'],
                          'preparation': ready, 'upload': delivered})
         if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
             return stopped('upload did not prove same-episode DONE; inspect external readback', delivered)
         return save({'status': 'DONE', **identity, 'preparation': ready, 'upload': delivered})
+    except RetryWindowClosed:
+        if retry.previous_upload:
+            return stopped(retry.previous_upload['reason'], retry.previous_upload, exhausted=True)
+        stage = 'prepare' if mainline else 'method_preflight'
+        return stopped('FEED_RETRY_DEADLINE', exhausted=True)
     except Exception as error:
         detail = getattr(error, 'google_reason', None)
         return stopped(feed_status.redact(f'{type(error).__name__}: {error}'),
@@ -2530,7 +2578,8 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     unsent = [name for name in stopped.get('unsent_files', []) if safe_alert_name(name)]
     if unsent:
         scheduled = {'mainline': '17:20', 2: '18:40'}.get(number, '15:35') if slot == 'fri' else '15:35'
-        body += f' {scheduled} 沒送到：'
+        scope = '整批未送，已知檔名' if stopped.get('stage') == 'prepare' else '沒送到'
+        body += f' {scheduled} {scope}：'
         # The Telegram transport clips at 3900 UTF-16 units. Keep whole names
         # and point to the immutable slot record for a large batch.
         for index, name in enumerate(unsent):
@@ -2538,6 +2587,9 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
                 body += f'…另有 {len(unsent) - index} 個檔，完整清單見 {key}.json 的 unsent_files'
                 break
             body += ('、' if index else '') + name
+        hidden = stopped.get('hidden_file_count')
+        if type(hidden) is int and hidden > 0:
+            body += f'（另有 {hidden} 個檔名不顯示）'
     busy = slot == 'fri' and result.get('feed_number') == 'mainline' and reason == 'DRIVE_WRITER_BUSY'
     if busy:
         body = f'{date} {episode} 本週研究主線名單沒送到寫稿端，原因是鎖忙。請 t11 處理。'
