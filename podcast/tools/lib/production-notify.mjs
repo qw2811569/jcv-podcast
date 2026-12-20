@@ -112,7 +112,7 @@ export function classifyLaneResult(lane, result = {}) {
       next: result.next_action ?? 'mainline-preflight 已由 G15 退休；查本輪既有受控 writer log 與 import graph，不重裝舊排程。' }
   }
   if (lane === 'mainline') {
-    if (['NOT_DUE', 'ISSUED_VERIFIED', 'APP_DELEGATED'].includes(status)) return null
+    if (['NOT_DUE', 'READY', 'ISSUED', 'ALREADY_ISSUED', 'ISSUED_VERIFIED', 'APP_DELEGATED'].includes(status)) return null
     if (status === 'WRITER_STARTUP_FAILED') return { lane, episode, status, kind: 'blocked',
       owner: 'Code（研究主線程式啟動）', missing: list(result.error),
       next: result.next_action ?? 'mainline-preflight 已由 G15 退休；查本輪既有受控 writer log 與 import graph，不重裝舊排程。' }
@@ -137,15 +137,14 @@ export function classifyLaneResult(lane, result = {}) {
         missing: [terminal ? `研究主線以 ${terminal} 結案，並非事前 STOCK／CASH` : '結案類型缺失'],
         next: '核對正式結算類型與來源；不得把圖卡空格當成推薦。' }
     }
-    if (['ISSUANCE_REQUIRED', 'FOUR_WEEK_REVIEW_REQUIRED', 'MISSED_RECORDING_REQUIRED'].includes(status)) {
+    if (['ISSUANCE_REQUIRED', 'MISSED_RECORDING_REQUIRED'].includes(status)) {
       return { lane, episode, status, kind: 'blocked',
         owner: status === 'MISSED_RECORDING_REQUIRED'
           ? result.writer_status === 'DECISION_DISPUTED' ? 'Code（研究主線具名分歧與漏發登記）' : 'Code（研究主線漏發登記）'
           : '研究主線（Codex＋Claude）',
-        missing: [status === 'FOUR_WEEK_REVIEW_REQUIRED' ? '前四週正式回顧'
-          : status === 'MISSED_RECORDING_REQUIRED'
-            ? result.writer_status === 'DECISION_DISPUTED' ? '雙方具名分歧，逾期漏發尚未登記' : '逾期漏發尚未登記'
-            : '本集正式 STOCK／CASH 發行'],
+        missing: [status === 'MISSED_RECORDING_REQUIRED'
+          ? result.writer_status === 'DECISION_DISPUTED' ? '雙方具名分歧，逾期漏發尚未登記' : '逾期漏發尚未登記'
+          : '本集正式 STOCK／CASH 發行'],
         next: result.next_action ?? '研究主線決策未交；稿件與圖卡 lane 不會代寫' }
     }
     return { lane, episode, ...(result.target_date ? { target_date: result.target_date } : {}),
@@ -300,8 +299,10 @@ export function classifyLaneResult(lane, result = {}) {
 
 export function renderNotification(event) {
   // 集號未能判定時明說，不冒用任何集號（例如 tick 崩潰且 registry 也讀不到）。
-  const ep = (event.episode ?? '').toUpperCase()
-    || (event.lane === 'mainline' && event.status === 'FOUR_WEEK_REVIEW_REQUIRED' ? '前四週回顧' : '集數未能判定')
+  const ep = (event.episode ?? '').toUpperCase() || '集數未能判定'
+  if (event.lane === 'mainline' && event.status === 'FOUR_WEEK_REVIEW_OVERDUE') {
+    return { title: '韭菜之聲｜研究主線回顧提醒', body: event.next }
+  }
   const laneName = event.lane === 'preflight'
     ? event.status === 'OWNER_INPUT_REQUIRED' ? '錄前本人待答' : '錄前工程待修'
     : ({ delivery: '稿件', mainline: '研究主線', 'mainline-startup': '研究主線',
@@ -660,18 +661,11 @@ export async function notifyLaneResult({ podcastDir, lane, result, now = new Dat
   secondaries = undefined, secondaryDeadlineMs = SECONDARY_DEADLINE_MS }) {
   try {
     const classified = classifyLaneResult(lane, result)
-    if (!classified) return { action: 'ignored', status: result?.status ?? null }
-    // The four-week review belongs to the completed cohort, not whichever
-    // episode happens to be active when a ten-minute tick runs.
-    const reviewAcrossEpisodes = lane === 'mainline' && classified.status === 'FOUR_WEEK_REVIEW_REQUIRED'
-      && classified.episode === null
-    const event = { ...classified, episode: reviewAcrossEpisodes ? null : classified.episode ?? episodeHint ?? null }
+    const episode = (classified ? classified.episode : result?.episode) ?? episodeHint ?? null
     const p = paths(podcastDir)
-    const key = `${lane}:${event.episode ?? 'unresolved'}`
-    return await serialized(`${p.state}\0${key}`, async () => {
+    const send = (event, key, signature) => serialized(`${p.state}\0${key}`, async () => {
       fs.mkdirSync(p.dir, { recursive: true })
       const message = renderNotification(event)
-      const signature = digest({ lane, episode: event.episode, status: event.status, owner: event.owner, missing: event.missing, next: event.next, url: event.url ?? null })
       const channels = secondaries === undefined ? secondaryTransports(podcastDir) : Array.isArray(secondaries) ? secondaries : []
       // 主通道先開始送（transport 同步被叫到）；次要通道在背景送，不影響主通道的判斷、回傳與耗時。
       let onStart
@@ -688,6 +682,33 @@ export async function notifyLaneResult({ podcastDir, lane, result, now = new Dat
       }
       return await primary
     })
+    // Keep the ordinary lane alert independent of the weekly reminders.
+    let receipt
+    if (classified) {
+      const event = { ...classified, episode }
+      receipt = await send(event, `${lane}:${episode ?? 'unresolved'}`,
+        digest({ lane, episode, status: event.status, owner: event.owner, missing: event.missing, next: event.next, url: event.url ?? null }))
+    }
+    if (lane === 'mainline' && ['READY', 'ISSUANCE_REQUIRED', 'ISSUED', 'ALREADY_ISSUED', 'ISSUED_VERIFIED'].includes(result?.status)
+      && Number.isSafeInteger(result.sequence) && Array.isArray(result.warnings)) {
+      const reminders = []
+      for (const warning of result.warnings) {
+        if (warning?.code !== 'FOUR_WEEK_REVIEW_OVERDUE' || !/^[1-9]\d*–[1-9]\d*$/u.test(warning.range)
+          || !['UNSIGNED', 'UNSETTLED'].includes(warning.reason)) continue
+        const reason = warning.reason === 'UNSIGNED' ? '還沒簽完' : '還沒全部結算'
+        const key = `mainline:review:${result.sequence}:${warning.range.replace('–', '-')}`
+        const event = { lane, episode, status: warning.code, kind: 'warning', owner: '研究主線',
+          next: `本週選股照發，但第 ${warning.range} 週回顧欠著（${reason}），請另行補齊。` }
+        // Settlement progress, writer status and other intervals must not reset this key.
+        reminders.push(await send(event, key, digest(key)))
+      }
+      if (reminders.length) {
+        const summary = receipt ?? reminders.find(item => !notifyReported(item))
+          ?? reminders.find(item => item.action === 'notified') ?? reminders[0]
+        return { ...summary, reminders }
+      }
+    }
+    return receipt ?? { action: 'ignored', status: result?.status ?? null }
   } catch (error) {
     return { action: 'notify_error', error: error.message }
   }

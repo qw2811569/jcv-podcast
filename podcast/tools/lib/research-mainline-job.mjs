@@ -1,7 +1,7 @@
 // Independent research-mainline issuance lane (STOCK/CASH, never MISSED/VOID).
 // Code only schedules, validates and registers exact bytes. The judgment comes
 // from Codex + Claude memos, a shared decision proposal, and a mutual review in
-// which both parties sign the same proposal SHA. External calendar/review/
+// which both parties sign the same proposal SHA. External calendar/
 // registry blockers are decided before a model is spawned; proposal validity
 // is checked after the synthesis stage, before mutual review.
 import fs from 'node:fs'
@@ -18,6 +18,7 @@ import {
   RESEARCH_MAINLINE_POLICY_CONTRACT_V2,
   RESEARCH_MAINLINE_POLICY_CONTRACT_V3,
   RESEARCH_MAINLINE_STRATEGY_ID,
+  fourWeekReviewWarnings,
   normalizeResearchMainlineEpisode,
   parseResearchMainlineTradingCalendar,
   researchMainlineWeekday,
@@ -128,7 +129,7 @@ export function inspectResearchMainlineJob({ podcastDir, episode: input = null, 
   const local = taipei(now)
   const blockers = []
   const block = (code, message) => { blockers.push({ code, message }) }
-  const base = { episode: null, sequence: null, selection_date: null, blockers, model_calls: 0 }
+  const base = { episode: null, sequence: null, selection_date: null, blockers, warnings: [], model_calls: 0 }
 
   let registry
   try { registry = JSON.parse(fs.readFileSync(contained(root, 'episode-registry.json'), 'utf8')) }
@@ -166,6 +167,7 @@ export function inspectResearchMainlineJob({ podcastDir, episode: input = null, 
   if (existing.length) {
     const entry = existing[0]
     base.sequence = entry.sequence
+    base.warnings = fourWeekReviewWarnings(index, entry.sequence)
     const journalRaw = readIf(root, paths.journal)
     if (journalRaw) {
       let phase
@@ -233,19 +235,7 @@ export function inspectResearchMainlineJob({ podcastDir, episode: input = null, 
   base.window = window
   base.calendar_sha256 = calendar?.sha256 ?? null
 
-  // four-week review: every closed block before this sequence needs a signed row.
-  for (let start = 1; start + 3 <= sequence - 1; start += 4) {
-    const end = start + 3
-    const group = weekly.filter(entry => entry.sequence >= start && entry.sequence <= end)
-    if (group.length !== 4 || group.some(entry => !entry.settlement_ref)) {
-      block('FOUR_WEEK_REVIEW_REQUIRED', `第 ${start}–${end} 週尚未全部結算，不能發第 ${sequence} 週`)
-      break
-    }
-    if (!index.reviews.some(review => review.start_sequence === start && review.end_sequence === end)) {
-      block('FOUR_WEEK_REVIEW_REQUIRED', `第 ${start}–${end} 週正式回顧未簽；第 ${sequence} 週發行前必須先完成`)
-      break
-    }
-  }
+  base.warnings = fourWeekReviewWarnings(index, sequence)
   if (!blockers.length && weekly.length) {
     try { checkResearchMainlineStrategyState(root, weekly.at(-1).episode) }
     catch (error) { block('POLICY_BLOCKED', `既有帳本未通過完整 checker：${error.message}`) }
@@ -916,7 +906,12 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
   }
 
   // 5. commit under the shared settlement lock; journal survives a crash.
+  // Persist before the commit so a crash after index publication cannot
+  // lose the snapshot. commitIssuance checks the same index bytes under lock.
+  state.issuance_warnings = gate.warnings
+  writeState(root, paths, state)
   const commit = commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clock })
+  if (commit.status !== 'ISSUED') delete state.issuance_warnings
   return stop(commit.status, commit)
 }
 
