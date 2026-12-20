@@ -34,8 +34,10 @@ import {
 } from './lib/forecast-role-rendered-text.mjs'
 
 // R075 recorded PNG 補帳另附 --retro-ruling FILE --reveal-attestation FILE --official-list FILE。
-if (process.argv.some(arg => ['--source', '--retro-ruling', '--reveal-attestation'].includes(arg))) {
+const retroSupplement = process.argv.some(arg => /^--(?:transcript-aliases|published-verdicts)(?:=|$)/u.test(arg))
+if (retroSupplement || process.argv.some(arg => ['--source', '--retro-ruling', '--reveal-attestation'].includes(arg))) {
   try {
+    if (retroSupplement && !process.argv.includes('--retro-ruling')) throw new Error('補充原件只限 retro 補帳')
     const { freezeOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
     await freezeOwnerRuledCard(path.resolve(import.meta.dirname, '..'), process.argv.slice(2))
     process.exit(0)

@@ -466,3 +466,29 @@ for (const [flag, file, setup] of [
     block(f.verify([...source, flag, file]), /retro/u)
   })
 }
+
+test('retro 不把漲兩成四的前半句當成漲兩成', t => {
+  const f = fixture(t)
+  withAliases(f)
+  amend(f, 'attest.json', a => { a.items[0].return_pct = 20 })
+  amend(f, 'aliases.json', a => { a.items[0].evidence = '漲兩成' })
+  block(f.freeze(), /佐證/u)
+})
+
+for (const [name, file, change, error] of [
+  ['對照指定行', 'transcript-aliases.json', a => { a.items[0].at = '[00:15]' }, /heard/u],
+  ['發布內文 SHA', 'published-verdicts.json', p => { p.body.sha256 = '0'.repeat(64) }, /SHA 不符/u],
+  ['對照窗長', 'recorded-verdicts.json', r => { r.transcript_aliases.window_seconds = 99 }, /推定收據/u],
+  ['內文來源', 'recorded-verdicts.json', r => { delete r.published_verdicts }, /推定收據/u],
+]) {
+  test(`retro 重算 source_refs 仍擋竄改${name}`, t => {
+    const f = fixture(t)
+    withAliases(f)
+    withPublished(f)
+    pass(f.freeze())
+    const saved = `${f.archive}/${file}`
+    amend(f, saved, change)
+    amend(f, f.snapshot, s => { s.source_refs.find(r => r.path === saved).sha256 = sha(fs.readFileSync(f.file(saved))) })
+    block(f.verify([]), error)
+  })
+}
