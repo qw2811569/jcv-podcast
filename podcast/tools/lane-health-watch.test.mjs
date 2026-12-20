@@ -104,9 +104,8 @@ test('review R1: observer hook failure cannot turn successful lane into failed u
  assert.match(service,/^ExecStartPre=-\S+\/node .*lane-health-watch.mjs --begin %i$/m)
 })
 
-test('review R1: real begin/end CLI binds current invocation, dedupes runtime terminal, and catches failure before first receipt',async t=>{
- const {spawnSync}=await import('node:child_process');const {createHash}=await import('node:crypto')
- const {runTemporaryLane}=await import('./run-temporary-vm-lane.mjs');const {runtimeHistory}=await import(modulePath)
+async function healthCliFixture(t) {
+ const {createHash}=await import('node:crypto')
  const repo=fs.mkdtempSync(path.join(os.tmpdir(),'health-invocation-cli-'));t.after(()=>fs.rmSync(repo,{recursive:true,force:true}))
  const root=path.join(repo,'podcast');const copied=new Set()
  function copy(relative){
@@ -123,6 +122,13 @@ test('review R1: real begin/end CLI binds current invocation, dedupes runtime te
  const files=[...copied,'podcast-release-trigger.sh'].map(rel=>({path:`podcast/tools/${rel}`,sha256:hash(fs.readFileSync(path.join(root,'tools',rel)))}))
  const manifest=JSON.stringify({schema:'podcast-vm-runtime/v1',files});fs.writeFileSync(path.join(repo,'deploy/vm-runtime-manifest.json'),manifest)
  const env={...process.env,PODCAST_VM_CONFIG_SHA256:hash(config),PODCAST_VM_MANIFEST_SHA256:hash(manifest),PODCAST_DISABLE_TELEGRAM_ALERT:'1',PODCAST_DISABLE_DESKTOP_ALERT:'1'}
+ return { root, env }
+}
+
+test('review R1: real begin/end CLI binds current invocation, dedupes runtime terminal, and catches failure before first receipt',async t=>{
+ const {spawnSync}=await import('node:child_process')
+ const {runTemporaryLane}=await import('./run-temporary-vm-lane.mjs');const {runtimeHistory}=await import(modulePath)
+ const {root,env}=await healthCliFixture(t)
  const cli=(flag,invocation,extra={})=>spawnSync(process.execPath,[path.join(root,'tools/lane-health-watch.mjs'),flag,'release'],{env:{...env,INVOCATION_ID:invocation,...extra},encoding:'utf8'})
  assert.equal(cli('--begin','one').status,0)
  const result=await runTemporaryLane({podcastDir:root,lane:'release',expectedMode:'production-vm',env});assert.equal(result.exit_code,2)
@@ -349,4 +355,163 @@ test('G13 只觀察 active_episode 的截止日，不因同日其他列或列順
       notify: async event => { futureSent.push(event); return { outcome: 'sent' } } })
     assert.deepEqual(futureSent, [])
   }
+})
+
+test('watch.lock retains the OS lock through notify and releases it after the check', async t => {
+  const { watchLaneHealth } = await import(modulePath)
+  const { root: podcastDir } = fixture(t)
+  const now = new Date('2026-10-16T08:40:00Z')
+  const competing = () => watchLaneHealth({ podcastDir, now, notify: assert.fail })
+  let busy
+  const result = await watchLaneHealth({ podcastDir, now, notify: async () => {
+    busy = await competing()
+    return { outcome: 'sent' }
+  } })
+  assert.equal(result.status, 'CHECKED')
+  assert.deepEqual(busy, { status: 'BUSY' })
+  assert.equal((await competing()).status, 'CHECKED')
+})
+
+for (const scenario of ['no invocation', 'crash before receipt', 'missing output after success']) {
+  test(`watchdog sends once: ${scenario}`, async t => {
+    const { watchLaneHealth, beginLaneObservation, observeServiceResult } = await import(modulePath)
+    const { root: podcastDir, receipt } = fixture(t)
+    const lane = 'release'
+    const calls = []
+    const check = time => watchLaneHealth({ podcastDir, now: new Date(`2026-10-16T${time}:00Z`),
+      notify: async event => { calls.push(event.key); return { outcome: 'sent' } } })
+    if (scenario === 'crash before receipt') {
+      for (const n of [1, 2]) {
+        const env = { INVOCATION_ID: `job-${n}`, SERVICE_RESULT: 'exit-code', EXIT_CODE: 'exited', EXIT_STATUS: '127' }
+        const begin = beginLaneObservation({ podcastDir, lane, env, now: new Date(`2026-10-16T07:0${n}:00Z`) })
+        observeServiceResult({ podcastDir, lane, env, begin, now: new Date(`2026-10-16T07:0${n}:30Z`) })
+        await check(`07:0${n + 1}`)
+        assert.equal(calls.length, n - 1)
+      }
+      await check('07:10')
+      assert.deepEqual(calls, ['2026-10-16:release:1'])
+    } else {
+      if (scenario === 'missing output after success') receipt(lane, 1, 0)
+      await check('08:29')
+      assert.deepEqual(calls, [])
+      await check('08:30')
+      await check('08:35')
+      assert.deepEqual(calls, ['2026-10-16:ep64:research:1'])
+    }
+  })
+}
+
+test('runtime flock uses the pinned platform binary, only conflict means busy', async () => {
+  const { tryRuntimeFlock } = await import('./lib/runtime-flock.mjs')
+  for (const [platform, binary] of [['linux', '/usr/bin/flock'], ['darwin', '/opt/homebrew/bin/flock']]) {
+    const run = result => tryRuntimeFlock(42, platform, (file, args, options) => {
+      assert.equal(file, binary)
+      assert.deepEqual(args, ['-n', '-E', '75', '3'])
+      assert.equal(options.stdio[3], 42)
+      return result
+    })
+    assert.deepEqual(run({ status: 0 }), { locked: true })
+    assert.deepEqual(run({ status: 75 }), { busy: true })
+    for (const result of [{ status: 1 }, { status: null, signal: 'SIGTERM' },
+      { status: null, error: { code: 'ENOENT' } }, { status: 0, error: { code: 'ETIMEDOUT' } }]) {
+      assert.ok(run(result).error)
+    }
+  }
+  assert.ok(tryRuntimeFlock(42, 'unknown', assert.fail).error)
+})
+
+test('unopenable watch.lock cannot send or mark an incident', async t => {
+  const { watchLaneHealth } = await import(modulePath)
+  const { root: podcastDir } = fixture(t)
+  const dir = path.join(podcastDir, 'data/lane-health')
+  fs.mkdirSync(path.join(dir, 'watch.lock'), { recursive: true })
+  let calls = 0
+  await assert.rejects(watchLaneHealth({ podcastDir, now: new Date('2026-10-16T08:40:00Z'),
+    notify: async () => { calls++ } }), /EISDIR/u)
+  assert.equal(calls, 0)
+  assert.equal(fs.existsSync(path.join(dir, 'state.json')), false)
+})
+
+test('mac launcher brackets each watched lane, preserves exit on hook errors and passes the service result', async t => {
+  const { spawnSync } = await import('node:child_process')
+  const { HEALTH_LANES } = await import(modulePath)
+  const { root } = fixture(t)
+  const script = path.join(import.meta.dirname, 'run-mac-health-lane.sh')
+  const calls = path.join(root, 'calls')
+  const node = path.join(root, 'node')
+  fs.writeFileSync(node, `#!/bin/bash
+echo "\${1##*/} $2 $3 $4|$INVOCATION_ID|$SERVICE_RESULT|$EXIT_CODE|$EXIT_STATUS" >> "$CALLS"
+case "$1" in
+  */lane-health-watch.mjs) exit 9 ;;
+  */run-temporary-vm-lane.mjs) exit "$LANE_RC" ;;
+  *) exit 88 ;;
+esac
+`, { mode: 0o700 })
+  const invoke = (lane, rc) => {
+    fs.writeFileSync(calls, '')
+    const result = spawnSync('/bin/bash', [script, node, lane], {
+      env: { ...process.env, CALLS: calls, LANE_RC: String(rc) }, encoding: 'utf8', timeout: 10000,
+    })
+    assert.equal(result.status, rc, result.stderr)
+    return fs.readFileSync(calls, 'utf8').trim().split('\n').map(line => line.split('|'))
+  }
+  const ids = new Set()
+  for (const lane of HEALTH_LANES) {
+    for (const rc of [0, 127]) {
+      const rows = invoke(lane, rc)
+      assert.deepEqual(rows.map(row => row[0].trim()), [
+        `lane-health-watch.mjs --begin ${lane}`, `run-temporary-vm-lane.mjs --mode production-vm ${lane}`,
+        `lane-health-watch.mjs --lane ${lane}`,
+      ])
+      const id = rows[0][1]
+      assert.match(id, /^[A-Za-z0-9_-]{1,64}$/u)
+      assert.ok(!ids.has(id))
+      ids.add(id)
+      assert.deepEqual(rows[2].slice(1), [id, rc ? 'exit-code' : 'success', 'exited', String(rc)])
+    }
+  }
+  const timer = invoke('lane-health', 9)
+  assert.equal(timer.length, 1)
+  assert.equal(timer[0][0].trim(), 'lane-health-watch.mjs')
+})
+
+test('mac timer uses the host wrapper every five minutes without an immediate run', async () => {
+  const { spawnSync } = await import('node:child_process')
+  const plist = path.resolve(import.meta.dirname, '../../deploy/lane-health/local.jcv.podcast.lane-health.plist')
+  const parsed = spawnSync('python3', ['-I', '-c',
+    'import json,plistlib,sys; print(json.dumps(plistlib.load(open(sys.argv[1],"rb"))))', plist], { encoding: 'utf8' })
+  assert.equal(parsed.status, 0, parsed.stderr)
+  const job = JSON.parse(parsed.stdout)
+  assert.equal(job.Label, 'local.jcv.podcast.lane-health')
+  assert.equal(job.StartInterval, 300)
+  assert.ok(!job.RunAtLoad && !job.KeepAlive)
+  assert.deepEqual(job.ProgramArguments, [
+    '/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/bin/jcv-podcast-lane.sh', 'lane-health',
+  ])
+})
+
+test('mac wrapper runs real pinned hooks and the timer reads the same history', async t => {
+  const { spawnSync } = await import('node:child_process')
+  const { root, env } = await healthCliFixture(t)
+  const script = path.join(root, 'tools/run-mac-health-lane.sh')
+  fs.copyFileSync(path.join(import.meta.dirname, 'run-mac-health-lane.sh'), script)
+  const run = lane => {
+    // Three serial Node starts and pin checks for a lane, one for the timer.
+    const result = spawnSync('/bin/bash', [script, process.execPath, lane], {
+      env, encoding: 'utf8', timeout: 120000,
+    })
+    assert.ifError(result.error)
+    return result
+  }
+  const read = name => JSON.parse(fs.readFileSync(path.join(root, 'data/lane-health', name), 'utf8'))
+  const lane = run('release')
+  assert.equal(lane.status, 2, lane.stderr)
+  const begin = read('begins/release.json')
+  const row = read(`observations/release/${begin.invocation}.json`)
+  assert.equal(row.execution_started_at, begin.started_at)
+  assert.equal(row.status, 'COMMAND_FAILED')
+  assert.equal(row.exit_code, 2)
+  const timer = run('lane-health')
+  assert.equal(timer.status, 0, timer.stderr)
+  assert.deepEqual(JSON.parse(timer.stdout).incidents, [], 'one failed run counts once across both hooks')
 })

@@ -1007,7 +1007,7 @@
     },
     {
       "path": "podcast/tools/lib/lane-health-watch.mjs",
-      "sha256": "a671a122dc472eb88095a093ae2594cbb5d8191951360ebdca6de93c64815e46"
+      "sha256": "e68625a661c9497d0f9b6346a4b61de5d98fd375187250e16e0e38ec42887a54"
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
@@ -1308,6 +1308,10 @@
     {
       "path": "podcast/tools/lib/run-child.mjs",
       "sha256": "84e870766decefce56dd6f35ef073708f28e514355a250a2384a9fe4bf715d57"
+    },
+    {
+      "path": "podcast/tools/lib/runtime-flock.mjs",
+      "sha256": "1534e5240fb9ab4659f361173b208f2d582634ddd4222f5da5721477cd5a69f0"
     },
     {
       "path": "podcast/tools/lib/runtime-result.mjs",
@@ -1674,12 +1678,16 @@
       "sha256": "67105e95d07ca44bf03d3bad7d302b232443d98b9e8dc81b9aab9bd5130efa1a"
     },
     {
+      "path": "podcast/tools/run-mac-health-lane.sh",
+      "sha256": "59f9be30bc56baa1acd389730f408ae79daff0259d30dea032804d92750e5cb4"
+    },
+    {
       "path": "podcast/tools/run-negative-fixtures.mjs",
       "sha256": "f6ec3525fb2bf0f225428d0ba9043f745e358a3aab048ca6ba55beea8ff53b52"
     },
     {
       "path": "podcast/tools/run-podcast-author-job.mjs",
-      "sha256": "573d24fefc772234256eb3c847d9590eb72f6786476c67b7e70bb12e51568c9f"
+      "sha256": "c434dfa7f5bd4dd585ea4036afb52b55111587f63c865092cf6782f88e9f662a"
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
