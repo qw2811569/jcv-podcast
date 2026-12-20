@@ -138,9 +138,25 @@ export function loadMainlineCorrections(podcastDir, index, preview = null) {
   const dir = path.join(root, CORRECTION_DIR)
   const count = rows.length - (preview ? 1 : 0)
   if (fs.existsSync(dir)) {
-    if (fs.realpathSync(dir) !== dir || fs.readdirSync(dir).length !== count) {
-      fail('owner_corrections 收據數量不符或目錄不安全，檢查刪改或未完成的寫入')
+    if (fs.realpathSync(dir) !== dir) fail('owner_corrections 收據目錄不安全')
+    const names = fs.readdirSync(dir).filter(name => name !== '.DS_Store').sort()
+    for (const [i, name] of names.entries()) {
+      const expected = path.basename(correctionPaths(i).dir)
+      if (name !== expected || !fs.lstatSync(path.join(dir, name)).isDirectory()) {
+        fail('owner_corrections 收據目錄不符：' + name)
+      }
     }
+    // Only the final rename consumes pending-index.json. An interruption
+    // between renames must neither publish a result nor block old readers.
+    if (names.length === count + 1 && !preview) {
+      const pending = path.join(dir, names.at(-1), 'pending-index.json')
+      if (fs.existsSync(pending) && fs.realpathSync(pending) === pending && fs.statSync(pending).isFile()) {
+        const proposed = JSON.parse(fs.readFileSync(pending))
+        if (proposed.owner_corrections?.length === count + 1
+          && isDeepStrictEqual(proposed.owner_corrections.slice(0, count), rows)) names.pop()
+      }
+    }
+    if (names.length !== count) fail('owner_corrections 收據數量不符，檢查刪改或以 --resume 續作')
   } else if (count !== 0) fail('owner_corrections 缺收據')
   if (!rows.length) return []
   const lineage = loadResearchMainlinePolicyLineage({ podcastDir, activeRef: index.active_policy_ref })

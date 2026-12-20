@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
 import { inspectResearchMainlineJob, JOB_STATE_CONTRACT } from './research-mainline-job.mjs'
-import { validateResearchMainlineIndex, effectiveMainlineEntries } from './research-mainline-strategy.mjs'
+import { validateResearchMainlineIndex } from './research-mainline-strategy.mjs'
 import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './friday-selection-authority.mjs'
 
 function taipeiNow(now) {
@@ -38,7 +38,8 @@ const WRITER_AUTO_RETRY_STATUSES = new Set(['MODEL_STAGE_FAILED', 'MODEL_STILL_R
 export function verifiedMainlineForEpisode(mainline, episode) {
   return mainline?.episode === episode && (mainline.status === 'ISSUED_VERIFIED'
     || (mainline.status === 'TERMINAL_VERIFIED'
-      && FRIDAY_PROCESS_TERMINAL_STATUSES.includes(mainline.settlement_status)))
+      && (FRIDAY_PROCESS_TERMINAL_STATUSES.includes(mainline.settlement_status)
+        || (mainline.owner_correction === true && mainline.settlement_status === 'CLOSED_CASH'))))
 }
 
 function pausedWriter(root, episode) {
@@ -129,13 +130,14 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
     ? Object.entries(registry.episodes ?? {}).find(([, entry]) =>
       entry?.slot_type === 'fri' && entry.air_date === expectedNext) ?? []
     : null
-  const matching = effectiveMainlineEntries(index).filter(entry => entry.episode === episode)
+  const matching = index.entries.filter(entry => entry.episode === episode)
   if (issuanceDue || pastFridayDeadline) {
     if (matching.length > 1) return { status: 'INPUT_BLOCKED', episode, error: '同集研究主線 index 重複登記' }
     if (matching.length === 1 && route?.route !== APP_ROUTE) {
       try {
         const checked = verify(root, episode)
         return { status: matching[0].issuance_ref ? 'ISSUED_VERIFIED' : 'TERMINAL_VERIFIED', episode,
+          ...(checked?.target_terminal_status === 'CLOSED_CASH' && { owner_correction: true }),
           ...(!matching[0].issuance_ref ? { settlement_status: checked?.target_terminal_status ?? null,
             review_required: matching[0].sequence % 4 === 0
               && !index.reviews.some(review => review.end_sequence === matching[0].sequence) } : {}) }

@@ -165,6 +165,27 @@ test('EP58 圖卡來源認當集方法快照，root 新版不重跑卡；市場�
   assert.equal(second.unchanged_blocker, true)
   assert.equal(fs.readFileSync(receiptPath, 'utf8'), blockedReceipt)
 })
+test('JP-68 更正清單不改週三或週五圖卡簽核，原始結算改動仍可偵測', t => {
+  for (const slot of ['wed', 'fri']) {
+    const f = fixture(t, { slot, episode: 903 })
+    f.writeBrief()
+    const rel = 'data/strategy-evaluation/research-mainline-shadow-index.json'
+    const file = path.join(f.root, rel)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const index = { entries: [{ episode: 'ep901', settlement_ref: { path: 'fixture', sha256: 'a'.repeat(64) } }], reviews: [] }
+    const snapshot = () => {
+      fs.writeFileSync(file, JSON.stringify(index, null, 2) + '\n')
+      return cardSourceSnapshot(f.root, f.ep)[rel]
+    }
+    const before = snapshot()
+    index.owner_corrections = []
+    assert.equal(snapshot(), before)
+    index.owner_corrections.push({ episode: 'ep901', status: 'CLOSED_CASH' })
+    assert.equal(snapshot(), before)
+    index.entries[0].settlement_ref.sha256 = 'b'.repeat(64)
+    assert.notEqual(snapshot(), before)
+  }
+})
 test('未來生效的研究主線政策與後續 cohort 不使已驗舊卡失效；舊 cohort 變動仍擋', t => {
   const f = fixture(t, { episode: 58 })
   f.writeBrief()

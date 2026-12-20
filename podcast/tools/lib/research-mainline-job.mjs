@@ -23,7 +23,7 @@ import {
   researchMainlineWeekday,
   resolveResearchMainlineExecutionWindow,
   validateResearchMainlineCandidateUniverse,
-  validateResearchMainlineIndex, effectiveMainlineEntries,
+  validateResearchMainlineIndex,
   validateResearchMainlineIssuance,
 } from './research-mainline-strategy.mjs'
 import {
@@ -161,7 +161,7 @@ export function inspectResearchMainlineJob({ podcastDir, episode: input = null, 
   }
   base.policy_ref = effective.ref
 
-  const existing = effectiveMainlineEntries(index).filter(entry => entry.episode === episode)
+  const existing = index.entries.filter(entry => entry.episode === episode)
   const issuanceOnDisk = fs.existsSync(contained(root, paths.issuance))
   if (existing.length) {
     const entry = existing[0]
@@ -179,10 +179,15 @@ export function inspectResearchMainlineJob({ podcastDir, episode: input = null, 
         return finish(base)
       }
     }
-    try { checkResearchMainlineStrategyState(root, episode) }
+    let checked
+    try { checked = checkResearchMainlineStrategyState(root, episode) }
     catch (error) {
       block('RECOVERY_REQUIRED', `${episode} 雖在 index 登記，但完整 checker 未過：${error.message}`)
       return finish(base)
+    }
+    if (checked.target_terminal_status === 'CLOSED_CASH') {
+      return finish({ ...base, status: 'ALREADY_TERMINAL', settlement_status: checked.target_terminal_status,
+        next_action: '本集依本人改判空手結算，保留原始漏發紀錄，不重新發行。' })
     }
     return finish({ ...base, status: entry.issuance_ref ? 'ALREADY_ISSUED' : 'ALREADY_TERMINAL',
       next_action: entry.issuance_ref ? '本集已有登記的 issuance；不重寫。'
