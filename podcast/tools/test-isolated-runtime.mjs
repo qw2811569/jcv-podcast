@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url'
 export const DEFAULT_REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const FIXTURE_DIR = 'podcast/tools/fixtures/launcher-snapshot'
 export const MANIFEST_PIN = Object.freeze({
-  bytes: 1398,
-  sha256: 'b73d666d9350be7b6e7945a1410b3b63a8db457a6ae35fd2ad7f613e5da34056',
+  bytes: 1551,
+  sha256: 'b1752c9ca0beb61ff37016493faeb0e9d9164617286aceac25b7f7c2c4fcd951',
 })
 export const LAUNCHER_FILES = Object.freeze([
   'scripts/launch-claude.sh',
