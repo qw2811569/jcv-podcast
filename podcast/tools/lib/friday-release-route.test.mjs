@@ -349,3 +349,19 @@ test('EP78 HA 12/4：宣告時限為播出日（台北）23:59:59 前，嚴格�
     assert.deepEqual(declareFridayReleaseRoute({ podcastDir: g.root, now: new Date('2026-11-06T15:00:00Z') }), first)
   })
 })
+
+test('JP-59 依播出日分帳，歷史集的研究帳及所有集的已掃描圖卡仍禁止事後宣告', t => {
+  for (const [episode, date, file] of [
+    [82, '2026-12-18', 'research-mainline-shadow-issuance.json'],
+    [84, '2026-12-18', 'research-mainline-shadow-settlement.json'],
+    [84, '2026-12-25', 'biaotai-raw-scan.json'],
+    [86, '2027-01-01', 'published-calls.json'],
+  ]) {
+    const f = fixture(t)
+    const ep = 'ep' + episode
+    f.put('podcast/episode-registry.json', { active_episode: ep,
+      episodes: { [ep]: { episode, air_date: date, slot_type: 'fri' } } })
+    f.put(`podcast/${ep}/${file}`, {})
+    assert.throws(() => declareFridayReleaseRoute({ podcastDir: f.root, now: new Date(date) }), /DECLARATION_TOO_LATE/)
+  }
+})

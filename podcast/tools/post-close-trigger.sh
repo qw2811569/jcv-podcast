@@ -693,15 +693,18 @@ print(json.dumps({"schema": "post-close-partial-research/v1", "episode": os.envi
   exit "$handoff_rc"
 }
 
-# EP53+ 的完整盤後路徑：原料 -> recording lane -> evaluation -> 寫一次 witness -> 交接。
-# witness 必須寫在 prepare_cowork **之前**、之後不再寫：brief 綁的是 latest.json 的 bytes，
-# 交接後再寫一次就等於讓剛交出去的 SHA 當場失效。
-raw_first_handoff() {
+declare_friday_route() {
   # Route is declared under this trigger's existing producer flock, before any scan.
   if [ "$DOW" -eq 5 ] && [[ "$TODAY" > "2026-11-05" ]]; then
     run_or_block "friday-route-declare" "週五 producer route 身分／事前宣告失敗" \
       tools/lib/friday-release-route.mjs --declare
   fi
+}
+
+# EP53+ 的完整盤後路徑：原料 -> recording lane -> evaluation -> 寫一次 witness -> 交接。
+# witness 必須寫在 prepare_cowork **之前**、之後不再寫：brief 綁的是 latest.json 的 bytes，
+# 交接後再寫一次就等於讓剛交出去的 SHA 當場失效。
+raw_first_handoff() {
   if [ "$DOW" -ne 5 ]; then
     wednesday_intake_and_raw
   elif [ "${ACTIVE_EPISODE#ep}" -ge 54 ]; then
@@ -1013,7 +1016,7 @@ if [ "$RAW_FIRST_MODE" != "first-delivery" ]; then
   exit 0
 fi
 
-# Friday 首次 freeze 是 new-only。先驗證 preclose，再硬擋 15:30 前的呼叫；
+# Friday 首次 freeze 是 new-only。先驗 preclose，交易日未到 15:30 不宣告 route；
 # 未到只留 DEFERRED witness，任何 producer 都不跑。15:30 快照只代表當時已取到的
 # 官方兩市場收盤資料與 MOPS/IR as-of，不會因同日較晚、但與候選主線無關的法說拖延。
 # snapshot as-of 後的 IR 不在 canonical 內；episode research 必須依 delta 的
@@ -1029,25 +1032,24 @@ if [ "$DOW" -eq 5 ] && [ -f "$FRIDAY_LATE_START_PATH" ]; then
         "${ACTIVE_EPISODE} late-start 不得與 preclose／postclose 同集並存；停止以免混用候選底"
     fi
   done
+  declare_friday_route
   run_or_block "editorial-intake-late-start-check" "late-start editorial intake checker 未通過" \
     tools/check-editorial-intake.mjs auto --phase late-start
   RECORDING_READY_MESSAGE="錄音資料與 late-start editorial intake 已就緒（無 preclose→postclose 差分）"
   echo "$(log_stamp) SKIP preclose/postclose：${ACTIVE_EPISODE} 週五使用已驗 late-start 候選底" >> "$LOG"
 elif [ "$DOW" -eq 5 ]; then
+  # 保留盤前底預檢；到點後先宣告圖卡路由，再處理預檢失敗，不讓收料缺件吃掉宣告。
   "$NODE_BIN" tools/check-editorial-intake.mjs auto --phase preclose >> "$LOG" 2>&1
   PRECLOSE_RC=$?
-  if [ "$PRECLOSE_RC" -ne 0 ]; then
-    block_run \
-      "editorial-intake-preclose-check" \
-      "$PRECLOSE_RC" \
-      "preclose editorial intake checker 未通過（exit ${PRECLOSE_RC}）；不得建立 new-only postclose snapshot"
-  fi
 
-  # 只為這筆已查證休市日走提早錄音；其他週五保留原 15:30 路徑，
-  # 也不為一般日額外呼叫 Node（既有觸發序列不變）。
+  # 與行情基期共用同一張休市表。查表失敗不可當成開市。
+  RESOLVED_TODAY="$("$NODE_BIN" tools/resolve-market-baseline.mjs "$TODAY" 2>>"$LOG")"
+  if [ "$?" -ne 0 ] || [ -z "$RESOLVED_TODAY" ]; then
+    block_run "date-window" 2 "無法由休市表解析週五交易日：$TODAY"
+  fi
   CLOSURE_LAST_COMPLETE=""
-  if [ "$TODAY" = "2026-09-25" ]; then
-    CLOSURE_LAST_COMPLETE="$("$NODE_BIN" --input-type=module -e 'import { confirmedDualMarketClosure } from "./tools/lib/market-closure.mjs"; process.stdout.write(confirmedDualMarketClosure(process.argv[1])?.last_complete_session ?? "")' "$TODAY")"
+  if [ "$RESOLVED_TODAY" != "$TODAY" ]; then
+    CLOSURE_LAST_COMPLETE="$RESOLVED_TODAY"
   fi
   POSTCLOSE_WINDOW_OUTPUT="$(/usr/bin/python3 - \
     "$PODCAST_DIR/episode-registry.json" \
@@ -1107,6 +1109,15 @@ PY
   )"
   POSTCLOSE_WINDOW_RC=$?
   echo "$POSTCLOSE_WINDOW_OUTPUT" >> "$LOG"
+  if [ "$POSTCLOSE_WINDOW_RC" -eq 0 ]; then
+    declare_friday_route
+  fi
+  if [ "$PRECLOSE_RC" -ne 0 ]; then
+    block_run \
+      "editorial-intake-preclose-check" \
+      "$PRECLOSE_RC" \
+      "preclose editorial intake checker 未通過（exit ${PRECLOSE_RC}）；不得建立 new-only postclose snapshot"
+  fi
   if [ "$POSTCLOSE_WINDOW_RC" -eq 3 ]; then
     defer_run "editorial-intake-postclose-not-before" "$POSTCLOSE_WINDOW_OUTPUT"
   fi

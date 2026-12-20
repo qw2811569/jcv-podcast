@@ -88,6 +88,7 @@ const ROW_DATE_ORDERING_DECLARED = new Map([
     ["    || manifest.forecast_window.start <= manifest.air_date) fail('PACKAGE_CALENDAR_MISMATCH')", "同集封包的預測窗必須在播出日之後；G13 指定集 witness"],
   ])],
   ["tools/lib/friday-release-route.mjs", new Map([
+    ["  return entry?.slot_type === 'fri' && entry.air_date >= INDEPENDENT_MAINLINE_FROM", "本集研究主線分帳生效日"],
     ["    || value.air_date !== entry.air_date || value.air_date < ROUTE_EFFECTIVE_DATE", "同集 route 與生效日期比"],
     ["    if (required && entry?.slot_type === 'fri' && entry.air_date >= ROUTE_EFFECTIVE_DATE) throw Error('FRIDAY_ROUTE_MISSING')", "本集路由生效日閾值"],
     ["  if (entry?.slot_type !== 'fri' || entry.air_date < ROUTE_EFFECTIVE_DATE) return { status: 'NOT_APPLICABLE' }", "同集路由是否適用"],
@@ -102,7 +103,7 @@ const ROW_DATE_ORDERING_DECLARED = new Map([
     ["${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；當週最新週評填原檔名與一句主命題；缺檔列 gap，不猜內容。18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}", "單集 market-narrative 生效日；不是前週五排序"],
   ])],
   ["tools/prepare-research-mainline-calendar.mjs", new Map([
-    ["  const app = row?.slot_type === 'fri' && row.air_date >= ROUTE_EFFECTIVE_DATE", "同集新版 app route 生效日閾值"],
+    ["  const app = !shared && row?.slot_type === 'fri' && row.air_date >= ROUTE_EFFECTIVE_DATE", "同集新版 app route 生效日閾值"],
   ])],
   ["tools/q3-confirmation-shadow.mjs", new Map([
     ["    .sort((a, b) => a[1].air_date.localeCompare(b[1].air_date))", "所有有效 Friday 的完整分母排序，不取前集；report exposes missed Friday witness"],

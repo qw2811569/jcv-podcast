@@ -49,6 +49,15 @@ function fixture(t, extraWeeks = 0) {
   return root
 }
 
+test('JP-59 舊 scan 沿用補登前交易日，新週仍須辨識聖誕休市', () => {
+  const scan = (episode, dates, price_start) => ({ metadata: { episode, week_start: dateLabel(dates[0]),
+    week_end: dateLabel(dates.at(-1)), price_start: dateLabel(price_start), trading_days: dates.map(day => dateLabel(day)) } })
+  const old = [26, 27, 28, 29, 30].map(d => '2026-10-' + d)
+  assert.deepEqual(validateScanTradingSessions(scan(68, old, '2026-10-22'), 68), old)
+  const current = [21, 22, 23, 24, 25].map(d => '2026-12-' + d)
+  assert.throws(() => validateScanTradingSessions(scan(84, current, '2026-12-18'), 84), /market calendar required/)
+})
+
 test('abstaining from a correct warning can LOWER hit rate and utility, including zero silence cost', () => {
   const rows = [row('中', 'RESEARCH_NEEDED'), row('中'), row('失準'), row('失準')]
   const before = summarizeCalls(rows, 'A'), after = summarizeCalls(rows, 'C')

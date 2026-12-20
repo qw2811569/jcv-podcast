@@ -411,7 +411,7 @@
     },
     {
       "path": "podcast/tools/check-forecast-contracts.mjs",
-      "sha256": "f2003698e29ade4c608a9b49956a182de3a8be798ab3468ad17686406d067558"
+      "sha256": "0a4e89529d841e32c68752c20b3a251450d76c7acd26734ad533296580d02cfd"
     },
     {
       "path": "podcast/tools/check-friday-events.mjs",
@@ -487,7 +487,7 @@
     },
     {
       "path": "podcast/tools/check-research-mainline-strategy.mjs",
-      "sha256": "467468312c5b9dfacc387265e1d9fc13594d31d11d2ed220b9d35da5bc977005"
+      "sha256": "9a667d9c6a40efa5576552e8b8e977e6816778953a83d1a53eaa9b34bb759d1d"
     },
     {
       "path": "podcast/tools/check-reveal-daily.mjs",
@@ -955,7 +955,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-release-route.mjs",
-      "sha256": "74da6cae60c60948d4b1bd555d281ffc9ecd00a4e2b9671dc21656adc7111361"
+      "sha256": "d65609bf10bfc1e13da2cf30888a7ee09ac9f5c30115141efe487fee29c0ea89"
     },
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
@@ -1011,7 +1011,7 @@
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
-      "sha256": "d7f5883bf4b0495af6bceefab50ebe08c1a247fd0893dacde480ca0437f7dc12"
+      "sha256": "2a16f414ae343077b8c37b58aad473783890060fd2b53c3c7d7fcf4c91fa16d5"
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
@@ -1051,7 +1051,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "ad4beec92b73b8e0e784cb3cbb00e552dc66bef22e86b31e8cf01f9ffa2982f0"
+      "sha256": "05e667b0b661ee82515acbf5367f751caa2d85daeba8e91b87e4f0eb7bfe5efc"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1267,7 +1267,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-preflight.mjs",
-      "sha256": "761a8f0dcfe7211bd9178dc435d7dbadcbc5aa64738bc02595db947158853c52"
+      "sha256": "e3a7c89921bec28bccea8310adfc488fa7fddadadb576201d67220b8cad0be5c"
     },
     {
       "path": "podcast/tools/lib/research-mainline-price-evidence.mjs",
@@ -1511,7 +1511,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "c65f3eb5f3112ada12bbf61feb74f61591fed1bd4fef264403b3b969d1ea060c"
+      "sha256": "d91c80c0bb764db25d064a0a26cd782bb837ad8f0c65e10e34b19553342dfb6f"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1551,7 +1551,7 @@
     },
     {
       "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
-      "sha256": "e0dfda80f0f1aeee40eceba200e73c094dad8c2cbb9534d9f52e1929150aebff"
+      "sha256": "e30556162588f34356dc384906f1197f6829395ec8a11f4abb1f739608b90c7c"
     },
     {
       "path": "podcast/tools/prepare-reveal-inputs.mjs",
@@ -1719,11 +1719,11 @@
     },
     {
       "path": "podcast/tools/run-research-mainline-weekly.mjs",
-      "sha256": "e2388254965ef8b496b396be7c779185f61726d3cfa9bd415144a334fff44cc0"
+      "sha256": "787d3ea6624fd641eeb836e455c8813e01f137442ef502344f815333212ea014"
     },
     {
       "path": "podcast/tools/run-slot.mjs",
-      "sha256": "330ddab8824e5ed7ef492343f5bebaafc0ca8e8e682caab3b712ed1bfc8240a5"
+      "sha256": "3bd479b2a6d13fc2480cfea55e84e17ada8bedbf553571a51bf67db2916e4dba"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
@@ -1759,7 +1759,7 @@
     },
     {
       "path": "podcast/tools/selection-validation.mjs",
-      "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
+      "sha256": "c26f11b504fa203cb2f9d49112f868be3970370ca82afe3392133ec05b0d2b5b"
     },
     {
       "path": "podcast/tools/send-imap-alert.mjs",

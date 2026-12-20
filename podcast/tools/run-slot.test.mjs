@@ -17,6 +17,7 @@ import {
   writeBiaotaiFinalizationMarker,
 } from './run-slot.mjs'
 import { nextSteps } from './lib/slot-steps.mjs'
+import { flushRoundAlertSpool } from './lib/input-tolerance.mjs'
 import { sha256File } from './lib/production-receipt.mjs'
 
 const FAKE_TOOL_SOURCE = String.raw`#!/usr/bin/env node
@@ -1601,6 +1602,119 @@ test('Friday compute-verdicts：未 indexed source 的 settlement SKIP 後仍依
     'check-research-mainline-strategy.mjs',
     'compute-verdicts.mjs',
   ])
+})
+
+function independentRecording(t, failure) {
+  const { podcastDir } = makeFakeFridayPodcast(t)
+  const file = rel => path.join(podcastDir, rel)
+  const registry = JSON.parse(fs.readFileSync(file('episode-registry.json')))
+  for (const [episode, air_date] of [[84, '2026-12-25'], [86, '2027-01-01']]) {
+    registry.episodes['ep' + episode] = { ...registry.episodes.ep62, episode, air_date, slot_type: 'fri', status: 'in_production' }
+    fs.mkdirSync(file('ep' + episode))
+  }
+  registry.active_episode = 'ep86'
+  fs.writeFileSync(file('episode-registry.json'), JSON.stringify(registry))
+  const ref = (name, value) => {
+    const rel = 'ep84/' + name
+    fs.writeFileSync(file(rel), JSON.stringify(value))
+    return { path: rel, sha256: sha256File(file(rel)) }
+  }
+  const window = { start: '2026-12-28', end: '2026-12-31' }
+  const parent = ref('published-calls.json', { episode: 'EP84', source: 'owner-ruled-card', owner_ruling_id: 'R075',
+    verdict_source: 'contract', reveal_episode: 'EP86', window })
+  const contracts = ref('forecast-contracts.json', { episode: 'EP84', parent_population: 'published-calls.json', window })
+  fs.writeFileSync(file('ep86/definition-lock.json'), JSON.stringify({
+    episode: 'EP86', scoring_population: { source_episode: 'EP84', source_published_snapshot: parent,
+      source_contract_snapshot: contracts }, evaluation_window: window,
+  }))
+  fs.writeFileSync(file('ep86/scoring-population.json'), '{}')
+  fs.writeFileSync(file('tools/check-scoring-population.mjs'), FAKE_FRIDAY_TOOL_SOURCE.replace("?? 'ep46'", "?? 'ep86'"))
+  fs.writeFileSync(file('tools/biaotai-legacy-comparison.mjs'), '')
+  // 模擬子程序的邊界。--reveal 驗的是圖卡原件，主線另驗 EP84 的索引與結算。
+  fs.writeFileSync(file('tools/settle-research-mainline.mjs'), `
+    import fs from 'node:fs'
+    fs.appendFileSync('spawn.log', 'settle EP86\\n')
+    if (${failure === 'settlement'}) { console.error('missing price evidence outside card'); process.exit(9) }`)
+  fs.writeFileSync(file('tools/check-research-mainline-strategy.mjs'), `
+    import fs from 'node:fs'
+    const card = process.argv.includes('--reveal')
+    fs.appendFileSync('spawn.log', 'check ' + process.argv.slice(2).join(' ') + '\\n')
+    if (card ? ${failure === 'card'} : ${failure === 'strategy'}) process.exit(8)`)
+  const spool = file('round.jsonl')
+  const prior = process.env.JCV_ROUND_ALERT_SPOOL
+  process.env.JCV_ROUND_ALERT_SPOOL = spool
+  t.after(() => {
+    if (prior === undefined) delete process.env.JCV_ROUND_ALERT_SPOOL
+    else process.env.JCV_ROUND_ALERT_SPOOL = prior
+  })
+  const stderr = captureStream()
+  const run = () => runSlotShell({ podcastDir, episodeArg: 'ep86', lane: 'recording',
+    week: '2026-12-28', baseline: '2026-12-24', end: '2027-01-01', stdout: quietStream, stderr: stderr.stream })
+  return { run, file, spool, stderr, log: () => fs.readFileSync(file('spawn.log'), 'utf8') }
+}
+
+for (const type of ['settlement', 'strategy']) {
+  test('JP-59 EP86 主線 ' + type + ' 失敗有紅燈、紀錄與告警，圖卡照判', t => {
+    const f = independentRecording(t, type)
+    const result = f.run()
+    assert.equal(result.state.verdicts, 'canonical', f.log())
+    assert.equal(result.recording_data_status, 'READY')
+    assert.equal(result.gateResults['research-mainline-' + type], 'fail')
+    assert.equal(result.gateResults['check-scoring-population'], 'pass')
+    assert.match(f.log(), /settle EP86/)
+    assert.match(f.log(), /check --reveal ep86[\s\S]*compute-verdicts/)
+    assert.match(f.stderr.read(), /MAINLINE_BLOCKED/)
+    const record = JSON.parse(fs.readFileSync(f.file('ep86/research-mainline-errors.jsonl'), 'utf8'))
+    assert.equal(record.status, 'BLOCKED')
+    assert.equal(record.source, 'ep84')
+    assert.equal(record.gate, 'research-mainline-' + type)
+    assert.equal(record.exit_code, type === 'settlement' ? 9 : 8)
+    const alert = JSON.parse(fs.readFileSync(f.spool, 'utf8'))
+    assert.match(alert.body, /ep84.*ep86/)
+    assert.doesNotMatch(alert.body, /outside card/)
+  })
+}
+
+test('JP-59 EP86 圖卡自身驗證失敗仍要擋', t => {
+  const f = independentRecording(t, 'card')
+  assert.equal(f.run().status, 'BLOCKED')
+  assert.doesNotMatch(f.log(), /compute-verdicts/)
+  assert.equal(fs.existsSync(f.spool), false)
+})
+
+test('JP-59 EP86 告警由本輪彙整，送不成保留待送，圖卡已完成', async t => {
+  const f = independentRecording(t, 'settlement')
+  assert.equal(f.run().state.verdicts, 'canonical')
+  const pendingPath = f.file('pending.jsonl')
+  let message
+  const result = await flushRoundAlertSpool({ podcastDir: f.file('.'), spoolPath: f.spool,
+    pendingPath, runLabel: 'postclose', notify: async ({ body }) => {
+      message = body
+      return { action: 'send_failed' }
+    } })
+  assert.match(message, /ep84.*ep86.*research-mainline-settlement BLOCKED/)
+  assert.equal(result.retry_pending, true)
+  assert.match(fs.readFileSync(pendingPath, 'utf8'), /research-mainline-settlement/)
+})
+
+test('JP-59 EP86 告警佇列寫不進去，改走維運告警且不擋圖卡', t => {
+  const f = independentRecording(t, 'strategy')
+  fs.mkdirSync(f.spool)
+  fs.writeFileSync(f.file('tools/send-ops-alert.mjs'), `
+    import fs from 'node:fs'
+    fs.writeFileSync('alert.txt', process.argv[3])
+    console.log(JSON.stringify({ action: 'no_channel' }))`)
+  assert.equal(f.run().state.verdicts, 'canonical')
+  assert.match(f.stderr.read(), /MAINLINE_ALERT_SPOOL_FAILED/)
+  assert.match(f.stderr.read(), /MAINLINE_ALERT_UNSENT/)
+  assert.match(fs.readFileSync(f.file('alert.txt'), 'utf8'), /ep84.*ep86.*research-mainline-strategy/)
+})
+
+test('JP-59 EP86 未釘住 R075 原件時不得放寬關卡', t => {
+  const f = independentRecording(t, 'settlement')
+  fs.appendFileSync(f.file('ep84/published-calls.json'), ' ')
+  assert.equal(f.run().status, 'BLOCKED')
+  assert.doesNotMatch(f.log(), /compute-verdicts/)
 })
 
 test('R065 background subprocess failure preserves formal reveal gates and writes a failure receipt', (t) => {

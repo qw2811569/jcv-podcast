@@ -49,6 +49,7 @@ function makeFixture() {
     'research-mainline-settlement-profile.mjs',
     'finalization-gap.mjs',
     'friday-copy-amendment.mjs',
+    'friday-release-route.mjs',
     'ep62-reselection.mjs',
   'ep62-copy-cleanup.mjs',
   'friday-copy-cleanup-text.mjs',

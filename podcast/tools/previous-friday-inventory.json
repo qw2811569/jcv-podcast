@@ -158,6 +158,7 @@
     ]
   },
   "registry_field_users": {
+    "tools/check-forecast-contracts.mjs": "JP-59 只讀同集播出日及槽位，判斷 R075 是否分帳",
     "tools/audit-app-card-ledgers.mjs": "G15 reads exact registry identities and audits all due episodes by number/date; does not choose a previous Friday.",
     "tools/biaotai-legacy-comparison.mjs": "讀指定集 Friday 日期與 scan 身分、驗當集觀察窗；不選前集",
     "tools/blocked-data-mirror.py": "讀 active_episode 與單一 Drive packet 日期，鏡像具名備料，不選前集",
@@ -323,7 +324,6 @@
     "tools/check-emergency-recording-ready.mjs",
     "tools/check-ep-deliverables.mjs",
     "tools/check-ep-return-basis.mjs",
-    "tools/check-forecast-contracts.mjs",
     "tools/check-friday-fixed-units.mjs",
     "tools/check-holdings-signoff.mjs",
     "tools/check-humanizer.mjs",

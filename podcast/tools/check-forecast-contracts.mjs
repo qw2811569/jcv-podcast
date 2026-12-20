@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { hasIndependentMainline, regularBytes } from './lib/friday-release-route.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-forecast-contracts.mjs — 契約覆蓋 gate（Codex R17 C3 · Q3 裁決）
 //
@@ -313,7 +314,10 @@ try {
 }
 const researchMainlineIssuancePath = path.join(episodeDir, 'research-mainline-shadow-issuance.json')
 if (fs.existsSync(researchMainlineIssuancePath) && !publicCardData?.hybrid_selection_authority) {
-  errors.push('episode 已有 research-mainline issuance，card-data 卻漏了 hybrid_selection_authority；禁止研究選股與公開卡斷線')
+  const independentCard = pop.source === 'owner-ruled-card' && pop.owner_ruling_id === 'R075'
+    && pop.episode === epArg.toUpperCase()
+    && hasIndependentMainline(JSON.parse(regularBytes(podcastDir, 'episode-registry.json')).episodes?.[epArg])
+  if (!independentCard) errors.push('episode 已有 research-mainline issuance，card-data 卻漏了 hybrid_selection_authority；禁止研究選股與公開卡斷線')
 }
 if (publicCardData?.hybrid_selection_authority) {
   try {

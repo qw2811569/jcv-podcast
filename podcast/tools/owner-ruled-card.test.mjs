@@ -72,7 +72,7 @@ test('本人裁示模式從原卡、名單與官方清單凍結，免舊出卡�
   assert.equal(snapshot.source, 'owner-ruled-card')
   assert.equal(snapshot.owner_ruling_id, 'R075')
   assert.deepEqual(snapshot.calls.map(c => c.code), ['6902'])
-  assert.deepEqual(snapshot.window, { start: '2026-10-26', end: '2026-10-30', source: 'episode-registry/market-closure' })
+  assert.deepEqual(snapshot.window, { start: '2026-10-27', end: '2026-10-30', source: 'episode-registry/market-closure' })
   assert.deepEqual(snapshot.recording_close_window, { start: '2026-10-22', end: '2026-10-29', source: 'R075 recording cutoff / registry' })
   assert.equal(snapshot.reveal_episode, 'EP68')
   assert.equal(snapshot.published_at, null, '不得補造平台發布時間')
@@ -80,6 +80,21 @@ test('本人裁示模式從原卡、名單與官方清單凍結，免舊出卡�
   const verified = f.run('verify', ['--source', 'owner-ruled-card'])
   assert.equal(verified.status, 0, verified.stderr || verified.stdout)
   assert.match(verified.stdout, /PASS.*owner-ruled-card/u)
+})
+
+test('JP-59 EP66 封存窗仍從 10/26 起算，改成補登後的 10/27 會被拒絕', t => {
+  const f = fixture(t)
+  const result = f.run('freeze')
+  assert.equal(result.status, 0, result.stderr)
+  legacyWindowFixture(f, { start: '2026-10-26' })
+  assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  const snapshot = read(f.snapshot)
+  assert.equal(snapshot.window.start, '2026-10-26')
+  snapshot.window.start = '2026-10-27'
+  fs.writeFileSync(f.snapshot, JSON.stringify(snapshot))
+  const checked = f.run('verify', ['--source', 'owner-ruled-card'])
+  assert.notEqual(checked.status, 0)
+  assert.match(checked.stderr, /window/)
 })
 
 test('verify 拒絕 snapshot 把 card_source 換成未封存的同名檔', t => {
@@ -418,6 +433,88 @@ function prospective(f) {
   args.push('--scan-roster', path.join(f.root, 'scan-roster.json'))
   return args
 }
+
+function ep82Contract(t) {
+  const f = fixture(t, 'ep82')
+  const args = prospective(f)
+  f.json('scan-roster.json', { ...read(path.join(f.root, 'scan-roster.json')), episode: 'EP82' })
+  f.json('episode-registry.json', { episodes: {
+    ep82: { episode: 82, slot_type: 'fri', air_date: '2026-12-18' },
+    ep84: { episode: 84, slot_type: 'fri', air_date: '2026-12-25' },
+  } })
+  fs.writeFileSync(path.join(f.root, 'test-clock.mjs'), fs.readFileSync(path.join(f.root, 'test-clock.mjs'), 'utf8')
+    .replaceAll('2026-10-31T11:00:00Z', '2026-12-18T11:00:00Z'))
+  const result = f.run('freeze', args)
+  assert.equal(result.status, 0, result.stderr)
+  return f
+}
+
+// 重建舊版凍結資料的測試副本。原件、兩份契約副本、快照與 history 都須互相對得上。
+function legacyWindowFixture(f, window) {
+  const snapshot = read(f.snapshot)
+  delete snapshot.window_calendar_version
+  Object.assign(snapshot.window, window)
+  if (window.end) snapshot.recording_close_window.end = window.end
+  const encode = value => JSON.stringify(value, null, 2) + '\n'
+  for (const ref of snapshot.source_refs) {
+    if (!['forecast-contracts.json', 'frozen-calls.json'].includes(path.basename(ref.path))) continue
+    const file = path.join(f.root, ref.path)
+    const bytes = encode({ ...read(file), window: { ...read(file).window, ...window } })
+    fs.writeFileSync(file, bytes)
+    fs.writeFileSync(path.join(path.dirname(f.snapshot), path.basename(file)), bytes)
+    ref.sha256 = sha(bytes)
+  }
+  fs.writeFileSync(f.snapshot, encode(snapshot))
+  const history = read(path.join(f.root, 'tools/biaotai-history.json'))
+  history.owner_ruled_cards[0].snapshot_sha256 = sha(encode(snapshot))
+  f.json('tools/biaotai-history.json', history)
+}
+
+test('JP-59 EP82 舊凍結照 12/25 驗證，不能改動快照', t => {
+  const f = ep82Contract(t)
+  legacyWindowFixture(f, { end: '2026-12-25' })
+  const before = fs.readFileSync(f.snapshot)
+  const verified = f.run('verify', ['--source', 'owner-ruled-card'])
+  assert.equal(verified.status, 0, verified.stderr)
+  assert.deepEqual(fs.readFileSync(f.snapshot), before)
+})
+
+test('JP-59 EP82 新凍結明記日曆版本並依休市表截止 12/24', t => {
+  const f = ep82Contract(t)
+  const snapshot = read(f.snapshot)
+  assert.equal(snapshot.window.end, '2026-12-24')
+  assert.equal(snapshot.recording_close_window.end, '2026-12-24')
+  assert.equal(snapshot.window_calendar_version, 'market-closure-v2')
+  const verified = f.run('verify', ['--source', 'owner-ruled-card'])
+  assert.equal(verified.status, 0, verified.stderr)
+  snapshot.window.end = '2026-12-25'
+  fs.writeFileSync(f.snapshot, JSON.stringify(snapshot))
+  assert.notEqual(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+})
+
+test('JP-59 同集 R075 與主線發行各自驗證，舊週仍檢查 hybrid', t => {
+  for (const [episode, air_date] of [['ep68', '2026-10-30'], ['ep84', '2026-12-25']]) {
+    const f = fixture(t, episode)
+    const args = prospective(f)
+    const roster = read(path.join(f.root, 'scan-roster.json'))
+    f.json('scan-roster.json', { ...roster, episode: episode.toUpperCase() })
+    f.json('episode-registry.json', { episodes: { [episode]: { episode: Number(episode.slice(2)), slot_type: 'fri', air_date } } })
+    f.json(episode + '/research-mainline-shadow-issuance.json', { simulation: true })
+    const frozen = f.run('freeze', args)
+    assert.equal(frozen.status, 0, frozen.stderr)
+    const check = () => spawnSync(process.execPath, [path.join(f.root, 'tools/check-forecast-contracts.mjs'), episode], { encoding: 'utf8' })
+    const result = check()
+    if (episode === 'ep68') {
+      assert.notEqual(result.status, 0)
+      assert.match(result.stderr, /hybrid_selection_authority/)
+    } else {
+      assert.equal(result.status, 0, result.stderr)
+      assert.deepEqual(read(path.join(f.root, episode, 'forecast-contracts.json')).window, { start: '2026-12-28', end: '2026-12-31' })
+      fs.writeFileSync(f.snapshot, JSON.stringify({ ...read(f.snapshot), source: 'legacy' }))
+      assert.match(check().stderr, /hybrid_selection_authority/)
+    }
+  }
+})
 
 test('EP68 開盤前依 scan-roster 與既有 profile 凍結 typed contracts，checker exact 通過', t => {
   const f = fixture(t, 'ep68')

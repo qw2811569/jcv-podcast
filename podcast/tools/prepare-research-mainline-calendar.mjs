@@ -8,7 +8,7 @@ import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
-import { APP_ROUTE, ROUTE_EFFECTIVE_DATE, readFridayReleaseRoute, regularBytes } from './lib/friday-release-route.mjs'
+import { APP_ROUTE, hasIndependentMainline, ROUTE_EFFECTIVE_DATE, readFridayReleaseRoute, regularBytes } from './lib/friday-release-route.mjs'
 import { recordingNotionWriter } from './lib/workspace-roots.mjs'
 import { jobPaths, inspectResearchMainlineJob } from './lib/research-mainline-job.mjs'
 import { parseResearchMainlineTradingCalendar, researchMainlineCalendarYears, RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT } from './lib/research-mainline-strategy.mjs'
@@ -70,10 +70,12 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
   const root = fs.realpathSync(podcastDir)
   const registry = JSON.parse(regularBytes(root, 'episode-registry.json'))
   const target = episode ?? registry.active_episode, row = registry.episodes?.[target]
-  const app = row?.slot_type === 'fri' && row.air_date >= ROUTE_EFFECTIVE_DATE
+  // 分帳後日曆是兩邊共用的原件，任一方缺件或已結案都不能阻擋另一方取表。
+  const shared = hasIndependentMainline(row)
+  const app = !shared && row?.slot_type === 'fri' && row.air_date >= ROUTE_EFFECTIVE_DATE
     && (readFridayReleaseRoute({ podcastDir: root, episode: target, registry, required: false })?.route === APP_ROUTE
       || recordingNotionWriter(root) === 'claude-app')
-  const gate = app ? { episode: target, context: { v2: true, row, paths: jobPaths(target, row.air_date) } }
+  const gate = shared || app ? { episode: target, context: { v2: true, row, paths: jobPaths(target, row.air_date) } }
     : inspectResearchMainlineJob({ podcastDir: root, episode, now })
   if (['ALREADY_ISSUED', 'ALREADY_TERMINAL'].includes(gate.status)) return { status: 'NOT_APPLICABLE', episode: gate.episode, reason: gate.status }
   const ctx = gate.context
