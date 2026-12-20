@@ -8,6 +8,12 @@ import { recordingNotionWriter } from './workspace-roots.mjs'
 
 export const ROUTE_SCHEMA = 'friday-release-route/v1'
 export const ROUTE_EFFECTIVE_DATE = '2026-11-06'
+// JP-59，HA 2026-12-20：EP84 起按 registry 播出日分帳，route 只決定圖卡。
+const INDEPENDENT_MAINLINE_FROM = '2026-12-25'
+export function hasIndependentMainline(entry) {
+  return entry?.slot_type === 'fri' && entry.air_date >= INDEPENDENT_MAINLINE_FROM
+}
+
 export const APP_ROUTE = 'app-owner-ruled'
 export const sha = raw => createHash('sha256').update(raw).digest('hex')
 function routeConfiguration(podcastDir) {
@@ -77,8 +83,12 @@ export function declareFridayReleaseRoute({ podcastDir, now = new Date() }) {
     return existing
   }
   // A new declaration cannot relabel an already finalized legacy decision.
-  for (const name of ['biaotai-scan.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json', 'selection-finalization.json',
-    'published-calls.json', 'research-mainline-shadow-issuance.json', 'research-mainline-shadow-settlement.json']) {
+  const finalized = ['biaotai-scan.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json',
+    'selection-finalization.json', 'published-calls.json']
+  if (!hasIndependentMainline(entry)) {
+    finalized.push('research-mainline-shadow-issuance.json', 'research-mainline-shadow-settlement.json')
+  }
+  for (const name of finalized) {
     if (fs.existsSync(path.join(podcastDir, episode, name))) throw Error('FRIDAY_ROUTE_DECLARATION_TOO_LATE')
   }
   const value = validateRoute({ schema: ROUTE_SCHEMA, episode, air_date: entry.air_date, route,

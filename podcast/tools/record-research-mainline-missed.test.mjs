@@ -5,7 +5,13 @@ import os from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { recordMissedIssuance } from './record-research-mainline-missed.mjs'
-import { inspectResearchMainlineJob } from './lib/research-mainline-job.mjs'
+import { declareFridayReleaseRoute, readFridayReleaseRoute } from './lib/friday-release-route.mjs'
+import { inspectResearchMainlinePreflight } from './lib/research-mainline-preflight.mjs'
+import { reconcileResearchMainlineDeadline } from './lib/research-mainline-deadline.mjs'
+import { prepareResearchMainlineCalendar } from './prepare-research-mainline-calendar.mjs'
+import { runWeekly } from './run-research-mainline-weekly.mjs'
+import { settleResearchMainline } from './settle-research-mainline.mjs'
+import { inspectResearchMainlineJob, jobPaths, runResearchMainlineJob } from './lib/research-mainline-job.mjs'
 import { recordResearchMainlineReview } from './record-research-mainline-review.mjs'
 import { RESEARCH_MAINLINE_REVIEW_CONTRACT, RESEARCH_MAINLINE_SIGNOFF_CONTRACT, validateResearchMainlineSettlement } from './lib/research-mainline-strategy.mjs'
 const policyRel = 'data/strategy-evaluation/research-mainline-shadow-policy-v1.json'
@@ -169,19 +175,19 @@ test('six consecutive MISSED weeks advance the next Friday without SEQUENCE_BLOC
 })
 
 const digest = raw => createHash('sha256').update(raw).digest('hex')
-function reviewInputs(t, omit) {
-  const root = consecutiveMisses(t, 4)
+function reviewInputs(t, omit, root = consecutiveMisses(t, 4), end = 4) {
   const before = fs.readFileSync(path.join(root, indexRel))
   const index = JSON.parse(before)
   const dir = 'data/strategy-evaluation'
-  const suffix = '0001-0004-2026-09-27'
+  const date = new Date(Date.UTC(2026, 8, 27 + 7 * (end - 4))).toISOString().slice(0, 10)
+  const suffix = [end - 3, end].map(n => String(n).padStart(4, '0')).join('-') + '-' + date
   const evidence = (role, body, ext = 'md') => {
     const rel = `${dir}/reviews/research-mainline-${role}-${suffix}.${ext}`
     fs.writeFileSync(path.join(root, rel), body)
     return { path: rel, sha256: digest(body) }
   }
-  fs.mkdirSync(path.join(root, dir, 'reviews'))
-  const range = { start_sequence: 1, end_sequence: 4 }
+  fs.mkdirSync(path.join(root, dir, 'reviews'), { recursive: true })
+  const range = { start_sequence: end - 3, end_sequence: end }
   const signature = { correctness: 10, coverage: 10, regression_safety: 10, decision: 'LGTM', statement: 'fixture' }
   const reviewers = { codex: signature, claude: signature }
   if (omit) delete reviewers[omit]
@@ -189,8 +195,8 @@ function reviewInputs(t, omit) {
     range, reviewers }
   const review = {
     contract_version: RESEARCH_MAINLINE_REVIEW_CONTRACT, strategy_id: index.strategy_id,
-    reviewed_at: '2026-09-27T00:00:00+08:00', range: { ...range, settled_weekly_count: 4 },
-    policy_ref: index.active_policy_ref, settlement_refs: index.entries.map(row => row.settlement_ref),
+    reviewed_at: date + 'T00:00:00+08:00', range: { ...range, settled_weekly_count: 4 },
+    policy_ref: index.active_policy_ref, settlement_refs: index.entries.slice(end - 4, end).map(row => row.settlement_ref),
     review_evidence_refs: {
       codex_memo: evidence('codex', 'codex fixture'), claude_memo: evidence('claude', 'claude fixture'),
       mutual_review: evidence('mutual', 'mutual fixture'), signoff: evidence('signoff', JSON.stringify(signoff), 'json'),
@@ -310,4 +316,111 @@ test('review rejects wrong paths, ranges and future timestamps without index mut
     const memo = r.review_evidence_refs.codex_memo
     memo.path = memo.path.replace('0001-0004', '0005-0008')
   }, /evidence range mismatch/)
+})
+
+// 用合成的前 16 週與四份回顧跑真 writer、checker 及結算。只有模型輸出與外部日曆請求用替身。
+async function appWeek(t) {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-25T09:00Z'))
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'app-week-'))
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
+  const podcastDir = path.join(repo, 'podcast')
+  fs.renameSync(consecutiveMisses(t, 16), podcastDir)
+  const file = rel => path.join(podcastDir, rel)
+  const read = rel => JSON.parse(fs.readFileSync(file(rel)))
+  const put = (rel, value) => fs.writeFileSync(file(rel), JSON.stringify(value))
+  const real = path.resolve(import.meta.dirname, '..')
+  const index = read(indexRel)
+  index.active_policy_ref = JSON.parse(fs.readFileSync(path.join(real, indexRel))).active_policy_ref
+  for (const name of fs.readdirSync(path.join(real, 'data/strategy-evaluation'))) {
+    if (/^research-mainline-shadow-(policy-v[23]|v[23]-amendment-authority-.*)\.json$/u.test(name)) {
+      const rel = 'data/strategy-evaluation/' + name
+      fs.copyFileSync(path.join(real, rel), file(rel))
+    }
+  }
+  for (const end of [4, 8, 12, 16]) {
+    put(indexRel, { ...index, entries: index.entries.slice(0, end), reviews: read(indexRel).reviews })
+    const { options } = reviewInputs(t, null, podcastDir, end)
+    recordResearchMainlineReview(options)
+  }
+  const registry = read('episode-registry.json')
+  registry.active_episode = 'ep84'
+  registry.episodes.ep84.episode = 84
+  registry.episodes.ep86 = { episode: 86, air_date: '2027-01-01', slot_type: 'fri' }
+  put('episode-registry.json', registry)
+  put('../.podcast-local.json', { recordingNotionWriter: 'claude-app' })
+  const result = await prepareResearchMainlineCalendar({ podcastDir, write: true, now: new Date('2026-12-24T11:00Z'),
+    request: async url => url.includes('openapi.') ? new Response(fs.readFileSync(
+      path.join(import.meta.dirname, 'fixtures/twse-holiday-schedule/openapi-2027.json')),
+      { headers: { 'content-type': 'application/json' } }) : new Response(null, { status: 503 }) })
+  assert.equal(result.status, 'WRITTEN', result.error)
+  return { podcastDir, read, file, put, episode: 'ep84', now: new Date('2026-12-25T09:00Z') }
+}
+
+function simulatedDecision({ file, put, episode }) {
+  const day = '2026-12-25'
+  const paths = jobPaths(episode, day)
+  const identity = { episode, selection_date: day, evidence_as_of: day, strategy_id: 'research-mainline-shadow-v1' }
+  const candidates = ['TWSE', 'TPEx'].map((market, i) => ({
+    stock_id: '0'.repeat(5) + i, market, name: 'fixture', origins: ['MOPS_WINDOW'], event_dates: [],
+    supply_chain_role: 'fixture', disposition: 'DEEP_DIVE', reason: 'fixture',
+  }))
+  put(paths.universe, { ...identity, contract_version: 'research-mainline-candidate-universe-v1',
+    discovery_window: { start_date: '2026-12-28', end_date: '2027-01-01' },
+    coverage: { channels: ['MOPS_WINDOW', 'SUPPLY_CHAIN_PEERS'], markets: ['TWSE', 'TPEx'],
+      full_market_exhaustiveness_claimed: false, statement: 'fixture' },
+    candidates, deep_dive_stock_ids: candidates.map(row => row.stock_id) })
+  const thesis = `${episode}/research-mainline-thesis-${day}.md`
+  put(thesis, 'SIMULATION')
+  const pin = (role, rel) => ({ role, path: rel, sha256: digest(fs.readFileSync(file(rel))) })
+  put(paths.proposal, { ...identity, contract_version: 'research-mainline-decision-proposal-v0',
+    calls: [{ kind: 'CASH', reason: 'SIMULATION', reentry_checkpoint: 'fixture' }],
+    source_refs: [pin('MAINLINE', thesis), pin('UNIVERSE', paths.universe)] })
+  return async ({ stage }) => {
+    if (stage.endsWith('_memo')) put(paths[stage], 'SIMULATION ' + stage)
+    else {
+      const role = stage.split('_')[0]
+      fs.appendFileSync(file(paths.mutual), `SIMULATION\nMAINLINE_DECISION_SHA256[${role}]: ${digest(fs.readFileSync(file(paths.proposal)))}\n`)
+    }
+    return { code: 0 }
+  }
+}
+
+for (const routeFirst of [true, false]) {
+  test(`JP-59 EP84 app 週先${routeFirst ? '宣告' : '發行'}，週四收盤結算，圖卡帳不動`, async t => {
+    const f = await appWeek(t)
+    if (routeFirst) declareFridayReleaseRoute(f)
+    assert.equal(inspectResearchMainlinePreflight(f).status, 'ISSUANCE_REQUIRED')
+    const job = await runResearchMainlineJob({ ...f, workspaceRoot: f.podcastDir, modelRunner: simulatedDecision(f) })
+    assert.equal(job.status, 'ISSUED', job.next_action)
+    if (!routeFirst) declareFridayReleaseRoute(f)
+    assert.equal(readFridayReleaseRoute(f).route, 'app-owner-ruled')
+    assert.equal(inspectResearchMainlinePreflight(f).status, 'ISSUED_VERIFIED')
+    const now = new Date('2026-12-31T06:00Z')
+    fs.mkdirSync(f.file('ep86'))
+    assert.equal(runWeekly({ podcastDir: f.podcastDir, now }).reason, 'MISSING_DEFINITION_LOCK')
+    f.put('ep86/definition-lock.json', { episode: 'EP86', scoring_population: { source_episode: 'EP84' } })
+    const result = runWeekly({ podcastDir: f.podcastDir, now, run(podcastDir, script, revealEpisode) {
+      if (script === 'settle-research-mainline.mjs') settleResearchMainline({ podcastDir, revealEpisode, now, write: true })
+    } })
+    assert.equal(result.status, 'COMMAND_COMPLETED')
+    const settlement = f.read('ep84/research-mainline-shadow-settlement.json')
+    assert.equal(settlement.status, 'CLOSED_CASH')
+    assert.equal(settlement.window.exit_date, '2026-12-31')
+    assert.equal(inspectResearchMainlinePreflight(f).status, 'ISSUED_VERIFIED')
+    assert.deepEqual(fs.readdirSync(f.file('ep84')).filter(name => !name.startsWith('research-mainline-')), ['friday-release-route.json'])
+    assert.deepEqual(fs.readdirSync(f.file('ep86')), ['definition-lock.json'])
+  })
+}
+
+test('JP-59 EP84 app 週過期，截止檢查只登記一次 MISSED', async t => {
+  const f = await appWeek(t)
+  const route = declareFridayReleaseRoute(f)
+  f.now = new Date('2026-12-25T16:01Z')
+  Date.now.mock.mockImplementation(() => f.now.getTime())
+  const result = await reconcileResearchMainlineDeadline(f)
+  assert.equal(result.settlement_status, 'MISSED_ISSUANCE', result.error)
+  assert.equal(result.auto_recorded, true)
+  assert.equal((await reconcileResearchMainlineDeadline(f)).status, 'TERMINAL_VERIFIED')
+  assert.deepEqual(readFridayReleaseRoute(f), route)
+  assert.equal(f.read(indexRel).entries.length, 17)
 })

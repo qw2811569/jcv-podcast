@@ -1,6 +1,6 @@
 // Read-only early warning for Friday's separate research-mainline decision.
 // The manuscript and card workers do not create this STOCK/CASH issuance.
-import { APP_ROUTE, readFridayReleaseRoute } from './friday-release-route.mjs'
+import { APP_ROUTE, hasIndependentMainline, readFridayReleaseRoute } from './friday-release-route.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
@@ -83,7 +83,8 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
   }
   const pastFridayDeadline = row.slot_type === 'fri' && row.air_date < local.date
   let route
-  try { route = row.slot_type === 'fri' ? readFridayReleaseRoute({ podcastDir: root, episode, registry,
+  try { route = row.slot_type === 'fri' && !hasIndependentMainline(row)
+    ? readFridayReleaseRoute({ podcastDir: root, episode, registry,
     required: issuanceDue || pastFridayDeadline }) : null }
   catch (error) { return { status: 'INPUT_BLOCKED', episode, error: error.message } }
   let index
@@ -96,13 +97,14 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
   const prior = index.entries.filter(entry => entry.cohort_kind === 'WEEKLY')
   const lastSelection = prior.at(-1)?.selection_date
   let expectedNext = lastSelection ? nextWeeklyDate(lastSelection) : null
-  // Skip only explicitly delegated future cohorts, never missing declarations
+  // Skip only explicitly delegated historical cohorts, never missing declarations
   // or old unregistered weeks. Historical index rows remain unchanged.
   try {
     for (let n = 0; expectedNext && n <= Object.keys(registry.episodes).length; n++) {
       const matches = Object.entries(registry.episodes).filter(([, e]) => e.slot_type === 'fri' && e.air_date === expectedNext)
       if (matches.length !== 1) break
-      const [ep] = matches[0]
+      const [ep, entry] = matches[0]
+      if (hasIndependentMainline(entry)) break
       if (readFridayReleaseRoute({ podcastDir: root, episode: ep, registry, required: false })?.route !== APP_ROUTE) break
       expectedNext = nextWeeklyDate(expectedNext)
     }
