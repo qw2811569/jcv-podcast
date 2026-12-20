@@ -695,3 +695,30 @@ test('bug6: isolated secondary persists outcome while producer event loop is blo
  const child=spawn(process.execPath,[probe],{env:{...process.env,PODCAST_NOTIFY_ISOLATE_SECONDARY:'1',NODE_OPTIONS:`--import=${bootstrap}`,PODCAST_DISABLE_TELEGRAM_ALERT:'0'},stdio:['ignore','pipe','pipe']})
  let stderr='';child.stderr.on('data',c=>{stderr+=c});const exit=await new Promise(resolve=>child.on('close',resolve));assert.equal(exit,0,stderr)
 })
+
+test('JP-69 假 Telegram 每週每段一次，換原因或重跑不重發，獨立於其他告警', async t => {
+  const podcastDir = fixture(t)
+  const primary = recorder()
+  const tg = fakeSecondary(['sent'])
+  const first = { code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '1–4', reason: 'UNSETTLED' }
+  const second = { ...first, range: '5–8', reason: 'UNSIGNED' }
+  const send = updates => notify({ podcastDir, lane: 'mainline', transport: primary.transport,
+    secondaries: tg.secondaries, result: { episode: 'ep909', sequence: 9, status: 'ISSUED_VERIFIED',
+      warnings: [first, second], calls: [{ stock_id: '0007', name: '測試名單' }], ...updates } })
+  assert.equal((await send({ warnings: [] })).action, 'ignored')
+  assert.equal((await send({})).action, 'notified')
+  t.diagnostic(JSON.stringify(tg.calls))
+  assert.equal((await send({ warnings: [second, { ...first, reason: 'UNSIGNED' }] })).action, 'deduped')
+  assert.equal(tg.calls.length, 2)
+  assert.deepEqual(tg.calls, primary.calls)
+  for (const [i, message] of tg.calls.entries()) {
+    assert.match(message.body, /照發/u)
+    assert.ok(message.body.includes('第 ' + [first, second][i].range + ' 週'))
+    assert.doesNotMatch(JSON.stringify(message), /卡關|0007|測試名單|stock_id/u)
+  }
+  assert.equal((await send({ status: 'CALENDAR_EVIDENCE_REQUIRED', error: '缺日曆' })).action, 'notified')
+  assert.equal((await send({})).action, 'deduped')
+  assert.equal(tg.calls.length, 3)
+  assert.equal((await send({ episode: 'ep910', sequence: 10, warnings: [second] })).action, 'notified')
+  assert.equal(tg.calls.length, 4)
+})

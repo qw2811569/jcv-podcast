@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
+import { importWithWorkspace } from './testlib/workspace-fixture.mjs'
 import { recordMissedIssuance } from './record-research-mainline-missed.mjs'
 import { declareFridayReleaseRoute, readFridayReleaseRoute } from './lib/friday-release-route.mjs'
 import { inspectResearchMainlinePreflight } from './lib/research-mainline-preflight.mjs'
@@ -358,16 +359,16 @@ async function appWeek(t) {
   return { podcastDir, read, file, put, episode: 'ep84', now: new Date('2026-12-25T09:00Z') }
 }
 
-function simulatedDecision({ file, put, episode }, stock = false) {
-  const day = '2026-12-25'
+function simulatedDecision({ file, put, episode, day = '2026-12-25' }, stock = false) {
+  const offset = days => new Date(Date.parse(day) + days * 86400000).toISOString().slice(0, 10)
   const paths = jobPaths(episode, day)
   const identity = { episode, selection_date: day, evidence_as_of: day, strategy_id: 'research-mainline-shadow-v1' }
   const candidates = ['TWSE', 'TPEx'].map((market, i) => ({
-    stock_id: stock ? String(i + 1).repeat(4) : '0'.repeat(5) + i, market, name: 'fixture', origins: ['MOPS_WINDOW'], event_dates: [],
+    stock_id: stock ? String(i + 1).repeat(4) : '000' + i, market, name: 'fixture', origins: ['MOPS_WINDOW'], event_dates: [],
     supply_chain_role: 'fixture', disposition: 'DEEP_DIVE', reason: 'fixture',
   }))
   put(paths.universe, { ...identity, contract_version: 'research-mainline-candidate-universe-v1',
-    discovery_window: { start_date: '2026-12-28', end_date: '2027-01-01' },
+    discovery_window: { start_date: offset(3), end_date: offset(7) },
     coverage: { channels: ['MOPS_WINDOW', 'SUPPLY_CHAIN_PEERS'], markets: ['TWSE', 'TPEx'],
       full_market_exhaustiveness_claimed: false, statement: 'fixture' },
     candidates, deep_dive_stock_ids: candidates.map(row => row.stock_id) })
@@ -642,4 +643,63 @@ test('JP-60 錄音遇已登記漏發週不建鎖，未登記或結算遭改仍�
   f.put(indexRel, before)
   await assert.rejects(prepareMainlineEvidence(options), /不一致/)
   assert.throws(() => settleResearchMainline(options), /不一致/)
+})
+
+test('JP-69 未結算與未簽並存，兩段都列出，排程仍可發行且重跑不重買', async t => {
+  const { root, options } = fixture(t)
+  const file = rel => path.join(root, rel)
+  const put = (rel, value) => fs.writeFileSync(file(rel), JSON.stringify(value))
+  const episodes = {}
+  for (let i = 0; i <= 8; i++) {
+    const episode = 'ep' + (901 + i)
+    const day = new Date(Date.UTC(2026, 8, 4 + 7 * i)).toISOString().slice(0, 10)
+    episodes[episode] = { slot_type: 'fri', air_date: day }
+    fs.mkdirSync(file(episode))
+    put('episode-registry.json', { active_episode: episode, episodes })
+    if (i === 0) {
+      const first = await runResearchMainlineJob({ podcastDir: root, workspaceRoot: root, episode,
+        now: new Date(day + 'T09:00Z'), modelRunner: simulatedDecision({ file, put, episode, day }) })
+      assert.equal(first.status, 'ISSUED', first.next_action)
+    } else if (i < 8) {
+      recordMissedIssuance({ ...options, episode, now: new Date(day + 'T17:00Z'), write: true })
+    }
+  }
+  const episode = 'ep909'
+  const day = episodes[episode].air_date
+  const args = { podcastDir: root, workspaceRoot: root, now: new Date(day + 'T08:30Z'),
+    modelRunner: simulatedDecision({ file, put, episode, day }) }
+  const { main } = await importWithWorkspace(new URL('./run-research-mainline-job.mjs', import.meta.url), root)
+  const gate = inspectResearchMainlineJob(args)
+  const checks = await Promise.all(['--check', '--dry-run'].map(flag => main([flag], args)))
+  const before = inspectResearchMainlinePreflight(args)
+  const { result, code } = await main(['--scheduled'], args)
+  t.diagnostic(JSON.stringify({ inspect: gate.status, sequence: gate.sequence, model_calls: gate.model_calls,
+    blockers: gate.blockers, warnings: gate.warnings, scheduled: result.status, writer_calls: result.model_calls }))
+  const warnings = [
+    { code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '1–4', reason: 'UNSETTLED' },
+    { code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '5–8', reason: 'UNSIGNED' },
+  ]
+  assert.equal(gate.status, 'READY', gate.next_action)
+  assert.deepEqual(gate.blockers, [])
+  assert.deepEqual(gate.warnings, warnings)
+  for (const check of checks) {
+    assert.equal(check.code, 0)
+    assert.equal(check.result.status, 'READY')
+    assert.deepEqual(check.result.warnings, warnings)
+  }
+  assert.equal(before.status, 'ISSUANCE_REQUIRED')
+  assert.deepEqual(before.warnings, warnings)
+  assert.equal(result.status, 'ISSUED', result.next_action)
+  assert.equal(code, 0)
+  assert.equal(result.model_calls, 4)
+  assert.deepEqual(result.warnings, warnings)
+  const state = file(jobPaths(episode, day).state)
+  assert.deepEqual(JSON.parse(fs.readFileSync(state)).issuance_warnings, warnings)
+  const after = inspectResearchMainlinePreflight(args)
+  assert.equal(after.status, 'ISSUED_VERIFIED', after.error)
+  assert.deepEqual(after.warnings, warnings)
+  const again = await main(['--scheduled'], args)
+  assert.equal(again.result.status, 'ALREADY_ISSUED')
+  assert.equal(again.result.model_calls, 0)
+  assert.deepEqual(again.result.warnings, warnings)
 })
