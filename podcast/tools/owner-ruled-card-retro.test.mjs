@@ -405,7 +405,13 @@ for (const [name, change, error] of [
   ['數字不符', (_, f) => amend(f, 'attest.json', a => { a.items[0].return_pct = '+25%' }), /佐證/u],
   ['正負相反', (_, f) => amend(f, 'attest.json', a => { a.items[0].return_pct = '-24%' }), /佐證/u],
   ['角色不符', (_, f) => amend(f, 'attest.json', a => { a.items[1].role = '先等等' }), /佐證/u],
-  ['同窗同字', a => { for (const row of a.items) row.heard = '樣' }, /同窗/u],
+  ['同窗同字', (a, f) => {
+    const text = asr.replace('已樣', '假樣')
+    f.write('recording.md', text)
+    amend(f, 'packet.json', p => { p.recording.sha256 = sha(text) })
+    a.transcript_sha256 = sha(text)
+    a.items[1].heard = '假樣'
+  }, /同窗/u],
   ['錯綁原件', a => { a.transcript_sha256 = '0'.repeat(64) }, /SHA/u],
   ['缺一列', a => a.items.pop(), /錄音缺 乙樣本/u],
   ['跨檔姓名', a => { a.items[0].name = '乙樣本' }, /姓名/u],
@@ -429,6 +435,7 @@ for (const [name, change, error] of [
   ['原件不符', p => { p.body.sha256 = '0'.repeat(64) }, /SHA/u],
   ['無時區', p => { p.published_at = '2026-11-13T00:00:00' }, /ISO/u],
   ['發布太早', p => { p.published_at = '2026-11-12T15:59:59Z' }, /air_date/u],
+  ['先審後發', p => { p.published_at = '2026-11-14T01:00:00Z' }, /審閱時間早於發布/u],
   ['發布在未來', p => { p.published_at = '2999-01-01T00:00:00Z' }, /時間/u],
   ['卡②姓名不符', (_, f) => amend(f, 'attest.json', a => { a.items[0].name = '乙樣本' }), /卡②轉錄姓名/u],
   ['卡②順序不符', (_, f) => amend(f, 'attest.json', a => a.items.reverse()), /卡②轉錄名單/u],
@@ -492,3 +499,47 @@ for (const [name, file, change, error] of [
     block(f.verify([]), error)
   })
 }
+
+for (const [text, evidence, pct, accepted] of [
+  ['漲了24%', '漲了24%', 24, true],
+  ['跌了兩成三', '跌了兩成三', -23, true],
+  ['兩成四', '兩成四', -25, false],
+  ['漲兩成半', '漲兩成', 20, false],
+  ['漲兩成多', '漲兩成', 20, false],
+  ['漲兩成點五', '漲兩成', 20, false],
+]) {
+  test(`retro 數字佐證 ${text} 比對 ${pct}%`, t => {
+    const f = fixture(t)
+    withAliases(f, asr.replace('漲兩成四', text))
+    amend(f, 'aliases.json', a => { a.items[0].evidence = evidence })
+    amend(f, 'attest.json', a => {
+      a.items[0].return_pct = pct
+      if (text === '兩成四') a.items[0].role = text
+    })
+    if (!accepted) return block(f.freeze(), /佐證/u)
+    pass(f.freeze())
+    pass(f.verify())
+  })
+}
+
+for (const [first, second] of [['假樣本', '假樣'], ['假樣本', '樣本音']]) {
+  test(`retro 不共用同一處聽寫 ${first}／${second}`, t => {
+    const f = fixture(t)
+    withAliases(f, '[00:05] 假樣本音，漲兩成四，追高別上。\n[00:40] 丙樣本、丁樣本')
+    amend(f, 'aliases.json', a => {
+      a.items[0].heard = first
+      Object.assign(a.items[1], { at: '[00:05]', heard: second })
+    })
+    block(f.freeze(), /同窗/u)
+  })
+}
+
+test('retro 不借用另一檔的正名作為聽寫字', t => {
+  const f = fixture(t)
+  withAliases(f, asr.replace('假樣', '乙樣本'))
+  amend(f, 'aliases.json', a => {
+    a.items.pop()
+    a.items[0].heard = '乙樣本'
+  })
+  block(f.freeze(), /正名/u)
+})

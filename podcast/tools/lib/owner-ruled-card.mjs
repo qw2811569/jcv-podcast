@@ -276,16 +276,19 @@ function transcriptLines(text) {
 function evidenceMatches(lines, evidence, item) {
   if (!hasText(evidence) || evidence !== evidence.trim()) return false
   const digits = '零一二三四五六七八九'
-  const spoken = /^[漲跌]([一二兩三四五六七八九])成([一二三四五六七八九]?)$/u.exec(evidence)
-  const numeric = /^[+＋漲跌−-](\d+(?:\.\d+)?)[%％]$/u.exec(evidence)
-  if (!spoken && !numeric) return evidence === item.role && /\p{L}/u.test(evidence) && !/[%％]/u.test(evidence)
+  const spoken = /^[漲跌]了?\s*([一二兩三四五六七八九])成([一二三四五六七八九]?)$/u.exec(evidence)
+  const numeric = /^(?:[漲跌]了?|[+＋−-])\s*(\d+(?:\.\d+)?)\s*[%％]$/u.exec(evidence)
+  if (!spoken && !numeric) {
+    const role = evidence.normalize('NFKC')
+    return evidence === item.role && /\p{Script=Han}{2}/u.test(role) && !/[\p{N}零一二兩三四五六七八九十百千萬成趴%]/u.test(role)
+  }
   const card = typeof item.return_pct === 'string' && /^([+−-]?\d+(?:\.\d+)?)%$/u.exec(item.return_pct)
   const expected = card ? Number(card[1].replace('−', '-')) : item.return_pct
   const magnitude = spoken ? digits.indexOf(spoken[1].replace('兩', '二')) * 10 + digits.indexOf(spoken[2]) : Number(numeric[1])
   const signed = /[跌−-]/u.test(evidence[0]) ? -magnitude : magnitude
   if (!Number.isFinite(expected) || signed !== expected) return false
   // Do not accept a prefix such as 漲兩成 from 漲兩成四.
-  const token = new RegExp(evidence.replace(/[+.]/gu, '\\$&') + '(?![零一二兩三四五六七八九十0-9])', 'u')
+  const token = new RegExp(evidence.replace(/[+.]/gu, '\\$&') + '(?!\\s*[零一二兩三四五六七八九十0-9０-９半點多.．])', 'u')
   return lines.some(line => token.test(line.text))
 }
 
@@ -304,16 +307,29 @@ function validateAliases(bytes, packet, airDate, transcript, cardItems) {
     const anchors = lines.filter(line => line.at === at)
     requireThat(anchors.length === 1, '對照時間點須唯一存在於逐字稿')
     const [anchor] = anchors
-    requireThat(hasText(heard) && heard === heard.trim() && anchor.text.includes(heard), 'heard 必須出現在指定行')
+    requireThat(hasText(heard) && heard === heard.trim() && anchor.text.includes(heard)
+      && heard.match(/[\p{L}\p{N}]/gu)?.length >= 2, 'heard 必須出現在指定行且至少有兩個文字字元')
     const window = lines.filter(line => Math.abs(line.seconds - anchor.seconds) <= ALIAS_WINDOW_SECONDS)
     requireThat(hasText(evidence) && window.some(line => line.text.includes(evidence)), '佐證不在時間窗內')
     requireThat(evidenceMatches(window, evidence, item), '佐證與卡②數字或角色不符')
     const key = heard.normalize('NFKC')
-    for (const prior of matched.values()) {
-      requireThat(prior.key !== key || Math.abs(prior.seconds - anchor.seconds) > 2 * ALIAS_WINDOW_SECONDS,
-        '同窗同一聽寫字不得對應兩檔')
+    const text = anchor.text.normalize('NFKC')
+    const start = text.indexOf(key)
+    const end = start + key.length
+    requireThat(start >= 0 && start === text.lastIndexOf(key), 'heard 必須能定位到行內唯一一處')
+    for (const other of cardItems) {
+      if (other.code === code) continue
+      const canonical = other.name.normalize('NFKC')
+      for (let i = text.indexOf(canonical); i >= 0; i = text.indexOf(canonical, i + 1)) {
+        requireThat(end <= i || start >= i + canonical.length, 'heard 與別檔正名重疊')
+      }
     }
-    matched.set(code, { key, seconds: anchor.seconds })
+    for (const prior of matched.values()) {
+      if (Math.abs(prior.seconds - anchor.seconds) > 2 * ALIAS_WINDOW_SECONDS) continue
+      const overlap = prior.seconds === anchor.seconds && start < prior.end && end > prior.start
+      requireThat(!overlap && key !== prior.key, '同窗同一聽寫字不得對應兩檔')
+    }
+    matched.set(code, { key, seconds: anchor.seconds, start, end })
   }
   return matched
 }
@@ -324,6 +340,7 @@ function validatePublished(bytes, body, packet, airDate, calls) {
     'I independently inspected the published text and transcribed every reveal verdict')
   requireThat(hasText(doc.platform) && hasText(doc.publication_id), '內文缺平台或發布識別碼')
   validateReviewTime(doc.published_at, airDate, '內文發布')
+  requireThat(Date.parse(doc.reviewed_at) >= Date.parse(doc.published_at), '內文審閱時間早於發布時間')
   requireThat(hasText(doc.body?.file) && body && hasText(body.toString('utf8')) && sha(body) === doc.body.sha256,
     '已發布內文原件或 SHA 不符')
   requireThat(Array.isArray(doc.items) && isDeepStrictEqual(doc.items.map(row => row.code), calls.map(row => row.code)),
@@ -345,13 +362,15 @@ function validateRetroReveal({ ruling, attestation, registry, aliases, published
   requireThat(attestation.reveal_card_sha256 === sha(revealCard), '卡②轉錄 SHA 不符')
   requireThat(Array.isArray(attestation.items) && isDeepStrictEqual(attestation.items.map(row => row.code), roster.calls.map(row => row.code)),
     '卡②轉錄名單／排序必須 exact 等於 roster')
+  for (const [i, call] of roster.calls.entries()) {
+    requireThat(attestation.items[i].name === call.name && hasText(call.name), `卡②轉錄姓名不符 ${call.code}`)
+  }
   const transcript = recording.toString('utf8')
   const matched = aliases && validateAliases(aliases, packet, airDate, transcript, attestation.items)
   const items = published ? validatePublished(published, body, packet, airDate, roster.calls) : packet.items
   const inferred = []
   for (const [i, item] of attestation.items.entries()) {
     const call = roster.calls[i]
-    requireThat(item.name === call.name, `卡②轉錄姓名不符 ${call.code}`)
     const blank = item.verdict == null || item.verdict === ''
     requireThat(((published && blank) || RECORDED_VERDICTS.includes(item.verdict)) && RECORDED_VERDICTS.includes(items[i].verdict),
       'recorded 結算目前只認三詞（中、失準、平手），不接受大中或其他判定')
