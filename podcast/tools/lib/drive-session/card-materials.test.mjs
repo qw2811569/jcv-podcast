@@ -30,7 +30,8 @@ function fixture(slot = 'fri') {
     add(s, `${ep}/draft.md`, 'candidate, not adopted proof')
     add(s, `${ep}/recording-binding.json`, { episode: ep })
     if (slot === 'fri') {
-      for (const name of ['published-calls', 'frozen-calls', 'forecast-contracts', 'selection-finalization', 'scoring-population', 'biaotai-scan', 'reveal-scan-contract', 'reveal-daily', 'verdicts.computed', 'event-forward-register', 'event-review-verdicts', 'research-mainline-shadow-settlement']) add(s, `${ep}/${name}.json`, { episode: ep })
+      for (const name of ['published-calls', 'frozen-calls', 'forecast-contracts', 'selection-finalization', 'scoring-population', 'biaotai-scan', 'reveal-scan-contract', 'reveal-daily', 'verdicts.computed', 'event-forward-register', 'event-review-verdicts']) add(s, `${ep}/${name}.json`, { episode: ep })
+      add(s, `${ep}/research-mainline-shadow-settlement.json`, { episode: ep, status: 'MISSED_ISSUANCE', issuance_ref: null })
       for (const series of ['每週台股大小事', '上週大小事開獎', '下週族群風向']) {
         add(s, `${ep}/${series}/card-data.json`, { episode: ep })
         if (ep === prior) {
@@ -354,7 +355,7 @@ test('repo fallback ignores injected Git environment and explicitly disables rep
   } finally { fs.rmSync(parent, { recursive: true, force: true }) }
 })
 
-test('G15: app raw packet carries independent completion pins; altered raw bytes and missing marker cannot pass', () => {
+function appSnapshot() {
   const s = fixture('fri')
   const registry = JSON.parse(Buffer.from(s.files.find(r => r.path === 'episode-registry.json').base64, 'base64'))
   registry.episodes.ep68.air_date = '2026-11-06'
@@ -372,6 +373,28 @@ test('G15: app raw packet carries independent completion pins; altered raw bytes
   add(s, 'ep68/biaotai-raw-scan.json', raw)
   add(s, 'ep68/biaotai-raw-scan.complete.json', { schema: 'biaotai-app-raw-complete/v1', episode: 'ep68',
     scan_ref: pin('ep68/biaotai-raw-scan.json'), route_ref: raw.route_ref, calendar_ref: raw.calendar_ref })
+  return { s, raw }
+}
+
+for (const kind of ['STOCK', 'CASH', 'MISSED_ISSUANCE', 'missing']) test('JP-65 app materials ' + kind, () => {
+  const { s } = appSnapshot()
+  const issuance = 'ep68/research-mainline-shadow-issuance.json'
+  const settlement = 'ep68/research-mainline-shadow-settlement.json'
+  if (kind !== 'MISSED_ISSUANCE') s.files = s.files.filter(row => row.path !== settlement)
+  if (kind === 'STOCK' || kind === 'CASH') add(s, issuance, {
+    episode: 'ep68', status: 'FROZEN', selection_date: '2026-11-06', calls: [{ kind }],
+    source_refs: [{ path: 'ep68/private-research.json', sha256: 'a'.repeat(64) }],
+  })
+  const plan = planCardMaterials({ snapshot: s })
+  assert.equal(plan.gaps.some(g => g.includes('研究主線名單未發行')), kind === 'missing')
+  assert.ok(!plan.gaps.some(g => g.includes('private-research.json')))
+  const rows = plan.files.filter(row => row.path === issuance || row.path === settlement)
+  assert.deepEqual(rows.map(row => row.path), kind === 'missing' ? [] : [kind === 'MISSED_ISSUANCE' ? settlement : issuance])
+  for (const row of rows) assert.equal(row.sha256, s.files.find(r => r.path === row.path).sha256)
+})
+
+test('G15: app raw packet carries independent completion pins; altered raw bytes and missing marker cannot pass', () => {
+  const { s, raw } = appSnapshot()
   const plan = planCardMaterials({ snapshot: s })
   assert.ok(plan.files.some(r => r.path === 'ep68/biaotai-raw-scan.complete.json'))
   assert.ok(plan.gaps.some(g => g.includes('ep68/published-calls.json')), 'unissued owner ledger stays a real gap')

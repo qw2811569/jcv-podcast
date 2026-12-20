@@ -77,7 +77,7 @@ test('G15: official calendar successor fetches in original legal Thursday/Friday
   assert.throws(() => appReleaseCalendarReceipt(f.root, 'ep70'))
 })
 
-test('G15: raw receipts pin route, calendar, same episode, source gates and SHA; corruption refuses', t => {
+function appRawFixture(t) {
   const f = fixture(t); declareFridayReleaseRoute({ podcastDir: f.root, now: before })
   const pin = name => { const raw = fs.readFileSync(path.join(f.root, name)); return { path: name, sha256: sha(raw), bytes: raw.length } }
   f.put('podcast/ep70/research-mainline-trading-calendar-2026-11-06.json', { fixture: true })
@@ -87,6 +87,26 @@ test('G15: raw receipts pin route, calendar, same episode, source gates and SHA;
   f.put('podcast/ep70/biaotai-raw-scan.json', scan)
   f.put('podcast/ep70/biaotai-raw-scan.complete.json', { schema: 'biaotai-app-raw-complete/v1', episode: 'ep70',
     scan_ref: pin('ep70/biaotai-raw-scan.json'), route_ref: scan.route_ref, calendar_ref: scan.calendar_ref })
+  return { f, pin, scan }
+}
+
+test('JP-65 app receipts pin the issued decision or a no-issuance terminal original', t => {
+  const { f, pin } = appRawFixture(t)
+  const receipts = () => appRawReceipts({ podcastDir: f.root, episode: 'ep70' })
+  const settlement = 'ep70/research-mainline-shadow-settlement.json'
+  const issuance = 'ep70/research-mainline-shadow-issuance.json'
+  for (const status of ['MISSED_ISSUANCE', 'VOID_SOURCE', 'VOID_CALENDAR']) {
+    f.put('podcast/' + settlement, { episode: 'ep70', status, issuance_ref: null })
+    assert.deepEqual(receipts().slice(4), [pin(settlement)])
+  }
+  for (const kind of ['STOCK', 'CASH']) {
+    f.put('podcast/' + issuance, { episode: 'ep70', status: 'FROZEN', selection_date: '2026-11-06', calls: [{ kind }] })
+    assert.deepEqual(receipts().slice(4), [pin(issuance)])
+  }
+})
+
+test('G15: raw receipts pin route, calendar, same episode, source gates and SHA; corruption refuses', t => {
+  const { f, scan } = appRawFixture(t)
   assert.equal(appRawReceipts({ podcastDir: f.root, episode: 'ep70' }).length, 4)
   for (const change of [s => s.episode = 68, s => s.route_ref.sha256 = '0'.repeat(64), s => s.validation.official_date_gate = 'FAIL', s => s.calendar_ref.bytes++, s => s.evidence.push({ corruption: true })]) {
     const bad = structuredClone(scan); change(bad); f.put('podcast/ep70/biaotai-raw-scan.json', bad)

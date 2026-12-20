@@ -135,6 +135,100 @@ class FeedApiTest(unittest.TestCase):
         self.assertEqual(self.fake.files[PACKET]['data'], POLLUTED_PACKET)
 
     # ---------- end-to-end ----------
+    def mainline_tree(self, kind):
+        root = self.tmp / 'source'
+        route.source_tree(root, 'ep78', '2026-12-04', 'fri')
+        (root / 'ep78/friday-release-route.json').write_text(json.dumps({
+            'schema': 'friday-release-route/v1', 'route': 'app-owner-ruled', 'episode': 'ep78',
+            'air_date': '2026-12-04', 'producer': 'post-close-trigger', 'adoption': 'R075/G15-2026-11-02',
+            'declared_at': '2026-12-04T07:30:00Z', 'configuration_scope': 'route-fields/v1',
+            'configuration_sha256': 'a'*64,
+            'registry_identity': {'episode': 78, 'air_date': '2026-12-04', 'slot_type': 'fri'}}))
+        if kind is None:
+            return root, None
+        if kind == 'MISSED_ISSUANCE':
+            value = {'episode': 'ep78', 'status': kind, 'issuance_ref': None}
+            source = root / 'ep78/research-mainline-shadow-settlement.json'
+        else:
+            call = {'kind': kind}
+            if kind == 'STOCK':
+                call.update(stock_id='0001', name='測試一號')
+            value = {'episode': 'ep78', 'selection_date': '2026-12-04', 'status': 'FROZEN', 'calls': [call],
+                     'source_refs': [{'path': 'ep78/other.json', 'sha256': sha(b'{}')}]}
+            (root / 'ep78/other.json').write_bytes(b'{}')
+            source = root / 'ep78/research-mainline-shadow-issuance.json'
+        source.write_text(json.dumps(value, ensure_ascii=False, indent=2) + chr(10))
+        return root, source
+
+    def test_jp65_friday_app_session(self):
+        for kind in ('STOCK', 'CASH', 'MISSED_ISSUANCE', None):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir=self.tmp) as tmp:
+                with patch.object(self, 'tmp', Path(tmp)):
+                    root, source = self.mainline_tree(kind)
+                    rc, pointer, _ = route.run_wait(root, 'ep78', '2026-12-04', 'fri')
+                    self.assertEqual(rc, 0, pointer)
+                    manifest = json.loads(Path(pointer['manifest']).read_bytes())
+                    note = Path(manifest['files'][-2]['local_path']).read_text()
+                    self.assertEqual('研究主線名單未發行' in note, kind is None)
+                    self.assertEqual('研究主線名單未發行' in str(manifest['gaps']), kind is None)
+                    self.assertIn('START-HERE-EP78-mainline.md', note)
+                    cards = json.loads(Path(manifest['card_materials']['local_path']).read_bytes())
+                    for rows in (manifest['files'], cards['files']):
+                        self.assertNotIn('ep78/other.json', [r['source'] for r in rows])
+                        results = [r for r in rows if r['source'].startswith('ep78/research-mainline-shadow-')]
+                        self.assertEqual(len(results), int(source is not None))
+                        if source:
+                            self.assertEqual(results[0]['source'], source.relative_to(root).as_posix())
+                            self.assertEqual(results[0]['sha256'], sha(source.read_bytes()))
+                            self.assertEqual(Path(results[0]['local_path']).read_bytes(), source.read_bytes())
+
+    def supplement(self, root):
+        now = datetime.datetime(2026, 12, 4, 17, 20, tzinfo=m.TAIPEI)
+        with patch.object(m.formal_reader, 'source_context', return_value=({'kind': m.formal_reader.MAC_LOCAL}, root)), \
+                patch.object(m.formal_reader, 'open_original', side_effect=lambda base, path, mac: path.open('rb')):
+            return m.execute_mainline(now, self.tmp / 'state', self.tmp / 'runs')
+
+    def test_jp65_supplement_only_exact_mainline_and_note_once(self):
+        root, source = self.mainline_tree('STOCK')
+        self.fake.add('research.json', INBOX, 'application/json', b'first feed')
+        old = {key: row['data'] for key, row in self.fake.files.items() if row['mimeType'] != FOLDER}
+        result = self.supplement(root)
+        self.assertEqual(result['status'], 'DONE', result)
+        self.assertEqual(self.patched_ids(), [])
+        self.assertEqual(len(self.puts()), 2)
+        for key, raw in old.items():
+            self.assertEqual(self.fake.files[key]['data'], raw)
+        parent = INBOX
+        for name in ['card-materials', 'ep78', 'originals', 'ep78', source.name]:
+            parent, = self.fake.by_name(parent, name)
+        self.assertEqual(self.fake.files[parent]['data'], source.read_bytes())
+        note, = self.fake.by_name(INBOX, 'START-HERE-EP78-mainline.md')
+        self.assertIn(sha(source.read_bytes()), self.fake.files[note]['data'].decode())
+        self.assertEqual(self.supplement(root)['status'], 'ALREADY_DONE')
+        self.assertEqual(len(self.puts()), 2)
+        self.assertEqual(m.first_feed(self.tmp / 'state', '2026-12-04'), (None, None))
+
+    def test_jp65_supplement_missing_visible(self):
+        root, _ = self.mainline_tree(None)
+        result = self.supplement(root)
+        self.assertEqual(result['status'], 'DONE', result)
+        note, = self.fake.by_name(INBOX, 'START-HERE-EP78-mainline.md')
+        self.assertIn('研究主線名單未發行', self.fake.files[note]['data'].decode())
+        self.assertEqual(len(self.puts()), 1)
+        self.assertEqual(self.patched_ids(), [])
+
+    def test_jp65_supplement_conflict_no_overwrite_or_retry(self):
+        root, source = self.mainline_tree('CASH')
+        parent = INBOX
+        for name in ['card-materials', 'ep78', 'originals', 'ep78']:
+            parent = self.fake.add(name, parent, FOLDER)
+        old = self.fake.add(source.name, parent, 'application/json', b'first feed')
+        self.assertEqual(self.supplement(root)['status'], 'STOPPED')
+        self.assertEqual(self.supplement(root)['status'], 'ALREADY_STOPPED')
+        self.assertEqual(self.fake.files[old]['data'], b'first feed')
+        self.assertEqual(self.puts(), [])
+        self.assertEqual(self.patched_ids(), [])
+
     def test_new_files_then_status_and_packet_updated_in_place_and_ledger_done(self):
         ready = self.prepare()
         result = self.run_slot(ready)
