@@ -297,3 +297,28 @@ test('週五正式預測窗用跨年檔重算：12/28–12/31，少寫或多寫 
   assert.throws(() => validateForecastWindow({ ...input, card: { ...card, dates: { ...card.dates, prediction_calendar_note: '四個交易日' } } }), /未交代 2027-01-01 休市/u)
   assert.throws(() => validateForecastWindow({ ...input, calendarBytes: openapi2026 }), /不得外推 2027-01-01/u)
 })
+
+test('JP-59 兩年官方表每個平日休市都必須有對照，連假往前找到最後完整交易日', async () => {
+  const { confirmedDualMarketClosure } = await import('./market-closure.mjs')
+  const days = [openapi2026, openapi2027].flatMap(raw => parseResearchMainlineTradingCalendar(raw).closed_dates)
+  const weekday = date => ![0, 6].includes(new Date(date).getUTCDay())
+  const missing = days.filter(date => weekday(date) && !confirmedDualMarketClosure(date))
+  assert.deepEqual(missing, [])
+  for (const date of days.filter(weekday)) {
+    const previous = new Date(date)
+    let last
+    do {
+      previous.setUTCDate(previous.getUTCDate() - 1)
+      last = previous.toISOString().slice(0, 10)
+    } while (!weekday(last) || days.includes(last) || last === '2026-10-23')
+    assert.equal(confirmedDualMarketClosure(date).last_complete_session, last, date)
+  }
+})
+
+test('JP-59 跨年日曆不依賴圖卡宣告，壞宣告仍由圖卡端拒絕', async t => {
+  const f = episode(t, '2026-12-25')
+  fs.writeFileSync(path.join(f.root, 'ep90/friday-release-route.json'), '{}')
+  assert.equal((await prepare(f, '2026-12-25', official())).status, 'WRITTEN')
+  const { readFridayReleaseRoute } = await import('./friday-release-route.mjs')
+  assert.throws(() => readFridayReleaseRoute({ podcastDir: f.root, episode: 'ep90' }), /BINDING_INVALID/)
+})

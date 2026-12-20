@@ -1011,7 +1011,7 @@
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
-      "sha256": "d7f5883bf4b0495af6bceefab50ebe08c1a247fd0893dacde480ca0437f7dc12"
+      "sha256": "1f838fcea40d3c83c829a5d0f24668ac4624336dff117d8454ed217700a4bbb0"
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
@@ -1511,7 +1511,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "c65f3eb5f3112ada12bbf61feb74f61591fed1bd4fef264403b3b969d1ea060c"
+      "sha256": "d91c80c0bb764db25d064a0a26cd782bb837ad8f0c65e10e34b19553342dfb6f"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",

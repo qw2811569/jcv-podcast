@@ -424,3 +424,16 @@ test('JP-59 EP84 app 週過期，截止檢查只登記一次 MISSED', async t =>
   assert.deepEqual(readFridayReleaseRoute(f), route)
   assert.equal(f.read(indexRel).entries.length, 17)
 })
+
+test('JP-59 切換 active 後仍點名漏掉的 app 週，不能跳過 EP84', async t => {
+  const f = await appWeek(t)
+  declareFridayReleaseRoute(f)
+  const registry = f.read('episode-registry.json')
+  registry.active_episode = 'ep85'
+  registry.episodes.ep85 = { episode: 85, air_date: '2026-12-30', slot_type: 'wed' }
+  f.put('episode-registry.json', registry)
+  const result = inspectResearchMainlinePreflight({ podcastDir: f.podcastDir, now: new Date('2026-12-29T11:00Z') })
+  assert.equal(result.status, 'INPUT_BLOCKED')
+  assert.equal(result.episode, 'ep84')
+  assert.match(result.error, /逾期/)
+})

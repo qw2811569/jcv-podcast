@@ -2389,3 +2389,45 @@ for (const existingName of ['definition-lock.json', 'reveal-adjudication.json'])
     assert.doesNotMatch(f.lines('invocations').join('\n'), /run-cowork-handoff\.mjs|run-slot\.mjs/u, existingName)
   })
 }
+
+for (const [today, episode, hour] of [
+  ['2026-12-18', 82, '16:00'], ['2026-12-25', 84, '10:00'], ['2027-01-01', 86, '10:00'],
+  ['2026-10-09', 62, '10:00'], ['2026-10-23', 66, '10:00'],
+]) {
+  test(`JP-59 ${today} 盤後失敗仍保留事前宣告，休市日不等 15:30`, t => {
+    const options = { today, dow: '5', now: `${today}T${hour}:00+08:00`,
+      registryEntry: { episode, air_date: today, weekday: 'fri', slot_type: 'fri' } }
+    const fixture = setupFixtureDir(t, options)
+    const declare = today >= '2026-11-06'
+    const result = runTrigger(fixture, `#!/bin/bash
+case "$1" in
+  --version) echo v24.13.1 ;;
+  *friday-release-route.mjs) echo "$2" >> order ;;
+  *collect-editorial-intake.mjs) echo collect >> order; exit 1 ;;
+  *check-post-close-witness.mjs) exit 1 ;;
+esac
+`, options)
+    assert.equal(result.witness.phase, 'editorial-intake-postclose-collect', result.logText())
+    assert.deepEqual(result.lines('order'), declare ? ['--declare', 'collect'] : ['collect'])
+    assert.match(result.logText(), new RegExp('not_before=' + today + (episode === 82 ? 'T15:30' : 'T00:00')))
+  })
+}
+
+test('JP-59 正常交易日未到點保留盤前底失敗，宣告失敗也不可繼續收料', t => {
+  const today = '2026-12-18'
+  const options = { today, dow: '5', registryEntry: { episode: 82, air_date: today, slot_type: 'fri', weekday: 'fri' } }
+  const fail = `#!/bin/bash
+case "$1" in
+  --version) echo v24.13.1 ;;
+  *check-editorial-intake.mjs) exit 1 ;;
+  *friday-release-route.mjs) echo route >> order; exit 2 ;;
+  *collect-editorial-intake.mjs) echo collect >> order ;;
+esac
+`
+  const early = makeFixture(t, fail, { ...options, now: today + 'T15:29:59+08:00' })
+  assert.equal(early.witness.phase, 'editorial-intake-preclose-check')
+  assert.deepEqual(early.lines('order'), [])
+  const due = makeFixture(t, fail, { ...options, now: today + 'T15:30:00+08:00' })
+  assert.equal(due.witness.phase, 'friday-route-declare')
+  assert.deepEqual(due.lines('order'), ['route'])
+})
