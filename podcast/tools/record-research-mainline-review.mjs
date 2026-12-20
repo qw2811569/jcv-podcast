@@ -68,11 +68,16 @@ export function recordResearchMainlineReview({ podcastDir, reviewPath, indexSha2
   if (write) {
     const file = path.join(root, INDEX)
     withMainlineSettlementLock(file, () => {
-      // The writer protects the entire index throughout its model stages.
+      // Review registration changes more than just prior settlement refs.
       const jobs = path.join(root, JOB_ROOT)
-      if (fs.existsSync(jobs) && fs.readdirSync(jobs).some(ep =>
-        /^ep[1-9]\d*$/u.test(ep) && fs.existsSync(path.join(jobs, ep, '.lock')))) {
-        throw Error('MAINLINE_WRITER_ACTIVE：選股工作持鎖，請等工作結束後重新核對帳本再補簽')
+      const locked = fs.existsSync(jobs) && fs.readdirSync(jobs).find(ep =>
+        /^ep[1-9]\d*$/u.test(ep) && fs.existsSync(path.join(jobs, ep, '.lock')))
+      if (locked) {
+        const owner = `${JOB_ROOT}/${locked}/.lock/owner.json`
+        let pid
+        try { pid = JSON.parse(read(root, owner)).pid } catch { /* lock alone still blocks registration */ }
+        throw Error(`MAINLINE_WRITER_ACTIVE：請核對 ${owner} 的 PID ${Number.isSafeInteger(pid) && pid > 0 ? pid : '未知'}，`
+          + '工作結束後重新核對帳本再補簽。疑似殘鎖交主控確認，勿自行清鎖。')
       }
       verifyEvidence()
       const temporary = `${file}.${randomUUID()}.tmp`

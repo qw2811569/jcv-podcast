@@ -647,31 +647,51 @@ test('JP-60 錄音遇已登記漏發週不建鎖，未登記或結算遭改仍�
   assert.throws(() => settleResearchMainline(options), /不一致/)
 })
 
-async function overdueWeeks(t) {
+async function overdueWeeks(t, issuedAt = 0, total = 8) {
   const { root, options } = fixture(t)
   const file = rel => path.join(root, rel)
   const put = (rel, value) => fs.writeFileSync(file(rel), JSON.stringify(value))
   const episodes = {}
-  for (let i = 0; i <= 8; i++) {
+  for (let i = 0; i <= total; i++) {
     const episode = 'ep' + (901 + i)
     const day = new Date(Date.UTC(2026, 8, 4 + 7 * i)).toISOString().slice(0, 10)
     episodes[episode] = { episode: 901 + i, slot_type: 'fri', air_date: day }
     fs.mkdirSync(file(episode))
     put('episode-registry.json', { active_episode: episode, episodes })
-    if (i === 0) {
+    if (i === issuedAt) {
       const first = await runResearchMainlineJob({ podcastDir: root, workspaceRoot: root, episode,
         now: new Date(day + 'T09:00Z'), modelRunner: simulatedDecision({ file, put, episode, day }) })
       assert.equal(first.status, 'ISSUED', first.next_action)
-    } else if (i < 8) {
+    } else if (i < total) {
       recordMissedIssuance({ ...options, episode, now: new Date(day + 'T17:00Z'), write: true })
     }
   }
-  const episode = 'ep909'
+  const episode = 'ep' + (901 + total)
   const day = episodes[episode].air_date
   const args = { podcastDir: root, workspaceRoot: root, now: new Date(day + 'T08:30Z'),
     modelRunner: simulatedDecision({ file, put, episode, day }) }
   return { root, file, put, episode, day, args }
 }
+
+test('JP-69 已滿四週的獨立行情準備失敗或缺鎖，仍執行發行與預檢', async t => {
+  const { file, args } = await overdueWeeks(t, 16, 20)
+  for (const step of ['mainline-evidence', 'mainline-definition-lock.json']) {
+    if (step === 'mainline-definition-lock.json') fs.mkdirSync(file('ep918/research-mainline'))
+    const commands = []
+    const weekly = runWeekly({ ...args, run(root, script, ...argv) {
+      if (script === 'settle-research-mainline.mjs') {
+        assert.deepEqual(argv, ['ep918', '--prepare', '--write'])
+        throw Object.assign(Error('fixture'), { exitCode: 1 })
+      }
+      commands.push(script)
+    } })
+    assert.equal(weekly.status, 'BLOCKED')
+    assert.equal(weekly.deferred[0].step, step)
+    assert.equal(weekly.issuance_steps_completed, true)
+    assert.deepEqual(commands, ['prepare-research-mainline-calendar.mjs', 'run-research-mainline-job.mjs',
+      'run-research-mainline-preflight.mjs'])
+  }
+})
 
 for (const variant of ['盤後補結算', '寫入前補結算', '補結算後回滾', '變更既有紀錄', '結算原件漂移', '只有空白變更']) {
   test('JP-69 競寫 ' + variant, async t => {
@@ -822,7 +842,7 @@ test('JP-69 選股持鎖時補簽只能預覽，工作結束後才可寫入', as
       }
       return runner(args)
     } })
-  assert.match(conflict?.message ?? '', /MAINLINE_WRITER_ACTIVE/)
+  assert.match(conflict?.message ?? '', /MAINLINE_WRITER_ACTIVE.*ep905\/\.lock.*owner\.json.*PID/u)
   assert.equal(result.status, 'ISSUED', result.next_action)
   assert.throws(() => recordResearchMainlineReview(options), /stale index SHA/)
   const late = reviewInputs(t, null, root)

@@ -31,7 +31,7 @@ import {
   expectedResearchMainlinePolicyEntry,
   loadResearchMainlinePolicyLineage,
 } from './research-mainline-lineage.mjs'
-import { checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
+import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
 
 export const JOB_STATE_CONTRACT = 'research-mainline-job-state-v0'
 // Runner-local draft contract. It re-uses the issuance `calls` schema verbatim;
@@ -547,6 +547,34 @@ function writeState(root, paths, state) {
   atomicWrite(contained(root, paths.state), jsonBytes(state))
 }
 
+// Postclose may settle an overdue week while models run. Accept only the
+// exact bytes the settlement writer would produce, after checking all refs.
+function acceptSettlements(ctx, raw) {
+  if (!raw) return false
+  if (raw.equals(ctx.indexRaw)) return true
+  try {
+    const next = validateResearchMainlineIndex(JSON.parse(raw))
+    const expected = structuredClone(ctx.index)
+    const { unsettledEpisodes } = fourWeekReviewDebt(expected, ctx.sequence)
+    let settled
+    for (const [i, entry] of expected.entries.entries()) {
+      const ref = next.entries[i]?.settlement_ref
+      if (!ref || !entry.issuance_ref || !unsettledEpisodes.has(entry.episode)) continue
+      if (ref.path !== entry.episode + '/research-mainline-shadow-settlement.json') return false
+      entry.settlement_ref = ref
+      settled = entry.episode
+    }
+    if (!settled || !jsonBytes(expected).equals(raw)) return false
+    checkProposedMainlineIndex(ctx.root, settled, next)
+    ctx.index = next
+    ctx.indexRaw = raw
+    ctx.warnings = fourWeekReviewDebt(next, ctx.sequence).warnings
+    return true
+  } catch {
+    return false
+  }
+}
+
 function protectedSnapshot(root, paths, pinnedSourcePaths = []) {
   const rels = [CANONICAL_RESEARCH_MAINLINE_INDEX, paths.issuance, paths.proposal,
     paths.proposal_r2, paths.universe, paths.calendar, paths.codex_memo,
@@ -633,7 +661,7 @@ export async function runResearchMainlineJob({
     if (fs.existsSync(contained(root, SETTLEMENT_LOCK))) {
       return { ...strip(gate), status: 'LOCKED', next_action: '帳本正在寫入，稍後重試。' }
     }
-    if (!readIf(root, CANONICAL_RESEARCH_MAINLINE_INDEX)?.equals(ctx.indexRaw)) {
+    if (!acceptSettlements(ctx, readIf(root, CANONICAL_RESEARCH_MAINLINE_INDEX))) {
       return { ...strip(gate), status: 'SOURCE_DRIFT', next_action: '取得選股鎖前帳本已更新，請重新檢查。' }
     }
     return await runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker })
@@ -649,7 +677,7 @@ function strip(result) {
 
 async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker }) {
   const { root, paths } = ctx
-  const result = { ...strip(gate), model_calls: 0, stages: {} }
+  const result = { ...strip(gate), warnings: ctx.warnings, model_calls: 0, stages: {} }
   const journal = readIf(root, paths.journal)
   if (journal) {
     const phase = JSON.parse(journal).phase
@@ -773,6 +801,13 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
     const allowed = STAGES[stage].output === 'memo'
       ? [paths.codex_memo, paths.claude_memo] : rels
     const changed = Object.keys(before).filter(key => before[key] !== after[key] && !allowed.includes(key))
+    if (changed.length === 1 && changed[0] === CANONICAL_RESEARCH_MAINLINE_INDEX
+      && !sourcePaths.includes(CANONICAL_RESEARCH_MAINLINE_INDEX)) {
+      const raw = readIf(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+      if (raw && sha(raw) === after[CANONICAL_RESEARCH_MAINLINE_INDEX] && acceptSettlements(ctx, raw)) {
+        changed.pop()
+      }
+    }
     if (changed.length) return { status: 'PROTECTED_SOURCE_CHANGED', changed }
     const out = readIf(root, rel)
     if (attempt.code !== 0 || rels.some(item => !readIf(root, item)?.length)) return { status: 'MODEL_STAGE_FAILED', stage, code: attempt.code }
@@ -797,7 +832,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
     writeState(root, paths, state)
     result.stages = summarize(state)
     const { message, ...rest } = extra
-    return { ...result, status, ...rest, ...(message ? { next_action: message } : {}) }
+    return { ...result, warnings: ctx.warnings, status, ...rest, ...(message ? { next_action: message } : {}) }
   }
 
   // A pre-existing proposal is validated before spending on memos. Otherwise
@@ -918,11 +953,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
   }
 
   // 5. commit under the shared settlement lock; journal survives a crash.
-  // Persist before the commit so a crash after index publication cannot
-  // lose the snapshot. commitIssuance checks the same index bytes under lock.
-  state.issuance_warnings = gate.warnings
-  writeState(root, paths, state)
-  const commit = commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clock })
+  const commit = commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clock, state })
   if (!['ISSUED', 'RECOVERY_REQUIRED'].includes(commit.status)) delete state.issuance_warnings
   return stop(commit.status, commit)
 }
@@ -939,7 +970,7 @@ function summarize(state) {
   }]))
 }
 
-export function commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clock }) {
+export function commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clock, state }) {
   const { root, paths } = ctx
   const lock = contained(root, SETTLEMENT_LOCK)
   try { fs.mkdirSync(lock) }
@@ -957,8 +988,24 @@ export function commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clo
   let wroteIssuance = false
   let wroteIndex = false
   try {
-    if (!fs.readFileSync(indexPath).equals(ctx.indexRaw) || fs.existsSync(issuancePath)) {
+    const latest = fs.readFileSync(indexPath)
+    if (fs.existsSync(issuancePath) || !acceptSettlements(ctx, latest)) {
       return { status: 'SOURCE_DRIFT', next_action: 'index 或 issuance 在準備期間被改；不寫' }
+    }
+    if (journal.index_before_sha256 !== sha(latest)) {
+      // A settlement landed after assembly. Preserve it even on rollback.
+      const updated = structuredClone(ctx.index)
+      updated.entries.push(JSON.parse(updatedIndexRaw).entries.at(-1))
+      updatedIndexRaw = jsonBytes(validateResearchMainlineIndex(updated))
+      journal.index_before_sha256 = sha(latest)
+      journal.index_after_sha256 = sha(updatedIndexRaw)
+    }
+    if (state) {
+      state.issuance_warnings = ctx.warnings
+      writeState(root, paths, state)
+    }
+    if (!fs.readFileSync(indexPath).equals(ctx.indexRaw)) {
+      return { status: 'SOURCE_DRIFT', next_action: '提交前帳本再次變動，不寫入發行檔。' }
     }
     if (clock().getTime() > Date.parse(`${ctx.row.air_date}T23:59:59.999+08:00`)) {
       return { status: 'DEADLINE_PASSED', next_action: '組裝後提交前已過台北週五截止；不補發 STOCK／CASH' }
