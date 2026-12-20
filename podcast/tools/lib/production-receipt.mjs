@@ -170,6 +170,7 @@ export function writeProductionReceipt({
     release_data_status: result.release_data_status,
     ran: [...result.ran],
     failures: result.failures.map((failure) => ({ ...failure })),
+    ...(result.mainlineErrors?.length ? { mainline_errors: result.mainlineErrors } : {}),
     artifacts: collectArtifactEvidence(podcastDir, contract, result.state),
   }
   const receiptPath = path.join(podcastDir, contract.episodeArg, RECEIPT_FILE)

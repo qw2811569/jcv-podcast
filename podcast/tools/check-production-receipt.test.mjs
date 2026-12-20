@@ -669,3 +669,20 @@ test('recording lane：release artifact 謊報 canonical 不影響 recording 判
   assert.equal(all.stdout, '')
   assert.equal(all.stderr, 'FAIL production receipt: marketPack canonical pattern 沒有檔案：market-pack.json\n')
 })
+
+test('JP-60 主線錯誤欄位可重驗，不能夾入其他集的紀錄路徑', t => {
+  const f = makeRecordingFixture(t)
+  const log = 'research-mainline-errors.jsonl'
+  const target = path.join(f.episodeDir, log)
+  fs.writeFileSync(target, '{"gate":"research-mainline-strategy","exit_code":8}\n')
+  f.receipt.mainline_errors = [{ gate: 'research-mainline-strategy', exit_code: 8,
+    path: f.episodeArg + '/' + log, sha256: sha256(target) }]
+  f.writeReceipt()
+  const ok = f.run('--lane', 'recording')
+  assert.equal(ok.status, 0, output(ok))
+  f.receipt.mainline_errors[0].path = 'elsewhere/' + log
+  f.writeReceipt()
+  const invalid = f.run('--lane', 'recording')
+  assert.equal(invalid.status, 1)
+  assert.match(output(invalid), /mainline_errors/)
+})

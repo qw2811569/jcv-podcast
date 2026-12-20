@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'parse5'
 import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
-import { confirmedDualMarketClosure } from './market-closure.mjs'
+import { confirmedDualMarketClosure, WINDOW_CALENDAR_VERSION } from './market-closure.mjs'
 import { hasFridayCopy } from './friday-copy-amendment.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -51,7 +51,6 @@ function shift(day, n) {
   return date.toISOString().slice(0, 10)
 }
 // JP-59 前的 R075 快照無版本欄。保留當時四筆休市資料，不能以新年表倒改已釘住的窗口。
-const WINDOW_CALENDAR_VERSION = 'market-closure-v2'
 const originalClosures = new Set(['2026-09-25', '2026-09-28', '2026-10-09', '2026-10-23'])
 const originalClosure = day => originalClosures.has(day) ? confirmedDualMarketClosure(day) : null
 

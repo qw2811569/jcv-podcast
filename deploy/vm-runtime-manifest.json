@@ -471,7 +471,7 @@
     },
     {
       "path": "podcast/tools/check-production-receipt.mjs",
-      "sha256": "a7f2755ba604a4963db417db6f04332966c823509afb28fd5dc8843ea5ee72b0"
+      "sha256": "c30e5cb347abe3d84a86fcb762844abb6c06027aba7e88cd48c1ee9c975810c5"
     },
     {
       "path": "podcast/tools/check-recording-ready.mjs",
@@ -487,7 +487,7 @@
     },
     {
       "path": "podcast/tools/check-research-mainline-strategy.mjs",
-      "sha256": "9a667d9c6a40efa5576552e8b8e977e6816778953a83d1a53eaa9b34bb759d1d"
+      "sha256": "0fb8b7e2a15d6f158caa1b05183d0d1c0e4390277dad7b6cefcbcec4130ee52b"
     },
     {
       "path": "podcast/tools/check-reveal-daily.mjs",
@@ -587,7 +587,7 @@
     },
     {
       "path": "podcast/tools/collect-reveal-scan.mjs",
-      "sha256": "26c09adcfe1dbddb886bb0b7da61e9a342273129d6404628ed0ce2606f872c3e"
+      "sha256": "1cd1534787f2032a69b12085ff3939c0e0e887cf0eeafa39102e3cbedcb8d6e1"
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
@@ -1011,7 +1011,7 @@
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
-      "sha256": "2a16f414ae343077b8c37b58aad473783890060fd2b53c3c7d7fcf4c91fa16d5"
+      "sha256": "fd0428a81637e029c61f93e0c36684ea2fbce5089c60c657038236c4a022a643"
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
@@ -1051,7 +1051,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "05e667b0b661ee82515acbf5367f751caa2d85daeba8e91b87e4f0eb7bfe5efc"
+      "sha256": "a96d6957349ad9a576d41e3437d85b1c702efd40b313b360686bc57f08f228ec"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1091,7 +1091,7 @@
     },
     {
       "path": "podcast/tools/lib/production-receipt.mjs",
-      "sha256": "5a49f5a3346f6978da90decd4046a308241bf242917421d7a264b6508817812c"
+      "sha256": "2ff2e97d8afb829932f4d2755c96043ee6049646e5246abf6dd40e085c5e58f5"
     },
     {
       "path": "podcast/tools/lib/public-style-rules.mjs",
@@ -1271,11 +1271,11 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-price-evidence.mjs",
-      "sha256": "cb227a3e1adb359d0ce39a572090fd82ca8b64120ce209c0a168531817a984e6"
+      "sha256": "73fc89297089bfbd27bab18fa41da9a7b72d4a9e2e65cf3b35881be32ff9703c"
     },
     {
       "path": "podcast/tools/lib/research-mainline-raw-manifest.mjs",
-      "sha256": "50de8090aaa4ac355f0bf66dfc262f0b6bce708e5414fd428da241e02460581a"
+      "sha256": "91680157bb32f5779c5fba70804305692d4db2ab65fb7046ce522f2d0bf9ed1a"
     },
     {
       "path": "podcast/tools/lib/research-mainline-settlement-profile.mjs",
@@ -1287,11 +1287,11 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-strategy.mjs",
-      "sha256": "51a594e377e63101922a2f05d67e2df946f7a4a59bf8bed14eaf2f444a516a05"
+      "sha256": "0985b990b7ad093a89e75a3eafccc6bd6fb9a3bc3e9b453e84e8c472006624c3"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
-      "sha256": "eb6490e81f2fb236ef2a8cc0b87a11aad15a64ac5fc7a320188b29bc7b549175"
+      "sha256": "c0b3a5235b896dccd191e13ed2b3a60027de6827620fab1ff10bb15fcd6061c2"
     },
     {
       "path": "podcast/tools/lib/review-projection.mjs",
@@ -1719,11 +1719,11 @@
     },
     {
       "path": "podcast/tools/run-research-mainline-weekly.mjs",
-      "sha256": "787d3ea6624fd641eeb836e455c8813e01f137442ef502344f815333212ea014"
+      "sha256": "f8b92ae6e7744c073a2a1a9395e118c1f1de14ffb8ed438cc8e2856e41e93035"
     },
     {
       "path": "podcast/tools/run-slot.mjs",
-      "sha256": "3bd479b2a6d13fc2480cfea55e84e17ada8bedbf553571a51bf67db2916e4dba"
+      "sha256": "304ed59be248e1e1a6237149ecdb0c6da7e3a3e8856f922dc8b368a9e18f8e95"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
@@ -1779,7 +1779,7 @@
     },
     {
       "path": "podcast/tools/settle-research-mainline.mjs",
-      "sha256": "fc0dbffd712833fd3adfccebca2e5bbc0bc5e8a4b4e67516c3058aeaf639ed01"
+      "sha256": "4389d358f43052ffe562950a4c64744224f17541117ea281b511863e68ee7044"
     },
     {
       "path": "podcast/tools/settle-strategy-evaluation.mjs",

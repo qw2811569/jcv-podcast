@@ -21,8 +21,11 @@ import {
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import {
+  assertNoIssuanceTerminalTiming,
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   RESEARCH_MAINLINE_ISSUANCE_BASENAME,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
+  isResearchMainlineTradingDay,
   RESEARCH_MAINLINE_SETTLEMENT_CONTRACT,
   RESEARCH_MAINLINE_STRATEGY_ID,
   deriveResearchMainlineVerdict,
@@ -34,6 +37,10 @@ import {
   validateResearchMainlineSettlement,
 } from './lib/research-mainline-strategy.mjs'
 import { loadResearchMainlinePriceEvidenceResolver } from './lib/research-mainline-price-evidence.mjs'
+import { collectLockedScan, readMainlineScanCalls } from './collect-reveal-scan.mjs'
+import { mainlineDailyFromScan, validateRevealDailyContract } from './lib/reveal-daily-contract.mjs'
+import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { hasIndependentMainline, regularBytes } from './lib/friday-release-route.mjs'
 import { loadResearchMainlineCalendarForIssuance } from './lib/research-mainline-lineage.mjs'
 
 export const RESEARCH_MAINLINE_SETTLEMENT_BASENAME = 'research-mainline-shadow-settlement.json'
@@ -44,12 +51,12 @@ const STOCK_ID = /^\d{4,6}[A-Z]?$/u
 
 const USAGE = `Usage:
   node podcast/tools/settle-research-mainline.mjs <reveal-episode> [--write]
+  node podcast/tools/settle-research-mainline.mjs <reveal-episode> --prepare --write
 
 The production CLI always reads the canonical podcast root, canonical
 research-mainline index, canonical issuance filename, and canonical settlement
-filename. The reveal episode's canonical definition-lock pins the source
-issuance episode, and that same reveal episode's canonical reveal-daily bytes
-must replay against pinned official raw.
+filename. Independent weeks require the research-mainline bundle created by
+the weekly lane (--prepare --write). Historical weeks use the original reveal lock.
 Without --write it performs a read-only preview.`
 
 export class ResearchMainlineSettlementProducerError extends Error {
@@ -169,39 +176,36 @@ function loadVerifiedEvidenceCandidate({ podcastDir, episode, artifactRef, stock
     resolver.resolve({ stock_id: stockId, date: entryDate, field: 'open' })
     resolver.resolve({ stock_id: stockId, date: exitDate, field: 'close' })
   }
-  const scanPath = resolve(podcastDir, episode, 'reveal-scan-contract.json')
-  const scanLoaded = readJson(podcastDir, scanPath, `${episode}/reveal-scan-contract.json`)
+  const scanPath = artifactRef.path.replace('reveal-daily.json', 'reveal-scan-contract.json')
+  const scan = resolver.scan
   if (
-    scanLoaded.value?.meta?.observation_window?.start !== entryDate
-    || scanLoaded.value?.meta?.observation_window?.end !== exitDate
-    || scanLoaded.value?.meta?.price_window?.end !== exitDate
+    scan?.meta?.observation_window?.start !== entryDate
+    || scan?.meta?.observation_window?.end !== exitDate
+    || scan?.meta?.price_window?.end !== exitDate
   ) {
-    fail(`${episode}/reveal-scan-contract.json 不是 ${entryDate}(${researchMainlineWeekday(entryDate)})→${exitDate}(${researchMainlineWeekday(exitDate)}) 的官方觀察窗`)
+    fail(`${scanPath} 不是 ${entryDate}(${researchMainlineWeekday(entryDate)})→${exitDate}(${researchMainlineWeekday(exitDate)}) 的官方觀察窗`)
   }
-  const rowsByStockId = new Map((scanLoaded.value.rows ?? []).map((row) => [String(row?.id ?? ''), row]))
+  const rowsByStockId = new Map((scan.rows ?? []).map((row) => [String(row?.id ?? ''), row]))
   for (const stockId of stockIds) {
-    if (!rowsByStockId.has(stockId)) fail(`${episode}/reveal-scan-contract.json 缺 stock_id=${stockId}`)
+    if (!rowsByStockId.has(stockId)) fail(`${scanPath} 缺 stock_id=${stockId}`)
   }
   return {
     episode,
     artifactRef,
     resolver,
-    scanPath: `${episode}/reveal-scan-contract.json`,
-    scanSha256: scanLoaded.sha256,
+    scanPath,
+    scanSha256: resolver.scanSha256,
     rowsByStockId,
   }
 }
 
-function loadPinnedPriceEvidence({ podcastDir, revealEpisode, stockIds, entryDate, exitDate }) {
-  const artifactPath = resolve(podcastDir, revealEpisode, 'reveal-daily.json')
-  const loaded = readJson(podcastDir, artifactPath, `${revealEpisode}/reveal-daily.json`)
+function loadPinnedPriceEvidence({ podcastDir, revealEpisode, stockIds, entryDate, exitDate, independent }) {
+  const path = revealEpisode + (independent ? '/research-mainline' : '') + '/reveal-daily.json'
+  const loaded = readJson(podcastDir, resolve(podcastDir, path), path)
   if (!structurallyCoversWindow(loaded.value, stockIds, entryDate, exitDate)) {
-    fail(`${revealEpisode}/reveal-daily.json 未完整覆蓋 ${stockIds.join(',')} 的 ${entryDate} open 與 ${exitDate} close`)
+    fail(`${path} 未完整覆蓋 ${stockIds.join(',')} 的 ${entryDate} open 與 ${exitDate} close`)
   }
-  const artifactRef = {
-    path: `${revealEpisode}/reveal-daily.json`,
-    sha256: loaded.sha256,
-  }
+  const artifactRef = { path, sha256: loaded.sha256 }
   try {
     return loadVerifiedEvidenceCandidate({
       podcastDir,
@@ -413,6 +417,164 @@ export function withMainlineSettlementLock(indexPath, write) {
   }
 }
 
+// Route by the registered Friday of issuance, even when that day or the
+// following Friday is closed. No dependency on a card, route or published calls.
+export function independentSourceForReveal(episodes, reveal) {
+  const current = episodes?.[reveal]
+  if (!current?.air_date) return null
+  const date = new Date(current.air_date + 'T00:00Z')
+  if (!Number.isFinite(+date)) fail('mainline registry 無效日期')
+  date.setUTCDate(date.getUTCDate() - 7)
+  const selection = date.toISOString().slice(0, 10)
+  if (!hasIndependentMainline({ slot_type: 'fri', air_date: selection })) return null
+  const unique = day => {
+    const matches = Object.entries(episodes).filter(([, row]) =>
+      row.slot_type === 'fri' && row.status !== 'cancelled' && row.air_date === day)
+    if (matches.length !== 1) fail('mainline registry 缺唯一週五 ' + day)
+    const [key, row] = matches[0]
+    if (normalizeResearchMainlineEpisode(key) !== key || row.episode !== Number(key.slice(2))) fail('mainline registry episode 不符')
+    return key
+  }
+  const source = unique(selection)
+  if (unique(current.air_date) !== reveal || Number(source.slice(2)) >= Number(reveal.slice(2))) fail('mainline reveal 不符')
+  return source
+}
+
+function indexedSettlement(root, entry) {
+  const { episode } = entry
+  const canonicalSettlementPath = `${episode}/${RESEARCH_MAINLINE_SETTLEMENT_BASENAME}`
+  if (entry.settlement_ref.path !== canonicalSettlementPath) {
+    fail(`${episode} settlement_ref.path 必須是 canonical ${canonicalSettlementPath}`)
+  }
+  const existing = readJson(
+    root,
+    resolve(root, canonicalSettlementPath),
+    `${episode} indexed settlement`,
+  )
+  if (existing.sha256 !== entry.settlement_ref.sha256) {
+    fail(`${episode} indexed settlement current bytes 與 index SHA 不一致`)
+  }
+  return existing
+}
+
+function deriveMainlineLock(root, reveal, index) {
+  const { episodes } = JSON.parse(regularBytes(root, 'episode-registry.json'))
+  const source = independentSourceForReveal(episodes, reveal)
+  const entry = index.entries.find(row => row.episode === source)
+  if (!source || !entry || entry.selection_date !== episodes[source].air_date) {
+    fail(reveal + ' 缺對應 registry 的主線 frozen issuance')
+  }
+  if (realpathSync(resolve(root, source)) !== resolve(root, source)) fail('mainline source symlink')
+  // 已核實的漏發週沒有交易窗。沿用策略檢查的截止時間與 VOID 限制。
+  if (entry.issuance_ref === null) {
+    const { value } = indexedSettlement(root, entry)
+    if (value.issuance_ref !== null || value.episode !== source || value.sequence !== entry.sequence
+      || value.cohort_kind !== entry.cohort_kind || existsSync(resolve(root, source, RESEARCH_MAINLINE_ISSUANCE_BASENAME))) {
+      fail(source + ' 無發行結算與 index 不一致')
+    }
+    validateResearchMainlineSettlement(value)
+    assertNoIssuanceTerminalTiming({ episode: source, airDate: episodes[source].air_date,
+      selectionDate: entry.selection_date, settlement: value })
+    return { lock: null, entry }
+  }
+  const { issuance, calendar } = loadFrozenIssuance(root, entry)
+  const { entry_date: start, exit_date: end } = issuance.execution
+  if (issuance.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3
+    || researchMainlineWeekFriday(start) !== episodes[reveal].air_date) fail('mainline v3 週別不符')
+  const codes = issuance.calls.filter(call => call.kind === 'STOCK').map(call => String(call.stock_id))
+  const lock = {
+    episode: reveal.toUpperCase(), mainline_issuance_ref: entry.issuance_ref,
+    scoring_population: { source_episode: source.toUpperCase(), codes },
+    evaluation_window: { start, end },
+  }
+  if (codes.length) {
+    const day = new Date(start + 'T00:00Z')
+    // A closed New Year's Friday can put the scan baseline in the prior
+    // year, outside the issuance calendar. Require an explicit official
+    // closure mapping there. The dual-market probe must still agree.
+    while (true) {
+      day.setUTCDate(day.getUTCDate() - 1)
+      const iso = day.toISOString().slice(0, 10)
+      if (!calendar.years.includes(day.getUTCFullYear())) {
+        if (confirmedDualMarketClosure(entry.selection_date)?.last_complete_session !== iso) {
+          fail('mainline 缺跨年基準交易日原件')
+        }
+        break
+      }
+      if (isResearchMainlineTradingDay(calendar, iso)) break
+    }
+    lock.price_window = { start_rule: 'previous_trading_session(evaluation_window.start)',
+      start_expected: day.toISOString().slice(0, 10), end }
+  }
+  return { lock, issuance, calendar, entry }
+}
+
+export function verifyMainlineLock(root, reveal, index) {
+  const derived = deriveMainlineLock(root, reveal, index)
+  if (derived.lock === null) return derived
+  const file = reveal + '/research-mainline/definition-lock.json'
+  if (!existsSync(resolve(root, file))) fail(file + ' 缺主線鎖')
+  const raw = regularBytes(root, file)
+  if (!isDeepStrictEqual(JSON.parse(raw), derived.lock)) fail(file + ' 與凍結發行、交易窗或名單不符')
+  return derived
+}
+
+// Publish all the verified files together. A partial or changed existing bundle
+// must be inspected, never repaired from the card ledger or a later quote.
+export async function prepareMainlineEvidence({ podcastDir, revealEpisode, now = new Date(), fetcher }) {
+  const root = realpathSync(podcastDir)
+  const reveal = normalizeResearchMainlineEpisode(revealEpisode)
+  const indexFile = resolve(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+  const index = validateResearchMainlineIndex(JSON.parse(regularBytes(root, CANONICAL_RESEARCH_MAINLINE_INDEX)))
+  const { lock, entry } = deriveMainlineLock(root, reveal, index)
+  if (lock === null) return 'ALREADY_SETTLED'
+  requireClosedWindow(asDate(now, 'now'), lock.evaluation_window.end)
+  const parent = resolve(root, reveal)
+  const target = resolve(parent, 'research-mainline')
+  const verifyExisting = current => {
+    const binding = verifyMainlineLock(root, reveal, current)
+    if (!isDeepStrictEqual(binding.lock, lock)) fail('mainline issuance changed during collection')
+    if (lock.scoring_population.codes.length) {
+      loadPinnedPriceEvidence({ podcastDir: root, revealEpisode: reveal, independent: true,
+        stockIds: lock.scoring_population.codes, entryDate: lock.evaluation_window.start, exitDate: lock.evaluation_window.end })
+    }
+    return 'EXISTING'
+  }
+  if (existsSync(target) || entry.settlement_ref) return verifyExisting(index)
+  const files = { 'definition-lock.json': jsonBytes(lock) }
+  if (lock.scoring_population.codes.length) {
+    const sourceCalls = readMainlineScanCalls(root, lock)
+    const scan = await collectLockedScan({ podcastDir: root, episodeArg: reveal, lock, sourceCalls, fetcher, mainline: true })
+    const daily = mainlineDailyFromScan({ podcastDir: root, episodeArg: reveal, scan })
+    files['reveal-scan-contract.json'] = jsonBytes(scan)
+    daily.lock_sha256 = sha256(files['definition-lock.json'])
+    daily.scan_sha256 = sha256(files['reveal-scan-contract.json'])
+    validateRevealDailyContract({ lock, scan, daily, episodeArg: reveal, podcastDir: root, mainline: true })
+    files['reveal-daily.json'] = jsonBytes(daily)
+  }
+  // 另一個 producer 可能在抓價期間已完成。沿用先發布者，必須重驗整組。
+  let existing = null
+  withMainlineSettlementLock(indexFile, () => {
+    const current = validateResearchMainlineIndex(JSON.parse(regularBytes(root, CANONICAL_RESEARCH_MAINLINE_INDEX)))
+    const fresh = deriveMainlineLock(root, reveal, current)
+    if (!isDeepStrictEqual(lock, fresh.lock)) fail('mainline issuance changed during collection')
+    if (existsSync(target) || fresh.entry.settlement_ref) {
+      existing = current
+      return
+    }
+    if (!existsSync(parent)) fs.mkdirSync(parent)
+    if (realpathSync(parent) !== parent || existsSync(target)) fail('mainline evidence path changed')
+    const staging = fs.mkdtempSync(resolve(parent, '.research-mainline-'))
+    try {
+      for (const [name, bytes] of Object.entries(files)) writeFileSync(resolve(staging, name), bytes, { flag: 'wx', mode: 0o600 })
+      renameSync(staging, target)
+    } finally {
+      if (existsSync(staging)) fs.rmSync(staging, { recursive: true })
+    }
+  })
+  return existing ? verifyExisting(existing) : 'CREATED'
+}
+
 export function settleResearchMainline({
   podcastDir,
   revealEpisode: revealEpisodeInput,
@@ -422,26 +584,25 @@ export function settleResearchMainline({
   const root = resolve(podcastDir)
   containedDirectory(root, root, 'podcast root')
   const revealEpisode = normalizeResearchMainlineEpisode(revealEpisodeInput, 'revealEpisode')
-  const lockLoaded = readJson(
-    root,
-    resolve(root, revealEpisode, 'definition-lock.json'),
-    `${revealEpisode}/definition-lock.json`,
-  )
-  if (lockLoaded.value?.episode !== revealEpisode.toUpperCase()) {
-    fail(`${revealEpisode}/definition-lock.json episode 必須是 ${revealEpisode.toUpperCase()}`)
-  }
-  const episode = normalizeResearchMainlineEpisode(
-    lockLoaded.value?.scoring_population?.source_episode,
-    `${revealEpisode}.definition-lock.scoring_population.source_episode`,
-  )
-  if (Number(episode.slice(2)) >= Number(revealEpisode.slice(2))) {
-    fail(`${revealEpisode} source_episode=${episode} 必須早於 reveal episode`)
-  }
   const now = asDate(nowInput, 'now')
   const indexPath = resolve(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const indexLoaded = readJson(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const index = validateResearchMainlineIndex(indexLoaded.value)
-  const frozen = verifyCashBackfill(root, revealEpisode, index, lockLoaded.value)
+  const registry = existsSync(resolve(root, 'episode-registry.json'))
+    ? JSON.parse(regularBytes(root, 'episode-registry.json')).episodes : {}
+  const independent = independentSourceForReveal(registry, revealEpisode)
+  let frozen
+  let episode = independent
+  if (independent) {
+    frozen = verifyMainlineLock(root, revealEpisode, index)
+  } else {
+    const file = revealEpisode + '/definition-lock.json'
+    const lock = readJson(root, resolve(root, file), file).value
+    if (lock?.episode !== revealEpisode.toUpperCase()) fail(file + ' episode 不一致')
+    episode = normalizeResearchMainlineEpisode(lock?.scoring_population?.source_episode, file + ' source_episode')
+    if (Number(episode.slice(2)) >= Number(revealEpisode.slice(2))) fail('source_episode 必須早於 reveal episode')
+    frozen = verifyCashBackfill(root, revealEpisode, index, lock)
+  }
   const entry = index.entries.find((candidate) => candidate.episode === episode)
   if (!entry) {
     return {
@@ -452,23 +613,19 @@ export function settleResearchMainline({
       written: false,
     }
   }
+  if (!independent && hasIndependentMainline({ slot_type: 'fri', air_date: entry.selection_date })) {
+    fail('mainline registry 缺獨立結算週，禁止使用圖卡鎖')
+  }
   if (entry.settlement_ref !== null) {
-    const canonicalSettlementPath = `${episode}/${RESEARCH_MAINLINE_SETTLEMENT_BASENAME}`
-    if (entry.settlement_ref.path !== canonicalSettlementPath) {
-      fail(`${episode} settlement_ref.path 必須是 canonical ${canonicalSettlementPath}`)
-    }
-    const existing = readJson(
-      root,
-      resolve(root, canonicalSettlementPath),
-      `${episode} indexed settlement`,
-    )
-    if (existing.sha256 !== entry.settlement_ref.sha256) {
-      fail(`${episode} indexed settlement current bytes 與 index SHA 不一致`)
-    }
+    const existing = indexedSettlement(root, entry)
     if (entry.issuance_ref) {
       const issuanceLoaded = readJson(root, resolve(root, entry.issuance_ref.path), `${episode} indexed issuance`)
       if (issuanceLoaded.sha256 !== entry.issuance_ref.sha256) fail(`${episode} indexed issuance SHA 不一致`)
       const calendar = loadResearchMainlineCalendarForIssuance({ podcastDir: root, issuance: issuanceLoaded.value })
+      if (independent && existing.value.status === 'CLOSED_POSITIONS'
+        && existing.value.price_evidence_ref?.path !== revealEpisode + '/research-mainline/reveal-daily.json') {
+        fail('mainline indexed settlement 行情原件路徑錯誤')
+      }
       const priceEvidence = existing.value.status === 'CLOSED_POSITIONS'
         ? loadResearchMainlinePriceEvidenceResolver({ podcastDir: root, artifactRef: existing.value.price_evidence_ref })
         : null
@@ -493,7 +650,7 @@ export function settleResearchMainline({
   const priceEvidence = stockIds.length
     ? loadPinnedPriceEvidence({
       podcastDir: root,
-      revealEpisode,
+      revealEpisode, independent,
       stockIds,
       entryDate: issuance.execution.entry_date,
       exitDate,
@@ -542,6 +699,15 @@ export function settleResearchMainline({
         if (sha256(current) !== indexLoaded.sha256) fail('canonical index 在 producer 執行期間已改變；拒絕以 stale index 覆寫')
       }
       assertCurrent()
+      if (independent) {
+        verifyMainlineLock(root, revealEpisode, index)
+        if (priceEvidence) {
+          const refs = [priceEvidence.artifactRef, { path: priceEvidence.scanPath, sha256: priceEvidence.scanSha256 }]
+          for (const ref of refs) {
+            if (sha256(regularBytes(root, ref.path)) !== ref.sha256) fail(ref.path + ' 在結算期間改變')
+          }
+        }
+      }
       if (!adoptedOrphan) {
         writeNewFileAtomically(root, absoluteSettlementPath, settlementRaw, `${episode} settlement`)
         assertCurrent()
@@ -592,5 +758,14 @@ export function main(argv = process.argv.slice(2), { podcastDir = FIXED_PODCAST_
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  process.exitCode = main()
+  const args = process.argv.slice(2)
+  if (args.length === 3 && args[1] === '--prepare' && args[2] === '--write') {
+    try {
+      const status = await prepareMainlineEvidence({ podcastDir: FIXED_PODCAST_DIR, revealEpisode: args[0] })
+      console.log(status, args[0] + '/research-mainline')
+    } catch (error) {
+      console.error('BLOCK: ' + args[0] + '/research-mainline/definition-lock.json 或官方行情原件：' + error.message)
+      process.exitCode = 1
+    }
+  } else process.exitCode = main()
 }

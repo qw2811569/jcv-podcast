@@ -10,7 +10,7 @@ import {
   validateResearchMainlineIndex,
 } from './lib/research-mainline-strategy.mjs'
 import { hasIndependentMainline } from './lib/friday-release-route.mjs'
-import { loadFrozenIssuance } from './settle-research-mainline.mjs'
+import { loadFrozenIssuance, verifyMainlineLock } from './settle-research-mainline.mjs'
 
 function readJson(root, relative) {
   const file = path.join(root, relative)
@@ -70,8 +70,27 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
       if (now.getTime() < Date.parse(`${exit}T14:00:00+08:00`)) continue
       step = 'reveal'
       const { reveal, independent } = revealFor(root, friday, source)
-      step = 'definition-lock'
-      verifyLock(root, reveal, source)
+      if (independent !== hasIndependentMainline({ slot_type: 'fri', air_date: entry.selection_date })) {
+        throw Error('SOURCE_REGISTRY_MISMATCH')
+      }
+      if (independent) {
+        if (!fs.existsSync(path.join(root, reveal, 'research-mainline'))) {
+          step = 'mainline-evidence'
+          run(root, 'settle-research-mainline.mjs', reveal, '--prepare', '--write')
+        }
+        step = 'mainline-definition-lock.json'
+        const binding = verifyMainlineLock(root, reveal, index)
+        if (binding.entry.episode !== source) throw Error('LOCK_MISMATCH')
+        if (binding.lock.scoring_population.codes.length) {
+          for (const file of ['reveal-scan-contract.json', 'reveal-daily.json']) {
+            step = 'mainline-' + file
+            readJson(root, reveal + '/research-mainline/' + file)
+          }
+        }
+      } else {
+        step = 'definition-lock'
+        verifyLock(root, reveal, source)
+      }
       invoke('settle-research-mainline.mjs', reveal, '--write')
       invoke('check-research-mainline-strategy.mjs', independent ? '--weekly-reveal' : '--reveal', reveal)
     }
@@ -81,6 +100,12 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
     invoke('run-research-mainline-preflight.mjs')
     return { status: 'COMMAND_COMPLETED' }
   } catch (error) {
+    if (step.startsWith('mainline-')) {
+      return { status: 'BLOCKED', step, source, exit_code: error.exitCode,
+        reason: step === 'mainline-evidence'
+          ? 'MAINLINE_EVIDENCE_PREPARATION_FAILED: research-mainline/definition-lock.json, reveal-scan-contract.json, reveal-daily.json'
+          : 'INVALID_OR_MISSING_' + step.slice('mainline-'.length) }
+    }
     const reason = step === 'definition-lock' && error.code === 'ENOENT' ? 'MISSING_DEFINITION_LOCK' : undefined
     return { status: ['scan', 'reveal', 'definition-lock'].includes(step) ? 'BLOCKED' : 'COMMAND_FAILED',
       step, source, reason, exit_code: error.exitCode }
