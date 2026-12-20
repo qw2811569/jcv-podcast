@@ -40,6 +40,7 @@ const fixtureFiles = [
   'tools/lib/market-fetch.mjs',
   'tools/lib/official-vm-transport.mjs',
   'tools/lib/input-tolerance.mjs',
+  'tools/lib/friday-release-route.mjs',
   'tools/collect-reveal-scan.mjs',
   'ep44/forecast-contracts.json',
   'ep44/published-calls.json',
