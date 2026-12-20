@@ -224,7 +224,11 @@ export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, fo
   let lastError
   let fetched = false
   let transport
+  // A timeout/5xx restarts the collector, so its local attempt counter resets.
+  // Keep direct → relay → direct across supervisor attempts. The URL allowlist
+  // and relay opt-in below still apply, including on the second attempt.
   const relayFirst = preferOfficialRelay || process.env.PODCAST_OFFICIAL_TRANSPORT === 'jcv-dev'
+    || process.env.JCV_POSTCLOSE_ATTEMPT === '2'
   for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt += 1) {
     try {
       const relayAttempt = relayFirst ? attempt !== 2 : attempt === 2

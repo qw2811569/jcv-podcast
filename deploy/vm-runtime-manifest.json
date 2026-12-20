@@ -1015,7 +1015,7 @@
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
-      "sha256": "1fc56dbdfb39243306c167924ccc1ccec33e6ba6fca15055b4a2a088d2e14a33"
+      "sha256": "7f7d752add6fea549a2bc075ad412c79ae0f91f2ddde46a92f3d9b6de4ec7a02"
     },
     {
       "path": "podcast/tools/lib/market-pack-quote-raw.mjs",
