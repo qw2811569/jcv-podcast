@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, routePath } from './lib/friday-release-route.mjs'
+import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, routePath, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT } from './lib/friday-release-route.mjs'
 
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 import crypto from 'node:crypto'
@@ -2106,7 +2106,12 @@ export function buildCoworkBrief({
         ? appRawReceipts({ podcastDir: root, episode: episodeArg })
         : [{ path: routePath(episodeArg) }]
       for (const pin of pins) {
-        const receipt = makeReceipt(pin.path.endsWith('friday-release-route.json') ? 'friday_release_route' : pin.path.includes('trading-calendar-') ? 'friday_raw_calendar' : pin.path.endsWith('.complete.json') ? 'friday_raw_completion' : 'friday_raw_scan', pin.path)
+        const role = pin.path.endsWith(MAINLINE_ISSUANCE) ? 'current_research_mainline_issuance'
+          : pin.path.endsWith(MAINLINE_SETTLEMENT) ? 'current_research_mainline_settlement'
+            : pin.path.endsWith('friday-release-route.json') ? 'friday_release_route'
+              : pin.path.includes('trading-calendar-') ? 'friday_raw_calendar'
+                : pin.path.endsWith('.complete.json') ? 'friday_raw_completion' : 'friday_raw_scan'
+        const receipt = makeReceipt(role, pin.path)
         if (pin.sha256 && (receipt.sha256 !== pin.sha256 || receipt.bytes !== pin.bytes)) fail('app raw receipt drift')
         receipts.push(receipt)
       }

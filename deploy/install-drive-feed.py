@@ -20,6 +20,7 @@ FILES = (
     'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
     'podcast/tools/lib/telegram-channel-config.mjs',
     'podcast/tools/lib/drive-session/card-materials.mjs',
+    'podcast/tools/lib/research-mainline-statuses.mjs',
     'podcast/tools/lib/friday-release-route.mjs', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',

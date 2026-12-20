@@ -6,7 +6,7 @@ import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { APP_ROUTE, validateRoute } from '../friday-release-route.mjs'
+import { APP_ROUTE, validateRoute, mainlineReceipt, MAINLINE_GAP, MAINLINE_SETTLEMENT } from '../friday-release-route.mjs'
 import { resolvePriorFriday } from '../previous-friday.mjs'
 
 export const FONT_FAMILIES = [
@@ -114,7 +114,7 @@ export const SLOT_ORIGINALS = {
   fri: ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json',
     'selection-finalization.json', 'scoring-population.json', 'biaotai-scan.json',
     'reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json',
-    'event-forward-register.json', 'event-review-verdicts.json', 'research-mainline-shadow-settlement.json'],
+    'event-forward-register.json', 'event-review-verdicts.json'],
 }
 const MIME = { '.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.txt': 'text/plain', '.ttf': 'font/ttf', '.woff2': 'font/woff2' }
@@ -205,7 +205,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
   const fridayOriginals = ep => {
     const value = owner(ep), delegated = app(ep)
     let names = [...SLOT_ORIGINALS.fri]
-    if (value || delegated) names = names.filter(name => !['selection-finalization.json', 'research-mainline-shadow-settlement.json', 'biaotai-scan.json'].includes(name))
+    if (value || delegated) names = names.filter(name => !['selection-finalization.json', 'biaotai-scan.json'].includes(name))
     if (value?.verdict_source === 'recorded' || (delegated && !value)) names = names.filter(name => !['frozen-calls.json', 'forecast-contracts.json'].includes(name))
     if (delegated) names.push('friday-release-route.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json')
     return names
@@ -293,7 +293,10 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
   const wording = ['broadcast-script.md', 'draft.md'].filter(p => originals.has(`${episode}/${p}`))
   for (const name of wording) take(`${episode}/${name}`, 'current')
   for (const name of slot === 'fri' ? fridayOriginals(episode) : SLOT_ORIGINALS[slot]) take(`${episode}/${name}`, 'current')
+  const mainline = slot === 'fri' ? mainlineReceipt(episode, current?.air_date, name => originals.get(name)?.raw) : null
   if (slot === 'fri') {
+    if (mainline) take(mainline.path, 'current')
+    else gap(`${MAINLINE_GAP}（亦無終局原件 ${episode}/${MAINLINE_SETTLEMENT}）`)
     if (previous) for (const name of ['published-calls.json', 'event-forward-register.json',
       ...(owner(previous)?.verdict_source === 'recorded' ? [] : ['frozen-calls.json', 'forecast-contracts.json'])]) take(`${previous}/${name}`, 'prior_episode_reference', name !== 'event-forward-register.json' || !originals.has(`${previous}/每週台股大小事/card-data.json`))
     for (const ep of [episode, previous].filter(Boolean)) {
@@ -343,7 +346,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
   // Follow exact named P3 references only; never reach into another checkout or read a token.
   const allowed = relative => relative === 'holdings-disclosure-ledger.json' || [episode, previous].filter(Boolean).some(ep => relative.startsWith(ep + '/'))
   for (const row of selected.values()) {
-    if (!row.path.endsWith('.json') || row.kind === 'registry' || row.kind === 'font') continue
+    if (row.path === mainline?.path || !row.path.endsWith('.json') || row.kind === 'registry' || row.kind === 'font') continue
     const follow = value => {
       if (!value || typeof value !== 'object') return
       if (typeof value.path === 'string' && typeof value.sha256 === 'string') {

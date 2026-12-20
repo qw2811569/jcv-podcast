@@ -4,6 +4,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
+import { mainlineReceipt, MAINLINE_GAP, MAINLINE_SETTLEMENT } from './lib/friday-release-route.mjs'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardMaterials, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
@@ -85,6 +86,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (!dryrun && packet.phase !== 'writing') throw Error('CURRENT_WRITING_PHASE_REQUIRED')
   const warnings = []
   const coreGaps = [], otherGaps = []
+  const mainline = packet.slot === 'fri' ? mainlineReceipt(episode, packet.air_date, name => files.get(name)) : null
+  if (packet.slot === 'fri' && mainline?.path !== `${episode}/${MAINLINE_SETTLEMENT}`) files.delete(`${episode}/${MAINLINE_SETTLEMENT}`)
   const names = [...files.keys()]
   const brief = readJson(`${episode}/cowork/brief.research.json`)
   if (!dryrun && packet.data_as_of < entry.air_date && brief?.data_as_of !== packet.data_as_of) {
@@ -217,6 +220,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
   try { cardPlan = planCardMaterials({ snapshot, episode, slot: packet.slot, formalRoot }) }
   catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
+  if (cardPlanFailed && packet.slot === 'fri' && !mainline) cardPlan.gaps.push(MAINLINE_GAP)
   if (feedNumber === 2) {
     const priorSources = new Map(previousManifest.files.map(row => [row.source, row.sha256]))
     const changedResearch = [brief && `${episode}/cowork/brief.research.json`, ...(brief?.required_inputs ?? []).map(ref => ref.path)]
@@ -302,13 +306,19 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
   }
+  let mainlineNote = ''
+  if (packet.slot === 'fri') {
+    const status = !mainline ? '本次尚無研究主線結果。'
+      : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'
+    mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 inbox/START-HERE-${episode.toUpperCase()}-mainline.md 核對最新結果。` : '')
+  }
   const note = `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料
 
 播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}；slot=${packet.slot}。${dryrun ? 'DRYRUN ONLY。' : ''}
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}
+${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${mainlineNote ? '\n' + mainlineNote : ''}
 
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}
