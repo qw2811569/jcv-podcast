@@ -2431,3 +2431,177 @@ esac
   assert.equal(due.witness.phase, 'friday-route-declare')
   assert.deepEqual(due.lines('order'), ['route'])
 })
+
+function installTestSender(fixture, formal = fixture.podcastDir) {
+  const tools = fixture.toolsDir
+  const notify = path.join(formal, 'data/production-notify')
+  fs.mkdirSync(notify, { recursive: true })
+  fs.chmodSync(formal, 0o755)
+  fs.writeFileSync(path.join(notify, 'telegram-channel.json'), JSON.stringify({ enabled: true, env_file: '/unused' }))
+  const sender = fs.readFileSync(path.join(import.meta.dirname, 'send-ops-alert.mjs'), 'utf8')
+  fs.writeFileSync(path.join(tools, 'send-ops-alert.mjs'), sender.replace('/Volumes/JCV-Projects/runtime/jcv-podcast/podcast', formal))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib/telegram-channel-config.mjs'), path.join(tools, 'lib/telegram-channel-config.mjs'))
+  fs.writeFileSync(path.join(tools, 'lib/telegram-transport.mjs'), `
+    import fs from 'node:fs'
+    export const readTelegramCredentials = () => null
+    export const telegramTransport = () => async message => {
+      fs.appendFileSync('sent', JSON.stringify(message) + '\\n')
+      return { outcome: 'sent' }
+    }`)
+  return formal
+}
+
+test('JP-67 週五晚發行，重驗漂移保留 witness、寫 STOPPED，重跑只通知一次', async t => {
+  const { compareReceipts } = await import('./check-cowork-brief.mjs')
+  const options = {
+    today: '2026-12-04', dow: '5', now: '2026-12-04T17:30:00+08:00',
+    registryEntry: { episode: 978, air_date: '2026-12-04', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep977' },
+    existingWitness: CURRENT_WITNESS,
+    existingFiles: {
+      'ep978/cowork/brief.research.json': '{"required_inputs":[]}',
+      'ep978/research-mainline-shadow-issuance.json': JSON.stringify({
+        episode: 'ep978', selection_date: '2026-12-04', status: 'FROZEN',
+        calls: [{ kind: 'STOCK', stock_id: '0007', name: '測試七號' }],
+      }),
+    },
+  }
+  const fixture = setupFixtureDir(t, options)
+  const root = fs.realpathSync(fixture.podcastDir)
+  const formal = installTestSender(fixture, path.join(root, 'formal'))
+  const actual = JSON.parse(fs.readFileSync(path.join(root, 'ep978/cowork/brief.research.json')))
+  const name = 'ep978/research-mainline-shadow-issuance.json'
+  const raw = fs.readFileSync(path.join(root, name))
+  const issuance = { path: name, bytes: raw.length, sha256: digest(raw) }
+  fs.mkdirSync(path.join(formal, 'ep978'))
+  fs.copyFileSync(path.join(root, issuance.path), path.join(formal, issuance.path))
+  const run = (role, now = options.now) => {
+    const [error] = compareReceipts(actual, { required_inputs: [{ role, ...issuance }] }, { podcastDir: root, episodeArg: 'ep978' })
+    const body = RETRY_FAKE_NODE(`
+      if [[ "$1" == *check-cowork-brief.mjs ]]; then echo "COWORK_BRIEF_BLOCKED ${error}" >&2; exit 1; fi
+      if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi`)
+    const f = runTrigger(fixture, body, { ...options, now, env: { HOME: root, PODCAST_DISABLE_TELEGRAM_ALERT: '0' } })
+    assert.equal(f.child.status, 1, f.child.stderr + f.logText())
+    assert.match(f.logText(), /RETRY_BLOCKED episode=ep978 mode=delivered phase=cowork-brief-recheck exit=1/u)
+    assert.equal(f.witnessBytesAfter, f.witnessBytesBefore)
+    assert.equal(f.read('ep978/cowork/brief.research.json'), options.existingFiles['ep978/cowork/brief.research.json'])
+    return f
+  }
+  const runs = path.join(root, '.local/state/jcv-podcast/drive-feed/runs')
+  assert.deepEqual(run('source_research_mainline_issuance').lines('sent'), [])
+  assert.equal(fs.existsSync(runs), false)
+  const role = 'current_research_mainline_issuance'
+  assert.deepEqual(run(role, '2026-12-04T17:00:00+08:00').lines('sent'), [], '補送前不告警')
+  assert.equal(fs.existsSync(runs), false)
+  const key = '2026-12-04-fri-mainline'
+  const dir = path.join(runs, key)
+  const state = path.join(runs, '../state', key + '.json')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(path.dirname(state), { recursive: true })
+  const writePin = (file, obj) => {
+    const raw = JSON.stringify(obj)
+    fs.writeFileSync(file, raw)
+    return crypto.createHash('sha256').update(raw).digest('hex')
+  }
+  const manifest = path.join(dir, 'upload-manifest.json')
+  const readback = path.join(dir, 'drive-api-readback.json')
+  const done = files => writePin(state, {
+    date: options.today, slot: 'fri', feed_number: 'mainline', status: 'DONE',
+    preparation: { episode: 'ep978', manifest, manifest_sha256: writePin(manifest, { allowed_root: 'fake-inbox', files }) },
+    upload: { status: 'DONE', episode: 'ep978', readback_path: readback,
+      readback_sha256: writePin(readback, { schema: 'drive-api-readback/v1', files }) },
+  })
+  const delivered = sha256 => ({ root: 'fake-inbox', sha256,
+    relative_path: `EP978-ep978__research-mainline-shadow-issuance-${sha256.slice(0, 16)}.json` })
+  done([delivered(issuance.sha256)])
+  assert.deepEqual(run(role).lines('sent'), [], '同集同版補送成功不告警')
+  assert.deepEqual(fs.readdirSync(runs), [key])
+  done([{ root: 'fake-inbox', relative_path: 'START-HERE-EP978-mainline.md' }])
+  assert.equal(run(role).lines('sent').length, 1, '只送缺件說明仍須告警')
+  done([delivered('b'.repeat(64))])
+  const f = run(role)
+  const receipts = fs.existsSync(runs) ? fs.readdirSync(runs).filter(n => n.endsWith('.alert.json'))
+    .map(n => JSON.parse(fs.readFileSync(path.join(runs, n)))) : []
+  assert.deepEqual([f.lines('sent').length, receipts.length], [1, 2], f.logText())
+  assert.deepEqual(f.lines('sent').map(line => JSON.parse(line)), [{
+    title: '週五放料 STOPPED', body: '2026-12-04 ep978 本週研究主線名單沒送到寫稿端，原因是名單重驗跟發行時不一致。請 t11 處理。',
+  }])
+  assert.deepEqual(receipts.map(r => r.notification.action).sort(), ['deduped', 'notified'])
+  for (const r of receipts) {
+    assert.equal(r.status, 'STOPPED')
+    assert.equal(r.reason, 'SOURCE_MAINLINE_RECHECK_DRIFT')
+    assert.doesNotMatch(JSON.stringify(r), /測試七號|stock_id|calls/u)
+  }
+})
+
+const JP72_FRI = {
+  today: '2026-12-04', dow: '5', now: '2026-12-04T15:30:00+08:00',
+  registryEntry: { episode: 978, air_date: '2026-12-04', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep977' },
+}
+const JP72_PENDING = 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-04'
+function postcloseScenario(t, failure, { recover = false, options = JP72_FRI } = {}) {
+  const fixture = setupFixtureDir(t, options)
+  installTestSender(fixture)
+  const body = RETRY_FAKE_NODE(`
+    case "$1" in
+      *send-ops-alert.mjs) exec "${process.execPath}" "$@" ;;
+      *friday-release-route.mjs) echo '{"route":"fixture"}' > ep978/friday-release-route.json ;;
+      *check-post-close-witness.mjs) exit 1 ;;
+      *collect-editorial-intake.mjs)
+        echo try >> attempts
+        if [ "${recover}" = true ] && [ "$(wc -l < attempts)" -eq 2 ]; then
+          echo '{"source":"second"}' > ep978/editorial-intake.postclose-delta.json
+        else
+          echo '${failure}' >&2
+          exit 1
+        fi ;;
+    esac`)
+  return (now = options.now) => runTrigger(fixture, body, { ...options, now,
+    env: { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' } })
+}
+
+test('JP-72 當日未公布，第二次同輪產出 delta，路線只宣告一次', t => {
+  const f = postcloseScenario(t, JP72_PENDING, { recover: true })()
+  assert.equal(f.child.status, 0, f.logText())
+  assert.deepEqual(f.lines('attempts'), ['try', 'try'])
+  assert.equal(JSON.parse(f.read('ep978/editorial-intake.postclose-delta.json')).source, 'second')
+  assert.equal(f.lines('invocations').filter(s => s.includes('--declare')).length, 1)
+  assert.deepEqual(f.lines('sent'), [])
+})
+
+test('JP-72 三敗仍有週五路線，缺 delta 與 brief，不交接，同一天只送一則', t => {
+  const run = postcloseScenario(t, JP72_PENDING)
+  const f = run()
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.lines('attempts').length, 3)
+  assert.equal(f.witness.status, 'PENDING_OFFICIAL_DATA')
+  assert.ok(f.read('ep978/friday-release-route.json'))
+  assert.doesNotMatch(f.lines('invocations').join('\n'), /run-slot|run-cowork-handoff/u)
+  assert.match(f.witness.message, /ep978\/cowork\/brief.research.json/u)
+  assert.equal(f.lines('sent').length, 1)
+  const message = JSON.parse(f.lines('sent')[0])
+  assert.match(message.body, /2026-12-04 ep978.*editorial-intake-postclose-collect.*TPEX_NOT_PUBLISHED.*ep978\/editorial-intake.postclose-delta.json/u)
+  console.log('fake transport', message)
+  const next = run('2026-12-04T17:30:00+08:00')
+  assert.equal(next.lines('attempts').length, 6)
+  assert.deepEqual(next.lines('sent'), [JSON.stringify(message)])
+})
+
+for (const [marker, attempts] of [
+  ['POSTCLOSE_FAILURE DATA_CONFLICT', 1], ['POSTCLOSE_FAILURE SCHEMA', 1],
+  ['POSTCLOSE_FAILURE TIMEOUT', 3], ['POSTCLOSE_FAILURE HTTP_5XX', 3],
+  ['MARKET_PACK_FAILURE MULTIPLE', 1], ['MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-03', 1],
+  ['TPEx 尚未發布 HTTP 503 timeout', 1],
+]) test(`JP-72 ${marker} 嘗試 ${attempts} 次`, t => {
+  const f = postcloseScenario(t, marker)()
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.lines('attempts').length, attempts)
+  assert.equal(f.lines('sent').length, 1)
+  if (marker.startsWith('POSTCLOSE_FAILURE ')) assert.ok(JSON.parse(f.lines('sent')[0]).body.includes(marker.split(' ')[1]))
+})
+
+test('JP-72 下一輪前沒有時間就不重試', t => {
+  const f = postcloseScenario(t, JP72_PENDING)('2026-12-04T15:39:58+08:00')
+  assert.equal(f.lines('attempts').length, 1)
+  assert.match(f.logText(), /RETRY_BUDGET/u)
+  assert.equal(f.lines('sent').length, 1)
+})
