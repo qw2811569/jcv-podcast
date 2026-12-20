@@ -40,7 +40,7 @@ compose_agent_brief_text() {
   local preamble shared_root loader
   preamble="$(emit_agent_brief_preamble)" || return $?
   shared_root="${JCV_SHARED_CONTEXT_ROOT:-${HOME}/.config/jcv-development}"
-  if [[ -e "$shared_root" || -n "${JCV_SHARED_CONTEXT_ROOT:-}" || -f "${HOME}/.config/jcv-shared-context-required" ]]; then
+  if [[ -n "${JCV_SHARED_CONTEXT_ROOT:-}" || -f "${HOME}/.config/jcv-shared-context-required" ]]; then
     loader="$shared_root/shared-context.py"
     if [[ ! -r "$loader" ]]; then
       echo 'compose-agent-brief: shared context loader 缺檔；fail-closed，provider 不啟動' >&2

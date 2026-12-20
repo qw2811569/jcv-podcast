@@ -1,7 +1,7 @@
 {
   "schema_version": "readonly-launcher-fixture/v1",
   "source_workspace": "/home/chenkuichen/app/test",
-  "scope": "test fake HOME CLI output format only; no identity handoff/live worker/runtime/credentials",
+  "scope": "test fake HOME CLI output format only; no identity handoff/live worker/runtime/credentials. 2026-12-20: compose-agent-brief.sh differs from the VM snapshot to require explicit shared context opt-in because legacy directories may lack a loader.",
   "files": [
     {
       "path": "scripts/launch-claude.sh",
@@ -25,8 +25,8 @@
     },
     {
       "path": "scripts/lib/compose-agent-brief.sh",
-      "sha256": "2564150afff6f099e146bd5b284fd4febd7473e6e19db1e41837b80f9040f77a",
-      "bytes": 2854
+      "sha256": "48652f5663fbf357d267d8ad0a433b8f52d703d95daa599d85f72685ae483ab0",
+      "bytes": 2833
     },
     {
       "path": "scripts/lib/model-handoff-identity.sh",
