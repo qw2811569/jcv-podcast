@@ -1271,6 +1271,14 @@ def run_api_uploader(manifest, receipt, log, *, timeout=5400, mainline=False):
     elif mainline:
         # A stalled GET must finish with a receipt before the 420s outer limit.
         command += ['--timeout', '30', '--read-retries', '1']
+    elif retry and retry.attempt > 1:
+        # Budget the initial GET, including a token request and one refresh
+        # after a 401. Leave 10s for startup and the receipt. Default GETs
+        # have four attempts with 2+4+6s backoff. In a shorter window keep
+        # one retry (2s backoff). The outer deadline still bounds the batch.
+        if timeout < (4 + 2) * 120 + 12 + 10:
+            request_timeout = min(120, int((timeout - 2 - 10) / 4))
+            command += ['--timeout', str(request_timeout), '--read-retries', '1']
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
         output, code = result.stdout + result.stderr, result.returncode

@@ -328,7 +328,7 @@ class ScheduledRetry(unittest.TestCase):
             result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root, self.root/'runs')
         self.assertIn('PINNED_EPISODE_CHANGED', result['reason'])
 
-    def test_api_exit_two_reuses_final_bytes_with_new_receipts(self):
+    def ordinary_feed(self):
         ready = CycleTest().method_fixture(self.root, [])
         path = Path(ready['manifest'])
         manifest = json.loads(path.read_bytes())
@@ -340,6 +340,48 @@ class ScheduledRetry(unittest.TestCase):
                                   'bytes': 2, 'sha256': m.sha256(b'{}'), 'mime_type': 'application/json'})
         path.write_text(json.dumps(manifest))
         ready.update(run=str(self.root), manifest_sha256=m.sha256(path.read_bytes()))
+        return ready
+
+    def test_ordinary_feed_stalled_retry_get_leaves_receipt_before_cutoff(self):
+        ready = self.ordinary_feed()
+        clock = [0]
+        self.sleep.side_effect = lambda delay: clock.__setitem__(0, clock[0] + delay)
+        calls = []
+        def stalled(command, **kw):
+            def option(name, default):
+                return int(command[command.index(name)+1]) if name in command else default
+            reads = option('--read-retries', 3) + 1
+            seconds = option('--timeout', 120)
+            calls.append((reads, seconds, kw['timeout']))
+            # First GET fails fast. Then exhaust every GET with the uploader's
+            # linear backoff, just as a stalled root listing would.
+            elapsed = 15 if len(calls) == 1 else reads * seconds + reads * (reads - 1)
+            clock[0] += min(elapsed, kw['timeout'])
+            if elapsed >= kw['timeout']:
+                raise subprocess.TimeoutExpired(command, kw['timeout'])
+            Path(command[command.index('--receipt')+1]).write_text(json.dumps({'status': 'STOPPED',
+                'write_state': 'NOT_WRITTEN', 'created': [], 'unknown_write': None, 'error': 'DRIVE_READ_FAILED'}))
+            return subprocess.CompletedProcess(command, 2, '', '')
+        now = self.fri.replace(minute=56, second=40)  # 200 seconds until 16:00
+        state = self.root/'state'
+        with patch.object(m.time, 'monotonic', side_effect=lambda: clock[0]), \
+                patch.object(m.subprocess, 'run', side_effect=stalled), patch.object(m, 'DRIVE_API_BASE', None):
+            result = m.execute_slot(now, state, lambda *a, **kw: ready, m.api_upload,
+                                    source_route=m.formal_reader.MAC_LOCAL)
+        self.assertEqual(result['status'], 'STOPPED')
+        self.assertEqual(len(calls), 2, calls)
+        self.assertEqual(calls[0], (4, 120, 5400))
+        self.assertEqual(calls[1][2], 180)
+        self.assertTrue(m.api_not_written(result['upload']), result['upload'].get('reason'))
+        reads, seconds, remaining = calls[1]
+        self.assertGreaterEqual(reads, 2)  # allow a 401 refresh
+        self.assertGreater(seconds, 0)
+        self.assertLessEqual((reads + 2) * seconds + reads * (reads - 1) + 10, remaining)
+        self.assertLess(clock[0], 200)
+        self.assertEqual(m.first_feed(state, '2026-12-18'), (ready['episode'], None))
+
+    def test_api_exit_two_reuses_final_bytes_with_new_receipts(self):
+        ready = self.ordinary_feed()
         plans = []
         def before_write(plan, receipt, log):
             plans.append(json.loads(plan.read_bytes())['files'])
