@@ -36,6 +36,12 @@ POLLUTED_PACKET = b'{"episode":"ep71","air_date":"2026-11-11","slot":"wed","data
 
 class FeedHandler(fake_drive.Handler):
     """JP-21 fake plus same-ID resumable media update (PATCH start, PUT bytes)."""
+    def get_drive(self, path, query):
+        if path == '/drive/v3/files/' + INBOX and getattr(self.fake, 'root_failures', 0):
+            self.fake.root_failures -= 1
+            return self.reply(503, {'error': {'status': 'UNAVAILABLE'}})
+        return super().get_drive(path, query)
+
     def patch_drive(self, path, query):
         match = re.fullmatch(r'/upload/drive/v3/files/([A-Za-z0-9_-]+)', path)
         body = self.body()
@@ -187,6 +193,32 @@ class FeedApiTest(unittest.TestCase):
         with patch.object(m.formal_reader, 'source_context', return_value=({'kind': m.formal_reader.MAC_LOCAL}, root)), \
                 patch.object(m.formal_reader, 'open_original', side_effect=lambda base, path, mac: path.open('rb')):
             return m.execute_mainline(now, self.tmp / 'state', self.tmp / 'runs')
+
+    def test_scheduled_retry_keeps_frozen_feed_and_distinct_evidence(self):
+        ready = self.prepare()
+        now = datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI)
+        self.fake.root_failures = 2  # both GETs in the first uploader process
+        with patch.object(m.time, 'sleep') as sleep:
+            result = m.execute_slot(now, self.root / 'state', lambda *args: ready, m.api_upload)
+        self.assertEqual(result['status'], 'DONE', result.get('reason'))
+        sleep.assert_called_once()
+        run = Path(ready['run'])
+        first = json.loads((run / 'drive-api-1/upload-receipt.json').read_bytes())
+        self.assertEqual((first['write_state'], first['error']), ('NOT_WRITTEN', 'DRIVE_READ_FAILED'))
+        self.assertEqual(Path(result['upload']['receipt']), run.resolve() / 'drive-api-2/upload-receipt.json')
+        self.assertEqual(self.patched_ids().count(PACKET), 1)
+        m.verify_upload_receipt(result['preparation'], result['upload'])
+
+    def test_mainline_retry_preserves_plan_and_readback(self):
+        root, source = self.mainline_tree('CASH')
+        self.fake.root_failures = 2
+        with patch.object(m.time, 'sleep') as sleep:
+            result = self.supplement(root)
+        self.assertEqual(result['status'], 'DONE', result.get('reason'))
+        sleep.assert_called_once()
+        self.assertEqual(len(self.puts()), 2)
+        self.assertEqual(m.delivered_mainline(self.tmp/'state', '2026-12-04', 'ep78')['sha256'],
+                         sha(source.read_bytes()))
 
     def test_jp65_supplement_independent_of_incomplete_first_feed(self):
         root, source = self.mainline_tree('STOCK')

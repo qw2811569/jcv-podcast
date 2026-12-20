@@ -88,6 +88,104 @@ class DevelopmentHost(unittest.TestCase):
                             m.first_feed(tmp, '2026-11-27')
 
 
+class ScheduledRetry(unittest.TestCase):
+    wed = datetime.datetime(2026, 12, 16, 15, 35, tzinfo=m.TAIPEI)
+    fri = wed + datetime.timedelta(days=2)
+    ready = {'status': 'READY', 'episode': 'ep99'}
+    done = {'status': 'DONE', 'episode': 'ep99'}
+    timeout = {'status': 'RETRYABLE', 'reason': 'DRIVE_API_NOT_WRITTEN', 'transport': m.API_TRANSPORT,
+               'api_exit_code': 2, 'pre_execution': True, 'external_mutations': 0,
+               'write_state': 'NOT_WRITTEN', 'error': 'DRIVE_READ_FAILED'}
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        for target, name, options in [(m, 'market_closure', {'return_value': None}),
+                                      (m.time, 'sleep', {}), (m, 'preflight_upload', {'side_effect': lambda r: r})]:
+            mock = patch.object(target, name, **options)
+            setattr(self, name, mock.start())
+            self.addCleanup(mock.stop)
+
+    def test_timeout_before_write_then_done_in_same_slot(self):
+        for index, now in enumerate((self.wed, self.fri, self.fri.replace(hour=18, minute=40))):
+            state = self.root/str(index)
+            writes = []
+            def drive(ready):
+                if not self.sleep.called:
+                    return self.timeout
+                writes.append(ready)
+                return self.done
+            self.sleep.reset_mock()
+            result = m.execute_slot(now, state, lambda *a, **kw: self.ready, drive)
+            self.assertEqual((result['status'], writes), ('DONE', [self.ready]))
+            self.assertEqual(m.execute_slot(now, state, self.fail, self.fail)['status'], 'ALREADY_DONE')
+
+    def test_no_upload_requires_positive_proof(self):
+        for index, bad in enumerate(({'api_exit_code': 3}, {'write_state': 'UNKNOWN'}, {'external_mutations': 1})):
+            result = m.execute_slot(self.wed, self.root/str(index), lambda *a: self.ready,
+                                    lambda _: {**self.timeout, **bad})
+            self.assertEqual(result['status'], 'STOPPED')
+            self.sleep.assert_not_called()
+
+    def test_prepare_and_preflight_share_one_budget(self):
+        self.preflight_upload.side_effect = [ValueError('DRIVE_API_DRIVE_READ_FAILED'), self.ready]
+        with patch.object(m, 'prepare_mainline', side_effect=[FileNotFoundError('source'), self.ready]) as prepare, \
+                patch.object(m, 'upload_mainline', return_value=self.done):
+            result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root/'state', self.root/'runs')
+            self.assertEqual((result['status'], prepare.call_count), ('DONE', 2))
+        self.sleep.reset_mock()
+        with patch.object(m, 'prepare_mainline', side_effect=[TimeoutError(), self.ready]) as prepare:
+            result = m.execute_slot(self.wed, self.root/'state', prepare, lambda r: self.timeout)
+        self.assertEqual((result['status'], result['stage'], self.sleep.call_count), ('STOPPED', 'upload', 2))
+        self.assertLess(self.sleep.call_args_list[0].args[0], self.sleep.call_args_list[1].args[0])
+
+    def test_deadline_and_oversleep(self):
+        for index, now in enumerate((self.wed.replace(hour=16, minute=29, second=59),
+                                     self.fri.replace(minute=59, second=59),
+                                     self.fri.replace(hour=19, minute=34, second=59),
+                                     self.fri.replace(hour=17, minute=19, second=59))):
+            result = m.execute_slot(now, self.root/str(index), lambda *a, **kw: self.ready, lambda r: self.timeout)
+            self.assertEqual(result['status'], 'STOPPED')
+            self.sleep.assert_not_called()
+        clock = [0]
+        self.sleep.side_effect = lambda delay: clock.__setitem__(0, 600)
+        with patch.object(m.time, 'monotonic', side_effect=lambda: clock[0]), \
+                patch.object(m, 'prepare_mainline', return_value=self.ready), \
+                patch.object(m, 'upload_mainline', return_value=self.timeout) as upload:
+            result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root/'state', self.root/'runs')
+        self.assertEqual((result['status'], upload.call_count, self.sleep.call_count), ('STOPPED', 1, 1))
+
+    def test_three_failures_one_real_sender_notification_with_frozen_names(self):
+        config = self.root/'data/production-notify/telegram-channel.json'
+        config.parent.mkdir(parents=True)
+        config.write_text(json.dumps({'enabled': True, 'env_file': str(self.root/'unused')}))
+        source = self.root/'manifest.json'
+        files = [{'file_name': name, 'folder_id': 'private-folder-id'} for name in ('筆記.md', 'session-packet.json')]
+        source.write_text(json.dumps({'files': files}))
+        ready = dict(self.ready, manifest=str(source), manifest_sha256=m.sha256(source.read_bytes()))
+        state = self.root/'state'
+        def runner(command, **kw):
+            self.assertIn('sendOpsAlert({', command[3])
+            command[3] = 'import fs from "node:fs";' + command[3].replace('sendOpsAlert({',
+                'sendOpsAlert({env:{},transport:async msg=>{fs.appendFileSync(process.argv[1]+"/sent",'
+                'JSON.stringify(msg)+"\\n");return {outcome:"sent"}},')
+            return subprocess.run(command, **kw)
+        with patch.object(m, 'api_upload', return_value=self.timeout) as drive:
+            result = m.execute_slot(self.wed, state, lambda *a: ready, drive)
+        self.assertEqual((result['status'], drive.call_count), ('STOPPED', 3))
+        self.assertEqual(len({c.args[0]['manifest_sha256'] for c in drive.call_args_list}), 1)
+        for expected, stopped in [('notified', result), ('deduped', m.execute_slot(self.wed, state, self.fail, self.fail))]:
+            alert = m.alert_friday_stop(stopped, coordination=self.root/'coord', notification_root=self.root, runner=runner)
+            self.assertEqual(alert['notification']['action'], expected)
+            Path(result['preparation']['manifest']).write_text('{}')
+        message, = (self.root/'sent').read_text().splitlines()
+        print(message)
+        for part in ('週三放料 STOPPED', 'ep99', '15:35', '筆記.md', 'feed-status.json', 'session-packet.json'):
+            self.assertIn(part, message)
+        self.assertNotIn('private-folder-id', message)
+
+
 class StopAlert(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
