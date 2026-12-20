@@ -71,12 +71,49 @@ export async function sendOpsAlert({ podcastDir, title, body, env = process.env,
   }
 }
 
+// The supplement has its own ledger. A DONE for a gap note or an older
+// issuance cannot establish delivery of the current file.
+function deliveredIssuance(feed, podcastDir, key, date, episode) {
+  const digest = raw => crypto.createHash('sha256').update(raw).digest('hex')
+  function read(file) {
+    if (!fs.lstatSync(file).isFile() || fs.realpathSync(file) !== file) throw Error('UNSAFE_FILE')
+    return fs.readFileSync(file)
+  }
+  function pinned(name, file, sha) {
+    const expected = path.join(feed, 'runs', key, name)
+    if (file !== expected) throw Error('WRONG_RUN')
+    const raw = read(expected)
+    if (digest(raw) !== sha) throw Error('PIN_MISMATCH')
+    return JSON.parse(raw)
+  }
+  try {
+    const state = JSON.parse(read(path.join(feed, 'state', key + '.json')))
+    const { preparation, upload } = state
+    if (state.status !== 'DONE' || state.date !== date || state.slot !== 'fri' || state.feed_number !== 'mainline'
+        || preparation?.episode !== episode || upload?.episode !== episode || upload.status !== 'DONE') return false
+    const plan = pinned('upload-manifest.json', preparation.manifest, preparation.manifest_sha256)
+    const evidence = pinned('drive-api-readback.json', upload.readback_path, upload.readback_sha256)
+    const stem = 'research-mainline-shadow-issuance'
+    const sha = digest(read(path.join(podcastDir, episode, stem + '.json')))
+    const name = `${episode.toUpperCase()}-${episode}__${stem}-${sha.slice(0, 16)}.json`
+    const matches = row => row.relative_path === name && row.sha256 === sha
+    return Boolean(plan.allowed_root) && plan.files.some(matches) && evidence.schema === 'drive-api-readback/v1'
+      && evidence.files.some(row => row.root === plan.allowed_root && matches(row))
+  } catch {
+    return false // Missing or invalid evidence must never suppress a STOP.
+  }
+}
+
 // Post-close runs outside the drive-feed release. Mirror its STOP receipt
 // without changing the delivered witness or claiming the upload intent.
 async function fridayMainlineDrift(date, episode) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(date) || !/^ep[1-9]\d{0,8}$/u.test(episode)) throw Error('INVALID_SLOT')
+  // Wait for the entire 17:20 supplement window before calling this a missed delivery.
+  const now = process.env.PODCAST_TEST_NOW ? Date.parse(process.env.PODCAST_TEST_NOW) : Date.now()
+  if (now < Date.parse(`${date}T17:30:00+08:00`)) return
   const podcastDir = '/Volumes/JCV-Projects/runtime/jcv-podcast/podcast'
   const key = `${date}-fri-mainline`
+  const feed = path.join(os.homedir(), '.local/state/jcv-podcast/drive-feed')
   const receipt = { status: 'STOPPED', key, episode, reason: 'SOURCE_MAINLINE_RECHECK_DRIFT' }
   const body = `${date} ${episode} 本週研究主線名單沒送到寫稿端，原因是名單重驗跟發行時不一致。請 t11 處理。`
   try {
@@ -84,13 +121,14 @@ async function fridayMainlineDrift(date, episode) {
     if (!stat.isDirectory() || fs.realpathSync(podcastDir) !== podcastDir || ![0o700, 0o755].includes(stat.mode & 0o7777)) {
       receipt.notification = { action: 'root_unavailable' }
     } else {
+      if (deliveredIssuance(feed, podcastDir, key, date, episode)) return
       receipt.notification = await sendOpsAlert({ podcastDir, title: '週五放料 STOPPED', body, once: true })
     }
   } catch (error) {
     receipt.notification_error = safeErrorKind(error)
   }
   console.error(JSON.stringify(receipt))
-  const runs = path.join(os.homedir(), '.local/state/jcv-podcast/drive-feed/runs')
+  const runs = path.join(feed, 'runs')
   fs.mkdirSync(runs, { recursive: true, mode: 0o700 })
   fs.writeFileSync(path.join(runs, `${key}.${crypto.randomUUID()}.alert.json`), JSON.stringify(receipt) + '\n',
     { flag: 'wx', mode: 0o600, flush: true })

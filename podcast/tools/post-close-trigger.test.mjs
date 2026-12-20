@@ -1964,12 +1964,14 @@ test('JP-67 週五晚發行，重驗漂移保留 witness、寫 STOPPED，重跑�
   const actual = JSON.parse(fs.readFileSync(path.join(root, 'ep78/cowork/brief.research.json')))
   const issuance = mainlineReceipt('ep78', options.today, name => fs.readFileSync(path.join(root, name)))
   assert.ok(issuance)
-  const run = role => {
+  fs.mkdirSync(path.join(formal, 'ep78'))
+  fs.copyFileSync(path.join(root, issuance.path), path.join(formal, issuance.path))
+  const run = (role, now = options.now) => {
     const [error] = compareReceipts(actual, { required_inputs: [{ role, ...issuance }] }, { podcastDir: root, episodeArg: 'ep78' })
     const body = RETRY_FAKE_NODE(`
       if [[ "$1" == *check-cowork-brief.mjs ]]; then echo "COWORK_BRIEF_BLOCKED ${error}" >&2; exit 1; fi
       if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi`)
-    const f = runTrigger(fixture, body, { ...options, env: { HOME: root, PODCAST_DISABLE_TELEGRAM_ALERT: '0' } })
+    const f = runTrigger(fixture, body, { ...options, now, env: { HOME: root, PODCAST_DISABLE_TELEGRAM_ALERT: '0' } })
     assert.equal(f.child.status, 1, f.child.stderr + f.logText())
     assert.match(f.logText(), /RETRY_BLOCKED episode=ep78 mode=delivered phase=cowork-brief-recheck exit=1/u)
     assert.equal(f.witnessBytesAfter, f.witnessBytesBefore)
@@ -1980,7 +1982,34 @@ test('JP-67 週五晚發行，重驗漂移保留 witness、寫 STOPPED，重跑�
   assert.deepEqual(run('source_research_mainline_issuance').lines('sent'), [])
   assert.equal(fs.existsSync(runs), false)
   const role = 'current_research_mainline_issuance'
-  run(role)
+  assert.deepEqual(run(role, '2026-12-04T17:00:00+08:00').lines('sent'), [], '補送前不告警')
+  assert.equal(fs.existsSync(runs), false)
+  const key = '2026-12-04-fri-mainline'
+  const dir = path.join(runs, key)
+  const state = path.join(runs, '../state', key + '.json')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(path.dirname(state), { recursive: true })
+  const writePin = (file, obj) => {
+    const raw = JSON.stringify(obj)
+    fs.writeFileSync(file, raw)
+    return crypto.createHash('sha256').update(raw).digest('hex')
+  }
+  const manifest = path.join(dir, 'upload-manifest.json')
+  const readback = path.join(dir, 'drive-api-readback.json')
+  const done = files => writePin(state, {
+    date: options.today, slot: 'fri', feed_number: 'mainline', status: 'DONE',
+    preparation: { episode: 'ep78', manifest, manifest_sha256: writePin(manifest, { allowed_root: 'fake-inbox', files }) },
+    upload: { status: 'DONE', episode: 'ep78', readback_path: readback,
+      readback_sha256: writePin(readback, { schema: 'drive-api-readback/v1', files }) },
+  })
+  const delivered = sha256 => ({ root: 'fake-inbox', sha256,
+    relative_path: `EP78-ep78__research-mainline-shadow-issuance-${sha256.slice(0, 16)}.json` })
+  done([delivered(issuance.sha256)])
+  assert.deepEqual(run(role).lines('sent'), [], '同集同版補送成功不告警')
+  assert.deepEqual(fs.readdirSync(runs), [key])
+  done([{ root: 'fake-inbox', relative_path: 'START-HERE-EP78-mainline.md' }])
+  assert.equal(run(role).lines('sent').length, 1, '只送缺件說明仍須告警')
+  done([delivered('b'.repeat(64))])
   const f = run(role)
   const receipts = fs.existsSync(runs) ? fs.readdirSync(runs).filter(n => n.endsWith('.alert.json'))
     .map(n => JSON.parse(fs.readFileSync(path.join(runs, n)))) : []
