@@ -135,7 +135,17 @@ class TickTests(unittest.TestCase):
             identity={'host':'Mac-mini'}
             registry={'active_episode':'ep67','episodes':{'ep67':{'status':'in_production','air_date':'2026-10-28'}}}
             (root/'podcast/episode-registry.json').write_text(json.dumps(registry))
-            c.update(schema='drive-candidate-runtime/v1',identity=identity,node_binary='node')
+            # Run the real CLI against the same isolated tree that receives the files.
+            tools = root/'podcast/tools'
+            tools.mkdir()
+            cli = Path(__file__).resolve().with_name('podcast-recording-preflight.mjs')
+            shutil.copyfile(cli, tools/cli.name)
+            (tools/'lib').symlink_to(cli.parent/'lib', target_is_directory=True)
+            (root/'.podcast-local.json').write_text(json.dumps({'recordingNotionWriter':'claude-app'}))
+            m.ROOT = root
+            c.update(schema='drive-candidate-runtime/v1',identity=identity,node_binary='node',
+                     received_root=str(root/'podcast/data/drive-received'),
+                     candidate_root=str(root/'podcast/data/drive-candidates'))
             contract=root/'contract.json';contract.write_text(json.dumps(c))
             calls=[]
             def deliver(argv):
@@ -155,15 +165,23 @@ class TickTests(unittest.TestCase):
             self.assertIn('MISSING_CANDIDATE_REVIEW',result['warnings'])
             self.assertEqual(result['recording_handoff']['status'],'CANDIDATE_ONLY')
             candidate=Path(result['candidate_path'])
-            for row in json.loads((root/'received/ep67/r2/receipt.json').read_text())['files']:
+            receipt = Path(c['received_root'])/registry['active_episode']/'r2/receipt.json'
+            for row in json.loads(receipt.read_text())['files']:
                 self.assertEqual((candidate/row['name']).read_bytes(),Path(row['path']).read_bytes())
             replay=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
             self.assertEqual(replay['signature'],result['signature'])
             self.assertEqual(len(calls),2)
             drive.add(helpers.FIXTURE['candidate-review.md']['id']+'_2','candidate-review.md','rev-2',
                       'text/markdown',helpers.RAW['candidate-review.md'])
-            completed=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
+            with patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT':'1', 'PODCAST_DISABLE_DESKTOP_ALERT':'1'}):
+                completed=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
             self.assertTrue(completed['complete'])
+            self.assertEqual(completed['preflight'], {'status':'READY', 'revision':'r2'})
+            latest = root/'podcast/data/recording-preflight'/registry['active_episode']/'latest.json'
+            checked = json.loads(latest.read_bytes())['checked_draft']
+            self.assertEqual(checked['revision'], 'r2')
+            self.assertEqual(checked['script_sha256'], completed['sources']['broadcast-script.md']['sha256'])
+            self.assertEqual(checked['receipt_sha256'], hashlib.sha256(receipt.read_bytes()).hexdigest())
             self.assertEqual(completed['selected_revision'],2)
             self.assertEqual(completed['sources']['broadcast-script.md'],result['sources']['broadcast-script.md'])
             self.assertTrue((candidate/'candidate-review.md').is_file())
