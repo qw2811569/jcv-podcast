@@ -12,6 +12,7 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 停牌、未涵蓋資本事件或非嚴格有限數都 BLOCK，不以 0／raw 報酬補洞。
 
 import crypto from 'node:crypto'
+import { regularBytes } from './lib/friday-release-route.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -1377,7 +1378,9 @@ export function buildRevealScanContract({
   const episodeNumber = Number(episodeArg.slice(2))
   const doc = {
     meta: {
-      candidate_source: `${lock.scoring_population.source_published_snapshot?.path ?? lock.scoring_population.source_episode} 凍結 scored calls，由 ${episodeArg}/definition-lock.json exact lock`,
+      candidate_source: lock.mainline_issuance_ref
+        ? `${lock.mainline_issuance_ref.path} 研究主線，由 ${episodeArg}/research-mainline/definition-lock.json 釘住`
+        : `${lock.scoring_population.source_published_snapshot?.path ?? lock.scoring_population.source_episode} 凍結 scored calls，由 ${episodeArg}/definition-lock.json exact lock`,
       requested_end: priceWindow.end,
       resolved_end: priceWindow.end,
       as_of_label: `計價窗 ${dateLabel(priceWindow.start)} 收 → ${dateLabel(priceWindow.end)} 收；觀察窗 ${dateLabel(observationWindow.start)} → ${dateLabel(observationWindow.end)}`,
@@ -1399,7 +1402,7 @@ export function buildRevealScanContract({
   return doc
 }
 
-export function validateRevealScanContract(doc, lock, { podcastDir = null } = {}) {
+export function validateRevealScanContract(doc, lock, { podcastDir = null, mainline = false } = {}) {
   const { codes } = validateLock(lock)
   if (doc?.meta?.contract_version !== 'v3-typed-windows') fail('meta.contract_version 必須是 v3-typed-windows')
   const resolved = resolveRevealScanWindows({ lock, scan: doc })
@@ -1643,18 +1646,35 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null } = {}
   if (podcastDir) {
     const resolvedPodcastDir = path.resolve(podcastDir)
     verifyPinnedRawEvidence(doc, lock, resolvedPodcastDir, { priceWindow, observationWindow })
-    const lockedCalls = readLockedSourceCalls({ podcastDir: resolvedPodcastDir, lock })
+    const lockedCalls = (mainline ? readMainlineScanCalls(resolvedPodcastDir, lock)
+      : readLockedSourceCalls({ podcastDir: resolvedPodcastDir, lock }))
       .filter((call) => call.scored !== false)
     exactCodeSet(lockedCalls.map((call) => call.code), codes, 'source snapshot scored calls')
-    const lockedNameByCode = new Map(lockedCalls.map((call) => [String(call.code), String(call.name ?? '').trim()]))
+    const lockedByCode = new Map(lockedCalls.map(call => [String(call.code), call]))
     for (const row of doc.rows) {
-      const lockedName = lockedNameByCode.get(row.id)
+      const locked = lockedByCode.get(row.id)
+      const lockedName = String(locked?.name ?? '').trim()
+      if (mainline && row.market !== (locked?.market === 'TWSE' ? '上市' : '上櫃')) fail('mainline issuance market 不符')
       if (!lockedName || row.name !== lockedName) {
         fail(`${row.id}.name=${row.name || '缺值'} 與 locked source snapshot name=${lockedName || '缺值'} 不一致`)
       }
     }
   }
   return true
+}
+
+export function readMainlineScanCalls(podcastDir, lock) {
+  const ref = lock.mainline_issuance_ref
+  const ep = lock.scoring_population.source_episode.toLowerCase()
+  if (!/^ep[1-9]\d*$/u.test(ep) || ref?.path !== ep + '/research-mainline-shadow-issuance.json') {
+    fail('mainline lock 缺 canonical issuance ref')
+  }
+  const bytes = regularBytes(podcastDir, ref.path)
+  if (crypto.createHash('sha256').update(bytes).digest('hex') !== ref.sha256) fail('mainline issuance SHA 漂移')
+  const issuance = JSON.parse(bytes)
+  if (issuance.episode !== ep) fail('mainline issuance episode 漂移')
+  return issuance.calls.filter(call => call.kind === 'STOCK')
+    .map(call => ({ code: String(call.stock_id), name: call.name, market: call.market }))
 }
 
 function readLockedSourceCalls({ podcastDir, lock }) {
@@ -1680,8 +1700,14 @@ export async function collectRevealScan({
   if (!fs.existsSync(lockPath)) fail(`缺 ${episodeArg}/definition-lock.json`)
   const lock = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(lockPath), 'utf8'))
   validateEpisodeBinding(lock, episodeArg)
-  const { codes } = validateLock(lock)
+  validateLock(lock)
   const sourceCalls = readLockedSourceCalls({ podcastDir, lock })
+  return collectLockedScan({ episodeArg, lock, sourceCalls, fetcher, podcastDir, notify })
+}
+
+// 主線與圖卡共用同一套官方抓取、公司行動與排除驗證。主線不進圖卡告警流程。
+export async function collectLockedScan({ episodeArg, lock, sourceCalls, fetcher = fetchOfficial, podcastDir, notify, mainline = false }) {
+  const { codes } = validateLock(lock)
   const { calendar, marketDays } = await collectPinnedCalendar(lock, fetcher)
   const { priceWindow } = deriveWindowsFromPinnedCalendar(lock, calendar)
   const benchmark = await collectBenchmark(priceWindow, fetcher)
@@ -1702,6 +1728,7 @@ export async function collectRevealScan({
   })
   if (skipped.length > 0) {
     doc.meta.skipped_non_target_rows = skipped
+    if (mainline) return doc
     console.warn(`REVEAL_SCAN_SKIPPED_NON_TARGET episode=${episodeArg} skipped=${skipped.length}`)
     await emitRoundSkipAlert({
       podcastDir,

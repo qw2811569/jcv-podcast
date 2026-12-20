@@ -38,7 +38,7 @@ import {
 import { checkResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
 import { spawnSync } from 'node:child_process'
 import { hasIndependentMainline } from './lib/friday-release-route.mjs'
-import { loadFrozenIssuance, verifyCashBackfill } from './settle-research-mainline.mjs'
+import { independentSourceForReveal, verifyMainlineLock, verifyCashBackfill } from './settle-research-mainline.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 const USAGE = `Usage:
@@ -272,6 +272,21 @@ export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIn
     }
     if (entry.settlement_ref !== null) {
       const loaded = verifiedRef(podcastDir, entry.settlement_ref, `${entry.episode} settlement_ref`)
+      if (issuance && hasIndependentMainline({ slot_type: 'fri', air_date: entry.selection_date })) {
+        const friday = researchMainlineWeekFriday(issuance.execution.entry_date)
+        const episodes = loadEpisodeRegistry(podcastDir).episodes
+        const reveal = Object.keys(episodes).find(key => episodes[key].slot_type === 'fri'
+          && episodes[key].status !== 'cancelled' && episodes[key].air_date === friday)
+        if (!reveal) fail(entry.episode + ' 缺主線開獎集')
+        try {
+          const binding = verifyMainlineLock(podcastDir, reveal, index)
+          if (binding.entry.episode !== entry.episode) fail('主線來源不符')
+        } catch (error) { fail(error.message) }
+        if (loaded.value.status === 'CLOSED_POSITIONS'
+          && loaded.value.price_evidence_ref?.path !== reveal + '/research-mainline/reveal-daily.json') {
+          fail(entry.episode + ' 主線結算缺獨立行情')
+        }
+      }
       let priceEvidence = null
       if (loaded.value?.status === 'CLOSED_POSITIONS') {
         try {
@@ -414,6 +429,19 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput, { week
   const registry = loadEpisodeRegistry(podcastDir)
   const current = registry.episodes?.[reveal]
   if (current?.slot_type !== 'fri') fail(`${reveal} reveal 必須為已登記 Friday`)
+  if (weekly) {
+    let source
+    try { source = independentSourceForReveal(registry.episodes, reveal) }
+    catch (error) { fail(error.message) }
+    if (source) {
+      const index = validateResearchMainlineIndex(readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value)
+      let binding
+      try { binding = verifyMainlineLock(podcastDir, reveal, index) }
+      catch (error) { fail(error.message) }
+      const checked = checkResearchMainlineStrategyState(podcastDir, source)
+      return checkedRevealSettlement(podcastDir, reveal, source, binding.lock.evaluation_window, checked, index, true)
+    }
+  }
   const lock = readJson(containedFile(podcastDir, `${reveal}/definition-lock.json`, 'reveal lock'), 'reveal lock').value
   if (lock.episode !== reveal.toUpperCase()) fail('reveal lock episode 不一致')
   const source = normalizeResearchMainlineEpisode(lock.scoring_population?.source_episode, 'reveal source')
@@ -427,18 +455,6 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput, { week
     const result = checkedRevealSettlement(podcastDir, reveal, source, lock.evaluation_window, checked, index)
     if (result.settlement_status !== 'CLOSED_CASH') fail('backfill requires CLOSED_CASH')
     return result
-  }
-  // JP-59：weekly 核實主線自己的結算。錄音的 --reveal 仍須核實圖卡原件。
-  if (weekly && hasIndependentMainline(registry.episodes[source])) {
-    const checked = checkResearchMainlineStrategyState(podcastDir, source)
-    const index = readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value
-    const entry = index.entries.find(row => row.episode === source)
-    if (!entry?.issuance_ref) fail('weekly 缺已發行主線')
-    const { issuance: { execution } } = loadFrozenIssuance(podcastDir, entry)
-    const friday = researchMainlineWeekFriday(execution.entry_date)
-    if (friday !== current.air_date) fail('weekly 主線結算週別不符')
-    const window = { start: execution.entry_date, end: execution.exit_date ?? friday }
-    return checkedRevealSettlement(podcastDir, reveal, source, window, checked, index)
   }
   const sources = {}
   for (const [field, basename] of [['source_contract_snapshot', 'forecast-contracts.json'], ['source_published_snapshot', 'published-calls.json']]) {
@@ -483,10 +499,11 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput, { week
   // review. Only the required-issuance target is the source episode.
   const checked = checkResearchMainlineStrategyState(podcastDir, source)
   const index = readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value
-  return checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, checked, index)
+  return checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, checked, index,
+    hasIndependentMainline(registry.episodes[source]))
 }
 
-function checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, checked, index) {
+function checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, checked, index, independent = false) {
   const entry = index.entries.find((row) => row.episode === source)
   if (!entry && Number(source.slice(2)) < 52) return { ...checked, reveal_episode: reveal, settlement_status: 'LEGACY_NOT_INDEXED' }
   if (!entry?.settlement_ref) fail(`${source} reveal 缺已結算 indexed settlement`)
@@ -500,7 +517,8 @@ function checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, che
     fail('reveal settlement window 與本次觀察窗不一致')
   }
   if (settlement.status === 'CLOSED_POSITIONS') {
-    if (settlement.price_evidence_ref?.path !== `${reveal}/reveal-daily.json`) fail('reveal settlement price_evidence_ref 不屬本次reveal')
+    const dir = independent ? reveal + '/research-mainline' : reveal
+    if (settlement.price_evidence_ref?.path !== dir + '/reveal-daily.json') fail('reveal settlement price_evidence_ref 不屬本次reveal')
     verifiedRef(podcastDir, settlement.price_evidence_ref, 'reveal current daily')
   }
   // CLOSED_CASH deliberately has no market result. Full checker above validates

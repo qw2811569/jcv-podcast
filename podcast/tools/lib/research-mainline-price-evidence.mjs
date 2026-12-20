@@ -14,7 +14,7 @@ import {
 import { validateRevealDailyContract } from './reveal-daily-contract.mjs'
 import { strictPositive } from './strict-number.mjs'
 
-const ARTIFACT_PATH = /^(ep\d+)\/reveal-daily\.json$/u
+const ARTIFACT_PATH = /^(ep\d+)(\/research-mainline)?\/reveal-daily\.json$/u
 const SHA256 = /^[a-f0-9]{64}$/u
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u
 const FIELDS = new Set(['open', 'close'])
@@ -75,21 +75,28 @@ export function loadResearchMainlinePriceEvidenceResolver({ podcastDir, artifact
     fail(`artifactRef.sha256 與 reveal-daily current bytes 不一致：expected=${artifactRef.sha256} actual=${actualSha256}`)
   }
 
-  const episodeDir = resolve(root, episode)
-  const lock = readJsonFile(root, resolve(episodeDir, 'definition-lock.json'), `${episode}/definition-lock.json`).value
-  const scan = readJsonFile(root, resolve(episodeDir, 'reveal-scan-contract.json'), `${episode}/reveal-scan-contract.json`).value
+  const mainline = Boolean(matched[2])
+  const dir = episode + (matched[2] ?? '')
+  const lockFile = readJsonFile(root, resolve(root, dir, 'definition-lock.json'), dir + '/definition-lock.json')
+  const scanFile = readJsonFile(root, resolve(root, dir, 'reveal-scan-contract.json'), dir + '/reveal-scan-contract.json')
+  if (mainline && (loaded.value.lock_sha256 !== digest(lockFile.raw) || loaded.value.scan_sha256 !== digest(scanFile.raw))) {
+    fail(dir + ' definition-lock.json / reveal-scan-contract.json SHA 漂移')
+  }
+  const lock = lockFile.value
+  const scan = scanFile.value
   validateRevealDailyContract({
     lock,
     scan,
     daily: loaded.value,
     episodeArg: episode,
-    podcastDir: root,
+    podcastDir: root, mainline,
   })
 
   const series = loaded.value.series
   return Object.freeze({
     episode,
     artifact_ref: Object.freeze({ ...artifactRef }),
+    scan, scanSha256: digest(scanFile.raw),
     resolve(query) {
       exactKeys(query, ['stock_id', 'date', 'field'], 'resolver query')
       const stockId = String(query.stock_id ?? '')
