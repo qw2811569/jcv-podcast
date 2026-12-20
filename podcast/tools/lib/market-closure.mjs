@@ -15,6 +15,8 @@
 // 另見 podcast/app-tools/twse-fetch/README-v1.0.2.md:7 的 2026-12-14 逐欄核對紀錄。
 // 新增日期的 TPEx 年表原件、取得時間收據：查不到。不得當成兩份獨立證據。
 // JP-59 補登的歷史年表列，只用於行情查詢，不回溯更動舊圖卡與 scan 的交易日。
+import { createHash } from 'node:crypto'
+
 const BACKFILLED_CLOSURES = Object.freeze({
   '2026-01-01': Object.freeze({ last_complete_session: '2025-12-31', reason: '中華民國開國紀念日' }),
   '2026-02-12': Object.freeze({ last_complete_session: '2026-02-11', reason: '市場無交易，僅辦理結算交割作業' }),
@@ -65,6 +67,15 @@ const CLOSED_AIR_DATES = Object.freeze({
   '2027-12-24': Object.freeze({ last_complete_session: '2027-12-23', reason: '行憲紀念日' }),
   '2027-12-31': Object.freeze({ last_complete_session: '2027-12-30', reason: '元旦補假' }),
 })
+
+// 已發行快照引用版本名。新增版本時保留舊版本與對應表，禁止就地改表。
+export const WINDOW_CALENDAR_VERSION = 'market-closure-v2'
+const calendarHashes = {
+  'market-closure-v2': 'a1fc8c3f968e154a416da886ce56c0879bab068b51cdcf8b31f6cc3d4cfc1baf',
+}
+const digest = createHash('sha256')
+  .update(JSON.stringify([CLOSED_AIR_DATES, Object.keys(BACKFILLED_CLOSURES)])).digest('hex')
+if (digest !== calendarHashes[WINDOW_CALENDAR_VERSION]) throw Error('WINDOW_CALENDAR_VERSION_MISMATCH')
 
 export function confirmedDualMarketClosure(airDate) {
   return CLOSED_AIR_DATES[airDate] ?? null

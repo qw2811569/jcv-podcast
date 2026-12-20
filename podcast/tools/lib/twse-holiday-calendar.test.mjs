@@ -322,3 +322,11 @@ test('JP-59 跨年日曆不依賴圖卡宣告，壞宣告仍由圖卡端拒絕',
   const { readFridayReleaseRoute } = await import('./friday-release-route.mjs')
   assert.throws(() => readFridayReleaseRoute({ podcastDir: f.root, episode: 'ep90' }), /BINDING_INVALID/)
 })
+
+test('JP-60 休市表改內容未換 window calendar version 必須拒絕', async () => {
+  const source = fs.readFileSync(path.join(import.meta.dirname, 'market-closure.mjs'), 'utf8')
+  const changed = source.replace("last_complete_session: '2026-12-31'", "last_complete_session: '2026-12-30'")
+  assert.notEqual(changed, source)
+  await assert.rejects(import('data:text/javascript;base64,' + Buffer.from(changed).toString('base64')),
+    /WINDOW_CALENDAR_VERSION_MISMATCH/)
+})

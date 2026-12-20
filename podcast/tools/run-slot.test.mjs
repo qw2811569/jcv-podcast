@@ -2290,3 +2290,14 @@ test('final scanner 留下 PASS scan 後 nonzero，resume 驗 frozen first-pass 
   assert.match(fs.readFileSync(path.join(podcastDir, 'spawn.log'), 'utf8'), /preflight-new-call\.mjs:verify/)
   assert.equal(fs.existsSync(path.join(podcastDir, 'ep46/selection-finalization.json')), true)
 })
+
+test('JP-60 圖卡通過時同輪錄音收據仍須釘住主線錯誤', t => {
+  const f = independentRecording(t, 'settlement')
+  const result = f.run()
+  const receipt = JSON.parse(fs.readFileSync(result.receiptPath))
+  assert.equal(receipt.recording_data_status, 'READY')
+  const log = 'ep86/research-mainline-errors.jsonl'
+  assert.deepEqual(receipt.mainline_errors, [{
+    gate: 'research-mainline-settlement', exit_code: 9, path: log, sha256: sha256File(f.file(log)),
+  }])
+})
