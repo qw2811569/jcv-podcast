@@ -38,6 +38,7 @@ test('G15: predeclared app Friday and Saturday run raw release without legacy is
     const result = runRelease({ root: f.root, now, inspectMainline: () => assert.fail('app must not wait for legacy writer'),
       runner: (_file, args) => { calls.push(args); return { status: args.includes('--dry-run') ? 0 : 3 } } })
     assert.equal(result.status, 'RELEASE_RAN'); assert.equal(result.route, route.route); assert.equal(calls.length, 2)
+    assert.deepEqual(result.missing_inputs, ['ep70/editorial-intake.postclose-delta.json'])
   }
   assert.equal(inspectRelease({ root: f.root, now: new Date('2026-11-06T18:00:00Z') }).status, 'NOT_DUE')
   f.put('.podcast-local.json', { unrelatedOption: 'changed', recordingNotionWriter: 'claude-app' })

@@ -104,10 +104,17 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
   }
   record.target = runtimeTarget(readResult(path.join(podcastDir, 'episode-registry.json')))
   save()
-  const child = spawn(command, commandArgs, { cwd: podcastDir, stdio: 'inherit',
+  // The trigger can report a delivered/deduped alert over this invocation's
+  // private pipe. No old witness or failed send may silence the fallback.
+  const postclose = lane === 'postclose'
+  let acknowledgement = ''
+  const child = spawn(command, commandArgs, { cwd: podcastDir,
+    stdio: postclose ? ['inherit', 'inherit', 'inherit', 'pipe'] : 'inherit',
     env: { ...process.env, TZ: 'Asia/Taipei', PODCAST_NODE_BIN: process.execPath,
+      ...(postclose ? { JCV_POSTCLOSE_ALERT_FD: '3' } : {}),
       PATH: `${path.dirname(process.execPath)}:${process.env.HOME}/.local/bin:${process.env.PATH ?? '/usr/bin:/bin'}` },
   })
+  if (postclose) child.stdio[3]?.on('data', chunk => { acknowledgement += chunk })
   const forward = signal => { child?.kill(signal) }
   const term = () => forward('SIGTERM')
   const interrupt = () => forward('SIGINT')
@@ -133,7 +140,8 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
     // 與 trigger 的 retry_action 同界線。只用已驗證屬於本輪的回執時間，不轉送原始訊息。
     const finalPending = record.diagnostic === 'OFFICIAL_DATA_PENDING'
       && Date.parse(record.postclose_witness.updated_at) >= Date.parse(`${record.target.date}T18:00:00+08:00`)
-    if (result.exit_code !== 0 && lane === 'postclose' && (record.diagnostic !== 'OFFICIAL_DATA_PENDING' || finalPending)) {
+    if (postclose && acknowledgement === 'handled\n') record.notification = { action: 'handled_by_trigger' }
+    if (result.exit_code !== 0 && postclose && !record.notification && (record.diagnostic !== 'OFFICIAL_DATA_PENDING' || finalPending)) {
       try {
         record.notification = await notify(finalPending ? {
           podcastDir, title: '韭菜之聲｜盤後官方資料仍未齊',

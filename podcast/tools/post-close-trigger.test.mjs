@@ -124,12 +124,15 @@ function runTrigger(fixture, fakeNodeBody, {
     {
       cwd: podcastDir,
       encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe', 'pipe'],
       env: {
         ...process.env,
+        JCV_POSTCLOSE_ALERT_FD: '3',
         PODCAST_TEST_DOW: dow,
         PODCAST_TEST_TODAY: today,
         PODCAST_TEST_NOW: now,
         PODCAST_DISABLE_DESKTOP_ALERT: '1',
+        PODCAST_DISABLE_TELEGRAM_ALERT: '1',
         ...env,
       },
     },
@@ -982,7 +985,7 @@ exit 0
   ])
 })
 
-test('P1 Friday negative：官方資料延遲使 postclose collect 非零時 fail-closed，不宣稱 READY', (t) => {
+test('P1 Friday negative：postclose collect 未具名非零時 fail-closed，不宣稱 READY', (t) => {
   const fixture = makeFixture(t, `#!/bin/bash
 if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
 printf '%s\n' "$*" >> "$(dirname "$0")/invocations"
@@ -994,7 +997,7 @@ esac
   assert.equal(fixture.child.status, 7, `${fixture.child.stdout}${fixture.child.stderr}`)
   assert.equal(fixture.witness.status, 'BLOCKED')
   assert.equal(fixture.witness.phase, 'editorial-intake-postclose-collect')
-  assert.match(fixture.witness.message, /官方盤後資料可能尚未齊全/u)
+  assert.match(fixture.witness.message, /COLLECT_FAILED_EXIT_7.*editorial-intake.postclose-delta.json/u)
   assert.equal(fixture.alerts.length, 1)
   const invocations = fs.readFileSync(path.join(fixture.podcastDir, 'invocations'), 'utf8')
   assert.match(invocations, /collect-editorial-intake\.mjs --episode auto --phase postclose/u)
@@ -1506,8 +1509,11 @@ test('週三補跑格：15:01 PENDING → 16:00 補跑 first-delivery 交付 →
   assert.equal(first.witness.phase, 'editorial-intake-postclose-collect')
   assert.equal(first.witness.exit_code, 1)
   assert.equal(first.alerts.length, 1)
-  assert.deepEqual(takeInvocations(), WED_RAW_FIRST_CALLS.slice(0, 2))
-  for (const relative of [...WED_CANONICALS, 'ep53/cowork/brief.research.json', '.tmp/post-close/cowork-handoff-latest.json']) {
+  const scorecard = WED_CANONICALS.at(-1)
+  assert.deepEqual(takeInvocations(), [WED_RAW_FIRST_CALLS[0], ...Array(3).fill(WED_RAW_FIRST_CALLS[1]),
+    ...WED_RAW_FIRST_CALLS.filter(call => call.includes('weekly-scorecard'))])
+  assert.equal(JSON.parse(first.read(scorecard)).run, '1501-tpex-missing')
+  for (const relative of [...WED_CANONICALS.slice(0, -1), 'ep53/cowork/brief.research.json', '.tmp/post-close/cowork-handoff-latest.json']) {
     assert.equal(fs.existsSync(at(relative)), false, `${relative} 不該在 15:01 失敗後存在`)
   }
   assert.match(first.logText(), /RAW_FIRST_MODE=first-delivery reason=no-witness/u)
@@ -1520,7 +1526,8 @@ test('週三補跑格：15:01 PENDING → 16:00 補跑 first-delivery 交付 →
   setMode('1600-retry')
   const second = runTrigger(fixture, SEQUENCE_FAKE_NODE, { ...WEDNESDAY_EP53, now: '2026-09-09T16:00:00+08:00' })
   assert.equal(second.child.status, 0, `${second.child.stdout}${second.child.stderr}`)
-  assert.deepEqual(takeInvocations(), ['tools/check-post-close-witness.mjs --check --episode ep53', ...WED_RAW_FIRST_CALLS])
+  assert.deepEqual(takeInvocations(), ['tools/check-post-close-witness.mjs --check --episode ep53',
+    ...WED_RAW_FIRST_CALLS.filter(call => !call.includes('collect-weekly-scorecard'))])
   assert.equal(fs.readFileSync(at('witness-at-classify-1600-retry.json'), 'utf8'), blockedWitnessBytes)
   assert.match(second.logText(), /RAW_FIRST_MODE=first-delivery reason=witness-checker-exit-1/u)
   assert.equal(second.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
@@ -1534,7 +1541,7 @@ test('週三補跑格：15:01 PENDING → 16:00 補跑 first-delivery 交付 →
   assert.equal(JSON.parse(receiptAfterSecond).status, 'RESEARCH_INPUT_READY')
   assert.equal(JSON.parse(receiptAfterSecond).run_id, second.witness.run_id)
   const canonicalBytes = Object.fromEntries(WED_CANONICALS.map((relative) => [relative, fs.readFileSync(at(relative), 'utf8')]))
-  for (const [relative, bytes] of Object.entries(canonicalBytes)) assert.equal(JSON.parse(bytes).run, '1600-retry', relative)
+  for (const [relative, bytes] of Object.entries(canonicalBytes)) assert.equal(JSON.parse(bytes).run, relative === scorecard ? '1501-tpex-missing' : '1600-retry', relative)
   assert.equal(fs.existsSync(at('ep53/market-pack.draft.json')), false)
   assert.equal(fs.existsSync(at('ep53/sector-board.draft.json')), false)
   // alerts 目錄是累積的：16:00 成功不新增，仍只有 15:01 那一份。
@@ -1583,7 +1590,8 @@ test('週三補跑格：15:01、16:00 連續 BLOCKED 時 17:30 仍走 first-deli
   assert.equal(third.child.status, 0, `${third.child.stdout}${third.child.stderr}`)
   assert.equal(third.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
   assert.equal(JSON.parse(fs.readFileSync(at('ep53/cowork/brief.research.json'), 'utf8')).run, '1730-retry')
-  for (const relative of WED_CANONICALS) assert.equal(JSON.parse(fs.readFileSync(at(relative), 'utf8')).run, '1730-retry', relative)
+  for (const relative of WED_CANONICALS) assert.equal(JSON.parse(fs.readFileSync(at(relative), 'utf8')).run,
+    relative === WED_CANONICALS.at(-1) ? 'historical-gap' : '1730-retry', relative)
   assert.equal(third.alerts.length, 2)
   assert.match(third.logText(), /RAW_FIRST_MODE=first-delivery reason=witness-checker-exit-1/u)
 })
@@ -1901,7 +1909,7 @@ test('bug7: official postclose data pending preserves failed command exit and re
  if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
  echo "$*" >> calls.log
  if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then
-   echo 'TPEx 當日官方盤後無資料'; exit 1
+   echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-28'; exit 1
  fi
  exit 0
  `,{today:'2026-08-28',dow:'5',now:'2026-08-28T15:40:00+08:00'})
@@ -1937,7 +1945,7 @@ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not
  `
  const schema=makeFixture(t,fake('TPEx exDailyQ 缺必要表格或欄位'),options)
  assert.equal(schema.witness.status,'BLOCKED')
- const pending=makeFixture(t,fake('TPEx 當日官方盤後無資料'),options)
+ const pending=makeFixture(t,fake('MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-28'),options)
  assert.equal(pending.witness.status,'PENDING_OFFICIAL_DATA')
  assert.doesNotMatch(pending.witness.message,/下個排程補跑/)
  assert.match(pending.witness.message,/末輪|截止/)
@@ -2573,6 +2581,7 @@ test('JP-72 三敗仍有週五路線，缺 delta 與 brief，不交接，同一�
   const f = run()
   assert.equal(f.child.status, 1, f.logText())
   assert.equal(f.lines('attempts').length, 3)
+  assert.ok(f.witness, f.child.stderr + f.logText())
   assert.equal(f.witness.status, 'PENDING_OFFICIAL_DATA')
   assert.ok(f.read('ep978/friday-release-route.json'))
   assert.doesNotMatch(f.lines('invocations').join('\n'), /run-slot|run-cowork-handoff/u)
@@ -2584,11 +2593,15 @@ test('JP-72 三敗仍有週五路線，缺 delta 與 brief，不交接，同一�
   const next = run('2026-12-04T17:30:00+08:00')
   assert.equal(next.lines('attempts').length, 6)
   assert.deepEqual(next.lines('sent'), [JSON.stringify(message)])
+  assert.equal(f.child.output[3], 'handled\n')
+  assert.equal(next.child.output[3], 'handled\n')
 })
 
 for (const [marker, attempts] of [
   ['POSTCLOSE_FAILURE DATA_CONFLICT', 1], ['POSTCLOSE_FAILURE SCHEMA', 1],
   ['POSTCLOSE_FAILURE TIMEOUT', 3], ['POSTCLOSE_FAILURE HTTP_5XX', 3],
+  ['SECTOR_BOARD_FAILURE QUOTES_NOT_PUBLISHED 2026-12-04', 3],
+  ['MARKET_PACK_FAILURE TWSE_NOT_PUBLISHED 2026-12-04', 3],
   ['MARKET_PACK_FAILURE MULTIPLE', 1], ['MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-03', 1],
   ['TPEx 尚未發布 HTTP 503 timeout', 1],
 ]) test(`JP-72 ${marker} 嘗試 ${attempts} 次`, t => {
@@ -2604,4 +2617,22 @@ test('JP-72 下一輪前沒有時間就不重試', t => {
   assert.equal(f.lines('attempts').length, 1)
   assert.match(f.logText(), /RETRY_BUDGET/u)
   assert.equal(f.lines('sent').length, 1)
+})
+
+test('JP-72 週三 intake 的事件來源失敗，行情、族群與對帳單各自驗收，不交 brief', t => {
+  const options = { ...WEDNESDAY_EP53, registryEntry: { ...WEDNESDAY_EP53.registryEntry, episode: 953, previous_published_episode: 'ep952' } }
+  const f = makeFixture(t, RETRY_FAKE_NODE(`
+    case "$1" in
+      *collect-editorial-intake.mjs) echo 'POSTCLOSE_SOURCE MOPS'; exit 1 ;;
+      *collect-market-pack.mjs) echo '{}' > ep953/market-pack.draft.json ;;
+      *collect-sector-board.mjs) echo '{}' > ep953/sector-board.draft.json ;;
+      *promote-draft.mjs) mv "ep953/$3.draft.json" "ep953/$3.json" ;;
+      *collect-weekly-scorecard.mjs) echo '{}' > ep953/weekly-scorecard-2026-09-09-data.json ;;
+    esac`), options)
+  assert.equal(f.child.status, 1, f.child.stderr + f.logText())
+  assert.equal(f.witness.phase, 'editorial-intake-postclose-collect')
+  for (const name of ['market-pack.json', 'sector-board.json', 'weekly-scorecard-2026-09-09-data.json']) assert.ok(f.read('ep953/' + name), name)
+  assert.match(f.witness.message, /ep953\/editorial-intake.postclose-delta.json/u)
+  assert.match(f.lines('invocations').join('\n'), /verify-weekly-scorecard.mjs/u)
+  assert.doesNotMatch(f.lines('invocations').join('\n'), /run-slot|run-cowork-handoff/u)
 })
