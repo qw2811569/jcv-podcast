@@ -14,7 +14,8 @@
 // lib/twse-holiday-calendar.test.mjs:16 註記 2026-11-25 12:14 CST，無獨立抓取 log／收據，取得時間不明。
 // 另見 podcast/app-tools/twse-fetch/README-v1.0.2.md:7 的 2026-12-14 逐欄核對紀錄。
 // 新增日期的 TPEx 年表原件、取得時間收據：查不到。不得當成兩份獨立證據。
-const CLOSED_AIR_DATES = Object.freeze({
+// JP-59 補登的歷史年表列，只用於行情查詢，不回溯更動舊圖卡與 scan 的交易日。
+const BACKFILLED_CLOSURES = Object.freeze({
   '2026-01-01': Object.freeze({ last_complete_session: '2025-12-31', reason: '中華民國開國紀念日' }),
   '2026-02-12': Object.freeze({ last_complete_session: '2026-02-11', reason: '市場無交易，僅辦理結算交割作業' }),
   '2026-02-13': Object.freeze({ last_complete_session: '2026-02-11', reason: '市場無交易，僅辦理結算交割作業' }),
@@ -28,6 +29,11 @@ const CLOSED_AIR_DATES = Object.freeze({
   '2026-04-06': Object.freeze({ last_complete_session: '2026-04-02', reason: '兒童節及民族掃墓節' }),
   '2026-05-01': Object.freeze({ last_complete_session: '2026-04-30', reason: '勞動節' }),
   '2026-06-19': Object.freeze({ last_complete_session: '2026-06-18', reason: '端午節' }),
+  '2026-10-26': Object.freeze({ last_complete_session: '2026-10-22', reason: '臺灣光復暨金門古寧頭大捷紀念日' }),
+})
+
+const CLOSED_AIR_DATES = Object.freeze({
+  ...BACKFILLED_CLOSURES,
   '2026-09-25': Object.freeze({ last_complete_session: '2026-09-24', reason: '中秋節' }),
   '2026-09-28': Object.freeze({ last_complete_session: '2026-09-24', reason: '教師節' }),
   '2026-10-09': Object.freeze({ last_complete_session: '2026-10-08', reason: '國慶日補假' }),
@@ -38,7 +44,6 @@ const CLOSED_AIR_DATES = Object.freeze({
     reviewed_by: 'Claude',
     review_receipt: '/home/chenkuichen/app/test/.tmp/session-coordination.md:3893',
   }),
-  '2026-10-26': Object.freeze({ last_complete_session: '2026-10-22', reason: '臺灣光復暨金門古寧頭大捷紀念日' }),
   '2026-12-25': Object.freeze({ last_complete_session: '2026-12-24', reason: '行憲紀念日' }),
   '2027-01-01': Object.freeze({ last_complete_session: '2026-12-31', reason: '中華民國開國紀念日' }),
   '2027-02-02': Object.freeze({ last_complete_session: '2027-02-01', reason: '市場無交易，僅辦理結算交割作業' }),
@@ -63,6 +68,10 @@ const CLOSED_AIR_DATES = Object.freeze({
 
 export function confirmedDualMarketClosure(airDate) {
   return CLOSED_AIR_DATES[airDate] ?? null
+}
+
+export function cardWindowClosure(day) {
+  return Object.hasOwn(BACKFILLED_CLOSURES, day) ? null : confirmedDualMarketClosure(day)
 }
 
 export const CLOSED_AIR_DATE_RECHECK = '2026-09-25 上市與上櫃中秋節休市；行情截至 2026-09-24，不存在 2026-09-25 收盤或當日法人資料。'

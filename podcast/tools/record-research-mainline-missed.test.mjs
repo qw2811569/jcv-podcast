@@ -9,6 +9,7 @@ import { declareFridayReleaseRoute, readFridayReleaseRoute } from './lib/friday-
 import { inspectResearchMainlinePreflight } from './lib/research-mainline-preflight.mjs'
 import { reconcileResearchMainlineDeadline } from './lib/research-mainline-deadline.mjs'
 import { prepareResearchMainlineCalendar } from './prepare-research-mainline-calendar.mjs'
+import { main as checkStrategy } from './check-research-mainline-strategy.mjs'
 import { runWeekly } from './run-research-mainline-weekly.mjs'
 import { settleResearchMainline } from './settle-research-mainline.mjs'
 import { inspectResearchMainlineJob, jobPaths, runResearchMainlineJob } from './lib/research-mainline-job.mjs'
@@ -399,15 +400,31 @@ for (const routeFirst of [true, false]) {
     fs.mkdirSync(f.file('ep86'))
     assert.equal(runWeekly({ podcastDir: f.podcastDir, now }).reason, 'MISSING_DEFINITION_LOCK')
     f.put('ep86/definition-lock.json', { episode: 'EP86', scoring_population: { source_episode: 'EP84' } })
-    const result = runWeekly({ podcastDir: f.podcastDir, now, run(podcastDir, script, revealEpisode) {
-      if (script === 'settle-research-mainline.mjs') settleResearchMainline({ podcastDir, revealEpisode, now, write: true })
+    // 即使圖卡原件損壞，主線仍須驗到結算，且不能改寫圖卡。
+    const card = 'ep84/published-calls.json'
+    if (routeFirst) fs.writeFileSync(f.file(card), '{')
+    const steps = []
+    let output = ''
+    const stream = { write: line => { output += line } }
+    const check = args => checkStrategy(args, { podcastDir: f.podcastDir, stdout: stream, stderr: stream })
+    const result = runWeekly({ podcastDir: f.podcastDir, now, run(podcastDir, script, ...args) {
+      steps.push(script)
+      if (script === 'settle-research-mainline.mjs') settleResearchMainline({ podcastDir, revealEpisode: args[0], now, write: true })
+      if (script === 'check-research-mainline-strategy.mjs' && check(args)) throw Error(output)
     } })
-    assert.equal(result.status, 'COMMAND_COMPLETED')
+    assert.equal(result.status, 'COMMAND_COMPLETED', output)
+    assert.match(output, /source=ep84 settlement=CLOSED_CASH/)
+    assert.ok(steps.includes('run-research-mainline-job.mjs'))
+    assert.equal(check(['--reveal', 'ep86']), 1, '錄音入口仍驗圖卡')
     const settlement = f.read('ep84/research-mainline-shadow-settlement.json')
     assert.equal(settlement.status, 'CLOSED_CASH')
     assert.equal(settlement.window.exit_date, '2026-12-31')
     assert.equal(inspectResearchMainlinePreflight(f).status, 'ISSUED_VERIFIED')
-    assert.deepEqual(fs.readdirSync(f.file('ep84')).filter(name => !name.startsWith('research-mainline-')), ['friday-release-route.json'])
+    if (routeFirst) assert.equal(fs.readFileSync(f.file(card), 'utf8'), '{')
+    assert.deepEqual(fs.readdirSync(f.file('ep84')).filter(name => !name.startsWith('research-mainline-')).sort(),
+      routeFirst ? ['friday-release-route.json', 'published-calls.json'] : ['friday-release-route.json'])
+    fs.appendFileSync(f.file('ep84/research-mainline-shadow-settlement.json'), ' ')
+    assert.equal(check(['--weekly-reveal', 'ep86']), 1, '主線結算 SHA 漂移必須拒絕')
     assert.deepEqual(fs.readdirSync(f.file('ep86')), ['definition-lock.json'])
   })
 }

@@ -20,6 +20,7 @@ import {
   enforceResearchMainlineFourWeekReview,
   normalizeResearchMainlineEpisode,
   researchMainlineSha256Bytes,
+  researchMainlineWeekFriday,
   validateResearchMainlineIndex,
   validateResearchMainlineCandidateUniverse,
   validateResearchMainlineIssuance,
@@ -36,12 +37,14 @@ import {
 } from './lib/research-mainline-lineage.mjs'
 import { checkResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
 import { spawnSync } from 'node:child_process'
-import { verifyCashBackfill } from './settle-research-mainline.mjs'
+import { hasIndependentMainline } from './lib/friday-release-route.mjs'
+import { loadFrozenIssuance, verifyCashBackfill } from './settle-research-mainline.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 const USAGE = `Usage:
   node podcast/tools/check-research-mainline-strategy.mjs <episode>
   node podcast/tools/check-research-mainline-strategy.mjs --reveal <reveal-episode>
+  node podcast/tools/check-research-mainline-strategy.mjs --weekly-reveal <reveal-episode>
   node podcast/tools/check-research-mainline-strategy.mjs --all
 
 Read-only fixed-root gate for the independent research-mainline-shadow-v1
@@ -402,7 +405,7 @@ export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIn
 
 // Recording reviews the source issuance. Requiring the current episode's next
 // issuance here would invert recording/release dependencies. Release --all stays strict.
-export function checkResearchMainlineRevealState(podcastDir, revealInput) {
+export function checkResearchMainlineRevealState(podcastDir, revealInput, { weekly = false } = {}) {
   const reveal = normalizeResearchMainlineEpisode(revealInput)
   if (Number(reveal.slice(2)) < 52) {
     const legacy = checkResearchMainlineStrategyState(podcastDir, reveal)
@@ -424,6 +427,18 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput) {
     const result = checkedRevealSettlement(podcastDir, reveal, source, lock.evaluation_window, checked, index)
     if (result.settlement_status !== 'CLOSED_CASH') fail('backfill requires CLOSED_CASH')
     return result
+  }
+  // JP-59：weekly 核實主線自己的結算。錄音的 --reveal 仍須核實圖卡原件。
+  if (weekly && hasIndependentMainline(registry.episodes[source])) {
+    const checked = checkResearchMainlineStrategyState(podcastDir, source)
+    const index = readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value
+    const entry = index.entries.find(row => row.episode === source)
+    if (!entry?.issuance_ref) fail('weekly 缺已發行主線')
+    const { issuance: { execution } } = loadFrozenIssuance(podcastDir, entry)
+    const friday = researchMainlineWeekFriday(execution.entry_date)
+    if (friday !== current.air_date) fail('weekly 主線結算週別不符')
+    const window = { start: execution.entry_date, end: execution.exit_date ?? friday }
+    return checkedRevealSettlement(podcastDir, reveal, source, window, checked, index)
   }
   const sources = {}
   for (const [field, basename] of [['source_contract_snapshot', 'forecast-contracts.json'], ['source_published_snapshot', 'published-calls.json']]) {
@@ -522,9 +537,9 @@ export function main(argv = process.argv.slice(2), {
       throw error
     }
   }
-  if (argv.length === 2 && argv[0] === '--reveal') {
+  if (argv.length === 2 && ['--reveal', '--weekly-reveal'].includes(argv[0])) {
     try {
-      const result = checkResearchMainlineRevealState(podcastDir, argv[1])
+      const result = checkResearchMainlineRevealState(podcastDir, argv[1], { weekly: argv[0] === '--weekly-reveal' })
       stdout.write(`PASS research-mainline reveal=${result.reveal_episode} source=${result.episode} settlement=${result.settlement_status} entries=${result.entries} reviews=${result.reviews}\n`)
       return 0
     } catch (error) {

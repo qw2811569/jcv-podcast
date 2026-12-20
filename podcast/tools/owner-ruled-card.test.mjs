@@ -82,6 +82,19 @@ test('本人裁示模式從原卡、名單與官方清單凍結，免舊出卡�
   assert.match(verified.stdout, /PASS.*owner-ruled-card/u)
 })
 
+test('JP-59 EP66 封存窗仍從 10/26 起算，改成補登後的 10/27 會被拒絕', t => {
+  const f = fixture(t)
+  const result = f.run('freeze')
+  assert.equal(result.status, 0, result.stderr)
+  const snapshot = read(f.snapshot)
+  assert.equal(snapshot.window.start, '2026-10-26')
+  snapshot.window.start = '2026-10-27'
+  fs.writeFileSync(f.snapshot, JSON.stringify(snapshot))
+  const checked = f.run('verify', ['--source', 'owner-ruled-card'])
+  assert.notEqual(checked.status, 0)
+  assert.match(checked.stderr, /window/)
+})
+
 test('verify 拒絕 snapshot 把 card_source 換成未封存的同名檔', t => {
   const f = fixture(t)
   assert.equal(f.run('freeze').status, 0)
@@ -418,6 +431,30 @@ function prospective(f) {
   args.push('--scan-roster', path.join(f.root, 'scan-roster.json'))
   return args
 }
+
+test('JP-59 同集 R075 與主線發行各自驗證，舊週仍檢查 hybrid', t => {
+  for (const [episode, air_date] of [['ep68', '2026-10-30'], ['ep84', '2026-12-25']]) {
+    const f = fixture(t, episode)
+    const args = prospective(f)
+    const roster = read(path.join(f.root, 'scan-roster.json'))
+    f.json('scan-roster.json', { ...roster, episode: episode.toUpperCase() })
+    f.json('episode-registry.json', { episodes: { [episode]: { episode: Number(episode.slice(2)), slot_type: 'fri', air_date } } })
+    f.json(episode + '/research-mainline-shadow-issuance.json', { simulation: true })
+    const frozen = f.run('freeze', args)
+    assert.equal(frozen.status, 0, frozen.stderr)
+    const check = () => spawnSync(process.execPath, [path.join(f.root, 'tools/check-forecast-contracts.mjs'), episode], { encoding: 'utf8' })
+    const result = check()
+    if (episode === 'ep68') {
+      assert.notEqual(result.status, 0)
+      assert.match(result.stderr, /hybrid_selection_authority/)
+    } else {
+      assert.equal(result.status, 0, result.stderr)
+      assert.deepEqual(read(path.join(f.root, episode, 'forecast-contracts.json')).window, { start: '2026-12-28', end: '2026-12-31' })
+      fs.writeFileSync(f.snapshot, JSON.stringify({ ...read(f.snapshot), source: 'legacy' }))
+      assert.match(check().stderr, /hybrid_selection_authority/)
+    }
+  }
+})
 
 test('EP68 開盤前依 scan-roster 與既有 profile 凍結 typed contracts，checker exact 通過', t => {
   const f = fixture(t, 'ep68')

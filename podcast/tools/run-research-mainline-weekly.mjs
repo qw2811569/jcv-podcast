@@ -9,6 +9,7 @@ import {
   researchMainlineWeekFriday,
   validateResearchMainlineIndex,
 } from './lib/research-mainline-strategy.mjs'
+import { hasIndependentMainline } from './lib/friday-release-route.mjs'
 import { loadFrozenIssuance } from './settle-research-mainline.mjs'
 
 function readJson(root, relative) {
@@ -18,7 +19,7 @@ function readJson(root, relative) {
 }
 
 // A holiday can move the exit earlier. The reveal is still that week's Friday.
-function revealFor(root, friday) {
+function revealFor(root, friday, source) {
   const { episodes } = readJson(root, 'episode-registry.json')
   const matches = Object.entries(episodes).filter(([, row]) =>
     row.slot_type === 'fri' && row.air_date === friday && row.status !== 'cancelled')
@@ -26,7 +27,7 @@ function revealFor(root, friday) {
   const [key, row] = matches[0]
   const reveal = normalizeResearchMainlineEpisode(key)
   if (key !== reveal || row.episode !== Number(reveal.slice(2))) throw Error('REVEAL_MISMATCH')
-  return reveal
+  return { reveal, independent: hasIndependentMainline(episodes[source]) }
 }
 
 function verifyLock(root, reveal, source) {
@@ -68,11 +69,11 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
       const exit = issuance.execution.exit_date ?? friday
       if (now.getTime() < Date.parse(`${exit}T14:00:00+08:00`)) continue
       step = 'reveal'
-      const reveal = revealFor(root, friday)
+      const { reveal, independent } = revealFor(root, friday, source)
       step = 'definition-lock'
       verifyLock(root, reveal, source)
       invoke('settle-research-mainline.mjs', reveal, '--write')
-      invoke('check-research-mainline-strategy.mjs', '--reveal', reveal)
+      invoke('check-research-mainline-strategy.mjs', independent ? '--weekly-reveal' : '--reveal', reveal)
     }
     source = undefined
     invoke('prepare-research-mainline-calendar.mjs', '--write')
