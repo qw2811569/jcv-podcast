@@ -827,7 +827,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "d163a1731bc2aea38a11d83fb240b9dcd4679f7f75a3149b9328f12fbdde7599"
+      "sha256": "684835ee6f7c6c4535d56057ed45afd2d4e5fa9ae648fdd2578a1a4f4081734f"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",

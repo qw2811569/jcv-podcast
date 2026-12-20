@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { mainlineReceipt, MAINLINE_GAP, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT } from './lib/friday-release-route.mjs'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
-import { planCardMaterials, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -239,7 +239,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   let cardPlan = { gaps: [], resource_warnings: [] }, cardPlanFailed = false
   const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
-  try { cardPlan = planCardMaterials({ snapshot, episode, slot: packet.slot, formalRoot }) }
+  try { cardPlan = planCardDelivery({ snapshot, episode, slot: packet.slot, formalRoot }) }
   catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
   if (cardPlanFailed && packet.slot === 'fri' && !mainline) cardPlan.gaps.push(MAINLINE_GAP)
   if (feedNumber === 2) {
@@ -341,15 +341,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
     }
   }
-  const visibleGaps = allGaps.map(gap => packet.slot === 'fri' && !mainline
-    ? gap.replaceAll(MAINLINE_SETTLEMENT, '終局紀錄') : gap)
   const note = `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料
 
 播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}；slot=${packet.slot}。${dryrun ? 'DRYRUN ONLY。' : ''}
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${visibleGaps.length ? [...new Set(visibleGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${mainlineNote ? '\n' + mainlineNote : ''}
+${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${mainlineNote ? '\n' + mainlineNote : ''}
 
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}

@@ -89,6 +89,11 @@ test('packet binds exact card inventory and preserves research readiness when ma
     assert.equal(cards.slot, 'fri')
     assert.equal(cards.complete, false)
     assert.ok(manifest.card_materials_gaps.length)
+    const first = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').split('## 本集固定單元')[0]
+    assert.deepEqual(cards.gaps, manifest.card_materials_gaps)
+    assert.ok(cards.gaps.includes('研究主線名單未發行'))
+    for (const gap of cards.gaps) assert.ok(first.includes(gap), gap)
+    assert.doesNotMatch(first, /research-mainline-shadow-settlement\.json/u)
     assert.ok(manifest.gaps.some(gap => gap.startsWith('card-materials: ')))
     for (const row of cards.files) assert.equal(sha(fs.readFileSync(row.local_path)), row.sha256)
     assert.match(fs.readFileSync(manifest.files.at(-2).local_path, 'utf8'), /card-materials\/ep68/)

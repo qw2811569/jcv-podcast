@@ -401,10 +401,21 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
     gaps, resource_warnings: resourceWarnings, reference_notes: referenceNotes, writes: 0 }
 }
 
+// Keep the exact legacy source path in planner diagnostics. The delivered
+// inventory and its first-screen gap list must use the same reader-facing text.
+export function planCardDelivery(options) {
+  const plan = planCardMaterials(options)
+  if (plan.slot === 'fri') {
+    plan.gaps = plan.gaps.map(gap => gap.startsWith(MAINLINE_GAP)
+      ? MAINLINE_GAP : gap.replaceAll(MAINLINE_SETTLEMENT, '終局紀錄'))
+  }
+  return plan
+}
+
 export function buildCardMaterials({ snapshot, episode, slot, out, formalRoot = MAC_FORMAL_ROOT }) {
   if (typeof out !== 'string' || !out) throw Error('CARD_OUTPUT_REQUIRED')
   assertOutsideFormalRuntime(out)
-  const plan = planCardMaterials({ snapshot, episode, slot, formalRoot })
+  const plan = planCardDelivery({ snapshot, episode, slot, formalRoot })
   if (typeof out !== 'string' || !out) throw Error('CARD_OUTPUT_REQUIRED')
   if (fs.existsSync(out)) throw Error('CARD_OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true, mode: 0o700 })
