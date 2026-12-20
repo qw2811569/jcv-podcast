@@ -14,6 +14,7 @@ import {
 import { pathToFileURL } from 'node:url'
 
 import {
+  assertNoIssuanceTerminalTiming,
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   RESEARCH_MAINLINE_ISSUANCE_BASENAME,
   ResearchMainlineStrategyError,
@@ -138,26 +139,7 @@ function episodeRegistrySlot(podcastDir, episode) {
   return state.slot_type
 }
 
-export function assertNoIssuanceTerminalTiming({ episode, airDate, selectionDate, settlement }) {
-  if (!settlement || settlement.issuance_ref !== null) return
-  const sourceDate = Number(episode.slice(2)) >= 58 ? selectionDate : airDate
-  const cutoff = Date.parse(`${sourceDate}T23:59:59.999+08:00`)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(sourceDate ?? '') || !Number.isFinite(cutoff)) {
-    fail(`${episode} 缺合法 index selection_date，不能驗證研究主線漏發截止`)
-  }
-  if (Number(episode.slice(2)) >= 58
-    && (airDate !== sourceDate || new Date(`${sourceDate}T00:00:00Z`).getUTCDay() !== 5)) {
-    fail(`${episode} registry air_date 與 index selection_date／星期五不一致；不能移動漏發截止`)
-  }
-  if (settlement.status === 'MISSED_ISSUANCE') {
-    const settledAt = Date.parse(settlement.settled_at)
-    if (Date.now() <= cutoff || !Number.isFinite(settledAt) || settledAt <= cutoff || settledAt > Date.now()) {
-      fail(`${episode} MISSED_ISSUANCE 必須在當集 23:59:59.999 台北截止後真實登記；不能倒填或提前解鎖卡片`)
-    }
-  } else if (Number(episode.slice(2)) >= 58 && ['VOID_CALENDAR', 'VOID_SOURCE'].includes(settlement.status)) {
-    fail(`${episode} 無 issuance 的 ${settlement.status} 尚無具來源證據的 writer，不得作為發行替代`)
-  }
-}
+export { assertNoIssuanceTerminalTiming }
 
 export function checkAllResearchMainlineStrategyState(podcastDir) {
   const registry = loadEpisodeRegistry(podcastDir)
@@ -439,7 +421,7 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput, { week
       try { binding = verifyMainlineLock(podcastDir, reveal, index) }
       catch (error) { fail(error.message) }
       const checked = checkResearchMainlineStrategyState(podcastDir, source)
-      return checkedRevealSettlement(podcastDir, reveal, source, binding.lock.evaluation_window, checked, index, true)
+      return checkedRevealSettlement(podcastDir, reveal, source, binding.lock?.evaluation_window, checked, index, true)
     }
   }
   const lock = readJson(containedFile(podcastDir, `${reveal}/definition-lock.json`, 'reveal lock'), 'reveal lock').value

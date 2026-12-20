@@ -21,6 +21,7 @@ import {
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import {
+  assertNoIssuanceTerminalTiming,
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   RESEARCH_MAINLINE_ISSUANCE_BASENAME,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
@@ -439,14 +440,43 @@ export function independentSourceForReveal(episodes, reveal) {
   return source
 }
 
+function indexedSettlement(root, entry) {
+  const { episode } = entry
+  const canonicalSettlementPath = `${episode}/${RESEARCH_MAINLINE_SETTLEMENT_BASENAME}`
+  if (entry.settlement_ref.path !== canonicalSettlementPath) {
+    fail(`${episode} settlement_ref.path 必須是 canonical ${canonicalSettlementPath}`)
+  }
+  const existing = readJson(
+    root,
+    resolve(root, canonicalSettlementPath),
+    `${episode} indexed settlement`,
+  )
+  if (existing.sha256 !== entry.settlement_ref.sha256) {
+    fail(`${episode} indexed settlement current bytes 與 index SHA 不一致`)
+  }
+  return existing
+}
+
 function deriveMainlineLock(root, reveal, index) {
   const { episodes } = JSON.parse(regularBytes(root, 'episode-registry.json'))
   const source = independentSourceForReveal(episodes, reveal)
   const entry = index.entries.find(row => row.episode === source)
-  if (!source || !entry?.issuance_ref || entry.selection_date !== episodes[source].air_date) {
+  if (!source || !entry || entry.selection_date !== episodes[source].air_date) {
     fail(reveal + ' 缺對應 registry 的主線 frozen issuance')
   }
   if (realpathSync(resolve(root, source)) !== resolve(root, source)) fail('mainline source symlink')
+  // 已核實的漏發週沒有交易窗。沿用策略檢查的截止時間與 VOID 限制。
+  if (entry.issuance_ref === null) {
+    const { value } = indexedSettlement(root, entry)
+    if (value.issuance_ref !== null || value.episode !== source || value.sequence !== entry.sequence
+      || value.cohort_kind !== entry.cohort_kind || existsSync(resolve(root, source, RESEARCH_MAINLINE_ISSUANCE_BASENAME))) {
+      fail(source + ' 無發行結算與 index 不一致')
+    }
+    validateResearchMainlineSettlement(value)
+    assertNoIssuanceTerminalTiming({ episode: source, airDate: episodes[source].air_date,
+      selectionDate: entry.selection_date, settlement: value })
+    return { lock: null, entry }
+  }
   const { issuance, calendar } = loadFrozenIssuance(root, entry)
   const { entry_date: start, exit_date: end } = issuance.execution
   if (issuance.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3
@@ -481,6 +511,7 @@ function deriveMainlineLock(root, reveal, index) {
 
 export function verifyMainlineLock(root, reveal, index) {
   const derived = deriveMainlineLock(root, reveal, index)
+  if (derived.lock === null) return derived
   const file = reveal + '/research-mainline/definition-lock.json'
   if (!existsSync(resolve(root, file))) fail(file + ' 缺主線鎖')
   const raw = regularBytes(root, file)
@@ -496,6 +527,7 @@ export async function prepareMainlineEvidence({ podcastDir, revealEpisode, now =
   const indexFile = resolve(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const index = validateResearchMainlineIndex(JSON.parse(regularBytes(root, CANONICAL_RESEARCH_MAINLINE_INDEX)))
   const { lock, entry } = deriveMainlineLock(root, reveal, index)
+  if (lock === null) return 'ALREADY_SETTLED'
   requireClosedWindow(asDate(now, 'now'), lock.evaluation_window.end)
   const parent = resolve(root, reveal)
   const target = resolve(parent, 'research-mainline')
@@ -585,18 +617,7 @@ export function settleResearchMainline({
     fail('mainline registry 缺獨立結算週，禁止使用圖卡鎖')
   }
   if (entry.settlement_ref !== null) {
-    const canonicalSettlementPath = `${episode}/${RESEARCH_MAINLINE_SETTLEMENT_BASENAME}`
-    if (entry.settlement_ref.path !== canonicalSettlementPath) {
-      fail(`${episode} settlement_ref.path 必須是 canonical ${canonicalSettlementPath}`)
-    }
-    const existing = readJson(
-      root,
-      resolve(root, canonicalSettlementPath),
-      `${episode} indexed settlement`,
-    )
-    if (existing.sha256 !== entry.settlement_ref.sha256) {
-      fail(`${episode} indexed settlement current bytes 與 index SHA 不一致`)
-    }
+    const existing = indexedSettlement(root, entry)
     if (entry.issuance_ref) {
       const issuanceLoaded = readJson(root, resolve(root, entry.issuance_ref.path), `${episode} indexed issuance`)
       if (issuanceLoaded.sha256 !== entry.issuance_ref.sha256) fail(`${episode} indexed issuance SHA 不一致`)

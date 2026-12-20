@@ -607,3 +607,39 @@ test('JP-60 主線發行與開獎都須唯一週五', () => {
     }
   }
 })
+
+test('JP-60 錄音遇已登記漏發週不建鎖，未登記或結算遭改仍擋', async t => {
+  const f = await appWeek(t)
+  declareFridayReleaseRoute(f)
+  const options = { podcastDir: f.podcastDir, revealEpisode: 'ep86', now: new Date('2027-01-01T08:00Z'), write: true }
+  await assert.rejects(prepareMainlineEvidence(options), /frozen issuance/)
+  assert.throws(() => settleResearchMainline(options), /frozen issuance/)
+  f.now = new Date('2026-12-25T16:01Z')
+  Date.now.mock.mockImplementation(() => f.now.getTime())
+  assert.equal((await reconcileResearchMainlineDeadline(f)).settlement_status, 'MISSED_ISSUANCE')
+  const before = f.read(indexRel)
+  const ref = before.entries.at(-1).settlement_ref
+  const original = fs.readFileSync(f.file(ref.path))
+  assert.equal(await prepareMainlineEvidence(options), 'ALREADY_SETTLED')
+  assert.equal(settleResearchMainline(options).skip_reason, 'ALREADY_SETTLED')
+  assert.equal(checkStrategy(['ep84'], options), 0)
+  assert.equal(checkStrategy(['--weekly-reveal', 'ep86'], options), 0)
+  assert.equal(fs.existsSync(f.file('ep86/research-mainline')), false)
+  assert.deepEqual(f.read(indexRel), before)
+  assert.deepEqual(fs.readFileSync(f.file(ref.path)), original)
+  fs.appendFileSync(f.file(ref.path), ' ')
+  await assert.rejects(prepareMainlineEvidence(options), /SHA/)
+  assert.throws(() => settleResearchMainline(options), /SHA/)
+  for (const change of [{ status: 'VOID_SOURCE' }, { settled_at: '2026-12-25T12:00:00+08:00' }]) {
+    f.put(ref.path, { ...JSON.parse(original), ...change })
+    ref.sha256 = digest(fs.readFileSync(f.file(ref.path)))
+    f.put(indexRel, before)
+    await assert.rejects(prepareMainlineEvidence(options), /不得作為發行替代|截止後/)
+    assert.throws(() => settleResearchMainline(options), /不得作為發行替代|截止後/)
+  }
+  f.put(ref.path, { ...JSON.parse(original), episode: 'ep82' })
+  ref.sha256 = digest(fs.readFileSync(f.file(ref.path)))
+  f.put(indexRel, before)
+  await assert.rejects(prepareMainlineEvidence(options), /不一致/)
+  assert.throws(() => settleResearchMainline(options), /不一致/)
+})
