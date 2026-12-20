@@ -140,6 +140,38 @@ class ScheduledRetry(unittest.TestCase):
         self.assertEqual((result['status'], result['stage'], self.sleep.call_count), ('STOPPED', 'upload', 2))
         self.assertLess(self.sleep.call_args_list[0].args[0], self.sleep.call_args_list[1].args[0])
 
+    def test_large_plan_requires_time_before_first_or_repeated_writer(self):
+        for phase in ('prepare', 'upload'):
+            with self.subTest(phase=phase):
+                root = self.root/phase
+                root.mkdir()
+                path = root/'manifest.json'
+                path.write_text(json.dumps({'files': [{'file_name': f'note-{n}.md'} for n in range(144)]}))
+                ready = dict(self.ready, manifest=str(path), manifest_sha256=m.sha256(path.read_bytes()))
+                calls = []
+                def prepare(*a, **kw):
+                    if phase == 'prepare' and not self.sleep.called:
+                        raise TimeoutError()
+                    return ready
+                def upload(packet):
+                    calls.append(packet)
+                    return self.timeout
+                self.sleep.reset_mock()
+                now = self.fri.replace(minute=56, second=40)  # 200 s until the first cutoff
+                with patch.object(m.time, 'monotonic', return_value=0):
+                    result = m.execute_slot(now, root, prepare, upload, source_route=m.formal_reader.MAC_LOCAL)
+                self.assertEqual(len(calls), 0 if phase == 'prepare' else 1)
+                self.assertEqual(result['status'], 'STOPPED')
+                self.assertEqual(m.first_feed(root, '2026-12-18'), ('ep99', None))
+                notice = m.failure_notice_plan('2026-12-18-fri-1', result)
+                self.assertFalse(notice['feed_readback_required'])
+                if phase == 'prepare':
+                    self.assertEqual(notice['reason'], 'FEED_RETRY_DEADLINE')
+                else:
+                    self.assertTrue(m.api_not_written(result['upload']))
+                history = json.loads((root/'inbox/feed-status.json').read_bytes())
+                self.assertFalse(history['attempts'][-1]['unknown_write'])
+
     def test_deadline_and_oversleep(self):
         for index, now in enumerate((self.wed.replace(hour=16, minute=29, second=59),
                                      self.fri.replace(minute=59, second=59),

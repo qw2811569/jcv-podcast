@@ -291,7 +291,13 @@ def first_feed(state_root, date, *, mainline_only=False):
     if first.get('status') == 'STOPPED' and first.get('stage') in {'prepare', 'method_preflight'} and 'upload' not in first:
         preparation = first.get('preparation') or {}
         if first.get('source_route') == formal_reader.MAC_LOCAL:
-            if (preparation.get('pointer') or {}).get('late_first_allowed') is not True:
+            window_closed = (first.get('reason') == 'FEED_RETRY_DEADLINE'
+                             and first.get('stage') == 'method_preflight'
+                             and first.get('retry_exhausted') is True
+                             and first.get('external_mutations') == 0
+                             and preparation.get('status') in {'READY', 'READY_PARTIAL'}
+                             and re.fullmatch(r'ep[1-9][0-9]*', str(preparation.get('episode'))))
+            if not window_closed and (preparation.get('pointer') or {}).get('late_first_allowed') is not True:
                 raise ValueError('FIRST_FEED_PREPARE_REQUIRES_READBACK')
             return preparation.get('episode'), None
         return None, None
@@ -386,6 +392,11 @@ class SlotRetry:
             return False
         self.attempt += 1
         return True
+
+    def reserve_files(self, count):
+        # Serial session, PUT, metadata, raw readback and listing. Five seconds
+        # per row is an admission estimate, never an extension of the deadline.
+        self.reserve = max(self.reserve, 5 * count)
 
     def check_writer(self):
         if self.attempt > 1 and time.monotonic() + self.reserve >= self.deadline:
@@ -1377,6 +1388,10 @@ def api_upload(ready, reader=None):
         final_path, final_sha = finalize_manifest(ready)
     final = pinned_json(final_path, final_sha, 'FINAL_MANIFEST')
     plan_manifest = api_upload_manifest(ready, final, attempt)
+    if retry:
+        # The final operation list includes card material and selected methods.
+        retry.reserve_files(len(plan_manifest['files']))
+        retry.check_writer()
     plan_path, receipt, log = attempt / 'upload-manifest.json', attempt / 'upload-receipt.json', attempt / 'uploader.log'
     plan_sha = write_new(plan_path, (json.dumps(plan_manifest, ensure_ascii=False, indent=2) + '\n').encode())
     base = {'transport': API_TRANSPORT, 'episode': ready['episode'], 'source_manifest_sha256': ready['manifest_sha256'],
@@ -1839,10 +1854,11 @@ def run_preparation(identity, prepare, upload, save, history=None):
                     raise
 
         # Preserve one status snapshot and one frozen packet across proven no-write attempts.
-        if retry:
-            retry.check_writer()
+        if retry and 'manifest' in ready:
+            manifest = pinned_json(ready['manifest'], ready['manifest_sha256'], 'MANIFEST')
+            retry.reserve_files(len(manifest['files']) + (0 if mainline else 1))  # feed status
         stage = 'upload'
-        def deliver():
+        def start_upload():
             nonlocal ready
             if history and 'manifest' in ready and not identity.get('replay') and not mainline \
                     and not (retry and retry.previous_upload):
@@ -1852,10 +1868,23 @@ def run_preparation(identity, prepare, upload, save, history=None):
             save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
             return upload(ready)
 
+        local_stop = {'status': 'STOPPED', 'reason': 'FEED_RETRY_DEADLINE', 'external_mutations': 0}
+        def deliver():
+            try:
+                return start_upload()
+            except RetryWindowClosed:
+                # The last check, just before spawning the child, can still
+                # refuse the local plan. Record a known non-write in history.
+                return local_stop
+
         while True:
+            if retry:
+                retry.check_writer()
             began = time.monotonic()
             delivered = (history.run(stage, deliver, missing=ready.get('gaps', []), unknown_write=True)
                          if history else deliver())
+            if retry and delivered is local_stop:
+                raise RetryWindowClosed('FEED_RETRY_DEADLINE')
             if not retry or not temporary_no_upload(delivered):
                 break
             # A crash while sleeping must leave the proved non-write available
@@ -1876,7 +1905,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
         if retry.previous_upload:
             return stopped(retry.previous_upload['reason'], retry.previous_upload, exhausted=True)
         stage = 'prepare' if mainline else 'method_preflight'
-        return stopped('FEED_RETRY_DEADLINE', exhausted=True)
+        return stopped('FEED_RETRY_DEADLINE', exhausted=True, external_mutations=0)
     except Exception as error:
         detail = getattr(error, 'google_reason', None)
         return stopped(feed_status.redact(f'{type(error).__name__}: {error}'),
@@ -1935,6 +1964,8 @@ def failure_notice_plan(key, state):
         witness = preparation.get('pointer') or {}
         detail = witness.get('failure_reason') if witness.get('episode') == episode else None
         reason = ('METHOD_PREFLIGHT_STOPPED' if stage == 'method_preflight' else 'PREPARATION_STOPPED')
+        if state.get('reason') == 'FEED_RETRY_DEADLINE' and state.get('retry_exhausted') is True:
+            reason = 'FEED_RETRY_DEADLINE'
         if stage == 'method_preflight':
             code = (state.get('reason') or '').partition(': ')[2]
             if re.fullmatch(r'(?:METHOD_[A-Z_]+|MANIFEST_CHANGED_BEFORE_METHOD_CHECK|SECOND_FEED_[A-Z_]+|BOUNDED_RPC_METADATA_DEADLINE|RPC_ERROR_CODE_[45]\d{2})', code):
