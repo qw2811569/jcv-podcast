@@ -6,7 +6,7 @@ import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { APP_ROUTE, validateRoute, mainlineReceipt, MAINLINE_GAP, MAINLINE_SETTLEMENT } from '../friday-release-route.mjs'
+import { APP_ROUTE, validateRoute, mainlineReceipt, MAINLINE_GAP, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT } from '../friday-release-route.mjs'
 import { resolvePriorFriday } from '../previous-friday.mjs'
 
 export const FONT_FAMILIES = [
@@ -296,6 +296,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
   const mainline = slot === 'fri' ? mainlineReceipt(episode, current?.air_date, name => originals.get(name)?.raw) : null
   if (slot === 'fri') {
     if (mainline) take(mainline.path, 'current')
+    else if (owner(episode) || app(episode)) gap(MAINLINE_GAP)
     else gap(`${MAINLINE_GAP}（亦無終局原件 ${episode}/${MAINLINE_SETTLEMENT}）`)
     if (previous) for (const name of ['published-calls.json', 'event-forward-register.json',
       ...(owner(previous)?.verdict_source === 'recorded' ? [] : ['frozen-calls.json', 'forecast-contracts.json'])]) take(`${previous}/${name}`, 'prior_episode_reference', name !== 'event-forward-register.json' || !originals.has(`${previous}/每週台股大小事/card-data.json`))
@@ -354,6 +355,9 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
         try { relative = safeRelative(value.path) } catch {
           referenceNotes.push({ source: row.path, path: value.path, reason: 'external workspace reference; not read' }); return
         }
+        // A nested reference cannot reintroduce an unissued / superseded decision.
+        if (slot === 'fri' && [`${episode}/${MAINLINE_ISSUANCE}`, `${episode}/${MAINLINE_SETTLEMENT}`].includes(relative)
+          && relative !== mainline?.path) return
         if (excludedPriorTemplates.has(relative)) {
           referenceNotes.push({ source: row.path, path: relative, reason: 'partial prior template omitted; repo-standard supplies this series' })
         } else if (allowed(relative)) {

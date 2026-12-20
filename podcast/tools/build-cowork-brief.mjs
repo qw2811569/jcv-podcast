@@ -2114,8 +2114,21 @@ export function buildCoworkBrief({
         [MAINLINE_SETTLEMENT]: 'current_research_mainline_settlement',
       }
       for (const pin of pins) {
-        const receipt = makeReceipt(roles[path.basename(pin.path)], pin.path)
-        if (pin.sha256 && (receipt.sha256 !== pin.sha256 || receipt.bytes !== pin.bytes)) fail('app raw receipt drift')
+        const name = path.basename(pin.path)
+        const decision = name === MAINLINE_ISSUANCE || name === MAINLINE_SETTLEMENT
+        // A decision can be withdrawn between the two reads. Never pin its replacement
+        // or lose the mandatory scan receipts to that race.
+        let receipt
+        try {
+          receipt = makeReceipt(roles[name], pin.path)
+        } catch (error) {
+          if (decision && error instanceof CoworkBriefError) continue
+          throw error
+        }
+        if (pin.sha256 && (receipt.sha256 !== pin.sha256 || receipt.bytes !== pin.bytes)) {
+          if (decision) continue
+          fail('app raw receipt drift')
+        }
         receipts.push(receipt)
       }
     }

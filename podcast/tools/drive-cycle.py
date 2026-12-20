@@ -254,7 +254,7 @@ def feed_number_for(now):
     return 2 if local.weekday() == 4 and (local.hour, local.minute) >= (18, 40) else 1
 
 
-def first_feed(state_root, date):
+def first_feed(state_root, date, *, mainline_only=False):
     """Only a proved pre-upload stop or absence permits a late first delivery."""
     state = Path(state_root) / (date + '-fri-1.json')
     claimed = any(p.exists() or p.is_symlink() for p in (
@@ -263,7 +263,7 @@ def first_feed(state_root, date):
     if state.is_symlink():
         raise ValueError('FIRST_FEED_STATE_UNSAFE')
     if not state.exists():
-        if claimed:
+        if claimed and not mainline_only:
             raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
         return None, None
     if not state.is_file():
@@ -271,6 +271,10 @@ def first_feed(state_root, date):
     first = json.loads(state.read_bytes())
     if first.get('date') != date or first.get('slot') != 'fri' or first.get('feed_number') != 1:
         raise ValueError('FIRST_FEED_IDENTITY_INVALID')
+    # The supplement never writes a packet or retries the first batch. Only a
+    # completed first batch can provide a verified episode and manifest here.
+    if mainline_only and first.get('status') in {'STOPPED', 'UPLOAD_INTENT_UNKNOWN', 'RETRYABLE'}:
+        return None, None
     if first.get('status') != 'DONE' and (first.get('resume') or claimed):
         raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
     if first.get('status') == 'STOPPED' and first.get('stage') in {'prepare', 'method_preflight'} and 'upload' not in first:
@@ -1301,12 +1305,27 @@ def api_upload(ready, reader=None):
                 'write_state': 'DONE_UNPROVEN'}
 
 
+def mainline_inbox_name(episode, source, digest):
+    """inboxName for the two fixed epNN/*.json paths, checked against drive-batch-plan in tests."""
+    return f"{episode.upper()}-{episode}__{Path(source).stem}-{digest[:16]}.json"
+
+
 def prepare_mainline(date, state_root, run_root):
     """Freeze only the same-episode Friday decision and its inbox pointer (or gap)."""
     if (Path(state_root) / f'{date}-fri.json').exists():
         raise ValueError('LEGACY_FRIDAY_STATE_REQUIRES_READBACK')
-    expected, previous = first_feed(state_root, date)
-    snapshot = formal_reader.collect({'air_date': date, 'slot': 'fri'}, mac_local=True, mainline_only=True)
+    expected, previous = first_feed(state_root, date, mainline_only=True)
+    # Retry only a publisher still committing, before freezing anything or starting an upload.
+    limit = datetime.datetime.fromisoformat(date + 'T17:29:00').replace(tzinfo=TAIPEI)
+    for attempt in range(10):
+        try:
+            snapshot = formal_reader.collect({'air_date': date, 'slot': 'fri'}, mac_local=True, mainline_only=True)
+            break
+        except ValueError as error:
+            if str(error) != 'SOURCE_MAINLINE_COMMIT_PENDING' or attempt == 9 \
+                    or datetime.datetime.now(TAIPEI) + datetime.timedelta(seconds=10) >= limit:
+                raise
+            time.sleep(10)
     episode = snapshot['episode']
     if expected and expected != episode:
         raise ValueError('FIRST_FEED_EPISODE_MISMATCH')
@@ -1351,7 +1370,7 @@ def prepare_mainline(date, state_root, run_root):
                 raise ValueError('FIRST_FEED_MAINLINE_DRIFT')
     gaps = []
     if source:
-        relative = f"card-materials/{episode}/originals/{source['path']}"
+        relative = mainline_inbox_name(episode, source['path'], source['sha256'])
         freeze(relative, raw)
         body = f"{status}\n\n原件：{relative}\n\nbytes={len(raw)} sha256={source['sha256']}"
     else:
@@ -1398,7 +1417,7 @@ def delivered_mainline(state_root, date, episode):
     for name in (formal_reader.MAINLINE_ISSUANCE, formal_reader.MAINLINE_SETTLEMENT):
         source = f'{episode}/{name}'
         for row in evidence['files']:
-            if row['root'] == INBOX_FOLDER and row['relative_path'] == f'card-materials/{episode}/originals/{source}':
+            if row['root'] == INBOX_FOLDER and row['relative_path'] == mainline_inbox_name(episode, source, row['sha256']):
                 return {'source': source, 'sha256': row['sha256']}
     return None
 
@@ -2436,12 +2455,20 @@ def main(argv=None):
         if attempt_key:
             command.append('--late-first')
         if previous_manifest:
-            supplement = delivered_mainline(args.state_root, date, expected_episode) if mac_local else None
-            if supplement:
+            extra = {}
+            if mac_local:
+                try:
+                    supplement = delivered_mainline(args.state_root, date, expected_episode)
+                    if supplement:
+                        extra['mainline_supplement'] = supplement
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                    # An unreadable proof cannot authorize a second upload or stop unrelated files.
+                    extra['mainline_readback_failed'] = True
+            if extra:
                 # Derived input for the builder only. Never modify the verified first-feed manifest.
                 prior = json.loads(Path(previous_manifest).read_bytes())
                 previous_manifest = str(run / 'prior-deliveries.json')
-                write_new(Path(previous_manifest), json.dumps({**prior, 'mainline_supplement': supplement}).encode())
+                write_new(Path(previous_manifest), json.dumps({**prior, **extra}).encode())
             command += ['--previous-manifest', previous_manifest]
         result = subprocess.run(command, capture_output=True, text=True, timeout=5700)
         (run / 'preparation.log').write_text(feed_status.redact(result.stdout + result.stderr))

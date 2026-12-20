@@ -33,7 +33,7 @@ class AppRawTest(unittest.TestCase):
             repo = Path(tmp); root = repo/'podcast'; tools = root/'tools'
             (tools/'lib').mkdir(parents=True); (root/'ep70').mkdir()
             shutil.copy(ROOT/'podcast/tools/scan_biaotai.py', tools/'scan_biaotai.py')
-            for name in ('friday-release-route.mjs', 'workspace-roots.mjs'):
+            for name in ('friday-release-route.mjs', 'workspace-roots.mjs', 'research-mainline-statuses.mjs'):
                 shutil.copy(ROOT/'podcast/tools/lib'/name, tools/'lib'/name)
             config = b'{"recordingNotionWriter":"claude-app"}'
             (repo/'.podcast-local.json').write_bytes(config)

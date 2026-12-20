@@ -484,37 +484,63 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
                 'identity': identity, 'active_episode': registry['active_episode'], 'episode': episode,
                 'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan), 'writes': 0, 'models': 0}
 
-    # Only the current Friday decision, independent of the app scan, owner ledger
-    # and card templates. Do not recursively collect its underlying research.
-    if entry['slot_type'] == 'fri':
-        for name in (MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT):
-            relative = f'{episode}/{name}'
-            if (root / relative).exists() or (root / relative).is_symlink():
-                add_raw(relative, card=True, required=True)
-                card_plan.add(relative)
-                # commitIssuance can still roll back a FROZEN file until its journal commits.
-                # Older originals may have no journal. Never put the journal in the packet.
+    mainline_paths = (tuple(f'{episode}/{name}' for name in (MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT))
+                      if entry['slot_type'] == 'fri' else ())
+
+    def collect_mainline(pins):
+        # This is the only route for the decision. Neither a brief nor a card
+        # reference may re-add a rejected original or recurse into its research.
+        nonlocal card_total
+        for relative in mainline_paths:
+            try:
+                try:
+                    (root / relative).lstat()
+                except FileNotFoundError:
+                    continue
+                add_raw(relative, card=True, required=True, expected=pins.get(relative))
+                # A FROZEN file can still be rolled back until the journal commits.
                 journal = root / 'data/mainline-jobs' / episode / 'commit-journal.json'
-                if name == MAINLINE_ISSUANCE and os.path.lexists(journal):
+                if relative == mainline_paths[0]:
                     if any(p.is_symlink() for p in (journal, *journal.parents) if root in p.parents):
                         raise ValueError('SOURCE_MAINLINE_COMMIT_UNSAFE')
-                    with open_original(root, journal, mac_local) as handle:
-                        commit = json.loads(handle.read(65536))
-                    if commit.get('phase') != 'COMMITTED' or commit.get('issuance_path') != relative \
-                            or commit.get('issuance_sha256') != files[-1]['sha256']:
-                        raise ValueError('SOURCE_MAINLINE_COMMIT_MISMATCH')
-                break
+                    try:
+                        journal.lstat()
+                    except FileNotFoundError:
+                        pass  # Older issuances have no journal.
+                    else:
+                        with open_original(root, journal, mac_local) as handle:
+                            commit = json.loads(handle.read(65536))
+                        if not isinstance(commit, dict) or commit.get('phase') != 'COMMITTED':
+                            raise ValueError('SOURCE_MAINLINE_COMMIT_PENDING')
+                        if commit.get('issuance_path') != relative or commit.get('issuance_sha256') != files[-1]['sha256']:
+                            raise ValueError('SOURCE_MAINLINE_COMMIT_MISMATCH')
+                card_plan.add(relative)
+            except (ValueError, OSError, RecursionError):
+                if mainline_only:
+                    raise
+                if relative in card_only:
+                    card_total -= files.pop()['bytes']
+                    card_only.remove(relative)
+                card_gaps.append('研究主線名單未發行（原件讀取或發行驗證未通過）')
+            break
+        visited.update(mainline_paths)
+
     if mainline_only:
-        if entry['slot_type'] != 'fri':
+        if not mainline_paths:
             raise ValueError('FRIDAY_MAINLINE_ONLY')
+        collect_mainline({})
         return snapshot()
     # Reserve the research budget for bound core originals and selected transcripts first.
     # Supplement globs and context references may only use the remaining capacity.
     research_brief = f'{episode}/cowork/brief.research.json'
     add(research_brief, required=(root / research_brief).exists() or (root / research_brief).is_symlink())
     brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
+    mainline_pins = {}
     for ref in brief.get('required_inputs', []):
         relative = ref.get('path')
+        if relative in mainline_paths:
+            mainline_pins[relative] = ref
+            continue
         if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
                 and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
             if relative == 'episode-registry.json' and entry['slot_type'] == 'fri' \
@@ -569,6 +595,7 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
                         raise ValueError('TRANSCRIPT_RECEIPT_REFERENCE_INVALID')
                     add(relative, expected=ref, required=True)
         previous = registry['episodes'][previous].get('previous_published_episode')
+    collect_mainline(mainline_pins)
     # Fixed-unit materials are independent of brief and card-template completeness.
     for name in ('每週台股大小事/calendar-feed.json', '每週台股大小事/calendar.json', 'calendar.json'):
         add(episode + '/' + name)
@@ -604,13 +631,13 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
             def follow(value):
                 if isinstance(value, dict):
                     relative = value.get('path')
-                    if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
+                    if relative in mainline_paths or (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
+                        relative = None
                     if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
                         if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
                             raw_route_input = relative.startswith(episode + '/') and (
                                 relative.endswith(('/friday-release-route.json', '/biaotai-raw-scan.json',
-                                                   '/biaotai-raw-scan.complete.json', '/' + MAINLINE_ISSUANCE,
-                                                   '/' + MAINLINE_SETTLEMENT))
+                                                   '/biaotai-raw-scan.complete.json'))
                                 or '/research-mainline-trading-calendar-' in relative)
                             add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
                     for item in value.values(): follow(item)
@@ -687,7 +714,7 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
 
         def plan(relative, expected=None):
             relative = named_path(relative)
-            if relative is None: return
+            if relative is None or relative in mainline_paths: return
             card_plan.add(relative)
             add(relative, card=True, expected=expected)
 
@@ -752,7 +779,7 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
                 if relative.endswith(('.html', '.png', '.jpg', '.jpeg')):
                     plan(ep + '/' + relative)
         plan('holdings-disclosure-ledger.json')
-        followed = {f'{episode}/{name}' for name in (MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT)}
+        followed = set(mainline_paths)
         while True:
             rows = [r for r in files if r['path'] in card_plan - followed and r['path'].endswith('.json')]
             if not rows: break

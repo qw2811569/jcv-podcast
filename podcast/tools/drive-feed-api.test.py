@@ -246,10 +246,9 @@ class FeedApiTest(unittest.TestCase):
         self.assertEqual(len(self.puts()), 2)
         for key, raw in old.items():
             self.assertEqual(self.fake.files[key]['data'], raw)
-        parent = INBOX
-        for name in ['card-materials', 'ep78', 'originals', 'ep78', source.name]:
-            parent, = self.fake.by_name(parent, name)
-        self.assertEqual(self.fake.files[parent]['data'], source.read_bytes())
+        name = f'EP78-ep78__{source.stem}-{sha(source.read_bytes())[:16]}.json'
+        ident, = self.fake.by_name(INBOX, name)
+        self.assertEqual(self.fake.files[ident]['data'], source.read_bytes())
         note, = self.fake.by_name(INBOX, 'START-HERE-EP78-mainline.md')
         self.assertIn(sha(source.read_bytes()), self.fake.files[note]['data'].decode())
         self.assertEqual(self.supplement(root)['status'], 'ALREADY_DONE')
@@ -273,10 +272,8 @@ class FeedApiTest(unittest.TestCase):
 
     def test_jp65_supplement_reuses_same_bytes(self):
         root, source = self.mainline_tree('MISSED_ISSUANCE')
-        parent = INBOX
-        for name in ['card-materials', 'ep78', 'originals', 'ep78']:
-            parent = self.fake.add(name, parent, FOLDER)
-        self.fake.add(source.name, parent, 'application/json', source.read_bytes())
+        name = f'EP78-ep78__{source.stem}-{sha(source.read_bytes())[:16]}.json'
+        self.fake.add(name, INBOX, 'application/json', source.read_bytes())
         result = self.supplement(root)
         self.assertEqual(result['status'], 'DONE', result)
         self.assertEqual(len(self.puts()), 1)
@@ -303,19 +300,40 @@ class FeedApiTest(unittest.TestCase):
         request = {'air_date': '2026-12-04', 'slot': 'fri'}
         for fault in ({'phase': 'WRITTEN'}, {'issuance_sha256': 'a'*64}):
             journal.write_text(json.dumps({**commit, **fault}))
-            with self.assertRaisesRegex(ValueError, 'MAINLINE_COMMIT'):
-                route.collect_local(root, request)
+            snapshot = route.collect_local(root, request)
+            self.assertNotIn(commit['issuance_path'], [r['path'] for r in snapshot['files']])
+            self.assertIn('研究主線名單未發行', str(snapshot['card_gaps']))
         journal.write_text(json.dumps(commit))
         paths = [r['path'] for r in route.collect_local(root, request)['files']]
         self.assertIn(commit['issuance_path'], paths)
         self.assertNotIn(journal.relative_to(root).as_posix(), paths)
 
+    def test_jp65_pending_publisher_retried_before_any_upload(self):
+        root, source = self.mainline_tree('CASH')
+        journal = root / 'data/mainline-jobs/ep78/commit-journal.json'
+        journal.parent.mkdir(parents=True)
+        journal.write_text('{"phase":"WRITTEN"}')
+
+        class Clock(datetime.datetime):
+            @classmethod
+            def now(cls, tz):
+                return cls(2026, 12, 4, 17, 21, tzinfo=m.TAIPEI).astimezone(tz)
+
+        def commit(delay):
+            self.assertEqual(self.puts(), [])
+            journal.write_text(json.dumps({'phase': 'COMMITTED', 'issuance_path': 'ep78/' + source.name,
+                                           'issuance_sha256': sha(source.read_bytes())}))
+
+        with patch.object(m.datetime, 'datetime', Clock), patch.object(m, 'time', wraps=m.time) as timer:
+            timer.sleep.side_effect = commit
+            self.assertEqual(self.supplement(root)['status'], 'DONE')
+            timer.sleep.assert_called_once_with(10)
+        self.assertEqual(len(self.puts()), 2)
+
     def test_jp65_supplement_conflict_no_overwrite_or_retry(self):
         root, source = self.mainline_tree('CASH')
-        parent = INBOX
-        for name in ['card-materials', 'ep78', 'originals', 'ep78']:
-            parent = self.fake.add(name, parent, FOLDER)
-        old = self.fake.add(source.name, parent, 'application/json', b'first feed')
+        name = f'EP78-ep78__{source.stem}-{sha(source.read_bytes())[:16]}.json'
+        old = self.fake.add(name, INBOX, 'application/json', b'first feed')
         self.assertEqual(self.supplement(root)['status'], 'STOPPED')
         self.assertEqual(self.supplement(root)['status'], 'ALREADY_STOPPED')
         self.assertEqual(self.fake.files[old]['data'], b'first feed')

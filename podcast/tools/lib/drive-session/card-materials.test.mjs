@@ -387,6 +387,7 @@ for (const kind of ['STOCK', 'CASH', 'MISSED_ISSUANCE', 'missing']) test('JP-65 
   })
   const plan = planCardMaterials({ snapshot: s })
   assert.equal(plan.gaps.some(g => g.includes('研究主線名單未發行')), kind === 'missing')
+  assert.ok(!plan.gaps.some(g => g.includes(settlement)))
   assert.ok(!plan.gaps.some(g => g.includes('private-research.json')))
   const rows = plan.files.filter(row => row.path === issuance || row.path === settlement)
   assert.deepEqual(rows.map(row => row.path), kind === 'missing' ? [] : [kind === 'MISSED_ISSUANCE' ? settlement : issuance])

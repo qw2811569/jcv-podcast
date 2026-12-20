@@ -93,6 +93,8 @@ function appRawFixture(t) {
 test('JP-65 app receipts pin the issued decision or a no-issuance terminal original', t => {
   const { f, pin } = appRawFixture(t)
   const receipts = () => appRawReceipts({ podcastDir: f.root, episode: 'ep70' })
+  const core = receipts()
+  assert.equal(core.length, 4)
   const settlement = 'ep70/research-mainline-shadow-settlement.json'
   const issuance = 'ep70/research-mainline-shadow-issuance.json'
   for (const status of ['MISSED_ISSUANCE', 'VOID_SOURCE', 'VOID_CALENDAR']) {
@@ -107,10 +109,12 @@ test('JP-65 app receipts pin the issued decision or a no-issuance terminal origi
   const commit = { phase: 'COMMITTED', issuance_path: issuance, issuance_sha256: pin(issuance).sha256 }
   for (const fault of [{ phase: 'WRITTEN' }, { issuance_sha256: 'b'.repeat(64) }]) {
     f.put(journal, { ...commit, ...fault })
-    assert.throws(receipts, /MAINLINE_COMMIT/)
+    assert.deepEqual(receipts(), core, 'withhold the uncommitted original without losing the four scan receipts')
   }
   f.put(journal, commit)
   assert.deepEqual(receipts().slice(4), [pin(issuance)])
+  f.put('podcast/' + issuance, '{')
+  assert.deepEqual(receipts(), core)
 })
 
 test('G15: raw receipts pin route, calendar, same episode, source gates and SHA; corruption refuses', t => {
