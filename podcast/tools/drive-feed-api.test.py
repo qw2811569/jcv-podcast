@@ -207,6 +207,11 @@ class FeedApiTest(unittest.TestCase):
         self.assertEqual(self.supplement(root)['status'], 'ALREADY_DONE')
         self.assertEqual(len(self.puts()), 2)
         self.assertEqual(m.first_feed(self.tmp / 'state', '2026-12-04'), (None, None))
+        self.assertEqual(m.delivered_mainline(self.tmp / 'state', '2026-12-04', 'ep78'),
+                         {'source': source.relative_to(root).as_posix(), 'sha256': sha(source.read_bytes())})
+        Path(result['upload']['readback_path']).write_bytes(b'{}')
+        with self.assertRaisesRegex(ValueError, 'MAINLINE_READBACK_SHA_MISMATCH'):
+            m.delivered_mainline(self.tmp / 'state', '2026-12-04', 'ep78')
 
     def test_jp65_supplement_missing_visible(self):
         root, _ = self.mainline_tree(None)
@@ -216,6 +221,30 @@ class FeedApiTest(unittest.TestCase):
         self.assertIn('研究主線名單未發行', self.fake.files[note]['data'].decode())
         self.assertEqual(len(self.puts()), 1)
         self.assertEqual(self.patched_ids(), [])
+        self.assertIsNone(m.delivered_mainline(self.tmp / 'state', '2026-12-04', 'ep78'))
+
+    def test_jp65_supplement_reuses_same_bytes(self):
+        root, source = self.mainline_tree('MISSED_ISSUANCE')
+        parent = INBOX
+        for name in ['card-materials', 'ep78', 'originals', 'ep78']:
+            parent = self.fake.add(name, parent, FOLDER)
+        self.fake.add(source.name, parent, 'application/json', source.read_bytes())
+        result = self.supplement(root)
+        self.assertEqual(result['status'], 'DONE', result)
+        self.assertEqual(len(self.puts()), 1)
+        self.assertEqual(self.patched_ids(), [])
+        note, = self.fake.by_name(INBOX, 'START-HERE-EP78-mainline.md')
+        self.assertIn('這週沒有名單', self.fake.files[note]['data'].decode())
+
+    def test_jp65_supplement_refuses_wrong_episode_or_date(self):
+        root, source = self.mainline_tree('STOCK')
+        original = json.loads(source.read_bytes())
+        for bad in ({'episode': 'ep76'}, {'selection_date': '2026-11-27'}, {'status': 'DRAFT'}):
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory(dir=self.tmp) as tmp:
+                source.write_text(json.dumps({**original, **bad}))
+                with patch.object(self, 'tmp', Path(tmp)):
+                    self.assertEqual(self.supplement(root)['status'], 'STOPPED')
+                self.assertEqual(self.puts(), [])
 
     def test_jp65_supplement_conflict_no_overwrite_or_retry(self):
         root, source = self.mainline_tree('CASH')

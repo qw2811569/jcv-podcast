@@ -664,6 +664,11 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
                 finally: os.chdir(cwd)
                 self.assertEqual(executed[0][1][:3], [sys.executable, '-I', str(target)])
                 self.assertEqual(executed[0][0], sys.executable)
+                self.assertNotIn('--mainline-only', executed[0][1])
+                when[0] = dt.datetime(2026, 12, 11, 9, 20, tzinfo=dt.timezone.utc)
+                try: self.assertIsNone(g['run_feed'](release, pin, st, pins))
+                finally: os.chdir(cwd)
+                self.assertEqual(executed[1][1][-1], '--mainline-only')
 
     def test_release_and_state_locations_are_enforced(self):
         wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
