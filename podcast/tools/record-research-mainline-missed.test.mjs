@@ -643,3 +643,11 @@ test('JP-60 錄音遇已登記漏發週不建鎖，未登記或結算遭改仍�
   await assert.rejects(prepareMainlineEvidence(options), /不一致/)
   assert.throws(() => settleResearchMainline(options), /不一致/)
 })
+
+test('JP-68 原帳本與空的更正清單都能驗證，讀取不遷移', async t => {
+  const { validateResearchMainlineIndex } = await import('./lib/research-mainline-strategy.mjs')
+  const { root } = fixture(t)
+  const index = JSON.parse(fs.readFileSync(path.join(root, indexRel)))
+  assert.equal(Object.hasOwn(validateResearchMainlineIndex(index), 'owner_corrections'), false)
+  assert.deepEqual(validateResearchMainlineIndex({ ...index, owner_corrections: [] }).owner_corrections, [])
+})
