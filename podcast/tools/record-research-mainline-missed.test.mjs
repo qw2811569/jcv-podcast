@@ -647,7 +647,7 @@ test('JP-60 錄音遇已登記漏發週不建鎖，未登記或結算遭改仍�
   assert.throws(() => settleResearchMainline(options), /不一致/)
 })
 
-test('JP-69 未結算與未簽並存，兩段都列出，排程仍可發行且重跑不重買', async t => {
+async function overdueWeeks(t) {
   const { root, options } = fixture(t)
   const file = rel => path.join(root, rel)
   const put = (rel, value) => fs.writeFileSync(file(rel), JSON.stringify(value))
@@ -670,6 +670,72 @@ test('JP-69 未結算與未簽並存，兩段都列出，排程仍可發行且�
   const day = episodes[episode].air_date
   const args = { podcastDir: root, workspaceRoot: root, now: new Date(day + 'T08:30Z'),
     modelRunner: simulatedDecision({ file, put, episode, day }) }
+  return { root, file, put, episode, day, args }
+}
+
+for (const variant of ['盤後補結算', '寫入前補結算', '補結算後回滾', '變更既有紀錄', '結算原件漂移', '只有空白變更']) {
+  test('JP-69 競寫 ' + variant, async t => {
+    const { root, file, put, episode, day, args } = await overdueWeeks(t)
+    put('ep902/definition-lock.json', { episode: 'EP902', scoring_population: { source_episode: 'EP901' } })
+    const settle = { podcastDir: root, revealEpisode: 'ep902', write: true, now: args.now }
+    let latest
+    const close = () => {
+      const record = settleResearchMainline(settle)
+      assert.equal(record.written, true)
+      latest = fs.readFileSync(file(indexRel))
+      if (variant === '變更既有紀錄') {
+        const index = JSON.parse(latest)
+        index.entries[1].settlement_ref.sha256 = '0'.repeat(64)
+        fs.writeFileSync(file(indexRel), JSON.stringify(index, null, 2) + '\n')
+      }
+      if (variant === '結算原件漂移') fs.appendFileSync(file(record.settlement_ref.path), ' ')
+    }
+    if (variant === '寫入前補結算') {
+      const mkdir = fs.mkdirSync
+      t.mock.method(fs, 'mkdirSync', (target, ...rest) => {
+        if (String(target).endsWith('/.process-settlement-lock') && !latest) {
+          latest = true
+          close()
+        }
+        return mkdir(target, ...rest)
+      })
+    }
+    const job = await runResearchMainlineJob({ ...args, episode,
+      ...(variant === '補結算後回滾' ? { checker: () => { throw Error('fixture rollback') } } : {}),
+      modelRunner: async input => {
+        const out = await args.modelRunner(input)
+        if (input.stage === 'codex_memo' && variant !== '寫入前補結算') {
+          if (variant === '只有空白變更') fs.appendFileSync(file(indexRel), ' ')
+          else close()
+        }
+        return out
+      } })
+    t.diagnostic(JSON.stringify({ variant, status: job.status, calls: job.model_calls, warnings: job.warnings }))
+    const paths = jobPaths(episode, day)
+    if (['變更既有紀錄', '結算原件漂移', '只有空白變更'].includes(variant)) {
+      assert.equal(job.status, 'PROTECTED_SOURCE_CHANGED')
+      assert.equal(fs.existsSync(file(paths.issuance)), false)
+      return
+    }
+    if (variant === '補結算後回滾') {
+      assert.equal(job.status, 'CHECKER_REJECTED_ROLLED_BACK')
+      assert.deepEqual(fs.readFileSync(file(indexRel)), latest)
+      assert.equal(fs.existsSync(file(paths.issuance)), false)
+      return
+    }
+    assert.equal(job.status, 'ISSUED', job.next_action)
+    assert.equal(job.model_calls, 4)
+    assert.equal(job.warnings[0].reason, 'UNSIGNED')
+    assert.deepEqual(JSON.parse(fs.readFileSync(file(paths.state))).issuance_warnings, job.warnings)
+    assert.equal(JSON.parse(fs.readFileSync(file(paths.journal))).index_before_sha256, digest(latest))
+    assert.deepEqual(JSON.parse(fs.readFileSync(file(indexRel))).entries.slice(0, -1), JSON.parse(latest).entries)
+    assert.equal(settleResearchMainline(settle).skip_reason, 'ALREADY_SETTLED')
+    assert.equal(inspectResearchMainlinePreflight(args).status, 'ISSUED_VERIFIED')
+  })
+}
+
+test('JP-69 未結算與未簽並存，兩段都列出，排程仍可發行且重跑不重買', async t => {
+  const { root, file, put, episode, day, args } = await overdueWeeks(t)
   const { main } = await importWithWorkspace(new URL('./run-research-mainline-job.mjs', import.meta.url), root)
   const gate = inspectResearchMainlineJob(args)
   const checks = await Promise.all(['--check', '--dry-run'].map(flag => main([flag], args)))
