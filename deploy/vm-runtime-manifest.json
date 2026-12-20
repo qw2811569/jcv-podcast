@@ -487,7 +487,7 @@
     },
     {
       "path": "podcast/tools/check-research-mainline-strategy.mjs",
-      "sha256": "0fb8b7e2a15d6f158caa1b05183d0d1c0e4390277dad7b6cefcbcec4130ee52b"
+      "sha256": "83f6b11001d5189e42ec3fce60f1602a5d0ab61c73e152a4248538948a1d85ad"
     },
     {
       "path": "podcast/tools/check-reveal-daily.mjs",
@@ -1259,15 +1259,15 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-job.mjs",
-      "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce"
+      "sha256": "c780b497f6ff9765941909037bbd4894d12dbc9c72cc567395079331f03148c6"
     },
     {
       "path": "podcast/tools/lib/research-mainline-lineage.mjs",
-      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637"
+      "sha256": "a75768b647f6e49667cf2ee6c9d40a761ec740ce41ba898673c16363bc0db6de"
     },
     {
       "path": "podcast/tools/lib/research-mainline-preflight.mjs",
-      "sha256": "e3a7c89921bec28bccea8310adfc488fa7fddadadb576201d67220b8cad0be5c"
+      "sha256": "8f8caadc8d37df9fbac63fda6891b9ea948bf77f3fc8aa185d3d69e7c42da47c"
     },
     {
       "path": "podcast/tools/lib/research-mainline-price-evidence.mjs",
@@ -1287,7 +1287,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-strategy.mjs",
-      "sha256": "0985b990b7ad093a89e75a3eafccc6bd6fb9a3bc3e9b453e84e8c472006624c3"
+      "sha256": "08bd2982b705bed560034c8f859ab98bea836b21c06baa21c62afb466f33087d"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
@@ -1610,12 +1610,16 @@
       "sha256": "916be03f62b55da05e6e20c879e7f347c209b9f939d07081d6c177b51ab53276"
     },
     {
+      "path": "podcast/tools/record-research-mainline-correction.mjs",
+      "sha256": "9f147e20f2f009f57b41ff6da1395bda4fe7323f774caa65a9aad7a5c9f92bec"
+    },
+    {
       "path": "podcast/tools/record-research-mainline-missed.mjs",
       "sha256": "1179e9b5f27231cb8f1b537fa01ba877d9a1d7188f736676aec772fc211f185b"
     },
     {
       "path": "podcast/tools/record-research-mainline-review.mjs",
-      "sha256": "f761ecfe4c47e7c316c76d1ef221bf162f4e50abd4f56c9a94df2f3129ec59d9"
+      "sha256": "100f673e336822da8fdb40b1c2857b44c2fc39f9d5a124270966915815b86f16"
     },
     {
       "path": "podcast/tools/render-friday-carousel-draft.mjs",
@@ -1719,7 +1723,7 @@
     },
     {
       "path": "podcast/tools/run-research-mainline-weekly.mjs",
-      "sha256": "f8b92ae6e7744c073a2a1a9395e118c1f1de14ffb8ed438cc8e2856e41e93035"
+      "sha256": "fd71a3678400d78de3ec6dcafff65da5cebbdfe8547d950cb85924d740fe744f"
     },
     {
       "path": "podcast/tools/run-slot.mjs",
@@ -1779,7 +1783,7 @@
     },
     {
       "path": "podcast/tools/settle-research-mainline.mjs",
-      "sha256": "4389d358f43052ffe562950a4c64744224f17541117ea281b511863e68ee7044"
+      "sha256": "182857eabeaf7160b7caddd07f572c51d61a9323c6fedfc47c1c0389f7234d7b"
     },
     {
       "path": "podcast/tools/settle-strategy-evaluation.mjs",

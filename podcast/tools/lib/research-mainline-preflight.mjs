@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
 import { inspectResearchMainlineJob, JOB_STATE_CONTRACT } from './research-mainline-job.mjs'
-import { validateResearchMainlineIndex } from './research-mainline-strategy.mjs'
+import { validateResearchMainlineIndex, effectiveMainlineEntries } from './research-mainline-strategy.mjs'
 import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './friday-selection-authority.mjs'
 
 function taipeiNow(now) {
@@ -129,7 +129,7 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
     ? Object.entries(registry.episodes ?? {}).find(([, entry]) =>
       entry?.slot_type === 'fri' && entry.air_date === expectedNext) ?? []
     : null
-  const matching = index.entries.filter(entry => entry.episode === episode)
+  const matching = effectiveMainlineEntries(index).filter(entry => entry.episode === episode)
   if (issuanceDue || pastFridayDeadline) {
     if (matching.length > 1) return { status: 'INPUT_BLOCKED', episode, error: '同集研究主線 index 重複登記' }
     if (matching.length === 1 && route?.route !== APP_ROUTE) {

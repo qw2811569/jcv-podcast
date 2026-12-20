@@ -7,9 +7,10 @@ import {
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   normalizeResearchMainlineEpisode,
   researchMainlineWeekFriday,
-  validateResearchMainlineIndex,
+  validateResearchMainlineIndex, effectiveMainlineEntries,
 } from './lib/research-mainline-strategy.mjs'
 import { hasIndependentMainline } from './lib/friday-release-route.mjs'
+import { loadMainlineCorrections } from './lib/research-mainline-lineage.mjs'
 import { loadFrozenIssuance, verifyMainlineLock } from './settle-research-mainline.mjs'
 
 function readJson(root, relative) {
@@ -60,7 +61,8 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
       run(root, script, ...args)
     }
     const index = validateResearchMainlineIndex(readJson(root, CANONICAL_RESEARCH_MAINLINE_INDEX))
-    for (const entry of index.entries) {
+    loadMainlineCorrections(root, index)
+    for (const entry of effectiveMainlineEntries(index)) {
       if (entry.issuance_ref === null || entry.settlement_ref !== null) continue
       step = 'scan'
       source = entry.episode

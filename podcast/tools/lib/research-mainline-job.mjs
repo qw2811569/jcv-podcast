@@ -23,7 +23,7 @@ import {
   researchMainlineWeekday,
   resolveResearchMainlineExecutionWindow,
   validateResearchMainlineCandidateUniverse,
-  validateResearchMainlineIndex,
+  validateResearchMainlineIndex, effectiveMainlineEntries,
   validateResearchMainlineIssuance,
 } from './research-mainline-strategy.mjs'
 import {
@@ -161,7 +161,7 @@ export function inspectResearchMainlineJob({ podcastDir, episode: input = null, 
   }
   base.policy_ref = effective.ref
 
-  const existing = index.entries.filter(entry => entry.episode === episode)
+  const existing = effectiveMainlineEntries(index).filter(entry => entry.episode === episode)
   const issuanceOnDisk = fs.existsSync(contained(root, paths.issuance))
   if (existing.length) {
     const entry = existing[0]

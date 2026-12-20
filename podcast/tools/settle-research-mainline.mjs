@@ -32,7 +32,7 @@ import {
   normalizeResearchMainlineEpisode,
   researchMainlineWeekFriday,
   researchMainlineWeekday,
-  validateResearchMainlineIndex,
+  validateResearchMainlineIndex, effectiveMainlineEntries,
   validateResearchMainlineIssuance,
   validateResearchMainlineSettlement,
 } from './lib/research-mainline-strategy.mjs'
@@ -41,7 +41,7 @@ import { collectLockedScan, readMainlineScanCalls } from './collect-reveal-scan.
 import { mainlineDailyFromScan, validateRevealDailyContract } from './lib/reveal-daily-contract.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 import { hasIndependentMainline, regularBytes } from './lib/friday-release-route.mjs'
-import { loadResearchMainlineCalendarForIssuance } from './lib/research-mainline-lineage.mjs'
+import { loadResearchMainlineCalendarForIssuance, loadMainlineCorrections } from './lib/research-mainline-lineage.mjs'
 
 export const RESEARCH_MAINLINE_SETTLEMENT_BASENAME = 'research-mainline-shadow-settlement.json'
 
@@ -255,7 +255,7 @@ function withoutSettledAt(settlement) {
   return rest
 }
 
-function buildSettlement({ issuance, issuanceRef, now, priceEvidence }) {
+export function buildSettlement({ issuance, issuanceRef, now, priceEvidence }) {
   const entryDate = issuance.execution.entry_date
   const exitDate = issuance.execution.exit_date ?? researchMainlineWeekFriday(entryDate)
   const window = {
@@ -465,6 +465,11 @@ function deriveMainlineLock(root, reveal, index) {
     fail(reveal + ' 缺對應 registry 的主線 frozen issuance')
   }
   if (realpathSync(resolve(root, source)) !== resolve(root, source)) fail('mainline source symlink')
+  // A retrospective CASH decision never creates a pre-publication lock.
+  if (index.owner_corrections?.some(row => row.episode === source)) {
+    loadMainlineCorrections(root, index)
+    return { lock: null, entry: effectiveMainlineEntries(index).find(row => row.episode === source) }
+  }
   // 已核實的漏發週沒有交易窗。沿用策略檢查的截止時間與 VOID 限制。
   if (entry.issuance_ref === null) {
     const { value } = indexedSettlement(root, entry)
@@ -526,6 +531,7 @@ export async function prepareMainlineEvidence({ podcastDir, revealEpisode, now =
   const reveal = normalizeResearchMainlineEpisode(revealEpisode)
   const indexFile = resolve(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const index = validateResearchMainlineIndex(JSON.parse(regularBytes(root, CANONICAL_RESEARCH_MAINLINE_INDEX)))
+  loadMainlineCorrections(root, index)
   const { lock, entry } = deriveMainlineLock(root, reveal, index)
   if (lock === null) return 'ALREADY_SETTLED'
   requireClosedWindow(asDate(now, 'now'), lock.evaluation_window.end)
@@ -603,7 +609,9 @@ export function settleResearchMainline({
     if (Number(episode.slice(2)) >= Number(revealEpisode.slice(2))) fail('source_episode 必須早於 reveal episode')
     frozen = verifyCashBackfill(root, revealEpisode, index, lock)
   }
-  const entry = index.entries.find((candidate) => candidate.episode === episode)
+  const corrections = loadMainlineCorrections(root, index)
+  const corrected = corrections.findLast(({ row }) => row.episode === episode)
+  const entry = effectiveMainlineEntries(index).find((candidate) => candidate.episode === episode)
   if (!entry) {
     return {
       episode,
@@ -615,6 +623,10 @@ export function settleResearchMainline({
   }
   if (!independent && hasIndependentMainline({ slot_type: 'fri', air_date: entry.selection_date })) {
     fail('mainline registry 缺獨立結算週，禁止使用圖卡鎖')
+  }
+  if (corrected) {
+    return { episode, reveal_episode: revealEpisode, skipped: true, skip_reason: 'ALREADY_SETTLED',
+      settlement_ref: entry.settlement_ref, settlement: corrected.settlement, written: false }
   }
   if (entry.settlement_ref !== null) {
     const existing = indexedSettlement(root, entry)
@@ -742,7 +754,8 @@ export function main(argv = process.argv.slice(2), { podcastDir = FIXED_PODCAST_
       write: flags.includes('--write'),
     })
     if (result.skipped) {
-      console.log(`SKIP source=${result.episode} reveal=${result.reveal_episode} reason=${result.skip_reason}`)
+      const correction = result.settlement ? ` status=${result.settlement.status} ref=${result.settlement_ref.path}` : ''
+      console.log(`SKIP source=${result.episode} reveal=${result.reveal_episode} reason=${result.skip_reason}${correction}`)
     } else {
       console.log(
         `${result.written ? 'WROTE' : 'PREVIEW'} ${result.settlement_ref.path} `
