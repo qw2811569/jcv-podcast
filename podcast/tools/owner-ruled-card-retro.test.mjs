@@ -10,7 +10,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
 const source = ['--source', 'owner-ruled-card']
 
-function fixture(t, number = 70) {
+function fixture(t, number = 70, names = ['甲樣本', '乙樣本', '丙樣本', '丁樣本']) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   const ep = `ep${number}`, episode = ep.toUpperCase(), reveal_episode = `EP${number + 2}`
@@ -30,7 +30,7 @@ function fixture(t, number = 70) {
   write('offline.mjs', "globalThis.fetch = () => { throw Error('unexpected fetch') }")
   const run = (tool, flags) => spawnSync(process.execPath, ['--import', file('offline.mjs'),
     file(`tools/${tool}-published-calls.mjs`), ep, ...flags], { cwd: root, encoding: 'utf8' })
-  const calls = ['甲樣本', '乙樣本', '丙樣本', '丁樣本'].map((name, i) => ({
+  const calls = names.map((name, i) => ({
     code: `000${i + 1}`, name, order: i + 1, quadrant: 2,
   }))
   json('episode-registry.json', { episodes: {
@@ -287,9 +287,8 @@ test('retro 中斷後續寫同一筆交易，完成後不能再入帳', t => {
   assert.equal(f.read('tools/biaotai-history.json').owner_ruled_cards.length, 1)
 })
 
-test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
-  const f = fixture(t, 80)
-  fs.mkdirSync(f.file('ep82'))
+function syntheticPrices(f, reveal) {
+  fs.mkdirSync(f.file(reveal))
   const calls = f.read('roster.json').calls
   const quotes = ['20261106', '20261113'].flatMap((date, i) => [
     { market: 'twse', url: `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${date}&type=ALLBUT0999&response=json`,
@@ -303,6 +302,11 @@ test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
       ] } },
   ])
   f.json('prices.json', { quotes })
+}
+
+test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
+  const f = fixture(t, 80)
+  syntheticPrices(f, 'ep82')
   pass(f.freeze())
   const snapshot = fs.readFileSync(f.file(f.snapshot))
   pass(f.freeze([...source, '--settle', '--official-prices', 'prices.json']))
@@ -542,4 +546,67 @@ test('retro 不借用另一檔的正名作為聽寫字', t => {
     a.items[0].heard = '乙樣本'
   })
   block(f.freeze(), /正名/u)
+})
+
+function groupVerdicts(f, body) {
+  withPublished(f)
+  f.write('body.txt', body)
+  amend(f, 'published.json', doc => {
+    doc.body.sha256 = sha(body)
+    for (const row of doc.items.slice(0, 3)) row.verdict = '平手'
+  })
+}
+
+const groupedBody = '丙樣本、甲樣本、乙樣本，這三檔算平手。丁樣本中。'
+for (const [label, body] of [
+  ['少一檔', '甲樣本、乙樣本、丙樣本，這三檔算平手。'],
+  ['懸空指代', '這三檔算平手。丁樣本中。'],
+  ['人數不符', '甲樣本、乙樣本、丙樣本，這兩檔算平手。丁樣本中。'],
+  ['跨段借名', '甲樣本、乙樣本、丙樣本。換別組。這三檔算平手。丁樣本中。'],
+  ['重複點名', '甲樣本、乙樣本、甲樣本，這三檔算平手。丙樣本平手。丁樣本中。'],
+  ['對錯檔', '甲樣本、乙樣本、丁樣本，這三檔算平手。丙樣本中。'],
+  ['否定判定', groupedBody.replace('算平手', '不算平手')],
+  ['兩種判定', groupedBody.replace('算平手', '算平手或失準')],
+  ['疑問', groupedBody.replace('平手。', '平手？')],
+  ['互相矛盾', groupedBody + '甲樣本失準。'],
+  ['含中但無判定', groupedBody.replace('丁樣本中', '丁樣本觀察中')],
+]) {
+  test(`retro 內文 SHA 正確仍擋${label}`, t => {
+    const f = fixture(t)
+    groupVerdicts(f, body)
+    block(f.freeze(), /內文.*(?:名稱|判定|指代)/u)
+    assert.equal(fs.existsSync(f.file(f.archive)), false)
+  })
+}
+
+test('retro 內文同一名稱不可對到兩個代號', t => {
+  const f = fixture(t, 70, ['甲樣本', '甲樣本', '丙樣本', '丁樣本'])
+  groupVerdicts(f, '甲樣本、丙樣本，這兩檔算平手。丁樣本中。')
+  block(f.freeze(), /內文.*名稱/u)
+})
+
+test('retro 內文可緊接上一句的明確名單，用這三檔指代', t => {
+  const f = fixture(t)
+  groupVerdicts(f, '丁樣本：中。丙樣本、甲樣本和乙樣本。這三檔算平手。')
+  pass(f.freeze())
+  pass(f.verify())
+})
+
+test('retro 合用推定時結算按內文群組，收據與逐檔保留推定等級', t => {
+  const f = fixture(t)
+  withAliases(f)
+  groupVerdicts(f, groupedBody)
+  syntheticPrices(f, 'ep72')
+  pass(f.freeze())
+  pass(f.freeze([...source, '--settle', '--official-prices', 'prices.json']))
+  const { result } = f.read('ep70/owner-ruled-result.json')
+  const receipt = f.read(`${f.archive}/recorded-verdicts.json`)
+  const both = ['依聽寫錯字對照推定', '依已發布內文推定']
+  assert.deepEqual(result.recorded_evidence.inference_levels, both)
+  assert.deepEqual(result.recorded_evidence.transcript_aliases, receipt.transcript_aliases)
+  assert.deepEqual(result.recorded_evidence.published_verdicts, receipt.published_verdicts)
+  assert.deepEqual(result.items.map(row => row.verdict), ['平手', '平手', '平手', '中'])
+  assert.deepEqual(result.items.map(row => row.inference_levels), [both, both, [both[1]], [both[1]]])
+  assert.deepEqual(f.read('ep72/scoring-population.json'), result)
+  pass(f.verify())
 })
