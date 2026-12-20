@@ -561,7 +561,9 @@ const groupedBody = '丙樣本、甲樣本、乙樣本，這三檔算平手。�
 for (const [label, body] of [
   ['少一檔', '甲樣本、乙樣本、丙樣本，這三檔算平手。'],
   ['懸空指代', '這三檔算平手。丁樣本中。'],
-  ['人數不符', '甲樣本、乙樣本、丙樣本，這兩檔算平手。丁樣本中。'],
+  ['空行隔段', '甲樣本、乙樣本、丙樣本。\n\n這三檔算平手。丁樣本中。'],
+  ['判定有其他選項', groupedBody.replace('平手。', '平手，或中。')],
+  ['檔數不符', '甲樣本、乙樣本、丙樣本，這兩檔算平手。丁樣本中。'],
   ['跨段借名', '甲樣本、乙樣本、丙樣本。換別組。這三檔算平手。丁樣本中。'],
   ['重複點名', '甲樣本、乙樣本、甲樣本，這三檔算平手。丙樣本平手。丁樣本中。'],
   ['對錯檔', '甲樣本、乙樣本、丁樣本，這三檔算平手。丙樣本中。'],
@@ -609,4 +611,6 @@ test('retro 合用推定時結算按內文群組，收據與逐檔保留推定�
   assert.deepEqual(result.items.map(row => row.inference_levels), [both, both, [both[1]], [both[1]]])
   assert.deepEqual(f.read('ep72/scoring-population.json'), result)
   pass(f.verify())
+  amend(f, 'ep70/owner-ruled-result.json', saved => { delete saved.result.recorded_evidence.inference_levels })
+  block(f.verify(), /開獎結果/u)
 })

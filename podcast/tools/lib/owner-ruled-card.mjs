@@ -334,6 +334,65 @@ function validateAliases(bytes, packet, airDate, transcript, cardItems) {
   return matched
 }
 
+// Only bind an explicit verdict to an exact name list. A counted reference
+// may use the immediately preceding list, never roster order or a wider window.
+function checkPublishedText(text, items) {
+  const names = new Map(items.map(item => [item.name.normalize('NFKC'), item]))
+  requireThat(names.size === items.length, '內文名稱不能對應多個代號')
+  const labels = [...names.keys()]
+  const seen = new Set()
+  const counts = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
+  const verdictPattern = /^(?:這([一二兩三四五六七八九十]|[1-9]\d*)檔\s*)?(都|皆|均)?\s*(?:算是|算|判為|是)?\s*:?\s*(中|失準|平手)$/u
+  let pending = null
+  const normalized = text.normalize('NFKC').replace(/\r\n?/gu, '\n').replace(/[。;!][ \t]*\n/gu, '\n')
+  for (const part of normalized.split(/[。;!\n]|(?<=中|失準|平手),/u)) {
+    let clause = part.trim()
+    if (!clause) {
+      requireThat(!pending, '內文指代不可跨段')
+      continue
+    }
+    const group = []
+    while (clause) {
+      const matches = labels.filter(name => clause.startsWith(name))
+      if (!matches.length) break
+      requireThat(matches.length === 1, '內文名稱有歧義')
+      const [name] = matches
+      group.push(names.get(name))
+      clause = clause.slice(name.length).trimStart()
+      const join = /^[、,和與及]\s*/u.exec(clause)
+      if (!join) break
+      clause = clause.slice(join[0].length)
+      requireThat(clause && (join[0][0] === ',' || labels.some(label => clause.startsWith(label))), '內文名稱清單不完整')
+    }
+    if (group.length && !clause) {
+      requireThat(!pending, '內文指代有多組名稱')
+      pending = group
+      continue
+    }
+    if (!pending && !group.length) {
+      // Ignore unrelated prose, but never silently skip another possible claim.
+      const unbound = /失準|平手|這[一二兩三四五六七八九十\d]+檔|中(?:$|[?\s,])/u.test(clause)
+      requireThat(!unbound && !labels.some(name => clause.includes(name)), '內文判定無法對回名稱')
+      continue
+    }
+    const match = verdictPattern.exec(clause)
+    requireThat(match && (!pending || (!group.length && match[1])), '內文判定或指代不明')
+    const subjects = pending ?? group
+    pending = null
+    const [, count, collective, verdict] = match
+    if (count) {
+      const n = counts.indexOf(count.replace('兩', '二'))
+      requireThat((n < 0 ? Number(count) : n) === subjects.length, '內文指代檔數不符')
+    } else requireThat(subjects.length === 1 || collective, '內文多檔判定範圍不明')
+    for (const item of subjects) {
+      requireThat(!seen.has(item.code), '內文名稱重複或判定有歧義')
+      requireThat(item.verdict === verdict, `內文判定與轉錄不符 ${item.code}`)
+      seen.add(item.code)
+    }
+  }
+  requireThat(!pending && seen.size === items.length, '內文缺名稱或判定')
+}
+
 function validatePublished(bytes, body, packet, airDate, calls) {
   const doc = JSON.parse(bytes)
   validateRetroReview(doc, packet, airDate, '已發布內文',
@@ -345,11 +404,12 @@ function validatePublished(bytes, body, packet, airDate, calls) {
     '已發布內文原件或 SHA 不符')
   requireThat(Array.isArray(doc.items) && isDeepStrictEqual(doc.items.map(row => row.code), calls.map(row => row.code)),
     '內文判定名單／排序必須 exact 等於 roster')
-  return doc.items.map(({ code, name, verdict }, i) => {
+  for (const [i, { code, name, verdict }] of doc.items.entries()) {
     requireThat(name === calls[i].name, `內文轉錄姓名不符 ${code}`)
     requireThat(RECORDED_VERDICTS.includes(verdict), '已發布內文判定只認三詞（中、失準、平手）')
-    return { code, verdict }
-  })
+  }
+  checkPublishedText(body.toString('utf8'), doc.items)
+  return doc.items.map(({ code, verdict }) => ({ code, verdict }))
 }
 
 function validateRetroReveal({ ruling, attestation, registry, aliases, published, body }, packet, roster, recording, revealCard) {
@@ -950,6 +1010,13 @@ function ownerRecordedResult(snapshot, packet, recorded) {
   const { markets, benchmarks } = officialPriceMaps(packet, [start, end])
   requireThat(benchmarks.has(start) && benchmarks.has(end), '缺官方同窗 TAIEX 價指數')
   const benchmarkReturn = (benchmarks.get(end) / benchmarks.get(start) - 1) * 100
+  const { transcript_aliases: aliases, published_verdicts: published } = recorded
+  const inference = usedAlias => {
+    const levels = []
+    if (usedAlias) levels.push('依聽寫錯字對照推定')
+    if (published) levels.push('依已發布內文推定')
+    return levels.length ? { inference_levels: levels } : {}
+  }
   const items = snapshot.calls.map(call => {
     requireThat([1, 2, 3, 4].includes(call.quadrant), `${call.code} 開獎須明示 quadrant`)
     const from = positive(markets.get(`${call.market}:${start}`)?.get(call.code), `${call.code} start`)
@@ -959,7 +1026,9 @@ function ownerRecordedResult(snapshot, packet, recorded) {
     requireThat(Number.isFinite(raw) && Number.isFinite(excess), '開獎報酬非有限數')
     const verdict = recorded.items.find(row => row.code === call.code)?.verdict
     requireThat(['中', '失準', '平手'].includes(verdict), '缺 recorded verdict')
-    return { stock: `${call.name} ${call.code}`, call_id: call.call_id, quadrant: call.quadrant, verdict, verdict_source: 'recorded', card_evidence: snapshot.card_source.endsWith('.png') ? `${snapshot.episode.toLowerCase()}/${MODE}/card-evidence.html` : snapshot.card_source, price_start: from, price_end: to, return_pct: raw, excess_pp: excess, case_status: 'closed' }
+    return { stock: `${call.name} ${call.code}`, call_id: call.call_id, quadrant: call.quadrant, verdict, verdict_source: 'recorded',
+      ...inference(aliases?.codes.includes(call.code)),
+      card_evidence: snapshot.card_source.endsWith('.png') ? `${snapshot.episode.toLowerCase()}/${MODE}/card-evidence.html` : snapshot.card_source, price_start: from, price_end: to, return_pct: raw, excess_pp: excess, case_status: 'closed' }
   })
   const expectedStrip = Object.fromEntries(['大中', '中', '失準', '平手'].map(verdict => [verdict, items.filter(item => item.verdict === verdict).length]))
   const denominator = expectedStrip['大中'] + expectedStrip['中'] + expectedStrip['失準']
@@ -967,7 +1036,12 @@ function ownerRecordedResult(snapshot, packet, recorded) {
     forecast_role_policy: 'quadrants-v2', expected_strip: expectedStrip, hit_rate_pct: denominator ? Number(((expectedStrip['大中'] + expectedStrip['中']) / denominator * 100).toFixed(1)) : null,
     episode: snapshot.reveal_episode, call_episode: snapshot.episode,
     reveal_date: shift(snapshot.issued_at, 7), source: MODE, owner_ruling_id: 'R075',
-    verdict_source: 'recorded', recorded_evidence: { recording_sha256: recorded.recording.sha256, reveal_card_sha256: recorded.reveal_card.sha256, section: recorded.section },
+    verdict_source: 'recorded', recorded_evidence: {
+      recording_sha256: recorded.recording.sha256, reveal_card_sha256: recorded.reveal_card.sha256, section: recorded.section,
+      ...inference(aliases?.codes.length),
+      ...(aliases && { transcript_aliases: aliases }),
+      ...(published && { published_verdicts: published }),
+    },
     return_basis: 'owner-recorded-close-to-close', price_window: snapshot.recording_close_window,
     benchmark: 'TAIEX 發行量加權股價指數（價指數），同錄音口徑；非總報酬指數',
     benchmark_return_pct: benchmarkReturn, excluded_from_formal_model_alpha: true,
