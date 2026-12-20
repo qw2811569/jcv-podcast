@@ -1927,3 +1927,64 @@ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not
  assert.doesNotMatch(pending.witness.message,/下個排程補跑/)
  assert.match(pending.witness.message,/末輪|截止/)
 })
+
+test('JP-67 週五晚發行，重驗漂移保留 witness、寫 STOPPED，重跑只通知一次', async t => {
+  const { compareReceipts } = await import('./check-cowork-brief.mjs')
+  const options = {
+    today: '2026-12-04', dow: '5', now: '2026-12-04T17:30:00+08:00',
+    registryEntry: { episode: 78, air_date: '2026-12-04', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep77' },
+    existingWitness: CURRENT_WITNESS,
+    existingFiles: {
+      'ep78/cowork/brief.research.json': '{"required_inputs":[]}',
+      'ep78/research-mainline-shadow-issuance.json': '{"calls":[{"stock_id":"0007","name":"測試七號"}]}',
+    },
+  }
+  const fixture = setupFixtureDir(t, options)
+  const root = fs.realpathSync(fixture.podcastDir)
+  const tools = fixture.toolsDir
+  const formal = path.join(root, 'formal')
+  const notify = path.join(formal, 'data/production-notify')
+  fs.mkdirSync(notify, { recursive: true })
+  fs.chmodSync(formal, 0o755)
+  fs.writeFileSync(path.join(notify, 'telegram-channel.json'), JSON.stringify({ enabled: true, env_file: '/unused' }))
+  const sender = fs.readFileSync(path.join(import.meta.dirname, 'send-ops-alert.mjs'), 'utf8')
+  fs.writeFileSync(path.join(tools, 'send-ops-alert.mjs'), sender.replace('/Volumes/JCV-Projects/runtime/jcv-podcast/podcast', formal))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib/telegram-channel-config.mjs'), path.join(tools, 'lib/telegram-channel-config.mjs'))
+  fs.writeFileSync(path.join(tools, 'lib/telegram-transport.mjs'), `
+    import fs from 'node:fs'
+    export const readTelegramCredentials = () => null
+    export const telegramTransport = () => async message => {
+      fs.appendFileSync('sent', JSON.stringify(message) + '\\n')
+      return { outcome: 'sent' }
+    }`)
+  const actual = JSON.parse(fs.readFileSync(path.join(root, 'ep78/cowork/brief.research.json')))
+  const run = role => {
+    const [error] = compareReceipts(actual, { required_inputs: [{ role }] }, { podcastDir: root, episodeArg: 'ep78' })
+    const body = RETRY_FAKE_NODE(`
+      if [[ "$1" == *check-cowork-brief.mjs ]]; then echo "COWORK_BRIEF_BLOCKED ${error}" >&2; exit 1; fi
+      if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi`)
+    const f = runTrigger(fixture, body, { ...options, env: { HOME: root, PODCAST_DISABLE_TELEGRAM_ALERT: '0' } })
+    assert.equal(f.child.status, 1, f.child.stderr + f.logText())
+    assert.match(f.logText(), /RETRY_BLOCKED episode=ep78 mode=delivered phase=cowork-brief-recheck exit=1/u)
+    assert.equal(f.witnessBytesAfter, f.witnessBytesBefore)
+    assert.equal(f.read('ep78/cowork/brief.research.json'), options.existingFiles['ep78/cowork/brief.research.json'])
+    return f
+  }
+  const runs = path.join(root, '.local/state/jcv-podcast/drive-feed/runs')
+  assert.deepEqual(run('source_research_mainline_issuance').lines('sent'), [])
+  assert.equal(fs.existsSync(runs), false)
+  run('current_research_mainline_issuance')
+  const f = run('current_research_mainline_issuance')
+  const receipts = fs.existsSync(runs) ? fs.readdirSync(runs).filter(n => n.endsWith('.alert.json'))
+    .map(n => JSON.parse(fs.readFileSync(path.join(runs, n)))) : []
+  assert.deepEqual([f.lines('sent').length, receipts.length], [1, 2], f.logText())
+  assert.deepEqual(f.lines('sent').map(JSON.parse), [{
+    title: '週五放料 STOPPED', body: '2026-12-04 ep78 本週研究主線名單沒送到寫稿端，原因是名單重驗跟發行時不一致。請 t11 處理。',
+  }])
+  assert.deepEqual(receipts.map(r => r.notification.action).sort(), ['deduped', 'notified'])
+  for (const r of receipts) {
+    assert.equal(r.status, 'STOPPED')
+    assert.equal(r.reason, 'SOURCE_MAINLINE_RECHECK_DRIFT')
+    assert.doesNotMatch(JSON.stringify(r), /0007|測試七號/u)
+  }
+})

@@ -97,6 +97,73 @@ class StopAlert(unittest.TestCase):
         self.stop = {'date': '2026-12-16', 'slot': 'wed', 'status': 'STOPPED', 'stage': 'method_preflight',
                      'reason': 'ValueError: DRIVE_API_TOKEN_REFRESH_REJECTED', 'preparation': {'episode': 'ep81'}}
 
+    def mainline_run(self, minute=20, second=0):
+        now = datetime.datetime(2026, 12, 4, 17, minute, second, tzinfo=m.TAIPEI)
+        state, runs = self.root/'state', self.root/'runs'
+        runs.mkdir(exist_ok=True)
+        with patch.object(m.formal_reader, 'source_context', return_value=({}, self.root)), \
+                patch.object(m.formal_reader, 'open_original', side_effect=lambda root, path, mac: path.open('rb')):
+            return m.execute_mainline(now, state, runs)
+
+    def test_jp67_busy_stop_and_once_per_incident(self):
+        state = self.root/'state'
+        state.mkdir()
+        (self.root/'episode-registry.json').write_text(json.dumps({'active_episode': 'ep78', 'episodes': {
+            'ep78': {'episode': 78, 'air_date': '2026-12-04', 'slot_type': 'fri', 'status': 'in_production'}}}))
+        config = self.root/'data/production-notify/telegram-channel.json'
+        config.parent.mkdir(parents=True)
+        config.write_text(json.dumps({'enabled': True, 'env_file': str(self.root/'unused')}))
+        sent = self.root/'sent'
+        run = subprocess.run
+        def fake(command, **kw):
+            if 'sendOpsAlert' in command[3]:
+                self.assertEqual(command[-2], str(self.root))
+                command[3] = 'import fs from "node:fs";' + command[3].replace('sendOpsAlert({',
+                    'sendOpsAlert({env:{},transport:async msg=>{fs.appendFileSync(process.argv[1]+"/sent",'
+                    'JSON.stringify(msg)+"\\n");return {outcome:"sent"}},')
+            return run(command, **kw)
+        with patch.object(m.platform, 'system', return_value='Darwin'), patch.object(Path, 'home', return_value=self.root), \
+                patch.object(m.formal_reader, 'MAC_FORMAL_ROOT', self.root), patch.object(m.subprocess, 'run', fake), \
+                patch.object(m.time, 'sleep') as sleep, m.writer_lock(state, 'other'):
+            for _ in range(2):
+                result = self.mainline_run()
+                m.record_stop_alert(result, self.root/'runs')
+                receipts = [json.loads(p.read_text()) for p in (self.root/'runs').glob('*.alert.json')]
+                self.assertEqual((result['status'], len(receipts), sent.exists()), ('STOPPED', _+1, True))
+                self.assertEqual(sleep.call_count, 6)
+                self.assertTrue(all(call.args == (10,) for call in sleep.call_args_list))
+                sleep.reset_mock()
+                self.assertTrue(all(r['status'] == 'STOPPED' and r['reason'] == 'DRIVE_WRITER_BUSY' for r in receipts))
+                self.assertFalse((state/'2026-12-04-fri-mainline.json').exists())
+            self.assertEqual(sorted(r['notification']['action'] for r in receipts), ['deduped', 'notified'])
+            self.assertEqual([json.loads(line) for line in sent.read_text().splitlines()], [
+                {'title': '週五放料 STOPPED', 'body': '2026-12-04 ep78 本週研究主線名單沒送到寫稿端，原因是鎖忙。請 t11 處理。'}])
+
+    def test_jp67_short_busy_releases_before_upload(self):
+        state = self.root/'state'
+        state.mkdir()
+        key = '2026-12-04-fri-mainline'
+        with (state/(key+'.lock')).open('a+b') as lock:
+            m.fcntl.flock(lock, m.fcntl.LOCK_EX)
+            with patch.object(m.time, 'sleep', side_effect=lambda _: m.fcntl.flock(lock, m.fcntl.LOCK_UN)) as sleep, \
+                    patch.object(m, 'prepare_mainline', return_value={'status': 'READY', 'episode': 'ep78'}) as prepare, \
+                    patch.object(m, 'upload_mainline', return_value={'status': 'DONE', 'episode': 'ep78'}) as upload:
+                result = self.mainline_run()
+                self.assertEqual(result['status'], 'DONE')
+                sleep.assert_called_once_with(10)
+                prepare.assert_called_once()
+                upload.assert_called_once()
+                self.assertIsNone(m.alert_friday_stop(result, runner=self.fail))
+                with m.writer_lock(state, 'other'):
+                    self.assertEqual(self.mainline_run()['status'], 'ALREADY_DONE')
+                self.assertEqual(sleep.call_count, 1)
+
+    def test_jp67_deadline_never_sleeps_into_next_window(self):
+        state = self.root/'state'
+        state.mkdir()
+        with m.writer_lock(state, 'other'), patch.object(m.time, 'sleep', side_effect=self.fail):
+            self.assertEqual(self.mainline_run(29, 55)['status'], 'STOPPED')
+
     def test_both_slots_use_existing_sender_key_and_lock_on_repeat(self):
         # Run the real JS deduper against an isolated flag, with a fake transport only.
         config = self.root/'data/production-notify/telegram-channel.json'
