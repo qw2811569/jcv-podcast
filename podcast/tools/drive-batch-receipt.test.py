@@ -4,7 +4,7 @@ import os, tempfile
 # Isolate HOME before any module is loaded: the Mac running this holds production Drive credentials,
 # and the Drive API tests below load the uploader and drive-cycle.py.
 os.environ['HOME'] = tempfile.mkdtemp(prefix='qop28-test-home-')
-import contextlib, copy, datetime, gzip, hashlib, importlib.util, io, json, shutil, subprocess, threading, unittest
+import base64, contextlib, copy, datetime, gzip, hashlib, importlib.util, io, json, shutil, subprocess, threading, unittest
 from pathlib import Path
 from unittest import mock
 spec = importlib.util.spec_from_file_location('drive_batch_receipt', Path(__file__).with_name('drive-batch-receipt.py'))
@@ -852,6 +852,35 @@ class FeedHookTest(FakeDriveCase):
         self.dc = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.dc)
         base = mock.patch.object(self.dc, 'DRIVE_API_BASE', self.base); base.start(); self.addCleanup(base.stop)
         self.load()
+
+    def test_jp65_late_brief_finds_the_supplement_without_resending_it(self):
+        date, episode = '2026-10-02', 'ep60'
+        source = episode + '/research-mainline-shadow-issuance.json'
+        raw = json.dumps({'episode': episode, 'selection_date': date, 'status': 'FROZEN',
+                          'calls': [{'kind': 'CASH'}]}).encode()
+        # No brief in feed 1. Feed 2 delivers a brief that pins the 17:20 decision.
+        self.b.brief['required_inputs'].append({'path': source, 'bytes': len(raw), 'sha256': sha(raw),
+            'role': 'current_research_mainline_issuance', 'producer_lane': 'none'})
+        self.b.write_brief()
+        self.b.inbox.remove(self.b.inbox_row(source))
+        second = PACKET.replace(b'"feed_number": 1', b'"feed_number": 2')
+        self.b.set_feed(date + '-fri-1', self.b.feed_done(brief=False))
+        self.b.set_feed(date + '-fri-2', self.b.feed_done(second, feed=2))
+        self.b.files[m.PACKET_NAME] = second
+        next(r for r in self.b.inbox if r['Name'] == m.PACKET_NAME).update(
+            Size=len(second), Hashes={'sha256': sha(second)})
+        self.load()
+        snapshot = {'episode': episode, 'files': [{'path': source, 'bytes': len(raw),
+                    'sha256': sha(raw), 'base64': base64.b64encode(raw).decode()}]}
+        # Use the real supplement uploader, independent readback and batch matching code.
+        root = Path(self.tmp.name)
+        with mock.patch.object(self.dc.formal_reader, 'collect', return_value=snapshot):
+            result = self.dc.execute_mainline(NOW.replace(hour=9, minute=21), root / 'state', root / 'runs')
+        self.assertEqual(result['status'], 'DONE', result.get('reason'))
+        code, summary, receipt = self.live(load=False)
+        self.assertEqual((code, receipt['status']), (0, 'COMPLETE'))
+        self.assertTrue(summary['dispatch']['eligible'])
+        self.assertEqual(receipt['handoff']['brief_delivered_by'], [date + '-fri-2'])
 
     def hook(self, date='2026-10-02'):
         return self.dc.batch_receipt_after_feed(self.b.feed, date, podcast_root=self.b.podcast)

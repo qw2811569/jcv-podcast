@@ -188,6 +188,54 @@ class FeedApiTest(unittest.TestCase):
                 patch.object(m.formal_reader, 'open_original', side_effect=lambda base, path, mac: path.open('rb')):
             return m.execute_mainline(now, self.tmp / 'state', self.tmp / 'runs')
 
+    def test_jp65_supplement_independent_of_incomplete_first_feed(self):
+        root, source = self.mainline_tree('STOCK')
+        for status, stage in [('STOPPED', 'prepare'), ('UPLOAD_INTENT_UNKNOWN', 'upload')]:
+            with self.subTest(status=status), tempfile.TemporaryDirectory(dir=self.tmp) as tmp:
+                with patch.object(self, 'tmp', Path(tmp)):
+                    first = self.tmp / 'state/2026-12-04-fri-1.json'
+                    first.parent.mkdir()
+                    original = json.dumps({'date': '2026-12-04', 'slot': 'fri', 'feed_number': 1,
+                        'source_route': m.formal_reader.MAC_LOCAL, 'status': status, 'stage': stage}).encode()
+                    first.write_bytes(original)
+                    result = self.supplement(root)
+                    self.assertEqual(result['status'], 'DONE', result.get('reason'))
+                    self.assertEqual(first.read_bytes(), original)
+                    self.assertEqual(m.delivered_mainline(first.parent, '2026-12-04', 'ep78')['sha256'],
+                                     sha(source.read_bytes()))
+                    with self.assertRaisesRegex(ValueError, 'REQUIRES_READBACK'):
+                        m.first_feed(first.parent, '2026-12-04')
+        self.assertEqual(len(self.puts()), 2)
+        self.assertEqual(self.patched_ids(), [])
+
+    def test_jp65_bad_decision_does_not_stop_other_originals(self):
+        for kind in ('invalid', 'pending', 'drift'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir=self.tmp) as tmp:
+                with patch.object(self, 'tmp', Path(tmp)):
+                    root, source = self.mainline_tree('STOCK')
+                    relative = source.relative_to(root).as_posix()
+                    if kind == 'pending':
+                        journal = root / 'data/mainline-jobs/ep78/commit-journal.json'
+                        journal.parent.mkdir(parents=True)
+                        journal.write_text(json.dumps({'phase': 'WRITTEN'}))
+                    elif kind == 'drift':
+                        path = root / 'ep78/cowork/brief.research.json'
+                        brief = json.loads(path.read_bytes())
+                        brief['required_inputs'].append({'path': relative, 'sha256': '0'*64,
+                                                         'bytes': source.stat().st_size})
+                        path.write_text(json.dumps(brief))
+                    else:
+                        source.write_bytes(b'{')
+                    rc, pointer, _ = route.run_wait(root, 'ep78', '2026-12-04', 'fri')
+                    self.assertEqual(rc, 0, pointer)
+                    manifest = json.loads(Path(pointer['manifest']).read_bytes())
+                    sources = [row['source'] for row in manifest['files']]
+                    self.assertIn('ep78/editorial-intake-sources/research/research-news.json', sources)
+                    self.assertNotIn(relative, sources)
+                    note = Path(manifest['files'][-2]['local_path']).read_text()
+                    self.assertIn('研究主線名單未發行', note)
+                    self.assertNotIn('ep78/research-mainline-shadow-settlement.json', note)
+
     def test_jp65_supplement_only_exact_mainline_and_note_once(self):
         root, source = self.mainline_tree('STOCK')
         self.fake.add('research.json', INBOX, 'application/json', b'first feed')

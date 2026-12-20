@@ -433,6 +433,22 @@ test('Wednesday numeric and canonical episode IDs refer to the same sector board
   }
 })
 
+test('JP-65 feed 2 withholds a malformed decision and still sends the late original', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mainline-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const s = snapshot()
+  const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: packet.data_as_of })
+  const source = 'ep68/research-mainline-shadow-issuance.json'
+  addJson(s, source, { episode: 'ep68', status: 'DRAFT' })
+  addJson(s, 'ep68/late.json', { synthetic: true })
+  const second = buildSession({ snapshot: s, out: path.join(root, 'second'), dataAsOf: packet.data_as_of,
+    feedNumber: 2, previousManifest: JSON.parse(fs.readFileSync(first.manifest)) })
+  const rows = JSON.parse(fs.readFileSync(second.manifest)).files
+  assert.ok(rows.some(row => row.source === 'ep68/late.json'))
+  assert.ok(!rows.some(row => row.source === source))
+  assert.match(fs.readFileSync(rows.at(-2).local_path, 'utf8'), /研究主線名單未發行/u)
+})
+
 test('JP-65 Friday feed 2 holds the read-back mainline and still supplies late originals', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mainline-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
