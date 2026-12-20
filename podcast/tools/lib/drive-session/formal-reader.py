@@ -44,12 +44,14 @@ CARD_SERIES = {'wed': ('每週對帳單', '本週族群榜'),
 CARD_FONTS = ('SOURCE.json', 'NotoSerifTC-VariableFont_wght.ttf', 'NotoSerifTC-OFL.txt',
               'NotoSansTC-VariableFont_wght.ttf', 'NotoSansTC-OFL.txt', 'Gloock-Regular.ttf',
               'Gloock-OFL.txt', 'IBMPlexMono-Regular.ttf', 'IBMPlexMono-Bold.ttf', 'IBMPlexMono-OFL.txt')
+MAINLINE_ISSUANCE = 'research-mainline-shadow-issuance.json'
+MAINLINE_SETTLEMENT = 'research-mainline-shadow-settlement.json'
 CARD_ROOTS = ('deliverables.json', 'recording-binding.json', 'draft.md', 'broadcast-script.md',
               'weekly-scorecard-delivery.json', 'sector-board.json', 'published-calls.json',
               'frozen-calls.json', 'forecast-contracts.json', 'selection-finalization.json',
               'scoring-population.json', 'biaotai-scan.json', 'reveal-scan-contract.json',
               'reveal-daily.json', 'verdicts.computed.json', 'event-forward-register.json',
-              'event-review-verdicts.json', 'research-mainline-shadow-settlement.json',
+              'event-review-verdicts.json', MAINLINE_SETTLEMENT,
               'friday-release-route.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json')
 
 
@@ -347,7 +349,7 @@ def compatible_friday_registry_publish(raw, episode, expected):
         return False
 
 
-def collect(request, *, mac_local=False, on_episode=None):
+def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
     identity, root = source_context(mac_local)
     files, gaps, card_gaps, visited = [], [], [], set()
     total = card_total = 0
@@ -469,13 +471,76 @@ def collect(request, *, mac_local=False, on_episode=None):
             raise ValueError('REGISTRY_EPISODE_NUMBER_MISMATCH')
     if on_episode is not None:
         on_episode(episode)
+    card_plan = set()
+
+    def snapshot():
+        # Reject a collection whose registry changed while reading; no mixed episode snapshot.
+        registry_row = files[0]
+        with open_original(root, root / 'episode-registry.json', mac_local) as source:
+            if hashlib.sha256(source.read(registry_row['bytes'] + 1)).hexdigest() != registry_row['sha256']:
+                raise ValueError('SOURCE_CHANGED_DURING_READ: episode-registry.json' if mac_local
+                                 else 'REGISTRY_CHANGED_DURING_COLLECTION')
+        return {'schema': 'drive-formal-snapshot/v1', 'at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                'identity': identity, 'active_episode': registry['active_episode'], 'episode': episode,
+                'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan), 'writes': 0, 'models': 0}
+
+    mainline_paths = (tuple(f'{episode}/{name}' for name in (MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT))
+                      if entry['slot_type'] == 'fri' else ())
+
+    def collect_mainline(pins):
+        # This is the only route for the decision. Neither a brief nor a card
+        # reference may re-add a rejected original or recurse into its research.
+        nonlocal card_total
+        for relative in mainline_paths:
+            try:
+                try:
+                    (root / relative).lstat()
+                except FileNotFoundError:
+                    continue
+                add_raw(relative, card=True, required=True, expected=pins.get(relative))
+                # A FROZEN file can still be rolled back until the journal commits.
+                journal = root / 'data/mainline-jobs' / episode / 'commit-journal.json'
+                if relative == mainline_paths[0]:
+                    if any(p.is_symlink() for p in (journal, *journal.parents) if root in p.parents):
+                        raise ValueError('SOURCE_MAINLINE_COMMIT_UNSAFE')
+                    try:
+                        journal.lstat()
+                    except FileNotFoundError:
+                        pass  # Older issuances have no journal.
+                    else:
+                        with open_original(root, journal, mac_local) as handle:
+                            commit = json.loads(handle.read(65536))
+                        if not isinstance(commit, dict) or commit.get('phase') != 'COMMITTED':
+                            raise ValueError('SOURCE_MAINLINE_COMMIT_PENDING')
+                        if commit.get('issuance_path') != relative or commit.get('issuance_sha256') != files[-1]['sha256']:
+                            raise ValueError('SOURCE_MAINLINE_COMMIT_MISMATCH')
+                card_plan.add(relative)
+            except (ValueError, OSError, RecursionError):
+                if mainline_only:
+                    raise
+                if relative in card_only:
+                    card_total -= files.pop()['bytes']
+                    card_only.remove(relative)
+                card_gaps.append('研究主線名單未發行（原件讀取或發行驗證未通過）')
+            break
+        visited.update(mainline_paths)
+
+    if mainline_only:
+        if not mainline_paths:
+            raise ValueError('FRIDAY_MAINLINE_ONLY')
+        collect_mainline({})
+        return snapshot()
     # Reserve the research budget for bound core originals and selected transcripts first.
     # Supplement globs and context references may only use the remaining capacity.
     research_brief = f'{episode}/cowork/brief.research.json'
     add(research_brief, required=(root / research_brief).exists() or (root / research_brief).is_symlink())
     brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
+    mainline_pins = {}
     for ref in brief.get('required_inputs', []):
         relative = ref.get('path')
+        if relative in mainline_paths:
+            mainline_pins[relative] = ref
+            continue
         if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
                 and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
             if relative == 'episode-registry.json' and entry['slot_type'] == 'fri' \
@@ -530,6 +595,7 @@ def collect(request, *, mac_local=False, on_episode=None):
                         raise ValueError('TRANSCRIPT_RECEIPT_REFERENCE_INVALID')
                     add(relative, expected=ref, required=True)
         previous = registry['episodes'][previous].get('previous_published_episode')
+    collect_mainline(mainline_pins)
     # Fixed-unit materials are independent of brief and card-template completeness.
     for name in ('每週台股大小事/calendar-feed.json', '每週台股大小事/calendar.json', 'calendar.json'):
         add(episode + '/' + name)
@@ -565,10 +631,14 @@ def collect(request, *, mac_local=False, on_episode=None):
             def follow(value):
                 if isinstance(value, dict):
                     relative = value.get('path')
-                    if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
+                    if relative in mainline_paths or (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
+                        relative = None
                     if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
                         if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
-                            raw_route_input = relative.startswith(episode + '/') and (relative.endswith('/friday-release-route.json') or relative.endswith(('/biaotai-raw-scan.json', '/biaotai-raw-scan.complete.json')) or '/research-mainline-trading-calendar-' in relative)
+                            raw_route_input = relative.startswith(episode + '/') and (
+                                relative.endswith(('/friday-release-route.json', '/biaotai-raw-scan.json',
+                                                   '/biaotai-raw-scan.complete.json'))
+                                or '/research-mainline-trading-calendar-' in relative)
                             add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
                     for item in value.values(): follow(item)
                 elif isinstance(value, list):
@@ -595,7 +665,6 @@ def collect(request, *, mac_local=False, on_episode=None):
             add(prev + '/每週台股大小事/card-data.json')
     # Card inputs have an exact path plan; no directory enumeration or recursive suffix allowance.
     # Errors in this optional material lane must never discard the research snapshot.
-    card_plan = set()
     def card_json(relative):
         row = next((r for r in files if r['path'] == relative), None)
         if not row: return None
@@ -645,7 +714,7 @@ def collect(request, *, mac_local=False, on_episode=None):
 
         def plan(relative, expected=None):
             relative = named_path(relative)
-            if relative is None: return
+            if relative is None or relative in mainline_paths: return
             card_plan.add(relative)
             add(relative, card=True, expected=expected)
 
@@ -685,12 +754,13 @@ def collect(request, *, mac_local=False, on_episode=None):
             if route_exists: plan(f'{ep}/friday-release-route.json')
             delegated = (card_json(f'{ep}/friday-release-route.json') or {}).get('route') == 'app-owner-ruled'
             for name in CARD_ROOTS:
+                if name == MAINLINE_SETTLEMENT and ep == episode: continue
                 if name == 'friday-release-route.json' and not route_exists: continue
                 if name in {'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json'} and not delegated: continue
                 if delegated and not owner and name in {'frozen-calls.json', 'forecast-contracts.json'}: continue
-                if owner and name in {'selection-finalization.json', 'research-mainline-shadow-settlement.json', 'biaotai-scan.json'}: continue
+                if owner and name in {'selection-finalization.json', MAINLINE_SETTLEMENT, 'biaotai-scan.json'}: continue
                 if owner and published['verdict_source'] == 'recorded' and name in {'frozen-calls.json', 'forecast-contracts.json'}: continue
-                if delegated and name in {'selection-finalization.json', 'research-mainline-shadow-settlement.json', 'biaotai-scan.json'}: continue
+                if delegated and name in {'selection-finalization.json', MAINLINE_SETTLEMENT, 'biaotai-scan.json'}: continue
                 if entry['slot_type'] == 'fri' and name == 'sector-board.json': continue
                 if entry['slot_type'] == 'wed' and name not in {'deliverables.json', 'recording-binding.json', 'draft.md',
                         'broadcast-script.md', 'weekly-scorecard-delivery.json', 'sector-board.json'}: continue
@@ -709,7 +779,7 @@ def collect(request, *, mac_local=False, on_episode=None):
                 if relative.endswith(('.html', '.png', '.jpg', '.jpeg')):
                     plan(ep + '/' + relative)
         plan('holdings-disclosure-ledger.json')
-        followed = set()
+        followed = set(mainline_paths)
         while True:
             rows = [r for r in files if r['path'] in card_plan - followed and r['path'].endswith('.json')]
             if not rows: break
@@ -744,15 +814,7 @@ def collect(request, *, mac_local=False, on_episode=None):
     try: collect_cards()
     except Exception as error:
         card_gaps.append('CARD_PLAN_ERROR:' + type(error).__name__)
-    # Reject a collection whose registry changed while reading; no mixed episode snapshot.
-    registry_row = files[0]
-    with open_original(root, root / 'episode-registry.json', mac_local) as source:
-        if hashlib.sha256(source.read(registry_row['bytes'] + 1)).hexdigest() != registry_row['sha256']:
-            raise ValueError('SOURCE_CHANGED_DURING_READ: episode-registry.json' if mac_local
-                             else 'REGISTRY_CHANGED_DURING_COLLECTION')
-    return {'schema': 'drive-formal-snapshot/v1', 'at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            'identity': identity, 'active_episode': registry['active_episode'], 'episode': episode,
-            'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan), 'writes': 0, 'models': 0}
+    return snapshot()
 
 
 def transport_plan(snapshot):

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, routePath } from './lib/friday-release-route.mjs'
+import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, routePath, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT } from './lib/friday-release-route.mjs'
 
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 import crypto from 'node:crypto'
@@ -2105,9 +2105,30 @@ export function buildCoworkBrief({
       const pins = fs.existsSync(path.join(root, episodeArg, 'biaotai-raw-scan.json'))
         ? appRawReceipts({ podcastDir: root, episode: episodeArg })
         : [{ path: routePath(episodeArg) }]
+      const roles = {
+        'friday-release-route.json': 'friday_release_route',
+        'biaotai-raw-scan.json': 'friday_raw_scan',
+        'biaotai-raw-scan.complete.json': 'friday_raw_completion',
+        [`research-mainline-trading-calendar-${route.air_date}.json`]: 'friday_raw_calendar',
+        [MAINLINE_ISSUANCE]: 'current_research_mainline_issuance',
+        [MAINLINE_SETTLEMENT]: 'current_research_mainline_settlement',
+      }
       for (const pin of pins) {
-        const receipt = makeReceipt(pin.path.endsWith('friday-release-route.json') ? 'friday_release_route' : pin.path.includes('trading-calendar-') ? 'friday_raw_calendar' : pin.path.endsWith('.complete.json') ? 'friday_raw_completion' : 'friday_raw_scan', pin.path)
-        if (pin.sha256 && (receipt.sha256 !== pin.sha256 || receipt.bytes !== pin.bytes)) fail('app raw receipt drift')
+        const name = path.basename(pin.path)
+        const decision = name === MAINLINE_ISSUANCE || name === MAINLINE_SETTLEMENT
+        // A decision can be withdrawn between the two reads. Never pin its replacement
+        // or lose the mandatory scan receipts to that race.
+        let receipt
+        try {
+          receipt = makeReceipt(roles[name], pin.path)
+        } catch (error) {
+          if (decision && error instanceof CoworkBriefError) continue
+          throw error
+        }
+        if (pin.sha256 && (receipt.sha256 !== pin.sha256 || receipt.bytes !== pin.bytes)) {
+          if (decision) continue
+          fail('app raw receipt drift')
+        }
         receipts.push(receipt)
       }
     }

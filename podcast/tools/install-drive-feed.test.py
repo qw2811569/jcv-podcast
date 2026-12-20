@@ -17,6 +17,7 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
     'podcast/tools/lib/telegram-channel-config.mjs',
     'podcast/tools/lib/drive-session/card-materials.mjs',
+    'podcast/tools/lib/research-mainline-statuses.mjs',
     'podcast/tools/lib/friday-release-route.mjs', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
@@ -182,7 +183,8 @@ sys.exit(m['supervise'](work, started+1))'''
             pinned = subprocess.check_output(['git', 'show', sha+':deploy/drive-feed-launchd-wrapper.py'], text=True, cwd=ROOT)
             self.assertEqual(agent['ProgramArguments'][3], pinned)
             self.assertEqual(agent['StartCalendarInterval'], [{'Weekday': 3, 'Hour': 15, 'Minute': 35},
-                {'Weekday': 5, 'Hour': 15, 'Minute': 35}, {'Weekday': 5, 'Hour': 18, 'Minute': 40}])
+                {'Weekday': 5, 'Hour': 15, 'Minute': 35}, {'Weekday': 5, 'Hour': 17, 'Minute': 20},
+                {'Weekday': 5, 'Hour': 18, 'Minute': 40}])
             self.assertNotIn('RunAtLoad', agent)
             self.assertEqual(agent['Umask'], 0o077)
             self.assertEqual(set(agent['EnvironmentVariables']),
@@ -200,9 +202,11 @@ sys.exit(m['supervise'](work, started+1))'''
             exec(agent['ProgramArguments'][3], wrapper)
             self.assertEqual(wrapper['MAX_SECONDS'], 22500)
             taipei = datetime.timezone(datetime.timedelta(hours=8))
-            for day, hour, minute in [(25, 15, 35), (27, 15, 35), (27, 18, 40)]:
+            for day, hour, minute in [(25, 15, 35), (27, 15, 35), (27, 17, 20), (27, 18, 40)]:
                 self.assertTrue(wrapper['on_schedule'](datetime.datetime(2026, 11, day, hour, minute, tzinfo=taipei)))
                 self.assertFalse(wrapper['on_schedule'](datetime.datetime(2026, 11, day, hour, minute+1, tzinfo=taipei)))
+            self.assertFalse(wrapper['on_schedule'](datetime.datetime(2026, 11, 25, 17, 20, tzinfo=taipei)))
+            self.assertEqual(wrapper['SLOT_KEYS'][(4, 17, 20)], ('fri', 'mainline'))
             target = base/'entry'; target.write_bytes(b'original')
             digest = lambda raw: hashlib.sha256(raw).hexdigest()
             sums = base/'SHA256SUMS'; sums.write_text(digest(b'original') + '  entry\n')
@@ -660,6 +664,11 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
                 finally: os.chdir(cwd)
                 self.assertEqual(executed[0][1][:3], [sys.executable, '-I', str(target)])
                 self.assertEqual(executed[0][0], sys.executable)
+                self.assertNotIn('--mainline-only', executed[0][1])
+                when[0] = dt.datetime(2026, 12, 11, 9, 20, tzinfo=dt.timezone.utc)
+                try: self.assertIsNone(g['run_feed'](release, pin, st, pins))
+                finally: os.chdir(cwd)
+                self.assertEqual(executed[1][1][-1], '--mainline-only')
 
     def test_release_and_state_locations_are_enforced(self):
         wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))

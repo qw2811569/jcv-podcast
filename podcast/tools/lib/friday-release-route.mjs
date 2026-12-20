@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { recordingNotionWriter } from './workspace-roots.mjs'
+import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './research-mainline-statuses.mjs'
 
 export const ROUTE_SCHEMA = 'friday-release-route/v1'
 export const ROUTE_EFFECTIVE_DATE = '2026-11-06'
@@ -88,6 +89,36 @@ export function declareFridayReleaseRoute({ podcastDir, now = new Date() }) {
   fs.writeFileSync(path.join(podcastDir, relative), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' })
   return readFridayReleaseRoute({ podcastDir, episode, registry })
 }
+export const MAINLINE_ISSUANCE = 'research-mainline-shadow-issuance.json'
+export const MAINLINE_SETTLEMENT = 'research-mainline-shadow-settlement.json'
+export const MAINLINE_GAP = '研究主線名單未發行'
+
+// Project the producer's frozen decision only. Its research references are not new feed inputs.
+export function mainlineReceipt(episode, airDate, read) {
+  for (const name of [MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT]) {
+    const relative = `${episode}/${name}`
+    let raw, value
+    try {
+      raw = read(relative)
+      if (raw == null) continue
+      value = JSON.parse(raw)
+    } catch {
+      // Withhold this decision only. Never fall back to a settlement for a broken issuance.
+      return null
+    }
+    if (value?.episode !== episode) return null
+    if (name === MAINLINE_ISSUANCE) {
+      const calls = value.calls
+      if (value.status !== 'FROZEN' || value.selection_date !== airDate || !Array.isArray(calls)
+        || !calls.length || !(calls.every(call => call?.kind === 'STOCK') || (calls.length === 1 && calls[0]?.kind === 'CASH'))) {
+        return null
+      }
+    } else if (value.issuance_ref !== null || !FRIDAY_PROCESS_TERMINAL_STATUSES.includes(value.status)) return null
+    return { path: relative, sha256: sha(raw), bytes: raw.length }
+  }
+  return null
+}
+
 export function appRawReceipts({ podcastDir, episode, registry = null }) {
   const route = readFridayReleaseRoute({ podcastDir, episode, registry })
   if (route?.route !== APP_ROUTE) return []
@@ -107,7 +138,22 @@ export function appRawReceipts({ podcastDir, episode, registry = null }) {
   if (completion.schema !== 'biaotai-app-raw-complete/v1' || completion.episode !== episode
     || !isDeepStrictEqual(completion.scan_ref, scanRef) || !isDeepStrictEqual(completion.route_ref, routeRef)
     || !isDeepStrictEqual(completion.calendar_ref, calendarRef)) throw Error('FRIDAY_RAW_COMPLETION_BINDING_INVALID')
-  return [routeRef, scanRef, calendarRef, completionRef]
+  const pins = [routeRef, scanRef, calendarRef, completionRef]
+  const result = mainlineReceipt(episode, route.air_date, relative =>
+    fs.lstatSync(path.join(podcastDir, relative), { throwIfNoEntry: false }) && regularBytes(podcastDir, relative))
+  if (!result) return pins
+  if (result.path.endsWith(MAINLINE_ISSUANCE)) {
+    const journal = `data/mainline-jobs/${episode}/commit-journal.json`
+    try {
+      if (fs.lstatSync(path.join(podcastDir, journal), { throwIfNoEntry: false })) {
+        const commit = JSON.parse(regularBytes(podcastDir, journal))
+        if (commit?.phase !== 'COMMITTED' || commit.issuance_path !== result.path || commit.issuance_sha256 !== result.sha256) return pins
+      }
+    } catch {
+      return pins
+    }
+  }
+  return [...pins, result]
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {

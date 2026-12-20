@@ -89,6 +89,11 @@ test('packet binds exact card inventory and preserves research readiness when ma
     assert.equal(cards.slot, 'fri')
     assert.equal(cards.complete, false)
     assert.ok(manifest.card_materials_gaps.length)
+    const first = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').split('## 本集固定單元')[0]
+    assert.deepEqual(cards.gaps, manifest.card_materials_gaps)
+    assert.ok(cards.gaps.includes('研究主線名單未發行'))
+    for (const gap of cards.gaps) assert.ok(first.includes(gap), gap)
+    assert.doesNotMatch(first, /research-mainline-shadow-settlement\.json/u)
     assert.ok(manifest.gaps.some(gap => gap.startsWith('card-materials: ')))
     for (const row of cards.files) assert.equal(sha(fs.readFileSync(row.local_path)), row.sha256)
     assert.match(fs.readFileSync(manifest.files.at(-2).local_path, 'utf8'), /card-materials\/ep68/)
@@ -430,6 +435,45 @@ test('Wednesday numeric and canonical episode IDs refer to the same sector board
     run(s, { dataAsOf: '2026-11-04', inspect(result) {
       assert.equal(result.other_gaps.some(gap => gap.startsWith('ep69/sector-board.json:')), ![69, 'ep69'].includes(boardEpisode))
     } })
+  }
+})
+
+test('JP-65 feed 2 withholds a malformed decision and still sends the late original', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mainline-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const s = snapshot()
+  const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: packet.data_as_of })
+  const source = 'ep68/research-mainline-shadow-issuance.json'
+  addJson(s, source, { episode: 'ep68', status: 'DRAFT' })
+  addJson(s, 'ep68/late.json', { synthetic: true })
+  const second = buildSession({ snapshot: s, out: path.join(root, 'second'), dataAsOf: packet.data_as_of,
+    feedNumber: 2, previousManifest: JSON.parse(fs.readFileSync(first.manifest)) })
+  const rows = JSON.parse(fs.readFileSync(second.manifest)).files
+  assert.ok(rows.some(row => row.source === 'ep68/late.json'))
+  assert.ok(!rows.some(row => row.source === source))
+  assert.match(fs.readFileSync(rows.at(-2).local_path, 'utf8'), /研究主線名單未發行/u)
+})
+
+test('JP-65 Friday feed 2 holds the read-back mainline and still supplies late originals', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mainline-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const s = snapshot()
+  const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: packet.data_as_of })
+  const previousManifest = JSON.parse(fs.readFileSync(first.manifest))
+  const source = 'ep68/research-mainline-shadow-issuance.json'
+  addJson(s, source, { episode: 'ep68', status: 'FROZEN', selection_date: packet.air_date, calls: [{ kind: 'CASH' }] })
+  const sha256 = s.files.at(-1).sha256
+  addJson(s, 'ep68/late.json', { synthetic: true })
+  for (const [mode, digest] of [['same', sha256], ['drift', 'a'.repeat(64)], ['unverified', null], ['absent', null]]) {
+    const second = buildSession({ snapshot: s, out: path.join(root, mode), dataAsOf: packet.data_as_of, feedNumber: 2,
+      previousManifest: { ...previousManifest, mainline_readback_failed: mode === 'unverified', mainline_supplement: digest && { source, sha256: digest } } })
+    const manifest = JSON.parse(fs.readFileSync(second.manifest))
+    assert.equal(manifest.files.some(row => row.source === source), mode === 'absent')
+    assert.ok(manifest.files.some(row => row.source === 'ep68/late.json'))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    if (digest) assert.match(note, /START-HERE-EP68-mainline.md/u)
+    if (mode === 'unverified') assert.match(note, /回執無法核對/u)
+    if (mode === 'drift') assert.match(note, /不覆蓋/u)
   }
 })
 

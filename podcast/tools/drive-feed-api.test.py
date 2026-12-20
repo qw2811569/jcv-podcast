@@ -135,6 +135,211 @@ class FeedApiTest(unittest.TestCase):
         self.assertEqual(self.fake.files[PACKET]['data'], POLLUTED_PACKET)
 
     # ---------- end-to-end ----------
+    def mainline_tree(self, kind):
+        root = self.tmp / 'source'
+        route.source_tree(root, 'ep78', '2026-12-04', 'fri')
+        (root / 'ep78/friday-release-route.json').write_text(json.dumps({
+            'schema': 'friday-release-route/v1', 'route': 'app-owner-ruled', 'episode': 'ep78',
+            'air_date': '2026-12-04', 'producer': 'post-close-trigger', 'adoption': 'R075/G15-2026-11-02',
+            'declared_at': '2026-12-04T07:30:00Z', 'configuration_scope': 'route-fields/v1',
+            'configuration_sha256': 'a'*64,
+            'registry_identity': {'episode': 78, 'air_date': '2026-12-04', 'slot_type': 'fri'}}))
+        if kind is None:
+            return root, None
+        if kind == 'MISSED_ISSUANCE':
+            value = {'episode': 'ep78', 'status': kind, 'issuance_ref': None}
+            source = root / 'ep78/research-mainline-shadow-settlement.json'
+        else:
+            call = {'kind': kind}
+            if kind == 'STOCK':
+                call.update(stock_id='0001', name='測試一號')
+            value = {'episode': 'ep78', 'selection_date': '2026-12-04', 'status': 'FROZEN', 'calls': [call],
+                     'source_refs': [{'path': 'ep78/other.json', 'sha256': sha(b'{}')}]}
+            (root / 'ep78/other.json').write_bytes(b'{}')
+            source = root / 'ep78/research-mainline-shadow-issuance.json'
+        source.write_text(json.dumps(value, ensure_ascii=False, indent=2) + chr(10))
+        return root, source
+
+    def test_jp65_friday_app_session(self):
+        for kind in ('STOCK', 'CASH', 'MISSED_ISSUANCE', None):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir=self.tmp) as tmp:
+                with patch.object(self, 'tmp', Path(tmp)):
+                    root, source = self.mainline_tree(kind)
+                    rc, pointer, _ = route.run_wait(root, 'ep78', '2026-12-04', 'fri')
+                    self.assertEqual(rc, 0, pointer)
+                    manifest = json.loads(Path(pointer['manifest']).read_bytes())
+                    note = Path(manifest['files'][-2]['local_path']).read_text()
+                    self.assertEqual('研究主線名單未發行' in note, kind is None)
+                    self.assertEqual('研究主線名單未發行' in str(manifest['gaps']), kind is None)
+                    self.assertIn('START-HERE-EP78-mainline.md', note)
+                    cards = json.loads(Path(manifest['card_materials']['local_path']).read_bytes())
+                    for rows in (manifest['files'], cards['files']):
+                        self.assertNotIn('ep78/other.json', [r['source'] for r in rows])
+                        results = [r for r in rows if r['source'].startswith('ep78/research-mainline-shadow-')]
+                        self.assertEqual(len(results), int(source is not None))
+                        if source:
+                            self.assertEqual(results[0]['source'], source.relative_to(root).as_posix())
+                            self.assertEqual(results[0]['sha256'], sha(source.read_bytes()))
+                            self.assertEqual(Path(results[0]['local_path']).read_bytes(), source.read_bytes())
+
+    def supplement(self, root):
+        now = datetime.datetime(2026, 12, 4, 17, 20, tzinfo=m.TAIPEI)
+        with patch.object(m.formal_reader, 'source_context', return_value=({'kind': m.formal_reader.MAC_LOCAL}, root)), \
+                patch.object(m.formal_reader, 'open_original', side_effect=lambda base, path, mac: path.open('rb')):
+            return m.execute_mainline(now, self.tmp / 'state', self.tmp / 'runs')
+
+    def test_jp65_supplement_independent_of_incomplete_first_feed(self):
+        root, source = self.mainline_tree('STOCK')
+        for status, stage in [('STOPPED', 'prepare'), ('UPLOAD_INTENT_UNKNOWN', 'upload')]:
+            with self.subTest(status=status), tempfile.TemporaryDirectory(dir=self.tmp) as tmp:
+                with patch.object(self, 'tmp', Path(tmp)):
+                    first = self.tmp / 'state/2026-12-04-fri-1.json'
+                    first.parent.mkdir()
+                    original = json.dumps({'date': '2026-12-04', 'slot': 'fri', 'feed_number': 1,
+                        'source_route': m.formal_reader.MAC_LOCAL, 'status': status, 'stage': stage}).encode()
+                    first.write_bytes(original)
+                    result = self.supplement(root)
+                    self.assertEqual(result['status'], 'DONE', result.get('reason'))
+                    self.assertEqual(first.read_bytes(), original)
+                    self.assertEqual(m.delivered_mainline(first.parent, '2026-12-04', 'ep78')['sha256'],
+                                     sha(source.read_bytes()))
+                    with self.assertRaisesRegex(ValueError, 'REQUIRES_READBACK'):
+                        m.first_feed(first.parent, '2026-12-04')
+        self.assertEqual(len(self.puts()), 2)
+        self.assertEqual(self.patched_ids(), [])
+
+    def test_jp65_bad_decision_does_not_stop_other_originals(self):
+        for kind in ('invalid', 'pending', 'drift'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir=self.tmp) as tmp:
+                with patch.object(self, 'tmp', Path(tmp)):
+                    root, source = self.mainline_tree('STOCK')
+                    relative = source.relative_to(root).as_posix()
+                    if kind == 'pending':
+                        journal = root / 'data/mainline-jobs/ep78/commit-journal.json'
+                        journal.parent.mkdir(parents=True)
+                        journal.write_text(json.dumps({'phase': 'WRITTEN'}))
+                    elif kind == 'drift':
+                        path = root / 'ep78/cowork/brief.research.json'
+                        brief = json.loads(path.read_bytes())
+                        brief['required_inputs'].append({'path': relative, 'sha256': '0'*64,
+                                                         'bytes': source.stat().st_size})
+                        path.write_text(json.dumps(brief))
+                    else:
+                        source.write_bytes(b'{')
+                    rc, pointer, _ = route.run_wait(root, 'ep78', '2026-12-04', 'fri')
+                    self.assertEqual(rc, 0, pointer)
+                    manifest = json.loads(Path(pointer['manifest']).read_bytes())
+                    sources = [row['source'] for row in manifest['files']]
+                    self.assertIn('ep78/editorial-intake-sources/research/research-news.json', sources)
+                    self.assertNotIn(relative, sources)
+                    note = Path(manifest['files'][-2]['local_path']).read_text()
+                    self.assertIn('研究主線名單未發行', note)
+                    self.assertNotIn('ep78/research-mainline-shadow-settlement.json', note)
+
+    def test_jp65_supplement_only_exact_mainline_and_note_once(self):
+        root, source = self.mainline_tree('STOCK')
+        self.fake.add('research.json', INBOX, 'application/json', b'first feed')
+        old = {key: row['data'] for key, row in self.fake.files.items() if row['mimeType'] != FOLDER}
+        result = self.supplement(root)
+        self.assertEqual(result['status'], 'DONE', result)
+        self.assertEqual(self.patched_ids(), [])
+        self.assertEqual(len(self.puts()), 2)
+        for key, raw in old.items():
+            self.assertEqual(self.fake.files[key]['data'], raw)
+        name = f'EP78-ep78__{source.stem}-{sha(source.read_bytes())[:16]}.json'
+        ident, = self.fake.by_name(INBOX, name)
+        self.assertEqual(self.fake.files[ident]['data'], source.read_bytes())
+        note, = self.fake.by_name(INBOX, 'START-HERE-EP78-mainline.md')
+        self.assertIn(sha(source.read_bytes()), self.fake.files[note]['data'].decode())
+        self.assertEqual(self.supplement(root)['status'], 'ALREADY_DONE')
+        self.assertEqual(len(self.puts()), 2)
+        self.assertEqual(m.first_feed(self.tmp / 'state', '2026-12-04'), (None, None))
+        self.assertEqual(m.delivered_mainline(self.tmp / 'state', '2026-12-04', 'ep78'),
+                         {'source': source.relative_to(root).as_posix(), 'sha256': sha(source.read_bytes())})
+        Path(result['upload']['readback_path']).write_bytes(b'{}')
+        with self.assertRaisesRegex(ValueError, 'MAINLINE_READBACK_SHA_MISMATCH'):
+            m.delivered_mainline(self.tmp / 'state', '2026-12-04', 'ep78')
+
+    def test_jp65_supplement_missing_visible(self):
+        root, _ = self.mainline_tree(None)
+        result = self.supplement(root)
+        self.assertEqual(result['status'], 'DONE', result)
+        note, = self.fake.by_name(INBOX, 'START-HERE-EP78-mainline.md')
+        self.assertIn('研究主線名單未發行', self.fake.files[note]['data'].decode())
+        self.assertEqual(len(self.puts()), 1)
+        self.assertEqual(self.patched_ids(), [])
+        self.assertIsNone(m.delivered_mainline(self.tmp / 'state', '2026-12-04', 'ep78'))
+
+    def test_jp65_supplement_reuses_same_bytes(self):
+        root, source = self.mainline_tree('MISSED_ISSUANCE')
+        name = f'EP78-ep78__{source.stem}-{sha(source.read_bytes())[:16]}.json'
+        self.fake.add(name, INBOX, 'application/json', source.read_bytes())
+        result = self.supplement(root)
+        self.assertEqual(result['status'], 'DONE', result)
+        self.assertEqual(len(self.puts()), 1)
+        self.assertEqual(self.patched_ids(), [])
+        note, = self.fake.by_name(INBOX, 'START-HERE-EP78-mainline.md')
+        self.assertIn('這週沒有名單', self.fake.files[note]['data'].decode())
+
+    def test_jp65_supplement_refuses_wrong_episode_or_date(self):
+        root, source = self.mainline_tree('STOCK')
+        original = json.loads(source.read_bytes())
+        for bad in ({'episode': 'ep76'}, {'selection_date': '2026-11-27'}, {'status': 'DRAFT'}):
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory(dir=self.tmp) as tmp:
+                source.write_text(json.dumps({**original, **bad}))
+                with patch.object(self, 'tmp', Path(tmp)):
+                    self.assertEqual(self.supplement(root)['status'], 'STOPPED')
+                self.assertEqual(self.puts(), [])
+
+    def test_jp65_pending_commit_is_not_an_issuance(self):
+        root, source = self.mainline_tree('CASH')
+        journal = root / 'data/mainline-jobs/ep78/commit-journal.json'
+        journal.parent.mkdir(parents=True)
+        commit = {'phase': 'COMMITTED', 'issuance_path': source.relative_to(root).as_posix(),
+                  'issuance_sha256': sha(source.read_bytes())}
+        request = {'air_date': '2026-12-04', 'slot': 'fri'}
+        for fault in ({'phase': 'WRITTEN'}, {'issuance_sha256': 'a'*64}):
+            journal.write_text(json.dumps({**commit, **fault}))
+            snapshot = route.collect_local(root, request)
+            self.assertNotIn(commit['issuance_path'], [r['path'] for r in snapshot['files']])
+            self.assertIn('研究主線名單未發行', str(snapshot['card_gaps']))
+        journal.write_text(json.dumps(commit))
+        paths = [r['path'] for r in route.collect_local(root, request)['files']]
+        self.assertIn(commit['issuance_path'], paths)
+        self.assertNotIn(journal.relative_to(root).as_posix(), paths)
+
+    def test_jp65_pending_publisher_retried_before_any_upload(self):
+        root, source = self.mainline_tree('CASH')
+        journal = root / 'data/mainline-jobs/ep78/commit-journal.json'
+        journal.parent.mkdir(parents=True)
+        journal.write_text('{"phase":"WRITTEN"}')
+
+        class Clock(datetime.datetime):
+            @classmethod
+            def now(cls, tz):
+                return cls(2026, 12, 4, 17, 21, tzinfo=m.TAIPEI).astimezone(tz)
+
+        def commit(delay):
+            self.assertEqual(self.puts(), [])
+            journal.write_text(json.dumps({'phase': 'COMMITTED', 'issuance_path': 'ep78/' + source.name,
+                                           'issuance_sha256': sha(source.read_bytes())}))
+
+        with patch.object(m.datetime, 'datetime', Clock), patch.object(m, 'time', wraps=m.time) as timer:
+            timer.sleep.side_effect = commit
+            self.assertEqual(self.supplement(root)['status'], 'DONE')
+            timer.sleep.assert_called_once_with(10)
+        self.assertEqual(len(self.puts()), 2)
+
+    def test_jp65_supplement_conflict_no_overwrite_or_retry(self):
+        root, source = self.mainline_tree('CASH')
+        name = f'EP78-ep78__{source.stem}-{sha(source.read_bytes())[:16]}.json'
+        old = self.fake.add(name, INBOX, 'application/json', b'first feed')
+        self.assertEqual(self.supplement(root)['status'], 'STOPPED')
+        self.assertEqual(self.supplement(root)['status'], 'ALREADY_STOPPED')
+        self.assertEqual(self.fake.files[old]['data'], b'first feed')
+        self.assertEqual(self.puts(), [])
+        self.assertEqual(self.patched_ids(), [])
+
     def test_new_files_then_status_and_packet_updated_in_place_and_ledger_done(self):
         ready = self.prepare()
         result = self.run_slot(ready)

@@ -17,7 +17,7 @@ import subprocess
 import sys
 import uuid
 
-SCHEDULE = ((2, 15, 35), (4, 15, 35), (4, 18, 40))  # Python weekdays
+SCHEDULE = ((2, 15, 35), (4, 15, 35), (4, 17, 20), (4, 18, 40))  # Python weekdays
 MAX_SECONDS = 22500
 ENV_KEYS = ('HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS')
 RUN_MARKER = 'JCV_DRIVE_FEED_RUN_ID'
@@ -38,7 +38,8 @@ DIRECTORY_PIN_ENV = 'JCV_FEED_FORMAL_DIRECTORY_PIN'
 DISKUTIL = '/usr/sbin/diskutil'
 IOREG = '/usr/sbin/ioreg'
 DF = '/bin/df'
-SLOT_KEYS = {(2, 15, 35): ('wed', None), (4, 15, 35): ('fri', 1), (4, 18, 40): ('fri', 2)}
+SLOT_KEYS = {(2, 15, 35): ('wed', None), (4, 15, 35): ('fri', 1),
+             (4, 17, 20): ('fri', 'mainline'), (4, 18, 40): ('fri', 2)}
 
 
 def on_schedule(now):
@@ -342,7 +343,7 @@ def verify_cutover(state):
     # inbox alone are not enough to prove the slot's intent was preserved.
     if runs.exists() and any(runs.iterdir()) and not (ledger.is_dir() and any(
             row.is_file() and not row.is_symlink() and re.fullmatch(
-                r'\d{4}-\d{2}-\d{2}-(?:wed|fri(?:-[12])?)\.json', row.name) for row in ledger.iterdir())):
+                r'\d{4}-\d{2}-\d{2}-(?:wed|fri(?:-[12]|-mainline)?)\.json', row.name) for row in ledger.iterdir())):
         raise ValueError('MAC_FEED_STATE_MISSING_AFTER_RUN: verify prior Drive writes before restarting')
 
 
@@ -426,10 +427,10 @@ def preflight_stop(root, state, now, code, *, runner=subprocess.run, alert=True,
 
 def run_feed(root, expected, state, pins_raw, *, runner=subprocess.run):
     now = lambda: dt.datetime.now(dt.timezone.utc)
-    if not on_schedule(now()):
+    started = now()
+    if not on_schedule(started):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return 0
-    started = now()
     verify_state_location(state)
     try:
         # Trust first: nothing on the SSD is executed until host, volume and directories pass.
@@ -445,7 +446,7 @@ def run_feed(root, expected, state, pins_raw, *, runner=subprocess.run):
         # Stop immediately; leave a slot-correlated, de-identified STOP for the monitor.
         preflight_stop(root, state, started, report['status'], runner=runner, verified=verified, device=device)
         return 1
-    if not on_schedule(now()):
+    if now().replace(second=0, microsecond=0) != started.replace(second=0, microsecond=0):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return 0
     try:
@@ -453,10 +454,14 @@ def run_feed(root, expected, state, pins_raw, *, runner=subprocess.run):
     except ValueError as error:
         preflight_stop(root, state, started, str(error), runner=runner, alert=False)
         return 1
+    taipei = started.astimezone(dt.timezone(dt.timedelta(hours=8)))
+    _, window = SLOT_KEYS[(taipei.weekday(), taipei.hour, taipei.minute)]
+    # Carry the selected slot across exec, even if the clock ticks into the next minute.
+    extra = ['--mainline-only'] if window == 'mainline' else []
     os.chdir(root)
     # The interpreter stays the plist-pinned system Python (not on the SSD, not UUID-bound).
     os.execve(sys.executable, [sys.executable, '-I', str(entry),
-                              '--state-root', str(state/'state'), '--run-root', str(state/'runs')],
+                              '--state-root', str(state/'state'), '--run-root', str(state/'runs'), *extra],
               {**{key: os.environ[key] for key in (*ENV_KEYS, RUN_MARKER)},
                DIRECTORY_PIN_ENV: f'clone={pins["clone"]}'})
 

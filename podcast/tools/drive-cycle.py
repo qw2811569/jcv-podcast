@@ -254,7 +254,7 @@ def feed_number_for(now):
     return 2 if local.weekday() == 4 and (local.hour, local.minute) >= (18, 40) else 1
 
 
-def first_feed(state_root, date):
+def first_feed(state_root, date, *, mainline_only=False):
     """Only a proved pre-upload stop or absence permits a late first delivery."""
     state = Path(state_root) / (date + '-fri-1.json')
     claimed = any(p.exists() or p.is_symlink() for p in (
@@ -263,7 +263,7 @@ def first_feed(state_root, date):
     if state.is_symlink():
         raise ValueError('FIRST_FEED_STATE_UNSAFE')
     if not state.exists():
-        if claimed:
+        if claimed and not mainline_only:
             raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
         return None, None
     if not state.is_file():
@@ -271,6 +271,10 @@ def first_feed(state_root, date):
     first = json.loads(state.read_bytes())
     if first.get('date') != date or first.get('slot') != 'fri' or first.get('feed_number') != 1:
         raise ValueError('FIRST_FEED_IDENTITY_INVALID')
+    # The supplement never writes a packet or retries the first batch. Only a
+    # completed first batch can provide a verified episode and manifest here.
+    if mainline_only and first.get('status') in {'STOPPED', 'UPLOAD_INTENT_UNKNOWN', 'RETRYABLE'}:
+        return None, None
     if first.get('status') != 'DONE' and (first.get('resume') or claimed):
         raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
     if first.get('status') == 'STOPPED' and first.get('stage') in {'prepare', 'method_preflight'} and 'upload' not in first:
@@ -967,8 +971,7 @@ ALLOWED_RESULTS = {'create_or_reuse_exact': {'CREATED', 'REUSED'},
                    'update_existing_id': {'REUSED', 'UPDATED'}, 'existing_id_exact': {'REUSED'}}
 
 
-def api_delivered(ready, final, plan_manifest, receipt):
-    """Project a DONE uploader receipt onto the existing feed receipt fields (ledger-compatible)."""
+def verify_api_rows(plan_manifest, receipt):
     rows, got = plan_manifest['files'], receipt.get('files')
     if receipt.get('status') != 'DONE' or not isinstance(got, list) or len(got) != len(rows) \
             or not isinstance(receipt.get('folders'), list):
@@ -995,6 +998,12 @@ def api_delivered(ready, final, plan_manifest, receipt):
             raise ValueError('API_RECEIPT_BEFORE_SHA_MISSING: ' + row['relative_path'])
         if '/' not in row['relative_path'] and item.get('parent_id') != root:
             raise ValueError('API_RECEIPT_PARENT_MISMATCH: ' + row['relative_path'])
+    return rows, got
+
+
+def api_delivered(ready, final, plan_manifest, receipt):
+    """Project a DONE uploader receipt onto the existing feed receipt fields (ledger-compatible)."""
+    rows, got = verify_api_rows(plan_manifest, receipt)
     count = len(final['files']) - 1
     card_rows = card_material_rows(final)[0]
     plan = ready.get('method_plan', {'methods': [], 'method_gaps': []})
@@ -1132,13 +1141,13 @@ def verify_api_evidence(ready, delivered, final):
     resolve_card_destinations(final, delivered)
 
 
-def run_api_uploader(manifest, receipt, log):
+def run_api_uploader(manifest, receipt, log, *, timeout=5400):
     """The only Drive writer: `<this python> -I drive_api_uploader.py upload` (no model, no codex)."""
     command = [sys.executable, '-I', str(UPLOADER), 'upload', '--manifest', str(manifest), '--receipt', str(receipt)]
     if DRIVE_API_BASE is not None:
         command += ['--api-base', DRIVE_API_BASE, '--backoff', '0', '--read-retries', '1', '--timeout', '10']
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=5400)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
         output, code = result.stdout + result.stderr, result.returncode
     except subprocess.TimeoutExpired as error:
         output, code = f'{error.stdout or ""}{error.stderr or ""}\nUPLOADER_TIMEOUT', None
@@ -1296,6 +1305,136 @@ def api_upload(ready, reader=None):
                 'write_state': 'DONE_UNPROVEN'}
 
 
+def mainline_inbox_name(episode, source, digest):
+    """inboxName for the two fixed epNN/*.json paths, checked against drive-batch-plan in tests."""
+    return f"{episode.upper()}-{episode}__{Path(source).stem}-{digest[:16]}.json"
+
+
+def prepare_mainline(date, state_root, run_root):
+    """Freeze only the same-episode Friday decision and its inbox pointer (or gap)."""
+    if (Path(state_root) / f'{date}-fri.json').exists():
+        raise ValueError('LEGACY_FRIDAY_STATE_REQUIRES_READBACK')
+    expected, previous = first_feed(state_root, date, mainline_only=True)
+    # Retry only a publisher still committing, before freezing anything or starting an upload.
+    limit = datetime.datetime.fromisoformat(date + 'T17:29:00').replace(tzinfo=TAIPEI)
+    for attempt in range(10):
+        try:
+            snapshot = formal_reader.collect({'air_date': date, 'slot': 'fri'}, mac_local=True, mainline_only=True)
+            break
+        except ValueError as error:
+            if str(error) != 'SOURCE_MAINLINE_COMMIT_PENDING' or attempt == 9 \
+                    or datetime.datetime.now(TAIPEI) + datetime.timedelta(seconds=10) >= limit:
+                raise
+            time.sleep(10)
+    episode = snapshot['episode']
+    if expected and expected != episode:
+        raise ValueError('FIRST_FEED_EPISODE_MISMATCH')
+    run = Path(run_root).resolve() / f'{date}-fri-mainline'
+    run.mkdir(mode=0o700, parents=True, exist_ok=False)
+    rows = []
+
+    def freeze(relative, raw):
+        target = run / Path(relative).name
+        rows.append({'relative_path': relative, 'local_path': str(target), 'bytes': len(raw),
+                     'sha256': write_new(target, raw), 'mime': MATERIAL_MIME[target.suffix],
+                     'operation': 'create_or_reuse_exact', 'publish_last': False})
+
+    issuance = f'{episode}/{formal_reader.MAINLINE_ISSUANCE}'
+    settlement = f'{episode}/{formal_reader.MAINLINE_SETTLEMENT}'
+    files = {row['path']: row for row in snapshot['files']}
+    source = files.get(issuance) or files.get(settlement)
+    if source:
+        raw = base64.b64decode(source['base64'], validate=True)
+        if len(raw) != source['bytes'] or sha256(raw) != source['sha256']:
+            raise ValueError('SOURCE_MAINLINE_BINDING_MISMATCH')
+        value = json.loads(raw)
+        if value.get('episode') != episode:
+            raise ValueError('SOURCE_MAINLINE_EPISODE_MISMATCH')
+        if source['path'] == issuance:
+            calls = value.get('calls')
+            if value.get('selection_date') != date or value.get('status') != 'FROZEN' \
+                    or not isinstance(calls, list) or not calls or not (
+                        all(call.get('kind') == 'STOCK' for call in calls)
+                        or len(calls) == 1 and calls[0].get('kind') == 'CASH'):
+                raise ValueError('SOURCE_MAINLINE_ISSUANCE_INVALID')
+            status = '已發行空手決策（CASH）。' if calls[0]['kind'] == 'CASH' else '已發行名單（STOCK）。'
+        elif value.get('status') in ('MISSED_ISSUANCE', 'VOID_CALENDAR', 'VOID_SOURCE') \
+                and 'issuance_ref' in value and value['issuance_ref'] is None:
+            status = f"已登記終局（{value['status']}），這週沒有名單。"
+        else:
+            source = None
+    if previous:
+        for row in json.loads(Path(previous).read_bytes())['files']:
+            if row.get('source') in (issuance, settlement) and (
+                    not source or row['source'] != source['path'] or row['sha256'] != source['sha256']):
+                raise ValueError('FIRST_FEED_MAINLINE_DRIFT')
+    gaps = []
+    if source:
+        relative = mainline_inbox_name(episode, source['path'], source['sha256'])
+        freeze(relative, raw)
+        body = f"{status}\n\n原件：{relative}\n\nbytes={len(raw)} sha256={source['sha256']}"
+    else:
+        gaps.append('研究主線名單未發行')
+        body = '## 本次缺件\n\n- ' + gaps[0]
+    note = f"# {episode.upper()} 週五研究主線補件\n\n{date}（五）17:20 台北時間\n\n{body}\n"
+    freeze(f'START-HERE-{episode.upper()}-mainline.md', note.encode())
+    rows[-1]['publish_last'] = True
+    plan = {'allowed_root': INBOX_FOLDER, 'receipt': str(run / 'upload-receipt.json'), 'files': rows}
+    path = run / 'upload-manifest.json'
+    return {'status': 'READY_PARTIAL' if gaps else 'READY', 'episode': episode, 'gaps': gaps,
+            'manifest': str(path), 'manifest_sha256': write_new(path, json.dumps(plan).encode())}
+
+
+def upload_mainline(ready):
+    path = Path(ready['manifest'])
+    plan = pinned_json(path, ready['manifest_sha256'], 'MANIFEST')
+    receipt = path.parent / 'upload-receipt.json'
+    code = run_api_uploader(path, receipt, path.parent / 'uploader.log', timeout=420)
+    if code != 0 or not receipt.is_file() or receipt.is_symlink():
+        raise ValueError('DRIVE_MAINLINE_READBACK_REQUIRED')
+    raw = receipt.read_bytes()
+    value = json.loads(raw)
+    verify_api_rows(plan, value)
+    evidence = independent_readback(plan, value)
+    readback = path.parent / 'drive-api-readback.json'
+    return {'status': 'DONE', 'episode': ready['episode'], 'receipt': str(receipt), 'receipt_sha256': sha256(raw),
+            'readback_path': str(readback), 'readback_sha256': write_new(readback, json.dumps(evidence).encode())}
+
+
+def delivered_mainline(state_root, date, episode):
+    """Only a read-back decision counts as delivered. A gap note leaves feed 2 free to supply it."""
+    state = Path(state_root) / f'{date}-fri-mainline.json'
+    if not state.exists():
+        return None
+    result = json.loads(state.read_bytes())
+    if result.get('status') != 'DONE':
+        return None
+    upload = result['upload']
+    if result.get('date') != date or result.get('feed_number') != 'mainline' or result.get('slot') != 'fri' \
+            or upload.get('episode') != episode or upload.get('status') != 'DONE':
+        raise ValueError('MAINLINE_READBACK_IDENTITY_MISMATCH')
+    evidence = pinned_json(upload['readback_path'], upload['readback_sha256'], 'MAINLINE_READBACK')
+    for name in (formal_reader.MAINLINE_ISSUANCE, formal_reader.MAINLINE_SETTLEMENT):
+        source = f'{episode}/{name}'
+        for row in evidence['files']:
+            if row['root'] == INBOX_FOLDER and row['relative_path'] == mainline_inbox_name(episode, source, row['sha256']):
+                return {'source': source, 'sha256': row['sha256']}
+    return None
+
+
+def execute_mainline(now, state_root, run_root):
+    local = now.astimezone(TAIPEI)
+    date = local.date().isoformat()
+    if local.weekday() != 4 or not (datetime.time(17, 20) <= local.time() < datetime.time(17, 30)):
+        return {'status': 'NO_SLOT', 'date': date, 'external_mutations': 0}
+    skipped = no_slot_receipt(now)
+    if skipped:
+        return skipped
+    return execute_once(state_root, date + '-fri-mainline',
+                        {'date': date, 'slot': 'fri', 'feed_number': 'mainline', 'source_route': formal_reader.MAC_LOCAL},
+                        lambda: prepare_mainline(date, state_root, run_root), upload_mainline)
+
+
 def execute_slot(now, state_root, prepare, upload, *, source_route=None):
     """Persist the slot intent before any uploader can mutate Drive."""
     skipped = no_slot_receipt(now)
@@ -1425,15 +1564,18 @@ def run_preparation(identity, prepare, upload, save, history=None):
         if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
             return save({'status': 'STOPPED', **identity, 'stage': stage,
                          'reason': ready.get('reason', 'preparation did not return a ready packet'), 'preparation': ready})
-        stage = 'method_preflight'
-        ready = history.run(stage, lambda: preflight_upload(ready), missing=ready.get('gaps', [])) if history else preflight_upload(ready)
+        # The standalone mainline supplement has no methods, status projection or session packet.
+        mainline = identity.get('feed_number') == 'mainline'
+        if not mainline:
+            stage = 'method_preflight'
+            ready = history.run(stage, lambda: preflight_upload(ready), missing=ready.get('gaps', [])) if history else preflight_upload(ready)
         stage = 'upload'
         def deliver():
             nonlocal ready
             # The scheduler also accepts non-Drive callbacks with no manifest.
             # They keep local history; the real preflight still requires and pins
             # a manifest before any Drive upload can reach this point.
-            if history and 'manifest' in ready and not identity.get('replay'):
+            if history and 'manifest' in ready and not identity.get('replay') and not mainline:
                 ready = attach_feed_status(ready, history)
             save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
             return upload(ready)
@@ -2137,7 +2279,7 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     if slot == 'fri':
         # The late fallback still belongs to the second window, even if it prepared feed 1.
         number = 2 if stopped.get('fallback_first') else result.get('feed_number')
-        key += '-' + (str(number) if number in (1, 2) else '?')
+        key += '-' + (str(number) if number in (1, 2, 'mainline') else '?')
     detail = google_reason(stopped.get('google_reason') or (stopped.get('upload') or {}).get('google_reason'))
     body = f'{episode} {key} reason={reason}' + (f' google={detail}' if detail else '')
     day = 'FRIDAY' if slot == 'fri' else 'WEDNESDAY'
@@ -2206,7 +2348,11 @@ def main(argv=None):
     parser.add_argument('--resume-prepare-request', type=Path)
     parser.add_argument('--resume-prepare-request-sha256')
     parser.add_argument('--method-update-manifest', type=Path)
+    parser.add_argument('--mainline-only', action='store_true', help='Mac Friday mainline supplement only')
     args = parser.parse_args(argv)
+    if args.mainline_only and (platform.system() != 'Darwin' or not args.state_root or not args.run_root
+            or any(value for key, value in vars(args).items() if key not in ('mainline_only', 'state_root', 'run_root'))):
+        parser.error('mainline supplement requires only Mac state and run roots')
     if platform.system() == 'Darwin':
         # State (FeedStatus ledger/locks), run and slot roots are isolated before any mode's first write.
         for target in (args.state_root, args.run_root):
@@ -2287,6 +2433,11 @@ def main(argv=None):
     history.run('environment', dependencies)
     replay = replay_ready(args.replay_manifest, args.replay_manifest_sha256) if args.replay_manifest else None
     args.run_root.mkdir(parents=True, exist_ok=True)
+    if args.mainline_only:
+        result = execute_mainline(now, args.state_root, args.run_root)
+        record_stop_alert(result, args.run_root)
+        print(json.dumps(result, ensure_ascii=False), flush=True)
+        return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
     if replay:
         replay_run = args.run_root / 'ep68-2026-10-30-replay'
         # Model attempt directories remain under this fixed root, never reset for new hashes.
@@ -2304,6 +2455,20 @@ def main(argv=None):
         if attempt_key:
             command.append('--late-first')
         if previous_manifest:
+            extra = {}
+            if mac_local:
+                try:
+                    supplement = delivered_mainline(args.state_root, date, expected_episode)
+                    if supplement:
+                        extra['mainline_supplement'] = supplement
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                    # An unreadable proof cannot authorize a second upload or stop unrelated files.
+                    extra['mainline_readback_failed'] = True
+            if extra:
+                # Derived input for the builder only. Never modify the verified first-feed manifest.
+                prior = json.loads(Path(previous_manifest).read_bytes())
+                previous_manifest = str(run / 'prior-deliveries.json')
+                write_new(Path(previous_manifest), json.dumps({**prior, **extra}).encode())
             command += ['--previous-manifest', previous_manifest]
         result = subprocess.run(command, capture_output=True, text=True, timeout=5700)
         (run / 'preparation.log').write_text(feed_status.redact(result.stdout + result.stderr))

@@ -4,9 +4,10 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
+import { mainlineReceipt, MAINLINE_GAP, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT } from './lib/friday-release-route.mjs'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
-import { planCardMaterials, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -85,8 +86,28 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (!dryrun && packet.phase !== 'writing') throw Error('CURRENT_WRITING_PHASE_REQUIRED')
   const warnings = []
   const coreGaps = [], otherGaps = []
-  const names = [...files.keys()]
   const brief = readJson(`${episode}/cowork/brief.research.json`)
+  let supplement = feedNumber === 2 && previousManifest.mainline_supplement
+  const decisionPaths = packet.slot === 'fri' ? [MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT].map(name => `${episode}/${name}`) : []
+  let mainline = packet.slot === 'fri' ? mainlineReceipt(episode, packet.air_date, name => files.get(name)) : null
+  const uncertain = feedNumber === 2 && (previousManifest.mainline_readback_failed || (supplement
+    && (!decisionPaths.includes(supplement.source) || !/^[a-f0-9]{64}$/u.test(supplement.sha256 ?? ''))))
+  if (uncertain) {
+    supplement = null
+    mainline = null
+    otherGaps.push('研究主線補送回執無法核對，本批不重送名單')
+  }
+  if (mainline && Array.isArray(brief?.required_inputs) && brief.required_inputs.some(ref =>
+    ref.path === mainline.path && (ref.sha256 !== mainline.sha256 || ref.bytes !== mainline.bytes))) {
+    mainline = null
+  }
+  // A rejected decision must not leak through the ordinary file loop or the card inventory.
+  for (const name of decisionPaths) {
+    if (name !== mainline?.path && files.delete(name)) {
+      snapshot = { ...snapshot, files: snapshot.files.filter(row => row.path !== name) }
+    }
+  }
+  const names = [...files.keys()]
   if (!dryrun && packet.data_as_of < entry.air_date && brief?.data_as_of !== packet.data_as_of) {
     throw Error('PRECLOSE_DATA_DATE_REQUIRES_BOUND_RESEARCH_BRIEF')
   }
@@ -121,7 +142,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     if (/^ep\d+\/(?:draft|broadcast-script|transcript|actual-transcript|published-transcript)\.(?:md|txt)$/u.test(relative)
       && !relative.startsWith(`${episode}/`) && !selectedTranscriptPaths.has(relative)) files.delete(relative)
   }
-  let boundCount = 0
+  let boundCount = 0, missingDecision = false
   if (files.has(`${episode}/cowork/brief.research.json`)) {
     if (!brief || brief.episode !== episode || brief.air_date !== packet.air_date || brief.slot_type !== packet.slot || brief.phase !== 'research' || (brief.data_as_of && brief.data_as_of !== packet.data_as_of) || !Array.isArray(brief.required_inputs)) throw Error('RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH')
     if (!brief.required_inputs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no required inputs`)
@@ -134,7 +155,10 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       if (routedOutsidePacket(ref.path, episode, packet.slot)) continue
       transportCount += 1
       const raw = files.get(ref.path)
-      if (!raw?.length) coreGaps.push(`${ref.path}: missing/empty required original`)
+      if (!raw?.length && decisionPaths.includes(ref.path)) {
+        missingDecision = true
+        otherGaps.push(`${MAINLINE_GAP}（未取得符合研究清單的原件）`)
+      } else if (!raw?.length) coreGaps.push(`${ref.path}: missing/empty required original`)
       else if ((sha(raw) !== ref.sha256 || raw.length !== ref.bytes)
         && !(packet.slot === 'fri' && ref.path === 'episode-registry.json'
           && compatibleFridayPublishOnlyRegistrySha(raw, episode, ref.sha256, ref.bytes))) {
@@ -215,8 +239,9 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   let cardPlan = { gaps: [], resource_warnings: [] }, cardPlanFailed = false
   const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
-  try { cardPlan = planCardMaterials({ snapshot, episode, slot: packet.slot, formalRoot }) }
+  try { cardPlan = planCardDelivery({ snapshot, episode, slot: packet.slot, formalRoot }) }
   catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
+  if (cardPlanFailed && packet.slot === 'fri' && !mainline) cardPlan.gaps.push(MAINLINE_GAP)
   if (feedNumber === 2) {
     const priorSources = new Map(previousManifest.files.map(row => [row.source, row.sha256]))
     const changedResearch = [brief && `${episode}/cowork/brief.research.json`, ...(brief?.required_inputs ?? []).map(ref => ref.path)]
@@ -247,11 +272,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const gaps = [...coreGaps, ...otherGaps]
   const statusGaps = packet.slot === 'wed' ? [...coreGaps, ...otherGaps.filter(gap => !/^(?:上一個週三預告清單缺件|下週行事曆原件缺件)/u.test(gap))] : gaps
   const allGaps = [...gaps, ...cardPlan.gaps.map(gap => 'card-materials: ' + gap), ...methodGaps.map(gap => 'method: ' + gap.file_name + '：' + gap.reason)]
-  const coreReady = coreGaps.length === 0
+  // The other originals can ship while the research brief is still incomplete.
+  const decisionDrift = supplement && (supplement.source !== mainline?.path || supplement.sha256 !== mainline?.sha256)
+  const coreReady = coreGaps.length === 0 && !missingDecision && !decisionDrift
   const materialCount = [...files].filter(([name, raw]) => name !== 'episode-registry.json' && !name.endsWith('/brief.research.json') && !name.startsWith('vendor/') && !name.startsWith('tools/') && raw.length).length
   const ready = packet.slot === 'wed'
     ? materialCount > 0 && ((coreReady && boundCount > 0) || deadlineReached)
-    : materialCount > 0 && (feedNumber === 2 || (coreReady && boundCount > 0) || deadlineReached)
+    : materialCount > 0 && (feedNumber === 2 || (coreGaps.length === 0 && (boundCount > 0 || missingDecision)) || deadlineReached)
   if (fs.existsSync(out)) throw Error('OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true })
   const status = dryrun ? (gaps.length ? 'DRYRUN_INCOMPLETE' : 'DRYRUN_READY')
@@ -291,6 +318,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const previouslyDelivered = new Map((previousManifest?.files ?? []).filter(row => row.source !== 'generated routing note' && !row.publish_last).map(row => [row.source, row]))
 
   for (const [relative, raw] of files) {
+    if (supplement && relative === mainline?.path) continue
     const old = previouslyDelivered.get(relative)
     if (old) {
       if (old.sha256 !== sha(raw)) heldChanges.push(relative + ': already delivered; changed bytes withheld, no overwrite or rename')
@@ -302,13 +330,24 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
   }
+  let mainlineNote = ''
+  if (packet.slot === 'fri') {
+    const status = !mainline ? '本次尚無研究主線結果。'
+      : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'
+    const pointer = `inbox/START-HERE-${episode.toUpperCase()}-mainline.md`
+    mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。`
+      : '若 17:20 補件說明仍列缺件，請以本批為準。')
+    if (supplement) {
+      mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
+    }
+  }
   const note = `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料
 
 播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}；slot=${packet.slot}。${dryrun ? 'DRYRUN ONLY。' : ''}
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}
+${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${mainlineNote ? '\n' + mainlineNote : ''}
 
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}

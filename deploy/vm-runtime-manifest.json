@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "391e2595cf2bb666ccc40296a38928483094916ec669cf7c16beae4da35268a0"
+      "sha256": "b6f0a04dc99d6a541ba295a29786df72e648e3b0772a0126454aab6522085b3e"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -827,11 +827,11 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "f4eb76f67e53ac68cf4d65698f4f3ebcc5ddc73a9bb2fc6047a30adcb681dd03"
+      "sha256": "684835ee6f7c6c4535d56057ed45afd2d4e5fa9ae648fdd2578a1a4f4081734f"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "de4d940494a25864d1653dca3b3169a3f353cada11fcb8806157e4b1bb5c7f43"
+      "sha256": "5c003e7c8bc646f397c98bedbf849a237b5adb5bdebb7aca16341438607ef069"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
@@ -931,7 +931,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-release-route.mjs",
-      "sha256": "944055ce2eb390b525d6265425385b8542e8c0ee1e56565e101bf872adc71042"
+      "sha256": "569d3d168e18a1e1a35e882c1b513cb6ab970aec8672335c516f3cfec383f21e"
     },
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
