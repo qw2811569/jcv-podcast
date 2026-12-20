@@ -23,7 +23,8 @@ class TickTests(unittest.TestCase):
             (root/'.podcast-local.json').write_text(json.dumps({'recordingNotionWriter':'claude-app'}))
             (podcast/'episode-registry.json').write_text(json.dumps({'active_episode':episode, 'episodes':{
                 episode:{'air_date':'2032-01-02', 'slot_type':'fri', 'status':'in_production'}}}))
-            contract.update(candidate_root=str(podcast/'data/drive-candidates'), node_binary='node')
+            contract.update(candidate_root=str(podcast/'data/drive-candidates'),
+                            received_root=str(podcast/'data/drive-received'), node_binary='node')
             latest = podcast/'data/recording-preflight'/episode/'latest.json'
             calls, messages = [], root/'telegram.jsonl'
             def telegram():
@@ -46,7 +47,9 @@ class TickTests(unittest.TestCase):
                 await settleSecondaries()
             """
             def tick(revision, script, fault=None):
-                row = dict(revision=revision, complete=True, receipt='synthetic')
+                received = Path(contract['received_root'])/episode/f'r{revision}'
+                receipt = received/'receipt.json'
+                row = dict(revision=revision, complete=True, receipt=str(receipt))
                 selection = dict(selection_reason='LATEST_COMPLETE', selected_revision=revision,
                                  latest_seen_revision=revision, latest_complete_revision=revision, revisions=[row])
                 directory = Path(contract['candidate_root'])/episode/f'r{revision}'
@@ -54,12 +57,17 @@ class TickTests(unittest.TestCase):
                 def deliver(argv):
                     if not state.exists():
                         directory.mkdir(parents=True)
+                        received.mkdir(parents=True)
                         sources = {}
                         for name, raw in [('broadcast-script.md',script), ('title-and-description.md',b'title'),
                                           ('candidate-review.md',b'review')]:
                             (directory/name).write_bytes(raw)
+                            (received/name).write_bytes(raw)
                             sources[name] = dict(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
+                        receipt.write_text(json.dumps(dict(episode=episode, revision=revision, complete=True,
+                            files=[dict(name=k, path=str(received/k), **v) for k,v in sources.items()])))
                         state.write_text(json.dumps(dict(status='DELIVERED', episode=episode, revision=revision,
+                            received_receipt=dict(sha256=hashlib.sha256(receipt.read_bytes()).hexdigest()),
                             candidate_path=str(directory), complete=True, sources=sources)))
                     return {'status':'DELIVERED'}
                 def child(argv, **kwargs):
@@ -90,8 +98,12 @@ class TickTests(unittest.TestCase):
                 tick(rev, raw)
                 receipt = json.loads(latest.read_bytes())
                 self.assertEqual(receipt['episode'], episode)
-                self.assertEqual(receipt['revision'], rev)
-                self.assertEqual(receipt['script_sha256'], hashlib.sha256(raw).hexdigest())
+                original = Path(contract['received_root'])/episode/f'r{rev}'/'receipt.json'
+                checked = receipt['checked_draft']
+                self.assertEqual(checked, dict(episode=episode, revision=f'r{rev}', checked_at=receipt['checked_at'],
+                    script_sha256=hashlib.sha256(raw).hexdigest(), receipt_sha256=hashlib.sha256(original.read_bytes()).hexdigest()))
+                self.assertIsNotNone(dt.datetime.fromisoformat(checked['checked_at'].replace('Z','+00:00')).tzinfo)
+                print('checked_draft', checked)
                 self.assertEqual(receipt['status'], status)
                 self.assertIn(f'r{rev}', str(telegram()[-1]))
             self.assertEqual(len(telegram()), 3)
