@@ -719,6 +719,9 @@ test('JP-69 假 Telegram 每週每段一次，換原因或重跑不重發，獨�
   assert.equal((await send({ status: 'CALENDAR_EVIDENCE_REQUIRED', error: '缺日曆' })).action, 'notified')
   assert.equal((await send({})).action, 'deduped')
   assert.equal(tg.calls.length, 3)
-  assert.equal((await send({ episode: 'ep910', sequence: 10, warnings: [second] })).action, 'notified')
+  const next = { episode: 'ep910', sequence: 10, warnings: [second] }
+  assert.equal((await send({ ...next, status: 'READY' })).action, 'notified')
+  assert.match(tg.calls.at(-1).body, /不擋本週選股/u)
+  assert.equal((await send(next)).action, 'deduped')
   assert.equal(tg.calls.length, 4)
 })

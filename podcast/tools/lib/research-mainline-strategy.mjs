@@ -1900,18 +1900,20 @@ export function validateResearchMainlineReview(review, {
 
 // The validated index has continuous WEEKLY sequences. Only count full
 // blocks before the target, including on a rerun after it was registered.
-export function fourWeekReviewWarnings(index, sequence) {
+export function fourWeekReviewDebt(index, sequence) {
   const weekly = index.entries.filter(entry => entry.cohort_kind === 'WEEKLY')
   const warnings = []
-  for (let end = 4; end < sequence; end += 4) {
+  const unsettledEpisodes = new Set()
+  for (let end = 4; end < (sequence ?? weekly.length + 1); end += 4) {
     const start = end - 3
     const block = weekly.slice(start - 1, end)
-    const unsettled = block.some(entry => !entry.settlement_ref)
-    if (!unsettled && index.reviews.some(row => row.start_sequence === start && row.end_sequence === end)) continue
+    const unsettled = block.filter(entry => !entry.settlement_ref)
+    for (const entry of unsettled) unsettledEpisodes.add(entry.episode)
+    if (!unsettled.length && index.reviews.some(row => row.start_sequence === start && row.end_sequence === end)) continue
     warnings.push({ code: 'FOUR_WEEK_REVIEW_OVERDUE', range: `${start}–${end}`,
-      reason: unsettled ? 'UNSETTLED' : 'UNSIGNED' })
+      reason: unsettled.length ? 'UNSETTLED' : 'UNSIGNED' })
   }
-  return warnings
+  return { warnings, unsettledEpisodes }
 }
 
 export function enforceResearchMainlineFourWeekReview({

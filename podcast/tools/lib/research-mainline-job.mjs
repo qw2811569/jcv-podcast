@@ -18,7 +18,7 @@ import {
   RESEARCH_MAINLINE_POLICY_CONTRACT_V2,
   RESEARCH_MAINLINE_POLICY_CONTRACT_V3,
   RESEARCH_MAINLINE_STRATEGY_ID,
-  fourWeekReviewWarnings,
+  fourWeekReviewDebt,
   normalizeResearchMainlineEpisode,
   parseResearchMainlineTradingCalendar,
   researchMainlineWeekday,
@@ -167,7 +167,7 @@ export function inspectResearchMainlineJob({ podcastDir, episode: input = null, 
   if (existing.length) {
     const entry = existing[0]
     base.sequence = entry.sequence
-    base.warnings = fourWeekReviewWarnings(index, entry.sequence)
+    base.warnings = fourWeekReviewDebt(index, entry.sequence).warnings
     const journalRaw = readIf(root, paths.journal)
     if (journalRaw) {
       let phase
@@ -235,7 +235,7 @@ export function inspectResearchMainlineJob({ podcastDir, episode: input = null, 
   base.window = window
   base.calendar_sha256 = calendar?.sha256 ?? null
 
-  base.warnings = fourWeekReviewWarnings(index, sequence)
+  base.warnings = fourWeekReviewDebt(index, sequence).warnings
   if (!blockers.length && weekly.length) {
     try { checkResearchMainlineStrategyState(root, weekly.at(-1).episode) }
     catch (error) { block('POLICY_BLOCKED', `既有帳本未通過完整 checker：${error.message}`) }
@@ -574,7 +574,10 @@ function stageBrief({ stage, ctx, paths, proposalSha, workspaceRoot, revisionPri
   const { root } = ctx
   const ep = paths.issuance.split('/')[0]
   const date = ctx.row.air_date
-  const common = `工作根 ${root}。韭菜之聲研究主線 ${ep}（選股日 ${date}(Fri)，第 ${ctx.sequence} 週）。先讀 ${root}/data/strategy-evaluation/research-mainline-shadow-v1.md 與 ${root}/cowork-workflow.md。只准寫本 stage 指定的輸出；禁止寫 issuance、index、settlement、registry、policy、圖卡、稿件；非 proposal stage 也禁止改提案與候選池。禁止 git commit/push。資料只用 ${date} 收盤前可得、已驗來源，未來資料一律不得引用。缺證據就明講缺口，零檔（CASH）是合法結論，但不得為了發行而湊檔或捏造來源。\n`
+  const reminder = ctx.warnings.length
+    ? `四週回顧欠帳只提醒，不得因此拒簽或停止本週選股。這一點優先於舊文件的發行順序，其餘取證、審查與簽名要求不變。待補回顧 ${JSON.stringify(ctx.warnings)}。\n`
+    : ''
+  const common = `工作根 ${root}。韭菜之聲研究主線 ${ep}（選股日 ${date}(Fri)，第 ${ctx.sequence} 週）。先讀 ${root}/data/strategy-evaluation/research-mainline-shadow-v1.md 與 ${root}/cowork-workflow.md。只准寫本 stage 指定的輸出；禁止寫 issuance、index、settlement、registry、policy、圖卡、稿件；非 proposal stage 也禁止改提案與候選池。禁止 git commit/push。資料只用 ${date} 收盤前可得、已驗來源，未來資料一律不得引用。缺證據就明講缺口，零檔（CASH）是合法結論，但不得為了發行而湊檔或捏造來源。\n${reminder}`
   if (stage === 'codex_memo' || stage === 'claude_memo') {
     const other = stage === 'codex_memo' ? paths.claude_memo : paths.codex_memo
     return `${common}你是${stage === 'codex_memo' ? ' Codex' : ' Claude'} 獨立研究者。依規格的每週決策 gate 完成本週埋伏股研究 memo（候選池、供應鏈位置、預期差、同期基本面、窗口內催化、同業與現金比較、失效條件），結論是最多兩檔或 CASH。不得讀 ${root}/${other}（獨立性）。原文寫到 ${root}/${stage === 'codex_memo' ? paths.codex_memo : paths.claude_memo}。`
@@ -612,6 +615,7 @@ export async function runResearchMainlineJob({
       next_action: `指定 ${episode} 與 registry active=${ctx.registry.active_episode ?? 'none'} 不同；不寫非當集決策` }
   }
   ctx.sequence = gate.sequence
+  ctx.warnings = gate.warnings
   const { root, paths } = ctx
 
   fs.mkdirSync(contained(root, paths.dir), { recursive: true })
@@ -624,6 +628,14 @@ export async function runResearchMainlineJob({
   }
   fs.writeFileSync(path.join(lockPath, 'owner.json'), JSON.stringify({ owner, pid: process.pid, at: clock().toISOString() }))
   try {
+    // A review registered between inspection and job-lock acquisition must
+    // finish before we buy any model output against the old index.
+    if (fs.existsSync(contained(root, SETTLEMENT_LOCK))) {
+      return { ...strip(gate), status: 'LOCKED', next_action: '帳本正在寫入，稍後重試。' }
+    }
+    if (!readIf(root, CANONICAL_RESEARCH_MAINLINE_INDEX)?.equals(ctx.indexRaw)) {
+      return { ...strip(gate), status: 'SOURCE_DRIFT', next_action: '取得選股鎖前帳本已更新，請重新檢查。' }
+    }
     return await runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker })
   } finally {
     fs.rmSync(lockPath, { recursive: true, force: true })
@@ -911,7 +923,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
   state.issuance_warnings = gate.warnings
   writeState(root, paths, state)
   const commit = commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clock })
-  if (commit.status !== 'ISSUED') delete state.issuance_warnings
+  if (!['ISSUED', 'RECOVERY_REQUIRED'].includes(commit.status)) delete state.issuance_warnings
   return stop(commit.status, commit)
 }
 

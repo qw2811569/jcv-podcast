@@ -4,7 +4,7 @@
 
 ## 原件與寫入方式
 
-補鎖只服務研究主線的 CASH 結算，不能當成事前預測或公開發行證明。普通圖卡工具仍要求各自的公開契約，不能用此鎖代替。重跑結算時仍會重新驗證 registry、發行檔及其日曆，漂移即停。寫入者遇到 `.process-settlement-lock` 不搶鎖，需人工確認無活躍程序後才可處理殘鎖。既有第 9 週已結案，須在第 10 週前補第 5–8 週回顧，記完第 12 週再補第 9–12 週回顧。依本次裁示只對指定六週直接呼叫既有漏發工具，不增刪歷史路由。工具與 job 都從首週起每七天算一週，無須改週序。勿執行會觸發寫入或通知的 deadline CLI。
+補鎖只服務研究主線的 CASH 結算，不能當成事前預測或公開發行證明。普通圖卡工具仍要求各自的公開契約，不能用此鎖代替。重跑結算時仍會重新驗證 registry、發行檔及其日曆，漂移即停。寫入者遇到 `.process-settlement-lock` 不搶鎖，需人工確認無活躍程序後才可處理殘鎖。既有第 9 週已結案，第 5–8 週及第 9–12 週回顧按順序補登。欠回顧只提醒，不擋選股。選股持鎖時只可預覽，工作結束後重新核對帳本再登記。依本次裁示只對指定六週直接呼叫既有漏發工具，不增刪歷史路由。工具與 job 都從首週起每七天算一週，無須改週序。勿執行會觸發寫入或通知的 deadline CLI。
 
 若有真實回顧，應使用已審定的 review JSON、兩份各自的 memo、互審檔及雙簽 signoff。四個檔案各有獨立路徑與 SHA，命名、時間及欄位見 `validateResearchMainlineReview`、`validateResearchMainlineSignoff`。兩位審閱者分別填寫 `reviewers.codex` 與 `reviewers.claude`，對應 `review_evidence_refs.codex_memo` 與 `claude_memo`。使用審閱時保存的 index SHA。舊 SHA 遭拒時重新核對，不能直接取新 SHA 重送。
 
@@ -138,7 +138,7 @@ JS
 
 ### EP84 預檢
 
-先跑兩集 `--reveal`，再保留未模擬路由與建集時的結果。再於複本宣告測試路由，模擬 EP84 已建集並啟用。此處 `recordingNotionWriter` 只選擇路由。`declareFridayReleaseRoute` 僅讀取複本設定、registry 與當集檔案，以 create-only 在複本寫入路由 JSON。預檢直接呼叫唯讀的 `inspectResearchMainlinePreflight`。這兩個呼叫都不會寫 Notion、發通知或啟動外部工作。固定在 12/25 台北 15:00，已進入該週五、尚未到 16:30，預期 `ep84 NOT_DUE`。先前週次若缺回顧、驗證失敗或逾期未登記，仍須被攔下。此結果不能證明正式雙簽、EP82 真實委派、EP84 已建集或當日發行成功。
+先跑兩集 `--reveal`，再保留未模擬路由與建集時的結果。再於複本宣告測試路由，模擬 EP84 已建集並啟用。此處 `recordingNotionWriter` 只選擇路由。`declareFridayReleaseRoute` 僅讀取複本設定、registry 與當集檔案，以 create-only 在複本寫入路由 JSON。預檢直接呼叫唯讀的 `inspectResearchMainlinePreflight`。這兩個呼叫都不會寫 Notion、發通知或啟動外部工作。固定在 12/25 台北 15:00，已進入該週五、尚未到 16:30，預期 `ep84 NOT_DUE`。先前週次若缺回顧或尚未結算，檢查 warnings 列出的區間與原因。已登記原件驗證失敗或逾期未登記仍須攔下。此結果不能證明正式雙簽、EP82 真實委派、EP84 已建集或當日發行成功。
 
 ```bash
 node --input-type=module <<'JS'

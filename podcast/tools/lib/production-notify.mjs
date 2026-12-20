@@ -697,8 +697,10 @@ export async function notifyLaneResult({ podcastDir, lane, result, now = new Dat
           || !['UNSIGNED', 'UNSETTLED'].includes(warning.reason)) continue
         const reason = warning.reason === 'UNSIGNED' ? '還沒簽完' : '還沒全部結算'
         const key = `mainline:review:${result.sequence}:${warning.range.replace('–', '-')}`
+        const lead = ['READY', 'ISSUANCE_REQUIRED'].includes(result.status)
+          ? '回顧欠帳不擋本週選股。' : '本週選股照發，但'
         const event = { lane, episode, status: warning.code, kind: 'warning', owner: '研究主線',
-          next: `本週選股照發，但第 ${warning.range} 週回顧欠著（${reason}），請另行補齊。` }
+          next: `${lead}第 ${warning.range} 週回顧欠著（${reason}），請另行補齊。` }
         // Settlement progress, writer status and other intervals must not reset this key.
         reminders.push(await send(event, key, digest(key)))
       }

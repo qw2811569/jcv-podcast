@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
 import { inspectResearchMainlineJob, JOB_STATE_CONTRACT } from './research-mainline-job.mjs'
-import { fourWeekReviewWarnings, validateResearchMainlineIndex } from './research-mainline-strategy.mjs'
+import { fourWeekReviewDebt, validateResearchMainlineIndex } from './research-mainline-strategy.mjs'
 import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './friday-selection-authority.mjs'
 
 function taipeiNow(now) {
@@ -131,7 +131,7 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
     : null
   const matching = index.entries.filter(entry => entry.episode === episode)
   const sequence = matching[0]?.sequence ?? prior.length + 1
-  const warnings = fourWeekReviewWarnings(index, sequence)
+  const warnings = fourWeekReviewDebt(index, sequence).warnings
   if (issuanceDue || pastFridayDeadline) {
     if (matching.length > 1) return { status: 'INPUT_BLOCKED', episode, error: '同集研究主線 index 重複登記' }
     if (matching.length === 1 && route?.route !== APP_ROUTE) {
@@ -139,7 +139,7 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
         const checked = verify(root, episode)
         return { status: matching[0].issuance_ref ? 'ISSUED_VERIFIED' : 'TERMINAL_VERIFIED', episode, sequence, warnings,
           ...(!matching[0].issuance_ref ? { settlement_status: checked?.target_terminal_status ?? null,
-            review_required: fourWeekReviewWarnings(index, sequence + 1).length > warnings.length } : {}) }
+            review_required: fourWeekReviewDebt(index, sequence + 1).warnings.length > warnings.length } : {}) }
       } catch (error) {
         return { status: 'INPUT_BLOCKED', episode, error: `研究主線登記未通過完整 checker：${error.message}` }
       }

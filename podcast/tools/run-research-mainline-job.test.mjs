@@ -996,3 +996,18 @@ test('23:00 後只組裝不叫模型：缺 memo 就停在 SPAWN_WINDOW_CLOSED', 
   assert.equal(result.status, 'SPAWN_WINDOW_CLOSED')
   assert.deepEqual(models.calls, [])
 })
+
+test('JP-69 模型指令明列欠帳，覆蓋先回顧才發行的舊說明', async t => {
+  const f = week5(t)
+  const briefs = []
+  await main(['--scheduled'], { podcastDir: f.root, workspaceRoot: f.root, now: FRI_1002_1700(),
+    modelRunner: async ({ briefPath }) => {
+      briefs.push(fs.readFileSync(briefPath, 'utf8'))
+      return { code: 1 }
+    } })
+  assert.equal(briefs.length, 2)
+  for (const brief of briefs) {
+    assert.match(brief, /四週回顧欠帳只提醒，不得因此拒簽/u)
+    assert.match(brief, /1–4.*UNSIGNED/u)
+  }
+})

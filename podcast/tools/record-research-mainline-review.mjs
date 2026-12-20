@@ -5,6 +5,7 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { withMainlineSettlementLock } from './settle-research-mainline.mjs'
+import { JOB_ROOT } from './lib/research-mainline-job.mjs'
 import { checkProposedMainlineIndex } from './check-research-mainline-strategy.mjs'
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX as INDEX,
@@ -67,6 +68,12 @@ export function recordResearchMainlineReview({ podcastDir, reviewPath, indexSha2
   if (write) {
     const file = path.join(root, INDEX)
     withMainlineSettlementLock(file, () => {
+      // The writer protects the entire index throughout its model stages.
+      const jobs = path.join(root, JOB_ROOT)
+      if (fs.existsSync(jobs) && fs.readdirSync(jobs).some(ep =>
+        /^ep[1-9]\d*$/u.test(ep) && fs.existsSync(path.join(jobs, ep, '.lock')))) {
+        throw Error('MAINLINE_WRITER_ACTIVE：選股工作持鎖，請等工作結束後重新核對帳本再補簽')
+      }
       verifyEvidence()
       const temporary = `${file}.${randomUUID()}.tmp`
       try {
