@@ -83,6 +83,17 @@ test('定時入口說明尚未收到稿；收到後不重查、不覆蓋收件�
   assert.equal(lines.at(-1).status, 'REMINDER')
   assert.equal(lines.at(-1).message, 'ep75 r0 收到了但錄前檢查還沒有結果')
   assert.equal(fs.readFileSync(f.latest, 'utf8'), 'prior receipt')
+  const state = JSON.parse(fs.readFileSync(path.join(f.candidate(), 'delivery-state.json')))
+  const checked = { episode: state.episode, revision: 'r0', checked_at: afterDue.toISOString(),
+    script_sha256: state.sources[names[0]].sha256, receipt_sha256: sha('receipt') }
+  fs.writeFileSync(f.latest, JSON.stringify({ status: 'OWNER_INPUT_REQUIRED', episode: checked.episode,
+    checked_at: checked.checked_at, checked_draft: checked }))
+  f.candidate(1, { complete: false })
+  await reminder(afterDue)
+  assert.match(lines.at(-1).message, /r0 .*OWNER_INPUT_REQUIRED/u)
+  f.candidate(1)
+  await reminder(afterDue)
+  assert.equal(lines.at(-1).message, 'ep75 r1 收到了但錄前檢查還沒有結果')
 })
 
 test('同稿同缺件，磁碟剩餘數字浮動不重發；新增缺件仍通知', async t => {

@@ -360,7 +360,17 @@ export async function runRecordingPreflightCli({ argv = process.argv.slice(2), p
     if (episode && recordingNotionWriter(podcastDir) === 'claude-app') delivered = latestCandidateState(podcastDir, episode)
   } catch { /* Let the existing inspection report a damaged candidate. */ }
   if (delivered) {
-    log(JSON.stringify({ episode, status: 'REMINDER', message: '已收到稿，錄前檢查由收稿流程執行。' }))
+    const revision = path.basename(path.dirname(delivered))
+    const result = readJson(path.join(podcastDir, 'data/recording-preflight', episode, 'latest.json'))
+    const checked = result?.checked_draft
+    const digest = readJson(delivered)?.sources?.['broadcast-script.md']?.sha256
+    const done = result?.episode === episode && checked?.episode === episode && checked.revision === revision
+      && /^[a-f0-9]{64}$/u.test(digest) && checked.script_sha256 === digest
+      && /^[a-f0-9]{64}$/u.test(checked.receipt_sha256) && checked.checked_at && checked.checked_at === result.checked_at
+      && ['READY', 'CODE_ACTION_REQUIRED', 'OWNER_INPUT_REQUIRED'].includes(result.status)
+    const message = done ? `${episode} ${revision} 錄前檢查已有結果（${result.status}）`
+      : `${episode} ${revision} 收到了但錄前檢查還沒有結果`
+    log(JSON.stringify({ episode, status: 'REMINDER', message }))
     return 0
   }
   return runRecordingPreflight({ podcastDir, now, notify, log, reminder: true })

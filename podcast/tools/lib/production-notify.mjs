@@ -679,7 +679,8 @@ export async function notifyLaneResult({ podcastDir, lane, result, now = new Dat
       // Show the revision, but only a changed script or finding warrants a fresh alert.
       if (draft) message.title += `（${draft.revision}）`
       const signature = draft
-        ? digest({ script: draft.script_sha256, status: event.status, missing: event.missing })
+        ? digest({ script: draft.script_sha256, status: event.status,
+          missing: event.missing.map(item => item.replace(/^磁碟剩 \d+\.\d GiB，低於 5 GiB：/u, '磁碟低於門檻：')) })
         : digest({ lane, episode: event.episode, status: event.status, owner: event.owner, missing: event.missing, next: event.next, url: event.url ?? null })
       const channels = secondaries === undefined ? secondaryTransports(podcastDir) : Array.isArray(secondaries) ? secondaries : []
       // 主通道先開始送（transport 同步被叫到）；次要通道在背景送，不影響主通道的判斷、回傳與耗時。
