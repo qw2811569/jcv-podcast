@@ -205,7 +205,7 @@ def launch_agent(destination, sums_sha, wrapper, *, home, python, runtime_path, 
         raise ValueError('ABSOLUTE_MAC_RUNTIME_PATHS_REQUIRED')
     schedule, = (ast.literal_eval(node.value) for node in ast.parse(wrapper).body if isinstance(node, ast.Assign)
                  and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == 'SCHEDULE')
-    if schedule != ((2, 15, 35), (4, 15, 35), (4, 18, 40)):
+    if schedule != ((2, 15, 35), (4, 15, 35), (4, 17, 20), (4, 18, 40)):
         raise ValueError('INVALID_MAC_SCHEDULE')
     state = home / '.local/state/jcv-podcast/drive-feed'
     return plistlib.dumps({

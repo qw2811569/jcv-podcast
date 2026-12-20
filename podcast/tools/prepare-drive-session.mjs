@@ -4,7 +4,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
-import { mainlineReceipt, MAINLINE_GAP, MAINLINE_SETTLEMENT } from './lib/friday-release-route.mjs'
+import { mainlineReceipt, MAINLINE_GAP, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT } from './lib/friday-release-route.mjs'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardMaterials, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
@@ -86,8 +86,12 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (!dryrun && packet.phase !== 'writing') throw Error('CURRENT_WRITING_PHASE_REQUIRED')
   const warnings = []
   const coreGaps = [], otherGaps = []
+  const supplement = feedNumber === 2 && previousManifest.mainline_supplement
+  if (supplement && (![`${episode}/${MAINLINE_ISSUANCE}`, `${episode}/${MAINLINE_SETTLEMENT}`].includes(supplement.source)
+    || !/^[a-f0-9]{64}$/u.test(supplement.sha256 ?? ''))) throw Error('MAINLINE_SUPPLEMENT_INVALID')
   const mainline = packet.slot === 'fri' ? mainlineReceipt(episode, packet.air_date, name => files.get(name)) : null
-  if (packet.slot === 'fri' && mainline?.path !== `${episode}/${MAINLINE_SETTLEMENT}`) files.delete(`${episode}/${MAINLINE_SETTLEMENT}`)
+  const settlement = `${episode}/${MAINLINE_SETTLEMENT}`
+  if (packet.slot === 'fri' && mainline?.path !== settlement) files.delete(settlement)
   const names = [...files.keys()]
   const brief = readJson(`${episode}/cowork/brief.research.json`)
   if (!dryrun && packet.data_as_of < entry.air_date && brief?.data_as_of !== packet.data_as_of) {
@@ -295,6 +299,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const previouslyDelivered = new Map((previousManifest?.files ?? []).filter(row => row.source !== 'generated routing note' && !row.publish_last).map(row => [row.source, row]))
 
   for (const [relative, raw] of files) {
+    if (supplement && relative === mainline?.path) continue
     const old = previouslyDelivered.get(relative)
     if (old) {
       if (old.sha256 !== sha(raw)) heldChanges.push(relative + ': already delivered; changed bytes withheld, no overwrite or rename')
@@ -310,7 +315,12 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (packet.slot === 'fri') {
     const status = !mainline ? '本次尚無研究主線結果。'
       : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'
-    mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 inbox/START-HERE-${episode.toUpperCase()}-mainline.md 核對最新結果。` : '')
+    const pointer = `inbox/START-HERE-${episode.toUpperCase()}-mainline.md`
+    mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。` : '')
+    if (supplement) {
+      const drift = supplement.source !== mainline?.path || supplement.sha256 !== mainline?.sha256
+      mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (drift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
+    }
   }
   const note = `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料
 

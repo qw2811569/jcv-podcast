@@ -492,6 +492,17 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
             if (root / relative).exists() or (root / relative).is_symlink():
                 add_raw(relative, card=True, required=True)
                 card_plan.add(relative)
+                # commitIssuance can still roll back a FROZEN file until its journal commits.
+                # Older originals may have no journal. Never put the journal in the packet.
+                journal = root / 'data/mainline-jobs' / episode / 'commit-journal.json'
+                if name == MAINLINE_ISSUANCE and os.path.lexists(journal):
+                    if any(p.is_symlink() for p in (journal, *journal.parents) if root in p.parents):
+                        raise ValueError('SOURCE_MAINLINE_COMMIT_UNSAFE')
+                    with open_original(root, journal, mac_local) as handle:
+                        commit = json.loads(handle.read(65536))
+                    if commit.get('phase') != 'COMMITTED' or commit.get('issuance_path') != relative \
+                            or commit.get('issuance_sha256') != files[-1]['sha256']:
+                        raise ValueError('SOURCE_MAINLINE_COMMIT_MISMATCH')
                 break
     if mainline_only:
         if entry['slot_type'] != 'fri':
@@ -596,7 +607,11 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
                     if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
                     if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
                         if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
-                            raw_route_input = relative.startswith(episode + '/') and (relative.endswith('/friday-release-route.json') or relative.endswith(('/biaotai-raw-scan.json', '/biaotai-raw-scan.complete.json', '/' + MAINLINE_ISSUANCE, '/' + MAINLINE_SETTLEMENT)) or '/research-mainline-trading-calendar-' in relative)
+                            raw_route_input = relative.startswith(episode + '/') and (
+                                relative.endswith(('/friday-release-route.json', '/biaotai-raw-scan.json',
+                                                   '/biaotai-raw-scan.complete.json', '/' + MAINLINE_ISSUANCE,
+                                                   '/' + MAINLINE_SETTLEMENT))
+                                or '/research-mainline-trading-calendar-' in relative)
                             add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
                     for item in value.values(): follow(item)
                 elif isinstance(value, list):

@@ -2105,13 +2105,16 @@ export function buildCoworkBrief({
       const pins = fs.existsSync(path.join(root, episodeArg, 'biaotai-raw-scan.json'))
         ? appRawReceipts({ podcastDir: root, episode: episodeArg })
         : [{ path: routePath(episodeArg) }]
+      const roles = {
+        'friday-release-route.json': 'friday_release_route',
+        'biaotai-raw-scan.json': 'friday_raw_scan',
+        'biaotai-raw-scan.complete.json': 'friday_raw_completion',
+        [`research-mainline-trading-calendar-${route.air_date}.json`]: 'friday_raw_calendar',
+        [MAINLINE_ISSUANCE]: 'current_research_mainline_issuance',
+        [MAINLINE_SETTLEMENT]: 'current_research_mainline_settlement',
+      }
       for (const pin of pins) {
-        const role = pin.path.endsWith(MAINLINE_ISSUANCE) ? 'current_research_mainline_issuance'
-          : pin.path.endsWith(MAINLINE_SETTLEMENT) ? 'current_research_mainline_settlement'
-            : pin.path.endsWith('friday-release-route.json') ? 'friday_release_route'
-              : pin.path.includes('trading-calendar-') ? 'friday_raw_calendar'
-                : pin.path.endsWith('.complete.json') ? 'friday_raw_completion' : 'friday_raw_scan'
-        const receipt = makeReceipt(role, pin.path)
+        const receipt = makeReceipt(roles[path.basename(pin.path)], pin.path)
         if (pin.sha256 && (receipt.sha256 !== pin.sha256 || receipt.bytes !== pin.bytes)) fail('app raw receipt drift')
         receipts.push(receipt)
       }

@@ -134,6 +134,13 @@ export function appRawReceipts({ podcastDir, episode, registry = null }) {
     || !isDeepStrictEqual(completion.calendar_ref, calendarRef)) throw Error('FRIDAY_RAW_COMPLETION_BINDING_INVALID')
   const result = mainlineReceipt(episode, route.air_date, relative =>
     fs.lstatSync(path.join(podcastDir, relative), { throwIfNoEntry: false }) && regularBytes(podcastDir, relative))
+  const journal = `data/mainline-jobs/${episode}/commit-journal.json`
+  if (result?.path.endsWith(MAINLINE_ISSUANCE) && fs.lstatSync(path.join(podcastDir, journal), { throwIfNoEntry: false })) {
+    const commit = JSON.parse(regularBytes(podcastDir, journal))
+    if (commit.phase !== 'COMMITTED' || commit.issuance_path !== result.path || commit.issuance_sha256 !== result.sha256) {
+      throw Error('FRIDAY_MAINLINE_COMMIT_MISMATCH')
+    }
+  }
   return [routeRef, scanRef, calendarRef, completionRef, ...(result ? [result] : [])]
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
