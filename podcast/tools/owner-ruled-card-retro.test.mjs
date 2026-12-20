@@ -336,8 +336,8 @@ function withAliases(f, text = asr) {
   f.json('aliases.json', { ...review, transcript_sha256: sha(text),
     statement: 'I independently checked each transcript alias against the recording transcript and reveal card',
     items: [
-      { code: '0001', name: '甲樣本', at: '[00:05]', heard: '假樣', evidence: '漲兩成四' },
-      { code: '0002', name: '乙樣本', at: '[00:24]', heard: '已樣', evidence: '追高別上' },
+      { code: '0001', name: '甲樣本', reviewer: review.reviewer, at: '[00:05]', heard: '假樣', evidence: '漲兩成四' },
+      { code: '0002', name: '乙樣本', reviewer: review.reviewer, at: '[00:24]', heard: '已樣', evidence: '追高別上' },
     ] })
   f.args.push('--transcript-aliases', 'aliases.json')
 }
@@ -406,6 +406,7 @@ test('retro 只採內文時允許卡②和 recorded 都無判定，回驗會重�
 })
 
 for (const [name, change, error] of [
+  ['少簽一檔', a => { delete a.items[0].reviewer }, /簽名/u],
   ['不存在時間', a => { a.items[0].at = '[00:06]' }, /時間點/u],
   ['heard 在別行', a => { a.items[0].heard = '已樣' }, /heard/u],
   ['空聽寫字', a => { a.items[0].heard = '' }, /heard/u],
@@ -531,16 +532,18 @@ for (const [text, evidence, pct, accepted] of [
   })
 }
 
-for (const [first, second] of [['假樣本', '假樣'], ['假樣本', '樣本音']]) {
-  test(`retro 不共用同一處聽寫 ${first}／${second}`, t => {
-    const f = fixture(t)
-    withAliases(f, '[00:05] 假樣本音，漲兩成四，追高別上。\n[00:40] 丙樣本、丁樣本')
-    amend(f, 'aliases.json', a => {
-      a.items[0].heard = first
-      Object.assign(a.items[1], { at: '[00:05]', heard: second })
+for (const at of ['[00:05]', '[00:12]']) {
+  for (const heard of ['假樣', '樣本音']) {
+    test(`retro B1 同窗不能截短重用 ${at} ${heard}`, t => {
+      const f = fixture(t)
+      withAliases(f, '[00:05] 假樣本音，漲兩成四。\n[00:12] 假樣本音，追高別上。\n[00:40] 丙樣本、丁樣本')
+      amend(f, 'aliases.json', a => {
+        a.items[0].heard = '假樣本'
+        Object.assign(a.items[1], { at, heard })
+      })
+      block(f.freeze(), /同窗/u)
     })
-    block(f.freeze(), /同窗/u)
-  })
+  }
 }
 
 test('retro 不借用另一檔的正名作為聽寫字', t => {
@@ -552,18 +555,6 @@ test('retro 不借用另一檔的正名作為聽寫字', t => {
   })
   block(f.freeze(), /正名/u)
 })
-
-for (const heard of ['假樣', '樣本音']) {
-  test(`retro B1 同窗跨行不能截短重用 ${heard}`, t => {
-    const f = fixture(t)
-    withAliases(f, '[00:05] 假樣本音，漲兩成四。\n[00:12] 假樣本音，追高別上。\n[00:40] 丙樣本、丁樣本')
-    amend(f, 'aliases.json', a => {
-      a.items[0].heard = '假樣本'
-      Object.assign(a.items[1], { at: '[00:12]', heard })
-    })
-    block(f.freeze(), /同窗/u)
-  })
-}
 
 const groupedBody = '・丙樣本（0003）+0.1%\n甲樣本、乙樣本。這三檔算平手。'
 function groupVerdicts(f, text = groupedBody) {
@@ -587,7 +578,7 @@ for (const [label, change, error] of [
   ['簽名不同', d => { d.items[1].reviewer = 'unknown' }, /簽名/u],
   ['檔數不符', d => { d.quotes[0].count = 2 }, /檔數/u],
   ['對錯檔', d => { d.items[1].quote_index = 1 }, /檔數|名稱/u],
-  ['跨行重用', d => { d.quotes[0].text += '\n丁樣本中' }, /重疊|名稱/u],
+  ['跨行重用', d => { d.quotes[1].text = '。\n丁樣本中。' }, /重疊/u],
   ['截短重用', d => { d.quotes.push({ text: '乙樣本', count: 1 }); d.items[1].quote_index = 2; d.quotes[0].count = 2 }, /重疊|名稱/u],
 ]) {
   test(`retro 內文拒絕${label}`, t => {
@@ -608,11 +599,12 @@ test('retro M1 內文有保留語及更正，逐檔簽名負責語意，工具�
   pass(f.verify())
 })
 
-test('retro M2 條列與跨行原句可用已驗聽寫字，非原文的別名不行', t => {
+test('retro M2 條列跨行引句可用已驗聽寫字，錄音有正名仍標推定', t => {
   const f = fixture(t)
-  withAliases(f)
+  withAliases(f, asr + '、甲樣本、乙樣本')
   groupVerdicts(f, groupedBody.replace('甲樣本', '假樣'))
   pass(f.freeze())
+  assert.deepEqual(f.read(`${f.archive}/recorded-verdicts.json`).transcript_aliases.codes, ['0001'])
   pass(f.verify())
 })
 

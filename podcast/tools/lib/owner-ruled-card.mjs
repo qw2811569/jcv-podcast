@@ -300,7 +300,8 @@ function validateAliases(bytes, packet, airDate, transcript, cardItems) {
   requireThat(Array.isArray(aliases.items) && aliases.items.length, '聽寫錯字對照缺列')
   const lines = transcriptLines(transcript)
   const matched = new Map()
-  for (const { code, name, at, heard, evidence } of aliases.items) {
+  for (const { code, name, at, heard, evidence, reviewer } of aliases.items) {
+    requireThat(reviewer === aliases.reviewer, '聽寫錯字對照缺逐檔簽名')
     const item = cardItems.find(row => row.code === code)
     requireThat(item && item.name === name && hasText(name), '對照代號／姓名與卡②不符')
     requireThat(!matched.has(code), '對照代號重複')
@@ -317,83 +318,55 @@ function validateAliases(bytes, packet, airDate, transcript, cardItems) {
     const start = text.indexOf(key)
     const end = start + key.length
     requireThat(start >= 0 && start === text.lastIndexOf(key), 'heard 必須能定位到行內唯一一處')
+    const span = { heard, key, seconds: anchor.seconds, text, start, end }
     for (const other of cardItems) {
-      if (other.code === code) continue
-      const canonical = other.name.normalize('NFKC')
-      for (let i = text.indexOf(canonical); i >= 0; i = text.indexOf(canonical, i + 1)) {
-        requireThat(end <= i || start >= i + canonical.length, 'heard 與別檔正名重疊')
-      }
+      if (other.code !== code) requireThat(!overlapsHeard(span, other.name.normalize('NFKC')), 'heard 與別檔正名重疊')
     }
     for (const prior of matched.values()) {
       if (Math.abs(prior.seconds - anchor.seconds) > 2 * ALIAS_WINDOW_SECONDS) continue
-      const overlap = prior.seconds === anchor.seconds && start < prior.end && end > prior.start
-      requireThat(!overlap && key !== prior.key, '同窗同一聽寫字不得對應兩檔')
+      requireThat(!overlapsHeard(span, prior.key) && !overlapsHeard(prior, key), '同窗同一聽寫字不得對應兩檔')
     }
-    matched.set(code, { key, seconds: anchor.seconds, start, end })
+    matched.set(code, span)
   }
   return matched
 }
 
-// Only bind an explicit verdict to an exact name list. A counted reference
-// may use the immediately preceding list, never roster order or a wider window.
-function checkPublishedText(text, items) {
-  const names = new Map(items.map(item => [item.name.normalize('NFKC'), item]))
-  requireThat(names.size === items.length, '內文名稱不能對應多個代號')
-  const labels = [...names.keys()]
-  const seen = new Set()
-  const counts = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
-  const verdictPattern = /^(?:這([一二兩三四五六七八九十]|[1-9]\d*)檔\s*)?(都|皆|均)?\s*(?:算是|算|判為|是)?\s*:?\s*(中|失準|平手)$/u
-  let pending = null
-  const normalized = text.normalize('NFKC').replace(/\r\n?/gu, '\n').replace(/[。;!][ \t]*\n/gu, '\n')
-  for (const part of normalized.split(/[。;!\n]|(?<=中|失準|平手),/u)) {
-    let clause = part.trim()
-    if (!clause) {
-      requireThat(!pending, '內文指代不可跨段')
-      continue
-    }
-    const group = []
-    while (clause) {
-      const matches = labels.filter(name => clause.startsWith(name))
-      if (!matches.length) break
-      requireThat(matches.length === 1, '內文名稱有歧義')
-      const [name] = matches
-      group.push(names.get(name))
-      clause = clause.slice(name.length).trimStart()
-      const join = /^[、,和與及]\s*/u.exec(clause)
-      if (!join) break
-      clause = clause.slice(join[0].length)
-      requireThat(clause && (join[0][0] === ',' || labels.some(label => clause.startsWith(label))), '內文名稱清單不完整')
-    }
-    if (group.length && !clause) {
-      requireThat(!pending, '內文指代有多組名稱')
-      pending = group
-      continue
-    }
-    if (!pending && !group.length) {
-      // Ignore unrelated prose, but never silently skip another possible claim.
-      const unbound = /失準|平手|這[一二兩三四五六七八九十\d]+檔|中(?:$|[?\s,])/u.test(clause)
-      requireThat(!unbound && !labels.some(name => clause.includes(name)), '內文判定無法對回名稱')
-      continue
-    }
-    const match = verdictPattern.exec(clause)
-    requireThat(match && (!pending || (!group.length && match[1])), '內文判定或指代不明')
-    const subjects = pending ?? group
-    pending = null
-    const [, count, collective, verdict] = match
-    if (count) {
-      const n = counts.indexOf(count.replace('兩', '二'))
-      requireThat((n < 0 ? Number(count) : n) === subjects.length, '內文指代檔數不符')
-    } else requireThat(subjects.length === 1 || collective, '內文多檔判定範圍不明')
-    for (const item of subjects) {
-      requireThat(!seen.has(item.code), '內文名稱重複或判定有歧義')
-      requireThat(item.verdict === verdict, `內文判定與轉錄不符 ${item.code}`)
-      seen.add(item.code)
-    }
+function overlapsHeard({ text, start, end }, key) {
+  for (let i = text.indexOf(key); i >= 0; i = text.indexOf(key, i + 1)) {
+    if (i < end && i + key.length > start) return true
   }
-  requireThat(!pending && seen.size === items.length, '內文缺名稱或判定')
+  return false
 }
 
-function validatePublished(bytes, body, packet, airDate, calls) {
+// One span per quote, shared only by the rows signed for that group.
+// The reviewer owns the meaning and declares the count, including across lines.
+function validateQuotes({ items, quotes, reviewer }, body, aliases) {
+  requireThat(Array.isArray(quotes) && quotes.length, '內文缺引句')
+  const spans = []
+  for (const [index, { text, count }] of quotes.entries()) {
+    const start = hasText(text) ? body.indexOf(text) : -1
+    requireThat(start >= 0 && start === body.lastIndexOf(text), '內文引句須逐字對到唯一位置')
+    const end = start + Buffer.byteLength(text)
+    requireThat(spans.every(([a, b]) => end <= a || start >= b), '內文引句位置重疊')
+    spans.push([start, end])
+    const named = []
+    for (const row of items) {
+      const alias = aliases?.get(row.code)
+      const label = [row.name, alias?.heard].find(word => word && text.includes(word))
+      requireThat(Boolean(label) === (row.quote_index === index), '內文引句名稱與簽名列不符')
+      if (!label) continue
+      if (label !== row.name) alias.quoted = true
+      const pos = text.indexOf(label)
+      requireThat(named.every(([a, b]) => pos + label.length <= a || pos >= b), '內文名稱位置重疊')
+      named.push([pos, pos + label.length])
+    }
+    requireThat(named.length && named.length === count, '內文引句檔數不符')
+  }
+  requireThat(items.every(row => row.reviewer === reviewer && Number.isInteger(row.quote_index)
+    && row.quote_index >= 0 && row.quote_index < quotes.length), '內文逐檔簽名或引句索引不符')
+}
+
+function validatePublished(bytes, body, packet, airDate, calls, aliases) {
   const doc = JSON.parse(bytes)
   validateRetroReview(doc, packet, airDate, '已發布內文',
     'I independently inspected the published text and transcribed every reveal verdict')
@@ -408,7 +381,7 @@ function validatePublished(bytes, body, packet, airDate, calls) {
     requireThat(name === calls[i].name, `內文轉錄姓名不符 ${code}`)
     requireThat(RECORDED_VERDICTS.includes(verdict), '已發布內文判定只認三詞（中、失準、平手）')
   }
-  checkPublishedText(body.toString('utf8'), doc.items)
+  validateQuotes(doc, body, aliases)
   return doc.items.map(({ code, verdict }) => ({ code, verdict }))
 }
 
@@ -427,7 +400,7 @@ function validateRetroReveal({ ruling, attestation, registry, aliases, published
   }
   const transcript = recording.toString('utf8')
   const matched = aliases && validateAliases(aliases, packet, airDate, transcript, attestation.items)
-  const items = published ? validatePublished(published, body, packet, airDate, roster.calls) : packet.items
+  const items = published ? validatePublished(published, body, packet, airDate, roster.calls, matched) : packet.items
   const inferred = []
   for (const [i, item] of attestation.items.entries()) {
     const call = roster.calls[i]
@@ -435,10 +408,10 @@ function validateRetroReveal({ ruling, attestation, registry, aliases, published
     requireThat(((published && blank) || RECORDED_VERDICTS.includes(item.verdict)) && RECORDED_VERDICTS.includes(items[i].verdict),
       'recorded 結算目前只認三詞（中、失準、平手），不接受大中或其他判定')
     if (!published) requireThat(item.verdict === items[i].verdict, `卡②轉錄與 recorded 判定不符 ${call.code}`)
-    if (!transcript.includes(call.name)) {
-      requireThat(matched?.has(call.code), `錄音缺 ${call.name}`)
-      inferred.push(call.code)
-    }
+    const alias = matched?.get(call.code)
+    const missing = !transcript.includes(call.name)
+    requireThat(!missing || alias, `錄音缺 ${call.name}`)
+    if (missing || alias?.quoted) inferred.push(call.code)
   }
   const receipt = {}
   if (aliases) receipt.transcript_aliases = { source: '依聽寫錯字對照推定', codes: inferred, window_seconds: ALIAS_WINDOW_SECONDS, sha256: sha(aliases) }
