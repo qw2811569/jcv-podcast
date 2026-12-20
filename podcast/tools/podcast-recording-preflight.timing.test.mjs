@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { CANDIDATE_DUE, inspectRecordingPreflight, runRecordingPreflight, targetAirDate } from './podcast-recording-preflight.mjs'
+import { CANDIDATE_DUE, inspectRecordingPreflight, runRecordingPreflight, runRecordingPreflightCli, targetAirDate } from './podcast-recording-preflight.mjs'
 import { notifyLaneResult } from './lib/production-notify.mjs'
 
 const repo = new URL('../../', import.meta.url)
@@ -65,6 +65,24 @@ for (const now of beforeDue) {
     assert.equal(fs.existsSync(path.join(f.podcastDir, 'data/production-notify')), false)
   })
 }
+
+test('定時入口說明尚未收到稿；收到後不重查、不覆蓋收件證明', async t => {
+  const f = fixture(t)
+  const lines = []
+  const reminder = now => runRecordingPreflightCli({ argv: [], podcastDir: f.podcastDir, now,
+    notify: async () => assert.fail('reminder repeated the notification'), log: line => lines.push(JSON.parse(line)) })
+  for (const now of beforeDue.slice(0, 3)) {
+    assert.equal(await reminder(now), 0)
+    assert.match(lines.at(-1).notes.join(' '), /還沒收到稿/u)
+    assert.equal(fs.existsSync(f.latest), false)
+  }
+  f.candidate()
+  fs.mkdirSync(path.dirname(f.latest), { recursive: true })
+  fs.writeFileSync(f.latest, 'prior receipt')
+  assert.equal(await reminder(afterDue), 0)
+  assert.equal(lines.at(-1).status, 'REMINDER')
+  assert.equal(fs.readFileSync(f.latest, 'utf8'), 'prior receipt')
+})
 
 test('收稿後候選三稿齊全：READY、exit 0、不通知，沒有本人依賴收據也不擋', async t => {
   const f = fixture(t); f.candidate()

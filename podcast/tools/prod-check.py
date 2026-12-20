@@ -580,7 +580,7 @@ class Audit:
         self.lane('drive-receive', '候選稿收件', cutoff)
         self.lane('postclose', '盤後原料與研究交接', due(self.settled, POST, self.closed), receipt=True)
         self.episode_checks()
-        self.lane('recording-preflight', '錄前檢查', due(self.settled, PREFLIGHT), receipt=True)
+        self.lane('recording-preflight', '錄前檢查排程有沒有跑', due(self.settled, PREFLIGHT), receipt=True)
         self.feed()
         self.mirror(False)
         self.mirror(True)

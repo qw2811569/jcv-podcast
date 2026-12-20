@@ -55,6 +55,7 @@ def verify_release(contract_path, env=None):
         'podcast/tools/lib/drive-api-reader.py', 'podcast/tools/lib/drive_api_uploader.py',
         'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
         'podcast/tools/lib/telegram-channel-config.mjs',
+        'podcast/tools/podcast-recording-preflight.mjs', 'podcast/tools/lib/production-notify.mjs',
         'podcast/tools/lib/drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-candidate-diagnostics.mjs',
     }
@@ -167,6 +168,50 @@ def keep_unsent(spool, pending):
         print('DRIVE_RECEIVE_ALERT_WARN kept_spool error=' + type(error).__name__, file=sys.stderr)
 
 
+def preflight_received(contract, episode, revision):
+    """Called under the receive lock, after immutable delivery. Never fail the receive."""
+    reason = 'PREFLIGHT_STATE_ERROR'
+    try:
+        version = 'r' + str(revision)
+        state = json.loads(safe(Path(contract['candidate_root'])/episode/version/'delivery-state.json').read_bytes())
+        digest = state['sources']['broadcast-script.md']['sha256']
+        if (state['status'] != 'DELIVERED' or state['complete'] is not True or state['episode'] != episode
+                or state['revision'] != revision or not re.fullmatch('[a-f0-9]{64}', digest)):
+            raise ValueError('PREFLIGHT_STATE_INVALID')
+        reason = 'PREFLIGHT_MARKER_ERROR'
+        directory = safe(Path(contract['podcast_dir'])/'data/recording-preflight'/episode)
+        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        # Delivery replays its original acknowledgement on every poll. Remember the
+        # attempt separately from latest.json, including a killed or timed-out child.
+        marker = safe(directory/f'attempt-{version}.sha256')
+        try:
+            fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        except FileExistsError:
+            return {'status': 'ALREADY_ATTEMPTED', 'revision': version}
+        with os.fdopen(fd, 'w') as stream:
+            stream.write(digest)
+        reason = 'PREFLIGHT_LAUNCH_ERROR'
+        proc = subprocess.run([contract['node_binary'], str(ROOT/'podcast/tools/podcast-recording-preflight.mjs'),
+                               '--received', episode, version, digest], stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=45, check=False)
+        reason = 'PREFLIGHT_CHILD_ERROR'
+        if proc.returncode not in (0, 1):
+            raise ValueError('PREFLIGHT_CHILD_FAILED')
+        summary = json.loads(proc.stdout)
+        status = summary['status']
+        if status not in ('READY', 'CODE_ACTION_REQUIRED', 'OWNER_INPUT_REQUIRED') or proc.returncode != int(status != 'READY'):
+            raise ValueError('PREFLIGHT_RESULT_INVALID')
+        if status != 'READY':
+            print(f'RECORDING_PREFLIGHT {episode} {version} {status}', file=sys.stderr)
+        return {'status': status, 'revision': version}
+    except subprocess.TimeoutExpired:
+        reason = 'PREFLIGHT_TIMEOUT'
+    except Exception:
+        pass  # Only the stage is safe to log, never the child's output or exception.
+    print(f'RECORDING_PREFLIGHT {episode} r{revision} {reason}', file=sys.stderr)
+    return {'status': 'FAILED', 'reason': reason}
+
+
 def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, trace=None, flush_alerts=None):
     trace = {} if trace is None else trace
     trace['stage'] = 'window'
@@ -252,6 +297,7 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             targets = selected + ([readable] if readable else [])
             if not targets: return {'status': 'NO_LATEST_COMPLETE'}
             delivered = []
+            checks = {}
             def rounds_so_far():
                 return [{'revision': row['revision'], 'status': d.get('status'), **({'reason': d['reason']} if 'reason' in d else {})}
                         for row, d in zip(targets, delivered)]
@@ -260,7 +306,7 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
                 if not in_window(current, contract['window']):
                     rounds = rounds_so_far()
                     stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
-                    closed = {'status': 'OUTSIDE_WINDOW', 'deliveries': rounds}
+                    closed = {'status': 'OUTSIDE_WINDOW', 'deliveries': rounds, **checks}
                     # A stop that already happened is still a stop: keep it visible and non-zero.
                     if stopped: closed.update(stage='deliver', stopped_rounds=len(stopped), window_closed_before_revision=row['revision'])
                     return closed
@@ -270,9 +316,11 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
                     '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(row['revision']),
                     '--selection', str(safe(contract['state_root'])/(episode+'.json'))])
                 delivered.append(result)
+                if row['complete'] and result['status'] == 'DELIVERED':
+                    checks['preflight'] = preflight_received(contract, episode, row['revision'])
             rounds = rounds_so_far()
             stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
-            return {**delivered[0], **({'stage': 'deliver', 'stopped_rounds': len(stopped)} if stopped else {}),
+            return {**delivered[0], **checks, **({'stage': 'deliver', 'stopped_rounds': len(stopped)} if stopped else {}),
                     'deliveries': rounds, 'selected_revision': revision,
                     'readable_revision': max(row['revision'] for row in targets),
                     'partial_candidates': delivered[len(selected):],

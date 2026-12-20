@@ -91,10 +91,9 @@ class TickTests(unittest.TestCase):
             first = tick(0, b'one')
             self.assertEqual(calls, [0])
             self.assertEqual(tick(0, b'one'), first)
-            tick(1, b'one')
-            self.assertEqual(calls, [0])
             self.assertEqual(len(telegram()), 1)
-            for rev, raw, status in [(2,b'two','READY'), (3,b' ','CODE_ACTION_REQUIRED')]:
+            self.assertEqual(json.loads(latest.read_bytes())['checked_draft']['revision'], 'r0')
+            for rev, raw, status in [(1,b'one','READY'), (2,b'two','READY'), (3,b' ','CODE_ACTION_REQUIRED')]:
                 tick(rev, raw)
                 receipt = json.loads(latest.read_bytes())
                 self.assertEqual(receipt['episode'], episode)
@@ -105,7 +104,9 @@ class TickTests(unittest.TestCase):
                 self.assertIsNotNone(dt.datetime.fromisoformat(checked['checked_at'].replace('Z','+00:00')).tzinfo)
                 print('checked_draft', checked)
                 self.assertEqual(receipt['status'], status)
-                self.assertIn(f'r{rev}', str(telegram()[-1]))
+                self.assertEqual(len(telegram()), rev)
+                self.assertIn('r0' if rev == 1 else f'r{rev}', str(telegram()[-1]))
+            self.assertEqual(calls, [0,1,2,3])
             self.assertEqual(len(telegram()), 3)
             print(messages.read_text().strip())
             before = latest.read_bytes()
@@ -115,6 +116,13 @@ class TickTests(unittest.TestCase):
                 self.assertEqual(calls.count(rev), 1)
                 self.assertEqual(latest.read_bytes(), before)
             self.assertEqual(len(telegram()), 3)
+            tick(6, b'two')
+            (podcast/episode).mkdir()
+            (podcast/episode/'owner-dependency.json').write_text('{}')
+            tick(7, b'two')
+            self.assertEqual(len(telegram()), 5)
+            self.assertIn('CODE_ACTION_REQUIRED', telegram()[-1]['body'])
+            self.assertIn('r7', telegram()[-1]['title'])
 
     def test_t26_real_discovery_partial_pair_reaches_real_candidate_consumer(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -140,6 +148,7 @@ class TickTests(unittest.TestCase):
             at=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00')
             result=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
             self.assertEqual(result['status'],'DELIVERED')
+            self.assertNotIn('preflight', result)
             self.assertIsNone(result['selected_revision'])
             self.assertEqual(result['readable_revision'],2)
             self.assertFalse(result['complete'])
@@ -293,6 +302,7 @@ class TickTests(unittest.TestCase):
                 'podcast/tools/lib/drive-api-reader.py','podcast/tools/lib/drive_api_uploader.py',
                 'podcast/tools/send-ops-alert.mjs','podcast/tools/lib/telegram-transport.mjs',
                 'podcast/tools/lib/telegram-channel-config.mjs',
+                'podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
                 'podcast/tools/lib/drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-candidate-diagnostics.mjs']
             rows=[]
@@ -326,7 +336,8 @@ class TickTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,'RUNTIME_CONFIG_PIN_MISMATCH'):
                         m.verify_release(contract_path,bad_cfg_env)
                     config.write_text(json.dumps({'mode':'production-vm','writerHost':'Mac-mini'}))
-                    for missing in ('podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
+                    for missing in ('podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
+                                    'podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
                                     'podcast/tools/lib/drive_api_uploader.py','podcast/tools/send-ops-alert.mjs',
                                     'podcast/tools/lib/telegram-transport.mjs','podcast/tools/lib/telegram-channel-config.mjs'):
                         reduced=json.loads(sealed);reduced['files']=[r for r in rows if r['path']!=missing]

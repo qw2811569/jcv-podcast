@@ -1,14 +1,6 @@
 #!/usr/bin/env node
-// 錄音日預檢：錄音日收稿之後（18:52、21:20）跑，把還沒備妥的卡點一次列完，需要本人回答的事直接推手機。
-//
-// 時點（JP-78）：claude-app 流程的候選稿當晚才從 Drive 收進來，太早跑必定看不到稿。到期前沒有候選稿
-// 回 NOT_DUE（exit 0、不通知），到期後仍缺才失敗；候選壞件、磁碟不足、明示待答不分時點都照報。
+// 完整候選稿落地後由 drive-receive 觸發。定時入口只提醒，不覆蓋收稿檢查結果。
 // READY 只表示收件與預檢項目齊，不代表可錄。
-//
-// 為什麼：EP60（2026-10-02）的卡點是序列發現的——16:08 先卡空 T86 cache，修好後
-// 18:53 才看到缺 holdings-source.md（要本人回答「這週有沒有交易」），19:25 才看到
-// 事件檢查互斥。三件事其實前一晚就查得到。這支只讀檔、不打官方站、不叫模型、不改任何狀態；
-// 有缺件才通知（同狀態去重，沿用 production-notify 的 macOS＋Telegram）。
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -17,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { isOfficialNoDataResponse } from './lib/market-fetch.mjs'
 import { ambiguousPriorFridayMessage, resolvePriorFriday } from './lib/previous-friday.mjs'
 import { recordingNotionWriter, readLocalConfiguration } from './lib/workspace-roots.mjs'
-import { notifyLaneResult } from './lib/production-notify.mjs'
+import { notifyLaneResult, settleSecondaries } from './lib/production-notify.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const MIN_FREE_BYTES = 5 * 1024 ** 3 // 圖卡 job 的 WAITING_DISK_SPACE 門檻（2026-09-30 EP59 卡過）
@@ -155,7 +147,7 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
       ?? latestCandidateState(podcastDir, target.episodeArg)
     if (statePath === null && !candidateDue) {
       app.candidate = 'NOT_RECEIVED'
-      notes.push(`還沒收到完整候選稿；${airDate} ${CANDIDATE_DUE}（台北）前屬正常，不代表備妥。`)
+      notes.push(`還沒收到稿，候選稿尚未齊全；${airDate} ${CANDIDATE_DUE}（台北）前屬正常，不代表備妥。`)
       return app
     }
     if (statePath === null) throw Error('PREFLIGHT_CANDIDATE_NOT_RECEIVED')
@@ -219,10 +211,11 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
   return app
 }
 
-export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, now = new Date(), freeBytes = null } = {}) {
-  const airDate = targetAirDate(now)
+export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, now = new Date(), freeBytes = null, received = null } = {}) {
+  const airDate = received?.airDate ?? targetAirDate(now)
   if (!airDate) return { status: 'NOT_DUE', checked_at: now.toISOString() }
-  const target = resolveTarget(podcastDir, airDate)
+  const target = received ? { episodeArg: received.episode, slotType: received.slotType, planned: false }
+    : resolveTarget(podcastDir, airDate)
   const ownerAsks = []
   const codeIssues = []
   const notes = []
@@ -233,7 +226,9 @@ export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, no
   if (writer === 'claude-app' && !readJson(path.join(podcastDir, 'episode-registry.json'))?.episodes) {
     codeIssues.push(`episode-registry.json 讀不到或格式不對：無法判定 ${airDate} 是哪一集`)
   }
-  const app = writer === 'claude-app' ? appInputs(podcastDir, target, airDate, now >= new Date(candidateDueAt), config.recordingPreflight ?? {}, ownerAsks, codeIssues, notes) : null
+  const inputs = { ...config.recordingPreflight }
+  if (received) inputs.candidateStatePath = received.statePath
+  const app = writer === 'claude-app' ? appInputs(podcastDir, target, airDate, now >= new Date(candidateDueAt), inputs, ownerAsks, codeIssues, notes) : null
 
   // 1. 本人要回答的：這段期間有沒有新交易（build-cowork-brief 的 holdings_source 必備輸入）。
   const holdings = path.join(podcastDir, target.episodeArg, 'holdings-source.md')
@@ -293,22 +288,84 @@ export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, no
   }
 }
 
-// NOT_DUE 不寫 latest.json、不通知，避免把「還沒到時間」留成一筆預檢結果。
+// Read the received originals, not a serialization of the receipt or a diagnostic hash.
+function receivedDraft(podcastDir, episode, revision, digest) {
+  if (!/^ep[1-9]\d*$/u.test(episode) || !/^r(0|[1-9]\d*)$/u.test(revision)
+    || !/^[a-f0-9]{64}$/u.test(digest)) throw Error('PREFLIGHT_ARGUMENTS_INVALID')
+  const registry = readJson(path.join(podcastDir, 'episode-registry.json'))
+  const entry = registry?.episodes?.[episode]
+  if (registry?.active_episode !== episode || !/^\d{4}-\d{2}-\d{2}$/u.test(entry?.air_date)
+    || recordingNotionWriter(podcastDir) !== 'claude-app') throw Error('PREFLIGHT_TARGET_INVALID')
+  const root = path.join(podcastDir, 'data/drive-received', episode, revision)
+  const raw = original(path.join(root, 'receipt.json'), [root])
+  const receipt = JSON.parse(raw)
+  const scripts = receipt.files.filter(row => row.name === 'broadcast-script.md')
+  const statePath = path.join(podcastDir, 'data/drive-candidates', episode, revision, 'delivery-state.json')
+  const state = JSON.parse(original(statePath, [path.dirname(statePath)]))
+  if (receipt.episode !== episode || receipt.revision !== Number(revision.slice(1)) || receipt.complete !== true
+    || scripts.length !== 1 || scripts[0].sha256 !== digest
+    || state.episode !== episode || state.revision !== receipt.revision || state.complete !== true
+    || state.status !== 'DELIVERED' || state.candidate_path !== path.dirname(statePath)
+    || state.sources?.['broadcast-script.md']?.sha256 !== digest
+    || sha256(original(path.join(root, 'broadcast-script.md'), [root])) !== digest
+    || sha256(original(path.join(state.candidate_path, 'broadcast-script.md'), [state.candidate_path])) !== digest) {
+    throw Error('PREFLIGHT_RECEIPT_MISMATCH')
+  }
+  return { episode, airDate: entry.air_date, slotType: entry.slot_type, statePath,
+    checked: { episode, revision, script_sha256: digest, receipt_sha256: sha256(raw) } }
+}
+
 export async function runRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, now = new Date(), freeBytes = null,
-  notify = notifyLaneResult, log = console.log } = {}) {
-  const result = inspectRecordingPreflight({ podcastDir, now, freeBytes })
-  log(JSON.stringify(result, null, 2))
+  notify = notifyLaneResult, log = console.log, received = null, reminder = false } = {}) {
+  const result = inspectRecordingPreflight({ podcastDir, now, freeBytes, received })
+  if (received) {
+    if (result.writer !== 'claude-app' || result.app.candidate === 'STALE_CANDIDATE' || result.status === 'NOT_DUE') {
+      throw Error('PREFLIGHT_TARGET_CHANGED')
+    }
+    result.checked_draft = { ...received.checked, checked_at: result.checked_at }
+  }
+  if (!received) log(JSON.stringify(result, null, 2))
   if (result.status === 'NOT_DUE') return 0
-  const dir = path.join(podcastDir, 'data/recording-preflight', result.episode)
-  fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, 'latest.json'), `${JSON.stringify(result, null, 2)}\n`)
+  if (!reminder || result.writer !== 'claude-app') {
+    const dir = path.join(podcastDir, 'data/recording-preflight', result.episode)
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+    const temporary = path.join(dir, crypto.randomUUID() + '.tmp')
+    fs.writeFileSync(temporary, JSON.stringify(result, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
+    fs.renameSync(temporary, path.join(dir, 'latest.json'))
+  }
   if (notify) {
     const sent = await notify({ podcastDir, lane: 'preflight', result })
-    log(`notify: ${sent.action}`)
+    if (!received) log(`notify: ${sent.action}`)
+  }
+  if (received) {
+    await settleSecondaries()
+    log(JSON.stringify({ status: result.status }))
   }
   return result.status === 'READY' ? 0 : 1
 }
 
+export async function runRecordingPreflightCli({ argv = process.argv.slice(2), podcastDir = DEFAULT_PODCAST_DIR,
+  notify = notifyLaneResult, now = new Date(), log = console.log } = {}) {
+  if (argv.includes('--no-notify')) notify = null
+  if (argv[0] === '--received') {
+    const received = receivedDraft(podcastDir, argv[1], argv[2], argv[3])
+    // The receive tick only needs a status. Never copy personal questions into its log.
+    return runRecordingPreflight({ podcastDir, now, notify, received, log })
+  }
+  // Timers must neither recheck a received draft nor overwrite its evidence.
+  const airDate = targetAirDate(now)
+  let delivered = null
+  const episode = airDate && resolveTarget(podcastDir, airDate).episodeArg
+  try {
+    if (episode && recordingNotionWriter(podcastDir) === 'claude-app') delivered = latestCandidateState(podcastDir, episode)
+  } catch { /* Let the existing inspection report a damaged candidate. */ }
+  if (delivered) {
+    log(JSON.stringify({ episode, status: 'REMINDER', message: '已收到稿，錄前檢查由收稿流程執行。' }))
+    return 0
+  }
+  return runRecordingPreflight({ podcastDir, now, notify, log, reminder: true })
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = await runRecordingPreflight({ notify: process.argv.includes('--no-notify') ? null : notifyLaneResult })
+  process.exitCode = await runRecordingPreflightCli()
 }

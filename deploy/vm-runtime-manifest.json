@@ -1087,7 +1087,7 @@
     },
     {
       "path": "podcast/tools/lib/production-notify.mjs",
-      "sha256": "203d78a64ac55fed92d74f2f4bafbb226ad666351b282179e40ce9049daeafce"
+      "sha256": "8cc43453577e75fd51df14bac1066a44819098a479653fb0a1bef3736e3d5f67"
     },
     {
       "path": "podcast/tools/lib/production-receipt.mjs",
@@ -1503,7 +1503,7 @@
     },
     {
       "path": "podcast/tools/podcast-recording-preflight.mjs",
-      "sha256": "15d558053f825b5ca51907c15a7d502a40d404f5b4bbef8fdc850161e2840b73"
+      "sha256": "5f5ccfca3362e309c28496cf4e8a562a825435fa8d872e789e131f534e9cec3c"
     },
     {
       "path": "podcast/tools/podcast-release-trigger.sh",
@@ -1567,7 +1567,7 @@
     },
     {
       "path": "podcast/tools/prod-check.py",
-      "sha256": "85c612101028fdb6136645f40c4856aa611e26630c6fd0279116f0b390d40cf0"
+      "sha256": "813d3d6d4c5a1aad88adfa35650ca583fe8abee2e737e4a7871b11b2ee65408e"
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",
@@ -1671,7 +1671,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "67105e95d07ca44bf03d3bad7d302b232443d98b9e8dc81b9aab9bd5130efa1a"
+      "sha256": "e1a33ef7ebca300f3aa8238c540306968f14be55aab5e62d58460144cba2a85a"
     },
     {
       "path": "podcast/tools/run-negative-fixtures.mjs",
