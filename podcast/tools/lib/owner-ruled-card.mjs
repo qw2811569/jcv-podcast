@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'parse5'
 import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
-import { cardWindowClosure } from './market-closure.mjs'
+import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { hasFridayCopy } from './friday-copy-amendment.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -50,21 +50,27 @@ function shift(day, n) {
   date.setUTCDate(date.getUTCDate() + n)
   return date.toISOString().slice(0, 10)
 }
-function previousSession(day) {
+// JP-59 前的 R075 快照無版本欄。保留當時四筆休市資料，不能以新年表倒改已釘住的窗口。
+const WINDOW_CALENDAR_VERSION = 'market-closure-v2'
+const originalClosures = new Set(['2026-09-25', '2026-09-28', '2026-10-09', '2026-10-23'])
+const originalClosure = day => originalClosures.has(day) ? confirmedDualMarketClosure(day) : null
+
+function previousSession(day, closureFor) {
   let date = day
   while (true) {
-    const closure = cardWindowClosure(date)
+    const closure = closureFor(date)
     if (closure) { date = closure.last_complete_session; continue }
     if (![0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) return date
     date = shift(date, -1)
   }
 }
-function nextSession(day) {
+function nextSession(day, closureFor) {
   let date = day
-  while (cardWindowClosure(date) || [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) date = shift(date, 1)
+  while (closureFor(date) || [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) date = shift(date, 1)
   return date
 }
-function windows(registry, ep, ruling) {
+function windows(registry, ep, ruling, closureFor = confirmedDualMarketClosure) {
+  const previous = day => previousSession(day, closureFor)
   const entry = registry.episodes?.[ep]
   requireThat(entry?.episode === Number(ep.slice(2)) && entry.slot_type === 'fri' && entry.status !== 'cancelled', 'registry 缺同集 friday 身分')
   const air = shift(entry.air_date, 0)
@@ -78,11 +84,11 @@ function windows(registry, ep, ruling) {
     && typeof ruling.source === 'string' && ruling.source.trim(), 'recording-window ruling 與 registry 身分／截止 offset 不符')
   return {
     issued_at: air,
-    selection_week_end: previousSession(air),
-    window: { start: nextSession(shift(air, 3)), end: previousSession(nextAir), source: 'episode-registry/market-closure' },
+    selection_week_end: previous(air),
+    window: { start: nextSession(shift(air, 3), closureFor), end: previous(nextAir), source: 'episode-registry/market-closure' },
     recording_close_window: ruling
-      ? { start: previousSession(air), end: previousSession(shift(nextAir, ruling.cutoff_offset_days)), source: `${ruling.ruling_id} recording cutoff / registry` }
-      : { start: previousSession(air), end: previousSession(nextAir), source: 'registry complete-session close-to-close' },
+      ? { start: previous(air), end: previous(shift(nextAir, ruling.cutoff_offset_days)), source: `${ruling.ruling_id} recording cutoff / registry` }
+      : { start: previous(air), end: previous(nextAir), source: 'registry complete-session close-to-close' },
     reveal_episode: nextEp.toUpperCase(),
   }
 }
@@ -496,6 +502,7 @@ export async function freezeOwnerRuledCard(root, args) {
   const snapshot = {
     episode: ep.toUpperCase(), source: MODE, owner_ruling_id: 'R075', verdict_source: verdictSource,
     ...(marker ? { retro: marker } : {}),
+    window_calendar_version: WINDOW_CALENDAR_VERSION,
     ...dates, card_source: `${ep}/${MODE}/card${path.extname(cardFile)}`, card_sha256: hash,
     forecast_role_policy: 'quadrants-v2', scoring_basis: verdictSource === 'recorded' ? 'recorded verdicts from recording and published reveal card' : 'frozen typed issuance contracts; settlement uses source contract_profile',
     recorded_at: recordedAt, published_at: null, published_urls: [], published_versions: [],
@@ -692,8 +699,11 @@ export function verifyOwnerRuledCard(root, args) {
         '開獎集 air_date 與封存 registry 不符')
     }
   }
-  const expected = windows(registry, ep, decode('recording-window-ruling.json'))
-  const canonical = windows(currentRegistry, ep, decode('recording-window-ruling.json'))
+  const legacy = !Object.hasOwn(snapshot, 'window_calendar_version')
+  requireThat(legacy || snapshot.window_calendar_version === WINDOW_CALENDAR_VERSION, '未知 window_calendar_version')
+  const closureFor = legacy ? originalClosure : confirmedDualMarketClosure
+  const expected = windows(registry, ep, decode('recording-window-ruling.json'), closureFor)
+  const canonical = windows(currentRegistry, ep, decode('recording-window-ruling.json'), closureFor)
   requireThat(isDeepStrictEqual(expected, canonical), 'canonical registry / market-closure 與封存窗口不符')
   for (const [key, value] of Object.entries(expected)) requireThat(isDeepStrictEqual(snapshot[key], value), `registry 推導欄位不符 ${key}`)
   requireThat(['recorded', 'contract'].includes(snapshot.verdict_source), 'verdict_source 非法')

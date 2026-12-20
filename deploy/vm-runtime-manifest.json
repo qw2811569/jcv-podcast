@@ -1051,7 +1051,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "5616d4b3472109dc1dc1f01300a90485fd03c63e177fe381e453ce0b902a5b20"
+      "sha256": "05e667b0b661ee82515acbf5367f751caa2d85daeba8e91b87e4f0eb7bfe5efc"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1723,7 +1723,7 @@
     },
     {
       "path": "podcast/tools/run-slot.mjs",
-      "sha256": "330ddab8824e5ed7ef492343f5bebaafc0ca8e8e682caab3b712ed1bfc8240a5"
+      "sha256": "3bd479b2a6d13fc2480cfea55e84e17ada8bedbf553571a51bf67db2916e4dba"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",

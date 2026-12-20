@@ -34,7 +34,8 @@ import {
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { runSlot } from './lib/slot-runner.mjs'
 import { appReleaseCalendarReceipt } from './prepare-research-mainline-calendar.mjs'
-import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts } from './lib/friday-release-route.mjs'
+import { appendSpoolEntry, ROUND_ALERT_SPOOL_ENV } from './lib/input-tolerance.mjs'
+import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, hasIndependentMainline, regularBytes, sha } from './lib/friday-release-route.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 export function findLedgerTail(markdown) {
@@ -599,6 +600,56 @@ export function pinnedHolidayProfileReplayArgs({ podcastDir, episodeArg, end }) 
     '--company-profile-replay-intake-sha256', pins[0].sha256]
 }
 
+// JP-59：只分開處理已由本集 lock 釘住的分帳週 R075 卡。其他來源維持原關卡。
+function independentCardSource(podcastDir, episodeArg) {
+  if (!podcastDir || !fs.existsSync(path.join(podcastDir, episodeArg, 'definition-lock.json'))) return null
+  const lock = JSON.parse(regularBytes(podcastDir, episodeArg + '/definition-lock.json'))
+  const population = lock.scoring_population
+  const source = population?.source_episode?.toLowerCase()
+  if (lock.episode !== episodeArg.toUpperCase() || !/^ep[1-9]\d*$/u.test(source)) return null
+  const registry = JSON.parse(regularBytes(podcastDir, 'episode-registry.json'))
+  if (!hasIndependentMainline(registry.episodes[source])) return null
+  const ref = population.source_published_snapshot
+  if (ref?.path !== source + '/published-calls.json') return null
+  const bytes = regularBytes(podcastDir, ref.path)
+  if (sha(bytes) !== ref.sha256) return null
+  const snapshot = JSON.parse(bytes)
+  return snapshot.source === 'owner-ruled-card' && snapshot.owner_ruling_id === 'R075'
+    && snapshot.episode === source.toUpperCase() && snapshot.reveal_episode === lock.episode
+    && snapshot.verdict_source === 'contract' ? source : null
+}
+
+function recordMainlineFailure(podcastDir, episode, command, child, stderr) {
+  const source = command.independentSource
+  const record = { status: 'BLOCKED', source, episode, gate: command.failureGate,
+    command: path.basename(command.args[0]), exit_code: child.status, signal: child.signal,
+    error: child.error?.code ?? null, recorded_at: new Date().toISOString() }
+  forward(stderr, `MAINLINE_BLOCKED ${JSON.stringify(record)}\n`)
+  try {
+    appendSpoolEntry(path.join(podcastDir, episode, 'research-mainline-errors.jsonl'), record)
+  } catch (error) {
+    forward(stderr, `MAINLINE_RECEIPT_FAILED ${error.code}\n`)
+  }
+  const title = '研究主線結算異常'
+  const body = `${source} → ${episode} ${record.gate} BLOCKED，請查主線紀錄。圖卡另行判定。`
+  // 排程走同一輪的告警佇列。單獨執行或佇列寫入失敗時，沿用維運告警。
+  const spool = process.env[ROUND_ALERT_SPOOL_ENV]
+  if (spool) {
+    try {
+      appendSpoolEntry(spool, { path_label: title, episode, body })
+      return
+    } catch (error) {
+      forward(stderr, `MAINLINE_ALERT_SPOOL_FAILED ${error.code}\n`)
+    }
+  }
+  const alert = spawnSync(process.execPath, ['tools/send-ops-alert.mjs', title, body],
+    { cwd: podcastDir, encoding: 'utf8', timeout: 30_000 })
+  forward(stderr, alert.stderr)
+  if (alert.error || alert.status !== 0 || !/"action":"(notified|disabled|deduped)"/u.test(alert.stdout)) {
+    forward(stderr, 'MAINLINE_ALERT_UNSENT\n')
+  }
+}
+
 export function buildCommands(step, params) {
   const episodeArg = `ep${parseEpisodeArg(params?.episodeArg)}`
 
@@ -637,21 +688,29 @@ export function buildCommands(step, params) {
       return [nodeCommand('collect-reveal-daily.mjs', episodeArg, '--write')]
     case 'check-reveal-daily':
       return [nodeCommand('check-reveal-daily.mjs', episodeArg)]
-    case 'compute-verdicts':
+    case 'compute-verdicts': {
+      const independentSource = independentCardSource(params.podcastDir, episodeArg)
       return [
         {
           ...nodeCommand('settle-research-mainline.mjs', episodeArg, '--write'),
           failureGate: 'research-mainline-settlement',
+          ...(independentSource ? { independentSource } : {}),
         },
+        ...(independentSource ? [{
+          ...nodeCommand('check-research-mainline-strategy.mjs', independentSource),
+          failureGate: 'research-mainline-strategy', independentSource,
+        }] : []),
+        // R075 的 --reveal 僅驗圖卡與契約原件，失敗仍須擋圖卡。
         {
           ...nodeCommand('check-research-mainline-strategy.mjs', '--reveal', episodeArg),
-          failureGate: 'research-mainline-strategy',
+          failureGate: independentSource ? 'owner-ruled-card-reveal' : 'research-mainline-strategy',
         },
         nodeCommand('compute-verdicts.mjs', episodeArg, '--write'),
         ...(parseEpisodeArg(episodeArg) >= 66
           ? [{ ...nodeCommand('biaotai-legacy-comparison.mjs', 'settle-due'), background: true }]
           : []),
       ]
+    }
     case 'check-scoring-population':
       return [nodeCommand('check-scoring-population.mjs', `${episodeArg}/scoring-population.json`)]
     case 'scan-biaotai':
@@ -1062,6 +1121,11 @@ export function runSlotShell(options) {
       forward(stdout, child.stdout)
       forward(stderr, child.stderr)
       if (child.error || child.status !== 0) {
+        if (command.independentSource) {
+          gateResults[command.failureGate] = 'fail'
+          recordMainlineFailure(podcastDir, episodeArg, command, child, stderr)
+          continue
+        }
         if (command.background === true) {
           const record = { episode: episodeArg, step, command: path.basename(command.args[0]),
             status: 'BACKGROUND_FAILED', exit_code: child.status, error: child.error?.message ?? null,
