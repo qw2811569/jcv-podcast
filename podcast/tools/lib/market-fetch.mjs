@@ -87,6 +87,17 @@ const isRetriableStatus = (status) => status >= 500 || status === 408 || status 
 // ——程式 bug、EACCES、EISDIR、stub 缺方法——都會白白重抓三次網路。
 const isRetriable = (error) => error?.retriable === true
 
+// Pass bounded machine codes up to the post-close supervisor. Never classify
+// diagnostic text (e.g. a JSON parse error containing the digits 503).
+export function postcloseTransportKind(error) {
+  if (error?.status >= 500 && error.status < 600) return 'HTTP_5XX'
+  for (const reason of [error, error?.cause, error?.cause?.cause]) {
+    if (reason?.name === 'TimeoutError' || ['ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT',
+      'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT'].includes(reason?.code)) return 'TIMEOUT'
+  }
+  return null
+}
+
 async function fetchOfficialOnce(url, cacheKey) {
   let res
   try {
@@ -100,6 +111,7 @@ async function fetchOfficialOnce(url, cacheKey) {
   }
   if (!res.ok) {
     const error = new Error(`${cacheKey} HTTP ${res.status}`)
+    error.status = res.status
     error.retriable = isRetriableStatus(res.status)
     throw error
   }
@@ -248,13 +260,20 @@ export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, fo
     } catch (error) {
       lastError = error
       console.error(`[official-fetch] ${cacheKey} attempt=${attempt}/${FETCH_ATTEMPTS} failed: ${error.message}`)
+      // Only one retry owner for these failures. Outside postclose the
+      // existing per-request retry/relay policy is unchanged.
+      if (process.env.JCV_POSTCLOSE_ATTEMPT && postcloseTransportKind(error)) break
       if (!isRetriable(error)) break
       if (attempt < FETCH_ATTEMPTS) {
         await new Promise((r) => setTimeout(r, BACKOFF_MS[attempt - 1] ?? 3_000))
       }
     }
   }
-  if (!fetched) throw lastError
+  if (!fetched) {
+    const kind = postcloseTransportKind(lastError)
+    if (process.env.JCV_POSTCLOSE_ATTEMPT && kind) console.error(`POSTCLOSE_FAILURE ${kind}`)
+    throw lastError
+  }
 
   // 持久化留在 retry loop **外**。寫檔失敗（EACCES／ENOSPC／EISDIR）是本機問題，
   // 網路那邊已經成功了，回頭重抓一次官方站毫無意義。

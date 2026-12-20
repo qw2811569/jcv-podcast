@@ -28,7 +28,7 @@ export function t86PublicationState(t86, { recording = false, observed = '' } = 
   if (published) return { published: true, fallback_reason: null }
 
   const detail = observed || `官方回 stat「${t86?.stat ?? '無 stat'}」、fields ${(t86?.fields ?? []).length} 欄、data ${(t86?.data ?? []).length} 列`
-  if (!recording) throw new Error(`TWSE T86 個股法人尚未發布（${detail}）`)
+  if (!recording) throw Object.assign(new Error(`TWSE T86 個股法人尚未發布（${detail}）`), { code: 'T86_NOT_PUBLISHED' })
   return {
     published: false,
     fallback_reason: `TWSE T86 個股法人尚未發布（${detail}）；價格層保留，法人層停在最後完整交易日`,

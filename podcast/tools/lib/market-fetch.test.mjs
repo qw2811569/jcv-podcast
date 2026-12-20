@@ -310,3 +310,26 @@ test('週末判斷用 cacheKey 裡的日期', () => {
   assert.equal(isWeekendCacheKey('t86_20261002'), false) // 星期五
   assert.equal(isWeekendCacheKey('tpex_master'), false)
 })
+
+test('JP-72 postclose 只把逾時與 5xx 交給外層重試，不放大為九次請求', async t => {
+  const old = process.env.JCV_POSTCLOSE_ATTEMPT
+  t.after(() => {
+    if (old === undefined) delete process.env.JCV_POSTCLOSE_ATTEMPT
+    else process.env.JCV_POSTCLOSE_ATTEMPT = old
+  })
+  process.env.JCV_POSTCLOSE_ATTEMPT = '1'
+  const report = t.mock.method(console, 'error', () => {})
+  const request = t.mock.method(globalThis, 'fetch')
+  for (const [response, code] of [[503, 'HTTP_5XX'], [null, 'TIMEOUT'], [400, null]]) {
+    request.mock.mockImplementation(async () => {
+      if (!response) throw new DOMException('fixture', 'TimeoutError')
+      return { ok: false, status: response }
+    })
+    await assert.rejects(fetchOfficial('https://fixture.invalid/data', 'fixture_jp72', { forceRefresh: true }))
+    assert.equal(request.mock.callCount(), 1)
+    const markers = report.mock.calls.map(call => call.arguments[0]).filter(line => line.startsWith('POSTCLOSE_FAILURE '))
+    assert.deepEqual(markers, code ? ['POSTCLOSE_FAILURE ' + code] : [])
+    request.mock.resetCalls()
+    report.mock.resetCalls()
+  }
+})
