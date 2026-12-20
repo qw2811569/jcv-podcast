@@ -346,11 +346,15 @@ function withPublished(f) {
   const items = f.read('attest.json').items
   items[0].verdict = '失準'
   items[2].verdict = '中'
-  const body = items.map(row => row.name + ' ' + row.verdict).join('\n')
+  const quotes = items.map((row, quote_index) => {
+    Object.assign(row, { quote_index, reviewer: review.reviewer })
+    return { text: row.name + ' ' + row.verdict, count: 1 }
+  })
+  const body = quotes.map(q => q.text).join('\n')
   f.write('body.txt', body)
   f.json('published.json', { ...review, platform: 'IG', publication_id: 'synthetic-post',
     published_at: '2026-11-12T16:00:00Z', body: { file: 'body.txt', sha256: sha(body) },
-    statement: 'I independently inspected the published text and transcribed every reveal verdict', items })
+    statement: 'I independently inspected the published text and transcribed every reveal verdict', quotes, items })
   amend(f, 'attest.json', a => { a.items[0].verdict = ''; delete a.items[1].verdict })
   f.args.push('--published-verdicts', 'published.json')
 }
@@ -490,6 +494,7 @@ for (const [name, file, change, error] of [
   ['對照指定行', 'transcript-aliases.json', a => { a.items[0].at = '[00:15]' }, /heard/u],
   ['發布內文 SHA', 'published-verdicts.json', p => { p.body.sha256 = '0'.repeat(64) }, /SHA 不符/u],
   ['對照窗長', 'recorded-verdicts.json', r => { r.transcript_aliases.window_seconds = 99 }, /推定收據/u],
+  ['逐檔引句', 'published-verdicts.json', p => { p.quotes[0].text += '改' }, /引句/u],
   ['內文來源', 'recorded-verdicts.json', r => { delete r.published_verdicts }, /推定收據/u],
 ]) {
   test(`retro 重算 source_refs 仍擋竄改${name}`, t => {
@@ -548,50 +553,73 @@ test('retro 不借用另一檔的正名作為聽寫字', t => {
   block(f.freeze(), /正名/u)
 })
 
-function groupVerdicts(f, body) {
-  withPublished(f)
-  f.write('body.txt', body)
-  amend(f, 'published.json', doc => {
-    doc.body.sha256 = sha(body)
-    for (const row of doc.items.slice(0, 3)) row.verdict = '平手'
+for (const heard of ['假樣', '樣本音']) {
+  test(`retro B1 同窗跨行不能截短重用 ${heard}`, t => {
+    const f = fixture(t)
+    withAliases(f, '[00:05] 假樣本音，漲兩成四。\n[00:12] 假樣本音，追高別上。\n[00:40] 丙樣本、丁樣本')
+    amend(f, 'aliases.json', a => {
+      a.items[0].heard = '假樣本'
+      Object.assign(a.items[1], { at: '[00:12]', heard })
+    })
+    block(f.freeze(), /同窗/u)
   })
 }
 
-const groupedBody = '丙樣本、甲樣本、乙樣本，這三檔算平手。丁樣本中。'
-for (const [label, body] of [
-  ['少一檔', '甲樣本、乙樣本、丙樣本，這三檔算平手。'],
-  ['懸空指代', '這三檔算平手。丁樣本中。'],
-  ['空行隔段', '甲樣本、乙樣本、丙樣本。\n\n這三檔算平手。丁樣本中。'],
-  ['判定有其他選項', groupedBody.replace('平手。', '平手，或中。')],
-  ['檔數不符', '甲樣本、乙樣本、丙樣本，這兩檔算平手。丁樣本中。'],
-  ['跨段借名', '甲樣本、乙樣本、丙樣本。換別組。這三檔算平手。丁樣本中。'],
-  ['重複點名', '甲樣本、乙樣本、甲樣本，這三檔算平手。丙樣本平手。丁樣本中。'],
-  ['對錯檔', '甲樣本、乙樣本、丁樣本，這三檔算平手。丙樣本中。'],
-  ['否定判定', groupedBody.replace('算平手', '不算平手')],
-  ['兩種判定', groupedBody.replace('算平手', '算平手或失準')],
-  ['疑問', groupedBody.replace('平手。', '平手？')],
-  ['互相矛盾', groupedBody + '甲樣本失準。'],
-  ['含中但無判定', groupedBody.replace('丁樣本中', '丁樣本觀察中')],
+const groupedBody = '・丙樣本（0003）+0.1%\n甲樣本、乙樣本。這三檔算平手。'
+function groupVerdicts(f, text = groupedBody) {
+  withPublished(f)
+  const body = text + '\n丁樣本中。\n#甲樣本'
+  f.write('body.txt', body)
+  amend(f, 'published.json', doc => {
+    doc.body.sha256 = sha(body)
+    doc.quotes = [{ text, count: 3 }, { text: '丁樣本中。', count: 1 }]
+    for (const row of doc.items.slice(0, 3)) Object.assign(row, { quote_index: 0, verdict: '平手' })
+    doc.items[3].quote_index = 1
+  })
+}
+
+for (const [label, change, error] of [
+  ['拼接引句', d => { d.quotes[0].text = '丙樣本、甲樣本、乙樣本。這三檔算平手。' }, /引句/u],
+  ['改換行', d => { d.quotes[0].text = groupedBody.replace('\n', ' ') }, /引句/u],
+  ['少名稱', d => { d.quotes[0].text = '甲樣本、乙樣本。這三檔算平手。' }, /名稱/u],
+  ['多名稱', d => { d.quotes[1].text += '\n#甲樣本' }, /名稱/u],
+  ['少簽一檔', d => { delete d.items[1].reviewer }, /簽名/u],
+  ['簽名不同', d => { d.items[1].reviewer = 'unknown' }, /簽名/u],
+  ['檔數不符', d => { d.quotes[0].count = 2 }, /檔數/u],
+  ['對錯檔', d => { d.items[1].quote_index = 1 }, /檔數|名稱/u],
+  ['跨行重用', d => { d.quotes[0].text += '\n丁樣本中' }, /重疊|名稱/u],
+  ['截短重用', d => { d.quotes.push({ text: '乙樣本', count: 1 }); d.items[1].quote_index = 2; d.quotes[0].count = 2 }, /重疊|名稱/u],
 ]) {
-  test(`retro 內文 SHA 正確仍擋${label}`, t => {
+  test(`retro 內文拒絕${label}`, t => {
     const f = fixture(t)
-    groupVerdicts(f, body)
-    block(f.freeze(), /內文.*(?:名稱|判定|指代)/u)
+    groupVerdicts(f)
+    amend(f, 'published.json', change)
+    block(f.freeze(), error)
     assert.equal(fs.existsSync(f.file(f.archive)), false)
   })
 }
 
-test('retro 內文同一名稱不可對到兩個代號', t => {
-  const f = fixture(t, 70, ['甲樣本', '甲樣本', '丙樣本', '丁樣本'])
-  groupVerdicts(f, '甲樣本、丙樣本，這兩檔算平手。丁樣本中。')
-  block(f.freeze(), /內文.*名稱/u)
+test('retro M1 內文有保留語及更正，逐檔簽名負責語意，工具不擷取判定', t => {
+  const f = fixture(t)
+  groupVerdicts(f, '丙樣本、甲樣本、乙樣本，這三檔算平手，但還沒確定。更正：前三檔改判中（重算後）。')
+  amend(f, 'published.json', d => d.items.slice(0, 3).forEach(row => { row.verdict = '中' }))
+  pass(f.freeze())
+  assert.deepEqual(f.read(`${f.archive}/recorded-verdicts.json`).items.map(row => row.verdict), ['中', '中', '中', '中'])
+  pass(f.verify())
 })
 
-test('retro 內文可緊接上一句的明確名單，用這三檔指代', t => {
+test('retro M2 條列與跨行原句可用已驗聽寫字，非原文的別名不行', t => {
   const f = fixture(t)
-  groupVerdicts(f, '丁樣本：中。丙樣本、甲樣本和乙樣本。這三檔算平手。')
+  withAliases(f)
+  groupVerdicts(f, groupedBody.replace('甲樣本', '假樣'))
   pass(f.freeze())
   pass(f.verify())
+})
+
+test('retro 內文同一名稱不可對到兩個代號', t => {
+  const f = fixture(t, 70, ['甲樣本', '甲樣本', '丙樣本', '丁樣本'])
+  groupVerdicts(f, '甲樣本、丙樣本，這兩檔算平手。')
+  block(f.freeze(), /名稱/u)
 })
 
 test('retro 合用推定時結算按內文群組，收據與逐檔保留推定等級', t => {
