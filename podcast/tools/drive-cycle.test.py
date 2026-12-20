@@ -156,6 +156,59 @@ class ScheduledRetry(unittest.TestCase):
             result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root/'state', self.root/'runs')
         self.assertEqual((result['status'], upload.call_count, self.sleep.call_count), ('STOPPED', 1, 1))
 
+    def test_usage_limit_then_unknown_never_sends_a_third_request(self):
+        attempts = []
+        def upload(ready):
+            attempts.append(ready)
+            if len(attempts) == 1:
+                return {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD',
+                        'model_attempts': [{'status': 'CAPACITY', 'reason': 'USAGE_LIMIT',
+                                            'pre_execution': True, 'external_mutations': 0}]}
+            raise TimeoutError('lost response')
+        result = m.execute_slot(self.fri, self.root, lambda *a, **kw: self.ready, upload)
+        self.assertEqual((result['status'], len(attempts)), ('STOPPED', 2))
+        self.assertNotIn('unsent_files', result)
+        self.assertTrue(m.failure_notice_plan('2026-12-18-fri-1', result)['feed_readback_required'])
+        self.assertEqual(m.execute_slot(self.fri, self.root, self.fail, self.fail)['status'], 'ALREADY_STOPPED')
+        self.sleep.assert_called_once()
+
+    def test_source_failure_names_file_and_keeps_episode_pinned(self):
+        error = dict(self.ready, status='STOPPED', reason='SOURCE_REQUIRED_MISSING: ep99/research/note.md')
+        result = m.execute_slot(self.fri, self.root, lambda *a, **kw: error, self.fail)
+        self.assertEqual((result['status'], self.sleep.call_count), ('STOPPED', 2))
+        self.assertIn('note.md', result['unsent_files'])
+        self.assertNotIn('ep99/', str(result['unsent_files']))
+        with patch.object(m, 'prepare_mainline', side_effect=[error, dict(self.ready, episode='ep100')]), \
+                patch.object(m, 'upload_mainline', side_effect=self.fail):
+            result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root, self.root/'runs')
+        self.assertIn('PINNED_EPISODE_CHANGED', result['reason'])
+
+    def test_api_exit_two_reuses_final_bytes_with_new_receipts(self):
+        ready = CycleTest().method_fixture(self.root, [])
+        path = Path(ready['manifest'])
+        manifest = json.loads(path.read_bytes())
+        manifest['files'][0].update(file_name='START-HERE.md', operation='update_or_create_unique', mime_type='text/markdown')
+        packet = self.root/'session-packet.json'
+        packet.write_bytes(b'{}')
+        manifest['files'].append({'file_name': packet.name, 'folder_id': m.INBOX_FOLDER, 'file_id': m.PACKET_ID,
+                                  'operation': 'update', 'publish_last': True, 'local_path': str(packet),
+                                  'bytes': 2, 'sha256': m.sha256(b'{}'), 'mime_type': 'application/json'})
+        path.write_text(json.dumps(manifest))
+        ready.update(run=str(self.root), manifest_sha256=m.sha256(path.read_bytes()))
+        plans = []
+        def before_write(plan, receipt, log):
+            plans.append(json.loads(plan.read_bytes())['files'])
+            m.write_new(receipt, json.dumps({'status': 'STOPPED', 'write_state': 'NOT_WRITTEN', 'created': [],
+                'unknown_write': None, 'error': 'TOKEN_REFRESH_REJECTED', 'error_detail': 'HTTP 503 UNAVAILABLE'}).encode())
+            return 2
+        with patch.object(m, 'run_api_uploader', side_effect=before_write):
+            result = m.execute_slot(self.fri, self.root/'state', lambda *a, **kw: ready, m.api_upload)
+        self.assertEqual((result['status'], len(plans)), ('STOPPED', 3), result.get('reason'))
+        self.assertEqual(plans, [plans[0]] * 3)
+        self.assertEqual(len(list(self.root.glob('drive-api-*/upload-receipt.json'))), 3)
+        self.assertEqual(result['unsent_files'], ['START-HERE.md', 'feed-status.json', 'session-packet.json'])
+        self.assertEqual(m.first_feed(self.root/'state', '2026-12-18'), (None, None))
+
     def test_three_failures_one_real_sender_notification_with_frozen_names(self):
         config = self.root/'data/production-notify/telegram-channel.json'
         config.parent.mkdir(parents=True)

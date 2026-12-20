@@ -198,10 +198,11 @@ class FeedApiTest(unittest.TestCase):
         ready = self.prepare()
         now = datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI)
         self.fake.root_failures = 2  # both GETs in the first uploader process
-        with patch.object(m.time, 'sleep') as sleep:
+        with patch.object(m, 'time', wraps=m.time) as timer:
+            timer.sleep.return_value = None
             result = m.execute_slot(now, self.root / 'state', lambda *args: ready, m.api_upload)
         self.assertEqual(result['status'], 'DONE', result.get('reason'))
-        sleep.assert_called_once()
+        timer.sleep.assert_called_once()
         run = Path(ready['run'])
         first = json.loads((run / 'drive-api-1/upload-receipt.json').read_bytes())
         self.assertEqual((first['write_state'], first['error']), ('NOT_WRITTEN', 'DRIVE_READ_FAILED'))
@@ -212,10 +213,11 @@ class FeedApiTest(unittest.TestCase):
     def test_mainline_retry_preserves_plan_and_readback(self):
         root, source = self.mainline_tree('CASH')
         self.fake.root_failures = 2
-        with patch.object(m.time, 'sleep') as sleep:
+        with patch.object(m, 'time', wraps=m.time) as timer:
+            timer.sleep.return_value = None
             result = self.supplement(root)
         self.assertEqual(result['status'], 'DONE', result.get('reason'))
-        sleep.assert_called_once()
+        timer.sleep.assert_called_once()
         self.assertEqual(len(self.puts()), 2)
         self.assertEqual(m.delivered_mainline(self.tmp/'state', '2026-12-04', 'ep78')['sha256'],
                          sha(source.read_bytes()))
