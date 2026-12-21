@@ -44,7 +44,7 @@ test('MOPS 307→200只重試原官方POST，location不追蹤，表單與成功
   assert.equal(actual.bytes, Buffer.byteLength(HTML))
   assert.equal(actual.form.year, '115')
   assert.equal(actual.form.season, '02')
-  assert.deepEqual(sleeps, [1000])
+  assert.deepEqual(sleeps, [10000])
   assert.ok(events.some(event => event.status === 307 && event.location === 'https://challenge.invalid/verify'), '307及不含query的Location必須可觀測')
   assert.doesNotMatch(JSON.stringify(events), /return=mops/u)
   assert.equal(parseMopsIncomeStatement(actual.html, { stockId: '3026' }).ok, true)
@@ -65,7 +65,7 @@ test('MOPS連續307最多三次，保留最後status/location/attempt，不無�
     return true
   })
   assert.equal(calls, 3)
-  assert.deepEqual(sleeps, [1000, 3000])
+  assert.deepEqual(sleeps, [10000, 30000])
 })
 
 test('MOPS永久400只一次，不讀錯誤本文、不sleep、不冒充成功', async () => {
@@ -106,7 +106,7 @@ for (const phase of ['fetch', 'body']) {
     assert.equal(bodyCalls, phase === 'body' ? 3 : 0)
     assert.equal(new Set(signals).size, 3)
     assert.ok(signals.every(signal => signal.aborted))
-    assert.deepEqual(sleeps, [1000, 3000])
+    assert.deepEqual(sleeps, [10000, 30000])
     assert.ok(events.length >= 3)
     assert.ok(events.every(event => event.stage === (phase === 'body' ? 'body' : 'headers')))
   })
@@ -210,4 +210,25 @@ test('MOPS原生POST已到200但本文停住：loopback實驗可abort前兩次�
   assert.equal(actual.bytes, Buffer.byteLength(HTML))
   assert.equal(events.length, 2)
   assert.ok(events.every(event => event.stage === 'body' && event.status === 200 && event.retriable))
+})
+
+test('JP-75 loopback 慢本文受整輪截止約束，沒有第二次 POST', { timeout: 5000 }, async t => {
+  let calls = 0
+  const server = http.createServer((req, res) => {
+    calls++
+    req.resume()
+    res.writeHead(200)
+    res.write('<table>')
+  })
+  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise(resolve => {
+    server.closeAllConnections()
+    server.close(resolve)
+  }))
+  const start = Date.now()
+  await assert.rejects(fetchMopsIncome((_, init) => fetch(`http://127.0.0.1:${server.address().port}/`, init),
+    { ...base, stockId: '000001', deadlineMs: start + 500, timeoutMs: 1000 }), /timeout|DEADLINE/)
+  console.log('loopback POST', calls, 'ms', Date.now() - start)
+  assert.equal(calls, 1)
+  assert.ok(Date.now() - start < 1000)
 })

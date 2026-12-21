@@ -2636,3 +2636,29 @@ test('JP-72 週三 intake 的事件來源失敗，行情、族群與對帳單各
   assert.match(f.lines('invocations').join('\n'), /verify-weekly-scorecard.mjs/u)
   assert.doesNotMatch(f.lines('invocations').join('\n'), /run-slot|run-cowork-handoff/u)
 })
+
+test('JP-75 盤後交接帶共用截止，缺件清單改變也只送一次', t => {
+  const options = { ...WEDNESDAY_EP53, existingArtifacts: EXISTING_CANONICALS, existingWitness: CURRENT_WITNESS,
+    env: { PODCAST_DISABLE_TELEGRAM_ALERT: '0' } }
+  const fixture = setupFixtureDir(t, options)
+  installTestSender(fixture)
+  const run = ids => runTrigger(fixture, RETRY_FAKE_NODE(`
+    if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+      echo "$JCV_MOPS_DEADLINE_MS" >> deadlines
+      echo "COWORK_MATERIALS_BLOCKED MOPS_SYSTEMIC_UNAVAILABLE exhausted=3 planned=5 threshold=3 stock_ids=${ids}" >&2
+      exit 1
+    fi
+    if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi
+  `), options)
+  const start = Date.now()
+  const first = run('000001,000002,000003,000004,000005')
+  assert.equal(first.child.status, 1, first.logText())
+  const retry = run('000002,000003,000004,000005')
+  assert.equal(retry.child.status, 1)
+  console.log('fake Telegram', retry.lines('sent'))
+  assert.equal(retry.lines('sent').length, 1)
+  assert.match(JSON.parse(retry.lines('sent')[0]).body, /ep53 cowork-prepare.*MOPS_SYSTEMIC_UNAVAILABLE.*缺 5 檔.*000001,000002,000003,000004,000005/)
+  const at = Number(first.lines('deadlines')[0])
+  assert.ok(at > start && at <= Date.now() + 510000)
+  assert.match(retry.logText(), /POSTCLOSE_NOTIFICATION deduped/)
+})
