@@ -419,23 +419,31 @@ test('R1：production lock 必須識別真正的 author 程序，不能誤判殘
 })
 
 test('R1：補寫與排程共用真 worker.lock；持鎖期間不耗授權', async t => {
-  if (process.platform !== 'linux') return t.skip('Linux flock witness')
+  const flock = process.platform === 'darwin' ? '/opt/homebrew/bin/flock' : '/usr/bin/flock'
   const f = await resumeFixture(t)
   const file = path.join(f.root, 'data/author-jobs/worker.lock')
   const fd = fs.openSync(file, 'a+')
-  assert.equal(spawnSync('/usr/bin/flock', ['-n', '3'], { stdio: ['ignore', 'ignore', 'ignore', fd] }).status, 0)
+  assert.equal(spawnSync(flock, ['-n', '3'], { stdio: ['ignore', 'ignore', 'ignore', fd] }).status, 0)
   try {
     assert.equal((await runAuthorJob(f.options)).status, 'AUTHOR_WORKER_BUSY')
     assert.equal(f.activity.models.length, 1)
   } finally { fs.closeSync(fd) }
   const runner = f.options.runner
   f.options.runner = async (...args) => {
-    assert.equal(spawnSync('/usr/bin/flock', ['-n', file, '/bin/true']).status, 1)
+    assert.equal(spawnSync(flock, ['-n', file, '/usr/bin/true']).status, 1)
     return runner(...args)
   }
   assert.equal((await runAuthorJob(f.options)).status, 'SELF_REVIEWED_DRAFT')
   assert.ok(fs.existsSync(file))
-  assert.equal(spawnSync('/usr/bin/flock', ['-n', file, '/bin/true']).status, 0)
+  assert.equal(spawnSync(flock, ['-n', file, '/usr/bin/true']).status, 0)
+})
+
+test('補寫 worker.lock 無法開啟時不消耗授權、不進入模型', async t => {
+  const f = await resumeFixture(t)
+  fs.mkdirSync(path.join(f.root, 'data/author-jobs/worker.lock'))
+  await assert.rejects(runAuthorJob(f.options), /EISDIR/u)
+  assert.equal(f.activity.models.length, 1)
+  assert.equal(f.has(`data/author-resume-authorities/${f.authority.authorization_id}.json`), false)
 })
 
 test('R1：補寫收據索引跨排程新窗保留', async t => {

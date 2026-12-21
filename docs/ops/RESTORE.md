@@ -21,6 +21,8 @@
 
 排程檔案放在 `~/Library/LaunchAgents/`。下表列檔名與用途。檔案存在只能證明已放置，載入與執行結果須另驗。
 
+**候選看門狗** `local.jcv.podcast.lane-health.plist` 獨立於下表的製作工作，尚未納入 CD 巡查。僅在 HA 有安裝紀錄時，依[換版卡](../../deploy/lane-health/README.md)連同主機 wrapper 的分流復原，核對 `lane-health.log` 和每五分鐘的巡查結果。
+
 下表各支由正式根下的 `.host-runtime/bin/jcv-podcast-lane.sh` 啟動，日誌在 `~/Library/Logs/jcv-podcast/`。
 
 | LaunchAgent 檔名 | 用途 | 日誌 |

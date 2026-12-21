@@ -20,6 +20,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
+import { tryRuntimeFlock } from './lib/runtime-flock.mjs'
 import { fileURLToPath } from 'node:url'
 
 import { resolveIndustryMapBinding } from './lib/industry-map-binding.mjs'
@@ -163,20 +164,15 @@ function authorChildAlive(child) {
 }
 
 async function withAuthorWorkerLock(root, fn) {
-  // Match the Linux trigger's flock on the SAME persistent inode. The child
-  // locks our inherited open-file description; the parent fd retains that
-  // lock until after guard-release reconciliation. Never unlink worker.lock.
-  if (process.platform !== 'linux') throw new AuthorJobError('AUTHOR_RESUME_WORKER_LOCK_UNSUPPORTED_PLATFORM')
+  // Share the persistent inode with the scheduled worker through guard release.
   const file = safeFile(root, 'data/author-jobs/worker.lock')
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const fd = fs.openSync(file, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600)
   try {
     if (!fs.fstatSync(fd).isFile()) throw new AuthorJobError('AUTHOR_WORKER_LOCK_INVALID')
-    const locked = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {
-      stdio: ['ignore', 'ignore', 'pipe', fd], encoding: 'utf8', timeout: 5000,
-    })
-    if (locked.status === 75) return { status: 'AUTHOR_WORKER_BUSY', lock: file }
-    if (locked.status !== 0) throw new AuthorJobError(`AUTHOR_WORKER_LOCK_FAILED ${locked.error?.code ?? locked.status}`)
+    const lock = tryRuntimeFlock(fd)
+    if (lock.busy) return { status: 'AUTHOR_WORKER_BUSY', lock: file }
+    if (!lock.locked) throw new AuthorJobError(`AUTHOR_WORKER_LOCK_FAILED ${lock.error}`)
     return await fn()
   } finally { fs.closeSync(fd) }
 }
