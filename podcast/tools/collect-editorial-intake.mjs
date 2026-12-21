@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { resolveTrackingUniverseSource, WORKSPACE_TRACKING_SOURCE_PATH } from './sync-tracking-universe.mjs'
-import { freezeRaw } from './lib/market-fetch.mjs'
+import { freezeRaw, postcloseTransportKind } from './lib/market-fetch.mjs'
 import { TWSE_FLOW_ESTIMATE_WARNING_SUFFIX } from './lib/twse-flow-estimate-basis.mjs'
 import {
   assertLateStartWindow,
@@ -92,6 +92,20 @@ function runNode(podcastDir, args, { allow = [0] } = {}) {
   process.stdout.write(child.stdout ?? '')
   process.stderr.write(child.stderr ?? '')
   if (child.error || !allow.includes(child.status)) {
+    if (args[0] === 'tools/collect-market-pack.mjs' || args[0] === 'tools/check-market-pack.mjs') {
+      console.error('POSTCLOSE_SOURCE MARKET')
+    } else if (args[0] === 'tools/collect-sector-board.mjs' || args[0] === 'tools/check-sector-board.mjs') {
+      console.error('POSTCLOSE_SOURCE SECTOR')
+    }
+    if (args[0] === 'tools/check-market-pack.mjs' || args[0] === 'tools/check-sector-board.mjs') {
+      let kind = 'CHECK_FAILED'
+      const audit = args.indexOf('--audit-out')
+      if (audit !== -1 && fs.existsSync(args[audit + 1])) {
+        const { status } = JSON.parse(fs.readFileSync(args[audit + 1], 'utf8'))
+        if (['DATA_CONFLICT', 'DATA_CONFLICT_HARD'].includes(status)) kind = 'DATA_CONFLICT'
+      }
+      console.error(`POSTCLOSE_FAILURE ${kind}`)
+    }
     throw new Error(`${path.basename(args[0])} exit ${String(child.status)}${child.error ? `：${child.error.message}` : ''}`)
   }
   return child.status
@@ -198,7 +212,8 @@ async function fetchMopsMonth({ market, year, month }) {
         body,
         signal: AbortSignal.timeout(90_000),
       })
-      if (!response.ok) throw new Error(`MOPS ${market} ${year}-${month} HTTP ${response.status}`)
+      if (!response.ok) throw Object.assign(new Error(`MOPS ${market} ${year}-${month} HTTP ${response.status}`),
+        { status: response.status })
       const html = await response.text()
       if (!/<table\b[^>]*id=["']myTable["']/iu.test(html)) {
         throw new Error(`MOPS ${market} ${year}-${month} 沒有 myTable，可能回錯頁`)
@@ -206,9 +221,11 @@ async function fetchMopsMonth({ market, year, month }) {
       return { html, events: parseMopsConferenceHtml(html, { market }) }
     } catch (error) {
       lastError = error
+      if (process.env.JCV_POSTCLOSE_ATTEMPT) break
       if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1_500))
     }
   }
+  if (process.env.JCV_POSTCLOSE_ATTEMPT) console.error('POSTCLOSE_SOURCE MOPS')
   throw lastError
 }
 
@@ -737,6 +754,8 @@ export async function main(argv = process.argv.slice(2)) {
 
 if (process.argv[1] === THIS_FILE) {
   main().catch((error) => {
+    const kind = postcloseTransportKind(error)
+    if (kind) console.error(`POSTCLOSE_FAILURE ${kind}`)
     console.error(`EDITORIAL_INTAKE_BLOCKED ${error.message}`)
     process.exit(1)
   })

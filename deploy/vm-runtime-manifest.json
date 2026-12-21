@@ -567,11 +567,11 @@
     },
     {
       "path": "podcast/tools/collect-editorial-intake.mjs",
-      "sha256": "f783ef03eac6514a53c56a52b49411f89263f697bfa9b81b7f682ec0dcff0060"
+      "sha256": "c88ca4bd932c92b88c5f19cd6495de975d8a211a9a13414477cfe218ccf64444"
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
-      "sha256": "8e73d907139e51c46ffc3e3313408df0dc5a3cf879483dea37b5be57b207b3d6"
+      "sha256": "f4ac10e78a8099fb308a20d960e3b93678333e55a83f41b9eab02e04541ea974"
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",
@@ -591,7 +591,7 @@
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
-      "sha256": "ab15942fe5dcf7031c1e28aca9d1636c2e8bb123d60f59282a670ec09f0e6de1"
+      "sha256": "6e6a649a1a509777ef6d5cf3e557c8c7b1f0b191e9f3513b76f29ff04a73e9b5"
     },
     {
       "path": "podcast/tools/collect-tdcc-large-holders.mjs",
@@ -1015,7 +1015,7 @@
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
-      "sha256": "de9ca7317337facb8b0c2568d9dbf8d8cc07515082e96d03d3121bb3092a3e16"
+      "sha256": "7f7d752add6fea549a2bc075ad412c79ae0f91f2ddde46a92f3d9b6de4ec7a02"
     },
     {
       "path": "podcast/tools/lib/market-pack-quote-raw.mjs",
@@ -1199,7 +1199,7 @@
     },
     {
       "path": "podcast/tools/lib/recording-market-pack.mjs",
-      "sha256": "b27a1ef230340de431674c299de7c3a59cf99043ed1dc4c672bdd2f8fe6bf3c9"
+      "sha256": "0f0429780acd28982a59db46f4fe3f48410f47119a872877dfa7d52ad45969f8"
     },
     {
       "path": "podcast/tools/lib/recording-market-speech.mjs",
@@ -1515,7 +1515,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "d91c80c0bb764db25d064a0a26cd782bb837ad8f0c65e10e34b19553342dfb6f"
+      "sha256": "7a972c6af6bcefe0fd117175143899c5ff6afe485724b2399afc9d34d1e58994"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1707,7 +1707,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-release-job.mjs",
-      "sha256": "92ed3aafef88ca771b5e6ecce7cb6052a3348a3821e40c530445cd14a5779416"
+      "sha256": "609537e54f16286ecbae3c0aa138147dbcce07271d66a09638fe3eab73bfbb84"
     },
     {
       "path": "podcast/tools/run-postrecord-drive.py",
@@ -1735,7 +1735,7 @@
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
-      "sha256": "50ec1edba8373e3c45fed29a3f2f33bca96202b8331d91143dc94dc7df516d51"
+      "sha256": "b325166375d830cef5dc8179032223f1bb41c84f4039a07e8df40fff50afce65"
     },
     {
       "path": "podcast/tools/run-tuesday-scorecard-notion.py",
@@ -1775,7 +1775,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "00c95dd2b1b1f5d9640633470f13b60a9b255ede4c5ba9a356d0ee4fd9328141"
+      "sha256": "0e736964111843f60d47a262a110c5665f6f93eca18650bcaab46a43d21be517"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",
