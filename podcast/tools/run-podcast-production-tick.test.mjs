@@ -29,8 +29,8 @@ test('週五截止後才機械登記漏發，並在同一輪重新驗 canonical'
   assert.equal(calls.length, 2, '已登記不得再寫')
 })
 
-test('日曆／回顧／規則未核對完成時不自動登記漏發', async () => {
-  const statuses = ['ISSUANCE_REQUIRED', 'FOUR_WEEK_REVIEW_REQUIRED', 'CALENDAR_RULING_REQUIRED', 'CALENDAR_EVIDENCE_REQUIRED']
+test('日曆／規則未核對完成時不自動登記漏發', async () => {
+  const statuses = ['ISSUANCE_REQUIRED', 'CALENDAR_RULING_REQUIRED', 'CALENDAR_EVIDENCE_REQUIRED']
   for (const status of statuses) {
     const result = await reconcileResearchMainlineDeadline({ podcastDir: '/isolated',
       inspect: () => ({ status, episode: 'ep60' }), record: () => assert.fail('不可動 canonical') })
@@ -183,11 +183,11 @@ test('card exception does not cancel the delivery lane', async () => {
 test('研究主線紅燈先回報，但不阻擋獨立稿件與圖卡 lane', async () => {
   const order = []
   const result = await productionTick({ inbox: async () => ({ status: 'INBOX_IDLE', blocks_consumers: false }),
-    mainline: async () => { order.push('mainline'); return { status: 'FOUR_WEEK_REVIEW_REQUIRED' } },
+    mainline: async () => { order.push('mainline'); return { status: 'CALENDAR_EVIDENCE_REQUIRED' } },
     cards: async () => { order.push('cards'); return { status: 'CARDS_VERIFIED' } },
     delivery: async () => { order.push('delivery'); return { status: 'DELIVERED' } } })
   assert.equal(order[0], 'mainline')
-  assert.equal(result.mainline.status, 'FOUR_WEEK_REVIEW_REQUIRED')
+  assert.equal(result.mainline.status, 'CALENDAR_EVIDENCE_REQUIRED')
   assert.equal(result.cards.status, 'CARDS_VERIFIED')
   assert.equal(result.delivery.status, 'DELIVERED')
 })

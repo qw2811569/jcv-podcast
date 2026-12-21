@@ -79,7 +79,7 @@ export async function main(argv = process.argv.slice(2), { podcastDir = PODCAST_
     }).formatToParts(instant).filter(part => part.type !== 'literal').map(part => [part.type, part.value]))
     const localDate = `${parts.year}-${parts.month}-${parts.day}`
     if (parts.weekday !== 'Fri' || Number(parts.hour) * 60 + Number(parts.minute) < 16 * 60 + 30) {
-      return { result: { mode: 'write', episode: preflight.episode, status: 'NOT_DUE',
+      return { result: { mode: 'write', episode: preflight.episode, status: 'NOT_DUE', warnings: preflight.warnings,
         next_action: '排程尚未到台北週五 16:30；不叫模型' }, code: 0 }
     }
     if (preflight.selection_date !== localDate) {
