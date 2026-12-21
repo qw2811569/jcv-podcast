@@ -284,7 +284,7 @@ test('通知：狀態改變才送、同狀態去重、運輸恢復後仍可重�
   assert.equal((await send({ ...blocked, review_issues: ['另一個缺件'] })).action, 'notified', '缺件內容變了就是新狀態')
   const calendar = { episode: 'ep60', status: 'SOURCE_UNAVAILABLE', error: 'TWSE HTTP 503' }
   assert.equal((await notifyLaneResult({ podcastDir: f.root, lane: 'calendar', result: calendar, transport: tx.transport })).action, 'notified')
-  assert.equal((await notifyLaneResult({ podcastDir: f.root, lane: 'mainline', result: { episode: 'ep60', status: 'FOUR_WEEK_REVIEW_REQUIRED' }, transport: tx.transport })).action, 'notified')
+  assert.equal((await notifyLaneResult({ podcastDir: f.root, lane: 'mainline', result: { episode: 'ep60', status: 'ISSUANCE_REQUIRED' }, transport: tx.transport })).action, 'notified')
   assert.equal((await notifyLaneResult({ podcastDir: f.root, lane: 'calendar', result: calendar, transport: tx.transport })).action, 'deduped',
     '日曆與研究預檢不能共用去重 key，否則每十分鐘互相洗掉狀態並重送')
   tx.failNext(99)

@@ -59,6 +59,18 @@ function validateReceiptSchema(receipt) {
   const rootFields = current
     ? [...commonRootFields, 'requested_lane', 'recording_data_status', 'release_data_status']
     : commonRootFields
+  // 主線紅燈不改錄音圖卡的 gate。舊收據及本輪無錯誤時沒有這個欄位。
+  if (current && Object.hasOwn(receipt, 'mainline_errors')) {
+    rootFields.push('mainline_errors')
+    if (!Array.isArray(receipt.mainline_errors) || !receipt.mainline_errors.length) fail('mainline_errors 必須是非空陣列')
+    for (const row of receipt.mainline_errors) {
+      closedObject(row, 'mainline_errors', ['gate', 'exit_code', 'path', 'sha256'])
+      if (!['research-mainline-settlement', 'research-mainline-strategy'].includes(row.gate)
+        || (row.exit_code !== null && !Number.isInteger(row.exit_code))
+        || row.path !== receipt.episode + '/research-mainline-errors.jsonl'
+        || (row.sha256 !== null && !/^[a-f0-9]{64}$/u.test(row.sha256))) fail('mainline_errors 不合法')
+    }
+  }
   closedObject(receipt, 'production receipt', rootFields)
   for (const field of ['episode', 'slot_type', 'started_at', 'completed_at', 'disposition']) {
     string(receipt[field], `production receipt.${field}`)

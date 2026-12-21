@@ -92,6 +92,11 @@ export function runRelease({ root = ROOT, now = new Date(), runner = spawnSync,
   const plan = inspectRelease({ root, now, inspectMainline })
   if (plan.status !== 'DUE') return plan
   if (plan.route === APP_ROUTE) {
+    // 盤後差分缺件不取消 app 掃描。只標在本輪結果，不改寫事前宣告與原始掃描的 SHA。
+    const delta = `${plan.episode}/editorial-intake.postclose-delta.json`
+    if (!fs.existsSync(path.join(root, delta)) && !fs.existsSync(path.join(root, plan.episode, 'editorial-intake.late-start.json'))) {
+      plan.missing_inputs = [delta]
+    }
     try { appReleaseCalendarReceipt(root, plan.episode) }
     catch (error) { return { ...plan, status: 'WAITING_CALENDAR', error: error.message } }
   }

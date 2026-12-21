@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
+import { importWithWorkspace } from './testlib/workspace-fixture.mjs'
 import { recordMissedIssuance } from './record-research-mainline-missed.mjs'
 import { declareFridayReleaseRoute, readFridayReleaseRoute } from './lib/friday-release-route.mjs'
 import { inspectResearchMainlinePreflight } from './lib/research-mainline-preflight.mjs'
@@ -11,7 +12,8 @@ import { reconcileResearchMainlineDeadline } from './lib/research-mainline-deadl
 import { prepareResearchMainlineCalendar } from './prepare-research-mainline-calendar.mjs'
 import { main as checkStrategy } from './check-research-mainline-strategy.mjs'
 import { runWeekly } from './run-research-mainline-weekly.mjs'
-import { settleResearchMainline } from './settle-research-mainline.mjs'
+import { deriveResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
+import { independentSourceForReveal, prepareMainlineEvidence, settleResearchMainline } from './settle-research-mainline.mjs'
 import { inspectResearchMainlineJob, jobPaths, runResearchMainlineJob } from './lib/research-mainline-job.mjs'
 import { recordResearchMainlineReview } from './record-research-mainline-review.mjs'
 import { RESEARCH_MAINLINE_REVIEW_CONTRACT, RESEARCH_MAINLINE_SIGNOFF_CONTRACT, validateResearchMainlineSettlement } from './lib/research-mainline-strategy.mjs'
@@ -357,25 +359,31 @@ async function appWeek(t) {
   return { podcastDir, read, file, put, episode: 'ep84', now: new Date('2026-12-25T09:00Z') }
 }
 
-function simulatedDecision({ file, put, episode }) {
-  const day = '2026-12-25'
+function simulatedDecision({ file, put, episode, day = '2026-12-25' }, stock = false) {
+  const offset = days => new Date(Date.parse(day) + days * 86400000).toISOString().slice(0, 10)
   const paths = jobPaths(episode, day)
   const identity = { episode, selection_date: day, evidence_as_of: day, strategy_id: 'research-mainline-shadow-v1' }
   const candidates = ['TWSE', 'TPEx'].map((market, i) => ({
-    stock_id: '0'.repeat(5) + i, market, name: 'fixture', origins: ['MOPS_WINDOW'], event_dates: [],
+    stock_id: stock ? String(i + 1).repeat(4) : '000' + i, market, name: 'fixture', origins: ['MOPS_WINDOW'], event_dates: [],
     supply_chain_role: 'fixture', disposition: 'DEEP_DIVE', reason: 'fixture',
   }))
   put(paths.universe, { ...identity, contract_version: 'research-mainline-candidate-universe-v1',
-    discovery_window: { start_date: '2026-12-28', end_date: '2027-01-01' },
+    discovery_window: { start_date: offset(3), end_date: offset(7) },
     coverage: { channels: ['MOPS_WINDOW', 'SUPPLY_CHAIN_PEERS'], markets: ['TWSE', 'TPEx'],
       full_market_exhaustiveness_claimed: false, statement: 'fixture' },
     candidates, deep_dive_stock_ids: candidates.map(row => row.stock_id) })
   const thesis = `${episode}/research-mainline-thesis-${day}.md`
   put(thesis, 'SIMULATION')
   const pin = (role, rel) => ({ role, path: rel, sha256: digest(fs.readFileSync(file(rel))) })
+  const refs = [pin('MAINLINE', thesis), pin('UNIVERSE', paths.universe)]
+  if (stock) for (const role of ['CATALYST', 'PEER', 'MARKET']) {
+    const rel = episode + '/research-mainline-' + role + '.json'
+    put(rel, { role, simulation: 'SIMULATION' })
+    refs.push(pin(role, rel))
+  }
   put(paths.proposal, { ...identity, contract_version: 'research-mainline-decision-proposal-v0',
-    calls: [{ kind: 'CASH', reason: 'SIMULATION', reentry_checkpoint: 'fixture' }],
-    source_refs: [pin('MAINLINE', thesis), pin('UNIVERSE', paths.universe)] })
+    calls: stock ? [simulationCall(candidates)] : [{ kind: 'CASH', reason: 'SIMULATION', reentry_checkpoint: 'fixture' }],
+    source_refs: refs })
   return async ({ stage }) => {
     if (stage.endsWith('_memo')) put(paths[stage], 'SIMULATION ' + stage)
     else {
@@ -391,14 +399,19 @@ for (const routeFirst of [true, false]) {
     const f = await appWeek(t)
     if (routeFirst) declareFridayReleaseRoute(f)
     assert.equal(inspectResearchMainlinePreflight(f).status, 'ISSUANCE_REQUIRED')
+    assert.deepEqual(inspectResearchMainlineJob(f).warnings, [])
     const job = await runResearchMainlineJob({ ...f, workspaceRoot: f.podcastDir, modelRunner: simulatedDecision(f) })
     assert.equal(job.status, 'ISSUED', job.next_action)
+    assert.deepEqual(job.warnings, [])
     if (!routeFirst) declareFridayReleaseRoute(f)
     assert.equal(readFridayReleaseRoute(f).route, 'app-owner-ruled')
     assert.equal(inspectResearchMainlinePreflight(f).status, 'ISSUED_VERIFIED')
     const now = new Date('2026-12-31T06:00Z')
     fs.mkdirSync(f.file('ep86'))
-    assert.equal(runWeekly({ podcastDir: f.podcastDir, now }).reason, 'MISSING_DEFINITION_LOCK')
+    const options = { podcastDir: f.podcastDir, revealEpisode: 'ep86', now }
+    assert.throws(() => settleResearchMainline(options), /research-mainline\/definition-lock/)
+    await prepareMainlineEvidence({ ...options, fetcher: () => assert.fail('CASH 不得抓行情') })
+    assert.deepEqual(fs.readdirSync(f.file('ep86/research-mainline')), ['definition-lock.json'])
     f.put('ep86/definition-lock.json', { episode: 'EP86', scoring_population: { source_episode: 'EP84' } })
     // 即使圖卡原件損壞，主線仍須驗到結算，且不能改寫圖卡。
     const card = 'ep84/published-calls.json'
@@ -407,25 +420,38 @@ for (const routeFirst of [true, false]) {
     let output = ''
     const stream = { write: line => { output += line } }
     const check = args => checkStrategy(args, { podcastDir: f.podcastDir, stdout: stream, stderr: stream })
+    // 首輪錄音在週排程之前已備料，已結算的 CASH 週不可重算。
+    if (routeFirst) {
+      assert.equal(settleResearchMainline({ ...options, write: true }).settlement.status, 'CLOSED_CASH')
+      assert.equal(check(['--weekly-reveal', 'ep86']), 0)
+    }
     const result = runWeekly({ podcastDir: f.podcastDir, now, run(podcastDir, script, ...args) {
       steps.push(script)
-      if (script === 'settle-research-mainline.mjs') settleResearchMainline({ podcastDir, revealEpisode: args[0], now, write: true })
+      if (script === 'settle-research-mainline.mjs' && !args.includes('--prepare')) settleResearchMainline({ podcastDir, revealEpisode: args[0], now, write: true })
       if (script === 'check-research-mainline-strategy.mjs' && check(args)) throw Error(output)
     } })
     assert.equal(result.status, 'COMMAND_COMPLETED', output)
     assert.match(output, /source=ep84 settlement=CLOSED_CASH/)
+    if (routeFirst) assert.ok(!steps.includes('settle-research-mainline.mjs'))
+    else assert.deepEqual(steps.slice(0, 2), ['settle-research-mainline.mjs', 'check-research-mainline-strategy.mjs'])
     assert.ok(steps.includes('run-research-mainline-job.mjs'))
     assert.equal(check(['--reveal', 'ep86']), 1, '錄音入口仍驗圖卡')
     const settlement = f.read('ep84/research-mainline-shadow-settlement.json')
     assert.equal(settlement.status, 'CLOSED_CASH')
     assert.equal(settlement.window.exit_date, '2026-12-31')
     assert.equal(inspectResearchMainlinePreflight(f).status, 'ISSUED_VERIFIED')
+    assert.equal(await prepareMainlineEvidence(options), 'EXISTING')
+    const lock = f.file('ep86/research-mainline/definition-lock.json')
+    fs.renameSync(lock, lock + '.hold')
+    await assert.rejects(prepareMainlineEvidence(options), /缺主線鎖/)
+    assert.equal(check(['--weekly-reveal', 'ep86']), 1)
+    fs.renameSync(lock + '.hold', lock)
     if (routeFirst) assert.equal(fs.readFileSync(f.file(card), 'utf8'), '{')
     assert.deepEqual(fs.readdirSync(f.file('ep84')).filter(name => !name.startsWith('research-mainline-')).sort(),
       routeFirst ? ['friday-release-route.json', 'published-calls.json'] : ['friday-release-route.json'])
     fs.appendFileSync(f.file('ep84/research-mainline-shadow-settlement.json'), ' ')
     assert.equal(check(['--weekly-reveal', 'ep86']), 1, '主線結算 SHA 漂移必須拒絕')
-    assert.deepEqual(fs.readdirSync(f.file('ep86')), ['definition-lock.json'])
+    assert.deepEqual(fs.readdirSync(f.file('ep86')).sort(), ['definition-lock.json', 'research-mainline'])
   })
 }
 
@@ -453,4 +479,377 @@ test('JP-59 切換 active 後仍點名漏掉的 app 週，不能跳過 EP84', as
   assert.equal(result.status, 'INPUT_BLOCKED')
   assert.equal(result.episode, 'ep84')
   assert.match(result.error, /逾期/)
+})
+
+function simulationCall([candidate, peer]) {
+  return {
+    kind: 'STOCK', stock_id: candidate.stock_id, market: candidate.market, name: candidate.name,
+    editorial_label: 'AMBUSH', prior_week_return_pct: 1, price_lane: 'QUIET',
+    supply_chain_role: 'SIMULATION', expectation_gap: 'SIMULATION',
+    nomination_provenance: { source: 'RESEARCH_MAINLINE', basis: ['supply_chain_role',
+      'expectation_gap', 'fundamental_comparison', 'next_week_catalyst', 'peer_comparison'],
+    chips_nomination_authority: false, legacy_strategy_nomination_authority: false },
+    fundamental_comparison: { period: '2026-H1', prior_period: '2025-H1', revenue_yoy_pct: 1,
+      gross_margin_change_pp: 1, operating_income_yoy_pct: 1, operating_margin_change_pp: 1, evidence: 'SIMULATION' },
+    next_week_catalyst: '2026-12-30(Wed) SIMULATION',
+    peer_comparison: [{ stock_id: peer.stock_id, name: peer.name, why_candidate_is_better: 'SIMULATION' }],
+    cash_comparison: 'SIMULATION', chip_risk: { role: 'risk_only', nomination_authority: false,
+      verdict: 'WATCH', evidence: 'SIMULATION' }, checkpoint: 'SIMULATION', invalidation: 'SIMULATION',
+  }
+}
+
+// Offline only. Exercise the ordinary producer, including holiday probes and raw replay.
+function simulationFetcher({ file }) {
+  const other = '2'.repeat(4)
+  fs.mkdirSync(file('data/raw'), { recursive: true })
+  return async (url, key, options) => {
+    assert.equal(options.forceRefresh, true)
+    const date = new URL(url).searchParams.get('date')?.replaceAll('/', '')
+    const closed = date === '20261225'
+    const base = { stat: 'OK', strDate: '20251231', endDate: '20261231', fields: ['恢復買賣日期', '股票代號'], data: [] }
+    let json
+    if (key.includes('benchmark')) json = { date, stat: 'OK', tables: [{ title: '報酬指數(臺灣證券交易所)',
+      fields: ['報酬指數', '收盤指數'], data: [['發行量加權股價報酬指數', '100']] }] }
+    else if (key.includes('twse_actions')) json = { ...base, strDate: '20261224',
+      fields: ['資料日期', '股票代號', '權值+息值', '權/息', '詳細資料'] }
+    else if (key.includes('exright')) json = [{ SecuritiesCompanyCode: other, ExRrightsExDividendDate: '1150102' }]
+    else if (key.includes('twseReduction')) json = { ...base, title: '上市公司減資恢復買賣參考價格' }
+    else if (key.includes('twsePar')) json = { ...base, title: '上市公司變更股票面額恢復買賣參考價格',
+      params: { action: 'TWTB8U', startDate: base.strDate, endDate: base.endDate, response: 'json' } }
+    else if (key.includes('tpexSuspension')) json = [{ SecuritiesCompanyCode: other,
+      DateOfSuspendedTrading: '1150101', DateOfResumedTrading: '1150102' }]
+    else if (key.includes('twse_')) json = closed ? { date, stat: '很抱歉，沒有符合條件的資料!' }
+      : { date, stat: 'OK', tables: [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '開盤價', '收盤價'],
+        data: [['1'.repeat(4), 'fixture', date === '20261228' ? '100' : '90', date === '20261231' ? '105' : '95']] }] }
+    else if (key.includes('tpex_')) json = { date, stat: 'ok', tables: [{ title: '上櫃股票行情',
+      fields: ['代號', '名稱', '開盤', '收盤'], data: closed ? [] : [[other, 'fixture', '50', '55']] }] }
+    else assert.fail(key)
+    const raw = JSON.stringify(json)
+    const raw_sha256 = digest(raw)
+    const target = file('data/raw/' + raw_sha256 + '.json')
+    if (!fs.existsSync(target)) fs.writeFileSync(target, raw, { flag: 'wx' })
+    return { json, raw_sha256 }
+  }
+}
+
+test('JP-60 EP84 名單外股票獨立結算、缺件阻擋、原件與舊帳重驗', async t => {
+  const f = await appWeek(t)
+  const job = await runResearchMainlineJob({ ...f, workspaceRoot: f.podcastDir, modelRunner: simulatedDecision(f, true) })
+  assert.equal(job.status, 'ISSUED', job.next_action)
+  const options = { podcastDir: f.podcastDir, revealEpisode: 'ep86', now: new Date('2026-12-31T06:00Z'),
+    fetcher: simulationFetcher(f), write: true }
+  const before = f.read(indexRel)
+  const dir = 'ep86/research-mainline/'
+  const card = 'ep86/definition-lock.json'
+  fs.mkdirSync(f.file('ep86'))
+  f.put(card, { episode: 'EP86', scoring_population: { source_episode: 'EP84', codes: ['2'.repeat(4)] } })
+  const cardBytes = fs.readFileSync(f.file(card))
+  await assert.rejects(prepareMainlineEvidence({ ...options, now: '2026-12-31T05:59Z' }), /14:00/)
+  assert.throws(() => settleResearchMainline(options), /research-mainline\/definition-lock/)
+  const commands = []
+  const blocked = runWeekly({ ...options, run: (_, ...command) => commands.push(command) })
+  assert.deepEqual(commands, [['settle-research-mainline.mjs', 'ep86', '--prepare', '--write']])
+  assert.equal(blocked.status, 'BLOCKED')
+  assert.match(blocked.reason, /definition-lock.json/)
+  // 錄音先開始，抓價期間週排程先完成發布。兩條路徑均須回讀同一組原件。
+  let release
+  const wait = new Promise(resolve => { release = resolve })
+  const recording = prepareMainlineEvidence({ ...options, fetcher: async (...args) => {
+    await wait
+    return options.fetcher(...args)
+  } })
+  assert.equal(await prepareMainlineEvidence(options), 'CREATED')
+  release()
+  assert.equal(await recording, 'EXISTING')
+  const lock = f.read(dir + 'definition-lock.json')
+  assert.equal(lock.price_window.start_expected, '2026-12-24')
+  assert.deepEqual(lock.mainline_issuance_ref, before.entries.at(-1).issuance_ref)
+  for (const name of ['definition-lock.json', 'reveal-scan-contract.json', 'reveal-daily.json']) {
+    const file = f.file(dir + name)
+    fs.renameSync(file, file + '.hold')
+    await assert.rejects(prepareMainlineEvidence(options), error => error.message.includes(dir + name))
+    assert.throws(() => settleResearchMainline(options), error => error.message.includes(dir + name))
+    const blocked = runWeekly({ ...options, run: () => assert.fail('缺件不得繼續') })
+    assert.ok(blocked.reason.endsWith(name))
+    fs.renameSync(file + '.hold', file)
+  }
+  f.put(dir + 'definition-lock.json', { ...lock, mainline_issuance_ref: null })
+  assert.throws(() => settleResearchMainline(options), /definition-lock/)
+  fs.writeFileSync(f.file(dir + 'definition-lock.json'), JSON.stringify(lock, null, 2) + '\n')
+  assert.deepEqual(f.read(indexRel), before)
+  const result = settleResearchMainline(options)
+  assert.equal(result.settlement.status, 'CLOSED_POSITIONS')
+  assert.equal(result.settlement.price_evidence_ref.path, dir + 'reveal-daily.json')
+  assert.equal(result.settlement.window.entry_date, '2026-12-28')
+  assert.equal(result.settlement.window.exit_date, '2026-12-31')
+  assert.equal(result.settlement.results[0].entry_price, 100)
+  assert.equal(result.settlement.results[0].exit_price, 105)
+  assert.deepEqual(fs.readFileSync(f.file(card)), cardBytes)
+  assert.deepEqual(f.read(indexRel).entries.slice(0, -1), before.entries.slice(0, -1))
+  assert.equal(settleResearchMainline(options).skip_reason, 'ALREADY_SETTLED')
+  const later = []
+  assert.equal(runWeekly({ ...options, run: (_, script) => later.push(script) }).status, 'COMMAND_COMPLETED')
+  assert.ok(!later.includes('settle-research-mainline.mjs'))
+  assert.equal(checkStrategy(['--weekly-reveal', 'ep86'], options), 0)
+  assert.ok(deriveResearchMainlineRawManifest(f.podcastDir).raw.length > 0)
+  const daily = f.read(dir + 'reveal-daily.json')
+  const hash = daily.official_source_sha256['2026-12-28'].twse
+  fs.appendFileSync(f.file('data/raw/' + hash + '.json'), ' ')
+  assert.throws(() => settleResearchMainline(options), /SHA/)
+})
+
+test('JP-60 主線發行與開獎都須唯一週五', () => {
+  const ep84 = { episode: 84, slot_type: 'fri', air_date: '2026-12-25' }
+  const ep86 = { episode: 86, slot_type: 'fri', air_date: '2027-01-01' }
+  assert.equal(independentSourceForReveal({ ep84, ep86 }, 'ep86'), 'ep84')
+  assert.throws(() => independentSourceForReveal({ ep86 }, 'ep86'), /唯一週五/)
+  for (const row of [ep84, ep86]) {
+    const ep85 = { ...row, episode: 85 }
+    for (const episodes of [{ ep85, ep84, ep86 }, { ep84, ep86, ep85 }]) {
+      assert.throws(() => independentSourceForReveal(episodes, 'ep86'), /唯一週五/)
+    }
+  }
+})
+
+test('JP-60 錄音遇已登記漏發週不建鎖，未登記或結算遭改仍擋', async t => {
+  const f = await appWeek(t)
+  declareFridayReleaseRoute(f)
+  const options = { podcastDir: f.podcastDir, revealEpisode: 'ep86', now: new Date('2027-01-01T08:00Z'), write: true }
+  await assert.rejects(prepareMainlineEvidence(options), /frozen issuance/)
+  assert.throws(() => settleResearchMainline(options), /frozen issuance/)
+  f.now = new Date('2026-12-25T16:01Z')
+  Date.now.mock.mockImplementation(() => f.now.getTime())
+  assert.equal((await reconcileResearchMainlineDeadline(f)).settlement_status, 'MISSED_ISSUANCE')
+  const before = f.read(indexRel)
+  const ref = before.entries.at(-1).settlement_ref
+  const original = fs.readFileSync(f.file(ref.path))
+  assert.equal(await prepareMainlineEvidence(options), 'ALREADY_SETTLED')
+  assert.equal(settleResearchMainline(options).skip_reason, 'ALREADY_SETTLED')
+  assert.equal(checkStrategy(['ep84'], options), 0)
+  assert.equal(checkStrategy(['--weekly-reveal', 'ep86'], options), 0)
+  assert.equal(fs.existsSync(f.file('ep86/research-mainline')), false)
+  assert.deepEqual(f.read(indexRel), before)
+  assert.deepEqual(fs.readFileSync(f.file(ref.path)), original)
+  fs.appendFileSync(f.file(ref.path), ' ')
+  await assert.rejects(prepareMainlineEvidence(options), /SHA/)
+  assert.throws(() => settleResearchMainline(options), /SHA/)
+  for (const change of [{ status: 'VOID_SOURCE' }, { settled_at: '2026-12-25T12:00:00+08:00' }]) {
+    f.put(ref.path, { ...JSON.parse(original), ...change })
+    ref.sha256 = digest(fs.readFileSync(f.file(ref.path)))
+    f.put(indexRel, before)
+    await assert.rejects(prepareMainlineEvidence(options), /不得作為發行替代|截止後/)
+    assert.throws(() => settleResearchMainline(options), /不得作為發行替代|截止後/)
+  }
+  f.put(ref.path, { ...JSON.parse(original), episode: 'ep82' })
+  ref.sha256 = digest(fs.readFileSync(f.file(ref.path)))
+  f.put(indexRel, before)
+  await assert.rejects(prepareMainlineEvidence(options), /不一致/)
+  assert.throws(() => settleResearchMainline(options), /不一致/)
+})
+
+async function overdueWeeks(t, issuedAt = 0, total = 8) {
+  const { root, options } = fixture(t)
+  const file = rel => path.join(root, rel)
+  const put = (rel, value) => fs.writeFileSync(file(rel), JSON.stringify(value))
+  const episodes = {}
+  for (let i = 0; i <= total; i++) {
+    const episode = 'ep' + (901 + i)
+    const day = new Date(Date.UTC(2026, 8, 4 + 7 * i)).toISOString().slice(0, 10)
+    episodes[episode] = { episode: 901 + i, slot_type: 'fri', air_date: day }
+    fs.mkdirSync(file(episode))
+    put('episode-registry.json', { active_episode: episode, episodes })
+    if (i === issuedAt) {
+      const first = await runResearchMainlineJob({ podcastDir: root, workspaceRoot: root, episode,
+        now: new Date(day + 'T09:00Z'), modelRunner: simulatedDecision({ file, put, episode, day }) })
+      assert.equal(first.status, 'ISSUED', first.next_action)
+    } else if (i < total) {
+      recordMissedIssuance({ ...options, episode, now: new Date(day + 'T17:00Z'), write: true })
+    }
+  }
+  const episode = 'ep' + (901 + total)
+  const day = episodes[episode].air_date
+  const args = { podcastDir: root, workspaceRoot: root, now: new Date(day + 'T08:30Z'),
+    modelRunner: simulatedDecision({ file, put, episode, day }) }
+  return { root, file, put, episode, day, args }
+}
+
+test('JP-69 已滿四週的獨立行情準備失敗或缺鎖，仍執行發行與預檢', async t => {
+  const { file, args } = await overdueWeeks(t, 16, 20)
+  for (const step of ['mainline-evidence', 'mainline-definition-lock.json']) {
+    if (step === 'mainline-definition-lock.json') fs.mkdirSync(file('ep918/research-mainline'))
+    const commands = []
+    const weekly = runWeekly({ ...args, run(root, script, ...argv) {
+      if (script === 'settle-research-mainline.mjs') {
+        assert.deepEqual(argv, ['ep918', '--prepare', '--write'])
+        throw Object.assign(Error('fixture'), { exitCode: 1 })
+      }
+      commands.push(script)
+    } })
+    assert.equal(weekly.status, 'BLOCKED')
+    assert.equal(weekly.deferred[0].step, step)
+    assert.equal(weekly.issuance_steps_completed, true)
+    assert.deepEqual(commands, ['prepare-research-mainline-calendar.mjs', 'run-research-mainline-job.mjs',
+      'run-research-mainline-preflight.mjs'])
+  }
+})
+
+for (const variant of ['盤後補結算', '寫入前補結算', '補結算後回滾', '變更既有紀錄', '結算原件漂移', '只有空白變更']) {
+  test('JP-69 競寫 ' + variant, async t => {
+    const { root, file, put, episode, day, args } = await overdueWeeks(t)
+    put('ep902/definition-lock.json', { episode: 'EP902', scoring_population: { source_episode: 'EP901' } })
+    const settle = { podcastDir: root, revealEpisode: 'ep902', write: true, now: args.now }
+    let latest
+    const close = () => {
+      const record = settleResearchMainline(settle)
+      assert.equal(record.written, true)
+      latest = fs.readFileSync(file(indexRel))
+      if (variant === '變更既有紀錄') {
+        const index = JSON.parse(latest)
+        index.entries[1].settlement_ref.sha256 = '0'.repeat(64)
+        fs.writeFileSync(file(indexRel), JSON.stringify(index, null, 2) + '\n')
+      }
+      if (variant === '結算原件漂移') fs.appendFileSync(file(record.settlement_ref.path), ' ')
+    }
+    if (variant === '寫入前補結算') {
+      const mkdir = fs.mkdirSync
+      t.mock.method(fs, 'mkdirSync', (target, ...rest) => {
+        if (String(target).endsWith('/.process-settlement-lock') && !latest) {
+          latest = true
+          close()
+        }
+        return mkdir(target, ...rest)
+      })
+    }
+    const job = await runResearchMainlineJob({ ...args, episode,
+      ...(variant === '補結算後回滾' ? { checker: () => { throw Error('fixture rollback') } } : {}),
+      modelRunner: async input => {
+        const out = await args.modelRunner(input)
+        if (input.stage === 'codex_memo' && variant !== '寫入前補結算') {
+          if (variant === '只有空白變更') fs.appendFileSync(file(indexRel), ' ')
+          else close()
+        }
+        return out
+      } })
+    t.diagnostic(JSON.stringify({ variant, status: job.status, calls: job.model_calls, warnings: job.warnings }))
+    const paths = jobPaths(episode, day)
+    if (['變更既有紀錄', '結算原件漂移', '只有空白變更'].includes(variant)) {
+      assert.equal(job.status, 'PROTECTED_SOURCE_CHANGED')
+      assert.equal(fs.existsSync(file(paths.issuance)), false)
+      return
+    }
+    if (variant === '補結算後回滾') {
+      assert.equal(job.status, 'CHECKER_REJECTED_ROLLED_BACK')
+      assert.deepEqual(fs.readFileSync(file(indexRel)), latest)
+      assert.equal(fs.existsSync(file(paths.issuance)), false)
+      return
+    }
+    assert.equal(job.status, 'ISSUED', job.next_action)
+    assert.equal(job.model_calls, 4)
+    assert.equal(job.warnings[0].reason, 'UNSIGNED')
+    assert.deepEqual(JSON.parse(fs.readFileSync(file(paths.state))).issuance_warnings, job.warnings)
+    assert.equal(JSON.parse(fs.readFileSync(file(paths.journal))).index_before_sha256, digest(latest))
+    assert.deepEqual(JSON.parse(fs.readFileSync(file(indexRel))).entries.slice(0, -1), JSON.parse(latest).entries)
+    assert.equal(settleResearchMainline(settle).skip_reason, 'ALREADY_SETTLED')
+    assert.equal(inspectResearchMainlinePreflight(args).status, 'ISSUED_VERIFIED')
+  })
+}
+
+test('JP-69 未結算與未簽並存，兩段都列出，排程仍可發行且重跑不重買', async t => {
+  const { root, file, put, episode, day, args } = await overdueWeeks(t)
+  const { main } = await importWithWorkspace(new URL('./run-research-mainline-job.mjs', import.meta.url), root)
+  const gate = inspectResearchMainlineJob(args)
+  const checks = await Promise.all(['--check', '--dry-run'].map(flag => main([flag], args)))
+  const before = inspectResearchMainlinePreflight(args)
+  const commands = []
+  let scheduled
+  const weekly = runWeekly({ ...args, run(root, step, ...argv) {
+    commands.push(step)
+    if (step === 'run-research-mainline-job.mjs') scheduled = main(argv, args)
+  } })
+  t.diagnostic(JSON.stringify({ weekly, commands }))
+  assert.equal(weekly.reason, 'MISSING_DEFINITION_LOCK')
+  assert.equal(fs.existsSync(file('ep902/definition-lock.json')), false)
+  assert.deepEqual(commands, ['prepare-research-mainline-calendar.mjs', 'run-research-mainline-job.mjs',
+    'run-research-mainline-preflight.mjs'])
+  const { result, code } = await scheduled
+  t.diagnostic(JSON.stringify({ inspect: gate.status, sequence: gate.sequence, model_calls: gate.model_calls,
+    blockers: gate.blockers, warnings: gate.warnings, scheduled: result.status, writer_calls: result.model_calls }))
+  const warnings = [
+    { code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '1–4', reason: 'UNSETTLED' },
+    { code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '5–8', reason: 'UNSIGNED' },
+  ]
+  assert.equal(gate.status, 'READY', gate.next_action)
+  assert.deepEqual(gate.blockers, [])
+  assert.deepEqual(gate.warnings, warnings)
+  for (const check of checks) {
+    assert.equal(check.code, 0)
+    assert.equal(check.result.status, 'READY')
+    assert.deepEqual(check.result.warnings, warnings)
+  }
+  assert.equal(before.status, 'ISSUANCE_REQUIRED')
+  assert.deepEqual(before.warnings, warnings)
+  assert.equal(result.status, 'ISSUED', result.next_action)
+  assert.equal(code, 0)
+  assert.equal(result.model_calls, 4)
+  assert.deepEqual(result.warnings, warnings)
+  const state = file(jobPaths(episode, day).state)
+  assert.deepEqual(JSON.parse(fs.readFileSync(state)).issuance_warnings, warnings)
+  const after = inspectResearchMainlinePreflight(args)
+  assert.equal(after.status, 'ISSUED_VERIFIED', after.error)
+  assert.deepEqual(after.warnings, warnings)
+  const again = await main(['--scheduled'], args)
+  assert.equal(again.result.status, 'ALREADY_ISSUED')
+  assert.equal(again.result.model_calls, 0)
+  assert.deepEqual(again.result.warnings, warnings)
+  put('ep902/definition-lock.json', { episode: 'EP902', scoring_population: { source_episode: 'EP901' } })
+  const attempted = []
+  const failed = runWeekly({ ...args, run(root, step) {
+    attempted.push(step)
+    if (step === 'settle-research-mainline.mjs') throw Object.assign(Error('test'), { exitCode: 1 })
+    if (step === 'prepare-research-mainline-calendar.mjs') throw Object.assign(Error('calendar'), { exitCode: 2 })
+  } })
+  assert.equal(failed.deferred[0].exit_code, 1)
+  assert.equal(failed.exit_code, 2)
+  assert.deepEqual(attempted, ['settle-research-mainline.mjs', 'prepare-research-mainline-calendar.mjs'])
+  put('ep902/definition-lock.json', { episode: 'EP902', scoring_population: { source_episode: 'EP903' } })
+  const mismatch = runWeekly({ ...args, run: () => assert.fail('錯鎖不得繼續') })
+  assert.equal(mismatch.step, 'definition-lock')
+  assert.equal(mismatch.deferred, undefined)
+  fs.appendFileSync(file('ep901/research-mainline-shadow-issuance.json'), ' ')
+  const corrupt = runWeekly({ ...args, run: () => assert.fail('壞帳本不得啟動選股') })
+  assert.equal(corrupt.step, 'scan')
+  assert.equal(corrupt.status, 'BLOCKED')
+})
+
+test('JP-69 選股持鎖時補簽只能預覽，工作結束後才可寫入', async t => {
+  const { root, before, options } = reviewInputs(t)
+  const file = rel => path.join(root, rel)
+  const put = (rel, value) => fs.writeFileSync(file(rel), JSON.stringify(value))
+  const episode = 'ep905'
+  const day = '2026-10-02'
+  const registry = JSON.parse(fs.readFileSync(file('episode-registry.json')))
+  registry.episodes[episode] = { slot_type: 'fri', air_date: day }
+  put('episode-registry.json', { ...registry, active_episode: episode })
+  fs.mkdirSync(file(episode))
+  const runner = simulatedDecision({ file, put, episode, day })
+  let conflict
+  const result = await runResearchMainlineJob({ podcastDir: root, workspaceRoot: root, episode,
+    now: new Date(day + 'T09:00Z'), modelRunner: async args => {
+      if (args.stage === 'codex_memo') {
+        recordResearchMainlineReview({ ...options, write: false })
+        try { recordResearchMainlineReview(options) } catch (error) { conflict = error }
+        assert.deepEqual(fs.readFileSync(file(indexRel)), before)
+      }
+      return runner(args)
+    } })
+  assert.match(conflict?.message ?? '', /MAINLINE_WRITER_ACTIVE.*ep905\/\.lock.*owner\.json.*PID/u)
+  assert.equal(result.status, 'ISSUED', result.next_action)
+  assert.throws(() => recordResearchMainlineReview(options), /stale index SHA/)
+  const late = reviewInputs(t, null, root)
+  late.review.reviewed_at = '2026-10-03T09:00:00+08:00'
+  put(late.options.reviewPath, late.review)
+  recordResearchMainlineReview(late.options)
+  assert.deepEqual(inspectResearchMainlineJob({ podcastDir: root, episode }).warnings, [])
+  const state = JSON.parse(fs.readFileSync(file(jobPaths(episode, day).state)))
+  assert.deepEqual(state.issuance_warnings, [{ code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '1–4', reason: 'UNSIGNED' }])
 })

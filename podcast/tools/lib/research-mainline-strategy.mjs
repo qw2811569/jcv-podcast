@@ -1303,6 +1303,27 @@ function validateSettlementWindow(value, label, { policyVersionKnown = false, la
   if (value.exit_price_basis !== 'CLOSE') fail(`${label}.exit_price_basis 必須是 CLOSE`)
 }
 
+export function assertNoIssuanceTerminalTiming({ episode, airDate, selectionDate, settlement }) {
+  if (!settlement || settlement.issuance_ref !== null) return
+  const sourceDate = Number(episode.slice(2)) >= 58 ? selectionDate : airDate
+  const cutoff = Date.parse(`${sourceDate}T23:59:59.999+08:00`)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sourceDate ?? '') || !Number.isFinite(cutoff)) {
+    fail(`${episode} 缺合法 index selection_date，不能驗證研究主線漏發截止`)
+  }
+  if (Number(episode.slice(2)) >= 58
+    && (airDate !== sourceDate || new Date(`${sourceDate}T00:00:00Z`).getUTCDay() !== 5)) {
+    fail(`${episode} registry air_date 與 index selection_date／星期五不一致；不能移動漏發截止`)
+  }
+  if (settlement.status === 'MISSED_ISSUANCE') {
+    const settledAt = Date.parse(settlement.settled_at)
+    if (Date.now() <= cutoff || !Number.isFinite(settledAt) || settledAt <= cutoff || settledAt > Date.now()) {
+      fail(`${episode} MISSED_ISSUANCE 必須在當集 23:59:59.999 台北截止後真實登記；不能倒填或提前解鎖卡片`)
+    }
+  } else if (Number(episode.slice(2)) >= 58 && ['VOID_CALENDAR', 'VOID_SOURCE'].includes(settlement.status)) {
+    fail(`${episode} 無 issuance 的 ${settlement.status} 尚無具來源證據的 writer，不得作為發行替代`)
+  }
+}
+
 export function validateResearchMainlineSettlement(settlement, {
   issuance = null,
   priceEvidence = null,
@@ -1877,6 +1898,24 @@ export function validateResearchMainlineReview(review, {
   return review
 }
 
+// The validated index has continuous WEEKLY sequences. Only count full
+// blocks before the target, including on a rerun after it was registered.
+export function fourWeekReviewDebt(index, sequence) {
+  const weekly = index.entries.filter(entry => entry.cohort_kind === 'WEEKLY')
+  const warnings = []
+  const unsettledEpisodes = new Set()
+  for (let end = 4; end < (sequence ?? weekly.length + 1); end += 4) {
+    const start = end - 3
+    const block = weekly.slice(start - 1, end)
+    const unsettled = block.filter(entry => !entry.settlement_ref)
+    for (const entry of unsettled) unsettledEpisodes.add(entry.episode)
+    if (!unsettled.length && index.reviews.some(row => row.start_sequence === start && row.end_sequence === end)) continue
+    warnings.push({ code: 'FOUR_WEEK_REVIEW_OVERDUE', range: `${start}–${end}`,
+      reason: unsettled.length ? 'UNSETTLED' : 'UNSIGNED' })
+  }
+  return { warnings, unsettledEpisodes }
+}
+
 export function enforceResearchMainlineFourWeekReview({
   index,
   issuancesByPath = new Map(),
@@ -1893,26 +1932,24 @@ export function enforceResearchMainlineFourWeekReview({
     const end = start + 3
     const group = weekly.filter((entry) => entry.sequence >= start && entry.sequence <= end)
     if (group.length < 4) continue
-    // A fifth MISSED/VOID is still a fifth cohort.  Skipping null issuance
-    // here let an indefinitely broken production line evade every review.
     const nextEntry = weekly.find((entry) => entry.sequence > end)
     if (!nextEntry) continue
-    const settlements = group.map((entry) => (
-      entry.settlement_ref ? settlementsByPath.get(entry.settlement_ref.path) : null
-    ))
-    if (settlements.some((settlement) => settlement === null || settlement === undefined)) {
-      fail(`WEEKLY sequence ${start}-${end} 尚未全數 terminal-settled；不得進行第 ${nextEntry.sequence} 次 freeze`)
-    }
-    for (const settlement of settlements) {
-      if (!SETTLEMENT_STATUSES.includes(settlement.status)) {
-        fail(`WEEKLY sequence ${start}-${end} 含非 terminal settlement status`)
+    // Missing work can be completed later. Every registered artifact still
+    // needs to exist and pass validation, including a late review.
+    for (const entry of group) {
+      if (!entry.settlement_ref) continue
+      const settlement = settlementsByPath.get(entry.settlement_ref.path)
+      if (!settlement || !SETTLEMENT_STATUSES.includes(settlement.status)) {
+        fail(`WEEKLY sequence ${start}-${end} 缺已登記的 terminal settlement 或狀態不合法`)
       }
     }
-    completedGroups.push([...group])
-    const registryRow = reviewRows.get(`${start}-${end}`)
-    if (!registryRow) {
-      fail(`WEEKLY sequence ${start}-${end} 已連續 CLOSED；第 ${end + 1} 次 freeze 前缺四週 review`)
+    if (nextEntry.issuance_ref !== null) {
+      if (!issuancesByPath.has(nextEntry.issuance_ref.path)) fail(`第 ${nextEntry.sequence} 次 freeze 缺 issuance artifact`)
+    } else if (!settlementsByPath.has(nextEntry.settlement_ref.path)) {
+      fail(`第 ${nextEntry.sequence} 次 process terminal 缺 settlement artifact`)
     }
+    const registryRow = reviewRows.get(`${start}-${end}`)
+    if (!registryRow) continue
     const review = reviewsByPath.get(registryRow.review_ref.path)
     if (!review) fail(`index review_ref 找不到 artifact：${registryRow.review_ref.path}`)
     validateResearchMainlineReview(review, {
@@ -1925,15 +1962,7 @@ export function enforceResearchMainlineFourWeekReview({
     if (review.range.start_sequence !== start || review.range.end_sequence !== end) {
       fail(`review artifact range 與 index ${start}-${end} 不一致`)
     }
-    if (nextEntry.issuance_ref !== null) {
-      const nextIssuance = issuancesByPath.get(nextEntry.issuance_ref.path)
-      if (!nextIssuance) fail(`第 ${nextEntry.sequence} 次 freeze 缺 issuance artifact`)
-      if (Date.parse(review.reviewed_at) >= Date.parse(nextIssuance.issued_at)) {
-        fail(`四週 review 必須在第 ${nextEntry.sequence} 次 freeze 之前完成`)
-      }
-    } else if (!settlementsByPath.has(nextEntry.settlement_ref.path)) {
-      fail(`第 ${nextEntry.sequence} 次 process terminal 缺 settlement artifact`)
-    }
+    completedGroups.push(group)
   }
   return { completed_groups: completedGroups.map((group) => [group[0].sequence, group.at(-1).sequence]) }
 }

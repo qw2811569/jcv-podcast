@@ -56,6 +56,14 @@
     }
   },
   "own_rule_lookups": {
+    "tools/settle-research-mainline.mjs": [
+      {
+        "function": "independentSourceForReveal",
+        "rule": "僅分帳週：依主線交易週的週五與前七日找唯一未取消的週五；不得跳週或依圖卡推定",
+        "witness_test": "record-research-mainline-missed.test.mjs",
+        "witness_title": "JP-60 主線發行與開獎都須唯一週五"
+      }
+    ],
     "tools/prepare-reveal-inputs.mjs": [
       {
         "function": "prepareRevealInputs",
@@ -269,7 +277,6 @@
     "tools/run-slot.mjs": "scan-2026-10-03",
     "tools/run-temporary-vm-lane.mjs": "讀 registry 將當次 runtime target 綁 active episode／date",
     "tools/scan_biaotai.py": "scan-2026-10-03-r16",
-    "tools/settle-research-mainline.mjs": "補鎖只驗證指定兩組來源與開獎集的週五欄位及日期，不搜尋前一週五。",
     "tools/sync-published-registry.py": "scan-2026-10-03-r16",
     "tools/testlib/industry-season-fixture.mjs": "scan-2026-10-03",
     "tools/testlib/jp104-twse-flow-fixture.mjs": "JP-104 測試：只把具名本集 air_date 傳給隔離 formal reader 收件，不查前集。",
@@ -570,6 +577,7 @@
     "tools/lib/revision-baseline.mjs",
     "tools/lib/revision-diff.mjs",
     "tools/lib/run-child.mjs",
+    "tools/lib/runtime-flock.mjs",
     "tools/lib/scorecard-render.mjs",
     "tools/lib/scorecard-sources.mjs",
     "tools/lib/script-focus.mjs",
@@ -638,6 +646,7 @@
     "tools/resolve-market-baseline.mjs",
     "tools/review-error-ledger.mjs",
     "tools/roster-table.mjs",
+    "tools/run-mac-health-lane.sh",
     "tools/run-negative-fixtures.mjs",
     "tools/run-research-mainline-job.mjs",
     "tools/run-research-mainline-preflight.mjs",

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { CANDIDATE_DUE, inspectRecordingPreflight, runRecordingPreflight, targetAirDate } from './podcast-recording-preflight.mjs'
+import { CANDIDATE_DUE, inspectRecordingPreflight, runRecordingPreflight, runRecordingPreflightCli, targetAirDate } from './podcast-recording-preflight.mjs'
 import { notifyLaneResult } from './lib/production-notify.mjs'
 
 const repo = new URL('../../', import.meta.url)
@@ -54,6 +54,7 @@ for (const now of beforeDue) {
     const f = fixture(t), { code, result, lines } = await f.run(now)
     assert.equal(result.status, 'NOT_DUE')
     assert.equal(result.reason, 'CANDIDATE_NOT_DUE')
+    assert.match(result.notes.join(' '), /還沒收到稿/u)
     assert.equal(result.candidate_due_at, '2026-11-25T18:30:00+08:00')
     assert.equal(result.episode, 'ep75')
     assert.equal(result.app.candidate, 'NOT_RECEIVED', '沒收到就是沒收到，不假裝備妥')
@@ -64,6 +65,50 @@ for (const now of beforeDue) {
     assert.equal(fs.existsSync(path.join(f.podcastDir, 'data/production-notify')), false)
   })
 }
+
+test('定時入口說明尚未收到稿；收到後不重查、不覆蓋收件證明', async t => {
+  const f = fixture(t)
+  const lines = []
+  const reminder = now => runRecordingPreflightCli({ argv: [], podcastDir: f.podcastDir, now,
+    notify: async () => assert.fail('reminder repeated the notification'), log: line => lines.push(JSON.parse(line)) })
+  for (const now of beforeDue.slice(0, 3)) {
+    assert.equal(await reminder(now), 0)
+    assert.match(lines.at(-1).notes.join(' '), /還沒收到稿/u)
+    assert.equal(fs.existsSync(f.latest), false)
+  }
+  f.candidate()
+  fs.mkdirSync(path.dirname(f.latest), { recursive: true })
+  fs.writeFileSync(f.latest, 'prior receipt')
+  assert.equal(await reminder(afterDue), 0)
+  assert.equal(lines.at(-1).status, 'REMINDER')
+  assert.equal(lines.at(-1).message, 'ep75 r0 收到了但錄前檢查還沒有結果')
+  assert.equal(fs.readFileSync(f.latest, 'utf8'), 'prior receipt')
+  const state = JSON.parse(fs.readFileSync(path.join(f.candidate(), 'delivery-state.json')))
+  const checked = { episode: state.episode, revision: 'r0', checked_at: afterDue.toISOString(),
+    script_sha256: state.sources[names[0]].sha256, receipt_sha256: sha('receipt') }
+  fs.writeFileSync(f.latest, JSON.stringify({ status: 'OWNER_INPUT_REQUIRED', episode: checked.episode,
+    checked_at: checked.checked_at, checked_draft: checked }))
+  f.candidate(1, { complete: false })
+  await reminder(afterDue)
+  assert.match(lines.at(-1).message, /r0 .*OWNER_INPUT_REQUIRED/u)
+  f.candidate(1)
+  await reminder(afterDue)
+  assert.equal(lines.at(-1).message, 'ep75 r1 收到了但錄前檢查還沒有結果')
+})
+
+test('同稿同缺件，磁碟剩餘數字浮動不重發；新增缺件仍通知', async t => {
+  const f = fixture(t), messages = []
+  for (const [revision, amount] of [[0, 4.8], [1, 4.7], [2, 4.6]]) {
+    f.candidate(revision)
+    const result = inspectRecordingPreflight({ podcastDir: f.podcastDir, now: afterDue, freeBytes: amount * 1024 ** 3 })
+    result.checked_draft = { revision: 'r' + revision, script_sha256: sha('same') }
+    if (revision === 2) result.code_issues.push('another missing item')
+    await notifyLaneResult({ podcastDir: f.podcastDir, lane: 'preflight', result, secondaries: [],
+      transport: async message => { messages.push(message); return { outcome: 'sent' } } })
+    assert.equal(messages.length, revision === 2 ? 2 : 1)
+  }
+  assert.match(messages[0].body, /4\.8 GiB/u)
+})
 
 test('收稿後候選三稿齊全：READY、exit 0、不通知，沒有本人依賴收據也不擋', async t => {
   const f = fixture(t); f.candidate()

@@ -4,7 +4,7 @@
 
 ## 安裝前
 
-1. 核對受審版本與同版 CI、JP-55 歷史補結算與回顧的實際進度、主機時區及 writer 身分。確認週五有正確的 active 集、研究主線輸入與既有模型 launcher。缺開獎鎖會阻擋本輪，不可用排程補鎖。
+1. 核對受審版本與同版 CI、JP-55 歷史補結算與回顧的實際進度、主機時區及 writer 身分。確認週五有正確的 active 集、研究主線輸入與既有模型 launcher。缺開獎鎖會阻擋該週結算。已滿四週的回顧區塊可延後結算，仍不可用排程補造舊鎖。
 2. 依[換版手冊](../cd/DEPLOY.md)進維護，確認各 lane 已停、沒有寫入中工作，保存現版、設定和 pin 的私有還原點。先部署含新 wrapper 的版本，確認 runtime manifest 與主機的 `PODCAST_VM_MANIFEST_SHA256` 相符。
 3. 確認既有 `.host-runtime/bin/jcv-podcast-lane.sh` 可接受 `mainline-weekly` 且會寫入 `~/Library/Logs/jcv-podcast/mainline-weekly.log`。若主機有額外白名單或已有同名工作，先停下核對。
 
@@ -28,7 +28,7 @@ launchctl print "$domain/$label" >/dev/null
 
 4. 依維護流程確認主機設定、基準及舊 lane 正常後解除維護。下次週五分別核對兩次自然觸發的日誌、結束碼與正式根 `podcast/data/vm-runtime/mainline-weekly/` 逐輪回執及 `latest.json`，並核對 prod-check、結算索引與發行原件。載入成功不能代替自然輪。首次排程之前巡檢可能顯示 `empty`。若工作超過十分鐘仍在執行，等終端回執寫完再核對巡檢結果。
 5. **換版前另驗新工作。** 目前 CD 的 `LAUNCHD_LANE_JOBS` 和 `SUPPORTED_LANES` 尚未列入候選排程。由 t8／HA 在安裝後確認主機已採用週五延長的禁止窗。自動換版尚未涵蓋這項忙碌檢查時，維持人工把關。遇延遲喚醒、多週待結或超時，先暫停換版，核對 launchd 已非執行中且本輪已結束，不能只看 23:00。每次換版後重跑步驟 2 的唯讀驗證。待正式載入後，另案將新工作納入 CD 忙碌檢查和換版後驗證，再恢復自動換版。
-6. `COMMAND_FAILED` 且 `diagnostic=BLOCKED` 時查當輪日誌的步驟與來源集。缺鎖交主控核對，只有 JP-55 具名工具適用的歷史集才可依原裁示處理。本輪前段失敗就不會再跑預檢或送出該步的提醒，須查日誌與巡檢。任何失敗都先核對已寫入的原件，不清鎖、不覆寫，不把程序成功當成選股已發行。
+6. `COMMAND_FAILED` 且 `diagnostic=BLOCKED` 時查當輪日誌的步驟與來源集。缺鎖交主控核對，只有 JP-55 具名工具適用的歷史集才可依原裁示處理。若有 `deferred`，逐項查舊週未完成的結算。即使整輪回傳非零碼，`issuance_steps_completed: true` 仍代表本週發行與預檢指令已跑完。另核對當週發行檔、索引、提交紀錄及完整 checker，確認是否真的發行。若其他步驟失敗，核對停止位置及未執行的步驟。任何失敗都先核對已寫入的原件，不清鎖、不覆寫，不把程序成功當成選股已發行。
 
 ## 退回
 

@@ -73,12 +73,13 @@ export function deriveResearchMainlineRawManifest(podcastDir) {
     }
     if (settlement.status !== 'CLOSED_POSITIONS') continue
     const evidence = settlement.price_evidence_ref
-    if (!/^ep\d+\/reveal-daily\.json$/u.test(evidence?.path ?? '') || !SHA.test(evidence?.sha256 ?? '')) fail(`${ref.path} 缺 price_evidence_ref`)
+    if (!/^ep\d+\/(?:research-mainline\/)?reveal-daily\.json$/u.test(evidence?.path ?? '') || !SHA.test(evidence?.sha256 ?? '')) fail(`${ref.path} 缺 price_evidence_ref`)
     const daily = load(evidence.path, evidence.sha256)
     const ep = path.posix.dirname(evidence.path)
-    const lock = load(`${ep}/definition-lock.json`)
-    const scan = load(`${ep}/reveal-scan-contract.json`)
-    const snapshot = lock.scoring_population?.source_published_snapshot
+    const mainline = ep.endsWith('/research-mainline')
+    const lock = load(`${ep}/definition-lock.json`, mainline ? daily.lock_sha256 : null)
+    const scan = load(`${ep}/reveal-scan-contract.json`, mainline ? daily.scan_sha256 : null)
+    const snapshot = mainline ? lock.mainline_issuance_ref : lock.scoring_population?.source_published_snapshot
     if (!snapshot?.path || !SHA.test(snapshot.sha256 ?? '')) fail(`${ep}/definition-lock.json 缺 source_published_snapshot`)
     load(snapshot.path, snapshot.sha256)
     if (!daily.official_source_sha256 || typeof daily.official_source_sha256 !== 'object') fail(`${evidence.path} 缺 official_source_sha256`)
