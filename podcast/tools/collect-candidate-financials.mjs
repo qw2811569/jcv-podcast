@@ -605,10 +605,15 @@ export async function fetchJson(fetchImpl, url, {
           controller.abort(); reject(new CollectorError(`${url} response body timeout (${budget}ms)`))
         }, budget) }),
       ])
-    } catch (error) { lastError = error } finally { clearTimeout(timer) }
+    } catch (error) {
+      // 呼叫端提前切斷不能當成端點耗盡，避免 PARTIAL 輪放行。
+      if (controller.signal.aborted && budget < timeoutMs) throw new CollectorError('CANDIDATE_FINANCIALS_DEADLINE')
+      lastError = error
+    } finally { clearTimeout(timer) }
   }
   // 同一官方 URL 的備援，不改日期、不換資料商、不寫入 cache 或 raw。
-  if (relay && supportsOfficialRelay(url) && deadlineMs - now() > 105_000) {
+  if (relay && supportsOfficialRelay(url)) {
+    if (deadlineMs - now() <= 105_000) throw new CollectorError('CANDIDATE_FINANCIALS_DEADLINE')
     try {
       const result = await relay(url)
       return { json: result.json, bytes: result.provenance.bytes, transport: result.provenance }
@@ -727,7 +732,7 @@ export async function fetchMopsIncome(fetchImpl, {
         ? cause.retriable
         : controller.signal.aborted || ['TypeError', 'AbortError', 'TimeoutError'].includes(cause?.name)
       const error = new CollectorError(`${source.url} co_id=${stockId} attempt=${attempt}/${attempts} stage=${stage} ${cause.message}`)
-      Object.assign(error, { cause, status, location, retriable, attempt, budgetTimeout })
+      Object.assign(error, { cause, status, location, retriable, attempt })
       onAttempt?.({ stock_id: String(stockId), attempt, attempts, stage, status, location, retriable, error: cause.message })
       if (!retriable || attempt === attempts || pace.stopped) throw error
     } finally {
@@ -868,9 +873,14 @@ function cacheableStatement(parsed, quarter) {
   const single = parsed.columns.find(col => col.basis === 'single_quarter' && col.roc_year === year)
   if (single && !(single.season !== null ? Number(single.season) === season
     : single.period_start_month === endMonth - 2 && single.period_start_day === 1 && matchesEnd(single))) return false
-  const index = parsed.columns.findIndex(col =>
+  let index = parsed.columns.findIndex(col =>
     (col.basis === 'cumulative_ytd' && col.roc_year === year && matchesEnd(col))
     || (season === 4 && col.label === `${year}年度`))
+  // 第一季若只有明示的本年第一季欄，僅用它驗原件，不新增累計值。
+  if (index < 0 && season === 1 && single?.season === '1'
+    && !parsed.columns.some(col => col.basis === 'cumulative_ytd' && col.roc_year === year)) {
+    index = parsed.columns.indexOf(single)
+  }
   if (index < 0) return false
   const current = mopsSlice(parsed, index)
   return ['revenue', 'gross_profit', 'operating_income'].every(key =>
@@ -1196,8 +1206,8 @@ export async function collectCandidateFinancials({
       }
       } catch (error) {
         if (error.retriable !== true) throw error
-        // 只有預算用完、尚無傳輸耗盡時，不把未發出的 POST 說成站方故障。
-        if (resumeOnDeadline && pace.stopped === 'MOPS_DEADLINE' && (!error.attempt || error.budgetTimeout) && !transportSummary.count) {
+        // 非末輪的截止中斷不計入耗盡。休市也要先讓下一輪接續，末檔同樣適用。
+        if (resumeOnDeadline && pace.stopped === 'MOPS_DEADLINE') {
           throw new CollectorError(`MOPS_DEADLINE_PENDING stock_ids=${[...missing].join(',')}`)
         }
         const gap = {
@@ -1267,11 +1277,6 @@ export async function collectCandidateFinancials({
     }
   }
 
-  // 單檔失敗未達熔斷，但後面尚有未嘗試的檔，不封存成之後無法補抓的同集 manifest。
-  if (resumeOnDeadline && pace.stopped === 'MOPS_DEADLINE' && !systemicMopsUnavailable
-    && candidates.some(c => c.gaps.some(gap => gap.reason === 'MOPS_TRANSPORT_EXHAUSTED' && gap.attempts === 0))) {
-    throw new CollectorError(`MOPS_DEADLINE_PENDING stock_ids=${[...missing].join(',')}`)
-  }
   // 演練明示連續 307 要停，即使只差一檔、未達系統性門檻也不能往下交。
   if (pace.stopped === 'MOPS_REPEATED_307') {
     throw new CollectorError(`MOPS_REPEATED_307 stock_ids=${[...missing].join(',')}`)

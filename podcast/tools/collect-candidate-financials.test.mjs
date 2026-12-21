@@ -1190,3 +1190,54 @@ test('JP-75 JSON 已實際傳輸才可報耗盡，未起跑的截止不算', asy
   await assert.rejects(fetchJson(fetch, SOURCES.monthly_revenue_twse.url, options), /JSON transport exhausted: timeout/)
   await assert.rejects(fetchJson(fetch, SOURCES.monthly_revenue_twse.url, options), /CANDIDATE_FINANCIALS_DEADLINE/)
 })
+
+for (const [scenario, deadlineMs, expected] of [
+  ['一檔傳輸耗盡後截止', 45000, [200, 307, 307, 307]],
+  ['退避時間不足', 9000, [200, 307]],
+  ['最後一檔退避時間不足', 9000, [200, 307]],
+]) {
+  test(`JP-75 休市非末輪${scenario}仍須接續`, async t => {
+    const root = tempRoot(t)
+    const stockIds = scenario.startsWith('最後') ? fakeIds.slice(0, 2) : fakeIds
+    const options = { stockIds, allowSystemicGap: true, resumeOnDeadline: true }
+    const batch = simulatedBatch(root, (_, id) => id === fakeIds[0] ? undefined : 307, { ...options, deadlineMs })
+    await assert.rejects(batch.run(), /MOPS_DEADLINE_PENDING/)
+    assert.deepEqual(batch.calls.map(row => row[2]), expected)
+    assert.equal(fs.existsSync(path.join(root, manifestRelativePath(BASE.episodeArg))), false)
+    const next = simulatedBatch(root, null, options)
+    const { manifest } = await next.run()
+    assert.deepEqual(next.calls.map(row => row[1]), stockIds.slice(1))
+    assert.ok(manifest.candidates.every(c => c.complete))
+  })
+}
+
+test('JP-75 休市非末輪確實耗盡三檔仍依原門檻交缺口', async t => {
+  const batch = simulatedBatch(tempRoot(t), () => 307, { allowSystemicGap: true, resumeOnDeadline: true })
+  const { manifest } = await batch.run()
+  assert.equal(batch.calls.length, 9)
+  assert.equal(manifest.mops_transport_summary.count, 3)
+  assert.equal(manifest.candidates.filter(c => c.gaps.some(g => g.reason === 'MOPS_SYSTEMIC_UNAVAILABLE')).length, 2)
+})
+
+test('JP-75 JSON 被總預算截斷或無法起跑備援，不得冒充端點耗盡', async () => {
+  const url = SOURCES.monthly_revenue_tpex.url
+  const short = { deadlineMs: 10, now: () => 0, attempts: 1 }
+  await assert.rejects(fetchJson(async () => new Promise(() => {}), url, short), /CANDIDATE_FINANCIALS_DEADLINE/)
+  await assert.rejects(fetchJson(async () => { throw new TypeError('test') }, url,
+    { ...short, relay: () => assert.fail('沒時間不應啟動備援') }), /CANDIDATE_FINANCIALS_DEADLINE/)
+})
+
+test('JP-75 第一季僅單季欄可重用，仍不補累計欄', async t => {
+  const root = tempRoot(t)
+  const options = { stockIds: fakeIds.slice(0, 1), season: 1 }
+  const html = mopsHtml({ company: '虛構首季廠', headers: ['115年第1季', '114年第1季'],
+    rows: ['營業收入合計', '營業毛利（毛損）淨額', '營業利益（損失）'].map((label, i) => ({
+      label, values: [[200, 100, 40][i], 0, 10, 0],
+    })) }).replace('民國115年第2季', '民國115年第1季')
+  await simulatedBatch(root, () => html, options).run()
+  const next = simulatedBatch(root, null, { ...options, episodeArg: 'ep53' })
+  const { manifest } = await next.run()
+  assert.equal(next.calls.length, 0)
+  assert.equal(manifest.candidates[0].quarterly_income_mops.cumulative_ytd, null)
+  assert.equal(manifest.candidates[0].complete, false)
+})
