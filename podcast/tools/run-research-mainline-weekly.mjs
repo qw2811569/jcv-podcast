@@ -5,6 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX,
+  fourWeekReviewDebt,
   normalizeResearchMainlineEpisode,
   researchMainlineWeekFriday,
   validateResearchMainlineIndex,
@@ -53,6 +54,7 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
   run = execute } = {}) {
   let step = 'scan'
   let source
+  const deferred = []
   try {
     const root = fs.realpathSync(podcastDir)
     const invoke = (script, ...args) => {
@@ -60,6 +62,7 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
       run(root, script, ...args)
     }
     const index = validateResearchMainlineIndex(readJson(root, CANONICAL_RESEARCH_MAINLINE_INDEX))
+    const { unsettledEpisodes } = fourWeekReviewDebt(index)
     for (const entry of index.entries) {
       if (entry.issuance_ref === null || entry.settlement_ref !== null) continue
       step = 'scan'
@@ -73,43 +76,60 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
       if (independent !== hasIndependentMainline({ slot_type: 'fri', air_date: entry.selection_date })) {
         throw Error('SOURCE_REGISTRY_MISMATCH')
       }
-      if (independent) {
-        if (!fs.existsSync(path.join(root, reveal, 'research-mainline'))) {
-          step = 'mainline-evidence'
-          run(root, 'settle-research-mainline.mjs', reveal, '--prepare', '--write')
-        }
-        step = 'mainline-definition-lock.json'
-        const binding = verifyMainlineLock(root, reveal, index)
-        if (binding.entry.episode !== source) throw Error('LOCK_MISMATCH')
-        if (binding.lock.scoring_population.codes.length) {
-          for (const file of ['reveal-scan-contract.json', 'reveal-daily.json']) {
-            step = 'mainline-' + file
-            readJson(root, reveal + '/research-mainline/' + file)
+      try {
+        if (independent) {
+          if (!fs.existsSync(path.join(root, reveal, 'research-mainline'))) {
+            step = 'mainline-evidence'
+            run(root, 'settle-research-mainline.mjs', reveal, '--prepare', '--write')
           }
+          step = 'mainline-definition-lock.json'
+          if (!fs.existsSync(path.join(root, reveal, 'research-mainline/definition-lock.json'))) {
+            throw Object.assign(Error('MISSING_MAINLINE_LOCK'), { code: 'ENOENT' })
+          }
+          const binding = verifyMainlineLock(root, reveal, index)
+          if (binding.entry.episode !== source) throw Error('LOCK_MISMATCH')
+          if (binding.lock.scoring_population.codes.length) {
+            for (const file of ['reveal-scan-contract.json', 'reveal-daily.json']) {
+              step = 'mainline-' + file
+              readJson(root, reveal + '/research-mainline/' + file)
+            }
+          }
+        } else {
+          step = 'definition-lock'
+          verifyLock(root, reveal, source)
         }
-      } else {
-        step = 'definition-lock'
-        verifyLock(root, reveal, source)
+        invoke('settle-research-mainline.mjs', reveal, '--write')
+      } catch (error) {
+        // Defer only missing evidence or a failed settlement in an overdue
+        // block. Never skip a broken index, frozen issuance or mismatched lock.
+        if (!unsettledEpisodes.has(source) || (error.code !== 'ENOENT'
+          && step !== 'mainline-evidence' && step !== 'settle-research-mainline.mjs')) throw error
+        deferred.push(failure(step, source, error))
+        continue
       }
-      invoke('settle-research-mainline.mjs', reveal, '--write')
       invoke('check-research-mainline-strategy.mjs', independent ? '--weekly-reveal' : '--reveal', reveal)
     }
     source = undefined
     invoke('prepare-research-mainline-calendar.mjs', '--write')
     invoke('run-research-mainline-job.mjs', '--scheduled')
     invoke('run-research-mainline-preflight.mjs')
+    if (deferred.length) return { ...deferred[0], deferred, issuance_steps_completed: true }
     return { status: 'COMMAND_COMPLETED' }
   } catch (error) {
-    if (step.startsWith('mainline-')) {
-      return { status: 'BLOCKED', step, source, exit_code: error.exitCode,
-        reason: step === 'mainline-evidence'
-          ? 'MAINLINE_EVIDENCE_PREPARATION_FAILED: research-mainline/definition-lock.json, reveal-scan-contract.json, reveal-daily.json'
-          : 'INVALID_OR_MISSING_' + step.slice('mainline-'.length) }
-    }
-    const reason = step === 'definition-lock' && error.code === 'ENOENT' ? 'MISSING_DEFINITION_LOCK' : undefined
-    return { status: ['scan', 'reveal', 'definition-lock'].includes(step) ? 'BLOCKED' : 'COMMAND_FAILED',
-      step, source, reason, exit_code: error.exitCode }
+    return { ...failure(step, source, error), ...(deferred.length ? { deferred } : {}) }
   }
+}
+
+function failure(step, source, error) {
+  if (step.startsWith('mainline-')) {
+    return { status: 'BLOCKED', step, source, exit_code: error.exitCode,
+      reason: step === 'mainline-evidence'
+        ? 'MAINLINE_EVIDENCE_PREPARATION_FAILED: research-mainline/definition-lock.json, reveal-scan-contract.json, reveal-daily.json'
+        : 'INVALID_OR_MISSING_' + step.slice('mainline-'.length) }
+  }
+  const reason = step === 'definition-lock' && error.code === 'ENOENT' ? 'MISSING_DEFINITION_LOCK' : undefined
+  return { status: ['scan', 'reveal', 'definition-lock'].includes(step) ? 'BLOCKED' : 'COMMAND_FAILED',
+    step, source, reason, exit_code: error.exitCode }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

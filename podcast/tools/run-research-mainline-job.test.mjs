@@ -11,6 +11,7 @@ import { checkResearchMainlineStrategyState } from './check-research-mainline-st
 import { workspaceFixture, importWithWorkspace } from './testlib/workspace-fixture.mjs'
 const importWorkspace = workspaceFixture(after)
 const { main } = await importWithWorkspace(new URL('./run-research-mainline-job.mjs', import.meta.url), importWorkspace.workspace)
+import { recordMissedIssuance } from './record-research-mainline-missed.mjs'
 import { prepareResearchMainlineCalendar } from './prepare-research-mainline-calendar.mjs'
 
 // Fixtures copy real bytes (real files, not symlinks: Node would realpath back
@@ -64,26 +65,32 @@ function countingRunner(impl = () => ({ code: 0 })) {
   return { calls, runner }
 }
 
-// seq 5 on 2026-10-02(Fri): real v1/v2/v3 lineage and seq 1–4 entries,
-// with an explicit no-review fixture. The canonical index may later acquire
-// the genuine four-week receipt; these tests must still exercise its absence.
+// Build complete synthetic MISSED artifacts so the full checker can run
+// even with the review outstanding. Use the v3 calendar for week five.
 function week5(t, { calendar = 'real' } = {}) {
   const f = tree(t)
   for (const name of ['research-mainline-shadow-policy-v1.json', 'research-mainline-shadow-policy-v2.json',
     'research-mainline-shadow-policy-v3.json',
     'research-mainline-shadow-v2-amendment-authority-2026-09-25.json',
-    'research-mainline-shadow-v3-amendment-authority-2026-09-26.json',
-    'research-mainline-shadow-index.json']) {
+    'research-mainline-shadow-v3-amendment-authority-2026-09-26.json']) {
     f.copy(`${EVAL}/${name}`)
   }
-  const index = JSON.parse(f.read(INDEX))
-  // 截到 seq 5 做決定前（2026-10-02 選股日之前）的狀態：正式 index 之後會結算出 seq 5 以後的 entry，
-  // 測試要的是「這一週還沒有自己的結果」，不能隨正式資料長大而變紅（Codex R8 G 類）。
-  index.entries = index.entries.filter(entry => entry.cohort_kind !== 'WEEKLY' || entry.sequence <= 4)
-  assert.deepEqual(index.entries.filter(entry => entry.cohort_kind === 'WEEKLY').map(entry => entry.sequence), [1, 2, 3, 4])
-  index.reviews = []
-  f.write(INDEX, index)
-  f.write('episode-registry.json', { active_episode: 'ep60', episodes: { ep60: { slot_type: 'fri', air_date: '2026-10-02' } } })
+  const policy = n => {
+    const path = `${EVAL}/research-mainline-shadow-policy-v${n}.json`
+    return { path, version: JSON.parse(f.read(path)).policy_version, sha256: sha(f.read(path)) }
+  }
+  f.write(INDEX, { contract_version: 'research-mainline-shadow-index-v1', strategy_id: 'research-mainline-shadow-v1',
+    active_policy_ref: policy(1), entries: [], reviews: [] })
+  const episodes = { ep60: { slot_type: 'fri', air_date: '2026-10-02' } }
+  for (let i = 0; i < 4; i++) {
+    const episode = 'ep' + (901 + i)
+    const air_date = new Date(Date.UTC(2026, 8, 4 + 7 * i)).toISOString().slice(0, 10)
+    episodes[episode] = { slot_type: 'fri', air_date }
+    f.write('episode-registry.json', { active_episode: 'ep60', episodes })
+    fs.mkdirSync(path.join(f.root, episode))
+    recordMissedIssuance({ podcastDir: f.root, episode, now: new Date(air_date + 'T17:00Z'), reason: 'fixture', write: true })
+  }
+  f.write(INDEX, { ...JSON.parse(f.read(INDEX)), active_policy_ref: policy(3) })
   const calendarRel = 'ep60/research-mainline-trading-calendar-2026-10-02.json'
   if (calendar === 'real') f.copy(HOLIDAYS_2026, calendarRel)
   if (calendar === 'no-national-day') {
@@ -97,20 +104,20 @@ function week5(t, { calendar = 'real' } = {}) {
 
 const FRI_1002_1700 = () => new Date('2026-10-02T17:00:00+08:00')
 
-test('10/02 選股遇 10/09(Fri) 休市：v3 用 10/08 收盤，不能因休市取消選股；未交四週 review 仍擋', async t => {
+const unsigned = [{ code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '1–4', reason: 'UNSIGNED' }]
+
+test('10/02 選股遇 10/09(Fri) 休市：v3 用 10/08 收盤，未簽回顧只提醒', t => {
   const f = week5(t)
   const before = snapshot(f.root)
-  const { calls, runner } = countingRunner()
-  const result = await runResearchMainlineJob({ podcastDir: f.root, episode: 'ep60', now: FRI_1002_1700,
-    modelRunner: runner, workspaceRoot: f.root })
-  assert.equal(result.status, 'FOUR_WEEK_REVIEW_REQUIRED')
+  const result = inspectResearchMainlineJob({ podcastDir: f.root, now: FRI_1002_1700() })
+  assert.equal(result.status, 'READY', result.next_action)
   assert.deepEqual(result.window, { entry_date: '2026-10-05', exit_date: '2026-10-08', skipped_closed_dates: ['2026-10-09'] })
-  assert.deepEqual(result.blockers.map(item => item.code), ['FOUR_WEEK_REVIEW_REQUIRED'])
-  assert.deepEqual(calls, [])
+  assert.deepEqual(result.blockers, [])
+  assert.deepEqual(result.warnings, unsigned)
+  const monday = inspectResearchMainlineJob({ podcastDir: f.root, now: new Date('2026-09-28T09:00:00+08:00') })
+  assert.equal(monday.status, 'NOT_DUE')
+  assert.deepEqual(monday.warnings, unsigned)
   assert.deepEqual(snapshot(f.root), before)
-  // 週一唯讀檢查就看得到，不必等週五 16:30。
-  const monday = inspectResearchMainlineJob({ podcastDir: f.root, episode: 'ep60', now: new Date('2026-09-28T09:00:00+08:00') })
-  assert.equal(monday.status, 'FOUR_WEEK_REVIEW_REQUIRED')
 })
 
 test('缺當週日曆 bytes：不推定交易日、不叫模型', async t => {
@@ -171,13 +178,18 @@ test('官方日曆 producer 週四盤後可為 exact 週五預抓原始 bytes；
   assert.equal(changed.exists(calendarRel), false)
 })
 
-test('日曆可算但前四週 review 缺件：唯一 blocker 是 review，零呼叫', async t => {
+test('JP-69 欠回顧不放寬跳週、截止時間及帳本原件檢查', async t => {
   const f = week5(t, { calendar: 'no-national-day' })
   const { calls, runner } = countingRunner()
-  const result = await runResearchMainlineJob({ podcastDir: f.root, episode: 'ep60', now: FRI_1002_1700,
+  const run = now => runResearchMainlineJob({ podcastDir: f.root, episode: 'ep60', now,
     modelRunner: runner, workspaceRoot: f.root })
-  assert.deepEqual(result.blockers.map(item => item.code), ['FOUR_WEEK_REVIEW_REQUIRED'])
-  assert.equal(result.status, 'FOUR_WEEK_REVIEW_REQUIRED')
+  assert.equal((await run(new Date('2026-10-03T00:00:00+08:00'))).status, 'DEADLINE_PASSED')
+  const index = JSON.parse(f.read(INDEX))
+  f.write(INDEX, { ...index, entries: index.entries.slice(0, 3) })
+  assert.equal((await run(FRI_1002_1700)).status, 'SEQUENCE_BLOCKED')
+  f.write(INDEX, index)
+  f.write(index.entries[0].settlement_ref.path, 'drift')
+  assert.equal((await run(FRI_1002_1700)).status, 'POLICY_BLOCKED')
   assert.deepEqual(calls, [])
 })
 
@@ -310,11 +322,12 @@ test('排程入口從 registry 核對當日 exact 週五集，交同一 writer�
   assert.deepEqual(blockedModels.calls, [])
 
   const nextWeek = week5(t)
-  const unresolved = await main(['--scheduled'], { podcastDir: nextWeek.root, workspaceRoot: nextWeek.root,
-    now: FRI_1002_1700(), modelRunner: blockedModels.runner })
-  assert.equal(unresolved.result.status, 'FOUR_WEEK_REVIEW_REQUIRED')
-  assert.deepEqual(unresolved.result.blockers.map(item => item.code), ['FOUR_WEEK_REVIEW_REQUIRED'])
-  assert.deepEqual(blockedModels.calls, [])
+  const probe = countingRunner(() => ({ code: 1 }))
+  const attempted = await main(['--scheduled'], { podcastDir: nextWeek.root, workspaceRoot: nextWeek.root,
+    now: FRI_1002_1700(), modelRunner: probe.runner })
+  assert.equal(attempted.result.status, 'MODEL_STAGE_FAILED')
+  assert.deepEqual(attempted.result.warnings, unsigned)
+  assert.ok(probe.calls.length > 0)
 })
 
 test('中途失敗後重跑：已完成的 memo／互審沿用，只補失敗的 stage', async t => {
@@ -982,4 +995,19 @@ test('23:00 後只組裝不叫模型：缺 memo 就停在 SPAWN_WINDOW_CLOSED', 
     now: () => new Date('2026-09-04T23:10:00+08:00'), modelRunner: models.runner, workspaceRoot: f.root })
   assert.equal(result.status, 'SPAWN_WINDOW_CLOSED')
   assert.deepEqual(models.calls, [])
+})
+
+test('JP-69 模型指令明列欠帳，覆蓋先回顧才發行的舊說明', async t => {
+  const f = week5(t)
+  const briefs = []
+  await main(['--scheduled'], { podcastDir: f.root, workspaceRoot: f.root, now: FRI_1002_1700(),
+    modelRunner: async ({ briefPath }) => {
+      briefs.push(fs.readFileSync(briefPath, 'utf8'))
+      return { code: 1 }
+    } })
+  assert.equal(briefs.length, 2)
+  for (const brief of briefs) {
+    assert.match(brief, /四週回顧欠帳只提醒，不得因此拒簽/u)
+    assert.match(brief, /1–4.*UNSIGNED/u)
+  }
 })

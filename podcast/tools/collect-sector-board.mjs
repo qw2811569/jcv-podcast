@@ -102,11 +102,16 @@ const fetchQuoteOfficial = (url, cacheKey, iso) =>
   fetchOfficial(url, cacheKey, { forceRefresh: iso >= mutableQuoteFloor && iso <= todayTaipeiIso })
 
 const quoteRaw = new Map()
+let pendingQuotes = 0
 async function quotesTwse(iso) {
   const { json, raw_sha256: rawSha256 } = await fetchQuoteOfficial(
     `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${ymd(iso)}&type=ALL&response=json`, `mi_${ymd(iso)}`, iso)
   quoteRaw.set(`twse:${iso}`, rawSha256)
-  if (json.stat !== 'OK') return null
+  if (json.stat !== 'OK') {
+    if (iso === process.env.JCV_POSTCLOSE_DATE && json.stat === '很抱歉，沒有符合條件的資料!'
+      && (json.date == null || [ymd(iso), iso].includes(json.date))) pendingQuotes++
+    return null
+  }
   const t = (json.tables ?? []).find((x) => Array.isArray(x.fields) && x.fields.includes('證券代號') && x.fields.includes('成交金額'))
   if (!t) { errors.push(`${iso} TWSE 找不到每日收盤行情表`); return null }
   const iC = colIndex(t.fields, '證券代號'), iN = colIndex(t.fields, '證券名稱')
@@ -131,7 +136,12 @@ async function quotesTpex(iso) {
     : await fetchOfficialQuote()
   quoteRaw.set(`tpex:${iso}`, rawSha256)
   const t = json.tables?.[0]
-  if (!t?.data?.length) return null
+  if (!t?.data?.length) {
+    if (iso === process.env.JCV_POSTCLOSE_DATE && Array.isArray(json.tables)
+      && json.tables.every(table => Array.isArray(table?.data) && !table.data.length)
+      && (json.date == null || [ymd(iso), iso, rocSlash(iso)].includes(json.date))) pendingQuotes++
+    return null
+  }
   const iC = colIndex(t.fields, '代號', '股票代號'), iN = colIndex(t.fields, '名稱', '股票名稱')
   const iClose = colIndex(t.fields, '收盤', '收盤價'), iVal = colIndex(t.fields, '成交金額(元)', '成交金額')
   const out = new Map()
@@ -147,6 +157,7 @@ const endQ = { twse: await quotesTwse(endDate), tpex: await quotesTpex(endDate) 
 for (const [mk, q] of Object.entries(endQ)) if (!q) errors.push(`${endDate} ${mk} 沒有行情資料`)
 for (const [mk, q] of Object.entries(startQ)) if (!q) errors.push(`${baseline} ${mk} 沒有行情資料`)
 if (errors.length) {
+  if (errors.length === pendingQuotes) console.error(`SECTOR_BOARD_FAILURE QUOTES_NOT_PUBLISHED ${endDate}`)
   console.error('❌ 收集未完成：'); for (const e of errors) console.error(`   ${e}`)
   console.error('\nINCOMPLETE：不產出。單市場或缺基期的榜不得宣稱全市場。')
   process.exit(1)

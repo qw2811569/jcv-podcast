@@ -204,3 +204,18 @@ test('CLI 經 symlink 路徑呼叫照樣執行（macOS 的 /var、/tmp 都是 sy
   const r = spawnSync(process.execPath, [path.join(link, 'tools', 'send-ops-alert.mjs'), 'T', 'B'], { encoding: 'utf8', env: { HOME: os.homedir(), PATH: '/usr/bin:/bin' } })
   assert.deepEqual([r.status, JSON.parse(r.stdout.trim()).action, r.stderr.trim()], [0, 'config_invalid', 'OPS_ALERT_CONFIG_INVALID json'])
 })
+
+test('JP-67 同日同集同原因送成才去重，跨小時不重送，其他事件各自送', async t => {
+  const podcastDir = fixture(t)
+  const tg = recorder()
+  const args = { podcastDir, env: {}, title: '週五放料 STOPPED', once: true, transport: tg.transport }
+  const send = (body, minutes, options) => sendOpsAlert({ ...args, body, now: at(minutes), ...options })
+  const incident = '2026-12-04 ep978 鎖忙'
+  assert.equal((await send(incident, 0, { transport: recorder('failed').transport })).action, 'send_failed')
+  assert.equal((await send(incident, 1)).action, 'notified')
+  assert.equal((await send(incident, 90)).action, 'deduped')
+  for (const other of ['2026-12-04 ep978 名單重驗跟發行時不一致', '2026-12-04 ep980 鎖忙', '2026-12-11 ep978 鎖忙']) {
+    assert.equal((await send(other, 91)).action, 'notified')
+  }
+  assert.equal(tg.calls.length, 4)
+})

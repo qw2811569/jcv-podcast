@@ -56,6 +56,9 @@ RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 LOG="$LOG_DIR/$STAMP.log"
 COMMAND_LOG_START=1
+INDEPENDENT_RAW=0
+RECORDING_FALLBACK=0
+MISSING_BODY=""
 RUN_RECEIPT="$RUNS_DIR/$RUN_ID.json"
 LATEST_RECEIPT="$LOG_DIR/latest.json"
 NODE_BIN="${1:-/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node}"
@@ -227,6 +230,11 @@ prepare_cowork() {
     return "$receipt_rc"
   fi
   if [ "$prepare_rc" -ne 0 ] || [ "$check_rc" -ne 0 ]; then
+    if [ "$prepare_rc" -ne 0 ]; then
+      missing_alert cowork-prepare "EXIT_$prepare_rc"
+    else
+      missing_alert cowork-check "EXIT_$check_rc"
+    fi
     if [ "${POST_CLOSE_PARTIAL_RESEARCH:-0}" = "1" ]; then
       emit_alert "研究交接未完成：${ACTIVE_EPISODE} prepare=${prepare_rc} check=${check_rc}；本輪是 PARTIAL_RESEARCH_ONLY（只交研究），錄音／發布未就緒，請看 cowork-handoff-latest.json"
     else
@@ -238,14 +246,100 @@ prepare_cowork() {
   return 0
 }
 
-official_data_pending() {
-  local failure
-  failure="$(tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep '^MARKET_PACK_FAILURE ')"
-  if [ -n "$failure" ]; then
-    [ "$1" != "sector-board-collect" ] && [ "$2" -eq 1 ] && [ "$failure" = "MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED $TODAY" ]
-    return
+# JP-72 同輪含第一次共三次。只接受本次 collector 單一、具名的失敗訊號。
+# 當日明確空表 → 等公布；TIMEOUT／HTTP_5XX → 等網路；其餘（含混合錯、
+# 無日期 UNPAIRED、歷史缺口、checker、schema、凍結來源）→ 原碼停止。
+collect_postclose() {
+  local phase="$1" rc attempt delay remaining marker
+  local -x JCV_POSTCLOSE_DATE="$TODAY"
+  shift
+  for attempt in 1 2 3; do
+    COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
+    if [ "$attempt" -eq 1 ]; then
+      JCV_POSTCLOSE_ATTEMPT=1 "$NODE_BIN" "$@" >> "$LOG" 2>&1
+      rc=$?
+    else
+      # 重試可能再開 collector 子程序，超時整組停止，不能只殺最外層而留下 writer。
+      remaining=$((RETRY_UNTIL - SECONDS))
+      if [ "$remaining" -le 0 ]; then return "$rc"; fi
+      JCV_POSTCLOSE_ATTEMPT="$attempt" /usr/bin/python3 - "$remaining" "$NODE_BIN" "$@" >> "$LOG" 2>&1 <<'RETRY_PY'
+import os, signal, subprocess, sys
+child = subprocess.Popen(sys.argv[2:], start_new_session=True, pass_fds=(9,))
+try:
+    rc = child.wait(timeout=int(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    os.killpg(child.pid, signal.SIGKILL)
+    child.wait()
+    print("POSTCLOSE_FAILURE TIMEOUT")
+    rc = 1
+sys.exit(rc if rc >= 0 else 128 - rc)
+RETRY_PY
+      rc=$?
+    fi
+    if [ "$rc" -eq 0 ]; then return 0; fi
+    COLLECT_KIND="COLLECT_FAILED_EXIT_$rc"
+    if [ "$rc" -ne 1 ]; then return "$rc"; fi
+    marker="$(tail -n +"$COMMAND_LOG_START" "$LOG" | grep -E '^(MARKET_PACK_FAILURE|SECTOR_BOARD_FAILURE|POSTCLOSE_FAILURE) ' | sort -u)"
+    case "$marker" in
+      "MARKET_PACK_FAILURE T86_NOT_PUBLISHED $TODAY")
+        COLLECT_KIND=T86_NOT_PUBLISHED; return "$rc" ;;
+      "MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED $TODAY")
+        [ "$phase" != sector-board-collect ] || return "$rc"
+        COLLECT_KIND=TPEX_NOT_PUBLISHED ;;
+      "MARKET_PACK_FAILURE TWSE_NOT_PUBLISHED $TODAY") COLLECT_KIND=TWSE_NOT_PUBLISHED ;;
+      "SECTOR_BOARD_FAILURE QUOTES_NOT_PUBLISHED $TODAY") COLLECT_KIND=QUOTES_NOT_PUBLISHED ;;
+      "POSTCLOSE_FAILURE TIMEOUT"|"POSTCLOSE_FAILURE HTTP_5XX") COLLECT_KIND="${marker#* }" ;;
+      "POSTCLOSE_FAILURE DATA_CONFLICT"|"POSTCLOSE_FAILURE SCHEMA"|"POSTCLOSE_FAILURE CHECK_FAILED")
+        COLLECT_KIND="${marker#* }"; return "$rc" ;;
+      *) return "$rc" ;;
+    esac
+    if [ "$attempt" -eq 3 ]; then return "$rc"; fi
+    if [ "$attempt" -eq 1 ]; then delay=60; else delay=120; fi
+    if [ $((SECONDS + delay)) -ge "$RETRY_UNTIL" ]; then
+      echo "RETRY_BUDGET phase=$phase kind=$COLLECT_KIND attempt=$attempt" >> "$LOG"
+      return "$rc"
+    fi
+    echo "POSTCLOSE_RETRY phase=$phase kind=$COLLECT_KIND attempt=$attempt wait=$delay" >> "$LOG"
+    if [ -n "${PODCAST_TEST_NOW:-}" ]; then
+      RETRY_UNTIL=$((RETRY_UNTIL - delay))
+    else
+      sleep "$delay" || return "$rc"
+    fi
+  done
+}
+
+# 同日同集同一步同錯只送一次。送失敗不消耗下輪機會，不改 producer 的 exit。
+missing_alert() {
+  local phase="$1" kind="$2" file result
+  case "$phase" in
+    editorial-intake-postclose-*) file=editorial-intake.postclose-delta.json ;;
+    editorial-intake-preclose-*) file=editorial-intake.preclose.json ;;
+    editorial-intake-provenance-conflict) file=editorial-intake.late-start.json ;;
+    editorial-intake-late-start-*) file=editorial-intake.late-start.json ;;
+    market-pack-*) file="$(wed_market_pack_file)"
+      if [ "$RECORDING_FALLBACK" = 1 ]; then file=recording-market-pack.json; fi ;;
+    sector-board-*) file=sector-board.json ;;
+    weekly-scorecard-*) file="weekly-scorecard-*-data.json" ;;
+    friday-route-declare) file=friday-release-route.json ;;
+    cowork-brief-recheck) return ;; # JP-67 只通知當集名單漂移
+    cowork-*|reveal-*|definition-lock-check|recording-*) file=cowork/brief.research.json ;;
+    *) return ;;
+  esac
+  local body="$TODAY $ACTIVE_EPISODE ${phase}（${kind}）缺少或未通過驗證：$ACTIVE_EPISODE/$file"
+  if [ "$file" != cowork/brief.research.json ] && [ "${ACTIVE_EPISODE#ep}" -ge 53 ] && [ ! -f "$ACTIVE_EPISODE/cowork/brief.research.json" ]; then
+    body="${body}、$ACTIVE_EPISODE/cowork/brief.research.json"
   fi
-  tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep -E 'TPEx.*(尚未|缺資料|無資料|terminated)|TWSE.*(尚未|無資料)|雙市場.*(未齊|資料不足)|response body.*terminated' >/dev/null
+  MISSING_BODY="$body"
+  echo "POSTCLOSE_MISSING $body" >> "$LOG"
+  if [ "${PODCAST_DISABLE_TELEGRAM_ALERT:-0}" = 1 ]; then return; fi
+  result="$("$NODE_BIN" tools/send-ops-alert.mjs --postclose-missing "$body" 2>> "$LOG")"
+  echo "POSTCLOSE_NOTIFICATION $result" >> "$LOG"
+  case "$result" in notified|deduped) acknowledge_alert ;; esac
+}
+
+# 只給啟動本輪的 wrapper 回報，舊 witness 不會抑制新故障的備援警示。
+acknowledge_alert() {
+  if [ "${JCV_POSTCLOSE_ALERT_FD:-}" = 3 ] && [ "$INDEPENDENT_RAW" = 0 ]; then printf 'handled\n' >&3; fi
 }
 
 block_run() {
@@ -253,12 +347,14 @@ block_run() {
   local exit_code="$2"
   local message="$3"
   local status="BLOCKED"
+  local kind="EXIT_$exit_code"
   if [ "$exit_code" -eq 3 ]; then status="REVIEW_REQUIRED"; fi
   # Only known official-data availability failures from this command are pending.
   # Schema/date/frozen-source checker failures remain BLOCKED, with their original exit.
   case "$phase" in
     editorial-intake-postclose-collect|market-pack-collect|sector-board-collect)
-      if official_data_pending "$phase" "$exit_code"; then
+      kind="$COLLECT_KIND"
+      if [[ "$kind" = *_NOT_PUBLISHED ]]; then
         status="PENDING_OFFICIAL_DATA"
         local retry_action
         retry_action="$(/usr/bin/python3 - "${PODCAST_TEST_NOW:-}" <<'RETRY_ACTION_PY'
@@ -274,6 +370,31 @@ RETRY_ACTION_PY
       fi
       ;;
   esac
+  if [ "$INDEPENDENT_RAW" = 1 ]; then
+    echo "INDEPENDENT_RAW_BLOCKED phase=$phase exit=$exit_code" >> "$LOG"
+    missing_alert "$phase" "$kind"
+    exit "$exit_code"
+  fi
+  if [ "${DOW:-}" = 3 ] && [[ "${ACTIVE_EPISODE:-}" =~ ^ep[0-9]+$ ]] && [ "${ACTIVE_EPISODE#ep}" -ge 53 ]; then
+    case "$phase" in
+      editorial-intake-postclose-*|market-pack-*|sector-board-*)
+        # 子程序沿用原 checker、升格和不覆寫規則；不能改寫主錯誤、交接或碰 READY。
+        # 同一個失敗來源不可透過另一條路徑再抓一次。
+        local source=""
+        if [ "$phase" = editorial-intake-postclose-collect ]; then
+          source="$(tail -n +"$COMMAND_LOG_START" "$LOG" | grep '^POSTCLOSE_SOURCE ')"
+        fi
+        case "$source" in
+          "POSTCLOSE_SOURCE MOPS") (INDEPENDENT_RAW=1; wednesday_market_and_sector); message="${message}；行情與族群獨立驗收 exit=$?" ;;
+          "POSTCLOSE_SOURCE SECTOR") (INDEPENDENT_RAW=1; wednesday_market_and_sector market-only); message="${message}；行情獨立驗收 exit=$?" ;;
+        esac
+        (INDEPENDENT_RAW=1; wednesday_scorecard)
+        message="${message}；對帳單獨立驗收 exit=$?"
+        ;;
+    esac
+  fi
+  missing_alert "$phase" "$kind"
+  if [ -n "$MISSING_BODY" ]; then message="${message}；$MISSING_BODY"; fi
   write_witness "$status" "$phase" "$exit_code" "$message" 1 || true
   emit_alert "$message"
   exit "$exit_code"
@@ -326,8 +447,11 @@ run_or_block() {
   local phase="$1"
   local label="$2"
   shift 2
-  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
-  "$NODE_BIN" "$@" >> "$LOG" 2>&1
+  case "$phase" in
+    editorial-intake-postclose-collect|market-pack-collect|sector-board-collect)
+      collect_postclose "$phase" "$@" ;;
+    *) "$NODE_BIN" "$@" >> "$LOG" 2>&1 ;;
+  esac
   local rc=$?
   if [ "$rc" -ne 0 ]; then
     block_run "$phase" "$rc" "${label}（exit ${rc}）"
@@ -343,6 +467,7 @@ block_retry() {
   local exit_code="$2"
   local message="$3"
   echo "$(log_stamp) RETRY_BLOCKED episode=${ACTIVE_EPISODE} mode=${RAW_FIRST_MODE} phase=${phase} exit=${exit_code} witness_preserved=true ${message}" >> "$LOG"
+  missing_alert "$phase" "EXIT_$exit_code"
   emit_alert "$message"
   exit "$exit_code"
 }
@@ -352,8 +477,23 @@ run_or_block_retry() {
   local phase="$1"
   local label="$2"
   shift 2
-  "$NODE_BIN" "$@" >> "$LOG" 2>&1
-  local rc=$?
+  local rc report decision
+  if [ "$phase" = "cowork-brief-recheck" ] && [ "$DOW" -eq 5 ]; then
+    # Only this invocation's current-episode issuance. A previous episode's
+    # source_research_mainline_issuance or an unrelated drift must stay local.
+    report="$("$NODE_BIN" "$@" 2>&1)"
+    rc=$?
+    printf '%s\n' "$report" >> "$LOG"
+    if [ "$rc" -ne 0 ] && printf '%s\n' "$report" | grep -E \
+        -e '^COWORK_BRIEF_BLOCKED (required input 缺|required_inputs 有未授權|(path|bytes|SHA) 漂移) role=current_research_mainline_issuance( |$)' \
+        -e '^COWORK_BRIEF_BLOCKED current research issuance SHA 漂移$' >/dev/null; then
+      decision="$("$NODE_BIN" tools/send-ops-alert.mjs --friday-mainline-drift "$TODAY" "$ACTIVE_EPISODE" 2>> "$LOG")"
+      case "$decision" in notified|deduped|suppressed) acknowledge_alert ;; esac
+    fi
+  else
+    "$NODE_BIN" "$@" >> "$LOG" 2>&1
+    rc=$?
+  fi
   if [ "$rc" -ne 0 ]; then
     block_retry "$phase" "$rc" "${label}（exit ${rc}）；已保留既有 post-close witness bytes"
   fi
@@ -424,25 +564,6 @@ print(f"price_as_of={today} institutional_as_of={institutional}")
 WED_RECORDING_FALLBACK_PY
 }
 
-# canonical 收集撞到的錯，是否「只有」今天的 TWSE T86 個股法人尚未發布。
-# 只看 collector 自己列的 INCOMPLETE 清單：恰好一項、且就是今天的 T86。兩市不成對、
-# 較早日 T86、日期、指數雙源等任何其他錯都不算，照舊 block，不嘗試退回。
-latest_t86_only_failure() {
-  /usr/bin/python3 - "$LOG" "$COMMAND_LOG_START" "$TODAY" <<'LATEST_T86_ONLY_PY'
-import re
-import sys
-
-log_path, start, today = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-with open(log_path, encoding="utf-8", errors="replace") as handle:
-    text = "".join(handle.readlines()[start - 1:])
-match = re.search(r"❌ 收集未完成（(\d+) 項）：\n(.*)", text)
-if not match or match.group(1) != "1":
-    sys.exit(1)
-if not match.group(2).strip().startswith(f"{today} TWSE T86 個股法人尚未發布"):
-    sys.exit(1)
-LATEST_T86_ONLY_PY
-}
-
 recheck_wed_market_pack() {
   local runner="$1"
   local pack_file
@@ -479,11 +600,10 @@ recheck_wed_canonicals() {
   recheck_wed_sector_board "$runner"
 }
 
-# 週三 canonical market pack 收集。先照舊收完整 pack；只有 latest_t86_only_failure 成立
+# 週三 canonical market pack 收集。先照舊收完整 pack；只有本輪單一 T86_NOT_PUBLISHED
 # （今天的 T86 是唯一缺件）才改收 recording pack，並在升格前確認它就是今天的 fallback。
 collect_wed_market_pack() {
-  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
-  "$NODE_BIN" tools/collect-market-pack.mjs --episode "$ACTIVE_EPISODE" --week "$MONDAY" --baseline "$LASTFRI" >> "$LOG" 2>&1
+  collect_postclose market-pack-collect tools/collect-market-pack.mjs --episode "$ACTIVE_EPISODE" --week "$MONDAY" --baseline "$LASTFRI"
   local rc=$?
   if [ "$rc" -eq 0 ]; then
     run_or_block "market-pack-draft-check" "market pack draft checker 未通過" \
@@ -492,9 +612,10 @@ collect_wed_market_pack() {
       tools/promote-draft.mjs "$ACTIVE_EPISODE" market-pack
     return 0
   fi
-  if ! latest_t86_only_failure; then
+  if [ "$COLLECT_KIND" != T86_NOT_PUBLISHED ]; then
     block_run "market-pack-collect" "$rc" "market pack 收集失敗（exit ${rc}）"
   fi
+  RECORDING_FALLBACK=1
   echo "$(log_stamp) MARKET_PACK_T86_FALLBACK ${ACTIVE_EPISODE}：canonical 唯一缺件是 ${TODAY} TWSE T86 個股法人尚未發布；依 2026-12-09 本人裁示改收 recording pack（價格／廣度到 ${TODAY}，法人停在前一完整交易日）" >> "$LOG"
   run_or_block "market-pack-collect" "recording market pack 收集失敗" \
     tools/collect-market-pack.mjs --episode "$ACTIVE_EPISODE" --week "$MONDAY" --baseline "$LASTFRI" --recording
@@ -605,7 +726,7 @@ wednesday_intake_and_raw() {
       "preclose editorial intake checker 未通過" \
       tools/check-editorial-intake.mjs auto --phase preclose
     run_or_block "editorial-intake-postclose-collect" \
-      "postclose editorial intake 建立失敗；官方盤後資料可能尚未齊全，未宣稱 READY" \
+      "postclose editorial intake 建立失敗；未宣稱 READY" \
       tools/collect-editorial-intake.mjs --episode auto --phase postclose --week "$MONDAY" --baseline "$LASTFRI"
     run_or_block "editorial-intake-postclose-check" \
       "postclose editorial intake checker 未通過；未宣稱 READY" \
@@ -613,6 +734,11 @@ wednesday_intake_and_raw() {
     RECORDING_READY_MESSAGE="錄音資料與 postclose editorial intake 已就緒"
   fi
 
+  wednesday_market_and_sector
+  wednesday_scorecard
+}
+
+wednesday_market_and_sector() {
   # SKIP 只跳過 collect／promote——那兩步才會覆寫已交接的 bytes。check 不在 SKIP 範圍內。
   if [ -f "$PODCAST_DIR/$ACTIVE_EPISODE/market-pack.json" ]; then
     echo "$(log_stamp) SKIP collect/promote market-pack：canonical 已存在，不重抓、不覆寫已交接的 bytes；下面仍重驗" >> "$LOG"
@@ -628,6 +754,7 @@ wednesday_intake_and_raw() {
   # 先驗市場錨（含 wed_recording_fallback_ok），通過才收集／升格族群榜，避免壞掉或非 fallback 的
   # recording-market-pack.json 先留下已升格的 sector-board.json 才被擋下。
   recheck_wed_market_pack run_or_block
+  if [ "${1:-}" = market-only ]; then return; fi
 
   local market_pack_file
   market_pack_file="$(wed_market_pack_file)"
@@ -650,7 +777,9 @@ wednesday_intake_and_raw() {
 
   # 無條件驗族群榜 canonical 本體：新收也驗、沿用既有也驗。
   recheck_wed_sector_board run_or_block
+}
 
+wednesday_scorecard() {
   local scorecard_json
   scorecard_json="$(ls "$PODCAST_DIR/$ACTIVE_EPISODE"/weekly-scorecard-*-data.json 2>/dev/null | head -1)"
   if [ -n "$scorecard_json" ]; then
@@ -957,6 +1086,16 @@ if [ "$ACTIVE_EPISODE_RC" -ne 0 ]; then
 fi
 ACTIVE_EPISODE="$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["active_episode"])' "$PODCAST_DIR/episode-registry.json")"
 
+# 採兩套排程較早的下一格（正式 timer 每十分鐘，15:01 首輪只有九分鐘）。
+# producer.lock 隨程序釋放；全輪共用同一截止，預留 60 秒 flush 及 30 秒通知、收尾。
+RETRY_UNTIL="$(/usr/bin/python3 - "${PODCAST_TEST_NOW:-$STARTED_AT}" <<'BUDGET_PY'
+import sys
+from datetime import datetime
+start = datetime.fromisoformat(sys.argv[1].replace("Z", "+00:00")).timestamp()
+print(600 - int(start % 600) - 90)
+BUDGET_PY
+)" || RETRY_UNTIL=0
+
 # 分類必須在 Friday intake、任何 collector 與任何 write_witness 之前跑完。
 if [ "${ACTIVE_EPISODE#ep}" -ge 53 ]; then
   resolve_raw_first_mode
@@ -1021,7 +1160,7 @@ fi
 # 官方兩市場收盤資料與 MOPS/IR as-of，不會因同日較晚、但與候選主線無關的法說拖延。
 # snapshot as-of 後的 IR 不在 canonical 內；episode research 必須依 delta 的
 # pending_after_snapshot／required_rechecks 人工重驗。17:30 只重試 15:30 建立失敗，
-# 不補寫已成功凍結的 canonical，也不在腳本內 sleep。
+# 不補寫已成功凍結的 canonical，只有未成功凍結的暫時性失敗才在本輪等待。
 # EP62 2026-10-09（國慶補假週五）：T−1 沒建 preclose 時，週五同樣只認已驗 late-start 候選底，
 # 與週三同一個互斥規則；late-start 由 check-editorial-intake 依雙市場休市表驗收。
 FRIDAY_LATE_START_PATH="$PODCAST_DIR/$ACTIVE_EPISODE/editorial-intake.late-start.json"
@@ -1167,18 +1306,17 @@ PY
   # research authoring 與 recording 都會消費 postclose delta，所以 Friday 必須先
   # collect → check，再允許任何 recording producer。TWSE／TPEx freshness 或 MOPS
   # source coverage 任一不足都由 collector/checker 非零擋下，不拿半套資料宣稱 READY。
-  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
-  "$NODE_BIN" tools/collect-editorial-intake.mjs \
+  collect_postclose editorial-intake-postclose-collect tools/collect-editorial-intake.mjs \
     --episode auto \
     --phase postclose \
     --week "$MONDAY" \
-    --baseline "$LASTFRI" >> "$LOG" 2>&1
+    --baseline "$LASTFRI"
   POSTCLOSE_COLLECT_RC=$?
   if [ "$POSTCLOSE_COLLECT_RC" -ne 0 ]; then
     block_run \
       "editorial-intake-postclose-collect" \
       "$POSTCLOSE_COLLECT_RC" \
-      "postclose editorial intake 建立失敗（exit ${POSTCLOSE_COLLECT_RC}）；官方盤後資料可能尚未齊全，未宣稱 READY"
+      "postclose editorial intake 建立失敗（exit ${POSTCLOSE_COLLECT_RC}）；未宣稱 READY"
   fi
 
   "$NODE_BIN" tools/check-editorial-intake.mjs auto --phase postclose >> "$LOG" 2>&1

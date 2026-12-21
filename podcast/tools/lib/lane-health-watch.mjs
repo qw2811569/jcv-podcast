@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { tryRuntimeFlock } from './runtime-flock.mjs'
 import { notifyHealthAlert } from './production-notify.mjs'
 import { runtimeTarget, isExpectedPostclosePending, isExpectedAuthorBusy, isExpectedLaneWait } from './runtime-result.mjs'
 import { classifyRecordingState } from './recording-state.mjs'
@@ -181,8 +181,9 @@ export async function watchLaneHealth({podcastDir,now=new Date(),notify=notifyHe
  const dir=path.join(podcastDir,'data/lane-health');fs.mkdirSync(dir,{recursive:true,mode:0o700})
  const fd=fs.openSync(path.join(dir,'watch.lock'),'a')
  try{
- const locked=spawnSync('/usr/bin/flock',['-n','9'],{stdio:['ignore','ignore','ignore','ignore','ignore','ignore','ignore','ignore','ignore',fd]})
- if(locked.status===1)return {status:'BUSY'};if(locked.status!==0)throw Error('LANE_HEALTH_LOCK_FAILED')
+ const lock=tryRuntimeFlock(fd)
+ if(lock.busy)return {status:'BUSY'}
+ if(!lock.locked)throw Error('LANE_HEALTH_LOCK_FAILED')
  const today=stamp(now);const registry=read(path.join(podcastDir,'episode-registry.json'));const episode=registry?.active_episode
  const stateFile=path.join(dir,'state.json');const state=read(stateFile)??{incidents:{}}
  const active=new Map();const recovered=new Set();const warnings=[]
