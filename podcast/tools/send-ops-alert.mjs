@@ -41,7 +41,10 @@ export async function sendOpsAlert({ podcastDir, title, body, env = process.env,
   const config = readTelegramChannelConfig(podcastDir)
   if (config.state === 'invalid') return { action: 'config_invalid', reason: config.reason }
   if (config.state !== 'enabled') return { action: 'no_channel' }
-  const key = crypto.createHash('sha256').update(`${title}\n${body}`).digest('hex').slice(0, 16)
+  // 重跑補齊部分財報時，缺件代號會變，同日同集仍是同一事件。
+  const event = once && body.includes('cowork-prepare（MOPS_SYSTEMIC_UNAVAILABLE）')
+    ? body.split('；單季損益缺 ')[0] : body
+  const key = crypto.createHash('sha256').update(`${title}\n${event}`).digest('hex').slice(0, 16)
   const dir = path.join(podcastDir, OPS_STATE_REL)
   fs.mkdirSync(dir, { recursive: true })
   const claimed = claim(dir, key, lockRun)

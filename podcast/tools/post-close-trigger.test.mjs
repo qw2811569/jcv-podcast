@@ -2656,7 +2656,7 @@ test('JP-75 盤後交接帶共用截止，缺件清單改變也只送一次', t 
   const retry = run('000002,000003,000004,000005')
   assert.equal(retry.child.status, 1)
   console.log('fake Telegram', retry.lines('sent'))
-  assert.equal(retry.lines('sent').length, 1)
+  assert.equal(retry.lines('sent').length, 1, retry.logText() + retry.child.stderr)
   assert.match(JSON.parse(retry.lines('sent')[0]).body, /ep53 cowork-prepare.*MOPS_SYSTEMIC_UNAVAILABLE.*缺 5 檔.*000001,000002,000003,000004,000005/)
   const at = Number(first.lines('deadlines')[0])
   assert.ok(at > start && at <= Date.now() + 510000)

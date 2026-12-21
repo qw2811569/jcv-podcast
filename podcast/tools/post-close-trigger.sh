@@ -203,7 +203,11 @@ prepare_cowork() {
   # EP53 Wednesday 起交研究原料；Friday selection validation 仍由 handoff 的
   # EP54 門檻獨立管理，EP52 pilot 不由排程追溯重建。
   if [ "${ACTIVE_EPISODE#ep}" -lt 53 ]; then return 0; fi
-  local prepare_rc check_rc
+  local prepare_rc check_rc prepare_start mops_ids
+  prepare_start=$(( $(wc -l < "$LOG") + 1 ))
+  # 絕對截止一路傳入 materials，handoff 前置步驟花掉的時間不能重新起算。
+  # 向下取整並預留兩秒給 collector 落檔，保留 JP-72 的通知與 flush 預算。
+  JCV_MOPS_DEADLINE_MS=$(( ($(date +%s) + RETRY_UNTIL - SECONDS - 2) * 1000 )) \
   "$NODE_BIN" tools/run-cowork-handoff.mjs --episode "$ACTIVE_EPISODE" --phase research --mode prepare >> "$LOG" 2>&1
   prepare_rc=$?
   if [ "$prepare_rc" -eq 75 ]; then
@@ -231,7 +235,13 @@ prepare_cowork() {
   fi
   if [ "$prepare_rc" -ne 0 ] || [ "$check_rc" -ne 0 ]; then
     if [ "$prepare_rc" -ne 0 ]; then
-      missing_alert cowork-prepare "EXIT_$prepare_rc"
+      # 只讀這次 prepare 的具名錯誤，不把舊輪或任意 stderr 貼到 Telegram。
+      mops_ids="$(tail -n +"$prepare_start" "$LOG" | sed -nE 's/^COWORK_MATERIALS_BLOCKED MOPS_SYSTEMIC_UNAVAILABLE exhausted=[0-9]+ planned=[0-9]+ threshold=[0-9]+ stock_ids=([0-9]{4,6}[A-Z]?(,[0-9]{4,6}[A-Z]?)*)$/\1/p' | tail -1)"
+      if [ -n "$mops_ids" ]; then
+        missing_alert cowork-prepare MOPS_SYSTEMIC_UNAVAILABLE "$mops_ids"
+      else
+        missing_alert cowork-prepare "EXIT_$prepare_rc"
+      fi
     else
       missing_alert cowork-check "EXIT_$check_rc"
     fi
@@ -326,6 +336,11 @@ missing_alert() {
     *) return ;;
   esac
   local body="$TODAY $ACTIVE_EPISODE ${phase}（${kind}）缺少或未通過驗證：$ACTIVE_EPISODE/$file"
+  if [ "$kind" = MOPS_SYSTEMIC_UNAVAILABLE ] && [ -n "${3:-}" ]; then
+    local count
+    count="$(printf '%s\n' "$3" | awk -F, '{print NF}')"
+    body="${body}；單季損益缺 $count 檔：$3"
+  fi
   if [ "$file" != cowork/brief.research.json ] && [ "${ACTIVE_EPISODE#ep}" -ge 53 ] && [ ! -f "$ACTIVE_EPISODE/cowork/brief.research.json" ]; then
     body="${body}、$ACTIVE_EPISODE/cowork/brief.research.json"
   fi

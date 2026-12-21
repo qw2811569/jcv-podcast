@@ -1077,6 +1077,11 @@ test('JP-75 同季跨集、換季、raw 漂移與舊集種子', async t => {
   console.log('new quarter POST', changed.calls.length)
   assert.equal(changed.calls.length, 1)
   fs.rmSync(path.join(root, 'data/mops-income-cache'), { recursive: true })
+  const oldPath = path.join(root, manifestRelativePath('ep52'))
+  const legacy = JSON.parse(fs.readFileSync(oldPath))
+  delete legacy.source_receipts.at(-1).response_sha256
+  delete legacy.source_receipts.at(-1).cache_hit
+  fs.writeFileSync(oldPath, JSON.stringify(legacy))
   const seed = simulatedBatch(root, null, { ...one, episodeArg: 'ep55', seedEpisode: 'ep52' })
   assert.equal((await seed.run()).manifest.source_receipts.at(-1).cache_hit, true)
   assert.equal(seed.calls.length, 0)
@@ -1107,4 +1112,25 @@ test('JP-75 演練連續兩次 307 就停，下輪只抓上輪缺的', async t =
   const retry = simulatedBatch(root)
   await retry.run()
   assert.deepEqual(retry.calls.map(row => row[1]), fakeIds.slice(1))
+})
+
+test('JP-75 演練只剩一檔也要停，不把第二次 307 當成可交付', async t => {
+  const root = tempRoot(t)
+  const batch = simulatedBatch(root, () => 307, { stockIds: [fakeIds[0]], stopOnRepeated307: true })
+  await assert.rejects(batch.run(), /MOPS_REPEATED_307/)
+  assert.equal(batch.calls.length, 2)
+  assert.equal(fs.existsSync(path.join(root, manifestRelativePath(BASE.episodeArg))), false)
+})
+
+test('JP-75 先讀所有命中，熔斷清單不含排在後面的快取檔', async t => {
+  const root = tempRoot(t)
+  await simulatedBatch(root, null, { stockIds: fakeIds.slice(3) }).run()
+  const batch = simulatedBatch(root, () => 307, { episodeArg: 'ep53', deadlineMs: 22000 })
+  await assert.rejects(batch.run(), /threshold=3 stock_ids=000001,000002,000003$/)
+  const closure = simulatedBatch(root, () => 307, { episodeArg: 'ep53', deadlineMs: 22000, allowSystemicGap: true })
+  const { manifest } = await closure.run()
+  assert.equal(manifest.candidates.filter(c => c.complete).length, 2)
+  assert.equal(manifest.mops_transport_summary.stopped, 'MOPS_DEADLINE')
+  assert.equal(manifest.candidates[1].gaps[0].attempts, 0)
+  assert.equal(manifest.candidates[1].gaps[0].status, null)
 })
