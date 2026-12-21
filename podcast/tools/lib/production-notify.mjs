@@ -80,6 +80,10 @@ export function classifyLaneResult(lane, result = {}) {
   }
   // 錄音日預檢（podcast-recording-preflight.mjs）：收稿之後一次列完卡點，本人要回答的直接推手機。
   if (lane === 'preflight') {
+    if (status === 'READY' && result.checked_draft) {
+      return { lane, episode, status, kind: 'done', owner: '錄前預檢', missing: [],
+        next: '已收到完整候選稿，預檢項目齊全。仍須確認錄音版本，不代表可錄。' }
+    }
     if (status === 'OWNER_INPUT_REQUIRED') {
       return { lane, episode, status, kind: 'blocked', owner: '本人（錄前確認）',
         missing: list([...list(result.owner_asks), ...(result.writer === 'claude-app' ? list(result.code_issues) : [])]), next: result.writer === 'claude-app'
@@ -304,7 +308,7 @@ export function renderNotification(event) {
     return { title: '韭菜之聲｜研究主線回顧提醒', body: event.next }
   }
   const laneName = event.lane === 'preflight'
-    ? event.status === 'OWNER_INPUT_REQUIRED' ? '錄前本人待答' : '錄前工程待修'
+    ? event.status === 'READY' ? '錄前檢查' : event.status === 'OWNER_INPUT_REQUIRED' ? '錄前本人待答' : '錄前工程待修'
     : ({ delivery: '稿件', mainline: '研究主線', 'mainline-startup': '研究主線',
         calendar: '官方休市表', 'release-preflight': '週五來源預檢', cards: '圖卡', deadline: '錄音截止', ops: '製作排程' }[event.lane] ?? '未知流程')
   const title = event.lane === 'ops' ? '韭菜之聲｜製作排程停擺（殘鎖）'
@@ -662,10 +666,12 @@ export async function notifyLaneResult({ podcastDir, lane, result, now = new Dat
   try {
     const classified = classifyLaneResult(lane, result)
     const episode = (classified ? classified.episode : result?.episode) ?? episodeHint ?? null
+    const draft = lane === 'preflight' ? result?.checked_draft : null
     const p = paths(podcastDir)
     const send = (event, key, signature) => serialized(`${p.state}\0${key}`, async () => {
       fs.mkdirSync(p.dir, { recursive: true })
       const message = renderNotification(event)
+      if (draft) message.title += `（${draft.revision}）`
       const channels = secondaries === undefined ? secondaryTransports(podcastDir) : Array.isArray(secondaries) ? secondaries : []
       // 主通道先開始送（transport 同步被叫到）；次要通道在背景送，不影響主通道的判斷、回傳與耗時。
       let onStart
@@ -686,8 +692,12 @@ export async function notifyLaneResult({ podcastDir, lane, result, now = new Dat
     let receipt
     if (classified) {
       const event = { ...classified, episode }
+      // Show the revision, but only a changed script or finding warrants a fresh alert.
       receipt = await send(event, `${lane}:${episode ?? 'unresolved'}`,
-        digest({ lane, episode, status: event.status, owner: event.owner, missing: event.missing, next: event.next, url: event.url ?? null }))
+        draft
+          ? digest({ script: draft.script_sha256, status: event.status,
+            missing: event.missing.map(item => item.replace(/^磁碟剩 \d+\.\d GiB，低於 5 GiB：/u, '磁碟低於門檻：')) })
+          : digest({ lane, episode, status: event.status, owner: event.owner, missing: event.missing, next: event.next, url: event.url ?? null }))
     }
     if (lane === 'mainline' && ['READY', 'ISSUANCE_REQUIRED', 'ISSUED', 'ALREADY_ISSUED', 'ISSUED_VERIFIED'].includes(result?.status)
       && Number.isSafeInteger(result.sequence) && Array.isArray(result.warnings)) {

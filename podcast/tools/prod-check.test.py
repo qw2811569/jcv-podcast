@@ -141,6 +141,13 @@ class ProductionCheck(unittest.TestCase):
         bad = {k: v for k, v in self.execute(**kwargs).items() if v['status'] != 'ok'}
         self.assertEqual(bad, {})
 
+    def test_preflight_schedule_only(self):
+        write(self.root / 'data/drive-received/ep12/r0/receipt.json', dict(complete=True, episode='ep12', revision=0))
+        item = self.execute()['recording-preflight']
+        print('NOT_DUE + received:', item['name'], item['status'])
+        self.assertIn('有沒有跑', item['name'])
+        self.assertEqual(item['status'], 'ok')  # GRID product evidence is checked separately.
+
     def test_all_items_isolated_defaults_and_overrides(self):
         self.all_ok(defaults=True)
         self.all_ok(now='2025-06-08T17:00:00Z')

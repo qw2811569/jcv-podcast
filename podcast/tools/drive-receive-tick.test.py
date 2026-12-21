@@ -11,6 +11,143 @@ def load():
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 class TickTests(unittest.TestCase):
+    def test_received_preflight(self):
+        import contextlib, io
+        # Fake Drive and both transports. Run the actual preflight CLI parser,
+        # candidate checks, receipt writer and notification dedupe in Node.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            m, contract, _ = self.fixture(root)
+            podcast = root/'podcast'
+            episode = 'ep901'
+            (root/'.podcast-local.json').write_text(json.dumps({'recordingNotionWriter':'claude-app'}))
+            (podcast/'episode-registry.json').write_text(json.dumps({'active_episode':episode, 'episodes':{
+                episode:{'air_date':'2032-01-02', 'slot_type':'fri', 'status':'in_production'}}}))
+            contract.update(candidate_root=str(podcast/'data/drive-candidates'),
+                            received_root=str(podcast/'data/drive-received'), node_binary='node')
+            latest = podcast/'data/recording-preflight'/episode/'latest.json'
+            alerts = []
+            calls, messages = [], root/'telegram.jsonl'
+            def telegram():
+                return [json.loads(s) for s in messages.read_text().splitlines()] if messages.exists() else []
+            class Drive:
+                def close(self): pass
+            node = subprocess.run
+            wrapper = """
+                import fs from 'node:fs'
+                const [script, podcastDir, messages, ...argv] = process.argv.slice(1)
+                process.argv = [process.execPath]
+                const { runRecordingPreflightCli } = await import(script)
+                const { notifyLaneResult, settleSecondaries } = await import(new URL('./lib/production-notify.mjs', 'file://' + script))
+                const notify = args => notifyLaneResult({...args, transport: async () => ({outcome:'sent'}),
+                    secondaries:[{channel:'telegram', transport:async message => {
+                        fs.appendFileSync(messages, JSON.stringify(message) + '\\n')
+                        return {outcome:'sent', channel:'telegram'}
+                    }}]})
+                process.exitCode = await runRecordingPreflightCli({argv, podcastDir, notify})
+                await settleSecondaries()
+            """
+            def tick(revision, script, fault=None):
+                received = Path(contract['received_root'])/episode/f'r{revision}'
+                receipt = received/'receipt.json'
+                row = dict(revision=revision, complete=True, receipt=str(receipt))
+                selection = dict(selection_reason='LATEST_COMPLETE', selected_revision=revision,
+                                 latest_seen_revision=revision, latest_complete_revision=revision, revisions=[row])
+                directory = Path(contract['candidate_root'])/episode/f'r{revision}'
+                state = directory/'delivery-state.json'
+                def deliver(argv):
+                    if not state.exists():
+                        directory.mkdir(parents=True)
+                        received.mkdir(parents=True)
+                        sources = {}
+                        for name, raw in [('broadcast-script.md',script), ('title-and-description.md',b'title'),
+                                          ('candidate-review.md',b'review')]:
+                            (directory/name).write_bytes(raw)
+                            (received/name).write_bytes(raw)
+                            sources[name] = dict(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
+                        receipt.write_text(json.dumps(dict(episode=episode, revision=revision, complete=True,
+                            files=[dict(name=k, path=str(received/k), **v) for k,v in sources.items()])))
+                        state.write_text(json.dumps(dict(status='DELIVERED', episode=episode, revision=revision,
+                            received_receipt=dict(sha256=hashlib.sha256(receipt.read_bytes()).hexdigest()),
+                            candidate_path=str(directory), complete=True, sources=sources)))
+                    return {'status':'DELIVERED'}
+                def child(argv, **kwargs):
+                    if Path(argv[1]).name == 'send-ops-alert.mjs':
+                        alerts.append(argv[-1])
+                        return subprocess.CompletedProcess(argv, 0, b'{"action":"notified"}')
+                    calls.append(revision)
+                    if fault == 'TIMEOUT': raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
+                    if fault == 'ERROR': raise OSError('private error')
+                    if fault == 'CHILD': return subprocess.CompletedProcess(argv, 1, b'', b'private error')
+                    result = node(['node','--input-type=module','-e',wrapper,'--',argv[1],str(podcast),str(messages),
+                                   *argv[2:]], **kwargs)
+                    if fault == 'AFTER_WRITE': raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
+                    return result
+                log = io.StringIO()
+                with patch.object(m.subprocess,'run',side_effect=child), contextlib.redirect_stderr(log):
+                    result = m.run_tick(contract, root/'contract.json', now=dt.datetime.fromisoformat('2032-01-02T14:00:00+08:00'),
+                                        drive_factory=Drive, discover=lambda *args:selection, deliver=deliver)
+                self.assertEqual(result['status'], 'DELIVERED')
+                print(f'r{revision}', result['status'], 'preflight', result.get('preflight'), 'latest', latest.exists(),
+                      'calls', len(calls), 'Telegram', len(telegram()), log.getvalue().strip())
+                if fault and fault != 'AFTER_WRITE':
+                    self.assertIn(fault, result['preflight']['reason'])
+                    self.assertIn(result['preflight']['reason'], log.getvalue())
+                    self.assertNotIn('private error', str(result) + log.getvalue())
+                return state.stat().st_mtime_ns
+            first = tick(0, b'one')
+            self.assertEqual(calls, [0])
+            self.assertEqual(tick(0, b'one'), first)
+            self.assertEqual(len(telegram()), 1)
+            self.assertEqual(json.loads(latest.read_bytes())['checked_draft']['revision'], 'r0')
+            for rev, raw, status in [(1,b'one','READY'), (2,b'two','READY'), (3,b' ','CODE_ACTION_REQUIRED')]:
+                tick(rev, raw)
+                receipt = json.loads(latest.read_bytes())
+                self.assertEqual(receipt['episode'], episode)
+                original = Path(contract['received_root'])/episode/f'r{rev}'/'receipt.json'
+                checked = receipt['checked_draft']
+                self.assertEqual(checked, dict(episode=episode, revision=f'r{rev}', checked_at=receipt['checked_at'],
+                    script_sha256=hashlib.sha256(raw).hexdigest(), receipt_sha256=hashlib.sha256(original.read_bytes()).hexdigest()))
+                self.assertIsNotNone(dt.datetime.fromisoformat(checked['checked_at'].replace('Z','+00:00')).tzinfo)
+                print('checked_draft', checked)
+                self.assertEqual(receipt['status'], status)
+                self.assertEqual(len(telegram()), rev)
+                self.assertIn('r0' if rev == 1 else f'r{rev}', str(telegram()[-1]))
+            self.assertEqual(calls, [0,1,2,3])
+            self.assertEqual(len(telegram()), 3)
+            print(messages.read_text().strip())
+            tick(3, b' ')
+            self.assertEqual(calls.count(3), 1, 'a written CODE_ACTION_REQUIRED counts')
+            before = latest.read_bytes()
+            stamp = tick(4, b'recovery', 'ERROR')
+            self.assertEqual(latest.read_bytes(), before)
+            self.assertEqual(tick(4, b'recovery'), stamp)
+            tick(4, b'recovery')
+            self.assertEqual(calls.count(4), 2)
+            self.assertEqual(json.loads(latest.read_bytes())['checked_draft']['revision'], 'r4')
+            self.assertEqual(alerts, [])
+            before = latest.read_bytes()
+            for fault in ['TIMEOUT','CHILD','TIMEOUT']:
+                tick(5, b'timeout', fault)
+                self.assertEqual(latest.read_bytes(), before)
+                self.assertEqual(len(alerts), int(calls.count(5) == 3))
+            tick(5, b'timeout')
+            self.assertEqual(calls.count(5), 3)
+            self.assertEqual(alerts, ['ep901 r5 錄前檢查跑不起來：PREFLIGHT_TIMEOUT'])
+            print('ops alert', alerts[0])
+            self.assertEqual(len(telegram()), 4)
+            tick(6, b'two')
+            (podcast/episode).mkdir()
+            (podcast/episode/'owner-dependency.json').write_text('{}')
+            tick(7, b'two')
+            self.assertEqual(len(telegram()), 6)
+            self.assertIn('CODE_ACTION_REQUIRED', telegram()[-1]['body'])
+            self.assertIn('r7', telegram()[-1]['title'])
+            tick(8, b'written', 'AFTER_WRITE')
+            tick(8, b'written')
+            self.assertEqual(calls.count(8), 1, 'timeout after writing must not retry')
+            self.assertEqual(len(alerts), 1)
+
     def test_t26_real_discovery_partial_pair_reaches_real_candidate_consumer(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); m,c,_=self.fixture(root)
@@ -22,7 +159,17 @@ class TickTests(unittest.TestCase):
             identity={'host':'Mac-mini'}
             registry={'active_episode':'ep67','episodes':{'ep67':{'status':'in_production','air_date':'2026-10-28'}}}
             (root/'podcast/episode-registry.json').write_text(json.dumps(registry))
-            c.update(schema='drive-candidate-runtime/v1',identity=identity,node_binary='node')
+            # Run the real CLI against the same isolated tree that receives the files.
+            tools = root/'podcast/tools'
+            tools.mkdir()
+            cli = Path(__file__).resolve().with_name('podcast-recording-preflight.mjs')
+            shutil.copyfile(cli, tools/cli.name)
+            (tools/'lib').symlink_to(cli.parent/'lib', target_is_directory=True)
+            (root/'.podcast-local.json').write_text(json.dumps({'recordingNotionWriter':'claude-app'}))
+            m.ROOT = root
+            c.update(schema='drive-candidate-runtime/v1',identity=identity,node_binary='node',
+                     received_root=str(root/'podcast/data/drive-received'),
+                     candidate_root=str(root/'podcast/data/drive-candidates'))
             contract=root/'contract.json';contract.write_text(json.dumps(c))
             calls=[]
             def deliver(argv):
@@ -35,21 +182,30 @@ class TickTests(unittest.TestCase):
             at=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00')
             result=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
             self.assertEqual(result['status'],'DELIVERED')
+            self.assertNotIn('preflight', result)
             self.assertIsNone(result['selected_revision'])
             self.assertEqual(result['readable_revision'],2)
             self.assertFalse(result['complete'])
             self.assertIn('MISSING_CANDIDATE_REVIEW',result['warnings'])
             self.assertEqual(result['recording_handoff']['status'],'CANDIDATE_ONLY')
             candidate=Path(result['candidate_path'])
-            for row in json.loads((root/'received/ep67/r2/receipt.json').read_text())['files']:
+            receipt = Path(c['received_root'])/registry['active_episode']/'r2/receipt.json'
+            for row in json.loads(receipt.read_text())['files']:
                 self.assertEqual((candidate/row['name']).read_bytes(),Path(row['path']).read_bytes())
             replay=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
             self.assertEqual(replay['signature'],result['signature'])
             self.assertEqual(len(calls),2)
             drive.add(helpers.FIXTURE['candidate-review.md']['id']+'_2','candidate-review.md','rev-2',
                       'text/markdown',helpers.RAW['candidate-review.md'])
-            completed=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
+            with patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT':'1', 'PODCAST_DISABLE_DESKTOP_ALERT':'1'}):
+                completed=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
             self.assertTrue(completed['complete'])
+            self.assertEqual(completed['preflight'], {'status':'READY', 'revision':'r2'})
+            latest = root/'podcast/data/recording-preflight'/registry['active_episode']/'latest.json'
+            checked = json.loads(latest.read_bytes())['checked_draft']
+            self.assertEqual(checked['revision'], 'r2')
+            self.assertEqual(checked['script_sha256'], completed['sources']['broadcast-script.md']['sha256'])
+            self.assertEqual(checked['receipt_sha256'], hashlib.sha256(receipt.read_bytes()).hexdigest())
             self.assertEqual(completed['selected_revision'],2)
             self.assertEqual(completed['sources']['broadcast-script.md'],result['sources']['broadcast-script.md'])
             self.assertTrue((candidate/'candidate-review.md').is_file())
@@ -188,6 +344,7 @@ class TickTests(unittest.TestCase):
                 'podcast/tools/lib/drive-api-reader.py','podcast/tools/lib/drive_api_uploader.py',
                 'podcast/tools/send-ops-alert.mjs','podcast/tools/lib/telegram-transport.mjs',
                 'podcast/tools/lib/telegram-channel-config.mjs',
+                'podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
                 'podcast/tools/lib/drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-candidate-diagnostics.mjs']
             rows=[]
@@ -221,7 +378,8 @@ class TickTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,'RUNTIME_CONFIG_PIN_MISMATCH'):
                         m.verify_release(contract_path,bad_cfg_env)
                     config.write_text(json.dumps({'mode':'production-vm','writerHost':'Mac-mini'}))
-                    for missing in ('podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
+                    for missing in ('podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
+                                    'podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
                                     'podcast/tools/lib/drive_api_uploader.py','podcast/tools/send-ops-alert.mjs',
                                     'podcast/tools/lib/telegram-transport.mjs','podcast/tools/lib/telegram-channel-config.mjs'):
                         reduced=json.loads(sealed);reduced['files']=[r for r in rows if r['path']!=missing]
