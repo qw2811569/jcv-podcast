@@ -144,3 +144,13 @@ test('integration: no recording follows normal deadlines; published and recorded
     await f.deadline();assert.equal(f.calls.length,0)
   }
 })
+
+test('JP-72 已送出缺檔通知時 wrapper 不再補送泛用錯誤，下一輪崩潰仍告警', async t => {
+  const f = fixture(t)
+  f.setup('postclose', 'echo handled >&3; exit 2')
+  assert.equal((await f.run('postclose')).exit_code, 2)
+  assert.equal(f.calls.length, 0)
+  f.setup('postclose', 'exit 2')
+  assert.equal((await f.run('postclose')).exit_code, 2)
+  assert.equal(f.calls.length, 1)
+})

@@ -39,6 +39,6 @@ export async function reconcileResearchMainlineDeadline({ podcastDir, now = new 
     }
     return { status: 'INPUT_BLOCKED', episode: before.episode,
       error: `截止後漏發登記未完成：${error.message}`,
-      next_action: 'Code 核對官方日曆、四週回顧、index 與已有發行紀錄；不可將錯誤改填主動 CASH。' }
+      next_action: 'Code 核對官方日曆、index 與已有發行紀錄；不可將錯誤改填主動 CASH。' }
   }
 }

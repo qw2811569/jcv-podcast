@@ -40,16 +40,17 @@ function fixture(t) {
   return { root, registry, index, write }
 }
 
-test('第四週結算後即點名四週未審，不等週五 16:30 或晚間卡片 lane', t => {
+const unsigned = [{ code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '1–4', reason: 'UNSIGNED' }]
+
+test('第四週結算後即列出四週未審，不影響週五發行', t => {
   const f = fixture(t)
   const before = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2026-09-26T01:00:00Z') })
-  assert.equal(before.status, 'FOUR_WEEK_REVIEW_REQUIRED')
-  assert.equal(before.episode, null)
-  assert.match(before.next_action, /不等下週五 16:30/u)
+  assert.equal(before.status, 'NOT_DUE')
+  assert.deepEqual(before.warnings, unsigned)
   const due = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2026-10-02T08:30:00Z') })
-  assert.equal(due.status, 'FOUR_WEEK_REVIEW_REQUIRED')
+  assert.equal(due.status, 'ISSUANCE_REQUIRED')
   assert.equal(due.episode, 'ep60')
-  assert.match(due.next_action, /不可用 MISSED 冒充 CASH/u)
+  assert.deepEqual(due.warnings, unsigned)
 })
 
 test('尚未結算四週時，非發行時段不誤報', t => {
@@ -60,7 +61,7 @@ test('尚未結算四週時，非發行時段不誤報', t => {
   assert.equal(before.status, 'NOT_DUE')
 })
 
-test('第四週有發行但尚未結算，不得誤報四週回顧已到期', t => {
+test('第四週有發行但尚未結算，提醒原因為未結算且不阻擋漏發登記', t => {
   const f = fixture(t)
   f.index.entries[3].settlement_ref = null
   f.index.entries[3].issuance_ref = { path: 'ep58/research-mainline-shadow-issuance.json', sha256: hash }
@@ -68,10 +69,11 @@ test('第四週有發行但尚未結算，不得誤報四週回顧已到期', t 
   const before = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2026-09-26T01:00:00Z') })
   assert.equal(before.status, 'NOT_DUE')
   const due = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2026-10-02T08:30:00Z') })
-  assert.equal(due.status, 'INPUT_BLOCKED')
-  assert.match(due.error, /尚未全部結算/u)
+  assert.equal(due.status, 'ISSUANCE_REQUIRED')
+  assert.deepEqual(due.warnings, [{ ...unsigned[0], reason: 'UNSETTLED' }])
   const overdue = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2026-10-03T00:05:00Z') })
-  assert.equal(overdue.status, 'INPUT_BLOCKED', '截止後四週未結算也不能退回 NOT_DUE 靜音')
+  assert.equal(overdue.status, 'MISSED_RECORDING_REQUIRED')
+  assert.deepEqual(overdue.warnings, due.warnings)
 })
 
 test('到點仍是前一集 registry 時判缺件，不得以 NOT_DUE 靜默放行', t => {
@@ -181,13 +183,13 @@ test('週五截止後仍無發行或漏發登記，週六不可變回 NOT_DUE �
   assert.match(overdue.next_action, /不得回填 STOCK／CASH/u)
 })
 
-test('逾期漏發前四週回顧未簽，先點名回顧，不指示無法通過 checker 的登記', t => {
+test('逾期漏發照常登記，另列前四週未簽', t => {
   const f = fixture(t)
   const overdue = inspectResearchMainlinePreflight({ podcastDir: f.root,
     now: new Date('2026-10-03T00:05:00Z') })
-  assert.equal(overdue.status, 'FOUR_WEEK_REVIEW_REQUIRED')
+  assert.equal(overdue.status, 'MISSED_RECORDING_REQUIRED')
   assert.equal(overdue.episode, 'ep60')
-  assert.match(overdue.next_action, /簽完才可登記 ep60 漏發/u)
+  assert.deepEqual(overdue.warnings, unsigned)
 })
 
 test('週五截止後 registry 已切下集，仍追出前一週未登記的研究主線', t => {
@@ -223,9 +225,10 @@ test('四週回顧尚未簽時，通知仍須點出被切換掉的逾期週', t 
   f.registry.episodes.ep61 = { slot_type: 'wed', air_date: '2026-10-07', status: 'in_production' }
   f.write()
   const result = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2026-10-07T01:00:00Z') })
-  assert.equal(result.status, 'FOUR_WEEK_REVIEW_REQUIRED')
-  assert.deepEqual(result.overdue_week, { date: '2026-10-02', episode: 'ep60' })
-  assert.match(result.next_action, /2026-10-02\(Fri\) ep60 也已逾期未登記/u)
+  assert.equal(result.status, 'INPUT_BLOCKED')
+  assert.equal(result.episode, 'ep60')
+  assert.deepEqual(result.warnings, unsigned)
+  assert.match(result.error, /2026-10-02\(Fri\) ep60 逾期/u)
 })
 
 test('第五週漏發後，第六週仍須追第一至四週回顧', t => {
@@ -237,8 +240,9 @@ test('第五週漏發後，第六週仍須追第一至四週回顧', t => {
   f.registry.episodes.ep62 = { slot_type: 'fri', air_date: '2026-10-16', status: 'in_production' }
   f.write()
   const due = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2026-10-16T08:30:00Z') })
-  assert.equal(due.status, 'FOUR_WEEK_REVIEW_REQUIRED')
-  assert.match(due.next_action, /第 1–4 週/u)
+  assert.equal(due.status, 'INPUT_BLOCKED')
+  assert.match(due.error, /2026-10-09/u)
+  assert.deepEqual(due.warnings, unsigned)
 })
 
 test('手填 review index 不能解鎖；驗過前四週才點名正式發行', t => {
@@ -251,6 +255,7 @@ test('手填 review index 不能解鎖；驗過前四週才點名正式發行', 
   const due = inspectResearchMainlinePreflight({ ...args, verify: () => ({}) })
   assert.equal(due.status, 'ISSUANCE_REQUIRED')
   assert.equal(due.sequence, 5)
+  assert.deepEqual(due.warnings, [])
   assert.match(due.next_action, /不會代寫/u)
 })
 
@@ -416,6 +421,17 @@ test('JP-68 本人改判空手仍為事後終局，保留第四週未簽提醒',
   f.write()
   const result = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2026-10-04T02:00:00Z'),
     verify: () => ({ target_terminal_status: 'CLOSED_CASH' }) })
-  assert.deepEqual(result, { status: 'TERMINAL_VERIFIED', episode, owner_correction: true,
+  assert.deepEqual(result, { status: 'TERMINAL_VERIFIED', episode, sequence: 4, warnings: [], owner_correction: true,
     settlement_status: 'CLOSED_CASH', review_required: true })
+})
+
+test('JP-69 預檢有欠帳仍回報 writer 的日曆、序號與政策錯誤', t => {
+  const f = fixture(t)
+  for (const code of ['CALENDAR_EVIDENCE_REQUIRED', 'SEQUENCE_BLOCKED', 'POLICY_BLOCKED']) {
+    const result = inspectPreflight({ podcastDir: f.root, now: new Date('2026-10-02T08:30Z'),
+      inspectCalendar: () => ({ blockers: [{ code, message: code }] }) })
+    assert.equal(result.status, code === 'CALENDAR_EVIDENCE_REQUIRED' ? code : 'INPUT_BLOCKED')
+    assert.equal(result.error, code)
+    assert.deepEqual(result.warnings, unsigned)
+  }
 })

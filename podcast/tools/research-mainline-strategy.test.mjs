@@ -801,18 +801,15 @@ test('four-week review requires distinct canonical evidence and a machine-verifi
   assert.throws(() => validateResearchMainlineSignoff(signoff, { review }), /三維分數都必須精確為 10/u)
 })
 
-test('the fifth freeze fails until sequences 1-4 have an indexed valid review', () => {
+test('the fifth freeze allows a missing or late review but only counts valid reviews', () => {
   const fixture = fourClosedFixture()
   const withoutReview = indexFixture(H('policy'), fixture.entries, [])
   assert.equal(validateResearchMainlineIndex(withoutReview), withoutReview)
-  assert.throws(
-    () => enforceResearchMainlineFourWeekReview({
-      index: withoutReview,
-      issuancesByPath: fixture.issuancesByPath,
-      settlementsByPath: fixture.settlementsByPath,
-    }),
-    /第 5 次 freeze 前缺四週 review/u,
-  )
+  assert.deepEqual(enforceResearchMainlineFourWeekReview({
+    index: withoutReview,
+    issuancesByPath: fixture.issuancesByPath,
+    settlementsByPath: fixture.settlementsByPath,
+  }).completed_groups, [])
 
   const review = reviewFixture(fixture.entries)
   const reviewPath = 'data/strategy-evaluation/reviews/review-0001-0004.json'
@@ -858,15 +855,12 @@ test('the fifth freeze fails until sequences 1-4 have an indexed valid review', 
 
   const lateReview = clone(review)
   lateReview.reviewed_at = '2026-10-02T21:00:00+08:00'
-  assert.throws(
-    () => enforceResearchMainlineFourWeekReview({
-      index: reviewedIndex,
-      issuancesByPath: fixture.issuancesByPath,
-      settlementsByPath: fixture.settlementsByPath,
-      reviewsByPath: new Map([[reviewPath, lateReview]]),
-    }),
-    /freeze 之前完成/u,
-  )
+  assert.deepEqual(enforceResearchMainlineFourWeekReview({
+    index: reviewedIndex,
+    issuancesByPath: fixture.issuancesByPath,
+    settlementsByPath: fixture.settlementsByPath,
+    reviewsByPath: new Map([[reviewPath, lateReview]]),
+  }).completed_groups, [[1, 4]])
 })
 
 test('fixed four-week blocks include MISSED_ISSUANCE instead of skipping the failed week', () => {
@@ -884,14 +878,11 @@ test('fixed four-week blocks include MISSED_ISSUANCE instead of skipping the fai
   missed.source_refs = []
 
   const index = indexFixture(H('policy'), fixture.entries, [])
-  assert.throws(
-    () => enforceResearchMainlineFourWeekReview({
-      index,
-      issuancesByPath: fixture.issuancesByPath,
-      settlementsByPath: fixture.settlementsByPath,
-    }),
-    /第 5 次 freeze 前缺四週 review/u,
-  )
+  assert.deepEqual(enforceResearchMainlineFourWeekReview({
+    index,
+    issuancesByPath: fixture.issuancesByPath,
+    settlementsByPath: fixture.settlementsByPath,
+  }).completed_groups, [])
 
   const review = reviewFixture(fixture.entries)
   review.metrics.cohorts_closed_positions = 3
@@ -920,9 +911,8 @@ test('第五週又漏發也不能繞過前四週 review；如實記漏發後可�
   }
   fixture.settlementsByPath.set(fifth.settlement_ref.path, terminal)
   const index = indexFixture(H('policy'), fixture.entries, [])
-  assert.throws(() => enforceResearchMainlineFourWeekReview({ index,
-    issuancesByPath: fixture.issuancesByPath, settlementsByPath: fixture.settlementsByPath }),
-  /第 5 次 freeze 前缺四週 review/u)
+  assert.deepEqual(enforceResearchMainlineFourWeekReview({ index,
+    issuancesByPath: fixture.issuancesByPath, settlementsByPath: fixture.settlementsByPath }).completed_groups, [])
 
   const review = reviewFixture(fixture.entries)
   const reviewPath = 'data/strategy-evaluation/reviews/review-0001-0004.json'
