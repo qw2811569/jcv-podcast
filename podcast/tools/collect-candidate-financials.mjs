@@ -32,8 +32,8 @@
 //   4. **候選池會在同一天內變（收盤後事件、法說增量），指紋不能只認 episode／
 //      as-of／stockIds。** 呼叫端（`prepare-cowork-materials.mjs`）傳入的
 //      `selectionContext.source_refs` 是它據以選出候選的證據（universe／postclose
-//      delta 等）；這批 sha 要併進 `request_fingerprint`，同一天但證據變了就必須
-//      重抓，不能沿用 10:00 抓的舊值。這批 ref 一律驗過 lstat／symlink／realpath
+//      delta 等）；這批 sha 要併進 `request_fingerprint`，證據變了就重抓四份 OpenAPI，
+//      依最新期別逐檔驗 MOPS 共用快取。這批 ref 一律驗過 lstat／symlink／realpath
 //      圍籬與實體 sha／bytes 才採信，不接受宣稱。呼叫端也可以用 `refresh: true`
 //      明示略過 cache。
 //
@@ -583,7 +583,11 @@ export async function fetchJson(fetchImpl, url, {
   let lastError
   for (let attempt = 0; attempt < attempts; attempt++) {
     const budget = Math.min(timeoutMs, deadlineMs - now())
-    if (budget <= 0) throw new CollectorError('CANDIDATE_FINANCIALS_DEADLINE')
+    if (budget <= 0) {
+      // 只有實際嘗試過官方端點才可進入既有 JSON transport exhausted 退路。
+      if (lastError) break
+      throw new CollectorError('CANDIDATE_FINANCIALS_DEADLINE')
+    }
     const controller = new AbortController()
     let timer
     try {
@@ -716,13 +720,14 @@ export async function fetchMopsIncome(fetchImpl, {
     } catch (cause) {
       if (status === 307 || status === 429) pace.interval = Math.max(8_000, pace.interval)
       if (stopOnRepeated307 && status === 307 && pace.lastStatus === 307) pace.stopped = 'MOPS_REPEATED_307'
-      if (cause === deadlineError && budget < timeoutMs) pace.stopped = 'MOPS_DEADLINE'
+      const budgetTimeout = cause === deadlineError && budget < timeoutMs
+      if (budgetTimeout) pace.stopped = 'MOPS_DEADLINE'
       pace.lastStatus = status
       const retriable = typeof cause?.retriable === 'boolean'
         ? cause.retriable
         : controller.signal.aborted || ['TypeError', 'AbortError', 'TimeoutError'].includes(cause?.name)
       const error = new CollectorError(`${source.url} co_id=${stockId} attempt=${attempt}/${attempts} stage=${stage} ${cause.message}`)
-      Object.assign(error, { cause, status, location, retriable, attempt })
+      Object.assign(error, { cause, status, location, retriable, attempt, budgetTimeout })
       onAttempt?.({ stock_id: String(stockId), attempt, attempts, stage, status, location, retriable, error: cause.message })
       if (!retriable || attempt === attempts || pace.stopped) throw error
     } finally {
@@ -854,16 +859,22 @@ function cacheKey(stockId, quarter) {
 
 function cacheableStatement(parsed, quarter) {
   if (!parsed.ok || !parsed.statement_scope || !/仟元|千元/u.test(parsed.unit_declared ?? '')) return false
-  const { single_quarter: single, cumulative_ytd: ytd } = foldMopsColumns(parsed, { rocYear: quarter.roc_year })
-  if (!single?.comparable || !ytd?.comparable) return false
+  // 只驗當期原件。去年資料與 YoY 仍由原本的 fold 判定，年報不可當成第四季單季。
   const season = Number(quarter.season)
-  const current = single.current
-  return (current.season !== null ? Number(current.season) === season
-    : current.period_start_month === season * 3 - 2 && current.period_start_day === 1
-      && current.period_end_month === season * 3 && current.period_end_day === ytd.current.period_end_day)
-    && ytd.current.period_end_month === season * 3
-    && ytd.current.period_end_day === [31, 30, 30, 31][season - 1]
-    && (quarter.revenue === null || ytd.current.revenue === quarter.revenue)
+  const year = quarter.roc_year
+  const endMonth = season * 3
+  const endDay = [31, 30, 30, 31][season - 1]
+  const matchesEnd = col => col.period_end_month === endMonth && col.period_end_day === endDay
+  const single = parsed.columns.find(col => col.basis === 'single_quarter' && col.roc_year === year)
+  if (single && !(single.season !== null ? Number(single.season) === season
+    : single.period_start_month === endMonth - 2 && single.period_start_day === 1 && matchesEnd(single))) return false
+  const index = parsed.columns.findIndex(col =>
+    (col.basis === 'cumulative_ytd' && col.roc_year === year && matchesEnd(col))
+    || (season === 4 && col.label === `${year}年度`))
+  if (index < 0) return false
+  const current = mopsSlice(parsed, index)
+  return ['revenue', 'gross_profit', 'operating_income'].every(key =>
+    Number.isFinite(current[key]) && (quarter[key] === null || current[key] === quarter[key]))
 }
 
 function readSharedMops(root, stockId, quarter, retrievedInstant, seed) {
@@ -918,6 +929,7 @@ export async function collectCandidateFinancials({
   politeDelayMs = 2000,
   seedEpisode = process.env.JCV_MOPS_SEED_EPISODE,
   stopOnRepeated307 = process.env.JCV_MOPS_STOP_ON_REPEATED_307 === '1',
+  resumeOnDeadline = process.env.JCV_MOPS_RESUME_ON_DEADLINE === '1',
   mopsFetchOptions = {},
   allowSystemicGap = false,
 } = {}) {
@@ -993,8 +1005,8 @@ export async function collectCandidateFinancials({
   }
 
   // 先驗全部快取，再打缺件。前輪熔斷不會產 manifest，已成功的逐檔索引可接續。
-  // 當集已有 manifest 卻未通過指紋／實體驗證時，維持原本整批重抓契約。
-  const reuse = !refresh && !fs.existsSync(manifestPath)
+  // 當集指紋或個別 raw 漂移不影響其他公司已通過重驗的同季原件。
+  const reuse = !refresh
   const seeds = seedReceipts(podcastRoot, reuse && seedEpisode)
   const shared = new Map()
   const plannedIds = ids.filter((stockId) => {
@@ -1184,6 +1196,10 @@ export async function collectCandidateFinancials({
       }
       } catch (error) {
         if (error.retriable !== true) throw error
+        // 只有預算用完、尚無傳輸耗盡時，不把未發出的 POST 說成站方故障。
+        if (resumeOnDeadline && pace.stopped === 'MOPS_DEADLINE' && (!error.attempt || error.budgetTimeout) && !transportSummary.count) {
+          throw new CollectorError(`MOPS_DEADLINE_PENDING stock_ids=${[...missing].join(',')}`)
+        }
         const gap = {
           field: 'mops_income_statement', reason: 'MOPS_TRANSPORT_EXHAUSTED',
           status: error.status ?? null, attempts: error.attempt ?? null, location: error.location ?? null,
@@ -1251,6 +1267,11 @@ export async function collectCandidateFinancials({
     }
   }
 
+  // 單檔失敗未達熔斷，但後面尚有未嘗試的檔，不封存成之後無法補抓的同集 manifest。
+  if (resumeOnDeadline && pace.stopped === 'MOPS_DEADLINE' && !systemicMopsUnavailable
+    && candidates.some(c => c.gaps.some(gap => gap.reason === 'MOPS_TRANSPORT_EXHAUSTED' && gap.attempts === 0))) {
+    throw new CollectorError(`MOPS_DEADLINE_PENDING stock_ids=${[...missing].join(',')}`)
+  }
   // 演練明示連續 307 要停，即使只差一檔、未達系統性門檻也不能往下交。
   if (pace.stopped === 'MOPS_REPEATED_307') {
     throw new CollectorError(`MOPS_REPEATED_307 stock_ids=${[...missing].join(',')}`)

@@ -563,7 +563,7 @@
     },
     {
       "path": "podcast/tools/collect-candidate-financials.mjs",
-      "sha256": "eabb04e687874fa0e847530466e0e5b12d2193ad59acd9e1f92d734bce9b80b8"
+      "sha256": "097056ec60a81f585c2d3612c39a50a9bc2d448bfd762af9cb4553c2b6cac348"
     },
     {
       "path": "podcast/tools/collect-editorial-intake.mjs",
@@ -1515,7 +1515,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "2d265f07f8534b5353beb951003db80bcfe505a18e7e25788440fa81b13d755b"
+      "sha256": "33879086da31987934289cb443ca96910dd3dba57175a47441b01c4d8f7f794f"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",

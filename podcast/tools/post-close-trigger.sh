@@ -207,6 +207,7 @@ prepare_cowork() {
   prepare_start=$(( $(wc -l < "$LOG") + 1 ))
   # 絕對截止一路傳入 materials，handoff 前置步驟花掉的時間不能重新起算。
   # 向下取整並預留兩秒給 collector 落檔，保留 JP-72 的通知與 flush 預算。
+  JCV_MOPS_RESUME_ON_DEADLINE="$MOPS_RESUME" \
   JCV_MOPS_DEADLINE_MS=$(( ($(date +%s) + RETRY_UNTIL - SECONDS - 2) * 1000 )) \
   "$NODE_BIN" tools/run-cowork-handoff.mjs --episode "$ACTIVE_EPISODE" --phase research --mode prepare >> "$LOG" 2>&1
   prepare_rc=$?
@@ -1103,13 +1104,16 @@ ACTIVE_EPISODE="$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys
 
 # 採兩套排程較早的下一格（正式 timer 每十分鐘，15:01 首輪只有九分鐘）。
 # producer.lock 隨程序釋放；全輪共用同一截止，預留 60 秒 flush 及 30 秒通知、收尾。
-RETRY_UNTIL="$(/usr/bin/python3 - "${PODCAST_TEST_NOW:-$STARTED_AT}" <<'BUDGET_PY'
+BUDGET="$(/usr/bin/python3 - "${PODCAST_TEST_NOW:-$STARTED_AT}" <<'BUDGET_PY'
 import sys
 from datetime import datetime
 start = datetime.fromisoformat(sys.argv[1].replace("Z", "+00:00")).timestamp()
-print(600 - int(start % 600) - 90)
+from zoneinfo import ZoneInfo
+# 沿用同一個台北時間 18:00 末輪界線，不增加排程。
+print(600 - int(start % 600) - 90, int(datetime.fromtimestamp(start, ZoneInfo("Asia/Taipei")).hour < 18))
 BUDGET_PY
-)" || RETRY_UNTIL=0
+)" || BUDGET="0 0"
+read -r RETRY_UNTIL MOPS_RESUME <<< "$BUDGET"
 
 # 分類必須在 Friday intake、任何 collector 與任何 write_witness 之前跑完。
 if [ "${ACTIVE_EPISODE#ep}" -ge 53 ]; then

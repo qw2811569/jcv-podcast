@@ -2662,3 +2662,21 @@ test('JP-75 盤後交接帶共用截止，缺件清單改變也只送一次', t 
   assert.ok(at > start && at <= Date.now() + 510000)
   assert.match(retry.logText(), /POSTCLOSE_NOTIFICATION deduped/)
 })
+
+test('JP-75 只在末輪前保留跨輪續抓機會，未完成不建 brief', t => {
+  for (const [hour, expected] of [['17:50', '1'], ['18:00', '0']]) {
+    const options = { ...WEDNESDAY_EP53, existingArtifacts: EXISTING_CANONICALS, existingWitness: CURRENT_WITNESS,
+      now: '2026-09-09T' + hour + ':00+08:00' }
+    const result = makeFixture(t, RETRY_FAKE_NODE(`
+      if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+        echo "$JCV_MOPS_RESUME_ON_DEADLINE" > resume
+        echo 'COWORK_MATERIALS_BLOCKED MOPS_DEADLINE_PENDING stock_ids=000001,000002' >&2
+        exit 1
+      fi
+    `), options)
+    assert.deepEqual(result.lines('resume'), [expected])
+    assert.equal(result.witnessBytesAfter, result.witnessBytesBefore)
+    assert.doesNotMatch(result.lines('invocations').join(' '), /check-cowork-brief/)
+    if (expected === '0') assert.equal(result.child.status, 1)
+  }
+})
