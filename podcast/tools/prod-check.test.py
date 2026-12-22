@@ -248,7 +248,10 @@ class ProductionCheck(unittest.TestCase):
                       status='PENDING_OFFICIAL_DATA', exit_code=1))
         write(log, run('postclose', '2025-06-06 16:00:05', 1, json.dumps(record)) + log.read_text())
         self.all_ok()
-        write(log, run('postclose', '2025-06-06 15:33:05', 1, 'not PENDING_OFFICIAL_DATA') + log.read_text())
+        same_day = run('postclose', '2025-06-06 15:33:05', 1, 'not PENDING_OFFICIAL_DATA') + log.read_text()
+        write(log, same_day)
+        self.assertEqual(self.execute()['postclose']['detail'], '近七天異常結束 1 次，之後都已補跑成功')
+        write(log, run('postclose', '2025-06-04 15:33:05', 1, 'not PENDING_OFFICIAL_DATA') + same_day)
         result = self.execute()
         self.assertEqual(result['postclose']['status'], 'log_error')
         self.assertEqual(result['lane-exits']['status'], 'ok')
@@ -330,6 +333,75 @@ class ProductionCheck(unittest.TestCase):
         write(self.feed, dict(date='2025-06-06', status='DONE', preparation=dict(core_ready=True)))
         write(self.state / 'drive-feed/logs/stderr.log', 'BATCH_RECEIPT 2025-06-06 INCOMPLETE')
         self.assertEqual(self.execute()['drive-feed']['status'], 'log_error')
+
+    def feed_state(self, slot, *core_gaps, core_ready=False):
+        day = '2025-06-04' if slot == 'wed' else '2025-06-06'
+        write(self.feed.with_name(f'{day}-{slot}.json'), dict(date=day, status='DONE', preparation=dict(
+            status='READY_PARTIAL', core_ready=core_ready, core_gaps=list(core_gaps), gaps=['x'])))
+
+    def feed_item(self, now=NOW):
+        return self.execute(now)['drive-feed']
+
+    def test_feed_requires_the_brief_only_when_it_is_due(self):
+        brief = 'ep12/cowork/brief.research.json: missing producer brief'
+        receipt = json.dumps(dict(status='BATCH_RECEIPT', date='2025-06-04', receipt_status='INCOMPLETE',
+                                  dispatch=dict(reason='BRIEF_NOT_PRODUCED')))
+        write(self.state / 'drive-feed/logs/stderr.log', receipt)
+        for slot, now, status in [('wed', '2025-06-04T18:00:00', 'ok'), ('fri-1', '2025-06-06T16:00:00', 'ok'),
+                                  ('fri-2', '2025-06-06T19:00:00', 'log_error')]:
+            with self.subTest(slot=slot):
+                self.feed_state(slot, brief)
+                item = self.feed_item(now)
+                self.assertEqual(item['status'], status)
+                self.assertIn('EP12 研究重點沒產出', item['detail'])
+                self.assertEqual('還沒到期' in item['detail'], status == 'ok')
+
+    def test_feed_names_the_gap_and_ignores_optional_ones(self):
+        self.feed_state('fri-2', core_ready=True)
+        self.assertEqual(self.feed_item()['status'], 'ok')
+        self.feed_state('fri-2', 'ep10/published-calls.json: missing', 'https://invalid.example/DO_NOT_ECHO')
+        item = self.feed_item()
+        self.assertEqual(item['status'], 'log_error')
+        self.assertIn('EP10 公布名單缺件', item['detail'])
+        self.assertIn('其他核心資料缺件', item['detail'])
+        self.assertNotIn('DO_NOT_ECHO', item['detail'])
+
+    def test_feed_receipts_of_the_latest_day(self):
+        for day, status in [('2025-06-04', 'ok'), ('2025-06-06', 'log_error')]:
+            write(self.state / 'drive-feed/logs/stderr.log', json.dumps(dict(
+                status='BATCH_RECEIPT', date=day, receipt_status='INCOMPLETE', dispatch=dict(reason='OTHER'))))
+            self.assertEqual(self.feed_item()['status'], status, day)
+
+    def test_mirror_recovers_with_a_later_complete_batch(self):
+        for key, report in [('blocked-data-mirror', self.daily), ('weekly-market', self.weekly)]:
+            with self.subTest(key=key):
+                self.stderr(key, 'TimeoutExpired', 2.5)
+                item = self.execute()[key]
+                self.assertEqual((item['status'], item['detail']), ('ok', '七天內出過錯，之後的批次已完成'))
+                original = report.read_text()
+                write(report, original.replace('DONE', 'FAILED').replace('NO_NEW_FILES', 'FAILED'))
+                self.assertEqual(self.execute()[key]['status'], 'log_error')
+                write(report, original)
+                self.stderr(key, 'TimeoutExpired', 0.5)
+                self.assertEqual(self.execute()[key]['status'], 'log_error')
+
+    def test_lane_failure_made_up_by_a_later_run(self):
+        good = self.release.read_text()
+        write(self.release, run('release', '2025-06-07 00:00:00', 1) + good)
+        item = self.execute()['release']
+        self.assertEqual((item['status'], item['detail']), ('ok', '近七天異常結束 1 次，之後都已補跑成功'))
+        # A run on another day does not replace the output of a scheduled slot.
+        log = self.logs / 'postclose.log'
+        good = log.read_text()
+        write(log, run('postclose', '2025-06-04 18:00:00', 1) + good)
+        item = self.execute()['postclose']
+        self.assertEqual((item['status'], item['detail']), ('log_error', '近七天異常結束 1 次'))
+        write(log, run('postclose', '2025-06-04 17:00:00', 1) + run('postclose', '2025-06-04 18:00:00') + good)
+        self.assertEqual(self.execute()['postclose']['status'], 'ok')
+        write(log, run('postclose', '2025-06-03 18:00:00', 1) + run('postclose', '2025-06-04 17:00:00', 1)
+              + run('postclose', '2025-06-04 18:00:00') + good)
+        item = self.execute()['postclose']
+        self.assertEqual((item['status'], item['detail']), ('log_error', '近七天異常結束 2 次，其中 1 次沒有補跑成功'))
 
     def stderr(self, key, text, age=1):
         from datetime import datetime
