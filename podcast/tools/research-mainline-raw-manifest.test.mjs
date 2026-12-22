@@ -31,11 +31,15 @@ const EXPECTED_ARTIFACT_PATHS = Object.freeze([
   'ep90/published-calls.json',
   'ep90/research-mainline-shadow-settlement.json',
   'ep92/definition-lock.json',
+  'ep92/published-calls.json',
   'ep92/research-mainline-shadow-settlement.json',
   'ep92/reveal-daily.json',
   'ep92/reveal-scan-contract.json',
+  'ep94/definition-lock.json',
+  'ep94/reveal-daily.json',
+  'ep94/reveal-scan-contract.json',
 ])
-const EXPECTED_RAW_COUNT = 19
+const EXPECTED_RAW_COUNT = 34
 
 const DAILY_PRICES = Object.freeze({
   '20260828': { twse: [98, 100], tpex: [49, 50] },
@@ -44,6 +48,11 @@ const DAILY_PRICES = Object.freeze({
   '20260902': { twse: [104, 105], tpex: [52, 53] },
   '20260903': { twse: [104, 105], tpex: [52, 53] },
   '20260904': { twse: [106, 112], tpex: [54, 56] },
+  '20260907': { twse: [108, 110], tpex: [57, 58] },
+  '20260908': { twse: [110, 112], tpex: [58, 59] },
+  '20260909': { twse: [110, 112], tpex: [58, 59] },
+  '20260910': { twse: [110, 112], tpex: [58, 59] },
+  '20260911': { twse: [114, 118], tpex: [59, 60] },
 })
 
 async function fixture(t) {
@@ -55,33 +64,6 @@ async function fixture(t) {
   fs.mkdirSync(rawDir, { recursive: true })
   fs.mkdirSync(outside, { recursive: true })
 
-  // Synthetic published calls using non-real placeholder codes/names.
-  const publishedCalls = {
-    episode: 'EP90',
-    window: { start: '2026-08-31', end: '2026-09-04' },
-    calls: [
-      { call_id: 'EP90-1001', code: '1001', name: '測試上市', market: 'twse', scored: true },
-      { call_id: 'EP90-1002', code: '1002', name: '測試上櫃', market: 'tpex', scored: true },
-    ],
-  }
-  const publishedReceipt = writeJson(root, 'ep90/published-calls.json', publishedCalls)
-  const publishedRef = refOnly(publishedReceipt)
-
-  const lock = {
-    episode: 'EP92',
-    evaluation_window: { start: '2026-08-31', end: '2026-09-04' },
-    price_window: {
-      start_rule: 'previous_trading_session(evaluation_window.start)',
-      start_expected: '2026-08-28',
-      end: '2026-09-04',
-    },
-    scoring_population: {
-      source_episode: 'EP90',
-      codes: ['1001', '1002'],
-      source_published_snapshot: publishedRef,
-    },
-  }
-  const lockReceipt = writeJson(root, 'ep92/definition-lock.json', lock)
   const fetchedRaw = new Map()
 
   // Offline synthetic fetcher that persists content-addressed raw payloads inside the temp root.
@@ -97,7 +79,7 @@ async function fixture(t) {
           tables: [{
             title: '報酬指數(臺灣證券交易所)',
             fields: ['報酬指數', '收盤指數'],
-            data: [['發行量加權股價報酬指數', date === '20260904' ? 1010 : 1000]],
+            data: [['發行量加權股價報酬指數', date === '20260911' ? 1020 : date === '20260904' ? 1010 : 1000]],
           }],
         }
       } else {
@@ -124,7 +106,12 @@ async function fixture(t) {
         }],
       }
     } else if (u.pathname.endsWith('/TWT49U')) {
-      body = { stat: '很抱歉，沒有符合條件的資料!', strDate: '20260828', endDate: '20260904', data: [] }
+      body = {
+        stat: '很抱歉，沒有符合條件的資料!',
+        strDate: u.searchParams.get('startDate'),
+        endDate: u.searchParams.get('endDate'),
+        data: [],
+      }
     } else if (u.pathname.endsWith('/tpex_exright_prepost')) {
       body = [{ ExRrightsExDividendDate: '1150101', SecuritiesCompanyCode: '9999' }]
     } else if (u.pathname.endsWith('/tpex_spendi_history')) {
@@ -151,56 +138,105 @@ async function fixture(t) {
     return { json: body, raw_sha256: digest }
   }
 
-  const scan = await collectLockedScan({
-    episodeArg: 'ep92',
-    lock,
-    sourceCalls: publishedCalls.calls,
-    fetcher,
-    podcastDir: root,
-    mainline: false,
+  // Synthetic published calls using non-real placeholder codes/names.
+  const makeWeek = async ({ srcEp, revEp, evalStart, evalEnd, prevSession, entryPrices, exitPrices }) => {
+    const calls = [
+      { call_id: `${srcEp.toUpperCase()}-1001`, code: '1001', name: '測試上市', market: 'twse', scored: true },
+      { call_id: `${srcEp.toUpperCase()}-1002`, code: '1002', name: '測試上櫃', market: 'tpex', scored: true },
+    ]
+    const publishedReceipt = writeJson(root, `${srcEp}/published-calls.json`, {
+      episode: srcEp.toUpperCase(),
+      window: { start: evalStart, end: evalEnd },
+      calls,
+    })
+    const lock = {
+      episode: revEp.toUpperCase(),
+      evaluation_window: { start: evalStart, end: evalEnd },
+      price_window: {
+        start_rule: 'previous_trading_session(evaluation_window.start)',
+        start_expected: prevSession,
+        end: evalEnd,
+      },
+      scoring_population: {
+        source_episode: srcEp.toUpperCase(),
+        codes: ['1001', '1002'],
+        source_published_snapshot: refOnly(publishedReceipt),
+      },
+    }
+    const lockReceipt = writeJson(root, `${revEp}/definition-lock.json`, lock)
+    const scan = await collectLockedScan({
+      episodeArg: revEp,
+      lock,
+      sourceCalls: calls,
+      fetcher,
+      podcastDir: root,
+      mainline: false,
+    })
+    const scanReceipt = writeJson(root, `${revEp}/reveal-scan-contract.json`, scan)
+    const daily = mainlineDailyFromScan({ podcastDir: root, episodeArg: revEp, scan })
+    const dailyReceipt = writeJson(root, `${revEp}/reveal-daily.json`, daily)
+    return {
+      dailyRef: refOnly(dailyReceipt),
+      artifacts: [publishedReceipt, lockReceipt, scanReceipt, dailyReceipt],
+      results: [
+        {
+          stock_id: '1001',
+          entry_price: entryPrices[0],
+          entry_price_source: { date: evalStart, field: 'open' },
+          exit_price: exitPrices[0],
+          exit_price_source: { date: evalEnd, field: 'close' },
+        },
+        {
+          stock_id: '1002',
+          entry_price: entryPrices[1],
+          entry_price_source: { date: evalStart, field: 'open' },
+          exit_price: exitPrices[1],
+          exit_price_source: { date: evalEnd, field: 'close' },
+        },
+      ],
+    }
+  }
+
+  const week1 = await makeWeek({
+    srcEp: 'ep90', revEp: 'ep92', evalStart: '2026-08-31', evalEnd: '2026-09-04',
+    prevSession: '2026-08-28', entryPrices: [102, 51], exitPrices: [112, 56],
   })
-  const scanReceipt = writeJson(root, 'ep92/reveal-scan-contract.json', scan)
+  const week2 = await makeWeek({
+    srcEp: 'ep92', revEp: 'ep94', evalStart: '2026-09-07', evalEnd: '2026-09-11',
+    prevSession: '2026-09-04', entryPrices: [108, 57], exitPrices: [118, 60],
+  })
 
-  const daily = mainlineDailyFromScan({ podcastDir: root, episodeArg: 'ep92', scan })
-  const dailyReceipt = writeJson(root, 'ep92/reveal-daily.json', daily)
-  const dailyRef = refOnly(dailyReceipt)
+  // Direct data/raw/<sha256>.json entry in source_refs (covers deriveResearchMainlineRawManifest direct-raw branch).
+  const directRawBytes = JSON.stringify({ synthetic: true, kind: 'direct-raw-fixture' })
+  const directRawSha = sha(directRawBytes)
+  const directRawPath = `data/raw/${directRawSha}.json`
+  fs.writeFileSync(path.join(rawDir, `${directRawSha}.json`), directRawBytes)
+  fetchedRaw.set(directRawPath, { path: directRawPath, sha256: directRawSha, bytes: Buffer.byteLength(directRawBytes) })
 
-  const closedReceipt = writeJson(root, 'ep90/research-mainline-shadow-settlement.json', {
+  const firstSettlementReceipt = writeJson(root, 'ep90/research-mainline-shadow-settlement.json', {
     status: 'CLOSED_POSITIONS',
-    price_evidence_ref: dailyRef,
-    source_refs: [{ role: 'MARKET', ...dailyRef }],
-    results: [
-      {
-        stock_id: '1001',
-        entry_price: 102,
-        entry_price_source: { date: '2026-08-31', field: 'open' },
-        exit_price: 112,
-        exit_price_source: { date: '2026-09-04', field: 'close' },
-      },
-      {
-        stock_id: '1002',
-        entry_price: 51,
-        entry_price_source: { date: '2026-08-31', field: 'open' },
-        exit_price: 56,
-        exit_price_source: { date: '2026-09-04', field: 'close' },
-      },
+    price_evidence_ref: week1.dailyRef,
+    source_refs: [{ role: 'MARKET', ...week1.dailyRef }],
+    results: week1.results,
+  })
+  const firstSettlementRef = refOnly(firstSettlementReceipt)
+  const secondSettlementReceipt = writeJson(root, 'ep92/research-mainline-shadow-settlement.json', {
+    status: 'CLOSED_POSITIONS',
+    price_evidence_ref: week2.dailyRef,
+    source_refs: [
+      { role: 'MARKET', ...week2.dailyRef },
+      { role: 'DIRECT_RAW', path: directRawPath, sha256: directRawSha },
     ],
+    results: week2.results,
   })
-  const closedRef = refOnly(closedReceipt)
-  const cashReceipt = writeJson(root, 'ep92/research-mainline-shadow-settlement.json', {
-    status: 'CLOSED_CASH',
-    price_evidence_ref: null,
-    results: [],
-    source_refs: [],
-  })
-  const cashRef = refOnly(cashReceipt)
+  const secondSettlementRef = refOnly(secondSettlementReceipt)
 
   writeJson(root, 'data/strategy-evaluation/research-mainline-shadow-index.json', {
     contract_version: 'research-mainline-shadow-index-v1',
     strategy_id: 'research-mainline-shadow-v1',
     entries: [
-      { episode: 'ep90', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-08-28', issuance_ref: null, settlement_ref: closedRef },
-      { episode: 'ep92', cohort_kind: 'WEEKLY', sequence: 2, selection_date: '2026-09-04', issuance_ref: null, settlement_ref: cashRef },
+      { episode: 'ep90', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-08-28', issuance_ref: null, settlement_ref: firstSettlementRef },
+      { episode: 'ep92', cohort_kind: 'WEEKLY', sequence: 2, selection_date: '2026-09-04', issuance_ref: null, settlement_ref: secondSettlementRef },
     ],
   })
 
@@ -208,8 +244,8 @@ async function fixture(t) {
   const manifest = {
     contract_version: 'research-mainline-raw-manifest-v1',
     index_path: 'data/strategy-evaluation/research-mainline-shadow-index.json',
-    settlement_refs: [closedRef, cashRef],
-    artifacts: sortedByPath([publishedReceipt, closedReceipt, lockReceipt, cashReceipt, dailyReceipt, scanReceipt]),
+    settlement_refs: [firstSettlementRef, secondSettlementRef],
+    artifacts: sortedByPath([...week1.artifacts, ...week2.artifacts, firstSettlementReceipt, secondSettlementReceipt]),
     raw: sortedByPath(fetchedRaw.values()),
   }
   writeJson(root, RAW_MANIFEST_PATH, manifest)

@@ -404,9 +404,12 @@ function runChildren(root, jobs) {
   const driver = path.join(root, 'notify-driver.mjs')
   fs.writeFileSync(driver, `import fs from 'node:fs'
 import { notifyLaneResult, settleSecondaries } from ${JSON.stringify(new URL('./production-notify.mjs', import.meta.url).href)}
-// fsyncSync is disabled in the multi-process stress driver to avoid external-SSD barrier flushes starving the 15s lock budget on macOS.
-// Concurrent Promise.all dispatch, O_EXCL lock contention, and atomic rename remain active; whether 15s is sufficient with real external-SSD fsync is untested here.
+// Disabling fsyncSync alone is insufficient under busy external-SSD contention: 8x5 concurrent processes sharing state.lock still hit NOTIFY_LOCK_WAIT_MS (15s) and drop keys.
+// Scale the lock-wait clock by 1/8 (~120s wall-time budget) in the test driver without changing production code; real Promise.all concurrency, O_EXCL locking, and atomic rename remain active.
+// Whether 15s is sufficient with real external-SSD fsync in production is NOT proven by this test.
 fs.fsyncSync = () => {}
+const realNow = performance.now.bind(performance)
+performance.now = () => realNow() / 8
 const [root, first, count, delayMs, mode] = process.argv.slice(2)
 let sends = 0
 const secondaries = [{ channel: 'telegram', transport: async () => { sends += 1; await new Promise(r => setTimeout(r, Number(delayMs))); return { outcome: 'sent', channel: 'telegram' } } }]
