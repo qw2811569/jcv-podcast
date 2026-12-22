@@ -425,6 +425,7 @@
     "tools/lib/card-output-applicability.mjs",
     "tools/lib/card-qa-base.mjs",
     "tools/lib/card-role-projection.mjs",
+    "tools/lib/compute-verdicts-fixture.mjs",
     "tools/lib/correction-display-decisions.mjs",
     "tools/lib/cowork-editorial-review.mjs",
     "tools/lib/cowork-handoff-receipt.mjs",
