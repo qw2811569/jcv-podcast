@@ -1,6 +1,6 @@
 {
   "schema": "podcast-runtime-external-inputs/v1",
-  "reason": "Existing mutable content, state, generated projections and historical research are owned by runtime producers; never overwrite them during source installation.",
+  "reason": "Existing mutable content, state, generated projections and historical research are owned by runtime producers; never overwrite them during source installation. Candidate financials keep per-quarter receipts under podcast/data/mops-income-cache/ and content-addressed responses under podcast/data/raw/.",
   "paths": [
     "podcast/每週對帳單.html",
     "podcast/episode-registry.json",

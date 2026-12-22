@@ -2636,3 +2636,47 @@ test('JP-72 週三 intake 的事件來源失敗，行情、族群與對帳單各
   assert.match(f.lines('invocations').join('\n'), /verify-weekly-scorecard.mjs/u)
   assert.doesNotMatch(f.lines('invocations').join('\n'), /run-slot|run-cowork-handoff/u)
 })
+
+test('JP-75 盤後交接帶共用截止，缺件清單改變也只送一次', t => {
+  const options = { ...WEDNESDAY_EP53, existingArtifacts: EXISTING_CANONICALS, existingWitness: CURRENT_WITNESS,
+    env: { PODCAST_DISABLE_TELEGRAM_ALERT: '0' } }
+  const fixture = setupFixtureDir(t, options)
+  installTestSender(fixture)
+  const run = ids => runTrigger(fixture, RETRY_FAKE_NODE(`
+    if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+      echo "$JCV_MOPS_DEADLINE_MS" >> deadlines
+      echo "COWORK_MATERIALS_BLOCKED MOPS_SYSTEMIC_UNAVAILABLE exhausted=3 planned=5 threshold=3 stock_ids=${ids}" >&2
+      exit 1
+    fi
+    if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi
+  `), options)
+  const start = Date.now()
+  const first = run('000001,000002,000003,000004,000005')
+  assert.equal(first.child.status, 1, first.logText())
+  const retry = run('000002,000003,000004,000005')
+  assert.equal(retry.child.status, 1)
+  console.log('fake Telegram', retry.lines('sent'))
+  assert.equal(retry.lines('sent').length, 1, retry.logText() + retry.child.stderr)
+  assert.match(JSON.parse(retry.lines('sent')[0]).body, /ep53 cowork-prepare.*MOPS_SYSTEMIC_UNAVAILABLE.*缺 5 檔.*000001,000002,000003,000004,000005/)
+  const at = Number(first.lines('deadlines')[0])
+  assert.ok(at > start && at <= Date.now() + 510000)
+  assert.match(retry.logText(), /POSTCLOSE_NOTIFICATION deduped/)
+})
+
+test('JP-75 只在末輪前保留跨輪續抓機會，未完成不建 brief', t => {
+  for (const [hour, expected] of [['17:50', '1'], ['18:00', '0']]) {
+    const options = { ...WEDNESDAY_EP53, existingArtifacts: EXISTING_CANONICALS, existingWitness: CURRENT_WITNESS,
+      now: '2026-09-09T' + hour + ':00+08:00' }
+    const result = makeFixture(t, RETRY_FAKE_NODE(`
+      if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+        echo "$JCV_MOPS_RESUME_ON_DEADLINE" > resume
+        echo 'COWORK_MATERIALS_BLOCKED MOPS_DEADLINE_PENDING stock_ids=000001,000002' >&2
+        exit 1
+      fi
+    `), options)
+    assert.deepEqual(result.lines('resume'), [expected])
+    assert.equal(result.witnessBytesAfter, result.witnessBytesBefore)
+    assert.doesNotMatch(result.lines('invocations').join(' '), /check-cowork-brief/)
+    if (expected === '0') assert.equal(result.child.status, 1)
+  }
+})
