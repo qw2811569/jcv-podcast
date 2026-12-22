@@ -10,7 +10,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
 const source = ['--source', 'owner-ruled-card']
 
-function fixture(t, number = 70) {
+function fixture(t, number = 70, names = ['甲樣本', '乙樣本', '丙樣本', '丁樣本']) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   const ep = `ep${number}`, episode = ep.toUpperCase(), reveal_episode = `EP${number + 2}`
@@ -30,7 +30,7 @@ function fixture(t, number = 70) {
   write('offline.mjs', "globalThis.fetch = () => { throw Error('unexpected fetch') }")
   const run = (tool, flags) => spawnSync(process.execPath, ['--import', file('offline.mjs'),
     file(`tools/${tool}-published-calls.mjs`), ep, ...flags], { cwd: root, encoding: 'utf8' })
-  const calls = ['甲樣本', '乙樣本', '丙樣本', '丁樣本'].map((name, i) => ({
+  const calls = names.map((name, i) => ({
     code: `000${i + 1}`, name, order: i + 1, quadrant: 2,
   }))
   json('episode-registry.json', { episodes: {
@@ -287,9 +287,8 @@ test('retro 中斷後續寫同一筆交易，完成後不能再入帳', t => {
   assert.equal(f.read('tools/biaotai-history.json').owner_ruled_cards.length, 1)
 })
 
-test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
-  const f = fixture(t, 80)
-  fs.mkdirSync(f.file('ep82'))
+function syntheticPrices(f, reveal) {
+  fs.mkdirSync(f.file(reveal))
   const calls = f.read('roster.json').calls
   const quotes = ['20261106', '20261113'].flatMap((date, i) => [
     { market: 'twse', url: `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${date}&type=ALLBUT0999&response=json`,
@@ -303,6 +302,11 @@ test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
       ] } },
   ])
   f.json('prices.json', { quotes })
+}
+
+test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
+  const f = fixture(t, 80)
+  syntheticPrices(f, 'ep82')
   pass(f.freeze())
   const snapshot = fs.readFileSync(f.file(f.snapshot))
   pass(f.freeze([...source, '--settle', '--official-prices', 'prices.json']))
@@ -311,4 +315,322 @@ test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
   assert.deepEqual(scoring.items.map(row => row.price_end), [51, 51, 59, 59])
   assert.deepEqual(fs.readFileSync(f.file(f.snapshot)), snapshot)
   pass(f.verify())
+})
+
+function amend(f, file, change) {
+  const data = f.read(file)
+  change(data)
+  f.json(file, data)
+}
+
+const review = { episode: 'EP70', reveal_episode: 'EP72', reviewer: 'reviewer-a', reviewed_at: '2026-11-14T00:00:00Z' }
+const asr = '[00:05] 假樣，今天\n[00:15] 漲兩成四。\n[00:24] 已樣，追高別上。\n[00:40] 丙樣本、丁樣本'
+
+function withAliases(f, text = asr) {
+  f.write('recording.md', text)
+  amend(f, 'packet.json', p => { p.recording.sha256 = sha(text) })
+  amend(f, 'attest.json', a => {
+    a.items[0].return_pct = '+24.0%'
+    a.items[1].role = '追高別上'
+  })
+  f.json('aliases.json', { ...review, transcript_sha256: sha(text),
+    statement: 'I independently checked each transcript alias against the recording transcript and reveal card',
+    items: [
+      { code: '0001', name: '甲樣本', reviewer: review.reviewer, at: '[00:05]', heard: '假樣', evidence: '漲兩成四' },
+      { code: '0002', name: '乙樣本', reviewer: review.reviewer, at: '[00:24]', heard: '已樣', evidence: '追高別上' },
+    ] })
+  f.args.push('--transcript-aliases', 'aliases.json')
+}
+
+function withPublished(f) {
+  const items = f.read('attest.json').items
+  items[0].verdict = '失準'
+  items[2].verdict = '中'
+  const quotes = items.map((row, quote_index) => {
+    Object.assign(row, { quote_index, reviewer: review.reviewer })
+    return { text: row.name + ' ' + row.verdict, count: 1 }
+  })
+  const body = quotes.map(q => q.text).join('\n')
+  f.write('body.txt', body)
+  f.json('published.json', { ...review, platform: 'IG', publication_id: 'synthetic-post',
+    published_at: '2026-11-12T16:00:00Z', body: { file: 'body.txt', sha256: sha(body) },
+    statement: 'I independently inspected the published text and transcribed every reveal verdict', quotes, items })
+  amend(f, 'attest.json', a => { a.items[0].verdict = ''; delete a.items[1].verdict })
+  f.args.push('--published-verdicts', 'published.json')
+}
+
+test('retro 錯字對照與已發布內文可合用，保留逐字稿、兩種推定及原件，脫離輸入重驗', t => {
+  const f = fixture(t)
+  withAliases(f)
+  withPublished(f)
+  pass(f.freeze())
+  const recorded = f.read(`${f.archive}/recorded-verdicts.json`)
+  assert.deepEqual(recorded.transcript_aliases, {
+    source: '依聽寫錯字對照推定', codes: ['0001', '0002'], window_seconds: 10,
+    sha256: sha(fs.readFileSync(f.file('aliases.json'))),
+  })
+  assert.equal(recorded.published_verdicts.source, '已發布內文（推定）')
+  assert.equal(recorded.published_verdicts.body_sha256, f.read('published.json').body.sha256)
+  assert.deepEqual(recorded.items, f.read('published.json').items.map(({ code, verdict }) => ({ code, verdict })))
+  for (const [file, saved] of [['recording.md', 'recording.md'], ['aliases.json', 'transcript-aliases.json'],
+    ['published.json', 'published-verdicts.json'], ['body.txt', 'published-body.txt']]) {
+    assert.deepEqual(fs.readFileSync(f.file(file)), fs.readFileSync(f.file(`${f.archive}/${saved}`)))
+    fs.unlinkSync(f.file(file))
+  }
+  pass(f.verify([]))
+  pass(f.verify())
+})
+
+test('retro 單用對照可採負報酬，窗外同字可分屬兩檔', t => {
+  const f = fixture(t)
+  withAliases(f, asr.replace('漲兩成四', '跌24%').replace('00:24', '00:26').replace('已樣', '假樣'))
+  amend(f, 'attest.json', a => { a.items[0].return_pct = '-24.0%' })
+  amend(f, 'aliases.json', a => {
+    a.items[0].evidence = '跌24%'
+    Object.assign(a.items[1], { heard: '假樣', at: '[00:26]' })
+  })
+  pass(f.freeze())
+  pass(f.verify())
+})
+
+test('retro 只採內文時允許卡②和 recorded 都無判定，回驗會重比判定', t => {
+  const f = fixture(t)
+  withPublished(f)
+  for (const file of ['attest.json', 'packet.json']) amend(f, file, a => a.items.forEach(row => { delete row.verdict }))
+  pass(f.freeze())
+  pass(f.verify())
+  const saved = `${f.archive}/recorded-verdicts.json`
+  amend(f, saved, a => { a.items[0].verdict = '平手' })
+  amend(f, f.snapshot, s => { s.source_refs.find(r => r.path === saved).sha256 = sha(fs.readFileSync(f.file(saved))) })
+  block(f.verify(), /判定/u)
+})
+
+for (const [name, change, error] of [
+  ['少簽一檔', a => { delete a.items[0].reviewer }, /簽名/u],
+  ['不存在時間', a => { a.items[0].at = '[00:06]' }, /時間點/u],
+  ['heard 在別行', a => { a.items[0].heard = '已樣' }, /heard/u],
+  ['空聽寫字', a => { a.items[0].heard = '' }, /heard/u],
+  ['跨窗', a => { a.items[0].evidence = '追高別上' }, /窗/u],
+  ['數字不符', (_, f) => amend(f, 'attest.json', a => { a.items[0].return_pct = '+25%' }), /佐證/u],
+  ['正負相反', (_, f) => amend(f, 'attest.json', a => { a.items[0].return_pct = '-24%' }), /佐證/u],
+  ['角色不符', (_, f) => amend(f, 'attest.json', a => { a.items[1].role = '先等等' }), /佐證/u],
+  ['同窗同字', (a, f) => {
+    const text = asr.replace('已樣', '假樣')
+    f.write('recording.md', text)
+    amend(f, 'packet.json', p => { p.recording.sha256 = sha(text) })
+    a.transcript_sha256 = sha(text)
+    a.items[1].heard = '假樣'
+  }, /同窗/u],
+  ['錯綁原件', a => { a.transcript_sha256 = '0'.repeat(64) }, /SHA/u],
+  ['缺一列', a => a.items.pop(), /錄音缺 乙樣本/u],
+  ['跨檔姓名', a => { a.items[0].name = '乙樣本' }, /姓名/u],
+  ['重複代號', a => a.items.push(a.items[0]), /重複/u],
+]) {
+  test(`retro 錯字對照拒絕${name}`, t => {
+    const f = fixture(t)
+    withAliases(f)
+    amend(f, 'aliases.json', a => change(a, f))
+    block(f.freeze(), error)
+    assert.equal(fs.existsSync(f.file(f.archive)), false)
+  })
+}
+
+for (const [name, change, error] of [
+  ['非三詞', p => { p.items[0].verdict = '大中' }, /三詞/u],
+  ['順序', p => p.items.reverse(), /排序/u],
+  ['名稱', p => { p.items[0].name = '乙樣本' }, /姓名/u],
+  ['缺平台', p => { p.platform = ' ' }, /平台/u],
+  ['缺發布識別碼', p => { delete p.publication_id }, /識別碼/u],
+  ['原件不符', p => { p.body.sha256 = '0'.repeat(64) }, /SHA/u],
+  ['無時區', p => { p.published_at = '2026-11-13T00:00:00' }, /ISO/u],
+  ['發布太早', p => { p.published_at = '2026-11-12T15:59:59Z' }, /air_date/u],
+  ['先審後發', p => { p.published_at = '2026-11-14T01:00:00Z' }, /審閱時間早於發布/u],
+  ['發布在未來', p => { p.published_at = '2999-01-01T00:00:00Z' }, /時間/u],
+  ['卡②姓名不符', (_, f) => amend(f, 'attest.json', a => { a.items[0].name = '乙樣本' }), /卡②轉錄姓名/u],
+  ['卡②順序不符', (_, f) => amend(f, 'attest.json', a => a.items.reverse()), /卡②轉錄名單/u],
+]) {
+  test(`retro 已發布內文拒絕${name}`, t => {
+    const f = fixture(t)
+    withPublished(f)
+    amend(f, 'published.json', p => change(p, f))
+    block(f.freeze(), error)
+    assert.equal(fs.existsSync(f.file(f.snapshot)), false)
+  })
+}
+
+for (const [flag, file, setup] of [
+  ['--transcript-aliases', 'aliases.json', withAliases],
+  ['--published-verdicts', 'published.json', withPublished],
+]) {
+  for (const [key, value, error] of [
+    ['reviewer', 'unknown', /代號/u], ['statement', 'other', /聲明/u],
+    ['reviewed_at', '2026-11-12T15:59:59Z', /air_date/u], ['reviewed_at', '2999-11-14T00:00:00Z', /時間/u],
+  ]) {
+    test(`retro ${flag} 拒絕錯誤 ${key} ${value}`, t => {
+      const f = fixture(t)
+      setup(f)
+      amend(f, file, data => { data[key] = value })
+      block(f.freeze(), error)
+    })
+  }
+  test(`一般路徑與重驗不接受 ${flag}`, t => {
+    const f = fixture(t)
+    block(f.freeze([...f.args.slice(0, -4), flag, file]), /retro/u)
+    block(f.freeze([flag, file]), /retro/u)
+    pass(f.freeze())
+    block(f.verify([flag, file]), /retro/u)
+    block(f.verify([...source, flag, file]), /retro/u)
+  })
+}
+
+test('retro 不把漲兩成四的前半句當成漲兩成', t => {
+  const f = fixture(t)
+  withAliases(f)
+  amend(f, 'attest.json', a => { a.items[0].return_pct = 20 })
+  amend(f, 'aliases.json', a => { a.items[0].evidence = '漲兩成' })
+  block(f.freeze(), /佐證/u)
+})
+
+for (const [name, file, change, error] of [
+  ['對照指定行', 'transcript-aliases.json', a => { a.items[0].at = '[00:15]' }, /heard/u],
+  ['發布內文 SHA', 'published-verdicts.json', p => { p.body.sha256 = '0'.repeat(64) }, /SHA 不符/u],
+  ['對照窗長', 'recorded-verdicts.json', r => { r.transcript_aliases.window_seconds = 99 }, /推定收據/u],
+  ['逐檔引句', 'published-verdicts.json', p => { p.quotes[0].text += '改' }, /引句/u],
+  ['內文來源', 'recorded-verdicts.json', r => { delete r.published_verdicts }, /推定收據/u],
+]) {
+  test(`retro 重算 source_refs 仍擋竄改${name}`, t => {
+    const f = fixture(t)
+    withAliases(f)
+    withPublished(f)
+    pass(f.freeze())
+    const saved = `${f.archive}/${file}`
+    amend(f, saved, change)
+    amend(f, f.snapshot, s => { s.source_refs.find(r => r.path === saved).sha256 = sha(fs.readFileSync(f.file(saved))) })
+    block(f.verify([]), error)
+  })
+}
+
+for (const [text, evidence, pct, accepted] of [
+  ['漲了24%', '漲了24%', 24, true],
+  ['跌了兩成三', '跌了兩成三', -23, true],
+  ['兩成四', '兩成四', -25, false],
+  ['漲兩成半', '漲兩成', 20, false],
+  ['漲兩成多', '漲兩成', 20, false],
+  ['漲兩成點五', '漲兩成', 20, false],
+]) {
+  test(`retro 數字佐證 ${text} 比對 ${pct}%`, t => {
+    const f = fixture(t)
+    withAliases(f, asr.replace('漲兩成四', text))
+    amend(f, 'aliases.json', a => { a.items[0].evidence = evidence })
+    amend(f, 'attest.json', a => {
+      a.items[0].return_pct = pct
+      if (text === '兩成四') a.items[0].role = text
+    })
+    if (!accepted) return block(f.freeze(), /佐證/u)
+    pass(f.freeze())
+    pass(f.verify())
+  })
+}
+
+for (const at of ['[00:05]', '[00:12]']) {
+  for (const heard of ['假樣', '樣本音']) {
+    test(`retro B1 同窗不能截短重用 ${at} ${heard}`, t => {
+      const f = fixture(t)
+      withAliases(f, '[00:05] 假樣本音，漲兩成四。\n[00:12] 假樣本音，追高別上。\n[00:40] 丙樣本、丁樣本')
+      amend(f, 'aliases.json', a => {
+        a.items[0].heard = '假樣本'
+        Object.assign(a.items[1], { at, heard })
+      })
+      block(f.freeze(), /同窗/u)
+    })
+  }
+}
+
+test('retro 不借用另一檔的正名作為聽寫字', t => {
+  const f = fixture(t)
+  withAliases(f, asr.replace('假樣', '乙樣本'))
+  amend(f, 'aliases.json', a => {
+    a.items.pop()
+    a.items[0].heard = '乙樣本'
+  })
+  block(f.freeze(), /正名/u)
+})
+
+const groupedBody = '・丙樣本（0003）+0.1%\n甲樣本、乙樣本。這三檔算平手。'
+function groupVerdicts(f, text = groupedBody) {
+  withPublished(f)
+  const body = text + '\n丁樣本中。\n#甲樣本'
+  f.write('body.txt', body)
+  amend(f, 'published.json', doc => {
+    doc.body.sha256 = sha(body)
+    doc.quotes = [{ text, count: 3 }, { text: '丁樣本中。', count: 1 }]
+    for (const row of doc.items.slice(0, 3)) Object.assign(row, { quote_index: 0, verdict: '平手' })
+    doc.items[3].quote_index = 1
+  })
+}
+
+for (const [label, change, error] of [
+  ['拼接引句', d => { d.quotes[0].text = '丙樣本、甲樣本、乙樣本。這三檔算平手。' }, /引句/u],
+  ['改換行', d => { d.quotes[0].text = groupedBody.replace('\n', ' ') }, /引句/u],
+  ['少名稱', d => { d.quotes[0].text = '甲樣本、乙樣本。這三檔算平手。' }, /名稱/u],
+  ['多名稱', d => { d.quotes[1].text += '\n#甲樣本' }, /名稱/u],
+  ['少簽一檔', d => { delete d.items[1].reviewer }, /簽名/u],
+  ['簽名不同', d => { d.items[1].reviewer = 'unknown' }, /簽名/u],
+  ['檔數不符', d => { d.quotes[0].count = 2 }, /檔數/u],
+  ['對錯檔', d => { d.items[1].quote_index = 1 }, /檔數|名稱/u],
+  ['跨行重用', d => { d.quotes[1].text = '。\n丁樣本中。' }, /重疊/u],
+  ['截短重用', d => { d.quotes.push({ text: '乙樣本', count: 1 }); d.items[1].quote_index = 2; d.quotes[0].count = 2 }, /重疊|名稱/u],
+]) {
+  test(`retro 內文拒絕${label}`, t => {
+    const f = fixture(t)
+    groupVerdicts(f)
+    amend(f, 'published.json', change)
+    block(f.freeze(), error)
+    assert.equal(fs.existsSync(f.file(f.archive)), false)
+  })
+}
+
+test('retro M1 內文有保留語及更正，逐檔簽名負責語意，工具不擷取判定', t => {
+  const f = fixture(t)
+  groupVerdicts(f, '丙樣本、甲樣本、乙樣本，這三檔算平手，但還沒確定。更正：前三檔改判中（重算後）。')
+  amend(f, 'published.json', d => d.items.slice(0, 3).forEach(row => { row.verdict = '中' }))
+  pass(f.freeze())
+  assert.deepEqual(f.read(`${f.archive}/recorded-verdicts.json`).items.map(row => row.verdict), ['中', '中', '中', '中'])
+  pass(f.verify())
+})
+
+test('retro M2 條列跨行引句可用已驗聽寫字，錄音有正名仍標推定', t => {
+  const f = fixture(t)
+  withAliases(f, asr + '、甲樣本、乙樣本')
+  groupVerdicts(f, groupedBody.replace('甲樣本', '假樣'))
+  pass(f.freeze())
+  assert.deepEqual(f.read(`${f.archive}/recorded-verdicts.json`).transcript_aliases.codes, ['0001'])
+  pass(f.verify())
+})
+
+test('retro 內文同一名稱不可對到兩個代號', t => {
+  const f = fixture(t, 70, ['甲樣本', '甲樣本', '丙樣本', '丁樣本'])
+  groupVerdicts(f, '甲樣本、丙樣本，這兩檔算平手。')
+  block(f.freeze(), /名稱/u)
+})
+
+test('retro 合用推定時結算按內文群組，收據與逐檔保留推定等級', t => {
+  const f = fixture(t)
+  withAliases(f)
+  groupVerdicts(f, groupedBody)
+  syntheticPrices(f, 'ep72')
+  pass(f.freeze())
+  pass(f.freeze([...source, '--settle', '--official-prices', 'prices.json']))
+  const { result } = f.read('ep70/owner-ruled-result.json')
+  const receipt = f.read(`${f.archive}/recorded-verdicts.json`)
+  const both = ['依聽寫錯字對照推定', '依已發布內文推定']
+  assert.deepEqual(result.recorded_evidence.inference_levels, both)
+  assert.deepEqual(result.recorded_evidence.transcript_aliases, receipt.transcript_aliases)
+  assert.deepEqual(result.recorded_evidence.published_verdicts, receipt.published_verdicts)
+  assert.deepEqual(result.items.map(row => row.verdict), ['平手', '平手', '平手', '中'])
+  assert.deepEqual(result.items.map(row => row.inference_levels), [both, both, [both[1]], [both[1]]])
+  assert.deepEqual(f.read('ep72/scoring-population.json'), result)
+  pass(f.verify())
+  amend(f, 'ep70/owner-ruled-result.json', saved => { delete saved.result.recorded_evidence.inference_levels })
+  block(f.verify(), /開獎結果/u)
 })

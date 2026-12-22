@@ -675,7 +675,7 @@
     },
     {
       "path": "podcast/tools/freeze-published-calls.mjs",
-      "sha256": "f5f9a166044fa7e59f92c7e624214ef9e3b5fe7b9835560b0e6889c1c403b5f7"
+      "sha256": "d4617195644f9534b8e50dc2802dce00151e2445ef73830b237a47e2352c0666"
     },
     {
       "path": "podcast/tools/gen-sector-card.mjs",
@@ -1051,7 +1051,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "a96d6957349ad9a576d41e3437d85b1c702efd40b313b360686bc57f08f228ec"
+      "sha256": "2e22bede8d13a26a6afeceb5bc31cc8bd8685b642d3953c3b7984138bbde3e85"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1867,7 +1867,7 @@
     },
     {
       "path": "podcast/tools/verify-published-calls.mjs",
-      "sha256": "33d11fcfc751f977a4c2cf7cae2211802c1d4a8f5afe94bb07cf08b94cb2c025"
+      "sha256": "e44c49ff1488ce06957f6e21fee8df6d8a5c35d81878b2fe83d072feff292a6e"
     },
     {
       "path": "podcast/tools/verify-shared-research.mjs",

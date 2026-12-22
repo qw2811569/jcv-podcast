@@ -22,6 +22,10 @@ async function verifyOwner(args) {
     process.exit(0)
   } catch (error) { console.error(`BLOCK: ${error.message}`); process.exit(2) }
 }
+if (process.argv.some(arg => /^--(?:transcript-aliases|published-verdicts)(?:=|$)/u.test(arg))) {
+  console.error('BLOCK: 補充原件只限 retro 入帳，重驗只讀封存原件')
+  process.exit(2)
+}
 if (process.argv.includes('--source')) await verifyOwner(process.argv.slice(2))
 
 const epArg = process.argv[2]
