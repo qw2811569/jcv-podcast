@@ -15,7 +15,7 @@ company_basic（交易所基本資料，含已發行股數），以及 manifest.
   - FinMind 損益表是「單季」；現金流量表是「年初累計」，要自己相減成單季。
   - 法人買賣超單位是「股」，÷1000 才是「張」。
   - 外資持股比例含策略性股東，跟盤面買賣超對不上時只做對帳說明，不硬湊。
-  - 集保分級歷史（每週）這支程式沒抓，只印 open data 的最新一週。要看趨勢用 FinMind TaiwanStockHoldingSharesPer（付費方案才有）或集保網站，查不到就標「查不到」。
+  - 集保分級歷史（每週）snapshot 沒抓，只印 open data 的最新一週。要看趨勢用 fetch 抓 FinMind TaiwanStockHoldingSharesPer（付費方案才有，要設 FINMIND_TOKEN）或查集保網站，查不到就標「查不到」。
   - 證交所 openapi 的日期是民國年（1151030＝2026-10-30）。
 環境變數 FINMIND_TOKEN 有設就帶上（額度較高）；沒設也能用，但每小時有次數上限。
 """

@@ -180,7 +180,7 @@ EP35 的可複用資料判讀提醒（只有與 thesis 有關才進口播）：
 - **漲跌家數**：用 **TWSE MI_INDEX「股票」欄（上市）＋ TPEX 上櫃**代表加權/櫃買廣度。**禁用「整體市場／全證券」欄**（含認購售權證/ETF/ETN/TDR 上萬檔，檔數被權證灌爆，不代表指數廣度）。EP36 誤用全證券「5,597漲/4,719跌」還誤判「廣度轉正」，實際上市 411漲<552跌仍偏空（＝用戶抓過的錯）。
 - **外資/投信金額**：對 **TWSE BFI82U**（上市）＋ TPEX（上櫃），**別重複加總買賣兩欄**（EP36 底稿腳本把外資淨額算成精準 2 倍：−3,309 億 vs 實際 −1,654 億）。內部一致性檢查：外資＋投信＋自營 ＝ 三大法人合計，對不上就是算錯。用「累計」口徑不逐日唸。
 - **加權指數**用 TWSE **FMTQIK**（FinMind TAIEX 是報酬指數、量級不同）；**匯率**牌告即期價非銀行間收盤中價（踩不踩關卡以盤軟體收盤中價）；**月營收** FinMind 對 **MOPS** 交叉；**除權息**全市場檔數對 **TWSE TWT48U**（個股日期/金額可 FinMind 逐檔）。
-- **資料源優先序**：全市場籌碼/家數走 **TWSE/TPEX 官方**（FinMind 是付費方案，全市場籌碼查詢和還原價 `TaiwanStockPriceAdj` 都能抓；2026-07 寫的「register 級、會被擋」已過期。官方優先的理由是正確性：FinMind 會標錯——EP36 抓到它把友達投信標 −8 vs 官方 +1,333，僅作交叉核對）。
+- **資料源優先序**：全市場籌碼/家數走 **TWSE/TPEX 官方**（FinMind 是付費方案，三大法人、融資融券等一般籌碼表的全市場查詢和還原價 `TaiwanStockPriceAdj` 都能抓，全市場分點資料除外；2026-07 寫的「register 級、會被擋」已過期。官方優先的理由是正確性：FinMind 會標錯——EP36 抓到它把友達投信標 −8 vs 官方 +1,333，僅作交叉核對）。
 - **休市/盤中**：抓不到當日收盤（休市/盤中）→ 退回上一交易日、標 as-of，禁用子窗冒充「本週」；極端值（單日外資 ±500 億級）錄前再對盤軟體一眼。
 - **背離/選股類統計**：報「篩出 N 檔」要對照隨機期望（EP36 背離篩 4/110 低於擲硬幣 ~7＝雜訊）；小樣本/單一題材/換窗即破要講死，當思路示範不當選股公式。
 
@@ -199,8 +199,8 @@ EP35 的可複用資料判讀提醒（只有與 thesis 有關才進口播）：
 ### 2.2.2 資料源 footer 誠實背書（2026-07-11 三方共識升級 · EP36 footer 掛 FinMind 後立 · memory `project_podcast_fullmarket_chip_scan`）
 
 - **footer 只能列「實際餵進該張卡已顯示數字計算」且能在來源腳本 `source_trace` 指到 dataset／欄位／as-of 的源**；指不到＝拿掉。（EP36 全市場籌碼卡 footer 掛「FinMind 交叉」但實算源全是官方＝假背書。）
-- 全市場籌碼／家數權威源＝**TWSE T86／MI_INDEX ＋ TPEX insti／dailyTrade／dailyQuotes 官方**。FinMind 全市場籌碼、`TaiwanStockPriceAdj`、大戶持股（register token Sponsor-gate、EP36 把友達投信標 −8 vs 官方 +1,333）**禁掛 footer**，只作交叉核對寫在來源文件。
-- **篩選／候選層也不得用已知不可靠源**：footer 標官方、但候選名單若是 FinMind 篩的且它漏標某檔 → 榜單本身 selection bias、footer 再誠實也救不了。篩選也走官方。全市場籌碼/家數榜卡**必須宣告候選名單產生源**（掃描輸出 `meta.candidate_source` 或 check `--candidate-source`）：候選層出現 FinMind 等 Sponsor-gate 源 → BLOCK；**連宣告都沒有（footer 有 T86／TPEX insti／dailyTrade 卻沒 candidate_source）也直接 BLOCK**（無法證明候選層乾淨＝當它髒）。
+- 全市場籌碼／家數權威源＝**TWSE T86／MI_INDEX ＋ TPEX insti／dailyTrade／dailyQuotes 官方**。FinMind 全市場籌碼、`TaiwanStockPriceAdj`、大戶持股（會標錯：EP36 把友達投信標 −8 vs 官方 +1,333）**禁掛 footer**，只作交叉核對寫在來源文件。
+- **篩選／候選層也不得用已知不可靠源**：footer 標官方、但候選名單若是 FinMind 篩的且它漏標某檔 → 榜單本身 selection bias、footer 再誠實也救不了。篩選也走官方。全市場籌碼/家數榜卡**必須宣告候選名單產生源**（掃描輸出 `meta.candidate_source` 或 check `--candidate-source`）：候選層出現 FinMind 這類會標錯的整理源 → BLOCK；**連宣告都沒有（footer 有 T86／TPEX insti／dailyTrade 卻沒 candidate_source）也直接 BLOCK**（無法證明候選層乾淨＝當它髒）。
 - **FinMind 唯一整理源例外**（如月營收，§2.2 已要求對 MOPS 交叉）：footer 標角色降級「`MOPS 抽核，以官方為準`」，**禁**與官方實算源並列混寫成「FinMind 交叉」假裝三源共同計算。
 
 ### 2.2.3 teeth — 定案前必跑 check（不靠人記得 · 三方一致要求）
