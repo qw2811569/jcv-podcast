@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the real isolated entry point against a synthetic installation."""
 import ast
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import json
 import os
 from pathlib import Path
@@ -42,6 +42,7 @@ def run(name, stamp, rc=0, body=''):
 def cards(status='VERIFIED'):
     return json.dumps({'card_audit': {'results': [
         {'episode': 'ep12', 'ledger': {'status': status}}]}}, indent=2)
+TWSE, TPEX = 'twse/MI_MARGN-2025060{}.json', 'tpex/tpex_mainboard_margin_balance-2025060{}.json'
 
 
 class ProductionCheck(unittest.TestCase):
@@ -101,6 +102,8 @@ class ProductionCheck(unittest.TestCase):
         self.weekly = self.mirror / 'batches/weekly-20250606T202004/report.json'
         write(self.daily, dict(data_date='2025-06-06', margin_upload=dict(status='NO_NEW_FILES')))
         write(self.weekly, dict(data_date='2025-06-06', status='FULL_WEEK', upload=dict(status='DONE')))
+        for n in range(2, 7):
+            self.evening(n, TWSE, TPEX)
         write(self.friday / 'transcript-receipt.json', dict(episode='ep12'))
         for path in ['ep12-逐字稿.md', 'published-asr.srt', 'shorts-candidates.json']:
             write(self.friday / path, '[]')
@@ -110,6 +113,12 @@ class ProductionCheck(unittest.TestCase):
               dict(status='CARD_READY', generated_at='2025-06-03T10:31:00.123Z', episode='ep11'))
         self.notify = self.root / 'data/production-notify/log.jsonl'
         write(self.notify, dict(channel='telegram', outcome='sent', at='2025-06-06T08:00:00Z'))
+
+    def evening(self, day_of_month, *names, status='DONE'):
+        path = self.mirror / f'batches/2025060{day_of_month}T221004000000+0800/report.json'
+        write(path, dict(data_date=f'2025-06-0{day_of_month}', margin_upload=dict(
+            status=status if names else 'NO_NEW_FILES', files=[name.format(day_of_month) for name in names])))
+        return path
 
     def execute(self, now=NOW, defaults=False):
         cmd = [sys.executable, '-I', '-B', str(self.script), '--now', now,
@@ -225,7 +234,7 @@ class ProductionCheck(unittest.TestCase):
               json.dumps(dict(channel='macos', outcome='disabled', at=NOW)))
         preview = self.logs / 'biaotai-preview.log'
         write(preview, run('biaotai-preview', '2025-06-06 16:11:00', 3, 'ABORT: TWSE T86 日期不符')
-              + preview.read_text())
+              + run('biaotai-preview', '2025-06-06 18:25:00', 0, '{"status":"PREVIEW_ALREADY_WRITTEN"}'))
         self.all_ok()
 
     def test_official_wait_bound_to_same_run(self):
@@ -331,8 +340,158 @@ class ProductionCheck(unittest.TestCase):
         write(self.state / 'drive-feed/logs/stderr.log', 'BATCH_RECEIPT 2025-06-06 INCOMPLETE')
         self.assertEqual(self.execute()['drive-feed']['status'], 'log_error')
 
+    def feed_state(self, slot, *core_gaps, core_ready=False):
+        day = '2025-06-04' if slot == 'wed' else '2025-06-06'
+        write(self.feed.with_name(f'{day}-{slot}.json'), dict(date=day, status='DONE', preparation=dict(
+            status='READY_PARTIAL', core_ready=core_ready, core_gaps=list(core_gaps), gaps=['x'])))
+
+    def feed_item(self, now=NOW):
+        return self.execute(now)['drive-feed']
+
+    def test_feed_requires_the_brief_only_when_it_is_due(self):
+        brief = 'ep12/cowork/brief.research.json: missing producer brief'
+        receipt = json.dumps(dict(status='BATCH_RECEIPT', date='2025-06-04', receipt_status='INCOMPLETE',
+                                  dispatch=dict(reason='BRIEF_NOT_PRODUCED')))
+        write(self.state / 'drive-feed/logs/stderr.log', receipt)
+        for slot, now, status in [('wed', '2025-06-04T18:00:00', 'ok'), ('fri-1', '2025-06-06T16:00:00', 'ok'),
+                                  ('fri-2', '2025-06-06T19:00:00', 'log_error')]:
+            with self.subTest(slot=slot):
+                self.feed_state(slot, brief)
+                item = self.feed_item(now)
+                self.assertEqual(item['status'], status)
+                self.assertIn('EP12 研究重點沒產出', item['detail'])
+                self.assertEqual('還沒到期' in item['detail'], status == 'ok')
+
+    def test_feed_names_the_gap_and_ignores_optional_ones(self):
+        self.feed_state('fri-2', core_ready=True)
+        self.assertEqual((self.feed_item()['status'], self.feed_item()['detail']), ('ok', '核心資料完整，其他資料有缺'))
+        self.feed_state('fri-2', 'ep10/published-calls.json: missing', 'https://invalid.example/DO_NOT_ECHO')
+        item = self.feed_item()
+        self.assertEqual(item['status'], 'log_error')
+        self.assertIn('EP10 公布名單缺件', item['detail'])
+        self.assertIn('其他核心資料缺件', item['detail'])
+        self.assertNotIn('DO_NOT_ECHO', item['detail'])
+
+    def test_feed_keeps_the_receipt_of_an_earlier_episode(self):
+        for reason, status in [('BATCH_CONFLICT', 'log_error'), ('BRIEF_NOT_PRODUCED', 'ok')]:
+            write(self.state / 'drive-feed/logs/stderr.log', json.dumps(dict(
+                status='BATCH_RECEIPT', date='2025-06-04', receipt_status='INCOMPLETE', dispatch=dict(reason=reason))))
+            self.assertEqual(self.feed_item()['status'], status, reason)
+
+    def test_feed_reports_a_broken_brief_at_once(self):
+        self.feed_state('wed', 'ep12/cowork/brief.research.json: no required inputs')
+        self.assertEqual(self.feed_item('2025-06-04T18:00:00')['status'], 'log_error')
+
+    def test_mirror_recovers_with_a_later_complete_batch(self):
+        for key, report in [('blocked-data-mirror', self.daily), ('weekly-market', self.weekly)]:
+            with self.subTest(key=key):
+                self.stderr(key, 'TimeoutExpired', 2.5)
+                item = self.execute()[key]
+                self.assertEqual((item['status'], item['detail']), ('ok', '七天內出過錯，之後的批次已完成'))
+                original = report.read_text()
+                write(report, original.replace('DONE', 'FAILED').replace('NO_NEW_FILES', 'FAILED'))
+                self.assertEqual(self.execute()[key]['status'], 'log_error')
+                write(report, original)
+                write(report, dict(json.loads(original), error='x'))
+                self.assertEqual(self.execute()[key]['status'], 'log_error')
+                write(report, original)
+                started = {'blocked-data-mirror': '2025-06-06T23:40:04', 'weekly-market': '2025-06-06T20:20:04'}[key]
+                for shift, status in [(-1, 'ok'), (0, 'log_error'), (60, 'log_error')]:
+                    path = self.mirror / 'logs' / (key + '.stderr.log')
+                    when = datetime.fromisoformat(started + '+08:00').timestamp() + shift
+                    os.utime(path, (when, when))
+                    self.assertEqual(self.execute()[key]['status'], status, shift)
+
+    def test_mirror_names_the_day_that_was_never_collected(self):
+        def item(now=NOW):
+            row = self.execute(now)['blocked-data-mirror']
+            return row['status'], row['detail']
+        self.evening(4)
+        self.assertEqual(item(), ('log_error', '缺當天資料：06-04'))
+        self.evening(3, TWSE, TWSE + '.meta.json')
+        self.assertEqual(item(), ('log_error', '缺當天資料：06-03、06-04'))
+        # Notes about a failed fetch are not data, on the day itself or later; nor is an upload that failed.
+        self.evening(4, TWSE + '.meta.json', TPEX + '.meta.json')
+        self.evening(5, TWSE, TPEX, TWSE.format(4) + '.deadline.meta.json')
+        self.assertEqual(item(), ('log_error', '缺當天資料：06-03、06-04'))
+        self.evening(4, TWSE, TPEX, status='RETRYABLE')
+        self.assertEqual(item(), ('log_error', '缺當天資料：06-03、06-04'))
+        # The other market may come in a later batch, even under the next day's date; so may a second version.
+        write(self.mirror / 'batches/20250603T234004000000+0800/report.json',
+              dict(data_date='2025-06-03', margin_upload=dict(status='DONE', files=[TPEX.format(3)])))
+        self.assertEqual(item(), ('log_error', '缺當天資料：06-04'))
+        write(self.mirror / 'batches/20250606T100004000000+0800/report.json',
+              dict(data_date='2025-06-06', margin_upload=dict(status='DONE', files=[
+                  TWSE.format(4), TPEX.format(4).replace('.json', '-sha256-' + 'a' * 64 + '.json')])))
+        self.assertEqual(item(), ('ok', '最新批次完成'))
+        # A day is judged half an hour after midnight, and holidays are not trading days.
+        self.evening(6)
+        self.assertEqual(item('2025-06-07T00:29:59')[0], 'ok')
+        self.assertEqual(item('2025-06-07T00:30:00'), ('log_error', '缺當天資料：06-06'))
+        write(self.calendar, calendar_fixture(2025, '2025-06-06'))
+        self.assertEqual(self.execute('2025-06-07T00:30:00')['blocked-data-mirror']['status'], 'ok')
+
+    def test_mirror_window_starts_seven_days_back(self):
+        self.evening(2)
+        self.assertEqual(self.execute('2025-06-09T09:00:00')['blocked-data-mirror']['detail'], '缺當天資料：06-02')
+        write(self.daily, dict(data_date='2025-06-06', error='UPLOAD'))
+        self.assertEqual(self.execute('2025-06-09T08:00:00')['blocked-data-mirror']['detail'],
+                         '批次未完成；缺當天資料：06-02')
+
+    def test_weekly_market_names_the_week_that_was_never_completed(self):
+        write(self.weekly, dict(data_date='2025-06-06', status='WEEK_TO_DATE', upload=dict(status='DONE')))
+        write(self.mirror / 'batches/weekly-20250609T182004/report.json',
+              dict(data_date='2025-06-09', status='WEEK_TO_DATE', upload=dict(status='DONE')))
+        item = self.execute('2025-06-09T19:00:00')['weekly-market']
+        self.assertEqual((item['status'], item['detail']), ('log_error', '缺整週資料：週末日 06-06'))
+        write(self.weekly, dict(data_date='2025-06-06', status='FULL_WEEK', upload=dict(status='NO_NEW_FILES')))
+        self.assertEqual(self.execute('2025-06-09T19:00:00')['weekly-market']['status'], 'ok')
+
+    def test_deeply_nested_state_does_not_crash(self):
+        write(self.feed, '[' * 200000)
+        self.assertEqual(self.feed_item()['status'], 'empty')
+
+    def test_feed_stopped_with_complete_core(self):
+        write(self.feed, dict(date='2025-06-06', status='STOPPED', preparation=dict(core_ready=True)))
+        self.assertEqual((self.feed_item()['status'], self.feed_item()['detail']), ('log_error', '放料未完成'))
+
+    def test_only_real_work_makes_up_for_a_lane_failure(self):
+        cases = [('release', 'RELEASE_RAN', ('NOT_DUE', 'READY', 'RELEASE_BLOCKED')),
+                 ('drive-receive', 'DELIVERED', ('OUTSIDE_WINDOW', 'BUSY')),
+                 ('drive-receive', 'NO_LATEST_COMPLETE', ('OUTSIDE_WINDOW',)),
+                 ('biaotai-preview', 'PREVIEW_WRITTEN', ('PREVIEW_NOT_READY',))]
+        for key, good, idle in cases:
+            log = self.logs / (key + '.log')
+            original = log.read_text()
+
+            def result(*runs):
+                write(log, ''.join(run(key, *entry) for entry in runs) + original)
+                item = self.execute()[key]
+                return item['status'], item['detail']
+
+            def body(status):
+                return json.dumps(dict(status=status), indent=1)
+            failed = ('2025-06-06 01:00:00', 1)
+            lost = ('log_error', '近七天異常結束 1 次，1 次沒有補跑成功，最後一次 06-06 01:00')
+            with self.subTest(key=key, good=good):
+                self.assertEqual(result(failed, ('2025-06-06 13:00:00', 0, body(good))),
+                                 ('ok', '近七天異常結束 1 次，之後都已補跑成功'))
+                self.assertEqual(result(failed, ('2025-06-06 13:00:01', 0, body(good))), lost)
+                self.assertEqual(result(('2025-06-06 00:59:59', 0, body(good)), failed), lost)
+                self.assertEqual(result(failed, ('2025-06-06 01:00:00', 0, body(good))), lost)
+                self.assertEqual(result(failed, ('2025-06-06 01:05:00', 1, body(good)))[0], 'log_error')
+                for status in idle:
+                    self.assertEqual(result(failed, ('2025-06-06 01:05:00', 0, body(status))), lost, status)
+            write(log, original)
+
+    def test_lane_without_proof_of_work_keeps_its_failure(self):
+        log = self.logs / 'postclose.log'
+        write(log, run('postclose', '2025-06-06 15:32:00', 1) + log.read_text())
+        item = self.execute()['postclose']
+        self.assertEqual(item['status'], 'log_error')
+        self.assertIn('沒有補跑成功，最後一次 06-06 15:32', item['detail'])
+
     def stderr(self, key, text, age=1):
-        from datetime import datetime
         path = self.mirror / 'logs' / (key + '.stderr.log')
         write(path, text)
         when = datetime.fromisoformat(NOW).timestamp() - age * 86400
