@@ -919,7 +919,14 @@ export function verifyOwnerRuledCard(root, args) {
     } else {
       const packetFile = path.join(root, ep, MODE, 'official-prices.json')
       requireThat(sha(fs.readFileSync(packetFile)) === saved.official_prices_sha256, '官方價格原件 SHA 不符')
-      expected = ownerRecordedResult(snapshot, json(packetFile), json(path.join(root, ep, MODE, 'recorded-verdicts.json')))
+      // 舊結算沒有等級宣告，照原樣重驗。
+      let grade
+      if (Object.hasOwn(saved, 'reveal_card_grade_source')) {
+        const declaration = regular(root, `${ep}/${MODE}/${GRADE_DECLARATION}`)
+        requireThat(isDeepStrictEqual(saved.reveal_card_grade_source, { sha256: sha(declaration) }), '開獎卡等級宣告 SHA 不符')
+        grade = revealCardGrade(declaration)
+      }
+      expected = ownerRecordedResult(snapshot, json(packetFile), json(path.join(root, ep, MODE, 'recorded-verdicts.json')), grade)
     }
     checkRecordedPopulation(root, snapshot, expected)
     requireThat(isDeepStrictEqual(saved.result, expected), '開獎結果與官方原件／凍結契約不符')
@@ -976,7 +983,15 @@ function officialPriceMaps(packet, expectedDates) {
   }
   return { markets, benchmarks }
 }
-function ownerRecordedResult(snapshot, packet, recorded) {
+// 開獎卡等級只讀入帳包 CARD.md 的宣告，不在程式裡推定。行首可有 "- "，前後空白不計。
+const GRADE_DECLARATION = 'card-grade-declaration.md'
+function revealCardGrade(declaration) {
+  const lines = declaration.toString('utf8').split('\n').filter(line => /reveal_card_grade\s*[:：]/iu.test(line))
+  const grade = lines.length === 1 && /^(?:- )?reveal_card_grade: (confirmed|inferred)$/u.exec(lines[0].trim())?.[1]
+  requireThat(grade, 'CARD.md 須恰好一行 reveal_card_grade: confirmed 或 reveal_card_grade: inferred')
+  return grade
+}
+function ownerRecordedResult(snapshot, packet, recorded, grade) {
   requireThat(snapshot.verdict_source === 'recorded', 'contract 模式須走既有 compute-verdicts，禁止按象限結算')
   const { start, end } = snapshot.recording_close_window
   const { markets, benchmarks } = officialPriceMaps(packet, [start, end])
@@ -1013,6 +1028,7 @@ function ownerRecordedResult(snapshot, packet, recorded) {
       ...inference(aliases?.codes.length),
       ...(aliases && { transcript_aliases: aliases }),
       ...(published && { published_verdicts: published }),
+      ...(grade && { reveal_card_grade: grade }),
     },
     return_basis: 'owner-recorded-close-to-close', price_window: snapshot.recording_close_window,
     benchmark: 'TAIEX 發行量加權股價指數（價指數），同錄音口徑；非總報酬指數',
@@ -1024,23 +1040,27 @@ function ownerRecordedResult(snapshot, packet, recorded) {
 function settleOwnerRuledCard(root, ep, snapshot, priceFile, args) {
   if (snapshot.verdict_source === 'contract') { settleContractResult(root, ep, snapshot, args); return }
   requireThat(priceFile, '開獎須 --official-prices 官方原表封包')
+  const gradeFile = option(args, '--card-grade-declaration')
+  requireThat(gradeFile, '開獎須 --card-grade-declaration 指向入帳包 CARD.md')
   const reveal = snapshot.reveal_episode.toLowerCase()
   const registry = json(path.join(root, 'episode-registry.json'))
   requireThat(registry.episodes?.[reveal]?.air_date === shift(snapshot.issued_at, 7), '等正常 registry rollover 後才可開獎')
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date())
   requireThat(today >= snapshot.recording_close_window.end, '開獎窗未結束')
   const raw = fs.readFileSync(priceFile)
-  const result = ownerRecordedResult(snapshot, JSON.parse(raw), json(path.join(root, ep, MODE, 'recorded-verdicts.json')))
+  const declaration = fs.readFileSync(gradeFile)
+  const result = ownerRecordedResult(snapshot, JSON.parse(raw), json(path.join(root, ep, MODE, 'recorded-verdicts.json')), revealCardGrade(declaration))
   checkRecordedPopulation(root, snapshot, result)
   const packet = path.join(root, ep, MODE, 'official-prices.json')
+  const archivedDeclaration = path.join(root, ep, MODE, GRADE_DECLARATION)
   const receipt = path.join(root, ep, 'owner-ruled-result.json')
   const scoring = path.join(root, reveal, 'scoring-population.json')
-  requireThat([packet, receipt, scoring].every(file => !fs.existsSync(file) || !fs.statSync(file).isFile()), '開獎結果或 scoring-population 已存在，不覆寫')
+  requireThat([packet, archivedDeclaration, receipt, scoring].every(file => !fs.existsSync(file) || !fs.statSync(file).isFile()), '開獎結果或 scoring-population 已存在，不覆寫')
   requireThat(fs.statSync(path.join(root, reveal)).isDirectory(), '缺 reveal episode 目錄')
-  const saved = { source_snapshot_sha256: frozenSnapshotSha(snapshot), official_prices_sha256: sha(raw), recorded_at: new Date().toISOString(), result }
+  const saved = { source_snapshot_sha256: frozenSnapshotSha(snapshot), official_prices_sha256: sha(raw), reveal_card_grade_source: { sha256: sha(declaration) }, recorded_at: new Date().toISOString(), result }
   const entry = { episode: snapshot.episode, reveal_episode: snapshot.reveal_episode, source: MODE, owner_ruling_id: 'R075', result_sha256: sha(encode(saved)), scoring_sha256: sha(encode(result)) }
   historyEntry(root, 'owner_ruled_results', entry, { preview: true })
-  commitTransaction(root, ep, 'settle', args, { writes: { [`${ep}/${MODE}/official-prices.json`]: raw, [`${ep}/owner-ruled-result.json`]: encode(saved), [`${reveal}/scoring-population.json`]: encode(result) }, historyKey: 'owner_ruled_results', historyEntry: entry })
+  commitTransaction(root, ep, 'settle', args, { writes: { [`${ep}/${MODE}/official-prices.json`]: raw, [`${ep}/${MODE}/${GRADE_DECLARATION}`]: declaration, [`${ep}/owner-ruled-result.json`]: encode(saved), [`${reveal}/scoring-population.json`]: encode(result) }, historyKey: 'owner_ruled_results', historyEntry: entry })
   console.log(`SETTLED: ${snapshot.episode} → ${snapshot.reveal_episode}; ${result.items.length} calls; owner-recorded-close-to-close`)
 }
 
