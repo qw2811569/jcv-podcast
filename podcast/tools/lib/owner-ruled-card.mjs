@@ -385,6 +385,7 @@ function validatePublished(bytes, body, packet, airDate, calls, aliases) {
 }
 
 function validateRetroReveal({ ruling, attestation, registry, aliases, published, body }, packet, roster, recording, revealCard) {
+  // 裁示出處：tools/handoff/HA-inbox.md 第 1228 行（2026-12-18 13:2x，A／B／G 三項補帳）。
   requireThat(RETRO_EPISODES.has(packet.episode) && ruling?.ruling_id === 'OWNER-20261218-ABG'
     && ruling.episode === packet.episode && typeof ruling.reason === 'string' && ruling.reason.trim(), 'retro-ruling 裁示／集數／原因不符')
   requireThat(revealCard.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')), '補帳卡②必須是 PNG')

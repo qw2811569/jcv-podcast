@@ -131,7 +131,8 @@ test('v2 休市週不能被過期漏發工具自動寫成 MISSED', t => {
 test('v3 週五休市但週四開市時仍有選股週；逾期未發可記 MISSED，不能誤判規則缺口', t => {
   const f = fixture(t)
   const realRoot = path.resolve(import.meta.dirname, '..')
-  const realIndex = Buffer.from(JSON.stringify(withoutEp60(JSON.parse(fs.readFileSync(path.join(realRoot, indexRel))))))
+  // 這裡只測日曆規則，暫存根沒有前四週原件，故不帶已登記的回顧。
+  const realIndex = Buffer.from(JSON.stringify({ ...withoutEp60(JSON.parse(fs.readFileSync(path.join(realRoot, indexRel)))), reviews: [] }))
   const active = JSON.parse(realIndex).active_policy_ref
   for (const rel of [
     'data/strategy-evaluation/research-mainline-shadow-policy-v2.json',
@@ -918,6 +919,51 @@ async function overdueWeeks(t, issuedAt = 0, total = 8) {
     modelRunner: simulatedDecision({ file, put, episode, day }) }
   return { root, file, put, episode, day, args }
 }
+
+// 漏發 CLI 與 lane 對同一本帳必須得到同一個四週判斷。JP-69 起欠帳只警示，不擋。
+function missedOnBothPaths(root, episode, now) {
+  const file = path.join(root, 'episode-registry.json')
+  const registry = JSON.parse(fs.readFileSync(file))
+  fs.writeFileSync(file, JSON.stringify({ ...registry, active_episode: episode }))
+  const record = write => recordMissedIssuance({ podcastDir: root, episode, reason: 'fixture', now, write })
+  return { record, lane: () => inspectResearchMainlinePreflight({ podcastDir: root, now }) }
+}
+
+test('JP-58 前段未結算或未簽回顧時，CLI 預覽與寫入都列出 lane 的同一組警示', async t => {
+  const { root, episode } = await overdueWeeks(t)
+  const { record, lane } = missedOnBothPaths(root, episode, new Date('2026-10-31T00:05:00+08:00'))
+  const due = lane()
+  assert.equal(due.status, 'MISSED_RECORDING_REQUIRED')
+  assert.deepEqual(due.warnings.map(row => [row.range, row.reason]), [['1–4', 'UNSETTLED'], ['5–8', 'UNSIGNED']])
+  const before = fs.readFileSync(path.join(root, indexRel))
+  assert.deepEqual(record(false).warnings, due.warnings)
+  assert.deepEqual(fs.readFileSync(path.join(root, indexRel)), before)
+  const result = record(true)
+  assert.deepEqual(result.warnings, due.warnings)
+  assert.equal(result.settlement.reason, 'fixture')
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, result.settlement_ref.path))), result.settlement)
+  assert.equal(lane().status, 'TERMINAL_VERIFIED')
+})
+
+test('JP-58 前段回顧登錄後可補下一週；已登記的回顧原件漂移時，CLI 與 lane 同擋', t => {
+  const { root, options, review } = reviewInputs(t)
+  recordResearchMainlineReview(options)
+  const { record, lane } = missedOnBothPaths(root, 'ep60', new Date('2026-10-03T00:05:00+08:00'))
+  const memo = path.join(root, review.review_evidence_refs.codex_memo.path)
+  const signed = fs.readFileSync(memo)
+  const before = fs.readFileSync(path.join(root, indexRel))
+  fs.appendFileSync(memo, 'drift')
+  const blocked = lane()
+  assert.equal(blocked.status, 'INPUT_BLOCKED')
+  assert.match(blocked.error, /^前四週 review 雖登記但未通過完整 checker：.*sha256/u)
+  for (const write of [false, true]) assert.throws(() => record(write), { message: blocked.error })
+  assert.deepEqual(fs.readFileSync(path.join(root, indexRel)), before)
+  assert.equal(fs.existsSync(path.join(root, 'ep60/research-mainline-shadow-settlement.json')), false)
+  fs.writeFileSync(memo, signed)
+  assert.equal(lane().status, 'MISSED_RECORDING_REQUIRED')
+  assert.deepEqual(record(true).warnings, [])
+  assert.equal(lane().status, 'TERMINAL_VERIFIED')
+})
 
 test('JP-69 已滿四週的獨立行情準備失敗或缺鎖，仍執行發行與預檢', async t => {
   const { file, args } = await overdueWeeks(t, 16, 20)
