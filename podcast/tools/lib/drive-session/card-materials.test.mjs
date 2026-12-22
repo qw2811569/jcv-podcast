@@ -66,6 +66,29 @@ test('Friday contains three prior templates, every full image, fonts/licenses an
   assert.ok(p.files.some(f => f.path === 'ep68/forecast-contracts.json'))
   for (const f of p.files) assert.equal(f.sha256, sha(Buffer.from(f.base64, 'base64')))
 })
+const retiredFridayPaths = ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json'].map(name => 'ep68/' + name)
+for (const missingCalls of [false, true]) test(`JP-74 Friday without retired originals, published calls ${missingCalls ? 'missing' : 'present'}`, t => {
+  const s = fixture()
+  s.files = s.files.filter(row => !retiredFridayPaths.includes(row.path) && !(missingCalls && row.path === 'ep68/published-calls.json'))
+  const plan = planCardMaterials({ snapshot: s })
+  t.diagnostic(JSON.stringify(plan.gaps))
+  assert.deepEqual(plan.gaps, missingCalls ? ['ep68/published-calls.json: missing/empty original'] : [])
+  assert.equal(plan.complete, !missingCalls)
+})
+test('JP-74 legacy top-level files are not selected just because they exist', () => {
+  const plan = planCardMaterials({ snapshot: fixture() })
+  assert.deepEqual(plan.files.filter(row => retiredFridayPaths.includes(row.path)).map(row => row.path), [])
+})
+test('JP-74 an explicit research-mainline reference still requires the exact nested file', () => {
+  const s = fixture(), name = 'ep68/research-mainline/reveal-daily.json'
+  const raw = Buffer.from('{"synthetic":true}')
+  add(s, 'ep68/selection-finalization.json', { path: name, sha256: sha(raw) })
+  assert.deepEqual(planCardMaterials({ snapshot: s }).gaps, [name + ': missing/empty original'])
+  add(s, name, raw)
+  const plan = planCardMaterials({ snapshot: s })
+  assert.deepEqual(plan.gaps, [])
+  assert.equal(plan.files.find(row => row.path === name)?.sha256, sha(raw))
+})
 test('Wednesday requires exactly scorecard and sector board, never Friday contracts', () => {
   const p = planCardMaterials({ snapshot: fixture('wed') })
   assert.equal(p.complete, true, JSON.stringify(p.gaps)); assert.equal(p.series.length, 2)

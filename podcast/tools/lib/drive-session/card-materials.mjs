@@ -113,7 +113,6 @@ export const SLOT_ORIGINALS = {
   wed: ['weekly-scorecard-delivery.json', 'sector-board.json'],
   fri: ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json',
     'selection-finalization.json', 'scoring-population.json', 'biaotai-scan.json',
-    'reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json',
     'event-forward-register.json', 'event-review-verdicts.json'],
 }
 const MIME = { '.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',

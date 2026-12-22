@@ -177,10 +177,6 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
   const materialOriginals = []
   if (packet.slot === 'fri') {
-    for (const name of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) {
-      const value = readJson(`${episode}/${name}`)
-      if (!value || (value.episode && value.episode !== episode)) otherGaps.push(`${episode}/${name}: missing/episode mismatch`)
-    }
     const resolution = resolvePriorFriday(registry.episodes, { airDate: entry.air_date, episode: Number(episode.slice(2)) })
     if (resolution.ambiguous) throw Error(ambiguousPriorFridayMessage(resolution.ambiguous))
     const prior = resolution.prior

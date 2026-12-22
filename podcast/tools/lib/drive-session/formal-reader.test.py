@@ -46,6 +46,17 @@ class ReaderTests(unittest.TestCase):
         value=m.collect({'episode':'ep69','air_date':'2026-11-06','slot':'fri'})
         self.assertIn('ep69/cowork/brief.research.json:missing',value['gaps'])
 
+    def test_jp74_friday_card_plan_omits_retired_roots_but_keeps_real_gaps(self):
+        self.registry['episodes']['ep69'].update(air_date='2026-11-06', slot_type='fri')
+        self.registry['episodes']['ep67'] = {'episode':67, 'air_date':'2026-10-30', 'slot_type':'fri', 'status':'published'}
+        self.write('episode-registry.json', json.dumps(self.registry).encode())
+        snapshot = m.collect({'episode':'ep69', 'air_date':'2026-11-06', 'slot':'fri'})
+        self.assertIn('ep69/published-calls.json:missing', snapshot['card_gaps'])
+        retired = {f'{ep}/{name}' for ep in ('ep69', 'ep67')
+                   for name in ('reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json')}
+        self.assertEqual([g for g in snapshot['card_gaps'] + snapshot['gaps'] if g.split(':')[0] in retired], [])
+        self.assertFalse(retired.intersection(snapshot['card_plan_paths']))
+
     def test_present_producer_brief_over_cap_or_unreadable_still_fails(self):
         brief = 'ep69/cowork/brief.research.json'
         self.write(brief, b' '*1025)

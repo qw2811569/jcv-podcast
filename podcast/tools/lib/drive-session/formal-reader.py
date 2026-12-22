@@ -49,8 +49,7 @@ MAINLINE_SETTLEMENT = 'research-mainline-shadow-settlement.json'
 CARD_ROOTS = ('deliverables.json', 'recording-binding.json', 'draft.md', 'broadcast-script.md',
               'weekly-scorecard-delivery.json', 'sector-board.json', 'published-calls.json',
               'frozen-calls.json', 'forecast-contracts.json', 'selection-finalization.json',
-              'scoring-population.json', 'biaotai-scan.json', 'reveal-scan-contract.json',
-              'reveal-daily.json', 'verdicts.computed.json', 'event-forward-register.json',
+              'scoring-population.json', 'biaotai-scan.json', 'event-forward-register.json',
               'event-review-verdicts.json', MAINLINE_SETTLEMENT,
               'friday-release-route.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json')
 

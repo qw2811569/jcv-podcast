@@ -72,6 +72,15 @@ for (const spec of registryContract.cases.filter(spec => !spec.omit_bytes)) {
     } })
   })
 }
+test('JP-74 Friday packet does not report retired originals as supplement or card gaps', () => {
+  const s = snapshot()
+  const retired = ['ep68/reveal-scan-contract.json', 'ep68/reveal-daily.json', 'ep68/verdicts.computed.json']
+  s.files = s.files.filter(row => !retired.includes(row.path))
+  const result = run(s)
+  assert.deepEqual(result.gaps.filter(gap => retired.some(name => gap.includes(name))), [])
+  assert.equal(result.status, 'READY')
+  assert.ok(result.card_materials_gaps.includes('ep68/published-calls.json: missing/empty original'))
+})
 test('packet binds exact card inventory and preserves research readiness when materials are missing', () => {
   run(snapshot(), { inspect(result) {
     const manifest = JSON.parse(fs.readFileSync(result.manifest))
