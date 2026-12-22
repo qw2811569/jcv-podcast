@@ -6,11 +6,11 @@ import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { withMainlineSettlementLock } from './settle-research-mainline.mjs'
 import { JOB_ROOT } from './lib/research-mainline-job.mjs'
-import { checkProposedMainlineIndex } from './check-research-mainline-strategy.mjs'
+import { checkProposedMainlineIndex, printMainlineComparisons } from './check-research-mainline-strategy.mjs'
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX as INDEX,
   researchMainlineSha256Bytes as sha,
-  validateResearchMainlineIndex,
+  validateResearchMainlineIndex, effectiveMainlineEntries,
   validateResearchMainlineReview,
 } from './lib/research-mainline-strategy.mjs'
 
@@ -52,7 +52,11 @@ export function recordResearchMainlineReview({ podcastDir, reviewPath, indexSha2
   if (!last) throw Error('review requires four settled weeks')
   // Checks both signoff.reviewers and the separate memo SHA pins, settlement
   // bytes, metrics, review timing, and the cadence including any later MISSED.
-  checkProposedMainlineIndex(root, last.episode, index)
+  const checked = checkProposedMainlineIndex(root, last.episode, index)
+  const entries = effectiveMainlineEntries(index).filter(entry => entry.sequence >= start_sequence && entry.sequence <= end_sequence)
+  if (entries.some((entry, i) => entry.settlement_ref.path !== review.settlement_refs[i].path)) {
+    throw Error('新簽回顧必須使用現行更正後結算')
+  }
   const verifyEvidence = () => {
     for (const ref of [row.review_ref, ...refs]) {
       const bytes = read(root, ref.path)
@@ -94,7 +98,7 @@ export function recordResearchMainlineReview({ podcastDir, reviewPath, indexSha2
       }
     })
   } else verifyEvidence()
-  return row
+  return checked.review_comparisons ? { ...row, review_comparisons: checked.review_comparisons } : row
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -106,6 +110,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const write = args.includes('--write')
     const row = recordResearchMainlineReview({ podcastDir: path.resolve(import.meta.dirname, '..'),
       reviewPath, indexSha256, write })
+    printMainlineComparisons(row, process.stdout)
     console.log(write ? 'WROTE' : 'PREVIEW', row.start_sequence, row.end_sequence, row.review_ref.sha256)
   } catch (error) { console.error('BLOCK:', error.message); process.exitCode = 1 }
 }

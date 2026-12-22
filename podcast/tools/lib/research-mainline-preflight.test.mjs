@@ -402,6 +402,29 @@ test('三種無發行終局與圖卡驗收分開通知，VOID 不誤稱普通完
   }
 })
 
+test('JP-68 本人改判空手仍為事後終局，保留第四週未簽提醒', t => {
+  const f = fixture(t)
+  const episode = 'ep909'
+  const entry = f.index.entries.at(-1)
+  entry.episode = episode
+  entry.settlement_ref.path = episode + '/research-mainline-shadow-settlement.json'
+  f.registry.active_episode = episode
+  f.registry.episodes[episode] = { slot_type: 'fri', air_date: entry.selection_date }
+  f.index.owner_corrections = [{
+    episode, sequence: 4, status: 'CLOSED_CASH', replaces_settlement_ref: entry.settlement_ref,
+    issuance_ref: { path: 'data/strategy-evaluation/research-mainline-owner-corrections/000001/issuance.json', sha256: hash },
+    settlement_ref: { path: 'data/strategy-evaluation/research-mainline-owner-corrections/000001/settlement.json', sha256: hash },
+    recorded_at: '2026-10-03T03:00:00Z', issuance_produced_at: '2026-09-27T00:00:00Z', issued_at_simulated: true,
+    ruling: { date: '2026-10-03', source_type: 'OWNER_OPTION_RULING_RELAYED',
+      owner_words_verbatim: false, summary: 'fixture', relay_evidence: 'fixture' },
+  }]
+  f.write()
+  const result = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2026-10-04T02:00:00Z'),
+    verify: () => ({ target_terminal_status: 'CLOSED_CASH' }) })
+  assert.deepEqual(result, { status: 'TERMINAL_VERIFIED', episode, sequence: 4, warnings: [], owner_correction: true,
+    settlement_status: 'CLOSED_CASH', review_required: true })
+})
+
 test('JP-69 預檢有欠帳仍回報 writer 的日曆、序號與政策錯誤', t => {
   const f = fixture(t)
   for (const code of ['CALENDAR_EVIDENCE_REQUIRED', 'SEQUENCE_BLOCKED', 'POLICY_BLOCKED']) {

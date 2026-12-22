@@ -38,7 +38,8 @@ const WRITER_AUTO_RETRY_STATUSES = new Set(['MODEL_STAGE_FAILED', 'MODEL_STILL_R
 export function verifiedMainlineForEpisode(mainline, episode) {
   return mainline?.episode === episode && (mainline.status === 'ISSUED_VERIFIED'
     || (mainline.status === 'TERMINAL_VERIFIED'
-      && FRIDAY_PROCESS_TERMINAL_STATUSES.includes(mainline.settlement_status)))
+      && (FRIDAY_PROCESS_TERMINAL_STATUSES.includes(mainline.settlement_status)
+        || (mainline.owner_correction === true && mainline.settlement_status === 'CLOSED_CASH'))))
 }
 
 function pausedWriter(root, episode) {
@@ -138,6 +139,7 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
       try {
         const checked = verify(root, episode)
         return { status: matching[0].issuance_ref ? 'ISSUED_VERIFIED' : 'TERMINAL_VERIFIED', episode, sequence, warnings,
+          ...(checked?.target_terminal_status === 'CLOSED_CASH' && { owner_correction: true }),
           ...(!matching[0].issuance_ref ? { settlement_status: checked?.target_terminal_status ?? null,
             review_required: fourWeekReviewDebt(index, sequence + 1).warnings.length > warnings.length } : {}) }
       } catch (error) {

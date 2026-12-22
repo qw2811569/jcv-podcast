@@ -7,6 +7,12 @@ import { isDeepStrictEqual } from 'node:util'
 
 import {
   CANONICAL_RESEARCH_MAINLINE_POLICY,
+  CORRECTION_DIR, correctionPaths,
+  assertNoIssuanceTerminalTiming,
+  validateResearchMainlineIssuance,
+  validateResearchMainlineSettlement,
+  validateResearchMainlineCandidateUniverse,
+  RESEARCH_MAINLINE_ISSUANCE_BASENAME,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
   RESEARCH_MAINLINE_POLICY_PATH_PATTERN,
@@ -122,4 +128,102 @@ export function loadResearchMainlineCalendarForIssuance({ podcastDir, issuance }
   const raw = readContained(podcastDir, refs[0].path, 'v2 issuance CALENDAR')
   if (sha256(raw) !== refs[0].sha256) fail(`v2 issuance CALENDAR sha256 與 current bytes 不一致：${refs[0].path}`)
   return parseResearchMainlineTradingCalendar(raw)
+}
+
+// Independent, create-only receipts let a reader detect even removal of the
+// entire optional key. During a preview only the last bundle is in memory.
+export function loadMainlineCorrections(podcastDir, index, preview = null) {
+  const rows = index.owner_corrections ?? []
+  const root = fs.realpathSync(podcastDir)
+  const dir = path.join(root, CORRECTION_DIR)
+  const count = rows.length - (preview ? 1 : 0)
+  if (fs.existsSync(dir)) {
+    if (fs.realpathSync(dir) !== dir) fail('owner_corrections 收據目錄不安全')
+    const names = fs.readdirSync(dir).filter(name => name !== '.DS_Store').sort()
+    for (const [i, name] of names.entries()) {
+      const expected = path.basename(correctionPaths(i).dir)
+      if (name !== expected || !fs.lstatSync(path.join(dir, name)).isDirectory()) {
+        fail('owner_corrections 收據目錄不符：' + name)
+      }
+    }
+    // Only the final rename consumes pending-index.json. An interruption
+    // between renames must neither publish a result nor block old readers.
+    if (names.length === count + 1 && !preview) {
+      const pending = path.join(dir, names.at(-1), 'pending-index.json')
+      if (fs.existsSync(pending) && fs.realpathSync(pending) === pending && fs.statSync(pending).isFile()) {
+        const proposed = JSON.parse(fs.readFileSync(pending))
+        if (proposed.owner_corrections?.length === count + 1
+          && isDeepStrictEqual(proposed.owner_corrections.slice(0, count), rows)) names.pop()
+      }
+    }
+    if (names.length !== count) fail('owner_corrections 收據數量不符，檢查刪改或以 --resume 續作')
+  } else if (count !== 0) fail('owner_corrections 缺收據')
+  if (!rows.length) return []
+  const lineage = loadResearchMainlinePolicyLineage({ podcastDir, activeRef: index.active_policy_ref })
+  const registry = JSON.parse(readContained(root, 'episode-registry.json', 'registry'))
+  return rows.map((row, i) => {
+    const paths = correctionPaths(i)
+    const original = index.entries.find(entry => entry.episode === row.episode)
+    const pending = i === count
+    const read = rel => {
+      if (pending) return preview.get(rel)
+      const file = path.join(root, rel)
+      if (!fs.existsSync(file) || fs.realpathSync(file) !== file) fail('owner_corrections 缺原件或 symlink')
+      return readContained(root, rel, 'owner_corrections')
+    }
+    const receipt = JSON.parse(read(paths.receipt))
+    if (!isDeepStrictEqual(receipt, { original, correction: row })) fail('owner_corrections 收據與歷史不符')
+    const load = ref => {
+      const bytes = read(ref.path)
+      if (sha256(bytes) !== ref.sha256) fail('owner_corrections SHA 不符：' + ref.path)
+      return JSON.parse(bytes)
+    }
+    const old = readPinned(root, row.replaces_settlement_ref, 'replaces_settlement_ref').value
+    const slot = registry.episodes?.[row.episode]
+    if (slot?.slot_type !== 'fri' || slot.air_date !== original.selection_date
+      || old.episode !== row.episode || old.sequence !== row.sequence || old.cohort_kind !== 'WEEKLY'
+      || Date.parse(old.settled_at) >= Date.parse(row.recorded_at)) fail('owner_corrections 原結算身分或時間不符')
+    if (isDeepStrictEqual(row.replaces_settlement_ref, original.settlement_ref)) {
+      validateResearchMainlineSettlement(old)
+      if (original.issuance_ref || old.status !== 'MISSED_ISSUANCE') fail('只支援從 MISSED_ISSUANCE 追加空手改判')
+      assertNoIssuanceTerminalTiming({ episode: row.episode, airDate: slot.air_date,
+        selectionDate: original.selection_date, settlement: old })
+    }
+    const canonical = row.episode + '/' + RESEARCH_MAINLINE_ISSUANCE_BASENAME
+    if (fs.existsSync(path.join(root, canonical))) {
+      const digest = sha256(readContained(root, canonical, 'canonical issuance'))
+      if (!rows.some(item => item.episode === row.episode && item.issuance_ref.sha256 === digest)) {
+        fail('更正集另有未登記的 canonical issuance')
+      }
+    }
+    const issuance = load(row.issuance_ref)
+    const effective = assertResearchMainlinePolicyRefIsEffective(lineage, {
+      episode: row.episode, selection_date: original.selection_date, policyRef: issuance.policy_ref, label: '更正名單',
+    })
+    const calendar = loadResearchMainlineCalendarForIssuance({ podcastDir, issuance })
+    validateResearchMainlineIssuance(issuance, { policy: effective.policy, calendar })
+    if (issuance.episode !== row.episode || issuance.sequence !== row.sequence
+      || issuance.cohort_kind !== 'WEEKLY' || issuance.selection_date !== original.selection_date
+      || (effective.authority && Date.parse(issuance.issued_at) <= Date.parse(effective.authority.recorded_at))) {
+      fail('更正名單與原週次或授權時間不符')
+    }
+    if (!row.issued_at_simulated && Date.parse(issuance.issued_at) !== Date.parse(row.issuance_produced_at)) {
+      fail('名單 issued_at 並非實際產出時間，須註記 issued_at_simulated')
+    }
+    for (const ref of issuance.source_refs) {
+      const raw = readContained(root, ref.path, ref.role)
+      if (sha256(raw) !== ref.sha256) fail('更正名單來源 SHA 不符：' + ref.path)
+      if (ref.role === 'UNIVERSE') validateResearchMainlineCandidateUniverse(JSON.parse(raw), { issuance })
+    }
+    const settlement = load(row.settlement_ref)
+    if (settlement.status !== row.status || settlement.settled_at !== row.recorded_at
+      || !isDeepStrictEqual(settlement.issuance_ref, row.issuance_ref) || settlement.source_refs?.length) {
+      fail('owner_corrections 結算與改判不符')
+    }
+    validateResearchMainlineSettlement(settlement, { issuance, calendar })
+    if (Date.parse(row.recorded_at) < Date.parse(settlement.window.exit_date + 'T14:00:00+08:00')) {
+      fail('owner_corrections 尚未到結算時間')
+    }
+    return { row, issuance, settlement, calendar }
+  })
 }
