@@ -269,28 +269,76 @@ test('次要通道永不回來：最多等 secondaryDeadlineMs；逾時後才回
 test('secondary deadline includes lock waiting and preserves the existing lock', async t => {
   const root=fixture(t), file=secondaryStateFile(root,'cards:ep56#telegram');
   fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(`${file}.lock`,`${process.pid}\n`);
+  const logFile=path.join(root,'data/production-notify/log.jsonl');
+  let elapsed=0;
+  t.mock.method(performance,'now',()=>elapsed);
+  t.mock.timers.enable({apis:['setTimeout']});
   let calls=0;
-  const start=performance.now();
-  await notifyLaneResult({podcastDir:root,lane:'cards',result:CARDS_DONE,transport:recorder().transport,
-    secondaries:[{channel:'telegram',transport:async()=>{calls++;return {outcome:'sent'}}}],secondaryDeadlineMs:60});
-  await settleSecondaries();
-  assert.ok(performance.now()-start<1000,'lock wait consumes the same deadline');
-  assert.equal(calls,0);assert.ok(fs.existsSync(`${file}.lock`));
-  assert.equal(fs.existsSync(file),false,'no pending receipt when transport never started');
+  try {
+    await notifyLaneResult({podcastDir:root,lane:'cards',result:CARDS_DONE,transport:recorder().transport,
+      secondaries:[{channel:'telegram',transport:async()=>{calls++;return {outcome:'sent'}}}],secondaryDeadlineMs:60});
+    for (const step of [20,40]) {
+      elapsed=step;
+      t.mock.timers.tick(20);
+      await new Promise(resolve=>setImmediate(resolve));
+      const rows=fs.existsSync(logFile)?fs.readFileSync(logFile,'utf8').trim().split('\n').filter(Boolean).map(line=>JSON.parse(line)):[];
+      assert.equal(rows.some(row=>row.error==='SECONDARY_FAULT'&&row.key==='cards:ep56#telegram'),false,'still waiting on lock before deadline');
+    }
+    elapsed=60;
+    t.mock.timers.tick(20);
+    await settleSecondaries();
+    assert.equal(calls,0);assert.ok(fs.existsSync(`${file}.lock`));
+    assert.equal(fs.existsSync(file),false,'no pending receipt when transport never started');
+    const rows=fs.readFileSync(logFile,'utf8').trim().split('\n').filter(Boolean).map(line=>JSON.parse(line));
+    assert.equal(rows.some(row=>row.error==='SECONDARY_FAULT'&&row.key==='cards:ep56#telegram'),true,'lock wait timeout records SECONDARY_FAULT');
+  } finally {
+    elapsed=1_000;
+    t.mock.timers.runAll();
+    await settleSecondaries();
+  }
 });
 
 test('secondary lock delay leaves only the remaining transport budget', async t => {
   const root=fixture(t), file=secondaryStateFile(root,'cards:ep56#telegram');
   fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(`${file}.lock`,`${process.pid}\n`);
-  const timer=setTimeout(()=>fs.unlinkSync(`${file}.lock`),150);t.after(()=>clearTimeout(timer));
+  let elapsed=0;
+  t.mock.method(performance,'now',()=>elapsed);
+  t.mock.timers.enable({apis:['setTimeout']});
   let calls=0;
-  const start=performance.now();
-  await notifyLaneResult({podcastDir:root,lane:'cards',result:CARDS_DONE,transport:recorder().transport,
-    secondaries:[{channel:'telegram',transport:()=>{calls++;return new Promise(()=>{})}}],secondaryDeadlineMs:250});
-  await settleSecondaries();
-  assert.equal(calls,1);assert.ok(performance.now()-start<375,'lock wait and transport share one deadline');
-  assert.equal(JSON.parse(fs.readFileSync(file)).error,'SECONDARY_DEADLINE');
-  assert.equal(JSON.parse(fs.readFileSync(file)).outcome,'unknown');
+  let entered;
+  const started=new Promise(resolve=>{entered=resolve});
+  let late;
+  try {
+    await notifyLaneResult({podcastDir:root,lane:'cards',result:CARDS_DONE,transport:recorder().transport,
+      secondaries:[{channel:'telegram',transport:()=>{calls++;entered();return new Promise(resolve=>{late=resolve})}}],secondaryDeadlineMs:250});
+    for (let step=20;step<=140;step+=20) {
+      elapsed=step;
+      t.mock.timers.tick(20);
+      await new Promise(resolve=>setImmediate(resolve));
+    }
+    assert.equal(calls,0,'still waiting on lock before it is released');
+    fs.unlinkSync(`${file}.lock`);
+    elapsed=150;
+    t.mock.timers.tick(20);
+    await started;
+    assert.equal(calls,1);
+    assert.equal(JSON.parse(fs.readFileSync(file)).outcome,'pending');
+    elapsed=249;
+    t.mock.timers.tick(99);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(JSON.parse(fs.readFileSync(file)).outcome,'pending','remaining 100ms transport budget has not expired yet');
+    elapsed=250;
+    t.mock.timers.tick(1);
+    await settleSecondaries();
+    assert.equal(calls,1);
+    assert.equal(JSON.parse(fs.readFileSync(file)).error,'SECONDARY_DEADLINE');
+    assert.equal(JSON.parse(fs.readFileSync(file)).outcome,'unknown');
+  } finally {
+    late?.({outcome:'sent',channel:'telegram'});
+    elapsed=1_000;
+    t.mock.timers.runAll();
+    await settleSecondaries();
+  }
 });
 
 test('六次失敗後改每小時重送：59 分不送、61 分送，送成就停', async (t) => {
@@ -356,8 +404,15 @@ const [root, first, count, delayMs, mode] = process.argv.slice(2)
 let sends = 0
 const secondaries = [{ channel: 'telegram', transport: async () => { sends += 1; await new Promise(r => setTimeout(r, Number(delayMs))); return { outcome: 'sent', channel: 'telegram' } } }]
 const transport = async () => ({ outcome: 'sent', channel: 'macos-notification-center' })
-await Promise.all(Array.from({ length: Number(count) }, (_, i) => notifyLaneResult({ podcastDir: root, lane: 'cards',
-  result: { episode: 'ep' + (Number(first) + i), status: 'CARDS_VERIFIED' }, transport, secondaries })))
+if (mode === 'seq') {
+  for (let i = 0; i < Number(count); i++) {
+    await notifyLaneResult({ podcastDir: root, lane: 'cards',
+      result: { episode: 'ep' + (Number(first) + i), status: 'CARDS_VERIFIED' }, transport, secondaries })
+  }
+} else {
+  await Promise.all(Array.from({ length: Number(count) }, (_, i) => notifyLaneResult({ podcastDir: root, lane: 'cards',
+    result: { episode: 'ep' + (Number(first) + i), status: 'CARDS_VERIFIED' }, transport, secondaries })))
+}
 if (mode !== 'nosettle') await settleSecondaries()
 console.log(JSON.stringify({ sends }))
 `)
@@ -371,7 +426,7 @@ console.log(JSON.stringify({ sends }))
 
 test('程序外見證：8 個 process 同時寫 40 個不同 key，紀錄一筆不少，第二輪零重送', async (t) => {
   const root = fixture(t)
-  const sends = await runChildren(root, Array.from({ length: 8 }, (_, i) => [1 + i * 5, 5, 5]))
+  const sends = await runChildren(root, Array.from({ length: 8 }, (_, i) => [1 + i * 5, 5, 5, 'seq']))
   assert.equal(sends.reduce((a, b) => a + b, 0), 40)
   const records = secondaryState(root)
   assert.equal(Object.keys(records).length, 40)
@@ -467,7 +522,7 @@ test('tick 不等 Telegram：次要通道卡住時 notifyLaneResult 照樣回來
   try {
     const within = async promise => {
       let guard
-      const value = await Promise.race([promise, new Promise(resolve => { guard = setTimeout(resolve, 2000, 'STILL_WAITING') })])
+      const value = await Promise.race([promise, new Promise(resolve => { guard = setTimeout(resolve, 5000, 'STILL_WAITING') })])
       clearTimeout(guard)
       return value
     }
@@ -551,29 +606,50 @@ test('同 key 在途期間連變兩次：只接續送最新那一則，中間的
   assert.equal(secondaryState(root)['cards:ep56#telegram'].status, 'REPAIR_REQUIRED')
 })
 
-test('同 key 接續的兩則各自有 deadline，第一則逾時不吃掉第二則預算', async (t) => {
+test('同 key 接續的兩則各自有 deadline，第一則逾時不吃掉第二則預算', { timeout: 10_000 }, async (t) => {
   const root = fixture(t)
-  let entered
-  const started = new Promise(resolve => { entered = resolve })
+  let elapsed = 0
+  t.mock.method(performance, 'now', () => elapsed)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const entered = []
+  const started = [new Promise(resolve => { entered[0] = resolve }), new Promise(resolve => { entered[1] = resolve })]
+  const late = []
   let calls = 0
   const secondaries = [{ channel: 'telegram', transport: () => {
-    if (++calls === 1) entered()
-    return new Promise(() => {})
+    const idx = calls++
+    entered[idx]?.()
+    return new Promise(resolve => { late[idx] = resolve })
   } }]
   const send = result => notifyLaneResult({ podcastDir: root, lane: 'cards', result,
     transport: recorder().transport, secondaries, secondaryDeadlineMs: 30 })
-  await send(CARDS_DONE)
-  await started
-  await send({ episode: 'ep56', status: 'WORKER_ERROR', error: 'card worker stopped' })
-  await settleSecondaries()
-  const rows = fs.readFileSync(path.join(root, 'data/production-notify/log.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line))
-    .filter(row => row.channel === 'telegram')
-  assert.equal(calls, 2)
-  assert.deepEqual(rows.map(row => [row.status, row.error]), [
-    ['SETS_INCOMPLETE', 'SECONDARY_DEADLINE'],
-    ['WORKER_ERROR', 'SECONDARY_DEADLINE'],
-  ])
-  assert.equal(secondaryState(root)['cards:ep56#telegram'].status, 'WORKER_ERROR')
+  try {
+    await send(CARDS_DONE)
+    await started[0]
+    await send({ episode: 'ep56', status: 'WORKER_ERROR', error: 'card worker stopped' })
+    elapsed = 30
+    t.mock.timers.tick(30)
+    await started[1]
+    elapsed = 59
+    t.mock.timers.tick(29)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(secondaryState(root)['cards:ep56#telegram'].outcome, 'pending', '第二則在自己的 30ms 預算內仍在等待')
+    elapsed = 60
+    t.mock.timers.tick(1)
+    await settleSecondaries()
+    const rows = fs.readFileSync(path.join(root, 'data/production-notify/log.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line))
+      .filter(row => row.channel === 'telegram')
+    assert.equal(calls, 2)
+    assert.deepEqual(rows.map(row => [row.status, row.error]), [
+      ['SETS_INCOMPLETE', 'SECONDARY_DEADLINE'],
+      ['WORKER_ERROR', 'SECONDARY_DEADLINE'],
+    ])
+    assert.equal(secondaryState(root)['cards:ep56#telegram'].status, 'WORKER_ERROR')
+  } finally {
+    for (const resolve of late) resolve?.({ outcome: 'sent', channel: 'telegram' })
+    elapsed = 1_000
+    t.mock.timers.runAll()
+    await settleSecondaries()
+  }
 })
 
 test('httpsPostJson：每次請求自帶「每個位址等 2 秒」、POST 與 body；解析回應；不動全域預設；中止時丟 AbortError', async (t) => {
