@@ -121,7 +121,7 @@ def read(path, tail=0):
 def decode(text):
     try:
         return obj(json.loads(text))
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
 
 
@@ -500,8 +500,35 @@ class Audit:
         self.lanes['drive-feed'] = check(latest, expected, error=failed)
         self.add('drive-feed', '雲端放料與回執', latest, expected,
                  '、'.join((['放料未完成'] if failed else []) + sorted(set(problems))
-                          + reminders or ['放料完整']),
+                          + reminders or ['核心資料完整，其他資料有缺' if prep.get('status') == 'READY_PARTIAL'
+                                          else '放料完整']),
                  error=bool(failed or problems))
+
+    def uncollected(self, paths, prefix, weekly):
+        """Trading days (or last days of a week) of the past seven days without a finished batch of their own."""
+        lost = []
+        for d in (self.since.date() + DAY * n for n in range(8)):
+            traded, week_end = market_due(self.calendar, at(d, 2359), 0, weekly)
+            # The margin files appear late in the evening, so a day is judged after midnight.
+            if traded != d or weekly and not week_end or self.now < at(d + DAY, 30):
+                continue
+            # The two markets may arrive in different batches.
+            missing = {'week'} if weekly else {'twse', 'tpex'}
+            for path in reversed(paths):
+                if not missing or path.name[len(prefix):][:8] < d.strftime('%Y%m%d'):
+                    break
+                report = data(path / 'report.json')
+                upload = obj(report.get('upload' if weekly else 'margin_upload'))
+                if day(report.get('data_date')) != d or upload.get('status') not in ('DONE', 'NO_NEW_FILES'):
+                    continue
+                if not weekly:
+                    names = upload.get('files')
+                    missing -= {str(name).split('/')[0] for name in names} if isinstance(names, list) else set()
+                elif report.get('status') == 'FULL_WEEK':
+                    missing.clear()
+            if missing:
+                lost.append(d)
+        return lost
 
     def mirror(self, weekly):
         key = 'weekly-market' if weekly else 'blocked-data-mirror'
@@ -538,12 +565,14 @@ class Audit:
         errors = bool(last and 'BUSY_SHARED_MIRROR_LOCK' not in last[-1])
         # A complete batch that started after the last message has made up for it.
         recovered = errors and not failed and info.st_mtime < started.timestamp()
+        lost = [] if expected is None else self.uncollected(paths, prefix, weekly)
         self.lanes[key] = check(latest, expected, error=failed)
         detail = ('缺交易日曆' if expected is None else '批次未完成' if failed else
+                  ('缺整週資料：週末日 ' if weekly else '缺當天資料：') + '、'.join(f'{d:%m-%d}' for d in lost) if lost else
                   '七天內出過錯，之後的批次已完成' if recovered else
                   '最新批次完成，但之後又出錯' if errors else '最新批次完成')
         self.add(key, '週市場材料' if weekly else '官方資料鏡像', latest, expected,
-                 detail, error=errors and not recovered or failed)
+                 detail, error=bool(errors and not recovered or failed or lost))
 
     def publication(self, release):
         # No fixed airtime. Require local evidence by the end of the air day,
