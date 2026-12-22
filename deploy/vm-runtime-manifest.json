@@ -211,7 +211,7 @@
     },
     {
       "path": "podcast/ep-planning-checklist.md",
-      "sha256": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001"
+      "sha256": "49c71c352983ee659f3d190dfe553a7be1a1046a9d6d0478a7b6b8f86a4d957e"
     },
     {
       "path": "podcast/episode-workflow.md",
@@ -403,7 +403,7 @@
     },
     {
       "path": "podcast/tools/check-ep-return-basis.mjs",
-      "sha256": "c8e1e70c5377b8e5f64f35609f01c2ebffa115c8e0a4c4ce4cef66ae982bd07a"
+      "sha256": "e56402c15fb8fbbe6777f69ccdf2889fa1cddfe4a07852eb02f537c95aea727b"
     },
     {
       "path": "podcast/tools/check-fixed-units.mjs",

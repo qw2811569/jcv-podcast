@@ -40,7 +40,7 @@ const blocks = []
 const warns = []
 const B = (m) => blocks.push(m)
 const W = (m) => warns.push(m)
-const UNRELIABLE = ['finmind'] // 全市場籌碼/家數候選層禁用（Sponsor-gate、會標錯）
+const UNRELIABLE = ['finmind'] // 全市場籌碼/家數候選層禁用（會標錯）
 
 if (!scanPath) { console.error('缺 --scan <scan_output.json>'); process.exit(2) }
 
@@ -307,7 +307,7 @@ const candidateSources = candidateRaw ? splitSources(candidateRaw)
 if (candidateSources) {
   for (const cs of candidateSources)
     if (UNRELIABLE.some(u => normalize(cs).includes(u)))
-      B(`候選/篩選源「${cs}」是已知不可靠源（Sponsor-gate/會標錯）：footer 再誠實也救不了 selection bias，候選名單必走官方（TWSE/TPEX）`)
+      B(`候選/篩選源「${cs}」是已知不可靠源（會標錯）：footer 再誠實也救不了 selection bias，候選名單必走官方（TWSE/TPEX）`)
 } else if (footerRaw && /t86|tpexinsti|dailytrade/.test(normalize(footerRaw))) {
   // 全市場法人籌碼/家數榜卡（footer 有 T86/TPEX insti/dailyTrade）沒宣告候選源 → 無法證明候選層沒用 FinMind 初篩
   B('全市場籌碼/家數榜卡未宣告候選名單產生源（--candidate-source / meta.candidate_source）→ 無法證明候選層沒用 FinMind 初篩（B-2），BLOCK')
