@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the real isolated entry point against a synthetic installation."""
 import ast
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import json
 import os
 from pathlib import Path
@@ -225,7 +225,7 @@ class ProductionCheck(unittest.TestCase):
               json.dumps(dict(channel='macos', outcome='disabled', at=NOW)))
         preview = self.logs / 'biaotai-preview.log'
         write(preview, run('biaotai-preview', '2025-06-06 16:11:00', 3, 'ABORT: TWSE T86 日期不符')
-              + preview.read_text())
+              + run('biaotai-preview', '2025-06-06 18:25:00', 0, '{"status":"PREVIEW_ALREADY_WRITTEN"}'))
         self.all_ok()
 
     def test_official_wait_bound_to_same_run(self):
@@ -248,10 +248,7 @@ class ProductionCheck(unittest.TestCase):
                       status='PENDING_OFFICIAL_DATA', exit_code=1))
         write(log, run('postclose', '2025-06-06 16:00:05', 1, json.dumps(record)) + log.read_text())
         self.all_ok()
-        same_day = run('postclose', '2025-06-06 15:33:05', 1, 'not PENDING_OFFICIAL_DATA') + log.read_text()
-        write(log, same_day)
-        self.assertEqual(self.execute()['postclose']['detail'], '近七天異常結束 1 次，之後都已補跑成功')
-        write(log, run('postclose', '2025-06-04 15:33:05', 1, 'not PENDING_OFFICIAL_DATA') + same_day)
+        write(log, run('postclose', '2025-06-06 15:33:05', 1, 'not PENDING_OFFICIAL_DATA') + log.read_text())
         result = self.execute()
         self.assertEqual(result['postclose']['status'], 'log_error')
         self.assertEqual(result['lane-exits']['status'], 'ok')
@@ -366,11 +363,15 @@ class ProductionCheck(unittest.TestCase):
         self.assertIn('其他核心資料缺件', item['detail'])
         self.assertNotIn('DO_NOT_ECHO', item['detail'])
 
-    def test_feed_receipts_of_the_latest_day(self):
-        for day, status in [('2025-06-04', 'ok'), ('2025-06-06', 'log_error')]:
+    def test_feed_keeps_the_receipt_of_an_earlier_episode(self):
+        for reason, status in [('BATCH_CONFLICT', 'log_error'), ('BRIEF_NOT_PRODUCED', 'ok')]:
             write(self.state / 'drive-feed/logs/stderr.log', json.dumps(dict(
-                status='BATCH_RECEIPT', date=day, receipt_status='INCOMPLETE', dispatch=dict(reason='OTHER'))))
-            self.assertEqual(self.feed_item()['status'], status, day)
+                status='BATCH_RECEIPT', date='2025-06-04', receipt_status='INCOMPLETE', dispatch=dict(reason=reason))))
+            self.assertEqual(self.feed_item()['status'], status, reason)
+
+    def test_feed_reports_a_broken_brief_at_once(self):
+        self.feed_state('wed', 'ep12/cowork/brief.research.json: no required inputs')
+        self.assertEqual(self.feed_item('2025-06-04T18:00:00')['status'], 'log_error')
 
     def test_mirror_recovers_with_a_later_complete_batch(self):
         for key, report in [('blocked-data-mirror', self.daily), ('weekly-market', self.weekly)]:
@@ -382,29 +383,53 @@ class ProductionCheck(unittest.TestCase):
                 write(report, original.replace('DONE', 'FAILED').replace('NO_NEW_FILES', 'FAILED'))
                 self.assertEqual(self.execute()[key]['status'], 'log_error')
                 write(report, original)
-                self.stderr(key, 'TimeoutExpired', 0.5)
+                write(report, dict(json.loads(original), error='x'))
                 self.assertEqual(self.execute()[key]['status'], 'log_error')
+                write(report, original)
+                started = {'blocked-data-mirror': '2025-06-06T23:40:04', 'weekly-market': '2025-06-06T20:20:04'}[key]
+                for shift, status in [(-1, 'ok'), (0, 'log_error'), (60, 'log_error')]:
+                    path = self.mirror / 'logs' / (key + '.stderr.log')
+                    when = datetime.fromisoformat(started + '+08:00').timestamp() + shift
+                    os.utime(path, (when, when))
+                    self.assertEqual(self.execute()[key]['status'], status, shift)
 
-    def test_lane_failure_made_up_by_a_later_run(self):
-        good = self.release.read_text()
-        write(self.release, run('release', '2025-06-07 00:00:00', 1) + good)
-        item = self.execute()['release']
-        self.assertEqual((item['status'], item['detail']), ('ok', '近七天異常結束 1 次，之後都已補跑成功'))
-        # A run on another day does not replace the output of a scheduled slot.
+    def test_only_real_work_makes_up_for_a_lane_failure(self):
+        cases = [('release', 'RELEASE_RAN', ('NOT_DUE', 'READY', 'RELEASE_BLOCKED')),
+                 ('drive-receive', 'DELIVERED', ('OUTSIDE_WINDOW', 'BUSY')),
+                 ('drive-receive', 'NO_LATEST_COMPLETE', ('OUTSIDE_WINDOW',)),
+                 ('biaotai-preview', 'PREVIEW_WRITTEN', ('PREVIEW_NOT_READY',))]
+        for key, good, idle in cases:
+            log = self.logs / (key + '.log')
+            original = log.read_text()
+
+            def result(*runs):
+                write(log, ''.join(run(key, *entry) for entry in runs) + original)
+                item = self.execute()[key]
+                return item['status'], item['detail']
+
+            def body(status):
+                return json.dumps(dict(status=status), indent=1)
+            failed = ('2025-06-06 01:00:00', 1)
+            lost = ('log_error', '近七天異常結束 1 次，1 次沒有補跑成功，最後一次 06-06 01:00')
+            with self.subTest(key=key, good=good):
+                self.assertEqual(result(failed, ('2025-06-06 13:00:00', 0, body(good))),
+                                 ('ok', '近七天異常結束 1 次，之後都已補跑成功'))
+                self.assertEqual(result(failed, ('2025-06-06 13:00:01', 0, body(good))), lost)
+                self.assertEqual(result(('2025-06-06 00:59:59', 0, body(good)), failed), lost)
+                self.assertEqual(result(failed, ('2025-06-06 01:00:00', 0, body(good))), lost)
+                self.assertEqual(result(failed, ('2025-06-06 01:05:00', 1, body(good)))[0], 'log_error')
+                for status in idle:
+                    self.assertEqual(result(failed, ('2025-06-06 01:05:00', 0, body(status))), lost, status)
+            write(log, original)
+
+    def test_lane_without_proof_of_work_keeps_its_failure(self):
         log = self.logs / 'postclose.log'
-        good = log.read_text()
-        write(log, run('postclose', '2025-06-04 18:00:00', 1) + good)
+        write(log, run('postclose', '2025-06-06 15:32:00', 1) + log.read_text())
         item = self.execute()['postclose']
-        self.assertEqual((item['status'], item['detail']), ('log_error', '近七天異常結束 1 次'))
-        write(log, run('postclose', '2025-06-04 17:00:00', 1) + run('postclose', '2025-06-04 18:00:00') + good)
-        self.assertEqual(self.execute()['postclose']['status'], 'ok')
-        write(log, run('postclose', '2025-06-03 18:00:00', 1) + run('postclose', '2025-06-04 17:00:00', 1)
-              + run('postclose', '2025-06-04 18:00:00') + good)
-        item = self.execute()['postclose']
-        self.assertEqual((item['status'], item['detail']), ('log_error', '近七天異常結束 2 次，其中 1 次沒有補跑成功'))
+        self.assertEqual(item['status'], 'log_error')
+        self.assertIn('沒有補跑成功，最後一次 06-06 15:32', item['detail'])
 
     def stderr(self, key, text, age=1):
-        from datetime import datetime
         path = self.mirror / 'logs' / (key + '.stderr.log')
         write(path, text)
         when = datetime.fromisoformat(NOW).timestamp() - age * 86400
