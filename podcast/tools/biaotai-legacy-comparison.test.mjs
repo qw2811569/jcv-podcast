@@ -8,12 +8,12 @@ import test from 'node:test'
 import { buildRevealScanContract, sealTradingCalendar } from './collect-reveal-scan.mjs'
 import { scoreLegacySeat, issueLegacyComparison, settleLegacyComparison, issueLegacyComparisonBackground, settleLegacyComparisonBackground } from './biaotai-legacy-comparison.mjs'
 const ROOT=path.resolve(import.meta.dirname,'..')
-const profiles=JSON.parse(fs.readFileSync(path.join(ROOT,'ep62/forecast-contracts.json'))).profile_snapshots
+const profiles=JSON.parse(fs.readFileSync(path.join(ROOT,'tools/lib/quadrant-contract-profiles.json'))).profile_snapshots
 const sha = p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 const read = (root,rel)=>JSON.parse(fs.readFileSync(path.join(root,rel)))
 const write = (root,rel,obj)=>{fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true});fs.writeFileSync(path.join(root,rel),JSON.stringify(obj,null,2)+'\n')}
 function fixture(t){
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'r065-shadow-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+ const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'r065-shadow-')));t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
  for(const rel of ['episode-registry.json','data/biaotai-policy-q34-r7-2026-10-11.json','data/biaotai-seat-policy-q2-r2-2026-10-11.json']){fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true});fs.copyFileSync(path.join(ROOT,rel),path.join(root,rel))}
  const registry=read(root,'episode-registry.json');registry.episodes.ep64={episode:64,air_date:'2026-10-16',slot_type:'fri'};write(root,'episode-registry.json',registry)
  const evidence=[],raw={flow_out:[],divergence:[]},legacy={q2:[],q3:[],q4:[]},provisional={q1:[],q2:[],q3:[],q4:[]}
@@ -34,7 +34,7 @@ function fixture(t){
  write(root,'ep64/selection-finalization.json',{episode:'ep64',scan_sha256:sha(path.join(root,'ep64/biaotai-scan.json')),receipt_sha256:sha(path.join(root,'ep64/selection-preflight.json')),first_pass_sha256:sha(path.join(root,'ep64/selection-first-pass.json'))})
  write(root,'ep64/published-calls.json',{episode:'EP64',window:{start:'2026-10-19',end:'2026-10-23'},calls})
  write(root,'ep64/forecast-contracts.json',{episode:'EP64',window:{start:'2026-10-19',end:'2026-10-23'},profile_snapshots:profiles,contracts:calls.map(c=>({call_id:c.call_id,contract_profile:Object.keys(profiles)[c.quadrant-2]})),large_hit_rule:'abs(excess) >= 10 pp'})
- fs.copyFileSync(path.join(ROOT,'ep62/research-mainline-trading-calendar-2026-10-09.json'),path.join(root,'ep64/research-mainline-trading-calendar-2026-10-16.json'))
+ fs.copyFileSync(path.join(ROOT,'ep60/research-mainline-trading-calendar-2026-10-02.json'),path.join(root,'ep64/research-mainline-trading-calendar-2026-10-16.json'))
  return root
 }
 const before=new Date('2026-10-16T18:00:00+08:00')
