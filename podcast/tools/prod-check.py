@@ -22,6 +22,13 @@ POST = {1: (1830, 2030), 2: (1501, 1600, 1700, 1730, 1800),
         3: (1830,), 4: (1530, 1600, 1700, 1730, 1800)}
 PREFLIGHT = {1: (2000,), 2: (930, 1230), 3: (2000,), 4: (930, 1230)}
 FEED = {2: (1535,), 4: (1535, 1840)}
+# The research brief appears around 17:00, so only the Friday evening feed can require it.
+BRIEF_FEED = {4: (1840,)}
+# A zero exit often means "nothing due". Only these results prove that a lane did the work it had failed.
+# Lanes without such a result in their log keep every failure for seven days.
+RECOVERED = {'release': r'"RELEASE_RAN"', 'drive-receive': r'"(?:DELIVERED|NO_LATEST_COMPLETE)"',
+             'biaotai-preview': r'"PREVIEW_(?:ALREADY_)?WRITTEN"'}
+RECOVERY_WINDOW = timedelta(hours=12)  # A later success belongs to another episode.
 MAINLINE_WEEKLY = {4: (1630, 1830)}
 DEADLINE = {5: (5, 35, 105, 135)}
 SEVERITY = ('ok', 'log_error', 'stale', 'empty')
@@ -114,7 +121,7 @@ def read(path, tail=0):
 def decode(text):
     try:
         return obj(json.loads(text))
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
 
 
@@ -252,6 +259,16 @@ def audit_results(body):
     return []
 
 
+def core_gap(text):
+    """Name a feed gap without echoing the state file."""
+    for path, label in (('cowork/brief.research.json', '研究重點沒產出'),
+                        ('published-calls.json', '公布名單缺件')):
+        match = re.match(r'ep(\d{1,4})/' + re.escape(path) + ':', str(text))
+        if match:
+            return f'EP{match[1]} {label}'
+    return '其他核心資料缺件'
+
+
 def pending(record, witness):
     start = timestamp(record.get('started_at'))
     end = timestamp(record.get('finished_at'))
@@ -359,7 +376,9 @@ class Audit:
         if needs_witness:
             witness = data(self.root / '.tmp/post-close/latest.json')
         waiting = pending(record, witness)
-        failures = 0
+        proof = RECOVERED.get(key)
+        made_up = [end for end, code, body in runs if proof and code == 0 and re.search(proof, body)]
+        failures, lost = 0, []
         last_failed = False
         for end, code, output in runs:
             if end < self.since or code == 0:
@@ -377,13 +396,16 @@ class Audit:
                     if any(r.get('exit_code') == code and pending(r, obj(r.get('postclose_witness')))
                            for r in history):
                         continue
-            if key == 'biaotai-preview' and re.search(
-                    r'T86 日期不符|company profile (?:出表日期|Date) 不符', output):
-                if any(t.date() == end.date() and t > end and c == 0 for t, c, _ in runs):
-                    continue
             failures += 1
+            if not any(end < stamp <= end + RECOVERY_WINDOW for stamp in made_up):
+                lost.append(end)
             last_failed = end == latest
         status = check(latest, expected, error=last_failed)
+        detail = f'近七天異常結束 {failures} 次'
+        if lost:
+            detail += f'，{len(lost)} 次沒有補跑成功，最後一次 {lost[-1]:%m-%d %H:%M}'
+        elif failures:
+            detail += '，之後都已補跑成功'
         if receipt:
             failed = record.get('exit_code') != 0 or record.get('status') == 'COMMAND_FAILED'
             status = worst(status, check(stamp, expected, error=failed and not waiting))
@@ -394,9 +416,9 @@ class Audit:
                 status = worst(status, check(updated, first, error=witness.get('status') in
                                              ('BLOCKED', 'PARTIAL_RESEARCH_ONLY', 'FAILED')))
         self.lanes[key] = status
-        if failures:
+        if lost:
             status = worst(status, 'log_error')
-        self.add(key, name, latest, expected, f'近七天異常結束 {failures} 次', status=status)
+        self.add(key, name, latest, expected, detail, status=status)
         if key == 'release':
             return next((b for t, _, b in reversed(runs) if t >= self.since and '"card_audit"' in b), '')
 
@@ -458,18 +480,60 @@ class Audit:
                     latest = slot
                 break
         prep = obj(doc.get('preparation'))
-        incomplete = prep.get('core_ready') is not True or prep.get('status') == 'READY_PARTIAL'
-        log = read(folder / 'logs/stderr.log', 1 << 20)
-        for line in log.splitlines():
+        gaps = prep.get('core_gaps') if isinstance(prep.get('core_gaps'), list) else []
+        problems = [core_gap(gap) for gap in gaps]
+        reminders = []
+        if latest and latest.hour * 100 + latest.minute not in BRIEF_FEED.get(latest.weekday(), ()):
+            early = [gap for gap in gaps if str(gap).endswith('/cowork/brief.research.json: missing producer brief')]
+            reminders = [core_gap(gap) + '（這一輪還沒到期）' for gap in early]
+            problems = [core_gap(gap) for gap in gaps if gap not in early]
+        if prep.get('core_ready') is not True and not gaps:
+            problems.append('核心資料不完整')
+        for line in read(folder / 'logs/stderr.log', 1 << 20).splitlines():
             if 'BATCH_RECEIPT' in line and 'INCOMPLETE' in line:
                 match = re.search(r'\d{4}-\d\d-\d\d', line)
-                if match and self.since.date().isoformat() <= match[0] <= iso(self.now.date()):
-                    incomplete = True
+                # The core gaps above already say whether a missing brief is due.
+                if (match and self.since.date().isoformat() <= match[0] <= iso(self.now.date())
+                        and obj(decode(line).get('dispatch')).get('reason') != 'BRIEF_NOT_PRODUCED'):
+                    problems.append('回執不完整')
         failed = doc.get('status') != 'DONE'
         self.lanes['drive-feed'] = check(latest, expected, error=failed)
         self.add('drive-feed', '雲端放料與回執', latest, expected,
-                 '放料未完成' if failed else '核心資料或回執不完整' if incomplete else '放料完整',
-                 error=failed or incomplete)
+                 '、'.join((['放料未完成'] if failed else []) + sorted(set(problems))
+                          + reminders or ['核心資料完整，其他資料有缺' if prep.get('status') == 'READY_PARTIAL'
+                                          else '放料完整']),
+                 error=bool(failed or problems))
+
+    def uncollected(self, paths, prefix, weekly):
+        """Trading days (or last days of a week) of the past seven days without a finished batch of their own."""
+        lost = []
+        for d in (self.since.date() + DAY * n for n in range(8)):
+            traded, week_end = market_due(self.calendar, at(d, 2359), 0, weekly)
+            # The margin files appear late in the evening, so a day is judged after midnight.
+            if traded != d or weekly and not week_end or self.now < at(d + DAY, 30):
+                continue
+            # The two markets may arrive in different batches, even the next morning. Only the file itself
+            # counts: after a failed fetch the job uploads just a .meta.json note about the failure.
+            stamp = d.strftime('%Y%m%d')
+            missing = {'FULL_WEEK'} if weekly else {'twse/MI_MARGN-', 'tpex/tpex_mainboard_margin_balance-'}
+            for path in reversed(paths):
+                batch = path.name[len(prefix):][:15]
+                if not missing or batch[:8] < stamp:
+                    break
+                if batch > self.now.strftime('%Y%m%dT%H%M%S'):
+                    continue
+                report = data(path / 'report.json')
+                upload = obj(report.get('upload' if weekly else 'margin_upload'))
+                if weekly:
+                    if day(report.get('data_date')) == d and upload.get('status') in ('DONE', 'NO_NEW_FILES'):
+                        missing.discard(report.get('status') if isinstance(report.get('status'), str) else None)
+                elif upload.get('status') == 'DONE' and isinstance(upload.get('files'), list):
+                    names = '\n'.join(name for name in upload['files'] if isinstance(name, str))
+                    missing = {head for head in missing if not re.search(
+                        rf'(?m)^{re.escape(head)}{stamp}(?:-sha256-[0-9a-f]{{64}})?\.json$', names)}
+            if missing:
+                lost.append(d)
+        return lost
 
     def mirror(self, weekly):
         key = 'weekly-market' if weekly else 'blocked-data-mirror'
@@ -477,7 +541,7 @@ class Audit:
         cutoff = self.settled
         prefix = 'weekly-' if weekly else ''
         paths = files(folder / 'batches', prefix + r'\d{8}T\d{6}(?:\d+)?(?:[+-]\d{4})?')
-        report = {}
+        report, started = {}, None
         for path in reversed(paths):
             try:
                 started = datetime.strptime(path.name[len(prefix):][:15], '%Y%m%dT%H%M%S').replace(tzinfo=TAIPEI)
@@ -490,9 +554,11 @@ class Audit:
                 break
             cutoff = self.now - BATCH_GRACE
         expected, full = market_due(self.calendar, cutoff, 1820 if weekly else 810, weekly)
+        if expected is not None and self.calendar(self.since.year) is None:
+            expected = None
         latest = day(report.get('data_date'))
         upload = obj(report.get('upload' if weekly else 'margin_upload')).get('status')
-        failed = upload not in ('DONE', 'NO_NEW_FILES')
+        failed = bool(report.get('error')) or upload not in ('DONE', 'NO_NEW_FILES')
         if weekly:
             allowed = ('FULL_WEEK',) if full else ('FULL_WEEK', 'WEEK_TO_DATE')
             failed = failed or report.get('status') not in allowed
@@ -504,11 +570,18 @@ class Audit:
         # Only the last undated message can be attributed to the file mtime.
         last = read(stderr, 1 << 20).rstrip().splitlines() if recent else []
         errors = bool(last and 'BUSY_SHARED_MIRROR_LOCK' not in last[-1])
+        # A complete batch that started after the last message has made up for it.
+        recovered = errors and not failed and info.st_mtime < started.timestamp()
+        lost = [] if expected is None else self.uncollected(paths, prefix, weekly)
         self.lanes[key] = check(latest, expected, error=failed)
-        detail = ('缺交易日曆' if expected is None else '批次未完成' if failed else
-                  '七天內 stderr 有錯誤，最新批次完成' if errors else '最新批次完成')
+        problems = ['批次未完成'] if failed else []
+        if lost:
+            problems.append(('缺整週資料：週末日 ' if weekly else '缺當天資料：') + '、'.join(f'{d:%m-%d}' for d in lost))
+        detail = ('缺交易日曆' if expected is None else '；'.join(problems) if problems else
+                  '七天內出過錯，之後的批次已完成' if recovered else
+                  '最新批次完成，但之後又出錯' if errors else '最新批次完成')
         self.add(key, '週市場材料' if weekly else '官方資料鏡像', latest, expected,
-                 detail, error=errors or failed)
+                 detail, error=bool(errors and not recovered or failed or lost))
 
     def publication(self, release):
         # No fixed airtime. Require local evidence by the end of the air day,

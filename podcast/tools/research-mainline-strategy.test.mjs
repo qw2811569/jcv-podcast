@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -1279,43 +1281,96 @@ test('CLI verifies the canonical policy/index/episode issuance and every source 
   assert.match(err.get(), /current bytes 不一致/u)
 })
 
+function cashBackfillFixture(t, episode, revealEpisode, selectionDate = '2026-09-04') {
+  const { podcastDir, policySha } = cliFixture(t)
+  const friday = addDays(selectionDate, 7)
+  writeJson(join(podcastDir, 'episode-registry.json'), { episodes: {
+    [episode]: { episode: Number(episode.slice(2)), slot_type: 'fri', air_date: selectionDate },
+    [revealEpisode]: { episode: Number(revealEpisode.slice(2)), slot_type: 'fri', air_date: friday },
+  } })
+  const refs = sourceRefs(undefined, undefined, {
+    universePath: `${episode}/research-mainline-candidate-universe-${selectionDate}.json`,
+  }).filter(ref => !['CATALYST', 'PEER', 'MARKET'].includes(ref.role))
+  for (const ref of refs) {
+    ref.path = ref.path.replace('2026-09-04', selectionDate)
+    const file = join(podcastDir, ref.path)
+    if (ref.role === 'UNIVERSE') ref.sha256 = writeJson(file, candidateUniverseFixture({ episode, selectionDate }))
+    else {
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, ref.role)
+      ref.sha256 = H(ref.role)
+    }
+  }
+  const issuance = issuanceFixture({ episode, selectionDate, policySha, refs,
+    calls: [{ kind: 'CASH', reason: 'fixture', reentry_checkpoint: 'fixture' }] })
+  const pin = writeJson(join(podcastDir, episode, 'research-mainline-shadow-issuance.json'), issuance)
+  const entry = indexEntry(issuance, pin)
+  writeJson(join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), indexFixture(policySha, [entry]))
+  mkdirSync(join(podcastDir, revealEpisode))
+  const check = (expected, pattern) => {
+    const output = capture()
+    assert.equal(checkMain(['--reveal', revealEpisode], { podcastDir, stdout: output.stream, stderr: output.stream }),
+      expected, output.get())
+    assert.match(output.get(), pattern)
+  }
+  return { podcastDir, issuance, entry, check,
+    options: { podcastDir, revealEpisode, write: true, now: `${addDays(friday, 1)}T00:00:00+08:00` } }
+}
+
 for (const [episode, revealEpisode] of [['ep64', 'ep66'], ['ep66', 'ep68']]) {
   test(`--reveal ${revealEpisode} checks a cash backfill and rejects a changed lock or missing settlement`, t => {
-    const { podcastDir, policySha } = cliFixture(t)
-    writeJson(join(podcastDir, 'episode-registry.json'), { episodes: {
-      [episode]: { episode: Number(episode.slice(2)), slot_type: 'fri', air_date: '2026-09-04' },
-      [revealEpisode]: { episode: Number(revealEpisode.slice(2)), slot_type: 'fri', air_date: '2026-09-11' },
-    } })
-    const refs = sourceRefs(undefined, undefined, {
-      universePath: `${episode}/research-mainline-candidate-universe-2026-09-04.json`,
-    }).filter(ref => !['CATALYST', 'PEER', 'MARKET'].includes(ref.role))
-    for (const ref of refs) {
-      const file = join(podcastDir, ref.path)
-      if (ref.role === 'UNIVERSE') ref.sha256 = writeJson(file, candidateUniverseFixture({ episode }))
-      else {
-        mkdirSync(dirname(file), { recursive: true })
-        writeFileSync(file, ref.role)
-        ref.sha256 = H(ref.role)
-      }
-    }
-    const issuance = issuanceFixture({ episode, policySha, refs,
-      calls: [{ kind: 'CASH', reason: 'fixture', reentry_checkpoint: 'fixture' }] })
-    const pin = writeJson(join(podcastDir, episode, 'research-mainline-shadow-issuance.json'), issuance)
-    writeJson(join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), indexFixture(policySha, [indexEntry(issuance, pin)]))
-    mkdirSync(join(podcastDir, revealEpisode))
-    const options = { podcastDir, revealEpisode, write: true }
+    const { podcastDir, options, check } = cashBackfillFixture(t, episode, revealEpisode)
     const lock = backfillDefinitionLock(options)
-    const check = (expected, pattern) => {
-      const output = capture()
-      assert.equal(checkMain(['--reveal', revealEpisode], { podcastDir, stdout: output.stream, stderr: output.stream }),
-        expected, output.get())
-      assert.match(output.get(), pattern)
-    }
     check(1, /缺已結算/)
-    settleResearchMainline({ ...options, now: '2026-09-12T00:00:00+08:00' })
+    settleResearchMainline(options)
     check(0, new RegExp(`source=${episode} settlement=CLOSED_CASH`))
     lock.mainline_issuance_ref.sha256 = H('tampered')
     writeJson(join(podcastDir, revealEpisode, 'definition-lock.json'), lock)
     check(1, /backfill lock mismatch/)
   })
 }
+
+test('JP-57 補帳窗口終點是已登記休市日就擋，只放行釘住路徑與 SHA 的既有檔', async t => {
+  const { podcastDir, issuance, entry, options, check } = cashBackfillFixture(t, 'ep64', 'ep66', '2026-10-16')
+  const lockPath = 'ep66/definition-lock.json'
+  const settlementPath = 'ep64/research-mainline-shadow-settlement.json'
+  const closed = path => new RegExp(`${path} .*2026-10-23.*2026-10-22`, 'u')
+  // 新補帳：預覽與寫入都擋，不留檔。
+  for (const write of [false, true]) {
+    assert.throws(() => backfillDefinitionLock({ ...options, write }), closed(lockPath))
+  }
+  assert.equal(existsSync(join(podcastDir, lockPath)), false)
+  // 同路徑但 SHA 不同：結算端與檢查端都擋。
+  const lockSha = writeJson(join(podcastDir, lockPath), {
+    episode: 'EP66', scoring_population: { source_episode: 'EP64', codes: [] },
+    mainline_issuance_ref: entry.issuance_ref,
+    evaluation_window: { start: '2026-10-19', end: '2026-10-23' },
+    backfill: { ruling_id: 'OWNER-20261218-ABG' },
+  })
+  assert.throws(() => settleResearchMainline(options), closed(lockPath))
+  check(1, closed(lockPath))
+
+  const { ACCEPTED_CLOSED_WINDOWS, buildSettlement } = await import('./settle-research-mainline.mjs')
+  const pins = [...ACCEPTED_CLOSED_WINDOWS]
+  assert.deepEqual(pins, [
+    [lockPath, 'c87c309bce3d1bd505e77901cf97fdb5d78f2052cb833a6cf11b84a21cd6ce4f'],
+    [settlementPath, 'cdf8acb2ee0281f343491d86c733bbec34c5beaaf8cb262fd8815c4ed8515839'],
+  ])
+  t.after(() => { for (const pin of pins) ACCEPTED_CLOSED_WINDOWS.set(...pin) })
+  // 正式檔不進公開 repo，改以合成檔的 SHA 代入同一張表。
+  ACCEPTED_CLOSED_WINDOWS.set(lockPath, lockSha)
+  const index = readFileSync(join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX))
+  assert.throws(() => settleResearchMainline(options), closed(settlementPath))
+  assert.equal(existsSync(join(podcastDir, settlementPath)), false)
+  assert.deepEqual(readFileSync(join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)), index)
+  const expected = buildSettlement({ issuance, issuanceRef: entry.issuance_ref, now: new Date(options.now) })
+  const settlementSha = H(`${JSON.stringify(expected, null, 2)}\n`)
+  ACCEPTED_CLOSED_WINDOWS.set(settlementPath, settlementSha)
+  assert.equal(settleResearchMainline(options).settlement_ref.sha256, settlementSha)
+  check(0, /source=ep64 settlement=CLOSED_CASH/)
+  for (const [path, sha] of [[settlementPath, settlementSha], [lockPath, lockSha]]) {
+    ACCEPTED_CLOSED_WINDOWS.set(path, H('other bytes'))
+    check(1, closed(path))
+    ACCEPTED_CLOSED_WINDOWS.set(path, sha)
+  }
+})

@@ -9,12 +9,14 @@ import {
   RESEARCH_MAINLINE_SETTLEMENT_CONTRACT, RESEARCH_MAINLINE_STRATEGY_ID,
   RESEARCH_MAINLINE_POLICY_CONTRACT_V2,
   RESEARCH_MAINLINE_POLICY_CONTRACT_V3,
+  fourWeekReviewDebt,
   normalizeResearchMainlineEpisode, researchMainlineWeekday,
   parseResearchMainlineTradingCalendar, resolveResearchMainlineExecutionWindow,
   validateResearchMainlineIndex,
   validateResearchMainlineSettlement,
 } from './lib/research-mainline-strategy.mjs'
 import { expectedResearchMainlinePolicyEntry, loadResearchMainlinePolicyLineage } from './lib/research-mainline-lineage.mjs'
+import { registeredReviewProblem } from './lib/research-mainline-preflight.mjs'
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const bytes = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`)
@@ -74,6 +76,8 @@ export function recordMissedIssuance({ podcastDir, episode: input, reason, now =
     resolveResearchMainlineExecutionWindow({ selectionDate: row.air_date,
       entryTiming: 'FIRST_TRADING_DAY_OPEN', exitRule: effective.policy.calendar_contract.exit_rule, calendar })
   }
+  const reviewProblem = registeredReviewProblem(root, index)
+  if (reviewProblem) throw new Error(reviewProblem)
   const settlement = validateResearchMainlineSettlement({
     contract_version: RESEARCH_MAINLINE_SETTLEMENT_CONTRACT,
     strategy_id: RESEARCH_MAINLINE_STRATEGY_ID, episode, cohort_kind: 'WEEKLY', sequence,
@@ -104,7 +108,8 @@ export function recordMissedIssuance({ podcastDir, episode: input, reason, now =
       fs.rmdirSync(lock)
     }
   }
-  return { episode, status: settlement.status, settlement_ref: ref, settlement, written: write }
+  return { episode, status: settlement.status, warnings: fourWeekReviewDebt(index, sequence).warnings,
+    settlement_ref: ref, settlement, written: write }
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [episode, ...args] = process.argv.slice(2)

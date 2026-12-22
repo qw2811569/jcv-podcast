@@ -40,7 +40,7 @@ import {
 import { checkResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
 import { spawnSync } from 'node:child_process'
 import { hasIndependentMainline } from './lib/friday-release-route.mjs'
-import { independentSourceForReveal, verifyMainlineLock, verifyCashBackfill } from './settle-research-mainline.mjs'
+import { assertBackfillWindow, independentSourceForReveal, verifyMainlineLock, verifyCashBackfill } from './settle-research-mainline.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 const USAGE = `Usage:
@@ -442,15 +442,19 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput, { week
       return checkedRevealSettlement(podcastDir, reveal, source, binding.lock?.evaluation_window, checked, index, true)
     }
   }
-  const lock = readJson(containedFile(podcastDir, `${reveal}/definition-lock.json`, 'reveal lock'), 'reveal lock').value
+  const loaded = readJson(containedFile(podcastDir, `${reveal}/definition-lock.json`, 'reveal lock'), 'reveal lock')
+  const lock = loaded.value
   if (lock.episode !== reveal.toUpperCase()) fail('reveal lock episode 不一致')
   const source = normalizeResearchMainlineEpisode(lock.scoring_population?.source_episode, 'reveal source')
   if (Number(source.slice(2)) >= Number(reveal.slice(2))) fail('reveal source 必須早於本集')
   if (registry.episodes?.[source]?.slot_type !== 'fri') fail('reveal source 必須為已登記 Friday')
   if (Object.hasOwn(lock, 'backfill') || Object.hasOwn(lock, 'mainline_issuance_ref')) {
     const index = validateResearchMainlineIndex(readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value)
-    try { verifyCashBackfill(resolve(podcastDir), reveal, index, lock) }
-    catch (error) { fail(error.message) }
+    try {
+      verifyCashBackfill(resolve(podcastDir), reveal, index, loaded)
+      const settled = effectiveMainlineEntries(index).find(row => row.episode === source)?.settlement_ref
+      if (settled) assertBackfillWindow(lock.evaluation_window, settled)
+    } catch (error) { fail(error.message) }
     const checked = checkProposedMainlineIndex(podcastDir, source, index)
     const result = checkedRevealSettlement(podcastDir, reveal, source, lock.evaluation_window, checked, index)
     if (result.settlement_status !== 'CLOSED_CASH') fail('backfill requires CLOSED_CASH')
