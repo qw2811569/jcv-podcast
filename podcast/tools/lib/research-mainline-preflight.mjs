@@ -66,6 +66,16 @@ function pausedWriter(root, episode) {
       : `研究主線 writer 停在 ${state.last_status}${state.last_stage ? `/${state.last_stage}` : ''}；Code 應立即檢查 ${episode} 的 state／當輪 log，必要時向本人提出具體裁決，不能等待下一輪自動恢復。` }
 }
 
+// 四週規則唯一的擋點，漏發 CLI 共用。JP-69 起未結算或未簽只由 fourWeekReviewDebt 列警示，
+// 已登記的回顧仍須通過完整 checker。
+export function registeredReviewProblem(root, index, verify = checkResearchMainlineStrategyState) {
+  const last = index.entries.findLast(entry => entry.cohort_kind === 'WEEKLY')
+  if (!index.reviews.length || !last) return null
+  try { verify(root, last.episode) }
+  catch (error) { return `前四週 review 雖登記但未通過完整 checker：${error.message}` }
+  return null
+}
+
 export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
   verify = checkResearchMainlineStrategyState, inspectCalendar = inspectResearchMainlineJob,
   lookahead = true }) {
@@ -150,11 +160,8 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
     if (fs.existsSync(issuance)) return { status: 'INPUT_BLOCKED', episode,
       error: 'issuance 已存在但未登記 index；不得再寫第二份或回頭改檔' }
   }
-  if (index.reviews.length && prior.length) {
-    try { verify(root, prior.at(-1).episode) }
-    catch (error) { return { status: 'INPUT_BLOCKED', episode,
-      error: `前四週 review 雖登記但未通過完整 checker：${error.message}` } }
-  }
+  const reviewProblem = registeredReviewProblem(root, index, verify)
+  if (reviewProblem) return { status: 'INPUT_BLOCKED', episode, error: reviewProblem }
   if (overdue && overdue[0] !== episode) {
     return { status: 'INPUT_BLOCKED', episode: overdue[0] ?? null, warnings,
       error: overdue[0]
