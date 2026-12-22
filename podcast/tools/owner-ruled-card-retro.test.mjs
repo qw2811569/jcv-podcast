@@ -650,9 +650,9 @@ function settleable(t) {
 
 for (const [grade, text] of [
   ['confirmed', '# 合成入帳包\n\nreveal_card_grade: confirmed\n'],
-  ['inferred', '# 合成入帳包\r\n  - reveal_card_grade: inferred \r\n結算後核對 reveal_card_grade 欄位\r\n'],
+  ['inferred', '# 合成入帳包\r\n  - reveal_card_grade: inferred \r\n'],
 ]) {
-  test(`JP-64 結算帶上 CARD.md 宣告的 ${grade}，收據記宣告 SHA，脫離輸入重驗`, t => {
+  test(`JP-64 結算帶上 CARD.md 唯一宣告的 ${grade}（全檔不再另提欄位名），收據記宣告 SHA，脫離輸入重驗`, t => {
     const f = settleable(t)
     f.write('CARD.md', text)
     pass(f.freeze(settle))
@@ -721,4 +721,81 @@ test('JP-64 結算後宣告檔被改或收據等級被改，驗證都擋', t => 
   pass(f.verify())
   amend(f, 'ep70/owner-ruled-result.json', saved => { saved.result.recorded_evidence.reveal_card_grade = 'inferred' })
   block(f.verify(), /開獎結果/u)
+})
+
+for (const [name, text] of [
+  ['說明句再提欄位名（JP-76 起禁止）', '# 合成入帳包\r\n  - reveal_card_grade: inferred \r\n結算後核對 reveal_card_grade 欄位\r\n'],
+  ['第二行包粗體 **', 'reveal_card_grade: confirmed\n**reveal_card_grade**: inferred\n'],
+  ['第二行包反引號', 'reveal_card_grade: confirmed\n`reveal_card_grade`: inferred\n'],
+  ['第二行在表格', 'reveal_card_grade: confirmed\n| reveal_card_grade | inferred |\n'],
+  ['第二行用等號 =', 'reveal_card_grade: confirmed\nreveal_card_grade=inferred\n'],
+  ['第二行無冒號且大小寫不同', 'reveal_card_grade: confirmed\nREVEAL_CARD_GRADE inferred\n'],
+  ['第二行夾零寬空白 U+200B', 'reveal_card_grade: confirmed\nreveal\u200b_card_grade: inferred\n'],
+  ['第二行夾零寬字元 U+200C/200D/2060', 'reveal_card_grade: confirmed\nreveal\u200c_card\u200d_grade\u2060: inferred\n'],
+  ['第二行夾零寬字元 U+FEFF', 'reveal_card_grade: confirmed\nreveal\ufeff_card_grade: inferred\n'],
+  ['宣告放在 backtick code fence', '```markdown\nreveal_card_grade: confirmed\n```\n'],
+  ['宣告放在 tilde code fence', '~~~\nreveal_card_grade: confirmed\n~~~\n'],
+  ['宣告放在多行 HTML 註解', '<!--\nreveal_card_grade: confirmed\n-->\n'],
+  ['宣告放在未閉合 HTML 註解', '<!--\nreveal_card_grade: confirmed\n'],
+  ['合法宣告外加 HTML 註解無冒號提及', 'reveal_card_grade: confirmed\n<!-- reveal_card_grade -->\n'],
+  ['合法宣告外加 code fence 內無冒號提及', 'reveal_card_grade: confirmed\n```\nreveal_card_grade\n```\n'],
+]) {
+  test(`JP-76 結算拒絕${name}，不寫任何檔`, t => {
+    const f = settleable(t)
+    f.write('CARD.md', text)
+    const before = f.state()
+    block(f.freeze(settle), /恰好一行 reveal_card_grade/u)
+    assert.deepEqual(f.state(), before)
+  })
+}
+
+for (const [name, grade, text] of [
+  ['閉合註解與 code fence 後的宣告', 'confirmed', '<!-- 備註 -->\n```\nexample\n```\nreveal_card_grade: confirmed\n'],
+  ['code fence 內的 <!-- 不影響後續宣告', 'confirmed', '```html\n<!--\n```\nreveal_card_grade: confirmed\n'],
+  ['HTML 註解內的 ``` 不影響後續宣告', 'inferred', '<!--\n```\n-->\nreveal_card_grade: inferred\n'],
+]) {
+  test(`JP-76 ${name}可正常結算`, t => {
+    const f = settleable(t)
+    f.write('CARD.md', text)
+    pass(f.freeze(settle))
+    assert.equal(f.read('ep70/owner-ruled-result.json').result.recorded_evidence.reveal_card_grade, grade)
+    pass(f.verify())
+  })
+}
+
+for (const grade of ['confirmed', 'inferred']) {
+  test(`JP-76 結算成功訊息結尾印出 reveal_card_grade=${grade}，前段字元不變`, t => {
+    const f = settleable(t)
+    f.write('CARD.md', `# 合成入帳包\n\nreveal_card_grade: ${grade}\n`)
+    const settled = f.freeze(settle)
+    pass(settled)
+    const line = settled.stdout.trim().split('\n').at(-1)
+    assert.equal(line, `SETTLED: EP70 → EP72; 4 calls; owner-recorded-close-to-close; reveal_card_grade=${grade}`)
+  })
+}
+
+test('JP-76 防退化：封存的宣告檔已存在時結算拒絕覆寫，不寫任何檔', t => {
+  const f = settleable(t)
+  f.write(`${f.archive}/card-grade-declaration.md`, 'reveal_card_grade: inferred\n')
+  const before = f.state()
+  block(f.freeze(settle), /已存在，不覆寫/u)
+  assert.deepEqual(f.state(), before)
+})
+
+test('JP-76 防退化：封存的宣告檔被換成同 SHA symlink 時驗證拒絕', t => {
+  const f = settleable(t)
+  pass(f.freeze(settle))
+  const archived = f.file(`${f.archive}/card-grade-declaration.md`)
+  fs.unlinkSync(archived)
+  fs.symlinkSync(f.file('CARD.md'), archived)
+  block(f.verify(), /symlink/u)
+  block(f.verify([]), /symlink/u)
+})
+
+test('JP-76 防退化：大小寫不同的重複宣告結算拒絕，不寫任何檔', t => {
+  const f = settleable(t)
+  f.write('CARD.md', 'reveal_card_grade: confirmed\nREVEAL_CARD_GRADE: inferred\n')
+  const before = f.state()
+  block(f.freeze(settle), /恰好一行 reveal_card_grade/u)
+  assert.deepEqual(f.state(), before)
 })

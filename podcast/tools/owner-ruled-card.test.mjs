@@ -700,6 +700,20 @@ test('EP70 從凍結契約與真 producer 的同組測試價格走 compute-verdi
   assert.deepEqual(fs.readFileSync(path.join(f.root, 'ep70/scoring-population.json')), before)
 })
 
+test('JP-76 contract 模式結算帶 --card-grade-declaration 報錯停下，不寫任何檔', t => {
+  const f = fixture(t, 'ep68')
+  assert.equal(f.run('freeze', prospective(f)).status, 0)
+  const card = path.join(f.root, 'CARD.md')
+  for (const extra of [['--card-grade-declaration', card], [`--card-grade-declaration=${card}`]]) {
+    const r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', ...extra])
+    assert.equal(r.status, 2, r.stdout || r.stderr)
+    assert.match(r.stderr, /contract.*--card-grade-declaration/u)
+    for (const target of ['ep70/scoring-population.json', 'ep70/verdicts.computed.json', 'ep68/owner-ruled-result.json', 'ep68/owner-ruled-card/card-grade-declaration.md']) {
+      assert.equal(fs.existsSync(path.join(f.root, target)), false, target)
+    }
+  }
+})
+
 test('EP70 拒絕解鎖來源契約、事後改尺及缺官方 raw，不改凍結 bytes', async t => {
   const f = fixture(t, 'ep68')
   assert.equal(f.run('freeze', prospective(f)).status, 0)
