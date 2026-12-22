@@ -1,2 +1,2 @@
 # Pages downloaded from exchanges may hold tokens that look like Drive IDs. This lifts only the Drive rule.
-path:podcast/ep*/editorial-intake-sources/*
+path:podcast/ep*/editorial-intake-sources/*/mops-conferences-*.html
