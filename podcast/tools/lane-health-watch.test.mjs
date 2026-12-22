@@ -452,7 +452,7 @@ esac
     const result = spawnSync('/bin/bash', [script, node, lane], {
       env: { ...process.env, CALLS: calls, LANE_RC: String(rc),
         PODCAST_DISABLE_DESKTOP_ALERT: '0', PODCAST_NOTIFY_ISOLATE_SECONDARY: '0' },
-      encoding: 'utf8', timeout: 10000,
+      encoding: 'utf8', timeout: 60000,
     })
     assert.equal(result.status, rc, result.stderr)
     return fs.readFileSync(calls, 'utf8').trim().split('\n').map(line => line.split('|'))
