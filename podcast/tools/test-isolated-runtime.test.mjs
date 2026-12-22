@@ -162,7 +162,7 @@ function advancingClock(values) {
 
 test('固定四項真檔名，不以 Telegram 候選探索；當版 core 完整保留', t => {
   const f = fixture(t)
-  assert.equal(originalCommand.trim().split(/\s+/u)[2], '--test-timeout=60000')
+  assert.equal(originalCommand.trim().split(/\s+/u)[2], '--test-timeout=120000')
   assert.deepEqual(originalCore, expectedCore)
   assert.deepEqual(FIXED_EXTRA_TESTS, expectedExtras)
   assert.deepEqual(runtimeSelection(f.repoRoot), expectedAll)
@@ -224,7 +224,7 @@ test('原 core 順序保留、四項去重；兩次 child 各自嚴格環境隔�
       if (tempRoot) assert.equal(thisRoot, tempRoot)
       tempRoot = thisRoot
       assert.equal(file, process.execPath)
-      assert.deepEqual(argv, ['--test', '--test-timeout=60000', ...expected.filter(file => expectedWith.includes(file) === withWorkspace)])
+      assert.deepEqual(argv, ['--test', '--test-timeout=120000', ...expected.filter(file => expectedWith.includes(file) === withWorkspace)])
       assert.equal(options.cwd, f.repoRoot)
       assert.equal(options.stdio, 'inherit', '兩組原 fail output 必須保留')
       assert.equal(options.shell, false)
@@ -535,7 +535,7 @@ test('parser 接受純 node --test argv 或單一 --test-timeout；不自行加�
   const f = fixture(t)
   assert.deepEqual(parseCoreCommand(originalCommand, f.repoRoot), {
     selection: originalCore,
-    testTimeoutFlag: '--test-timeout=60000',
+    testTimeoutFlag: '--test-timeout=120000',
   })
   assert.deepEqual(parseCoreSelection(originalCommand, f.repoRoot), originalCore)
   assert.deepEqual(parseCoreCommand(`node --test ${originalCore.join(' ')}`, f.repoRoot), {

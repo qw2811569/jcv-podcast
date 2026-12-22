@@ -404,21 +404,15 @@ function runChildren(root, jobs) {
   const driver = path.join(root, 'notify-driver.mjs')
   fs.writeFileSync(driver, `import fs from 'node:fs'
 import { notifyLaneResult, settleSecondaries } from ${JSON.stringify(new URL('./production-notify.mjs', import.meta.url).href)}
-// Cross-process lock/rename coherence uses the OS page cache; skipping fsyncSync in the multi-process stress driver prevents external-SSD barrier flushes from starving the 15s lock budget on macOS without weakening O_EXCL/rename atomicity.
+// fsyncSync is disabled in the multi-process stress driver to avoid external-SSD barrier flushes starving the 15s lock budget on macOS.
+// Concurrent Promise.all dispatch, O_EXCL lock contention, and atomic rename remain active; whether 15s is sufficient with real external-SSD fsync is untested here.
 fs.fsyncSync = () => {}
 const [root, first, count, delayMs, mode] = process.argv.slice(2)
 let sends = 0
 const secondaries = [{ channel: 'telegram', transport: async () => { sends += 1; await new Promise(r => setTimeout(r, Number(delayMs))); return { outcome: 'sent', channel: 'telegram' } } }]
 const transport = async () => ({ outcome: 'sent', channel: 'macos-notification-center' })
-if (mode === 'seq' || mode === 'nosettle') {
-  for (let i = 0; i < Number(count); i++) {
-    await notifyLaneResult({ podcastDir: root, lane: 'cards',
-      result: { episode: 'ep' + (Number(first) + i), status: 'CARDS_VERIFIED' }, transport, secondaries })
-  }
-} else {
-  await Promise.all(Array.from({ length: Number(count) }, (_, i) => notifyLaneResult({ podcastDir: root, lane: 'cards',
-    result: { episode: 'ep' + (Number(first) + i), status: 'CARDS_VERIFIED' }, transport, secondaries })))
-}
+await Promise.all(Array.from({ length: Number(count) }, (_, i) => notifyLaneResult({ podcastDir: root, lane: 'cards',
+  result: { episode: 'ep' + (Number(first) + i), status: 'CARDS_VERIFIED' }, transport, secondaries })))
 if (mode !== 'nosettle') await settleSecondaries()
 console.log(JSON.stringify({ sends }))
 `)
@@ -432,7 +426,7 @@ console.log(JSON.stringify({ sends }))
 
 test('程序外見證：8 個 process 同時寫 40 個不同 key，紀錄一筆不少，第二輪零重送', async (t) => {
   const root = fixture(t)
-  const sends = await runChildren(root, Array.from({ length: 8 }, (_, i) => [1 + i * 5, 5, 5, 'seq']))
+  const sends = await runChildren(root, Array.from({ length: 8 }, (_, i) => [1 + i * 5, 5, 5]))
   assert.equal(sends.reduce((a, b) => a + b, 0), 40)
   const records = secondaryState(root)
   assert.equal(Object.keys(records).length, 40)
@@ -447,7 +441,7 @@ test('程序外見證：8 個 process 同時寫 40 個不同 key，紀錄一筆�
 
 test('程序外見證：呼叫端不等也不 settle，process 自然結束前背景送出已完成並落紀錄', async (t) => {
   const root = fixture(t)
-  await runChildren(root, [[70, 3, 50, 'nosettle']])
+  await runChildren(root, [[70, 3, 300, 'nosettle']])
   const records = secondaryState(root)
   assert.deepEqual(Object.keys(records).sort(), ['cards:ep70#telegram', 'cards:ep71#telegram', 'cards:ep72#telegram'])
   assert.ok(Object.values(records).every(record => record.outcome === 'sent'))

@@ -18,8 +18,24 @@ function writeJson(root, rel, value) {
   const target = path.join(root, rel)
   fs.mkdirSync(path.dirname(target), { recursive: true })
   fs.writeFileSync(target, bytes)
-  return { path: rel, sha256: sha(bytes) }
+  return { path: rel, sha256: sha(bytes), bytes: Buffer.byteLength(bytes) }
 }
+const refOnly = ({ path: rel, sha256 }) => ({ path: rel, sha256 })
+const sortedByPath = rows => [...rows].sort((a, b) => a.path.localeCompare(b.path, 'en'))
+
+const EXPECTED_SETTLEMENT_PATHS = Object.freeze([
+  'ep90/research-mainline-shadow-settlement.json',
+  'ep92/research-mainline-shadow-settlement.json',
+])
+const EXPECTED_ARTIFACT_PATHS = Object.freeze([
+  'ep90/published-calls.json',
+  'ep90/research-mainline-shadow-settlement.json',
+  'ep92/definition-lock.json',
+  'ep92/research-mainline-shadow-settlement.json',
+  'ep92/reveal-daily.json',
+  'ep92/reveal-scan-contract.json',
+])
+const EXPECTED_RAW_COUNT = 19
 
 const DAILY_PRICES = Object.freeze({
   '20260828': { twse: [98, 100], tpex: [49, 50] },
@@ -48,7 +64,8 @@ async function fixture(t) {
       { call_id: 'EP90-1002', code: '1002', name: '測試上櫃', market: 'tpex', scored: true },
     ],
   }
-  const publishedRef = writeJson(root, 'ep90/published-calls.json', publishedCalls)
+  const publishedReceipt = writeJson(root, 'ep90/published-calls.json', publishedCalls)
+  const publishedRef = refOnly(publishedReceipt)
 
   const lock = {
     episode: 'EP92',
@@ -64,7 +81,8 @@ async function fixture(t) {
       source_published_snapshot: publishedRef,
     },
   }
-  writeJson(root, 'ep92/definition-lock.json', lock)
+  const lockReceipt = writeJson(root, 'ep92/definition-lock.json', lock)
+  const fetchedRaw = new Map()
 
   // Offline synthetic fetcher that persists content-addressed raw payloads inside the temp root.
   const fetcher = async rawUrl => {
@@ -127,7 +145,9 @@ async function fixture(t) {
     }
     const raw = JSON.stringify(body)
     const digest = sha(raw)
+    const rel = `data/raw/${digest}.json`
     fs.writeFileSync(path.join(rawDir, `${digest}.json`), raw)
+    fetchedRaw.set(rel, { path: rel, sha256: digest, bytes: Buffer.byteLength(raw) })
     return { json: body, raw_sha256: digest }
   }
 
@@ -139,12 +159,13 @@ async function fixture(t) {
     podcastDir: root,
     mainline: false,
   })
-  writeJson(root, 'ep92/reveal-scan-contract.json', scan)
+  const scanReceipt = writeJson(root, 'ep92/reveal-scan-contract.json', scan)
 
   const daily = mainlineDailyFromScan({ podcastDir: root, episodeArg: 'ep92', scan })
-  const dailyRef = writeJson(root, 'ep92/reveal-daily.json', daily)
+  const dailyReceipt = writeJson(root, 'ep92/reveal-daily.json', daily)
+  const dailyRef = refOnly(dailyReceipt)
 
-  const closedRef = writeJson(root, 'ep90/research-mainline-shadow-settlement.json', {
+  const closedReceipt = writeJson(root, 'ep90/research-mainline-shadow-settlement.json', {
     status: 'CLOSED_POSITIONS',
     price_evidence_ref: dailyRef,
     source_refs: [{ role: 'MARKET', ...dailyRef }],
@@ -165,12 +186,14 @@ async function fixture(t) {
       },
     ],
   })
-  const cashRef = writeJson(root, 'ep92/research-mainline-shadow-settlement.json', {
+  const closedRef = refOnly(closedReceipt)
+  const cashReceipt = writeJson(root, 'ep92/research-mainline-shadow-settlement.json', {
     status: 'CLOSED_CASH',
     price_evidence_ref: null,
     results: [],
     source_refs: [],
   })
+  const cashRef = refOnly(cashReceipt)
 
   writeJson(root, 'data/strategy-evaluation/research-mainline-shadow-index.json', {
     contract_version: 'research-mainline-shadow-index-v1',
@@ -181,13 +204,23 @@ async function fixture(t) {
     ],
   })
 
-  const manifest = deriveResearchMainlineRawManifest(root)
+  // Independently constructed expected manifest (never derived via deriveResearchMainlineRawManifest).
+  const manifest = {
+    contract_version: 'research-mainline-raw-manifest-v1',
+    index_path: 'data/strategy-evaluation/research-mainline-shadow-index.json',
+    settlement_refs: [closedRef, cashRef],
+    artifacts: sortedByPath([publishedReceipt, closedReceipt, lockReceipt, cashReceipt, dailyReceipt, scanReceipt]),
+    raw: sortedByPath(fetchedRaw.values()),
+  }
   writeJson(root, RAW_MANIFEST_PATH, manifest)
   return { root, outside, manifest, file: path.join(root, RAW_MANIFEST_PATH) }
 }
 
 test('tracked raw manifest derives exact closure and replays official prices without cache/network', async t => {
   const { root, manifest } = await fixture(t)
+  assert.deepEqual(manifest.settlement_refs.map(r => r.path), EXPECTED_SETTLEMENT_PATHS)
+  assert.deepEqual(manifest.artifacts.map(a => a.path), EXPECTED_ARTIFACT_PATHS)
+  assert.equal(manifest.raw.length, EXPECTED_RAW_COUNT)
   assert.deepEqual(deriveResearchMainlineRawManifest(root), manifest)
   assert.equal(rawMain(['--replay'], root), 0)
 })

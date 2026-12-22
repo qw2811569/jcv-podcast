@@ -1369,14 +1369,15 @@ test('manual delivery CLI shares the scheduled OS lock: busy lock runs nothing, 
   copyClosure('cowork-brief.schema.json')
   const cli = path.join(root, 'tools/run-podcast-delivery-job.mjs'), lock = productionLockPath(root)
   fs.mkdirSync(path.dirname(lock), { recursive: true }); fs.writeFileSync(lock, '4242\n')
-  const busy = spawnSync(process.execPath, [cli, '--repair'], { encoding: 'utf8' })
+  const env = { ...process.env, PODCAST_DISABLE_DESKTOP_ALERT: '1', PODCAST_DISABLE_TELEGRAM_ALERT: '1' }
+  const busy = spawnSync(process.execPath, [cli, '--repair'], { encoding: 'utf8', env })
   assert.equal(busy.status, 75, busy.stderr)
   assert.equal(JSON.parse(busy.stdout).status, 'PRODUCTION_LOCK_BUSY')
   assert.equal(JSON.parse(busy.stdout).holder_pid, '4242')
   assert.equal(fs.readFileSync(lock, 'utf8'), '4242\n', 'never steals or clears a held lock')
   fs.unlinkSync(lock)
   // Control: with the lock free the job actually runs (and fails on the empty root), then releases.
-  const free = spawnSync(process.execPath, [cli, '--repair'], { encoding: 'utf8' })
+  const free = spawnSync(process.execPath, [cli, '--repair'], { encoding: 'utf8', env })
   assert.equal(free.status, 2)
   assert.match(free.stderr, /DELIVERY_BLOCKED/u)
   assert.equal(fs.existsSync(lock), false)
