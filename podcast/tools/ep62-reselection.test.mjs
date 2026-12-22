@@ -1,6 +1,6 @@
 import { beforeEach } from 'node:test'
 import { setupResearchGate, fakeGateHttp } from './test-support/research-gate-fixture.mjs'
-beforeEach(async t => { t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-19T04:00:00Z') }); await setupResearchGate(t) })
+beforeEach(t => { t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-19T04:00:00Z') }) })
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -15,6 +15,11 @@ const preRegistrationFile = rel => path.join(root, realRegistration?.original_fi
 const EP62_ARCHIVE_SKIP = 'EP62 local archive unavailable (gitignored since 2026-10-29); replay not executed'
 const hasEp62Archive = fs.existsSync(path.join(root, 'ep62/biaotai-scan.json'))
  && fs.existsSync(path.join(root, 'data/card-jobs/ep62/friday-release.jsonl'))
+const RESEARCH_GATE_SKIP = `finmind-research-gate requires Linux (/proc/uptime, /proc/sys/kernel/random/boot_id, /usr/bin/flock); unavailable on ${process.platform}`
+const hasResearchGatePlatform = process.platform === 'linux'
+ && fs.existsSync('/proc/uptime')
+ && fs.existsSync('/proc/sys/kernel/random/boot_id')
+ && fs.existsSync('/usr/bin/flock')
 let _scan
 const getScan = () => (_scan ??= JSON.parse(fs.readFileSync(path.join(root, 'ep62/biaotai-scan.json'))))
 const getSourceEvidence = () => getScan().selection_preflight.source_evidence
@@ -314,6 +319,8 @@ test('F4 cover footer remains original; update appears once on ranking page with
 import { supplementR066PreflightSources } from './prepare-ep62-reselection.mjs'
 test('supplement uses evaluator with exactly required ids, locked dates, frozen benchmark and content-addressed responses',async t => {
  if (!hasEp62Archive) return t.skip(EP62_ARCHIVE_SKIP)
+ if (!hasResearchGatePlatform) return t.skip(RESEARCH_GATE_SKIP)
+ await setupResearchGate(t)
  const f=frozenFixture(t),source=syntheticSource(),requests=[]
  const result=await supplementR066PreflightSources({podcastDir:f.temp,scan: getScan(),token:'synthetic-fixture-token',fetchImpl:fakeGateHttp(t,async url=>{
   const p=new URL(url).searchParams,id=p.get('data_id');requests.push(id)
@@ -327,6 +334,8 @@ test('supplement uses evaluator with exactly required ids, locked dates, frozen 
 })
 test('supplement fetches only same-pool required successor after HARD_BLOCK, stops at a real UNKNOWN',async t => {
  if (!hasEp62Archive) return t.skip(EP62_ARCHIVE_SKIP)
+ if (!hasResearchGatePlatform) return t.skip(RESEARCH_GATE_SKIP)
+ await setupResearchGate(t)
  const f=frozenFixture(t),source=syntheticSource(),requests=[]
  const result=await supplementR066PreflightSources({podcastDir:f.temp,scan: getScan(),token:'synthetic-fixture-token',fetchImpl:fakeGateHttp(t,async url=>{
   const id=new URL(url).searchParams.get('data_id');requests.push(id)
