@@ -42,6 +42,7 @@ def run(name, stamp, rc=0, body=''):
 def cards(status='VERIFIED'):
     return json.dumps({'card_audit': {'results': [
         {'episode': 'ep12', 'ledger': {'status': status}}]}}, indent=2)
+TWSE, TPEX = 'twse/MI_MARGN-2025060{}.json', 'tpex/tpex_mainboard_margin_balance-2025060{}.json'
 
 
 class ProductionCheck(unittest.TestCase):
@@ -102,7 +103,7 @@ class ProductionCheck(unittest.TestCase):
         write(self.daily, dict(data_date='2025-06-06', margin_upload=dict(status='NO_NEW_FILES')))
         write(self.weekly, dict(data_date='2025-06-06', status='FULL_WEEK', upload=dict(status='DONE')))
         for n in range(2, 7):
-            self.evening(n, 'twse/a.json', 'tpex/b.json')
+            self.evening(n, TWSE, TPEX)
         write(self.friday / 'transcript-receipt.json', dict(episode='ep12'))
         for path in ['ep12-逐字稿.md', 'published-asr.srt', 'shorts-candidates.json']:
             write(self.friday / path, '[]')
@@ -113,10 +114,10 @@ class ProductionCheck(unittest.TestCase):
         self.notify = self.root / 'data/production-notify/log.jsonl'
         write(self.notify, dict(channel='telegram', outcome='sent', at='2025-06-06T08:00:00Z'))
 
-    def evening(self, day_of_month, *names):
+    def evening(self, day_of_month, *names, status='DONE'):
         path = self.mirror / f'batches/2025060{day_of_month}T221004000000+0800/report.json'
-        write(path, dict(data_date=f'2025-06-0{day_of_month}',
-                         margin_upload=dict(status='DONE' if names else 'NO_NEW_FILES', files=list(names))))
+        write(path, dict(data_date=f'2025-06-0{day_of_month}', margin_upload=dict(
+            status=status if names else 'NO_NEW_FILES', files=[name.format(day_of_month) for name in names])))
         return path
 
     def execute(self, now=NOW, defaults=False):
@@ -407,14 +408,21 @@ class ProductionCheck(unittest.TestCase):
             return row['status'], row['detail']
         self.evening(4)
         self.assertEqual(item(), ('log_error', '缺當天資料：06-04'))
-        self.evening(3, 'twse/a.json', 'twse/a.json.meta.json')
+        self.evening(3, TWSE, TWSE + '.meta.json')
         self.assertEqual(item(), ('log_error', '缺當天資料：06-03、06-04'))
-        # The other market in a later batch of the same day completes it; so does a backfill for that date.
+        # Notes about a failed fetch are not data, on the day itself or later; nor is an upload that failed.
+        self.evening(4, TWSE + '.meta.json', TPEX + '.meta.json')
+        self.evening(5, TWSE, TPEX, TWSE.format(4) + '.deadline.meta.json')
+        self.assertEqual(item(), ('log_error', '缺當天資料：06-03、06-04'))
+        self.evening(4, TWSE, TPEX, status='RETRYABLE')
+        self.assertEqual(item(), ('log_error', '缺當天資料：06-03、06-04'))
+        # The other market may come in a later batch, even under the next day's date; so may a second version.
         write(self.mirror / 'batches/20250603T234004000000+0800/report.json',
-              dict(data_date='2025-06-03', margin_upload=dict(status='DONE', files=['tpex/b.json'])))
+              dict(data_date='2025-06-03', margin_upload=dict(status='DONE', files=[TPEX.format(3)])))
         self.assertEqual(item(), ('log_error', '缺當天資料：06-04'))
         write(self.mirror / 'batches/20250606T100004000000+0800/report.json',
-              dict(data_date='2025-06-04', margin_upload=dict(status='DONE', files=['twse/a.json', 'tpex/b.json'])))
+              dict(data_date='2025-06-06', margin_upload=dict(status='DONE', files=[
+                  TWSE.format(4), TPEX.format(4).replace('.json', '-sha256-' + 'a' * 64 + '.json')])))
         self.assertEqual(item(), ('ok', '最新批次完成'))
         # A day is judged half an hour after midnight, and holidays are not trading days.
         self.evening(6)
@@ -422,6 +430,13 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(item('2025-06-07T00:30:00'), ('log_error', '缺當天資料：06-06'))
         write(self.calendar, calendar_fixture(2025, '2025-06-06'))
         self.assertEqual(self.execute('2025-06-07T00:30:00')['blocked-data-mirror']['status'], 'ok')
+
+    def test_mirror_window_starts_seven_days_back(self):
+        self.evening(2)
+        self.assertEqual(self.execute('2025-06-09T09:00:00')['blocked-data-mirror']['detail'], '缺當天資料：06-02')
+        write(self.daily, dict(data_date='2025-06-06', error='UPLOAD'))
+        self.assertEqual(self.execute('2025-06-09T08:00:00')['blocked-data-mirror']['detail'],
+                         '批次未完成；缺當天資料：06-02')
 
     def test_weekly_market_names_the_week_that_was_never_completed(self):
         write(self.weekly, dict(data_date='2025-06-06', status='WEEK_TO_DATE', upload=dict(status='DONE')))
@@ -431,6 +446,10 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual((item['status'], item['detail']), ('log_error', '缺整週資料：週末日 06-06'))
         write(self.weekly, dict(data_date='2025-06-06', status='FULL_WEEK', upload=dict(status='NO_NEW_FILES')))
         self.assertEqual(self.execute('2025-06-09T19:00:00')['weekly-market']['status'], 'ok')
+
+    def test_deeply_nested_state_does_not_crash(self):
+        write(self.feed, '[' * 200000)
+        self.assertEqual(self.feed_item()['status'], 'empty')
 
     def test_feed_stopped_with_complete_core(self):
         write(self.feed, dict(date='2025-06-06', status='STOPPED', preparation=dict(core_ready=True)))

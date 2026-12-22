@@ -512,20 +512,25 @@ class Audit:
             # The margin files appear late in the evening, so a day is judged after midnight.
             if traded != d or weekly and not week_end or self.now < at(d + DAY, 30):
                 continue
-            # The two markets may arrive in different batches.
-            missing = {'week'} if weekly else {'twse', 'tpex'}
+            # The two markets may arrive in different batches, even the next morning. Only the file itself
+            # counts: after a failed fetch the job uploads just a .meta.json note about the failure.
+            stamp = d.strftime('%Y%m%d')
+            missing = {'FULL_WEEK'} if weekly else {'twse/MI_MARGN-', 'tpex/tpex_mainboard_margin_balance-'}
             for path in reversed(paths):
-                if not missing or path.name[len(prefix):][:8] < d.strftime('%Y%m%d'):
+                batch = path.name[len(prefix):][:15]
+                if not missing or batch[:8] < stamp:
                     break
+                if batch > self.now.strftime('%Y%m%dT%H%M%S'):
+                    continue
                 report = data(path / 'report.json')
                 upload = obj(report.get('upload' if weekly else 'margin_upload'))
-                if day(report.get('data_date')) != d or upload.get('status') not in ('DONE', 'NO_NEW_FILES'):
-                    continue
-                if not weekly:
-                    names = upload.get('files')
-                    missing -= {str(name).split('/')[0] for name in names} if isinstance(names, list) else set()
-                elif report.get('status') == 'FULL_WEEK':
-                    missing.clear()
+                if weekly:
+                    if day(report.get('data_date')) == d and upload.get('status') in ('DONE', 'NO_NEW_FILES'):
+                        missing.discard(report.get('status') if isinstance(report.get('status'), str) else None)
+                elif upload.get('status') == 'DONE' and isinstance(upload.get('files'), list):
+                    names = '\n'.join(name for name in upload['files'] if isinstance(name, str))
+                    missing = {head for head in missing if not re.search(
+                        rf'(?m)^{re.escape(head)}{stamp}(?:-sha256-[0-9a-f]{{64}})?\.json$', names)}
             if missing:
                 lost.append(d)
         return lost
@@ -549,6 +554,8 @@ class Audit:
                 break
             cutoff = self.now - BATCH_GRACE
         expected, full = market_due(self.calendar, cutoff, 1820 if weekly else 810, weekly)
+        if expected is not None and self.calendar(self.since.year) is None:
+            expected = None
         latest = day(report.get('data_date'))
         upload = obj(report.get('upload' if weekly else 'margin_upload')).get('status')
         failed = bool(report.get('error')) or upload not in ('DONE', 'NO_NEW_FILES')
@@ -567,8 +574,10 @@ class Audit:
         recovered = errors and not failed and info.st_mtime < started.timestamp()
         lost = [] if expected is None else self.uncollected(paths, prefix, weekly)
         self.lanes[key] = check(latest, expected, error=failed)
-        detail = ('缺交易日曆' if expected is None else '批次未完成' if failed else
-                  ('缺整週資料：週末日 ' if weekly else '缺當天資料：') + '、'.join(f'{d:%m-%d}' for d in lost) if lost else
+        problems = ['批次未完成'] if failed else []
+        if lost:
+            problems.append(('缺整週資料：週末日 ' if weekly else '缺當天資料：') + '、'.join(f'{d:%m-%d}' for d in lost))
+        detail = ('缺交易日曆' if expected is None else '；'.join(problems) if problems else
                   '七天內出過錯，之後的批次已完成' if recovered else
                   '最新批次完成，但之後又出錯' if errors else '最新批次完成')
         self.add(key, '週市場材料' if weekly else '官方資料鏡像', latest, expected,
