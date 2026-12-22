@@ -88,6 +88,344 @@ class DevelopmentHost(unittest.TestCase):
                             m.first_feed(tmp, '2026-11-27')
 
 
+class ScheduledRetry(unittest.TestCase):
+    wed = datetime.datetime(2026, 12, 16, 15, 35, tzinfo=m.TAIPEI)
+    fri = wed + datetime.timedelta(days=2)
+    ready = {'status': 'READY', 'episode': 'ep99'}
+    done = {'status': 'DONE', 'episode': 'ep99'}
+    timeout = {'status': 'RETRYABLE', 'reason': 'DRIVE_API_NOT_WRITTEN', 'transport': m.API_TRANSPORT,
+               'api_exit_code': 2, 'pre_execution': True, 'external_mutations': 0,
+               'write_state': 'NOT_WRITTEN', 'error': 'DRIVE_READ_FAILED'}
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        for target, name, options in [(m, 'market_closure', {'return_value': None}),
+                                      (m.time, 'sleep', {}), (m, 'preflight_upload', {'side_effect': lambda r: r})]:
+            mock = patch.object(target, name, **options)
+            setattr(self, name, mock.start())
+            self.addCleanup(mock.stop)
+
+    def test_timeout_before_write_then_done_in_same_slot(self):
+        for index, now in enumerate((self.wed, self.fri, self.fri.replace(hour=18, minute=40))):
+            state = self.root/str(index)
+            writes = []
+            def drive(ready):
+                if not self.sleep.called:
+                    return self.timeout
+                writes.append(ready)
+                return self.done
+            self.sleep.reset_mock()
+            result = m.execute_slot(now, state, lambda *a, **kw: self.ready, drive)
+            self.assertEqual((result['status'], writes), ('DONE', [self.ready]))
+            self.assertEqual(m.execute_slot(now, state, self.fail, self.fail)['status'], 'ALREADY_DONE')
+
+    def test_no_upload_requires_positive_proof(self):
+        for index, bad in enumerate(({'api_exit_code': 3}, {'write_state': 'UNKNOWN'}, {'external_mutations': 1})):
+            result = m.execute_slot(self.wed, self.root/str(index), lambda *a: self.ready,
+                                    lambda _: {**self.timeout, **bad})
+            self.assertEqual(result['status'], 'STOPPED')
+            self.sleep.assert_not_called()
+
+    def test_prepare_and_preflight_share_one_budget(self):
+        self.preflight_upload.side_effect = [ValueError('DRIVE_API_DRIVE_READ_FAILED'), self.ready]
+        with patch.object(m, 'prepare_mainline', side_effect=[FileNotFoundError('source'), self.ready]) as prepare, \
+                patch.object(m, 'upload_mainline', return_value=self.done):
+            result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root/'state', self.root/'runs')
+            self.assertEqual((result['status'], prepare.call_count), ('DONE', 2))
+        self.sleep.reset_mock()
+        with patch.object(m, 'prepare_mainline', side_effect=[TimeoutError(), self.ready]) as prepare:
+            result = m.execute_slot(self.wed, self.root/'state', prepare, lambda r: self.timeout)
+        self.assertEqual((result['status'], result['stage'], self.sleep.call_count), ('STOPPED', 'upload', 2))
+        self.assertLess(self.sleep.call_args_list[0].args[0], self.sleep.call_args_list[1].args[0])
+
+    def test_large_plan_requires_time_before_first_or_repeated_writer(self):
+        for phase in ('prepare', 'upload'):
+            with self.subTest(phase=phase):
+                root = self.root/phase
+                root.mkdir()
+                path = root/'manifest.json'
+                path.write_text(json.dumps({'files': [{'file_name': f'note-{n}.md'} for n in range(144)]}))
+                ready = dict(self.ready, manifest=str(path), manifest_sha256=m.sha256(path.read_bytes()))
+                calls = []
+                def prepare(*a, **kw):
+                    if phase == 'prepare' and not self.sleep.called:
+                        raise TimeoutError()
+                    return ready
+                def upload(packet):
+                    calls.append(packet)
+                    return self.timeout
+                self.sleep.reset_mock()
+                now = self.fri.replace(minute=56, second=40)  # 200 s until the first cutoff
+                with patch.object(m.time, 'monotonic', return_value=0):
+                    result = m.execute_slot(now, root, prepare, upload, source_route=m.formal_reader.MAC_LOCAL)
+                self.assertEqual(len(calls), 0 if phase == 'prepare' else 1)
+                self.assertEqual(result['status'], 'STOPPED')
+                self.assertEqual(m.first_feed(root, '2026-12-18'), ('ep99', None))
+                notice = m.failure_notice_plan('2026-12-18-fri-1', result)
+                self.assertFalse(notice['feed_readback_required'])
+                if phase == 'prepare':
+                    self.assertEqual(notice['reason'], 'FEED_RETRY_DEADLINE')
+                else:
+                    self.assertTrue(m.api_not_written(result['upload']))
+                history = json.loads((root/'inbox/feed-status.json').read_bytes())
+                self.assertFalse(history['attempts'][-1]['unknown_write'])
+
+    def test_deadline_and_oversleep(self):
+        for index, now in enumerate((self.wed.replace(hour=16, minute=29, second=59),
+                                     self.fri.replace(minute=59, second=59),
+                                     self.fri.replace(hour=19, minute=34, second=59),
+                                     self.fri.replace(hour=17, minute=19, second=59))):
+            result = m.execute_slot(now, self.root/str(index), lambda *a, **kw: self.ready, lambda r: self.timeout)
+            self.assertEqual(result['status'], 'STOPPED')
+            self.sleep.assert_not_called()
+        clock = [0]
+        self.sleep.side_effect = lambda delay: clock.__setitem__(0, 600)
+        with patch.object(m.time, 'monotonic', side_effect=lambda: clock[0]), \
+                patch.object(m, 'prepare_mainline', return_value=self.ready), \
+                patch.object(m, 'upload_mainline', return_value=self.timeout) as upload:
+            result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root/'state', self.root/'runs')
+        self.assertEqual((result['status'], upload.call_count, self.sleep.call_count), ('STOPPED', 1, 1))
+
+    def test_retry_readback_keeps_get_retries_after_deadline(self):
+        api = m.api_module()
+        clock = [0]
+        body = b'{}'
+        row = {'relative_path': 'note.json', 'mime': 'application/json', 'bytes': 2, 'sha256': m.sha256(body)}
+        meta = {'id': 'fixture', 'name': 'note.json', 'parents': [m.INBOX_FOLDER],
+                'mimeType': row['mime'], 'size': '2'}
+        replies = [(503, {}, b'{}'), (200, {}, json.dumps(meta).encode()), (200, {}, body),
+                   (200, {}, json.dumps({'files': [meta]}).encode())]
+        calls = []
+        def upload(ready):
+            calls.append(ready)
+            if len(calls) == 1:
+                return self.timeout
+            clock[0] = 4000  # the upload completed; only readback remains
+            m.independent_readback({'files': [row]}, {'folders': [], 'files': [
+                {'parent_id': m.INBOX_FOLDER, 'file_id': 'fixture'}]})
+            return self.done
+        with patch.object(api, 'load_credentials', return_value={}), patch.object(api, 'Auth'), \
+                patch.object(api.Http, 'request', side_effect=replies) as get, \
+                patch.object(m.time, 'monotonic', side_effect=lambda: clock[0]):
+            result = m.execute_slot(self.wed, self.root, lambda *a: self.ready, upload)
+        self.assertEqual((result['status'], len(calls), get.call_count), ('DONE', 2, 4), result.get('reason'))
+
+    def test_no_write_is_durable_before_sleep_and_short_window_stops(self):
+        path = self.root/'2026-12-18-fri-1.json'
+        saved = []
+        self.sleep.side_effect = lambda _: saved.append(json.loads(path.read_bytes())['status'])
+        result = m.execute_slot(self.fri, self.root, lambda *a, **k: self.ready, lambda r: self.timeout)
+        self.assertEqual(saved, ['RETRYABLE', 'RETRYABLE'])
+        self.assertEqual(result['status'], 'STOPPED')
+        self.sleep.reset_mock()
+        now = self.fri.replace(minute=59, second=50)
+        result = m.execute_slot(now, self.root/'short', lambda *a, **k: self.ready, lambda r: self.timeout)
+        self.sleep.assert_not_called()
+        self.assertTrue(m.api_not_written(result['upload']))
+
+    def test_mainline_local_io_failure_does_not_publish_partial_directory(self):
+        runs = self.root/'runs'
+        target = runs/'2026-12-18-fri-mainline'
+        snapshot = {'episode': 'ep99', 'files': []}
+        write = m.write_new
+        calls = []
+        def once(path, raw):
+            calls.append(path)
+            if len(calls) == 1:
+                raise TimeoutError('temporary IO')
+            return write(path, raw)
+        with patch.object(m.formal_reader, 'collect', return_value=snapshot), \
+                patch.object(m, 'write_new', side_effect=once), patch.object(m, 'upload_mainline', return_value=self.done):
+            result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root/'state', runs)
+        self.assertEqual(result['status'], 'DONE', result.get('reason'))
+        plan = json.loads((target/'upload-manifest.json').read_bytes())
+        self.assertEqual(Path(plan['files'][0]['local_path']), target/'START-HERE-EP99-mainline.md')
+        self.assertTrue(Path(plan['files'][0]['local_path']).is_file())
+
+    def test_mainline_stalled_get_has_time_to_return_not_written(self):
+        # Simulate a hung root GET consuming the uploader's full per-request allowance.
+        manifest = self.root/'plan.json'
+        manifest.write_text('{"files":[]}')
+        ready = dict(self.ready, manifest=str(manifest), manifest_sha256=m.sha256(manifest.read_bytes()))
+        def stalled(command, **kw):
+            def option(name, default):
+                return int(command[command.index(name)+1]) if name in command else default
+            reads = option('--read-retries', 3) + 1
+            if reads * option('--timeout', 120) + reads * (reads - 1) >= kw['timeout']:
+                raise subprocess.TimeoutExpired(command, kw['timeout'])
+            Path(command[command.index('--receipt')+1]).write_text(json.dumps({'status': 'STOPPED',
+                'write_state': 'NOT_WRITTEN', 'created': [], 'unknown_write': None, 'error': 'DRIVE_READ_FAILED'}))
+            return subprocess.CompletedProcess(command, 2, '', '')
+        with patch.object(m.subprocess, 'run', side_effect=stalled) as process, \
+                patch.object(m, 'DRIVE_API_BASE', None), patch.object(m, 'prepare_mainline', return_value=ready):
+            result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root/'state', self.root/'runs')
+        self.assertEqual((result['status'], process.call_count), ('STOPPED', 3), result.get('reason'))
+        self.assertTrue(m.api_not_written(result['upload']))
+
+    def test_collection_command_timeout_does_not_restart_the_collector(self):
+        for case in ('mac', 'prior_gap', 'outer'):
+            with self.subTest(case=case):
+                self.sleep.reset_mock()
+                reason = ('SOURCE_CHANGED_DURING_READ: ep99/cowork/brief.research.json'
+                          if case == 'prior_gap' else 'PACKET_OR_COLLECTION_COMMAND_TIMEOUT')
+                # wait-drive-session may retain an earlier source gap on a terminal timeout.
+                pointer = dict(self.ready, status='STOPPED', reason=reason, failure_reason=reason,
+                               late_first_allowed=False)
+                calls = []
+                def prepare(*args, **kwargs):
+                    calls.append(1)
+                    if case == 'outer':
+                        raise subprocess.TimeoutExpired('wait-drive-session.py', 5700)
+                    return dict(self.ready, status='STOPPED', reason=reason, pointer=pointer)
+                result = m.execute_slot(self.fri, self.root/case, prepare, self.fail,
+                                        source_route=m.formal_reader.MAC_LOCAL)
+                self.assertEqual((result['status'], len(calls)), ('STOPPED', 1))
+                self.assertIn('TimeoutExpired' if case == 'outer' else reason, result['reason'])
+                self.sleep.assert_not_called()
+                self.preflight_upload.assert_not_called()
+
+    def test_read_only_preflight_timeout_retries_without_new_collection(self):
+        self.preflight_upload.side_effect = [subprocess.TimeoutExpired('metadata', 30), self.ready]
+        with patch.object(m, 'prepare_mainline', return_value=self.ready) as prepare:
+            result = m.execute_slot(self.wed, self.root, prepare, lambda ready: self.done)
+        self.assertEqual((result['status'], prepare.call_count, self.preflight_upload.call_count), ('DONE', 1, 2))
+        self.sleep.assert_called_once_with(5)
+
+    def test_mac_cutoff_preserves_filename_without_new_collection(self):
+        reason = 'SOURCE_CHANGED_DURING_READ: ep99/cowork/brief.research.json'
+        failure = dict(self.ready, status='STOPPED', reason='16:30 Taipei cutoff; ' + reason,
+                       pointer={'failure_reason': reason, 'episode': 'ep99'})
+        result = m.execute_slot(self.wed, self.root, lambda *a: failure, self.fail)
+        self.sleep.assert_not_called()
+        self.assertIn('brief.research.json', result.get('unsent_files', []))
+
+    def test_usage_limit_then_unknown_never_sends_a_third_request(self):
+        attempts = []
+        def upload(ready):
+            attempts.append(ready)
+            if len(attempts) == 1:
+                return {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD',
+                        'model_attempts': [{'status': 'CAPACITY', 'reason': 'USAGE_LIMIT',
+                                            'pre_execution': True, 'external_mutations': 0}]}
+            raise TimeoutError('lost response')
+        result = m.execute_slot(self.fri, self.root, lambda *a, **kw: self.ready, upload)
+        self.assertEqual((result['status'], len(attempts)), ('STOPPED', 2))
+        self.assertNotIn('unsent_files', result)
+        self.assertTrue(m.failure_notice_plan('2026-12-18-fri-1', result)['feed_readback_required'])
+        self.assertEqual(m.execute_slot(self.fri, self.root, self.fail, self.fail)['status'], 'ALREADY_STOPPED')
+        self.sleep.assert_called_once()
+
+    def test_source_failure_names_file_and_keeps_episode_pinned(self):
+        error = dict(self.ready, status='STOPPED', reason='SOURCE_REQUIRED_MISSING: ep99/research/note.md')
+        result = m.execute_slot(self.fri, self.root, lambda *a, **kw: error, self.fail)
+        self.assertEqual((result['status'], self.sleep.call_count), ('STOPPED', 2))
+        self.assertIn('note.md', result['unsent_files'])
+        self.assertNotIn('ep99/', str(result['unsent_files']))
+        with patch.object(m, 'prepare_mainline', side_effect=[error, dict(self.ready, episode='ep100')]), \
+                patch.object(m, 'upload_mainline', side_effect=self.fail):
+            result = m.execute_mainline(self.fri.replace(hour=17, minute=20), self.root, self.root/'runs')
+        self.assertIn('PINNED_EPISODE_CHANGED', result['reason'])
+
+    def ordinary_feed(self):
+        ready = CycleTest().method_fixture(self.root, [])
+        path = Path(ready['manifest'])
+        manifest = json.loads(path.read_bytes())
+        manifest['files'][0].update(file_name='START-HERE.md', operation='update_or_create_unique', mime_type='text/markdown')
+        packet = self.root/'session-packet.json'
+        packet.write_bytes(b'{}')
+        manifest['files'].append({'file_name': packet.name, 'folder_id': m.INBOX_FOLDER, 'file_id': m.PACKET_ID,
+                                  'operation': 'update', 'publish_last': True, 'local_path': str(packet),
+                                  'bytes': 2, 'sha256': m.sha256(b'{}'), 'mime_type': 'application/json'})
+        path.write_text(json.dumps(manifest))
+        ready.update(run=str(self.root), manifest_sha256=m.sha256(path.read_bytes()))
+        return ready
+
+    def test_ordinary_feed_stalled_retry_get_leaves_receipt_before_cutoff(self):
+        ready = self.ordinary_feed()
+        clock = [0]
+        self.sleep.side_effect = lambda delay: clock.__setitem__(0, clock[0] + delay)
+        calls = []
+        def stalled(command, **kw):
+            def option(name, default):
+                return int(command[command.index(name)+1]) if name in command else default
+            reads = option('--read-retries', 3) + 1
+            seconds = option('--timeout', 120)
+            calls.append((reads, seconds, kw['timeout']))
+            # First GET fails fast. Then exhaust every GET with the uploader's
+            # linear backoff, just as a stalled root listing would.
+            elapsed = 15 if len(calls) == 1 else reads * seconds + reads * (reads - 1)
+            clock[0] += min(elapsed, kw['timeout'])
+            if elapsed >= kw['timeout']:
+                raise subprocess.TimeoutExpired(command, kw['timeout'])
+            Path(command[command.index('--receipt')+1]).write_text(json.dumps({'status': 'STOPPED',
+                'write_state': 'NOT_WRITTEN', 'created': [], 'unknown_write': None, 'error': 'DRIVE_READ_FAILED'}))
+            return subprocess.CompletedProcess(command, 2, '', '')
+        now = self.fri.replace(minute=56, second=40)  # 200 seconds until 16:00
+        state = self.root/'state'
+        with patch.object(m.time, 'monotonic', side_effect=lambda: clock[0]), \
+                patch.object(m.subprocess, 'run', side_effect=stalled), patch.object(m, 'DRIVE_API_BASE', None):
+            result = m.execute_slot(now, state, lambda *a, **kw: ready, m.api_upload,
+                                    source_route=m.formal_reader.MAC_LOCAL)
+        self.assertEqual(result['status'], 'STOPPED')
+        self.assertEqual(len(calls), 2, calls)
+        self.assertEqual(calls[0], (4, 120, 5400))
+        self.assertEqual(calls[1][2], 180)
+        self.assertTrue(m.api_not_written(result['upload']), result['upload'].get('reason'))
+        reads, seconds, remaining = calls[1]
+        self.assertGreaterEqual(reads, 2)  # allow a 401 refresh
+        self.assertGreater(seconds, 0)
+        self.assertLessEqual((reads + 2) * seconds + reads * (reads - 1) + 10, remaining)
+        self.assertLess(clock[0], 200)
+        self.assertEqual(m.first_feed(state, '2026-12-18'), (ready['episode'], None))
+
+    def test_api_exit_two_reuses_final_bytes_with_new_receipts(self):
+        ready = self.ordinary_feed()
+        plans = []
+        def before_write(plan, receipt, log):
+            plans.append(json.loads(plan.read_bytes())['files'])
+            m.write_new(receipt, json.dumps({'status': 'STOPPED', 'write_state': 'NOT_WRITTEN', 'created': [],
+                'unknown_write': None, 'error': 'TOKEN_REFRESH_REJECTED', 'error_detail': 'HTTP 503 UNAVAILABLE'}).encode())
+            return 2
+        with patch.object(m, 'run_api_uploader', side_effect=before_write):
+            result = m.execute_slot(self.fri, self.root/'state', lambda *a, **kw: ready, m.api_upload)
+        self.assertEqual((result['status'], len(plans)), ('STOPPED', 3), result.get('reason'))
+        self.assertEqual(plans, [plans[0]] * 3)
+        self.assertEqual(len(list(self.root.glob('drive-api-*/upload-receipt.json'))), 3)
+        self.assertEqual(result['unsent_files'], ['START-HERE.md', 'feed-status.json', 'session-packet.json'])
+        self.assertEqual(m.first_feed(self.root/'state', '2026-12-18'), (None, None))
+
+    def test_three_failures_one_real_sender_notification_with_frozen_names(self):
+        config = self.root/'data/production-notify/telegram-channel.json'
+        config.parent.mkdir(parents=True)
+        config.write_text(json.dumps({'enabled': True, 'env_file': str(self.root/'unused')}))
+        source = self.root/'manifest.json'
+        files = [{'file_name': name, 'folder_id': 'private-folder-id'} for name in ('筆記.md', 'session-packet.json')]
+        source.write_text(json.dumps({'files': files}))
+        ready = dict(self.ready, manifest=str(source), manifest_sha256=m.sha256(source.read_bytes()))
+        state = self.root/'state'
+        def runner(command, **kw):
+            self.assertIn('sendOpsAlert({', command[3])
+            command[3] = 'import fs from "node:fs";' + command[3].replace('sendOpsAlert({',
+                'sendOpsAlert({env:{},transport:async msg=>{fs.appendFileSync(process.argv[1]+"/sent",'
+                'JSON.stringify(msg)+"\\n");return {outcome:"sent"}},')
+            return subprocess.run(command, **kw)
+        with patch.object(m, 'api_upload', return_value=self.timeout) as drive:
+            result = m.execute_slot(self.wed, state, lambda *a: ready, drive)
+        self.assertEqual((result['status'], drive.call_count), ('STOPPED', 3))
+        self.assertEqual(len({c.args[0]['manifest_sha256'] for c in drive.call_args_list}), 1)
+        for expected, stopped in [('notified', result), ('deduped', m.execute_slot(self.wed, state, self.fail, self.fail))]:
+            alert = m.alert_friday_stop(stopped, coordination=self.root/'coord', notification_root=self.root, runner=runner)
+            self.assertEqual(alert['notification']['action'], expected)
+            Path(result['preparation']['manifest']).write_text('{}')
+        message, = (self.root/'sent').read_text().splitlines()
+        print(message)
+        for part in ('週三放料 STOPPED', 'ep99', '15:35', '筆記.md', 'feed-status.json', 'session-packet.json'):
+            self.assertIn(part, message)
+        self.assertNotIn('private-folder-id', message)
+
+
 class StopAlert(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
