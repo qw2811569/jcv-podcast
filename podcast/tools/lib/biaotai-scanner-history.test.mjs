@@ -9,6 +9,9 @@ import { pathToFileURL } from 'node:url'
 const ROOT=path.resolve(import.meta.dirname,'../..')
 const sha=raw=>crypto.createHash('sha256').update(raw).digest('hex')
 test('EP62 frozen formal source validation matches pre-R065 result without rewriting any history',t=>{
+ if (!fs.existsSync(path.join(ROOT, 'ep62/biaotai-scan.json'))) {
+  return t.skip('EP62 local archive unavailable (gitignored since 2026-10-29); replay not executed')
+ }
  const files=['ep62/biaotai-scan.json','ep62/selection-first-pass.json','ep62/selection-preflight.json','ep62/selection-finalization.json','tools/biaotai-policy-ledger.jsonl']
  const before=files.map(p=>sha(fs.readFileSync(path.join(ROOT,p))))
  // Freeze the baseline revision: HEAD will eventually contain R065 itself.

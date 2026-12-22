@@ -103,25 +103,44 @@ export function verifyLauncherFixture(repoRoot = DEFAULT_REPO_ROOT) {
   return { manifestBytes, files }
 }
 
-export function parseCoreSelection(command, repoRoot = DEFAULT_REPO_ROOT) {
+export function parseCoreCommand(command, repoRoot = DEFAULT_REPO_ROOT) {
   if (typeof command !== 'string' || !/^node[ \t]+--test[ \t]+[^\r\n]+$/u.test(command)) fail('CORE_COMMAND')
   const tokens = command.trim().split(/[ \t]+/u)
-  if (tokens[0] !== 'node' || tokens[1] !== '--test' || tokens.length < 3) fail('CORE_COMMAND')
-  return tokens.slice(2).map(relative => {
+  if (tokens[0] !== 'node' || tokens[1] !== '--test') fail('CORE_COMMAND')
+  let testTimeoutFlag = null
+  let startIndex = 2
+  if (tokens[2]?.startsWith('--test-timeout=')) {
+    const match = /^--test-timeout=([1-9]\d*)$/u.exec(tokens[2])
+    const ms = match ? Number(match[1]) : NaN
+    if (!Number.isSafeInteger(ms) || ms < 1 || ms > MAX_TIMEOUT_MS) fail('CORE_COMMAND')
+    testTimeoutFlag = tokens[2]
+    startIndex = 3
+  }
+  if (tokens.length <= startIndex) fail('CORE_COMMAND')
+  const selection = tokens.slice(startIndex).map(relative => {
     relativePath(relative)
     if (!relative.startsWith('podcast/tools/') || !relative.endsWith('.test.mjs')) fail('TEST_PATH')
     checkedPath(repoRoot, relative)
     return relative
   })
+  return { selection, testTimeoutFlag }
 }
 
-export function runtimeSelection(repoRoot = DEFAULT_REPO_ROOT) {
+export function parseCoreSelection(command, repoRoot = DEFAULT_REPO_ROOT) {
+  return parseCoreCommand(command, repoRoot).selection
+}
+
+function loadRuntimePlan(repoRoot = DEFAULT_REPO_ROOT) {
   const pkg = JSON.parse(fs.readFileSync(checkedPath(repoRoot, 'package.json'), 'utf8'))
-  const core = parseCoreSelection(pkg.scripts?.['test:podcast-runtime'], repoRoot)
+  const { selection: core, testTimeoutFlag } = parseCoreCommand(pkg.scripts?.['test:podcast-runtime'], repoRoot)
   // No discovery, globbing, role matching, or optional suites. Check every exact
   // addition even if it is already in the core, then preserve order and dedupe.
   const extras = parseCoreSelection(`node --test ${FIXED_EXTRA_TESTS.join(' ')}`, repoRoot)
-  return [...new Set([...core, ...extras])]
+  return { selection: [...new Set([...core, ...extras])], testTimeoutFlag }
+}
+
+export function runtimeSelection(repoRoot = DEFAULT_REPO_ROOT) {
+  return loadRuntimePlan(repoRoot).selection
 }
 
 export function runtimeGroups(selection) {
@@ -188,7 +207,7 @@ export function runIsolatedRuntime({
   absolutePath(repoRoot)
   checkedAbsolute(tempParent, true)
   const fixture = verifyLauncherFixture(repoRoot)
-  const selection = runtimeSelection(repoRoot)
+  const { selection, testTimeoutFlag } = loadRuntimePlan(repoRoot)
   const groups = runtimeGroups(selection)
   // One monotonic budget includes setup, both children and group cleanup.
   const start = now()
@@ -230,7 +249,7 @@ export function runIsolatedRuntime({
         break
       }
       try {
-        const result = runner(process.execPath, ['--test', ...group.selection], {
+        const result = runner(process.execPath, ['--test', ...(testTimeoutFlag ? [testTimeoutFlag] : []), ...group.selection], {
           cwd: repoRoot, env: isolatedEnvironment({ home, workspace, envFile, guardBin, withWorkspace: group.withWorkspace, env }),
           stdio: 'inherit', shell: false, detached: true,
           timeout: remaining, killSignal: 'SIGKILL',

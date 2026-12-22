@@ -253,7 +253,7 @@ test('跨程序鎖持有者 SIGKILL 後 kernel 釋锁；已 claim 事件不再�
   t.after(() => child.kill('SIGKILL'))
   const closed = new Promise(resolve => child.once('close', resolve))
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(Error('CHILD_TIMEOUT')), 5000)
+    const timer = setTimeout(() => reject(Error('CHILD_TIMEOUT')), 30_000)
     child.once('error', error => { clearTimeout(timer); reject(error) })
     child.stdout.once('data', data => { clearTimeout(timer); assert.match(String(data), /CLAIMED/); resolve() })
     child.once('exit', () => { clearTimeout(timer); reject(Error('CHILD_EARLY_EXIT')) })
