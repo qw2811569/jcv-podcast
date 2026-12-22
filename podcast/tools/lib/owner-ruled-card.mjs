@@ -984,11 +984,46 @@ function officialPriceMaps(packet, expectedDates) {
   }
   return { markets, benchmarks }
 }
-// 開獎卡等級只讀入帳包 CARD.md 的宣告，不在程式裡推定。行首可有 "- "，前後空白不計。
+// 開獎卡等級只讀入帳包 CARD.md 的宣告，不在程式裡推定。
+// 全檔去掉零寬字元後只能有一行提到 reveal_card_grade，且不得位於 code fence 或 HTML 註解內；行首可有 "- "，前後空白不計。
 const GRADE_DECLARATION = 'card-grade-declaration.md'
 function revealCardGrade(declaration) {
-  const lines = declaration.toString('utf8').split('\n').filter(line => /reveal_card_grade\s*[:：]/iu.test(line))
-  const grade = lines.length === 1 && /^(?:- )?reveal_card_grade: (confirmed|inferred)$/u.exec(lines[0].trim())?.[1]
+  const mentions = []
+  let fence = null
+  let inComment = false
+  for (const rawLine of declaration.toString('utf8').split(/\r\n|\r|\n/u)) {
+    const clean = rawLine.replace(/\p{Cf}/gu, '')
+    let ignored = Boolean(fence || inComment)
+    if (fence) {
+      const close = /^\s*(`{3,}|~{3,})\s*$/u.exec(clean)
+      if (close && close[1][0] === fence.char && close[1].length >= fence.length) fence = null
+    } else {
+      const open = !inComment && /^\s*(?:[-*+]|\d+[.)])?\s*(?:(`{3,})[^`]*$|(~{3,}))/u.exec(clean)
+      if (open) {
+        const marker = open[1] ?? open[2]
+        fence = { char: marker[0], length: marker.length }
+        ignored = true
+      } else {
+        for (let pos = 0; pos < clean.length;) {
+          if (inComment) {
+            const end = clean.indexOf('-->', pos)
+            if (end < 0) break
+            inComment = false
+            pos = end + 3
+          } else {
+            const start = clean.indexOf('<!--', pos)
+            if (start < 0) break
+            ignored = true
+            inComment = true
+            pos = start + 4
+          }
+        }
+      }
+    }
+    if (/reveal_card_grade/iu.test(clean)) mentions.push({ rawLine, ignored })
+  }
+  const grade = mentions.length === 1 && !mentions[0].ignored
+    && /^(?:- )?reveal_card_grade: (confirmed|inferred)$/u.exec(mentions[0].rawLine.trim())?.[1]
   requireThat(grade, 'CARD.md 須恰好一行 reveal_card_grade: confirmed 或 reveal_card_grade: inferred')
   return grade
 }
@@ -1050,7 +1085,8 @@ function settleOwnerRuledCard(root, ep, snapshot, priceFile, args) {
   requireThat(today >= snapshot.recording_close_window.end, '開獎窗未結束')
   const raw = fs.readFileSync(priceFile)
   const declaration = fs.readFileSync(gradeFile)
-  const result = ownerRecordedResult(snapshot, JSON.parse(raw), json(path.join(root, ep, MODE, 'recorded-verdicts.json')), revealCardGrade(declaration))
+  const grade = revealCardGrade(declaration)
+  const result = ownerRecordedResult(snapshot, JSON.parse(raw), json(path.join(root, ep, MODE, 'recorded-verdicts.json')), grade)
   checkRecordedPopulation(root, snapshot, result)
   const packet = path.join(root, ep, MODE, 'official-prices.json')
   const archivedDeclaration = path.join(root, ep, MODE, GRADE_DECLARATION)
@@ -1062,7 +1098,7 @@ function settleOwnerRuledCard(root, ep, snapshot, priceFile, args) {
   const entry = { episode: snapshot.episode, reveal_episode: snapshot.reveal_episode, source: MODE, owner_ruling_id: 'R075', result_sha256: sha(encode(saved)), scoring_sha256: sha(encode(result)) }
   historyEntry(root, 'owner_ruled_results', entry, { preview: true })
   commitTransaction(root, ep, 'settle', args, { writes: { [`${ep}/${MODE}/official-prices.json`]: raw, [`${ep}/${MODE}/${GRADE_DECLARATION}`]: declaration, [`${ep}/owner-ruled-result.json`]: encode(saved), [`${reveal}/scoring-population.json`]: encode(result) }, historyKey: 'owner_ruled_results', historyEntry: entry })
-  console.log(`SETTLED: ${snapshot.episode} → ${snapshot.reveal_episode}; ${result.items.length} calls; owner-recorded-close-to-close`)
+  console.log(`SETTLED: ${snapshot.episode} → ${snapshot.reveal_episode}; ${result.items.length} calls; owner-recorded-close-to-close; reveal_card_grade=${grade}`)
 }
 
 
@@ -1109,6 +1145,8 @@ function computeContractResult(root, snapshot) {
 }
 function settleContractResult(root, ep, snapshot, args) {
   requireThat(!option(args, '--official-prices'), 'contract 開獎只讀正常 reveal-scan 的官方 total-return 原件')
+  requireThat(!option(args, '--card-grade-declaration') && !args.some(arg => arg.startsWith('--card-grade-declaration=')),
+    'contract 開獎不接受 --card-grade-declaration')
   const reveal = snapshot.reveal_episode.toLowerCase()
   const registry = json(path.join(root, 'episode-registry.json'))
   requireThat(registry.episodes?.[reveal]?.air_date === shift(snapshot.issued_at, 7), '等正常 registry rollover 後才可開獎')
