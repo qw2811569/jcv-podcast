@@ -351,6 +351,23 @@ export function loadFrozenIssuance(root, entry) {
 
 const BACKFILL_SOURCES = new Map([['ep66', 'ep64'], ['ep68', 'ep66']])
 
+// 已知例外：兩份既有正式檔的窗口終點是已登記休市日，HA 於 2026-12-20 11:0x 接受照現檔登錄。
+// 出處：tools/handoff/HA-inbox.md 第 1482 行（2026-12-20 11:0x HA 行）。
+// 只認這兩個路徑的這份 bytes。之後的補帳遇到休市須先裁示，不得在此追加。
+export const ACCEPTED_CLOSED_WINDOWS = new Map([
+  ['ep66/definition-lock.json', 'c87c309bce3d1bd505e77901cf97fdb5d78f2052cb833a6cf11b84a21cd6ce4f'],
+  ['ep64/research-mainline-shadow-settlement.json', 'cdf8acb2ee0281f343491d86c733bbec34c5beaaf8cb262fd8815c4ed8515839'],
+])
+
+// 與檢查端的一般開獎分支同一條規則：窗口終點必須是當週五的最後完整交易日。
+export function assertBackfillWindow({ start, end }, ref) {
+  const friday = researchMainlineWeekFriday(start)
+  const last = confirmedDualMarketClosure(friday)?.last_complete_session ?? friday
+  if (end !== last && ACCEPTED_CLOSED_WINDOWS.get(ref.path) !== ref.sha256) {
+    fail(`${ref.path} 補帳窗口終點 ${end} 與最後完整交易日 ${last} 不一致`)
+  }
+}
+
 // This is only a mainline settlement binding. No public forecast population,
 // price window or claim of a pre-publication lock is reconstructed.
 function deriveCashLock(root, reveal, index) {
@@ -374,15 +391,18 @@ function deriveCashLock(root, reveal, index) {
     scoring_population: { source_episode: source.toUpperCase(), codes: [] },
     mainline_issuance_ref: entry.issuance_ref,
     evaluation_window: { start: execution.entry_date, end: execution.exit_date ?? friday },
+    // 裁示出處：tools/handoff/HA-inbox.md 第 1228 行（2026-12-18 13:2x，A／B／G 三項補帳）。
     backfill: { ruling_id: 'OWNER-20261218-ABG' },
   }
   return { lock, frozen }
 }
 
-export function verifyCashBackfill(root, reveal, index, lock) {
+export function verifyCashBackfill(root, reveal, index, loaded) {
+  const lock = loaded.value
   if (!Object.hasOwn(lock, 'backfill') && !Object.hasOwn(lock, 'mainline_issuance_ref')) return null
   const derived = deriveCashLock(root, reveal, index)
   if (!isDeepStrictEqual(lock, derived.lock)) fail('backfill lock mismatch')
+  assertBackfillWindow(lock.evaluation_window, { path: `${reveal}/definition-lock.json`, sha256: loaded.sha256 })
   return derived.frozen
 }
 
@@ -393,7 +413,9 @@ export function backfillDefinitionLock({ podcastDir, revealEpisode, write = fals
   const target = resolve(root, revealEpisode, 'definition-lock.json')
   if (realpathSync(dirname(target)) !== dirname(target)) fail('backfill symlink rejected')
   if (existsSync(target)) fail('REFUSE_OVERWRITE: definition-lock.json already exists')
-  if (write) writeNewFileAtomically(root, target, jsonBytes(lock), 'definition-lock.json')
+  const raw = jsonBytes(lock)
+  assertBackfillWindow(lock.evaluation_window, { path: `${revealEpisode}/definition-lock.json`, sha256: sha256(raw) })
+  if (write) writeNewFileAtomically(root, target, raw, 'definition-lock.json')
   return lock
 }
 
@@ -603,11 +625,12 @@ export function settleResearchMainline({
     frozen = verifyMainlineLock(root, revealEpisode, index)
   } else {
     const file = revealEpisode + '/definition-lock.json'
-    const lock = readJson(root, resolve(root, file), file).value
+    const loaded = readJson(root, resolve(root, file), file)
+    const lock = loaded.value
     if (lock?.episode !== revealEpisode.toUpperCase()) fail(file + ' episode 不一致')
     episode = normalizeResearchMainlineEpisode(lock?.scoring_population?.source_episode, file + ' source_episode')
     if (Number(episode.slice(2)) >= Number(revealEpisode.slice(2))) fail('source_episode 必須早於 reveal episode')
-    frozen = verifyCashBackfill(root, revealEpisode, index, lock)
+    frozen = verifyCashBackfill(root, revealEpisode, index, loaded)
   }
   const corrections = loadMainlineCorrections(root, index)
   const corrected = corrections.findLast(({ row }) => row.episode === episode)
@@ -700,6 +723,9 @@ export function settleResearchMainline({
     adoptedOrphan = true
   }
   const settlementRef = { path: settlementPath, sha256: sha256(settlementRaw) }
+  if (frozen && !independent) {
+    assertBackfillWindow({ start: issuance.execution.entry_date, end: exitDate }, settlementRef)
+  }
   const updatedIndex = structuredClone(index)
   updatedIndex.entries.find((candidate) => candidate.episode === episode).settlement_ref = settlementRef
   validateResearchMainlineIndex(updatedIndex)

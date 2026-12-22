@@ -6,6 +6,10 @@
 
 補鎖只服務研究主線的 CASH 結算，不能當成事前預測或公開發行證明。普通圖卡工具仍要求各自的公開契約，不能用此鎖代替。重跑結算時仍會重新驗證 registry、發行檔及其日曆，漂移即停。寫入者遇到 `.process-settlement-lock` 不搶鎖，需人工確認無活躍程序後才可處理殘鎖。既有第 9 週已結案，第 5–8 週及第 9–12 週回顧按順序補登。欠回顧只提醒，不擋選股。選股持鎖時只可預覽回顧，工作結束後重新核對帳本再登記。若出現 `MAINLINE_WRITER_ACTIVE`，核對提示中 `owner.json` 的 PID、啟動時間及排程回執。程序已停但鎖仍在，或查不到持有人時，保留現場交主控處理，不自行清鎖。依本次裁示只對指定六週直接呼叫既有漏發工具，不增刪歷史路由。工具與 job 都從首週起每七天算一週，無須改週序。勿執行會觸發寫入或通知的 deadline CLI。
 
+補帳窗口的終點必須是當週五的最後完整交易日，遇到 `market-closure.mjs` 已登記的休市日就擋下，先請主控裁示。唯一例外是 EP66 的鎖與 EP64 的結算，工具只認這兩份既有正式檔的路徑與 SHA。
+
+補帳文件寫「取得時間」時，一律附 log 或收據出處，寫明路徑與行號或欄位。查不到就寫「取得時間不明」，不得用檔案修改時間（mtime）代替。補帳工具若自動產出取得時間欄位，同樣適用。
+
 若有真實回顧，應使用已審定的 review JSON、兩份各自的 memo、互審檔及雙簽 signoff。四個檔案各有獨立路徑與 SHA，命名、時間及欄位見 `validateResearchMainlineReview`、`validateResearchMainlineSignoff`。兩位審閱者分別填寫 `reviewers.codex` 與 `reviewers.claude`，對應 `review_evidence_refs.codex_memo` 與 `claude_memo`。使用審閱時保存的 index SHA。舊 SHA 遭拒時重新核對，不能直接取新 SHA 重送。
 
 各 CLI 只讀取自身上層的 podcast 目錄，預設預覽，`--write` 才寫入。例如在已裝入同版工具及真實原件的獨立複本內，以下是單次回顧的用法，不屬於下方模擬步驟。
@@ -39,7 +43,9 @@ import { backfillDefinitionLock } from './podcast/tools/backfill-definition-lock
 import { settleResearchMainline } from './podcast/tools/settle-research-mainline.mjs'
 const podcastDir = '.tmp/replay/podcast'
 for (const revealEpisode of ['ep66', 'ep68']) {
-  const opts = { podcastDir, revealEpisode, write: true }
+  // EP64 只認既有正式檔的 bytes，演練沿用該檔的 settled_at。
+  const now = revealEpisode === 'ep66' ? '2026-12-20T01:53:24.013Z' : new Date()
+  const opts = { podcastDir, revealEpisode, write: true, now }
   const lock = backfillDefinitionLock(opts)
   const result = settleResearchMainline(opts)
   assert.equal(result.written, true)
@@ -52,7 +58,7 @@ JS
 
 ### 按週追加
 
-先比對兩份同年度 TWSE 原件，完全相同才以原始 bytes 補足複本內 EP74 缺少的全年休市表。此項模擬不代表 11/20 當時取得過該檔。正式寫入前由主控另核 EP74 日曆，缺件須列出並停下。每週檢查只剩已過期限，再寫 MISSED 並回讀。正式工具拒收簽章聲明或摘要含 SIMULATION 的回顧。下方先驗證拒寫且 index 未變，再用預覽列建立複本測試資料，保留所有模擬標記。這段不代表已登錄正式回顧。
+先比對兩份同年度 TWSE 原件，完全相同才以原始 bytes 補足複本內 EP74 缺少的全年休市表。此項模擬不代表 11/20 當時取得過該檔。取得時間依上述規則寫出處。正式寫入前由主控另核 EP74 日曆，缺件須列出並停下。每週檢查只剩已過期限，再寫 MISSED 並回讀。正式工具拒收簽章聲明或摘要含 SIMULATION 的回顧。下方先驗證拒寫且 index 未變，再用預覽列建立複本測試資料，保留所有模擬標記。這段不代表已登錄正式回顧。
 
 ```bash
 node --input-type=module <<'JS'
