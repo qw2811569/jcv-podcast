@@ -9,6 +9,7 @@ import test from 'node:test'
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
 const source = ['--source', 'owner-ruled-card']
+const settle = [...source, '--settle', '--official-prices', 'prices.json', '--card-grade-declaration', 'CARD.md']
 
 function fixture(t, number = 70, names = ['甲樣本', '乙樣本', '丙樣本', '丁樣本']) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-'))
@@ -60,6 +61,7 @@ function fixture(t, number = 70, names = ['甲樣本', '乙樣本', '丙樣本',
   json('ruling.json', { ruling_id: 'OWNER-20261218-ABG', episode, reason: '合成補帳測試' })
   json('attest.json', { episode, reveal_episode, reveal_card_sha256: sha(png), reviewer: 'reviewer-a',
     reviewed_at: '2026-11-14T00:00:00Z', statement: 'I independently inspected the PNG and transcribed every reveal code, name and verdict', items })
+  write('CARD.md', '# 合成入帳包\n\nreveal_card_grade: confirmed\n')
   const args = [...source, '--owner-ruling', 'R075', '--card', 'forecast.html', '--card-sha256', sha(html),
     '--roster', 'roster.json', '--official-list', 'official.json', '--verdict-source', 'recorded',
     '--recorded-verdicts', 'packet.json', '--retro-ruling', 'ruling.json', '--reveal-attestation', 'attest.json']
@@ -309,7 +311,7 @@ test('retro 以雙市場合成官方價格結算後可完整重驗', t => {
   syntheticPrices(f, 'ep82')
   pass(f.freeze())
   const snapshot = fs.readFileSync(f.file(f.snapshot))
-  pass(f.freeze([...source, '--settle', '--official-prices', 'prices.json']))
+  pass(f.freeze(settle))
   const scoring = f.read('ep82/scoring-population.json')
   assert.deepEqual(scoring.items.map(row => row.verdict), f.read('attest.json').items.map(row => row.verdict))
   assert.deepEqual(scoring.items.map(row => row.price_end), [51, 51, 59, 59])
@@ -620,7 +622,7 @@ test('retro 合用推定時結算按內文群組，收據與逐檔保留推定�
   groupVerdicts(f, groupedBody)
   syntheticPrices(f, 'ep72')
   pass(f.freeze())
-  pass(f.freeze([...source, '--settle', '--official-prices', 'prices.json']))
+  pass(f.freeze(settle))
   const { result } = f.read('ep70/owner-ruled-result.json')
   const receipt = f.read(`${f.archive}/recorded-verdicts.json`)
   const both = ['依聽寫錯字對照推定', '依已發布內文推定']
@@ -632,5 +634,91 @@ test('retro 合用推定時結算按內文群組，收據與逐檔保留推定�
   assert.deepEqual(f.read('ep72/scoring-population.json'), result)
   pass(f.verify())
   amend(f, 'ep70/owner-ruled-result.json', saved => { delete saved.result.recorded_evidence.inference_levels })
+  block(f.verify(), /開獎結果/u)
+})
+
+function settleable(t) {
+  const f = fixture(t)
+  syntheticPrices(f, 'ep72')
+  pass(f.freeze())
+  // Every file under the synthetic root, so any write or rewrite shows up.
+  f.state = () => Object.fromEntries(fs.readdirSync(f.file('.'), { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name)).sort()
+    .map(name => [name, sha(fs.readFileSync(name))]))
+  return f
+}
+
+for (const [grade, text] of [
+  ['confirmed', '# 合成入帳包\n\nreveal_card_grade: confirmed\n'],
+  ['inferred', '# 合成入帳包\r\n  - reveal_card_grade: inferred \r\n結算後核對 reveal_card_grade 欄位\r\n'],
+]) {
+  test(`JP-64 結算帶上 CARD.md 宣告的 ${grade}，收據記宣告 SHA，脫離輸入重驗`, t => {
+    const f = settleable(t)
+    f.write('CARD.md', text)
+    pass(f.freeze(settle))
+    const saved = f.read('ep70/owner-ruled-result.json')
+    assert.equal(saved.result.recorded_evidence.reveal_card_grade, grade)
+    assert.deepEqual(saved.reveal_card_grade_source, { sha256: sha(text) })
+    assert.deepEqual(f.read('ep72/scoring-population.json'), saved.result)
+    fs.unlinkSync(f.file('CARD.md'))
+    pass(f.verify())
+    pass(f.verify([]))
+  })
+}
+
+for (const [name, text] of [
+  ['缺宣告', '# 合成入帳包\n結算後核對 reveal_card_grade 欄位\n'],
+  ['兩行同值', 'reveal_card_grade: inferred\n- reveal_card_grade: inferred\n'],
+  ['一行合法一行不合法', 'reveal_card_grade: confirmed\n* reveal_card_grade: maybe\n'],
+  ['大小寫不符', 'reveal_card_grade: Confirmed\n'],
+  ['清單外的值', 'reveal_card_grade: maybe\n'],
+  ['空白值', 'reveal_card_grade: \n'],
+  ['值後有字', 'reveal_card_grade: confirmed（推定）\n'],
+]) {
+  test(`JP-64 結算拒絕${name}，不寫任何檔`, t => {
+    const f = settleable(t)
+    f.write('CARD.md', text)
+    const before = f.state()
+    block(f.freeze(settle), /恰好一行 reveal_card_grade/u)
+    assert.deepEqual(f.state(), before)
+  })
+}
+
+test('JP-64 結算沒給 --card-grade-declaration 就擋，不寫任何檔', t => {
+  const f = settleable(t)
+  const before = f.state()
+  block(f.freeze(settle.slice(0, -2)), /--card-grade-declaration/u)
+  assert.deepEqual(f.state(), before)
+})
+
+test('JP-64 沒有等級欄位的舊結算照樣 PASS，檔案逐位元組不變', t => {
+  const f = settleable(t)
+  pass(f.freeze(settle))
+  const encode = value => `${JSON.stringify(value, null, 2)}\n`
+  const saved = f.read('ep70/owner-ruled-result.json')
+  delete saved.reveal_card_grade_source
+  delete saved.result.recorded_evidence.reveal_card_grade
+  f.write('ep70/owner-ruled-result.json', encode(saved))
+  f.write('ep72/scoring-population.json', encode(saved.result))
+  fs.rmSync(f.file(`${f.archive}/card-grade-declaration.md`), { force: true })
+  amend(f, 'tools/biaotai-history.json', history => Object.assign(history.owner_ruled_results[0],
+    { result_sha256: sha(encode(saved)), scoring_sha256: sha(encode(saved.result)) }))
+  const before = f.state()
+  const verified = f.verify()
+  pass(verified)
+  assert.equal(verified.stdout, 'PASS: EP70 owner-ruled-card 4 calls; waived_by=R075\n')
+  assert.deepEqual(f.state(), before)
+})
+
+test('JP-64 結算後宣告檔被改或收據等級被改，驗證都擋', t => {
+  const f = settleable(t)
+  pass(f.freeze(settle))
+  const archived = `${f.archive}/card-grade-declaration.md`
+  const declaration = fs.readFileSync(f.file(archived))
+  f.write(archived, 'reveal_card_grade: inferred\n')
+  block(f.verify(), /宣告 SHA 不符/u)
+  f.write(archived, declaration)
+  pass(f.verify())
+  amend(f, 'ep70/owner-ruled-result.json', saved => { saved.result.recorded_evidence.reveal_card_grade = 'inferred' })
   block(f.verify(), /開獎結果/u)
 })
