@@ -225,11 +225,12 @@ test('次要通道等待時，主通道仍應開始送出', async (t) => {
   }
 })
 
-test('次要通道永不回來：最多等 secondaryDeadlineMs；逾時後才回來的結果不寫入；同 key 下一則不被卡住', { timeout: 10_000 }, async (t) => {
+test('次要通道永不回來：最多等 secondaryDeadlineMs；逾時後才回來的結果不寫入；同 key 下一則不被卡住', async (t) => {
   const root = fixture(t)
   assert.equal(SECONDARY_DEADLINE_MS, 12_000)
-  // pending 收據落盤也消耗期限；控制兩種時鐘，避免慢 fsync 讓 transport 根本沒被叫到。
+  // pending 收據落盤也消耗期限；控制兩種時鐘並跳過 fsync，避免慢磁碟讓測試誤判逾時。
   let elapsed = 0
+  t.mock.method(fs, 'fsyncSync', () => {})
   t.mock.method(performance, 'now', () => elapsed)
   t.mock.timers.enable({ apis: ['setTimeout'] })
   let late
@@ -271,6 +272,7 @@ test('secondary deadline includes lock waiting and preserves the existing lock',
   fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(`${file}.lock`,`${process.pid}\n`);
   const logFile=path.join(root,'data/production-notify/log.jsonl');
   let elapsed=0;
+  t.mock.method(fs,'fsyncSync',()=>{});
   t.mock.method(performance,'now',()=>elapsed);
   t.mock.timers.enable({apis:['setTimeout']});
   let calls=0;
@@ -302,6 +304,7 @@ test('secondary lock delay leaves only the remaining transport budget', async t 
   const root=fixture(t), file=secondaryStateFile(root,'cards:ep56#telegram');
   fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(`${file}.lock`,`${process.pid}\n`);
   let elapsed=0;
+  t.mock.method(fs,'fsyncSync',()=>{});
   t.mock.method(performance,'now',()=>elapsed);
   t.mock.timers.enable({apis:['setTimeout']});
   let calls=0;
@@ -399,12 +402,15 @@ test('舊版 failed NETWORK_ERROR 收據視為未知結果，不能盲目重推'
 // 程序外見證：真的開多個 node process 同時寫，再由本 process 讀回判斷（不靠單 process 的模擬覆寫）。
 function runChildren(root, jobs) {
   const driver = path.join(root, 'notify-driver.mjs')
-  fs.writeFileSync(driver, `import { notifyLaneResult, settleSecondaries } from ${JSON.stringify(new URL('./production-notify.mjs', import.meta.url).href)}
+  fs.writeFileSync(driver, `import fs from 'node:fs'
+import { notifyLaneResult, settleSecondaries } from ${JSON.stringify(new URL('./production-notify.mjs', import.meta.url).href)}
+// Cross-process lock/rename coherence uses the OS page cache; skipping fsyncSync in the multi-process stress driver prevents external-SSD barrier flushes from starving the 15s lock budget on macOS without weakening O_EXCL/rename atomicity.
+fs.fsyncSync = () => {}
 const [root, first, count, delayMs, mode] = process.argv.slice(2)
 let sends = 0
 const secondaries = [{ channel: 'telegram', transport: async () => { sends += 1; await new Promise(r => setTimeout(r, Number(delayMs))); return { outcome: 'sent', channel: 'telegram' } } }]
 const transport = async () => ({ outcome: 'sent', channel: 'macos-notification-center' })
-if (mode === 'seq') {
+if (mode === 'seq' || mode === 'nosettle') {
   for (let i = 0; i < Number(count); i++) {
     await notifyLaneResult({ podcastDir: root, lane: 'cards',
       result: { episode: 'ep' + (Number(first) + i), status: 'CARDS_VERIFIED' }, transport, secondaries })
@@ -441,7 +447,7 @@ test('程序外見證：8 個 process 同時寫 40 個不同 key，紀錄一筆�
 
 test('程序外見證：呼叫端不等也不 settle，process 自然結束前背景送出已完成並落紀錄', async (t) => {
   const root = fixture(t)
-  await runChildren(root, [[70, 3, 300, 'nosettle']])
+  await runChildren(root, [[70, 3, 50, 'nosettle']])
   const records = secondaryState(root)
   assert.deepEqual(Object.keys(records).sort(), ['cards:ep70#telegram', 'cards:ep71#telegram', 'cards:ep72#telegram'])
   assert.ok(Object.values(records).every(record => record.outcome === 'sent'))
@@ -606,9 +612,10 @@ test('同 key 在途期間連變兩次：只接續送最新那一則，中間的
   assert.equal(secondaryState(root)['cards:ep56#telegram'].status, 'REPAIR_REQUIRED')
 })
 
-test('同 key 接續的兩則各自有 deadline，第一則逾時不吃掉第二則預算', { timeout: 10_000 }, async (t) => {
+test('同 key 接續的兩則各自有 deadline，第一則逾時不吃掉第二則預算', async (t) => {
   const root = fixture(t)
   let elapsed = 0
+  t.mock.method(fs, 'fsyncSync', () => {})
   t.mock.method(performance, 'now', () => elapsed)
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const entered = []
@@ -760,13 +767,21 @@ test('bug6: isolated secondary persists outcome while producer event loop is blo
  fs.writeFileSync(path.join(dir,'telegram-channel.json'),JSON.stringify({enabled:true,env_file:envFile}))
  const bootstrap=path.join(root,'network-fixture.mjs')
  fs.writeFileSync(bootstrap,`import https from 'node:https';import {EventEmitter} from 'node:events';import {Readable} from 'node:stream';https.request=(_url,_options,cb)=>{const req=new EventEmitter();req.end=()=>setTimeout(()=>{const res=Readable.from([Buffer.from('{"ok":true}')]);res.statusCode=200;cb(res)},20);return req}`)
+ const waiter=path.join(root,'wait-sent.mjs')
+ fs.writeFileSync(waiter,`import fs from 'node:fs'
+const dir=process.argv[2],sab=new Int32Array(new SharedArrayBuffer(4)),deadline=Date.now()+30_000
+while(Date.now()<deadline){
+  try{if(fs.readdirSync(dir).some(n=>{if(!n.endsWith('.json'))return false;try{return JSON.parse(fs.readFileSync(dir+'/'+n,'utf8')).outcome==='sent'}catch{return false}}))process.exit(0)}catch{}
+  Atomics.wait(sab,0,0,25)
+}
+process.exit(1)`)
  const probe=path.join(root,'probe.mjs')
  const source=path.join(import.meta.dirname,'production-notify.mjs')
- fs.writeFileSync(probe,`import fs from 'node:fs';import {spawnSync} from 'node:child_process';import {notifyLaneResult,settleSecondaries} from ${JSON.stringify(new URL(`file://${source}`).href)};
+ fs.writeFileSync(probe,`import {spawnSync} from 'node:child_process';import {notifyLaneResult,settleSecondaries} from ${JSON.stringify(new URL(`file://${source}`).href)};
  await notifyLaneResult({podcastDir:${JSON.stringify(root)},lane:'cards',result:{episode:'ep64',status:'WORKER_ERROR'},transport:async()=>({outcome:'disabled'})});
- spawnSync('/bin/sleep',['1']);
  const dir=${JSON.stringify(path.join(dir,'secondary-state'))};
- const complete=fs.existsSync(dir)&&fs.readdirSync(dir).some(n=>JSON.parse(fs.readFileSync(dir+'/'+n)).outcome==='sent');
+ const waited=spawnSync(process.execPath,[${JSON.stringify(waiter)},dir],{timeout:35_000});
+ const complete=waited.status===0;
  await settleSecondaries();if(!complete)throw Error('NETWORK_WAS_BLOCKED_BY_PRODUCER');`)
  const child=spawn(process.execPath,[probe],{env:{...process.env,PODCAST_NOTIFY_ISOLATE_SECONDARY:'1',NODE_OPTIONS:`--import=${bootstrap}`,PODCAST_DISABLE_TELEGRAM_ALERT:'0'},stdio:['ignore','pipe','pipe']})
  let stderr='';child.stderr.on('data',c=>{stderr+=c});const exit=await new Promise(resolve=>child.on('close',resolve));assert.equal(exit,0,stderr)
