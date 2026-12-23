@@ -1591,3 +1591,49 @@ test('JP-82 fix-7: real card-materials snapshot gaps, non-missing reasons preser
     } })
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
+
+test('JP-88 supplementPromise distinguishes bound brief with partial core gaps from absent/unbound brief', () => {
+  const expectedFor = ep => `研究重點已經在這一包，照它寫。還缺的原件列在上面「本次缺件」。交件前再看一次 inbox，有 START-HERE-${ep}-supplement.md 就一起讀，兩份說法不同時以那一份為準。已經錄完就不改稿，也不換 Notion 頁。`
+
+  // 1) Friday pack 1: brief bound (boundCount > 0), but previous Friday published-calls.json missing.
+  const sFri = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+  sFri.files = sFri.files.filter(row => row.path !== 'ep66/published-calls.json')
+  run(sFri, { dataAsOf: '2026-10-30', inspect(result) {
+    assert.equal(result.send_reason, 'numbers')
+    assert.equal(result.core_ready, false)
+    assert.ok(result.bound_input_count > 0)
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.doesNotMatch(note, /研究重點還沒到/u)
+    assert.ok(note.includes(expectedFor('EP68')), note)
+  } })
+
+  // 2) Wednesday pack 1: brief bound (boundCount > 0), but one required input missing.
+  const sWed = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+  const bWed = readBrief(sWed)
+  bWed.required_inputs.push({ role: 'research_missing', path: 'ep69/editorial-intake-sources/research/missing-9991.json', bytes: 12, sha256: sha('missing-9991') })
+  setBrief(sWed, bWed)
+  run(sWed, { dataAsOf: '2026-11-04', inspect(result) {
+    assert.equal(result.send_reason, 'numbers')
+    assert.equal(result.core_ready, false)
+    assert.ok(result.bound_input_count > 0)
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.doesNotMatch(note, /研究重點還沒到/u)
+    assert.ok(note.includes(expectedFor('EP69')), note)
+  } })
+
+  // 3) Pack 1 with brief present but boundCount === 0 keeps original "研究重點還沒到" wording.
+  const sUnbound = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+  const bUnbound = readBrief(sUnbound)
+  bUnbound.required_inputs = [{ role: 'research_missing', path: 'ep69/editorial-intake-sources/research/missing-9991.json', bytes: 12, sha256: sha('missing-9991') }]
+  setBrief(sUnbound, bUnbound)
+  run(sUnbound, { dataAsOf: '2026-11-04', inspect(result) {
+    assert.equal(result.send_reason, 'numbers')
+    assert.equal(result.bound_input_count, 0)
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.match(note, /研究重點還沒到/u)
+    assert.doesNotMatch(note, /研究重點已經在這一包/u)
+  } })
+})
