@@ -881,23 +881,28 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(self.execute('2027-06-09T21:30:00+08:00')['postclose']['status'], 'stale')
 
     def test_cancelled_episodes_ignored_across_all_items(self):
-        nine = ('drive-feed', 'research-mainline', 'biaotai-preview', 'card-ledger',
-                'local-airing', 'postrecord', 'registry-sync', 'research-brief', 'weekly-scorecard')
+        eight = ('drive-feed', 'research-mainline', 'biaotai-preview',
+                 'local-airing', 'postrecord', 'registry-sync', 'research-brief', 'weekly-scorecard')
+        nine = eight + ('card-ledger',)
 
         with self.subTest(case='closed-friday-12-25'):
             self.setup_dec2026_holiday(
                 ('ep84', dict(air_date='2026-12-25', slot_type='fri', status='cancelled')),
             )
-            card = self.populate_complete_show('ep82', '2026-12-18', 'fri')
+            self.populate_complete_show('ep82', '2026-12-18', 'fri')
             self.populate_complete_show('ep83', '2026-12-23', 'wed', scorecard=True)
             write(self.feed.with_name('2026-12-25-fri-2.json'),
                   dict(date='2026-12-25', status='STOPPED', preparation=dict(core_ready=False)))
             for stamp in ('2026-12-25 21:20:00', '2026-12-28 09:50:00'):
-                self.write_release_audit(stamp, card)
+                # Real audit-app-card-ledgers only audits [active - 1, active], so ep82 is omitted.
+                self.write_release_audit(stamp)
                 now = stamp.replace(' ', 'T') + '+08:00'
                 report = self.execute(now)
-                for key in nine:
+                for key in eight:
                     self.assertEqual(report[key]['status'], 'ok', (key, now, report[key]))
+                # 稽核只列目前和前一集，所以沒有證據就不亮綠燈。
+                self.assertEqual(report['card-ledger']['status'], 'empty', (now, report['card-ledger']))
+                self.assertEqual(report['card-ledger']['expected'], '2026-12-18', now)
 
         with self.subTest(case='lunar-new-year-all-cancelled'):
             holidays = ('2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05',
@@ -912,17 +917,21 @@ class ProductionCheck(unittest.TestCase):
                 'ep96': dict(air_date='2027-02-10', slot_type='wed', status='cancelled'),
             }))
             self.populate_complete_show('ep92', '2027-01-27', 'wed', scorecard=True)
-            card = self.populate_complete_show('ep93', '2027-01-29', 'fri')
+            self.populate_complete_show('ep93', '2027-01-29', 'fri')
             write(self.feed.with_name('2027-01-29-fri-2.json'),
                   dict(date='2027-01-29', status='DONE', preparation=dict(core_ready=True)))
             write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2027-01-29')]))
             write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2027-01-29 18:25:00'))
             for stamp in ('2027-02-04 20:50:00', '2027-02-05 21:20:00', '2027-02-11 20:50:00'):
-                self.write_release_audit(stamp, card)
+                # Real audit-app-card-ledgers produces no rows once ep94-ep96 are cancelled.
+                self.write_release_audit(stamp)
                 now = stamp.replace(' ', 'T') + '+08:00'
                 report = self.execute(now)
-                for key in nine:
+                for key in eight:
                     self.assertEqual(report[key]['status'], 'ok', (key, now, report[key]))
+                # 稽核只列目前和前一集，所以沒有證據就不亮綠燈。
+                self.assertEqual(report['card-ledger']['status'], 'empty', (now, report['card-ledger']))
+                self.assertEqual(report['card-ledger']['expected'], '2027-01-29', now)
 
         with self.subTest(case='closed-wednesday-open-tuesday-cancelled'):
             write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
@@ -956,7 +965,7 @@ class ProductionCheck(unittest.TestCase):
             # Clear 2027 files from prior subtests so NOW (2025-06-09) reads cleanly.
             for p in list((self.state / 'drive-feed/state').glob('202[67]-*.json')):
                 p.unlink()
-            card = self.populate_complete_show('ep10', '2025-05-30', 'fri')
+            self.populate_complete_show('ep10', '2025-05-30', 'fri')
             self.populate_complete_show('ep11', '2025-06-04', 'wed', scorecard=True)
             write(self.feed.with_name('2025-06-04-wed.json'),
                   dict(date='2025-06-04', status='DONE', preparation=dict(core_ready=True)))
@@ -964,10 +973,92 @@ class ProductionCheck(unittest.TestCase):
                   dict(date='2025-06-06', status='STOPPED', preparation=dict(core_ready=False)))
             write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2025-05-30')]))
             write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2025-05-30 18:25:00'))
-            self.write_release_audit('2025-06-09 00:55:00', card)
+            # Real audit-app-card-ledgers only audits [active - 1, active], so ep10 is omitted.
+            self.write_release_audit('2025-06-09 00:55:00')
             report = self.execute(NOW)
-            for key in nine:
+            for key in eight:
                 self.assertEqual(report[key]['status'], 'ok', (key, report[key]))
+            # 稽核只列目前和前一集，所以沒有證據就不亮綠燈。
+            self.assertEqual(report['card-ledger']['status'], 'empty', report['card-ledger'])
+            self.assertEqual(report['card-ledger']['expected'], '2025-05-30')
+
+    def test_same_slot_multiple_episodes_keeps_live_same_day_show(self):
+        write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
+              calendar_fixture(2026))
+        write(self.feed.with_name('2026-09-30-wed.json'),
+              dict(date='2026-09-30', status='DONE', preparation=dict(core_ready=True)))
+        write(self.feed.with_name('2026-10-02-fri-1.json'),
+              dict(date='2026-10-02', status='STOPPED', preparation=dict(core_ready=False)))
+        write(self.feed.with_name('2026-10-02-fri-2.json'),
+              dict(date='2026-10-02', status='STOPPED', preparation=dict(core_ready=False)))
+        write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2026-09-25')]))
+        write(self.root / 'ep58/biaotai-preview/generations/g158/biaotai-scan.json', '{"ok":true}')
+        write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2026-09-25 18:25:00'))
+        base = {
+            'ep58': dict(air_date='2026-09-25', slot_type='fri', status='published'),
+            'ep59': dict(air_date='2026-09-30', slot_type='wed', status='published'),
+        }
+        now = '2026-10-02T21:00:00+08:00'
+        active_cases = [
+            ('live-extra-shifted', {
+                'ep60': dict(air_date='2026-10-02', slot_type='fri', status='in_production'),
+                'ep61': dict(air_date='2026-10-03', slot_type='fri', status='in_production'),
+            }),
+            ('cancelled-extra-shifted', {
+                'ep60': dict(air_date='2026-10-02', slot_type='fri', status='in_production'),
+                'ep61': dict(air_date='2026-10-03', slot_type='fri', status='cancelled'),
+            }),
+            ('same-day-cancelled-first', {
+                'ep60': dict(air_date='2026-10-02', slot_type='fri', status='cancelled'),
+                'ep61': dict(air_date='2026-10-02', slot_type='fri', status='in_production'),
+            }),
+            ('same-day-cancelled-second', {
+                'ep60': dict(air_date='2026-10-02', slot_type='fri', status='in_production'),
+                'ep61': dict(air_date='2026-10-02', slot_type='fri', status='cancelled'),
+            }),
+        ]
+        for label, extra in active_cases:
+            with self.subTest(case=label):
+                write(self.registry, dict(episodes={**base, **extra}))
+                report = self.execute(now)
+                self.assertEqual(report['drive-feed']['status'], 'log_error', label)
+                self.assertEqual(report['drive-feed']['expected'], '2026-10-02T18:40:00+08:00', label)
+                self.assertEqual(report['research-mainline']['status'], 'stale', label)
+                self.assertEqual(report['research-mainline']['expected'], '2026-10-02', label)
+
+        cancelled_cases = [
+            ('both-cancelled-same-day', {
+                'ep60': dict(air_date='2026-10-02', slot_type='fri', status='cancelled'),
+                'ep61': dict(air_date='2026-10-02', slot_type='fri', status='cancelled'),
+            }),
+            ('both-cancelled-shifted', {
+                'ep60': dict(air_date='2026-10-02', slot_type='fri', status='cancelled'),
+                'ep61': dict(air_date='2026-10-03', slot_type='fri', status='cancelled'),
+            }),
+        ]
+        for label, extra in cancelled_cases:
+            with self.subTest(case=label):
+                write(self.registry, dict(episodes={**base, **extra}))
+                report = self.execute(now)
+                self.assertEqual(report['drive-feed']['status'], 'ok', label)
+                self.assertEqual(report['drive-feed']['expected'], '2026-09-30T15:35:00+08:00', label)
+                self.assertEqual(report['research-mainline']['status'], 'ok', label)
+                self.assertEqual(report['research-mainline']['expected'], '2026-09-25', label)
+                self.assertEqual(report['biaotai-preview']['status'], 'ok', label)
+                self.assertEqual(report['biaotai-preview']['expected'], '2026-09-25', label)
+
+    def test_closed_tuesday_with_active_wednesday_skips_scorecard(self):
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, '2027-04-05', '2027-04-06'))
+        write(self.registry, dict(episodes={
+            'ep111': dict(air_date='2027-03-31', slot_type='wed', status='published'),
+            'ep113': dict(air_date='2027-04-07', slot_type='wed', status='in_production'),
+        }))
+        self.populate_complete_show('ep111', '2027-03-31', 'wed', scorecard=True)
+        for now in ('2027-04-06T20:00:00+08:00', '2027-04-07T10:00:00+08:00'):
+            card = self.execute(now)['weekly-scorecard']
+            self.assertEqual(card['status'], 'ok', now)
+            self.assertEqual(card['expected'], '2027-03-30', now)
 
     def test_open_friday_shifted_to_saturday_skips_feed_mainline_preview_and_wed_shift_keeps_scorecard(self):
         # ep44 scenario: open Friday 2026-08-07 shifted to Saturday 2026-08-08.

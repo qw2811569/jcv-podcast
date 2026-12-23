@@ -293,6 +293,7 @@ class Audit:
         self.calendars = {}
         self.calendar_error = None
         self.slots = {}
+        self.same_day = set()
         self.items = []
         self.lanes = {}
         self.episodes = {}
@@ -300,12 +301,17 @@ class Audit:
         for ep, entry in obj(registry.get('episodes')).items():
             d = day(obj(entry).get('air_date'))
             if re.fullmatch(r'ep[1-9]\d{0,8}', ep) and d:
-                self.episodes[d] = (ep, entry.get('status'))
+                live = entry.get('status') != 'cancelled'
+                if live or d not in self.episodes:
+                    self.episodes[d] = (ep, entry.get('status'))
                 weekday = {'wed': 2, 'fri': 4}.get(str(entry.get('slot_type')), d.weekday())
                 if weekday in (2, 4):
                     # Map a shifted air date to the closest nominal slot.
                     nominal = d + DAY * ((weekday - d.weekday() + 3) % 7 - 3)
-                    self.slots[nominal] = d
+                    if live or nominal not in self.slots:
+                        self.slots[nominal] = d
+                    if live and nominal == d:
+                        self.same_day.add(nominal)
 
     def calendar(self, year):
         if year not in self.calendars:
@@ -327,9 +333,9 @@ class Audit:
         air = self.slots.get(nominal)
         if air is None:
             return not closed
-        if self.episodes[air][1] == 'cancelled':
-            return False
-        return air == nominal if same_day else True
+        if same_day:
+            return nominal in self.same_day
+        return self.episodes[air][1] != 'cancelled'
 
     def idle(self, d):
         """A Wed/Fri slot is idle if it has no show airing on that day."""
