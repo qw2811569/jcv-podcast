@@ -520,8 +520,17 @@ class StopAlert(unittest.TestCase):
             self.assertEqual((first['notification']['action'], again['notification']['action']), ('notified', 'deduped'))
             self.assertEqual(first['notification']['key'], again['notification']['key'])
         self.assertEqual(len((config.parent/'log.jsonl').read_text().splitlines()), 2)
-        for status in ('DONE', 'READY', 'ALREADY_DONE', 'RETRYABLE'):
+        for status in ('DONE', 'READY', 'ALREADY_DONE'):
             self.assertIsNone(m.alert_friday_stop(dict(self.stop, status=status), coordination=self.coord, runner=self.fail))
+        # Friday feed 1 RETRYABLE stays silent (18:40 will retry).
+        fri1_retry = dict(self.stop, date='2026-12-18', slot='fri', feed_number=1, status='RETRYABLE')
+        self.assertIsNone(m.alert_friday_stop(fri1_retry, coordination=self.coord, runner=self.fail))
+        # Wednesday pack 1 RETRYABLE fires once with RETRYABLE title, repeat dedupes.
+        wed_retry = dict(self.stop, status='RETRYABLE')
+        first_r = m.alert_friday_stop(wed_retry, coordination=self.coord, notification_root=self.root, runner=runner)
+        again_r = m.alert_friday_stop(wed_retry, coordination=self.coord, notification_root=self.root, runner=runner)
+        self.assertEqual((first_r['notification']['action'], again_r['notification']['action']), ('notified', 'deduped'))
+        self.assertIn('RETRYABLE', (config.parent/'log.jsonl').read_text().splitlines()[-1])
 
     def test_mac_requires_physical_root_with_exact_mode(self):
         good = self.root/'podcast'
@@ -2858,6 +2867,109 @@ class NumbersFirstSupplementFlow(unittest.TestCase):
             self.assertEqual(res['status'], 'READY')
             lines = [json.loads(line) for line in stderr_buf.getvalue().splitlines() if line.startswith('{')]
             self.assertTrue(any(row.get('status') == 'MAINLINE_SUPPLEMENT_CHECK_IGNORED' and row.get('error_type') == 'JSONDecodeError' for row in lines), lines)
+
+    def test_jp82_r2_brief_withheld_done_alerts_only_terminal_slots_and_dedupes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); coord = root / 'coord.md'
+            config = root / 'data/production-notify/telegram-channel.json'
+            config.parent.mkdir(parents=True)
+            config.write_text(json.dumps({'enabled': True, 'env_file': str(root / 'unused')}))
+            sent_titles = []
+            def runner(command, **kw):
+                sent_titles.append(command[3])
+                command[3] = command[3].replace('sendOpsAlert({',
+                    'sendOpsAlert({env:{},transport:async()=>({outcome:"sent"}),')
+                return subprocess.run(command, **kw)
+            prep = {'episode': 'ep70', 'status': 'READY_PARTIAL', 'brief_withheld': 'SOURCE_REFERENCE_BINDING_MISMATCH: ep70/r.json'}
+            # Pack 1 (Wed & Fri) with brief_withheld -> silent (supplement follows).
+            for date, slot, extra in ((self.wed_date, 'wed', {}), (self.fri_date, 'fri', {'feed_number': 1})):
+                self.assertIsNone(m.alert_friday_stop(
+                    {'status': 'DONE', 'date': date, 'slot': slot, 'preparation': prep, **extra},
+                    coordination=coord, notification_root=root, runner=self.fail))
+            # Terminal slots (Wed supp, Fri supp, Fri feed 2, Fri late_first) -> alert once, ALREADY_DONE dedupes.
+            cases = [
+                (self.wed_date, 'wed', {'feed_number': 'supplement'}, '2026-11-04-wed-supplement'),
+                (self.fri_date, 'fri', {'feed_number': 'supplement'}, '2026-11-06-fri-supplement'),
+                (self.fri_date, 'fri', {'feed_number': 2}, '2026-11-06-fri-2'),
+                ('2026-11-13', 'fri', {'feed_number': 1, 'fallback_first': True}, '2026-11-13-fri-2'),
+            ]
+            for date, slot, extra, expected_key in cases:
+                st = {'status': 'DONE', 'date': date, 'slot': slot, 'stage': 'upload', 'preparation': prep, **extra}
+                first = m.alert_friday_stop(st, coordination=coord, notification_root=root, runner=runner)
+                again = m.alert_friday_stop({'status': 'ALREADY_DONE', 'date': date, 'slot': slot, 'previous': st, **extra},
+                                            coordination=coord, notification_root=root, runner=runner)
+                self.assertEqual(first['key'], expected_key)
+                self.assertEqual(first['status'], ('FRIDAY' if slot == 'fri' else 'WEDNESDAY') + '_FEED_BRIEF_WITHHELD')
+                self.assertEqual((first['notification']['action'], again['notification']['action']), ('notified', 'deduped'))
+                self.assertIn(json.dumps('缺研究重點')[1:-1], sent_titles[-1])
+                self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', first['reason'])
+            log_text = (config.parent / 'log.jsonl').read_text()
+            self.assertEqual(len(log_text.splitlines()), 4)
+            # main() calls record_stop_alert on supplement DONE and keeps exit code 0.
+            state = root / 'state'; state.mkdir()
+            ready1, deliv1, p1_final = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri', feed_number=1, core_ready=False)
+            ready_s, deliv_s, _ = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri', supplement=True, previous_manifest=p1_final, core_ready=False)
+            ready_s['brief_withheld'] = 'SOURCE_REFERENCE_BINDING_MISMATCH: ep70/r.json'
+            class Clock(datetime.datetime):
+                @classmethod
+                def now(cls, tz=None): return cls(2026, 11, 6, 8, 25, tzinfo=datetime.timezone.utc).astimezone(tz)
+            def wait_runner(cmd, **kw):
+                chosen = ready_s if '--supplement' in cmd else ready1
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(chosen), '')
+            def fake_upload(r):
+                return deliv_s if r.get('feed_number') == 'supplement' else deliv1
+            with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                    patch.object(m, 'require_development_host'), patch.object(m.subprocess, 'run', side_effect=wait_runner), \
+                    patch.object(m, 'preflight_upload', side_effect=lambda r: r), \
+                    patch.object(m, 'api_upload', side_effect=fake_upload), \
+                    patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    patch.object(m, 'after_feed', return_value=None), \
+                    patch.object(m, 'record_stop_alert') as alert, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                code = m.main(['--state-root', str(state), '--run-root', str(root / 'runs')])
+            self.assertEqual(code, 0)
+            self.assertTrue(any(c.args[0].get('feed_number') == 'supplement' and c.args[0].get('status') == 'DONE' for c in alert.call_args_list))
+
+    def test_jp82_r2_supplement_stop_and_retryable_appends_numbers_missing_when_pack1_not_numbers_ready(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); coord = root / 'coord.md'
+            bodies = []
+            def runner(command, **kw):
+                bodies.append(command[-1])
+                return subprocess.CompletedProcess(command, 0, '{"action":"notified"}', '')
+            for status in ('STOPPED', 'RETRYABLE'):
+                st = {'status': status, 'date': self.fri_date, 'slot': 'fri', 'feed_number': 'supplement',
+                      'first_pack_numbers_ready': False, 'stage': 'prepare',
+                      'reason': '16:30 Taipei cutoff; SOURCE_REFERENCE_BINDING_MISMATCH: ep70/r.json',
+                      'episode': 'ep70', 'preparation': None}
+                m.alert_friday_stop(st, coordination=coord, notification_root=root, runner=runner)
+                self.assertIn('今天的數字也還沒送到', bodies[-1])
+            st_ok = {'status': 'STOPPED', 'date': self.wed_date, 'slot': 'wed', 'feed_number': 'supplement',
+                     'first_pack_numbers_ready': True, 'stage': 'prepare',
+                     'reason': '17:10 Taipei cutoff; SOURCE_REFERENCE_BINDING_MISMATCH: ep69/r.json',
+                     'episode': 'ep69', 'preparation': None}
+            m.alert_friday_stop(st_ok, coordination=coord, notification_root=root, runner=runner)
+            self.assertNotIn('今天的數字也還沒送到', bodies[-1])
+
+    def test_jp82_r2_friday_1840_feed2_and_late_first_retryable_alerts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); coord = root / 'coord.md'
+            titles = []
+            def runner(command, **kw):
+                titles.append(command[3])
+                return subprocess.CompletedProcess(command, 0, '{"action":"notified"}', '')
+            for extra in ({'feed_number': 2}, {'feed_number': 1, 'fallback_first': True}):
+                st = {'status': 'RETRYABLE', 'date': self.fri_date, 'slot': 'fri', 'stage': 'upload',
+                      'reason': 'DRIVE_API_NOT_WRITTEN', 'preparation': {'episode': 'ep70'},
+                      'upload': {'status': 'RETRYABLE', 'reason': 'DRIVE_API_NOT_WRITTEN'}, **extra}
+                res = m.alert_friday_stop(st, coordination=coord, notification_root=root, runner=runner)
+                self.assertIsNotNone(res)
+                self.assertEqual(res['key'], f'{self.fri_date}-fri-2')
+                self.assertIn('RETRYABLE', titles[-1])
+            fri1 = {'status': 'RETRYABLE', 'date': self.fri_date, 'slot': 'fri', 'feed_number': 1,
+                    'stage': 'upload', 'reason': 'DRIVE_API_NOT_WRITTEN', 'preparation': {'episode': 'ep70'},
+                    'upload': {'status': 'RETRYABLE', 'reason': 'DRIVE_API_NOT_WRITTEN'}}
+            self.assertIsNone(m.alert_friday_stop(fri1, coordination=coord, notification_root=root, runner=self.fail))
 
 
 if __name__ == '__main__': unittest.main()

@@ -1780,6 +1780,21 @@ def first_pack_needs_supplement(result):
     return core_ready is not True
 
 
+def pack_numbers_ready(record):
+    prep = record.get('preparation') or {}
+    if prep.get('numbers_ready') is True:
+        return True
+    if prep.get('numbers_ready') is False:
+        return False
+    final_path = (record.get('upload') or {}).get('final_manifest_path')
+    if final_path and Path(final_path).is_file():
+        try:
+            return json.loads(Path(final_path).read_bytes()).get('numbers_ready') is True
+        except (OSError, ValueError):
+            return False
+    return False
+
+
 FRIDAY_SUPPLEMENT_SECONDS_PER_FILE = 7
 
 
@@ -1807,7 +1822,8 @@ def execute_supplement(now, state_root, prepare, upload, first_result, *, source
     episode = record['upload']['episode']
     previous_manifest = record['upload']['final_manifest_path']
     key = f'{date}-{kind}-supplement'
-    identity = {'date': date, 'slot': kind, 'feed_number': 'supplement'}
+    identity = {'date': date, 'slot': kind, 'feed_number': 'supplement',
+                'first_pack_numbers_ready': pack_numbers_ready(record)}
     if source_route is not None:
         identity['source_route'] = source_route
     state_file = Path(state_root) / (key + '.json')
@@ -2811,12 +2827,16 @@ def stop_reason_code(stopped):
 
 def alert_friday_stop(result, *, coordination=None, notification_root=None, runner=None):
     """Keep the launchd entry name. Both scheduled days share sendOpsAlert's lock and key."""
-    slot = result.get('slot')
     stopped = result.get('previous', result)
+    slot = result.get('slot') or stopped.get('slot')
     is_supplement = result.get('feed_number') == 'supplement' or stopped.get('feed_number') == 'supplement'
+    is_late_first = stopped.get('fallback_first') is True or result.get('fallback_first') is True
+    is_friday_second = slot == 'fri' and (stopped.get('feed_number') == 2 or result.get('feed_number') == 2 or is_late_first)
     status = result.get('status')
-    alertable_retryable = status == 'RETRYABLE' and (is_supplement or slot == 'wed')
-    if slot not in {'wed', 'fri'} or (status not in {'STOPPED', 'ALREADY_STOPPED'} and not alertable_retryable):
+    alertable_retryable = status == 'RETRYABLE' and (is_supplement or slot == 'wed' or is_friday_second)
+    brief_withheld = (stopped.get('preparation') or {}).get('brief_withheld')
+    is_brief_withheld = bool(brief_withheld) and status in {'DONE', 'ALREADY_DONE'} and (is_supplement or is_friday_second)
+    if slot not in {'wed', 'fri'} or (status not in {'STOPPED', 'ALREADY_STOPPED'} and not alertable_retryable and not is_brief_withheld):
         return None
     mac = platform.system() == 'Darwin'
     if mac:
@@ -2826,8 +2846,7 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     else:
         coordination = coordination or Path.home() / 'app/test/.tmp/session-coordination.md'
         notification_root = notification_root or Path.home() / 'app/jcv-podcast/podcast'
-    stopped = result.get('previous', result)
-    reason = stop_reason_code(stopped)
+    reason = stop_reason_code({'reason': brief_withheld, 'stage': 'prepare'}) if is_brief_withheld else stop_reason_code(stopped)
     episode = (stopped.get('preparation') or {}).get('episode') or stopped.get('episode')
     if not re.fullmatch(r'ep[1-9][0-9]{0,8}', str(episode)):
         episode = 'unknown'
@@ -2835,42 +2854,48 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', str(date)):
         date = 'unknown'
     key = f'{date}-{slot}'
-    is_supplement = result.get('feed_number') == 'supplement' or stopped.get('feed_number') == 'supplement'
     number = None
     if is_supplement:
         key += '-supplement'
     elif slot == 'fri':
         # The late fallback still belongs to the second window, even if it prepared feed 1.
-        number = 2 if stopped.get('fallback_first') else result.get('feed_number')
+        number = 2 if is_late_first else result.get('feed_number')
         key += '-' + (str(number) if number in (1, 2, 'mainline') else '?')
-    detail = google_reason(stopped.get('google_reason') or (stopped.get('upload') or {}).get('google_reason'))
-    body = f'{episode} {key} reason={reason}' + (f' google={detail}' if detail else '')
-    unsent = [name for name in stopped.get('unsent_files', []) if safe_alert_name(name)]
-    if unsent:
-        scheduled = '補送' if is_supplement else ({'mainline': '17:20', 2: '18:40'}.get(number, '15:35') if slot == 'fri' else '15:35')
-        scope = '整批未送，已知檔名' if stopped.get('stage') == 'prepare' else '沒送到'
-        body += f' {scheduled} {scope}：'
-        # The Telegram transport clips at 3900 UTF-16 units. Keep whole names
-        # and point to the immutable slot record for a large batch.
-        for index, name in enumerate(unsent):
-            if len((body + name).encode('utf-16-le')) > 7500:
-                body += f'…另有 {len(unsent) - index} 個檔，完整清單見 {key}.json 的 unsent_files'
-                break
-            body += ('、' if index else '') + name
-        hidden = stopped.get('hidden_file_count')
-        if type(hidden) is int and hidden > 0:
-            body += f'（另有 {hidden} 個檔名不顯示）'
-    busy = slot == 'fri' and result.get('feed_number') == 'mainline' and reason == 'DRIVE_WRITER_BUSY'
-    if busy:
-        body = f'{date} {episode} 本週研究主線名單沒送到寫稿端，原因是鎖忙。請 t11 處理。'
+    if is_brief_withheld:
+        body = f'{episode} {key} reason={reason} 研究重點沒送，其他新檔已送'
+        busy = False
+    else:
+        detail = google_reason(stopped.get('google_reason') or (stopped.get('upload') or {}).get('google_reason'))
+        body = f'{episode} {key} reason={reason}' + (f' google={detail}' if detail else '')
+        unsent = [name for name in stopped.get('unsent_files', []) if safe_alert_name(name)]
+        if unsent:
+            scheduled = '補送' if is_supplement else ({'mainline': '17:20', 2: '18:40'}.get(number, '15:35') if slot == 'fri' else '15:35')
+            scope = '整批未送，已知檔名' if stopped.get('stage') == 'prepare' else '沒送到'
+            body += f' {scheduled} {scope}：'
+            # The Telegram transport clips at 3900 UTF-16 units. Keep whole names
+            # and point to the immutable slot record for a large batch.
+            for index, name in enumerate(unsent):
+                if len((body + name).encode('utf-16-le')) > 7500:
+                    body += f'…另有 {len(unsent) - index} 個檔，完整清單見 {key}.json 的 unsent_files'
+                    break
+                body += ('、' if index else '') + name
+            hidden = stopped.get('hidden_file_count')
+            if type(hidden) is int and hidden > 0:
+                body += f'（另有 {hidden} 個檔名不顯示）'
+        if is_supplement and (stopped.get('first_pack_numbers_ready') is False or result.get('first_pack_numbers_ready') is False):
+            body += ' 今天的數字也還沒送到'
+        busy = slot == 'fri' and result.get('feed_number') == 'mainline' and reason == 'DRIVE_WRITER_BUSY'
+        if busy:
+            body = f'{date} {episode} 本週研究主線名單沒送到寫稿端，原因是鎖忙。請 t11 處理。'
     day = 'FRIDAY' if slot == 'fri' else 'WEDNESDAY'
-    receipt = {'status': day + '_FEED_STOPPED', 'key': key, 'reason': reason}
+    receipt = {'status': day + ('_FEED_BRIEF_WITHHELD' if is_brief_withheld else '_FEED_STOPPED'), 'key': key, 'reason': reason}
     if busy:
         receipt['episode'] = episode
     try:
         with coordination.open('a') as output:
             stage = stopped.get('stage', 'unknown')
-            output.write(f'podcast:drive-feed STOPPED {episode} {key} stage={stage} reason={reason}\n')
+            tag = 'BRIEF_WITHHELD' if is_brief_withheld else 'STOPPED'
+            output.write(f'podcast:drive-feed {tag} {episode} {key} stage={stage} reason={reason}\n')
             output.flush(); os.fsync(output.fileno())
         receipt['coordination'] = 'APPENDED'
     except OSError as error:
@@ -2879,14 +2904,15 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         receipt['notification'] = {'action': 'root_unavailable'}
     else:
         module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
-        label = 'RETRYABLE' if alertable_retryable else 'STOPPED'
+        label = '缺研究重點' if is_brief_withheld else ('RETRYABLE' if alertable_retryable else 'STOPPED')
         if is_supplement:
             title = f'週五放料補送 {label}' if slot == 'fri' else f'週三放料補送 {label}'
         else:
             title = f'週五放料 {label}' if slot == 'fri' else f'週三放料 {label}'
+        once_flag = is_supplement or alertable_retryable or is_brief_withheld or busy or (not is_brief_withheld and bool(unsent))
         script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
                   'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
-                  'title:' + json.dumps(title) + ',body:process.argv[2],once:' + json.dumps(is_supplement or alertable_retryable or busy or bool(unsent)) + '})))')
+                  'title:' + json.dumps(title) + ',body:process.argv[2],once:' + json.dumps(once_flag) + '})))')
         try:
             sent = (runner or subprocess.run)([NODE, '--input-type=module', '-e', script, str(notification_root), body],
                                              capture_output=True, text=True, timeout=30, check=True)
@@ -3111,6 +3137,7 @@ def main(argv=None):
             supp_result = {
                 'status': 'STOPPED', 'date': record['date'], 'slot': record['slot'],
                 'feed_number': 'supplement', 'stage': 'supplement',
+                'first_pack_numbers_ready': pack_numbers_ready(record),
                 'reason': feed_status.redact(f'{type(error).__name__}: {error}'),
                 'episode': (record.get('upload') or {}).get('episode'),
             }
@@ -3123,6 +3150,12 @@ def main(argv=None):
                     notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': supp_key, 'error_type': type(error).__name__}
                 if notice is not None:
                     print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
+            try:
+                record_stop_alert(supp_result, args.run_root)
+            except Exception as error:
+                supp_result['alert_error'] = type(error).__name__
+        elif supp_result.get('status') in {'DONE', 'ALREADY_DONE'} \
+                and ((supp_result.get('previous', supp_result).get('preparation') or {}).get('brief_withheld')):
             try:
                 record_stop_alert(supp_result, args.run_root)
             except Exception as error:

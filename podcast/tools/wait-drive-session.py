@@ -211,6 +211,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     pinned_episode = None
     last_snapshot = None
     local_reason = None
+    brief_reason = None
 
     def save_stop(stopped):
         stopped.update(air_date=args.air_date, slot=args.slot,
@@ -231,8 +232,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         finally: os.close(directory)
 
     def attempt(number, final):
-        nonlocal pinned_episode, last_snapshot, local_reason
-        allow_without_brief = not args.supplement and not args.late_first and args.feed_number == 1
+        nonlocal pinned_episode, last_snapshot, local_reason, brief_reason
         snapshot = run / f'{number:02d}-snapshot.json'
         reuse_snapshot = now() >= deadline
         if reuse_snapshot:
@@ -241,7 +241,22 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         output = run / f'{number:02d}-packet'
         route_args = ['--mac-local'] if args.mac_local else ['--bridge-exec', str(args.bridge_exec.resolve())]
 
-        def finalize_ready(cur_snapshot, cur_current, cur_output):
+        def build_prepare_command(cur_snapshot, cur_output, data_date, *, deadline_reached=False):
+            cmd = ['node', str(tools / 'prepare-drive-session.mjs'), '--snapshot', str(cur_snapshot), '--out', str(cur_output),
+                   '--data-as-of', data_date, '--method-root', str(args.method_root.resolve()), '--feed-number', str(args.feed_number)]
+            if args.mac_local:
+                cmd.append('--mac-local')
+            if args.supplement:
+                cmd.append('--supplement')
+            if args.late_first:
+                cmd.append('--late-first')
+            if args.previous_manifest:
+                cmd += ['--previous-manifest', str(args.previous_manifest.resolve())]
+            if deadline_reached:
+                cmd.append('--deadline-reached')
+            return cmd
+
+        def finalize_ready(cur_snapshot, cur_current, cur_output, *, brief_withheld=None):
             manifest = cur_output / 'upload-manifest.json'
             value = json.loads(manifest.read_text())
             if (value.get('episode') != pinned_episode or value.get('dryrun') or not value.get('ready')
@@ -254,15 +269,16 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                        'captured_at': cur_current['at_utc'], 'formal_snapshot': str(cur_snapshot),
                        'formal_snapshot_sha256': hashlib.sha256(cur_snapshot.read_bytes()).hexdigest(),
                        'manifest_sha256': hashlib.sha256(manifest.read_bytes()).hexdigest()}
+            if brief_withheld:
+                pointer['brief_withheld'] = brief_withheld
             temporary = run / '.ready.json.tmp'
             temporary.write_text(json.dumps(pointer, indent=2) + '\n')
             os.replace(temporary, run / 'ready.json')
             print(json.dumps(pointer), flush=True)
             return pointer
 
-        def run_without_brief(fallback_reason):
-            nonlocal pinned_episode, last_snapshot, local_reason
-            saved_reason = local_reason
+        def run_without_brief(fallback_reason, *, force_deadline_reached=False):
+            nonlocal pinned_episode, last_snapshot, local_reason, brief_reason
             fb_snapshot = run / f'{number:02d}-nobrief-snapshot.json'
             fb_output = run / f'{number:02d}-nobrief-packet'
             collect_cmd = [
@@ -273,7 +289,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             ]
             timeout = min(915, deadline - now())
             if timeout <= 0:
-                local_reason = saved_reason
+                local_reason = fallback_reason
+                brief_reason = fallback_reason
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
             collect_cmd += ['--timeout-ms', str(min(900000, max(1, int(timeout * 1000))))]
             c_intent = history.record('collect', 'STARTED', missing=last.get('gaps', []))
@@ -283,6 +300,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 raw_error = str(error).encode() + b'\n' + (error.stdout or b'') + (error.stderr or b'')
                 history.record('collect', 'ERROR', error=collector_error(fb_snapshot, raw_error),
                                missing=last.get('gaps', []), attempt_id=c_intent['attempt_id'])
+                local_reason = fallback_reason
+                brief_reason = fallback_reason
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
             except BaseException as error:
                 history.record('collect', 'ERROR', error=str(error), attempt_id=c_intent['attempt_id'])
@@ -297,25 +316,51 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 missing=c_details.get('gaps', []) + c_details.get('card_gaps', []),
                 attempt_id=c_intent['attempt_id'])
             if c_result.returncode != 0:
-                local_reason = saved_reason
+                if args.mac_local:
+                    fb_detail = _mac_read_failure_detail(fb_snapshot, args.air_date, args.slot, pinned_episode or args.episode)
+                    fb_reason, fb_episode, fb_retry, _ = fb_detail or ('LOCAL_SOURCE_RESULT_UNPROVED', None, False, False)
+                    if fb_episode is not None:
+                        pinned_episode = history.episode = fb_episode
+                    local_reason = fb_reason
+                    brief_reason = fallback_reason
+                    if fb_reason == 'PINNED_EPISODE_CHANGED':
+                        raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
+                    if fb_retry:
+                        last_snapshot = None
+                        last.update(status='WAITING_SOURCE_STABLE', source_gap=fb_reason, brief_reason=fallback_reason)
+                        print(json.dumps({'attempt': number, **last}), flush=True)
+                        return None
+                    raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
+                error_file = fb_snapshot.with_name(fb_snapshot.stem + '-error.json')
+                if error_file.is_file() and not fb_snapshot.exists():
+                    try:
+                        receipt = json.loads(error_file.read_text())
+                    except (OSError, ValueError):
+                        receipt = {}
+                    drift = receipt.get('transient_source_drift')
+                    if (receipt.get('closedObserved') is True and receipt.get('exitCode') == 1
+                            and isinstance(drift, str) and re.fullmatch(r'SOURCE_CHANGED_DURING_READ: [^\r\n]+', drift)):
+                        local_reason = drift
+                        brief_reason = fallback_reason
+                        last_snapshot = None
+                        last.update(status='WAITING_SOURCE_STABLE', source_gap=drift, brief_reason=fallback_reason)
+                        print(json.dumps({'attempt': number, **last}), flush=True)
+                        return None
+                local_reason = extract_collect_reason(fb_snapshot, c_result.stdout + c_result.stderr)
+                brief_reason = fallback_reason
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
             fb_current = json.loads(fb_snapshot.read_text())
             if pinned_episode is None:
                 pinned_episode = fb_current['episode']
             elif fb_current['episode'] != pinned_episode:
+                local_reason = 'PINNED_EPISODE_CHANGED'
+                brief_reason = fallback_reason
                 raise SystemExit('PINNED_EPISODE_CHANGED')
             history.episode = pinned_episode
             last_snapshot = fb_snapshot
             local_reason = None
-            prep_cmd = [
-                'node', str(tools / 'prepare-drive-session.mjs'), '--snapshot', str(fb_snapshot),
-                '--out', str(fb_output), '--data-as-of', args.air_date,
-                '--method-root', str(args.method_root.resolve()), '--feed-number', str(args.feed_number),
-            ]
-            if args.mac_local:
-                prep_cmd.append('--mac-local')
-            if final or now() >= deadline:
-                prep_cmd.append('--deadline-reached')
+            prep_cmd = build_prepare_command(fb_snapshot, fb_output, args.air_date,
+                                             deadline_reached=(force_deadline_reached or final or now() >= deadline))
             p_intent = history.record('prepare', 'STARTED', missing=last.get('gaps', []))
             try:
                 p_result = runner(prep_cmd, capture_output=True, timeout=30)
@@ -323,6 +368,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 raw_error = str(error).encode() + b'\n' + (error.stdout or b'') + (error.stderr or b'')
                 history.record('prepare', 'ERROR', error=raw_error.decode(errors='replace'),
                                missing=last.get('gaps', []), attempt_id=p_intent['attempt_id'])
+                local_reason = fallback_reason
+                brief_reason = fallback_reason
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
             except BaseException as error:
                 history.record('prepare', 'ERROR', error=str(error), attempt_id=p_intent['attempt_id'])
@@ -335,29 +382,47 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 error=(p_result.stdout + p_result.stderr).decode(errors='replace') if p_result.returncode else '',
                 missing=p_details.get('gaps', []), attempt_id=p_intent['attempt_id'])
             if p_result.returncode == 3:
-                last.update(json.loads((fb_output / 'readiness.json').read_text()))
+                p_readiness = json.loads((fb_output / 'readiness.json').read_text())
+                if args.supplement:
+                    # Never turn a broken brief into NO_NEW_FILES; keep STOPPED with the brief reason.
+                    local_reason = fallback_reason
+                    brief_reason = fallback_reason
+                    last_snapshot = None
+                    last.update(status='WAITING_SOURCE_STABLE', source_gap=fallback_reason, brief_reason=fallback_reason)
+                    print(json.dumps({'attempt': number, **last}), flush=True)
+                    return None
+                last.update(p_readiness)
                 last['readiness'] = str(fb_output / 'readiness.json')
+                brief_reason = fallback_reason
                 print(json.dumps({'attempt': number, **last}), flush=True)
                 return None
             if p_result.returncode != 0:
-                local_reason = saved_reason
+                local_reason = extract_prepare_reason(p_result.stdout + p_result.stderr)
+                brief_reason = fallback_reason
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
-            return finalize_ready(fb_snapshot, fb_current, fb_output)
+            brief_reason = None
+            return finalize_ready(fb_snapshot, fb_current, fb_output, brief_withheld=fallback_reason)
+
+        def handle_brief_failure(reason, *, brief_is_present):
+            nonlocal local_reason, last_snapshot
+            if args.supplement:
+                if brief_is_present and (deadline - now()) <= 300:
+                    return run_without_brief(reason, force_deadline_reached=True)
+                local_reason = reason
+                last_snapshot = None
+                last.update(status='WAITING_SOURCE_STABLE', source_gap=local_reason)
+                print(json.dumps({'attempt': number, **last}), flush=True)
+                return None
+            if brief_is_present and not reuse_snapshot:
+                local_reason = reason
+                return run_without_brief(reason)
+            raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
 
         commands = [
             ['node', str(tools / 'read-drive-formal-inputs.mjs'), *route_args,
              '--out', str(snapshot), '--episode', pinned_episode or args.episode, '--air-date', args.air_date, '--slot', args.slot],
-            ['node', str(tools / 'prepare-drive-session.mjs'), '--snapshot', str(snapshot), '--out', str(output),
-             '--data-as-of', args.air_date, '--method-root', str(args.method_root.resolve()), '--feed-number', str(args.feed_number)],
+            build_prepare_command(snapshot, output, args.air_date),
         ]
-        if args.mac_local:
-            commands[1].append('--mac-local')
-        if args.supplement:
-            commands[1].append('--supplement')
-        if args.late_first:
-            commands[1].append('--late-first')
-        if args.previous_manifest:
-            commands[1] += ['--previous-manifest', str(args.previous_manifest.resolve())]
         brief_row = None
         current = None
         for index, command in enumerate(commands):
@@ -380,16 +445,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                         data_date = brief.get('data_as_of') or data_date
                     except (ValueError, KeyError, TypeError) as error:
                         brief_err = 'LOCAL_SOURCE_INVALID' if str(error) == 'LOCAL_SOURCE_INVALID' else 'LOCAL_SOURCE_JSON_INVALID'
-                        if args.supplement:
-                            local_reason = brief_err
-                            last_snapshot = None
-                            last.update(status='WAITING_SOURCE_STABLE', source_gap=local_reason)
-                            print(json.dumps({'attempt': number, **last}), flush=True)
-                            return None
-                        if allow_without_brief and not reuse_snapshot:
-                            local_reason = brief_err
-                            return run_without_brief(brief_err)
-                        raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
+                        return handle_brief_failure(brief_err, brief_is_present=True)
                 command[command.index('--data-as-of') + 1] = data_date
             # At cutoff only reuse the last completed snapshot for local partial preparation; no new remote read.
             if index == 1 and (final or now() >= deadline):
@@ -454,14 +510,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                             last.update(status='WAITING_SOURCE_STABLE', source_gap=local_reason)
                             print(json.dumps({'attempt': number, **last}), flush=True)
                             return None
-                        if args.supplement:
-                            last_snapshot = None
-                            last.update(status='WAITING_SOURCE_STABLE', source_gap=local_reason)
-                            print(json.dumps({'attempt': number, **last}), flush=True)
-                            return None
-                        if allow_without_brief and brief_present:
-                            return run_without_brief(local_reason)
-                        raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
+                        return handle_brief_failure(local_reason, brief_is_present=brief_present)
                     gap = f'REGISTRY_TARGET_MISSING: {args.air_date} {args.slot}; waiting for upstream episode initialization'
                     # The existing Node reader wraps a remote ValueError as exit 1.
                     # Recover only that named error from its isolated, closed plan-failure witness;
@@ -495,19 +544,14 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                         last.update(status='WAITING_UPSTREAM', upstream_gap=gap, collector_exit=3)
                         print(json.dumps({'attempt': number, **last}), flush=True)
                         return None
+                    fb_reason = bridge_brief_failure(snapshot)
+                    if fb_reason:
+                        return handle_brief_failure(fb_reason, brief_is_present=True)
                     if args.supplement:
                         reason = extract_collect_reason(snapshot, result.stdout + result.stderr)
                         if 'PINNED_EPISODE_CHANGED' in reason:
                             raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
-                        local_reason = reason
-                        last_snapshot = None
-                        last.update(status='WAITING_SOURCE_STABLE', source_gap=local_reason)
-                        print(json.dumps({'attempt': number, **last}), flush=True)
-                        return None
-                    if allow_without_brief:
-                        fb_reason = bridge_brief_failure(snapshot)
-                        if fb_reason:
-                            return run_without_brief(fb_reason)
+                        return handle_brief_failure(reason, brief_is_present=False)
                 if index == 1 and result.returncode == 3:
                     last.update(json.loads((output / 'readiness.json').read_text()))
                     last['readiness'] = str(output / 'readiness.json')
@@ -515,20 +559,14 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     return None
                 if index == 1:
                     prep_reason = extract_prepare_reason(result.stdout + result.stderr)
-                    if args.supplement:
-                        local_reason = prep_reason
-                        last_snapshot = None
-                        last.update(status='WAITING_SOURCE_STABLE', source_gap=local_reason)
-                        print(json.dumps({'attempt': number, **last}), flush=True)
-                        return None
-                    if allow_without_brief and brief_row is not None and not reuse_snapshot:
-                        local_reason = prep_reason
-                        return run_without_brief(prep_reason)
+                    return handle_brief_failure(prep_reason, brief_is_present=(brief_row is not None))
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
             if index == 0:
                 last_snapshot = snapshot
                 local_reason = None
-        return finalize_ready(snapshot, current, output)
+                brief_reason = None
+                last.pop('brief_reason', None)
+        return finalize_ready(snapshot, current, output, brief_withheld=brief_reason if reuse_snapshot else None)
 
     try:
         result = wait_until_ready(attempt, start=start, deadline=deadline, now=now, sleep=sleep)
@@ -538,6 +576,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             reason = local_reason or ('PACKET_OR_COLLECTION_COMMAND_TIMEOUT'
                     if str(error) == 'READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY' else 'PACKET_OR_COLLECTION_REJECTED')
             stopped.update(reason=reason, failure_reason=reason, late_first_allowed=False)
+        if brief_reason:
+            stopped['brief_reason'] = brief_reason
         save_stop(stopped)
         print(json.dumps(stopped), flush=True)
         raise
@@ -556,6 +596,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                            late_first_allowed=bool(local_reason or last_snapshot))
         elif args.supplement and local_reason:
             stopped.update(reason=cutoff_time[:5] + ' Taipei cutoff; ' + local_reason, failure_reason=local_reason)
+        if brief_reason:
+            stopped['brief_reason'] = brief_reason
         save_stop(stopped)
         print(json.dumps(stopped), flush=True)
         return 3

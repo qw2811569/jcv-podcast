@@ -833,5 +833,284 @@ class FridayNumbersFirstSupplementTest(unittest.TestCase):
             sent2 = [r['source'] for r in feed2_manifest['data']['files'] if not r['publish_last'] and r['source'] != 'generated routing note']
             self.assertEqual(sent2, ['ep72/feed2-only.json'])
 
+    def test_jp82_r2_supplement_deferred_to_1840_delivers_brief_and_new_files_with_single_alert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            date = '2026-11-13'
+            snap1 = self._fri_snapshot(date=date, numbers=False, research=False,
+                                       extra={'ep72/holdings-source.md': 'fixture'})
+            _, r1 = self._run_builder(root, 'pack1', snap1, data_as_of=date, deadline_reached=True)
+            p1_path = Path(r1['manifest'])
+            p1_final = p1_path.parent / 'final-upload-manifest.json'
+            p1_final.write_bytes(p1_path.read_bytes())
+            p1_done = self._done_record(date, p1_final, feed_number=1, core_ready=False)
+            (state / f'{date}-fri-1.json').write_text(json.dumps(p1_done))
+            snap_s = self._fri_snapshot(date=date, numbers=True, research=True,
+                                        extra={'ep72/holdings-source.md': 'fixture',
+                                               'ep72/late-new.json': {'code': '9991'}})
+            _, rs = self._run_builder(root, 'supp', snap_s, data_as_of=date, previous_manifest=p1_final, supplement=True)
+            rs_ready = {**rs, 'run': str(Path(rs['manifest']).parent),
+                        'manifest_sha256': mirror.digest(Path(rs['manifest']).read_bytes()), 'feed_number': 'supplement'}
+            class ClockLate(dt.datetime):
+                @classmethod
+                def now(cls, tz=None): return cls(2026, 11, 13, 9, 7, 50, tzinfo=dt.timezone.utc).astimezone(tz)
+            alerts = []
+            def collect_alert(res, run_root):
+                alerts.append(res)
+            with patch.object(cycle.datetime, 'datetime', ClockLate), \
+                    patch.object(cycle, 'preflight_upload', side_effect=lambda r: r), \
+                    patch.object(cycle, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                supp_res = cycle.execute_supplement(
+                    ClockLate.now(cycle.TAIPEI), state,
+                    lambda *a, **kw: rs_ready, lambda r: self.fail('must defer to 18:40'), p1_done)
+            self.assertEqual((supp_res['status'], supp_res['reason']), ('STOPPED', 'SUPPLEMENT_DEFERRED_TO_SECOND_FEED'))
+            collect_alert(supp_res, root)
+            # 18:40 feed 2 uses real prepare-drive-session.mjs and ships brief + late-new.json.
+            def fake_upload(ready):
+                mf = Path(ready['manifest'])
+                fm = mf.parent / 'final-upload-manifest.json'
+                if not fm.exists():
+                    fm.write_bytes(mf.read_bytes())
+                data = json.loads(fm.read_bytes())
+                return {'status': 'DONE', 'episode': 'ep72', 'source_manifest_sha256': ready['manifest_sha256'],
+                        'final_manifest_path': str(fm), 'final_manifest_sha256': mirror.digest(fm.read_bytes()),
+                        'packet_id': cycle.PACKET_ID, 'packet_raw_sha256': data['files'][-1]['sha256']}
+            feed2_manifest = {}
+            def prepare2(d, s, feed_number=1, previous_manifest=None, expected_episode=None, **kw):
+                prior = cycle.build_prior_deliveries(state, d, expected_episode, previous_manifest, root / 'prior.json', mac_local=False)
+                rc2, r2 = self._run_builder(root, 'feed2', snap_s, data_as_of=d, feed_number=feed_number, previous_manifest=prior)
+                self.assertEqual(rc2, 0)
+                feed2_manifest['data'] = json.loads(Path(r2['manifest']).read_text())
+                return {**r2, 'manifest_sha256': mirror.digest(Path(r2['manifest']).read_bytes())}
+            with patch.object(cycle, 'preflight_upload', side_effect=lambda r: r), \
+                    patch.object(cycle, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                res2 = cycle.execute_slot(clock(date, 18, 40), state, prepare2, fake_upload)
+            self.assertEqual(res2['status'], 'DONE')
+            self.assertIsNone(cycle.alert_friday_stop(res2, coordination=root / 'coord.md', notification_root=root, runner=self.fail))
+            sent2 = {r['source'] for r in feed2_manifest['data']['files'] if not r['publish_last'] and r['source'] != 'generated routing note'}
+            self.assertIn('ep72/cowork/brief.research.json', sent2)
+            self.assertIn('ep72/late-new.json', sent2)
+            self.assertEqual(len(alerts), 1)
+
+    def test_jp82_r2_e2e_friday_and_wednesday_broken_brief_numbers_still_ship(self):
+        import shutil
+        tools = Path(__file__).resolve().parent
+        wait_spec = importlib.util.spec_from_file_location('wait_r2_e2e', tools / 'wait-drive-session.py')
+        wait = importlib.util.module_from_spec(wait_spec); wait_spec.loader.exec_module(wait)
+
+        def write_methods(root):
+            methods = root / 'methods'
+            methods.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(tools.parent / 'method', methods / 'method')
+            for name in ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']:
+                (methods / name).write_text('method fixture\n')
+            return methods
+
+        def put(formal, rel, val):
+            target = formal / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            raw = val if isinstance(val, bytes) else (val if isinstance(val, str) else json.dumps(val)).encode()
+            target.write_bytes(raw)
+            return {'path': rel, 'bytes': len(raw), 'sha256': mirror.digest(raw)}
+
+        def make_real_runner(formal):
+            reader_url = (tools / 'read-drive-formal-inputs.mjs').as_uri()
+            prep_url = (tools / 'prepare-drive-session.mjs').as_uri()
+            def run_cmd(command, **kw):
+                if command[1].endswith('read-drive-formal-inputs.mjs'):
+                    out = command[command.index('--out') + 1]
+                    req = {
+                        'episode': command[command.index('--episode') + 1],
+                        'air_date': command[command.index('--air-date') + 1],
+                        'slot': command[command.index('--slot') + 1],
+                        'require_active': True,
+                    }
+                    if '--without-brief' in command:
+                        req['without_brief'] = command[command.index('--without-brief') + 1]
+                    patch_code = (
+                        f"source_context = lambda mac_local: ({{'kind': 'mac-local/v1', "
+                        f"'host_uuid_sha256': {'a' * 64!r}, 'volume_uuid_sha256': {'b' * 64!r}, "
+                        f"'root': {str(formal)!r}}}, Path({str(formal)!r}))\n"
+                        "open_original = lambda root, path, mac_local: path.open('rb')\n"
+                    )
+                    script = f"""
+import {{ spawnSync }} from 'node:child_process';
+import {{ collectFormal }} from {json.dumps(reader_url)};
+const patch = {json.dumps(patch_code)};
+const run = (bin, args, opts) => {{
+  const idx = opts.input.indexOf('\\nprint(json.dumps(mac_stage(');
+  return spawnSync(bin, args, {{ ...opts, input: opts.input.slice(0, idx) + '\\n' + patch + opts.input.slice(idx) }});
+}};
+try {{
+  console.log(JSON.stringify(collectFormal({{ macLocal: true, target: {json.dumps(out)}, formalRoot: {json.dumps(str(formal))}, request: {json.dumps(req)}, run }})));
+}} catch (err) {{
+  console.error(err.message); process.exitCode = 1;
+}}
+"""
+                    return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, timeout=kw.get('timeout', 30))
+                if command[1].endswith('prepare-drive-session.mjs'):
+                    opt = lambda f: command[command.index(f) + 1] if f in command else None
+                    prev = opt('--previous-manifest')
+                    script = f"""
+import fs from 'node:fs';
+import {{ buildSession }} from {json.dumps(prep_url)};
+const res = buildSession({{
+  snapshot: JSON.parse(fs.readFileSync({json.dumps(opt('--snapshot'))})),
+  out: {json.dumps(opt('--out'))},
+  dataAsOf: {json.dumps(opt('--data-as-of'))},
+  macLocal: {'true' if '--mac-local' in command else 'false'},
+  methodRoot: {json.dumps(opt('--method-root'))},
+  deadlineReached: {'true' if '--deadline-reached' in command else 'false'},
+  feedNumber: {int(opt('--feed-number') or 1)},
+  previousManifest: {json.dumps(prev)} ? JSON.parse(fs.readFileSync({json.dumps(prev)})) : undefined,
+  supplement: {'true' if '--supplement' in command else 'false'},
+  lateFirst: {'true' if '--late-first' in command else 'false'},
+  formalRoot: {json.dumps(str(formal))},
+}});
+console.log(JSON.stringify(res));
+if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(res.status)) process.exitCode = 3;
+"""
+                    return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, timeout=kw.get('timeout', 30))
+                return subprocess.run(command, **kw)
+            return run_cmd
+
+        def fake_upload(ready):
+            mf = Path(ready['manifest'])
+            fm = mf.parent / 'final-upload-manifest.json'
+            fm.write_bytes(mf.read_bytes())
+            data = json.loads(fm.read_bytes())
+            return {'status': 'DONE', 'episode': ready['episode'], 'source_manifest_sha256': ready['manifest_sha256'],
+                    'final_manifest_path': str(fm), 'final_manifest_sha256': mirror.digest(fm.read_bytes()),
+                    'packet_id': cycle.PACKET_ID, 'packet_raw_sha256': data['files'][-1]['sha256']}
+
+        def run_wait(formal, methods, run_dir, date, slot, hour, minute, *, feed_number=1, supplement=False, previous=None, on_read=None):
+            clock = [0]
+            base = make_real_runner(formal)
+            def runner(cmd, **kw):
+                if on_read and cmd[1].endswith('read-drive-formal-inputs.mjs') and '--without-brief' not in cmd:
+                    on_read(clock[0])
+                return base(cmd, **kw)
+            args = ['--mac-local', '--root', str(run_dir), '--method-root', str(methods),
+                    '--episode', 'auto' if not previous else ('ep72' if slot == 'fri' else 'ep71'),
+                    '--air-date', date, '--slot', slot, '--feed-number', str(feed_number)]
+            if supplement:
+                args.append('--supplement')
+            if previous:
+                args += ['--previous-manifest', str(previous)]
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = wait.main(args, wall_now=dt.datetime.fromisoformat(f'{date}T{hour:02d}:{minute:02d}:00').replace(tzinfo=wait.TAIPEI),
+                               now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+            lines = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith('{')]
+            return rc, lines[-1]
+
+        # ---- Friday E2E: numbers arrive 16:02, brief always mismatched ----
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve(); formal = root / 'formal'; state = root / 'state'; state.mkdir()
+            methods = write_methods(root)
+            date = '2026-11-13'
+            entry = {'episode': 72, 'air_date': date, 'slot_type': 'fri', 'status': 'in_production'}
+            put(formal, 'episode-registry.json', {'active_episode': 'ep72', 'episodes': {'ep72': entry}})
+            put(formal, 'ep72/holdings-source.md', 'fixture')
+            put(formal, 'ep72/editorial-intake-sources/research/r.json', {'code': '9991'})
+            put(formal, 'ep72/cowork/brief.research.json', {
+                'episode': 'ep72', 'air_date': date, 'slot_type': 'fri', 'phase': 'research',
+                'required_inputs': [{'role': 'research', 'path': 'ep72/editorial-intake-sources/research/r.json',
+                                     'bytes': len(json.dumps({'code': '9991'}).encode()), 'sha256': '0' * 64}],
+            })
+            # 1) Pack 1 polls at 15:55 (no numbers yet, broken brief), ships at 16:00 cutoff, 0 alerts.
+            rc1, ptr1 = run_wait(formal, methods, root / 'r1', date, 'fri', 15, 55)
+            self.assertEqual((rc1, ptr1['numbers_ready']), (0, False))
+            self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', ptr1['brief_withheld'])
+            p1_done = {'status': 'DONE', 'date': date, 'slot': 'fri', 'feed_number': 1,
+                       'preparation': ptr1, 'upload': fake_upload(ptr1)}
+            (state / f'{date}-fri-1.json').write_text(json.dumps(p1_done))
+            self.assertIsNone(cycle.alert_friday_stop(p1_done, coordination=root / 'coord.md', notification_root=root, runner=self.fail))
+            # 2) At 16:02 the 3 numbers files arrive, brief still broken -> supplement ships all 3 + 1 alert.
+            mp = put(formal, 'ep72/market-pack.json', {'episode': 72, 'as_of': date})
+            sb = put(formal, 'ep72/editorial-intake-sources/sector-board.json', {'episode': 72, 'window': {'as_of': date}})
+            put(formal, 'ep72/editorial-intake.postclose-delta.json', {
+                'episode': 'ep72', 'phase': 'postclose_delta',
+                'market_delta': {'after_as_of': date + 'T13:30:00+08:00'},
+                'current_source_receipts': [
+                    {'id': 'current_market_pack', **mp},
+                    {'id': 'current_sector_board', **sb},
+                ],
+            })
+            rc_s, ptr_s = run_wait(formal, methods, root / 'rs', date, 'fri', 16, 5,
+                                   supplement=True, previous=p1_done['upload']['final_manifest_path'])
+            self.assertEqual(rc_s, 0)
+            supp_manifest = json.loads(Path(ptr_s['manifest']).read_text())
+            supp_sources = {r['source'] for r in supp_manifest['files'] if not r['publish_last']}
+            for expected_src in ('ep72/market-pack.json', 'ep72/editorial-intake-sources/sector-board.json', 'ep72/editorial-intake.postclose-delta.json'):
+                self.assertIn(expected_src, supp_sources)
+            supp_done = {'status': 'DONE', 'date': date, 'slot': 'fri', 'feed_number': 'supplement',
+                         'first_pack_numbers_ready': False, 'preparation': ptr_s, 'upload': fake_upload(ptr_s)}
+            (state / f'{date}-fri-supplement.json').write_text(json.dumps(supp_done))
+            bodies = []
+            alert_runner = lambda cmd, **kw: (bodies.append(cmd[-1]), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1]
+            al_s = cycle.alert_friday_stop(supp_done, coordination=root / 'coord.md', notification_root=root, runner=alert_runner)
+            self.assertEqual(al_s['status'], 'FRIDAY_FEED_BRIEF_WITHHELD')
+            self.assertIn('研究重點沒送，其他新檔已送', bodies[-1])
+            # 3) 17:20 mainline unaffected.
+            issuance_rel = f'ep72/{cycle.formal_reader.MAINLINE_ISSUANCE}'
+            issuance_raw = json.dumps({'episode': 'ep72', 'selection_date': date, 'status': 'FROZEN', 'calls': [{'kind': 'CASH'}]}).encode()
+            import base64 as _b64
+            with patch.object(cycle, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    patch.object(cycle.formal_reader, 'collect', return_value={
+                        'episode': 'ep72', 'files': [{'path': issuance_rel, 'bytes': len(issuance_raw),
+                        'sha256': mirror.digest(issuance_raw), 'base64': _b64.b64encode(issuance_raw).decode()}]}):
+                ml = cycle.prepare_mainline(date, state, root / 'ml')
+            self.assertEqual(ml['status'], 'READY')
+            # 4) 18:40 feed 2 ships new file, deducts pack 1 + supplement, 1 alert.
+            put(formal, 'ep72/editorial-intake-sources/evening-note.json', {'code': '9992'})
+            with patch.object(cycle, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                prior = cycle.build_prior_deliveries(state, date, 'ep72', p1_done['upload']['final_manifest_path'], root / 'prior.json', mac_local=False)
+            rc2, ptr2 = run_wait(formal, methods, root / 'r2', date, 'fri', 18, 40, feed_number=2, previous=prior)
+            self.assertEqual(rc2, 0)
+            m2 = json.loads(Path(ptr2['manifest']).read_text())
+            sent2 = {r['source'] for r in m2['files'] if not r['publish_last'] and r['source'] != 'generated routing note'}
+            self.assertIn('ep72/editorial-intake-sources/evening-note.json', sent2)
+            self.assertNotIn('ep72/market-pack.json', sent2)
+            f2_done = {'status': 'DONE', 'date': date, 'slot': 'fri', 'feed_number': 2,
+                       'preparation': ptr2, 'upload': fake_upload(ptr2)}
+            al_2 = cycle.alert_friday_stop(f2_done, coordination=root / 'coord.md', notification_root=root, runner=alert_runner)
+            self.assertEqual(al_2['status'], 'FRIDAY_FEED_BRIEF_WITHHELD')
+            self.assertIn('研究重點沒送，其他新檔已送', bodies[-1])
+            self.assertEqual(len(bodies), 2)
+
+        # ---- Wednesday E2E: pack 1 has numbers, supplement has no new files + broken brief -> STOPPED + 1 alert ----
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve(); formal = root / 'formal'; state = root / 'state'; state.mkdir()
+            methods = write_methods(root)
+            date = '2026-11-11'
+            entry = {'episode': 71, 'air_date': date, 'slot_type': 'wed', 'status': 'in_production'}
+            put(formal, 'episode-registry.json', {'active_episode': 'ep71', 'episodes': {'ep71': entry}})
+            put(formal, 'ep71/sector-board.json', {'episode': 71, 'window': {'as_of': date}})
+            put(formal, 'ep71/market-pack.json', {'episode': 71, 'as_of': date})
+            put(formal, 'ep71/deliverables.json', {'schema_version': 1, 'episode': 71, 'slot': 'wed'})
+            put(formal, 'ep71/editorial-intake-sources/research/r.json', {'code': '9991'})
+            put(formal, 'ep71/cowork/brief.research.json', {
+                'episode': 'ep71', 'air_date': date, 'slot_type': 'wed', 'phase': 'research',
+                'required_inputs': [{'role': 'research', 'path': 'ep71/editorial-intake-sources/research/r.json',
+                                     'bytes': len(json.dumps({'code': '9991'}).encode()), 'sha256': '0' * 64}],
+            })
+            rc1, ptr1 = run_wait(formal, methods, root / 'r1', date, 'wed', 15, 35)
+            self.assertEqual((rc1, ptr1['numbers_ready'], ptr1['send_reason']), (0, True, 'numbers'))
+            p1_done = {'status': 'DONE', 'date': date, 'slot': 'wed', 'preparation': ptr1, 'upload': fake_upload(ptr1)}
+            self.assertIsNone(cycle.alert_friday_stop(p1_done, coordination=root / 'coord.md', notification_root=root, runner=self.fail))
+            rc_s, stopped_s = run_wait(formal, methods, root / 'rs', date, 'wed', 17, 5,
+                                       supplement=True, previous=p1_done['upload']['final_manifest_path'])
+            self.assertEqual((rc_s, stopped_s['status']), (3, 'STOPPED'))
+            self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', stopped_s['failure_reason'])
+            wed_bodies = []
+            al_w = cycle.alert_friday_stop(
+                {**stopped_s, 'date': date, 'slot': 'wed', 'feed_number': 'supplement',
+                 'first_pack_numbers_ready': True, 'stage': 'prepare', 'preparation': None},
+                coordination=root / 'coord.md', notification_root=root,
+                runner=lambda cmd, **kw: (wed_bodies.append(cmd[-1]), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
+            self.assertEqual(al_w['reason'], 'SOURCE_REFERENCE_BINDING_MISMATCH')
+            self.assertNotIn('今天的數字也還沒送到', wed_bodies[-1])
+
 
 if __name__=='__main__':unittest.main()

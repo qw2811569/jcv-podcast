@@ -90,7 +90,12 @@ manifest.previous_feed_packet_sha256（第 1 次 packet）。已切別集、phas
 ## 數字先送與同程序研究補送（JP-82）
 - 週三、週五首批（`feed_number=1`，不含 `late_first`）只要該集數字齊全即立刻送出第一包；研究重點（`cowork/brief.research.json`）與數字同一次齊備則一包送完不補送。數字未齊時仍等至原截止（週三 16:30、週五 16:00）。
 - `readiness.json` 與 `upload-manifest.json` 另帶 `numbers_ready`（布林）與 `send_reason`（`research`／`numbers`／`cutoff`）；`status`、`core_ready`、`gaps` 語義不變。
-- 首批 `DONE`／`ALREADY_DONE` 且 `core_ready` 不為 true 時，同一程序接著執行一次補送（不加排程）：最晚週三 17:10、週五 16:30（Asia/Taipei）。研究重點齊備（JP-79 容量跳過的 PDF 列入 gaps，不擋補送）且有新檔即送；截止無新檔回 `NO_NEW_FILES`、不上傳、不寫狀態檔、離開碼 0，只留 `state/noops/<date>-<slot>-supplement.json`。
+- 首批 `DONE`／`ALREADY_DONE` 且 `core_ready` 不為 true 時，同一程序接著執行一次補送（不加排程）：最晚週三 17:10、週五 16:30（Asia/Taipei）。研究重點齊備（JP-79 容量跳過的 PDF 列入 gaps，不擋補送）且有新檔即送；截止無新檔（且無研究重點錯誤）回 `NO_NEW_FILES`、不上傳、不寫狀態檔、離開碼 0，只留 `state/noops/<date>-<slot>-supplement.json`。
+- **研究重點檔壞掉＝當作沒有研究重點（數字與其他新檔照送）**：
+  - 首批、`late_first`、週五 18:40 第 2 批若研究重點檔存在但核對不過或壞 JSON，同一輪立刻改用 `--without-brief <原因碼>` 重讀（17:20 主線不動）；第二次讀檔遇暫時錯誤（如 `SOURCE_CHANGED_DURING_READ`）會等下一輪重試，其餘錯誤才 `STOPPED` 並同時保留第二次原因與 `brief_reason`。
+  - 補送在失敗當下距離截止還超過 300 秒時照舊等下一輪；剩下 ≤300 秒（截止前不會再有真的讀檔）則立刻改用 `--without-brief --deadline-reached` 送出其他新檔；若沒有新檔則仍 `STOPPED` 並發警報（不會變成 `NO_NEW_FILES`）。
+  - 終局時段（補送、週五 18:40 第 2 批、`late_first`）以 `brief_withheld` 完成 `DONE` 後離開碼仍為 0，並走既有 `sendOpsAlert` 發一次警報（標題把 `STOPPED` 換成 `缺研究重點`，本文含集數、key、`reason=<原因碼>` 與「研究重點沒送，其他新檔已送」，`ALREADY_DONE` 去重）；首批帶 `brief_withheld` 不發警報（交補送處理）。
+  - 補送為 `STOPPED`／`RETRYABLE` 且第一包 `numbers_ready` 非 true 時，警報本文另加「今天的數字也還沒送到」。週五 18:40 第 2 批與 `late_first` 在 `RETRYABLE` 時也會發警報（週五首批維持靜默）。
 - 補送只送第一包未送過的新檔，以及研究重點 `required_inputs` 新釘 SHA 的改版檔（不覆蓋、不改名、不刪舊檔，在 `START-HERE-EP<N>-supplement.md` 註明取代關係），並附 `START-HERE-EP<N>-supplement.md`、`feed-status.json` 與第一包 bytes 完全相同的 `session-packet.json`（走 `existing_id_exact`，回 `REUSED`）。不送 card-materials，不送 method。
 - 補送狀態檔為 `<date>-wed-supplement.json`／`<date>-fri-supplement.json`（`feed_number: "supplement"`）。失敗或結果不明時第一包仍為 `DONE`，補送標 `STOPPED`、離開碼 3、發一次標題含「補送」的警報並寫 `FEED-FAILURE` 通知。
-- 週五 18:40 第 2 次扣除首批與已 `DONE` 的補送（透過衍生的 `prior-deliveries.json`，不改原始 manifest；改版檔以補送 SHA 為準，最後一列仍是首批 packet）。未證實的補送狀態不扣檔。
+- 週五 18:40 第 2 次扣除首批與已 `DONE` 的補送（透過衍生的 `prior-deliveries.json`，不改原始 manifest；改版檔以補送 SHA 為準，最後一列仍是首批 packet）。未證實的補送狀態不扣檔。若週五補送因 17:08 保護延到 18:40，首批送過、之後又改版的檔，18:40 不覆蓋、不改名，只列在缺件（沿用第 2 批既有規則）。

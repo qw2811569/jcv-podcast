@@ -1237,6 +1237,30 @@ class SupplementHandoffTest(unittest.TestCase):
             self.assertEqual(handoff_stopped['status'], 'FEED_NOT_DONE')
             self.assertEqual(handoff_stopped['latest'], f'{date}-wed-supplement')
 
+    def test_jp82_r2_brief_withheld_done_receipt_is_incomplete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            b = Batch(tmp)
+            # Remove the brief from Drive inbox (simulating --without-brief delivery).
+            b.inbox = [r for r in b.inbox if r['ID'] != 'brief']
+            b.set_feed('2026-10-02-fri-1', {
+                **b.feed_done(brief=False),
+                'preparation': {'status': 'READY_PARTIAL', 'episode': 'ep60', 'brief_withheld': 'SOURCE_REFERENCE_BINDING_MISMATCH'},
+            })
+            b.set_feed('2026-10-02-fri-supplement', {
+                'status': 'DONE', 'date': '2026-10-02', 'slot': 'fri', 'feed_number': 'supplement',
+                'preparation': {'status': 'READY_PARTIAL', 'episode': 'ep60', 'brief_withheld': 'SOURCE_REFERENCE_BINDING_MISMATCH'},
+                'upload': {'status': 'DONE', 'episode': 'ep60', 'packet_id': m.PACKET_ID,
+                           'packet_raw_sha256': sha(PACKET), 'verified_files': []},
+            })
+            receipt = m.evaluate(
+                'ep60', '2026-10-02', b.brief_path,
+                {'inbox': lambda: (json.dumps(b.inbox).encode(), {'source': 'fixture'}),
+                 'method': lambda: (json.dumps(b.methods).encode(), {'source': 'fixture'})},
+                NOW, False, fetch_packet=lambda: PACKET, feed_state=b.feed,
+            )
+            self.assertEqual((receipt['status'], receipt['complete']), ('INCOMPLETE', False))
+            self.assertEqual((receipt['dispatch']['eligible'], receipt['dispatch']['reason']), (False, 'BRIEF_NOT_ON_DRIVE'))
+
 
 if __name__ == '__main__':
     unittest.main()
