@@ -566,7 +566,7 @@ class ProductionCheck(unittest.TestCase):
             self.assertEqual(items['weekly-market']['expected'], '2026-12-31')
             self.assertEqual(items['weekly-market']['status'], 'log_error')  # Thursday closed the week
             self.assertEqual(items['drive-feed']['expected'][:10], '2026-12-30')
-            self.assertEqual(items['postclose']['expected'][:10], '2026-12-31')
+            self.assertEqual(items['postclose']['expected'][:10], '2027-01-01')
             self.assertEqual(items['research-mainline']['expected'], '2026-12-25')
         items = self.execute('2027-01-04T19:00:00+08:00')
         for key in ('blocked-data-mirror', 'weekly-market'):
@@ -575,7 +575,7 @@ class ProductionCheck(unittest.TestCase):
     def test_missing_calendar_never_reports_normal_schedule(self):
         self.calendar.unlink()
         items = self.execute()
-        for key in ('postclose', 'research-brief', 'published-calls', 'research-mainline',
+        for key in ('research-brief', 'published-calls', 'research-mainline',
                     'biaotai-preview', 'drive-feed', 'blocked-data-mirror', 'weekly-market',
                     'local-airing', 'registry-sync', 'postrecord', 'card-ledger', 'weekly-scorecard'):
             with self.subTest(key=key):
@@ -583,13 +583,14 @@ class ProductionCheck(unittest.TestCase):
                 self.assertIsNone(items[key]['expected'])
                 self.assertIn('缺交易日曆', items[key]['detail'])
         self.assertEqual(items['lane-exits']['status'], 'empty')
+        self.assertEqual(items['postclose']['status'], 'ok')
         self.assertEqual(items['recording-preflight']['status'], 'ok')
 
     def test_unusable_calendar_is_not_an_open_market(self):
         for dates in ([], ['2025-01-01'], ['2024-12-31'], ['invalid']):
             write(self.calendar, dict(year=2025, non_trading_dates=dates))
             items = self.execute()
-            for key in ('postclose', 'weekly-market'):
+            for key in ('drive-feed', 'research-mainline', 'biaotai-preview', 'weekly-market'):
                 self.assertEqual(items[key]['status'], 'empty')
                 self.assertIn('2025', items[key]['detail'])
                 self.assertIn('無效', items[key]['detail'])
@@ -597,7 +598,7 @@ class ProductionCheck(unittest.TestCase):
     def test_calendar_diagnostics_only_report_the_affected_year(self):
         self.calendar.unlink()
         items = self.execute('2027-01-01T10:00:00+08:00')
-        for key, year in [('postclose', '2026'), ('blocked-data-mirror', '2027'),
+        for key, year in [('drive-feed', '2026'), ('blocked-data-mirror', '2027'),
                           ('local-airing', '2026'), ('postrecord', '2026')]:
             self.assertEqual(items[key]['detail'], '缺交易日曆 ' + year, key)
 
@@ -654,7 +655,7 @@ class ProductionCheck(unittest.TestCase):
         del self.episodes['ep12']
         write(self.registry, dict(episodes=self.episodes))
         report = self.execute()
-        self.assertEqual(report['postclose']['expected'][:10], '2025-06-05')
+        self.assertEqual(report['postclose']['expected'][:10], '2025-06-06')
         self.assertEqual(report['biaotai-preview']['expected'], '2025-05-30')
         self.assertEqual(report['research-brief']['expected'], '2025-06-04')
         self.assertEqual(report['local-airing']['expected'], '2025-06-04')
@@ -706,6 +707,8 @@ class ProductionCheck(unittest.TestCase):
 
     def test_closed_friday_has_no_feed_slot(self):
         write(self.calendar, calendar_fixture(2025, '2025-06-06'))
+        del self.episodes['ep12']
+        write(self.registry, dict(episodes=self.episodes))
         self.feed.unlink()
         write(self.feed.with_name('2025-06-04-wed.json'),
               dict(date='2025-06-04', status='DONE', preparation=dict(core_ready=True)))
@@ -713,6 +716,225 @@ class ProductionCheck(unittest.TestCase):
         row = self.execute()['drive-feed']
         self.assertEqual(row['status'], 'ok')
         self.assertEqual(row['expected'][:10], '2025-06-04')
+
+    def setup_dec2026_holiday(self, *extra_episodes):
+        write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
+              calendar_fixture(2026, '2026-12-25'))
+        episodes = {
+            'ep82': dict(air_date='2026-12-18', slot_type='fri', status='published'),
+            'ep83': dict(air_date='2026-12-23', slot_type='wed', status='published'),
+        }
+        for ep, entry in extra_episodes:
+            episodes[ep] = entry
+        write(self.registry, dict(episodes=episodes))
+        write(self.feed.with_name('2026-12-23-wed.json'),
+              dict(date='2026-12-23', status='DONE', preparation=dict(core_ready=True)))
+        write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2026-12-18')]))
+        write(self.root / 'ep82/biaotai-preview/generations/g200/biaotai-scan.json', '{"ok":true}')
+        write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2026-12-18 18:25:00'))
+        write(self.logs / 'postclose.log', run('postclose', '2026-12-24 18:30:00'))
+        write(self.vm / 'postclose/latest.json',
+              dict(started_at='2026-12-24 18:30:00', exit_code=0, status='COMMAND_COMPLETED'))
+        write(self.witness, dict(updated_at='2026-12-23T15:10:00+08:00', status='DONE'))
+
+    def test_closed_friday_registered_episode_drive_feed_slots(self):
+        self.setup_dec2026_holiday(
+            ('ep84', dict(air_date='2026-12-25', slot_type='fri', status='in_production')),
+        )
+        # Before the 15:35 + 10m grace expires, expect the previous Wednesday slot.
+        before = self.execute('2026-12-25T15:44:59+08:00')['drive-feed']
+        self.assertEqual(before['status'], 'ok')
+        self.assertEqual(before['expected'], '2026-12-23T15:35:00+08:00')
+
+        due_fri1 = self.execute('2026-12-25T15:45:00+08:00')['drive-feed']
+        self.assertEqual(due_fri1['status'], 'stale')
+        self.assertEqual(due_fri1['expected'], '2026-12-25T15:35:00+08:00')
+
+        fri1 = self.feed.with_name('2026-12-25-fri-1.json')
+        write(fri1, dict(date='2026-12-25', status='DONE', preparation=dict(core_ready=True)))
+        before_fri2 = self.execute('2026-12-25T18:49:59+08:00')['drive-feed']
+        self.assertEqual(before_fri2['status'], 'ok')
+        self.assertEqual(before_fri2['latest'], '2026-12-25T15:35:00+08:00')
+
+        due_fri2 = self.execute('2026-12-25T18:50:00+08:00')['drive-feed']
+        self.assertEqual(due_fri2['status'], 'stale')
+        self.assertEqual(due_fri2['expected'], '2026-12-25T18:40:00+08:00')
+
+        fri2 = self.feed.with_name('2026-12-25-fri-2.json')
+        write(fri2, dict(date='2026-12-25', status='DONE', preparation=dict(core_ready=True)))
+        # The 17:20 fri-mainline receipt is intentionally ignored by feed().
+        write(self.feed.with_name('2026-12-25-fri-mainline.json'),
+              dict(date='2026-12-25', status='STOPPED', preparation=dict(core_ready=False)))
+        ok_fri2 = self.execute('2026-12-25T21:30:00+08:00')['drive-feed']
+        self.assertEqual(ok_fri2['status'], 'ok')
+        self.assertEqual(ok_fri2['latest'], '2026-12-25T18:40:00+08:00')
+        self.assertEqual(ok_fri2['expected'], '2026-12-25T18:40:00+08:00')
+
+        write(fri2, dict(date='2026-12-25', status='STOPPED', preparation=dict(core_ready=True)))
+        stopped = self.execute('2026-12-25T21:30:00+08:00')['drive-feed']
+        self.assertEqual(stopped['status'], 'log_error')
+        self.assertIn('放料未完成', stopped['detail'])
+
+        write(fri2, dict(date='2026-12-25', status='DONE', preparation=dict(
+            status='READY_PARTIAL', core_ready=False,
+            core_gaps=['ep84/cowork/brief.research.json: missing producer brief'])))
+        gap = self.execute('2026-12-25T21:30:00+08:00')['drive-feed']
+        self.assertEqual(gap['status'], 'log_error')
+        self.assertIn('EP84 研究重點沒產出', gap['detail'])
+
+    def test_closed_friday_registered_episode_mainline_preview_postclose_and_sync(self):
+        self.setup_dec2026_holiday(
+            ('ep84', dict(air_date='2026-12-25', slot_type='fri', status='in_production')),
+        )
+        missing = self.execute('2026-12-25T21:30:00+08:00')
+        self.assertEqual(missing['research-mainline']['status'], 'stale')
+        self.assertEqual(missing['research-mainline']['expected'], '2026-12-25')
+        self.assertEqual(missing['research-mainline']['latest'], '2026-12-18')
+        self.assertEqual(missing['biaotai-preview']['status'], 'stale')
+        self.assertEqual(missing['biaotai-preview']['expected'], '2026-12-25')
+        self.assertEqual(missing['biaotai-preview']['latest'], '2026-12-18')
+        self.assertEqual(missing['postclose']['status'], 'stale')
+        self.assertEqual(missing['postclose']['expected'], '2026-12-25T18:00:00+08:00')
+
+        write(self.index, dict(entries=[
+            dict(cohort_kind='WEEKLY', selection_date='2026-12-18'),
+            dict(cohort_kind='WEEKLY', selection_date='2026-12-25'),
+        ]))
+        write(self.root / 'ep84/biaotai-preview/generations/g201/biaotai-scan.json', '{"ok":true}')
+        write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2026-12-25 18:25:00'))
+        write(self.logs / 'postclose.log', run('postclose', '2026-12-25 18:00:00'))
+        write(self.vm / 'postclose/latest.json',
+              dict(started_at='2026-12-25 18:00:00', exit_code=0, status='COMMAND_COMPLETED'))
+        write(self.witness, dict(updated_at='2026-12-25T15:35:00+08:00', status='DONE'))
+        done = self.execute('2026-12-25T21:30:00+08:00')
+        for key in ('research-mainline', 'biaotai-preview', 'postclose'):
+            self.assertEqual(done[key]['status'], 'ok', key)
+            self.assertEqual(done[key]['latest'][:10], '2026-12-25', key)
+
+        # registry-sync follows POST without skipping consecutive closed Thu/Fri.
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, '2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05'))
+        write(self.registry, dict(episodes={
+            'ep93': dict(air_date='2027-01-29', slot_type='fri', status='published'),
+            'ep94': dict(air_date='2027-02-03', slot_type='wed', status='in_production'),
+        }))
+        sync = self.execute('2027-02-05T21:30:00+08:00')['registry-sync']
+        self.assertEqual(sync['expected'], '2027-02-03')
+        self.assertEqual(sync['status'], 'stale')
+
+    def test_closed_friday_unregistered_or_cancelled_skips_feed_mainline_preview(self):
+        cases = [
+            ('unregistered', ()),
+            ('cancelled', (('ep84', dict(air_date='2026-12-25', slot_type='fri', status='cancelled')),)),
+        ]
+        for label, extra in cases:
+            with self.subTest(case=label):
+                self.setup_dec2026_holiday(*extra)
+                # Leave a failed holiday receipt; it must not trip alerts when no active show exists.
+                write(self.feed.with_name('2026-12-25-fri-2.json'),
+                      dict(date='2026-12-25', status='STOPPED', preparation=dict(core_ready=False)))
+                report = self.execute('2026-12-25T21:30:00+08:00')
+                self.assertEqual(report['drive-feed']['status'], 'ok')
+                self.assertEqual(report['drive-feed']['expected'], '2026-12-23T15:35:00+08:00')
+                self.assertEqual(report['research-mainline']['status'], 'ok')
+                self.assertEqual(report['research-mainline']['expected'], '2026-12-18')
+                self.assertEqual(report['biaotai-preview']['status'], 'ok')
+                self.assertEqual(report['biaotai-preview']['expected'], '2026-12-18')
+
+    def test_consecutive_lunar_new_year_holidays_postclose_still_alerts(self):
+        holidays = ('2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05',
+                    '2027-02-08', '2027-02-09', '2027-02-10')
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, *holidays))
+        write(self.registry, dict(episodes={
+            'ep93': dict(air_date='2027-01-29', slot_type='fri', status='published'),
+        }))
+        write(self.feed.with_name('2027-01-29-fri-2.json'),
+              dict(date='2027-01-29', status='DONE', preparation=dict(core_ready=True)))
+        write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2027-01-29')]))
+        write(self.root / 'ep93/biaotai-preview/generations/g300/biaotai-scan.json', '{"ok":true}')
+        write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2027-01-29 18:25:00'))
+        write(self.logs / 'postclose.log', run('postclose', '2027-01-29 18:00:00'))
+        write(self.vm / 'postclose/latest.json',
+              dict(started_at='2027-01-29 18:00:00', exit_code=0, status='COMMAND_COMPLETED'))
+        write(self.witness, dict(updated_at='2027-01-29T15:35:00+08:00', status='DONE'))
+
+        mid = self.execute('2027-02-05T21:30:00+08:00')
+        self.assertEqual(mid['postclose']['status'], 'stale')
+        self.assertEqual(mid['postclose']['expected'], '2027-02-05T18:00:00+08:00')
+        for key in ('drive-feed', 'research-mainline', 'biaotai-preview'):
+            self.assertEqual(mid[key]['status'], 'ok', key)
+            self.assertEqual(mid[key]['expected'][:10], '2027-01-29', key)
+        self.assertEqual(mid['blocked-data-mirror']['expected'], '2027-02-01')
+        self.assertEqual(mid['weekly-market']['expected'], '2027-02-01')
+
+        end = self.execute('2027-02-10T21:30:00+08:00')
+        self.assertEqual(end['postclose']['status'], 'stale')
+        self.assertEqual(end['postclose']['expected'], '2027-02-10T18:00:00+08:00')
+
+    def test_closed_friday_shifted_to_saturday_preview_no_false_alarm(self):
+        self.setup_dec2026_holiday(
+            ('ep84', dict(air_date='2026-12-26', slot_type='fri', status='in_production')),
+        )
+        for now in ('2026-12-25T21:30:00+08:00', '2026-12-26T21:30:00+08:00'):
+            preview = self.execute(now)['biaotai-preview']
+            self.assertEqual(preview['status'], 'ok', now)
+            self.assertEqual(preview['expected'], '2026-12-18', now)
+            self.assertEqual(preview['latest'], '2026-12-18', now)
+
+    def test_cross_year_jan1_registered_and_missing_calendar(self):
+        write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
+              calendar_fixture(2026, '2026-12-25'))
+        cal_2027 = self.calendar.with_name('trading-calendar-2027-v1.0.0.json')
+        write(cal_2027, calendar_fixture(2027, '2027-01-01'))
+        write(self.registry, dict(episodes={
+            'ep84': dict(air_date='2026-12-25', slot_type='fri', status='published'),
+            'ep85': dict(air_date='2026-12-30', slot_type='wed', status='published'),
+            'ep86': dict(air_date='2027-01-01', slot_type='fri', status='in_production'),
+        }))
+        write(self.feed.with_name('2026-12-30-wed.json'),
+              dict(date='2026-12-30', status='DONE', preparation=dict(core_ready=True)))
+        write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2026-12-25')]))
+        write(self.root / 'ep84/biaotai-preview/generations/g210/biaotai-scan.json', '{"ok":true}')
+        write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2026-12-25 18:25:00'))
+        write(self.logs / 'postclose.log', run('postclose', '2026-12-31 18:30:00'))
+        write(self.vm / 'postclose/latest.json',
+              dict(started_at='2026-12-31 18:30:00', exit_code=0, status='COMMAND_COMPLETED'))
+        write(self.witness, dict(updated_at='2026-12-30T15:10:00+08:00', status='DONE'))
+
+        report = self.execute('2027-01-01T21:30:00+08:00')
+        for key in ('drive-feed', 'research-mainline', 'biaotai-preview', 'postclose'):
+            self.assertEqual(report[key]['status'], 'stale', key)
+            self.assertEqual(report[key]['expected'][:10], '2027-01-01', key)
+        self.assertEqual(report['blocked-data-mirror']['expected'], '2026-12-31')
+        self.assertEqual(report['weekly-market']['expected'], '2026-12-31')
+
+        cal_2027.unlink()
+        missing = self.execute('2027-01-01T21:30:00+08:00')
+        for key in ('drive-feed', 'research-mainline', 'biaotai-preview'):
+            self.assertEqual(missing[key]['status'], 'empty', key)
+            self.assertIsNone(missing[key]['expected'], key)
+            self.assertIn('缺交易日曆 2027', missing[key]['detail'], key)
+
+    def test_closed_wednesday_registered_and_unregistered_drive_feed(self):
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, '2027-02-10'))
+        write(self.feed.with_name('2027-02-05-fri-2.json'),
+              dict(date='2027-02-05', status='DONE', preparation=dict(core_ready=True)))
+        write(self.registry, dict(episodes={
+            'ep94': dict(air_date='2027-02-05', slot_type='fri', status='published'),
+            'ep95': dict(air_date='2027-02-10', slot_type='wed', status='in_production'),
+        }))
+        registered = self.execute('2027-02-10T16:00:00+08:00')['drive-feed']
+        self.assertEqual(registered['status'], 'stale')
+        self.assertEqual(registered['expected'], '2027-02-10T15:35:00+08:00')
+
+        write(self.registry, dict(episodes={
+            'ep94': dict(air_date='2027-02-05', slot_type='fri', status='published'),
+        }))
+        unregistered = self.execute('2027-02-10T16:00:00+08:00')['drive-feed']
+        self.assertEqual(unregistered['status'], 'ok')
+        self.assertEqual(unregistered['expected'], '2027-02-05T18:40:00+08:00')
 
     def test_closed_wednesday_without_episode_keeps_previous_scorecard(self):
         write(self.calendar, calendar_fixture(2025, '2025-06-11'))

@@ -1575,7 +1575,7 @@
     },
     {
       "path": "podcast/tools/prod-check.py",
-      "sha256": "9a9f59dc9badf27d9fb541045d10ef9fb17587bb64aafa2b89d87774aa7750ff"
+      "sha256": "8d87b8166bbe3e7921c585661bdebc85b7043d1162ca479d3f8a94df307a78f4"
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",

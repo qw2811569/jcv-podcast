@@ -319,7 +319,15 @@ class Audit:
         holidays = self.calendar(d.year)
         return None if holidays is None else d in holidays
 
-    def scheduled_episodes(self, until, hhmm, friday_only=False, market=False):
+    def idle(self, d):
+        """A closed day has work only for an active registered show on its slot."""
+        closed = self.closed(d)
+        if closed:
+            slot = d if d.weekday() in (2, 4) else d + DAY
+            return self.slots.get(slot) != slot or self.episodes.get(slot, (None, None))[1] == 'cancelled'
+        return closed
+
+    def scheduled_episodes(self, until, hhmm, friday_only=False):
         # Use registered exceptions first. Otherwise retain the cadence even
         # when a stalled registry has not created the next episode.
         dates = []
@@ -332,7 +340,7 @@ class Audit:
                 closed = self.closed(nominal)
                 if closed is None:
                     break
-                if not closed or (not market and nominal in self.slots):
+                if not closed or nominal in self.slots:
                     dates.append(air)
         # Consumers need at most two dates. Never fill a gap with an older slot.
         return (sorted(set(dates), reverse=True) + [None, None])[:2]
@@ -443,23 +451,24 @@ class Audit:
         latest = max((d for d, _ in weekly), default=None)
         unsettled = [d for d, e in weekly if not e.get('settlement_ref')]
         dates = [self.episode(d) or iso(d) for d in unsettled[-6:]]
-        selection = due(self.settled, {4: (1800,)}, self.closed)
+        selection = due(self.settled, {4: (1800,)}, self.idle)
         self.add('research-mainline', '研究主線週度紀錄', latest, selection and selection.date(),
                  f'未結算 {len(unsettled)} 筆 ' + '、'.join(dates))
 
-        preview = self.scheduled_episodes(self.settled, 1825, friday_only=True, market=True)[0]
+        preview_due = due(self.settled, {4: (1825,)}, self.idle)
+        preview = preview_due.date() if preview_due else None
 
         def generated(d):
             folder = self.root / self.episode(d) / 'biaotai-preview/generations'
             return any(nonempty(p / 'biaotai-scan.json') for p in files(folder, r'g[\w-]+'))
         generation = next((d for d in self.friday_dates() if generated(d)), None)
-        self.lane('biaotai-preview', '族群表態預覽', due(self.settled, {4: (1825,)}, self.closed))
+        self.lane('biaotai-preview', '族群表態預覽', preview_due)
         self.items[-1].update(latest=iso(generation), expected=iso(preview),
                               status=worst(check(generation, preview), self.items[-1]['status']))
 
     def feed(self):
         folder = self.state / 'drive-feed'
-        expected = due(self.settled, FEED, self.closed)
+        expected = due(self.settled, FEED, self.idle)
         latest, doc = None, {}
         for path in reversed(files(folder / 'state', r'\d{4}-\d\d-\d\d-(?:wed|fri(?:-[12])?)\.json')):
             d = day(path.name[:10])
@@ -469,7 +478,7 @@ class Audit:
                 continue
             slot = at(d, 1840 if 'fri-2' in path.name else 1535)
             if slot <= self.settled:
-                closed = self.closed(d)
+                closed = self.idle(d)
                 if closed is None:
                     expected = None
                     break
@@ -596,7 +605,7 @@ class Audit:
         airing_error = self.calendar_error if scheduled is None else None
         self.add('local-airing', '本機已播證據', evidence, expected, '依登錄或逐字稿收據，未連線查詢 RSS')
 
-        last_sync = due(self.settled, POST, self.closed)
+        last_sync = due(self.settled, POST)
         sync_due = last_sync and self.scheduled_episodes(at(last_sync.date(), 0), 2359)[0]
         self.add('registry-sync', '已播登錄同步', max(published, default=None), sync_due,
                  '播出後下一次盤後排程才到期', missing=not self.episode(sync_due),
@@ -651,7 +660,7 @@ class Audit:
         cutoff = self.now - timedelta(minutes=10)
         release = self.lane('release', '發布巡查', cutoff)
         self.lane('drive-receive', '候選稿收件', cutoff)
-        self.lane('postclose', '盤後原料與研究交接', due(self.settled, POST, self.closed), receipt=True)
+        self.lane('postclose', '盤後原料與研究交接', due(self.settled, POST), receipt=True)
         self.episode_checks()
         self.lane('recording-preflight', '錄前檢查排程有沒有跑', due(self.settled, PREFLIGHT), receipt=True)
         self.feed()
