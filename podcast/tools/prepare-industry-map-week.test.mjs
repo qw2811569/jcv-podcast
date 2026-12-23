@@ -1240,14 +1240,26 @@ test('JP-31／JP-81：四集待結且主機回應緩慢後斷線 → 只等一�
 
   let connections = 0
   const waitMs = 2000
+  const sockets = new Set()
   const server = net.createServer((socket) => {
     connections += 1
+    sockets.add(socket)
     socket.on('error', () => {})
-    const timer = setTimeout(() => socket.end('HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'), waitMs)
+    socket.resume()
+    const timer = setTimeout(() => {
+      if (!socket.destroyed) socket.end('HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n')
+    }, waitMs)
     timer.unref()
+    socket.on('close', () => {
+      clearTimeout(timer)
+      sockets.delete(socket)
+    })
   })
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  t.after(() => new Promise((resolve) => server.close(resolve)))
+  t.after(() => {
+    for (const socket of sockets) socket.destroy()
+    return new Promise((resolve) => server.close(resolve))
+  })
   const { port } = server.address()
   const env = { ...process.env, https_proxy: `http://127.0.0.1:${port}`, HTTPS_PROXY: `http://127.0.0.1:${port}`, no_proxy: '', NO_PROXY: '' }
   const runAsync = (root) => new Promise((resolve) => {

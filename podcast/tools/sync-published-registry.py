@@ -53,7 +53,7 @@ PROOF_FETCH_SECONDS = 50
 
 
 class Unavailable(Exception):
-    def __init__(self, message, *, allow_last_good=True):
+    def __init__(self, message, *, allow_last_good=False):
         super().__init__(message)
         self.allow_last_good = allow_last_good
 

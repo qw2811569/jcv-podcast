@@ -28,7 +28,7 @@ PR #117 仍是獨立 draft：其校對 relay 會建立 request、叫 app、等 p
 
 四件皆合格才報「已有」，不重下載、ASR 或上傳。已有但無法驗證的 metadata／不同正文／多個同名／不明部分交件均拒絕；不改寫它們。單一 writer 下，已持久 intent 的部分交件或回應遺失，次日沿同名及 exact bytes 對帳後只補缺件。現役狀態與進行中 child 共用 native flock，鎖 inode 不刪；各 stage（download／asr／prepare／upload）最多三次，跨日不中斷額度。controller 中斷後 child 繼承 lock；取得 lock 後才可保留上次已花額度，開始下一 attempt。來源／設定／本機成功產物漂移停下；已讀回成功後缺件不靠舊 receipt 冒充重新交件。
 
-`state_root` 在 Git tree 外；本機每次保留 `attempts/<UTC>-<id>.json`、`transcript-status.json`、每集 `state.json`、stage outputs／logs／receipt。每次開始、每集結束及整次結束都嘗試更新固定 Drive `transcript-status.json`，保持原 Drive ID；含嘗試時間、檢查集數、逐集「已有／新交／沒音檔／失敗」、錯誤原文、音檔來源。Drive 不可達時不可能保證遠端 status 更新，本機仍留完整原文與 `status_upload_error`，CLI 非零；下次沿原 stage 恢復，不能把網路失敗當成功。搶不到正在執行的 flock 回 `BUSY`，不覆蓋正在寫的 status。
+`state_root` 在 Git tree 外；本機每次保留 `attempts/<UTC>-<id>.json`、`transcript-status.json`、每集 `state.json`、stage outputs／logs／receipt。每次開始、每集結束及整次結束都嘗試更新固定 Drive `transcript-status.json`，保持原 Drive ID；含嘗試時間、檢查集數、逐集「已有／新交／沒音檔／失敗」、錯誤原文、音檔來源，以及清單來源（`rss_source`）與抓取時間（`rss_fetched_at`）；當 `rss_source` 是 `last_good` 時，「沒音檔」只代表到 `rss_fetched_at` 為止還沒上架。Drive 不可達時不可能保證遠端 status 更新，本機仍留完整原文與 `status_upload_error`，CLI 非零；下次沿原 stage 恢復，不能把網路失敗當成功。搶不到正在執行的 flock 回 `BUSY`，不覆蓋正在寫的 status。
 
 ## 第 2 段正式機部署計畫（本票不執行）
 

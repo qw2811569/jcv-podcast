@@ -147,7 +147,7 @@ test('reconcile 保留容許晚一天語義，但同一未來 item 不能通過 
 })
 
 // ---- 2026-12-23：17:00 RSS 主機連不上，一小時前才證實過的上架又變成「沒有證據」 ----
-// 不碰網路：在同一支直譯器裡換掉 urlopen，其餘照 main() 原路走。feed＝檔案路徑、'down'、'hang'、'html'、'incomplete'、'timeout'、'http:<code>' 或 'crash-before-replace'/'crash-after-replace'。
+// 不碰網路：在同一支直譯器裡換掉 urlopen，其餘照 main() 原路走。feed＝檔案路徑、'down'、'hang'、'html'、'empty-rss'、'incomplete'、'timeout' 或 'http:<code>'；模擬寫檔中斷另用環境變數 SYNC_TEST_CRASH=before-replace|after-replace。
 const LIVE_DRIVER = `
 import http.client, importlib.util, io, os, sys, time, urllib.error, urllib.request
 tool, feed, limit, *argv = sys.argv[1:]

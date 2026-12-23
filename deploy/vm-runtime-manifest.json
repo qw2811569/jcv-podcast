@@ -1819,7 +1819,7 @@
     },
     {
       "path": "podcast/tools/sync-published-registry.py",
-      "sha256": "11319b2796b621e5531df1d666d15105a55181a67682bfb13362c3cfed6b995f"
+      "sha256": "563e9119b3178bab4ef89457012db17f960ef72532834677616a82ef8cc927d8"
     },
     {
       "path": "podcast/tools/sync-staged-recording-notion.mjs",

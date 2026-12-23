@@ -979,6 +979,7 @@ exit 0
   const warn2 = warnCase.run('2026-08-26', '2026-08-26T18:00:00+08:00')
   assert.equal(warn2.child.status, 0, `${warn2.child.stdout}${warn2.child.stderr}`)
   assert.equal(warn2.lines('sent').length, 1, '同一天只提醒一次')
+  assert.equal((warn2.logText().match(/ALERT .*RSS 存檔失敗/gu) ?? []).length, 1, '同一天應由 daily marker 擋下，不該再呼叫 emit_alert')
 
   const nextDay = warnCase.run('2026-08-27', '2026-08-27T15:30:00+08:00')
   assert.equal(nextDay.lines('sent').length, 2, '隔日應再提醒一次')
