@@ -8,3 +8,5 @@
 4. PR 審查後再由 release owner 處理 manifest／正式 pin／verify-only。開發樹的測試與舊正式收據均不代表新版已部署。
 
 2026-10-23(Fri) 薔琵颱風一筆的公告為 [TWSE 全市場休市公告](https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf)；2026-10-30(Fri) 20:28:26 +08:00 取得 HTTP 200 PDF，原始審閱收據在 `/home/chenkuichen/app/test/.tmp/session-coordination.md` 的 2026-10-30(Fri) 17:35:21 +08:00 `codex:p3-ep68-hotfix ACCEPT`。當次正式機 verify-only 歷史 PASS 見同檔 17:53:19；這次 PR 的整合 SHA 尚未接受正式驗收。
+
+JP-59 之前凍的圖卡沒有 `window_calendar_version`，窗尾可能是後來才登記的休市日，例如 EP82（2026-12-18(Fri) 那集）會是 12-25。2026-12-24(Thu) 本人裁示用 12-24 收盤開獎：卡片不改，開獎時由 `revealWindowEnd` 換成最後完整交易日。蓋了版本名的卡照卡上寫的，不換算。

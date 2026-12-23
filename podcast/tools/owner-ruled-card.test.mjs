@@ -644,17 +644,18 @@ test('開盤後匯入事前凍結契約保留 exact bytes，不能重新產生�
 })
 
 // Synthetic transport for the real official-data producer; no network or future market claims.
-async function prepareContractReveal(f) {
+async function prepareContractReveal(f, { ep = 'ep68', reveal = 'ep70', source = ep, air = '2026-10-30', revealAir = '2026-11-06', last = revealAir } = {}) {
   const { collectRevealScan } = await import('./collect-reveal-scan.mjs')
-  const snapshot = read(f.snapshot)
-  fs.mkdirSync(path.join(f.root, 'ep70'))
-  f.json('episode-registry.json', { schema_version: 1, active_episode: 'ep70', episodes: {
-    ep68: { episode: 68, slot_type: 'fri', weekday: 'fri', air_date: '2026-10-30', previous_published_episode: 'ep67', status: 'published', exception: null },
-    ep70: { episode: 70, slot_type: 'fri', weekday: 'fri', air_date: '2026-11-06', previous_published_episode: 'ep68', status: 'in_production', exception: null },
+  const snapshot = read(f.snapshot), number = Number(ep.slice(2))
+  const [start, end] = [air, last].map(day => day.replaceAll('-', ''))
+  fs.mkdirSync(path.join(f.root, reveal))
+  f.json('episode-registry.json', { schema_version: 1, active_episode: reveal, episodes: {
+    [ep]: { episode: number, slot_type: 'fri', weekday: 'fri', air_date: air, previous_published_episode: `ep${number - 1}`, status: 'published', exception: null },
+    [reveal]: { episode: number + 2, slot_type: 'fri', weekday: 'fri', air_date: revealAir, previous_published_episode: ep, status: 'in_production', exception: null },
   } })
   for (const [tool, argv] of [
-    ['prepare-reveal-inputs.mjs', ['--episode', 'ep70', '--source', 'ep68', '--price-start', '2026-10-30', '--write']],
-    ['init-reveal-adjudication.mjs', ['ep70']],
+    ['prepare-reveal-inputs.mjs', ['--episode', reveal, '--source', source, '--price-start', air, '--write']],
+    ['init-reveal-adjudication.mjs', [reveal]],
   ]) {
     const prepared = spawnSync(process.execPath, [path.join(f.root, 'tools', tool), ...argv], { encoding: 'utf8' })
     assert.equal(prepared.status, 0, `${tool}: ${prepared.stderr}`)
@@ -663,9 +664,9 @@ async function prepareContractReveal(f) {
   const fetcher = async rawUrl => {
     const u = new URL(rawUrl), date = u.searchParams.get('date')?.replaceAll('/', '')
     let body
-    if (u.pathname.endsWith('/MI_INDEX')) body = { stat: 'OK', date, tables: u.searchParams.get('type') === 'IND' ? [{ title: '報酬指數(臺灣證券交易所)', fields: ['報酬指數', '收盤指數'], data: [['發行量加權股價報酬指數', date === '20261106' ? 1010 : 1000]] }] : [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '收盤價'], data: snapshot.calls.filter(c => c.market === 'twse').map(c => [c.code, c.name, date === '20261106' ? (c.code === '6805' ? 106 : c.code === '2355' ? 111 : 96) : 100]).concat([['9998', 'fixture上市', 100]]) }] }
-    else if (u.pathname.endsWith('/dailyQuotes')) body = { stat: 'ok', date, tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: snapshot.calls.filter(c => c.market === 'tpex').map(c => [c.code, c.name, date === '20261106' ? 96 : 100]).concat([['9999', 'fixture上櫃', 100]]) }] }
-    else if (u.pathname.endsWith('/TWT49U')) body = { stat: '很抱歉，沒有符合條件的資料!', strDate: '20261030', endDate: '20261106', data: [] }
+    if (u.pathname.endsWith('/MI_INDEX')) body = { stat: 'OK', date, tables: u.searchParams.get('type') === 'IND' ? [{ title: '報酬指數(臺灣證券交易所)', fields: ['報酬指數', '收盤指數'], data: [['發行量加權股價報酬指數', date === end ? 1010 : 1000]] }] : [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '收盤價'], data: snapshot.calls.filter(c => c.market === 'twse').map(c => [c.code, c.name, date === end ? (c.code === '6805' ? 106 : c.code === '2355' ? 111 : 96) : 100]).concat([['9998', 'fixture上市', 100]]) }] }
+    else if (u.pathname.endsWith('/dailyQuotes')) body = { stat: 'ok', date, tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: snapshot.calls.filter(c => c.market === 'tpex').map(c => [c.code, c.name, date === end ? 96 : 100]).concat([['9999', 'fixture上櫃', 100]]) }] }
+    else if (u.pathname.endsWith('/TWT49U')) body = { stat: '很抱歉，沒有符合條件的資料!', strDate: start, endDate: end, data: [] }
     else if (u.pathname.endsWith('/tpex_exright_prepost')) body = [{ ExRrightsExDividendDate: '1150101', SecuritiesCompanyCode: '9999' }]
     else if (u.pathname.endsWith('/tpex_spendi_history')) body = [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1150101', DateOfResumedTrading: '1150102' }]
     else if (/\/(TWTAUU|TWTB8U)$/u.test(u.pathname)) body = { stat: 'OK', title: u.pathname.endsWith('TWTAUU') ? '減資' : '變更股票面額', strDate: u.searchParams.get('startDate'), endDate: u.searchParams.get('endDate'), params: { action: u.pathname.split('/').at(-1), ...Object.fromEntries(u.searchParams) }, fields: ['恢復買賣日期', '股票代號'], data: [] }
@@ -674,9 +675,72 @@ async function prepareContractReveal(f) {
     fs.writeFileSync(path.join(rawDir, `${hash}.json`), raw)
     return { json: body, raw_sha256: hash }
   }
-  f.json('ep70/reveal-scan-contract.json', await collectRevealScan({ episodeArg: 'ep70', podcastDir: f.root, fetcher }))
-  fs.writeFileSync(path.join(f.root, 'test-clock.mjs'), `const D=Date;globalThis.Date=class extends D{constructor(...a){super(...(a.length?a:['2026-11-06T10:00:00Z']))}static now(){return new D('2026-11-06T10:00:00Z').valueOf()}}`)
+  f.json(`${reveal}/reveal-scan-contract.json`, await collectRevealScan({ episodeArg: reveal, podcastDir: f.root, fetcher }))
+  fs.writeFileSync(path.join(f.root, 'test-clock.mjs'), `const D=Date;globalThis.Date=class extends D{constructor(...a){super(...(a.length?a:['${revealAir}T10:00:00Z']))}static now(){return new D('${revealAir}T10:00:00Z').valueOf()}}`)
 }
+
+// 假集數、假代號：12-18 發的卡，下一個週五 12-25 休市。
+const holidayReveal = { ep: 'ep902', reveal: 'ep904', source: 'previous-window', air: '2026-12-18', revealAir: '2026-12-25', last: '2026-12-24' }
+function holidayCard(t) {
+  const f = fixture(t, 'ep902')
+  f.json('roster.json', { episode: 'EP902', calls: [{ code: '9990', name: '假股甲', order: 1, quadrant: 2 }] })
+  const official = read(path.join(f.root, 'official.json')), twse = official.sources.find(row => row.market === 'twse')
+  const rows = Buffer.from(JSON.stringify([{ 公司代號: '9990', 公司簡稱: '假股甲' }])).toString('base64')
+  const receipt = JSON.stringify({ status: 200, final_url: twse.url, body_base64: rows })
+  Object.assign(twse, { fetch_receipt_base64: Buffer.from(receipt).toString('base64'), fetch_receipt_sha256: sha(receipt) })
+  f.json('official.json', official)
+  const html = '<section data-role="quadrants"><article data-quadrant="2"><div class="q-stock" data-stock-code="9990">假股甲 9990</div></article></section>'
+  fs.writeFileSync(path.join(f.root, 'card.html'), html)
+  const args = prospective(f)
+  args[args.indexOf('--card-sha256') + 1] = sha(html)
+  f.json('scan-roster.json', { episode: 'EP902', expressed_ranking: [{ stock_id: '9990', name: '假股甲' }], flow_out_ranking: [], divergence_ranking: [] })
+  f.json('episode-registry.json', { episodes: {
+    ep902: { episode: 902, slot_type: 'fri', air_date: '2026-12-18' },
+    ep904: { episode: 904, slot_type: 'fri', air_date: '2026-12-25' },
+  } })
+  const clock = path.join(f.root, 'test-clock.mjs')
+  fs.writeFileSync(clock, fs.readFileSync(clock, 'utf8').replaceAll('2026-10-31T11:00:00Z', '2026-12-18T11:00:00Z'))
+  const frozen = f.run('freeze', args)
+  assert.equal(frozen.status, 0, frozen.stderr)
+  return f
+}
+
+test('休市日登記前凍的圖卡用最後完整交易日開獎：錄音關卡、結算、重驗都過，快照不動', async t => {
+  const { checkResearchMainlineRevealState } = await import('./check-research-mainline-strategy.mjs')
+  for (const window of [{ end: '2026-12-25' }, null]) {
+    const f = holidayCard(t)
+    if (window) legacyWindowFixture(f, window)
+    const before = fs.readFileSync(f.snapshot)
+    assert.equal(read(f.snapshot).window.end, window ? '2026-12-25' : '2026-12-24')
+    await prepareContractReveal(f, holidayReveal)
+    assert.equal(checkResearchMainlineRevealState(f.root, 'ep904').settlement_status, 'NOT_APPLICABLE_OWNER_TYPED')
+    const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle'])
+    assert.equal(settled.status, 0, settled.stderr)
+    const [item] = read(path.join(f.root, 'ep904/scoring-population.json')).items
+    assert.deepEqual([item.verdict, item.excess_pp], ['中', -5])
+    const verified = f.run('verify', ['--source', 'owner-ruled-card'])
+    assert.equal(verified.status, 0, verified.stderr)
+    assert.deepEqual(fs.readFileSync(f.snapshot), before)
+  }
+})
+
+test('休市日登記前凍的圖卡：鎖的窗尾寫回休市日，或兩份卡檔窗尾不同，照樣擋', async t => {
+  const { checkResearchMainlineRevealState } = await import('./check-research-mainline-strategy.mjs')
+  const f = holidayCard(t)
+  legacyWindowFixture(f, { end: '2026-12-25' })
+  await prepareContractReveal(f, holidayReveal)
+  const file = name => path.join(f.root, name)
+  const lock = read(file('ep904/definition-lock.json'))
+  f.json('ep904/definition-lock.json', { ...lock, evaluation_window: { ...lock.evaluation_window, end: '2026-12-25' } })
+  assert.throws(() => checkResearchMainlineRevealState(f.root, 'ep904'), /reveal window 與source snapshot 不一致/)
+  const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle'])
+  assert.notEqual(settled.status, 0); assert.match(settled.stderr, /來源／窗口不符/)
+  const contracts = read(file('ep902/forecast-contracts.json'))
+  f.json('ep902/forecast-contracts.json', { ...contracts, window: { ...contracts.window, end: '2026-12-24' } })
+  lock.scoring_population.source_contract_snapshot.sha256 = sha(fs.readFileSync(file('ep902/forecast-contracts.json')))
+  f.json('ep904/definition-lock.json', lock)
+  assert.throws(() => checkResearchMainlineRevealState(f.root, 'ep904'), /reveal window 與source snapshot 不一致/)
+})
 
 test('EP70 從凍結契約與真 producer 的同組測試價格走 compute-verdicts，可逐 byte 重現', async t => {
   const f = fixture(t, 'ep68')

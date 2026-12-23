@@ -41,7 +41,7 @@ import { checkResearchMainlineRawManifest } from './lib/research-mainline-raw-ma
 import { spawnSync } from 'node:child_process'
 import { hasIndependentMainline } from './lib/friday-release-route.mjs'
 import { assertBackfillWindow, independentSourceForReveal, verifyMainlineLock, verifyCashBackfill } from './settle-research-mainline.mjs'
-import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { confirmedDualMarketClosure, revealWindowEnd } from './lib/market-closure.mjs'
 
 const USAGE = `Usage:
   node podcast/tools/check-research-mainline-strategy.mjs <episode>
@@ -472,8 +472,9 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput, { week
   if (contracts.parent_population !== 'published-calls.json') fail('source parent_population 不一致')
   const expectedWindow = lock.evaluation_window
   for (const snapshot of [parent, contracts]) {
-    if (snapshot.window?.start !== expectedWindow?.start || snapshot.window?.end !== expectedWindow?.end) fail('reveal window 與source snapshot 不一致')
+    if (snapshot.window?.start !== expectedWindow?.start || snapshot.window?.end !== parent.window?.end) fail('reveal window 與source snapshot 不一致')
   }
+  if (revealWindowEnd(parent) !== expectedWindow?.end) fail('reveal window 與source snapshot 不一致')
   const expectedRevealEnd = confirmedDualMarketClosure(current.air_date)?.last_complete_session
     ?? current.air_date
   if (expectedRevealEnd !== expectedWindow?.end) {

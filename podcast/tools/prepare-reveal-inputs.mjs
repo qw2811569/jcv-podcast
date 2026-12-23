@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { evaluationOrderProblems } from './lib/evaluation-plan.mjs'
-import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { confirmedDualMarketClosure, revealWindowEnd } from './lib/market-closure.mjs'
 
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -46,7 +46,7 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
       if (entry.slot_type !== 'fri' || entry.episode >= current.episode) continue
       if (!fs.existsSync(path.join(podcastDir, key, 'published-calls.json'))) continue
       const candidate = read(podcastDir, `${key}/published-calls.json`).value
-      if (candidate.window?.end === expectedWindowEnd) matches.push(key)
+      if (revealWindowEnd(candidate) === expectedWindowEnd) matches.push(key)
     }
     if (matches.length !== 1) fail(`previous-window 必須exact一集，找到 ${matches.length}：${matches.join(',')}`)
     sourceArg = matches[0]
@@ -66,7 +66,8 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
   if (parent.forecast_role_policy !== 'quadrants-v2') fail('只支援現行 quadrants-v2 policy')
   const window = { start: date(parent.window?.start, 'window.start'), end: date(parent.window?.end, 'window.end') }
   same(window, { start: issuance.window?.start, end: issuance.window?.end }, 'source window')
-  if (window.start >= window.end || priceStart >= window.start) fail('觀察窗／計價窗順序不合法')
+  window.end = revealWindowEnd(parent)
+  if (window.start > window.end || priceStart >= window.start) fail('觀察窗／計價窗順序不合法')
   if (window.end !== expectedWindowEnd) {
     fail(`source window.end 必須等於本集最後完整交易日 ${expectedWindowEnd}`)
   }

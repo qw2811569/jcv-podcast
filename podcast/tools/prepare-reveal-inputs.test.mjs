@@ -107,3 +107,56 @@ test('已確認雙市場休市：開獎窗綁最後完整交易日，不要求�
   assert.equal(result.lock.evaluation_window.end, '2026-09-24')
   assert.equal(result.lock.price_window.end, '2026-09-24')
 })
+
+// 假集數、假代號。預設是 12-18 發的卡，窗尾落在後來才登記的休市日 12-25。
+function holidayCard(t, { air = '2026-12-18', reveal = '2026-12-25', window = { start: '2026-12-21', end: '2026-12-25' }, card = {} } = {}) {
+  const f = fixture(t)
+  const { ep52, ep54, ...rest } = f.read('episode-registry.json').episodes
+  assert.deepEqual(rest, {})
+  f.write('episode-registry.json', { schema_version: 1, active_episode: 'ep904', episodes: {
+    ep902: { ...ep52, episode: 902, air_date: air, previous_published_episode: 'ep901' },
+    ep904: { ...ep54, episode: 904, air_date: reveal, previous_published_episode: 'ep902' },
+  } })
+  fs.renameSync(path.join(f.root, 'ep52'), path.join(f.root, 'ep902'))
+  fs.renameSync(path.join(f.root, 'ep54'), path.join(f.root, 'ep904'))
+  for (const [file, extra] of [['ep902/published-calls.json', card], ['ep902/forecast-contracts.json', {}]]) {
+    const text = JSON.stringify(f.read(file)).replaceAll('EP52', 'EP902').replaceAll('ep52', 'ep902').replaceAll('2455', '9990')
+    f.write(file, { ...JSON.parse(text), window, ...extra })
+  }
+  const options = { ...f.options, episodeArg: 'ep904', sourceArg: 'previous-window', priceStart: air, now: new Date(`${reveal}T10:00:00Z`) }
+  const cli = tool => spawnSync(process.execPath, [path.join(f.root, 'tools', tool), 'ep904'], { encoding: 'utf8' })
+  return { ...f, options, cli }
+}
+
+test('休市日登記前凍的圖卡：窗尾是休市日就用最後完整交易日開獎，卡片不動', (t) => {
+  const f = holidayCard(t)
+  const card = path.join(f.root, 'ep902/published-calls.json'), before = fs.readFileSync(card)
+  const { lock } = prepareRevealInputs({ ...f.options, write: true })
+  assert.deepEqual([lock.evaluation_window.start, lock.evaluation_window.end, lock.price_window.end], ['2026-12-21', '2026-12-24', '2026-12-24'])
+  for (const tool of ['check-definition-lock.mjs', 'init-reveal-adjudication.mjs']) {
+    const run = f.cli(tool)
+    assert.equal(run.status, 0, `${tool}\n${run.stdout}\n${run.stderr}`)
+  }
+  assert.deepEqual(prepareRevealInputs({ ...f.options, check: true }).lock, lock)
+  assert.deepEqual(fs.readFileSync(card), before)
+})
+
+test('已蓋休市表版本名的圖卡，窗尾寫休市日照樣擋', (t) => {
+  const f = holidayCard(t, { card: { window_calendar_version: 'market-closure-v2' } })
+  assert.throws(() => prepareRevealInputs(f.options), /找到 0/)
+  assert.throws(() => prepareRevealInputs({ ...f.options, sourceArg: 'ep902' }), /最後完整交易日 2026-12-24/)
+})
+
+test('整週只開一天，起訖同一天可以開獎；起訖顛倒照擋', (t) => {
+  const week = { air: '2027-01-29', reveal: '2027-02-05' }
+  const f = holidayCard(t, { ...week, window: { start: '2027-02-01', end: '2027-02-01' } })
+  const { lock } = prepareRevealInputs({ ...f.options, write: true })
+  assert.deepEqual([lock.evaluation_window.start, lock.evaluation_window.end], ['2027-02-01', '2027-02-01'])
+  assert.equal(f.cli('check-definition-lock.mjs').status, 0)
+  f.write('ep904/definition-lock.json', { ...lock, evaluation_window: { start: '2027-02-02', end: '2027-02-01' } })
+  const reversed = f.cli('check-definition-lock.mjs')
+  assert.notEqual(reversed.status, 0)
+  assert.match(reversed.stderr + reversed.stdout, /起訖顛倒/)
+  const wrong = holidayCard(t, { ...week, window: { start: '2027-02-02', end: '2027-02-01' } })
+  assert.throws(() => prepareRevealInputs(wrong.options), /順序不合法/)
+})

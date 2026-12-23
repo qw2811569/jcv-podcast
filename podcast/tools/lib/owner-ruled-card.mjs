@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'parse5'
 import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
-import { confirmedDualMarketClosure, WINDOW_CALENDAR_VERSION } from './market-closure.mjs'
+import { confirmedDualMarketClosure, revealWindowEnd, WINDOW_CALENDAR_VERSION } from './market-closure.mjs'
 import { hasFridayCopy } from './friday-copy-amendment.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -1127,6 +1127,7 @@ function settleOwnerRuledCard(root, ep, snapshot, priceFile, args) {
 function computeContractResult(root, snapshot) {
   const ep = snapshot.episode.toLowerCase()
   const reveal = snapshot.reveal_episode.toLowerCase()
+  const windowEnd = revealWindowEnd(snapshot)
   const lock = json(path.join(root, reveal, 'definition-lock.json'))
   const contractsPath = `${ep}/forecast-contracts.json`
   const publishedPath = `${ep}/published-calls.json`
@@ -1134,11 +1135,11 @@ function computeContractResult(root, snapshot) {
     const ref = lock.scoring_population?.[key]
     requireThat(ref?.path === relative && ref.sha256 === sha(regular(root, relative)), `凍結契約／母體 pin 不符 ${key}`)
   }
-  requireThat(lock.scoring_population.source_episode === snapshot.episode && lock.evaluation_window?.start === snapshot.window.start && lock.evaluation_window?.end === snapshot.window.end, 'definition-lock 與凍結 contract 來源／窗口不符')
+  requireThat(lock.scoring_population.source_episode === snapshot.episode && lock.evaluation_window?.start === snapshot.window.start && lock.evaluation_window?.end === windowEnd, 'definition-lock 與凍結 contract 來源／窗口不符')
   const adjudication = json(path.join(root, reveal, 'reveal-adjudication.json'))
   requireThat(adjudication.post_result_adjudication === null && isDeepStrictEqual(adjudication.profile_snapshots, {}), '只認凍結契約，不接受事後 adjudication／profile')
   const scan = checkStoredRevealScan({ episodeArg: reveal, podcastDir: root })
-  requireThat(scan.meta.price_window.start === snapshot.selection_week_end && scan.meta.price_window.end === snapshot.window.end, '官方價格窗口與凍結 contract 不符')
+  requireThat(scan.meta.price_window.start === snapshot.selection_week_end && scan.meta.price_window.end === windowEnd, '官方價格窗口與凍結 contract 不符')
   const relatives = [publishedPath, contractsPath, `${reveal}/definition-lock.json`, `${reveal}/reveal-adjudication.json`, `${reveal}/reveal-scan-contract.json`]
   const evidence = snapshot.card_source.endsWith('.png') ? `${ep}/${MODE}/card-evidence.html` : snapshot.card_source
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-compute-'))

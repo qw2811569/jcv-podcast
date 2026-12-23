@@ -85,6 +85,14 @@ export function cardWindowClosure(day) {
   return Object.hasOwn(BACKFILLED_CLOSURES, day) ? null : confirmedDualMarketClosure(day)
 }
 
+// 圖卡開獎用的窗尾。有 window_calendar_version 的卡，凍結時已照休市表算好，原樣使用。
+// 更早的卡，窗尾可能是後來才登記的休市日，改用最後完整交易日開獎。只換算日期，不改卡。
+export function revealWindowEnd(card) {
+  const end = card.window?.end
+  if (Object.hasOwn(card, 'window_calendar_version')) return end
+  return confirmedDualMarketClosure(end)?.last_complete_session ?? end
+}
+
 export const CLOSED_AIR_DATE_RECHECK = '2026-09-25 上市與上櫃中秋節休市；行情截至 2026-09-24，不存在 2026-09-25 收盤或當日法人資料。'
 
 export function requiredClosureRecheck(airDate) {
