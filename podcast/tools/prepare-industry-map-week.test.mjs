@@ -1187,6 +1187,42 @@ test('JP-31：RSS 讀不到（網路／檔案失敗）不當成已發布，錯�
   }
 })
 
+// 2026-12-23：15:01、16:00 都讀得到 RSS，17:00 主機連不上，已上架一週的 ep81 結不了，研究 brief 整條停住。
+test('JP-31：RSS 連不上但上次抓到的 RSS 已有這些集數 → 照樣結算，checked_at 是那份 RSS 的抓取時間；沒存過就照舊擋', (t) => {
+  const root = jp31Fixture(t)
+  const before = stateRaw(root)
+  // 代理指到沒人聽的本機埠：立刻連線失敗，不碰外部網路。
+  const env = { ...process.env, https_proxy: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', no_proxy: '', NO_PROXY: '' }
+  const prepare = () => spawnSync(process.execPath, [TOOL, '--prepare', '--episode', 'ep59', '--write', '--podcast-dir', root], { cwd: root, encoding: 'utf8', env })
+
+  let child = prepare()
+  assert.equal(child.status, 1, child.stdout)
+  assert.match(child.stderr, /ep51 RSS 讀不到，無法證明已上架（fail-closed，不當成已發布）/u)
+  assert.equal(stateRaw(root), before)
+
+  const sync = spawnSync('/usr/bin/python3', ['-B', '-c', [
+    'import importlib.util, io, sys, urllib.request',
+    "spec = importlib.util.spec_from_file_location('sync_published_registry', sys.argv[1])",
+    'mod = importlib.util.module_from_spec(spec)',
+    'spec.loader.exec_module(mod)',
+    "urllib.request.urlopen = lambda *args, **kwargs: io.BytesIO(open(sys.argv[2], 'rb').read())",
+    "raise SystemExit(mod.main(['--podcast-dir', sys.argv[3], '--write']))",
+  ].join('\n'), RSS_SYNC, writeRss(root, Object.values(JP31_ITEMS)), root], { encoding: 'utf8' })
+  assert.equal(sync.status, 0, sync.stderr)
+  const { fetched_at: fetchedAt } = JSON.parse(fs.readFileSync(path.join(root, 'data/rss-last-good/source.json'), 'utf8'))
+
+  child = prepare()
+  assert.equal(child.status, 0, child.stderr)
+  const settled = state(root).episodes.slice(0, 4)
+  assert.deepEqual(settled.map((entry) => [entry.episode, entry.stage]), [['ep51', 'covered'], ['ep53', 'covered'], ['ep55', 'covered'], ['ep57', 'covered']])
+  for (const entry of settled) {
+    assert.equal(entry.publication_ref.checked_at, fetchedAt)
+    assert.equal(entry.auto_settlement.settled_at, fetchedAt)
+  }
+  child = run(root, '--status', '--episode', 'ep59')
+  assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`)
+})
+
 test('JP-31：registry 尚未 published 的集數不查 RSS、不記 covered；deferred 與真停播週照舊擋', (t) => {
   let root = jp31Fixture(t, { unpublished: ['ep57'] })
   let before = stateRaw(root)

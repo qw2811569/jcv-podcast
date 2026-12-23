@@ -57,7 +57,7 @@ function usage() {
     'finalize deferred：--outcome deferred --reason <未完成原因> --write',
     'prepare 自動結算（JP-31）：前面週三集數 prepared 未結或整週缺 entry 時，registry published 且',
     '      sync-published-registry.py --proof 證實 RSS 已上架 → 自動記 covered（auto_settlement）；',
-    '      其餘（未上架、RSS 讀不到、registry 未 published、deferred）照舊擋。--rss-file 同樣只供測試',
+    '      其餘（未上架、RSS 讀不到且上次抓到的也不能證明、registry 未 published、deferred）照舊擋。--rss-file 同樣只供測試',
   ].join('\n')
 }
 
@@ -967,7 +967,7 @@ function rssPublicationProof(podcastDir, episodeArg, rssFile) {
   const child = spawnSync(SYSTEM_PYTHON, args, { encoding: 'utf8', timeout: 60_000 })
   if (child.status !== 0) {
     const detail = String(child.stderr || child.stdout || child.error?.message || '').trim().slice(0, 300)
-    // exit 3＝RSS 抓不到或不是有效 XML：那是「今天沒有證據」，不是「沒上架」，更不是已上架。
+    // exit 3＝RSS 抓不到或不是有效 XML，上次抓到的那份也不能證明：那是「今天沒有證據」，不是「沒上架」，更不是已上架。
     // rssUnavailable：今天拿不到 RSS（含逾時沒跑完），呼叫端同一輪不再對別集重抓。
     if (child.status === 3) throw Object.assign(new Error(`${episodeArg} RSS 讀不到，無法證明已上架（fail-closed，不當成已發布）：${detail}`), { rssUnavailable: true })
     if (child.error || child.status === null) throw Object.assign(new Error(`${episodeArg} RSS 驗證程式沒有跑完（${detail}），不當成已發布`), { rssUnavailable: true })
@@ -976,7 +976,9 @@ function rssPublicationProof(podcastDir, episodeArg, rssFile) {
   let parsed
   try { parsed = JSON.parse(child.stdout) } catch { throw new Error(`${episodeArg} RSS 上架證明不是 JSON`) }
   if (parsed?.status !== 'PROVEN' || parsed.proof?.episode !== episodeArg) throw new Error(`${episodeArg} RSS 上架證明不完整`)
-  return { role: 'rss_publication', ...parsed.proof, rss_sha256: parsed.rss_sha256, checked_at: new Date().toISOString() }
+  // 當下讀不到 RSS、改用上次抓到的那份時，查驗時間是那份的抓取時間，不是現在。
+  const checkedAt = parsed.rss_source === 'last_good' ? parsed.rss_fetched_at : new Date().toISOString()
+  return { role: 'rss_publication', ...parsed.proof, rss_sha256: parsed.rss_sha256, checked_at: checkedAt }
 }
 
 function finalizeState(podcastDir, contract, loaded, options) {
