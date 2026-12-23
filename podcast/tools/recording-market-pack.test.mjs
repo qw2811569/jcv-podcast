@@ -593,3 +593,33 @@ console.log('PASS stub')
     assert.equal(fs.existsSync(path.join(episodeDir, 'sector-board.json')), true)
   })
 }
+
+test('JP-83 1：TPEx highlight 官方「查無資料，請重新輸入日期查詢。」須輸出 TPEX_NOT_PUBLISHED', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-hl-nodata-'))
+  cleanupDir(t, root)
+  const fixture = installCollectorFixture(root)
+  const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+  // 使用固定歷史交易日搭配 JCV_POSTCLOSE_DATE，避免 CI 在台北 15:00 前觸發盤中擋件。
+  fs.writeFileSync(
+    path.join(cacheDir, 'tpex_hl_20260817.json'),
+    JSON.stringify({ date: '20260817', stat: '查無資料，請重新輸入日期查詢。' }),
+  )
+  const outDir = path.join(root, 'out')
+  const child = spawnSync(process.execPath, [
+    fixture.collector,
+    '--episode', 'ep99',
+    '--sessions', '2026-08-14,2026-08-17',
+    '--out', outDir,
+  ], {
+    cwd: fixture.podcastDir,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      PODCAST_OFFICIAL_OFFLINE: '1',
+      JCV_POSTCLOSE_DATE: '2026-08-17',
+    },
+  })
+  assert.equal(child.status, 1, child.stdout + child.stderr)
+  assert.match(child.stderr, /^MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-17$/m, child.stderr)
+  assert.equal(fs.existsSync(path.join(outDir, 'market-pack.draft.json')), false)
+})
