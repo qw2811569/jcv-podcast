@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "0bd4dd24ad2293379bb6072bfe5e09e6f175140233655bc5e257fb7b335ddde4"
+      "sha256": "40e241b542006735bfca7adbc18a091a407a8114a131cc5e976156ac60a505f4"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -251,7 +251,7 @@
     },
     {
       "path": "podcast/tools/asr-fixes.json",
-      "sha256": "67a26ebf19e10083df4735192cdf55d70752acc44536c67ef8d13858983269a5"
+      "sha256": "8486dd56d56d419b91b25d22b9dfbacaf1ecdb56517a18b6e2e8a5d12d0ba9e1"
     },
     {
       "path": "podcast/tools/audience-brief.template.json",
