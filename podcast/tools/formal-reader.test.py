@@ -983,5 +983,55 @@ class PdfCapacityDeferralTest(unittest.TestCase):
                 mainline = m.collect(request, mainline_only=True)
             self.assertEqual({r['path'] for r in mainline['files']}, {'episode-registry.json', issuance_path})
 
+    def test_mac_local_over_capacity_pinned_pdf_glob_dedup_and_grow_during_hash(self):
+        # mac_local=True over-capacity pinned PDF goes through open_original:
+        # valid SHA degrades to :capacity gap; mismatched SHA still stops.
+        with tempfile.TemporaryDirectory() as tmp:
+            helper = MacFormalRootTest()
+            volume, clone, root = helper.tree(Path(tmp).resolve())
+            put = self.materials_tree(root)
+            pdf_raw = b'%PDF-mac' + b'm' * 1200
+            put('data/raw/doc-mac.pdf', pdf_raw)
+            good_ref = self.pin(root, 'data/raw/doc-mac.pdf')
+            put('ep68/cowork/brief.research.json', json.dumps({'required_inputs': [good_ref]}).encode())
+            request = {'episode': 'auto', 'air_date': '2026-10-30', 'slot': 'fri', 'require_active': True}
+            with patch.object(m, 'MAX_FILE', 900):
+                snapshot = helper.context(volume, clone, root, call=lambda: m.collect(request, mac_local=True))
+            self.assertNotIn('data/raw/doc-mac.pdf', [r['path'] for r in snapshot['files']])
+            self.assertEqual(snapshot['gaps'].count('data/raw/doc-mac.pdf:capacity'), 1)
+            bad_ref = {**good_ref, 'sha256': '0' * 64}
+            put('ep68/cowork/brief.research.json', json.dumps({'required_inputs': [bad_ref]}).encode())
+            with patch.object(m, 'MAX_FILE', 900), self.assertRaisesRegex(
+                    ValueError, r'^SOURCE_REFERENCE_BINDING_MISMATCH: data/raw/doc-mac\.pdf$'):
+                helper.context(volume, clone, root, call=lambda: m.collect(request, mac_local=True))
+
+        # Same PDF in both required_inputs and editorial-intake-sources glob while over capacity
+        # logs exactly one :capacity gap and is not collected.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, ep, request = self.episode_tree(root, 'wed')
+            rel = f'{ep}/editorial-intake-sources/both.pdf'
+            put(rel, b'%PDF-both' + b'b' * 1200)
+            put(f'{ep}/cowork/brief.research.json', json.dumps({'required_inputs': [self.pin(root, rel)]}).encode())
+            with patch.object(m, 'MAX_FILE', 900):
+                snapshot = self.collect(root, request)
+            self.assertNotIn(rel, [r['path'] for r in snapshot['files']])
+            self.assertEqual(snapshot['gaps'].count(f'{rel}:capacity'), 1)
+
+        # Over-capacity pinned PDF growing during streaming hash read raises SOURCE_CHANGED_DURING_READ.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, ep, request = self.episode_tree(root, 'wed')
+            rel = 'data/raw/doc-grow.pdf'
+            raw = b'%PDF-grow' + b'g' * 1200
+            put(rel, raw)
+            put(f'{ep}/cowork/brief.research.json', json.dumps({'required_inputs': [self.pin(root, rel)]}).encode())
+            native_open = m.open_original
+            def growing_open(source_root, path, mac_local):
+                if Path(path) == source_root / rel:
+                    return io.BytesIO(raw + b'!')
+                return native_open(source_root, path, mac_local)
+            with patch.object(m, 'MAX_FILE', 900), patch.object(m, 'open_original', growing_open), \
+                    self.assertRaisesRegex(ValueError, r'^SOURCE_CHANGED_DURING_READ: data/raw/doc-grow\.pdf$'):
+                self.collect(root, request)
+
 
 if __name__ == '__main__': unittest.main()
