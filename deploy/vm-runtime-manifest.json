@@ -1519,7 +1519,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "14433fbf473c0d8c5290cf08efb0115f447c7d909343c97416b4114cc770914a"
+      "sha256": "c6ebb15c057b2c1ab56b5311d7eb25e7d3f775e45852ed76f0d763b86f20b10a"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1551,7 +1551,7 @@
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
-      "sha256": "35c20331972c9fd4fefded6301988337a09a83aee6f9fab1030a74883be40f4f"
+      "sha256": "710222537456bd318e07ecffc329dc48f3d1524b41af5636343f653aa7eb34a5"
     },
     {
       "path": "podcast/tools/prepare-industry-map.mjs",
@@ -1719,7 +1719,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-drive.py",
-      "sha256": "b55313460ca01aa00c7629e4ce6652e4f4eb5eb9aead733af472a581b25cfcba"
+      "sha256": "6e06fd99284f1b62edafaa6ce572120373553edf82ef6be283d4a8760402737d"
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
@@ -1819,7 +1819,7 @@
     },
     {
       "path": "podcast/tools/sync-published-registry.py",
-      "sha256": "60059140a4b3a5607177c6cb804d08ffc0c352b148a96f23ecb662ccb668fef7"
+      "sha256": "563e9119b3178bab4ef89457012db17f960ef72532834677616a82ef8cc927d8"
     },
     {
       "path": "podcast/tools/sync-staged-recording-notion.mjs",

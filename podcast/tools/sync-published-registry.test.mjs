@@ -147,9 +147,9 @@ test('reconcile 保留容許晚一天語義，但同一未來 item 不能通過 
 })
 
 // ---- 2026-12-23：17:00 RSS 主機連不上，一小時前才證實過的上架又變成「沒有證據」 ----
-// 不碰網路：在同一支直譯器裡換掉 urlopen，其餘照 main() 原路走。feed＝檔案路徑、'down' 或 'hang'。
+// 不碰網路：在同一支直譯器裡換掉 urlopen，其餘照 main() 原路走。feed＝檔案路徑、'down'、'hang'、'html'、'empty-rss'、'incomplete'、'timeout' 或 'http:<code>'；模擬寫檔中斷另用環境變數 SYNC_TEST_CRASH=before-replace|after-replace。
 const LIVE_DRIVER = `
-import importlib.util, io, sys, time, urllib.error, urllib.request
+import http.client, importlib.util, io, os, sys, time, urllib.error, urllib.request
 tool, feed, limit, *argv = sys.argv[1:]
 spec = importlib.util.spec_from_file_location('sync_published_registry', tool)
 mod = importlib.util.module_from_spec(spec)
@@ -163,27 +163,60 @@ def urlopen(request, timeout):
                 pass
     if feed in ('down', 'hang'):
         raise urllib.error.URLError('synthetic outage')
+    if feed == 'timeout':
+        raise TimeoutError('synthetic timeout')
+    if feed == 'incomplete':
+        class BrokenBody:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): raise http.client.IncompleteRead(b'<rss><channel>', 1024)
+        return BrokenBody()
+    if feed.startswith('http:'):
+        code = int(feed.split(':', 1)[1])
+        raise urllib.error.HTTPError(request.full_url, code, f'Status {code}', {}, io.BytesIO(b'error'))
+    if feed == 'html':
+        return io.BytesIO(b'<html>502 Bad Gateway</html>')
+    if feed == 'empty-rss':
+        return io.BytesIO(b'<rss><channel></channel></rss>')
     return io.BytesIO(open(feed, 'rb').read())
 urllib.request.urlopen = urlopen
 if limit != '-':
     mod.PROOF_FETCH_SECONDS = int(limit)
+crash_mode = os.environ.get('SYNC_TEST_CRASH')
+if crash_mode in ('before-replace', 'after-replace'):
+    real_replace = os.replace
+    def crash_replace(src, dst):
+        if crash_mode == 'before-replace':
+            os._exit(137)
+        real_replace(src, dst)
+        os._exit(137)
+    os.replace = crash_replace
 raise SystemExit(mod.main(argv))
 `
 
-function runLive(fx, feed, action, limit = '-') {
-  return spawnSync(python, ['-B', '-c', LIVE_DRIVER, tool, feed, limit, '--podcast-dir', fx.dir, ...action], { encoding: 'utf8' })
+function runLive(fx, feed, action, limit = '-', env = {}) {
+  return spawnSync(python, ['-B', '-c', LIVE_DRIVER, tool, feed, limit, '--podcast-dir', fx.dir, ...action], {
+    encoding: 'utf8',
+    env: { ...process.env, ...env },
+  })
 }
 
-const lastGood = (fx, name) => path.join(fx.dir, 'data/rss-last-good', name)
+const lastGoodDir = (fx) => path.join(fx.dir, 'data/rss-last-good')
+const lastGoodFile = (fx) => path.join(lastGoodDir(fx), 'last-good.json')
+const readLastGood = (fx) => JSON.parse(fs.readFileSync(lastGoodFile(fx), 'utf8'))
+const writeLastGood = (fx, data) => fs.writeFileSync(lastGoodFile(fx), JSON.stringify(data, null, 2) + '\n')
 const EP55 = item(55, 'Wed, 16 Sep 2026 16:00:00 GMT')
 
-test('RSS 連不上時，--proof 用本工具上次抓到且驗過的 RSS，並標明 last_good 與抓取時間', (t) => {
+test('RSS 連不上時，--proof 用本工具上次抓到且驗過的單檔 last-good.json，並標明 last_good 與抓取時間', (t) => {
   const fx = fixture(t, [EP55])
   const synced = runLive(fx, fx.rssFile, ['--write'])
   assert.equal(synced.status, 0, synced.stderr)
   assert.equal(JSON.parse(synced.stdout).status, 'NOOP')
-  assert.deepEqual(fs.readFileSync(lastGood(fx, 'feed.xml')), fs.readFileSync(fx.rssFile), '存的是原始 bytes')
-  assert.deepEqual(fs.readdirSync(path.join(fx.dir, 'data/rss-last-good')).sort(), ['feed.xml', 'source.json'], '不留暫存檔')
+  assert.deepEqual(fs.readdirSync(lastGoodDir(fx)).sort(), ['last-good.json'], '單一存檔且不留暫存檔')
+  const record = readLastGood(fx)
+  assert.deepEqual(Object.keys(record).sort(), ['fetched_at', 'rss_base64', 'sha256', 'source_url'])
+  assert.deepEqual(Buffer.from(record.rss_base64, 'base64'), fs.readFileSync(fx.rssFile), '存的是原始 bytes base64')
+  assert.equal(record.sha256, createHash('sha256').update(fs.readFileSync(fx.rssFile)).digest('hex'))
 
   const live = runLive(fx, fx.rssFile, ['--proof', 'ep55'])
   assert.equal(live.status, 0, live.stderr)
@@ -191,31 +224,33 @@ test('RSS 連不上時，--proof 用本工具上次抓到且驗過的 RSS，並�
   assert.equal(fresh.rss_source, 'live')
   assert.equal(Object.hasOwn(fresh, 'rss_fetched_at'), false)
 
-  const source = JSON.parse(fs.readFileSync(lastGood(fx, 'source.json'), 'utf8'))
+  const stored = readLastGood(fx)
   const down = runLive(fx, 'down', ['--proof', 'ep55'])
   assert.equal(down.status, 0, down.stderr)
   const { rss_source: from, rss_fetched_at: fetchedAt, ...rest } = JSON.parse(down.stdout)
   assert.equal(from, 'last_good')
-  assert.equal(fetchedAt, source.fetched_at)
+  assert.equal(fetchedAt, stored.fetched_at)
   assert.match(fetchedAt, /[+-]\d{2}:\d{2}$/u)
   assert.deepEqual({ ...rest, rss_source: 'live' }, fresh, '同一份 RSS，證明內容必須相同')
 })
 
-test('hostile：沒存過、沒有該集、被改過、不是 XML、出處不符、時間在未來或缺時區、抓取當時還沒上架，--proof 一律 exit 3', (t) => {
-  const edit = (fx, change) => {
-    const file = lastGood(fx, 'source.json')
-    fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), ...change }))
-  }
+test('hostile：沒存過、沒有該集、被改過、base64 壞掉、不是 XML、出處不符、時間在未來或缺時區、抓取當時還沒上架，--proof 一律 exit 3', (t) => {
+  const edit = (fx, change) => writeLastGood(fx, { ...readLastGood(fx), ...change })
   const inAnHour = new Date(Date.now() + 3_600_000)
   const cases = [
     ['第一次跑、沒存過', [EP55], (fx) => fs.rmSync(path.join(fx.dir, 'data'), { recursive: true })],
     ['沒有該集', [item(54, 'Fri, 11 Sep 2026 16:00:00 GMT')], () => {}],
-    ['bytes 被改過', [EP55], (fx) => fs.appendFileSync(lastGood(fx, 'feed.xml'), ' ')],
-    ['SHA 相符但不是 XML', [EP55], (fx) => {
-      fs.writeFileSync(lastGood(fx, 'feed.xml'), '<rss>')
-      edit(fx, { sha256: createHash('sha256').update('<rss>').digest('hex') })
+    ['bytes 被改過', [EP55], (fx) => {
+      const rec = readLastGood(fx)
+      const tampered = Buffer.concat([Buffer.from(rec.rss_base64, 'base64'), Buffer.from(' ')])
+      edit(fx, { rss_base64: tampered.toString('base64') })
     }],
-    ['出處檔壞掉', [EP55], (fx) => fs.writeFileSync(lastGood(fx, 'source.json'), '[]')],
+    ['base64 不合法', [EP55], (fx) => edit(fx, { rss_base64: 'not-valid-base64!!!' })],
+    ['SHA 相符但不是 XML', [EP55], (fx) => edit(fx, {
+      rss_base64: Buffer.from('<rss>').toString('base64'),
+      sha256: createHash('sha256').update('<rss>').digest('hex'),
+    })],
+    ['存檔壞掉', [EP55], (fx) => fs.writeFileSync(lastGoodFile(fx), '[]')],
     ['出處不是 RSS_URL', [EP55], (fx) => edit(fx, { source_url: 'https://example.com/rss' })],
     ['抓取時間在未來', [EP55], (fx) => edit(fx, { fetched_at: inAnHour.toISOString().replace('Z', '+00:00') })],
     ['抓取時間缺時區', [EP55], (fx) => edit(fx, { fetched_at: '2026-10-01T00:00:00' })],
@@ -260,11 +295,11 @@ test('只存自己抓到且有效的 RSS：--rss-file 與壞掉的回應都不�
   assert.equal(fs.existsSync(path.join(fx.dir, 'data')), false)
 
   assert.equal(runLive(fx, fx.rssFile, ['--check']).status, 0)
-  const kept = fs.readFileSync(lastGood(fx, 'feed.xml'))
+  const kept = fs.readFileSync(lastGoodFile(fx))
   const broken = path.join(fx.dir, 'broken.xml')
   fs.writeFileSync(broken, '<html>502 Bad Gateway')
   assert.equal(runLive(fx, broken, ['--check']).status, 3)
-  assert.deepEqual(fs.readFileSync(lastGood(fx, 'feed.xml')), kept)
+  assert.deepEqual(fs.readFileSync(lastGoodFile(fx)), kept)
   const fallback = runLive(fx, broken, ['--proof', 'ep55'])
   assert.equal(fallback.status, 0, fallback.stderr)
   assert.equal(JSON.parse(fallback.stdout).rss_source, 'last_good')
@@ -285,4 +320,94 @@ test('RSS 主機每個位址都不回應時，--proof 在時限內改用上次�
   assert.equal(result.status, 0, result.stderr)
   assert.equal(JSON.parse(result.stdout).rss_source, 'last_good')
   assert.ok(Date.now() - started < 10_000, `用了 ${Date.now() - started} ms`)
+})
+
+// ---- JP-81：區分 4xx 與暫時失敗、單檔原子替換、--last-good-only ----
+
+test('JP-81：HTTP 404／410／401／403 與空 RSS 清單有存檔也不可退回，exit 3 且訊息清楚', (t) => {
+  const fx = fixture(t, [EP55])
+  assert.equal(runLive(fx, fx.rssFile, ['--check']).status, 0)
+  for (const code of [404, 410, 401, 403]) {
+    const result = runLive(fx, `http:${code}`, ['--proof', 'ep55'])
+    assert.equal(result.status, 3, `HTTP ${code}: ${result.stdout}${result.stderr}`)
+    assert.equal(result.stdout, '', `HTTP ${code}`)
+    assert.match(result.stderr, new RegExp(`PUBLISHED_REGISTRY_SYNC_UNAVAILABLE .*HTTP ${code}`, 'u'), `HTTP ${code}`)
+    assert.doesNotMatch(result.stderr, /上次抓到的 RSS/u, `HTTP ${code} 不得讀存檔`)
+  }
+  const empty = runLive(fx, 'empty-rss', ['--proof', 'ep55'])
+  assert.equal(empty.status, 3, `empty-rss: ${empty.stdout}${empty.stderr}`)
+  assert.equal(empty.stdout, '', 'empty-rss')
+  assert.match(empty.stderr, /PUBLISHED_REGISTRY_SYNC_UNAVAILABLE .*沒有 channel\/item/u)
+  assert.doesNotMatch(empty.stderr, /上次抓到的 RSS/u, 'empty-rss 不得讀存檔')
+})
+
+test('JP-81：HTTP 408／425／429／500／503、連線失敗、逾時、讀到一半斷、回傳 HTML，有存檔就用存檔', (t) => {
+  const fx = fixture(t, [EP55])
+  assert.equal(runLive(fx, fx.rssFile, ['--check']).status, 0)
+  for (const feed of ['http:408', 'http:425', 'http:429', 'http:500', 'http:503', 'down', 'timeout', 'incomplete', 'html']) {
+    const result = runLive(fx, feed, ['--proof', 'ep55'])
+    assert.equal(result.status, 0, `${feed}: ${result.stdout}${result.stderr}`)
+    const parsed = JSON.parse(result.stdout)
+    assert.equal(parsed.status, 'PROVEN', feed)
+    assert.equal(parsed.rss_source, 'last_good', feed)
+  }
+})
+
+test('JP-81：單檔原子替換在 os.replace 前後被殺掉（os._exit(137)）時舊／新存檔完整可用，下次成功只清過期暫存檔、保留新暫存檔與其他檔', (t) => {
+  const fx = fixture(t, [EP55])
+  assert.equal(runLive(fx, fx.rssFile, ['--check']).status, 0)
+  const firstBytes = fs.readFileSync(lastGoodFile(fx))
+  const unrelated = path.join(lastGoodDir(fx), 'keep.txt')
+  fs.writeFileSync(unrelated, 'keep')
+
+  const updatedXml = path.join(fx.dir, 'rss-v2.xml')
+  fs.writeFileSync(updatedXml, `<rss><channel>${EP55}${item(54, 'Fri, 11 Sep 2026 16:00:00 GMT')}</channel></rss>`)
+
+  // 模擬 os.replace 之前被 SIGKILL 等級直接中斷：真實殘留 .last-good.json-*.tmp，舊存檔不變
+  const beforeCrash = runLive(fx, updatedXml, ['--proof', 'ep55'], '-', { SYNC_TEST_CRASH: 'before-replace' })
+  assert.equal(beforeCrash.status, 137)
+  const leftAfterBefore = fs.readdirSync(lastGoodDir(fx)).filter((n) => n.startsWith('.last-good.json-') && n.endsWith('.tmp'))
+  assert.equal(leftAfterBefore.length, 1, 'os._exit(137) 應真的留下未清掉的暫存檔')
+  assert.deepEqual(fs.readFileSync(lastGoodFile(fx)), firstBytes, 'os.replace 前中斷必須保留舊存檔')
+  const downAfterBeforeCrash = runLive(fx, 'down', ['--proof', 'ep55'])
+  assert.equal(downAfterBeforeCrash.status, 0, downAfterBeforeCrash.stderr)
+  assert.equal(JSON.parse(downAfterBeforeCrash.stdout).rss_source, 'last_good')
+
+  // 模擬 os.replace 之後被殺掉：新存檔已就位且可用
+  const afterCrash = runLive(fx, updatedXml, ['--proof', 'ep55'], '-', { SYNC_TEST_CRASH: 'after-replace' })
+  assert.equal(afterCrash.status, 137)
+  assert.deepEqual(Buffer.from(readLastGood(fx).rss_base64, 'base64'), fs.readFileSync(updatedXml), 'os.replace 後中斷新存檔已完整替換')
+  const downAfterAfterCrash = runLive(fx, 'down', ['--proof', 'ep54'])
+  assert.equal(downAfterAfterCrash.status, 0, downAfterAfterCrash.stderr)
+  assert.equal(JSON.parse(downAfterAfterCrash.stdout).rss_source, 'last_good')
+
+  // 剛寫好的暫存檔（未滿 1 小時）視為可能仍在寫入中，不誤刪；改成 2 小時前的過期暫存檔則會被清掉
+  const twoHoursAgo = (Date.now() - 2 * 3600_000) / 1000
+  const freshTmp = path.join(lastGoodDir(fx), '.last-good.json-fresh.tmp')
+  fs.writeFileSync(freshTmp, 'in-progress')
+  const staleTmp = path.join(lastGoodDir(fx), leftAfterBefore[0])
+  fs.utimesSync(staleTmp, twoHoursAgo, twoHoursAgo)
+
+  const recovered = runLive(fx, updatedXml, ['--check'])
+  assert.equal(recovered.status, 0, recovered.stderr)
+  assert.deepEqual(fs.readdirSync(lastGoodDir(fx)).sort(), ['.last-good.json-fresh.tmp', 'keep.txt', 'last-good.json'])
+  assert.equal(fs.readFileSync(unrelated, 'utf8'), 'keep')
+})
+
+test('JP-81：--last-good-only 不連線直接讀存檔；缺檔／被改／缺集數 exit 3；與 --check／--write／--rss-file 併用拒跑', (t) => {
+  const fx = fixture(t, [EP55])
+  assert.equal(runLive(fx, fx.rssFile, ['--check']).status, 0)
+  // 即使 urlopen 是 HTTP 404，--last-good-only 也完全不該呼叫它
+  const direct = runLive(fx, 'http:404', ['--proof', 'ep55', '--last-good-only'])
+  assert.equal(direct.status, 0, direct.stderr)
+  assert.equal(JSON.parse(direct.stdout).rss_source, 'last_good')
+
+  const missingEp = runLive(fx, 'http:404', ['--proof', 'ep54', '--last-good-only'])
+  assert.equal(missingEp.status, 3, missingEp.stdout)
+  assert.equal(missingEp.stdout, '')
+
+  for (const bad of [['--check', '--last-good-only'], ['--write', '--last-good-only'], ['--proof', 'ep55', '--rss-file', fx.rssFile, '--last-good-only']]) {
+    const res = spawnSync(python, [tool, '--podcast-dir', fx.dir, ...bad], { encoding: 'utf8' })
+    assert.equal(res.status, 2, bad.join(' '))
+  }
 })
