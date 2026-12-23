@@ -599,26 +599,14 @@ test('JP-83 1：TPEx highlight 官方「查無資料，請重新輸入日期查�
   cleanupDir(t, root)
   const fixture = installCollectorFixture(root)
   const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+  // 讓 2026-08-17 的 T86 已發布，才測得到 collectTpex 對 highlight 原文的判定。
+  fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
   // 使用固定歷史交易日搭配 JCV_POSTCLOSE_DATE，避免 CI 在台北 15:00 前觸發盤中擋件。
   fs.writeFileSync(
     path.join(cacheDir, 'tpex_hl_20260817.json'),
     JSON.stringify({ date: '20260817', stat: '查無資料，請重新輸入日期查詢。' }),
   )
-  const outDir = path.join(root, 'out')
-  const child = spawnSync(process.execPath, [
-    fixture.collector,
-    '--episode', 'ep99',
-    '--sessions', '2026-08-14,2026-08-17',
-    '--out', outDir,
-  ], {
-    cwd: fixture.podcastDir,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      PODCAST_OFFICIAL_OFFLINE: '1',
-      JCV_POSTCLOSE_DATE: '2026-08-17',
-    },
-  })
+  const { child, outDir } = runOfflineMarketPack(fixture, root)
   assert.equal(child.status, 1, child.stdout + child.stderr)
   assert.match(child.stderr, /^MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-17$/m, child.stderr)
   assert.equal(fs.existsSync(path.join(outDir, 'market-pack.draft.json')), false)
@@ -653,7 +641,9 @@ for (const [label, payload, targetFile, postcloseDate] of [
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-neg-'))
     cleanupDir(t, root)
     const fixture = installCollectorFixture(root)
-    fs.writeFileSync(path.join(fixture.podcastDir, '.cache/official', targetFile), JSON.stringify(payload))
+    const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+    fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
+    fs.writeFileSync(path.join(cacheDir, targetFile), JSON.stringify(payload))
     const { child, outDir } = runOfflineMarketPack(fixture, root, { postcloseDate })
     assert.equal(child.status, 1, child.stdout + child.stderr)
     assert.match(child.stderr, /^MARKET_PACK_FAILURE UNPAIRED$/m, child.stderr)
@@ -678,8 +668,10 @@ test('JP-83 4：highlight 已有資料、dailyQuotes 當日明確空表 → TPEX
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-dq-today-'))
     cleanupDir(t, root)
     const fixture = installCollectorFixture(root)
+    const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+    fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
     fs.writeFileSync(
-      path.join(fixture.podcastDir, '.cache/official/tpex_q_20260817.json'),
+      path.join(cacheDir, 'tpex_q_20260817.json'),
       JSON.stringify(emptyDailyQuotes('20260817', '115/08/17')),
     )
     const { child } = runOfflineMarketPack(fixture, root)
@@ -690,8 +682,10 @@ test('JP-83 4：highlight 已有資料、dailyQuotes 當日明確空表 → TPEX
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-dq-hist-'))
     cleanupDir(t, root)
     const fixture = installCollectorFixture(root)
+    const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+    fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
     fs.writeFileSync(
-      path.join(fixture.podcastDir, '.cache/official/tpex_q_20260814.json'),
+      path.join(cacheDir, 'tpex_q_20260814.json'),
       JSON.stringify(emptyDailyQuotes('20260814', '115/08/14')),
     )
     const { child } = runOfflineMarketPack(fixture, root)
@@ -703,8 +697,10 @@ test('JP-83 4：highlight 已有資料、dailyQuotes 當日明確空表 → TPEX
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-dq-wrongdate-'))
     cleanupDir(t, root)
     const fixture = installCollectorFixture(root)
+    const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+    fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
     fs.writeFileSync(
-      path.join(fixture.podcastDir, '.cache/official/tpex_q_20260817.json'),
+      path.join(cacheDir, 'tpex_q_20260817.json'),
       JSON.stringify(emptyDailyQuotes('20260817', '115/08/16')),
     )
     const { child } = runOfflineMarketPack(fixture, root)
@@ -844,7 +840,7 @@ function runSectorBoardOffline(t, { miEnd, dqEnd }) {
   fs.writeFileSync(path.join(epDir, 'market-pack.json'), JSON.stringify({
     episode: 99,
     baseline_date: '2026-08-14',
-    session_dates: ['2026-08-14', '2026-08-17'],
+    session_dates: ['2026-08-17'],
     as_of: '2026-08-17',
     source_evidence: [],
   }))
