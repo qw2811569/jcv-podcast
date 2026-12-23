@@ -491,14 +491,18 @@ class NumbersFirstSupplementTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.slot_window('2026-11-06', 'fri', 2, supplement=True)
 
-    def _build_pack1(self, root, methods, snap):
+    def _build_pack1(self, root, methods, snap, *, deadline=False):
+        root.mkdir(parents=True, exist_ok=True)
         snap_file = root / 'first-snapshot.json'
         snap_file.write_text(json.dumps(snap))
         out = root / 'first-packet'
-        res = subprocess.run(['node', str(Path(__file__).with_name('prepare-drive-session.mjs')),
-                              '--snapshot', str(snap_file), '--out', str(out),
-                              '--data-as-of', snap['registry_entry']['air_date'],
-                              '--method-root', str(methods)], capture_output=True, text=True, check=True)
+        cmd = ['node', str(Path(__file__).with_name('prepare-drive-session.mjs')),
+               '--snapshot', str(snap_file), '--out', str(out),
+               '--data-as-of', snap['registry_entry']['air_date'],
+               '--method-root', str(methods)]
+        if deadline:
+            cmd.append('--deadline-reached')
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
         return out / 'upload-manifest.json'
 
     def test_jp82_supplement_no_new_files_at_1710_returns_zero_without_stop_marker(self):
@@ -580,16 +584,34 @@ class NumbersFirstSupplementTest(unittest.TestCase):
             methods = self._make_methods(root)
             snap1 = self._snapshot(numbers=True, research=False)
             prev = self._build_pack1(root, methods, snap1)
+            clock = [0]
+            reads = []
             def runner(command, **kwargs):
+                reads.append(clock[0])
                 return subprocess.CompletedProcess(command, 2, b'', b'collector error')
             args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'supp-stop'),
                     '--method-root', str(methods), '--episode', 'ep69', '--air-date', '2026-11-04',
                     '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
-            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
-                m.main(args, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
-                       now=lambda: 0, sleep=self.fail, runner=runner)
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                            now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+            self.assertEqual(rc, 3)
+            self.assertEqual(reads, list(range(0, 3900, 300)))
             stopped = json.loads((root / 'supp-stop/2026-11-04-wed-supplement.STOPPED.json').read_text())
             self.assertEqual(stopped['episode'], 'ep69')
+            self.assertIn('17:10 Taipei cutoff', stopped['reason'])
+            # PINNED_EPISODE_CHANGED still stops immediately without retrying.
+            pin_calls = []
+            def pin_runner(command, **kwargs):
+                pin_calls.append(1)
+                return subprocess.CompletedProcess(command, 1, b'', b'ValueError: PINNED_EPISODE_CHANGED\n')
+            args_pin = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'supp-pin-stop'),
+                        '--method-root', str(methods), '--episode', 'ep69', '--air-date', '2026-11-04',
+                        '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
+                m.main(args_pin, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                       now=lambda: 0, sleep=self.fail, runner=pin_runner)
+            self.assertEqual(len(pin_calls), 1)
 
     def test_jp82_fix1_non_aligned_start_160950_timeout_uses_last_snapshot(self):
         # (a) New file seen before 17:05, subsequent read times out -> ships cutoff;
@@ -663,6 +685,315 @@ class NumbersFirstSupplementTest(unittest.TestCase):
                        runner=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 2, b'', b'err'))
             stopped = json.loads((root / 'pin-stop/2026-11-04-wed.STOPPED.json').read_text())
             self.assertEqual(stopped['episode'], 'ep69')
+
+    def _write_formal_tree(self, formal_root, *, episode='ep69', date='2026-11-04', slot='wed',
+                           brief_content=None, pin_mode='valid', extra_files=None):
+        num = int(episode[2:])
+        def put(rel, val):
+            target = formal_root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            raw = val if isinstance(val, bytes) else (val if isinstance(val, str) else json.dumps(val)).encode()
+            target.write_bytes(raw)
+            return {'path': rel, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+        entry = {'episode': num, 'air_date': date, 'slot_type': slot, 'status': 'in_production'}
+        put('episode-registry.json', {'active_episode': episode, 'episodes': {episode: entry}})
+        if slot == 'wed':
+            put(f'{episode}/sector-board.json', {'episode': num, 'window': {'as_of': date}})
+            put(f'{episode}/market-pack.json', {'episode': num, 'as_of': date})
+            put(f'{episode}/deliverables.json', {'schema_version': 1, 'episode': num, 'slot': 'wed'})
+        else:
+            mp = put(f'{episode}/market-pack.json', {'episode': num, 'as_of': date})
+            sb = put(f'{episode}/sector-board.json', {'episode': num, 'window': {'as_of': date}})
+            put(f'{episode}/editorial-intake.postclose-delta.json', {
+                'episode': episode, 'phase': 'postclose_delta',
+                'market_delta': {'after_as_of': date + 'T13:30:00+08:00'},
+                'current_source_receipts': [
+                    {'id': 'current_market_pack', **mp},
+                    {'id': 'current_sector_board', **sb},
+                ],
+            })
+        r_ref = put(f'{episode}/editorial-intake-sources/research/r.json', {'episode': episode, 'code': '9991'})
+        if brief_content is not None:
+            put(f'{episode}/cowork/brief.research.json', brief_content)
+        elif pin_mode != 'absent':
+            ref = dict(r_ref, role='research')
+            if pin_mode == 'mismatch':
+                ref['sha256'] = '0' * 64
+            brief_ep = 'ep99' if pin_mode == 'bad_episode' else episode
+            put(f'{episode}/cowork/brief.research.json', {
+                'episode': brief_ep, 'air_date': date, 'slot_type': slot,
+                'phase': 'research', 'required_inputs': [ref],
+            })
+        for rel, val in (extra_files or {}).items():
+            put(rel, val)
+
+    def _run_mac_local_real(self, formal_root, command, **kwargs):
+        tools = Path(__file__).resolve().parent
+        if command[1].endswith('read-drive-formal-inputs.mjs'):
+            out = command[command.index('--out') + 1]
+            episode = command[command.index('--episode') + 1]
+            air_date = command[command.index('--air-date') + 1]
+            slot = command[command.index('--slot') + 1]
+            request = {'episode': episode, 'air_date': air_date, 'slot': slot, 'require_active': True}
+            if '--without-brief' in command:
+                request['without_brief'] = command[command.index('--without-brief') + 1]
+            reader_url = (tools / 'read-drive-formal-inputs.mjs').as_uri()
+            patch_code = (
+                f"source_context = lambda mac_local: ({{'kind': 'mac-local/v1', "
+                f"'host_uuid_sha256': {'a' * 64!r}, 'volume_uuid_sha256': {'b' * 64!r}, "
+                f"'root': {str(formal_root)!r}}}, Path({str(formal_root)!r}))\n"
+                "open_original = lambda root, path, mac_local: path.open('rb')\n"
+            )
+            script = f"""
+import {{ spawnSync }} from 'node:child_process';
+import {{ collectFormal }} from {json.dumps(reader_url)};
+const patch = {json.dumps(patch_code)};
+const run = (bin, args, opts) => {{
+  const idx = opts.input.indexOf('\\nprint(json.dumps(mac_stage(');
+  const patched = opts.input.slice(0, idx) + '\\n' + patch + opts.input.slice(idx);
+  return spawnSync(bin, args, {{ ...opts, input: patched }});
+}};
+try {{
+  const res = collectFormal({{
+    macLocal: true,
+    target: {json.dumps(out)},
+    formalRoot: {json.dumps(str(formal_root))},
+    request: {json.dumps(request)},
+    run,
+  }});
+  console.log(JSON.stringify(res));
+}} catch (error) {{
+  console.error(error.message);
+  process.exitCode = 1;
+}}
+"""
+            return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, timeout=kwargs.get('timeout', 30))
+        if command[1].endswith('prepare-drive-session.mjs'):
+            def opt(flag):
+                return command[command.index(flag) + 1] if flag in command else None
+            prep_url = (tools / 'prepare-drive-session.mjs').as_uri()
+            prev = opt('--previous-manifest')
+            script = f"""
+import fs from 'node:fs';
+import {{ buildSession }} from {json.dumps(prep_url)};
+const res = buildSession({{
+  snapshot: JSON.parse(fs.readFileSync({json.dumps(opt('--snapshot'))})),
+  out: {json.dumps(opt('--out'))},
+  dataAsOf: {json.dumps(opt('--data-as-of'))},
+  macLocal: {'--mac-local' in command and 'true' or 'false'},
+  methodRoot: {json.dumps(opt('--method-root'))},
+  deadlineReached: {'--deadline-reached' in command and 'true' or 'false'},
+  feedNumber: {int(opt('--feed-number') or 1)},
+  previousManifest: {json.dumps(prev)} ? JSON.parse(fs.readFileSync({json.dumps(prev)})) : undefined,
+  supplement: {'--supplement' in command and 'true' or 'false'},
+  lateFirst: {'--late-first' in command and 'true' or 'false'},
+  formalRoot: {json.dumps(str(formal_root))},
+}});
+console.log(JSON.stringify(res));
+if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(res.status)) process.exitCode = 3;
+"""
+            return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, timeout=kwargs.get('timeout', 30))
+        return subprocess.run(command, **kwargs)
+
+    def test_jp82_fix14_mac_local_real_brief_binding_mismatch_ships_numbers_and_supplement_stops_or_recovers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            formal = root / 'formal'
+            methods = self._make_methods(root)
+            self._write_formal_tree(formal, pin_mode='mismatch')
+            # Pack 1 (--mac-local): brief pin mismatch -> falls back to --without-brief and ships numbers at 15:35.
+            calls = []
+            def runner1(cmd, **kw):
+                calls.append(cmd)
+                return self._run_mac_local_real(formal, cmd, **kw)
+            args1 = ['--mac-local', '--root', str(root / 'pack1'), '--method-root', str(methods),
+                     '--episode', 'auto', '--air-date', '2026-11-04', '--slot', 'wed']
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc1 = m.main(args1, wall_now=datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI),
+                             now=lambda: 0, sleep=self.fail, runner=runner1)
+            self.assertEqual(rc1, 0)
+            self.assertTrue(any('--without-brief' in c for c in calls))
+            run1 = next(p for p in (root / 'pack1').iterdir() if p.is_dir())
+            ptr1 = json.loads((run1 / 'ready.json').read_text())
+            self.assertEqual((ptr1['status'], ptr1['core_ready'], ptr1['numbers_ready'], ptr1['send_reason']),
+                             ('READY_PARTIAL', False, True, 'numbers'))
+            m1 = json.loads(Path(ptr1['manifest']).read_text())
+            note1 = Path(m1['files'][-2]['local_path']).read_text()
+            first_screen = note1.split('## 本集固定單元')[0]
+            self.assertIn('研究重點核對不過，先不送', first_screen)
+            self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', first_screen)
+            self.assertIn('ep69/editorial-intake-sources/research/r.json', first_screen)
+            # Supplement stays broken until 17:10 cutoff -> retries and stops with last reason code.
+            clock_s = [0]
+            reads_s = []
+            def runner_s(cmd, **kw):
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    reads_s.append(clock_s[0])
+                return self._run_mac_local_real(formal, cmd, **kw)
+            args_s = ['--mac-local', '--root', str(root / 'supp-fail'), '--method-root', str(methods),
+                      '--episode', 'ep69', '--air-date', '2026-11-04', '--slot', 'wed',
+                      '--supplement', '--previous-manifest', ptr1['manifest']]
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_s = m.main(args_s, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                              now=lambda: clock_s[0], sleep=lambda t: clock_s.__setitem__(0, clock_s[0] + t), runner=runner_s)
+            self.assertEqual(rc_s, 3)
+            self.assertGreater(len(reads_s), 1)
+            stopped = json.loads((root / 'supp-fail/2026-11-04-wed-supplement.STOPPED.json').read_text())
+            self.assertEqual(stopped['failure_reason'],
+                             'SOURCE_REFERENCE_BINDING_MISMATCH: ep69/editorial-intake-sources/research/r.json')
+            # Supplement recovers when brief becomes valid on tick 2 (16:10).
+            clock_r = [0]
+            reads_r = []
+            def runner_r(cmd, **kw):
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    reads_r.append(clock_r[0])
+                    if len(reads_r) == 2:
+                        self._write_formal_tree(formal, pin_mode='valid')
+                return self._run_mac_local_real(formal, cmd, **kw)
+            args_r = ['--mac-local', '--root', str(root / 'supp-ok'), '--method-root', str(methods),
+                      '--episode', 'ep69', '--air-date', '2026-11-04', '--slot', 'wed',
+                      '--supplement', '--previous-manifest', ptr1['manifest']]
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_r = m.main(args_r, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                              now=lambda: clock_r[0], sleep=lambda t: clock_r.__setitem__(0, clock_r[0] + t), runner=runner_r)
+            self.assertEqual(rc_r, 0)
+            self.assertEqual(reads_r, [0, 300])
+            run_r = next(p for p in (root / 'supp-ok').iterdir() if p.is_dir())
+            ptr_r = json.loads((run_r / 'ready.json').read_text())
+            self.assertEqual((ptr_r['core_ready'], ptr_r['send_reason']), (True, 'research'))
+            mr = json.loads(Path(ptr_r['manifest']).read_text())
+            self.assertTrue(any(r['source'] == 'ep69/cowork/brief.research.json' for r in mr['files']))
+
+    def test_jp82_fix14_mac_local_real_corrupt_brief_json_ships_numbers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            formal = root / 'formal'
+            methods = self._make_methods(root)
+            self._write_formal_tree(formal, brief_content='{"episode": "ep69",')
+            args = ['--mac-local', '--root', str(root / 'pack1'), '--method-root', str(methods),
+                    '--episode', 'auto', '--air-date', '2026-11-04', '--slot', 'wed']
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI),
+                            now=lambda: 0, sleep=self.fail,
+                            runner=lambda cmd, **kw: self._run_mac_local_real(formal, cmd, **kw))
+            self.assertEqual(rc, 0)
+            run1 = next(p for p in (root / 'pack1').iterdir() if p.is_dir())
+            ptr1 = json.loads((run1 / 'ready.json').read_text())
+            self.assertEqual((ptr1['status'], ptr1['numbers_ready'], ptr1['send_reason']),
+                             ('READY_PARTIAL', True, 'numbers'))
+            m1 = json.loads(Path(ptr1['manifest']).read_text())
+            first_screen = Path(m1['files'][-2]['local_path']).read_text().split('## 本集固定單元')[0]
+            self.assertIn('ep69/cowork/brief.research.json', first_screen)
+            self.assertIn('研究重點核對不過，先不送', first_screen)
+            self.assertIn('LOCAL_SOURCE_JSON_INVALID', first_screen)
+
+    def test_jp82_fix14_mac_local_real_prepare_reject_brief_falls_back_and_supplement_uses_last_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            formal = root / 'formal'
+            methods = self._make_methods(root)
+            self._write_formal_tree(formal, pin_mode='bad_episode')
+            args1 = ['--mac-local', '--root', str(root / 'pack1'), '--method-root', str(methods),
+                     '--episode', 'auto', '--air-date', '2026-11-04', '--slot', 'wed']
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc1 = m.main(args1, wall_now=datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI),
+                             now=lambda: 0, sleep=self.fail,
+                             runner=lambda cmd, **kw: self._run_mac_local_real(formal, cmd, **kw))
+            self.assertEqual(rc1, 0)
+            run1 = next(p for p in (root / 'pack1').iterdir() if p.is_dir())
+            ptr1 = json.loads((run1 / 'ready.json').read_text())
+            self.assertEqual((ptr1['numbers_ready'], ptr1['send_reason']), (True, 'numbers'))
+            m1 = json.loads(Path(ptr1['manifest']).read_text())
+            first_screen = Path(m1['files'][-2]['local_path']).read_text().split('## 本集固定單元')[0]
+            self.assertIn('RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH', first_screen)
+            # Supplement: tick 1 fails with SOURCE_REFERENCE_BINDING_MISMATCH, tick 2+ fails with RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH.
+            clock_s = [0]
+            tick = [0]
+            def runner_s(cmd, **kw):
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    tick[0] += 1
+                    self._write_formal_tree(formal, pin_mode='mismatch' if tick[0] == 1 else 'bad_episode')
+                return self._run_mac_local_real(formal, cmd, **kw)
+            args_s = ['--mac-local', '--root', str(root / 'supp'), '--method-root', str(methods),
+                      '--episode', 'ep69', '--air-date', '2026-11-04', '--slot', 'wed',
+                      '--supplement', '--previous-manifest', ptr1['manifest']]
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_s = m.main(args_s, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                              now=lambda: clock_s[0], sleep=lambda t: clock_s.__setitem__(0, clock_s[0] + t), runner=runner_s)
+            self.assertEqual(rc_s, 3)
+            stopped = json.loads((root / 'supp/2026-11-04-wed-supplement.STOPPED.json').read_text())
+            self.assertEqual(stopped['failure_reason'], 'RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH')
+
+    def test_jp82_fix14_absent_brief_late_first_feed2_and_mainline_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            formal = root / 'formal'
+            methods = self._make_methods(root)
+            # (a) Absent brief + non-brief error -> NO --without-brief, STOPPED immediately.
+            self._write_formal_tree(formal, pin_mode='absent')
+            reg_path = formal / 'episode-registry.json'
+            reg = json.loads(reg_path.read_text())
+            reg['episodes']['ep69']['previous_published_episode'] = 'ep67'
+            reg['episodes']['ep67'] = {'episode': 67, 'air_date': '2026-10-28', 'slot_type': 'wed', 'status': 'published'}
+            reg_path.write_text(json.dumps(reg))
+            (formal / 'ep67').mkdir(parents=True, exist_ok=True)
+            (formal / 'ep67/transcript-authority.json').write_text(json.dumps({'episode': 'ep67', 'generation': 0}))
+            calls_a = []
+            def runner_a(cmd, **kw):
+                calls_a.append(cmd)
+                return self._run_mac_local_real(formal, cmd, **kw)
+            args_a = ['--mac-local', '--root', str(root / 'absent-stop'), '--method-root', str(methods),
+                      '--episode', 'auto', '--air-date', '2026-11-04', '--slot', 'wed']
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
+                m.main(args_a, wall_now=datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI),
+                       now=lambda: 0, sleep=self.fail, runner=runner_a)
+            self.assertFalse(any('--without-brief' in c for c in calls_a))
+            # Direct collectFormal with without_brief when brief absent must fail.
+            direct = self._run_mac_local_real(formal, [
+                'node', 'read-drive-formal-inputs.mjs', '--mac-local',
+                '--out', str(root / 'direct-absent.json'), '--episode', 'ep69',
+                '--air-date', '2026-11-04', '--slot', 'wed',
+                '--without-brief', 'LOCAL_SOURCE_JSON_INVALID',
+            ])
+            self.assertNotEqual(direct.returncode, 0)
+            self.assertIn(b'WITHOUT_BRIEF_REQUIRES_PRESENT_BRIEF', direct.stderr)
+            # (b) --late-first with broken brief -> NO --without-brief, STOPPED immediately.
+            formal_fri = root / 'formal-fri'
+            self._write_formal_tree(formal_fri, episode='ep70', date='2026-11-06', slot='fri', pin_mode='mismatch')
+            calls_lf = []
+            def runner_lf(cmd, **kw):
+                calls_lf.append(cmd)
+                return self._run_mac_local_real(formal_fri, cmd, **kw)
+            args_lf = ['--mac-local', '--root', str(root / 'late-first'), '--method-root', str(methods),
+                       '--episode', 'auto', '--air-date', '2026-11-06', '--slot', 'fri', '--late-first']
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
+                m.main(args_lf, wall_now=datetime.datetime(2026, 11, 6, 18, 40, tzinfo=m.TAIPEI),
+                       now=lambda: 0, sleep=self.fail, runner=runner_lf)
+            self.assertFalse(any('--without-brief' in c for c in calls_lf))
+            # (c) Friday --feed-number 2 with broken brief -> NO --without-brief, STOPPED immediately.
+            snap_f1 = self._snapshot(date='2026-11-06', slot='fri', episode='ep70', numbers=False, research=False,
+                                     extra={'ep70/holdings-source.md': 'fixture'})
+            prev_f1 = self._build_pack1(root / 'f1-base', methods, snap_f1, deadline=True)
+            calls_f2 = []
+            def runner_f2(cmd, **kw):
+                calls_f2.append(cmd)
+                return self._run_mac_local_real(formal_fri, cmd, **kw)
+            args_f2 = ['--mac-local', '--root', str(root / 'feed2'), '--method-root', str(methods),
+                       '--episode', 'ep70', '--air-date', '2026-11-06', '--slot', 'fri',
+                       '--feed-number', '2', '--previous-manifest', str(prev_f1)]
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
+                m.main(args_f2, wall_now=datetime.datetime(2026, 11, 6, 18, 40, tzinfo=m.TAIPEI),
+                       now=lambda: 0, sleep=self.fail, runner=runner_f2)
+            self.assertFalse(any('--without-brief' in c for c in calls_f2))
+            # (d) mainline_only refuses without_brief.
+            reader_spec = importlib.util.spec_from_file_location('fr_test', Path(__file__).parent / 'lib/drive-session/formal-reader.py')
+            fr = importlib.util.module_from_spec(reader_spec); reader_spec.loader.exec_module(fr)
+            from unittest.mock import patch
+            with patch.object(fr, 'source_context', return_value=({'kind': 'mac-local/v1'}, formal_fri)), \
+                    patch.object(fr, 'open_original', side_effect=lambda r, p, m_: p.open('rb')):
+                with self.assertRaisesRegex(ValueError, 'WITHOUT_BRIEF_NOT_ALLOWED_FOR_MAINLINE'):
+                    fr.collect({'air_date': '2026-11-06', 'slot': 'fri', 'without_brief': 'LOCAL_SOURCE_JSON_INVALID'},
+                               mac_local=True, mainline_only=True)
 
 
 if __name__ == '__main__': unittest.main()

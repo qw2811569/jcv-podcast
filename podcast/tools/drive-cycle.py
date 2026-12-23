@@ -1513,7 +1513,12 @@ def prepare_mainline(date, state_root, run_root):
             if row.get('source') in (issuance, settlement) and (
                     not source or row['source'] != source['path'] or row['sha256'] != source['sha256']):
                 raise ValueError('FIRST_FEED_MAINLINE_DRIFT')
-    supp_rows = delivered_supplement(state_root, date, episode, slot='fri')
+    try:
+        supp_rows = delivered_supplement(state_root, date, episode, slot='fri')
+    except Exception as error:
+        print(json.dumps({'status': 'MAINLINE_SUPPLEMENT_CHECK_IGNORED', 'date': date,
+                          'error_type': type(error).__name__}, ensure_ascii=False), file=sys.stderr, flush=True)
+        supp_rows = None
     if supp_rows:
         for row in supp_rows:
             if row.get('source') in (issuance, settlement) and (
@@ -2794,9 +2799,10 @@ def stop_reason_code(stopped):
     reason = stopped.get('reason')
     if stage == 'upload':
         reason = (stopped.get('upload') or {}).get('reason') or reason
-    code = re.sub(r'^(?:ValueError|RuntimeError): ', '', str(reason)).partition(':')[0]
+    code = re.sub(r'^(?:(?:ValueError|RuntimeError): |\d{2}:\d{2} Taipei cutoff; )', '', str(reason)).partition(':')[0]
     if re.fullmatch(r'(?:DRIVE|METHOD|MANIFEST|SECOND|FIRST|LEGACY|SOURCE|LOCAL|FORMAL|MAC|'
-                    r'READINESS|RESUME|API|CARD|RPC|BOUNDED|UPLOAD|PREPARATION|FEED|PACKET|SUPPLEMENT)'
+                    r'READINESS|RESUME|API|CARD|RPC|BOUNDED|UPLOAD|PREPARATION|FEED|PACKET|SUPPLEMENT|'
+                    r'RESEARCH|REQUIRED|PRECLOSE|PREPARE|PINNED)'
                     r'(?:_[A-Z0-9]{1,16}){1,10}', code):
         return code
     return {'prepare': 'PREPARATION_STOPPED', 'method_preflight': 'METHOD_PREFLIGHT_STOPPED',
@@ -3137,7 +3143,7 @@ def main(argv=None):
             summary = after_feed(result, args.state_root, date, replay=bool(replay))
             if summary is not None:
                 print(json.dumps(summary, ensure_ascii=False), file=sys.stderr, flush=True)
-    if is_friday_first:
+    if mac_local and is_friday_first:
         date = result.get('date') or slot[0]
         if datetime.datetime.now(TAIPEI) >= datetime.datetime.fromisoformat(date + 'T17:20:00').replace(tzinfo=TAIPEI) \
                 and not (Path(args.state_root) / f'{date}-fri-mainline.json').exists():
@@ -3150,8 +3156,9 @@ def main(argv=None):
                     'status': 'STOPPED', 'date': date, 'slot': 'fri', 'feed_number': 'mainline',
                     'stage': 'lock', 'reason': 'DRIVE_WRITER_BUSY', 'episode': ep, 'external_mutations': 0,
                 }, args.run_root)
-            except Exception:
-                pass
+            except Exception as error:
+                print(json.dumps({'status': 'MAINLINE_BUSY_ALERT_ERROR', 'date': date,
+                                  'error_type': type(error).__name__}, ensure_ascii=False), file=sys.stderr, flush=True)
     return exit_code
 
 

@@ -2764,5 +2764,100 @@ class NumbersFirstSupplementFlow(unittest.TestCase):
                 self.assertNotEqual(rotated, str(out_path))
                 self.assertTrue(Path(rotated).is_file())
 
+    def test_jp82_fix14_supplement_cutoff_alert_uses_last_reason_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); coord = root / 'coord.md'
+            for reason_code in ('SOURCE_REFERENCE_BINDING_MISMATCH', 'RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH'):
+                st = {'status': 'STOPPED', 'date': self.wed_date, 'slot': 'wed', 'feed_number': 'supplement',
+                      'stage': 'prepare', 'reason': f'17:10 Taipei cutoff; {reason_code}: ep69/cowork/brief.research.json',
+                      'episode': 'ep69', 'preparation': None}
+                self.assertEqual(m.stop_reason_code(st), reason_code)
+                calls = []
+                def runner(command, **kw):
+                    calls.append(command)
+                    return subprocess.CompletedProcess(command, 0, '{"action":"notified"}', '')
+                alert = m.alert_friday_stop(st, coordination=coord, notification_root=root, runner=runner)
+                self.assertEqual(alert['reason'], reason_code)
+                self.assertIn(json.dumps('補送')[1:-1], calls[-1][3])
+
+    def test_jp82_t11_non_mac_local_no_1720_mainline_alert_and_error_logs_stderr(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; runs = root / 'runs'
+            ready1, deliv1, _ = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri', feed_number=1, core_ready=True)
+            class ClockNow(datetime.datetime):
+                calls = 0
+                @classmethod
+                def now(cls, tz=None):
+                    cls.calls += 1
+                    if cls.calls <= 2:
+                        return cls(2026, 11, 6, 7, 40, tzinfo=datetime.timezone.utc).astimezone(tz)
+                    return cls(2026, 11, 6, 9, 25, tzinfo=datetime.timezone.utc).astimezone(tz)
+            bridge_dir = root / 'bridge'; bridge_dir.mkdir()
+            with patch.object(m, 'ROOT', root), \
+                    patch.object(m, 'UPLOADER', root / 'uploader.py'), \
+                    patch.object(m.datetime, 'datetime', ClockNow), \
+                    patch.object(m.platform, 'system', return_value='Linux'), \
+                    patch.object(m, 'require_development_host'), \
+                    patch.object(m.subprocess, 'run', side_effect=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, json.dumps(ready1), '')), \
+                    patch.object(m, 'preflight_upload', side_effect=lambda r: r), \
+                    patch.object(m, 'api_upload', return_value=deliv1), \
+                    patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    patch.object(m, 'record_stop_alert') as alert, \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                (root / 'uploader.py').write_text('')
+                bridge_file = root / 'podcast/tools/lib/drive-session/bridge-exec.mjs'
+                bridge_file.parent.mkdir(parents=True)
+                bridge_file.write_text('')
+                m.main(['--state-root', str(state), '--run-root', str(runs)])
+            ml_alerts = [c for c in alert.call_args_list if c.args[0].get('feed_number') == 'mainline']
+            self.assertEqual(len(ml_alerts), 0)
+        # On Darwin, exception from record_stop_alert logs one JSON line with error_type to stderr.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; runs = root / 'runs'
+            ready1, deliv1, _ = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri', feed_number=1, core_ready=True)
+            class ClockMac(datetime.datetime):
+                calls = 0
+                @classmethod
+                def now(cls, tz=None):
+                    cls.calls += 1
+                    if cls.calls <= 2:
+                        return cls(2026, 11, 6, 7, 40, tzinfo=datetime.timezone.utc).astimezone(tz)
+                    return cls(2026, 11, 6, 9, 25, tzinfo=datetime.timezone.utc).astimezone(tz)
+            def boom(res, run_root):
+                if res.get('feed_number') == 'mainline':
+                    raise RuntimeError('alert failed')
+            stderr_buf = io.StringIO()
+            with patch.object(m.datetime, 'datetime', ClockMac), \
+                    patch.object(m.platform, 'system', return_value='Darwin'), \
+                    patch.object(m, 'require_development_host'), \
+                    patch.object(m.subprocess, 'run', side_effect=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, json.dumps(ready1), '')), \
+                    patch.object(m, 'preflight_upload', side_effect=lambda r: r), \
+                    patch.object(m, 'api_upload', return_value=deliv1), \
+                    patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    patch.object(m, 'after_feed', return_value=None), \
+                    patch.object(m, 'record_stop_alert', side_effect=boom), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr_buf):
+                m.main(['--state-root', str(state), '--run-root', str(runs)])
+            lines = [json.loads(line) for line in stderr_buf.getvalue().splitlines() if line.startswith('{')]
+            self.assertTrue(any(row.get('status') == 'MAINLINE_BUSY_ALERT_ERROR' and row.get('error_type') == 'RuntimeError' for row in lines), lines)
+
+    def test_jp82_t11_prepare_mainline_ignores_corrupt_supplement_state_and_logs_stderr(self):
+        import base64
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            (state / f'{self.fri_date}-fri-supplement.json').write_text('{corrupt json')
+            issuance = f'ep70/{m.formal_reader.MAINLINE_ISSUANCE}'
+            raw = json.dumps({'episode': 'ep70', 'selection_date': self.fri_date, 'status': 'FROZEN', 'calls': [{'kind': 'CASH'}]}).encode()
+            snap = {'episode': 'ep70', 'files': [{'path': issuance, 'bytes': len(raw), 'sha256': m.sha256(raw),
+                                                 'base64': base64.b64encode(raw).decode()}]}
+            stderr_buf = io.StringIO()
+            with patch.object(m, 'first_feed', return_value=('ep70', None)), \
+                    patch.object(m.formal_reader, 'collect', return_value=snap), \
+                    contextlib.redirect_stderr(stderr_buf):
+                res = m.prepare_mainline(self.fri_date, state, root / 'runs')
+            self.assertEqual(res['status'], 'READY')
+            lines = [json.loads(line) for line in stderr_buf.getvalue().splitlines() if line.startswith('{')]
+            self.assertTrue(any(row.get('status') == 'MAINLINE_SUPPLEMENT_CHECK_IGNORED' and row.get('error_type') == 'JSONDecodeError' for row in lines), lines)
+
 
 if __name__ == '__main__': unittest.main()

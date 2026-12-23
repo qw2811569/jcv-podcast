@@ -348,7 +348,7 @@ def compatible_friday_registry_publish(raw, episode, expected):
         return False
 
 
-def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
+def collect(request, *, mac_local=False, on_episode=None, mainline_only=False, on_brief_present=None):
     identity, root = source_context(mac_local)
     files, gaps, card_gaps, visited = [], [], [], set()
     total = card_total = 0
@@ -499,6 +499,10 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
             raise ValueError('REGISTRY_EPISODE_NUMBER_MISMATCH')
     if on_episode is not None:
         on_episode(episode)
+    research_brief = f'{episode}/cowork/brief.research.json'
+    brief_present = (root / research_brief).exists() or (root / research_brief).is_symlink()
+    if on_brief_present is not None:
+        on_brief_present(brief_present)
     card_plan = set()
 
     def snapshot():
@@ -554,15 +558,26 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
         visited.update(mainline_paths)
 
     if mainline_only:
+        if request.get('without_brief') is not None:
+            raise ValueError('WITHOUT_BRIEF_NOT_ALLOWED_FOR_MAINLINE')
         if not mainline_paths:
             raise ValueError('FRIDAY_MAINLINE_ONLY')
         collect_mainline({})
         return snapshot()
     # Reserve the research budget for bound core originals and selected transcripts first.
     # Supplement globs and context references may only use the remaining capacity.
-    research_brief = f'{episode}/cowork/brief.research.json'
-    add(research_brief, required=(root / research_brief).exists() or (root / research_brief).is_symlink())
-    brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
+    without_brief = request.get('without_brief')
+    if without_brief is not None:
+        if not isinstance(without_brief, str) or not re.fullmatch(
+                r'[A-Z][A-Z0-9_]{3,95}(?:: [^\r\n\x00-\x1f\\]{1,400})?', without_brief):
+            raise ValueError('WITHOUT_BRIEF_REASON_INVALID')
+        if not brief_present:
+            raise ValueError('WITHOUT_BRIEF_REQUIRES_PRESENT_BRIEF')
+        brief = {}
+        gaps.append(f'{research_brief}: 研究重點核對不過，先不送（{without_brief}）')
+    else:
+        add(research_brief, required=brief_present)
+        brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
     mainline_pins = {}
     for ref in brief.get('required_inputs', []):
         relative = ref.get('path')
@@ -917,6 +932,12 @@ def read_source_batch(request, *, mac_local=False):
             missing = root / row['path']
             if any(p.is_symlink() for p in (missing, *missing.parents) if p == root or root in p.parents) or missing.exists():
                 raise ValueError('SOURCE_ABSENT_ANCHOR_CHANGED: ' + row['path'])
+        elif row.get('skipped_brief') is True:
+            if set(row) != {'path', 'skipped_brief'} or row is not anchors[1]:
+                raise ValueError('SOURCE_BATCH_ANCHORS_INVALID')
+            present = root / row['path']
+            if not (present.exists() or present.is_symlink()):
+                raise ValueError('SOURCE_SKIPPED_BRIEF_MISSING: ' + row['path'])
         else: check(row)
     for row in anchors: check_anchor(row)
     unique = {row['path']: row for row in rows}
@@ -946,14 +967,18 @@ def read_source_batch(request, *, mac_local=False):
 def mac_stage(label, request):
     """Only structured, bounded diagnostics leave a local reader subprocess."""
     episode = None
+    brief_present = False
     def bind(value):
         nonlocal episode
         episode = value
+    def bind_brief(value):
+        nonlocal brief_present
+        brief_present = bool(value)
     try:
         if label == 'plan':
             if request.get('require_active') is not True:
                 raise ValueError('MAC_HISTORICAL_SOURCE_DENIED')
-            value = transport_plan(collect(request, mac_local=True, on_episode=bind))
+            value = transport_plan(collect(request, mac_local=True, on_episode=bind, on_brief_present=bind_brief))
         else:
             value = read_source_batch(request, mac_local=True)
         return {'data': value}
@@ -976,4 +1001,7 @@ def mac_stage(label, request):
                 reason += ': ' + detail
         else:
             reason = 'LOCAL_SOURCE_JSON_INVALID' if isinstance(error, (json.JSONDecodeError, UnicodeError)) else 'LOCAL_SOURCE_INVALID'
-        return {'error': {'reason': reason, 'episode': episode, 'error_type': kind, 'temporary': temporary}}
+        err = {'reason': reason, 'episode': episode, 'error_type': kind, 'temporary': temporary}
+        if brief_present:
+            err['brief_present'] = True
+        return {'error': err}
