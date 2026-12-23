@@ -95,10 +95,10 @@
   },
   "source_of_truth": "repo owner-rulings latest applicable decision; release/p3-drive-flow-v3 plus exact R075 from PR #64",
   "note": "Repo/CI review pins shell and canonical method separately. Header SHA covers body; feed raw SHA covers full file. App reads header values and does not compute hashes. Rule edits do not require repackaging the shell. Lane-1 delivery.json remains an author declaration, not a byte receipt; R075 card roster/editorial distinction and all release delivery/card-material rules are preserved in method.",
-  "method_version": "0.8.13",
+  "method_version": "0.8.14",
   "method_sha256": {
-    "app-card-rules.md": "431619aeefd1ed152cef100173fbf7742c35e1f0c9e8b37179d89046067a1a1c",
-    "app-writing-rules.md": "aad7c5c7021356eae730b6cdc23c4fdcda430eee833e685212b2e306b3df6509",
-    "delivery-contract.md": "c2db57c66cf89aa9a67f388c85ffb756a57130cfedc9c5421ceac3e2660be4f7"
+    "app-card-rules.md": "47f5eeebeead7abec667761257280908064aa6d619d17da18f62526832aeb347",
+    "app-writing-rules.md": "52652150b1d89357770f8adb08f5b88fa78c4d9395c62a66492cc2e2d56c2fbb",
+    "delivery-contract.md": "53e74757dce4c365ed89433cc7f2cf98004f9bfbd08922ea7f38d20413f2e607"
   }
 }
