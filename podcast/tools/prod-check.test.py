@@ -801,6 +801,9 @@ class ProductionCheck(unittest.TestCase):
             dict(cohort_kind='WEEKLY', selection_date='2026-12-25'),
         ]))
         write(self.root / 'ep84/biaotai-preview/generations/g201/biaotai-scan.json', '{"ok":true}')
+        # Generation exists, but the preview lane log is still on 12/18 -> stale.
+        lane_stale = self.execute('2026-12-25T21:30:00+08:00')['biaotai-preview']
+        self.assertEqual(lane_stale['status'], 'stale')
         write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2026-12-25 18:25:00'))
         write(self.logs / 'postclose.log', run('postclose', '2026-12-25 18:00:00'))
         write(self.vm / 'postclose/latest.json',
@@ -821,6 +824,181 @@ class ProductionCheck(unittest.TestCase):
         sync = self.execute('2027-02-05T21:30:00+08:00')['registry-sync']
         self.assertEqual(sync['expected'], '2027-02-03')
         self.assertEqual(sync['status'], 'stale')
+
+    def populate_complete_show(self, ep, air_date, slot_type, *, scorecard=False):
+        write(self.root / ep / 'cowork/brief.research.json', dict(episode=ep))
+        write(self.root / ep / 'transcript-receipt.json', dict(episode=ep))
+        for name in (f'{ep}-逐字稿.md', 'published-asr.srt', 'shorts-candidates.json'):
+            write(self.root / ep / name, '[]')
+        if slot_type == 'fri':
+            write(self.root / ep / 'published-calls.json', dict(episode=ep, calls=[{}]))
+            write(self.root / ep / 'biaotai-preview/generations/g200/biaotai-scan.json', '{"ok":true}')
+            return {'episode': ep, 'ledger': {'status': 'VERIFIED'}}
+        if slot_type == 'wed' and scorecard:
+            tuesday = (date.fromisoformat(air_date) - timedelta(days=1)).isoformat()
+            write(self.root / ep / 'weekly-scorecard-delivery.json',
+                  dict(status='CARD_READY', generated_at=f'{tuesday}T18:31:00+08:00', episode=ep))
+            write(self.root / ep / f'每週對帳單/{ep.upper()}-每週對帳單-{tuesday}.jpg', 'image')
+        return None
+
+    def write_release_audit(self, stamp, *card_rows):
+        body = json.dumps({'card_audit': {'results': list(card_rows)}}, indent=2)
+        write(self.release, run('release', stamp, body=body))
+
+    def test_closed_day_morning_postclose_witness(self):
+        self.setup_dec2026_holiday(
+            ('ep84', dict(air_date='2026-12-25', slot_type='fri', status='in_production')),
+        )
+        write(self.logs / 'postclose.log', run('postclose', '2026-12-25 18:00:00'))
+        write(self.vm / 'postclose/latest.json',
+              dict(started_at='2026-12-25 18:00:00', exit_code=0, status='COMMAND_COMPLETED'))
+        write(self.witness, dict(updated_at='2026-12-25T10:05:00+08:00',
+                                 status='RECORDING_DATA_READY_RELEASE_BLOCKED'))
+        for now in ('2026-12-25T21:30:00+08:00', '2026-12-27T12:00:00+08:00'):
+            row = self.execute(now)['postclose']
+            self.assertEqual(row['status'], 'ok', now)
+            self.assertEqual(row['latest'][:10], '2026-12-25', now)
+
+        # Previous episode's witness stays stale.
+        write(self.witness, dict(updated_at='2026-12-23T15:10:00+08:00', status='DONE'))
+        self.assertEqual(self.execute('2026-12-25T21:30:00+08:00')['postclose']['status'], 'stale')
+
+        # Without calendar, fall back to the normal 15:30 threshold (do not treat as closed).
+        write(self.witness, dict(updated_at='2026-12-25T10:05:00+08:00', status='DONE'))
+        self.calendar.with_name('trading-calendar-2026-v1.0.1.json').unlink()
+        self.assertEqual(self.execute('2026-12-25T21:30:00+08:00')['postclose']['status'], 'stale')
+
+        # Closed Wednesday also allows morning witness.
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, '2027-06-09'))
+        write(self.logs / 'postclose.log', run('postclose', '2027-06-09 18:00:00'))
+        write(self.vm / 'postclose/latest.json',
+              dict(started_at='2027-06-09 18:00:00', exit_code=0, status='COMMAND_COMPLETED'))
+        write(self.witness, dict(updated_at='2027-06-09T10:05:00+08:00',
+                                 status='RECORDING_DATA_READY_RELEASE_BLOCKED'))
+        self.assertEqual(self.execute('2027-06-09T21:30:00+08:00')['postclose']['status'], 'ok')
+        write(self.witness, dict(updated_at='2027-06-04T15:35:00+08:00', status='DONE'))
+        self.assertEqual(self.execute('2027-06-09T21:30:00+08:00')['postclose']['status'], 'stale')
+
+    def test_cancelled_episodes_ignored_across_all_items(self):
+        nine = ('drive-feed', 'research-mainline', 'biaotai-preview', 'card-ledger',
+                'local-airing', 'postrecord', 'registry-sync', 'research-brief', 'weekly-scorecard')
+
+        with self.subTest(case='closed-friday-12-25'):
+            self.setup_dec2026_holiday(
+                ('ep84', dict(air_date='2026-12-25', slot_type='fri', status='cancelled')),
+            )
+            card = self.populate_complete_show('ep82', '2026-12-18', 'fri')
+            self.populate_complete_show('ep83', '2026-12-23', 'wed', scorecard=True)
+            write(self.feed.with_name('2026-12-25-fri-2.json'),
+                  dict(date='2026-12-25', status='STOPPED', preparation=dict(core_ready=False)))
+            for stamp in ('2026-12-25 21:20:00', '2026-12-28 09:50:00'):
+                self.write_release_audit(stamp, card)
+                now = stamp.replace(' ', 'T') + '+08:00'
+                report = self.execute(now)
+                for key in nine:
+                    self.assertEqual(report[key]['status'], 'ok', (key, now, report[key]))
+
+        with self.subTest(case='lunar-new-year-all-cancelled'):
+            holidays = ('2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05',
+                        '2027-02-08', '2027-02-09', '2027-02-10')
+            write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+                  calendar_fixture(2027, *holidays))
+            write(self.registry, dict(episodes={
+                'ep92': dict(air_date='2027-01-27', slot_type='wed', status='published'),
+                'ep93': dict(air_date='2027-01-29', slot_type='fri', status='published'),
+                'ep94': dict(air_date='2027-02-03', slot_type='wed', status='cancelled'),
+                'ep95': dict(air_date='2027-02-05', slot_type='fri', status='cancelled'),
+                'ep96': dict(air_date='2027-02-10', slot_type='wed', status='cancelled'),
+            }))
+            self.populate_complete_show('ep92', '2027-01-27', 'wed', scorecard=True)
+            card = self.populate_complete_show('ep93', '2027-01-29', 'fri')
+            write(self.feed.with_name('2027-01-29-fri-2.json'),
+                  dict(date='2027-01-29', status='DONE', preparation=dict(core_ready=True)))
+            write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2027-01-29')]))
+            write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2027-01-29 18:25:00'))
+            for stamp in ('2027-02-04 20:50:00', '2027-02-05 21:20:00', '2027-02-11 20:50:00'):
+                self.write_release_audit(stamp, card)
+                now = stamp.replace(' ', 'T') + '+08:00'
+                report = self.execute(now)
+                for key in nine:
+                    self.assertEqual(report[key]['status'], 'ok', (key, now, report[key]))
+
+        with self.subTest(case='closed-wednesday-open-tuesday-cancelled'):
+            write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+                  calendar_fixture(2027, '2027-06-09'))
+            write(self.registry, dict(episodes={
+                'ep129': dict(air_date='2027-06-02', slot_type='wed', status='published'),
+                'ep130': dict(air_date='2027-06-04', slot_type='fri', status='published'),
+                'ep131': dict(air_date='2027-06-09', slot_type='wed', status='cancelled'),
+            }))
+            self.populate_complete_show('ep129', '2027-06-02', 'wed', scorecard=True)
+            card = self.populate_complete_show('ep130', '2027-06-04', 'fri')
+            write(self.feed.with_name('2027-06-04-fri-2.json'),
+                  dict(date='2027-06-04', status='DONE', preparation=dict(core_ready=True)))
+            write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2027-06-04')]))
+            write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2027-06-04 18:25:00'))
+            for stamp in ('2027-06-08 20:50:00', '2027-06-09 21:20:00'):
+                self.write_release_audit(stamp, card)
+                now = stamp.replace(' ', 'T') + '+08:00'
+                report = self.execute(now)
+                for key in nine:
+                    self.assertEqual(report[key]['status'], 'ok', (key, now, report[key]))
+                self.assertEqual(report['weekly-scorecard']['expected'], '2027-06-01', now)
+
+        with self.subTest(case='open-friday-cancelled'):
+            write(self.calendar, calendar_fixture(2025))
+            write(self.registry, dict(episodes={
+                'ep10': dict(air_date='2025-05-30', slot_type='fri', status='published'),
+                'ep11': dict(air_date='2025-06-04', slot_type='wed', status='published'),
+                'ep12': dict(air_date='2025-06-06', slot_type='fri', status='cancelled'),
+            }))
+            # Clear 2027 files from prior subtests so NOW (2025-06-09) reads cleanly.
+            for p in list((self.state / 'drive-feed/state').glob('202[67]-*.json')):
+                p.unlink()
+            card = self.populate_complete_show('ep10', '2025-05-30', 'fri')
+            self.populate_complete_show('ep11', '2025-06-04', 'wed', scorecard=True)
+            write(self.feed.with_name('2025-06-04-wed.json'),
+                  dict(date='2025-06-04', status='DONE', preparation=dict(core_ready=True)))
+            write(self.feed.with_name('2025-06-06-fri-2.json'),
+                  dict(date='2025-06-06', status='STOPPED', preparation=dict(core_ready=False)))
+            write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2025-05-30')]))
+            write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2025-05-30 18:25:00'))
+            self.write_release_audit('2025-06-09 00:55:00', card)
+            report = self.execute(NOW)
+            for key in nine:
+                self.assertEqual(report[key]['status'], 'ok', (key, report[key]))
+
+    def test_open_friday_shifted_to_saturday_skips_feed_mainline_preview_and_wed_shift_keeps_scorecard(self):
+        # ep44 scenario: open Friday 2026-08-07 shifted to Saturday 2026-08-08.
+        write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
+              calendar_fixture(2026))
+        write(self.registry, dict(episodes={
+            'ep42': dict(air_date='2026-07-31', slot_type='fri', status='published'),
+            'ep43': dict(air_date='2026-08-05', slot_type='wed', status='published'),
+            'ep44': dict(air_date='2026-08-08', slot_type='fri', status='in_production'),
+        }))
+        write(self.feed.with_name('2026-08-05-wed.json'),
+              dict(date='2026-08-05', status='DONE', preparation=dict(core_ready=True)))
+        write(self.index, dict(entries=[dict(cohort_kind='WEEKLY', selection_date='2026-07-31')]))
+        write(self.root / 'ep42/biaotai-preview/generations/g142/biaotai-scan.json', '{"ok":true}')
+        write(self.logs / 'biaotai-preview.log', run('biaotai-preview', '2026-07-31 18:25:00'))
+        for now in ('2026-08-07T21:30:00+08:00', '2026-08-08T21:30:00+08:00'):
+            report = self.execute(now)
+            self.assertEqual(report['drive-feed']['status'], 'ok', now)
+            self.assertEqual(report['drive-feed']['expected'], '2026-08-05T15:35:00+08:00', now)
+            self.assertEqual(report['research-mainline']['status'], 'ok', now)
+            self.assertEqual(report['research-mainline']['expected'], '2026-07-31', now)
+            self.assertEqual(report['biaotai-preview']['status'], 'ok', now)
+            self.assertEqual(report['biaotai-preview']['expected'], '2026-07-31', now)
+
+        # Wednesday shift exception: weekly-scorecard is still required on Tuesday.
+        write(self.calendar, calendar_fixture(2025))
+        self.episodes['ep13'].update(air_date='2025-06-12', slot_type='wed', status='in_production')
+        write(self.registry, dict(episodes=self.episodes))
+        card = self.execute('2025-06-10T20:00:00')['weekly-scorecard']
+        self.assertEqual(card['expected'], '2025-06-10')
+        self.assertEqual(card['status'], 'empty')
 
     def test_closed_friday_unregistered_or_cancelled_skips_feed_mainline_preview(self):
         cases = [

@@ -319,13 +319,22 @@ class Audit:
         holidays = self.calendar(d.year)
         return None if holidays is None else d in holidays
 
+    def has_show(self, nominal, *, same_day=False):
+        """Whether a nominal Wed/Fri slot has a show: True/False, or None if calendar is unknown."""
+        closed = self.closed(nominal)
+        if closed is None:
+            return None
+        air = self.slots.get(nominal)
+        if air is None:
+            return not closed
+        if self.episodes[air][1] == 'cancelled':
+            return False
+        return air == nominal if same_day else True
+
     def idle(self, d):
-        """A closed day has work only for an active registered show on its slot."""
-        closed = self.closed(d)
-        if closed:
-            slot = d if d.weekday() in (2, 4) else d + DAY
-            return self.slots.get(slot) != slot or self.episodes.get(slot, (None, None))[1] == 'cancelled'
-        return closed
+        """A Wed/Fri slot is idle if it has no show airing on that day."""
+        active = self.has_show(d, same_day=True)
+        return None if active is None else not active
 
     def scheduled_episodes(self, until, hhmm, friday_only=False):
         # Use registered exceptions first. Otherwise retain the cadence even
@@ -337,10 +346,10 @@ class Audit:
                 continue
             air = self.slots.get(nominal, nominal)
             if at(air, hhmm) <= until:
-                closed = self.closed(nominal)
-                if closed is None:
+                active = self.has_show(nominal)
+                if active is None:
                     break
-                if not closed or nominal in self.slots:
+                if active:
                     dates.append(air)
         # Consumers need at most two dates. Never fill a gap with an older slot.
         return (sorted(set(dates), reverse=True) + [None, None])[:2]
@@ -419,7 +428,7 @@ class Audit:
             status = worst(status, check(stamp, expected, error=failed and not waiting))
             latest = min(latest, stamp) if latest and stamp else None
             if needs_witness:
-                first = at(expected.date(), POST[expected.weekday()][0])
+                first = at(expected.date(), 0 if self.closed(expected.date()) else POST[expected.weekday()][0])
                 updated = timestamp(witness.get('updated_at'))
                 status = worst(status, check(updated, first, error=witness.get('status') in
                                              ('BLOCKED', 'PARTIAL_RESEARCH_ONLY', 'FAILED')))
@@ -627,9 +636,10 @@ class Audit:
 
         def skip_scorecard(d):
             closed = self.closed(d)
-            if closed is None or closed or d + DAY in self.slots:
+            if closed is None or closed:
                 return closed
-            return self.closed(d + DAY)
+            wed = self.has_show(d + DAY)
+            return None if wed is None else not wed
 
         deadline = due(self.settled, {1: (1830,)}, skip_scorecard)
         tuesday = deadline and deadline.date()
