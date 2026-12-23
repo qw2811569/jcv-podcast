@@ -5,10 +5,13 @@ import fcntl
 import importlib.util
 import json
 from pathlib import Path
+import io
 import socket
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
@@ -336,6 +339,136 @@ class DailyDriveTest(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 w.tick(self.root, {**self.settings, key: value}, self.drive, rss_bytes=self.rss())
         self.assertFalse(self.drive.writes)
+
+    # ---- JP-81：live 失敗時改用 last-good.json，並回報來源與抓取時間 ----
+
+    def _run_live_tick(self, feed_fn, *, now=NOW, transcribe=None):
+        with patch.object(urllib.request, 'urlopen', side_effect=feed_fn):
+            return w.tick(self.root, self.settings, self.drive, now=now, rss_bytes=None,
+                transcribe=transcribe or self.transcribe, download=self.download,
+                probe=lambda *_: self.duration)
+
+    def _rss_with_dates(self, rows):
+        items = ''.join(f'<item><title>EP.{n}｜離線測試</title><guid>{n}</guid>'
+            f'<pubDate>{pub}</pubDate>'
+            f'<enclosure url="https://audio.example.test/ep{n}.mp3"/></item>' for n, pub in rows)
+        return ('<rss><channel>' + items + '</channel></rss>').encode()
+
+    def test_live_fetch_stores_last_good_and_reports_live_source(self):
+        xml = self.rss((71, 72))
+        fetched_at = datetime(2026, 11, 14, 0, 0, tzinfo=timezone.utc)
+        report = self._run_live_tick(lambda *_a, **_k: io.BytesIO(xml), now=fetched_at)
+        self.assertEqual(report['status'], 'complete', report)
+        self.assertEqual(report['rss_source'], 'live')
+        self.assertEqual(report['rss_fetched_at'], fetched_at.isoformat())
+        saved = json.loads((self.root / 'data/rss-last-good/last-good.json').read_text())
+        self.assertEqual(saved['fetched_at'], fetched_at.isoformat())
+        remote_status = json.loads(self.drive.files['transcript-status.json'])
+        self.assertEqual(remote_status['rss_source'], 'live')
+        self.assertEqual(remote_status['rss_fetched_at'], fetched_at.isoformat())
+
+    def test_outage_uses_last_good_and_reports_source_and_fetched_at(self):
+        xml = self.rss((71, 72))
+        fetched_at = datetime(2026, 11, 13, 23, 0, tzinfo=timezone.utc)
+        rss = w.worker.rss_module(self.root)
+        rss.store_last_good(self.root, xml, fetched_at=fetched_at.isoformat())
+
+        for label, side_effect in (
+            ('network', lambda *_a, **_k: (_ for _ in ()).throw(urllib.error.URLError('down'))),
+            ('http_503', lambda req, **_k: (_ for _ in ()).throw(urllib.error.HTTPError(req.full_url, 503, 'Unavailable', {}, io.BytesIO(b'')))),
+            ('html', lambda *_a, **_k: io.BytesIO(b'<html>502 Bad Gateway</html>')),
+        ):
+            with self.subTest(label=label):
+                report = self._run_live_tick(side_effect, now=NOW)
+                self.assertEqual(report['status'], 'complete', report)
+                self.assertEqual(report['rss_source'], 'last_good')
+                self.assertEqual(report['rss_fetched_at'], fetched_at.isoformat())
+                remote_status = json.loads(self.drive.files['transcript-status.json'])
+                self.assertEqual(remote_status['rss_source'], 'last_good')
+                self.assertEqual(remote_status['rss_fetched_at'], fetched_at.isoformat())
+
+    def test_last_good_uses_fetched_at_cutoff_not_now_for_published_check(self):
+        xml = self._rss_with_dates([
+            (71, 'Fri, 13 Nov 2026 12:00:00 +0000'),
+            (72, 'Fri, 13 Nov 2026 23:30:00 +0000'),
+        ])
+        fetched_at = datetime(2026, 11, 13, 23, 0, tzinfo=timezone.utc)
+        rss = w.worker.rss_module(self.root)
+        rss.store_last_good(self.root, xml, fetched_at=fetched_at.isoformat())
+        # NOW 是 11/14 00:00，晚於 ep72 的 23:30，但存檔抓取當時（23:00）還沒上架
+        report = self._run_live_tick(lambda *_a, **_k: (_ for _ in ()).throw(urllib.error.URLError('down')), now=NOW)
+        self.assertEqual(report['status'], 'complete', report)
+        self.assertEqual(report['rss_source'], 'last_good')
+        by_ep = {r['episode']: r for r in report['results']}
+        self.assertEqual(by_ep['ep71']['result'], '新交')
+        self.assertEqual(by_ep['ep72']['result'], '沒音檔')
+
+    def test_last_good_missing_episode_is_no_audio_not_guessed(self):
+        fetched_at = datetime(2026, 11, 13, 23, 0, tzinfo=timezone.utc)
+        rss = w.worker.rss_module(self.root)
+        rss.store_last_good(self.root, self.rss((71,)), fetched_at=fetched_at.isoformat())
+        report = self._run_live_tick(lambda *_a, **_k: (_ for _ in ()).throw(urllib.error.URLError('down')), now=NOW)
+        self.assertEqual(report['status'], 'complete', report)
+        by_ep = {r['episode']: r for r in report['results']}
+        self.assertEqual(by_ep['ep71']['result'], '新交')
+        self.assertEqual(by_ep['ep72']['result'], '沒音檔')
+        self.assertNotIn('ep72-audio.srt', self.drive.files)
+
+    def test_outage_without_last_good_or_http_404_records_error(self):
+        # 沒有存檔 + 斷線
+        report = self._run_live_tick(lambda *_a, **_k: (_ for _ in ()).throw(urllib.error.URLError('down')), now=NOW)
+        self.assertEqual(report['status'], 'failed')
+        self.assertTrue(report['errors'])
+        self.assertEqual(self.asr_calls, 0)
+
+        # 有存檔但回 404 / 403：不退回存檔
+        fetched_at = datetime(2026, 11, 13, 23, 0, tzinfo=timezone.utc)
+        rss = w.worker.rss_module(self.root)
+        rss.store_last_good(self.root, self.rss((71, 72)), fetched_at=fetched_at.isoformat())
+        for code in (404, 403):
+            with self.subTest(code=code):
+                report = self._run_live_tick(
+                    lambda req, c=code, **_k: (_ for _ in ()).throw(urllib.error.HTTPError(req.full_url, c, f'Status {c}', {}, io.BytesIO(b''))),
+                    now=NOW,
+                )
+                self.assertEqual(report['status'], 'failed')
+                self.assertIn(f'HTTP {code}', report['errors'][0]['error'])
+                self.assertEqual(self.asr_calls, 0)
+
+    def test_round1_last_good_then_round2_live_never_triggers_source_changed(self):
+        xml = self.rss((71, 72))
+        fetched_at = datetime(2026, 11, 13, 23, 0, tzinfo=timezone.utc)
+        rss = w.worker.rss_module(self.root)
+        rss.store_last_good(self.root, xml, fetched_at=fetched_at.isoformat())
+
+        # 第一輪用存檔：ep71 ASR 失敗留待續跑、ep72 交付完成
+        calls = {'n': 0}
+        def partial_asr(audio, output, **kwargs):
+            calls['n'] += 1
+            if 'ep71' in str(audio):
+                raise RuntimeError('transient asr failure')
+            self.transcribe(audio, output, **kwargs)
+
+        round1 = self._run_live_tick(
+            lambda *_a, **_k: (_ for _ in ()).throw(urllib.error.URLError('down')),
+            now=NOW,
+            transcribe=partial_asr,
+        )
+        self.assertEqual(round1['rss_source'], 'last_good')
+        r1 = {r['episode']: r for r in round1['results']}
+        self.assertEqual(r1['ep71']['result'], '失敗')
+        self.assertEqual(r1['ep72']['result'], '新交')
+
+        # 第二輪 live 連上且內容相同：ep71 順利續跑新交、ep72 順利辨識為已有，皆無 SOURCE_CHANGED
+        round2 = self._run_live_tick(lambda *_a, **_k: io.BytesIO(xml), now=NOW)
+        self.assertEqual(round2['status'], 'complete', round2)
+        self.assertEqual(round2['rss_source'], 'live')
+        r2 = {r['episode']: r for r in round2['results']}
+        self.assertEqual(r2['ep71']['result'], '新交')
+        self.assertEqual(r2['ep72']['result'], '已有')
+        self.assertEqual(r1['ep72']['audio_source'], r2['ep72']['audio_source'])
+        for ep in ('ep71', 'ep72'):
+            self.assertNotIn('SOURCE_CHANGED', str(r2[ep].get('error') or ''))
 
 
 class AdapterTest(unittest.TestCase):
