@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
 import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID } from './prepare-drive-session.mjs'
 const packet = { episode: 'ep68', air_date: '2026-10-30', slot: 'fri', data_as_of: '2026-10-30', phase: 'writing', feed_number: 1 }
 function snapshot() {
@@ -189,6 +190,44 @@ test('market-closed Friday packet states the last complete session, never the ai
   const bare = closedFriday('2026-12-25')
   bare.files = bare.files.filter(row => row.path !== 'ep68/cowork/brief.research.json')
   check(bare, '2026-12-25', '2026-12-24')
+})
+test('2027 Lunar New Year closures use 2027-02-01 and open days remain open', () => {
+  const datedSnapshot = (date, slot) => {
+    const s = snapshot()
+    s.registry_entry.air_date = date
+    s.registry_entry.slot_type = slot
+    const registry = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+    registry.episodes.ep68.air_date = date
+    registry.episodes.ep68.slot_type = slot
+    s.files.shift(); addJson(s, 'episode-registry.json', registry)
+    const { data_as_of: _, ...brief } = readBrief(s)
+    setBrief(s, { ...brief, air_date: date, slot_type: slot })
+    return s
+  }
+  const check = (date, slot, asOf, reason) => run(datedSnapshot(date, slot), { dataAsOf: date, deadlineReached: true, inspect(result) {
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const builtPacket = JSON.parse(fs.readFileSync(m.files.at(-1).local_path))
+    assert.equal(builtPacket.data_as_of, asOf)
+    assert.equal(builtPacket.air_date, date)
+    assert.equal(builtPacket.slot, slot)
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    const firstScreen = note.split('\n## ')[0]
+    assert.match(firstScreen, new RegExp(`資料截至 ${asOf}\\(`, 'u'))
+    if (reason) {
+      assert.match(firstScreen, new RegExp(`${date} 上市與上櫃${reason}休市；行情截至 ${asOf}，不存在 ${date} 收盤或當日法人資料。`, 'u'))
+    } else {
+      assert.doesNotMatch(firstScreen, /休市；行情截至/u)
+    }
+  } })
+  check('2027-02-03', 'wed', '2027-02-01', '市場無交易，僅辦理結算交割作業')
+  check('2027-02-05', 'fri', '2027-02-01', '農曆除夕及春節')
+  check('2027-02-10', 'wed', '2027-02-01', '農曆除夕及春節')
+  // Negative cases: open trading days must not be treated as closures.
+  assert.equal(confirmedDualMarketClosure('2027-02-01'), null)
+  assert.equal(requiredClosureRecheck('2027-02-01'), null)
+  assert.equal(confirmedDualMarketClosure('2027-02-17'), null)
+  assert.equal(requiredClosureRecheck('2027-02-17'), null)
+  check('2027-02-17', 'wed', '2027-02-17', null)
 })
 test('START-HERE names only selected prior actual transcripts with bound SHA and review status', () => {
   const s = snapshot()
