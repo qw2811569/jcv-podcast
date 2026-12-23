@@ -176,6 +176,8 @@ def urlopen(request, timeout):
         raise urllib.error.HTTPError(request.full_url, code, f'Status {code}', {}, io.BytesIO(b'error'))
     if feed == 'html':
         return io.BytesIO(b'<html>502 Bad Gateway</html>')
+    if feed == 'empty-rss':
+        return io.BytesIO(b'<rss><channel></channel></rss>')
     return io.BytesIO(open(feed, 'rb').read())
 urllib.request.urlopen = urlopen
 if limit != '-':
@@ -185,9 +187,9 @@ if crash_mode in ('before-replace', 'after-replace'):
     real_replace = os.replace
     def crash_replace(src, dst):
         if crash_mode == 'before-replace':
-            raise RuntimeError('simulated crash before os.replace')
+            os._exit(137)
         real_replace(src, dst)
-        raise RuntimeError('simulated crash after os.replace')
+        os._exit(137)
     os.replace = crash_replace
 raise SystemExit(mod.main(argv))
 `
@@ -322,7 +324,7 @@ test('RSS 主機每個位址都不回應時，--proof 在時限內改用上次�
 
 // ---- JP-81：區分 4xx 與暫時失敗、單檔原子替換、--last-good-only ----
 
-test('JP-81：HTTP 404／410／401／403 有存檔也不可退回，exit 3 且訊息帶狀態碼', (t) => {
+test('JP-81：HTTP 404／410／401／403 與空 RSS 清單有存檔也不可退回，exit 3 且訊息清楚', (t) => {
   const fx = fixture(t, [EP55])
   assert.equal(runLive(fx, fx.rssFile, ['--check']).status, 0)
   for (const code of [404, 410, 401, 403]) {
@@ -332,6 +334,11 @@ test('JP-81：HTTP 404／410／401／403 有存檔也不可退回，exit 3 且�
     assert.match(result.stderr, new RegExp(`PUBLISHED_REGISTRY_SYNC_UNAVAILABLE .*HTTP ${code}`, 'u'), `HTTP ${code}`)
     assert.doesNotMatch(result.stderr, /上次抓到的 RSS/u, `HTTP ${code} 不得讀存檔`)
   }
+  const empty = runLive(fx, 'empty-rss', ['--proof', 'ep55'])
+  assert.equal(empty.status, 3, `empty-rss: ${empty.stdout}${empty.stderr}`)
+  assert.equal(empty.stdout, '', 'empty-rss')
+  assert.match(empty.stderr, /PUBLISHED_REGISTRY_SYNC_UNAVAILABLE .*沒有 channel\/item/u)
+  assert.doesNotMatch(empty.stderr, /上次抓到的 RSS/u, 'empty-rss 不得讀存檔')
 })
 
 test('JP-81：HTTP 408／425／429／500／503、連線失敗、逾時、讀到一半斷、回傳 HTML，有存檔就用存檔', (t) => {
@@ -346,40 +353,44 @@ test('JP-81：HTTP 408／425／429／500／503、連線失敗、逾時、讀到�
   }
 })
 
-test('JP-81：單檔原子替換在 os.replace 前後中斷時舊／新存檔完整可用，下次成功會清掉自己的殘留暫存檔但不碰別人的檔', (t) => {
+test('JP-81：單檔原子替換在 os.replace 前後被殺掉（os._exit(137)）時舊／新存檔完整可用，下次成功只清過期暫存檔、保留新暫存檔與其他檔', (t) => {
   const fx = fixture(t, [EP55])
   assert.equal(runLive(fx, fx.rssFile, ['--check']).status, 0)
   const firstBytes = fs.readFileSync(lastGoodFile(fx))
   const unrelated = path.join(lastGoodDir(fx), 'keep.txt')
   fs.writeFileSync(unrelated, 'keep')
 
-  // 模擬 os.replace 之前中斷，並留下一個自己命名的暫存檔
-  const staleTmp = path.join(lastGoodDir(fx), '.last-good.json-stale.tmp')
-  fs.writeFileSync(staleTmp, 'partial')
   const updatedXml = path.join(fx.dir, 'rss-v2.xml')
   fs.writeFileSync(updatedXml, `<rss><channel>${EP55}${item(54, 'Fri, 11 Sep 2026 16:00:00 GMT')}</channel></rss>`)
+
+  // 模擬 os.replace 之前被 SIGKILL 等級直接中斷：真實殘留 .last-good.json-*.tmp，舊存檔不變
   const beforeCrash = runLive(fx, updatedXml, ['--proof', 'ep55'], '-', { SYNC_TEST_CRASH: 'before-replace' })
-  assert.equal(beforeCrash.status, 0, beforeCrash.stderr)
-  assert.match(beforeCrash.stderr, /PUBLISHED_REGISTRY_LAST_GOOD_WARN /u)
+  assert.equal(beforeCrash.status, 137)
+  const leftAfterBefore = fs.readdirSync(lastGoodDir(fx)).filter((n) => n.startsWith('.last-good.json-') && n.endsWith('.tmp'))
+  assert.equal(leftAfterBefore.length, 1, 'os._exit(137) 應真的留下未清掉的暫存檔')
   assert.deepEqual(fs.readFileSync(lastGoodFile(fx)), firstBytes, 'os.replace 前中斷必須保留舊存檔')
   const downAfterBeforeCrash = runLive(fx, 'down', ['--proof', 'ep55'])
   assert.equal(downAfterBeforeCrash.status, 0, downAfterBeforeCrash.stderr)
   assert.equal(JSON.parse(downAfterBeforeCrash.stdout).rss_source, 'last_good')
 
-  // 模擬 os.replace 之後中斷：新存檔已就位且可用，殘留暫存檔仍在
+  // 模擬 os.replace 之後被殺掉：新存檔已就位且可用
   const afterCrash = runLive(fx, updatedXml, ['--proof', 'ep55'], '-', { SYNC_TEST_CRASH: 'after-replace' })
-  assert.equal(afterCrash.status, 0, afterCrash.stderr)
-  assert.match(afterCrash.stderr, /PUBLISHED_REGISTRY_LAST_GOOD_WARN /u)
+  assert.equal(afterCrash.status, 137)
   assert.deepEqual(Buffer.from(readLastGood(fx).rss_base64, 'base64'), fs.readFileSync(updatedXml), 'os.replace 後中斷新存檔已完整替換')
-  assert.equal(fs.existsSync(staleTmp), true)
   const downAfterAfterCrash = runLive(fx, 'down', ['--proof', 'ep54'])
   assert.equal(downAfterAfterCrash.status, 0, downAfterAfterCrash.stderr)
   assert.equal(JSON.parse(downAfterAfterCrash.stdout).rss_source, 'last_good')
 
-  // 下次成功存檔清掉自己命名規則的暫存檔，但保留無關檔案
+  // 剛寫好的暫存檔（未滿 1 小時）視為可能仍在寫入中，不誤刪；改成 2 小時前的過期暫存檔則會被清掉
+  const twoHoursAgo = (Date.now() - 2 * 3600_000) / 1000
+  const freshTmp = path.join(lastGoodDir(fx), '.last-good.json-fresh.tmp')
+  fs.writeFileSync(freshTmp, 'in-progress')
+  const staleTmp = path.join(lastGoodDir(fx), leftAfterBefore[0])
+  fs.utimesSync(staleTmp, twoHoursAgo, twoHoursAgo)
+
   const recovered = runLive(fx, updatedXml, ['--check'])
   assert.equal(recovered.status, 0, recovered.stderr)
-  assert.deepEqual(fs.readdirSync(lastGoodDir(fx)).sort(), ['keep.txt', 'last-good.json'])
+  assert.deepEqual(fs.readdirSync(lastGoodDir(fx)).sort(), ['.last-good.json-fresh.tmp', 'keep.txt', 'last-good.json'])
   assert.equal(fs.readFileSync(unrelated, 'utf8'), 'keep')
 })
 

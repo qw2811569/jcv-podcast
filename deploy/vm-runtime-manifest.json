@@ -1719,7 +1719,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-drive.py",
-      "sha256": "39de2a9f14b3d491d74d6e452ed113da3e88081c818e07d58f85740a885c36e1"
+      "sha256": "6e06fd99284f1b62edafaa6ce572120373553edf82ef6be283d4a8760402737d"
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
@@ -1819,7 +1819,7 @@
     },
     {
       "path": "podcast/tools/sync-published-registry.py",
-      "sha256": "f51bd459fdc9dcaba2334a8023bfe8bae9e39cf33ebc5a0d12f79d26b500e450"
+      "sha256": "11319b2796b621e5531df1d666d15105a55181a67682bfb13362c3cfed6b995f"
     },
     {
       "path": "podcast/tools/sync-staged-recording-notion.mjs",

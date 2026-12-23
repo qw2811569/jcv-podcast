@@ -1224,7 +1224,7 @@ test('JP-31：RSS 連不上但上次抓到的 RSS 已有這些集數 → 照樣�
   assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`)
 })
 
-test('JP-81：四集待結且主機回應緩慢後斷線 → 只等一次、四集都以存檔抓取時間結算；無存檔或存檔缺集照舊整輪停', async (t) => {
+test('JP-31／JP-81：四集待結且主機回應緩慢後斷線 → 只等一次、四集都以存檔抓取時間結算；無存檔或存檔缺集照舊整輪停', async (t) => {
   const seedLastGood = (root, items) => {
     const sync = spawnSync('/usr/bin/python3', ['-B', '-c', [
       'import importlib.util, io, sys, urllib.request',
@@ -1239,7 +1239,7 @@ test('JP-81：四集待結且主機回應緩慢後斷線 → 只等一次、四�
   }
 
   let connections = 0
-  const waitMs = 800
+  const waitMs = 2000
   const server = net.createServer((socket) => {
     connections += 1
     socket.on('error', () => {})
@@ -1269,7 +1269,7 @@ test('JP-81：四集待結且主機回應緩慢後斷線 → 只等一次、四�
   const elapsed = Date.now() - started
   assert.equal(result.status, 0, result.stderr)
   assert.equal(connections, 1, `四集應該只連一次主機，實際連了 ${connections} 次`)
-  assert.ok(elapsed < waitMs * 2 + 2500, `四集總耗時 ${elapsed}ms 過長`)
+  assert.ok(elapsed < waitMs * 2 + 1000, `四集總耗時 ${elapsed}ms 過長（應遠低於 4 次等待 ${waitMs * 4}ms）`)
   const settled = state(root).episodes.slice(0, 4)
   assert.deepEqual(settled.map((e) => [e.episode, e.stage]), [['ep51', 'covered'], ['ep53', 'covered'], ['ep55', 'covered'], ['ep57', 'covered']])
   for (const entry of settled) {

@@ -331,6 +331,7 @@ def tick(root, settings, drive, *, now=None, rss_bytes=None, transcribe=None, do
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return {'status': 'BUSY'}
+        injected_now = now is not None
         now = now or datetime.now(timezone.utc)
         attempt = now.strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex
         report = {'schema': 'podcast-transcript-status/v1', 'attempted_at': now.isoformat(),
@@ -354,7 +355,8 @@ def tick(root, settings, drive, *, now=None, rss_bytes=None, transcribe=None, do
             expected_sources = source_identity(root)
             rss = worker.rss_module(root)
             if rss_bytes is None:
-                raw, rss_source, rss_fetched_at, fetched_dt = rss.fetch_rss_with_fallback(root, now=now)
+                raw, rss_source, rss_fetched_at, fetched_dt = rss.fetch_rss_with_fallback(
+                    root, now=now if injected_now else None)
                 report['rss_source'] = rss_source
                 report['rss_fetched_at'] = rss_fetched_at
                 publish_cutoff = fetched_dt if rss_source == 'last_good' else now

@@ -6,8 +6,8 @@ No item, an incomplete item, or a concurrent registry edit is never guessed away
 
 --proof ep<N>（R056）：印出該集 RSS 上架證明（PROVEN）；不看 registry status、不改 registry。
 每次自己抓到有效的 RSS，就把原始 bytes（base64）與出處存進 data/rss-last-good/last-good.json（單檔暫存＋os.replace）。
-只有 --proof、而且當下真的連不上或暫時故障（網路失敗、逾時、讀到一半斷、HTTP 408／425／429／5xx、非有效 XML）時
-才用這份（rss_source=last_good、rss_fetched_at=抓取時間）；其他 4xx（如 404／410／401／403）一律 exit 3 不讀存檔。
+只有 --proof 與 run-postrecord-drive.py，而且當下真的連不上或暫時故障（網路失敗、逾時、讀到一半斷、HTTP 408／425／429／5xx、非有效 RSS XML）時
+才用這份（rss_source=last_good、rss_fetched_at=抓取時間）；其他 4xx（如 404／410／401／403）與有效的空清單（<rss><channel></channel></rss>）一律 exit 3 不讀存檔。
 --proof 搭配 --last-good-only 只讀存檔不連線。--check／--write 一律要當下的 RSS。
 
 Exit codes: 0 = NOOP / WOULD_UPDATE / UPDATED / PROVEN; 2 = BLOCKED (RSS 內容與 registry 衝突，
@@ -27,6 +27,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -44,6 +45,7 @@ LAST_GOOD_DIR = "data/rss-last-good"  # 不進版控；不放 .tmp/，那裡會�
 LAST_GOOD_FILE = "last-good.json"
 LAST_GOOD_TMP_PREFIX = ".last-good.json-"
 LAST_GOOD_TMP_SUFFIX = ".tmp"
+LAST_GOOD_TMP_MAX_AGE_SECONDS = 3600
 TRANSIENT_HTTP_STATUSES = frozenset({408, 425, 429})
 # 逾時 15 秒是「每個位址」各算一次，主機有四個位址都不回應就是 60 秒，剛好等於 prepare-industry-map-week
 # 給 --proof 的時限。整段抓取另設上限，才留得下時間改用上次的 RSS。
@@ -112,10 +114,12 @@ def rss_items(rss_bytes):
     try:
         root = ET.fromstring(rss_bytes)
     except ET.ParseError as error:
-        raise Unavailable(f"Firstory RSS 不是有效 XML：{error}") from error
+        raise Unavailable(f"Firstory RSS 不是有效 XML：{error}", allow_last_good=True) from error
+    if root.tag != "rss" or root.find("./channel") is None:
+        raise Unavailable("Firstory RSS 不是有效 RSS XML，不能對帳", allow_last_good=True)
     items = root.findall("./channel/item")
     if not items:
-        raise Unavailable("Firstory RSS 沒有 channel/item，不能對帳")
+        raise Unavailable("Firstory RSS 沒有 channel/item，不能對帳", allow_last_good=False)
     return items
 
 
@@ -153,6 +157,7 @@ def store_last_good(podcast_dir, rss_bytes, fetched_at=None):
                 os.close(dir_fd)
         except OSError:
             pass
+        cleanup_cutoff = time.time() - LAST_GOOD_TMP_MAX_AGE_SECONDS
         for entry in directory.iterdir():
             if (
                 entry.name.startswith(LAST_GOOD_TMP_PREFIX)
@@ -161,7 +166,8 @@ def store_last_good(podcast_dir, rss_bytes, fetched_at=None):
                 and entry.is_file()
             ):
                 try:
-                    entry.unlink()
+                    if entry.stat().st_mtime <= cleanup_cutoff:
+                        entry.unlink()
                 except OSError:
                     pass
     except Unavailable:
