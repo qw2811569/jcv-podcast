@@ -174,7 +174,10 @@ function validateCard(card, file, manifest, attestation, ep) {
 function buildContracts(roster, scan, profiles, dates, frozenAt) {
   requireThat(scan?.episode === roster.episode, 'scan-roster episode 不符')
   const selected = profiles.quadrants.flatMap(({ quadrant, scan_key: key, contract_profile: profile }) => {
-    if (quadrant === 1 && !Object.hasOwn(scan, key)) return []
+    if (quadrant === 1 && !Object.hasOwn(scan, key)) {
+      requireThat(!roster.calls.some(row => row.quadrant === 1), 'scan-roster 缺 main_ranking（名單有第 1 格）')
+      return []
+    }
     requireThat(Array.isArray(scan[key]), `scan-roster 缺 ${key}`)
     return scan[key].map(row => ({ code: String(row.stock_id), name: row.name, quadrant, profile, status: row.status }))
   })
@@ -380,13 +383,9 @@ function validatePublished(bytes, body, packet, airDate, calls, aliases) {
     '已發布內文原件或 SHA 不符')
   requireThat(Array.isArray(doc.items) && isDeepStrictEqual(doc.items.map(row => row.code), calls.map(row => row.code)),
     '內文判定名單／排序必須 exact 等於 roster')
-  const allowed = allowedRecordedVerdicts(packet.episode)
-  const publishedVerdictError = isUnifiedRulerEpisode(packet.episode)
-    ? '已發布內文判定只認四詞（大中、中、失準、平手）'
-    : '已發布內文判定只認三詞（中、失準、平手）'
   for (const [i, { code, name, verdict }] of doc.items.entries()) {
     requireThat(name === calls[i].name, `內文轉錄姓名不符 ${code}`)
-    requireThat(allowed.includes(verdict), publishedVerdictError)
+    requireThat(RECORDED_VERDICTS.includes(verdict), '已發布內文判定只認三詞（中、失準、平手）')
   }
   validateQuotes(doc, body, aliases)
   return doc.items.map(({ code, verdict }) => ({ code, verdict }))
@@ -411,15 +410,11 @@ function validateRetroReveal({ ruling, attestation, registry, aliases, published
   const items = published ? validatePublished(published, body, packet, airDate, roster.calls, matched) : packet.items
   const inferred = []
   const namesNotInRecording = []
-  const allowed = allowedRecordedVerdicts(packet.episode)
-  const retroVerdictError = isUnifiedRulerEpisode(packet.episode)
-    ? 'recorded 結算只認四詞（大中、中、失準、平手）'
-    : 'recorded 結算目前只認三詞（中、失準、平手），不接受大中或其他判定'
   for (const [i, item] of attestation.items.entries()) {
     const call = roster.calls[i]
     const blank = item.verdict == null || item.verdict === ''
-    requireThat(((published && blank) || allowed.includes(item.verdict)) && allowed.includes(items[i].verdict),
-      retroVerdictError)
+    requireThat(((published && blank) || RECORDED_VERDICTS.includes(item.verdict)) && RECORDED_VERDICTS.includes(items[i].verdict),
+      'recorded 結算目前只認三詞（中、失準、平手），不接受大中或其他判定')
     if (!published) requireThat(item.verdict === items[i].verdict, `卡②轉錄與 recorded 判定不符 ${call.code}`)
     else if (!blank) requireThat(item.verdict === items[i].verdict, `卡②轉錄與已發布內文判定不符 ${call.code} ${call.name}`)
     const alias = matched?.get(call.code)

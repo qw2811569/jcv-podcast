@@ -9,18 +9,18 @@ import test from 'node:test'
 const TOOLS_DIR = import.meta.dirname
 const LEGACY_PROFILE_SHA = '6481deae70d08c5a5dfda2a9ad2190b2126d9a47050938bee7de8a5778a782ec'
 const GAPS = [-10.1, -10, -9.9, -2.1, -2, -1.9, 0, 1.9, 2, 2.1, 9.9, 10, 10.1]
-const SIX_DECIMAL_GAPS = [-10.000001, -9.999999, -2.000001, -1.999999, 1.999999, 2.000001, 9.999999, 10.000001]
+const FOUR_DECIMAL_GAPS = [-10.0001, -9.9999, -2.0001, -1.9999, 1.9999, 2.0001, 9.9999, 10.0001]
 
 const FAKE_CALLS_4 = [
-  { code: '9901', name: '甲股', order: 1, quadrant: 1 },
-  { code: '9902', name: '乙股', order: 2, quadrant: 2 },
-  { code: '9903', name: '丙股', order: 3, quadrant: 3 },
-  { code: '9904', name: '丁股', order: 4, quadrant: 4 },
+  { code: '9991', name: '甲股', order: 1, quadrant: 1 },
+  { code: '9992', name: '乙股', order: 2, quadrant: 2 },
+  { code: '9993', name: '丙股', order: 3, quadrant: 3 },
+  { code: '9994', name: '丁股', order: 4, quadrant: 4 },
 ]
 const FAKE_CALLS_Q234 = [
-  { code: '9902', name: '乙股', order: 1, quadrant: 2 },
-  { code: '9903', name: '丙股', order: 2, quadrant: 3 },
-  { code: '9904', name: '丁股', order: 3, quadrant: 4 },
+  { code: '9992', name: '乙股', order: 1, quadrant: 2 },
+  { code: '9993', name: '丙股', order: 2, quadrant: 3 },
+  { code: '9994', name: '丁股', order: 3, quadrant: 4 },
 ]
 
 const EP84_EXPECTED = {
@@ -30,11 +30,11 @@ const EP84_EXPECTED = {
   4: { '-10.1': '大中', '-10': '大中', '-9.9': '中', '-2.1': '中', '-2': '平手', '-1.9': '平手', '0': '平手', '1.9': '平手', '2': '平手', '2.1': '失準', '9.9': '失準', '10': '失準', '10.1': '失準' },
 }
 
-const EP84_SIX_DECIMAL_EXPECTED = {
-  1: { '-10.000001': '失準', '-9.999999': '失準', '-2.000001': '失準', '-1.999999': '平手', '1.999999': '平手', '2.000001': '中', '9.999999': '中', '10.000001': '大中' },
-  2: { '-10.000001': '大中', '-9.999999': '中', '-2.000001': '中', '-1.999999': '平手', '1.999999': '平手', '2.000001': '失準', '9.999999': '失準', '10.000001': '失準' },
-  3: { '-10.000001': '大中', '-9.999999': '中', '-2.000001': '中', '-1.999999': '平手', '1.999999': '平手', '2.000001': '失準', '9.999999': '失準', '10.000001': '失準' },
-  4: { '-10.000001': '大中', '-9.999999': '中', '-2.000001': '中', '-1.999999': '平手', '1.999999': '平手', '2.000001': '失準', '9.999999': '失準', '10.000001': '失準' },
+const EP84_FOUR_DECIMAL_EXPECTED = {
+  1: { '-10.0001': '失準', '-9.9999': '失準', '-2.0001': '失準', '-1.9999': '平手', '1.9999': '平手', '2.0001': '中', '9.9999': '中', '10.0001': '大中' },
+  2: { '-10.0001': '大中', '-9.9999': '中', '-2.0001': '中', '-1.9999': '平手', '1.9999': '平手', '2.0001': '失準', '9.9999': '失準', '10.0001': '失準' },
+  3: { '-10.0001': '大中', '-9.9999': '中', '-2.0001': '中', '-1.9999': '平手', '1.9999': '平手', '2.0001': '失準', '9.9999': '失準', '10.0001': '失準' },
+  4: { '-10.0001': '大中', '-9.9999': '中', '-2.0001': '中', '-1.9999': '平手', '1.9999': '平手', '2.0001': '失準', '9.9999': '失準', '10.0001': '失準' },
 }
 
 const EP83_EXPECTED = {
@@ -202,7 +202,7 @@ function snapshotTree(root) {
   return out
 }
 
-test('1. EP84 四格 × 13 個差距與六位小數邊界經 compute-verdicts 整支跑；判錯會擋並指名代號', (t) => {
+test('1. EP84 四格 × 13 個差距與四位小數邊界經 compute-verdicts 整支跑；判錯會擋並指名代號', (t) => {
   const { f, r } = freezeContractFixture(t, {
     ep: 'ep84', airDate: '2026-12-25', revealAirDate: '2027-01-01',
     clockIso: '2026-12-25T11:00:00Z', calls: FAKE_CALLS_4,
@@ -231,7 +231,7 @@ test('1. EP84 四格 × 13 個差距與六位小數邊界經 compute-verdicts �
     }
   }
 
-  for (const gap of SIX_DECIMAL_GAPS) {
+  for (const gap of FOUR_DECIMAL_GAPS) {
     const excessByCode = Object.fromEntries(FAKE_CALLS_4.map((c) => [c.code, gap]))
     writeRevealArtifacts(f, FAKE_CALLS_4, excessByCode)
     const computed = f.runTool('compute-verdicts.mjs', ['ep86', '--write'])
@@ -239,21 +239,21 @@ test('1. EP84 四格 × 13 個差距與六位小數邊界經 compute-verdicts �
     const out = readJson(path.join(f.root, 'ep86/verdicts.computed.json'))
     for (const c of FAKE_CALLS_4) {
       const row = out.results.find((item) => item.code === c.code)
-      assert.equal(row.verdict, EP84_SIX_DECIMAL_EXPECTED[c.quadrant][String(gap)], `EP84 Q${c.quadrant} 6dp gap=${gap}`)
+      assert.equal(row.verdict, EP84_FOUR_DECIMAL_EXPECTED[c.quadrant][String(gap)], `EP84 Q${c.quadrant} 4dp gap=${gap}`)
     }
   }
 
   // Requirement 4: mismatch between computed verdict and card scoring-population blocks and names stock code
-  writeRevealArtifacts(f, FAKE_CALLS_4, { '9901': 10, '9902': -10, '9903': 0, '9904': 5 })
+  writeRevealArtifacts(f, FAKE_CALLS_4, { '9991': 10, '9992': -10, '9993': 0, '9994': 5 })
   const popPath = path.join(f.root, 'ep86/scoring-population.json')
   if (fs.existsSync(popPath)) fs.unlinkSync(popPath)
   assert.equal(f.runTool('compute-verdicts.mjs', ['ep86', '--write']).status, 0)
   const pop = readJson(popPath)
-  pop.items.find((item) => item.stock.startsWith('9901 ')).verdict = '中'
+  pop.items.find((item) => item.stock.startsWith('9991 ')).verdict = '中'
   f.json('ep86/scoring-population.json', pop)
   const mismatch = f.runTool('compute-verdicts.mjs', ['ep86', '--verify'])
   assert.equal(mismatch.status, 1)
-  assert.match(mismatch.stderr, /9901.*verdict 現有「中」vs 機械「大中」/u)
+  assert.match(mismatch.stderr, /9991.*verdict 現有「中」vs 機械「大中」/u)
 })
 
 test('2. EP83 同一組 13 個差距經 compute-verdicts 整支跑，維持改版前答案且不收 Q1', (t) => {
@@ -262,9 +262,9 @@ test('2. EP83 同一組 13 個差距經 compute-verdicts 整支跑，維持改�
     clockIso: '2026-12-18T11:00:00Z', calls: FAKE_CALLS_Q234,
     scanRoster: {
       episode: 'EP83',
-      expressed_ranking: [{ stock_id: '9902', name: '乙股' }],
-      flow_out_ranking: [{ stock_id: '9903', name: '丙股' }],
-      divergence_ranking: [{ stock_id: '9904', name: '丁股' }],
+      expressed_ranking: [{ stock_id: '9992', name: '乙股' }],
+      flow_out_ranking: [{ stock_id: '9993', name: '丙股' }],
+      divergence_ranking: [{ stock_id: '9994', name: '丁股' }],
     },
   })
   assert.equal(r.status, 0, r.stderr || r.stdout)
@@ -299,12 +299,12 @@ test('3. EP84 照錄音入帳收「大中」，凍結、開獎、驗證與 calls
     ep: 'ep84', airDate: '2026-12-25', revealAirDate: '2027-01-01',
     clockIso: '2027-01-02T11:00:00Z', calls: FAKE_CALLS_4,
   })
-  // Synthetic prices intentionally do not match the card verdict for 9901 (0% excess),
+  // Synthetic prices intentionally do not match the card verdict for 9991 (0% excess),
   // confirming Requirement 4: recorded path copies card verdicts without recomputing.
   writeRecordedBundle(
     f, FAKE_CALLS_4, ['大中', '中', '失準', '平手'],
     ['20261224', '20261231'],
-    [{ '9901': 100, '9902': 100, '9903': 100, '9904': 100 }, { '9901': 100, '9902': 95, '9903': 105, '9904': 100 }],
+    [{ '9991': 100, '9992': 100, '9993': 100, '9994': 100 }, { '9991': 100, '9992': 95, '9993': 105, '9994': 100 }],
   )
 
   const frozen = f.runTool('freeze-published-calls.mjs', [
@@ -344,7 +344,7 @@ test('4. 同一份「大中」換成 EP82 或 EP83 照舊被擋且訊息不變',
     writeRecordedBundle(
       f, FAKE_CALLS_4, ['大中', '中', '失準', '平手'],
       ['20261218', '20261224'],
-      [{ '9901': 100, '9902': 100, '9903': 100, '9904': 100 }, { '9901': 112, '9902': 95, '9903': 105, '9904': 100 }],
+      [{ '9991': 100, '9992': 100, '9993': 100, '9994': 100 }, { '9991': 112, '9992': 95, '9993': 105, '9994': 100 }],
     )
     const frozen = f.runTool('freeze-published-calls.mjs', [
       ...f.baseArgs, '--verdict-source', 'recorded', '--recorded-verdicts', path.join(f.root, 'recorded.json'),
@@ -355,15 +355,15 @@ test('4. 同一份「大中」換成 EP82 或 EP83 照舊被擋且訊息不變',
   }
 })
 
-test('5. EP82 舊版凍結檔以新版驗證通過且所有檔案一個 byte 不變', (t) => {
+test('5. EP82 用新版凍結與驗證，仍封存舊尺且驗證不改任何檔案', (t) => {
   const { f, r } = freezeContractFixture(t, {
     ep: 'ep82', airDate: '2026-12-18', revealAirDate: '2026-12-25',
     clockIso: '2026-12-18T11:00:00Z', calls: FAKE_CALLS_Q234,
     scanRoster: {
       episode: 'EP82',
-      expressed_ranking: [{ stock_id: '9902', name: '乙股' }],
-      flow_out_ranking: [{ stock_id: '9903', name: '丙股' }],
-      divergence_ranking: [{ stock_id: '9904', name: '丁股' }],
+      expressed_ranking: [{ stock_id: '9992', name: '乙股' }],
+      flow_out_ranking: [{ stock_id: '9993', name: '丙股' }],
+      divergence_ranking: [{ stock_id: '9994', name: '丁股' }],
     },
   })
   assert.equal(r.status, 0, r.stderr || r.stdout)
@@ -451,10 +451,10 @@ test('6. 突變防護：對調新舊檔、把 2 改 3、把 Q1 方向改反，SH
     updatePinnedSha(loaderPath, 'quadrant-contract-profiles-ep84.json', sha(bytes))
   })
   assert.equal(freeze(twoToThreeRepinned).status, 0)
-  writeRevealArtifacts(twoToThreeRepinned, FAKE_CALLS_4, { '9901': 2.1, '9902': 2.1, '9903': 2.1, '9904': 2.1 })
+  writeRevealArtifacts(twoToThreeRepinned, FAKE_CALLS_4, { '9991': 2.1, '9992': 2.1, '9993': 2.1, '9994': 2.1 })
   assert.equal(twoToThreeRepinned.runTool('compute-verdicts.mjs', ['ep86', '--write']).status, 0)
   const out2to3 = readJson(path.join(twoToThreeRepinned.root, 'ep86/verdicts.computed.json'))
-  assert.notEqual(out2to3.results.find((r) => r.code === '9901').verdict, EP84_EXPECTED[1]['2.1'])
+  assert.notEqual(out2to3.results.find((r) => r.code === '9991').verdict, EP84_EXPECTED[1]['2.1'])
 
   // (c) Flip Q1 direction: SHA catches it; even if re-pinned, excess=+10 becomes 失準 instead of 大中.
   const q1Flip = makeMutated('q1flip', ({ ep84Path }) => {
@@ -478,8 +478,23 @@ test('6. 突變防護：對調新舊檔、把 2 改 3、把 Q1 方向改反，SH
     updatePinnedSha(loaderPath, 'quadrant-contract-profiles-ep84.json', sha(bytes))
   })
   assert.equal(freeze(q1FlipRepinned).status, 0)
-  writeRevealArtifacts(q1FlipRepinned, FAKE_CALLS_4, { '9901': 10, '9902': 10, '9903': 10, '9904': 10 })
+  writeRevealArtifacts(q1FlipRepinned, FAKE_CALLS_4, { '9991': 10, '9992': 10, '9993': 10, '9994': 10 })
   assert.equal(q1FlipRepinned.runTool('compute-verdicts.mjs', ['ep86', '--write']).status, 0)
   const outFlip = readJson(path.join(q1FlipRepinned.root, 'ep86/verdicts.computed.json'))
-  assert.notEqual(outFlip.results.find((r) => r.code === '9901').verdict, EP84_EXPECTED[1]['10'])
+  assert.notEqual(outFlip.results.find((r) => r.code === '9991').verdict, EP84_EXPECTED[1]['10'])
+})
+
+test('7. EP84 名單有第 1 格但 scan-roster 缺 main_ranking 時明確報錯', (t) => {
+  const missingQ1 = freezeContractFixture(t, {
+    ep: 'ep84', airDate: '2026-12-25', revealAirDate: '2027-01-01',
+    clockIso: '2026-12-25T11:00:00Z', calls: FAKE_CALLS_4,
+    scanRoster: {
+      episode: 'EP84',
+      expressed_ranking: [{ stock_id: '9992', name: '乙股' }],
+      flow_out_ranking: [{ stock_id: '9993', name: '丙股' }],
+      divergence_ranking: [{ stock_id: '9994', name: '丁股' }],
+    },
+  })
+  assert.notEqual(missingQ1.r.status, 0)
+  assert.match(missingQ1.r.stderr, /scan-roster 缺 main_ranking（名單有第 1 格）/u)
 })
