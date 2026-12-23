@@ -979,7 +979,7 @@
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
-      "sha256": "4d1b3d783e9be9d10a501290783cc775c22336e3383f5767256978a56324688e"
+      "sha256": "fd0428a81637e029c61f93e0c36684ea2fbce5089c60c657038236c4a022a643"
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
