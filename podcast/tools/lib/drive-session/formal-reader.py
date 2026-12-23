@@ -353,10 +353,13 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
     files, gaps, card_gaps, visited = [], [], [], set()
     total = card_total = 0
     over_capacity = {}
+    over_capacity_pins = {}
+    deferred_brief_pdfs = []
+    deferred_glob_pdfs = []
 
     card_only = set()
 
-    def add_raw(relative, card=False, expected=None, required=False, capacity_stop=False):
+    def add_raw(relative, card=False, expected=None, required=False, capacity_stop=False, capacity_gap=False):
         nonlocal total, card_total
         omissions = card_gaps if card else gaps
         if not isinstance(relative, str) or '\\' in relative or any(ord(c) < 32 for c in relative) \
@@ -365,10 +368,19 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
         if mac_local and (Path(relative).suffix not in BATCH_EXTENSIONS
                           or any(p.startswith('.') for p in relative.split('/'))):
             raise ValueError('SOURCE_PATH_ESCAPE')
+        if required == 'if_present':
+            probe = root / relative
+            required = probe.exists() or probe.is_symlink()
         if relative in visited:
             row = next((r for r in files if r['path'] == relative), None)
             if required and row is None:
                 if relative in over_capacity:
+                    if capacity_gap:
+                        if expected and relative in over_capacity_pins:
+                            pin_bytes, pin_sha = over_capacity_pins[relative]
+                            if pin_sha != expected.get('sha256') or ('bytes' in expected and pin_bytes != expected['bytes']):
+                                raise ValueError('SOURCE_REFERENCE_BINDING_MISMATCH: ' + relative)
+                        return
                     raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + over_capacity[relative])
                 raise ValueError('SOURCE_REQUIRED_NOT_COLLECTED: ' + relative)
             if capacity_stop and row is None and relative in over_capacity:
@@ -395,7 +407,24 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
             detail = capacity_detail(relative, f'{mib(size)}/{mib(file_limit)} MiB per file' if size > file_limit else
                                      f'{mib(projected)}/{mib(total_limit)} MiB' if projected > total_limit else
                                      f'files {len(files) + 1}/{MAX_FILES}; {mib(projected)}/{mib(total_limit)} MiB')
-            if required or capacity_stop: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + detail)
+            if (required and not capacity_gap) or capacity_stop: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + detail)
+            if capacity_gap and expected:
+                if 'bytes' in expected and size != expected['bytes']:
+                    raise ValueError('SOURCE_REFERENCE_BINDING_MISMATCH: ' + relative)
+                hasher, seen = hashlib.sha256(), 0
+                with open_original(root, path, mac_local) as source:
+                    while True:
+                        chunk = source.read(min(CHUNK_BYTES, size - seen + 1))
+                        if not chunk: break
+                        seen += len(chunk)
+                        if seen > size: raise ValueError('SOURCE_CHANGED_DURING_READ: ' + relative)
+                        hasher.update(chunk)
+                if seen != size:
+                    raise ValueError('SOURCE_CHANGED_DURING_READ: ' + relative)
+                digest = hasher.hexdigest()
+                if digest != expected.get('sha256'):
+                    raise ValueError('SOURCE_REFERENCE_BINDING_MISMATCH: ' + relative)
+                over_capacity_pins[relative] = (size, digest)
             over_capacity[relative] = detail
             omissions.append(relative + ':capacity'); return
         # Bounded read even if a producer grows the file between stat and read.
@@ -547,6 +576,9 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
                 # Keep the actual collected registry bytes/SHA for transport and
                 # final drift checks; the brief and its original pin stay intact.
                 continue
+            if Path(relative).suffix == '.pdf':
+                deferred_brief_pdfs.append((relative, ref, 'if_present'))
+                continue
             add(relative, expected=ref, required=(root / relative).exists() or (root / relative).is_symlink())
     # Only the selected actual transcript may stand for a previous episode.
     previous = entry.get('previous_published_episode')
@@ -619,7 +651,11 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
                     'editorial-intake-sources/**/*', 'biaotai-preview/*']:
         for path in sorted((root / episode).glob(pattern)):
             if path.suffix in EXTENSIONS and path.is_file():
-                add(str(path.relative_to(root)))
+                relative = str(path.relative_to(root))
+                if path.suffix == '.pdf':
+                    deferred_glob_pdfs.append(relative)
+                else:
+                    add(relative)
     for relative in ['holdings-disclosure-ledger.json', 'predictions.json', 'event-horizon.json',
                      'review/error-ledger.jsonl', 'data/industry-map-series-state.json', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
         add(relative)
@@ -638,7 +674,11 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
                                 relative.endswith(('/friday-release-route.json', '/biaotai-raw-scan.json',
                                                    '/biaotai-raw-scan.complete.json'))
                                 or '/research-mainline-trading-calendar-' in relative)
-                            add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
+                            expected = value if raw_route_input and isinstance(value.get('sha256'), str) else None
+                            if Path(relative).suffix == '.pdf':
+                                deferred_brief_pdfs.append((relative, expected, False))
+                            else:
+                                add(relative, expected=expected)
                     for item in value.values(): follow(item)
                 elif isinstance(value, list):
                     for item in value: follow(item)
@@ -662,6 +702,12 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False):
                 names += ['frozen-calls.json', 'forecast-contracts.json']
             for name in names: add(prev + '/' + name)
             add(prev + '/每週台股大小事/card-data.json')
+    # Research PDFs are collected last (brief order first, then remaining episode globs) so
+    # oversized PDFs degrade to explicit capacity gaps instead of dropping core originals.
+    for relative, expected, required in deferred_brief_pdfs:
+        add_raw(relative, expected=expected, required=required, capacity_gap=True)
+    for relative in deferred_glob_pdfs:
+        add_raw(relative, capacity_gap=True)
     # Card inputs have an exact path plan; no directory enumeration or recursive suffix allowance.
     # Errors in this optional material lane must never discard the research snapshot.
     def card_json(relative):
