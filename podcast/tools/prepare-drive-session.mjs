@@ -5,6 +5,7 @@ import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { mainlineReceipt, MAINLINE_GAP, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT } from './lib/friday-release-route.mjs'
+import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
@@ -71,6 +72,9 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const readJson = relative => files.has(relative) ? JSON.parse(files.get(relative)) : null
   const registry = readJson('episode-registry.json')
   if (!registry || JSON.stringify(registry.episodes?.[episode]) !== JSON.stringify(entry) || registry.active_episode !== snapshot.active_episode) throw Error('REGISTRY_RAW_BINDING_MISMATCH')
+  // 休市日照常錄音、照常放料；行情只到最後交易日，brief 沒寫資料日時不可拿播出日冒充。
+  const closedAsOf = confirmedDualMarketClosure(entry.air_date)?.last_complete_session
+  if (closedAsOf && !readJson(`${episode}/cowork/brief.research.json`)?.data_as_of) dataAsOf = closedAsOf
   const packet = validatePacket(replayPacket ?? { episode, air_date: entry.air_date, slot: entry.slot_type, data_as_of: dataAsOf, phase: 'writing', ...(entry.slot_type === 'fri' && !dryrun ? { feed_number: feedNumber } : {}) })
   let previousPacket = null
   if (feedNumber === 2) {
@@ -108,7 +112,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     }
   }
   const names = [...files.keys()]
-  if (!dryrun && packet.data_as_of < entry.air_date && brief?.data_as_of !== packet.data_as_of) {
+  if (!dryrun && packet.data_as_of < entry.air_date && (brief?.data_as_of ?? closedAsOf) !== packet.data_as_of) {
     throw Error('PRECLOSE_DATA_DATE_REQUIRES_BOUND_RESEARCH_BRIEF')
   }
   const transcriptRows = []
@@ -339,7 +343,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   const note = `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料
 
-播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}；slot=${packet.slot}。${dryrun ? 'DRYRUN ONLY。' : ''}
+播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}；slot=${packet.slot}。${dryrun ? 'DRYRUN ONLY。' : ''}${closedAsOf ? '\n' + requiredClosureRecheck(entry.air_date) : ''}
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。

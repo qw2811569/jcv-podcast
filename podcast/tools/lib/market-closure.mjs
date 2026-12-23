@@ -15,6 +15,8 @@ const CLOSED_AIR_DATES = Object.freeze({
     reviewed_by: 'Claude',
     review_receipt: '/home/chenkuichen/app/test/.tmp/session-coordination.md:3893',
   }),
+  '2026-12-25': Object.freeze({ last_complete_session: '2026-12-24', reason: '行憲紀念日' }),
+  '2027-01-01': Object.freeze({ last_complete_session: '2026-12-31', reason: '中華民國開國紀念日' }),
 })
 
 export function confirmedDualMarketClosure(airDate) {
