@@ -1019,7 +1019,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "a3320508da4e1f6315706bc5cddf13cea46cfca153412644f93c3dfda1af88af"
+      "sha256": "9cb6f64eeb6a3968120999886c25de4c92c2e98f6d1f9eb8579aadcf4edb22c9"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1711,7 +1711,7 @@
     },
     {
       "path": "podcast/tools/selection-validation.mjs",
-      "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
+      "sha256": "c26f11b504fa203cb2f9d49112f868be3970370ca82afe3392133ec05b0d2b5b"
     },
     {
       "path": "podcast/tools/send-imap-alert.mjs",

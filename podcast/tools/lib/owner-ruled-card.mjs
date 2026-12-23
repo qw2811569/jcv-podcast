@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'parse5'
 import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
-import { confirmedDualMarketClosure } from './market-closure.mjs'
+import { cardWindowClosure } from './market-closure.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -52,7 +52,8 @@ function shift(day, n) {
 function previousSession(day) {
   let date = day
   while (true) {
-    const closure = confirmedDualMarketClosure(date)
+    // 已凍結的卡照原本的窗口；後來補登的休市日不回頭改
+    const closure = cardWindowClosure(date)
     if (closure) { date = closure.last_complete_session; continue }
     if (![0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) return date
     date = shift(date, -1)
@@ -60,7 +61,7 @@ function previousSession(day) {
 }
 function nextSession(day) {
   let date = day
-  while (confirmedDualMarketClosure(date) || [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) date = shift(date, 1)
+  while (cardWindowClosure(date) || [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) date = shift(date, 1)
   return date
 }
 function windows(registry, ep, ruling) {
