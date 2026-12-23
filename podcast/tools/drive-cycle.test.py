@@ -2303,4 +2303,283 @@ class MacStateIsolation(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in clone.iterdir()), [])
 
 
+class NumbersFirstSupplementFlow(unittest.TestCase):
+    """JP-82: same-process supplement, noop receipt, crash/rerun safety, Friday 18:40 deduction & section 4."""
+    wed_date = '2026-11-04'
+    fri_date = '2026-11-06'
+
+    def _pack_fixture(self, root, *, episode='ep69', date='2026-11-04', slot='wed', feed_number=1,
+                      core_ready=False, supplement=False, previous_manifest=None, extra_files=None):
+        run = root / ('supp' if supplement else f'pack-{feed_number}')
+        run.mkdir(parents=True, exist_ok=True)
+        files = []
+        for rel, content in (extra_files or {}).items():
+            raw = content if isinstance(content, bytes) else json.dumps(content).encode()
+            p = run / Path(rel).name
+            p.write_bytes(raw)
+            files.append({
+                'local_path': str(p), 'folder_id': m.INBOX_FOLDER, 'file_name': p.name,
+                'mime_type': 'application/json', 'bytes': len(raw),
+                'sha256': hashlib.sha256(raw).hexdigest(), 'source': rel,
+                'operation': 'upload_or_reuse_exact', 'file_id': None, 'publish_last': False,
+            })
+        note_name = f"START-HERE-{episode.upper()}{'-supplement' if supplement else '-feed-2' if feed_number == 2 else ''}.md"
+        note_raw = f"# {episode.upper()} note\n週評缺件：offline\n".encode()
+        note_path = run / 'START-HERE-final.md'
+        note_path.write_bytes(note_raw)
+        files.append({
+            'local_path': str(note_path), 'folder_id': m.INBOX_FOLDER, 'file_name': note_name,
+            'mime_type': 'text/markdown', 'bytes': len(note_raw),
+            'sha256': hashlib.sha256(note_raw).hexdigest(), 'source': 'generated routing note',
+            'operation': 'upload_or_reuse_exact' if (supplement or feed_number == 2) else 'update_or_create_unique',
+            'file_id': None, 'publish_last': False,
+        })
+        pkt_obj = {'episode': episode, 'air_date': date, 'slot': slot, 'data_as_of': date, 'phase': 'writing'}
+        if slot == 'fri':
+            pkt_obj['feed_number'] = 1 if supplement else feed_number
+        pkt_raw = (json.dumps(pkt_obj) + '\n').encode()
+        pkt_path = run / 'session-packet.json'
+        pkt_path.write_bytes(pkt_raw)
+        pkt_sha = hashlib.sha256(pkt_raw).hexdigest()
+        files.append({
+            'local_path': str(pkt_path), 'folder_id': m.INBOX_FOLDER, 'file_name': 'session-packet.json',
+            'mime_type': 'application/json', 'bytes': len(pkt_raw), 'sha256': pkt_sha,
+            'source': 'registry + verified source period', 'operation': 'update',
+            'file_id': m.PACKET_ID, 'publish_last': True,
+        })
+        manifest = {
+            'schema': 'drive-agent-upload/v1', 'episode': episode,
+            'feed_number': 'supplement' if supplement else feed_number,
+            'dryrun': False, 'ready': True, 'status': 'READY' if core_ready else 'READY_PARTIAL',
+            'core_ready': core_ready, 'gaps': [] if core_ready else ['missing brief'],
+            'method_candidates': [], 'method_gaps': [], 'files': files,
+        }
+        if previous_manifest:
+            prev_pkt_sha = json.loads(Path(previous_manifest).read_bytes())['files'][-1]['sha256']
+            manifest['previous_feed_packet_sha256'] = prev_pkt_sha
+        final_path = run / 'final-upload-manifest.json'
+        final_raw = json.dumps(manifest).encode()
+        final_path.write_bytes(final_raw)
+        final_sha = hashlib.sha256(final_raw).hexdigest()
+        src_path = run / 'upload-manifest.json'
+        src_path.write_bytes(final_raw)
+        ready = {
+            'status': manifest['status'], 'episode': episode,
+            'feed_number': manifest['feed_number'], 'core_ready': core_ready,
+            'manifest': str(src_path), 'manifest_sha256': final_sha, 'run': str(run), 'gaps': manifest['gaps'],
+        }
+        delivered = {
+            'status': 'DONE', 'episode': episode, 'source_manifest_sha256': final_sha,
+            'final_manifest_path': str(final_path), 'final_manifest_sha256': final_sha,
+            'packet_id': m.PACKET_ID, 'packet_raw_sha256': pkt_sha,
+            'verified_files': [
+                {'local_path': r['local_path'], 'drive_id': m.PACKET_ID if r['publish_last'] else f'id-{feed_number}-{int(supplement)}-{i}',
+                 'bytes': r['bytes'], 'sha256': r['sha256'], 'readback_sha256': r['sha256']}
+                for i, r in enumerate(files)
+            ],
+            'verified_methods': [], 'external_mutations': 1,
+        }
+        return ready, delivered, final_path
+
+    def test_jp82_first_pack_needs_supplement_matrix(self):
+        self.assertTrue(m.first_pack_needs_supplement({'status': 'DONE', 'slot': 'wed', 'preparation': {'core_ready': False}}))
+        self.assertTrue(m.first_pack_needs_supplement({'status': 'ALREADY_DONE', 'slot': 'fri', 'feed_number': 1, 'previous': {'status': 'DONE', 'slot': 'fri', 'feed_number': 1, 'preparation': {'core_ready': False}}}))
+        self.assertFalse(m.first_pack_needs_supplement({'status': 'DONE', 'slot': 'wed', 'preparation': {'core_ready': True}}))
+        self.assertFalse(m.first_pack_needs_supplement({'status': 'DONE', 'slot': 'fri', 'feed_number': 2, 'preparation': {'core_ready': False}}))
+        self.assertFalse(m.first_pack_needs_supplement({'status': 'DONE', 'slot': 'fri', 'feed_number': 1, 'fallback_first': True, 'preparation': {'core_ready': False}}))
+        self.assertFalse(m.first_pack_needs_supplement({'status': 'STOPPED', 'slot': 'wed', 'preparation': {'core_ready': False}}))
+        self.assertFalse(m.first_pack_needs_supplement({'status': 'RETRYABLE', 'slot': 'wed', 'preparation': {'core_ready': False}}))
+
+    def test_jp82_main_core_ready_pack1_does_not_run_supplement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; runs = root / 'runs'
+            ready1, deliv1, _ = self._pack_fixture(root, core_ready=True)
+            class Clock(datetime.datetime):
+                @classmethod
+                def now(cls, tz=None): return cls(2026, 11, 4, 8, 5, tzinfo=datetime.timezone.utc).astimezone(tz)
+            wait_calls = []
+            def runner(command, **kwargs):
+                wait_calls.append(command)
+                return subprocess.CompletedProcess(command, 0, json.dumps(ready1), '')
+            with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                    patch.object(m, 'require_development_host'), patch.object(m.subprocess, 'run', side_effect=runner), \
+                    patch.object(m, 'preflight_upload', side_effect=lambda r: r), \
+                    patch.object(m, 'api_upload', return_value=deliv1), \
+                    patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    patch.object(m, 'after_feed', return_value=None) as after:
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    code = m.main(['--state-root', str(state), '--run-root', str(runs)])
+            self.assertEqual(code, 0)
+            self.assertEqual(len(wait_calls), 1)
+            self.assertFalse((state / '2026-11-04-wed-supplement.json').exists())
+            self.assertFalse((state / 'noops/2026-11-04-wed-supplement.json').exists())
+            after.assert_called_once()
+
+    def test_jp82_main_runs_supplement_done_noop_and_unknown_with_after_feed_once(self):
+        for case in ('done', 'noop', 'unknown', 'exc'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); state = root / 'state'; runs = root / 'runs'
+                ready1, deliv1, p1_final = self._pack_fixture(root, core_ready=False, extra_files={'ep69/sector-board.json': {'ok': 1}})
+                ready_s, deliv_s, _ = self._pack_fixture(root, core_ready=True, supplement=True, previous_manifest=p1_final,
+                                                         extra_files={'ep69/new.json': {'ok': 2}})
+                class Clock(datetime.datetime):
+                    @classmethod
+                    def now(cls, tz=None): return cls(2026, 11, 4, 8, 5, tzinfo=datetime.timezone.utc).astimezone(tz)
+                wait_calls = []
+                def runner(command, **kwargs):
+                    wait_calls.append(command)
+                    if '--supplement' in command:
+                        if case == 'noop':
+                            return subprocess.CompletedProcess(command, 0, json.dumps({
+                                'status': 'NO_NEW_FILES', 'episode': 'ep69', 'feed_number': 'supplement',
+                                'reason': 'NO_NEW_FILES', 'external_mutations': 0}), '')
+                        if case == 'exc':
+                            raise RuntimeError('synthetic-supp-crash')
+                        return subprocess.CompletedProcess(command, 0, json.dumps(ready_s), '')
+                    return subprocess.CompletedProcess(command, 0, json.dumps(ready1), '')
+                uploads = []
+                def fake_upload(ready):
+                    uploads.append(ready['feed_number'])
+                    if ready['feed_number'] == 'supplement':
+                        if case == 'unknown':
+                            return {'status': 'STOPPED', 'episode': 'ep69', 'reason': 'DRIVE_API_RESULT_UNKNOWN_READBACK_REQUIRED', 'write_state': 'UNKNOWN'}
+                        return deliv_s
+                    return deliv1
+                with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                        patch.object(m, 'require_development_host'), patch.object(m.subprocess, 'run', side_effect=runner), \
+                        patch.object(m, 'preflight_upload', side_effect=lambda r: r), \
+                        patch.object(m, 'api_upload', side_effect=fake_upload), \
+                        patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                        patch.object(m, 'publish_failure_notice', return_value=None) as notice, \
+                        patch.object(m, 'record_stop_alert') as alert, \
+                        patch.object(m, 'after_feed', return_value=None) as after:
+                    buf = io.StringIO()
+                    with contextlib.redirect_stdout(buf):
+                        code = m.main(['--state-root', str(state), '--run-root', str(runs)])
+                self.assertEqual(json.loads((state / '2026-11-04-wed.json').read_text())['status'], 'DONE')
+                after.assert_called_once()
+                self.assertEqual(after.call_args.args[0]['status'], 'DONE')
+                if case == 'done':
+                    self.assertEqual(code, 0)
+                    self.assertEqual(json.loads((state / '2026-11-04-wed-supplement.json').read_text())['feed_number'], 'supplement')
+                    notice.assert_not_called()
+                    self.assertEqual([c for c in alert.call_args_list if c.args[0].get('feed_number') == 'supplement'], [])
+                elif case == 'noop':
+                    self.assertEqual(code, 0)
+                    self.assertFalse((state / '2026-11-04-wed-supplement.json').exists())
+                    self.assertTrue((state / 'noops/2026-11-04-wed-supplement.json').is_file())
+                    notice.assert_not_called()
+                    self.assertEqual([c for c in alert.call_args_list if c.args[0].get('feed_number') == 'supplement'], [])
+                    # Rerun leaves noop receipt untouched and sends nothing again.
+                    noop_before = (state / 'noops/2026-11-04-wed-supplement.json').read_bytes()
+                    with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                            patch.object(m, 'require_development_host'), patch.object(m.subprocess, 'run', side_effect=runner), \
+                            patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                            patch.object(m, 'after_feed', return_value=None):
+                        with contextlib.redirect_stdout(io.StringIO()):
+                            self.assertEqual(m.main(['--state-root', str(state), '--run-root', str(runs)]), 0)
+                    self.assertEqual((state / 'noops/2026-11-04-wed-supplement.json').read_bytes(), noop_before)
+                elif case == 'unknown':
+                    self.assertEqual(code, 3)
+                    self.assertEqual(json.loads((state / '2026-11-04-wed-supplement.json').read_text())['status'], 'STOPPED')
+                    notice.assert_called_once_with(state, '2026-11-04-wed-supplement')
+                    supp_alerts = [c for c in alert.call_args_list if c.args[0].get('feed_number') == 'supplement']
+                    self.assertEqual(len(supp_alerts), 1)
+                    # Rerun never resends pack 1 or supplement.
+                    uploads_before = list(uploads)
+                    with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                            patch.object(m, 'require_development_host'), \
+                            patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                            patch.object(m, 'publish_failure_notice', return_value=None), \
+                            patch.object(m, 'record_stop_alert'), \
+                            patch.object(m, 'after_feed', return_value=None):
+                        out2 = io.StringIO()
+                        with contextlib.redirect_stdout(out2):
+                            self.assertEqual(m.main(['--state-root', str(state), '--run-root', str(runs)]), 3)
+                    self.assertEqual(uploads, uploads_before)
+                    res2 = json.loads(out2.getvalue())
+                    self.assertEqual((res2['status'], res2['supplement']['status']), ('ALREADY_DONE', 'ALREADY_STOPPED'))
+                elif case == 'exc':
+                    self.assertEqual(code, 3)
+                    supp_alerts = [c for c in alert.call_args_list if c.args[0].get('feed_number') == 'supplement']
+                    self.assertEqual(len(supp_alerts), 1)
+
+    def test_jp82_friday_prior_deliveries_deducts_done_supplement_and_skips_unknown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            _, deliv1, p1_final = self._pack_fixture(
+                root, episode='ep70', date=self.fri_date, slot='fri', feed_number=1, core_ready=False,
+                extra_files={'data/industry-map-series-state.json': {'v': 1}, 'ep70/pack1.json': {'a': 1}})
+            p1_before = p1_final.read_bytes()
+            ready_s, deliv_s, _ = self._pack_fixture(
+                root, episode='ep70', date=self.fri_date, slot='fri', supplement=True, previous_manifest=p1_final,
+                core_ready=True, extra_files={'data/industry-map-series-state.json': {'v': 2}, 'ep70/supp-only.json': {'b': 2}})
+            supp_state = state / f'{self.fri_date}-fri-supplement.json'
+            supp_state.write_text(json.dumps({
+                'status': 'DONE', 'date': self.fri_date, 'slot': 'fri', 'feed_number': 'supplement',
+                'preparation': ready_s, 'upload': deliv_s,
+            }))
+            out_path = root / 'prior-deliveries.json'
+            with patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                derived = Path(m.build_prior_deliveries(state, self.fri_date, 'ep70', str(p1_final), out_path, mac_local=False))
+            self.assertEqual(p1_final.read_bytes(), p1_before)
+            merged = json.loads(derived.read_text())
+            self.assertEqual(merged['files'][-1]['publish_last'], True)
+            self.assertEqual(merged['files'][-1]['sha256'], json.loads(p1_before)['files'][-1]['sha256'])
+            by_src = {r['source']: r for r in merged['files'] if not r['publish_last']}
+            self.assertIn('ep70/supp-only.json', by_src)
+            supp_v2_sha = hashlib.sha256(json.dumps({'v': 2}).encode()).hexdigest()
+            self.assertEqual(by_src['data/industry-map-series-state.json']['sha256'], supp_v2_sha)
+            # If supplement is UPLOAD_INTENT_UNKNOWN, never deduct unproven supplement files.
+            supp_state.write_text(json.dumps({
+                'status': 'UPLOAD_INTENT_UNKNOWN', 'date': self.fri_date, 'slot': 'fri', 'feed_number': 'supplement',
+                'stage': 'upload', 'preparation': ready_s,
+            }))
+            self.assertEqual(m.build_prior_deliveries(state, self.fri_date, 'ep70', str(p1_final), root / 'prior-2.json', mac_local=False), str(p1_final))
+
+    def test_jp82_section4_keys_accepted_and_invalid_keys_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            for date, slot in ((self.wed_date, 'wed'), (self.fri_date, 'fri')):
+                key = f'{date}-{slot}-supplement'
+                st = {'status': 'STOPPED', 'date': date, 'slot': slot, 'feed_number': 'supplement',
+                      'stage': 'upload', 'reason': 'DRIVE_API_RESULT_UNKNOWN_READBACK_REQUIRED',
+                      'preparation': {'episode': 'ep70', 'status': 'READY_PARTIAL'},
+                      'upload': {'status': 'STOPPED', 'reason': 'DRIVE_API_RESULT_UNKNOWN_READBACK_REQUIRED'}}
+                plan = m.failure_notice_plan(key, st)
+                self.assertEqual((plan['key'], plan['feed_number'], plan['slot']), (key, 'supplement', slot))
+                coord = root / 'coord.md'
+                calls = []
+                def runner(command, **kwargs):
+                    calls.append(command)
+                    return subprocess.CompletedProcess(command, 0, '{"action":"notified"}', '')
+                alert = m.alert_friday_stop(st, coordination=coord, notification_root=root, runner=runner)
+                self.assertEqual(alert['key'], key)
+                self.assertIn(json.dumps('補送')[1:-1], calls[-1][3])
+            # Invalid keys remain rejected.
+            for bad in ('2026-11-04-wed-1', '2026-11-04-wed-2', '2026-11-06-fri', '2026-11-06-fri-3', '2026-11-04-wed-mainline'):
+                with self.assertRaisesRegex(ValueError, 'FAILURE_NOTICE_SLOT_INVALID'):
+                    m.failure_notice_plan(bad, {'status': 'STOPPED', 'stage': 'upload', 'date': bad[:10], 'slot': 'wed' if 'wed' in bad else 'fri', 'feed_number': 'supplement'})
+            for bad in ('2026-11-04-wed-1', '2026-11-04-wed-2', '2026-11-06-fri-3', '2026-11-04-wed-mainline'):
+                with self.assertRaisesRegex(ValueError, 'RECOVERY_KEY_INVALID'):
+                    m.recover_readback(state, bad, root / 'r.json', '0' * 64)
+            # unsent_names fallback for supplement points to brief.research.json, not session-packet.json.
+            names, _ = m.unsent_names({}, {}, 'STOPPED', False, supplement=True)
+            self.assertEqual(names, ['brief.research.json'])
+            # recover_readback accepts valid -supplement key.
+            ready_s, deliv_s, _ = self._pack_fixture(root, episode='ep69', date=self.wed_date, slot='wed', supplement=True, core_ready=True)
+            key = f'{self.wed_date}-wed-supplement'
+            (state / f'{key}.json').write_text(json.dumps({
+                'status': 'UPLOAD_INTENT_UNKNOWN', 'date': self.wed_date, 'slot': 'wed',
+                'feed_number': 'supplement', 'stage': 'upload', 'preparation': ready_s,
+            }))
+            rec_file = root / 'rec.json'
+            rec_raw = json.dumps({**deliv_s, 'event_log_path': 'fixture-events.json', 'event_log_sha256': '0' * 64}).encode()
+            rec_file.write_bytes(rec_raw)
+            with patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                res = m.recover_readback(state, key, rec_file, hashlib.sha256(rec_raw).hexdigest())
+            self.assertEqual(res['status'], 'DONE', res)
+
+
 if __name__ == '__main__': unittest.main()

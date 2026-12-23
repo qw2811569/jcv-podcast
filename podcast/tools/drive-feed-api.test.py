@@ -814,5 +814,58 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr)
 
 
+class SupplementApiUploadTest(FeedApiTest):
+    """JP-82: supplement uploads via api_upload with REUSED identical packet and readback verification."""
+
+    def test_jp82_supplement_api_upload_reuses_packet_and_passes_readback(self):
+        episode, date, slot = 'ep69', '2026-11-04', 'wed'
+        root = self.tmp / 'supp-api'
+        root.mkdir()
+        pkt_raw = (json.dumps({'episode': episode, 'air_date': date, 'slot': slot, 'data_as_of': date, 'phase': 'writing'}) + '\n').encode()
+        self.fake.files[PACKET]['data'] = pkt_raw
+        pkt_sha = sha(pkt_raw)
+        rev_raw = b'{"v":2}\n'
+        new_raw = b'{"code":"9991"}\n'
+        note_raw = b'# EP69 supplement\n'
+        def make_row(name, raw, mime, source, op, *, file_id=None, last=False):
+            p = root / name
+            p.write_bytes(raw)
+            return {'local_path': str(p), 'folder_id': INBOX, 'file_name': name, 'mime_type': mime,
+                    'bytes': len(raw), 'sha256': sha(raw), 'source': source, 'operation': op,
+                    'file_id': file_id, 'publish_last': last}
+        rows = [
+            make_row(f'EP69-data__industry-map-series-state-{sha(rev_raw)[:16]}.json', rev_raw, 'application/json',
+                     'data/industry-map-series-state.json', 'upload_or_reuse_exact'),
+            make_row(f'EP69-new-{sha(new_raw)[:16]}.json', new_raw, 'application/json',
+                     'ep69/new.json', 'upload_or_reuse_exact'),
+            make_row('START-HERE-EP69-supplement.md', note_raw, 'text/markdown',
+                     'generated routing note', 'upload_or_reuse_exact'),
+            make_row('session-packet.json', pkt_raw, 'application/json',
+                     'registry + verified source period', 'update', file_id=PACKET, last=True),
+        ]
+        manifest = {'schema': 'drive-agent-upload/v1', 'episode': episode, 'feed_number': 'supplement',
+                    'previous_feed_packet_sha256': pkt_sha, 'dryrun': False, 'ready': True, 'status': 'READY',
+                    'core_ready': True, 'gaps': [], 'method_candidates': [], 'method_gaps': [], 'files': rows}
+        mp = root / 'upload-manifest.json'
+        mp.write_text(json.dumps(manifest))
+        ready = {'status': 'READY', 'episode': episode, 'feed_number': 'supplement',
+                 'manifest': str(mp), 'manifest_sha256': sha(mp.read_bytes()), 'run': str(root), 'gaps': []}
+        ready = m.preflight_upload(ready)
+        delivered = m.api_upload(ready)
+        self.assertEqual(delivered['status'], 'DONE', delivered)
+        self.assertEqual(delivered['packet_raw_sha256'], pkt_sha)
+        receipt = json.loads(Path(delivered['receipt']).read_text())
+        pkt_row = receipt['files'][-1]
+        self.assertEqual((pkt_row['requested_operation'], pkt_row['operation'], pkt_row['before_sha256']),
+                         ('existing_id_exact', 'REUSED', pkt_sha))
+        self.assertNotIn(PACKET, self.fake.updated)
+        # Packet drift on Drive before supplement stops before upload.
+        root2 = self.tmp / 'supp-drift'
+        root2.mkdir()
+        self.fake.files[PACKET]['data'] = b'{"drifted":true}\n'
+        with self.assertRaisesRegex(ValueError, 'SECOND_FEED_CURRENT_PACKET_CHANGED'):
+            m.preflight_upload({**ready, 'run': str(root2)})
+
+
 if __name__ == '__main__':
     unittest.main()

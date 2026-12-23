@@ -61,6 +61,8 @@ method_preflight 暫時傳輸錯誤最多三次後終止時，人工重放先核
 
 
 2026-11-06 候選變更：週五研究原件15:20檢查，缺件照首批START-HERE交現有原件；週三保持等研究至16:30的原等待窗。兩批key分別為YYYY-MM-DD-fri-1／fri-2，第二批須首批DONE原件再驗，不覆蓋首批，不換集。讀回恢復沿原--recover-key，必須匹配feed_number與packet身分。舊同日單階段狀態不自動遷移或清鎖。此段說明候選source，沒有安裝或切換證據。
+
+JP-82 變更：週三 15:35→16:30、週五 15:35→16:00 首批改為數字齊即先送（`late_first` 規則不變）。首批 `DONE`／`ALREADY_DONE` 且 `core_ready` 非 true 時，同一程序接著等研究重點補送一次（週三最晚 17:10、週五最晚 16:30，Asia/Taipei；週五 17:20 主線與 18:40→19:35 第 2 批排程不變）。補送 key 為 `<date>-wed-supplement`／`<date>-fri-supplement`（`feed_number: "supplement"`），無新檔只留 `state/noops/<date>-<slot>-supplement.json` 且離開碼 0；`--recover-key` 亦接受這兩個補送 key。
 # mac-mini（launchd）
 
 Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project；Mac 不看 hostname，從 `/usr/sbin/ioreg -rd1 -c IOPlatformExpertDevice` 讀 `IOPlatformUUID`。由本人在 Mac 的執行帳號下建立 `~/.config/jcv-podcast/dev-hosts.json`，限制為 **本人擁有的普通檔、0600、不可用符號連結、不得帶 ACL**。範例 UUID 須換成實機值（不提交到 Git）：

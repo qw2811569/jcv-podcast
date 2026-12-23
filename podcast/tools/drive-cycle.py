@@ -811,7 +811,7 @@ def preflight_upload(ready):
         raise ValueError('MANIFEST_CHANGED_BEFORE_METHOD_CHECK')
     manifest = json.loads(raw)
     root = manifest_path.resolve().parent
-    if manifest.get('feed_number') == 2:
+    if manifest.get('feed_number') in (2, 'supplement'):
         # Refuse a packet changed by recording/adoption or another writer since feed 1.
         drive = read_only(feed_reader)
         try:
@@ -1000,6 +1000,7 @@ def api_upload_manifest(ready, final, attempt_dir):
     api = api_module()
     validate_destinations(final)
     feed_two = final.get('feed_number') == 2
+    is_supplement = final.get('feed_number') == 'supplement'
     files = final['files']
     packet = files[-1]
     if packet.get('publish_last') is not True or packet.get('file_id') != PACKET_ID \
@@ -1057,11 +1058,16 @@ def api_upload_manifest(ready, final, attempt_dir):
         add(row, row['file_name'], 'existing_id_exact' if feed_two else 'update_existing_id', root=METHOD_FOLDER,
             file_id=planned['file_id'], expected_before_sha256=planned['before_sha256'])
     extra = {'file_id': PACKET_ID}
-    if feed_two:
+    if feed_two or is_supplement:
         if not re.fullmatch(r'[0-9a-f]{64}', str(final.get('previous_feed_packet_sha256'))):
             raise ValueError('SECOND_FEED_PREVIOUS_PACKET_SHA_REQUIRED')
         extra['expected_before_sha256'] = final['previous_feed_packet_sha256']
-    add(packet, 'session-packet.json', 'update_existing_id', **extra)
+    if is_supplement:
+        if packet.get('sha256') != final['previous_feed_packet_sha256']:
+            raise ValueError('SUPPLEMENT_PACKET_MUST_MATCH_FIRST_FEED')
+        add(packet, 'session-packet.json', 'existing_id_exact', **extra)
+    else:
+        add(packet, 'session-packet.json', 'update_existing_id', **extra)
     rows[-1]['publish_last'] = True
     attempt = Path(attempt_dir).resolve()
     return {'schema': 'drive-api-feed-upload/v1', 'episode': ready['episode'], 'allowed_root': INBOX_FOLDER,
@@ -1579,6 +1585,60 @@ def delivered_mainline(state_root, date, episode):
     return None
 
 
+def delivered_supplement(state_root, date, episode, *, slot='fri'):
+    """Only a DONE supplement with verified readback may deduct files from Friday feed 2."""
+    state = Path(state_root) / f'{date}-{slot}-supplement.json'
+    if state.is_symlink() or not state.is_file():
+        return None
+    record = json.loads(state.read_bytes())
+    if record.get('status') != 'DONE':
+        return None
+    if record.get('date') != date or record.get('slot') != slot or record.get('feed_number') != 'supplement':
+        raise ValueError('SUPPLEMENT_READBACK_IDENTITY_MISMATCH')
+    verify_upload_receipt(record['preparation'], record['upload'])
+    final = json.loads(Path(record['upload']['final_manifest_path']).read_bytes())
+    if final.get('episode') != episode or final.get('feed_number') != 'supplement':
+        raise ValueError('SUPPLEMENT_READBACK_IDENTITY_MISMATCH')
+    return [row for row in final.get('files', [])
+            if not row.get('publish_last') and row.get('source') not in ('generated routing note', 'generated feed status')]
+
+
+def build_prior_deliveries(state_root, date, episode, previous_manifest, out_path, *, mac_local=False):
+    """Derived manifest merging pack 1 and DONE supplement (and mainline receipt on Mac).
+
+    Never mutates pack 1's manifest. Revised files re-sent by the supplement take the
+    supplement's SHA; the last row remains pack 1's session-packet.json."""
+    extra = {}
+    supp_rows = None
+    try:
+        supp_rows = delivered_supplement(state_root, date, episode, slot='fri')
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        supp_rows = None
+    if mac_local:
+        try:
+            supplement = delivered_mainline(state_root, date, episode)
+            if supplement:
+                extra['mainline_supplement'] = supplement
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            # An unreadable proof cannot authorize a second upload or stop unrelated files.
+            extra['mainline_readback_failed'] = True
+    if not supp_rows and not extra:
+        return previous_manifest
+    prior = json.loads(Path(previous_manifest).read_bytes())
+    if supp_rows:
+        merged = {}
+        for row in prior['files'][:-1]:
+            source = row.get('source')
+            if source not in ('generated routing note', 'generated feed status'):
+                merged[source] = row
+        for row in supp_rows:
+            merged[row.get('source')] = row
+        prior = {**prior, 'files': [*merged.values(), prior['files'][-1]]}
+    target = Path(out_path)
+    write_new(target, json.dumps({**prior, **extra}).encode())
+    return str(target)
+
+
 def mainline_stop_episode(date, slot='fri'):
     # A busy writer has no preparation receipt. Read only the verified registry.
     try:
@@ -1677,6 +1737,70 @@ def execute_slot(now, state_root, prepare, upload, *, source_route=None, started
                         deadline=started + (cutoff - local).total_seconds())
 
 
+def first_pack_needs_supplement(result):
+    """True only when a Wednesday/Friday first feed (not late-first) is DONE without core_ready."""
+    if not isinstance(result, dict) or result.get('status') not in {'DONE', 'ALREADY_DONE'}:
+        return False
+    record = result.get('previous', result) if result.get('status') == 'ALREADY_DONE' else result
+    if not isinstance(record, dict) or record.get('status') != 'DONE':
+        return False
+    slot = record.get('slot')
+    if slot not in {'wed', 'fri'} or record.get('fallback_first') is True:
+        return False
+    if slot == 'fri' and record.get('feed_number') != 1:
+        return False
+    if slot == 'wed' and record.get('feed_number') not in (None, 1):
+        return False
+    prep = record.get('preparation') or {}
+    core_ready = prep.get('core_ready')
+    if core_ready is None:
+        final_path = (record.get('upload') or {}).get('final_manifest_path')
+        if final_path and Path(final_path).is_file():
+            try:
+                core_ready = json.loads(Path(final_path).read_bytes()).get('core_ready')
+            except (OSError, ValueError):
+                core_ready = None
+    return core_ready is not True
+
+
+def execute_supplement(now, state_root, prepare, upload, first_result, *, source_route=None, started=None):
+    """Run one same-process research supplement after a DONE pack 1 missing research."""
+    started = time.monotonic() if started is None else started
+    record = first_result.get('previous', first_result) if first_result.get('status') == 'ALREADY_DONE' else first_result
+    verify_upload_receipt(record['preparation'], record['upload'])
+    date, kind = record['date'], record['slot']
+    episode = record['upload']['episode']
+    previous_manifest = record['upload']['final_manifest_path']
+    key = f'{date}-{kind}-supplement'
+    identity = {'date': date, 'slot': kind, 'feed_number': 'supplement'}
+    if source_route is not None:
+        identity['source_route'] = source_route
+    local = now.astimezone(TAIPEI)
+    hour, minute = (17, 10) if kind == 'wed' else (16, 30)
+    cutoff = local.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    result = execute_once(
+        state_root, key, identity,
+        lambda: prepare(date, kind, feed_number=1, previous_manifest=previous_manifest,
+                        expected_episode=episode, supplement=True),
+        upload, deadline=started + (cutoff - local).total_seconds(),
+    )
+    if result.get('status') == 'NO_NEW_FILES':
+        receipt = Path(state_root) / 'noops' / (key + '.json')
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        payload = {**result, 'episode': result.get('episode') or episode,
+                   'date_label': local.strftime('%Y-%m-%d(%a)'), 'external_mutations': 0}
+        try:
+            with receipt.open('x') as output:
+                output.write(json.dumps(payload, ensure_ascii=False, indent=2) + '\n')
+                output.flush()
+                os.fsync(output.fileno())
+            sync_directory(receipt.parent)
+        except FileExistsError:
+            pass
+        return {**payload, 'receipt': str(receipt)}
+    return result
+
+
 @contextmanager
 def writer_lock(root, key):
     """All keys share one writer before taking their persistent per-key lock."""
@@ -1762,7 +1886,7 @@ def safe_alert_name(name):
     return isinstance(name, str) and re.fullmatch(r'[\w ()+.,@【】（）-]{1,240}\.[A-Za-z0-9]{1,10}', name)
 
 
-def unsent_names(ready, delivered, reason, mainline, missing=None):
+def unsent_names(ready, delivered, reason, mainline, missing=None, *, supplement=False):
     """Freeze only basenames from pinned local inputs. Never forward paths or API error text."""
     names, hidden = [], 0
     def add(name):
@@ -1798,7 +1922,9 @@ def unsent_names(ready, delivered, reason, mainline, missing=None):
             match = re.search(r'SOURCE_(?:REQUIRED_MISSING|CHANGED_DURING_READ): ([^\r\n]+)$', str(detail))
             if match:
                 add(Path(match[1]).name)
-        if not mainline:
+        if supplement:
+            add('brief.research.json')
+        elif not mainline:
             add('session-packet.json')
         elif not names:
             add(formal_reader.MAINLINE_ISSUANCE)
@@ -1809,6 +1935,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
     ready = None
     stage = 'prepare'
     mainline = identity.get('feed_number') == 'mainline'
+    supplement = identity.get('feed_number') == 'supplement'
     retry = slot_retry.get()
 
     def stopped(reason, delivered=None, *, exhausted=False, missing=None, **extra):
@@ -1817,7 +1944,7 @@ def run_preparation(identity, prepare, upload, save, history=None):
             state['upload'] = delivered
         if retry and exhausted:
             state['retry_exhausted'] = True
-            names, hidden = unsent_names(ready or {}, delivered or {}, reason, mainline, missing)
+            names, hidden = unsent_names(ready or {}, delivered or {}, reason, mainline, missing, supplement=supplement)
             state['unsent_files'] = names
             if hidden:
                 state['hidden_file_count'] = hidden
@@ -1837,6 +1964,9 @@ def run_preparation(identity, prepare, upload, save, history=None):
                         if retry.episode and ready.get('episode') and ready['episode'] != retry.episode:
                             raise ValueError('PINNED_EPISODE_CHANGED')
                         retry.episode = retry.episode or ready.get('episode')
+                    if supplement and ready.get('status') == 'NO_NEW_FILES':
+                        return {'status': 'NO_NEW_FILES', **identity, 'episode': ready.get('episode'),
+                                'reason': ready.get('reason', 'NO_NEW_FILES'), 'external_mutations': 0}
                     if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
                         reason = ready.get('reason', 'preparation did not return a ready packet')
                         if retry and ' Taipei cutoff;' in reason:
@@ -1943,16 +2073,23 @@ def execute_once(state_root, key, identity, prepare, upload, *, deadline=None):
 
 
 def failure_notice_plan(key, state):
-    match = re.fullmatch(r'([0-9]{4}-[0-9]{2}-[0-9]{2})-(wed|fri)(?:-([12]))?', key)
+    match = re.fullmatch(r'([0-9]{4}-[0-9]{2}-[0-9]{2})-(wed|fri)(?:-(1|2|supplement))?', key)
     if not match:
         raise ValueError('FAILURE_NOTICE_SLOT_INVALID')
     date, slot, window = match.groups()
     local_date = datetime.date.fromisoformat(date)
-    scheduled = '18:40' if window == '2' else '15:35'
-    number = 1 if state.get('fallback_first') is True else int(window or 1)
-    if bool(window) != (slot == 'fri') or local_date.isoformat() != date or local_date.weekday() != {'wed': 2, 'fri': 4}[slot] \
-            or state.get('date') != date or state.get('slot') != slot or state.get('feed_number', 1) != number:
+    if local_date.isoformat() != date or local_date.weekday() != {'wed': 2, 'fri': 4}[slot]:
         raise ValueError('FAILURE_NOTICE_SLOT_INVALID')
+    if window == 'supplement':
+        scheduled = '15:35'
+        number = 'supplement'
+        if state.get('date') != date or state.get('slot') != slot or state.get('feed_number') != 'supplement':
+            raise ValueError('FAILURE_NOTICE_SLOT_INVALID')
+    else:
+        scheduled = '18:40' if window == '2' else '15:35'
+        number = 1 if state.get('fallback_first') is True else int(window or 1)
+        if bool(window) != (slot == 'fri') or state.get('date') != date or state.get('slot') != slot or state.get('feed_number', 1) != number:
+            raise ValueError('FAILURE_NOTICE_SLOT_INVALID')
     if state.get('status') not in {'STOPPED', 'RETRYABLE', 'UPLOAD_INTENT_UNKNOWN'}:
         return None
     preparation = state.get('preparation') or {}
@@ -1975,7 +2112,7 @@ def failure_notice_plan(key, state):
             reason = 'FEED_RETRY_DEADLINE'
         if stage == 'method_preflight':
             code = (state.get('reason') or '').partition(': ')[2]
-            if re.fullmatch(r'(?:METHOD_[A-Z_]+|MANIFEST_CHANGED_BEFORE_METHOD_CHECK|SECOND_FEED_[A-Z_]+|BOUNDED_RPC_METADATA_DEADLINE|RPC_ERROR_CODE_[45]\d{2})', code):
+            if re.fullmatch(r'(?:METHOD_[A-Z_]+|MANIFEST_CHANGED_BEFORE_METHOD_CHECK|SECOND_FEED_[A-Z_]+|SUPPLEMENT_[A-Z_]+|BOUNDED_RPC_METADATA_DEADLINE|RPC_ERROR_CODE_[45]\d{2})', code):
                 reason = code
         if isinstance(detail, str) and re.fullmatch(r'[A-Z][A-Z0-9_]{3,95}(?:: [^/\r\n][^\r\n]{0,399})?', detail):
             reason = feed_status.redact(detail)
@@ -1992,7 +2129,7 @@ FAILURE_NOTICE_UPLOAD_TIMEOUT = 120
 
 def publish_failure_notice(state_root, key, *, reader=None):
     """At most one create for this slot via Drive API; reconcile by metadata and exact raw bytes."""
-    if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}-(?:wed|fri-[12])', key):
+    if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}-(?:wed(?:-supplement)?|fri-(?:[12]|supplement))', key):
         raise ValueError('FAILURE_NOTICE_SLOT_INVALID')
     root = Path(state_root)
     with writer_lock(root, key) as acquired:
@@ -2368,7 +2505,7 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
     The operator supplies a frozen external readback receipt, bound by SHA. This
     never retries a mutation and cannot recover legacy intents without preparation.
     """
-    if not re.fullmatch(r'(?:\d{4}-\d{2}-\d{2}-(?:wed|fri(?:-[12])?)|ep68-2026-10-30-replay)', key):
+    if not re.fullmatch(r'(?:\d{4}-\d{2}-\d{2}-(?:wed(?:-supplement)?|fri(?:-(?:[12]|supplement))?)|ep68-2026-10-30-replay)', key):
         raise ValueError('RECOVERY_KEY_INVALID')
     root = Path(state_root)
     state_file = root / (key + '.json')
@@ -2383,6 +2520,19 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
             return {'status': 'ALREADY_DONE', 'previous': previous}
         if previous.get('status') not in {'STOPPED', 'UPLOAD_INTENT_UNKNOWN'} or not previous.get('preparation'):
             raise ValueError('RECOVERY_BOUND_PREPARATION_REQUIRED')
+        supp_key = re.fullmatch(r'(\d{4}-\d{2}-\d{2})-(wed|fri)-supplement', key)
+        if supp_key:
+            prepared = previous['preparation']
+            manifest = json.loads(Path(prepared['manifest']).read_bytes())
+            if previous.get('date') != supp_key[1] or previous.get('slot') != supp_key[2] \
+                    or previous.get('feed_number') != 'supplement' or manifest.get('feed_number') != 'supplement':
+                raise ValueError('RECOVERY_STAGE_IDENTITY_MISMATCH')
+            row = manifest['files'][-1]
+            packet = json.loads(Path(row['local_path']).read_bytes())
+            if packet.get('slot') != supp_key[2] or packet.get('air_date') != supp_key[1] \
+                    or (supp_key[2] == 'fri' and packet.get('feed_number') != 1) \
+                    or (supp_key[2] == 'wed' and 'feed_number' in packet):
+                raise ValueError('RECOVERY_STAGE_IDENTITY_MISMATCH')
         staged = re.fullmatch(r'(\d{4}-\d{2}-\d{2})-fri-([12])', key)
         if staged:
             number = 1 if staged[2] == '2' and previous.get('fallback_first') is True else int(staged[2])
@@ -2578,7 +2728,7 @@ def stop_reason_code(stopped):
         reason = (stopped.get('upload') or {}).get('reason') or reason
     code = re.sub(r'^(?:ValueError|RuntimeError): ', '', str(reason)).partition(':')[0]
     if re.fullmatch(r'(?:DRIVE|METHOD|MANIFEST|SECOND|FIRST|LEGACY|SOURCE|LOCAL|FORMAL|MAC|'
-                    r'READINESS|RESUME|API|CARD|RPC|BOUNDED|UPLOAD|PREPARATION|FEED|PACKET)'
+                    r'READINESS|RESUME|API|CARD|RPC|BOUNDED|UPLOAD|PREPARATION|FEED|PACKET|SUPPLEMENT)'
                     r'(?:_[A-Z0-9]{1,16}){1,10}', code):
         return code
     return {'prepare': 'PREPARATION_STOPPED', 'method_preflight': 'METHOD_PREFLIGHT_STOPPED',
@@ -2607,7 +2757,11 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', str(date)):
         date = 'unknown'
     key = f'{date}-{slot}'
-    if slot == 'fri':
+    is_supplement = result.get('feed_number') == 'supplement' or stopped.get('feed_number') == 'supplement'
+    number = None
+    if is_supplement:
+        key += '-supplement'
+    elif slot == 'fri':
         # The late fallback still belongs to the second window, even if it prepared feed 1.
         number = 2 if stopped.get('fallback_first') else result.get('feed_number')
         key += '-' + (str(number) if number in (1, 2, 'mainline') else '?')
@@ -2615,7 +2769,7 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     body = f'{episode} {key} reason={reason}' + (f' google={detail}' if detail else '')
     unsent = [name for name in stopped.get('unsent_files', []) if safe_alert_name(name)]
     if unsent:
-        scheduled = {'mainline': '17:20', 2: '18:40'}.get(number, '15:35') if slot == 'fri' else '15:35'
+        scheduled = '補送' if is_supplement else ({'mainline': '17:20', 2: '18:40'}.get(number, '15:35') if slot == 'fri' else '15:35')
         scope = '整批未送，已知檔名' if stopped.get('stage') == 'prepare' else '沒送到'
         body += f' {scheduled} {scope}：'
         # The Telegram transport clips at 3900 UTF-16 units. Keep whole names
@@ -2647,10 +2801,13 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         receipt['notification'] = {'action': 'root_unavailable'}
     else:
         module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
-        title = '週五放料 STOPPED' if slot == 'fri' else '週三放料 STOPPED'
+        if is_supplement:
+            title = '週五放料補送 STOPPED' if slot == 'fri' else '週三放料補送 STOPPED'
+        else:
+            title = '週五放料 STOPPED' if slot == 'fri' else '週三放料 STOPPED'
         script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
                   'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
-                  'title:' + json.dumps(title) + ',body:process.argv[2],once:' + json.dumps(busy or bool(unsent)) + '})))')
+                  'title:' + json.dumps(title) + ',body:process.argv[2],once:' + json.dumps(is_supplement or busy or bool(unsent)) + '})))')
         try:
             sent = (runner or subprocess.run)([NODE, '--input-type=module', '-e', script, str(notification_root), body],
                                              capture_output=True, text=True, timeout=30, check=True)
@@ -2796,8 +2953,8 @@ def main(argv=None):
         replay_run.mkdir(exist_ok=True)
         replay['run'] = str(replay_run)
 
-    def prepare(date, slot, feed_number=1, previous_manifest=None, expected_episode=None, attempt_key=None):
-        run = args.run_root / (attempt_key or (f'{date}-{slot}' + (f'-{feed_number}' if slot == 'fri' else '')))
+    def prepare(date, slot, feed_number=1, previous_manifest=None, expected_episode=None, attempt_key=None, supplement=False):
+        run = args.run_root / (f'{date}-{slot}-supplement' if supplement else (attempt_key or (f'{date}-{slot}' + (f'-{feed_number}' if slot == 'fri' else ''))))
         retry = slot_retry.get()
         if retry and retry.attempt > 1:
             # wait-drive-session keeps an immutable STOP marker in its own root.
@@ -2811,26 +2968,23 @@ def main(argv=None):
                    '--feed-status-root', str(args.state_root)]
         if attempt_key:
             command.append('--late-first')
+        if supplement:
+            command.append('--supplement')
         if previous_manifest:
-            extra = {}
-            if mac_local:
-                try:
-                    supplement = delivered_mainline(args.state_root, date, expected_episode)
-                    if supplement:
-                        extra['mainline_supplement'] = supplement
-                except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                    # An unreadable proof cannot authorize a second upload or stop unrelated files.
-                    extra['mainline_readback_failed'] = True
-            if extra:
-                # Derived input for the builder only. Never modify the verified first-feed manifest.
-                prior = json.loads(Path(previous_manifest).read_bytes())
-                previous_manifest = str(run / 'prior-deliveries.json')
-                write_new(Path(previous_manifest), json.dumps({**prior, **extra}).encode())
+            if feed_number == 2 and not supplement:
+                previous_manifest = build_prior_deliveries(
+                    args.state_root, date, expected_episode, previous_manifest,
+                    run / 'prior-deliveries.json', mac_local=mac_local,
+                )
             command += ['--previous-manifest', previous_manifest]
         result = subprocess.run(command, capture_output=True, text=True, timeout=retry.timeout(5700) if retry else 5700)
         (run / 'preparation.log').write_text(feed_status.redact(result.stdout + result.stderr))
         lines = [line for line in result.stdout.splitlines() if line.startswith('{')]
         pointer = json.loads(lines[-1]) if lines else {}
+        if supplement and result.returncode == 0 and pointer.get('status') == 'NO_NEW_FILES':
+            return {'status': 'NO_NEW_FILES', 'episode': pointer.get('episode'),
+                    'reason': pointer.get('reason', 'NO_NEW_FILES'),
+                    'pointer': pointer, 'log': str(run / 'preparation.log')}
         if result.returncode != 0 or pointer.get('status') not in {'READY', 'READY_PARTIAL'}:
             return {'status': 'STOPPED', 'reason': pointer.get('reason', f'readiness exit={result.returncode}'),
                     'episode':pointer.get('episode'), 'gaps':pointer.get('gaps', []),
@@ -2865,6 +3019,36 @@ def main(argv=None):
         if notice is not None:
             print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
     record_stop_alert(result, args.run_root)
+    exit_code = 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT'} else 3
+    if not replay and not args.resume_prepare_key and first_pack_needs_supplement(result):
+        record = result.get('previous', result) if result.get('status') == 'ALREADY_DONE' else result
+        supp_key = f"{record['date']}-{record['slot']}-supplement"
+        try:
+            supp_result = execute_supplement(
+                datetime.datetime.now(datetime.timezone.utc), args.state_root, prepare, upload, result,
+                source_route=formal_reader.MAC_LOCAL if mac_local else None, started=time.monotonic(),
+            )
+        except Exception as error:
+            supp_result = {
+                'status': 'STOPPED', 'date': record['date'], 'slot': record['slot'],
+                'feed_number': 'supplement', 'stage': 'supplement',
+                'reason': feed_status.redact(f'{type(error).__name__}: {error}'),
+                'episode': (record.get('upload') or {}).get('episode'),
+            }
+        if supp_result.get('status') in {'STOPPED', 'ALREADY_STOPPED', 'RETRYABLE'}:
+            exit_code = 3
+            if mac_local and (Path(args.state_root) / (supp_key + '.json')).is_file():
+                try:
+                    notice = publish_failure_notice(args.state_root, supp_key)
+                except Exception as error:
+                    notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': supp_key, 'error_type': type(error).__name__}
+                if notice is not None:
+                    print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
+            try:
+                record_stop_alert(supp_result, args.run_root)
+            except Exception as error:
+                supp_result['alert_error'] = type(error).__name__
+        result = {**result, 'supplement': supp_result}
     print(json.dumps(result, ensure_ascii=False), flush=True)
     if mac_local:
         # After the feed result is printed: the batch check never changes it or the exit code.
@@ -2873,7 +3057,7 @@ def main(argv=None):
         summary = after_feed(result, args.state_root, date, replay=bool(replay))
         if summary is not None:
             print(json.dumps(summary, ensure_ascii=False), file=sys.stderr, flush=True)
-    return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT'} else 3
+    return exit_code
 
 
 if __name__ == '__main__':

@@ -632,3 +632,317 @@ test('JP54 EP73 first screen names research and card omissions before fixed unit
   s.files = s.files.filter(row => row.path === 'episode-registry.json')
   assert.equal(run(s, { dataAsOf: date, deadlineReached: true }).status, 'STOPPED')
 })
+
+// ---- JP-82: numbers-first + supplement + JP-79 capacity-skipped PDF ----
+function replaceFile(s, relative, value) {
+  s.files = s.files.filter(row => row.path !== relative)
+  const raw = Buffer.isBuffer(value) ? value : Buffer.from(typeof value === 'string' ? value : JSON.stringify(value))
+  s.files.push({ path: relative, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+  return { path: relative, bytes: raw.length, sha256: sha(raw) }
+}
+function wedNumbersSnapshot({ date = '2026-11-04', episode = 'ep69', withBrief = false, withScorecard = false, useRecordingPack = false } = {}) {
+  const num = Number(episode.slice(2))
+  const entry = { episode: num, air_date: date, slot_type: 'wed', status: 'in_production' }
+  const s = {
+    episode, active_episode: episode, registry_entry: entry, at_utc: date + 'T08:05:00Z',
+    identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+    files: [], gaps: [],
+  }
+  addJson(s, 'episode-registry.json', { active_episode: episode, episodes: { [episode]: entry } })
+  addJson(s, `${episode}/sector-board.json`, { episode: num, window: { as_of: date } })
+  addJson(s, `${episode}/${useRecordingPack ? 'recording-market-pack.json' : 'market-pack.json'}`, { episode: num, as_of: date })
+  addJson(s, `${episode}/deliverables.json`, { schema_version: 1, episode: num, slot: 'wed' })
+  if (withScorecard) addJson(s, `${episode}/weekly-scorecard-delivery.json`, { episode, window: { end: '2026-11-03' } })
+  if (withBrief) {
+    const raw = replaceFile(s, `${episode}/editorial-intake-sources/research/r.json`, { episode, ok: true })
+    addJson(s, `${episode}/cowork/brief.research.json`, { episode, air_date: date, slot_type: 'wed', phase: 'research', required_inputs: [{ role: 'research', ...raw }] })
+  }
+  return s
+}
+function friNumbersSnapshot({ date = '2026-10-30', dataAsOf = date, episode = 'ep68', withBrief = false } = {}) {
+  const num = Number(episode.slice(2))
+  const entry = { episode: num, air_date: date, slot_type: 'fri', status: 'in_production' }
+  const s = {
+    episode, active_episode: episode, registry_entry: entry, at_utc: date + 'T07:40:00Z',
+    identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+    files: [], gaps: [],
+  }
+  addJson(s, 'episode-registry.json', {
+    active_episode: episode,
+    episodes: { [episode]: entry, ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri', status: 'published' } },
+  })
+  for (const name of ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) {
+    addJson(s, `ep66/${name}`, { episode: 'ep66' })
+  }
+  const mpPath = `${episode}/editorial-intake-sources/postclose/market-pack.postclose.json`
+  const sbPath = `${episode}/editorial-intake-sources/postclose/sector-board.postclose.json`
+  const mpRef = replaceFile(s, mpPath, { episode: num, as_of: dataAsOf })
+  const sbRef = replaceFile(s, sbPath, { episode: num, window: { as_of: dataAsOf } })
+  addJson(s, `${episode}/editorial-intake.postclose-delta.json`, {
+    schema_version: 'editorial-intake/postclose-delta-v1',
+    episode: episode.toUpperCase(),
+    phase: 'postclose_delta',
+    air_date: `${date}(Fri)`,
+    market_delta: { after_as_of: `${dataAsOf}(Fri)` },
+    current_source_receipts: [
+      { id: 'current_market_pack', role: 'closing_market_delta', path: mpPath, sha256: mpRef.sha256 },
+      { id: 'current_sector_board', role: 'closing_candidate_delta', path: sbPath, sha256: sbRef.sha256 },
+    ],
+  })
+  if (withBrief) {
+    const raw = replaceFile(s, `${episode}/editorial-intake-sources/research/r.json`, { episode, ok: true })
+    addJson(s, `${episode}/cowork/brief.research.json`, { episode, air_date: date, slot_type: 'fri', phase: 'research', data_as_of: dataAsOf, required_inputs: [{ role: 'research', ...raw }] })
+  }
+  return s
+}
+
+test('JP-82 Wednesday numbers ready sends pack 1 immediately without scorecard or brief', () => {
+  for (const useRecordingPack of [false, true]) {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false, withScorecard: true, useRecordingPack })
+    run(s, { dataAsOf: '2026-11-04', inspect(result) {
+      assert.equal(result.status, 'READY_PARTIAL')
+      assert.equal(result.core_ready, false)
+      assert.equal(result.numbers_ready, true)
+      assert.equal(result.send_reason, 'numbers')
+      assert.ok(result.manifest)
+      const manifest = JSON.parse(fs.readFileSync(result.manifest))
+      assert.equal(manifest.numbers_ready, true)
+      assert.equal(manifest.send_reason, 'numbers')
+      const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+      assert.match(note, /研究重點還沒到；到了會另外補一批，請看 inbox\/START-HERE-EP69-supplement\.md，兩份說法不同時以那一份為準/u)
+      assert.deepEqual(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)), {
+        episode: 'ep69', air_date: '2026-11-04', slot: 'wed', data_as_of: '2026-11-04', phase: 'writing',
+      })
+    } })
+  }
+  // One corrupt pack does not hide the other valid pack.
+  const both = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69' })
+  replaceFile(both, 'ep69/recording-market-pack.json', '{corrupt')
+  const res = run(both, { dataAsOf: '2026-11-04' })
+  assert.equal(res.numbers_ready, true)
+  assert.equal(res.send_reason, 'numbers')
+  assert.equal(res.status, 'READY_PARTIAL')
+})
+
+test('JP-82 both numbers and research ready uses send_reason=research with no supplement line', () => {
+  const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+  run(s, { dataAsOf: '2026-11-04', inspect(result) {
+    assert.equal(result.numbers_ready, true)
+    assert.equal(result.core_ready, true)
+    assert.equal(result.send_reason, 'research')
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.doesNotMatch(note, /START-HERE-EP69-supplement\.md/u)
+  } })
+})
+
+test('JP-82 Wednesday numbers_ready negative cases return false without throwing', () => {
+  const cases = [
+    ['missing sector-board', s => { s.files = s.files.filter(r => r.path !== 'ep69/sector-board.json') }],
+    ['missing both packs', s => { s.files = s.files.filter(r => !r.path.endsWith('market-pack.json')) }],
+    ['missing deliverables', s => { s.files = s.files.filter(r => r.path !== 'ep69/deliverables.json') }],
+    ['sector-board wrong date', s => replaceFile(s, 'ep69/sector-board.json', { episode: 69, window: { as_of: '2026-11-03' } })],
+    ['sector-board wrong episode', s => replaceFile(s, 'ep69/sector-board.json', { episode: 68, window: { as_of: '2026-11-04' } })],
+    ['sector-board corrupt json', s => replaceFile(s, 'ep69/sector-board.json', '{bad json')],
+    ['market-pack wrong date', s => replaceFile(s, 'ep69/market-pack.json', { episode: 69, as_of: '2026-11-03' })],
+    ['market-pack wrong episode', s => replaceFile(s, 'ep69/market-pack.json', { episode: 67, as_of: '2026-11-04' })],
+    ['market-pack corrupt json', s => replaceFile(s, 'ep69/market-pack.json', 'not-json')],
+    ['deliverables wrong episode', s => replaceFile(s, 'ep69/deliverables.json', { schema_version: 1, episode: 68, slot: 'wed' })],
+    ['deliverables wrong slot', s => replaceFile(s, 'ep69/deliverables.json', { schema_version: 1, episode: 69, slot: 'fri' })],
+    ['deliverables corrupt json', s => replaceFile(s, 'ep69/deliverables.json', '[broken')],
+  ]
+  for (const [label, mutate] of cases) {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69' })
+    mutate(s)
+    const result = run(s, { dataAsOf: '2026-11-04' })
+    assert.equal(result.numbers_ready, false, label)
+    assert.equal(result.status, 'NOT_READY', label)
+    assert.equal(result.send_reason, null, label)
+    assert.equal(result.manifest, null, label)
+  }
+})
+
+test('JP-82 Friday numbers_ready positive and negative cases (including SHA mismatch) never throw', () => {
+  const ok = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68' })
+  run(ok, { dataAsOf: '2026-10-30', inspect(result) {
+    assert.equal(result.numbers_ready, true)
+    assert.equal(result.send_reason, 'numbers')
+    assert.equal(result.status, 'READY_PARTIAL')
+    assert.equal(result.core_ready, false)
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.match(note, /START-HERE-EP68-supplement\.md/u)
+  } })
+  const mpPath = 'ep68/editorial-intake-sources/postclose/market-pack.postclose.json'
+  const sbPath = 'ep68/editorial-intake-sources/postclose/sector-board.postclose.json'
+  const mutateDelta = (s, fn) => {
+    const row = s.files.find(r => r.path === 'ep68/editorial-intake.postclose-delta.json')
+    const val = JSON.parse(Buffer.from(row.base64, 'base64'))
+    fn(val)
+    replaceFile(s, row.path, val)
+  }
+  const cases = [
+    ['missing postclose-delta', s => { s.files = s.files.filter(r => r.path !== 'ep68/editorial-intake.postclose-delta.json') }],
+    ['corrupt postclose-delta', s => replaceFile(s, 'ep68/editorial-intake.postclose-delta.json', '{bad')],
+    ['wrong episode', s => mutateDelta(s, d => { d.episode = 'EP67' })],
+    ['wrong phase', s => mutateDelta(s, d => { d.phase = 'preclose' })],
+    ['wrong after_as_of', s => mutateDelta(s, d => { d.market_delta.after_as_of = '2026-10-29(Thu)' })],
+    ['missing market_pack receipt', s => mutateDelta(s, d => { d.current_source_receipts = d.current_source_receipts.filter(r => r.id !== 'current_market_pack') })],
+    ['missing sector_board receipt', s => mutateDelta(s, d => { d.current_source_receipts = d.current_source_receipts.filter(r => r.id !== 'current_sector_board') })],
+    ['market_pack missing from snapshot', s => { s.files = s.files.filter(r => r.path !== mpPath) }],
+    ['sector_board missing from snapshot', s => { s.files = s.files.filter(r => r.path !== sbPath) }],
+    ['market_pack sha mismatch', s => mutateDelta(s, d => { d.current_source_receipts[0].sha256 = '0'.repeat(64) })],
+    ['sector_board sha mismatch', s => mutateDelta(s, d => { d.current_source_receipts[1].sha256 = '1'.repeat(64) })],
+    ['market_pack wrong inner date', s => {
+      const ref = replaceFile(s, mpPath, { episode: 68, as_of: '2026-10-29' })
+      mutateDelta(s, d => { d.current_source_receipts[0].sha256 = ref.sha256 })
+    }],
+    ['sector_board wrong inner date', s => {
+      const ref = replaceFile(s, sbPath, { episode: 68, window: { as_of: '2026-10-29' } })
+      mutateDelta(s, d => { d.current_source_receipts[1].sha256 = ref.sha256 })
+    }],
+    ['market_pack corrupt json', s => {
+      const ref = replaceFile(s, mpPath, '{broken')
+      mutateDelta(s, d => { d.current_source_receipts[0].sha256 = ref.sha256 })
+    }],
+  ]
+  for (const [label, mutate] of cases) {
+    const s = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68' })
+    mutate(s)
+    const result = run(s, { dataAsOf: '2026-10-30' })
+    assert.equal(result.numbers_ready, false, label)
+    assert.equal(result.status, 'NOT_READY', label)
+    assert.equal(result.send_reason, null, label)
+  }
+})
+
+test('JP-82 holiday Friday checks numbers_ready against last complete trading session', () => {
+  const ok = friNumbersSnapshot({ date: '2026-12-25', dataAsOf: '2026-12-24', episode: 'ep82' })
+  const res = run(ok, { dataAsOf: '2026-12-25' })
+  assert.equal(res.numbers_ready, true)
+  assert.equal(res.send_reason, 'numbers')
+  assert.equal(res.status, 'READY_PARTIAL')
+  const wrong = friNumbersSnapshot({ date: '2026-12-25', dataAsOf: '2026-12-25', episode: 'ep82' })
+  const resWrong = run(wrong, { dataAsOf: '2026-12-25' })
+  assert.equal(resWrong.numbers_ready, false)
+  assert.equal(resWrong.status, 'NOT_READY')
+})
+
+test('JP-82 late-first does not trigger numbers-first or print supplement notice', () => {
+  const s = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68' })
+  const waiting = run(s, { dataAsOf: '2026-10-30', lateFirst: true })
+  assert.equal(waiting.numbers_ready, true)
+  assert.equal(waiting.status, 'NOT_READY')
+  assert.equal(waiting.manifest, null)
+  run(s, { dataAsOf: '2026-10-30', lateFirst: true, deadlineReached: true, inspect(result) {
+    assert.equal(result.send_reason, 'cutoff')
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.doesNotMatch(note, /START-HERE-EP68-supplement\.md/u)
+  } })
+})
+
+test('JP-82 supplement ships only diff + brief-pinned revised file, keeps packet identical, withholds unpinned revision', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-supp-'))
+  try {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    addJson(s, 'data/industry-map-series-state.json', { version: 1 })
+    addJson(s, 'ep69/unpinned-note.json', { version: 1 })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-11-04' })
+    assert.equal(first.send_reason, 'numbers')
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    const p1Bytes = fs.readFileSync(m1.files.at(-1).local_path)
+    const oldStateRow = m1.files.find(r => r.source === 'data/industry-map-series-state.json')
+    // Before research arrives and before deadline -> NOT_READY (0 new files).
+    const emptyWait = buildSession({ snapshot: s, out: path.join(root, 'empty-wait'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(emptyWait.status, 'NOT_READY')
+    assert.equal(emptyWait.manifest, null)
+    // At deadline with 0 new files -> NO_NEW_FILES, manifest null.
+    const emptyCutoff = buildSession({ snapshot: s, out: path.join(root, 'empty-cutoff'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1, deadlineReached: true })
+    assert.equal(emptyCutoff.status, 'NO_NEW_FILES')
+    assert.equal(emptyCutoff.manifest, null)
+    // Now research arrives, revising pinned industry-map-series-state.json and unpinned-note.json, plus adding a new file.
+    const revisedState = replaceFile(s, 'data/industry-map-series-state.json', { version: 2 })
+    replaceFile(s, 'ep69/unpinned-note.json', { version: 2 })
+    const newsRef = replaceFile(s, 'ep69/editorial-intake-sources/research/news.json', { stock: '9991' })
+    addJson(s, 'ep69/cowork/brief.research.json', {
+      episode: 'ep69', air_date: '2026-11-04', slot_type: 'wed', phase: 'research',
+      required_inputs: [
+        { role: 'research_news', ...newsRef },
+        { role: 'industry_map_state', ...revisedState },
+      ],
+    })
+    const supp = buildSession({ snapshot: s, out: path.join(root, 'supp'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(supp.core_ready, true)
+    assert.equal(supp.send_reason, 'research')
+    const ms = JSON.parse(fs.readFileSync(supp.manifest))
+    assert.equal(ms.feed_number, 'supplement')
+    assert.equal(ms.previous_feed_packet_sha256, sha(p1Bytes))
+    assert.equal(ms.card_materials, undefined)
+    assert.deepEqual(ms.method_candidates, [])
+    const sentSources = ms.files.filter(r => !r.publish_last && r.source !== 'generated routing note').map(r => r.source).sort()
+    assert.deepEqual(sentSources, [
+      'data/industry-map-series-state.json',
+      'ep69/cowork/brief.research.json',
+      'ep69/editorial-intake-sources/research/news.json',
+    ])
+    assert.deepEqual(fs.readFileSync(ms.files.at(-1).local_path), p1Bytes)
+    assert.equal(ms.files.at(-2).file_name, 'START-HERE-EP69-supplement.md')
+    const newStateRow = ms.files.find(r => r.source === 'data/industry-map-series-state.json')
+    const note = fs.readFileSync(ms.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes(newStateRow.file_name), note)
+    assert.ok(note.includes(oldStateRow.file_name), note)
+    assert.match(note, /unpinned-note\.json.*already delivered; changed bytes withheld/u)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 supplement at cutoff with partial new files sends them with send_reason=cutoff', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-supp-partial-'))
+  try {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-11-04' })
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    addJson(s, 'ep69/partial-late.json', { code: '9991' })
+    const waiting = buildSession({ snapshot: s, out: path.join(root, 'wait'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(waiting.status, 'NOT_READY')
+    const cutoff = buildSession({ snapshot: s, out: path.join(root, 'cutoff'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1, deadlineReached: true })
+    assert.equal(cutoff.status, 'READY_PARTIAL')
+    assert.equal(cutoff.send_reason, 'cutoff')
+    const ms = JSON.parse(fs.readFileSync(cutoff.manifest))
+    assert.deepEqual(ms.files.filter(r => !r.publish_last && r.source !== 'generated routing note').map(r => r.source), ['ep69/partial-late.json'])
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 JP-79 capacity-skipped PDF does not block core_ready in pack 1 or supplement', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-pdf-cap-'))
+  try {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-11-04' })
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    const okRef = replaceFile(s, 'ep69/editorial-intake-sources/research/ok.json', { code: '9991' })
+    const pdfPath = 'ep69/editorial-intake-sources/research/huge.pdf'
+    s.gaps = [`${pdfPath}:capacity`]
+    addJson(s, 'ep69/cowork/brief.research.json', {
+      episode: 'ep69', air_date: '2026-11-04', slot_type: 'wed', phase: 'research',
+      required_inputs: [
+        { role: 'research_ok', ...okRef },
+        { role: 'research_pdf', path: pdfPath, bytes: 40000000, sha256: 'a'.repeat(64) },
+      ],
+    })
+    const supp = buildSession({ snapshot: s, out: path.join(root, 'supp'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(supp.core_ready, true)
+    assert.equal(supp.status, 'READY_PARTIAL')
+    assert.equal(supp.send_reason, 'research')
+    assert.ok(supp.other_gaps.includes(`${pdfPath}:capacity`))
+    assert.ok(supp.manifest)
+    // Non-PDF missing required input still blocks core_ready.
+    const sNonPdf = structuredClone(s)
+    sNonPdf.gaps = ['ep69/editorial-intake-sources/research/missing.json:capacity']
+    const brief = readBrief(sNonPdf)
+    brief.required_inputs.push({ role: 'missing_json', path: 'ep69/editorial-intake-sources/research/missing.json', bytes: 100, sha256: 'b'.repeat(64) })
+    setBrief(sNonPdf, brief)
+    const blocked = buildSession({ snapshot: sNonPdf, out: path.join(root, 'blocked'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(blocked.core_ready, false)
+    assert.equal(blocked.status, 'NOT_READY')
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})

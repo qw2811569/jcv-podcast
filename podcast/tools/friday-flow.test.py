@@ -562,4 +562,212 @@ class MarginUpload(unittest.TestCase):
             self.assertFalse(mirror.load_state(root/'state/uploads.json')['pending'])
 
 
+class FridayNumbersFirstSupplementTest(unittest.TestCase):
+    """JP-82 tests #7, #8, #9, #11: Friday numbers-first, supplement, noop, crash rerun & 18:40 deduction."""
+
+    def _fri_snapshot(self, *, date='2026-11-13', episode='ep72', numbers=False, research=False, extra=None):
+        num = int(episode[2:])
+        entry = {'episode': num, 'air_date': date, 'slot_type': 'fri', 'status': 'in_production'}
+        prior_ep = f'ep{num - 2}'
+        values = {
+            'episode-registry.json': {
+                'active_episode': episode,
+                'episodes': {
+                    episode: entry,
+                    prior_ep: {'episode': num - 2, 'air_date': '2026-11-06', 'slot_type': 'fri', 'status': 'published'},
+                },
+            },
+            f'{prior_ep}/published-calls.json': {'episode': prior_ep},
+            f'{prior_ep}/frozen-calls.json': {'episode': prior_ep},
+            f'{prior_ep}/forecast-contracts.json': {'episode': prior_ep},
+        }
+        if numbers:
+            mp_path = f'{episode}/editorial-intake-sources/postclose/market-pack.postclose.json'
+            sb_path = f'{episode}/editorial-intake-sources/postclose/sector-board.postclose.json'
+            mp_raw = json.dumps({'episode': num, 'as_of': date}).encode()
+            sb_raw = json.dumps({'episode': num, 'window': {'as_of': date}}).encode()
+            values[mp_path] = mp_raw
+            values[sb_path] = sb_raw
+            values[f'{episode}/editorial-intake.postclose-delta.json'] = {
+                'schema_version': 'editorial-intake/postclose-delta-v1',
+                'episode': episode.upper(),
+                'phase': 'postclose_delta',
+                'air_date': f'{date}(Fri)',
+                'market_delta': {'after_as_of': f'{date}(Fri)'},
+                'current_source_receipts': [
+                    {'id': 'current_market_pack', 'role': 'closing_market_delta', 'path': mp_path, 'sha256': mirror.digest(mp_raw)},
+                    {'id': 'current_sector_board', 'role': 'closing_candidate_delta', 'path': sb_path, 'sha256': mirror.digest(sb_raw)},
+                ],
+            }
+        if research:
+            news_raw = json.dumps({'episode': episode, 'code': '9991'}).encode()
+            state_raw = (extra or {}).get('data/industry-map-series-state.json', json.dumps({'v': 1}).encode())
+            if not isinstance(state_raw, bytes):
+                state_raw = json.dumps(state_raw).encode()
+            values[f'{episode}/editorial-intake-sources/research/news.json'] = news_raw
+            values['data/industry-map-series-state.json'] = state_raw
+            values[f'{episode}/cowork/brief.research.json'] = {
+                'episode': episode, 'air_date': date, 'slot_type': 'fri', 'phase': 'research',
+                'required_inputs': [
+                    {'role': 'research_news', 'path': f'{episode}/editorial-intake-sources/research/news.json',
+                     'bytes': len(news_raw), 'sha256': mirror.digest(news_raw)},
+                    {'role': 'industry_map_state', 'path': 'data/industry-map-series-state.json',
+                     'bytes': len(state_raw), 'sha256': mirror.digest(state_raw)},
+                ],
+            }
+        if extra:
+            for k, v in extra.items():
+                values[k] = v
+        rows = []
+        for rel, val in values.items():
+            raw = val if isinstance(val, bytes) else (val if isinstance(val, str) else json.dumps(val)).encode()
+            rows.append({'path': rel, 'bytes': len(raw), 'sha256': mirror.digest(raw),
+                         'base64': __import__('base64').b64encode(raw).decode()})
+        return {
+            'at_utc': f'{date}T15:40:00+08:00', 'episode': episode, 'active_episode': episode,
+            'registry_entry': entry, 'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'},
+            'files': rows, 'gaps': [],
+        }
+
+    def _run_builder(self, root, name, snap, *, data_as_of='2026-11-13', feed_number=1,
+                     previous_manifest=None, supplement=False, deadline_reached=False):
+        snap_path = root / f'{name}-snapshot.json'
+        snap_path.write_text(json.dumps(snap))
+        out = root / name
+        cmd = ['node', str(TOOLS / 'prepare-drive-session.mjs'),
+               '--snapshot', str(snap_path), '--out', str(out),
+               '--data-as-of', data_as_of, '--feed-number', str(feed_number)]
+        if previous_manifest:
+            cmd += ['--previous-manifest', str(previous_manifest)]
+        if supplement:
+            cmd.append('--supplement')
+        if deadline_reached:
+            cmd.append('--deadline-reached')
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        lines = [line for line in proc.stdout.splitlines() if line.startswith('{')]
+        return proc.returncode, json.loads(lines[-1]) if lines else {'stderr': proc.stderr}
+
+    def _done_record(self, date, manifest_path, *, episode='ep72', feed_number=1, core_ready=False):
+        raw = Path(manifest_path).read_bytes()
+        m = json.loads(raw)
+        sha = mirror.digest(raw)
+        ready = {'status': m['status'], 'episode': episode, 'feed_number': feed_number, 'core_ready': core_ready,
+                 'manifest': str(manifest_path), 'manifest_sha256': sha}
+        upload = {'status': 'DONE', 'episode': episode, 'final_manifest_path': str(manifest_path),
+                  'final_manifest_sha256': sha, 'packet_id': cycle.PACKET_ID,
+                  'packet_raw_sha256': m['files'][-1]['sha256']}
+        return {'status': 'DONE', 'date': date, 'slot': 'fri', 'feed_number': feed_number,
+                'preparation': ready, 'upload': upload}
+
+    def test_jp82_7_friday_numbers_1540_supplement_1550_feed2_deducts_both(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            date = '2026-11-13'
+            # 15:40 numbers ready, no research -> pack 1 sends immediately with send_reason=numbers.
+            snap1 = self._fri_snapshot(date=date, numbers=True, research=False,
+                                       extra={'data/industry-map-series-state.json': {'v': 1}})
+            rc1, r1 = self._run_builder(root, 'pack1', snap1, data_as_of=date)
+            self.assertEqual((rc1, r1['status'], r1['send_reason'], r1['core_ready']), (0, 'READY_PARTIAL', 'numbers', False))
+            p1_path = Path(r1['manifest'])
+            p1_bytes = p1_path.read_bytes()
+            # 15:50 research arrives, revising pinned state file and adding new research file.
+            snap_s = self._fri_snapshot(date=date, numbers=True, research=True,
+                                        extra={'data/industry-map-series-state.json': {'v': 2},
+                                               'ep72/supp-new.json': {'code': '9991'}})
+            rcs, rs = self._run_builder(root, 'supp', snap_s, data_as_of=date, previous_manifest=p1_path, supplement=True)
+            self.assertEqual((rcs, rs['send_reason'], rs['core_ready']), (0, 'research', True))
+            ps_path = Path(rs['manifest'])
+            (state / f'{date}-fri-supplement.json').write_text(json.dumps(
+                self._done_record(date, ps_path, feed_number='supplement', core_ready=True)))
+            # 18:40 feed 2 merges pack 1 + DONE supplement via build_prior_deliveries.
+            with patch.object(cycle, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                prior_path = cycle.build_prior_deliveries(state, date, 'ep72', str(p1_path), root / 'prior-deliveries.json', mac_local=False)
+            self.assertEqual(p1_path.read_bytes(), p1_bytes)
+            merged = json.loads(Path(prior_path).read_text())
+            self.assertEqual(merged['files'][-1]['publish_last'], True)
+            self.assertEqual(merged['files'][-1]['sha256'], json.loads(p1_bytes)['files'][-1]['sha256'])
+            # Feed 2 snapshot adds one post-supplement file; only that file should be emitted.
+            snap2 = self._fri_snapshot(date=date, numbers=True, research=True,
+                                       extra={'data/industry-map-series-state.json': {'v': 2},
+                                              'ep72/supp-new.json': {'code': '9991'},
+                                              'ep72/feed2-only.json': {'code': '9992'}})
+            rc2, r2 = self._run_builder(root, 'feed2', snap2, data_as_of=date, feed_number=2, previous_manifest=prior_path)
+            self.assertEqual(rc2, 0)
+            m2 = json.loads(Path(r2['manifest']).read_text())
+            sent = [r['source'] for r in m2['files'] if not r['publish_last'] and r['source'] != 'generated routing note']
+            self.assertEqual(sent, ['ep72/feed2-only.json'])
+            self.assertNotIn('ep72/supp-new.json', sent)
+            self.assertNotIn('data/industry-map-series-state.json', sent)
+
+    def test_jp82_8_friday_cutoff_1600_then_supplement_carries_numbers_and_research(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            date = '2026-11-13'
+            snap1 = self._fri_snapshot(date=date, numbers=False, research=False, extra={'ep72/hold.json': {'v': 1}})
+            rc1, r1 = self._run_builder(root, 'pack1', snap1, data_as_of=date, deadline_reached=True)
+            self.assertEqual((rc1, r1['status'], r1['send_reason'], r1['core_ready']), (0, 'READY_PARTIAL', 'cutoff', False))
+            # 16:05 both numbers and research arrive together -> supplement carries both.
+            snap_s = self._fri_snapshot(date=date, numbers=True, research=True, extra={'ep72/hold.json': {'v': 1}})
+            rcs, rs = self._run_builder(root, 'supp', snap_s, data_as_of=date, previous_manifest=r1['manifest'], supplement=True)
+            self.assertEqual((rcs, rs['numbers_ready'], rs['core_ready'], rs['send_reason']), (0, True, True, 'research'))
+            ms = json.loads(Path(rs['manifest']).read_text())
+            sent = [r['source'] for r in ms['files'] if not r['publish_last'] and r['source'] != 'generated routing note']
+            self.assertIn('ep72/editorial-intake.postclose-delta.json', sent)
+            self.assertIn('ep72/cowork/brief.research.json', sent)
+
+    def test_jp82_9_friday_no_numbers_no_research_all_day_noop_and_feed2_normal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            date = '2026-11-13'
+            snap = self._fri_snapshot(date=date, numbers=False, research=False, extra={'ep72/hold.json': {'v': 1}})
+            rc1, r1 = self._run_builder(root, 'pack1', snap, data_as_of=date, deadline_reached=True)
+            self.assertEqual((rc1, r1['core_ready'], r1['numbers_ready'], r1['send_reason']), (0, False, False, 'cutoff'))
+            p1_path = Path(r1['manifest'])
+            # 16:30 supplement cutoff with zero new files -> NO_NEW_FILES, no manifest.
+            rcs, rs = self._run_builder(root, 'supp', snap, data_as_of=date, previous_manifest=p1_path, supplement=True, deadline_reached=True)
+            self.assertEqual((rcs, rs['status'], rs['manifest']), (3, 'NO_NEW_FILES', None))
+            # Controller writes noop receipt without creating state/<key>.json.
+            (state / f'{date}-fri-1.json').write_text(json.dumps(self._done_record(date, p1_path, feed_number=1, core_ready=False)))
+            with patch.object(cycle, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                supp_out = cycle.execute_supplement(
+                    clock(date, 16, 30), state,
+                    lambda *a, **kw: {'status': 'NO_NEW_FILES', 'episode': 'ep72', 'reason': 'NO_NEW_FILES'},
+                    lambda r: self.fail('no upload'), json.loads((state / f'{date}-fri-1.json').read_text()))
+            self.assertEqual(supp_out['status'], 'NO_NEW_FILES')
+            self.assertFalse((state / f'{date}-fri-supplement.json').exists())
+            self.assertTrue((state / f'noops/{date}-fri-supplement.json').is_file())
+            # 18:40 feed 2 runs normally deducting only pack 1.
+            self.assertEqual(cycle.build_prior_deliveries(state, date, 'ep72', str(p1_path), root / 'prior.json', mac_local=False), str(p1_path))
+            rc2, r2 = self._run_builder(root, 'feed2', snap, data_as_of=date, feed_number=2, previous_manifest=p1_path)
+            self.assertEqual(rc2, 0)
+            m2 = json.loads(Path(r2['manifest']).read_text())
+            self.assertEqual([r['source'] for r in m2['files'] if not r['publish_last'] and r['source'] != 'generated routing note'], [])
+
+    def test_jp82_11_supplement_crash_unknown_rerun_no_resend_and_feed2_no_deduction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            date = '2026-11-13'
+            snap1 = self._fri_snapshot(date=date, numbers=True, research=False)
+            _, r1 = self._run_builder(root, 'pack1', snap1, data_as_of=date)
+            p1_path = Path(r1['manifest'])
+            p1_done = self._done_record(date, p1_path, feed_number=1, core_ready=False)
+            (state / f'{date}-fri-1.json').write_text(json.dumps(p1_done))
+            # Supplement crashed mid-upload leaving UPLOAD_INTENT_UNKNOWN.
+            (state / f'{date}-fri-supplement.json').write_text(json.dumps({
+                'status': 'UPLOAD_INTENT_UNKNOWN', 'date': date, 'slot': 'fri',
+                'feed_number': 'supplement', 'stage': 'upload',
+                'preparation': {'status': 'READY', 'episode': 'ep72'},
+            }))
+            # Rerun of 15:35 slot returns ALREADY_STOPPED for supplement and never uploads.
+            with patch.object(cycle, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                rerun = cycle.execute_supplement(
+                    clock(date, 15, 55), state,
+                    lambda *a, **kw: self.fail('must not re-prepare'),
+                    lambda r: self.fail('must not re-upload'),
+                    {'status': 'ALREADY_DONE', 'previous': p1_done})
+            self.assertEqual(rerun['status'], 'ALREADY_STOPPED')
+            # 18:40 feed 2 does NOT deduct unproven supplement files.
+            self.assertEqual(cycle.build_prior_deliveries(state, date, 'ep72', str(p1_path), root / 'prior.json', mac_local=False), str(p1_path))
+
+
 if __name__=='__main__':unittest.main()

@@ -388,4 +388,207 @@ class MacOutputIsolationTest(unittest.TestCase):
         self.assertEqual(clone.exists(), existed)
 
 
+class NumbersFirstSupplementTest(unittest.TestCase):
+    def _make_methods(self, root):
+        methods = root / 'methods'
+        if not methods.exists():
+            methods.mkdir()
+            shutil.copytree(Path(__file__).resolve().parents[2] / 'podcast/method', methods / 'method')
+            for name in ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']:
+                (methods / name).write_text('method fixture\n')
+        return methods
+
+    def _snapshot(self, *, date='2026-11-04', slot='wed', episode='ep69', numbers=False, research=False, extra=None, gaps=None):
+        num = int(episode[2:])
+        entry = {'episode': num, 'air_date': date, 'slot_type': slot, 'status': 'in_production'}
+        values = {'episode-registry.json': {'active_episode': episode, 'episodes': {episode: entry}}}
+        if numbers and slot == 'wed':
+            values[f'{episode}/sector-board.json'] = {'episode': num, 'window': {'as_of': date}}
+            values[f'{episode}/market-pack.json'] = {'episode': num, 'as_of': date}
+            values[f'{episode}/deliverables.json'] = {'schema_version': 1, 'episode': num, 'slot': 'wed'}
+        if research:
+            raw = json.dumps({'episode': episode, 'code': '9991'}).encode()
+            values[f'{episode}/editorial-intake-sources/research/r.json'] = raw
+            refs = [{'role': 'research', 'path': f'{episode}/editorial-intake-sources/research/r.json',
+                     'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}]
+            if gaps and any(g.endswith('.pdf:capacity') for g in gaps):
+                pdf = next(g[:-len(':capacity')] for g in gaps if g.endswith('.pdf:capacity'))
+                refs.append({'role': 'research_pdf', 'path': pdf, 'bytes': 40000000, 'sha256': 'a' * 64})
+            values[f'{episode}/cowork/brief.research.json'] = {
+                'episode': episode, 'air_date': date, 'slot_type': slot, 'phase': 'research', 'required_inputs': refs
+            }
+        if extra:
+            values.update(extra)
+        rows = []
+        for rel, val in values.items():
+            raw = val if isinstance(val, bytes) else (val if isinstance(val, str) else json.dumps(val)).encode()
+            rows.append({'path': rel, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                         'base64': base64.b64encode(raw).decode()})
+        return {
+            'at_utc': f'{date}T16:05:00+08:00', 'episode': episode, 'active_episode': episode,
+            'registry_entry': entry, 'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'},
+            'files': rows, 'gaps': list(gaps or []),
+        }
+
+    def test_jp82_wednesday_numbers_ready_at_1605_sends_immediately_instead_of_1630(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            methods = self._make_methods(root)
+            clock = [0]
+            reads = []
+            def runner(command, **kwargs):
+                if command[1].endswith('read-drive-formal-inputs.mjs'):
+                    reads.append(clock[0])
+                    # 15:35..16:00 (ticks 0..1500) have no numbers; 16:05 (tick 1800) has numbers only.
+                    snap = self._snapshot(numbers=(clock[0] >= 1800), research=False)
+                    Path(command[command.index('--out') + 1]).write_text(json.dumps(snap))
+                    return subprocess.CompletedProcess(command, 0, b'ok', b'')
+                return subprocess.run(command, **kwargs)
+            args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'runs'),
+                    '--method-root', str(methods), '--episode', 'auto', '--air-date', '2026-11-04', '--slot', 'wed']
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI),
+                            now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+            run = next(p for p in (root / 'runs').iterdir() if p.is_dir())
+            pointer = json.loads((run / 'ready.json').read_text())
+            self.assertEqual(rc, 0)
+            self.assertEqual(reads, [0, 300, 600, 900, 1200, 1500, 1800])
+            self.assertEqual(pointer['status'], 'READY_PARTIAL')
+            self.assertEqual(pointer['core_ready'], False)
+            self.assertEqual(pointer['numbers_ready'], True)
+            self.assertEqual(pointer['send_reason'], 'numbers')
+
+    def test_jp82_wednesday_numbers_and_research_together_at_1605_sends_single_pack(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            methods = self._make_methods(root)
+            clock = [0]
+            def runner(command, **kwargs):
+                if command[1].endswith('read-drive-formal-inputs.mjs'):
+                    snap = self._snapshot(numbers=True, research=True)
+                    Path(command[command.index('--out') + 1]).write_text(json.dumps(snap))
+                    return subprocess.CompletedProcess(command, 0, b'ok', b'')
+                return subprocess.run(command, **kwargs)
+            args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'runs'),
+                    '--method-root', str(methods), '--episode', 'auto', '--air-date', '2026-11-04', '--slot', 'wed']
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                            now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+            run = next(p for p in (root / 'runs').iterdir() if p.is_dir())
+            pointer = json.loads((run / 'ready.json').read_text())
+            self.assertEqual(rc, 0)
+            self.assertEqual(pointer['core_ready'], True)
+            self.assertEqual(pointer['numbers_ready'], True)
+            self.assertEqual(pointer['send_reason'], 'research')
+
+    def test_jp82_supplement_slot_windows_and_validation(self):
+        self.assertEqual(m.slot_window('2026-11-04', 'wed', supplement=True),
+                         (datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI),
+                          datetime.datetime(2026, 11, 4, 17, 10, tzinfo=m.TAIPEI)))
+        self.assertEqual(m.slot_window('2026-11-06', 'fri', supplement=True),
+                         (datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI),
+                          datetime.datetime(2026, 11, 6, 16, 30, tzinfo=m.TAIPEI)))
+        with self.assertRaises(ValueError):
+            m.slot_window('2026-11-06', 'fri', 2, supplement=True)
+
+    def _build_pack1(self, root, methods, snap):
+        snap_file = root / 'first-snapshot.json'
+        snap_file.write_text(json.dumps(snap))
+        out = root / 'first-packet'
+        res = subprocess.run(['node', str(Path(__file__).with_name('prepare-drive-session.mjs')),
+                              '--snapshot', str(snap_file), '--out', str(out),
+                              '--data-as-of', snap['registry_entry']['air_date'],
+                              '--method-root', str(methods)], capture_output=True, text=True, check=True)
+        return out / 'upload-manifest.json'
+
+    def test_jp82_supplement_no_new_files_at_1710_returns_zero_without_stop_marker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            methods = self._make_methods(root)
+            snap1 = self._snapshot(numbers=True, research=False)
+            prev = self._build_pack1(root, methods, snap1)
+            clock = [0]
+            reads = []
+            def runner(command, **kwargs):
+                if command[1].endswith('read-drive-formal-inputs.mjs'):
+                    reads.append(clock[0])
+                    Path(command[command.index('--out') + 1]).write_text(json.dumps(snap1))
+                    return subprocess.CompletedProcess(command, 0, b'ok', b'')
+                return subprocess.run(command, **kwargs)
+            args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'supp-runs'),
+                    '--method-root', str(methods), '--episode', 'ep69', '--air-date', '2026-11-04',
+                    '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+            out_buf = io.StringIO()
+            with contextlib.redirect_stdout(out_buf):
+                rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                            now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+            last_line = json.loads([line for line in out_buf.getvalue().splitlines() if line.startswith('{')][-1])
+            self.assertEqual(rc, 0)
+            self.assertEqual(last_line['status'], 'NO_NEW_FILES')
+            self.assertEqual(last_line['feed_number'], 'supplement')
+            # Last tick at 17:10 (3900s from 16:05) reuses last snapshot (no remote read at deadline).
+            self.assertEqual(reads, list(range(0, 3900, 300)))
+            self.assertFalse(list((root / 'supp-runs').glob('*.STOPPED.json')))
+
+    def test_jp82_supplement_partial_at_1710_and_pdf_capacity_skip_ships_early(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            methods = self._make_methods(root)
+            snap1 = self._snapshot(numbers=True, research=False)
+            prev = self._build_pack1(root, methods, snap1)
+            # Case A: partial new file, no brief -> waits to 17:10 and sends with send_reason=cutoff.
+            snap_partial = self._snapshot(numbers=True, research=False, extra={'ep69/late.json': {'code': '9991'}})
+            clock = [0]
+            def runner_a(command, **kwargs):
+                if command[1].endswith('read-drive-formal-inputs.mjs'):
+                    Path(command[command.index('--out') + 1]).write_text(json.dumps(snap_partial))
+                    return subprocess.CompletedProcess(command, 0, b'ok', b'')
+                return subprocess.run(command, **kwargs)
+            args_a = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'supp-a'),
+                      '--method-root', str(methods), '--episode', 'ep69', '--air-date', '2026-11-04',
+                      '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = m.main(args_a, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                            now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner_a)
+            run_a = next(p for p in (root / 'supp-a').iterdir() if p.is_dir())
+            ptr_a = json.loads((run_a / 'ready.json').read_text())
+            self.assertEqual((rc, ptr_a['status'], ptr_a['send_reason']), (0, 'READY_PARTIAL', 'cutoff'))
+            # Case B: JP-79 capacity-skipped PDF arrives with brief at 16:15 -> ships immediately (doesn't wait for 17:10).
+            snap_pdf = self._snapshot(numbers=True, research=True, gaps=['ep69/editorial-intake-sources/research/big.pdf:capacity'])
+            clock_b = [0]
+            reads_b = []
+            def runner_b(command, **kwargs):
+                if command[1].endswith('read-drive-formal-inputs.mjs'):
+                    reads_b.append(clock_b[0])
+                    chosen = snap_pdf if clock_b[0] >= 600 else snap1
+                    Path(command[command.index('--out') + 1]).write_text(json.dumps(chosen))
+                    return subprocess.CompletedProcess(command, 0, b'ok', b'')
+                return subprocess.run(command, **kwargs)
+            args_b = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'supp-b'),
+                      '--method-root', str(methods), '--episode', 'ep69', '--air-date', '2026-11-04',
+                      '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_b = m.main(args_b, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                              now=lambda: clock_b[0], sleep=lambda t: clock_b.__setitem__(0, clock_b[0] + t), runner=runner_b)
+            run_b = next(p for p in (root / 'supp-b').iterdir() if p.is_dir())
+            ptr_b = json.loads((run_b / 'ready.json').read_text())
+            self.assertEqual((rc_b, reads_b, ptr_b['send_reason'], ptr_b['core_ready']), (0, [0, 300, 600], 'research', True))
+
+    def test_jp82_supplement_stop_marker_uses_supplement_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            methods = self._make_methods(root)
+            snap1 = self._snapshot(numbers=True, research=False)
+            prev = self._build_pack1(root, methods, snap1)
+            def runner(command, **kwargs):
+                return subprocess.CompletedProcess(command, 2, b'', b'collector error')
+            args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'supp-stop'),
+                    '--method-root', str(methods), '--episode', 'ep69', '--air-date', '2026-11-04',
+                    '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
+                m.main(args, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                       now=lambda: 0, sleep=self.fail, runner=runner)
+            self.assertTrue((root / 'supp-stop/2026-11-04-wed-supplement.STOPPED.json').is_file())
+
+
 if __name__ == '__main__': unittest.main()

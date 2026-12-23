@@ -63,8 +63,9 @@ A 的 exit code：0 可派（live）、2 錯誤、3 未到齊或未交接、5 �
 ## 4. 批次身分與週五兩批（只交資料定義，派稿語義由整合端決定）
 
 - `batch_key` = SHA-256（`{"episode", "brief_sha256", "inputs": 依路徑排序的 [path, bytes, sha256]}` 的 canonical JSON）。只跟 brief 內容有關；同一份 brief，每次檢查都是同一個 `batch_key`。A 不記錄派過沒有，也不加派稿鎖。
-- feed 的 ledger key：週三 `<date>-wed`；週五 `<date>-fri-1`（15:35）、`<date>-fri-2`（18:40）。15:35 沒交出第 1 批時，18:40 會晚交第 1 批（ledger 記 `feed_number: 1`、`fallback_first: true`）。
-- 週五第 2 批只帶新檔和改過的檔，`session-packet.json` 原地改寫（綁 `previous_feed_packet_sha256`）。A 的 `handoff.latest` 是當天最新一輪的 key；brief 可以由第 1 批證明（`brief_delivered_by`）。
+- feed 的 ledger key：週三 `['{date}-wed-supplement', '{date}-wed']`（15:35 首批，若首批缺研究重點且同程序補送，補送最晚至 17:10）；週五 `['{date}-fri-2', '{date}-fri-supplement', '{date}-fri-1', '{date}-fri']`（15:35 首批，補送最晚至 16:30，18:40 第 2 批）。15:35 沒交出第 1 批時，18:40 會晚交第 1 批（ledger 記 `feed_number: 1`、`fallback_first: true`）。
+- 一次執行只跑一次到件回執（`after_feed`），放在補送有結果之後；只要首批是 `DONE`／`ALREADY_DONE`，即使補送 `NO_NEW_FILES`、`STOPPED` 或中途丟例外仍會執行。補送 `DONE` 時，`handoff.latest` 為 `<date>-<slot>-supplement`，brief 可由補送證明；補送 `STOPPED` 或 `UPLOAD_INTENT_UNKNOWN` 時，因最新一筆未完成，`handoff.status` 回 `FEED_NOT_DONE`。
+- 週五第 2 批只帶新檔和改過的檔，`session-packet.json` 原地改寫（綁 `previous_feed_packet_sha256`）。A 的 `handoff.latest` 是當天最新一輪的 key；brief 可以由第 1 批或補送證明（`brief_delivered_by`）。
 - 第 2 批若沒有換 brief，兩次回執的 `batch_key` 相同、`handoff.latest`／`feed_number` 不同；換了 brief 才會變成新的 `batch_key`。要不要派兩次，由整合端決定。
 
 ## 5. 現行 feed ledger（JP-23）

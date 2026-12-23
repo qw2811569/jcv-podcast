@@ -80,7 +80,12 @@ def collector_error(snapshot, wrapper_output):
         return text + '\nCOLLECTOR_ORIGINAL_ERROR_UNAVAILABLE: ' + feed_status.redact(str(error))
 
 
-def slot_window(air_date, slot, feed_number=1):
+def slot_window(air_date, slot, feed_number=1, *, supplement=False):
+    if supplement:
+        if slot not in ('wed', 'fri') or feed_number != 1:
+            raise ValueError('INVALID_FEED_SLOT')
+        start, cutoff = ('15:35:00', '17:10:00') if slot == 'wed' else ('15:35:00', '16:30:00')
+        return tuple(datetime.datetime.fromisoformat(air_date + 'T' + value).replace(tzinfo=TAIPEI) for value in (start, cutoff))
     if slot not in ('wed', 'fri') or feed_number not in (1, 2) or (slot == 'wed' and feed_number != 1):
         raise ValueError('INVALID_FEED_SLOT')
     start, cutoff = ('18:40:00', '19:35:00') if feed_number == 2 else (('15:35:00', '16:30:00') if slot == 'wed' else ('15:35:00', '16:00:00'))
@@ -119,19 +124,24 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     parser.add_argument('--previous-manifest', type=Path)
     parser.add_argument('--feed-status-root', type=Path)
     parser.add_argument('--late-first', action='store_true', help='18:40 recovery before any first upload intent')
+    parser.add_argument('--supplement', action='store_true', help='same-process research supplement after pack 1')
     args = parser.parse_args(argv)
-    if (args.feed_number == 2) != bool(args.previous_manifest) or (args.slot == 'wed' and args.feed_number != 1):
+    if args.supplement:
+        if not args.previous_manifest or args.late_first or args.feed_number != 1:
+            parser.error('supplement requires --previous-manifest and feed_number=1 without --late-first')
+    elif (args.feed_number == 2) != bool(args.previous_manifest) or (args.slot == 'wed' and args.feed_number != 1):
         parser.error('second Friday feed requires first manifest; Wednesday has one feed')
     current = wall_now or datetime.datetime.now(TAIPEI)
     if current.astimezone(TAIPEI).date().isoformat() != args.air_date:
         raise SystemExit('NOT_TARGET_TAIPEI_DAY')
     if args.late_first and (args.slot != 'fri' or args.feed_number != 1):
         parser.error('late first is Friday feed 1 only')
-    start_at, cutoff = slot_window(args.air_date, args.slot, 2 if args.late_first else args.feed_number)
+    start_at, cutoff = slot_window(args.air_date, args.slot, 2 if args.late_first else args.feed_number, supplement=args.supplement)
     cutoff_time = cutoff.strftime('%H:%M:%S')
     clock = now()
     start = clock + (start_at - current).total_seconds()
     deadline = clock + (cutoff - current).total_seconds()
+    started_after_deadline = clock >= deadline
     tools = Path(__file__).resolve().parent
     if args.mac_local:
         # Run roots, snapshots and packets are isolated before the first mkdir.
@@ -144,7 +154,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             raise SystemExit(str(error)) from None
     root = args.root.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    stop_marker = root / (f'{args.air_date}-{args.slot}' + (f'-{args.feed_number}' if args.slot == 'fri' else '') + '.STOPPED.json')
+    stop_suffix = '-supplement' if args.supplement else (f'-{args.feed_number}' if args.slot == 'fri' else '')
+    stop_marker = root / f'{args.air_date}-{args.slot}{stop_suffix}.STOPPED.json'
     if stop_marker.exists() or stop_marker.is_symlink():
         raise SystemExit('READINESS_SLOT_ALREADY_STOPPED: ' + str(stop_marker))
     run = args.root.resolve() / datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
@@ -158,7 +169,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
 
     def save_stop(stopped):
         stopped.update(air_date=args.air_date, slot=args.slot,
-                       date_label=start_at.strftime('%Y-%m-%d(%a)'), feed_number=args.feed_number,
+                       date_label=start_at.strftime('%Y-%m-%d(%a)'),
+                       feed_number='supplement' if args.supplement else args.feed_number,
                        episode=pinned_episode, models=0, external_mutations=0)
         raw = (json.dumps(stopped, indent=2) + '\n').encode()
         (run / 'stopped.json').write_bytes(raw)
@@ -189,6 +201,10 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         ]
         if args.mac_local:
             commands[1].append('--mac-local')
+        if args.supplement:
+            commands[1].append('--supplement')
+        if args.late_first:
+            commands[1].append('--late-first')
         if args.previous_manifest:
             commands[1] += ['--previous-manifest', str(args.previous_manifest.resolve())]
         for index, command in enumerate(commands):
@@ -301,8 +317,10 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         if (value.get('episode') != pinned_episode or value.get('dryrun') or not value.get('ready')
                 or value.get('status') not in {'READY', 'READY_PARTIAL'}):
             raise SystemExit('MANIFEST_NOT_CURRENT_READY')
-        pointer = {'status': value['status'], 'episode': pinned_episode, 'feed_number': args.feed_number, 'manifest': str(manifest),
-                   'core_ready': value['core_ready'], 'gaps': value['gaps'], 'core_gaps': value['core_gaps'],
+        pointer = {'status': value['status'], 'episode': pinned_episode,
+                   'feed_number': 'supplement' if args.supplement else args.feed_number, 'manifest': str(manifest),
+                   'core_ready': value['core_ready'], 'numbers_ready': value.get('numbers_ready'), 'send_reason': value.get('send_reason'),
+                   'gaps': value['gaps'], 'core_gaps': value['core_gaps'],
                    'captured_at':current['at_utc'],'formal_snapshot':str(snapshot),'formal_snapshot_sha256':hashlib.sha256(snapshot.read_bytes()).hexdigest(),
                    'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
         temporary=run/'.ready.json.tmp'
@@ -323,6 +341,14 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         print(json.dumps(stopped), flush=True)
         raise
     if result is None:
+        if args.supplement and (last.get('status') == 'NO_NEW_FILES' or (started_after_deadline and local_reason is None)):
+            outcome = {'status': 'NO_NEW_FILES', 'episode': pinned_episode or (None if args.episode == 'auto' else args.episode),
+                       'feed_number': 'supplement',
+                       'reason': 'SUPPLEMENT_WINDOW_CLOSED' if started_after_deadline else 'NO_NEW_FILES',
+                       'run': str(run), 'models': 0, 'external_mutations': 0}
+            (run / 'no_new_files.json').write_text(json.dumps(outcome, indent=2) + '\n')
+            print(json.dumps(outcome), flush=True)
+            return 0
         stopped = {**last, 'status': 'STOPPED', 'reason': cutoff_time[:5] + ' Taipei cutoff; no research originals', 'run': str(run)}
         if args.mac_local:
             reason = local_reason or ('SOURCE_ORIGINALS_MISSING_AT_CUTOFF' if last_snapshot else 'SOURCE_WINDOW_MISSED')

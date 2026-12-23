@@ -70,7 +70,10 @@ PLAN = Path(__file__).with_name('drive-batch-plan.mjs')
 OWN_PODCAST_ROOT = Path(__file__).resolve().parent.parent
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 # drive-cycle state keys for one air date, newest feed first (execute_slot; legacy Friday last).
-FEED_KEYS = {'wed': ['{date}-wed'], 'fri': ['{date}-fri-2', '{date}-fri-1', '{date}-fri']}
+FEED_KEYS = {
+    'wed': ['{date}-wed-supplement', '{date}-wed'],
+    'fri': ['{date}-fri-2', '{date}-fri-supplement', '{date}-fri-1', '{date}-fri'],
+}
 SHA256 = re.compile(r'[0-9a-f]{64}')
 EPISODE = re.compile(r'ep[1-9][0-9]*')
 DATE = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}')
