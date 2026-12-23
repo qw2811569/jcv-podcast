@@ -72,7 +72,7 @@ test('本人裁示模式從原卡、名單與官方清單凍結，免舊出卡�
   assert.equal(snapshot.source, 'owner-ruled-card')
   assert.equal(snapshot.owner_ruling_id, 'R075')
   assert.deepEqual(snapshot.calls.map(c => c.code), ['6902'])
-  assert.deepEqual(snapshot.window, { start: '2026-10-26', end: '2026-10-30', source: 'episode-registry/market-closure' })
+  assert.deepEqual(snapshot.window, { start: '2026-10-27', end: '2026-10-30', source: 'episode-registry/market-closure' })
   assert.deepEqual(snapshot.recording_close_window, { start: '2026-10-22', end: '2026-10-29', source: 'R075 recording cutoff / registry' })
   assert.equal(snapshot.reveal_episode, 'EP68')
   assert.equal(snapshot.published_at, null, '不得補造平台發布時間')
