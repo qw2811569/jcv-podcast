@@ -293,7 +293,7 @@ def run_episode(root, settings, drive, episode, source, fd, *, transcribe=None,
                 'audio_bytes': audio_identity['bytes'], 'audio_sha256': audio_identity['sha256'],
                 'audio_duration_seconds': duration, 'last_cue_end_seconds': cues[-1]['end'], 'tail_gap_seconds': gap,
                 'model': settings['model'], 'model_files': settings.get('model_files', {}),
-                'opencc': 's2twp', 'execution_host': socket.gethostname(), 'production_independent': False})
+                'opencc': 's2tw', 'execution_host': socket.gethostname(), 'production_independent': False})
         verify_bundle(episode, bundle)
         for name, content in bundle.items():
             (work / name).write_bytes(content)

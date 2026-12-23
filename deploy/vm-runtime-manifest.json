@@ -251,7 +251,7 @@
     },
     {
       "path": "podcast/tools/asr-fixes.json",
-      "sha256": "05d796c40b804691f030db2bb5655f78bbd651eeedb3699a412e1b7b08b1b874"
+      "sha256": "8ff60c79453cb909512911dbda89d4c442621ded4d695bfddc68c132542ee572"
     },
     {
       "path": "podcast/tools/audience-brief.template.json",
@@ -1719,7 +1719,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-drive.py",
-      "sha256": "6e06fd99284f1b62edafaa6ce572120373553edf82ef6be283d4a8760402737d"
+      "sha256": "5f48ff7afc82721161ed8f0efc0ad9911fa2a0c989d016467f5424f411335972"
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
@@ -1851,7 +1851,7 @@
     },
     {
       "path": "podcast/tools/transcribe-mlx.py",
-      "sha256": "15cfa9b80f2450610db2e3bd64d826fbb3b1e6059899dcecf33d2ac16c0c7737"
+      "sha256": "9a7be2b5cb227c60342a0430852f4aef76ca320a99ce62121b1003d3d837ba57"
     },
     {
       "path": "podcast/tools/transcribe-words-parallel.py",
@@ -1959,11 +1959,11 @@
     },
     {
       "path": "podcast/vendor/transcription/SOURCE.json",
-      "sha256": "17150c3952ae0c3176b08f7c9a2eff540e3113c93f2f16ba2db526107b86c07c"
+      "sha256": "7b4edf7b7c272db87ed15803c610750efc99fce3cfd26b73c17e9b91985fe5c0"
     },
     {
       "path": "podcast/vendor/transcription/transcribe.py",
-      "sha256": "b1b2e83ebb5ff90fb48201922b8587a9a68560671cf30d5efa94bf448d4244c8"
+      "sha256": "b519f5cca3dab77a15524b5a1206e3d11dc76648539da0b24c49ba93a73e7458"
     },
     {
       "path": "podcast/voice-lexicon-奎叔.md",

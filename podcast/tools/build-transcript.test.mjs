@@ -481,3 +481,294 @@ test('N6：--audio 不能繞過上架音檔的 SHA 檢查；指向不同音檔�
     })
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
+
+const ORIGINAL_GLOBAL_FIXES = [
+  ['眾賽斯社會', '韭菜之聲'],
+  ['酒菜之聲', '韭菜之聲'],
+  ['九菜之聲', '韭菜之聲'],
+  ['韓國菜之聲,我是虧書', '韭菜之聲,我是奎叔'],
+  ['韭菜之聲我是葵叔', '韭菜之聲我是奎叔'],
+  ['揮打的股價', '輝達的股價'],
+  ['放空那個揮打', '放空那個輝達'],
+  ['揮打供應店', '輝達供應鏈'],
+  ['揮打佔他營收', '輝達佔他營收'],
+  ['輝打跌', '輝達跌'],
+  ['散戶、受險、關股', '散戶、壽險、官股'],
+  ['八大關股', '八大官股'],
+  ['關股行庫', '官股行庫'],
+  ['關股金控', '官股金控'],
+  ['都是關股在接', '都是官股在接'],
+  ['輝達的棋犬', '輝達的期權'],
+  ['我的棋犬', '我的期權'],
+  ['流出要幣', '流出要避'],
+  ['看起別當佈局', '看戲別當佈局'],
+  ['看起別張佈局', '看戲別當佈局'],
+  ['看計別當佈局', '看戲別當佈局'],
+  ['看戲別章佈局', '看戲別當佈局'],
+  ['磁帳根本', '持倉看板'],
+  ['子彈幹板', '持倉看板'],
+  ['微影', '緯穎'],
+  ['偽創', '緯創'],
+  ['中美金', '中美晶'],
+  ['環球金', '環球晶'],
+  ['矽晶園', '矽晶圓'],
+  ['里程', '力成'],
+  ['新興', '欣興'],
+  ['華邦金人', '富邦金'],
+  ['遠東瀛', '遠東銀'],
+  ['音樂達', '英業達'],
+  ['連總會', '聯準會'],
+  ['迴圈融資', '循環融資'],
+  ['出全息', '除權息'],
+  ['貴買', '櫃買'],
+  ['加選', '加權'],
+  ['簡達', '簡大'],
+  ['創新版', '創新板'],
+  ['油漆燃氣', '油電燃氣'],
+  ['漲跌加速', '漲跌家數'],
+  ['洗得上溫暖', '洗三溫暖'],
+  ['幾漲幾跌', '急漲急跌'],
+  ['算總漲', '算總帳'],
+  ['互相對坐', '互相對做'],
+  ['子彈幹嘛', '持倉看板'],
+  ['日月光跟星星', '日月光跟欣興'],
+  ['租群表態', '族群表態'],
+  ['量金金', '矽晶圓'],
+  ['雙脈破月線', '雙賣破月線'],
+  ['唯創', '緯創'],
+  ['摘盤', '載板'],
+  ['農資結構', '融資結構'],
+  ['外接來講', '外資來講'],
+  ['買涮涮的錢', '買算力的錢'],
+  ['我是魁叔', '我是奎叔'],
+  ['掉軌', '弔詭'],
+  ['美國公在那邊', '美國公司那邊'],
+]
+
+const JP85_NEW_RULES = [
+  ['我是葵叔', '我是奎叔'],
+  ['我是龜叔', '我是奎叔'],
+  ['我是虧書', '我是奎叔'],
+  ['揮打', '輝達'],
+  ['灰打', '輝達'],
+  ['黃任勳', '黃仁勳'],
+  ['黃文勳', '黃仁勳'],
+  ['黃連鈞', '黃仁勳'],
+  ['黃陽新', '黃仁勳'],
+  ['黃陽俊', '黃仁勳'],
+  ['臺光店', '臺光電'],
+  ['臺廣電', '臺光電'],
+  ['臺大店', '台達電'],
+  ['金像店', '金像電'],
+  ['藍電', '南電'],
+  ['藍店', '南電'],
+  ['錦碩', '景碩'],
+  ['錦縮', '景碩'],
+  ['趙鳳金', '兆豐金'],
+  ['臺子期', '臺指期'],
+  ['臺子級', '臺指期'],
+  ['進空單', '淨空單'],
+  ['其實關股', '其實官股'],
+  ['覺得關股', '覺得官股'],
+  ['所以關股', '所以官股'],
+  ['我們的關股', '我們的官股'],
+  ['就是關股', '就是官股'],
+  ['投信跟關股', '投信跟官股'],
+  ['大戶跟關股', '大戶跟官股'],
+  ['那關股', '那官股'],
+  ['土羊對座', '土洋對作'],
+  ['同伯基板', '銅箔基板'],
+  ['最高別上', '追高別上'],
+  ['放在流出要比', '放在流出要避'],
+  ['下離拜', '下禮拜'],
+  ['法稅會', '法說會'],
+  ['疊了', '跌了'],
+  ['疊的', '跌的'],
+  ['疊最', '跌最'],
+  ['疊到', '跌到'],
+  ['疊得', '跌得'],
+  ['抗疊', '抗跌'],
+  ['賬', '帳'],
+  ['1x', '1成'],
+  ['2x', '2成'],
+  ['3x', '3成'],
+  ['4x', '4成'],
+  ['5x', '5成'],
+  ['6x', '6成'],
+  ['7x', '7成'],
+  ['8x', '8成'],
+  ['9x', '9成'],
+  ['這一半', '這一拜'],
+  ['零元件', '零組件'],
+  ['志邦', '智邦'],
+  ['波線部', '玻纖布'],
+  ['世新', '世芯'],
+  ['星星', '欣興'],
+  ['群聯貿聯', '群聯、貿聯'],
+  ['聯貿', '聯茂'],
+  ['黃連勳', '黃仁勳'],
+  ['黃遠勳', '黃仁勳'],
+  ['黃瑞勳', '黃仁勳'],
+  ['真鼎', '臻鼎'],
+  ['紅結科', '宏捷科'],
+  ['對坐', '對作'],
+  ['文貌', '穩懋'],
+  ['大力光', '大立光'],
+  ['漢祥', '漢翔'],
+  ['萬論', '萬潤'],
+  ['之拓紅宇', '資拓宏宇'],
+  ['回答晶片', '輝達晶片'],
+  ['擴敞', '擴廠'],
+  ['富橋', '富喬'],
+  ['聯發哥', '聯發科'],
+  ['光頭控', '光投控'],
+  ['新產人', '新產能'],
+  ['金元電', '京元電'],
+]
+
+const JP85_MUST_NOT_CHANGE = [
+  '連續跌停加速了融資斷頭',
+  '外資流出要逼近百億元',
+  '相關股票都漲',
+  '有關股市的消息',
+  '跟它相關股價',
+  '2005年那一次',
+  '臺大電機系畢業',
+  '全臺藥局',
+  '這一臺波音飛機',
+  '用自主技術做的',
+  '主機處理器',
+  '均線動能轉強',
+  '算出估值',
+  '眉頭緊鎖',
+  '兩個數字疊加在一起',
+  '晶片堆疊十二層',
+  '兩張圖重疊',
+  '流出要比上週多',
+  '關股東會什麼事',
+  '他回答的問題很好',
+  '記者問他他回答現在還不確定',
+  '1塊7毛5乘以4',
+  '高利率環境',
+  '紅海航線繞道',
+  '大排長龍',
+  '理財策略',
+  '開發財車送貨',
+  '收回土地',
+  '發揮達到極致',
+  '這種思維影響很大',
+  '電臺播出',
+  '兩層板跟八層板',
+  '分三層來看',
+  '那隻股票',
+  '支援新的晶片',
+  '穿戴裝置',
+  '申報檔案',
+  '外資到貨時間',
+  '今年收回本金',
+  '這一拜大家都很忙',
+  'ESIC 這個字照原樣',
+]
+
+function formatSrtTime(sec) {
+  const h = String(Math.floor(sec / 3600)).padStart(2, '0')
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0')
+  const s = String(sec % 60).padStart(2, '0')
+  return `${h}:${m}:${s},000`
+}
+
+test('真實 asr-fixes.json：78 條新規則命中正確、41 句保護例句不變、群聯貿聯不被吃字', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'build-transcript-real-fixes-'))
+  try {
+    const ep = path.join(root, 'ep99')
+    mkdirSync(ep, { recursive: true })
+    const cueTexts = [
+      ...JP85_NEW_RULES.map(([from], i) => `(${i + 1}) ${from}`),
+      ...JP85_MUST_NOT_CHANGE,
+      '群聯貿聯都漲',
+    ]
+    const srt = cueTexts.map((text, i) => (
+      `${i + 1}\n${formatSrtTime(i * 2)} --> ${formatSrtTime(i * 2 + 2)}\n${text}\n`
+    )).join('\n')
+    writeFileSync(path.join(ep, 'fixture.srt'), srt)
+
+    const result = runBuild(toolsDir, ['--root', root, '--srt', 'ep99/fixture.srt'])
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
+
+    const timing = JSON.parse(readFileSync(path.join(ep, 'transcript-timing.json'), 'utf8'))
+    assert.equal(timing.collapsed_duplicate_cues, 0)
+    assert.equal(timing.cues.length, 120)
+
+    JP85_NEW_RULES.forEach(([from, to], i) => {
+      const actual = timing.cues[i].text
+      assert.equal(actual, `(${i + 1}) ${to}`, `規則 ${i + 1} (${from} -> ${to}) 輸出不符`)
+      assert.equal(actual.includes(from), false, `規則 ${i + 1} 殘留原錯字 ${from}`)
+    })
+
+    const keepStart = JP85_NEW_RULES.length
+    JP85_MUST_NOT_CHANGE.forEach((sentence, i) => {
+      assert.equal(timing.cues[keepStart + i].text, sentence, `保護例句 ${i + 1} 被誤改`)
+    })
+
+    const pairText = timing.cues[keepStart + JP85_MUST_NOT_CHANGE.length].text
+    assert.equal(pairText, '群聯、貿聯都漲')
+    assert.equal(pairText.includes('群聯茂聯'), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('真實 asr-fixes.json：保留原 60 條、無重複來源字、全部集別零連鎖撞車、_s2twp_only 對齊 global', () => {
+  const fixTable = JSON.parse(readFileSync(path.join(toolsDir, 'asr-fixes.json'), 'utf8'))
+  assert.deepEqual(fixTable.global.slice(0, 60), ORIGINAL_GLOBAL_FIXES)
+  assert.deepEqual(fixTable.global.slice(60, 138), JP85_NEW_RULES)
+  assert.equal(fixTable.global.length, 138)
+
+  const globalFroms = fixTable.global.map(([from]) => from)
+  assert.equal(new Set(globalFroms).size, globalFroms.length, 'global 不可有重複來源字')
+
+  const globalFromSet = new Set(globalFroms)
+  assert.ok(Array.isArray(fixTable._s2twp_only?.from))
+  assert.ok(fixTable._s2twp_only.from.length >= 2)
+  for (const from of fixTable._s2twp_only.from) {
+    assert.ok(globalFromSet.has(from), `_s2twp_only.from 缺少對應 global 規則：${from}`)
+  }
+
+  const stage = (key) => (fixTable[key] || [])
+    .filter(([from, to]) => from !== to)
+    .sort((a, b) => b[0].length - a[0].length)
+
+  const epKeys = Object.keys(fixTable).filter((k) => /^ep[1-9]\d*$/.test(k))
+  assert.ok(epKeys.length >= 20, `預期至少 20 個集別，實際 ${epKeys.length}`)
+  assert.ok(epKeys.includes('ep42'))
+  assert.ok(epKeys.includes('ep65'))
+
+  for (const ep of epKeys) {
+    const stages = [['global', stage('global')], [ep, stage(ep)]]
+    const fixes = stages.flatMap(([, list]) => list)
+    const collisions = []
+    for (const [, list] of stages) {
+      for (const [fromA, toA] of list) {
+        for (const [fromB, toB] of fixes) {
+          if (fromA === fromB) continue
+          if (toA.includes(fromB)) collisions.push(`${ep}: ${fromA}->${toA} 會再被 ${fromB}->${toB} 吃到`)
+        }
+      }
+    }
+    assert.deepEqual(collisions, [], `${ep} 發生連鎖撞車`)
+  }
+})
+
+test('OpenCC 轉換設定：三支備用轉錄工具皆已移除 s2twp 並改用 s2tw', () => {
+  const repoRoot = path.resolve(toolsDir, '../..')
+  const targets = [
+    'podcast/tools/transcribe-mlx.py',
+    'podcast/vendor/transcription/transcribe.py',
+    'podcast/tools/run-postrecord-drive.py',
+  ]
+  for (const rel of targets) {
+    const content = readFileSync(path.join(repoRoot, rel), 'utf8')
+    assert.equal(content.includes('s2twp'), false, `${rel} 不得殘留 s2twp`)
+    assert.equal(content.includes('s2tw'), true, `${rel} 必須使用 s2tw`)
+  }
+})
