@@ -453,10 +453,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     }
   }
   // 週三 17:10 停止等待，加上傳時間約 17:30；週五補送估計會超過 17:08 就改到 18:40。
+  const briefInPack = files.has(`${episode}/cowork/brief.research.json`) && boundCount > 0
   const supplementPromise = (feedNumber === 1 && !supplement && !lateFirst && !dryrun && !researchReadyCore)
-    ? (packet.slot === 'wed'
-      ? `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。`
-      : `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:10 還沒有，就改看 18:40 的 START-HERE-${episode.toUpperCase()}-feed-2.md。已經錄完就不改稿，也不換 Notion 頁。`)
+    ? (briefInPack
+      ? `\n研究重點已經在這一包，照它寫。還缺的原件列在上面「本次缺件」。交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就一起讀，兩份說法不同時以那一份為準。已經錄完就不改稿，也不換 Notion 頁。`
+      : packet.slot === 'wed'
+        ? `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。`
+        : `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:10 還沒有，就改看 18:40 的 START-HERE-${episode.toUpperCase()}-feed-2.md。已經錄完就不改稿，也不換 Notion 頁。`)
     : ''
   const numbersMissingNote = (!dryrun && !numbersReady)
     ? (supplement
