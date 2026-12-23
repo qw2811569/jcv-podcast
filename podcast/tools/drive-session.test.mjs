@@ -1520,3 +1520,74 @@ test('JP-82 fix-6: supplement hides delivered card-materials gaps and renewal hi
     } })
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
+
+test('JP-82 fix-7: real card-materials snapshot gaps, non-missing reasons preserved, and pack-1 coreReady numbersMissingNote', () => {
+  const firstScreenOf = manifest => {
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    return note.split('## 本集固定單元')[0]
+  }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix7-'))
+  try {
+    // 1) Real auto-generated card-materials snapshot gap (no hand-editing m1.card_materials_gaps).
+    const w1Snap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    w1Snap.gaps = ['ep69/cowork/brief.research.json:missing']
+    const w1 = buildSession({ snapshot: w1Snap, out: path.join(root, 'w1'), dataAsOf: '2026-11-04' })
+    const wm1 = JSON.parse(fs.readFileSync(w1.manifest))
+    assert.ok(wm1.card_materials_gaps.includes('snapshot: ep69/cowork/brief.research.json:missing'), JSON.stringify(wm1.card_materials_gaps))
+    const w2Snap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+    const wSuppOut = path.join(root, 'w-supp')
+    buildSession({ snapshot: w2Snap, out: wSuppOut, dataAsOf: '2026-11-04', supplement: true, previousManifest: wm1 })
+    const wsm = JSON.parse(fs.readFileSync(path.join(wSuppOut, 'upload-manifest.json')))
+    const wsr = JSON.parse(fs.readFileSync(path.join(wSuppOut, 'readiness.json')))
+    const wFirst = firstScreenOf(wsm)
+    assert.ok(!wFirst.includes('ep69/cowork/brief.research.json:missing'), wFirst)
+    assert.ok(wsr.card_materials_gaps.includes('snapshot: ep69/cowork/brief.research.json:missing'))
+    assert.ok(wsm.card_materials_gaps.includes('snapshot: ep69/cowork/brief.research.json:missing'))
+    assert.ok(wsr.gaps.includes('card-materials: snapshot: ep69/cowork/brief.research.json:missing'))
+    assert.ok(wsm.gaps.includes('card-materials: snapshot: ep69/cowork/brief.research.json:missing'))
+
+    // 2) Only missing / missing/empty original may be filtered; other reasons must stay visible.
+    const wmCopy = structuredClone(wm1)
+    wmCopy.card_materials_gaps = [
+      'snapshot: ep69/cowork/brief.research.json:sha_mismatch',
+      'ep69/cowork/brief.research.json: unresolved artifact placeholder',
+      'ep69/sector-board.json: missing/empty original',
+    ]
+    const wReasonOut = path.join(root, 'w-reason')
+    buildSession({ snapshot: w2Snap, out: wReasonOut, dataAsOf: '2026-11-04', supplement: true, previousManifest: wmCopy })
+    const wrm = JSON.parse(fs.readFileSync(path.join(wReasonOut, 'upload-manifest.json')))
+    const wrFirst = firstScreenOf(wrm)
+    assert.ok(wrFirst.includes('- 未讀到：card-materials: snapshot: ep69/cowork/brief.research.json:sha_mismatch'), wrFirst)
+    assert.ok(wrFirst.includes('- 未讀到：card-materials: ep69/cowork/brief.research.json: unresolved artifact placeholder'), wrFirst)
+    assert.ok(!wrFirst.includes('ep69/sector-board.json: missing/empty original'), wrFirst)
+
+    // Renewal Wednesday still prints non-missing industry-map-packet.json reasons.
+    const s2027Err = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
+    const b87Row = s2027Err.files.find(r => r.path === 'ep87/cowork/brief.research.json')
+    const b87 = JSON.parse(Buffer.from(b87Row.base64, 'base64'))
+    b87.industry_map = { state: 'deferred' }
+    replaceFile(s2027Err, b87Row.path, b87)
+    s2027Err.gaps = ['ep87/cowork/industry-map-packet.json:read_error']
+    run(s2027Err, { dataAsOf: '2027-01-06', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      assert.ok(firstScreenOf(m).includes('- 未讀到：ep87/cowork/industry-map-packet.json:read_error'))
+    } })
+
+    // 3) Pack 1 missing numbers with coreReady === false prints supplement line (matches first_pack_needs_supplement).
+    const sFri = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    const b = readBrief(sFri)
+    b.required_inputs.push({ role: 'mainline', path: 'ep68/research-mainline-shadow-issuance.json', bytes: 100, sha256: 'c'.repeat(64) })
+    setBrief(sFri, b)
+    sFri.files = sFri.files.filter(f => f.path !== 'ep68/editorial-intake.postclose-delta.json')
+    run(sFri, { dataAsOf: '2026-10-30', inspect(res) {
+      assert.equal(res.numbers_ready, false)
+      assert.equal(res.core_ready, false)
+      assert.equal(res.send_reason, 'research')
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes('2026-10-30(Fri) 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；到了會跟補送一起來。'), note)
+      assert.ok(!note.includes('18:40 那批再看一次'), note)
+      assert.ok(!note.includes('研究重點還沒到。先用這一包寫'), note)
+    } })
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})

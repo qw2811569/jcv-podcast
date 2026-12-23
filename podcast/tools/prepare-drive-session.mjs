@@ -46,17 +46,20 @@ export function safeRelative(relative) {
   if (typeof relative !== 'string' || relative.includes('\\') || path.posix.isAbsolute(relative) || relative.split('/').some(x => !x || x === '.' || x === '..')) throw Error('UNSAFE_SOURCE_PATH')
   return relative
 }
+const FILTERABLE_MISSING_REASONS = new Set(['missing', 'missing/empty original'])
+
 function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressedIndustryMapPath }) {
   return [...new Set(allGaps)].filter(gap => {
     const isCardGap = gap.startsWith('card-materials: ')
-    const body = isCardGap ? gap.slice('card-materials: '.length) : gap
-    if (suppressedIndustryMapPath && (body === suppressedIndustryMapPath || body.startsWith(`${suppressedIndustryMapPath}:`))) {
-      return false
-    }
-    if (supplement && isCardGap && deliveredPaths) {
-      const colon = body.indexOf(':')
-      if (colon > 0 && deliveredPaths.has(body.slice(0, colon))) return false
-    }
+    let body = isCardGap ? gap.slice('card-materials: '.length) : gap
+    if (isCardGap && body.startsWith('snapshot: ')) body = body.slice('snapshot: '.length)
+    const colon = body.indexOf(':')
+    if (colon <= 0) return true
+    const gapPath = body.slice(0, colon)
+    const reason = body.slice(colon + 1).trim()
+    if (!FILTERABLE_MISSING_REASONS.has(reason)) return true
+    if (suppressedIndustryMapPath && gapPath === suppressedIndustryMapPath) return false
+    if (supplement && isCardGap && deliveredPaths?.has(gapPath)) return false
     return true
   })
 }
@@ -461,7 +464,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
         ? `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還是沒到齊，18:40 那批再看一次。`
         : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還是沒到齊，今天放料不會再補。`)
       : (feedNumber === 1 && !lateFirst)
-        ? (researchReadyCore
+        ? (coreReady
           ? (packet.slot === 'fri'
             ? `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；18:40 那批再看一次。`
             : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；今天放料不會再補。`)
