@@ -1131,5 +1131,107 @@ if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(res.status)) process.exitC
             stopped = json.loads((root / 'supp-none/2026-11-04-wed-supplement.STOPPED.json').read_text())
             self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', stopped['failure_reason'])
 
+    def test_jp82_fix5_without_brief_missing_brief_codes_retry_and_stop_at_cutoff(self):
+        cases = [
+            ('ep69', '2026-11-04', 'wed', 'mac', 'WITHOUT_BRIEF_REQUIRES_PRESENT_BRIEF'),
+            ('ep70', '2026-11-06', 'fri', 'mac', 'SOURCE_SKIPPED_BRIEF_MISSING: ep70/cowork/brief.research.json'),
+            ('ep69', '2026-11-04', 'wed', 'bridge', 'WITHOUT_BRIEF_REQUIRES_PRESENT_BRIEF'),
+            ('ep70', '2026-11-06', 'fri', 'bridge', 'SOURCE_SKIPPED_BRIEF_MISSING: ep70/cowork/brief.research.json'),
+        ]
+        def write_error(out, *, route, reason, episode, date, slot):
+            diag = out.with_name(out.stem + '-batch-1.json')
+            trans = out.with_name(out.stem + '-batch-1-transport.json')
+            if route == 'mac':
+                receipt = {'source_route': 'mac-local/v1', 'closedObserved': True, 'exitCode': 1,
+                           'models': 0, 'external_mutations': 0}
+                diag.write_text(json.dumps({'reason': reason, 'episode': episode}))
+                trans.write_text(json.dumps(receipt))
+                out.with_name(out.stem + '-error.json').write_text(json.dumps({
+                    **receipt, 'stage': 'batch-1', 'reason': reason, 'episode': episode,
+                    'air_date': date, 'slot': slot, 'temporary': False, 'brief_present': True,
+                    'isolated_output': str(diag), 'isolated_transport': str(trans),
+                }))
+            else:
+                diag.write_text('Traceback (most recent call last):\nValueError: ' + reason + '\n')
+                trans.write_text(json.dumps({'closedObserved': True, 'exitCode': 1}))
+                out.with_name(out.stem + '-error.json').write_text(json.dumps({
+                    'stage': 'batch-1', 'closedObserved': True, 'exitCode': 1,
+                    'reason': reason, 'brief_present': True,
+                    'isolated_output': str(diag), 'isolated_transport': str(trans),
+                }))
+        for episode, date, slot, route, vanished_code in cases:
+            with self.subTest(slot=slot, route=route, code=vanished_code, mode='recover'), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); formal = root / 'formal'; methods = self._make_methods(root)
+                self._write_formal_tree(formal, episode=episode, date=date, slot=slot, pin_mode='mismatch')
+                clock = [0]; nb_calls = [0]
+                def runner(cmd, **kw):
+                    if cmd[1].endswith('read-drive-formal-inputs.mjs') and '--without-brief' in cmd:
+                        nb_calls[0] += 1
+                        if nb_calls[0] == 1:
+                            write_error(Path(cmd[cmd.index('--out') + 1]), route=route, reason=vanished_code,
+                                        episode=episode, date=date, slot=slot)
+                            return subprocess.CompletedProcess(cmd, 1, b'', b'FORMAL_READER_FAILED')
+                    elif cmd[1].endswith('read-drive-formal-inputs.mjs') and route == 'bridge':
+                        write_error(Path(cmd[cmd.index('--out') + 1]), route=route,
+                                    reason=f'SOURCE_REFERENCE_BINDING_MISMATCH: {episode}/r.json',
+                                    episode=episode, date=date, slot=slot)
+                        return subprocess.CompletedProcess(cmd, 1, b'', b'FORMAL_READER_FAILED')
+                    if route == 'bridge' and cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                        extra_fri = None
+                        if slot == 'fri':
+                            mp_raw = json.dumps({'episode': int(episode[2:]), 'as_of': date}).encode()
+                            sb_raw = json.dumps({'episode': int(episode[2:]), 'window': {'as_of': date}}).encode()
+                            extra_fri = {
+                                f'{episode}/market-pack.json': mp_raw,
+                                f'{episode}/editorial-intake-sources/sector-board.json': sb_raw,
+                                f'{episode}/editorial-intake.postclose-delta.json': {
+                                    'episode': episode, 'phase': 'postclose_delta',
+                                    'market_delta': {'after_as_of': date + 'T13:30:00+08:00'},
+                                    'current_source_receipts': [
+                                        {'id': 'current_market_pack', 'path': f'{episode}/market-pack.json', 'sha256': hashlib.sha256(mp_raw).hexdigest()},
+                                        {'id': 'current_sector_board', 'path': f'{episode}/editorial-intake-sources/sector-board.json', 'sha256': hashlib.sha256(sb_raw).hexdigest()},
+                                    ],
+                                },
+                            }
+                        snap = self._snapshot(date=date, slot=slot, episode=episode, numbers=True, research=False, extra=extra_fri)
+                        Path(cmd[cmd.index('--out') + 1]).write_text(json.dumps(snap))
+                        return subprocess.CompletedProcess(cmd, 0, b'ok', b'')
+                    return self._run_mac_local_real(formal, cmd, **kw)
+                route_args = ['--mac-local'] if route == 'mac' else ['--bridge-exec', str(root / 'unused')]
+                args = [*route_args, '--root', str(root / 'runs'), '--method-root', str(methods),
+                        '--episode', 'auto', '--air-date', date, '--slot', slot]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    rc = m.main(args, wall_now=datetime.datetime.fromisoformat(date + 'T15:35:00').replace(tzinfo=m.TAIPEI),
+                                now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+                self.assertEqual(rc, 0)
+                self.assertEqual(nb_calls[0], 2)
+                self.assertEqual(clock[0], 300)
+            with self.subTest(slot=slot, route=route, code=vanished_code, mode='cutoff'), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); formal = root / 'formal'; methods = self._make_methods(root)
+                self._write_formal_tree(formal, episode=episode, date=date, slot=slot, pin_mode='mismatch')
+                clock = [0]
+                def runner_stop(cmd, **kw):
+                    if cmd[1].endswith('read-drive-formal-inputs.mjs') and '--without-brief' in cmd:
+                        write_error(Path(cmd[cmd.index('--out') + 1]), route=route, reason=vanished_code,
+                                    episode=episode, date=date, slot=slot)
+                        return subprocess.CompletedProcess(cmd, 1, b'', b'FORMAL_READER_FAILED')
+                    elif cmd[1].endswith('read-drive-formal-inputs.mjs') and route == 'bridge':
+                        write_error(Path(cmd[cmd.index('--out') + 1]), route=route,
+                                    reason=f'SOURCE_REFERENCE_BINDING_MISMATCH: {episode}/r.json',
+                                    episode=episode, date=date, slot=slot)
+                        return subprocess.CompletedProcess(cmd, 1, b'', b'FORMAL_READER_FAILED')
+                    return self._run_mac_local_real(formal, cmd, **kw)
+                route_args = ['--mac-local'] if route == 'mac' else ['--bridge-exec', str(root / 'unused')]
+                args = [*route_args, '--root', str(root / 'stop'), '--method-root', str(methods),
+                        '--episode', 'auto', '--air-date', date, '--slot', slot]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    rc = m.main(args, wall_now=datetime.datetime.fromisoformat(date + 'T15:35:00').replace(tzinfo=m.TAIPEI),
+                                now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner_stop)
+                self.assertEqual(rc, 3)
+                marker_name = f'{date}-{slot}' + ('-1' if slot == 'fri' else '') + '.STOPPED.json'
+                stopped = json.loads((root / 'stop' / marker_name).read_text())
+                self.assertEqual(stopped['failure_reason'], vanished_code)
+                self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', stopped['brief_reason'])
+
 
 if __name__ == '__main__': unittest.main()

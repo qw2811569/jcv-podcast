@@ -435,13 +435,37 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
     }
   }
+  // 週三 17:10 停止等待，加上傳時間約 17:30；週五補送估計會超過 17:08 就改到 18:40。
   const supplementPromise = (feedNumber === 1 && !supplement && !lateFirst && !dryrun && !researchReadyCore)
-    ? `\n研究重點還沒到；到了會另外補一批，請看 inbox/START-HERE-${episode.toUpperCase()}-supplement.md，兩份說法不同時以那一份為準。`
+    ? (packet.slot === 'wed'
+      ? `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。`
+      : `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:10 還沒有，就改看 18:40 的 START-HERE-${episode.toUpperCase()}-feed-2.md。已經錄完就不改稿，也不換 Notion 頁。`)
+    : ''
+  const numbersMissingNote = (!dryrun && !numbersReady)
+    ? (supplement
+      ? (packet.slot === 'fri'
+        ? `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還是沒到齊，18:40 那批再看一次。`
+        : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還是沒到齊，今天放料不會再補。`)
+      : (feedNumber === 1 && !lateFirst)
+        ? `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；到了會跟補送一起來。`
+        : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字到這一批還是沒到齊。`)
+    : ''
+  const supplementHasBrief = supplement && candidateFiles.some(row => row.relative === `${episode}/cowork/brief.research.json`)
+  const supplementBroughtNumbers = !dryrun && supplement && numbersReady && previousManifest.numbers_ready !== true
+  const supplementNumbersNote = supplementBroughtNumbers
+    ? `\n${fullDate(expectedNumbersDate)} 的官方收盤數字在這一包，第一包沒有。`
+    : ''
+  const priorSupplementNote = (!dryrun && feedNumber === 2 && previousManifest?.supplement_delivered === true)
+    ? `\n今天已經補送過，START-HERE-${episode.toUpperCase()}-supplement.md 沒讀過的先讀。`
     : ''
   const industryMapNote = (packet.slot === 'wed' && packet.air_date > INDUSTRY_MAP_LAST_DATE && brief?.industry_map?.state !== 'ready')
-    ? `\n每日產業地圖續期中，沿用 ${fullDate(INDUSTRY_MAP_LAST_DATE)} 版，不算缺件；要提到就寫明是這一版，不當成當天的排名。`
+    ? `\n每日產業地圖續期中，沿用 ${fullDate(INDUSTRY_MAP_LAST_DATE)} 版，不算缺件，這一包不附地圖檔；要提到就寫明是這一版，不當成當天的排名。`
     : ''
-  const heading = supplement ? `# ${episode.toUpperCase()} 原料，研究重點補送` : `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料`
+  const supplementKind = (supplementHasBrief && supplementBroughtNumbers)
+    ? '研究重點和數字補送'
+    : supplementHasBrief ? '研究重點補送'
+    : supplementBroughtNumbers ? '數字補送' : '補送'
+  const heading = supplement ? `# ${episode.toUpperCase()} 原料，${supplementKind}` : `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料`
   const supersededSection = superseded.length
     ? `\n## 取代第一包的檔案（保留舊檔，不覆蓋、不改名、不刪除）\n${superseded.map(row => `- ${row.relative}：${row.newName} 取代第一包的 ${row.oldName}`).join('\n')}\n`
     : ''
@@ -451,7 +475,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${supplementPromise}${mainlineNote ? '\n' + mainlineNote : ''}${industryMapNote}
+${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${industryMapNote}
 ${supersededSection}
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}
@@ -460,7 +484,7 @@ ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join(
 ${materialOriginals.length ? materialOriginals.map(name => '- ' + name).join('\n') : '- 預告／行事曆原件未齊，見具名 gap'}
 
 ${packet.slot === 'fri' ? '本人通常 16:30–17:00 錄音；18:40 第 2 次補料多半趕不上錄音，用途是修正數字、圖卡、Notion。已錄版本不回改。第 2 次只列新增檔，不換集、不覆蓋或改名第 1 次原件。' : ''}
-${feedNumber === 2 ? '本頁僅列本次新增；第 1 次 START-HERE 保留。' : ''}${supplement ? '本頁為研究重點補送，僅列新增檔與被研究重點釘住新 SHA 的改版檔；與第一包 START-HERE 說法不同時，以本份為準。' : ''}
+${feedNumber === 2 ? '本頁僅列本次新增；第 1 次 START-HERE 保留。' : ''}${supplement ? '本頁為補送，僅列新增檔與被研究重點釘住新 SHA 的改版檔；與第一包 START-HERE 說法不同時，以本份為準。' : ''}
 ${heldChanges.map(gap => '- 保留第一批：' + gap).join('\n')}
 
 只讀本集原件；保留日期／來源口徑，舊稿不是實錄。先讀 method/app-card-rules.md、app-writing-rules.md、delivery-contract.md，再讀 editorial-method.md。缺來源不補造交易或數字。盤後晚間正式選股尚未生成不當作已有。交件前用 dev-channel/tools/check-fixed-units/ 檢查 broadcast-script.md，candidate-review 列固定單元核對表，缺一段就在對話第一句講。

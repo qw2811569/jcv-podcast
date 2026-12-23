@@ -748,7 +748,7 @@ test('JP-82 Wednesday numbers ready sends pack 1 immediately without scorecard o
       assert.equal(manifest.numbers_ready, true)
       assert.equal(manifest.send_reason, 'numbers')
       const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
-      assert.match(note, /研究重點還沒到；到了會另外補一批，請看 inbox\/START-HERE-EP69-supplement\.md，兩份說法不同時以那一份為準/u)
+      assert.match(note, /研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-EP69-supplement\.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。/u)
       assert.deepEqual(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)), {
         episode: 'ep69', air_date: '2026-11-04', slot: 'wed', data_as_of: '2026-11-04', phase: 'writing',
       })
@@ -903,7 +903,7 @@ test('JP-82 2027 Lunar New Year closures and open-market counterexample check nu
 })
 
 test('JP-82 Wednesday START-HERE prints industry map renewal note only after 2026-12-31 when not ready', () => {
-  const renewalLine = '每日產業地圖續期中，沿用 2026-12-31(Thu) 版，不算缺件；要提到就寫明是這一版，不當成當天的排名。'
+  const renewalLine = '每日產業地圖續期中，沿用 2026-12-31(Thu) 版，不算缺件，這一包不附地圖檔；要提到就寫明是這一版，不當成當天的排名。'
   // 1) 2027-01-06 (Wed) without brief: prints renewal note, never in gaps / 未讀到.
   const sNoBrief = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: false })
   run(sNoBrief, { dataAsOf: '2027-01-06', inspect(res, out) {
@@ -952,6 +952,183 @@ test('JP-82 Wednesday START-HERE prints industry map renewal note only after 202
     const manifest = JSON.parse(fs.readFileSync(res.manifest))
     assert.ok(!fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').includes(renewalLine))
   } })
+})
+
+test('JP-82 fix-5 START-HERE A1-A5 messages and supplement headings', () => {
+  const oldPromise = '到了會另外補一批'
+  const a1Phrases = ['的官方收盤數字還沒到齊。', '的官方收盤數字還是沒到齊，', '的官方收盤數字到這一批還是沒到齊。']
+  const a2Phrase = '的官方收盤數字在這一包，第一包沒有。'
+  const a3Wed = '研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-EP69-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。'
+  const a3Fri = '研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-EP68-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:10 還沒有，就改看 18:40 的 START-HERE-EP68-feed-2.md。已經錄完就不改稿，也不換 Notion 頁。'
+  const a4Phrase = '今天已經補送過，START-HERE-EP68-supplement.md 沒讀過的先讀。'
+  const a5Line = '每日產業地圖續期中，沿用 2026-12-31(Thu) 版，不算缺件，這一包不附地圖檔；要提到就寫明是這一版，不當成當天的排名。'
+  const assertCleanGaps = (res, out, manifest) => {
+    const readiness = JSON.parse(fs.readFileSync(path.join(out, 'readiness.json')))
+    const allTexts = [
+      ...res.gaps, ...readiness.gaps, ...manifest.gaps,
+      ...manifest.files.at(-2) ? fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').split('\n').filter(l => l.startsWith('- 未讀到：')) : [],
+    ]
+    for (const bad of [...a1Phrases, a2Phrase, '研究重點還沒到。先用這一包寫', '今天已經補送過，', '這一包不附地圖檔']) {
+      assert.ok(!allTexts.some(t => t.includes(bad)), `unexpected text in gaps: ${bad}`)
+    }
+  }
+
+  // 1) Friday pack 1 at cutoff, no numbers, no brief: A1 pack-1 + A3 fri, no old promise.
+  const friEmpty = {
+    episode: 'ep68', active_episode: 'ep68',
+    registry_entry: { episode: 68, air_date: '2026-10-30', slot_type: 'fri', status: 'in_production' },
+    at_utc: '2026-10-30T08:00:00Z',
+    identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+    files: [], gaps: [],
+  }
+  addJson(friEmpty, 'episode-registry.json', { active_episode: 'ep68', episodes: { ep68: friEmpty.registry_entry } })
+  addJson(friEmpty, 'ep68/holdings-source.md', 'fixture')
+  run(friEmpty, { dataAsOf: '2026-10-30', deadlineReached: true, inspect(res, out) {
+    assert.equal(res.status, 'READY_PARTIAL')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-10-30(Fri) 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；到了會跟補送一起來。'), note)
+    assert.ok(note.includes(a3Fri), note)
+    assert.ok(!note.includes(oldPromise), note)
+    assertCleanGaps(res, out, manifest)
+  } })
+
+  // 2) Wednesday pack 1, numbers ready, no brief: no A1, has A3 wed.
+  const wedNum = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+  run(wedNum, { dataAsOf: '2026-11-04', inspect(res, out) {
+    assert.equal(res.status, 'READY_PARTIAL')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(!a1Phrases.some(p => note.includes(p)), note)
+    assert.ok(note.includes(a3Wed), note)
+    assert.ok(!note.includes(oldPromise), note)
+    assertCleanGaps(res, out, manifest)
+  } })
+
+  // 3) Wednesday pack 1, numbers AND brief ready: neither A1 nor A3.
+  const wedBoth = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+  run(wedBoth, { dataAsOf: '2026-11-04', inspect(res, out) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(!a1Phrases.some(p => note.includes(p)), note)
+    assert.ok(!note.includes('研究重點還沒到。先用這一包寫'), note)
+    assertCleanGaps(res, out, manifest)
+  } })
+
+  // 4) Supplement variants: numbers only, both, brief only, neither (wed & fri).
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix5-supp-'))
+  try {
+    const f1 = buildSession({ snapshot: friEmpty, out: path.join(root, 'f1'), dataAsOf: '2026-10-30', deadlineReached: true })
+    const fm1 = JSON.parse(fs.readFileSync(f1.manifest))
+    // 4a) Numbers only -> 數字補送 + A2.
+    const friNumOnly = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: false })
+    addJson(friNumOnly, 'ep68/holdings-source.md', 'fixture')
+    const sNumOnly = buildSession({ snapshot: friNumOnly, out: path.join(root, 's-num'), dataAsOf: '2026-10-30', supplement: true, previousManifest: fm1, deadlineReached: true })
+    const mNumOnly = JSON.parse(fs.readFileSync(sNumOnly.manifest))
+    const nNumOnly = fs.readFileSync(mNumOnly.files.at(-2).local_path, 'utf8')
+    assert.match(nNumOnly, /^# EP68 原料，數字補送$/mu)
+    assert.ok(nNumOnly.includes('本頁為補送，'), nNumOnly)
+    assert.ok(nNumOnly.includes('2026-10-30(Fri) 的官方收盤數字在這一包，第一包沒有。'), nNumOnly)
+    assertCleanGaps(sNumOnly, path.join(root, 's-num'), mNumOnly)
+
+    // 4b) Both numbers and brief -> 研究重點和數字補送 + A2.
+    const friBoth = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    addJson(friBoth, 'ep68/holdings-source.md', 'fixture')
+    const sBoth = buildSession({ snapshot: friBoth, out: path.join(root, 's-both'), dataAsOf: '2026-10-30', supplement: true, previousManifest: fm1 })
+    const mBoth = JSON.parse(fs.readFileSync(sBoth.manifest))
+    const nBoth = fs.readFileSync(mBoth.files.at(-2).local_path, 'utf8')
+    assert.match(nBoth, /^# EP68 原料，研究重點和數字補送$/mu)
+    assert.ok(nBoth.includes('本頁為補送，'), nBoth)
+    assert.ok(nBoth.includes('2026-10-30(Fri) 的官方收盤數字在這一包，第一包沒有。'), nBoth)
+    assertCleanGaps(sBoth, path.join(root, 's-both'), mBoth)
+
+    // 4c) Brief only (pack 1 already had numbers) -> 研究重點補送, no A2.
+    const w1 = buildSession({ snapshot: wedNum, out: path.join(root, 'w1'), dataAsOf: '2026-11-04' })
+    const wm1 = JSON.parse(fs.readFileSync(w1.manifest))
+    const sBriefOnly = buildSession({ snapshot: wedBoth, out: path.join(root, 's-brief'), dataAsOf: '2026-11-04', supplement: true, previousManifest: wm1 })
+    const mBriefOnly = JSON.parse(fs.readFileSync(sBriefOnly.manifest))
+    const nBriefOnly = fs.readFileSync(mBriefOnly.files.at(-2).local_path, 'utf8')
+    assert.match(nBriefOnly, /^# EP69 原料，研究重點補送$/mu)
+    assert.ok(!nBriefOnly.includes(a2Phrase), nBriefOnly)
+    assertCleanGaps(sBriefOnly, path.join(root, 's-brief'), mBriefOnly)
+
+    // 4d) Supplement still without numbers (Fri & Wed) -> 補送 heading + distinct A1 lines.
+    const friLate = structuredClone(friEmpty)
+    addJson(friLate, 'ep68/late.json', { code: '9991' })
+    const sFriNoNum = buildSession({ snapshot: friLate, out: path.join(root, 's-fri-none'), dataAsOf: '2026-10-30', supplement: true, previousManifest: fm1, deadlineReached: true })
+    const mFriNoNum = JSON.parse(fs.readFileSync(sFriNoNum.manifest))
+    const nFriNoNum = fs.readFileSync(mFriNoNum.files.at(-2).local_path, 'utf8')
+    assert.match(nFriNoNum, /^# EP68 原料，補送$/mu)
+    assert.ok(nFriNoNum.includes('2026-10-30(Fri) 的官方收盤數字還是沒到齊，18:40 那批再看一次。'), nFriNoNum)
+
+    const wedEmpty = {
+      episode: 'ep69', active_episode: 'ep69',
+      registry_entry: { episode: 69, air_date: '2026-11-04', slot_type: 'wed', status: 'in_production' },
+      at_utc: '2026-11-04T08:30:00Z',
+      identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+      files: [], gaps: [],
+    }
+    addJson(wedEmpty, 'episode-registry.json', { active_episode: 'ep69', episodes: { ep69: wedEmpty.registry_entry } })
+    addJson(wedEmpty, 'ep69/holdings-source.md', 'fixture')
+    const w0 = buildSession({ snapshot: wedEmpty, out: path.join(root, 'w0'), dataAsOf: '2026-11-04', deadlineReached: true })
+    const wm0 = JSON.parse(fs.readFileSync(w0.manifest))
+    const wedLate = structuredClone(wedEmpty)
+    addJson(wedLate, 'ep69/late.json', { code: '9991' })
+    const sWedNoNum = buildSession({ snapshot: wedLate, out: path.join(root, 's-wed-none'), dataAsOf: '2026-11-04', supplement: true, previousManifest: wm0, deadlineReached: true })
+    const mWedNoNum = JSON.parse(fs.readFileSync(sWedNoNum.manifest))
+    const nWedNoNum = fs.readFileSync(mWedNoNum.files.at(-2).local_path, 'utf8')
+    assert.match(nWedNoNum, /^# EP69 原料，補送$/mu)
+    assert.ok(nWedNoNum.includes('2026-11-04(Wed) 的官方收盤數字還是沒到齊，今天放料不會再補。'), nWedNoNum)
+
+    // 5) Feed 2: A4 present iff supplement_delivered === true; A1 feed-2 line when no numbers.
+    const f2WithSupp = buildSession({ snapshot: friEmpty, out: path.join(root, 'f2-supp'), dataAsOf: '2026-10-30', feedNumber: 2, previousManifest: { ...fm1, supplement_delivered: true } })
+    const mF2With = JSON.parse(fs.readFileSync(f2WithSupp.manifest))
+    const nF2With = fs.readFileSync(mF2With.files.at(-2).local_path, 'utf8')
+    assert.ok(nF2With.includes(a4Phrase), nF2With)
+    assert.ok(nF2With.includes('2026-10-30(Fri) 的官方收盤數字到這一批還是沒到齊。'), nF2With)
+    assertCleanGaps(f2WithSupp, path.join(root, 'f2-supp'), mF2With)
+
+    const f2NoSupp = buildSession({ snapshot: friEmpty, out: path.join(root, 'f2-nosupp'), dataAsOf: '2026-10-30', feedNumber: 2, previousManifest: fm1 })
+    const mF2No = JSON.parse(fs.readFileSync(f2NoSupp.manifest))
+    assert.ok(!fs.readFileSync(mF2No.files.at(-2).local_path, 'utf8').includes(a4Phrase))
+
+    // 6) Holiday dates (2027-01-01 Fri, 2027-02-03 Wed) without numbers use last trading session in A1.
+    for (const [airDate, slot, lastSession, ep] of [['2027-01-01', 'fri', '2026-12-31(Thu)', 'ep86'], ['2027-02-03', 'wed', '2027-02-01(Mon)', 'ep91']]) {
+      const hol = {
+        episode: ep, active_episode: ep,
+        registry_entry: { episode: Number(ep.slice(2)), air_date: airDate, slot_type: slot, status: 'in_production' },
+        at_utc: airDate + 'T08:30:00Z',
+        identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+        files: [], gaps: [],
+      }
+      addJson(hol, 'episode-registry.json', { active_episode: ep, episodes: { [ep]: hol.registry_entry } })
+      addJson(hol, `${ep}/holdings-source.md`, 'fixture')
+      run(hol, { dataAsOf: airDate, deadlineReached: true, inspect(res, out) {
+        const manifest = JSON.parse(fs.readFileSync(res.manifest))
+        const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+        assert.ok(note.includes(`${lastSession} 的官方收盤數字還沒到齊。`), `${airDate}: ${note}`)
+        assert.ok(!new RegExp(`${airDate}\\([^)]+\\) 的官方收盤數字`, 'u').test(note), `${airDate} should not use air date in A1`)
+        assertCleanGaps(res, out, manifest)
+      } })
+    }
+
+    // 7) A5 industry map renewal note includes 這一包不附地圖檔.
+    const wed2027 = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: false })
+    run(wed2027, { dataAsOf: '2027-01-06', inspect(res, out) {
+      const manifest = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes(a5Line), note)
+      assertCleanGaps(res, out, manifest)
+    } })
+
+    // 8) DRYRUN without numbers does not print A1 or A2.
+    run(friEmpty, { dataAsOf: '2026-10-30', dryrun: true, inspect(res) {
+      const manifest = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+      assert.ok(!a1Phrases.some(p => note.includes(p)), note)
+      assert.ok(!note.includes(a2Phrase), note)
+    } })
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
 test('JP-82 late-first does not trigger numbers-first or print supplement notice', () => {

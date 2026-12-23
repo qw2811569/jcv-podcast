@@ -1645,6 +1645,7 @@ def build_prior_deliveries(state_root, date, episode, previous_manifest, out_pat
         for row in supp_rows:
             merged[row.get('source')] = row
         prior = {**prior, 'files': [*merged.values(), prior['files'][-1]]}
+        extra['supplement_delivered'] = True
     target = Path(out_path)
     payload = json.dumps({**prior, **extra}).encode()
     if os.path.lexists(target):
@@ -2818,7 +2819,7 @@ def stop_reason_code(stopped):
     code = re.sub(r'^(?:(?:ValueError|RuntimeError): |\d{2}:\d{2} Taipei cutoff; )', '', str(reason)).partition(':')[0]
     if re.fullmatch(r'(?:DRIVE|METHOD|MANIFEST|SECOND|FIRST|LEGACY|SOURCE|LOCAL|FORMAL|MAC|'
                     r'READINESS|RESUME|API|CARD|RPC|BOUNDED|UPLOAD|PREPARATION|FEED|PACKET|SUPPLEMENT|'
-                    r'RESEARCH|REQUIRED|PRECLOSE|PREPARE|PINNED)'
+                    r'RESEARCH|REQUIRED|PRECLOSE|PREPARE|PINNED|WITHOUT)'
                     r'(?:_[A-Z0-9]{1,16}){1,10}', code):
         return code
     return {'prepare': 'PREPARATION_STOPPED', 'method_preflight': 'METHOD_PREFLIGHT_STOPPED',
@@ -2862,7 +2863,9 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         number = 2 if is_late_first else result.get('feed_number')
         key += '-' + (str(number) if number in (1, 2, 'mainline') else '?')
     if is_brief_withheld:
-        body = f'{episode} {key} reason={reason} 研究重點沒送，其他新檔已送'
+        body = f'{episode} {key} reason={reason} 研究重點這次核對不過，這一批沒送它（當天前面送過的仍在）；其他新檔已送'
+        if (stopped.get('preparation') or {}).get('numbers_ready') is not True:
+            body += ' 今天的數字也還沒送到'
         busy = False
     else:
         detail = google_reason(stopped.get('google_reason') or (stopped.get('upload') or {}).get('google_reason'))

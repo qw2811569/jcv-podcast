@@ -2971,5 +2971,55 @@ class NumbersFirstSupplementFlow(unittest.TestCase):
                     'upload': {'status': 'RETRYABLE', 'reason': 'DRIVE_API_NOT_WRITTEN'}}
             self.assertIsNone(m.alert_friday_stop(fri1, coordination=coord, notification_root=root, runner=self.fail))
 
+    def test_jp82_fix5_brief_withheld_alert_wording_and_numbers_missing_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); coord = root / 'coord.md'; state = root / 'state'; state.mkdir()
+            config = root / 'data/production-notify/telegram-channel.json'
+            config.parent.mkdir(parents=True)
+            config.write_text(json.dumps({'enabled': True, 'env_file': str(root / 'unused')}))
+            bodies = []
+            def runner(command, **kw):
+                bodies.append(command[-1])
+                command[3] = command[3].replace('sendOpsAlert({',
+                    'sendOpsAlert({env:{},transport:async()=>({outcome:"sent"}),')
+                return subprocess.run(command, **kw)
+            expected_text = '研究重點這次核對不過，這一批沒送它（當天前面送過的仍在）；其他新檔已送'
+            # Pack 1 already delivered brief + numbers; 18:40 mismatched -> new wording, NO numbers-missing suffix, dedupes.
+            st_has_num = {
+                'status': 'DONE', 'date': self.fri_date, 'slot': 'fri', 'feed_number': 2, 'stage': 'upload',
+                'preparation': {'episode': 'ep70', 'status': 'READY_PARTIAL', 'numbers_ready': True,
+                                'brief_withheld': 'SOURCE_REFERENCE_BINDING_MISMATCH: ep70/r.json'},
+            }
+            first = m.alert_friday_stop(st_has_num, coordination=coord, notification_root=root, runner=runner)
+            again = m.alert_friday_stop({**st_has_num, 'status': 'ALREADY_DONE', 'previous': st_has_num},
+                                        coordination=coord, notification_root=root, runner=runner)
+            self.assertEqual((first['notification']['action'], again['notification']['action']), ('notified', 'deduped'))
+            self.assertIn(expected_text, bodies[-1])
+            self.assertNotIn('今天的數字也還沒送到', bodies[-1])
+            # Both brief AND numbers missing -> appends 今天的數字也還沒送到.
+            st_no_num = {
+                'status': 'DONE', 'date': self.wed_date, 'slot': 'wed', 'feed_number': 'supplement', 'stage': 'upload',
+                'preparation': {'episode': 'ep69', 'status': 'READY_PARTIAL', 'numbers_ready': False,
+                                'brief_withheld': 'SOURCE_REFERENCE_BINDING_MISMATCH: ep69/r.json'},
+            }
+            m.alert_friday_stop(st_no_num, coordination=coord, notification_root=root, runner=runner)
+            self.assertIn(expected_text, bodies[-1])
+            self.assertIn('今天的數字也還沒送到', bodies[-1])
+            # stop_reason_code preserves both vanished-brief codes.
+            self.assertEqual(m.stop_reason_code({'reason': '16:30 Taipei cutoff; WITHOUT_BRIEF_REQUIRES_PRESENT_BRIEF'}),
+                             'WITHOUT_BRIEF_REQUIRES_PRESENT_BRIEF')
+            self.assertEqual(m.stop_reason_code({'reason': '16:30 Taipei cutoff; SOURCE_SKIPPED_BRIEF_MISSING: ep69/cowork/brief.research.json'}),
+                             'SOURCE_SKIPPED_BRIEF_MISSING')
+            # build_prior_deliveries sets supplement_delivered only for DONE supplement.
+            _, deliv1, p1_final = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri', feed_number=1, core_ready=False)
+            ready_s, deliv_s, _ = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri', supplement=True,
+                                                     previous_manifest=p1_final, core_ready=True, extra_files={'ep70/s1.json': {'a': 1}})
+            (state / f'{self.fri_date}-fri-supplement.json').write_text(json.dumps({
+                'status': 'DONE', 'date': self.fri_date, 'slot': 'fri', 'feed_number': 'supplement',
+                'preparation': ready_s, 'upload': deliv_s}))
+            with patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                derived = Path(m.build_prior_deliveries(state, self.fri_date, 'ep70', str(p1_final), root / 'prior.json', mac_local=False))
+            self.assertTrue(json.loads(derived.read_text()).get('supplement_delivered'))
+
 
 if __name__ == '__main__': unittest.main()

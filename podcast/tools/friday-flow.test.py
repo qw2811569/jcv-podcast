@@ -1051,7 +1051,7 @@ if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(res.status)) process.exitC
             alert_runner = lambda cmd, **kw: (bodies.append(cmd[-1]), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1]
             al_s = cycle.alert_friday_stop(supp_done, coordination=root / 'coord.md', notification_root=root, runner=alert_runner)
             self.assertEqual(al_s['status'], 'FRIDAY_FEED_BRIEF_WITHHELD')
-            self.assertIn('研究重點沒送，其他新檔已送', bodies[-1])
+            self.assertIn('研究重點這次核對不過，這一批沒送它（當天前面送過的仍在）；其他新檔已送', bodies[-1])
             # 3) 17:20 mainline unaffected.
             issuance_rel = f'ep72/{cycle.formal_reader.MAINLINE_ISSUANCE}'
             issuance_raw = json.dumps({'episode': 'ep72', 'selection_date': date, 'status': 'FROZEN', 'calls': [{'kind': 'CASH'}]}).encode()
@@ -1076,7 +1076,7 @@ if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(res.status)) process.exitC
                        'preparation': ptr2, 'upload': fake_upload(ptr2)}
             al_2 = cycle.alert_friday_stop(f2_done, coordination=root / 'coord.md', notification_root=root, runner=alert_runner)
             self.assertEqual(al_2['status'], 'FRIDAY_FEED_BRIEF_WITHHELD')
-            self.assertIn('研究重點沒送，其他新檔已送', bodies[-1])
+            self.assertIn('研究重點這次核對不過，這一批沒送它（當天前面送過的仍在）；其他新檔已送', bodies[-1])
             self.assertEqual(len(bodies), 2)
 
         # ---- Wednesday E2E: pack 1 has numbers, supplement has no new files + broken brief -> STOPPED + 1 alert ----

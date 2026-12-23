@@ -13,6 +13,13 @@ MAC_LOCAL = 'mac-local/v1'
 MAC_TEMPORARY_IO = {'LOCAL_SOURCE_IO_' + code for code in ('EAGAIN', 'EBUSY', 'ESTALE', 'ETIMEDOUT')}
 
 
+def _is_without_brief_vanished(reason):
+    return isinstance(reason, str) and (
+        reason in {'WITHOUT_BRIEF_REQUIRES_PRESENT_BRIEF', 'SOURCE_SKIPPED_BRIEF_MISSING'}
+        or reason.startswith('SOURCE_SKIPPED_BRIEF_MISSING: ')
+    )
+
+
 def _mac_read_failure_detail(snapshot, date, slot, expected):
     """Only the isolated, closed local-read envelope can authorize a retry."""
     def bounded_object(path):
@@ -325,7 +332,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     brief_reason = fallback_reason
                     if fb_reason == 'PINNED_EPISODE_CHANGED':
                         raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
-                    if fb_retry:
+                    if fb_retry or _is_without_brief_vanished(fb_reason):
                         last_snapshot = None
                         last.update(status='WAITING_SOURCE_STABLE', source_gap=fb_reason, brief_reason=fallback_reason)
                         print(json.dumps({'attempt': number, **last}), flush=True)
@@ -344,6 +351,14 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                         brief_reason = fallback_reason
                         last_snapshot = None
                         last.update(status='WAITING_SOURCE_STABLE', source_gap=drift, brief_reason=fallback_reason)
+                        print(json.dumps({'attempt': number, **last}), flush=True)
+                        return None
+                    fb_reason = extract_collect_reason(fb_snapshot, c_result.stdout + c_result.stderr)
+                    if receipt.get('closedObserved') is True and receipt.get('exitCode') == 1 and _is_without_brief_vanished(fb_reason):
+                        local_reason = fb_reason
+                        brief_reason = fallback_reason
+                        last_snapshot = None
+                        last.update(status='WAITING_SOURCE_STABLE', source_gap=fb_reason, brief_reason=fallback_reason)
                         print(json.dumps({'attempt': number, **last}), flush=True)
                         return None
                 local_reason = extract_collect_reason(fb_snapshot, c_result.stdout + c_result.stderr)
@@ -594,7 +609,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             reason = local_reason or ('SOURCE_ORIGINALS_MISSING_AT_CUTOFF' if last_snapshot else 'SOURCE_WINDOW_MISSED')
             stopped.update(reason=cutoff_time[:5] + ' Taipei cutoff; ' + reason, failure_reason=reason,
                            late_first_allowed=bool(local_reason or last_snapshot))
-        elif args.supplement and local_reason:
+        elif (args.supplement or brief_reason) and local_reason:
             stopped.update(reason=cutoff_time[:5] + ' Taipei cutoff; ' + local_reason, failure_reason=local_reason)
         if brief_reason:
             stopped['brief_reason'] = brief_reason
