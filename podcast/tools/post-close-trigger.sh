@@ -270,7 +270,7 @@ prepare_cowork() {
 # 當日明確空表 → 等公布；TIMEOUT／HTTP_5XX → 等網路；其餘（含混合錯、
 # 無日期 UNPAIRED、歷史缺口、checker、schema、凍結來源）→ 原碼停止。
 collect_postclose() {
-  local phase="$1" rc attempt delay remaining marker
+  local phase="$1" rc attempt delay remaining marker prev_kind=""
   local -x JCV_POSTCLOSE_DATE="$TODAY"
   shift
   for attempt in 1 2 3; do
@@ -290,13 +290,25 @@ try:
 except subprocess.TimeoutExpired:
     os.killpg(child.pid, signal.SIGKILL)
     child.wait()
-    print("POSTCLOSE_FAILURE TIMEOUT")
+    print("POSTCLOSE_DEADLINE_KILLED", flush=True)
     rc = 1
 sys.exit(rc if rc >= 0 else 128 - rc)
 RETRY_PY
       rc=$?
     fi
     if [ "$rc" -eq 0 ]; then return 0; fi
+    if [ "$attempt" -gt 1 ] && [ "$rc" -eq 1 ] && tail -n +"$COMMAND_LOG_START" "$LOG" | grep -qx 'POSTCLOSE_DEADLINE_KILLED'; then
+      case "$prev_kind" in
+        TPEX_NOT_PUBLISHED|TWSE_NOT_PUBLISHED|QUOTES_NOT_PUBLISHED)
+          COLLECT_KIND="$prev_kind"
+          ;;
+        *)
+          COLLECT_KIND=TIMEOUT
+          ;;
+      esac
+      echo "RETRY_BUDGET phase=$phase kind=$COLLECT_KIND attempt=$attempt killed=1" >> "$LOG"
+      return "$rc"
+    fi
     COLLECT_KIND="COLLECT_FAILED_EXIT_$rc"
     if [ "$rc" -ne 1 ]; then return "$rc"; fi
     marker="$(tail -n +"$COMMAND_LOG_START" "$LOG" | grep -E '^(MARKET_PACK_FAILURE|SECTOR_BOARD_FAILURE|POSTCLOSE_FAILURE) ' | sort -u)"
@@ -313,6 +325,7 @@ RETRY_PY
         COLLECT_KIND="${marker#* }"; return "$rc" ;;
       *) return "$rc" ;;
     esac
+    prev_kind="$COLLECT_KIND"
     if [ "$attempt" -eq 3 ]; then return "$rc"; fi
     if [ "$attempt" -eq 1 ]; then delay=60; else delay=120; fi
     if [ $((SECONDS + delay)) -ge "$RETRY_UNTIL" ]; then

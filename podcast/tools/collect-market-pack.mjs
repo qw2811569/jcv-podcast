@@ -645,7 +645,7 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
   const turnoverM = g('本日總成交值(佰萬元)')
 
   const indexTable = (tradingIndex.tables ?? []).find((table) => String(table.title ?? '').includes('日成交量值指數'))
-  if (!indexTable?.data?.length && isCurrentPostcloseDay && isTpexNotPublishedResponse(tradingIndex, iso)) {
+  if (!indexTable?.data?.length && isCurrentPostcloseDay && isTpexNotPublishedResponse(tradingIndex, iso, { sameMonth: true })) {
     console.error(`[collect-market-pack] ${iso} TPEx tradingIndex 月表尚無當日列，等待重試`)
     return TPEX_NOT_PUBLISHED
   }
@@ -661,7 +661,7 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     const monthPending = parsedDates.length > 0
       && parsedDates.every((d) => d !== null && d < iso)
       && parsedDates.some((d) => d.startsWith(iso.slice(0, 7)))
-    if (isCurrentPostcloseDay && (isTpexNotPublishedResponse(tradingIndex, iso) || (indexStatOk && monthPending))) {
+    if (isCurrentPostcloseDay && indexStatOk && monthPending) {
       console.error(`[collect-market-pack] ${iso} TPEx tradingIndex 月表尚無當日列，等待重試`)
       return TPEX_NOT_PUBLISHED
     }

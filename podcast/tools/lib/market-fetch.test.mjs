@@ -440,3 +440,93 @@ test('JP-83 isTwseNotPublishedResponse：容許標點差異，並排除未來日
   assert.equal(isTwseNotPublishedResponse({ stat: '很抱歉，沒有符合條件的資料!', data: [['1234']] }, '2026-12-24'), false)
   assert.equal(isTwseNotPublishedResponse({ stat: '很抱歉，沒有符合條件的資料!', tables: [{}] }, '2026-12-24'), false)
 })
+
+test('JP-83 sameMonth 與兩張表空物件：月表同月日期（西元/民國）與法人明細空物件略過', () => {
+  const monthlyEmpty = {
+    date: '20261201',
+    stat: 'ok',
+    tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+  }
+  assert.equal(isTpexNotPublishedResponse(monthlyEmpty, '2026-12-24', { sameMonth: true }), true)
+  assert.equal(isTpexNotPublishedResponse(monthlyEmpty, '2026-12-24'), false)
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '2026-12-01',
+      stat: 'ok',
+      tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    true,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      tables: [{ title: '日成交量值指數', date: '115/12/01', data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    true,
+  )
+  // sameMonth 反例
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261101',
+      stat: 'ok',
+      tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '2026-11-01',
+      stat: 'ok',
+      tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      tables: [{ title: '日成交量值指數', date: '115/11/01', data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261299',
+      stat: 'ok',
+      tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    false,
+  )
+
+  // 兩張表真實 insti/dailyTrade 格式（第二張是 {}）
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261224',
+      stat: 'ok',
+      tables: [{ title: '三大法人買賣明細', fields: ['代號', '名稱'], data: [] }, {}],
+    }, '2026-12-24'),
+    true,
+  )
+  // 兩張表反例
+  assert.equal(
+    isTpexNotPublishedResponse({ date: '20261224', stat: 'ok', tables: [{}, {}] }, '2026-12-24'),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261224',
+      stat: 'ok',
+      tables: [{ title: '三大法人買賣明細', fields: ['代號', '名稱'] }, {}],
+    }, '2026-12-24'),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261224',
+      stat: 'ok',
+      tables: [{ title: '三大法人買賣明細', fields: ['代號', '名稱'] }],
+    }, '2026-12-24'),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({ date: '20261224', stat: 'ok', tables: [[], { data: [] }] }, '2026-12-24'),
+    false,
+  )
+})

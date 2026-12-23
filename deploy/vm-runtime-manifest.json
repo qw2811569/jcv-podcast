@@ -571,7 +571,7 @@
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
-      "sha256": "05b845982f3798deb0ef31f08d01e10e6ddab549141b6619424f2d860db262cd"
+      "sha256": "a8058ca7d35733bd1c8f88c5413a18f9d05a7343303fe2a4f176cc2385a61b2b"
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",
@@ -1019,7 +1019,7 @@
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
-      "sha256": "c4f9d4f15d25ba1144ca58ac96bb0614c77c721f7a8bdd064b72b343d1b5c50c"
+      "sha256": "451875a4bcf3ea4dd9bf49d37af0403be51ac89a093afe0d4c384d885b4d1bc4"
     },
     {
       "path": "podcast/tools/lib/market-pack-quote-raw.mjs",
@@ -1519,7 +1519,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "c6ebb15c057b2c1ab56b5311d7eb25e7d3f775e45852ed76f0d763b86f20b10a"
+      "sha256": "d8f025d058a80d368ab87aec951ef188b6b30404eeb9a503309fbb41b568840e"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",

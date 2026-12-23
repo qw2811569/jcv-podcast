@@ -185,38 +185,64 @@ export function isOfficialNoDataResponse(json) {
 function hasWellFormedEmptyRows(json) {
   if (json.tables !== undefined) {
     if (!Array.isArray(json.tables)) return false
-    if (!json.tables.every((table) => (
-      table !== null
-      && typeof table === 'object'
-      && Array.isArray(table.data)
-      && table.data.length === 0
-    ))) return false
+    if (json.tables.length > 0) {
+      let validTables = 0
+      for (const table of json.tables) {
+        if (table === null || typeof table !== 'object' || Array.isArray(table)) return false
+        if (Object.keys(table).length === 0) continue
+        if (!Array.isArray(table.data) || table.data.length !== 0) return false
+        validTables += 1
+      }
+      if (validTables === 0) return false
+    }
   }
   if (json.data !== undefined && (!Array.isArray(json.data) || json.data.length !== 0)) return false
   if (json.aaData !== undefined && (!Array.isArray(json.aaData) || json.aaData.length !== 0)) return false
   return true
 }
 
-function officialDateMatches(dateValue, iso, { allowRoc = false } = {}) {
+function parseOfficialDateToIso(dateValue, { allowRoc = false } = {}) {
+  if (typeof dateValue !== 'string') return null
+  const text = dateValue.trim()
+  let y, m, d
+  let match = text.match(/^(\d{4})(\d{2})(\d{2})$/u) || text.match(/^(\d{4})-(\d{2})-(\d{2})$/u)
+  if (match) {
+    y = Number(match[1])
+    m = Number(match[2])
+    d = Number(match[3])
+  } else if (allowRoc && (match = text.match(/^(\d{2,3})\/(\d{2})\/(\d{2})$/u))) {
+    y = Number(match[1]) + 1911
+    m = Number(match[2])
+    d = Number(match[3])
+  } else {
+    return null
+  }
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== m || dt.getUTCDate() !== d) return null
+  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+}
+
+function officialDateMatches(dateValue, iso, { allowRoc = false, sameMonth = false } = {}) {
   if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(iso)) return false
   if (dateValue == null) return true
-  if (typeof dateValue !== 'string') return false
-  const allowed = allowRoc ? [ymd(iso), iso, rocSlash(iso)] : [ymd(iso), iso]
-  return allowed.includes(dateValue.trim())
+  const parsed = parseOfficialDateToIso(dateValue, { allowRoc })
+  if (!parsed) return false
+  return sameMonth ? parsed.slice(0, 7) === iso.slice(0, 7) : parsed === iso
 }
 
 /**
  * 嚴格判定上櫃當日「尚未公布」回應（僅用於同輪重試分類，比 cache 層的 isOfficialNoDataResponse 嚴格）：
- * 必要條件為 isOfficialNoDataResponse(json)；此外日期（含 table.date）必須是 null 或等於 iso，
- * 所有存在的資料列陣列都必須格式合法且為空，且 stat 必須是「查無資料…」或 ok/缺少。
+ * 必要條件為 isOfficialNoDataResponse(json)；此外日期（含 table.date）必須是 null 或等於 iso
+ * （月表傳入 sameMonth: true 時比同年同月），所有存在的資料列陣列都必須格式合法且為空
+ * （無任何欄位的占位空物件 {} 略過，但至少須剩一張格式合法的空表），且 stat 必須是「查無資料…」或 ok/缺少。
  * 系統錯誤、欄位消失、格式損壞、tables: [] 無查無資料訊息、或日期不符一律回 false。
  */
-export function isTpexNotPublishedResponse(json, iso) {
+export function isTpexNotPublishedResponse(json, iso, { sameMonth = false } = {}) {
   if (json === null || typeof json !== 'object' || Array.isArray(json)) return false
   if (!isOfficialNoDataResponse(json)) return false
   if (!hasWellFormedEmptyRows(json)) return false
-  if (!officialDateMatches(json.date, iso, { allowRoc: true })) return false
-  if (Array.isArray(json.tables) && !json.tables.every((table) => officialDateMatches(table.date, iso, { allowRoc: true }))) {
+  if (!officialDateMatches(json.date, iso, { allowRoc: true, sameMonth })) return false
+  if (Array.isArray(json.tables) && !json.tables.every((table) => officialDateMatches(table.date, iso, { allowRoc: true, sameMonth }))) {
     return false
   }
   if (json.stat != null && typeof json.stat !== 'string') return false

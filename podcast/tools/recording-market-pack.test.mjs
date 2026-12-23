@@ -771,7 +771,7 @@ test('JP-83 同類端點：tradingIndex 缺當日列、insti/summary 空表、in
     const tpexRow = draft.rows.find((r) => r.date === '2026-08-17' && r.market === 'tpex')
     assert.equal(tpexRow.institutional_flows.foreign_ex_dealer.data_status, 'not_published')
   }
-  // 3) insti/dailyTrade 當日空表 → 重試；錯日擋下不重試
+  // 3) insti/dailyTrade 當日兩張表空表（第二張是 {}）→ 重試；錯日、全空物件、缺 data 陣列擋下不重試
   {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-detail-today-'))
     cleanupDir(t, root)
@@ -780,26 +780,31 @@ test('JP-83 同類端點：tradingIndex 缺當日列、insti/summary 空表、in
     fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
     fs.writeFileSync(
       path.join(cacheDir, 'tpex_detail_20260817.json'),
-      JSON.stringify({ date: '20260817', tables: [{ title: '三大法人買賣明細', date: '115/08/17', data: [] }] }),
+      JSON.stringify({
+        date: '20260817',
+        stat: 'ok',
+        tables: [{ title: '三大法人買賣明細', date: '115/08/17', fields: ['代號', '名稱'], data: [] }, {}],
+      }),
     )
     const { child } = runOfflineMarketPack(fixture, root)
     assert.equal(child.status, 1, child.stdout + child.stderr)
     assert.match(child.stderr, /^MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-17$/m, child.stderr)
   }
-  {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-detail-wrongdate-'))
+  for (const [label, payload] of [
+    ['錯日', { date: '20260817', tables: [{ title: '三大法人買賣明細', date: '115/08/16', data: [] }] }],
+    ['全空物件', { date: '20260817', stat: 'ok', tables: [{}, {}] }],
+    ['缺 data 陣列', { date: '20260817', stat: 'ok', tables: [{ title: '三大法人買賣明細', fields: ['代號', '名稱'] }] }],
+  ]) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-detail-neg-'))
     cleanupDir(t, root)
     const fixture = installCollectorFixture(root)
     const cacheDir = path.join(fixture.podcastDir, '.cache/official')
     fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
-    fs.writeFileSync(
-      path.join(cacheDir, 'tpex_detail_20260817.json'),
-      JSON.stringify({ date: '20260817', tables: [{ title: '三大法人買賣明細', date: '115/08/16', data: [] }] }),
-    )
+    fs.writeFileSync(path.join(cacheDir, 'tpex_detail_20260817.json'), JSON.stringify(payload))
     const { child } = runOfflineMarketPack(fixture, root)
-    assert.equal(child.status, 1, child.stdout + child.stderr)
-    assert.doesNotMatch(child.stderr, /TPEX_NOT_PUBLISHED/, child.stderr)
-    assert.match(child.stderr, /24 欄/, child.stderr)
+    assert.equal(child.status, 1, `${label}: ${child.stdout}${child.stderr}`)
+    assert.doesNotMatch(child.stderr, /TPEX_NOT_PUBLISHED/, `${label}: ${child.stderr}`)
+    assert.match(child.stderr, /24 欄/, `${label}: ${child.stderr}`)
   }
   // 4) TWSE MI_INDEX 全形驚嘆號 → TWSE_NOT_PUBLISHED；未來日期訊息不重試
   {
@@ -907,20 +912,39 @@ for (const [label, overrides, shouldRetry] of [
   })
 }
 
-test('JP-83 minor 1：TPEx tradingIndex 月初空月表（無 fields）須重試並記錄等候行', (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-ti-empty-'))
-  cleanupDir(t, root)
-  const fixture = installCollectorFixture(root)
-  const cacheDir = path.join(fixture.podcastDir, '.cache/official')
-  fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
-  fs.writeFileSync(
-    path.join(cacheDir, 'tpex_index_20260817.json'),
-    JSON.stringify({ date: '20260817', tables: [{ title: '日成交量值指數', date: '115/08/17', data: [] }] }),
-  )
-  const { child } = runOfflineMarketPack(fixture, root)
-  assert.equal(child.status, 1, child.stdout + child.stderr)
-  assert.match(child.stderr, /^MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-17$/m, child.stderr)
-  assert.match(child.stderr, /tradingIndex 月表尚無當日列/, child.stderr)
+test('JP-83 minor 1：TPEx tradingIndex 真實月初空月表（date 為當月 1 日、stat ok）須重試；上月／錯 stat／他月列照舊拋錯', (t) => {
+  for (const [label, payload] of [
+    ['有 fields', { date: '20260801', stat: 'ok', tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }] }],
+    ['無 fields', { date: '20260801', stat: 'ok', tables: [{ title: '日成交量值指數', data: [] }] }],
+  ]) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-ti-empty-'))
+    cleanupDir(t, root)
+    const fixture = installCollectorFixture(root)
+    const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+    fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
+    fs.writeFileSync(path.join(cacheDir, 'tpex_index_20260817.json'), JSON.stringify(payload))
+    const { child } = runOfflineMarketPack(fixture, root)
+    assert.equal(child.status, 1, `${label}: ${child.stdout}${child.stderr}`)
+    assert.match(child.stderr, /^MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-17$/m, `${label}: ${child.stderr}`)
+    assert.match(child.stderr, /tradingIndex 月表尚無當日列/, `${label}: ${child.stderr}`)
+  }
+  for (const [label, payload] of [
+    ['上月 date', { date: '20260701', stat: 'ok', tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }] }],
+    ['錯誤 stat 搭空表', { date: '20260801', stat: '系統錯誤', tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }] }],
+    ['錯誤 stat 搭前日列', { date: '20260801', stat: '系統錯誤', tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [['115/08/14', 250]] }] }],
+    ['只有上月列', { date: '20260801', stat: 'ok', tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [['115/07/31', 249]] }] }],
+  ]) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp83-ti-neg-'))
+    cleanupDir(t, root)
+    const fixture = installCollectorFixture(root)
+    const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+    fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
+    fs.writeFileSync(path.join(cacheDir, 'tpex_index_20260817.json'), JSON.stringify(payload))
+    const { child } = runOfflineMarketPack(fixture, root)
+    assert.equal(child.status, 1, `${label}: ${child.stdout}${child.stderr}`)
+    assert.doesNotMatch(child.stderr, /TPEX_NOT_PUBLISHED/, `${label}: ${child.stderr}`)
+    assert.match(child.stderr, /tradingIndex 月表找不到目標交易日/, `${label}: ${child.stderr}`)
+  }
 })
 
 test('JP-83 minor 4：TWSE FMTQIK 月表缺當日列在當日重試並記 log；歷史／錯 stat／他月仍拋錯', (t) => {

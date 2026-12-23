@@ -2930,3 +2930,85 @@ for (const [label, cacheFile, payload] of [
     assert.equal(f.read('ep53/market-pack.json'), null)
   })
 }
+
+// ── JP-83 R2 minor 3：被截止時間砍掉時，保留「還沒公布」原因 ──
+function runDeadlineScenario(t, { now, scriptBody }) {
+  const fixture = setupFixtureDir(t, JP72_FRI)
+  installTestSender(fixture)
+  const body = RETRY_FAKE_NODE(`
+    case "$1" in
+      *send-ops-alert.mjs) exec "${process.execPath}" "$@" ;;
+      *friday-release-route.mjs) echo '{"route":"fixture"}' > ep978/friday-release-route.json ;;
+      *check-post-close-witness.mjs) exit 1 ;;
+      *collect-editorial-intake.mjs)
+        echo try >> attempts
+        ${scriptBody} ;;
+    esac`)
+  return runTrigger(fixture, body, {
+    ...JP72_FRI,
+    now,
+    env: { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' },
+  })
+}
+
+test('JP-83 截止時間砍掉：前一次 TPEX_NOT_PUBLISHED 被砍後保留 PENDING_OFFICIAL_DATA 與原原因', (t) => {
+  const f = runDeadlineScenario(t, {
+    now: '2026-12-04T15:35:25+08:00',
+    scriptBody: `
+      if [ "$(wc -l < attempts)" -le 2 ]; then
+        echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-04' >&2
+        exit 1
+      fi
+      sleep 20`,
+  })
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.lines('attempts').length, 3, f.logText())
+  assert.equal(f.witness.status, 'PENDING_OFFICIAL_DATA', f.logText())
+  assert.match(f.logText(), /POSTCLOSE_DEADLINE_KILLED/u)
+  assert.match(f.logText(), /RETRY_BUDGET phase=editorial-intake-postclose-collect kind=TPEX_NOT_PUBLISHED attempt=3 killed=1/u)
+  assert.equal(f.lines('sent').length, 1, f.logText())
+  const message = JSON.parse(f.lines('sent')[0])
+  assert.match(message.body, /TPEX_NOT_PUBLISHED/u)
+  assert.doesNotMatch(message.body, /TIMEOUT/u)
+})
+
+test('JP-83 截止時間砍掉：前一次 TIMEOUT 被砍後仍為 BLOCKED 與 TIMEOUT', (t) => {
+  const f = runDeadlineScenario(t, {
+    now: '2026-12-04T15:37:26+08:00',
+    scriptBody: `
+      if [ "$(wc -l < attempts)" -eq 1 ]; then
+        echo 'POSTCLOSE_FAILURE TIMEOUT' >&2
+        exit 1
+      fi
+      sleep 20`,
+  })
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.lines('attempts').length, 2, f.logText())
+  assert.equal(f.witness.status, 'BLOCKED', f.logText())
+  assert.match(f.logText(), /POSTCLOSE_DEADLINE_KILLED/u)
+  assert.match(f.logText(), /RETRY_BUDGET phase=editorial-intake-postclose-collect kind=TIMEOUT attempt=2 killed=1/u)
+  assert.equal(f.lines('sent').length, 1, f.logText())
+  const message = JSON.parse(f.lines('sent')[0])
+  assert.match(message.body, /TIMEOUT/u)
+})
+
+test('JP-83 截止時間砍掉：前一次 TPEX_NOT_PUBLISHED，第二次 collector 自己印 TIMEOUT → 仍為 BLOCKED 與 TIMEOUT', (t) => {
+  const f = runDeadlineScenario(t, {
+    now: '2026-12-04T15:37:26+08:00',
+    scriptBody: `
+      if [ "$(wc -l < attempts)" -eq 1 ]; then
+        echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-04' >&2
+        exit 1
+      fi
+      echo 'POSTCLOSE_FAILURE TIMEOUT' >&2
+      exit 1`,
+  })
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.lines('attempts').length, 2, f.logText())
+  assert.equal(f.witness.status, 'BLOCKED', f.logText())
+  assert.doesNotMatch(f.logText(), /POSTCLOSE_DEADLINE_KILLED|killed=1/u)
+  assert.match(f.logText(), /RETRY_BUDGET phase=editorial-intake-postclose-collect kind=TIMEOUT attempt=2$/m)
+  assert.equal(f.lines('sent').length, 1, f.logText())
+  const message = JSON.parse(f.lines('sent')[0])
+  assert.match(message.body, /TIMEOUT/u)
+})
