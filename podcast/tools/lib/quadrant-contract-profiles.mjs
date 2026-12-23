@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 
 export const UNIFIED_RULER_FROM_EPISODE = 84
 const LEGACY_PROFILE_SHA256 = '6481deae70d08c5a5dfda2a9ad2190b2126d9a47050938bee7de8a5778a782ec'
-const EP84_PROFILE_SHA256 = '302f7e693d2dab590874d20b3c6b83ede96dd5aa54deffa020839fc31e6480d5'
+const EP84_PROFILE_SHA256 = '08841bbdfe7632660482c84afc2d25a17ba3b2c173dd8a344cc1854c8791a3e7'
 
 function parseEpisodeNumber(episode) {
   if (episode == null) return null

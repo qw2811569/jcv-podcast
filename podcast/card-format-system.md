@@ -135,7 +135,7 @@ R075（依 R076 clarification 更正轉寫）：開獎名單＝「下週族群�
 **鎖死（每集不變）**：
 - 封面主標＝`下週<br>誰先表態？`（Noto Serif TC 900 / 140px / line-height 1.1 / letter-spacing 4px / 版位固定）。**不改字**（不換「誰接棒/誰延續」）。
 - 浮水印：封面`表態`·開獎`開獎`·矩陣`籌碼`·排行`表態`。封面 footer 只留`觀念分享 · 非投資建議`（R067；刪去右欄重複方法句）。
-- **R068（2026-10-12(Mon)）覆蓋 R067 卡面刪字標準**：只留股名、代號、張數／報酬／超額數字、判定、日期／觀察窗、頁碼／期數、必要格／欄標題，免責句「觀念分享 · 非投資建議」全組封面一處。解釋讀法、算法、口徑或過去成績的字一律刪，事實也不例外；拿不準就刪。封面盤勢 kicker／說明副標移出，只留主標、下週日期與檔數。卡②計價窗留最短完整日期，不印收盤、還原總報酬／基準說明。卡③只留兩個必要資料窗、股票資料與張數單位，不印市場母體、產業／上市櫃註記或重複象限檔數。卡④只留觀察週、格標題／判斷與股票資料；Q1 只寫「不選股／有候選」，歷史成績句、交易日數、方法註記不印。historical_record、報酬口徑、來源、issued_at、契約、計分母體與被刪說明留在 JSON／修訂收據，不改數值。已發布歷史版本仍依 sealed bytes 重播。
+- **R068（2026-10-12(Mon)）覆蓋 R067 卡面刪字標準**：只留股名、代號、張數／報酬／超額數字、判定、日期／觀察窗、頁碼／期數、必要格／欄標題，免責句「觀念分享 · 非投資建議」全組封面一處。解釋讀法、算法、口徑或過去成績的字一律刪，事實也不例外；拿不準就刪。封面盤勢 kicker／說明副標移出，只留主標、下週日期與檔數。卡②計價窗留最短完整日期，不印收盤、還原總報酬／基準說明。卡③只留兩個必要資料窗、股票資料與張數單位，不印市場母體、產業／上市櫃註記或重複象限檔數。卡④只留觀察週、格標題／判斷與股票資料；Q1 只寫「不選股／有候選」，歷史成績句、交易日數、方法註記不印。（EP84 名單起，名單卡的開獎尺那一句例外。）historical_record、報酬口徑、來源、issued_at、契約、計分母體與被刪說明留在 JSON／修訂收據，不改數值。已發布歷史版本仍依 sealed bytes 重播。
 - EP62 文案修訂是 append-only 鏈：R067 接 R066；R068 接前版 COMPLETED entry，綁 R068 LF line SHA、前版 journal prefix、完整 before/after bytes 與同 subject Codex＋Claude 1080／240 ACCEPT。`prepare-ep62-copy-cleanup.mjs --r068` 只產候選，`apply-ep62-copy-cleanup.mjs --check` 唯讀驗證；雙簽後才登記並換活檔。既有 journal、seal 與留存原件不可改寫；resolver／直接讀者以最新 COMPLETED 層為當版，pending BLOCK。
 - 色彩節奏：淺→淺→淺→深（排行頁獨占深色收尾）。top bar 格式`韭菜之聲 EP.NN · 下週族群表態`＋`截至 M/D · X/4`；EP58 起已發行版用完整 `YYYY-MM-DD(Www)`，後續可沿用，但星期必由日期計算（§4.5 E.1），不得自行手填。
 
@@ -458,7 +458,7 @@ Qwen / GLM 文案檢查：
 | `CARD-COPY-04` | AI 文案病 §13.5C 疊格言／D 工整對仗、§13.5F 自我指涉 | **收據制**：`check-card-process` 逐項要填發現，空白 FAIL | MANUAL·收據 BLOCK | ✅ live |
 | `CARD-COPY-05` | 禁解釋製作過程（「那兩檔在另一份卡」） | **收據制**：同上 | MANUAL·收據 BLOCK | ✅ live |
 | `CARD-CARRIER-01` | 週更事件 carousel 公開卡面直接寫判斷，禁「我／我們」重複自稱；Podcast 口播不在 scope | `weekly-taiwan-watch.mjs` 依 `scope_id` 掃 cover／slot 公開欄位，profile 釘住 preview label；mutation 同時驗 weekly 兩 scope 與 Podcast 邊界 | BLOCK | ✅ live |
-| `CARD-STRATEGY-PRIVATE-01` | hybrid 「下週族群表態」公開卡只給名單、實際表現與結論；選股維度、精確門檻、容量／現金席、「尺」與錄後改尺製程是內部策略資產 | `check-card-qa.mjs` 掃 rendered opening／forecast surfaces（含 CSS generated content），並對 hybrid `.rule`、全部 `.q-sig`／`.q-cash`、`.quad-take`、`.ruling-disclosure` 做結構斷言 | BLOCK | ✅ live · legacy 規則顯示邊界及文字／結構 mutation 覆蓋 |
+| `CARD-STRATEGY-PRIVATE-01` | hybrid 「下週族群表態」公開卡只給名單、實際表現與結論；選股維度、精確門檻、容量／現金席、「尺」與錄後改尺製程是內部策略資產（EP84 名單起，名單卡印的開獎尺那一句是公開內容，不在此列。） | `check-card-qa.mjs` 掃 rendered opening／forecast surfaces（含 CSS generated content），並對 hybrid `.rule`、全部 `.q-sig`／`.q-cash`、`.quad-take`、`.ruling-disclosure` 做結構斷言 | BLOCK | ✅ live · legacy 規則顯示邊界及文字／結構 mutation 覆蓋 |
 | `CARD-ILLO-02` | 生歪就重生：一輪 4 張、最多 3 輪（§I 12） | **收據制**：要寫跑幾輪、留哪張，或 n/a | MANUAL·收據 BLOCK | ✅ live |
 | `CARD-PROC-01` | 動手前必 audit 既有成品，不得 invent | **收據制**：`audited[]` 必須列**真的存在的路徑**，只寫「有查」FAIL | MANUAL·收據 BLOCK | ✅ live |
 | `CARD-PROC-02` | 設計／文案定案不得 solo（鐵律 7） | **收據制**：`reviewers[]` < 2 個名字直接 FAIL | MANUAL·收據 BLOCK | ✅ live |

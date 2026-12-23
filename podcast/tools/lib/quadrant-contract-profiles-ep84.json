@@ -6,7 +6,7 @@
     "quadrants-v2.q1-ambush@2": {
       "direction": "outperform",
       "issued_for_new_calls_from": "EP84",
-      "note": "①偷偷埋伏（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（六位小數）；> +2pp 中、>= +10pp 大中、-2pp 至 +2pp 含兩端平手、< -2pp 失準。",
+      "note": "①偷偷埋伏（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（小數四位）；> +2pp 中、>= +10pp 大中、-2pp 至 +2pp 含兩端平手、< -2pp 失準。",
       "threshold": {
         "metric": "excess_return_vs_taiex_total_return_pp",
         "hit": "excess > +2",
@@ -18,7 +18,7 @@
       "direction": "underperform",
       "supersedes": "quadrants-v2.q2-no-chase@2",
       "issued_for_new_calls_from": "EP84",
-      "note": "②追高別上（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（六位小數）；< -2pp 中、<= -10pp 大中、-2pp 至 +2pp 含兩端平手、> +2pp 失準。",
+      "note": "②追高別上（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（小數四位）；< -2pp 中、<= -10pp 大中、-2pp 至 +2pp 含兩端平手、> +2pp 失準。",
       "threshold": {
         "metric": "excess_return_vs_taiex_total_return_pp",
         "hit": "excess < -2",
@@ -30,7 +30,7 @@
       "direction": "underperform",
       "supersedes": "quadrants-v2.q3-flow-out@1",
       "issued_for_new_calls_from": "EP84",
-      "note": "③流出要避（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（六位小數）；< -2pp 中、<= -10pp 大中、-2pp 至 +2pp 含兩端平手、> +2pp 失準。",
+      "note": "③流出要避（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（小數四位）；< -2pp 中、<= -10pp 大中、-2pp 至 +2pp 含兩端平手、> +2pp 失準。",
       "threshold": {
         "metric": "excess_return_vs_taiex_total_return_pp",
         "hit": "excess < -2",
@@ -42,7 +42,7 @@
       "direction": "underperform",
       "supersedes": "quadrants-v2.q4-divergence-avoid@3",
       "issued_for_new_calls_from": "EP84",
-      "note": "④看戲別當佈局（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（六位小數）；< -2pp 中、<= -10pp 大中、-2pp 至 +2pp 含兩端平手、> +2pp 失準。",
+      "note": "④看戲別當佈局（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（小數四位）；< -2pp 中、<= -10pp 大中、-2pp 至 +2pp 含兩端平手、> +2pp 失準。",
       "threshold": {
         "metric": "excess_return_vs_taiex_total_return_pp",
         "hit": "excess < -2",

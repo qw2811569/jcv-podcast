@@ -291,7 +291,8 @@ test('2. EP83 同一組 13 個差距經 compute-verdicts 整支跑，維持改�
     clockIso: '2026-12-18T11:00:00Z', calls: FAKE_CALLS_4,
   })
   assert.notEqual(q1Attempt.r.status, 0)
-  assert.match(q1Attempt.r.stderr, /scan-roster/u)
+  assert.match(q1Attempt.r.stderr, /scan-roster 與原卡 roster 象限／順序不符/u)
+  assert.doesNotMatch(q1Attempt.r.stderr, /缺 main_ranking/u)
 })
 
 test('3. EP84 照錄音入帳收「大中」，凍結、開獎、驗證與 calls-stats 全程通過並計入命中率', (t) => {
