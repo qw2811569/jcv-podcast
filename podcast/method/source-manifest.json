@@ -7,8 +7,8 @@
   "sources": {
     "podcast/decisions/owner-rulings.jsonl": "0ec0854d23343e42b16afecd7be4f1b139dec928ab81f7b9c1ebad42ad1ceb09",
     "podcast/editorial-method.md": "d3862475aaf4578ae8ddc33cad4fd4b5a7192a4e2b249c25f456d983a4ac4af7",
-    "podcast/card-format-system.md": "cfc0b78bbd4024fafd88906736dc0ba4b7b73c029a800af50113db4f5171ad4d",
-    "podcast/ep-planning-checklist.md": "49c71c352983ee659f3d190dfe553a7be1a1046a9d6d0478a7b6b8f86a4d957e",
+    "podcast/card-format-system.md": "d29e7bbbb1aae2ec03331ef01fb8004a4bf9a23c9815aa09c082097f09b178cb",
+    "podcast/ep-planning-checklist.md": "d4e0a9c116d853c4c9c8305879be1de4d2ebc0f8031631b6ffda71e6216b9b43",
     "podcast/tools/episode-types.json": "2d62315ce7f2f676133b52d92c5a5eada2efdf014b44e477af038df569516a81",
     "podcast/tools/lib/weekly-taiwan-watch.mjs": "1a77dcd083699001e94926f0abc2f963a8725c2926b80b29c92ddb2adb2a6046",
     "podcast/tools/lib/weekly-taiwan-watch-render.mjs": "a47a6cf261ee00c8af1a8f9487dc232cec7f1b7a9dd15bbca61bfdda49c5d36f",
@@ -95,10 +95,10 @@
   },
   "source_of_truth": "repo owner-rulings latest applicable decision; release/p3-drive-flow-v3 plus exact R075 from PR #64",
   "note": "Repo/CI review pins shell and canonical method separately. Header SHA covers body; feed raw SHA covers full file. App reads header values and does not compute hashes. Rule edits do not require repackaging the shell. Lane-1 delivery.json remains an author declaration, not a byte receipt; R075 card roster/editorial distinction and all release delivery/card-material rules are preserved in method.",
-  "method_version": "0.8.14",
+  "method_version": "0.8.15",
   "method_sha256": {
-    "app-card-rules.md": "47f5eeebeead7abec667761257280908064aa6d619d17da18f62526832aeb347",
-    "app-writing-rules.md": "52652150b1d89357770f8adb08f5b88fa78c4d9395c62a66492cc2e2d56c2fbb",
-    "delivery-contract.md": "53e74757dce4c365ed89433cc7f2cf98004f9bfbd08922ea7f38d20413f2e607"
+    "app-card-rules.md": "dfdab123ce3a24ed1304662f152cbe78b0d0ac3c90cb33ed246940671d6f1099",
+    "app-writing-rules.md": "88e86efb2e45360c81c09a6b6581a28a2e68c8de01f4f4dac7b6881b57b89bb6",
+    "delivery-contract.md": "7afe0a8499ce760d8d4648260cd16dbca7cc3f52af8582c9e1a5083bd1373a23"
   }
 }

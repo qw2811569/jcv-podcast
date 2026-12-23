@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "40e241b542006735bfca7adbc18a091a407a8114a131cc5e976156ac60a505f4"
+      "sha256": "b86dd00fc5ea2e986a9013a900a945779d515dbdbf46d56deab84b1692726cf0"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -135,7 +135,7 @@
     },
     {
       "path": "podcast/card-format-system.md",
-      "sha256": "cfc0b78bbd4024fafd88906736dc0ba4b7b73c029a800af50113db4f5171ad4d"
+      "sha256": "d29e7bbbb1aae2ec03331ef01fb8004a4bf9a23c9815aa09c082097f09b178cb"
     },
     {
       "path": "podcast/course-transfer-current.md",
@@ -211,7 +211,7 @@
     },
     {
       "path": "podcast/ep-planning-checklist.md",
-      "sha256": "49c71c352983ee659f3d190dfe553a7be1a1046a9d6d0478a7b6b8f86a4d957e"
+      "sha256": "d4e0a9c116d853c4c9c8305879be1de4d2ebc0f8031631b6ffda71e6216b9b43"
     },
     {
       "path": "podcast/episode-workflow.md",
@@ -1055,7 +1055,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "56aa78315aaba5364d0d489213f98c58bd066a7934d32ff5e774327019915bf4"
+      "sha256": "dbf80b3f1bdb194d81e11425748425c8901975d4a39feb382c0b6a7295036478"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1114,12 +1114,16 @@
       "sha256": "2a737f889ed0a410faa86e8ab8560216ac260bb16385ca76d12ee969f6494c6d"
     },
     {
+      "path": "podcast/tools/lib/quadrant-contract-profiles-ep84.json",
+      "sha256": "08841bbdfe7632660482c84afc2d25a17ba3b2c173dd8a344cc1854c8791a3e7"
+    },
+    {
       "path": "podcast/tools/lib/quadrant-contract-profiles.json",
       "sha256": "6481deae70d08c5a5dfda2a9ad2190b2126d9a47050938bee7de8a5778a782ec"
     },
     {
       "path": "podcast/tools/lib/quadrant-contract-profiles.mjs",
-      "sha256": "d452746e20d3c20a6efb9e63211b9334e5ee69c5cd302c5874b4b1fe96048ad7"
+      "sha256": "8bf576692b97a206f7a579ad9d7c66b3e6381208eb3d0ffeb8b9d9e088248456"
     },
     {
       "path": "podcast/tools/lib/recording-adaptation-chain.mjs",
