@@ -135,7 +135,7 @@
     },
     {
       "path": "podcast/card-format-system.md",
-      "sha256": "6738674dba5e5343ff1eb02fb80d396fcd8c61885a9e4f4f7f21208fbbae274f"
+      "sha256": "d29e7bbbb1aae2ec03331ef01fb8004a4bf9a23c9815aa09c082097f09b178cb"
     },
     {
       "path": "podcast/course-transfer-current.md",
@@ -1115,7 +1115,7 @@
     },
     {
       "path": "podcast/tools/lib/quadrant-contract-profiles-ep84.json",
-      "sha256": "302f7e693d2dab590874d20b3c6b83ede96dd5aa54deffa020839fc31e6480d5"
+      "sha256": "08841bbdfe7632660482c84afc2d25a17ba3b2c173dd8a344cc1854c8791a3e7"
     },
     {
       "path": "podcast/tools/lib/quadrant-contract-profiles.json",
@@ -1123,7 +1123,7 @@
     },
     {
       "path": "podcast/tools/lib/quadrant-contract-profiles.mjs",
-      "sha256": "96ee102b4a52109fc0d70fb33cb3f8f1deaaaa7772e3790633245fe05cd44761"
+      "sha256": "8bf576692b97a206f7a579ad9d7c66b3e6381208eb3d0ffeb8b9d9e088248456"
     },
     {
       "path": "podcast/tools/lib/recording-adaptation-chain.mjs",
