@@ -228,10 +228,23 @@ test('官方查無資料（盤後提早抓）不寫 cache，下一輪重抓拿�
     for (const rawPath of createdRaw) if (fs.existsSync(rawPath)) fs.rmSync(rawPath)
   })
 
-  const early = await fetchOfficial('https://fixture.invalid/t86', cacheKey)
+  // JP-83 minor 9：查無資料 log 須印出 stat 原文以便除錯
+  const logs = []
+  const origError = console.error
+  console.error = (...args) => logs.push(args.join(' '))
+  let early
+  try {
+    early = await fetchOfficial('https://fixture.invalid/t86', cacheKey)
+  } finally {
+    console.error = origError
+  }
   createdRaw.push(path.join(podcastDir, 'data/raw', `${early.raw_sha256}.json`))
   assert.equal(early.json.total, 0)
   assert.equal(fs.existsSync(cachePath), false, '空回應不得寫進 cache')
+  assert.ok(
+    logs.some((line) => line.includes('官方回查無資料') && line.includes('stat="很抱歉，沒有符合條件的資料!"')),
+    logs.join('\n'),
+  )
 
   published = true
   const later = await fetchOfficial('https://fixture.invalid/t86', cacheKey)

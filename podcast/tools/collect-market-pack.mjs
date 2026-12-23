@@ -320,6 +320,8 @@ async function collectTwse(iso) {
     if (iso === process.env.JCV_POSTCLOSE_DATE && isTwseNotPublishedResponse(json, iso)) {
       pairingFailure = `TWSE_NOT_PUBLISHED ${iso}`
       errors.push(`${iso} TWSE MI_INDEX 尚未發布`)
+    } else if (iso === process.env.JCV_POSTCLOSE_DATE) {
+      console.error(`[collect-market-pack] ${iso} TWSE MI_INDEX 未認得（stat=${JSON.stringify(json?.stat ?? null)} date=${JSON.stringify(json?.date ?? null)}）`)
     }
     return null
   }
@@ -357,12 +359,35 @@ async function collectTwse(iso) {
     `fmtqik_${ymd(iso)}`,
     iso,
   )
+  const isPostcloseTwseDay = iso === process.env.JCV_POSTCLOSE_DATE
+  if (!fmt?.data?.length && isPostcloseTwseDay && isTwseNotPublishedResponse(fmt, iso)) {
+    console.error(`[collect-market-pack] ${iso} TWSE FMTQIK 月表尚無當日列，等待重試`)
+    pairingFailure = `TWSE_NOT_PUBLISHED ${iso}`
+    errors.push(`${iso} TWSE FMTQIK 尚未發布`)
+    return null
+  }
   const fmtFields = fmt.fields ?? []
   const fmtDateIdx = colIndex(fmtFields, '日期')
   const fmtTurnoverIdx = colIndex(fmtFields, '成交金額')
   const fmtIndexIdx = colIndex(fmtFields, '發行量加權股價指數')
   const fmtRow = (fmt.data ?? []).find((row) => rocToIso(row[fmtDateIdx]) === iso)
-  if (!fmtRow) throw new Error(`${iso} TWSE FMTQIK 月表找不到目標交易日`)
+  if (!fmtRow) {
+    const fmtStatOk = fmt.stat == null
+      || (typeof fmt.stat === 'string' && fmt.stat.trim().toLowerCase() === 'ok')
+    const parsedDates = Array.isArray(fmt.data)
+      ? fmt.data.map((row) => rocToIso(row?.[fmtDateIdx]))
+      : []
+    const monthPending = parsedDates.length > 0
+      && parsedDates.every((d) => d !== null && d < iso)
+      && parsedDates.some((d) => d.startsWith(iso.slice(0, 7)))
+    if (isPostcloseTwseDay && fmtStatOk && monthPending) {
+      console.error(`[collect-market-pack] ${iso} TWSE FMTQIK 月表尚無當日列，等待重試`)
+      pairingFailure = `TWSE_NOT_PUBLISHED ${iso}`
+      errors.push(`${iso} TWSE FMTQIK 尚未發布`)
+      return null
+    }
+    throw new Error(`${iso} TWSE FMTQIK 月表找不到目標交易日`)
+  }
   const turnover = num(fmtRow[fmtTurnoverIdx])
   const fmtClose = num(fmtRow[fmtIndexIdx])
   if (!Number.isFinite(fmtClose) || Math.abs(fmtClose - close) > 0.01) {
@@ -505,6 +530,7 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     // 上市已有行情。只有當日（或本次 postclose 目標日）明確空表或官方查無資料才算晚到；
     // 歷史缺口、系統錯誤、欄位消失、日期錯誤仍回 null（UNPAIRED）。
     if (isCurrentPostcloseDay && isTpexNotPublishedResponse(hl, iso)) return TPEX_NOT_PUBLISHED
+    console.error(`[collect-market-pack] ${iso} TPEx highlight 未認得（stat=${JSON.stringify(hl?.stat ?? null)} date=${JSON.stringify(hl?.date ?? null)}）`)
     return null
   }
   const f = t.fields
@@ -527,6 +553,7 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     // highlight 已公布但 dailyQuotes 仍是當日明確空表（官方分批公布）→ 回 TPEX_NOT_PUBLISHED 交同輪重試。
     // 注意不可先 errors.push，否則外層再 push 會變 errors.length === 2 而印成 MULTIPLE。
     if (isCurrentPostcloseDay && isTpexNotPublishedResponse(dq, iso)) return TPEX_NOT_PUBLISHED
+    console.error(`[collect-market-pack] ${iso} TPEx dailyQuotes 未認得（stat=${JSON.stringify(dq?.stat ?? null)} date=${JSON.stringify(dq?.date ?? null)}）`)
     errors.push(`${iso} TPEx 缺 dailyQuotes，無法算普通股廣度`)
     return null
   }
@@ -618,7 +645,8 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
   const turnoverM = g('本日總成交值(佰萬元)')
 
   const indexTable = (tradingIndex.tables ?? []).find((table) => String(table.title ?? '').includes('日成交量值指數'))
-  if (!indexTable && isCurrentPostcloseDay && isTpexNotPublishedResponse(tradingIndex, iso)) {
+  if (!indexTable?.data?.length && isCurrentPostcloseDay && isTpexNotPublishedResponse(tradingIndex, iso)) {
+    console.error(`[collect-market-pack] ${iso} TPEx tradingIndex 月表尚無當日列，等待重試`)
     return TPEX_NOT_PUBLISHED
   }
   const indexDateIdx = colIndex(indexTable?.fields ?? [], '日期')
@@ -634,6 +662,7 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
       && parsedDates.every((d) => d !== null && d < iso)
       && parsedDates.some((d) => d.startsWith(iso.slice(0, 7)))
     if (isCurrentPostcloseDay && (isTpexNotPublishedResponse(tradingIndex, iso) || (indexStatOk && monthPending))) {
+      console.error(`[collect-market-pack] ${iso} TPEx tradingIndex 月表尚無當日列，等待重試`)
       return TPEX_NOT_PUBLISHED
     }
     throw new Error(`${iso} TPEx tradingIndex 月表找不到目標交易日`)

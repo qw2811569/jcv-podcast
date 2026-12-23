@@ -343,7 +343,10 @@ export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, fo
   // 持久化留在 retry loop **外**。寫檔失敗（EACCES／ENOSPC／EISDIR）是本機問題，
   // 網路那邊已經成功了，回頭重抓一次官方站毫無意義。
   if (isOfficialNoDataResponse(json)) {
-    console.error(`[official-fetch] ${cacheKey} 官方回查無資料，不寫 cache（可能尚未公布，下一輪重抓）`)
+    const statNote = json && typeof json === 'object' && !Array.isArray(json) && json.stat != null
+      ? `（stat=${JSON.stringify(String(json.stat).slice(0, 80))}）`
+      : ''
+    console.error(`[official-fetch] ${cacheKey} 官方回查無資料${statNote}，不寫 cache（可能尚未公布，下一輪重抓）`)
   } else {
     fs.writeFileSync(cached, JSON.stringify(json))
   }

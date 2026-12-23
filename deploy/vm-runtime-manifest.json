@@ -571,7 +571,7 @@
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
-      "sha256": "3c9f20002c56b49bfdb23aaf4f495a4c745596efb03fe287aaf06eb398b472e4"
+      "sha256": "05b845982f3798deb0ef31f08d01e10e6ddab549141b6619424f2d860db262cd"
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",
@@ -1019,7 +1019,7 @@
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
-      "sha256": "9b7b03cfd37132cb5940c00358b95c12049f48ec92a4c3bec2f8701f45388aa2"
+      "sha256": "c4f9d4f15d25ba1144ca58ac96bb0614c77c721f7a8bdd064b72b343d1b5c50c"
     },
     {
       "path": "podcast/tools/lib/market-pack-quote-raw.mjs",
