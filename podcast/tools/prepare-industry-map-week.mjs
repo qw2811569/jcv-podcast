@@ -626,7 +626,7 @@ function newPreparedEntry(podcastDir, contract, week, plan) {
 // registry 已 published 且當下重驗 RSS 證實上架，就照 finalize covered 的同一套證明自動結算。
 // registry 未 published 時不查 RSS（RSS 對帳是 sync-published-registry 的工作，這裡不改 registry），直接擋並說明。
 // 失敗一律丟錯；呼叫端會整批放棄，不寫半套 state。
-function autoSettleCovered(podcastDir, entry, triggerEpisode, rssFile) {
+function autoSettleCovered(podcastDir, entry, triggerEpisode, rssFile, rssContext = null) {
   let contract
   try {
     contract = loadEpisodeContract({ podcastDir, episodeArg: entry.episode })
@@ -640,7 +640,7 @@ function autoSettleCovered(podcastDir, entry, triggerEpisode, rssFile) {
   }
   let proof
   try {
-    proof = rssPublicationProof(podcastDir, entry.episode, rssFile)
+    proof = rssPublicationProof(podcastDir, entry.episode, rssFile, rssContext)
     assertPublicationRef(proof, entry, `${entry.episode}.publication_ref`)
   } catch (error) {
     const wrapped = new Error(`${entry.episode} 無法自動結算：RSS 結果＝${error.message}`)
@@ -673,7 +673,7 @@ function episodeNumber(episodeArg) {
 // deferred 是本人記下的「未完成」，不自動改寫；registry 沒有那一週的集數（真的停播）也照舊擋。
 // #233 agy minor：前面已有未結 deferred 週時 lessonBlockers 注定擋下，不白抓 RSS；
 // RSS 讀不到（exit 3／程式沒跑完）就整輪停，不對後面每個缺漏週逐集重抓、疊加逾時。
-function autoSettleMissingWeeks(podcastDir, season, week, state, plan, contract, rssFile, settled) {
+function autoSettleMissingWeeks(podcastDir, season, week, state, plan, contract, rssFile, settled, rssContext = null) {
   const failures = []
   const covered = coveredWeeks(state)
   const deferred = deferredEntries(state)
@@ -696,7 +696,7 @@ function autoSettleMissingWeeks(podcastDir, season, week, state, plan, contract,
     try {
       const priorContract = loadEpisodeContract({ podcastDir, episodeArg })
       const entry = newPreparedEntry(podcastDir, priorContract, prior, plan)
-      autoSettleCovered(podcastDir, entry, contract.episodeArg, rssFile)
+      autoSettleCovered(podcastDir, entry, contract.episodeArg, rssFile, rssContext)
       state.episodes.push(entry)
       settled.push(entry)
     } catch (error) {
@@ -725,13 +725,14 @@ function prepareState(podcastDir, contract, previous, { rssFile } = {}) {
     return { state, disposition: 'REFRESHED', entry: refresh, autoSettled: [] }
   }
   const autoSettled = []
+  const rssContext = { lastGoodOnly: false }
   const unresolved = state.episodes.find((entry) => entry.stage === 'prepared')
   if (unresolved) {
     if (episodeNumber(unresolved.episode) >= contract.episode) {
       throw new Error(`${unresolved.episode} 仍是 prepared；先依 actual transcript finalize，不能猜進度或跳到 ${contract.episodeArg}`)
     }
     try {
-      autoSettleCovered(podcastDir, unresolved, contract.episodeArg, rssFile)
+      autoSettleCovered(podcastDir, unresolved, contract.episodeArg, rssFile, rssContext)
     } catch (error) {
       throw new Error(`${unresolved.episode} 仍是 prepared；先依 actual transcript finalize，不能猜進度或跳到 ${contract.episodeArg}\n`
         + `自動結算未成立：${error.message}`)
@@ -750,7 +751,7 @@ function prepareState(podcastDir, contract, previous, { rssFile } = {}) {
   }
   let blockers = lessonBlockers(season, week, state)
   if (blockers.length) {
-    const failures = autoSettleMissingWeeks(podcastDir, season, week, state, plan, contract, rssFile, autoSettled)
+    const failures = autoSettleMissingWeeks(podcastDir, season, week, state, plan, contract, rssFile, autoSettled, rssContext)
     blockers = lessonBlockers(season, week, state)
     if (blockers.length || failures.length) {
       throw new Error([...blockers, ...failures.map((item) => `自動結算未成立：${item}`)].join('\n'))
@@ -960,9 +961,10 @@ function assertAutoSettlement(entry, label) {
   }
 }
 
-function rssPublicationProof(podcastDir, episodeArg, rssFile) {
+function rssPublicationProof(podcastDir, episodeArg, rssFile, rssContext = null) {
   const args = [path.join(path.dirname(THIS_FILE), 'sync-published-registry.py'), '--podcast-dir', podcastDir, '--proof', episodeArg]
   if (rssFile) args.push('--rss-file', rssFile)
+  else if (rssContext?.lastGoodOnly) args.push('--last-good-only')
   // 固定系統 Python：與 post-close-trigger.sh 呼叫同一支工具時一致，不隨 PATH 變成 Homebrew 版本。
   const child = spawnSync(SYSTEM_PYTHON, args, { encoding: 'utf8', timeout: 60_000 })
   if (child.status !== 0) {
@@ -976,6 +978,8 @@ function rssPublicationProof(podcastDir, episodeArg, rssFile) {
   let parsed
   try { parsed = JSON.parse(child.stdout) } catch { throw new Error(`${episodeArg} RSS 上架證明不是 JSON`) }
   if (parsed?.status !== 'PROVEN' || parsed.proof?.episode !== episodeArg) throw new Error(`${episodeArg} RSS 上架證明不完整`)
+  // 同一輪已得知連不上改用存檔後，後續集數直接只讀存檔，不再逐集重等連線逾時。
+  if (!rssFile && rssContext && parsed.rss_source === 'last_good') rssContext.lastGoodOnly = true
   // 當下讀不到 RSS、改用上次抓到的那份時，查驗時間是那份的抓取時間，不是現在。
   const checkedAt = parsed.rss_source === 'last_good' ? parsed.rss_fetched_at : new Date().toISOString()
   return { role: 'rss_publication', ...parsed.proof, rss_sha256: parsed.rss_sha256, checked_at: checkedAt }

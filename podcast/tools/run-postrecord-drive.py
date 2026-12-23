@@ -331,6 +331,7 @@ def tick(root, settings, drive, *, now=None, rss_bytes=None, transcribe=None, do
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return {'status': 'BUSY'}
+        injected_now = now is not None
         now = now or datetime.now(timezone.utc)
         attempt = now.strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex
         report = {'schema': 'podcast-transcript-status/v1', 'attempted_at': now.isoformat(),
@@ -353,7 +354,17 @@ def tick(root, settings, drive, *, now=None, rss_bytes=None, transcribe=None, do
         try:
             expected_sources = source_identity(root)
             rss = worker.rss_module(root)
-            raw = rss.load_rss(None) if rss_bytes is None else rss_bytes
+            if rss_bytes is None:
+                raw, rss_source, rss_fetched_at, fetched_dt = rss.fetch_rss_with_fallback(
+                    root, now=now if injected_now else None)
+                report['rss_source'] = rss_source
+                report['rss_fetched_at'] = rss_fetched_at
+                publish_cutoff = fetched_dt if rss_source == 'last_good' else now
+            else:
+                raw = rss_bytes
+                report['rss_source'] = 'provided'
+                report['rss_fetched_at'] = None
+                publish_cutoff = now
             episodes, grouped, registry, rss = inventory(root, settings, raw, now)
             report['scheduled_episodes'] = episodes
             for episode in episodes:
@@ -371,8 +382,8 @@ def tick(root, settings, drive, *, now=None, rss_bytes=None, transcribe=None, do
                     if items:
                         published, proof = rss.evidence_for(items[0], episode)
                         if episode in registry:
-                            rss.check_dates(published, proof, registry[episode], episode, now)
-                        if published <= now:
+                            rss.check_dates(published, proof, registry[episode], episode, publish_cutoff)
+                        if published <= publish_cutoff:
                             source = {'kind': 'firstory_rss', 'url': items[0].find('enclosure').get('url').strip(), 'proof': proof}
                             result['audio_source'] = source
                     result.update(run_episode(root, settings, drive, episode, source, fd,
