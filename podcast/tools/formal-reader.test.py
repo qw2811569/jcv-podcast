@@ -652,4 +652,336 @@ class FeedCapacityTest(unittest.TestCase):
                 self.collect(root)
             self.assertEqual([p for p in looked if 'outside' in p], [])
 
+
+class PdfCapacityDeferralTest(unittest.TestCase):
+    """JP-79: PDFs collect last and degrade only capacity overflow to gaps."""
+    MiB = 1024 * 1024
+    collect = ReaderTest.collect
+    materials_tree = ReaderTest.materials_tree
+
+    def pin(self, root, rel):
+        raw = (root / rel).read_bytes()
+        return {'path': rel, 'bytes': len(raw), 'sha256': sha(raw)}
+
+    def episode_tree(self, root, slot):
+        if slot == 'fri':
+            put = self.materials_tree(root)
+            return put, 'ep68', {'episode': 'auto', 'air_date': '2026-10-30', 'slot': 'fri'}
+        def put(rel, raw):
+            p = root / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(raw)
+        put('episode-registry.json', json.dumps({'active_episode': 'ep69', 'episodes': {
+            'ep69': {'episode': 69, 'air_date': '2026-11-04', 'slot_type': 'wed', 'status': 'in_production'},
+            'ep67': {'episode': 67, 'air_date': '2026-10-28', 'slot_type': 'wed', 'status': 'published'}}}).encode())
+        return put, 'ep69', {'episode': 'ep69', 'air_date': '2026-11-04', 'slot': 'wed'}
+
+    def research_bytes(self, snapshot):
+        card_paths = set(snapshot['card_plan_paths'])
+        return sum(r['bytes'] for r in snapshot['files'] if r['path'] not in card_paths)
+
+    def test_over_capacity_pdfs_degrade_to_gaps_while_keeping_brief_and_fitting_pdfs_wed_and_fri(self):
+        for slot in ('wed', 'fri'):
+            with self.subTest(slot=slot), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); put, ep, request = self.episode_tree(root, slot)
+                put(f'{ep}/editorial-intake-sources/notes.json', b'{"notes":"kept"}')
+                put('data/raw/doc-a.pdf', b'%PDF-a' + b'a' * 394)
+                put('data/raw/doc-b.pdf', b'%PDF-b' + b'b' * 1394)
+                put('data/raw/doc-follow.pdf', b'%PDF-f' + b'f' * 1194)
+                put(f'{ep}/editorial-intake-sources/glob-only.pdf', b'%PDF-g' + b'g' * 1094)
+                brief = {
+                    'episode': ep, 'air_date': request['air_date'], 'slot_type': slot, 'phase': 'research',
+                    'required_inputs': [
+                        self.pin(root, f'{ep}/editorial-intake-sources/notes.json'),
+                        self.pin(root, 'data/raw/doc-a.pdf'),
+                        self.pin(root, 'data/raw/doc-b.pdf'),
+                    ],
+                    'supporting': [{'path': 'data/raw/doc-follow.pdf'}],
+                }
+                put(f'{ep}/cowork/brief.research.json', json.dumps(brief).encode())
+                non_pdf_paths = {'episode-registry.json', f'{ep}/cowork/brief.research.json',
+                                 f'{ep}/editorial-intake-sources/notes.json'}
+                non_pdf_bytes = sum((root / rel).stat().st_size for rel in non_pdf_paths)
+                doc_a_bytes = (root / 'data/raw/doc-a.pdf').stat().st_size
+                with patch.object(m, 'MAX_TOTAL', non_pdf_bytes + doc_a_bytes):
+                    snapshot = self.collect(root, request)
+                files_by_path = {r['path']: r for r in snapshot['files']}
+                self.assertIn(f'{ep}/cowork/brief.research.json', files_by_path)
+                self.assertIn(f'{ep}/editorial-intake-sources/notes.json', files_by_path)
+                self.assertIn('data/raw/doc-a.pdf', files_by_path)
+                kept = files_by_path['data/raw/doc-a.pdf']
+                raw_a = (root / 'data/raw/doc-a.pdf').read_bytes()
+                self.assertEqual((kept['bytes'], kept['sha256'], base64.b64decode(kept['base64'])),
+                                 (len(raw_a), sha(raw_a), raw_a))
+                self.assertEqual(kept['readback']['sha256'], sha(raw_a))
+                skipped = {'data/raw/doc-b.pdf', 'data/raw/doc-follow.pdf', f'{ep}/editorial-intake-sources/glob-only.pdf'}
+                for rel in skipped:
+                    self.assertNotIn(rel, files_by_path)
+                    self.assertEqual(snapshot['gaps'].count(f'{rel}:capacity'), 1)
+                gapped_paths = {gap.split(':', 1)[0] for gap in snapshot['gaps']}
+                self.assertFalse(gapped_paths & set(files_by_path))
+                self.assertEqual(m.transport_plan(snapshot)['transport']['max_total_bytes'],
+                                 m.MAX_TOTAL + m.MAX_CARD_TOTAL)
+
+                # Single-file limit on PDF degrades to capacity gap too.
+                with patch.object(m, 'MAX_FILE', 900):
+                    per_file = self.collect(root, request)
+                per_file_paths = {r['path'] for r in per_file['files']}
+                self.assertIn('data/raw/doc-a.pdf', per_file_paths)
+                for rel in skipped:
+                    self.assertNotIn(rel, per_file_paths)
+                    self.assertIn(f'{rel}:capacity', per_file['gaps'])
+
+                # MAX_FILES reached before deferred PDFs degrades them to capacity gaps.
+                with patch.object(m, 'MAX_FILES', len(non_pdf_paths) + 1):
+                    capped_count = self.collect(root, request)
+                count_paths = {r['path'] for r in capped_count['files']}
+                self.assertIn('data/raw/doc-a.pdf', count_paths)
+                for rel in skipped:
+                    self.assertNotIn(rel, count_paths)
+                    self.assertIn(f'{rel}:capacity', capped_count['gaps'])
+
+    def test_smaller_pdf_after_oversized_pdf_still_fits_in_brief_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, ep, request = self.episode_tree(root, 'wed')
+            put(f'{ep}/editorial-intake-sources/notes.json', b'{"ok":true}')
+            put('data/raw/doc-first.pdf', b'%PDF-1' + b'1' * 114)
+            put('data/raw/doc-big.pdf', b'%PDF-2' + b'2' * 894)
+            put('data/raw/doc-small.pdf', b'%PDF-3' + b'3' * 114)
+            brief = {
+                'episode': ep, 'air_date': request['air_date'], 'slot_type': 'wed', 'phase': 'research',
+                'required_inputs': [
+                    self.pin(root, f'{ep}/editorial-intake-sources/notes.json'),
+                    self.pin(root, 'data/raw/doc-first.pdf'),
+                    self.pin(root, 'data/raw/doc-big.pdf'),
+                    self.pin(root, 'data/raw/doc-small.pdf'),
+                ],
+            }
+            put(f'{ep}/cowork/brief.research.json', json.dumps(brief).encode())
+            full = self.collect(root, request)
+            pdfs = {'data/raw/doc-first.pdf', 'data/raw/doc-big.pdf', 'data/raw/doc-small.pdf'}
+            non_pdf_bytes = sum(r['bytes'] for r in full['files']
+                                if r['path'] not in set(full['card_plan_paths']) and r['path'] not in pdfs)
+            with patch.object(m, 'MAX_TOTAL', non_pdf_bytes + 240):
+                snapshot = self.collect(root, request)
+            paths = [r['path'] for r in snapshot['files']]
+            self.assertIn('data/raw/doc-first.pdf', paths)
+            self.assertIn('data/raw/doc-small.pdf', paths)
+            self.assertNotIn('data/raw/doc-big.pdf', paths)
+            self.assertLess(paths.index('data/raw/doc-first.pdf'), paths.index('data/raw/doc-small.pdf'))
+            self.assertIn('data/raw/doc-big.pdf:capacity', snapshot['gaps'])
+            self.assertNotIn('data/raw/doc-first.pdf:capacity', snapshot['gaps'])
+            self.assertNotIn('data/raw/doc-small.pdf:capacity', snapshot['gaps'])
+
+    def test_pdf_integrity_symlink_uppercase_escape_and_missing_keep_existing_rules(self):
+        # SHA mismatch and byte-size mismatch stop both under and over capacity.
+        for over_cap in (False, True):
+            for fault in ('sha', 'bytes'):
+                with self.subTest(over_cap=over_cap, fault=fault), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp); put, ep, request = self.episode_tree(root, 'wed')
+                    put('data/raw/doc-check.pdf', b'%PDF-check' + b'x' * 1200)
+                    ref = self.pin(root, 'data/raw/doc-check.pdf')
+                    if fault == 'sha':
+                        ref['sha256'] = '0' * 64
+                    else:
+                        ref['bytes'] += 1
+                    brief = {'required_inputs': [ref]}
+                    put(f'{ep}/cowork/brief.research.json', json.dumps(brief).encode())
+                    # Keep brief/registry inside budget even in over_cap case by using MAX_FILE for the PDF.
+                    patcher = patch.object(m, 'MAX_FILE', 900) if over_cap else patch.object(m, 'MAX_TOTAL', m.MAX_TOTAL)
+                    with patcher, self.assertRaisesRegex(ValueError, r'^SOURCE_REFERENCE_BINDING_MISMATCH: data/raw/doc-check\.pdf$'):
+                        self.collect(root, request)
+
+        # Duplicate required_inputs entry for an over-capacity PDF with mismatched pin stops too.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, ep, request = self.episode_tree(root, 'wed')
+            put('data/raw/doc-dup.pdf', b'%PDF-dup' + b'x' * 1200)
+            good = self.pin(root, 'data/raw/doc-dup.pdf')
+            bad = {**good, 'sha256': 'f' * 64}
+            put(f'{ep}/cowork/brief.research.json', json.dumps({'required_inputs': [good, bad]}).encode())
+            with patch.object(m, 'MAX_FILE', 900), self.assertRaisesRegex(ValueError, r'^SOURCE_REFERENCE_BINDING_MISMATCH: data/raw/doc-dup\.pdf$'):
+                self.collect(root, request)
+
+        # Symlink PDF (valid target, broken target, symlinked parent) stops under and over capacity.
+        for over_cap in (False, True):
+            for kind in ('target', 'broken', 'parent'):
+                with self.subTest(over_cap=over_cap, kind=kind), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp); put, ep, request = self.episode_tree(root, 'wed')
+                    rel = 'data/raw/doc-link.pdf'
+                    payload = b'%PDF-real' + b'y' * 1200
+                    target = root / 'elsewhere/real.pdf'
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(payload)
+                    if kind == 'target':
+                        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                        (root / rel).symlink_to(target)
+                    elif kind == 'broken':
+                        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                        (root / rel).symlink_to(root / 'elsewhere/missing.pdf')
+                    else:
+                        (root / 'data').mkdir(parents=True, exist_ok=True)
+                        (root / 'data/raw').symlink_to(target.parent)
+                        (root / 'elsewhere/doc-link.pdf').write_bytes(payload)
+                    ref = {'path': rel, 'bytes': len(payload), 'sha256': sha(payload)}
+                    put(f'{ep}/cowork/brief.research.json', json.dumps({'required_inputs': [ref]}).encode())
+                    patcher = patch.object(m, 'MAX_FILE', 900) if over_cap else patch.object(m, 'MAX_TOTAL', m.MAX_TOTAL)
+                    with patcher, self.assertRaisesRegex(ValueError, r'^SOURCE_REQUIRED_SYMLINK: data/raw/doc-link\.pdf$'):
+                        self.collect(root, request)
+
+        # Uppercase .PDF is NOT treated as .pdf: stops with SOURCE_CAPACITY_EXCEEDED (non-mac)
+        # and SOURCE_PATH_ESCAPE (mac_local).
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, ep, request = self.episode_tree(root, 'wed')
+            put('data/raw/doc-upper.PDF', b'%PDF-up' + b'u' * 1200)
+            put(f'{ep}/cowork/brief.research.json', json.dumps({'required_inputs': [self.pin(root, 'data/raw/doc-upper.PDF')]}).encode())
+            with patch.object(m, 'MAX_FILE', 900), self.assertRaisesRegex(ValueError, r'^SOURCE_CAPACITY_EXCEEDED: data/raw/doc-upper\.PDF'):
+                self.collect(root, request)
+        with tempfile.TemporaryDirectory() as tmp:
+            helper = MacFormalRootTest()
+            volume, clone, root = helper.tree(Path(tmp).resolve())
+            put = self.materials_tree(root)
+            put('data/raw/doc-upper.PDF', b'%PDF-up')
+            put('ep68/cowork/brief.research.json', json.dumps({'required_inputs': [self.pin(root, 'data/raw/doc-upper.PDF')]}).encode())
+            request = {'episode': 'auto', 'air_date': '2026-10-30', 'slot': 'fri', 'require_active': True}
+            with self.assertRaisesRegex(ValueError, '^SOURCE_PATH_ESCAPE$'):
+                helper.context(volume, clone, root, call=lambda: m.collect(request, mac_local=True))
+
+        # Path escape PDFs are refused before any outside filesystem lookup.
+        for bad in ('ep68/../../outside.pdf', '/etc/outside.pdf', 'ep68\\bad.pdf', 'ep68//bad.pdf'):
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                root = base / 'podcast'; root.mkdir()
+                put, ep, request = self.episode_tree(root, 'fri')
+                (base / 'outside.pdf').write_bytes(b'%PDF-out')
+                put(f'{ep}/cowork/brief.research.json', json.dumps({'required_inputs': [{'path': bad, 'bytes': 8, 'sha256': 'a' * 64}]}).encode())
+                looked = []
+                def spy(name):
+                    original = getattr(Path, name)
+                    def wrapper(path, *args, **kwargs):
+                        looked.append(str(path)); return original(path, *args, **kwargs)
+                    return patch.object(Path, name, wrapper)
+                with spy('exists'), spy('is_symlink'), spy('is_file'), spy('stat'), spy('lstat'), \
+                        self.assertRaisesRegex(ValueError, '^SOURCE_PATH_ESCAPE$'):
+                    self.collect(root, request)
+                self.assertEqual([p for p in looked if 'outside.pdf' in p], [])
+
+        # Missing PDF in required_inputs stays a :missing gap; directory at PDF path stops.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, ep, request = self.episode_tree(root, 'wed')
+            put(f'{ep}/cowork/brief.research.json', json.dumps({'required_inputs': [
+                {'path': 'data/raw/missing.pdf', 'bytes': 1, 'sha256': 'a' * 64}]}).encode())
+            snapshot = self.collect(root, request)
+            self.assertIn('data/raw/missing.pdf:missing', snapshot['gaps'])
+            (root / 'data/raw/dir.pdf').mkdir(parents=True)
+            put(f'{ep}/cowork/brief.research.json', json.dumps({'required_inputs': [
+                {'path': 'data/raw/dir.pdf', 'bytes': 1, 'sha256': 'a' * 64}]}).encode())
+            with self.assertRaisesRegex(ValueError, r'^SOURCE_REQUIRED_MISSING: data/raw/dir\.pdf$'):
+                self.collect(root, request)
+
+    def test_non_pdf_required_input_over_capacity_still_stops_and_limits_unchanged(self):
+        self.assertEqual((m.MAX_TOTAL, m.MAX_CARD_TOTAL, m.MAX_FILE, m.MAX_CARD_FILE, m.MAX_FILES),
+                         (256 * self.MiB, 96 * self.MiB, 32 * self.MiB, 32 * self.MiB, 800))
+        for rel, body in (('ep69/editorial-intake-sources/big.json', b'{"p":"' + b'x' * 800 + b'"}'),
+                          ('ep69/editorial-intake-sources/big.md', b'm' * 800)):
+            with self.subTest(rel=rel), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); put, ep, request = self.episode_tree(root, 'wed')
+                put(rel, body)
+                put(f'{ep}/cowork/brief.research.json', json.dumps({'required_inputs': [self.pin(root, rel)]}).encode())
+                full = self.collect(root, request)
+                used = self.research_bytes(full)
+                with patch.object(m, 'MAX_TOTAL', used - 1), \
+                        self.assertRaisesRegex(ValueError, '^SOURCE_CAPACITY_EXCEEDED: ' + re.escape(rel) + r' \([0-9.]+/[0-9.]+ MiB\)$'):
+                    self.collect(root, request)
+
+    def test_deferred_pdfs_never_crowd_out_friday_published_calls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, ep, request = self.episode_tree(root, 'fri')
+            calls = json.dumps({'episode': 'ep66', 'source': 'owner-ruled-card', 'verdict_source': 'recorded',
+                                'pad': 'p' * 300}).encode()
+            put('ep66/published-calls.json', calls)
+            put('ep66/frozen-calls.json', b'{"frozen":true}')
+            put('data/raw/doc-large-req.pdf', b'%PDF-lr' + b'r' * 900)
+            put('data/raw/doc-small-req.pdf', b'%PDF-sr' + b's' * 120)
+            put('data/raw/doc-large-follow.pdf', b'%PDF-lf' + b'f' * 700)
+            put(f'{ep}/editorial-intake-sources/doc-large-glob.pdf', b'%PDF-lg' + b'g' * 650)
+            brief = {
+                'episode': ep, 'air_date': request['air_date'], 'slot_type': 'fri', 'phase': 'research',
+                'required_inputs': [
+                    self.pin(root, 'data/raw/doc-large-req.pdf'),
+                    self.pin(root, 'data/raw/doc-small-req.pdf'),
+                ],
+                'supporting': [{'path': 'data/raw/doc-large-follow.pdf'}],
+            }
+            put(f'{ep}/cowork/brief.research.json', json.dumps(brief).encode())
+            pdfs = {'data/raw/doc-large-req.pdf', 'data/raw/doc-small-req.pdf',
+                    'data/raw/doc-large-follow.pdf', f'{ep}/editorial-intake-sources/doc-large-glob.pdf'}
+            non_pdf_paths = {'episode-registry.json', f'{ep}/cowork/brief.research.json', 'ep66/published-calls.json'}
+            non_pdf_bytes = sum((root / rel).stat().st_size for rel in non_pdf_paths)
+            small_bytes = (root / 'data/raw/doc-small-req.pdf').stat().st_size
+            with patch.object(m, 'MAX_TOTAL', non_pdf_bytes + small_bytes):
+                snapshot = self.collect(root, request)
+            paths = [r['path'] for r in snapshot['files']]
+            self.assertIn('ep66/published-calls.json', paths)
+            self.assertIn('data/raw/doc-small-req.pdf', paths)
+            self.assertLess(paths.index('ep66/published-calls.json'), paths.index('data/raw/doc-small-req.pdf'))
+            self.assertNotIn('ep66/frozen-calls.json', paths)
+            for rel in pdfs - {'data/raw/doc-small-req.pdf'}:
+                self.assertNotIn(rel, paths)
+                self.assertIn(f'{rel}:capacity', snapshot['gaps'])
+            # When non-PDFs alone leave no room for published-calls.json, it still stops.
+            with patch.object(m, 'MAX_TOTAL', non_pdf_bytes - 1), \
+                    self.assertRaisesRegex(ValueError, r'^SOURCE_CAPACITY_EXCEEDED: ep66/published-calls\.json \([0-9.]+/[0-9.]+ MiB\)$'):
+                self.collect(root, request)
+
+    def test_under_capacity_collects_exact_same_file_set_and_mainline_only_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put, ep, request = self.episode_tree(root, 'fri')
+            put('ep66/published-calls.json', json.dumps({'episode': 'ep66', 'pad': 'p'}).encode())
+            put(f'{ep}/editorial-intake-sources/notes.json', b'{"notes":true}')
+            put(f'{ep}/editorial-intake-sources/extra.pdf', b'%PDF-extra')
+            put('data/raw/req.pdf', b'%PDF-req')
+            put('data/raw/follow.json', b'{"follow":true}')
+            put('data/raw/follow.pdf', b'%PDF-follow')
+            brief = {
+                'episode': ep, 'air_date': request['air_date'], 'slot_type': 'fri', 'phase': 'research',
+                'required_inputs': [
+                    self.pin(root, f'{ep}/editorial-intake-sources/notes.json'),
+                    self.pin(root, 'data/raw/req.pdf'),
+                ],
+                'supporting': [{'path': 'data/raw/follow.json'}, {'path': 'data/raw/follow.pdf'}],
+            }
+            put(f'{ep}/cowork/brief.research.json', json.dumps(brief).encode())
+            snapshot = self.collect(root, request)
+            expected_paths = {
+                'episode-registry.json',
+                f'{ep}/cowork/brief.research.json',
+                f'{ep}/editorial-intake-sources/notes.json',
+                f'{ep}/editorial-intake-sources/extra.pdf',
+                'data/raw/req.pdf',
+                'data/raw/follow.json',
+                'data/raw/follow.pdf',
+                'ep66/published-calls.json',
+                'ep66/deliverables.json',
+                'ep66/每週台股大小事/EP66-cards.html',
+                'ep66/每週台股大小事/EP66-cards-01.png',
+                f'{ep}/下週族群風向/card-data.json',
+                'vendor/fonts/SOURCE.json',
+                'vendor/fonts/Gloock-Regular.ttf',
+            }
+            self.assertEqual(snapshot['files'][0]['path'], 'episode-registry.json')
+            self.assertEqual({r['path'] for r in snapshot['files']}, expected_paths)
+            self.assertFalse(any(':capacity' in gap for gap in snapshot['gaps']))
+            for row in snapshot['files']:
+                raw = (root / row['path']).read_bytes()
+                self.assertEqual((row['bytes'], row['sha256'], base64.b64decode(row['base64'])),
+                                 (len(raw), sha(raw), raw))
+                self.assertEqual(row['readback']['sha256'], sha(raw))
+
+            # mainline_only branch remains isolated from brief and PDFs.
+            issuance_path = f'{ep}/{m.MAINLINE_ISSUANCE}'
+            put(issuance_path, b'{"issuance":"ok"}')
+            with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen',
+                    side_effect=lambda req, timeout: io.BytesIO(m.IDENTITY[req.full_url.split('/computeMetadata/v1/')[1]].encode())):
+                mainline = m.collect(request, mainline_only=True)
+            self.assertEqual({r['path'] for r in mainline['files']}, {'episode-registry.json', issuance_path})
+
+
 if __name__ == '__main__': unittest.main()
