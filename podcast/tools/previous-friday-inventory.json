@@ -466,6 +466,7 @@
     "tools/lib/hybrid-quadrant-selection.mjs",
     "tools/lib/imap-alert-client.mjs",
     "tools/lib/industry-map-import-plan.mjs",
+    "tools/lib/industry-map-policy.mjs",
     "tools/lib/input-tolerance.mjs",
     "tools/lib/instagram-publication.mjs",
     "tools/lib/market-closure.mjs",
