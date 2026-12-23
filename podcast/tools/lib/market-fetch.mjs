@@ -182,6 +182,67 @@ export function isOfficialNoDataResponse(json) {
   return false
 }
 
+function hasWellFormedEmptyRows(json) {
+  if (json.tables !== undefined) {
+    if (!Array.isArray(json.tables)) return false
+    if (!json.tables.every((table) => (
+      table !== null
+      && typeof table === 'object'
+      && Array.isArray(table.data)
+      && table.data.length === 0
+    ))) return false
+  }
+  if (json.data !== undefined && (!Array.isArray(json.data) || json.data.length !== 0)) return false
+  if (json.aaData !== undefined && (!Array.isArray(json.aaData) || json.aaData.length !== 0)) return false
+  return true
+}
+
+function officialDateMatches(dateValue, iso, { allowRoc = false } = {}) {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(iso)) return false
+  if (dateValue == null) return true
+  if (typeof dateValue !== 'string') return false
+  const allowed = allowRoc ? [ymd(iso), iso, rocSlash(iso)] : [ymd(iso), iso]
+  return allowed.includes(dateValue.trim())
+}
+
+/**
+ * 嚴格判定上櫃當日「尚未公布」回應（僅用於同輪重試分類，比 cache 層的 isOfficialNoDataResponse 嚴格）：
+ * 必要條件為 isOfficialNoDataResponse(json)；此外日期（含 table.date）必須是 null 或等於 iso，
+ * 所有存在的資料列陣列都必須格式合法且為空，且 stat 必須是「查無資料…」或 ok/缺少。
+ * 系統錯誤、欄位消失、格式損壞、tables: [] 無查無資料訊息、或日期不符一律回 false。
+ */
+export function isTpexNotPublishedResponse(json, iso) {
+  if (json === null || typeof json !== 'object' || Array.isArray(json)) return false
+  if (!isOfficialNoDataResponse(json)) return false
+  if (!hasWellFormedEmptyRows(json)) return false
+  if (!officialDateMatches(json.date, iso, { allowRoc: true })) return false
+  if (Array.isArray(json.tables) && !json.tables.every((table) => officialDateMatches(table.date, iso, { allowRoc: true }))) {
+    return false
+  }
+  if (json.stat != null && typeof json.stat !== 'string') return false
+  const stat = json.stat != null ? json.stat.trim() : ''
+  const statNoData = json.stat != null && stat.startsWith('查無資料')
+  const statOk = json.stat == null || stat.toLowerCase() === 'ok'
+  if (!statNoData && !statOk) return false
+  const explicitEmptyTables = Array.isArray(json.tables) && json.tables.length > 0
+  const explicitZeroCount = json.total === 0 || json.totalCount === 0 || json.iTotalRecords === 0
+  return statNoData || explicitEmptyTables || explicitZeroCount
+}
+
+/**
+ * 嚴格判定上市當日「尚未公布」回應（僅用於同輪重試分類）：
+ * 必要條件為 isOfficialNoDataResponse(json)；日期必須是 null 或等於 iso（西元），
+ * stat 必須是「很抱歉，沒有符合條件的資料」系列（容許全/半形標點與句尾變化）。
+ * 「查詢日期大於今日／大於可查詢最大日期」等未來日期訊息與系統錯誤一律回 false。
+ */
+export function isTwseNotPublishedResponse(json, iso) {
+  if (json === null || typeof json !== 'object' || Array.isArray(json)) return false
+  if (!isOfficialNoDataResponse(json)) return false
+  if (!hasWellFormedEmptyRows(json)) return false
+  if (!officialDateMatches(json.date, iso)) return false
+  return typeof json.stat === 'string' && /^很抱歉[，,]?\s*沒有符合條件的資料[!！。.]?$/u.test(json.stat.trim())
+}
+
 // 測試／重放用的明確離線開關：不打官方站，cache 沒有就失敗；cache 裡的查無資料照用。
 export const officialOffline = () => process.env.PODCAST_OFFICIAL_OFFLINE === '1'
 

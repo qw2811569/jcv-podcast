@@ -25,7 +25,18 @@
 //     # 錄音優先：指定日只抓價格／廣度，不請求尚未定稿的 T86／TPEx 法人端點
 //   加 --out <dir> 指定輸出（預設 ep<N>/）
 import path from 'node:path'
-import { podcastDir, fetchOfficial, postcloseTransportKind, freezeRaw, colIndex, num, rocToIso, ymd } from './lib/market-fetch.mjs'
+import {
+  podcastDir,
+  fetchOfficial,
+  postcloseTransportKind,
+  freezeRaw,
+  colIndex,
+  num,
+  rocToIso,
+  ymd,
+  isTpexNotPublishedResponse,
+  isTwseNotPublishedResponse,
+} from './lib/market-fetch.mjs'
 import { isOrdinaryShare } from './lib/ordinary-share.mjs'
 import {
   buildRecordingFreshness,
@@ -97,6 +108,7 @@ if (recordingInstitutionalFallbackDate !== null) {
 // R31 §B3 定案：provisional 不進 canonical，final 蓋過先跑的。
 const nowTaipei = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short', timeStyle: 'medium' }).format(new Date())
 const todayTaipei = nowTaipei.slice(0, 10)
+const postcloseDate = process.env.JCV_POSTCLOSE_DATE || todayTaipei
 const hourTaipei = Number(nowTaipei.slice(11, 13))
 
 // 官方同一交易日會在盤後修訂。2026-07-29(Wed) 實際發生 BFI82U／TPEx
@@ -305,8 +317,7 @@ async function collectTwse(iso) {
   )
   if (json.stat !== 'OK' || !json.tables?.length) {
     // 未來與休市不等待；當日只有官方明確查無資料且日期相符才算晚到。
-    if (iso === process.env.JCV_POSTCLOSE_DATE && json.stat === '很抱歉，沒有符合條件的資料!'
-      && (json.date == null || [ymd(iso), iso].includes(json.date))) {
+    if (iso === process.env.JCV_POSTCLOSE_DATE && isTwseNotPublishedResponse(json, iso)) {
       pairingFailure = `TWSE_NOT_PUBLISHED ${iso}`
       errors.push(`${iso} TWSE MI_INDEX 尚未發布`)
     }
@@ -488,13 +499,12 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     `tpex_hl_${ymd(iso)}`,
     iso,
   )
+  const isCurrentPostcloseDay = iso === postcloseDate
   const t = hl.tables?.[0]
   if (!t?.data?.length) {
-    // 上市已有行情。只有明確空表或官方查無資料才可能是晚到，欄位消失、日期錯誤仍擋。
-    const empty = Array.isArray(hl.tables)
-      ? hl.tables.every(table => Array.isArray(table?.data) && table.data.length === 0)
-      : hl.total === 0 || hl.totalCount === 0 || hl.iTotalRecords === 0 || hl.stat === '查無資料'
-    if (empty && (hl.date == null || [ymd(iso), iso, roc].includes(hl.date))) return TPEX_NOT_PUBLISHED
+    // 上市已有行情。只有當日（或本次 postclose 目標日）明確空表或官方查無資料才算晚到；
+    // 歷史缺口、系統錯誤、欄位消失、日期錯誤仍回 null（UNPAIRED）。
+    if (isCurrentPostcloseDay && isTpexNotPublishedResponse(hl, iso)) return TPEX_NOT_PUBLISHED
     return null
   }
   const f = t.fields
@@ -513,7 +523,13 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     iso,
   )
   const qt = dq.tables?.[0]
-  if (!qt?.data?.length) { errors.push(`${iso} TPEx 缺 dailyQuotes，無法算普通股廣度`); return null }
+  if (!qt?.data?.length) {
+    // highlight 已公布但 dailyQuotes 仍是當日明確空表（官方分批公布）→ 回 TPEX_NOT_PUBLISHED 交同輪重試。
+    // 注意不可先 errors.push，否則外層再 push 會變 errors.length === 2 而印成 MULTIPLE。
+    if (isCurrentPostcloseDay && isTpexNotPublishedResponse(dq, iso)) return TPEX_NOT_PUBLISHED
+    errors.push(`${iso} TPEx 缺 dailyQuotes，無法算普通股廣度`)
+    return null
+  }
   const qi = {
     code: colIndex(qt.fields, '代號', '股票代號'),
     close: colIndex(qt.fields, '收盤', '收盤價'),
@@ -566,6 +582,9 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     detailRawSha256 = detailResult.raw_sha256
   }
   const it = ins?.tables?.[0]
+  if (includeInstitutional && !it?.data?.length && isCurrentPostcloseDay && isTpexNotPublishedResponse(ins, iso)) {
+    return TPEX_NOT_PUBLISHED
+  }
   const ACTOR_TP = [
     [/自營商\(自行買賣\)/, 'dealer_proprietary'], [/自營商\(避險\)/, 'dealer_hedge'],
     [/^　?投信$/, 'investment_trust'],
@@ -599,13 +618,35 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
   const turnoverM = g('本日總成交值(佰萬元)')
 
   const indexTable = (tradingIndex.tables ?? []).find((table) => String(table.title ?? '').includes('日成交量值指數'))
+  if (!indexTable && isCurrentPostcloseDay && isTpexNotPublishedResponse(tradingIndex, iso)) {
+    return TPEX_NOT_PUBLISHED
+  }
   const indexDateIdx = colIndex(indexTable?.fields ?? [], '日期')
   const indexCloseIdx = colIndex(indexTable?.fields ?? [], '櫃買指數')
   const indexRow = (indexTable?.data ?? []).find((item) => rocToIso(item[indexDateIdx]) === iso)
-  if (!indexRow) throw new Error(`${iso} TPEx tradingIndex 月表找不到目標交易日`)
+  if (!indexRow) {
+    const indexStatOk = tradingIndex.stat == null
+      || (typeof tradingIndex.stat === 'string' && tradingIndex.stat.trim().toLowerCase() === 'ok')
+    const parsedDates = Array.isArray(indexTable?.data)
+      ? indexTable.data.map((item) => rocToIso(item?.[indexDateIdx]))
+      : []
+    const monthPending = parsedDates.length > 0
+      && parsedDates.every((d) => d !== null && d < iso)
+      && parsedDates.some((d) => d.startsWith(iso.slice(0, 7)))
+    if (isCurrentPostcloseDay && (isTpexNotPublishedResponse(tradingIndex, iso) || (indexStatOk && monthPending))) {
+      return TPEX_NOT_PUBLISHED
+    }
+    throw new Error(`${iso} TPEx tradingIndex 月表找不到目標交易日`)
+  }
   const tradingIndexClose = num(indexRow[indexCloseIdx])
   if (!Number.isFinite(tradingIndexClose) || Math.abs(tradingIndexClose - close) > 0.01) {
     throw new Error(`${iso} TPEx highlight ${close} 與 tradingIndex ${tradingIndexClose} 不一致`)
+  }
+  if (includeInstitutional) {
+    const detailTable = (detail?.tables ?? []).find((table) => String(table.title ?? '').includes('三大法人買賣明細'))
+    if (!detailTable?.data?.length && isCurrentPostcloseDay && isTpexNotPublishedResponse(detail, iso)) {
+      return TPEX_NOT_PUBLISHED
+    }
   }
   const flowCross = includeInstitutional ? vwapLegWitness({
     iso,

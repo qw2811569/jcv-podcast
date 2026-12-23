@@ -2724,3 +2724,113 @@ test('JP-78 當日產業地圖被退件：記錄原因、同日同原因只通�
   assert.equal(secondReason.lines('sent').length, 2, secondReason.logText())
   assert.match(JSON.parse(secondReason.lines('sent')[1]).body, /industry-map-rejected（coverage-incomplete）/u)
 })
+
+// ── JP-83：真實 collect-market-pack → post-close-trigger 串接（離線 cache，不打官方站）──
+const JP83_HL_NOT_PUBLISHED = { date: '20260909', stat: '查無資料，請重新輸入日期查詢。' }
+const JP83_DQ_NOT_PUBLISHED = (compact, roc) => ({
+  date: compact,
+  tables: [{
+    title: '上櫃股票行情',
+    subtitle: '上櫃家數: 0家',
+    date: roc,
+    listedCompanies: '0',
+    totalTradingAmount: '0',
+    data: [],
+  }],
+})
+
+function setupJp83RealCollectorTrigger(t, { cacheFile, initialPayload, swapOnSecond = false }) {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  installRealMarketPackTools(fixture.podcastDir, { t86Missing: [], tpexMissing: [] })
+  installBoardCheckerStub(fixture.podcastDir)
+  installTestSender(fixture)
+  const cachePath = path.join(fixture.podcastDir, '.cache/official', cacheFile)
+  const publishedPath = `${cachePath}.published`
+  fs.copyFileSync(cachePath, publishedPath)
+  fs.writeFileSync(cachePath, JSON.stringify(initialPayload))
+  const swapSnippet = swapOnSecond
+    ? `if [ "\${JCV_POSTCLOSE_ATTEMPT:-1}" = "2" ]; then cp "${publishedPath}" "${cachePath}"; fi`
+    : ''
+  const fakeNode = `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+printf '%s\\n' "$*" >> invocations
+case "$1" in
+  *send-ops-alert.mjs) exec "${process.execPath}" "$@" ;;
+  *collect-market-pack.mjs)
+    echo try >> attempts
+    ${swapSnippet}
+    PODCAST_OFFICIAL_OFFLINE=1 exec "${process.execPath}" "$@" ;;
+  *check-market-pack.mjs|*promote-draft.mjs) PODCAST_OFFICIAL_OFFLINE=1 exec "${process.execPath}" "$@" ;;
+  *collect-sector-board.mjs) echo '{"fixture":"board"}' > ep53/sector-board.draft.json; exit 0 ;;
+  *check-sector-board.mjs) exit 0 ;;
+esac
+exit 0
+`
+  return () => runTrigger(fixture, fakeNode, {
+    ...JP30_WED_16,
+    env: { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' },
+  })
+}
+
+test('JP-83 2：真 collector → trigger，首次 highlight 尚未公布、第二次已公布 → 同輪成功且不告警', (t) => {
+  const f = setupJp83RealCollectorTrigger(t, {
+    cacheFile: 'tpex_hl_20260909.json',
+    initialPayload: JP83_HL_NOT_PUBLISHED,
+    swapOnSecond: true,
+  })()
+  assert.equal(f.child.status, 0, `${f.child.stderr}\n${f.logText()}`)
+  assert.equal(f.lines('attempts').length, 2)
+  assert.match(f.logText(), /POSTCLOSE_RETRY phase=market-pack-collect kind=TPEX_NOT_PUBLISHED attempt=1 wait=60/u)
+  const pack = JSON.parse(f.read('ep53/market-pack.json'))
+  assert.equal(pack.as_of, '2026-09-09')
+  assert.equal(f.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
+  assert.deepEqual(f.lines('sent'), [])
+})
+
+test('JP-83 4 串接：highlight 已公布、dailyQuotes 首次當日空表、第二次已公布 → 同輪成功且不告警', (t) => {
+  const f = setupJp83RealCollectorTrigger(t, {
+    cacheFile: 'tpex_q_20260909.json',
+    initialPayload: JP83_DQ_NOT_PUBLISHED('20260909', '115/09/09'),
+    swapOnSecond: true,
+  })()
+  assert.equal(f.child.status, 0, `${f.child.stderr}\n${f.logText()}`)
+  assert.equal(f.lines('attempts').length, 2)
+  assert.match(f.logText(), /POSTCLOSE_RETRY phase=market-pack-collect kind=TPEX_NOT_PUBLISHED attempt=1 wait=60/u)
+  assert.equal(JSON.parse(f.read('ep53/market-pack.json')).as_of, '2026-09-09')
+  assert.deepEqual(f.lines('sent'), [])
+})
+
+test('JP-83 5：真 collector → trigger，三次 highlight 都尚未公布 → 停下、只告警一次並寫出缺哪個檔', (t) => {
+  const f = setupJp83RealCollectorTrigger(t, {
+    cacheFile: 'tpex_hl_20260909.json',
+    initialPayload: JP83_HL_NOT_PUBLISHED,
+    swapOnSecond: false,
+  })()
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.lines('attempts').length, 3)
+  assert.equal(f.witness.status, 'PENDING_OFFICIAL_DATA')
+  assert.equal(f.witness.phase, 'market-pack-collect')
+  assert.equal(f.lines('sent').length, 1)
+  const message = JSON.parse(f.lines('sent')[0])
+  assert.match(message.body, /TPEX_NOT_PUBLISHED/u)
+  assert.match(message.body, /ep53\/market-pack\.json/u)
+  assert.match(message.body, /ep53\/cowork\/brief\.research\.json/u)
+  assert.equal(f.read('ep53/market-pack.json'), null)
+})
+
+for (const [label, cacheFile, payload] of [
+  ['系統錯誤 stat', 'tpex_hl_20260909.json', { date: '20260909', stat: '系統錯誤' }],
+  ['查無資料但錯日', 'tpex_hl_20260909.json', { date: '20260908', stat: '查無資料，請重新輸入日期查詢。' }],
+  ['空 tables 陣列無 stat', 'tpex_hl_20260909.json', { tables: [] }],
+  ['欄位消失（空物件）', 'tpex_hl_20260909.json', {}],
+  ['歷史日 dailyQuotes 空表', 'tpex_q_20260908.json', JP83_DQ_NOT_PUBLISHED('20260908', '115/09/08')],
+]) {
+  test(`JP-83 3 串接反例：${label} 只跑 1 次不重試，witness BLOCKED`, (t) => {
+    const f = setupJp83RealCollectorTrigger(t, { cacheFile, initialPayload: payload })()
+    assert.equal(f.child.status, 1, f.logText())
+    assert.equal(f.lines('attempts').length, 1)
+    assert.equal(f.witness.status, 'BLOCKED')
+    assert.doesNotMatch(f.logText(), /POSTCLOSE_RETRY/u)
+    assert.equal(f.read('ep53/market-pack.json'), null)
+  })
+}

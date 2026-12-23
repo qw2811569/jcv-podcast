@@ -571,7 +571,7 @@
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
-      "sha256": "f4ac10e78a8099fb308a20d960e3b93678333e55a83f41b9eab02e04541ea974"
+      "sha256": "3c9f20002c56b49bfdb23aaf4f495a4c745596efb03fe287aaf06eb398b472e4"
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",
@@ -591,7 +591,7 @@
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
-      "sha256": "6e6a649a1a509777ef6d5cf3e557c8c7b1f0b191e9f3513b76f29ff04a73e9b5"
+      "sha256": "6bde7060c64e9839537ee4ea9758ea68895a4e27a068cb335b22bbd8d339c050"
     },
     {
       "path": "podcast/tools/collect-tdcc-large-holders.mjs",
@@ -1019,7 +1019,7 @@
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
-      "sha256": "7f7d752add6fea549a2bc075ad412c79ae0f91f2ddde46a92f3d9b6de4ec7a02"
+      "sha256": "9b7b03cfd37132cb5940c00358b95c12049f48ec92a4c3bec2f8701f45388aa2"
     },
     {
       "path": "podcast/tools/lib/market-pack-quote-raw.mjs",
