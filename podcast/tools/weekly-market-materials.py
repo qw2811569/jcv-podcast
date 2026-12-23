@@ -46,6 +46,13 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
     """Reuse the mirror's immutable records and the app tool's full-universe calculation."""
     now=now or dt.datetime.now(market.TAIPEI)
     end=dt.date.fromisoformat(through);start=end-dt.timedelta(days=end.weekday())
+    week=market.week_dates(start.isoformat(),through)
+    try:
+        trading=[day.isoformat() for day in week if market.calendar_status(day.isoformat(),calendar_file)]
+    except (OSError, ValueError, TypeError):
+        trading=[]
+    if trading:
+        through=trading[-1]
     cache=root/'data-cache'; folder=cache/'twse';new=[];valid=[];gaps=[]
     for day in market.week_dates(start.isoformat(),through):
         iso=day.isoformat()
