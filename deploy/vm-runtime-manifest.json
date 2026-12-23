@@ -135,7 +135,7 @@
     },
     {
       "path": "podcast/card-format-system.md",
-      "sha256": "92d47229f4dfaee3f394504085e9e34b839a381126f806601366366f0ac22f73"
+      "sha256": "6738674dba5e5343ff1eb02fb80d396fcd8c61885a9e4f4f7f21208fbbae274f"
     },
     {
       "path": "podcast/course-transfer-current.md",
@@ -211,7 +211,7 @@
     },
     {
       "path": "podcast/ep-planning-checklist.md",
-      "sha256": "7a06e1ed78db49ae192c4e924991e33203264c1868a1320a313650e9d9cad15a"
+      "sha256": "d4e0a9c116d853c4c9c8305879be1de4d2ebc0f8031631b6ffda71e6216b9b43"
     },
     {
       "path": "podcast/episode-workflow.md",
@@ -1055,7 +1055,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "ac53f10f3b9fdeb5ebfed75436daa95361c1cbd2fbf4426c33e2536d583766ef"
+      "sha256": "dbf80b3f1bdb194d81e11425748425c8901975d4a39feb382c0b6a7295036478"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
