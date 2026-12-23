@@ -1321,3 +1321,30 @@ test('JP-82 fix 10: Friday pack 1 with bound brief and missing mainline decision
     assert.equal(s2.status, 'NO_NEW_FILES')
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
+
+test('JP-82 fix-5b: pack 1 missing numbers with researchReadyCore omits supplement promise', () => {
+  const sWed = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+  sWed.files = sWed.files.filter(f => f.path !== 'ep69/deliverables.json')
+  run(sWed, { dataAsOf: '2026-11-04', inspect(res) {
+    assert.equal(res.numbers_ready, false)
+    assert.equal(res.core_ready, true)
+    assert.equal(res.send_reason, 'research')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-11-04(Wed) 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；今天放料不會再補。'), note)
+    assert.ok(!note.includes('補送一起來'), note)
+    assert.ok(!note.includes('研究重點還沒到。先用這一包寫'), note)
+  } })
+
+  const sFri = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+  sFri.files = sFri.files.filter(f => f.path !== 'ep68/editorial-intake.postclose-delta.json')
+  run(sFri, { dataAsOf: '2026-10-30', inspect(res) {
+    assert.equal(res.numbers_ready, false)
+    assert.equal(res.core_ready, true)
+    assert.equal(res.send_reason, 'research')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-10-30(Fri) 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；18:40 那批再看一次。'), note)
+    assert.ok(!note.includes('補送一起來'), note)
+  } })
+})

@@ -447,7 +447,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
         ? `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還是沒到齊，18:40 那批再看一次。`
         : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還是沒到齊，今天放料不會再補。`)
       : (feedNumber === 1 && !lateFirst)
-        ? `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；到了會跟補送一起來。`
+        ? (researchReadyCore
+          ? (packet.slot === 'fri'
+            ? `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；18:40 那批再看一次。`
+            : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；今天放料不會再補。`)
+          : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；到了會跟補送一起來。`)
         : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字到這一批還是沒到齊。`)
     : ''
   const supplementHasBrief = supplement && candidateFiles.some(row => row.relative === `${episode}/cowork/brief.research.json`)
