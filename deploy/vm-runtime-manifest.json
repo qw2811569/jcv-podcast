@@ -1551,7 +1551,7 @@
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
-      "sha256": "4ae11de1f319172f62561de165d4fbe0f4d5401e394f35dbacabb7b859d7319b"
+      "sha256": "35c20331972c9fd4fefded6301988337a09a83aee6f9fab1030a74883be40f4f"
     },
     {
       "path": "podcast/tools/prepare-industry-map.mjs",
@@ -1819,7 +1819,7 @@
     },
     {
       "path": "podcast/tools/sync-published-registry.py",
-      "sha256": "48fb0565b7a7355502316badcbbc5a7204ff3129c95b13d60771917579c0b997"
+      "sha256": "60059140a4b3a5607177c6cb804d08ffc0c352b148a96f23ecb662ccb668fef7"
     },
     {
       "path": "podcast/tools/sync-staged-recording-notion.mjs",
