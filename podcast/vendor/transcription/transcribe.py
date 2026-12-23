@@ -72,7 +72,7 @@ def transcribe(args, model_class=None, opencc_class=None):
     prompt = load_prompt(args.prompt_file)
     txt_path, srt_path, plain_path = output_paths(args.audio, args.out_dir)
     txt_path.parent.mkdir(parents=True, exist_ok=True)
-    converter = opencc_class("s2twp")
+    converter = opencc_class("s2tw")
 
     print(f"loading model {args.model} ...", file=sys.stderr, flush=True)
     model = model_class(args.model, device="cpu", compute_type="int8")
