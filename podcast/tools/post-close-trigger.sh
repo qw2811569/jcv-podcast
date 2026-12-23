@@ -203,7 +203,7 @@ prepare_cowork() {
   # EP53 Wednesday 起交研究原料；Friday selection validation 仍由 handoff 的
   # EP54 門檻獨立管理，EP52 pilot 不由排程追溯重建。
   if [ "${ACTIVE_EPISODE#ep}" -lt 53 ]; then return 0; fi
-  local prepare_rc check_rc prepare_start mops_ids
+  local prepare_rc check_rc prepare_start mops_ids imap_reject_reason
   prepare_start=$(( $(wc -l < "$LOG") + 1 ))
   # 絕對截止一路傳入 materials，handoff 前置步驟花掉的時間不能重新起算。
   # 向下取整並預留兩秒給 collector 落檔，保留 JP-72 的通知與 flush 預算。
@@ -211,8 +211,17 @@ prepare_cowork() {
   JCV_MOPS_DEADLINE_MS=$(( ($(date +%s) + RETRY_UNTIL - SECONDS - 2) * 1000 )) \
   "$NODE_BIN" tools/run-cowork-handoff.mjs --episode "$ACTIVE_EPISODE" --phase research --mode prepare >> "$LOG" 2>&1
   prepare_rc=$?
+  imap_reject_reason="$(tail -n +"$prepare_start" "$LOG" | sed -nE "s/^IMAP_CANDIDATE_REJECTED episode=${ACTIVE_EPISODE} date=${TODAY} reason=([a-z0-9-]+)( .*)?$/\1/p" | tail -1)"
+  if [ -n "$imap_reject_reason" ]; then
+    echo "$(log_stamp) IMAP_CANDIDATE_REJECTED ${ACTIVE_EPISODE} reason=${imap_reject_reason}" >> "$LOG"
+    missing_alert industry-map-rejected "$imap_reject_reason"
+  fi
   if [ "$prepare_rc" -eq 75 ]; then
-    echo "$(log_stamp) IMAP_NOT_YET ${ACTIVE_EPISODE}；下個 tick 重試" >> "$LOG"
+    if [ -n "$imap_reject_reason" ]; then
+      echo "$(log_stamp) IMAP_NOT_YET ${ACTIVE_EPISODE} 當日產業地圖已發布但被退件（reason=${imap_reject_reason}）；下個 tick 重試" >> "$LOG"
+    else
+      echo "$(log_stamp) IMAP_NOT_YET ${ACTIVE_EPISODE}；下個 tick 重試" >> "$LOG"
+    fi
     return 0
   fi
   check_rc=-1
@@ -332,6 +341,7 @@ missing_alert() {
     sector-board-*) file=sector-board.json ;;
     weekly-scorecard-*) file="weekly-scorecard-*-data.json" ;;
     friday-route-declare) file=friday-release-route.json ;;
+    industry-map-rejected) file=cowork/industry-map-packet.json ;;
     cowork-brief-recheck) return ;; # JP-67 只通知當集名單漂移
     cowork-*|reveal-*|definition-lock-check|recording-*) file=cowork/brief.research.json ;;
     *) return ;;
@@ -342,7 +352,7 @@ missing_alert() {
     count="$(printf '%s\n' "$3" | awk -F, '{print NF}')"
     body="${body}；單季損益缺 $count 檔：$3"
   fi
-  if [ "$file" != cowork/brief.research.json ] && [ "${ACTIVE_EPISODE#ep}" -ge 53 ] && [ ! -f "$ACTIVE_EPISODE/cowork/brief.research.json" ]; then
+  if [ "$phase" != industry-map-rejected ] && [ "$file" != cowork/brief.research.json ] && [ "${ACTIVE_EPISODE#ep}" -ge 53 ] && [ ! -f "$ACTIVE_EPISODE/cowork/brief.research.json" ]; then
     body="${body}、$ACTIVE_EPISODE/cowork/brief.research.json"
   fi
   MISSING_BODY="$body"

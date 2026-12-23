@@ -140,7 +140,7 @@ export BK N PINS   # 第 3 節設定的同一組值；不 export 的話，下面
   - `plan.report` 是 `ready`，`candidate.checks` 四項都是 true。
   - `marketTradeDate` 等於當天日期，`packetSha256` 等於 producer `site/releases/<id>/release.json` 裡的 packet SHA。
 - `<ep>/cowork/industry-map-packet.json` 已存在；postclose 紀錄沒有 `IMAP_RANKING_DEFERRED`。
-- 16:45 前 producer 還沒發布時，只回 `IMAP_NOT_YET` 等下一輪，屬正常。
+- `15:55`（依 `industry-map-policy.json` 的 `deferAfterTaipei`）前 producer 還沒發布時，只回 `IMAP_NOT_YET` 等下一輪，不通知；若當天已發布但被退件，紀錄會寫出退件原因並走既有 post-close 管道同日同原因通知一次。`16:00` 那輪有合格包就用，沒有就 deferred 繼續產 brief。
 - 官方資料抓取紀錄 `[official-fetch] … "transport":"direct"`，不能出現 `ssh:jcv-dev`。
 
 ## 6. 本 PR 已做的唯讀證據（不能代替上面的正式驗收）

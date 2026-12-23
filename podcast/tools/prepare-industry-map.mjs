@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
 import { planImport } from './lib/industry-map-import-plan.mjs'
+import { loadIndustryMapPolicy } from './lib/industry-map-policy.mjs'
 import { createProducerReader, isProducerReader } from './lib/imap-producer-reader.mjs'
 export { createProducerReader }
 
@@ -79,6 +80,110 @@ export function validPacket(packet) {
   } catch { return false }
 }
 
+function validIsoDate(value) {
+  try {
+    dateLabel(value)
+    return true
+  } catch { return false }
+}
+
+function validPacketWithoutApprovalDate(packet) {
+  try {
+    if (packet.marketTradeDateLabel !== dateLabel(packet.marketTradeDate)) return false
+    dateLabel(packet.evaluationDate)
+    if (packet.baselineRef) dateLabel(packet.baselineRef.marketTradeDate)
+    for (const direction of packet.directions) dateLabel(direction.close.date)
+    return new Set(packet.directions.map(d => d.directionId)).size === packet.directions.length
+      && new Set(packet.directions.map(d => d.representative.code)).size === packet.directions.length
+  } catch { return false }
+}
+
+function onlyApprovalSchemaErrors(errors) {
+  return Array.isArray(errors) && errors.length > 0 && errors.every(err => {
+    const p = err?.instancePath ?? ''
+    if (p === '/judgment' || p.startsWith('/judgment/') || p === '/rubric' || p.startsWith('/rubric/')) return true
+    return p === '' && err?.keyword === 'required'
+      && (err.params?.missingProperty === 'judgment' || err.params?.missingProperty === 'rubric')
+  })
+}
+
+function producerApprovalFailure(packet, { expectedJudgmentSha256, expectedRubricSha256 }) {
+  if (expectedJudgmentSha256 === null) {
+    const j = packet?.judgment
+    const ok = Boolean(j) && typeof j === 'object' && !Array.isArray(j)
+      && typeof j.sha256 === 'string' && j.sha256.length === 64 && HASH.test(j.sha256)
+      && typeof j.bundleId === 'string' && j.bundleId.trim().length > 0
+      && validIsoDate(j.approvedAt)
+      && (!validIsoDate(packet?.marketTradeDate) || j.approvedAt <= packet.marketTradeDate)
+    if (!ok) return 'judgment-not-approved'
+  }
+  if (expectedRubricSha256 === null) {
+    const r = packet?.rubric
+    const ok = Boolean(r) && typeof r === 'object' && !Array.isArray(r)
+      && typeof r.sha256 === 'string' && r.sha256.length === 64 && HASH.test(r.sha256)
+      && typeof r.version === 'string' && r.version.trim().length > 0
+    if (!ok) return 'rubric-not-approved'
+  }
+  return null
+}
+
+function applyProducerApproval(plan, remote, { mode, expectedDate, frozen }) {
+  if (!remote?.approvalFailure) return plan
+  const rejectPlan = reason => ({
+    action: 'reject',
+    freeze: frozen,
+    writeVersion: false,
+    updateLatest: false,
+    report: mode === 'prefetch' ? 'delayed' : 'blocked',
+    reason,
+  })
+  if (plan.action === 'reject') {
+    if (plan.reason === 'schema-invalid' && remote.schemaFailedOnlyOnApproval) {
+      if (remote.candidate.marketTradeDate > expectedDate) return rejectPlan('future-trade-date')
+      if (remote.candidate.marketTradeDate < expectedDate) return rejectPlan('stale-trade-date')
+      return rejectPlan(remote.approvalFailure)
+    }
+    if (['coverage-incomplete', 'scenarios-missing'].includes(plan.reason)) {
+      return rejectPlan(remote.approvalFailure)
+    }
+    return plan
+  }
+  if (plan.action === 'keep-previous' || plan.reason === 'consumed' || plan.reason === 'repair-frozen-version') {
+    return plan
+  }
+  return rejectPlan(remote.approvalFailure)
+}
+
+function isSameDayRejection({ expectedDate, plan, candidate }) {
+  return Boolean(
+    candidate
+    && candidate.marketTradeDate === expectedDate
+    && plan?.action === 'reject'
+    && typeof plan.reason === 'string'
+    && plan.reason.length > 0
+    && !['stale-trade-date', 'future-trade-date', 'no-candidate'].includes(plan.reason)
+    && !plan.reason.startsWith('fetch-')
+  )
+}
+
+function notYetResult({ expectedDate, plan, candidate }) {
+  const rejectedSameDay = isSameDayRejection({ expectedDate, plan, candidate })
+  return {
+    status: 'IMAP_NOT_YET',
+    retryable: true,
+    expectedMarketTradeDate: expectedDate,
+    expectedMarketTradeDateLabel: dateLabel(expectedDate),
+    retryAfter: 'next-post-close-or-author-tick',
+    ...(rejectedSameDay ? {
+      rejectedSameDay: true,
+      rejectionReason: plan.reason,
+      candidateReleaseId: candidate.releaseId,
+      candidateMarketTradeDate: candidate.marketTradeDate,
+    } : {}),
+    plan: { ...plan, report: 'not-yet' },
+  }
+}
+
 
 // Importer and brief consumer serialize through the same lock; never steal it.
 export function withIndustryMapLock(podcastDir, action) {
@@ -147,7 +252,7 @@ function assertVerified(remote) {
   }
 }
 
-function remoteCandidate(root, reader, { requiredScenarios, requiredDirections, expectedRubricSha256 }) {
+function remoteCandidate(root, reader, { requiredScenarios, requiredDirections, expectedJudgmentSha256 = null, expectedRubricSha256, producerLocal = false }) {
   const latest = parse(fetch(reader, 'latest'))
   if (!RELEASE.test(latest.releaseId ?? '') || latest.releaseId.length !== 22
     || !HASH.test(latest.packetSha256 ?? '') || latest.packetSha256.length !== 64) throw new Error('http')
@@ -160,8 +265,10 @@ function remoteCandidate(root, reader, { requiredScenarios, requiredDirections, 
   const actualSha = digest(bytes)
   const version = read(root, `data/industry-map/versions/${actualSha}.json`)
   if (version && (!version.equals(bytes) || digest(version) !== actualSha)) throw new Error('IMAP_CACHE_CORRUPT')
-  const schemaValid = validPacket(packet)
-    && manifest.schema === 'imap.public-release/v1'
+  const ajvOk = validate(packet)
+  const ajvErrors = ajvOk ? null : [...(validate.errors ?? [])]
+  const packetOk = ajvOk && validPacket(packet)
+  const manifestCommonValid = manifest.schema === 'imap.public-release/v1'
     && packet.releaseId === latest.releaseId && manifest.releaseId === latest.releaseId
     && packet.marketTradeDate === latest.marketTradeDate && manifest.marketTradeDate === latest.marketTradeDate
     && manifest.files?.['packet.json']?.bytes === bytes.length
@@ -173,6 +280,14 @@ function remoteCandidate(root, reader, { requiredScenarios, requiredDirections, 
     && manifest.coverage?.directions === packet.coverage?.directions
     && manifest.coverage?.repriced === packet.coverage?.repriced
     && JSON.stringify(manifest.coverage?.notRepriced) === JSON.stringify(packet.coverage?.notRepriced)
+  const schemaValid = packetOk && manifestCommonValid
+  const approvalFailure = producerLocal ? producerApprovalFailure(packet, { expectedJudgmentSha256, expectedRubricSha256 }) : null
+  const schemaFailedOnlyOnApproval = producerLocal
+    && !schemaValid
+    && Boolean(approvalFailure)
+    && manifestCommonValid
+    && (ajvOk || onlyApprovalSchemaErrors(ajvErrors))
+    && validPacketWithoutApprovalDate(packet)
   const coverageComplete = schemaValid && packet.coverage.directions === 20
     && packet.coverage.repriced === 20 && packet.coverage.notRepriced.length === 0
     && packet.directions.length === 20 && packet.directions.every(d => d.close.date === packet.marketTradeDate)
@@ -184,19 +299,20 @@ function remoteCandidate(root, reader, { requiredScenarios, requiredDirections, 
       : status.status === 'normal' && latest.status === 'normal' && status.reasonCode === 'OK'
         && status.consecutiveFailures === 0 ? 'ok'
         : status.status === 'stale' ? 'stale' : status.status === 'stopped' ? 'failed' : 'unknown'
-  return { packet, bytes, candidate: { releaseId: latest.releaseId, packetSha256: latest.packetSha256,
-    marketTradeDate: latest.marketTradeDate,
-    judgmentSha256: HASH.test(packet.judgment?.sha256 ?? '') ? packet.judgment.sha256 : '0'.repeat(64),
-    status: normalizedStatus, cached: Boolean(version), checks: {
-      shaMatch: actualSha === latest.packetSha256 && actualSha === manifest.files?.['packet.json']?.sha256,
-      schemaValid, coverageComplete, requiredScenariosPresent,
-    } } }
+  return { packet, bytes, approvalFailure, schemaFailedOnlyOnApproval,
+    candidate: { releaseId: latest.releaseId, packetSha256: latest.packetSha256,
+      marketTradeDate: latest.marketTradeDate,
+      judgmentSha256: HASH.test(packet.judgment?.sha256 ?? '') ? packet.judgment.sha256 : '0'.repeat(64),
+      status: normalizedStatus, cached: Boolean(version), checks: {
+        shaMatch: actualSha === latest.packetSha256 && actualSha === manifest.files?.['packet.json']?.sha256,
+        schemaValid, coverageComplete, requiredScenariosPresent,
+      } } }
 }
 
-export function industryMapNotYet(expectedDate, now = new Date()) {
+export function industryMapNotYet(expectedDate, now = new Date(), { policyPath } = {}) {
   dateLabel(expectedDate)
   if (!Number.isFinite(now.getTime())) throw new Error('IMAP_INVALID_CLOCK')
-  const policy = JSON.parse(fs.readFileSync(new URL('./lib/industry-map-policy.json', import.meta.url)))
+  const policy = loadIndustryMapPolicy(policyPath)
   const cutoff = new Date(`${expectedDate}T${policy.deferAfterTaipei}:00+08:00`)
   if (!Number.isFinite(cutoff.getTime())) throw new Error('IMAP_INVALID_POLICY')
   return now < cutoff
@@ -204,7 +320,7 @@ export function industryMapNotYet(expectedDate, now = new Date()) {
 
 export function prepareIndustryMap({ podcastDir = path.join(import.meta.dirname, '..'), episode, mode,
   expectedDate, expectedJudgmentSha256 = null, expectedRubricSha256 = null,
-  requiredScenarios = [], requiredDirections = [], reader = null, localReaderDetails = null, now = new Date() } = {}) {
+  requiredScenarios = [], requiredDirections = [], reader = null, localReaderDetails = null, now = new Date(), policyPath } = {}) {
   if (!/^ep[0-9]+(?:-imap-dryrun)?$/u.test(episode ?? '')) throw new Error('IMAP_INVALID_EPISODE')
   dateLabel(expectedDate)
   if (!['prefetch', 'freeze'].includes(mode)) throw new Error('IMAP_INVALID_MODE')
@@ -229,22 +345,22 @@ export function prepareIndustryMap({ podcastDir = path.join(import.meta.dirname,
     ? { kind: 'ssh', destination: 'jcv-imap-reader@34.80.207.76', hostKeyAlias: 'compute.6713727124463636319' }
     : isProducerReader(reader) ? { ...reader.details }
       : localReaderDetails ?? { kind: 'injected-test', sha256: digest(Buffer.from(reader.toString())) }
+  const producerLocal = isProducerReader(reader)
   // Before the deadline, inspect without creating directories, locks or receipts.
   // A qualified candidate is revalidated under the existing importer lock below.
-  if (mode === 'freeze' && industryMapNotYet(expectedDate, now)
+  if (mode === 'freeze' && industryMapNotYet(expectedDate, now, { policyPath })
     && !readFrozen(root, episode) && !isConsumed(root, episode)) {
     protectEpisode(root, episode, mode)
-    let candidate = null, fetchError = null
-    try { candidate = remoteCandidate(root, reader, { requiredScenarios, requiredDirections, expectedRubricSha256 }).candidate }
+    let preRemote = null, fetchError = null
+    try { preRemote = remoteCandidate(root, reader, { requiredScenarios, requiredDirections, expectedJudgmentSha256, expectedRubricSha256, producerLocal }) }
     catch (error) {
       if (error.message.startsWith('IMAP_')) throw error
       fetchError = ['unauthorized', 'forbidden', 'timeout', 'http', 'login-html', 'network'].includes(error.message) ? error.message : 'network'
     }
-    const availability = planImport({ mode, episode: { id: episode, frozen: null, consumed: false },
-      expected: { marketTradeDate: expectedDate, judgmentSha256: expectedJudgmentSha256 }, latest: null, candidate, fetchError })
-    if (availability.report !== 'ready') return { status: 'IMAP_NOT_YET', retryable: true,
-      expectedMarketTradeDate: expectedDate, expectedMarketTradeDateLabel: dateLabel(expectedDate),
-      retryAfter: 'next-post-close-or-author-tick', plan: { ...availability, report: 'not-yet' } }
+    const planned = planImport({ mode, episode: { id: episode, frozen: null, consumed: false },
+      expected: { marketTradeDate: expectedDate, judgmentSha256: expectedJudgmentSha256 }, latest: null, candidate: preRemote?.candidate ?? null, fetchError })
+    const availability = applyProducerApproval(planned, preRemote, { mode, expectedDate, frozen: null })
+    if (availability.report !== 'ready') return notYetResult({ expectedDate, plan: availability, candidate: preRemote?.candidate ?? null })
   }
   return withIndustryMapLock(root, () => {
     protectEpisode(root, episode, mode)
@@ -254,7 +370,7 @@ export function prepareIndustryMap({ podcastDir = path.join(import.meta.dirname,
     const episodeState = { id: episode, frozen: frozen?.ref ?? null, consumed: isConsumed(root, episode) }
     let remote = null, fetchError = null
     if (!episodeState.consumed) {
-      try { remote = remoteCandidate(root, reader, { requiredScenarios, requiredDirections, expectedRubricSha256 }) }
+      try { remote = remoteCandidate(root, reader, { requiredScenarios, requiredDirections, expectedJudgmentSha256, expectedRubricSha256, producerLocal }) }
       catch (error) {
         if (error.message.startsWith('IMAP_')) throw error
         fetchError = ['unauthorized', 'forbidden', 'timeout', 'http', 'login-html', 'network'].includes(error.message)
@@ -264,13 +380,12 @@ export function prepareIndustryMap({ podcastDir = path.join(import.meta.dirname,
     protectEpisode(root, episode, mode)
     // A consumer may have started while the reader was running. Recheck before any writes.
     episodeState.consumed = isConsumed(root, episode)
-    const plan = planImport({ mode, episode: episodeState,
+    const planned = planImport({ mode, episode: episodeState,
       expected: { marketTradeDate: expectedDate, judgmentSha256: expectedJudgmentSha256 },
       latest, candidate: remote?.candidate ?? null, fetchError })
+    const plan = applyProducerApproval(planned, remote, { mode, expectedDate, frozen: episodeState.frozen })
     if (mode === 'freeze' && !frozen && !episodeState.consumed && plan.report !== 'ready'
-      && industryMapNotYet(expectedDate, now)) return { status: 'IMAP_NOT_YET', retryable: true,
-        expectedMarketTradeDate: expectedDate, expectedMarketTradeDateLabel: dateLabel(expectedDate),
-        retryAfter: 'next-post-close-or-author-tick', plan: { ...plan, report: 'not-yet' } }
+      && industryMapNotYet(expectedDate, now, { policyPath })) return notYetResult({ expectedDate, plan, candidate: remote?.candidate ?? null })
     // A different existing edition requires an explicit new revision. The
     // planner permits unconsumed replacement; this I/O entry point cannot prove
     // that a reader outside the importer lock has not already opened the file.

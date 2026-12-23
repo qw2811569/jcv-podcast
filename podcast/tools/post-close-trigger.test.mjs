@@ -2680,3 +2680,47 @@ test('JP-75 只在末輪前保留跨輪續抓機會，未完成不建 brief', t 
     if (expected === '0') assert.equal(result.child.status, 1)
   }
 })
+
+test('JP-78 當日產業地圖被退件：記錄原因、同日同原因只通知一次、不同原因再送；單純未發布不通知', t => {
+  const options = {
+    ...WEDNESDAY_EP53,
+    registryEntry: { ...WEDNESDAY_EP53.registryEntry, episode: 981, previous_published_episode: 'ep980' },
+    existingArtifacts: EXISTING_CANONICALS,
+    existingWitness: CURRENT_WITNESS,
+    env: { PODCAST_DISABLE_TELEGRAM_ALERT: '0' },
+  }
+  const fixture = setupFixtureDir(t, options)
+  installTestSender(fixture)
+  const runHandoff = (reason, rc = 75) => runTrigger(fixture, RETRY_FAKE_NODE(`
+    if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+      if [ -n "${reason}" ]; then
+        echo "IMAP_CANDIDATE_REJECTED episode=ep981 date=2026-09-09 reason=${reason} release=20260909-1510-0a1b2c3d"
+      fi
+      exit ${rc}
+    fi
+    if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi
+  `), options)
+
+  const notPublished = runHandoff('')
+  assert.equal(notPublished.child.status, 0, notPublished.logText())
+  assert.deepEqual(notPublished.lines('sent'), [])
+  assert.match(notPublished.logText(), /IMAP_NOT_YET ep981；下個 tick 重試/u)
+
+  const firstReject = runHandoff('judgment-not-approved')
+  assert.equal(firstReject.child.status, 0, firstReject.logText())
+  assert.match(firstReject.logText(), /IMAP_CANDIDATE_REJECTED ep981 reason=judgment-not-approved/u)
+  assert.match(firstReject.logText(), /IMAP_NOT_YET ep981 當日產業地圖已發布但被退件（reason=judgment-not-approved）/u)
+  assert.equal(firstReject.lines('sent').length, 1, firstReject.logText())
+  const firstMsg = JSON.parse(firstReject.lines('sent')[0])
+  assert.match(firstMsg.body, /2026-09-09 ep981 industry-map-rejected（judgment-not-approved）.*ep981\/cowork\/industry-map-packet\.json$/u)
+
+  const sameReject = runHandoff('judgment-not-approved')
+  assert.equal(sameReject.child.status, 0, sameReject.logText())
+  assert.equal(sameReject.lines('sent').length, 1, sameReject.logText())
+  assert.match(sameReject.logText(), /POSTCLOSE_NOTIFICATION deduped/u)
+
+  const secondReason = runHandoff('coverage-incomplete')
+  assert.equal(secondReason.child.status, 0, secondReason.logText())
+  assert.equal(secondReason.lines('sent').length, 2, secondReason.logText())
+  assert.match(JSON.parse(secondReason.lines('sent')[1]).body, /industry-map-rejected（coverage-incomplete）/u)
+})

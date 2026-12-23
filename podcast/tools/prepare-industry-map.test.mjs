@@ -6,6 +6,7 @@ import os from 'node:os'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { prepareIndustryMap, dateLabel, sshReader } from './prepare-industry-map.mjs'
+import { loadIndustryMapPolicy, parseIndustryMapPolicy } from './lib/industry-map-policy.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const bytes = value => Buffer.from(`${JSON.stringify(value)}\n`)
@@ -243,11 +244,12 @@ test('SSH reader pins host identity, disables forwarding and preserves stdout by
   assert.throws(() => dateLabel('2026-02-30'), /IMAP_INVALID_DATE/u)
 })
 
-for (const clock of ['15:01', '16:44']) test(`${clock}（台北）無當日合格包：NOT_YET、零寫入`, t => {
+for (const clock of ['15:01', '15:54']) test(`${clock}（台北）無當日合格包：NOT_YET、零寫入`, t => {
   const env = setup(t)
   const result = prepareIndustryMap({ ...env.options, mode: 'freeze', expectedDate: '2026-10-14', now: new Date(`2026-10-14T${clock}:00+08:00`) })
   assert.equal(result.status, 'IMAP_NOT_YET')
   assert.equal(result.retryable, true)
+  assert.equal(result.rejectedSameDay, undefined)
   assert.deepEqual(fs.readdirSync(env.podcastDir), [])
 })
 
@@ -256,8 +258,9 @@ test('16:00（台北）已出 15:40 合格早版：freeze，不等 full', t => {
   assert.equal(prepareIndustryMap({ ...env.options, mode: 'freeze', expectedDate: '2026-10-14', now: new Date('2026-10-14T16:00:00+08:00') }).plan.action, 'freeze-new')
 })
 
-test('16:50 無包可延後，deferred 未 consumed 也不得晚到換版', t => {
+test('15:55 起無包可延後，deferred 未 consumed 也不得晚到換版', t => {
   const env = setup(t)
+  assert.equal(prepareIndustryMap({ ...env.options, mode: 'freeze', expectedDate: '2026-10-14', now: new Date('2026-10-14T15:55:00+08:00') }).plan.report, 'blocked')
   assert.equal(prepareIndustryMap({ ...env.options, mode: 'freeze', expectedDate: '2026-10-14', now: new Date('2026-10-14T16:50:00+08:00') }).plan.report, 'blocked')
   const folder = path.join(env.podcastDir, 'ep63/cowork')
   fs.mkdirSync(folder, { recursive: true })
@@ -265,4 +268,32 @@ test('16:50 無包可延後，deferred 未 consumed 也不得晚到換版', t =>
   const again = prepareIndustryMap({ ...env.options, mode: 'freeze', expectedDate: '2026-10-14', reader: () => assert.fail('deferred 不讀新版') })
   assert.equal(again.plan.reason, 'consumed-without-frozen')
   assert.equal(fs.existsSync(path.join(folder, 'industry-map-packet.json')), false)
+})
+
+test('JP-78 政策檔出現舊欄位或未知欄位直接報錯，不可默默忽略', t => {
+  assert.equal(loadIndustryMapPolicy().deferAfterTaipei, '15:55')
+  for (const field of ['expectedJudgmentSha256', 'expectedRubricSha256']) {
+    assert.throws(
+      () => parseIndustryMapPolicy({ schema: 'imap.podcast-policy/v1', deferAfterTaipei: '15:55', [field]: 'a'.repeat(64) }),
+      new RegExp(`IMAP_POLICY_LEGACY_FIELD_FORBIDDEN:${field}`, 'u'),
+    )
+  }
+  assert.throws(
+    () => parseIndustryMapPolicy({ schema: 'imap.podcast-policy/v1', deferAfterTaipei: '15:55', extraField: true }),
+    /IMAP_POLICY_UNKNOWN_FIELD:extraField/u,
+  )
+  const env = setup(t)
+  const legacyPolicy = path.join(env.root, 'legacy-policy.json')
+  fs.writeFileSync(legacyPolicy, JSON.stringify({
+    schema: 'imap.podcast-policy/v1',
+    deferAfterTaipei: '15:55',
+    expectedJudgmentSha256: 'a'.repeat(64),
+  }))
+  assert.throws(() => prepareIndustryMap({
+    ...env.options,
+    mode: 'freeze',
+    expectedDate: '2026-10-14',
+    now: new Date('2026-10-14T15:30:00+08:00'),
+    policyPath: legacyPolicy,
+  }), /IMAP_POLICY_LEGACY_FIELD_FORBIDDEN:expectedJudgmentSha256/u)
 })
