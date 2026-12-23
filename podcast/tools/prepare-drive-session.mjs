@@ -463,7 +463,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     ? `\n今天已經補送過，START-HERE-${episode.toUpperCase()}-supplement.md 沒讀過的先讀。`
     : ''
   const industryMapNote = (packet.slot === 'wed' && packet.air_date > INDUSTRY_MAP_LAST_DATE && brief?.industry_map?.state !== 'ready')
-    ? `\n每日產業地圖續期中，沿用 ${fullDate(INDUSTRY_MAP_LAST_DATE)} 版，不算缺件，這一包不附地圖檔；要提到就寫明是這一版，不當成當天的排名。`
+    ? `\n每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 ${fullDate(INDUSTRY_MAP_LAST_DATE)} 以前的舊圖來講。`
     : ''
   const supplementKind = (supplementHasBrief && supplementBroughtNumbers)
     ? '研究重點和數字補送'

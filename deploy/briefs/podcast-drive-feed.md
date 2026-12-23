@@ -99,4 +99,4 @@ manifest.previous_feed_packet_sha256（第 1 次 packet）。已切別集、phas
 - 補送只送第一包未送過的新檔，以及研究重點 `required_inputs` 新釘 SHA 的改版檔（不覆蓋、不改名、不刪舊檔，在 `START-HERE-EP<N>-supplement.md` 註明取代關係），並附 `START-HERE-EP<N>-supplement.md`、`feed-status.json` 與第一包 bytes 完全相同的 `session-packet.json`（走 `existing_id_exact`，回 `REUSED`）。不送 card-materials，不送 method。
 - 補送狀態檔為 `<date>-wed-supplement.json`／`<date>-fri-supplement.json`（`feed_number: "supplement"`）。失敗或結果不明時第一包仍為 `DONE`，補送標 `STOPPED`、離開碼 3、發一次標題含「補送」的警報並寫 `FEED-FAILURE` 通知。
 - 週五 18:40 第 2 次扣除首批與已 `DONE` 的補送（透過衍生的 `prior-deliveries.json`，不改原始 manifest；改版檔以補送 SHA 為準，最後一列仍是首批 packet）。未證實的補送狀態不扣檔。若週五補送因 17:08 保護延到 18:40，首批送過、之後又改版的檔，18:40 不覆蓋、不改名，只列在缺件（沿用第 2 批既有規則）。
-- 每日產業地圖續期期間（`INDUSTRY_MAP_LAST_DATE` 之後的週三且 brief 未標 `industry_map.state="ready"`），START-HERE 第一屏附註沿用版次、不列缺件；續簽後第一個週三之前，把這個常數和這句話拿掉。
+- 每日產業地圖續期期間（`INDUSTRY_MAP_LAST_DATE` 之後的週三且 brief 未標 `industry_map.state="ready"`），START-HERE 第一屏附註今天沒有地圖、不算缺件、這一集不寫地圖排名且不拿舊圖來講；續簽後第一個週三之前，把這個常數和這句話拿掉。

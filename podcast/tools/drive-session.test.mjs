@@ -903,7 +903,7 @@ test('JP-82 2027 Lunar New Year closures and open-market counterexample check nu
 })
 
 test('JP-82 Wednesday START-HERE prints industry map renewal note only after 2026-12-31 when not ready', () => {
-  const renewalLine = '每日產業地圖續期中，沿用 2026-12-31(Thu) 版，不算缺件，這一包不附地圖檔；要提到就寫明是這一版，不當成當天的排名。'
+  const renewalLine = '每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 2026-12-31(Thu) 以前的舊圖來講。'
   // 1) 2027-01-06 (Wed) without brief: prints renewal note, never in gaps / 未讀到.
   const sNoBrief = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: false })
   run(sNoBrief, { dataAsOf: '2027-01-06', inspect(res, out) {
@@ -911,6 +911,7 @@ test('JP-82 Wednesday START-HERE prints industry map renewal note only after 202
     const readiness = JSON.parse(fs.readFileSync(path.join(out, 'readiness.json')))
     const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
     assert.ok(note.includes(renewalLine))
+    assert.ok(!note.split('\n').some(line => line.includes('沿用') && line.includes('產業地圖')), note)
     assert.ok(!note.split('\n').some(line => line.startsWith('- 未讀到：') && line.includes('產業地圖')))
     assert.ok(!manifest.gaps.some(gap => gap.includes('產業地圖')))
     assert.ok(!readiness.gaps.some(gap => gap.includes('產業地圖')))
@@ -928,7 +929,9 @@ test('JP-82 Wednesday START-HERE prints industry map renewal note only after 202
     const supp = buildSession({ snapshot: sDef, out: path.join(root, 'supp'), dataAsOf: '2027-01-06', supplement: true, previousManifest: m1 })
     const ms = JSON.parse(fs.readFileSync(supp.manifest))
     assert.equal(ms.files.at(-2).file_name, 'START-HERE-EP87-supplement.md')
-    assert.ok(fs.readFileSync(ms.files.at(-2).local_path, 'utf8').includes(renewalLine))
+    const suppNote = fs.readFileSync(ms.files.at(-2).local_path, 'utf8')
+    assert.ok(suppNote.includes(renewalLine))
+    assert.ok(!suppNote.split('\n').some(line => line.includes('沿用') && line.includes('產業地圖')), suppNote)
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
   // 3) 2027-01-06 (Wed) with brief industry_map.state === 'ready': no renewal note.
   const sReady = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
@@ -961,14 +964,14 @@ test('JP-82 fix-5 START-HERE A1-A5 messages and supplement headings', () => {
   const a3Wed = '研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-EP69-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。'
   const a3Fri = '研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-EP68-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:10 還沒有，就改看 18:40 的 START-HERE-EP68-feed-2.md。已經錄完就不改稿，也不換 Notion 頁。'
   const a4Phrase = '今天已經補送過，START-HERE-EP68-supplement.md 沒讀過的先讀。'
-  const a5Line = '每日產業地圖續期中，沿用 2026-12-31(Thu) 版，不算缺件，這一包不附地圖檔；要提到就寫明是這一版，不當成當天的排名。'
+  const a5Line = '每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 2026-12-31(Thu) 以前的舊圖來講。'
   const assertCleanGaps = (res, out, manifest) => {
     const readiness = JSON.parse(fs.readFileSync(path.join(out, 'readiness.json')))
     const allTexts = [
       ...res.gaps, ...readiness.gaps, ...manifest.gaps,
       ...manifest.files.at(-2) ? fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').split('\n').filter(l => l.startsWith('- 未讀到：')) : [],
     ]
-    for (const bad of [...a1Phrases, a2Phrase, '研究重點還沒到。先用這一包寫', '今天已經補送過，', '這一包不附地圖檔']) {
+    for (const bad of [...a1Phrases, a2Phrase, '研究重點還沒到。先用這一包寫', '今天已經補送過，', '每日產業地圖續期中']) {
       assert.ok(!allTexts.some(t => t.includes(bad)), `unexpected text in gaps: ${bad}`)
     }
   }
@@ -1112,12 +1115,13 @@ test('JP-82 fix-5 START-HERE A1-A5 messages and supplement headings', () => {
       } })
     }
 
-    // 7) A5 industry map renewal note includes 這一包不附地圖檔.
+    // 7) A5 industry map renewal note matches new wording without 沿用.
     const wed2027 = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: false })
     run(wed2027, { dataAsOf: '2027-01-06', inspect(res, out) {
       const manifest = JSON.parse(fs.readFileSync(res.manifest))
       const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
       assert.ok(note.includes(a5Line), note)
+      assert.ok(!note.split('\n').some(line => line.includes('沿用') && line.includes('產業地圖')), note)
       assertCleanGaps(res, out, manifest)
     } })
 
