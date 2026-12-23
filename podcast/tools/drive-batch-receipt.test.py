@@ -1197,5 +1197,70 @@ class FailureNoticeDriveApiTest(FakeDriveCase):
         self.assertNotIn('secret-sentinel-should-not-leak', stderr_text)
 
 
+class SupplementHandoffTest(unittest.TestCase):
+    """JP-82 test #13: FEED_KEYS includes -supplement; DONE verifies brief, STOPPED -> FEED_NOT_DONE."""
+
+    def test_jp82_feed_keys_order(self):
+        self.assertEqual(m.FEED_KEYS['wed'], ['{date}-wed-supplement', '{date}-wed'])
+        self.assertEqual(m.FEED_KEYS['fri'], ['{date}-fri-2', '{date}-fri-supplement', '{date}-fri-1', '{date}-fri'])
+
+    def test_jp82_handoff_supplement_done_and_stopped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            date, episode = '2026-11-04', 'ep69'
+            brief = {'air_date': date, 'slot_type': 'wed'}
+            brief_sha = sha(b'brief')
+            pkt_sha = sha(b'packet')
+            brief_row = {'drive_ids': ['brief-id-1'], 'sha256': brief_sha}
+            pack1 = {
+                'status': 'DONE', 'date': date, 'slot': 'wed',
+                'upload': {'status': 'DONE', 'episode': episode, 'transport': 'drive-api/v1',
+                           'packet_id': m.PACKET_ID, 'packet_raw_sha256': pkt_sha, 'verified_files': []},
+            }
+            (root / f'{date}-wed.json').write_text(json.dumps(pack1))
+            supp_done = {
+                'status': 'DONE', 'date': date, 'slot': 'wed', 'feed_number': 'supplement',
+                'upload': {'status': 'DONE', 'episode': episode, 'transport': 'drive-api/v1',
+                           'packet_id': m.PACKET_ID, 'packet_raw_sha256': pkt_sha,
+                           'verified_files': [{'drive_id': 'brief-id-1', 'sha256': brief_sha, 'readback_sha256': brief_sha}]},
+            }
+            (root / f'{date}-wed-supplement.json').write_text(json.dumps(supp_done))
+            handoff = m.check_handoff(root, episode, brief, pkt_sha, brief_row)
+            self.assertEqual(handoff['status'], 'VERIFIED')
+            self.assertEqual(handoff['latest'], f'{date}-wed-supplement')
+            self.assertEqual(handoff['brief_delivered_by'], [f'{date}-wed-supplement'])
+            # STOPPED supplement closes dispatch with FEED_NOT_DONE even though pack 1 is DONE.
+            (root / f'{date}-wed-supplement.json').write_text(json.dumps({
+                'status': 'STOPPED', 'date': date, 'slot': 'wed', 'feed_number': 'supplement',
+            }))
+            handoff_stopped = m.check_handoff(root, episode, brief, pkt_sha, brief_row)
+            self.assertEqual(handoff_stopped['status'], 'FEED_NOT_DONE')
+            self.assertEqual(handoff_stopped['latest'], f'{date}-wed-supplement')
+
+    def test_jp82_r2_brief_withheld_done_receipt_is_incomplete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            b = Batch(tmp)
+            # Remove the brief from Drive inbox (simulating --without-brief delivery).
+            b.inbox = [r for r in b.inbox if r['ID'] != 'brief']
+            b.set_feed('2026-10-02-fri-1', {
+                **b.feed_done(brief=False),
+                'preparation': {'status': 'READY_PARTIAL', 'episode': 'ep60', 'brief_withheld': 'SOURCE_REFERENCE_BINDING_MISMATCH'},
+            })
+            b.set_feed('2026-10-02-fri-supplement', {
+                'status': 'DONE', 'date': '2026-10-02', 'slot': 'fri', 'feed_number': 'supplement',
+                'preparation': {'status': 'READY_PARTIAL', 'episode': 'ep60', 'brief_withheld': 'SOURCE_REFERENCE_BINDING_MISMATCH'},
+                'upload': {'status': 'DONE', 'episode': 'ep60', 'packet_id': m.PACKET_ID,
+                           'packet_raw_sha256': sha(PACKET), 'verified_files': []},
+            })
+            receipt = m.evaluate(
+                'ep60', '2026-10-02', b.brief_path,
+                {'inbox': lambda: (json.dumps(b.inbox).encode(), {'source': 'fixture'}),
+                 'method': lambda: (json.dumps(b.methods).encode(), {'source': 'fixture'})},
+                NOW, False, fetch_packet=lambda: PACKET, feed_state=b.feed,
+            )
+            self.assertEqual((receipt['status'], receipt['complete']), ('INCOMPLETE', False))
+            self.assertEqual((receipt['dispatch']['eligible'], receipt['dispatch']['reason']), (False, 'BRIEF_NOT_ON_DRIVE'))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -671,3 +671,923 @@ test('JP54 EP73 first screen names research and card omissions before fixed unit
   s.files = s.files.filter(row => row.path === 'episode-registry.json')
   assert.equal(run(s, { dataAsOf: date, deadlineReached: true }).status, 'STOPPED')
 })
+
+// ---- JP-82: numbers-first + supplement + JP-79 capacity-skipped PDF ----
+function replaceFile(s, relative, value) {
+  s.files = s.files.filter(row => row.path !== relative)
+  const raw = Buffer.isBuffer(value) ? value : Buffer.from(typeof value === 'string' ? value : JSON.stringify(value))
+  s.files.push({ path: relative, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+  return { path: relative, bytes: raw.length, sha256: sha(raw) }
+}
+function wedNumbersSnapshot({ date = '2026-11-04', dataAsOf = date, episode = 'ep69', withBrief = false, withScorecard = false, useRecordingPack = false } = {}) {
+  const num = Number(episode.slice(2))
+  const entry = { episode: num, air_date: date, slot_type: 'wed', status: 'in_production' }
+  const s = {
+    episode, active_episode: episode, registry_entry: entry, at_utc: date + 'T08:05:00Z',
+    identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+    files: [], gaps: [],
+  }
+  addJson(s, 'episode-registry.json', { active_episode: episode, episodes: { [episode]: entry } })
+  addJson(s, `${episode}/sector-board.json`, { episode: num, window: { as_of: dataAsOf } })
+  addJson(s, `${episode}/${useRecordingPack ? 'recording-market-pack.json' : 'market-pack.json'}`, { episode: num, as_of: dataAsOf })
+  addJson(s, `${episode}/deliverables.json`, { schema_version: 1, episode: num, slot: 'wed' })
+  if (withScorecard) addJson(s, `${episode}/weekly-scorecard-delivery.json`, { episode, window: { end: '2026-11-03' } })
+  if (withBrief) {
+    const raw = replaceFile(s, `${episode}/editorial-intake-sources/research/r.json`, { episode, ok: true })
+    addJson(s, `${episode}/cowork/brief.research.json`, { episode, air_date: date, slot_type: 'wed', phase: 'research', required_inputs: [{ role: 'research', ...raw }] })
+  }
+  return s
+}
+function friNumbersSnapshot({ date = '2026-10-30', dataAsOf = date, episode = 'ep68', withBrief = false } = {}) {
+  const num = Number(episode.slice(2))
+  const entry = { episode: num, air_date: date, slot_type: 'fri', status: 'in_production' }
+  const s = {
+    episode, active_episode: episode, registry_entry: entry, at_utc: date + 'T07:40:00Z',
+    identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+    files: [], gaps: [],
+  }
+  addJson(s, 'episode-registry.json', {
+    active_episode: episode,
+    episodes: { [episode]: entry, ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri', status: 'published' } },
+  })
+  for (const name of ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) {
+    addJson(s, `ep66/${name}`, { episode: 'ep66' })
+  }
+  const mpPath = `${episode}/editorial-intake-sources/postclose/market-pack.postclose.json`
+  const sbPath = `${episode}/editorial-intake-sources/postclose/sector-board.postclose.json`
+  const mpRef = replaceFile(s, mpPath, { episode: num, as_of: dataAsOf })
+  const sbRef = replaceFile(s, sbPath, { episode: num, window: { as_of: dataAsOf } })
+  addJson(s, `${episode}/editorial-intake.postclose-delta.json`, {
+    schema_version: 'editorial-intake/postclose-delta-v1',
+    episode: episode.toUpperCase(),
+    phase: 'postclose_delta',
+    air_date: `${date}(Fri)`,
+    market_delta: { after_as_of: `${dataAsOf}(Fri)` },
+    current_source_receipts: [
+      { id: 'current_market_pack', role: 'closing_market_delta', path: mpPath, sha256: mpRef.sha256 },
+      { id: 'current_sector_board', role: 'closing_candidate_delta', path: sbPath, sha256: sbRef.sha256 },
+    ],
+  })
+  if (withBrief) {
+    const raw = replaceFile(s, `${episode}/editorial-intake-sources/research/r.json`, { episode, ok: true })
+    addJson(s, `${episode}/cowork/brief.research.json`, { episode, air_date: date, slot_type: 'fri', phase: 'research', data_as_of: dataAsOf, required_inputs: [{ role: 'research', ...raw }] })
+  }
+  return s
+}
+
+test('JP-82 Wednesday numbers ready sends pack 1 immediately without scorecard or brief', () => {
+  for (const useRecordingPack of [false, true]) {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false, withScorecard: true, useRecordingPack })
+    run(s, { dataAsOf: '2026-11-04', inspect(result) {
+      assert.equal(result.status, 'READY_PARTIAL')
+      assert.equal(result.core_ready, false)
+      assert.equal(result.numbers_ready, true)
+      assert.equal(result.send_reason, 'numbers')
+      assert.ok(result.manifest)
+      const manifest = JSON.parse(fs.readFileSync(result.manifest))
+      assert.equal(manifest.numbers_ready, true)
+      assert.equal(manifest.send_reason, 'numbers')
+      const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+      assert.match(note, /研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-EP69-supplement\.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。/u)
+      assert.deepEqual(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)), {
+        episode: 'ep69', air_date: '2026-11-04', slot: 'wed', data_as_of: '2026-11-04', phase: 'writing',
+      })
+    } })
+  }
+  // One corrupt pack does not hide the other valid pack.
+  const both = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69' })
+  replaceFile(both, 'ep69/recording-market-pack.json', '{corrupt')
+  const res = run(both, { dataAsOf: '2026-11-04' })
+  assert.equal(res.numbers_ready, true)
+  assert.equal(res.send_reason, 'numbers')
+  assert.equal(res.status, 'READY_PARTIAL')
+})
+
+test('JP-82 both numbers and research ready uses send_reason=research with no supplement line', () => {
+  const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+  run(s, { dataAsOf: '2026-11-04', inspect(result) {
+    assert.equal(result.numbers_ready, true)
+    assert.equal(result.core_ready, true)
+    assert.equal(result.send_reason, 'research')
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.doesNotMatch(note, /START-HERE-EP69-supplement\.md/u)
+  } })
+})
+
+test('JP-82 Wednesday numbers_ready negative cases return false without throwing', () => {
+  const cases = [
+    ['missing sector-board', s => { s.files = s.files.filter(r => r.path !== 'ep69/sector-board.json') }],
+    ['missing both packs', s => { s.files = s.files.filter(r => !r.path.endsWith('market-pack.json')) }],
+    ['missing deliverables', s => { s.files = s.files.filter(r => r.path !== 'ep69/deliverables.json') }],
+    ['sector-board wrong date', s => replaceFile(s, 'ep69/sector-board.json', { episode: 69, window: { as_of: '2026-11-03' } })],
+    ['sector-board wrong episode', s => replaceFile(s, 'ep69/sector-board.json', { episode: 68, window: { as_of: '2026-11-04' } })],
+    ['sector-board corrupt json', s => replaceFile(s, 'ep69/sector-board.json', '{bad json')],
+    ['market-pack wrong date', s => replaceFile(s, 'ep69/market-pack.json', { episode: 69, as_of: '2026-11-03' })],
+    ['market-pack wrong episode', s => replaceFile(s, 'ep69/market-pack.json', { episode: 67, as_of: '2026-11-04' })],
+    ['market-pack corrupt json', s => replaceFile(s, 'ep69/market-pack.json', 'not-json')],
+    ['deliverables wrong episode', s => replaceFile(s, 'ep69/deliverables.json', { schema_version: 1, episode: 68, slot: 'wed' })],
+    ['deliverables wrong slot', s => replaceFile(s, 'ep69/deliverables.json', { schema_version: 1, episode: 69, slot: 'fri' })],
+    ['deliverables corrupt json', s => replaceFile(s, 'ep69/deliverables.json', '[broken')],
+  ]
+  for (const [label, mutate] of cases) {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69' })
+    mutate(s)
+    const result = run(s, { dataAsOf: '2026-11-04' })
+    assert.equal(result.numbers_ready, false, label)
+    assert.equal(result.status, 'NOT_READY', label)
+    assert.equal(result.send_reason, null, label)
+    assert.equal(result.manifest, null, label)
+  }
+})
+
+test('JP-82 Friday numbers_ready positive and negative cases (including SHA mismatch) never throw', () => {
+  const ok = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68' })
+  run(ok, { dataAsOf: '2026-10-30', inspect(result) {
+    assert.equal(result.numbers_ready, true)
+    assert.equal(result.send_reason, 'numbers')
+    assert.equal(result.status, 'READY_PARTIAL')
+    assert.equal(result.core_ready, false)
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.match(note, /START-HERE-EP68-supplement\.md/u)
+  } })
+  const mpPath = 'ep68/editorial-intake-sources/postclose/market-pack.postclose.json'
+  const sbPath = 'ep68/editorial-intake-sources/postclose/sector-board.postclose.json'
+  const mutateDelta = (s, fn) => {
+    const row = s.files.find(r => r.path === 'ep68/editorial-intake.postclose-delta.json')
+    const val = JSON.parse(Buffer.from(row.base64, 'base64'))
+    fn(val)
+    replaceFile(s, row.path, val)
+  }
+  const cases = [
+    ['missing postclose-delta', s => { s.files = s.files.filter(r => r.path !== 'ep68/editorial-intake.postclose-delta.json') }],
+    ['corrupt postclose-delta', s => replaceFile(s, 'ep68/editorial-intake.postclose-delta.json', '{bad')],
+    ['wrong episode', s => mutateDelta(s, d => { d.episode = 'EP67' })],
+    ['wrong phase', s => mutateDelta(s, d => { d.phase = 'preclose' })],
+    ['wrong after_as_of', s => mutateDelta(s, d => { d.market_delta.after_as_of = '2026-10-29(Thu)' })],
+    ['missing market_pack receipt', s => mutateDelta(s, d => { d.current_source_receipts = d.current_source_receipts.filter(r => r.id !== 'current_market_pack') })],
+    ['missing sector_board receipt', s => mutateDelta(s, d => { d.current_source_receipts = d.current_source_receipts.filter(r => r.id !== 'current_sector_board') })],
+    ['market_pack missing from snapshot', s => { s.files = s.files.filter(r => r.path !== mpPath) }],
+    ['sector_board missing from snapshot', s => { s.files = s.files.filter(r => r.path !== sbPath) }],
+    ['market_pack sha mismatch', s => mutateDelta(s, d => { d.current_source_receipts[0].sha256 = '0'.repeat(64) })],
+    ['sector_board sha mismatch', s => mutateDelta(s, d => { d.current_source_receipts[1].sha256 = '1'.repeat(64) })],
+    ['market_pack wrong inner date', s => {
+      const ref = replaceFile(s, mpPath, { episode: 68, as_of: '2026-10-29' })
+      mutateDelta(s, d => { d.current_source_receipts[0].sha256 = ref.sha256 })
+    }],
+    ['sector_board wrong inner date', s => {
+      const ref = replaceFile(s, sbPath, { episode: 68, window: { as_of: '2026-10-29' } })
+      mutateDelta(s, d => { d.current_source_receipts[1].sha256 = ref.sha256 })
+    }],
+    ['market_pack corrupt json', s => {
+      const ref = replaceFile(s, mpPath, '{broken')
+      mutateDelta(s, d => { d.current_source_receipts[0].sha256 = ref.sha256 })
+    }],
+  ]
+  for (const [label, mutate] of cases) {
+    const s = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68' })
+    mutate(s)
+    const result = run(s, { dataAsOf: '2026-10-30' })
+    assert.equal(result.numbers_ready, false, label)
+    assert.equal(result.status, 'NOT_READY', label)
+    assert.equal(result.send_reason, null, label)
+  }
+})
+
+test('JP-82 holiday Friday checks numbers_ready against last complete trading session', () => {
+  const ok = friNumbersSnapshot({ date: '2026-12-25', dataAsOf: '2026-12-24', episode: 'ep82' })
+  const res = run(ok, { dataAsOf: '2026-12-25' })
+  assert.equal(res.numbers_ready, true)
+  assert.equal(res.send_reason, 'numbers')
+  assert.equal(res.status, 'READY_PARTIAL')
+  const wrong = friNumbersSnapshot({ date: '2026-12-25', dataAsOf: '2026-12-25', episode: 'ep82' })
+  const resWrong = run(wrong, { dataAsOf: '2026-12-25' })
+  assert.equal(resWrong.numbers_ready, false)
+  assert.equal(resWrong.status, 'NOT_READY')
+})
+
+test('JP-82 2027 Lunar New Year closures and open-market counterexample check numbers_ready', () => {
+  const closed = [
+    ['2027-02-03', 'wed', '2027-02-01', 'ep91'],
+    ['2027-02-05', 'fri', '2027-02-01', 'ep92'],
+    ['2027-02-10', 'wed', '2027-02-01', 'ep93'],
+  ]
+  for (const [airDate, slot, expectedDataDate, episode] of closed) {
+    const build = slot === 'wed' ? wedNumbersSnapshot : friNumbersSnapshot
+    const ok = build({ date: airDate, dataAsOf: expectedDataDate, episode })
+    run(ok, { dataAsOf: airDate, inspect(res) {
+      assert.equal(res.numbers_ready, true, `${airDate} ok`)
+      assert.equal(res.send_reason, 'numbers', `${airDate} ok`)
+      assert.equal(res.status, 'READY_PARTIAL', `${airDate} ok`)
+      const manifest = JSON.parse(fs.readFileSync(res.manifest))
+      assert.equal(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)).data_as_of, expectedDataDate, `${airDate} data_as_of`)
+    } })
+    const wrong = build({ date: airDate, dataAsOf: airDate, episode })
+    const resWrong = run(wrong, { dataAsOf: airDate })
+    assert.equal(resWrong.numbers_ready, false, `${airDate} wrong`)
+    assert.equal(resWrong.status, 'NOT_READY', `${airDate} wrong`)
+  }
+  const openOk = wedNumbersSnapshot({ date: '2027-02-17', dataAsOf: '2027-02-17', episode: 'ep95' })
+  run(openOk, { dataAsOf: '2027-02-17', inspect(res) {
+    assert.equal(res.numbers_ready, true, '2027-02-17 ok')
+    assert.equal(res.send_reason, 'numbers', '2027-02-17 ok')
+    assert.equal(res.status, 'READY_PARTIAL', '2027-02-17 ok')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    assert.equal(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)).data_as_of, '2027-02-17', '2027-02-17 data_as_of')
+  } })
+  const openWrong = wedNumbersSnapshot({ date: '2027-02-17', dataAsOf: '2027-02-01', episode: 'ep95' })
+  const resOpenWrong = run(openWrong, { dataAsOf: '2027-02-17' })
+  assert.equal(resOpenWrong.numbers_ready, false, '2027-02-17 wrong')
+  assert.equal(resOpenWrong.status, 'NOT_READY', '2027-02-17 wrong')
+})
+
+test('JP-82 Wednesday START-HERE prints industry map renewal note only after 2026-12-31 when not ready', () => {
+  const renewalLine = '每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 2026-12-31(Thu) 以前的舊圖來講。'
+  // 1) 2027-01-06 (Wed) without brief: prints renewal note, never in gaps / 未讀到.
+  const sNoBrief = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: false })
+  run(sNoBrief, { dataAsOf: '2027-01-06', inspect(res, out) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const readiness = JSON.parse(fs.readFileSync(path.join(out, 'readiness.json')))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes(renewalLine))
+    assert.ok(!note.split('\n').some(line => line.includes('沿用') && line.includes('產業地圖')), note)
+    assert.ok(!note.split('\n').some(line => line.startsWith('- 未讀到：') && line.includes('產業地圖')))
+    assert.ok(!manifest.gaps.some(gap => gap.includes('產業地圖')))
+    assert.ok(!readiness.gaps.some(gap => gap.includes('產業地圖')))
+  } })
+  // 2) 2027-01-06 (Wed) supplement with brief industry_map.state === 'deferred': prints renewal note.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-imap-'))
+  try {
+    const first = buildSession({ snapshot: sNoBrief, out: path.join(root, 'first'), dataAsOf: '2027-01-06' })
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    const sDef = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
+    const briefRow = sDef.files.find(r => r.path === 'ep87/cowork/brief.research.json')
+    const briefObj = JSON.parse(Buffer.from(briefRow.base64, 'base64'))
+    briefObj.industry_map = { state: 'deferred' }
+    replaceFile(sDef, briefRow.path, briefObj)
+    const supp = buildSession({ snapshot: sDef, out: path.join(root, 'supp'), dataAsOf: '2027-01-06', supplement: true, previousManifest: m1 })
+    const ms = JSON.parse(fs.readFileSync(supp.manifest))
+    assert.equal(ms.files.at(-2).file_name, 'START-HERE-EP87-supplement.md')
+    const suppNote = fs.readFileSync(ms.files.at(-2).local_path, 'utf8')
+    assert.ok(suppNote.includes(renewalLine))
+    assert.ok(!suppNote.split('\n').some(line => line.includes('沿用') && line.includes('產業地圖')), suppNote)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+  // 3) 2027-01-06 (Wed) with brief industry_map.state === 'ready': no renewal note.
+  const sReady = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
+  const rRow = sReady.files.find(r => r.path === 'ep87/cowork/brief.research.json')
+  const rObj = JSON.parse(Buffer.from(rRow.base64, 'base64'))
+  rObj.industry_map = { state: 'ready' }
+  replaceFile(sReady, rRow.path, rObj)
+  run(sReady, { dataAsOf: '2027-01-06', inspect(res) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    assert.ok(!fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').includes(renewalLine))
+  } })
+  // 4) 2026-12-30 (Wed) without brief: no renewal note.
+  const sBefore = wedNumbersSnapshot({ date: '2026-12-30', episode: 'ep86', withBrief: false })
+  run(sBefore, { dataAsOf: '2026-12-30', inspect(res) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    assert.ok(!fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').includes(renewalLine))
+  } })
+  // 5) 2027-01-08 (Fri) without brief: no renewal note.
+  const sFri = friNumbersSnapshot({ date: '2027-01-08', episode: 'ep88', withBrief: false })
+  run(sFri, { dataAsOf: '2027-01-08', inspect(res) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    assert.ok(!fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').includes(renewalLine))
+  } })
+})
+
+test('JP-82 fix-5 START-HERE A1-A5 messages and supplement headings', () => {
+  const oldPromise = '到了會另外補一批'
+  const a1Phrases = ['的官方收盤數字還沒到齊。', '的官方收盤數字還是沒到齊，', '的官方收盤數字到這一批還是沒到齊。']
+  const a2Phrase = '的官方收盤數字在這一包，第一包沒有。'
+  const a3Wed = '研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-EP69-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。'
+  const a3Fri = '研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-EP68-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:10 還沒有，就改看 18:40 的 START-HERE-EP68-feed-2.md。已經錄完就不改稿，也不換 Notion 頁。'
+  const a4Phrase = '今天已經補送過，START-HERE-EP68-supplement.md 沒讀過的先讀。'
+  const a5Line = '每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 2026-12-31(Thu) 以前的舊圖來講。'
+  const assertCleanGaps = (res, out, manifest) => {
+    const readiness = JSON.parse(fs.readFileSync(path.join(out, 'readiness.json')))
+    const allTexts = [
+      ...res.gaps, ...readiness.gaps, ...manifest.gaps,
+      ...manifest.files.at(-2) ? fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').split('\n').filter(l => l.startsWith('- 未讀到：')) : [],
+    ]
+    for (const bad of [...a1Phrases, a2Phrase, '研究重點還沒到。先用這一包寫', '今天已經補送過，', '每日產業地圖續期中']) {
+      assert.ok(!allTexts.some(t => t.includes(bad)), `unexpected text in gaps: ${bad}`)
+    }
+  }
+
+  // 1) Friday pack 1 at cutoff, no numbers, no brief: A1 pack-1 + A3 fri, no old promise.
+  const friEmpty = {
+    episode: 'ep68', active_episode: 'ep68',
+    registry_entry: { episode: 68, air_date: '2026-10-30', slot_type: 'fri', status: 'in_production' },
+    at_utc: '2026-10-30T08:00:00Z',
+    identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+    files: [], gaps: [],
+  }
+  addJson(friEmpty, 'episode-registry.json', { active_episode: 'ep68', episodes: { ep68: friEmpty.registry_entry } })
+  addJson(friEmpty, 'ep68/holdings-source.md', 'fixture')
+  run(friEmpty, { dataAsOf: '2026-10-30', deadlineReached: true, inspect(res, out) {
+    assert.equal(res.status, 'READY_PARTIAL')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-10-30(Fri) 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；到了會跟補送一起來。'), note)
+    assert.ok(note.includes(a3Fri), note)
+    assert.ok(!note.includes(oldPromise), note)
+    assertCleanGaps(res, out, manifest)
+  } })
+
+  // 2) Wednesday pack 1, numbers ready, no brief: no A1, has A3 wed.
+  const wedNum = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+  run(wedNum, { dataAsOf: '2026-11-04', inspect(res, out) {
+    assert.equal(res.status, 'READY_PARTIAL')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(!a1Phrases.some(p => note.includes(p)), note)
+    assert.ok(note.includes(a3Wed), note)
+    assert.ok(!note.includes(oldPromise), note)
+    assertCleanGaps(res, out, manifest)
+  } })
+
+  // 3) Wednesday pack 1, numbers AND brief ready: neither A1 nor A3.
+  const wedBoth = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+  run(wedBoth, { dataAsOf: '2026-11-04', inspect(res, out) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(!a1Phrases.some(p => note.includes(p)), note)
+    assert.ok(!note.includes('研究重點還沒到。先用這一包寫'), note)
+    assertCleanGaps(res, out, manifest)
+  } })
+
+  // 4) Supplement variants: numbers only, both, brief only, neither (wed & fri).
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix5-supp-'))
+  try {
+    const f1 = buildSession({ snapshot: friEmpty, out: path.join(root, 'f1'), dataAsOf: '2026-10-30', deadlineReached: true })
+    const fm1 = JSON.parse(fs.readFileSync(f1.manifest))
+    // 4a) Numbers only -> 數字補送 + A2.
+    const friNumOnly = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: false })
+    addJson(friNumOnly, 'ep68/holdings-source.md', 'fixture')
+    const sNumOnly = buildSession({ snapshot: friNumOnly, out: path.join(root, 's-num'), dataAsOf: '2026-10-30', supplement: true, previousManifest: fm1, deadlineReached: true })
+    const mNumOnly = JSON.parse(fs.readFileSync(sNumOnly.manifest))
+    const nNumOnly = fs.readFileSync(mNumOnly.files.at(-2).local_path, 'utf8')
+    assert.match(nNumOnly, /^# EP68 原料，數字補送$/mu)
+    assert.ok(nNumOnly.includes('本頁為補送，'), nNumOnly)
+    assert.ok(nNumOnly.includes('2026-10-30(Fri) 的官方收盤數字在這一包，第一包沒有。'), nNumOnly)
+    assertCleanGaps(sNumOnly, path.join(root, 's-num'), mNumOnly)
+
+    // 4b) Both numbers and brief -> 研究重點和數字補送 + A2.
+    const friBoth = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    addJson(friBoth, 'ep68/holdings-source.md', 'fixture')
+    const sBoth = buildSession({ snapshot: friBoth, out: path.join(root, 's-both'), dataAsOf: '2026-10-30', supplement: true, previousManifest: fm1 })
+    const mBoth = JSON.parse(fs.readFileSync(sBoth.manifest))
+    const nBoth = fs.readFileSync(mBoth.files.at(-2).local_path, 'utf8')
+    assert.match(nBoth, /^# EP68 原料，研究重點和數字補送$/mu)
+    assert.ok(nBoth.includes('本頁為補送，'), nBoth)
+    assert.ok(nBoth.includes('2026-10-30(Fri) 的官方收盤數字在這一包，第一包沒有。'), nBoth)
+    assertCleanGaps(sBoth, path.join(root, 's-both'), mBoth)
+
+    // 4c) Brief only (pack 1 already had numbers) -> 研究重點補送, no A2.
+    const w1 = buildSession({ snapshot: wedNum, out: path.join(root, 'w1'), dataAsOf: '2026-11-04' })
+    const wm1 = JSON.parse(fs.readFileSync(w1.manifest))
+    const sBriefOnly = buildSession({ snapshot: wedBoth, out: path.join(root, 's-brief'), dataAsOf: '2026-11-04', supplement: true, previousManifest: wm1 })
+    const mBriefOnly = JSON.parse(fs.readFileSync(sBriefOnly.manifest))
+    const nBriefOnly = fs.readFileSync(mBriefOnly.files.at(-2).local_path, 'utf8')
+    assert.match(nBriefOnly, /^# EP69 原料，研究重點補送$/mu)
+    assert.ok(!nBriefOnly.includes(a2Phrase), nBriefOnly)
+    assertCleanGaps(sBriefOnly, path.join(root, 's-brief'), mBriefOnly)
+
+    // 4d) Supplement still without numbers (Fri & Wed) -> 補送 heading + distinct A1 lines.
+    const friLate = structuredClone(friEmpty)
+    addJson(friLate, 'ep68/late.json', { code: '9991' })
+    const sFriNoNum = buildSession({ snapshot: friLate, out: path.join(root, 's-fri-none'), dataAsOf: '2026-10-30', supplement: true, previousManifest: fm1, deadlineReached: true })
+    const mFriNoNum = JSON.parse(fs.readFileSync(sFriNoNum.manifest))
+    const nFriNoNum = fs.readFileSync(mFriNoNum.files.at(-2).local_path, 'utf8')
+    assert.match(nFriNoNum, /^# EP68 原料，補送$/mu)
+    assert.ok(nFriNoNum.includes('2026-10-30(Fri) 的官方收盤數字還是沒到齊，18:40 那批再看一次。'), nFriNoNum)
+
+    const wedEmpty = {
+      episode: 'ep69', active_episode: 'ep69',
+      registry_entry: { episode: 69, air_date: '2026-11-04', slot_type: 'wed', status: 'in_production' },
+      at_utc: '2026-11-04T08:30:00Z',
+      identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+      files: [], gaps: [],
+    }
+    addJson(wedEmpty, 'episode-registry.json', { active_episode: 'ep69', episodes: { ep69: wedEmpty.registry_entry } })
+    addJson(wedEmpty, 'ep69/holdings-source.md', 'fixture')
+    const w0 = buildSession({ snapshot: wedEmpty, out: path.join(root, 'w0'), dataAsOf: '2026-11-04', deadlineReached: true })
+    const wm0 = JSON.parse(fs.readFileSync(w0.manifest))
+    const wedLate = structuredClone(wedEmpty)
+    addJson(wedLate, 'ep69/late.json', { code: '9991' })
+    const sWedNoNum = buildSession({ snapshot: wedLate, out: path.join(root, 's-wed-none'), dataAsOf: '2026-11-04', supplement: true, previousManifest: wm0, deadlineReached: true })
+    const mWedNoNum = JSON.parse(fs.readFileSync(sWedNoNum.manifest))
+    const nWedNoNum = fs.readFileSync(mWedNoNum.files.at(-2).local_path, 'utf8')
+    assert.match(nWedNoNum, /^# EP69 原料，補送$/mu)
+    assert.ok(nWedNoNum.includes('2026-11-04(Wed) 的官方收盤數字還是沒到齊，今天放料不會再補。'), nWedNoNum)
+
+    // 5) Feed 2: A4 present iff supplement_delivered === true; A1 feed-2 line when no numbers.
+    const f2WithSupp = buildSession({ snapshot: friEmpty, out: path.join(root, 'f2-supp'), dataAsOf: '2026-10-30', feedNumber: 2, previousManifest: { ...fm1, supplement_delivered: true } })
+    const mF2With = JSON.parse(fs.readFileSync(f2WithSupp.manifest))
+    const nF2With = fs.readFileSync(mF2With.files.at(-2).local_path, 'utf8')
+    assert.ok(nF2With.includes(a4Phrase), nF2With)
+    assert.ok(nF2With.includes('2026-10-30(Fri) 的官方收盤數字到這一批還是沒到齊。'), nF2With)
+    assertCleanGaps(f2WithSupp, path.join(root, 'f2-supp'), mF2With)
+
+    const f2NoSupp = buildSession({ snapshot: friEmpty, out: path.join(root, 'f2-nosupp'), dataAsOf: '2026-10-30', feedNumber: 2, previousManifest: fm1 })
+    const mF2No = JSON.parse(fs.readFileSync(f2NoSupp.manifest))
+    assert.ok(!fs.readFileSync(mF2No.files.at(-2).local_path, 'utf8').includes(a4Phrase))
+
+    // 6) Holiday dates (2027-01-01 Fri, 2027-02-03 Wed) without numbers use last trading session in A1.
+    for (const [airDate, slot, lastSession, ep] of [['2027-01-01', 'fri', '2026-12-31(Thu)', 'ep86'], ['2027-02-03', 'wed', '2027-02-01(Mon)', 'ep91']]) {
+      const hol = {
+        episode: ep, active_episode: ep,
+        registry_entry: { episode: Number(ep.slice(2)), air_date: airDate, slot_type: slot, status: 'in_production' },
+        at_utc: airDate + 'T08:30:00Z',
+        identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+        files: [], gaps: [],
+      }
+      addJson(hol, 'episode-registry.json', { active_episode: ep, episodes: { [ep]: hol.registry_entry } })
+      addJson(hol, `${ep}/holdings-source.md`, 'fixture')
+      run(hol, { dataAsOf: airDate, deadlineReached: true, inspect(res, out) {
+        const manifest = JSON.parse(fs.readFileSync(res.manifest))
+        const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+        assert.ok(note.includes(`${lastSession} 的官方收盤數字還沒到齊。`), `${airDate}: ${note}`)
+        assert.ok(!new RegExp(`${airDate}\\([^)]+\\) 的官方收盤數字`, 'u').test(note), `${airDate} should not use air date in A1`)
+        assertCleanGaps(res, out, manifest)
+      } })
+    }
+
+    // 7) A5 industry map renewal note matches new wording without 沿用.
+    const wed2027 = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: false })
+    run(wed2027, { dataAsOf: '2027-01-06', inspect(res, out) {
+      const manifest = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes(a5Line), note)
+      assert.ok(!note.split('\n').some(line => line.includes('沿用') && line.includes('產業地圖')), note)
+      assertCleanGaps(res, out, manifest)
+    } })
+
+    // 8) DRYRUN without numbers does not print A1 or A2.
+    run(friEmpty, { dataAsOf: '2026-10-30', dryrun: true, inspect(res) {
+      const manifest = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+      assert.ok(!a1Phrases.some(p => note.includes(p)), note)
+      assert.ok(!note.includes(a2Phrase), note)
+    } })
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 late-first does not trigger numbers-first or print supplement notice', () => {
+  const s = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68' })
+  const waiting = run(s, { dataAsOf: '2026-10-30', lateFirst: true })
+  assert.equal(waiting.numbers_ready, true)
+  assert.equal(waiting.status, 'NOT_READY')
+  assert.equal(waiting.manifest, null)
+  run(s, { dataAsOf: '2026-10-30', lateFirst: true, deadlineReached: true, inspect(result) {
+    assert.equal(result.send_reason, 'cutoff')
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.doesNotMatch(note, /START-HERE-EP68-supplement\.md/u)
+  } })
+})
+
+test('JP-82 supplement ships only diff + brief-pinned revised file, keeps packet identical, withholds unpinned revision', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-supp-'))
+  try {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    addJson(s, 'data/industry-map-series-state.json', { version: 1 })
+    addJson(s, 'ep69/unpinned-note.json', { version: 1 })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-11-04' })
+    assert.equal(first.send_reason, 'numbers')
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    const p1Bytes = fs.readFileSync(m1.files.at(-1).local_path)
+    const oldStateRow = m1.files.find(r => r.source === 'data/industry-map-series-state.json')
+    // Before research arrives and before deadline -> NOT_READY (0 new files).
+    const emptyWait = buildSession({ snapshot: s, out: path.join(root, 'empty-wait'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(emptyWait.status, 'NOT_READY')
+    assert.equal(emptyWait.manifest, null)
+    // At deadline with 0 new files -> NO_NEW_FILES, manifest null.
+    const emptyCutoff = buildSession({ snapshot: s, out: path.join(root, 'empty-cutoff'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1, deadlineReached: true })
+    assert.equal(emptyCutoff.status, 'NO_NEW_FILES')
+    assert.equal(emptyCutoff.manifest, null)
+    // Now research arrives, revising pinned industry-map-series-state.json and unpinned-note.json, plus adding a new file.
+    const revisedState = replaceFile(s, 'data/industry-map-series-state.json', { version: 2 })
+    replaceFile(s, 'ep69/unpinned-note.json', { version: 2 })
+    const newsRef = replaceFile(s, 'ep69/editorial-intake-sources/research/news.json', { stock: '9991' })
+    addJson(s, 'ep69/cowork/brief.research.json', {
+      episode: 'ep69', air_date: '2026-11-04', slot_type: 'wed', phase: 'research',
+      required_inputs: [
+        { role: 'research_news', ...newsRef },
+        { role: 'industry_map_state', ...revisedState },
+      ],
+    })
+    const supp = buildSession({ snapshot: s, out: path.join(root, 'supp'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(supp.core_ready, true)
+    assert.equal(supp.send_reason, 'research')
+    const ms = JSON.parse(fs.readFileSync(supp.manifest))
+    assert.equal(ms.feed_number, 'supplement')
+    assert.equal(ms.previous_feed_packet_sha256, sha(p1Bytes))
+    assert.equal(ms.card_materials, undefined)
+    assert.deepEqual(ms.method_candidates, [])
+    const sentSources = ms.files.filter(r => !r.publish_last && r.source !== 'generated routing note').map(r => r.source).sort()
+    assert.deepEqual(sentSources, [
+      'data/industry-map-series-state.json',
+      'ep69/cowork/brief.research.json',
+      'ep69/editorial-intake-sources/research/news.json',
+    ])
+    assert.deepEqual(fs.readFileSync(ms.files.at(-1).local_path), p1Bytes)
+    assert.equal(ms.files.at(-2).file_name, 'START-HERE-EP69-supplement.md')
+    const newStateRow = ms.files.find(r => r.source === 'data/industry-map-series-state.json')
+    const note = fs.readFileSync(ms.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes(newStateRow.file_name), note)
+    assert.ok(note.includes(oldStateRow.file_name), note)
+    assert.match(note, /unpinned-note\.json.*already delivered; changed bytes withheld/u)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 supplement at cutoff with partial new files sends them with send_reason=cutoff', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-supp-partial-'))
+  try {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-11-04' })
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    addJson(s, 'ep69/partial-late.json', { code: '9991' })
+    const waiting = buildSession({ snapshot: s, out: path.join(root, 'wait'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(waiting.status, 'NOT_READY')
+    const cutoff = buildSession({ snapshot: s, out: path.join(root, 'cutoff'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1, deadlineReached: true })
+    assert.equal(cutoff.status, 'READY_PARTIAL')
+    assert.equal(cutoff.send_reason, 'cutoff')
+    const ms = JSON.parse(fs.readFileSync(cutoff.manifest))
+    assert.deepEqual(ms.files.filter(r => !r.publish_last && r.source !== 'generated routing note').map(r => r.source), ['ep69/partial-late.json'])
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 JP-79 capacity-skipped PDF does not block core_ready in pack 1 or supplement', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-pdf-cap-'))
+  try {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-11-04' })
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    const okRef = replaceFile(s, 'ep69/editorial-intake-sources/research/ok.json', { code: '9991' })
+    const pdfPath = 'ep69/editorial-intake-sources/research/huge.pdf'
+    s.gaps = [`${pdfPath}:capacity`]
+    addJson(s, 'ep69/cowork/brief.research.json', {
+      episode: 'ep69', air_date: '2026-11-04', slot_type: 'wed', phase: 'research',
+      required_inputs: [
+        { role: 'research_ok', ...okRef },
+        { role: 'research_pdf', path: pdfPath, bytes: 40000000, sha256: 'a'.repeat(64) },
+      ],
+    })
+    const supp = buildSession({ snapshot: s, out: path.join(root, 'supp'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(supp.core_ready, true)
+    assert.equal(supp.status, 'READY_PARTIAL')
+    assert.equal(supp.send_reason, 'research')
+    assert.ok(supp.other_gaps.includes(`${pdfPath}:capacity`))
+    assert.ok(supp.manifest)
+    // Non-PDF missing required input still blocks core_ready.
+    const sNonPdf = structuredClone(s)
+    sNonPdf.gaps = ['ep69/editorial-intake-sources/research/missing.json:capacity']
+    const brief = readBrief(sNonPdf)
+    brief.required_inputs.push({ role: 'missing_json', path: 'ep69/editorial-intake-sources/research/missing.json', bytes: 100, sha256: 'b'.repeat(64) })
+    setBrief(sNonPdf, brief)
+    const blocked = buildSession({ snapshot: sNonPdf, out: path.join(root, 'blocked'), dataAsOf: '2026-11-04', supplement: true, previousManifest: m1 })
+    assert.equal(blocked.core_ready, false)
+    assert.equal(blocked.status, 'NOT_READY')
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 fix 6: yesterday numbers with incomplete brief carrying yesterday data_as_of are not numbers_ready', () => {
+  const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+  replaceFile(s, 'ep69/sector-board.json', { episode: 69, window: { as_of: '2026-11-03' } })
+  replaceFile(s, 'ep69/market-pack.json', { episode: 69, as_of: '2026-11-03' })
+  addJson(s, 'ep69/cowork/brief.research.json', {
+    episode: 'ep69', air_date: '2026-11-04', slot_type: 'wed', phase: 'research',
+    data_as_of: '2026-11-03', required_inputs: [],
+  })
+  const result = run(s, { dataAsOf: '2026-11-03' })
+  assert.equal(result.numbers_ready, false)
+  assert.equal(result.status, 'NOT_READY')
+  assert.equal(result.manifest, null)
+})
+
+test('JP-82 fix 9: supplement reuses pack 1 card gaps and lists skipped new keptOutOfInbox card files', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix9-'))
+  try {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-11-04' })
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    m1.card_materials_gaps = ['synthetic-pack1-card-gap']
+    replaceFile(s, 'ep69/本週族群榜/EP69-late.png', Buffer.from([137, 80, 78, 71]))
+    replaceFile(s, 'ep69/late.json', { code: '9991' })
+    const supp = buildSession({ snapshot: s, out: path.join(root, 'supp'), dataAsOf: '2026-11-04',
+      supplement: true, previousManifest: m1, deadlineReached: true })
+    assert.deepEqual(supp.card_materials_gaps, ['synthetic-pack1-card-gap'])
+    const ms = JSON.parse(fs.readFileSync(supp.manifest))
+    const note = fs.readFileSync(ms.files.at(-2).local_path, 'utf8')
+    assert.match(note, /下列圖卡檔這次沒有送：[\s\S]*ep69\/本週族群榜\/EP69-late\.png/u)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 fix 10: Friday pack 1 with bound brief and missing mainline decision omits supplement promise; publish-only registry not pinned', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix10-'))
+  try {
+    const s = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    const b = readBrief(s)
+    b.required_inputs.push({ role: 'mainline', path: 'ep68/research-mainline-shadow-issuance.json', bytes: 100, sha256: 'c'.repeat(64) })
+    setBrief(s, b)
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-10-30' })
+    assert.equal(first.core_ready, false)
+    assert.equal(first.send_reason, 'research')
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    const note = fs.readFileSync(m1.files.at(-2).local_path, 'utf8')
+    assert.doesNotMatch(note, /研究重點還沒到/u)
+
+    // Friday publish-only registry compatibility must not be added to briefPinned.
+    const spec = registryContract.cases.find(c => c.accepted && c.name === 'preceding Wednesday publish only')
+    const before = structuredClone(registryContract.registry)
+    const current = structuredClone(before)
+    for (const change of spec.after) {
+      const parent = change.slice(0, -2).reduce((v, k) => v[k], current)
+      parent[change.at(-2)] = change.at(-1)
+    }
+    const boundRaw = Buffer.from(`${JSON.stringify(before, null, 2)}\n`)
+    const curRaw = Buffer.from(`${JSON.stringify(current, null, 2)}\n`)
+    const sr = snapshot()
+    sr.registry_entry = current.episodes.ep68
+    sr.active_episode = current.active_episode
+    replaceFile(sr, 'episode-registry.json', curRaw)
+    setBrief(sr, { ...readBrief(sr), air_date: before.episodes.ep68.air_date, slot_type: 'fri',
+      required_inputs: [...readBrief(sr).required_inputs, { role: 'episode_registry', path: 'episode-registry.json', sha256: sha(boundRaw), bytes: boundRaw.length }] })
+    const p1 = buildSession({ snapshot: sr, out: path.join(root, 'r1'), dataAsOf: current.episodes.ep68.air_date })
+    const mr1 = JSON.parse(fs.readFileSync(p1.manifest))
+    const changed = structuredClone(mr1)
+    changed.files = changed.files.map(r => r.source === 'episode-registry.json' ? { ...r, sha256: 'f'.repeat(64) } : r)
+    const s2 = buildSession({ snapshot: sr, out: path.join(root, 'r2'), dataAsOf: current.episodes.ep68.air_date,
+      supplement: true, previousManifest: changed, deadlineReached: true })
+    assert.equal(s2.status, 'NO_NEW_FILES')
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 fix-5b: pack 1 missing numbers with researchReadyCore omits supplement promise', () => {
+  const sWed = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+  sWed.files = sWed.files.filter(f => f.path !== 'ep69/deliverables.json')
+  run(sWed, { dataAsOf: '2026-11-04', inspect(res) {
+    assert.equal(res.numbers_ready, false)
+    assert.equal(res.core_ready, true)
+    assert.equal(res.send_reason, 'research')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-11-04(Wed) 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；今天放料不會再補。'), note)
+    assert.ok(!note.includes('補送一起來'), note)
+    assert.ok(!note.includes('研究重點還沒到。先用這一包寫'), note)
+  } })
+
+  const sFri = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+  sFri.files = sFri.files.filter(f => f.path !== 'ep68/editorial-intake.postclose-delta.json')
+  run(sFri, { dataAsOf: '2026-10-30', inspect(res) {
+    assert.equal(res.numbers_ready, false)
+    assert.equal(res.core_ready, true)
+    assert.equal(res.send_reason, 'research')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-10-30(Fri) 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；18:40 那批再看一次。'), note)
+    assert.ok(!note.includes('補送一起來'), note)
+  } })
+})
+
+test('JP-82 fix-6: supplement hides delivered card-materials gaps and renewal hides industry-map gap on first screen only', () => {
+  const firstScreenOf = manifest => {
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    return note.split('## 本集固定單元')[0]
+  }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix6-'))
+  try {
+    // 1, 2, 3) Wednesday supplement: brief delivered now, sector-board delivered in pack 1,
+    // prefix-only ep69/calls.json delivered while ep69/calls.json.bak is missing, and really-missing.json still missing.
+    const w1Snap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    addJson(w1Snap, 'ep69/calls.json', { ok: true })
+    const w1 = buildSession({ snapshot: w1Snap, out: path.join(root, 'w1'), dataAsOf: '2026-11-04' })
+    const wm1 = JSON.parse(fs.readFileSync(w1.manifest))
+    wm1.card_materials_gaps = [
+      ...(wm1.card_materials_gaps ?? []),
+      'ep69/cowork/brief.research.json: missing',
+      'ep69/really-missing.json: missing',
+      'ep69/sector-board.json: missing',
+      'ep69/calls.json.bak: missing',
+    ]
+    const w2Snap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+    addJson(w2Snap, 'ep69/calls.json', { ok: true })
+    const wSuppOut = path.join(root, 'w-supp')
+    const wSupp = buildSession({ snapshot: w2Snap, out: wSuppOut, dataAsOf: '2026-11-04', supplement: true, previousManifest: wm1 })
+    const wsm = JSON.parse(fs.readFileSync(wSupp.manifest))
+    const wsr = JSON.parse(fs.readFileSync(path.join(wSuppOut, 'readiness.json')))
+    const wFirst = firstScreenOf(wsm)
+    assert.ok(!wFirst.includes('ep69/cowork/brief.research.json: missing'), wFirst)
+    assert.ok(!wFirst.includes('ep69/sector-board.json: missing'), wFirst)
+    assert.ok(wFirst.includes('- 未讀到：card-materials: ep69/really-missing.json: missing'), wFirst)
+    assert.ok(wFirst.includes('- 未讀到：card-materials: ep69/calls.json.bak: missing'), wFirst)
+    for (const rawGap of ['ep69/cowork/brief.research.json: missing', 'ep69/really-missing.json: missing', 'ep69/sector-board.json: missing', 'ep69/calls.json.bak: missing']) {
+      assert.ok(wsr.card_materials_gaps.includes(rawGap), `readiness.card_materials_gaps missing ${rawGap}`)
+      assert.ok(wsm.card_materials_gaps.includes(rawGap), `manifest.card_materials_gaps missing ${rawGap}`)
+      assert.ok(wsr.gaps.includes(`card-materials: ${rawGap}`), `readiness.gaps missing ${rawGap}`)
+      assert.ok(wsm.gaps.includes(`card-materials: ${rawGap}`), `manifest.gaps missing ${rawGap}`)
+    }
+
+    // 4a) Friday supplement: hides delivered brief gap, keeps genuinely missing card gap, JSONs unchanged.
+    const f1Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: false })
+    const f1 = buildSession({ snapshot: f1Snap, out: path.join(root, 'f1'), dataAsOf: '2026-10-30' })
+    const fm1 = JSON.parse(fs.readFileSync(f1.manifest))
+    fm1.card_materials_gaps = [
+      ...(fm1.card_materials_gaps ?? []),
+      'ep68/cowork/brief.research.json: missing',
+      'ep68/really-missing.json: missing',
+    ]
+    const f2Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    const fSuppOut = path.join(root, 'f-supp')
+    buildSession({ snapshot: f2Snap, out: fSuppOut, dataAsOf: '2026-10-30', supplement: true, previousManifest: fm1 })
+    const fsm = JSON.parse(fs.readFileSync(path.join(fSuppOut, 'upload-manifest.json')))
+    const fsr = JSON.parse(fs.readFileSync(path.join(fSuppOut, 'readiness.json')))
+    const fFirst = firstScreenOf(fsm)
+    assert.ok(!fFirst.includes('ep68/cowork/brief.research.json: missing'), fFirst)
+    assert.ok(fFirst.includes('- 未讀到：card-materials: ep68/really-missing.json: missing'), fFirst)
+    assert.ok(fsr.card_materials_gaps.includes('ep68/cowork/brief.research.json: missing'))
+    assert.ok(fsm.card_materials_gaps.includes('ep68/cowork/brief.research.json: missing'))
+    assert.ok(fsr.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
+    assert.ok(fsm.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
+
+    // 4b) Friday supplement where every gap is filtered out prints "- 無缺件" while JSONs keep the gap.
+    const fc1Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: false })
+    for (const s of [fc1Snap]) {
+      addJson(s, 'ep68/weekly-scorecard-delivery.json', { episode: 'ep68', window: { end: '2026-10-30' } })
+      replaceFile(s, 'ep68/weekly-scorecard-2026-10-30-data.csv', 'code,day\n9991,2026-10-30(Fri)\n')
+      addJson(s, 'ep66/event-forward-register.json', { episode: 'ep66' })
+      addJson(s, 'ep68/每週台股大小事/calendar.json', { window: { start: '2026-11-02', end: '2026-11-08' }, events: [] })
+    }
+    const fc1 = buildSession({ snapshot: fc1Snap, out: path.join(root, 'fc1'), dataAsOf: '2026-10-30' })
+    const fcm1 = JSON.parse(fs.readFileSync(fc1.manifest))
+    fcm1.card_materials_gaps = ['ep68/cowork/brief.research.json: missing']
+    fcm1.method_gaps = []
+    const fc2Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    addJson(fc2Snap, 'ep68/weekly-scorecard-delivery.json', { episode: 'ep68', window: { end: '2026-10-30' } })
+    replaceFile(fc2Snap, 'ep68/weekly-scorecard-2026-10-30-data.csv', 'code,day\n9991,2026-10-30(Fri)\n')
+    addJson(fc2Snap, 'ep66/event-forward-register.json', { episode: 'ep66' })
+    addJson(fc2Snap, 'ep68/每週台股大小事/calendar.json', { window: { start: '2026-11-02', end: '2026-11-08' }, events: [] })
+    const fcSuppOut = path.join(root, 'fc-supp')
+    buildSession({ snapshot: fc2Snap, out: fcSuppOut, dataAsOf: '2026-10-30', supplement: true, previousManifest: fcm1 })
+    const fcsm = JSON.parse(fs.readFileSync(path.join(fcSuppOut, 'upload-manifest.json')))
+    const fcsr = JSON.parse(fs.readFileSync(path.join(fcSuppOut, 'readiness.json')))
+    const fcFirst = firstScreenOf(fcsm)
+    assert.ok(fcFirst.includes('- 無缺件'), fcFirst)
+    assert.ok(!fcFirst.includes('- 未讀到：'), fcFirst)
+    assert.ok(fcsr.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
+    assert.ok(fcsm.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
+
+    // 5) 2027-01-06 (Wed) deferred industry map: pack 1 and supplement hide industry-map-packet.json gap on first screen,
+    // both with and without "card-materials: " prefix, keep renewal line, and preserve JSON gaps.
+    const renewalLine = '每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 2026-12-31(Thu) 以前的舊圖來講。'
+    const mapGap = 'ep87/cowork/industry-map-packet.json:missing'
+    const s2027NoBrief = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: false })
+    s2027NoBrief.gaps = [mapGap]
+    const s2027Def = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
+    const b87Row = s2027Def.files.find(r => r.path === 'ep87/cowork/brief.research.json')
+    const b87 = JSON.parse(Buffer.from(b87Row.base64, 'base64'))
+    b87.industry_map = { state: 'deferred' }
+    replaceFile(s2027Def, b87Row.path, b87)
+    s2027Def.gaps = [mapGap]
+
+    const p2027Out = path.join(root, 'p2027')
+    buildSession({ snapshot: s2027Def, out: p2027Out, dataAsOf: '2027-01-06' })
+    const pm2027 = JSON.parse(fs.readFileSync(path.join(p2027Out, 'upload-manifest.json')))
+    const pr2027 = JSON.parse(fs.readFileSync(path.join(p2027Out, 'readiness.json')))
+    const p2027First = firstScreenOf(pm2027)
+    assert.ok(!p2027First.includes(mapGap), p2027First)
+    assert.ok(p2027First.includes(renewalLine), p2027First)
+    assert.ok(pr2027.gaps.includes(mapGap))
+    assert.ok(pm2027.gaps.includes(mapGap))
+
+    const p2027FirstNoBrief = buildSession({ snapshot: s2027NoBrief, out: path.join(root, 'p2027-nb'), dataAsOf: '2027-01-06' })
+    const m2027Nb = JSON.parse(fs.readFileSync(p2027FirstNoBrief.manifest))
+    m2027Nb.card_materials_gaps = [...(m2027Nb.card_materials_gaps ?? []), mapGap]
+    const s2027SuppOut = path.join(root, 's2027-supp')
+    buildSession({ snapshot: s2027Def, out: s2027SuppOut, dataAsOf: '2027-01-06', supplement: true, previousManifest: m2027Nb })
+    const sm2027 = JSON.parse(fs.readFileSync(path.join(s2027SuppOut, 'upload-manifest.json')))
+    const sr2027 = JSON.parse(fs.readFileSync(path.join(s2027SuppOut, 'readiness.json')))
+    const s2027First = firstScreenOf(sm2027)
+    assert.ok(!s2027First.includes(mapGap), s2027First)
+    assert.ok(s2027First.includes(renewalLine), s2027First)
+    assert.ok(sr2027.gaps.includes(mapGap))
+    assert.ok(sm2027.gaps.includes(mapGap))
+    assert.ok(sr2027.gaps.includes(`card-materials: ${mapGap}`))
+    assert.ok(sm2027.gaps.includes(`card-materials: ${mapGap}`))
+
+    // Counterexamples for 5: industry_map.state === 'ready' and Friday still print the gap.
+    const s2027Ready = structuredClone(s2027Def)
+    b87.industry_map = { state: 'ready' }
+    replaceFile(s2027Ready, b87Row.path, b87)
+    run(s2027Ready, { dataAsOf: '2027-01-06', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      assert.ok(firstScreenOf(m).includes(`- 未讀到：${mapGap}`))
+    } })
+    const s2027Fri = friNumbersSnapshot({ date: '2027-01-08', episode: 'ep88', withBrief: true })
+    s2027Fri.gaps = ['ep88/cowork/industry-map-packet.json:missing']
+    run(s2027Fri, { dataAsOf: '2027-01-08', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      assert.ok(firstScreenOf(m).includes('- 未讀到：ep88/cowork/industry-map-packet.json:missing'))
+    } })
+
+    // 6) 2026-12-30 (Wed) still prints the gap and has no renewal line.
+    const s2026 = wedNumbersSnapshot({ date: '2026-12-30', episode: 'ep86', withBrief: true })
+    const b86Row = s2026.files.find(r => r.path === 'ep86/cowork/brief.research.json')
+    const b86 = JSON.parse(Buffer.from(b86Row.base64, 'base64'))
+    b86.industry_map = { state: 'deferred' }
+    replaceFile(s2026, b86Row.path, b86)
+    s2026.gaps = ['ep86/cowork/industry-map-packet.json:missing']
+    run(s2026, { dataAsOf: '2026-12-30', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const first = firstScreenOf(m)
+      assert.ok(first.includes('- 未讀到：ep86/cowork/industry-map-packet.json:missing'), first)
+      assert.ok(!first.includes('每日產業地圖續期中'), first)
+    } })
+
+    // 7) Pack 1 (non-supplement) still prints card-materials gaps even for delivered files.
+    const p1CardGap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    p1CardGap.gaps = ['card-materials: ep69/sector-board.json: synthetic']
+    run(p1CardGap, { dataAsOf: '2026-11-04', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const first = firstScreenOf(m)
+      assert.ok(first.includes('- 未讀到：card-materials: ep69/sector-board.json: synthetic'), first)
+      for (const gap of m.card_materials_gaps) {
+        assert.ok(first.includes(`- 未讀到：card-materials: ${gap}`), first)
+      }
+    } })
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 fix-7: real card-materials snapshot gaps, non-missing reasons preserved, and pack-1 coreReady numbersMissingNote', () => {
+  const firstScreenOf = manifest => {
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    return note.split('## 本集固定單元')[0]
+  }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix7-'))
+  try {
+    // 1) Real auto-generated card-materials snapshot gap (no hand-editing m1.card_materials_gaps).
+    const w1Snap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    w1Snap.gaps = ['ep69/cowork/brief.research.json:missing']
+    const w1 = buildSession({ snapshot: w1Snap, out: path.join(root, 'w1'), dataAsOf: '2026-11-04' })
+    const wm1 = JSON.parse(fs.readFileSync(w1.manifest))
+    assert.ok(wm1.card_materials_gaps.includes('snapshot: ep69/cowork/brief.research.json:missing'), JSON.stringify(wm1.card_materials_gaps))
+    const w2Snap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+    const wSuppOut = path.join(root, 'w-supp')
+    buildSession({ snapshot: w2Snap, out: wSuppOut, dataAsOf: '2026-11-04', supplement: true, previousManifest: wm1 })
+    const wsm = JSON.parse(fs.readFileSync(path.join(wSuppOut, 'upload-manifest.json')))
+    const wsr = JSON.parse(fs.readFileSync(path.join(wSuppOut, 'readiness.json')))
+    const wFirst = firstScreenOf(wsm)
+    assert.ok(!wFirst.includes('ep69/cowork/brief.research.json:missing'), wFirst)
+    assert.ok(wsr.card_materials_gaps.includes('snapshot: ep69/cowork/brief.research.json:missing'))
+    assert.ok(wsm.card_materials_gaps.includes('snapshot: ep69/cowork/brief.research.json:missing'))
+    assert.ok(wsr.gaps.includes('card-materials: snapshot: ep69/cowork/brief.research.json:missing'))
+    assert.ok(wsm.gaps.includes('card-materials: snapshot: ep69/cowork/brief.research.json:missing'))
+
+    // 2) Only missing / missing/empty original may be filtered; other reasons must stay visible.
+    const wmCopy = structuredClone(wm1)
+    wmCopy.card_materials_gaps = [
+      'snapshot: ep69/cowork/brief.research.json:sha_mismatch',
+      'ep69/cowork/brief.research.json: unresolved artifact placeholder',
+      'ep69/sector-board.json: missing/empty original',
+    ]
+    const wReasonOut = path.join(root, 'w-reason')
+    buildSession({ snapshot: w2Snap, out: wReasonOut, dataAsOf: '2026-11-04', supplement: true, previousManifest: wmCopy })
+    const wrm = JSON.parse(fs.readFileSync(path.join(wReasonOut, 'upload-manifest.json')))
+    const wrFirst = firstScreenOf(wrm)
+    assert.ok(wrFirst.includes('- 未讀到：card-materials: snapshot: ep69/cowork/brief.research.json:sha_mismatch'), wrFirst)
+    assert.ok(wrFirst.includes('- 未讀到：card-materials: ep69/cowork/brief.research.json: unresolved artifact placeholder'), wrFirst)
+    assert.ok(!wrFirst.includes('ep69/sector-board.json: missing/empty original'), wrFirst)
+
+    // Renewal Wednesday still prints non-missing industry-map-packet.json reasons.
+    const s2027Err = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
+    const b87Row = s2027Err.files.find(r => r.path === 'ep87/cowork/brief.research.json')
+    const b87 = JSON.parse(Buffer.from(b87Row.base64, 'base64'))
+    b87.industry_map = { state: 'deferred' }
+    replaceFile(s2027Err, b87Row.path, b87)
+    s2027Err.gaps = ['ep87/cowork/industry-map-packet.json:read_error']
+    run(s2027Err, { dataAsOf: '2027-01-06', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      assert.ok(firstScreenOf(m).includes('- 未讀到：ep87/cowork/industry-map-packet.json:read_error'))
+    } })
+
+    // 3) Pack 1 missing numbers with coreReady === false prints supplement line (matches first_pack_needs_supplement).
+    const sFri = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    const b = readBrief(sFri)
+    b.required_inputs.push({ role: 'mainline', path: 'ep68/research-mainline-shadow-issuance.json', bytes: 100, sha256: 'c'.repeat(64) })
+    setBrief(sFri, b)
+    sFri.files = sFri.files.filter(f => f.path !== 'ep68/editorial-intake.postclose-delta.json')
+    run(sFri, { dataAsOf: '2026-10-30', inspect(res) {
+      assert.equal(res.numbers_ready, false)
+      assert.equal(res.core_ready, false)
+      assert.equal(res.send_reason, 'research')
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes('2026-10-30(Fri) 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；到了會跟補送一起來。'), note)
+      assert.ok(!note.includes('18:40 那批再看一次'), note)
+      assert.ok(!note.includes('研究重點還沒到。先用這一包寫'), note)
+    } })
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})

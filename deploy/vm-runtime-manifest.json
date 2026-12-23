@@ -831,7 +831,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "6632e49aa428237f291a29204facef9192009cc1e8fd164080c6b2945c761765"
+      "sha256": "11dbeab148a364cfefce9220200cc6b1436a89fab2744974b3a266df4e74530d"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",

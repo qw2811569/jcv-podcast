@@ -82,6 +82,12 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
   if (macLocal) assertOutsideFormalRuntime(path.resolve(target))
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > COLLECTION_TIMEOUT_MS) throw Error('INVALID_COLLECTION_TIMEOUT')
   if (!target.endsWith('.json')) throw Error('OUTPUT_MUST_END_JSON')
+  if (request.without_brief !== undefined) {
+    if (typeof request.without_brief !== 'string'
+      || !/^[A-Z][A-Z0-9_]{3,95}(?:: [^\r\n\u0000-\u001f\\]{1,400})?$/u.test(request.without_brief)) {
+      throw Error('WITHOUT_BRIEF_REASON_INVALID')
+    }
+  }
   const stem = target.slice(0, -5)
   if (fs.existsSync(target) || fs.existsSync(stem + '-transport.json') || fs.existsSync(stem + '-plan.json') || fs.existsSync(stem + '-error.json')) throw Error('OUTPUT_EXISTS')
   fs.mkdirSync(path.dirname(target), { recursive: true })
@@ -125,9 +131,12 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
       const reason = typeof stated === 'string' && /^[A-Z][A-Z0-9_]{3,95}(?:: [^\r\n]{1,400})?$/u.test(stated)
         ? redactBridgeDiagnostic(stated) : (result.error?.code === 'ETIMEDOUT' ? 'LOCAL_SOURCE_PROCESS_TIMEOUT' : 'LOCAL_SOURCE_PROCESS_FAILED')
       const episode = boundEpisode ?? (/^ep[1-9][0-9]*$/u.test(failure.episode ?? '') ? failure.episode : null)
+      const briefPresent = closed && (failure.brief_present === true
+        || (label !== 'plan' && !request.without_brief && !absentBriefPath))
       const diagnostic = { ...receipt, stage: label, reason, episode,
         air_date: request.air_date, slot: request.slot,
         temporary: closed && failure.temporary === true,
+        ...(briefPresent ? { brief_present: true } : {}),
         isolated_output: output + '.json', isolated_transport: output + '-transport.json' }
       fs.writeFileSync(output + '.json', JSON.stringify({ reason, episode }) + '\n', { flag: 'wx', mode: 0o600 })
       fs.writeFileSync(stem + '-error.json', JSON.stringify(diagnostic) + '\n', { flag: 'wx', mode: 0o600 })
@@ -201,8 +210,12 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
     const row = plan.files.find(row => row.path === name)
     if (!row) {
       if (name === 'episode-registry.json') throw Error('SOURCE_BATCH_ANCHOR_MISSING: ' + name)
+      if (request.without_brief) return { path: name, skipped_brief: true }
       absentBriefPath = name
       return { path: name, absent: true }
+    }
+    if (request.without_brief && name !== 'episode-registry.json') {
+      throw Error('WITHOUT_BRIEF_PLAN_CONTAINED_BRIEF')
     }
     return { path: row.path, bytes: row.bytes, sha256: row.sha256 }
   })
@@ -233,10 +246,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'bridge-exec': { type: 'string' }, 'mac-local': { type: 'boolean', default: false },
     out: { type: 'string' }, episode: { type: 'string', default: 'auto' },
     'air-date': { type: 'string' }, slot: { type: 'string' }, historical: { type: 'boolean', default: false },
-    'timeout-ms': { type: 'string' },
+    'timeout-ms': { type: 'string' }, 'without-brief': { type: 'string' },
   } })
   if (!values.out || !/^\d{4}-\d{2}-\d{2}$/.test(values['air-date'] ?? '') || !['wed', 'fri'].includes(values.slot)) throw Error('Require --mac-local or --bridge-exec, with --out --air-date YYYY-MM-DD --slot wed|fri [--episode epN]')
   console.log(JSON.stringify(collectFormal({ bridgeExec: values['bridge-exec'], macLocal: values['mac-local'], target: path.resolve(values.out), timeoutMs: values['timeout-ms'] === undefined ? COLLECTION_TIMEOUT_MS : Number(values['timeout-ms']), request: {
     episode: values.episode, air_date: values['air-date'], slot: values.slot, require_active: !values.historical,
+    ...(values['without-brief'] !== undefined ? { without_brief: values['without-brief'] } : {}),
   } })))
 }
