@@ -286,6 +286,7 @@ node tools/check-recording-ready.mjs ep<N>
   node tools/check-market-pack.mjs --pack ep<N>/recording-market-pack.draft.json --profile recording
   node tools/promote-draft.mjs ep<N> recording-market-pack
   # 發佈用：T86 齊後才產全日 canonical，供族群榜與圖卡
+  # （週三盤後排程遇當日 T86 未定稿時改以上面的 recording pack 當族群榜錨，見 §7.1 JP-30）
   node tools/collect-market-pack.mjs --episode ep<N> --week <本集交易週任一日>
   node tools/check-market-pack.mjs ep<N>
   node tools/promote-draft.mjs ep<N> market-pack
@@ -670,6 +671,8 @@ Pilot 第 1 週尚無 history 時可省略 `--history`；第 2–4 週缺該參�
 | 錄音後 | release lane：當日 T86、完整排名、圖卡、shorts、逐字稿與 final handoff | 生產 owner |
 
 錄音行情由 postclose 更新；舊 17:15 recording-refresh 排程與入口已移除，不另建替代排程。postclose 成功、失敗或 fallback 均不得改變錄音 gate。
+
+**當日 T86 不擋 postclose（JP-30，2026-12-09 本人裁示）**：個股法人 T86 當天約 18:00 才定稿，postclose 一律改用上一個完整交易日的法人層，不得因當日 T86 擋 postclose、研究 brief、sector-board 或 drive-feed（呼應 `editorial-method.md`「不等當日 T86」與 `ep-planning-checklist.md`「T86…都不是錄音前置」）。週三 `post-close-trigger.sh` 先照舊收完整 `market-pack.json`；只有 collector 唯一缺件是「今天的 TWSE T86 個股法人尚未發布」時，才改收、驗並升格 `recording-market-pack.json`（`recording_freshness.price_as_of`＝播出日、`institutional_as_of`＝前一完整交易日，checker 走 recording profile），族群榜與 R059 第一段改錨這份 pack，價格／廣度仍到 air date。兩市不成對、較早交易日 T86 缺漏、日期與指數雙源等其他錯照舊 fail-closed。recording pack 一旦升格，後續輪次（含 T86 已到的 18:00）不自動補建 `market-pack.json`、不覆寫已交接 bytes；要補當日法人層，走 brief／稿件／互審一起改的受控修訂。
 
 若 T−1／T 日收盤前沒有建 preclose，當集在 15:01 改走 `late-start`；它會明列 `preclose_window_missed`、`no_preclose_to_postclose_delta`、`hindsight_contaminated_selection` 與 `air_date_market_session_intentionally_excluded`。late-start 的候選底、產業籃子與事前主張固定用 air date 之前、本週最新已完整的兩市 session，不得用當日結果回填成盤前選股能力。第一段預設仍須可見口播 frozen exact as-of 並明說不含 air date；只在 JSON／comment 標記不算。
 

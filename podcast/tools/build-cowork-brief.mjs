@@ -16,6 +16,7 @@ import { findCurriculumWeek, loadCurriculum, resolveCurriculumValuationScopes, s
 import {
   POST_CLOSE_WITNESS_PATH,
   validateCurrentPostCloseWitness,
+  POST_CLOSE_PARTIAL_STATUS,
 } from './check-post-close-witness.mjs'
 import { checkEditorialIntake } from './check-editorial-intake.mjs'
 import { resolveMaterialCandidates } from './prepare-cowork-materials.mjs'
@@ -48,6 +49,7 @@ export const COWORK_PHASES = Object.freeze(['research', 'writing'])
 // 一個資料夾，驗 folder-local snapshot 自洽，不讀掛載外、不重建、不改寫。自 2026-09-18 起主流程由
 // 本機 Claude Code author runner 消費；這個 brief/schema 名稱保留相容性，不代表 Cowork 是主筆。
 export const TRACKING_UNIVERSE_AUTHORITIES = Object.freeze(['canonical', 'bound'])
+export const HOLDINGS_BINDINGS = Object.freeze(['auto', 'pending', 'bound'])
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
 const DAILY_ROOT = 'data/cowork-daily'
@@ -908,6 +910,140 @@ export function resolveEditorialIntake(podcastDir, contract) {
 // receipt 裡；brief 不綁它，Drive 就把它當可省略的補充件。這裡把 audit 列成同集 immutable 來源的
 // required_input（同 prefix、canonical path、SHA 一致），並回傳警示摘要給 brief guardrail。
 // check-editorial-intake 已核過標籤／摘要／audit 三方一致，這裡只做綁定與傳輸身分。
+// EP78 最小修法（12/4 HA 准第二檔）：guardrail 只有在「本輪、具名、SHA 已驗」的 check audit 裡，
+// 恰好一筆 warning 與本筆的代碼／日期／市場／actor_leg／兩源與採用金額完全吻合，且該筆的區間證據真的成立
+// （BFI 原件 identity PASS、全列重算只有本欄超限、涵蓋與高低價完整、BFI 落在整數下界～上界之間、
+// 未標 price_bracket_checked:false），才寫「兩源算術相容」。其他情況（含避險腿未核區間、找不到或多筆吻合、
+// 其他輪／其他 actor 的證據）一律寫「金額採 BFI82U，未驗價格區間」。
+// 判定結果只在本次 build 的記憶體登記（WeakMap，以本輪產生的 warning 物件為鍵），不新增 receipt 欄位。
+const ARITHMETIC_PROVEN = new WeakMap()
+function provesArithmeticCompatibility(warning, auditWarnings) {
+  const keys = ['code', 'date', 'market', 'actor_leg', 'bfi_ntd', 't86_vwap_ntd', 'adopted_source', 'adopted_ntd']
+  const matches = (Array.isArray(auditWarnings) ? auditWarnings : []).filter((item) => keys.every((key) => item?.[key] === warning?.[key]))
+  if (matches.length !== 1) return false
+  const evidence = matches[0].evidence
+  const bracket = evidence?.price_bracket
+  const recompute = evidence?.full_row_recompute
+  // EP78 B1：證據要完整且彼此一致才算已證；缺任一項、null、矛盾一律「未驗」。
+  return evidence !== null && typeof evidence === 'object'
+    && !Object.hasOwn(evidence, 'price_bracket_checked')
+    && evidence.bfi_raw_identity === 'PASS'
+    && evidence.unmatched_shares === 0
+    && evidence.bracket_missing_shares === 0
+    && Number.isSafeInteger(evidence.contributing_rows) && evidence.contributing_rows > 0
+    && evidence.recomputed_estimate_ntd === warning.t86_vwap_ntd
+    && recompute?.actor_legs_checked === 10
+    && recompute?.invalid_share_cells === 0
+    && recompute?.unmatched_shares === 0
+    && Number.isFinite(recompute?.witness_max_abs_diff_ntd) && recompute.witness_max_abs_diff_ntd <= 1
+    && Array.isArray(recompute?.exceeded_actor_legs)
+    && recompute.exceeded_actor_legs.length === 1
+    && recompute.exceeded_actor_legs[0] === warning.actor_leg
+    && bracket?.basis === 'T86 股數 × MI_INDEX 當日最低價／最高價'
+    && Number.isSafeInteger(bracket?.lower_ntd) && Number.isSafeInteger(bracket?.upper_ntd)
+    && bracket.lower_ntd <= bracket.upper_ntd
+    && Number.isSafeInteger(warning.bfi_ntd) && Number.isSafeInteger(warning.t86_vwap_ntd)
+    && bracket.lower_ntd <= warning.bfi_ntd && warning.bfi_ntd <= bracket.upper_ntd
+    && bracket.lower_ntd <= warning.t86_vwap_ntd && warning.t86_vwap_ntd <= bracket.upper_ntd
+}
+
+// EP78 B2：每筆要印的金額直接對回本輪已綁 pack 的同日 TWSE 列，以及該列 SHA 綁定的 BFI82U 原件與 T86 witness。
+// 對不上就整個 build 失敗（不默默略過該筆，也不宣稱無警示）。
+const BFI_UNIT_NAMES = {
+  dealer_proprietary: '自營商(自行買賣)', dealer_hedge: '自營商(避險)', investment_trust: '投信',
+  foreign_ex_dealer: '外資及陸資(不含外資自營商)', foreign_dealer: '外資自營商',
+}
+function readBoundRaw(podcastDir, sha, label) {
+  if (!/^[a-f0-9]{64}$/u.test(String(sha))) fail(`${label}：raw SHA 無效`)
+  // 與 checker 同一組 content-addressed raw 目錄（本輪 root，及 checker 所在 podcast 目錄）；一律以 SHA 驗 bytes。
+  const roots = [...new Set([path.resolve(podcastDir), path.resolve(import.meta.dirname, '..')])]
+  for (const file of roots.flatMap((base) => ['data/raw', '.tmp-fixtures/raw'].map((dir) => path.join(base, dir, `${sha}.json`)))) {
+    if (!fs.existsSync(file)) continue
+    const bytes = fs.readFileSync(file)
+    if (crypto.createHash('sha256').update(bytes).digest('hex') !== sha) fail(`${label}：raw 內容與 SHA 不符`)
+    return JSON.parse(bytes.toString('utf8'))
+  }
+  fail(`${label}：找不到 SHA 綁定的 raw ${sha.slice(0, 12)}…`)
+}
+function assertWarningsMatchPackSources(podcastDir, packPath, packSha, warnings, role) {
+  if (!warnings.length) return
+  const resolved = resolveRegularInput(podcastDir, packPath, `${role}.market_pack`)
+  const packBytes = fs.readFileSync(resolved.absolute)
+  if (crypto.createHash('sha256').update(packBytes).digest('hex') !== packSha) fail(`${role}：market pack SHA 與 receipt 不符`)
+  const pack = JSON.parse(packBytes.toString('utf8'))
+  for (const warning of warnings) {
+    const label = `${role} 警示 ${warning?.date} ${warning?.market} ${warning?.actor_leg}`
+    const [actor, leg] = String(warning?.actor_leg ?? '').split('.')
+    if (warning?.market !== 'twse' || !BFI_UNIT_NAMES[actor] || !['buy', 'sell'].includes(leg)) fail(`${label}：不是可核對的 TWSE actor×leg`)
+    const rows = (pack.rows ?? []).filter((row) => row.date === warning.date && row.market === 'twse')
+    if (rows.length !== 1) fail(`${label}：pack 沒有唯一的同日 TWSE 列`)
+    const packed = rows[0].institutional_flows?.[actor]?.[`${leg}_ntd`]
+    const evidenceOf = (roleName) => {
+      const found = (pack.source_evidence ?? []).filter((item) => item.returned_date === warning.date && item.market === 'twse' && item.role === roleName)
+      if (found.length !== 1) fail(`${label}：pack 沒有唯一的 ${roleName} 證據`)
+      return found[0]
+    }
+    const bfiRaw = readBoundRaw(podcastDir, evidenceOf('flow_primary').raw_sha256, `${label} BFI82U`)
+    if (String(bfiRaw?.date) !== warning.date.replaceAll('-', '')) fail(`${label}：BFI82U 原件日期 ${String(bfiRaw?.date)} 不符`)
+    const fields = Array.isArray(bfiRaw?.fields) ? bfiRaw.fields : []
+    const column = fields.indexOf(leg === 'buy' ? '買進金額' : '賣出金額')
+    const units = (bfiRaw?.data ?? []).filter((row) => String(row[0]).replace(/\s|　/gu, '') === BFI_UNIT_NAMES[actor])
+    const official = units.length === 1 && column >= 0 ? Number(String(units[0][column]).replaceAll(',', '')) : NaN
+    const witness = readBoundRaw(podcastDir, evidenceOf('flow_cross').raw_sha256, `${label} T86 witness`)
+    const witnessValue = witness?.vwap_legs?.[warning.actor_leg]
+    if (!Number.isSafeInteger(official) || official !== warning.bfi_ntd || packed !== warning.bfi_ntd || warning.adopted_ntd !== warning.bfi_ntd
+      || typeof witnessValue !== 'number' || Math.abs(witnessValue - warning.t86_vwap_ntd) > 1
+      || warning.diff_ntd !== warning.t86_vwap_ntd - warning.bfi_ntd) {
+      fail(`${label}：金額與 pack 原列／BFI82U 原件／T86 witness 不符（警示 BFI ${warning.bfi_ntd}、T86 ${warning.t86_vwap_ntd}；pack ${packed}、原件 ${official}、witness ${witnessValue}）`)
+    }
+  }
+}
+
+function registerArithmeticEvidence(warnings, auditBytes, expectedPackSha) {
+  let audit = null
+  try { audit = JSON.parse(auditBytes.toString('utf8')) } catch { audit = null }
+  const sameRound = audit?.schema_version === 'market-pack-check-audit/v1' && audit?.pack?.sha256 === expectedPackSha
+  for (const warning of warnings) {
+    ARITHMETIC_PROVEN.set(warning, sameRound && provesArithmeticCompatibility(warning, audit.flow_estimate_warnings))
+  }
+}
+// 週三：投影 market_check 的 warning 自帶 check_audit {path, sha256} 與 market_pack {sha256}；以本輪 root 讀檔驗 SHA 後登記。
+function registerProjectionArithmeticEvidence(root, marketProjection) {
+  if (marketProjection?.status !== 'READY') return
+  for (const warning of marketProjection.market_check?.flow_estimate_warnings ?? []) {
+    assertWarningsMatchPackSources(root, warning?.market_pack?.path, warning?.market_pack?.sha256, [warning], 'wednesday_market_projection')
+    const ref = warning?.check_audit
+    if (typeof ref?.path !== 'string' || typeof ref?.sha256 !== 'string') continue
+    let bytes
+    try { bytes = fs.readFileSync(resolveRegularInput(root, ref.path, 'market_pack_check_audit').absolute) } catch { continue }
+    if (crypto.createHash('sha256').update(bytes).digest('hex') !== ref.sha256) continue
+    registerArithmeticEvidence([warning], bytes, warning?.market_pack?.sha256)
+  }
+}
+
+// EP78：研究專用 PARTIAL 的 guardrail 只依本輪實際缺件產文案；有資料的部分不稱缺件，不給推測指令。
+function partialResearchGuardrails(witnessSummary, gaps) {
+  const has = (code) => gaps.some((gap) => gap.code === code)
+  const lines = [
+    `PARTIAL_RESEARCH_ONLY（盤後 run ${witnessSummary.run_id}）：本 brief 只供研究，不是錄音／發布就緒；已驗的市場、法人、族群榜與 intake 原料照常使用。`,
+    '缺件：上集公開預告母體（previous-window published-calls）不存在，上集開獎、計分、勝率與事件判定本輪未執行；不得寫任何開獎結果、勝率、計分或事件判定，也不得把缺件當成 0 筆或全數未兌現。',
+  ]
+  if (has('CANDIDATE_FINANCIALS_FILE_ABSENT')) lines.push('缺件：候選財報原料本輪未成檔（官方端點傳輸失敗）；不得引用任何財報數字、成長率、估值或模型輸出。')
+  if (has('HOLDINGS_SOURCE_ABSENT')) lines.push('缺件：本人持倉交接缺件，未核實，不描述持倉、買賣或曝險。')
+  if (has('RESEARCH_MARKET_HISTORY_NO_VERIFIABLE_SOURCE')) lines.push('缺件：研究用行情歷史沒有可驗證來源（manifest 只記傳輸缺口，已綁作缺口證據），本輪無可引用的個股歷史價格／漲跌資料；這不代表股價沒有變動。')
+  if (has('RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE')) lines.push('缺件：法說／研究文件沒有可驗證來源（manifest 只記傳輸、檔名或格式缺口，已綁作缺口證據），本輪無可引用的文件內容；這不代表沒有法說或新聞。')
+  return lines
+}
+
+export const RESEARCH_DOCUMENTS_GAP_ONLY_POLICY = '缺件：本輪研究文件沒有可引用的法說文件（manifest 僅含檔名不合格或不支援格式的缺口，已綁定供查閱），不得引用不存在的法說內容；這不代表沒有法說或新聞。'
+
+// 只有同集檔案確實不存在（ENOENT）才延後；symlink、非 regular file 或非 ENOENT 錯誤（如 EACCES／ENOTDIR）
+// 一律回傳 false，交由 makeReceipt 拋出 CoworkBriefError（CLI exit 1），與 #234 release 版一致。
+export function holdingsSourceAbsent(root, episodeArg) {
+  try { fs.lstatSync(path.join(root, episodeArg, 'holdings-source.md')); return false }
+  catch (error) { return error.code === 'ENOENT' }
+}
+
 function bindMarketPackCheckAudit(podcastDir, source, prefix, role, pairs) {
   if (source.check_audit === undefined) return []
   const audit = source.check_audit
@@ -916,11 +1052,15 @@ function bindMarketPackCheckAudit(podcastDir, source, prefix, role, pairs) {
   }
   const resolved = resolveRegularInput(podcastDir, audit.path, `${role}.check_audit`)
   if (resolved.relative !== audit.path) fail(`${role}.check_audit 必須使用 canonical path，不接受路徑別名`)
-  if (crypto.createHash('sha256').update(fs.readFileSync(resolved.absolute)).digest('hex') !== audit.sha256) {
+  const auditBytes = fs.readFileSync(resolved.absolute)
+  if (crypto.createHash('sha256').update(auditBytes).digest('hex') !== audit.sha256) {
     fail(`${role}.check_audit SHA 漂移：${audit.path}`)
   }
   pairs.push([`${role}_check_audit`, audit.path])
-  return (source.flow_estimate_warnings ?? []).map((warning) => ({ ...warning, check_audit_path: audit.path }))
+  const warnings = (source.flow_estimate_warnings ?? []).map((warning) => ({ ...warning, check_audit_path: audit.path }))
+  assertWarningsMatchPackSources(podcastDir, source.path, source.sha256, warnings, role)
+  registerArithmeticEvidence(warnings, auditBytes, source.sha256)
+  return warnings
 }
 
 // 只擴充已宣告的本期研究來源；不遍歷 release scan，也不把歷史結算列為錄音前置。
@@ -978,12 +1118,45 @@ export function researchBriefBinds(root, episodeArg, relative, sha256) {
   } catch { return false }
 }
 
-function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false) {
+// 只有同輪 PARTIAL 允許傳輸失敗類的缺口證據（research_documents_gap_evidence）；
+// 一般輪次只有在 0 份可用 PDF 且每筆 gap 皆屬檔名不合格或不支援格式時才放行，
+// 暫時性下載失敗（PDF_HTTP_*、逾時、PDF_MAGIC_INVALID 等）仍照舊阻擋以便後續重抓。
+const NON_RETRYABLE_DOCUMENT_GAP = /^(?:INVALID_MOPS_FILENAME|UNSUPPORTED_DOCUMENT_FORMAT) /u
+
+// EP78 HA 12/4：同輪研究專用 PARTIAL 的具名缺件，只在本次 build 記憶體中收集，交給 guardrail 文案。
+let PARTIAL_RESEARCH_GAPS = null
+function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false, partialResearch = false, onGapOnlyDocuments = null) {
   const marketHistory = documents === 'market'
   const role = marketHistory ? 'research_market_history' : documents ? 'research_documents' : 'candidate_financials'
   const relative = `${contract.episodeArg}/editorial-intake-sources/research/${marketHistory ? 'market-history' : documents ? 'research-documents' : 'candidate-financials'}.json`
-  if (!fs.existsSync(path.join(root, relative))) return []
+  if (!fs.existsSync(path.join(root, relative))) {
+    if (partialResearch && !documents) PARTIAL_RESEARCH_GAPS?.push({ code: 'CANDIDATE_FINANCIALS_FILE_ABSENT', path: relative })
+    return []
+  }
   const { value: material } = readJsonInput(root, relative, role)
+  // EP78：同輪 PARTIAL、manifest 身分正確、零可證來源（含傳輸、檔名或格式缺口）、每筆缺口都有具名原因 → 只綁 manifest 本身作缺口證據（不當可引用資料）。
+  // 有任何 source receipt、身分不符或缺口無原因，都回到原驗證（錯則照擋）。
+  const listKey = documents && !marketHistory ? 'documents' : 'candidates'
+  const expectedVersion = marketHistory ? 'research-market-history/v1' : documents ? 'research-documents/v1' : null
+  if (partialResearch && expectedVersion && material.version === expectedVersion && material.episode === contract.episodeArg
+      && material.as_of_date === contract.registry.air_date && Array.isArray(material.source_receipts) && material.source_receipts.length === 0
+      && Array.isArray(material.gaps) && material.gaps.length > 0 && material.gaps.every((gap) => typeof gap?.reason === 'string' && gap.reason.trim())
+      && Array.isArray(material[listKey]) && (marketHistory || (material[listKey].length === 0 && material.complete === false))) {
+    PARTIAL_RESEARCH_GAPS?.push({ code: marketHistory ? 'RESEARCH_MARKET_HISTORY_NO_VERIFIABLE_SOURCE' : 'RESEARCH_DOCUMENTS_NO_VERIFIABLE_SOURCE', path: relative, gaps: material.gaps.length })
+    return [makeReceipt(`${role}_gap_evidence`, relative)]
+  }
+  if (documents === true && material.version === 'research-documents/v1' && material.episode === contract.episodeArg
+      && material.as_of_date === contract.registry.air_date && Array.isArray(material.documents) && material.documents.length === 0
+      && Array.isArray(material.source_receipts) && material.source_receipts.length === 0 && material.complete === false
+      && Array.isArray(material.gaps) && material.gaps.length > 0
+      && material.gaps.every((gap) => typeof gap?.reason === 'string' && NON_RETRYABLE_DOCUMENT_GAP.test(gap.reason.trim()))) {
+    const retrievedMs = timestampMs(material.retrieved_at, `${role}.retrieved_at`)
+    if (retrievedMs > Date.now()) fail(`${role}.retrieved_at 不得在未來`)
+    const taipeiDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(retrievedMs))
+    if (material.retro_collected !== (taipeiDay > material.as_of_date)) fail(`${role}.retro_collected 與實際取得日不符`)
+    onGapOnlyDocuments?.()
+    return [makeReceipt(role, relative)]
+  }
   if (material.episode !== contract.episodeArg || material.as_of_date !== contract.registry.air_date ||
       !Array.isArray(material[documents && !marketHistory ? 'documents' : 'candidates']) || material[documents && !marketHistory ? 'documents' : 'candidates'].length === 0 ||
       !Array.isArray(material.source_receipts) || material.source_receipts.length === 0) {
@@ -1516,7 +1689,7 @@ function buildInputDispositions(contract, producerOf, dailyDisposition, previewD
   }
 }
 
-function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection }) {
+function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection, partialResearch = false }) {
   const episodeArg = contract.episodeArg
   if (contract.slotType === 'wed') {
     const industry = resolveIndustryInputs(podcastDir, episodeArg, contract.registry.air_date, makeReceipt)
@@ -1542,6 +1715,11 @@ function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, tra
       ],
       industry,
     }
+  }
+  if (contract.slotType === 'fri' && partialResearch) {
+    // EP78 HA 12/4：同輪已驗的研究專用 PARTIAL、且 skip 為上集公開預告母體缺件時，整組 reveal／verdicts／
+    // 上集母體與凍結預告都無法證明，不綁、不讀、不造空檔；只交錯誤帳本與其他真盤後原件，缺件由 guardrail 明寫。
+    return { pathPairs: [['error_ledger', 'review/error-ledger.jsonl']], prebuiltReceipts: [] }
   }
   if (contract.slotType === 'fri') {
     const callSources = resolveFridayCallSources(
@@ -1786,6 +1964,22 @@ function slotResearchSections(slotType, selectionValidationBound = false, indust
   ]
 }
 
+// EP78 HA 12/4＋JP-32 對齊：同輪研究專用 PARTIAL 時，必交章節改寫開獎與台帳兩段為缺件說明；
+// 持倉章節維持「持倉事實、進出場條件與研究主題的界線」，與 JP-32 HOLDINGS_PENDING_POLICY
+// 一致，確保 required_sections 與 source_policy 章節名一致，且 check-cowork-brief.mjs 無需改動。
+// 正常 Friday、READY、writing 不經過這裡的改寫。
+export const PARTIAL_REVEAL_SECTION = '說明上集公開預告母體與開獎缺件（未執行開獎、計分與事件判定），不作評分'
+export const PARTIAL_LEDGER_SECTION = '說明 frozen calls／verdicts 本輪未產出、無法核對一致性；error ledger 只作既有紀錄參照，不作評分'
+export function partialResearchSections(sections, contract, witnessSummary) {
+  if (contract.slotType !== 'fri' || witnessSummary?.status !== 'PARTIAL_RESEARCH_ONLY'
+    || !witnessSummary.skipped?.includes('REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING')) return sections
+  return sections.map((section) => {
+    if (section === '上次公開主張逐條開獎、原始尺度、結果與錯誤分類') return PARTIAL_REVEAL_SECTION
+    if (section === 'frozen calls、verdicts、error ledger 之間的一致性與待回收債務') return PARTIAL_LEDGER_SECTION
+    return section
+  })
+}
+
 function writingSections(contract) {
   return contract.type.segment_roles.map((segment) => (
     `第 ${segment.n} 段 ${segment.role_id}：${segment.note}`
@@ -1822,6 +2016,22 @@ const COURSE_TRANSFER_UPDATE_POLICY_CURRENT = COURSE_TRANSFER_UPDATE_POLICY_LEGA
   '已錄ABF載板承諾只在開頭照實回收；未播週三主體按當季暫定課表與錄前重算結果決定，主筆不從舊排序自行換題。',
 )
 
+// JP-32（EP79 2026-12-09 本人裁示）：持倉由寫稿端（claude.ai 前端）開工時直接向本人確認，research brief
+// 不等持倉。同集 holdings-source.md 不存在時，research 不綁它，改在 source_policy 標這一條（沿用
+// IMAP_RANKING_DEFERRED 的 guardrail 標記，不新增 schema 欄位）；writing phase 仍必綁同集持倉。
+export const HOLDINGS_PENDING_POLICY = 'HOLDINGS_PENDING_OWNER_CONFIRMATION：持倉待寫稿端向本人確認。'
+  + '本集 holdings-source.md 在 research 綁定時尚未到位；持倉由寫稿端開工時直接向本人確認，研究不等持倉。'
+  + '研究包〈持倉事實、進出場條件與研究主題的界線〉只寫「持倉待寫稿端向本人確認」與研究名單不代表持倉；'
+  + '不得從前集 holdings-source.md、前集稿件或揭露帳本沿用持倉當本週事實，也不推定本週有無交易。'
+  + 'writing brief 仍須綁同集 holdings-source.md 才能產出。'
+
+// JP-32：schema 對 source_policy／required_sections 要求 uniqueItems。同一句 guardrail 可能由不同來源各帶一次
+// （EP79：postclose intake 的 market pack 與 R059 投影的 market_check 帶同一批 TWSE 警示），
+// 完全相同的條目只留第一次出現、其餘保序。
+function uniqueInOrder(items) {
+  return [...new Set(items)]
+}
+
 export function makeBriefPayload(
   contract,
   phase,
@@ -1835,25 +2045,30 @@ export function makeBriefPayload(
   marketProjection = null,
   industryMap = null,
   flowEstimateWarnings = [],
+  holdingsPending = false,
+  researchDocumentsGapOnly = false,
 ) {
   const episodeArg = contract.episodeArg
+  const partialGaps = PARTIAL_RESEARCH_GAPS ?? []
   // JP-104：TWSE 法人金額出現 BFI／T86 估算口徑警示時（算術相容、原因未證實），checker 放行但不是雙源一致。
   // 週五／late-start 走 intake receipt（audit 另列 required_input），週三走市場投影的 market_check。
   const twseFlowWarnings = [
     ...flowEstimateWarnings,
     ...(marketProjection?.status === 'READY' ? marketProjection.market_check?.flow_estimate_warnings ?? [] : []),
   ]
+  // #207：算術相容也沒證成的警示，另列一行缺件，讓寫稿端在缺件清單看得到。
+  const unconfirmedFlows = twseFlowWarnings.filter((warning) => ARITHMETIC_PROVEN.get(warning) !== true)
   const codeFirst = isCodeFirst(contract)
   const stagedPath = phase === 'research'
     ? `${episodeArg}/cowork/staged/research-pack.md`
     : `${episodeArg}/cowork/staged/broadcast-script.md`
-  const requiredSections = phase === 'research'
-    ? [...slotResearchSections(contract.slotType, selectionValidationBound, industry, contract.episode),
+  const requiredSections = uniqueInOrder(phase === 'research'
+    ? [...partialResearchSections(slotResearchSections(contract.slotType, selectionValidationBound, industry, contract.episode), contract, witnessSummary),
       ...(hasIndustryRelayContext(contract) ? [INDUSTRY_RELAY_SECTION] : []), ...(codeFirst ? [
       '外部觀點、來源立場與反證',
       '上次教訓、本次採用與下次驗證',
     ] : [])]
-    : writingSections(contract)
+    : writingSections(contract))
   const goal = codeFirst && phase === 'writing'
     ? '依同批研究原料與採用主張，交付三段廣播腳本、節目標題與敘述；例行受眾與口吻由既有 canonical 自行承接，重大主張分歧或未確認交易才交主持人。'
     : phase === 'research'
@@ -1908,7 +2123,9 @@ export function makeBriefPayload(
       canonical_write_policy: 'forbidden',
       forbidden_paths: CANONICAL_FORBIDDEN_BASENAMES.map((name) => `${episodeArg}/${name}`),
       forbidden_path_baseline: forbiddenPathBaseline,
-      source_policy: [
+      source_policy: uniqueInOrder([
+        ...(witnessSummary?.status === 'PARTIAL_RESEARCH_ONLY' ? partialResearchGuardrails(witnessSummary, partialGaps) : []),
+        ...(researchDocumentsGapOnly ? [RESEARCH_DOCUMENTS_GAP_ONLY_POLICY] : []),
         '同集重複審核依已綁 editorial_method〈同集論點重複〉；writing 自審在既有 review 留整稿逐段取捨，交稿前跑 check-script-repetition，不能以 focus topic 登錄代替。',
         ...(industryMap ? [industryMap.state === 'ready'
           ? 'industry_map_packet 只用凍結 packet 的 IMAP 機械評分，不重算分數、不解析 HTML、不讀 mutable latest。research／writing／consumed 綁同一 SHA；採用情境只限 freeze receipt 的 requiredScenarios。editorial recheck 保留選題、現金判斷、三把尺與市場脈絡，SHA 不代表行情雙證。'
@@ -1920,13 +2137,18 @@ export function makeBriefPayload(
         ...(contract.slotType === 'wed' ? [WED_SECTOR_VERDICT] : []),
         ...twseFlowWarnings.map((warning) => `JP-104 ${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} `
           + `法人金額採 TWSE BFI82U ${warning.adopted_ntd} 元；T86 股數×VWAP 估算 ${warning.t86_vwap_ntd} 元只作交叉參考，`
-          + `兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元。兩源算術相容，但差異原因未經證實；`
+          + `兩者相差 ${Math.abs(warning.diff_ntd)} 元，超過容忍 ${warning.tolerance_ntd} 元。`
+          + (ARITHMETIC_PROVEN.get(warning) === true ? '兩源算術相容，但差異原因未經證實；' : '金額採 BFI82U，未驗價格區間；差異原因未經證實；')
           + '稿與卡不得稱法人數字雙源一致，完整證據見已綁 check audit／市場投影。'),
+        ...(unconfirmedFlows.length ? [
+          `缺件：TWSE 法人金額沒有能互相印證的第二來源（T86 估算與 BFI82U 相差超過容忍，原因未查明）：`
+          + `${unconfirmedFlows.map((warning) => `${warning.date} ${warning.actor_leg}`).join('、')}；這幾筆只有 BFI82U 官方值可用，不得寫成兩源相符。`,
+        ] : []),
         ...(marketProjection?.status === 'READY' ? [
           'R059（2026-10-07 本人裁示）：EP62 起週三第一段大盤週報＋本週族群榜強制使用 wednesday_market_projection 選定的同集 air-date 投影與已綁 market／sector 原件，不依 thesis 是否改判，也不能只補廣度。自然口播「算到十月X日收盤」；法人若晚一天，在用到法人處說「法人截至哪天」。休市明說錄音日休市與最新完整交易日，不造當日 row。',
           'late-start intake_* 的 frozen 窗口與 gap 只限制候選來源及事前性，不限制第一段公開市場回顧；保留原件、captured_at、lost_capability，不得自稱盤前選中或產假 delta。當日來源未齊就是未就緒；已綁來源消失、損壞或漂移停下受控修訂與同版互審，不選回昨天或沿用舊 READY。',
         ] : []),
-        ...(contract.slotType === 'fri' && phase === 'research' ? [
+        ...(contract.slotType === 'fri' && phase === 'research' && witnessSummary?.status !== 'PARTIAL_RESEARCH_ONLY' ? [
           '週五研究完成時，除research-pack.md，另交cowork/staged/event-review-verdicts.json及event-forward-register.json；沿用tools/check-friday-events.mjs的既有schema。上一週五event-forward-register.json是原條件；綁哪一集只認check-friday-events解出的結果（EP58起為registry中最近、非cancelled的Friday，未證明published即BLOCK，不改綁更早集），並實算SHA，prior_view逐字承接。Code的writing prepare自動驗證並升格兩檔，Cowork不寫canonical；不可只把待轉錄參數留在review。JSON的recording_ready是事件schema值，不是整稿可錄宣告，正式錄音仍驗口播與互審。',
           '開獎先比對事件要求的資料月份與candidate_financials實際period；七月資料不能回答八月營收。已過公布日而原料缺當期值，先自主定點補讀官方公告及第二來源，留在研究包並填事件source；未查證只能待確認，不得寫成未兌現。一般補讀公開來源不需要寫canonical或重新啟動行情producer。',
         ] : []),
@@ -1945,6 +2167,7 @@ export function makeBriefPayload(
           '新聞原料是來源提供的標題與摘要；只看到摘要時不能宣稱讀過全文或作者完整論證。針對主張補查的原連結、發布／取得时间與引文寫在研究包來源台帳，事實、媒體看法、自己的推論分開。',
           '每週檢討保留原 call、期限、分母與績效；將新教訓和適用範圍列入本次研究，不倒改舊規則。正式策略變更沿既有四週檢討、新 policy 向後生效。',
         ] : []),
+        ...(holdingsPending ? [HOLDINGS_PENDING_POLICY] : []),
         'required_inputs 每一筆都是鎖定來源；寫作前逐筆核對 path、sha256 與 bytes。',
         'input_dispositions 中 consumable=true 的 optional input 也是鎖定來源；使用前逐筆核對 path、sha256 與 bytes。',
         'input_dispositions 中 consumable=false 的 path 不得讀取或引用；它只記錄不屬於本階段的邊界。',
@@ -1977,7 +2200,7 @@ export function makeBriefPayload(
         'recording receipt 與 current SHA 只驗出處及一致性；editorial intake 另做 current 語意檢查，並未重新抓行情、重算 verdict 或認證研究結論。',
         'intake_* 與 postclose_* 是實際市場／事件原料。candidate_financials 與其 source receipts 提供財務原件；按 period_basis、unit、retrieved_at 與 retro_collected 比較，累計半年不可當單季，後補資料不可冒充事前已知。',
         'current_research_* 是本期決策與原始論證，source_research_mainline_issuance 是上一期原預測。分別標記 preclose captured_at、候選池截點及正式 issued_at；過時的 PENDING 不能蓋過較晚原件，也不能把收盤後決策倒填為盤前。',
-      ],
+      ]),
     },
     required_inputs: requiredInputs,
     input_dispositions: inputDispositions,
@@ -2017,9 +2240,15 @@ export function buildCoworkBrief({
   // JP-104：只有 producer（CLI --write）可把週三 TWSE 警示的 check audit 原件落檔；
   // checkCoworkBrief 等驗收重算維持 false，缺檔只報錯。
   persistMarketCheckAudit = false,
+  // JP-32：research 持倉綁定方式。auto（producer）＝同集檔案在就綁、不在就標待確認；checker 依已產 brief
+  // 重算：帶 HOLDINGS_PENDING_POLICY 傳 pending（寫稿端事後補檔不倒綁回 research），已綁 receipt 傳 bound
+  // （綁過的持倉消失照舊報缺檔）。writing 只接受 auto＝必綁。
+  holdingsBinding = 'auto',
 }) {
   assertEpisodeArg(episodeArg)
   assertPhase(phase)
+  if (!HOLDINGS_BINDINGS.includes(holdingsBinding)) fail(`holdingsBinding 必須是 ${HOLDINGS_BINDINGS.join('|')}：${String(holdingsBinding)}`)
+  if (holdingsBinding !== 'auto' && phase !== 'research') fail('holdingsBinding 只有 research phase 可指定；writing 持倉必綁同集原件')
   if (!TRACKING_UNIVERSE_AUTHORITIES.includes(trackingUniverseAuthority)) {
     fail(`trackingUniverseAuthority 必須是 ${TRACKING_UNIVERSE_AUTHORITIES.join('|')}：${String(trackingUniverseAuthority)}`)
   }
@@ -2039,11 +2268,17 @@ export function buildCoworkBrief({
     recordingResume = recordingResumeEvidence(root, contract, validatedAt)
   } else {
     try {
-      const { witness } = validateCurrentPostCloseWitness({ podcastDir: root, episodeArg })
+      const { witness } = validateCurrentPostCloseWitness({ podcastDir: root, episodeArg, allowPartialResearch: phase === 'research' })
       witnessSummary = {
         status: witness.status,
         recording_lane_exit_code: witness.recording_lane_exit_code,
         release_lane_exit_code: witness.release_lane_exit_code,
+        // EP78 HA 12/4：研究專用 PARTIAL，帶具名缺件；不是 recording／release／publish 就緒。
+        ...(witness.status === POST_CLOSE_PARTIAL_STATUS ? {
+          run_id: witness.run_id,
+          skipped: witness.partial.skipped,
+          missing_sections: witness.partial.missing_sections,
+        } : {}),
       }
     } catch (error) {
       fail(error.message)
@@ -2089,10 +2324,19 @@ export function buildCoworkBrief({
         : parentFridayTranscriptDisposition(root, contract, producerOf))
       : null)
   const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root, ...(persistMarketCheckAudit === true ? { persistMarketCheckAudit: true } : {}) })
+  registerProjectionArithmeticEvidence(root, marketProjection)
   if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) fail(marketProjection.issues.join('；'))
   const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract })
   if (industryMap?.state === 'deferred') inputDispositions.industry_map_packet = { role: 'industry_map_packet', path: industryMap.packetPath, requirement: 'optional', state: 'deferred', consumable: false, reason: 'IMAP_RANKING_DEFERRED' }
-  const slotInputs = slotInputPaths(root, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection })
+  const partialResearch = phase === 'research' && witnessSummary?.status === POST_CLOSE_PARTIAL_STATUS
+    && witnessSummary.skipped?.includes('REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING')
+  PARTIAL_RESEARCH_GAPS = partialResearch ? [] : null
+  // JP-32（overlay 移植）：所有 research 都不等持倉。EP78 PARTIAL 的缺件記錄改跟同一個判斷走，
+  // checker 傳 pending 時（寫稿端事後補檔）PARTIAL 文案也維持產出當下的樣子。
+  const holdingsDeferred = phase === 'research'
+    && (holdingsBinding === 'pending' || (holdingsBinding === 'auto' && holdingsSourceAbsent(root, episodeArg)))
+  if (partialResearch && holdingsDeferred) PARTIAL_RESEARCH_GAPS.push({ code: 'HOLDINGS_SOURCE_ABSENT', path: `${episodeArg}/holdings-source.md` })
+  const slotInputs = slotInputPaths(root, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection, partialResearch })
   // 開獎母體（verdicts.parent_population）與開獎實錄必須是同一個上一個週五，不能各自解出不同集。
   // resolver 判不出唯一的上一個週五（同一天兩集、沒有更早的週五）時，開獎母體的身分也無從核對，一樣擋下。
   const parentFriday = inputDispositions.parent_friday_transcript
@@ -2128,7 +2372,9 @@ export function buildCoworkBrief({
       : []),
     ...(intake?.postclosePairs ?? []),
     ...(intake?.sourcePairs ?? []),
-    ['holdings_source', `${episodeArg}/holdings-source.md`],
+    // EP78＋JP-32：research 且 holdings-source.md 真的不存在（ENOENT）、或 checker 依已產 brief 判定待確認時省略；
+    // 存在就照舊綁定與驗證。PARTIAL 另記缺件。
+    ...(holdingsDeferred ? [] : [['holdings_source', `${episodeArg}/holdings-source.md`]]),
     ['prior_actual_transcript', priorTranscript],
     ...(phase === 'writing' ? writingInputPaths(contract) : []),
   ]
@@ -2158,9 +2404,10 @@ export function buildCoworkBrief({
     if (existing && existing.sha256 !== input.sha256) fail(`current research 去重時 SHA 漂移：${input.path}`)
     if (!existing) receipts.push(input)
   }
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, false))
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true))
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, 'market'))
+  let researchDocumentsGapOnly = false
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, false, partialResearch))
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true, partialResearch, () => { researchDocumentsGapOnly = true }))
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, 'market', partialResearch))
   receipts.push(...researchNewsReceipts(root, contract, receipts, makeReceipt))
   receipts.push(...valuationStationReceipts(root, contract, makeReceipt))
 
@@ -2193,6 +2440,8 @@ export function buildCoworkBrief({
     marketProjection,
     industryMap,
     intake?.flowEstimateWarnings ?? [],
+    holdingsDeferred,
+    researchDocumentsGapOnly,
   )
 }
 

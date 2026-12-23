@@ -12,7 +12,7 @@ node --test podcast/tools/lib/industry-map-import-plan.test.mjs podcast/tools/pr
 python3 docs/imap/ops/test_reader_gate.py
 ```
 
-正式節目由 P3 owner 先在 registry 確認目標 EP，再用實際 EP 取代 dry-run ID。`prefetch` 只更新 `podcast/data/industry-map/versions/<sha>.json` 和 `latest.json`（後者是版本指標）；`freeze` 另寫 `podcast/<episode>/cowork/industry-map-packet.json`。版本和當集副本都保留 packet 原始 bytes，不重算分數。CLI 成功為 exit 0；16:45 前無包可重試為 exit 75／IMAP_NOT_YET；延後／拒收／blocked 為 exit 2。收據在 `podcast/data/industry-map/receipts/`，每次保留獨立檔。
+正式節目由 P3 owner 先在 registry 確認目標 EP，再用實際 EP 取代 dry-run ID。`prefetch` 只更新 `podcast/data/industry-map/versions/<sha>.json` 和 `latest.json`（後者是版本指標）；`freeze` 另寫 `podcast/<episode>/cowork/industry-map-packet.json`。版本和當集副本都保留 packet 原始 bytes，不重算分數。CLI 成功為 exit 0；`15:55`（依政策檔 `deferAfterTaipei`）前無合格包可重試為 exit 75／IMAP_NOT_YET（若當日包已發布但被退件，仍回 exit 75 並帶退件原因，由 post-close 記錄並通知一次）；延後／拒收／blocked 為 exit 2。收據在 `podcast/data/industry-map/receipts/`，每次保留獨立檔。
 
 可加 `--expected-judgment-sha <64hex>`、`--expected-rubric-sha <64hex>`、重複的 `--required-direction <code>`、`--required-scenario <code>:<scenarioId>`。當集研究要採用的方向／情境由 P3 owner 明列，未指定情境表示沒有額外情境要求，不能宣稱特定情境已驗。coverage 必須完整重價 20 方向，各收盤日一致；manifest 的判斷包、規則與 coverage 必須和 packet 一致。schema 為正式 producer 的 byte-identical 副本；原始 P4 主工作樹未提供該檔，來源及 native SHA 見 `evidence/2026-10-09/source-hashes.json`，更換 producer schema 時需同步重新驗收。
 
@@ -47,7 +47,7 @@ helper 使用 Python `-IB` 隔離 import／不寫 bytecode，沒有寫入、subp
 
 原分支交付時 registry 未列 `2026-10-14(Wed)`；本次明示從 EP63 起接線，但依授權未建實際 EP63 entry，正式執行仍須 registry 的 exact entry。
 
-現行時序（R2；Asia/Taipei）：P4 critical-early 的取件窗口為 15:10／15:40／16:10／16:40。IMAP freeze gate 排在 research writers 前；air_date 16:45 之前無合格當日包回 `IMAP_NOT_YET`／exit 75，不落 IMAP cache／收據／deferred／consumed、不產 research brief，post-close 16:00／17:00 既有 tick 可再試。16:00 已有 15:40 合格包就 freeze；16:45 起仍缺包才 immutable deferred、繼續研究。deferred 即使尚未 consumed，也不能以晚包換版。完整 status 契約維持 normal／OK／0 failures／同 release，不要求 scope full。每次 handoff freeze 固定帶 judgment／rubric SHA；唯一週設定與 cutoff 在 `podcast/tools/lib/industry-map-policy.json`。
+現行時序（Asia/Taipei）：P4 critical-early 的取件窗口為 15:10／15:40／16:10／16:40。IMAP freeze gate 排在 research writers 前；cutoff 由 `podcast/tools/lib/industry-map-policy.json` 的 `deferAfterTaipei` 控制（現行 `15:55`）。cutoff 前無合格當日包回 `IMAP_NOT_YET`／exit 75，不落 IMAP cache／收據／deferred／consumed、不產 research brief；但若當日包已發布卻被退件（日期對、原因不是未發布／讀不到），會輸出並記錄 `IMAP_CANDIDATE_REJECTED` 原因，由既有 post-close 通知管道同日同原因送一次，單純未發布照舊不通知。`16:00` 那輪有合格包就 freeze；`15:55` 起仍缺包就 immutable deferred、繼續產研究 brief，趕在 `16:30` 放料截止前。deferred 即使尚未 consumed，也不能以晚包換版。完整 status 契約維持 normal／OK／0 failures／同 release，不要求 scope full。政策檔不再手動釘死判斷包／評分規則 SHA（出現舊欄位或未知欄位直接報錯）：讀本機正式地圖產線（`producer-local`）時改驗 packet 自身核可欄位（`judgment.sha256` 合法雜湊、`judgment.bundleId` 非空、`judgment.approvedAt` 合法日期且不晚於 `marketTradeDate`；`rubric.sha256` 合法雜湊、`rubric.version` 非空），收據仍照實記錄實際兩個 SHA。舊 SSH 讀法與 CLI 明確帶 `--expected-judgment-sha`／`--expected-rubric-sha` 時行為不變。
 
 17:15 recording-refresh 的 EP53+ 路徑仍是 `SKIPPED_RAW_FIRST_OWNER`；author 16:30／18:30 是 consumer，未有 brief 就 WAITING_SOURCE／零模型呼叫，不新增 research producer。既有 raw-first witness／原料保留；NOT_YET 是 IMAP／research handoff 零寫入，不把上游收盤證據刪除。沒有改 timer 或啟用排程。若 17:00 才交 brief、16:30 author 已等待，下一個主筆時格為 18:30，不能把 freeze 完成宣稱成 17:15 可錄。
 

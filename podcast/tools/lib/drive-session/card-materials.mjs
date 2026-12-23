@@ -112,7 +112,7 @@ function previousWednesday(episodes, current) {
 }
 
 export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot }) {
-  if (snapshot?.identity?.['instance/name'] !== 'jcv-dev' || snapshot?.identity?.['project/project-id'] !== 'jcv-dev-joyce-20260605') throw Error('FORMAL_CARD_SNAPSHOT_REQUIRED')
+  if (snapshot?.identity?.host !== 'Mac-mini') throw Error('FORMAL_CARD_SNAPSHOT_REQUIRED')
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || (snapshot.episode && snapshot.episode !== episode)) throw Error('CARD_EPISODE_MISMATCH')
   const originals = new Map()
   for (const row of snapshot.files ?? []) {

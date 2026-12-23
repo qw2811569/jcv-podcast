@@ -1,12 +1,11 @@
 """Sent through the existing Bridge operator; reads files only, never runs a lane."""
 import sys
 sys.dont_write_bytecode = True
-import base64, datetime, hashlib, json, posixpath, re, urllib.request
+import base64, datetime, hashlib, json, posixpath, re, socket
 from pathlib import Path
 
-IDENTITY = {'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
-            'project/project-id': 'jcv-dev-joyce-20260605'}
-ROOT = Path('/home/chenkuichen/app/jcv-podcast/podcast')
+IDENTITY = {'host': 'Mac-mini'}
+ROOT = Path('/Volumes/JCV-Projects/runtime/jcv-podcast/podcast')
 EXTENSIONS = {'.json', '.jsonl', '.md', '.csv', '.txt', '.pdf'}
 METHOD_FILES = {'editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
                 'audience-and-tone.md', 'pre-write-transcript-review.md'}
@@ -65,12 +64,7 @@ def compatible_friday_registry_publish(raw, episode, expected):
 
 
 def collect(request):
-    identity = {}
-    for key in IDENTITY:
-        req = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/' + key,
-                                     headers={'Metadata-Flavor': 'Google'})
-        with urllib.request.urlopen(req, timeout=6) as response:
-            identity[key] = response.read().decode()
+    identity = {'host': socket.gethostname().split('.')[0]}
     if identity != IDENTITY:
         raise ValueError('FORMAL_IDENTITY_MISMATCH')
     root = ROOT.resolve(strict=True)
@@ -125,8 +119,8 @@ def collect(request):
         if card: card_only.add(relative)
         files.append({'path': relative, 'bytes': len(raw), 'sha256': digest,
                       'base64': base64.b64encode(raw).decode(),
-                      'readback': {'host': identity['instance/name'], 'project': identity['project/project-id'],
-                                   'path': '/home/chenkuichen/app/jcv-podcast/podcast/' + relative,
+                      'readback': {'host': identity['host'],
+                                   'path': '/Volumes/JCV-Projects/runtime/jcv-podcast/podcast/' + relative,
                                    'sha256': digest, 'validation': 'formal-readonly-original-bytes; no external verification'}})
 
     def add(relative, card=False, expected=None, required=False):
@@ -464,12 +458,7 @@ def transport_plan(snapshot):
 
 def read_source_batch(request):
     """Read pinned chunks only; a final verify-only pass rejects cross-batch drift."""
-    identity = {}
-    for key in IDENTITY:
-        req = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/' + key,
-                                     headers={'Metadata-Flavor': 'Google'})
-        with urllib.request.urlopen(req, timeout=6) as response:
-            identity[key] = response.read().decode()
+    identity = {'host': socket.gethostname().split('.')[0]}
     if identity != IDENTITY:
         raise ValueError('FORMAL_IDENTITY_MISMATCH')
     root = ROOT.resolve(strict=True)

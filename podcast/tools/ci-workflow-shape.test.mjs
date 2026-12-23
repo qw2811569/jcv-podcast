@@ -27,6 +27,7 @@ const requiredFast = [
   'test_drive_receive_runtime',
   'test_scan_biaotai_quadrants test_scan_biaotai_returns',
   'python3 podcast/tools/runtime-manifest.test.py',
+  'python3 deploy/cd/test_release.py -v',
   'python3 deploy/prod-controller/test_controller.py',
   'python3 podcast/tools/postrecord-drive.test.py',
   'podcast/tools/lib/friday-release-route.test.mjs podcast/tools/lib/drive-session/card-materials.test.mjs',
@@ -45,7 +46,11 @@ const requiredFast = [
   'python3 podcast/tools/receive-drive-drafts.test.py',
   'python3 podcast/tools/discover-drive-deliveries.test.py',
   'python3 podcast/tools/drive-cycle.test.py',
+  'python3 podcast/tools/drive-batch-receipt.test.py',
   'python3 podcast/tools/install-drive-feed.test.py',
+  'node --test podcast/tools/jp37-path1-input-tolerance.test.mjs podcast/tools/jp37-path3-delivery.test.mjs podcast/tools/jp37-input-tolerance-e2e.test.mjs',
+  'python3 podcast/tools/jp37-path1-sync-registry.test.py',
+  'python3 podcast/tools/jp37-path3-input-tolerance.test.py',
   "python3 -m unittest discover -s scripts/ci -p 'test_*.py'",
   'podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs',
   'podcast/tools/lib/previous-friday.test.mjs',
@@ -55,7 +60,12 @@ const requiredFast = [
   'node --test podcast/tools/check-market-pack-twse-flow-estimate.test.mjs',
   'podcast/tools/jp104-postclose-twse-flow-warning.test.mjs',
   'podcast/tools/jp104-wednesday-projection-warning.test.mjs',
+  'podcast/tools/jp37-207-twse-bfi-adopted.test.mjs',
   'node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs',
+  'node --test podcast/tools/jp32-brief-source-policy-dedupe.test.mjs',
+  'node --test --test-name-pattern="JP-32" podcast/tools/build-cowork-brief.test.mjs',
+  'node --test --test-name-pattern="必要輸入缺檔" podcast/tools/check-cowork-brief.test.mjs',
+  'node --test --test-name-pattern="JP-31" podcast/tools/prepare-industry-map-week.test.mjs',
 ]
 
 function job(src, name) {

@@ -111,7 +111,7 @@ for line in sys.stdin:
         for name in ('codebase-memory-mcp','notion','pi'):self.assertIn('mcp_servers.'+name+'.enabled=false',argv)
         for name in ('jcv_work_order_memory','node_repl','codex_apps'):self.assertNotIn('mcp_servers.'+name+'.enabled=false',argv)
         # Skipped only after `mcp get` proved the name undefined; combined set verified.
-        self.assertIn(['/home/chenkuichen/.local/bin/codex','mcp','get','jcv_work_order_memory','--json'],[a[:5] for a in spawned])
+        self.assertIn(['/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/codex','mcp','get','jcv_work_order_memory','--json'],[a[:5] for a in spawned])
         self.assertEqual(spawned[-2][-3:],['mcp','list','--json']);self.assertEqual(spawned[-2].count('-c'),3)
         self.assertEqual(spawned[-1][1:3],['app-server','--stdio'])
 
@@ -177,7 +177,7 @@ for line in sys.stdin:
         with tempfile.TemporaryDirectory() as tmp, self.fake(m,tmp,spawned), patch.dict(os.environ,{'FAKE_SLEEP':'0.4'}):
             started=time.monotonic()
             with self.assertRaisesRegex(RuntimeError,'^READONLY_APP_SERVER_CONFIG_CHECK_TIMEOUT$'):
-                m.mcp_overrides('/home/chenkuichen/.local/bin/codex',budget=1.0)
+                m.mcp_overrides('/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/codex',budget=1.0)
         self.assertLess(time.monotonic()-started,3)
         self.assertLessEqual(len(spawned),3)
 

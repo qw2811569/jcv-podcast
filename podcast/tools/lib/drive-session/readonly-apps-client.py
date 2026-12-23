@@ -85,7 +85,7 @@ def rpc_error(code):
 class AppServer:
     def __init__(self, apps_only=False, override_check=None):
         self.startup_deadline = None
-        self.argv = ['/home/chenkuichen/.local/bin/codex', 'app-server', '--stdio']
+        self.argv = ['/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/codex', 'app-server', '--stdio']
         if apps_only:
             # This Drive client needs built-in Apps only. Auxiliary MCP startup
             # otherwise exhausts the poll service's 128-task cap on this host.

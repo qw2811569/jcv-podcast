@@ -48,6 +48,7 @@ function fixture(t, episode = 'ep66') {
   fs.writeFileSync(path.join(root, 'recorded-card.html'), '<section data-role="reveal"><table><tr><td>GOGOLOOK 6902</td><td class="verdict">中</td></tr></table></section>')
   json('recorded.json', { episode: episode.toUpperCase(), reveal_episode: `EP${Number(episode.slice(2)) + 2}`, section: 'S12', items: [{ code: '6902', verdict: '中' }], recording: { file: path.join(root, 'recording.md'), sha256: sha(fs.readFileSync(path.join(root, 'recording.md'))) }, reveal_card: { file: path.join(root, 'recorded-card.html'), sha256: sha(fs.readFileSync(path.join(root, 'recorded-card.html'))) } })
   args.push('--verdict-source', 'recorded', '--recorded-verdicts', path.join(root, 'recorded.json'))
+  fs.writeFileSync(path.join(root, 'CARD.md'), 'reveal_card_grade: confirmed\n')
   // Time is an external boundary: keep pre-open fixtures valid after 2026-11-02.
   fs.writeFileSync(path.join(root, 'test-clock.mjs'), `const ActualDate = Date; globalThis.Date = class extends ActualDate { constructor(...args) { super(...(args.length ? args : ['2026-10-31T11:00:00Z'])) } static now() { return new ActualDate('2026-10-31T11:00:00Z').valueOf() } }`)
   const run = (tool, extra = args) => spawnSync(process.execPath, ['--import', path.join(root, 'test-clock.mjs'), path.join(root, 'tools', `${tool}-published-calls.mjs`), episode, ...extra], { encoding: 'utf8' })
@@ -72,7 +73,7 @@ test('本人裁示模式從原卡、名單與官方清單凍結，免舊出卡�
   assert.equal(snapshot.source, 'owner-ruled-card')
   assert.equal(snapshot.owner_ruling_id, 'R075')
   assert.deepEqual(snapshot.calls.map(c => c.code), ['6902'])
-  assert.deepEqual(snapshot.window, { start: '2026-10-26', end: '2026-10-30', source: 'episode-registry/market-closure' })
+  assert.deepEqual(snapshot.window, { start: '2026-10-27', end: '2026-10-30', source: 'episode-registry/market-closure' })
   assert.deepEqual(snapshot.recording_close_window, { start: '2026-10-22', end: '2026-10-29', source: 'R075 recording cutoff / registry' })
   assert.equal(snapshot.reveal_episode, 'EP68')
   assert.equal(snapshot.published_at, null, '不得補造平台發布時間')
@@ -80,6 +81,21 @@ test('本人裁示模式從原卡、名單與官方清單凍結，免舊出卡�
   const verified = f.run('verify', ['--source', 'owner-ruled-card'])
   assert.equal(verified.status, 0, verified.stderr || verified.stdout)
   assert.match(verified.stdout, /PASS.*owner-ruled-card/u)
+})
+
+test('JP-59 EP66 封存窗仍從 10/26 起算，改成補登後的 10/27 會被拒絕', t => {
+  const f = fixture(t)
+  const result = f.run('freeze')
+  assert.equal(result.status, 0, result.stderr)
+  legacyWindowFixture(f, { start: '2026-10-26' })
+  assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  const snapshot = read(f.snapshot)
+  assert.equal(snapshot.window.start, '2026-10-26')
+  snapshot.window.start = '2026-10-27'
+  fs.writeFileSync(f.snapshot, JSON.stringify(snapshot))
+  const checked = f.run('verify', ['--source', 'owner-ruled-card'])
+  assert.notEqual(checked.status, 0)
+  assert.match(checked.stderr, /window/)
 })
 
 test('verify 拒絕 snapshot 把 card_source 換成未封存的同名檔', t => {
@@ -141,7 +157,7 @@ test('R075 官方收盤價按錄音窗開獎並入 calls-stats，history 保留�
   f.json('prices.json', pricePacket())
   assert.equal(f.run('freeze').status, 0)
   const published = fs.readFileSync(f.snapshot)
-  const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')])
+  const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json'), '--card-grade-declaration', path.join(f.root, 'CARD.md')])
   assert.equal(settled.status, 0, settled.stderr)
   assert.deepEqual(fs.readFileSync(f.snapshot), published)
   const scoring = read(path.join(f.root, 'ep68/scoring-population.json'))
@@ -171,7 +187,7 @@ test('G15: settled audit reuses exact original pins, inventories every time and 
   f.json('episode-registry.json', registry)
   fs.mkdirSync(path.join(f.root, 'ep68')); f.json('prices.json', pricePacket())
   assert.equal(f.run('freeze').status, 0)
-  assert.equal(f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')]).status, 0)
+  assert.equal(f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json'), '--card-grade-declaration', path.join(f.root, 'CARD.md')]).status, 0)
   let checks = 0
   const verify = (...args) => { checks++; return verifyOwnerRuledCard(...args) }
   const args = { podcastDir: f.root, episode: 'ep66', verify,
@@ -271,7 +287,7 @@ test('官方價格年份、來源、缺檔與非法數值不符，拒絕整批�
     assert.equal(f.run('freeze').status, 0)
     const before = fs.readFileSync(f.snapshot)
     const packet = pricePacket(); mutate(packet); f.json('prices.json', packet)
-    const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')])
+    const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json'), '--card-grade-declaration', path.join(f.root, 'CARD.md')])
     assert.notEqual(settled.status, 0)
     assert.equal(fs.existsSync(path.join(f.root, 'ep68/scoring-population.json')), false)
     assert.deepEqual(fs.readFileSync(f.snapshot), before)
@@ -355,7 +371,7 @@ test('EP66 判定逐字沿錄音卡②而非用 quadrant 重算，保留原件 S
   fs.mkdirSync(path.join(f.root, 'ep68'))
   f.json('prices.json', pricePacket())
   assert.equal(f.run('freeze').status, 0)
-  const r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')])
+  const r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json'), '--card-grade-declaration', path.join(f.root, 'CARD.md')])
   assert.equal(r.status, 0, r.stderr)
   const pop = read(path.join(f.root, 'ep68/scoring-population.json'))
   assert.equal(pop.items[0].verdict, '平手')
@@ -369,7 +385,7 @@ test('錄音開獎輸出通過既有 check-scoring-population card-first 母體�
   fs.mkdirSync(path.join(f.root, 'ep68'))
   f.json('prices.json', pricePacket())
   assert.equal(f.run('freeze').status, 0)
-  const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')])
+  const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json'), '--card-grade-declaration', path.join(f.root, 'CARD.md')])
   assert.equal(settled.status, 0, settled.stderr)
   const r = spawnSync(process.execPath, [path.join(f.root, 'tools/check-scoring-population.mjs'), path.join(f.root, 'ep68/scoring-population.json')], { encoding: 'utf8' })
   assert.equal(r.status, 0, r.stderr)
@@ -400,7 +416,7 @@ test('settle 寫到一半重跑可恢復，不能留下永久拒絕重試的半�
   assert.equal(f.run('freeze').status, 0)
   const target = path.join(f.root, 'ep68/scoring-population.json')
   fs.mkdirSync(target)
-  const args = ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')]
+  const args = ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json'), '--card-grade-declaration', path.join(f.root, 'CARD.md')]
   assert.notEqual(f.run('freeze', args).status, 0)
   fs.rmdirSync(target)
   const resumed = f.run('freeze', args)
@@ -418,6 +434,88 @@ function prospective(f) {
   args.push('--scan-roster', path.join(f.root, 'scan-roster.json'))
   return args
 }
+
+function ep82Contract(t) {
+  const f = fixture(t, 'ep82')
+  const args = prospective(f)
+  f.json('scan-roster.json', { ...read(path.join(f.root, 'scan-roster.json')), episode: 'EP82' })
+  f.json('episode-registry.json', { episodes: {
+    ep82: { episode: 82, slot_type: 'fri', air_date: '2026-12-18' },
+    ep84: { episode: 84, slot_type: 'fri', air_date: '2026-12-25' },
+  } })
+  fs.writeFileSync(path.join(f.root, 'test-clock.mjs'), fs.readFileSync(path.join(f.root, 'test-clock.mjs'), 'utf8')
+    .replaceAll('2026-10-31T11:00:00Z', '2026-12-18T11:00:00Z'))
+  const result = f.run('freeze', args)
+  assert.equal(result.status, 0, result.stderr)
+  return f
+}
+
+// 重建舊版凍結資料的測試副本。原件、兩份契約副本、快照與 history 都須互相對得上。
+function legacyWindowFixture(f, window) {
+  const snapshot = read(f.snapshot)
+  delete snapshot.window_calendar_version
+  Object.assign(snapshot.window, window)
+  if (window.end) snapshot.recording_close_window.end = window.end
+  const encode = value => JSON.stringify(value, null, 2) + '\n'
+  for (const ref of snapshot.source_refs) {
+    if (!['forecast-contracts.json', 'frozen-calls.json'].includes(path.basename(ref.path))) continue
+    const file = path.join(f.root, ref.path)
+    const bytes = encode({ ...read(file), window: { ...read(file).window, ...window } })
+    fs.writeFileSync(file, bytes)
+    fs.writeFileSync(path.join(path.dirname(f.snapshot), path.basename(file)), bytes)
+    ref.sha256 = sha(bytes)
+  }
+  fs.writeFileSync(f.snapshot, encode(snapshot))
+  const history = read(path.join(f.root, 'tools/biaotai-history.json'))
+  history.owner_ruled_cards[0].snapshot_sha256 = sha(encode(snapshot))
+  f.json('tools/biaotai-history.json', history)
+}
+
+test('JP-59 EP82 舊凍結照 12/25 驗證，不能改動快照', t => {
+  const f = ep82Contract(t)
+  legacyWindowFixture(f, { end: '2026-12-25' })
+  const before = fs.readFileSync(f.snapshot)
+  const verified = f.run('verify', ['--source', 'owner-ruled-card'])
+  assert.equal(verified.status, 0, verified.stderr)
+  assert.deepEqual(fs.readFileSync(f.snapshot), before)
+})
+
+test('JP-59 EP82 新凍結明記日曆版本並依休市表截止 12/24', t => {
+  const f = ep82Contract(t)
+  const snapshot = read(f.snapshot)
+  assert.equal(snapshot.window.end, '2026-12-24')
+  assert.equal(snapshot.recording_close_window.end, '2026-12-24')
+  assert.equal(snapshot.window_calendar_version, 'market-closure-v2')
+  const verified = f.run('verify', ['--source', 'owner-ruled-card'])
+  assert.equal(verified.status, 0, verified.stderr)
+  snapshot.window.end = '2026-12-25'
+  fs.writeFileSync(f.snapshot, JSON.stringify(snapshot))
+  assert.notEqual(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+})
+
+test('JP-59 同集 R075 與主線發行各自驗證，舊週仍檢查 hybrid', t => {
+  for (const [episode, air_date] of [['ep68', '2026-10-30'], ['ep84', '2026-12-25']]) {
+    const f = fixture(t, episode)
+    const args = prospective(f)
+    const roster = read(path.join(f.root, 'scan-roster.json'))
+    f.json('scan-roster.json', { ...roster, episode: episode.toUpperCase() })
+    f.json('episode-registry.json', { episodes: { [episode]: { episode: Number(episode.slice(2)), slot_type: 'fri', air_date } } })
+    f.json(episode + '/research-mainline-shadow-issuance.json', { simulation: true })
+    const frozen = f.run('freeze', args)
+    assert.equal(frozen.status, 0, frozen.stderr)
+    const check = () => spawnSync(process.execPath, [path.join(f.root, 'tools/check-forecast-contracts.mjs'), episode], { encoding: 'utf8' })
+    const result = check()
+    if (episode === 'ep68') {
+      assert.notEqual(result.status, 0)
+      assert.match(result.stderr, /hybrid_selection_authority/)
+    } else {
+      assert.equal(result.status, 0, result.stderr)
+      assert.deepEqual(read(path.join(f.root, episode, 'forecast-contracts.json')).window, { start: '2026-12-28', end: '2026-12-31' })
+      fs.writeFileSync(f.snapshot, JSON.stringify({ ...read(f.snapshot), source: 'legacy' }))
+      assert.match(check().stderr, /hybrid_selection_authority/)
+    }
+  }
+})
 
 test('EP68 開盤前依 scan-roster 與既有 profile 凍結 typed contracts，checker exact 通過', t => {
   const f = fixture(t, 'ep68')
@@ -460,7 +558,7 @@ test('settle 必須先過真 scoring gate，不可寫出既有 consumer 無法�
   fs.mkdirSync(path.join(f.root, 'ep68'))
   f.json('prices.json', pricePacket())
   assert.equal(f.run('freeze').status, 0)
-  const r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')])
+  const r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json'), '--card-grade-declaration', path.join(f.root, 'CARD.md')])
   assert.notEqual(r.status, 0)
   assert.match(r.stderr, /scoring.*gate/u)
   assert.equal(fs.existsSync(path.join(f.root, 'ep68/scoring-population.json')), false)
@@ -600,6 +698,20 @@ test('EP70 從凍結契約與真 producer 的同組測試價格走 compute-verdi
   const compute = spawnSync(process.execPath, [path.join(f.root, 'tools/compute-verdicts.mjs'), 'ep70', '--write'], { encoding: 'utf8' })
   assert.equal(compute.status, 0, compute.stderr)
   assert.deepEqual(fs.readFileSync(path.join(f.root, 'ep70/scoring-population.json')), before)
+})
+
+test('JP-76 contract 模式結算帶 --card-grade-declaration 報錯停下，不寫任何檔', t => {
+  const f = fixture(t, 'ep68')
+  assert.equal(f.run('freeze', prospective(f)).status, 0)
+  const card = path.join(f.root, 'CARD.md')
+  for (const extra of [['--card-grade-declaration', card], [`--card-grade-declaration=${card}`]]) {
+    const r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', ...extra])
+    assert.equal(r.status, 2, r.stdout || r.stderr)
+    assert.match(r.stderr, /contract.*--card-grade-declaration/u)
+    for (const target of ['ep70/scoring-population.json', 'ep70/verdicts.computed.json', 'ep68/owner-ruled-result.json', 'ep68/owner-ruled-card/card-grade-declaration.md']) {
+      assert.equal(fs.existsSync(path.join(f.root, target)), false, target)
+    }
+  }
 })
 
 test('EP70 拒絕解鎖來源契約、事後改尺及缺官方 raw，不改凍結 bytes', async t => {
@@ -844,7 +956,7 @@ test('owner 發布章前後都可驗既有開獎來源 pin，結算數字不因 
     if (publishFirst) assert.equal(f.publish().status, 0)
     fs.mkdirSync(path.join(f.root, 'ep68'))
     f.json('prices.json', pricePacket())
-    const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')])
+    const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json'), '--card-grade-declaration', path.join(f.root, 'CARD.md')])
     assert.equal(settled.status, 0, settled.stderr)
     if (!publishFirst) assert.equal(f.publish().status, 0)
     const result = f.run('verify', ['--source', 'owner-ruled-card'])
@@ -1183,7 +1295,7 @@ test('G15: recorded / contract normal freeze→verify→formal-reader→card-mat
     f.json('episode-registry.json', registry)
     assert.equal(f.run('freeze', ep === 'ep66' ? f.args : prospective(f)).status, 0)
     assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
-    const program = `import importlib.util,json,sys\nfrom pathlib import Path\nfrom unittest.mock import patch\nspec=importlib.util.spec_from_file_location('reader',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nclass R:\n def __init__(self,v): self.v=v\n def __enter__(self): return self\n def __exit__(self,*a): pass\n def read(self): return self.v.encode()\nwith patch.object(m,'ROOT',Path(sys.argv[2])),patch.object(m.urllib.request,'urlopen',side_effect=lambda req,timeout:R(m.IDENTITY[req.full_url.split('/computeMetadata/v1/')[1]])):\n print(json.dumps(m.collect(json.loads(sys.argv[3]))))\n`
+    const program = `import importlib.util,json,sys\nfrom pathlib import Path\nfrom unittest.mock import patch\nspec=importlib.util.spec_from_file_location('reader',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nwith patch.object(m,'ROOT',Path(sys.argv[2])),patch.object(m.socket,'gethostname',return_value='Mac-mini.local'):\n print(json.dumps(m.collect(json.loads(sys.argv[3]))))\n`
     const request = { episode: ep, air_date: registry.episodes[ep].air_date, slot: 'fri' }
     const collect = () => {
       const run = spawnSync('python3', ['-c', program, path.join(tools, 'lib/drive-session/formal-reader.py'), f.root, JSON.stringify(request)], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
@@ -1684,4 +1796,161 @@ test('#97 mismatched confirmation blocks publication preflight and owner readbac
     assert.deepEqual(fs.readFileSync(file), raw)
     if (stage === 'preflight') assert.equal(fs.existsSync(path.join(f.root, 'ep66/publication-evidence')), false)
   })
+})
+
+// #211: the legacy scanner's published-call loader (used by the Friday biaotai preview)
+// must accept a verified R075 card without a legacy scan, keep it out of model inputs,
+// and still reject ordinary ledgers, bare exemption flags and swapped originals.
+// All data here is synthetic; the real EP66 replay lives outside the repo.
+const SCAN_LOADER = `
+import importlib.util, json, sys
+from datetime import date
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('scan_biaotai_211', sys.argv[1])
+S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+try:
+    calls, hashes = S.load_published_call_ledger(Path(sys.argv[2]), selection_week_end=date.fromisoformat(sys.argv[3]))
+except S.DataAbort as exc:
+    print(json.dumps({'abort': str(exc)})); sys.exit(0)
+print(json.dumps({'calls': list(calls), 'populations': calls.populations, 'exclusions': calls.owner_ruled_exclusions, 'hashes': hashes}))
+`
+// Production launches the scanner with PODCAST_NODE_BIN pinned to the running Node binary
+// (run-slot.mjs and podcast-biaotai-preview.mjs); the tests do the same.
+function scanLoad(root, week, { env = { ...process.env, PODCAST_NODE_BIN: process.execPath }, python = 'python3' } = {}) {
+  const r = spawnSync(python, ['-c', SCAN_LOADER, path.join(tools, 'scan_biaotai.py'), root, week], { encoding: 'utf8', env })
+  assert.equal(r.status, 0, r.stderr)
+  return { ...JSON.parse(r.stdout), stderr: r.stderr }
+}
+function ordinaryLedger(root, { scan = true, extra = {} } = {}) {
+  fs.mkdirSync(path.join(root, 'ep64'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'ep64/published-calls.json'), JSON.stringify({ episode: 'EP64', published_at: '2026-10-16T21:00:00+08:00', published_versions: [],
+    calls: [{ call_id: 'EP64-6278', code: '6278', card_role: 'quadrants', quadrant: 2 }], ...extra }))
+  if (scan) fs.writeFileSync(path.join(root, 'ep64/biaotai-scan.json'), JSON.stringify({ metadata: { episode: '64', week_end: '2026-10-16(Fri)' }, validation: { official_date_gate: 'PASS' } }))
+}
+const R075_GATES = ['card-qa.config', 'card_observation_week_marker', 'card_finalization_gap_marker', 'scan_week_window_validator'].map(gate => ({ gate, waived_by: 'R075' }))
+
+test('#211 scanner：已驗 R075 卡無舊 scan 可過，不進 cooldown／Q2；一般模型列照常讀 scan', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  ordinaryLedger(f.root)
+  const snapshot = read(f.snapshot)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep66/biaotai-scan.json')), false)
+  assert.notEqual(snapshot.issued_at, snapshot.selection_week_end, 'fixture 的 issued_at 與選股週不同，才能證明沒有拿 issued_at 猜')
+  const loaded = scanLoad(f.root, '2026-12-04')
+  assert.equal(loaded.abort, undefined, loaded.abort)
+  assert.deepEqual(loaded.calls.map(c => [c.episode, c.stock_id, c.quadrant]), [['EP64', '6278', 2]], 'R075 卡不進 cooldown 列')
+  assert.deepEqual(loaded.populations.map(p => p.episode), ['EP64'], 'R075 卡不當 Q2 延續母體')
+  assert.equal(loaded.exclusions.length, 1)
+  assert.equal(loaded.exclusions[0].episode, 'EP66')
+  assert.equal(loaded.exclusions[0].selection_week_end, snapshot.selection_week_end)
+  const base = path.basename(f.root)
+  assert.equal(loaded.hashes[`${base}/ep66/published-calls.json`], sha(fs.readFileSync(f.snapshot)))
+  for (const ref of snapshot.source_refs) assert.equal(loaded.hashes[`${base}/${ref.path}`], ref.sha256)
+  assert.match(loaded.stderr, /\[R075\] EP66/u)
+  // Current/future selection week: skipped like any other ledger, never feeds itself.
+  assert.deepEqual(scanLoad(f.root, snapshot.selection_week_end).exclusions, [])
+})
+
+test('#211 scanner：一般已發布模型列缺 scan、只貼豁免旗標、冒稱 owner-ruled 都仍拒', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  ordinaryLedger(f.root, { scan: false })
+  assert.match(scanLoad(f.root, '2026-12-04').abort, /source scan.*ep64/u)
+  ordinaryLedger(f.root, { scan: false, extra: { excluded_from_formal_model_alpha: true, waived_gates: R075_GATES } })
+  assert.match(scanLoad(f.root, '2026-12-04').abort, /source scan.*ep64/u, '沒有 source 的豁免旗標不是 owner-ruled 例外')
+  ordinaryLedger(f.root, { scan: false, extra: { source: 'owner-ruled-card', owner_ruling_id: 'R075', excluded_from_formal_model_alpha: true,
+    waived_gates: R075_GATES, selection_week_end: '2026-10-16', publication_evidence: 'owner-ruling' } })
+  assert.match(scanLoad(f.root, '2026-12-04').abort, /R075 owner-ruled-card 尚未正式發布.*ep64/u, '旗標齊全但無發布版本仍拒（R1）')
+  ordinaryLedger(f.root, { scan: false, extra: { source: 'owner-ruled-card', owner_ruling_id: 'R075', excluded_from_formal_model_alpha: true,
+    waived_gates: R075_GATES, selection_week_end: '2026-10-16', publication_evidence: 'owner-ruling',
+    published_versions: [{ url: 'https://www.instagram.com/p/Forged/', published_at: '2026-10-16T21:00:00+08:00' }] } })
+  assert.match(scanLoad(f.root, '2026-12-04').abort, /R075 owner-ruled-card 原件驗證未通過.*ep64/u, '旗標齊全但缺原件仍拒')
+})
+
+test('#211 scanner：R075 卡換原件、拿掉 scan 豁免或 formal alpha 排除，都不能略過 scan', t => {
+  for (const [name, mutate, pattern] of [
+    ['換錄音原件', f => fs.appendFileSync(path.join(f.root, 'ep66/owner-ruled-card/recording.md'), ' 改'), /原件驗證未通過.*原件 SHA 不符/u],
+    ['換卡', f => fs.writeFileSync(path.join(f.root, 'ep66/owner-ruled-card/card.html'), '<section data-role="quadrants"></section>'), /原件驗證未通過/u],
+    ['拿掉 scan 豁免', f => { const s = read(f.snapshot); s.waived_gates = R075_GATES.slice(0, 3); fs.writeFileSync(f.snapshot, JSON.stringify(s)) }, /缺 R075／scan 豁免/u],
+    ['冒稱模型績效', f => { const s = read(f.snapshot); s.excluded_from_formal_model_alpha = false; fs.writeFileSync(f.snapshot, JSON.stringify(s)) }, /缺 R075／scan 豁免/u],
+    ['改選股週', f => { const s = read(f.snapshot); s.selection_week_end = s.issued_at; fs.writeFileSync(f.snapshot, JSON.stringify(s)) }, /原件驗證未通過.*selection_week_end/u],
+  ]) {
+    const f = publicationFixture(t)
+    assert.equal(f.publish().status, 0)
+    assert.equal(scanLoad(f.root, '2026-12-04').abort, undefined, `${name} 前應可過`)
+    mutate(f)
+    assert.match(scanLoad(f.root, '2026-12-04').abort ?? '', pattern, name)
+  }
+})
+
+test('#211 R1 scanner：別集目錄冒填已驗 EP66 的 R075 帳本（複製或 symlink）都拒，不借真 ep66 的 PASS', t => {
+  for (const [name, plant] of [
+    // published_versions 清空，才不會被 verifier 的 shortcode 唯一性檢查順手擋下，凸顯缺的是位置驗證。
+    ['複製真帳本、清空發布版本並改選股週', f => {
+      const forged = { ...read(f.snapshot), published_versions: [], selection_week_end: '2026-10-02' }
+      fs.writeFileSync(path.join(f.root, 'ep64/published-calls.json'), JSON.stringify(forged))
+    }],
+    ['symlink 指向真帳本', f => fs.symlinkSync(f.snapshot, path.join(f.root, 'ep64/published-calls.json'))],
+  ]) {
+    const f = publicationFixture(t)
+    assert.equal(f.publish().status, 0)
+    assert.equal(scanLoad(f.root, '2026-12-04').abort, undefined, `${name} 前應可過`)
+    fs.mkdirSync(path.join(f.root, 'ep64'), { recursive: true })
+    plant(f)
+    const loaded = scanLoad(f.root, '2026-12-04')
+    assert.match(loaded.abort ?? '', /R075 owner-ruled-card 帳本位置與集數不符.*ep64/u, `${name}：${JSON.stringify(loaded.exclusions)}`)
+  }
+})
+
+test('#211 R1 scanner：真 ep66 帳本本身是 symlink 也拒', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const moved = path.join(f.root, 'ep66-ledger-elsewhere.json')
+  fs.renameSync(f.snapshot, moved)
+  fs.symlinkSync(moved, f.snapshot)
+  assert.match(scanLoad(f.root, '2026-12-04').abort ?? '', /帳本位置與集數不符|原件驗證未通過/u)
+})
+
+const VERIFY_DIRECT = `
+import importlib.util, json, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('scan_biaotai_211', sys.argv[1])
+S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+root = Path(sys.argv[2]); path = root / 'ep66' / 'published-calls.json'
+payload = json.loads(path.read_text(encoding='utf-8')); payload.update(json.loads(sys.argv[3]))
+try:
+    S.verify_owner_ruled_card_publication(root, path, 'EP66', S.sha256_file(path), payload)
+except S.DataAbort as exc:
+    print(json.dumps({'abort': str(exc)})); sys.exit(0)
+print(json.dumps({'abort': None}))
+`
+test('#211 R1 scanner：R075 帳本缺 published_at 或 published_versions 一律拒（不靠 owner proof 補）', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const direct = patch => {
+    const r = spawnSync('python3', ['-c', VERIFY_DIRECT, path.join(tools, 'scan_biaotai.py'), f.root, JSON.stringify(patch)],
+      { encoding: 'utf8', env: { ...process.env, PODCAST_NODE_BIN: process.execPath } })
+    assert.equal(r.status, 0, r.stderr)
+    return JSON.parse(r.stdout).abort
+  }
+  assert.equal(direct({}), null, '已發布真帳本應可過')
+  for (const patch of [{ published_at: null }, { published_at: '  ' }, { published_versions: [] }, { published_versions: null }]) {
+    assert.match(direct(patch) ?? '', /R075 owner-ruled-card 尚未正式發布.*published_at.*published_versions/u, JSON.stringify(patch))
+  }
+})
+
+test('#211 R1 scanner：PATH 沒有 node 時靠 PODCAST_NODE_BIN 仍能驗 R075 卡', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const python = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).stdout.trim()
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'no-node-bin-'))
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }))
+  fs.symlinkSync(python, path.join(bin, 'python3'))
+  const bare = { PATH: bin, HOME: os.tmpdir() }
+  assert.notEqual(spawnSync('/bin/sh', ['-c', 'command -v node'], { env: bare }).status, 0, 'PATH 內不得有 node')
+  assert.match(scanLoad(f.root, '2026-12-04', { env: bare, python }).abort ?? '', /verifier 無法執行/u, '負對照：沒有 PODCAST_NODE_BIN 就找不到 node')
+  const loaded = scanLoad(f.root, '2026-12-04', { env: { ...bare, PODCAST_NODE_BIN: process.execPath }, python })
+  assert.equal(loaded.abort, undefined, loaded.abort)
+  assert.equal(loaded.exclusions.length, 1)
+  assert.equal(loaded.exclusions[0].episode, 'EP66')
 })

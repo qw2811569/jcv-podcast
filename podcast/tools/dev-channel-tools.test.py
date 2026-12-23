@@ -41,7 +41,7 @@ class Fixtures(unittest.TestCase):
             raw=json.dumps(value).encode()
             rows.append({'path':name,'base64':base64.b64encode(raw).decode(),'bytes':len(raw),'sha256':mirror.digest(raw)})
         mirror.save(snapshot,{'schema':'drive-formal-snapshot/v1','at_utc':'2026-11-02T00:00:00+00:00',
-                             'identity':{'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'},
+                             'identity':{'host':'Mac-mini'},
                              'episode':episode,'active_episode':episode,'files':rows})
         mirror.materialize_snapshot(snapshot,content,episode)
         return snapshot
@@ -420,6 +420,22 @@ class Fixtures(unittest.TestCase):
                 self.collect_mirror(root,dt.datetime(2026,11,1,17,10,tzinfo=m.TAIPEI),fake)
                 self.collect_mirror(root,dt.datetime(2026,11,2,0,10,tzinfo=m.TAIPEI),fake)
             self.assertEqual(fake.pdf_calls,2)
+    def test_2027_explicit_calendar_for_each_published_reader(self):
+        with tempfile.TemporaryDirectory() as folder:
+            profile = Path(folder) / 'calendar.json'
+            profile.write_text(json.dumps(dict(year=2027, canonical_sha256='a' * 64,
+                non_trading_dates=['2027-01-01', '2027-01-02', '2027-01-03'])))
+            for version in ('1.0.1', '1.0.2', '1.1.0', '1.1.1'):
+                with self.subTest(version=version):
+                    reader = load('twse_fixture', ROOT / f'podcast/app-tools/twse-fetch/twse-fetch-v{version}.py')
+                    self.assertFalse(reader.calendar_status('2027-01-02', profile))
+                    self.assertTrue(reader.calendar_status('2027-01-04', profile))
+                    with self.assertRaisesRegex(ValueError, 'CALENDAR_YEAR_MISMATCH'):
+                        reader.calendar_status('2026-12-31', profile)
+                    result = reader.collect('2027-01-04', '2027-01-04', [], None,
+                                            calendar_file=profile.with_name('missing.json'))
+                    self.assertIn('CALENDAR_UNAVAILABLE', result['days'][0]['error'])
+
     def test_canonical_calendar_profile_matches_js_every_day(self):
         value=json.loads(m.DEFAULT_CALENDAR.read_bytes())
         self.assertIn('2026-10-23',value['non_trading_dates'])
@@ -523,7 +539,7 @@ class Fixtures(unittest.TestCase):
     def test_v102_delivery_files_and_readme_hashes_are_exact(self):
         base=ROOT/'podcast/app-tools/twse-fetch';readme=(base/'README-v1.0.2.md').read_text()
         self.assertEqual(readme,(base/'README.md').read_text())
-        for name in ('twse-fetch-v1.0.2.py','trading-calendar-2026-v1.0.1.json'):
+        for name in ('twse-fetch-v1.0.2.py','trading-calendar-2026-v1.0.1.json','trading-calendar-2027-v1.0.0.json'):
             self.assertIn(mirror.digest((base/name).read_bytes()),readme)
 
     def test_mirror_meta_wrong_top_types_are_null_without_network_fallback(self):
@@ -952,7 +968,7 @@ class Fixtures(unittest.TestCase):
                 raw=json.dumps(value).encode()
                 rows.append({'path':name,'base64':base64.b64encode(raw).decode(),'bytes':len(raw),'sha256':mirror.digest(raw)})
             mirror.save(source,{'schema':'drive-formal-snapshot/v1','at_utc':'2026-11-02T00:00:00+00:00',
-                                'identity':{'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'},
+                                'identity':{'host':'Mac-mini'},
                                 'episode':'ep68','active_episode':'ep68','files':rows})
             receipt=mirror.materialize_snapshot(source,content,'ep68')
             self.assertFalse(receipt['gaps'][0]['blocking'])

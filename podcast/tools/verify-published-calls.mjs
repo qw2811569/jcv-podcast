@@ -15,13 +15,18 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-if (process.argv.includes('--source')) {
+async function verifyOwner(args) {
   try {
     const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
-    verifyOwnerRuledCard(path.resolve(import.meta.dirname, '..'), process.argv.slice(2))
+    verifyOwnerRuledCard(path.resolve(import.meta.dirname, '..'), args)
     process.exit(0)
   } catch (error) { console.error(`BLOCK: ${error.message}`); process.exit(2) }
 }
+if (process.argv.some(arg => /^--(?:transcript-aliases|published-verdicts)(?:=|$)/u.test(arg))) {
+  console.error('BLOCK: 補充原件只限 retro 入帳，重驗只讀封存原件')
+  process.exit(2)
+}
+if (process.argv.includes('--source')) await verifyOwner(process.argv.slice(2))
 
 const epArg = process.argv[2]
 if (!epArg) {
@@ -35,6 +40,8 @@ if (!fs.existsSync(snapPath)) {
   process.exit(2)
 }
 let snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
+// A retro snapshot must replay the archived PNG evidence, even without CLI flags.
+if (Object.hasOwn(snap, 'retro')) await verifyOwner([epArg, '--source', 'owner-ruled-card'])
 try { if (hasFridayCopy(podcastDir, epArg)) snap = resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot }
 catch (error) { console.error(error.message); process.exit(1) }
 const errors = []

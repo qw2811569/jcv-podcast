@@ -25,7 +25,7 @@
 //     # 錄音優先：指定日只抓價格／廣度，不請求尚未定稿的 T86／TPEx 法人端點
 //   加 --out <dir> 指定輸出（預設 ep<N>/）
 import path from 'node:path'
-import { podcastDir, fetchOfficial, freezeRaw, colIndex, num, rocToIso, ymd } from './lib/market-fetch.mjs'
+import { podcastDir, fetchOfficial, postcloseTransportKind, freezeRaw, colIndex, num, rocToIso, ymd } from './lib/market-fetch.mjs'
 import { isOrdinaryShare } from './lib/ordinary-share.mjs'
 import {
   buildRecordingFreshness,
@@ -303,7 +303,15 @@ async function collectTwse(iso) {
     `mi_${ymd(iso)}`,
     iso,
   )
-  if (json.stat !== 'OK' || !json.tables?.length) return null   // 非交易日
+  if (json.stat !== 'OK' || !json.tables?.length) {
+    // 未來與休市不等待；當日只有官方明確查無資料且日期相符才算晚到。
+    if (iso === process.env.JCV_POSTCLOSE_DATE && json.stat === '很抱歉，沒有符合條件的資料!'
+      && (json.date == null || [ymd(iso), iso].includes(json.date))) {
+      pairingFailure = `TWSE_NOT_PUBLISHED ${iso}`
+      errors.push(`${iso} TWSE MI_INDEX 尚未發布`)
+    }
+    return null
+  }
 
   const tables = json.tables
   // (2) 只取「價格指數」表——同檔還有「報酬指數」表，數值大一倍看起來也很合理
@@ -472,6 +480,7 @@ async function collectTwse(iso) {
   }
 }
 
+const TPEX_NOT_PUBLISHED = Symbol('TPEX_NOT_PUBLISHED')
 async function collectTpex(iso, { includeInstitutional = true } = {}) {
   const roc = (() => { const [y, m, d] = iso.split('-'); return `${Number(y) - 1911}/${m}/${d}` })()
   const { json: hl, raw_sha256: hlRawSha256 } = await fetchSessionOfficial(
@@ -480,7 +489,14 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     iso,
   )
   const t = hl.tables?.[0]
-  if (!t?.data?.length) return null   // 非交易日
+  if (!t?.data?.length) {
+    // 上市已有行情。只有明確空表或官方查無資料才可能是晚到，欄位消失、日期錯誤仍擋。
+    const empty = Array.isArray(hl.tables)
+      ? hl.tables.every(table => Array.isArray(table?.data) && table.data.length === 0)
+      : hl.total === 0 || hl.totalCount === 0 || hl.iTotalRecords === 0 || hl.stat === '查無資料'
+    if (empty && (hl.date == null || [ymd(iso), iso, roc].includes(hl.date))) return TPEX_NOT_PUBLISHED
+    return null
+  }
   const f = t.fields
   const row = t.data[0]
   const g = (...names) => num(row[colIndex(f, ...names)])
@@ -641,6 +657,8 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
 
 const sessions = []
 const fallbackSessions = []
+let pairingFailure = null
+let transportFailures = 0
 for (const iso of candidateDates) {
   if (iso === todayTaipei && hourTaipei < 15 && !provisional) {
     errors.push(`${iso} 是今天且未到 15:00（Asia/Taipei）— 盤後全表未齊，加 --provisional 才產出，但 provisional 不進 canonical`)
@@ -650,7 +668,11 @@ for (const iso of candidateDates) {
     const twResult = await collectTwse(iso)
     if (!twResult) continue          // 非交易日
     const tp = await collectTpex(iso, { includeInstitutional: twResult.institutionalComplete })
-    if (!tp) { errors.push(`${iso} 上市有資料但上櫃沒有 — 兩市必須成對，單市場 pack 不得當全市場錨`); continue }
+    if (!tp || tp === TPEX_NOT_PUBLISHED) {
+      pairingFailure = tp === TPEX_NOT_PUBLISHED ? `TPEX_NOT_PUBLISHED ${iso}` : 'UNPAIRED'
+      errors.push(`${iso} 上市有資料但上櫃沒有 — 兩市必須成對，單市場 pack 不得當全市場錨`)
+      continue
+    }
     rows.push(twResult.row, tp)
     sessions.push(iso)
     if (!twResult.institutionalComplete) {
@@ -661,6 +683,8 @@ for (const iso of candidateDates) {
     //   1. 上櫃掛掉時掛「TWSE 抓取失敗」是把錯誤記到另一個市場頭上；
     //   2. 「T86 個股法人尚未發布」被重包成「抓取失敗：…尚未發布」，
     //      同一行同時說「我抓不到」和「官方還沒發」，兩個語意互相抵銷。
+    if (e.code === 'T86_NOT_PUBLISHED') pairingFailure = `T86_NOT_PUBLISHED ${iso}`
+    if (postcloseTransportKind(e)) transportFailures++
     const msg = String(e.message)
     const selfExplained = /尚未發布|沒有符合條件|無資料/.test(msg)
     const market = e.market ?? (/TPEx|tpex|上櫃/.test(msg) ? 'TPEx' : 'TWSE')
@@ -679,6 +703,9 @@ if (recording && rows.length) {
 
 // R31 §B2 定案：部分成功不 publish。四天的 pack 會被講成「本週」。
 if (errors.length) {
+  // 交給 trigger 依本輪日期分類。混合錯誤不可被其他「尚未發布」字樣蓋掉。
+  if (errors.length > 1 && transportFailures !== errors.length) console.error('MARKET_PACK_FAILURE MULTIPLE')
+  else if (pairingFailure) console.error(`MARKET_PACK_FAILURE ${pairingFailure}`)
   console.error(`❌ 收集未完成（${errors.length} 項）：`)
   for (const e of errors) console.error(`   ${e}`)
   console.error('\nINCOMPLETE：不產出 pack。部分成功的 pack 會被下游當「本週」講，')

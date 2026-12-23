@@ -725,6 +725,28 @@ function policyFieldDiff(parent, child) {
   return diffs
 }
 
+function validateOwnerRuling(ruling, label) {
+  exactKeys(ruling, [
+    'date',
+    'source_type',
+    'owner_words_verbatim',
+    'summary',
+    'relay_evidence',
+  ], label)
+  validateResearchMainlineDate(ruling.date, `${label}.date`)
+  if (![
+    ['OWNER_OPTION_RULING_RELAYED', false],
+    ['OWNER_DIRECT_VERBATIM', true],
+  ].some(([sourceType, verbatim]) => ruling.source_type === sourceType && ruling.owner_words_verbatim === verbatim)) {
+    if (ruling.source_type === 'OWNER_OPTION_RULING_RELAYED' && ruling.owner_words_verbatim === true) {
+      fail('選項裁決不是本人逐字原話；owner_words_verbatim 必須是 false')
+    }
+    fail(`${label}.source_type 與 owner_words_verbatim 歸屬不一致`)
+  }
+  nonEmptyString(ruling.summary, `${label}.summary`)
+  nonEmptyString(ruling.relay_evidence, `${label}.relay_evidence`)
+}
+
 export function validateResearchMainlineAmendmentAuthority(authority, { policy = null, parent = null } = {}) {
   exactKeys(authority, [
     'contract_version',
@@ -754,25 +776,7 @@ export function validateResearchMainlineAmendmentAuthority(authority, { policy =
   if (!isDeepStrictEqual(authority.amended_fields, [...new Set(authority.amended_fields)].sort())) {
     fail('amendment_authority.amended_fields 必須排序且不重複')
   }
-  exactKeys(authority.ruling, [
-    'date',
-    'source_type',
-    'owner_words_verbatim',
-    'summary',
-    'relay_evidence',
-  ], 'amendment_authority.ruling')
-  validateResearchMainlineDate(authority.ruling.date, 'amendment_authority.ruling.date')
-  if (![
-    ['OWNER_OPTION_RULING_RELAYED', false],
-    ['OWNER_DIRECT_VERBATIM', true],
-  ].some(([sourceType, verbatim]) => authority.ruling.source_type === sourceType && authority.ruling.owner_words_verbatim === verbatim)) {
-    if (authority.ruling.source_type === 'OWNER_OPTION_RULING_RELAYED' && authority.ruling.owner_words_verbatim === true) {
-      fail('選項裁決不是本人逐字原話；owner_words_verbatim 必須是 false')
-    }
-    fail('amendment_authority.ruling.source_type 與 owner_words_verbatim 歸屬不一致')
-  }
-  nonEmptyString(authority.ruling.summary, 'amendment_authority.ruling.summary')
-  nonEmptyString(authority.ruling.relay_evidence, 'amendment_authority.ruling.relay_evidence')
+  validateOwnerRuling(authority.ruling, 'amendment_authority.ruling')
   if (authority.retroactive !== false) fail('amendment_authority.retroactive 必須是 false')
   nonEmptyString(authority.recorded_by, 'amendment_authority.recorded_by')
   if (dateInTaipei(authority.recorded_at, 'amendment_authority.recorded_at') < authority.ruling.date) {
@@ -1303,6 +1307,27 @@ function validateSettlementWindow(value, label, { policyVersionKnown = false, la
   if (value.exit_price_basis !== 'CLOSE') fail(`${label}.exit_price_basis 必須是 CLOSE`)
 }
 
+export function assertNoIssuanceTerminalTiming({ episode, airDate, selectionDate, settlement }) {
+  if (!settlement || settlement.issuance_ref !== null) return
+  const sourceDate = Number(episode.slice(2)) >= 58 ? selectionDate : airDate
+  const cutoff = Date.parse(`${sourceDate}T23:59:59.999+08:00`)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sourceDate ?? '') || !Number.isFinite(cutoff)) {
+    fail(`${episode} 缺合法 index selection_date，不能驗證研究主線漏發截止`)
+  }
+  if (Number(episode.slice(2)) >= 58
+    && (airDate !== sourceDate || new Date(`${sourceDate}T00:00:00Z`).getUTCDay() !== 5)) {
+    fail(`${episode} registry air_date 與 index selection_date／星期五不一致；不能移動漏發截止`)
+  }
+  if (settlement.status === 'MISSED_ISSUANCE') {
+    const settledAt = Date.parse(settlement.settled_at)
+    if (Date.now() <= cutoff || !Number.isFinite(settledAt) || settledAt <= cutoff || settledAt > Date.now()) {
+      fail(`${episode} MISSED_ISSUANCE 必須在當集 23:59:59.999 台北截止後真實登記；不能倒填或提前解鎖卡片`)
+    }
+  } else if (Number(episode.slice(2)) >= 58 && ['VOID_CALENDAR', 'VOID_SOURCE'].includes(settlement.status)) {
+    fail(`${episode} 無 issuance 的 ${settlement.status} 尚無具來源證據的 writer，不得作為發行替代`)
+  }
+}
+
 export function validateResearchMainlineSettlement(settlement, {
   issuance = null,
   priceEvidence = null,
@@ -1533,13 +1558,74 @@ function validateIndexEntry(entry, index) {
   return entry
 }
 
-export function validateResearchMainlineIndex(index) {
+export const CORRECTION_DIR = 'data/strategy-evaluation/research-mainline-owner-corrections'
+
+export function correctionPaths(position) {
+  const dir = `${CORRECTION_DIR}/${String(position + 1).padStart(6, '0')}`
+  return { dir, receipt: dir + '/receipt.json', issuance: dir + '/issuance.json', settlement: dir + '/settlement.json' }
+}
+
+// Project refs without mutating the ledger that writers will append to.
+export function effectiveMainlineEntries(index, asOf = Infinity) {
+  const latest = new Map()
+  for (const row of index.owner_corrections ?? []) {
+    if (Date.parse(row.recorded_at) <= asOf) latest.set(row.episode, row)
+  }
+  return index.entries.map(entry => {
+    const row = latest.get(entry.episode)
+    return row ? { ...entry, issuance_ref: row.issuance_ref, settlement_ref: row.settlement_ref } : entry
+  })
+}
+
+function validateCorrections(index, previous) {
+  const rows = Object.hasOwn(index, 'owner_corrections') ? index.owner_corrections : []
+  if (!Array.isArray(rows)) fail('index.owner_corrections 必須是 array')
+  const prior = previous?.owner_corrections ?? []
+  if (!isDeepStrictEqual(rows.slice(0, prior.length), prior)) fail('owner_corrections 只能追加，不得刪改')
+  const current = new Map(index.entries.map(entry => [entry.episode, entry]))
+  let last = -Infinity
+  for (const [i, row] of rows.entries()) {
+    const label = `owner_corrections[${i}]`
+    exactKeys(row, ['episode', 'sequence', 'replaces_settlement_ref', 'issuance_ref', 'settlement_ref',
+      'status', 'ruling', 'recorded_at', 'issuance_produced_at', 'issued_at_simulated'], label)
+    const entry = current.get(row.episode)
+    if (!entry?.settlement_ref || entry.sequence !== row.sequence || entry.cohort_kind !== 'WEEKLY') {
+      fail(`${label} 找不到已結算 WEEKLY entry`)
+    }
+    if (row.status !== 'CLOSED_CASH') fail(`${label}.status 只支援 CLOSED_CASH`)
+    if (!isDeepStrictEqual(row.replaces_settlement_ref, entry.settlement_ref)) fail(`${label}.replaces_settlement_ref 與現行結算不符`)
+    const paths = correctionPaths(i)
+    for (const kind of ['issuance', 'settlement']) {
+      const ref = row[kind + '_ref']
+      validateArtifactRef(ref, label + '.' + kind + '_ref')
+      if (ref.path !== paths[kind] || ref.path === entry.settlement_ref.path) fail(`${label} 必須使用新的 ${kind} 檔`)
+    }
+    validateOwnerRuling(row.ruling, label + '.ruling')
+    const date = dateInTaipei(row.recorded_at, label + '.recorded_at')
+    validateResearchMainlineDate(row.recorded_at.slice(0, 10), label + '.recorded_at')
+    const recorded = Date.parse(row.recorded_at)
+    const produced = Date.parse(isoTimestamp(row.issuance_produced_at, label + '.issuance_produced_at'))
+    validateResearchMainlineDate(row.issuance_produced_at.slice(0, 10), label + '.issuance_produced_at')
+    if (typeof row.issued_at_simulated !== 'boolean') fail(`${label}.issued_at_simulated 必須是 boolean`)
+    if (recorded <= last || recorded > Date.now() || produced > recorded || date < row.ruling.date
+      || (entry.correction && (row.ruling.date < entry.correction.ruling.date
+        || produced < Date.parse(entry.correction.issuance_produced_at)))
+      || row.ruling.date < entry.selection_date || dateInTaipei(row.issuance_produced_at, label) < entry.selection_date) {
+      fail(`${label} 更正時間倒退、早於裁決或超前`)
+    }
+    last = recorded
+    current.set(row.episode, { ...entry, settlement_ref: row.settlement_ref, correction: row })
+  }
+}
+
+export function validateResearchMainlineIndex(index, { previous = null } = {}) {
   exactKeys(index, [
     'contract_version',
     'strategy_id',
     'active_policy_ref',
     'entries',
     'reviews',
+    ...(Object.hasOwn(index ?? {}, 'owner_corrections') ? ['owner_corrections'] : []),
   ], 'index')
   if (index.contract_version !== RESEARCH_MAINLINE_INDEX_CONTRACT) {
     fail(`index.contract_version 必須是 ${RESEARCH_MAINLINE_INDEX_CONTRACT}`)
@@ -1578,6 +1664,7 @@ export function validateResearchMainlineIndex(index) {
     if (reviewRanges.has(range)) fail(`index.reviews 重複 range：${range}`)
     reviewRanges.add(range)
   }
+  validateCorrections(index, previous)
   assertNoResearchMainlineAuthorityLeak(index, 'index')
   return index
 }
@@ -1624,6 +1711,36 @@ export function validateResearchMainlineSignoff(signoff, { review = null } = {})
   })) fail('signoff.range 必須與 review.range 一致')
   assertNoResearchMainlineAuthorityLeak(signoff, 'signoff')
   return signoff
+}
+
+export function mainlineReviewMetrics(entries, settlementsByPath) {
+  const statuses = []
+  const verdictCounts = { '大中': 0, '中': 0, '平手': 0, '失準': 0 }
+  let stockCalls = 0
+  for (const entry of entries) {
+    const settlement = settlementsByPath.get(entry.settlement_ref.path)
+    statuses.push(settlement.status)
+    for (const result of settlement.results) {
+      stockCalls += 1
+      verdictCounts[result.verdict] += 1
+    }
+  }
+  return {
+    cohorts_closed_positions: statuses.filter((status) => status === 'CLOSED_POSITIONS').length,
+    cohorts_closed_cash: statuses.filter((status) => status === 'CLOSED_CASH').length,
+    cohorts_missed_issuance: statuses.filter((status) => status === 'MISSED_ISSUANCE').length,
+    cohorts_void_calendar: statuses.filter((status) => status === 'VOID_CALENDAR').length,
+    cohorts_void_source: statuses.filter((status) => status === 'VOID_SOURCE').length,
+    stock_calls: stockCalls,
+    large_hits: verdictCounts['大中'],
+    hits: verdictCounts['中'],
+    ties: verdictCounts['平手'],
+    misses: verdictCounts['失準'],
+    win_rate_pct: stockCalls === 0
+      ? null
+      : Number((((verdictCounts['大中'] + verdictCounts['中']) / stockCalls) * 100).toFixed(1)),
+    win_rate_basis: 'all_stock_calls_in_denominator_including_ties',
+  }
 }
 
 export function validateResearchMainlineReview(review, {
@@ -1774,10 +1891,7 @@ export function validateResearchMainlineReview(review, {
     if (!isDeepStrictEqual(review.settlement_refs, expectedRefs)) {
       fail('review.settlement_refs 必須依 sequence 精確對應 index settlement_ref')
     }
-    const statuses = []
     const issuedPolicyRefs = []
-    const verdictCounts = { '大中': 0, '中': 0, '平手': 0, '失準': 0 }
-    let stockCalls = 0
     let latestSettlementAt = null
     for (const entry of reviewedEntries) {
       const settlement = settlementsByPath.get(entry.settlement_ref.path)
@@ -1797,31 +1911,11 @@ export function validateResearchMainlineReview(review, {
         calendar: entry.issuance_ref ? calendarsByIssuancePath.get(entry.issuance_ref.path) ?? null : null,
       })
       if (issuance !== null) issuedPolicyRefs.push(issuance.policy_ref)
-      statuses.push(settlement.status)
       if (latestSettlementAt === null || Date.parse(settlement.settled_at) > Date.parse(latestSettlementAt)) {
         latestSettlementAt = settlement.settled_at
       }
-      for (const result of settlement.results) {
-        stockCalls += 1
-        verdictCounts[result.verdict] += 1
-      }
     }
-    const expectedMetrics = {
-      cohorts_closed_positions: statuses.filter((status) => status === 'CLOSED_POSITIONS').length,
-      cohorts_closed_cash: statuses.filter((status) => status === 'CLOSED_CASH').length,
-      cohorts_missed_issuance: statuses.filter((status) => status === 'MISSED_ISSUANCE').length,
-      cohorts_void_calendar: statuses.filter((status) => status === 'VOID_CALENDAR').length,
-      cohorts_void_source: statuses.filter((status) => status === 'VOID_SOURCE').length,
-      stock_calls: stockCalls,
-      large_hits: verdictCounts['大中'],
-      hits: verdictCounts['中'],
-      ties: verdictCounts['平手'],
-      misses: verdictCounts['失準'],
-      win_rate_pct: stockCalls === 0
-        ? null
-        : Number((((verdictCounts['大中'] + verdictCounts['中']) / stockCalls) * 100).toFixed(1)),
-      win_rate_basis: 'all_stock_calls_in_denominator_including_ties',
-    }
+    const expectedMetrics = mainlineReviewMetrics(reviewedEntries, settlementsByPath)
     for (const [key, expected] of Object.entries(expectedMetrics)) {
       if (review.metrics[key] !== expected) fail(`review.metrics.${key} 應為 ${expected}`)
     }
@@ -1877,6 +1971,24 @@ export function validateResearchMainlineReview(review, {
   return review
 }
 
+// The validated index has continuous WEEKLY sequences. Only count full
+// blocks before the target, including on a rerun after it was registered.
+export function fourWeekReviewDebt(index, sequence) {
+  const weekly = index.entries.filter(entry => entry.cohort_kind === 'WEEKLY')
+  const warnings = []
+  const unsettledEpisodes = new Set()
+  for (let end = 4; end < (sequence ?? weekly.length + 1); end += 4) {
+    const start = end - 3
+    const block = weekly.slice(start - 1, end)
+    const unsettled = block.filter(entry => !entry.settlement_ref)
+    for (const entry of unsettled) unsettledEpisodes.add(entry.episode)
+    if (!unsettled.length && index.reviews.some(row => row.start_sequence === start && row.end_sequence === end)) continue
+    warnings.push({ code: 'FOUR_WEEK_REVIEW_OVERDUE', range: `${start}–${end}`,
+      reason: unsettled.length ? 'UNSETTLED' : 'UNSIGNED' })
+  }
+  return { warnings, unsettledEpisodes }
+}
+
 export function enforceResearchMainlineFourWeekReview({
   index,
   issuancesByPath = new Map(),
@@ -1886,37 +1998,35 @@ export function enforceResearchMainlineFourWeekReview({
   calendarsByIssuancePath = new Map(),
 }) {
   validateResearchMainlineIndex(index)
-  const weekly = index.entries.filter((entry) => entry.cohort_kind === 'WEEKLY')
+  const weekly = effectiveMainlineEntries(index).filter((entry) => entry.cohort_kind === 'WEEKLY')
   const reviewRows = new Map(index.reviews.map((row) => [`${row.start_sequence}-${row.end_sequence}`, row]))
   const completedGroups = []
   for (let start = 1; start <= weekly.length; start += 4) {
     const end = start + 3
     const group = weekly.filter((entry) => entry.sequence >= start && entry.sequence <= end)
     if (group.length < 4) continue
-    // A fifth MISSED/VOID is still a fifth cohort.  Skipping null issuance
-    // here let an indefinitely broken production line evade every review.
     const nextEntry = weekly.find((entry) => entry.sequence > end)
     if (!nextEntry) continue
-    const settlements = group.map((entry) => (
-      entry.settlement_ref ? settlementsByPath.get(entry.settlement_ref.path) : null
-    ))
-    if (settlements.some((settlement) => settlement === null || settlement === undefined)) {
-      fail(`WEEKLY sequence ${start}-${end} 尚未全數 terminal-settled；不得進行第 ${nextEntry.sequence} 次 freeze`)
-    }
-    for (const settlement of settlements) {
-      if (!SETTLEMENT_STATUSES.includes(settlement.status)) {
-        fail(`WEEKLY sequence ${start}-${end} 含非 terminal settlement status`)
+    // Missing work can be completed later. Every registered artifact still
+    // needs to exist and pass validation, including a late review.
+    for (const entry of group) {
+      if (!entry.settlement_ref) continue
+      const settlement = settlementsByPath.get(entry.settlement_ref.path)
+      if (!settlement || !SETTLEMENT_STATUSES.includes(settlement.status)) {
+        fail(`WEEKLY sequence ${start}-${end} 缺已登記的 terminal settlement 或狀態不合法`)
       }
     }
-    completedGroups.push([...group])
-    const registryRow = reviewRows.get(`${start}-${end}`)
-    if (!registryRow) {
-      fail(`WEEKLY sequence ${start}-${end} 已連續 CLOSED；第 ${end + 1} 次 freeze 前缺四週 review`)
+    if (nextEntry.issuance_ref !== null) {
+      if (!issuancesByPath.has(nextEntry.issuance_ref.path)) fail(`第 ${nextEntry.sequence} 次 freeze 缺 issuance artifact`)
+    } else if (!settlementsByPath.has(nextEntry.settlement_ref.path)) {
+      fail(`第 ${nextEntry.sequence} 次 process terminal 缺 settlement artifact`)
     }
+    const registryRow = reviewRows.get(`${start}-${end}`)
+    if (!registryRow) continue
     const review = reviewsByPath.get(registryRow.review_ref.path)
     if (!review) fail(`index review_ref 找不到 artifact：${registryRow.review_ref.path}`)
     validateResearchMainlineReview(review, {
-      entries: index.entries,
+      entries: effectiveMainlineEntries(index, Date.parse(review.reviewed_at)),
       settlementsByPath,
       issuancesByPath,
       policiesByPath,
@@ -1925,15 +2035,7 @@ export function enforceResearchMainlineFourWeekReview({
     if (review.range.start_sequence !== start || review.range.end_sequence !== end) {
       fail(`review artifact range 與 index ${start}-${end} 不一致`)
     }
-    if (nextEntry.issuance_ref !== null) {
-      const nextIssuance = issuancesByPath.get(nextEntry.issuance_ref.path)
-      if (!nextIssuance) fail(`第 ${nextEntry.sequence} 次 freeze 缺 issuance artifact`)
-      if (Date.parse(review.reviewed_at) >= Date.parse(nextIssuance.issued_at)) {
-        fail(`四週 review 必須在第 ${nextEntry.sequence} 次 freeze 之前完成`)
-      }
-    } else if (!settlementsByPath.has(nextEntry.settlement_ref.path)) {
-      fail(`第 ${nextEntry.sequence} 次 process terminal 缺 settlement artifact`)
-    }
+    completedGroups.push(group)
   }
   return { completed_groups: completedGroups.map((group) => [group[0].sequence, group.at(-1).sequence]) }
 }

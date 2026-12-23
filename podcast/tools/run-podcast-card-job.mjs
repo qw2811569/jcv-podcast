@@ -87,6 +87,9 @@ function effectiveCardPolicyRef(root, index, episode) {
 function cardMainlineIndexProjection(file, root, episode) {
   const bytes = fs.readFileSync(fridayArtifactFileForPath(file))
   const index = JSON.parse(bytes)
+  // The card signs the original roster. Later accounting never changes it.
+  const corrected = Object.hasOwn(index, 'owner_corrections')
+  if (corrected) delete index.owner_corrections
   let scoped = index
   const target = index.entries?.find(entry => entry.episode === episode)
   // A policy taking effect after this card, or a later cohort, cannot change
@@ -111,7 +114,9 @@ function cardMainlineIndexProjection(file, root, episode) {
     scoped = { ...index, active_policy_ref: null,
       entries: index.entries.filter(entry => Number(entry.episode?.slice(2)) <= episodeNo) }
   }
-  if (scoped === index && (!Array.isArray(index.reviews) || index.reviews.length === 0)) return bytes
+  if (scoped === index && (!Array.isArray(index.reviews) || index.reviews.length === 0)) {
+    return corrected ? Buffer.from(`${JSON.stringify(index, null, 2)}\n`) : bytes
+  }
   return Buffer.from(`${JSON.stringify({ ...scoped, reviews: [] }, null, 2)}\n`)
 }
 function cardMainlineIndexSha(file, root, episode) {

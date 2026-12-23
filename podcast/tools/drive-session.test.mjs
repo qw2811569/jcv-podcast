@@ -19,7 +19,7 @@ function snapshot() {
   }
   for (const p of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) originals['ep68/' + p] = { episode: 'ep68' }
   for (const p of ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) originals['ep66/' + p] = { episode: 'ep66' }
-  const s = { episode: 'ep68', active_episode: 'ep68', registry_entry: entry, at_utc: '2026-10-30T08:30:00Z', identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' }, files: Object.entries(originals).map(([p, value]) => {
+  const s = { episode: 'ep68', active_episode: 'ep68', registry_entry: entry, at_utc: '2026-10-30T08:30:00Z', identity: { host: 'Mac-mini' }, files: Object.entries(originals).map(([p, value]) => {
     const raw = Buffer.from(typeof value === 'string' ? value : JSON.stringify(value))
     return { path: p, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') }
   }) }
@@ -262,6 +262,9 @@ test('brief method and code inputs handled outside the formal raw reader do not 
 })
 test('raw tampering, path traversal, wrong active episode and published episode stop', () => {
   const corrupt = snapshot(); corrupt.files[1].sha256 = '0'.repeat(64); assert.throws(() => run(corrupt))
+  for (const badId of [{ host: 'jcv-code-dev' }, { host: 'jcv-dev' }, { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' }]) {
+    const wrongHost = snapshot(); wrongHost.identity = badId; assert.throws(() => run(wrongHost))
+  }
   const escape = snapshot(); escape.files[1].path = '../private'; assert.throws(() => run(escape))
   const other = snapshot(); other.active_episode = 'ep69'; assert.throws(() => run(other))
   const published = snapshot(); published.registry_entry.status = 'published'; assert.throws(() => run(published))
@@ -489,7 +492,7 @@ test('Wednesday previous preview uses the latest published Wednesday and reports
       ['ep67', { episode: 67, air_date: ambiguous ? '2026-11-04' : '2026-10-28', slot_type: 'wed', status: 'published' }]]
     const registry = { active_episode: 'ep71', episodes: Object.fromEntries(reverse ? pairs.reverse() : pairs) }
     const s = { episode: 'ep71', active_episode: 'ep71', registry_entry: entry, at_utc: '2026-11-11T08:30:00Z',
-      identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' }, files: [] }
+      identity: { host: 'Mac-mini' }, files: [] }
     addJson(s, 'episode-registry.json', registry)
     for (const ep of ['ep69', 'ep67']) addJson(s, ep + '/event-forward-register.json', { events: [] })
     run(s, { dataAsOf: '2026-11-11', deadlineReached: true, inspect(result) {

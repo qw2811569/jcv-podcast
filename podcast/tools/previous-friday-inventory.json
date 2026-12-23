@@ -14,7 +14,8 @@
     "codebase-memory-2026-10-03": "R17 用 codebase-memory-mcp 以函式為單位盤點：逐一走過 registry 各集的 20 個函式（search_code）逐個讀原始碼（get_code_snippet），找出 prepareRevealInputs、priorContextReceipts 兩個先前誤列為非查找的前集查找",
     "codex-r18-2026-10-03": "Codex R18 列出的自訂規則前集查找（ensure-production-episode／run-weekly-scorecard／collect-weekly-scorecard 兩處／script-vs-delivery.py）與 resolvePriorActualTranscript；build-cowork-brief 新增 parent_friday_transcript 後改列 callers",
     "g13-2026-11-02": "release 5b82bbb8 逐檔補齊 214 個未分類 path；無欄位依原機械規則驗，含欄位逐檔判用途，Q3／formal raw reader 另登記自訂原料契約與 witness；保留所有掃描範圍。",
-    "jp41-merge-2026-11-17": "JP-41 逐檔核對預設端帶入的 9 個模組：FinMind fixture 只處理 signal、錯誤、配額、診斷與行情 dataset；Bridge／Python workspace helper 只解析本機路徑；兩個 Python 測試入口只驗證外部依賴隔離與路徑傳遞。都不讀 episode registry 欄位，也不選上一個週五，列 no_registry_fields；掃描規則不變。"
+    "jp41-merge-2026-11-17": "JP-41 逐檔核對預設端帶入的 9 個模組：FinMind fixture 只處理 signal、錯誤、配額、診斷與行情 dataset；Bridge／Python workspace helper 只解析本機路徑；兩個 Python 測試入口只驗證外部依賴隔離與路徑傳遞。都不讀 episode registry 欄位，也不選上一個週五，列 no_registry_fields；掃描規則不變。",
+    "jp27-2026-12-09": "JP-27 新增 tools/drive-api-uploader-guard.test.py：只測上傳器的寫入防線與憑證防線（假 opener、loopback 假伺服器），不讀 episode registry 欄位，也不選上一個週五，列 no_registry_fields。"
   },
   "callers": {
     "tools/lib/friday-fixed-units.mjs": {
@@ -55,6 +56,14 @@
     }
   },
   "own_rule_lookups": {
+    "tools/settle-research-mainline.mjs": [
+      {
+        "function": "independentSourceForReveal",
+        "rule": "僅分帳週：依主線交易週的週五與前七日找唯一未取消的週五；不得跳週或依圖卡推定",
+        "witness_test": "record-research-mainline-missed.test.mjs",
+        "witness_title": "JP-60 主線發行與開獎都須唯一週五"
+      }
+    ],
     "tools/prepare-reveal-inputs.mjs": [
       {
         "function": "prepareRevealInputs",
@@ -157,6 +166,7 @@
     ]
   },
   "registry_field_users": {
+    "tools/check-forecast-contracts.mjs": "JP-59 只讀同集播出日及槽位，判斷 R075 是否分帳",
     "tools/audit-app-card-ledgers.mjs": "G15 reads exact registry identities and audits all due episodes by number/date; does not choose a previous Friday.",
     "tools/biaotai-legacy-comparison.mjs": "讀指定集 Friday 日期與 scan 身分、驗當集觀察窗；不選前集",
     "tools/blocked-data-mirror.py": "讀 active_episode 與單一 Drive packet 日期，鏡像具名備料，不選前集",
@@ -175,6 +185,9 @@
     "tools/delivery-drill-fixture.mjs": "scan-2026-10-03",
     "tools/dev-channel-tools.test.py": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
     "tools/drive-agent-route.test.py": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
+    "tools/drive-batch-plan.mjs": "只把 Friday registry 候選位元組交 card-registry-source 的 compatibleFridayPublishOnlyRegistrySha 判定是否為放料端接受的 publish-only 版本；不自行排序或選前集",
+    "tools/drive-batch-receipt.py": "依 --date 精確比對 registry air_date 選當天唯一一集，同日多集即報錯；只讀 Drive 回執，不在集數之間選前集",
+    "tools/drive-batch-receipt.test.py": "具名 fixture registry 與 repo 內 EP60 brief；只驗當天集數與整批回執，不作前集查找",
     "tools/drive-cycle.py": "依請求日期唯一選本集並核 packet，前集原件交既有 formal-reader／prepare-drive-session；不自行排序前週五",
     "tools/drive-cycle.test.py": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
     "tools/drive-flow-integration.test.py": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
@@ -223,6 +236,7 @@
     "tools/lib/recording-late-start-asof.mjs": "只讀本集 contract.registry.air_date 驗 late-start as-of",
     "tools/lib/recording-late-start-asof.near-miss.mjs": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
     "tools/lib/recording-state.mjs": "核同集錄音 marker／binding 日期，不查找前集",
+    "tools/lib/research-mainline-lineage.mjs": "更正只核對原集登記日期",
     "tools/lib/research-mainline-job.mjs": "scan-2026-10-03",
     "tools/lib/research-mainline-preflight.mjs": "scan-2026-10-03",
     "tools/lib/research-mainline-strategy.mjs": "scan-2026-10-03",
@@ -242,6 +256,8 @@
     "tools/prepare-research-mainline-calendar.mjs": "scan-2026-10-03",
     "tools/prepare-shared-research.mjs": "scan-2026-10-03",
     "tools/prepare-tuesday-scorecard.mjs": "委派 run-weekly-scorecard.resolveWindow 承接上一個週三完整對帳窗，只核 registry 身分與來源指紋，不自行選前集或推算上一個週五",
+    "tools/prod-check.py": "依 air_date、slot_type 與交易日曆核對到期時段和最新產物日期。最近兩個週五是巡查容許窗，不替任何一集選定前集或承接開獎資料。",
+    "tools/prod-check.test.py": "以隔離的 episode-registry.json 測試改期、休市與缺件判定，不選正式前集。",
     "tools/promote-audience-brief.mjs": "scan-2026-10-03",
     "tools/public-release-context.py": "scan-2026-10-03-r16",
     "tools/read-drive-formal-inputs.mjs": "將具名 episode/date/slot request 交 formal-reader，不自行查前週五",
@@ -258,6 +274,7 @@
     "tools/run-podcast-inbox-job.mjs": "scan-2026-10-03",
     "tools/run-podcast-production-tick.mjs": "scan-2026-10-03",
     "tools/run-podcast-release-job.mjs": "scan-2026-10-03",
+    "tools/run-research-mainline-weekly.mjs": "按發行檔的交易週查唯一週五開獎集，不找前一集。",
     "tools/run-slot.mjs": "scan-2026-10-03",
     "tools/run-temporary-vm-lane.mjs": "讀 registry 將當次 runtime target 綁 active episode／date",
     "tools/scan_biaotai.py": "scan-2026-10-03-r16",
@@ -274,6 +291,8 @@
     "tools/run-postrecord-transcript.py": "只以 episode-registry.json 的本集 episode／status 篩選 published，套用 EP70 起點與明列 backfill，再驗本集 RSS；不查找上一個週五或任何前集。",
     "tools/run-postrecord-drive.py": "只讀本集 episode／status／air_date 與 RSS 集號，從 EP71 起逐集補缺並核對本集上架日期；不查找上一個週五或任何前集。",
     "tools/postrecord-drive.test.py": "離線測試只建立隔離 episode-registry.json 與本集日期反例，驗每日補缺及拒交；不作正式前集查找。",
+    "tools/jp37-path3-input-tolerance.test.py": "JP-37 Path 3 離線測試：以隔離 episode-registry.json fixture 驗收件 tick 一輪最多一則通知與舊輪壞檔範圍，不查找前集。",
+    "tools/jp37-path1-sync-registry.test.py": "JP-37 Path 1 離線測試：以隔離 episode-registry.json fixture 驗 sync-published-registry 壞列跳過與摘要，不查找前集。",
     "tools/friday-flow.test.py": "離線測試合成的 packet／snapshot／恢復 key、UTC 邊界與原件日期；不在產品執行路徑選前週五。"
   },
   "no_registry_fields": [
@@ -283,6 +302,7 @@
     "tools/audio-clean.py",
     "tools/audit-price-indicators.mjs",
     "tools/audit-script-progression.mjs",
+    "tools/backfill-definition-lock.mjs",
     "tools/backtest_biaotai_q34.py",
     "tools/backup-raw.mjs",
     "tools/bind-recording.mjs",
@@ -312,7 +332,6 @@
     "tools/check-emergency-recording-ready.mjs",
     "tools/check-ep-deliverables.mjs",
     "tools/check-ep-return-basis.mjs",
-    "tools/check-forecast-contracts.mjs",
     "tools/check-friday-fixed-units.mjs",
     "tools/check-holdings-signoff.mjs",
     "tools/check-humanizer.mjs",
@@ -361,6 +380,8 @@
     "tools/diagnose-emergency-candidate.mjs",
     "tools/discover-drive-deliveries.py",
     "tools/discover-drive-deliveries.test.py",
+    "tools/drive-api-reader.test.py",
+    "tools/drive-api-uploader-guard.test.py",
     "tools/drive-native-adapter.test.py",
     "tools/ep64-card-rescue.mjs",
     "tools/export-fullmarket-weekly-returns.mjs",
@@ -383,6 +404,7 @@
     "tools/freeze-ep62-reselection.mjs",
     "tools/freeze-published-calls.mjs",
     "tools/gen-sector-card.mjs",
+    "tools/flush-round-alerts.mjs",
     "tools/gen-weekly-scorecard.mjs",
     "tools/ig-patrol-shortcode.mjs",
     "tools/init-reveal-adjudication.mjs",
@@ -403,6 +425,7 @@
     "tools/lib/card-output-applicability.mjs",
     "tools/lib/card-qa-base.mjs",
     "tools/lib/card-role-projection.mjs",
+    "tools/lib/compute-verdicts-fixture.mjs",
     "tools/lib/correction-display-decisions.mjs",
     "tools/lib/cowork-editorial-review.mjs",
     "tools/lib/cowork-handoff-receipt.mjs",
@@ -413,6 +436,8 @@
     "tools/lib/disclosure-ledger.mjs",
     "tools/lib/disclosure-stock-name.mjs",
     "tools/lib/drive-candidate-delivery.mjs",
+    "tools/lib/drive-api-reader.py",
+    "tools/lib/drive_api_uploader.py",
     "tools/lib/drive-native-adapter.py",
     "tools/lib/transcript-drive-adapter.py",
     "tools/lib/drive-session/bridge-exec.mjs",
@@ -441,6 +466,8 @@
     "tools/lib/hybrid-quadrant-selection.mjs",
     "tools/lib/imap-alert-client.mjs",
     "tools/lib/industry-map-import-plan.mjs",
+    "tools/lib/industry-map-policy.mjs",
+    "tools/lib/input-tolerance.mjs",
     "tools/lib/instagram-publication.mjs",
     "tools/lib/market-closure.mjs",
     "tools/lib/market-fetch.mjs",
@@ -450,6 +477,7 @@
     "tools/lib/notion-recording-resync.mjs",
     "tools/lib/notion-stdio-client.mjs",
     "tools/lib/official-capital-events.mjs",
+    "tools/lib/imap-producer-reader.mjs",
     "tools/lib/official-vm-transport.mjs",
     "tools/lib/ordinary-share.mjs",
     "tools/lib/platform-runtime.mjs",
@@ -543,7 +571,6 @@
     "tools/lib/recording-wednesday-units.mjs",
     "tools/lib/recording-wednesday-units.near-miss.mjs",
     "tools/lib/research-mainline-deadline.mjs",
-    "tools/lib/research-mainline-lineage.mjs",
     "tools/lib/research-mainline-price-evidence.mjs",
     "tools/lib/research-mainline-raw-manifest.mjs",
     "tools/lib/research-mainline-settlement-profile.mjs",
@@ -552,6 +579,7 @@
     "tools/lib/revision-baseline.mjs",
     "tools/lib/revision-diff.mjs",
     "tools/lib/run-child.mjs",
+    "tools/lib/runtime-flock.mjs",
     "tools/lib/scorecard-render.mjs",
     "tools/lib/scorecard-sources.mjs",
     "tools/lib/script-focus.mjs",
@@ -608,6 +636,8 @@
     "tools/publish-review-index-to-notion.mjs",
     "tools/publish-voice-criteria-to-notion.mjs",
     "tools/readonly-apps-client.test.py",
+    "tools/record-research-mainline-correction.mjs",
+    "tools/record-research-mainline-review.mjs",
     "tools/receive-drive-drafts.py",
     "tools/receive-drive-drafts.test.py",
     "tools/render-received-cards.mjs",
@@ -619,6 +649,7 @@
     "tools/resolve-market-baseline.mjs",
     "tools/review-error-ledger.mjs",
     "tools/roster-table.mjs",
+    "tools/run-mac-health-lane.sh",
     "tools/run-negative-fixtures.mjs",
     "tools/run-research-mainline-job.mjs",
     "tools/run-research-mainline-preflight.mjs",
@@ -633,7 +664,6 @@
     "tools/send-ops-alert.mjs",
     "tools/serve-imap-alert.mjs",
     "tools/settle-ep62-background.mjs",
-    "tools/settle-research-mainline.mjs",
     "tools/settle-strategy-evaluation.mjs",
     "tools/stamp-desktop-writer-methods.py",
     "tools/strategy-evaluation-loop.mjs",

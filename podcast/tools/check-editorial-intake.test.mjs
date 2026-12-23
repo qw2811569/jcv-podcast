@@ -602,3 +602,11 @@ test('late-start 也只適用 EP50+', (t) => {
   const fixture = makeLateStartFixture(t, { episode: 49 })
   assert.match(errorsOf(fixture, 'late-start'), /只適用 EP50\+/u)
 })
+
+test('late-start：沒有 TWSE 法人金額警示，卻宣告第二來源缺口 → 擋', (t) => {
+  const fixture = makeLateStartFixture(t)
+  fixture.rewrite((value) => {
+    value.gap_labels.push({ id: 'twse_flow_second_source_unconfirmed', statement: '測試' })
+  })
+  assert.match(errorsOf(fixture, 'late-start'), /不得宣告 twse_flow_second_source_unconfirmed/)
+})

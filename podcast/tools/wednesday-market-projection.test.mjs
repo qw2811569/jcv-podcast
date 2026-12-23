@@ -248,3 +248,21 @@ test('F3 存在但斷鏈的 marker 不可當成不存在，兩種 marker 都 BLO
     assert.equal(fs.lstatSync(file).isSymbolicLink(), true)
   }
 })
+
+test('JP-30 當日 T86 未公布：R059 第一段改吃 recording fallback pack，價格窗與族群榜仍到 air-date，只有法人 as-of 退一天', t => {
+  const full = resolve(projectionFixture(t))
+  const f = projectionFixture(t, { fallback: true })
+  assert.equal(fs.existsSync(path.join(f.root, 'ep63/market-pack.json')), false, 'fixture 只有 recording-market-pack.json，模擬 postclose fallback 當下')
+  const value = resolve(f)
+  assert.equal(value.status, 'READY', value.issues?.join('\n'))
+  assert.equal(value.mode, 'recording_air_date')
+  assert.equal(value.air_date, '2026-10-14')
+  assert.equal(value.price_as_of, '2026-10-14')
+  assert.equal(value.institutional_as_of, '2026-10-13')
+  // 價格窗與族群榜和「法人已完整」那條路完全相同：週三大盤週報＋族群榜不受 T86 晚到影響。
+  assert.deepEqual(value.window, full.window)
+  assert.equal(value.price_as_of, full.price_as_of)
+  const board = s => s.sources.find(source => source.role === 'sector_board')
+  assert.deepEqual(board(value), board(full))
+  assert.deepEqual(value.sources.map(source => source.role), ['recording_market_pack', 'sector_board'])
+})

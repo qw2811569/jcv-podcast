@@ -31,7 +31,7 @@ export function tpexExDailyQUrl(date) {
   return `https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?${params}`
 }
 
-export function parseTpexExDailyQ(body) {
+export function parseTpexExDailyQ(body, { targetCodes = null, skipped = null } = {}) {
   const table = body?.tables?.find((candidate) => {
     const fields = candidate?.fields ?? []
     return ['除權息日期', '代號', '權/息', '現金股利'].every((field) => fields.includes(field))
@@ -39,23 +39,36 @@ export function parseTpexExDailyQ(body) {
   if (!table || !Array.isArray(table.data)) throw new Error('TPEx exDailyQ 缺必要表格或欄位')
 
   const index = Object.fromEntries(table.fields.map((field, position) => [field, position]))
+  const targetSet = targetCodes ? new Set([...targetCodes].map((value) => String(value).trim())) : null
   return table.data.flatMap((row) => {
     const code = String(row[index['代號']] ?? '').trim()
     if (!/^\d{4}$/u.test(code)) return []
-    const eventDate = rocSlashToIso(row[index['除權息日期']])
-    if (!eventDate) throw new Error(`TPEx exDailyQ 除權息日期無法解析：${row[index['除權息日期']]}`)
-    const kind = String(row[index['權/息']] ?? '').trim()
-    const cashDividend = numberOrNull(row[index['現金股利']])
-    if (cashDividend == null || cashDividend < 0) {
-      throw new Error(`TPEx exDailyQ ${code} ${eventDate} 現金股利無法解析`)
+    const canSkipNonTarget = targetSet !== null && !targetSet.has(code)
+    try {
+      const eventDate = rocSlashToIso(row[index['除權息日期']])
+      if (!eventDate) throw new Error(`TPEx exDailyQ 除權息日期無法解析：${row[index['除權息日期']]}`)
+      const kind = String(row[index['權/息']] ?? '').trim()
+      const cashDividend = numberOrNull(row[index['現金股利']])
+      if (cashDividend == null || cashDividend < 0) {
+        throw new Error(`TPEx exDailyQ ${code} ${eventDate} 現金股利無法解析`)
+      }
+      return [{
+        '公司代號': code,
+        _event_date: eventDate,
+        _official_kind: kind,
+        _cash_dividend: cashDividend,
+        _amount_source: TPEX_EX_DAILY_Q_DATASET,
+      }]
+    } catch (error) {
+      if (!canSkipNonTarget) throw error
+      skipped?.push({
+        source: 'tpex_exdailyq_dividend',
+        stock_id: code,
+        reason: 'MALFORMED_NON_TARGET_CAPITAL_EVENT',
+        detail: error.message,
+      })
+      return []
     }
-    return [{
-      '公司代號': code,
-      _event_date: eventDate,
-      _official_kind: kind,
-      _cash_dividend: cashDividend,
-      _amount_source: TPEX_EX_DAILY_Q_DATASET,
-    }]
   })
 }
 

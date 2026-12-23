@@ -11,7 +11,8 @@ import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'parse5'
 import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
-import { confirmedDualMarketClosure } from './market-closure.mjs'
+import { confirmedDualMarketClosure, WINDOW_CALENDAR_VERSION } from './market-closure.mjs'
+import { hasFridayCopy } from './friday-copy-amendment.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -49,21 +50,26 @@ function shift(day, n) {
   date.setUTCDate(date.getUTCDate() + n)
   return date.toISOString().slice(0, 10)
 }
-function previousSession(day) {
+// JP-59 前的 R075 快照無版本欄。保留當時四筆休市資料，不能以新年表倒改已釘住的窗口。
+const originalClosures = new Set(['2026-09-25', '2026-09-28', '2026-10-09', '2026-10-23'])
+const originalClosure = day => originalClosures.has(day) ? confirmedDualMarketClosure(day) : null
+
+function previousSession(day, closureFor) {
   let date = day
   while (true) {
-    const closure = confirmedDualMarketClosure(date)
+    const closure = closureFor(date)
     if (closure) { date = closure.last_complete_session; continue }
     if (![0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) return date
     date = shift(date, -1)
   }
 }
-function nextSession(day) {
+function nextSession(day, closureFor) {
   let date = day
-  while (confirmedDualMarketClosure(date) || [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) date = shift(date, 1)
+  while (closureFor(date) || [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) date = shift(date, 1)
   return date
 }
-function windows(registry, ep, ruling) {
+function windows(registry, ep, ruling, closureFor = confirmedDualMarketClosure) {
+  const previous = day => previousSession(day, closureFor)
   const entry = registry.episodes?.[ep]
   requireThat(entry?.episode === Number(ep.slice(2)) && entry.slot_type === 'fri' && entry.status !== 'cancelled', 'registry 缺同集 friday 身分')
   const air = shift(entry.air_date, 0)
@@ -77,11 +83,11 @@ function windows(registry, ep, ruling) {
     && typeof ruling.source === 'string' && ruling.source.trim(), 'recording-window ruling 與 registry 身分／截止 offset 不符')
   return {
     issued_at: air,
-    selection_week_end: previousSession(air),
-    window: { start: nextSession(shift(air, 3)), end: previousSession(nextAir), source: 'episode-registry/market-closure' },
+    selection_week_end: previous(air),
+    window: { start: nextSession(shift(air, 3), closureFor), end: previous(nextAir), source: 'episode-registry/market-closure' },
     recording_close_window: ruling
-      ? { start: previousSession(air), end: previousSession(shift(nextAir, ruling.cutoff_offset_days)), source: `${ruling.ruling_id} recording cutoff / registry` }
-      : { start: previousSession(air), end: previousSession(nextAir), source: 'registry complete-session close-to-close' },
+      ? { start: previous(air), end: previous(shift(nextAir, ruling.cutoff_offset_days)), source: `${ruling.ruling_id} recording cutoff / registry` }
+      : { start: previous(air), end: previous(nextAir), source: 'registry complete-session close-to-close' },
     reveal_episode: nextEp.toUpperCase(),
   }
 }
@@ -218,10 +224,218 @@ function checkRecordedPopulation(root, snapshot, result) {
     requireThat(checked.status === 0, `scoring population gate: ${checked.stderr || checked.error?.message}`)
   } finally { fs.rmSync(temp, { recursive: true }) }
 }
-function recordedEvidence(packet, roster, ep, recording, revealCard) {
+const RETRO_EPISODES = new Set(['EP70', 'EP72', 'EP74', 'EP76', 'EP78', 'EP80'])
+const RETRO_REVIEWERS = new Set(['reviewer-a'])
+
+function requireNoRetroCopy(root, ep) {
+  requireThat(!hasFridayCopy(root, ep), 'retro 補帳不支援已有 Friday copy 修訂鏈的集數，請主控另案')
+}
+
+function checkRetroOperator(reviewer) {
+  let username
+  try {
+    username = os.userInfo().username.normalize('NFKC').trim().toLowerCase()
+  } catch {
+    // Some containers have no passwd entry for the effective uid.
+  }
+  requireThat(username, '補帳無法取得作業系統帳號，不能確認獨立審閱者')
+  requireThat(username !== reviewer, '卡②須獨立審閱者，不得自行簽核')
+}
+
+function validateReviewTime(value, airDate, label) {
+  requireThat(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value.slice(0, 10)).toISOString().slice(0, 10) === value.slice(0, 10),
+    `${label}時間須為含時區的 ISO 日期時間`)
+  const reviewed = Date.parse(value)
+  requireThat(reviewed >= Date.parse(`${airDate}T00:00:00+08:00`), `${label}缺開獎集 air_date 或時間早於開獎集 air_date`)
+  requireThat(reviewed <= Date.now(), `${label}時間不得晚於現在`)
+}
+
+const ALIAS_WINDOW_SECONDS = 10
+const RECORDED_VERDICTS = ['中', '失準', '平手']
+const hasText = value => typeof value === 'string' && value.trim().length > 0
+
+function validateRetroReview(doc, packet, airDate, label, statement) {
+  requireThat(doc?.episode === packet.episode && doc.reveal_episode === packet.reveal_episode, `${label}集數不符`)
+  requireThat(RETRO_REVIEWERS.has(doc.reviewer), `${label}須使用已登錄的獨立審閱者代號`)
+  validateReviewTime(doc.reviewed_at, airDate, `${label}審閱`)
+  requireThat(doc.statement === statement, `${label}須使用固定的獨立審閱聲明`)
+}
+
+function transcriptLines(text) {
+  const lines = []
+  for (const line of text.split(/\r?\n/u)) {
+    const match = /^\s*(\[(\d{2}):([0-5]\d)\])\s*(.*)$/u.exec(line)
+    if (match) lines.push({ at: match[1], seconds: Number(match[2]) * 60 + Number(match[3]), text: match[4] })
+  }
+  return lines
+}
+
+// Compare signed percentages only. A spoken 成 is ten percentage points.
+function evidenceMatches(lines, evidence, item) {
+  if (!hasText(evidence) || evidence !== evidence.trim()) return false
+  const digits = '零一二三四五六七八九'
+  const spoken = /^[漲跌]了?\s*([一二兩三四五六七八九])成([一二三四五六七八九]?)$/u.exec(evidence)
+  const numeric = /^(?:[漲跌]了?|[+＋−-])\s*(\d+(?:\.\d+)?)\s*[%％]$/u.exec(evidence)
+  if (!spoken && !numeric) {
+    const role = evidence.normalize('NFKC')
+    return evidence === item.role && /\p{Script=Han}{2}/u.test(role) && !/[\p{N}零一二兩三四五六七八九十百千萬成趴%]/u.test(role)
+  }
+  const card = typeof item.return_pct === 'string' && /^([+−-]?\d+(?:\.\d+)?)%$/u.exec(item.return_pct)
+  const expected = card ? Number(card[1].replace('−', '-')) : item.return_pct
+  const magnitude = spoken ? digits.indexOf(spoken[1].replace('兩', '二')) * 10 + digits.indexOf(spoken[2]) : Number(numeric[1])
+  const signed = /[跌−-]/u.test(evidence[0]) ? -magnitude : magnitude
+  if (!Number.isFinite(expected) || signed !== expected) return false
+  // Do not accept a prefix such as 漲兩成 from 漲兩成四.
+  const token = new RegExp(evidence.replace(/[+.]/gu, '\\$&') + '(?!\\s*[零一二兩三四五六七八九十0-9０-９半點多.．])', 'u')
+  return lines.some(line => token.test(line.text))
+}
+
+function validateAliases(bytes, packet, airDate, transcript, cardItems) {
+  const aliases = JSON.parse(bytes)
+  validateRetroReview(aliases, packet, airDate, '聽寫錯字對照',
+    'I independently checked each transcript alias against the recording transcript and reveal card')
+  requireThat(aliases.transcript_sha256 === packet.recording.sha256, '對照逐字稿 SHA 不符')
+  requireThat(Array.isArray(aliases.items) && aliases.items.length, '聽寫錯字對照缺列')
+  const lines = transcriptLines(transcript)
+  const matched = new Map()
+  for (const { code, name, at, heard, evidence, reviewer } of aliases.items) {
+    requireThat(reviewer === aliases.reviewer, '聽寫錯字對照缺逐檔簽名')
+    const item = cardItems.find(row => row.code === code)
+    requireThat(item && item.name === name && hasText(name), '對照代號／姓名與卡②不符')
+    requireThat(!matched.has(code), '對照代號重複')
+    const anchors = lines.filter(line => line.at === at)
+    requireThat(anchors.length === 1, '對照時間點須唯一存在於逐字稿')
+    const [anchor] = anchors
+    requireThat(hasText(heard) && heard === heard.trim() && anchor.text.includes(heard)
+      && heard.match(/[\p{L}\p{N}]/gu)?.length >= 2, 'heard 必須出現在指定行且至少有兩個文字字元')
+    const window = lines.filter(line => Math.abs(line.seconds - anchor.seconds) <= ALIAS_WINDOW_SECONDS)
+    requireThat(hasText(evidence) && window.some(line => line.text.includes(evidence)), '佐證不在時間窗內')
+    requireThat(evidenceMatches(window, evidence, item), '佐證與卡②數字或角色不符')
+    const key = heard.normalize('NFKC')
+    const text = anchor.text.normalize('NFKC')
+    const start = text.indexOf(key)
+    const end = start + key.length
+    requireThat(start >= 0 && start === text.lastIndexOf(key), 'heard 必須能定位到行內唯一一處')
+    const span = { heard, key, seconds: anchor.seconds, text, start, end }
+    for (const other of cardItems) {
+      if (other.code !== code) requireThat(!overlapsHeard(span, other.name.normalize('NFKC')), 'heard 與別檔正名重疊')
+    }
+    for (const prior of matched.values()) {
+      if (Math.abs(prior.seconds - anchor.seconds) > 2 * ALIAS_WINDOW_SECONDS) continue
+      requireThat(!overlapsHeard(span, prior.key) && !overlapsHeard(prior, key), '同窗同一聽寫字不得對應兩檔')
+    }
+    matched.set(code, span)
+  }
+  return matched
+}
+
+function overlapsHeard({ text, start, end }, key) {
+  for (let i = text.indexOf(key); i >= 0; i = text.indexOf(key, i + 1)) {
+    if (i < end && i + key.length > start) return true
+  }
+  return false
+}
+
+// One span per quote, shared only by the rows signed for that group.
+// The reviewer owns the meaning and declares the count, including across lines.
+function validateQuotes({ items, quotes, reviewer }, body, aliases) {
+  requireThat(Array.isArray(quotes) && quotes.length, '內文缺引句')
+  const spans = []
+  for (const [index, { text, count }] of quotes.entries()) {
+    const start = hasText(text) ? body.indexOf(text) : -1
+    requireThat(start >= 0 && start === body.lastIndexOf(text), '內文引句須逐字對到唯一位置')
+    const end = start + Buffer.byteLength(text)
+    requireThat(spans.every(([a, b]) => end <= a || start >= b), '內文引句位置重疊')
+    spans.push([start, end])
+    const named = []
+    for (const row of items) {
+      const alias = aliases?.get(row.code)
+      const label = [row.name, alias?.heard].find(word => word && text.includes(word))
+      requireThat(Boolean(label) === (row.quote_index === index), '內文引句名稱與簽名列不符')
+      if (!label) continue
+      if (label !== row.name) alias.quoted = true
+      const pos = text.indexOf(label)
+      requireThat(named.every(([a, b]) => pos + label.length <= a || pos >= b), '內文名稱位置重疊')
+      named.push([pos, pos + label.length])
+    }
+    requireThat(named.length && named.length === count, '內文引句檔數不符')
+  }
+  requireThat(items.every(row => row.reviewer === reviewer && Number.isInteger(row.quote_index)
+    && row.quote_index >= 0 && row.quote_index < quotes.length), '內文逐檔簽名或引句索引不符')
+}
+
+function validatePublished(bytes, body, packet, airDate, calls, aliases) {
+  const doc = JSON.parse(bytes)
+  validateRetroReview(doc, packet, airDate, '已發布內文',
+    'I independently inspected the published text and transcribed every reveal verdict')
+  requireThat(hasText(doc.platform) && hasText(doc.publication_id), '內文缺平台或發布識別碼')
+  validateReviewTime(doc.published_at, airDate, '內文發布')
+  requireThat(Date.parse(doc.reviewed_at) >= Date.parse(doc.published_at), '內文審閱時間早於發布時間')
+  requireThat(hasText(doc.body?.file) && body && hasText(body.toString('utf8')) && sha(body) === doc.body.sha256,
+    '已發布內文原件或 SHA 不符')
+  requireThat(Array.isArray(doc.items) && isDeepStrictEqual(doc.items.map(row => row.code), calls.map(row => row.code)),
+    '內文判定名單／排序必須 exact 等於 roster')
+  for (const [i, { code, name, verdict }] of doc.items.entries()) {
+    requireThat(name === calls[i].name, `內文轉錄姓名不符 ${code}`)
+    requireThat(RECORDED_VERDICTS.includes(verdict), '已發布內文判定只認三詞（中、失準、平手）')
+  }
+  validateQuotes(doc, body, aliases)
+  return doc.items.map(({ code, verdict }) => ({ code, verdict }))
+}
+
+function validateRetroReveal({ ruling, attestation, registry, aliases, published, body }, packet, roster, recording, revealCard) {
+  // 裁示出處：tools/handoff/HA-inbox.md 第 1228 行（2026-12-18 13:2x，A／B／G 三項補帳）。
+  requireThat(RETRO_EPISODES.has(packet.episode) && ruling?.ruling_id === 'OWNER-20261218-ABG'
+    && ruling.episode === packet.episode && typeof ruling.reason === 'string' && ruling.reason.trim(), 'retro-ruling 裁示／集數／原因不符')
+  requireThat(revealCard.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')), '補帳卡②必須是 PNG')
+  const airDate = registry.episodes?.[packet.reveal_episode.toLowerCase()]?.air_date
+  validateRetroReview(attestation, packet, airDate, '卡②轉錄',
+    'I independently inspected the PNG and transcribed every reveal code, name and verdict')
+  requireThat(attestation.reveal_card_sha256 === sha(revealCard), '卡②轉錄 SHA 不符')
+  requireThat(Array.isArray(attestation.items) && isDeepStrictEqual(attestation.items.map(row => row.code), roster.calls.map(row => row.code)),
+    '卡②轉錄名單／排序必須 exact 等於 roster')
+  for (const [i, call] of roster.calls.entries()) {
+    requireThat(attestation.items[i].name === call.name && hasText(call.name), `卡②轉錄姓名不符 ${call.code}`)
+  }
+  const transcript = recording.toString('utf8')
+  const matched = aliases && validateAliases(aliases, packet, airDate, transcript, attestation.items)
+  const items = published ? validatePublished(published, body, packet, airDate, roster.calls, matched) : packet.items
+  const inferred = []
+  const namesNotInRecording = []
+  for (const [i, item] of attestation.items.entries()) {
+    const call = roster.calls[i]
+    const blank = item.verdict == null || item.verdict === ''
+    requireThat(((published && blank) || RECORDED_VERDICTS.includes(item.verdict)) && RECORDED_VERDICTS.includes(items[i].verdict),
+      'recorded 結算目前只認三詞（中、失準、平手），不接受大中或其他判定')
+    if (!published) requireThat(item.verdict === items[i].verdict, `卡②轉錄與 recorded 判定不符 ${call.code}`)
+    else if (!blank) requireThat(item.verdict === items[i].verdict, `卡②轉錄與已發布內文判定不符 ${call.code} ${call.name}`)
+    const alias = matched?.get(call.code)
+    const missing = !transcript.includes(call.name)
+    requireThat(!missing || alias || published, `錄音缺 ${call.name}`)
+    if (alias && (missing || alias.quoted)) inferred.push(call.code)
+    else if (missing && published) namesNotInRecording.push(call.code)
+  }
+  const receipt = {}
+  if (aliases) receipt.transcript_aliases = { source: '依聽寫錯字對照推定', codes: inferred, window_seconds: ALIAS_WINDOW_SECONDS, sha256: sha(aliases) }
+  if (published) receipt.published_verdicts = { source: '已發布內文（推定）', body_sha256: sha(body), sha256: sha(published), names_not_in_recording: namesNotInRecording }
+  return { marker: { ruling_id: ruling.ruling_id, attested_by: attestation.reviewer }, items, receipt }
+}
+
+function recordedEvidence(packet, roster, ep, recording, revealCard, retro) {
   requireThat(packet?.episode === ep.toUpperCase() && packet.reveal_episode === `EP${Number(ep.slice(2)) + 2}` && typeof packet.section === 'string' && packet.section.trim(), 'recorded verdicts 缺錄音段落／同集身分')
   requireThat(sha(recording) === packet.recording.sha256 && sha(revealCard) === packet.reveal_card.sha256, '錄音／卡②原件 SHA 不符')
   requireThat(isDeepStrictEqual(packet.items?.map(row => row.code), roster.calls.map(row => row.code)), 'recorded verdicts 名單／排序必須 exact 等於 roster')
+  const { marker, items, receipt } = retro ? validateRetroReveal(retro, packet, roster, recording, revealCard)
+    : { marker: null, items: packet.items }
+  if (!retro) validateRecordedHtml(packet, roster, recording, revealCard)
+  return {
+    marker,
+    recorded: { episode: packet.episode, reveal_episode: packet.reveal_episode, section: packet.section,
+      items, ...receipt, recording: { sha256: sha(recording) }, reveal_card: { sha256: sha(revealCard) } },
+  }
+}
+function validateRecordedHtml(packet, roster, recording, revealCard) {
   const doc = parse(revealCard.toString('utf8'))
   const roles = descendants(doc, n => attribute(n, 'data-role') === 'reveal')
   const rows = roles.flatMap(role => descendants(role, n => n.tagName === 'tr'))
@@ -238,8 +452,6 @@ function recordedEvidence(packet, roster, ep, recording, revealCard) {
     requireThat(cells.length === 1 && nodeText(cells[0]).trim() === item.verdict && nodeText(matches[0]).includes(call.name), `卡②判定／姓名不符 ${item.code}`)
     requireThat(recording.toString('utf8').includes(call.name), `錄音缺 ${call.name}`)
   }
-  return { episode: packet.episode, reveal_episode: packet.reveal_episode, section: packet.section,
-    items: packet.items, recording: { sha256: sha(recording) }, reveal_card: { sha256: sha(revealCard) } }
 }
 function nodeText(n) { return n.nodeName === '#text' ? n.value : (n.childNodes ?? []).map(nodeText).join('') }
 function historyEntry(root, key, entry, { preview = false } = {}) {
@@ -313,6 +525,8 @@ function commitTransaction(root, ep, kind, args, { sourceFiles, writes, historyK
 function resumeTransaction(root, ep, kind, args) {
   const directory = path.join(root, ep, `.owner-ruled-${kind}`)
   if (!fs.existsSync(directory)) return false
+  // A pending settlement can write before normal verification runs.
+  if (kind === 'settle' && Object.hasOwn(json(path.join(root, ep, 'published-calls.json')), 'retro')) requireNoRetroCopy(root, ep)
   finishTransaction(root, directory, requestFingerprint(args))
   return true
 }
@@ -321,6 +535,38 @@ export async function freezeOwnerRuledCard(root, args) {
   const ep = episodeId(args[0])
   requireThat(option(args, '--source') === MODE, '未知 --source')
   requireThat(!args.includes('--force'), '本人裁示模式為 append-only，不接受 --force')
+  const retroFile = option(args, '--retro-ruling')
+  const revealFile = option(args, '--reveal-attestation')
+  const aliasFile = option(args, '--transcript-aliases')
+  const publishedFile = option(args, '--published-verdicts')
+  requireThat(!args.some(arg => /^--(?:transcript-aliases|published-verdicts)=/u.test(arg)), 'retro 補充參數須另給檔名')
+  if (aliasFile || publishedFile) requireThat(retroFile && revealFile && RETRO_EPISODES.has(ep.toUpperCase()), '補充原件只限 retro 補帳')
+  let attestationBytes, revealAttestation
+  let aliases, published, body
+  if (retroFile || revealFile) {
+    requireThat(retroFile && revealFile, '補帳須同時提供 --retro-ruling 與 --reveal-attestation')
+    requireThat(!args.includes('--settle') && option(args, '--verdict-source') === 'recorded', '補帳只限 recorded 入帳')
+    requireThat(option(args, '--official-list'), '補帳須 --official-list 離線封包')
+    requireNoRetroCopy(root, ep)
+    // Completed retro freezes are create-only. Keep interrupted transaction recovery.
+    const history = path.join(root, 'tools/biaotai-history.json')
+    requireThat(!fs.existsSync(history) || !json(history).owner_ruled_cards?.some(row => row.episode === ep.toUpperCase()),
+      '補帳 history 已存在，不得重跑')
+    // Compare only in memory, including on recovery. Never persist an account identifier.
+    attestationBytes = fs.readFileSync(revealFile)
+    revealAttestation = JSON.parse(attestationBytes)
+    checkRetroOperator(revealAttestation?.reviewer)
+    if (aliasFile) {
+      aliases = fs.readFileSync(aliasFile)
+      checkRetroOperator(JSON.parse(aliases)?.reviewer)
+    }
+    if (publishedFile) {
+      published = fs.readFileSync(publishedFile)
+      const doc = JSON.parse(published)
+      checkRetroOperator(doc?.reviewer)
+      body = regular(path.dirname(publishedFile), doc?.body?.file)
+    }
+  }
   if (args.includes('--settle')) {
     if (resumeTransaction(root, ep, 'settle', args)) { verifyOwnerRuledCard(root, [ep, '--source', MODE]); return }
     const snapshot = verifyOwnerRuledCard(root, [ep, '--source', MODE])
@@ -357,14 +603,29 @@ export async function freezeOwnerRuledCard(root, args) {
   const verdictSource = option(args, '--verdict-source')
   requireThat(['recorded', 'contract'].includes(verdictSource), '須明示 --verdict-source recorded 或 contract')
   const recordedFile = option(args, '--recorded-verdicts')
-  let recorded = null
-  let recording, revealCard
+  let marker
+  const recordedFiles = {}
   if (verdictSource === 'recorded') {
     requireThat(recordedFile, 'recorded 模式須 --recorded-verdicts')
     const input = json(recordedFile)
-    recording = fs.readFileSync(input.recording.file)
-    revealCard = fs.readFileSync(input.reveal_card.file)
-    recorded = recordedEvidence(input, roster, ep, recording, revealCard)
+    const recording = fs.readFileSync(input.recording.file)
+    const revealCard = fs.readFileSync(input.reveal_card.file)
+    const rulingBytes = retroFile && fs.readFileSync(retroFile)
+    const retro = retroFile && { ruling: JSON.parse(rulingBytes), attestation: revealAttestation, registry, aliases, published, body }
+    const evidence = recordedEvidence(input, roster, ep, recording, revealCard, retro)
+    marker = evidence.marker
+    recordedFiles['recorded-verdicts.json'] = encode(evidence.recorded)
+    recordedFiles['recording.md'] = recording
+    if (retro) {
+      recordedFiles['recorded-card.png'] = revealCard
+      recordedFiles['retro-ruling.json'] = rulingBytes
+      recordedFiles['reveal-attestation.json'] = attestationBytes
+      if (aliases) recordedFiles['transcript-aliases.json'] = aliases
+      if (published) {
+        recordedFiles['published-verdicts.json'] = published
+        recordedFiles['published-body.txt'] = body
+      }
+    } else recordedFiles['recorded-card.html'] = revealCard
   }
   const rulingFile = option(args, '--recording-window-ruling')
   const ruling = rulingFile ? json(rulingFile) : null
@@ -395,12 +656,22 @@ export async function freezeOwnerRuledCard(root, args) {
     }
     frozen = { episode: roster.episode, calls: calls.map(({ call_id }) => ({ call_id })), window: contracts.window, frozen_at: contracts.frozen_at }
   }
-  const files = { ...(contracts ? { 'scan-roster.json': encode(scan), 'contract-profiles.json': encode(profiles), 'forecast-contracts.json': contractBytes, 'frozen-calls.json': encode(frozen) } : {}), ...(recorded ? { 'recorded-verdicts.json': encode(recorded), 'recording.md': recording, 'recorded-card.html': revealCard } : {}), ...(ruling ? { 'recording-window-ruling.json': encode(ruling) } : {}), [`card${path.extname(cardFile)}`]: card, 'roster.json': encode(roster), 'registry.json': encode(registry), 'official-list.json': encode(official), ...(manifest ? { 'manifest.json': encode(manifest) } : {}), ...(attestation ? { 'reviewer-attestation.json': encode(attestation), 'card-evidence.html': attestation.forecast_role_html } : {}) }
+  const files = {
+    ...(contracts ? { 'scan-roster.json': encode(scan), 'contract-profiles.json': encode(profiles), 'forecast-contracts.json': contractBytes, 'frozen-calls.json': encode(frozen) } : {}),
+    ...recordedFiles,
+    ...(ruling ? { 'recording-window-ruling.json': encode(ruling) } : {}),
+    [`card${path.extname(cardFile)}`]: card, 'roster.json': encode(roster), 'registry.json': encode(registry), 'official-list.json': encode(official),
+    ...(manifest ? { 'manifest.json': encode(manifest) } : {}),
+    ...(attestation ? { 'reviewer-attestation.json': encode(attestation), 'card-evidence.html': attestation.forecast_role_html } : {}),
+  }
   const refs = Object.entries(files).map(([file, bytes]) => ({ path: `${ep}/${MODE}/${file}`, sha256: sha(bytes) }))
   const snapshot = {
     episode: ep.toUpperCase(), source: MODE, owner_ruling_id: 'R075', verdict_source: verdictSource,
+    ...(marker ? { retro: marker } : {}),
+    window_calendar_version: WINDOW_CALENDAR_VERSION,
     ...dates, card_source: `${ep}/${MODE}/card${path.extname(cardFile)}`, card_sha256: hash,
-    forecast_role_policy: 'quadrants-v2', scoring_basis: verdictSource === 'recorded' ? 'recorded verdicts from recording and published reveal card' : 'frozen typed issuance contracts; settlement uses source contract_profile',
+    forecast_role_policy: 'quadrants-v2', scoring_basis: published ? '已發布內文（推定）'
+      : verdictSource === 'recorded' ? 'recorded verdicts from recording and published reveal card' : 'frozen typed issuance contracts; settlement uses source contract_profile',
     recorded_at: recordedAt, published_at: null, published_urls: [], published_versions: [],
     publication_evidence: 'owner-ruling', excluded_from_formal_model_alpha: true,
     waived_gates: GATES.map(gate => ({ gate, waived_by: 'R075' })),
@@ -550,6 +821,15 @@ export function ownerPublicationTiming(snapshot, postedAt, first) {
     posted_before_first_session: Date.parse(postedAt) < Date.parse(`${first}T09:00:00+08:00`), timing_ruling: 'R075' }
 }
 
+// JP-80 前入帳的收據沒有 names_not_in_recording 欄位；只有重播結果也為空陣列時才接受缺欄。
+function matchesPublishedReceipt(saved, replay) {
+  if (isDeepStrictEqual(saved, replay)) return true
+  if (!saved || !replay || typeof saved !== 'object' || Object.hasOwn(saved, 'names_not_in_recording')) return false
+  if (replay.names_not_in_recording.length > 0) return false
+  const { names_not_in_recording: _, ...legacyReplay } = replay
+  return isDeepStrictEqual(saved, legacyReplay)
+}
+
 export function verifyOwnerRuledCard(root, args) {
   const ep = episodeId(args[0])
   const source = option(args, '--source')
@@ -559,6 +839,8 @@ export function verifyOwnerRuledCard(root, args) {
     'owner-ruled-card 有未完成 intent；請明確執行 mark-published --resume')
   const snapshot = json(path.join(root, ep, 'published-calls.json'))
   requireThat(snapshot.source === MODE && snapshot.owner_ruling_id === 'R075' && snapshot.episode === ep.toUpperCase(), '本人裁示模式身分不符')
+  const retro = Object.hasOwn(snapshot, 'retro')
+  if (retro) requireNoRetroCopy(root, ep)
   requireThat([`${ep}/${MODE}/card.html`, `${ep}/${MODE}/card.png`].includes(snapshot.card_source), 'card_source 必須綁本集封存原卡')
   const files = new Map()
   for (const ref of snapshot.source_refs ?? []) {
@@ -574,13 +856,37 @@ export function verifyOwnerRuledCard(root, args) {
   validateCard(card, snapshot.card_source, decode('manifest.json'), decode('reviewer-attestation.json'), ep)
   const calls = validateRoster(decode('roster.json'), ep, card, decode('manifest.json'), decode('official-list.json'), decode('reviewer-attestation.json'))
   requireThat(isDeepStrictEqual(snapshot.calls, calls), 'calls 與原件 roster 不符')
+  const retroFiles = ['recorded-card.png', 'retro-ruling.json', 'reveal-attestation.json']
+  const aliases = files.get('transcript-aliases.json')
+  const published = files.get('published-verdicts.json')
+  const body = files.get('published-body.txt')
+  requireThat(Boolean(published) === Boolean(body) && (retro || (!aliases && !published)), 'retro 補充原件與模式不符')
+  requireThat(retro ? snapshot.verdict_source === 'recorded' && retroFiles.every(name => files.has(name)) && !files.has('recorded-card.html')
+    : !retroFiles.some(name => files.has(name)), 'retro 標記與補帳原件／模式不符')
+  const registry = decode('registry.json')
+  const currentRegistry = json(path.join(root, 'episode-registry.json'))
   if (snapshot.verdict_source === 'recorded') {
     const recorded = decode('recorded-verdicts.json')
-    requireThat(recorded && files.has('recording.md') && files.has('recorded-card.html'), '缺 recorded 原件')
-    recordedEvidence(recorded, decode('roster.json'), ep, files.get('recording.md'), files.get('recorded-card.html'))
+    const revealCard = files.get(retro ? 'recorded-card.png' : 'recorded-card.html')
+    requireThat(recorded && files.has('recording.md') && revealCard, '缺 recorded 原件')
+    const { marker, recorded: replay } = recordedEvidence(recorded, decode('roster.json'), ep, files.get('recording.md'), revealCard, retro && {
+      ruling: decode('retro-ruling.json'), attestation: decode('reveal-attestation.json'), registry, aliases, published, body,
+    })
+    requireThat(isDeepStrictEqual(recorded.items, replay.items), '已發布內文與封存判定不符')
+    requireThat(isDeepStrictEqual(recorded.transcript_aliases, replay.transcript_aliases)
+      && matchesPublishedReceipt(recorded.published_verdicts, replay.published_verdicts), 'retro 推定收據不符')
+    if (retro) {
+      requireThat(isDeepStrictEqual(snapshot.retro, marker), 'retro 與補帳裁示／審閱者不符')
+      const reveal = recorded.reveal_episode.toLowerCase()
+      requireThat(currentRegistry.episodes?.[reveal]?.air_date === registry.episodes[reveal].air_date,
+        '開獎集 air_date 與封存 registry 不符')
+    }
   }
-  const expected = windows(decode('registry.json'), ep, decode('recording-window-ruling.json'))
-  const canonical = windows(json(path.join(root, 'episode-registry.json')), ep, decode('recording-window-ruling.json'))
+  const legacy = !Object.hasOwn(snapshot, 'window_calendar_version')
+  requireThat(legacy || snapshot.window_calendar_version === WINDOW_CALENDAR_VERSION, '未知 window_calendar_version')
+  const closureFor = legacy ? originalClosure : confirmedDualMarketClosure
+  const expected = windows(registry, ep, decode('recording-window-ruling.json'), closureFor)
+  const canonical = windows(currentRegistry, ep, decode('recording-window-ruling.json'), closureFor)
   requireThat(isDeepStrictEqual(expected, canonical), 'canonical registry / market-closure 與封存窗口不符')
   for (const [key, value] of Object.entries(expected)) requireThat(isDeepStrictEqual(snapshot[key], value), `registry 推導欄位不符 ${key}`)
   requireThat(['recorded', 'contract'].includes(snapshot.verdict_source), 'verdict_source 非法')
@@ -626,7 +932,14 @@ export function verifyOwnerRuledCard(root, args) {
     } else {
       const packetFile = path.join(root, ep, MODE, 'official-prices.json')
       requireThat(sha(fs.readFileSync(packetFile)) === saved.official_prices_sha256, '官方價格原件 SHA 不符')
-      expected = ownerRecordedResult(snapshot, json(packetFile), json(path.join(root, ep, MODE, 'recorded-verdicts.json')))
+      // 舊結算沒有等級宣告，照原樣重驗。
+      let grade
+      if (Object.hasOwn(saved, 'reveal_card_grade_source')) {
+        const declaration = regular(root, `${ep}/${MODE}/${GRADE_DECLARATION}`)
+        requireThat(isDeepStrictEqual(saved.reveal_card_grade_source, { sha256: sha(declaration) }), '開獎卡等級宣告 SHA 不符')
+        grade = revealCardGrade(declaration)
+      }
+      expected = ownerRecordedResult(snapshot, json(packetFile), json(path.join(root, ep, MODE, 'recorded-verdicts.json')), grade)
     }
     checkRecordedPopulation(root, snapshot, expected)
     requireThat(isDeepStrictEqual(saved.result, expected), '開獎結果與官方原件／凍結契約不符')
@@ -683,12 +996,62 @@ function officialPriceMaps(packet, expectedDates) {
   }
   return { markets, benchmarks }
 }
-function ownerRecordedResult(snapshot, packet, recorded) {
+// 開獎卡等級只讀入帳包 CARD.md 的宣告，不在程式裡推定。
+// 全檔去掉零寬字元後只能有一行提到 reveal_card_grade，且不得位於 code fence 或 HTML 註解內；行首可有 "- "，前後空白不計。
+const GRADE_DECLARATION = 'card-grade-declaration.md'
+function revealCardGrade(declaration) {
+  const mentions = []
+  let fence = null
+  let inComment = false
+  for (const rawLine of declaration.toString('utf8').split(/\r\n|\r|\n/u)) {
+    const clean = rawLine.replace(/\p{Cf}/gu, '')
+    let ignored = Boolean(fence || inComment)
+    if (fence) {
+      const close = /^\s*(`{3,}|~{3,})\s*$/u.exec(clean)
+      if (close && close[1][0] === fence.char && close[1].length >= fence.length) fence = null
+    } else {
+      const open = !inComment && /^\s*(?:[-*+]|\d+[.)])?\s*(?:(`{3,})[^`]*$|(~{3,}))/u.exec(clean)
+      if (open) {
+        const marker = open[1] ?? open[2]
+        fence = { char: marker[0], length: marker.length }
+        ignored = true
+      } else {
+        for (let pos = 0; pos < clean.length;) {
+          if (inComment) {
+            const end = clean.indexOf('-->', pos)
+            if (end < 0) break
+            inComment = false
+            pos = end + 3
+          } else {
+            const start = clean.indexOf('<!--', pos)
+            if (start < 0) break
+            ignored = true
+            inComment = true
+            pos = start + 4
+          }
+        }
+      }
+    }
+    if (/reveal_card_grade/iu.test(clean)) mentions.push({ rawLine, ignored })
+  }
+  const grade = mentions.length === 1 && !mentions[0].ignored
+    && /^(?:- )?reveal_card_grade: (confirmed|inferred)$/u.exec(mentions[0].rawLine.trim())?.[1]
+  requireThat(grade, 'CARD.md 須恰好一行 reveal_card_grade: confirmed 或 reveal_card_grade: inferred')
+  return grade
+}
+function ownerRecordedResult(snapshot, packet, recorded, grade) {
   requireThat(snapshot.verdict_source === 'recorded', 'contract 模式須走既有 compute-verdicts，禁止按象限結算')
   const { start, end } = snapshot.recording_close_window
   const { markets, benchmarks } = officialPriceMaps(packet, [start, end])
   requireThat(benchmarks.has(start) && benchmarks.has(end), '缺官方同窗 TAIEX 價指數')
   const benchmarkReturn = (benchmarks.get(end) / benchmarks.get(start) - 1) * 100
+  const { transcript_aliases: aliases, published_verdicts: published } = recorded
+  const inference = usedAlias => {
+    const levels = []
+    if (usedAlias) levels.push('依聽寫錯字對照推定')
+    if (published) levels.push('依已發布內文推定')
+    return levels.length ? { inference_levels: levels } : {}
+  }
   const items = snapshot.calls.map(call => {
     requireThat([1, 2, 3, 4].includes(call.quadrant), `${call.code} 開獎須明示 quadrant`)
     const from = positive(markets.get(`${call.market}:${start}`)?.get(call.code), `${call.code} start`)
@@ -698,7 +1061,9 @@ function ownerRecordedResult(snapshot, packet, recorded) {
     requireThat(Number.isFinite(raw) && Number.isFinite(excess), '開獎報酬非有限數')
     const verdict = recorded.items.find(row => row.code === call.code)?.verdict
     requireThat(['中', '失準', '平手'].includes(verdict), '缺 recorded verdict')
-    return { stock: `${call.name} ${call.code}`, call_id: call.call_id, quadrant: call.quadrant, verdict, verdict_source: 'recorded', card_evidence: snapshot.card_source.endsWith('.png') ? `${snapshot.episode.toLowerCase()}/${MODE}/card-evidence.html` : snapshot.card_source, price_start: from, price_end: to, return_pct: raw, excess_pp: excess, case_status: 'closed' }
+    return { stock: `${call.name} ${call.code}`, call_id: call.call_id, quadrant: call.quadrant, verdict, verdict_source: 'recorded',
+      ...inference(aliases?.codes.includes(call.code)),
+      card_evidence: snapshot.card_source.endsWith('.png') ? `${snapshot.episode.toLowerCase()}/${MODE}/card-evidence.html` : snapshot.card_source, price_start: from, price_end: to, return_pct: raw, excess_pp: excess, case_status: 'closed' }
   })
   const expectedStrip = Object.fromEntries(['大中', '中', '失準', '平手'].map(verdict => [verdict, items.filter(item => item.verdict === verdict).length]))
   const denominator = expectedStrip['大中'] + expectedStrip['中'] + expectedStrip['失準']
@@ -706,7 +1071,13 @@ function ownerRecordedResult(snapshot, packet, recorded) {
     forecast_role_policy: 'quadrants-v2', expected_strip: expectedStrip, hit_rate_pct: denominator ? Number(((expectedStrip['大中'] + expectedStrip['中']) / denominator * 100).toFixed(1)) : null,
     episode: snapshot.reveal_episode, call_episode: snapshot.episode,
     reveal_date: shift(snapshot.issued_at, 7), source: MODE, owner_ruling_id: 'R075',
-    verdict_source: 'recorded', recorded_evidence: { recording_sha256: recorded.recording.sha256, reveal_card_sha256: recorded.reveal_card.sha256, section: recorded.section },
+    verdict_source: 'recorded', recorded_evidence: {
+      recording_sha256: recorded.recording.sha256, reveal_card_sha256: recorded.reveal_card.sha256, section: recorded.section,
+      ...inference(aliases?.codes.length),
+      ...(aliases && { transcript_aliases: aliases }),
+      ...(published && { published_verdicts: published }),
+      ...(grade && { reveal_card_grade: grade }),
+    },
     return_basis: 'owner-recorded-close-to-close', price_window: snapshot.recording_close_window,
     benchmark: 'TAIEX 發行量加權股價指數（價指數），同錄音口徑；非總報酬指數',
     benchmark_return_pct: benchmarkReturn, excluded_from_formal_model_alpha: true,
@@ -717,24 +1088,29 @@ function ownerRecordedResult(snapshot, packet, recorded) {
 function settleOwnerRuledCard(root, ep, snapshot, priceFile, args) {
   if (snapshot.verdict_source === 'contract') { settleContractResult(root, ep, snapshot, args); return }
   requireThat(priceFile, '開獎須 --official-prices 官方原表封包')
+  const gradeFile = option(args, '--card-grade-declaration')
+  requireThat(gradeFile, '開獎須 --card-grade-declaration 指向入帳包 CARD.md')
   const reveal = snapshot.reveal_episode.toLowerCase()
   const registry = json(path.join(root, 'episode-registry.json'))
   requireThat(registry.episodes?.[reveal]?.air_date === shift(snapshot.issued_at, 7), '等正常 registry rollover 後才可開獎')
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date())
   requireThat(today >= snapshot.recording_close_window.end, '開獎窗未結束')
   const raw = fs.readFileSync(priceFile)
-  const result = ownerRecordedResult(snapshot, JSON.parse(raw), json(path.join(root, ep, MODE, 'recorded-verdicts.json')))
+  const declaration = fs.readFileSync(gradeFile)
+  const grade = revealCardGrade(declaration)
+  const result = ownerRecordedResult(snapshot, JSON.parse(raw), json(path.join(root, ep, MODE, 'recorded-verdicts.json')), grade)
   checkRecordedPopulation(root, snapshot, result)
   const packet = path.join(root, ep, MODE, 'official-prices.json')
+  const archivedDeclaration = path.join(root, ep, MODE, GRADE_DECLARATION)
   const receipt = path.join(root, ep, 'owner-ruled-result.json')
   const scoring = path.join(root, reveal, 'scoring-population.json')
-  requireThat([packet, receipt, scoring].every(file => !fs.existsSync(file) || !fs.statSync(file).isFile()), '開獎結果或 scoring-population 已存在，不覆寫')
+  requireThat([packet, archivedDeclaration, receipt, scoring].every(file => !fs.existsSync(file) || !fs.statSync(file).isFile()), '開獎結果或 scoring-population 已存在，不覆寫')
   requireThat(fs.statSync(path.join(root, reveal)).isDirectory(), '缺 reveal episode 目錄')
-  const saved = { source_snapshot_sha256: frozenSnapshotSha(snapshot), official_prices_sha256: sha(raw), recorded_at: new Date().toISOString(), result }
+  const saved = { source_snapshot_sha256: frozenSnapshotSha(snapshot), official_prices_sha256: sha(raw), reveal_card_grade_source: { sha256: sha(declaration) }, recorded_at: new Date().toISOString(), result }
   const entry = { episode: snapshot.episode, reveal_episode: snapshot.reveal_episode, source: MODE, owner_ruling_id: 'R075', result_sha256: sha(encode(saved)), scoring_sha256: sha(encode(result)) }
   historyEntry(root, 'owner_ruled_results', entry, { preview: true })
-  commitTransaction(root, ep, 'settle', args, { writes: { [`${ep}/${MODE}/official-prices.json`]: raw, [`${ep}/owner-ruled-result.json`]: encode(saved), [`${reveal}/scoring-population.json`]: encode(result) }, historyKey: 'owner_ruled_results', historyEntry: entry })
-  console.log(`SETTLED: ${snapshot.episode} → ${snapshot.reveal_episode}; ${result.items.length} calls; owner-recorded-close-to-close`)
+  commitTransaction(root, ep, 'settle', args, { writes: { [`${ep}/${MODE}/official-prices.json`]: raw, [`${ep}/${MODE}/${GRADE_DECLARATION}`]: declaration, [`${ep}/owner-ruled-result.json`]: encode(saved), [`${reveal}/scoring-population.json`]: encode(result) }, historyKey: 'owner_ruled_results', historyEntry: entry })
+  console.log(`SETTLED: ${snapshot.episode} → ${snapshot.reveal_episode}; ${result.items.length} calls; owner-recorded-close-to-close; reveal_card_grade=${grade}`)
 }
 
 
@@ -781,6 +1157,8 @@ function computeContractResult(root, snapshot) {
 }
 function settleContractResult(root, ep, snapshot, args) {
   requireThat(!option(args, '--official-prices'), 'contract 開獎只讀正常 reveal-scan 的官方 total-return 原件')
+  requireThat(!option(args, '--card-grade-declaration') && !args.some(arg => arg.startsWith('--card-grade-declaration=')),
+    'contract 開獎不接受 --card-grade-declaration')
   const reveal = snapshot.reveal_episode.toLowerCase()
   const registry = json(path.join(root, 'episode-registry.json'))
   requireThat(registry.episodes?.[reveal]?.air_date === shift(snapshot.issued_at, 7), '等正常 registry rollover 後才可開獎')

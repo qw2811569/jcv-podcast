@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import os from 'node:os'
+import fs, { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 import {
+  CANONICAL_RESEARCH_MAINLINE_INDEX,
+  RESEARCH_MAINLINE_ISSUANCE_BASENAME,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
   RESEARCH_MAINLINE_SETTLEMENT_CONTRACT,
   RESEARCH_MAINLINE_STRATEGY_ID,
@@ -17,6 +20,7 @@ import {
 import { loadResearchMainlinePolicyLineage, expectedResearchMainlinePolicyEntry } from './lib/research-mainline-lineage.mjs'
 import { researchMainlineSettlementProfileProblems } from './lib/research-mainline-settlement-profile.mjs'
 import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
+import { runWeekly } from './run-research-mainline-weekly.mjs'
 import { deriveAdjustmentFromVerifiedScanRow } from './settle-research-mainline.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -176,4 +180,87 @@ test('v3 settlement 證據不把 10/08(Thu) 錯標成 Friday', () => {
   })
   assert.match(adjustment.evidence, /2026-10-08\(Thu\)/u)
   assert.doesNotMatch(adjustment.evidence, /2026-10-08\(Fri\)/u)
+})
+
+function weeklyFixture(t) {
+  const podcastDir = fs.mkdtempSync(join(os.tmpdir(), 'weekly-'))
+  t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
+  const put = (file, value) => {
+    fs.mkdirSync(dirname(join(podcastDir, file)), { recursive: true })
+    const raw = Buffer.isBuffer(value) ? value : JSON.stringify(value)
+    fs.writeFileSync(join(podcastDir, file), raw)
+    return { path: file, sha256: hash(raw) }
+  }
+  const frozen = issuance()
+  frozen.sequence = 1
+  const { episode, selection_date, sequence, cohort_kind } = frozen
+  put(frozen.source_refs.find(ref => ref.role === 'CALENDAR').path, calendarRaw)
+  const entry = { episode, selection_date, sequence, cohort_kind, settlement_ref: null,
+    issuance_ref: put(`${episode}/${RESEARCH_MAINLINE_ISSUANCE_BASENAME}`, frozen) }
+  const save = () => put(CANONICAL_RESEARCH_MAINLINE_INDEX, { ...index, entries: [entry], reviews: [] })
+  save()
+  const row = { episode: 63, slot_type: 'fri', air_date: '2026-10-09' }
+  put('episode-registry.json', { episodes: { ep63: row } })
+  const lock = 'ep63/definition-lock.json'
+  put(lock, { episode: 'EP63', scoring_population: { source_episode: 'EP60' } })
+  const calls = []
+  const invoke = (time, failAt) => {
+    calls.length = 0
+    return runWeekly({ podcastDir, now: new Date(time), run(root, ...command) {
+      calls.push(command)
+      if (calls.length === failAt) throw Error('test failure')
+    } })
+  }
+  return { podcastDir, invoke, calls, entry, save, put, row, lock }
+}
+
+const due = '2026-10-08T06:00:00Z'
+const commands = [
+  ['settle-research-mainline.mjs', 'ep63', '--write'],
+  ['check-research-mainline-strategy.mjs', '--reveal', 'ep63'],
+  ['prepare-research-mainline-calendar.mjs', '--write'],
+  ['run-research-mainline-job.mjs', '--scheduled'],
+  ['run-research-mainline-preflight.mjs'],
+]
+
+test('mainline-weekly uses the actual Thursday exit at Taipei 14:00 and the registered Friday reveal', t => {
+  const f = weeklyFixture(t)
+  assert.equal(f.invoke('2026-10-08T05:59:59Z').status, 'COMMAND_COMPLETED')
+  assert.deepEqual(f.calls, commands.slice(2))
+  assert.equal(f.invoke(due).status, 'COMMAND_COMPLETED')
+  assert.deepEqual(f.calls, commands)
+  f.entry.settlement_ref = { path: 'ep60/settled.json', sha256: hash('done') }
+  f.save()
+  assert.equal(f.invoke(due).status, 'COMMAND_COMPLETED')
+  assert.deepEqual(f.calls, commands.slice(2))
+  f.entry.issuance_ref = null
+  f.save()
+  assert.equal(f.invoke(due).status, 'COMMAND_COMPLETED')
+  assert.deepEqual(f.calls, commands.slice(2))
+})
+
+test('mainline-weekly blocks missing or mismatched locks and ambiguous reveals before writing', t => {
+  const f = weeklyFixture(t)
+  const file = join(f.podcastDir, f.lock)
+  fs.unlinkSync(file)
+  assert.equal(f.invoke(due).reason, 'MISSING_DEFINITION_LOCK')
+  assert.equal(f.invoke(due).status, 'BLOCKED')
+  assert.deepEqual(f.calls, [])
+  assert.equal(fs.existsSync(file), false)
+  f.put(f.lock, { episode: 'EP63', scoring_population: { source_episode: 'EP59' } })
+  assert.equal(f.invoke(due).status, 'BLOCKED')
+  assert.deepEqual(f.calls, [])
+  f.put('episode-registry.json', { episodes: { ep63: f.row, ep64: { ...f.row, episode: 64 } } })
+  assert.equal(f.invoke(due).step, 'reveal')
+  assert.deepEqual(f.calls, [])
+})
+
+test('mainline-weekly stops at the first failed command including the reveal check', t => {
+  const f = weeklyFixture(t)
+  for (const [i, [step]] of commands.entries()) {
+    const result = f.invoke(due, i + 1)
+    assert.equal(result.status, 'COMMAND_FAILED')
+    assert.equal(result.step, step)
+    assert.deepEqual(f.calls, commands.slice(0, i + 1))
+  }
 })

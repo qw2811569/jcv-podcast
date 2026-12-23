@@ -564,3 +564,32 @@ console.log('REVIEW_REQUIRED stub')
   assert.equal(fs.existsSync(path.join(episodeDir, 'recording-market-pack.draft.json')), false)
   assert.equal(fs.existsSync(path.join(episodeDir, 'recording-market-pack.json')), true)
 })
+
+for (const [label, packs, expected] of [
+  ['只有 recording-market-pack.json（JP-30 當日 T86 fallback）', ['recording-market-pack.json'], 'recording-market-pack.json'],
+  ['兩份都在時完整 market-pack.json 優先', ['market-pack.json', 'recording-market-pack.json'], 'market-pack.json'],
+  ['兩份都不在時不接錨（維持原行為）', [], null],
+]) {
+  test(`promote sector-board 族群榜錨：${label}`, (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-promote-anchor-'))
+    cleanupDir(t, root)
+    const toolsDir = path.join(root, 'tools')
+    const episodeDir = path.join(root, 'ep99')
+    fs.mkdirSync(toolsDir, { recursive: true })
+    fs.mkdirSync(episodeDir, { recursive: true })
+    fs.copyFileSync(PROMOTER, path.join(toolsDir, 'promote-draft.mjs'))
+    fs.writeFileSync(path.join(toolsDir, 'check-sector-board.mjs'), `
+import fs from 'node:fs'
+fs.writeFileSync(${JSON.stringify(path.join(root, 'checker-args.json'))}, JSON.stringify(process.argv.slice(2)))
+console.log('PASS stub')
+`)
+    for (const name of packs) fs.writeFileSync(path.join(episodeDir, name), '{}\n')
+    fs.writeFileSync(path.join(episodeDir, 'sector-board.draft.json'), '{}\n')
+    const child = spawnSync(process.execPath, [path.join(toolsDir, 'promote-draft.mjs'), 'ep99', 'sector-board'], { cwd: root, encoding: 'utf8' })
+    assert.equal(child.status, 0, child.stderr || child.stdout)
+    const args = JSON.parse(fs.readFileSync(path.join(root, 'checker-args.json'), 'utf8'))
+    const anchorIndex = args.indexOf('--market-pack')
+    assert.equal(anchorIndex === -1 ? null : path.basename(args[anchorIndex + 1]), expected)
+    assert.equal(fs.existsSync(path.join(episodeDir, 'sector-board.json')), true)
+  })
+}

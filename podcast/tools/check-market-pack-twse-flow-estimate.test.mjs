@@ -105,15 +105,18 @@ test('正常一致：BFI 落在容忍內 → 一般 PASS，沒有警示、TWSE �
   assert.deepEqual(result.audit.flow_estimate_warnings, [])
 })
 
-test('官方資料錯：BFI 金額落在 T86 股數×當日高低價區間外 → 維持 DATA_CONFLICT', (t) => {
+// JP-37／#207（2026-12-18 裁示）：原件驗齊的純金額超限改採 BFI82U＋警示；區間外就不准寫「算術相容」。
+test('BFI 金額落在 T86 股數×當日高低價區間外 → 採 BFI 並警示，不宣稱算術相容', (t) => {
   const parts = loadParts()
   setBfiLeg(parts, 'dealer_proprietary', 'sell', 13_000_000_000)
   const result = runChecker(t, buildPack(t, parts))
-  assert.equal(result.status, 2, result.output)
+  assert.equal(result.status, 0, result.output)
   assert.match(result.output, /dealer_proprietary\.sell：BFI 130\.00 億 vs T86 VWAP 140\.97 億/)
-  assert.match(result.output, /不在 T86 股數×當日最低～最高價區間/)
-  assert.equal(result.audit.status, 'DATA_CONFLICT')
-  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+  assert.equal(result.audit.status, 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING')
+  const [warning] = result.audit.flow_estimate_warnings
+  assert.deepEqual([warning.actor_leg, warning.adopted_ntd, warning.basis], ['dealer_proprietary.sell', 13_000_000_000, 'twse_flow_bfi_adopted_unbracketed'])
+  assert.equal(Object.hasOwn(warning.evidence, 'price_bracket'), false)
+  assert.doesNotMatch(result.output, /(?<!不宣稱)算術相容/)
 })
 
 test('官方資料錯：BFI 原件不是 stat=OK → 不降級', (t) => {
@@ -164,14 +167,15 @@ test('官方資料缺：flow_cross 的凍結 T86 原件不見 → 契約錯誤�
   assert.equal(result.audit.status, 'FAIL')
 })
 
-test('廣泛異常：同列兩個 actor×leg 超限 → 不降級', (t) => {
+test('同列兩個 actor×leg 超限 → 兩欄都採 BFI 並警示，都不宣稱算術相容（JP-37／#207）', (t) => {
   const parts = loadParts()
   setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
   const result = runChecker(t, buildPack(t, parts))
-  assert.equal(result.status, 2, result.output)
-  assert.match(result.output, OLD_STOP)
+  assert.equal(result.status, 0, result.output)
+  assert.match(result.output, /dealer_proprietary\.sell：BFI 139\.49 億 vs T86 VWAP 140\.97 億/)
   assert.match(result.output, /investment_trust\.buy：BFI 260\.00 億/)
-  assert.match(result.output, /2 個 actor×leg 同日超限/)
+  assert.equal(result.audit.flow_estimate_warnings.length, 2)
+  for (const warning of result.audit.flow_estimate_warnings) assert.equal(warning.evidence.price_bracket_checked, false)
 })
 
 test('硬衝突：指數雙源不符時，即使法人差異可降級也不放行', (t) => {

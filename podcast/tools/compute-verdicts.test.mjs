@@ -6,52 +6,14 @@ import test from 'node:test'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import {
+  COMPUTE_VERDICTS_FIXTURE_FILES as fixtureFiles,
+  copyComputeVerdictsFixture,
+  inspectFixtureImports,
+} from './lib/compute-verdicts-fixture.mjs'
 
 const toolsDir = path.dirname(fileURLToPath(import.meta.url))
 const podcastDir = path.resolve(toolsDir, '..')
-
-const fixtureFiles = [
-  'tools/compute-verdicts.mjs',
-  'tools/lib/historical-verdict-rulers.mjs',
-  'tools/init-reveal-adjudication.mjs',
-  'tools/lib/friday-copy-amendment.mjs',
-  'tools/lib/friday-release-markers.mjs',
-  'tools/lib/ep62-reselection.mjs',
-  'tools/lib/ep62-copy-cleanup.mjs',
-  'tools/lib/friday-copy-cleanup-text.mjs',
-  'tools/lib/ep62-promotion-state.mjs',
-  'tools/lib/disclosure-stock-name.mjs',
-  'tools/preflight-new-call.mjs',
-  'tools/lib/biaotai-seat-policy.mjs',
-  'tools/lib/q1-sector-confirmation.mjs',
-  'tools/lib/strategy-governance.mjs',
-  'tools/lib/workspace-roots.mjs',
-
-  // 門檻與原子文法的唯一定義；compute-verdicts 匯入它，fixture 少了它整支跑不起來
-  'tools/lib/threshold-grammar.mjs',
-  'tools/lib/strict-number.mjs',
-  'tools/lib/evaluation-plan.mjs',
-  'tools/lib/q4-return-band.mjs',
-  'tools/lib/research-mainline-strategy.mjs',
-  'tools/lib/research-mainline-lineage.mjs',
-  'tools/lib/research-mainline-settlement-profile.mjs',
-  'tools/lib/research-mainline-price-evidence.mjs',
-  'tools/lib/reveal-daily-contract.mjs',
-  'tools/lib/market-fetch.mjs',
-  'tools/lib/official-vm-transport.mjs',
-  'tools/collect-reveal-scan.mjs',
-  'ep44/forecast-contracts.json',
-  'ep44/published-calls.json',
-  'ep44/下週族群風向/EP44-下週族群風向.html',
-  'ep46/definition-lock.json',
-  'ep46/forecast-contracts.json',
-  'ep46/reveal-scan-contract.json',
-  'ep46/scoring-population.json',
-  // evaluation_order 宣告了 invalidation，那一步要吃窗內逐日收盤。
-  // 少了這一份，fixture 會全數落到 data_pending——那正是 runner 現在該有的行為
-  // （2026-08-21 前它是靜默跳過），所以 fixture 必須把契約宣告要的資料備齊。
-  'ep46/reveal-daily.json',
-]
 
 const q4ReturnBandRunnerFixtureFiles = [
   'ep48/forecast-contracts.json',
@@ -62,36 +24,6 @@ const q4ReturnBandRunnerFixtureFiles = [
   'ep50/reveal-daily.json',
   'ep50/scoring-population.json',
 ]
-
-// 用 Node 的 ESM parser 走全部靜態 import／re-export，不用 regex 猜多行語法；
-// 只讀依賴、不 evaluate 模組，不會觸發行情抓取。動態 import 不在此檢查範圍。
-function inspectFixtureImports(root) {
-  return spawnSync(process.execPath, ['--experimental-vm-modules', '--input-type=module', '-e', `
-    import fs from 'node:fs'
-    import path from 'node:path'
-    import { SourceTextModule } from 'node:vm'
-    import { isBuiltin } from 'node:module'
-    const [root, entries] = process.argv.slice(1)
-    const visited = new Set()
-    function visit(file) {
-      if (visited.has(file)) return
-      visited.add(file)
-      const parsed = new SourceTextModule(fs.readFileSync(file, 'utf8'), { identifier: file })
-      for (const specifier of parsed.dependencySpecifiers) {
-        if (isBuiltin(specifier)) continue
-        if (!specifier.startsWith('.')) throw new Error('未處理的依賴：' + specifier)
-        const target = path.resolve(path.dirname(file), specifier)
-        const relative = path.relative(root, target)
-        if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('依賴超出 fixture：' + specifier)
-        visit(target)
-      }
-    }
-    for (const entry of JSON.parse(entries)) visit(path.join(root, entry))
-    console.log(JSON.stringify([...visited].map(file => path.relative(root, file)).sort()))
-  `, root, JSON.stringify(fixtureFiles.filter(file => file.endsWith('.mjs')))], {
-    encoding: 'utf8', timeout: 10000,
-  })
-}
 
 test('fixture 靜態依賴閉包完整；漏 transport 或 threshold 必須失敗', (t) => {
   const fixture = makeFixture()
@@ -114,13 +46,7 @@ test('fixture 靜態依賴閉包完整；漏 transport 或 threshold 必須失�
 })
 
 function makeFixture({ declareVerdictIfFired = true } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'compute-verdicts-'))
-  const fixturePodcastDir = path.join(root, 'podcast')
-  for (const rel of fixtureFiles) {
-    const dest = path.join(fixturePodcastDir, rel)
-    fs.mkdirSync(path.dirname(dest), { recursive: true })
-    fs.copyFileSync(path.join(podcastDir, rel), dest)
-  }
+  const { root, podcastDir: fixturePodcastDir } = copyComputeVerdictsFixture(podcastDir)
   // EP44-3017／EP44-3081 的 invalidation 在 EP46 窗內確實觸發，而 production 契約
   // **沒有寫 verdict_if_fired**——runner 不替契約發明觸發後判什麼，所以 production 資料會 BLOCK。
   // 那是刻意的 fail-closed（由下面「production 契約缺 verdict_if_fired → BLOCK」那支測試守著）。

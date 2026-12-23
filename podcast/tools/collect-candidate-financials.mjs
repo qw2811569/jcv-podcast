@@ -32,8 +32,8 @@
 //   4. **候選池會在同一天內變（收盤後事件、法說增量），指紋不能只認 episode／
 //      as-of／stockIds。** 呼叫端（`prepare-cowork-materials.mjs`）傳入的
 //      `selectionContext.source_refs` 是它據以選出候選的證據（universe／postclose
-//      delta 等）；這批 sha 要併進 `request_fingerprint`，同一天但證據變了就必須
-//      重抓，不能沿用 10:00 抓的舊值。這批 ref 一律驗過 lstat／symlink／realpath
+//      delta 等）；這批 sha 要併進 `request_fingerprint`，證據變了就重抓四份 OpenAPI，
+//      依最新期別逐檔驗 MOPS 共用快取。這批 ref 一律驗過 lstat／symlink／realpath
 //      圍籬與實體 sha／bytes 才採信，不接受宣稱。呼叫端也可以用 `refresh: true`
 //      明示略過 cache。
 //
@@ -46,7 +46,7 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 import { sha256 } from './lib/market-fetch.mjs'
-import { fetchViaOfficialRelay, supportsOfficialRelay } from './lib/official-vm-transport.mjs'
+import { fetchViaOfficialRelay, supportsOfficialRelay, officialRelayEnabled } from './lib/official-vm-transport.mjs'
 
 const THIS_FILE = fileURLToPath(import.meta.url)
 const DEFAULT_PODCAST_ROOT = path.resolve(path.dirname(THIS_FILE), '..')
@@ -575,12 +575,19 @@ export function unitCrossCheck({ monthly, quarterCumulativeRevenue, season }) {
 
 export async function fetchJson(fetchImpl, url, {
   timeoutMs = 30_000, attempts = 2,
-  relay = fetchImpl === globalThis.fetch ? fetchViaOfficialRelay : null,
+  deadlineMs = Infinity, now = Date.now,
+  relay = fetchImpl === globalThis.fetch && officialRelayEnabled() ? fetchViaOfficialRelay : null,
 } = {}) {
   ensure(Number.isFinite(timeoutMs) && timeoutMs > 0, 'JSON timeoutMs 必須是正數')
   ensure(Number.isInteger(attempts) && attempts >= 1 && attempts <= 3, 'JSON attempts 必須是 1..3')
   let lastError
   for (let attempt = 0; attempt < attempts; attempt++) {
+    const budget = Math.min(timeoutMs, deadlineMs - now())
+    if (budget <= 0) {
+      // 只有實際嘗試過官方端點才可進入既有 JSON transport exhausted 退路。
+      if (lastError) break
+      throw new CollectorError('CANDIDATE_FINANCIALS_DEADLINE')
+    }
     const controller = new AbortController()
     let timer
     try {
@@ -595,13 +602,18 @@ export async function fetchJson(fetchImpl, url, {
           return { json: JSON.parse(text), bytes: Buffer.byteLength(text) }
         })(),
         new Promise((_, reject) => { timer = setTimeout(() => {
-          controller.abort(); reject(new CollectorError(`${url} response body timeout (${timeoutMs}ms)`))
-        }, timeoutMs) }),
+          controller.abort(); reject(new CollectorError(`${url} response body timeout (${budget}ms)`))
+        }, budget) }),
       ])
-    } catch (error) { lastError = error } finally { clearTimeout(timer) }
+    } catch (error) {
+      // 呼叫端提前切斷不能當成端點耗盡，避免 PARTIAL 輪放行。
+      if (controller.signal.aborted && budget < timeoutMs) throw new CollectorError('CANDIDATE_FINANCIALS_DEADLINE')
+      lastError = error
+    } finally { clearTimeout(timer) }
   }
   // 同一官方 URL 的備援，不改日期、不換資料商、不寫入 cache 或 raw。
   if (relay && supportsOfficialRelay(url)) {
+    if (deadlineMs - now() <= 105_000) throw new CollectorError('CANDIDATE_FINANCIALS_DEADLINE')
     try {
       const result = await relay(url)
       return { json: result.json, bytes: result.provenance.bytes, transport: result.provenance }
@@ -610,19 +622,8 @@ export async function fetchJson(fetchImpl, url, {
   throw new CollectorError(`${url} JSON transport exhausted: ${lastError.message}`)
 }
 
-export async function fetchMopsIncome(fetchImpl, {
-  stockId, rocYear, season,
-  timeoutMs = 30_000,
-  attempts = 3,
-  backoffMs = [1_000, 3_000],
-  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-  onAttempt = (diagnostic) => console.warn(`[mops-income] ${JSON.stringify(diagnostic)}`),
-}) {
-  ensure(Number.isInteger(attempts) && attempts >= 1 && attempts <= 5, 'MOPS attempts 必須是 1..5')
-  ensure(Number.isFinite(timeoutMs) && timeoutMs > 0, 'MOPS timeoutMs 必須是正數')
-  ensure(Array.isArray(backoffMs) && backoffMs.length && backoffMs.every((ms) => Number.isFinite(ms) && ms >= 0), 'MOPS backoffMs 不合法')
-  const source = SOURCES.mops_income_statement
-  const form = {
+function mopsForm(stockId, rocYear, season) {
+  return {
     encodeURIComponent: '1',
     step: '1',
     firstin: '1',
@@ -635,18 +636,46 @@ export async function fetchMopsIncome(fetchImpl, {
     year: String(rocYear),
     season: String(season).padStart(2, '0'),
   }
+}
+
+export async function fetchMopsIncome(fetchImpl, {
+  stockId, rocYear, season,
+  timeoutMs = 30_000,
+  attempts = 3,
+  backoffMs = [10_000, 30_000],
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  onAttempt = (diagnostic) => console.warn(`[mops-income] ${JSON.stringify(diagnostic)}`),
+  now = Date.now, deadlineMs = Infinity,
+  pace = { interval: 0 }, stopOnRepeated307 = false,
+}) {
+  ensure(Number.isInteger(attempts) && attempts >= 1 && attempts <= 5, 'MOPS attempts 必須是 1..5')
+  ensure(Number.isFinite(timeoutMs) && timeoutMs > 0, 'MOPS timeoutMs 必須是正數')
+  ensure(Array.isArray(backoffMs) && backoffMs.length && backoffMs.every((ms) => Number.isFinite(ms) && ms >= 0), 'MOPS backoffMs 不合法')
+  const source = SOURCES.mops_income_statement
+  const form = mopsForm(stockId, rocYear, season)
   const transientStatuses = new Set([307, 408, 425, 429, 500, 502, 503, 504])
   for (let attempt = 1; attempt <= attempts; attempt++) {
+    // 同輪所有 POST 共用節奏。退避放不下時，後面公司也不能繞過等待直接打。
+    const retry = attempt > 1 ? Math.min(60_000, backoffMs[Math.min(attempt - 2, backoffMs.length - 1)]) : 0
+    const delay = Math.max(retry, pace.started ? pace.interval : 0)
+    if (now() + delay >= deadlineMs) pace.stopped ??= 'MOPS_DEADLINE'
+    if (!pace.stopped && delay > 0) await sleep(delay)
+    const budget = Math.min(timeoutMs, deadlineMs - now())
+    if (pace.stopped || budget <= 0) {
+      pace.stopped ??= 'MOPS_DEADLINE'
+      throw Object.assign(new CollectorError(pace.stopped), { retriable: true, attempt: attempt - 1, status: attempt > 1 ? pace.lastStatus : null })
+    }
+    pace.started = true
     const controller = new AbortController()
     let timer
     let status = null
     let location = null
     let stage = 'headers'
-    const deadlineError = new CollectorError(`MOPS whole-body timeout ${timeoutMs}ms`)
+    const deadlineError = new CollectorError(`MOPS whole-body timeout ${budget}ms`)
     deadlineError.retriable = true
     try {
       const deadline = new Promise((_, reject) => {
-        timer = setTimeout(() => { controller.abort(deadlineError); reject(deadlineError) }, timeoutMs)
+        timer = setTimeout(() => { controller.abort(deadlineError); reject(deadlineError) }, budget)
       })
       const request = (async () => {
         const response = await fetchImpl(source.url, {
@@ -678,7 +707,8 @@ export async function fetchMopsIncome(fetchImpl, {
           throw error
         }
         stage = 'body'
-        const html = await response.text()
+        const raw = response.arrayBuffer ? Buffer.from(await response.arrayBuffer()) : Buffer.from(await response.text())
+        const html = raw.toString('utf8')
         // Keep ordinary no-data pages on the existing parser/gaps path. An
         // explicit access challenge is not a successful financial response.
         if (!/<t[dh][^>]*>\s*會計項目\s*<\/t[dh]>/u.test(html)
@@ -687,21 +717,27 @@ export async function fetchMopsIncome(fetchImpl, {
           error.retriable = false
           throw error
         }
-        return { html, form, bytes: Buffer.byteLength(html) }
+        return { html, form, bytes: raw.length, responseSha: sha256(raw) }
       })()
-      return await Promise.race([request, deadline])
+      const result = await Promise.race([request, deadline])
+      pace.lastStatus = 200
+      return result
     } catch (cause) {
+      if (status === 307 || status === 429) pace.interval = Math.max(8_000, pace.interval)
+      if (stopOnRepeated307 && status === 307 && pace.lastStatus === 307) pace.stopped = 'MOPS_REPEATED_307'
+      const budgetTimeout = cause === deadlineError && budget < timeoutMs
+      if (budgetTimeout) pace.stopped = 'MOPS_DEADLINE'
+      pace.lastStatus = status
       const retriable = typeof cause?.retriable === 'boolean'
         ? cause.retriable
         : controller.signal.aborted || ['TypeError', 'AbortError', 'TimeoutError'].includes(cause?.name)
       const error = new CollectorError(`${source.url} co_id=${stockId} attempt=${attempt}/${attempts} stage=${stage} ${cause.message}`)
       Object.assign(error, { cause, status, location, retriable, attempt })
       onAttempt?.({ stock_id: String(stockId), attempt, attempts, stage, status, location, retriable, error: cause.message })
-      if (!retriable || attempt === attempts) throw error
+      if (!retriable || attempt === attempts || pace.stopped) throw error
     } finally {
       clearTimeout(timer)
     }
-    await sleep(backoffMs[Math.min(attempt - 1, backoffMs.length - 1)])
   }
 }
 
@@ -818,6 +854,78 @@ export function readCachedManifest(podcastRoot, manifestFile, fingerprint) {
   return cached
 }
 
+// 共享索引只保存 receipt。原始本文仍由 data/raw 的不可變 JSON 保存，
+// 另驗回應本身的 bytes 和 SHA，避免 JSON 包裝的 SHA 被當成 HTTP 本文的 SHA。
+const MOPS_CACHE_DIR = 'data/mops-income-cache'
+function cacheKey(stockId, quarter) {
+  ensure(/^\d{2,4}$/u.test(quarter.roc_year) && /^0?[1-4]$/u.test(quarter.season), 'MOPS 財報期別不合法')
+  return `${MOPS_CACHE_DIR}/${SOURCES.mops_income_statement.dataset}-${stockId}-${quarter.roc_year}Q${Number(quarter.season)}.json`
+}
+
+function cacheableStatement(parsed, quarter) {
+  if (!parsed.ok || !parsed.statement_scope || !/仟元|千元/u.test(parsed.unit_declared ?? '')) return false
+  // 只驗當期原件。去年資料與 YoY 仍由原本的 fold 判定，年報不可當成第四季單季。
+  const season = Number(quarter.season)
+  const year = quarter.roc_year
+  const endMonth = season * 3
+  const endDay = [31, 30, 30, 31][season - 1]
+  const matchesEnd = col => col.period_end_month === endMonth && col.period_end_day === endDay
+  const single = parsed.columns.find(col => col.basis === 'single_quarter' && col.roc_year === year)
+  if (single && !(single.season !== null ? Number(single.season) === season
+    : single.period_start_month === endMonth - 2 && single.period_start_day === 1 && matchesEnd(single))) return false
+  let index = parsed.columns.findIndex(col =>
+    (col.basis === 'cumulative_ytd' && col.roc_year === year && matchesEnd(col))
+    || (season === 4 && col.label === `${year}年度`))
+  // 第一季若只有明示的本年第一季欄，僅用它驗原件，不新增累計值。
+  if (index < 0 && season === 1 && single?.season === '1'
+    && !parsed.columns.some(col => col.basis === 'cumulative_ytd' && col.roc_year === year)) {
+    index = parsed.columns.indexOf(single)
+  }
+  if (index < 0) return false
+  const current = mopsSlice(parsed, index)
+  return ['revenue', 'gross_profit', 'operating_income'].every(key =>
+    Number.isFinite(current[key]) && (quarter[key] === null || current[key] === quarter[key]))
+}
+
+function readSharedMops(root, stockId, quarter, retrievedInstant, seed) {
+  try {
+    const file = resolveContainedPath(root, cacheKey(stockId, quarter))
+    const receipt = file ? JSON.parse(fs.readFileSync(file, 'utf8')) : seed
+    const source = SOURCES.mops_income_statement
+    if (!receipt || receipt.dataset !== source.dataset || receipt.source_url !== source.url
+      || receipt.stock_id !== stockId || !Number.isFinite(Date.parse(receipt.fetched_at))
+      || Date.parse(receipt.fetched_at) > retrievedInstant.getTime()
+      || !/^[a-f0-9]{64}$/u.test(receipt.sha256) || receipt.path !== `data/raw/${receipt.sha256}.json`) return null
+    const rawFile = resolveContainedPath(root, receipt.path)
+    if (!rawFile) return null
+    const raw = fs.readFileSync(rawFile)
+    if (raw.length !== receipt.bytes || sha256(raw) !== receipt.sha256) return null
+    const { source: dataset, request: form, html } = JSON.parse(raw)
+    const expected = mopsForm(stockId, quarter.roc_year, quarter.season)
+    const matches = value => JSON.stringify(canonicalJsonValue(value)) === JSON.stringify(canonicalJsonValue(expected))
+    if (dataset !== source.dataset || !matches(form) || !matches(receipt.request)
+      || typeof html !== 'string' || Buffer.byteLength(html) !== receipt.response_bytes) return null
+    const responseSha = sha256(html)
+    // 舊集僅有整份 raw SHA；新索引必須同時驗過回應 SHA。
+    if ((file || receipt.response_sha256 !== undefined) && receipt.response_sha256 !== responseSha) return null
+    const parsed = parseMopsIncomeStatement(html, { stockId })
+    if (!cacheableStatement(parsed, quarter)) return null
+    return { html, form, bytes: receipt.response_bytes, responseSha, parsed, fetchedAt: receipt.fetched_at, seed: !file }
+  } catch { return null }
+}
+
+// 演練可明示舊集作種子，只取該集已釘選的 MOPS raw，不掃目錄、不重用舊集候選名單。
+function seedReceipts(root, episode) {
+  if (!episode) return new Map()
+  ensure(/^ep\d+$/u.test(episode), 'MOPS 種子集別不合法')
+  const file = resolveContainedPath(root, manifestRelativePath(episode))
+  ensure(file, 'MOPS 種子 manifest 缺失')
+  const manifest = JSON.parse(fs.readFileSync(file, 'utf8'))
+  ensure(manifest.episode === episode && manifest.version === MANIFEST_VERSION, 'MOPS 種子 manifest 不符')
+  return new Map(manifest.source_receipts.filter(r => r.dataset === SOURCES.mops_income_statement.dataset)
+    .map(r => [r.stock_id, r]))
+}
+
 export async function collectCandidateFinancials({
   podcastRoot = DEFAULT_PODCAST_ROOT,
   episodeArg,
@@ -828,7 +936,10 @@ export async function collectCandidateFinancials({
   write = false,
   refresh = false,
   selectionContext,
-  politeDelayMs = 1200,
+  politeDelayMs = 2000,
+  seedEpisode = process.env.JCV_MOPS_SEED_EPISODE,
+  stopOnRepeated307 = process.env.JCV_MOPS_STOP_ON_REPEATED_307 === '1',
+  resumeOnDeadline = process.env.JCV_MOPS_RESUME_ON_DEADLINE === '1',
   mopsFetchOptions = {},
   allowSystemicGap = false,
 } = {}) {
@@ -861,6 +972,10 @@ export async function collectCandidateFinancials({
     }
   }
 
+  const { now = Date.now, deadlineMs = Number(process.env.JCV_MOPS_DEADLINE_MS ?? Infinity) } = mopsFetchOptions
+  ensure(deadlineMs === Infinity || Number.isFinite(deadlineMs), 'MOPS deadlineMs 不合法')
+  ensure(Number.isFinite(politeDelayMs) && politeDelayMs >= 0, 'MOPS politeDelayMs 不合法')
+  const pace = { interval: politeDelayMs }
   const retrievedAt = taipeiTimestamp(retrievedInstant)
   const retrievedDate = taipeiDate(retrievedInstant)
   // 補抓的界線由日期比較決定，不由呼叫端宣告。retrieved_at 永遠是真的抓取時刻。
@@ -878,7 +993,7 @@ export async function collectCandidateFinancials({
   const datasets = {}
   for (const key of ['monthly_revenue_twse', 'monthly_revenue_tpex', 'quarterly_income_twse', 'quarterly_income_tpex']) {
     const source = SOURCES[key]
-    const { json, bytes, transport } = await fetchJson(resolvedFetch, source.url)
+    const { json, bytes, transport } = await fetchJson(resolvedFetch, source.url, { now, deadlineMs })
     const indexed = indexOpenApiRows(json, source.dataset)
     datasets[key] = { source, indexed }
     const frozen = freezeRawUnder(podcastRoot, json, { write })
@@ -899,15 +1014,27 @@ export async function collectCandidateFinancials({
     })
   }
 
-  const plannedMops = ids.filter((stockId) => {
+  // 先驗全部快取，再打缺件。前輪熔斷不會產 manifest，已成功的逐檔索引可接續。
+  // 當集指紋或個別 raw 漂移不影響其他公司已通過重驗的同季原件。
+  const reuse = !refresh
+  const seeds = seedReceipts(podcastRoot, reuse && seedEpisode)
+  const shared = new Map()
+  const plannedIds = ids.filter((stockId) => {
     for (const key of ['quarterly_income_twse', 'quarterly_income_tpex']) {
       const row = datasets[key].indexed.byCode.get(stockId)
       if (!row) continue
       const quarter = normalizeQuarterlyIncomeRow(row, { dataset: datasets[key].source.dataset, market: datasets[key].source.market })
-      return Boolean(quarter.roc_year && quarter.season)
+      if (!quarter.roc_year || !quarter.season) return false
+      if (reuse) {
+        const hit = readSharedMops(podcastRoot, stockId, quarter, retrievedInstant, seeds.get(stockId))
+        if (hit) shared.set(stockId, hit)
+      }
+      return true
     }
     return false
-  }).length
+  })
+  const plannedMops = plannedIds.length
+  const missing = new Set(plannedIds.filter(id => !shared.has(id)))
   const transportSummary = {
     planned: plannedMops, count: 0, stock_ids: [], threshold: Math.max(3, Math.ceil(plannedMops * 0.2)),
     transport_success_count: 0, transport_success_ratio: null,
@@ -955,24 +1082,20 @@ export async function collectCandidateFinancials({
     }
 
     let mops = null
-    if (quarterly?.roc_year && quarterly?.season && systemicMopsUnavailable) {
+    if (quarterly?.roc_year && quarterly?.season && systemicMopsUnavailable && !shared.has(stockId)) {
       gaps.push({ field: 'mops_income_statement', reason: 'MOPS_SYSTEMIC_UNAVAILABLE' })
       warn('MOPS_SKIPPED_AFTER_SYSTEMIC_UNAVAILABLE', `${stockId} 官方單季損益端點整批不可用；不取單季值、不以累計冒充`, { stock_id: stockId })
     } else if (quarterly?.roc_year && quarterly?.season) {
       try {
-      // MOPS 是逐檔 POST，11 檔就是 11 次。官方站禮貌間隔跟 `lib/market-fetch.mjs:166`
-      // 同一個量級；測試注入 fetch 時由呼叫端設 0，不讓禮貌成本落在單元測試上。
-      if (politeDelayMs > 0 && receipts.some((receipt) => receipt.stock_id)) {
-        await new Promise((resolve) => { setTimeout(resolve, politeDelayMs) })
-      }
-      const { html, form, bytes } = await fetchMopsIncome(resolvedFetch, {
-        ...mopsFetchOptions,
+      const hit = shared.get(stockId)
+      const { html, form, bytes, responseSha } = hit ?? await fetchMopsIncome(resolvedFetch, {
+        ...mopsFetchOptions, pace, now, deadlineMs, stopOnRepeated307,
         stockId, rocYear: quarterly.roc_year, season: quarterly.season,
       })
       transportSummary.transport_success_count++
       const frozen = freezeRawUnder(podcastRoot, { source: SOURCES.mops_income_statement.dataset, request: form, html }, { write })
-      const parsed = parseMopsIncomeStatement(html, { stockId })
-      receipts.push({
+      const parsed = hit?.parsed ?? parseMopsIncomeStatement(html, { stockId })
+      const receipt = {
         dataset: SOURCES.mops_income_statement.dataset,
         source_url: SOURCES.mops_income_statement.url,
         stock_id: stockId,
@@ -986,8 +1109,21 @@ export async function collectCandidateFinancials({
         sha256: frozen.sha256,
         bytes: frozen.bytes,
         response_bytes: bytes,
-        fetched_at: retrievedAt,
-      })
+        response_sha256: responseSha,
+        fetched_at: hit?.fetchedAt ?? (fetchImpl ? retrievedAt : taipeiTimestamp(new Date())),
+        cache_hit: Boolean(hit),
+      }
+      receipts.push(receipt)
+      const valid = Boolean(hit) || (responseSha === sha256(html) && cacheableStatement(parsed, quarterly))
+      if (valid) missing.delete(stockId)
+      if (write && (!hit || hit.seed) && valid) {
+        const file = cacheKey(stockId, quarterly)
+        const dir = path.join(podcastRoot, MOPS_CACHE_DIR)
+        ensure(resolveContainedPath(podcastRoot, 'data'), 'MOPS 資料目錄不合法')
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { mode: 0o700 })
+        ensure(resolveContainedPath(podcastRoot, MOPS_CACHE_DIR), 'MOPS 快取目錄不合法')
+        writeJsonAtomic(path.join(podcastRoot, file), receipt)
+      }
       if (parsed.statement_scope === null) {
         gaps.push({ field: 'mops_statement_scope', reason: 'SCOPE_UNDECLARED' })
         warn('MOPS_SCOPE_UNDECLARED', `${stockId} 表題無法唯一確認合併／個別口徑；不可直接跨公司排名`, { stock_id: stockId })
@@ -1070,6 +1206,10 @@ export async function collectCandidateFinancials({
       }
       } catch (error) {
         if (error.retriable !== true) throw error
+        // 非末輪的截止中斷不計入耗盡。休市也要先讓下一輪接續，末檔同樣適用。
+        if (resumeOnDeadline && pace.stopped === 'MOPS_DEADLINE') {
+          throw new CollectorError(`MOPS_DEADLINE_PENDING stock_ids=${[...missing].join(',')}`)
+        }
         const gap = {
           field: 'mops_income_statement', reason: 'MOPS_TRANSPORT_EXHAUSTED',
           status: error.status ?? null, attempts: error.attempt ?? null, location: error.location ?? null,
@@ -1077,6 +1217,10 @@ export async function collectCandidateFinancials({
         }
         gaps.push(gap)
         warn('MOPS_TRANSPORT_EXHAUSTED', `${stockId} MOPS暫時傳輸失敗重試耗盡；單季財務未知，不得用累計或其他公司補值`, { stock_id: stockId, ...gap })
+        if (pace.stopped && !transportSummary.stopped) {
+          transportSummary.stopped = pace.stopped
+          if (write) console.error(`[candidate-financials] ${pace.stopped} stock_id=${stockId}`)
+        }
         transportSummary.count++
         transportSummary.stock_ids.push(stockId)
         if (transportSummary.count >= transportSummary.threshold) {
@@ -1084,9 +1228,9 @@ export async function collectCandidateFinancials({
             systemicMopsUnavailable = true
             warn('MOPS_SYSTEMIC_UNAVAILABLE', `MOPS 單季損益 ${transportSummary.count}/${plannedMops} 檔傳輸耗盡；後續候選明列缺口，禁止引用單季口徑`)
           } else {
-          const systemic = new CollectorError(`MOPS_SYSTEMIC_UNAVAILABLE exhausted=${transportSummary.count} planned=${plannedMops} threshold=${transportSummary.threshold} stock_ids=${transportSummary.stock_ids.join(',')}`)
-          systemic.mops_transport_summary = { ...transportSummary }
-          throw systemic
+            const systemic = new CollectorError(`MOPS_SYSTEMIC_UNAVAILABLE exhausted=${transportSummary.count} planned=${plannedMops} threshold=${transportSummary.threshold} stock_ids=${[...missing].join(',')}`)
+            systemic.mops_transport_summary = { ...transportSummary, missing_stock_ids: [...missing] }
+            throw systemic
           }
         }
       }
@@ -1133,6 +1277,10 @@ export async function collectCandidateFinancials({
     }
   }
 
+  // 演練明示連續 307 要停，即使只差一檔、未達系統性門檻也不能往下交。
+  if (pace.stopped === 'MOPS_REPEATED_307') {
+    throw new CollectorError(`MOPS_REPEATED_307 stock_ids=${[...missing].join(',')}`)
+  }
   transportSummary.transport_success_ratio = plannedMops > 0 ? transportSummary.transport_success_count / plannedMops : null
   const manifest = {
     version: MANIFEST_VERSION,

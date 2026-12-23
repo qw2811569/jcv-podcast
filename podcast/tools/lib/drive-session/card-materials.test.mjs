@@ -14,7 +14,7 @@ function add(s, name, value) {
   s.files.push({ path: name, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
 }
 function fixture(slot = 'fri') {
-  const s = { identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' }, at_utc: '2026-10-31T12:00:00Z', files: [], gaps: [] }
+  const s = { identity: { host: 'Mac-mini' }, at_utc: '2026-10-31T12:00:00Z', files: [], gaps: [] }
   const episodes = slot === 'fri' ? {
     ep66: { episode: 66, air_date: '2026-10-23', slot_type: slot, status: 'published' },
     ep68: { episode: 68, air_date: '2026-10-30', slot_type: slot, status: 'in_production' },
@@ -108,7 +108,14 @@ test('unlicensed or changed fonts are omitted and make the packet incomplete', (
   }
 })
 test('reject mismatched SHA, duplicate paths, unsafe paths, and nonformal identity', () => {
-  for (const mutate of [s => { s.files[0].sha256 = '0'.repeat(64) }, s => s.files.push(s.files[0]), s => add(s, '../secret.json', {}), s => { s.identity['instance/name'] = 'jcv-code-dev' }]) {
+  for (const mutate of [
+    s => { s.files[0].sha256 = '0'.repeat(64) },
+    s => s.files.push(s.files[0]),
+    s => add(s, '../secret.json', {}),
+    s => { s.identity = { host: 'jcv-code-dev' } },
+    s => { s.identity = { host: 'jcv-dev' } },
+    s => { s.identity = { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' } },
+  ]) {
     const s = fixture(); mutate(s); assert.throws(() => planCardMaterials({ snapshot: s }))
   }
 })
@@ -132,7 +139,7 @@ test('build writes exact bytes, relative folders and MIME, never publishes packe
   try {
     const source = fixture()
     const rawImage = source.files.find(row => row.path.endsWith('.png'))
-    rawImage.readback = { host: 'jcv-dev', path: '/home/chenkuichen/app/jcv-podcast/podcast/' + rawImage.path,
+    rawImage.readback = { host: 'Mac-mini', path: '/Volumes/JCV-Projects/runtime/jcv-podcast/podcast/' + rawImage.path,
       sha256: rawImage.sha256, validation: 'formal-readonly-original-bytes; no external verification' }
     const result = buildCardMaterials({ snapshot: source, out })
     const m = JSON.parse(fs.readFileSync(result.manifest))

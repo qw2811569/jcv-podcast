@@ -1,6 +1,8 @@
 # twse-fetch 1.1.1：週金額四榜與 MI_INDEX 鏡像
 
-來源程式 commit：`3109a83aff8c0d1d3b7293f76d618fd696431c26`。Python 3.9+ 標準函式庫，無安裝／密鑰／Drive／Notion。舊程式與 README 全部保持原bytes。下載 twse-fetch-v1.1.1.py、本README、既有 trading-calendar-2026-v1.0.1.json 放同一資料夾。app執行能力依 dev-channel/app-capabilities.md 的 Python3.13／python3 -I 實測；新版 app 實測仍由 app-check 獨立驗收。
+**跨年請用 [v1.1.2](README-v1.1.2.md)**。v1.1.1 只能指定單一年份，連算到 2026-12-31 也會檢查隔天的日曆。新版 weekly-market 內含兩年日曆，支援跨年週及 2027 年完整週。以下指令僅適用於舊版的單年週榜。
+
+來源程式 commit：`3109a83aff8c0d1d3b7293f76d618fd696431c26`。Python 3.9+ 標準函式庫，無安裝／密鑰／Drive／Notion。下載 twse-fetch-v1.1.1.py、本README、既有 trading-calendar-2026-v1.0.1.json 放同一資料夾。app執行能力依 dev-channel/app-capabilities.md 的 Python3.13／python3 -I 實測；新版 app 實測仍由 app-check 獨立驗收。
 
 ```bash
 python3 -I twse-fetch-v1.1.1.py --start 2026-10-26 --end 2026-10-30 --sources MI_INDEX,T86 --weekly --mirror-dir ./twse --out weekly.json

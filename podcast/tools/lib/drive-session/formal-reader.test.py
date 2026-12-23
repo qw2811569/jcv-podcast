@@ -13,7 +13,7 @@ class ReaderTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.addCleanup(patch.stopall)
         patch.object(m, 'ROOT', self.root).start()
-        patch.object(m.urllib.request, 'urlopen', side_effect=lambda req, **kw: io.BytesIO(m.IDENTITY[req.full_url.split('/v1/')[1]].encode())).start()
+        patch.object(m.socket, 'gethostname', return_value='Mac-mini.local').start()
         self.registry = {'active_episode':'ep69','episodes':{'ep69':{'episode':69,'air_date':'2026-11-04','slot_type':'wed','status':'in_production'}}}
         self.write('episode-registry.json', json.dumps(self.registry).encode())
         self.write('ep69/cowork/brief.research.json', b'{}')
@@ -138,5 +138,13 @@ class ReaderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'SOURCE_BATCH_BYTES_LIMIT'): m.read_source_batch({'anchors':self.anchors,'rows':[row]*101})
         (self.root/'ep69/link.json').symlink_to(self.root/'ep69/a.json')
         with self.assertRaisesRegex(ValueError,'SOURCE_REQUIRED_SYMLINK'): m.read_source_batch({'anchors':self.anchors,'rows':[{**row,'path':'ep69/link.json'}]})
+
+    def test_non_macmini_hosts_rejected(self):
+        for host in ('jcv-dev', 'jcv-code-dev', 'linux-ci'):
+            with self.subTest(host=host), patch.object(m.socket, 'gethostname', return_value=host):
+                with self.assertRaisesRegex(ValueError, 'FORMAL_IDENTITY_MISMATCH'):
+                    m.collect({'episode': 'ep73', 'slot': 'wed', 'air_date': '2026-11-18'})
+                with self.assertRaisesRegex(ValueError, 'FORMAL_IDENTITY_MISMATCH'):
+                    m.read_source_batch({'anchors': self.anchors, 'rows': []})
 
 if __name__=='__main__':unittest.main()

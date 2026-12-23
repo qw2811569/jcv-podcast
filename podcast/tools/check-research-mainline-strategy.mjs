@@ -14,12 +14,15 @@ import {
 import { pathToFileURL } from 'node:url'
 
 import {
+  assertNoIssuanceTerminalTiming,
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   RESEARCH_MAINLINE_ISSUANCE_BASENAME,
   ResearchMainlineStrategyError,
   enforceResearchMainlineFourWeekReview,
+  effectiveMainlineEntries, mainlineReviewMetrics,
   normalizeResearchMainlineEpisode,
   researchMainlineSha256Bytes,
+  researchMainlineWeekFriday,
   validateResearchMainlineIndex,
   validateResearchMainlineCandidateUniverse,
   validateResearchMainlineIssuance,
@@ -32,15 +35,18 @@ import { loadResearchMainlinePriceEvidenceResolver } from './lib/research-mainli
 import {
   assertResearchMainlinePolicyRefIsEffective,
   loadResearchMainlineCalendarForIssuance,
-  loadResearchMainlinePolicyLineage,
+  loadResearchMainlinePolicyLineage, loadMainlineCorrections,
 } from './lib/research-mainline-lineage.mjs'
 import { checkResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
 import { spawnSync } from 'node:child_process'
+import { hasIndependentMainline } from './lib/friday-release-route.mjs'
+import { assertBackfillWindow, independentSourceForReveal, verifyMainlineLock, verifyCashBackfill } from './settle-research-mainline.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 const USAGE = `Usage:
   node podcast/tools/check-research-mainline-strategy.mjs <episode>
   node podcast/tools/check-research-mainline-strategy.mjs --reveal <reveal-episode>
+  node podcast/tools/check-research-mainline-strategy.mjs --weekly-reveal <reveal-episode>
   node podcast/tools/check-research-mainline-strategy.mjs --all
 
 Read-only fixed-root gate for the independent research-mainline-shadow-v1
@@ -134,26 +140,7 @@ function episodeRegistrySlot(podcastDir, episode) {
   return state.slot_type
 }
 
-export function assertNoIssuanceTerminalTiming({ episode, airDate, selectionDate, settlement }) {
-  if (!settlement || settlement.issuance_ref !== null) return
-  const sourceDate = Number(episode.slice(2)) >= 58 ? selectionDate : airDate
-  const cutoff = Date.parse(`${sourceDate}T23:59:59.999+08:00`)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(sourceDate ?? '') || !Number.isFinite(cutoff)) {
-    fail(`${episode} 缺合法 index selection_date，不能驗證研究主線漏發截止`)
-  }
-  if (Number(episode.slice(2)) >= 58
-    && (airDate !== sourceDate || new Date(`${sourceDate}T00:00:00Z`).getUTCDay() !== 5)) {
-    fail(`${episode} registry air_date 與 index selection_date／星期五不一致；不能移動漏發截止`)
-  }
-  if (settlement.status === 'MISSED_ISSUANCE') {
-    const settledAt = Date.parse(settlement.settled_at)
-    if (Date.now() <= cutoff || !Number.isFinite(settledAt) || settledAt <= cutoff || settledAt > Date.now()) {
-      fail(`${episode} MISSED_ISSUANCE 必須在當集 23:59:59.999 台北截止後真實登記；不能倒填或提前解鎖卡片`)
-    }
-  } else if (Number(episode.slice(2)) >= 58 && ['VOID_CALENDAR', 'VOID_SOURCE'].includes(settlement.status)) {
-    fail(`${episode} 無 issuance 的 ${settlement.status} 尚無具來源證據的 writer，不得作為發行替代`)
-  }
-}
+export { assertNoIssuanceTerminalTiming }
 
 export function checkAllResearchMainlineStrategyState(podcastDir) {
   const registry = loadEpisodeRegistry(podcastDir)
@@ -180,15 +167,21 @@ export function checkAllResearchMainlineStrategyState(podcastDir) {
     required_fridays: results.filter((result) => result.required).length,
     entries: results[0].entries,
     reviews: results[0].reviews,
+    ...(results[0].review_comparisons && { review_comparisons: results[0].review_comparisons }),
   }
 }
 
 export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
-  const episode = normalizeResearchMainlineEpisode(episodeInput)
-  const episodeNo = Number(episode.slice(2))
   const indexPath = resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)
   const indexLoaded = readJson(indexPath, 'canonical research-mainline index')
-  const index = validateResearchMainlineIndex(indexLoaded.value)
+  return checkProposedMainlineIndex(podcastDir, episodeInput, indexLoaded.value)
+}
+
+// The review writer must validate the whole prospective ledger before publishing it.
+export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIndex, preview = null) {
+  const episode = normalizeResearchMainlineEpisode(episodeInput)
+  const episodeNo = Number(episode.slice(2))
+  const index = validateResearchMainlineIndex(candidateIndex)
   // active policy 可換版；鏈尾必須是原 v1 BASE bytes，舊 cohort 永遠讀自己當時的 policy。
   const lineage = loadResearchMainlinePolicyLineage({ podcastDir, activeRef: index.active_policy_ref })
   const policiesByPath = new Map(lineage.map((row) => [row.ref.path, row.policy]))
@@ -263,6 +256,21 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
     }
     if (entry.settlement_ref !== null) {
       const loaded = verifiedRef(podcastDir, entry.settlement_ref, `${entry.episode} settlement_ref`)
+      if (issuance && hasIndependentMainline({ slot_type: 'fri', air_date: entry.selection_date })) {
+        const friday = researchMainlineWeekFriday(issuance.execution.entry_date)
+        const episodes = loadEpisodeRegistry(podcastDir).episodes
+        const reveal = Object.keys(episodes).find(key => episodes[key].slot_type === 'fri'
+          && episodes[key].status !== 'cancelled' && episodes[key].air_date === friday)
+        if (!reveal) fail(entry.episode + ' 缺主線開獎集')
+        try {
+          const binding = verifyMainlineLock(podcastDir, reveal, index)
+          if (binding.entry.episode !== entry.episode) fail('主線來源不符')
+        } catch (error) { fail(error.message) }
+        if (loaded.value.status === 'CLOSED_POSITIONS'
+          && loaded.value.price_evidence_ref?.path !== reveal + '/research-mainline/reveal-daily.json') {
+          fail(entry.episode + ' 主線結算缺獨立行情')
+        }
+      }
       let priceEvidence = null
       if (loaded.value?.status === 'CLOSED_POSITIONS') {
         try {
@@ -301,6 +309,14 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
     }
   }
 
+  const corrections = loadMainlineCorrections(podcastDir, index, preview)
+  for (const { row, issuance, settlement, calendar } of corrections) {
+    issuancesByPath.set(row.issuance_ref.path, issuance)
+    calendarsByIssuancePath.set(row.issuance_ref.path, calendar)
+    settlementsByPath.set(row.settlement_ref.path, settlement)
+  }
+  const effectiveEntries = effectiveMainlineEntries(index)
+  const comparisons = []
   for (const row of index.reviews) {
     const loaded = verifiedRef(podcastDir, row.review_ref, `review ${row.start_sequence}-${row.end_sequence}`)
     const review = loaded.value
@@ -308,7 +324,7 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
       loadPolicyRef(review.decision.next_policy_ref, `review ${row.start_sequence}-${row.end_sequence}.next_policy_ref`)
     }
     validateResearchMainlineReview(review, {
-      entries: index.entries,
+      entries: effectiveMainlineEntries(index, Date.parse(review.reviewed_at)),
       settlementsByPath,
       priceEvidenceBySettlementPath,
       issuancesByPath,
@@ -337,6 +353,12 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
         json: false,
       })
     }
+    const inRange = entry => entry.sequence >= row.start_sequence && entry.sequence <= row.end_sequence
+    if (corrections.some(({ row }) => inRange(row))) {
+      const { summary, ...signed } = review.metrics
+      comparisons.push({ range: review.range, signed,
+        corrected: mainlineReviewMetrics(effectiveEntries.filter(inRange), settlementsByPath) })
+    }
     reviewsByPath.set(row.review_ref.path, review)
   }
 
@@ -349,9 +371,10 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
     calendarsByIssuancePath,
   })
 
-  const targetEntry = index.entries.find((entry) => entry.episode === episode) ?? null
-  const targetIssuanceRel = `${episode}/${RESEARCH_MAINLINE_ISSUANCE_BASENAME}`
-  const targetIssuanceExists = existsSync(resolve(podcastDir, targetIssuanceRel))
+  const corrected = corrections.some(({ row }) => row.episode === episode)
+  const targetEntry = effectiveEntries.find((entry) => entry.episode === episode) ?? null
+  const targetIssuanceRel = corrected ? targetEntry.issuance_ref.path : `${episode}/${RESEARCH_MAINLINE_ISSUANCE_BASENAME}`
+  const targetIssuanceExists = preview?.has(targetIssuanceRel) || existsSync(resolve(podcastDir, targetIssuanceRel))
   const targetSettlement = targetEntry?.settlement_ref
     ? settlementsByPath.get(targetEntry.settlement_ref.path) ?? null
     : null
@@ -390,13 +413,14 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
     reviews: index.reviews.length,
     active_policy_version: lineage[0].ref.version,
     completed_review_groups: cadence.completed_groups,
-    target_terminal_status: terminalWithoutIssuance ? targetSettlement.status : null,
+    ...(comparisons.length && { review_comparisons: comparisons }),
+    target_terminal_status: terminalWithoutIssuance || corrected ? targetSettlement.status : null,
   }
 }
 
 // Recording reviews the source issuance. Requiring the current episode's next
 // issuance here would invert recording/release dependencies. Release --all stays strict.
-export function checkResearchMainlineRevealState(podcastDir, revealInput) {
+export function checkResearchMainlineRevealState(podcastDir, revealInput, { weekly = false } = {}) {
   const reveal = normalizeResearchMainlineEpisode(revealInput)
   if (Number(reveal.slice(2)) < 52) {
     const legacy = checkResearchMainlineStrategyState(podcastDir, reveal)
@@ -405,11 +429,37 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput) {
   const registry = loadEpisodeRegistry(podcastDir)
   const current = registry.episodes?.[reveal]
   if (current?.slot_type !== 'fri') fail(`${reveal} reveal 必須為已登記 Friday`)
-  const lock = readJson(containedFile(podcastDir, `${reveal}/definition-lock.json`, 'reveal lock'), 'reveal lock').value
+  if (weekly) {
+    let source
+    try { source = independentSourceForReveal(registry.episodes, reveal) }
+    catch (error) { fail(error.message) }
+    if (source) {
+      const index = validateResearchMainlineIndex(readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value)
+      let binding
+      try { binding = verifyMainlineLock(podcastDir, reveal, index) }
+      catch (error) { fail(error.message) }
+      const checked = checkResearchMainlineStrategyState(podcastDir, source)
+      return checkedRevealSettlement(podcastDir, reveal, source, binding.lock?.evaluation_window, checked, index, true)
+    }
+  }
+  const loaded = readJson(containedFile(podcastDir, `${reveal}/definition-lock.json`, 'reveal lock'), 'reveal lock')
+  const lock = loaded.value
   if (lock.episode !== reveal.toUpperCase()) fail('reveal lock episode 不一致')
   const source = normalizeResearchMainlineEpisode(lock.scoring_population?.source_episode, 'reveal source')
   if (Number(source.slice(2)) >= Number(reveal.slice(2))) fail('reveal source 必須早於本集')
   if (registry.episodes?.[source]?.slot_type !== 'fri') fail('reveal source 必須為已登記 Friday')
+  if (Object.hasOwn(lock, 'backfill') || Object.hasOwn(lock, 'mainline_issuance_ref')) {
+    const index = validateResearchMainlineIndex(readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value)
+    try {
+      verifyCashBackfill(resolve(podcastDir), reveal, index, loaded)
+      const settled = effectiveMainlineEntries(index).find(row => row.episode === source)?.settlement_ref
+      if (settled) assertBackfillWindow(lock.evaluation_window, settled)
+    } catch (error) { fail(error.message) }
+    const checked = checkProposedMainlineIndex(podcastDir, source, index)
+    const result = checkedRevealSettlement(podcastDir, reveal, source, lock.evaluation_window, checked, index)
+    if (result.settlement_status !== 'CLOSED_CASH') fail('backfill requires CLOSED_CASH')
+    return result
+  }
   const sources = {}
   for (const [field, basename] of [['source_contract_snapshot', 'forecast-contracts.json'], ['source_published_snapshot', 'published-calls.json']]) {
     const ref = lock.scoring_population?.[field]
@@ -453,25 +503,39 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput) {
   // review. Only the required-issuance target is the source episode.
   const checked = checkResearchMainlineStrategyState(podcastDir, source)
   const index = readJson(resolve(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'canonical index').value
-  const entry = index.entries.find((row) => row.episode === source)
+  return checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, checked, index,
+    hasIndependentMainline(registry.episodes[source]))
+}
+
+function checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, checked, index, independent = false) {
+  const entry = effectiveMainlineEntries(index).find((row) => row.episode === source)
+  const corrected = index.owner_corrections?.some(row => row.episode === source)
   if (!entry && Number(source.slice(2)) < 52) return { ...checked, reveal_episode: reveal, settlement_status: 'LEGACY_NOT_INDEXED' }
   if (!entry?.settlement_ref) fail(`${source} reveal 缺已結算 indexed settlement`)
-  if (entry.settlement_ref.path !== `${source}/research-mainline-shadow-settlement.json`) fail('reveal settlement path 非canonical')
+  if (!corrected && entry.settlement_ref.path !== `${source}/research-mainline-shadow-settlement.json`) fail('reveal settlement path 非canonical')
   const settlement = verifiedRef(podcastDir, entry.settlement_ref, 'reveal settlement').value
   // MISSED_ISSUANCE／VOID_* 的 null window 已由完整策略檢查驗證；不得把沒有
   // 事前發行的週，硬說成有可核對的股票觀察窗。
-  if (settlement.window
+  if (settlement.window && !(corrected && independent && !expectedWindow)
     && (settlement.window.entry_date !== expectedWindow.start
       || settlement.window.exit_date !== expectedWindow.end)) {
     fail('reveal settlement window 與本次觀察窗不一致')
   }
   if (settlement.status === 'CLOSED_POSITIONS') {
-    if (settlement.price_evidence_ref?.path !== `${reveal}/reveal-daily.json`) fail('reveal settlement price_evidence_ref 不屬本次reveal')
+    const dir = independent ? reveal + '/research-mainline' : reveal
+    if (settlement.price_evidence_ref?.path !== dir + '/reveal-daily.json') fail('reveal settlement price_evidence_ref 不屬本次reveal')
     verifiedRef(podcastDir, settlement.price_evidence_ref, 'reveal current daily')
   }
   // CLOSED_CASH deliberately has no market result. Full checker above validates
   // a genuine CASH issuance, empty results and no fabricated price evidence.
   return { ...checked, reveal_episode: reveal, settlement_status: settlement.status }
+}
+
+export function printMainlineComparisons(result, stdout) {
+  if (result.target_terminal_status === 'CLOSED_CASH') stdout.write('owner_correction=CLOSED_CASH\n')
+  for (const row of result.review_comparisons ?? []) {
+    stdout.write(`四週 ${row.range.start_sequence}-${row.range.end_sequence} 簽署時=${JSON.stringify(row.signed)} 更正後=${JSON.stringify(row.corrected)}\n`)
+  }
 }
 
 export function main(argv = process.argv.slice(2), {
@@ -494,6 +558,7 @@ export function main(argv = process.argv.slice(2), {
         + `required_fridays=${result.required_fridays} `
         + `entries=${result.entries} reviews=${result.reviews}\n`,
       )
+      printMainlineComparisons(result, stdout)
       return 0
     } catch (error) {
       if (error instanceof ResearchMainlineStrategyError) {
@@ -503,10 +568,11 @@ export function main(argv = process.argv.slice(2), {
       throw error
     }
   }
-  if (argv.length === 2 && argv[0] === '--reveal') {
+  if (argv.length === 2 && ['--reveal', '--weekly-reveal'].includes(argv[0])) {
     try {
-      const result = checkResearchMainlineRevealState(podcastDir, argv[1])
+      const result = checkResearchMainlineRevealState(podcastDir, argv[1], { weekly: argv[0] === '--weekly-reveal' })
       stdout.write(`PASS research-mainline reveal=${result.reveal_episode} source=${result.episode} settlement=${result.settlement_status} entries=${result.entries} reviews=${result.reviews}\n`)
+      printMainlineComparisons(result, stdout)
       return 0
     } catch (error) {
       if (error instanceof ResearchMainlineStrategyError) {
@@ -527,6 +593,7 @@ export function main(argv = process.argv.slice(2), {
       + `required=${result.required} pilot_absent=${result.pilot_absent} `
       + `entries=${result.entries} reviews=${result.reviews}\n`,
     )
+    printMainlineComparisons(result, stdout)
     return 0
   } catch (error) {
     if (error instanceof ResearchMainlineStrategyError) {

@@ -12,6 +12,7 @@ import { runtimeTarget, isExpectedPostclosePending } from './lib/runtime-result.
 export const lanes = Object.freeze({
   postclose: ['post-close-trigger.sh'],
   release: ['podcast-release-trigger.sh'],
+  'mainline-weekly': ['run-research-mainline-weekly.mjs'],
   'mainline-deadline': ['run-research-mainline-preflight.mjs'],
   'biaotai-preview': ['podcast-biaotai-preview.mjs'],
   'recording-preflight': ['podcast-recording-preflight.mjs'],
@@ -103,10 +104,17 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
   }
   record.target = runtimeTarget(readResult(path.join(podcastDir, 'episode-registry.json')))
   save()
-  const child = spawn(command, commandArgs, { cwd: podcastDir, stdio: 'inherit',
+  // The trigger can report a delivered/deduped alert over this invocation's
+  // private pipe. No old witness or failed send may silence the fallback.
+  const postclose = lane === 'postclose'
+  let acknowledgement = ''
+  const child = spawn(command, commandArgs, { cwd: podcastDir,
+    stdio: postclose ? ['inherit', 'inherit', 'inherit', 'pipe'] : 'inherit',
     env: { ...process.env, TZ: 'Asia/Taipei', PODCAST_NODE_BIN: process.execPath,
+      ...(postclose ? { JCV_POSTCLOSE_ALERT_FD: '3' } : {}),
       PATH: `${path.dirname(process.execPath)}:${process.env.HOME}/.local/bin:${process.env.PATH ?? '/usr/bin:/bin'}` },
   })
+  if (postclose) child.stdio[3]?.on('data', chunk => { acknowledgement += chunk })
   const forward = signal => { child?.kill(signal) }
   const term = () => forward('SIGTERM')
   const interrupt = () => forward('SIGINT')
@@ -118,6 +126,7 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
       child.once('close', (code, signal) => resolve({ exit_code: code ?? 128, signal }))
     })
     Object.assign(record, result, { status: result.exit_code === 0 ? 'COMMAND_COMPLETED' : 'COMMAND_FAILED', finished_at: new Date().toISOString() })
+    if (lane === 'mainline-weekly' && result.exit_code === 78) record.diagnostic = 'BLOCKED'
     if (lane === 'postclose') {
       const witness = readResult(path.join(podcastDir, '.tmp/post-close/latest.json'))
       if (isExpectedPostclosePending({ record, witness, target: record.target,
@@ -128,9 +137,16 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
         record.diagnostic = 'OFFICIAL_DATA_PENDING'
       }
     }
-    if (result.exit_code !== 0 && lane === 'postclose' && record.diagnostic !== 'OFFICIAL_DATA_PENDING') {
+    // 與 trigger 的 retry_action 同界線。只用已驗證屬於本輪的回執時間，不轉送原始訊息。
+    const finalPending = record.diagnostic === 'OFFICIAL_DATA_PENDING'
+      && Date.parse(record.postclose_witness.updated_at) >= Date.parse(`${record.target.date}T18:00:00+08:00`)
+    if (postclose && acknowledgement === 'handled\n') record.notification = { action: 'handled_by_trigger' }
+    if (result.exit_code !== 0 && postclose && !record.notification && (record.diagnostic !== 'OFFICIAL_DATA_PENDING' || finalPending)) {
       try {
-        record.notification = await notify({ podcastDir, title: '韭菜之聲｜VM 盤後製作待修',
+        record.notification = await notify(finalPending ? {
+          podcastDir, title: '韭菜之聲｜盤後官方資料仍未齊',
+          body: '已到18:00末輪，請查本輪回執與官方資料。',
+        } : { podcastDir, title: '韭菜之聲｜VM 盤後製作待修',
           body: `今日 VM postclose 結束碼 ${result.exit_code}；請查看 ${podcastDir}/data/vm-runtime/postclose/latest.json 與該輪盤後回執。` })
       } catch { record.notification = { action: 'send_failed', error: 'VM_ALERT_FAILED' } }
     }

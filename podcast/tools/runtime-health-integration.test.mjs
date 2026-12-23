@@ -30,10 +30,10 @@ function fixture(t) {
   const check=()=>watchLaneHealth({podcastDir:root,now:new Date(),maxAlerts:20,notify:async e=>{calls.push(e);return {outcome:'sent'}}})
   return {root,repo,write,today,setup,run,check,calls}
 }
-const pendingSource = change => `#!/bin/bash
+const pendingSource = (change, at) => `#!/bin/bash
 "$1" --input-type=module - <<'JS'
 import fs from 'node:fs'
-const updated_at=new Date().toISOString()
+const updated_at=${at ? JSON.stringify(at) : 'new Date().toISOString()'}
 const witness={schema_version:'post-close-operational-witness/v1',episode:'auto',started_at:updated_at,updated_at,status:'PENDING_OFFICIAL_DATA',phase:'market-pack-collect',exit_code:1}
 ${change}
 fs.mkdirSync('.tmp/post-close',{recursive:true})
@@ -43,8 +43,11 @@ exit 1
 `
 
 test('integration: two real postclose children keep exit1/terminal receipts and emit no generic pending alert',async t=>{
-  const f=fixture(t);f.setup('postclose',pendingSource(''))
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-16T15:01:00+08:00') })
+  const f=fixture(t)
   for(let i=0;i<2;i++){
+    t.mock.timers.tick(1000)
+    f.setup('postclose',pendingSource('', new Date().toISOString()))
     const r=await f.run('postclose')
     assert.equal(r.exit_code,1);assert.equal(r.status,'COMMAND_FAILED')
     assert.equal(r.diagnostic,'OFFICIAL_DATA_PENDING')
@@ -69,6 +72,24 @@ for(const [name,change] of [
   const f=fixture(t);f.setup('postclose',pendingSource(change));const r=await f.run('postclose')
   assert.equal(r.exit_code,1);assert.equal(r.notification?.action,'notified');assert.equal(f.calls.length,1)
 })
+test('JP-44 末輪仍 PENDING，保留 exit 1 並通知查官方資料', async t => {
+  const f = fixture(t)
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse(`${f.today}T17:59:59+08:00`) })
+  f.setup('postclose', pendingSource('', new Date().toISOString()))
+  const early = await f.run('postclose')
+  assert.equal(early.exit_code, 1)
+  assert.equal(early.diagnostic, 'OFFICIAL_DATA_PENDING')
+  assert.equal(f.calls.length, 0)
+  t.mock.timers.tick(1000)
+  f.setup('postclose', pendingSource('', new Date().toISOString()))
+  const r = await f.run('postclose')
+  assert.equal(r.exit_code, 1)
+  assert.equal(r.diagnostic, 'OFFICIAL_DATA_PENDING')
+  assert.equal(f.calls.length, 1)
+  assert.match(f.calls[0].body, /已到18:00末輪，請查本輪回執與官方資料/u)
+  assert.equal(r.notification.action, 'notified')
+})
+
 test('integration: malformed witness and real crash do not borrow old pending state',async t=>{
   const f=fixture(t)
   for(const source of ['mkdir -p .tmp/post-close; echo "{" > .tmp/post-close/latest.json; exit 1','exit 139']){
@@ -122,4 +143,14 @@ test('integration: no recording follows normal deadlines; published and recorded
     f.calls.length=0;f.write('episode-registry.json',{active_episode:'ep64',episodes:{ep64:{air_date:f.today,status}}})
     await f.deadline();assert.equal(f.calls.length,0)
   }
+})
+
+test('JP-72 已送出缺檔通知時 wrapper 不再補送泛用錯誤，下一輪崩潰仍告警', async t => {
+  const f = fixture(t)
+  f.setup('postclose', 'echo handled >&3; exit 2')
+  assert.equal((await f.run('postclose')).exit_code, 2)
+  assert.equal(f.calls.length, 0)
+  f.setup('postclose', 'exit 2')
+  assert.equal((await f.run('postclose')).exit_code, 2)
+  assert.equal(f.calls.length, 1)
 })

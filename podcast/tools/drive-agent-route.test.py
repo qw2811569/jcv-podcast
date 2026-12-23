@@ -56,13 +56,7 @@ def source_tree(root, episode='ep69', date='2026-11-04', slot='wed'):
 
 
 def collect_local(root, request):
-    class Metadata:
-        def __init__(self, value): self.value = value
-        def __enter__(self): return self
-        def __exit__(self, *_): pass
-        def read(self): return self.value.encode()
-    with patch.object(reader, 'ROOT', root), patch.object(reader.urllib.request, 'urlopen',
-            side_effect=lambda request, timeout: Metadata(reader.IDENTITY[request.full_url.split('/computeMetadata/v1/')[1]])):
+    with patch.object(reader, 'ROOT', root), patch.object(reader.socket, 'gethostname', return_value='Mac-mini.local'):
         return reader.collect(request)
 
 

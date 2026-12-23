@@ -124,12 +124,15 @@ function runTrigger(fixture, fakeNodeBody, {
     {
       cwd: podcastDir,
       encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe', 'pipe'],
       env: {
         ...process.env,
+        JCV_POSTCLOSE_ALERT_FD: '3',
         PODCAST_TEST_DOW: dow,
         PODCAST_TEST_TODAY: today,
         PODCAST_TEST_NOW: now,
         PODCAST_DISABLE_DESKTOP_ALERT: '1',
+        PODCAST_DISABLE_TELEGRAM_ALERT: '1',
         ...env,
       },
     },
@@ -249,11 +252,11 @@ for (const [handoffExit, checkExit] of [[0, 0], [9, -1], [0, 8]]) {
       'tools/collect-market-pack.mjs --episode ep53 --week 2026-09-07 --baseline 2026-09-04',
       'tools/check-market-pack.mjs --pack ep53/market-pack.draft.json',
       'tools/promote-draft.mjs ep53 market-pack',
+      // 升格後先驗市場錨 canonical 本體，通過才收集／升格族群榜。
+      'tools/check-market-pack.mjs --pack ep53/market-pack.json',
       'tools/collect-sector-board.mjs --episode ep53 --baseline 2026-09-04 --end 2026-09-09',
       'tools/check-sector-board.mjs --scan ep53/sector-board.draft.json --market-pack ep53/market-pack.json',
       'tools/promote-draft.mjs ep53 sector-board',
-      // 升格後再驗 canonical 本體一次：交接出去的是 canonical，不是 draft。
-      'tools/check-market-pack.mjs --pack ep53/market-pack.json',
       'tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/market-pack.json',
       'tools/collect-weekly-scorecard.mjs --episode ep53',
       'tools/verify-weekly-scorecard.mjs --episode ep53 --data-only',
@@ -982,7 +985,7 @@ exit 0
   ])
 })
 
-test('P1 Friday negative：官方資料延遲使 postclose collect 非零時 fail-closed，不宣稱 READY', (t) => {
+test('P1 Friday negative：postclose collect 未具名非零時 fail-closed，不宣稱 READY', (t) => {
   const fixture = makeFixture(t, `#!/bin/bash
 if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
 printf '%s\n' "$*" >> "$(dirname "$0")/invocations"
@@ -994,7 +997,7 @@ esac
   assert.equal(fixture.child.status, 7, `${fixture.child.stdout}${fixture.child.stderr}`)
   assert.equal(fixture.witness.status, 'BLOCKED')
   assert.equal(fixture.witness.phase, 'editorial-intake-postclose-collect')
-  assert.match(fixture.witness.message, /官方盤後資料可能尚未齊全/u)
+  assert.match(fixture.witness.message, /COLLECT_FAILED_EXIT_7.*editorial-intake.postclose-delta.json/u)
   assert.equal(fixture.alerts.length, 1)
   const invocations = fs.readFileSync(path.join(fixture.podcastDir, 'invocations'), 'utf8')
   assert.match(invocations, /collect-editorial-intake\.mjs --episode auto --phase postclose/u)
@@ -1023,6 +1026,20 @@ esac
   assert.doesNotMatch(invocations, /run-slot\.mjs/u)
   assert.doesNotMatch(invocations, /--lane release/u)
   assert.doesNotMatch(invocations, /strategy-evaluation-loop\.mjs/u)
+})
+
+test('JP-44 凍結來源重驗失敗仍 BLOCKED，不借用缺件訊息', t => {
+  const f = makeFixture(t, `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+if [[ "$*" == *check-editorial-intake.mjs*postclose* ]]; then
+  echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-04'
+  exit 1
+fi
+exit 0
+`, { ...fridayOptions(), postcloseCanonical: { schema_version: 'fixture' } })
+  assert.equal(f.child.status, 1)
+  assert.equal(f.witness.phase, 'editorial-intake-postclose-check')
+  assert.equal(f.witness.status, 'BLOCKED')
 })
 
 test('P1 Friday：15:30 hard floor 未到只 DEFERRED，任何 producer 與 canonical collect 都不跑', (t) => {
@@ -1390,7 +1407,8 @@ case "$1" in
     /usr/bin/python3 -c 'import json,sys; w=json.load(open(".tmp/post-close/latest.json")); sys.exit(0 if w.get("status") in ("READY","RECORDING_DATA_READY_RELEASE_BLOCKED") else 1)'
     exit $? ;;
   *collect-editorial-intake.mjs)
-    if [ "$mode" = "1501-tpex-missing" ]; then echo '2026-09-09 上市有資料但上櫃沒有 — 兩市必須成對'; exit 1; fi
+    if [ "$mode" = "1501-tpex-missing" ]; then echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-09'; exit 1; fi
+    if [ "$mode" = "historical-gap" ]; then echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-08'; exit 1; fi
     echo "{\\"run\\":\\"$mode\\"}" > ep53/editorial-intake.postclose-delta.json; exit 0 ;;
   *collect-market-pack.mjs) echo "{\\"run\\":\\"$mode\\"}" > ep53/market-pack.draft.json; exit 0 ;;
   *collect-sector-board.mjs) echo "{\\"run\\":\\"$mode\\"}" > ep53/sector-board.draft.json; exit 0 ;;
@@ -1442,10 +1460,10 @@ const WED_RAW_FIRST_CALLS = [
   'tools/collect-market-pack.mjs --episode ep53 --week 2026-09-07 --baseline 2026-09-04',
   'tools/check-market-pack.mjs --pack ep53/market-pack.draft.json',
   'tools/promote-draft.mjs ep53 market-pack',
+  'tools/check-market-pack.mjs --pack ep53/market-pack.json',
   'tools/collect-sector-board.mjs --episode ep53 --baseline 2026-09-04 --end 2026-09-09',
   'tools/check-sector-board.mjs --scan ep53/sector-board.draft.json --market-pack ep53/market-pack.json',
   'tools/promote-draft.mjs ep53 sector-board',
-  'tools/check-market-pack.mjs --pack ep53/market-pack.json',
   'tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/market-pack.json',
   'tools/collect-weekly-scorecard.mjs --episode ep53',
   'tools/verify-weekly-scorecard.mjs --episode ep53 --data-only',
@@ -1471,7 +1489,7 @@ const WED_CANONICALS = [
   'ep53/weekly-scorecard-2026-09-09-data.json',
 ]
 
-test('週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 → 17:30 delivered 只重驗，不重抓、不換 witness、不重建 brief', t => {
+test('週三補跑格：15:01 PENDING → 16:00 補跑 first-delivery 交付 → 17:30 delivered 只重驗，不重抓、不換 witness、不重建 brief', t => {
   const fixture = setupFixtureDir(t, WEDNESDAY_EP53)
   const at = (relative) => path.join(fixture.podcastDir, relative)
   const setMode = (mode) => fs.writeFileSync(at('fake-mode'), mode)
@@ -1483,16 +1501,19 @@ test('週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 →
   }
   const witnessBytes = () => fs.readFileSync(at('.tmp/post-close/latest.json'), 'utf8')
 
-  // 15:01：TPEx 缺 → collect-editorial-intake 非零 → BLOCKED。phase／exit 與真 log 同。
+  // 15:01：TPEx 缺 → collect-editorial-intake 非零 → PENDING。phase／exit 與真 log 同。
   setMode('1501-tpex-missing')
   const first = runTrigger(fixture, SEQUENCE_FAKE_NODE, WEDNESDAY_EP53)
   assert.equal(first.child.status, 1, `${first.child.stdout}${first.child.stderr}`)
-  assert.equal(first.witness.status, 'BLOCKED')
+  assert.equal(first.witness.status, 'PENDING_OFFICIAL_DATA')
   assert.equal(first.witness.phase, 'editorial-intake-postclose-collect')
   assert.equal(first.witness.exit_code, 1)
   assert.equal(first.alerts.length, 1)
-  assert.deepEqual(takeInvocations(), WED_RAW_FIRST_CALLS.slice(0, 2))
-  for (const relative of [...WED_CANONICALS, 'ep53/cowork/brief.research.json', '.tmp/post-close/cowork-handoff-latest.json']) {
+  const scorecard = WED_CANONICALS.at(-1)
+  assert.deepEqual(takeInvocations(), [WED_RAW_FIRST_CALLS[0], ...Array(3).fill(WED_RAW_FIRST_CALLS[1]),
+    ...WED_RAW_FIRST_CALLS.filter(call => call.includes('weekly-scorecard'))])
+  assert.equal(JSON.parse(first.read(scorecard)).run, '1501-tpex-missing')
+  for (const relative of [...WED_CANONICALS.slice(0, -1), 'ep53/cowork/brief.research.json', '.tmp/post-close/cowork-handoff-latest.json']) {
     assert.equal(fs.existsSync(at(relative)), false, `${relative} 不該在 15:01 失敗後存在`)
   }
   assert.match(first.logText(), /RAW_FIRST_MODE=first-delivery reason=no-witness/u)
@@ -1501,11 +1522,12 @@ test('週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 →
   assert.equal(blockedVerdict.status, 1, blockedVerdict.stdout)
   assert.match(blockedVerdict.stderr, /status 只能是 READY 或 RECORDING_DATA_READY_RELEASE_BLOCKED/u)
 
-  // 16:00：資料已齊。分類看到的是 15:01 留下的 BLOCKED bytes → first-delivery → 全套原料 → witness → brief。
+  // 16:00：資料已齊。分類看到的是 15:01 留下的 PENDING bytes → first-delivery → 全套原料 → witness → brief。
   setMode('1600-retry')
   const second = runTrigger(fixture, SEQUENCE_FAKE_NODE, { ...WEDNESDAY_EP53, now: '2026-09-09T16:00:00+08:00' })
   assert.equal(second.child.status, 0, `${second.child.stdout}${second.child.stderr}`)
-  assert.deepEqual(takeInvocations(), ['tools/check-post-close-witness.mjs --check --episode ep53', ...WED_RAW_FIRST_CALLS])
+  assert.deepEqual(takeInvocations(), ['tools/check-post-close-witness.mjs --check --episode ep53',
+    ...WED_RAW_FIRST_CALLS.filter(call => !call.includes('collect-weekly-scorecard'))])
   assert.equal(fs.readFileSync(at('witness-at-classify-1600-retry.json'), 'utf8'), blockedWitnessBytes)
   assert.match(second.logText(), /RAW_FIRST_MODE=first-delivery reason=witness-checker-exit-1/u)
   assert.equal(second.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
@@ -1519,7 +1541,7 @@ test('週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 →
   assert.equal(JSON.parse(receiptAfterSecond).status, 'RESEARCH_INPUT_READY')
   assert.equal(JSON.parse(receiptAfterSecond).run_id, second.witness.run_id)
   const canonicalBytes = Object.fromEntries(WED_CANONICALS.map((relative) => [relative, fs.readFileSync(at(relative), 'utf8')]))
-  for (const [relative, bytes] of Object.entries(canonicalBytes)) assert.equal(JSON.parse(bytes).run, '1600-retry', relative)
+  for (const [relative, bytes] of Object.entries(canonicalBytes)) assert.equal(JSON.parse(bytes).run, relative === scorecard ? '1501-tpex-missing' : '1600-retry', relative)
   assert.equal(fs.existsSync(at('ep53/market-pack.draft.json')), false)
   assert.equal(fs.existsSync(at('ep53/sector-board.draft.json')), false)
   // alerts 目錄是累積的：16:00 成功不新增，仍只有 15:01 那一份。
@@ -1553,10 +1575,10 @@ test('週三補跑格：15:01、16:00 連續 BLOCKED 時 17:30 仍走 first-deli
   const fixture = setupFixtureDir(t, WEDNESDAY_EP53)
   const at = (relative) => path.join(fixture.podcastDir, relative)
   const setMode = (mode) => fs.writeFileSync(at('fake-mode'), mode)
-  setMode('1501-tpex-missing')
+  setMode('historical-gap')
   const first = runTrigger(fixture, SEQUENCE_FAKE_NODE, WEDNESDAY_EP53)
   assert.equal(first.child.status, 1)
-  setMode('1501-tpex-missing')
+  setMode('historical-gap')
   const second = runTrigger(fixture, SEQUENCE_FAKE_NODE, { ...WEDNESDAY_EP53, now: '2026-09-09T16:00:00+08:00' })
   assert.equal(second.child.status, 1, `${second.child.stdout}${second.child.stderr}`)
   assert.equal(second.witness.status, 'BLOCKED')
@@ -1568,7 +1590,8 @@ test('週三補跑格：15:01、16:00 連續 BLOCKED 時 17:30 仍走 first-deli
   assert.equal(third.child.status, 0, `${third.child.stdout}${third.child.stderr}`)
   assert.equal(third.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
   assert.equal(JSON.parse(fs.readFileSync(at('ep53/cowork/brief.research.json'), 'utf8')).run, '1730-retry')
-  for (const relative of WED_CANONICALS) assert.equal(JSON.parse(fs.readFileSync(at(relative), 'utf8')).run, '1730-retry', relative)
+  for (const relative of WED_CANONICALS) assert.equal(JSON.parse(fs.readFileSync(at(relative), 'utf8')).run,
+    relative === WED_CANONICALS.at(-1) ? 'historical-gap' : '1730-retry', relative)
   assert.equal(third.alerts.length, 2)
   assert.match(third.logText(), /RAW_FIRST_MODE=first-delivery reason=witness-checker-exit-1/u)
 })
@@ -1886,7 +1909,7 @@ test('bug7: official postclose data pending preserves failed command exit and re
  if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
  echo "$*" >> calls.log
  if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then
-   echo 'TPEx 當日官方盤後無資料'; exit 1
+   echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-28'; exit 1
  fi
  exit 0
  `,{today:'2026-08-28',dow:'5',now:'2026-08-28T15:40:00+08:00'})
@@ -1922,8 +1945,782 @@ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not
  `
  const schema=makeFixture(t,fake('TPEx exDailyQ 缺必要表格或欄位'),options)
  assert.equal(schema.witness.status,'BLOCKED')
- const pending=makeFixture(t,fake('TPEx 當日官方盤後無資料'),options)
+ const pending=makeFixture(t,fake('MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-28'),options)
  assert.equal(pending.witness.status,'PENDING_OFFICIAL_DATA')
  assert.doesNotMatch(pending.witness.message,/下個排程補跑/)
  assert.match(pending.witness.message,/末輪|截止/)
+})
+
+// ── JP-30（2026-12-09 本人裁示）：當日 T86 未公布不再整輪擋住 ───────────────
+// 重現 2026-12-09 16:00 那輪：價格／廣度已到、TPEx 已到，TWSE T86 回
+// 「很抱歉，沒有符合條件的資料!」。這組測試的 collect-market-pack／check-market-pack／
+// promote-draft 都是**真程式**（離線 cache fixture，PODCAST_OFFICIAL_OFFLINE=1，不打任何網路），
+// 只有與本題無關的 intake／族群榜／對帳單／交接仍由 fake node 代答。
+// 日期用 2026-09-07～09（EP53 週三）：離實際執行日超過 7 天，collector 不會對它 forceRefresh。
+const JP30_DATES = ['2026-09-07', '2026-09-08', '2026-09-09']
+const T86_NOT_FOUND = { stat: '很抱歉，沒有符合條件的資料!' }
+
+function installRealMarketPackTools(podcastDir, { t86Missing = ['2026-09-09'], tpexMissing = [], dates = JP30_DATES } = {}) {
+  const toolsDir = path.join(podcastDir, 'tools')
+  const libDir = path.join(toolsDir, 'lib')
+  for (const name of ['collect-market-pack.mjs', 'check-market-pack.mjs', 'promote-draft.mjs', 'market-pack.schema.json']) {
+    fs.copyFileSync(path.join(import.meta.dirname, name), path.join(toolsDir, name))
+  }
+  for (const name of fs.readdirSync(path.join(import.meta.dirname, 'lib')).filter((file) => file.endsWith('.mjs') && !file.endsWith('.test.mjs'))) {
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', name), path.join(libDir, name))
+  }
+  // check-market-pack 以 createRequire 載 ajv 跑 schema；fixture 在 tmp，接回 repo 的 node_modules。
+  fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(podcastDir, 'node_modules'))
+  fs.mkdirSync(path.join(podcastDir, 'data'), { recursive: true })
+  fs.copyFileSync(path.resolve(import.meta.dirname, '../data/ordinary-share-rule.json'), path.join(podcastDir, 'data', 'ordinary-share-rule.json'))
+  const cacheDir = path.join(podcastDir, '.cache', 'official')
+  fs.mkdirSync(cacheDir, { recursive: true })
+  const cache = (name, value) => fs.writeFileSync(path.join(cacheDir, `${name}.json`), JSON.stringify(value))
+  cache('tpex_master', [{ SecuritiesCompanyCode: '1234', SecuritiesIndustryCode: '01' }])
+  const t86Fields = [
+    '證券代號',
+    '外陸資買進股數(不含外資自營商)', '外陸資賣出股數(不含外資自營商)',
+    '外資自營商買進股數', '外資自營商賣出股數',
+    '投信買進股數', '投信賣出股數',
+    '自營商買進股數(自行買賣)', '自營商賣出股數(自行買賣)',
+    '自營商買進股數(避險)', '自營商賣出股數(避險)',
+  ]
+  const tpexDetailFields = [
+    '代號', '名稱',
+    ...Array.from({ length: 7 }, () => ['買進股數', '賣出股數', '買賣超股數']).flat(),
+    '三大法人買賣超股數合計',
+  ]
+  const legs = [
+    ['自營商(自行買賣)', 300, 100], ['自營商(避險)', 200, 150], ['投信', 400, 200],
+    ['外資及陸資(不含外資自營商)', 1000, 600], ['外資自營商', 50, 50],
+  ]
+  for (const [index, iso] of dates.entries()) {
+    const compact = iso.replaceAll('-', '')
+    const [, month, day] = iso.split('-')
+    const roc = `115/${month}/${day}`
+    const close = 25000 + index * 100
+    cache(`mi_${compact}`, {
+      stat: 'OK',
+      tables: [
+        { title: '價格指數(臺灣證券交易所)', fields: ['指數', '收盤指數', '漲跌(+/-)', '漲跌點數'], data: [['發行量加權股價指數', close, 'red', 10]] },
+        { title: '漲跌證券數合計', fields: ['漲跌證券數', '股票'], data: [['上漲(漲停)', '5(1)'], ['下跌(跌停)', '3(1)'], ['持平', '2'], ['未成交', '0'], ['無比價', '0']] },
+        { title: '每日收盤行情', fields: ['證券代號', '成交股數', '成交金額'], data: [['1234', 100, 10000]] },
+      ],
+    })
+    cache(`fmtqik_${compact}`, { fields: ['日期', '成交金額', '發行量加權股價指數'], data: [[roc, 1_000_000, close]] })
+    const flowFields = ['單位名稱', '買進金額', '賣出金額']
+    // 合計＝外資(不含自營)＋投信＋自營兩腿（外資自營商不入合計，同官方口徑）。
+    const total = [1900, 1050]
+    cache(`bfi_${compact}`, { stat: 'OK', date: compact, fields: [...flowFields, '買賣差額'], data: [...legs, ['合計', ...total]].map(([name, buy, sell]) => [name, buy, sell, buy - sell]) })
+    cache(`t86_${compact}`, t86Missing.includes(iso)
+      ? T86_NOT_FOUND
+      : { stat: 'OK', fields: t86Fields, data: [['1234', 10, 4, 1, 1, 3, 1, 2, 1, 1, 1]] })
+    if (!tpexMissing.includes(iso)) {
+      cache(`tpex_hl_${compact}`, {
+        tables: [{
+          fields: ['上櫃家數', '上漲家數', '下跌家數', '平盤家數', '未成交(含暫停交易)家數', '收市指數', '指數漲跌', '本日總成交值(佰萬元)', '漲停家數', '跌停家數'],
+          data: [[1, 1, 0, 0, 0, 250, 1, 10, 0, 0]],
+        }],
+      })
+    } else {
+      cache(`tpex_hl_${compact}`, { tables: [{ data: [] }] })
+    }
+    cache(`tpex_q_${compact}`, { tables: [{ fields: ['代號', '收盤', '漲跌', '成交股數', '成交金額'], data: [['1234', 100, 1, 100, 10000]] }] })
+    cache(`tpex_index_${compact}`, { tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [[roc, 250]] }] })
+    cache(`tpex_insti_${compact}`, { date: compact, tables: [{ title: '三大法人買賣金額彙總表', fields: [...flowFields, '買賣超(元)'], data: [...legs, ['三大法人合計', ...total]].map(([name, buy, sell]) => [name.replace('(不含外資自營商)', '(不含自營商)'), buy, sell, buy - sell]) }] })
+    cache(`tpex_detail_${compact}`, {
+      tables: [{ title: '三大法人買賣明細', fields: tpexDetailFields, data: [['1234', '測試', 10, 4, 6, 1, 1, 0, 11, 5, 6, 3, 1, 2, 2, 1, 1, 1, 1, 0, 3, 2, 1, 9]] }],
+    })
+  }
+  // 週四、週五還沒開盤：官方查無資料（離線模式下照用），collector 視為非交易日略過。
+  for (const iso of ['2026-09-10', '2026-09-11'].filter(day => !dates.includes(day))) cache(`mi_${iso.replaceAll('-', '')}`, { stat: '很抱歉，沒有符合條件的資料!' })
+}
+
+// 真的 collect／check／promote 交給 node；其餘照 RAW_FIRST_FAKE_NODE 記錄並回 0。
+const JP30_FAKE_NODE = `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+printf '%s\\n' "$*" >> invocations
+case "$1" in
+  *collect-market-pack.mjs|*check-market-pack.mjs|*promote-draft.mjs) PODCAST_OFFICIAL_OFFLINE=1 exec "${process.execPath}" "$@" ;;
+  *collect-sector-board.mjs) echo '{"fixture":"board"}' > ep53/sector-board.draft.json; exit 0 ;;
+  *check-sector-board.mjs) exit 0 ;;
+esac
+exit 0
+`
+// promote-draft 升格 sector-board 時會呼叫真 check-sector-board；fixture 換成永遠 PASS 的替身，
+// 並記下它被接上的 --market-pack，證明族群榜錨接的是 recording pack。
+function installBoardCheckerStub(podcastDir) {
+  fs.writeFileSync(path.join(podcastDir, 'tools', 'check-sector-board.mjs'), `
+import fs from 'node:fs'
+fs.appendFileSync('board-checker-args', process.argv.slice(2).join(' ') + '\\n')
+console.log('PASS stub')
+`)
+}
+
+const JP30_WED_16 = { ...WEDNESDAY_EP53, now: '2026-09-09T16:00:00+08:00' }
+
+test('JP-30 重現 12/09 16:00：當日 T86「很抱歉，沒有符合條件的資料!」、TPEx 已到 → recording pack 升格，研究 brief 照交，as-of 標對', t => {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  installRealMarketPackTools(fixture.podcastDir)
+  installBoardCheckerStub(fixture.podcastDir)
+  const f = runTrigger(fixture, JP30_FAKE_NODE, JP30_WED_16)
+  assert.equal(f.child.status, 0, `${f.child.stderr}\n${f.logText()}`)
+
+  assert.deepEqual(f.lines('invocations'), [
+    'tools/check-editorial-intake.mjs auto --phase preclose',
+    'tools/collect-editorial-intake.mjs --episode auto --phase postclose --week 2026-09-07 --baseline 2026-09-04',
+    'tools/check-editorial-intake.mjs auto --phase postclose',
+    // canonical 照舊先收；唯一缺件是今天的 T86，才改收 recording pack。
+    'tools/collect-market-pack.mjs --episode ep53 --week 2026-09-07 --baseline 2026-09-04',
+    'tools/collect-market-pack.mjs --episode ep53 --week 2026-09-07 --baseline 2026-09-04 --recording',
+    'tools/check-market-pack.mjs --pack ep53/recording-market-pack.draft.json --profile recording',
+    'tools/promote-draft.mjs ep53 recording-market-pack',
+    'tools/check-market-pack.mjs --pack ep53/recording-market-pack.json --profile recording',
+    'tools/collect-sector-board.mjs --episode ep53 --baseline 2026-09-04 --end 2026-09-09 --market-pack ep53/recording-market-pack.json',
+    'tools/check-sector-board.mjs --scan ep53/sector-board.draft.json --market-pack ep53/recording-market-pack.json',
+    'tools/promote-draft.mjs ep53 sector-board',
+    'tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/recording-market-pack.json',
+    'tools/collect-weekly-scorecard.mjs --episode ep53',
+    'tools/verify-weekly-scorecard.mjs --episode ep53 --data-only',
+    'tools/run-slot.mjs --episode auto --lane recording --dry-run --week 2026-09-07 --baseline 2026-09-04 --end 2026-09-09',
+    'tools/run-slot.mjs --episode auto --lane recording --week 2026-09-07 --baseline 2026-09-04 --end 2026-09-09',
+    'tools/strategy-evaluation-loop.mjs --as-of 2026-09-09',
+    'tools/run-cowork-handoff.mjs --episode ep53 --phase research --mode prepare',
+    'tools/check-cowork-brief.mjs --episode ep53 --phase research --check',
+  ])
+  // canonical 完整 pack 沒有被偽造：market-pack.json 不存在，標準 checker 的 all-or-nothing 沒動。
+  assert.equal(f.read('ep53/market-pack.json'), null)
+  assert.equal(f.read('ep53/market-pack.draft.json'), null)
+  const pack = JSON.parse(f.read('ep53/recording-market-pack.json'))
+  assert.deepEqual(pack.session_dates, JP30_DATES)
+  assert.equal(pack.as_of, '2026-09-09')
+  assert.equal(pack.extensions.recording_freshness.price_as_of, '2026-09-09')
+  assert.equal(pack.extensions.recording_freshness.institutional_as_of, '2026-09-08')
+  assert.equal(pack.extensions.recording_freshness.is_fallback, true)
+  assert.match(pack.extensions.recording_freshness.fallback_reason, /TWSE T86 個股法人尚未發布.*很抱歉，沒有符合條件的資料!/u)
+  for (const row of pack.rows.filter((item) => item.date === '2026-09-09')) {
+    assert.ok(Object.values(row.institutional_flows).every((leg) => leg.data_status === 'not_published' && leg.net_ntd === 0), `${row.market} 當日法人不得貼前一日數字`)
+  }
+  for (const row of pack.rows.filter((item) => item.date === '2026-09-08')) {
+    assert.ok(Object.values(row.institutional_flows).every((leg) => leg.data_status === 'published'), `${row.market} 前一日法人必須完整`)
+  }
+  assert.deepEqual(f.lines('board-checker-args'), [`--scan ${path.join(f.podcastDir, 'ep53/sector-board.draft.json')} --market-pack ${path.join(f.podcastDir, 'ep53/recording-market-pack.json')}`])
+  assert.equal(f.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
+  assert.deepEqual(f.alerts, [])
+  const log = f.logText()
+  assert.match(log, /MARKET_PACK_T86_FALLBACK ep53/u)
+  assert.match(log, /REVIEW_REQUIRED recording_freshness price_as_of=2026-09-09 institutional_as_of=2026-09-08/u)
+  assert.match(log, /MARKET_PACK_INSTITUTIONAL_FALLBACK ep53 price_as_of=2026-09-09 institutional_as_of=2026-09-08/u)
+})
+
+test('JP-30 不放寬：較早交易日（09-08）T86 也缺時仍 fail-closed，不升格任何 pack、不交接', t => {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  installRealMarketPackTools(fixture.podcastDir, { t86Missing: ['2026-09-08', '2026-09-09'] })
+  installBoardCheckerStub(fixture.podcastDir)
+  const f = runTrigger(fixture, JP30_FAKE_NODE, JP30_WED_16)
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.witness.phase, 'market-pack-collect')
+  const calls = f.lines('invocations')
+  // canonical 錯了兩項（09-08、09-09），不是「只有今天 T86」，所以連 recording 都不嘗試。
+  assert.equal(calls.filter((line) => line.includes('collect-market-pack.mjs')).length, 1)
+  assert.doesNotMatch(calls.join('\n'), /--recording|promote-draft|collect-sector-board|run-cowork-handoff/u)
+  assert.equal(f.read('ep53/recording-market-pack.json'), null)
+  assert.equal(f.read('ep53/market-pack.json'), null)
+})
+
+test('JP-30 不放寬：今天 TPEx 沒到（兩市不成對）時，退回 recording 也照樣擋下', t => {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  installRealMarketPackTools(fixture.podcastDir, { tpexMissing: ['2026-09-09'] })
+  installBoardCheckerStub(fixture.podcastDir)
+  const f = runTrigger(fixture, JP30_FAKE_NODE, JP30_WED_16)
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.witness.phase, 'market-pack-collect')
+  assert.match(f.logText(), /上市有資料但上櫃沒有 — 兩市必須成對/u)
+  assert.equal(f.witness.status, 'PENDING_OFFICIAL_DATA')
+  assert.equal(f.witness.exit_code, 1)
+  assert.match(f.witness.message, /下個排程補跑/u)
+  assert.doesNotMatch(f.lines('invocations').join('\n'), /check-market-pack|promote-draft|collect-sector-board|run-cowork-handoff/u)
+  assert.equal(f.read('ep53/recording-market-pack.json'), null)
+})
+
+for (const [slot, today, time] of [['wed', '2026-09-09', '15:01'], ['fri', '2026-09-11', '15:30'], ['fri', '2026-09-11', '18:00']]) {
+  test(`JP-44 ${slot} ${time} 當日 TPEx 未到：真 intake 與 collector 擋下，不交 pack 或 brief`, t => {
+    const friday = slot === 'fri'
+    const options = { today, dow: friday ? '5' : '3', now: `${today}T${time}:00+08:00`,
+      registryEntry: { episode: friday ? 54 : 53, air_date: today, weekday: slot, slot_type: slot, previous_published_episode: friday ? 'ep53' : 'ep52' } }
+    const fixture = setupFixtureDir(t, options)
+    installRealMarketPackTools(fixture.podcastDir, { dates: friday ? [...JP30_DATES, '2026-09-10', today] : JP30_DATES,
+      tpexMissing: [today], t86Missing: [today] })
+    for (const name of ['collect-editorial-intake.mjs', 'sync-tracking-universe.mjs']) {
+      fs.copyFileSync(path.join(import.meta.dirname, name), path.join(fixture.toolsDir, name))
+    }
+    const f = runTrigger(fixture, JP30_FAKE_NODE.replace('*collect-market-pack.mjs', '*collect-editorial-intake.mjs|*collect-market-pack.mjs'), options)
+    assert.equal(f.child.status, 1, f.logText())
+    assert.match(f.logText(), /上市有資料但上櫃沒有/u, f.logText())
+    assert.equal(f.witness.phase, 'editorial-intake-postclose-collect')
+    assert.equal(f.witness.exit_code, 1)
+    assert.equal(f.witness.status, 'PENDING_OFFICIAL_DATA')
+    assert.match(f.witness.message, time === '18:00' ? /已到18:00末輪，請查本輪回執與官方資料/u : /下個排程補跑/u)
+    assert.equal(f.alerts.length, 1)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /promote-draft|run-cowork-handoff|run-slot/u)
+    assert.deepEqual(fs.readdirSync(path.join(f.podcastDir, fixture.episodeArg), { recursive: true })
+      .filter(name => /market-pack.*json|brief.research.json|postclose-delta.json/u.test(name)), [])
+  })
+}
+
+for (const [name, missing, t86, badHighlight] of [
+  ['歷史缺口', ['2026-09-08'], []],
+  ['歷史缺口與今天 T86 未到同輪', ['2026-09-08'], ['2026-09-09']],
+  ['歷史與當日都缺', ['2026-09-08', '2026-09-09'], []],
+  ['highlight schema 壞掉', [], [], { tables: [{}] }],
+  ['highlight 日期不符', [], [], { date: '20260908', tables: [{ data: [] }] }],
+]) test(`JP-44 ${name} 仍 BLOCKED`, t => {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  installRealMarketPackTools(fixture.podcastDir, { tpexMissing: missing, t86Missing: t86 })
+  if (badHighlight) fs.writeFileSync(path.join(fixture.podcastDir, '.cache/official/tpex_hl_20260909.json'), JSON.stringify(badHighlight))
+  const f = runTrigger(fixture, JP30_FAKE_NODE, JP30_WED_16)
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.witness.phase, 'market-pack-collect')
+  assert.equal(f.witness.status, 'BLOCKED')
+  assert.doesNotMatch(f.lines('invocations').join('\n'), /promote-draft|run-cowork-handoff/u)
+})
+
+const jp30RecordingPack = (overrides = {}) => `${JSON.stringify({
+  schema_version: 'market-pack/v1',
+  as_of: '2026-09-09',
+  extensions: {
+    recording_freshness: {
+      price_as_of: '2026-09-09',
+      institutional_as_of: '2026-09-08',
+      is_fallback: true,
+      fallback_reason: '2026-09-09 TWSE T86 個股法人尚未發布',
+      ...overrides,
+    },
+  },
+}, null, 2)}\n`
+
+test('JP-30 T86 晚到：recording pack 已升格時 18:00 那輪不補建 market-pack.json、不覆寫已交接 bytes，只重驗', t => {
+  const options = { ...WEDNESDAY_EP53, now: '2026-09-09T18:00:00+08:00', existingArtifacts: { 'recording-market-pack.json': jp30RecordingPack(), 'sector-board.json': '{"fixture":"board"}\n' } }
+  const fixture = setupFixtureDir(t, options)
+  const before = fs.readFileSync(path.join(fixture.podcastDir, 'ep53/recording-market-pack.json'), 'utf8')
+  const f = runTrigger(fixture, RAW_FIRST_FAKE_NODE(0, 0), options)
+  assert.equal(f.child.status, 0, f.logText())
+  const calls = f.lines('invocations')
+  assert.doesNotMatch(calls.join('\n'), /collect-market-pack|collect-sector-board|promote-draft/u)
+  assert.ok(calls.includes('tools/check-market-pack.mjs --pack ep53/recording-market-pack.json --profile recording'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/recording-market-pack.json'), calls.join('\n'))
+  assert.equal(f.read('ep53/recording-market-pack.json'), before)
+  assert.equal(f.read('ep53/market-pack.json'), null)
+  assert.match(f.logText(), /T86 晚到也不補建 market-pack\.json/u)
+})
+
+for (const [label, overrides] of [
+  ['昨天的 recording pack', { price_as_of: '2026-09-08', institutional_as_of: '2026-09-07' }],
+  ['非 fallback 的 recording pack', { is_fallback: false, institutional_as_of: '2026-09-09', fallback_reason: null }],
+]) {
+  test(`JP-30 negative：${label}不能冒充今天的市場錨，BLOCK 且不交接`, t => {
+    const options = { ...JP30_WED_16, existingArtifacts: { 'recording-market-pack.json': jp30RecordingPack(overrides), 'sector-board.json': '{"fixture":"board"}\n' } }
+    const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), options)
+    assert.equal(f.child.status, 2, f.logText())
+    assert.equal(f.witness.phase, 'market-pack-check')
+    assert.match(f.witness.message, /recording market pack 不是今天的法人 fallback/u)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /run-cowork-handoff/u)
+  })
+}
+
+test('JP-30 重試：已交付的 recording fallback 集只唯讀重驗 recording 錨，不重抓、不換 witness', t => {
+  const options = {
+    ...WEDNESDAY_EP53,
+    now: '2026-09-09T17:30:00+08:00',
+    existingWitness: CURRENT_WITNESS,
+    postcloseCanonical: { fixture: 'postclose' },
+    existingArtifacts: { 'recording-market-pack.json': jp30RecordingPack(), 'sector-board.json': '{"fixture":"board"}\n', 'weekly-scorecard-2026-09-09-data.json': '{}\n' },
+    existingFiles: { 'ep53/cowork/brief.research.json': '{"fixture":"brief"}\n', '.tmp/post-close/cowork-handoff-latest.json': DELIVERED_RECEIPT('ep53') },
+  }
+  const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), options)
+  assert.equal(f.child.status, 0, f.logText())
+  assert.equal(f.witnessBytesAfter, f.witnessBytesBefore)
+  const calls = f.lines('invocations')
+  assert.ok(calls.includes('tools/check-market-pack.mjs --pack ep53/recording-market-pack.json --profile recording'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/recording-market-pack.json'), calls.join('\n'))
+  assert.doesNotMatch(calls.join('\n'), /collect-|promote-draft|run-cowork-handoff/u)
+})
+
+test('JP-30＋#232 minor 1：既有 recording-market-pack 壞掉或非 fallback 且無 sector-board 時，先於 market-pack 擋下，不留已升格 sector-board', t => {
+  for (const [label, body] of [
+    ['同日非 fallback', jp30RecordingPack({ is_fallback: false, institutional_as_of: '2026-09-09', fallback_reason: null })],
+    ['JSON 損壞', '{corrupt json'],
+  ]) {
+    const options = { ...JP30_WED_16, existingArtifacts: { 'recording-market-pack.json': body } }
+    const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), options)
+    assert.equal(f.child.status, 2, `${label}: ${f.logText()}`)
+    assert.equal(f.witness.phase, 'market-pack-check', label)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /collect-sector-board|promote-draft|run-cowork-handoff/u, label)
+    assert.equal(f.read('ep53/sector-board.json'), null, `${label} 不應升格 sector-board.json`)
+    assert.equal(f.read('ep53/sector-board.draft.json'), null, `${label} 不應收集 sector-board.draft.json`)
+  }
+})
+
+for (const [label, badDate] of [
+  ['空字串', ''],
+  ['非 ISO 字串', 'bad-date'],
+  ['無連字號緊湊格式', '20260908'],
+  ['無效曆日（2026-02-30）', '2026-02-30'],
+]) {
+  test(`JP-30＋#232 minor 2：institutional_as_of=${label} 須以 date.fromisoformat 嚴格拒收，不留 sector-board`, t => {
+    const options = { ...JP30_WED_16, existingArtifacts: { 'recording-market-pack.json': jp30RecordingPack({ institutional_as_of: badDate }) } }
+    const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), options)
+    assert.equal(f.child.status, 2, f.logText())
+    assert.equal(f.witness.phase, 'market-pack-check')
+    assert.match(f.witness.message, /不是早於 2026-09-09 的有效 ISO 日期/u)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /collect-sector-board|promote-draft|run-cowork-handoff/u)
+    assert.equal(f.read('ep53/sector-board.json'), null)
+  })
+}
+
+// ── EP78 PARTIAL_RESEARCH_ONLY 主流程行為測試（Opus 審查 major 1） ────────────────
+const PARTIAL_FRI_OPTIONS = {
+  today: '2026-09-11',
+  dow: '5',
+  now: '2026-09-11T15:30:00+08:00',
+  registryEntry: {
+    episode: 54,
+    air_date: '2026-09-11',
+    weekday: 'fri',
+    slot_type: 'fri',
+    previous_published_episode: 'ep53',
+  },
+}
+
+const partialRevealFakeNode = (revealStderr, revealExit = 1) => `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+if [ "$1" = "-e" ]; then exec ${JSON.stringify(process.execPath)} "$@"; fi
+printf '%s\\n' "$*" >> invocations
+if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  echo ${JSON.stringify(revealStderr)} >&2
+  exit ${revealExit}
+fi
+exit 0
+`
+
+function checkPartialWitnessCli(t, witnessBytes, allowPartial) {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'post-close-partial-verdict-'))
+  t.after(() => fs.rmSync(scratch, { recursive: true, force: true }))
+  const witness = JSON.parse(witnessBytes)
+  // 真 witness 會檢查 started_at 台北日期 === air_date；測試用固定歷史日期，故只對照齊日期戳，其餘欄位皆為 trigger 實產。
+  witness.started_at = `${witness.partial.air_date}T07:30:00Z`
+  fs.writeFileSync(path.join(scratch, 'episode-registry.json'), `${JSON.stringify({
+    schema_version: 1,
+    active_episode: witness.partial.episode,
+    episodes: {
+      [witness.partial.episode]: {
+        episode: Number(witness.partial.episode.slice(2)),
+        air_date: witness.partial.air_date,
+        weekday: 'fri',
+        slot_type: 'fri',
+        previous_published_episode: 'ep53',
+        status: 'in_production',
+        exception: null,
+      },
+    },
+  })}\n`)
+  fs.mkdirSync(path.join(scratch, '.tmp', 'post-close'), { recursive: true })
+  fs.writeFileSync(path.join(scratch, '.tmp', 'post-close', 'latest.json'), `${JSON.stringify(witness)}\n`)
+  const args = [
+    path.join(import.meta.dirname, 'check-post-close-witness.mjs'),
+    '--check', '--episode', witness.partial.episode, '--podcast-dir', scratch,
+    ...(allowPartial ? ['--allow-partial-research'] : []),
+  ]
+  return spawnSync(process.execPath, args, { encoding: 'utf8' })
+}
+
+test('EP78 PARTIAL 主流程：previous-window 找到 0 份且無 definition-lock／adjudication → 寫 PARTIAL witness 只交研究，不跑 recording／release', t => {
+  const f = makeFixture(t, partialRevealFakeNode('previous-window 必須exact一集，找到 0：無任何已發布前集'), PARTIAL_FRI_OPTIONS)
+  assert.equal(f.child.status, 0, `${f.child.stdout}${f.child.stderr}\n${f.logText()}`)
+  assert.equal(f.witness.status, 'PARTIAL_RESEARCH_ONLY')
+  assert.equal(f.witness.phase, 'research-only')
+  assert.equal(f.witness.exit_code, 0)
+  assert.equal(f.witness.recording_lane_exit_code, -1)
+  assert.equal(f.witness.release_lane_exit_code, -1)
+  assert.equal(f.witness.strategy_evaluation_exit_code, -1)
+  assert.deepEqual(f.witness.partial, {
+    schema: 'post-close-partial-research/v1',
+    episode: 'ep54',
+    air_date: '2026-09-11',
+    run_id: f.witness.run_id,
+    skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'],
+    missing_sections: [
+      '上集公開預告母體（previous-window published-calls）：上集開獎、計分、勝率與事件判定未執行',
+      '研究財報輸入（候選財報）：若本輪未成檔，不得引用財報數字',
+    ],
+    recording_ready: false,
+    release_ready: false,
+    publish_ready: false,
+  })
+  const calls = f.lines('invocations')
+  assert.ok(calls.includes('tools/run-cowork-handoff.mjs --episode ep54 --phase research --mode prepare'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-cowork-brief.mjs --episode ep54 --phase research --check'), calls.join('\n'))
+  assert.doesNotMatch(calls.join('\n'), /run-slot\.mjs|strategy-evaluation-loop\.mjs|check-definition-lock\.mjs|init-reveal-adjudication\.mjs/u)
+  const receipt = JSON.parse(f.read('.tmp/post-close/cowork-handoff-latest.json'))
+  assert.equal(receipt.status, 'RESEARCH_INPUT_READY')
+  const rejectedWithoutAllow = checkPartialWitnessCli(t, f.witnessBytesAfter, false)
+  assert.equal(rejectedWithoutAllow.status, 1, `${rejectedWithoutAllow.stdout}${rejectedWithoutAllow.stderr}`)
+  assert.match(rejectedWithoutAllow.stderr, /PARTIAL_RESEARCH_ONLY 只供研究交接/u)
+  const allowedPartial = checkPartialWitnessCli(t, f.witnessBytesAfter, true)
+  assert.equal(allowedPartial.status, 0, `${allowedPartial.stdout}${allowedPartial.stderr}`)
+  assert.match(allowedPartial.stdout, /POST_CLOSE_WITNESS_PASS ep54 .*status=PARTIAL_RESEARCH_ONLY/u)
+})
+
+for (const [label, stderrText] of [
+  ['previous-window 找到 2 份（歧義）', 'previous-window 必須exact一集，找到 2：ep50、ep52'],
+  ['其他 reveal 來源錯誤', 'previous-window 來源 hash 不符'],
+]) {
+  test(`EP78 PARTIAL negative：${label} 時照舊 BLOCK，不走 PARTIAL、不交接`, t => {
+    const f = makeFixture(t, partialRevealFakeNode(stderrText), PARTIAL_FRI_OPTIONS)
+    assert.equal(f.child.status, 1, `${label}: ${f.logText()}`)
+    assert.equal(f.witness.status, 'BLOCKED', label)
+    assert.equal(f.witness.phase, 'reveal-inputs-prepare', label)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /run-cowork-handoff\.mjs|run-slot\.mjs/u, label)
+    assert.equal(f.read('.tmp/post-close/cowork-handoff-latest.json'), null, label)
+  })
+}
+
+for (const existingName of ['definition-lock.json', 'reveal-adjudication.json']) {
+  test(`EP78 PARTIAL negative：已存在 ${existingName} 時即使缺 previous-window 也照舊 BLOCK，不退成 PARTIAL`, t => {
+    const f = makeFixture(t, partialRevealFakeNode('previous-window 必須exact一集，找到 0：無任何已發布前集'), {
+      ...PARTIAL_FRI_OPTIONS,
+      existingArtifacts: { [existingName]: '{"fixture":true}\n' },
+    })
+    assert.equal(f.child.status, 1, `${existingName}: ${f.logText()}`)
+    assert.equal(f.witness.status, 'BLOCKED', existingName)
+    assert.equal(f.witness.phase, 'reveal-inputs-prepare', existingName)
+    assert.doesNotMatch(f.lines('invocations').join('\n'), /run-cowork-handoff\.mjs|run-slot\.mjs/u, existingName)
+  })
+}
+
+for (const [today, episode, hour] of [
+  ['2026-12-18', 82, '16:00'], ['2026-12-25', 84, '10:00'], ['2027-01-01', 86, '10:00'],
+  ['2026-10-09', 62, '10:00'], ['2026-10-23', 66, '10:00'],
+]) {
+  test(`JP-59 ${today} 盤後失敗仍保留事前宣告，休市日不等 15:30`, t => {
+    const options = { today, dow: '5', now: `${today}T${hour}:00+08:00`,
+      registryEntry: { episode, air_date: today, weekday: 'fri', slot_type: 'fri' } }
+    const fixture = setupFixtureDir(t, options)
+    const declare = today >= '2026-11-06'
+    const result = runTrigger(fixture, `#!/bin/bash
+case "$1" in
+  --version) echo v24.13.1 ;;
+  *friday-release-route.mjs) echo "$2" >> order ;;
+  *collect-editorial-intake.mjs) echo collect >> order; exit 1 ;;
+  *check-post-close-witness.mjs) exit 1 ;;
+esac
+`, options)
+    assert.equal(result.witness.phase, 'editorial-intake-postclose-collect', result.logText())
+    assert.deepEqual(result.lines('order'), declare ? ['--declare', 'collect'] : ['collect'])
+    assert.match(result.logText(), new RegExp('not_before=' + today + (episode === 82 ? 'T15:30' : 'T00:00')))
+  })
+}
+
+test('JP-59 正常交易日未到點保留盤前底失敗，宣告失敗也不可繼續收料', t => {
+  const today = '2026-12-18'
+  const options = { today, dow: '5', registryEntry: { episode: 82, air_date: today, slot_type: 'fri', weekday: 'fri' } }
+  const fail = `#!/bin/bash
+case "$1" in
+  --version) echo v24.13.1 ;;
+  *check-editorial-intake.mjs) exit 1 ;;
+  *friday-release-route.mjs) echo route >> order; exit 2 ;;
+  *collect-editorial-intake.mjs) echo collect >> order ;;
+esac
+`
+  const early = makeFixture(t, fail, { ...options, now: today + 'T15:29:59+08:00' })
+  assert.equal(early.witness.phase, 'editorial-intake-preclose-check')
+  assert.deepEqual(early.lines('order'), [])
+  const due = makeFixture(t, fail, { ...options, now: today + 'T15:30:00+08:00' })
+  assert.equal(due.witness.phase, 'friday-route-declare')
+  assert.deepEqual(due.lines('order'), ['route'])
+})
+
+function installTestSender(fixture, formal = fixture.podcastDir) {
+  const tools = fixture.toolsDir
+  const notify = path.join(formal, 'data/production-notify')
+  fs.mkdirSync(notify, { recursive: true })
+  fs.chmodSync(formal, 0o755)
+  fs.writeFileSync(path.join(notify, 'telegram-channel.json'), JSON.stringify({ enabled: true, env_file: '/unused' }))
+  const sender = fs.readFileSync(path.join(import.meta.dirname, 'send-ops-alert.mjs'), 'utf8')
+  fs.writeFileSync(path.join(tools, 'send-ops-alert.mjs'), sender.replace('/Volumes/JCV-Projects/runtime/jcv-podcast/podcast', formal))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib/telegram-channel-config.mjs'), path.join(tools, 'lib/telegram-channel-config.mjs'))
+  fs.writeFileSync(path.join(tools, 'lib/telegram-transport.mjs'), `
+    import fs from 'node:fs'
+    export const readTelegramCredentials = () => null
+    export const telegramTransport = () => async message => {
+      fs.appendFileSync('sent', JSON.stringify(message) + '\\n')
+      return { outcome: 'sent' }
+    }`)
+  return formal
+}
+
+test('JP-67 週五晚發行，重驗漂移保留 witness、寫 STOPPED，重跑只通知一次', async t => {
+  const { compareReceipts } = await import('./check-cowork-brief.mjs')
+  const options = {
+    today: '2026-12-04', dow: '5', now: '2026-12-04T17:30:00+08:00',
+    registryEntry: { episode: 978, air_date: '2026-12-04', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep977' },
+    existingWitness: CURRENT_WITNESS,
+    existingFiles: {
+      'ep978/cowork/brief.research.json': '{"required_inputs":[]}',
+      'ep978/research-mainline-shadow-issuance.json': JSON.stringify({
+        episode: 'ep978', selection_date: '2026-12-04', status: 'FROZEN',
+        calls: [{ kind: 'STOCK', stock_id: '0007', name: '測試七號' }],
+      }),
+    },
+  }
+  const fixture = setupFixtureDir(t, options)
+  const root = fs.realpathSync(fixture.podcastDir)
+  const formal = installTestSender(fixture, path.join(root, 'formal'))
+  const actual = JSON.parse(fs.readFileSync(path.join(root, 'ep978/cowork/brief.research.json')))
+  const name = 'ep978/research-mainline-shadow-issuance.json'
+  const raw = fs.readFileSync(path.join(root, name))
+  const issuance = { path: name, bytes: raw.length, sha256: digest(raw) }
+  fs.mkdirSync(path.join(formal, 'ep978'))
+  fs.copyFileSync(path.join(root, issuance.path), path.join(formal, issuance.path))
+  const run = (role, now = options.now) => {
+    const [error] = compareReceipts(actual, { required_inputs: [{ role, ...issuance }] }, { podcastDir: root, episodeArg: 'ep978' })
+    const body = RETRY_FAKE_NODE(`
+      if [[ "$1" == *check-cowork-brief.mjs ]]; then echo "COWORK_BRIEF_BLOCKED ${error}" >&2; exit 1; fi
+      if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi`)
+    const f = runTrigger(fixture, body, { ...options, now, env: { HOME: root, PODCAST_DISABLE_TELEGRAM_ALERT: '0' } })
+    assert.equal(f.child.status, 1, f.child.stderr + f.logText())
+    assert.match(f.logText(), /RETRY_BLOCKED episode=ep978 mode=delivered phase=cowork-brief-recheck exit=1/u)
+    assert.equal(f.witnessBytesAfter, f.witnessBytesBefore)
+    assert.equal(f.read('ep978/cowork/brief.research.json'), options.existingFiles['ep978/cowork/brief.research.json'])
+    return f
+  }
+  const runs = path.join(root, '.local/state/jcv-podcast/drive-feed/runs')
+  assert.deepEqual(run('source_research_mainline_issuance').lines('sent'), [])
+  assert.equal(fs.existsSync(runs), false)
+  const role = 'current_research_mainline_issuance'
+  assert.deepEqual(run(role, '2026-12-04T17:00:00+08:00').lines('sent'), [], '補送前不告警')
+  assert.equal(fs.existsSync(runs), false)
+  const key = '2026-12-04-fri-mainline'
+  const dir = path.join(runs, key)
+  const state = path.join(runs, '../state', key + '.json')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(path.dirname(state), { recursive: true })
+  const writePin = (file, obj) => {
+    const raw = JSON.stringify(obj)
+    fs.writeFileSync(file, raw)
+    return crypto.createHash('sha256').update(raw).digest('hex')
+  }
+  const manifest = path.join(dir, 'upload-manifest.json')
+  const readback = path.join(dir, 'drive-api-readback.json')
+  const done = files => writePin(state, {
+    date: options.today, slot: 'fri', feed_number: 'mainline', status: 'DONE',
+    preparation: { episode: 'ep978', manifest, manifest_sha256: writePin(manifest, { allowed_root: 'fake-inbox', files }) },
+    upload: { status: 'DONE', episode: 'ep978', readback_path: readback,
+      readback_sha256: writePin(readback, { schema: 'drive-api-readback/v1', files }) },
+  })
+  const delivered = sha256 => ({ root: 'fake-inbox', sha256,
+    relative_path: `EP978-ep978__research-mainline-shadow-issuance-${sha256.slice(0, 16)}.json` })
+  done([delivered(issuance.sha256)])
+  assert.deepEqual(run(role).lines('sent'), [], '同集同版補送成功不告警')
+  assert.deepEqual(fs.readdirSync(runs), [key])
+  done([{ root: 'fake-inbox', relative_path: 'START-HERE-EP978-mainline.md' }])
+  assert.equal(run(role).lines('sent').length, 1, '只送缺件說明仍須告警')
+  done([delivered('b'.repeat(64))])
+  const f = run(role)
+  const receipts = fs.existsSync(runs) ? fs.readdirSync(runs).filter(n => n.endsWith('.alert.json'))
+    .map(n => JSON.parse(fs.readFileSync(path.join(runs, n)))) : []
+  assert.deepEqual([f.lines('sent').length, receipts.length], [1, 2], f.logText())
+  assert.deepEqual(f.lines('sent').map(line => JSON.parse(line)), [{
+    title: '週五放料 STOPPED', body: '2026-12-04 ep978 本週研究主線名單沒送到寫稿端，原因是名單重驗跟發行時不一致。請 t11 處理。',
+  }])
+  assert.deepEqual(receipts.map(r => r.notification.action).sort(), ['deduped', 'notified'])
+  for (const r of receipts) {
+    assert.equal(r.status, 'STOPPED')
+    assert.equal(r.reason, 'SOURCE_MAINLINE_RECHECK_DRIFT')
+    assert.doesNotMatch(JSON.stringify(r), /測試七號|stock_id|calls/u)
+  }
+})
+
+const JP72_FRI = {
+  today: '2026-12-04', dow: '5', now: '2026-12-04T15:30:00+08:00',
+  registryEntry: { episode: 978, air_date: '2026-12-04', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep977' },
+}
+const JP72_PENDING = 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-04'
+function postcloseScenario(t, failure, { recover = false, options = JP72_FRI } = {}) {
+  const fixture = setupFixtureDir(t, options)
+  installTestSender(fixture)
+  const body = RETRY_FAKE_NODE(`
+    case "$1" in
+      *send-ops-alert.mjs) exec "${process.execPath}" "$@" ;;
+      *friday-release-route.mjs) echo '{"route":"fixture"}' > ep978/friday-release-route.json ;;
+      *check-post-close-witness.mjs) exit 1 ;;
+      *collect-editorial-intake.mjs)
+        echo try >> attempts
+        if [ "${recover}" = true ] && [ "$(wc -l < attempts)" -eq 2 ]; then
+          echo '{"source":"second"}' > ep978/editorial-intake.postclose-delta.json
+        else
+          echo '${failure}' >&2
+          exit 1
+        fi ;;
+    esac`)
+  return (now = options.now) => runTrigger(fixture, body, { ...options, now,
+    env: { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' } })
+}
+
+test('JP-72 當日未公布，第二次同輪產出 delta，路線只宣告一次', t => {
+  const f = postcloseScenario(t, JP72_PENDING, { recover: true })()
+  assert.equal(f.child.status, 0, f.logText())
+  assert.deepEqual(f.lines('attempts'), ['try', 'try'])
+  assert.equal(JSON.parse(f.read('ep978/editorial-intake.postclose-delta.json')).source, 'second')
+  assert.equal(f.lines('invocations').filter(s => s.includes('--declare')).length, 1)
+  assert.deepEqual(f.lines('sent'), [])
+})
+
+test('JP-72 三敗仍有週五路線，缺 delta 與 brief，不交接，同一天只送一則', t => {
+  const run = postcloseScenario(t, JP72_PENDING)
+  const f = run()
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.lines('attempts').length, 3)
+  assert.ok(f.witness, f.child.stderr + f.logText())
+  assert.equal(f.witness.status, 'PENDING_OFFICIAL_DATA')
+  assert.ok(f.read('ep978/friday-release-route.json'))
+  assert.doesNotMatch(f.lines('invocations').join('\n'), /run-slot|run-cowork-handoff/u)
+  assert.match(f.witness.message, /ep978\/cowork\/brief.research.json/u)
+  assert.equal(f.lines('sent').length, 1)
+  const message = JSON.parse(f.lines('sent')[0])
+  assert.match(message.body, /2026-12-04 ep978.*editorial-intake-postclose-collect.*TPEX_NOT_PUBLISHED.*ep978\/editorial-intake.postclose-delta.json/u)
+  console.log('fake transport', message)
+  const next = run('2026-12-04T17:30:00+08:00')
+  assert.equal(next.lines('attempts').length, 6)
+  assert.deepEqual(next.lines('sent'), [JSON.stringify(message)])
+  assert.equal(f.child.output[3], 'handled\n')
+  assert.equal(next.child.output[3], 'handled\n')
+})
+
+for (const [marker, attempts] of [
+  ['POSTCLOSE_FAILURE DATA_CONFLICT', 1], ['POSTCLOSE_FAILURE SCHEMA', 1],
+  ['POSTCLOSE_FAILURE TIMEOUT', 3], ['POSTCLOSE_FAILURE HTTP_5XX', 3],
+  ['SECTOR_BOARD_FAILURE QUOTES_NOT_PUBLISHED 2026-12-04', 3],
+  ['MARKET_PACK_FAILURE TWSE_NOT_PUBLISHED 2026-12-04', 3],
+  ['MARKET_PACK_FAILURE MULTIPLE', 1], ['MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-03', 1],
+  ['TPEx 尚未發布 HTTP 503 timeout', 1],
+]) test(`JP-72 ${marker} 嘗試 ${attempts} 次`, t => {
+  const f = postcloseScenario(t, marker)()
+  assert.equal(f.child.status, 1, f.logText())
+  assert.equal(f.lines('attempts').length, attempts)
+  assert.equal(f.lines('sent').length, 1)
+  if (marker.startsWith('POSTCLOSE_FAILURE ')) assert.ok(JSON.parse(f.lines('sent')[0]).body.includes(marker.split(' ')[1]))
+})
+
+test('JP-72 下一輪前沒有時間就不重試', t => {
+  const f = postcloseScenario(t, JP72_PENDING)('2026-12-04T15:39:58+08:00')
+  assert.equal(f.lines('attempts').length, 1)
+  assert.match(f.logText(), /RETRY_BUDGET/u)
+  assert.equal(f.lines('sent').length, 1)
+})
+
+test('JP-72 週三 intake 的事件來源失敗，行情、族群與對帳單各自驗收，不交 brief', t => {
+  const options = { ...WEDNESDAY_EP53, registryEntry: { ...WEDNESDAY_EP53.registryEntry, episode: 953, previous_published_episode: 'ep952' } }
+  const f = makeFixture(t, RETRY_FAKE_NODE(`
+    case "$1" in
+      *collect-editorial-intake.mjs) echo 'POSTCLOSE_SOURCE MOPS'; exit 1 ;;
+      *collect-market-pack.mjs) echo '{}' > ep953/market-pack.draft.json ;;
+      *collect-sector-board.mjs) echo '{}' > ep953/sector-board.draft.json ;;
+      *promote-draft.mjs) mv "ep953/$3.draft.json" "ep953/$3.json" ;;
+      *collect-weekly-scorecard.mjs) echo '{}' > ep953/weekly-scorecard-2026-09-09-data.json ;;
+    esac`), options)
+  assert.equal(f.child.status, 1, f.child.stderr + f.logText())
+  assert.equal(f.witness.phase, 'editorial-intake-postclose-collect')
+  for (const name of ['market-pack.json', 'sector-board.json', 'weekly-scorecard-2026-09-09-data.json']) assert.ok(f.read('ep953/' + name), name)
+  assert.match(f.witness.message, /ep953\/editorial-intake.postclose-delta.json/u)
+  assert.match(f.lines('invocations').join('\n'), /verify-weekly-scorecard.mjs/u)
+  assert.doesNotMatch(f.lines('invocations').join('\n'), /run-slot|run-cowork-handoff/u)
+})
+
+test('JP-75 盤後交接帶共用截止，缺件清單改變也只送一次', t => {
+  const options = { ...WEDNESDAY_EP53, existingArtifacts: EXISTING_CANONICALS, existingWitness: CURRENT_WITNESS,
+    env: { PODCAST_DISABLE_TELEGRAM_ALERT: '0' } }
+  const fixture = setupFixtureDir(t, options)
+  installTestSender(fixture)
+  const run = ids => runTrigger(fixture, RETRY_FAKE_NODE(`
+    if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+      echo "$JCV_MOPS_DEADLINE_MS" >> deadlines
+      echo "COWORK_MATERIALS_BLOCKED MOPS_SYSTEMIC_UNAVAILABLE exhausted=3 planned=5 threshold=3 stock_ids=${ids}" >&2
+      exit 1
+    fi
+    if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi
+  `), options)
+  const start = Date.now()
+  const first = run('000001,000002,000003,000004,000005')
+  assert.equal(first.child.status, 1, first.logText())
+  const retry = run('000002,000003,000004,000005')
+  assert.equal(retry.child.status, 1)
+  console.log('fake Telegram', retry.lines('sent'))
+  assert.equal(retry.lines('sent').length, 1, retry.logText() + retry.child.stderr)
+  assert.match(JSON.parse(retry.lines('sent')[0]).body, /ep53 cowork-prepare.*MOPS_SYSTEMIC_UNAVAILABLE.*缺 5 檔.*000001,000002,000003,000004,000005/)
+  const at = Number(first.lines('deadlines')[0])
+  assert.ok(at > start && at <= Date.now() + 510000)
+  assert.match(retry.logText(), /POSTCLOSE_NOTIFICATION deduped/)
+})
+
+test('JP-75 只在末輪前保留跨輪續抓機會，未完成不建 brief', t => {
+  for (const [hour, expected] of [['17:50', '1'], ['18:00', '0']]) {
+    const options = { ...WEDNESDAY_EP53, existingArtifacts: EXISTING_CANONICALS, existingWitness: CURRENT_WITNESS,
+      now: '2026-09-09T' + hour + ':00+08:00' }
+    const result = makeFixture(t, RETRY_FAKE_NODE(`
+      if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+        echo "$JCV_MOPS_RESUME_ON_DEADLINE" > resume
+        echo 'COWORK_MATERIALS_BLOCKED MOPS_DEADLINE_PENDING stock_ids=000001,000002' >&2
+        exit 1
+      fi
+    `), options)
+    assert.deepEqual(result.lines('resume'), [expected])
+    assert.equal(result.witnessBytesAfter, result.witnessBytesBefore)
+    assert.doesNotMatch(result.lines('invocations').join(' '), /check-cowork-brief/)
+    if (expected === '0') assert.equal(result.child.status, 1)
+  }
+})
+
+test('JP-78 當日產業地圖被退件：記錄原因、同日同原因只通知一次、不同原因再送；單純未發布不通知', t => {
+  const options = {
+    ...WEDNESDAY_EP53,
+    registryEntry: { ...WEDNESDAY_EP53.registryEntry, episode: 981, previous_published_episode: 'ep980' },
+    existingArtifacts: EXISTING_CANONICALS,
+    existingWitness: CURRENT_WITNESS,
+    env: { PODCAST_DISABLE_TELEGRAM_ALERT: '0' },
+  }
+  const fixture = setupFixtureDir(t, options)
+  installTestSender(fixture)
+  const runHandoff = (reason, rc = 75) => runTrigger(fixture, RETRY_FAKE_NODE(`
+    if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+      if [ -n "${reason}" ]; then
+        echo "IMAP_CANDIDATE_REJECTED episode=ep981 date=2026-09-09 reason=${reason} release=20260909-1510-0a1b2c3d"
+      fi
+      exit ${rc}
+    fi
+    if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi
+  `), options)
+
+  const notPublished = runHandoff('')
+  assert.equal(notPublished.child.status, 0, notPublished.logText())
+  assert.deepEqual(notPublished.lines('sent'), [])
+  assert.match(notPublished.logText(), /IMAP_NOT_YET ep981；下個 tick 重試/u)
+
+  const firstReject = runHandoff('judgment-not-approved')
+  assert.equal(firstReject.child.status, 0, firstReject.logText())
+  assert.match(firstReject.logText(), /IMAP_CANDIDATE_REJECTED ep981 reason=judgment-not-approved/u)
+  assert.match(firstReject.logText(), /IMAP_NOT_YET ep981 當日產業地圖已發布但被退件（reason=judgment-not-approved）/u)
+  assert.equal(firstReject.lines('sent').length, 1, firstReject.logText())
+  const firstMsg = JSON.parse(firstReject.lines('sent')[0])
+  assert.match(firstMsg.body, /2026-09-09 ep981 industry-map-rejected（judgment-not-approved）.*ep981\/cowork\/industry-map-packet\.json$/u)
+
+  const sameReject = runHandoff('judgment-not-approved')
+  assert.equal(sameReject.child.status, 0, sameReject.logText())
+  assert.equal(sameReject.lines('sent').length, 1, sameReject.logText())
+  assert.match(sameReject.logText(), /POSTCLOSE_NOTIFICATION deduped/u)
+
+  const secondReason = runHandoff('coverage-incomplete')
+  assert.equal(secondReason.child.status, 0, secondReason.logText())
+  assert.equal(secondReason.lines('sent').length, 2, secondReason.logText())
+  assert.match(JSON.parse(secondReason.lines('sent')[1]).body, /industry-map-rejected（coverage-incomplete）/u)
 })

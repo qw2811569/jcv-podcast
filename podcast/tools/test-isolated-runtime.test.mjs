@@ -8,12 +8,12 @@ import test from 'node:test'
 import {
   DEFAULT_REPO_ROOT, FIXTURE_DIR, MANIFEST_PIN, LAUNCHER_FILES, FIXED_EXTRA_TESTS,
   WITH_WORKSPACE_TESTS, DEFAULT_TIMEOUT_MS, MAX_TIMEOUT_MS, verifyLauncherFixture, isolatedEnvironment,
-  parseCoreSelection, runtimeSelection, runtimeGroups, runIsolatedRuntime, main,
+  parseCoreCommand, parseCoreSelection, runtimeSelection, runtimeGroups, runIsolatedRuntime, main,
 } from './test-isolated-runtime.mjs'
 
 const originalCommand = JSON.parse(fs.readFileSync(path.join(DEFAULT_REPO_ROOT, 'package.json'), 'utf8'))
   .scripts['test:podcast-runtime']
-const originalCore = originalCommand.trim().split(/\s+/u).slice(2)
+const originalCore = parseCoreSelection(originalCommand, DEFAULT_REPO_ROOT)
 // Independent, complete expectations: changes to the package must not silently
 // shrink the core, and changes to the helper must not silently shrink either group.
 const expectedCore = [
@@ -162,6 +162,7 @@ function advancingClock(values) {
 
 test('固定四項真檔名，不以 Telegram 候選探索；當版 core 完整保留', t => {
   const f = fixture(t)
+  assert.equal(originalCommand.trim().split(/\s+/u)[2], '--test-timeout=120000')
   assert.deepEqual(originalCore, expectedCore)
   assert.deepEqual(FIXED_EXTRA_TESTS, expectedExtras)
   assert.deepEqual(runtimeSelection(f.repoRoot), expectedAll)
@@ -223,7 +224,7 @@ test('原 core 順序保留、四項去重；兩次 child 各自嚴格環境隔�
       if (tempRoot) assert.equal(thisRoot, tempRoot)
       tempRoot = thisRoot
       assert.equal(file, process.execPath)
-      assert.deepEqual(argv, ['--test', ...expected.filter(file => expectedWith.includes(file) === withWorkspace)])
+      assert.deepEqual(argv, ['--test', '--test-timeout=120000', ...expected.filter(file => expectedWith.includes(file) === withWorkspace)])
       assert.equal(options.cwd, f.repoRoot)
       assert.equal(options.stdio, 'inherit', '兩組原 fail output 必須保留')
       assert.equal(options.shell, false)
@@ -504,6 +505,12 @@ for (const [label, command] of [
   ['wrong executable', 'python --test podcast/tools/example.test.mjs'],
   ['missing node test', 'node podcast/tools/example.test.mjs'],
   ['empty selection', 'node --test'],
+  ['timeout flag only', 'node --test --test-timeout=60000'],
+  ['duplicate timeout flag', 'node --test --test-timeout=60000 --test-timeout=60000 podcast/tools/compute-verdicts.test.mjs'],
+  ['zero timeout flag', 'node --test --test-timeout=0 podcast/tools/compute-verdicts.test.mjs'],
+  ['negative timeout flag', 'node --test --test-timeout=-1 podcast/tools/compute-verdicts.test.mjs'],
+  ['oversized timeout flag', 'node --test --test-timeout=1800001 podcast/tools/compute-verdicts.test.mjs'],
+  ['timeout flag after test', 'node --test podcast/tools/compute-verdicts.test.mjs --test-timeout=60000'],
   ['additional flag', `${originalCommand} --test-only`],
   ['flag before test', 'node --watch --test podcast/tools/example.test.mjs'],
   ['shell separator', `${originalCommand}; echo green`],
@@ -524,9 +531,17 @@ for (const [label, command] of [
   })
 }
 
-test('parser 接受純 node --test argv；不自行加入 flag', t => {
+test('parser 接受純 node --test argv 或單一 --test-timeout；不自行加入 flag', t => {
   const f = fixture(t)
+  assert.deepEqual(parseCoreCommand(originalCommand, f.repoRoot), {
+    selection: originalCore,
+    testTimeoutFlag: '--test-timeout=120000',
+  })
   assert.deepEqual(parseCoreSelection(originalCommand, f.repoRoot), originalCore)
+  assert.deepEqual(parseCoreCommand(`node --test ${originalCore.join(' ')}`, f.repoRoot), {
+    selection: originalCore,
+    testTimeoutFlag: null,
+  })
 })
 
 for (const relative of expectedCore) {

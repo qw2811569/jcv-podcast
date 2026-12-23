@@ -885,6 +885,13 @@ function validateLateStartGapLabels(lateStart, freshness, airDate, errors) {
   for (const required of LATE_START_REQUIRED_GAP_LABEL_IDS) {
     if (!ids.includes(required)) errors.push(`late_start.gap_labels 缺必填 ${required}`)
   }
+  // 沒有警示就不准宣告第二來源缺口。反向不強制：加這個標籤以前產生的 late-start 仍然有效，
+  // 而警示本身另由 receipt／check_audit 三方核對，不會因為少了標籤而消失。
+  const marketReceipt = (Array.isArray(lateStart.source_receipts) ? lateStart.source_receipts : [])
+    .find((receipt) => receipt?.role === 'market_context')
+  if (ids.includes('twse_flow_second_source_unconfirmed') && !marketReceipt?.flow_estimate_warnings?.length) {
+    errors.push('late_start market pack 沒有 TWSE 法人金額警示，不得宣告 twse_flow_second_source_unconfirmed')
+  }
   // 分層 as-of 是 source 事實，不是文案選擇：來源說分層就必須標，沒分層就不准標。
   if (freshness === null) return
   const airDateExcluded = ids.includes('air_date_market_session_intentionally_excluded')

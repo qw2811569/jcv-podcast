@@ -7,7 +7,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
-import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { cardWindowClosure } from './lib/market-closure.mjs'
 
 export const POLICY_PATH = 'data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json'
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -93,7 +93,7 @@ export function validateScanTradingSessions(scan, n) {
     || endMs - startMs !== 4 * 86_400_000) fail(`scan week must cover Monday-Friday ep${n}`)
   let baselineMs = startMs - 86_400_000
   while ([0, 6].includes(new Date(baselineMs).getUTCDay())
-    || confirmedDualMarketClosure(new Date(baselineMs).toISOString().slice(0, 10))) baselineMs -= 86_400_000
+    || cardWindowClosure(new Date(baselineMs).toISOString().slice(0, 10))) baselineMs -= 86_400_000
   if (dateKey(m.price_start) !== new Date(baselineMs).toISOString().slice(0, 10)) {
     fail(`scan price_start must be last confirmed trading session before week ep${n}`)
   }
@@ -106,7 +106,7 @@ export function validateScanTradingSessions(scan, n) {
   }
   if (!weekdays.length || weekdays.length > 5) fail(`scan week bounds ep${n}`)
   const calendar = scan.market_calendar
-  if (calendar === undefined && weekdays.some(day => confirmedDualMarketClosure(day))) {
+  if (calendar === undefined && weekdays.some(day => cardWindowClosure(day))) {
     fail(`scan market calendar required for confirmed closure ep${n}`)
   }
   let expected = weekdays
@@ -129,10 +129,10 @@ export function validateScanTradingSessions(scan, n) {
       if (!row || !['COMPLETE', 'CLOSED'].includes(row.status)
         || !/^[a-f0-9]{64}$/u.test(row.twse_source_sha256)
         || !/^[a-f0-9]{64}$/u.test(row.tpex_source_sha256)) fail(`scan market calendar missing/invalid ${day} ep${n}`)
-      if (row.status === 'CLOSED' && !confirmedDualMarketClosure(day)) {
+      if (row.status === 'CLOSED' && !cardWindowClosure(day)) {
         fail(`scan market calendar unconfirmed dual-market closure ${day} ep${n}`)
       }
-      if (row.status === 'COMPLETE' && confirmedDualMarketClosure(day)) {
+      if (row.status === 'COMPLETE' && cardWindowClosure(day)) {
         fail(`scan market calendar lists confirmed dual-market closure as trading ${day} ep${n}`)
       }
       return row.status === 'COMPLETE'

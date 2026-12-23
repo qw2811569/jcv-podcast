@@ -147,7 +147,7 @@ catch(error) {{console.error(error.message);process.exitCode=1}}'''
             for relative, value in values.items():
                 raw = (value if isinstance(value, str) else json.dumps(value)).encode()
                 rows.append({'path': relative, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'base64': base64.b64encode(raw).decode()})
-            snapshot = {'at_utc':air_date+'T19:00:00+08:00','episode': 'ep68', 'active_episode': 'ep68', 'registry_entry': entry, 'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'}, 'files': rows, 'gaps': []}
+            snapshot = {'at_utc':air_date+'T19:00:00+08:00','episode': 'ep68', 'active_episode': 'ep68', 'registry_entry': entry, 'identity': {'host': 'Mac-mini'}, 'files': rows, 'gaps': []}
             clock = [0]; reads = []
             def runner(command, **kwargs):
                 if command[1].endswith('read-drive-formal-inputs.mjs'):

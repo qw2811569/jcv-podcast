@@ -1,6 +1,6 @@
 {
   "mode": "production-vm",
-  "writerHost": "jcv-dev",
+  "writerHost": "Mac-mini",
   "workspaceRoot": "<正式機上的 P1 launcher 入口，由環境主責決定>",
   "envFile": "<正式機自己的 Telegram 等 env 檔，權限 600>",
   "enabledLanes": [

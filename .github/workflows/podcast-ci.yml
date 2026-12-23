@@ -50,6 +50,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Keep Drive IDs and owner rulings out of this public repository
+        if: ${{ github.event_name == 'pull_request' }}
+        shell: bash
+        env:
+          # tools/public-guard in jcv-ops, pinned by commit and checksum.
+          GUARD_COMMIT: f883c95bc67539ab305cc05760ff154233b74e46
+          GUARD_SHA256: c5e231cb94c22dbaa801ae010035c39e0a5e0d27a830aa9a601bb75175b9abde
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          guard="$RUNNER_TEMP/public_guard.py"
+          curl -fsSL --retry 3 -o "$guard" "https://raw.githubusercontent.com/qw2811569/jcv-ops/$GUARD_COMMIT/tools/public-guard/public_guard.py"
+          echo "$GUARD_SHA256  $guard" | shasum -a 256 -c -
+          python3 -I -B "$guard" range "$BASE_SHA" "$PR_HEAD_SHA"
       - name: Classify changed paths and merge readiness
         id: scope
         run: python3 scripts/ci/ci_scope.py --paths-file "$RUNNER_TEMP/p3-ci-paths.json"
@@ -76,6 +90,12 @@ jobs:
           python3 podcast/tools/dev-channel-poller.test.py
           python3 podcast/tools/dev-channel-weekly.test.py
           python3 podcast/tools/verify-drive-binary.test.py
+      - name: Drive uploader refuses real Google writes outside the runtime root (JP-27)
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: >-
+          mkdir -p "$RUNNER_TEMP/jp27-home" &&
+          env -i HOME="$RUNNER_TEMP/jp27-home" TMPDIR="$RUNNER_TEMP" DRIVE_API_BASE=http://127.0.0.1:9 PATH="$PATH"
+          python3 podcast/tools/drive-api-uploader-guard.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
       - name: Install Chromium OS dependencies on disposable hosted runner
@@ -96,9 +116,15 @@ jobs:
           test_drive_receive_runtime
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests
+      - name: Read-only Podcast production audit
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 podcast/tools/prod-check.test.py
       - name: Runtime manifest closure and manifest-only lane verification
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/runtime-manifest.test.py
+      - name: Mac-mini pull CD lifecycle and contract checks
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 deploy/cd/test_release.py -v
       - name: Production deploy controller on a package built from Git
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/prod-controller/test_controller.py
@@ -123,7 +149,7 @@ jobs:
       - name: R075 owner ruled ledger and deployed legacy byte parity
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
-          node --test podcast/tools/owner-ruled-card.test.mjs podcast/tools/mark-published.test.mjs
+          node --test podcast/tools/owner-ruled-card.test.mjs podcast/tools/mark-published.test.mjs podcast/tools/owner-ruled-card-retro.test.mjs
           node --test --test-name-pattern='R075' podcast/tools/freeze-published-calls.test.mjs
       - name: Claude app recording writer guard regressions
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
@@ -145,6 +171,7 @@ jobs:
           python3 podcast/tools/receive-drive-drafts.test.py
           python3 podcast/tools/discover-drive-deliveries.test.py
           python3 podcast/tools/drive-cycle.test.py
+          python3 podcast/tools/drive-batch-receipt.test.py
           python3 podcast/tools/friday-flow.test.py
           python3 podcast/tools/drive-agent-route.test.py
           python3 podcast/tools/fixed-units.test.py
@@ -156,6 +183,8 @@ jobs:
           node --test podcast/tools/check-market-pack-twse-flow-estimate.test.mjs
           podcast/tools/jp104-postclose-twse-flow-warning.test.mjs
           podcast/tools/jp104-wednesday-projection-warning.test.mjs
+          podcast/tools/jp37-207-twse-bfi-adopted.test.mjs
+          podcast/tools/lib/editorial-intake.test.mjs
           podcast/tools/wednesday-market-projection.test.mjs
           podcast/tools/recording-market-pack.test.mjs
           podcast/tools/collect-editorial-intake.test.mjs
@@ -163,6 +192,19 @@ jobs:
       - name: JP-104 brief and Drive delivery of TWSE flow check audit
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: node --test --test-name-pattern="JP-104" podcast/tools/build-cowork-brief.test.mjs
+      - name: JP-32 research brief source_policy dedupe, holdings pending and JP-31 auto-settle
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          node --test podcast/tools/jp32-brief-source-policy-dedupe.test.mjs
+          node --test --test-name-pattern="JP-32" podcast/tools/build-cowork-brief.test.mjs
+          node --test --test-name-pattern="必要輸入缺檔" podcast/tools/check-cowork-brief.test.mjs
+          node --test --test-name-pattern="JP-31" podcast/tools/prepare-industry-map-week.test.mjs
+      - name: JP-37 Batch-1 input tolerance and E2E suites
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          node --test podcast/tools/jp37-path1-input-tolerance.test.mjs podcast/tools/jp37-path3-delivery.test.mjs podcast/tools/jp37-input-tolerance-e2e.test.mjs
+          python3 podcast/tools/jp37-path1-sync-registry.test.py
+          python3 podcast/tools/jp37-path3-input-tolerance.test.py
       - name: P3 CI admission guards
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'

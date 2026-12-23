@@ -54,7 +54,28 @@ function rawOhlc(json, market, date) {
   return result
 }
 
-export function validateRevealDailyContract({ lock, scan, daily, episodeArg, podcastDir = null }) {
+// 從已釘住的 scan 讀回同一批 raw，不再抓一次可能已修訂的行情。
+export function mainlineDailyFromScan({ podcastDir, episodeArg, scan }) {
+  const { price_window: price, observation_window: observation, trading_calendar: calendar } = scan.meta
+  const series = Object.fromEntries(scan.rows.map(row => [row.id, []]))
+  const hashes = {}
+  for (const date of [price.start, ...price.session_dates]) {
+    const day = calendar.observations.find(row => row.date === date)
+    hashes[date] = { twse: day.twse_source_sha256, tpex: day.tpex_source_sha256 }
+    const quotes = {
+      上市: rawOhlc(readRaw(podcastDir, hashes[date].twse, date), '上市', date),
+      上櫃: rawOhlc(readRaw(podcastDir, hashes[date].tpex, date), '上櫃', date),
+    }
+    for (const row of scan.rows) series[row.id].push({ date, ...quotes[row.market][row.id] })
+  }
+  return {
+    episode: episodeArg, base_day: price.start, price_window: { start: price.start, end: price.end },
+    observation_window: { start: observation.start, end: observation.end },
+    official_trading_days: observation.session_dates.length, official_source_sha256: hashes, series,
+  }
+}
+
+export function validateRevealDailyContract({ lock, scan, daily, episodeArg, podcastDir = null, mainline = false }) {
   if (!daily || typeof daily !== 'object' || Array.isArray(daily)) fail('reveal-daily root 必須是 object')
   if (lock?.episode !== String(episodeArg ?? '').toUpperCase()) {
     fail(`definition-lock.episode=${lock?.episode ?? '缺值'} 與 ${episodeArg} 不一致`)
@@ -63,7 +84,7 @@ export function validateRevealDailyContract({ lock, scan, daily, episodeArg, pod
   const isV3 = Number(String(episodeArg).slice(2)) >= 48
     || Boolean(lock?.price_window)
     || scan?.meta?.contract_version === 'v3-typed-windows'
-  if (isV3) validateRevealScanContract(scan, lock, { podcastDir })
+  if (isV3) validateRevealScanContract(scan, lock, { podcastDir, mainline })
   const codes = lock.scoring_population.codes.map(String)
 
   if (daily.episode !== episodeArg) fail(`reveal-daily.episode=${daily.episode} 與 ${episodeArg} 不一致`)

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -32,6 +34,7 @@ import {
   validateResearchMainlineSignoff,
   validateResearchMainlineSettlement,
 } from './lib/research-mainline-strategy.mjs'
+import { backfillDefinitionLock, settleResearchMainline } from './settle-research-mainline.mjs'
 import { assertNoIssuanceTerminalTiming, checkResearchMainlineStrategyState, main as checkMain } from './check-research-mainline-strategy.mjs'
 
 import { RAW_MANIFEST_PATH, deriveResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
@@ -800,18 +803,15 @@ test('four-week review requires distinct canonical evidence and a machine-verifi
   assert.throws(() => validateResearchMainlineSignoff(signoff, { review }), /三維分數都必須精確為 10/u)
 })
 
-test('the fifth freeze fails until sequences 1-4 have an indexed valid review', () => {
+test('the fifth freeze allows a missing or late review but only counts valid reviews', () => {
   const fixture = fourClosedFixture()
   const withoutReview = indexFixture(H('policy'), fixture.entries, [])
   assert.equal(validateResearchMainlineIndex(withoutReview), withoutReview)
-  assert.throws(
-    () => enforceResearchMainlineFourWeekReview({
-      index: withoutReview,
-      issuancesByPath: fixture.issuancesByPath,
-      settlementsByPath: fixture.settlementsByPath,
-    }),
-    /第 5 次 freeze 前缺四週 review/u,
-  )
+  assert.deepEqual(enforceResearchMainlineFourWeekReview({
+    index: withoutReview,
+    issuancesByPath: fixture.issuancesByPath,
+    settlementsByPath: fixture.settlementsByPath,
+  }).completed_groups, [])
 
   const review = reviewFixture(fixture.entries)
   const reviewPath = 'data/strategy-evaluation/reviews/review-0001-0004.json'
@@ -857,15 +857,12 @@ test('the fifth freeze fails until sequences 1-4 have an indexed valid review', 
 
   const lateReview = clone(review)
   lateReview.reviewed_at = '2026-10-02T21:00:00+08:00'
-  assert.throws(
-    () => enforceResearchMainlineFourWeekReview({
-      index: reviewedIndex,
-      issuancesByPath: fixture.issuancesByPath,
-      settlementsByPath: fixture.settlementsByPath,
-      reviewsByPath: new Map([[reviewPath, lateReview]]),
-    }),
-    /freeze 之前完成/u,
-  )
+  assert.deepEqual(enforceResearchMainlineFourWeekReview({
+    index: reviewedIndex,
+    issuancesByPath: fixture.issuancesByPath,
+    settlementsByPath: fixture.settlementsByPath,
+    reviewsByPath: new Map([[reviewPath, lateReview]]),
+  }).completed_groups, [[1, 4]])
 })
 
 test('fixed four-week blocks include MISSED_ISSUANCE instead of skipping the failed week', () => {
@@ -883,14 +880,11 @@ test('fixed four-week blocks include MISSED_ISSUANCE instead of skipping the fai
   missed.source_refs = []
 
   const index = indexFixture(H('policy'), fixture.entries, [])
-  assert.throws(
-    () => enforceResearchMainlineFourWeekReview({
-      index,
-      issuancesByPath: fixture.issuancesByPath,
-      settlementsByPath: fixture.settlementsByPath,
-    }),
-    /第 5 次 freeze 前缺四週 review/u,
-  )
+  assert.deepEqual(enforceResearchMainlineFourWeekReview({
+    index,
+    issuancesByPath: fixture.issuancesByPath,
+    settlementsByPath: fixture.settlementsByPath,
+  }).completed_groups, [])
 
   const review = reviewFixture(fixture.entries)
   review.metrics.cohorts_closed_positions = 3
@@ -919,9 +913,8 @@ test('第五週又漏發也不能繞過前四週 review；如實記漏發後可�
   }
   fixture.settlementsByPath.set(fifth.settlement_ref.path, terminal)
   const index = indexFixture(H('policy'), fixture.entries, [])
-  assert.throws(() => enforceResearchMainlineFourWeekReview({ index,
-    issuancesByPath: fixture.issuancesByPath, settlementsByPath: fixture.settlementsByPath }),
-  /第 5 次 freeze 前缺四週 review/u)
+  assert.deepEqual(enforceResearchMainlineFourWeekReview({ index,
+    issuancesByPath: fixture.issuancesByPath, settlementsByPath: fixture.settlementsByPath }).completed_groups, [])
 
   const review = reviewFixture(fixture.entries)
   const reviewPath = 'data/strategy-evaluation/reviews/review-0001-0004.json'
@@ -1286,4 +1279,98 @@ test('CLI verifies the canonical policy/index/episode issuance and every source 
     stderr: err.stream,
   }), 1)
   assert.match(err.get(), /current bytes 不一致/u)
+})
+
+function cashBackfillFixture(t, episode, revealEpisode, selectionDate = '2026-09-04') {
+  const { podcastDir, policySha } = cliFixture(t)
+  const friday = addDays(selectionDate, 7)
+  writeJson(join(podcastDir, 'episode-registry.json'), { episodes: {
+    [episode]: { episode: Number(episode.slice(2)), slot_type: 'fri', air_date: selectionDate },
+    [revealEpisode]: { episode: Number(revealEpisode.slice(2)), slot_type: 'fri', air_date: friday },
+  } })
+  const refs = sourceRefs(undefined, undefined, {
+    universePath: `${episode}/research-mainline-candidate-universe-${selectionDate}.json`,
+  }).filter(ref => !['CATALYST', 'PEER', 'MARKET'].includes(ref.role))
+  for (const ref of refs) {
+    ref.path = ref.path.replace('2026-09-04', selectionDate)
+    const file = join(podcastDir, ref.path)
+    if (ref.role === 'UNIVERSE') ref.sha256 = writeJson(file, candidateUniverseFixture({ episode, selectionDate }))
+    else {
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, ref.role)
+      ref.sha256 = H(ref.role)
+    }
+  }
+  const issuance = issuanceFixture({ episode, selectionDate, policySha, refs,
+    calls: [{ kind: 'CASH', reason: 'fixture', reentry_checkpoint: 'fixture' }] })
+  const pin = writeJson(join(podcastDir, episode, 'research-mainline-shadow-issuance.json'), issuance)
+  const entry = indexEntry(issuance, pin)
+  writeJson(join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), indexFixture(policySha, [entry]))
+  mkdirSync(join(podcastDir, revealEpisode))
+  const check = (expected, pattern) => {
+    const output = capture()
+    assert.equal(checkMain(['--reveal', revealEpisode], { podcastDir, stdout: output.stream, stderr: output.stream }),
+      expected, output.get())
+    assert.match(output.get(), pattern)
+  }
+  return { podcastDir, issuance, entry, check,
+    options: { podcastDir, revealEpisode, write: true, now: `${addDays(friday, 1)}T00:00:00+08:00` } }
+}
+
+for (const [episode, revealEpisode] of [['ep64', 'ep66'], ['ep66', 'ep68']]) {
+  test(`--reveal ${revealEpisode} checks a cash backfill and rejects a changed lock or missing settlement`, t => {
+    const { podcastDir, options, check } = cashBackfillFixture(t, episode, revealEpisode)
+    const lock = backfillDefinitionLock(options)
+    check(1, /缺已結算/)
+    settleResearchMainline(options)
+    check(0, new RegExp(`source=${episode} settlement=CLOSED_CASH`))
+    lock.mainline_issuance_ref.sha256 = H('tampered')
+    writeJson(join(podcastDir, revealEpisode, 'definition-lock.json'), lock)
+    check(1, /backfill lock mismatch/)
+  })
+}
+
+test('JP-57 補帳窗口終點是已登記休市日就擋，只放行釘住路徑與 SHA 的既有檔', async t => {
+  const { podcastDir, issuance, entry, options, check } = cashBackfillFixture(t, 'ep64', 'ep66', '2026-10-16')
+  const lockPath = 'ep66/definition-lock.json'
+  const settlementPath = 'ep64/research-mainline-shadow-settlement.json'
+  const closed = path => new RegExp(`${path} .*2026-10-23.*2026-10-22`, 'u')
+  // 新補帳：預覽與寫入都擋，不留檔。
+  for (const write of [false, true]) {
+    assert.throws(() => backfillDefinitionLock({ ...options, write }), closed(lockPath))
+  }
+  assert.equal(existsSync(join(podcastDir, lockPath)), false)
+  // 同路徑但 SHA 不同：結算端與檢查端都擋。
+  const lockSha = writeJson(join(podcastDir, lockPath), {
+    episode: 'EP66', scoring_population: { source_episode: 'EP64', codes: [] },
+    mainline_issuance_ref: entry.issuance_ref,
+    evaluation_window: { start: '2026-10-19', end: '2026-10-23' },
+    backfill: { ruling_id: 'OWNER-20261218-ABG' },
+  })
+  assert.throws(() => settleResearchMainline(options), closed(lockPath))
+  check(1, closed(lockPath))
+
+  const { ACCEPTED_CLOSED_WINDOWS, buildSettlement } = await import('./settle-research-mainline.mjs')
+  const pins = [...ACCEPTED_CLOSED_WINDOWS]
+  assert.deepEqual(pins, [
+    [lockPath, 'c87c309bce3d1bd505e77901cf97fdb5d78f2052cb833a6cf11b84a21cd6ce4f'],
+    [settlementPath, 'cdf8acb2ee0281f343491d86c733bbec34c5beaaf8cb262fd8815c4ed8515839'],
+  ])
+  t.after(() => { for (const pin of pins) ACCEPTED_CLOSED_WINDOWS.set(...pin) })
+  // 正式檔不進公開 repo，改以合成檔的 SHA 代入同一張表。
+  ACCEPTED_CLOSED_WINDOWS.set(lockPath, lockSha)
+  const index = readFileSync(join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX))
+  assert.throws(() => settleResearchMainline(options), closed(settlementPath))
+  assert.equal(existsSync(join(podcastDir, settlementPath)), false)
+  assert.deepEqual(readFileSync(join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)), index)
+  const expected = buildSettlement({ issuance, issuanceRef: entry.issuance_ref, now: new Date(options.now) })
+  const settlementSha = H(`${JSON.stringify(expected, null, 2)}\n`)
+  ACCEPTED_CLOSED_WINDOWS.set(settlementPath, settlementSha)
+  assert.equal(settleResearchMainline(options).settlement_ref.sha256, settlementSha)
+  check(0, /source=ep64 settlement=CLOSED_CASH/)
+  for (const [path, sha] of [[settlementPath, settlementSha], [lockPath, lockSha]]) {
+    ACCEPTED_CLOSED_WINDOWS.set(path, H('other bytes'))
+    check(1, closed(path))
+    ACCEPTED_CLOSED_WINDOWS.set(path, sha)
+  }
 })

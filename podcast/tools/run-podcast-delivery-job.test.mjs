@@ -1347,17 +1347,37 @@ test('manual delivery CLI shares the scheduled OS lock: busy lock runs nothing, 
   // realpath: the CLI main guard compares argv[1] with import.meta.url, which Node resolves through /var → /private/var.
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'delivery-lock-')))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  fs.cpSync(import.meta.dirname, path.join(root, 'tools'), { recursive: true, filter: src => fs.statSync(src).isDirectory() ? !/(browser|__pycache__)$/u.test(src) : /\.(mjs|json)$/u.test(src) })
+  const copied = new Set()
+  const copyClosure = rel => {
+    const norm = path.posix.normalize(rel)
+    if (copied.has(norm)) return
+    const src = path.join(import.meta.dirname, norm)
+    if (!fs.existsSync(src) || !fs.statSync(src).isFile()) return
+    copied.add(norm)
+    const dest = path.join(root, 'tools', norm)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.copyFileSync(src, dest)
+    if (!norm.endsWith('.mjs')) return
+    const text = fs.readFileSync(src, 'utf8')
+    for (const m of text.matchAll(/(?:from\s*|import\s*\(?|import\s+)['"](\.[^'"]+\.(?:mjs|json))['"]/gu)) {
+      copyClosure(path.posix.join(path.posix.dirname(norm), m[1]))
+    }
+  }
+  copyClosure('run-podcast-delivery-job.mjs')
+  copyClosure('episode-types.json')
+  copyClosure('lib/industry-map-policy.json')
+  copyClosure('cowork-brief.schema.json')
   const cli = path.join(root, 'tools/run-podcast-delivery-job.mjs'), lock = productionLockPath(root)
   fs.mkdirSync(path.dirname(lock), { recursive: true }); fs.writeFileSync(lock, '4242\n')
-  const busy = spawnSync(process.execPath, [cli, '--repair'], { encoding: 'utf8' })
+  const env = { ...process.env, PODCAST_DISABLE_DESKTOP_ALERT: '1', PODCAST_DISABLE_TELEGRAM_ALERT: '1' }
+  const busy = spawnSync(process.execPath, [cli, '--repair'], { encoding: 'utf8', env })
   assert.equal(busy.status, 75, busy.stderr)
   assert.equal(JSON.parse(busy.stdout).status, 'PRODUCTION_LOCK_BUSY')
   assert.equal(JSON.parse(busy.stdout).holder_pid, '4242')
   assert.equal(fs.readFileSync(lock, 'utf8'), '4242\n', 'never steals or clears a held lock')
   fs.unlinkSync(lock)
   // Control: with the lock free the job actually runs (and fails on the empty root), then releases.
-  const free = spawnSync(process.execPath, [cli, '--repair'], { encoding: 'utf8' })
+  const free = spawnSync(process.execPath, [cli, '--repair'], { encoding: 'utf8', env })
   assert.equal(free.status, 2)
   assert.match(free.stderr, /DELIVERY_BLOCKED/u)
   assert.equal(fs.existsSync(lock), false)

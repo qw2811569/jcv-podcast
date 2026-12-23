@@ -215,3 +215,23 @@ test('播出日休市：傳 --verified-closure-last-session，週末時段日期
   runBiaotaiPreview(tempRoot(t), { episodeArg: 'ep60', slotType: 'fri', airDate: '2026-10-02' }, { spawn: (_c, args) => { normal.push(args.includes('--verified-closure-last-session')); writeOutputs(args); return { status: 0 } } })
   assert.deepEqual(normal, [false])
 })
+
+// #211 R1：scanner 會用 PODCAST_NODE_BIN 叫 R075 owner-ruled-card 的 Node verifier；launchd／systemd
+// 的 PATH 可能沒有 node，所以要比照 run-slot 傳啟動本程式的同一支 Node binary，其餘環境原樣保留。
+test('啟動 scanner 時把 PODCAST_NODE_BIN 釘成目前的 Node binary，其他環境變數照傳', (t) => {
+  const root = tempRoot(t)
+  const seen = []
+  const spawn = (_cmd, args, opts) => { seen.push(opts); writeOutputs(args); return { status: 0 } }
+  const before = process.env.PODCAST_NODE_BIN
+  process.env.PODCAST_NODE_BIN = '/nonexistent/stale-node'
+  try {
+    assert.equal(runBiaotaiPreview(root, { episodeArg: 'ep62', slotType: 'fri', airDate: '2026-10-09' }, { spawn }).status, 'PREVIEW_WRITTEN')
+  } finally {
+    if (before === undefined) delete process.env.PODCAST_NODE_BIN
+    else process.env.PODCAST_NODE_BIN = before
+  }
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0].env.PODCAST_NODE_BIN, process.execPath)
+  assert.equal(seen[0].env.PATH, process.env.PATH)
+  assert.equal(seen[0].cwd, root)
+})

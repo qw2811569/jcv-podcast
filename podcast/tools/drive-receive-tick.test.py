@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import copy, datetime as dt, fcntl, hashlib, importlib.util, json, os, subprocess, tempfile, unittest
+import copy, datetime as dt, fcntl, hashlib, importlib.util, json, os, shutil, subprocess, tempfile, unittest
 from unittest.mock import patch
 from pathlib import Path
 
@@ -11,6 +11,143 @@ def load():
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 class TickTests(unittest.TestCase):
+    def test_received_preflight(self):
+        import contextlib, io
+        # Fake Drive and both transports. Run the actual preflight CLI parser,
+        # candidate checks, receipt writer and notification dedupe in Node.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            m, contract, _ = self.fixture(root)
+            podcast = root/'podcast'
+            episode = 'ep901'
+            (root/'.podcast-local.json').write_text(json.dumps({'recordingNotionWriter':'claude-app'}))
+            (podcast/'episode-registry.json').write_text(json.dumps({'active_episode':episode, 'episodes':{
+                episode:{'air_date':'2032-01-02', 'slot_type':'fri', 'status':'in_production'}}}))
+            contract.update(candidate_root=str(podcast/'data/drive-candidates'),
+                            received_root=str(podcast/'data/drive-received'), node_binary='node')
+            latest = podcast/'data/recording-preflight'/episode/'latest.json'
+            alerts = []
+            calls, messages = [], root/'telegram.jsonl'
+            def telegram():
+                return [json.loads(s) for s in messages.read_text().splitlines()] if messages.exists() else []
+            class Drive:
+                def close(self): pass
+            node = subprocess.run
+            wrapper = """
+                import fs from 'node:fs'
+                const [script, podcastDir, messages, ...argv] = process.argv.slice(1)
+                process.argv = [process.execPath]
+                const { runRecordingPreflightCli } = await import(script)
+                const { notifyLaneResult, settleSecondaries } = await import(new URL('./lib/production-notify.mjs', 'file://' + script))
+                const notify = args => notifyLaneResult({...args, transport: async () => ({outcome:'sent'}),
+                    secondaries:[{channel:'telegram', transport:async message => {
+                        fs.appendFileSync(messages, JSON.stringify(message) + '\\n')
+                        return {outcome:'sent', channel:'telegram'}
+                    }}]})
+                process.exitCode = await runRecordingPreflightCli({argv, podcastDir, notify})
+                await settleSecondaries()
+            """
+            def tick(revision, script, fault=None):
+                received = Path(contract['received_root'])/episode/f'r{revision}'
+                receipt = received/'receipt.json'
+                row = dict(revision=revision, complete=True, receipt=str(receipt))
+                selection = dict(selection_reason='LATEST_COMPLETE', selected_revision=revision,
+                                 latest_seen_revision=revision, latest_complete_revision=revision, revisions=[row])
+                directory = Path(contract['candidate_root'])/episode/f'r{revision}'
+                state = directory/'delivery-state.json'
+                def deliver(argv):
+                    if not state.exists():
+                        directory.mkdir(parents=True)
+                        received.mkdir(parents=True)
+                        sources = {}
+                        for name, raw in [('broadcast-script.md',script), ('title-and-description.md',b'title'),
+                                          ('candidate-review.md',b'review')]:
+                            (directory/name).write_bytes(raw)
+                            (received/name).write_bytes(raw)
+                            sources[name] = dict(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
+                        receipt.write_text(json.dumps(dict(episode=episode, revision=revision, complete=True,
+                            files=[dict(name=k, path=str(received/k), **v) for k,v in sources.items()])))
+                        state.write_text(json.dumps(dict(status='DELIVERED', episode=episode, revision=revision,
+                            received_receipt=dict(sha256=hashlib.sha256(receipt.read_bytes()).hexdigest()),
+                            candidate_path=str(directory), complete=True, sources=sources)))
+                    return {'status':'DELIVERED'}
+                def child(argv, **kwargs):
+                    if Path(argv[1]).name == 'send-ops-alert.mjs':
+                        alerts.append(argv[-1])
+                        return subprocess.CompletedProcess(argv, 0, b'{"action":"notified"}')
+                    calls.append(revision)
+                    if fault == 'TIMEOUT': raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
+                    if fault == 'ERROR': raise OSError('private error')
+                    if fault == 'CHILD': return subprocess.CompletedProcess(argv, 1, b'', b'private error')
+                    result = node(['node','--input-type=module','-e',wrapper,'--',argv[1],str(podcast),str(messages),
+                                   *argv[2:]], **kwargs)
+                    if fault == 'AFTER_WRITE': raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
+                    return result
+                log = io.StringIO()
+                with patch.object(m.subprocess,'run',side_effect=child), contextlib.redirect_stderr(log):
+                    result = m.run_tick(contract, root/'contract.json', now=dt.datetime.fromisoformat('2032-01-02T14:00:00+08:00'),
+                                        drive_factory=Drive, discover=lambda *args:selection, deliver=deliver)
+                self.assertEqual(result['status'], 'DELIVERED')
+                print(f'r{revision}', result['status'], 'preflight', result.get('preflight'), 'latest', latest.exists(),
+                      'calls', len(calls), 'Telegram', len(telegram()), log.getvalue().strip())
+                if fault and fault != 'AFTER_WRITE':
+                    self.assertIn(fault, result['preflight']['reason'])
+                    self.assertIn(result['preflight']['reason'], log.getvalue())
+                    self.assertNotIn('private error', str(result) + log.getvalue())
+                return state.stat().st_mtime_ns
+            first = tick(0, b'one')
+            self.assertEqual(calls, [0])
+            self.assertEqual(tick(0, b'one'), first)
+            self.assertEqual(len(telegram()), 1)
+            self.assertEqual(json.loads(latest.read_bytes())['checked_draft']['revision'], 'r0')
+            for rev, raw, status in [(1,b'one','READY'), (2,b'two','READY'), (3,b' ','CODE_ACTION_REQUIRED')]:
+                tick(rev, raw)
+                receipt = json.loads(latest.read_bytes())
+                self.assertEqual(receipt['episode'], episode)
+                original = Path(contract['received_root'])/episode/f'r{rev}'/'receipt.json'
+                checked = receipt['checked_draft']
+                self.assertEqual(checked, dict(episode=episode, revision=f'r{rev}', checked_at=receipt['checked_at'],
+                    script_sha256=hashlib.sha256(raw).hexdigest(), receipt_sha256=hashlib.sha256(original.read_bytes()).hexdigest()))
+                self.assertIsNotNone(dt.datetime.fromisoformat(checked['checked_at'].replace('Z','+00:00')).tzinfo)
+                print('checked_draft', checked)
+                self.assertEqual(receipt['status'], status)
+                self.assertEqual(len(telegram()), rev)
+                self.assertIn('r0' if rev == 1 else f'r{rev}', str(telegram()[-1]))
+            self.assertEqual(calls, [0,1,2,3])
+            self.assertEqual(len(telegram()), 3)
+            print(messages.read_text().strip())
+            tick(3, b' ')
+            self.assertEqual(calls.count(3), 1, 'a written CODE_ACTION_REQUIRED counts')
+            before = latest.read_bytes()
+            stamp = tick(4, b'recovery', 'ERROR')
+            self.assertEqual(latest.read_bytes(), before)
+            self.assertEqual(tick(4, b'recovery'), stamp)
+            tick(4, b'recovery')
+            self.assertEqual(calls.count(4), 2)
+            self.assertEqual(json.loads(latest.read_bytes())['checked_draft']['revision'], 'r4')
+            self.assertEqual(alerts, [])
+            before = latest.read_bytes()
+            for fault in ['TIMEOUT','CHILD','TIMEOUT']:
+                tick(5, b'timeout', fault)
+                self.assertEqual(latest.read_bytes(), before)
+                self.assertEqual(len(alerts), int(calls.count(5) == 3))
+            tick(5, b'timeout')
+            self.assertEqual(calls.count(5), 3)
+            self.assertEqual(alerts, ['ep901 r5 錄前檢查跑不起來：PREFLIGHT_TIMEOUT'])
+            print('ops alert', alerts[0])
+            self.assertEqual(len(telegram()), 4)
+            tick(6, b'two')
+            (podcast/episode).mkdir()
+            (podcast/episode/'owner-dependency.json').write_text('{}')
+            tick(7, b'two')
+            self.assertEqual(len(telegram()), 6)
+            self.assertIn('CODE_ACTION_REQUIRED', telegram()[-1]['body'])
+            self.assertIn('r7', telegram()[-1]['title'])
+            tick(8, b'written', 'AFTER_WRITE')
+            tick(8, b'written')
+            self.assertEqual(calls.count(8), 1, 'timeout after writing must not retry')
+            self.assertEqual(len(alerts), 1)
+
     def test_t26_real_discovery_partial_pair_reaches_real_candidate_consumer(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); m,c,_=self.fixture(root)
@@ -19,11 +156,20 @@ class TickTests(unittest.TestCase):
             drive.close=lambda:None
             # Synthetic Drive seam; exact tracked EP67 originals, true discovery,
             # tick and Node CLI consumer. No native/recording claim.
-            identity={'instance/name':'jcv-dev','instance/id':'6713727124463636319',
-                      'project/project-id':'jcv-dev-joyce-20260605'}
+            identity={'host':'Mac-mini'}
             registry={'active_episode':'ep67','episodes':{'ep67':{'status':'in_production','air_date':'2026-10-28'}}}
             (root/'podcast/episode-registry.json').write_text(json.dumps(registry))
-            c.update(schema='drive-candidate-runtime/v1',identity=identity,node_binary='node')
+            # Run the real CLI against the same isolated tree that receives the files.
+            tools = root/'podcast/tools'
+            tools.mkdir()
+            cli = Path(__file__).resolve().with_name('podcast-recording-preflight.mjs')
+            shutil.copyfile(cli, tools/cli.name)
+            (tools/'lib').symlink_to(cli.parent/'lib', target_is_directory=True)
+            (root/'.podcast-local.json').write_text(json.dumps({'recordingNotionWriter':'claude-app'}))
+            m.ROOT = root
+            c.update(schema='drive-candidate-runtime/v1',identity=identity,node_binary='node',
+                     received_root=str(root/'podcast/data/drive-received'),
+                     candidate_root=str(root/'podcast/data/drive-candidates'))
             contract=root/'contract.json';contract.write_text(json.dumps(c))
             calls=[]
             def deliver(argv):
@@ -36,21 +182,30 @@ class TickTests(unittest.TestCase):
             at=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00')
             result=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
             self.assertEqual(result['status'],'DELIVERED')
+            self.assertNotIn('preflight', result)
             self.assertIsNone(result['selected_revision'])
             self.assertEqual(result['readable_revision'],2)
             self.assertFalse(result['complete'])
             self.assertIn('MISSING_CANDIDATE_REVIEW',result['warnings'])
             self.assertEqual(result['recording_handoff']['status'],'CANDIDATE_ONLY')
             candidate=Path(result['candidate_path'])
-            for row in json.loads((root/'received/ep67/r2/receipt.json').read_text())['files']:
+            receipt = Path(c['received_root'])/registry['active_episode']/'r2/receipt.json'
+            for row in json.loads(receipt.read_text())['files']:
                 self.assertEqual((candidate/row['name']).read_bytes(),Path(row['path']).read_bytes())
             replay=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
             self.assertEqual(replay['signature'],result['signature'])
             self.assertEqual(len(calls),2)
             drive.add(helpers.FIXTURE['candidate-review.md']['id']+'_2','candidate-review.md','rev-2',
                       'text/markdown',helpers.RAW['candidate-review.md'])
-            completed=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
+            with patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT':'1', 'PODCAST_DISABLE_DESKTOP_ALERT':'1'}):
+                completed=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
             self.assertTrue(completed['complete'])
+            self.assertEqual(completed['preflight'], {'status':'READY', 'revision':'r2'})
+            latest = root/'podcast/data/recording-preflight'/registry['active_episode']/'latest.json'
+            checked = json.loads(latest.read_bytes())['checked_draft']
+            self.assertEqual(checked['revision'], 'r2')
+            self.assertEqual(checked['script_sha256'], completed['sources']['broadcast-script.md']['sha256'])
+            self.assertEqual(checked['receipt_sha256'], hashlib.sha256(receipt.read_bytes()).hexdigest())
             self.assertEqual(completed['selected_revision'],2)
             self.assertEqual(completed['sources']['broadcast-script.md'],result['sources']['broadcast-script.md'])
             self.assertTrue((candidate/'candidate-review.md').is_file())
@@ -178,7 +333,7 @@ class TickTests(unittest.TestCase):
             contract_path=root/'deploy/drive-candidate-runtime.production.json'
             contract_path.write_text(json.dumps(c))
             config=root/'.podcast-local.json'
-            config.write_text(json.dumps({'mode':'production-vm','writerHost':'jcv-dev'}))
+            config.write_text(json.dumps({'mode':'production-vm','writerHost':'Mac-mini'}))
             manifest=root/'deploy/vm-runtime-manifest.json'
             required=['deploy/drive-candidate-runtime.production.json',
                 'deploy/systemd-user-formal/jcv-podcast-drive-receive.service',
@@ -186,6 +341,10 @@ class TickTests(unittest.TestCase):
                 'podcast/tools/discover-drive-deliveries.py','podcast/tools/receive-drive-drafts.py',
                 'podcast/tools/run-drive-receive-tick.py','podcast/tools/run-drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-session/readonly-apps-client.py',
+                'podcast/tools/lib/drive-api-reader.py','podcast/tools/lib/drive_api_uploader.py',
+                'podcast/tools/send-ops-alert.mjs','podcast/tools/lib/telegram-transport.mjs',
+                'podcast/tools/lib/telegram-channel-config.mjs',
+                'podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
                 'podcast/tools/lib/drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-candidate-diagnostics.mjs']
             rows=[]
@@ -196,20 +355,41 @@ class TickTests(unittest.TestCase):
             manifest.write_text(json.dumps({'schema':'podcast-vm-runtime/v1','files':rows}))
             env={'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest(),
                  'PODCAST_VM_CONFIG_SHA256':hashlib.sha256(config.read_bytes()).hexdigest()}
-            def metadata(request, timeout):
-                key=request.full_url.split('/computeMetadata/v1/')[1]
-                return BytesIO(m.IDENTITY[key].encode())
-            with patch.object(m,'ROOT',root), patch.object(m.urllib.request,'urlopen',metadata):
-                self.assertEqual(m.verify_release(contract_path,env),c)
-                sealed=manifest.read_bytes()
-                reduced=json.loads(sealed);reduced['files']=[r for r in rows if r['path']!='podcast/tools/lib/drive-native-adapter.py']
-                manifest.write_text(json.dumps(reduced))
-                reduced_env={**env,'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
-                with self.assertRaisesRegex(ValueError,'RUNTIME_REQUIRED_PIN_MISSING'):m.verify_release(contract_path,reduced_env)
-                manifest.write_bytes(sealed)
-                with self.assertRaisesRegex(ValueError,'MANIFEST_PIN_MISMATCH'):m.verify_release(contract_path,{})
-                contract_path.write_text(contract_path.read_text()+' ')
-                with self.assertRaisesRegex(ValueError,'SOURCE_PIN_MISMATCH'):m.verify_release(contract_path,env)
+            with patch.object(m,'ROOT',root):
+                with patch('socket.gethostname',return_value='Mac-mini.local'):
+                    self.assertEqual(m.verify_release(contract_path,env),c)
+                for bad_host in ('jcv-dev', 'jcv-code-dev', 'linux-ci'):
+                    with patch('socket.gethostname',return_value=bad_host), self.assertRaisesRegex(ValueError,'RUNTIME_FORMAL_HOST_REQUIRED'):
+                        m.verify_release(contract_path,env)
+                with patch('socket.gethostname',return_value='Mac-mini.local'):
+                    sealed_contract=contract_path.read_bytes()
+                    sealed=manifest.read_bytes()
+                    legacy_contract={**c,'host':'jcv-dev','identity':{'instance/name':'jcv-dev'}}
+                    contract_path.write_text(json.dumps(legacy_contract))
+                    legacy_rows=[{**r,'sha256':hashlib.sha256(contract_path.read_bytes()).hexdigest()} if r['path']=='deploy/drive-candidate-runtime.production.json' else r for r in rows]
+                    manifest.write_text(json.dumps({'schema':'podcast-vm-runtime/v1','files':legacy_rows}))
+                    legacy_env={**env,'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
+                    with self.assertRaisesRegex(ValueError,'RUNTIME_CONTRACT_INVALID'):
+                        m.verify_release(contract_path,legacy_env)
+                    contract_path.write_bytes(sealed_contract)
+                    manifest.write_bytes(sealed)
+                    config.write_text(json.dumps({'mode':'production-vm','writerHost':'jcv-dev'}))
+                    bad_cfg_env={**env,'PODCAST_VM_CONFIG_SHA256':hashlib.sha256(config.read_bytes()).hexdigest()}
+                    with self.assertRaisesRegex(ValueError,'RUNTIME_CONFIG_PIN_MISMATCH'):
+                        m.verify_release(contract_path,bad_cfg_env)
+                    config.write_text(json.dumps({'mode':'production-vm','writerHost':'Mac-mini'}))
+                    for missing in ('podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
+                                    'podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
+                                    'podcast/tools/lib/drive_api_uploader.py','podcast/tools/send-ops-alert.mjs',
+                                    'podcast/tools/lib/telegram-transport.mjs','podcast/tools/lib/telegram-channel-config.mjs'):
+                        reduced=json.loads(sealed);reduced['files']=[r for r in rows if r['path']!=missing]
+                        manifest.write_text(json.dumps(reduced))
+                        reduced_env={**env,'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
+                        with self.assertRaisesRegex(ValueError,'RUNTIME_REQUIRED_PIN_MISSING'):m.verify_release(contract_path,reduced_env)
+                    manifest.write_bytes(sealed)
+                    with self.assertRaisesRegex(ValueError,'MANIFEST_PIN_MISMATCH'):m.verify_release(contract_path,{})
+                    contract_path.write_text(contract_path.read_text()+' ')
+                    with self.assertRaisesRegex(ValueError,'SOURCE_PIN_MISMATCH'):m.verify_release(contract_path,env)
     def test_slow_discovery_cannot_start_writer_after_deadline(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); m,c,s=self.fixture(root)
@@ -291,12 +471,13 @@ class TickTests(unittest.TestCase):
                 tick=lambda contract,path,trace:original(contract,path,now=at,trace=trace,**injected)
                 with patch.object(m,'verify_release',return_value=c),patch.object(m,'run_tick',tick),contextlib.redirect_stdout(out):
                     self.assertEqual(m.main(['--runtime-contract',str(root/'contract.json')]),2)
-                self.assertEqual(json.loads(out.getvalue()),expected)
+                self.assertEqual(json.loads(out.getvalue()),{**expected,'notification':'send_failed'})
                 self.assertNotIn('secret',out.getvalue());self.assertNotIn('/Users',out.getvalue())
             out=io.StringIO()
             with patch.object(m,'verify_release',side_effect=ValueError('RUNTIME_MANIFEST_PIN_MISMATCH')),contextlib.redirect_stdout(out):
                 self.assertEqual(m.main(['--runtime-contract',str(root/'contract.json')]),2)
             self.assertEqual(json.loads(out.getvalue())['stage'],'verify_release')
+            self.assertEqual(json.loads(out.getvalue())['notification'],'unverified_contract')
 
     def run_main(self,m,c,tick):
         import contextlib,io
@@ -304,6 +485,93 @@ class TickTests(unittest.TestCase):
         with patch.object(m,'verify_release',return_value=c),patch.object(m,'run_tick',tick),contextlib.redirect_stdout(out):
             rc=m.main(['--runtime-contract','/nonexistent/contract.json'])
         return rc,out.getvalue()
+
+    def fake_alert(self, c):
+        # Keep the real ops key, lock, channel check and receipts. Never load credentials.
+        podcast = Path(c['podcast_dir'])
+        c['node_binary'] = shutil.which('node')
+        ops = Path(__file__).resolve().with_name('send-ops-alert.mjs')
+        (podcast/'tools').mkdir()
+        (podcast/'tools/send-ops-alert.mjs').write_text("""
+import { sendOpsAlert } from %s
+import fs from 'node:fs'
+const [title, body] = process.argv.slice(2)
+const podcastDir = %s
+const transport = async message => {
+  fs.appendFileSync(podcastDir + '/sent', JSON.stringify(message) + '\\n')
+  return { outcome: fs.existsSync(podcastDir + '/fail') ? 'failed' : 'sent' }
+}
+console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transport, env: {}})))
+""" % (json.dumps(ops.as_uri()), json.dumps(str(podcast))))
+        notify = podcast/'data/production-notify'
+        notify.mkdir(parents=True)
+        (notify/'telegram-channel.json').write_text(json.dumps({'enabled': True, 'env_file': str(podcast/'unused')}))
+        return podcast
+
+    def test_token_rejection_daily_alert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m,c,_ = self.fixture(Path(tmp))
+            podcast = self.fake_alert(c)
+            reader = m.module('reader', Path(__file__).resolve().parent/'lib/drive-api-reader.py')
+            drive = reader.DriveApiReader.__new__(reader.DriveApiReader)
+            drive.api = m.module('api', reader.UPLOADER)
+            def rejected(contract, path, trace):
+                trace['stage'] = 'discover'
+                def refresh():
+                    raise drive.api.Stop('TOKEN_REFRESH_REJECTED', 'HTTP 400 invalid_grant')
+                drive._call(refresh)
+            def tick(at, run=rejected):
+                class Clock(dt.datetime):
+                    @classmethod
+                    def now(cls,tz): return cls.fromisoformat(at).astimezone(tz)
+                with patch.object(m.datetime,'datetime',Clock):
+                    rc,out = self.run_main(m,c,run)
+                self.assertEqual(rc,2)
+                return json.loads(out)
+            first = tick('2026-12-16T05:36:00+00:00')
+            self.assertEqual(first['reason'],'TOKEN_REFRESH_REJECTED')
+            self.assertEqual(first.get('notification'),'notified')
+            self.assertEqual(tick('2026-12-16T05:41:00+00:00')['notification'],'deduped')
+            def changed(contract,path,trace):
+                trace['stage'] = 'drive_open'
+                raise ValueError('TOKEN_REFRESH_REJECTED')
+            self.assertEqual(tick('2026-12-16T12:55:00+00:00',changed)['notification'],'deduped')
+            def other(contract,path,trace):
+                trace['stage'] = 'discover'
+                try: raise drive.api.Stop('DRIVE_READ_REJECTED','HTTP 403 fake-token drive-id draft.md')
+                except drive.api.Stop: raise ValueError('DRIVE_READ_REJECTED') from None
+            self.assertEqual(tick('2026-12-16T12:56:00+00:00',other)['notification'],'notified')
+            self.assertEqual(tick('2026-12-16T16:01:00+00:00')['notification'],'notified')
+            sent = [json.loads(line) for line in (podcast/'sent').read_text().splitlines()]
+            self.assertEqual(len(sent),3)
+            self.assertEqual([row['body'] for row in sent], [
+                '2026-12-16 discover TOKEN_REFRESH_REJECTED invalid_grant',
+                '2026-12-16 discover DRIVE_READ_REJECTED',
+                '2026-12-17 discover TOKEN_REFRESH_REJECTED invalid_grant'])
+            self.assertNotRegex(json.dumps(sent),r'fake-token|drive-id|draft.md')
+
+    def test_waits_do_not_touch_notifications(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m,c,_ = self.fixture(Path(tmp))
+            for status in ('OUTSIDE_WINDOW','BUSY','NO_LATEST_COMPLETE'):
+                with patch.object(m.subprocess,'run') as node:
+                    rc,out = self.run_main(m,c,lambda *a,**kw:{'status':status})
+                    node.assert_not_called()
+                self.assertEqual((rc,json.loads(out)),(0,{'status':status}))
+                self.assertFalse((Path(c['podcast_dir'])/'data/production-notify').exists())
+
+    def test_failed_alert_retries_and_preserves_stop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m,c,_ = self.fixture(Path(tmp))
+            podcast = self.fake_alert(c)
+            (podcast/'fail').touch()
+            stop = {'status':'STOPPED','stage':'discover','reason':'TOKEN_REFRESH_REJECTED'}
+            for expected in ('send_failed','notified'):
+                rc,out = self.run_main(m,c,lambda *a,**kw:dict(stop))
+                self.assertEqual((rc,json.loads(out)),(2,{**stop,'notification':expected}))
+                if expected == 'send_failed': (podcast/'fail').unlink()
+            self.assertEqual(len((podcast/'sent').read_text().splitlines()),2)
+
     def test_only_program_defined_codes_reach_reason_or_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);m,c,s=self.fixture(root)
@@ -330,7 +598,7 @@ class TickTests(unittest.TestCase):
             for error,expected in cases:
                 rc,out=self.run_main(m,c,raising(error))
                 self.assertEqual(rc,2)
-                self.assertEqual(json.loads(out),{'status':'STOPPED','stage':'discover',**expected},out)
+                self.assertEqual(json.loads(out),{'status':'STOPPED','stage':'discover','notification':'send_failed',**expected},out)
                 self.assertNotIn('SECRET',out)
     def test_slow_apps_open_cannot_start_discovery_after_deadline(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -374,8 +642,11 @@ class TickTests(unittest.TestCase):
                 return lambda contract,path,trace:m.__dict__['_orig_run_tick'](contract,path,now=at,trace=trace,drive_factory=Drive,
                                                                        discover=lambda *a:s,deliver=lambda a:next(answers))
             m._orig_run_tick=m.run_tick
+            podcast = self.fake_alert(c)
             rc,out=self.run_main(m,c,tick_with([{'status':'DELIVERED'},{'status':'STOPPED','reason':'CANDIDATE_SELECTION_DRIFT'}]))
             value=json.loads(out)
+            self.assertEqual(value['notification'],'notified')
+            self.assertTrue(json.loads((podcast/'sent').read_text())['body'].endswith(' deliver CANDIDATE_SELECTION_DRIFT'))
             self.assertEqual(rc,2);self.assertEqual(value['status'],'DELIVERED');self.assertEqual(value['stage'],'deliver')
             self.assertEqual(value['stopped_rounds'],1)
             self.assertEqual(value['deliveries'],[{'revision':2,'status':'DELIVERED'},{'revision':3,'status':'STOPPED','reason':'CANDIDATE_SELECTION_DRIFT'}])
@@ -385,6 +656,7 @@ class TickTests(unittest.TestCase):
             self.assertEqual([r['status'] for r in value['deliveries']],['DELIVERED','DELIVERED'])
             rc,out=self.run_main(m,c,tick_with([{'status':'STOPPED','reason':'CANDIDATE_REGISTRY_IDENTITY'},{'status':'DELIVERED'}]))
             value=json.loads(out)
+            self.assertEqual(value['notification'],'notified')
             self.assertEqual(rc,2);self.assertEqual((value['status'],value['reason'],value['stage']),('STOPPED','CANDIDATE_REGISTRY_IDENTITY','deliver'))
 
     def test_decoded_rpc_code_prints_only_through_the_real_decoder(self):
@@ -427,11 +699,12 @@ class TickTests(unittest.TestCase):
             def clock(first):
                 class Clock(dt.datetime):
                     # start, after lock, after Apps open, before r2, before r3 (closed)
-                    values=iter([inside,inside,inside,inside,outside])
+                    values=iter([inside,inside,inside,inside,outside,outside])
                     @classmethod
                     def now(cls,tz):return next(cls.values)
                 return Clock
             orig=m.run_tick
+            self.fake_alert(c)
             for first,expected_rc in (({'status':'STOPPED','reason':'CANDIDATE_REGISTRY_IDENTITY'},2),({'status':'DELIVERED'},0)):
                 calls=[]
                 tick=lambda contract,path,trace:orig(contract,path,trace=trace,drive_factory=Drive,discover=lambda *a:s,
@@ -442,8 +715,10 @@ class TickTests(unittest.TestCase):
                 self.assertEqual(len(calls),1);self.assertEqual(rc,expected_rc);self.assertEqual(value['status'],'OUTSIDE_WINDOW')
                 self.assertEqual(value['deliveries'],[{'revision':2,**first}])
                 if expected_rc:
+                    self.assertEqual(value['notification'],'notified')
                     self.assertEqual((value['stage'],value['stopped_rounds'],value['window_closed_before_revision']),('deliver',1,3))
                 else:
+                    self.assertNotIn('notification',value)
                     self.assertNotIn('stopped_rounds',value)
 
 if __name__ == '__main__': unittest.main()

@@ -12,6 +12,7 @@ import {
   buildCoworkBrief,
   COWORK_PHASES,
   CoworkBriefError,
+  HOLDINGS_PENDING_POLICY,
   resolveCoworkBriefPath,
   isCodeFirst,
   researchVoiceRoleLeaks,
@@ -198,6 +199,14 @@ export function latePreviewOnly(actual, expected) {
   return JSON.stringify(rebound) === JSON.stringify(expected)
 }
 
+// JP-32：research brief 的持倉綁定方式由已產 brief 自證；writing 一律 auto（必綁）。
+function researchHoldingsBinding(brief, phase) {
+  if (phase !== 'research') return 'auto'
+  if (Array.isArray(brief.guardrails?.source_policy) && brief.guardrails.source_policy.includes(HOLDINGS_PENDING_POLICY)) return 'pending'
+  if (Array.isArray(brief.required_inputs) && brief.required_inputs.some((receipt) => receipt?.role === 'holdings_source')) return 'bound'
+  return 'auto'
+}
+
 export function checkCoworkBrief({
   podcastDir = DEFAULT_PODCAST_DIR,
   episodeArg,
@@ -250,6 +259,8 @@ export function checkCoworkBrief({
       // checker 是 consumer：執行環境只掛 podcast 資料夾，重算 expected 只能驗 folder-local snapshot，
       // canonical 是否仍一致由 producer（research prepare）在綁定當下負責。
       trackingUniverseAuthority: 'bound',
+      // JP-32：research brief 產出時持倉待寫稿端向本人確認；之後補上的 holdings-source.md 不倒綁回 research。
+      holdingsBinding: researchHoldingsBinding(actualRecord.value, phase),
     })
   } catch (error) {
     errors.push(error.message)

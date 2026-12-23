@@ -14,11 +14,13 @@ import {
   resolvePriorActualTranscript,
   researchVoiceRoleLeaks,
   researchBriefBinds,
+  RESEARCH_DOCUMENTS_GAP_ONLY_POLICY,
   VALUATION_V1_STATIONS_FILE,
 } from './build-cowork-brief.mjs'
 import { checkCoworkBrief } from './check-cowork-brief.mjs'
 import { checkEditorialIntake } from './check-editorial-intake.mjs'
-import { resolveMaterialCandidates } from './prepare-cowork-materials.mjs'
+import { prepareCoworkMaterials, resolveMaterialCandidates } from './prepare-cowork-materials.mjs'
+import { collectResearchDocuments } from './collect-research-documents.mjs'
 import { checkCoworkStaged } from './check-cowork-staged.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
@@ -1102,6 +1104,223 @@ test('writing phase 才加入 staged research、audience 與 voice 三類輸入'
   assert.equal(brief.required_inputs.length, 20)
   assert.equal(roles.includes('editorial_intake'), false)
   assert.equal(brief.output_contract.staged_path, 'ep51/cowork/staged/broadcast-script.md')
+})
+
+// JP-32（EP79 2026-12-09 本人裁示）：持倉由寫稿端開工時直接向本人確認，research brief 不等持倉。
+const HOLDINGS_PENDING = /^HOLDINGS_PENDING_OWNER_CONFIRMATION：持倉待寫稿端向本人確認/u
+
+test('JP-32 缺同集 holdings-source.md：research brief 照產並標持倉待確認，不拿前集持倉頂替', (t) => {
+  const fixture = makeWedFixture(t)
+  fs.unlinkSync(path.join(fixture.root, 'ep51/holdings-source.md'))
+  // 前集持倉就在旁邊也不得被綁成本週事實。
+  writeText(path.join(fixture.root, 'ep50/holdings-source.md'), '上一集的持倉，不是本週事實')
+  const child = run(fixture)
+  assert.equal(child.status, 0, `${child.stdout}${child.stderr}`)
+  assert.match(child.stdout, /COWORK_BRIEF_WRITTEN ep51 phase=research inputs=21/u)
+  const brief = readBrief(fixture, 'research')
+  assert.equal(brief.required_inputs.some((receipt) => receipt.role === 'holdings_source'), false)
+  assert.equal(brief.required_inputs.some((receipt) => receipt.path.endsWith('holdings-source.md')), false)
+  const pending = brief.guardrails.source_policy.filter((line) => HOLDINGS_PENDING.test(line))
+  assert.equal(pending.length, 1)
+  assert.match(pending[0], /不得從前集.*沿用持倉當本週事實/u)
+  // 沒有新增 schema 欄位：input_dispositions 鍵維持原樣。
+  assert.equal(Object.hasOwn(brief.input_dispositions, 'holdings_source'), false)
+
+  const checked = runCheckThroughBuilder(fixture)
+  assert.equal(checked.status, 0, `${checked.stdout}${checked.stderr}`)
+  assert.match(checked.stdout, /COWORK_BRIEF_PASS ep51 phase=research inputs=21/u)
+
+  // 寫稿端向本人確認後才落檔：已產的 research brief 重驗仍通過，不因補檔漂移。
+  writeText(path.join(fixture.root, 'ep51/holdings-source.md'), '本人確認：本週無交易（測試資料）')
+  const rechecked = runCheckThroughBuilder(fixture)
+  assert.equal(rechecked.status, 0, `${rechecked.stdout}${rechecked.stderr}`)
+  assert.match(rechecked.stdout, /COWORK_BRIEF_PASS ep51 phase=research inputs=21/u)
+})
+
+test('JP-32 research 同集 holdings-source.md 是斷掉的 symlink：不算缺檔，照舊擋', (t) => {
+  const fixture = makeWedFixture(t)
+  const target = path.join(fixture.root, 'ep51/holdings-source.md')
+  fs.unlinkSync(target)
+  fs.symlinkSync(path.join(fixture.root, 'ep51/no-such-holdings.md'), target)
+  const child = run(fixture)
+  assert.notEqual(child.status, 0, `${child.stdout}${child.stderr}`)
+  assert.match(`${child.stdout}${child.stderr}`, /COWORK_BRIEF_BLOCKED holdings_source/u)
+  assert.equal(fs.existsSync(path.join(fixture.root, 'ep51/cowork/brief.research.json')), false)
+})
+
+test('JP-32 writing 持倉規則不放寬：缺同集 holdings-source.md 仍擋，有檔才綁', (t) => {
+  const fixture = makeWedFixture(t)
+  fs.unlinkSync(path.join(fixture.root, 'ep51/holdings-source.md'))
+  const blocked = run(fixture, 'writing')
+  assert.equal(blocked.status, 1, `${blocked.stdout}${blocked.stderr}`)
+  assert.match(blocked.stderr, /COWORK_BRIEF_BLOCKED holdings_source 缺檔或無法讀取：ep51\/holdings-source\.md/u)
+  assert.equal(fs.existsSync(path.join(fixture.root, 'ep51/cowork/brief.writing.json')), false)
+
+  writeText(path.join(fixture.root, 'ep51/holdings-source.md'), '本人確認的持倉（測試資料）')
+  const written = run(fixture, 'writing')
+  assert.equal(written.status, 0, `${written.stdout}${written.stderr}`)
+  const brief = readBrief(fixture, 'writing')
+  assert.equal(brief.required_inputs.find((receipt) => receipt.role === 'holdings_source')?.path, 'ep51/holdings-source.md')
+  assert.equal(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)), false)
+})
+
+test('JP-32 有同集 holdings-source.md：research 照舊綁 holdings_source，沒有待確認標記；brief 偽造標記被擋', (t) => {
+  const fixture = makeWedFixture(t)
+  const child = run(fixture)
+  assert.equal(child.status, 0, `${child.stdout}${child.stderr}`)
+  const brief = readBrief(fixture, 'research')
+  assert.equal(brief.required_inputs.find((receipt) => receipt.role === 'holdings_source')?.path, 'ep51/holdings-source.md')
+  assert.equal(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)), false)
+  // 已綁持倉的 brief 若被改成「待確認」但仍保留持倉 receipt，checker 重算後必不一致。
+  const pendingLine = (() => {
+    const absent = makeWedFixture(t)
+    fs.unlinkSync(path.join(absent.root, 'ep51/holdings-source.md'))
+    assert.equal(run(absent).status, 0)
+    return readBrief(absent, 'research').guardrails.source_policy.find((line) => HOLDINGS_PENDING.test(line))
+  })()
+  const file = path.join(fixture.root, 'ep51/cowork/brief.research.json')
+  writeJson(file, { ...brief, guardrails: { ...brief.guardrails, source_policy: [...brief.guardrails.source_policy, pendingLine] } })
+  const forged = runCheckThroughBuilder(fixture)
+  assert.equal(forged.status, 1, `${forged.stdout}${forged.stderr}`)
+  assert.match(forged.stderr, /required_inputs 有未授權 role=holdings_source/u)
+})
+
+import { holdingsSourceAbsent } from './build-cowork-brief.mjs'
+
+test('JP-32＋overlay-b26922d8 minor：holdingsSourceAbsent 遇 ENOTDIR 等非 ENOENT 錯誤回傳 false，不直接拋原生 Error；CLI 異常持倉路徑收 exit 1', (t) => {
+  const notDirRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'holdings-enotdir-'))
+  t.after(() => fs.rmSync(notDirRoot, { recursive: true, force: true }))
+  fs.writeFileSync(path.join(notDirRoot, 'ep51'), 'regular-file-not-dir')
+  assert.equal(holdingsSourceAbsent(notDirRoot, 'ep51'), false)
+
+  const fixture = makeWedFixture(t)
+  const target = path.join(fixture.root, 'ep51/holdings-source.md')
+  fs.unlinkSync(target)
+  fs.mkdirSync(target)
+  const child = run(fixture)
+  assert.equal(child.status, 1, `${child.stdout}${child.stderr}`)
+  assert.match(child.stderr, /COWORK_BRIEF_BLOCKED holdings_source 必須是 regular file/u)
+})
+
+test('EP78 PARTIAL＋JP-32 週五缺持倉＋缺開獎母體：research brief 省略缺件、保留待確認政策與對齊章節，過 checkCoworkBrief 且事後補持倉仍過', (t) => {
+  const fixture = makeFriFixture(t)
+  for (const rel of [
+    'ep52/holdings-source.md',
+    'ep52/reveal-scan-contract.json',
+    'ep52/reveal-daily.json',
+    'ep52/verdicts.computed.json',
+    'ep50/frozen-calls.json',
+    'ep50/published-calls.json',
+    'ep50/forecast-contracts.json',
+  ]) {
+    fs.unlinkSync(path.join(fixture.root, rel))
+  }
+  const runId = '20260904T070103Z-partial'
+  writeJson(path.join(fixture.root, '.tmp/post-close/latest.json'), {
+    schema_version: 'post-close-operational-witness/v1',
+    run_id: runId,
+    started_at: '2026-09-04T07:01:03Z',
+    updated_at: '2026-09-04T07:03:08Z',
+    status: 'PARTIAL_RESEARCH_ONLY',
+    phase: 'research-only',
+    exit_code: 0,
+    episode: 'auto',
+    node_path: '/fixture/node',
+    node_version: 'v24.13.1',
+    recording_lane_exit_code: -1,
+    release_lane_exit_code: -1,
+    strategy_evaluation_exit_code: -1,
+    message: 'PARTIAL_RESEARCH_ONLY REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING',
+    log_path: '/fixture/post-close.log',
+    partial: {
+      schema: 'post-close-partial-research/v1',
+      episode: 'ep52',
+      air_date: '2026-09-04',
+      run_id: runId,
+      skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'],
+      missing_sections: ['上集公開預告母體（previous-window published-calls）'],
+      recording_ready: false,
+      release_ready: false,
+      publish_ready: false,
+    },
+  })
+
+  const child = run(fixture)
+  assert.equal(child.status, 0, `${child.stdout}${child.stderr}`)
+  const brief = readBrief(fixture, 'research')
+  assert.equal(brief.post_close_witness.status, 'PARTIAL_RESEARCH_ONLY')
+  for (const omittedRole of ['holdings_source', 'reveal_scan', 'reveal_daily', 'verdicts', 'parent_published_calls', 'frozen_calls']) {
+    assert.equal(brief.required_inputs.some((receipt) => receipt.role === omittedRole), false, `不應綁定 ${omittedRole}`)
+  }
+  for (const sections of [brief.task.required_sections, brief.output_contract.required_sections]) {
+    assert.ok(sections.includes('說明上集公開預告母體與開獎缺件（未執行開獎、計分與事件判定），不作評分'))
+    assert.ok(sections.includes('說明 frozen calls／verdicts 本輪未產出、無法核對一致性；error ledger 只作既有紀錄參照，不作評分'))
+    assert.ok(sections.includes('持倉事實、進出場條件與研究主題的界線'))
+  }
+  assert.ok(brief.guardrails.source_policy.some((line) => line.startsWith(`PARTIAL_RESEARCH_ONLY（盤後 run ${runId}）`)))
+  assert.ok(brief.guardrails.source_policy.some((line) => line.startsWith('缺件：本人持倉交接缺件')))
+  assert.ok(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)))
+
+  const checked = runCheckThroughBuilder(fixture)
+  assert.equal(checked.status, 0, `${checked.stdout}${checked.stderr}`)
+
+  // 寫稿端稍後向本人確認並補齊 holdings-source.md，已產的 PARTIAL research brief 重驗仍須通過，不倒綁。
+  writeText(path.join(fixture.root, 'ep52/holdings-source.md'), '本人確認：本週無交易（測試資料）')
+  const rechecked = runCheckThroughBuilder(fixture)
+  assert.equal(rechecked.status, 0, `${rechecked.stdout}${rechecked.stderr}`)
+})
+
+test('EP78 PARTIAL＋JP-32 negative：非 PARTIAL witness（READY）缺開獎母體照擋；writing phase 遇 PARTIAL witness 照擋', (t) => {
+  const readyFixture = makeFriFixture(t)
+  for (const rel of [
+    'ep52/holdings-source.md',
+    'ep52/reveal-scan-contract.json',
+    'ep52/reveal-daily.json',
+    'ep52/verdicts.computed.json',
+    'ep50/frozen-calls.json',
+    'ep50/published-calls.json',
+    'ep50/forecast-contracts.json',
+  ]) {
+    fs.unlinkSync(path.join(readyFixture.root, rel))
+  }
+  const readyRes = run(readyFixture, 'research')
+  assert.equal(readyRes.status, 1, `${readyRes.stdout}${readyRes.stderr}`)
+  assert.match(readyRes.stderr, /verdicts 缺檔或無法讀取：ep52\/verdicts\.computed\.json/u)
+  assert.equal(fs.existsSync(path.join(readyFixture.root, 'ep52/cowork/brief.research.json')), false)
+
+  const partialWritingFixture = makeFriFixture(t)
+  writeJson(path.join(partialWritingFixture.root, '.tmp/post-close/latest.json'), {
+    schema_version: 'post-close-operational-witness/v1',
+    run_id: '20260904T070103Z-partial',
+    started_at: '2026-09-04T07:01:03Z',
+    updated_at: '2026-09-04T07:03:08Z',
+    status: 'PARTIAL_RESEARCH_ONLY',
+    phase: 'research-only',
+    exit_code: 0,
+    episode: 'auto',
+    node_path: '/fixture/node',
+    node_version: 'v24.13.1',
+    recording_lane_exit_code: -1,
+    release_lane_exit_code: -1,
+    strategy_evaluation_exit_code: -1,
+    message: 'PARTIAL_RESEARCH_ONLY REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING',
+    log_path: '/fixture/post-close.log',
+    partial: {
+      schema: 'post-close-partial-research/v1',
+      episode: 'ep52',
+      air_date: '2026-09-04',
+      run_id: '20260904T070103Z-partial',
+      skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'],
+      missing_sections: ['上集公開預告母體（previous-window published-calls）'],
+      recording_ready: false,
+      release_ready: false,
+      publish_ready: false,
+    },
+  })
+  const writingRes = run(partialWritingFixture, 'writing')
+  assert.equal(writingRes.status, 1, `${writingRes.stdout}${writingRes.stderr}`)
+  assert.match(writingRes.stderr, /只供研究交接，這條路徑不接受/u)
+  assert.equal(fs.existsSync(path.join(partialWritingFixture.root, 'ep52/cowork/brief.writing.json')), false)
 })
 
 test('Friday research brief 綁 reveal/calls，並把 release-only inputs 留在 non-consumable disposition', (t) => {
@@ -4234,7 +4453,7 @@ import { marketPackCheckReceiptFields, marketPackReceiptValidation } from './col
 import { flowEstimateRecheckLines } from './lib/editorial-intake.mjs'
 import { formalReaderCollect, realWarningAudit, buildPack as jp104BuildPack, loadParts as jp104LoadParts } from './testlib/jp104-twse-flow-fixture.mjs'
 
-const JP104_GUARDRAIL = /^JP-104 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE：2026-11-23 twse dealer_proprietary\.sell 法人金額採 TWSE BFI82U 13948846743 元；.*兩者相差 148126576 元，超過容忍 140969733 元。.*差異原因未經證實/u
+const JP104_GUARDRAIL = /^JP-104 TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE：2026-11-23 twse dealer_proprietary\.sell 法人金額採 TWSE BFI82U 13948846743 元；.*兩者相差 148126576 元，超過容忍 140969733 元。兩源算術相容，但差異原因未經證實/u
 
 test('JP-104 週五：真 postclose 警示 receipt → 真 builder 綁 audit → checkCoworkBrief → Drive 以 SHA 收件', t => {
   const f = methodFriFixture(t, 55), root = f.root, ep = f.episodeArg
@@ -4405,4 +4624,214 @@ test('JP-104 週三：真 checker 對 R059 送審 pack（含 11/23 凍結原件�
   fs.writeFileSync(path.join(root, auditRel), Buffer.concat([auditBytes, Buffer.from('\n')]))
   assert.equal(check().ok, false)
   assert.match(formalReaderCollect(root, { episode: 'ep63', airDate: f.airDate, slot: 'wed' }).error, /SOURCE_REFERENCE_BINDING_MISMATCH/u)
+})
+
+function updateFriMopsEvents(root, events) {
+  const mopsRel = 'ep52/editorial-intake-sources/postclose/mops-conferences-sii-202609.json'
+  const mopsFile = path.join(root, mopsRel)
+  writeJson(mopsFile, { market: 'sii', events })
+  const deltaFile = path.join(root, 'ep52/editorial-intake.postclose-delta.json')
+  const delta = JSON.parse(fs.readFileSync(deltaFile, 'utf8'))
+  delta.current_source_receipts = delta.current_source_receipts.map((item) => (
+    item.path === mopsRel ? { ...item, sha256: sha256File(mopsFile) } : item
+  ))
+  writeJson(deltaFile, delta)
+}
+
+test('E2E MOPS 一好檔(.PDF)＋一壞檔：prepare 寫出 manifest → buildCoworkBrief（含缺持倉）與 checkCoworkBrief 全過、source_policy 無重複、authorContext 可讀', async (t) => {
+  const fixture = makeFriFixture(t)
+  fs.unlinkSync(path.join(fixture.root, 'ep52/holdings-source.md'))
+  updateFriMopsEvents(fixture.root, [
+    { stock_id: '3037', name: '欣興', presentation_files_zh: ['303720260903M001.PDF', '../303720260903M002.pdf'] },
+  ])
+  const pdf = Buffer.from('%PDF-1.4\n% e2e fixture\n%%EOF')
+  const warnings = []
+  const prepared = await prepareCoworkMaterials({
+    podcastRoot: fixture.root,
+    episodeArg: 'ep52',
+    collect: async () => ({ manifestPath: null }),
+    collectDocuments: (options) => collectResearchDocuments({
+      ...options,
+      fetchImpl: async () => new Response(pdf, { status: 200 }),
+    }),
+    warn: (line) => warnings.push(line),
+  })
+  assert.equal(warnings.length, 1)
+  assert.equal(prepared.documentResult.manifest.complete, false)
+  assert.equal(prepared.documentResult.manifest.documents.length, 1)
+  assert.equal(prepared.documentResult.manifest.gaps.length, 1)
+
+  const built = run(fixture)
+  assert.equal(built.status, 0, `${built.stdout}${built.stderr}`)
+  const brief = readBrief(fixture, 'research')
+  assert.equal(new Set(brief.guardrails.source_policy).size, brief.guardrails.source_policy.length)
+  assert.ok(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)))
+  assert.equal(brief.guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY), false)
+  assert.ok(brief.required_inputs.some((input) => input.role === 'research_documents'))
+
+  const checked = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research' })
+  assert.equal(checked.ok, true, checked.errors.join('\n'))
+  assert.equal(runCheckThroughBuilder(fixture).status, 0)
+
+  const ctx = authorContext(fixture.root, 'ep52', 'research')
+  assert.equal(ctx.document_index.complete, false)
+  assert.equal(ctx.document_index.documents.length, 1)
+  assert.equal(ctx.document_index.documents[0].mops_filename, '303720260903M001.PDF')
+  assert.equal(ctx.document_index.documents[0].reading_status, 'BOUND_SOURCE')
+  assert.equal(ctx.document_index.gaps.length, 1)
+  assert.match(ctx.document_index.gaps[0].reason, /INVALID_MOPS_FILENAME path_not_allowed/u)
+})
+
+test('E2E MOPS 全壞檔與 EP80 單檔 .PPTX（0 個可用 PDF）：非 PARTIAL normal witness 下 brief／checker／authorContext 全過', async (t) => {
+  for (const files of [['999920260903M001.pdf', '303720260903M001.exe'], ['303720261208M001.PPTX']]) {
+    const fixture = makeFriFixture(t)
+    fs.unlinkSync(path.join(fixture.root, 'ep52/holdings-source.md'))
+    updateFriMopsEvents(fixture.root, [
+      { stock_id: '3037', name: '欣興', presentation_files_zh: files },
+    ])
+    const prepared = await prepareCoworkMaterials({
+      podcastRoot: fixture.root,
+      episodeArg: 'ep52',
+      collect: async () => ({ manifestPath: null }),
+      collectDocuments: (options) => collectResearchDocuments({
+        ...options,
+        fetchImpl: async () => { throw new Error('must not download invalid or PPTX file') },
+      }),
+      warn: () => {},
+    })
+    assert.equal(prepared.documentResult.manifest.complete, false)
+    assert.equal(prepared.documentResult.manifest.documents.length, 0)
+    assert.equal(prepared.documentResult.manifest.gaps.length, files.length)
+
+    const built = run(fixture)
+    assert.equal(built.status, 0, `${built.stdout}${built.stderr}`)
+    const brief = readBrief(fixture, 'research')
+    assert.equal(new Set(brief.guardrails.source_policy).size, brief.guardrails.source_policy.length)
+    assert.ok(brief.guardrails.source_policy.some((line) => HOLDINGS_PENDING.test(line)))
+    assert.ok(brief.guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY))
+    const docInput = brief.required_inputs.find((input) => input.role === 'research_documents')
+    assert.ok(docInput)
+
+    const checked = checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research' })
+    assert.equal(checked.ok, true, checked.errors.join('\n'))
+    assert.equal(runCheckThroughBuilder(fixture).status, 0)
+
+    const ctx = authorContext(fixture.root, 'ep52', 'research')
+    assert.equal(ctx.document_index.complete, false)
+    assert.deepEqual(ctx.document_index.documents, [])
+    assert.equal(ctx.document_index.gaps.length, files.length)
+  }
+})
+
+test('負向：畸形與含暫時性下載失敗的 gap-only research-documents.json 在非 PARTIAL 輪次仍被 buildCoworkBrief 擋下', (t) => {
+  const baseManifest = {
+    version: 'research-documents/v1',
+    episode: 'ep52',
+    as_of_date: '2026-09-04',
+    retrieved_at: '2026-09-04T19:00:00+08:00',
+    retro_collected: false,
+    documents: [],
+    source_receipts: [],
+    gaps: [{ stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT PPTX；尚未下載或解析原簡報' }],
+    complete: false,
+  }
+  // 先證明 baseManifest 本身可以正常產出並通過 checker，下面的失敗才確由各欄位變異造成。
+  {
+    const okFixture = makeFriFixture(t)
+    writeJson(path.join(okFixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), baseManifest)
+    const okBuilt = run(okFixture)
+    assert.equal(okBuilt.status, 0, `${okBuilt.stdout}${okBuilt.stderr}`)
+    assert.ok(readBrief(okFixture, 'research').guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY))
+    assert.equal(checkCoworkBrief({ podcastDir: okFixture.root, episodeArg: 'ep52', phase: 'research' }).ok, true)
+  }
+  const malformedCases = [
+    { label: '空 gaps', manifest: { ...baseManifest, gaps: [] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: 'complete=true', manifest: { ...baseManifest, complete: true }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: '空白 reason', manifest: { ...baseManifest, gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.PPTX', reason: '   ' }] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: '未來 retrieved_at', manifest: { ...baseManifest, retrieved_at: '2099-01-01T00:00:00Z' }, error: /research_documents\.retrieved_at 不得在未來/u },
+    { label: 'retro_collected 不符', manifest: { ...baseManifest, retro_collected: true }, error: /research_documents\.retro_collected 與實際取得日不符/u },
+    { label: '全部 PDF_HTTP_500 暫時性下載失敗', manifest: { ...baseManifest, gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_500' }] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+    { label: 'PPTX 混暫時性下載失敗', manifest: { ...baseManifest, gaps: [
+      { stock_id: '3037', mops_filename: '303720261208M001.PPTX', reason: 'UNSUPPORTED_DOCUMENT_FORMAT PPTX；尚未下載或解析原簡報' },
+      { stock_id: '2330', mops_filename: '233020260903M001.pdf', reason: 'PDF_HTTP_500' },
+    ] }, error: /candidate_financials 必須是本集當期、非空候選與原始來源/u },
+  ]
+  for (const { label, manifest, error } of malformedCases) {
+    const fixture = makeFriFixture(t)
+    writeJson(path.join(fixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), manifest)
+    const built = run(fixture)
+    assert.notEqual(built.status, 0, `應拒絕 ${label}`)
+    assert.match(built.stderr, error, `錯誤訊息應符合預期（${label}）`)
+  }
+})
+
+test('EP78 PARTIAL＋research_documents_gap_evidence：暫時性下載失敗仍綁缺口證據，authorContext 可讀 gaps 與空 documents', (t) => {
+  const fixture = makeFriFixture(t)
+  for (const rel of [
+    'ep52/holdings-source.md',
+    'ep52/reveal-scan-contract.json',
+    'ep52/reveal-daily.json',
+    'ep52/verdicts.computed.json',
+    'ep50/frozen-calls.json',
+    'ep50/published-calls.json',
+    'ep50/forecast-contracts.json',
+  ]) {
+    fs.unlinkSync(path.join(fixture.root, rel))
+  }
+  const runId = '20260904T070103Z-partial-doc'
+  writeJson(path.join(fixture.root, '.tmp/post-close/latest.json'), {
+    schema_version: 'post-close-operational-witness/v1',
+    run_id: runId,
+    started_at: '2026-09-04T07:01:03Z',
+    updated_at: '2026-09-04T07:03:08Z',
+    status: 'PARTIAL_RESEARCH_ONLY',
+    phase: 'research-only',
+    exit_code: 0,
+    episode: 'auto',
+    node_path: '/fixture/node',
+    node_version: 'v24.13.1',
+    recording_lane_exit_code: -1,
+    release_lane_exit_code: -1,
+    strategy_evaluation_exit_code: -1,
+    message: 'PARTIAL_RESEARCH_ONLY REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING',
+    log_path: '/fixture/post-close.log',
+    partial: {
+      schema: 'post-close-partial-research/v1',
+      episode: 'ep52',
+      air_date: '2026-09-04',
+      run_id: runId,
+      skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'],
+      missing_sections: ['上集公開預告母體（previous-window published-calls）'],
+      recording_ready: false,
+      release_ready: false,
+      publish_ready: false,
+    },
+  })
+  writeJson(path.join(fixture.root, 'ep52/editorial-intake-sources/research/research-documents.json'), {
+    version: 'research-documents/v1',
+    episode: 'ep52',
+    as_of_date: '2026-09-04',
+    retrieved_at: '2026-09-04T19:00:00+08:00',
+    retro_collected: false,
+    documents: [],
+    source_receipts: [],
+    gaps: [{ stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_503' }],
+    complete: false,
+  })
+
+  const built = run(fixture)
+  assert.equal(built.status, 0, `${built.stdout}${built.stderr}`)
+  const brief = readBrief(fixture, 'research')
+  assert.ok(brief.required_inputs.some((input) => input.role === 'research_documents_gap_evidence'))
+  assert.equal(brief.required_inputs.some((input) => input.role === 'research_documents'), false)
+  assert.ok(brief.guardrails.source_policy.some((line) => /manifest 只記傳輸、檔名或格式缺口，已綁作缺口證據/u.test(line)))
+  assert.equal(brief.guardrails.source_policy.includes(RESEARCH_DOCUMENTS_GAP_ONLY_POLICY), false)
+  assert.equal(checkCoworkBrief({ podcastDir: fixture.root, episodeArg: 'ep52', phase: 'research' }).ok, true)
+
+  const ctx = authorContext(fixture.root, 'ep52', 'research')
+  assert.equal(ctx.document_index.complete, false)
+  assert.deepEqual(ctx.document_index.documents, [])
+  assert.deepEqual(ctx.document_index.gaps, [
+    { stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_503' },
+  ])
 })
