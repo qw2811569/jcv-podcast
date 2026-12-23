@@ -148,7 +148,7 @@ class WeeklyFixtures(unittest.TestCase):
                 transport = FixtureTransport({day: pair(day, [('0000','2','3','-1')]) for day in days})
                 with patch.object(w, 'market', reader):
                     result = w.collect(root, end, transport, now=now)
-                path = f'{start}/through-{end}.json'
+                path = f'{start}/through-{end if expected is None else expected[-1]}.json'
                 if expected is None:
                     self.assertEqual(result['status'], 'UNAVAILABLE')
                     self.assertTrue(result['error'].startswith('CALENDAR_UNAVAILABLE: '), result)
@@ -212,6 +212,130 @@ class WeeklyFixtures(unittest.TestCase):
             result = w.collect(root, '2027-03-01', transport, profile)
             self.assertEqual(transport.calls, [])
             self.assertEqual(result['error'], 'NO_TRADING_DAYS')
+
+    def test_holiday_friday_shifts_through_to_last_trading_day(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            days = [f'2026-10-0{d}' for d in range(5, 9)]
+            transport = FixtureTransport({day: pair(day, [('0000', '10', '100', '-50')]) for day in days})
+            result = w.collect(root, '2026-10-09', transport, now=m.dt.datetime(2026, 10, 9, 19, 0, tzinfo=m.TAIPEI))
+            self.assertIsNone(result['error'])
+            self.assertEqual(result['status'], 'FULL_WEEK')
+            self.assertEqual(result['data_date'], '2026-10-08')
+            self.assertEqual(len(transport.calls), 8)
+            json_path = root / 'data-cache/weekly/2026-10-05/through-2026-10-08.json'
+            md_path = root / 'data-cache/weekly/2026-10-05/through-2026-10-08.md'
+            self.assertTrue(json_path.is_file())
+            self.assertTrue(md_path.is_file())
+            self.assertFalse(any('2026-10-09' in p.name for p in root.rglob('*')))
+            md_text = md_path.read_text(encoding='utf-8')
+            self.assertIn('2026-10-05(Mon) ～ 2026-10-08(Thu)', md_text)
+            self.assertNotIn('2026-10-09', md_text)
+            json_text = json_path.read_text(encoding='utf-8')
+            self.assertNotIn('2026-10-09', json_text)
+            payload = json.loads(json_text)['weekly_estimated_top10']
+            self.assertEqual(payload['expected_trading_days'], [m.label(d) for d in days])
+
+    def test_holiday_rerun_after_prior_trading_day_reuses_identical_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            days = [f'2026-10-0{d}' for d in range(5, 9)]
+            data = {day: pair(day, [('0000', '10', '100', '-50')]) for day in days}
+            first = w.collect(root, '2026-10-08', FixtureTransport(data),
+                              now=m.dt.datetime(2026, 10, 8, 19, 0, tzinfo=m.TAIPEI))
+            self.assertIsNone(first['error'])
+            json_path = root / 'data-cache/weekly/2026-10-05/through-2026-10-08.json'
+            md_path = root / 'data-cache/weekly/2026-10-05/through-2026-10-08.md'
+            before_json = json_path.read_bytes()
+            before_md = md_path.read_bytes()
+
+            class Deny:
+                def fetch(self, *args, **kwargs):
+                    raise AssertionError('NO_NETWORK_ON_HOLIDAY_RERUN')
+
+            second = w.collect(root, '2026-10-09', Deny(),
+                               now=m.dt.datetime(2026, 10, 9, 19, 0, tzinfo=m.TAIPEI))
+            self.assertIsNone(second['error'])
+            self.assertEqual(second['data_date'], '2026-10-08')
+            self.assertEqual(second['new_files'], [])
+            self.assertEqual(second['valid_originals'], [])
+            self.assertEqual(json_path.read_bytes(), before_json)
+            self.assertEqual(md_path.read_bytes(), before_md)
+            self.assertFalse(any('2026-10-09' in p.name for p in root.rglob('*')))
+
+    def test_holiday_recovers_missing_prior_trading_day(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            days = [f'2026-10-0{d}' for d in range(5, 9)]
+            data = {day: pair(day, [('0000', '10', '100', '-50')]) for day in days}
+            base_transport = FixtureTransport(data)
+
+            class FlakyTransport:
+                def fetch(self, url, form=None):
+                    if '20261008' in url:
+                        return b'fixture unavailable', {
+                            'source_endpoint': url,
+                            'fetched_at': '2026-10-08T18:20:00+08:00',
+                            'error': 'HTTP 503',
+                        }
+                    return base_transport.fetch(url, form)
+
+            first = w.collect(root, '2026-10-08', FlakyTransport(),
+                              now=m.dt.datetime(2026, 10, 8, 18, 20, tzinfo=m.TAIPEI))
+            self.assertEqual(first['error'], 'INCOMPLETE_TRADING_DAYS')
+            self.assertFalse((root / 'data-cache/weekly').exists())
+
+            recovery = FixtureTransport(data)
+            second = w.collect(root, '2026-10-09', recovery,
+                               now=m.dt.datetime(2026, 10, 9, 19, 0, tzinfo=m.TAIPEI))
+            self.assertIsNone(second['error'])
+            self.assertEqual(second['status'], 'FULL_WEEK')
+            self.assertEqual(second['data_date'], '2026-10-08')
+            self.assertEqual(len(recovery.calls), 2)
+            self.assertTrue((root / 'data-cache/weekly/2026-10-05/through-2026-10-08.json').is_file())
+            self.assertTrue((root / 'data-cache/weekly/2026-10-05/through-2026-10-08.md').is_file())
+            self.assertFalse(any('2026-10-09' in p.name for p in root.rglob('*')))
+
+    def test_midweek_holiday_shifts_to_tuesday_with_week_to_date(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            profile = root / 'calendar.json'
+            profile.write_text(json.dumps(dict(year=2027, canonical_sha256='a' * 64,
+                non_trading_dates=['2027-01-06'])))
+            days = ['2027-01-04', '2027-01-05']
+            transport = FixtureTransport({day: pair(day, [('0000', '10', '100', '-50')]) for day in days})
+            result = w.collect(root, '2027-01-06', transport, profile,
+                               now=m.dt.datetime(2027, 1, 6, 19, 0, tzinfo=m.TAIPEI))
+            self.assertIsNone(result['error'])
+            self.assertEqual(result['status'], 'WEEK_TO_DATE')
+            self.assertEqual(result['data_date'], '2027-01-05')
+            self.assertEqual(len(transport.calls), 4)
+            json_path = root / 'data-cache/weekly/2027-01-04/through-2027-01-05.json'
+            md_path = root / 'data-cache/weekly/2027-01-04/through-2027-01-05.md'
+            self.assertTrue(json_path.is_file())
+            self.assertTrue(md_path.is_file())
+            self.assertFalse(any('2027-01-06' in p.name for p in root.rglob('*')))
+            md_text = md_path.read_text(encoding='utf-8')
+            self.assertIn('2027-01-04(Mon) ～ 2027-01-05(Tue)', md_text)
+            payload = json.loads(json_path.read_text(encoding='utf-8'))['weekly_estimated_top10']
+            self.assertFalse(payload['full_week'])
+
+    def test_normal_trading_tuesday_keeps_through_date(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            days = ['2026-11-02', '2026-11-03']
+            transport = FixtureTransport({day: pair(day, [('0000', '10', '100', '-50')]) for day in days})
+            result = w.collect(root, '2026-11-03', transport,
+                               now=m.dt.datetime(2026, 11, 3, 19, 0, tzinfo=m.TAIPEI))
+            self.assertIsNone(result['error'])
+            self.assertEqual(result['status'], 'WEEK_TO_DATE')
+            self.assertEqual(result['data_date'], '2026-11-03')
+            self.assertEqual(len(transport.calls), 4)
+            json_path = root / 'data-cache/weekly/2026-11-02/through-2026-11-03.json'
+            md_path = root / 'data-cache/weekly/2026-11-02/through-2026-11-03.md'
+            self.assertTrue(json_path.is_file())
+            self.assertTrue(md_path.is_file())
+            self.assertIn('2026-11-02(Mon) ～ 2026-11-03(Tue)', md_path.read_text(encoding='utf-8'))
 
     def test_calendar_and_same_week_validation(self):
         with self.assertRaisesRegex(ValueError,'MONDAY_START'):m.week_dates('2026-11-03','2026-10-30')
