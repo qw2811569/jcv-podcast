@@ -512,7 +512,6 @@ const ORIGINAL_GLOBAL_FIXES = [
   ['中美金', '中美晶'],
   ['環球金', '環球晶'],
   ['矽晶園', '矽晶圓'],
-  ['里程', '力成'],
   ['新興', '欣興'],
   ['華邦金人', '富邦金'],
   ['遠東瀛', '遠東銀'],
@@ -583,7 +582,6 @@ const JP85_NEW_RULES = [
   ['下離拜', '下禮拜'],
   ['法稅會', '法說會'],
   ['疊了', '跌了'],
-  ['疊的', '跌的'],
   ['疊最', '跌最'],
   ['疊到', '跌到'],
   ['疊得', '跌得'],
@@ -624,6 +622,121 @@ const JP85_NEW_RULES = [
   ['光頭控', '光投控'],
   ['新產人', '新產能'],
   ['金元電', '京元電'],
+  ['那疊的就', '那跌的就'],
+  ['那疊的剛', '那跌的剛'],
+  ['那疊的最', '那跌的最'],
+  ['市疊的', '市跌的'],
+  ['都疊的比', '都跌的比'],
+  ['疊的是整', '跌的是整'],
+  ['宅版', '載板'],
+  ['載版', '載板'],
+  ['窄板', '載板'],
+  ['宰版', '載板'],
+  ['宅板', '載板'],
+  ['臺達店', '台達電'],
+  ['華邦店', '華邦電'],
+  ['金箱店', '金像電'],
+  ['利基電', '力積電'],
+  ['連貌', '聯茂'],
+  ['連茂', '聯茂'],
+  ['偉創', '緯創'],
+  ['為癮', '緯穎'],
+  ['維影的', '緯穎的'],
+  ['齊鴻', '奇鋐'],
+  ['奇宏', '奇鋐'],
+  ['七宏', '奇鋐'],
+  ['奇隆', '奇鋐'],
+  ['雙紅', '雙鴻'],
+  ['紅傑科', '宏捷科'],
+  ['宏傑科', '宏捷科'],
+  ['紅傑克', '宏捷科'],
+  ['洪傑克', '宏捷科'],
+  ['藍芽科', '南亞科'],
+  ['南亞克', '南亞科'],
+  ['臺碩', '臺塑'],
+  ['音樂打', '英業達'],
+  ['森達科', '昇達科'],
+  ['申達科', '昇達科'],
+  ['聖誕克', '昇達科'],
+  ['臺耀', '臺燿'],
+  ['合成堂', '禾伸堂'],
+  ['和生堂', '禾伸堂'],
+  ['文茂', '穩懋'],
+  ['旺系', '旺矽'],
+  ['旺西', '旺矽'],
+  ['富巧', '富喬'],
+  ['光投空', '光投控'],
+  ['法術會', '法說會'],
+  ['法輪', '法人'],
+  ['投心', '投信'],
+  ['投薪', '投信'],
+  ['全資股', '權值股'],
+  ['加薪指數', '加權指數'],
+  ['疊了兩層', '跌了兩成'],
+  ['美洲對賬單', '每週對帳單'],
+  ['每週對漲單', '每週對帳單'],
+  ['慈善看板', '持倉看板'],
+  ['職丹看板', '持倉看板'],
+  ['獲利瞭解', '獲利了結'],
+  ['跌升反彈', '跌深反彈'],
+  ['跌身反彈', '跌深反彈'],
+  ['頓化', '鈍化'],
+  ['非誠半導體', '費城半導體'],
+  ['本盈比', '本益比'],
+  ['四項線', '四象限'],
+  ['裁測', '財測'],
+  ['連準會', '聯準會'],
+  ['夜冷', '液冷'],
+  ['格子充', '隔日沖'],
+  ['格子聰', '隔日沖'],
+  ['臺子企', '臺指期'],
+  ['土壤對坐', '土洋對作'],
+  ['土羊對坐', '土洋對作'],
+  ['油電藍氣', '油電燃氣'],
+  ['是隻有', '是只有'],
+  ['是隻要', '是只要'],
+  ['隻剩', '只剩'],
+  ['久待之聲', '韭菜之聲'],
+  ['九太之聲', '韭菜之聲'],
+  ['酒太之聲', '韭菜之聲'],
+  ['我是坤叔', '我是奎叔'],
+  ['看系別', '看戲別'],
+  ['看細別', '看戲別'],
+  ['別單佈局', '別當佈局'],
+  ['流出藥幣', '流出要避'],
+  ['年級公債', '年期公債'],
+  ['權振', '權證'],
+  ['一成期', '一成七'],
+  ['兩成期', '兩成七'],
+  ['里面', '裡面'],
+  ['美股大概賺', '每股大概賺'],
+  ['政管會', '證管會'],
+  ['組織稿', '逐字稿'],
+  ['小蝶', '小跌'],
+  ['對張張', '對帳單'],
+  ['一層二', '一成二'],
+  ['一層三', '一成三'],
+  ['一層六', '一成六'],
+  ['那長龍', '那長榮'],
+  ['那臺藥', '那臺燿'],
+  ['臺藥漲', '臺燿漲'],
+  ['跟機體', '跟記憶體'],
+  ['財策是', '財測是'],
+  ['而且紅海', '而且鴻海'],
+  ['臺波也', '臺玻也'],
+  ['跟建策', '跟健策'],
+  ['揮達這', '輝達這'],
+  ['回答的財報', '輝達的財報'],
+  ['下半年的標股', '下半年的飆股'],
+  ['那微創', '那緯創'],
+  ['的法術', '的法說'],
+  ['像一夜打', '像英業達'],
+  ['那銀幫', '那營邦'],
+  ['到風關', '到封關'],
+  ['是隻會', '是只會'],
+  ['是隻是', '是只是'],
+  ['臺積電', '台積電'],
+  ['外置', '外資'],
 ]
 
 const JP85_MUST_NOT_CHANGE = [
@@ -668,6 +781,29 @@ const JP85_MUST_NOT_CHANGE = [
   '今年收回本金',
   '這一拜大家都很忙',
   'ESIC 這個字照原樣',
+  '兩張圖重疊的地方',
+  '重疊的股票有三檔',
+  '兩份名單重疊的比例',
+  '兩份名單重疊的是哪幾檔',
+  '那疊的層數也要越來越多',
+  '2奈米認證的這個里程碑',
+  '全國具有代表性的公司',
+  '目標股價',
+  '機體掉電的速度',
+  '升息跟緊縮政策',
+  '那緊縮政策可能是必要的',
+  '沒辦法然後他又跌了',
+  '把成本一比就知道',
+  '避險基金空單',
+  '因為颱風關係停班',
+  '工廠物流中心',
+  '產品開發說明',
+  '年尾創新高',
+  '微創手術',
+  '跟風策略',
+  '北歐風裝潢',
+  '當充電站變多',
+  '這個範圍影響很大',
 ]
 
 function formatSrtTime(sec) {
@@ -677,7 +813,7 @@ function formatSrtTime(sec) {
   return `${h}:${m}:${s},000`
 }
 
-test('真實 asr-fixes.json：78 條新規則命中正確、41 句保護例句不變、群聯貿聯不被吃字', () => {
+test('真實 asr-fixes.json：192 條新增規則命中正確、64 句保護例句不變、群聯貿聯不被吃字', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'build-transcript-real-fixes-'))
   try {
     const ep = path.join(root, 'ep99')
@@ -697,7 +833,7 @@ test('真實 asr-fixes.json：78 條新規則命中正確、41 句保護例句�
 
     const timing = JSON.parse(readFileSync(path.join(ep, 'transcript-timing.json'), 'utf8'))
     assert.equal(timing.collapsed_duplicate_cues, 0)
-    assert.equal(timing.cues.length, 120)
+    assert.equal(timing.cues.length, 257)
 
     JP85_NEW_RULES.forEach(([from, to], i) => {
       const actual = timing.cues[i].text
@@ -718,18 +854,71 @@ test('真實 asr-fixes.json：78 條新規則命中正確、41 句保護例句�
   }
 })
 
-test('真實 asr-fixes.json：保留原 60 條、無重複來源字、全部集別零連鎖撞車、_s2twp_only 對齊 global', () => {
+test('真實 asr-fixes.json：全部 251 條 global 規則套完符合表值且整套重跑結果不變', () => {
   const fixTable = JSON.parse(readFileSync(path.join(toolsDir, 'asr-fixes.json'), 'utf8'))
-  assert.deepEqual(fixTable.global.slice(0, 60), ORIGINAL_GLOBAL_FIXES)
-  assert.deepEqual(fixTable.global.slice(60, 138), JP85_NEW_RULES)
-  assert.equal(fixTable.global.length, 138)
+  const sortedGlobal = fixTable.global
+    .filter(([from, to]) => from !== to)
+    .sort((a, b) => b[0].length - a[0].length)
+  const applyGlobal = (s) => {
+    let out = s
+    for (const [from, to] of sortedGlobal) {
+      if (!out.includes(from)) continue
+      out = out.split(from).join(to)
+    }
+    return out
+  }
+
+  for (const [from, to] of fixTable.global) {
+    const first = applyGlobal(from)
+    assert.equal(first, to, `global 規則 ${from} -> ${to} 套用後卻得到 ${first}`)
+    const second = applyGlobal(first)
+    assert.equal(second, first, `global 規則 ${from} -> ${to} 重跑後變成 ${second}`)
+  }
+
+  const root = mkdtempSync(path.join(tmpdir(), 'build-transcript-global-idempotent-'))
+  try {
+    const ep = path.join(root, 'ep99')
+    mkdirSync(ep, { recursive: true })
+    const makeSrt = (texts) => texts.map((text, i) => (
+      `${i + 1}\n${formatSrtTime(i * 2)} --> ${formatSrtTime(i * 2 + 2)}\n${text}\n`
+    )).join('\n')
+
+    const inputs = fixTable.global.map(([from], i) => `(${i + 1}) ${from}`)
+    writeFileSync(path.join(ep, 'fixture.srt'), makeSrt(inputs))
+    const r1 = runBuild(toolsDir, ['--root', root])
+    assert.equal(r1.status, 0, `${r1.stdout}\n${r1.stderr}`)
+    const t1 = JSON.parse(readFileSync(path.join(ep, 'transcript-timing.json'), 'utf8'))
+    assert.equal(t1.collapsed_duplicate_cues, 0)
+    assert.equal(t1.cues.length, fixTable.global.length)
+    fixTable.global.forEach(([, to], i) => {
+      assert.equal(t1.cues[i].text, `(${i + 1}) ${to}`)
+    })
+
+    const pass1Texts = t1.cues.map((c) => c.text)
+    writeFileSync(path.join(ep, 'fixture.srt'), makeSrt(pass1Texts))
+    const r2 = runBuild(toolsDir, ['--root', root])
+    assert.equal(r2.status, 0, `${r2.stdout}\n${r2.stderr}`)
+    const t2 = JSON.parse(readFileSync(path.join(ep, 'transcript-timing.json'), 'utf8'))
+    assert.deepEqual(t2.cues.map((c) => c.text), pass1Texts)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('真實 asr-fixes.json：保留原 59 條、里程移至 ep42、無重複來源字、全部集別零連鎖撞車、_s2twp_only 對齊 global', () => {
+  const fixTable = JSON.parse(readFileSync(path.join(toolsDir, 'asr-fixes.json'), 'utf8'))
+  assert.deepEqual(fixTable.global.slice(0, 59), ORIGINAL_GLOBAL_FIXES)
+  assert.deepEqual(fixTable.global.slice(59, 251), JP85_NEW_RULES)
+  assert.equal(fixTable.global.length, 251)
+
+  assert.equal(fixTable.global.some(([from]) => from === '里程'), false, 'global 不應再有 里程')
+  assert.equal(fixTable.ep42.some(([from, to]) => from === '里程' && to === '力成'), true, 'ep42 應保留 里程→力成')
 
   const globalFroms = fixTable.global.map(([from]) => from)
   assert.equal(new Set(globalFroms).size, globalFroms.length, 'global 不可有重複來源字')
 
   const globalFromSet = new Set(globalFroms)
-  assert.ok(Array.isArray(fixTable._s2twp_only?.from))
-  assert.ok(fixTable._s2twp_only.from.length >= 2)
+  assert.deepEqual(fixTable._s2twp_only?.from, ['迴圈融資', '零元件', '外接來講'])
   for (const from of fixTable._s2twp_only.from) {
     assert.ok(globalFromSet.has(from), `_s2twp_only.from 缺少對應 global 規則：${from}`)
   }
