@@ -357,7 +357,7 @@ function withPublished(f) {
   f.json('published.json', { ...review, platform: 'IG', publication_id: 'synthetic-post',
     published_at: '2026-11-12T16:00:00Z', body: { file: 'body.txt', sha256: sha(body) },
     statement: 'I independently inspected the published text and transcribed every reveal verdict', quotes, items })
-  amend(f, 'attest.json', a => { a.items[0].verdict = ''; delete a.items[1].verdict })
+  amend(f, 'attest.json', a => { a.items[0].verdict = ''; delete a.items[1].verdict; a.items[2].verdict = '' })
   f.args.push('--published-verdicts', 'published.json')
 }
 
@@ -799,3 +799,175 @@ test('JP-76 防退化：大小寫不同的重複宣告結算拒絕，不寫任�
   block(f.freeze(settle), /恰好一行 reveal_card_grade/u)
   assert.deepEqual(f.state(), before)
 })
+
+function setRecording(f, text) {
+  f.write('recording.md', text)
+  amend(f, 'packet.json', p => { p.recording.sha256 = sha(text) })
+}
+
+test('JP-80 名稱不在逐字稿、沒有對照、有合法內文：通過並記 names_not_in_recording，結算與重驗一致', t => {
+  const f = fixture(t)
+  setRecording(f, '甲樣本、丙樣本')
+  withPublished(f)
+  syntheticPrices(f, 'ep72')
+  pass(f.freeze())
+  const recorded = f.read(`${f.archive}/recorded-verdicts.json`)
+  assert.deepEqual(recorded.published_verdicts, {
+    source: '已發布內文（推定）',
+    body_sha256: f.read('published.json').body.sha256,
+    sha256: sha(fs.readFileSync(f.file('published.json'))),
+    names_not_in_recording: ['0002', '0004'],
+  })
+  assert.equal(Object.hasOwn(recorded, 'transcript_aliases'), false)
+  pass(f.verify())
+  pass(f.verify([]))
+  pass(f.freeze(settle))
+  const scoring = f.read('ep72/scoring-population.json')
+  assert.deepEqual(scoring.recorded_evidence.published_verdicts.names_not_in_recording, ['0002', '0004'])
+  pass(f.verify())
+})
+
+test('JP-80 混用對照與內文：有對照的進 transcript_aliases.codes，無對照的進 names_not_in_recording', t => {
+  const f = fixture(t)
+  const text = '[00:05] 假樣，今天\n[00:15] 漲兩成四。\n[00:40] 丙樣本、丁樣本'
+  withAliases(f, text)
+  amend(f, 'aliases.json', a => { a.items.pop() })
+  withPublished(f)
+  syntheticPrices(f, 'ep72')
+  pass(f.freeze())
+  const recorded = f.read(`${f.archive}/recorded-verdicts.json`)
+  assert.deepEqual(recorded.transcript_aliases.codes, ['0001'])
+  assert.deepEqual(recorded.published_verdicts.names_not_in_recording, ['0002'])
+  pass(f.verify())
+  pass(f.freeze(settle))
+  const scoring = f.read('ep72/scoring-population.json')
+  assert.deepEqual(scoring.items[0].inference_levels, ['依聽寫錯字對照推定', '依已發布內文推定'])
+  assert.deepEqual(scoring.items[1].inference_levels, ['依已發布內文推定'])
+  pass(f.verify())
+})
+
+test('JP-80 名稱不在逐字稿、沒有對照、沒有內文：照舊擋錄音缺且不寫檔', t => {
+  const f = fixture(t)
+  setRecording(f, '甲樣本、丙樣本、丁樣本')
+  block(f.freeze(), /錄音缺 乙樣本/u)
+  for (const target of [f.snapshot, f.archive, 'tools/biaotai-history.json']) {
+    assert.equal(fs.existsSync(f.file(target)), false)
+  }
+})
+
+test('JP-80 內文引句少了那一檔名稱：照舊擋', t => {
+  const f = fixture(t)
+  setRecording(f, '甲樣本、丙樣本、丁樣本')
+  withPublished(f)
+  const body = fs.readFileSync(f.file('body.txt'), 'utf8').replace('乙樣本 失準', '0002 失準')
+  f.write('body.txt', body)
+  amend(f, 'published.json', p => {
+    p.body.sha256 = sha(body)
+    p.quotes[1].text = '0002 失準'
+  })
+  block(f.freeze(), /內文引句名稱與簽名列不符/u)
+  assert.equal(fs.existsSync(f.file(f.archive)), false)
+})
+
+for (const [label, change, error] of [
+  ['簽名者未登錄', p => { p.reviewer = 'unregistered' }, /代號/u],
+  ['內文 SHA 不符', p => { p.body.sha256 = '0'.repeat(64) }, /SHA 不符/u],
+]) {
+  test(`JP-80 錄音缺名時內文${label}：照舊擋`, t => {
+    const f = fixture(t)
+    setRecording(f, '甲樣本、丙樣本、丁樣本')
+    withPublished(f)
+    amend(f, 'published.json', change)
+    block(f.freeze(), error)
+    assert.equal(fs.existsSync(f.file(f.archive)), false)
+  })
+}
+
+test('JP-80 卡②判定與內文判定不一致：freeze 與重算 source_refs 的 verify 都擋並指明代號', t => {
+  const f = fixture(t)
+  withPublished(f)
+  amend(f, 'attest.json', a => { a.items[3].verdict = '失準' })
+  block(f.freeze(), /判定不符.*0004/u)
+  assert.equal(fs.existsSync(f.file(f.archive)), false)
+  amend(f, 'attest.json', a => { a.items[3].verdict = '中' })
+  pass(f.freeze())
+  const saved = `${f.archive}/reveal-attestation.json`
+  amend(f, saved, a => { a.items[3].verdict = '失準' })
+  amend(f, f.snapshot, s => { s.source_refs.find(r => r.path === saved).sha256 = sha(fs.readFileSync(f.file(saved))) })
+  block(f.verify(), /判定不符.*0004/u)
+})
+
+test('JP-80 卡②判定空白（空字串、null、省略）且內文有判定：通過並採內文判定', t => {
+  const f = fixture(t)
+  withPublished(f)
+  amend(f, 'attest.json', a => {
+    a.items[0].verdict = ''
+    a.items[1].verdict = null
+    delete a.items[2].verdict
+    a.items[3].verdict = ''
+  })
+  pass(f.freeze())
+  assert.deepEqual(
+    f.read(`${f.archive}/recorded-verdicts.json`).items,
+    f.read('published.json').items.map(({ code, verdict }) => ({ code, verdict })),
+  )
+  pass(f.verify())
+})
+
+test('JP-80 所有名稱都在逐字稿且有內文：names_not_in_recording 為空陣列', t => {
+  const f = fixture(t)
+  withPublished(f)
+  pass(f.freeze())
+  assert.deepEqual(f.read(`${f.archive}/recorded-verdicts.json`).published_verdicts.names_not_in_recording, [])
+  pass(f.verify())
+})
+
+test('JP-80 沒有 names_not_in_recording 的舊收據：凍結態與結算態 verify 都通過且檔案逐位元組不變', t => {
+  const f = fixture(t)
+  withPublished(f)
+  syntheticPrices(f, 'ep72')
+  pass(f.freeze())
+  const encode = value => `${JSON.stringify(value, null, 2)}\n`
+  const recordedPath = `${f.archive}/recorded-verdicts.json`
+  const recorded = f.read(recordedPath)
+  delete recorded.published_verdicts.names_not_in_recording
+  const recordedBytes = encode(recorded)
+  f.write(recordedPath, recordedBytes)
+  const snapshot = f.read(f.snapshot)
+  snapshot.source_refs.find(r => r.path === recordedPath).sha256 = sha(recordedBytes)
+  const snapshotBytes = encode(snapshot)
+  f.write(f.snapshot, snapshotBytes)
+  amend(f, 'tools/biaotai-history.json', h => {
+    h.owner_ruled_cards[0].snapshot_sha256 = sha(snapshotBytes)
+  })
+  const state = () => Object.fromEntries(fs.readdirSync(f.file('.'), { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name)).sort()
+    .map(name => [name, sha(fs.readFileSync(name))]))
+  const beforeFreeze = state()
+  pass(f.verify())
+  pass(f.verify([]))
+  assert.deepEqual(state(), beforeFreeze)
+  pass(f.freeze(settle))
+  const saved = f.read('ep70/owner-ruled-result.json')
+  assert.equal(Object.hasOwn(saved.result.recorded_evidence.published_verdicts, 'names_not_in_recording'), false)
+  const beforeSettle = state()
+  pass(f.verify())
+  pass(f.verify([]))
+  assert.deepEqual(state(), beforeSettle)
+})
+
+for (const [label, mutate] of [
+  ['清空為空陣列', r => { r.published_verdicts.names_not_in_recording = [] }],
+  ['刪除欄位', r => { delete r.published_verdicts.names_not_in_recording }],
+]) {
+  test(`JP-80 竄改 names_not_in_recording（${label}）並重算 source_refs：verify 必擋`, t => {
+    const f = fixture(t)
+    setRecording(f, '甲樣本、丙樣本、丁樣本')
+    withPublished(f)
+    pass(f.freeze())
+    const saved = `${f.archive}/recorded-verdicts.json`
+    amend(f, saved, mutate)
+    amend(f, f.snapshot, s => { s.source_refs.find(r => r.path === saved).sha256 = sha(fs.readFileSync(f.file(saved))) })
+    block(f.verify(), /推定收據/u)
+  })
+}

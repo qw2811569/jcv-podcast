@@ -402,20 +402,23 @@ function validateRetroReveal({ ruling, attestation, registry, aliases, published
   const matched = aliases && validateAliases(aliases, packet, airDate, transcript, attestation.items)
   const items = published ? validatePublished(published, body, packet, airDate, roster.calls, matched) : packet.items
   const inferred = []
+  const namesNotInRecording = []
   for (const [i, item] of attestation.items.entries()) {
     const call = roster.calls[i]
     const blank = item.verdict == null || item.verdict === ''
     requireThat(((published && blank) || RECORDED_VERDICTS.includes(item.verdict)) && RECORDED_VERDICTS.includes(items[i].verdict),
       'recorded 結算目前只認三詞（中、失準、平手），不接受大中或其他判定')
     if (!published) requireThat(item.verdict === items[i].verdict, `卡②轉錄與 recorded 判定不符 ${call.code}`)
+    else if (!blank) requireThat(item.verdict === items[i].verdict, `卡②轉錄與已發布內文判定不符 ${call.code} ${call.name}`)
     const alias = matched?.get(call.code)
     const missing = !transcript.includes(call.name)
-    requireThat(!missing || alias, `錄音缺 ${call.name}`)
-    if (missing || alias?.quoted) inferred.push(call.code)
+    requireThat(!missing || alias || published, `錄音缺 ${call.name}`)
+    if (alias && (missing || alias.quoted)) inferred.push(call.code)
+    else if (missing && published) namesNotInRecording.push(call.code)
   }
   const receipt = {}
   if (aliases) receipt.transcript_aliases = { source: '依聽寫錯字對照推定', codes: inferred, window_seconds: ALIAS_WINDOW_SECONDS, sha256: sha(aliases) }
-  if (published) receipt.published_verdicts = { source: '已發布內文（推定）', body_sha256: sha(body), sha256: sha(published) }
+  if (published) receipt.published_verdicts = { source: '已發布內文（推定）', body_sha256: sha(body), sha256: sha(published), names_not_in_recording: namesNotInRecording }
   return { marker: { ruling_id: ruling.ruling_id, attested_by: attestation.reviewer }, items, receipt }
 }
 
@@ -818,6 +821,15 @@ export function ownerPublicationTiming(snapshot, postedAt, first) {
     posted_before_first_session: Date.parse(postedAt) < Date.parse(`${first}T09:00:00+08:00`), timing_ruling: 'R075' }
 }
 
+// JP-80 前入帳的收據沒有 names_not_in_recording 欄位；只有重播結果也為空陣列時才接受缺欄。
+function matchesPublishedReceipt(saved, replay) {
+  if (isDeepStrictEqual(saved, replay)) return true
+  if (!saved || !replay || typeof saved !== 'object' || Object.hasOwn(saved, 'names_not_in_recording')) return false
+  if (replay.names_not_in_recording.length > 0) return false
+  const { names_not_in_recording: _, ...legacyReplay } = replay
+  return isDeepStrictEqual(saved, legacyReplay)
+}
+
 export function verifyOwnerRuledCard(root, args) {
   const ep = episodeId(args[0])
   const source = option(args, '--source')
@@ -862,7 +874,7 @@ export function verifyOwnerRuledCard(root, args) {
     })
     requireThat(isDeepStrictEqual(recorded.items, replay.items), '已發布內文與封存判定不符')
     requireThat(isDeepStrictEqual(recorded.transcript_aliases, replay.transcript_aliases)
-      && isDeepStrictEqual(recorded.published_verdicts, replay.published_verdicts), 'retro 推定收據不符')
+      && matchesPublishedReceipt(recorded.published_verdicts, replay.published_verdicts), 'retro 推定收據不符')
     if (retro) {
       requireThat(isDeepStrictEqual(snapshot.retro, marker), 'retro 與補帳裁示／審閱者不符')
       const reveal = recorded.reveal_episode.toLowerCase()
