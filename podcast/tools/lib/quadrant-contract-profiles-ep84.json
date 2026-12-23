@@ -1,0 +1,76 @@
+{
+  "effective_from_episode": 84,
+  "benchmark": "excess return vs TAIEX total return (all four quadrants)",
+  "large_hit_rule": "hit 且 |excess| >= 10pp → 公開 verdict 由「中」升「大中」；profile none 不適用",
+  "profile_snapshots": {
+    "quadrants-v2.q1-ambush@2": {
+      "direction": "outperform",
+      "issued_for_new_calls_from": "EP84",
+      "note": "①偷偷埋伏（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（六位小數）；> +2pp 中、>= +10pp 大中、-2pp 至 +2pp 含兩端平手、< -2pp 失準。",
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess > +2",
+        "partial": "-2 <= excess <= +2",
+        "miss": "excess < -2"
+      }
+    },
+    "quadrants-v2.q2-no-chase@3": {
+      "direction": "underperform",
+      "supersedes": "quadrants-v2.q2-no-chase@2",
+      "issued_for_new_calls_from": "EP84",
+      "note": "②追高別上（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（六位小數）；< -2pp 中、<= -10pp 大中、-2pp 至 +2pp 含兩端平手、> +2pp 失準。",
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess < -2",
+        "partial": "-2 <= excess <= +2",
+        "miss": "excess > +2"
+      }
+    },
+    "quadrants-v2.q3-flow-out@2": {
+      "direction": "underperform",
+      "supersedes": "quadrants-v2.q3-flow-out@1",
+      "issued_for_new_calls_from": "EP84",
+      "note": "③流出要避（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（六位小數）；< -2pp 中、<= -10pp 大中、-2pp 至 +2pp 含兩端平手、> +2pp 失準。",
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess < -2",
+        "partial": "-2 <= excess <= +2",
+        "miss": "excess > +2"
+      }
+    },
+    "quadrants-v2.q4-divergence-avoid@4": {
+      "direction": "underperform",
+      "supersedes": "quadrants-v2.q4-divergence-avoid@3",
+      "issued_for_new_calls_from": "EP84",
+      "note": "④看戲別當佈局（2026-12-24 本人裁示）：EP84 名單起四格統一尺，比含股利個股減含股利大盤超額報酬（六位小數）；< -2pp 中、<= -10pp 大中、-2pp 至 +2pp 含兩端平手、> +2pp 失準。",
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess < -2",
+        "partial": "-2 <= excess <= +2",
+        "miss": "excess > +2"
+      }
+    }
+  },
+  "quadrants": [
+    {
+      "quadrant": 1,
+      "scan_key": "main_ranking",
+      "contract_profile": "quadrants-v2.q1-ambush@2"
+    },
+    {
+      "quadrant": 2,
+      "scan_key": "expressed_ranking",
+      "contract_profile": "quadrants-v2.q2-no-chase@3"
+    },
+    {
+      "quadrant": 3,
+      "scan_key": "flow_out_ranking",
+      "contract_profile": "quadrants-v2.q3-flow-out@2"
+    },
+    {
+      "quadrant": 4,
+      "scan_key": "divergence_ranking",
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@4"
+    }
+  ]
+}

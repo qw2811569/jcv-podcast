@@ -5,7 +5,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { checkStoredRevealScan } from '../collect-reveal-scan.mjs'
-import { loadQuadrantContractProfiles } from './quadrant-contract-profiles.mjs'
+import { loadQuadrantContractProfiles, UNIFIED_RULER_FROM_EPISODE } from './quadrant-contract-profiles.mjs'
 import { IMPLEMENTED_STEPS } from './evaluation-plan.mjs'
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
@@ -174,6 +174,7 @@ function validateCard(card, file, manifest, attestation, ep) {
 function buildContracts(roster, scan, profiles, dates, frozenAt) {
   requireThat(scan?.episode === roster.episode, 'scan-roster episode 不符')
   const selected = profiles.quadrants.flatMap(({ quadrant, scan_key: key, contract_profile: profile }) => {
+    if (quadrant === 1 && !Object.hasOwn(scan, key)) return []
     requireThat(Array.isArray(scan[key]), `scan-roster 缺 ${key}`)
     return scan[key].map(row => ({ code: String(row.stock_id), name: row.name, quadrant, profile, status: row.status }))
   })
@@ -185,7 +186,7 @@ function buildContracts(roster, scan, profiles, dates, frozenAt) {
   return {
     schema_version: 'forecast-contracts-v2', episode: roster.episode, parent_population: 'published-calls.json',
     window: { start: dates.window.start, end: dates.window.end },
-    benchmark: 'profile_specific: Q2-Q3 excess return vs TAIEX total return; Q4 individual adjusted total return',
+    benchmark: profiles.benchmark ?? 'profile_specific: Q2-Q3 excess return vs TAIEX total return; Q4 individual adjusted total return',
     evaluation_order: [...IMPLEMENTED_STEPS], large_hit_rule: profiles.large_hit_rule, profile_source: profiles.profile_source,
     profile_snapshots: Object.fromEntries(ids.map(id => [id, profiles.profile_snapshots[id]])),
     contracts: selected.map(row => ({ call_id: `${roster.episode}-${row.code}`, contract_profile: row.profile })),
@@ -253,6 +254,9 @@ function validateReviewTime(value, airDate, label) {
 
 const ALIAS_WINDOW_SECONDS = 10
 const RECORDED_VERDICTS = ['中', '失準', '平手']
+const RECORDED_VERDICTS_EP84 = ['大中', '中', '失準', '平手']
+const isUnifiedRulerEpisode = episode => Number(String(episode).slice(2)) >= UNIFIED_RULER_FROM_EPISODE
+const allowedRecordedVerdicts = episode => isUnifiedRulerEpisode(episode) ? RECORDED_VERDICTS_EP84 : RECORDED_VERDICTS
 const hasText = value => typeof value === 'string' && value.trim().length > 0
 
 function validateRetroReview(doc, packet, airDate, label, statement) {
@@ -376,9 +380,13 @@ function validatePublished(bytes, body, packet, airDate, calls, aliases) {
     '已發布內文原件或 SHA 不符')
   requireThat(Array.isArray(doc.items) && isDeepStrictEqual(doc.items.map(row => row.code), calls.map(row => row.code)),
     '內文判定名單／排序必須 exact 等於 roster')
+  const allowed = allowedRecordedVerdicts(packet.episode)
+  const publishedVerdictError = isUnifiedRulerEpisode(packet.episode)
+    ? '已發布內文判定只認四詞（大中、中、失準、平手）'
+    : '已發布內文判定只認三詞（中、失準、平手）'
   for (const [i, { code, name, verdict }] of doc.items.entries()) {
     requireThat(name === calls[i].name, `內文轉錄姓名不符 ${code}`)
-    requireThat(RECORDED_VERDICTS.includes(verdict), '已發布內文判定只認三詞（中、失準、平手）')
+    requireThat(allowed.includes(verdict), publishedVerdictError)
   }
   validateQuotes(doc, body, aliases)
   return doc.items.map(({ code, verdict }) => ({ code, verdict }))
@@ -403,11 +411,15 @@ function validateRetroReveal({ ruling, attestation, registry, aliases, published
   const items = published ? validatePublished(published, body, packet, airDate, roster.calls, matched) : packet.items
   const inferred = []
   const namesNotInRecording = []
+  const allowed = allowedRecordedVerdicts(packet.episode)
+  const retroVerdictError = isUnifiedRulerEpisode(packet.episode)
+    ? 'recorded 結算只認四詞（大中、中、失準、平手）'
+    : 'recorded 結算目前只認三詞（中、失準、平手），不接受大中或其他判定'
   for (const [i, item] of attestation.items.entries()) {
     const call = roster.calls[i]
     const blank = item.verdict == null || item.verdict === ''
-    requireThat(((published && blank) || RECORDED_VERDICTS.includes(item.verdict)) && RECORDED_VERDICTS.includes(items[i].verdict),
-      'recorded 結算目前只認三詞（中、失準、平手），不接受大中或其他判定')
+    requireThat(((published && blank) || allowed.includes(item.verdict)) && allowed.includes(items[i].verdict),
+      retroVerdictError)
     if (!published) requireThat(item.verdict === items[i].verdict, `卡②轉錄與 recorded 判定不符 ${call.code}`)
     else if (!blank) requireThat(item.verdict === items[i].verdict, `卡②轉錄與已發布內文判定不符 ${call.code} ${call.name}`)
     const alias = matched?.get(call.code)
@@ -439,8 +451,9 @@ function validateRecordedHtml(packet, roster, recording, revealCard) {
   const doc = parse(revealCard.toString('utf8'))
   const roles = descendants(doc, n => attribute(n, 'data-role') === 'reveal')
   const rows = roles.flatMap(role => descendants(role, n => n.tagName === 'tr'))
+  const allowed = allowedRecordedVerdicts(packet.episode)
   for (const item of packet.items) {
-    requireThat(['中', '失準', '平手'].includes(item.verdict), 'recorded verdict 非公開四詞')
+    requireThat(allowed.includes(item.verdict), 'recorded verdict 非公開四詞')
     const call = roster.calls.find(row => row.code === item.code)
     const matches = rows.filter(row => {
       const identity = row.childNodes?.find(n => n.tagName === 'td')
@@ -641,7 +654,7 @@ export async function freezeOwnerRuledCard(root, args) {
     const scanFile = option(args, '--scan-roster')
     requireThat(!args.includes('--contract-profiles'), 'profile 只讀 repo 來源，不接受 --contract-profiles')
     requireThat(scanFile, 'contract 模式須 --scan-roster')
-    scan = json(scanFile); profiles = loadQuadrantContractProfiles()
+    scan = json(scanFile); profiles = loadQuadrantContractProfiles(ep)
     const importedFile = option(args, '--frozen-contracts')
     if (importedFile) {
       contractBytes = fs.readFileSync(importedFile)
@@ -891,7 +904,7 @@ export function verifyOwnerRuledCard(root, args) {
   for (const [key, value] of Object.entries(expected)) requireThat(isDeepStrictEqual(snapshot[key], value), `registry 推導欄位不符 ${key}`)
   requireThat(['recorded', 'contract'].includes(snapshot.verdict_source), 'verdict_source 非法')
   if (snapshot.verdict_source === 'contract') {
-    const profiles = loadQuadrantContractProfiles()
+    const profiles = loadQuadrantContractProfiles(ep)
     requireThat(isDeepStrictEqual(decode('contract-profiles.json'), profiles), 'repo profile source 與封存來源不符')
     const contracts = decode('forecast-contracts.json')
     const expectedContract = buildContracts(decode('roster.json'), decode('scan-roster.json'), profiles, expected, contracts?.frozen_at)
@@ -1060,7 +1073,7 @@ function ownerRecordedResult(snapshot, packet, recorded, grade) {
     const excess = raw - benchmarkReturn
     requireThat(Number.isFinite(raw) && Number.isFinite(excess), '開獎報酬非有限數')
     const verdict = recorded.items.find(row => row.code === call.code)?.verdict
-    requireThat(['中', '失準', '平手'].includes(verdict), '缺 recorded verdict')
+    requireThat(allowedRecordedVerdicts(snapshot.episode).includes(verdict), '缺 recorded verdict')
     return { stock: `${call.name} ${call.code}`, call_id: call.call_id, quadrant: call.quadrant, verdict, verdict_source: 'recorded',
       ...inference(aliases?.codes.includes(call.code)),
       card_evidence: snapshot.card_source.endsWith('.png') ? `${snapshot.episode.toLowerCase()}/${MODE}/card-evidence.html` : snapshot.card_source, price_start: from, price_end: to, return_pct: raw, excess_pp: excess, case_status: 'closed' }
