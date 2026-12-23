@@ -481,3 +481,559 @@ test('N6：--audio 不能繞過上架音檔的 SHA 檢查；指向不同音檔�
     })
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
+
+const ORIGINAL_GLOBAL_FIXES = [
+  ['眾賽斯社會', '韭菜之聲'],
+  ['酒菜之聲', '韭菜之聲'],
+  ['九菜之聲', '韭菜之聲'],
+  ['韓國菜之聲,我是虧書', '韭菜之聲,我是奎叔'],
+  ['韭菜之聲我是葵叔', '韭菜之聲我是奎叔'],
+  ['揮打的股價', '輝達的股價'],
+  ['放空那個揮打', '放空那個輝達'],
+  ['揮打供應店', '輝達供應鏈'],
+  ['揮打佔他營收', '輝達佔他營收'],
+  ['散戶、受險、關股', '散戶、壽險、官股'],
+  ['八大關股', '八大官股'],
+  ['關股行庫', '官股行庫'],
+  ['關股金控', '官股金控'],
+  ['都是關股在接', '都是官股在接'],
+  ['輝達的棋犬', '輝達的期權'],
+  ['我的棋犬', '我的期權'],
+  ['流出要幣', '流出要避'],
+  ['看起別當佈局', '看戲別當佈局'],
+  ['看起別張佈局', '看戲別當佈局'],
+  ['看計別當佈局', '看戲別當佈局'],
+  ['看戲別章佈局', '看戲別當佈局'],
+  ['磁帳根本', '持倉看板'],
+  ['子彈幹板', '持倉看板'],
+  ['微影', '緯穎'],
+  ['偽創', '緯創'],
+  ['中美金', '中美晶'],
+  ['環球金', '環球晶'],
+  ['矽晶園', '矽晶圓'],
+  ['新興', '欣興'],
+  ['華邦金人', '富邦金'],
+  ['遠東瀛', '遠東銀'],
+  ['音樂達', '英業達'],
+  ['連總會', '聯準會'],
+  ['迴圈融資', '循環融資'],
+  ['出全息', '除權息'],
+  ['貴買', '櫃買'],
+  ['加選', '加權'],
+  ['簡達', '簡大'],
+  ['創新版', '創新板'],
+  ['油漆燃氣', '油電燃氣'],
+  ['漲跌加速', '漲跌家數'],
+  ['洗得上溫暖', '洗三溫暖'],
+  ['幾漲幾跌', '急漲急跌'],
+  ['算總漲', '算總帳'],
+  ['互相對坐', '互相對做'],
+  ['子彈幹嘛', '持倉看板'],
+  ['日月光跟星星', '日月光跟欣興'],
+  ['租群表態', '族群表態'],
+  ['量金金', '矽晶圓'],
+  ['雙脈破月線', '雙賣破月線'],
+  ['唯創', '緯創'],
+  ['摘盤', '載板'],
+  ['農資結構', '融資結構'],
+  ['外接來講', '外資來講'],
+  ['買涮涮的錢', '買算力的錢'],
+  ['我是魁叔', '我是奎叔'],
+  ['掉軌', '弔詭'],
+  ['美國公在那邊', '美國公司那邊'],
+]
+
+const JP85_NEW_RULES = [
+  ['我是葵叔', '我是奎叔'],
+  ['我是龜叔', '我是奎叔'],
+  ['我是虧書', '我是奎叔'],
+  ['揮打', '輝達'],
+  ['灰打', '輝達'],
+  ['黃任勳', '黃仁勳'],
+  ['黃文勳', '黃仁勳'],
+  ['黃連鈞', '黃仁勳'],
+  ['黃陽新', '黃仁勳'],
+  ['黃陽俊', '黃仁勳'],
+  ['臺光店', '臺光電'],
+  ['臺廣電', '臺光電'],
+  ['臺大店', '台達電'],
+  ['金像店', '金像電'],
+  ['藍電', '南電'],
+  ['藍店', '南電'],
+  ['錦碩', '景碩'],
+  ['錦縮', '景碩'],
+  ['趙鳳金', '兆豐金'],
+  ['臺子期', '臺指期'],
+  ['臺子級', '臺指期'],
+  ['進空單', '淨空單'],
+  ['其實關股', '其實官股'],
+  ['覺得關股', '覺得官股'],
+  ['所以關股', '所以官股'],
+  ['我們的關股', '我們的官股'],
+  ['就是關股', '就是官股'],
+  ['投信跟關股', '投信跟官股'],
+  ['大戶跟關股', '大戶跟官股'],
+  ['那關股', '那官股'],
+  ['土羊對座', '土洋對作'],
+  ['同伯基板', '銅箔基板'],
+  ['最高別上', '追高別上'],
+  ['放在流出要比', '放在流出要避'],
+  ['下離拜', '下禮拜'],
+  ['法稅會', '法說會'],
+  ['疊了', '跌了'],
+  ['疊最', '跌最'],
+  ['疊到', '跌到'],
+  ['疊得', '跌得'],
+  ['抗疊', '抗跌'],
+  ['賬', '帳'],
+  ['1x', '1成'],
+  ['2x', '2成'],
+  ['3x', '3成'],
+  ['4x', '4成'],
+  ['5x', '5成'],
+  ['6x', '6成'],
+  ['7x', '7成'],
+  ['8x', '8成'],
+  ['9x', '9成'],
+  ['這一半', '這一拜'],
+  ['零元件', '零組件'],
+  ['志邦', '智邦'],
+  ['波線部', '玻纖布'],
+  ['世新', '世芯'],
+  ['星星', '欣興'],
+  ['群聯貿聯', '群聯、貿聯'],
+  ['聯貿', '聯茂'],
+  ['黃連勳', '黃仁勳'],
+  ['黃遠勳', '黃仁勳'],
+  ['黃瑞勳', '黃仁勳'],
+  ['真鼎', '臻鼎'],
+  ['紅結科', '宏捷科'],
+  ['文貌', '穩懋'],
+  ['大力光', '大立光'],
+  ['漢祥', '漢翔'],
+  ['萬論', '萬潤'],
+  ['之拓紅宇', '資拓宏宇'],
+  ['回答晶片', '輝達晶片'],
+  ['擴敞', '擴廠'],
+  ['富橋', '富喬'],
+  ['聯發哥', '聯發科'],
+  ['光頭控', '光投控'],
+  ['新產人', '新產能'],
+  ['金元電', '京元電'],
+  ['那疊的就', '那跌的就'],
+  ['那疊的剛', '那跌的剛'],
+  ['那疊的最', '那跌的最'],
+  ['市疊的', '市跌的'],
+  ['宅版', '載板'],
+  ['載版', '載板'],
+  ['窄板', '載板'],
+  ['宰版', '載板'],
+  ['宅板', '載板'],
+  ['臺達店', '台達電'],
+  ['華邦店', '華邦電'],
+  ['金箱店', '金像電'],
+  ['利基電', '力積電'],
+  ['連貌', '聯茂'],
+  ['連茂', '聯茂'],
+  ['偉創', '緯創'],
+  ['為癮', '緯穎'],
+  ['維影的', '緯穎的'],
+  ['齊鴻', '奇鋐'],
+  ['奇宏', '奇鋐'],
+  ['七宏', '奇鋐'],
+  ['奇隆', '奇鋐'],
+  ['雙紅', '雙鴻'],
+  ['紅傑科', '宏捷科'],
+  ['宏傑科', '宏捷科'],
+  ['紅傑克', '宏捷科'],
+  ['洪傑克', '宏捷科'],
+  ['藍芽科', '南亞科'],
+  ['南亞克', '南亞科'],
+  ['臺碩', '臺塑'],
+  ['音樂打', '英業達'],
+  ['森達科', '昇達科'],
+  ['申達科', '昇達科'],
+  ['聖誕克', '昇達科'],
+  ['臺耀', '臺燿'],
+  ['合成堂', '禾伸堂'],
+  ['和生堂', '禾伸堂'],
+  ['文茂', '穩懋'],
+  ['旺系', '旺矽'],
+  ['旺西', '旺矽'],
+  ['富巧', '富喬'],
+  ['光投空', '光投控'],
+  ['法術會', '法說會'],
+  ['投心', '投信'],
+  ['投薪', '投信'],
+  ['全資股', '權值股'],
+  ['加薪指數', '加權指數'],
+  ['美洲對賬單', '每週對帳單'],
+  ['每週對漲單', '每週對帳單'],
+  ['慈善看板', '持倉看板'],
+  ['職丹看板', '持倉看板'],
+  ['獲利瞭解', '獲利了結'],
+  ['跌升反彈', '跌深反彈'],
+  ['跌身反彈', '跌深反彈'],
+  ['頓化', '鈍化'],
+  ['非誠半導體', '費城半導體'],
+  ['本盈比', '本益比'],
+  ['四項線', '四象限'],
+  ['裁測', '財測'],
+  ['連準會', '聯準會'],
+  ['夜冷', '液冷'],
+  ['格子充', '隔日沖'],
+  ['格子聰', '隔日沖'],
+  ['臺子企', '臺指期'],
+  ['土壤對坐', '土洋對作'],
+  ['土羊對坐', '土洋對作'],
+  ['油電藍氣', '油電燃氣'],
+  ['是隻有', '是只有'],
+  ['是隻要', '是只要'],
+  ['隻剩', '只剩'],
+  ['久待之聲', '韭菜之聲'],
+  ['九太之聲', '韭菜之聲'],
+  ['酒太之聲', '韭菜之聲'],
+  ['我是坤叔', '我是奎叔'],
+  ['看系別', '看戲別'],
+  ['看細別', '看戲別'],
+  ['別單佈局', '別當佈局'],
+  ['流出藥幣', '流出要避'],
+  ['年級公債', '年期公債'],
+  ['里面', '裡面'],
+  ['政管會', '證管會'],
+  ['組織稿', '逐字稿'],
+  ['小蝶', '小跌'],
+  ['對張張', '對帳單'],
+  ['一層二', '一成二'],
+  ['一層三', '一成三'],
+  ['一層六', '一成六'],
+  ['那長龍', '那長榮'],
+  ['那臺藥', '那臺燿'],
+  ['臺藥漲', '臺燿漲'],
+  ['財策是', '財測是'],
+  ['臺波也', '臺玻也'],
+  ['跟建策', '跟健策'],
+  ['揮達這', '輝達這'],
+  ['回答的財報', '輝達的財報'],
+  ['下半年的標股', '下半年的飆股'],
+  ['那微創', '那緯創'],
+  ['的法術', '的法說'],
+  ['像一夜打', '像英業達'],
+  ['那銀幫', '那營邦'],
+  ['到風關', '到封關'],
+  ['是隻會', '是只會'],
+  ['是隻是', '是只是'],
+  ['臺積電', '台積電'],
+  ['法輪雙買', '法人雙買'],
+  ['法輪連續', '法人連續'],
+  ['法輪方向', '法人方向'],
+  ['法輪報告', '法人報告'],
+  ['法輪裡面', '法人裡面'],
+  ['法輪動作', '法人動作'],
+  ['法輪其實', '法人其實'],
+  ['法輪這三天', '法人這三天'],
+  ['封測跟機體', '封測跟記憶體'],
+  ['形狀跟機體', '形狀跟記憶體'],
+  ['而且紅海南亞科', '而且鴻海南亞科'],
+  ['而且紅海最讓人', '而且鴻海最讓人'],
+  ['疊了兩層三', '跌了兩成三'],
+  ['疊了兩層四', '跌了兩成四'],
+  ['疊了兩層五', '跌了兩成五'],
+  ['疊了兩層左右', '跌了兩成左右'],
+  ['店也疊了兩層', '店也跌了兩成'],
+  ['疊的是整個市場', '跌的是整個市場'],
+  ['都疊的比台積', '都跌的比台積'],
+  ['都疊的比臺積', '都跌的比臺積'],
+  ['投信會對坐', '投信會對作'],
+  ['投信對坐', '投信對作'],
+  ['兩邊對坐', '兩邊對作'],
+  ['一成期的股份', '一成七的股份'],
+  ['跌了一成期', '跌了一成七'],
+  ['此股是兩成期', '持股是兩成七'],
+  ['美股大概賺了14塊', '每股大概賺了14塊'],
+  ['輝打', '輝達'],
+  ['是隻能', '是只能'],
+  ['是隻把', '是只把'],
+  ['隻單看', '只單看'],
+  ['那隻能提醒', '那只能提醒'],
+]
+
+const JP85_MUST_NOT_CHANGE = [
+  '連續跌停加速了融資斷頭',
+  '外資流出要逼近百億元',
+  '相關股票都漲',
+  '有關股市的消息',
+  '跟它相關股價',
+  '2005年那一次',
+  '臺大電機系畢業',
+  '全臺藥局',
+  '這一臺波音飛機',
+  '用自主技術做的',
+  '主機處理器',
+  '均線動能轉強',
+  '算出估值',
+  '眉頭緊鎖',
+  '兩個數字疊加在一起',
+  '晶片堆疊十二層',
+  '兩張圖重疊',
+  '流出要比上週多',
+  '關股東會什麼事',
+  '他回答的問題很好',
+  '記者問他他回答現在還不確定',
+  '1塊7毛5乘以4',
+  '高利率環境',
+  '紅海航線繞道',
+  '大排長龍',
+  '理財策略',
+  '開發財車送貨',
+  '收回土地',
+  '發揮達到極致',
+  '這種思維影響很大',
+  '電臺播出',
+  '兩層板跟八層板',
+  '分三層來看',
+  '那隻股票',
+  '支援新的晶片',
+  '穿戴裝置',
+  '申報檔案',
+  '外資到貨時間',
+  '今年收回本金',
+  '這一拜大家都很忙',
+  'ESIC 這個字照原樣',
+  '兩張圖重疊的地方',
+  '重疊的股票有三檔',
+  '兩份名單重疊的比例',
+  '兩份名單重疊的是哪幾檔',
+  '那疊的層數也要越來越多',
+  '2奈米認證的這個里程碑',
+  '全國具有代表性的公司',
+  '目標股價',
+  '機體掉電的速度',
+  '升息跟緊縮政策',
+  '那緊縮政策可能是必要的',
+  '沒辦法然後他又跌了',
+  '把成本一比就知道',
+  '避險基金空單',
+  '因為颱風關係停班',
+  '工廠物流中心',
+  '產品開發說明',
+  '年尾創新高',
+  '微創手術',
+  '跟風策略',
+  '北歐風裝潢',
+  '當充電站變多',
+  '這個範圍影響很大',
+  '資金無法輪動',
+  '族群沒辦法輪動',
+  'CPO 要用外置光源',
+  '外置雷射',
+  '今天加權振幅八百點',
+  '漢翔做發動機跟機體',
+  '而且紅海航線繞道',
+  '兩份名單重疊的是整個族群',
+  '每一代都疊的比上一代高',
+  '外資絕對坐不住',
+  '減了兩成期貨部位',
+  '加了一成期貨部位',
+  '我今年美股大概賺兩成',
+  '那隻能漲停的股票',
+]
+
+function formatSrtTime(sec) {
+  const h = String(Math.floor(sec / 3600)).padStart(2, '0')
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0')
+  const s = String(sec % 60).padStart(2, '0')
+  return `${h}:${m}:${s},000`
+}
+
+test('真實 asr-fixes.json：212 條新增規則命中正確、78 句保護例句不變、群聯貿聯不被吃字', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'build-transcript-real-fixes-'))
+  try {
+    const ep = path.join(root, 'ep99')
+    mkdirSync(ep, { recursive: true })
+    const cueTexts = [
+      ...JP85_NEW_RULES.map(([from], i) => `(${i + 1}) ${from}`),
+      ...JP85_MUST_NOT_CHANGE,
+      '群聯貿聯都漲',
+    ]
+    const srt = cueTexts.map((text, i) => (
+      `${i + 1}\n${formatSrtTime(i * 2)} --> ${formatSrtTime(i * 2 + 2)}\n${text}\n`
+    )).join('\n')
+    writeFileSync(path.join(ep, 'fixture.srt'), srt)
+
+    const result = runBuild(toolsDir, ['--root', root, '--srt', 'ep99/fixture.srt'])
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
+
+    const timing = JSON.parse(readFileSync(path.join(ep, 'transcript-timing.json'), 'utf8'))
+    assert.equal(timing.collapsed_duplicate_cues, 0)
+    assert.equal(timing.cues.length, 291)
+
+    JP85_NEW_RULES.forEach(([from, to], i) => {
+      const actual = timing.cues[i].text
+      assert.equal(actual, `(${i + 1}) ${to}`, `規則 ${i + 1} (${from} -> ${to}) 輸出不符`)
+      assert.equal(actual.includes(from), false, `規則 ${i + 1} 殘留原錯字 ${from}`)
+    })
+
+    const keepStart = JP85_NEW_RULES.length
+    JP85_MUST_NOT_CHANGE.forEach((sentence, i) => {
+      assert.equal(timing.cues[keepStart + i].text, sentence, `保護例句 ${i + 1} 被誤改`)
+    })
+
+    const pairText = timing.cues[keepStart + JP85_MUST_NOT_CHANGE.length].text
+    assert.equal(pairText, '群聯、貿聯都漲')
+    assert.equal(pairText.includes('群聯茂聯'), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('真實 asr-fixes.json：全部 270 條 global 規則套完符合表值且整套重跑結果不變', () => {
+  const fixTable = JSON.parse(readFileSync(path.join(toolsDir, 'asr-fixes.json'), 'utf8'))
+  const sortedGlobal = fixTable.global
+    .filter(([from, to]) => from !== to)
+    .sort((a, b) => b[0].length - a[0].length)
+  const applyGlobal = (s) => {
+    let out = s
+    for (const [from, to] of sortedGlobal) {
+      if (!out.includes(from)) continue
+      out = out.split(from).join(to)
+    }
+    return out
+  }
+
+  for (const [from, to] of fixTable.global) {
+    const first = applyGlobal(from)
+    assert.equal(first, to, `global 規則 ${from} -> ${to} 套用後卻得到 ${first}`)
+    const second = applyGlobal(first)
+    assert.equal(second, first, `global 規則 ${from} -> ${to} 重跑後變成 ${second}`)
+  }
+
+  const root = mkdtempSync(path.join(tmpdir(), 'build-transcript-global-idempotent-'))
+  try {
+    const ep = path.join(root, 'ep99')
+    mkdirSync(ep, { recursive: true })
+    const makeSrt = (texts) => texts.map((text, i) => (
+      `${i + 1}\n${formatSrtTime(i * 2)} --> ${formatSrtTime(i * 2 + 2)}\n${text}\n`
+    )).join('\n')
+
+    const inputs = fixTable.global.map(([from], i) => `(${i + 1}) ${from}`)
+    writeFileSync(path.join(ep, 'fixture.srt'), makeSrt(inputs))
+    const r1 = runBuild(toolsDir, ['--root', root])
+    assert.equal(r1.status, 0, `${r1.stdout}\n${r1.stderr}`)
+    const t1 = JSON.parse(readFileSync(path.join(ep, 'transcript-timing.json'), 'utf8'))
+    assert.equal(t1.collapsed_duplicate_cues, 0)
+    assert.equal(t1.cues.length, fixTable.global.length)
+    fixTable.global.forEach(([, to], i) => {
+      assert.equal(t1.cues[i].text, `(${i + 1}) ${to}`)
+    })
+
+    const pass1Texts = t1.cues.map((c) => c.text)
+    writeFileSync(path.join(ep, 'fixture.srt'), makeSrt(pass1Texts))
+    const r2 = runBuild(toolsDir, ['--root', root])
+    assert.equal(r2.status, 0, `${r2.stdout}\n${r2.stderr}`)
+    const t2 = JSON.parse(readFileSync(path.join(ep, 'transcript-timing.json'), 'utf8'))
+    assert.deepEqual(t2.cues.map((c) => c.text), pass1Texts)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('真實 asr-fixes.json：保留原 58 條、里程移至 ep42、無重複來源字、全部集別零連鎖撞車、_s2twp_only 對齊 global', () => {
+  const fixTable = JSON.parse(readFileSync(path.join(toolsDir, 'asr-fixes.json'), 'utf8'))
+  assert.deepEqual(fixTable.global.slice(0, 58), ORIGINAL_GLOBAL_FIXES)
+  assert.deepEqual(fixTable.global.slice(58, 270), JP85_NEW_RULES)
+  assert.equal(fixTable.global.length, 270)
+
+  assert.equal(fixTable.global.some(([from]) => from === '里程'), false, 'global 不應再有 里程')
+  assert.equal(fixTable.ep42.some(([from, to]) => from === '里程' && to === '力成'), true, 'ep42 應保留 里程→力成')
+
+  const globalFroms = fixTable.global.map(([from]) => from)
+  assert.equal(new Set(globalFroms).size, globalFroms.length, 'global 不可有重複來源字')
+
+  const globalFromSet = new Set(globalFroms)
+  assert.deepEqual(fixTable._s2twp_only?.from, ['迴圈融資', '零元件', '外接來講'])
+  for (const from of fixTable._s2twp_only.from) {
+    assert.ok(globalFromSet.has(from), `_s2twp_only.from 缺少對應 global 規則：${from}`)
+  }
+
+  const stage = (key) => (fixTable[key] || [])
+    .filter(([from, to]) => from !== to)
+    .sort((a, b) => b[0].length - a[0].length)
+
+  const epKeys = Object.keys(fixTable).filter((k) => /^ep[1-9]\d*$/.test(k))
+  assert.ok(epKeys.length >= 20, `預期至少 20 個集別，實際 ${epKeys.length}`)
+  assert.ok(epKeys.includes('ep42'))
+  assert.ok(epKeys.includes('ep65'))
+
+  for (const ep of epKeys) {
+    const stages = [['global', stage('global')], [ep, stage(ep)]]
+    const fixes = stages.flatMap(([, list]) => list)
+    const collisions = []
+    for (const [, list] of stages) {
+      for (const [fromA, toA] of list) {
+        for (const [fromB, toB] of fixes) {
+          if (fromA === fromB) continue
+          if (toA.includes(fromB)) collisions.push(`${ep}: ${fromA}->${toA} 會再被 ${fromB}->${toB} 吃到`)
+        }
+      }
+    }
+    assert.deepEqual(collisions, [], `${ep} 發生連鎖撞車`)
+  }
+})
+
+test('OpenCC 轉換設定：三支備用轉錄工具皆已移除 s2twp 並改用 s2tw', () => {
+  const repoRoot = path.resolve(toolsDir, '../..')
+  const targets = [
+    'podcast/tools/transcribe-mlx.py',
+    'podcast/vendor/transcription/transcribe.py',
+    'podcast/tools/run-postrecord-drive.py',
+  ]
+  for (const rel of targets) {
+    const content = readFileSync(path.join(repoRoot, rel), 'utf8')
+    assert.equal(content.includes('s2twp'), false, `${rel} 不得殘留 s2twp`)
+    assert.equal(content.includes('s2tw'), true, `${rel} 必須使用 s2tw`)
+  }
+})
+
+test('真實 asr-fixes.json：ep55、ep63、ep65 三條集別規則經真 build-transcript.mjs 命中正確', () => {
+  const cases = [
+    ['ep55', '臺積電的田喜有帶動', '台積電的填息有帶動'],
+    ['ep63', '臺積電的發售', '台積電的法說'],
+    ['ep65', '齊鴻葉達', '奇鋐、葉達〔ASR·待確認〕'],
+  ]
+  const root = mkdtempSync(path.join(tmpdir(), 'build-transcript-ep-fixes-'))
+  try {
+    for (const [ep, input, expected] of cases) {
+      const epDir = path.join(root, ep)
+      mkdirSync(epDir, { recursive: true })
+      writeFileSync(path.join(epDir, 'fixture.srt'), `1\n00:00:00,000 --> 00:00:02,000\n${input}\n`)
+      const result = spawnSync(
+        process.execPath,
+        [path.join(toolsDir, 'build-transcript.mjs'), ep, '--root', root, '--srt', `${ep}/fixture.srt`],
+        { encoding: 'utf8' },
+      )
+      assert.equal(result.status, 0, `${ep}: ${result.stdout}\n${result.stderr}`)
+      const timing = JSON.parse(readFileSync(path.join(epDir, 'transcript-timing.json'), 'utf8'))
+      assert.equal(timing.cues.length, 1)
+      assert.equal(timing.cues[0].text, expected, `${ep} (${input}) 輸出不符`)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('真實 asr-fixes.json：「輝打疊了」經真 build-transcript.mjs 跑一次即變「輝達跌了」', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'build-transcript-huidie-'))
+  try {
+    const ep = path.join(root, 'ep99')
+    mkdirSync(ep, { recursive: true })
+    writeFileSync(path.join(ep, 'fixture.srt'), '1\n00:00:00,000 --> 00:00:02,000\n輝打疊了\n')
+    const result = runBuild(toolsDir, ['--root', root])
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
+    const timing = JSON.parse(readFileSync(path.join(ep, 'transcript-timing.json'), 'utf8'))
+    assert.equal(timing.cues.length, 1)
+    assert.equal(timing.cues[0].text, '輝達跌了')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

@@ -56,7 +56,7 @@ def main():
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     result = mlx_whisper.transcribe(str(audio), path_or_hf_repo=args.model,
                                    language="zh", initial_prompt=prompt, verbose=False)
-    converter = OpenCC("s2twp")
+    converter = OpenCC("s2tw")
     segments = []
     for segment in result["segments"]:
         content = converter.convert(segment["text"].strip())
