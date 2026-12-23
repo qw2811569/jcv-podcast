@@ -44,7 +44,7 @@
 python3 podcast/tools/drive-cycle.py --state-root <原state-root> --recover-key <原YYYY-MM-DD-wed或fri> --readback-receipt <既有收據.json> --readback-receipt-sha256 <exact-sha256>
 ```
 
-此命令僅讀本地封包，無 Drive adapter／launcher。只接受帶 READY preparation 的 `UPLOAD_INTENT_UNKNOWN`，或 upload 階段且保有 delivered receipt 的 STOPPED；prepare／timeout STOP 不可恢復。完整驗明才接續 DONE；無法驗明保原 STOPPED／UNKNOWN bytes，另寫具名 readback audit，記 operator 信任之 SHA-pinned receipt 的來源路徑、expected／actual SHA 及驗過的 event log 來源／SHA。成功保留 `before-readback.json`。舊收據若丟失 preparation、事件缺漏或 Drive 尚無足夠 readback seam，保留安全 STOPPED，交 owner 補只讀原件，不能重送或重設 intent。不得與 `--run-root`、`--replay-manifest`、一般執行／verify-only 參數混用。
+此命令僅讀本地封包，無 Drive adapter／launcher。只接受帶 READY preparation 的 `UPLOAD_INTENT_UNKNOWN`，或 upload 階段且保有 delivered receipt 的 STOPPED；prepare／timeout STOP 不可恢復。完整驗明才接續 DONE；無法驗明保原 STOPPED／UNKNOWN bytes，另寫具名 readback audit，記 operator 信任之 SHA-pinned receipt 的來源路徑、expected／actual SHA 及驗過的 event log 來源／SHA。成功保留 `before-readback.json`。舊收據若丟失 preparation、事件缺漏或 Drive 尚無足夠 readback seam，保留安全 STOPPED，交 owner 補只讀原件，不能重送或重設 intent。不得與 `--run-root`、`--replay-manifest`、一般執行／verify-only 參數混用。週三首批讀回補證成 DONE 後，17:10 以前再跑一次一般執行，才會接補送。
 
 ## 圖卡材料（lane-7d4：已接入 packet builder／collector／receipt consumer）
 
@@ -91,6 +91,6 @@ manifest.previous_feed_packet_sha256（第 1 次 packet）。已切別集、phas
 - 週三、週五首批（`feed_number=1`，不含 `late_first`）只要該集數字齊全即立刻送出第一包；研究重點（`cowork/brief.research.json`）與數字同一次齊備則一包送完不補送。數字未齊時仍等至原截止（週三 16:30、週五 16:00）。
 - `readiness.json` 與 `upload-manifest.json` 另帶 `numbers_ready`（布林）與 `send_reason`（`research`／`numbers`／`cutoff`）；`status`、`core_ready`、`gaps` 語義不變。
 - 首批 `DONE`／`ALREADY_DONE` 且 `core_ready` 不為 true 時，同一程序接著執行一次補送（不加排程）：最晚週三 17:10、週五 16:30（Asia/Taipei）。研究重點齊備（JP-79 容量跳過的 PDF 列入 gaps，不擋補送）且有新檔即送；截止無新檔回 `NO_NEW_FILES`、不上傳、不寫狀態檔、離開碼 0，只留 `state/noops/<date>-<slot>-supplement.json`。
-- 補送只送第一包未送過的新檔，以及研究重點 `required_inputs` 新釘 SHA 的改版檔（不覆蓋、不改名、不刪舊檔，在 `START-HERE-EP<N>-supplement.md` 註明取代關係），並附 `START-HERE-EP<N>-supplement.md`、`feed-status.json` 與與第一包 bytes 完全相同的 `session-packet.json`（走 `existing_id_exact`，回 `REUSED`）。不送 card-materials，不送 method。
+- 補送只送第一包未送過的新檔，以及研究重點 `required_inputs` 新釘 SHA 的改版檔（不覆蓋、不改名、不刪舊檔，在 `START-HERE-EP<N>-supplement.md` 註明取代關係），並附 `START-HERE-EP<N>-supplement.md`、`feed-status.json` 與第一包 bytes 完全相同的 `session-packet.json`（走 `existing_id_exact`，回 `REUSED`）。不送 card-materials，不送 method。
 - 補送狀態檔為 `<date>-wed-supplement.json`／`<date>-fri-supplement.json`（`feed_number: "supplement"`）。失敗或結果不明時第一包仍為 `DONE`，補送標 `STOPPED`、離開碼 3、發一次標題含「補送」的警報並寫 `FEED-FAILURE` 通知。
 - 週五 18:40 第 2 次扣除首批與已 `DONE` 的補送（透過衍生的 `prior-deliveries.json`，不改原始 manifest；改版檔以補送 SHA 為準，最後一列仍是首批 packet）。未證實的補送狀態不扣檔。

@@ -2581,5 +2581,188 @@ class NumbersFirstSupplementFlow(unittest.TestCase):
                 res = m.recover_readback(state, key, rec_file, hashlib.sha256(rec_raw).hexdigest())
             self.assertEqual(res['status'], 'DONE', res)
 
+    def test_jp82_fix2_execute_supplement_reuses_noop_and_stops_after_cutoff_without_noop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            _, deliv1, p1_final = self._pack_fixture(root, core_ready=False)
+            p1_done = {'status': 'DONE', 'date': self.wed_date, 'slot': 'wed',
+                       'preparation': {'status': 'READY_PARTIAL', 'episode': 'ep69', 'core_ready': False},
+                       'upload': deliv1}
+            # Existing noop receipt -> returns NO_NEW_FILES immediately without calling prepare.
+            noop = state / f'noops/{self.wed_date}-wed-supplement.json'
+            noop.parent.mkdir(parents=True)
+            noop.write_text(json.dumps({'status': 'NO_NEW_FILES', 'date': self.wed_date,
+                                        'slot': 'wed', 'feed_number': 'supplement', 'episode': 'ep69'}))
+            with patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                reused = m.execute_supplement(
+                    datetime.datetime(2026, 11, 4, 17, 15, tzinfo=m.TAIPEI), state,
+                    lambda *a, **kw: self.fail('must reuse noop'), self.fail, p1_done)
+            self.assertEqual((reused['status'], reused['receipt']), ('NO_NEW_FILES', str(noop)))
+            # Without noop, starting after cutoff stops with alert in main().
+            noop.unlink()
+            (state / f'{self.wed_date}-wed.json').write_text(json.dumps(p1_done))
+            class Clock(datetime.datetime):
+                @classmethod
+                def now(cls, tz=None): return cls(2026, 11, 4, 9, 15, tzinfo=datetime.timezone.utc).astimezone(tz)
+            def wait_stop(command, **kwargs):
+                return subprocess.CompletedProcess(command, 3, json.dumps({
+                    'status': 'STOPPED', 'episode': 'ep69', 'reason': '17:10 Taipei cutoff; SOURCE_WINDOW_MISSED',
+                    'failure_reason': 'SOURCE_WINDOW_MISSED'}), '')
+            with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                    patch.object(m, 'require_development_host'), patch.object(m.subprocess, 'run', side_effect=wait_stop), \
+                    patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    patch.object(m, 'publish_failure_notice', return_value=None), \
+                    patch.object(m, 'record_stop_alert') as alert, \
+                    patch.object(m, 'after_feed', return_value=None):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = m.main(['--state-root', str(state), '--run-root', str(root / 'runs')])
+            self.assertEqual(code, 3)
+            self.assertEqual(len([c for c in alert.call_args_list if c.args[0].get('feed_number') == 'supplement']), 1)
+
+    def test_jp82_fix3_alert_friday_stop_handles_retryable_for_supplement_and_wed_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); coord = root / 'coord.md'
+            calls = []
+            def runner(command, **kw):
+                calls.append(command)
+                return subprocess.CompletedProcess(command, 0, '{"action":"notified"}', '')
+            supp_retry = {'status': 'RETRYABLE', 'date': self.wed_date, 'slot': 'wed', 'feed_number': 'supplement',
+                          'stage': 'upload', 'reason': 'DRIVE_API_NOT_WRITTEN',
+                          'preparation': {'episode': 'ep69'},
+                          'upload': {'status': 'RETRYABLE', 'reason': 'DRIVE_API_NOT_WRITTEN'}}
+            res = m.alert_friday_stop(supp_retry, coordination=coord, notification_root=root, runner=runner)
+            self.assertEqual(res['reason'], 'DRIVE_API_NOT_WRITTEN')
+            self.assertIn('RETRYABLE', calls[-1][3])
+            wed_retry = {**supp_retry}
+            wed_retry.pop('feed_number')
+            self.assertIsNotNone(m.alert_friday_stop(wed_retry, coordination=coord, notification_root=root, runner=runner))
+            # Friday pack 1 RETRYABLE stays silent (18:40 will retry).
+            fri_retry = {**supp_retry, 'date': self.fri_date, 'slot': 'fri', 'feed_number': 1}
+            self.assertIsNone(m.alert_friday_stop(fri_retry, coordination=coord, notification_root=root, runner=runner))
+
+    def test_jp82_fix4_friday_supplement_1708_defer_after_feed_skip_and_1720_mainline_alert(self):
+        # (a) Too many files for 7s/file before 17:08 -> STOPPED SUPPLEMENT_DEFERRED_TO_SECOND_FEED, no upload intent.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            extra = {f'ep70/f{i}.json': {'i': i} for i in range(10)}
+            ready_s, _, _ = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri',
+                                               supplement=True, core_ready=True, extra_files=extra)
+            class ClockLate(datetime.datetime):
+                @classmethod
+                def now(cls, tz=None): return cls(2026, 11, 6, 9, 7, 30, tzinfo=datetime.timezone.utc).astimezone(tz)
+            saved = {}
+            with patch.object(m.datetime, 'datetime', ClockLate), \
+                    patch.object(m, 'preflight_upload', side_effect=lambda r: r):
+                res = m.run_preparation(
+                    {'date': self.fri_date, 'slot': 'fri', 'feed_number': 'supplement'},
+                    lambda: ready_s, lambda r: self.fail('must not upload'),
+                    lambda v: saved.setdefault('final', v) or v)
+            self.assertEqual((res['status'], res['reason']), ('STOPPED', 'SUPPLEMENT_DEFERRED_TO_SECOND_FEED'))
+            self.assertNotIn('upload', res)
+            plan = m.failure_notice_plan(f'{self.fri_date}-fri-supplement', res)
+            self.assertEqual(plan['reason'], 'SUPPLEMENT_DEFERRED_TO_SECOND_FEED')
+            # (b) Fits before 17:08 -> uploads normally.
+            class ClockOk(datetime.datetime):
+                @classmethod
+                def now(cls, tz=None): return cls(2026, 11, 6, 9, 0, tzinfo=datetime.timezone.utc).astimezone(tz)
+            uploaded = []
+            with patch.object(m.datetime, 'datetime', ClockOk), \
+                    patch.object(m, 'preflight_upload', side_effect=lambda r: r):
+                res_ok = m.run_preparation(
+                    {'date': self.fri_date, 'slot': 'fri', 'feed_number': 'supplement'},
+                    lambda: ready_s, lambda r: uploaded.append(r) or {'status': 'DONE', 'episode': 'ep70'},
+                    lambda v: v)
+            self.assertEqual((res_ok['status'], len(uploaded)), ('DONE', 1))
+        # (c) & (d) main() skips after_feed after 17:08 and fires mainline alert after 17:20 if no mainline state.
+        for hour, minute, expect_skip, expect_mainline_alert in ((17, 10, True, False), (17, 25, True, True), (16, 40, False, False)):
+            with self.subTest(hour=hour, minute=minute), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); state = root / 'state'; runs = root / 'runs'
+                ready1, deliv1, _ = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri', feed_number=1, core_ready=True)
+                class ClockNow(datetime.datetime):
+                    calls = 0
+                    @classmethod
+                    def now(cls, tz=None):
+                        cls.calls += 1
+                        # First call picks the 15:35 slot; later calls see the post-run wall clock.
+                        if cls.calls <= 2:
+                            return cls(2026, 11, 6, 7, 40, tzinfo=datetime.timezone.utc).astimezone(tz)
+                        return cls(2026, 11, 6, hour - 8, minute, tzinfo=datetime.timezone.utc).astimezone(tz)
+                stderr_buf = io.StringIO()
+                with patch.object(m.datetime, 'datetime', ClockNow), patch.object(m.platform, 'system', return_value='Darwin'), \
+                        patch.object(m, 'require_development_host'), \
+                        patch.object(m.subprocess, 'run', side_effect=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, json.dumps(ready1), '')), \
+                        patch.object(m, 'preflight_upload', side_effect=lambda r: r), \
+                        patch.object(m, 'api_upload', return_value=deliv1), \
+                        patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                        patch.object(m, 'after_feed', return_value=None) as after, \
+                        patch.object(m, 'record_stop_alert') as alert, \
+                        contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr_buf):
+                    m.main(['--state-root', str(state), '--run-root', str(runs)])
+                if expect_skip:
+                    after.assert_not_called()
+                    self.assertIn('SKIPPED_BEFORE_MAINLINE', stderr_buf.getvalue())
+                else:
+                    after.assert_called_once()
+                ml_alerts = [c for c in alert.call_args_list if c.args[0].get('feed_number') == 'mainline']
+                self.assertEqual(len(ml_alerts), 1 if expect_mainline_alert else 0)
+
+    def test_jp82_fix5_execute_supplement_retries_busy_then_stops(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            _, deliv1, _ = self._pack_fixture(root, core_ready=False)
+            p1_done = {'status': 'DONE', 'date': self.wed_date, 'slot': 'wed',
+                       'preparation': {'status': 'READY_PARTIAL', 'episode': 'ep69', 'core_ready': False},
+                       'upload': deliv1}
+            attempts = []
+            with patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    patch.object(m, 'execute_once', side_effect=lambda *a, **kw: attempts.append(1) or {'status': 'BUSY'}), \
+                    patch.object(m.time, 'sleep'):
+                res = m.execute_supplement(datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                                           state, self.fail, self.fail, p1_done)
+            self.assertEqual((res['status'], res['reason'], len(attempts)), ('STOPPED', 'DRIVE_WRITER_BUSY', 7))
+
+    def test_jp82_fix7_prepare_mainline_checks_done_supplement_for_drift(self):
+        import base64
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            issuance = f'ep70/{m.formal_reader.MAINLINE_ISSUANCE}'
+            raw = json.dumps({'episode': 'ep70', 'selection_date': self.fri_date, 'status': 'FROZEN', 'calls': [{'kind': 'CASH'}]}).encode()
+            snap = {'episode': 'ep70', 'files': [{'path': issuance, 'bytes': len(raw), 'sha256': m.sha256(raw),
+                                                 'base64': base64.b64encode(raw).decode()}]}
+            old_sha = 'a' * 64
+            with patch.object(m, 'first_feed', return_value=('ep70', None)), \
+                    patch.object(m.formal_reader, 'collect', return_value=snap), \
+                    patch.object(m, 'delivered_supplement', return_value=[{'source': issuance, 'sha256': old_sha}]):
+                with self.assertRaisesRegex(ValueError, 'FIRST_FEED_MAINLINE_DRIFT'):
+                    m.prepare_mainline(self.fri_date, state, root / 'runs')
+
+    def test_jp82_fix10_unsent_names_excludes_publish_last_in_supplement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ready_s, _, _ = self._pack_fixture(root, core_ready=True, supplement=True,
+                                               extra_files={'ep69/new.json': {'code': '9991'}})
+            names, _ = m.unsent_names(ready_s, {}, 'STOPPED', False, supplement=True)
+            self.assertNotIn('session-packet.json', names)
+            self.assertIn('new.json', names)
+
+    def test_jp82_fix11_build_prior_deliveries_handles_existing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            _, deliv1, p1_final = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri', feed_number=1, core_ready=False)
+            ready_s, deliv_s, _ = self._pack_fixture(root, episode='ep70', date=self.fri_date, slot='fri', supplement=True,
+                                                     previous_manifest=p1_final, core_ready=True, extra_files={'ep70/s1.json': {'a': 1}})
+            (state / f'{self.fri_date}-fri-supplement.json').write_text(json.dumps({
+                'status': 'DONE', 'date': self.fri_date, 'slot': 'fri', 'feed_number': 'supplement',
+                'preparation': ready_s, 'upload': deliv_s}))
+            out_path = root / 'prior-deliveries.json'
+            with patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                first = m.build_prior_deliveries(state, self.fri_date, 'ep70', str(p1_final), out_path, mac_local=False)
+                same = m.build_prior_deliveries(state, self.fri_date, 'ep70', str(p1_final), out_path, mac_local=False)
+                self.assertEqual(same, first)
+                out_path.write_text('{"different":true}\n')
+                rotated = m.build_prior_deliveries(state, self.fri_date, 'ep70', str(p1_final), out_path, mac_local=False)
+                self.assertNotEqual(rotated, str(out_path))
+                self.assertTrue(Path(rotated).is_file())
+
 
 if __name__ == '__main__': unittest.main()

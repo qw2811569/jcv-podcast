@@ -183,15 +183,19 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
           && compatibleFridayPublishOnlyRegistrySha(raw, episode, ref.sha256, ref.bytes))) {
         throw Error('REQUIRED_RESEARCH_RAW_BINDING_MISMATCH: ' + ref.path)
       }
-      else { boundCount += 1; briefPinned.add(ref.path) }
+      else {
+        boundCount += 1
+        if (sha(raw) === ref.sha256 && raw.length === ref.bytes) briefPinned.add(ref.path)
+      }
     }
     if (!transportCount && brief.required_inputs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no transportable required inputs`)
   } else coreGaps.push(`${episode}/cowork/brief.research.json: missing producer brief`)
   const episodeNum = Number(episode.slice(2))
   const matchesEp = value => value === episodeNum || value === episode
   const matchesEpAny = value => matchesEp(value) || value === episode.toUpperCase()
+  const expectedNumbersDate = closedAsOf ?? entry.air_date
   let numbersReady = false
-  if (packet.slot === 'wed') {
+  if (packet.data_as_of === expectedNumbersDate && packet.slot === 'wed') {
     const board = safeReadJson(`${episode}/sector-board.json`)
     const boardOk = Boolean(board && matchesEp(board.episode) && board.window?.as_of === packet.data_as_of)
     const packOk = [`${episode}/recording-market-pack.json`, `${episode}/market-pack.json`].some(name => {
@@ -202,7 +206,10 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     const delivOk = Boolean(deliverables && matchesEp(deliverables.episode) && deliverables.slot === 'wed')
     numbersReady = boardOk && packOk && delivOk
     if (!boardOk) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
-  } else if (packet.slot === 'fri') {
+  } else if (packet.slot === 'wed') {
+    const board = safeReadJson(`${episode}/sector-board.json`)
+    if (!board || !matchesEp(board.episode) || board.window?.as_of !== packet.data_as_of) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
+  } else if (packet.data_as_of === expectedNumbersDate && packet.slot === 'fri') {
     const delta = safeReadJson(`${episode}/editorial-intake.postclose-delta.json`)
     const deltaOk = Boolean(delta && matchesEpAny(delta.episode) && delta.phase === 'postclose_delta'
       && typeof delta.market_delta?.after_as_of === 'string' && delta.market_delta.after_as_of.slice(0, 10) === packet.data_as_of
@@ -284,9 +291,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   let cardPlan = { gaps: [], resource_warnings: [] }, cardPlanFailed = false
   const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
-  try { cardPlan = planCardDelivery({ snapshot, episode, slot: packet.slot, formalRoot }) }
-  catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
-  if (cardPlanFailed && packet.slot === 'fri' && !mainline) cardPlan.gaps.push(MAINLINE_GAP)
+  if (supplement) {
+    cardPlan = { gaps: structuredClone(previousManifest.card_materials_gaps ?? []), resource_warnings: [] }
+  } else {
+    try { cardPlan = planCardDelivery({ snapshot, episode, slot: packet.slot, formalRoot }) }
+    catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
+    if (cardPlanFailed && packet.slot === 'fri' && !mainline) cardPlan.gaps.push(MAINLINE_GAP)
+  }
   if (feedNumber === 2) {
     const priorSources = new Map(previousManifest.files.map(row => [row.source, row.sha256]))
     const changedResearch = [brief && `${episode}/cowork/brief.research.json`, ...(brief?.required_inputs ?? []).map(ref => ref.path)]
@@ -322,7 +333,14 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const coreReady = coreGaps.length === 0 && !missingDecision && !decisionDrift
   const materialCount = [...files].filter(([name, raw]) => name !== 'episode-registry.json' && !name.endsWith('/brief.research.json') && !name.startsWith('vendor/') && !name.startsWith('tools/') && raw.length).length
   const previouslyDelivered = new Map((previousManifest?.files ?? []).filter(row => row.source !== 'generated routing note' && row.source !== 'generated feed status' && !row.publish_last).map(row => [row.source, row]))
-  const candidateFiles = [], heldChanges = [], superseded = []
+  let priorCardSources = new Set()
+  if (supplement && previousManifest.card_materials?.local_path) {
+    try {
+      const priorCards = JSON.parse(fs.readFileSync(previousManifest.card_materials.local_path))
+      if (Array.isArray(priorCards?.files)) priorCardSources = new Set(priorCards.files.map(row => row?.source).filter(Boolean))
+    } catch { priorCardSources = new Set() }
+  }
+  const candidateFiles = [], heldChanges = [], superseded = [], skippedCardFiles = []
   for (const [relative, raw] of files) {
     if (mainlineSupplement && relative === mainline?.path) continue
     const old = previouslyDelivered.get(relative)
@@ -336,7 +354,10 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       }
       continue
     }
-    if (keptOutOfInbox(relative)) continue
+    if (keptOutOfInbox(relative)) {
+      if (supplement && !relative.startsWith('vendor/fonts/') && !priorCardSources.has(relative)) skippedCardFiles.push(relative)
+      continue
+    }
     candidateFiles.push({ relative, raw, replaced: null })
   }
   const researchReadyCore = packet.slot === 'wed'
@@ -412,7 +433,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
     }
   }
-  const supplementPromise = (feedNumber === 1 && !supplement && !lateFirst && !dryrun && !coreReady)
+  const supplementPromise = (feedNumber === 1 && !supplement && !lateFirst && !dryrun && !researchReadyCore)
     ? `\n研究重點還沒到；到了會另外補一批，請看 inbox/START-HERE-${episode.toUpperCase()}-supplement.md，兩份說法不同時以那一份為準。`
     : ''
   const heading = supplement ? `# ${episode.toUpperCase()} 原料，研究重點補送` : `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料`
@@ -449,7 +470,10 @@ ${index.join('\n')}
 ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；當週最新週評填原檔名與一句主命題；缺檔列 gap，不猜內容。18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}
 三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。第 2 次放料的 rN 在 candidate-review 記本輪依據及改句。
 `
-  const cardNote = (feedNumber === 2 || supplement) ? '\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n' : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n缺件統一列在第一屏；材料清單與來源見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  const skippedCardNote = (supplement && skippedCardFiles.length)
+    ? `\n下列圖卡檔這次沒有送：\n${skippedCardFiles.map(name => '- ' + name).join('\n')}\n`
+    : ''
+  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n缺件統一列在第一屏；材料清單與來源見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
   const noteSuffix = supplement ? '-supplement' : feedNumber === 2 ? '-feed-2' : ''
   emit(`inbox/START-HERE-${episode.toUpperCase()}${noteSuffix}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', supplement ? previousPacketRaw : Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)

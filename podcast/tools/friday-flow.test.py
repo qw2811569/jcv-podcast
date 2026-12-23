@@ -4,6 +4,7 @@
 import os as _os, tempfile as _tempfile
 _os.environ['HOME'] = _tempfile.mkdtemp(prefix='jp23-test-home-')
 """Offline contract/slot/margin integration; no real Drive, model or VM mutation."""
+import contextlib
 import datetime as dt
 import importlib.util
 import io
@@ -768,6 +769,69 @@ class FridayNumbersFirstSupplementTest(unittest.TestCase):
             self.assertEqual(rerun['status'], 'ALREADY_STOPPED')
             # 18:40 feed 2 does NOT deduct unproven supplement files.
             self.assertEqual(cycle.build_prior_deliveries(state, date, 'ep72', str(p1_path), root / 'prior.json', mac_local=False), str(p1_path))
+
+    def test_jp82_fix12_friday_e2e_main_pack1_supplement_then_1840_feed2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; runs = root / 'runs'
+            date = '2026-11-13'
+            snap1 = self._fri_snapshot(date=date, numbers=True, research=False,
+                                       extra={'data/industry-map-series-state.json': {'v': 1}})
+            snap_s = self._fri_snapshot(date=date, numbers=True, research=True,
+                                        extra={'data/industry-map-series-state.json': {'v': 2},
+                                               'ep72/supp-only.json': {'code': '9991'}})
+            snap2 = self._fri_snapshot(date=date, numbers=True, research=True,
+                                       extra={'data/industry-map-series-state.json': {'v': 2},
+                                              'ep72/supp-only.json': {'code': '9991'},
+                                              'ep72/feed2-only.json': {'code': '9992'}})
+            _, r1 = self._run_builder(root, 'pack1', snap1, data_as_of=date)
+            p1_path = Path(r1['manifest'])
+            p1_final = p1_path.parent / 'final-upload-manifest.json'
+            p1_final.write_bytes(p1_path.read_bytes())
+            r1_ready = {**r1, 'run': str(p1_path.parent), 'manifest_sha256': mirror.digest(p1_path.read_bytes()), 'feed_number': 1}
+            _, rs = self._run_builder(root, 'supp', snap_s, data_as_of=date, previous_manifest=p1_final, supplement=True)
+            ps_path = Path(rs['manifest'])
+            ps_final = ps_path.parent / 'final-upload-manifest.json'
+            ps_final.write_bytes(ps_path.read_bytes())
+            rs_ready = {**rs, 'run': str(ps_path.parent), 'manifest_sha256': mirror.digest(ps_path.read_bytes()), 'feed_number': 'supplement'}
+            def fake_upload(ready):
+                mf = Path(ready['manifest'])
+                fm = mf.parent / 'final-upload-manifest.json'
+                if not fm.exists():
+                    fm.write_bytes(mf.read_bytes())
+                data = json.loads(fm.read_bytes())
+                return {'status': 'DONE', 'episode': 'ep72', 'source_manifest_sha256': ready['manifest_sha256'],
+                        'final_manifest_path': str(fm), 'final_manifest_sha256': mirror.digest(fm.read_bytes()),
+                        'packet_id': cycle.PACKET_ID, 'packet_raw_sha256': data['files'][-1]['sha256']}
+            class ClockFirst(dt.datetime):
+                @classmethod
+                def now(cls, tz=None): return cls(2026, 11, 13, 7, 40, tzinfo=dt.timezone.utc).astimezone(tz)
+            def wait_runner(cmd, **kw):
+                chosen = rs_ready if '--supplement' in cmd else r1_ready
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(chosen), '')
+            with patch.object(cycle.datetime, 'datetime', ClockFirst), patch.object(cycle.platform, 'system', return_value='Darwin'), \
+                    patch.object(cycle, 'require_development_host'), patch.object(cycle.subprocess, 'run', side_effect=wait_runner), \
+                    patch.object(cycle, 'preflight_upload', side_effect=lambda r: r), \
+                    patch.object(cycle, 'api_upload', side_effect=fake_upload), \
+                    patch.object(cycle, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    patch.object(cycle, 'after_feed', return_value=None):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(cycle.main(['--state-root', str(state), '--run-root', str(runs)]), 0)
+            self.assertEqual(json.loads((state / f'{date}-fri-1.json').read_text())['status'], 'DONE')
+            self.assertEqual(json.loads((state / f'{date}-fri-supplement.json').read_text())['status'], 'DONE')
+            # Now 18:40 execute_slot actually runs feed 2 through build_prior_deliveries + prepare-drive-session.mjs.
+            feed2_manifest = {}
+            def prepare2(d, s, feed_number=1, previous_manifest=None, expected_episode=None, **kw):
+                prior = cycle.build_prior_deliveries(state, d, expected_episode, previous_manifest, root / 'prior-e2e.json', mac_local=False)
+                rc2, r2 = self._run_builder(root, 'feed2-e2e', snap2, data_as_of=d, feed_number=feed_number, previous_manifest=prior)
+                self.assertEqual(rc2, 0)
+                feed2_manifest['data'] = json.loads(Path(r2['manifest']).read_text())
+                return {**r2, 'manifest_sha256': mirror.digest(Path(r2['manifest']).read_bytes())}
+            with patch.object(cycle, 'preflight_upload', side_effect=lambda r: r), \
+                    patch.object(cycle, 'verify_upload_receipt', side_effect=lambda r, d: d):
+                res2 = cycle.execute_slot(clock(date, 18, 40), state, prepare2, fake_upload)
+            self.assertEqual(res2['status'], 'DONE')
+            sent2 = [r['source'] for r in feed2_manifest['data']['files'] if not r['publish_last'] and r['source'] != 'generated routing note']
+            self.assertEqual(sent2, ['ep72/feed2-only.json'])
 
 
 if __name__=='__main__':unittest.main()

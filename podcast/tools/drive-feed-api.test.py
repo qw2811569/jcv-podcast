@@ -72,7 +72,7 @@ class FeedHandler(fake_drive.Handler):
         return self.reply(200, self.fake.meta(ident))
 
 
-class FeedApiTest(unittest.TestCase):
+class _FeedApiFixture:
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix='jp23-'))
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -102,6 +102,9 @@ class FeedApiTest(unittest.TestCase):
         env.start(); self.addCleanup(env.stop)
         base = patch.object(m, 'DRIVE_API_BASE', self.base)
         base.start(); self.addCleanup(base.stop)
+
+
+class FeedApiTest(_FeedApiFixture, unittest.TestCase):
 
     # ---------- helpers ----------
     def prepare(self, episode='ep69', date='2026-11-04', slot='wed', method_change='editorial-method.md'):
@@ -814,7 +817,7 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr)
 
 
-class SupplementApiUploadTest(FeedApiTest):
+class SupplementApiUploadTest(_FeedApiFixture, unittest.TestCase):
     """JP-82: supplement uploads via api_upload with REUSED identical packet and readback verification."""
 
     def test_jp82_supplement_api_upload_reuses_packet_and_passes_readback(self):

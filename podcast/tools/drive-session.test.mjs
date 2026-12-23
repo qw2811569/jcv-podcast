@@ -946,3 +946,75 @@ test('JP-82 JP-79 capacity-skipped PDF does not block core_ready in pack 1 or su
     assert.equal(blocked.status, 'NOT_READY')
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
+
+test('JP-82 fix 6: yesterday numbers with incomplete brief carrying yesterday data_as_of are not numbers_ready', () => {
+  const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+  replaceFile(s, 'ep69/sector-board.json', { episode: 69, window: { as_of: '2026-11-03' } })
+  replaceFile(s, 'ep69/market-pack.json', { episode: 69, as_of: '2026-11-03' })
+  addJson(s, 'ep69/cowork/brief.research.json', {
+    episode: 'ep69', air_date: '2026-11-04', slot_type: 'wed', phase: 'research',
+    data_as_of: '2026-11-03', required_inputs: [],
+  })
+  const result = run(s, { dataAsOf: '2026-11-03' })
+  assert.equal(result.numbers_ready, false)
+  assert.equal(result.status, 'NOT_READY')
+  assert.equal(result.manifest, null)
+})
+
+test('JP-82 fix 9: supplement reuses pack 1 card gaps and lists skipped new keptOutOfInbox card files', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix9-'))
+  try {
+    const s = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-11-04' })
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    m1.card_materials_gaps = ['synthetic-pack1-card-gap']
+    replaceFile(s, 'ep69/本週族群榜/EP69-late.png', Buffer.from([137, 80, 78, 71]))
+    replaceFile(s, 'ep69/late.json', { code: '9991' })
+    const supp = buildSession({ snapshot: s, out: path.join(root, 'supp'), dataAsOf: '2026-11-04',
+      supplement: true, previousManifest: m1, deadlineReached: true })
+    assert.deepEqual(supp.card_materials_gaps, ['synthetic-pack1-card-gap'])
+    const ms = JSON.parse(fs.readFileSync(supp.manifest))
+    const note = fs.readFileSync(ms.files.at(-2).local_path, 'utf8')
+    assert.match(note, /下列圖卡檔這次沒有送：[\s\S]*ep69\/本週族群榜\/EP69-late\.png/u)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-82 fix 10: Friday pack 1 with bound brief and missing mainline decision omits supplement promise; publish-only registry not pinned', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix10-'))
+  try {
+    const s = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    const b = readBrief(s)
+    b.required_inputs.push({ role: 'mainline', path: 'ep68/research-mainline-shadow-issuance.json', bytes: 100, sha256: 'c'.repeat(64) })
+    setBrief(s, b)
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: '2026-10-30' })
+    assert.equal(first.core_ready, false)
+    assert.equal(first.send_reason, 'research')
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    const note = fs.readFileSync(m1.files.at(-2).local_path, 'utf8')
+    assert.doesNotMatch(note, /研究重點還沒到/u)
+
+    // Friday publish-only registry compatibility must not be added to briefPinned.
+    const spec = registryContract.cases.find(c => c.accepted && c.name === 'preceding Wednesday publish only')
+    const before = structuredClone(registryContract.registry)
+    const current = structuredClone(before)
+    for (const change of spec.after) {
+      const parent = change.slice(0, -2).reduce((v, k) => v[k], current)
+      parent[change.at(-2)] = change.at(-1)
+    }
+    const boundRaw = Buffer.from(`${JSON.stringify(before, null, 2)}\n`)
+    const curRaw = Buffer.from(`${JSON.stringify(current, null, 2)}\n`)
+    const sr = snapshot()
+    sr.registry_entry = current.episodes.ep68
+    sr.active_episode = current.active_episode
+    replaceFile(sr, 'episode-registry.json', curRaw)
+    setBrief(sr, { ...readBrief(sr), air_date: before.episodes.ep68.air_date, slot_type: 'fri',
+      required_inputs: [...readBrief(sr).required_inputs, { role: 'episode_registry', path: 'episode-registry.json', sha256: sha(boundRaw), bytes: boundRaw.length }] })
+    const p1 = buildSession({ snapshot: sr, out: path.join(root, 'r1'), dataAsOf: current.episodes.ep68.air_date })
+    const mr1 = JSON.parse(fs.readFileSync(p1.manifest))
+    const changed = structuredClone(mr1)
+    changed.files = changed.files.map(r => r.source === 'episode-registry.json' ? { ...r, sha256: 'f'.repeat(64) } : r)
+    const s2 = buildSession({ snapshot: sr, out: path.join(root, 'r2'), dataAsOf: current.episodes.ep68.air_date,
+      supplement: true, previousManifest: changed, deadlineReached: true })
+    assert.equal(s2.status, 'NO_NEW_FILES')
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Poll Wednesday 15:35–16:30 / Friday 15:35 first / 18:40 supplement Taipei; no Drive/model/lane writes."""
+"""Poll Wednesday 15:35–16:30 (+ supplement to 17:10) / Friday 15:35–16:00 (+ supplement to 16:30) / 18:40–19:35 Taipei; no Drive/model/lane writes."""
 import sys
 sys.dont_write_bytecode = True
 import argparse, base64, datetime, hashlib, importlib.util, json, os, re, subprocess, time
@@ -93,7 +93,7 @@ def slot_window(air_date, slot, feed_number=1, *, supplement=False):
 
 
 def wait_until_ready(attempt, *, start, deadline, now=time.monotonic, sleep=time.sleep, interval=300):
-    """Use fixed five-minute slots; run a final attempt at the absolute cutoff."""
+    """Run first check immediately, then align ticks backward from the absolute cutoff."""
     number = 0
     tick = max(start, now())
     while True:
@@ -105,9 +105,11 @@ def wait_until_ready(attempt, *, start, deadline, now=time.monotonic, sleep=time
         value = attempt(number, final)
         if value is not None:
             return value
-        if final or now() >= deadline:
+        cur = now()
+        if final or cur >= deadline:
             return None
-        tick = min(deadline, max(tick + interval, now()))
+        steps = max(0, int((deadline - cur - 1e-9) // interval))
+        tick = min(deadline, deadline - steps * interval)
 
 
 def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runner=subprocess.run):
@@ -141,7 +143,6 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     clock = now()
     start = clock + (start_at - current).total_seconds()
     deadline = clock + (cutoff - current).total_seconds()
-    started_after_deadline = clock >= deadline
     tools = Path(__file__).resolve().parent
     if args.mac_local:
         # Run roots, snapshots and packets are isolated before the first mkdir.
@@ -171,7 +172,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         stopped.update(air_date=args.air_date, slot=args.slot,
                        date_label=start_at.strftime('%Y-%m-%d(%a)'),
                        feed_number='supplement' if args.supplement else args.feed_number,
-                       episode=pinned_episode, models=0, external_mutations=0)
+                       episode=pinned_episode or (None if args.episode == 'auto' else args.episode),
+                       models=0, external_mutations=0)
         raw = (json.dumps(stopped, indent=2) + '\n').encode()
         (run / 'stopped.json').write_bytes(raw)
         # The first terminal result is immutable across all later UTC run directories.
@@ -232,13 +234,28 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 timeout = 30
                 if index == 0:
                     timeout = min(915, deadline - now())
-                    if timeout <= 0: return None
+                    if timeout <= 0:
+                        if args.supplement and last_snapshot is not None:
+                            snapshot = last_snapshot
+                            reuse_snapshot = True
+                            commands[1][commands[1].index('--snapshot') + 1] = str(snapshot)
+                            continue
+                        return None
                     command += ['--timeout-ms', str(min(900000, max(1, int(timeout * 1000))))]
                 result = runner(command, capture_output=True, timeout=timeout)
             except subprocess.TimeoutExpired as error:
                 raw_error = str(error).encode() + b'\n' + (error.stdout or b'') + (error.stderr or b'')
                 history.record(phase, 'ERROR', error=collector_error(snapshot, raw_error) if index == 0 else raw_error.decode(errors='replace'),
                                missing=last.get('gaps', []), attempt_id=intent['attempt_id'])
+                if args.supplement and index == 0 and last_snapshot is not None:
+                    last.update(status='WAITING_SOURCE_STABLE', source_gap='READINESS_COLLECT_TIMEOUT_USING_LAST_SNAPSHOT')
+                    print(json.dumps({'attempt': number, **last}), flush=True)
+                    if now() >= deadline:
+                        snapshot = last_snapshot
+                        reuse_snapshot = True
+                        commands[1][commands[1].index('--snapshot') + 1] = str(snapshot)
+                        continue
+                    return None
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
             except BaseException as error:
                 history.record(phase, 'ERROR', error=str(error), attempt_id=intent['attempt_id'])
@@ -341,10 +358,9 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         print(json.dumps(stopped), flush=True)
         raise
     if result is None:
-        if args.supplement and (last.get('status') == 'NO_NEW_FILES' or (started_after_deadline and local_reason is None)):
+        if args.supplement and last.get('status') == 'NO_NEW_FILES':
             outcome = {'status': 'NO_NEW_FILES', 'episode': pinned_episode or (None if args.episode == 'auto' else args.episode),
-                       'feed_number': 'supplement',
-                       'reason': 'SUPPLEMENT_WINDOW_CLOSED' if started_after_deadline else 'NO_NEW_FILES',
+                       'feed_number': 'supplement', 'reason': 'NO_NEW_FILES',
                        'run': str(run), 'models': 0, 'external_mutations': 0}
             (run / 'no_new_files.json').write_text(json.dumps(outcome, indent=2) + '\n')
             print(json.dumps(outcome), flush=True)

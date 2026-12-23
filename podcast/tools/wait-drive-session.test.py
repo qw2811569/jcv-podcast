@@ -588,7 +588,81 @@ class NumbersFirstSupplementTest(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
                 m.main(args, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
                        now=lambda: 0, sleep=self.fail, runner=runner)
-            self.assertTrue((root / 'supp-stop/2026-11-04-wed-supplement.STOPPED.json').is_file())
+            stopped = json.loads((root / 'supp-stop/2026-11-04-wed-supplement.STOPPED.json').read_text())
+            self.assertEqual(stopped['episode'], 'ep69')
+
+    def test_jp82_fix1_non_aligned_start_160950_timeout_uses_last_snapshot(self):
+        # (a) New file seen before 17:05, subsequent read times out -> ships cutoff;
+        # (b) No new file, subsequent read times out -> NO_NEW_FILES exit 0, no stop marker.
+        for has_new in (True, False):
+            with self.subTest(has_new=has_new), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                methods = self._make_methods(root)
+                snap1 = self._snapshot(numbers=True, research=False)
+                snap_late = self._snapshot(numbers=True, research=False, extra={'ep69/late.json': {'code': '9991'}}) if has_new else snap1
+                prev = self._build_pack1(root, methods, snap1)
+                clock = [0]
+                reads = []
+                def runner(command, **kwargs):
+                    if command[1].endswith('read-drive-formal-inputs.mjs'):
+                        reads.append(clock[0])
+                        # Align ticks: 0 (16:09:50), 10 (16:10:00), 310 (16:15:00), ..., 3310 (17:05:00).
+                        if clock[0] >= 3310:
+                            clock[0] += 300
+                            raise subprocess.TimeoutExpired(command, kwargs['timeout'])
+                        chosen = snap_late if (has_new and clock[0] >= 3010) else snap1
+                        Path(command[command.index('--out') + 1]).write_text(json.dumps(chosen))
+                        return subprocess.CompletedProcess(command, 0, b'ok', b'')
+                    return subprocess.run(command, **kwargs)
+                args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'supp'),
+                        '--method-root', str(methods), '--episode', 'ep69', '--air-date', '2026-11-04',
+                        '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+                out_buf = io.StringIO()
+                with contextlib.redirect_stdout(out_buf):
+                    rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, 16, 9, 50, tzinfo=m.TAIPEI),
+                                now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+                self.assertEqual(rc, 0)
+                self.assertEqual(reads[0], 0)
+                self.assertEqual(reads[1], 10)
+                self.assertEqual(reads[-1], 3310)
+                self.assertFalse(list((root / 'supp').glob('*.STOPPED.json')))
+                if has_new:
+                    run = next(p for p in (root / 'supp').iterdir() if p.is_dir())
+                    ptr = json.loads((run / 'ready.json').read_text())
+                    self.assertEqual((ptr['status'], ptr['send_reason']), ('READY_PARTIAL', 'cutoff'))
+                else:
+                    last_line = json.loads([line for line in out_buf.getvalue().splitlines() if line.startswith('{')][-1])
+                    self.assertEqual(last_line['status'], 'NO_NEW_FILES')
+
+    def test_jp82_fix2_supplement_started_after_deadline_stops_not_no_new_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            methods = self._make_methods(root)
+            snap1 = self._snapshot(numbers=True, research=False)
+            prev = self._build_pack1(root, methods, snap1)
+            args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'supp-late'),
+                    '--method-root', str(methods), '--episode', 'ep69', '--air-date', '2026-11-04',
+                    '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+            out_buf = io.StringIO()
+            with contextlib.redirect_stdout(out_buf):
+                rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, 17, 15, tzinfo=m.TAIPEI),
+                            now=lambda: 0, sleep=self.fail, runner=self.fail)
+            self.assertEqual(rc, 3)
+            marker = json.loads((root / 'supp-late/2026-11-04-wed-supplement.STOPPED.json').read_text())
+            self.assertEqual((marker['status'], marker['episode']), ('STOPPED', 'ep69'))
+
+    def test_jp82_fix8_stop_marker_keeps_pinned_episode_on_first_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            methods = self._make_methods(root)
+            args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'pin-stop'),
+                    '--method-root', str(methods), '--episode', 'ep69', '--air-date', '2026-11-04', '--slot', 'wed']
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
+                m.main(args, wall_now=datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI),
+                       now=lambda: 0, sleep=self.fail,
+                       runner=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 2, b'', b'err'))
+            stopped = json.loads((root / 'pin-stop/2026-11-04-wed.STOPPED.json').read_text())
+            self.assertEqual(stopped['episode'], 'ep69')
 
 
 if __name__ == '__main__': unittest.main()

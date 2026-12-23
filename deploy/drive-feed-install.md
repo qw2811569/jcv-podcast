@@ -60,7 +60,7 @@ method_preflight 暫時傳輸錯誤最多三次後終止時，人工重放先核
 外部路徑沿用 `PODCAST_WORKSPACE_ROOT` 與 `PODCAST_ENV_FILE`。候選 unit 的 `env -i` 只保留這兩個路徑設定，部署者用 systemd 的 `Environment=` 明確提供絕對路徑；不把憑證內容放進 unit。不提供 workspace 時會明確報錯，不回退舊 P1 位置。本次只修改 repo 範本，不改已安裝 unit 或主機設定。
 
 
-2026-11-06 候選變更：週五研究原件15:20檢查，缺件照首批START-HERE交現有原件；週三保持等研究至16:30的原等待窗。兩批key分別為YYYY-MM-DD-fri-1／fri-2，第二批須首批DONE原件再驗，不覆蓋首批，不換集。讀回恢復沿原--recover-key，必須匹配feed_number與packet身分。舊同日單階段狀態不自動遷移或清鎖。此段說明候選source，沒有安裝或切換證據。
+2026-11-06 歷史變更（已由下方 JP-82 取代週三／週五首批等待策略）：原為週五研究原件15:20檢查、週三等研究至16:30；兩批key分別為YYYY-MM-DD-fri-1／fri-2，第二批須首批DONE原件再驗，不覆蓋首批，不換集。讀回恢復沿原--recover-key，必須匹配feed_number與packet身分。舊同日單階段狀態不自動遷移或清鎖。此段說明候選source，沒有安裝或切換證據。
 
 JP-82 變更：週三 15:35→16:30、週五 15:35→16:00 首批改為數字齊即先送（`late_first` 規則不變）。首批 `DONE`／`ALREADY_DONE` 且 `core_ready` 非 true 時，同一程序接著等研究重點補送一次（週三最晚 17:10、週五最晚 16:30，Asia/Taipei；週五 17:20 主線與 18:40→19:35 第 2 批排程不變）。補送 key 為 `<date>-wed-supplement`／`<date>-fri-supplement`（`feed_number: "supplement"`），無新檔只留 `state/noops/<date>-<slot>-supplement.json` 且離開碼 0；`--recover-key` 亦接受這兩個補送 key。
 # mac-mini（launchd）
