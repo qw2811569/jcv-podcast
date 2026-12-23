@@ -46,6 +46,20 @@ export function safeRelative(relative) {
   if (typeof relative !== 'string' || relative.includes('\\') || path.posix.isAbsolute(relative) || relative.split('/').some(x => !x || x === '.' || x === '..')) throw Error('UNSAFE_SOURCE_PATH')
   return relative
 }
+function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressedIndustryMapPath }) {
+  return [...new Set(allGaps)].filter(gap => {
+    const isCardGap = gap.startsWith('card-materials: ')
+    const body = isCardGap ? gap.slice('card-materials: '.length) : gap
+    if (suppressedIndustryMapPath && (body === suppressedIndustryMapPath || body.startsWith(`${suppressedIndustryMapPath}:`))) {
+      return false
+    }
+    if (supplement && isCardGap && deliveredPaths) {
+      const colon = body.indexOf(':')
+      if (colon > 0 && deliveredPaths.has(body.slice(0, colon))) return false
+    }
+    return true
+  })
+}
 // `formalRoot` is an import-API test seam only (the CLI below never sets it).
 export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest, supplement = false, lateFirst = false, formalRoot = MAC_FORMAL_ROOT }) {
   if (typeof out !== 'string' || !out) throw Error('OUTPUT_REQUIRED')
@@ -465,6 +479,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const industryMapNote = (packet.slot === 'wed' && packet.air_date > INDUSTRY_MAP_LAST_DATE && brief?.industry_map?.state !== 'ready')
     ? `\n每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 ${fullDate(INDUSTRY_MAP_LAST_DATE)} 以前的舊圖來講。`
     : ''
+  const firstScreenGaps = selectFirstScreenGaps(allGaps, {
+    supplement,
+    deliveredPaths: supplement
+      ? new Set([...previouslyDelivered.keys(), ...candidateFiles.map(row => row.relative)])
+      : null,
+    suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
+  })
   const supplementKind = (supplementHasBrief && supplementBroughtNumbers)
     ? '研究重點和數字補送'
     : supplementHasBrief ? '研究重點補送'
@@ -479,7 +500,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${industryMapNote}
+${firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${industryMapNote}
 ${supersededSection}
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}

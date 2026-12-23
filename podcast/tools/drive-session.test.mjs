@@ -1352,3 +1352,171 @@ test('JP-82 fix-5b: pack 1 missing numbers with researchReadyCore omits suppleme
     assert.ok(!note.includes('補送一起來'), note)
   } })
 })
+
+test('JP-82 fix-6: supplement hides delivered card-materials gaps and renewal hides industry-map gap on first screen only', () => {
+  const firstScreenOf = manifest => {
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    return note.split('## 本集固定單元')[0]
+  }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-fix6-'))
+  try {
+    // 1, 2, 3) Wednesday supplement: brief delivered now, sector-board delivered in pack 1,
+    // prefix-only ep69/calls.json delivered while ep69/calls.json.bak is missing, and really-missing.json still missing.
+    const w1Snap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    addJson(w1Snap, 'ep69/calls.json', { ok: true })
+    const w1 = buildSession({ snapshot: w1Snap, out: path.join(root, 'w1'), dataAsOf: '2026-11-04' })
+    const wm1 = JSON.parse(fs.readFileSync(w1.manifest))
+    wm1.card_materials_gaps = [
+      ...(wm1.card_materials_gaps ?? []),
+      'ep69/cowork/brief.research.json: missing',
+      'ep69/really-missing.json: missing',
+      'ep69/sector-board.json: missing',
+      'ep69/calls.json.bak: missing',
+    ]
+    const w2Snap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+    addJson(w2Snap, 'ep69/calls.json', { ok: true })
+    const wSuppOut = path.join(root, 'w-supp')
+    const wSupp = buildSession({ snapshot: w2Snap, out: wSuppOut, dataAsOf: '2026-11-04', supplement: true, previousManifest: wm1 })
+    const wsm = JSON.parse(fs.readFileSync(wSupp.manifest))
+    const wsr = JSON.parse(fs.readFileSync(path.join(wSuppOut, 'readiness.json')))
+    const wFirst = firstScreenOf(wsm)
+    assert.ok(!wFirst.includes('ep69/cowork/brief.research.json: missing'), wFirst)
+    assert.ok(!wFirst.includes('ep69/sector-board.json: missing'), wFirst)
+    assert.ok(wFirst.includes('- 未讀到：card-materials: ep69/really-missing.json: missing'), wFirst)
+    assert.ok(wFirst.includes('- 未讀到：card-materials: ep69/calls.json.bak: missing'), wFirst)
+    for (const rawGap of ['ep69/cowork/brief.research.json: missing', 'ep69/really-missing.json: missing', 'ep69/sector-board.json: missing', 'ep69/calls.json.bak: missing']) {
+      assert.ok(wsr.card_materials_gaps.includes(rawGap), `readiness.card_materials_gaps missing ${rawGap}`)
+      assert.ok(wsm.card_materials_gaps.includes(rawGap), `manifest.card_materials_gaps missing ${rawGap}`)
+      assert.ok(wsr.gaps.includes(`card-materials: ${rawGap}`), `readiness.gaps missing ${rawGap}`)
+      assert.ok(wsm.gaps.includes(`card-materials: ${rawGap}`), `manifest.gaps missing ${rawGap}`)
+    }
+
+    // 4a) Friday supplement: hides delivered brief gap, keeps genuinely missing card gap, JSONs unchanged.
+    const f1Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: false })
+    const f1 = buildSession({ snapshot: f1Snap, out: path.join(root, 'f1'), dataAsOf: '2026-10-30' })
+    const fm1 = JSON.parse(fs.readFileSync(f1.manifest))
+    fm1.card_materials_gaps = [
+      ...(fm1.card_materials_gaps ?? []),
+      'ep68/cowork/brief.research.json: missing',
+      'ep68/really-missing.json: missing',
+    ]
+    const f2Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    const fSuppOut = path.join(root, 'f-supp')
+    buildSession({ snapshot: f2Snap, out: fSuppOut, dataAsOf: '2026-10-30', supplement: true, previousManifest: fm1 })
+    const fsm = JSON.parse(fs.readFileSync(path.join(fSuppOut, 'upload-manifest.json')))
+    const fsr = JSON.parse(fs.readFileSync(path.join(fSuppOut, 'readiness.json')))
+    const fFirst = firstScreenOf(fsm)
+    assert.ok(!fFirst.includes('ep68/cowork/brief.research.json: missing'), fFirst)
+    assert.ok(fFirst.includes('- 未讀到：card-materials: ep68/really-missing.json: missing'), fFirst)
+    assert.ok(fsr.card_materials_gaps.includes('ep68/cowork/brief.research.json: missing'))
+    assert.ok(fsm.card_materials_gaps.includes('ep68/cowork/brief.research.json: missing'))
+    assert.ok(fsr.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
+    assert.ok(fsm.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
+
+    // 4b) Friday supplement where every gap is filtered out prints "- 無缺件" while JSONs keep the gap.
+    const fc1Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: false })
+    for (const s of [fc1Snap]) {
+      addJson(s, 'ep68/weekly-scorecard-delivery.json', { episode: 'ep68', window: { end: '2026-10-30' } })
+      replaceFile(s, 'ep68/weekly-scorecard-2026-10-30-data.csv', 'code,day\n9991,2026-10-30(Fri)\n')
+      addJson(s, 'ep66/event-forward-register.json', { episode: 'ep66' })
+      addJson(s, 'ep68/每週台股大小事/calendar.json', { window: { start: '2026-11-02', end: '2026-11-08' }, events: [] })
+    }
+    const fc1 = buildSession({ snapshot: fc1Snap, out: path.join(root, 'fc1'), dataAsOf: '2026-10-30' })
+    const fcm1 = JSON.parse(fs.readFileSync(fc1.manifest))
+    fcm1.card_materials_gaps = ['ep68/cowork/brief.research.json: missing']
+    fcm1.method_gaps = []
+    const fc2Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    addJson(fc2Snap, 'ep68/weekly-scorecard-delivery.json', { episode: 'ep68', window: { end: '2026-10-30' } })
+    replaceFile(fc2Snap, 'ep68/weekly-scorecard-2026-10-30-data.csv', 'code,day\n9991,2026-10-30(Fri)\n')
+    addJson(fc2Snap, 'ep66/event-forward-register.json', { episode: 'ep66' })
+    addJson(fc2Snap, 'ep68/每週台股大小事/calendar.json', { window: { start: '2026-11-02', end: '2026-11-08' }, events: [] })
+    const fcSuppOut = path.join(root, 'fc-supp')
+    buildSession({ snapshot: fc2Snap, out: fcSuppOut, dataAsOf: '2026-10-30', supplement: true, previousManifest: fcm1 })
+    const fcsm = JSON.parse(fs.readFileSync(path.join(fcSuppOut, 'upload-manifest.json')))
+    const fcsr = JSON.parse(fs.readFileSync(path.join(fcSuppOut, 'readiness.json')))
+    const fcFirst = firstScreenOf(fcsm)
+    assert.ok(fcFirst.includes('- 無缺件'), fcFirst)
+    assert.ok(!fcFirst.includes('- 未讀到：'), fcFirst)
+    assert.ok(fcsr.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
+    assert.ok(fcsm.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
+
+    // 5) 2027-01-06 (Wed) deferred industry map: pack 1 and supplement hide industry-map-packet.json gap on first screen,
+    // both with and without "card-materials: " prefix, keep renewal line, and preserve JSON gaps.
+    const renewalLine = '每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 2026-12-31(Thu) 以前的舊圖來講。'
+    const mapGap = 'ep87/cowork/industry-map-packet.json:missing'
+    const s2027NoBrief = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: false })
+    s2027NoBrief.gaps = [mapGap]
+    const s2027Def = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
+    const b87Row = s2027Def.files.find(r => r.path === 'ep87/cowork/brief.research.json')
+    const b87 = JSON.parse(Buffer.from(b87Row.base64, 'base64'))
+    b87.industry_map = { state: 'deferred' }
+    replaceFile(s2027Def, b87Row.path, b87)
+    s2027Def.gaps = [mapGap]
+
+    const p2027Out = path.join(root, 'p2027')
+    buildSession({ snapshot: s2027Def, out: p2027Out, dataAsOf: '2027-01-06' })
+    const pm2027 = JSON.parse(fs.readFileSync(path.join(p2027Out, 'upload-manifest.json')))
+    const pr2027 = JSON.parse(fs.readFileSync(path.join(p2027Out, 'readiness.json')))
+    const p2027First = firstScreenOf(pm2027)
+    assert.ok(!p2027First.includes(mapGap), p2027First)
+    assert.ok(p2027First.includes(renewalLine), p2027First)
+    assert.ok(pr2027.gaps.includes(mapGap))
+    assert.ok(pm2027.gaps.includes(mapGap))
+
+    const p2027FirstNoBrief = buildSession({ snapshot: s2027NoBrief, out: path.join(root, 'p2027-nb'), dataAsOf: '2027-01-06' })
+    const m2027Nb = JSON.parse(fs.readFileSync(p2027FirstNoBrief.manifest))
+    m2027Nb.card_materials_gaps = [...(m2027Nb.card_materials_gaps ?? []), mapGap]
+    const s2027SuppOut = path.join(root, 's2027-supp')
+    buildSession({ snapshot: s2027Def, out: s2027SuppOut, dataAsOf: '2027-01-06', supplement: true, previousManifest: m2027Nb })
+    const sm2027 = JSON.parse(fs.readFileSync(path.join(s2027SuppOut, 'upload-manifest.json')))
+    const sr2027 = JSON.parse(fs.readFileSync(path.join(s2027SuppOut, 'readiness.json')))
+    const s2027First = firstScreenOf(sm2027)
+    assert.ok(!s2027First.includes(mapGap), s2027First)
+    assert.ok(s2027First.includes(renewalLine), s2027First)
+    assert.ok(sr2027.gaps.includes(mapGap))
+    assert.ok(sm2027.gaps.includes(mapGap))
+    assert.ok(sr2027.gaps.includes(`card-materials: ${mapGap}`))
+    assert.ok(sm2027.gaps.includes(`card-materials: ${mapGap}`))
+
+    // Counterexamples for 5: industry_map.state === 'ready' and Friday still print the gap.
+    const s2027Ready = structuredClone(s2027Def)
+    b87.industry_map = { state: 'ready' }
+    replaceFile(s2027Ready, b87Row.path, b87)
+    run(s2027Ready, { dataAsOf: '2027-01-06', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      assert.ok(firstScreenOf(m).includes(`- 未讀到：${mapGap}`))
+    } })
+    const s2027Fri = friNumbersSnapshot({ date: '2027-01-08', episode: 'ep88', withBrief: true })
+    s2027Fri.gaps = ['ep88/cowork/industry-map-packet.json:missing']
+    run(s2027Fri, { dataAsOf: '2027-01-08', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      assert.ok(firstScreenOf(m).includes('- 未讀到：ep88/cowork/industry-map-packet.json:missing'))
+    } })
+
+    // 6) 2026-12-30 (Wed) still prints the gap and has no renewal line.
+    const s2026 = wedNumbersSnapshot({ date: '2026-12-30', episode: 'ep86', withBrief: true })
+    const b86Row = s2026.files.find(r => r.path === 'ep86/cowork/brief.research.json')
+    const b86 = JSON.parse(Buffer.from(b86Row.base64, 'base64'))
+    b86.industry_map = { state: 'deferred' }
+    replaceFile(s2026, b86Row.path, b86)
+    s2026.gaps = ['ep86/cowork/industry-map-packet.json:missing']
+    run(s2026, { dataAsOf: '2026-12-30', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const first = firstScreenOf(m)
+      assert.ok(first.includes('- 未讀到：ep86/cowork/industry-map-packet.json:missing'), first)
+      assert.ok(!first.includes('每日產業地圖續期中'), first)
+    } })
+
+    // 7) Pack 1 (non-supplement) still prints card-materials gaps even for delivered files.
+    const p1CardGap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
+    p1CardGap.gaps = ['card-materials: ep69/sector-board.json: synthetic']
+    run(p1CardGap, { dataAsOf: '2026-11-04', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const first = firstScreenOf(m)
+      assert.ok(first.includes('- 未讀到：card-materials: ep69/sector-board.json: synthetic'), first)
+      for (const gap of m.card_materials_gaps) {
+        assert.ok(first.includes(`- 未讀到：card-materials: ${gap}`), first)
+      }
+    } })
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})

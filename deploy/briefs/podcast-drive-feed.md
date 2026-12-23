@@ -44,7 +44,7 @@
 python3 podcast/tools/drive-cycle.py --state-root <原state-root> --recover-key <原YYYY-MM-DD-wed或fri> --readback-receipt <既有收據.json> --readback-receipt-sha256 <exact-sha256>
 ```
 
-此命令僅讀本地封包，無 Drive adapter／launcher。只接受帶 READY preparation 的 `UPLOAD_INTENT_UNKNOWN`，或 upload 階段且保有 delivered receipt 的 STOPPED；prepare／timeout STOP 不可恢復。完整驗明才接續 DONE；無法驗明保原 STOPPED／UNKNOWN bytes，另寫具名 readback audit，記 operator 信任之 SHA-pinned receipt 的來源路徑、expected／actual SHA 及驗過的 event log 來源／SHA。成功保留 `before-readback.json`。舊收據若丟失 preparation、事件缺漏或 Drive 尚無足夠 readback seam，保留安全 STOPPED，交 owner 補只讀原件，不能重送或重設 intent。不得與 `--run-root`、`--replay-manifest`、一般執行／verify-only 參數混用。週三首批讀回補證成 DONE 後，17:10 以前再跑一次一般執行，才會接補送。
+此命令僅讀本地封包，無 Drive adapter／launcher。只接受帶 READY preparation 的 `UPLOAD_INTENT_UNKNOWN`，或 upload 階段且保有 delivered receipt 的 STOPPED；prepare／timeout STOP 不可恢復。完整驗明才接續 DONE；無法驗明保原 STOPPED／UNKNOWN bytes，另寫具名 readback audit，記 operator 信任之 SHA-pinned receipt 的來源路徑、expected／actual SHA 及驗過的 event log 來源／SHA。成功保留 `before-readback.json`。舊收據若丟失 preparation、事件缺漏或 Drive 尚無足夠 readback seam，保留安全 STOPPED，交 owner 補只讀原件，不能重送或重設 intent。不得與 `--run-root`、`--replay-manifest`、一般執行／verify-only 參數混用。週三首批讀回補證成 DONE 後，17:10 以前再跑一次一般執行，才會接補送；不要改跑排程外殼（時段外會被 `SKIP_MISSED_LAUNCHD_SLOT` 擋掉），直接跑 `drive-cycle.py` 須帶環境變數 `JCV_FEED_FORMAL_DIRECTORY_PIN`（否則會停在 `FORMAL_MAC_DIRECTORY_PIN_MISSING`），完整指令見當次安裝卡。
 
 ## 圖卡材料（lane-7d4：已接入 packet builder／collector／receipt consumer）
 
@@ -90,7 +90,7 @@ manifest.previous_feed_packet_sha256（第 1 次 packet）。已切別集、phas
 ## 數字先送與同程序研究補送（JP-82）
 - 週三、週五首批（`feed_number=1`，不含 `late_first`）只要該集數字齊全即立刻送出第一包；研究重點（`cowork/brief.research.json`）與數字同一次齊備則一包送完不補送。數字未齊時仍等至原截止（週三 16:30、週五 16:00）。
 - `readiness.json` 與 `upload-manifest.json` 另帶 `numbers_ready`（布林）與 `send_reason`（`research`／`numbers`／`cutoff`）；`status`、`core_ready`、`gaps` 語義不變。
-- 首批 `DONE`／`ALREADY_DONE` 且 `core_ready` 不為 true 時，同一程序接著執行一次補送（不加排程）：最晚週三 17:10、週五 16:30（Asia/Taipei）。研究重點齊備（JP-79 容量跳過的 PDF 列入 gaps，不擋補送）且有新檔即送；截止無新檔（且無研究重點錯誤）回 `NO_NEW_FILES`、不上傳、不寫狀態檔、離開碼 0，只留 `state/noops/<date>-<slot>-supplement.json`。
+- 首批 `DONE`／`ALREADY_DONE` 且 `core_ready` 不為 true 時，同一程序接著執行一次補送（不加排程）：最晚週三 17:10、週五 16:30（Asia/Taipei）。最後一次真的讀檔是截止前 5 分鐘（週三約 17:05、週五約 16:25）；之後才寫好的研究重點，週三當天不會送、也不發警報，週五改由 18:40 那批送。研究重點齊備（JP-79 容量跳過的 PDF 列入 gaps，不擋補送）且有新檔即送；截止無新檔（且無研究重點錯誤）回 `NO_NEW_FILES`、不上傳、不寫狀態檔、離開碼 0，只留 `state/noops/<date>-<slot>-supplement.json`。
 - **研究重點檔壞掉＝當作沒有研究重點（數字與其他新檔照送）**：
   - 首批、`late_first`、週五 18:40 第 2 批若研究重點檔存在但核對不過或壞 JSON，同一輪立刻改用 `--without-brief <原因碼>` 重讀（17:20 主線不動）；第二次讀檔遇暫時錯誤（如 `SOURCE_CHANGED_DURING_READ`）會等下一輪重試，其餘錯誤才 `STOPPED` 並同時保留第二次原因與 `brief_reason`。
   - 補送在失敗當下距離截止還超過 300 秒時照舊等下一輪；剩下 ≤300 秒（截止前不會再有真的讀檔）則立刻改用 `--without-brief --deadline-reached` 送出其他新檔；若沒有新檔則仍 `STOPPED` 並發警報（不會變成 `NO_NEW_FILES`）。
