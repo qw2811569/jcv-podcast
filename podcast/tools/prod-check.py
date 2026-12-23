@@ -293,6 +293,7 @@ class Audit:
         self.calendars = {}
         self.calendar_error = None
         self.slots = {}
+        self.same_day = set()
         self.items = []
         self.lanes = {}
         self.episodes = {}
@@ -300,12 +301,17 @@ class Audit:
         for ep, entry in obj(registry.get('episodes')).items():
             d = day(obj(entry).get('air_date'))
             if re.fullmatch(r'ep[1-9]\d{0,8}', ep) and d:
-                self.episodes[d] = (ep, entry.get('status'))
+                live = entry.get('status') != 'cancelled'
+                if live or d not in self.episodes:
+                    self.episodes[d] = (ep, entry.get('status'))
                 weekday = {'wed': 2, 'fri': 4}.get(str(entry.get('slot_type')), d.weekday())
                 if weekday in (2, 4):
                     # Map a shifted air date to the closest nominal slot.
                     nominal = d + DAY * ((weekday - d.weekday() + 3) % 7 - 3)
-                    self.slots[nominal] = d
+                    if live or nominal not in self.slots:
+                        self.slots[nominal] = d
+                    if live and nominal == d:
+                        self.same_day.add(nominal)
 
     def calendar(self, year):
         if year not in self.calendars:
@@ -319,7 +325,24 @@ class Audit:
         holidays = self.calendar(d.year)
         return None if holidays is None else d in holidays
 
-    def scheduled_episodes(self, until, hhmm, friday_only=False, market=False):
+    def has_show(self, nominal, *, same_day=False):
+        """Whether a nominal Wed/Fri slot has a show: True/False, or None if calendar is unknown."""
+        closed = self.closed(nominal)
+        if closed is None:
+            return None
+        air = self.slots.get(nominal)
+        if air is None:
+            return not closed
+        if same_day:
+            return nominal in self.same_day
+        return self.episodes[air][1] != 'cancelled'
+
+    def idle(self, d):
+        """A Wed/Fri slot is idle if it has no show airing on that day."""
+        active = self.has_show(d, same_day=True)
+        return None if active is None else not active
+
+    def scheduled_episodes(self, until, hhmm, friday_only=False):
         # Use registered exceptions first. Otherwise retain the cadence even
         # when a stalled registry has not created the next episode.
         dates = []
@@ -329,10 +352,10 @@ class Audit:
                 continue
             air = self.slots.get(nominal, nominal)
             if at(air, hhmm) <= until:
-                closed = self.closed(nominal)
-                if closed is None:
+                active = self.has_show(nominal)
+                if active is None:
                     break
-                if not closed or (not market and nominal in self.slots):
+                if active:
                     dates.append(air)
         # Consumers need at most two dates. Never fill a gap with an older slot.
         return (sorted(set(dates), reverse=True) + [None, None])[:2]
@@ -411,7 +434,7 @@ class Audit:
             status = worst(status, check(stamp, expected, error=failed and not waiting))
             latest = min(latest, stamp) if latest and stamp else None
             if needs_witness:
-                first = at(expected.date(), POST[expected.weekday()][0])
+                first = at(expected.date(), 0 if self.closed(expected.date()) else POST[expected.weekday()][0])
                 updated = timestamp(witness.get('updated_at'))
                 status = worst(status, check(updated, first, error=witness.get('status') in
                                              ('BLOCKED', 'PARTIAL_RESEARCH_ONLY', 'FAILED')))
@@ -443,23 +466,24 @@ class Audit:
         latest = max((d for d, _ in weekly), default=None)
         unsettled = [d for d, e in weekly if not e.get('settlement_ref')]
         dates = [self.episode(d) or iso(d) for d in unsettled[-6:]]
-        selection = due(self.settled, {4: (1800,)}, self.closed)
+        selection = due(self.settled, {4: (1800,)}, self.idle)
         self.add('research-mainline', '研究主線週度紀錄', latest, selection and selection.date(),
                  f'未結算 {len(unsettled)} 筆 ' + '、'.join(dates))
 
-        preview = self.scheduled_episodes(self.settled, 1825, friday_only=True, market=True)[0]
+        preview_due = due(self.settled, {4: (1825,)}, self.idle)
+        preview = preview_due.date() if preview_due else None
 
         def generated(d):
             folder = self.root / self.episode(d) / 'biaotai-preview/generations'
             return any(nonempty(p / 'biaotai-scan.json') for p in files(folder, r'g[\w-]+'))
         generation = next((d for d in self.friday_dates() if generated(d)), None)
-        self.lane('biaotai-preview', '族群表態預覽', due(self.settled, {4: (1825,)}, self.closed))
+        self.lane('biaotai-preview', '族群表態預覽', preview_due)
         self.items[-1].update(latest=iso(generation), expected=iso(preview),
                               status=worst(check(generation, preview), self.items[-1]['status']))
 
     def feed(self):
         folder = self.state / 'drive-feed'
-        expected = due(self.settled, FEED, self.closed)
+        expected = due(self.settled, FEED, self.idle)
         latest, doc = None, {}
         for path in reversed(files(folder / 'state', r'\d{4}-\d\d-\d\d-(?:wed|fri(?:-[12])?)\.json')):
             d = day(path.name[:10])
@@ -469,7 +493,7 @@ class Audit:
                 continue
             slot = at(d, 1840 if 'fri-2' in path.name else 1535)
             if slot <= self.settled:
-                closed = self.closed(d)
+                closed = self.idle(d)
                 if closed is None:
                     expected = None
                     break
@@ -596,7 +620,7 @@ class Audit:
         airing_error = self.calendar_error if scheduled is None else None
         self.add('local-airing', '本機已播證據', evidence, expected, '依登錄或逐字稿收據，未連線查詢 RSS')
 
-        last_sync = due(self.settled, POST, self.closed)
+        last_sync = due(self.settled, POST)
         sync_due = last_sync and self.scheduled_episodes(at(last_sync.date(), 0), 2359)[0]
         self.add('registry-sync', '已播登錄同步', max(published, default=None), sync_due,
                  '播出後下一次盤後排程才到期', missing=not self.episode(sync_due),
@@ -618,9 +642,10 @@ class Audit:
 
         def skip_scorecard(d):
             closed = self.closed(d)
-            if closed is None or closed or d + DAY in self.slots:
+            if closed is None or closed:
                 return closed
-            return self.closed(d + DAY)
+            wed = self.has_show(d + DAY)
+            return None if wed is None else not wed
 
         deadline = due(self.settled, {1: (1830,)}, skip_scorecard)
         tuesday = deadline and deadline.date()
@@ -651,7 +676,7 @@ class Audit:
         cutoff = self.now - timedelta(minutes=10)
         release = self.lane('release', '發布巡查', cutoff)
         self.lane('drive-receive', '候選稿收件', cutoff)
-        self.lane('postclose', '盤後原料與研究交接', due(self.settled, POST, self.closed), receipt=True)
+        self.lane('postclose', '盤後原料與研究交接', due(self.settled, POST), receipt=True)
         self.episode_checks()
         self.lane('recording-preflight', '錄前檢查排程有沒有跑', due(self.settled, PREFLIGHT), receipt=True)
         self.feed()
