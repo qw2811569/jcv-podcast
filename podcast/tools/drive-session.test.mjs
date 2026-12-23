@@ -679,7 +679,7 @@ function replaceFile(s, relative, value) {
   s.files.push({ path: relative, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
   return { path: relative, bytes: raw.length, sha256: sha(raw) }
 }
-function wedNumbersSnapshot({ date = '2026-11-04', episode = 'ep69', withBrief = false, withScorecard = false, useRecordingPack = false } = {}) {
+function wedNumbersSnapshot({ date = '2026-11-04', dataAsOf = date, episode = 'ep69', withBrief = false, withScorecard = false, useRecordingPack = false } = {}) {
   const num = Number(episode.slice(2))
   const entry = { episode: num, air_date: date, slot_type: 'wed', status: 'in_production' }
   const s = {
@@ -688,8 +688,8 @@ function wedNumbersSnapshot({ date = '2026-11-04', episode = 'ep69', withBrief =
     files: [], gaps: [],
   }
   addJson(s, 'episode-registry.json', { active_episode: episode, episodes: { [episode]: entry } })
-  addJson(s, `${episode}/sector-board.json`, { episode: num, window: { as_of: date } })
-  addJson(s, `${episode}/${useRecordingPack ? 'recording-market-pack.json' : 'market-pack.json'}`, { episode: num, as_of: date })
+  addJson(s, `${episode}/sector-board.json`, { episode: num, window: { as_of: dataAsOf } })
+  addJson(s, `${episode}/${useRecordingPack ? 'recording-market-pack.json' : 'market-pack.json'}`, { episode: num, as_of: dataAsOf })
   addJson(s, `${episode}/deliverables.json`, { schema_version: 1, episode: num, slot: 'wed' })
   if (withScorecard) addJson(s, `${episode}/weekly-scorecard-delivery.json`, { episode, window: { end: '2026-11-03' } })
   if (withBrief) {
@@ -865,6 +865,93 @@ test('JP-82 holiday Friday checks numbers_ready against last complete trading se
   const resWrong = run(wrong, { dataAsOf: '2026-12-25' })
   assert.equal(resWrong.numbers_ready, false)
   assert.equal(resWrong.status, 'NOT_READY')
+})
+
+test('JP-82 2027 Lunar New Year closures and open-market counterexample check numbers_ready', () => {
+  const closed = [
+    ['2027-02-03', 'wed', '2027-02-01', 'ep91'],
+    ['2027-02-05', 'fri', '2027-02-01', 'ep92'],
+    ['2027-02-10', 'wed', '2027-02-01', 'ep93'],
+  ]
+  for (const [airDate, slot, expectedDataDate, episode] of closed) {
+    const build = slot === 'wed' ? wedNumbersSnapshot : friNumbersSnapshot
+    const ok = build({ date: airDate, dataAsOf: expectedDataDate, episode })
+    run(ok, { dataAsOf: airDate, inspect(res) {
+      assert.equal(res.numbers_ready, true, `${airDate} ok`)
+      assert.equal(res.send_reason, 'numbers', `${airDate} ok`)
+      assert.equal(res.status, 'READY_PARTIAL', `${airDate} ok`)
+      const manifest = JSON.parse(fs.readFileSync(res.manifest))
+      assert.equal(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)).data_as_of, expectedDataDate, `${airDate} data_as_of`)
+    } })
+    const wrong = build({ date: airDate, dataAsOf: airDate, episode })
+    const resWrong = run(wrong, { dataAsOf: airDate })
+    assert.equal(resWrong.numbers_ready, false, `${airDate} wrong`)
+    assert.equal(resWrong.status, 'NOT_READY', `${airDate} wrong`)
+  }
+  const openOk = wedNumbersSnapshot({ date: '2027-02-17', dataAsOf: '2027-02-17', episode: 'ep95' })
+  run(openOk, { dataAsOf: '2027-02-17', inspect(res) {
+    assert.equal(res.numbers_ready, true, '2027-02-17 ok')
+    assert.equal(res.send_reason, 'numbers', '2027-02-17 ok')
+    assert.equal(res.status, 'READY_PARTIAL', '2027-02-17 ok')
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    assert.equal(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)).data_as_of, '2027-02-17', '2027-02-17 data_as_of')
+  } })
+  const openWrong = wedNumbersSnapshot({ date: '2027-02-17', dataAsOf: '2027-02-01', episode: 'ep95' })
+  const resOpenWrong = run(openWrong, { dataAsOf: '2027-02-17' })
+  assert.equal(resOpenWrong.numbers_ready, false, '2027-02-17 wrong')
+  assert.equal(resOpenWrong.status, 'NOT_READY', '2027-02-17 wrong')
+})
+
+test('JP-82 Wednesday START-HERE prints industry map renewal note only after 2026-12-31 when not ready', () => {
+  const renewalLine = '每日產業地圖續期中，沿用 2026-12-31(Thu) 版，不算缺件；要提到就寫明是這一版，不當成當天的排名。'
+  // 1) 2027-01-06 (Wed) without brief: prints renewal note, never in gaps / 未讀到.
+  const sNoBrief = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: false })
+  run(sNoBrief, { dataAsOf: '2027-01-06', inspect(res, out) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    const readiness = JSON.parse(fs.readFileSync(path.join(out, 'readiness.json')))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes(renewalLine))
+    assert.ok(!note.split('\n').some(line => line.startsWith('- 未讀到：') && line.includes('產業地圖')))
+    assert.ok(!manifest.gaps.some(gap => gap.includes('產業地圖')))
+    assert.ok(!readiness.gaps.some(gap => gap.includes('產業地圖')))
+  } })
+  // 2) 2027-01-06 (Wed) supplement with brief industry_map.state === 'deferred': prints renewal note.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp82-imap-'))
+  try {
+    const first = buildSession({ snapshot: sNoBrief, out: path.join(root, 'first'), dataAsOf: '2027-01-06' })
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    const sDef = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
+    const briefRow = sDef.files.find(r => r.path === 'ep87/cowork/brief.research.json')
+    const briefObj = JSON.parse(Buffer.from(briefRow.base64, 'base64'))
+    briefObj.industry_map = { state: 'deferred' }
+    replaceFile(sDef, briefRow.path, briefObj)
+    const supp = buildSession({ snapshot: sDef, out: path.join(root, 'supp'), dataAsOf: '2027-01-06', supplement: true, previousManifest: m1 })
+    const ms = JSON.parse(fs.readFileSync(supp.manifest))
+    assert.equal(ms.files.at(-2).file_name, 'START-HERE-EP87-supplement.md')
+    assert.ok(fs.readFileSync(ms.files.at(-2).local_path, 'utf8').includes(renewalLine))
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+  // 3) 2027-01-06 (Wed) with brief industry_map.state === 'ready': no renewal note.
+  const sReady = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
+  const rRow = sReady.files.find(r => r.path === 'ep87/cowork/brief.research.json')
+  const rObj = JSON.parse(Buffer.from(rRow.base64, 'base64'))
+  rObj.industry_map = { state: 'ready' }
+  replaceFile(sReady, rRow.path, rObj)
+  run(sReady, { dataAsOf: '2027-01-06', inspect(res) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    assert.ok(!fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').includes(renewalLine))
+  } })
+  // 4) 2026-12-30 (Wed) without brief: no renewal note.
+  const sBefore = wedNumbersSnapshot({ date: '2026-12-30', episode: 'ep86', withBrief: false })
+  run(sBefore, { dataAsOf: '2026-12-30', inspect(res) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    assert.ok(!fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').includes(renewalLine))
+  } })
+  // 5) 2027-01-08 (Fri) without brief: no renewal note.
+  const sFri = friNumbersSnapshot({ date: '2027-01-08', episode: 'ep88', withBrief: false })
+  run(sFri, { dataAsOf: '2027-01-08', inspect(res) {
+    const manifest = JSON.parse(fs.readFileSync(res.manifest))
+    assert.ok(!fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').includes(renewalLine))
+  } })
 })
 
 test('JP-82 late-first does not trigger numbers-first or print supplement notice', () => {

@@ -20,6 +20,8 @@ export const METHOD_SOURCES = [...METHOD_FILES, ...APP_METHOD_FILES.map(name => 
 const fullDate = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))})`
 const fixedTypes = JSON.parse(fs.readFileSync(new URL('./episode-types.json', import.meta.url)))
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
+// 每日產業地圖評分底稿有效期限；續簽恢復當日供應後移除此常數與說明。
+const INDUSTRY_MAP_LAST_DATE = '2026-12-31'
 export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 // The formal reader routes these brief inputs by a separate method/code boundary, not through the raw packet.
 export const routedOutsidePacket = (relative, episode, slot) => METHOD_FILES.includes(relative)
@@ -436,6 +438,9 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const supplementPromise = (feedNumber === 1 && !supplement && !lateFirst && !dryrun && !researchReadyCore)
     ? `\n研究重點還沒到；到了會另外補一批，請看 inbox/START-HERE-${episode.toUpperCase()}-supplement.md，兩份說法不同時以那一份為準。`
     : ''
+  const industryMapNote = (packet.slot === 'wed' && packet.air_date > INDUSTRY_MAP_LAST_DATE && brief?.industry_map?.state !== 'ready')
+    ? `\n每日產業地圖續期中，沿用 ${fullDate(INDUSTRY_MAP_LAST_DATE)} 版，不算缺件；要提到就寫明是這一版，不當成當天的排名。`
+    : ''
   const heading = supplement ? `# ${episode.toUpperCase()} 原料，研究重點補送` : `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料`
   const supersededSection = superseded.length
     ? `\n## 取代第一包的檔案（保留舊檔，不覆蓋、不改名、不刪除）\n${superseded.map(row => `- ${row.relative}：${row.newName} 取代第一包的 ${row.oldName}`).join('\n')}\n`
@@ -446,7 +451,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${supplementPromise}${mainlineNote ? '\n' + mainlineNote : ''}
+${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${supplementPromise}${mainlineNote ? '\n' + mainlineNote : ''}${industryMapNote}
 ${supersededSection}
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}
