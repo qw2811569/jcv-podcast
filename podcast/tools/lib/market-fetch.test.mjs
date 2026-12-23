@@ -4,7 +4,17 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 
-import { adjustedTotalReturnPct, fetchOfficial, freezeRaw, podcastDir, isHistoricalCacheKey, isOfficialNoDataResponse, isWeekendCacheKey } from './market-fetch.mjs'
+import {
+  adjustedTotalReturnPct,
+  fetchOfficial,
+  freezeRaw,
+  podcastDir,
+  isHistoricalCacheKey,
+  isOfficialNoDataResponse,
+  isTpexNotPublishedResponse,
+  isTwseNotPublishedResponse,
+  isWeekendCacheKey,
+} from './market-fetch.mjs'
 
 test('純現金股利退化為 (P1 + cash) / P0 - 1', () => {
   const actual = adjustedTotalReturnPct(100, 98, [{
@@ -218,10 +228,23 @@ test('官方查無資料（盤後提早抓）不寫 cache，下一輪重抓拿�
     for (const rawPath of createdRaw) if (fs.existsSync(rawPath)) fs.rmSync(rawPath)
   })
 
-  const early = await fetchOfficial('https://fixture.invalid/t86', cacheKey)
+  // JP-83 minor 9：查無資料 log 須印出 stat 原文以便除錯
+  const logs = []
+  const origError = console.error
+  console.error = (...args) => logs.push(args.join(' '))
+  let early
+  try {
+    early = await fetchOfficial('https://fixture.invalid/t86', cacheKey)
+  } finally {
+    console.error = origError
+  }
   createdRaw.push(path.join(podcastDir, 'data/raw', `${early.raw_sha256}.json`))
   assert.equal(early.json.total, 0)
   assert.equal(fs.existsSync(cachePath), false, '空回應不得寫進 cache')
+  assert.ok(
+    logs.some((line) => line.includes('官方回查無資料') && line.includes('stat="很抱歉，沒有符合條件的資料!"')),
+    logs.join('\n'),
+  )
 
   published = true
   const later = await fetchOfficial('https://fixture.invalid/t86', cacheKey)
@@ -332,4 +355,178 @@ test('JP-72 postclose 只把逾時與 5xx 交給外層重試，不放大為九�
     request.mock.resetCalls()
     report.mock.resetCalls()
   }
+})
+
+test('JP-83 isTpexNotPublishedResponse：認得官方真實尚未公布格式，並擋下系統錯誤、未來訊息、錯日、畸形表', () => {
+  // 2026-12-23 19:4x 實際抓到的公開回應（以 2026-12-24 驗證）
+  assert.equal(
+    isTpexNotPublishedResponse({ date: '20261224', stat: '查無資料，請重新輸入日期查詢。' }, '2026-12-24'),
+    true,
+  )
+  assert.equal(isTpexNotPublishedResponse({ date: null, stat: '查無資料' }, '2026-12-24'), true)
+  assert.equal(isTpexNotPublishedResponse({ stat: '查無資料' }, '2026-12-24'), true)
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261224',
+      tables: [{
+        title: '上櫃股票行情',
+        subtitle: '上櫃家數: 0家',
+        date: '115/12/24',
+        listedCompanies: '0',
+        totalTradingAmount: '0',
+        data: [],
+      }],
+    }, '2026-12-24'),
+    true,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261224',
+      stat: 'ok',
+      tables: [{ title: '上櫃股票行情', date: '115/12/24', data: [] }],
+    }, '2026-12-24'),
+    true,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      tables: [{
+        title: '',
+        subtitle: '',
+        date: '115/12/24',
+        fields: ['單位名稱', '買進金額(元)', '賣出金額(元)', '買賣超(元)'],
+        data: [],
+      }],
+    }, '2026-12-24'),
+    true,
+  )
+  assert.equal(isTpexNotPublishedResponse({ total: 0, date: '20261224' }, '2026-12-24'), true)
+  assert.equal(isTpexNotPublishedResponse({ tables: [{ data: [] }] }, '2026-12-24'), true)
+
+  // 反例：一律回 false
+  assert.equal(isTpexNotPublishedResponse({ date: '20261224', stat: '系統錯誤，請稍後再試' }, '2026-12-24'), false)
+  assert.equal(isTpexNotPublishedResponse({ date: '20261224', stat: '系統錯誤', tables: [{ data: [] }] }, '2026-12-24'), false)
+  assert.equal(isTpexNotPublishedResponse({ date: '20261224', stat: '查詢日期大於今日，請重新查詢!' }, '2026-12-24'), false)
+  assert.equal(isTpexNotPublishedResponse({ date: '20261223', stat: '查無資料，請重新輸入日期查詢。' }, '2026-12-24'), false)
+  assert.equal(isTpexNotPublishedResponse({ tables: [{ date: '115/12/23', data: [] }] }, '2026-12-24'), false)
+  assert.equal(isTpexNotPublishedResponse({}, '2026-12-24'), false)
+  assert.equal(isTpexNotPublishedResponse({ tables: [{}] }, '2026-12-24'), false)
+  assert.equal(isTpexNotPublishedResponse({ tables: [] }, '2026-12-24'), false)
+  assert.equal(isTpexNotPublishedResponse({ tables: 'bad' }, '2026-12-24'), false)
+  assert.equal(
+    isTpexNotPublishedResponse({ date: '20261224', stat: '查無資料，請重新輸入日期查詢。', tables: [{}] }, '2026-12-24'),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({ date: '20261224', stat: '查無資料，請重新輸入日期查詢。', tables: [{ data: [['1234']] }] }, '2026-12-24'),
+    false,
+  )
+})
+
+test('JP-83 isTwseNotPublishedResponse：容許標點差異，並排除未來日期與錯誤訊息', () => {
+  for (const stat of [
+    '很抱歉，沒有符合條件的資料!',
+    '很抱歉，沒有符合條件的資料！',
+    '很抱歉，沒有符合條件的資料。',
+    '很抱歉，沒有符合條件的資料',
+    '很抱歉, 沒有符合條件的資料!',
+  ]) {
+    assert.equal(isTwseNotPublishedResponse({ stat }, '2026-12-24'), true, stat)
+    assert.equal(isTwseNotPublishedResponse({ stat, date: '20261224', tables: [] }, '2026-12-24'), true, stat)
+  }
+  assert.equal(isTwseNotPublishedResponse({ stat: '查詢日期大於今日，請重新查詢!' }, '2026-12-24'), false)
+  assert.equal(isTwseNotPublishedResponse({ stat: '查詢日期大於可查詢最大日期，請重新查詢!', tables: [] }, '2026-12-24'), false)
+  assert.equal(isTwseNotPublishedResponse({ stat: '很抱歉，沒有符合條件的資料!', date: '20261223' }, '2026-12-24'), false)
+  assert.equal(isTwseNotPublishedResponse({ stat: '系統忙碌中' }, '2026-12-24'), false)
+  assert.equal(isTwseNotPublishedResponse({ stat: '很抱歉，沒有符合條件的資料!', data: [['1234']] }, '2026-12-24'), false)
+  assert.equal(isTwseNotPublishedResponse({ stat: '很抱歉，沒有符合條件的資料!', tables: [{}] }, '2026-12-24'), false)
+})
+
+test('JP-83 sameMonth 與兩張表空物件：月表同月日期（西元/民國）與法人明細空物件略過', () => {
+  const monthlyEmpty = {
+    date: '20261201',
+    stat: 'ok',
+    tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+  }
+  assert.equal(isTpexNotPublishedResponse(monthlyEmpty, '2026-12-24', { sameMonth: true }), true)
+  assert.equal(isTpexNotPublishedResponse(monthlyEmpty, '2026-12-24'), false)
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '2026-12-01',
+      stat: 'ok',
+      tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    true,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      tables: [{ title: '日成交量值指數', date: '115/12/01', data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    true,
+  )
+  // sameMonth 反例
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261101',
+      stat: 'ok',
+      tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '2026-11-01',
+      stat: 'ok',
+      tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      tables: [{ title: '日成交量值指數', date: '115/11/01', data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261299',
+      stat: 'ok',
+      tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [] }],
+    }, '2026-12-24', { sameMonth: true }),
+    false,
+  )
+
+  // 兩張表真實 insti/dailyTrade 格式（第二張是 {}）
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261224',
+      stat: 'ok',
+      tables: [{ title: '三大法人買賣明細', fields: ['代號', '名稱'], data: [] }, {}],
+    }, '2026-12-24'),
+    true,
+  )
+  // 兩張表反例
+  assert.equal(
+    isTpexNotPublishedResponse({ date: '20261224', stat: 'ok', tables: [{}, {}] }, '2026-12-24'),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261224',
+      stat: 'ok',
+      tables: [{ title: '三大法人買賣明細', fields: ['代號', '名稱'] }, {}],
+    }, '2026-12-24'),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({
+      date: '20261224',
+      stat: 'ok',
+      tables: [{ title: '三大法人買賣明細', fields: ['代號', '名稱'] }],
+    }, '2026-12-24'),
+    false,
+  )
+  assert.equal(
+    isTpexNotPublishedResponse({ date: '20261224', stat: 'ok', tables: [[], { data: [] }] }, '2026-12-24'),
+    false,
+  )
 })

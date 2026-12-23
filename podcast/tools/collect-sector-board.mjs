@@ -26,6 +26,8 @@ import {
   num,
   ymd,
   rocSlash,
+  isTpexNotPublishedResponse,
+  isTwseNotPublishedResponse,
 } from './lib/market-fetch.mjs'
 import { isOrdinaryShare, runCanary, rule as ordinaryRule } from './lib/ordinary-share.mjs'
 import { resolveTpexQuote } from './lib/market-pack-quote-raw.mjs'
@@ -108,8 +110,7 @@ async function quotesTwse(iso) {
     `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${ymd(iso)}&type=ALL&response=json`, `mi_${ymd(iso)}`, iso)
   quoteRaw.set(`twse:${iso}`, rawSha256)
   if (json.stat !== 'OK') {
-    if (iso === process.env.JCV_POSTCLOSE_DATE && json.stat === '很抱歉，沒有符合條件的資料!'
-      && (json.date == null || [ymd(iso), iso].includes(json.date))) pendingQuotes++
+    if (iso === endDate && iso === process.env.JCV_POSTCLOSE_DATE && isTwseNotPublishedResponse(json, iso)) pendingQuotes++
     return null
   }
   const t = (json.tables ?? []).find((x) => Array.isArray(x.fields) && x.fields.includes('證券代號') && x.fields.includes('成交金額'))
@@ -137,9 +138,7 @@ async function quotesTpex(iso) {
   quoteRaw.set(`tpex:${iso}`, rawSha256)
   const t = json.tables?.[0]
   if (!t?.data?.length) {
-    if (iso === process.env.JCV_POSTCLOSE_DATE && Array.isArray(json.tables)
-      && json.tables.every(table => Array.isArray(table?.data) && !table.data.length)
-      && (json.date == null || [ymd(iso), iso, rocSlash(iso)].includes(json.date))) pendingQuotes++
+    if (iso === endDate && iso === process.env.JCV_POSTCLOSE_DATE && isTpexNotPublishedResponse(json, iso)) pendingQuotes++
     return null
   }
   const iC = colIndex(t.fields, '代號', '股票代號'), iN = colIndex(t.fields, '名稱', '股票名稱')

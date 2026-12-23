@@ -182,6 +182,93 @@ export function isOfficialNoDataResponse(json) {
   return false
 }
 
+function hasWellFormedEmptyRows(json) {
+  if (json.tables !== undefined) {
+    if (!Array.isArray(json.tables)) return false
+    if (json.tables.length > 0) {
+      let validTables = 0
+      for (const table of json.tables) {
+        if (table === null || typeof table !== 'object' || Array.isArray(table)) return false
+        if (Object.keys(table).length === 0) continue
+        if (!Array.isArray(table.data) || table.data.length !== 0) return false
+        validTables += 1
+      }
+      if (validTables === 0) return false
+    }
+  }
+  if (json.data !== undefined && (!Array.isArray(json.data) || json.data.length !== 0)) return false
+  if (json.aaData !== undefined && (!Array.isArray(json.aaData) || json.aaData.length !== 0)) return false
+  return true
+}
+
+function parseOfficialDateToIso(dateValue, { allowRoc = false } = {}) {
+  if (typeof dateValue !== 'string') return null
+  const text = dateValue.trim()
+  let y, m, d
+  let match = text.match(/^(\d{4})(\d{2})(\d{2})$/u) || text.match(/^(\d{4})-(\d{2})-(\d{2})$/u)
+  if (match) {
+    y = Number(match[1])
+    m = Number(match[2])
+    d = Number(match[3])
+  } else if (allowRoc && (match = text.match(/^(\d{2,3})\/(\d{2})\/(\d{2})$/u))) {
+    y = Number(match[1]) + 1911
+    m = Number(match[2])
+    d = Number(match[3])
+  } else {
+    return null
+  }
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== m || dt.getUTCDate() !== d) return null
+  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+}
+
+function officialDateMatches(dateValue, iso, { allowRoc = false, sameMonth = false } = {}) {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(iso)) return false
+  if (dateValue == null) return true
+  const parsed = parseOfficialDateToIso(dateValue, { allowRoc })
+  if (!parsed) return false
+  return sameMonth ? parsed.slice(0, 7) === iso.slice(0, 7) : parsed === iso
+}
+
+/**
+ * 嚴格判定上櫃當日「尚未公布」回應（僅用於同輪重試分類，比 cache 層的 isOfficialNoDataResponse 嚴格）：
+ * 必要條件為 isOfficialNoDataResponse(json)；此外日期（含 table.date）必須是 null 或等於 iso
+ * （月表傳入 sameMonth: true 時比同年同月），所有存在的資料列陣列都必須格式合法且為空
+ * （無任何欄位的占位空物件 {} 略過，但至少須剩一張格式合法的空表），且 stat 必須是「查無資料…」或 ok/缺少。
+ * 系統錯誤、欄位消失、格式損壞、tables: [] 無查無資料訊息、或日期不符一律回 false。
+ */
+export function isTpexNotPublishedResponse(json, iso, { sameMonth = false } = {}) {
+  if (json === null || typeof json !== 'object' || Array.isArray(json)) return false
+  if (!isOfficialNoDataResponse(json)) return false
+  if (!hasWellFormedEmptyRows(json)) return false
+  if (!officialDateMatches(json.date, iso, { allowRoc: true, sameMonth })) return false
+  if (Array.isArray(json.tables) && !json.tables.every((table) => officialDateMatches(table.date, iso, { allowRoc: true, sameMonth }))) {
+    return false
+  }
+  if (json.stat != null && typeof json.stat !== 'string') return false
+  const stat = json.stat != null ? json.stat.trim() : ''
+  const statNoData = json.stat != null && stat.startsWith('查無資料')
+  const statOk = json.stat == null || stat.toLowerCase() === 'ok'
+  if (!statNoData && !statOk) return false
+  const explicitEmptyTables = Array.isArray(json.tables) && json.tables.length > 0
+  const explicitZeroCount = json.total === 0 || json.totalCount === 0 || json.iTotalRecords === 0
+  return statNoData || explicitEmptyTables || explicitZeroCount
+}
+
+/**
+ * 嚴格判定上市當日「尚未公布」回應（僅用於同輪重試分類）：
+ * 必要條件為 isOfficialNoDataResponse(json)；日期必須是 null 或等於 iso（西元），
+ * stat 必須是「很抱歉，沒有符合條件的資料」系列（容許全/半形標點與句尾變化）。
+ * 「查詢日期大於今日／大於可查詢最大日期」等未來日期訊息與系統錯誤一律回 false。
+ */
+export function isTwseNotPublishedResponse(json, iso) {
+  if (json === null || typeof json !== 'object' || Array.isArray(json)) return false
+  if (!isOfficialNoDataResponse(json)) return false
+  if (!hasWellFormedEmptyRows(json)) return false
+  if (!officialDateMatches(json.date, iso)) return false
+  return typeof json.stat === 'string' && /^很抱歉[，,]?\s*沒有符合條件的資料[!！。.]?$/u.test(json.stat.trim())
+}
+
 // 測試／重放用的明確離線開關：不打官方站，cache 沒有就失敗；cache 裡的查無資料照用。
 export const officialOffline = () => process.env.PODCAST_OFFICIAL_OFFLINE === '1'
 
@@ -282,7 +369,10 @@ export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, fo
   // 持久化留在 retry loop **外**。寫檔失敗（EACCES／ENOSPC／EISDIR）是本機問題，
   // 網路那邊已經成功了，回頭重抓一次官方站毫無意義。
   if (isOfficialNoDataResponse(json)) {
-    console.error(`[official-fetch] ${cacheKey} 官方回查無資料，不寫 cache（可能尚未公布，下一輪重抓）`)
+    const statNote = json && typeof json === 'object' && !Array.isArray(json) && json.stat != null
+      ? `（stat=${JSON.stringify(String(json.stat).slice(0, 80))}）`
+      : ''
+    console.error(`[official-fetch] ${cacheKey} 官方回查無資料${statNote}，不寫 cache（可能尚未公布，下一輪重抓）`)
   } else {
     fs.writeFileSync(cached, JSON.stringify(json))
   }

@@ -571,7 +571,7 @@
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
-      "sha256": "f4ac10e78a8099fb308a20d960e3b93678333e55a83f41b9eab02e04541ea974"
+      "sha256": "a8058ca7d35733bd1c8f88c5413a18f9d05a7343303fe2a4f176cc2385a61b2b"
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",
@@ -591,7 +591,7 @@
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
-      "sha256": "6e6a649a1a509777ef6d5cf3e557c8c7b1f0b191e9f3513b76f29ff04a73e9b5"
+      "sha256": "6bde7060c64e9839537ee4ea9758ea68895a4e27a068cb335b22bbd8d339c050"
     },
     {
       "path": "podcast/tools/collect-tdcc-large-holders.mjs",
@@ -1019,7 +1019,7 @@
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
-      "sha256": "7f7d752add6fea549a2bc075ad412c79ae0f91f2ddde46a92f3d9b6de4ec7a02"
+      "sha256": "451875a4bcf3ea4dd9bf49d37af0403be51ac89a093afe0d4c384d885b4d1bc4"
     },
     {
       "path": "podcast/tools/lib/market-pack-quote-raw.mjs",
@@ -1519,7 +1519,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "c6ebb15c057b2c1ab56b5311d7eb25e7d3f775e45852ed76f0d763b86f20b10a"
+      "sha256": "d8f025d058a80d368ab87aec951ef188b6b30404eeb9a503309fbb41b568840e"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
