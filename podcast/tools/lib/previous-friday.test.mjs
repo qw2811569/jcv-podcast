@@ -97,7 +97,7 @@ const ROW_DATE_ORDERING_DECLARED = new Map([
   ])],
   ["tools/prepare-drive-session.mjs", new Map([
     ["  if (packet.data_as_of > packet.air_date || new Date(packet.air_date + 'T00:00:00Z').getUTCDay() !== ({ wed: 3, fri: 5 })[packet.slot]) throw Error('PACKET_DATE_OR_WEEKDAY_MISMATCH')", "同集資料日與播出日／星期斷言"],
-    ["  if (!dryrun && packet.data_as_of < entry.air_date && brief?.data_as_of !== packet.data_as_of) {", "同集舊資料日要有 brief 確認"],
+    ["  if (!dryrun && packet.data_as_of < entry.air_date && (brief?.data_as_of ?? closedAsOf) !== packet.data_as_of) {", "同集舊資料日要有 brief 或已核實休市表確認"],
     ["    const priors = Object.entries(registry.episodes).filter(([, e]) => e.slot_type === 'wed' && e.status === 'published' && e.air_date < packet.air_date).sort((a, b) => a[1].air_date.localeCompare(b[1].air_date))", "週三已發布預告原件查找；own_rule_lookups 的 buildSession 與同日歧義 witness"],
     ["${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；當週最新週評填原檔名與一句主命題；缺檔列 gap，不猜內容。18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}", "單集 market-narrative 生效日；不是前週五排序"],
   ])],

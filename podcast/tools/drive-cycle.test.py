@@ -101,8 +101,7 @@ class ScheduledRetry(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        for target, name, options in [(m, 'market_closure', {'return_value': None}),
-                                      (m.time, 'sleep', {}), (m, 'preflight_upload', {'side_effect': lambda r: r})]:
+        for target, name, options in [(m.time, 'sleep', {}), (m, 'preflight_upload', {'side_effect': lambda r: r})]:
             mock = patch.object(target, name, **options)
             setattr(self, name, mock.start())
             self.addCleanup(mock.stop)
@@ -591,7 +590,7 @@ class StopAlert(unittest.TestCase):
             return subprocess.CompletedProcess(command, 0, json.dumps({'action': action}), '')
         with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
                 patch.object(m.formal_reader, 'MAC_FORMAL_ROOT', self.root), patch.object(m, 'require_development_host'), \
-                patch.object(m, 'market_closure', return_value=None), patch.object(m.subprocess, 'run', side_effect=runner), \
+                patch.object(m.subprocess, 'run', side_effect=runner), \
                 patch.object(m, 'feed_reader', side_effect=lambda: reader.call(rejected)), \
                 patch.object(m, 'publish_failure_notice', return_value={'status': 'FAILURE_NOTICE_NOT_WRITTEN'}):
             for i, action in enumerate(('sent', 'no_channel', 'config_invalid', 'disabled', 'root_unavailable')):
@@ -644,7 +643,7 @@ class FailureNotice(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 3, json.dumps(pointer), '')
             with patch.object(m.datetime, 'datetime', Clock), \
                     patch.object(m.platform, 'system', return_value='Darwin'), \
-                    patch.object(m, 'require_development_host'), patch.object(m, 'market_closure', return_value=None), \
+                    patch.object(m, 'require_development_host'), \
                     patch.object(m.roots, 'resolve_workspace_root', return_value=workspace), \
                     patch.object(m, 'publish_failure_notice', return_value=None) as notice, \
                     patch.object(m, 'alert_friday_stop', return_value=None), patch.object(m.subprocess, 'run', side_effect=run):
@@ -1579,16 +1578,20 @@ class CycleTest(unittest.TestCase):
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 18, 40, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 10, 40, tzinfo=datetime.timezone.utc)), ('2026-11-06', 'fri'))
 
-    def test_confirmed_market_closure_is_a_durable_noop_without_preparation(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            now = datetime.datetime(2026, 10, 23, 15, 35, tzinfo=m.TAIPEI)
-            def forbidden(*_):
-                self.fail('closure must not collect or upload')
-            result = m.execute_slot(now, Path(tmp), forbidden, forbidden)
-            self.assertEqual(result['status'], 'MARKET_CLOSED')
-            self.assertEqual(result['date_label'], '2026-10-23(Fri)')
-            receipt = json.loads((Path(tmp) / 'noops/2026-10-23.json').read_text())
-            self.assertEqual(receipt['status'], 'MARKET_CLOSED')
+    def test_market_closed_friday_still_feeds_and_only_the_clock_decides(self):
+        # The show records on closed Fridays (2026-09-25, 10-09, 10-23), so the writer needs the packet.
+        for day in ((2026, 10, 23), (2026, 12, 25), (2027, 1, 1)):
+            now = datetime.datetime(*day, 15, 35, tzinfo=m.TAIPEI)
+            self.assertIsNone(m.no_slot_receipt(now))
+            self.assertEqual(m.no_slot_receipt(now.replace(hour=15, minute=34))['status'], 'NO_SLOT')
+            with tempfile.TemporaryDirectory() as tmp:
+                calls = []
+                def prepare(*_, **__):
+                    calls.append(1)
+                    raise ValueError('synthetic stop after entering preparation')
+                m.execute_slot(now, Path(tmp), prepare, lambda *_: self.fail('no upload'))
+                self.assertEqual(calls, [1])
+                self.assertFalse((Path(tmp) / 'noops').exists())
 
     def test_taipei_clock_controls_date_and_pre_slot_never_starts(self):
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 4, 15, 34, tzinfo=m.TAIPEI)))

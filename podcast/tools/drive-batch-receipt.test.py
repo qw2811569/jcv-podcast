@@ -1029,7 +1029,6 @@ class FailureNoticeDriveApiTest(FakeDriveCase):
         with mock.patch.object(self.dc.datetime, 'datetime', Clock), \
                 mock.patch.object(self.dc.platform, 'system', return_value='Darwin'), \
                 mock.patch.object(self.dc, 'require_development_host'), \
-                mock.patch.object(self.dc, 'market_closure', return_value=None), \
                 mock.patch.object(self.dc, 'alert_friday_stop'), \
                 mock.patch.object(self.dc.subprocess, 'run', side_effect=dispatch_run), \
                 contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):

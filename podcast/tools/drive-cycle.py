@@ -319,23 +319,14 @@ def first_feed(state_root, date, *, mainline_only=False):
     return ready['episode'], str(final)
 
 
-def market_closure(date):
-    module = (ROOT / 'podcast/tools/lib/market-closure.mjs').as_uri()
-    result = subprocess.run([NODE, '--input-type=module', '-e',
-        'import {confirmedDualMarketClosure} from ' + json.dumps(module) + ';'
-        'console.log(JSON.stringify(confirmedDualMarketClosure(process.argv[1])))', date],
-        capture_output=True, text=True, timeout=10, check=True)
-    return json.loads(result.stdout)
-
-
 def no_slot_receipt(now):
     local = now.astimezone(TAIPEI)
     date = local.date().isoformat()
     reason = 'NON_FEED_DAY' if local.weekday() not in (2, 4) else 'BEFORE_FEED_TIME'
-    closure = market_closure(date) if local.weekday() in (2, 4) else None
-    if slot_for(now) is not None and closure is None:
+    # 休市日照常錄音，所以照常放料；資料日由 prepare-drive-session 依休市表寫成最後交易日。
+    if slot_for(now) is not None:
         return None
-    return {'status': 'MARKET_CLOSED' if closure else 'NO_SLOT', 'reason': closure or reason,
+    return {'status': 'NO_SLOT', 'reason': reason,
             'date': date, 'date_label': local.strftime('%Y-%m-%d(%a)'), 'external_mutations': 0}
 
 
@@ -2798,7 +2789,7 @@ def main(argv=None):
         result = execute_mainline(now, args.state_root, args.run_root, started=started)
         record_stop_alert(result, args.run_root)
         print(json.dumps(result, ensure_ascii=False), flush=True)
-        return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
+        return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT'} else 3
     if replay:
         replay_run = args.run_root / 'ep68-2026-10-30-replay'
         # Model attempt directories remain under this fixed root, never reset for new hashes.
@@ -2882,7 +2873,7 @@ def main(argv=None):
         summary = after_feed(result, args.state_root, date, replay=bool(replay))
         if summary is not None:
             print(json.dumps(summary, ensure_ascii=False), file=sys.stderr, flush=True)
-    return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
+    return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT'} else 3
 
 
 if __name__ == '__main__':

@@ -162,6 +162,34 @@ test('15:35 preclose packet uses the source-bound earlier data date without clai
     assert.equal(JSON.parse(fs.readFileSync(m.files.at(-1).local_path)).data_as_of, '2026-10-29')
   } })
 })
+test('market-closed Friday packet states the last complete session, never the air date', () => {
+  const closedFriday = date => {
+    const s = snapshot()
+    s.registry_entry.air_date = date
+    const registry = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+    registry.episodes.ep68.air_date = date
+    s.files.shift(); addJson(s, 'episode-registry.json', registry)
+    const { data_as_of: _, ...brief } = readBrief(s)
+    setBrief(s, { ...brief, air_date: date })
+    return s
+  }
+  const check = (s, date, asOf) => run(s, { dataAsOf: date, deadlineReached: true, inspect(result) {
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(JSON.parse(fs.readFileSync(m.files.at(-1).local_path)).data_as_of, asOf)
+    assert.equal(JSON.parse(fs.readFileSync(m.files.at(-1).local_path)).air_date, date)
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.match(note, new RegExp(`資料截至 ${asOf}\\(`, 'u'))
+    if (asOf !== date) assert.match(note, new RegExp(`${date} 上市與上櫃.*休市；行情截至 ${asOf}，不存在 ${date} 收盤或當日法人資料`, 'u'))
+    else assert.doesNotMatch(note, /休市；行情截至/u)
+  } })
+  check(closedFriday('2026-12-25'), '2026-12-25', '2026-12-24')
+  check(closedFriday('2027-01-01'), '2027-01-01', '2026-12-31')
+  check(closedFriday('2026-12-18'), '2026-12-18', '2026-12-18')
+  // The brief is still missing at the cutoff: the closure table alone must bind the earlier date.
+  const bare = closedFriday('2026-12-25')
+  bare.files = bare.files.filter(row => row.path !== 'ep68/cowork/brief.research.json')
+  check(bare, '2026-12-25', '2026-12-24')
+})
 test('START-HERE names only selected prior actual transcripts with bound SHA and review status', () => {
   const s = snapshot()
   s.registry_entry.previous_published_episode = 'ep67'
