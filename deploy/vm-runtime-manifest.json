@@ -991,7 +991,11 @@
     },
     {
       "path": "podcast/tools/lib/industry-map-policy.json",
-      "sha256": "d299d4c2285cc4f7bcc2dff3b2dbabadd6bdfe1d60c327dbc03cc9a89aef8f27"
+      "sha256": "1239db00026df0131a7ad8babd602a48dcb1fc23c467987659c5bb00f3f223b4"
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-policy.mjs",
+      "sha256": "748a15e8816638dd47fbeb59196a36b193fcf31807c097c3acc3c6be5f39190b"
     },
     {
       "path": "podcast/tools/lib/industry-map-recording.mjs",
@@ -1515,7 +1519,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "33879086da31987934289cb443ca96910dd3dba57175a47441b01c4d8f7f794f"
+      "sha256": "14433fbf473c0d8c5290cf08efb0115f447c7d909343c97416b4114cc770914a"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
@@ -1551,7 +1555,7 @@
     },
     {
       "path": "podcast/tools/prepare-industry-map.mjs",
-      "sha256": "cdbf7b224c61eec712dc8c06e8eabae220588aeb495a8df78806891751ef6d60"
+      "sha256": "a62cb14e79f0dca67c5748697ca9a11fba9a5e6679d434577005886d9f68a1f5"
     },
     {
       "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
@@ -1667,7 +1671,7 @@
     },
     {
       "path": "podcast/tools/run-cowork-handoff.mjs",
-      "sha256": "8e875cf4036f194d0572c229d580c6f3fdaa901568bfcc8500b9baead2dd70e3"
+      "sha256": "495015e328d01e83e422462a4b2c9db4a4c395494e9ce3d9d707e71e05dcf2bc"
     },
     {
       "path": "podcast/tools/run-cowork-intake-job.mjs",

@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 import { industryMapEnabled, deferIndustryMap } from './lib/industry-map-binding.mjs'
+import { loadIndustryMapPolicy } from './lib/industry-map-policy.mjs'
 import { assertIsolatedReplayRoot, requireExplicitReplayMode } from './check-replay-isolation.mjs'
 import { checkCoworkBrief } from './check-cowork-brief.mjs'
 import { checkCoworkStaged } from './check-cowork-staged.mjs'
@@ -17,7 +18,7 @@ import {
 } from './lib/cowork-handoff-receipt.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
-const IMAP_POLICY = JSON.parse(fs.readFileSync(new URL('./lib/industry-map-policy.json', import.meta.url)))
+const IMAP_POLICY = loadIndustryMapPolicy()
 const PHASES = new Set(['research', 'writing'])
 const MODES = new Set(['prepare', 'check'])
 // EP54 起 Friday 正式跑 selection validation sequence；EP52 是 pilot，由 root 明示手動跑一次，
@@ -258,8 +259,7 @@ export function buildCoworkHandoffPlan({
   }
   if (phase === 'research' && !replay && !resumeRecording && industryMapEnabled({ episode: episode.slice(2), slotType: entry.slot_type, registry: entry })) {
     // IMAP_NOT_YET must stop before any research producer or brief writes.
-    steps.unshift({ tool: 'prepare-industry-map.mjs', args: ['--episode', episode, '--mode', 'freeze', '--expected-date', entry.air_date,
-      '--expected-judgment-sha', IMAP_POLICY.expectedJudgmentSha256, '--expected-rubric-sha', IMAP_POLICY.expectedRubricSha256] })
+    steps.unshift({ tool: 'prepare-industry-map.mjs', args: ['--episode', episode, '--mode', 'freeze', '--expected-date', entry.air_date] })
   }
   if (resumeRecording) builderArgs.push('--resume-recording')
   if (replay) builderArgs.push('--replay')
@@ -269,6 +269,31 @@ export function buildCoworkHandoffPlan({
   builderArgs.push('--write')
   steps.push({ tool: 'build-cowork-brief.mjs', args: builderArgs })
   return { episode, steps }
+}
+
+function parseImapRejection(stdout, expectedDate) {
+  if (typeof stdout !== 'string' || !stdout.trim()) return null
+  const lines = stdout.trim().split('\n')
+  let parsed
+  try { parsed = JSON.parse(lines.at(-1)) } catch { return null }
+  if (!parsed || typeof parsed !== 'object') return null
+  const reasonPattern = /^[a-z0-9-]+$/u
+  const releasePattern = /^[0-9]{8}-[0-9]{4}-[0-9a-f]{8}$/u
+  let reason = null
+  if (parsed.rejectedSameDay === true && typeof parsed.rejectionReason === 'string' && reasonPattern.test(parsed.rejectionReason)) {
+    reason = parsed.rejectionReason
+  } else if (parsed.candidate?.marketTradeDate === expectedDate
+    && parsed.plan?.action === 'reject'
+    && typeof parsed.plan?.reason === 'string'
+    && reasonPattern.test(parsed.plan.reason)
+    && !['stale-trade-date', 'future-trade-date', 'no-candidate'].includes(parsed.plan.reason)
+    && !parsed.plan.reason.startsWith('fetch-')) {
+    reason = parsed.plan.reason
+  }
+  if (!reason) return null
+  const rawRelease = parsed.candidateReleaseId ?? parsed.candidate?.releaseId ?? null
+  const releaseId = typeof rawRelease === 'string' && releasePattern.test(rawRelease) ? rawRelease : null
+  return { reason, releaseId }
 }
 
 export function executeCoworkHandoffPlan({
@@ -321,12 +346,20 @@ export function executeCoworkHandoffPlan({
       if (child.error) console.error(`回看工具未完成：${child.error.message}；記缺件，寫稿繼續。`)
       continue // 缺逐字稿不是研究／錄音 blocker；人工摘要由主筆寫進既有 review。
     }
-    if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 75) {
-      fail(`IMAP_NOT_YET ${plan.episode} 16:45（台北）前尚無合格當日 packet；下個 post-close／author tick 重試，不產 research brief。`, 75)
-    }
-    if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 2) {
-      deferIndustryMap({ podcastDir: root, episode: plan.episode, expectedDate: step.args[step.args.indexOf('--expected-date') + 1], reason: 'freeze-exit-2' })
-      console.log(`IMAP_RANKING_DEFERRED ${plan.episode} 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。`)
+    if (step.tool === 'prepare-industry-map.mjs' && !child.error && (child.status === 75 || child.status === 2)) {
+      const expectedDate = step.args[step.args.indexOf('--expected-date') + 1]
+      const rejection = parseImapRejection(child.stdout, expectedDate)
+      if (rejection) {
+        console.log(`IMAP_CANDIDATE_REJECTED episode=${plan.episode} date=${expectedDate} reason=${rejection.reason}${rejection.releaseId ? ` release=${rejection.releaseId}` : ''}`)
+      }
+      if (child.status === 75) {
+        if (rejection) {
+          fail(`IMAP_NOT_YET ${plan.episode} ${IMAP_POLICY.deferAfterTaipei}（台北）前當日 packet 已被退件（reason=${rejection.reason}）；下個 post-close／author tick 重試，不產 research brief。`, 75)
+        }
+        fail(`IMAP_NOT_YET ${plan.episode} ${IMAP_POLICY.deferAfterTaipei}（台北）前尚無合格當日 packet；下個 post-close／author tick 重試，不產 research brief。`, 75)
+      }
+      deferIndustryMap({ podcastDir: root, episode: plan.episode, expectedDate, reason: 'freeze-exit-2' })
+      console.log(`IMAP_RANKING_DEFERRED ${plan.episode} 未取得合格當日 packet${rejection ? `（reason=${rejection.reason}）` : ''}；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。`)
       continue
     }
     if (child.error) fail(`${step.tool} 無法執行：${child.error.message}`)

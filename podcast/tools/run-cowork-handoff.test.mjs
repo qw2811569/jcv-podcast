@@ -735,24 +735,37 @@ test('寫稿 brief 只差早版晚到：回 WRITING_PREPARE_REQUIRED；其他綁
 })
 
 
-test('IMAP EP63 週三 freeze 排在 writers 前，exit 2 仍走主筆', t => {
+test('IMAP EP63 週三 freeze 排在 writers 前，不帶政策 SHA，exit 2 仍走主筆', t => {
   const registry = { active_episode: 'ep63', episodes: { ep63: { slot_type: 'wed', air_date: '2026-10-14' } } }
   const plan = buildCoworkHandoffPlan({ registry, episodeArg: 'ep63', phase: 'research', mode: 'prepare' })
   const names = plan.steps.map(s => s.tool), i = names.indexOf('prepare-industry-map.mjs')
   assert.equal(i, 0)
   assert.ok(i < names.indexOf('build-cowork-brief.mjs'))
-  assert.deepEqual(plan.steps[i].args.slice(0, 6), ['--episode', 'ep63', '--mode', 'freeze', '--expected-date', '2026-10-14'])
-  const policy = JSON.parse(fs.readFileSync(new URL('./lib/industry-map-policy.json', import.meta.url)))
-  assert.deepEqual(plan.steps[i].args.slice(6), ['--expected-judgment-sha', policy.expectedJudgmentSha256, '--expected-rubric-sha', policy.expectedRubricSha256])
+  assert.deepEqual(plan.steps[i].args, ['--episode', 'ep63', '--mode', 'freeze', '--expected-date', '2026-10-14'])
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'imap-handoff-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   const calls = []
+  const logs = []
+  const origLog = console.log
+  console.log = (...args) => logs.push(args.join(' '))
+  t.after(() => { console.log = origLog })
   executeCoworkHandoffPlan({ podcastDir: root, plan, runner: (_, argv) => {
     const name = path.basename(argv[0]); calls.push(name)
-    return { status: name === 'prepare-industry-map.mjs' ? 2 : 0 }
+    if (name === 'prepare-industry-map.mjs') {
+      return {
+        status: 2,
+        stdout: JSON.stringify({
+          candidate: { releaseId: '20261014-1510-0a1b2c3d', marketTradeDate: '2026-10-14' },
+          plan: { action: 'reject', report: 'blocked', reason: 'judgment-not-approved' },
+        }) + '\n',
+      }
+    }
+    return { status: 0 }
   } })
   assert.equal(calls.at(-1), 'build-cowork-brief.mjs')
   assert.ok(fs.existsSync(path.join(root, 'ep63/cowork/industry-map-deferred.json')))
+  assert.ok(logs.some(line => line.includes('IMAP_CANDIDATE_REJECTED episode=ep63 date=2026-10-14 reason=judgment-not-approved release=20261014-1510-0a1b2c3d')))
+  assert.ok(logs.some(line => line.includes('IMAP_RANKING_DEFERRED ep63') && line.includes('reason=judgment-not-approved')))
 })
 
 test('IMAP 舊集、週五、replay、resume 不開真 reader', () => {
@@ -762,14 +775,38 @@ test('IMAP 舊集、週五、replay、resume 不開真 reader', () => {
   }
 })
 
- test('IMAP_NOT_YET exit 75 可重試，停止所有 writer／brief／deferred', t => {
+test('IMAP_NOT_YET exit 75 可重試，訊息讀政策 cutoff，停止所有 writer／brief／deferred', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'imap-handoff-notyet-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const policy = JSON.parse(fs.readFileSync(new URL('./lib/industry-map-policy.json', import.meta.url), 'utf8'))
   const plan = buildCoworkHandoffPlan({ registry: { active_episode: 'ep63', episodes: { ep63: { slot_type: 'wed', air_date: '2026-10-14' } } }, episodeArg: 'ep63', phase: 'research', mode: 'prepare' })
   const calls = []
   assert.throws(() => executeCoworkHandoffPlan({ podcastDir: root, plan, runner: (_, argv) => {
     calls.push(path.basename(argv[0])); return { status: 75, stdout: '{"status":"IMAP_NOT_YET","retryable":true}\n' }
-  } }), error => error.exitCode === 75 && /IMAP_NOT_YET/.test(error.message))
+  } }), error => error.exitCode === 75 && error.message.includes('IMAP_NOT_YET') && error.message.includes(policy.deferAfterTaipei) && !error.message.includes('16:45'))
   assert.deepEqual(calls, ['prepare-industry-map.mjs'])
+  assert.deepEqual(fs.readdirSync(root), [])
+})
+
+test('JP-78 IMAP_NOT_YET 當日退件仍 exit 75 並印出退件原因供 post-close 通知', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'imap-handoff-rejected-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const plan = buildCoworkHandoffPlan({ registry: { active_episode: 'ep63', episodes: { ep63: { slot_type: 'wed', air_date: '2026-10-14' } } }, episodeArg: 'ep63', phase: 'research', mode: 'prepare' })
+  const logs = []
+  const origLog = console.log
+  console.log = (...args) => logs.push(args.join(' '))
+  t.after(() => { console.log = origLog })
+  assert.throws(() => executeCoworkHandoffPlan({ podcastDir: root, plan, runner: () => ({
+    status: 75,
+    stdout: JSON.stringify({
+      status: 'IMAP_NOT_YET',
+      retryable: true,
+      rejectedSameDay: true,
+      rejectionReason: 'judgment-not-approved',
+      candidateReleaseId: '20261014-1510-0a1b2c3d',
+      candidateMarketTradeDate: '2026-10-14',
+    }) + '\n',
+  }) }), error => error.exitCode === 75 && error.message.includes('15:55') && error.message.includes('reason=judgment-not-approved'))
+  assert.deepEqual(logs, ['IMAP_CANDIDATE_REJECTED episode=ep63 date=2026-10-14 reason=judgment-not-approved release=20261014-1510-0a1b2c3d'])
   assert.deepEqual(fs.readdirSync(root), [])
 })

@@ -31,20 +31,68 @@ function packet(id = releaseId) {
       sources: [], internalSourceCount: 0 })) }
 }
 
+function realisticPacket(dateValue = date, id = releaseId, overrides = {}) {
+  const bands = [
+    { bandPct: -40, price: { display: '166.67', exact: '500/3' }, scoreAbove: -20, scoreAtOrBelow: -16 },
+    { bandPct: -30, price: { display: '142.86', exact: '1000/7' }, scoreAbove: -16, scoreAtOrBelow: -12 },
+    { bandPct: -20, price: { display: '125.00', exact: '125/1' }, scoreAbove: -12, scoreAtOrBelow: -8 },
+    { bandPct: -10, price: { display: '111.11', exact: '1000/9' }, scoreAbove: -8, scoreAtOrBelow: 0 },
+    { bandPct: 10, price: { display: '90.91', exact: '1000/11' }, scoreAbove: 0, scoreAtOrBelow: 4 },
+    { bandPct: 20, price: { display: '83.33', exact: '250/3' }, scoreAbove: 4, scoreAtOrBelow: 8 },
+    { bandPct: 30, price: { display: '76.92', exact: '1000/13' }, scoreAbove: 8, scoreAtOrBelow: 12 },
+    { bandPct: 40, price: { display: '71.43', exact: '500/7' }, scoreAbove: 12, scoreAtOrBelow: 16 },
+  ]
+  const base = {
+    schema: 'imap.packet/v1',
+    releaseId: id,
+    marketTradeDate: dateValue,
+    marketTradeDateLabel: dateLabel(dateValue),
+    evaluationDate: dateValue,
+    judgment: { bundleId: 'synthetic-bundle-2026-12-12-a', sha256: 'd'.repeat(64), approvedAt: '2026-12-11' },
+    rubric: { version: 'synthetic-rubric-v2', sha256: 'e'.repeat(64) },
+    baselineRef: { releaseId: '20261215-1510-11223344', marketTradeDate: '2026-12-15', judgmentSha256: 'd'.repeat(64), rubricVersion: 'synthetic-rubric-v2' },
+    coverage: { directions: 20, repriced: 20, notRepriced: [] },
+    directions: Array.from({ length: 20 }, (_, i) => ({
+      directionId: i + 1,
+      direction: `synthetic-sector-${i}`,
+      status: i === 0 ? 'provisional' : i < 15 ? 'scored' : 'initial',
+      representative: { code: String(1000 + i), name: `synthetic-co-${i}` },
+      close: { value: i === 0 ? '70.5' : '10', date: dateValue },
+      scores: { total: 50 - i, rank: i + 1, breakdown: { 轉: 10, 缺: 0, 漲: 0, 財: 10, valuation: i === 0 ? 16 : 0, catalyst: i === 0 ? 14 : 0 } },
+      seat: i === 0 ? 'priority' : i < 5 ? 'watch' : 'none',
+      seatExclusions: [],
+      valuation: i === 0
+        ? { method: 'pe', quality: 'research', comparable: true, window: 'synthetic-4q', fairValue: { display: '100.00', exact: '100/1' }, upsidePct: { display: '41.84', exact: '295/7' }, bandPct: 40, valuationScore: 16, thresholds: bands }
+        : { method: 'none', quality: null, comparable: false, window: null, fairValue: null, upsidePct: null, bandPct: null, valuationScore: 0, thresholds: [] },
+      majorGaps: [],
+      factorGaps: i === 0 ? [{ factor: '轉', status: 'outlook', label: 'synthetic outlook', reason: 'synthetic reason' }] : [],
+      expiry: { expired: [], epsWindowStale: false },
+      headline: `synthetic headline ${i}`,
+      scenarios: [],
+      rankingSensitivity: i === 0 ? [{ versusCode: '1001', trigger: 'synthetic trigger', hypothetical: false, before: 50, after: 46, versusTotal: 49, result: 'behind' }] : [],
+      diff: { reasons: i === 0 ? ['price'] : [], before: i === 0 ? { total: 50, rank: 1, seat: 'priority' } : null },
+      sources: i === 0 ? [{ scope: '財', label: 'synthetic filing', url: 'https://example.invalid/source/0' }] : [],
+      internalSourceCount: i === 0 ? 2 : 0,
+    })),
+  }
+  return { ...base, ...overrides }
+}
+
 // Same layout as tw.jcv.imap.producer's dataRoot: site/current -> releases/<id>, status.json, manifests/<id>.json.
-function producer(t, { id = releaseId, status = 'normal' } = {}) {
+function producer(t, { id = releaseId, status = 'normal', value = null, scope = 'full', releaseOverrides = {} } = {}) {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'jp24-imap-')))
   t.after(() => fs.rmSync(base, { recursive: true, force: true }))
   const dataRoot = path.join(base, 'imap-producer/data')
-  const value = packet(id), raw = bytes(value)
+  const packetValue = value ?? packet(id)
+  const raw = bytes(packetValue)
   const files = { 'packet.json': { bytes: raw.length, sha256: sha(raw) } }
-  const release = { schema: 'imap.public-release/v1', releaseId: id, marketTradeDate: date, scope: 'full',
-    judgment: value.judgment, rubric: value.rubric, coverage: value.coverage, files }
+  const release = { schema: 'imap.public-release/v1', releaseId: id, marketTradeDate: packetValue.marketTradeDate ?? date, scope,
+    judgment: packetValue.judgment, rubric: packetValue.rubric, coverage: packetValue.coverage, files, ...releaseOverrides }
   const releaseDir = path.join(dataRoot, 'site/releases', id)
   fs.mkdirSync(releaseDir, { recursive: true }); fs.mkdirSync(path.join(dataRoot, 'manifests'))
   fs.writeFileSync(path.join(releaseDir, 'packet.json'), raw)
   fs.writeFileSync(path.join(releaseDir, 'release.json'), bytes(release))
-  fs.writeFileSync(path.join(dataRoot, 'manifests', `${id}.json`), bytes({ schema: 'imap.internal-manifest/v1', releaseId: id, marketTradeDate: date, scope: 'full', files }))
+  fs.writeFileSync(path.join(dataRoot, 'manifests', `${id}.json`), bytes({ schema: 'imap.internal-manifest/v1', releaseId: id, marketTradeDate: packetValue.marketTradeDate ?? date, scope, files }))
   fs.writeFileSync(path.join(dataRoot, 'site/status.json'), bytes({ schema: 'imap.status/v1', activeReleaseId: id,
     status, reasonCode: status === 'normal' ? 'OK' : 'STALE', consecutiveFailures: 0 }))
   fs.symlinkSync(`releases/${id}`, path.join(dataRoot, 'site/current'))
@@ -161,4 +209,84 @@ test('CLI --imap-data-root uses the producer reader; no SSH is attempted by defa
   const source = fs.readFileSync(tool, 'utf8')
   assert.match(source, /reader = null, localReaderDetails/u)
   assert.doesNotMatch(source, /reader = sshReader/u)
+})
+
+test('JP-78 producer-local freezes newly signed 12/16-shaped packet without policy SHA pins and records both SHAs', t => {
+  const tradeDate = '2026-12-16'
+  const id = '20261216-1510-0a1b2c3d'
+  const value = realisticPacket(tradeDate, id, {
+    judgment: { bundleId: 'synthetic-newly-signed', sha256: 'c'.repeat(64), approvedAt: '2026-12-11' },
+    rubric: { version: 'synthetic-rubric-new', sha256: 'f'.repeat(64) },
+  })
+  const p = producer(t, { id, value, scope: 'critical-early', releaseOverrides: { earlyComparison: null, fullMarketTradeDate: '2026-12-15' } })
+  const result = prepareIndustryMap({
+    podcastDir: p.podcastDir,
+    episode: 'ep81',
+    mode: 'freeze',
+    expectedDate: tradeDate,
+    reader: createProducerReader({ dataRoot: p.dataRoot }),
+    now: new Date('2026-12-16T15:15:00+08:00'),
+  })
+  assert.equal(result.plan.report, 'ready')
+  assert.equal(result.plan.action, 'freeze-new')
+  assert.equal(result.judgmentSha256, 'c'.repeat(64))
+  assert.equal(result.rubricSha256, 'f'.repeat(64))
+  assert.deepEqual(Object.values(result.candidate.checks), [true, true, true, true])
+  assert.equal(result.reader.kind, 'producer-local')
+})
+
+test('JP-78 producer-local rejects missing/future approvedAt, empty bundleId, invalid hashes and empty rubric version', t => {
+  const tradeDate = '2026-12-16'
+  const id = '20261216-1510-0a1b2c3d'
+  const cases = [
+    ['missing approvedAt', { judgment: { bundleId: 'synthetic-b', sha256: 'c'.repeat(64) } }, 'judgment-not-approved'],
+    ['invalid approvedAt date', { judgment: { bundleId: 'synthetic-b', sha256: 'c'.repeat(64), approvedAt: '2026-02-30' } }, 'judgment-not-approved'],
+    ['approvedAt after marketTradeDate', { judgment: { bundleId: 'synthetic-b', sha256: 'c'.repeat(64), approvedAt: '2026-12-17' } }, 'judgment-not-approved'],
+    ['empty bundleId', { judgment: { bundleId: '   ', sha256: 'c'.repeat(64), approvedAt: '2026-12-11' } }, 'judgment-not-approved'],
+    ['invalid judgment sha256', { judgment: { bundleId: 'synthetic-b', sha256: 'bad', approvedAt: '2026-12-11' } }, 'judgment-not-approved'],
+    ['empty rubric version', { rubric: { version: '  ', sha256: 'f'.repeat(64) } }, 'rubric-not-approved'],
+    ['invalid rubric sha256', { rubric: { version: 'synthetic-r', sha256: 'bad' } }, 'rubric-not-approved'],
+  ]
+  for (const [label, overrides, expectedReason] of cases) {
+    const p = producer(t, { id, value: realisticPacket(tradeDate, id, overrides), scope: 'critical-early' })
+    const afterCutoff = prepareIndustryMap({
+      podcastDir: p.podcastDir, episode: 'ep81', mode: 'freeze', expectedDate: tradeDate,
+      reader: createProducerReader({ dataRoot: p.dataRoot }), now: new Date('2026-12-16T15:55:00+08:00'),
+    })
+    assert.equal(afterCutoff.plan.action, 'reject', label)
+    assert.equal(afterCutoff.plan.report, 'blocked', label)
+    assert.equal(afterCutoff.plan.reason, expectedReason, label)
+  }
+  const pEarly = producer(t, { id, value: realisticPacket(tradeDate, id, { judgment: { bundleId: 'synthetic-b', sha256: 'c'.repeat(64), approvedAt: '2026-12-20' } }), scope: 'critical-early' })
+  const beforeCutoff = prepareIndustryMap({
+    podcastDir: pEarly.podcastDir, episode: 'ep81', mode: 'freeze', expectedDate: tradeDate,
+    reader: createProducerReader({ dataRoot: pEarly.dataRoot }), now: new Date('2026-12-16T15:54:00+08:00'),
+  })
+  assert.equal(beforeCutoff.status, 'IMAP_NOT_YET')
+  assert.equal(beforeCutoff.retryable, true)
+  assert.equal(beforeCutoff.rejectedSameDay, true)
+  assert.equal(beforeCutoff.rejectionReason, 'judgment-not-approved')
+  assert.equal(beforeCutoff.candidateReleaseId, id)
+  assert.equal(beforeCutoff.candidateMarketTradeDate, tradeDate)
+  assert.deepEqual(fs.readdirSync(pEarly.podcastDir), [])
+
+  const pStale = producer(t)
+  const staleBeforeCutoff = prepareIndustryMap({
+    podcastDir: pStale.podcastDir, episode: 'ep81', mode: 'freeze', expectedDate: '2026-12-10',
+    reader: createProducerReader({ dataRoot: pStale.dataRoot }), now: new Date('2026-12-10T15:54:00+08:00'),
+  })
+  assert.equal(staleBeforeCutoff.status, 'IMAP_NOT_YET')
+  assert.equal(staleBeforeCutoff.rejectedSameDay, undefined)
+
+  const pExplicit = producer(t, { id, value: realisticPacket(tradeDate, id), scope: 'critical-early' })
+  assert.equal(prepareIndustryMap({
+    podcastDir: pExplicit.podcastDir, episode: 'ep81', mode: 'freeze', expectedDate: tradeDate,
+    expectedJudgmentSha256: '1'.repeat(64),
+    reader: createProducerReader({ dataRoot: pExplicit.dataRoot }), now: new Date('2026-12-16T15:55:00+08:00'),
+  }).plan.reason, 'judgment-mismatch')
+  assert.equal(prepareIndustryMap({
+    podcastDir: pExplicit.podcastDir, episode: 'ep81', mode: 'freeze', expectedDate: tradeDate,
+    expectedRubricSha256: '2'.repeat(64),
+    reader: createProducerReader({ dataRoot: pExplicit.dataRoot }), now: new Date('2026-12-16T15:55:00+08:00'),
+  }).plan.reason, 'schema-invalid')
 })
