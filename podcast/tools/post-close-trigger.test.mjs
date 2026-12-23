@@ -899,6 +899,101 @@ test('RSS 對帳失敗只告警、照常收料，registry bytes 不動', (t) => 
   assert.deepEqual(fs.readFileSync(registryFile), before)
 })
 
+test('JP-81：RSS 存檔失敗進本輪合併通知且同日只送一次、隔日再送，結束碼不變；存檔成功不通知；與跳過通知合併為一則', (t) => {
+  const setupLiveSyncFixture = ({ withBadSkip = false } = {}) => {
+    const fixture = setupFixtureDir(t, { today: '2026-08-26', dow: '3' })
+    installTestSender(fixture)
+    fs.copyFileSync(path.join(import.meta.dirname, 'flush-round-alerts.mjs'), path.join(fixture.toolsDir, 'flush-round-alerts.mjs'))
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib/input-tolerance.mjs'), path.join(fixture.toolsDir, 'lib/input-tolerance.mjs'))
+    // 把真 sync-published-registry.py 移到實檔名，再用薄 wrapper 換掉 urlopen（不連外網）並走真實 main()
+    fs.renameSync(path.join(fixture.toolsDir, 'sync-published-registry.py'), path.join(fixture.toolsDir, 'real-sync-published-registry.py'))
+    fs.writeFileSync(path.join(fixture.toolsDir, 'sync-published-registry.py'), `#!/usr/bin/env python3
+import importlib.util, io, os, sys, urllib.request
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('real_spr', Path(__file__).with_name('real-sync-published-registry.py'))
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+feed = os.environ['SYNTHETIC_RSS_FEED']
+urllib.request.urlopen = lambda *args, **kwargs: io.BytesIO(Path(feed).read_bytes())
+args = sys.argv[1:]
+if '--rss-file' in args:
+    idx = args.index('--rss-file')
+    del args[idx:idx + 2]
+raise SystemExit(mod.main(args))
+`, { mode: 0o755 })
+    const feed = path.join(fixture.podcastDir, 'live-rss.xml')
+    const registryFile = path.join(fixture.podcastDir, 'episode-registry.json')
+    const registry = JSON.parse(fs.readFileSync(registryFile, 'utf8'))
+    registry.episodes = {
+      ep47: { episode: 47, air_date: '2026-08-19', weekday: 'wed', slot_type: 'wed', previous_published_episode: 'ep46', status: 'in_production', exception: null },
+      ep48: { episode: 48, air_date: '2026-08-21', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep47', status: 'in_production', exception: null },
+      ...registry.episodes,
+    }
+    fs.writeFileSync(registryFile, `${JSON.stringify(registry, null, 2)}\n`)
+    const badItem = withBadSkip
+      ? '<item><title>EP.47｜壞日期</title><guid>g47</guid><pubDate>not-a-date</pubDate><enclosure url="https://cdn.example/47.mp3" /></item>'
+      : ''
+    fs.writeFileSync(feed, `<rss><channel>${badItem}<item><title>EP.48｜已上架</title><guid>g48</guid><pubDate>Fri, 21 Aug 2026 15:00:00 GMT</pubDate><enclosure url="https://cdn.example/48.mp3" /></item></channel></rss>`)
+    const nodeBody = `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+case "$1" in
+  *flush-round-alerts.mjs|*send-ops-alert.mjs) exec "${process.execPath}" "$@" ;;
+esac
+exit 0
+`
+    return {
+      fixture,
+      run: (today = '2026-08-26', now = `${today}T17:30:00+08:00`) => runTrigger(fixture, nodeBody, {
+        today,
+        now,
+        dow: '3',
+        env: {
+          HOME: fixture.podcastDir,
+          PODCAST_DISABLE_DESKTOP_ALERT: '1',
+          PODCAST_DISABLE_TELEGRAM_ALERT: '0',
+          PODCAST_FIRSTORY_RSS_FILE: feed,
+          SYNTHETIC_RSS_FEED: feed,
+        },
+      }),
+    }
+  }
+
+  // 1. 存檔成功：不告警、不發通知
+  const okCase = setupLiveSyncFixture()
+  const okRun = okCase.run()
+  assert.equal(okRun.child.status, 0, `${okRun.child.stdout}${okRun.child.stderr}`)
+  assert.equal(fs.existsSync(path.join(okCase.fixture.podcastDir, 'data/rss-last-good/last-good.json')), true)
+  assert.doesNotMatch(okRun.logText(), /PUBLISHED_REGISTRY_LAST_GOOD_WARN|ALERT Firstory RSS/u)
+  assert.deepEqual(okRun.lines('sent'), [])
+
+  // 2. 存檔失敗：結束碼不變，進本輪合併通知一次；同日再跑（隔兩小時）不重送；隔日再送一次
+  const warnCase = setupLiveSyncFixture()
+  fs.writeFileSync(path.join(warnCase.fixture.podcastDir, 'data/rss-last-good'), '擋住資料夾建立')
+  const warn1 = warnCase.run('2026-08-26', '2026-08-26T15:30:00+08:00')
+  assert.equal(warn1.child.status, 0, `${warn1.child.stdout}${warn1.child.stderr}`)
+  assert.match(warn1.logText(), /PUBLISHED_REGISTRY_LAST_GOOD_WARN/u)
+  assert.match(warn1.logText(), /ALERT .*RSS 存檔失敗/u)
+  assert.equal(warn1.lines('sent').length, 1, warn1.logText())
+  assert.match(JSON.parse(warn1.lines('sent')[0]).body, /rss-last-good|PUBLISHED_REGISTRY_LAST_GOOD_WARN/u)
+
+  const warn2 = warnCase.run('2026-08-26', '2026-08-26T18:00:00+08:00')
+  assert.equal(warn2.child.status, 0, `${warn2.child.stdout}${warn2.child.stderr}`)
+  assert.equal(warn2.lines('sent').length, 1, '同一天只提醒一次')
+
+  const nextDay = warnCase.run('2026-08-27', '2026-08-27T15:30:00+08:00')
+  assert.equal(nextDay.lines('sent').length, 2, '隔日應再提醒一次')
+
+  // 3. 同一輪同時有跳過集數與存檔失敗：合併成一則通知，兩件事都在裡面
+  const bothCase = setupLiveSyncFixture({ withBadSkip: true })
+  fs.writeFileSync(path.join(bothCase.fixture.podcastDir, 'data/rss-last-good'), '擋住資料夾建立')
+  const bothRun = bothCase.run()
+  assert.equal(bothRun.child.status, 0, `${bothRun.child.stdout}${bothRun.child.stderr}`)
+  assert.equal(bothRun.lines('sent').length, 1, bothRun.logText())
+  const merged = JSON.parse(bothRun.lines('sent')[0]).body
+  assert.match(merged, /sync-published-registry/u)
+  assert.match(merged, /rss-last-good/u)
+})
+
 test('strategy evaluation 非零只留 release witness，不擋錄音、不告警', (t) => {
   const fixture = makeFixture(t, `#!/bin/bash
 if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi

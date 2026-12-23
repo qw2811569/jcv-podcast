@@ -1007,6 +1007,43 @@ if [ -z "${PODCAST_TEST_TODAY:-}" ] || [ -n "${PODCAST_FIRSTORY_RSS_FILE:-}" ]; 
   if [ "$RSS_SYNC_RC" -ne 0 ]; then
     emit_alert "Firstory RSS 上架對帳失敗（rc=${RSS_SYNC_RC}）；registry 未改、照常收料。週五若卡在「上一個 Friday 尚未證明已上架」，先重跑 tools/sync-published-registry.py --write。${RSS_SYNC_OUTPUT:0:200}"
   fi
+  if [[ "$RSS_SYNC_OUTPUT" == *'PUBLISHED_REGISTRY_LAST_GOOD_WARN'* ]]; then
+    RSS_LAST_GOOD_WARN="$(printf '%s\n' "$RSS_SYNC_OUTPUT" | grep -m1 'PUBLISHED_REGISTRY_LAST_GOOD_WARN')"
+    RSS_LAST_GOOD_MARKER="$LOG_DIR/rss-last-good-warn-${TODAY}.notified"
+    if [ ! -e "$RSS_LAST_GOOD_MARKER" ] && [ ! -L "$RSS_LAST_GOOD_MARKER" ]; then
+      RSS_LAST_GOOD_MSG="Firstory RSS 存檔失敗（${TODAY}）；不影響本輪對帳，請檢查磁碟或權限。${RSS_LAST_GOOD_WARN:0:180}"
+      emit_alert "$RSS_LAST_GOOD_MSG"
+      if [ -n "${JCV_ROUND_ALERT_SPOOL:-}" ]; then
+        /usr/bin/python3 - "$JCV_ROUND_ALERT_SPOOL" "$RSS_LAST_GOOD_MARKER" "$RSS_LAST_GOOD_MSG" <<'RSS_WARN_SPOOL_PY' >> "$LOG" 2>&1 || true
+import json
+import os
+import stat
+import sys
+
+spool_path, marker_path, message = sys.argv[1:4]
+entry = {
+    "path_label": "postclose rss-last-good",
+    "episode": "",
+    "items": [],
+    "title": "韭菜之聲｜postclose RSS 存檔失敗",
+    "body": message,
+}
+fd = os.open(spool_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+try:
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        raise OSError("SPOOL_NOT_REGULAR_FILE")
+    os.write(fd, (json.dumps(entry, ensure_ascii=False) + "\n").encode("utf-8"))
+finally:
+    os.close(fd)
+try:
+    mfd = os.open(marker_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    os.close(mfd)
+except FileExistsError:
+    pass
+RSS_WARN_SPOOL_PY
+      fi
+    fi
+  fi
 fi
 
 # 正常週三／五逐集接班，在本輪 OS producer lock 內執行；不假造前集發布。

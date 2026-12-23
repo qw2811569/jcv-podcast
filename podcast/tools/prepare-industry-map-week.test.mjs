@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
+import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -1209,7 +1210,7 @@ test('JP-31：RSS 連不上但上次抓到的 RSS 已有這些集數 → 照樣�
     "raise SystemExit(mod.main(['--podcast-dir', sys.argv[3], '--write']))",
   ].join('\n'), RSS_SYNC, writeRss(root, Object.values(JP31_ITEMS)), root], { encoding: 'utf8' })
   assert.equal(sync.status, 0, sync.stderr)
-  const { fetched_at: fetchedAt } = JSON.parse(fs.readFileSync(path.join(root, 'data/rss-last-good/source.json'), 'utf8'))
+  const { fetched_at: fetchedAt } = JSON.parse(fs.readFileSync(path.join(root, 'data/rss-last-good/last-good.json'), 'utf8'))
 
   child = prepare()
   assert.equal(child.status, 0, child.stderr)
@@ -1221,6 +1222,93 @@ test('JP-31：RSS 連不上但上次抓到的 RSS 已有這些集數 → 照樣�
   }
   child = run(root, '--status', '--episode', 'ep59')
   assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`)
+})
+
+test('JP-81：四集待結且主機回應緩慢後斷線 → 只等一次、四集都以存檔抓取時間結算；無存檔或存檔缺集照舊整輪停', async (t) => {
+  const seedLastGood = (root, items) => {
+    const sync = spawnSync('/usr/bin/python3', ['-B', '-c', [
+      'import importlib.util, io, sys, urllib.request',
+      "spec = importlib.util.spec_from_file_location('sync_published_registry', sys.argv[1])",
+      'mod = importlib.util.module_from_spec(spec)',
+      'spec.loader.exec_module(mod)',
+      "urllib.request.urlopen = lambda *args, **kwargs: io.BytesIO(open(sys.argv[2], 'rb').read())",
+      "raise SystemExit(mod.main(['--podcast-dir', sys.argv[3], '--write']))",
+    ].join('\n'), RSS_SYNC, writeRss(root, items), root], { encoding: 'utf8' })
+    assert.equal(sync.status, 0, sync.stderr)
+    return JSON.parse(fs.readFileSync(path.join(root, 'data/rss-last-good/last-good.json'), 'utf8')).fetched_at
+  }
+
+  let connections = 0
+  const waitMs = 800
+  const server = net.createServer((socket) => {
+    connections += 1
+    socket.on('error', () => {})
+    const timer = setTimeout(() => socket.end('HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'), waitMs)
+    timer.unref()
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise((resolve) => server.close(resolve)))
+  const { port } = server.address()
+  const env = { ...process.env, https_proxy: `http://127.0.0.1:${port}`, HTTPS_PROXY: `http://127.0.0.1:${port}`, no_proxy: '', NO_PROXY: '' }
+  const runAsync = (root) => new Promise((resolve) => {
+    import('node:child_process').then(({ spawn }) => {
+      const child = spawn(process.execPath, [TOOL, '--prepare', '--episode', 'ep59', '--write', '--podcast-dir', root], { cwd: root, env })
+      let stdout = ''
+      let stderr = ''
+      child.stdout.on('data', (d) => { stdout += d })
+      child.stderr.on('data', (d) => { stderr += d })
+      child.on('close', (status) => resolve({ status, stdout, stderr }))
+    })
+  })
+
+  // 1. 四集待結、有完整存檔：只連一次主機，總時間遠小於 4 次等待
+  const root = jp31Fixture(t)
+  const fetchedAt = seedLastGood(root, Object.values(JP31_ITEMS))
+  const started = Date.now()
+  let result = await runAsync(root)
+  const elapsed = Date.now() - started
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(connections, 1, `四集應該只連一次主機，實際連了 ${connections} 次`)
+  assert.ok(elapsed < waitMs * 2 + 2500, `四集總耗時 ${elapsed}ms 過長`)
+  const settled = state(root).episodes.slice(0, 4)
+  assert.deepEqual(settled.map((e) => [e.episode, e.stage]), [['ep51', 'covered'], ['ep53', 'covered'], ['ep55', 'covered'], ['ep57', 'covered']])
+  for (const entry of settled) {
+    assert.equal(entry.publication_ref.checked_at, fetchedAt)
+    assert.equal(entry.auto_settlement.settled_at, fetchedAt)
+  }
+
+  // 2. 沒存檔：整輪停，總表一個 byte 都不變
+  const noCache = jp31Fixture(t)
+  const beforeNoCache = stateRaw(noCache)
+  result = await runAsync(noCache)
+  assert.equal(result.status, 1, result.stdout)
+  assert.equal(stateRaw(noCache), beforeNoCache)
+
+  // 3. 存檔缺其中一集：第一集用存檔後，後三集只讀存檔並在缺的那一集擋下，總表不變
+  connections = 0
+  const partial = jp31Fixture(t)
+  const { ep55, ...withoutEp55 } = JP31_ITEMS
+  assert.ok(ep55)
+  seedLastGood(partial, Object.values(withoutEp55))
+  const beforePartial = stateRaw(partial)
+  result = await runAsync(partial)
+  assert.equal(result.status, 1, result.stdout)
+  assert.equal(connections, 1, `存檔缺集時也只該連一次主機，實際連了 ${connections} 次`)
+  assert.equal(stateRaw(partial), beforePartial)
+
+  // 4. 存檔被改過：整輪停，總表一個 byte 都不變
+  connections = 0
+  const tampered = jp31Fixture(t)
+  seedLastGood(tampered, Object.values(JP31_ITEMS))
+  const recPath = path.join(tampered, 'data/rss-last-good/last-good.json')
+  const rec = JSON.parse(fs.readFileSync(recPath, 'utf8'))
+  rec.sha256 = '0'.repeat(64)
+  fs.writeFileSync(recPath, JSON.stringify(rec))
+  const beforeTampered = stateRaw(tampered)
+  result = await runAsync(tampered)
+  assert.equal(result.status, 1, result.stdout)
+  assert.equal(connections, 1, `存檔被改時也只該連一次主機，實際連了 ${connections} 次`)
+  assert.equal(stateRaw(tampered), beforeTampered)
 })
 
 test('JP-31：registry 尚未 published 的集數不查 RSS、不記 covered；deferred 與真停播週照舊擋', (t) => {

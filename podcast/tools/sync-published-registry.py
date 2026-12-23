@@ -5,8 +5,10 @@ The RSS item must carry its own exact title prefix, guid, pubDate and enclosure.
 No item, an incomplete item, or a concurrent registry edit is never guessed away.
 
 --proof ep<N>（R056）：印出該集 RSS 上架證明（PROVEN）；不看 registry status、不改 registry。
-每次自己抓到有效的 RSS，就把原始 bytes 與出處存進 data/rss-last-good/。只有 --proof、而且當下讀不到 RSS 時
-才用這份（rss_source=last_good、rss_fetched_at=抓取時間）；--check／--write 一律要當下的 RSS。
+每次自己抓到有效的 RSS，就把原始 bytes（base64）與出處存進 data/rss-last-good/last-good.json（單檔暫存＋os.replace）。
+只有 --proof、而且當下真的連不上或暫時故障（網路失敗、逾時、讀到一半斷、HTTP 408／425／429／5xx、非有效 XML）時
+才用這份（rss_source=last_good、rss_fetched_at=抓取時間）；其他 4xx（如 404／410／401／403）一律 exit 3 不讀存檔。
+--proof 搭配 --last-good-only 只讀存檔不連線。--check／--write 一律要當下的 RSS。
 
 Exit codes: 0 = NOOP / WOULD_UPDATE / UPDATED / PROVEN; 2 = BLOCKED (RSS 內容與 registry 衝突，
 例如日期早於 air_date、同前綴重複、缺音檔)；3 = UNAVAILABLE（抓不到或解析不了 RSS）。
@@ -15,6 +17,7 @@ check-friday-events 會在「最近的上一個 Friday 還不是 published」那
 """
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -24,6 +27,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -37,13 +41,19 @@ RSS_URL = "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4"
 PODCAST_DIR = Path(__file__).resolve().parent.parent
 TAIPEI = ZoneInfo("Asia/Taipei")
 LAST_GOOD_DIR = "data/rss-last-good"  # 不進版控；不放 .tmp/，那裡會被清掉
+LAST_GOOD_FILE = "last-good.json"
+LAST_GOOD_TMP_PREFIX = ".last-good.json-"
+LAST_GOOD_TMP_SUFFIX = ".tmp"
+TRANSIENT_HTTP_STATUSES = frozenset({408, 425, 429})
 # 逾時 15 秒是「每個位址」各算一次，主機有四個位址都不回應就是 60 秒，剛好等於 prepare-industry-map-week
 # 給 --proof 的時限。整段抓取另設上限，才留得下時間改用上次的 RSS。
 PROOF_FETCH_SECONDS = 50
 
 
 class Unavailable(Exception):
-    pass
+    def __init__(self, message, *, allow_last_good=True):
+        super().__init__(message)
+        self.allow_last_good = allow_last_good
 
 
 def digest(data):
@@ -57,8 +67,15 @@ def load_rss(rss_file):
         request = urllib.request.Request(RSS_URL, headers={"User-Agent": "JiuCaiPodcastRegistrySync/1.0"})
         with urllib.request.urlopen(request, timeout=15) as response:
             return response.read()
-    except Exception as error:  # 網路／HTTP／檔案任何失敗都只是「今天沒有證據」
-        raise Unavailable(f"讀不到 Firstory RSS：{error}") from error
+    except urllib.error.HTTPError as error:
+        try:
+            error.close()
+        except OSError:
+            pass
+        transient = error.code in TRANSIENT_HTTP_STATUSES or 500 <= error.code <= 599
+        raise Unavailable(f"讀不到 Firstory RSS：HTTP {error.code} {error.reason}", allow_last_good=transient) from error
+    except Exception as error:  # 網路／讀到一半斷／檔案失敗都只是「今天沒有證據」
+        raise Unavailable(f"讀不到 Firstory RSS：{error}", allow_last_good=True) from error
 
 
 def parse_pub_date(text, episode):
@@ -102,45 +119,127 @@ def rss_items(rss_bytes):
     return items
 
 
-def store_last_good(podcast_dir, rss_bytes):
-    """存下這次抓到的有效 RSS；存不了只警告，不影響本輪。"""
-    temps = []
+def store_last_good(podcast_dir, rss_bytes, fetched_at=None):
+    """以單檔原子替換存下這次抓到的有效 RSS；存不了只警告，不影響本輪。"""
+    temp_path = None
     try:
         rss_items(rss_bytes)
         directory = Path(podcast_dir) / LAST_GOOD_DIR
         directory.mkdir(parents=True, exist_ok=True)
-        source = {"source_url": RSS_URL, "fetched_at": datetime.now(timezone.utc).isoformat(), "sha256": digest(rss_bytes)}
-        for name, data in (("feed.xml", rss_bytes), ("source.json", (json.dumps(source, indent=2) + "\n").encode())):
-            with tempfile.NamedTemporaryFile(dir=directory, prefix=f".{name}-", delete=False) as temp:
-                temps.append((Path(temp.name), directory / name))
-                temp.write(data)
-        for temp_path, target in temps:
-            os.replace(temp_path, target)
+        record = {
+            "source_url": RSS_URL,
+            "fetched_at": fetched_at or datetime.now(timezone.utc).isoformat(),
+            "sha256": digest(rss_bytes),
+            "rss_base64": base64.b64encode(rss_bytes).decode("ascii"),
+        }
+        data = (json.dumps(record, indent=2) + "\n").encode("utf-8")
+        with tempfile.NamedTemporaryFile(
+            dir=directory,
+            prefix=LAST_GOOD_TMP_PREFIX,
+            suffix=LAST_GOOD_TMP_SUFFIX,
+            delete=False,
+        ) as temp:
+            temp_path = Path(temp.name)
+            temp.write(data)
+            temp.flush()
+            os.fsync(temp.fileno())
+        os.replace(temp_path, directory / LAST_GOOD_FILE)
+        temp_path = None
+        try:
+            dir_fd = os.open(directory, os.O_RDONLY)
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
+        except OSError:
+            pass
+        for entry in directory.iterdir():
+            if (
+                entry.name.startswith(LAST_GOOD_TMP_PREFIX)
+                and entry.name.endswith(LAST_GOOD_TMP_SUFFIX)
+                and not entry.is_symlink()
+                and entry.is_file()
+            ):
+                try:
+                    entry.unlink()
+                except OSError:
+                    pass
     except Unavailable:
         pass  # 不是有效 RSS：不存，由呼叫端照原樣回報
     except Exception as error:
         print(f"PUBLISHED_REGISTRY_LAST_GOOD_WARN {error}", file=sys.stderr)
-        for temp_path, _ in temps:
+        if temp_path is not None:
             try:
                 temp_path.unlink()
             except OSError:
                 pass
 
 
-def fetch_live(podcast_dir, seconds=0):
-    """抓當下的 RSS 並存一份；seconds 是整段抓取的上限，0＝不設。"""
+def load_last_good(podcast_dir, now=None):
+    """讀取並驗證單檔存檔 last-good.json；缺檔、出處／時間／base64／SHA-256／XML 不合都丟錯。"""
+    record = json.loads((Path(podcast_dir) / LAST_GOOD_DIR / LAST_GOOD_FILE).read_bytes())
+    if not isinstance(record, dict):
+        raise ValueError("存檔格式必須是 JSON object")
+    if record.get("source_url") != RSS_URL:
+        raise ValueError("出處不符")
+    fetched_text = record.get("fetched_at")
+    if not isinstance(fetched_text, str):
+        raise ValueError("抓取時間缺失")
+    fetched_at = datetime.fromisoformat(fetched_text)
+    if fetched_at.tzinfo is None or fetched_at > (now or datetime.now(timezone.utc)):
+        raise ValueError(f"抓取時間缺時區或在未來：{fetched_text}")
+    encoded_rss = record.get("rss_base64")
+    if not isinstance(encoded_rss, str):
+        raise ValueError("RSS base64 缺失")
+    rss_bytes = base64.b64decode(encoded_rss.encode("ascii"), validate=True)
+    expected_sha = record.get("sha256")
+    if not isinstance(expected_sha, str) or expected_sha != digest(rss_bytes):
+        raise ValueError("SHA-256 不符")
+    rss_items(rss_bytes)
+    return rss_bytes, fetched_at, fetched_text
+
+
+def fetch_live_with_meta(podcast_dir, seconds=0, now=None):
+    """抓當下的 RSS、先驗 XML 再存一份；seconds 是整段抓取的上限，0＝不設。"""
     def expired(*_):
         # 不能丟 OSError：socket 逐一試位址時會吃掉它，繼續試下一個。
-        raise Unavailable(f"逾 {seconds} 秒沒有抓完")
+        raise Unavailable(f"逾 {seconds} 秒沒有抓完", allow_last_good=True)
 
-    signal.signal(signal.SIGALRM, expired)
-    signal.alarm(seconds)
+    previous = None
+    if seconds > 0:
+        previous = signal.signal(signal.SIGALRM, expired)
+        signal.alarm(seconds)
     try:
         rss_bytes = load_rss(None)
     finally:
-        signal.alarm(0)
-    store_last_good(podcast_dir, rss_bytes)
-    return rss_bytes
+        if seconds > 0:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, previous)
+    rss_items(rss_bytes)
+    fetched_at = now or datetime.now(timezone.utc)
+    fetched_at_iso = fetched_at.isoformat()
+    store_last_good(podcast_dir, rss_bytes, fetched_at=fetched_at_iso)
+    return rss_bytes, fetched_at, fetched_at_iso
+
+
+def fetch_live(podcast_dir, seconds=0):
+    """抓當下的 RSS 並存一份；seconds 是整段抓取的上限，0＝不設。"""
+    return fetch_live_with_meta(podcast_dir, seconds)[0]
+
+
+def fetch_rss_with_fallback(podcast_dir, seconds=PROOF_FETCH_SECONDS, now=None):
+    """先抓當下的 RSS；只有真的連不上或暫時故障才改用 last-good.json。"""
+    try:
+        rss_bytes, fetched_at, fetched_at_iso = fetch_live_with_meta(podcast_dir, seconds, now=now)
+        return rss_bytes, "live", fetched_at_iso, fetched_at
+    except Unavailable as error:
+        if not error.allow_last_good:
+            raise
+        try:
+            rss_bytes, fetched_at, fetched_at_iso = load_last_good(podcast_dir, now=now)
+            return rss_bytes, "last_good", fetched_at_iso, fetched_at
+        except (Unavailable, OSError, ValueError, KeyError, TypeError) as reason:
+            raise Unavailable(f"{error}；上次抓到的 RSS 也不能證明：{reason}", allow_last_good=False) from error
 
 
 def check_dates(published_at, proof, entry, episode, now):
@@ -177,29 +276,29 @@ def prove(podcast_dir, rss_bytes, episode, now=None):
 
 def prove_from_last_good(podcast_dir, episode):
     """用上次抓到的 RSS 證明；缺檔、SHA-256 不符、出處或時間不對都丟錯。"""
-    directory = Path(podcast_dir) / LAST_GOOD_DIR
-    rss_bytes = (directory / "feed.xml").read_bytes()
-    source = json.loads((directory / "source.json").read_bytes())
-    fetched_at = datetime.fromisoformat(source["fetched_at"])
-    if source["source_url"] != RSS_URL or source["sha256"] != digest(rss_bytes):
-        raise ValueError("出處或 SHA-256 不符")
-    if fetched_at.tzinfo is None or fetched_at > datetime.now(timezone.utc):
-        raise ValueError(f"抓取時間缺時區或在未來：{source['fetched_at']}")
+    rss_bytes, fetched_at, fetched_text = load_last_good(podcast_dir)
     # 以抓取當時為準：那時還沒到的 pubDate，不因為現在過了就算已上架。
     result = prove(podcast_dir, rss_bytes, episode, now=fetched_at)
-    return {**result, "rss_source": "last_good", "rss_fetched_at": source["fetched_at"]}
+    return {**result, "rss_source": "last_good", "rss_fetched_at": fetched_text}
 
 
-def prove_episode(podcast_dir, rss_file, episode):
+def prove_episode(podcast_dir, rss_file, episode, *, last_good_only=False):
     if rss_file:
         return {**prove(podcast_dir, load_rss(rss_file), episode), "rss_source": "file"}
-    try:
-        return {**prove(podcast_dir, fetch_live(podcast_dir, PROOF_FETCH_SECONDS), episode), "rss_source": "live"}
-    except Unavailable as error:
+    if last_good_only:
         try:
             return prove_from_last_good(podcast_dir, episode)
         except (Unavailable, OSError, ValueError, KeyError, TypeError) as reason:
-            raise Unavailable(f"{error}；上次抓到的 RSS 也不能證明：{reason}") from error
+            raise Unavailable(f"僅讀上次抓到的 RSS，無法證明：{reason}", allow_last_good=False) from reason
+    try:
+        return {**prove(podcast_dir, fetch_live(podcast_dir, PROOF_FETCH_SECONDS), episode), "rss_source": "live"}
+    except Unavailable as error:
+        if not error.allow_last_good:
+            raise
+        try:
+            return prove_from_last_good(podcast_dir, episode)
+        except (Unavailable, OSError, ValueError, KeyError, TypeError) as reason:
+            raise Unavailable(f"{error}；上次抓到的 RSS 也不能證明：{reason}", allow_last_good=False) from error
 
 
 def append_spool_entry(spool, entry):
@@ -330,14 +429,17 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--podcast-dir", type=Path, default=PODCAST_DIR)
     parser.add_argument("--rss-file", type=Path)
+    parser.add_argument("--last-good-only", action="store_true")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--check", action="store_true")
     action.add_argument("--write", action="store_true")
     action.add_argument("--proof", metavar="EPISODE")
     args = parser.parse_args(argv)
+    if args.last_good_only and (not args.proof or args.rss_file):
+        parser.error("--last-good-only 只能單獨搭配 --proof 使用")
     try:
         if args.proof:
-            result = prove_episode(args.podcast_dir, args.rss_file, args.proof)
+            result = prove_episode(args.podcast_dir, args.rss_file, args.proof, last_good_only=args.last_good_only)
         else:
             rss_bytes = load_rss(args.rss_file) if args.rss_file else fetch_live(args.podcast_dir)
             result = reconcile(args.podcast_dir, rss_bytes, args.write)
