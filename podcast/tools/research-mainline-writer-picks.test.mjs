@@ -260,7 +260,7 @@ function writeRound(root, episode, revision, {
   script = '本週提到測試甲與測試乙。',
   title = '# 標題\n',
   complete = true,
-  at = '2027-01-01T17:45:00+08:00',
+  at = '2027-01-01T09:45:12.529187+00:00',
   dropFile = null,
 } = {}) {
   const dirRel = `data/drive-received/${episode}/r${revision}`
@@ -288,7 +288,7 @@ function writeCardData(root, episode, revision, { scriptRound, ambushCodes }) {
   }
   const f = writeFile(root, `${dirRel}/card-data.json`, jsonBuf(card))
   writeFile(root, `${dirRel}/receipt.json`, jsonBuf({
-    episode, revision, complete: true, at: '2027-01-01T18:00:00+08:00',
+    episode, revision, complete: true, at: '2027-01-01T10:00:40.529187+00:00',
     files: [{ name: 'card-data.json', sha256: f.sha256, bytes: f.bytes }],
   }))
 }
@@ -319,8 +319,8 @@ function makeV4IssuanceObj({
   scriptRef,
   receiptRef,
   publishedRef = null,
-  receivedAt = '2026-12-25T18:00:00+08:00',
-  issuedAt = '2026-12-25T18:00:00+08:00',
+  receivedAt = '2026-12-25T10:00:40.529Z',
+  issuedAt = '2026-12-25T10:00:40.529Z',
   issuedAtInferred = true,
   verifierToolSha256 = null,
   toolRef = null,
@@ -523,7 +523,7 @@ test('2. Python 工具 7 種錯誤碼一路傳到結果檔和通知，圖卡不�
     scriptRef: { path: 'data/drive-received/ep86/r0/broadcast-script.md', sha256: sha(fs.readFileSync(path.join(baseDir, 'broadcast-script.md'))) },
     receiptRef: { path: 'data/drive-received/ep86/r0/receipt.json', sha256: sha(fs.readFileSync(path.join(baseDir, 'receipt.json'))) },
     issuedAt: '2027-01-01T21:10:00+08:00',
-    receivedAt: '2027-01-01T17:45:00+08:00',
+    receivedAt: '2027-01-01T09:45:12.529Z',
     issuedAtInferred: false,
     verifierToolSha256: toolSha,
     toolRef: { path: 'ep86/research-mainline-verifier-tool-2027-01-01.py', sha256: toolSha },
@@ -874,11 +874,11 @@ test('10. EP84 補登：空手、一檔、兩檔（含另指名單檔），晚�
     writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
     const revRef = writeFile(f.root, 'data/drive-received/ep84/r0/candidate-review.md', '# review\n')
     const scrRef = writeFile(f.root, 'data/drive-received/ep84/r0/broadcast-script.md', 'script')
-    const recRef = writeFile(f.root, 'data/drive-received/ep84/r0/receipt.json', jsonBuf({ episode: 'ep84', revision: 0, complete: true, at: '2026-12-25T18:00:00+08:00', files: [] }))
+    const recRef = writeFile(f.root, 'data/drive-received/ep84/r0/receipt.json', jsonBuf({ episode: 'ep84', revision: 0, complete: true, at: '2026-12-25T10:00:40.529187+00:00', files: [] }))
     const rulingPath = path.join(f.root, 'ruling.json')
     fs.writeFileSync(rulingPath, jsonBuf({
       ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認補登 EP84', relay_evidence: 'fixture-note' },
-      issuance_produced_at: '2026-12-25T18:00:00+08:00',
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
       issued_at_simulated: true,
     }))
     const mkPick = (id, name, market, prev, curr, pct, lane) => ({
@@ -951,13 +951,13 @@ test('10. EP84 補登：空手、一檔、兩檔（含另指名單檔），晚�
   {
     const { f, revRef, scrRef, rulingPath } = setupEp84(0)
     const lateRecRef = writeFile(f.root, 'data/drive-received/ep84/r0/receipt.json', jsonBuf({
-      episode: 'ep84', revision: 0, complete: true, at: '2026-12-28T09:05:00+08:00', files: [],
+      episode: 'ep84', revision: 0, complete: true, at: '2026-12-28T01:05:00.529187+00:00', files: [],
     }))
     const forgedIss = makeV4IssuanceObj({
       episode: 'ep84', selectionDate: '2026-12-25', entryDate: '2026-12-28', exitDate: '2026-12-31',
       skippedClosedDates: ['2027-01-01'], policyRef: f.policyRef, calRef: f.calRef,
       reviewRef: revRef, scriptRef: scrRef, receiptRef: lateRecRef,
-      receivedAt: '2026-12-25T18:00:00+08:00', issuedAt: '2026-12-25T18:00:00+08:00',
+      receivedAt: '2026-12-25T10:00:40.529Z', issuedAt: '2026-12-25T10:00:40.529Z',
     })
     const issPath = path.join(f.root, 'ep84-forged.json')
     fs.writeFileSync(issPath, jsonBuf(forgedIss))
@@ -1444,7 +1444,7 @@ test('13. 第一輪審查回歸：M1/M2/M3、m1-m5、同錯新輪再通知、v1.
     const cRaw = jsonBuf(null)
     writeFile(f.root, 'data/drive-received/ep86/cards/r0/card-data.json', cRaw)
     writeFile(f.root, 'data/drive-received/ep86/cards/r0/receipt.json', jsonBuf({
-      episode: 'ep86', revision: 0, complete: true, at: '2027-01-01T18:00:00+08:00',
+      episode: 'ep86', revision: 0, complete: true, at: '2027-01-01T10:00:40.529187+00:00',
       files: [{ name: 'card-data.json', sha256: sha(cRaw), bytes: cRaw.length }],
     }))
     const res = await runWriterPicks({ podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify: makeFakeNotify().notify })
@@ -1488,12 +1488,17 @@ test('13. 第一輪審查回歸：M1/M2/M3、m1-m5、同錯新輪再通知、v1.
     })
     writeRound(f.root, 'ep84', 0, {
       review: buildReviewMd({ result: '空手', cashReason: '無符合標的', picks: [] }),
-      at: '2026-12-25T18:00:00+08:00',
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    // Also place a newer complete r1 on disk: --from-round r0 must still succeed and notify.
+    writeRound(f.root, 'ep84', 1, {
+      review: buildReviewMd({ result: '空手', cashReason: '播出後更新輪次', picks: [] }),
+      at: '2026-12-25T12:30:00.123456+00:00',
     })
     const rulingPath = path.join(f.root, 'ruling.json')
     fs.writeFileSync(rulingPath, jsonBuf({
       ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認補登 EP84 空手', relay_evidence: 'fixture-auto' },
-      issuance_produced_at: '2026-12-25T18:00:00+08:00',
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
       issued_at_simulated: true,
     }))
     const built = await recordMainlineCorrectionAsync([
@@ -1504,6 +1509,7 @@ test('13. 第一輪審查回歸：M1/M2/M3、m1-m5、同錯新輪再通知、v1.
       '--write',
     ], f.root)
     assert.equal(built.status, 'CLOSED_CASH')
+    assert.equal(built.newer_round_notice, '還有更新的 r1，這次用的是 r0')
     assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_CASH')
   }
 })

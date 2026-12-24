@@ -28,7 +28,9 @@ import {
 import {
   DEFAULT_AMBUSH_CHECKER_REL,
   buildV4Issuance,
-  loadLatestDriveRound,
+  isStrictIsoTimestamp,
+  loadDriveRound,
+  normalizeReceiptTimestamp,
   runAmbushPicksChecker,
   verifyAmbushDataManifest,
 } from './lib/research-mainline-writer-picks.mjs'
@@ -194,13 +196,27 @@ function validateCrossPolicyIfV4(root, index, entry, issuance) {
   return { calendar, policy: effective.policy }
 }
 
+function normalizeProducedAt(raw, issuance) {
+  if (issuance?.contract_version === RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4 || !isStrictIsoTimestamp(raw)) {
+    const normalized = normalizeReceiptTimestamp(raw)
+    if (normalized) return normalized
+  }
+  return raw
+}
+
 function buildIssuanceFromRound({ root, index, entry, values, paths }) {
   const roundMatch = /^r?(0|[1-9]\d*)$/u.exec(values['from-round'] ?? '')
   if (!roundMatch) throw Error(`--from-round 格式不合法：${values['from-round']}`)
   const targetRevision = Number(roundMatch[1])
-  const round = loadLatestDriveRound(root, entry.episode)
-  if (!round.ok || round.revision !== targetRevision) {
-    throw Error(`無法載入 ${entry.episode} r${targetRevision}（最新為 r${round.revision ?? '無'}）：${round.message ?? ''}`)
+  const round = loadDriveRound(root, entry.episode, targetRevision)
+  if (!round.ok) {
+    throw Error(`無法載入 ${entry.episode} r${targetRevision}（最新為 r${round.latest_revision ?? '無'}）：${round.message ?? ''}`)
+  }
+  const newerRoundNotice = round.latest_revision != null && round.latest_revision > targetRevision
+    ? `還有更新的 r${round.latest_revision}，這次用的是 r${targetRevision}`
+    : null
+  if (newerRoundNotice) {
+    process.stderr.write(`${newerRoundNotice}\n`)
   }
   const dataAbs = path.resolve(values['ambush-data'])
   const dataRel = path.relative(root, dataAbs).split(path.sep).join('/')
@@ -285,7 +301,7 @@ function buildIssuanceFromRound({ root, index, entry, values, paths }) {
     verifierToolSha256: checked.tool_ref.sha256,
     sourceRefs,
   })
-  return { issuance, issuanceBytes: json(issuance), extraFiles }
+  return { issuance, issuanceBytes: json(issuance), extraFiles, newerRoundNotice }
 }
 
 function commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated, bundle, values, row }) {
@@ -355,7 +371,8 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
   const issuanceBytes = fs.readFileSync(values.issuance)
   const issuance = JSON.parse(issuanceBytes)
   if (issuance.calls?.length !== 1 || issuance.calls[0]?.kind !== 'CASH') throw Error('需要一筆 CASH 名單')
-  const { ruling, issuance_produced_at, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
+  const { ruling, issuance_produced_at: rawProducedAt, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
+  const issuance_produced_at = normalizeProducedAt(rawProducedAt, issuance)
   // M5: Idempotent rerun check before creating a second row.
   const already = findAlreadyCorrected(root, index, {
     episode, issuance, issuanceSha: sha(issuanceBytes), status: values.status, ruling,
@@ -428,7 +445,7 @@ export async function recordMainlineCorrectionAsync(
   const paths = correctionPaths(index.owner_corrections?.length ?? 0)
   const dir = path.join(root, paths.dir)
   const pending = path.join(dir, 'pending-index.json')
-  const { ruling, issuance_produced_at, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
+  const { ruling, issuance_produced_at: rawProducedAt, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
 
   // m6: On --resume, reuse the already-staged evidence files without re-fetching official prices.
   if (values.resume) {
@@ -444,15 +461,18 @@ export async function recordMainlineCorrectionAsync(
   let issuance
   let issuanceBytes
   let extraFiles = new Map()
+  let newerRoundNotice = null
   if (values['from-round']) {
     const built = buildIssuanceFromRound({ root, index, entry, values, paths })
     issuance = built.issuance
     issuanceBytes = built.issuanceBytes
     extraFiles = built.extraFiles
+    newerRoundNotice = built.newerRoundNotice
   } else {
     issuanceBytes = fs.readFileSync(values.issuance)
     issuance = JSON.parse(issuanceBytes)
   }
+  const issuance_produced_at = normalizeProducedAt(rawProducedAt, issuance)
 
   // M5: Idempotent rerun check before appending another row.
   const already = findAlreadyCorrected(root, index, {
@@ -559,7 +579,12 @@ export async function recordMainlineCorrectionAsync(
   const original = index.entries.find(item => item.episode === episode)
   bundle.set(paths.receipt, json({ original, correction: row }))
   const committed = commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated, bundle, values, row })
-  return publishedCodeCheck ? { ...committed, published_picks_code_check: publishedCodeCheck } : committed
+  if (!publishedCodeCheck && !newerRoundNotice) return committed
+  return {
+    ...committed,
+    ...(publishedCodeCheck ? { published_picks_code_check: publishedCodeCheck } : {}),
+    ...(newerRoundNotice ? { newer_round_notice: newerRoundNotice } : {}),
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

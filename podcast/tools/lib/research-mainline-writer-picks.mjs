@@ -159,7 +159,23 @@ export function resolveWriterCloseDates({ selectionDate, calendar, priorYearCale
 
 // ---------------------------------------------------------------- drive-received loader
 
-export function loadLatestDriveRound(podcastDir, episode) {
+const STRICT_ISO_MS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?(?:Z|[+-]\d{2}:\d{2})$/u
+
+// Real delivery receipts use 6-digit fractional seconds + "+00:00" (e.g.
+// "2026-12-18T08:56:40.529187+00:00"). Normalize to standard JS ISO-8601 (ms + Z)
+// without relaxing isoTimestamp() in research-mainline-strategy.mjs.
+export function normalizeReceiptTimestamp(value) {
+  if (typeof value !== 'string' || !value.trim()) return null
+  const ms = Date.parse(value)
+  if (!Number.isFinite(ms)) return null
+  return new Date(ms).toISOString()
+}
+
+export function isStrictIsoTimestamp(value) {
+  return typeof value === 'string' && STRICT_ISO_MS_RE.test(value) && Number.isFinite(Date.parse(value))
+}
+
+export function loadDriveRound(podcastDir, episode, requestedRevision = null) {
   const root = fs.realpathSync(podcastDir)
   const relBase = `data/drive-received/${episode}`
   const baseDir = contained(root, relBase)
@@ -186,9 +202,26 @@ export function loadLatestDriveRound(podcastDir, episode) {
       message: `${episode.toUpperCase()} 尚未收到任何交稿輪次（${relBase} 內沒有 r<K>）`,
     }
   }
-  // Strictly inspect the highest-numbered round; never substitute an older round.
-  const latest = rounds[0]
-  const roundRel = `${relBase}/${latest.name}`
+  const latestRevision = rounds[0].revision
+  // When requestedRevision is null (Friday formal issuance), strictly inspect
+  // the highest-numbered round and never substitute an older round.
+  // Backfill callers may explicitly request an earlier complete round rK.
+  const target = requestedRevision === null
+    ? rounds[0]
+    : rounds.find(entry => entry.revision === requestedRevision)
+  if (!target) {
+    return {
+      ok: false,
+      status: 'ROUND_INCOMPLETE',
+      code: 'ROUND_INCOMPLETE',
+      revision: requestedRevision,
+      latest_revision: latestRevision,
+      message: `找不到指定輪次 r${requestedRevision}（最新為 r${latestRevision}）`,
+    }
+  }
+  const roundLabel = requestedRevision === null ? `最新輪次 ${target.name}` : `指定輪次 ${target.name}`
+  const fallbackNote = requestedRevision === null ? '，不用舊輪代替' : ''
+  const roundRel = `${relBase}/${target.name}`
   const receiptRel = `${roundRel}/receipt.json`
   let receiptRaw
   try {
@@ -198,8 +231,9 @@ export function loadLatestDriveRound(podcastDir, episode) {
       ok: false,
       status: 'ROUND_INCOMPLETE',
       code: 'ROUND_INCOMPLETE',
-      revision: latest.revision,
-      message: `最新輪次 ${latest.name} 收據不安全或無法讀取（不用舊輪代替）：${error.message}`,
+      revision: target.revision,
+      latest_revision: latestRevision,
+      message: `${roundLabel} 收據不安全或無法讀取${fallbackNote}：${error.message}`,
     }
   }
   if (!receiptRaw) {
@@ -207,8 +241,9 @@ export function loadLatestDriveRound(podcastDir, episode) {
       ok: false,
       status: 'ROUND_INCOMPLETE',
       code: 'ROUND_INCOMPLETE',
-      revision: latest.revision,
-      message: `最新輪次 ${latest.name} 缺 receipt.json，不用舊輪代替`,
+      revision: target.revision,
+      latest_revision: latestRevision,
+      message: `${roundLabel} 缺 receipt.json${fallbackNote}`,
     }
   }
   let receipt
@@ -217,26 +252,30 @@ export function loadLatestDriveRound(podcastDir, episode) {
       ok: false,
       status: 'ROUND_INCOMPLETE',
       code: 'ROUND_INCOMPLETE',
-      revision: latest.revision,
-      message: `最新輪次 ${latest.name} receipt.json 不是合法 JSON，不用舊輪代替`,
+      revision: target.revision,
+      latest_revision: latestRevision,
+      message: `${roundLabel} receipt.json 不是合法 JSON${fallbackNote}`,
     }
   }
-  if (receipt.episode !== episode || receipt.revision !== latest.revision || receipt.complete !== true) {
+  if (receipt.episode !== episode || receipt.revision !== target.revision || receipt.complete !== true) {
     return {
       ok: false,
       status: 'ROUND_INCOMPLETE',
       code: 'ROUND_INCOMPLETE',
-      revision: latest.revision,
-      message: `最新輪次 ${latest.name} 尚未收齊（complete=${receipt.complete}，已收 ${(receipt.files ?? []).length}/3 檔），不用舊輪代替`,
+      revision: target.revision,
+      latest_revision: latestRevision,
+      message: `${roundLabel} 尚未收齊（complete=${receipt.complete}，已收 ${(receipt.files ?? []).length}/3 檔）${fallbackNote}`,
     }
   }
-  if (!receipt.at || Number.isNaN(Date.parse(receipt.at))) {
+  const normalizedReceivedAt = normalizeReceiptTimestamp(receipt.at)
+  if (!normalizedReceivedAt) {
     return {
       ok: false,
       status: 'ROUND_INCOMPLETE',
       code: 'ROUND_INCOMPLETE',
-      revision: latest.revision,
-      message: `最新輪次 ${latest.name} receipt.json 缺有效收到時間 at`,
+      revision: target.revision,
+      latest_revision: latestRevision,
+      message: `${roundLabel} receipt.json 缺有效收到時間 at`,
     }
   }
   const files = {}
@@ -248,8 +287,9 @@ export function loadLatestDriveRound(podcastDir, episode) {
         ok: false,
         status: 'ROUND_INCOMPLETE',
         code: 'ROUND_INCOMPLETE',
-        revision: latest.revision,
-        message: `最新輪次 ${latest.name} 缺或重複 ${name}，不用舊輪代替`,
+        revision: target.revision,
+        latest_revision: latestRevision,
+        message: `${roundLabel} 缺或重複 ${name}${fallbackNote}`,
       }
     }
     const row = entries[0]
@@ -260,8 +300,9 @@ export function loadLatestDriveRound(podcastDir, episode) {
         ok: false,
         status: 'ROUND_INCOMPLETE',
         code: 'ROUND_INCOMPLETE',
-        revision: latest.revision,
-        message: `最新輪次 ${latest.name} 的 ${name} 無法讀取（不用舊輪代替）：${error.message}`,
+        revision: target.revision,
+        latest_revision: latestRevision,
+        message: `${roundLabel} 的 ${name} 無法讀取${fallbackNote}：${error.message}`,
       }
     }
     if (!raw || raw.length !== row.bytes || sha(raw) !== row.sha256) {
@@ -269,8 +310,9 @@ export function loadLatestDriveRound(podcastDir, episode) {
         ok: false,
         status: 'ROUND_INCOMPLETE',
         code: 'ROUND_INCOMPLETE',
-        revision: latest.revision,
-        message: `最新輪次 ${latest.name} 的 ${name} 大小或 SHA-256 與 receipt.json 不符，不用舊輪代替`,
+        revision: target.revision,
+        latest_revision: latestRevision,
+        message: `${roundLabel} 的 ${name} 大小或 SHA-256 與 receipt.json 不符${fallbackNote}`,
       }
     }
     files[name] = raw
@@ -278,15 +320,21 @@ export function loadLatestDriveRound(podcastDir, episode) {
   }
   return {
     ok: true,
-    revision: latest.revision,
-    round_name: latest.name,
+    revision: target.revision,
+    latest_revision: latestRevision,
+    round_name: target.name,
     round_rel: roundRel,
-    received_at: receipt.at,
+    received_at: normalizedReceivedAt,
+    received_at_raw: receipt.at,
     receipt,
     receipt_ref: { path: receiptRel, sha256: sha(receiptRaw), bytes: receiptRaw.length },
     files,
     refs,
   }
+}
+
+export function loadLatestDriveRound(podcastDir, episode) {
+  return loadDriveRound(podcastDir, episode, null)
 }
 
 // ---------------------------------------------------------------- ambush-data prep (JP-90)
