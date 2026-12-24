@@ -1109,6 +1109,66 @@ console.log('OK')
         self.assertEqual(by_field['上櫃除權息預告']['狀態'], 'ok_未核日期')
         self.assertEqual(by_field['上市股東會']['狀態'], 'ok_未核日期')
 
+    def test_fix10_disposal_date_range_and_slash_format(self):
+        def make_jan_state(punish_roc_date):
+            st = {
+                'calls': [],
+                'twse_prices': {
+                    '20261231': [('9901', '甲測電', '100.00'), ('9903', '丙測工', '50.00')],
+                    '20270108': [('9901', '甲測電', '101.00'), ('9903', '丙測工', '50.50')],
+                },
+                'tpex_prices': {
+                    '20261231': [('9905', '戊測櫃', '20.00')],
+                    '20270108': [('9905', '戊測櫃', '20.20')],
+                },
+                't86_trust': {f'2027010{d}': {'9901': 1} for d in ('4', '5', '6', '7', '8')},
+                'punish_override': {
+                    'stat': 'OK',
+                    'title': f'公布處置有價證券資訊 ({punish_roc_date} 至 116/01/15)\n資訊更新日期：{punish_roc_date}',
+                    'fields': ['編號', '公布日期', '證券代號', '證券名稱', '累計', '處置條件', '處置起迄時間', '處置措施', '處置內容', '備註'],
+                    'data': [[1, '116/01/07', '9903', '丙測工', 1, '連續三次', '116/01/08～116/01/15', '第一次處置', '約每二分鐘撮合一次', '']],
+                },
+            }
+            return st
+
+        now_jan8 = lambda: dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI)
+        # 1. Previous trading day (1/7) is accepted and shown as 證交所 1/7 更新 with slash period format
+        out_ok = self.root / 'fix10-ok'
+        m_ok = mod.build_ambush_data(
+            air_date='2027-01-08', out_dir=out_ok, cache_dir=self.root / 'fix10-cache',
+            spacing=0, mops_spacing=0, fetcher=make_fake_fetcher(make_jan_state('116/01/07')),
+            sleep=lambda _: None, now_taipei=now_jan8,
+        )
+        by_ok = {s['欄位']: s for s in m_ok['sources']}
+        self.assertEqual(by_ok['上市處置股票']['狀態'], 'ok')
+        g_ok = (out_ok / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('## 處置股票（證交所 1/7 更新；櫃買最新公布 12/23）', g_ok)
+        self.assertIn('| 9903 | 丙測工 | 上市 | 1/8 到 1/15 | 約每 2 分鐘 |', g_ok)
+        self.assertNotIn('01-08 到 01-15', g_ok)
+
+        # 2. Older (1/6) -> failed / 缺件, other files still generated
+        out_old = self.root / 'fix10-old'
+        m_old = mod.build_ambush_data(
+            air_date='2027-01-08', out_dir=out_old, cache_dir=self.root / 'fix10-cache',
+            spacing=0, mops_spacing=0, fetcher=make_fake_fetcher(make_jan_state('116/01/06')),
+            sleep=lambda _: None, now_taipei=now_jan8,
+        )
+        self.assertEqual({s['欄位']: s for s in m_old['sources']}['上市處置股票']['狀態'], 'failed')
+        g_old = (out_old / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('缺件：上市處置股票', g_old)
+        for fn in ('6-選股料-1-全市場.csv', '6-選股料-2-下週事件.csv', '6-選股料-3-財報.csv', '6-選股料-0-資料說明.json'):
+            self.assertTrue((out_old / fn).is_file())
+
+        # 3. Newer than fetch day (1/9) -> failed / 缺件, other files still generated
+        out_new = self.root / 'fix10-new'
+        m_new = mod.build_ambush_data(
+            air_date='2027-01-08', out_dir=out_new, cache_dir=self.root / 'fix10-cache',
+            spacing=0, mops_spacing=0, fetcher=make_fake_fetcher(make_jan_state('116/01/09')),
+            sleep=lambda _: None, now_taipei=now_jan8,
+        )
+        self.assertEqual({s['欄位']: s for s in m_new['sources']}['上市處置股票']['狀態'], 'failed')
+        self.assertIn('缺件：上市處置股票', (out_new / '6-選股料-0-先看說明.md').read_text(encoding='utf-8'))
+
 
 if __name__ == '__main__':
     unittest.main()

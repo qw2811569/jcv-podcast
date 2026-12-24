@@ -198,6 +198,10 @@ def parse_twse_holidays(raw):
     return years, closed
 
 
+def md_date(iso):
+    return '%d/%d' % (int(iso[5:7]), int(iso[8:10]))
+
+
 def is_trading_day(d, closed_dates):
     return d.weekday() < 5 and d.isoformat() not in closed_dates
 
@@ -241,10 +245,12 @@ def compute_dates(air_date_str, closed_dates):
         cur += dt.timedelta(days=1)
 
     settle_end_date = prev_trading_before(next_fri + dt.timedelta(days=1))
+    prev_trading_of_last = prev_trading_before(dt.date.fromisoformat(last_close_date))
 
     return {
         'prev_close_date': prev_close_date,
         'last_close_date': last_close_date,
+        'prev_trading_of_last': prev_trading_of_last,
         'settle_end_date': settle_end_date,
         'week_days': week_days,
         'window_days': window_days,
@@ -522,7 +528,7 @@ def _is_non_stock_security(code, name, extra_text=''):
     return any(k in blob for k in ('轉換公司債', '交換公司債', '認購', '認售', '權證'))
 
 
-def _parse_twse_punish_date(obj, expected_dates):
+def _parse_twse_punish_date(obj, min_date, max_date):
     if not isinstance(obj, dict):
         raise ValueError('上市處置格式非物件')
     title = str(obj.get('title') or '')
@@ -532,9 +538,17 @@ def _parse_twse_punish_date(obj, expected_dates):
     if not m:
         raise ValueError('上市處置標題缺少「資訊更新日期」')
     got_date = parse_roc_date(m.group(1))
-    if not got_date or got_date not in expected_dates:
-        raise ValueError('上市處置更新日期不符：回 %r，要 %s' % (got_date, ' 或 '.join(sorted(expected_dates))))
+    if not got_date or not (min_date <= got_date <= max_date):
+        raise ValueError('上市處置更新日期不符：回 %r，可接受 %s 到 %s' % (got_date, min_date, max_date))
     return got_date
+
+
+def _latest_row_date(obj, key):
+    if not isinstance(obj, list):
+        return None
+    dates = [parse_roc_date(r.get(key)) for r in obj if isinstance(r, dict) and r.get(key)]
+    dates = [d for d in dates if d]
+    return max(dates) if dates else None
 
 
 def _parse_twse_punish_rows(obj, window_start, window_end):
@@ -1019,30 +1033,39 @@ def build_ambush_data(
     # 3g2. 處置股票（可缺；僅列處置期間碰到下週窗口的普通股，不列權證／可轉債）
     disposal_rows = []
     disposal_missing = []
+    fetch_day = clock().astimezone(TAIPEI).date().isoformat()
+    punish_min = dates['prev_trading_of_last']
+    punish_max = fetch_day if fetch_day >= d1 else air_date
+    twse_punish_date = None
+    tpex_disp_date = None
     punish_l = opt_json(
         '上市處置股票', TWSE_PUNISH, d1, 'punish-l.json',
-        date_extractor=lambda o: _parse_twse_punish_date(o, {d1, air_date}),
+        date_extractor=lambda o: _parse_twse_punish_date(o, punish_min, punish_max),
     )
     if punish_l is None:
         disposal_missing.append('上市處置股票（缺件）')
-    elif window_days:
-        try:
-            disposal_rows.extend(_parse_twse_punish_rows(punish_l, window_days[0], window_days[-1]))
-        except Exception as err:
-            mark_source_failed('上市處置股票', '解析失敗：%s' % err)
-            disposal_missing.append('上市處置股票（缺件：%s）' % err)
+    else:
+        twse_punish_date = _parse_twse_punish_date(punish_l, punish_min, punish_max)
+        if window_days:
+            try:
+                disposal_rows.extend(_parse_twse_punish_rows(punish_l, window_days[0], window_days[-1]))
+            except Exception as err:
+                mark_source_failed('上市處置股票', '解析失敗：%s' % err)
+                disposal_missing.append('上市處置股票（缺件：%s）' % err)
     disposal_o = opt_json(
         '上櫃處置股票', TPEX_DISPOSAL, d1, 'disposal-o.json',
-        date_extractor=lambda o: _first_row_date(o, 'Date'),
+        date_extractor=lambda o: _latest_row_date(o, 'Date'),
     )
     if disposal_o is None:
         disposal_missing.append('上櫃處置股票（缺件）')
-    elif window_days:
-        try:
-            disposal_rows.extend(_parse_tpex_disposal_rows(disposal_o, window_days[0], window_days[-1]))
-        except Exception as err:
-            mark_source_failed('上櫃處置股票', '解析失敗：%s' % err)
-            disposal_missing.append('上櫃處置股票（缺件：%s）' % err)
+    else:
+        tpex_disp_date = _latest_row_date(disposal_o, 'Date')
+        if window_days:
+            try:
+                disposal_rows.extend(_parse_tpex_disposal_rows(disposal_o, window_days[0], window_days[-1]))
+            except Exception as err:
+                mark_source_failed('上櫃處置股票', '解析失敗：%s' % err)
+                disposal_missing.append('上櫃處置股票（缺件：%s）' % err)
     if disposal_rows:
         dedup_disp = {}
         for dr in disposal_rows:
@@ -1436,8 +1459,8 @@ def build_ambush_data(
         '',
         '| 檔名 | 裡面是什麼 | 筆數 |',
         '|---|---|---|',
-        '| `6-選股料-1-全市場.csv` | 上市、上櫃每檔一列：%s 和 %s 收盤、這週漲跌、反轉／安靜／動能、法人買賣超 | %d |' % (d0[5:], d1[5:], files_meta['market']['rows']),
-        '| `6-選股料-2-下週事件.csv` | %s 到 %s 的法說會、股東會、除權息，附出處 | %d |' % (window_days[0][5:] if window_days else NO, window_days[-1][5:] if window_days else NO, files_meta['events']['rows']),
+        '| `6-選股料-1-全市場.csv` | 上市、上櫃每檔一列：%s 和 %s 收盤、這週漲跌、反轉／安靜／動能、法人買賣超 | %d |' % (md_date(d0), md_date(d1), files_meta['market']['rows']),
+        '| `6-選股料-2-下週事件.csv` | %s 到 %s 的法說會、股東會、除權息，附出處 | %d |' % (md_date(window_days[0]) if window_days else NO, md_date(window_days[-1]) if window_days else NO, files_meta['events']['rows']),
         '| `6-選股料-3-財報.csv` | %d 月營收和年增、%d %s 營收／毛利率／營益率，旁邊就是去年同季 | %d |' % (rm, cur_y, q_name, files_meta['financials']['rows']),
     ]
     if 'news' in files_meta:
@@ -1487,9 +1510,15 @@ def build_ambush_data(
     for s in unverified_empty:
         md_lines.append('- %s 未核日期且 0 筆，請確認是否缺資料。' % s['欄位'])
     md_lines.append('- 法說會和股東會是公司已經公告的，之後還會增加或改期。')
+    disp_parts = []
+    if twse_punish_date:
+        disp_parts.append('證交所 %s 更新' % md_date(twse_punish_date))
+    if tpex_disp_date:
+        disp_parts.append('櫃買最新公布 %s' % md_date(tpex_disp_date))
+    disp_heading = '；'.join(disp_parts) if disp_parts else '缺件'
     md_lines += [
         '',
-        '## 處置股票（證交所、櫃買 %s 公布的名單）' % d1[5:],
+        '## 處置股票（%s）' % disp_heading,
         '',
     ]
     if disposal_missing:
@@ -1500,18 +1529,18 @@ def build_ambush_data(
             md_lines.append('本次處置名單兩市場皆缺件，未列出。')
         elif disposal_rows:
             md_lines.append('下週 %d 個交易日（%s 到 %s）還在處置期的股票，照代號排，共 %d 檔。權證和可轉債沒有列。' % (
-                len(window_days), window_days[0][5:], window_days[-1][5:], len(disposal_rows)))
+                len(window_days), md_date(window_days[0]), md_date(window_days[-1]), len(disposal_rows)))
             md_lines += ['', '| 代號 | 名稱 | 市場 | 處置期間 | 撮合 |', '|---|---|---|---|---|']
             for dr in disposal_rows:
                 md_lines.append('| %s | %s | %s | %s 到 %s | %s |' % (
-                    dr['code'], dr['name'], dr['market'], dr['start'][5:], dr['end'][5:], dr['interval']))
+                    dr['code'], dr['name'], dr['market'], md_date(dr['start']), md_date(dr['end']), dr['interval']))
         else:
             md_lines.append('下週 %d 個交易日（%s 到 %s）目前名單沒有碰到處置期的普通股。權證和可轉債沒有列。' % (
-                len(window_days), window_days[0][5:], window_days[-1][5:]))
+                len(window_days), md_date(window_days[0]), md_date(window_days[-1])))
     md_lines += [
         '',
         '- 處置就是交易所因為漲跌或成交異常，改成隔幾分鐘才撮合一次，買賣會比較不順。這張表只講事實，要不要避開由你判斷。',
-        '- 不在表上，只代表 %s 以前沒有被公布；之後還可能有新的。' % d1[5:],
+        '- 不在表上，只代表 %s 以前沒有被公布；之後還可能有新的。' % md_date(twse_punish_date or tpex_disp_date or d1),
         '- 工具不會查這張表，選定的股票請自己對一次。',
     ]
     (out / '6-選股料-0-先看說明.md').write_text('\n'.join(md_lines) + '\n', encoding='utf-8')
