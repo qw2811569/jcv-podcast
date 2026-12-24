@@ -1,7 +1,7 @@
 // Writer-picks verifier driver, ambush-data preparer, card reminder checker,
 // writer-readable result reporter, crash-safe v4 issuer, and Telegram notifier.
 // Parsing & the 6 verification checks are delegated to JP-90's Python tool
-// (ambush-picks-v1.0.0.py); market/data prep is delegated to build-ambush-data.py.
+// (ambush-picks-v1.0.1.py with --全套); market/data prep is delegated to build-ambush-data.py.
 // ZERO model, launcher, or research-mainline-job imports.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -36,7 +36,7 @@ import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '
 import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
-export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.0.py'
+export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.1.py'
 export const DEFAULT_AMBUSH_DATA_BUILDER_REL = 'tools/build-ambush-data.py'
 export const AMBUSH_DATA_DIR_REL = 'data/ambush-data'
 export const AMBUSH_RESULTS_DIR_REL = 'data/ambush-results'
@@ -391,7 +391,9 @@ function isAmbushDataDatePinned(root, closeDate) {
 export function ensureAmbushData({
   podcastDir,
   episode,
+  selectionDate = null,
   closeDate,
+  calendarAbs = null,
   dataBuilderPath = null,
   pythonBin = 'python3',
   env = process.env,
@@ -445,12 +447,23 @@ export function ensureAmbushData({
     }
   }
 
+  const airDate = selectionDate ?? closeDate
+  const cacheDirAbs = contained(root, `${WRITER_PICKS_ROOT}/ambush-cache`)
   fs.mkdirSync(dataAbs, { recursive: true })
-  const run = spawnSync(pythonBin, ['-I', builderAbs, '--as-of', closeDate, '--out', dataAbs], {
+  fs.mkdirSync(cacheDirAbs, { recursive: true })
+  const builderArgs = [
+    '-I', builderAbs,
+    '--air-date', airDate,
+    '--out', dataAbs,
+    '--episode', episode.toUpperCase(),
+    '--cache-dir', cacheDirAbs,
+    ...(calendarAbs ? ['--holidays', calendarAbs] : []),
+  ]
+  const run = spawnSync(pythonBin, builderArgs, {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
-    timeout: 120_000,
+    timeout: 10 * 60_000,
     env: { ...env, PYTHONDONTWRITEBYTECODE: '1' },
   })
   if (run.error || run.signal || run.status !== 0) {
@@ -603,14 +616,13 @@ export function runAmbushPicksChecker({
   }
   const toolBytes = fs.readFileSync(toolAbs)
   const toolRef = { role: 'VERIFIER_TOOL', path: toolRel, sha256: sha(toolBytes) }
-  const supportsFullFlag = toolBytes.toString('utf8').includes('--全套')
 
   const args = [
     '-I', toolAbs, '檢查',
     '--data', dataDirAbs,
     '--review', reviewAbs,
     '--script', scriptAbs,
-    ...(supportsFullFlag ? ['--全套'] : []),
+    '--全套',
     '--json',
   ]
   const run = spawnSync(pythonBin, args, {
@@ -969,7 +981,9 @@ export async function verifyWriterPicks({
   const data = ensureAmbushData({
     podcastDir: root,
     episode,
+    selectionDate,
     closeDate: closeDates.current_close_date,
+    calendarAbs: contained(root, paths.calendar),
     dataBuilderPath,
     pythonBin,
     env,

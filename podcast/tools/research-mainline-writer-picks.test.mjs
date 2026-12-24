@@ -141,9 +141,13 @@ function writeFakePythonTools(root, { counterFile = null } = {}) {
   const builderScript = `#!/usr/bin/env python3
 import argparse, hashlib, json, pathlib, os, sys
 p = argparse.ArgumentParser()
-p.add_argument('--as-of', required=True)
+p.add_argument('--air-date', required=True)
 p.add_argument('--out', required=True)
+p.add_argument('--episode', default='')
+p.add_argument('--cache-dir', default='')
+p.add_argument('--holidays', action='append', default=[])
 args = p.parse_args()
+last_close = '2026-12-31' if args.air_date == '2027-01-01' else args.air_date
 counter = os.environ.get('FAKE_BUILDER_COUNTER', ${JSON.stringify(counterFile ?? '')})
 if counter:
     path = pathlib.Path(counter)
@@ -154,7 +158,7 @@ if os.environ.get('FAKE_BUILDER_FAIL') == '1':
     sys.exit(1)
 out = pathlib.Path(args.out)
 out.mkdir(parents=True, exist_ok=True)
-(out / '6-選股料-0-先看說明.md').write_text(f'# ambush data {args.as_of}\\n', encoding='utf-8')
+(out / '6-選股料-0-先看說明.md').write_text(f'# ambush data {last_close}\\n', encoding='utf-8')
 files_meta = {}
 for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選股料-2-下週事件.csv'), ('financials', '6-選股料-3-財報.csv'), ('news', '6-選股料-4-重大公告.csv')]:
     raw = ('code,name\\n9901,測試甲\\n9902,測試乙\\n').encode('utf-8')
@@ -163,7 +167,7 @@ for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選�
 manifest = {
     'schema': 'ambush-data/v1',
     'prev_close_date': '2026-12-24',
-    'last_close_date': args.as_of,
+    'last_close_date': last_close,
     'week_days': ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
     'window_days': ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
     'files': files_meta,
@@ -181,6 +185,7 @@ p.add_argument('--data', required=True)
 p.add_argument('--review', required=True)
 p.add_argument('--script', required=True)
 p.add_argument('--json', action='store_true')
+p.add_argument('--全套', '--full', dest='full', action='store_true')
 args = p.parse_args(argv[1:])
 mode = os.environ.get('FAKE_CHECKER_MODE', 'stock-ok')
 if mode == 'exit2':
@@ -1304,6 +1309,18 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     const res = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
     assert.equal(res.status, shouldPass ? 'VERIFIED_OK' : 'VERIFY_FAILED', `${code} ${pct}`)
     if (!shouldPass) assert.ok(res.errors.some(e => e.code === 'PRICE'))
+  }
+
+  // 8) v1.0.1 --全套: deleting financials CSV blocks formal verification even if light CSV exists
+  {
+    const f = setupReal(0, { review: buildReviewMd() })
+    writeFile(f.root, 'data/ambush-data/2026-12-31/6-選股料-5-備用輕量.csv', '\uFEFF日期,代號,名稱\n')
+    fs.unlinkSync(path.join(f.root, 'data/ambush-data/2026-12-31/6-選股料-3-財報.csv'))
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'DATA_UNAVAILABLE')
+    assert.equal(fs.existsSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+    assert.equal(sent.length, 1)
   }
 })
 
