@@ -769,14 +769,19 @@ class AmbushPicksV101Test(unittest.TestCase):
                 (d / victim).unlink()
                 r_lk = run_tool_v101(['查', '--data', str(d), '9901'], self.empty)
                 self.assertEqual(r_lk.returncode, 0, r_lk.stderr)
-                self.assertIn(victim, r_lk.stdout)
                 r_ck = run_tool_v101(['檢查', '--data', str(d), '--picks', str(pp)], self.empty)
-                self.assertIn(victim, r_ck.stdout)
                 self.assertNotEqual(r_ck.returncode, 2, r_ck.stderr)
                 out_d = self.root / f'out-miss-{idx}'
                 r_wr = run_tool_v101(['寫出', '--data', str(d), '--picks', str(pp), '--out', str(out_d)], self.empty)
-                self.assertIn(victim, r_wr.stdout)
                 self.assertNotEqual(r_wr.returncode, 2, r_wr.stderr)
+                if victim == '6-選股料-5-備用輕量.csv':
+                    # Four full files all present -> do not warn or list light in missing
+                    self.assertNotIn('這次沒有：', r_lk.stdout)
+                    self.assertNotIn(victim, r_ck.stdout)
+                else:
+                    self.assertIn(victim, r_lk.stdout)
+                    self.assertIn(victim, r_ck.stdout)
+                    self.assertIn(victim, r_wr.stdout)
                 if victim in all_files[:3]:
                     r_full = run_tool_v101(['檢查', '--data', str(d), '--picks', str(pp), '--全套'], self.empty)
                     self.assertEqual(r_full.returncode, 2, r_full.stdout + r_full.stderr)
@@ -809,6 +814,98 @@ class AmbushPicksV101Test(unittest.TestCase):
                 self.assertEqual(rb.returncode, 1, rb.stdout + rb.stderr)
                 self.assertIn('[FORMAT]', rb.stdout)
                 self.assertIn('寫稿對話 或 排程任務', rb.stdout)
+
+    def test_fix4_six_items(self):
+        import shutil
+        light_dir = self.root / 'fix4-light'
+        light_dir.mkdir()
+        for fn in ('6-選股料-0-資料說明.json', '6-選股料-5-備用輕量.csv'):
+            shutil.copy2(self.data / fn, light_dir / fn)
+
+        # 1. Pool self-reported 1.236% rounds to 1.24% and passes write round-trip
+        p1 = valid_picks()
+        p1['候選池'][1] = {
+            '代號': '9906', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '三位小數',
+            '名稱': '己測靜', '市場': '上市', '這週漲跌': '1.236%',
+        }
+        out1 = self.root / 'fix4-out1'
+        r1 = run_tool_v101(['寫出', '--data', str(light_dir), '--picks', str(self.write_picks(p1, 'f1.json')), '--out', str(out1)], self.empty)
+        self.assertEqual(r1.returncode, 0, r1.stdout + r1.stderr)
+        self.assertIn('1.24%', (out1 / '偷偷埋伏.md').read_text(encoding='utf-8'))
+
+        # 2. NaN and Infinity close prices do not crash (return exit 1 DATA error)
+        for bad_num in ('NaN', 'Infinity', '-Infinity'):
+            with self.subTest(bad_num=bad_num):
+                p2 = valid_picks()
+                p2['候選池'][1] = {'代號': '9906', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '測非有限數', '名稱': '己測靜', '市場': '上市', '這週漲跌': '1.00%'}
+                p2['入選'][0] = {
+                    '代號': '9906', '名稱': '己測靜', '市場': '上市', '上週收盤': bad_num, '這週收盤': '100',
+                    '入選理由': '測試', '下週催化': '法說', '催化日期': '2026-12-29',
+                    '催化出處': 'https://example.test/9906', '和同業比': '穩定', '失效條件': '下修',
+                }
+                r2 = run_tool_v101(['檢查', '--data', str(light_dir), '--picks', str(self.write_picks(p2, 'f2.json'))], self.empty)
+                self.assertEqual(r2.returncode, 1, r2.stdout + r2.stderr)
+                self.assertIn('[DATA]', r2.stdout)
+
+        # 3. All 4 full files present without light -> no notice and missing == []
+        no_light = self.root / 'fix4-no-light'
+        shutil.copytree(self.data, no_light)
+        (no_light / '6-選股料-5-備用輕量.csv').unlink()
+        r3 = run_tool_v101(['檢查', '--data', str(no_light), '--picks', str(self.write_picks(valid_picks(), 'f3.json')), '--json'], self.empty)
+        self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
+        self.assertNotIn('這次沒有：', r3.stderr)
+        self.assertEqual(json.loads(r3.stdout)['missing'], [])
+
+        # 4. Self-reported stock code format: full-width digits / Chinese name / bad shape -> IDENTITY error
+        for bad_code in ('９９０６', '己測靜', '99', 'A9901', '9906123'):
+            with self.subTest(bad_code=bad_code):
+                p4 = valid_picks()
+                p4['候選池'][1] = {'代號': bad_code, '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '壞代號', '名稱': '己測靜', '市場': '上市', '這週漲跌': '1.00%'}
+                r4 = run_tool_v101(['檢查', '--data', str(light_dir), '--picks', str(self.write_picks(p4, 'f4.json'))], self.empty)
+                self.assertEqual(r4.returncode, 1, r4.stdout + r4.stderr)
+                self.assertIn('[IDENTITY]', r4.stdout)
+        p4_ok = valid_picks()
+        p4_ok['候選池'][1] = {'代號': '9906A', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '合法五碼', '名稱': '己測靜', '市場': '上市', '這週漲跌': '1.00%'}
+        self.assertEqual(run_tool_v101(['檢查', '--data', str(light_dir), '--picks', str(self.write_picks(p4_ok, 'f4ok.json'))], self.empty).returncode, 0)
+
+        # 5. Pool +8% vs pick close +1% -> PRICE error
+        p5 = valid_picks()
+        p5['候選池'][1] = {'代號': '9906', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '對照', '名稱': '己測靜', '市場': '上市', '這週漲跌': '8.00%'}
+        p5['入選'][0] = {
+            '代號': '9906', '名稱': '己測靜', '市場': '上市', '上週收盤': '100', '這週收盤': '101',
+            '入選理由': '測試', '下週催化': '法說', '催化日期': '2026-12-29',
+            '催化出處': 'https://example.test/9906', '和同業比': '穩定', '失效條件': '下修',
+        }
+        r5 = run_tool_v101(['檢查', '--data', str(light_dir), '--picks', str(self.write_picks(p5, 'f5.json'))], self.empty)
+        self.assertEqual(r5.returncode, 1, r5.stdout + r5.stderr)
+        self.assertIn('[PRICE]', r5.stdout)
+        self.assertIn('與候選池核對', r5.stdout)
+
+        # 6. Review written with 缺件 against full data -> 沒核對 with hint; wrong digits still IDENTITY error
+        p6 = valid_picks()
+        p6['候選池'][1].update({'代號': '9906', '名稱': '己測靜', '市場': '上市', '這週漲跌': '-3.00%'})
+        p6['入選'][0] = {
+            '代號': '9901', '入選理由': '測試', '下週催化': '線上法說', '催化日期': '2026-12-29',
+            '催化出處': 'https://example.test/ev1', '和同業比': '穩定', '失效條件': '下修',
+        }
+        out6 = self.root / 'fix4-out6'
+        self.assertEqual(run_tool_v101(['寫出', '--data', str(self.data), '--picks', str(self.write_picks(p6, 'f6.json')), '--out', str(out6)], self.empty).returncode, 0)
+        md_full = (out6 / '偷偷埋伏.md').read_text(encoding='utf-8')
+        md_gap = md_full.replace(
+            '2026第三季：營收 350,000千元、毛利率 28.5%、營益率 12.3%',
+            '缺件：料裡沒有',
+        )
+        gp = self.root / 'f6-gap.md'
+        gp.write_text(md_gap, encoding='utf-8')
+        r6 = run_tool_v101(['檢查', '--data', str(self.data), '--review', str(gp), '--全套'], self.empty)
+        self.assertEqual(r6.returncode, 0, r6.stdout + r6.stderr)
+        self.assertIn('IDENTITY：沒核對', r6.stdout)
+        self.assertIn('料裡有：2026第三季：營收 350,000千元、毛利率 28.5%、營益率 12.3%，可以補上', r6.stdout)
+        bp = self.root / 'f6-bad.md'
+        bp.write_text(md_full.replace('營收 350,000千元', '營收 999,000千元'), encoding='utf-8')
+        r6b = run_tool_v101(['檢查', '--data', str(self.data), '--review', str(bp), '--全套'], self.empty)
+        self.assertEqual(r6b.returncode, 1)
+        self.assertIn('[IDENTITY]', r6b.stdout)
 
 
 if __name__ == '__main__':

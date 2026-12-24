@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 VERSION, MISSING, PAGE_SIZE = '1.0.1', '沒有', 40
+CODE_RE = re.compile(r'^[0-9][0-9A-Za-z]{3,5}$')
 POOL_SOURCES = ('下週有法說或公告', '同一條供應鏈')
 WHO_PREFIXES = ('寫稿對話', '排程任務')
 CHECK_CODES = ('COUNT', 'POOL', 'IDENTITY', 'PRICE', 'CATALYST', 'CONSISTENCY')
@@ -43,8 +44,9 @@ def parse_dec(v):
     s = clean(v).replace(',', '').translate(NUM_TR)
     s = s[:-1].strip() if s.endswith('%') else s
     if s in ('', MISSING): return None
-    try: return Decimal(s)
+    try: d = Decimal(s)
     except InvalidOperation: return None
+    return d if d.is_finite() else None
 def parse_lot(v):
     d = parse_dec(v)
     return None if d is None else (int(d) if d == d.to_integral_value() else float(d))
@@ -148,6 +150,8 @@ def load_data(data_dir, full=False):
         except (UnicodeDecodeError, csv.Error) as exc: raise DataError('{} CSV 讀取失敗：{}，請重新下載 {}'.format(name, exc, name))
         if len(rows) != int(ent['rows']): raise DataError('{} 列數不符（實際 {}，說明 {}），請重新下載 {}'.format(name, len(rows), ent['rows'], name))
         present[key], loaded[key], headers[key] = True, rows, hdrs
+    if present['market'] and present['events'] and present['financials'] and present['news']:
+        missing_files = [m for m in missing_files if m != names['light']]
     use_light = (not full) and present['light']
     l_rows, l_hdrs = (loaded['light'], headers['light']) if use_light else ([], [])
     def dedup(rows):
@@ -314,8 +318,12 @@ def validate_doc(doc, parse_errs, data, script_text=None):
         mr = data['by_code'].get(c)
         if not mr:
             if not data['has_full_market']:
+                if not CODE_RE.match(c):
+                    errs.append(err('IDENTITY', sc + '.代號', c or '空白', '半形數字與英文字母、第一碼為數字、4 到 6 碼'))
+                    pool_recs.append({'code': c, 'name': g.get('名稱', ''), 'market': g.get('市場', ''), 'route': it['怎麼找到的'], 'fully_researched': it['完整研究過'] == '是', 'week_change_pct': None, 'reason': it['原因']}); continue
                 miss_f = [f for f in ('名稱', '市場', '這週漲跌') if not g.get(f)]
                 gd = parse_dec(g.get('這週漲跌', ''))
+                gd = gd.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) if gd is not None and gd.is_finite() else None
                 if miss_f or (g.get('這週漲跌') != MISSING and gd is None):
                     if not miss_f: miss_f = ['這週漲跌']
                     errs.append(err('DATA', sc, c or '空白', '手上的料沒有 {}，請下載 {}；下載不了就在 picks.json 自己填 {}'.format(c or '（空白）', mk_name, '、'.join(miss_f))))
@@ -349,6 +357,12 @@ def validate_doc(doc, parse_errs, data, script_text=None):
         mr = data['by_code'].get(c)
         if not mr:
             if not data['has_full_market']:
+                if not CODE_RE.match(c):
+                    errs.append(err('IDENTITY', tag + '.代號', c or '空白', '半形數字與英文字母、第一碼為數字、4 到 6 碼'))
+                    unv.append('PRICE: {} 代號格式不合、沒核對'.format(c or tag))
+                    unv.append(('CATALYST: 缺 {}（{} {} 沒核對）'.format(ev_name, c, it['催化日期'])) if not data['has_events'] else ('CATALYST: {} 代號格式不合、沒核對'.format(c or tag)))
+                    if script_text is not None: unv.append('CONSISTENCY: {} 代號格式不合、沒核對'.format(c or tag))
+                    continue
                 prev, last = parse_dec(g.get('上週收盤', '')), parse_dec(g.get('這週收盤', ''))
                 miss_f = [f for f in ('名稱', '市場') if not g.get(f)] + ([f for f, d in (('上週收盤', prev), ('這週收盤', last)) if d is None or d <= 0])
                 if miss_f:
@@ -377,10 +391,20 @@ def validate_doc(doc, parse_errs, data, script_text=None):
             if mr: errs.extend(err('PRICE', '{}.{}'.format(tag, lbl), g[lbl], fmt_dec(off)) for lbl, off in (('上週收盤', prev), ('這週收盤', last)) if g.get(lbl) and parse_dec(g[lbl]) != off)
             if g.get('這週漲跌') and ((gd := parse_dec(g['這週漲跌'])) is None or abs(gd - chg) > Decimal('0.02')): errs.append(err('PRICE', tag + '.這週漲跌', g['這週漲跌'], fmt_pct(chg)))
             if g.get('屬於') and g['屬於'] != bucket: errs.append(err('PRICE', tag + '.屬於', g['屬於'], bucket))
+            pool_chg = calc_map.get(('pool', c))
+            if pool_chg is not None and abs(pool_chg - chg) > Decimal('0.01'):
+                errs.append(err('PRICE', tag + '.這週漲跌（與候選池核對）', fmt_pct(pool_chg), fmt_pct(chg)))
+            elif c in pool_map and pool_chg is None and pool_map[c]['_given'].get('這週漲跌') == MISSING:
+                errs.append(err('PRICE', tag + '.這週漲跌（與候選池核對）', MISSING, fmt_pct(chg)))
         fr = data['fin_by_code'].get(c)
         if fr or data['has_full_fin']:
             cfin, pfin = fmt_fin(fr, data['fin_cols']['curr']), fmt_fin(fr, data['fin_cols']['prev'])
-            errs.extend(err('IDENTITY', '{}.{}'.format(tag, fk), g[fk], fv) for fk, fv in (('這一期數字', cfin), ('去年同期數字', pfin)) if g.get(fk) and norm_cmp(fv) not in norm_cmp(g[fk]))
+            for fk, fv in (('這一期數字', cfin), ('去年同期數字', pfin)):
+                if g.get(fk) and norm_cmp(fv) not in norm_cmp(g[fk]):
+                    if clean(g[fk]).startswith('缺件') and fv != '缺件：料裡沒有':
+                        unv.append('IDENTITY: {}.{} 寫缺件、沒核對（料裡有：{}，可以補上）'.format(tag, fk, fv))
+                    else:
+                        errs.append(err('IDENTITY', '{}.{}'.format(tag, fk), g[fk], fv))
         else:
             cfin, pfin = g.get('這一期數字') or '缺件：料裡沒有', g.get('去年同期數字') or '缺件：料裡沒有'
             if any(g.get(k) not in (None, '', '缺件：料裡沒有') for k in ('這一期數字', '去年同期數字')): mark_sr(c); unv.append('IDENTITY: {} 的財報數字是你自己填的'.format(c))
