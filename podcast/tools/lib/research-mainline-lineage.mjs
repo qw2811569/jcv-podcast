@@ -28,6 +28,77 @@ import { loadResearchMainlinePriceEvidenceResolver } from './research-mainline-p
 const MAX_LINEAGE_DEPTH = 32
 const SHA256 = /^[a-f0-9]{64}$/u
 
+function taipeiDate(iso) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date(iso))
+}
+
+export function extractPublishedPickCodes(raw) {
+  const text = Buffer.from(raw).toString('utf8').replace(/^\uFEFF/u, '').trim()
+  if (!text) return { parseable: false, codes: null }
+  if (text.startsWith('{') || text.startsWith('[')) {
+    try {
+      const obj = JSON.parse(text)
+      const list = Array.isArray(obj) ? obj : (Array.isArray(obj?.calls) ? obj.calls : (Array.isArray(obj?.picks) ? obj.picks : null))
+      if (!list) return { parseable: false, codes: null }
+      const codes = []
+      for (const item of list) {
+        if (item?.kind === 'CASH') continue
+        const code = String(item?.stock_id ?? item?.code ?? '').trim()
+        if (/^\d{4,6}[A-Z]?$/u.test(code)) codes.push(code)
+      }
+      return { parseable: true, codes: [...new Set(codes)].sort() }
+    } catch {
+      return { parseable: false, codes: null }
+    }
+  }
+  const mdCodes = []
+  for (const m of text.matchAll(/^[-*]\s*(?:\*\*)?代號(?:\*\*)?\s*[：:]\s*(?:\*\*)?(\d{4,6}[A-Z]?)(?:\*\*)?/gmu)) {
+    mdCodes.push(m[1])
+  }
+  if (mdCodes.length > 0) {
+    return { parseable: true, codes: [...new Set(mdCodes)].sort() }
+  }
+  return { parseable: false, codes: null }
+}
+
+export function verifyDeliveryReceiptMatchesIssuance({ receiptRaw, issuance }) {
+  let receipt
+  try {
+    receipt = JSON.parse(Buffer.from(receiptRaw).toString('utf8'))
+  } catch (error) {
+    fail(`改判補登的 DELIVERY_RECEIPT 不是合法 JSON：${error.message}`)
+  }
+  if (!receipt || typeof receipt !== 'object') {
+    fail('改判補登的 DELIVERY_RECEIPT 必須是 JSON 物件')
+  }
+  if (receipt.episode !== issuance.episode) {
+    fail(`改判補登收據集數 ${receipt.episode ?? '缺'} 與發行檔 ${issuance.episode} 不符`)
+  }
+  if (receipt.revision !== issuance.selection_provenance.revision) {
+    fail(`改判補登收據輪次 ${receipt.revision ?? '缺'} 與發行檔 ${issuance.selection_provenance.revision} 不符`)
+  }
+  if (receipt.complete !== true) {
+    fail(`改判補登收據 complete 必須是 true，實際為 ${receipt.complete}`)
+  }
+  const receiptAtMs = Date.parse(receipt.at)
+  if (!Number.isFinite(receiptAtMs)) {
+    fail(`改判補登收據缺有效收到時間 at：${receipt.at ?? '缺'}`)
+  }
+  if (receiptAtMs !== Date.parse(issuance.selection_provenance.received_at)) {
+    fail(`改判補登收據時間 ${receipt.at} 與發行檔 received_at ${issuance.selection_provenance.received_at} 不符`)
+  }
+  if (receiptAtMs !== Date.parse(issuance.issued_at)) {
+    fail(`改判補登收據時間 ${receipt.at} 與發行檔 issued_at ${issuance.issued_at} 不符`)
+  }
+  const entryOpenMs = Date.parse(`${issuance.execution.entry_date}T09:00:00+08:00`)
+  if (receiptAtMs >= entryOpenMs) {
+    fail(`改判補登收據時間 ${receipt.at} 必須早於第一個進場日開盤 ${issuance.execution.entry_date}T09:00:00+08:00`)
+  }
+  return receipt
+}
+
 function fail(message) {
   throw new ResearchMainlineStrategyError(message)
 }
@@ -213,13 +284,24 @@ export function loadMainlineCorrections(podcastDir, index, preview = null) {
       || (effective.authority && Date.parse(issuance.issued_at) <= Date.parse(effective.authority.recorded_at))) {
       fail('更正名單與原週次或授權時間不符')
     }
-    if (issuance.contract_version === RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) {
+    if (issuance.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) {
+      // m7: Non-v4 corrections keep the strict selection_date lower bound.
+      if (taipeiDate(row.issuance_produced_at) < original.selection_date) {
+        fail('v1–v3 更正的 issuance_produced_at 不得早於 selection_date')
+      }
+    } else {
       if (issuance.selection_provenance.issued_at_inferred !== true || row.issued_at_simulated !== true) {
         fail('改判補登的 v4 名單必須標明推定發行時間（issued_at_inferred=true、issued_at_simulated=true）')
       }
       if (Date.parse(issuance.issued_at) >= Date.parse(`${issuance.execution.entry_date}T09:00:00+08:00`)) {
         fail('改判補登的收到時間必須早於第一個進場日 09:00')
       }
+      // M4: Verify actual DELIVERY_RECEIPT contents (at, episode, revision, complete) match issuance!
+      const receiptRef = issuance.source_refs.find(r => r.role === 'DELIVERY_RECEIPT')
+      if (!receiptRef) fail('改判補登的 v4 名單缺 DELIVERY_RECEIPT source_ref')
+      const receiptRaw = readContained(root, receiptRef.path, 'DELIVERY_RECEIPT')
+      if (sha256(receiptRaw) !== receiptRef.sha256) fail('改判補登 DELIVERY_RECEIPT SHA 不符')
+      verifyDeliveryReceiptMatchesIssuance({ receiptRaw, issuance })
       if (row.published_picks_ref) {
         const pubBytes = read(row.published_picks_ref.path)
         if (sha256(pubBytes) !== row.published_picks_ref.sha256) fail('owner_corrections published_picks_ref SHA 不符')
@@ -233,13 +315,22 @@ export function loadMainlineCorrections(podcastDir, index, preview = null) {
         if (!recRefInIssuance || recRefInIssuance.path !== row.received_review_ref.path || recRefInIssuance.sha256 !== row.received_review_ref.sha256) {
           fail('owner_corrections received_review_ref 未釘入發行檔 source_refs')
         }
+        const extracted = extractPublishedPickCodes(pubBytes)
+        if (extracted.parseable) {
+          const expectedCodes = issuance.calls.filter(c => c.kind === 'STOCK').map(c => String(c.stock_id)).sort()
+          if (!isDeepStrictEqual(extracted.codes, expectedCodes)) {
+            fail(`published_picks_ref 代號 ${extracted.codes.join(',') || '空'} 與入帳代號 ${expectedCodes.join(',') || '空'} 不符`)
+          }
+        }
       }
     }
     if (!row.issued_at_simulated && Date.parse(issuance.issued_at) !== Date.parse(row.issuance_produced_at)) {
       fail('名單 issued_at 並非實際產出時間，須註記 issued_at_simulated')
     }
     for (const ref of issuance.source_refs) {
-      const raw = ref.role === 'PUBLISHED_PICKS' ? read(ref.path) : readContained(root, ref.path, ref.role)
+      const raw = ['PUBLISHED_PICKS', 'VERIFIER_TOOL'].includes(ref.role) && ref.path.startsWith(CORRECTION_DIR + '/')
+        ? read(ref.path)
+        : readContained(root, ref.path, ref.role)
       if (sha256(raw) !== ref.sha256) fail('更正名單來源 SHA 不符：' + ref.path)
       if (ref.role === 'UNIVERSE') validateResearchMainlineCandidateUniverse(JSON.parse(raw), { issuance })
     }

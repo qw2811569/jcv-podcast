@@ -92,11 +92,18 @@ ceiling remain identical to v3.
 
 `research-mainline-shadow-issuance-v4` replaces `CODEX_MEMO`, `CLAUDE_MEMO`,
 `MUTUAL_REVIEW`, and `UNIVERSE` with `CANDIDATE_REVIEW`, `BROADCAST_SCRIPT`,
-`DELIVERY_RECEIPT`, `CALENDAR`, `VERIFIER_TOOL` (`app-tools/ambush-picks/ambush-picks-v1.0.0.py`,
-also pinned in `selection_provenance.verifier_tool_sha256`), and `AMBUSH_DATA`
-(files under `data/ambush-data/<close-date>/`). Normal issuance only permits
-v4 issuance with policy v4; `tools/switch-research-mainline-policy.mjs --to v4`
-switches `active_policy_ref` atomically without altering existing rows.
+`DELIVERY_RECEIPT`, `CALENDAR`, `VERIFIER_TOOL` (an immutable per-episode copy
+saved to `ep<N>/research-mainline-verifier-tool-<YYYY-MM-DD>.py`, never pointing
+at `app-tools/`, and also pinned in `selection_provenance.verifier_tool_sha256`),
+and `AMBUSH_DATA` (files under `data/ambush-data/<close-date>/`). Once pinned by
+an issuance, `data/ambush-data/<close-date>/` is immutable and must never be
+cleared or regenerated. Normal issuance only permits v4 issuance with policy v4;
+`tools/switch-research-mainline-policy.mjs --to v4` switches `active_policy_ref`
+atomically (checking only indexed episodes so future or app-delegated Fridays do
+not block switching), and `--to v3` rolls back only when no v4 issuance or
+correction exists on the ledger. If an interrupted switch leaves
+`.process-settlement-lock`, confirm no settlement/writer-picks process is running
+and verify the index SHA against backup before removing the lock directory.
 
 The sole cross-policy exception is the owner-correction backfill path
 (`tools/record-research-mainline-correction.mjs`, used for EP84 on 2027-01-02):

@@ -112,8 +112,24 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
     }
     source = undefined
     invoke('prepare-research-mainline-calendar.mjs', '--write')
-    invoke('run-research-mainline-writer-picks.mjs', '--scheduled')
-    invoke('run-research-mainline-preflight.mjs')
+    const activeRef = index.active_policy_ref
+    const isV4 = /policy-v4\.json$/u.test(String(activeRef?.path ?? '')) || /-v4$/u.test(String(activeRef?.version ?? ''))
+    let writerError = null
+    if (isV4) {
+      try {
+        invoke('run-research-mainline-writer-picks.mjs', '--scheduled')
+      } catch (error) {
+        writerError = error
+      }
+      invoke('run-research-mainline-preflight.mjs')
+      if (writerError) {
+        step = 'run-research-mainline-writer-picks.mjs'
+        throw writerError
+      }
+    } else {
+      invoke('run-research-mainline-writer-picks.mjs', '--scheduled')
+      invoke('run-research-mainline-preflight.mjs')
+    }
     if (deferred.length) return { ...deferred[0], deferred, issuance_steps_completed: true }
     return { status: 'COMMAND_COMPLETED' }
   } catch (error) {

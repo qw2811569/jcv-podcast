@@ -9,7 +9,8 @@
 //   node tools/run-research-mainline-writer-picks.mjs --issue [--episode ep<N>] [--now <ISO>]
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { runWriterPicks } from './lib/research-mainline-writer-picks.mjs'
+import { runWriterPicks, formatWriterPicksAlert, writeAmbushResultReport } from './lib/research-mainline-writer-picks.mjs'
+import { sendOpsAlert } from './send-ops-alert.mjs'
 
 const PODCAST_DIR = path.resolve(import.meta.dirname, '..')
 const EXIT_ZERO = new Set(['NOT_DUE', 'VERIFIED_OK', 'ISSUED', 'ALREADY_ISSUED'])

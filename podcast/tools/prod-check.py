@@ -30,6 +30,7 @@ RECOVERED = {'release': r'"RELEASE_RAN"', 'drive-receive': r'"(?:DELIVERED|NO_LA
              'biaotai-preview': r'"PREVIEW_(?:ALREADY_)?WRITTEN"'}
 RECOVERY_WINDOW = timedelta(hours=12)  # A later success belongs to another episode.
 MAINLINE_WEEKLY = {4: (1630, 1830)}
+MAINLINE_WEEKLY_V4 = {4: (1830, 2010, 2110)}
 DEADLINE = {5: (5, 35, 105, 135)}
 SEVERITY = ('ok', 'log_error', 'stale', 'empty')
 
@@ -457,16 +458,20 @@ class Audit:
                       and self.receipt(d, 'published-calls.json').get('calls')), None)
         self.add('published-calls', '週五開獎母體', calls, prior, '允許最近兩個週五任一集')
 
-        self.lane('mainline-weekly', '研究主線週五結算與選股', due(self.settled, MAINLINE_WEEKLY), receipt=True)
-        self.lane('mainline-deadline', '研究主線截止檢查', due(self.settled, DEADLINE), receipt=True)
         index = data(self.root / 'data/strategy-evaluation/research-mainline-shadow-index.json')
+        active_ref = obj(index.get('active_policy_ref'))
+        is_v4 = (str(active_ref.get('version', '')).endswith('-v4')
+                 or str(active_ref.get('path', '')).endswith('policy-v4.json'))
+        weekly_sched = MAINLINE_WEEKLY_V4 if is_v4 else MAINLINE_WEEKLY
+        self.lane('mainline-weekly', '研究主線週五結算與選股', due(self.settled, weekly_sched), receipt=True)
+        self.lane('mainline-deadline', '研究主線截止檢查', due(self.settled, DEADLINE), receipt=True)
         weekly = [(day(e.get('selection_date')), e) for e in rows(index.get('entries'))
                   if e.get('cohort_kind') == 'WEEKLY']
         weekly = [(d, e) for d, e in weekly if d and d <= self.now.date()]
         latest = max((d for d, _ in weekly), default=None)
         unsettled = [d for d, e in weekly if not e.get('settlement_ref')]
         dates = [self.episode(d) or iso(d) for d in unsettled[-6:]]
-        selection = due(self.settled, {4: (1800,)}, self.idle)
+        selection = due(self.settled, {4: (2110 if is_v4 else 1800,)}, self.idle)
         self.add('research-mainline', '研究主線週度紀錄', latest, selection and selection.date(),
                  f'未結算 {len(unsettled)} 筆 ' + '、'.join(dates))
 

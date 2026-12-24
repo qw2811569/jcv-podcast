@@ -1452,8 +1452,20 @@ function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCro
     if (toolRefs[0].sha256 !== issuance.selection_provenance.verifier_tool_sha256) {
       fail('v4 issuance VERIFIER_TOOL sha256 與 selection_provenance.verifier_tool_sha256 不一致')
     }
-  } else if (toolRefs.length > 0 && toolRefs[0].sha256 !== issuance.selection_provenance.verifier_tool_sha256) {
-    fail('v4 issuance VERIFIER_TOOL sha256 與 selection_provenance.verifier_tool_sha256 不一致')
+    const expectedToolPrefix = `${episode}/research-mainline-verifier-tool-`
+    if (toolRefs[0].path.startsWith('app-tools/') || toolRefs[0].path.startsWith(`${episode}/research-mainline/`)) {
+      fail(`v4 VERIFIER_TOOL 必須釘該集複本，不得直接釘 app-tools/ 或放進 ${episode}/research-mainline/：${toolRefs[0].path}`)
+    }
+    if (!toolRefs[0].path.startsWith(expectedToolPrefix)) {
+      fail(`v4 VERIFIER_TOOL path 必須以 ${expectedToolPrefix} 開頭：${toolRefs[0].path}`)
+    }
+  } else if (toolRefs.length > 0) {
+    if (toolRefs[0].sha256 !== issuance.selection_provenance.verifier_tool_sha256) {
+      fail('v4 issuance VERIFIER_TOOL sha256 與 selection_provenance.verifier_tool_sha256 不一致')
+    }
+    if (toolRefs[0].path.startsWith('app-tools/')) {
+      fail(`改判補登的 VERIFIER_TOOL 必須釘改判複本，不得直接釘 app-tools/：${toolRefs[0].path}`)
+    }
   }
   for (const ref of issuance.source_refs.filter((item) => item.role === 'AMBUSH_DATA')) {
     if (ref.path.startsWith(`${episode}/research-mainline/`)) {

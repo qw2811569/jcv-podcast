@@ -7,20 +7,31 @@
 //     open/close/ex-div evidence into the same correction folder and pins hashes)
 //   - v4 issuance paired with an older episode's policy (e.g. EP84 v3) ONLY via
 //     this correction path (`allowCrossPolicyCorrection: true`).
+//   - Auto-build v4 issuance from received round + ambush-data via --from-round & --ambush-data.
+//   - Idempotent rerun: identical episode + issuance SHA + status + ruling returns ALREADY_CORRECTED.
 import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { buildSettlement, withMainlineSettlementLock } from './settle-research-mainline.mjs'
-import { checkProposedMainlineIndex } from './check-research-mainline-strategy.mjs'
+import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
 import { collectLockedScan, readMainlineScanCalls } from './collect-reveal-scan.mjs'
 import { mainlineDailyFromScan } from './lib/reveal-daily-contract.mjs'
 import { loadResearchMainlinePriceEvidenceResolver } from './lib/research-mainline-price-evidence.mjs'
 import {
+  extractPublishedPickCodes,
   loadResearchMainlineCalendarForIssuance,
   loadResearchMainlinePolicyLineage,
   expectedResearchMainlinePolicyEntry,
+  verifyDeliveryReceiptMatchesIssuance,
 } from './lib/research-mainline-lineage.mjs'
+import {
+  DEFAULT_AMBUSH_CHECKER_REL,
+  buildV4Issuance,
+  loadLatestDriveRound,
+  runAmbushPicksChecker,
+  verifyAmbushDataManifest,
+} from './lib/research-mainline-writer-picks.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX as INDEX,
@@ -32,17 +43,19 @@ import {
   researchMainlineSha256Bytes as sha,
   researchMainlineWeekFriday,
   researchMainlineWeekday,
+  resolveResearchMainlineExecutionWindow,
   validateResearchMainlineIndex,
   validateResearchMainlineIssuance,
 } from './lib/research-mainline-strategy.mjs'
 
-const usage = `record-research-mainline-correction.mjs --episode epNN --status (CLOSED_CASH | CLOSED_POSITIONS) --issuance <path> --ruling-file <path> [--received-review <path>] [--picks-file <path>] (--dry-run | --write)
+const usage = `record-research-mainline-correction.mjs --episode epNN --status (CLOSED_CASH | CLOSED_POSITIONS) (--issuance <path> | --from-round rK --ambush-data <dir>) --ruling-file <path> [--received-review <path>] [--picks-file <path>] (--dry-run | --write)
 先備份帳本，先預覽再寫入。輸入路徑相對於工作目錄。
 裁決檔 JSON 欄位為 ruling（沿用 amendment_authority.ruling）、issuance_produced_at（含時區）、issued_at_simulated（boolean）。
-v4 名單補登（如 EP84 配 v3 規則）僅允許走本改判工具；收到時間必須早於進場日 09:00 Asia/Taipei。
-若發出去的名單與收到的那一輪不同，同時傳入 --received-review 與 --picks-file，兩邊雜湊都會留存。
-CLOSED_POSITIONS 須已到出場日 14:00 Asia/Taipei，並會把官方開收盤／除權息證據存進同一改判資料夾。
-中斷後若已存在 pending-index.json，核對備份與輸入後在同一 --write 指令加 --resume，保留原時間。不得搶鎖。`
+v4 名單補登（如 EP84 配 v3 規則）僅允許走本改判工具；收據裡的收到時間必須早於進場日 09:00 Asia/Taipei，並與發行檔核對一致。
+可用 --from-round rK --ambush-data <dir> 直接由收稿輪次與選股料組出 v4 發行檔（不須手寫 JSON）。
+若發出去的名單與收到的那一輪不同，同時傳入 --received-review 與 --picks-file，兩邊雜湊都會留存，且會比對可解析的代號。
+同一集、同一份內容重跑回 ALREADY_CORRECTED，不重複追加。
+CLOSED_POSITIONS 須已到出場日 14:00 Asia/Taipei；--resume 會沿用已存的行情證據，不重抓。`
 
 const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n')
 
@@ -51,6 +64,9 @@ function parseOptions(argv) {
     episode: { type: 'string' },
     status: { type: 'string' },
     issuance: { type: 'string' },
+    'from-round': { type: 'string' },
+    'ambush-data': { type: 'string' },
+    'checker-tool': { type: 'string' },
     'ruling-file': { type: 'string' },
     'received-review': { type: 'string' },
     'picks-file': { type: 'string' },
@@ -59,9 +75,12 @@ function parseOptions(argv) {
     write: { type: 'boolean' },
     resume: { type: 'boolean' },
   } })
+  const fromRound = Boolean(values['from-round'])
   if (
     !values.episode
-    || !values.issuance
+    || (!values.issuance && !fromRound)
+    || (values.issuance && fromRound)
+    || (fromRound && !values['ambush-data'])
     || !values['ruling-file']
     || !['CLOSED_CASH', 'CLOSED_POSITIONS'].includes(values.status)
     || (values.resume && !values.write)
@@ -124,6 +143,35 @@ function deriveCorrectionLock({ sourceEpisode, revealEpisode, issuance, issuance
   }
 }
 
+function findAlreadyCorrected(root, index, { episode, issuance, issuanceSha, status, ruling }) {
+  // M5: Idempotent rerun for v4 backfill corrections (e.g. EP84).
+  // Retain existing JP-68 strict-monotonic-timestamp rejection for v1-v3 corrections.
+  if (issuance?.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) return null
+  const existing = [...(index.owner_corrections ?? [])].reverse().find(row => row.episode === episode)
+  if (!existing) return null
+  if (
+    existing.issuance_ref?.sha256 === issuanceSha
+    && existing.status === status
+    && isDeepStrictEqual(existing.ruling, ruling)
+  ) {
+    checkResearchMainlineStrategyState(root, episode)
+    return { status: 'ALREADY_CORRECTED', episode, written: false, existing }
+  }
+  return null
+}
+
+function validatePublishedPicksAgainstIssuance(publishedBytes, issuance) {
+  const extracted = extractPublishedPickCodes(publishedBytes)
+  if (!extracted.parseable) {
+    return 'UNVERIFIED_FREEFORM'
+  }
+  const expectedCodes = (issuance.calls ?? []).filter(c => c.kind === 'STOCK').map(c => String(c.stock_id)).sort()
+  if (!isDeepStrictEqual(extracted.codes, expectedCodes)) {
+    throw Error(`--picks-file 代號 ${extracted.codes.join(',') || '空'} 與入帳代號 ${expectedCodes.join(',') || '空'} 不符`)
+  }
+  return 'MATCHED'
+}
+
 function validateCrossPolicyIfV4(root, index, entry, issuance) {
   if (issuance.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) return { calendar: null }
   const lineage = loadResearchMainlinePolicyLineage({ podcastDir: root, activeRef: index.active_policy_ref })
@@ -137,7 +185,107 @@ function validateCrossPolicyIfV4(root, index, entry, issuance) {
     calendar,
     allowCrossPolicyCorrection: true,
   })
+  // M4: Verify actual DELIVERY_RECEIPT contents match issuance.
+  const receiptRef = issuance.source_refs.find(r => r.role === 'DELIVERY_RECEIPT')
+  if (!receiptRef) throw Error('v4 改判補登缺 DELIVERY_RECEIPT source_ref')
+  const receiptRaw = fs.readFileSync(path.join(root, receiptRef.path))
+  if (sha(receiptRaw) !== receiptRef.sha256) throw Error(`DELIVERY_RECEIPT SHA 不符：${receiptRef.path}`)
+  verifyDeliveryReceiptMatchesIssuance({ receiptRaw, issuance })
   return { calendar, policy: effective.policy }
+}
+
+function buildIssuanceFromRound({ root, index, entry, values, paths }) {
+  const roundMatch = /^r?(0|[1-9]\d*)$/u.exec(values['from-round'] ?? '')
+  if (!roundMatch) throw Error(`--from-round 格式不合法：${values['from-round']}`)
+  const targetRevision = Number(roundMatch[1])
+  const round = loadLatestDriveRound(root, entry.episode)
+  if (!round.ok || round.revision !== targetRevision) {
+    throw Error(`無法載入 ${entry.episode} r${targetRevision}（最新為 r${round.revision ?? '無'}）：${round.message ?? ''}`)
+  }
+  const dataAbs = path.resolve(values['ambush-data'])
+  const dataRel = path.relative(root, dataAbs).split(path.sep).join('/')
+  if (!dataRel || dataRel.startsWith('..') || path.isAbsolute(dataRel)) {
+    throw Error('--ambush-data 必須位於 podcast 目錄內（例如 podcast/data/ambush-data/YYYY-MM-DD）')
+  }
+  const dataCheck = verifyAmbushDataManifest(dataAbs, dataRel)
+  if (!dataCheck.ok) throw Error(`選股料驗證失敗：${dataCheck.reason}`)
+  const checkerTool = values['checker-tool'] ?? DEFAULT_AMBUSH_CHECKER_REL
+  const reviewAbs = path.join(root, round.refs['candidate-review.md'].path)
+  const scriptAbs = path.join(root, round.refs['broadcast-script.md'].path)
+  const checked = runAmbushPicksChecker({
+    podcastDir: root,
+    dataDirAbs: dataAbs,
+    reviewAbs,
+    scriptAbs,
+    checkerToolPath: checkerTool,
+  })
+  if (!checked.ok) {
+    const first = checked.errors?.[0]
+    throw Error(`核對未過（${checked.status}）：${first ? first.message : '未知錯誤'}`)
+  }
+  const expectedKind = values.status === 'CLOSED_CASH' ? 'CASH' : 'STOCK'
+  if (checked.parsed.decision !== expectedKind) {
+    throw Error(`--status=${values.status} 與稿件結果 ${checked.parsed.decision} 不符`)
+  }
+  const lineage = loadResearchMainlinePolicyLineage({ podcastDir: root, activeRef: index.active_policy_ref })
+  const effective = expectedResearchMainlinePolicyEntry(lineage, {
+    episode: entry.episode,
+    selection_date: entry.selection_date,
+  })
+  const calRel = `${entry.episode}/research-mainline-trading-calendar-${entry.selection_date}.json`
+  const calBytes = fs.readFileSync(path.join(root, calRel))
+  const calendar = loadResearchMainlineCalendarForIssuance({
+    podcastDir: root,
+    issuance: {
+      contract_version: RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+      source_refs: [{ role: 'CALENDAR', path: calRel, sha256: sha(calBytes) }],
+    },
+  })
+  const rawExec = resolveResearchMainlineExecutionWindow({
+    selectionDate: entry.selection_date,
+    entryTiming: effective.policy.cadence.execution_timing,
+    exitRule: effective.policy.calendar_contract.exit_rule,
+    calendar,
+  })
+  const execution = {
+    entry_date: rawExec.entry_date,
+    entry_timing: effective.policy.cadence.execution_timing,
+    exit_date: rawExec.exit_date,
+    skipped_closed_dates: rawExec.skipped_closed_dates,
+    friday_close_entry_allowed: false,
+  }
+  const toolCopyRel = `${paths.dir}/verifier-tool` + '.py'
+  const extraFiles = new Map([[toolCopyRel, checked.tool_bytes]])
+  const sourceRefs = [
+    { role: 'CANDIDATE_REVIEW', path: round.refs['candidate-review.md'].path, sha256: round.refs['candidate-review.md'].sha256 },
+    { role: 'BROADCAST_SCRIPT', path: round.refs['broadcast-script.md'].path, sha256: round.refs['broadcast-script.md'].sha256 },
+    { role: 'DELIVERY_RECEIPT', path: round.receipt_ref.path, sha256: round.receipt_ref.sha256 },
+    { role: 'CALENDAR', path: calRel, sha256: sha(calBytes) },
+    { role: 'VERIFIER_TOOL', path: toolCopyRel, sha256: checked.tool_ref.sha256 },
+    ...dataCheck.files.map(file => ({ role: 'AMBUSH_DATA', path: file.path, sha256: file.sha256 })),
+  ]
+  if (values['picks-file']) {
+    const pubBytes = fs.readFileSync(values['picks-file'])
+    sourceRefs.push({ role: 'PUBLISHED_PICKS', path: paths.publishedPicks, sha256: sha(pubBytes) })
+  }
+  const parsedForBuild = checked.parsed.owner_approved
+    ? checked.parsed
+    : { ...checked.parsed, owner_approved_at: `${entry.selection_date} 00:00` }
+  const issuance = buildV4Issuance({
+    episode: entry.episode,
+    sequence: entry.sequence,
+    selectionDate: entry.selection_date,
+    issuedAt: round.received_at,
+    policyRef: effective.ref,
+    execution,
+    parsed: parsedForBuild,
+    revision: round.revision,
+    receivedAt: round.received_at,
+    issuedAtInferred: true,
+    verifierToolSha256: checked.tool_ref.sha256,
+    sourceRefs,
+  })
+  return { issuance, issuanceBytes: json(issuance), extraFiles }
 }
 
 function commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated, bundle, values, row }) {
@@ -194,8 +342,8 @@ function commitBundle({ root, indexFile, before, episode, paths, dir, pending, u
 // Synchronous helper retained intact for existing JP-68 CLOSED_CASH tests.
 export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.meta.dirname, '..')) {
   const values = parseOptions(argv)
-  if (values.status !== 'CLOSED_CASH') {
-    throw Error('CLOSED_POSITIONS 請改用 CLI 或 recordMainlineCorrectionAsync')
+  if (values.status !== 'CLOSED_CASH' || values['from-round']) {
+    throw Error('CLOSED_POSITIONS 或 --from-round 請改用 CLI 或 recordMainlineCorrectionAsync')
   }
   const root = fs.realpathSync(podcastDir)
   const episode = normalizeResearchMainlineEpisode(values.episode)
@@ -207,8 +355,13 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
   const issuanceBytes = fs.readFileSync(values.issuance)
   const issuance = JSON.parse(issuanceBytes)
   if (issuance.calls?.length !== 1 || issuance.calls[0]?.kind !== 'CASH') throw Error('需要一筆 CASH 名單')
-  validateCrossPolicyIfV4(root, index, entry, issuance)
   const { ruling, issuance_produced_at, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
+  // M5: Idempotent rerun check before creating a second row.
+  const already = findAlreadyCorrected(root, index, {
+    episode, issuance, issuanceSha: sha(issuanceBytes), status: values.status, ruling,
+  })
+  if (already) return already
+  validateCrossPolicyIfV4(root, index, entry, issuance)
   const paths = correctionPaths(index.owner_corrections?.length ?? 0)
   const dir = path.join(root, paths.dir)
   const pending = path.join(dir, 'pending-index.json')
@@ -223,6 +376,7 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
   const bytes = json(settlement)
   const extraRefs = {}
   const bundle = new Map([[paths.issuance, issuanceBytes], [paths.settlement, bytes]])
+  let publishedCodeCheck = null
   if (values['picks-file']) {
     const publishedBytes = fs.readFileSync(values['picks-file'])
     const receivedBytes = fs.readFileSync(values['received-review'])
@@ -230,6 +384,7 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
     if (!receivedRel || receivedRel.startsWith('..') || path.isAbsolute(receivedRel)) {
       throw Error('--received-review 必須位於 podcast 目錄內')
     }
+    publishedCodeCheck = validatePublishedPicksAgainstIssuance(publishedBytes, issuance)
     extraRefs.published_picks_ref = { path: paths.publishedPicks, sha256: sha(publishedBytes) }
     extraRefs.received_review_ref = { path: receivedRel, sha256: sha(receivedBytes) }
     bundle.set(paths.publishedPicks, publishedBytes)
@@ -245,7 +400,8 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
   }, { previous: index })
   const original = index.entries.find(item => item.episode === episode)
   bundle.set(paths.receipt, json({ original, correction: row }))
-  return commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated, bundle, values, row })
+  const committed = commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated, bundle, values, row })
+  return publishedCodeCheck ? { ...committed, published_picks_code_check: publishedCodeCheck } : committed
 }
 
 export async function recordMainlineCorrectionAsync(
@@ -259,7 +415,7 @@ export async function recordMainlineCorrectionAsync(
   } = {},
 ) {
   const values = parseOptions(argv)
-  if (values.status === 'CLOSED_CASH') {
+  if (values.status === 'CLOSED_CASH' && !values['from-round']) {
     return recordMainlineCorrection(argv, podcastDir)
   }
   const root = fs.realpathSync(podcastDir)
@@ -269,77 +425,107 @@ export async function recordMainlineCorrectionAsync(
   const index = validateResearchMainlineIndex(JSON.parse(before))
   const entry = effectiveMainlineEntries(index).find(item => item.episode === episode)
   if (!entry?.settlement_ref) throw Error('找不到已結算的週次')
-  const issuanceBytes = fs.readFileSync(values.issuance)
-  const issuance = JSON.parse(issuanceBytes)
-  const stockCalls = (issuance.calls ?? []).filter(call => call?.kind === 'STOCK')
-  if (stockCalls.length < 1 || stockCalls.length > 2 || issuance.calls.length !== stockCalls.length) {
-    throw Error('CLOSED_POSITIONS 需要 1 到 2 筆 STOCK 名單，不得混用 CASH')
-  }
-  const { calendar } = validateCrossPolicyIfV4(root, index, entry, issuance)
-  const { ruling, issuance_produced_at, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
   const paths = correctionPaths(index.owner_corrections?.length ?? 0)
   const dir = path.join(root, paths.dir)
   const pending = path.join(dir, 'pending-index.json')
-  const readPendingNow = () => {
+  const { ruling, issuance_produced_at, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
+
+  // m6: On --resume, reuse the already-staged evidence files without re-fetching official prices.
+  if (values.resume) {
     if (fs.realpathSync(pending) !== pending || !fs.statSync(pending).isFile()) throw Error('invalid pending index')
-    return JSON.parse(fs.readFileSync(pending))
+    const pendingIndex = JSON.parse(fs.readFileSync(pending, 'utf8'))
+    const row = pendingIndex.owner_corrections?.at(-1)
+    if (!row || row.episode !== episode || row.status !== values.status) {
+      throw Error('pending index 與本次 --resume 目標不符')
+    }
+    return commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated: pendingIndex, bundle: new Map(), values, row })
   }
-  const now = values.resume
-    ? new Date(readPendingNow().owner_corrections.at(-1).recorded_at)
-    : (injectedNow instanceof Date ? injectedNow : new Date(injectedNow ?? Date.now()))
-  const exitDate = issuance.execution.exit_date ?? researchMainlineWeekFriday(issuance.execution.entry_date)
-  requireExitWindow(now, exitDate)
 
+  let issuance
+  let issuanceBytes
+  let extraFiles = new Map()
+  if (values['from-round']) {
+    const built = buildIssuanceFromRound({ root, index, entry, values, paths })
+    issuance = built.issuance
+    issuanceBytes = built.issuanceBytes
+    extraFiles = built.extraFiles
+  } else {
+    issuanceBytes = fs.readFileSync(values.issuance)
+    issuance = JSON.parse(issuanceBytes)
+  }
+
+  // M5: Idempotent rerun check before appending another row.
+  const already = findAlreadyCorrected(root, index, {
+    episode, issuance, issuanceSha: sha(issuanceBytes), status: values.status, ruling,
+  })
+  if (already) return already
+
+  const { calendar } = validateCrossPolicyIfV4(root, index, entry, issuance)
+  const now = injectedNow instanceof Date ? injectedNow : new Date(injectedNow ?? Date.now())
   const issuanceRef = { path: paths.issuance, sha256: sha(issuanceBytes) }
-  const bundle = new Map([[paths.issuance, issuanceBytes]])
-  const revealEpisode = resolveRevealEpisode(root, episode, issuance.execution.entry_date, values['reveal-episode'])
-  const lock = deriveCorrectionLock({
-    sourceEpisode: episode,
-    revealEpisode,
-    issuance,
-    issuanceRef,
-    calendar,
-  })
-  const lockBytes = json(lock)
-  bundle.set(paths.lock, lockBytes)
-  const sourceCalls = readMainlineScanCalls(root, lock, { preview: bundle })
-  const scan = await collectScan({
-    podcastDir: root,
-    episodeArg: revealEpisode,
-    lock,
-    sourceCalls,
-    ...(fetcher ? { fetcher } : {}),
-    mainline: true,
-  })
-  const scanBytes = json(scan)
-  bundle.set(paths.scan, scanBytes)
-  const daily = buildDaily({ podcastDir: root, episodeArg: revealEpisode, scan })
-  daily.lock_sha256 = sha(lockBytes)
-  daily.scan_sha256 = sha(scanBytes)
-  const dailyBytes = json(daily)
-  bundle.set(paths.daily, dailyBytes)
+  const bundle = new Map([[paths.issuance, issuanceBytes], ...extraFiles])
 
-  const dailyRef = { path: paths.daily, sha256: sha(dailyBytes) }
-  const resolver = loadResearchMainlinePriceEvidenceResolver({
-    podcastDir: root,
-    artifactRef: dailyRef,
-    preview: bundle,
-  })
-  const rowsByStockId = new Map((resolver.scan.rows ?? []).map(item => [String(item?.id ?? ''), item]))
-  const priceEvidence = {
-    episode: revealEpisode,
-    artifactRef: dailyRef,
-    resolver,
-    scanPath: paths.scan,
-    scanSha256: resolver.scanSha256,
-    rowsByStockId,
+  let settlement
+  if (values.status === 'CLOSED_CASH') {
+    if (issuance.calls?.length !== 1 || issuance.calls[0]?.kind !== 'CASH') throw Error('需要一筆 CASH 名單')
+    settlement = buildSettlement({ issuance, issuanceRef, now, priceEvidence: null })
+    settlement.reason = '依本人改判追加空手結算，實際產出時間見更正紀錄。'
+  } else {
+    const stockCalls = (issuance.calls ?? []).filter(call => call?.kind === 'STOCK')
+    if (stockCalls.length < 1 || stockCalls.length > 2 || issuance.calls.length !== stockCalls.length) {
+      throw Error('CLOSED_POSITIONS 需要 1 到 2 筆 STOCK 名單，不得混用 CASH')
+    }
+    const exitDate = issuance.execution.exit_date ?? researchMainlineWeekFriday(issuance.execution.entry_date)
+    requireExitWindow(now, exitDate)
+    const revealEpisode = resolveRevealEpisode(root, episode, issuance.execution.entry_date, values['reveal-episode'])
+    const lock = deriveCorrectionLock({
+      sourceEpisode: episode,
+      revealEpisode,
+      issuance,
+      issuanceRef,
+      calendar,
+    })
+    const lockBytes = json(lock)
+    bundle.set(paths.lock, lockBytes)
+    const sourceCalls = readMainlineScanCalls(root, lock, { preview: bundle })
+    const scan = await collectScan({
+      podcastDir: root,
+      episodeArg: revealEpisode,
+      lock,
+      sourceCalls,
+      ...(fetcher ? { fetcher } : {}),
+      mainline: true,
+    })
+    const scanBytes = json(scan)
+    bundle.set(paths.scan, scanBytes)
+    const daily = buildDaily({ podcastDir: root, episodeArg: revealEpisode, scan })
+    daily.lock_sha256 = sha(lockBytes)
+    daily.scan_sha256 = sha(scanBytes)
+    const dailyBytes = json(daily)
+    bundle.set(paths.daily, dailyBytes)
+
+    const dailyRef = { path: paths.daily, sha256: sha(dailyBytes) }
+    const resolver = loadResearchMainlinePriceEvidenceResolver({
+      podcastDir: root,
+      artifactRef: dailyRef,
+      preview: bundle,
+    })
+    const rowsByStockId = new Map((resolver.scan.rows ?? []).map(item => [String(item?.id ?? ''), item]))
+    const priceEvidence = {
+      episode: revealEpisode,
+      artifactRef: dailyRef,
+      resolver,
+      scanPath: paths.scan,
+      scanSha256: resolver.scanSha256,
+      rowsByStockId,
+    }
+    settlement = buildSettlement({ issuance, issuanceRef, now, priceEvidence })
   }
-
-  const settlement = buildSettlement({ issuance, issuanceRef, now, priceEvidence })
   const settlementBytes = json(settlement)
   bundle.set(paths.settlement, settlementBytes)
 
   const extraRefs = {}
+  let publishedCodeCheck = null
   if (values['picks-file']) {
     const publishedBytes = fs.readFileSync(values['picks-file'])
     const receivedBytes = fs.readFileSync(values['received-review'])
@@ -347,6 +533,7 @@ export async function recordMainlineCorrectionAsync(
     if (!receivedRel || receivedRel.startsWith('..') || path.isAbsolute(receivedRel)) {
       throw Error('--received-review 必須位於 podcast 目錄內')
     }
+    publishedCodeCheck = validatePublishedPicksAgainstIssuance(publishedBytes, issuance)
     extraRefs.published_picks_ref = { path: paths.publishedPicks, sha256: sha(publishedBytes) }
     extraRefs.received_review_ref = { path: receivedRel, sha256: sha(receivedBytes) }
     bundle.set(paths.publishedPicks, publishedBytes)
@@ -371,7 +558,8 @@ export async function recordMainlineCorrectionAsync(
   }, { previous: index })
   const original = index.entries.find(item => item.episode === episode)
   bundle.set(paths.receipt, json({ original, correction: row }))
-  return commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated, bundle, values, row })
+  const committed = commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated, bundle, values, row })
+  return publishedCodeCheck ? { ...committed, published_picks_code_check: publishedCodeCheck } : committed
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
