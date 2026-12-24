@@ -400,8 +400,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const ambushNote = (packet.slot === 'fri' && !dryrun)
     ? `這集的選股料收盤日是 ${expectedNumbersDate}（主包送完後另批送進 inbox）；\`6-選股料-0-先看說明.md\` 第一行的集數（${episode.toUpperCase()}）和收盤日不一樣，就是上一次的，不要用。` +
       (feedNumber === 2
-        ? '本批主包送完後會另批更新選股料（補齊三大法人）；若未更新請看失敗通知，不影響主包。'
-        : '若 15:35 選股料還在跑或失敗，不影響主包，18:40 會再補一次。')
+        ? '本批主包送完後會另批更新選股料（補齊三大法人），不影響主包。'
+        : '16:20 還沒有本集的選股料，這格寫空手，原因寫「選股料沒到」，不跑工具。正式帳會記漏發，這是程式端的事，不是你寫錯。')
     : ''
   const allowNumbersFirst = !supplement && feedNumber === 1 && !lateFirst
   const ready = supplement
@@ -462,7 +462,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   let mainlineNote = ''
   if (packet.slot === 'fri') {
     if (isAmbushWriterEp) {
-      mainlineNote = 'EP86 起「偷偷埋伏」由你選，照 6-選股料-0-先看說明.md 執行，不再等研究主線發行。'
+      mainlineNote = 'EP86 起「偷偷埋伏」由你選，照 method/app-writing-rules.md〈偷偷埋伏選股（EP86 起）〉步驟執行（先看 6-選股料-0-先看說明.md），不再等研究主線發行。'
     } else {
       const status = !mainline ? '本次尚無研究主線結果。'
         : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'

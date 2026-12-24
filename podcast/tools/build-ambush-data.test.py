@@ -5,12 +5,14 @@ import datetime as dt
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import urllib.parse
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -155,11 +157,40 @@ def make_fake_fetcher(state):
                 return '<html><table></table></html>'.encode('utf-8')
             return '<html><div>查無資料</div></html>'.encode('utf-8')
 
+        if 'announcement/punish' in url:
+            if state.get('fail_punish'):
+                raise RuntimeError('punish unavailable')
+            if 'punish_override' in state:
+                return json.dumps(state['punish_override'], ensure_ascii=False).encode('utf-8')
+            return json.dumps({
+                'stat': 'OK',
+                'title': '公布處置有價證券資訊 (115/12/24 至 115/12/28)\n資訊更新日期：115/12/24',
+                'fields': ['編號', '公布日期', '證券代號', '證券名稱', '累計', '處置條件', '處置起迄時間', '處置措施', '處置內容', '備註'],
+                'data': [
+                    [1, '115/12/18', '099999', '甲測權證01', 1, '連續三次', '115/12/21～115/12/28', '第一次處置', '約每二分鐘撮合一次', ''],
+                    [2, '115/12/17', '9902', '乙測科', 1, '連續三次', '115/12/18～115/12/24', '第一次處置', '約每二分鐘撮合一次', ''],
+                    [3, '115/12/18', '9903', '丙測工', 1, '連續三次', '115/12/21～115/12/30', '第一次處置', '約每二分鐘撮合一次', ''],
+                ],
+            }, ensure_ascii=False).encode('utf-8')
+
+        if 'tpex_disposal_information' in url:
+            if state.get('fail_disposal'):
+                raise RuntimeError('disposal unavailable')
+            return json.dumps([
+                {'Date': '1151223', 'SecuritiesCompanyCode': '9905', 'CompanyName': '戊測櫃', 'DispositionPeriod': '1151224~1151231', 'DispositionReasons': '連續3個營業日', 'DisposalCondition': '約每25分鐘撮合一次'},
+                {'Date': '1151222', 'SecuritiesCompanyCode': '99051', 'CompanyName': '戊測櫃一', 'DispositionPeriod': '1151223~1151230', 'DispositionReasons': '轉(交)換公司債之標的證券經本中心發布處置', 'DisposalCondition': '約每2分鐘撮合一次'},
+                {'Date': '1151217', 'SecuritiesCompanyCode': '9905', 'CompanyName': '戊測櫃', 'DispositionPeriod': '1151218~1151224', 'DispositionReasons': '連續3個營業日', 'DisposalCondition': '約每2分鐘撮合一次'},
+            ], ensure_ascii=False).encode('utf-8')
+
         if 'ajax_t163sb04' in url:
             q = urllib.parse.parse_qs(data.decode('utf-8'))
             mk = q['TYPEK'][0]
             yr = int(q['year'][0])
             sn = int(q['season'][0])
+            if state.get('fail_inc_cur') and yr == 115 and sn == 3:
+                raise RuntimeError('mops current quarter timeout')
+            if state.get('inc_timeouts') is not None:
+                state['inc_timeouts'].append((mk, yr, sn, timeout))
             mult = 1 if sn == 1 else sn
             base = 100000 if yr == 115 else 90000
             hd = '<h3>115年第1季</h3>' if (state.get('inc_wrong_period') and mk == 'sii' and sn == 3) else ('<h3>%d年第%d季</h3>' % (yr, sn))
@@ -437,7 +468,10 @@ assert.ok(m86.files.every(f => !f.file_name.startsWith('6-選股料-')))
 const note86 = fs.readFileSync(path.join(tmp, 'p86/inbox/START-HERE-EP86.md'), 'utf8')
 assert.ok(note86.includes('這集的選股料收盤日是 2026-12-24'))
 assert.ok(note86.includes('就是上一次的，不要用'))
-assert.ok(note86.includes('EP86 起「偷偷埋伏」由你選'))
+assert.ok(note86.includes('16:20 還沒有本集的選股料，這格寫空手，原因寫「選股料沒到」'))
+assert.ok(!note86.includes('看失敗通知'))
+assert.ok(!note86.includes('等下一批'))
+assert.ok(note86.includes('EP86 起「偷偷埋伏」由你選，照 method/app-writing-rules.md'))
 assert.ok(!note86.includes('17:20 補送後，請讀'))
 assert.ok(!note86.includes('研究主線名單未發行'))
 assert.ok(!note86.includes('盤後晚間正式選股尚未生成'))
@@ -505,28 +539,34 @@ console.log('OK')
                 return subprocess.CompletedProcess(cmd, 0 if status == 'DONE' else 3, '', '')
             return run_up
 
-        # 2a. Pack 1 finishes on round 1 -> deliver_ambush_batch still waits, stamps EP86 line 1, uploads 7 files
+        class EmptyReader:
+            def children(self, parent): return []
+            def raw(self, meta): return b''
+            def close(self): pass
+
+        # 2a. Pack 1 finishes on round 1 -> deliver_ambush_batch still waits, stamps EP86 line 1, uploads 7 files (manifest last, publish_last: False)
         job_ok = {
             'proc': DoneProc(0), 'log_fh': None, 'log_path': self.root / 'a1.log',
             'out_dir': ambush_dir, 'started': 0.0, 'air_date': '2026-12-25', 'feed_number': 1, 'spawn_error': None,
         }
         with patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT': '1'}):
-            res1 = dc.deliver_ambush_batch(job_ok, state_root, episode='ep86', uploader_runner=make_fake_uploader('DONE'), alert_runner=fake_alert)
+            res1 = dc.deliver_ambush_batch(job_ok, state_root, episode='ep86', reader_factory=EmptyReader, uploader_runner=make_fake_uploader('DONE'), alert_runner=fake_alert)
         self.assertEqual(res1['status'], 'DONE')
         self.assertEqual(len(res1['files']), 7)
-        self.assertTrue(all(f['operation'] == 'update_or_create_unique' for f in uploaded_manifests[-1]['files']))
+        self.assertEqual(uploaded_manifests[-1]['files'][-1]['relative_path'], '6-選股料-0-資料說明.json')
+        self.assertTrue(all(f['operation'] == 'update_or_create_unique' and f.get('publish_last') is False for f in uploaded_manifests[-1]['files']))
         self.assertTrue((ambush_dir / '6-選股料-0-先看說明.md').read_text(encoding='utf-8').startswith('# EP86 選股料（播出日 2026-12-25，收盤日 2026-12-24）'))
 
         # 2b. Pack 2 refreshes ambush files in place (T86 complete)
         ambush_dir2 = self.root / 'dc-runs/2026-12-25-ambush-feed-2'
         mod.build_ambush_data(
             air_date='2026-12-25', out_dir=ambush_dir2, cache_dir=self.root / 'dc-cache',
-            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            holiday_files=[H2026, H2027], feed_number=2, spacing=0, mops_spacing=0,
             fetcher=make_fake_fetcher(base_state()), sleep=lambda _: None,
         )
         job_p2 = {**job_ok, 'out_dir': ambush_dir2, 'feed_number': 2}
         with patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT': '1'}):
-            res2 = dc.deliver_ambush_batch(job_p2, state_root, episode='ep86', uploader_runner=make_fake_uploader('DONE'), alert_runner=fake_alert)
+            res2 = dc.deliver_ambush_batch(job_p2, state_root, episode='ep86', reader_factory=EmptyReader, uploader_runner=make_fake_uploader('DONE'), alert_runner=fake_alert)
         self.assertEqual(res2['status'], 'DONE')
         self.assertEqual(len(res2['files']), 7)
 
@@ -534,24 +574,34 @@ console.log('OK')
         fail_log = self.root / 'fail.log'
         fail_log.write_text('STOPPED: 缺收盤\n', encoding='utf-8')
         job_fail = {**job_ok, 'proc': DoneProc(2), 'log_path': fail_log}
-        res_f = dc.deliver_ambush_batch(job_fail, state_root, episode='ep86', uploader_runner=make_fake_uploader('DONE'), alert_runner=fake_alert)
+        res_f = dc.deliver_ambush_batch(job_fail, state_root, episode='ep86', reader_factory=EmptyReader, uploader_runner=make_fake_uploader('DONE'), alert_runner=fake_alert)
         self.assertEqual(res_f['status'], 'BUILD_FAILED')
         self.assertIn('缺收盤', res_f['reason'])
         self.assertEqual(len(alerts), 1)
 
-        # 2d. Build timeout -> kills child, marks 還在跑, alerts once
+        # 2d. Build timeout -> kills child, marks 逾時已停止 (not 還在跑), alerts once
         slow = DoneProc(0, delay=True)
         job_to = {**job_ok, 'proc': slow}
-        res_to = dc.deliver_ambush_batch(job_to, state_root, episode='ep86', wait_seconds=1, uploader_runner=make_fake_uploader('DONE'), alert_runner=fake_alert)
+        res_to = dc.deliver_ambush_batch(job_to, state_root, episode='ep86', wait_seconds=1, reader_factory=EmptyReader, uploader_runner=make_fake_uploader('DONE'), alert_runner=fake_alert)
         self.assertEqual(res_to['status'], 'TIMEOUT')
-        self.assertIn('還在跑', res_to['state_label'])
+        self.assertIn('逾時已停止', res_to['state_label'])
+        self.assertNotIn('還在跑', res_to['state_label'])
         self.assertTrue(slow.killed)
         self.assertEqual(len(alerts), 2)
 
-        # 2e. Duplicate Drive filename (FILE_NAME_AMBIGUOUS) -> UPLOAD_FAILED, alerts once
-        res_dup = dc.deliver_ambush_batch(job_ok, state_root, episode='ep86', uploader_runner=make_fake_uploader('STOPPED', 'FILE_NAME_AMBIGUOUS'), alert_runner=fake_alert)
-        self.assertEqual(res_dup['status'], 'UPLOAD_FAILED')
+        # 2e. Duplicate Drive filename (FILE_NAME_AMBIGUOUS) -> caught in preflight BEFORE any write, alerts once
+        class DupReader:
+            def children(self, parent):
+                return [
+                    {'id': 'd1', 'name': '6-選股料-1-全市場.csv', 'mime_type': 'text/csv', 'trashed': False},
+                    {'id': 'd2', 'name': '6-選股料-1-全市場.csv', 'mime_type': 'text/csv', 'trashed': False},
+                ]
+            def raw(self, meta): return b''
+            def close(self): pass
+        res_dup = dc.deliver_ambush_batch(job_ok, state_root, episode='ep86', reader_factory=DupReader, uploader_runner=self.fail, alert_runner=fake_alert)
+        self.assertEqual(res_dup['status'], 'PREFLIGHT_FAILED')
         self.assertIn('FILE_NAME_AMBIGUOUS', res_dup['reason'])
+        self.assertFalse(res_dup['mixed_state'])
         self.assertEqual(len(alerts), 3)
 
         # 3. formal-reader.py collects data/ambush-results/ep86.md only when present (no :missing gap)
@@ -617,7 +667,11 @@ console.log('OK')
         )
         self.assertEqual(m27['prev_close_date'], '2026-12-24')
         self.assertEqual(m27['last_close_date'], '2026-12-31')
+        self.assertEqual(m27['settle_end_date'], '2027-01-08')
         self.assertEqual(m27['window_days'], ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'])
+        guide27 = (out27 / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('未核日期且 0 筆', guide27)
+        self.assertIn('開獎起訖日：2026-12-31（四） 收盤到 2027-01-08（五） 收盤', guide27)
 
     def test_fix7_schedule_three_slots_and_ep86_skips_mainline_alert(self):
         import contextlib
@@ -649,14 +703,14 @@ console.log('OK')
                     'upload': {'status': 'DONE', 'episode': ep},
                 }
 
-                class FakeClock(datetime.datetime):
+                class FakeClock(dt.datetime):
                     calls = 0
 
                     @classmethod
                     def now(cls, tz=None):
                         cls.calls += 1
                         hour, minute = (15, 40) if cls.calls <= 2 else (17, 30)
-                        return cls(y, mo, d, hour - 8, minute, tzinfo=datetime.timezone.utc).astimezone(tz)
+                        return cls(y, mo, d, hour - 8, minute, tzinfo=dt.timezone.utc).astimezone(tz)
 
                 with patch.object(dc.datetime, 'datetime', FakeClock), \
                         patch.object(dc.platform, 'system', return_value='Darwin'), \
@@ -669,8 +723,357 @@ console.log('OK')
                     dc.main(['--state-root', str(state), '--run-root', str(runs)])
                 ml_alerts = [c for c in alert.call_args_list if c.args[0].get('feed_number') == 'mainline']
                 self.assertEqual(len(ml_alerts), 1 if expect_alert else 0)
-        guide27 = (out27 / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
-        self.assertIn('未核日期且 0 筆', guide27)
+
+    def test_working_tree_method_headers_pass_prepare_fingerprint_check(self):
+        node_script = r"""
+import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { buildSession } from './podcast/tools/prepare-drive-session.mjs'
+
+const [tmp, methodRoot] = process.argv.slice(1)
+const sha = b => crypto.createHash('sha256').update(b).digest('hex')
+const row = (rel, obj) => {
+  const raw = Buffer.from(JSON.stringify(obj))
+  return { path: rel, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') }
+}
+const reg = {
+  active_episode: 'ep86',
+  episodes: {
+    ep84: { episode: 84, air_date: '2026-12-18', slot_type: 'fri', status: 'published' },
+    ep86: { episode: 86, air_date: '2026-12-25', slot_type: 'fri', status: 'in_production', previous_published_episode: 'ep84' },
+  },
+}
+const req = row('ep86/cowork/req.json', { ok: true })
+const brief = {
+  episode: 'ep86', air_date: '2026-12-25', slot_type: 'fri', phase: 'research', data_as_of: '2026-12-24',
+  required_inputs: [{ path: req.path, bytes: req.bytes, sha256: req.sha256 }],
+}
+const snap = {
+  episode: 'ep86', active_episode: 'ep86', registry_entry: reg.episodes.ep86, at_utc: '2026-12-25T07:35:00Z',
+  identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+  files: [
+    row('episode-registry.json', reg),
+    req,
+    row('ep84/published-calls.json', { source: 'owner-ruled-card', verdict_source: 'recorded', calls: [] }),
+    row('ep86/cowork/brief.research.json', brief),
+  ],
+}
+// dryrun=false triggers method header SHA verification against real working-tree methodRoot.
+const res = buildSession({ snapshot: snap, out: path.join(tmp, 'out'), dataAsOf: '2026-12-24', dryrun: false, macLocal: false, methodRoot })
+assert.ok(res.manifest)
+console.log('OK')
+"""
+        nr = subprocess.run(
+            ['node', '--input-type=module', '-e', node_script, str(self.root / 'method-check'), str(ROOT / 'podcast')],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        self.assertEqual(nr.returncode, 0, nr.stdout + nr.stderr)
+
+    def test_deliver_ambush_batch_real_uploader_end_to_end(self):
+        import os
+        import threading
+        import re as _re
+        import unittest.mock as _mock
+
+        fake_spec = importlib.util.spec_from_file_location('jp21_fake_amb', ROOT / 'podcast/tests/test_drive_api_uploader.py')
+        fake_drive = importlib.util.module_from_spec(fake_spec)
+        fake_spec.loader.exec_module(fake_drive)
+
+        dc_spec = importlib.util.spec_from_file_location('dc_real_up', ROOT / 'podcast/tools/drive-cycle.py')
+        dc = importlib.util.module_from_spec(dc_spec)
+        dc_spec.loader.exec_module(dc)
+
+        class AmbHandler(fake_drive.Handler):
+            def token(self, form):
+                if getattr(self.fake, 'auth_fail', False):
+                    return self.reply(400, {'error': 'invalid_grant'})
+                return super().token(form)
+
+            def patch_drive(self, path, query):
+                m = _re.fullmatch(r'/upload/drive/v3/files/([A-Za-z0-9_-]+)', path)
+                if not m or query.get('uploadType') != 'resumable':
+                    return self.reply(405, {})
+                sess = f'upd{len(self.fake.sessions)}'
+                self.fake.sessions[sess] = {'update': m[1]}
+                loc = f'http://127.0.0.1:{self.server.server_address[1]}/upload/drive/v3/files/{m[1]}?uploadType=resumable&upload_id={sess}'
+                return self.reply(200, b'', {'Location': loc})
+
+            def put_drive(self, path, query):
+                sess = self.fake.sessions.get(query.get('upload_id'))
+                if not sess or 'update' not in sess:
+                    return super().put_drive(path, query)
+                data = self.body()
+                ident = sess['update']
+                if getattr(self.fake, 'drop_update', False):
+                    self.fake.files[ident]['data'] = data
+                    self.close_connection = True
+                    self.connection.shutdown(fake_drive.socket.SHUT_RDWR)
+                    return
+                self.fake.files[ident]['data'] = data
+                self.fake.upload_order.append(self.fake.files[ident]['name'])
+                return self.reply(200, self.fake.meta(ident))
+
+        fake = fake_drive.FakeDrive()
+        fake.files.clear()
+        fake.upload_order = []
+        fake.add('inbox', None, fake_drive.FOLDER, ident=dc.INBOX_FOLDER)
+        orig_upload = fake.upload if hasattr(fake, 'upload') else None
+
+        class TrackingServer(fake_drive.Server):
+            pass
+
+        server = TrackingServer(('127.0.0.1', 0), AmbHandler)
+        server.fake = fake
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        base_url = f'http://127.0.0.1:{server.server_address[1]}'
+
+        home = self.root / 'fake-home'
+        sec = home / '.config/jcv/podcast-drive'
+        sec.mkdir(parents=True)
+        os.chmod(sec, 0o700)
+        creds = sec / 'oauth.json'
+        creds.write_text(json.dumps({
+            'client_id': 'fake', 'client_secret': fake_drive.CLIENT_SECRET,
+            'refresh_token': fake_drive.REFRESH, 'token_uri': base_url + '/token',
+            'scope': fake_drive.DRIVE,
+        }))
+        os.chmod(creds, 0o600)
+
+        amb1 = self.root / 'real-amb-1'
+        mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=amb1, cache_dir=self.root / 'real-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(base_state()), sleep=lambda _: None,
+        )
+        state_root = self.root / 'real-state'
+        state_root.mkdir()
+        alerts = []
+        def fake_alert(cmd, capture_output=True, text=True, timeout=30, check=True):
+            alerts.append(cmd[-1])
+            return subprocess.CompletedProcess(cmd, 0, '{"action":"sent"}', '')
+
+        class OkProc:
+            def poll(self): return 0
+            def wait(self, timeout=None): return 0
+            def terminate(self): pass
+            def kill(self): pass
+
+        job1 = {
+            'proc': OkProc(), 'log_fh': None, 'log_path': self.root / 'r1.log',
+            'out_dir': amb1, 'started': 0.0, 'air_date': '2026-12-25', 'feed_number': 1, 'spawn_error': None,
+        }
+
+        with _mock.patch.dict(os.environ, {'HOME': str(home), 'PODCAST_DISABLE_TELEGRAM_ALERT': '1'}), \
+                _mock.patch.object(dc, 'DRIVE_API_BASE', base_url):
+            # (a) Create all 7 files through REAL drive_api_uploader.py; manifest uploaded LAST
+            res_create = dc.deliver_ambush_batch(job1, state_root, episode='ep86', alert_runner=fake_alert)
+            self.assertEqual(res_create['status'], 'DONE', res_create)
+            self.assertEqual(len(res_create['files']), 7)
+            self.assertEqual(res_create['files'][-1], '6-選股料-0-資料說明.json')
+            self.assertEqual(len(alerts), 0)
+            inbox_items = {f['name']: f for f in fake.files.values() if dc.INBOX_FOLDER in f['parents']}
+            self.assertEqual(len(inbox_items), 7)
+            for fname in res_create['files']:
+                self.assertEqual(inbox_items[fname]['data'], (amb1 / fname).read_bytes())
+
+            # (b) Update only changed files; identical files skipped in preflight
+            amb2 = self.root / 'real-amb-2'
+            shutil.copytree(amb1, amb2)
+            m2_path = amb2 / '6-選股料-0-資料說明.json'
+            m2 = json.loads(m2_path.read_text(encoding='utf-8'))
+            # Alter market CSV + update its sha/manifest
+            mk_path = amb2 / '6-選股料-1-全市場.csv'
+            mk_new = mk_path.read_bytes() + b'\n'
+            mk_path.write_bytes(mk_new)
+            m2['files']['market']['sha256'] = sha(mk_new)
+            m2_path.write_text(json.dumps(m2, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+            job2 = {**job1, 'out_dir': amb2, 'feed_number': 2}
+            fake.upload_order.clear()
+            res_upd = dc.deliver_ambush_batch(job2, state_root, episode='ep86', alert_runner=fake_alert)
+            self.assertEqual(res_upd['status'], 'DONE', res_upd)
+            self.assertEqual(res_upd['files'], ['6-選股料-1-全市場.csv', '6-選股料-0-資料說明.json'])
+            self.assertEqual(len(res_upd['skipped']), 5)
+            self.assertEqual(fake.upload_order, ['6-選股料-1-全市場.csv', '6-選股料-0-資料說明.json'])
+
+            # (c) Duplicate filename -> stopped before any write, alert sent without mixed_state
+            fake.add('6-選股料-1-全市場.csv', dc.INBOX_FOLDER, 'text/csv', b'dup', ident='dupfile00001')
+            fake.upload_order.clear()
+            res_dup = dc.deliver_ambush_batch(job2, state_root, episode='ep86', alert_runner=fake_alert)
+            self.assertEqual(res_dup['status'], 'PREFLIGHT_FAILED')
+            self.assertIn('FILE_NAME_AMBIGUOUS', res_dup['reason'])
+            self.assertEqual(fake.upload_order, [])
+            self.assertNotIn('半新半舊', alerts[-1])
+            fake.files.pop('dupfile00001')
+
+            # (d) Expired/invalid OAuth token -> stopped before any write, alert sent
+            fake.auth_fail = True
+            res_auth = dc.deliver_ambush_batch(job2, state_root, episode='ep86', alert_runner=fake_alert)
+            self.assertEqual(res_auth['status'], 'UPLOAD_FAILED')
+            self.assertFalse(res_auth['mixed_state'])
+            fake.auth_fail = False
+
+            # (e) Dropped PUT mid-update -> retries once, fails, alerts with mixed_state warning
+            mk_new2 = mk_new + b' '
+            mk_path.write_bytes(mk_new2)
+            m2['files']['market']['sha256'] = sha(mk_new2)
+            m2_path.write_text(json.dumps(m2, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+            fake.drop_update = True
+            res_drop = dc.deliver_ambush_batch(job2, state_root, episode='ep86', alert_runner=fake_alert)
+            self.assertEqual(res_drop['status'], 'UPLOAD_FAILED')
+            self.assertTrue(res_drop['mixed_state'])
+            self.assertIn('半新半舊', alerts[-1])
+            fake.drop_update = False
+
+            # (f) Lock busy retries: succeeds once lock clears on 2nd try
+            import contextlib
+            attempts = {'n': 0}
+            @contextlib.contextmanager
+            def flaky_lock(root, key):
+                attempts['n'] += 1
+                yield attempts['n'] >= 2
+            with _mock.patch.object(dc, 'writer_lock', flaky_lock):
+                res_lock = dc.deliver_ambush_batch(job1, state_root, episode='ep86', lock_retries=2, lock_interval=0, sleep=lambda _: None, alert_runner=fake_alert)
+            self.assertEqual(res_lock['status'], 'DONE')
+            self.assertEqual(attempts['n'], 2)
+
+    def test_main_ambush_vs_supplement_ordering_and_1708_receipt(self):
+        import contextlib
+        import io
+        dc_spec = importlib.util.spec_from_file_location('dc_ord', ROOT / 'podcast/tools/drive-cycle.py')
+        dc = importlib.util.module_from_spec(dc_spec)
+        dc_spec.loader.exec_module(dc)
+
+        class ReadyProc:
+            def __init__(self, done): self.done = done
+            def poll(self): return 0 if self.done else None
+            def wait(self, timeout=None): return 0
+            def terminate(self): pass
+            def kill(self): pass
+
+        def run_case(ep, air_date, clock_hm, proc_done):
+            base = self.root / f'ord-{ep}-{clock_hm[0]}{clock_hm[1]}-{proc_done}'
+            state = base / 'state'; runs = base / 'runs'
+            state.mkdir(parents=True); runs.mkdir(parents=True)
+            y, mo, d = map(int, air_date.split('-'))
+            order = []
+            done = {
+                'status': 'DONE', 'date': air_date, 'slot': 'fri', 'feed_number': 1,
+                'episode': ep, 'preparation': {'status': 'READY_PARTIAL', 'episode': ep, 'core_ready': False},
+                'upload': {'status': 'DONE', 'episode': ep},
+            }
+            fake_job = {'proc': ReadyProc(proc_done), 'log_fh': None, 'log_path': base / 'a.log', 'out_dir': base / 'a', 'started': 0.0, 'air_date': air_date, 'feed_number': 1, 'spawn_error': None}
+            class FakeClock(dt.datetime):
+                calls = 0
+                @classmethod
+                def now(cls, tz=None):
+                    cls.calls += 1
+                    h, mi = (15, 40) if cls.calls == 1 else clock_hm
+                    return cls(y, mo, d, h - 8, mi, tzinfo=dt.timezone.utc).astimezone(tz)
+            def fake_deliver(*a, **kw):
+                order.append(('ambush', kw.get('upload_timeout')))
+                return {'status': 'DONE'}
+            def fake_supp(*a, **kw):
+                order.append(('supplement', None))
+                return {'status': 'NO_NEW_FILES'}
+            stderr_buf = io.StringIO()
+            with patch.object(dc.datetime, 'datetime', FakeClock), \
+                    patch.object(dc.platform, 'system', return_value='Darwin'), \
+                    patch.object(dc, 'require_development_host'), \
+                    patch.object(dc, 'DRIVE_API_BASE', None), \
+                    patch.object(dc, 'start_ambush_build', return_value=fake_job), \
+                    patch.object(dc, 'execute_slot', return_value=done), \
+                    patch.object(dc, 'execute_supplement', side_effect=fake_supp), \
+                    patch.object(dc, 'deliver_ambush_batch', side_effect=fake_deliver), \
+                    patch.object(dc, 'after_feed', return_value=None) as af, \
+                    patch.object(dc, 'record_stop_alert'), \
+                    contextlib.redirect_stdout(io.StringIO()), \
+                    contextlib.redirect_stderr(stderr_buf):
+                dc.main(['--state-root', str(state), '--run-root', str(runs)])
+            return order, af.called, stderr_buf.getvalue()
+
+        # Early + already built -> ambush FIRST with 60s timeout
+        order1, _, _ = run_case('ep86', '2027-01-01', (15, 50), True)
+        self.assertEqual(order1, [('ambush', 60), ('supplement', None)])
+        # Still running -> supplement FIRST, then ambush with 120s timeout
+        order2, _, _ = run_case('ep86', '2027-01-01', (15, 50), False)
+        self.assertEqual(order2, [('supplement', None), ('ambush', 120)])
+        # After 16:20 -> supplement FIRST even if finished
+        order3, _, _ = run_case('ep86', '2027-01-01', (16, 22), True)
+        self.assertEqual(order3, [('supplement', None), ('ambush', 120)])
+        # After 17:08: EP86 runs after_feed; EP84 keeps SKIPPED_BEFORE_MAINLINE
+        _, af86, err86 = run_case('ep86', '2027-01-01', (17, 10), True)
+        self.assertTrue(af86)
+        self.assertNotIn('SKIPPED_BEFORE_MAINLINE', err86)
+        _, af84, err84 = run_case('ep84', '2026-12-25', (17, 10), True)
+        self.assertFalse(af84)
+        self.assertIn('SKIPPED_BEFORE_MAINLINE', err84)
+
+    def test_fix9_builder_deadline_fallback_feed2_settle_and_disposal(self):
+        # 1. Settlement end dates across holidays
+        _, c26 = mod.parse_twse_holidays(H2026.read_bytes())
+        _, c27 = mod.parse_twse_holidays((ROOT / 'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2027.json').read_bytes())
+        closed = c26 | c27
+        self.assertEqual(mod.compute_dates('2026-12-25', closed)['settle_end_date'], '2026-12-31')
+        self.assertEqual(mod.compute_dates('2027-01-01', closed)['settle_end_date'], '2027-01-08')
+        self.assertEqual(mod.compute_dates('2027-02-05', closed)['settle_end_date'], '2027-02-12')
+
+        # 2. First run builds cache & includes disposal table (common stocks only, sorted, 5 cols)
+        cache = self.root / 'fix9-cache'
+        out1 = self.root / 'fix9-out1'
+        st1 = base_state()
+        st1['inc_timeouts'] = []
+        m1 = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out1, cache_dir=cache,
+            deadline_seconds=5.0, spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(st1), sleep=lambda _: None,
+            now_mono=lambda: 0.0,
+        )
+        self.assertTrue(all(t <= 5.0 for _, _, _, t in st1['inc_timeouts']))
+        by_f1 = {s['欄位']: s for s in m1['sources']}
+        self.assertGreater(by_f1['上市季損益 2026Q3']['筆數'], 0)
+        g1 = (out1 / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('| 代號 | 名稱 | 市場 | 處置期間 | 撮合 |', g1)
+        self.assertIn('| 9903 | 丙測工 | 上市 | 12/21 到 12/30 | 約每 2 分鐘 |', g1)
+        self.assertIn('| 9905 | 戊測櫃 | 上櫃 | 12/24 到 12/31 | 約每 25 分鐘 |', g1)
+        self.assertNotIn('099999', g1)
+        self.assertNotIn('99051', g1)
+        self.assertNotIn('| 9902 |', g1)
+        self.assertLess(g1.index('| 9903 |'), g1.index('| 9905 |'))
+
+        # 3. Second run (feed_number=2): current quarter fails -> cached_fallback with timestamp; punish bad title -> 缺件
+        st2 = base_state()
+        st2['fail_inc_cur'] = True
+        st2['fail_t86'] = {'20261224'}
+        st2['punish_override'] = {'stat': 'OK', 'title': '錯誤標題', 'fields': [], 'data': []}
+        out2 = self.root / 'fix9-out2'
+        m2 = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out2, cache_dir=cache,
+            feed_number=2, spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(st2), sleep=lambda _: None,
+        )
+        by_f2 = {s['欄位']: s for s in m2['sources']}
+        self.assertEqual(by_f2['上市季損益 2026Q3']['狀態'], 'cached_fallback')
+        self.assertEqual(by_f2['上市處置股票']['狀態'], 'failed')
+        g2 = (out2 / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('今日無下一包', g2)
+        self.assertNotIn('下一包補齊', g2)
+        self.assertIn('改用', g2)
+        self.assertIn('缺件：上市處置股票', g2)
+        # 4. Deadline expired -> optional skipped cleanly, close prices still produce valid dataset
+        t_seq = iter([0.0] * 15 + [999.0] * 200)
+        out3 = self.root / 'fix9-out3'
+        m3 = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out3, cache_dir=self.root / 'fix9-empty-cache',
+            deadline_seconds=10.0, spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(base_state()), sleep=lambda _: None,
+            now_mono=lambda: next(t_seq, 999.0),
+        )
+        self.assertTrue((out3 / '6-選股料-0-資料說明.json').is_file())
+        self.assertTrue(any(s.get('原因') == '超過時限未抓' for s in m3['sources']))
 
     def test_twt49u_start_date_and_period_verification(self):
         st = base_state()
