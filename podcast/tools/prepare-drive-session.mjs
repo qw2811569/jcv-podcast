@@ -26,7 +26,6 @@ export const AMBUSH_FEED_MIMES = Object.freeze({
   '6-選股料-4-重大公告.csv': 'text/csv',
   '6-選股料-5-備用輕量.csv': 'text/csv',
 })
-const AMBUSH_SOURCE_PREFIX = 'generated ambush data:'
 const fullDate = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))})`
 const fixedTypes = JSON.parse(fs.readFileSync(new URL('./episode-types.json', import.meta.url)))
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
@@ -74,7 +73,7 @@ function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressed
   })
 }
 // `formalRoot` is an import-API test seam only (the CLI below never sets it).
-export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest, supplement = false, lateFirst = false, formalRoot = MAC_FORMAL_ROOT, ambushDir = null, ambushPending = false }) {
+export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest, supplement = false, lateFirst = false, formalRoot = MAC_FORMAL_ROOT }) {
   if (typeof out !== 'string' || !out) throw Error('OUTPUT_REQUIRED')
   // Isolation before the first mkdir/write of any packet, diagnostics or cards.
   assertOutsideFormalRuntime(out)
@@ -185,6 +184,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     if (/^ep\d+\/(?:draft|broadcast-script|transcript|actual-transcript|published-transcript)\.(?:md|txt)$/u.test(relative)
       && !relative.startsWith(`${episode}/`) && !selectedTranscriptPaths.has(relative)) files.delete(relative)
   }
+  const episodeNum = Number(episode.slice(2))
+  const isAmbushWriterEp = packet.slot === 'fri' && episodeNum >= 86
   let boundCount = 0, missingDecision = false
   const capacityGaps = new Set((snapshot.gaps ?? []).filter(gap => typeof gap === 'string' && gap.endsWith(':capacity')))
   const briefPinned = new Set()
@@ -202,8 +203,10 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       transportCount += 1
       const raw = files.get(ref.path)
       if (!raw?.length && decisionPaths.includes(ref.path)) {
-        missingDecision = true
-        otherGaps.push(`${MAINLINE_GAP}（未取得符合研究清單的原件）`)
+        if (!isAmbushWriterEp) {
+          missingDecision = true
+          otherGaps.push(`${MAINLINE_GAP}（未取得符合研究清單的原件）`)
+        }
       } else if (!raw?.length && path.extname(ref.path).toLowerCase() === '.pdf' && capacityGaps.has(`${ref.path}:capacity`)) {
         // JP-79 capacity-skipped PDF remains in snapshot.gaps -> otherGaps without blocking coreReady.
       } else if (!raw?.length) coreGaps.push(`${ref.path}: missing/empty required original`)
@@ -219,7 +222,6 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     }
     if (!transportCount && brief.required_inputs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no transportable required inputs`)
   } else coreGaps.push(`${episode}/cowork/brief.research.json: missing producer brief`)
-  const episodeNum = Number(episode.slice(2))
   const matchesEp = value => value === episodeNum || value === episode
   const matchesEpAny = value => matchesEp(value) || value === episode.toUpperCase()
   const expectedNumbersDate = closedAsOf ?? entry.air_date
@@ -325,7 +327,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   } else {
     try { cardPlan = planCardDelivery({ snapshot, episode, slot: packet.slot, formalRoot }) }
     catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
-    if (cardPlanFailed && packet.slot === 'fri' && !mainline) cardPlan.gaps.push(MAINLINE_GAP)
+    if (cardPlanFailed && packet.slot === 'fri' && !mainline && !isAmbushWriterEp) cardPlan.gaps.push(MAINLINE_GAP)
   }
   if (feedNumber === 2) {
     const priorSources = new Map(previousManifest.files.map(row => [row.source, row.sha256]))
@@ -395,65 +397,15 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const supplementResearchReady = packet.slot === 'fri'
     ? (coreGaps.length === 0 && boundCount > 0)
     : (coreReady && boundCount > 0)
-  const ambushCandidates = []
-  let ambushNote = ''
-  let ambushMeta = null
-  if (packet.slot === 'fri' && !dryrun && (ambushDir || ambushPending)) {
-    const readRegular = filePath => {
-      const st = fs.lstatSync(filePath)
-      if (!st.isFile() || st.isSymbolicLink()) throw Error('AMBUSH_NOT_REGULAR_FILE')
-      return fs.readFileSync(filePath)
-    }
-    let loaded = null
-    if (ambushDir) {
-      try {
-        const metaRaw = readRegular(path.join(ambushDir, '6-選股料-0-資料說明.json'))
-        const meta = JSON.parse(metaRaw.toString('utf8'))
-        if (meta?.schema !== 'ambush-data/v1' || !meta.files || typeof meta.files !== 'object') {
-          throw Error('AMBUSH_SCHEMA_INVALID')
-        }
-        const entries = []
-        for (const key of ['market', 'events', 'financials', 'news', 'light']) {
-          const info = meta.files[key]
-          if (!info) {
-            if (key === 'news' || key === 'light') continue
-            throw Error('AMBUSH_FILE_MISSING: ' + key)
-          }
-          if (!(info.name in AMBUSH_FEED_MIMES)) throw Error('AMBUSH_FILE_NAME_UNEXPECTED: ' + info.name)
-          const raw = readRegular(path.join(ambushDir, info.name))
-          if (sha(raw) !== info.sha256) throw Error('AMBUSH_SHA_MISMATCH: ' + info.name)
-          entries.push({ name: info.name, raw, mime: AMBUSH_FEED_MIMES[info.name] })
-        }
-        const guidePath = path.join(ambushDir, '6-選股料-0-先看說明.md')
-        if (fs.existsSync(guidePath)) {
-          entries.push({ name: '6-選股料-0-先看說明.md', raw: readRegular(guidePath), mime: AMBUSH_FEED_MIMES['6-選股料-0-先看說明.md'] })
-        }
-        entries.push({ name: '6-選股料-0-資料說明.json', raw: metaRaw, mime: AMBUSH_FEED_MIMES['6-選股料-0-資料說明.json'] })
-        loaded = { meta, entries }
-      } catch {
-        loaded = null
-      }
-    }
-    if (loaded) {
-      const complete = Boolean(loaded.meta.institutional_complete)
-      for (const entry of loaded.entries) {
-        const source = AMBUSH_SOURCE_PREFIX + entry.name
-        const old = previouslyDelivered.get(source)
-        if (!old || old.sha256 !== sha(entry.raw)) ambushCandidates.push({ ...entry, source })
-      }
-      ambushMeta = { delivered: true, institutional_complete: complete, files: ambushCandidates.map(row => row.name) }
-      ambushNote = complete
-        ? '6-選股料-* 已在這一包（先看 6-選股料-0-先看說明.md）。'
-        : '6-選股料-* 已在這一包；三大法人尚未齊全的欄位標「沒有」，下一包會換齊全版。'
-    } else {
-      ambushMeta = { delivered: false, pending: true, files: [] }
-      ambushNote = '6-選股料-* 尚未產完，這一包先送，下一包補上。'
-    }
-  }
-  const hasNewDeliverables = candidateFiles.length > 0 || ambushCandidates.length > 0
+  const ambushNote = (packet.slot === 'fri' && !dryrun)
+    ? `這集的選股料收盤日是 ${expectedNumbersDate}（主包送完後另批送進 inbox）；\`6-選股料-0-先看說明.md\` 第一行的集數（${episode.toUpperCase()}）和收盤日不一樣，就是上一次的，不要用。` +
+      (feedNumber === 2
+        ? '本批主包送完後會另批更新選股料（補齊三大法人）；若未更新請看失敗通知，不影響主包。'
+        : '若 15:35 選股料還在跑或失敗，不影響主包，18:40 會再補一次。')
+    : ''
   const allowNumbersFirst = !supplement && feedNumber === 1 && !lateFirst
   const ready = supplement
-    ? hasNewDeliverables && (supplementResearchReady || deadlineReached)
+    ? candidateFiles.length > 0 && (supplementResearchReady || deadlineReached)
     : materialCount > 0 && (feedNumber === 2 || researchReadyCore || (allowNumbersFirst && numbersReady) || deadlineReached)
   const sendReason = (!ready && !dryrun) ? null
     : supplement ? (supplementResearchReady ? 'research' : 'cutoff')
@@ -468,14 +420,14 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     : deadlineReached ? 'STOPPED' : 'NOT_READY'
   const readiness = { status, episode, core_ready: coreReady, numbers_ready: numbersReady, send_reason: sendReason,
     bound_input_count: boundCount, deadline_reached: deadlineReached,
-    ...(supplement ? { new_file_count: candidateFiles.length + ambushCandidates.length } : {}),
+    ...(supplement ? { new_file_count: candidateFiles.length } : {}),
     research_ready: coreReady && boundCount > 0 && !cardPlan.gaps.length && !methodGaps.length, material_originals: materialOriginals, material_count: materialCount,
     core_basis: `${episode}/cowork/brief.research.json:required_inputs; material delivery is separate from research readiness`,
     core_gaps: coreGaps, other_gaps: otherGaps, gaps: allGaps, research_gaps: gaps, card_materials_gaps: cardPlan.gaps, method_gaps: methodGaps, warnings, snapshot_at_utc: snapshot.at_utc }
   fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
   if (!ready && !dryrun) return { ...readiness, manifest: null }
   const parent = dryrun ? DRYRUN : INBOX
-  const manifest = { schema: 'drive-agent-upload/v1', episode, feed_number: supplement ? 'supplement' : feedNumber, numbers_ready: numbersReady, send_reason: sendReason, bound_input_count: boundCount, research_ready: readiness.research_ready, material_originals: materialOriginals, snapshot_at_utc: snapshot.at_utc, ...(previousManifest ? { previous_feed_packet_sha256: previousManifest.files.at(-1).sha256 } : {}), ...(ambushMeta ? { ambush_data: ambushMeta } : {}), dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, method_gaps: methodGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
+  const manifest = { schema: 'drive-agent-upload/v1', episode, feed_number: supplement ? 'supplement' : feedNumber, numbers_ready: numbersReady, send_reason: sendReason, bound_input_count: boundCount, research_ready: readiness.research_ready, material_originals: materialOriginals, snapshot_at_utc: snapshot.at_utc, ...(previousManifest ? { previous_feed_packet_sha256: previousManifest.files.at(-1).sha256 } : {}), dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, method_gaps: methodGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
   let cards = null
   if (!cardPlanFailed && feedNumber === 1 && !supplement) try {
     cards = buildCardMaterials({ snapshot, episode, slot: packet.slot, out: path.join(out, 'cards'), formalRoot })
@@ -497,7 +449,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.writeFileSync(target, raw, { flag: 'wx', mode: 0o600 })
     manifest.files.push({ local_path: path.resolve(target), folder_id: parent, file_name: path.basename(relative), mime_type: mime, bytes: raw.length, sha256: sha(raw), source,
-      operation: packetFile && !dryrun ? 'update' : (!dryrun && ((source === 'generated routing note' && feedNumber === 1 && !supplement) || source.startsWith(AMBUSH_SOURCE_PREFIX)) ? 'update_or_create_unique' : 'upload_or_reuse_exact'), file_id: packetFile && !dryrun ? PACKET_ID : null, publish_last: packetFile })
+      operation: packetFile && !dryrun ? 'update' : (!dryrun && source === 'generated routing note' && feedNumber === 1 && !supplement ? 'update_or_create_unique' : 'upload_or_reuse_exact'), file_id: packetFile && !dryrun ? PACKET_ID : null, publish_last: packetFile })
   }
   const index = []
   for (const { relative, raw, replaced } of candidateFiles) {
@@ -507,19 +459,19 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     if (replaced) superseded.push({ relative, oldName: replaced.file_name, newName: name })
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
   }
-  for (const row of ambushCandidates) {
-    emit('inbox/' + row.name, row.raw, row.mime, row.source)
-    index.push(`- 選股料 → ${row.name}；bytes=${row.raw.length}；sha256=${sha(row.raw)}`)
-  }
   let mainlineNote = ''
   if (packet.slot === 'fri') {
-    const status = !mainline ? '本次尚無研究主線結果。'
-      : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'
-    const pointer = `inbox/START-HERE-${episode.toUpperCase()}-mainline.md`
-    mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。`
-      : '若 17:20 補件說明仍列缺件，請以本批為準。')
-    if (mainlineSupplement) {
-      mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
+    if (isAmbushWriterEp) {
+      mainlineNote = 'EP86 起「偷偷埋伏」由你選，照 6-選股料-0-先看說明.md 執行，不再等研究主線發行。'
+    } else {
+      const status = !mainline ? '本次尚無研究主線結果。'
+        : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'
+      const pointer = `inbox/START-HERE-${episode.toUpperCase()}-mainline.md`
+      mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。`
+        : '若 17:20 補件說明仍列缺件，請以本批為準。')
+      if (mainlineSupplement) {
+        mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
+      }
     }
   }
   // 週三 17:10 停止等待，加上傳時間約 17:30；週五補送估計會超過 17:08 就改到 18:40。
@@ -588,7 +540,7 @@ ${packet.slot === 'fri' ? '本人通常 16:30–17:00 錄音；18:40 第 2 次�
 ${feedNumber === 2 ? '本頁僅列本次新增；第 1 次 START-HERE 保留。' : ''}${supplement ? '本頁為補送，僅列新增檔與被研究重點釘住新 SHA 的改版檔；與第一包 START-HERE 說法不同時，以本份為準。' : ''}
 ${heldChanges.map(gap => '- 保留第一批：' + gap).join('\n')}
 
-只讀本集原件；保留日期／來源口徑，舊稿不是實錄。先讀 method/app-card-rules.md、app-writing-rules.md、delivery-contract.md，再讀 editorial-method.md。缺來源不補造交易或數字。盤後晚間正式選股尚未生成不當作已有。交件前用 dev-channel/tools/check-fixed-units/ 檢查 broadcast-script.md，candidate-review 列固定單元核對表，缺一段就在對話第一句講。
+只讀本集原件；保留日期／來源口徑，舊稿不是實錄。先讀 method/app-card-rules.md、app-writing-rules.md、delivery-contract.md，再讀 editorial-method.md。缺來源不補造交易或數字。${isAmbushWriterEp ? '' : '盤後晚間正式選股尚未生成不當作已有。'}交件前用 dev-channel/tools/check-fixed-units/ 檢查 broadcast-script.md，candidate-review 列固定單元核對表，缺一段就在對話第一句講。
 
 ## 最近兩集選定實錄
 ${transcriptRows.map(row => '- ' + row).join('\n')}
@@ -603,7 +555,7 @@ ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrati
   const skippedCardNote = (supplement && skippedCardFiles.length)
     ? `\n下列圖卡檔這次沒有送：\n${skippedCardFiles.map(name => '- ' + name).join('\n')}\n`
     : ''
-  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n缺件統一列在第一屏；材料清單與來源見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? (isAmbushWriterEp ? '週五誰先表態：①偷偷埋伏依寫稿端工具產出的 偷偷埋伏-圖卡.json（只換 data.next 中「偷偷埋伏」那一列，另外三列保留）；②③④ 沿 manifest 中本集 ' : '週五誰先表態：沿 manifest 中本集 ') + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n缺件統一列在第一屏；材料清單與來源見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
   const noteSuffix = supplement ? '-supplement' : feedNumber === 2 ? '-feed-2' : ''
   emit(`inbox/START-HERE-${episode.toUpperCase()}${noteSuffix}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', supplement ? previousPacketRaw : Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
@@ -619,14 +571,14 @@ ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrati
   return { ...readiness, manifest: path.resolve(out, 'upload-manifest.json') }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, out: { type: 'string' }, 'data-as-of': { type: 'string' }, dryrun: { type: 'boolean' }, 'mac-local': { type: 'boolean' }, 'replay-packet': { type: 'string' }, 'extra-dir': { type: 'string' }, 'method-root': { type: 'string' }, 'deadline-reached': { type: 'boolean' }, 'feed-number': { type: 'string' }, 'previous-manifest': { type: 'string' }, supplement: { type: 'boolean' }, 'late-first': { type: 'boolean' }, 'ambush-dir': { type: 'string' }, 'ambush-pending': { type: 'boolean' } } })
+  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, out: { type: 'string' }, 'data-as-of': { type: 'string' }, dryrun: { type: 'boolean' }, 'mac-local': { type: 'boolean' }, 'replay-packet': { type: 'string' }, 'extra-dir': { type: 'string' }, 'method-root': { type: 'string' }, 'deadline-reached': { type: 'boolean' }, 'feed-number': { type: 'string' }, 'previous-manifest': { type: 'string' }, supplement: { type: 'boolean' }, 'late-first': { type: 'boolean' } } })
   if (!values.snapshot || !values.out) throw Error('Require --snapshot --out --data-as-of YYYY-MM-DD [--dryrun]')
   const extras = values['extra-dir'] ? fs.readdirSync(values['extra-dir']).map(name => {
     const p = path.join(values['extra-dir'], name)
     if (!fs.lstatSync(p).isFile() || fs.lstatSync(p).isSymbolicLink()) throw Error('EXTRA_MUST_BE_REGULAR_FILE')
     return { path: 'archive/' + name, raw: fs.readFileSync(p) }
   }).filter(x => !x.path.endsWith('session-packet.json')) : []
-  const result = buildSession({ snapshot: JSON.parse(fs.readFileSync(values.snapshot)), out: path.resolve(values.out), dataAsOf: values['data-as-of'], dryrun: !!values.dryrun, macLocal: !!values['mac-local'], replayPacket: values['replay-packet'] ? JSON.parse(fs.readFileSync(values['replay-packet'])) : undefined, extras, methodRoot: values['method-root'], deadlineReached: !!values['deadline-reached'], feedNumber: Number(values['feed-number'] ?? '1'), previousManifest: values['previous-manifest'] ? JSON.parse(fs.readFileSync(values['previous-manifest'])) : undefined, supplement: !!values.supplement, lateFirst: !!values['late-first'], ambushDir: values['ambush-dir'] ? path.resolve(values['ambush-dir']) : null, ambushPending: !!values['ambush-pending'] })
+  const result = buildSession({ snapshot: JSON.parse(fs.readFileSync(values.snapshot)), out: path.resolve(values.out), dataAsOf: values['data-as-of'], dryrun: !!values.dryrun, macLocal: !!values['mac-local'], replayPacket: values['replay-packet'] ? JSON.parse(fs.readFileSync(values['replay-packet'])) : undefined, extras, methodRoot: values['method-root'], deadlineReached: !!values['deadline-reached'], feedNumber: Number(values['feed-number'] ?? '1'), previousManifest: values['previous-manifest'] ? JSON.parse(fs.readFileSync(values['previous-manifest'])) : undefined, supplement: !!values.supplement, lateFirst: !!values['late-first'] })
   console.log(JSON.stringify(result))
   if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(result.status)) process.exitCode = 3
 }

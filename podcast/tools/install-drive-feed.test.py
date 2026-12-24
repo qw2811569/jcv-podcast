@@ -22,6 +22,7 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
     'podcast/tools/build-ambush-data.py', 'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json',
+    'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2027.json',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *['podcast/'+n for n in ['editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md']],
     *['podcast/method/'+n for n in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']]]
@@ -184,8 +185,7 @@ sys.exit(m['supervise'](work, started+1))'''
             pinned = subprocess.check_output(['git', 'show', sha+':deploy/drive-feed-launchd-wrapper.py'], text=True, cwd=ROOT)
             self.assertEqual(agent['ProgramArguments'][3], pinned)
             self.assertEqual(agent['StartCalendarInterval'], [{'Weekday': 3, 'Hour': 15, 'Minute': 35},
-                {'Weekday': 5, 'Hour': 15, 'Minute': 35}, {'Weekday': 5, 'Hour': 17, 'Minute': 20},
-                {'Weekday': 5, 'Hour': 18, 'Minute': 40}])
+                {'Weekday': 5, 'Hour': 15, 'Minute': 35}, {'Weekday': 5, 'Hour': 18, 'Minute': 40}])
             self.assertNotIn('RunAtLoad', agent)
             self.assertEqual(agent['Umask'], 0o077)
             self.assertEqual(set(agent['EnvironmentVariables']),
@@ -203,11 +203,15 @@ sys.exit(m['supervise'](work, started+1))'''
             exec(agent['ProgramArguments'][3], wrapper)
             self.assertEqual(wrapper['MAX_SECONDS'], 22500)
             taipei = datetime.timezone(datetime.timedelta(hours=8))
-            for day, hour, minute in [(25, 15, 35), (27, 15, 35), (27, 17, 20), (27, 18, 40)]:
+            for day, hour, minute in [(25, 15, 35), (27, 15, 35), (27, 18, 40)]:
                 self.assertTrue(wrapper['on_schedule'](datetime.datetime(2026, 11, day, hour, minute, tzinfo=taipei)))
                 self.assertFalse(wrapper['on_schedule'](datetime.datetime(2026, 11, day, hour, minute+1, tzinfo=taipei)))
+            self.assertFalse(wrapper['on_schedule'](datetime.datetime(2026, 11, 27, 17, 20, tzinfo=taipei)))
             self.assertFalse(wrapper['on_schedule'](datetime.datetime(2026, 11, 25, 17, 20, tzinfo=taipei)))
-            self.assertEqual(wrapper['SLOT_KEYS'][(4, 17, 20)], ('fri', 'mainline'))
+            self.assertNotIn((4, 17, 20), wrapper['SLOT_KEYS'])
+            self.assertEqual(wrapper['SLOT_KEYS'], {
+                (2, 15, 35): ('wed', None), (4, 15, 35): ('fri', 1), (4, 18, 40): ('fri', 2),
+            })
             target = base/'entry'; target.write_bytes(b'original')
             digest = lambda raw: hashlib.sha256(raw).hexdigest()
             sums = base/'SHA256SUMS'; sums.write_text(digest(b'original') + '  entry\n')
@@ -667,9 +671,13 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
                 self.assertEqual(executed[0][0], sys.executable)
                 self.assertNotIn('--mainline-only', executed[0][1])
                 when[0] = dt.datetime(2026, 12, 11, 9, 20, tzinfo=dt.timezone.utc)
+                self.assertEqual(g['run_feed'](release, pin, st, pins), 0)
+                self.assertEqual(len(executed), 1)
+                when[0] = dt.datetime(2026, 12, 11, 10, 40, tzinfo=dt.timezone.utc)
                 try: self.assertIsNone(g['run_feed'](release, pin, st, pins))
                 finally: os.chdir(cwd)
-                self.assertEqual(executed[1][1][-1], '--mainline-only')
+                self.assertEqual(executed[1][1][:3], [sys.executable, '-I', str(target)])
+                self.assertNotIn('--mainline-only', executed[1][1])
 
     def test_release_and_state_locations_are_enforced(self):
         wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))

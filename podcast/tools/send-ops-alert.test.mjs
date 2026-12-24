@@ -219,3 +219,18 @@ test('JP-67 同日同集同原因送成才去重，跨小時不重送，其他�
   }
   assert.equal(tg.calls.length, 4)
 })
+
+test('EP86 起週五研究主線漂移不再等待 17:20 窗也不發警報', t => {
+  const fakeHome = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ops-alert-ep86-')))
+  t.after(() => fs.rmSync(fakeHome, { recursive: true, force: true }))
+  const script = path.join(import.meta.dirname, 'send-ops-alert.mjs')
+  for (const nowIso of ['2027-01-01T16:00:00+08:00', '2027-01-01T17:35:00+08:00']) {
+    const r = spawnSync(process.execPath, [script, '--friday-mainline-drift', '2027-01-01', 'ep86'], {
+      encoding: 'utf8',
+      env: { HOME: fakeHome, PATH: '/usr/bin:/bin', PODCAST_TEST_NOW: nowIso, PODCAST_DISABLE_TELEGRAM_ALERT: '1' },
+    })
+    assert.equal(r.status, 0, r.stderr)
+    assert.equal(r.stderr.trim(), '')
+  }
+  assert.equal(fs.existsSync(path.join(fakeHome, '.local/state/jcv-podcast/drive-feed/runs')), false)
+})

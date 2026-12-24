@@ -294,9 +294,12 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot,
   for (const name of slot === 'fri' ? fridayOriginals(episode) : SLOT_ORIGINALS[slot]) take(`${episode}/${name}`, 'current')
   const mainline = slot === 'fri' ? mainlineReceipt(episode, current?.air_date, name => originals.get(name)?.raw) : null
   if (slot === 'fri') {
+    const isAmbushWriterEp = Number(episode.slice(2)) >= 86
     if (mainline) take(mainline.path, 'current')
-    else if (owner(episode) || app(episode)) gap(MAINLINE_GAP)
-    else gap(`${MAINLINE_GAP}（亦無終局原件 ${episode}/${MAINLINE_SETTLEMENT}）`)
+    else if (!isAmbushWriterEp) {
+      if (owner(episode) || app(episode)) gap(MAINLINE_GAP)
+      else gap(`${MAINLINE_GAP}（亦無終局原件 ${episode}/${MAINLINE_SETTLEMENT}）`)
+    }
     if (previous) for (const name of ['published-calls.json', 'event-forward-register.json',
       ...(owner(previous)?.verdict_source === 'recorded' ? [] : ['frozen-calls.json', 'forecast-contracts.json'])]) take(`${previous}/${name}`, 'prior_episode_reference', name !== 'event-forward-register.json' || !originals.has(`${previous}/每週台股大小事/card-data.json`))
     for (const ep of [episode, previous].filter(Boolean)) {

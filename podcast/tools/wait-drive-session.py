@@ -163,7 +163,7 @@ def wait_until_ready(attempt, *, start, deadline, now=time.monotonic, sleep=time
         tick = min(deadline, deadline - steps * interval)
 
 
-def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runner=subprocess.run, spawner=subprocess.Popen):
+def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runner=subprocess.run):
     parser = argparse.ArgumentParser(description=__doc__)
     route = parser.add_mutually_exclusive_group(required=True)
     route.add_argument('--bridge-exec', type=Path)
@@ -178,9 +178,6 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     parser.add_argument('--feed-status-root', type=Path)
     parser.add_argument('--late-first', action='store_true', help='18:40 recovery before any first upload intent')
     parser.add_argument('--supplement', action='store_true', help='same-process research supplement after pack 1')
-    parser.add_argument('--ambush-timeout', type=float, default=600.0, help='max seconds for background ambush data build')
-    parser.add_argument('--ambush-cache-dir', type=Path, help='persistent cache dir for historical MOPS quarterly HTMLs')
-    parser.add_argument('--no-ambush', action='store_true', help='skip background ambush data build')
     args = parser.parse_args(argv)
     if args.supplement:
         if not args.previous_manifest or args.late_first or args.feed_number != 1:
@@ -222,24 +219,6 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     last_snapshot = None
     local_reason = None
     brief_reason = None
-    ambush_proc = None
-    ambush_log = None
-    ambush_out = run / 'ambush-data'
-    if args.slot == 'fri' and not args.no_ambush and (spawner is not subprocess.Popen or runner is subprocess.run):
-        ambush_cache = args.ambush_cache_dir or (root / 'ambush-cache')
-        ambush_budget = min(args.ambush_timeout, max(30.0, deadline - now() - 30.0))
-        ambush_cmd = [
-            sys.executable, '-I', str(tools / 'build-ambush-data.py'),
-            '--air-date', args.air_date, '--out', str(ambush_out),
-            '--cache-dir', str(ambush_cache), '--deadline-seconds', str(ambush_budget),
-        ]
-        try:
-            ambush_log = (run / 'ambush-build.log').open('wb')
-            ambush_proc = spawner(ambush_cmd, stdout=ambush_log, stderr=subprocess.STDOUT)
-        except OSError:
-            ambush_proc = None
-            if ambush_log is not None:
-                ambush_log.close(); ambush_log = None
 
     def save_stop(stopped):
         stopped.update(air_date=args.air_date, slot=args.slot,
@@ -282,11 +261,6 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 cmd += ['--previous-manifest', str(args.previous_manifest.resolve())]
             if deadline_reached:
                 cmd.append('--deadline-reached')
-            if args.slot == 'fri' and ambush_proc is not None:
-                if ambush_proc.poll() == 0 and (ambush_out / '6-選股料-0-資料說明.json').is_file():
-                    cmd += ['--ambush-dir', str(ambush_out)]
-                else:
-                    cmd.append('--ambush-pending')
             return cmd
 
         def finalize_ready(cur_snapshot, cur_current, cur_output, *, brief_withheld=None):
@@ -610,24 +584,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         return finalize_ready(snapshot, current, output, brief_withheld=brief_reason if reuse_snapshot else None)
 
     try:
-        try:
-            result = wait_until_ready(attempt, start=start, deadline=deadline, now=now, sleep=sleep)
-        finally:
-            if ambush_proc is not None and ambush_proc.poll() is None:
-                try:
-                    ambush_proc.terminate()
-                    ambush_proc.wait(timeout=3)
-                except Exception:
-                    try:
-                        ambush_proc.kill()
-                        ambush_proc.wait(timeout=3)
-                    except Exception:
-                        pass
-            if ambush_log is not None:
-                try:
-                    ambush_log.close()
-                except Exception:
-                    pass
+        result = wait_until_ready(attempt, start=start, deadline=deadline, now=now, sleep=sleep)
     except (Exception, SystemExit) as error:
         stopped = {**last, 'status': 'STOPPED', 'reason': feed_status.redact(str(error)), 'run': str(run)}
         if args.mac_local:

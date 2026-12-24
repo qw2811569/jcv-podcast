@@ -827,7 +827,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "9ebfea2ec9814ce9105f46dca9a7798e873a8947c179cf8f61da74070e8f0277"
+      "sha256": "03882e81e4e79bad0c03122d35b39000b175d641d27dba1b8a512637487cbf1c"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
@@ -1719,7 +1719,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "94b940209f201566be64533ed51e3a8bb34f50aad80fe9447a050657b17be34d"
+      "sha256": "8a9e0f9cdcd31ee69e178394626f995acc9d394075daed1589f46e0420c741ee"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",

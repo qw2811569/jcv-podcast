@@ -5,7 +5,7 @@ description: "韭菜之聲 Claude 網頁版／桌面版的固定路由。收到�
 
 # 韭菜之聲固定入口
 
-版本 0.10.2（2026-12-25 EP86 起偷偷埋伏改用選股工具流程，不再等程式發行）。0.10.0 起文字規則歸寫稿端（2026-11-17 本人裁示：「這種寫檔規則應該是你這邊處理，而不是開發機寫死，讓你作業不靈活」）。每次開工重新讀 Drive。文字規則（口吻、用詞、句型、比喻、標題、固定單元怎麼寫、去AI腔、圖卡與 IG 文案）由寫稿端擁有，以下方「本人追加」、儀表板 collection `voice`、qu-ai-qiang、jcv-ig-posting 為準，寫稿端可以當天改、當天用。method 管資料來源與端點、交件格式、圖卡版型、數字雙證與 Notion 寫入安全；method 裡的文字規則（voice-profile、voice-lexicon、app-writing-rules 的口吻段落）當參考，跟寫稿端衝突時以寫稿端為準。已開單 `requests/TOOL-20261117-writing-rules-to-app.md` 通知開發機。
+版本 0.10.3（2026-12-25 補核對收盤日與 data.next 只換偷偷埋伏一列）。0.10.0 起文字規則歸寫稿端（2026-11-17 本人裁示：「這種寫檔規則應該是你這邊處理，而不是開發機寫死，讓你作業不靈活」）。每次開工重新讀 Drive。文字規則（口吻、用詞、句型、比喻、標題、固定單元怎麼寫、去AI腔、圖卡與 IG 文案）由寫稿端擁有，以下方「本人追加」、儀表板 collection `voice`、qu-ai-qiang、jcv-ig-posting 為準，寫稿端可以當天改、當天用。method 管資料來源與端點、交件格式、圖卡版型、數字雙證與 Notion 寫入安全；method 裡的文字規則（voice-profile、voice-lexicon、app-writing-rules 的口吻段落）當參考，跟寫稿端衝突時以寫稿端為準。已開單 `requests/TOOL-20261117-writing-rules-to-app.md` 通知開發機。
 
 1. 用 Google Drive 資料夾 ID `1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW` 開啟 `method/`。各以唯一同名檔讀完整原文：`app-card-rules.md`、`app-writing-rules.md`、`delivery-contract.md`。
 2. `delivery-contract.md`、`app-card-rules.md` 檔頭都必須有 `jcv-method-version` 標頭，含非空 `version`、`source_commit`、`sha256` 與 `sha256_scope`。這兩檔讀不到、同名不唯一、讀不全、缺標頭或欄位時，回報「規則未接線」、具體檔名與原因，停止。`app-writing-rules.md` 讀不到或缺標頭不停工：文字規則照本殼與寫稿端技能寫，在 candidate-review 標「app-writing-rules 未讀到」。不得憑記憶或對話舊規則代替資料與交件規則。
@@ -139,11 +139,11 @@ description: "韭菜之聲 Claude 網頁版／桌面版的固定路由。收到�
 
 ### 十三、偷偷埋伏選股（EP86 起）
 EP86 起「偷偷埋伏」照 `app-writing-rules.md`〈偷偷埋伏選股（EP86 起）〉一頁步驟跑，不再等程式發行：
-1. 拿料（`6-選股料-*` 與 `6-選股料-0-先看說明.md`）與工具（`dev-channel/tools/ambush-picks/`，先核 `SHA256SUMS`，用 `python3 -I` 跑）。
+1. 拿料（`6-選股料-*` 與 `6-選股料-0-先看說明.md`；**先核對 `last_close_date` 與第一行集數、收盤日**，不符就是上一次的，不要用）與工具（`dev-channel/tools/ambush-picks/`，先核 `SHA256SUMS`，用 `python3 -I` 跑）。
 2. 走兩條路找候選：下週事件（`查 --事件`）與同一條供應鏈（`查 <代號或名稱>`）；官方「產業」不等於供應鏈，法人買賣超只能剔除、不能當選股理由。
 3. 至少兩檔完整研究；入選最多兩檔，空手也要有候選池並寫空手原因。
 4. 寫判斷檔 `picks.json`（只寫判斷與出處，不抄官方數字；「本人說好」先寫 `還沒`）。
 5. 跑 `檢查` 到結束碼 0，並看清楚「沒核對」項目。
 6. 給本人看候選池、理由（或空手原因）、下週催化與失效條件。
 7. 本人說好後把時間（`YYYY-MM-DD HH:MM`）填入 `picks.json`，換新的 `--out` 資料夾跑 `寫出`。
-8. 把 `偷偷埋伏.md` 貼進 `candidate-review.md`，把 `偷偷埋伏-圖卡.json` 填入圖卡（空手該格寫空手），核對口播稿、`candidate-review.md`、圖卡三處名稱一致。
+8. 把 `偷偷埋伏.md` 貼進 `candidate-review.md`；圖卡 `data.next` 有四列，只換「偷偷埋伏」那一列（空手該格寫空手），另外三列保留。核對口播稿、`candidate-review.md`、圖卡三處名稱一致。

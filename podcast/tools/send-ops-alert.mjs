@@ -108,6 +108,8 @@ function deliveredIssuance(feed, podcastDir, key, date, episode) {
 // without changing the delivered witness or claiming the upload intent.
 async function fridayMainlineDrift(date, episode) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(date) || !/^ep[1-9]\d{0,8}$/u.test(episode)) throw Error('INVALID_SLOT')
+  // EP86 起週五 17:20 主線補送取消，不再等待 17:20 窗也不發研究主線未送出警報。
+  if (Number(episode.slice(2)) >= 86) return
   // Wait for the entire 17:20 supplement window before calling this a missed delivery.
   const now = process.env.PODCAST_TEST_NOW ? Date.parse(process.env.PODCAST_TEST_NOW) : Date.now()
   if (now < Date.parse(`${date}T17:30:00+08:00`)) return
