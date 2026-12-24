@@ -1,0 +1,1177 @@
+#!/usr/bin/env python3
+"""自動產生「偷偷埋伏」選股料（6-選股料-*）。只整理官方公開資料，不選股、不排名、不推薦、不叫模型。"""
+import argparse
+import csv
+import datetime as dt
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+NO = '沒有'
+TAIPEI = dt.timezone(dt.timedelta(hours=8))
+UA = 'Mozilla/5.0'
+ARCHIVED_2026_SHA256 = '7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117'
+ARCHIVED_HOLIDAYS = {
+    2026: (
+        Path(__file__).resolve().parent / 'lib/twse-holiday-schedule/holidaySchedule-2026.json',
+        ARCHIVED_2026_SHA256,
+    ),
+}
+
+TWSE_HOLIDAY_OPENAPI = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
+TWSE_HOLIDAY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date={year}0101'
+TWSE_MI_INDEX = 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&date={ymd}&type=ALLBUT0999'
+TPEX_QUOTES = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?response=json&date={y_m_d}'
+TWSE_T86 = 'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={ymd}&selectType=ALLBUT0999'
+TPEX_INSTI = 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={y_m_d}&response=json'
+TWSE_ROSTER = 'https://openapi.twse.com.tw/v1/opendata/t187ap03_L'
+TPEX_ROSTER = 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O'
+TWSE_REV = 'https://openapi.twse.com.tw/v1/opendata/t187ap05_L'
+TPEX_REV = 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O'
+TWSE_EX_DONE = 'https://www.twse.com.tw/rwd/zh/exRight/TWT49U?response=json&strDate={s}&endDate={e}'
+TWSE_EX_NEXT = 'https://www.twse.com.tw/rwd/zh/exRight/TWT48U?response=json'
+TWSE_EX_NEXT_SRC = 'https://www.twse.com.tw/zh/announcement/ex-right/twt48u.html'
+TPEX_EX = 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost'
+TWSE_MTG = 'https://openapi.twse.com.tw/v1/opendata/t187ap41_L'
+TPEX_MTG = 'https://www.tpex.org.tw/openapi/v1/t187ap41_O'
+TWSE_NEWS = 'https://openapi.twse.com.tw/v1/opendata/t187ap04_L'
+TPEX_NEWS = 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O'
+MOPS_CONF_URL = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
+MOPS_CONF_SRC = 'https://mopsov.twse.com.tw/mops/web/t100sb02_1'
+MOPS_INC_URL = 'https://mopsov.twse.com.tw/mops/web/ajax_t163sb04'
+MOPS_INC_SRC = 'https://mopsov.twse.com.tw/mops/web/t163sb04'
+
+Q_LABEL = {1: '第一季', 2: '第二季', 3: '第三季', 4: '第四季'}
+CUM_LABEL = {2: '上半年', 3: '前三季', 4: '全年'}
+WEEKDAY_ZH = '一二三四五六日'
+
+
+def sha256_hex(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def dec(val):
+    s = re.sub(r'[,\s\u3000]', '', str(val if val is not None else ''))
+    if not re.fullmatch(r'[+-]?\d+(?:\.\d+)?', s):
+        return None
+    try:
+        return Decimal(s)
+    except InvalidOperation:
+        return None
+
+
+def fmt_dec(val, places=2):
+    if val is None:
+        return NO
+    q = Decimal(1) if places == 0 else Decimal('1.' + '0' * places)
+    return str(val.quantize(q, rounding=ROUND_HALF_UP))
+
+
+def fmt_plain(val):
+    if val is None:
+        return NO
+    s = format(val.normalize(), 'f')
+    return s if s != '-0' else '0'
+
+
+def fmt_price(val):
+    if val is None:
+        return NO
+    s = format(val, 'f')
+    if '.' in s:
+        s = s.rstrip('0').rstrip('.')
+    return s if s != '-0' else '0'
+
+
+def fmt_ratio(num, den):
+    if num is None or den is None or den == 0:
+        return NO
+    return fmt_dec(num / den * Decimal('100'), 2)
+
+
+def fmt_yoy(cur, prev):
+    if cur is None or prev is None or prev <= 0:
+        return NO
+    return fmt_dec((cur / prev - Decimal('1')) * Decimal('100'), 2)
+
+
+def parse_roc_date(val):
+    s = str(val if val is not None else '').strip()
+    m = re.fullmatch(r'(\d{4})[-/](\d{2})[-/](\d{2})', s)
+    if m:
+        return '%s-%s-%s' % (m.group(1), m.group(2), m.group(3))
+    m = re.search(r'(\d{3})(\d{2})(\d{2})', s)
+    if m and not re.search(r'\d{3}\D+\d{2}\D+\d{2}', s):
+        return '%04d-%s-%s' % (int(m.group(1)) + 1911, m.group(2), m.group(3))
+    m = re.search(r'(\d{2,3})\D+(\d{1,2})\D+(\d{1,2})', s)
+    if m:
+        return '%04d-%02d-%02d' % (int(m.group(1)) + 1911, int(m.group(2)), int(m.group(3)))
+    return None
+
+
+def parse_roc_ym(val):
+    s = re.sub(r'\s+', '', str(val if val is not None else ''))
+    m = re.fullmatch(r'(\d{2,3})(\d{2})', s)
+    if m:
+        return int(m.group(1)) + 1911, int(m.group(2))
+    m = re.fullmatch(r'(\d{2,3})\D+(\d{1,2})', s)
+    if m:
+        return int(m.group(1)) + 1911, int(m.group(2))
+    m = re.fullmatch(r'(\d{4})\D?(\d{2})', s)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    return None
+
+
+def clean_ws(val):
+    return re.sub(r'\s+', ' ', str(val if val is not None else '')).strip()
+
+
+def wd_label(iso_date):
+    d = dt.date.fromisoformat(iso_date)
+    return '%s（%s）' % (iso_date, WEEKDAY_ZH[d.weekday()])
+
+
+def latest_quarter_for(last_close_date):
+    d = dt.date.fromisoformat(last_close_date)
+    y, m, day = d.year, d.month, d.day
+    if (m, day) >= (11, 15):
+        return y, 3
+    if (m, day) >= (8, 15):
+        return y, 2
+    if (m, day) >= (5, 16):
+        return y, 1
+    if (m, day) >= (4, 1):
+        return y - 1, 4
+    return y - 1, 3
+
+
+def parse_twse_holidays(raw):
+    """回傳 (years_set, closed_dates_set)。忽略「開始交易日」「最後交易日」這種交易日標記。"""
+    data = json.loads(raw.decode('utf-8'))
+    years = set()
+    closed = set()
+    rows = []
+    if isinstance(data, list):
+        for item in data:
+            if not isinstance(item, dict):
+                raise ValueError('TWSE OpenAPI 休市表列格式不符')
+            iso = parse_roc_date(item.get('Date'))
+            name = str(item.get('Name') or '')
+            if not iso:
+                raise ValueError('TWSE OpenAPI 休市表日期無法辨識: %r' % (item.get('Date'),))
+            rows.append((iso, name))
+    elif isinstance(data, dict) and data.get('stat') == 'ok' and isinstance(data.get('data'), list):
+        qy = data.get('queryYear')
+        if isinstance(qy, int):
+            years.add(qy)
+        for row in data['data']:
+            if not isinstance(row, list) or len(row) < 2:
+                raise ValueError('TWSE 年度休市表列格式不符')
+            iso = parse_roc_date(row[0])
+            name = str(row[1] or '')
+            if not iso:
+                raise ValueError('TWSE 年度休市表日期無法辨識: %r' % (row[0],))
+            rows.append((iso, name))
+    else:
+        raise ValueError('不認得的 TWSE 休市表 JSON 格式')
+    for iso, name in rows:
+        years.add(int(iso[:4]))
+        if '開始交易日' in name or '最後交易日' in name:
+            continue
+        closed.add(iso)
+    if not years:
+        raise ValueError('TWSE 休市表是空的')
+    return years, closed
+
+
+def is_trading_day(d, closed_dates):
+    return d.weekday() < 5 and d.isoformat() not in closed_dates
+
+
+def compute_dates(air_date_str, closed_dates):
+    air = dt.date.fromisoformat(air_date_str)
+    if air.weekday() != 4:
+        raise ValueError('--air-date 必須是星期五：%s' % air_date_str)
+    monday = air - dt.timedelta(days=4)
+    week_days = []
+    cur = monday
+    while cur <= air:
+        if is_trading_day(cur, closed_dates):
+            week_days.append(cur.isoformat())
+        cur += dt.timedelta(days=1)
+
+    def prev_trading_before(day_exclusive):
+        probe = day_exclusive - dt.timedelta(days=1)
+        for _ in range(30):
+            if is_trading_day(probe, closed_dates):
+                return probe.isoformat()
+            probe -= dt.timedelta(days=1)
+        raise ValueError('找不到 %s 之前的交易日' % day_exclusive.isoformat())
+
+    if week_days:
+        last_close_date = week_days[-1]
+        prev_close_date = prev_trading_before(monday)
+    else:
+        last_close_date = prev_trading_before(monday)
+        ld = dt.date.fromisoformat(last_close_date)
+        last_monday = ld - dt.timedelta(days=ld.weekday())
+        prev_close_date = prev_trading_before(last_monday)
+
+    next_mon = air + dt.timedelta(days=3)
+    next_fri = air + dt.timedelta(days=7)
+    window_days = []
+    cur = next_mon
+    while cur <= next_fri:
+        if is_trading_day(cur, closed_dates):
+            window_days.append(cur.isoformat())
+        cur += dt.timedelta(days=1)
+
+    return {
+        'prev_close_date': prev_close_date,
+        'last_close_date': last_close_date,
+        'week_days': week_days,
+        'window_days': window_days,
+    }
+
+
+def default_fetcher(url, data=None, headers=None, timeout=30.0):
+    req = urllib.request.Request(url, data=data, headers=headers or {'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def default_now_taipei():
+    return dt.datetime.now(TAIPEI)
+
+
+def save_bytes(path, raw):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+
+
+def _valid_mops_inc_html(raw):
+    text = raw.decode('utf-8', errors='replace')
+    return len(re.findall(r'<tr', text)) >= 500 or ('公司代號' in text and '營業收入' in text)
+
+
+def _parse_twse_mi_index(raw, expected_date):
+    b = json.loads(raw.decode('utf-8'))
+    if b.get('date') != expected_date.replace('-', ''):
+        raise ValueError('上市收盤日期不符：回 %r，要 %s' % (b.get('date'), expected_date))
+    tables = b.get('tables') or []
+    t = next((x for x in tables if '每日收盤行情' in (x.get('title') or '')), None)
+    if not t:
+        raise ValueError('上市收盤找不到「每日收盤行情」表')
+    fields = t['fields']
+    idx = {k: fields.index(k) for k in ('證券代號', '證券名稱', '收盤價')}
+    out = {}
+    for r in t['data']:
+        out[str(r[idx['證券代號']]).strip()] = (str(r[idx['證券名稱']]).strip(), dec(r[idx['收盤價']]), '上市')
+    if not out:
+        raise ValueError('上市收盤是空的：%s' % expected_date)
+    return out
+
+
+def _parse_tpex_quotes(raw, expected_date):
+    b = json.loads(raw.decode('utf-8'))
+    if b.get('date') != expected_date.replace('-', ''):
+        raise ValueError('上櫃收盤日期不符：回 %r，要 %s' % (b.get('date'), expected_date))
+    tables = b.get('tables') or []
+    t = next((x for x in tables if '上櫃股票行情' in (x.get('title') or '')), None)
+    if not t:
+        raise ValueError('上櫃收盤找不到「上櫃股票行情」表')
+    fields = [str(f).strip() for f in t['fields']]
+    idx = {k: fields.index(k) for k in ('代號', '名稱', '收盤')}
+    out = {}
+    for r in t['data']:
+        out[str(r[idx['代號']]).strip()] = (str(r[idx['名稱']]).strip(), dec(r[idx['收盤']]), '上櫃')
+    if not out:
+        raise ValueError('上櫃收盤是空的：%s' % expected_date)
+    return out
+
+
+def _parse_twse_t86(raw, expected_date):
+    b = json.loads(raw.decode('utf-8'))
+    if b.get('stat') not in (None, 'OK'):
+        raise ValueError('T86 尚未公布或回傳 %r' % (b.get('stat'),))
+    if b.get('date') != expected_date.replace('-', ''):
+        raise ValueError('T86 日期不符：回 %r，要 %s' % (b.get('date'), expected_date))
+    rows = b.get('data') or []
+    if not rows:
+        raise ValueError('T86 資料是空的：%s' % expected_date)
+    fields = b['fields']
+    i_f1 = fields.index('外陸資買賣超股數(不含外資自營商)')
+    i_f2 = fields.index('外資自營商買賣超股數')
+    i_t = fields.index('投信買賣超股數')
+    i_d = fields.index('自營商買賣超股數')
+    i_tot = fields.index('三大法人買賣超股數')
+    out = {}
+    for r in rows:
+        f1, f2, tr, dl, tot = dec(r[i_f1]), dec(r[i_f2]), dec(r[i_t]), dec(r[i_d]), dec(r[i_tot])
+        if None in (f1, f2, tr, dl, tot):
+            continue
+        fr = f1 + f2
+        if abs(fr + tr + dl - tot) > 1:
+            raise ValueError('T86 三大法人加總不合：%s %s' % (r[0], expected_date))
+        out[str(r[0]).strip()] = (fr, tr, dl, tot)
+    if not out:
+        raise ValueError('T86 無有效列：%s' % expected_date)
+    return out
+
+
+def _parse_tpex_insti(raw, expected_date):
+    b = json.loads(raw.decode('utf-8'))
+    if b.get('date') != expected_date.replace('-', ''):
+        raise ValueError('上櫃法人日期不符：回 %r，要 %s' % (b.get('date'), expected_date))
+    tables = b.get('tables') or []
+    if not tables:
+        raise ValueError('上櫃法人無表格：%s' % expected_date)
+    t = tables[0]
+    fields = t.get('fields') or []
+    rows = t.get('data') or []
+    if len(fields) != 24 or not str(fields[23]).startswith('三大法人'):
+        raise ValueError('上櫃法人欄位格式改變：%d 欄' % len(fields))
+    if not rows:
+        raise ValueError('上櫃法人資料是空的：%s' % expected_date)
+    out = {}
+    for r in rows:
+        fr, tr, dl, tot = dec(r[10]), dec(r[13]), dec(r[22]), dec(r[23])
+        if None in (fr, tr, dl, tot):
+            continue
+        if abs(fr + tr + dl - tot) > 1:
+            raise ValueError('上櫃法人三大法人加總不合：%s %s' % (r[0], expected_date))
+        out[str(r[0]).strip()] = (fr, tr, dl, tot)
+    if not out:
+        raise ValueError('上櫃法人無有效列：%s' % expected_date)
+    return out
+
+
+def _parse_mops_inc_html(raw):
+    text = raw.decode('utf-8', errors='replace')
+    head = None
+    out = {}
+    for r in re.findall(r'<tr[^>]*>(.*?)</tr>', text, re.S):
+        cells = [
+            re.sub(r'\s+|&nbsp;', '', re.sub(r'<[^>]+>', '', z))
+            for z in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', r, re.S)
+        ]
+        if cells and cells[0] == '公司代號':
+            head = cells
+            continue
+        if not head or len(cells) != len(head) or not re.fullmatch(r'\d{4}', cells[0]):
+            continue
+
+        def pick(*keys):
+            for k in keys:
+                if k in head:
+                    v = dec(cells[head.index(k)])
+                    if v is not None:
+                        return v
+            return None
+
+        has_margin = '營業收入' in head and ('營業毛利（毛損）' in head or '營業毛利（毛損）淨額' in head)
+        out[cells[0]] = (
+            pick('營業收入', '淨收益', '收益', '收入'),
+            pick('營業毛利（毛損）淨額', '營業毛利（毛損）'),
+            pick('營業利益（損失）', '營業利益'),
+            has_margin,
+        )
+    return out
+
+
+def _parse_mops_conf_html(raw, window_set):
+    text = raw.decode('utf-8', errors='replace')
+    out = set()
+    for r in re.findall(r'<tr[^>]*>(.*?)</tr>', text, re.S):
+        cells = [
+            clean_ws(re.sub(r'<[^>]+>|&nbsp;', ' ', z))
+            for z in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', r, re.S)
+        ]
+        if len(cells) < 6 or not re.fullmatch(r'\d{4}', cells[0]):
+            continue
+        ds = [parse_roc_date(z) for z in re.findall(r'\d{2,3}/\d{2}/\d{2}', cells[2])]
+        hit = next((d for d in ds if d in window_set), None)
+        if hit:
+            out.add((hit, cells[0], '法說會', cells[3], cells[5], MOPS_CONF_SRC))
+    return out
+
+
+def _write_csv(path, header, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'w', encoding='utf-8-sig', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+    raw = path.read_bytes()
+    return {'name': path.name, 'sha256': sha256_hex(raw), 'rows': len(rows)}
+
+
+def build_ambush_data(
+    air_date,
+    out_dir,
+    raw_dir=None,
+    cache_dir=None,
+    holiday_files=None,
+    episode=None,
+    deadline_seconds=0.0,
+    spacing=3.0,
+    mops_spacing=8.0,
+    timeout=30.0,
+    mops_timeout=90.0,
+    fetcher=None,
+    sleep=None,
+    now_mono=None,
+    now_taipei=None,
+):
+    fetch = fetcher or default_fetcher
+    sleeper = sleep or time.sleep
+    mono = now_mono or time.monotonic
+    clock = now_taipei or default_now_taipei
+
+    out = Path(out_dir)
+    raw_root = Path(raw_dir) if raw_dir else out / '.raw-run'
+    cache_root = Path(cache_dir) if cache_dir else raw_root
+    raw_root.mkdir(parents=True, exist_ok=True)
+    cache_root.mkdir(parents=True, exist_ok=True)
+
+    started = mono()
+    deadline = (started + deadline_seconds) if deadline_seconds and deadline_seconds > 0 else None
+    last_http = [None, None]  # [twse_tpex, mops]
+    sources = []
+
+    def ts_now():
+        return clock().astimezone(TAIPEI).strftime('%Y-%m-%dT%H:%M:%S+08:00')
+
+    def over_deadline():
+        return deadline is not None and mono() >= deadline
+
+    def record(field, url, data_date, status, fetched_at=None, raw_name=None, digest=None, reason=None):
+        item = {
+            '欄位': field,
+            '網址': url,
+            '資料日': data_date,
+            '抓取時間': fetched_at or ts_now(),
+            '狀態': status,
+        }
+        if raw_name:
+            item['原始檔'] = raw_name
+        if digest:
+            item['sha256'] = digest
+        if reason:
+            item['原因'] = reason
+        sources.append(item)
+
+    def do_fetch(url, kind='std', data=None, headers=None, req_timeout=None):
+        slot = 1 if kind == 'mops' else 0
+        gap = mops_spacing if kind == 'mops' else spacing
+        if last_http[slot] is not None and gap > 0:
+            wait = gap - (mono() - last_http[slot])
+            if wait > 0:
+                if deadline is not None and mono() + wait >= deadline:
+                    raise TimeoutError('超過時限未抓')
+                sleeper(wait)
+        last_http[slot] = mono()
+        hdrs = headers if headers is not None else {'User-Agent': UA}
+        return fetch(url, data=data, headers=hdrs, timeout=req_timeout or timeout)
+
+    # 1. 休市表與日期計算
+    air = dt.date.fromisoformat(air_date)
+    if air.weekday() != 4:
+        raise ValueError('--air-date 必須是星期五：%s' % air_date)
+    needed_years = sorted({(air + dt.timedelta(days=delta)).year for delta in range(-21, 15)})
+    covered_years = set()
+    closed_dates = set()
+
+    def add_holiday_bytes(raw, label, url, status, raw_name=None):
+        yrs, cls = parse_twse_holidays(raw)
+        covered_years.update(yrs)
+        closed_dates.update(cls)
+        record(label, url, '、'.join(str(y) for y in sorted(yrs)), status, raw_name=raw_name, digest=sha256_hex(raw))
+        return yrs
+
+    for hf in (holiday_files or ()):
+        hp = Path(hf)
+        add_holiday_bytes(hp.read_bytes(), '官方休市表（指定檔）', str(hp), 'cached', raw_name=hp.name)
+
+    for yr in needed_years:
+        if yr in covered_years:
+            continue
+        arch = ARCHIVED_HOLIDAYS.get(yr)
+        if arch and arch[0].is_file():
+            raw = arch[0].read_bytes()
+            if sha256_hex(raw) == arch[1]:
+                add_holiday_bytes(raw, '官方休市表（%d 封存）' % yr, TWSE_HOLIDAY_OPENAPI, 'cached', raw_name=arch[0].name)
+                continue
+        cached = cache_root / ('holidaySchedule-%d.json' % yr)
+        if cached.is_file():
+            try:
+                yrs = add_holiday_bytes(cached.read_bytes(), '官方休市表（%d 快取）' % yr, TWSE_HOLIDAY_YEAR.format(year=yr), 'cached', raw_name=cached.name)
+                if yr in yrs:
+                    continue
+            except Exception:
+                pass
+
+    missing_years = [yr for yr in needed_years if yr not in covered_years]
+    if missing_years:
+        try:
+            raw = do_fetch(TWSE_HOLIDAY_OPENAPI)
+            save_bytes(raw_root / 'holidaySchedule-openapi.json', raw)
+            yrs = add_holiday_bytes(raw, '官方休市表（OpenAPI）', TWSE_HOLIDAY_OPENAPI, 'ok', raw_name='holidaySchedule-openapi.json')
+            for yr in yrs:
+                save_bytes(cache_root / ('holidaySchedule-%d.json' % yr), raw)
+        except Exception as err:
+            record('官方休市表（OpenAPI）', TWSE_HOLIDAY_OPENAPI, '、'.join(str(y) for y in missing_years), 'failed', reason=str(err))
+        for yr in needed_years:
+            if yr in covered_years:
+                continue
+            url = TWSE_HOLIDAY_YEAR.format(year=yr)
+            try:
+                raw = do_fetch(url)
+                name = 'holidaySchedule-%d.json' % yr
+                save_bytes(raw_root / name, raw)
+                yrs = add_holiday_bytes(raw, '官方休市表（%d 年度）' % yr, url, 'ok', raw_name=name)
+                if yr in yrs:
+                    save_bytes(cache_root / name, raw)
+            except Exception as err:
+                record('官方休市表（%d 年度）' % yr, url, str(yr), 'failed', reason=str(err))
+
+    still_missing = [yr for yr in needed_years if yr not in covered_years]
+    if still_missing:
+        raise RuntimeError('缺官方休市表年度，不得外推：%s' % still_missing)
+
+    dates = compute_dates(air_date, closed_dates)
+    d0 = dates['prev_close_date']
+    d1 = dates['last_close_date']
+    week_days = dates['week_days']
+    window_days = dates['window_days']
+    window_set = set(window_days)
+
+    # 2. 必備：兩天兩市場收盤（任一失敗就整份失敗，不寫 6-選股料-*）
+    quotes = {}
+    for d in (d0, d1):
+        ymd = d.replace('-', '')
+        y_m_d = d.replace('-', '/')
+        mi_url = TWSE_MI_INDEX.format(ymd=ymd)
+        mi_name = 'mi-%s.json' % d
+        mi_raw = do_fetch(mi_url)
+        save_bytes(raw_root / mi_name, mi_raw)
+        mi_map = _parse_twse_mi_index(mi_raw, d)
+        record('上市收盤 %s' % d, mi_url, d, 'ok', raw_name=mi_name, digest=sha256_hex(mi_raw))
+
+        q_url = TPEX_QUOTES.format(y_m_d=y_m_d)
+        q_name = 'q-%s.json' % d
+        q_raw = do_fetch(q_url)
+        save_bytes(raw_root / q_name, q_raw)
+        q_map = _parse_tpex_quotes(q_raw, d)
+        record('上櫃收盤 %s' % d, q_url, d, 'ok', raw_name=q_name, digest=sha256_hex(q_raw))
+
+        merged = {}
+        merged.update(mi_map)
+        merged.update(q_map)
+        quotes[d] = merged
+
+    q0, q1 = quotes[d0], quotes[d1]
+
+    # 3. 以下全部可選：單一來源失敗只填「沒有」並記原因
+    def opt_json(field, url, data_date, raw_name, kind='std', data=None, headers=None, req_timeout=None):
+        if over_deadline():
+            record(field, url, data_date, 'failed', reason='超過時限未抓')
+            return None
+        try:
+            raw = do_fetch(url, kind=kind, data=data, headers=headers, req_timeout=req_timeout)
+            save_bytes(raw_root / raw_name, raw)
+            obj = json.loads(raw.decode('utf-8'))
+            record(field, url, data_date, 'ok', raw_name=raw_name, digest=sha256_hex(raw))
+            return obj
+        except Exception as err:
+            record(field, url, data_date, 'failed', reason=str(err))
+            return None
+
+    # 3a. 公司名冊
+    co = {}
+    co_l = opt_json('上市公司名冊', TWSE_ROSTER, d1, 'co-l.json')
+    if isinstance(co_l, list):
+        for x in co_l:
+            co[str(x['公司代號']).strip()] = (str(x['公司簡稱']).strip(), '上市')
+    co_o = opt_json('上櫃公司名冊', TPEX_ROSTER, d1, 'co-o.json')
+    if isinstance(co_o, list):
+        for x in co_o:
+            co[str(x['SecuritiesCompanyCode']).strip()] = (str(x['CompanyAbbreviation']).strip(), '上櫃')
+
+    # 3b. 月營收與產業（從資料年月動態算年月）
+    rev = {}
+    rev_ym = None
+    for field, url, raw_name in (('上市產業、月營收', TWSE_REV, 'rev-l.json'), ('上櫃產業、月營收', TPEX_REV, 'rev-o.json')):
+        data = opt_json(field, url, d1[:7], raw_name)
+        if isinstance(data, list):
+            for x in data:
+                code = str(x.get('公司代號') or '').strip()
+                if code:
+                    rev[code] = x
+                    if rev_ym is None and x.get('資料年月'):
+                        rev_ym = parse_roc_ym(x.get('資料年月'))
+
+    # 3c. 三大法人（最後一天 d1 永遠重抓，禁止讀快取，並記抓取時間）
+    twse_fl = {}
+    tpex_fl = {}
+    twse_ok_days = set()
+    tpex_ok_days = set()
+    for d in week_days:
+        ymd = d.replace('-', '')
+        y_m_d = d.replace('-', '/')
+        is_last = (d == d1)
+
+        t86_url = TWSE_T86.format(ymd=ymd)
+        t86_name = 't86-%s.json' % d
+        if over_deadline():
+            record('上市三大法人 %s' % d, t86_url, d, 'failed', reason='超過時限未抓')
+        else:
+            t86_raw = None
+            t86_status = 'ok'
+            if not is_last:
+                cfile = cache_root / t86_name
+                if cfile.is_file():
+                    try:
+                        cand = cfile.read_bytes()
+                        twse_fl[d] = _parse_twse_t86(cand, d)
+                        twse_ok_days.add(d)
+                        t86_raw = cand
+                        t86_status = 'cached'
+                    except Exception:
+                        t86_raw = None
+            if t86_raw is None:
+                try:
+                    t86_raw = do_fetch(t86_url)
+                    save_bytes(raw_root / t86_name, t86_raw)
+                    twse_fl[d] = _parse_twse_t86(t86_raw, d)
+                    twse_ok_days.add(d)
+                    if not is_last:
+                        save_bytes(cache_root / t86_name, t86_raw)
+                except Exception as err:
+                    record('上市三大法人 %s' % d, t86_url, d, 'failed', reason=str(err))
+                    t86_raw = None
+            if t86_raw is not None:
+                record('上市三大法人 %s' % d, t86_url, d, t86_status, raw_name=t86_name, digest=sha256_hex(t86_raw))
+
+        id_url = TPEX_INSTI.format(y_m_d=y_m_d)
+        id_name = 'id-%s.json' % d
+        if over_deadline():
+            record('上櫃三大法人 %s' % d, id_url, d, 'failed', reason='超過時限未抓')
+        else:
+            id_raw = None
+            id_status = 'ok'
+            if not is_last:
+                cfile = cache_root / id_name
+                if cfile.is_file():
+                    try:
+                        cand = cfile.read_bytes()
+                        tpex_fl[d] = _parse_tpex_insti(cand, d)
+                        tpex_ok_days.add(d)
+                        id_raw = cand
+                        id_status = 'cached'
+                    except Exception:
+                        id_raw = None
+            if id_raw is None:
+                try:
+                    id_raw = do_fetch(id_url)
+                    save_bytes(raw_root / id_name, id_raw)
+                    tpex_fl[d] = _parse_tpex_insti(id_raw, d)
+                    tpex_ok_days.add(d)
+                    if not is_last:
+                        save_bytes(cache_root / id_name, id_raw)
+                except Exception as err:
+                    record('上櫃三大法人 %s' % d, id_url, d, 'failed', reason=str(err))
+                    id_raw = None
+            if id_raw is not None:
+                record('上櫃三大法人 %s' % d, id_url, d, id_status, raw_name=id_name, digest=sha256_hex(id_raw))
+
+    twse_flow_complete = bool(week_days) and all(d in twse_ok_days for d in week_days)
+    tpex_flow_complete = bool(week_days) and all(d in tpex_ok_days for d in week_days)
+    institutional_complete = twse_flow_complete and tpex_flow_complete
+
+    # 3d. 本週與下週除權息
+    exw = {}
+    ev = set()
+    d0_next = (dt.date.fromisoformat(d0) + dt.timedelta(days=1)).isoformat()
+    exw_l = opt_json('上市本週除權息', TWSE_EX_DONE.format(s=d0_next.replace('-', ''), e=d1.replace('-', '')), '%s~%s' % (d0_next, d1), 'exw-l.json')
+    if isinstance(exw_l, dict):
+        for r in exw_l.get('data') or []:
+            d = parse_roc_date(r[0]) if len(r) > 1 else None
+            if d and d0 < d <= d1:
+                exw[str(r[1]).strip()] = d
+
+    ex_l = opt_json('上市除權息預告', TWSE_EX_NEXT, d1, 'ex-l.json')
+    ex_o = opt_json('上櫃除權息預告', TPEX_EX, d1, 'ex-o.json')
+
+    # 3e. 法說會（依 window_days 涵蓋的每個 (year, month)）
+    conf_months = sorted({(int(d[:4]), int(d[5:7])) for d in window_days})
+    mops_headers = {'User-Agent': UA, 'Referer': MOPS_CONF_SRC, 'Content-Type': 'application/x-www-form-urlencoded'}
+    for cy, cm in conf_months:
+        roc_y = cy - 1911
+        for mk_code in ('sii', 'otc'):
+            field = '%s法說會 %d-%02d' % ('上市' if mk_code == 'sii' else '上櫃', cy, cm)
+            raw_name = 'mops-%s-%d%02d.html' % (mk_code, cy, cm)
+            if over_deadline():
+                record(field, MOPS_CONF_SRC, '%d-%02d' % (cy, cm), 'failed', reason='超過時限未抓')
+                continue
+            try:
+                body = urllib.parse.urlencode({
+                    'encodeURIComponent': 1, 'step': 1, 'firstin': 1, 'off': 1,
+                    'TYPEK': mk_code, 'year': roc_y, 'month': '%02d' % cm,
+                }).encode('utf-8')
+                raw = do_fetch(MOPS_CONF_URL, kind='mops', data=body, headers=mops_headers, req_timeout=mops_timeout)
+                save_bytes(raw_root / raw_name, raw)
+                ev.update(_parse_mops_conf_html(raw, window_set))
+                record(field, MOPS_CONF_SRC, '%d-%02d' % (cy, cm), 'ok', raw_name=raw_name, digest=sha256_hex(raw))
+            except Exception as err:
+                record(field, MOPS_CONF_SRC, '%d-%02d' % (cy, cm), 'failed', reason=str(err))
+
+    # 3f. 股東會
+    mtg_l = opt_json('上市股東會', TWSE_MTG, d1, 'mtg-l.json')
+    mtg_o = opt_json('上櫃股東會', TPEX_MTG, d1, 'mtg-o.json')
+
+    # 3g. 重大公告（可缺）
+    news_l = opt_json('上市重大公告', TWSE_NEWS, d1, 'news-l.json')
+    news_o = opt_json('上櫃重大公告', TPEX_NEWS, d1, 'news-o.json')
+
+    # 3h. 季損益彙總表（歷史季別抓過就走快取，不重抓）
+    cur_y, cur_q = latest_quarter_for(d1)
+    needed_periods = [(cur_y, cur_q), (cur_y - 1, cur_q)]
+    if cur_q > 1:
+        needed_periods += [(cur_y, cur_q - 1), (cur_y - 1, cur_q - 1)]
+    inc = {}
+    inc_headers = {'User-Agent': UA, 'Referer': MOPS_INC_SRC, 'Content-Type': 'application/x-www-form-urlencoded'}
+    for py, pq in needed_periods:
+        roc_y = py - 1911
+        for mk_code in ('sii', 'otc'):
+            field = '%s季損益 %dQ%d' % ('上市' if mk_code == 'sii' else '上櫃', py, pq)
+            raw_name = 'inc-%s-%dQ%d.html' % (mk_code, roc_y, pq)
+            cfile = cache_root / raw_name
+            if cfile.is_file():
+                raw = cfile.read_bytes()
+                if _valid_mops_inc_html(raw):
+                    parsed = _parse_mops_inc_html(raw)
+                    for code, vals in parsed.items():
+                        inc[(code, py, pq)] = vals
+                    record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'cached', raw_name=raw_name, digest=sha256_hex(raw))
+                    continue
+            if over_deadline():
+                record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'failed', reason='超過時限未抓')
+                continue
+            try:
+                body = urllib.parse.urlencode({
+                    'encodeURIComponent': 1, 'step': 1, 'firstin': 1, 'off': 1,
+                    'isQuery': 'Y', 'TYPEK': mk_code, 'year': roc_y, 'season': '%02d' % pq,
+                }).encode('utf-8')
+                raw = do_fetch(MOPS_INC_URL, kind='mops', data=body, headers=inc_headers, req_timeout=mops_timeout)
+                if not _valid_mops_inc_html(raw):
+                    raise ValueError('MOPS 季損益回傳列數不足：%s' % raw_name)
+                save_bytes(raw_root / raw_name, raw)
+                save_bytes(cfile, raw)
+                parsed = _parse_mops_inc_html(raw)
+                for code, vals in parsed.items():
+                    inc[(code, py, pq)] = vals
+                record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'ok', raw_name=raw_name, digest=sha256_hex(raw))
+            except Exception as err:
+                record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'failed', reason=str(err))
+
+    # 4. 母體整理
+    roster_codes = {c for c in co if re.fullmatch(r'[1-9]\d{3}', c)}
+    quote_codes = {c for c in (q0.keys() | q1.keys()) if re.fullmatch(r'[1-9]\d{3}', c)}
+    extra = sorted(
+        c for c in quote_codes
+        if c not in roster_codes and not (q1.get(c) or q0[c])[0].endswith('-DR')
+    )
+    for c in extra:
+        co[c] = ((q1.get(c) or q0[c])[0], (q1.get(c) or q0[c])[2])
+    univ = sorted(roster_codes | set(extra))
+
+    # 5. 組表：全市場
+    if isinstance(ex_o, list):
+        for r in ex_o:
+            d = parse_roc_date(r.get('ExRrightsExDividendDate'))
+            code = str(r.get('SecuritiesCompanyCode') or '').strip()
+            if d and d0 < d <= d1:
+                exw[code] = d
+
+    market_rows = []
+    line = {}
+    miss_close = []
+    alias_diff = 0
+    for c in univ:
+        nm, mk = co[c]
+        a, b = q0.get(c), q1.get(c)
+        p0, p1 = (a[1] if a else None), (b[1] if b else None)
+        notes = []
+        if b and b[2] != mk:
+            mk = b[2]
+            notes.append('市場照行情表')
+        qn = (b or a or (nm,))[0]
+        if qn != nm:
+            notes.append('公司名冊寫「%s」' % nm)
+            nm = qn
+            alias_diff += 1
+        if c in extra and roster_codes:
+            notes.append('公司名冊沒有這檔')
+        if p0 is not None and p0 > 0 and p1 is not None and p1 > 0:
+            chg_exact = (p1 / p0 - Decimal('1')) * Decimal('100')
+            chg_str = fmt_dec(chg_exact, 2)
+            if chg_exact < Decimal('-3'):
+                bucket = '反轉'
+            elif chg_exact > Decimal('3'):
+                bucket = '動能'
+            else:
+                bucket = '安靜'
+        else:
+            chg_str = NO
+            bucket = NO
+            miss_close.append(c)
+            notes.append('有一天沒有成交或沒有掛牌')
+        if c in exw:
+            notes.append('%s 除權息，漲跌沒有還原' % exw[c][5:])
+
+        fl_complete = twse_flow_complete if mk == '上市' else tpex_flow_complete
+        fl_src = twse_fl if mk == '上市' else tpex_fl
+        if fl_complete:
+            def shares_to_lots(v):
+                return int((v / Decimal('1000')).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+
+            present = [fl_src[d][c] for d in week_days if c in fl_src[d]]
+            if present:
+                totals = [shares_to_lots(sum(v[i] for v in present)) for i in range(4)]
+                f_daily = ' '.join(str(shares_to_lots(fl_src[d][c][0]) if c in fl_src[d] else 0) for d in week_days)
+                t_daily = ' '.join(str(shares_to_lots(fl_src[d][c][1]) if c in fl_src[d] else 0) for d in week_days)
+            else:
+                totals = [0, 0, 0, 0]
+                f_daily = ' '.join('0' for _ in week_days)
+                t_daily = ' '.join('0' for _ in week_days)
+            fl_cols = [*totals, f_daily, t_daily]
+        else:
+            fl_cols = [NO, NO, NO, NO, NO, NO]
+
+        ind = (rev.get(c) or {}).get('產業別') or NO
+        line[c] = (nm, mk, chg_str, bucket)
+        market_rows.append([
+            c, nm, mk, ind, fmt_price(p0), fmt_price(p1), chg_str, bucket, *fl_cols, '；'.join(notes),
+        ])
+
+    files_meta = {}
+    out.mkdir(parents=True, exist_ok=True)
+    files_meta['market'] = _write_csv(
+        out / '6-選股料-1-全市場.csv',
+        [
+            '代號', '名稱', '市場', '產業', '%s收盤' % d0, '%s收盤' % d1, '這週漲跌%', '屬於',
+            '外資買賣超(張)', '投信買賣超(張)', '自營商買賣超(張)', '三大法人合計(張)',
+            '外資每日(張)', '投信每日(張)', '備註',
+        ],
+        market_rows,
+    )
+
+    # 6. 組表：下週事件
+    if isinstance(ex_l, dict):
+        for r in ex_l.get('data') or []:
+            d = parse_roc_date(r[0]) if len(r) > 7 else None
+            c = str(r[1]).strip() if len(r) > 1 else ''
+            if d and d in window_set and c in co:
+                cash = dec(re.sub(r'<[^>]+>', '', str(r[7])))
+                sr = dec(re.sub(r'<[^>]+>', '', str(r[4])))
+                cr = dec(re.sub(r'<[^>]+>', '', str(r[5])))
+                txt = '%s；現金股利 %s；無償配股率 %s；現金增資配股率 %s' % (
+                    r[3],
+                    fmt_plain(cash) if cash is not None else '待公告',
+                    fmt_plain(sr) if sr is not None else '0',
+                    fmt_plain(cr) if cr is not None else '0',
+                )
+                ev.add((d, c, '除權息', '', txt, TWSE_EX_NEXT_SRC))
+    if isinstance(ex_o, list):
+        for r in ex_o:
+            d = parse_roc_date(r.get('ExRrightsExDividendDate'))
+            c = str(r.get('SecuritiesCompanyCode') or '').strip()
+            if d and d in window_set and c in co:
+                cash = dec(r.get('CashDividend'))
+                sr = dec(r.get('StockDividendRatio'))
+                cr = dec(r.get('SubscriptionRatioToNewSharesIssued'))
+                txt = '%s；現金股利 %s；無償配股率 %s；現金增資配股率 %s' % (
+                    r.get('ExRrightsExDividend', ''),
+                    fmt_plain(cash) if cash is not None else '0',
+                    fmt_plain(sr) if sr is not None else '0',
+                    fmt_plain(cr) if cr is not None else '0',
+                )
+                ev.add((d, c, '除權息', '', txt, TPEX_EX))
+    for data, src_url in ((mtg_l, TWSE_MTG), (mtg_o, TPEX_MTG)):
+        if isinstance(data, list):
+            for r in data:
+                d = parse_roc_date(r.get('開會日期'))
+                c = str(r.get('公司代號') or '').strip()
+                if d and d in window_set and c in co:
+                    txt = '%s；改選董監：%s' % (r.get('股東常(臨時)會', ''), r.get('是否改選董監', ''))
+                    ev.add((d, c, '股東會', '', txt, src_url))
+
+    def info(code):
+        return line.get(code, (co[code][0], co[code][1], NO, NO))
+
+    event_rows = []
+    for d, c, kind, tm, txt, url in sorted(ev):
+        if c not in co:
+            continue
+        nm, mk, chg_s, bkt = info(c)
+        event_rows.append([d, c, nm, mk, kind, tm or NO, txt or NO, url, chg_s, bkt])
+    files_meta['events'] = _write_csv(
+        out / '6-選股料-2-下週事件.csv',
+        ['日期', '代號', '名稱', '市場', '事件', '時間', '內容', '出處', '這週漲跌%', '屬於'],
+        event_rows,
+    )
+
+    # 7. 組表：財報（欄名全部動態產生）
+    if rev_ym is not None:
+        ry, rm = rev_ym
+    else:
+        ld = dt.date.fromisoformat(d1)
+        prev_m = (ld.replace(day=1) - dt.timedelta(days=1))
+        ry, rm = prev_m.year, prev_m.month
+    rev_head = [
+        '%d年%d月營收(千元)' % (ry, rm),
+        '%d年%d月營收(千元)' % (ry - 1, rm),
+        '%d月營收年增%%' % rm,
+        '%d年1到%d月營收(千元)' % (ry, rm),
+        '1到%d月營收年增%%' % rm,
+    ]
+    q_name = Q_LABEL[cur_q]
+    f3 = lambda prefix: [prefix + '營收(千元)', prefix + '毛利率%', prefix + '營益率%']
+    fin_head = ['代號', '名稱', '市場', *rev_head, *f3('%d%s' % (cur_y, q_name)), *f3('%d%s' % (cur_y - 1, q_name)), '%s營收年增%%' % q_name]
+    if cur_q > 1:
+        cum_name = CUM_LABEL[cur_q]
+        fin_head += [*f3('%d%s' % (cur_y, cum_name)), *f3('%d%s' % (cur_y - 1, cum_name)), '%s營收年增%%' % cum_name]
+    fin_head.append('備註')
+
+    def single_q(code, y):
+        if cur_q == 1:
+            row = inc.get((code, y, 1))
+            return row[:3] if row else (None, None, None)
+        a = inc.get((code, y, cur_q))
+        b = inc.get((code, y, cur_q - 1))
+        if not a or not b:
+            return (None, None, None)
+        return tuple(a[i] - b[i] if a[i] is not None and b[i] is not None else None for i in range(3))
+
+    def fin_triplet(v):
+        if v[0] is None:
+            return [NO, NO, NO]
+        if v[0] <= 0:
+            return [fmt_dec(v[0], 0), NO, NO]
+        return [fmt_dec(v[0], 0), fmt_ratio(v[1], v[0]), fmt_ratio(v[2], v[0])]
+
+    fin_rows = []
+    neg_q = 0
+    for c in univ:
+        r = rev.get(c)
+        if r:
+            m0 = dec(r.get('營業收入-當月營收'))
+            m1 = dec(r.get('營業收入-去年當月營收'))
+            mc0 = dec(r.get('累計營業收入-當月累計營收'))
+            mc1 = dec(r.get('累計營業收入-去年累計營收'))
+            rev_cols = [fmt_dec(m0, 0), fmt_dec(m1, 0), fmt_yoy(m0, m1), fmt_dec(mc0, 0), fmt_yoy(mc0, mc1)]
+        else:
+            rev_cols = [NO, NO, NO, NO, NO]
+        a = inc.get((c, cur_y, cur_q), (None, None, None, False))
+        b = inc.get((c, cur_y - 1, cur_q), (None, None, None, False))
+        s = single_q(c, cur_y)
+        t = single_q(c, cur_y - 1)
+        notes = []
+        if a[0] is None:
+            notes.append('沒有%s損益' % q_name)
+        elif not a[3]:
+            notes.append('金融業或特殊格式，沒有毛利')
+        if r and (r.get('備註') or '-').strip() not in ('-', ''):
+            notes.append('%d月營收備註：%s' % (rm, clean_ws(r['備註'])[:80]))
+        if (s[0] is not None and s[0] < 0) or (t[0] is not None and t[0] < 0):
+            neg_q += 1
+            notes.append('單季營收相減是負的（公司重編或沖銷），不能拿來比')
+        nm, mk = info(c)[:2]
+        row = [c, nm, mk, *rev_cols, *fin_triplet(s), *fin_triplet(t), fmt_yoy(s[0], t[0])]
+        if cur_q > 1:
+            row += [*fin_triplet(a), *fin_triplet(b), fmt_yoy(a[0], b[0])]
+        row.append('；'.join(notes))
+        fin_rows.append(row)
+    files_meta['financials'] = _write_csv(out / '6-選股料-3-財報.csv', fin_head, fin_rows)
+
+    # 8. 組表：重大公告（可缺）
+    news_rows = []
+    for data, url, code_key, subj_key in (
+        (news_l, TWSE_NEWS, '公司代號', '主旨 '),
+        (news_o, TPEX_NEWS, 'SecuritiesCompanyCode', '主旨'),
+    ):
+        if isinstance(data, list):
+            for r in data:
+                c = str(r.get(code_key) or '').strip()
+                if c not in co:
+                    continue
+                subj = r.get(subj_key)
+                if subj is None:
+                    subj = r.get(subj_key.strip(), '')
+                nm, mk = info(c)[:2]
+                news_rows.append([
+                    parse_roc_date(r.get('發言日期')) or NO,
+                    c, nm, mk, clean_ws(subj), str(r.get('符合條款') or NO),
+                    parse_roc_date(r.get('事實發生日')) or NO,
+                    clean_ws(r.get('說明'))[:300], url,
+                ])
+    if news_rows or isinstance(news_l, list) or isinstance(news_o, list):
+        files_meta['news'] = _write_csv(
+            out / '6-選股料-4-重大公告.csv',
+            ['發言日', '代號', '名稱', '市場', '主旨', '符合條款', '事實發生日', '說明（前 300 字）', '出處'],
+            sorted(news_rows),
+        )
+
+    # 8b. 組表：備用輕量檔（一列一件下週事件，併入全市場與財報欄位）
+    mk_head = [
+        '代號', '名稱', '市場', '產業', '%s收盤' % d0, '%s收盤' % d1, '這週漲跌%', '屬於',
+        '外資買賣超(張)', '投信買賣超(張)', '自營商買賣超(張)', '三大法人合計(張)',
+        '外資每日(張)', '投信每日(張)', '備註',
+    ]
+    mk_map = {r[0]: dict(zip(mk_head, r)) for r in market_rows}
+    fin_map = {r[0]: dict(zip(fin_head, r)) for r in fin_rows}
+    light_e = ['日期', '代號', '名稱', '市場', '事件', '時間', '內容', '出處']
+    light_m = ['產業', '%s收盤' % d0, '%s收盤' % d1, '這週漲跌%', '屬於', '外資買賣超(張)', '投信買賣超(張)', '外資每日(張)', '投信每日(張)', '備註']
+    light_f = [
+        '%d月營收年增%%' % rm,
+        *f3('%d%s' % (cur_y, q_name)),
+        *f3('%d%s' % (cur_y - 1, q_name)),
+        '%s營收年增%%' % q_name,
+    ]
+    ev_head = ['日期', '代號', '名稱', '市場', '事件', '時間', '內容', '出處', '這週漲跌%', '屬於']
+    light_rows = []
+    for er in event_rows:
+        ed = dict(zip(ev_head, er))
+        md_row = mk_map.get(ed['代號'], {})
+        fd_row = fin_map.get(ed['代號'], {})
+        light_rows.append(
+            [ed.get(k, NO) for k in light_e]
+            + [md_row.get(k, NO) for k in light_m]
+            + [fd_row.get(k, NO) for k in light_f]
+            + [fd_row.get('備註', NO)]
+        )
+    files_meta['light'] = _write_csv(
+        out / '6-選股料-5-備用輕量.csv',
+        light_e + light_m + light_f + ['財報備註'],
+        light_rows,
+    )
+
+    # 9. 產生先看說明.md
+    failed_sources = [s for s in sources if s.get('狀態') == 'failed']
+    title_prefix = (episode.upper() + ' ') if episode else ''
+    md_lines = [
+        '# %s選股料：先看這張' % title_prefix,
+        '',
+        '資料到 %s 收盤。這包只有資料，照代號或日期排，**沒有排名、沒有推薦，也沒有替你選**。' % wd_label(d1),
+        '',
+        '| 檔名 | 裡面是什麼 | 筆數 |',
+        '|---|---|---|',
+        '| `6-選股料-1-全市場.csv` | 上市、上櫃每檔一列：%s 和 %s 收盤、這週漲跌、反轉／安靜／動能、法人買賣超 | %d |' % (d0[5:], d1[5:], files_meta['market']['rows']),
+        '| `6-選股料-2-下週事件.csv` | %s 到 %s 的法說會、股東會、除權息，附出處 | %d |' % (window_days[0][5:] if window_days else NO, window_days[-1][5:] if window_days else NO, files_meta['events']['rows']),
+        '| `6-選股料-3-財報.csv` | %d 月營收和年增、%d %s 營收／毛利率／營益率，旁邊就是去年同季 | %d |' % (rm, cur_y, q_name, files_meta['financials']['rows']),
+    ]
+    if 'news' in files_meta:
+        md_lines.append('| `6-選股料-4-重大公告.csv` | 重大公告 | %d |' % files_meta['news']['rows'])
+    md_lines.append('| `6-選股料-5-備用輕量.csv` | 下週事件＋該檔收盤／法人／財報合併輕量版 | %d |' % files_meta['light']['rows'])
+    md_lines += [
+        '| `6-選股料-0-資料說明.json` | 每一欄的來源網址、資料日、抓取時間和檔案指紋。給工具看的 | |',
+        '',
+        '## 怎麼用',
+        '- 找候選走兩條路：一條從「下週事件」開始，一條從同一條供應鏈開始。兩條都要有。',
+        '- 「產業」是官方的大分類，不等於同一條供應鏈，供應鏈要你自己判斷。',
+        '- **法人買賣超只能用來剔除，不能當選股理由。**',
+        '- 漲跌是兩個收盤直接相除，沒有還原除權息；這週有除權息的，備註有寫。漲超過 3% 是動能，不能放進偷偷埋伏；跌超過 3% 是反轉；中間是安靜。',
+        '- 寫「沒有」就是官方沒有這個數字，不要當成 0。',
+        '',
+        '## 已經知道缺的',
+    ]
+    if not institutional_complete:
+        miss_mk = []
+        if not twse_flow_complete:
+            miss_mk.append('上市')
+        if not tpex_flow_complete:
+            miss_mk.append('上櫃')
+        md_lines.append('- %s三大法人尚未齊全，相關欄位寫「沒有」，下一包補齊。' % '、'.join(miss_mk))
+    if 'news' not in files_meta:
+        md_lines.append('- 重大公告這次沒有抓到，略過 `6-選股料-4-重大公告.csv`。')
+    if miss_close:
+        md_lines.append('- 有 %d 檔缺其中一天的收盤（沒有成交或沒有掛牌），漲跌寫「沒有」。' % len(miss_close))
+    if neg_q:
+        md_lines.append('- 有 %d 家單季營收相減是負的（公司重編或沖銷），備註有寫，不要拿來比。' % neg_q)
+    if alias_diff:
+        md_lines.append('- 有 %d 檔的名稱，行情表和公司名冊寫法不同。表裡用行情表的名稱，備註寫名冊的。稿子請照行情表的名稱。' % alias_diff)
+    for s in failed_sources:
+        md_lines.append('- %s 抓取失敗：%s' % (s['欄位'], s.get('原因', '未知')))
+    md_lines.append('- 法說會和股東會是公司已經公告的，之後還會增加或改期。')
+    (out / '6-選股料-0-先看說明.md').write_text('\n'.join(md_lines) + '\n', encoding='utf-8')
+
+    # 10. 最後才寫資料說明.json（中斷時不會看起來像完整包）
+    manifest = {
+        'schema': 'ambush-data/v1',
+        'prev_close_date': d0,
+        'last_close_date': d1,
+        'week_days': week_days,
+        'window_days': window_days,
+        'generated_at': ts_now(),
+        'institutional_complete': institutional_complete,
+        'files': files_meta,
+        'sources': sources,
+    }
+    (out / '6-選股料-0-資料說明.json').write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=1) + '\n',
+        encoding='utf-8',
+    )
+    return manifest
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--air-date', required=True, help='播出日 YYYY-MM-DD（必須是週五）')
+    parser.add_argument('--out', required=True, help='輸出資料夾')
+    parser.add_argument('--raw-dir', help='保存本輪原始抓檔的資料夾')
+    parser.add_argument('--cache-dir', help='只快取不會變動的歷史檔（去年/上一季財報彙總、休市表）')
+    parser.add_argument('--holidays', action='append', help='官方休市表 JSON 檔（可重複）')
+    parser.add_argument('--episode', help='集數標籤（例如 EP86），寫在先看說明標題')
+    parser.add_argument('--deadline-seconds', type=float, default=0.0, help='可選來源時限（秒）；0 代表不限')
+    parser.add_argument('--spacing', type=float, default=3.0, help='證交所／櫃買請求間隔（秒）')
+    parser.add_argument('--mops-spacing', type=float, default=8.0, help='公開資訊觀測站請求間隔（秒）')
+    parser.add_argument('--timeout', type=float, default=30.0, help='JSON 請求逾時（秒）')
+    parser.add_argument('--mops-timeout', type=float, default=90.0, help='MOPS 請求逾時（秒）')
+    args = parser.parse_args(argv)
+    try:
+        manifest = build_ambush_data(
+            air_date=args.air_date,
+            out_dir=args.out,
+            raw_dir=args.raw_dir,
+            cache_dir=args.cache_dir,
+            holiday_files=args.holidays,
+            episode=args.episode,
+            deadline_seconds=args.deadline_seconds,
+            spacing=args.spacing,
+            mops_spacing=args.mops_spacing,
+            timeout=args.timeout,
+            mops_timeout=args.mops_timeout,
+        )
+    except Exception as err:
+        print('STOPPED: %s' % err, file=sys.stderr)
+        return 2
+    print(json.dumps({
+        'status': 'OK',
+        'prev_close_date': manifest['prev_close_date'],
+        'last_close_date': manifest['last_close_date'],
+        'institutional_complete': manifest['institutional_complete'],
+        'files': {k: v['rows'] for k, v in manifest['files'].items()},
+    }, ensure_ascii=False))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

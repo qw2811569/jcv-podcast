@@ -486,6 +486,27 @@ def status_projection(row):
             and row.get('operation') == 'update_or_create_unique' and row.get('publish_last') is False)
 
 
+AMBUSH_FEED_MIMES = {
+    '6-選股料-0-先看說明.md': 'text/markdown',
+    '6-選股料-0-資料說明.json': 'application/json',
+    '6-選股料-1-全市場.csv': 'text/csv',
+    '6-選股料-2-下週事件.csv': 'text/csv',
+    '6-選股料-3-財報.csv': 'text/csv',
+    '6-選股料-4-重大公告.csv': 'text/csv',
+    '6-選股料-5-備用輕量.csv': 'text/csv',
+}
+
+
+def ambush_feed_projection(row):
+    name = row.get('file_name')
+    return (name in AMBUSH_FEED_MIMES
+            and row.get('source') == 'generated ambush data:' + name
+            and row.get('folder_id') == INBOX_FOLDER
+            and row.get('mime_type') == AMBUSH_FEED_MIMES[name]
+            and row.get('operation') == 'update_or_create_unique'
+            and row.get('publish_last') is False)
+
+
 def verify_upload_events(ready, delivered, final):
     """Replay frozen Apps call envelopes, never invoke an uploader or trust DONE alone.
 
@@ -641,9 +662,9 @@ def verify_upload_events(ready, delivered, final):
                     raise ValueError('EVENT_CREATE_REQUIRES_ABSENT_UNIQUE_NAME')
             elif len(same) != 1 or same[0].get('id') != ident or ident not in before_raw:
                 raise ValueError('EVENT_UPDATE_REQUIRES_UNIQUE_BEFORE_RAW')
-            elif ident != packet_id and final.get('feed_number') == 2 and not status_projection(row):
+            elif ident != packet_id and final.get('feed_number') == 2 and not status_projection(row) and not ambush_feed_projection(row):
                 raise ValueError('SECOND_FEED_IMMUTABLE_SOURCE_UPDATE')
-            elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note' and not status_projection(row):
+            elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note' and not status_projection(row) and not ambush_feed_projection(row):
                 raise ValueError('EVENT_IMMUTABLE_SOURCE_UPDATE')
             if args.get('file_uri') != row['local_path'] or args.get('mime_type') != row['mime_type'] \
                     or any(args.get(key) for key in ('name', 'addParents', 'removeParents')) \
@@ -680,7 +701,7 @@ def verify_upload_events(ready, delivered, final):
             if len(content) != row['bytes'] or hashlib.sha256(content).hexdigest() != row['sha256']:
                 # Before raw is preserved for an allowed update, never counted as final readback.
                 if ident not in mutations and (ident == packet_id or row['folder_id'] == '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
-                                               or row.get('source') == 'generated routing note' or status_projection(row)):
+                                               or row.get('source') == 'generated routing note' or status_projection(row) or ambush_feed_projection(row)):
                     continue
                 raise ValueError('EVENT_RAW_BYTES_MISMATCH')
             if early_created:
@@ -1026,7 +1047,7 @@ def api_upload_manifest(ready, final, attempt_dir):
             raise ValueError('API_ORIGINAL_ROW_INVALID: ' + str(row.get('file_name')))
         if operation == 'upload_or_reuse_exact':
             add(row, row['file_name'], 'create_or_reuse_exact')
-        elif operation == 'update_or_create_unique' and (status_projection(row) or (
+        elif operation == 'update_or_create_unique' and (status_projection(row) or ambush_feed_projection(row) or (
                 row.get('source') == 'generated routing note' and not feed_two)):
             add(row, row['file_name'], 'update_or_create_unique')
         else:
@@ -3085,6 +3106,8 @@ def main(argv=None):
                     run / 'prior-deliveries.json', mac_local=mac_local,
                 )
             command += ['--previous-manifest', previous_manifest]
+        if slot == 'fri':
+            command += ['--ambush-cache-dir', str(args.run_root / 'ambush-cache')]
         result = subprocess.run(command, capture_output=True, text=True, timeout=retry.timeout(5700) if retry else 5700)
         (run / 'preparation.log').write_text(feed_status.redact(result.stdout + result.stderr))
         lines = [line for line in result.stdout.splitlines() if line.startswith('{')]

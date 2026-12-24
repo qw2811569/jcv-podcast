@@ -674,6 +674,9 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False, o
     for relative in ['holdings-disclosure-ledger.json', 'predictions.json', 'event-horizon.json',
                      'review/error-ledger.jsonl', 'data/industry-map-series-state.json', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
         add(relative)
+    ambush_result = f'data/ambush-results/{episode}.md'
+    if (root / ambush_result).exists() or (root / ambush_result).is_symlink():
+        add(ambush_result)
     # Brief is the producer's source map. Follow only named, bounded P3 files; no external checkout.
     for row in list(files):
         if row['path'].endswith(('brief.research.json', 'brief.writing.json')):

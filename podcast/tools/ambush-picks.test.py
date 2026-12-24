@@ -581,6 +581,46 @@ class AmbushPicksTest(unittest.TestCase):
         self.assertEqual(re_bad.returncode, 1)
         self.assertIn('[IDENTITY]', re_bad.stdout)
 
+    def test_packager_exports_only_committed_bytes_and_exact_source_sha(self):
+        import importlib.util
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location('ambush_package', ROOT / 'podcast/tools/package-ambush-picks.py')
+        pack = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pack)
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / 'repo'
+            repo.mkdir()
+            for _, relative in pack.SOURCES.items():
+                p = repo / relative
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes((ROOT / relative).read_bytes())
+
+            def git(*args):
+                return subprocess.check_output(['git', '-C', str(repo), *args], stderr=subprocess.DEVNULL, text=True).strip()
+
+            git('init', '-q')
+            git('add', '.')
+            git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'fixture')
+            with patch.object(pack, 'ROOT', repo):
+                out = Path(tmp) / 'bundle'
+                result = pack.package(out)
+                self.assertEqual(result['source_commit'], git('rev-parse', 'HEAD'))
+                manifest = json.loads((out / 'bundle-manifest.json').read_bytes())
+                self.assertEqual(manifest['schema'], 'ambush-picks-bundle/v1')
+                self.assertEqual(manifest['target_dir'], 'dev-channel/tools/ambush-picks')
+                for row in manifest['files']:
+                    self.assertEqual((out / row['file_name']).read_bytes(), (repo / row['repo_path']).read_bytes())
+                    self.assertEqual(hashlib.sha256((out / row['file_name']).read_bytes()).hexdigest(), row['sha256'])
+                for line in (out / 'SHA256SUMS').read_text().splitlines():
+                    digest, name = line.split('  ', 1)
+                    self.assertEqual(hashlib.sha256((out / name).read_bytes()).hexdigest(), digest)
+                with self.assertRaises(FileExistsError):
+                    pack.package(out)
+                (repo / pack.SOURCES['README.md']).write_text('dirty')
+                with self.assertRaisesRegex(ValueError, 'UNCOMMITTED_TOOL_SOURCE'):
+                    pack.package(Path(tmp) / 'bad')
+                self.assertFalse((Path(tmp) / 'bad').exists())
+
 
 TOOL_V101 = ROOT / 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.1.py'
 LIGHT_M = ['產業', f'{PREV_DATE}收盤', f'{LAST_DATE}收盤', '這週漲跌%', '屬於', '外資買賣超(張)', '投信買賣超(張)', '外資每日(張)', '投信每日(張)', '備註']
