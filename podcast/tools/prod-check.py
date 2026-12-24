@@ -484,21 +484,24 @@ class Audit:
         latest = max((d for d, _ in weekly), default=None)
         unsettled = [d for d, e in weekly if not e.get('settlement_ref')]
         dates = [self.episode(d) or iso(d) for d in unsettled[-6:]]
-        selection = None
-        for offset in range(35):
-            d = self.settled.date() - DAY * offset
-            if d.weekday() != 4 or d in MAINLINE_WEEKLY_DISABLED_DATES:
-                continue
-            slot_hm = 2110 if (is_v4 and d >= V4_SCHEDULE_START) else 1800
-            if at(d, slot_hm) <= self.settled:
-                skipped = self.idle(d)
-                if skipped is None:
-                    selection = None
-                    break
-                if skipped:
+        if not is_v4:
+            selection = due(self.settled, {4: (1800,)}, self.idle)
+        else:
+            selection = None
+            for offset in range(35):
+                d = self.settled.date() - DAY * offset
+                if d.weekday() != 4:
                     continue
-                selection = at(d, slot_hm)
-                break
+                slot_hm = 2110 if d >= V4_SCHEDULE_START else 1800
+                if at(d, slot_hm) <= self.settled:
+                    skipped = self.idle(d)
+                    if skipped is None:
+                        selection = None
+                        break
+                    if skipped:
+                        continue
+                    selection = at(d, slot_hm)
+                    break
         self.add('research-mainline', '研究主線週度紀錄', latest, selection and selection.date(),
                  f'未結算 {len(unsettled)} 筆 ' + '、'.join(dates))
 

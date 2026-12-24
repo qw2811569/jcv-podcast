@@ -283,7 +283,7 @@ function failure(step, source, error) {
         : 'INVALID_OR_MISSING_' + step.slice('mainline-'.length) }
   }
   const reason = step === 'definition-lock' && error.code === 'ENOENT' ? 'MISSING_DEFINITION_LOCK' : undefined
-  return { status: ['scan', 'reveal', 'definition-lock'].includes(step) ? 'BLOCKED' : 'COMMAND_FAILED',
+  return { status: ['scan', 'ledger', 'reveal', 'definition-lock'].includes(step) ? 'BLOCKED' : 'COMMAND_FAILED',
     step, source, reason, exit_code: error.exitCode }
 }
 

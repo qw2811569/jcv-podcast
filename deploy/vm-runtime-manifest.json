@@ -1623,7 +1623,7 @@
     },
     {
       "path": "podcast/tools/prod-check.py",
-      "sha256": "343b7ee68d0b054d663f7195bfa071050838766b4380a6b00dd7a22673d718df"
+      "sha256": "1f57eaca9fef4bc82cdf8c369519b616f491e6de4177ba514194e0ac48608e53"
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",
@@ -1783,7 +1783,7 @@
     },
     {
       "path": "podcast/tools/run-research-mainline-weekly.mjs",
-      "sha256": "c1cd7ec15094fbf262bc6844c1cdad602e7d6e0411060acf59c916519ea0c954"
+      "sha256": "b46e3fecb5b50c7316503fc86b6617676442bd7342b9b0837c614ec561c39f23"
     },
     {
       "path": "podcast/tools/run-research-mainline-writer-picks.mjs",

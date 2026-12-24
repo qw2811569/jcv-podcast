@@ -1832,7 +1832,7 @@ cp.write_text(str((int(cp.read_text()) if cp.exists() else 0) + 1))
       run(_dir, script) { ran2.push(script) },
       notify(_dir, title, body) { alerts2.push({ title, body }) },
     })
-    assert.equal(badRes.status, 'COMMAND_FAILED')
+    assert.equal(badRes.status, 'BLOCKED')
     assert.equal(ran2.length, 0)
     assert.equal(alerts2.length, 1)
     assert.match(alerts2[0].title, /正式帳驗不過/)
