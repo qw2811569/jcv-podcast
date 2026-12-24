@@ -1,0 +1,2669 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+
+import {
+  CANONICAL_RESEARCH_MAINLINE_INDEX,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+  RESEARCH_MAINLINE_POLICY_CONTRACT_V3,
+  RESEARCH_MAINLINE_POLICY_CONTRACT_V4,
+  RESEARCH_MAINLINE_STRATEGY_ID,
+  parseResearchMainlineTradingCalendar,
+  validateResearchMainlineIssuance,
+} from './lib/research-mainline-strategy.mjs'
+import {
+  AMBUSH_RESULTS_DIR_REL,
+  DEFAULT_AMBUSH_CHECKER_REL,
+  DEFAULT_AMBUSH_DATA_BUILDER_REL,
+  resolveWriterCloseDates,
+  runWriterPicks,
+  writerPicksScheduleAction,
+} from './lib/research-mainline-writer-picks.mjs'
+import { inspectResearchMainlinePreflight } from './lib/research-mainline-preflight.mjs'
+import { runResearchMainlineJob } from './lib/research-mainline-job.mjs'
+// run-podcast-release-job.mjs transitively imports parse5 (installed in CI via npm ci).
+let planRelease = null
+try {
+  ;({ planRelease } = await import('./run-podcast-release-job.mjs'))
+} catch (error) {
+  if (error?.code !== 'ERR_MODULE_NOT_FOUND' || !String(error.message).includes('parse5')) throw error
+}
+import { runWeekly } from './run-research-mainline-weekly.mjs'
+import { main as writerPicksMain } from './run-research-mainline-writer-picks.mjs'
+import { switchResearchMainlinePolicy } from './switch-research-mainline-policy.mjs'
+import { recordMainlineCorrectionAsync } from './record-research-mainline-correction.mjs'
+import { checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
+import { prepareMainlineEvidence, settleResearchMainline } from './settle-research-mainline.mjs'
+import { classifyLaneResult } from './lib/production-notify.mjs'
+
+const REPO_PODCAST = path.resolve(import.meta.dirname, '..')
+const POLICY_V1_REL = 'data/strategy-evaluation/research-mainline-shadow-policy-v1.json'
+const POLICY_V2_REL = 'data/strategy-evaluation/research-mainline-shadow-policy-v2.json'
+const POLICY_V3_REL = 'data/strategy-evaluation/research-mainline-shadow-policy-v3.json'
+const POLICY_V4_REL = 'data/strategy-evaluation/research-mainline-shadow-policy-v4.json'
+const AUTH_V2_REL = 'data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json'
+const AUTH_V3_REL = 'data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json'
+const AUTH_V4_REL = 'data/strategy-evaluation/research-mainline-shadow-v4-amendment-authority-2026-12-24.json'
+
+const sha = raw => createHash('sha256').update(raw).digest('hex')
+const jsonBuf = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8')
+
+function copyStrategyPolicies(root) {
+  for (const rel of [POLICY_V1_REL, POLICY_V2_REL, POLICY_V3_REL, POLICY_V4_REL, AUTH_V2_REL, AUTH_V3_REL, AUTH_V4_REL]) {
+    const src = path.join(REPO_PODCAST, rel)
+    const dst = path.join(root, rel)
+    fs.mkdirSync(path.dirname(dst), { recursive: true })
+    fs.copyFileSync(src, dst)
+  }
+}
+
+function writeFile(root, rel, content) {
+  const full = path.join(root, rel)
+  fs.mkdirSync(path.dirname(full), { recursive: true })
+  const raw = Buffer.isBuffer(content) ? content : Buffer.from(String(content), 'utf8')
+  fs.writeFileSync(full, raw)
+  return { path: rel, sha256: sha(raw), bytes: raw.length, raw }
+}
+
+function makeHolidayCalendar(year, rows = []) {
+  return jsonBuf({
+    stat: 'ok',
+    queryYear: year,
+    date: `${year}0101`,
+    title: `${year - 1911} 年市場開休市日期`,
+    fields: ['日期', '名稱', '說明'],
+    data: rows,
+    total: rows.length,
+  })
+}
+
+function makeTempPodcast(t, {
+  episode = 'ep86',
+  airDate = '2027-01-01',
+  policyVersion = 'v4',
+  revealEpisode = 'ep87',
+  revealAirDate = '2027-01-08',
+  priorEntries = [],
+  calendar2027Rows = [['2027-01-01', '中華民國開國紀念日', '放假一日']],
+  calendar2026Rows = [['2026-12-25', '行憲紀念日', '放假一日']],
+} = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp89-wp-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  copyStrategyPolicies(root)
+  const policyRel = policyVersion === 'v4' ? POLICY_V4_REL : POLICY_V3_REL
+  const policyRaw = fs.readFileSync(path.join(root, policyRel))
+  const policy = JSON.parse(policyRaw.toString('utf8'))
+  const index = {
+    contract_version: 'research-mainline-shadow-index-v1',
+    strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+    active_policy_ref: { path: policyRel, version: policy.policy_version, sha256: sha(policyRaw) },
+    entries: priorEntries,
+    reviews: [],
+  }
+  writeFile(root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(index))
+
+  const epNum = Number(episode.slice(2))
+  const revNum = Number(revealEpisode.slice(2))
+  const registry = {
+    schema_version: 1,
+    active_episode: episode,
+    episodes: {
+      [episode]: { episode: epNum, air_date: airDate, weekday: 'fri', slot_type: 'fri', status: 'in_production', exception: null },
+      [revealEpisode]: { episode: revNum, air_date: revealAirDate, weekday: 'fri', slot_type: 'fri', status: 'planned', exception: null },
+    },
+  }
+  writeFile(root, 'episode-registry.json', jsonBuf(registry))
+
+  const calYear = Number(airDate.slice(0, 4))
+  let calRaw
+  if (calYear === 2026) {
+    const raw2026 = makeHolidayCalendar(2026, calendar2026Rows)
+    const raw2027 = makeHolidayCalendar(2027, calendar2027Rows)
+    calRaw = jsonBuf({
+      schema: 'twse-holiday-schedule-years/v1',
+      originals: [
+        { year: 2026, source: `https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date=20260101`, sha256: sha(raw2026), raw: raw2026.toString('utf8') },
+        { year: 2027, source: `https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date=20270101`, sha256: sha(raw2027), raw: raw2027.toString('utf8') },
+      ],
+    })
+  } else {
+    calRaw = makeHolidayCalendar(calYear, calendar2027Rows)
+  }
+  const calRef = writeFile(root, `${episode}/research-mainline-trading-calendar-${airDate}.json`, calRaw)
+  const priorCal = parseResearchMainlineTradingCalendar(makeHolidayCalendar(2026, calendar2026Rows))
+  return { root, episode, airDate, revealEpisode, policy, policyRef: index.active_policy_ref, calRef, priorCal, calendar: parseResearchMainlineTradingCalendar(calRaw) }
+}
+
+function writeFakePythonTools(root, { counterFile = null } = {}) {
+  const builderScript = `#!/usr/bin/env python3
+import argparse, hashlib, json, pathlib, os, sys
+p = argparse.ArgumentParser()
+p.add_argument('--air-date', required=True)
+p.add_argument('--out', required=True)
+p.add_argument('--episode', default='')
+p.add_argument('--cache-dir', default='')
+p.add_argument('--deadline-seconds', type=float, default=0.0)
+p.add_argument('--holidays', action='append', default=[])
+args = p.parse_args()
+last_close = '2026-12-31' if args.air_date == '2027-01-01' else args.air_date
+counter = os.environ.get('FAKE_BUILDER_COUNTER', ${JSON.stringify(counterFile ?? '')})
+if counter:
+    path = pathlib.Path(counter)
+    n = int(path.read_text()) if path.exists() else 0
+    path.write_text(str(n + 1))
+if os.environ.get('FAKE_BUILDER_FAIL') == '1':
+    sys.stderr.write('upstream timeout\\n')
+    sys.exit(1)
+out = pathlib.Path(args.out)
+out.mkdir(parents=True, exist_ok=True)
+(out / '6-選股料-0-先看說明.md').write_text(f'# ambush data {last_close}\\n', encoding='utf-8')
+files_meta = {}
+for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選股料-2-下週事件.csv'), ('financials', '6-選股料-3-財報.csv'), ('news', '6-選股料-4-重大公告.csv')]:
+    raw = ('code,name\\n9901,測試甲\\n9902,測試乙\\n').encode('utf-8')
+    (out / name).write_bytes(raw)
+    files_meta[key] = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': 2}
+manifest = {
+    'schema': 'ambush-data/v1',
+    'prev_close_date': '2026-12-24',
+    'last_close_date': last_close,
+    'week_days': ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+    'window_days': ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+    'files': files_meta,
+}
+(out / '6-選股料-0-資料說明.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
+`
+  const checkerScript = `#!/usr/bin/env python3
+import argparse, json, os, pathlib, sys
+argv = sys.argv[1:]
+if not argv or argv[0] != '檢查':
+    sys.stderr.write('expected subcommand 檢查\\n')
+    sys.exit(2)
+p = argparse.ArgumentParser()
+p.add_argument('--data', required=True)
+p.add_argument('--review', required=True)
+p.add_argument('--script', required=True)
+p.add_argument('--json', action='store_true')
+p.add_argument('--全套', '--full', dest='full', action='store_true')
+args = p.parse_args(argv[1:])
+mode = os.environ.get('FAKE_CHECKER_MODE', 'stock-ok')
+if mode == 'exit2':
+    sys.stderr.write('data unreadable\\n')
+    sys.exit(2)
+if mode.startswith('error:'):
+    code = mode.split(':', 1)[1]
+    print(json.dumps({
+        'ok': False,
+        'errors': [{'code': code, 'field': f'測試欄位-{code}', 'got': '錯值', 'expected': '正確值'}],
+        'unverified': ['測試未核對項'] if code == 'CATALYST' else [],
+        'record': None,
+    }, ensure_ascii=False))
+    sys.exit(1)
+if not pathlib.Path(args.data).is_dir() or not pathlib.Path(args.review).is_file() or not pathlib.Path(args.script).is_file():
+    sys.exit(2)
+review_text = pathlib.Path(args.review).read_text(encoding='utf-8')
+result_kind = '空手' if '空手' in mode or '空手測試' in review_text else '選股'
+owner_ok = None if mode == 'pending-owner' else '2027-01-01 17:30'
+pool = [
+    {'code': '9901', 'name': '測試甲', 'market': '上市', 'route': '下週有法說或公告', 'fully_researched': '是', 'week_change_pct': -1.0, 'reason': '假測試理由一'},
+    {'code': '9902', 'name': '測試乙', 'market': '上櫃', 'route': '同一條供應鏈', 'fully_researched': '是', 'week_change_pct': -3.5, 'reason': '假測試理由二'},
+]
+picks = [] if result_kind == '空手' else [
+    {
+        'code': '9901', 'name': '測試甲', 'market': '上市',
+        'prev_close_date': '2026-12-24', 'prev_close': 100.0,
+        'last_close_date': '2026-12-31', 'last_close': 99.0,
+        'week_change_pct': -1.0, 'price_lane': '安靜',
+        'reason': '假入選理由',
+        'latest_quarter': '營收 +10%',
+        'same_quarter_last_year': '營收 +2%',
+        'catalyst': '法說會',
+        'catalyst_date': '2027-01-06',
+        'catalyst_url': 'https://example.com/mops/9901',
+        'peer_comparison': '優於 9902 測試乙',
+        'invalidation': '跌破季線',
+    }
+]
+if 'r1' in review_text and picks:
+    picks[0]['code'] = '9902'
+    picks[0]['name'] = '測試乙'
+    picks[0]['market'] = '上櫃'
+    picks[0]['prev_close'] = 200.0
+    picks[0]['last_close'] = 193.0
+    picks[0]['week_change_pct'] = -3.5
+    picks[0]['price_lane'] = '反轉'
+unverified = ['催化網址無法自動連線'] if mode == 'unverified' else []
+print(json.dumps({
+    'ok': True,
+    'errors': [],
+    'unverified': unverified,
+    'record': {
+        'result': result_kind,
+        'picked_by': '寫稿對話',
+        'model': 'claude-test-model',
+        'owner_ok_at': owner_ok,
+        'cash_reason': '本週無符合條件標的' if result_kind == '空手' else '無',
+        'pool': pool,
+        'picks': picks,
+    }
+}, ensure_ascii=False))
+sys.exit(0)
+`
+  const builderRef = writeFile(root, DEFAULT_AMBUSH_DATA_BUILDER_REL, builderScript)
+  const checkerRef = writeFile(root, DEFAULT_AMBUSH_CHECKER_REL, checkerScript)
+  return { builderRef, checkerRef }
+}
+
+function writeRound(root, episode, revision, {
+  review = '# 稿件審核\n\n## 偷偷埋伏\n- r0\n',
+  script = '本週提到測試甲與測試乙。',
+  title = '# 標題\n',
+  complete = true,
+  at = '2027-01-01T09:45:12.529187+00:00',
+  dropFile = null,
+} = {}) {
+  const dirRel = `data/drive-received/${episode}/r${revision}`
+  const f1 = writeFile(root, `${dirRel}/broadcast-script.md`, script)
+  const f2 = writeFile(root, `${dirRel}/title-and-description.md`, title)
+  const f3 = writeFile(root, `${dirRel}/candidate-review.md`, review)
+  const files = [f1, f2, f3]
+    .filter(f => path.basename(f.path) !== dropFile)
+    .map(f => ({ name: path.basename(f.path), sha256: f.sha256, bytes: f.bytes }))
+  if (dropFile) fs.unlinkSync(path.join(root, dirRel, dropFile))
+  const receipt = { episode, revision, complete: dropFile ? false : complete, at, files }
+  return writeFile(root, `${dirRel}/receipt.json`, jsonBuf(receipt))
+}
+
+function writeCardData(root, episode, revision, { scriptRound, ambushCodes }) {
+  const dirRel = `data/drive-received/${episode}/cards/r${revision}`
+  const card = {
+    scriptRound,
+    series: [{
+      key: 'whofirst',
+      data: {
+        next: ambushCodes.map(code => ({ pos: '偷偷埋伏', code })),
+      },
+    }],
+  }
+  const f = writeFile(root, `${dirRel}/card-data.json`, jsonBuf(card))
+  writeFile(root, `${dirRel}/receipt.json`, jsonBuf({
+    episode, revision, complete: true, at: '2027-01-01T10:00:40.529187+00:00',
+    files: [{ name: 'card-data.json', sha256: f.sha256, bytes: f.bytes }],
+  }))
+}
+
+function makeFakeNotify() {
+  const sent = []
+  const seen = new Set()
+  const notify = async ({ title, body, once }) => {
+    const key = sha(Buffer.from(`${title}\n${body}`))
+    if (once && seen.has(key)) return { action: 'suppressed_duplicate', key }
+    seen.add(key)
+    sent.push({ title, body, key })
+    return { action: 'sent', key }
+  }
+  return { sent, notify }
+}
+
+function makeV4IssuanceObj({
+  episode = 'ep84',
+  sequence = 1,
+  selectionDate = '2026-12-25',
+  entryDate = '2026-12-28',
+  exitDate = '2026-12-31',
+  skippedClosedDates = ['2027-01-01'],
+  policyRef,
+  calRef,
+  reviewRef,
+  scriptRef,
+  receiptRef,
+  publishedRef = null,
+  receivedAt = '2026-12-25T10:00:40.529Z',
+  issuedAt = '2026-12-25T10:00:40.529Z',
+  issuedAtInferred = true,
+  verifierToolSha256 = null,
+  toolRef = null,
+  dataRefs = [],
+  picks = [],
+  cashReason = '本週無符合條件標的',
+}) {
+  const isCash = picks.length === 0
+  return {
+    contract_version: RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+    strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+    episode,
+    cohort_kind: 'WEEKLY',
+    sequence,
+    status: 'FROZEN',
+    selection_date: selectionDate,
+    issued_at: issuedAt,
+    evidence_as_of: selectionDate,
+    policy_ref: policyRef,
+    selection_provenance: {
+      picker_channel: '寫稿對話',
+      picker_model: 'claude-test-model',
+      owner_approved_at: '2026-12-25 17:30',
+      revision: 0,
+      received_at: receivedAt,
+      issued_at_inferred: issuedAtInferred,
+      verifier_tool_sha256: verifierToolSha256,
+    },
+    candidate_pool: [
+      { stock_id: '9901', name: '測試甲', market: 'TWSE', discovery_source: '下週有法說或公告', deep_dived: true, prior_week_return_pct: -1, decision_reason: '測試一' },
+      { stock_id: '9902', name: '測試乙', market: 'TPEx', discovery_source: '同一條供應鏈', deep_dived: true, prior_week_return_pct: -3.5, decision_reason: '測試二' },
+    ],
+    execution: {
+      entry_date: entryDate,
+      entry_timing: 'FIRST_TRADING_DAY_OPEN',
+      exit_date: exitDate,
+      skipped_closed_dates: skippedClosedDates,
+      friday_close_entry_allowed: false,
+    },
+    calls: isCash ? [{ kind: 'CASH', reason: cashReason }] : picks,
+    source_refs: [
+      { role: 'CANDIDATE_REVIEW', path: reviewRef.path, sha256: reviewRef.sha256 },
+      { role: 'BROADCAST_SCRIPT', path: scriptRef.path, sha256: scriptRef.sha256 },
+      { role: 'DELIVERY_RECEIPT', path: receiptRef.path, sha256: receiptRef.sha256 },
+      { role: 'CALENDAR', path: calRef.path, sha256: calRef.sha256 },
+      ...(toolRef ? [{ role: 'VERIFIER_TOOL', path: toolRef.path, sha256: toolRef.sha256 }] : []),
+      ...dataRefs,
+      ...(publishedRef ? [{ role: 'PUBLISHED_PICKS', path: publishedRef.path, sha256: publishedRef.sha256 }] : []),
+    ],
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 1. Zero model calls (PATH trap + import graph + v4 guard in old job)
+// ---------------------------------------------------------------------------
+test('1. 排程路徑叫不到任何模型、不引用舊 job、舊 job 遇 v4 立即停', async t => {
+  const f = makeTempPodcast(t)
+  writeFakePythonTools(f.root)
+  writeRound(f.root, 'ep86', 0)
+
+  const trapDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp89-trap-'))
+  t.after(() => fs.rmSync(trapDir, { recursive: true, force: true }))
+  const marker = path.join(trapDir, 'model-called.log')
+  for (const bin of ['codex', 'claude', 'agy', 'launch-codex.sh']) {
+    const p = path.join(trapDir, bin)
+    fs.writeFileSync(p, `#!/bin/sh\necho ${bin} >> ${JSON.stringify(marker)}\nexit 99\n`, { mode: 0o755 })
+  }
+  const trapEnv = { ...process.env, PATH: `${trapDir}:${process.env.PATH}` }
+
+  for (const mode of ['stock-ok', 'error:PRICE', 'cash-ok']) {
+    const { notify } = makeFakeNotify()
+    const res = await runWriterPicks({
+      podcastDir: f.root,
+      mode: 'verify',
+      episode: 'ep86',
+      now: new Date('2027-01-01T18:30:00+08:00'),
+      priorYearCalendar: f.priorCal,
+      env: { ...trapEnv, FAKE_CHECKER_MODE: mode },
+      notify,
+    })
+    assert.equal(res.model_calls, 0)
+  }
+  // Spawn the real CLI subprocess with poisoned PATH & launcher
+  const fCli = makeTempPodcast(t)
+  writeFakePythonTools(fCli.root)
+  writeRound(fCli.root, 'ep86', 0)
+  const cli = spawnSync(process.execPath, [
+    path.join(REPO_PODCAST, 'tools/run-research-mainline-writer-picks.mjs'),
+    '--verify',
+    '--podcast-dir', fCli.root,
+    '--now', '2027-01-01T21:10:00+08:00',
+  ], {
+    env: { ...trapEnv, PODCAST_DISABLE_TELEGRAM_ALERT: '1', PODCAST_DISABLE_DESKTOP_ALERT: '1' },
+    encoding: 'utf8',
+  })
+  assert.equal(cli.status, 0, cli.stderr || cli.stdout)
+  assert.equal(JSON.parse(cli.stdout).model_calls, 0)
+  assert.equal(JSON.parse(cli.stdout).status, 'VERIFIED_OK')
+  // Missing draft case
+  const f2 = makeTempPodcast(t)
+  writeFakePythonTools(f2.root)
+  const { notify } = makeFakeNotify()
+  const missing = await runWriterPicks({
+    podcastDir: f2.root,
+    mode: 'verify',
+    episode: 'ep86',
+    now: new Date('2027-01-01T18:30:00+08:00'),
+    priorYearCalendar: f2.priorCal,
+    env: trapEnv,
+    notify,
+  })
+  assert.equal(missing.status, 'NO_DRAFT_RECEIVED')
+  assert.equal(fs.existsSync(marker), false, 'fake codex/claude/agy must never be invoked')
+
+  // Static import graph: weekly / writer-picks / preflight must not reference research-mainline-job
+  for (const file of [
+    'tools/run-research-mainline-weekly.mjs',
+    'tools/run-research-mainline-writer-picks.mjs',
+    'tools/lib/research-mainline-writer-picks.mjs',
+    'tools/lib/research-mainline-preflight.mjs',
+  ]) {
+    const text = fs.readFileSync(path.join(REPO_PODCAST, file), 'utf8')
+    assert.doesNotMatch(text, /['"]\.\/research-mainline-job\.mjs['"]|['"]run-research-mainline-job\.mjs['"]/, `${file} must not import/call legacy job`)
+  }
+
+  // Legacy runResearchMainlineJob must refuse v4 before invoking modelRunner
+  let calledModel = false
+  const blocked = await runResearchMainlineJob({
+    podcastDir: f.root,
+    episode: 'ep86',
+    now: new Date('2027-01-01T18:30:00+08:00'),
+    modelRunner: async () => { calledModel = true; throw new Error('must not call') },
+  })
+  assert.equal(calledModel, false)
+  assert.equal(blocked.status, 'WRITER_PICKS_POLICY_ACTIVE')
+  assert.match(blocked.next_action ?? blocked.error ?? '', /寫稿端/)
+})
+
+// ---------------------------------------------------------------------------
+// 2. All 7 error codes propagate through Python tool -> result report + Telegram
+//    plus boundary validation & card reminder (non-blocking)
+// ---------------------------------------------------------------------------
+test('2. Python 工具 7 種錯誤碼一路傳到結果檔和通知，圖卡不一致只提醒不擋', async t => {
+  const f = makeTempPodcast(t)
+  writeFakePythonTools(f.root)
+  writeRound(f.root, 'ep86', 0)
+  // Card mismatch with matching scriptRound must ONLY remind, not block!
+  writeCardData(f.root, 'ep86', 0, { scriptRound: 0, ambushCodes: ['9902'] })
+
+  for (const code of ['COUNT', 'POOL', 'IDENTITY', 'PRICE', 'CATALYST', 'CONSISTENCY', 'FORMAT']) {
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({
+      podcastDir: f.root,
+      mode: 'verify',
+      episode: 'ep86',
+      now: new Date('2027-01-01T18:30:00+08:00'),
+      priorYearCalendar: f.priorCal,
+      env: { ...process.env, FAKE_CHECKER_MODE: `error:${code}` },
+      notify,
+    })
+    assert.equal(res.status, 'VERIFY_FAILED')
+    assert.equal(res.errors[0].code, code)
+    assert.equal(sent.length, 1)
+    assert.match(sent[0].body, new RegExp(`\\[${code}\\]`))
+    const report = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(report, new RegExp(`\\[${code}\\]`))
+    assert.match(report, /寫了「錯值」／應該「正確值」/)
+  }
+
+  // Pass with card mismatch -> STILL passes, reminder present, Telegram silent!
+  const { sent, notify } = makeFakeNotify()
+  const ok = await runWriterPicks({
+    podcastDir: f.root,
+    mode: 'issue',
+    episode: 'ep86',
+    now: new Date('2027-01-01T21:10:00+08:00'),
+    priorYearCalendar: f.priorCal,
+    env: { ...process.env, FAKE_CHECKER_MODE: 'stock-ok' },
+    notify,
+  })
+  assert.equal(ok.status, 'ISSUED')
+  assert.equal(sent.length, 0)
+  assert.ok(ok.reminders.some(r => r.includes('只提醒不擋')))
+  const report = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+  assert.match(report, /已發行入帳/)
+  assert.match(report, /只提醒不擋/)
+
+  // Boundary checks on v4 issuance validator: +3.00% ok, +3.01% fail, -3.00% QUIET, -3.01% REVERSAL
+  const baseDir = path.join(f.root, 'data/drive-received/ep86/r0')
+  const toolSha = sha(fs.readFileSync(path.join(f.root, DEFAULT_AMBUSH_CHECKER_REL)))
+  const baseArgs = {
+    episode: 'ep86',
+    selectionDate: '2027-01-01',
+    entryDate: '2027-01-04',
+    exitDate: '2027-01-08',
+    skippedClosedDates: [],
+    policyRef: f.policyRef,
+    calRef: f.calRef,
+    reviewRef: { path: 'data/drive-received/ep86/r0/candidate-review.md', sha256: sha(fs.readFileSync(path.join(baseDir, 'candidate-review.md'))) },
+    scriptRef: { path: 'data/drive-received/ep86/r0/broadcast-script.md', sha256: sha(fs.readFileSync(path.join(baseDir, 'broadcast-script.md'))) },
+    receiptRef: { path: 'data/drive-received/ep86/r0/receipt.json', sha256: sha(fs.readFileSync(path.join(baseDir, 'receipt.json'))) },
+    issuedAt: '2027-01-01T21:10:00+08:00',
+    receivedAt: '2027-01-01T09:45:12.529Z',
+    issuedAtInferred: false,
+    verifierToolSha256: toolSha,
+    toolRef: { path: 'ep86/research-mainline-verifier-tool-2027-01-01.py', sha256: toolSha },
+    dataRefs: [{ role: 'AMBUSH_DATA', path: 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json', sha256: '1'.repeat(64) }],
+  }
+  const mkPick = (close, pct, lane) => ({
+    kind: 'STOCK', stock_id: '9901', name: '測試甲', market: 'TWSE', editorial_label: 'AMBUSH',
+    prior_close_date: '2026-12-24', prior_close: 100, current_close_date: '2026-12-31', current_close: close,
+    prior_week_return_pct: pct, price_lane: lane, selection_reason: '測試', current_period_metrics: '測試',
+    prior_period_metrics: '測試', next_week_catalyst: '法說', catalyst_date: '2027-01-06',
+    catalyst_source_url: 'https://example.com/1', peer_comparison: '優於 9902', invalidation: '破線',
+  })
+  assert.doesNotThrow(() => validateResearchMainlineIssuance(makeV4IssuanceObj({ ...baseArgs, picks: [mkPick(103, 3, 'QUIET')] }), { policy: f.policy, calendar: f.calendar }))
+  assert.throws(() => validateResearchMainlineIssuance(makeV4IssuanceObj({ ...baseArgs, picks: [mkPick(103.01, 3.01, 'QUIET')] }), { policy: f.policy, calendar: f.calendar }), /超過 3%/)
+  assert.doesNotThrow(() => validateResearchMainlineIssuance(makeV4IssuanceObj({ ...baseArgs, picks: [mkPick(97, -3, 'QUIET')] }), { policy: f.policy, calendar: f.calendar }))
+  assert.doesNotThrow(() => validateResearchMainlineIssuance(makeV4IssuanceObj({ ...baseArgs, picks: [mkPick(96.99, -3.01, 'REVERSAL')] }), { policy: f.policy, calendar: f.calendar }))
+})
+
+// ---------------------------------------------------------------------------
+// 3. Time windows + preflight / release NOT_DUE before 21:10
+// ---------------------------------------------------------------------------
+test('3. 時間窗：18:30／20:10 只核對不發行，21:10 發行、重跑已發行，21:09 前不喊未發行', async t => {
+  const f = makeTempPodcast(t)
+  writeFakePythonTools(f.root)
+  writeRound(f.root, 'ep86', 0)
+
+  assert.equal(writerPicksScheduleAction(new Date('2026-12-31T18:30:00+08:00')).action, 'NOT_DUE')
+  assert.equal(writerPicksScheduleAction(new Date('2027-01-02T18:30:00+08:00')).action, 'NOT_DUE')
+  assert.equal(writerPicksScheduleAction(new Date('2027-01-01T18:30:00+08:00')).action, 'VERIFY')
+  assert.equal(writerPicksScheduleAction(new Date('2027-01-01T20:10:00+08:00')).action, 'VERIFY')
+  assert.equal(writerPicksScheduleAction(new Date('2027-01-01T21:04:59+08:00')).action, 'VERIFY')
+  assert.equal(writerPicksScheduleAction(new Date('2027-01-01T21:05:00+08:00')).action, 'ISSUE')
+
+  const { sent, notify } = makeFakeNotify()
+  for (const ts of ['2027-01-01T18:30:00+08:00', '2027-01-01T20:10:00+08:00']) {
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date(ts), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFIED_OK')
+    assert.equal(fs.existsSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+  }
+
+  // At 21:09 preflight & release must say NOT_DUE (no 研究主線未發行!)
+  const pre2109 = inspectResearchMainlinePreflight({ podcastDir: f.root, now: new Date('2027-01-01T21:09:00+08:00') })
+  assert.equal(pre2109.status, 'NOT_DUE')
+  assert.equal(pre2109.writer_picks, true)
+  if (planRelease) {
+    const rel2109 = planRelease({
+      registry: JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json'), 'utf8')),
+      now: new Date('2027-01-01T21:09:00+08:00'),
+      mainline: pre2109,
+    })
+    assert.equal(rel2109.status, 'NOT_DUE')
+  } else {
+    t.diagnostic('parse5 not installed in this worktree; planRelease NOT_DUE check will run in CI (run-podcast-release-job.mjs verified directly in diff)')
+  }
+
+  // At 21:10 preflight says ISSUANCE_REQUIRED with v4 wording & notify uses 寫稿端（claude.ai）
+  const pre2110 = inspectResearchMainlinePreflight({
+    podcastDir: f.root,
+    now: new Date('2027-01-01T21:10:00+08:00'),
+    inspectCalendar: () => ({ blockers: [] }),
+  })
+  assert.equal(pre2110.status, 'ISSUANCE_REQUIRED')
+  assert.doesNotMatch(pre2110.next_action, /Codex/)
+  assert.equal(classifyLaneResult('mainline', pre2110).owner, '寫稿端（claude.ai）')
+
+  // 21:10 issues, rerun returns ALREADY_ISSUED
+  const issued = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+  assert.equal(issued.status, 'ISSUED')
+  const rerun = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:15:00+08:00'), priorYearCalendar: f.priorCal, notify })
+  assert.equal(rerun.status, 'ALREADY_ISSUED')
+  assert.equal(sent.length, 0)
+})
+
+// ---------------------------------------------------------------------------
+// 4. Highest revision wins; incomplete latest round never falls back
+// ---------------------------------------------------------------------------
+test('4. r0 過、r1 換名單發行 r1；r1 沒收齊不退回 r0', async t => {
+  const f = makeTempPodcast(t)
+  writeFakePythonTools(f.root)
+  writeRound(f.root, 'ep86', 0, { review: '# r0\n' })
+  writeRound(f.root, 'ep86', 1, { review: '# r1\n' })
+  const { notify } = makeFakeNotify()
+  const res = await runWriterPicks({ podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+  assert.equal(res.status, 'ISSUED')
+  assert.equal(res.revision, 1)
+  const issuance = JSON.parse(fs.readFileSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json'), 'utf8'))
+  assert.equal(issuance.calls[0].stock_id, '9902')
+
+  const f2 = makeTempPodcast(t)
+  writeFakePythonTools(f2.root)
+  writeRound(f2.root, 'ep86', 0, { review: '# r0\n' })
+  writeRound(f2.root, 'ep86', 1, { review: '# r1\n', dropFile: 'candidate-review.md' })
+  const n2 = makeFakeNotify()
+  const inc = await runWriterPicks({ podcastDir: f2.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f2.priorCal, notify: n2.notify })
+  assert.equal(inc.status, 'ROUND_INCOMPLETE')
+  assert.equal(inc.revision, 1)
+  assert.equal(n2.sent.length, 1)
+  assert.match(n2.sent[0].body, /不用舊輪代替/)
+})
+
+// ---------------------------------------------------------------------------
+// 5. Data build failure / unreadable exit 2 / built at most once per day
+// ---------------------------------------------------------------------------
+test('5. 料抓不到或工具 exit 2 回「沒核對」不怪寫稿端；成功後同日只產一次', async t => {
+  const f = makeTempPodcast(t)
+  const counterFile = path.join(f.root, 'builder-count.txt')
+  writeFakePythonTools(f.root, { counterFile })
+  writeRound(f.root, 'ep86', 0)
+
+  const n1 = makeFakeNotify()
+  const failBuild = await runWriterPicks({
+    podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'),
+    priorYearCalendar: f.priorCal, env: { ...process.env, FAKE_BUILDER_FAIL: '1' }, notify: n1.notify,
+  })
+  assert.equal(failBuild.status, 'DATA_UNAVAILABLE')
+  assert.match(n1.sent[0].title, /料抓不到（沒核對）/)
+  assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /不是寫稿端寫錯/)
+
+  // Now allow build to succeed, call twice -> builder count increases by 1 only
+  const n2 = makeFakeNotify()
+  await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify: n2.notify })
+  await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T20:10:00+08:00'), priorYearCalendar: f.priorCal, notify: n2.notify })
+  assert.equal(Number(fs.readFileSync(counterFile, 'utf8')), 2, '1 failed + 1 success (reused on 2nd verify)')
+
+  // Checker exit 2 -> DATA_UNAVAILABLE
+  const n3 = makeFakeNotify()
+  const exit2 = await runWriterPicks({
+    podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'),
+    priorYearCalendar: f.priorCal, env: { ...process.env, FAKE_CHECKER_MODE: 'exit2' }, notify: n3.notify,
+  })
+  assert.equal(exit2.status, 'DATA_UNAVAILABLE')
+  assert.equal(fs.existsSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+})
+
+// ---------------------------------------------------------------------------
+// 6. 2027-01-01 holiday Friday cross-year close dates
+// ---------------------------------------------------------------------------
+test('6. 2027-01-01 休市週五：收盤 12/24 與 12/31，進場 01-04、出場 01-08', t => {
+  const f = makeTempPodcast(t)
+  const dates = resolveWriterCloseDates({ selectionDate: '2027-01-01', calendar: f.calendar, priorYearCalendar: f.priorCal })
+  assert.equal(dates.prior_close_date, '2026-12-24')
+  assert.equal(dates.current_close_date, '2026-12-31')
+  assert.equal(dates.prior_close_label, '12/24 收盤')
+  assert.equal(dates.current_close_label, '12/31 收盤')
+})
+
+// ---------------------------------------------------------------------------
+// 7. Telegram dedup: same content once, changed content again
+// ---------------------------------------------------------------------------
+test('7. 通知同內容只送一次，內容變了再送', async t => {
+  const f = makeTempPodcast(t)
+  writeFakePythonTools(f.root)
+  writeRound(f.root, 'ep86', 0)
+  const { sent, notify } = makeFakeNotify()
+  await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, env: { ...process.env, FAKE_CHECKER_MODE: 'error:PRICE' }, notify })
+  await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T20:10:00+08:00'), priorYearCalendar: f.priorCal, env: { ...process.env, FAKE_CHECKER_MODE: 'error:PRICE' }, notify })
+  assert.equal(sent.length, 1)
+  await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T20:10:00+08:00'), priorYearCalendar: f.priorCal, env: { ...process.env, FAKE_CHECKER_MODE: 'error:POOL' }, notify })
+  assert.equal(sent.length, 2)
+})
+
+// ---------------------------------------------------------------------------
+// 8. Crash recovery: mid-write journal stops rerun without writing second copy
+// ---------------------------------------------------------------------------
+test('8. 發行寫到一半被砍：重跑偵測 RECOVERY_REQUIRED，不寫第二份', async t => {
+  const f = makeTempPodcast(t)
+  writeFakePythonTools(f.root)
+  writeRound(f.root, 'ep86', 0)
+  writeFile(f.root, 'data/mainline-writer-picks/ep86/commit-journal.json', jsonBuf({
+    phase: 'ISSUANCE_WRITTEN',
+    episode: 'ep86',
+  }))
+  const { sent, notify } = makeFakeNotify()
+  const res = await runWriterPicks({ podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+  assert.equal(res.status, 'RECOVERY_REQUIRED')
+  assert.equal(fs.existsSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+  assert.equal(sent.length, 1)
+  const pre = inspectResearchMainlinePreflight({
+    podcastDir: f.root,
+    now: new Date('2027-01-01T21:15:00+08:00'),
+    inspectCalendar: () => ({ blockers: [] }),
+  })
+  assert.equal(pre.status, 'INPUT_BLOCKED')
+  assert.match(pre.error, /ISSUANCE_WRITTEN/)
+})
+
+// ---------------------------------------------------------------------------
+// 9. Policy switcher: v3 -> v4 preserves old rows byte-for-byte & idempotent
+// ---------------------------------------------------------------------------
+test('9. B1/m8 switch-research-mainline-policy 留未來週五與 app 週五仍可切換、冪等與退回 v3', t => {
+  // Past settled Friday (ep82), plus an app-delegated Friday (ep83) AND a future Friday (ep86).
+  // B1: Neither ep83 nor ep86 is deleted from registry!
+  const f = makeTempPodcast(t, { policyVersion: 'v3', episode: 'ep82', airDate: '2026-12-11', revealEpisode: 'ep83', revealAirDate: '2026-12-18' })
+  const missedSettlement = {
+    contract_version: 'research-mainline-shadow-settlement-v1',
+    strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+    episode: 'ep82',
+    cohort_kind: 'WEEKLY',
+    sequence: 1,
+    settled_at: '2026-12-12T00:05:00+08:00',
+    issuance_ref: null,
+    price_evidence_ref: null,
+    status: 'MISSED_ISSUANCE',
+    window: null,
+    results: [],
+    reason: '週五 23:59 前未發行',
+    source_refs: [],
+  }
+  const missedRef = writeFile(f.root, 'ep82/research-mainline-shadow-settlement.json', jsonBuf(missedSettlement))
+  const indexPath = path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+  const seeded = JSON.parse(fs.readFileSync(indexPath, 'utf8'))
+  seeded.entries.push({
+    episode: 'ep82', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-11',
+    issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 },
+  })
+  writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(seeded))
+  const regPath = path.join(f.root, 'episode-registry.json')
+  const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'))
+  reg.episodes.ep86 = { episode: 86, air_date: '2027-01-01', weekday: 'fri', slot_type: 'fri', status: 'planned', exception: null }
+  writeFile(f.root, 'episode-registry.json', jsonBuf(reg))
+  writeFile(f.root, 'ep83/friday-release-route.json', jsonBuf({
+    contract_version: 'friday-release-route-v1',
+    episode: 'ep83',
+    air_date: '2026-12-18',
+    route: 'claude-app',
+  }))
+
+  const beforeBytes = fs.readFileSync(indexPath, 'utf8')
+  const before = JSON.parse(beforeBytes)
+  const dry = switchResearchMainlinePolicy({ podcastDir: f.root, to: 'v4', write: false })
+  assert.equal(dry.status, 'PREVIEW')
+  assert.equal(dry.direction, 'UPGRADE')
+  const wrote = switchResearchMainlinePolicy({ podcastDir: f.root, to: 'v4', write: true })
+  assert.equal(wrote.status, 'SWITCHED')
+  const after = JSON.parse(fs.readFileSync(indexPath, 'utf8'))
+  assert.equal(after.active_policy_ref.version, 'research-mainline-shadow-v4')
+  assert.deepEqual(after.entries, before.entries)
+  assert.deepEqual(after.reviews, before.reviews)
+  const again = switchResearchMainlinePolicy({ podcastDir: f.root, to: 'v4', write: true })
+  assert.equal(again.status, 'ALREADY_ACTIVE')
+  // m8: rollback v4 -> v3 succeeds when no v4 issuance exists on ledger
+  const rolled = switchResearchMainlinePolicy({ podcastDir: f.root, to: 'v3', write: true })
+  assert.equal(rolled.status, 'ROLLED_BACK')
+  assert.equal(JSON.parse(fs.readFileSync(indexPath, 'utf8')).active_policy_ref.version, 'research-mainline-shadow-v3')
+  // m8: stale lock gives clear plain-Chinese recovery message
+  const lockDir = path.join(f.root, 'data/strategy-evaluation/.process-settlement-lock')
+  fs.mkdirSync(lockDir, { recursive: true })
+  assert.throws(() => switchResearchMainlinePolicy({ podcastDir: f.root, to: 'v4', write: true }), /結算鎖被占用/)
+  fs.rmdirSync(lockDir)
+})
+
+// Offline synthetic official-API fetcher ported from record-research-mainline-missed.test.mjs
+function makeSimulationFetcher(root, { closedDates = new Set(['20261225', '20270101']) } = {}) {
+  fs.mkdirSync(path.join(root, 'data/raw'), { recursive: true })
+  return async (url, key, options) => {
+    assert.equal(options.forceRefresh, true)
+    const params = new URL(url).searchParams
+    const date = params.get('date')?.replaceAll('/', '')
+    const closed = date ? closedDates.has(date) : false
+    const strDate = params.get('strDate') ?? params.get('startDate') ?? '20251231'
+    const endDate = params.get('endDate') ?? '20261231'
+    const base = { stat: 'OK', strDate, endDate, fields: ['恢復買賣日期', '股票代號'], data: [] }
+    let json
+    if (key.includes('benchmark')) {
+      json = { date, stat: 'OK', tables: [{ title: '報酬指數(臺灣證券交易所)', fields: ['報酬指數', '收盤指數'], data: [['發行量加權股價報酬指數', '100']] }] }
+    } else if (key.includes('twse_actions')) {
+      json = { ...base, strDate, endDate, fields: ['資料日期', '股票代號', '權值+息值', '權/息', '詳細資料'] }
+    } else if (key.includes('exright')) {
+      json = [{ SecuritiesCompanyCode: '9999', ExRrightsExDividendDate: '1150102' }]
+    } else if (key.includes('twseReduction')) {
+      json = { ...base, title: '上市公司減資恢復買賣參考價格' }
+    } else if (key.includes('twsePar')) {
+      json = { ...base, title: '上市公司變更股票面額恢復買賣參考價格', params: { action: 'TWTB8U', startDate: base.strDate, endDate: base.endDate, response: 'json' } }
+    } else if (key.includes('tpexSuspension')) {
+      json = [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1150101', DateOfResumedTrading: '1150102' }]
+    } else if (key.includes('twse_')) {
+      json = closed
+        ? { date, stat: '很抱歉，沒有符合條件的資料!' }
+        : {
+          date,
+          stat: 'OK',
+          tables: [{
+            title: '每日收盤行情',
+            fields: ['證券代號', '證券名稱', '開盤價', '收盤價'],
+            data: [['9901', '測試甲', '100', date === '20261231' || date === '20270108' ? '106' : '99']],
+          }],
+        }
+    } else if (key.includes('tpex_')) {
+      json = {
+        date,
+        stat: 'ok',
+        tables: [{
+          title: '上櫃股票行情',
+          fields: ['代號', '名稱', '開盤', '收盤'],
+          data: closed ? [] : [['9902', '測試乙', '200', date === '20261231' || date === '20270108' ? '224' : '193']],
+        }],
+      }
+    } else {
+      assert.fail(`unexpected simulationFetcher key: ${key}`)
+    }
+    const raw = JSON.stringify(json)
+    const raw_sha256 = sha(Buffer.from(raw, 'utf8'))
+    const target = path.join(root, 'data/raw', `${raw_sha256}.json`)
+    if (!fs.existsSync(target)) fs.writeFileSync(target, raw, { flag: 'wx' })
+    return { json, raw_sha256 }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 10. EP84 backfill: CLOSED_CASH, 1-stock & 2-stock CLOSED_POSITIONS (with
+//     --picks-file), late receipt rejected, cross-policy normal issuance blocked
+// ---------------------------------------------------------------------------
+test('10. EP84 補登：空手、一檔、兩檔（含另指名單檔），晚於開盤被擋，一般發行跨版被擋', async t => {
+  // Simulate 2027-01-02 (the real EP84 backfill date) so recorded_at <= Date.now() passes cleanly.
+  const realDateNow = Date.now
+  Date.now = () => Date.parse('2027-01-02T10:00:00+08:00')
+  t.after(() => { Date.now = realDateNow })
+  const setupEp84 = (picksCount = 0) => {
+    const f = makeTempPodcast(t, {
+      episode: 'ep84',
+      airDate: '2026-12-25',
+      policyVersion: 'v3',
+      revealEpisode: 'ep85',
+      revealAirDate: '2026-12-31',
+    })
+    // Register prior MISSED_ISSUANCE for ep84
+    const missedSettlement = {
+      contract_version: 'research-mainline-shadow-settlement-v1',
+      strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84',
+      cohort_kind: 'WEEKLY',
+      sequence: 1,
+      settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null,
+      price_evidence_ref: null,
+      status: 'MISSED_ISSUANCE',
+      window: null,
+      results: [],
+      reason: '週五 23:59 前未發行',
+      source_refs: [],
+    }
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf(missedSettlement))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25',
+      issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 },
+    })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    const revRef = writeFile(f.root, 'data/drive-received/ep84/r0/candidate-review.md', '# review\n')
+    const scrRef = writeFile(f.root, 'data/drive-received/ep84/r0/broadcast-script.md', 'script')
+    const recRef = writeFile(f.root, 'data/drive-received/ep84/r0/receipt.json', jsonBuf({ episode: 'ep84', revision: 0, complete: true, at: '2026-12-25T10:00:40.529187+00:00', files: [] }))
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認補登 EP84', relay_evidence: 'fixture-note' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const mkPick = (id, name, market, prev, curr, pct, lane) => ({
+      kind: 'STOCK', stock_id: id, name, market, editorial_label: 'AMBUSH',
+      prior_close_date: '2026-12-18', prior_close: prev, current_close_date: '2026-12-24', current_close: curr,
+      prior_week_return_pct: pct, price_lane: lane, selection_reason: '測試', current_period_metrics: '測試',
+      prior_period_metrics: '測試', next_week_catalyst: '法說', catalyst_date: '2026-12-29',
+      catalyst_source_url: 'https://example.com/1', peer_comparison: '優於同業', invalidation: '破線',
+    })
+    const picks = []
+    if (picksCount >= 1) picks.push(mkPick('9901', '測試甲', 'TWSE', 100, 99, -1, 'QUIET'))
+    if (picksCount >= 2) picks.push(mkPick('9902', '測試乙', 'TPEx', 200, 193, -3.5, 'REVERSAL'))
+    return { f, revRef, scrRef, recRef, rulingPath, picks }
+  }
+
+  // Normal issuance pairing v4 with v3 policy MUST be rejected
+  {
+    const { f, revRef, scrRef, recRef } = setupEp84(0)
+    const bad = makeV4IssuanceObj({
+      episode: 'ep84', selectionDate: '2026-12-25', entryDate: '2026-12-28', exitDate: '2026-12-31',
+      skippedClosedDates: ['2027-01-01'], policyRef: f.policyRef, calRef: f.calRef,
+      reviewRef: revRef, scriptRef: scrRef, receiptRef: recRef,
+      issuedAtInferred: false, verifierToolSha256: '2'.repeat(64),
+      toolRef: { path: 'ep84/research-mainline-verifier-tool-2026-12-25.py', sha256: '2'.repeat(64) },
+      dataRefs: [{ role: 'AMBUSH_DATA', path: 'data/ambush-data/2026-12-24/6-選股料-0-資料說明.json', sha256: '3'.repeat(64) }],
+    })
+    assert.throws(() => validateResearchMainlineIssuance(bad, { policy: f.policy, calendar: f.calendar }), /不准將 v4 發行檔配給/)
+  }
+
+  // Late receipt (>= entry_date 09:00+08:00) MUST be rejected
+  {
+    const { f, revRef, scrRef, recRef, rulingPath } = setupEp84(0)
+    const lateIss = makeV4IssuanceObj({
+      episode: 'ep84', selectionDate: '2026-12-25', entryDate: '2026-12-28', exitDate: '2026-12-31',
+      skippedClosedDates: ['2027-01-01'], policyRef: f.policyRef, calRef: f.calRef,
+      reviewRef: revRef, scriptRef: scrRef, receiptRef: recRef,
+      receivedAt: '2026-12-28T09:00:00+08:00', issuedAt: '2026-12-28T09:00:00+08:00',
+    })
+    const issPath = path.join(f.root, 'ep84-late.json')
+    fs.writeFileSync(issPath, jsonBuf(lateIss))
+    await assert.rejects(
+      () => recordMainlineCorrectionAsync(['--episode', 'ep84', '--status', 'CLOSED_CASH', '--issuance', issPath, '--ruling-file', rulingPath, '--dry-run'], f.root),
+      /早於進場日開盤/,
+    )
+  }
+
+  // CASH backfill dry-run + write + checker
+  {
+    const { f, revRef, scrRef, recRef, rulingPath } = setupEp84(0)
+    const iss = makeV4IssuanceObj({
+      episode: 'ep84', selectionDate: '2026-12-25', entryDate: '2026-12-28', exitDate: '2026-12-31',
+      skippedClosedDates: ['2027-01-01'], policyRef: f.policyRef, calRef: f.calRef,
+      reviewRef: revRef, scriptRef: scrRef, receiptRef: recRef,
+    })
+    const issPath = path.join(f.root, 'ep84-cash.json')
+    fs.writeFileSync(issPath, jsonBuf(iss))
+    const dry = await recordMainlineCorrectionAsync(['--episode', 'ep84', '--status', 'CLOSED_CASH', '--issuance', issPath, '--ruling-file', rulingPath, '--dry-run'], f.root)
+    assert.equal(dry.status, 'CLOSED_CASH')
+    const wrote = await recordMainlineCorrectionAsync(['--episode', 'ep84', '--status', 'CLOSED_CASH', '--issuance', issPath, '--ruling-file', rulingPath, '--write'], f.root)
+    assert.equal(wrote.status, 'CLOSED_CASH')
+    // M5: Rerunning identical correction MUST return ALREADY_CORRECTED without appending a second row!
+    const rerun = await recordMainlineCorrectionAsync(['--episode', 'ep84', '--status', 'CLOSED_CASH', '--issuance', issPath, '--ruling-file', rulingPath, '--write'], f.root)
+    assert.equal(rerun.status, 'ALREADY_CORRECTED')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8')).owner_corrections.length, 1)
+    const checked = checkResearchMainlineStrategyState(f.root, 'ep84')
+    assert.equal(checked.target_terminal_status, 'CLOSED_CASH')
+  }
+
+  // M4: Forged issuance timestamp earlier than actual receipt.at MUST be rejected!
+  {
+    const { f, revRef, scrRef, rulingPath } = setupEp84(0)
+    const lateRecRef = writeFile(f.root, 'data/drive-received/ep84/r0/receipt.json', jsonBuf({
+      episode: 'ep84', revision: 0, complete: true, at: '2026-12-28T01:05:00.529187+00:00', files: [],
+    }))
+    const forgedIss = makeV4IssuanceObj({
+      episode: 'ep84', selectionDate: '2026-12-25', entryDate: '2026-12-28', exitDate: '2026-12-31',
+      skippedClosedDates: ['2027-01-01'], policyRef: f.policyRef, calRef: f.calRef,
+      reviewRef: revRef, scriptRef: scrRef, receiptRef: lateRecRef,
+      receivedAt: '2026-12-25T10:00:40.529Z', issuedAt: '2026-12-25T10:00:40.529Z',
+    })
+    const issPath = path.join(f.root, 'ep84-forged.json')
+    fs.writeFileSync(issPath, jsonBuf(forgedIss))
+    await assert.rejects(
+      () => recordMainlineCorrectionAsync(['--episode', 'ep84', '--status', 'CLOSED_CASH', '--issuance', issPath, '--ruling-file', rulingPath, '--dry-run'], f.root),
+      /收據時間.*不符|早於第一個進場日/,
+    )
+  }
+
+  // 1-stock & 2-stock CLOSED_POSITIONS (end-to-end with real collectLockedScan + mainlineDailyFromScan)
+  for (const count of [1, 2]) {
+    const { f, revRef, scrRef, recRef, rulingPath, picks } = setupEp84(count)
+    const pubPath = count === 2 ? path.join(f.root, 'published-picks.md') : null
+    const pubRef = pubPath ? writeFile(f.root, 'published-picks.md', '# actual published picks\n') : null
+    const iss = makeV4IssuanceObj({
+      episode: 'ep84', selectionDate: '2026-12-25', entryDate: '2026-12-28', exitDate: '2026-12-31',
+      skippedClosedDates: ['2027-01-01'], policyRef: f.policyRef, calRef: f.calRef,
+      reviewRef: revRef, scriptRef: scrRef, receiptRef: recRef,
+      publishedRef: pubRef ? { path: 'data/strategy-evaluation/research-mainline-owner-corrections/000001/published-picks.md', sha256: pubRef.sha256 } : null,
+      picks,
+    })
+    const issPath = path.join(f.root, `ep84-${count}.json`)
+    fs.writeFileSync(issPath, jsonBuf(iss))
+    const args = ['--episode', 'ep84', '--status', 'CLOSED_POSITIONS', '--issuance', issPath, '--ruling-file', rulingPath]
+    if (count === 2) args.push('--received-review', path.join(f.root, revRef.path), '--picks-file', pubPath)
+    const fetcher = makeSimulationFetcher(f.root)
+    await assert.rejects(
+      () => recordMainlineCorrectionAsync([...args, '--dry-run'], f.root, { now: new Date('2026-12-31T13:59:00+08:00'), fetcher }),
+      /14:00 Asia\/Taipei/,
+    )
+    const dry = await recordMainlineCorrectionAsync([...args, '--dry-run'], f.root, { now: new Date('2027-01-02T10:00:00+08:00'), fetcher })
+    assert.equal(dry.status, 'CLOSED_POSITIONS')
+    const wrote = await recordMainlineCorrectionAsync([...args, '--write'], f.root, { now: new Date('2027-01-02T10:00:00+08:00'), fetcher })
+    assert.equal(wrote.status, 'CLOSED_POSITIONS')
+    if (count === 2) {
+      assert.equal(wrote.published_picks_ref.sha256, pubRef.sha256)
+      assert.equal(wrote.received_review_ref.sha256, revRef.sha256)
+    }
+    const checked = checkResearchMainlineStrategyState(f.root, 'ep84')
+    assert.equal(checked.target_terminal_status, 'CLOSED_POSITIONS')
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 11. Next-week settlement of v4 STOCK & CASH both pass full checker
+// ---------------------------------------------------------------------------
+test('11. v4 選股與空手發行後下一週結算整條走得通並通過 checker', async t => {
+  // v4 CASH
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0, { review: '# 空手測試\n' })
+    const { notify } = makeFakeNotify()
+    const issued = await runWriterPicks({
+      podcastDir: f.root,
+      mode: 'issue',
+      now: new Date('2027-01-01T21:10:00+08:00'),
+      priorYearCalendar: f.priorCal,
+      env: { ...process.env, FAKE_CHECKER_MODE: 'cash-ok' },
+      notify,
+    })
+    assert.equal(issued.status, 'ISSUED')
+    await prepareMainlineEvidence({
+      podcastDir: f.root,
+      revealEpisode: 'ep87',
+      now: new Date('2027-01-08T14:30:00+08:00'),
+    })
+    const settled = settleResearchMainline({
+      podcastDir: f.root,
+      revealEpisode: 'ep87',
+      now: new Date('2027-01-08T14:30:00+08:00'),
+      write: true,
+    })
+    assert.equal(settled.settlement.status, 'CLOSED_CASH')
+    const checked = checkResearchMainlineStrategyState(f.root, 'ep86')
+    assert.equal(checked.entries, 1)
+    assert.equal(checked.active_policy_version, 'research-mainline-shadow-v4')
+  }
+
+  // v4 STOCK (with fake official prices)
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0, { review: '# r0\n' })
+    const { notify } = makeFakeNotify()
+    const issued = await runWriterPicks({
+      podcastDir: f.root,
+      mode: 'issue',
+      now: new Date('2027-01-01T21:10:00+08:00'),
+      priorYearCalendar: f.priorCal,
+      env: { ...process.env, FAKE_CHECKER_MODE: 'stock-ok' },
+      notify,
+    })
+    assert.equal(issued.status, 'ISSUED')
+    const fetcher = makeSimulationFetcher(f.root)
+    const prep = await prepareMainlineEvidence({
+      podcastDir: f.root,
+      revealEpisode: 'ep87',
+      now: new Date('2027-01-08T14:30:00+08:00'),
+      fetcher,
+    })
+    assert.equal(prep, 'CREATED')
+    const settled = settleResearchMainline({
+      podcastDir: f.root,
+      revealEpisode: 'ep87',
+      now: new Date('2027-01-08T14:30:00+08:00'),
+      write: true,
+    })
+    assert.equal(settled.settlement.status, 'CLOSED_POSITIONS')
+    const checked = checkResearchMainlineStrategyState(f.root, 'ep86')
+    assert.equal(checked.entries, 1)
+    assert.equal(checked.active_policy_version, 'research-mainline-shadow-v4')
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 12. Real ambush-picks-v1.0.0.py end-to-end with synthetic fake-ticker data
+// ---------------------------------------------------------------------------
+function writeSyntheticAmbushData(root, {
+  prevCloseDate = '2026-12-24',
+  lastCloseDate = '2026-12-31',
+  weekDays = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+  windowDays = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+  eventDate = '2027-01-06',
+} = {}) {
+  const dirRel = `data/ambush-data/${lastCloseDate}`
+  const bom = '\uFEFF'
+  const marketCsv = [
+    `代號,名稱,市場,產業,${prevCloseDate}收盤,${lastCloseDate}收盤,這週漲跌%,屬於,外資買賣超(張),投信買賣超(張),自營商買賣超(張),三大法人合計(張),外資每日(張),投信每日(張),備註`,
+    '9901,測試甲,上市,測試業,100,99,-1.00%,安靜,10,5,0,15,1 2 3 4,1 1 1 2,',
+    '9902,測試乙,上櫃,測試業,200,193,-3.50%,反轉,-5,0,0,-5,-1 -2 -1 -1,0 0 0 0,',
+    '9903,測試丙,上市,測試業,100,103.01,3.01%,動能,2,0,0,2,0 1 0 1,0 0 0 0,',
+    '9904,測試丁,上市,測試業,100,103,3.00%,安靜,2,0,0,2,0 1 0 1,0 0 0 0,',
+    '9905,測試戊,上市,測試業,100,97,-3.00%,安靜,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
+    '9906,測試己,上市,測試業,100,96.99,-3.01%,反轉,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
+  ].join('\n') + '\n'
+  const eventsCsv = [
+    '日期,代號,名稱,市場,事件,時間,內容,出處,這週漲跌%,屬於',
+    `${eventDate},9901,測試甲,上市,法說會,14:00,假測試法說,https://example.com/mops/9901,-1.00%,安靜`,
+  ].join('\n') + '\n'
+  const finCsv = [
+    '代號,名稱,市場,2026年11月營收(千元),2025年11月營收(千元),11月營收年增%,2026第三季營收(千元),2026第三季毛利率%,2026第三季營益率%,2025第三季營收(千元),2025第三季毛利率%,2025第三季營益率%,第三季營收年增%',
+    '9901,測試甲,上市,1100,1000,10,3300,30,15,3000,28,12,10',
+    '9902,測試乙,上櫃,2200,2000,10,6600,25,10,6000,24,9,10',
+    '9903,測試丙,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9904,測試丁,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9905,測試戊,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9906,測試己,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+  ].join('\n') + '\n'
+  const newsCsv = '發言日,代號,名稱,市場,主旨,符合條款,事實發生日,說明（前 300 字）,出處\n'
+  const mRef = writeFile(root, `${dirRel}/6-選股料-1-全市場.csv`, bom + marketCsv)
+  const eRef = writeFile(root, `${dirRel}/6-選股料-2-下週事件.csv`, bom + eventsCsv)
+  const fRef = writeFile(root, `${dirRel}/6-選股料-3-財報.csv`, bom + finCsv)
+  const nRef = writeFile(root, `${dirRel}/6-選股料-4-重大公告.csv`, bom + newsCsv)
+  writeFile(root, `${dirRel}/6-選股料-0-先看說明.md`, `# Synthetic ambush data ${lastCloseDate}\n`)
+  const manifest = {
+    schema: 'ambush-data/v1',
+    prev_close_date: prevCloseDate,
+    last_close_date: lastCloseDate,
+    week_days: weekDays,
+    window_days: windowDays,
+    generated_at: `${lastCloseDate}T18:00:00+08:00`,
+    files: {
+      market: { name: '6-選股料-1-全市場.csv', sha256: mRef.sha256, rows: 6 },
+      events: { name: '6-選股料-2-下週事件.csv', sha256: eRef.sha256, rows: 1 },
+      financials: { name: '6-選股料-3-財報.csv', sha256: fRef.sha256, rows: 6 },
+      news: { name: '6-選股料-4-重大公告.csv', sha256: nRef.sha256, rows: 0 },
+    },
+  }
+  writeFile(root, `${dirRel}/6-選股料-0-資料說明.json`, jsonBuf(manifest))
+}
+
+function buildReviewMd({
+  result = '選股',
+  who = '寫稿對話，claude-test-model',
+  approved = '2027-01-01 17:30',
+  cashReason = '無',
+  prevCloseLabel = '12/24 收盤',
+  lastCloseLabel = '12/31 收盤',
+  poolRows = [
+    '| 9901 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 假測試理由一 |',
+    '| 9902 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 假測試理由二 |',
+  ],
+  picks = [{
+    code: '9901', name: '測試甲', market: '上市',
+    prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
+    reason: '假入選理由',
+    currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
+    prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
+    catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
+    peer: '優於 9902 測試乙', invalidation: '跌破季線',
+  }],
+} = {}) {
+  const lines = [
+    '# 審核',
+    '',
+    '## 偷偷埋伏',
+    '',
+    `- 結果：${result}`,
+    `- 誰選的：${who}`,
+    `- 本人說好：${approved}`,
+    `- 空手原因：${cashReason}`,
+    '',
+    '### 候選池',
+    '',
+    '| 代號 | 名稱 | 市場 | 怎麼找到的 | 完整研究過 | 這週漲跌 | 選或不選的原因 |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...poolRows,
+  ]
+  picks.forEach((p, idx) => {
+    lines.push(
+      '',
+      `### 入選 ${idx + 1}`,
+      '',
+      `- 代號：${p.code}`,
+      `- 名稱：${p.name}`,
+      `- 市場：${p.market}`,
+      `- ${prevCloseLabel}：${p.prevClose}`,
+      `- ${lastCloseLabel}：${p.lastClose}`,
+      `- 這週漲跌：${p.pct}`,
+      `- 屬於：${p.lane}`,
+      `- 入選理由：${p.reason}`,
+      `- 這一期數字：${p.currFin}`,
+      `- 去年同期數字：${p.prevFin}`,
+      `- 下週催化：${p.catalyst}`,
+      `- 催化日期：${p.catalystDate}`,
+      `- 催化出處：${p.catalystUrl}`,
+      `- 和同業比：${p.peer}`,
+      `- 失效條件：${p.invalidation}`,
+    )
+  })
+  return lines.join('\n') + '\n'
+}
+
+test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、沒交段、誰選的空白/無效、6 錯誤碼、邊界', async t => {
+  const realToolBytes = fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL))
+  const realToolSha = sha(realToolBytes)
+  const setupReal = (rev, { review, script = '本週講到測試甲、測試乙、測試丙、測試丁、測試戊、測試己。' }) => {
+    const f = makeTempPodcast(t)
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, realToolBytes)
+    writeSyntheticAmbushData(f.root)
+    writeRound(f.root, 'ep86', rev, { review, script })
+    return f
+  }
+
+  // 1) Clean STOCK pass -> 18:30 VERIFIED_OK, 21:10 ISSUED + tool SHA pinned + checker passes
+  {
+    const f = setupReal(0, { review: buildReviewMd() })
+    const { sent, notify } = makeFakeNotify()
+    const v = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(v.status, 'VERIFIED_OK', JSON.stringify(v.errors))
+    assert.equal(sent.length, 0)
+    const i = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(i.status, 'ISSUED', i.message)
+    assert.equal(sent.length, 0)
+    const issuance = JSON.parse(fs.readFileSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json'), 'utf8'))
+    assert.equal(issuance.selection_provenance.verifier_tool_sha256, realToolSha)
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep86').active_policy_version, 'research-mainline-shadow-v4')
+  }
+
+  // 2) Clean CASH pass -> ISSUED
+  {
+    const f = setupReal(0, { review: buildReviewMd({ result: '空手', cashReason: '本週無符合條件標的', picks: [] }) })
+    const { notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'ISSUED', res.message)
+  }
+
+  // 3) Owner approval still 還沒 -> 18:30 silent pass, 21:10 blocked with clear alert & report
+  {
+    const f = setupReal(0, { review: buildReviewMd({ approved: '還沒' }) })
+    const { sent, notify } = makeFakeNotify()
+    const v = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(v.status, 'VERIFIED_OK')
+    assert.equal(v.owner_approved, false)
+    assert.equal(sent.length, 0)
+    const p = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(p.status, 'OWNER_APPROVAL_PENDING')
+    assert.equal(fs.existsSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+    assert.equal(sent.length, 1)
+    assert.match(sent[0].title, /核對過了，但還沒說好（未入帳）/)
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /不會自動入帳/)
+  }
+
+  // 4) Missing ## 偷偷埋伏 section -> clear report & Telegram title
+  {
+    const f = setupReal(0, { review: '# 只有別的段落\n\n沒有那一段。\n' })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED')
+    assert.match(sent[0].title, /沒交「偷偷埋伏」這一段/)
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /沒交「偷偷埋伏」這一段/)
+  }
+
+  // 5) Blank or invalid 誰選的 -> blocked by formal side with FORMAT error naming 寫稿對話 / 排程任務
+  for (const who of ['', '寫稿對話', 'Codex，gpt-5']) {
+    const f = setupReal(0, { review: buildReviewMd({ who }) })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED', `expected who="${who}" to be blocked`)
+    assert.equal(res.errors[0].code, 'FORMAT')
+    assert.equal(res.errors[0].field, '誰選的')
+    assert.match(sent[0].body, /寫稿對話/)
+    assert.match(sent[0].body, /排程任務/)
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /欄位「誰選的」/)
+  }
+
+  // 6) All 6 check codes + FORMAT produced by REAL tool propagate to report & Telegram
+  const cases = [
+    ['COUNT', buildReviewMd({ result: '空手', cashReason: '無' }), undefined],
+    ['POOL', buildReviewMd({ poolRows: ['| 9901 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 缺另一來源 |'] }), undefined],
+    ['IDENTITY', buildReviewMd({ picks: [{ code: '9901', name: '錯名字', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['PRICE', buildReviewMd({ picks: [{ code: '9901', name: '測試甲', market: '上市', prevClose: '100', lastClose: '98', pct: '-2.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['CATALYST', buildReviewMd({ picks: [{ code: '9901', name: '測試甲', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-11', catalystUrl: 'not-a-url', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['CONSISTENCY', buildReviewMd(), '這份口播稿完全沒提那個名稱。'],
+    ['FORMAT', buildReviewMd({ approved: '昨天' }), undefined],
+  ]
+  for (const [code, review, script] of cases) {
+    const f = setupReal(0, { review, ...(script ? { script } : {}) })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED', code)
+    assert.ok(res.errors.some(e => e.code === code), `${code} not in ${JSON.stringify(res.errors)}`)
+    assert.match(sent[0].body, new RegExp(`\\[${code}\\]`))
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), new RegExp(`\\[${code}\\]`))
+  }
+
+  // 7) Boundaries via REAL tool: +3.00% ok (安靜), +3.01% fail (PRICE), -3.00% ok (安靜), -3.01% ok (反轉)
+  const boundaryCases = [
+    ['9904', '測試丁', '103', '3.00%', '安靜', true],
+    ['9903', '測試丙', '103.01', '3.01%', '安靜', false],
+    ['9905', '測試戊', '97', '-3.00%', '安靜', true],
+    ['9906', '測試己', '96.99', '-3.01%', '反轉', true],
+  ]
+  for (const [code, name, lastClose, pct, lane, shouldPass] of boundaryCases) {
+    const f = setupReal(0, {
+      review: buildReviewMd({
+        poolRows: [
+          `| ${code} | ${name} | 上市 | 下週有法說或公告 | 是 | ${pct} | 邊界測試 |`,
+          '| 9902 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 配對 |',
+        ],
+        picks: [{
+          code, name, market: '上市', prevClose: '100', lastClose, pct, lane,
+          reason: 'r', currFin: '2026第三季：營收 3,000千元、毛利率 20%、營益率 10%',
+          prevFin: '2025第三季：營收 3,000千元、毛利率 20%、營益率 10%',
+          catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/b',
+          peer: 'p', invalidation: 'i',
+        }],
+      }),
+    })
+    const { notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, shouldPass ? 'VERIFIED_OK' : 'VERIFY_FAILED', `${code} ${pct}`)
+    if (!shouldPass) assert.ok(res.errors.some(e => e.code === 'PRICE'))
+  }
+
+  // 8) v1.0.1 --全套: deleting financials CSV blocks formal verification even if light CSV exists
+  {
+    const f = setupReal(0, { review: buildReviewMd() })
+    writeFile(f.root, 'data/ambush-data/2026-12-31/6-選股料-5-備用輕量.csv', '\uFEFF日期,代號,名稱\n')
+    fs.unlinkSync(path.join(f.root, 'data/ambush-data/2026-12-31/6-選股料-3-財報.csv'))
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'DATA_UNAVAILABLE')
+    assert.equal(fs.existsSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+    assert.equal(sent.length, 1)
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 13. Review Round 1 regressions (M1, M2, M3, m1-m5, dedup-with-round, v1.0.1)
+// ---------------------------------------------------------------------------
+test('13. 第一輪審查回歸：M1/M2/M3、m1-m5、同錯新輪再通知、v1.0.1 旗標、EP84 --from-round', async t => {
+  // M3: Per-episode verifier tool copy survives deleting app-tools/, and ambush-data immutability blocks rebuild
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const { notify } = makeFakeNotify()
+    const issued = await runWriterPicks({ podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(issued.status, 'ISSUED')
+    const iss = JSON.parse(fs.readFileSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json'), 'utf8'))
+    const toolRef = iss.source_refs.find(r => r.role === 'VERIFIER_TOOL')
+    assert.equal(toolRef.path, 'ep86/research-mainline-verifier-tool-2027-01-01.py')
+    fs.unlinkSync(path.join(f.root, DEFAULT_AMBUSH_CHECKER_REL))
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep86').active_policy_version, 'research-mainline-shadow-v4')
+    // m4: Post-issuance newer round r1 triggers reminder & Telegram alert without altering ledger
+    writeRound(f.root, 'ep86', 1, { review: '# r1\n' })
+    const nPost = makeFakeNotify()
+    const rerun = await runWriterPicks({ podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:15:00+08:00'), priorYearCalendar: f.priorCal, notify: nPost.notify })
+    assert.equal(rerun.status, 'ALREADY_ISSUED')
+    assert.equal(rerun.revision, 0)
+    assert.equal(rerun.post_issue_revision, 1)
+    assert.equal(nPost.sent.length, 1)
+    assert.match(nPost.sent[0].title, /又收到新一輪 r1/)
+    // M3: Pinned ambush-data date refuses regeneration when manifest is missing/tampered
+    fs.unlinkSync(path.join(f.root, 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json'))
+    const { ensureAmbushData } = await import('./lib/research-mainline-writer-picks.mjs')
+    const blockedData = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', closeDate: '2026-12-31' })
+    assert.equal(blockedData.ok, false)
+    assert.match(blockedData.message, /已被既有發行檔.*釘住/)
+  }
+
+  // M1: Invalid field that passes Python checker is caught during 18:30 verify via validateResearchMainlineIssuance
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const badTool = path.join(f.root, DEFAULT_AMBUSH_CHECKER_REL)
+    fs.writeFileSync(badTool, fs.readFileSync(badTool, 'utf8').replace("'假入選理由'", "'無'"))
+    const { sent, notify } = makeFakeNotify()
+    const v = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(v.status, 'VERIFY_FAILED')
+    assert.equal(v.errors[0].field, '發行檔規則驗證')
+    assert.equal(sent.length, 1)
+  }
+
+  // M2: LOCKED notifies & writes reason; runWeekly v4 runs preflight even if writer-picks fails
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const lockDir = path.join(f.root, 'data/strategy-evaluation/.process-settlement-lock')
+    fs.mkdirSync(lockDir, { recursive: true })
+    const { sent, notify } = makeFakeNotify()
+    const locked = await runWriterPicks({ podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(locked.status, 'LOCKED')
+    assert.equal(sent.length, 1)
+    assert.match(sent[0].title, /LOCKED/)
+    assert.doesNotMatch(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /問題明細\n\n- 無/)
+    fs.rmdirSync(lockDir)
+
+    const ran = []
+    const weekly = runWeekly({
+      podcastDir: f.root,
+      now: new Date('2027-01-01T21:10:00+08:00'),
+      run(_dir, script) {
+        ran.push(script)
+        if (script === 'run-research-mainline-writer-picks.mjs') throw Object.assign(Error('writer failed'), { exitCode: 1 })
+      },
+    })
+    assert.equal(weekly.status, 'COMMAND_FAILED')
+    assert.equal(weekly.step, 'run-research-mainline-writer-picks.mjs')
+    assert.ok(ran.includes('run-research-mainline-preflight.mjs'), 'v4 weekly must still run preflight after writer failure')
+  }
+
+  // m1/m2/v1.0.1: exit code 3 with ok:true rejected; full_data:false & self_reported rejected
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const toolPath = path.join(f.root, DEFAULT_AMBUSH_CHECKER_REL)
+    const orig = fs.readFileSync(toolPath, 'utf8')
+    fs.writeFileSync(toolPath, orig.replace('sys.exit(0)', 'sys.exit(3)'))
+    const rExit3 = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify: makeFakeNotify().notify })
+    assert.equal(rExit3.status, 'VERIFY_FAILED')
+
+    fs.writeFileSync(toolPath, orig.replace("'ok': True,", "'ok': True, 'full_data': False, 'missing': ['6-選股料-3-財報.csv'],"))
+    const rPartial = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify: makeFakeNotify().notify })
+    assert.equal(rPartial.status, 'DATA_UNAVAILABLE')
+    assert.match(rPartial.errors[0].message, /正式機不放行/)
+
+    fs.writeFileSync(toolPath, orig.replace("'ok': True,", "'ok': True, 'full_data': True, 'self_reported': ['9901'],"))
+    const rSelf = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify: makeFakeNotify().notify })
+    assert.equal(rSelf.status, 'DATA_UNAVAILABLE')
+    assert.match(rSelf.errors[0].message, /自填未核對代號/)
+  }
+
+  // m3: owner approval pending is silent at 18:30 and notifies at 20:10
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const { sent, notify } = makeFakeNotify()
+    await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, env: { ...process.env, FAKE_CHECKER_MODE: 'pending-owner' }, notify })
+    assert.equal(sent.length, 0)
+    await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T20:10:00+08:00'), priorYearCalendar: f.priorCal, env: { ...process.env, FAKE_CHECKER_MODE: 'pending-owner' }, notify })
+    assert.equal(sent.length, 1)
+    assert.match(sent[0].title, /提醒補「本人說好」/)
+  }
+
+  // m5: card-data.json containing null reminds without throwing/blocking
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const cRaw = jsonBuf(null)
+    writeFile(f.root, 'data/drive-received/ep86/cards/r0/card-data.json', cRaw)
+    writeFile(f.root, 'data/drive-received/ep86/cards/r0/receipt.json', jsonBuf({
+      episode: 'ep86', revision: 0, complete: true, at: '2027-01-01T10:00:40.529187+00:00',
+      files: [{ name: 'card-data.json', sha256: sha(cRaw), bytes: cRaw.length }],
+    }))
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify: makeFakeNotify().notify })
+    assert.equal(res.status, 'ISSUED')
+    assert.ok(res.reminders.some(r => r.includes('只提醒不擋')))
+  }
+
+  // Dedup includes round: same error on r0 then r1 notifies TWICE
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const { sent, notify } = makeFakeNotify()
+    await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, env: { ...process.env, FAKE_CHECKER_MODE: 'error:PRICE' }, notify })
+    assert.equal(sent.length, 1)
+    writeRound(f.root, 'ep86', 1, { review: '# r1\n' })
+    await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T20:10:00+08:00'), priorYearCalendar: f.priorCal, env: { ...process.env, FAKE_CHECKER_MODE: 'error:PRICE' }, notify })
+    assert.equal(sent.length, 2)
+  }
+
+  // EP84 --from-round r0 --ambush-data auto-build without hand-crafted issuance JSON
+  {
+    const realDateNow = Date.now
+    Date.now = () => Date.parse('2027-01-02T10:00:00+08:00')
+    t.after(() => { Date.now = realDateNow })
+    const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+      contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+      reason: '週五 23:59 前未發行', source_refs: [],
+    }))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root, {
+      prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+      weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+    })
+    writeRound(f.root, 'ep84', 0, {
+      review: buildReviewMd({ result: '空手', cashReason: '無符合標的', picks: [] }),
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    // Also place a newer complete r1 on disk: --from-round r0 must still succeed and notify.
+    writeRound(f.root, 'ep84', 1, {
+      review: buildReviewMd({ result: '空手', cashReason: '播出後更新輪次', picks: [] }),
+      at: '2026-12-25T12:30:00.123456+00:00',
+    })
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認補登 EP84 空手', relay_evidence: 'fixture-auto' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const built = await recordMainlineCorrectionAsync([
+      '--episode', 'ep84', '--status', 'CLOSED_CASH',
+      '--from-round', 'r0',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath,
+      '--write',
+    ], f.root)
+    assert.equal(built.status, 'CLOSED_CASH')
+    assert.equal(built.newer_round_notice, '還有更新的 r1，這次用的是 r0')
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_CASH')
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 14. fix-3: v4 --from-round dedup by content hashes + --supersede guard
+// ---------------------------------------------------------------------------
+test('14. fix-3：--from-round 重跑回 ALREADY_CORRECTED，內容不同須帶正確 --supersede（空手與有股票）', async t => {
+  // CLOSED_CASH
+  {
+    let fakeNow = Date.parse('2027-01-02T10:00:00+08:00')
+    const realDateNow = Date.now
+    Date.now = () => fakeNow
+    t.after(() => { Date.now = realDateNow })
+    const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+      contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+      reason: '週五 23:59 前未發行', source_refs: [],
+    }))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root, {
+      prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+      weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+      eventDate: '2026-12-29',
+    })
+    writeRound(f.root, 'ep84', 0, {
+      review: buildReviewMd({ result: '空手', approved: '2026-12-25 17:30', cashReason: '無符合標的', picks: [], prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤' }),
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    writeRound(f.root, 'ep84', 1, {
+      review: buildReviewMd({ result: '空手', approved: '2026-12-25 17:40', cashReason: '改寫空手原因', picks: [], prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤' }),
+      at: '2026-12-25T10:15:40.529187+00:00',
+    })
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認補登 EP84 空手', relay_evidence: 'fixture-fix3-cash' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const argsR0 = [
+      '--episode', 'ep84', '--status', 'CLOSED_CASH',
+      '--from-round', 'r0',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath,
+      '--write',
+    ]
+    const first = await recordMainlineCorrectionAsync(argsR0, f.root)
+    assert.equal(first.status, 'CLOSED_CASH')
+    // Rerun same --from-round r0 (different folder number 000002!) -> ALREADY_CORRECTED
+    const second = await recordMainlineCorrectionAsync(argsR0, f.root)
+    assert.equal(second.status, 'ALREADY_CORRECTED')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8')).owner_corrections.length, 1)
+
+    // Different round content without --supersede MUST fail
+    const argsR1 = [
+      '--episode', 'ep84', '--status', 'CLOSED_CASH',
+      '--from-round', 'r1',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath,
+      '--write',
+    ]
+    await assert.rejects(() => recordMainlineCorrectionAsync(argsR1, f.root), /這集已補登過，第 1 筆/)
+    await assert.rejects(() => recordMainlineCorrectionAsync([...argsR1, '--supersede', '9'], f.root), /--supersede.*不符/)
+
+    // Valid --supersede 1 appends row 2 cleanly
+    fakeNow += 1000
+    const superseded = await recordMainlineCorrectionAsync([...argsR1, '--supersede', '1'], f.root)
+    assert.equal(superseded.status, 'CLOSED_CASH')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8')).owner_corrections.length, 2)
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_CASH')
+  }
+
+  // CLOSED_POSITIONS
+  {
+    let fakeNow = Date.parse('2027-01-02T10:00:00+08:00')
+    const realDateNow = Date.now
+    Date.now = () => fakeNow
+    t.after(() => { Date.now = realDateNow })
+    const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+      contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+      reason: '週五 23:59 前未發行', source_refs: [],
+    }))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root, {
+      prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+      weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+      eventDate: '2026-12-29',
+    })
+    writeRound(f.root, 'ep84', 0, {
+      review: buildReviewMd({
+        result: '選股', approved: '2026-12-25 17:30', cashReason: '無',
+        prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤',
+        picks: [{
+          code: '9901', name: '測試甲', market: '上市',
+          prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
+          reason: '假入選理由',
+          currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
+          prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
+          catalyst: '法說會', catalystDate: '2026-12-29', catalystUrl: 'https://example.com/mops/9901',
+          peer: '優於 9902 測試乙', invalidation: '跌破季線',
+        }],
+      }),
+      script: '本週提到測試甲與測試乙。',
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認補登 EP84 一檔', relay_evidence: 'fixture-fix3-pos-1' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const fetcher = makeSimulationFetcher(f.root)
+    const argsPos = [
+      '--episode', 'ep84', '--status', 'CLOSED_POSITIONS',
+      '--from-round', 'r0',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath,
+      '--write',
+    ]
+    const first = await recordMainlineCorrectionAsync(argsPos, f.root, { now: new Date(fakeNow), fetcher })
+    assert.equal(first.status, 'CLOSED_POSITIONS')
+    const second = await recordMainlineCorrectionAsync(argsPos, f.root, { now: new Date(fakeNow + 500), fetcher })
+    assert.equal(second.status, 'ALREADY_CORRECTED')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8')).owner_corrections.length, 1)
+
+    // Different ruling without --supersede MUST fail
+    const rulingPath2 = path.join(f.root, 'ruling-2.json')
+    fs.writeFileSync(rulingPath2, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認更正 EP84 裁示', relay_evidence: 'fixture-fix3-pos-2' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const argsPosChanged = [
+      '--episode', 'ep84', '--status', 'CLOSED_POSITIONS',
+      '--from-round', 'r0',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath2,
+      '--write',
+    ]
+    await assert.rejects(() => recordMainlineCorrectionAsync(argsPosChanged, f.root, { now: new Date(fakeNow + 1000), fetcher }), /這集已補登過，第 1 筆/)
+    await assert.rejects(() => recordMainlineCorrectionAsync([...argsPosChanged, '--supersede', '2'], f.root, { now: new Date(fakeNow + 1000), fetcher }), /--supersede.*不符/)
+
+    // Valid --supersede 1 succeeds and appends row 2
+    fakeNow += 1000
+    const superseded = await recordMainlineCorrectionAsync([...argsPosChanged, '--supersede', '1'], f.root, { now: new Date(fakeNow), fetcher })
+    assert.equal(superseded.status, 'CLOSED_POSITIONS')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8')).owner_corrections.length, 2)
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_POSITIONS')
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 15. Review Round 2 regressions (Majors 1-6, Minors 1-10)
+// ---------------------------------------------------------------------------
+test('15. 第二輪審查回歸：外層逾時、財報降級重抓、上週結算失敗、保留還沒、resume 三條、21:10 重試、通知拋錯、兩檔結算、跨午夜、認不得代號、18:30 壞帳、雜項', async t => {
+  const { ensureAmbushData, runAmbushPicksChecker, verifyAmbushDataManifest } = await import('./lib/research-mainline-writer-picks.mjs')
+  const { prepareResearchMainlineCalendar } = await import('./prepare-research-mainline-calendar.mjs')
+  const { extractPublishedPickCodes } = await import('./lib/research-mainline-lineage.mjs')
+  const { correctionPaths } = await import('./lib/research-mainline-strategy.mjs')
+
+  // (1) Major 1: Outer timeout updates result report and sends Telegram blaming code, not writer
+  {
+    const f = makeTempPodcast(t)
+    const alerts = []
+    const res = runWeekly({
+      podcastDir: f.root,
+      now: new Date('2027-01-01T18:30:00+08:00'),
+      run(_dir, script) {
+        if (script === 'run-research-mainline-writer-picks.mjs') {
+          throw Object.assign(Error('COMMAND_FAILED'), { exitCode: 124, timedOut: true, errorCode: 'ETIMEDOUT' })
+        }
+      },
+      notify(_dir, title, body) { alerts.push({ title, body }) },
+    })
+    assert.equal(res.status, 'COMMAND_FAILED')
+    assert.equal(alerts.length, 1)
+    assert.match(alerts[0].body, /程式端的事，不是寫稿端寫錯/)
+    const report = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(report, /執行逾時/)
+    assert.match(report, /程式端的事，不是寫稿端寫錯/)
+  }
+
+  // (2) Major 2: Failed quarterly income triggers refetch; if still failed, exclude financials & run real v1.0.1 without --全套
+  {
+    const f = makeTempPodcast(t)
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root)
+    const dataDir = path.join(f.root, 'data/ambush-data/2026-12-31')
+    const manifestPath = path.join(dataDir, '6-選股料-0-資料說明.json')
+    const failedManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+    failedManifest.sources = [{ '欄位': '上市季損益 2026Q3', '狀態': 'failed', '原因': 'MOPS timeout' }]
+    fs.writeFileSync(manifestPath, jsonBuf(failedManifest))
+    let buildCalls = 0
+    const counterFile = path.join(f.root, 'm2-builder-count.txt')
+    const builder = `#!/usr/bin/env python3
+import argparse, pathlib, shutil
+p = argparse.ArgumentParser()
+p.add_argument('--air-date', required=True)
+p.add_argument('--out', required=True)
+p.add_argument('--episode', default='')
+p.add_argument('--cache-dir', default='')
+p.add_argument('--deadline-seconds', type=float, default=0.0)
+p.add_argument('--holidays', action='append', default=[])
+args = p.parse_args()
+cp = pathlib.Path(${JSON.stringify(counterFile)})
+cp.write_text(str((int(cp.read_text()) if cp.exists() else 0) + 1))
+src = pathlib.Path(${JSON.stringify(dataDir)})
+dst = pathlib.Path(args.out)
+dst.mkdir(parents=True, exist_ok=True)
+for item in src.iterdir():
+    if item.is_file():
+        shutil.copy2(item, dst / item.name)
+`
+    writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, builder)
+    writeRound(f.root, 'ep86', 0, {
+      review: buildReviewMd({
+        picks: [{
+          code: '9901', name: '測試甲', market: '上市',
+          prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
+          reason: '假入選理由',
+          currFin: '缺件：官方季損益沒抓到',
+          prevFin: '缺件：官方季損益沒抓到',
+          catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
+          peer: '優於 9902 測試乙', invalidation: '跌破季線',
+        }],
+      }),
+      script: '本週提到測試甲與測試乙。',
+    })
+    const { sent, notify } = makeFakeNotify()
+    const issued = await runWriterPicks({
+      podcastDir: f.root, mode: 'issue', episode: 'ep86',
+      now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify,
+    })
+    assert.equal(issued.status, 'ISSUED', JSON.stringify(issued.errors ?? issued.message))
+    assert.equal(Number(fs.readFileSync(counterFile, 'utf8')), 1, 'failed financials must trigger refetch instead of reusing cache')
+    const iss = JSON.parse(fs.readFileSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json'), 'utf8'))
+    assert.ok(iss.unverified_notes.includes('財報沒核對：官方來源沒抓到'))
+    const report = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(report, /財報沒核對：官方來源沒抓到/)
+    assert.ok(sent.some(a => a.body.includes('財報沒核對：官方來源沒抓到')))
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep86').active_policy_version, 'research-mainline-shadow-v4')
+
+    // Even in financial-fallback mode, missing market or events file MUST still block.
+    fs.unlinkSync(path.join(dataDir, '6-選股料-2-下週事件.csv'))
+    const blockedNoEvents = runAmbushPicksChecker({
+      podcastDir: f.root,
+      dataDirAbs: dataDir,
+      reviewAbs: path.join(f.root, 'data/drive-received/ep86/r0/candidate-review.md'),
+      scriptAbs: path.join(f.root, 'data/drive-received/ep86/r0/broadcast-script.md'),
+      allowFinancialFallback: true,
+    })
+    assert.equal(blockedNoEvents.ok, false)
+    assert.equal(blockedNoEvents.status, 'DATA_UNAVAILABLE')
+    void buildCalls
+  }
+
+  // (3) Major 3: Prior-week settlement failure in v4 still runs calendar, writer-picks, preflight, then alerts & exits non-zero;
+  //     broken ledger blocks issuance and alerts.
+  {
+    const f = makeTempPodcast(t, { episode: 'ep86', airDate: '2027-01-01', policyVersion: 'v4', revealEpisode: 'ep87', revealAirDate: '2027-01-08' })
+    const regPath = path.join(f.root, 'episode-registry.json')
+    const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'))
+    reg.active_episode = 'ep87'
+    reg.episodes.ep87.status = 'in_production'
+    writeFile(f.root, 'episode-registry.json', jsonBuf(reg))
+    const revRef = writeFile(f.root, 'data/drive-received/ep86/r0/candidate-review.md', '# review\n')
+    const scrRef = writeFile(f.root, 'data/drive-received/ep86/r0/broadcast-script.md', 'script')
+    const recRef = writeFile(f.root, 'data/drive-received/ep86/r0/receipt.json', jsonBuf({ episode: 'ep86', revision: 0, complete: true, at: '2027-01-01T09:45:12.529187+00:00', files: [] }))
+    const toolRef = writeFile(f.root, 'ep86/research-mainline-verifier-tool-2027-01-01.py', '# tool\n')
+    const dataRef = writeFile(f.root, 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json', jsonBuf({ schema: 'ambush-data/v1' }))
+    const issRef = writeFile(f.root, 'ep86/research-mainline-shadow-issuance.json', jsonBuf(makeV4IssuanceObj({
+      episode: 'ep86', selectionDate: '2027-01-01', entryDate: '2027-01-04', exitDate: '2027-01-08',
+      skippedClosedDates: [], policyRef: f.policyRef, calRef: f.calRef,
+      reviewRef: revRef, scriptRef: scrRef, receiptRef: recRef,
+      issuedAt: '2027-01-01T21:10:00+08:00', receivedAt: '2027-01-01T09:45:12.529Z',
+      issuedAtInferred: false, verifierToolSha256: toolRef.sha256,
+      toolRef: { path: toolRef.path, sha256: toolRef.sha256 },
+      dataRefs: [{ role: 'AMBUSH_DATA', path: dataRef.path, sha256: dataRef.sha256 }],
+    })))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep86', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2027-01-01', issuance_ref: { path: issRef.path, sha256: issRef.sha256 }, settlement_ref: null })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    // Force settlement failure in v4 (even when ep86 is NOT in an overdue 4-week block!)
+    const ran = []
+    const alerts = []
+    const res = runWeekly({
+      podcastDir: f.root,
+      now: new Date('2027-01-08T21:10:00+08:00'),
+      run(_dir, script) {
+        ran.push(script)
+        if (script === 'settle-research-mainline.mjs') throw Object.assign(Error('ex-div missing'), { exitCode: 1 })
+      },
+      notify(_dir, title, body) { alerts.push({ title, body }) },
+    })
+    assert.equal(res.issuance_steps_completed, true)
+    assert.ok(ran.includes('prepare-research-mainline-calendar.mjs'))
+    assert.ok(ran.includes('run-research-mainline-writer-picks.mjs'))
+    assert.ok(ran.includes('run-research-mainline-preflight.mjs'))
+    assert.ok(res.settlement_failures.length >= 1)
+    assert.ok(alerts.some(a => a.title.includes('上週結算失敗') && a.body.includes('EP86')))
+
+    // Broken ledger MUST stop BEFORE writer-picks and alert
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, '{ broken json')
+    const ran2 = []
+    const alerts2 = []
+    const badRes = runWeekly({
+      podcastDir: f.root,
+      now: new Date('2027-01-08T21:10:00+08:00'),
+      run(_dir, script) { ran2.push(script) },
+      notify(_dir, title, body) { alerts2.push({ title, body }) },
+    })
+    assert.equal(badRes.status, 'BLOCKED')
+    assert.equal(ran2.length, 0)
+    assert.equal(alerts2.length, 1)
+    assert.match(alerts2[0].title, /正式帳驗不過/)
+  }
+
+  // (4) Major 4: Correction preserves '還沒' without fabricating a timestamp; normal Friday issuance still rejects '還沒'
+  {
+    const realDateNow = Date.now
+    Date.now = () => Date.parse('2027-01-02T10:00:00+08:00')
+    t.after(() => { Date.now = realDateNow })
+    const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+      contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+      reason: '週五 23:59 前未發行', source_refs: [],
+    }))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root, {
+      prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+      weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+      eventDate: '2026-12-29',
+    })
+    writeRound(f.root, 'ep84', 0, {
+      review: buildReviewMd({ result: '空手', approved: '還沒', cashReason: '無符合標的', picks: [], prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤' }),
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認補登 EP84 空手（原稿寫還沒）', relay_evidence: 'fixture-m4' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const res = await recordMainlineCorrectionAsync([
+      '--episode', 'ep84', '--status', 'CLOSED_CASH',
+      '--from-round', 'r0',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath,
+      '--write',
+    ], f.root)
+    const savedIss = JSON.parse(fs.readFileSync(path.join(f.root, res.issuance_ref.path), 'utf8'))
+    assert.equal(savedIss.selection_provenance.owner_approved_at, '還沒')
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_CASH')
+  }
+
+  // (5) Major 5: --resume 3 cases: clean resume, blocked when another episode issued, blocked when another correction added
+  {
+    const makeInterrupted = async (tag) => {
+      const realDateNow = Date.now
+      Date.now = () => Date.parse('2027-01-02T10:00:00+08:00')
+      t.after(() => { Date.now = realDateNow })
+      const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+      const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+        contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+        episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+        issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+        reason: '週五 23:59 前未發行', source_refs: [],
+      }))
+      const idxPath = path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+      const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
+      idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+      writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+      writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+      writeSyntheticAmbushData(f.root, {
+        prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+        weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+        windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+        eventDate: '2026-12-29',
+      })
+      writeRound(f.root, 'ep84', 0, {
+        review: buildReviewMd({ result: '空手', approved: '2026-12-25 17:30', cashReason: '無符合標的', picks: [], prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤' }),
+        at: '2026-12-25T10:00:40.529187+00:00',
+      })
+      const rulingPath = path.join(f.root, 'ruling.json')
+      fs.writeFileSync(rulingPath, jsonBuf({
+        ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: `resume-${tag}`, relay_evidence: tag },
+        issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+        issued_at_simulated: true,
+      }))
+      const beforeBytes = fs.readFileSync(idxPath)
+      const args = ['--episode', 'ep84', '--status', 'CLOSED_CASH', '--from-round', 'r0', '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'), '--ruling-file', rulingPath, '--write']
+      await recordMainlineCorrectionAsync(args, f.root)
+      const afterBytes = fs.readFileSync(idxPath)
+      const cDir = path.join(f.root, correctionPaths(0).dir)
+      // Simulate crash between staging->dir rename and pending-index->index rename!
+      fs.writeFileSync(path.join(cDir, 'pending-index.json'), afterBytes)
+      fs.writeFileSync(idxPath, beforeBytes)
+      return { f, idxPath, args }
+    }
+
+    // 5a: clean resume succeeds
+    {
+      const { f, args } = await makeInterrupted('ok')
+      const resumed = await recordMainlineCorrectionAsync([...args, '--resume'], f.root)
+      assert.equal(resumed.status, 'CLOSED_CASH')
+      assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_CASH')
+    }
+    // 5b: another episode issued in between -> BLOCK
+    {
+      const { f, idxPath, args } = await makeInterrupted('other-ep')
+      const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
+      idx.entries.push({ episode: 'ep86', cohort_kind: 'WEEKLY', sequence: 2, selection_date: '2027-01-01', issuance_ref: { path: 'ep86/research-mainline-shadow-issuance.json', sha256: 'a'.repeat(64) }, settlement_ref: null })
+      fs.writeFileSync(idxPath, jsonBuf(idx))
+      await assert.rejects(() => recordMainlineCorrectionAsync([...args, '--resume'], f.root), /不一致.*拒絕 --resume/)
+    }
+    // 5c: another correction added in between -> BLOCK
+    {
+      const { f, idxPath, args } = await makeInterrupted('other-corr')
+      const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
+      idx.owner_corrections = [{ episode: 'ep84', sequence: 1, status: 'CLOSED_CASH' }]
+      fs.writeFileSync(idxPath, jsonBuf(idx))
+      await assert.rejects(() => recordMainlineCorrectionAsync([...args, '--resume'], f.root), /不一致.*拒絕 --resume/)
+    }
+  }
+
+  // (6) Minor 3: 21:10 retry succeeds when lock clears, retries until 21:45 then attaches manual command, does NOT retry NO_DRAFT_RECEIVED
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const lockDir = path.join(f.root, 'data/strategy-evaluation/.process-settlement-lock')
+    fs.mkdirSync(lockDir, { recursive: true })
+    let curMs = Date.parse('2027-01-01T21:10:00+08:00')
+    let sleeps = 0
+    const res = await runWriterPicks({
+      podcastDir: f.root, mode: 'scheduled', priorYearCalendar: f.priorCal,
+      clock: () => new Date(curMs),
+      sleep: async (ms) => { sleeps += 1; curMs += ms; if (sleeps === 2) fs.rmdirSync(lockDir) },
+      notify: makeFakeNotify().notify,
+    })
+    assert.equal(res.status, 'ISSUED')
+    assert.equal(sleeps, 2)
+
+    // Exhaust retries up to 21:45 -> manual rerun command included in alert & report
+    const f2 = makeTempPodcast(t)
+    writeFakePythonTools(f2.root)
+    writeRound(f2.root, 'ep86', 0)
+    const lockDir2 = path.join(f2.root, 'data/strategy-evaluation/.process-settlement-lock')
+    fs.mkdirSync(lockDir2, { recursive: true })
+    let curMs2 = Date.parse('2027-01-01T21:10:00+08:00')
+    const { sent, notify } = makeFakeNotify()
+    const exhausted = await runWriterPicks({
+      podcastDir: f2.root, mode: 'scheduled', priorYearCalendar: f2.priorCal,
+      clock: () => new Date(curMs2),
+      sleep: async (ms) => { curMs2 += ms },
+      notify,
+    })
+    assert.equal(exhausted.status, 'LOCKED')
+    assert.match(exhausted.manual_rerun_command, /--issue --episode ep86/)
+    assert.equal(sent.length, 1)
+    assert.match(sent[0].body, /--issue --episode ep86/)
+    fs.rmdirSync(lockDir2)
+
+    // NO_DRAFT_RECEIVED must NOT retry
+    const f3 = makeTempPodcast(t)
+    writeFakePythonTools(f3.root)
+    let sleeps3 = 0
+    const noRetry = await runWriterPicks({
+      podcastDir: f3.root, mode: 'scheduled', priorYearCalendar: f3.priorCal,
+      clock: () => new Date('2027-01-01T21:10:00+08:00'),
+      sleep: async () => { sleeps3 += 1 },
+      notify: makeFakeNotify().notify,
+    })
+    assert.equal(noRetry.status, 'NO_DRAFT_RECEIVED')
+    assert.equal(sleeps3, 0)
+  }
+
+  // (7) Minor 2: Notify throwing must NOT overwrite a committed ISSUED result report
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const res = await runWriterPicks({
+      podcastDir: f.root, mode: 'issue',
+      now: new Date('2027-01-01T21:10:00+08:00'),
+      priorYearCalendar: f.priorCal,
+      env: { ...process.env, FAKE_CHECKER_MODE: 'unverified' },
+      notify: async () => { throw new Error('OPS_ALERT_LOCK_FAILED') },
+    })
+    assert.equal(res.status, 'ISSUED')
+    assert.equal(res.notified.action, 'notify_failed')
+    const report = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(report, /已發行入帳/)
+    assert.doesNotMatch(report, /程式發生例外/)
+  }
+
+  // (8) Two-stock formal v4 issuance + next-week settlement passes full checker
+  {
+    const f = makeTempPodcast(t)
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root)
+    writeRound(f.root, 'ep86', 0, {
+      review: buildReviewMd({
+        picks: [
+          {
+            code: '9901', name: '測試甲', market: '上市',
+            prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
+            reason: '假入選理由一',
+            currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
+            prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
+            catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
+            peer: '優於 9902 測試乙', invalidation: '跌破季線',
+          },
+          {
+            code: '9902', name: '測試乙', market: '上櫃',
+            prevClose: '200', lastClose: '193', pct: '-3.50%', lane: '反轉',
+            reason: '假入選理由二',
+            currFin: '2026第三季：營收 6,600千元、毛利率 25%、營益率 10%',
+            prevFin: '2025第三季：營收 6,000千元、毛利率 24%、營益率 9%',
+            catalyst: '法說會', catalystDate: '2027-01-07', catalystUrl: 'https://example.com/mops/9902',
+            peer: '優於 9901 測試甲', invalidation: '跌破月線',
+          },
+        ],
+      }),
+      script: '本週提到測試甲與測試乙。',
+    })
+    const issued = await runWriterPicks({
+      podcastDir: f.root, mode: 'issue',
+      now: new Date('2027-01-01T21:10:00+08:00'),
+      priorYearCalendar: f.priorCal,
+      notify: makeFakeNotify().notify,
+    })
+    assert.equal(issued.status, 'ISSUED', JSON.stringify(issued.errors ?? issued.message))
+    const iss = JSON.parse(fs.readFileSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json'), 'utf8'))
+    assert.equal(iss.calls.length, 2)
+    await prepareMainlineEvidence({
+      podcastDir: f.root, revealEpisode: 'ep87',
+      now: new Date('2027-01-08T14:30:00+08:00'),
+      fetcher: makeSimulationFetcher(f.root),
+    })
+    const settled = settleResearchMainline({
+      podcastDir: f.root, revealEpisode: 'ep87',
+      now: new Date('2027-01-08T14:30:00+08:00'),
+      write: true,
+    })
+    assert.equal(settled.settlement.status, 'CLOSED_POSITIONS')
+    assert.equal(settled.settlement.results.length, 2)
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep86').active_policy_version, 'research-mainline-shadow-v4')
+  }
+
+  // (9) Minor 8: Clock re-read right before commit catches midnight rollover
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    let calls = 0
+    const res = await runWriterPicks({
+      podcastDir: f.root, mode: 'scheduled',
+      priorYearCalendar: f.priorCal,
+      clock: () => {
+        calls += 1
+        // Initial schedule check + attempt start are 23:55; commit clock re-read crosses midnight to 00:02!
+        return calls <= 3 ? new Date('2027-01-01T23:55:00+08:00') : new Date('2027-01-02T00:02:00+08:00')
+      },
+      notify: makeFakeNotify().notify,
+    })
+    assert.equal(res.status, 'DEADLINE_PASSED')
+    assert.equal(fs.existsSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+  }
+
+  // (10) Minor 7: Unrecognized JSON code field MUST NOT become MATCHED against CASH
+  {
+    const badJson = Buffer.from(JSON.stringify([{ ticker: '9901' }]))
+    assert.deepEqual(extractPublishedPickCodes(badJson), { parseable: false, codes: null })
+    assert.deepEqual(extractPublishedPickCodes(Buffer.from('[]')), { parseable: false, codes: null })
+
+    const realDateNow = Date.now
+    Date.now = () => Date.parse('2027-01-02T10:00:00+08:00')
+    t.after(() => { Date.now = realDateNow })
+    const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+      contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+      reason: '週五 23:59 前未發行', source_refs: [],
+    }))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root, {
+      prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+      weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+      eventDate: '2026-12-29',
+    })
+    writeRound(f.root, 'ep84', 0, {
+      review: buildReviewMd({ result: '空手', approved: '2026-12-25 17:30', cashReason: '無符合標的', picks: [], prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤' }),
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    const pubPath = path.join(f.root, 'published-unknown.json')
+    fs.writeFileSync(pubPath, badJson)
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: 'unknown-code-check', relay_evidence: 'm7' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const wrote = await recordMainlineCorrectionAsync([
+      '--episode', 'ep84', '--status', 'CLOSED_CASH',
+      '--from-round', 'r0',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--received-review', path.join(f.root, 'data/drive-received/ep84/r0/candidate-review.md'),
+      '--picks-file', pubPath,
+      '--ruling-file', rulingPath,
+      '--write',
+    ], f.root)
+    assert.equal(wrote.published_picks_code_check, 'UNVERIFIED_FREEFORM')
+    const savedIdx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    assert.equal(savedIdx.owner_corrections[0].published_picks_code_check, 'UNVERIFIED_FREEFORM')
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_CASH')
+  }
+
+  // (11) Minor 6: Broken ledger caught during 18:30 verify (LEDGER_INVALID)
+  {
+    const f = makeTempPodcast(t)
+    const idxPath = path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+    const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
+    idx.entries.push({
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25',
+      issuance_ref: { path: 'ep84/research-mainline-shadow-issuance.json', sha256: 'f'.repeat(64) },
+      settlement_ref: null,
+    })
+    fs.writeFileSync(idxPath, jsonBuf(idx))
+    const { sent, notify } = makeFakeNotify()
+    const v = await runWriterPicks({
+      podcastDir: f.root, mode: 'scheduled',
+      now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify,
+    })
+    assert.equal(v.status, 'LEDGER_INVALID')
+    assert.equal(sent.length, 1)
+    assert.match(sent[0].body, /不是寫稿端寫錯/)
+  }
+
+  // (12) Minor 1, Minor 4, Minor 5, Minor 9 & Major 6 (--to v3 message)
+  {
+    // Minor 1 & Minor 5
+    const f = makeTempPodcast(t, { policyVersion: 'v3' })
+    const { sent, notify } = makeFakeNotify()
+    const notV4 = await runWriterPicks({
+      podcastDir: f.root, mode: 'verify',
+      now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify,
+    })
+    assert.equal(notV4.status, 'POLICY_NOT_V4')
+    assert.match(sent[0].body, /不是寫稿端寫錯/)
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /不是寫稿端寫錯/)
+
+    // Minor 4: --manual-backfill bypasses 20:00 cutoff for current Friday only
+    const fCal = makeTempPodcast(t)
+    fs.unlinkSync(path.join(fCal.root, 'ep86/research-mainline-trading-calendar-2027-01-01.json'))
+    const calBytes = makeHolidayCalendar(2027, [['2027-01-01', '中華民國開國紀念日', '放假一日']])
+    const filled = await prepareResearchMainlineCalendar({
+      podcastDir: fCal.root,
+      now: new Date('2027-01-01T21:30:00+08:00'),
+      write: true,
+      manualBackfill: true,
+      archive: { 2027: { source: 'fixture', bytes: calBytes } },
+      request: async () => new Response(calBytes, { status: 200, headers: { 'content-type': 'application/json' } }),
+    })
+    assert.equal(filled.status, 'WRITTEN')
+
+    // Minor 9: .raw-run/ close raw original is pinned and missing file fails verifyAmbushDataManifest
+    const fRaw = makeTempPodcast(t)
+    writeSyntheticAmbushData(fRaw.root)
+    const dDir = path.join(fRaw.root, 'data/ambush-data/2026-12-31')
+    const rawBuf = Buffer.from('{"stat":"OK"}')
+    fs.mkdirSync(path.join(dDir, '.raw-run'), { recursive: true })
+    fs.writeFileSync(path.join(dDir, '.raw-run/mi-2026-12-31.json'), rawBuf)
+    const mPath = path.join(dDir, '6-選股料-0-資料說明.json')
+    const m = JSON.parse(fs.readFileSync(mPath, 'utf8'))
+    m.sources = [{ '欄位': '上市收盤 2026-12-31', '狀態': 'ok', '原始檔': 'mi-2026-12-31.json', sha256: sha(rawBuf) }]
+    fs.writeFileSync(mPath, jsonBuf(m))
+    const okRaw = verifyAmbushDataManifest(dDir, 'data/ambush-data/2026-12-31')
+    assert.equal(okRaw.ok, true)
+    assert.ok(okRaw.files.some(x => x.path.endsWith('/.raw-run/mi-2026-12-31.json')))
+    fs.unlinkSync(path.join(dDir, '.raw-run/mi-2026-12-31.json'))
+    assert.equal(verifyAmbushDataManifest(dDir, 'data/ambush-data/2026-12-31').ok, false)
+
+    // Major 6: --to v3 refusal explains that once v4 records exist you cannot roll back
+    const fSw = makeTempPodcast(t)
+    const revRef = writeFile(fSw.root, 'data/drive-received/ep86/r0/candidate-review.md', '# review\n')
+    const scrRef = writeFile(fSw.root, 'data/drive-received/ep86/r0/broadcast-script.md', 'script')
+    const recRef = writeFile(fSw.root, 'data/drive-received/ep86/r0/receipt.json', jsonBuf({ episode: 'ep86', revision: 0, complete: true, at: '2027-01-01T09:45:12.529187+00:00', files: [] }))
+    const toolRefSw = writeFile(fSw.root, 'ep86/research-mainline-verifier-tool-2027-01-01.py', '# tool\n')
+    const dataRefSw = writeFile(fSw.root, 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json', jsonBuf({ schema: 'ambush-data/v1' }))
+    const issRef = writeFile(fSw.root, 'ep86/research-mainline-shadow-issuance.json', jsonBuf(makeV4IssuanceObj({
+      episode: 'ep86', selectionDate: '2027-01-01', entryDate: '2027-01-04', exitDate: '2027-01-08',
+      skippedClosedDates: [], policyRef: fSw.policyRef, calRef: fSw.calRef,
+      reviewRef: revRef, scriptRef: scrRef, receiptRef: recRef,
+      issuedAt: '2027-01-01T21:10:00+08:00', receivedAt: '2027-01-01T09:45:12.529Z',
+      issuedAtInferred: false, verifierToolSha256: toolRefSw.sha256,
+      toolRef: { path: toolRefSw.path, sha256: toolRefSw.sha256 },
+      dataRefs: [{ role: 'AMBUSH_DATA', path: dataRefSw.path, sha256: dataRefSw.sha256 }],
+    })))
+    const idxSw = JSON.parse(fs.readFileSync(path.join(fSw.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idxSw.entries.push({ episode: 'ep86', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2027-01-01', issuance_ref: { path: issRef.path, sha256: issRef.sha256 }, settlement_ref: null })
+    writeFile(fSw.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idxSw))
+    assert.throws(() => switchResearchMainlinePolicy({ podcastDir: fSw.root, to: 'v3', write: false }), /有 v4 紀錄後不能退回.*只能往前修/)
+    void ensureAmbushData
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 16. Review Round 3 regressions (M1 via main(), M2, Minors 1-5)
+// ---------------------------------------------------------------------------
+test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令分時段與 --before-slot、Minor 1-5', async t => {
+  const { ensureAmbushData } = await import('./lib/research-mainline-writer-picks.mjs')
+  const { correctionPaths } = await import('./lib/research-mainline-strategy.mjs')
+
+  // M1(a): main(['--scheduled']) with fake clock starting 21:10 and lock held forever stops by 21:45 with LOCKED (not timeout)
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const lockDir = path.join(f.root, 'data/strategy-evaluation/.process-settlement-lock')
+    fs.mkdirSync(lockDir, { recursive: true })
+    let curMs = Date.parse('2027-01-01T21:10:00+08:00')
+    const { sent, notify } = makeFakeNotify()
+    const { result, code } = await writerPicksMain(['--scheduled'], {
+      podcastDir: f.root,
+      priorYearCalendar: f.priorCal,
+      clock: () => new Date(curMs),
+      sleep: async (ms) => { curMs += ms },
+      notify,
+    })
+    assert.equal(code, 1)
+    assert.equal(result.status, 'LOCKED')
+    assert.equal(result.attempts, 8)
+    assert.equal(sent.length, 1)
+    assert.match(sent[0].body, /--issue --episode ep86/)
+    fs.rmdirSync(lockDir)
+  }
+
+  // M1(b): main(['--scheduled']) where lock releases before 21:25 records issued_at = 21:25 (NOT 21:10)
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const lockDir = path.join(f.root, 'data/strategy-evaluation/.process-settlement-lock')
+    fs.mkdirSync(lockDir, { recursive: true })
+    let curMs = Date.parse('2027-01-01T21:10:00+08:00')
+    let sleeps = 0
+    const { result, code } = await writerPicksMain(['--scheduled'], {
+      podcastDir: f.root,
+      priorYearCalendar: f.priorCal,
+      clock: () => new Date(curMs),
+      sleep: async (ms) => {
+        sleeps += 1
+        curMs += ms
+        if (sleeps === 3) fs.rmdirSync(lockDir)
+      },
+      notify: makeFakeNotify().notify,
+    })
+    assert.equal(code, 0)
+    assert.equal(result.status, 'ISSUED')
+    assert.equal(sleeps, 3)
+    const iss = JSON.parse(fs.readFileSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json'), 'utf8'))
+    assert.equal(iss.issued_at, '2027-01-01T21:25:00+08:00')
+  }
+
+  // M1(c): main(['--scheduled']) starting at 23:58 whose clock crosses midnight before write blocks with DEADLINE_PASSED
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    const idxPath = path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+    const beforeIndex = fs.readFileSync(idxPath)
+    let calls = 0
+    const { result, code } = await writerPicksMain(['--scheduled'], {
+      podcastDir: f.root,
+      priorYearCalendar: f.priorCal,
+      clock: () => {
+        calls += 1
+        return calls <= 3
+          ? new Date('2027-01-01T23:58:00+08:00')
+          : new Date('2027-01-02T00:01:00+08:00')
+      },
+      notify: makeFakeNotify().notify,
+    })
+    assert.equal(code, 1)
+    assert.equal(result.status, 'DEADLINE_PASSED')
+    assert.equal(fs.existsSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+    assert.deepEqual(fs.readFileSync(idxPath), beforeIndex)
+  }
+
+  // M2: 18:30/20:10 outer failure gives --verify (no --issue, no --before-slot);
+  //     21:10 gives --issue; manual --issue before 21:05 blocked unless --before-slot.
+  {
+    const f = makeTempPodcast(t)
+    const alerts18 = []
+    runWeekly({
+      podcastDir: f.root,
+      now: new Date('2027-01-01T18:30:00+08:00'),
+      run(_dir, script) {
+        if (script === 'run-research-mainline-writer-picks.mjs') {
+          throw Object.assign(Error('COMMAND_FAILED'), { exitCode: 124, timedOut: true, errorCode: 'ETIMEDOUT' })
+        }
+      },
+      notify(_dir, title, body) { alerts18.push({ title, body }) },
+    })
+    assert.match(alerts18[0].body, /--verify --episode ep86/)
+    assert.doesNotMatch(alerts18[0].body, /--issue|--before-slot/)
+    const report18 = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(report18, /--verify --episode ep86/)
+    assert.doesNotMatch(report18, /--issue|--before-slot/)
+
+    const alerts21 = []
+    runWeekly({
+      podcastDir: f.root,
+      now: new Date('2027-01-01T21:10:00+08:00'),
+      run(_dir, script) {
+        if (script === 'run-research-mainline-writer-picks.mjs') {
+          throw Object.assign(Error('COMMAND_FAILED'), { exitCode: 124, timedOut: true, errorCode: 'ETIMEDOUT' })
+        }
+      },
+      notify(_dir, title, body) { alerts21.push({ title, body }) },
+    })
+    assert.match(alerts21[0].body, /--issue --episode ep86/)
+    assert.doesNotMatch(alerts21[0].body, /--before-slot/)
+
+    const fManual = makeTempPodcast(t)
+    writeFakePythonTools(fManual.root)
+    writeRound(fManual.root, 'ep86', 0)
+    const nBlocked = makeFakeNotify()
+    const blocked = await writerPicksMain(['--issue', '--episode', 'ep86'], {
+      podcastDir: fManual.root,
+      priorYearCalendar: fManual.priorCal,
+      clock: () => new Date('2027-01-01T18:45:00+08:00'),
+      notify: nBlocked.notify,
+    })
+    assert.equal(blocked.code, 1)
+    assert.equal(blocked.result.status, 'BEFORE_ISSUE_SLOT')
+    assert.match(blocked.result.message, /還沒到入帳時間（21:05），現在只能核對/)
+    assert.match(nBlocked.sent[0].body, /--verify --episode ep86/)
+    assert.doesNotMatch(nBlocked.sent[0].body, /--before-slot/)
+    assert.equal(fs.existsSync(path.join(fManual.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+
+    const early = await writerPicksMain(['--issue', '--episode', 'ep86', '--before-slot'], {
+      podcastDir: fManual.root,
+      priorYearCalendar: fManual.priorCal,
+      clock: () => new Date('2027-01-01T18:45:00+08:00'),
+      notify: makeFakeNotify().notify,
+    })
+    assert.equal(early.code, 0)
+    assert.equal(early.result.status, 'ISSUED')
+    assert.equal(early.result.early_manual_issue, true)
+    const earlyReport = fs.readFileSync(path.join(fManual.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(earlyReport, /人工提早入帳/)
+
+    // Review 4 N4: Re-running --issue before 21:05 WITHOUT --before-slot after early issuance returns ALREADY_ISSUED
+    const rerunEarly = await writerPicksMain(['--issue', '--episode', 'ep86'], {
+      podcastDir: fManual.root,
+      priorYearCalendar: fManual.priorCal,
+      clock: () => new Date('2027-01-01T19:00:00+08:00'),
+      notify: makeFakeNotify().notify,
+    })
+    assert.equal(rerunEarly.code, 0)
+    assert.equal(rerunEarly.result.status, 'ALREADY_ISSUED')
+    assert.match(fs.readFileSync(path.join(fManual.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /先前已發行入帳/)
+  }
+
+  // Minor 1 & Minor 2: Lunar New Year missing reveal Friday (no ep on 2027-01-08) in v4
+  //   - Alert is sent BEFORE writer-picks runs (once per run), even when writer-picks later throws.
+  //   - This week still runs calendar/verify/issue/preflight and returns non-zero.
+  for (const writerThrows of [false, true]) {
+    const f = makeTempPodcast(t, { episode: 'ep86', airDate: '2027-01-01', policyVersion: 'v4', revealEpisode: 'ep87', revealAirDate: '2027-01-08' })
+    const regPath = path.join(f.root, 'episode-registry.json')
+    const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'))
+    delete reg.episodes.ep87
+    reg.episodes.ep88 = { episode: 88, slot_type: 'fri', air_date: '2027-01-15', status: 'in_production' }
+    reg.active_episode = 'ep88'
+    writeFile(f.root, 'episode-registry.json', jsonBuf(reg))
+    const revRef = writeFile(f.root, 'data/drive-received/ep86/r0/candidate-review.md', '# review\n')
+    const scrRef = writeFile(f.root, 'data/drive-received/ep86/r0/broadcast-script.md', 'script')
+    const recRef = writeFile(f.root, 'data/drive-received/ep86/r0/receipt.json', jsonBuf({ episode: 'ep86', revision: 0, complete: true, at: '2027-01-01T09:45:12.529187+00:00', files: [] }))
+    const toolRef = writeFile(f.root, 'ep86/research-mainline-verifier-tool-2027-01-01.py', '# tool\n')
+    const dataRef = writeFile(f.root, 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json', jsonBuf({ schema: 'ambush-data/v1' }))
+    const issRef = writeFile(f.root, 'ep86/research-mainline-shadow-issuance.json', jsonBuf(makeV4IssuanceObj({
+      episode: 'ep86', selectionDate: '2027-01-01', entryDate: '2027-01-04', exitDate: '2027-01-08',
+      skippedClosedDates: [], policyRef: f.policyRef, calRef: f.calRef,
+      reviewRef: revRef, scriptRef: scrRef, receiptRef: recRef,
+      issuedAt: '2027-01-01T21:10:00+08:00', receivedAt: '2027-01-01T09:45:12.529Z',
+      issuedAtInferred: false, verifierToolSha256: toolRef.sha256,
+      toolRef: { path: toolRef.path, sha256: toolRef.sha256 },
+      dataRefs: [{ role: 'AMBUSH_DATA', path: dataRef.path, sha256: dataRef.sha256 }],
+    })))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep86', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2027-01-01', issuance_ref: { path: issRef.path, sha256: issRef.sha256 }, settlement_ref: null })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    const events = []
+    const res = runWeekly({
+      podcastDir: f.root,
+      now: new Date('2027-01-15T21:10:00+08:00'),
+      run(_dir, script) {
+        events.push(`run:${script}`)
+        if (writerThrows && script === 'run-research-mainline-writer-picks.mjs') {
+          throw Object.assign(Error('writer crashed'), { exitCode: 1 })
+        }
+      },
+      notify(_dir, title, body) { events.push(`notify:${title}`); void body },
+    })
+    const settlementAlerts = events.filter(e => e === 'notify:韭菜之聲｜研究主線上週結算失敗')
+    assert.equal(settlementAlerts.length, 1, 'settlement alert must be sent exactly once even if writer-picks throws')
+    assert.ok(events.indexOf(settlementAlerts[0]) < events.indexOf('run:prepare-research-mainline-calendar.mjs'))
+    assert.ok(events.includes('run:run-research-mainline-writer-picks.mjs'))
+    assert.ok(events.includes('run:run-research-mainline-preflight.mjs'))
+    assert.notEqual(res.status, 'COMMAND_COMPLETED')
+    assert.ok(res.settlement_failures?.length === 1)
+    assert.equal(res.settlement_failures[0].message, 'REVEAL_NOT_UNIQUE')
+    if (!writerThrows) assert.equal(res.issuance_steps_completed, true)
+  }
+
+  // Minor 3: --resume rejects modified ruling or modified ambush-data/round inputs
+  {
+    const realDateNow = Date.now
+    Date.now = () => Date.parse('2027-01-02T10:00:00+08:00')
+    t.after(() => { Date.now = realDateNow })
+    const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+      contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+      reason: '週五 23:59 前未發行', source_refs: [],
+    }))
+    const idxPath = path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+    const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
+    idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root, {
+      prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+      weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+      eventDate: '2026-12-29',
+    })
+    writeRound(f.root, 'ep84', 0, {
+      review: buildReviewMd({ result: '空手', approved: '2026-12-25 17:30', cashReason: '無符合標的', picks: [], prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤' }),
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: 'orig-ruling', relay_evidence: 'm3' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const beforeBytes = fs.readFileSync(idxPath)
+    const baseArgs = ['--episode', 'ep84', '--status', 'CLOSED_CASH', '--from-round', 'r0', '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'), '--ruling-file', rulingPath, '--write']
+    await recordMainlineCorrectionAsync(baseArgs, f.root)
+    const afterBytes = fs.readFileSync(idxPath)
+    fs.writeFileSync(path.join(f.root, correctionPaths(0).dir, 'pending-index.json'), afterBytes)
+    fs.writeFileSync(idxPath, beforeBytes)
+
+    const alteredRulingPath = path.join(f.root, 'ruling-altered.json')
+    fs.writeFileSync(alteredRulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: 'altered-ruling', relay_evidence: 'm3' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const alteredArgs = ['--episode', 'ep84', '--status', 'CLOSED_CASH', '--from-round', 'r0', '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'), '--ruling-file', alteredRulingPath, '--write', '--resume']
+    await assert.rejects(() => recordMainlineCorrectionAsync(alteredArgs, f.root), /中斷的那次內容不同，先用原來的內容收尾/)
+    const cleanResumed = await recordMainlineCorrectionAsync([...baseArgs, '--resume'], f.root)
+    assert.equal(cleanResumed.status, 'CLOSED_CASH')
+  }
+
+  // Minor 4: Staging temp dir protects existing dataDir on failure or late pinning, and cleans only stale .building-* dirs
+  {
+    const f = makeTempPodcast(t)
+    const parentAbs = path.join(f.root, 'data/ambush-data')
+    const liveDir = path.join(parentAbs, '2026-12-31')
+    fs.mkdirSync(liveDir, { recursive: true })
+    const markerPath = path.join(liveDir, 'keep-me.txt')
+    fs.writeFileSync(markerPath, 'original-bytes')
+
+    const staleDir = path.join(parentAbs, '.building-2026-12-24-99999')
+    const freshDir = path.join(parentAbs, '.building-2026-12-24-88888')
+    const otherDir = path.join(parentAbs, '.other-keep')
+    fs.mkdirSync(staleDir, { recursive: true })
+    fs.mkdirSync(freshDir, { recursive: true })
+    fs.mkdirSync(otherDir, { recursive: true })
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000)
+    fs.utimesSync(staleDir, twoHoursAgo, twoHoursAgo)
+
+    const failBuilder = '#!/usr/bin/env python3\nimport sys\nsys.exit(1)\n'
+    writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, failBuilder)
+    const failRes = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
+    assert.equal(failRes.ok, false)
+    assert.equal(fs.readFileSync(markerPath, 'utf8'), 'original-bytes')
+    assert.equal(fs.existsSync(staleDir), false, 'stale .building-* (>1h) must be removed')
+    assert.equal(fs.existsSync(freshDir), true, 'fresh .building-* (<1h) must be kept')
+    assert.equal(fs.existsSync(otherDir), true, 'unrelated hidden dir must be kept')
+    assert.equal(fs.readdirSync(parentAbs).some(n => n.startsWith('.building-2026-12-31-')), false)
+
+    // Pinning happens DURING build -> swap aborted, liveDir untouched, temp dir discarded
+    const pinDuringBuild = `#!/usr/bin/env python3
+import argparse, hashlib, json, pathlib
+p = argparse.ArgumentParser()
+p.add_argument('--air-date', required=True)
+p.add_argument('--out', required=True)
+p.add_argument('--episode', default='')
+p.add_argument('--cache-dir', default='')
+p.add_argument('--deadline-seconds', type=float, default=0.0)
+p.add_argument('--holidays', action='append', default=[])
+args = p.parse_args()
+out = pathlib.Path(args.out)
+out.mkdir(parents=True, exist_ok=True)
+files = {}
+for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選股料-2-下週事件.csv'), ('financials', '6-選股料-3-財報.csv')]:
+    raw = b'code,name\\n9901,x\\n'
+    (out / name).write_bytes(raw)
+    files[key] = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': 1}
+(out / '6-選股料-0-資料說明.json').write_text(json.dumps({'schema': 'ambush-data/v1', 'files': files, 'sources': []}, ensure_ascii=False))
+root = pathlib.Path(${JSON.stringify(f.root)})
+iss_path = root / 'ep86/late-pin.json'
+iss_path.parent.mkdir(parents=True, exist_ok=True)
+iss_path.write_text(json.dumps({'source_refs': [{'role': 'AMBUSH_DATA', 'path': 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json'}]}))
+idx_path = root / ${JSON.stringify(CANONICAL_RESEARCH_MAINLINE_INDEX)}
+idx = json.loads(idx_path.read_text())
+idx['entries'].append({'episode': 'ep86', 'issuance_ref': {'path': 'ep86/late-pin.json', 'sha256': '0'*64}})
+idx_path.write_text(json.dumps(idx))
+`
+    writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, pinDuringBuild)
+    const latePinRes = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
+    assert.equal(latePinRes.ok, false)
+    assert.match(latePinRes.message, /已被既有發行檔.*釘住.*已捨棄暫存檔/)
+    assert.equal(fs.readFileSync(markerPath, 'utf8'), 'original-bytes')
+    assert.equal(fs.readdirSync(parentAbs).some(n => n.startsWith('.building-2026-12-31-')), false)
+  }
+
+  // Minor 5: Correction tool blocks missing raw close or failed financials with exact file & folder guidance
+  {
+    const realDateNow = Date.now
+    Date.now = () => Date.parse('2027-01-02T10:00:00+08:00')
+    t.after(() => { Date.now = realDateNow })
+    const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+      contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+      reason: '週五 23:59 前未發行', source_refs: [],
+    }))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root, {
+      prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+      weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+      eventDate: '2026-12-29',
+    })
+    writeRound(f.root, 'ep84', 0, {
+      review: buildReviewMd({ result: '空手', approved: '2026-12-25 17:30', cashReason: '無符合標的', picks: [], prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤' }),
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: 'm5', relay_evidence: 'm5' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const dataDir = path.join(f.root, 'data/ambush-data/2026-12-24')
+    const mPath = path.join(dataDir, '6-選股料-0-資料說明.json')
+    const origManifest = JSON.parse(fs.readFileSync(mPath, 'utf8'))
+
+    // Missing raw close file
+    fs.writeFileSync(mPath, jsonBuf({ ...origManifest, sources: [{ '欄位': '上市收盤 2026-12-24', '狀態': 'ok', '原始檔': 'mi-2026-12-24.json', sha256: 'a'.repeat(64) }] }))
+    const args = ['--episode', 'ep84', '--status', 'CLOSED_CASH', '--from-round', 'r0', '--ambush-data', dataDir, '--ruling-file', rulingPath, '--dry-run']
+    await assert.rejects(() => recordMainlineCorrectionAsync(args, f.root), /\.raw-run\/mi-2026-12-24\.json.*data\/ambush-data\/2026-12-24\//)
+
+    // Failed financials (no downgrade in correction tool)
+    fs.writeFileSync(mPath, jsonBuf({ ...origManifest, sources: [{ '欄位': '上市季損益 2026Q3', '狀態': 'failed', '原因': 'timeout' }] }))
+    await assert.rejects(() => recordMainlineCorrectionAsync(args, f.root), /不降級.*上市季損益 2026Q3.*6-選股料-3-財報\.csv.*data\/ambush-data\/2026-12-24\//)
+  }
+
+  // Review 4 N2: CLI --issue and --scheduled reject --now; --verify --now still allowed
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    await assert.rejects(
+      () => writerPicksMain(['--issue', '--episode', 'ep86', '--now', '2027-01-01T21:10:00+08:00'], { podcastDir: f.root, priorYearCalendar: f.priorCal }),
+      /入帳時間只能用當下，不能指定/,
+    )
+    await assert.rejects(
+      () => writerPicksMain(['--scheduled', '--now', '2027-01-01T21:10:00+08:00'], { podcastDir: f.root, priorYearCalendar: f.priorCal }),
+      /入帳時間只能用當下，不能指定/,
+    )
+    const okVerify = await writerPicksMain(['--verify', '--episode', 'ep86', '--now', '2027-01-01T18:30:00+08:00'], {
+      podcastDir: f.root, priorYearCalendar: f.priorCal, notify: makeFakeNotify().notify,
+    })
+    assert.equal(okVerify.code, 0)
+    assert.equal(okVerify.result.status, 'VERIFIED_OK')
+  }
+
+  // Review 4 N3: Clean stale .replacing-<closeDate>-* (>1h) only when live folder exists & passes manifest
+  {
+    const f = makeTempPodcast(t)
+    writeSyntheticAmbushData(f.root)
+    const parentAbs = path.join(f.root, 'data/ambush-data')
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000)
+    const staleSame = path.join(parentAbs, '.replacing-2026-12-31-99999-1000')
+    const freshSame = path.join(parentAbs, '.replacing-2026-12-31-88888-2000')
+    const staleOther = path.join(parentAbs, '.replacing-2026-12-24-77777-1000')
+    for (const d of [staleSame, freshSame, staleOther]) fs.mkdirSync(d, { recursive: true })
+    fs.utimesSync(staleSame, twoHoursAgo, twoHoursAgo)
+    fs.utimesSync(staleOther, twoHoursAgo, twoHoursAgo)
+    const reused = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
+    assert.equal(reused.ok, true)
+    assert.equal(fs.existsSync(staleSame), false, 'stale .replacing-2026-12-31-* (>1h) must be removed when live dir passes')
+    assert.equal(fs.existsSync(freshSame), true, 'fresh .replacing-2026-12-31-* (<1h) must be kept')
+    assert.equal(fs.existsSync(staleOther), true, 'stale .replacing-* for another date must be kept')
+
+    // Missing live dir + failed build -> do NOT clean stale .replacing-*
+    fs.rmSync(path.join(parentAbs, '2026-12-31'), { recursive: true, force: true })
+    const staleKept = path.join(parentAbs, '.replacing-2026-12-31-55555-1000')
+    fs.mkdirSync(staleKept, { recursive: true })
+    fs.utimesSync(staleKept, twoHoursAgo, twoHoursAgo)
+    writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, '#!/usr/bin/env python3\nimport sys\nsys.exit(1)\n')
+    const failed = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
+    assert.equal(failed.ok, false)
+    assert.equal(fs.existsSync(staleKept), true, 'stale .replacing-* must NOT be removed when live dir is missing/failed')
+  }
+})

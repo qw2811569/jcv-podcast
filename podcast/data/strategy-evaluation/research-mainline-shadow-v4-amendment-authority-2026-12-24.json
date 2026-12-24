@@ -1,0 +1,23 @@
+{
+  "contract_version": "research-mainline-policy-amendment-authority-v1",
+  "strategy_id": "research-mainline-shadow-v1",
+  "policy_version": "research-mainline-shadow-v4",
+  "parent_policy_version": "research-mainline-shadow-v3",
+  "effective_from": {
+    "episode": "ep86",
+    "selection_date": "2027-01-01"
+  },
+  "amended_fields": [
+    "decision_contract"
+  ],
+  "ruling": {
+    "date": "2026-12-24",
+    "source_type": "OWNER_OPTION_RULING_RELAYED",
+    "owner_words_verbatim": false,
+    "summary": "自 EP86（2027-01-01）起，研究主線埋伏股改由寫稿端（claude.ai 寫稿對話或排程任務）選定並經本人確認後寫入交件；程式只收件、核對客觀欄位與官方行情後入帳，不再呼叫開發端 Codex 或 Claude CLI，也不再要求雙模型筆記與互簽。開獎尺、TWSE 交易日曆規則、最多兩檔、可空手、前週漲幅超過 3% 排除與既有 v1–v3 歷史 cohort 全部不變，且不溯及既往。",
+    "relay_evidence": "由 2026-12-24 JP-89 任務單轉述本次決定；本欄 summary 為自行改寫摘要，並非本人逐字原話。"
+  },
+  "retroactive": false,
+  "recorded_by": "jp-89",
+  "recorded_at": "2026-12-24T21:30:00+08:00"
+}

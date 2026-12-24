@@ -81,6 +81,40 @@ must record both the next-week MOPS window and supply-chain peer expansion;
 selected stocks must already be marked for deep dive. This makes discovery
 auditable without making the false claim that the scan exhausts every stock.
 
+### Policy v4 and Issuance v4 (EP86+, 2027-01-01)
+
+`research-mainline-shadow-policy-v4.json` (parent: v3, `AMENDMENT` on
+`decision_contract` only) moves pick selection to the writer side (claude.ai
+chat or scheduled task) with owner approval; the program only verifies and
+records the issuance and must never invoke any model (`program_model_calls_allowed: false`).
+Outcome rules, trading days, max 2 picks, CASH allowed, and the >3% momentum
+ceiling remain identical to v3.
+
+`research-mainline-shadow-issuance-v4` replaces `CODEX_MEMO`, `CLAUDE_MEMO`,
+`MUTUAL_REVIEW`, and `UNIVERSE` with `CANDIDATE_REVIEW`, `BROADCAST_SCRIPT`,
+`DELIVERY_RECEIPT`, `CALENDAR`, `VERIFIER_TOOL` (an immutable per-episode copy
+saved to `ep<N>/research-mainline-verifier-tool-<YYYY-MM-DD>.py`, never pointing
+at `app-tools/`, and also pinned in `selection_provenance.verifier_tool_sha256`),
+and `AMBUSH_DATA` (files under `data/ambush-data/<close-date>/`). Once pinned by
+an issuance, `data/ambush-data/<close-date>/` is immutable and must never be
+cleared or regenerated. Normal issuance only permits v4 issuance with policy v4;
+`tools/switch-research-mainline-policy.mjs --to v4` switches `active_policy_ref`
+atomically (checking only indexed episodes so future or app-delegated Fridays do
+not block switching), and `--to v3` rolls back only when no v4 issuance or
+correction exists on the ledger. If an interrupted switch leaves
+`.process-settlement-lock`, confirm no settlement/writer-picks process is running
+and verify the index SHA against backup before removing the lock directory.
+
+The sole cross-policy exception is the owner-correction backfill path
+(`tools/record-research-mainline-correction.mjs`, used for EP84 on 2027-01-02):
+it accepts `CLOSED_CASH` and `CLOSED_POSITIONS`, allows pairing a v4 issuance
+with the episode's active policy (v3 for EP84) when `issued_at_inferred: true`
+and receipt time precedes `entry_date 09:00+08:00`, pins official open/close
+and corporate-action evidence inside the correction folder for positions, and
+records both `published_picks_ref` and `received_review_ref` when the published
+list differs from the received round. Existing corrections (e.g. EP82) stay
+immutable and append-only.
+
 ## Q3/Q4 warning-confirmation validation
 
 `warning-confirmation-shadow-policy-v1.json` is a separate warning-quality

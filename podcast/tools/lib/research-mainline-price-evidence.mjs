@@ -6,6 +6,7 @@ import {
   statSync,
 } from 'node:fs'
 import {
+  dirname,
   isAbsolute,
   relative,
   resolve,
@@ -15,6 +16,7 @@ import { validateRevealDailyContract } from './reveal-daily-contract.mjs'
 import { strictPositive } from './strict-number.mjs'
 
 const ARTIFACT_PATH = /^(ep\d+)(\/research-mainline)?\/reveal-daily\.json$/u
+const CORRECTION_ARTIFACT_PATH = /^data\/strategy-evaluation\/research-mainline-owner-corrections\/\d{6}\/reveal-daily\.json$/u
 const SHA256 = /^[a-f0-9]{64}$/u
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u
 const FIELDS = new Set(['open', 'close'])
@@ -57,28 +59,40 @@ function digest(raw) {
   return createHash('sha256').update(raw).digest('hex')
 }
 
-export function loadResearchMainlinePriceEvidenceResolver({ podcastDir, artifactRef }) {
+export function loadResearchMainlinePriceEvidenceResolver({ podcastDir, artifactRef, preview = null }) {
   if (typeof podcastDir !== 'string' || !podcastDir.trim()) fail('podcastDir 必須是非空 path')
   const root = resolve(podcastDir)
   if (!existsSync(root) || !statSync(root).isDirectory()) fail('podcastDir 不存在或不是目錄')
 
   exactKeys(artifactRef, ['path', 'sha256'], 'artifactRef')
   const matched = ARTIFACT_PATH.exec(artifactRef.path)
-  if (!matched) fail('artifactRef.path 只能是 ep<N>/reveal-daily.json')
+  const correctionMatched = !matched && CORRECTION_ARTIFACT_PATH.test(artifactRef.path)
+  if (!matched && !correctionMatched) fail('artifactRef.path 只能是 ep<N>/reveal-daily.json 或改判資料夾 reveal-daily.json')
   if (!SHA256.test(String(artifactRef.sha256 ?? ''))) fail('artifactRef.sha256 必須是小寫 64 位 sha256')
 
-  const episode = matched[1]
-  const artifactPath = resolve(root, artifactRef.path)
-  const loaded = readJsonFile(root, artifactPath, artifactRef.path)
+  const loadJsonRel = (rel, label) => {
+    if (preview?.has(rel)) {
+      const raw = preview.get(rel)
+      try {
+        return { raw, value: JSON.parse(raw.toString('utf8')) }
+      } catch (error) {
+        fail(`${label} 不是合法 JSON：${error.message}`)
+      }
+    }
+    return readJsonFile(root, resolve(root, rel), label)
+  }
+
+  const loaded = loadJsonRel(artifactRef.path, artifactRef.path)
   const actualSha256 = digest(loaded.raw)
   if (actualSha256 !== artifactRef.sha256) {
     fail(`artifactRef.sha256 與 reveal-daily current bytes 不一致：expected=${artifactRef.sha256} actual=${actualSha256}`)
   }
 
-  const mainline = Boolean(matched[2])
-  const dir = episode + (matched[2] ?? '')
-  const lockFile = readJsonFile(root, resolve(root, dir, 'definition-lock.json'), dir + '/definition-lock.json')
-  const scanFile = readJsonFile(root, resolve(root, dir, 'reveal-scan-contract.json'), dir + '/reveal-scan-contract.json')
+  const mainline = correctionMatched || Boolean(matched[2])
+  const dir = correctionMatched ? dirname(artifactRef.path) : matched[1] + (matched[2] ?? '')
+  const episode = correctionMatched ? String(loaded.value.episode ?? '') : matched[1]
+  const lockFile = loadJsonRel(`${dir}/definition-lock.json`, dir + '/definition-lock.json')
+  const scanFile = loadJsonRel(`${dir}/reveal-scan-contract.json`, dir + '/reveal-scan-contract.json')
   if (mainline && (loaded.value.lock_sha256 !== digest(lockFile.raw) || loaded.value.scan_sha256 !== digest(scanFile.raw))) {
     fail(dir + ' definition-lock.json / reveal-scan-contract.json SHA 漂移')
   }
@@ -89,7 +103,7 @@ export function loadResearchMainlinePriceEvidenceResolver({ podcastDir, artifact
     scan,
     daily: loaded.value,
     episodeArg: episode,
-    podcastDir: root, mainline,
+    podcastDir: root, mainline, preview,
   })
 
   const series = loaded.value.series

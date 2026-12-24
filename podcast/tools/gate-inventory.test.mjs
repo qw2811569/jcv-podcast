@@ -111,6 +111,8 @@ const DEPENDENCY_TIERS = [
     'tools/lib/voice-05-contract.mjs',
     // check-research-mainline-strategy／record-missed／settle／hybrid 都 top-level import 它（v2 policy lineage 與交易日曆）。
     'tools/lib/research-mainline-lineage.mjs',
+    'tools/lib/research-mainline-price-evidence.mjs',
+    'tools/lib/reveal-daily-contract.mjs',
     'tools/lib/card-qa-base.mjs',
     'tools/lib/market-fetch.mjs',
     // 對帳單管線的兩支共用模組：collect/verify 都是 top-level import，缺檔當場 throw。

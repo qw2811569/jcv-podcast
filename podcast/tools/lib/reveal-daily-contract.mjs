@@ -75,7 +75,7 @@ export function mainlineDailyFromScan({ podcastDir, episodeArg, scan }) {
   }
 }
 
-export function validateRevealDailyContract({ lock, scan, daily, episodeArg, podcastDir = null, mainline = false }) {
+export function validateRevealDailyContract({ lock, scan, daily, episodeArg, podcastDir = null, mainline = false, preview = null }) {
   if (!daily || typeof daily !== 'object' || Array.isArray(daily)) fail('reveal-daily root 必須是 object')
   if (lock?.episode !== String(episodeArg ?? '').toUpperCase()) {
     fail(`definition-lock.episode=${lock?.episode ?? '缺值'} 與 ${episodeArg} 不一致`)
@@ -84,7 +84,7 @@ export function validateRevealDailyContract({ lock, scan, daily, episodeArg, pod
   const isV3 = Number(String(episodeArg).slice(2)) >= 48
     || Boolean(lock?.price_window)
     || scan?.meta?.contract_version === 'v3-typed-windows'
-  if (isV3) validateRevealScanContract(scan, lock, { podcastDir, mainline })
+  if (isV3) validateRevealScanContract(scan, lock, { podcastDir, mainline, preview })
   const codes = lock.scoring_population.codes.map(String)
 
   if (daily.episode !== episodeArg) fail(`reveal-daily.episode=${daily.episode} 與 ${episodeArg} 不一致`)

@@ -13,13 +13,18 @@
   <array>
     <dict>
       <key>Weekday</key><integer>5</integer>
-      <key>Hour</key><integer>16</integer>
+      <key>Hour</key><integer>18</integer>
       <key>Minute</key><integer>30</integer>
     </dict>
     <dict>
       <key>Weekday</key><integer>5</integer>
-      <key>Hour</key><integer>18</integer>
-      <key>Minute</key><integer>30</integer>
+      <key>Hour</key><integer>20</integer>
+      <key>Minute</key><integer>10</integer>
+    </dict>
+    <dict>
+      <key>Weekday</key><integer>5</integer>
+      <key>Hour</key><integer>21</integer>
+      <key>Minute</key><integer>10</integer>
     </dict>
   </array>
 </dict>

@@ -30,7 +30,7 @@
 | `local.jcv.podcast.postclose.plist` | 盤後收料與行情更新 | `postclose.log` |
 | `local.jcv.podcast.biaotai-preview.plist` | 週五表態早版掃描 | `biaotai-preview.log` |
 | `local.jcv.podcast.recording-preflight.plist` | 錄音前檢查 | `recording-preflight.log` |
-| `local.jcv.podcast.mainline-weekly.plist` | 週五 16:30、18:30 結算到期週、準備日曆、選股及預檢（[候選安裝與退回](../../deploy/mainline-weekly/README.md)，依 HA 安裝紀錄復原） | `mainline-weekly.log` |
+| `local.jcv.podcast.mainline-weekly.plist` | 週五 18:30、20:10、21:10 結算到期週、準備日曆、核對寫稿端選股／21:10 發行及預檢（[安裝順序與退回](../../deploy/mainline-weekly/README.md)，依 HA 安裝紀錄復原；有 v4 紀錄後不能退回，只能往前修） | `mainline-weekly.log` |
 | `local.jcv.podcast.mainline-deadline.plist` | 核對歷史漏登與未結算項目 | `mainline-deadline.log` |
 | `local.jcv.podcast.drive-receive.plist` | 接收 Drive 候選稿並存檔 | `drive-receive.log` |
 | `local.jcv.podcast.release.plist` | 巡查日曆、補跑週五材料，不負責程式換版 | `release.log` |

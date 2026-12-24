@@ -42,6 +42,11 @@ function makeFixture() {
     'hybrid-quadrant-selection.mjs',
     'research-mainline-strategy.mjs',
     'research-mainline-lineage.mjs',
+    'research-mainline-price-evidence.mjs',
+    'reveal-daily-contract.mjs',
+    'market-fetch.mjs',
+    'official-vm-transport.mjs',
+    'input-tolerance.mjs',
     'market-closure.mjs',
     'forecast-role-stock-codes.mjs',
     'forecast-role-rendered-text.mjs',
@@ -64,7 +69,7 @@ function makeFixture() {
   ]) {
     fs.copyFileSync(path.join(toolsDir, 'lib', libFile), path.join(podcastDir, 'tools/lib', libFile))
   }
-  for (const script of ['freeze-published-calls.mjs', 'check-forecast-contracts.mjs', 'preflight-new-call.mjs']) {
+  for (const script of ['freeze-published-calls.mjs', 'check-forecast-contracts.mjs', 'preflight-new-call.mjs', 'collect-reveal-scan.mjs']) {
     fs.copyFileSync(path.join(toolsDir, script), path.join(podcastDir, 'tools', script))
   }
   return { root, podcastDir }

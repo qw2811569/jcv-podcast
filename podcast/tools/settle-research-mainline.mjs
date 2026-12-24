@@ -25,6 +25,7 @@ import {
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   RESEARCH_MAINLINE_ISSUANCE_BASENAME,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
   isResearchMainlineTradingDay,
   RESEARCH_MAINLINE_SETTLEMENT_CONTRACT,
   RESEARCH_MAINLINE_STRATEGY_ID,
@@ -506,8 +507,8 @@ function deriveMainlineLock(root, reveal, index) {
   }
   const { issuance, calendar } = loadFrozenIssuance(root, entry)
   const { entry_date: start, exit_date: end } = issuance.execution
-  if (issuance.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3
-    || researchMainlineWeekFriday(start) !== episodes[reveal].air_date) fail('mainline v3 週別不符')
+  if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4].includes(issuance.contract_version)
+    || researchMainlineWeekFriday(start) !== episodes[reveal].air_date) fail('mainline v3/v4 週別不符')
   const codes = issuance.calls.filter(call => call.kind === 'STOCK').map(call => String(call.stock_id))
   const lock = {
     episode: reveal.toUpperCase(), mainline_issuance_ref: entry.issuance_ref,

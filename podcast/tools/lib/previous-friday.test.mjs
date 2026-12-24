@@ -128,6 +128,9 @@ const ROW_DATE_ORDERING_DECLARED = new Map([
     ['      && typeof entry.air_date === \'string\' && entry.air_date >= from && entry.air_date <= through)', '日期區間內的集數清單'],
     ['    .sort((a, b) => b.air_date.localeCompare(a.air_date) || Number(EP.exec(b.EP.toLowerCase())[1]) - Number(EP.exec(a.EP.toLowerCase())[1]))', '同上清單排序，同日以集號定先後'],
   ])],
+  ['tools/lib/research-mainline-writer-picks.mjs', new Map([
+    ['          attemptLocal.date < regRow.air_date', '本集播出日與當下比，擋 21:05 前入帳，不是找前集'],
+  ])],
   ['tools/prepare-industry-map-week.mjs', new Map([
     ['  if (TAIPEI_DATE.format(published) < entry.air_date) throw new Error(`${label} 上架日早於 air_date ${entry.air_date}`)', '上架日與該集播出日比'],
   ])],
