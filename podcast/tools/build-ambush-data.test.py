@@ -124,7 +124,7 @@ def make_fake_fetcher(state):
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
             return json.dumps({
                 'stat': 'OK',
-                'startDate': qs.get('startDate', [''])[0],
+                'strDate': qs.get('startDate', [''])[0],
                 'endDate': qs.get('endDate', [''])[0],
                 'data': [],
             }, ensure_ascii=False).encode('utf-8')
@@ -556,7 +556,7 @@ console.log('OK')
 
     def test_twt49u_start_date_and_period_verification(self):
         st = base_state()
-        st['twt49u_override'] = {'stat': 'OK', 'startDate': '20261223', 'endDate': '20261224', 'data': []}
+        st['twt49u_override'] = {'stat': 'OK', 'strDate': '20261223', 'endDate': '20261224', 'data': []}
         st['conf_wrong_month'] = True
         st['inc_wrong_period'] = True
         out = self.root / 'fix5-out'

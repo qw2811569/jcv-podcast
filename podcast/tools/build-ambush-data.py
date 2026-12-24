@@ -775,7 +775,7 @@ def build_ambush_data(
             if stat not in ('OK', '') and not stat.startswith('很抱歉'):
                 raise ValueError('TWT49U stat=%r' % (stat,))
             params = obj.get('params') if isinstance(obj.get('params'), dict) else {}
-            got_s = re.sub(r'\D', '', str(obj.get('startDate') or params.get('startDate') or ''))
+            got_s = re.sub(r'\D', '', str(obj.get('strDate') or obj.get('startDate') or params.get('strDate') or params.get('startDate') or ''))
             got_e = re.sub(r'\D', '', str(obj.get('endDate') or params.get('endDate') or ''))
             if got_s != exp_s or got_e != exp_e:
                 raise ValueError('上市本週除權息日期範圍不符（回 %s~%s，要 %s~%s）' % (got_s or '無', got_e or '無', exp_s, exp_e))
