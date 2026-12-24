@@ -151,7 +151,7 @@ export function switchResearchMainlinePolicy({
   if (isRollback) {
     const v4Path = hasAnyV4Issuance(root, index)
     if (v4Path) {
-      throw new Error(`帳上已有 v4 發行或改判紀錄（${v4Path}），禁止退回 ${targetRef.version}`)
+      throw new Error(`帳上已有 v4 發行或改判紀錄（${v4Path}），有 v4 紀錄後不能退回 ${targetRef.version}，只能往前修`)
     }
   }
 

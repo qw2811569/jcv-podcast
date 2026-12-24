@@ -60,13 +60,14 @@ function registryStillTargets(root, episode, selectionDate) {
 }
 
 export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episode = null, now = new Date(), write = false,
-  request = globalThis.fetch, archive = ARCHIVED_TWSE_HOLIDAY_SCHEDULES } = {}) {
+  manualBackfill = false, request = globalThis.fetch, archive = ARCHIVED_TWSE_HOLIDAY_SCHEDULES } = {}) {
   const local = taipei(now)
   // Fetch source bytes after Thursday close if the exact Friday episode exists.
   // Selection, model calls and issuance remain Friday-only in the writer.
   const earlySourceWindow = local.weekday === 'Thu' && local.minute >= 19 * 60
   const fridaySourceWindow = local.weekday === 'Fri' && local.minute >= 16 * 60 + 30
-  if (!earlySourceWindow && !fridaySourceWindow) return { status: 'NOT_DUE' }
+  if (!manualBackfill && !earlySourceWindow && !fridaySourceWindow) return { status: 'NOT_DUE' }
+  if (manualBackfill && local.weekday !== 'Fri') return { status: 'INPUT_BLOCKED', error: '--manual-backfill 只准在當集週五補抓當集官方日曆' }
   const root = fs.realpathSync(podcastDir)
   const registry = JSON.parse(regularBytes(root, 'episode-registry.json'))
   const target = episode ?? registry.active_episode, row = registry.episodes?.[target]
@@ -98,13 +99,17 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
   // At most one round per fixed source slot, including after process restart:
   // OpenAPI once, plus the official per-year endpoint once for each year OpenAPI no longer serves.
   // Reserve before I/O; a crash spends this slot instead of hammering TWSE.
-  if (fridaySourceWindow && local.minute >= 20 * 60)
+  // Minor 4: --manual-backfill may bypass the 20:00 window cutoff for the current active Friday only.
+  if (!manualBackfill && fridaySourceWindow && local.minute >= 20 * 60)
     return { ...base, status: 'NOT_DUE', reason: 'CALENDAR_RETRY_WINDOW_CLOSED' }
   // Thu has one slot; Friday has seven half-hour slots, 16:30..19:30.
   // No catch-up burst: only the current slot may be reserved by this tick.
   const slotMinute = Math.floor(local.minute / 30) * 30
-  const slot = earlySourceWindow ? '1900'
-    : `${String(Math.floor(slotMinute / 60)).padStart(2, '0')}${String(slotMinute % 60).padStart(2, '0')}`
+  const slot = manualBackfill
+    ? `manual-${now.getTime()}`
+    : earlySourceWindow
+      ? '1900'
+      : `${String(Math.floor(slotMinute / 60)).padStart(2, '0')}${String(slotMinute % 60).padStart(2, '0')}`
   const attemptRelative = `data/research-mainline-calendar/${gate.episode}-${ctx.row.air_date}/${local.date}-${slot}.json`
   const attempt = safeFile(root, attemptRelative)
   fs.mkdirSync(path.dirname(attempt), { recursive: true })
@@ -167,8 +172,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const args = process.argv.slice(2)
     const write = args.includes('--write')
-    if (args.some(arg => !['--write', '--check'].includes(arg)) || (write && args.includes('--check'))) throw Error('usage: prepare-research-mainline-calendar.mjs --check | --write')
-    const result = await prepareResearchMainlineCalendar({ write })
+    const manualBackfill = args.includes('--manual-backfill')
+    if (args.some(arg => !['--write', '--check', '--manual-backfill'].includes(arg))
+      || (write && args.includes('--check'))
+      || (manualBackfill && !write)) {
+      throw Error('usage: prepare-research-mainline-calendar.mjs --check | --write [--manual-backfill]')
+    }
+    const result = await prepareResearchMainlineCalendar({ write, manualBackfill })
     console.log(JSON.stringify(result))
     if (!['READY', 'WRITTEN', 'NOT_DUE', 'NOT_APPLICABLE'].includes(result.status)) {
       if (write) {

@@ -1296,6 +1296,7 @@ function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCro
     'execution',
     'calls',
     'source_refs',
+    ...(Object.hasOwn(issuance, 'unverified_notes') ? ['unverified_notes'] : []),
   ], 'issuance')
   if (issuance.strategy_id !== RESEARCH_MAINLINE_STRATEGY_ID) {
     fail(`issuance.strategy_id 必須是 ${RESEARCH_MAINLINE_STRATEGY_ID}`)
@@ -1329,7 +1330,9 @@ function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCro
   }
   nonEmptyString(issuance.selection_provenance.picker_model, 'issuance.selection_provenance.picker_model')
   const approvedAt = nonEmptyString(issuance.selection_provenance.owner_approved_at, 'issuance.selection_provenance.owner_approved_at').trim()
-  if (approvedAt === '還沒') fail('本人說好為「還沒」，不得發行')
+  // Major 4: Normal Friday issuance rejects '還沒'; correction backfills may
+  // preserve '還沒' because consent is anchored in owner_corrections[].ruling.
+  if (approvedAt === '還沒' && !allowCrossPolicyCorrection) fail('本人說好為「還沒」，不得發行')
   nonNegativeInteger(issuance.selection_provenance.revision, 'issuance.selection_provenance.revision')
   isoTimestamp(issuance.selection_provenance.received_at, 'issuance.selection_provenance.received_at')
   if (typeof issuance.selection_provenance.issued_at_inferred !== 'boolean') {
@@ -1504,6 +1507,14 @@ function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCro
       || issuance.selection_date < policy.effective_from.selection_date
     ) fail('policy revision 不得套用到 effective_from 之前的 WEEKLY issuance')
   }
+  if (Object.hasOwn(issuance, 'unverified_notes')) {
+    if (!Array.isArray(issuance.unverified_notes) || issuance.unverified_notes.length === 0) {
+      fail('v4 issuance.unverified_notes 若出現必須是非空字串陣列')
+    }
+    for (const [idx, note] of issuance.unverified_notes.entries()) {
+      nonEmptyString(note, `issuance.unverified_notes[${idx}]`)
+    }
+  }
   assertNoResearchMainlineAuthorityLeak(issuance, 'issuance')
   return issuance
 }
@@ -1526,7 +1537,6 @@ export function validateResearchMainlineIssuance(issuance, { policy = null, cale
     'execution',
     'calls',
     'source_refs',
-  ], 'issuance')
   if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3].includes(issuance.contract_version)) {
     fail('issuance.contract_version 必須是已知的 v1/v2/v3')
   }
@@ -2021,14 +2031,24 @@ function validateCorrections(index, previous) {
     const label = `owner_corrections[${i}]`
     const hasPublishedPicks = Object.hasOwn(row, 'published_picks_ref')
     const hasReceivedReview = Object.hasOwn(row, 'received_review_ref')
+    const hasPublishedCodeCheck = Object.hasOwn(row, 'published_picks_code_check')
     exactKeys(row, [
       'episode', 'sequence', 'replaces_settlement_ref', 'issuance_ref', 'settlement_ref',
       'status', 'ruling', 'recorded_at', 'issuance_produced_at', 'issued_at_simulated',
       ...(hasPublishedPicks ? ['published_picks_ref'] : []),
       ...(hasReceivedReview ? ['received_review_ref'] : []),
+      ...(hasPublishedCodeCheck ? ['published_picks_code_check'] : []),
     ], label)
     if (hasPublishedPicks !== hasReceivedReview) {
       fail(`${label} published_picks_ref 與 received_review_ref 必須同時出現`)
+    }
+    if (hasPublishedCodeCheck) {
+      if (!hasPublishedPicks) {
+        fail(`${label} published_picks_code_check 只能與 published_picks_ref 同時出現`)
+      }
+      if (!['MATCHED', 'UNVERIFIED_FREEFORM'].includes(row.published_picks_code_check)) {
+        fail(`${label}.published_picks_code_check 必須是 MATCHED 或 UNVERIFIED_FREEFORM`)
+      }
     }
     const entry = current.get(row.episode)
     if (!entry?.settlement_ref || entry.sequence !== row.sequence || entry.cohort_kind !== 'WEEKLY') {

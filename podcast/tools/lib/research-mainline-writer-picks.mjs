@@ -4,6 +4,7 @@
 // (ambush-picks-v1.0.1.py with --全套); market/data prep is delegated to build-ambush-data.py.
 // ZERO model, launcher, or research-mainline-job imports.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
@@ -27,6 +28,7 @@ import {
 } from './research-mainline-strategy.mjs'
 import {
   expectedResearchMainlinePolicyEntry,
+  loadMainlineCorrections,
   loadResearchMainlinePolicyLineage,
 } from './research-mainline-lineage.mjs'
 import { SETTLEMENT_LOCK, WRITER_PICKS_ROOT, jobPaths } from './research-mainline-inspect.mjs'
@@ -49,6 +51,9 @@ const ROUND_NAMES = ['broadcast-script.md', 'title-and-description.md', 'candida
 const STOCK_CODE_RE = /^\d{4,6}[A-Z]?$/u
 const REQUIRED_DATA_KEYS = ['market', 'events', 'financials']
 const SUCCESS_STATUSES = new Set(['NOT_DUE', 'VERIFIED_OK', 'ISSUED', 'ALREADY_ISSUED'])
+const RETRYABLE_ISSUE_STATUSES = new Set(['LOCKED', 'DATA_UNAVAILABLE', 'EXCEPTION', 'ISSUANCE_FAILED'])
+const CHECKER_SELF_EXPLAINING_CODES = new Set(['COUNT', 'POOL', 'IDENTITY', 'PRICE', 'CATALYST', 'CONSISTENCY'])
+const FINANCIALS_UNVERIFIED_NOTE = '財報沒核對：官方來源沒抓到'
 
 const sha = raw => createHash('sha256').update(raw).digest('hex')
 const jsonBytes = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8')
@@ -344,7 +349,8 @@ function listRegularFilesRecursive(absDir, relBase) {
   if (!fs.existsSync(absDir) || !fs.statSync(absDir).isDirectory()) return out
   const entries = fs.readdirSync(absDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
   for (const entry of entries) {
-    if (entry.name.startsWith('.')) continue
+    // Minor 9: Pin verified raw close originals inside .raw-run/; skip other dotfiles.
+    if (entry.name.startsWith('.') && !(entry.isDirectory() && entry.name === '.raw-run')) continue
     if (entry.isSymbolicLink()) continue
     const abs = path.join(absDir, entry.name)
     const rel = `${relBase}/${entry.name}`
@@ -361,16 +367,16 @@ function listRegularFilesRecursive(absDir, relBase) {
 export function verifyAmbushDataManifest(dataAbs, dataRel) {
   const manifestPath = path.join(dataAbs, '6-選股料-0-資料說明.json')
   if (!fs.existsSync(manifestPath) || fs.lstatSync(manifestPath).isSymbolicLink() || !fs.statSync(manifestPath).isFile()) {
-    return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], reason: '缺少 6-選股料-0-資料說明.json' }
+    return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], failed_financials: [], financials_complete: false, reason: '缺少 6-選股料-0-資料說明.json' }
   }
   let manifest
   try {
     manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/u, ''))
   } catch (error) {
-    return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], reason: `資料說明檔 JSON 無效：${error.message}` }
+    return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], failed_financials: [], financials_complete: false, reason: `資料說明檔 JSON 無效：${error.message}` }
   }
   if (!manifest || manifest.schema !== 'ambush-data/v1' || !manifest.files || typeof manifest.files !== 'object') {
-    return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], reason: '資料說明檔 schema 不是 ambush-data/v1 或缺 files' }
+    return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], failed_financials: [], financials_complete: false, reason: '資料說明檔 schema 不是 ambush-data/v1 或缺 files' }
   }
   const missing = []
   for (const key of REQUIRED_DATA_KEYS) {
@@ -380,7 +386,7 @@ export function verifyAmbushDataManifest(dataAbs, dataRel) {
       continue
     }
     if (path.basename(entry.name) !== entry.name) {
-      return { ok: false, files: [], missing: [entry.name], reason: `資料說明檔檔名不合法：${entry.name}` }
+      return { ok: false, files: [], missing: [entry.name], failed_financials: [], financials_complete: false, reason: `資料說明檔檔名不合法：${entry.name}` }
     }
     const fileAbs = path.join(dataAbs, entry.name)
     if (!fs.existsSync(fileAbs) || fs.lstatSync(fileAbs).isSymbolicLink() || !fs.statSync(fileAbs).isFile()) {
@@ -389,11 +395,11 @@ export function verifyAmbushDataManifest(dataAbs, dataRel) {
     }
     const actualSha = sha(fs.readFileSync(fileAbs))
     if (actualSha !== entry.sha256.toLowerCase()) {
-      return { ok: false, files: [], missing: [], reason: `${entry.name} SHA-256 不符（實際 ${actualSha.slice(0, 12)}，說明 ${entry.sha256.slice(0, 12)}）` }
+      return { ok: false, files: [], missing: [], failed_financials: [], financials_complete: false, reason: `${entry.name} SHA-256 不符（實際 ${actualSha.slice(0, 12)}，說明 ${entry.sha256.slice(0, 12)}）` }
     }
   }
   if (missing.length) {
-    return { ok: false, files: [], missing, reason: `缺少必要選股料檔案：${missing.join('、')}` }
+    return { ok: false, files: [], missing, failed_financials: [], financials_complete: false, reason: `缺少必要選股料檔案：${missing.join('、')}` }
   }
   // Optional news file: if present on disk, its SHA must match manifest.
   const newsEntry = manifest.files.news
@@ -401,16 +407,46 @@ export function verifyAmbushDataManifest(dataAbs, dataRel) {
     const newsAbs = path.join(dataAbs, newsEntry.name)
     if (fs.existsSync(newsAbs)) {
       if (fs.lstatSync(newsAbs).isSymbolicLink() || !fs.statSync(newsAbs).isFile()) {
-        return { ok: false, files: [], missing: [], reason: `${newsEntry.name} 不是安全一般檔案` }
+        return { ok: false, files: [], missing: [], failed_financials: [], financials_complete: false, reason: `${newsEntry.name} 不是安全一般檔案` }
       }
       const actualSha = sha(fs.readFileSync(newsAbs))
       if (actualSha !== newsEntry.sha256.toLowerCase()) {
-        return { ok: false, files: [], missing: [], reason: `${newsEntry.name} SHA-256 不符` }
+        return { ok: false, files: [], missing: [], failed_financials: [], financials_complete: false, reason: `${newsEntry.name} SHA-256 不符` }
       }
     }
   }
+  // Minor 9: Verify close-price raw originals referenced by manifest.sources exist in .raw-run/ and match SHA-256.
+  const sources = Array.isArray(manifest.sources) ? manifest.sources : []
+  for (const src of sources) {
+    const label = String(src?.['欄位'] ?? '')
+    const rawName = src?.['原始檔']
+    const expectedSha = src?.sha256
+    if ((label.startsWith('上市收盤') || label.startsWith('上櫃收盤')) && src?.['狀態'] !== 'failed' && rawName && typeof expectedSha === 'string') {
+      if (path.basename(String(rawName)) !== String(rawName)) {
+        return { ok: false, files: [], missing: [], failed_financials: [], financials_complete: false, reason: `收盤原檔名稱不合法：${rawName}` }
+      }
+      const rawAbs = path.join(dataAbs, '.raw-run', String(rawName))
+      if (!fs.existsSync(rawAbs) || fs.lstatSync(rawAbs).isSymbolicLink() || !fs.statSync(rawAbs).isFile()) {
+        return { ok: false, files: [], missing: [`.raw-run/${rawName}`], failed_financials: [], financials_complete: false, reason: `缺少收盤原檔：.raw-run/${rawName}` }
+      }
+      const actualSha = sha(fs.readFileSync(rawAbs))
+      if (actualSha !== expectedSha.toLowerCase()) {
+        return { ok: false, files: [], missing: [], failed_financials: [], financials_complete: false, reason: `收盤原檔 .raw-run/${rawName} SHA-256 不符` }
+      }
+    }
+  }
+  // Major 2: Failed quarterly income or monthly revenue means financials are NOT complete.
+  const failedFinancials = sources.filter(src => src?.['狀態'] === 'failed' && /季損益|月營收/u.test(String(src?.['欄位'] ?? '')))
   const files = listRegularFilesRecursive(dataAbs, dataRel)
-  return { ok: true, files, manifest, missing: [], reason: null }
+  return {
+    ok: true,
+    files,
+    manifest,
+    missing: [],
+    failed_financials: failedFinancials,
+    financials_complete: failedFinancials.length === 0,
+    reason: null,
+  }
 }
 
 function isAmbushDataDatePinned(root, closeDate) {
@@ -452,14 +488,14 @@ export function ensureAmbushData({
   const readyRel = `${WRITER_PICKS_ROOT}/${episode}/ambush-data-ready-${closeDate}.json`
   const readyAbs = contained(root, readyRel)
 
-  // m1: Reuse existing folder ONLY when manifest SHA-256 verification passes.
+  // m1 + Major 2: Reuse existing folder ONLY when manifest SHA-256 passes AND financials are complete.
   if (fs.existsSync(dataAbs)) {
     const checked = verifyAmbushDataManifest(dataAbs, dataRel)
-    if (checked.ok) {
+    if (checked.ok && checked.financials_complete) {
       if (!fs.existsSync(readyAbs)) {
-        atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: checked.files, reused_existing: true }))
+        atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: checked.files, reused_existing: true, financials_complete: true }))
       }
-      return { ok: true, dir_rel: dataRel, dir_abs: dataAbs, files: checked.files, reused: true }
+      return { ok: true, dir_rel: dataRel, dir_abs: dataAbs, files: checked.files, reused: true, financials_degraded: false, failed_financials: [] }
     }
   }
 
@@ -505,13 +541,14 @@ export function ensureAmbushData({
     '--out', dataAbs,
     '--episode', episode.toUpperCase(),
     '--cache-dir', cacheDirAbs,
+    '--deadline-seconds', '300',
     ...(calendarAbs ? ['--holidays', calendarAbs] : []),
   ]
   const run = spawnSync(pythonBin, builderArgs, {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
-    timeout: 10 * 60_000,
+    timeout: 8 * 60_000,
     env: { ...env, PYTHONDONTWRITEBYTECODE: '1' },
   })
   if (run.error || run.signal || run.status !== 0) {
@@ -532,8 +569,18 @@ export function ensureAmbushData({
       message: `料抓不到、沒核對（${dataRel} 產生後未通過說明檔雜湊檢查：${builtCheck.reason}；這不是寫稿端寫錯）`,
     }
   }
-  atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: builtCheck.files }))
-  return { ok: true, dir_rel: dataRel, dir_abs: dataAbs, files: builtCheck.files, reused: false }
+  if (builtCheck.financials_complete) {
+    atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: builtCheck.files, financials_complete: true }))
+  }
+  return {
+    ok: true,
+    dir_rel: dataRel,
+    dir_abs: dataAbs,
+    files: builtCheck.files,
+    reused: false,
+    financials_degraded: !builtCheck.financials_complete,
+    failed_financials: builtCheck.failed_financials,
+  }
 }
 
 // ---------------------------------------------------------------- python checker (JP-90)
@@ -634,6 +681,7 @@ export function runAmbushPicksChecker({
   reviewAbs,
   scriptAbs,
   checkerToolPath = null,
+  allowFinancialFallback = false,
   pythonBin = 'python3',
   env = process.env,
 }) {
@@ -665,21 +713,88 @@ export function runAmbushPicksChecker({
   const toolBytes = fs.readFileSync(toolAbs)
   const toolRef = { role: 'VERIFIER_TOOL', path: toolRel, sha256: sha(toolBytes) }
 
-  const args = [
-    '-I', toolAbs, '檢查',
-    '--data', dataDirAbs,
-    '--review', reviewAbs,
-    '--script', scriptAbs,
-    '--全套',
-    '--json',
-  ]
-  const run = spawnSync(pythonBin, args, {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
-    timeout: 60_000,
-    env: { ...env, PYTHONDONTWRITEBYTECODE: '1' },
-  })
+  // Major 2: When official financials failed even after refetch, copy manifest +
+  // market + events (+ optional news) into a temp directory WITHOUT financials CSV
+  // and invoke ambush-picks-v1.0.1.py without --全套 so it marks financials unverified.
+  let effectiveDataDirAbs = dataDirAbs
+  let fallbackTmpDir = null
+  let fallbackMarketName = null
+  let fallbackEventsName = null
+  if (allowFinancialFallback) {
+    const manifestPath = path.join(dataDirAbs, '6-選股料-0-資料說明.json')
+    let manifest
+    try {
+      manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/u, ''))
+    } catch (error) {
+      return {
+        ok: false,
+        status: 'DATA_UNAVAILABLE',
+        code: 'DATA_UNAVAILABLE',
+        tool_ref: toolRef,
+        errors: [{ code: 'DATA_UNAVAILABLE', field: '選股料說明檔', got: '無法讀取', expected: '合法 JSON', message: `料抓不到、沒核對（${error.message}）` }],
+        unverified: [],
+      }
+    }
+    const marketMeta = manifest?.files?.market
+    const eventsMeta = manifest?.files?.events
+    if (!marketMeta?.name || !eventsMeta?.name) {
+      return {
+        ok: false,
+        status: 'DATA_UNAVAILABLE',
+        code: 'DATA_UNAVAILABLE',
+        tool_ref: toolRef,
+        errors: [{ code: 'DATA_UNAVAILABLE', field: '市場／事件料檔', got: '缺少檔名', expected: 'market 與 events 都必須存在', message: '料抓不到、沒核對（缺市場檔或事件檔，即使財報降級也不放行）' }],
+        unverified: [],
+      }
+    }
+    fallbackMarketName = String(marketMeta.name)
+    fallbackEventsName = String(eventsMeta.name)
+    const marketAbs = path.join(dataDirAbs, fallbackMarketName)
+    const eventsAbs = path.join(dataDirAbs, fallbackEventsName)
+    if (!fs.existsSync(marketAbs) || !fs.statSync(marketAbs).isFile() || !fs.existsSync(eventsAbs) || !fs.statSync(eventsAbs).isFile()) {
+      return {
+        ok: false,
+        status: 'DATA_UNAVAILABLE',
+        code: 'DATA_UNAVAILABLE',
+        tool_ref: toolRef,
+        errors: [{ code: 'DATA_UNAVAILABLE', field: '市場／事件料檔', got: '缺檔', expected: `${fallbackMarketName} 與 ${fallbackEventsName}`, message: '料抓不到、沒核對（市場檔或事件檔缺檔，這不是寫稿端寫錯）' }],
+        unverified: [],
+      }
+    }
+    fallbackTmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp89-nofin-'))
+    fs.copyFileSync(manifestPath, path.join(fallbackTmpDir, '6-選股料-0-資料說明.json'))
+    fs.copyFileSync(marketAbs, path.join(fallbackTmpDir, fallbackMarketName))
+    fs.copyFileSync(eventsAbs, path.join(fallbackTmpDir, fallbackEventsName))
+    const newsMeta = manifest?.files?.news
+    if (newsMeta?.name && path.basename(String(newsMeta.name)) === String(newsMeta.name)) {
+      const newsAbs = path.join(dataDirAbs, String(newsMeta.name))
+      if (fs.existsSync(newsAbs) && fs.statSync(newsAbs).isFile()) {
+        fs.copyFileSync(newsAbs, path.join(fallbackTmpDir, String(newsMeta.name)))
+      }
+    }
+    effectiveDataDirAbs = fallbackTmpDir
+  }
+
+  let run
+  try {
+    const args = [
+      '-I', toolAbs, '檢查',
+      '--data', effectiveDataDirAbs,
+      '--review', reviewAbs,
+      '--script', scriptAbs,
+      ...(allowFinancialFallback ? [] : ['--全套']),
+      '--json',
+    ]
+    run = spawnSync(pythonBin, args, {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+      timeout: 60_000,
+      env: { ...env, PYTHONDONTWRITEBYTECODE: '1' },
+    })
+  } finally {
+    if (fallbackTmpDir) fs.rmSync(fallbackTmpDir, { recursive: true, force: true })
+  }
   if (run.error || run.signal || run.status === null) {
     const reason = run.error?.message ?? `signal=${run.signal ?? 'unknown'}`
     return {
@@ -740,45 +855,58 @@ export function runAmbushPicksChecker({
     }
     return { ok: false, status: 'VERIFY_FAILED', code: 'VERIFY_FAILED', tool_ref: toolRef, errors, unverified, record: payload.record ?? null }
   }
-  // v1.0.1 full-data / self-reported guards (fix-3-tool.md section 4)
+  // v1.0.1 full-data / self-reported guards (fix-3-tool.md section 4 + Major 2 financial fallback)
   if (Object.hasOwn(payload, 'full_data') && payload.full_data !== true) {
-    const missingList = Array.isArray(payload.missing) && payload.missing.length ? payload.missing.join('、') : '未知'
-    return {
-      ok: false,
-      status: 'DATA_UNAVAILABLE',
-      code: 'DATA_UNAVAILABLE',
-      tool_ref: toolRef,
-      errors: [{
+    const missingItems = Array.isArray(payload.missing) ? payload.missing.map(String) : []
+    const blockedByRequired = !allowFinancialFallback
+      || missingItems.some(name => name === fallbackMarketName || name === fallbackEventsName)
+    if (blockedByRequired) {
+      const missingList = missingItems.length ? missingItems.join('、') : '未知'
+      return {
+        ok: false,
+        status: 'DATA_UNAVAILABLE',
         code: 'DATA_UNAVAILABLE',
-        field: '全套選股料',
-        got: `full_data=${payload.full_data}（缺：${missingList}）`,
-        expected: 'full_data=true（正式機一律需全套料）',
-        written: `缺：${missingList}`,
-        official: '全套選股料齊全',
-        message: `選股料不齊（缺：${missingList}），正式機不放行`,
-      }],
-      unverified,
+        tool_ref: toolRef,
+        errors: [{
+          code: 'DATA_UNAVAILABLE',
+          field: '全套選股料',
+          got: `full_data=${payload.full_data}（缺：${missingList}）`,
+          expected: allowFinancialFallback ? '市場檔與事件檔必須齊全' : 'full_data=true（正式機一律需全套料）',
+          written: `缺：${missingList}`,
+          official: allowFinancialFallback ? '市場檔與事件檔齊全' : '全套選股料齊全',
+          message: `選股料不齊（缺：${missingList}），正式機不放行`,
+        }],
+        unverified,
+      }
     }
   }
   if (Array.isArray(payload.self_reported) && payload.self_reported.length > 0) {
-    const selfList = payload.self_reported.join('、')
-    return {
-      ok: false,
-      status: 'DATA_UNAVAILABLE',
-      code: 'DATA_UNAVAILABLE',
-      tool_ref: toolRef,
-      errors: [{
+    const priceSelfReported = allowFinancialFallback
+      ? unverified.some(item => /^PRICE:.*(?:收盤是你自己填的|代號不在料裡)/u.test(item))
+      : true
+    if (priceSelfReported) {
+      const selfList = payload.self_reported.join('、')
+      return {
+        ok: false,
+        status: 'DATA_UNAVAILABLE',
         code: 'DATA_UNAVAILABLE',
-        field: '自填未核對代號',
-        got: selfList,
-        expected: '無自填代號（正式機必須全部對官方料）',
-        written: selfList,
-        official: '官方料核對完成',
-        message: `含自填未核對代號（${selfList}），正式機不發行`,
-      }],
-      unverified,
+        tool_ref: toolRef,
+        errors: [{
+          code: 'DATA_UNAVAILABLE',
+          field: '自填未核對代號',
+          got: selfList,
+          expected: '無自填代號（正式機必須全部對官方料）',
+          written: selfList,
+          official: '官方料核對完成',
+          message: `含自填未核對代號（${selfList}），正式機不發行`,
+        }],
+        unverified,
+      }
     }
   }
+  const mergedUnverified = allowFinancialFallback && !unverified.includes(FINANCIALS_UNVERIFIED_NOTE)
+    ? [FINANCIALS_UNVERIFIED_NOTE, ...unverified]
+    : unverified
   let parsed
   try {
     parsed = mapCheckerRecordToParsed(payload.record)
@@ -823,7 +951,7 @@ export function runAmbushPicksChecker({
     tool_bytes: toolBytes,
     data_meta: payload.data ?? null,
     errors: [],
-    unverified,
+    unverified: mergedUnverified,
     record: payload.record,
     parsed,
   }
@@ -976,7 +1104,26 @@ export async function verifyWriterPicks({
       status: 'POLICY_NOT_V4',
       episode,
       selection_date: selectionDate,
-      errors: [{ code: 'POLICY_NOT_V4', field: 'active_policy_ref', got: effective.ref.version, expected: 'research-mainline-shadow-v4', written: effective.ref.version, official: 'research-mainline-shadow-v4', message: `${episode} 生效的是 ${effective.ref.version}，不是 v4` }],
+      errors: [{ code: 'POLICY_NOT_V4', field: 'active_policy_ref', got: effective.ref.version, expected: 'research-mainline-shadow-v4', written: effective.ref.version, official: 'research-mainline-shadow-v4', message: `${episode} 生效的是 ${effective.ref.version}，不是 v4（程式端規則尚未切換，這不是寫稿端寫錯）` }],
+      unverified: [],
+      reminders: [],
+    }
+  }
+  // Minor 6: Validate the entire existing ledger read-only during 18:30/20:10 verify
+  // so broken historical rows are caught before 21:10.
+  try {
+    loadMainlineCorrections(root, index)
+    const existingEps = [...new Set(index.entries.map(e => e.episode))]
+    for (const ep of existingEps) {
+      checkProposedMainlineIndex(root, ep, index)
+    }
+  } catch (error) {
+    return {
+      ok: false,
+      status: 'LEDGER_INVALID',
+      episode,
+      selection_date: selectionDate,
+      errors: [{ code: 'LEDGER_INVALID', field: '正式帳本檢查', got: '帳檔異常', expected: '完整通過 checker', written: '帳檔異常', official: '完整通過 checker', message: `正式帳本驗不過，已停止（程式端的事，不是寫稿端寫錯）：${error.message}` }],
       unverified: [],
       reminders: [],
     }
@@ -1060,6 +1207,7 @@ export async function verifyWriterPicks({
     reviewAbs,
     scriptAbs,
     checkerToolPath,
+    allowFinancialFallback: Boolean(data.financials_degraded),
     pythonBin,
     env,
   })
@@ -1122,6 +1270,7 @@ export async function verifyWriterPicks({
   const previewParsed = parsed.owner_approved
     ? parsed
     : { ...parsed, owner_approved_at: `${selectionDate} 00:00` }
+  const unverifiedNotes = data.financials_degraded ? [FINANCIALS_UNVERIFIED_NOTE] : []
   try {
     const previewIssuance = buildV4Issuance({
       episode,
@@ -1136,6 +1285,7 @@ export async function verifyWriterPicks({
       issuedAtInferred: false,
       verifierToolSha256: checked.tool_ref.sha256,
       sourceRefs: previewSourceRefs,
+      unverifiedNotes,
     })
     validateResearchMainlineIssuance(previewIssuance, { policy: effective.policy, calendar })
   } catch (error) {
@@ -1189,6 +1339,7 @@ export async function verifyWriterPicks({
     card_check: cardCheck,
     errors: [],
     unverified: checked.unverified,
+    unverified_notes: unverifiedNotes,
     reminders,
     warnings: fourWeekReviewDebt(index, index.entries.filter(e => e.cohort_kind === 'WEEKLY').length + 1).warnings,
   }
@@ -1209,6 +1360,7 @@ export function buildV4Issuance({
   issuedAtInferred = false,
   verifierToolSha256 = null,
   sourceRefs,
+  unverifiedNotes = [],
 }) {
   const calls = parsed.decision === 'CASH'
     ? [{ kind: 'CASH', reason: parsed.cash_reason }]
@@ -1271,6 +1423,7 @@ export function buildV4Issuance({
     },
     calls,
     source_refs: sourceRefs,
+    ...(Array.isArray(unverifiedNotes) && unverifiedNotes.length ? { unverified_notes: unverifiedNotes } : {}),
   }
 }
 
@@ -1300,10 +1453,11 @@ export function commitWriterPicksIssuance({
   podcastDir,
   verified,
   now = new Date(),
+  clock = null,
   checker = checkResearchMainlineStrategyState,
 }) {
   const root = fs.realpathSync(podcastDir)
-  const { episode, selection_date: selectionDate, paths, round, parsed, data, tool_ref: toolRef, tool_bytes: toolBytes, calendar, effective, execution } = verified
+  const { episode, selection_date: selectionDate, paths, round, parsed, data, tool_ref: toolRef, tool_bytes: toolBytes, calendar, effective, execution, unverified_notes: unverifiedNotes = [] } = verified
   const journalPath = contained(root, paths.writer_picks_journal)
   const issuancePath = contained(root, paths.issuance)
   const indexPath = contained(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
@@ -1356,7 +1510,10 @@ export function commitWriterPicksIssuance({
     throw error
   }
 
-  const local = taipeiParts(now)
+  // Minor 8: Re-read the clock right after acquiring the lock so long data builds
+  // cannot slip past midnight while recording an earlier timestamp.
+  const commitNow = clock ? clock() : now
+  const local = taipeiParts(commitNow)
   let baseIndexRaw = currentIndexRaw
   let baseIndex = currentIndex
   let journal = null
@@ -1430,6 +1587,7 @@ export function commitWriterPicksIssuance({
       issuedAtInferred: false,
       verifierToolSha256: toolRef.sha256,
       sourceRefs,
+      unverifiedNotes,
     })
     validateResearchMainlineIssuance(issuance, { policy: effective.policy, calendar })
     issuanceRaw = jsonBytes(issuance)
@@ -1449,7 +1607,7 @@ export function commitWriterPicksIssuance({
 
     journal = {
       phase: 'PREPARED',
-      at: now.toISOString(),
+      at: commitNow.toISOString(),
       episode,
       revision: round.revision,
       issuance_path: paths.issuance,
@@ -1562,6 +1720,15 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   } else if (result.status === 'DATA_UNAVAILABLE') {
     outcomeLabel = '料抓不到、沒核對'
     ledgerLabel = '未入帳（這不是寫稿端寫錯，程式問題）'
+  } else if (result.status === 'POLICY_NOT_V4') {
+    outcomeLabel = '程式端規則尚未切到 v4（沒核對）'
+    ledgerLabel = '未入帳（程式端尚未切換規則，這不是寫稿端寫錯）'
+  } else if (result.status === 'LEDGER_INVALID') {
+    outcomeLabel = '正式帳本驗不過（已停止）'
+    ledgerLabel = '未入帳（程式端的事，不是寫稿端寫錯）'
+  } else if (result.status === 'OUTER_TIMEOUT' || result.status === 'OUTER_KILLED' || result.status === 'OUTER_FAILURE') {
+    outcomeLabel = result.status === 'OUTER_TIMEOUT' ? '程式執行逾時（沒跑完）' : result.status === 'OUTER_KILLED' ? '程式被中止（沒跑完）' : '程式執行失敗（沒跑完）'
+    ledgerLabel = result.message ?? '未入帳（程式端的事，不是寫稿端寫錯）'
   } else if (result.status === 'NO_DRAFT_RECEIVED') {
     outcomeLabel = '還沒交稿'
     ledgerLabel = '未入帳'
@@ -1606,7 +1773,10 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
       const field = err.field ?? '未知欄位'
       const got = err.got ?? err.written ?? '—'
       const expected = err.expected ?? err.official ?? '—'
-      lines.push(`- [${code}] 欄位「${field}」：寫了「${got}」／應該「${expected}」`)
+      const extraCause = err.message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
+        ? `｜原因：${err.message}`
+        : ''
+      lines.push(`- [${code}] 欄位「${field}」：寫了「${got}」／應該「${expected}」${extraCause}`)
     }
     lines.push('')
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
@@ -1629,6 +1799,19 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
     lines.push('## 圖卡提醒（不擋）', '')
     for (const r of result.reminders) {
       lines.push(`- ${r}`)
+    }
+    lines.push('')
+  }
+
+  if (result.manual_rerun_command || result.status === 'RECOVERY_REQUIRED' || result.status === 'LOCKED') {
+    lines.push('## 人工處理步驟', '')
+    if (result.status === 'LOCKED') {
+      lines.push('- 先確認沒有 settle-research-mainline 或 writer-picks 程序正在執行，核對 index SHA 與備份一致後，再手動移除 `podcast/data/strategy-evaluation/.process-settlement-lock`。')
+    } else if (result.status === 'RECOVERY_REQUIRED') {
+      lines.push('- 先查看 `commit-journal.json` 的 `phase` 與該集 `research-mainline-shadow-issuance.json` 是否存在，核對 index 與備份後再決定是否人工補登或清殘留；不要直接重覆寫帳。')
+    }
+    if (result.manual_rerun_command) {
+      lines.push(`- 人工重跑指令：\`${result.manual_rerun_command}\``)
     }
     lines.push('')
   }
@@ -1657,7 +1840,10 @@ export function formatWriterPicksAlert(result) {
       const field = err.field ?? code
       const got = err.got ?? err.written ?? '—'
       const expected = err.expected ?? err.official ?? '—'
-      lines.push(`${ep}${roundTag}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}`)
+      const extraCause = err.message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
+        ? `｜原因：${err.message}`
+        : ''
+      lines.push(`${ep}${roundTag}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}${extraCause}`)
     }
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
     lines.push(`${ep}${roundTag}｜本人說好｜寫了：還沒｜應該：本人確認時間（21:10 核對已過但未入帳，請本人確認後補時間重交）`)
@@ -1668,6 +1854,9 @@ export function formatWriterPicksAlert(result) {
   } else if (!SUCCESS_STATUSES.has(result.status)) {
     lines.push(`${ep}${roundTag}｜狀態：${result.status}｜原因：${result.message ?? '請人工檢查狀態與日誌'}`)
   }
+  if (result.manual_rerun_command) {
+    lines.push(`${ep}｜人工重跑：${result.manual_rerun_command}`)
+  }
   if (result.unverified?.length) {
     for (const item of result.unverified) {
       lines.push(`${ep}${roundTag}｜未核對項目｜${item}`)
@@ -1676,243 +1865,274 @@ export function formatWriterPicksAlert(result) {
   if (!lines.length) return null
   const title = result.status === 'DATA_UNAVAILABLE'
     ? `韭菜之聲｜${ep} 偷偷埋伏料抓不到（沒核對）`
-    : result.status === 'OWNER_APPROVAL_PENDING'
-      ? `韭菜之聲｜${ep} 偷偷埋伏核對過了，但還沒說好（未入帳）`
-      : result.status === 'VERIFIED_OK' && result.owner_approved === false
-        ? `韭菜之聲｜${ep} 偷偷埋伏核對過了，提醒補「本人說好」`
-        : result.status === 'ALREADY_ISSUED' && result.post_issue_revision != null
-          ? `韭菜之聲｜${ep} 已入帳後又收到新一輪 r${result.post_issue_revision}`
-          : isMissingAmbushSectionResult(result)
-            ? `韭菜之聲｜${ep} 沒交「偷偷埋伏」這一段`
-            : SUCCESS_STATUSES.has(result.status)
-              ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
-              : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
+    : result.status === 'POLICY_NOT_V4'
+      ? `韭菜之聲｜${ep} 程式端規則尚未切到 v4（不是寫稿端錯）`
+      : result.status === 'LEDGER_INVALID'
+        ? `韭菜之聲｜${ep} 正式帳本驗不過（程式端異常）`
+        : ['OUTER_TIMEOUT', 'OUTER_KILLED', 'OUTER_FAILURE'].includes(result.status)
+          ? `韭菜之聲｜${ep} 偷偷埋伏執行中斷（程式端異常）`
+          : result.status === 'OWNER_APPROVAL_PENDING'
+            ? `韭菜之聲｜${ep} 偷偷埋伏核對過了，但還沒說好（未入帳）`
+            : result.status === 'VERIFIED_OK' && result.owner_approved === false
+              ? `韭菜之聲｜${ep} 偷偷埋伏核對過了，提醒補「本人說好」`
+              : result.status === 'ALREADY_ISSUED' && result.post_issue_revision != null
+                ? `韭菜之聲｜${ep} 已入帳後又收到新一輪 r${result.post_issue_revision}`
+                : isMissingAmbushSectionResult(result)
+                  ? `韭菜之聲｜${ep} 沒交「偷偷埋伏」這一段`
+                  : SUCCESS_STATUSES.has(result.status)
+                    ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
+                    : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
   return { title, body: lines.join('\n') }
+}
+
+// Minor 2: Notify errors must never trigger the outer catch or rewrite a committed result report.
+async function safeNotify(notify, payload) {
+  try {
+    return await notify(payload)
+  } catch (error) {
+    return { action: 'notify_failed', error: error?.message ?? String(error) }
+  }
 }
 
 // ---------------------------------------------------------------- main entry
 
-export async function runWriterPicks({
-  podcastDir = path.resolve(import.meta.dirname, '../..'),
-  mode = 'scheduled',
-  episode = null,
-  now = new Date(),
-  priorYearCalendar = null,
-  checkerToolPath = null,
-  dataBuilderPath = null,
-  pythonBin = 'python3',
-  transport = null,
-  env = process.env,
-  notify = sendOpsAlert,
-  checker = checkResearchMainlineStrategyState,
-} = {}) {
+export async function runWriterPicks(options = {}) {
+  const {
+    podcastDir = path.resolve(import.meta.dirname, '../..'),
+    mode = 'scheduled',
+    episode = null,
+    now: inputNow = null,
+    clock = null,
+    priorYearCalendar = null,
+    checkerToolPath = null,
+    dataBuilderPath = null,
+    pythonBin = 'python3',
+    transport = null,
+    env = process.env,
+    notify = sendOpsAlert,
+    checker = checkResearchMainlineStrategyState,
+    retryIntervalMs = 5 * 60_000,
+    sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms)),
+  } = options
+  const nowExplicit = Object.hasOwn(options, 'now') && inputNow != null
+  const initialNow = nowExplicit ? (inputNow instanceof Date ? inputNow : new Date(inputNow)) : (clock ? clock() : new Date())
+  const getNow = () => (clock ? clock() : (nowExplicit ? initialNow : new Date()))
   const root = fs.realpathSync(podcastDir)
-  const local = taipeiParts(now)
+  const initialLocal = taipeiParts(initialNow)
   let effectiveMode = mode
   if (mode === 'scheduled') {
-    const decision = writerPicksScheduleAction(now)
+    const decision = writerPicksScheduleAction(initialNow)
     if (decision.action === 'NOT_DUE') {
       return { status: 'NOT_DUE', mode, action: 'NOT_DUE', model_calls: 0, notified: null, result_report: null }
     }
     effectiveMode = decision.action === 'ISSUE' ? 'issue' : 'verify'
   }
+  const retryUntilMinute = Object.hasOwn(options, 'retryUntilMinute')
+    ? options.retryUntilMinute
+    : ((mode === 'scheduled' && effectiveMode === 'issue') ? (21 * 60 + 45) : null)
 
-  let targetEpisode = episode ?? null
-  try {
-    const registry = JSON.parse(readRegular(root, 'episode-registry.json').toString('utf8'))
-    targetEpisode = normalizeResearchMainlineEpisode(episode ?? registry.active_episode ?? '')
-    if (mode === 'scheduled' && !episode) {
-      const regRow = registry.episodes?.[targetEpisode]
-      if (!regRow || regRow.slot_type !== 'fri' || regRow.air_date !== local.date) {
-        const blocked = {
-          status: 'REGISTRY_BLOCKED',
-          episode: targetEpisode,
-          mode: effectiveMode,
-          model_calls: 0,
-          errors: [{
-            code: 'REGISTRY_BLOCKED',
-            field: 'episode-registry.json',
-            got: `${targetEpisode} (${regRow?.air_date ?? '無日期'}/${regRow?.slot_type ?? '無型別'})`,
-            expected: `${local.date} 的週五集`,
-            written: `${targetEpisode} (${regRow?.air_date ?? '無日期'}/${regRow?.slot_type ?? '無型別'})`,
-            official: `${local.date} 的週五集`,
-            message: `排程日 ${local.date} 與 registry active 集 ${targetEpisode} (${regRow?.air_date ?? '缺'}/${regRow?.slot_type ?? '缺'}) 不符`,
-          }],
-          unverified: [],
-          reminders: [],
+  async function runAttempt(attemptNow) {
+    const attemptLocal = taipeiParts(attemptNow)
+    let targetEpisode = episode ?? null
+    try {
+      const registry = JSON.parse(readRegular(root, 'episode-registry.json').toString('utf8'))
+      targetEpisode = normalizeResearchMainlineEpisode(episode ?? registry.active_episode ?? '')
+      if (mode === 'scheduled' && !episode) {
+        const regRow = registry.episodes?.[targetEpisode]
+        if (!regRow || regRow.slot_type !== 'fri' || regRow.air_date !== attemptLocal.date) {
+          return {
+            status: 'REGISTRY_BLOCKED',
+            episode: targetEpisode,
+            mode: effectiveMode,
+            model_calls: 0,
+            errors: [{
+              code: 'REGISTRY_BLOCKED',
+              field: 'episode-registry.json',
+              got: `${targetEpisode} (${regRow?.air_date ?? '無日期'}/${regRow?.slot_type ?? '無型別'})`,
+              expected: `${attemptLocal.date} 的週五集`,
+              written: `${targetEpisode} (${regRow?.air_date ?? '無日期'}/${regRow?.slot_type ?? '無型別'})`,
+              official: `${attemptLocal.date} 的週五集`,
+              message: `排程日 ${attemptLocal.date} 與 registry active 集 ${targetEpisode} (${regRow?.air_date ?? '缺'}/${regRow?.slot_type ?? '缺'}) 不符`,
+            }],
+            unverified: [],
+            reminders: [],
+          }
         }
-        const resultReport = writeAmbushResultReport(root, blocked, now)
-        const alert = formatWriterPicksAlert(blocked)
-        const notified = alert ? await notify({ podcastDir: root, ...alert, env, now, transport, once: true }) : null
-        return { ...blocked, result_report: resultReport, notified }
       }
-    }
-    const index = validateResearchMainlineIndex(JSON.parse(readRegular(root, CANONICAL_RESEARCH_MAINLINE_INDEX).toString('utf8')))
-    const existingJournalRaw = readRegular(root, `${WRITER_PICKS_ROOT}/${targetEpisode}/commit-journal.json`)
-    const existingEntry = index.entries.find(e => e.episode === targetEpisode)
-    if (existingJournalRaw) {
-      let phase = 'CORRUPT'
-      try { phase = JSON.parse(existingJournalRaw.toString('utf8')).phase } catch { /* keep CORRUPT */ }
-      if (!['COMMITTED', 'ROLLED_BACK'].includes(phase)) {
-        const recovery = {
-          status: 'RECOVERY_REQUIRED',
-          episode: targetEpisode,
-          mode: effectiveMode,
-          journal_phase: phase,
-          model_calls: 0,
-          message: `前次發行中斷於 phase=${phase}；請人工核對，不會寫第二份`,
+      const index = validateResearchMainlineIndex(JSON.parse(readRegular(root, CANONICAL_RESEARCH_MAINLINE_INDEX).toString('utf8')))
+      const existingJournalRaw = readRegular(root, `${WRITER_PICKS_ROOT}/${targetEpisode}/commit-journal.json`)
+      const existingEntry = index.entries.find(e => e.episode === targetEpisode)
+      if (existingJournalRaw) {
+        let phase = 'CORRUPT'
+        try { phase = JSON.parse(existingJournalRaw.toString('utf8')).phase } catch { /* keep CORRUPT */ }
+        if (!['COMMITTED', 'ROLLED_BACK'].includes(phase)) {
+          return {
+            status: 'RECOVERY_REQUIRED',
+            episode: targetEpisode,
+            mode: effectiveMode,
+            journal_phase: phase,
+            model_calls: 0,
+            message: `前次發行中斷於 phase=${phase}；請人工核對，不會寫第二份`,
+          }
         }
-        const resultReport = writeAmbushResultReport(root, recovery, now)
-        const alert = formatWriterPicksAlert(recovery)
-        const notified = alert ? await notify({ podcastDir: root, ...alert, env, now, transport, once: true }) : null
-        return { ...recovery, result_report: resultReport, notified }
       }
-    }
-    if (existingEntry?.issuance_ref) {
-      checker(root, targetEpisode)
-      let issuedRevision = null
-      try {
-        const rawIssued = readRegular(root, existingEntry.issuance_ref.path)
-        if (rawIssued) {
-          const rev = JSON.parse(rawIssued.toString('utf8'))?.selection_provenance?.revision
-          if (Number.isInteger(rev) && rev >= 0) issuedRevision = rev
+      if (existingEntry?.issuance_ref) {
+        checker(root, targetEpisode)
+        let issuedRevision = null
+        try {
+          const rawIssued = readRegular(root, existingEntry.issuance_ref.path)
+          if (rawIssued) {
+            const rev = JSON.parse(rawIssued.toString('utf8'))?.selection_provenance?.revision
+            if (Number.isInteger(rev) && rev >= 0) issuedRevision = rev
+          }
+        } catch { /* keep null if unreadable */ }
+        // m4: Check if a newer round arrived after issuance; remind without altering the ledger.
+        const reminders = []
+        let postIssueRevision = null
+        try {
+          const latest = loadLatestDriveRound(root, targetEpisode)
+          if (latest.revision != null && issuedRevision != null && latest.revision > issuedRevision) {
+            postIssueRevision = latest.revision
+            reminders.push(`已入帳（r${issuedRevision}）後又收到新一輪 r${latest.revision}，已鎖定不改帳，請人工確認。`)
+          }
+        } catch { /* best-effort reminder */ }
+        return {
+          status: 'ALREADY_ISSUED',
+          episode: targetEpisode,
+          revision: issuedRevision,
+          post_issue_revision: postIssueRevision,
+          mode: effectiveMode,
+          issuance_ref: existingEntry.issuance_ref,
+          reminders,
+          model_calls: 0,
+          written: false,
+          _alert_if_post_issue: postIssueRevision != null,
         }
-      } catch { /* keep null if unreadable */ }
-      // m4: Check if a newer round arrived after issuance; remind without altering the ledger.
-      const reminders = []
-      let postIssueRevision = null
-      try {
-        const latest = loadLatestDriveRound(root, targetEpisode)
-        if (latest.revision != null && issuedRevision != null && latest.revision > issuedRevision) {
-          postIssueRevision = latest.revision
-          reminders.push(`已入帳（r${issuedRevision}）後又收到新一輪 r${latest.revision}，已鎖定不改帳，請人工確認。`)
-        }
-      } catch { /* best-effort reminder */ }
-      const already = {
-        status: 'ALREADY_ISSUED',
+      }
+
+      const verified = await verifyWriterPicks({
+        podcastDir: root,
         episode: targetEpisode,
-        revision: issuedRevision,
-        post_issue_revision: postIssueRevision,
-        mode: effectiveMode,
-        issuance_ref: existingEntry.issuance_ref,
-        reminders,
-        model_calls: 0,
-        written: false,
+        now: attemptNow,
+        priorYearCalendar,
+        checkerToolPath,
+        dataBuilderPath,
+        pythonBin,
+        env,
+      })
+      if (!verified.ok) {
+        return {
+          status: verified.status,
+          episode: verified.episode,
+          revision: verified.revision ?? null,
+          mode: effectiveMode,
+          model_calls: 0,
+          errors: verified.errors,
+          unverified: verified.unverified ?? [],
+          reminders: verified.reminders ?? [],
+        }
       }
-      const resultReport = writeAmbushResultReport(root, already, now)
-      const alert = postIssueRevision != null ? formatWriterPicksAlert(already) : null
-      const notified = alert ? await notify({ podcastDir: root, ...alert, env, now, transport, once: true }) : null
-      return { ...already, result_report: resultReport, notified }
-    }
 
-    const verified = await verifyWriterPicks({
-      podcastDir: root,
-      episode: targetEpisode,
-      now,
-      priorYearCalendar,
-      checkerToolPath,
-      dataBuilderPath,
-      pythonBin,
-      env,
-    })
-    if (!verified.ok) {
-      const out = {
-        status: verified.status,
-        episode: verified.episode,
-        revision: verified.revision ?? null,
-        mode: effectiveMode,
-        model_calls: 0,
-        errors: verified.errors,
-        unverified: verified.unverified ?? [],
-        reminders: verified.reminders ?? [],
+      if (effectiveMode === 'verify') {
+        // m3: Remind at 20:10 if owner approval is still 還沒 (18:30 stays silent).
+        const shouldRemindOwner = verified.parsed.owner_approved === false && attemptLocal.minute >= 20 * 60
+        return {
+          status: 'VERIFIED_OK',
+          episode: verified.episode,
+          revision: verified.revision,
+          mode: effectiveMode,
+          model_calls: 0,
+          owner_approved: verified.parsed.owner_approved,
+          execution: verified.execution,
+          close_dates: verified.close_dates,
+          unverified: verified.unverified,
+          reminders: verified.reminders,
+          _should_alert: Boolean(verified.unverified?.length || shouldRemindOwner),
+        }
       }
-      const resultReport = writeAmbushResultReport(root, out, now)
-      const alert = formatWriterPicksAlert(out)
-      const notified = alert ? await notify({ podcastDir: root, ...alert, env, now, transport, once: true }) : null
-      return { ...out, result_report: resultReport, notified }
-    }
 
-    if (effectiveMode === 'verify') {
-      const out = {
-        status: 'VERIFIED_OK',
-        episode: verified.episode,
+      if (!verified.parsed.owner_approved) {
+        return {
+          status: 'OWNER_APPROVAL_PENDING',
+          episode: verified.episode,
+          revision: verified.revision,
+          mode: effectiveMode,
+          model_calls: 0,
+          unverified: verified.unverified,
+          reminders: verified.reminders,
+          message: '本人說好為「還沒」，核對已過但不發行。',
+        }
+      }
+
+      const committed = commitWriterPicksIssuance({ podcastDir: root, verified, now: getNow(), clock: getNow, checker })
+      return {
+        ...committed,
         revision: verified.revision,
         mode: effectiveMode,
         model_calls: 0,
-        owner_approved: verified.parsed.owner_approved,
         execution: verified.execution,
         close_dates: verified.close_dates,
         unverified: verified.unverified,
         reminders: verified.reminders,
+        _should_alert: Boolean(!SUCCESS_STATUSES.has(committed.status) || verified.unverified?.length),
       }
-      const resultReport = writeAmbushResultReport(root, out, now)
-      // m3: Remind at 20:10 if owner approval is still 還沒 (18:30 stays silent).
-      const shouldRemindOwner = verified.parsed.owner_approved === false && local.minute >= 20 * 60
-      const alert = (verified.unverified?.length || shouldRemindOwner) ? formatWriterPicksAlert(out) : null
-      const notified = alert ? await notify({ podcastDir: root, ...alert, env, now, transport, once: true }) : null
-      return { ...out, result_report: resultReport, notified }
-    }
-
-    if (!verified.parsed.owner_approved) {
-      const pending = {
-        status: 'OWNER_APPROVAL_PENDING',
-        episode: verified.episode,
-        revision: verified.revision,
+    } catch (error) {
+      // M2: Uncaught exceptions must overwrite any stale "過了" result report and alert!
+      return {
+        status: 'EXCEPTION',
+        episode: targetEpisode ?? 'unknown',
         mode: effectiveMode,
         model_calls: 0,
-        unverified: verified.unverified,
-        reminders: verified.reminders,
-        message: '本人說好為「還沒」，核對已過但不發行。',
+        message: error?.message ?? String(error),
+        errors: [],
+        unverified: [],
+        reminders: [],
       }
-      const resultReport = writeAmbushResultReport(root, pending, now)
-      const alert = formatWriterPicksAlert(pending)
-      const notified = alert ? await notify({ podcastDir: root, ...alert, env, now, transport, once: true }) : null
-      return { ...pending, result_report: resultReport, notified }
     }
-
-    const committed = commitWriterPicksIssuance({ podcastDir: root, verified, now, checker })
-    const out = {
-      ...committed,
-      revision: verified.revision,
-      mode: effectiveMode,
-      model_calls: 0,
-      execution: verified.execution,
-      close_dates: verified.close_dates,
-      unverified: verified.unverified,
-      reminders: verified.reminders,
-    }
-    const resultReport = writeAmbushResultReport(root, out, now)
-    let alert = null
-    if (!SUCCESS_STATUSES.has(committed.status)) {
-      alert = formatWriterPicksAlert(out)
-    } else if (verified.unverified?.length) {
-      alert = formatWriterPicksAlert(out)
-    }
-    const notified = alert ? await notify({ podcastDir: root, ...alert, env, now, transport, once: true }) : null
-    return { ...out, result_report: resultReport, notified }
-  } catch (error) {
-    // M2: Uncaught exceptions must overwrite any stale "過了" result report and alert!
-    const failed = {
-      status: 'EXCEPTION',
-      episode: targetEpisode ?? 'unknown',
-      mode: effectiveMode,
-      model_calls: 0,
-      message: error?.message ?? String(error),
-      errors: [],
-      unverified: [],
-      reminders: [],
-    }
-    let resultReport = null
-    try {
-      if (targetEpisode && /^ep[1-9]\d*$/u.test(targetEpisode)) {
-        resultReport = writeAmbushResultReport(root, failed, now)
-      }
-    } catch { /* best-effort report */ }
-    let notified = null
-    try {
-      const alert = formatWriterPicksAlert(failed)
-      notified = alert ? await notify({ podcastDir: root, ...alert, env, now, transport, once: true }) : null
-    } catch { /* best-effort notify */ }
-    return { ...failed, result_report: resultReport, notified }
   }
+
+  // Minor 3: On 21:10 scheduled issue runs, retry retryable failures every 5 minutes up to 21:45.
+  let attempts = 0
+  let finalResult = null
+  const intervalMinutes = Math.max(1, Math.ceil(retryIntervalMs / 60_000))
+  while (true) {
+    attempts += 1
+    finalResult = await runAttempt(getNow())
+    if (
+      effectiveMode !== 'issue'
+      || retryUntilMinute === null
+      || !RETRYABLE_ISSUE_STATUSES.has(finalResult.status)
+    ) break
+    const curMin = taipeiParts(getNow()).minute
+    if (curMin + intervalMinutes > retryUntilMinute) break
+    await sleep(retryIntervalMs)
+  }
+
+  const shouldAlert = finalResult.status === 'ALREADY_ISSUED'
+    ? Boolean(finalResult._alert_if_post_issue)
+    : finalResult.status === 'VERIFIED_OK' || finalResult.status === 'ISSUED'
+      ? Boolean(finalResult._should_alert)
+      : true
+  const out = { ...finalResult, attempts }
+  delete out._alert_if_post_issue
+  delete out._should_alert
+  if (
+    !SUCCESS_STATUSES.has(out.status)
+    && out.episode
+    && /^ep[1-9]\d*$/u.test(out.episode)
+    && (effectiveMode === 'issue' || out.status === 'RECOVERY_REQUIRED' || out.status === 'LOCKED')
+  ) {
+    out.manual_rerun_command = `node podcast/tools/run-research-mainline-writer-picks.mjs --issue --episode ${out.episode}`
+  }
+
+  const reportNow = getNow()
+  let resultReport = null
+  try {
+    if (out.episode && /^ep[1-9]\d*$/u.test(out.episode)) {
+      resultReport = writeAmbushResultReport(root, out, reportNow)
+    }
+  } catch { /* best-effort report */ }
+  const alert = shouldAlert ? formatWriterPicksAlert(out) : null
+  const notified = alert ? await safeNotify(notify, { podcastDir: root, ...alert, env, now: reportNow, transport, once: true }) : null
+  return { ...out, result_report: resultReport, notified }
 }

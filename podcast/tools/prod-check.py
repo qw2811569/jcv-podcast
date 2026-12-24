@@ -31,6 +31,8 @@ RECOVERED = {'release': r'"RELEASE_RAN"', 'drive-receive': r'"(?:DELIVERED|NO_LA
 RECOVERY_WINDOW = timedelta(hours=12)  # A later success belongs to another episode.
 MAINLINE_WEEKLY = {4: (1630, 1830)}
 MAINLINE_WEEKLY_V4 = {4: (1830, 2010, 2110)}
+V4_SCHEDULE_START = date(2027, 1, 1)
+MAINLINE_WEEKLY_DISABLED_DATES = frozenset({date(2026, 12, 25)})
 DEADLINE = {5: (5, 35, 105, 135)}
 SEVERITY = ('ok', 'log_error', 'stale', 'empty')
 
@@ -52,6 +54,18 @@ def day(value):
 
 def at(d, hhmm):
     return datetime(d.year, d.month, d.day, hhmm // 100, hhmm % 100, tzinfo=TAIPEI)
+
+
+def due_mainline_weekly(now, is_v4):
+    for offset in range(35):
+        d = now.date() - DAY * offset
+        if d in MAINLINE_WEEKLY_DISABLED_DATES:
+            continue
+        schedule = MAINLINE_WEEKLY_V4 if (is_v4 and d >= V4_SCHEDULE_START) else MAINLINE_WEEKLY
+        for hhmm in reversed(schedule.get(d.weekday(), ())):
+            if at(d, hhmm) <= now:
+                return at(d, hhmm)
+    return None
 
 
 def due(now, schedule, skip=None):
@@ -462,8 +476,7 @@ class Audit:
         active_ref = obj(index.get('active_policy_ref'))
         is_v4 = (str(active_ref.get('version', '')).endswith('-v4')
                  or str(active_ref.get('path', '')).endswith('policy-v4.json'))
-        weekly_sched = MAINLINE_WEEKLY_V4 if is_v4 else MAINLINE_WEEKLY
-        self.lane('mainline-weekly', '研究主線週五結算與選股', due(self.settled, weekly_sched), receipt=True)
+        self.lane('mainline-weekly', '研究主線週五結算與選股', due_mainline_weekly(self.settled, is_v4), receipt=True)
         self.lane('mainline-deadline', '研究主線截止檢查', due(self.settled, DEADLINE), receipt=True)
         weekly = [(day(e.get('selection_date')), e) for e in rows(index.get('entries'))
                   if e.get('cohort_kind') == 'WEEKLY']
@@ -471,7 +484,21 @@ class Audit:
         latest = max((d for d, _ in weekly), default=None)
         unsettled = [d for d, e in weekly if not e.get('settlement_ref')]
         dates = [self.episode(d) or iso(d) for d in unsettled[-6:]]
-        selection = due(self.settled, {4: (2110 if is_v4 else 1800,)}, self.idle)
+        selection = None
+        for offset in range(35):
+            d = self.settled.date() - DAY * offset
+            if d.weekday() != 4 or d in MAINLINE_WEEKLY_DISABLED_DATES:
+                continue
+            slot_hm = 2110 if (is_v4 and d >= V4_SCHEDULE_START) else 1800
+            if at(d, slot_hm) <= self.settled:
+                skipped = self.idle(d)
+                if skipped is None:
+                    selection = None
+                    break
+                if skipped:
+                    continue
+                selection = at(d, slot_hm)
+                break
         self.add('research-mainline', '研究主線週度紀錄', latest, selection and selection.date(),
                  f'未結算 {len(unsettled)} 筆 ' + '、'.join(dates))
 

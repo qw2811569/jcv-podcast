@@ -342,9 +342,9 @@ function buildIssuanceFromRound({ root, index, entry, values, paths }) {
     const pubBytes = fs.readFileSync(values['picks-file'])
     sourceRefs.push({ role: 'PUBLISHED_PICKS', path: paths.publishedPicks, sha256: sha(pubBytes) })
   }
-  const parsedForBuild = checked.parsed.owner_approved
-    ? checked.parsed
-    : { ...checked.parsed, owner_approved_at: `${entry.selection_date} 00:00` }
+  // Major 4: Never invent a fake approval timestamp (e.g. selection_date 00:00).
+  // Preserve the draft's actual value ('還沒' or real approval timestamp verbatim);
+  // consent for backfill corrections is anchored in owner_corrections[].ruling.
   const issuance = buildV4Issuance({
     episode: entry.episode,
     sequence: entry.sequence,
@@ -352,7 +352,7 @@ function buildIssuanceFromRound({ root, index, entry, values, paths }) {
     issuedAt: round.received_at,
     policyRef: effective.ref,
     execution,
-    parsed: parsedForBuild,
+    parsed: checked.parsed,
     revision: round.revision,
     receivedAt: round.received_at,
     issuedAtInferred: true,
@@ -360,6 +360,32 @@ function buildIssuanceFromRound({ root, index, entry, values, paths }) {
     sourceRefs,
   })
   return { issuance, issuanceBytes: json(issuance), extraFiles, newerRoundNotice }
+}
+
+// Major 5: Verify pending-index.json with its last correction popped equals
+// the current ledger byte-for-byte in JSON form so --resume never drops
+// concurrent issuances, settlements, or other corrections.
+function validateResumePendingIndex(pendingPath, currentIndex, { episode, status }) {
+  if (!fs.existsSync(pendingPath) || fs.realpathSync(pendingPath) !== pendingPath || !fs.statSync(pendingPath).isFile()) {
+    throw Error('invalid pending index')
+  }
+  const pendingIndex = JSON.parse(fs.readFileSync(pendingPath, 'utf8'))
+  if (!Array.isArray(pendingIndex?.owner_corrections) || pendingIndex.owner_corrections.length === 0) {
+    throw Error('pending index 缺少 owner_corrections，拒絕 --resume')
+  }
+  const pendingBase = structuredClone(pendingIndex)
+  const row = pendingBase.owner_corrections.pop()
+  if (pendingBase.owner_corrections.length === 0 && !Object.hasOwn(currentIndex, 'owner_corrections')) {
+    delete pendingBase.owner_corrections
+  }
+  if (!json(pendingBase).equals(json(currentIndex)) || !isDeepStrictEqual(pendingBase, currentIndex)) {
+    throw Error('pending index 拿掉最後一筆更正後與目前帳本不一致（中斷期間帳本已有其他入帳或更正），拒絕 --resume 覆蓋')
+  }
+  validateResearchMainlineIndex(pendingIndex, { previous: currentIndex })
+  if (!row || row.episode !== episode || row.status !== status) {
+    throw Error('pending index 與本次 --resume 目標不符')
+  }
+  return { pendingIndex, row }
 }
 
 function commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated, bundle, values, row }) {
@@ -441,11 +467,10 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
   const paths = correctionPaths(index.owner_corrections?.length ?? 0)
   const dir = path.join(root, paths.dir)
   const pending = path.join(dir, 'pending-index.json')
-  const readPendingNow = () => {
-    if (fs.realpathSync(pending) !== pending || !fs.statSync(pending).isFile()) throw Error('invalid pending index')
-    return JSON.parse(fs.readFileSync(pending))
-  }
-  const now = values.resume ? new Date(readPendingNow().owner_corrections.at(-1).recorded_at) : new Date(Date.now())
+  const resumeState = values.resume
+    ? validateResumePendingIndex(pending, index, { episode, status: values.status })
+    : null
+  const now = resumeState ? new Date(resumeState.row.recorded_at) : new Date(Date.now())
   const issuanceRef = { path: paths.issuance, sha256: sha(issuanceBytes) }
   const settlement = buildSettlement({ issuance, issuanceRef, now, priceEvidence: null })
   settlement.reason = '依本人改判追加空手結算，實際產出時間見更正紀錄。'
@@ -463,6 +488,7 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
     publishedCodeCheck = validatePublishedPicksAgainstIssuance(publishedBytes, issuance)
     extraRefs.published_picks_ref = { path: paths.publishedPicks, sha256: sha(publishedBytes) }
     extraRefs.received_review_ref = { path: receivedRel, sha256: sha(receivedBytes) }
+    extraRefs.published_picks_code_check = publishedCodeCheck
     bundle.set(paths.publishedPicks, publishedBytes)
   }
   const row = {
@@ -506,14 +532,10 @@ export async function recordMainlineCorrectionAsync(
   const pending = path.join(dir, 'pending-index.json')
   const { ruling, issuance_produced_at: rawProducedAt, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
 
-  // m6: On --resume, reuse the already-staged evidence files without re-fetching official prices.
+  // Major 5 / m6: On --resume, strictly verify pending-index minus last row equals current index,
+  // then reuse already-staged evidence files without re-fetching official prices.
   if (values.resume) {
-    if (fs.realpathSync(pending) !== pending || !fs.statSync(pending).isFile()) throw Error('invalid pending index')
-    const pendingIndex = JSON.parse(fs.readFileSync(pending, 'utf8'))
-    const row = pendingIndex.owner_corrections?.at(-1)
-    if (!row || row.episode !== episode || row.status !== values.status) {
-      throw Error('pending index 與本次 --resume 目標不符')
-    }
+    const { pendingIndex, row } = validateResumePendingIndex(pending, index, { episode, status: values.status })
     return commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated: pendingIndex, bundle: new Map(), values, row })
   }
 
@@ -616,6 +638,7 @@ export async function recordMainlineCorrectionAsync(
     publishedCodeCheck = validatePublishedPicksAgainstIssuance(publishedBytes, issuance)
     extraRefs.published_picks_ref = { path: paths.publishedPicks, sha256: sha(publishedBytes) }
     extraRefs.received_review_ref = { path: receivedRel, sha256: sha(receivedBytes) }
+    extraRefs.published_picks_code_check = publishedCodeCheck
     bundle.set(paths.publishedPicks, publishedBytes)
   }
 

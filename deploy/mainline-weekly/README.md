@@ -1,6 +1,13 @@
 # 研究主線週五排程（候選）
 
-由 t8／HA 在 mac-mini 操作。週五台北時間 16:30、18:30 各跑一次。週六的 `mainline-deadline` 保留。不要恢復已退役的 `mainline-preflight`。程式換版、安裝與退回都避開 [CD 禁止時段](../cd.json)，週三 15:00–19:30、週五 15:00–23:00 禁止換版。週五晚輪的選股上限為四小時，另留半小時給前後步驟。
+由 t8／HA 在 mac-mini 操作。EP86（2027-01-01）起改由寫稿端選股、程式核對入帳，週五台北時間 **18:30、20:10、21:10** 各跑一次（18:30 與 20:10 只核對，21:10 核對過才發行入帳；21:10 若遇鎖被占、料抓不到或執行例外，同一支內每 5 分鐘自動重試至 21:45）。週六的 `mainline-deadline` 保留。不要恢復已退役的 `mainline-preflight`。程式換版、安裝與退回都避開 [CD 禁止時段](../cd.json)，週三 15:00–19:30、週五 15:00–23:00 禁止換版。
+
+## 安裝順序（v4 切換）
+
+1. 在安全維護時段（例如 12/26 02:00 後、12/31 前；確認 EP84 漏發已記好、沒有寫入中工作），保存現版、設定、帳本和 pin 的私有還原點。
+2. **先換程式**：部署含 v4 支援與新排程設定的版本，核對 runtime manifest 與 `PODCAST_VM_MANIFEST_SHA256`。先用排程環境實跑一次 `build-ambush-data.py` 補好歷史財報快取，避免首次跑 18:30 時抓料過慢。
+3. **再切規則**：執行 `node podcast/tools/switch-research-mainline-policy.mjs --to v4 --dry-run`，核對只動 `active_policy_ref` 三行後，再跑 `--write`。舊程式不認得 v4，不可先切規則再換程式。
+4. **最後改排程**：把 `local.jcv.podcast.mainline-weekly.plist` 換成週五 **18:30、20:10、21:10** 三次並重新載入。三步在同一個維護時段完成，中間沒有週五即無空窗。
 
 ## 安裝前
 
@@ -32,6 +39,9 @@ launchctl print "$domain/$label" >/dev/null
 
 ## 退回
 
+- **帳上尚無任何 v4 發行或改判紀錄時**：先執行 `node podcast/tools/switch-research-mainline-policy.mjs --to v3 --dry-run` 再 `--write` 切回 v3，然後退回程式，最後改回舊排程並重新載入。**不可先退程式再切規則**（舊版會刪除 `policy-v4.json` 導致整本帳驗不過）。
+- **帳上已有 v4 紀錄後（EP86 入帳或 EP84 補登之後）不能退回，只能往前修。**
+
 1. 在安全時段重新進入維護，確認本輪與其他寫入均已結束。對已載入的本工作執行 `launchctl bootout "gui/$(id -u)/local.jcv.podcast.mainline-weekly"`，確認已卸載，將本次安裝的 plist 移至私有備份區。
-2. 由 t8／HA 還原相容的 `enabledLanes` 與設定 pin，核對設定 SHA-256。若需回退程式，依換版手冊第六節先確認基準與前版相容，依手冊退回並核對 manifest pin。遇到 pin 不符即停。
+2. 由 t8／HA 還原相容的 `enabledLanes` 與設定 pin，核對設定 SHA-256。若需回退程式，依換版手冊第六節先確認基準與前版相容（且帳上尚無 v4 紀錄），依手冊退回並核對 manifest pin。遇到 pin 不符即停。
 3. 確認原有 lane 驗證通過才解除維護，保留週五執行回執與帳本，已發行、已結算資料不退回。

@@ -41,12 +41,18 @@ export function extractPublishedPickCodes(raw) {
     try {
       const obj = JSON.parse(text)
       const list = Array.isArray(obj) ? obj : (Array.isArray(obj?.calls) ? obj.calls : (Array.isArray(obj?.picks) ? obj.picks : null))
-      if (!list) return { parseable: false, codes: null }
+      if (!list || list.length === 0) return { parseable: false, codes: null }
       const codes = []
       for (const item of list) {
         if (item?.kind === 'CASH') continue
-        const code = String(item?.stock_id ?? item?.code ?? '').trim()
-        if (/^\d{4,6}[A-Z]?$/u.test(code)) codes.push(code)
+        if (item && typeof item === 'object' && (Object.hasOwn(item, 'stock_id') || Object.hasOwn(item, 'code'))) {
+          const code = String(item.stock_id ?? item.code ?? '').trim()
+          if (/^\d{4,6}[A-Z]?$/u.test(code)) codes.push(code)
+          else return { parseable: false, codes: null }
+        } else {
+          // Unrecognized field/shape must NOT silently become [] ("MATCHED" against CASH).
+          return { parseable: false, codes: null }
+        }
       }
       return { parseable: true, codes: [...new Set(codes)].sort() }
     } catch {
@@ -316,6 +322,10 @@ export function loadMainlineCorrections(podcastDir, index, preview = null) {
           fail('owner_corrections received_review_ref 未釘入發行檔 source_refs')
         }
         const extracted = extractPublishedPickCodes(pubBytes)
+        const expectedCheck = extracted.parseable ? 'MATCHED' : 'UNVERIFIED_FREEFORM'
+        if (row.published_picks_code_check && row.published_picks_code_check !== expectedCheck) {
+          fail(`published_picks_code_check=${row.published_picks_code_check} 與實際解析結果 ${expectedCheck} 不符`)
+        }
         if (extracted.parseable) {
           const expectedCodes = issuance.calls.filter(c => c.kind === 'STOCK').map(c => String(c.stock_id)).sort()
           if (!isDeepStrictEqual(extracted.codes, expectedCodes)) {

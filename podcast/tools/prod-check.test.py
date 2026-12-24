@@ -1214,6 +1214,25 @@ class ProductionCheck(unittest.TestCase):
     def test_python39_syntax(self):
         ast.parse(SCRIPT.read_text(encoding='utf-8'), feature_version=(3, 9))
 
+    def test_v4_schedule_starts_2027_and_skips_2026_12_25(self):
+        write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
+              calendar_fixture(2026, '2026-12-25'))
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, '2027-01-01'))
+        write(self.index, dict(
+            active_policy_ref=dict(path='data/strategy-evaluation/research-mainline-shadow-policy-v4.json',
+                                   version='research-mainline-shadow-v4'),
+            entries=[dict(cohort_kind='WEEKLY', selection_date='2026-12-18')],
+        ))
+        write(self.logs / 'mainline-weekly.log', run('mainline-weekly', '2026-12-18 18:30:00'))
+        write(self.vm / 'mainline-weekly/latest.json',
+              dict(started_at='2026-12-18 18:30:00', exit_code=0, status='COMMAND_COMPLETED'))
+        dec26 = self.execute('2026-12-26T10:00:00+08:00')
+        self.assertEqual(dec26['mainline-weekly']['expected'], '2026-12-18T18:30:00+08:00')
+        self.assertEqual(dec26['mainline-weekly']['status'], 'ok')
+        jan01 = self.execute('2027-01-01T21:25:00+08:00')
+        self.assertEqual(jan01['mainline-weekly']['expected'], '2027-01-01T21:10:00+08:00')
+
     def test_invalid_clock_is_a_checker_error(self):
         result = subprocess.run([sys.executable, '-I', '-B', str(self.script), '--now', 'bad'],
                                 capture_output=True, timeout=10)
