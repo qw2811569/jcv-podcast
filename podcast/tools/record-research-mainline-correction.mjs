@@ -402,7 +402,7 @@ function validateResumePendingIndex(pendingPath, currentIndex, { episode, status
 // Review 3 Minor 3: Ensure --resume is invoked with identical inputs to the interrupted run.
 function verifyResumeInputsMatch({ root, row, values, ruling, rawProducedAt, issuedAtSimulated }) {
   const fail = detail => {
-    throw Error(`中斷的那次內容不同，先用原來的內容收尾（${detail}）`)
+    throw Error(`中斷的那次內容不同，先用原來的內容收尾（pending index 對不上：${detail}）`)
   }
   const stagedIssPath = path.join(root, row.issuance_ref.path)
   if (!fs.existsSync(stagedIssPath) || fs.realpathSync(stagedIssPath) !== stagedIssPath || !fs.statSync(stagedIssPath).isFile()) {
