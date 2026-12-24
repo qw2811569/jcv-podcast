@@ -1311,7 +1311,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "471acde653c70ab050473a436a8064ea1b6c0ba0280c06e120aa563d54d3be63"
+      "sha256": "77183642632745aeb3831ca1ee987145c679274a0a7192fa86d8941c1c368575"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",

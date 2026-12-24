@@ -421,6 +421,23 @@ function normalizePriceLane(raw) {
   return v
 }
 
+function parseOptionalNumber(raw) {
+  if (raw == null) return null
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null
+  const text = String(raw).trim().replace(/[,，\s%％]/gu, '').replace(/[−－]/gu, '-').replace(/＋/gu, '+')
+  if (!text) return null
+  const num = Number(text)
+  return Number.isFinite(num) ? num : null
+}
+
+function parseRequiredNumber(raw, field) {
+  const num = parseOptionalNumber(raw)
+  if (num === null) {
+    throw new Error(`Python checker record.${field} 必須是有限數字，實際為「${raw ?? ''}」`)
+  }
+  return num
+}
+
 export function mapCheckerRecordToParsed(record) {
   if (!record || typeof record !== 'object') {
     throw new Error('Python checker 回傳缺少 record 物件')
@@ -438,7 +455,7 @@ export function mapCheckerRecordToParsed(record) {
     market: normalizeMarket(row.market),
     discovery_source: String(row.route ?? '').trim(),
     deep_dived: normalizeDeepDived(row.fully_researched),
-    prior_week_return_pct: row.week_change_pct == null ? null : Number(row.week_change_pct),
+    prior_week_return_pct: parseOptionalNumber(row.week_change_pct),
     decision_reason: String(row.reason ?? '').trim(),
   }))
   const picks = (Array.isArray(record.picks) ? record.picks : []).map((pick, idx) => ({
@@ -447,10 +464,10 @@ export function mapCheckerRecordToParsed(record) {
     name: String(pick.name ?? '').trim(),
     market: normalizeMarket(pick.market),
     prior_close_date: String(pick.prev_close_date ?? '').trim(),
-    prior_close: Number(pick.prev_close),
+    prior_close: parseRequiredNumber(pick.prev_close, `picks[${idx}].prev_close`),
     current_close_date: String(pick.last_close_date ?? '').trim(),
-    current_close: Number(pick.last_close),
-    prior_week_return_pct: Number(pick.week_change_pct),
+    current_close: parseRequiredNumber(pick.last_close, `picks[${idx}].last_close`),
+    prior_week_return_pct: parseRequiredNumber(pick.week_change_pct, `picks[${idx}].week_change_pct`),
     price_lane: normalizePriceLane(pick.price_lane),
     price_lane_label: String(pick.price_lane ?? '').trim(),
     selection_reason: String(pick.reason ?? '').trim(),
@@ -751,12 +768,19 @@ export async function verifyWriterPicks({
     }
   }
   const calendar = parseResearchMainlineTradingCalendar(calendarRaw)
-  const execution = resolveResearchMainlineExecutionWindow({
+  const rawExecution = resolveResearchMainlineExecutionWindow({
     selectionDate,
     entryTiming: 'FIRST_TRADING_DAY_OPEN',
     exitRule: effective.policy.calendar_contract.exit_rule,
     calendar,
   })
+  const execution = {
+    entry_date: rawExecution.entry_date,
+    entry_timing: 'FIRST_TRADING_DAY_OPEN',
+    exit_date: rawExecution.exit_date,
+    skipped_closed_dates: rawExecution.skipped_closed_dates,
+    friday_close_entry_allowed: false,
+  }
   const closeDates = resolveWriterCloseDates({ selectionDate, calendar, priorYearCalendar })
 
   const round = loadLatestDriveRound(root, episode)
@@ -767,13 +791,7 @@ export async function verifyWriterPicks({
       episode,
       selection_date: selectionDate,
       revision: round.revision ?? null,
-      execution: {
-      entry_date: execution.entry_date,
-      entry_timing: 'FIRST_TRADING_DAY_OPEN',
-      exit_date: execution.exit_date,
-      skipped_closed_dates: execution.skipped_closed_dates,
-      friday_close_entry_allowed: false,
-    },
+      execution,
       close_dates: closeDates,
       errors: [{ code: round.code, field: '交稿輪次', got: round.revision != null ? `r${round.revision} 不完整` : '無交稿', expected: '最新輪次三檔齊全（不用舊輪代替）', written: round.revision != null ? `r${round.revision} 不完整` : '無交稿', official: '最新輪次三檔齊全（不用舊輪代替）', message: round.message }],
       unverified: [],
@@ -796,13 +814,7 @@ export async function verifyWriterPicks({
       episode,
       selection_date: selectionDate,
       revision: round.revision,
-      execution: {
-      entry_date: execution.entry_date,
-      entry_timing: 'FIRST_TRADING_DAY_OPEN',
-      exit_date: execution.exit_date,
-      skipped_closed_dates: execution.skipped_closed_dates,
-      friday_close_entry_allowed: false,
-    },
+      execution,
       close_dates: closeDates,
       round,
       errors: [{ code: 'DATA_UNAVAILABLE', field: `選股料 ${closeDates.current_close_date}`, got: '—', expected: '完整選股料', written: '—', official: '料抓不到、沒核對', message: data.message }],
@@ -829,13 +841,7 @@ export async function verifyWriterPicks({
       episode,
       selection_date: selectionDate,
       revision: round.revision,
-      execution: {
-      entry_date: execution.entry_date,
-      entry_timing: 'FIRST_TRADING_DAY_OPEN',
-      exit_date: execution.exit_date,
-      skipped_closed_dates: execution.skipped_closed_dates,
-      friday_close_entry_allowed: false,
-    },
+      execution,
       close_dates: closeDates,
       round,
       data,
@@ -857,13 +863,7 @@ export async function verifyWriterPicks({
     episode,
     selection_date: selectionDate,
     revision: round.revision,
-    execution: {
-      entry_date: execution.entry_date,
-      entry_timing: 'FIRST_TRADING_DAY_OPEN',
-      exit_date: execution.exit_date,
-      skipped_closed_dates: execution.skipped_closed_dates,
-      friday_close_entry_allowed: false,
-    },
+    execution,
     close_dates: closeDates,
     effective,
     calendar,
@@ -1087,12 +1087,12 @@ export function commitWriterPicksIssuance({
       issuedAt: local.iso,
       policyRef: effective.ref,
       execution: {
-      entry_date: execution.entry_date,
-      entry_timing: 'FIRST_TRADING_DAY_OPEN',
-      exit_date: execution.exit_date,
-      skipped_closed_dates: execution.skipped_closed_dates,
-      friday_close_entry_allowed: false,
-    },
+        entry_date: execution.entry_date,
+        entry_timing: 'FIRST_TRADING_DAY_OPEN',
+        exit_date: execution.exit_date,
+        skipped_closed_dates: execution.skipped_closed_dates,
+        friday_close_entry_allowed: false,
+      },
       parsed,
       revision: round.revision,
       receivedAt: round.received_at,
@@ -1188,6 +1188,15 @@ export function commitWriterPicksIssuance({
 
 // ---------------------------------------------------------------- writer-readable result file
 
+function isMissingAmbushSectionResult(result) {
+  if (result?.status !== 'VERIFY_FAILED' || !Array.isArray(result.errors)) return false
+  return result.errors.some(err => {
+    if (String(err?.code ?? '') !== 'FORMAT') return false
+    const text = `${err.field ?? ''} ${err.got ?? err.written ?? ''} ${err.expected ?? err.official ?? ''}`
+    return /偷偷埋伏/u.test(text) && /沒|缺|找不|無|missing/iu.test(text)
+  })
+}
+
 export function formatAmbushResultMarkdown(result, now = new Date()) {
   const local = taipeiParts(now)
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
@@ -1202,13 +1211,16 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
     outcomeLabel = '過了'
     ledgerLabel = `先前已發行入帳（${result.issuance_ref?.path ?? 'issuance.json'}）`
   } else if (result.status === 'VERIFIED_OK') {
-    outcomeLabel = '過了'
+    outcomeLabel = result.owner_approved === false ? '過了，但「本人說好」還是「還沒」' : '過了'
     ledgerLabel = result.owner_approved === false
-      ? '還沒入帳（尚未到發行時間，而且「本人說好」還是「還沒」）'
+      ? '還沒入帳（目前為核對時段，且「本人說好」仍是「還沒」；請本人說好後補時間重交，21:05 後才會入帳）'
       : '還沒入帳（核對通過，21:05 後會自動發行）'
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
-    outcomeLabel = '核對通過，但還沒說好'
-    ledgerLabel = '未入帳（「本人說好」還是「還沒」，請本人確認後補時間重交）'
+    outcomeLabel = '核對過了，但「本人說好」還是「還沒」'
+    ledgerLabel = '未入帳（已到 21:05 後發行時段，因「本人說好」仍是「還沒」，程式不會自動入帳；請本人確認後補上「本人說好：YYYY-MM-DD HH:MM」並重交新一輪）'
+  } else if (isMissingAmbushSectionResult(result)) {
+    outcomeLabel = '沒交「偷偷埋伏」這一段'
+    ledgerLabel = '未入帳（這輪 candidate-review.md 沒有「## 偷偷埋伏」段落；即使本週決定空手，仍須寫這一段並填「結果：空手」與空手原因）'
   } else if (result.status === 'DATA_UNAVAILABLE') {
     outcomeLabel = '料抓不到、沒核對'
     ledgerLabel = '未入帳（這不是寫稿端寫錯，程式問題）'
@@ -1245,7 +1257,7 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
     }
     lines.push('')
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
-    lines.push('## 待處理', '', '- 欄位「本人說好」寫了「還沒」，請本人確認後填入時間並重交新一輪。', '')
+    lines.push('## 待處理', '', '- 核對已通過，但欄位「本人說好」寫了「還沒」，21:05 後不會自動入帳；請本人確認後填入時間（YYYY-MM-DD HH:MM）並重交新一輪。', '')
   } else if (result.status === 'RECOVERY_REQUIRED' || result.status === 'ISSUANCE_FAILED') {
     lines.push('## 問題明細', '', `- ${result.message ?? result.status}`, '')
   } else {
@@ -1294,7 +1306,7 @@ export function formatWriterPicksAlert(result) {
       lines.push(`${ep}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}`)
     }
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
-    lines.push(`${ep}｜本人說好｜寫了：還沒｜應該：本人確認時間（未確認不發行）`)
+    lines.push(`${ep}｜本人說好｜寫了：還沒｜應該：本人確認時間（21:10 核對已過但未入帳，請本人確認後補時間重交）`)
   } else if (result.status === 'RECOVERY_REQUIRED' || result.status === 'ISSUANCE_FAILED') {
     lines.push(`${ep}｜發行狀態｜寫了：${result.status}｜應該：${result.message ?? '需人工核對'}`)
   }
@@ -1306,9 +1318,13 @@ export function formatWriterPicksAlert(result) {
   if (!lines.length) return null
   const title = result.status === 'DATA_UNAVAILABLE'
     ? `韭菜之聲｜${ep} 偷偷埋伏料抓不到（沒核對）`
-    : ['VERIFIED_OK', 'ISSUED', 'ALREADY_ISSUED'].includes(result.status)
-      ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
-      : `韭菜之聲｜${ep} 偷偷埋伏核對未過`
+    : result.status === 'OWNER_APPROVAL_PENDING'
+      ? `韭菜之聲｜${ep} 偷偷埋伏核對過了，但還沒說好（未入帳）`
+      : isMissingAmbushSectionResult(result)
+        ? `韭菜之聲｜${ep} 沒交「偷偷埋伏」這一段`
+        : ['VERIFIED_OK', 'ISSUED', 'ALREADY_ISSUED'].includes(result.status)
+          ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
+          : `韭菜之聲｜${ep} 偷偷埋伏核對未過`
   return { title, body: lines.join('\n') }
 }
 
@@ -1329,6 +1345,7 @@ export async function runWriterPicks({
   checker = checkResearchMainlineStrategyState,
 } = {}) {
   const root = fs.realpathSync(podcastDir)
+  const local = taipeiParts(now)
   let effectiveMode = mode
   if (mode === 'scheduled') {
     const decision = writerPicksScheduleAction(now)
@@ -1340,6 +1357,32 @@ export async function runWriterPicks({
 
   const registry = JSON.parse(readRegular(root, 'episode-registry.json').toString('utf8'))
   const targetEpisode = normalizeResearchMainlineEpisode(episode ?? registry.active_episode ?? '')
+  if (mode === 'scheduled' && !episode) {
+    const regRow = registry.episodes?.[targetEpisode]
+    if (!regRow || regRow.slot_type !== 'fri' || regRow.air_date !== local.date) {
+      const blocked = {
+        status: 'REGISTRY_BLOCKED',
+        episode: targetEpisode,
+        mode: effectiveMode,
+        model_calls: 0,
+        errors: [{
+          code: 'REGISTRY_BLOCKED',
+          field: 'episode-registry.json',
+          got: `${targetEpisode} (${regRow?.air_date ?? '無日期'}/${regRow?.slot_type ?? '無型別'})`,
+          expected: `${local.date} 的週五集`,
+          written: `${targetEpisode} (${regRow?.air_date ?? '無日期'}/${regRow?.slot_type ?? '無型別'})`,
+          official: `${local.date} 的週五集`,
+          message: `排程日 ${local.date} 與 registry active 集 ${targetEpisode} (${regRow?.air_date ?? '缺'}/${regRow?.slot_type ?? '缺'}) 不符`,
+        }],
+        unverified: [],
+        reminders: [],
+      }
+      const resultReport = writeAmbushResultReport(root, blocked, now)
+      const alert = formatWriterPicksAlert(blocked)
+      const notified = alert ? await notify({ podcastDir: root, ...alert, env, now, transport, once: true }) : null
+      return { ...blocked, result_report: resultReport, notified }
+    }
+  }
   const index = validateResearchMainlineIndex(JSON.parse(readRegular(root, CANONICAL_RESEARCH_MAINLINE_INDEX).toString('utf8')))
   const existingJournalRaw = readRegular(root, `${WRITER_PICKS_ROOT}/${targetEpisode}/commit-journal.json`)
   const existingEntry = index.entries.find(e => e.episode === targetEpisode)
@@ -1363,9 +1406,18 @@ export async function runWriterPicks({
   }
   if (existingEntry?.issuance_ref) {
     checker(root, targetEpisode)
+    let issuedRevision = null
+    try {
+      const rawIssued = readRegular(root, existingEntry.issuance_ref.path)
+      if (rawIssued) {
+        const rev = JSON.parse(rawIssued.toString('utf8'))?.selection_provenance?.revision
+        if (Number.isInteger(rev) && rev >= 0) issuedRevision = rev
+      }
+    } catch { /* keep null if unreadable */ }
     const already = {
       status: 'ALREADY_ISSUED',
       episode: targetEpisode,
+      revision: issuedRevision,
       mode: effectiveMode,
       issuance_ref: existingEntry.issuance_ref,
       model_calls: 0,
