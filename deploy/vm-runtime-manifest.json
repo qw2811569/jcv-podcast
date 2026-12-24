@@ -130,6 +130,10 @@
       "sha256": "4071e850968aaa1235335288bc888701b35e02a4041e7e8aaa76fed4291a2a01"
     },
     {
+      "path": "podcast/app-tools/ambush-picks/ambush-picks-v1.0.2.py",
+      "sha256": "18c0bcf945f3b0899281548c9e5fb3766325b59db2f13acbd4b1500699db818f"
+    },
+    {
       "path": "podcast/app-tools/twse-fetch/trading-calendar-2026-v1.0.1.json",
       "sha256": "04f7267c6947e4849109e46dede2bda96acf8a724fad5756713ef7a69f995a74"
     },
@@ -1331,7 +1335,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "e89bf7d1d1a7d1394a85ff3f9888c1388ed1f56e69f0a1af08bc3abf9a868599"
+      "sha256": "a4182da619e07e2c7bf2bbc4c82ee2e3810247433107d471535e0255710359e3"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
