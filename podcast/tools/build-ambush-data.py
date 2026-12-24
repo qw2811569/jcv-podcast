@@ -541,19 +541,49 @@ def _is_non_stock_security(code, name, extra_text=''):
     return any(k in blob for k in ('轉換公司債', '交換公司債', '認購', '認售', '權證'))
 
 
-def _parse_twse_punish_date(obj, min_date, max_date):
+def _parse_twse_punish_date(obj, min_date, max_date, fetch_day=None):
     if not isinstance(obj, dict):
         raise ValueError('上市處置格式非物件')
     title = str(obj.get('title') or '')
     if '公布處置有價證券資訊' not in title:
         raise ValueError('上市處置標題缺少「公布處置有價證券資訊」')
-    m = re.search(r'資訊更新日期[：:]\s*([0-9/\-]+)', title)
-    if not m:
-        raise ValueError('上市處置標題缺少「資訊更新日期」')
-    got_date = parse_roc_date(m.group(1))
-    if not got_date or not (min_date <= got_date <= max_date):
-        raise ValueError('上市處置更新日期不符：回 %r，可接受 %s 到 %s' % (got_date, min_date, max_date))
-    return got_date
+    if '資訊更新日期' in title:
+        m = re.search(r'資訊更新日期[：:]\s*([0-9/\-]+)', title)
+        if not m:
+            raise ValueError('上市處置「資訊更新日期」格式不符')
+        got_date = parse_roc_date(m.group(1))
+        if not got_date or not (min_date <= got_date <= max_date):
+            raise ValueError('上市處置更新日期不符：回 %r，可接受 %s 到 %s' % (got_date, min_date, max_date))
+        return got_date, True
+    open_cnt = title.count('(') + title.count('（')
+    close_cnt = title.count(')') + title.count('）')
+    parens = re.findall(r'\(([^()]*)\)|（([^（）]*)）', title)
+    if open_cnt == 0 and close_cnt == 0:
+        raise ValueError('上市處置標題缺少「資訊更新日期」，且無日期範圍括號')
+    if open_cnt != 1 or close_cnt != 1 or len(parens) != 1:
+        raise ValueError('上市處置標題缺少「資訊更新日期」，且括號格式異常')
+    inner = (parens[0][0] or parens[0][1]).strip()
+    rm = re.fullmatch(
+        r'(\d{2,3}[/-]\d{1,2}[/-]\d{1,2}|\d{4}[/-]\d{2}[/-]\d{2})\s*[至~～]\s*(\d{2,3}[/-]\d{1,2}[/-]\d{1,2}|\d{4}[/-]\d{2}[/-]\d{2})',
+        inner,
+    )
+    if not rm:
+        raise ValueError('上市處置標題缺少「資訊更新日期」，且括號範圍格式不符：%r' % (inner,))
+    start_iso = parse_roc_date(rm.group(1))
+    end_iso = parse_roc_date(rm.group(2))
+    try:
+        start_d = dt.date.fromisoformat(start_iso) if start_iso else None
+        end_d = dt.date.fromisoformat(end_iso) if end_iso else None
+    except ValueError:
+        start_d = end_d = None
+    if not start_d or not end_d or end_d < start_d:
+        raise ValueError('上市處置標題缺少「資訊更新日期」，且括號日期範圍無效：%r' % (inner,))
+    if not fetch_day or start_iso != fetch_day:
+        raise ValueError(
+            '上市處置標題缺少「資訊更新日期」，括號起日不符抓取當天：回 %r，要 %r'
+            % (start_iso, fetch_day)
+        )
+    return start_iso, False
 
 
 def _latest_row_date(obj, key):
@@ -1094,15 +1124,16 @@ def build_ambush_data(
     punish_min = dates['prev_trading_of_last']
     punish_max = fetch_day if fetch_day >= d1 else air_date
     twse_punish_date = None
+    twse_punish_has_update = False
     tpex_disp_date = None
     punish_l = opt_json(
         '上市處置股票', TWSE_PUNISH, d1, 'punish-l.json',
-        date_extractor=lambda o: _parse_twse_punish_date(o, punish_min, punish_max),
+        date_extractor=lambda o: _parse_twse_punish_date(o, punish_min, punish_max, fetch_day)[0],
     )
     if punish_l is None:
         disposal_missing.append('上市處置股票（缺件）')
     else:
-        twse_punish_date = _parse_twse_punish_date(punish_l, punish_min, punish_max)
+        twse_punish_date, twse_punish_has_update = _parse_twse_punish_date(punish_l, punish_min, punish_max, fetch_day)
         if window_days:
             try:
                 disposal_rows.extend(_parse_twse_punish_rows(punish_l, window_days[0], window_days[-1]))
@@ -1583,7 +1614,10 @@ def build_ambush_data(
     md_lines.append('- 法說會和股東會是公司已經公告的，之後還會增加或改期。')
     disp_parts = []
     if twse_punish_date:
-        disp_parts.append('證交所 %s 更新' % md_date(twse_punish_date))
+        if twse_punish_has_update:
+            disp_parts.append('證交所 %s 更新' % md_date(twse_punish_date))
+        else:
+            disp_parts.append('證交所 %s 查詢，官網沒寫更新日' % md_date(twse_punish_date))
     if tpex_disp_date:
         disp_parts.append('櫃買最新公布 %s' % md_date(tpex_disp_date))
     disp_heading = '；'.join(disp_parts) if disp_parts else '缺件'
@@ -1608,16 +1642,24 @@ def build_ambush_data(
         else:
             md_lines.append('下週 %d 個交易日（%s 到 %s）目前名單沒有碰到處置期的普通股。權證和可轉債沒有列。' % (
                 len(window_days), md_date(window_days[0]), md_date(window_days[-1])))
-    not_listed_parts = []
-    if twse_punish_date:
-        not_listed_parts.append('上市 %s' % md_date(twse_punish_date))
-    if tpex_disp_date:
-        not_listed_parts.append('上櫃 %s' % md_date(tpex_disp_date))
-    not_listed_line = (
-        '- 不在表上，只代表 %s 以前沒有被公布；之後還可能有新的。' % '、'.join(not_listed_parts)
-        if not_listed_parts else
-        '- 本次處置名單缺件，請自行查證交所與櫃買公告。'
-    )
+    if twse_punish_date and not twse_punish_has_update:
+        twse_note = '證交所 %s 查詢，官網沒寫更新日' % md_date(twse_punish_date)
+        if tpex_disp_date:
+            not_listed_line = '- 不在表上，只代表當時名單上沒有（%s；上櫃 %s 以前沒有被公布）；之後還可能有新的。' % (
+                twse_note, md_date(tpex_disp_date))
+        else:
+            not_listed_line = '- 不在表上，只代表當時名單上沒有（%s）；之後還可能有新的。' % twse_note
+    else:
+        not_listed_parts = []
+        if twse_punish_date:
+            not_listed_parts.append('上市 %s' % md_date(twse_punish_date))
+        if tpex_disp_date:
+            not_listed_parts.append('上櫃 %s' % md_date(tpex_disp_date))
+        not_listed_line = (
+            '- 不在表上，只代表 %s 以前沒有被公布；之後還可能有新的。' % '、'.join(not_listed_parts)
+            if not_listed_parts else
+            '- 本次處置名單缺件，請自行查證交所與櫃買公告。'
+        )
     md_lines += [
         '',
         '- 處置就是交易所因為漲跌或成交異常，改成隔幾分鐘才撮合一次，買賣會比較不順。這張表只講事實，要不要避開由你判斷。',

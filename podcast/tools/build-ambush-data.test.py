@@ -1403,6 +1403,85 @@ console.log('OK')
         self.assertIsNone(card[0]['t_week'])
         self.assertEqual(card[0]['t'], [1, 2, 3, None])
 
+    def test_twse_punish_title_without_update_date(self):
+        now_dec25 = lambda: dt.datetime(2026, 12, 25, 0, 38, tzinfo=TAIPEI)
+        base_fields = ['編號', '公布日期', '證券代號', '證券名稱', '累計', '處置條件', '處置起迄時間', '處置措施', '處置內容', '備註']
+        sample_data = [
+            [1, '115/12/18', '9903', '丙測工', 1, '連續三次', '115/12/21～115/12/30', '第一次處置', '約每二分鐘撮合一次', ''],
+        ]
+        other_files = ('6-選股料-1-全市場.csv', '6-選股料-2-下週事件.csv', '6-選股料-3-財報.csv', '6-選股料-0-資料說明.json')
+
+        def run_case(name, title, fail_disposal=False):
+            st = base_state()
+            st['punish_override'] = {
+                'stat': 'OK',
+                'title': title,
+                'fields': base_fields,
+                'data': sample_data,
+            }
+            if fail_disposal:
+                st['fail_disposal'] = True
+            out = self.root / f'punish-no-upd-{name}'
+            manifest = mod.build_ambush_data(
+                air_date='2026-12-25', out_dir=out, cache_dir=self.root / 'punish-no-upd-cache',
+                holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+                fetcher=make_fake_fetcher(st), sleep=lambda _: None, now_taipei=now_dec25,
+            )
+            guide = (out / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+            by_field = {s['欄位']: s for s in manifest['sources']}
+            return out, by_field['上市處置股票'], guide
+
+        # 1. No update date, range start == Taipei fetch day (2026-12-25): accepted with query wording
+        _, src_ok, g_ok = run_case('today', '公布處置有價證券資訊 (115/12/25 至 115/12/28)')
+        self.assertEqual(src_ok['狀態'], 'ok')
+        self.assertEqual(src_ok['資料日'], '2026-12-25')
+        self.assertIn('## 處置股票（證交所 12/25 查詢，官網沒寫更新日；櫃買最新公布 12/23）', g_ok)
+        self.assertIn('| 9903 | 丙測工 | 上市 | 12/21 到 12/30 | 約每 2 分鐘 |', g_ok)
+        self.assertIn('- 不在表上，只代表當時名單上沒有（證交所 12/25 查詢，官網沒寫更新日；上櫃 12/23 以前沒有被公布）；之後還可能有新的。', g_ok)
+        self.assertNotIn('證交所 12/25 更新', g_ok)
+        self.assertNotIn('上市 12/25 以前沒有被公布', g_ok)
+        self.assertNotIn('缺件：上市處置股票', g_ok)
+
+        # 1b. Query-only TWSE with TPEX missing
+        _, src_only, g_only = run_case('today-no-tpex', '公布處置有價證券資訊 (115/12/25 至 115/12/28)', fail_disposal=True)
+        self.assertEqual(src_only['狀態'], 'ok')
+        self.assertIn('## 處置股票（證交所 12/25 查詢，官網沒寫更新日）', g_only)
+        self.assertIn('- 不在表上，只代表當時名單上沒有（證交所 12/25 查詢，官網沒寫更新日）；之後還可能有新的。', g_only)
+        self.assertNotIn('證交所 12/25 更新', g_only)
+
+        # 2. No update date, range start == yesterday: failed / 缺件, other files still produced
+        out_y, src_y, g_y = run_case('yesterday', '公布處置有價證券資訊 (115/12/24 至 115/12/28)')
+        self.assertEqual(src_y['狀態'], 'failed')
+        self.assertIn('起日不符', src_y.get('原因', ''))
+        self.assertIn('缺件：上市處置股票', g_y)
+        for fn in other_files:
+            self.assertTrue((out_y / fn).is_file())
+
+        # 3. No update date, no parentheses: failed / 缺件, other files still produced
+        out_np, src_np, g_np = run_case('no-parens', '公布處置有價證券資訊')
+        self.assertEqual(src_np['狀態'], 'failed')
+        self.assertIn('無日期範圍括號', src_np.get('原因', ''))
+        self.assertIn('缺件：上市處置股票', g_np)
+        for fn in other_files:
+            self.assertTrue((out_np / fn).is_file())
+
+        # 4. Tomorrow start, weird paren formats, and malformed update line: all failed / 缺件, other files still produced
+        bad_titles = [
+            ('tomorrow', '公布處置有價證券資訊 (115/12/26 至 115/12/28)'),
+            ('single-date', '公布處置有價證券資訊 (115/12/25)'),
+            ('reversed', '公布處置有價證券資訊 (115/12/25 至 115/12/24)'),
+            ('invalid-date', '公布處置有價證券資訊 (115/12/25 至 115/13/99)'),
+            ('malformed-update', '公布處置有價證券資訊 (115/12/25 至 115/12/28)\n資訊更新日期：無'),
+        ]
+        for case_name, bad_title in bad_titles:
+            with self.subTest(case=case_name):
+                out_b, src_b, g_b = run_case(case_name, bad_title)
+                self.assertEqual(src_b['狀態'], 'failed')
+                self.assertTrue(src_b.get('原因'))
+                self.assertIn('缺件：上市處置股票', g_b)
+                for fn in other_files:
+                    self.assertTrue((out_b / fn).is_file())
+
 
 if __name__ == '__main__':
     unittest.main()
