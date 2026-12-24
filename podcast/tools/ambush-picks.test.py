@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""Tests for podcast/app-tools/ambush-picks/ambush-picks-v1.0.0.py (fake stocks only)."""
+import csv
+import hashlib
+import io
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOL = ROOT / 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.0.py'
+SUMS = ROOT / 'podcast/app-tools/ambush-picks/SHA256SUMS'
+PREV_DATE = '2026-12-18'
+LAST_DATE = '2026-12-24'
+WEEK_DAYS = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24']
+WINDOW_DAYS = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31']
+
+MARKET_HDR = [
+    '代號', '名稱', '市場', '產業', f'{PREV_DATE}收盤', f'{LAST_DATE}收盤', '這週漲跌%',
+    '屬於', '外資買賣超(張)', '投信買賣超(張)', '自營商買賣超(張)', '三大法人合計(張)',
+    '外資每日(張)', '投信每日(張)', '備註',
+]
+EVENTS_HDR = ['日期', '代號', '名稱', '市場', '事件', '時間', '內容', '出處', '這週漲跌%', '屬於']
+FIN_HDR = [
+    '代號', '名稱', '市場', '2026年11月營收(千元)', '2025年11月營收(千元)', '11月營收年增%',
+    '2026第三季營收(千元)', '2026第三季毛利率%', '2026第三季營益率%',
+    '2025第三季營收(千元)', '2025第三季毛利率%', '2025第三季營益率%', '第三季營收年增%', '備註',
+]
+NEWS_HDR = ['發言日', '代號', '名稱', '市場', '主旨', '符合條款', '事實發生日', '說明（前 300 字）', '出處']
+
+
+def make_csv_bytes(headers, rows):
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator='\n')
+    w.writerow(headers)
+    for r in rows:
+        w.writerow(r)
+    return buf.getvalue().encode('utf-8-sig')
+
+
+def build_fixture(base_dir, *, market_rows=None, events_rows=None, fin_rows=None, news_rows=None, include_news=True):
+    d = Path(base_dir) / 'data'
+    d.mkdir(parents=True, exist_ok=True)
+    if market_rows is None:
+        market_rows = [
+            ['9901', '甲測電', '上市', '測試電子', '100', '101.5', '1.50', '安靜', '120', '30', '-5', '145', '30 20 40 30', '5 10 5 10', ''],
+            ['9902', '乙測材', '上櫃', '測試電子', '100', '98.5', '-1.50', '安靜', '-20', '10', '0', '-10', '-5 -5 -5 -5', '2 3 2 3', ''],
+            ['9903', '丙測漲', '上市', '測試電子', '100', '103.01', '3.01', '動能', '10', '5', '0', '15', '1 2 3 4', '1 1 1 2', ''],
+            ['9904', '丁測邊', '上市', '測試電子', '57', '58.71', '3.00', '安靜', '10', '0', '0', '10', '2 3 2 3', '0 0 0 0', ''],
+            ['9905', '戊測微', '上市', '測試電子', '10000', '10300.01', '3.0001', '動能', '1', '0', '0', '1', '1 0 0 0', '0 0 0 0', ''],
+            ['9906', '己測靜', '上市', '測試電子', '100', '97', '-3.00', '安靜', '0', '0', '0', '0', '0 0 0 0', '0 0 0 0', ''],
+            ['9907', '庚測反', '上市', '測試電子', '100', '96.99', '-3.01', '反轉', '0', '0', '0', '0', '0 0 0 0', '0 0 0 0', ''],
+            ['9908', '辛測金', '上市', '測試金融', '50', '50.5', '1.00', '安靜', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '缺法人'],
+            ['9909', '壬測停', '上市', '測試其他', '80', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '一日無成交'],
+            ['9910', '癸測無', '上市', '測試其他', '40', '40.4', '1.00', '安靜', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '無財報'],
+        ]
+    if events_rows is None:
+        events_rows = [
+            ['2026-12-30', '9902', '乙測材', '上櫃', '除權息', '09:00', '配息說明', 'https://example.test/ev2', '-1.50', '安靜'],
+            ['2026-12-29', '9901', '甲測電', '上市', '法說會', '14:00', '線上法說', 'https://example.test/ev1', '1.50', '安靜'],
+            ['2026-12-29', '9904', '丁測邊', '上市', '股東會', '10:00', '臨時股東會', 'https://example.test/ev4', '3.00', '安靜'],
+        ]
+    if fin_rows is None:
+        fin_rows = [
+            ['9901', '甲測電', '上市', '120000', '100000', '20.0', '350000', '28.5', '12.3', '300000', '25.0', '10.0', '16.7', ''],
+            ['9902', '乙測材', '上櫃', '80000', '75000', '6.7', '220000', '18.2', '8.1', '210000', '17.0', '7.5', '4.8', ''],
+            ['9904', '丁測邊', '上市', '50000', '50000', '0.0', '150000', '20.0', '9.0', '140000', '19.0', '8.5', '7.1', ''],
+            ['9908', '辛測金', '上市', '90000', '85000', '5.9', '260000', '沒有', '35.2', '240000', '沒有', '33.0', '8.3', '金融業無毛利率'],
+        ]
+    if news_rows is None:
+        news_rows = [
+            ['2026-12-23', '9901', '甲測電', '上市', '測試公告', '第51款', '2026-12-23', '測試說明文字', 'https://example.test/news1'],
+        ]
+    files_meta = {}
+    specs = [('market', '6-選股料-1-全市場.csv', MARKET_HDR, market_rows),
+             ('events', '6-選股料-2-下週事件.csv', EVENTS_HDR, events_rows),
+             ('financials', '6-選股料-3-財報.csv', FIN_HDR, fin_rows)]
+    if include_news:
+        specs.append(('news', '6-選股料-4-重大公告.csv', NEWS_HDR, news_rows))
+    for key, fname, hdr, rows in specs:
+        raw = make_csv_bytes(hdr, rows)
+        (d / fname).write_bytes(raw)
+        files_meta[key] = {'name': fname, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': len(rows)}
+    meta = {
+        'schema': 'ambush-data/v1',
+        'prev_close_date': PREV_DATE,
+        'last_close_date': LAST_DATE,
+        'week_days': WEEK_DAYS,
+        'window_days': WINDOW_DAYS,
+        'generated_at': '2026-12-24T20:00:00+08:00',
+        'files': files_meta,
+        'sources': [{'欄位': '收盤', '網址': 'https://example.test/src', '資料日': LAST_DATE, '抓取時間': '2026-12-24T20:00:00+08:00'}],
+    }
+    (d / '6-選股料-0-資料說明.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
+    return d
+
+
+def valid_picks():
+    return {
+        '結果': '選股',
+        '誰選的': '寫稿對話',
+        '模型': 'test-model',
+        '本人說好': '還沒',
+        '空手原因': '',
+        '候選池': [
+            {'代號': '9901', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': '法說|重點\n待驗證'},
+            {'代號': '9902', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '同業比較候補'},
+        ],
+        '入選': [
+            {
+                '代號': '9901',
+                '入選理由': '測試理由一',
+                '下週催化': '線上法說會說明第四季展望',
+                '催化日期': '2026-12-29',
+                '催化出處': 'https://example.test/ev1',
+                '和同業比': '比 9902 毛利率高',
+                '失效條件': '法說下修全年展望',
+            },
+        ],
+    }
+
+
+def run_tool(args, cwd):
+    return subprocess.run(['python3', '-I', str(TOOL), *args], cwd=str(cwd), capture_output=True, text=True)
+
+
+class AmbushPicksTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.empty = self.root / 'empty'
+        self.empty.mkdir()
+        self.data = build_fixture(self.root)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write_picks(self, obj, name='picks.json'):
+        p = self.root / name
+        p.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding='utf-8')
+        return p
+
+    def test_static_line_count_and_sha256sums(self):
+        lines = TOOL.read_text(encoding='utf-8').splitlines()
+        self.assertLessEqual(len(lines), 400)
+        for line in SUMS.read_text(encoding='utf-8').splitlines():
+            digest, fname = line.split('  ', 1)
+            actual = hashlib.sha256((SUMS.parent / fname).read_bytes()).hexdigest()
+            self.assertEqual(actual, digest, fname)
+
+    def test_six_error_cases_exit_1_and_write_nothing(self):
+        cases = [
+            ('bad_code', lambda p: p['入選'][0].update({'代號': '9999'}), 'IDENTITY'),
+            ('over_3pct', lambda p: (p['候選池'][0].update({'代號': '9903'}), p['入選'][0].update({'代號': '9903'})), 'PRICE'),
+            ('date_out', lambda p: p['入選'][0].update({'催化日期': '2027-01-05'}), 'CATALYST'),
+            ('one_pool_path', lambda p: p['候選池'][1].update({'怎麼找到的': '下週有法說或公告'}), 'POOL'),
+            ('missing_url', lambda p: p['入選'][0].update({'催化出處': ''}), 'CATALYST'),
+            ('empty_no_reason', lambda p: p.update({'結果': '空手', '入選': [], '空手原因': ''}), 'COUNT'),
+        ]
+        for label, mutate, code in cases:
+            with self.subTest(label=label):
+                picks = valid_picks()
+                mutate(picks)
+                pp = self.write_picks(picks, f'{label}.json')
+                out = self.root / f'out-{label}'
+                r = run_tool(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out)], self.empty)
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertIn(f'[{code}]', r.stdout)
+                self.assertIn('欄位：', r.stdout)
+                self.assertIn('寫了：', r.stdout)
+                self.assertIn('應該：', r.stdout)
+                self.assertFalse(out.exists())
+
+    def test_price_boundaries_and_otc(self):
+        # 57 -> 58.71 is exact 3.00% -> passes
+        p = valid_picks()
+        p['候選池'][0]['代號'] = '9904'
+        p['入選'][0].update({'代號': '9904', '催化日期': '2026-12-29'})
+        r = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p, 'b300.json')), '--json'], self.empty)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        data = json.loads(r.stdout)
+        self.assertEqual(data['record']['入選'][0]['這週漲跌'], '3.00%')
+        self.assertEqual(data['record']['入選'][0]['屬於'], '安靜')
+
+        # 3.01% fails
+        p2 = valid_picks()
+        p2['候選池'][0]['代號'] = '9903'
+        p2['入選'][0]['代號'] = '9903'
+        r2 = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p2, 'b301.json'))], self.empty)
+        self.assertEqual(r2.returncode, 1)
+        self.assertIn('3.0100%', r2.stdout)
+
+        # 3.0001% fails (unrounded!)
+        p3 = valid_picks()
+        p3['候選池'][0]['代號'] = '9905'
+        p3['入選'][0]['代號'] = '9905'
+        r3 = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p3, 'b30001.json'))], self.empty)
+        self.assertEqual(r3.returncode, 1)
+        self.assertIn('3.0001%', r3.stdout)
+
+        # -3.00% is 安靜, -3.01% is 反轉, 上櫃 works
+        p4 = valid_picks()
+        p4['候選池'] = [
+            {'代號': '9906', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': '測試'},
+            {'代號': '9907', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '測試'},
+            {'代號': '9902', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '測試'},
+        ]
+        p4['入選'] = [
+            {**p4['入選'][0], '代號': '9906'},
+            {**p4['入選'][0], '代號': '9907'},
+        ]
+        r4 = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p4, 'neg.json')), '--json'], self.empty)
+        self.assertEqual(r4.returncode, 0, r4.stdout + r4.stderr)
+        recs = json.loads(r4.stdout)['record']['入選']
+        self.assertEqual(recs[0]['屬於'], '安靜')
+        self.assertEqual(recs[1]['屬於'], '反轉')
+
+        # 上櫃 two-pick write
+        p5 = valid_picks()
+        p5['入選'].append({
+            '代號': '9902', '入選理由': '上櫃測試', '下週催化': '除權息', '催化日期': '2026-12-30',
+            '催化出處': 'https://example.test/ev2', '和同業比': '比 9901 便宜', '失效條件': '貼息',
+        })
+        out = self.root / 'out-two'
+        r5 = run_tool(['寫出', '--data', str(self.data), '--picks', str(self.write_picks(p5, 'two.json')), '--out', str(out)], self.empty)
+        self.assertEqual(r5.returncode, 0, r5.stdout + r5.stderr)
+        card = json.loads((out / '偷偷埋伏-圖卡.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(card), 2)
+        self.assertEqual(card[1]['code'], '9902')
+        self.assertEqual(card[1]['chg'], -1.5)
+        self.assertEqual(card[1]['f'], [-5, -5, -5, -5])
+
+    def test_round_trip_parity_escape_and_approval_flow(self):
+        p = valid_picks()
+        pp = self.write_picks(p)
+        out = self.root / 'out-rt'
+        r_j = run_tool(['檢查', '--data', str(self.data), '--picks', str(pp), '--json'], self.empty)
+        self.assertEqual(r_j.returncode, 0, r_j.stderr)
+        j_obj = json.loads(r_j.stdout)
+
+        rw = run_tool(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out)], self.empty)
+        self.assertEqual(rw.returncode, 0, rw.stdout + rw.stderr)
+        self.assertIn('本人說好以後，把時間填進 picks.json 再跑一次寫出', rw.stdout)
+        self.assertEqual(rw.stdout.splitlines()[-1].startswith('沒核對：'), True)
+        self.assertEqual(rw.stdout.count('沒核對：'), 1)
+        md_path = out / '偷偷埋伏.md'
+        self.assertIn('本人說好：還沒', md_path.read_text(encoding='utf-8'))
+        self.assertIn('法說\\|重點\\n待驗證', md_path.read_text(encoding='utf-8'))
+
+        # Re-read written md must match record identically
+        r_m = run_tool(['檢查', '--data', str(self.data), '--review', str(md_path), '--json'], self.empty)
+        self.assertEqual(r_m.returncode, 0, r_m.stdout + r_m.stderr)
+        m_obj = json.loads(r_m.stdout)
+        self.assertEqual(m_obj['record'], j_obj['record'])
+
+        # Full-width/half-width colon, bold, thousands commas, +/-, no %
+        md_alt = md_path.read_text(encoding='utf-8')
+        md_alt = md_alt.replace('- 代號：9901', '- **代號**: **9901**')
+        md_alt = md_alt.replace('- 這週漲跌：1.50%', '- 這週漲跌：+1.50')
+        md_alt = md_alt.replace('營收 350,000千元', '營收 350000千元')
+        alt_p = self.root / 'alt.md'
+        alt_p.write_text(md_alt, encoding='utf-8')
+        r_alt = run_tool(['檢查', '--data', str(self.data), '--review', str(alt_p), '--json'], self.empty)
+        self.assertEqual(r_alt.returncode, 0, r_alt.stdout + r_alt.stderr)
+        self.assertEqual(json.loads(r_alt.stdout)['record'], j_obj['record'])
+
+        # Non-overwrite
+        rw2 = run_tool(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out)], self.empty)
+        self.assertEqual(rw2.returncode, 2)
+
+        # Approval timestamp validation
+        p_bad = valid_picks(); p_bad['本人說好'] = '2026-13-45 99:00'
+        self.assertEqual(run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p_bad, 'badts.json'))], self.empty).returncode, 1)
+        p_ok = valid_picks(); p_ok['本人說好'] = '2026-12-25 09:10'
+        r_ok = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p_ok, 'okts.json')), '--json'], self.empty)
+        self.assertEqual(r_ok.returncode, 0)
+        self.assertEqual(json.loads(r_ok.stdout)['record']['本人說好'], '2026-12-25 09:10')
+
+    def test_empty_hand_ok_and_strict_review_errors(self):
+        p = valid_picks()
+        p.update({'結果': '空手', '入選': [], '空手原因': '本週無合適低位階標的'})
+        out = self.root / 'out-empty'
+        r = run_tool(['寫出', '--data', str(self.data), '--picks', str(self.write_picks(p, 'empty.json')), '--out', str(out)], self.empty)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(json.loads((out / '偷偷埋伏-圖卡.json').read_text(encoding='utf-8')), [])
+        self.assertIn('圖卡那格要寫空手', r.stdout)
+
+        # Missing field, duplicate field, duplicate heading in review.md
+        md_good = (out / '偷偷埋伏.md').read_text(encoding='utf-8')
+        for label, bad in [
+            ('missing_field', md_good.replace('- 空手原因：本週無合適低位階標的\n', '')),
+            ('dup_field', md_good.replace('- 結果：空手', '- 結果：空手\n- 結果：空手')),
+            ('dup_heading', md_good + '\n' + md_good),
+            ('dup_sub', md_good + '\n### 候選池\n\n| 代號 | 名稱 |\n| --- | --- |\n'),
+        ]:
+            with self.subTest(label=label):
+                bp = self.root / f'{label}.md'
+                bp.write_text(bad, encoding='utf-8')
+                rb = run_tool(['檢查', '--data', str(self.data), '--review', str(bp)], self.empty)
+                self.assertEqual(rb.returncode, 1, rb.stdout + rb.stderr)
+
+    def test_catalyst_and_script_consistency(self):
+        p = valid_picks()
+        p['入選'][0]['催化日期'] = '2026-12-31'  # valid window day, not in events.csv
+        pp = self.write_picks(p, 'unv_cat.json')
+        r = run_tool(['檢查', '--data', str(self.data), '--picks', str(pp)], self.empty)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('料裡沒有、沒核對', r.stdout.splitlines()[-1])
+        self.assertIn('還沒核對口播稿', r.stdout.splitlines()[-1])
+
+        script = self.root / 'script.md'
+        script.write_text('今天聊甲測電的下週法說會。', encoding='utf-8')
+        p2 = valid_picks()
+        r2 = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p2)), '--script', str(script)], self.empty)
+        self.assertEqual(r2.returncode, 0)
+        self.assertIn('對得上', r2.stdout)
+        self.assertIn('CONSISTENCY：過', r2.stdout)
+
+        script.write_text('今天沒提到任何股票名稱。', encoding='utf-8')
+        r3 = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p2)), '--script', str(script)], self.empty)
+        self.assertEqual(r3.returncode, 1)
+        self.assertIn('[CONSISTENCY]', r3.stdout)
+
+    def test_data_integrity_and_optional_news(self):
+        # 1-byte tampered CSV -> exit 2
+        d1 = build_fixture(self.root / 'c1')
+        f = d1 / '6-選股料-1-全市場.csv'
+        f.write_bytes(f.read_bytes() + b' ')
+        self.assertEqual(run_tool(['檢查', '--data', str(d1), '--picks', str(self.write_picks(valid_picks()))], self.empty).returncode, 2)
+
+        # Missing required CSV -> exit 2
+        d2 = build_fixture(self.root / 'c2')
+        (d2 / '6-選股料-2-下週事件.csv').unlink()
+        self.assertEqual(run_tool(['檢查', '--data', str(d2), '--picks', str(self.write_picks(valid_picks()))], self.empty).returncode, 2)
+
+        # Row count mismatch even with matching sha256 -> exit 2
+        d3 = build_fixture(self.root / 'c3')
+        evp = d3 / '6-選股料-2-下週事件.csv'
+        ev_lines = evp.read_bytes().splitlines(keepends=True)[:-1]
+        raw = b''.join(ev_lines)
+        evp.write_bytes(raw)
+        mp = d3 / '6-選股料-0-資料說明.json'
+        meta = json.loads(mp.read_text(encoding='utf-8'))
+        meta['files']['events']['sha256'] = hashlib.sha256(raw).hexdigest()
+        mp.write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
+        self.assertEqual(run_tool(['檢查', '--data', str(d3), '--picks', str(self.write_picks(valid_picks()))], self.empty).returncode, 2)
+
+        # Missing optional news -> exit 0 with reminder
+        d4 = build_fixture(self.root / 'c4', include_news=False)
+        r4 = run_tool(['檢查', '--data', str(d4), '--picks', str(self.write_picks(valid_picks()))], self.empty)
+        self.assertEqual(r4.returncode, 0, r4.stdout + r4.stderr)
+        self.assertIn('缺少重大公告檔', r4.stdout)
+
+    def test_missing_values_never_coerced_to_zero(self):
+        # Financial stock lacking gross margin + missing institutional flows
+        p = valid_picks()
+        p['候選池'][0]['代號'] = '9908'
+        p['入選'][0]['代號'] = '9908'
+        out = self.root / 'out-fin'
+        r = run_tool(['寫出', '--data', str(self.data), '--picks', str(self.write_picks(p, 'fin.json')), '--out', str(out)], self.empty)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        md = (out / '偷偷埋伏.md').read_text(encoding='utf-8')
+        self.assertIn('毛利率 沒有', md)
+        card = json.loads((out / '偷偷埋伏-圖卡.json').read_text(encoding='utf-8'))[0]
+        self.assertIsNone(card['f_week'])
+        self.assertIsNone(card['t_week'])
+        self.assertEqual(card['f'], [])
+        self.assertEqual(card['t'], [])
+
+        # Missing financials -> 缺件：料裡沒有
+        p2 = valid_picks()
+        p2['候選池'][0]['代號'] = '9910'
+        p2['入選'][0]['代號'] = '9910'
+        r2 = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p2, 'nofin.json')), '--json'], self.empty)
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        self.assertEqual(json.loads(r2.stdout)['record']['入選'][0]['這一期數字'], '缺件：料裡沒有')
+
+        # Missing one day's close -> PRICE error saying 沒有
+        p3 = valid_picks()
+        p3['候選池'][0]['代號'] = '9909'
+        p3['入選'][0]['代號'] = '9909'
+        r3 = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p3, 'noclose.json'))], self.empty)
+        self.assertEqual(r3.returncode, 1)
+        self.assertIn('[PRICE]', r3.stdout)
+        self.assertIn('沒有', r3.stdout)
+
+    def test_three_simultaneous_errors_all_reported(self):
+        p = valid_picks()
+        p['入選'][0].update({'催化日期': '2027-01-09', '催化出處': 'not-a-url', '入選理由': ''})
+        r = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p, 'three.json')), '--json'], self.empty)
+        self.assertEqual(r.returncode, 1)
+        self.assertGreaterEqual(len(json.loads(r.stdout)['errors']), 3)
+
+    def test_lookup_events_name_missing_and_pagination(self):
+        # Lookup by code and by name
+        r = run_tool(['查', '--data', str(self.data), '9901', '乙測材'], self.empty)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('產業是官方大分類，不等於同一條供應鏈', r.stdout)
+        self.assertIn('法人買賣超只能用來剔除，不能當選股理由', r.stdout)
+        self.assertIn('甲測電', r.stdout)
+        self.assertIn('2026第三季毛利率%：28.5', r.stdout)
+        self.assertIn('乙測材', r.stdout)
+
+        # Not found suggests close matches
+        r2 = run_tool(['查', '--data', str(self.data), '甲測'], self.empty)
+        self.assertEqual(r2.returncode, 0)
+        self.assertIn('料裡沒有：甲測', r2.stdout)
+        self.assertIn('9901', r2.stdout)
+
+        # Events sorted by (date, code)
+        r3 = run_tool(['查', '--data', str(self.data), '--事件'], self.empty)
+        self.assertEqual(r3.returncode, 0)
+        ev_lines = r3.stdout.splitlines()[1:]
+        keys = [(ln.split(' | ')[0], ln.split(' | ')[1]) for ln in ev_lines]
+        self.assertEqual(keys, sorted(keys))
+
+        # >40 peers pagination
+        many = [[f'9{i:03d}', f'測{i:02d}', '上市', '大產業', '100', '101', '1.00', '安靜', '0', '0', '0', '0', '0 0 0 0', '0 0 0 0', ''] for i in range(1, 46)]
+        dm = build_fixture(self.root / 'many', market_rows=many)
+        r4 = run_tool(['查', '--data', str(dm), '9001'], self.empty)
+        self.assertEqual(r4.returncode, 0)
+        self.assertIn('還有 4 家，用 --全部 看完', r4.stdout)
+        r5 = run_tool(['查', '--data', str(dm), '9001', '--全部'], self.empty)
+        self.assertEqual(r5.returncode, 0)
+        self.assertIn('9045', r5.stdout)
+        self.assertNotIn('用 --全部 看完', r5.stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()
