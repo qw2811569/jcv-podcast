@@ -405,7 +405,10 @@ class BuildAmbushDataTest(unittest.TestCase):
         with (out / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
             mk = {r['代號']: r for r in csv.DictReader(f)}
         self.assertEqual(mk['9901']['外資買賣超(張)'], '沒有')
-        self.assertEqual(mk['9901']['投信每日(張)'], '沒有')
+        self.assertEqual(mk['9901']['投信買賣超(張)'], '沒有')
+        self.assertEqual(mk['9901']['自營商買賣超(張)'], '沒有')
+        self.assertEqual(mk['9901']['三大法人合計(張)'], '沒有')
+        self.assertEqual(mk['9901']['投信每日(張)'], '1 2 3 沒有')
         self.assertEqual(mk['9905']['外資買賣超(張)'], '20')
         t86_src = next(s for s in m['sources'] if s['欄位'] == '上市三大法人 2026-12-24')
         self.assertEqual(t86_src['狀態'], 'failed')
@@ -1276,18 +1279,27 @@ console.log('OK')
         self.assertEqual(reader_calls['n'], 2)
         self.assertEqual(alerts_m, [])
 
+        pf_now = [0.0]
+        pf_upload_calls = []
+
         class SlowPreflightReader:
             def children(self, parent):
+                pf_now[0] = 55.0
                 return []
             def raw(self, meta): return b''
             def close(self): pass
-        t_pf = iter([0.0, 55.0, 55.0])
-        with patch.object(dc.time, 'monotonic', side_effect=lambda: next(t_pf, 55.0)):
+
+        def record_uploader(cmd, **kw):
+            pf_upload_calls.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, '', '')
+
+        with patch.object(dc.time, 'monotonic', side_effect=lambda: pf_now[0]):
             res_pf = dc.deliver_ambush_batch(
                 job, state_root, episode='ep86', upload_timeout=60,
-                reader_factory=SlowPreflightReader, uploader_runner=self.fail,
+                reader_factory=SlowPreflightReader, uploader_runner=record_uploader,
                 alert_runner=lambda cmd, **kw: (alerts_m.append(cmd[-1]), subprocess.CompletedProcess(cmd, 0, '{"action":"sent"}', ''))[1],
             )
+        self.assertEqual(len(pf_upload_calls), 0)
         self.assertEqual(res_pf['status'], 'PREFLIGHT_TIMEOUT')
         self.assertFalse(res_pf['mixed_state'])
         self.assertIn('沒動到 Drive', res_pf['reason'])
