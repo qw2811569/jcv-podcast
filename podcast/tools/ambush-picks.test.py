@@ -582,5 +582,194 @@ class AmbushPicksTest(unittest.TestCase):
         self.assertIn('[IDENTITY]', re_bad.stdout)
 
 
+TOOL_V101 = ROOT / 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.1.py'
+LIGHT_M = ['產業', f'{PREV_DATE}收盤', f'{LAST_DATE}收盤', '這週漲跌%', '屬於', '外資買賣超(張)', '投信買賣超(張)', '外資每日(張)', '投信每日(張)', '備註']
+LIGHT_F = ['11月營收年增%', '2026第三季營收(千元)', '2026第三季毛利率%', '2026第三季營益率%', '2025第三季營收(千元)', '2025第三季毛利率%', '2025第三季營益率%', '第三季營收年增%']
+LIGHT_E = ['日期', '代號', '名稱', '市場', '事件', '時間', '內容', '出處']
+
+
+def run_tool_v101(args, cwd):
+    return subprocess.run(
+        ['python3', '-I', str(TOOL_V101), *args],
+        cwd=str(cwd), capture_output=True, text=True, encoding='utf-8',
+    )
+
+
+def add_light_file(data_dir):
+    def rd(n):
+        with (data_dir / n).open(encoding='utf-8-sig') as f:
+            return list(csv.DictReader(f))
+    mk = {r['代號']: r for r in rd('6-選股料-1-全市場.csv')}
+    ev = rd('6-選股料-2-下週事件.csv')
+    fi = {r['代號']: r for r in rd('6-選股料-3-財報.csv')}
+    rows = []
+    for e in ev:
+        m = mk[e['代號']]
+        f = fi.get(e['代號'], {})
+        rows.append([e[k] for k in LIGHT_E] + [m[k] for k in LIGHT_M] + [f.get(k, '沒有') for k in LIGHT_F] + [f.get('備註', '沒有')])
+    raw = make_csv_bytes(LIGHT_E + LIGHT_M + LIGHT_F + ['財報備註'], rows)
+    name = '6-選股料-5-備用輕量.csv'
+    (data_dir / name).write_bytes(raw)
+    mp = data_dir / '6-選股料-0-資料說明.json'
+    meta = json.loads(mp.read_text(encoding='utf-8'))
+    meta['files']['light'] = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': len(rows)}
+    mp.write_text(json.dumps(meta, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    return name
+
+
+class AmbushPicksV101Test(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.data = build_fixture(self.root / 'full')
+        add_light_file(self.data)
+        self.empty = self.root / 'empty'
+        self.empty.mkdir()
+
+    def write_picks(self, obj, name='picks.json'):
+        p = self.root / name
+        p.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding='utf-8')
+        return p
+
+    def test_v101_sha256_and_full_parity_with_v100(self):
+        self.assertEqual(
+            hashlib.sha256(TOOL.read_bytes()).hexdigest(),
+            'e50a9f46642789cf3689d72bdf750fa8de181a05534d384f7766465861f0fec9',
+        )
+        pp = self.write_picks(valid_picks())
+        out0, out1 = self.root / 'out0', self.root / 'out1'
+        r0 = run_tool(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out0)], self.empty)
+        r1 = run_tool_v101(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out1)], self.empty)
+        self.assertEqual((r0.returncode, r1.returncode), (0, 0), r1.stdout + r1.stderr)
+        for fn in ('偷偷埋伏.md', '偷偷埋伏-圖卡.json'):
+            self.assertEqual((out0 / fn).read_bytes(), (out1 / fn).read_bytes())
+        j0 = json.loads(run_tool(['檢查', '--data', str(self.data), '--picks', str(pp), '--json'], self.empty).stdout)
+        j1 = json.loads(run_tool_v101(['檢查', '--data', str(self.data), '--picks', str(pp), '--json'], self.empty).stdout)
+        self.assertEqual(j0['record'], j1['record'])
+        self.assertTrue(j1['full_data'])
+        self.assertEqual(j1['missing'], [])
+        self.assertEqual(j1['self_reported'], [])
+
+    def test_light_only_matches_full_and_handles_missing_pool_and_pick(self):
+        import shutil
+        light_dir = self.root / 'light-only'
+        light_dir.mkdir()
+        for fn in ('6-選股料-0-資料說明.json', '6-選股料-5-備用輕量.csv'):
+            shutil.copy2(self.data / fn, light_dir / fn)
+
+        # Case 1: 9901 is in light, 9906 is NOT in light -> missing 3 fields => DATA error, exit 1, no output
+        p_miss = valid_picks()
+        p_miss['候選池'][1] = {'代號': '9906', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '供應鏈對照'}
+        out_bad = self.root / 'out-bad'
+        rb = run_tool_v101(['寫出', '--data', str(light_dir), '--picks', str(self.write_picks(p_miss, 'miss.json')), '--out', str(out_bad)], self.empty)
+        self.assertEqual(rb.returncode, 1, rb.stdout + rb.stderr)
+        self.assertIn('[DATA]', rb.stdout)
+        self.assertIn('6-選股料-1-全市場.csv', rb.stdout)
+        self.assertFalse(out_bad.exists())
+
+        # Case 2: self-report pool #2 (9906) -> pass, unverified, self_reported=['9906']; 9901 matches full md/card/record
+        p_ok = valid_picks()
+        p_ok['候選池'][1] = {
+            '代號': '9906', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '供應鏈對照',
+            '名稱': '己測靜', '市場': '上市', '這週漲跌': '-3.00%',
+        }
+        full_out = self.root / 'full-out'
+        light_out = self.root / 'light-out'
+        self.assertEqual(run_tool(['寫出', '--data', str(self.data), '--picks', str(self.write_picks(p_ok, 'ok.json')), '--out', str(full_out)], self.empty).returncode, 0)
+        rl = run_tool_v101(['寫出', '--data', str(light_dir), '--picks', str(self.root / 'ok.json'), '--out', str(light_out)], self.empty)
+        self.assertEqual(rl.returncode, 0, rl.stdout + rl.stderr)
+        self.assertIn('這次沒有：', rl.stdout)
+        for fn in ('偷偷埋伏.md', '偷偷埋伏-圖卡.json'):
+            self.assertEqual((full_out / fn).read_bytes(), (light_out / fn).read_bytes())
+        jf = json.loads(run_tool(['檢查', '--data', str(self.data), '--picks', str(self.root / 'ok.json'), '--json'], self.empty).stdout)
+        jl = json.loads(run_tool_v101(['檢查', '--data', str(light_dir), '--picks', str(self.root / 'ok.json'), '--json'], self.empty).stdout)
+        self.assertEqual(jf['record'], jl['record'])
+        self.assertFalse(jl['full_data'])
+        self.assertEqual(jl['self_reported'], ['9906'])
+        self.assertIn('6-選股料-1-全市場.csv', jl['missing'])
+
+        # Case 3: self-reported pick (9906) not in light -> null/[] card flows + reminder; +3.01% blocked
+        p_sr = valid_picks()
+        p_sr['候選池'][1].update({'代號': '9906', '名稱': '己測靜', '市場': '上市', '這週漲跌': '-3.00%'})
+        p_sr['入選'][0] = {
+            '代號': '9906', '名稱': '己測靜', '市場': '上市', '上週收盤': '100', '這週收盤': '97',
+            '入選理由': '供應鏈受惠', '下週催化': '新品說明', '催化日期': '2026-12-29',
+            '催化出處': 'https://example.test/9906', '和同業比': '毛利穩定', '失效條件': '出貨遞延',
+        }
+        out_sr = self.root / 'out-sr'
+        rsr = run_tool_v101(['寫出', '--data', str(light_dir), '--picks', str(self.write_picks(p_sr, 'sr.json')), '--out', str(out_sr)], self.empty)
+        self.assertEqual(rsr.returncode, 0, rsr.stdout + rsr.stderr)
+        self.assertIn('法人數字要自己補', rsr.stdout)
+        card = json.loads((out_sr / '偷偷埋伏-圖卡.json').read_text(encoding='utf-8'))
+        self.assertIsNone(card[0]['f_week'])
+        self.assertIsNone(card[0]['t_week'])
+        self.assertEqual((card[0]['f'], card[0]['t']), ([], []))
+        self.assertIn('缺件：料裡沒有', (out_sr / '偷偷埋伏.md').read_text(encoding='utf-8'))
+        # Self-reported +3.01% still blocked
+        p_sr_hi = json.loads(json.dumps(p_sr))
+        p_sr_hi['入選'][0].update({'上週收盤': '100', '這週收盤': '103.01'})
+        rhi = run_tool_v101(['檢查', '--data', str(light_dir), '--picks', str(self.write_picks(p_sr_hi, 'sr_hi.json'))], self.empty)
+        self.assertEqual(rhi.returncode, 1)
+        self.assertIn('[PRICE]', rhi.stdout)
+        # Lookup missing stock & peers with light only
+        rlk = run_tool_v101(['查', '--data', str(light_dir), '9901', '9906', '不存在公司'], self.empty)
+        self.assertEqual(rlk.returncode, 0)
+        self.assertIn('看同業要下載 6-選股料-1-全市場.csv', rlk.stdout)
+        self.assertIn('可能是手上的料沒有', rlk.stdout)
+
+    def test_each_missing_file_corrupt_file_and_full_flag(self):
+        import shutil
+        all_files = ['6-選股料-1-全市場.csv', '6-選股料-2-下週事件.csv', '6-選股料-3-財報.csv', '6-選股料-4-重大公告.csv', '6-選股料-5-備用輕量.csv']
+        pp = self.write_picks(valid_picks())
+        for idx, victim in enumerate(all_files):
+            with self.subTest(missing=victim):
+                d = self.root / f'miss-{idx}'
+                shutil.copytree(self.data, d)
+                (d / victim).unlink()
+                r_lk = run_tool_v101(['查', '--data', str(d), '9901'], self.empty)
+                self.assertEqual(r_lk.returncode, 0, r_lk.stderr)
+                self.assertIn(victim, r_lk.stdout)
+                r_ck = run_tool_v101(['檢查', '--data', str(d), '--picks', str(pp)], self.empty)
+                self.assertIn(victim, r_ck.stdout)
+                self.assertNotEqual(r_ck.returncode, 2, r_ck.stderr)
+                out_d = self.root / f'out-miss-{idx}'
+                r_wr = run_tool_v101(['寫出', '--data', str(d), '--picks', str(pp), '--out', str(out_d)], self.empty)
+                self.assertIn(victim, r_wr.stdout)
+                self.assertNotEqual(r_wr.returncode, 2, r_wr.stderr)
+                if victim in all_files[:3]:
+                    r_full = run_tool_v101(['檢查', '--data', str(d), '--picks', str(pp), '--全套'], self.empty)
+                    self.assertEqual(r_full.returncode, 2, r_full.stdout + r_full.stderr)
+
+        # Corrupt file present on disk -> ALWAYS exit 2 (never treated as missing)
+        bad_d = self.root / 'corrupt'
+        shutil.copytree(self.data, bad_d)
+        target = bad_d / '6-選股料-5-備用輕量.csv'
+        target.write_bytes(target.read_bytes() + b'x')
+        rc = run_tool_v101(['檢查', '--data', str(bad_d), '--picks', str(pp), '--json'], self.empty)
+        self.assertEqual(rc.returncode, 2)
+        self.assertEqual(json.loads(rc.stdout)['errors'][0]['code'], 'DATA')
+
+    def test_crlf_pool_reason_and_who_validation(self):
+        p = valid_picks()
+        p['候選池'][0]['原因'] = '第一行\r\n第二行'
+        out = self.root / 'out-crlf'
+        r = run_tool_v101(['寫出', '--data', str(self.data), '--picks', str(self.write_picks(p, 'crlf.json')), '--out', str(out)], self.empty)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+        p_sched = valid_picks()
+        p_sched['誰選的'] = '排程任務'
+        self.assertEqual(run_tool_v101(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p_sched, 'sched.json'))], self.empty).returncode, 0)
+
+        for bad_who in ('', '   ', '路人甲'):
+            with self.subTest(who=bad_who):
+                pb = valid_picks()
+                pb['誰選的'] = bad_who
+                rb = run_tool_v101(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(pb, 'badwho.json'))], self.empty)
+                self.assertEqual(rb.returncode, 1, rb.stdout + rb.stderr)
+                self.assertIn('[FORMAT]', rb.stdout)
+                self.assertIn('寫稿對話 或 排程任務', rb.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()
