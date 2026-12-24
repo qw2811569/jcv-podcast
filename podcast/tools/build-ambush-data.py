@@ -17,10 +17,15 @@ NO = '沒有'
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
 UA = 'Mozilla/5.0'
 ARCHIVED_2026_SHA256 = '7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117'
+ARCHIVED_2027_SHA256 = '5e534be7086049d6cfaa8ea949f32265cc8c58d4745571569d734059c7d038c8'
 ARCHIVED_HOLIDAYS = {
     2026: (
         Path(__file__).resolve().parent / 'lib/twse-holiday-schedule/holidaySchedule-2026.json',
         ARCHIVED_2026_SHA256,
+    ),
+    2027: (
+        Path(__file__).resolve().parent / 'lib/twse-holiday-schedule/holidaySchedule-2027.json',
+        ARCHIVED_2027_SHA256,
     ),
 }
 
@@ -42,6 +47,8 @@ TWSE_MTG = 'https://openapi.twse.com.tw/v1/opendata/t187ap41_L'
 TPEX_MTG = 'https://www.tpex.org.tw/openapi/v1/t187ap41_O'
 TWSE_NEWS = 'https://openapi.twse.com.tw/v1/opendata/t187ap04_L'
 TPEX_NEWS = 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O'
+TWSE_PUNISH = 'https://www.twse.com.tw/rwd/zh/announcement/punish?response=json'
+TPEX_DISPOSAL = 'https://www.tpex.org.tw/openapi/v1/tpex_disposal_information'
 MOPS_CONF_URL = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
 MOPS_CONF_SRC = 'https://mopsov.twse.com.tw/mops/web/t100sb02_1'
 MOPS_INC_URL = 'https://mopsov.twse.com.tw/mops/web/ajax_t163sb04'
@@ -233,9 +240,12 @@ def compute_dates(air_date_str, closed_dates):
             window_days.append(cur.isoformat())
         cur += dt.timedelta(days=1)
 
+    settle_end_date = prev_trading_before(next_fri + dt.timedelta(days=1))
+
     return {
         'prev_close_date': prev_close_date,
         'last_close_date': last_close_date,
+        'settle_end_date': settle_end_date,
         'week_days': week_days,
         'window_days': window_days,
     }
@@ -386,8 +396,20 @@ def _parse_mops_inc_html(raw):
     return out
 
 
+def file_mtime_iso(path):
+    return dt.datetime.fromtimestamp(path.stat().st_mtime, tz=TAIPEI).strftime('%Y-%m-%dT%H:%M:%S+08:00')
+
+
 def _verify_mops_conf_period(raw, roc_y, cm):
     text = raw.decode('utf-8', errors='replace')
+    has_header = (
+        '公司代號' in text
+        or '召開法人說明會' in text
+        or bool(re.search(r'<td[^>]*>\s*\d{4}\s*</td>', text))
+    )
+    has_empty_msg = ('查無資料' in text) or ('無符合條件' in text)
+    if not has_header and not has_empty_msg:
+        raise ValueError('法說會頁缺少表頭且非查無資料（可能被擋流量）')
     ym_hits = [(int(y), int(m)) for y, m in re.findall(r'(\d{2,3})\s*年\s*(\d{1,2})\s*月', text)]
     if ym_hits:
         if (roc_y, cm) not in ym_hits:
@@ -456,6 +478,116 @@ def _parse_mops_conf_html(raw, window_set):
     return out
 
 
+_ZH_DIGIT = {'零': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
+
+
+def _zh_or_int(raw):
+    s = str(raw or '').strip()
+    if s.isdigit():
+        return int(s)
+    if s == '廿':
+        return 20
+    if '十' in s:
+        left, right = s.split('十', 1)
+        tens = _ZH_DIGIT.get(left, 1) if left else 1
+        ones = _ZH_DIGIT.get(right, 0) if right else 0
+        return tens * 10 + ones
+    if s.startswith('廿'):
+        return 20 + _ZH_DIGIT.get(s[1:], 0)
+    return _ZH_DIGIT.get(s)
+
+
+def _parse_disposal_period(text):
+    s = str(text or '').strip()
+    parts = re.split(r'\s*[～~至]\s*', s)
+    if len(parts) < 2:
+        return None, None
+    start_iso = parse_roc_date(parts[0].strip())
+    end_iso = parse_roc_date(parts[1].strip())
+    return start_iso, end_iso
+
+
+def _extract_match_interval(text):
+    m = re.search(r'約每\s*([0-9一二三四五六七八九十廿]+)\s*分鐘', str(text or ''))
+    if not m:
+        return NO
+    val = _zh_or_int(m.group(1))
+    return ('約每 %d 分鐘' % val) if val is not None else NO
+
+
+def _is_non_stock_security(code, name, extra_text=''):
+    if not re.fullmatch(r'[1-9]\d{3}', str(code or '').strip()):
+        return True
+    blob = '%s %s' % (name or '', extra_text or '')
+    return any(k in blob for k in ('轉換公司債', '交換公司債', '認購', '認售', '權證'))
+
+
+def _parse_twse_punish_date(obj, expected_dates):
+    if not isinstance(obj, dict):
+        raise ValueError('上市處置格式非物件')
+    title = str(obj.get('title') or '')
+    if '公布處置有價證券資訊' not in title:
+        raise ValueError('上市處置標題缺少「公布處置有價證券資訊」')
+    m = re.search(r'資訊更新日期[：:]\s*([0-9/\-]+)', title)
+    if not m:
+        raise ValueError('上市處置標題缺少「資訊更新日期」')
+    got_date = parse_roc_date(m.group(1))
+    if not got_date or got_date not in expected_dates:
+        raise ValueError('上市處置更新日期不符：回 %r，要 %s' % (got_date, ' 或 '.join(sorted(expected_dates))))
+    return got_date
+
+
+def _parse_twse_punish_rows(obj, window_start, window_end):
+    fields = obj.get('fields') or []
+    data = obj.get('data') or []
+    if not isinstance(fields, list) or not isinstance(data, list):
+        raise ValueError('上市處置缺少 fields/data')
+    out = []
+    for raw_row in data:
+        if not isinstance(raw_row, list) or len(raw_row) != len(fields):
+            continue
+        r = dict(zip(fields, raw_row))
+        code = str(r.get('證券代號') or '').strip()
+        name = str(r.get('證券名稱') or '').strip()
+        cond = str(r.get('處置條件') or '')
+        content = str(r.get('處置內容') or '')
+        if _is_non_stock_security(code, name, cond):
+            continue
+        s_iso, e_iso = _parse_disposal_period(r.get('處置起迄時間'))
+        if not s_iso or not e_iso or s_iso > window_end or e_iso < window_start:
+            continue
+        out.append({
+            'code': code, 'name': name, 'market': '上市',
+            'start': s_iso, 'end': e_iso,
+            'interval': _extract_match_interval(content),
+        })
+    return out
+
+
+def _parse_tpex_disposal_rows(obj, window_start, window_end):
+    if not isinstance(obj, list):
+        raise ValueError('上櫃處置格式非陣列')
+    out = []
+    for r in obj:
+        if not isinstance(r, dict):
+            continue
+        code = str(r.get('SecuritiesCompanyCode') or '').strip()
+        name = str(r.get('CompanyName') or '').strip()
+        reasons = str(r.get('DispositionReasons') or '')
+        cond = str(r.get('DisposalCondition') or '')
+        if _is_non_stock_security(code, name, reasons):
+            continue
+        s_iso, e_iso = _parse_disposal_period(r.get('DispositionPeriod'))
+        if not s_iso or not e_iso or s_iso > window_end or e_iso < window_start:
+            continue
+        out.append({
+            'code': code, 'name': name, 'market': '上櫃',
+            'start': s_iso, 'end': e_iso,
+            'interval': _extract_match_interval(cond),
+        })
+    return out
+
+
 def _write_csv(path, header, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, 'w', encoding='utf-8-sig', newline='') as f:
@@ -473,6 +605,7 @@ def build_ambush_data(
     cache_dir=None,
     holiday_files=None,
     episode=None,
+    feed_number=1,
     deadline_seconds=0.0,
     spacing=3.0,
     mops_spacing=8.0,
@@ -505,7 +638,7 @@ def build_ambush_data(
     def over_deadline():
         return deadline is not None and mono() >= deadline
 
-    def record(field, url, data_date, status, fetched_at=None, raw_name=None, digest=None, reason=None):
+    def record(field, url, data_date, status, fetched_at=None, raw_name=None, digest=None, reason=None, count=None):
         item = {
             '欄位': field,
             '網址': url,
@@ -519,7 +652,24 @@ def build_ambush_data(
             item['sha256'] = digest
         if reason:
             item['原因'] = reason
+        if count is not None:
+            item['筆數'] = count
         sources.append(item)
+
+    def fetch_required_with_retry(fn, retries=2):
+        last_err = None
+        for attempt in range(retries + 1):
+            if attempt > 0:
+                gap = min(spacing, 5.0) if spacing > 0 else 0.0
+                if gap > 0:
+                    if deadline is not None and mono() + gap >= deadline:
+                        break
+                    sleeper(gap)
+            try:
+                return fn()
+            except Exception as err:
+                last_err = err
+        raise last_err
 
     def do_fetch(url, kind='std', data=None, headers=None, req_timeout=None):
         slot = 1 if kind == 'mops' else 0
@@ -531,8 +681,14 @@ def build_ambush_data(
                     raise TimeoutError('超過時限未抓')
                 sleeper(wait)
         last_http[slot] = mono()
+        eff_timeout = req_timeout or timeout
+        if deadline is not None:
+            rem = deadline - mono()
+            if rem <= 0:
+                raise TimeoutError('超過時限未抓')
+            eff_timeout = min(eff_timeout, rem)
         hdrs = headers if headers is not None else {'User-Agent': UA}
-        return fetch(url, data=data, headers=hdrs, timeout=req_timeout or timeout)
+        return fetch(url, data=data, headers=hdrs, timeout=eff_timeout)
 
     # 1. 休市表與日期計算
     air = dt.date.fromisoformat(air_date)
@@ -542,16 +698,16 @@ def build_ambush_data(
     covered_years = set()
     closed_dates = set()
 
-    def add_holiday_bytes(raw, label, url, status, raw_name=None):
+    def add_holiday_bytes(raw, label, url, status, raw_name=None, fetched_at=None):
         yrs, cls = parse_twse_holidays(raw)
         covered_years.update(yrs)
         closed_dates.update(cls)
-        record(label, url, '、'.join(str(y) for y in sorted(yrs)), status, raw_name=raw_name, digest=sha256_hex(raw))
+        record(label, url, '、'.join(str(y) for y in sorted(yrs)), status, fetched_at=fetched_at, raw_name=raw_name, digest=sha256_hex(raw))
         return yrs
 
     for hf in (holiday_files or ()):
         hp = Path(hf)
-        add_holiday_bytes(hp.read_bytes(), '官方休市表（指定檔）', str(hp), 'cached', raw_name=hp.name)
+        add_holiday_bytes(hp.read_bytes(), '官方休市表（指定檔）', str(hp), 'cached', raw_name=hp.name, fetched_at=file_mtime_iso(hp))
 
     for yr in needed_years:
         if yr in covered_years:
@@ -560,12 +716,12 @@ def build_ambush_data(
         if arch and arch[0].is_file():
             raw = arch[0].read_bytes()
             if sha256_hex(raw) == arch[1]:
-                add_holiday_bytes(raw, '官方休市表（%d 封存）' % yr, TWSE_HOLIDAY_OPENAPI, 'cached', raw_name=arch[0].name)
+                add_holiday_bytes(raw, '官方休市表（%d 封存）' % yr, TWSE_HOLIDAY_OPENAPI, 'cached', raw_name=arch[0].name, fetched_at=file_mtime_iso(arch[0]))
                 continue
         cached = cache_root / ('holidaySchedule-%d.json' % yr)
         if cached.is_file():
             try:
-                yrs = add_holiday_bytes(cached.read_bytes(), '官方休市表（%d 快取）' % yr, TWSE_HOLIDAY_YEAR.format(year=yr), 'cached', raw_name=cached.name)
+                yrs = add_holiday_bytes(cached.read_bytes(), '官方休市表（%d 快取）' % yr, TWSE_HOLIDAY_YEAR.format(year=yr), 'cached', raw_name=cached.name, fetched_at=file_mtime_iso(cached))
                 if yr in yrs:
                     continue
             except Exception:
@@ -606,27 +762,33 @@ def build_ambush_data(
     dates = compute_dates(air_date, closed_dates)
     d0 = dates['prev_close_date']
     d1 = dates['last_close_date']
+    settle_end_date = dates['settle_end_date']
+    next_air_date = (air + dt.timedelta(days=7)).isoformat()
     week_days = dates['week_days']
     window_days = dates['window_days']
     window_set = set(window_days)
 
-    # 2. 必備：兩天兩市場收盤（任一失敗就整份失敗，不寫 6-選股料-*）
+    # 2. 必備：兩天兩市場收盤（時限內各重試 2 次；仍失敗就整份失敗，不寫 6-選股料-*）
     quotes = {}
     for d in (d0, d1):
         ymd = d.replace('-', '')
         y_m_d = d.replace('-', '/')
         mi_url = TWSE_MI_INDEX.format(ymd=ymd)
         mi_name = 'mi-%s.json' % d
-        mi_raw = do_fetch(mi_url)
-        save_bytes(raw_root / mi_name, mi_raw)
-        mi_map = _parse_twse_mi_index(mi_raw, d)
+        def _load_mi(url=mi_url, name=mi_name, day=d):
+            raw = do_fetch(url)
+            save_bytes(raw_root / name, raw)
+            return raw, _parse_twse_mi_index(raw, day)
+        mi_raw, mi_map = fetch_required_with_retry(_load_mi, retries=2)
         record('上市收盤 %s' % d, mi_url, d, 'ok', raw_name=mi_name, digest=sha256_hex(mi_raw))
 
         q_url = TPEX_QUOTES.format(y_m_d=y_m_d)
         q_name = 'q-%s.json' % d
-        q_raw = do_fetch(q_url)
-        save_bytes(raw_root / q_name, q_raw)
-        q_map = _parse_tpex_quotes(q_raw, d)
+        def _load_q(url=q_url, name=q_name, day=d):
+            raw = do_fetch(url)
+            save_bytes(raw_root / name, raw)
+            return raw, _parse_tpex_quotes(raw, day)
+        q_raw, q_map = fetch_required_with_retry(_load_q, retries=2)
         record('上櫃收盤 %s' % d, q_url, d, 'ok', raw_name=q_name, digest=sha256_hex(q_raw))
 
         merged = {}
@@ -646,23 +808,41 @@ def build_ambush_data(
             save_bytes(raw_root / raw_name, raw)
             obj = json.loads(raw.decode('utf-8'))
             got_date = date_extractor(obj) if date_extractor else None
+            cnt = len(obj) if isinstance(obj, list) else (len(obj.get('data') or []) if isinstance(obj, dict) and isinstance(obj.get('data'), list) else None)
             status = 'ok' if got_date else 'ok_未核日期'
-            record(field, url, got_date or data_date, status, raw_name=raw_name, digest=sha256_hex(raw))
+            record(field, url, got_date or data_date, status, raw_name=raw_name, digest=sha256_hex(raw), count=cnt)
             return obj
         except Exception as err:
             record(field, url, data_date, 'failed', reason=str(err))
             return None
 
+    def mark_source_failed(field, err_msg):
+        for item in reversed(sources):
+            if item.get('欄位') == field:
+                item['狀態'] = 'failed'
+                item['原因'] = str(err_msg)
+                break
+
     # 3a. 公司名冊
     co = {}
     co_l = opt_json('上市公司名冊', TWSE_ROSTER, d1, 'co-l.json', date_extractor=lambda o: _first_row_date(o, '出表日期'))
     if isinstance(co_l, list):
-        for x in co_l:
-            co[str(x['公司代號']).strip()] = (str(x['公司簡稱']).strip(), '上市')
+        try:
+            parsed = {}
+            for x in co_l:
+                parsed[str(x['公司代號']).strip()] = (str(x['公司簡稱']).strip(), '上市')
+            co.update(parsed)
+        except Exception as err:
+            mark_source_failed('上市公司名冊', '解析失敗：%s' % err)
     co_o = opt_json('上櫃公司名冊', TPEX_ROSTER, d1, 'co-o.json', date_extractor=lambda o: _first_row_date(o, 'Date'))
     if isinstance(co_o, list):
-        for x in co_o:
-            co[str(x['SecuritiesCompanyCode']).strip()] = (str(x['CompanyAbbreviation']).strip(), '上櫃')
+        try:
+            parsed = {}
+            for x in co_o:
+                parsed[str(x['SecuritiesCompanyCode']).strip()] = (str(x['CompanyAbbreviation']).strip(), '上櫃')
+            co.update(parsed)
+        except Exception as err:
+            mark_source_failed('上櫃公司名冊', '解析失敗：%s' % err)
 
     # 3b. 月營收與產業（從資料年月動態算年月）
     rev = {}
@@ -670,12 +850,20 @@ def build_ambush_data(
     for field, url, raw_name in (('上市產業、月營收', TWSE_REV, 'rev-l.json'), ('上櫃產業、月營收', TPEX_REV, 'rev-o.json')):
         data = opt_json(field, url, d1[:7], raw_name, date_extractor=lambda o: _first_row_date(o, '資料年月', ym=True))
         if isinstance(data, list):
-            for x in data:
-                code = str(x.get('公司代號') or '').strip()
-                if code:
-                    rev[code] = x
-                    if rev_ym is None and x.get('資料年月'):
-                        rev_ym = parse_roc_ym(x.get('資料年月'))
+            try:
+                parsed = {}
+                ym_local = None
+                for x in data:
+                    code = str(x.get('公司代號') or '').strip()
+                    if code:
+                        parsed[code] = x
+                        if ym_local is None and x.get('資料年月'):
+                            ym_local = parse_roc_ym(x.get('資料年月'))
+                rev.update(parsed)
+                if rev_ym is None and ym_local is not None:
+                    rev_ym = ym_local
+            except Exception as err:
+                mark_source_failed(field, '解析失敗：%s' % err)
 
     # 3c. 三大法人（最後一天 d1 永遠重抓，禁止讀快取，並記抓取時間）
     twse_fl = {}
@@ -694,6 +882,7 @@ def build_ambush_data(
         else:
             t86_raw = None
             t86_status = 'ok'
+            t86_at = None
             if not is_last:
                 cfile = cache_root / t86_name
                 if cfile.is_file():
@@ -703,6 +892,7 @@ def build_ambush_data(
                         twse_ok_days.add(d)
                         t86_raw = cand
                         t86_status = 'cached'
+                        t86_at = file_mtime_iso(cfile)
                     except Exception:
                         t86_raw = None
             if t86_raw is None:
@@ -717,7 +907,7 @@ def build_ambush_data(
                     record('上市三大法人 %s' % d, t86_url, d, 'failed', reason=str(err))
                     t86_raw = None
             if t86_raw is not None:
-                record('上市三大法人 %s' % d, t86_url, d, t86_status, raw_name=t86_name, digest=sha256_hex(t86_raw))
+                record('上市三大法人 %s' % d, t86_url, d, t86_status, fetched_at=t86_at, raw_name=t86_name, digest=sha256_hex(t86_raw))
 
         id_url = TPEX_INSTI.format(y_m_d=y_m_d)
         id_name = 'id-%s.json' % d
@@ -726,6 +916,7 @@ def build_ambush_data(
         else:
             id_raw = None
             id_status = 'ok'
+            id_at = None
             if not is_last:
                 cfile = cache_root / id_name
                 if cfile.is_file():
@@ -735,6 +926,7 @@ def build_ambush_data(
                         tpex_ok_days.add(d)
                         id_raw = cand
                         id_status = 'cached'
+                        id_at = file_mtime_iso(cfile)
                     except Exception:
                         id_raw = None
             if id_raw is None:
@@ -749,7 +941,7 @@ def build_ambush_data(
                     record('上櫃三大法人 %s' % d, id_url, d, 'failed', reason=str(err))
                     id_raw = None
             if id_raw is not None:
-                record('上櫃三大法人 %s' % d, id_url, d, id_status, raw_name=id_name, digest=sha256_hex(id_raw))
+                record('上櫃三大法人 %s' % d, id_url, d, id_status, fetched_at=id_at, raw_name=id_name, digest=sha256_hex(id_raw))
 
     twse_flow_complete = bool(week_days) and all(d in twse_ok_days for d in week_days)
     tpex_flow_complete = bool(week_days) and all(d in tpex_ok_days for d in week_days)
@@ -810,8 +1002,9 @@ def build_ambush_data(
                 raw = do_fetch(MOPS_CONF_URL, kind='mops', data=body, headers=mops_headers, req_timeout=mops_timeout)
                 save_bytes(raw_root / raw_name, raw)
                 conf_status = _verify_mops_conf_period(raw, roc_y, cm)
-                ev.update(_parse_mops_conf_html(raw, window_set))
-                record(field, MOPS_CONF_SRC, '%d-%02d' % (cy, cm), conf_status, raw_name=raw_name, digest=sha256_hex(raw))
+                conf_evs = _parse_mops_conf_html(raw, window_set)
+                ev.update(conf_evs)
+                record(field, MOPS_CONF_SRC, '%d-%02d' % (cy, cm), conf_status, raw_name=raw_name, digest=sha256_hex(raw), count=len(conf_evs))
             except Exception as err:
                 record(field, MOPS_CONF_SRC, '%d-%02d' % (cy, cm), 'failed', reason=str(err))
 
@@ -822,6 +1015,42 @@ def build_ambush_data(
     # 3g. 重大公告（可缺）
     news_l = opt_json('上市重大公告', TWSE_NEWS, d1, 'news-l.json', date_extractor=lambda o: _first_row_date(o, '發言日期'))
     news_o = opt_json('上櫃重大公告', TPEX_NEWS, d1, 'news-o.json', date_extractor=lambda o: _first_row_date(o, '發言日期'))
+
+    # 3g2. 處置股票（可缺；僅列處置期間碰到下週窗口的普通股，不列權證／可轉債）
+    disposal_rows = []
+    disposal_missing = []
+    punish_l = opt_json(
+        '上市處置股票', TWSE_PUNISH, d1, 'punish-l.json',
+        date_extractor=lambda o: _parse_twse_punish_date(o, {d1, air_date}),
+    )
+    if punish_l is None:
+        disposal_missing.append('上市處置股票（缺件）')
+    elif window_days:
+        try:
+            disposal_rows.extend(_parse_twse_punish_rows(punish_l, window_days[0], window_days[-1]))
+        except Exception as err:
+            mark_source_failed('上市處置股票', '解析失敗：%s' % err)
+            disposal_missing.append('上市處置股票（缺件：%s）' % err)
+    disposal_o = opt_json(
+        '上櫃處置股票', TPEX_DISPOSAL, d1, 'disposal-o.json',
+        date_extractor=lambda o: _first_row_date(o, 'Date'),
+    )
+    if disposal_o is None:
+        disposal_missing.append('上櫃處置股票（缺件）')
+    elif window_days:
+        try:
+            disposal_rows.extend(_parse_tpex_disposal_rows(disposal_o, window_days[0], window_days[-1]))
+        except Exception as err:
+            mark_source_failed('上櫃處置股票', '解析失敗：%s' % err)
+            disposal_missing.append('上櫃處置股票（缺件：%s）' % err)
+    if disposal_rows:
+        dedup_disp = {}
+        for dr in disposal_rows:
+            dk = (dr['code'], dr['market'])
+            prev_dr = dedup_disp.get(dk)
+            if prev_dr is None or (dr['end'], dr['start']) > (prev_dr['end'], prev_dr['start']):
+                dedup_disp[dk] = dr
+        disposal_rows = sorted(dedup_disp.values(), key=lambda x: x['code'])
 
     # 3h. 季損益彙總表（歷史季別抓過就走快取，不重抓）
     cur_y, cur_q = latest_quarter_for(d1)
@@ -836,7 +1065,8 @@ def build_ambush_data(
             field = '%s季損益 %dQ%d' % ('上市' if mk_code == 'sii' else '上櫃', py, pq)
             raw_name = 'inc-%s-%dQ%d.html' % (mk_code, roc_y, pq)
             cfile = cache_root / raw_name
-            if cfile.is_file():
+            is_hist = (py, pq) != (cur_y, cur_q)
+            if is_hist and cfile.is_file():
                 raw = cfile.read_bytes()
                 if _valid_mops_inc_html(raw):
                     try:
@@ -844,12 +1074,35 @@ def build_ambush_data(
                         parsed = _parse_mops_inc_html(raw)
                         for code, vals in parsed.items():
                             inc[(code, py, pq)] = vals
-                        record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'cached', raw_name=raw_name, digest=sha256_hex(raw))
+                        record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'cached', fetched_at=file_mtime_iso(cfile), raw_name=raw_name, digest=sha256_hex(raw), count=len(parsed))
                         continue
                     except ValueError:
                         pass
+            def _try_fallback_cache(err_msg):
+                if not cfile.is_file():
+                    return False
+                try:
+                    raw = cfile.read_bytes()
+                    if not _valid_mops_inc_html(raw):
+                        return False
+                    _verify_mops_inc_period(raw, roc_y, pq)
+                    parsed = _parse_mops_inc_html(raw)
+                    for code, vals in parsed.items():
+                        inc[(code, py, pq)] = vals
+                    save_bytes(raw_root / raw_name, raw)
+                    cached_at = file_mtime_iso(cfile)
+                    record(
+                        field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'cached_fallback',
+                        fetched_at=cached_at, raw_name=raw_name, digest=sha256_hex(raw),
+                        reason='重抓失敗，改用 %s 快取：%s' % (cached_at, err_msg), count=len(parsed),
+                    )
+                    return True
+                except Exception:
+                    return False
+
             if over_deadline():
-                record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'failed', reason='超過時限未抓')
+                if not _try_fallback_cache('超過時限未抓'):
+                    record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'failed', reason='超過時限未抓')
                 continue
             try:
                 body = urllib.parse.urlencode({
@@ -865,9 +1118,10 @@ def build_ambush_data(
                 parsed = _parse_mops_inc_html(raw)
                 for code, vals in parsed.items():
                     inc[(code, py, pq)] = vals
-                record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), inc_status, raw_name=raw_name, digest=sha256_hex(raw))
+                record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), inc_status, raw_name=raw_name, digest=sha256_hex(raw), count=len(parsed))
             except Exception as err:
-                record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'failed', reason=str(err))
+                if not _try_fallback_cache(str(err)):
+                    record(field, MOPS_INC_SRC, '%d%s' % (py, Q_LABEL[pq]), 'failed', reason=str(err))
 
     # 4. 母體整理
     roster_codes = {c for c in co if re.fullmatch(r'[1-9]\d{3}', c)}
@@ -882,11 +1136,14 @@ def build_ambush_data(
 
     # 5. 組表：全市場
     if isinstance(ex_o, list):
-        for r in ex_o:
-            d = parse_roc_date(r.get('ExRrightsExDividendDate'))
-            code = str(r.get('SecuritiesCompanyCode') or '').strip()
-            if d and d0 < d <= d1:
-                exw[code] = d
+        try:
+            for r in ex_o:
+                d = parse_roc_date(r.get('ExRrightsExDividendDate'))
+                code = str(r.get('SecuritiesCompanyCode') or '').strip()
+                if d and d0 < d <= d1:
+                    exw[code] = d
+        except Exception as err:
+            mark_source_failed('上櫃除權息預告', '解析失敗：%s' % err)
 
     market_rows = []
     line = {}
@@ -963,43 +1220,52 @@ def build_ambush_data(
 
     # 6. 組表：下週事件
     if isinstance(ex_l, dict):
-        for r in ex_l.get('data') or []:
-            d = parse_roc_date(r[0]) if len(r) > 7 else None
-            c = str(r[1]).strip() if len(r) > 1 else ''
-            if d and d in window_set and c in co:
-                cash = dec(re.sub(r'<[^>]+>', '', str(r[7])))
-                sr = dec(re.sub(r'<[^>]+>', '', str(r[4])))
-                cr = dec(re.sub(r'<[^>]+>', '', str(r[5])))
-                txt = '%s；現金股利 %s；無償配股率 %s；現金增資配股率 %s' % (
-                    r[3],
-                    fmt_plain(cash) if cash is not None else '待公告',
-                    fmt_plain(sr) if sr is not None else '0',
-                    fmt_plain(cr) if cr is not None else '0',
-                )
-                ev.add((d, c, '除權息', '', txt, TWSE_EX_NEXT_SRC))
-    if isinstance(ex_o, list):
-        for r in ex_o:
-            d = parse_roc_date(r.get('ExRrightsExDividendDate'))
-            c = str(r.get('SecuritiesCompanyCode') or '').strip()
-            if d and d in window_set and c in co:
-                cash = dec(r.get('CashDividend'))
-                sr = dec(r.get('StockDividendRatio'))
-                cr = dec(r.get('SubscriptionRatioToNewSharesIssued'))
-                txt = '%s；現金股利 %s；無償配股率 %s；現金增資配股率 %s' % (
-                    r.get('ExRrightsExDividend', ''),
-                    fmt_plain(cash) if cash is not None else '0',
-                    fmt_plain(sr) if sr is not None else '0',
-                    fmt_plain(cr) if cr is not None else '0',
-                )
-                ev.add((d, c, '除權息', '', txt, TPEX_EX))
-    for data, src_url in ((mtg_l, TWSE_MTG), (mtg_o, TPEX_MTG)):
-        if isinstance(data, list):
-            for r in data:
-                d = parse_roc_date(r.get('開會日期'))
-                c = str(r.get('公司代號') or '').strip()
+        try:
+            for r in ex_l.get('data') or []:
+                d = parse_roc_date(r[0]) if len(r) > 7 else None
+                c = str(r[1]).strip() if len(r) > 1 else ''
                 if d and d in window_set and c in co:
-                    txt = '%s；改選董監：%s' % (r.get('股東常(臨時)會', ''), r.get('是否改選董監', ''))
-                    ev.add((d, c, '股東會', '', txt, src_url))
+                    cash = dec(re.sub(r'<[^>]+>', '', str(r[7])))
+                    sr = dec(re.sub(r'<[^>]+>', '', str(r[4])))
+                    cr = dec(re.sub(r'<[^>]+>', '', str(r[5])))
+                    txt = '%s；現金股利 %s；無償配股率 %s；現金增資配股率 %s' % (
+                        r[3],
+                        fmt_plain(cash) if cash is not None else '待公告',
+                        fmt_plain(sr) if sr is not None else '0',
+                        fmt_plain(cr) if cr is not None else '0',
+                    )
+                    ev.add((d, c, '除權息', '', txt, TWSE_EX_NEXT_SRC))
+        except Exception as err:
+            mark_source_failed('上市除權息預告', '解析失敗：%s' % err)
+    if isinstance(ex_o, list):
+        try:
+            for r in ex_o:
+                d = parse_roc_date(r.get('ExRrightsExDividendDate'))
+                c = str(r.get('SecuritiesCompanyCode') or '').strip()
+                if d and d in window_set and c in co:
+                    cash = dec(r.get('CashDividend'))
+                    sr = dec(r.get('StockDividendRatio'))
+                    cr = dec(r.get('SubscriptionRatioToNewSharesIssued'))
+                    txt = '%s；現金股利 %s；無償配股率 %s；現金增資配股率 %s' % (
+                        r.get('ExRrightsExDividend', ''),
+                        fmt_plain(cash) if cash is not None else '0',
+                        fmt_plain(sr) if sr is not None else '0',
+                        fmt_plain(cr) if cr is not None else '0',
+                    )
+                    ev.add((d, c, '除權息', '', txt, TPEX_EX))
+        except Exception as err:
+            mark_source_failed('上櫃除權息預告', '解析失敗：%s' % err)
+    for field, data, src_url in (('上市股東會', mtg_l, TWSE_MTG), ('上櫃股東會', mtg_o, TPEX_MTG)):
+        if isinstance(data, list):
+            try:
+                for r in data:
+                    d = parse_roc_date(r.get('開會日期'))
+                    c = str(r.get('公司代號') or '').strip()
+                    if d and d in window_set and c in co:
+                        txt = '%s；改選董監：%s' % (r.get('股東常(臨時)會', ''), r.get('是否改選董監', ''))
+                        ev.add((d, c, '股東會', '', txt, src_url))
+            except Exception as err:
+                mark_source_failed(field, '解析失敗：%s' % err)
 
     def info(code):
         return line.get(code, (co[code][0], co[code][1], NO, NO))
@@ -1091,25 +1357,31 @@ def build_ambush_data(
 
     # 8. 組表：重大公告（可缺）
     news_rows = []
-    for data, url, code_key, subj_key in (
-        (news_l, TWSE_NEWS, '公司代號', '主旨 '),
-        (news_o, TPEX_NEWS, 'SecuritiesCompanyCode', '主旨'),
+    for field, data, url, code_key, subj_key in (
+        ('上市重大公告', news_l, TWSE_NEWS, '公司代號', '主旨 '),
+        ('上櫃重大公告', news_o, TPEX_NEWS, 'SecuritiesCompanyCode', '主旨'),
     ):
         if isinstance(data, list):
-            for r in data:
-                c = str(r.get(code_key) or '').strip()
-                if c not in co:
-                    continue
-                subj = r.get(subj_key)
-                if subj is None:
-                    subj = r.get(subj_key.strip(), '')
-                nm, mk = info(c)[:2]
-                news_rows.append([
-                    parse_roc_date(r.get('發言日期')) or NO,
-                    c, nm, mk, clean_ws(subj), str(r.get('符合條款') or NO),
-                    parse_roc_date(r.get('事實發生日')) or NO,
-                    clean_ws(r.get('說明'))[:300], url,
-                ])
+            try:
+                parsed = []
+                for r in data:
+                    c = str(r.get(code_key) or '').strip()
+                    if c not in co:
+                        continue
+                    subj = r.get(subj_key)
+                    if subj is None:
+                        subj = r.get(subj_key.strip(), '')
+                    nm, mk = info(c)[:2]
+                    parsed.append([
+                        parse_roc_date(r.get('發言日期')) or NO,
+                        c, nm, mk, clean_ws(subj), str(r.get('符合條款') or NO),
+                        parse_roc_date(r.get('事實發生日')) or NO,
+                        clean_ws(r.get('說明'))[:300], url,
+                    ])
+                news_rows.extend(parsed)
+            except Exception as err:
+                mark_source_failed(field, '解析失敗：%s' % err)
+    news_dates = sorted({r[0] for r in news_rows if r[0] and r[0] != NO})
     if news_rows or isinstance(news_l, list) or isinstance(news_o, list):
         files_meta['news'] = _write_csv(
             out / '6-選股料-4-重大公告.csv',
@@ -1153,11 +1425,14 @@ def build_ambush_data(
 
     # 9. 產生先看說明.md
     failed_sources = [s for s in sources if s.get('狀態') == 'failed']
+    fallback_sources = [s for s in sources if s.get('狀態') == 'cached_fallback']
+    unverified_empty = [s for s in sources if s.get('狀態') == 'ok_未核日期' and s.get('筆數', 0) == 0]
     title_prefix = (episode.upper() + ' ') if episode else ''
     md_lines = [
-        '# %s選股料：先看這張' % title_prefix,
+        '# %s選股料（播出日 %s，收盤日 %s）：先看這張' % (title_prefix, air_date, d1),
         '',
         '資料到 %s 收盤。這包只有資料，照代號或日期排，**沒有排名、沒有推薦，也沒有替你選**。' % wd_label(d1),
+        '開獎起訖日：%s 收盤到 %s 收盤（從本週收盤日算到下一個播出日 %s 之前最後一個收盤日）。' % (wd_label(d1), wd_label(settle_end_date), wd_label(next_air_date)),
         '',
         '| 檔名 | 裡面是什麼 | 筆數 |',
         '|---|---|---|',
@@ -1176,7 +1451,7 @@ def build_ambush_data(
         '- 「產業」是官方的大分類，不等於同一條供應鏈，供應鏈要你自己判斷。',
         '- **法人買賣超只能用來剔除，不能當選股理由。**',
         '- 漲跌是兩個收盤直接相除，沒有還原除權息；這週有除權息的，備註有寫。漲超過 3% 是動能，不能放進偷偷埋伏；跌超過 3% 是反轉；中間是安靜。',
-        '- 寫「沒有」就是官方沒有這個數字，不要當成 0。',
+        '- 寫「沒有」代表官方沒有這個數字，或是這次沒抓到（看下面「已經知道缺的」），不要當成 0。',
         '',
         '## 已經知道缺的',
     ]
@@ -1186,9 +1461,17 @@ def build_ambush_data(
             miss_mk.append('上市')
         if not tpex_flow_complete:
             miss_mk.append('上櫃')
-        md_lines.append('- %s三大法人尚未齊全，相關欄位寫「沒有」，下一包補齊。' % '、'.join(miss_mk))
+        if feed_number == 2:
+            md_lines.append('- %s三大法人到 18:40 仍未齊全，相關欄位寫「沒有」（今日無下一包）。' % '、'.join(miss_mk))
+        else:
+            md_lines.append('- %s三大法人尚未齊全，相關欄位寫「沒有」，18:40 那包會再重產更新。' % '、'.join(miss_mk))
+    md_lines.append('- 最後交易日（%s）的投信／三大法人數字，證交所晚上仍可能修正，請留意 `6-選股料-0-資料說明.json` 的抓取時間。' % d1)
     if 'news' not in files_meta:
         md_lines.append('- 重大公告這次沒有抓到，略過 `6-選股料-4-重大公告.csv`。')
+    elif news_dates:
+        md_lines.append('- 重大公告官方一次只給一天，這份是 %s 的。' % '、'.join(news_dates))
+    else:
+        md_lines.append('- 重大公告官方一次只給一天，這份沒有列出任何公告。')
     if exw_l_failed or ex_o is None:
         md_lines.append('- 這週除權息沒抓到，漲跌可能沒有還原。')
     if miss_close:
@@ -1197,9 +1480,40 @@ def build_ambush_data(
         md_lines.append('- 有 %d 家單季營收相減是負的（公司重編或沖銷），備註有寫，不要拿來比。' % neg_q)
     if alias_diff:
         md_lines.append('- 有 %d 檔的名稱，行情表和公司名冊寫法不同。表裡用行情表的名稱，備註寫名冊的。稿子請照行情表的名稱。' % alias_diff)
+    for s in fallback_sources:
+        md_lines.append('- %s 本輪重抓失敗，改用 %s 快取（%s）。' % (s['欄位'], s.get('抓取時間', '未知'), s.get('原因', '')))
     for s in failed_sources:
         md_lines.append('- %s 抓取失敗：%s' % (s['欄位'], s.get('原因', '未知')))
+    for s in unverified_empty:
+        md_lines.append('- %s 未核日期且 0 筆，請確認是否缺資料。' % s['欄位'])
     md_lines.append('- 法說會和股東會是公司已經公告的，之後還會增加或改期。')
+    md_lines += [
+        '',
+        '## 處置股票（證交所、櫃買 %s 公布的名單）' % d1[5:],
+        '',
+    ]
+    if disposal_missing:
+        md_lines.append('缺件：%s。' % '、'.join(disposal_missing))
+        md_lines.append('')
+    if window_days:
+        if len(disposal_missing) == 2:
+            md_lines.append('本次處置名單兩市場皆缺件，未列出。')
+        elif disposal_rows:
+            md_lines.append('下週 %d 個交易日（%s 到 %s）還在處置期的股票，照代號排，共 %d 檔。權證和可轉債沒有列。' % (
+                len(window_days), window_days[0][5:], window_days[-1][5:], len(disposal_rows)))
+            md_lines += ['', '| 代號 | 名稱 | 市場 | 處置期間 | 撮合 |', '|---|---|---|---|---|']
+            for dr in disposal_rows:
+                md_lines.append('| %s | %s | %s | %s 到 %s | %s |' % (
+                    dr['code'], dr['name'], dr['market'], dr['start'][5:], dr['end'][5:], dr['interval']))
+        else:
+            md_lines.append('下週 %d 個交易日（%s 到 %s）目前名單沒有碰到處置期的普通股。權證和可轉債沒有列。' % (
+                len(window_days), window_days[0][5:], window_days[-1][5:]))
+    md_lines += [
+        '',
+        '- 處置就是交易所因為漲跌或成交異常，改成隔幾分鐘才撮合一次，買賣會比較不順。這張表只講事實，要不要避開由你判斷。',
+        '- 不在表上，只代表 %s 以前沒有被公布；之後還可能有新的。' % d1[5:],
+        '- 工具不會查這張表，選定的股票請自己對一次。',
+    ]
     (out / '6-選股料-0-先看說明.md').write_text('\n'.join(md_lines) + '\n', encoding='utf-8')
 
     # 10. 最後才寫資料說明.json（中斷時不會看起來像完整包）
@@ -1207,6 +1521,7 @@ def build_ambush_data(
         'schema': 'ambush-data/v1',
         'prev_close_date': d0,
         'last_close_date': d1,
+        'settle_end_date': settle_end_date,
         'week_days': week_days,
         'window_days': window_days,
         'generated_at': ts_now(),
@@ -1229,6 +1544,7 @@ def main(argv=None):
     parser.add_argument('--cache-dir', help='只快取不會變動的歷史檔（去年/上一季財報彙總、休市表）')
     parser.add_argument('--holidays', action='append', help='官方休市表 JSON 檔（可重複）')
     parser.add_argument('--episode', help='集數標籤（例如 EP86），寫在先看說明標題')
+    parser.add_argument('--feed-number', type=int, choices=(1, 2), default=1, help='週五第幾包（1 或 2）')
     parser.add_argument('--deadline-seconds', type=float, default=0.0, help='可選來源時限（秒）；0 代表不限')
     parser.add_argument('--spacing', type=float, default=3.0, help='證交所／櫃買請求間隔（秒）')
     parser.add_argument('--mops-spacing', type=float, default=8.0, help='公開資訊觀測站請求間隔（秒）')
@@ -1243,6 +1559,7 @@ def main(argv=None):
             cache_dir=args.cache_dir,
             holiday_files=args.holidays,
             episode=args.episode,
+            feed_number=args.feed_number,
             deadline_seconds=args.deadline_seconds,
             spacing=args.spacing,
             mops_spacing=args.mops_spacing,

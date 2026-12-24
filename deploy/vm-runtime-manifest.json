@@ -331,7 +331,7 @@
     },
     {
       "path": "podcast/tools/build-ambush-data.py",
-      "sha256": "4a4fc9f9879f0e7f139b882b0a792228759f4dd27d2cb4aadbee4787e00ee46e"
+      "sha256": "fe2e01c0f124697f456d2abd3b7c25b3841031b794e691af1ca97c191c00d9c5"
     },
     {
       "path": "podcast/tools/build-corporate-action-ledger.mjs",
@@ -1476,6 +1476,10 @@
     {
       "path": "podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json",
       "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    {
+      "path": "podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2027.json",
+      "sha256": "5e534be7086049d6cfaa8ea949f32265cc8c58d4745571569d734059c7d038c8"
     },
     {
       "path": "podcast/tools/lib/voice-05-contract.mjs",
