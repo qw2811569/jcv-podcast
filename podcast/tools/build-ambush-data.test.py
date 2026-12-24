@@ -29,14 +29,14 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def make_inc_html(rows, financial=False):
+def make_inc_html(rows, financial=False, heading=''):
     header = (
         '<tr><th>公司代號</th><th>公司名稱</th><th>淨收益</th><th>營業利益（損失）</th></tr>'
         if financial else
         '<tr><th>公司代號</th><th>公司名稱</th><th>營業收入</th><th>營業毛利（毛損）</th><th>營業利益（損失）</th></tr>'
     )
     body = ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r) + '</tr>' for r in rows)
-    return f'<html><table>{header}{body}</table></html>'.encode('utf-8')
+    return f'<html>{heading}<table>{header}{body}</table></html>'.encode('utf-8')
 
 
 def make_fake_fetcher(state):
@@ -119,7 +119,15 @@ def make_fake_fetcher(state):
             ], ensure_ascii=False).encode('utf-8')
 
         if 'TWT49U' in url:
-            return json.dumps({'stat': 'OK', 'data': []}, ensure_ascii=False).encode('utf-8')
+            if 'twt49u_override' in state:
+                return json.dumps(state['twt49u_override'], ensure_ascii=False).encode('utf-8')
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            return json.dumps({
+                'stat': 'OK',
+                'startDate': qs.get('startDate', [''])[0],
+                'endDate': qs.get('endDate', [''])[0],
+                'data': [],
+            }, ensure_ascii=False).encode('utf-8')
         if 'TWT48U' in url:
             return json.dumps({'stat': 'OK', 'data': [['115/12/29', '9902', '乙測科', '息', '0', '0', '0', '1.5']]}, ensure_ascii=False).encode('utf-8')
         if 'tpex_exright_prepost' in url:
@@ -133,8 +141,10 @@ def make_fake_fetcher(state):
 
         if 'ajax_t100sb02_1' in url:
             q = urllib.parse.parse_qs(data.decode('utf-8'))
+            if state.get('conf_wrong_month') and q.get('TYPEK', [''])[0] == 'sii':
+                return '<html><h3>115年11月</h3><table><tr><td>9901</td><td>甲測電</td><td>115/11/10</td><td>14:00</td><td>線上</td><td>舊月份</td></tr></table></html>'.encode('utf-8')
             if q.get('TYPEK', [''])[0] == 'sii':
-                return '<html><table><tr><td>9901</td><td>甲測電</td><td>115/12/29</td><td>14:00</td><td>線上</td><td>營運說明</td></tr></table></html>'.encode('utf-8')
+                return '<html><h3>115年12月</h3><table><tr><td>9901</td><td>甲測電</td><td>115/12/29</td><td>14:00</td><td>線上</td><td>營運說明</td></tr></table></html>'.encode('utf-8')
             return '<html><table></table></html>'.encode('utf-8')
 
         if 'ajax_t163sb04' in url:
@@ -144,16 +154,17 @@ def make_fake_fetcher(state):
             sn = int(q['season'][0])
             mult = 1 if sn == 1 else sn
             base = 100000 if yr == 115 else 90000
+            hd = '<h3>115年第1季</h3>' if (state.get('inc_wrong_period') and mk == 'sii' and sn == 3) else ('<h3>%d年第%d季</h3>' % (yr, sn))
             if mk == 'sii':
                 html = make_inc_html([
                     ('9901', '甲測電', str(base * mult), str(30000 * mult), str(12000 * mult)),
                     ('9902', '乙測科', str(base * mult), str(25000 * mult), str(10000 * mult)),
                     ('9903', '丙測工', str(base * mult), str(20000 * mult), str(8000 * mult)),
-                ])
+                ], heading=hd)
                 # append financial table without gross profit column
-                fin_tbl = make_inc_html([('9904', '丁測金', str(50000 * mult), str(15000 * mult))], financial=True)
+                fin_tbl = make_inc_html([('9904', '丁測金', str(50000 * mult), str(15000 * mult))], financial=True, heading=hd)
                 return html + fin_tbl
-            return make_inc_html([('9905', '戊測櫃', str(40000 * mult), str(12000 * mult), str(4000 * mult))])
+            return make_inc_html([('9905', '戊測櫃', str(40000 * mult), str(12000 * mult), str(4000 * mult))], heading=hd)
 
         raise AssertionError('unexpected url: ' + url)
 
@@ -542,6 +553,40 @@ console.log('OK')
             snap_present = fr.collect(req_fr)
             found = next(f for f in snap_present['files'] if f['path'] == 'data/ambush-results/ep86.md')
             self.assertEqual(found['sha256'], sha(res_file.read_bytes()))
+
+    def test_twt49u_start_date_and_period_verification(self):
+        st = base_state()
+        st['twt49u_override'] = {'stat': 'OK', 'startDate': '20261223', 'endDate': '20261224', 'data': []}
+        st['conf_wrong_month'] = True
+        st['inc_wrong_period'] = True
+        out = self.root / 'fix5-out'
+        cache = self.root / 'fix5-cache'
+        m = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out, cache_dir=cache,
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(st), sleep=lambda _: None,
+        )
+        # 1. URL must use startDate= (not strDate=)
+        twt_urls = [u for u, _ in st['calls'] if 'TWT49U' in u]
+        self.assertEqual(len(twt_urls), 1)
+        self.assertIn('startDate=20261219', twt_urls[0])
+        self.assertIn('endDate=20261224', twt_urls[0])
+        self.assertNotIn('strDate=', twt_urls[0])
+
+        by_field = {s['欄位']: s for s in m['sources']}
+        # 2. Mismatched TWT49U range even with stat=OK -> failed + warning in manifest & guide md
+        self.assertEqual(by_field['上市本週除權息']['狀態'], 'failed')
+        self.assertIn('這週除權息沒抓到，漲跌可能沒有還原', by_field['上市本週除權息']['原因'])
+        self.assertIn('這週除權息沒抓到，漲跌可能沒有還原', (out / '6-選股料-0-先看說明.md').read_text(encoding='utf-8'))
+
+        # 3. Wrong conference month & wrong income quarter -> failed and not cached
+        self.assertEqual(by_field['上市法說會 2026-12']['狀態'], 'failed')
+        self.assertEqual(by_field['上市季損益 2026Q3']['狀態'], 'failed')
+        self.assertFalse((cache / 'inc-sii-115Q3.html').exists())
+
+        # 4. Endpoints without verifiable date report ok_未核日期 (not ok)
+        self.assertEqual(by_field['上櫃除權息預告']['狀態'], 'ok_未核日期')
+        self.assertEqual(by_field['上市股東會']['狀態'], 'ok_未核日期')
 
 
 if __name__ == '__main__':
