@@ -1081,6 +1081,7 @@ function writeSyntheticAmbushData(root, {
   lastCloseDate = '2026-12-31',
   weekDays = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
   windowDays = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+  eventDate = '2027-01-06',
 } = {}) {
   const dirRel = `data/ambush-data/${lastCloseDate}`
   const bom = '\uFEFF'
@@ -1095,7 +1096,7 @@ function writeSyntheticAmbushData(root, {
   ].join('\n') + '\n'
   const eventsCsv = [
     '日期,代號,名稱,市場,事件,時間,內容,出處,這週漲跌%,屬於',
-    '2027-01-06,9901,測試甲,上市,法說會,14:00,假測試法說,https://example.com/mops/9901,-1.00%,安靜',
+    `${eventDate},9901,測試甲,上市,法說會,14:00,假測試法說,https://example.com/mops/9901,-1.00%,安靜`,
   ].join('\n') + '\n'
   const finCsv = [
     '代號,名稱,市場,2026年11月營收(千元),2025年11月營收(千元),11月營收年增%,2026第三季營收(千元),2026第三季毛利率%,2026第三季營益率%,2025第三季營收(千元),2025第三季毛利率%,2025第三季營益率%,第三季營收年增%',
@@ -1134,6 +1135,8 @@ function buildReviewMd({
   who = '寫稿對話，claude-test-model',
   approved = '2027-01-01 17:30',
   cashReason = '無',
+  prevCloseLabel = '12/24 收盤',
+  lastCloseLabel = '12/31 收盤',
   poolRows = [
     '| 9901 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 假測試理由一 |',
     '| 9902 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 假測試理由二 |',
@@ -1172,8 +1175,8 @@ function buildReviewMd({
       `- 代號：${p.code}`,
       `- 名稱：${p.name}`,
       `- 市場：${p.market}`,
-      `- 12/24 收盤：${p.prevClose}`,
-      `- 12/31 收盤：${p.lastClose}`,
+      `- ${prevCloseLabel}：${p.prevClose}`,
+      `- ${lastCloseLabel}：${p.lastClose}`,
       `- 這週漲跌：${p.pct}`,
       `- 屬於：${p.lane}`,
       `- 入選理由：${p.reason}`,
@@ -1511,5 +1514,165 @@ test('13. 第一輪審查回歸：M1/M2/M3、m1-m5、同錯新輪再通知、v1.
     assert.equal(built.status, 'CLOSED_CASH')
     assert.equal(built.newer_round_notice, '還有更新的 r1，這次用的是 r0')
     assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_CASH')
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 14. fix-3: v4 --from-round dedup by content hashes + --supersede guard
+// ---------------------------------------------------------------------------
+test('14. fix-3：--from-round 重跑回 ALREADY_CORRECTED，內容不同須帶正確 --supersede（空手與有股票）', async t => {
+  // CLOSED_CASH
+  {
+    let fakeNow = Date.parse('2027-01-02T10:00:00+08:00')
+    const realDateNow = Date.now
+    Date.now = () => fakeNow
+    t.after(() => { Date.now = realDateNow })
+    const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+      contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+      reason: '週五 23:59 前未發行', source_refs: [],
+    }))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root, {
+      prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+      weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+      eventDate: '2026-12-29',
+    })
+    writeRound(f.root, 'ep84', 0, {
+      review: buildReviewMd({ result: '空手', approved: '2026-12-25 17:30', cashReason: '無符合標的', picks: [], prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤' }),
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    writeRound(f.root, 'ep84', 1, {
+      review: buildReviewMd({ result: '空手', approved: '2026-12-25 17:40', cashReason: '改寫空手原因', picks: [], prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤' }),
+      at: '2026-12-25T10:15:40.529187+00:00',
+    })
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認補登 EP84 空手', relay_evidence: 'fixture-fix3-cash' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const argsR0 = [
+      '--episode', 'ep84', '--status', 'CLOSED_CASH',
+      '--from-round', 'r0',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath,
+      '--write',
+    ]
+    const first = await recordMainlineCorrectionAsync(argsR0, f.root)
+    assert.equal(first.status, 'CLOSED_CASH')
+    // Rerun same --from-round r0 (different folder number 000002!) -> ALREADY_CORRECTED
+    const second = await recordMainlineCorrectionAsync(argsR0, f.root)
+    assert.equal(second.status, 'ALREADY_CORRECTED')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8')).owner_corrections.length, 1)
+
+    // Different round content without --supersede MUST fail
+    const argsR1 = [
+      '--episode', 'ep84', '--status', 'CLOSED_CASH',
+      '--from-round', 'r1',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath,
+      '--write',
+    ]
+    await assert.rejects(() => recordMainlineCorrectionAsync(argsR1, f.root), /這集已補登過，第 1 筆/)
+    await assert.rejects(() => recordMainlineCorrectionAsync([...argsR1, '--supersede', '9'], f.root), /--supersede.*不符/)
+
+    // Valid --supersede 1 appends row 2 cleanly
+    fakeNow += 1000
+    const superseded = await recordMainlineCorrectionAsync([...argsR1, '--supersede', '1'], f.root)
+    assert.equal(superseded.status, 'CLOSED_CASH')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8')).owner_corrections.length, 2)
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_CASH')
+  }
+
+  // CLOSED_POSITIONS
+  {
+    let fakeNow = Date.parse('2027-01-02T10:00:00+08:00')
+    const realDateNow = Date.now
+    Date.now = () => fakeNow
+    t.after(() => { Date.now = realDateNow })
+    const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
+    const missedRef = writeFile(f.root, 'ep84/research-mainline-shadow-settlement.json', jsonBuf({
+      contract_version: 'research-mainline-shadow-settlement-v1', strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+      episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, settled_at: '2026-12-26T00:05:00+08:00',
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE', window: null, results: [],
+      reason: '週五 23:59 前未發行', source_refs: [],
+    }))
+    const idx = JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+    idx.entries.push({ episode: 'ep84', cohort_kind: 'WEEKLY', sequence: 1, selection_date: '2026-12-25', issuance_ref: null, settlement_ref: { path: missedRef.path, sha256: missedRef.sha256 } })
+    writeFile(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX, jsonBuf(idx))
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL)))
+    writeSyntheticAmbushData(f.root, {
+      prevCloseDate: '2026-12-18', lastCloseDate: '2026-12-24',
+      weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+      eventDate: '2026-12-29',
+    })
+    writeRound(f.root, 'ep84', 0, {
+      review: buildReviewMd({
+        result: '選股', approved: '2026-12-25 17:30', cashReason: '無',
+        prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤',
+        picks: [{
+          code: '9901', name: '測試甲', market: '上市',
+          prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
+          reason: '假入選理由',
+          currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
+          prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
+          catalyst: '法說會', catalystDate: '2026-12-29', catalystUrl: 'https://example.com/mops/9901',
+          peer: '優於 9902 測試乙', invalidation: '跌破季線',
+        }],
+      }),
+      script: '本週提到測試甲與測試乙。',
+      at: '2026-12-25T10:00:40.529187+00:00',
+    })
+    const rulingPath = path.join(f.root, 'ruling.json')
+    fs.writeFileSync(rulingPath, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認補登 EP84 一檔', relay_evidence: 'fixture-fix3-pos-1' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const fetcher = makeSimulationFetcher(f.root)
+    const argsPos = [
+      '--episode', 'ep84', '--status', 'CLOSED_POSITIONS',
+      '--from-round', 'r0',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath,
+      '--write',
+    ]
+    const first = await recordMainlineCorrectionAsync(argsPos, f.root, { now: new Date(fakeNow), fetcher })
+    assert.equal(first.status, 'CLOSED_POSITIONS')
+    const second = await recordMainlineCorrectionAsync(argsPos, f.root, { now: new Date(fakeNow + 500), fetcher })
+    assert.equal(second.status, 'ALREADY_CORRECTED')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8')).owner_corrections.length, 1)
+
+    // Different ruling without --supersede MUST fail
+    const rulingPath2 = path.join(f.root, 'ruling-2.json')
+    fs.writeFileSync(rulingPath2, jsonBuf({
+      ruling: { date: '2026-12-25', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '本人確認更正 EP84 裁示', relay_evidence: 'fixture-fix3-pos-2' },
+      issuance_produced_at: '2026-12-25T10:00:40.529187+00:00',
+      issued_at_simulated: true,
+    }))
+    const argsPosChanged = [
+      '--episode', 'ep84', '--status', 'CLOSED_POSITIONS',
+      '--from-round', 'r0',
+      '--ambush-data', path.join(f.root, 'data/ambush-data/2026-12-24'),
+      '--ruling-file', rulingPath2,
+      '--write',
+    ]
+    await assert.rejects(() => recordMainlineCorrectionAsync(argsPosChanged, f.root, { now: new Date(fakeNow + 1000), fetcher }), /這集已補登過，第 1 筆/)
+    await assert.rejects(() => recordMainlineCorrectionAsync([...argsPosChanged, '--supersede', '2'], f.root, { now: new Date(fakeNow + 1000), fetcher }), /--supersede.*不符/)
+
+    // Valid --supersede 1 succeeds and appends row 2
+    fakeNow += 1000
+    const superseded = await recordMainlineCorrectionAsync([...argsPosChanged, '--supersede', '1'], f.root, { now: new Date(fakeNow), fetcher })
+    assert.equal(superseded.status, 'CLOSED_POSITIONS')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8')).owner_corrections.length, 2)
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_POSITIONS')
   }
 })

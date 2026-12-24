@@ -50,13 +50,13 @@ import {
   validateResearchMainlineIssuance,
 } from './lib/research-mainline-strategy.mjs'
 
-const usage = `record-research-mainline-correction.mjs --episode epNN --status (CLOSED_CASH | CLOSED_POSITIONS) (--issuance <path> | --from-round rK --ambush-data <dir>) --ruling-file <path> [--received-review <path>] [--picks-file <path>] (--dry-run | --write)
+const usage = `record-research-mainline-correction.mjs --episode epNN --status (CLOSED_CASH | CLOSED_POSITIONS) (--issuance <path> | --from-round rK --ambush-data <dir>) --ruling-file <path> [--received-review <path>] [--picks-file <path>] [--supersede <N>] (--dry-run | --write)
 先備份帳本，先預覽再寫入。輸入路徑相對於工作目錄。
 裁決檔 JSON 欄位為 ruling（沿用 amendment_authority.ruling）、issuance_produced_at（含時區）、issued_at_simulated（boolean）。
 v4 名單補登（如 EP84 配 v3 規則）僅允許走本改判工具；收據裡的收到時間必須早於進場日 09:00 Asia/Taipei，並與發行檔核對一致。
 可用 --from-round rK --ambush-data <dir> 直接由收稿輪次與選股料組出 v4 發行檔（不須手寫 JSON）。
 若發出去的名單與收到的那一輪不同，同時傳入 --received-review 與 --picks-file，兩邊雜湊都會留存，且會比對可解析的代號。
-同一集、同一份內容重跑回 ALREADY_CORRECTED，不重複追加。
+同一集、同一 status、同一裁示且四項來源雜湊（收據／自審檔／選股料說明檔／工具）相同時回 ALREADY_CORRECTED；內容不同時預設擋下，確定要再改判須加 --supersede <目前編號>。
 CLOSED_POSITIONS 須已到出場日 14:00 Asia/Taipei；--resume 會沿用已存的行情證據，不重抓。`
 
 const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n')
@@ -73,6 +73,7 @@ function parseOptions(argv) {
     'received-review': { type: 'string' },
     'picks-file': { type: 'string' },
     'reveal-episode': { type: 'string' },
+    supersede: { type: 'string' },
     'dry-run': { type: 'boolean' },
     write: { type: 'boolean' },
     resume: { type: 'boolean' },
@@ -145,19 +146,76 @@ function deriveCorrectionLock({ sourceEpisode, revealEpisode, issuance, issuance
   }
 }
 
-function findAlreadyCorrected(root, index, { episode, issuance, issuanceSha, status, ruling }) {
-  // M5: Idempotent rerun for v4 backfill corrections (e.g. EP84).
+function parseSupersedeArg(raw) {
+  if (raw == null) return null
+  if (!/^0*[1-9]\d*$/u.test(raw)) {
+    throw Error(`--supersede 格式不合法：${raw}（請填目前補登編號，例如 1 或 000001）`)
+  }
+  return Number(raw)
+}
+
+function v4ContentFingerprint(iss) {
+  const refs = Array.isArray(iss?.source_refs) ? iss.source_refs : []
+  const receipt = refs.find(r => r?.role === 'DELIVERY_RECEIPT')?.sha256 ?? null
+  const review = refs.find(r => r?.role === 'CANDIDATE_REVIEW')?.sha256 ?? null
+  const ambushManifest = refs.find(r => r?.role === 'AMBUSH_DATA' && path.posix.basename(String(r.path ?? '')) === '6-選股料-0-資料說明.json')?.sha256 ?? null
+  const tool = iss?.selection_provenance?.verifier_tool_sha256
+    ?? refs.find(r => r?.role === 'VERIFIER_TOOL')?.sha256
+    ?? null
+  const publishedPicks = refs.find(r => r?.role === 'PUBLISHED_PICKS')?.sha256 ?? null
+  return { receipt, review, ambushManifest, tool, publishedPicks }
+}
+
+function checkExistingV4Correction(root, index, { episode, issuance, issuanceSha, status, ruling, supersede = null, publishedPicksSha = null }) {
   // Retain existing JP-68 strict-monotonic-timestamp rejection for v1-v3 corrections.
   if (issuance?.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) return null
-  const existing = [...(index.owner_corrections ?? [])].reverse().find(row => row.episode === episode)
-  if (!existing) return null
-  if (
-    existing.issuance_ref?.sha256 === issuanceSha
-    && existing.status === status
-    && isDeepStrictEqual(existing.ruling, ruling)
-  ) {
+  const corrections = index.owner_corrections ?? []
+  let existingIdx = -1
+  for (let i = corrections.length - 1; i >= 0; i -= 1) {
+    if (corrections[i]?.episode === episode) {
+      existingIdx = i
+      break
+    }
+  }
+  const supersedeNum = parseSupersedeArg(supersede)
+  if (existingIdx < 0) {
+    if (supersedeNum !== null) {
+      throw Error(`${episode} 尚未補登過，不應帶 --supersede ${supersede}`)
+    }
+    return null
+  }
+  const existing = corrections[existingIdx]
+  const existingNum = existingIdx + 1
+  const existingFolder = String(existingNum).padStart(6, '0')
+  const sameMeta = existing.status === status && isDeepStrictEqual(existing.ruling, ruling)
+  const sameExactBytes = existing.issuance_ref?.sha256 === issuanceSha
+  let sameContentHashes = false
+  if (!sameExactBytes && existing.issuance_ref?.path) {
+    const existingIssPath = path.join(root, existing.issuance_ref.path)
+    if (fs.existsSync(existingIssPath)) {
+      const existingIss = JSON.parse(fs.readFileSync(existingIssPath, 'utf8'))
+      const fpOld = v4ContentFingerprint(existingIss)
+      const fpNew = v4ContentFingerprint(issuance)
+      const newPublished = fpNew.publishedPicks ?? publishedPicksSha
+      sameContentHashes = Boolean(fpNew.receipt && fpNew.review && fpNew.ambushManifest && fpNew.tool)
+        && fpNew.receipt === fpOld.receipt
+        && fpNew.review === fpOld.review
+        && fpNew.ambushManifest === fpOld.ambushManifest
+        && fpNew.tool === fpOld.tool
+        && newPublished === fpOld.publishedPicks
+    }
+  }
+  // Layer 1: Content-based idempotency (independent of numbered folder path).
+  if (sameMeta && (sameExactBytes || sameContentHashes)) {
     checkResearchMainlineStrategyState(root, episode)
     return { status: 'ALREADY_CORRECTED', episode, written: false, existing }
+  }
+  // Layer 2: Any different-content v4 re-correction requires explicit --supersede matching latest entry.
+  if (supersedeNum === null) {
+    throw Error(`這集已補登過，第 ${existingNum} 筆（${existingFolder}）；若確定要再改判，請加 --supersede ${existingNum}`)
+  }
+  if (supersedeNum !== existingNum) {
+    throw Error(`--supersede ${supersede} 與目前這集最新補登編號不符（目前是第 ${existingNum} 筆，${existingFolder}）`)
   }
   return null
 }
@@ -373,9 +431,10 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
   if (issuance.calls?.length !== 1 || issuance.calls[0]?.kind !== 'CASH') throw Error('需要一筆 CASH 名單')
   const { ruling, issuance_produced_at: rawProducedAt, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
   const issuance_produced_at = normalizeProducedAt(rawProducedAt, issuance)
-  // M5: Idempotent rerun check before creating a second row.
-  const already = findAlreadyCorrected(root, index, {
-    episode, issuance, issuanceSha: sha(issuanceBytes), status: values.status, ruling,
+  const publishedPicksSha = values['picks-file'] ? sha(fs.readFileSync(values['picks-file'])) : null
+  // Two-layer v4 idempotency + --supersede protection before creating a second row.
+  const already = checkExistingV4Correction(root, index, {
+    episode, issuance, issuanceSha: sha(issuanceBytes), status: values.status, ruling, supersede: values.supersede, publishedPicksSha,
   })
   if (already) return already
   validateCrossPolicyIfV4(root, index, entry, issuance)
@@ -474,9 +533,10 @@ export async function recordMainlineCorrectionAsync(
   }
   const issuance_produced_at = normalizeProducedAt(rawProducedAt, issuance)
 
-  // M5: Idempotent rerun check before appending another row.
-  const already = findAlreadyCorrected(root, index, {
-    episode, issuance, issuanceSha: sha(issuanceBytes), status: values.status, ruling,
+  const publishedPicksSha = values['picks-file'] ? sha(fs.readFileSync(values['picks-file'])) : null
+  // Two-layer v4 idempotency + --supersede protection before appending another row.
+  const already = checkExistingV4Correction(root, index, {
+    episode, issuance, issuanceSha: sha(issuanceBytes), status: values.status, ruling, supersede: values.supersede, publishedPicksSha,
   })
   if (already) return already
 
