@@ -145,6 +145,19 @@ def wd_label(iso_date):
     return '%s（%s）' % (iso_date, WEEKDAY_ZH[d.weekday()])
 
 
+def wd_short(iso_date):
+    d = dt.date.fromisoformat(iso_date)
+    return '%d/%d（%s）' % (d.month, d.day, WEEKDAY_ZH[d.weekday()])
+
+
+def fmt_day_span(days):
+    if not days:
+        return NO
+    if len(days) == 1:
+        return md_date(days[0])
+    return '%s 到 %s' % (md_date(days[0]), md_date(days[-1]))
+
+
 def latest_quarter_for(last_close_date):
     d = dt.date.fromisoformat(last_close_date)
     y, m, day = d.year, d.month, d.day
@@ -556,7 +569,11 @@ def _parse_twse_punish_rows(obj, window_start, window_end):
     data = obj.get('data') or []
     if not isinstance(fields, list) or not isinstance(data, list):
         raise ValueError('上市處置缺少 fields/data')
+    req_fields = {'證券代號', '證券名稱', '處置起迄時間', '處置內容'}
+    if not req_fields.issubset(fields):
+        raise ValueError('上市處置缺少必要欄位：%s' % '、'.join(sorted(req_fields - set(fields))))
     out = []
+    readable = 0
     for raw_row in data:
         if not isinstance(raw_row, list) or len(raw_row) != len(fields):
             continue
@@ -565,9 +582,11 @@ def _parse_twse_punish_rows(obj, window_start, window_end):
         name = str(r.get('證券名稱') or '').strip()
         cond = str(r.get('處置條件') or '')
         content = str(r.get('處置內容') or '')
+        s_iso, e_iso = _parse_disposal_period(r.get('處置起迄時間'))
+        if code and s_iso and e_iso:
+            readable += 1
         if _is_non_stock_security(code, name, cond):
             continue
-        s_iso, e_iso = _parse_disposal_period(r.get('處置起迄時間'))
         if not s_iso or not e_iso or s_iso > window_end or e_iso < window_start:
             continue
         out.append({
@@ -575,23 +594,31 @@ def _parse_twse_punish_rows(obj, window_start, window_end):
             'start': s_iso, 'end': e_iso,
             'interval': _extract_match_interval(content),
         })
+    if data and readable == 0:
+        raise ValueError('上市處置有資料但無任何可讀列')
     return out
 
 
 def _parse_tpex_disposal_rows(obj, window_start, window_end):
     if not isinstance(obj, list):
         raise ValueError('上櫃處置格式非陣列')
+    req_keys = {'SecuritiesCompanyCode', 'CompanyName', 'DispositionPeriod', 'DisposalCondition'}
     out = []
+    readable = 0
     for r in obj:
         if not isinstance(r, dict):
+            continue
+        if not req_keys.issubset(r.keys()):
             continue
         code = str(r.get('SecuritiesCompanyCode') or '').strip()
         name = str(r.get('CompanyName') or '').strip()
         reasons = str(r.get('DispositionReasons') or '')
         cond = str(r.get('DisposalCondition') or '')
+        s_iso, e_iso = _parse_disposal_period(r.get('DispositionPeriod'))
+        if code and s_iso and e_iso:
+            readable += 1
         if _is_non_stock_security(code, name, reasons):
             continue
-        s_iso, e_iso = _parse_disposal_period(r.get('DispositionPeriod'))
         if not s_iso or not e_iso or s_iso > window_end or e_iso < window_start:
             continue
         out.append({
@@ -599,6 +626,8 @@ def _parse_tpex_disposal_rows(obj, window_start, window_end):
             'start': s_iso, 'end': e_iso,
             'interval': _extract_match_interval(cond),
         })
+    if obj and readable == 0:
+        raise ValueError('上櫃處置有資料但無任何可讀列')
     return out
 
 
@@ -784,6 +813,8 @@ def build_ambush_data(
 
     # 2. 必備：兩天兩市場收盤（時限內各重試 2 次；仍失敗就整份失敗，不寫 6-選股料-*）
     quotes = {}
+    mi_codes = {}
+    q_codes = {}
     for d in (d0, d1):
         ymd = d.replace('-', '')
         y_m_d = d.replace('-', '/')
@@ -794,6 +825,7 @@ def build_ambush_data(
             save_bytes(raw_root / name, raw)
             return raw, _parse_twse_mi_index(raw, day)
         mi_raw, mi_map = fetch_required_with_retry(_load_mi, retries=2)
+        mi_codes[d] = set(mi_map.keys())
         record('上市收盤 %s' % d, mi_url, d, 'ok', raw_name=mi_name, digest=sha256_hex(mi_raw))
 
         q_url = TPEX_QUOTES.format(y_m_d=y_m_d)
@@ -803,6 +835,7 @@ def build_ambush_data(
             save_bytes(raw_root / name, raw)
             return raw, _parse_tpex_quotes(raw, day)
         q_raw, q_map = fetch_required_with_retry(_load_q, retries=2)
+        q_codes[d] = set(q_map.keys())
         record('上櫃收盤 %s' % d, q_url, d, 'ok', raw_name=q_name, digest=sha256_hex(q_raw))
 
         merged = {}
@@ -858,6 +891,22 @@ def build_ambush_data(
         except Exception as err:
             mark_source_failed('上櫃公司名冊', '解析失敗：%s' % err)
 
+    # 3a2. 筆數涵蓋率門檻（僅在該市場名冊 >= 100 檔時啟用）
+    twse_roster = {c for c, (_, mk) in co.items() if mk == '上市' and re.fullmatch(r'[1-9]\d{3}', c)}
+    tpex_roster = {c for c, (_, mk) in co.items() if mk == '上櫃' and re.fullmatch(r'[1-9]\d{3}', c)}
+    for mk_name, roster, by_day in (('上市', twse_roster, mi_codes), ('上櫃', tpex_roster, q_codes)):
+        if len(roster) >= 100:
+            for d in (d0, d1):
+                hit = len(roster & by_day[d])
+                if hit / len(roster) < 0.90:
+                    raise RuntimeError('%s收盤 %s 對到名冊比例過低（%d/%d，低於 90%%）' % (mk_name, d, hit, len(roster)))
+
+    def _check_flow_coverage(mk_name, day, parsed_map, roster):
+        if len(roster) >= 100:
+            hit = len(roster & set(parsed_map.keys()))
+            if hit / len(roster) < 0.60:
+                raise ValueError('%s三大法人 %s 對到名冊比例過低（%d/%d，低於 60%%）' % (mk_name, day, hit, len(roster)))
+
     # 3b. 月營收與產業（從資料年月動態算年月）
     rev = {}
     rev_ym = None
@@ -902,7 +951,9 @@ def build_ambush_data(
                 if cfile.is_file():
                     try:
                         cand = cfile.read_bytes()
-                        twse_fl[d] = _parse_twse_t86(cand, d)
+                        parsed_fl = _parse_twse_t86(cand, d)
+                        _check_flow_coverage('上市', d, parsed_fl, twse_roster)
+                        twse_fl[d] = parsed_fl
                         twse_ok_days.add(d)
                         t86_raw = cand
                         t86_status = 'cached'
@@ -913,7 +964,9 @@ def build_ambush_data(
                 try:
                     t86_raw = do_fetch(t86_url)
                     save_bytes(raw_root / t86_name, t86_raw)
-                    twse_fl[d] = _parse_twse_t86(t86_raw, d)
+                    parsed_fl = _parse_twse_t86(t86_raw, d)
+                    _check_flow_coverage('上市', d, parsed_fl, twse_roster)
+                    twse_fl[d] = parsed_fl
                     twse_ok_days.add(d)
                     if not is_last:
                         save_bytes(cache_root / t86_name, t86_raw)
@@ -936,7 +989,9 @@ def build_ambush_data(
                 if cfile.is_file():
                     try:
                         cand = cfile.read_bytes()
-                        tpex_fl[d] = _parse_tpex_insti(cand, d)
+                        parsed_fl = _parse_tpex_insti(cand, d)
+                        _check_flow_coverage('上櫃', d, parsed_fl, tpex_roster)
+                        tpex_fl[d] = parsed_fl
                         tpex_ok_days.add(d)
                         id_raw = cand
                         id_status = 'cached'
@@ -947,7 +1002,9 @@ def build_ambush_data(
                 try:
                     id_raw = do_fetch(id_url)
                     save_bytes(raw_root / id_name, id_raw)
-                    tpex_fl[d] = _parse_tpex_insti(id_raw, d)
+                    parsed_fl = _parse_tpex_insti(id_raw, d)
+                    _check_flow_coverage('上櫃', d, parsed_fl, tpex_roster)
+                    tpex_fl[d] = parsed_fl
                     tpex_ok_days.add(d)
                     if not is_last:
                         save_bytes(cache_root / id_name, id_raw)
@@ -1205,11 +1262,11 @@ def build_ambush_data(
             notes.append('%s 除權息，漲跌沒有還原' % exw[c][5:])
 
         fl_complete = twse_flow_complete if mk == '上市' else tpex_flow_complete
+        fl_ok_days = twse_ok_days if mk == '上市' else tpex_ok_days
         fl_src = twse_fl if mk == '上市' else tpex_fl
+        def shares_to_lots(v):
+            return int((v / Decimal('1000')).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
         if fl_complete:
-            def shares_to_lots(v):
-                return int((v / Decimal('1000')).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
-
             present = [fl_src[d][c] for d in week_days if c in fl_src[d]]
             if present:
                 totals = [shares_to_lots(sum(v[i] for v in present)) for i in range(4)]
@@ -1220,6 +1277,16 @@ def build_ambush_data(
                 f_daily = ' '.join('0' for _ in week_days)
                 t_daily = ' '.join('0' for _ in week_days)
             fl_cols = [*totals, f_daily, t_daily]
+        elif fl_ok_days:
+            f_daily = ' '.join(
+                (str(shares_to_lots(fl_src[d][c][0])) if c in fl_src[d] else '0') if d in fl_ok_days else NO
+                for d in week_days
+            )
+            t_daily = ' '.join(
+                (str(shares_to_lots(fl_src[d][c][1])) if c in fl_src[d] else '0') if d in fl_ok_days else NO
+                for d in week_days
+            )
+            fl_cols = [NO, NO, NO, NO, f_daily, t_daily]
         else:
             fl_cols = [NO, NO, NO, NO, NO, NO]
 
@@ -1479,15 +1546,19 @@ def build_ambush_data(
         '## 已經知道缺的',
     ]
     if not institutional_complete:
-        miss_mk = []
-        if not twse_flow_complete:
-            miss_mk.append('上市')
-        if not tpex_flow_complete:
-            miss_mk.append('上櫃')
-        if feed_number == 2:
-            md_lines.append('- %s三大法人到 18:40 仍未齊全，相關欄位寫「沒有」（今日無下一包）。' % '、'.join(miss_mk))
-        else:
-            md_lines.append('- %s三大法人尚未齊全，相關欄位寫「沒有」，18:40 那包會再重產更新。' % '、'.join(miss_mk))
+        for mk_name, ok_days, site in (('上市', twse_ok_days, '證交所官網'), ('上櫃', tpex_ok_days, '櫃買官網')):
+            miss_days = [d for d in week_days if d not in ok_days]
+            if not miss_days:
+                continue
+            have_days = [d for d in week_days if d in ok_days]
+            miss_str = '、'.join(wd_short(d) for d in miss_days)
+            have_note = ('每日欄已有 %s。' % fmt_day_span(have_days)) if have_days else ''
+            if feed_number == 2:
+                md_lines.append('- %s三大法人到 18:40 仍缺 %s（今日無下一包），整週合計四欄寫「沒有」。%s' % (mk_name, miss_str, have_note))
+            elif mk_name == '上市' and miss_days == [d1]:
+                md_lines.append('- 上市三大法人缺 %s，證交所大約 16:15 後才公布；要用就到證交所官網補那一天，或等 18:40 那包。%s' % (wd_short(d1), have_note))
+            else:
+                md_lines.append('- %s三大法人缺 %s，整週合計四欄寫「沒有」；要用就到%s補缺的日子，或等 18:40 那包。%s' % (mk_name, miss_str, site, have_note))
     md_lines.append('- 最後交易日（%s）的投信／三大法人數字，證交所晚上仍可能修正，請留意 `6-選股料-0-資料說明.json` 的抓取時間。' % d1)
     if 'news' not in files_meta:
         md_lines.append('- 重大公告這次沒有抓到，略過 `6-選股料-4-重大公告.csv`。')
@@ -1537,10 +1608,20 @@ def build_ambush_data(
         else:
             md_lines.append('下週 %d 個交易日（%s 到 %s）目前名單沒有碰到處置期的普通股。權證和可轉債沒有列。' % (
                 len(window_days), md_date(window_days[0]), md_date(window_days[-1])))
+    not_listed_parts = []
+    if twse_punish_date:
+        not_listed_parts.append('上市 %s' % md_date(twse_punish_date))
+    if tpex_disp_date:
+        not_listed_parts.append('上櫃 %s' % md_date(tpex_disp_date))
+    not_listed_line = (
+        '- 不在表上，只代表 %s 以前沒有被公布；之後還可能有新的。' % '、'.join(not_listed_parts)
+        if not_listed_parts else
+        '- 本次處置名單缺件，請自行查證交所與櫃買公告。'
+    )
     md_lines += [
         '',
         '- 處置就是交易所因為漲跌或成交異常，改成隔幾分鐘才撮合一次，買賣會比較不順。這張表只講事實，要不要避開由你判斷。',
-        '- 不在表上，只代表 %s 以前沒有被公布；之後還可能有新的。' % md_date(twse_punish_date or tpex_disp_date or d1),
+        not_listed_line,
         '- 工具不會查這張表，選定的股票請自己對一次。',
     ]
     (out / '6-選股料-0-先看說明.md').write_text('\n'.join(md_lines) + '\n', encoding='utf-8')

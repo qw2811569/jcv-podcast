@@ -399,9 +399,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     : (coreReady && boundCount > 0)
   const ambushNote = (packet.slot === 'fri' && !dryrun)
     ? `這集的選股料收盤日是 ${expectedNumbersDate}（主包送完後另批送進 inbox）；\`6-選股料-0-先看說明.md\` 第一行的集數（${episode.toUpperCase()}）和收盤日不一樣，就是上一次的，不要用。` +
-      (feedNumber === 2
-        ? '本批主包送完後會另批更新選股料（補齊三大法人），不影響主包。'
-        : '16:20 還沒有本集的選股料，這格寫空手，原因寫「選股料沒到」，不跑工具。正式帳會記漏發，這是程式端的事，不是你寫錯。')
+      (feedNumber === 2 ? '本批主包送完後會另批更新選股料（補齊三大法人），不影響主包。' : '') +
+      '等到 16:20，或你讀到主包之後 10 分鐘，取較晚的那個；等的時候先寫別的段落，再回來看一次。那時還沒有本集的選股料，才寫空手，原因寫「選股料沒到」，不跑工具。正式帳會記漏發，這是程式端的事，不是你寫錯。'
     : ''
   const allowNumbersFirst = !supplement && feedNumber === 1 && !lateFirst
   const ready = supplement

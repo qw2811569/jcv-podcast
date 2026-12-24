@@ -1390,7 +1390,7 @@ AMBUSH_BUILDER = Path(__file__).parent / 'build-ambush-data.py'
 AMBUSH_BUILD_DEADLINE_SECONDS = 240
 AMBUSH_WAIT_SECONDS = 360
 AMBUSH_UPLOAD_TIMEOUT = 120
-AMBUSH_EARLY_UPLOAD_TIMEOUT = 60
+AMBUSH_EARLY_UPLOAD_TIMEOUT = 120
 DEFAULT_AMBUSH_BUILDER = AMBUSH_BUILDER
 
 
@@ -1487,18 +1487,23 @@ def alert_ambush_failure(summary, *, notification_root=None, runner=None):
 def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_WAIT_SECONDS,
                          upload_timeout=AMBUSH_UPLOAD_TIMEOUT, reader_factory=feed_reader,
                          lock_retries=6, lock_interval=10, sleep=time.sleep,
+                         unknown_wait=5, notify_on_failure=True,
                          uploader_runner=subprocess.run, alert_runner=None, notification_root=None):
     """Wait in-process after main pack upload finishes, verify SHA, and upload ambush CSVs as a separate batch."""
     if not job:
         return None
     base = {'episode': episode, 'air_date': job['air_date'], 'feed_number': job['feed_number']}
 
-    def fail(status, state_label, reason, *, mixed_state=False):
+    def fail(status, state_label, reason, *, mixed_state=False, non_retryable=False):
         summary = {
             **base, 'status': status, 'state_label': state_label,
             'reason': feed_status.redact(str(reason)), 'mixed_state': bool(mixed_state),
+            'non_retryable': bool(non_retryable),
         }
-        summary['notification'] = alert_ambush_failure(summary, notification_root=notification_root, runner=alert_runner)
+        if notify_on_failure or non_retryable:
+            summary['notification'] = alert_ambush_failure(summary, notification_root=notification_root, runner=alert_runner)
+        else:
+            summary['notification'] = {'action': 'deferred_to_final_attempt'}
         return summary
 
     if job.get('spawn_error'):
@@ -1646,20 +1651,20 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
                     fname = row['relative_path']
                     same = [item for item in children if item.get('name') == fname]
                     if len(same) > 1:
-                        return fail('PREFLIGHT_FAILED', '失敗', f'FILE_NAME_AMBIGUOUS: {fname}')
+                        return fail('PREFLIGHT_FAILED', '失敗', f'FILE_NAME_AMBIGUOUS: {fname}', non_retryable=True)
                     if len(same) == 1:
                         existing = same[0]
                         if existing.get('mime_type') == FOLDER_MIME:
-                            return fail('PREFLIGHT_FAILED', '失敗', f'FILE_NAME_IS_FOLDER: {fname}')
+                            return fail('PREFLIGHT_FAILED', '失敗', f'FILE_NAME_IS_FOLDER: {fname}', non_retryable=True)
                         if existing.get('mime_type') != row['mime']:
-                            return fail('PREFLIGHT_FAILED', '失敗', f'EXISTING_MIME_MISMATCH: {fname}')
+                            return fail('PREFLIGHT_FAILED', '失敗', f'EXISTING_MIME_MISMATCH: {fname}', non_retryable=True)
                         existing_raw = drive.raw(existing)
                         if sha256(existing_raw) == row['sha256']:
                             skipped.append(fname)
                             continue
                     upload_rows.append(row)
             except Exception as error:
-                return fail('UPLOAD_FAILED', '失敗', f'{type(error).__name__}: {error}')
+                return fail('UPLOAD_FAILED', '失敗', f'{type(error).__name__}: {error}', non_retryable=_is_non_retryable(error))
             finally:
                 if drive is not None:
                     try:
@@ -1670,6 +1675,10 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
             if not upload_rows:
                 return {**base, 'status': 'DONE', 'files': [], 'skipped': skipped}
 
+            # Preflight counts against upload_timeout; stop cleanly if < 10s remain.
+            if (upload_deadline - time.monotonic()) < 10.0:
+                return fail('PREFLIGHT_TIMEOUT', '失敗', '動手前檢查逾時，沒動到 Drive', mixed_state=False, non_retryable=False)
+
             attempt = out_dir / 'drive-api-upload'
             if attempt.exists() or attempt.is_symlink():
                 stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
@@ -1679,15 +1688,55 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
                 return {**base, 'status': 'DONE', 'files': [r['relative_path'] for r in upload_rows], 'skipped': skipped, 'receipt': str(upload_receipt)}
             reason = value.get('error') or value.get('reason') or value.get('code') or (f'uploader exit={code}' if code is not None else 'UPLOADER_TIMEOUT')
             partial = (code is None) or (value.get('write_state') in {'CONFIRMED_PARTIAL', 'UNKNOWN'}) or bool(value.get('created'))
+            is_unknown = (code is None) or (value.get('write_state') == 'UNKNOWN')
+            non_retry = _is_non_retryable(reason)
             # Retry once from the beginning if within budget and error is not structural/auth.
-            if not _is_non_retryable(reason) and (upload_deadline - time.monotonic()) >= 10.0:
-                retry_attempt = attempt.with_name(attempt.name + '-retry')
-                code2, value2, receipt2 = _run_uploader(upload_rows, retry_attempt, max(1.0, upload_deadline - time.monotonic()))
-                if code2 == 0 and value2.get('status') == 'DONE':
-                    return {**base, 'status': 'DONE', 'files': [r['relative_path'] for r in upload_rows], 'skipped': skipped, 'receipt': str(receipt2), 'retried': True}
-                reason = value2.get('error') or value2.get('reason') or value2.get('code') or (f'uploader exit={code2}' if code2 is not None else 'UPLOADER_TIMEOUT')
-                partial = partial or (code2 is None) or (value2.get('write_state') in {'CONFIRMED_PARTIAL', 'UNKNOWN'}) or bool(value2.get('created'))
-            return fail('UPLOAD_FAILED', '失敗', reason, mixed_state=partial)
+            if not non_retry:
+                retry_rows = list(upload_rows)
+                if is_unknown:
+                    if (upload_deadline - time.monotonic()) < (unknown_wait + 10.0):
+                        return fail('UPLOAD_FAILED', '失敗', reason, mixed_state=partial, non_retryable=False)
+                    sleep(unknown_wait)
+                    drive_re = None
+                    try:
+                        drive_re = reader_factory()
+                        children_re = [item for item in drive_re.children(INBOX_FOLDER) if not item.get('trashed')]
+                        retry_rows = []
+                        already_landed = []
+                        for row in upload_rows:
+                            fname = row['relative_path']
+                            same = [item for item in children_re if item.get('name') == fname]
+                            if len(same) > 1:
+                                return fail('UPLOAD_FAILED', '失敗', f'FILE_NAME_AMBIGUOUS: {fname}', mixed_state=True, non_retryable=True)
+                            if len(same) == 1:
+                                existing = same[0]
+                                if existing.get('mime_type') == FOLDER_MIME:
+                                    return fail('UPLOAD_FAILED', '失敗', f'FILE_NAME_IS_FOLDER: {fname}', mixed_state=True, non_retryable=True)
+                                if existing.get('mime_type') != row['mime']:
+                                    return fail('UPLOAD_FAILED', '失敗', f'EXISTING_MIME_MISMATCH: {fname}', mixed_state=True, non_retryable=True)
+                                if sha256(drive_re.raw(existing)) == row['sha256']:
+                                    already_landed.append(fname)
+                                    continue
+                            retry_rows.append(row)
+                    except Exception as error:
+                        return fail('UPLOAD_FAILED', '失敗', f'{type(error).__name__}: {error}', mixed_state=True, non_retryable=_is_non_retryable(error))
+                    finally:
+                        if drive_re is not None:
+                            try:
+                                drive_re.close()
+                            except Exception:
+                                pass
+                    if not retry_rows:
+                        return {**base, 'status': 'DONE', 'files': [], 'skipped': skipped + already_landed, 'retried': True}
+                if (upload_deadline - time.monotonic()) >= 10.0:
+                    retry_attempt = attempt.with_name(attempt.name + '-retry')
+                    code2, value2, receipt2 = _run_uploader(retry_rows, retry_attempt, max(1.0, upload_deadline - time.monotonic()))
+                    if code2 == 0 and value2.get('status') == 'DONE':
+                        return {**base, 'status': 'DONE', 'files': [r['relative_path'] for r in retry_rows], 'skipped': skipped, 'receipt': str(receipt2), 'retried': True}
+                    reason = value2.get('error') or value2.get('reason') or value2.get('code') or (f'uploader exit={code2}' if code2 is not None else 'UPLOADER_TIMEOUT')
+                    partial = partial or (code2 is None) or (value2.get('write_state') in {'CONFIRMED_PARTIAL', 'UNKNOWN'}) or bool(value2.get('created'))
+                    non_retry = _is_non_retryable(reason)
+            return fail('UPLOAD_FAILED', '失敗', reason, mixed_state=partial, non_retryable=non_retry)
     return fail('LOCK_BUSY', '寫入鎖忙碌，未上傳', 'DRIVE_WRITER_BUSY')
 
 
@@ -3474,31 +3523,36 @@ def main(argv=None):
                    or rec_main.get('episode'))
         ambush_delivered = False
 
-        def _deliver_ambush(timeout_limit):
+        def _deliver_ambush(timeout_limit, *, notify_on_failure=True):
             nonlocal ambush_delivered
-            ambush_delivered = True
             try:
                 ambush_summary = deliver_ambush_batch(
-                    ambush_job, args.state_root, episode=ep_main, upload_timeout=timeout_limit,
+                    ambush_job, args.state_root, episode=ep_main,
+                    upload_timeout=timeout_limit, notify_on_failure=notify_on_failure,
                 )
             except Exception as error:
                 ambush_summary = {
                     'episode': ep_main, 'air_date': slot[0], 'feed_number': feed_number_for(now),
                     'status': 'POST_BATCH_ERROR', 'state_label': '失敗',
-                    'reason': f'{type(error).__name__}: {error}',
+                    'reason': f'{type(error).__name__}: {error}', 'non_retryable': False,
                 }
-                ambush_summary['notification'] = alert_ambush_failure(ambush_summary)
+                if notify_on_failure:
+                    ambush_summary['notification'] = alert_ambush_failure(ambush_summary)
+                else:
+                    ambush_summary['notification'] = {'action': 'deferred_to_final_attempt'}
             if ambush_summary is not None:
+                if ambush_summary.get('status') == 'DONE' or ambush_summary.get('non_retryable') is True:
+                    ambush_delivered = True
                 print(json.dumps({'ambush_batch': ambush_summary}, ensure_ascii=False), file=sys.stderr, flush=True)
 
         if can_ambush:
             if not needs_supp:
-                _deliver_ambush(AMBUSH_UPLOAD_TIMEOUT)
+                _deliver_ambush(AMBUSH_UPLOAD_TIMEOUT, notify_on_failure=True)
             else:
                 ready_now = ambush_job.get('proc') is not None and ambush_job['proc'].poll() is not None
                 early_cutoff = datetime.datetime.fromisoformat(slot[0] + 'T16:20:00').replace(tzinfo=TAIPEI)
                 if ready_now and datetime.datetime.now(TAIPEI) <= early_cutoff:
-                    _deliver_ambush(AMBUSH_EARLY_UPLOAD_TIMEOUT)
+                    _deliver_ambush(AMBUSH_EARLY_UPLOAD_TIMEOUT, notify_on_failure=False)
         if needs_supp:
             record = rec_main
             supp_key = f"{record['date']}-{record['slot']}-supplement"

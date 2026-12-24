@@ -468,7 +468,8 @@ assert.ok(m86.files.every(f => !f.file_name.startsWith('6-選股料-')))
 const note86 = fs.readFileSync(path.join(tmp, 'p86/inbox/START-HERE-EP86.md'), 'utf8')
 assert.ok(note86.includes('這集的選股料收盤日是 2026-12-24'))
 assert.ok(note86.includes('就是上一次的，不要用'))
-assert.ok(note86.includes('16:20 還沒有本集的選股料，這格寫空手，原因寫「選股料沒到」'))
+assert.ok(note86.includes('等到 16:20，或你讀到主包之後 10 分鐘，取較晚的那個'))
+assert.ok(note86.includes('才寫空手，原因寫「選股料沒到」'))
 assert.ok(!note86.includes('看失敗通知'))
 assert.ok(!note86.includes('等下一批'))
 assert.ok(note86.includes('EP86 起「偷偷埋伏」由你選，照 method/app-writing-rules.md'))
@@ -995,9 +996,9 @@ console.log('OK')
                 dc.main(['--state-root', str(state), '--run-root', str(runs)])
             return order, af.called, stderr_buf.getvalue()
 
-        # Early + already built -> ambush FIRST with 60s timeout
+        # Early + already built -> ambush FIRST with 120s timeout
         order1, _, _ = run_case('ep86', '2027-01-01', (15, 50), True)
-        self.assertEqual(order1, [('ambush', 60), ('supplement', None)])
+        self.assertEqual(order1, [('ambush', 120), ('supplement', None)])
         # Still running -> supplement FIRST, then ambush with 120s timeout
         order2, _, _ = run_case('ep86', '2027-01-01', (15, 50), False)
         self.assertEqual(order2, [('supplement', None), ('ambush', 120)])
@@ -1168,6 +1169,227 @@ console.log('OK')
         )
         self.assertEqual({s['欄位']: s for s in m_new['sources']}['上市處置股票']['狀態'], 'failed')
         self.assertIn('缺件：上市處置股票', (out_new / '6-選股料-0-先看說明.md').read_text(encoding='utf-8'))
+
+    def test_fix11_early_retry_unknown_preflight_disposal_coverage_and_partial_flows(self):
+        import contextlib
+        import io
+        dc_spec = importlib.util.spec_from_file_location('dc_fix11', ROOT / 'podcast/tools/drive-cycle.py')
+        dc = importlib.util.module_from_spec(dc_spec)
+        dc_spec.loader.exec_module(dc)
+
+        # 1. Major 1: early failure defers alert and retries after supplement; non_retryable stops & alerts once
+        class DoneProc:
+            def poll(self): return 0
+            def wait(self, timeout=None): return 0
+            def terminate(self): pass
+            def kill(self): pass
+
+        def run_early_retry(seq):
+            base = self.root / f'f11-er-{len(seq)}-{seq[0]["status"]}-{seq[0].get("non_retryable", False)}'
+            state = base / 'state'; runs = base / 'runs'
+            state.mkdir(parents=True); runs.mkdir(parents=True)
+            calls = []
+            alerts = []
+            done = {
+                'status': 'DONE', 'date': '2027-01-01', 'slot': 'fri', 'feed_number': 1,
+                'episode': 'ep86', 'preparation': {'status': 'READY_PARTIAL', 'episode': 'ep86', 'core_ready': False},
+                'upload': {'status': 'DONE', 'episode': 'ep86'},
+            }
+            fake_job = {'proc': DoneProc(), 'log_fh': None, 'log_path': base / 'a.log', 'out_dir': base / 'a', 'started': 0.0, 'air_date': '2027-01-01', 'feed_number': 1, 'spawn_error': None}
+            class FakeClock(dt.datetime):
+                n = 0
+                @classmethod
+                def now(cls, tz=None):
+                    cls.n += 1
+                    h, mi = (15, 40) if cls.n == 1 else (15, 50)
+                    return cls(2027, 1, 1, h - 8, mi, tzinfo=dt.timezone.utc).astimezone(tz)
+            def fake_deliver(*a, **kw):
+                res = seq[len(calls)]
+                calls.append(('ambush', kw.get('upload_timeout'), kw.get('notify_on_failure')))
+                if res['status'] != 'DONE' and (kw.get('notify_on_failure') or res.get('non_retryable')):
+                    alerts.append(res['status'])
+                return res
+            with patch.object(dc.datetime, 'datetime', FakeClock), \
+                    patch.object(dc.platform, 'system', return_value='Darwin'), \
+                    patch.object(dc, 'require_development_host'), \
+                    patch.object(dc, 'DRIVE_API_BASE', None), \
+                    patch.object(dc, 'start_ambush_build', return_value=fake_job), \
+                    patch.object(dc, 'execute_slot', return_value=done), \
+                    patch.object(dc, 'execute_supplement', return_value={'status': 'NO_NEW_FILES'}), \
+                    patch.object(dc, 'deliver_ambush_batch', side_effect=fake_deliver), \
+                    patch.object(dc, 'after_feed', return_value=None), \
+                    patch.object(dc, 'record_stop_alert'), \
+                    contextlib.redirect_stdout(io.StringIO()), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                dc.main(['--state-root', str(state), '--run-root', str(runs)])
+            return calls, alerts
+
+        c1, a1 = run_early_retry([
+            {'status': 'UPLOAD_FAILED', 'non_retryable': False},
+            {'status': 'UPLOAD_FAILED', 'non_retryable': False},
+        ])
+        self.assertEqual(c1, [('ambush', 120, False), ('ambush', 120, True)])
+        self.assertEqual(a1, ['UPLOAD_FAILED'])
+        c2, a2 = run_early_retry([
+            {'status': 'PREFLIGHT_FAILED', 'non_retryable': True},
+        ])
+        self.assertEqual(c2, [('ambush', 120, False)])
+        self.assertEqual(a2, ['PREFLIGHT_FAILED'])
+
+        # 2. Minor 1 & 2: UNKNOWN waits & re-lists before retry; preflight leaving < 10s returns PREFLIGHT_TIMEOUT
+        amb_dir = self.root / 'f11-amb'
+        mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=amb_dir, cache_dir=self.root / 'f11-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(base_state()), sleep=lambda _: None,
+        )
+        state_root = self.root / 'f11-state'; state_root.mkdir()
+        job = {'proc': DoneProc(), 'log_fh': None, 'log_path': self.root / 'f11.log', 'out_dir': amb_dir, 'started': 0.0, 'air_date': '2026-12-25', 'feed_number': 1, 'spawn_error': None}
+        all_names = [
+            '6-選股料-1-全市場.csv', '6-選股料-2-下週事件.csv', '6-選股料-3-財報.csv',
+            '6-選股料-4-重大公告.csv', '6-選股料-5-備用輕量.csv', '6-選股料-0-先看說明.md', '6-選股料-0-資料說明.json',
+        ]
+        sleeps = []
+        reader_calls = {'n': 0}
+        class ReListReader:
+            def children(self, parent):
+                reader_calls['n'] += 1
+                if reader_calls['n'] == 1:
+                    return []
+                return [{'id': f'id{i}', 'name': n, 'mime_type': dc.AMBUSH_FEED_MIMES[n], 'trashed': False} for i, n in enumerate(all_names)]
+            def raw(self, meta):
+                return (amb_dir / meta['name']).read_bytes()
+            def close(self): pass
+        def unknown_uploader(cmd, **kw):
+            rcp = Path(cmd[cmd.index('--receipt') + 1])
+            rcp.write_text(json.dumps({'status': 'STOPPED', 'write_state': 'UNKNOWN', 'error': 'UPLOAD_RESULT_UNKNOWN'}), encoding='utf-8')
+            return subprocess.CompletedProcess(cmd, 3, '', '')
+        alerts_m = []
+        res_unk = dc.deliver_ambush_batch(
+            job, state_root, episode='ep86', upload_timeout=60, unknown_wait=5,
+            reader_factory=ReListReader, uploader_runner=unknown_uploader,
+            sleep=lambda s: sleeps.append(s),
+            alert_runner=lambda cmd, **kw: (alerts_m.append(cmd[-1]), subprocess.CompletedProcess(cmd, 0, '{"action":"sent"}', ''))[1],
+        )
+        self.assertEqual(res_unk['status'], 'DONE')
+        self.assertEqual(sleeps, [5])
+        self.assertEqual(reader_calls['n'], 2)
+        self.assertEqual(alerts_m, [])
+
+        class SlowPreflightReader:
+            def children(self, parent):
+                return []
+            def raw(self, meta): return b''
+            def close(self): pass
+        t_pf = iter([0.0, 55.0, 55.0])
+        with patch.object(dc.time, 'monotonic', side_effect=lambda: next(t_pf, 55.0)):
+            res_pf = dc.deliver_ambush_batch(
+                job, state_root, episode='ep86', upload_timeout=60,
+                reader_factory=SlowPreflightReader, uploader_runner=self.fail,
+                alert_runner=lambda cmd, **kw: (alerts_m.append(cmd[-1]), subprocess.CompletedProcess(cmd, 0, '{"action":"sent"}', ''))[1],
+            )
+        self.assertEqual(res_pf['status'], 'PREFLIGHT_TIMEOUT')
+        self.assertFalse(res_pf['mixed_state'])
+        self.assertIn('沒動到 Drive', res_pf['reason'])
+
+        # 3. Minor 4 & 5: disposal missing fields / unreadable rows -> failed; separate market dates in closing bullet
+        st_bad_d = base_state()
+        st_bad_d['punish_override'] = {
+            'stat': 'OK',
+            'title': '公布處置有價證券資訊 (115/12/24 至 115/12/28)\n資訊更新日期：115/12/24',
+            'fields': ['編號', '錯誤欄'],
+            'data': [[1, 'bad']],
+        }
+        out_bd = self.root / 'f11-bad-disp'
+        m_bd = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out_bd, cache_dir=self.root / 'f11-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(st_bad_d), sleep=lambda _: None,
+        )
+        self.assertEqual({s['欄位']: s for s in m_bd['sources']}['上市處置股票']['狀態'], 'failed')
+        self.assertIn('缺件：上市處置股票', (out_bd / '6-選股料-0-先看說明.md').read_text(encoding='utf-8'))
+        g_sep = (amb_dir / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('上市 12/24、上櫃 12/23 以前沒有被公布', g_sep)
+
+        # 4. Minor 6: 120-stock fake roster (9101..9220) coverage thresholds
+        codes120 = [f'{i}' for i in range(9101, 9221)]
+        def make_120_fetcher(close_keep, flow_keep):
+            base_f = make_fake_fetcher(base_state())
+            def f(url, data=None, headers=None, timeout=30.0):
+                if 't187ap03_L' in url:
+                    return json.dumps([{'公司代號': c, '公司簡稱': f'假{c}'} for c in codes120], ensure_ascii=False).encode('utf-8')
+                if 'MI_INDEX' in url:
+                    ymd = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)['date'][0]
+                    return json.dumps({
+                        'stat': 'OK', 'date': ymd,
+                        'tables': [{'title': '每日收盤行情(全部)', 'fields': ['證券代號', '證券名稱', '收盤價'],
+                                    'data': [[c, f'假{c}', '100.00'] for c in codes120[:close_keep]]}],
+                    }, ensure_ascii=False).encode('utf-8')
+                if '/fund/T86' in url:
+                    ymd = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)['date'][0]
+                    fields = ['證券代號', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數']
+                    n = flow_keep if ymd == '20261224' else 120
+                    rows = [[c, '1000', '0', '1000', '0', '2000'] for c in codes120[:n]]
+                    return json.dumps({'stat': 'OK', 'date': ymd, 'fields': fields, 'data': rows}, ensure_ascii=False).encode('utf-8')
+                return base_f(url, data=data, headers=headers, timeout=timeout)
+            return f
+
+        out_low_close = self.root / 'f11-low-close'
+        with self.assertRaisesRegex(RuntimeError, '低於 90%'):
+            mod.build_ambush_data(
+                air_date='2026-12-25', out_dir=out_low_close, cache_dir=self.root / 'f11-c120',
+                holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+                fetcher=make_120_fetcher(100, 120), sleep=lambda _: None,
+            )
+        self.assertFalse((out_low_close / '6-選股料-0-資料說明.json').exists())
+
+        out_low_flow = self.root / 'f11-low-flow'
+        m_lf = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out_low_flow, cache_dir=self.root / 'f11-c120',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=make_120_fetcher(115, 60), sleep=lambda _: None,
+        )
+        self.assertEqual({s['欄位']: s for s in m_lf['sources']}['上市三大法人 2026-12-24']['狀態'], 'failed')
+        self.assertIn('證交所大約 16:15 後才公布', (out_low_flow / '6-選股料-0-先看說明.md').read_text(encoding='utf-8'))
+
+        # 5. Partial-day institutional flows: Mon-Thu kept, Fri = 沒有, weekly totals = 沒有; v1.0.2 reads cleanly
+        st_pf = base_state()
+        st_pf['fail_t86'] = {'20261224'}
+        out_part = self.root / 'f11-partial'
+        mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out_part, cache_dir=self.root / 'f11-pcache',
+            holiday_files=[H2026, H2027], feed_number=1, spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(st_pf), sleep=lambda _: None,
+        )
+        with (out_part / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
+            mk_rows = {r['代號']: r for r in csv.DictReader(f)}
+        self.assertEqual(mk_rows['9901']['外資買賣超(張)'], '沒有')
+        self.assertEqual(mk_rows['9901']['投信每日(張)'], '1 2 3 沒有')
+        g_part = (out_part / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('上市三大法人缺 12/24（四），證交所大約 16:15 後才公布', g_part)
+        self.assertIn('每日欄已有 12/21 到 12/23', g_part)
+        picks_path = self.root / 'f11-picks.json'
+        picks_path.write_text(json.dumps({
+            '結果': '選股', '誰選的': '寫稿對話', '模型': 'test', '本人說好': '還沒', '空手原因': '',
+            '候選池': [
+                {'代號': '9901', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': '法說'},
+                {'代號': '9902', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '同業'},
+            ],
+            '入選': [{
+                '代號': '9901', '入選理由': '測試', '下週催化': '線上法說', '催化日期': '2026-12-29',
+                '催化出處': 'https://example.test/ev1', '和同業比': '穩定', '失效條件': '下修',
+            }],
+        }, ensure_ascii=False), encoding='utf-8')
+        v102 = ROOT / 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.2.py'
+        out_w = self.root / 'f11-v102-out'
+        wr = subprocess.run(
+            [sys.executable, '-I', str(v102), '寫出', '--data', str(out_part), '--picks', str(picks_path), '--out', str(out_w)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(wr.returncode, 0, wr.stdout + wr.stderr)
+        card = json.loads((out_w / '偷偷埋伏-圖卡.json').read_text(encoding='utf-8'))
+        self.assertIsNone(card[0]['t_week'])
+        self.assertEqual(card[0]['t'], [1, 2, 3, None])
 
 
 if __name__ == '__main__':

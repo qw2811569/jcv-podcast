@@ -88,6 +88,13 @@ Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project�
   --unit-output /絕對/隔離/候選目錄
 ```
 
+裝完先用正式的 `ambush-cache` 跑一次產料，暖好歷史季損益與休市表快取（避免正式班次第一次抓 MOPS 逾時）：
+
+```sh
+python3 -I podcast/tools/build-ambush-data.py --air-date <最近一個週五> \
+  --out /tmp/ambush-warmup --cache-dir ~/.local/state/jcv-podcast/drive-feed/runs/ambush-cache
+```
+
 `--releases-root` 在 macOS 只能是上述 SSD 路徑（`MAC_RELEASES_ROOT_NOT_APPROVED`）；`--unit-output` 必填且不得在 `~/Library/LaunchAgents`（`MAC_UNIT_OUTPUT_MUST_BE_ISOLATED`），候選 plist 由 HA 審後在合切窗內自行放入。`--dry-run` 只輸出 plist，不落檔、不啟動。
 
 ### 三種「只驗不跑」不要混用
