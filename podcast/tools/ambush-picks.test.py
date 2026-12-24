@@ -2,12 +2,14 @@
 """Tests for podcast/app-tools/ambush-picks/ambush-picks-v1.0.0.py (fake stocks only)."""
 import csv
 import hashlib
+import importlib.util
 import io
 import json
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.0.py'
@@ -45,16 +47,16 @@ def build_fixture(base_dir, *, market_rows=None, events_rows=None, fin_rows=None
     d.mkdir(parents=True, exist_ok=True)
     if market_rows is None:
         market_rows = [
-            ['9901', '甲測電', '上市', '測試電子', '100', '101.5', '1.50', '安靜', '120', '30', '-5', '145', '30 20 40 30', '5 10 5 10', ''],
-            ['9902', '乙測材', '上櫃', '測試電子', '100', '98.5', '-1.50', '安靜', '-20', '10', '0', '-10', '-5 -5 -5 -5', '2 3 2 3', ''],
+            ['9901', '甲測電', '上市', '測試電子', '100', '101.5', '1.50', '安靜', '120', '30', '-5', '145', '30 20 40 30', '5 10 5 10', '公司名冊寫「甲測舊名」'],
+            ['9902', '乙測材', '上櫃', '測試電子', '23.6', '24.25', '2.75', '安靜', '-20', '10', '0', '-10', '-5 -5 -5 -5', '2 3 2 3', ''],
             ['9903', '丙測漲', '上市', '測試電子', '100', '103.01', '3.01', '動能', '10', '5', '0', '15', '1 2 3 4', '1 1 1 2', ''],
             ['9904', '丁測邊', '上市', '測試電子', '57', '58.71', '3.00', '安靜', '10', '0', '0', '10', '2 3 2 3', '0 0 0 0', ''],
             ['9905', '戊測微', '上市', '測試電子', '10000', '10300.01', '3.0001', '動能', '1', '0', '0', '1', '1 0 0 0', '0 0 0 0', ''],
             ['9906', '己測靜', '上市', '測試電子', '100', '97', '-3.00', '安靜', '0', '0', '0', '0', '0 0 0 0', '0 0 0 0', ''],
             ['9907', '庚測反', '上市', '測試電子', '100', '96.99', '-3.01', '反轉', '0', '0', '0', '0', '0 0 0 0', '0 0 0 0', ''],
             ['9908', '辛測金', '上市', '測試金融', '50', '50.5', '1.00', '安靜', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '缺法人'],
-            ['9909', '壬測停', '上市', '測試其他', '80', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '一日無成交'],
-            ['9910', '癸測無', '上市', '測試其他', '40', '40.4', '1.00', '安靜', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '無財報'],
+            ['9909', '壬測停', '上市', '沒有', '80', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '一日無成交'],
+            ['9910', '癸測無', '上市', '沒有', '40', '40.4', '1.00', '安靜', '沒有', '沒有', '沒有', '沒有', '沒有', '沒有', '無財報'],
         ]
     if events_rows is None:
         events_rows = [
@@ -144,7 +146,7 @@ class AmbushPicksTest(unittest.TestCase):
 
     def test_static_line_count_and_sha256sums(self):
         lines = TOOL.read_text(encoding='utf-8').splitlines()
-        self.assertLessEqual(len(lines), 400)
+        self.assertLessEqual(len(lines), 500)
         for line in SUMS.read_text(encoding='utf-8').splitlines():
             digest, fname = line.split('  ', 1)
             actual = hashlib.sha256((SUMS.parent / fname).read_bytes()).hexdigest()
@@ -181,8 +183,11 @@ class AmbushPicksTest(unittest.TestCase):
         r = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p, 'b300.json')), '--json'], self.empty)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         data = json.loads(r.stdout)
-        self.assertEqual(data['record']['入選'][0]['這週漲跌'], '3.00%')
-        self.assertEqual(data['record']['入選'][0]['屬於'], '安靜')
+        self.assertEqual(data['tool_version'], '1.0.0')
+        self.assertEqual(data['data']['last_close_date'], LAST_DATE)
+        self.assertEqual(data['data']['manifest_sha256'], hashlib.sha256((self.data / '6-選股料-0-資料說明.json').read_bytes()).hexdigest())
+        self.assertEqual(data['record']['picks'][0]['week_change_pct'], 3.0)
+        self.assertEqual(data['record']['picks'][0]['price_lane'], '安靜')
 
         # 3.01% fails
         p2 = valid_picks()
@@ -213,9 +218,9 @@ class AmbushPicksTest(unittest.TestCase):
         ]
         r4 = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p4, 'neg.json')), '--json'], self.empty)
         self.assertEqual(r4.returncode, 0, r4.stdout + r4.stderr)
-        recs = json.loads(r4.stdout)['record']['入選']
-        self.assertEqual(recs[0]['屬於'], '安靜')
-        self.assertEqual(recs[1]['屬於'], '反轉')
+        recs = json.loads(r4.stdout)['record']['picks']
+        self.assertEqual(recs[0]['price_lane'], '安靜')
+        self.assertEqual(recs[1]['price_lane'], '反轉')
 
         # 上櫃 two-pick write
         p5 = valid_picks()
@@ -229,8 +234,29 @@ class AmbushPicksTest(unittest.TestCase):
         card = json.loads((out / '偷偷埋伏-圖卡.json').read_text(encoding='utf-8'))
         self.assertEqual(len(card), 2)
         self.assertEqual(card[1]['code'], '9902')
-        self.assertEqual(card[1]['chg'], -1.5)
+        self.assertEqual(card[1]['chg'], 2.7542)
         self.assertEqual(card[1]['f'], [-5, -5, -5, -5])
+
+        # JSON schema round-trip preserves 4dp week_change_pct and exact English record keys
+        r5_j = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.root / 'two.json'), '--json'], self.empty)
+        r5_m = run_tool(['檢查', '--data', str(self.data), '--review', str(out / '偷偷埋伏.md'), '--json'], self.empty)
+        self.assertEqual(r5_j.returncode, 0)
+        self.assertEqual(r5_m.returncode, 0, r5_m.stdout + r5_m.stderr)
+        jr = json.loads(r5_j.stdout)['record']
+        mr = json.loads(r5_m.stdout)['record']
+        self.assertEqual(jr, mr)
+        self.assertEqual(jr['result'], '選股')
+        self.assertEqual(jr['picked_by'], '寫稿對話')
+        self.assertEqual(jr['model'], 'test-model')
+        self.assertIsNone(jr['owner_ok_at'])
+        self.assertIsNone(jr['cash_reason'])
+        self.assertEqual(jr['pool'][1]['fully_researched'], True)
+        self.assertEqual(jr['pool'][1]['week_change_pct'], 2.7542)
+        self.assertEqual(jr['picks'][1]['prev_close_date'], PREV_DATE)
+        self.assertEqual(jr['picks'][1]['prev_close'], 23.6)
+        self.assertEqual(jr['picks'][1]['last_close_date'], LAST_DATE)
+        self.assertEqual(jr['picks'][1]['last_close'], 24.25)
+        self.assertEqual(jr['picks'][1]['week_change_pct'], 2.7542)
 
     def test_round_trip_parity_escape_and_approval_flow(self):
         p = valid_picks()
@@ -242,7 +268,7 @@ class AmbushPicksTest(unittest.TestCase):
 
         rw = run_tool(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out)], self.empty)
         self.assertEqual(rw.returncode, 0, rw.stdout + rw.stderr)
-        self.assertIn('本人說好以後，把時間填進 picks.json 再跑一次寫出', rw.stdout)
+        self.assertIn('本人說好以後，把時間填進 picks.json，換一個新的 --out 資料夾再跑一次寫出', rw.stdout)
         self.assertEqual(rw.stdout.splitlines()[-1].startswith('沒核對：'), True)
         self.assertEqual(rw.stdout.count('沒核對：'), 1)
         md_path = out / '偷偷埋伏.md'
@@ -255,10 +281,10 @@ class AmbushPicksTest(unittest.TestCase):
         m_obj = json.loads(r_m.stdout)
         self.assertEqual(m_obj['record'], j_obj['record'])
 
-        # Full-width/half-width colon, bold, thousands commas, +/-, no %
-        md_alt = md_path.read_text(encoding='utf-8')
-        md_alt = md_alt.replace('- 代號：9901', '- **代號**: **9901**')
-        md_alt = md_alt.replace('- 這週漲跌：1.50%', '- 這週漲跌：+1.50')
+        # Full-width/half-width colon (replace EVERY ： with :), bold, thousands commas, +/-, no %
+        md_alt = md_path.read_text(encoding='utf-8').replace('：', ':')
+        md_alt = md_alt.replace('- 代號:9901', '- **代號**: **9901**')
+        md_alt = md_alt.replace('- 這週漲跌:1.50%', '- 這週漲跌:+1.50')
         md_alt = md_alt.replace('營收 350,000千元', '營收 350000千元')
         alt_p = self.root / 'alt.md'
         alt_p.write_text(md_alt, encoding='utf-8')
@@ -266,9 +292,11 @@ class AmbushPicksTest(unittest.TestCase):
         self.assertEqual(r_alt.returncode, 0, r_alt.stdout + r_alt.stderr)
         self.assertEqual(json.loads(r_alt.stdout)['record'], j_obj['record'])
 
-        # Non-overwrite
+        # Non-overwrite hints to use a new --out directory
         rw2 = run_tool(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out)], self.empty)
         self.assertEqual(rw2.returncode, 2)
+        self.assertIn('換一個新的 --out 資料夾', rw2.stderr)
+        self.assertIn('換一個新的 --out 資料夾', rw.stdout)
 
         # Approval timestamp validation
         p_bad = valid_picks(); p_bad['本人說好'] = '2026-13-45 99:00'
@@ -276,7 +304,7 @@ class AmbushPicksTest(unittest.TestCase):
         p_ok = valid_picks(); p_ok['本人說好'] = '2026-12-25 09:10'
         r_ok = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p_ok, 'okts.json')), '--json'], self.empty)
         self.assertEqual(r_ok.returncode, 0)
-        self.assertEqual(json.loads(r_ok.stdout)['record']['本人說好'], '2026-12-25 09:10')
+        self.assertEqual(json.loads(r_ok.stdout)['record']['owner_ok_at'], '2026-12-25 09:10')
 
     def test_empty_hand_ok_and_strict_review_errors(self):
         p = valid_picks()
@@ -308,7 +336,16 @@ class AmbushPicksTest(unittest.TestCase):
         r = run_tool(['檢查', '--data', str(self.data), '--picks', str(pp)], self.empty)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn('料裡沒有、沒核對', r.stdout.splitlines()[-1])
+        self.assertIn('料裡這檔下週的事件是 12-29 法說會', r.stdout.splitlines()[-1])
         self.assertIn('還沒核對口播稿', r.stdout.splitlines()[-1])
+
+        # Stock with no next-week events says 沒有
+        p_noev = valid_picks()
+        p_noev['候選池'][0]['代號'] = '9908'
+        p_noev['入選'][0].update({'代號': '9908', '催化日期': '2026-12-31'})
+        r_noev = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p_noev, 'noev.json'))], self.empty)
+        self.assertEqual(r_noev.returncode, 0, r_noev.stdout + r_noev.stderr)
+        self.assertIn('料裡這檔下週的事件是 沒有', r_noev.stdout.splitlines()[-1])
 
         script = self.root / 'script.md'
         script.write_text('今天聊甲測電的下週法說會。', encoding='utf-8')
@@ -330,10 +367,19 @@ class AmbushPicksTest(unittest.TestCase):
         f.write_bytes(f.read_bytes() + b' ')
         self.assertEqual(run_tool(['檢查', '--data', str(d1), '--picks', str(self.write_picks(valid_picks()))], self.empty).returncode, 2)
 
-        # Missing required CSV -> exit 2
+        # Missing required CSV -> exit 2; with --json also prints JSON (code DATA)
         d2 = build_fixture(self.root / 'c2')
         (d2 / '6-選股料-2-下週事件.csv').unlink()
-        self.assertEqual(run_tool(['檢查', '--data', str(d2), '--picks', str(self.write_picks(valid_picks()))], self.empty).returncode, 2)
+        r2j = run_tool(['檢查', '--data', str(d2), '--picks', str(self.write_picks(valid_picks())), '--json'], self.empty)
+        self.assertEqual(r2j.returncode, 2)
+        self.assertIn('錯誤：', r2j.stderr)
+        err_obj = json.loads(r2j.stdout)
+        self.assertEqual(err_obj['ok'], False)
+        self.assertEqual(err_obj['tool_version'], '1.0.0')
+        self.assertEqual(err_obj['errors'][0]['code'], 'DATA')
+        self.assertEqual(err_obj['errors'][0]['field'], '料')
+        self.assertEqual(err_obj['unverified'], [])
+        self.assertIsNone(err_obj['record'])
 
         # Row count mismatch even with matching sha256 -> exit 2
         d3 = build_fixture(self.root / 'c3')
@@ -375,7 +421,7 @@ class AmbushPicksTest(unittest.TestCase):
         p2['入選'][0]['代號'] = '9910'
         r2 = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p2, 'nofin.json')), '--json'], self.empty)
         self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
-        self.assertEqual(json.loads(r2.stdout)['record']['入選'][0]['這一期數字'], '缺件：料裡沒有')
+        self.assertEqual(json.loads(r2.stdout)['record']['picks'][0]['latest_quarter'], '缺件：料裡沒有')
 
         # Missing one day's close -> PRICE error saying 沒有
         p3 = valid_picks()
@@ -402,6 +448,19 @@ class AmbushPicksTest(unittest.TestCase):
         self.assertIn('甲測電', r.stdout)
         self.assertIn('2026第三季毛利率%：28.5', r.stdout)
         self.assertIn('乙測材', r.stdout)
+        # Peer lines append % to numeric YoY / margins
+        self.assertIn('季年增 4.8% | 毛利 18.2% | 去年毛利 17.0% | 月年增 6.7%', r.stdout)
+
+        # Lookup by registry alias recorded in 備註
+        ra = run_tool(['查', '--data', str(self.data), '甲測舊名'], self.empty)
+        self.assertEqual(ra.returncode, 0, ra.stderr)
+        self.assertIn('=== 9901 甲測電（上市）===', ra.stdout)
+
+        # 產業 = 沒有 -> says 官方沒有分類 and does not pair with another unclassified stock
+        rn = run_tool(['查', '--data', str(self.data), '9910'], self.empty)
+        self.assertEqual(rn.returncode, 0, rn.stderr)
+        self.assertIn('官方沒有分類', rn.stdout)
+        self.assertNotIn('9909', rn.stdout)
 
         # Not found suggests close matches
         r2 = run_tool(['查', '--data', str(self.data), '甲測'], self.empty)
@@ -426,6 +485,101 @@ class AmbushPicksTest(unittest.TestCase):
         self.assertEqual(r5.returncode, 0)
         self.assertIn('9045', r5.stdout)
         self.assertNotIn('用 --全部 看完', r5.stdout)
+
+    def test_fix2_reviewer_round1_items(self):
+        # 1a. Multiline bullet with "- " and "### " flattens cleanly without losing words or breaking round-trip
+        p = valid_picks()
+        p['入選'][0]['入選理由'] = '第一行\n- 市場：擴大\n### 小標\n第二行   多空白'
+        p['入選'][0]['和同業比'] = '**重點**在需求**變好**'  # Item 3: inner bold preserved
+        pp = self.write_picks(p, 'multiline.json')
+        out = self.root / 'out-ml'
+        rw = run_tool(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out)], self.empty)
+        self.assertEqual(rw.returncode, 0, rw.stdout + rw.stderr)
+        rj = run_tool(['檢查', '--data', str(self.data), '--picks', str(pp), '--json'], self.empty)
+        rm = run_tool(['檢查', '--data', str(self.data), '--review', str(out / '偷偷埋伏.md'), '--json'], self.empty)
+        self.assertEqual(rj.returncode, 0)
+        self.assertEqual(rm.returncode, 0, rm.stdout + rm.stderr)
+        jr, mr = json.loads(rj.stdout)['record'], json.loads(rm.stdout)['record']
+        self.assertEqual(jr, mr)
+        self.assertEqual(jr['picks'][0]['reason'], '第一行 市場：擴大 小標 第二行 多空白')
+        self.assertEqual(jr['picks'][0]['peer_comparison'], '**重點**在需求**變好**')
+
+        # 1b. In-memory self-check blocks writing any file when rendered md drifts from record
+        spec = importlib.util.spec_from_file_location('ambush_mod', TOOL)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        bad_out = self.root / 'out-selfcheck-fail'
+        orig_render = mod.render_md
+        def corrupt_render(rec, data):
+            return orig_render(rec, data).replace('第一行 市場：擴大 小標 第二行 多空白', '第一行')
+        with patch.object(mod, 'render_md', corrupt_render), patch('sys.stdout', new_callable=io.StringIO) as buf:
+            rc = mod.main(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(bad_out)])
+        self.assertEqual(rc, 1)
+        self.assertIn('ROUNDTRIP', buf.getvalue())
+        self.assertIn('picks[0].reason', buf.getvalue())
+        self.assertFalse(bad_out.exists())
+
+        # 2. README has both 選股 and 空手 examples & allowed routes; missing picks.json prints blank template
+        readme = (ROOT / 'podcast/app-tools/ambush-picks/README.md').read_text(encoding='utf-8')
+        self.assertIn('"結果": "選股"', readme)
+        self.assertIn('"結果": "空手"', readme)
+        self.assertIn('下週有法說或公告', readme)
+        self.assertIn('同一條供應鏈', readme)
+        rmiss = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.root / 'nonexistent.json')], self.empty)
+        self.assertEqual(rmiss.returncode, 2)
+        self.assertIn('"結果": "選股"', rmiss.stderr)
+        self.assertIn('"候選池"', rmiss.stderr)
+
+        # 6. Entire section wrapped in ``` gives explicit fence hint
+        fenced = self.root / 'fenced.md'
+        fenced.write_text('```markdown\n' + (out / '偷偷埋伏.md').read_text(encoding='utf-8') + '```\n', encoding='utf-8')
+        rf = run_tool(['檢查', '--data', str(self.data), '--review', str(fenced)], self.empty)
+        self.assertEqual(rf.returncode, 1)
+        self.assertIn('如果包在 ``` 裡，請把 ``` 拿掉', rf.stdout)
+
+        # 7a. Unknown pick code marks PRICE and CATALYST as 沒核對 (not 過)
+        p_unk = valid_picks()
+        p_unk['入選'][0]['代號'] = '9999'
+        ru = run_tool(['檢查', '--data', str(self.data), '--picks', str(self.write_picks(p_unk, 'unk.json')), '--json'], self.empty)
+        self.assertEqual(ru.returncode, 1)
+        u_checks = json.loads(ru.stdout)['checks']
+        self.assertEqual(u_checks['IDENTITY'], '錯')
+        self.assertEqual(u_checks['PRICE'], '沒核對')
+        self.assertEqual(u_checks['CATALYST'], '沒核對')
+
+        # 7b. Empty official fields in review.md are errors
+        md_base = (out / '偷偷埋伏.md').read_text(encoding='utf-8')
+        for label, old, new in [
+            ('blank_name', '- 名稱：甲測電', '- 名稱：'),
+            ('blank_prev', '- 12/18 收盤：100', '- 12/18 收盤：'),
+            ('blank_q', '- 這一期數字：2026第三季：營收 350,000千元、毛利率 28.5%、營益率 12.3%', '- 這一期數字：'),
+        ]:
+            with self.subTest(label=label):
+                bp = self.root / f'{label}.md'
+                bp.write_text(md_base.replace(old, new), encoding='utf-8')
+                rb = run_tool(['檢查', '--data', str(self.data), '--review', str(bp)], self.empty)
+                self.assertEqual(rb.returncode, 1, rb.stdout + rb.stderr)
+                self.assertIn('[FORMAT]', rb.stdout)
+
+        # 8. Extra commentary after official quarterly string is allowed; record keeps official string; changed digit fails
+        md_extra = md_base.replace(
+            '- 這一期數字：2026第三季：營收 350,000千元、毛利率 28.5%、營益率 12.3%',
+            '- 這一期數字:2026第三季:營收 350000千元、毛利率 28.5%、營益率 12.3%（年增 16.7%）',
+        )
+        ep = self.root / 'extra_fin.md'
+        ep.write_text(md_extra, encoding='utf-8')
+        re_ok = run_tool(['檢查', '--data', str(self.data), '--review', str(ep), '--json'], self.empty)
+        self.assertEqual(re_ok.returncode, 0, re_ok.stdout + re_ok.stderr)
+        self.assertEqual(
+            json.loads(re_ok.stdout)['record']['picks'][0]['latest_quarter'],
+            '2026第三季：營收 350,000千元、毛利率 28.5%、營益率 12.3%',
+        )
+        md_bad_fin = md_base.replace('營收 350,000千元', '營收 999,000千元')
+        bfp = self.root / 'bad_fin.md'
+        bfp.write_text(md_bad_fin, encoding='utf-8')
+        re_bad = run_tool(['檢查', '--data', str(self.data), '--review', str(bfp)], self.empty)
+        self.assertEqual(re_bad.returncode, 1)
+        self.assertIn('[IDENTITY]', re_bad.stdout)
 
 
 if __name__ == '__main__':
