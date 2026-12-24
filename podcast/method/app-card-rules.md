@@ -1,4 +1,4 @@
-<!-- jcv-method-version: {"version":"0.8.17","source_commit":"9a108abb0d8e5259dc14d5e1749754de2f793d36","sha256":"90833135c1f36a18b67cece62363fc59c7dc6da85e3940fe657a397f8c1d18bf","sha256_scope":"body_utf8_after_header_newline"} -->
+<!-- jcv-method-version: {"version":"0.8.18","source_commit":"f79f2652b1e731a1443039db6f6197c1b74c98a4","sha256":"90833135c1f36a18b67cece62363fc59c7dc6da85e3940fe657a397f8c1d18bf","sha256_scope":"body_utf8_after_header_newline"} -->
 # Claude app 圖卡製作規則（Drive method 現行版）
 
 本檔是 Claude app 能直接讀的圖卡規格投影，維護來源為 repo `card-format-system.md`、`ep-planning-checklist.md`、既有 renderer／visual-lock 及 owner-rulings。本人最新裁示優先，已發布歷史 bytes 不回改。研究與口吻沿 Drive method，不用 Claude Code 記憶補規則。
