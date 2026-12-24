@@ -20,6 +20,15 @@
 - 現用與回退版本都須保留；退休前查effective units／drop-ins、程序cwd／fd／maps與B段安裝收據。不因原release worktree改分支／移除而退休此source。P1 launcher、identity adapter、Bridge WebSocket既有依賴另列，禁止連帶刪除。
 - 還原從相同Git commit以`deploy/install-drive-feed.py`寫到新的空目錄，逐筆驗原manifest／SHA256SUMS／unit錨點；不覆寫現有pin，也不使用可寫hardlink。
 
+## v4 寫稿端選股被帳釘住的必留資料（JP-89）
+
+清理施工副本或執行資料時，下列四處路徑可能已被正式帳的 `source_refs` 釘住 SHA-256，**禁止當暫存或快取刪除**：
+
+- `podcast/data/ambush-data/`（選股料 CSV、資料說明檔與 `.raw-run/` 內的收盤原檔）
+- `podcast/data/drive-received/`（各集收稿輪次的 `candidate-review.md`、`broadcast-script.md`、`receipt.json`）
+- `podcast/ep*/research-mainline-verifier-tool-*`（各集發行時釘住的核對工具不可變複本）
+- `podcast/data/strategy-evaluation/research-mainline-owner-corrections/`（改判發行檔、結算、行情證據、收據與發布名單複本）
+
 ## 執行產物改成忽略後的備份（JP-81，2026-11-25）
 
 - JP-74 清單第 3 項的 158 筆執行產物（260 個檔）已寫進根目錄 `.gitignore`，檔案留在原地、沒有刪。主工作目錄要更新到含這些規則的版本（JP-74 清單第 6、7 項）才生效；生效後它們不會出現在 `git status`，`~/.local/bin/jcv-backup-refs.sh` 的快照也收不到（它用 `git add -A`，會跳過被忽略的檔）。

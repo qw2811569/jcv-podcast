@@ -1402,7 +1402,7 @@ export function buildRevealScanContract({
   return doc
 }
 
-export function validateRevealScanContract(doc, lock, { podcastDir = null, mainline = false } = {}) {
+export function validateRevealScanContract(doc, lock, { podcastDir = null, mainline = false, preview = null } = {}) {
   const { codes } = validateLock(lock)
   if (doc?.meta?.contract_version !== 'v3-typed-windows') fail('meta.contract_version 必須是 v3-typed-windows')
   const resolved = resolveRevealScanWindows({ lock, scan: doc })
@@ -1646,7 +1646,7 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null, mainl
   if (podcastDir) {
     const resolvedPodcastDir = path.resolve(podcastDir)
     verifyPinnedRawEvidence(doc, lock, resolvedPodcastDir, { priceWindow, observationWindow })
-    const lockedCalls = (mainline ? readMainlineScanCalls(resolvedPodcastDir, lock)
+    const lockedCalls = (mainline ? readMainlineScanCalls(resolvedPodcastDir, lock, { preview })
       : readLockedSourceCalls({ podcastDir: resolvedPodcastDir, lock }))
       .filter((call) => call.scored !== false)
     exactCodeSet(lockedCalls.map((call) => call.code), codes, 'source snapshot scored calls')
@@ -1663,13 +1663,14 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null, mainl
   return true
 }
 
-export function readMainlineScanCalls(podcastDir, lock) {
+export function readMainlineScanCalls(podcastDir, lock, { preview = null } = {}) {
   const ref = lock.mainline_issuance_ref
   const ep = lock.scoring_population.source_episode.toLowerCase()
-  if (!/^ep[1-9]\d*$/u.test(ep) || ref?.path !== ep + '/research-mainline-shadow-issuance.json') {
+  const correctionIssuance = /^data\/strategy-evaluation\/research-mainline-owner-corrections\/\d{6}\/issuance\.json$/u
+  if (!/^ep[1-9]\d*$/u.test(ep) || (ref?.path !== ep + '/research-mainline-shadow-issuance.json' && !correctionIssuance.test(ref?.path ?? ''))) {
     fail('mainline lock 缺 canonical issuance ref')
   }
-  const bytes = regularBytes(podcastDir, ref.path)
+  const bytes = preview?.has(ref.path) ? preview.get(ref.path) : regularBytes(podcastDir, ref.path)
   if (crypto.createHash('sha256').update(bytes).digest('hex') !== ref.sha256) fail('mainline issuance SHA 漂移')
   const issuance = JSON.parse(bytes)
   if (issuance.episode !== ep) fail('mainline issuance episode 漂移')

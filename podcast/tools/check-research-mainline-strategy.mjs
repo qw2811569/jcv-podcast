@@ -7,7 +7,9 @@ import {
   statSync,
 } from 'node:fs'
 import {
+  dirname,
   isAbsolute,
+  posix,
   relative,
   resolve,
 } from 'node:path'
@@ -17,6 +19,7 @@ import {
   assertNoIssuanceTerminalTiming,
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   RESEARCH_MAINLINE_ISSUANCE_BASENAME,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
   ResearchMainlineStrategyError,
   enforceResearchMainlineFourWeekReview,
   effectiveMainlineEntries, mainlineReviewMetrics,
@@ -245,13 +248,15 @@ export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIn
         || issuance.selection_date !== entry.selection_date
       ) fail(`index entry 與 ${entry.episode} issuance identity 不一致`)
       validateSourceRefBytes(podcastDir, issuance.source_refs, `${entry.episode}.issuance.source_refs`)
-      const universeRef = issuance.source_refs.find((ref) => ref.role === 'UNIVERSE')
-      const universeLoaded = verifiedRef(
-        podcastDir,
-        universeRef,
-        `${entry.episode}.issuance.candidate_universe`,
-      )
-      validateResearchMainlineCandidateUniverse(universeLoaded.value, { issuance })
+      if (issuance.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) {
+        const universeRef = issuance.source_refs.find((ref) => ref.role === 'UNIVERSE')
+        const universeLoaded = verifiedRef(
+          podcastDir,
+          universeRef,
+          `${entry.episode}.issuance.candidate_universe`,
+        )
+        validateResearchMainlineCandidateUniverse(universeLoaded.value, { issuance })
+      }
       issuancesByPath.set(entry.issuance_ref.path, issuance)
     }
     if (entry.settlement_ref !== null) {
@@ -310,10 +315,11 @@ export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIn
   }
 
   const corrections = loadMainlineCorrections(podcastDir, index, preview)
-  for (const { row, issuance, settlement, calendar } of corrections) {
+  for (const { row, issuance, settlement, calendar, priceEvidence } of corrections) {
     issuancesByPath.set(row.issuance_ref.path, issuance)
     calendarsByIssuancePath.set(row.issuance_ref.path, calendar)
     settlementsByPath.set(row.settlement_ref.path, settlement)
+    if (priceEvidence) priceEvidenceBySettlementPath.set(row.settlement_ref.path, priceEvidence)
   }
   const effectiveEntries = effectiveMainlineEntries(index)
   const comparisons = []
@@ -523,7 +529,10 @@ function checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, che
   }
   if (settlement.status === 'CLOSED_POSITIONS') {
     const dir = independent ? reveal + '/research-mainline' : reveal
-    if (settlement.price_evidence_ref?.path !== dir + '/reveal-daily.json') fail('reveal settlement price_evidence_ref 不屬本次reveal')
+    const expectedDaily = corrected
+      ? `${posix.dirname(entry.settlement_ref.path)}/reveal-daily.json`
+      : dir + '/reveal-daily.json'
+    if (settlement.price_evidence_ref?.path !== expectedDaily) fail('reveal settlement price_evidence_ref 不屬本次reveal')
     verifiedRef(podcastDir, settlement.price_evidence_ref, 'reveal current daily')
   }
   // CLOSED_CASH deliberately has no market result. Full checker above validates
@@ -532,7 +541,9 @@ function checkedRevealSettlement(podcastDir, reveal, source, expectedWindow, che
 }
 
 export function printMainlineComparisons(result, stdout) {
-  if (result.target_terminal_status === 'CLOSED_CASH') stdout.write('owner_correction=CLOSED_CASH\n')
+  if (['CLOSED_CASH', 'CLOSED_POSITIONS'].includes(result.target_terminal_status)) {
+    stdout.write(`owner_correction=${result.target_terminal_status}\n`)
+  }
   for (const row of result.review_comparisons ?? []) {
     stdout.write(`四週 ${row.range.start_sequence}-${row.range.end_sequence} 簽署時=${JSON.stringify(row.signed)} 更正後=${JSON.stringify(row.corrected)}\n`)
   }

@@ -329,6 +329,32 @@ class ProductionCheck(unittest.TestCase):
         receipt.unlink()
         self.assertEqual(self.execute()[key]['status'], 'empty')
 
+    def test_mainline_weekly_recovery_after_earlier_failure(self):
+        key = 'mainline-weekly'
+        receipt = self.vm / key / 'latest.json'
+        log = self.logs / (key + '.log')
+        write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
+              calendar_fixture(2026, '2026-12-25'))
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, '2027-01-01'))
+        write(self.index, dict(
+            active_policy_ref=dict(path='data/strategy-evaluation/research-mainline-shadow-policy-v4.json',
+                                   version='research-mainline-shadow-v4'),
+            entries=[dict(cohort_kind='WEEKLY', selection_date='2026-12-18')],
+        ))
+        first, second = '2027-01-01 18:30:00', '2027-01-01 21:10:00'
+        write(receipt, dict(started_at=second, exit_code=0, status='COMMAND_COMPLETED'))
+        write(log, run(key, first, rc=1, body='{"status":"COMMAND_FAILED"}')
+              + run(key, second, rc=0, body='{"status":"COMMAND_COMPLETED"}'))
+        recovered = self.execute('2027-01-01T21:25:00+08:00')[key]
+        self.assertEqual(recovered['status'], 'ok')
+        self.assertIn('補跑成功', recovered['detail'])
+        write(receipt, dict(started_at=second, exit_code=1, status='COMMAND_FAILED'))
+        write(log, run(key, first, rc=1, body='{"status":"COMMAND_FAILED"}')
+              + run(key, second, rc=1, body='{"status":"COMMAND_FAILED"}'))
+        failed = self.execute('2027-01-01T21:25:00+08:00')[key]
+        self.assertEqual(failed['status'], 'log_error')
+
     def test_feed_slots_and_incomplete_receipt(self):
         self.feed.rename(self.feed.with_name('2025-06-06-fri-1.json'))
         self.assertEqual(self.execute('2025-06-06T18:39:00')['drive-feed']['status'], 'ok')
@@ -1213,6 +1239,25 @@ class ProductionCheck(unittest.TestCase):
 
     def test_python39_syntax(self):
         ast.parse(SCRIPT.read_text(encoding='utf-8'), feature_version=(3, 9))
+
+    def test_v4_schedule_starts_2027_and_skips_2026_12_25(self):
+        write(self.calendar.with_name('trading-calendar-2026-v1.0.1.json'),
+              calendar_fixture(2026, '2026-12-25'))
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, '2027-01-01'))
+        write(self.index, dict(
+            active_policy_ref=dict(path='data/strategy-evaluation/research-mainline-shadow-policy-v4.json',
+                                   version='research-mainline-shadow-v4'),
+            entries=[dict(cohort_kind='WEEKLY', selection_date='2026-12-18')],
+        ))
+        write(self.logs / 'mainline-weekly.log', run('mainline-weekly', '2026-12-18 18:30:00'))
+        write(self.vm / 'mainline-weekly/latest.json',
+              dict(started_at='2026-12-18 18:30:00', exit_code=0, status='COMMAND_COMPLETED'))
+        dec26 = self.execute('2026-12-26T10:00:00+08:00')
+        self.assertEqual(dec26['mainline-weekly']['expected'], '2026-12-18T18:30:00+08:00')
+        self.assertEqual(dec26['mainline-weekly']['status'], 'ok')
+        jan01 = self.execute('2027-01-01T21:25:00+08:00')
+        self.assertEqual(jan01['mainline-weekly']['expected'], '2027-01-01T21:10:00+08:00')
 
     def test_invalid_clock_is_a_checker_error(self):
         result = subprocess.run([sys.executable, '-I', '-B', str(self.script), '--now', 'bad'],

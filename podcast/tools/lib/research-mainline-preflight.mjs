@@ -4,9 +4,13 @@ import { APP_ROUTE, hasIndependentMainline, readFridayReleaseRoute } from './fri
 import fs from 'node:fs'
 import path from 'node:path'
 import { checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
-import { inspectResearchMainlineJob, JOB_STATE_CONTRACT } from './research-mainline-job.mjs'
-import { fourWeekReviewDebt, validateResearchMainlineIndex } from './research-mainline-strategy.mjs'
-import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './friday-selection-authority.mjs'
+import { inspectResearchMainlineJob, JOB_STATE_CONTRACT, WRITER_PICKS_ROOT } from './research-mainline-inspect.mjs'
+import {
+  RESEARCH_MAINLINE_POLICY_CONTRACT_V4,
+  fourWeekReviewDebt,
+  validateResearchMainlineIndex,
+} from './research-mainline-strategy.mjs'
+import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './research-mainline-statuses.mjs'
 
 function taipeiNow(now) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
@@ -35,11 +39,43 @@ function nextDate(value) {
 // have an automatic continuation; an unrecognized stop is not "still due".
 const WRITER_AUTO_RETRY_STATUSES = new Set(['MODEL_STAGE_FAILED', 'MODEL_STILL_RUNNING', 'LOCKED', 'READY', 'NOT_DUE', 'ISSUED'])
 
+function isWriterPicksPolicy(root, activeRef) {
+  if (!activeRef || typeof activeRef !== 'object') return false
+  if (typeof activeRef.path === 'string' && activeRef.path) {
+    try {
+      const policy = JSON.parse(fs.readFileSync(path.join(root, activeRef.path), 'utf8'))
+      return policy?.contract_version === RESEARCH_MAINLINE_POLICY_CONTRACT_V4
+    } catch {
+      // Synthetic unit tests may pass a dummy active_policy_ref without policy JSON on disk.
+    }
+  }
+  return /policy-v4\.json$/u.test(String(activeRef.path ?? ''))
+    || /-v4$/u.test(String(activeRef.version ?? ''))
+}
+
+function writerPicksJournalProblem(root, episode) {
+  const file = path.join(root, WRITER_PICKS_ROOT, episode, 'commit-journal.json')
+  let journal
+  try { journal = JSON.parse(fs.readFileSync(file, 'utf8')) }
+  catch (error) {
+    if (error.code === 'ENOENT') return null
+    return { status: 'INPUT_BLOCKED', error: `寫稿端發行日誌無法讀取：${error.message}` }
+  }
+  if (!['COMMITTED', 'ROLLED_BACK'].includes(journal?.phase)) {
+    return {
+      status: 'INPUT_BLOCKED',
+      error: `寫稿端前次發行中斷於 phase=${journal?.phase ?? 'UNKNOWN'}；請人工核對 ${WRITER_PICKS_ROOT}/${episode}/commit-journal.json，不會寫第二份`,
+    }
+  }
+  return null
+}
+
 export function verifiedMainlineForEpisode(mainline, episode) {
   return mainline?.episode === episode && (mainline.status === 'ISSUED_VERIFIED'
     || (mainline.status === 'TERMINAL_VERIFIED'
       && (FRIDAY_PROCESS_TERMINAL_STATUSES.includes(mainline.settlement_status)
-        || (mainline.owner_correction === true && mainline.settlement_status === 'CLOSED_CASH'))))
+        || (mainline.owner_correction === true
+          && (mainline.settlement_status === 'CLOSED_CASH' || mainline.settlement_status === 'CLOSED_POSITIONS')))))
 }
 
 function pausedWriter(root, episode) {
@@ -87,23 +123,31 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || !row) {
     return { status: 'INPUT_BLOCKED', episode: null, error: 'registry 無合法 active_episode' }
   }
-  const issuanceDue = local.weekday === 'Fri' && local.minute >= 16 * 60 + 30
+  let index = null
+  let indexError = null
+  try {
+    index = validateResearchMainlineIndex(JSON.parse(fs.readFileSync(path.join(root,
+      'data/strategy-evaluation/research-mainline-shadow-index.json'), 'utf8')))
+  } catch (error) {
+    indexError = `研究主線 index 無法驗證：${error.message}`
+  }
+  const writerPicks = index ? isWriterPicksPolicy(root, index.active_policy_ref) : false
+  const dueMinute = writerPicks ? 21 * 60 + 10 : 16 * 60 + 30
+  const dueLabel = writerPicks ? '21:10' : '16:30'
+  const issuanceDue = local.weekday === 'Fri' && local.minute >= dueMinute
   if (issuanceDue && (row.slot_type !== 'fri' || row.air_date !== local.date)) {
     return { status: 'INPUT_BLOCKED', episode, target_date: local.date,
-      error: `週五 ${local.date} 已到 16:30，但 registry active=${episode} 的日期／型別仍是 ${row.air_date}/${row.slot_type}；請先核對本日 exact 集號，不得靜默略過研究主線。` }
+      ...(writerPicks ? { writer_picks: true } : {}),
+      error: `週五 ${local.date} 已到 ${dueLabel}，但 registry active=${episode} 的日期／型別仍是 ${row.air_date}/${row.slot_type}；請先核對本日 exact 集號，不得靜默略過研究主線。` }
   }
   const pastFridayDeadline = row.slot_type === 'fri' && row.air_date < local.date
   let route
   try { route = row.slot_type === 'fri' && !hasIndependentMainline(row)
     ? readFridayReleaseRoute({ podcastDir: root, episode, registry,
     required: issuanceDue || pastFridayDeadline }) : null }
-  catch (error) { return { status: 'INPUT_BLOCKED', episode, error: error.message } }
-  let index
-  try {
-    index = validateResearchMainlineIndex(JSON.parse(fs.readFileSync(path.join(root,
-      'data/strategy-evaluation/research-mainline-shadow-index.json'), 'utf8')))
-  } catch (error) {
-    return { status: 'INPUT_BLOCKED', episode, error: `研究主線 index 無法驗證：${error.message}` }
+  catch (error) { return { status: 'INPUT_BLOCKED', episode, ...(writerPicks ? { writer_picks: true } : {}), error: error.message } }
+  if (indexError) {
+    return { status: 'INPUT_BLOCKED', episode, error: indexError }
   }
   const prior = index.entries.filter(entry => entry.cohort_kind === 'WEEKLY')
   const lastSelection = prior.at(-1)?.selection_date
@@ -149,7 +193,9 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
       try {
         const checked = verify(root, episode)
         return { status: matching[0].issuance_ref ? 'ISSUED_VERIFIED' : 'TERMINAL_VERIFIED', episode, sequence, warnings,
-          ...(checked?.target_terminal_status === 'CLOSED_CASH' && { owner_correction: true }),
+          ...(writerPicks ? { writer_picks: true } : {}),
+          ...((checked?.target_terminal_status === 'CLOSED_CASH' || checked?.target_terminal_status === 'CLOSED_POSITIONS')
+            && { owner_correction: true }),
           ...(!matching[0].issuance_ref ? { settlement_status: checked?.target_terminal_status ?? null,
             review_required: fourWeekReviewDebt(index, sequence + 1).warnings.length > warnings.length } : {}) }
       } catch (error) {
@@ -199,7 +245,13 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
           next_action: `週五期限已過，依規登記 MISSED_ISSUANCE；但這次是雙方具名分歧，不是忘記選股。${dispute.next_action}；保留 v1／r2 證據，不回填 STOCK／CASH。` }
         : { next_action: '週五事前決策期限已過且未登記；依規登記 MISSED_ISSUANCE，不得回填 STOCK／CASH。' }) }
   }
-  if (!issuanceDue) return { status: 'NOT_DUE', episode, sequence, warnings }
+  if (!issuanceDue) return { status: 'NOT_DUE', episode, sequence, warnings, ...(writerPicks ? { writer_picks: true } : {}) }
+  if (writerPicks) {
+    const journalIssue = writerPicksJournalProblem(root, episode)
+    if (journalIssue) return { episode, sequence, warnings, writer_picks: true, ...journalIssue }
+    return { status: 'ISSUANCE_REQUIRED', episode, sequence, warnings, writer_picks: true,
+      next_action: '本集由寫稿端選股，應在當集台北 21:10 後由核對與發行流程完成可驗入帳（最遲 23:59:59.999 前）；程式不會代叫模型。' }
+  }
   const paused = pausedWriter(root, episode)
   if (paused) return { episode, sequence, warnings, ...paused }
   return { status: 'ISSUANCE_REQUIRED', episode, sequence, warnings,

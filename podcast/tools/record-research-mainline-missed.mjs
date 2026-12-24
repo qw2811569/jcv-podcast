@@ -9,6 +9,7 @@ import {
   RESEARCH_MAINLINE_SETTLEMENT_CONTRACT, RESEARCH_MAINLINE_STRATEGY_ID,
   RESEARCH_MAINLINE_POLICY_CONTRACT_V2,
   RESEARCH_MAINLINE_POLICY_CONTRACT_V3,
+  RESEARCH_MAINLINE_POLICY_CONTRACT_V4,
   fourWeekReviewDebt,
   normalizeResearchMainlineEpisode, researchMainlineWeekday,
   parseResearchMainlineTradingCalendar, resolveResearchMainlineExecutionWindow,
@@ -68,7 +69,7 @@ export function recordMissedIssuance({ podcastDir, episode: input, reason, now =
   const effective = expectedResearchMainlinePolicyEntry(lineage, { episode, selection_date: row.air_date })
   let calendarPath = null
   let calendarRaw = null
-  if ([RESEARCH_MAINLINE_POLICY_CONTRACT_V2, RESEARCH_MAINLINE_POLICY_CONTRACT_V3].includes(effective.policy.contract_version)) {
+  if ([RESEARCH_MAINLINE_POLICY_CONTRACT_V2, RESEARCH_MAINLINE_POLICY_CONTRACT_V3, RESEARCH_MAINLINE_POLICY_CONTRACT_V4].includes(effective.policy.contract_version)) {
     calendarPath = contained(root, `${episode}/research-mainline-trading-calendar-${row.air_date}.json`)
     try { calendarRaw = fs.readFileSync(calendarPath) }
     catch (error) { throw new Error(`v2 official calendar required before MISSED_ISSUANCE: ${error.message}`) }
