@@ -1537,6 +1537,7 @@ export function validateResearchMainlineIssuance(issuance, { policy = null, cale
     'execution',
     'calls',
     'source_refs',
+  ], 'issuance')
   if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3].includes(issuance.contract_version)) {
     fail('issuance.contract_version 必須是已知的 v1/v2/v3')
   }
