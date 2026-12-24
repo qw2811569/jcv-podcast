@@ -1014,3 +1014,242 @@ test('11. v4 選股與空手發行後下一週結算整條走得通並通過 che
     assert.equal(checked.active_policy_version, 'research-mainline-shadow-v4')
   }
 })
+
+// ---------------------------------------------------------------------------
+// 12. Real ambush-picks-v1.0.0.py end-to-end with synthetic fake-ticker data
+// ---------------------------------------------------------------------------
+function writeSyntheticAmbushData(root, {
+  prevCloseDate = '2026-12-24',
+  lastCloseDate = '2026-12-31',
+  weekDays = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+  windowDays = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+} = {}) {
+  const dirRel = `data/ambush-data/${lastCloseDate}`
+  const bom = '\uFEFF'
+  const marketCsv = [
+    `代號,名稱,市場,產業,${prevCloseDate}收盤,${lastCloseDate}收盤,這週漲跌%,屬於,外資買賣超(張),投信買賣超(張),自營商買賣超(張),三大法人合計(張),外資每日(張),投信每日(張),備註`,
+    '9901,測試甲,上市,測試業,100,99,-1.00%,安靜,10,5,0,15,1 2 3 4,1 1 1 2,',
+    '9902,測試乙,上櫃,測試業,200,193,-3.50%,反轉,-5,0,0,-5,-1 -2 -1 -1,0 0 0 0,',
+    '9903,測試丙,上市,測試業,100,103.01,3.01%,動能,2,0,0,2,0 1 0 1,0 0 0 0,',
+    '9904,測試丁,上市,測試業,100,103,3.00%,安靜,2,0,0,2,0 1 0 1,0 0 0 0,',
+    '9905,測試戊,上市,測試業,100,97,-3.00%,安靜,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
+    '9906,測試己,上市,測試業,100,96.99,-3.01%,反轉,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
+  ].join('\n') + '\n'
+  const eventsCsv = [
+    '日期,代號,名稱,市場,事件,時間,內容,出處,這週漲跌%,屬於',
+    '2027-01-06,9901,測試甲,上市,法說會,14:00,假測試法說,https://example.com/mops/9901,-1.00%,安靜',
+  ].join('\n') + '\n'
+  const finCsv = [
+    '代號,名稱,市場,2026年11月營收(千元),2025年11月營收(千元),11月營收年增%,2026第三季營收(千元),2026第三季毛利率%,2026第三季營益率%,2025第三季營收(千元),2025第三季毛利率%,2025第三季營益率%,第三季營收年增%',
+    '9901,測試甲,上市,1100,1000,10,3300,30,15,3000,28,12,10',
+    '9902,測試乙,上櫃,2200,2000,10,6600,25,10,6000,24,9,10',
+    '9903,測試丙,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9904,測試丁,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9905,測試戊,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9906,測試己,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+  ].join('\n') + '\n'
+  const newsCsv = '發言日,代號,名稱,市場,主旨,符合條款,事實發生日,說明（前 300 字）,出處\n'
+  const mRef = writeFile(root, `${dirRel}/6-選股料-1-全市場.csv`, bom + marketCsv)
+  const eRef = writeFile(root, `${dirRel}/6-選股料-2-下週事件.csv`, bom + eventsCsv)
+  const fRef = writeFile(root, `${dirRel}/6-選股料-3-財報.csv`, bom + finCsv)
+  const nRef = writeFile(root, `${dirRel}/6-選股料-4-重大公告.csv`, bom + newsCsv)
+  writeFile(root, `${dirRel}/6-選股料-0-先看說明.md`, `# Synthetic ambush data ${lastCloseDate}\n`)
+  const manifest = {
+    schema: 'ambush-data/v1',
+    prev_close_date: prevCloseDate,
+    last_close_date: lastCloseDate,
+    week_days: weekDays,
+    window_days: windowDays,
+    generated_at: `${lastCloseDate}T18:00:00+08:00`,
+    files: {
+      market: { name: '6-選股料-1-全市場.csv', sha256: mRef.sha256, rows: 6 },
+      events: { name: '6-選股料-2-下週事件.csv', sha256: eRef.sha256, rows: 1 },
+      financials: { name: '6-選股料-3-財報.csv', sha256: fRef.sha256, rows: 6 },
+      news: { name: '6-選股料-4-重大公告.csv', sha256: nRef.sha256, rows: 0 },
+    },
+  }
+  writeFile(root, `${dirRel}/6-選股料-0-資料說明.json`, jsonBuf(manifest))
+}
+
+function buildReviewMd({
+  result = '選股',
+  who = '寫稿對話，claude-test-model',
+  approved = '2027-01-01 17:30',
+  cashReason = '無',
+  poolRows = [
+    '| 9901 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 假測試理由一 |',
+    '| 9902 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 假測試理由二 |',
+  ],
+  picks = [{
+    code: '9901', name: '測試甲', market: '上市',
+    prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
+    reason: '假入選理由',
+    currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
+    prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
+    catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
+    peer: '優於 9902 測試乙', invalidation: '跌破季線',
+  }],
+} = {}) {
+  const lines = [
+    '# 審核',
+    '',
+    '## 偷偷埋伏',
+    '',
+    `- 結果：${result}`,
+    `- 誰選的：${who}`,
+    `- 本人說好：${approved}`,
+    `- 空手原因：${cashReason}`,
+    '',
+    '### 候選池',
+    '',
+    '| 代號 | 名稱 | 市場 | 怎麼找到的 | 完整研究過 | 這週漲跌 | 選或不選的原因 |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...poolRows,
+  ]
+  picks.forEach((p, idx) => {
+    lines.push(
+      '',
+      `### 入選 ${idx + 1}`,
+      '',
+      `- 代號：${p.code}`,
+      `- 名稱：${p.name}`,
+      `- 市場：${p.market}`,
+      `- 12/24 收盤：${p.prevClose}`,
+      `- 12/31 收盤：${p.lastClose}`,
+      `- 這週漲跌：${p.pct}`,
+      `- 屬於：${p.lane}`,
+      `- 入選理由：${p.reason}`,
+      `- 這一期數字：${p.currFin}`,
+      `- 去年同期數字：${p.prevFin}`,
+      `- 下週催化：${p.catalyst}`,
+      `- 催化日期：${p.catalystDate}`,
+      `- 催化出處：${p.catalystUrl}`,
+      `- 和同業比：${p.peer}`,
+      `- 失效條件：${p.invalidation}`,
+    )
+  })
+  return lines.join('\n') + '\n'
+}
+
+test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、沒交段、誰選的空白/無效、6 錯誤碼、邊界', async t => {
+  const realToolBytes = fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_CHECKER_REL))
+  const realToolSha = sha(realToolBytes)
+  const setupReal = (rev, { review, script = '本週講到測試甲、測試乙、測試丙、測試丁、測試戊、測試己。' }) => {
+    const f = makeTempPodcast(t)
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, realToolBytes)
+    writeSyntheticAmbushData(f.root)
+    writeRound(f.root, 'ep86', rev, { review, script })
+    return f
+  }
+
+  // 1) Clean STOCK pass -> 18:30 VERIFIED_OK, 21:10 ISSUED + tool SHA pinned + checker passes
+  {
+    const f = setupReal(0, { review: buildReviewMd() })
+    const { sent, notify } = makeFakeNotify()
+    const v = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(v.status, 'VERIFIED_OK', JSON.stringify(v.errors))
+    assert.equal(sent.length, 0)
+    const i = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(i.status, 'ISSUED', i.message)
+    assert.equal(sent.length, 0)
+    const issuance = JSON.parse(fs.readFileSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json'), 'utf8'))
+    assert.equal(issuance.selection_provenance.verifier_tool_sha256, realToolSha)
+    assert.equal(checkResearchMainlineStrategyState(f.root, 'ep86').active_policy_version, 'research-mainline-shadow-v4')
+  }
+
+  // 2) Clean CASH pass -> ISSUED
+  {
+    const f = setupReal(0, { review: buildReviewMd({ result: '空手', cashReason: '本週無符合條件標的', picks: [] }) })
+    const { notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'ISSUED', res.message)
+  }
+
+  // 3) Owner approval still 還沒 -> 18:30 silent pass, 21:10 blocked with clear alert & report
+  {
+    const f = setupReal(0, { review: buildReviewMd({ approved: '還沒' }) })
+    const { sent, notify } = makeFakeNotify()
+    const v = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(v.status, 'VERIFIED_OK')
+    assert.equal(v.owner_approved, false)
+    assert.equal(sent.length, 0)
+    const p = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(p.status, 'OWNER_APPROVAL_PENDING')
+    assert.equal(fs.existsSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json')), false)
+    assert.equal(sent.length, 1)
+    assert.match(sent[0].title, /核對過了，但還沒說好（未入帳）/)
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /不會自動入帳/)
+  }
+
+  // 4) Missing ## 偷偷埋伏 section -> clear report & Telegram title
+  {
+    const f = setupReal(0, { review: '# 只有別的段落\n\n沒有那一段。\n' })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED')
+    assert.match(sent[0].title, /沒交「偷偷埋伏」這一段/)
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /沒交「偷偷埋伏」這一段/)
+  }
+
+  // 5) Blank or invalid 誰選的 -> blocked by formal side with FORMAT error naming 寫稿對話 / 排程任務
+  for (const who of ['', '寫稿對話', 'Codex，gpt-5']) {
+    const f = setupReal(0, { review: buildReviewMd({ who }) })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T21:10:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED', `expected who="${who}" to be blocked`)
+    assert.equal(res.errors[0].code, 'FORMAT')
+    assert.equal(res.errors[0].field, '誰選的')
+    assert.match(sent[0].body, /寫稿對話/)
+    assert.match(sent[0].body, /排程任務/)
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /欄位「誰選的」/)
+  }
+
+  // 6) All 6 check codes + FORMAT produced by REAL tool propagate to report & Telegram
+  const cases = [
+    ['COUNT', buildReviewMd({ result: '空手', cashReason: '無' }), undefined],
+    ['POOL', buildReviewMd({ poolRows: ['| 9901 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 缺另一來源 |'] }), undefined],
+    ['IDENTITY', buildReviewMd({ picks: [{ code: '9901', name: '錯名字', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['PRICE', buildReviewMd({ picks: [{ code: '9901', name: '測試甲', market: '上市', prevClose: '100', lastClose: '98', pct: '-2.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['CATALYST', buildReviewMd({ picks: [{ code: '9901', name: '測試甲', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-11', catalystUrl: 'not-a-url', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['CONSISTENCY', buildReviewMd(), '這份口播稿完全沒提那個名稱。'],
+    ['FORMAT', buildReviewMd({ approved: '昨天' }), undefined],
+  ]
+  for (const [code, review, script] of cases) {
+    const f = setupReal(0, { review, ...(script ? { script } : {}) })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED', code)
+    assert.ok(res.errors.some(e => e.code === code), `${code} not in ${JSON.stringify(res.errors)}`)
+    assert.match(sent[0].body, new RegExp(`\\[${code}\\]`))
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), new RegExp(`\\[${code}\\]`))
+  }
+
+  // 7) Boundaries via REAL tool: +3.00% ok (安靜), +3.01% fail (PRICE), -3.00% ok (安靜), -3.01% ok (反轉)
+  const boundaryCases = [
+    ['9904', '測試丁', '103', '3.00%', '安靜', true],
+    ['9903', '測試丙', '103.01', '3.01%', '安靜', false],
+    ['9905', '測試戊', '97', '-3.00%', '安靜', true],
+    ['9906', '測試己', '96.99', '-3.01%', '反轉', true],
+  ]
+  for (const [code, name, lastClose, pct, lane, shouldPass] of boundaryCases) {
+    const f = setupReal(0, {
+      review: buildReviewMd({
+        poolRows: [
+          `| ${code} | ${name} | 上市 | 下週有法說或公告 | 是 | ${pct} | 邊界測試 |`,
+          '| 9902 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 配對 |',
+        ],
+        picks: [{
+          code, name, market: '上市', prevClose: '100', lastClose, pct, lane,
+          reason: 'r', currFin: '2026第三季：營收 3,000千元、毛利率 20%、營益率 10%',
+          prevFin: '2025第三季：營收 3,000千元、毛利率 20%、營益率 10%',
+          catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/b',
+          peer: 'p', invalidation: 'i',
+        }],
+      }),
+    })
+    const { notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, shouldPass ? 'VERIFIED_OK' : 'VERIFY_FAILED', `${code} ${pct}`)
+    if (!shouldPass) assert.ok(res.errors.some(e => e.code === 'PRICE'))
+  }
+})

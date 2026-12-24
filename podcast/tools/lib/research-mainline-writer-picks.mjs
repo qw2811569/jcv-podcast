@@ -12,6 +12,7 @@ import {
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
   RESEARCH_MAINLINE_STRATEGY_ID,
   RESEARCH_MAINLINE_POLICY_CONTRACT_V4,
+  RESEARCH_MAINLINE_V4_PICKER_CHANNELS,
   fourWeekReviewDebt,
   isResearchMainlineTradingDay,
   normalizeResearchMainlineEpisode,
@@ -306,8 +307,9 @@ function listRegularFilesRecursive(absDir, relBase) {
 function looksCompleteAmbushData(files) {
   if (!files.length) return false
   const hasDocOrManifest = files.some(f => /\.(?:md|txt|json)$/iu.test(f.path))
+  const hasAmbushManifest = files.some(f => f.path.endsWith('/6-選股料-0-資料說明.json'))
   const csvCount = files.filter(f => /\.csv$/iu.test(f.path)).length
-  return hasDocOrManifest && csvCount >= 4 && files.length >= 6
+  return (hasAmbushManifest && csvCount >= 3) || (hasDocOrManifest && csvCount >= 4 && files.length >= 6)
 }
 
 export function ensureAmbushData({
@@ -612,7 +614,40 @@ export function runAmbushPicksChecker({
       unverified,
     }
   }
-  return { ok: true, status: 'VERIFIED_OK', tool_ref: toolRef, errors: [], unverified, record: payload.record, parsed }
+  if (!RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(parsed.picker_channel) || !parsed.picker_model) {
+    const rawGot = !parsed.picker_channel && !parsed.picker_model
+      ? '（空白）'
+      : !parsed.picker_model
+        ? parsed.picker_channel
+        : `${parsed.picker_channel}，${parsed.picker_model}`
+    return {
+      ok: false,
+      status: 'VERIFY_FAILED',
+      code: 'VERIFY_FAILED',
+      tool_ref: toolRef,
+      errors: [{
+        code: 'FORMAT',
+        field: '誰選的',
+        got: rawGot,
+        expected: '寫稿對話，模型名 或 排程任務，模型名',
+        written: rawGot,
+        official: '寫稿對話，模型名 或 排程任務，模型名',
+        message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
+      }],
+      unverified,
+      record: payload.record,
+    }
+  }
+  return {
+    ok: true,
+    status: 'VERIFIED_OK',
+    tool_ref: toolRef,
+    data_meta: payload.data ?? null,
+    errors: [],
+    unverified,
+    record: payload.record,
+    parsed,
+  }
 }
 
 // ---------------------------------------------------------------- card reminder (never blocks)
@@ -848,6 +883,31 @@ export async function verifyWriterPicks({
       tool_ref: checked.tool_ref ?? null,
       errors: checked.errors,
       unverified: checked.unverified,
+      reminders: [],
+    }
+  }
+  if (checked.data_meta?.last_close_date && checked.data_meta.last_close_date !== closeDates.current_close_date) {
+    return {
+      ok: false,
+      status: 'DATA_UNAVAILABLE',
+      episode,
+      selection_date: selectionDate,
+      revision: round.revision,
+      execution,
+      close_dates: closeDates,
+      round,
+      data,
+      tool_ref: checked.tool_ref,
+      errors: [{
+        code: 'DATA_UNAVAILABLE',
+        field: `選股料 ${closeDates.current_close_date}`,
+        got: checked.data_meta.last_close_date,
+        expected: closeDates.current_close_date,
+        written: checked.data_meta.last_close_date,
+        official: closeDates.current_close_date,
+        message: `料日期不符、沒核對（料是 ${checked.data_meta.last_close_date}，應為 ${closeDates.current_close_date}；這不是寫稿端寫錯）`,
+      }],
+      unverified: [],
       reminders: [],
     }
   }
@@ -1192,7 +1252,10 @@ function isMissingAmbushSectionResult(result) {
   if (result?.status !== 'VERIFY_FAILED' || !Array.isArray(result.errors)) return false
   return result.errors.some(err => {
     if (String(err?.code ?? '') !== 'FORMAT') return false
-    const text = `${err.field ?? ''} ${err.got ?? err.written ?? ''} ${err.expected ?? err.official ?? ''}`
+    const field = String(err.field ?? '')
+    const got = String(err.got ?? err.written ?? '')
+    if (field === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(got)) return true
+    const text = `${field} ${got} ${err.expected ?? err.official ?? ''}`
     return /偷偷埋伏/u.test(text) && /沒|缺|找不|無|missing/iu.test(text)
   })
 }
