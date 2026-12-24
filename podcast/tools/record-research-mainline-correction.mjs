@@ -282,7 +282,18 @@ function buildIssuanceFromRound({ root, index, entry, values, paths }) {
     throw Error('--ambush-data 必須位於 podcast 目錄內（例如 podcast/data/ambush-data/YYYY-MM-DD）')
   }
   const dataCheck = verifyAmbushDataManifest(dataAbs, dataRel)
-  if (!dataCheck.ok) throw Error(`選股料驗證失敗：${dataCheck.reason}`)
+  if (!dataCheck.ok) {
+    const missingHint = dataCheck.missing?.length
+      ? `；缺少檔案：${dataCheck.missing.join('、')}，請放到 ${dataRel}/`
+      : `；請檢查資料夾 ${dataRel}/`
+    throw Error(`選股料驗證失敗：${dataCheck.reason}${missingHint}`)
+  }
+  if (!dataCheck.financials_complete) {
+    const failedLabels = (dataCheck.failed_financials ?? [])
+      .map(s => String(s?.['欄位'] ?? s?.['原因'] ?? '未知財報來源'))
+      .join('、')
+    throw Error(`選股料財報不齊（更正工具不降級，請補齊後重跑）：${failedLabels || '季損益或月營收失敗'}；請將完整的 6-選股料-3-財報.csv 與 6-選股料-0-資料說明.json 放到 ${dataRel}/`)
+  }
   const checkerTool = values['checker-tool'] ?? DEFAULT_AMBUSH_CHECKER_REL
   const reviewAbs = path.join(root, round.refs['candidate-review.md'].path)
   const scriptAbs = path.join(root, round.refs['broadcast-script.md'].path)
@@ -388,6 +399,67 @@ function validateResumePendingIndex(pendingPath, currentIndex, { episode, status
   return { pendingIndex, row }
 }
 
+// Review 3 Minor 3: Ensure --resume is invoked with identical inputs to the interrupted run.
+function verifyResumeInputsMatch({ root, row, values, ruling, rawProducedAt, issuedAtSimulated }) {
+  const fail = detail => {
+    throw Error(`中斷的那次內容不同，先用原來的內容收尾（${detail}）`)
+  }
+  const stagedIssPath = path.join(root, row.issuance_ref.path)
+  if (!fs.existsSync(stagedIssPath) || fs.realpathSync(stagedIssPath) !== stagedIssPath || !fs.statSync(stagedIssPath).isFile()) {
+    fail(`找不到已暫存的發行檔 ${row.issuance_ref.path}`)
+  }
+  const stagedIssRaw = fs.readFileSync(stagedIssPath)
+  if (sha(stagedIssRaw) !== row.issuance_ref.sha256) {
+    fail(`已暫存發行檔 ${row.issuance_ref.path} SHA-256 不符`)
+  }
+  const stagedIss = JSON.parse(stagedIssRaw.toString('utf8'))
+  if (!isDeepStrictEqual(ruling, row.ruling)) fail('--ruling-file 的 ruling 與中斷那次不同')
+  if (issuedAtSimulated !== row.issued_at_simulated) fail('--ruling-file 的 issued_at_simulated 與中斷那次不同')
+  if (normalizeProducedAt(rawProducedAt, stagedIss) !== row.issuance_produced_at) {
+    fail('--ruling-file 的 issuance_produced_at 與中斷那次不同')
+  }
+  if (values.issuance) {
+    const gotSha = sha(fs.readFileSync(values.issuance))
+    if (gotSha !== row.issuance_ref.sha256) fail('--issuance 內容雜湊與中斷那次不同')
+  }
+  if (values['from-round']) {
+    const roundMatch = /^r?(0|[1-9]\d*)$/u.exec(values['from-round'] ?? '')
+    if (!roundMatch) fail(`--from-round 格式不合法：${values['from-round']}`)
+    const targetRevision = Number(roundMatch[1])
+    if (stagedIss?.selection_provenance?.revision !== targetRevision) {
+      fail(`輪次不同（本次 r${targetRevision}，中斷那次 r${stagedIss?.selection_provenance?.revision ?? '未知'}）`)
+    }
+    const round = loadDriveRound(root, row.episode, targetRevision)
+    if (!round.ok) fail(`無法讀取 ${row.episode} r${targetRevision}：${round.message ?? ''}`)
+    const refs = Array.isArray(stagedIss?.source_refs) ? stagedIss.source_refs : []
+    const roleSha = role => refs.find(r => r?.role === role)?.sha256 ?? null
+    if (round.refs['candidate-review.md'].sha256 !== roleSha('CANDIDATE_REVIEW')) fail('candidate-review.md 雜湊不同')
+    if (round.refs['broadcast-script.md'].sha256 !== roleSha('BROADCAST_SCRIPT')) fail('broadcast-script.md 雜湊不同')
+    if (round.receipt_ref.sha256 !== roleSha('DELIVERY_RECEIPT')) fail('receipt.json 雜湊不同')
+    const dataAbs = path.resolve(values['ambush-data'])
+    const dataRel = path.relative(root, dataAbs).split(path.sep).join('/')
+    if (!dataRel || dataRel.startsWith('..') || path.isAbsolute(dataRel)) fail('--ambush-data 不在 podcast 目錄內')
+    const dataCheck = verifyAmbushDataManifest(dataAbs, dataRel)
+    if (!dataCheck.ok) fail(`--ambush-data 驗證失敗：${dataCheck.reason}`)
+    const stagedData = refs.filter(r => r?.role === 'AMBUSH_DATA').map(r => ({ path: r.path, sha256: r.sha256 })).sort((a, b) => a.path.localeCompare(b.path))
+    const currentData = dataCheck.files.map(f => ({ path: f.path, sha256: f.sha256 })).sort((a, b) => a.path.localeCompare(b.path))
+    if (!isDeepStrictEqual(stagedData, currentData)) fail('--ambush-data 內容雜湊與中斷那次不同')
+    const toolInput = values['checker-tool'] ?? DEFAULT_AMBUSH_CHECKER_REL
+    const toolAbs = path.isAbsolute(toolInput) ? toolInput : path.join(root, toolInput)
+    if (!fs.existsSync(toolAbs)) fail(`找不到核對工具 ${toolInput}`)
+    const toolSha = sha(fs.readFileSync(toolAbs))
+    const expectedToolSha = stagedIss?.selection_provenance?.verifier_tool_sha256 ?? roleSha('VERIFIER_TOOL')
+    if (toolSha !== expectedToolSha) fail('核對工具雜湊與中斷那次不同')
+  }
+  const hadPublished = Boolean(row.published_picks_ref)
+  const hasPublished = Boolean(values['picks-file'])
+  if (hadPublished !== hasPublished) fail('--picks-file 有無與中斷那次不同')
+  if (hasPublished) {
+    if (sha(fs.readFileSync(values['picks-file'])) !== row.published_picks_ref.sha256) fail('--picks-file 雜湊不同')
+    if (sha(fs.readFileSync(values['received-review'])) !== row.received_review_ref.sha256) fail('--received-review 雜湊不同')
+  }
+}
+
 function commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated, bundle, values, row }) {
   if (!values.resume) checkProposedMainlineIndex(root, episode, updated, bundle)
   if (!values.write) return row
@@ -470,6 +542,9 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
   const resumeState = values.resume
     ? validateResumePendingIndex(pending, index, { episode, status: values.status })
     : null
+  if (resumeState) {
+    verifyResumeInputsMatch({ root, row: resumeState.row, values, ruling, rawProducedAt, issuedAtSimulated: issued_at_simulated })
+  }
   const now = resumeState ? new Date(resumeState.row.recorded_at) : new Date(Date.now())
   const issuanceRef = { path: paths.issuance, sha256: sha(issuanceBytes) }
   const settlement = buildSettlement({ issuance, issuanceRef, now, priceEvidence: null })
@@ -536,6 +611,7 @@ export async function recordMainlineCorrectionAsync(
   // then reuse already-staged evidence files without re-fetching official prices.
   if (values.resume) {
     const { pendingIndex, row } = validateResumePendingIndex(pending, index, { episode, status: values.status })
+    verifyResumeInputsMatch({ root, row, values, ruling, rawProducedAt, issuedAtSimulated: issued_at_simulated })
     return commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated: pendingIndex, bundle: new Map(), values, row })
   }
 

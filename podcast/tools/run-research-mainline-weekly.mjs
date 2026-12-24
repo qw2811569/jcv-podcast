@@ -65,7 +65,9 @@ function recordOuterWriterFailure(root, episode, error, now, notify) {
     : error?.signal
       ? `被訊號中止（${error.signal}）`
       : `結束碼 ${error?.exitCode ?? 1}`
-  const manualCmd = episode ? `node podcast/tools/run-research-mainline-writer-picks.mjs --issue --episode ${episode}` : null
+  const isIssueWindow = taipeiParts(now).minute >= 21 * 60 + 5
+  const manualFlag = isIssueWindow ? '--issue' : '--verify'
+  const manualCmd = episode ? `node podcast/tools/run-research-mainline-writer-picks.mjs ${manualFlag} --episode ${episode}` : null
   const message = `程式端執行失敗（${cause}），程式端的事，不是寫稿端寫錯`
     + (manualCmd ? `；人工重跑：${manualCmd}` : '')
   if (episode) {
@@ -73,7 +75,7 @@ function recordOuterWriterFailure(root, episode, error, now, notify) {
       writeAmbushResultReport(root, {
         status,
         episode,
-        mode: taipeiParts(now).minute >= 21 * 60 + 5 ? 'issue' : 'verify',
+        mode: isIssueWindow ? 'issue' : 'verify',
         message,
         manual_rerun_command: manualCmd,
         errors: [{
@@ -130,8 +132,9 @@ function execute(root, script, ...args) {
   }
 }
 
-export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..'), now = new Date(),
+export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..'), now: inputNow = null, clock = null,
   run = execute, notify = defaultNotify } = {}) {
+  const getNow = () => (clock ? clock() : (inputNow != null ? (inputNow instanceof Date ? inputNow : new Date(inputNow)) : new Date()))
   let step = 'scan'
   let source
   const deferred = []
@@ -152,16 +155,17 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
       const activeEp = readActiveEpisode(root)
       const message = `正式帳本驗不過，已停止核對與入帳（程式端的事，不是寫稿端寫錯）：${ledgerError?.message ?? String(ledgerError)}`
       if (activeEp) {
+        const ledgerNow = getNow()
         try {
           writeAmbushResultReport(root, {
             status: 'LEDGER_INVALID',
             episode: activeEp,
-            mode: taipeiParts(now).minute >= 21 * 60 + 5 ? 'issue' : 'verify',
+            mode: taipeiParts(ledgerNow).minute >= 21 * 60 + 5 ? 'issue' : 'verify',
             message,
             errors: [{ code: 'LEDGER_INVALID', field: '正式帳本檢查', got: '帳檔異常', expected: '完整通過 checker', written: '帳檔異常', official: '完整通過 checker', message }],
             unverified: [],
             reminders: [],
-          }, now)
+          }, ledgerNow)
         } catch { /* best-effort report */ }
       }
       notify(root, '韭菜之聲｜研究主線正式帳驗不過（已停止入帳）', message)
@@ -175,16 +179,18 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
       if (entry.issuance_ref === null || entry.settlement_ref !== null) continue
       step = 'scan'
       source = entry.episode
-      const { issuance } = loadFrozenIssuance(root, entry)
-      const friday = researchMainlineWeekFriday(issuance.execution.entry_date)
-      const exit = issuance.execution.exit_date ?? friday
-      if (now.getTime() < Date.parse(`${exit}T14:00:00+08:00`)) continue
-      step = 'reveal'
-      const { reveal, independent } = revealFor(root, friday, source)
-      if (independent !== hasIndependentMainline({ slot_type: 'fri', air_date: entry.selection_date })) {
-        throw Error('SOURCE_REGISTRY_MISMATCH')
-      }
+      let inInnerSettle = false
       try {
+        const { issuance } = loadFrozenIssuance(root, entry)
+        const friday = researchMainlineWeekFriday(issuance.execution.entry_date)
+        const exit = issuance.execution.exit_date ?? friday
+        if (getNow().getTime() < Date.parse(`${exit}T14:00:00+08:00`)) continue
+        step = 'reveal'
+        const { reveal, independent } = revealFor(root, friday, source)
+        if (independent !== hasIndependentMainline({ slot_type: 'fri', air_date: entry.selection_date })) {
+          throw Error('SOURCE_REGISTRY_MISMATCH')
+        }
+        inInnerSettle = true
         if (independent) {
           if (!fs.existsSync(path.join(root, reveal, 'research-mainline'))) {
             step = 'mainline-evidence'
@@ -207,16 +213,19 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
           verifyLock(root, reveal, source)
         }
         invoke('settle-research-mainline.mjs', reveal, '--write')
+        invoke('check-research-mainline-strategy.mjs', independent ? '--weekly-reveal' : '--reveal', reveal)
       } catch (error) {
         if (isV4) {
-          // Major 3: In v4, record prior-week settlement failures, still run this week's
-          // calendar / verify / issue / preflight, then exit non-zero and alert.
+          // Major 3 + Review 3 Minor 2: In v4, record prior-week settlement failures
+          // (including loadFrozenIssuance / revealFor / SOURCE_REGISTRY_MISMATCH / checker),
+          // still run this week's calendar / verify / issue / preflight, alert once, and exit non-zero.
           const item = failure(step, source, error)
           item.message = error?.message ?? item.reason ?? '結算失敗'
           settlementFailures.push(item)
           if (unsettledEpisodes.has(source)) deferred.push(item)
           continue
         }
+        if (!inInnerSettle || step === 'check-research-mainline-strategy.mjs') throw error
         // Defer only missing evidence or a failed settlement in an overdue
         // block. Never skip a broken index, frozen issuance or mismatched lock.
         if (!unsettledEpisodes.has(source) || (error.code !== 'ENOENT'
@@ -224,9 +233,16 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
         deferred.push(failure(step, source, error))
         continue
       }
-      invoke('check-research-mainline-strategy.mjs', independent ? '--weekly-reveal' : '--reveal', reveal)
     }
     source = undefined
+    if (settlementFailures.length) {
+      // Review 3 Minor 1: Notify prior-week settlement failures BEFORE verify/issue so
+      // a later exception cannot swallow the alert (sent once per run).
+      const summary = settlementFailures
+        .map(item => `${String(item.source ?? '未知').toUpperCase()}（${item.step}）：${item.message ?? item.reason ?? '結算失敗'}`)
+        .join('\n')
+      notify(root, '韭菜之聲｜研究主線上週結算失敗', `本週核對與入帳流程已照跑，但下列舊週結算失敗，請排查：\n${summary}`)
+    }
     invoke('prepare-research-mainline-calendar.mjs', '--write')
     let writerError = null
     if (isV4) {
@@ -240,7 +256,7 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
         const afterMtime = reportPath ? statMtimeMs(reportPath) : null
         const reportUntouched = reportPath ? (afterMtime === null || afterMtime === beforeMtime) : true
         if (error?.timedOut || error?.signal || reportUntouched || (error?.exitCode != null && error.exitCode !== 1)) {
-          recordOuterWriterFailure(root, activeEp, error, now, notify)
+          recordOuterWriterFailure(root, activeEp, error, getNow(), notify)
         }
       }
       invoke('run-research-mainline-preflight.mjs')
@@ -253,10 +269,6 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
       invoke('run-research-mainline-preflight.mjs')
     }
     if (settlementFailures.length) {
-      const summary = settlementFailures
-        .map(item => `${String(item.source ?? '未知').toUpperCase()}（${item.step}）：${item.message ?? item.reason ?? '結算失敗'}`)
-        .join('\n')
-      notify(root, '韭菜之聲｜研究主線上週結算失敗', `本週核對與入帳流程已照跑，但下列舊週結算失敗，請排查：\n${summary}`)
       return {
         ...settlementFailures[0],
         settlement_failures: settlementFailures,

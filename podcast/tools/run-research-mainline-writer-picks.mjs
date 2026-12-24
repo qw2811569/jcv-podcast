@@ -6,7 +6,7 @@
 // Usage:
 //   node tools/run-research-mainline-writer-picks.mjs --scheduled
 //   node tools/run-research-mainline-writer-picks.mjs --verify [--episode ep<N>] [--now <ISO>]
-//   node tools/run-research-mainline-writer-picks.mjs --issue [--episode ep<N>] [--now <ISO>]
+//   node tools/run-research-mainline-writer-picks.mjs --issue [--episode ep<N>] [--now <ISO>] [--before-slot]
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { runWriterPicks, formatWriterPicksAlert, writeAmbushResultReport } from './lib/research-mainline-writer-picks.mjs'
@@ -20,6 +20,7 @@ export function parseArgs(argv) {
     mode: null,
     episode: null,
     now: null,
+    beforeSlot: false,
     podcastDir: null,
     checkerTool: null,
     dataBuilder: null,
@@ -33,6 +34,8 @@ export function parseArgs(argv) {
       out.episode = argv[++i] ?? null
     } else if (arg === '--now') {
       out.now = argv[++i] ?? null
+    } else if (arg === '--before-slot') {
+      out.beforeSlot = true
     } else if (arg === '--podcast-dir') {
       out.podcastDir = argv[++i] ?? null
     } else if (arg === '--checker-tool') {
@@ -52,11 +55,17 @@ export function parseArgs(argv) {
 
 export async function main(argv = process.argv.slice(2), options = {}) {
   const args = parseArgs(argv)
+  const hasExplicitNow = Boolean(args.now) || (Object.hasOwn(options, 'now') && options.now != null)
   const result = await runWriterPicks({
     podcastDir: args.podcastDir ?? options.podcastDir ?? PODCAST_DIR,
     mode: args.mode,
     episode: args.episode,
-    now: args.now ? new Date(args.now) : (options.now ?? new Date()),
+    ...(hasExplicitNow ? { now: args.now ? new Date(args.now) : options.now } : {}),
+    ...(options.clock ? { clock: options.clock } : {}),
+    ...(options.sleep ? { sleep: options.sleep } : {}),
+    ...(options.retryIntervalMs != null ? { retryIntervalMs: options.retryIntervalMs } : {}),
+    ...(Object.hasOwn(options, 'retryUntilMinute') ? { retryUntilMinute: options.retryUntilMinute } : {}),
+    ...(args.beforeSlot || options.beforeSlot ? { beforeSlot: true } : {}),
     ...(args.checkerTool || options.checkerToolPath ? { checkerToolPath: args.checkerTool ?? options.checkerToolPath } : {}),
     ...(args.dataBuilder || options.dataBuilderPath ? { dataBuilderPath: args.dataBuilder ?? options.dataBuilderPath } : {}),
     ...(options.priorYearCalendar ? { priorYearCalendar: options.priorYearCalendar } : {}),

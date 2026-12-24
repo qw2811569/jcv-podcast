@@ -27,7 +27,8 @@ BRIEF_FEED = {4: (1840,)}
 # A zero exit often means "nothing due". Only these results prove that a lane did the work it had failed.
 # Lanes without such a result in their log keep every failure for seven days.
 RECOVERED = {'release': r'"RELEASE_RAN"', 'drive-receive': r'"(?:DELIVERED|NO_LATEST_COMPLETE)"',
-             'biaotai-preview': r'"PREVIEW_(?:ALREADY_)?WRITTEN"'}
+             'biaotai-preview': r'"PREVIEW_(?:ALREADY_)?WRITTEN"',
+             'mainline-weekly': r'"COMMAND_COMPLETED"'}
 RECOVERY_WINDOW = timedelta(hours=12)  # A later success belongs to another episode.
 MAINLINE_WEEKLY = {4: (1630, 1830)}
 MAINLINE_WEEKLY_V4 = {4: (1830, 2010, 2110)}

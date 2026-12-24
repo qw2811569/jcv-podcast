@@ -483,10 +483,26 @@ export function ensureAmbushData({
   env = process.env,
 }) {
   const root = fs.realpathSync(podcastDir)
+  const parentAbs = contained(root, AMBUSH_DATA_DIR_REL)
   const dataRel = `${AMBUSH_DATA_DIR_REL}/${closeDate}`
   const dataAbs = contained(root, dataRel)
   const readyRel = `${WRITER_PICKS_ROOT}/${episode}/ambush-data-ready-${closeDate}.json`
   const readyAbs = contained(root, readyRel)
+
+  // Minor 4: Clean up abandoned .building-YYYY-MM-DD-<pid> dirs older than 1 hour.
+  if (fs.existsSync(parentAbs)) {
+    const staleBefore = Date.now() - 60 * 60 * 1000
+    for (const name of fs.readdirSync(parentAbs)) {
+      if (!/^\.building-\d{4}-\d{2}-\d{2}-\d+$/u.test(name)) continue
+      const staleAbs = path.join(parentAbs, name)
+      try {
+        const st = fs.lstatSync(staleAbs)
+        if (!st.isSymbolicLink() && st.isDirectory() && st.mtimeMs < staleBefore) {
+          fs.rmSync(staleAbs, { recursive: true, force: true })
+        }
+      } catch { /* ignore cleanup race */ }
+    }
+  }
 
   // m1 + Major 2: Reuse existing folder ONLY when manifest SHA-256 passes AND financials are complete.
   if (fs.existsSync(dataAbs)) {
@@ -533,53 +549,94 @@ export function ensureAmbushData({
 
   const airDate = selectionDate ?? closeDate
   const cacheDirAbs = contained(root, `${WRITER_PICKS_ROOT}/ambush-cache`)
-  fs.mkdirSync(dataAbs, { recursive: true })
+  const tmpRel = `${AMBUSH_DATA_DIR_REL}/.building-${closeDate}-${process.pid}`
+  const tmpAbs = contained(root, tmpRel)
+  fs.mkdirSync(parentAbs, { recursive: true })
   fs.mkdirSync(cacheDirAbs, { recursive: true })
-  const builderArgs = [
-    '-I', builderAbs,
-    '--air-date', airDate,
-    '--out', dataAbs,
-    '--episode', episode.toUpperCase(),
-    '--cache-dir', cacheDirAbs,
-    '--deadline-seconds', '300',
-    ...(calendarAbs ? ['--holidays', calendarAbs] : []),
-  ]
-  const run = spawnSync(pythonBin, builderArgs, {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
-    timeout: 8 * 60_000,
-    env: { ...env, PYTHONDONTWRITEBYTECODE: '1' },
-  })
-  if (run.error || run.signal || run.status !== 0) {
-    const detail = (run.error?.message ?? run.stderr ?? run.stdout ?? '').trim().slice(0, 400)
-    return {
-      ok: false,
-      status: 'DATA_UNAVAILABLE',
-      code: 'DATA_UNAVAILABLE',
-      message: `料抓不到、沒核對（build-ambush-data 失敗，exit=${run.status ?? run.signal ?? 'error'}：${detail || '無輸出'}；這不是寫稿端寫錯）`,
+  if (fs.existsSync(tmpAbs)) fs.rmSync(tmpAbs, { recursive: true, force: true })
+  fs.mkdirSync(tmpAbs, { recursive: true })
+
+  try {
+    const builderArgs = [
+      '-I', builderAbs,
+      '--air-date', airDate,
+      '--out', tmpAbs,
+      '--episode', episode.toUpperCase(),
+      '--cache-dir', cacheDirAbs,
+      '--deadline-seconds', '300',
+      ...(calendarAbs ? ['--holidays', calendarAbs] : []),
+    ]
+    const run = spawnSync(pythonBin, builderArgs, {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+      timeout: 8 * 60_000,
+      env: { ...env, PYTHONDONTWRITEBYTECODE: '1' },
+    })
+    if (run.error || run.signal || run.status !== 0) {
+      const detail = (run.error?.message ?? run.stderr ?? run.stdout ?? '').trim().slice(0, 400)
+      return {
+        ok: false,
+        status: 'DATA_UNAVAILABLE',
+        code: 'DATA_UNAVAILABLE',
+        message: `料抓不到、沒核對（build-ambush-data 失敗，exit=${run.status ?? run.signal ?? 'error'}：${detail || '無輸出'}；這不是寫稿端寫錯）`,
+      }
     }
-  }
-  const builtCheck = verifyAmbushDataManifest(dataAbs, dataRel)
-  if (!builtCheck.ok) {
-    return {
-      ok: false,
-      status: 'DATA_UNAVAILABLE',
-      code: 'DATA_UNAVAILABLE',
-      message: `料抓不到、沒核對（${dataRel} 產生後未通過說明檔雜湊檢查：${builtCheck.reason}；這不是寫稿端寫錯）`,
+    const builtCheck = verifyAmbushDataManifest(tmpAbs, dataRel)
+    if (!builtCheck.ok) {
+      return {
+        ok: false,
+        status: 'DATA_UNAVAILABLE',
+        code: 'DATA_UNAVAILABLE',
+        message: `料抓不到、沒核對（${dataRel} 產生後未通過說明檔雜湊檢查：${builtCheck.reason}；這不是寫稿端寫錯）`,
+      }
     }
-  }
-  if (builtCheck.financials_complete) {
-    atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: builtCheck.files, financials_complete: true }))
-  }
-  return {
-    ok: true,
-    dir_rel: dataRel,
-    dir_abs: dataAbs,
-    files: builtCheck.files,
-    reused: false,
-    financials_degraded: !builtCheck.financials_complete,
-    failed_financials: builtCheck.failed_financials,
+
+    // Minor 4: Re-check pinning right before swapping temp dir into place.
+    const pinnedAfter = isAmbushDataDatePinned(root, closeDate)
+    if (pinnedAfter) {
+      return {
+        ok: false,
+        status: 'DATA_UNAVAILABLE',
+        code: 'DATA_UNAVAILABLE',
+        message: `料抓不到、沒核對（${dataRel}/ 已被既有發行檔 ${pinnedAfter} 釘住，禁止重產或覆寫；已捨棄暫存檔）`,
+      }
+    }
+
+    // Safe swap: rename existing unpinned dir aside first, restore if swap fails, delete after success.
+    let backupAbs = null
+    if (fs.existsSync(dataAbs)) {
+      backupAbs = contained(root, `${AMBUSH_DATA_DIR_REL}/.replacing-${closeDate}-${process.pid}-${Date.now()}`)
+      fs.renameSync(dataAbs, backupAbs)
+    }
+    try {
+      fs.renameSync(tmpAbs, dataAbs)
+    } catch (swapError) {
+      if (backupAbs && fs.existsSync(backupAbs) && !fs.existsSync(dataAbs)) {
+        fs.renameSync(backupAbs, dataAbs)
+      }
+      throw swapError
+    }
+    if (backupAbs && fs.existsSync(backupAbs)) {
+      fs.rmSync(backupAbs, { recursive: true, force: true })
+    }
+
+    if (builtCheck.financials_complete) {
+      atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: builtCheck.files, financials_complete: true }))
+    }
+    return {
+      ok: true,
+      dir_rel: dataRel,
+      dir_abs: dataAbs,
+      files: builtCheck.files,
+      reused: false,
+      financials_degraded: !builtCheck.financials_complete,
+      failed_financials: builtCheck.failed_financials,
+    }
+  } finally {
+    if (fs.existsSync(tmpAbs)) {
+      try { fs.rmSync(tmpAbs, { recursive: true, force: true }) } catch { /* best-effort cleanup */ }
+    }
   }
 }
 
@@ -1697,12 +1754,16 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   const local = taipeiParts(now)
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
   const roundLabel = result.revision != null ? `r${result.revision}` : '尚未收到'
-  const modeLabel = result.mode === 'issue' ? '發行入帳（21:05 後）' : '核對（不發行）'
+  const modeLabel = result.early_manual_issue
+    ? '人工提早入帳（21:05 前）'
+    : (result.mode === 'issue' ? '發行入帳（21:05 後）' : '核對（不發行）')
   let outcomeLabel = '沒過'
   let ledgerLabel = '未入帳'
   if (result.status === 'ISSUED') {
     outcomeLabel = '過了'
-    ledgerLabel = `已發行入帳（${result.issuance_ref?.path ?? 'issuance.json'}）`
+    ledgerLabel = result.early_manual_issue
+      ? `已發行入帳（人工提早入帳，${result.issuance_ref?.path ?? 'issuance.json'}）`
+      : `已發行入帳（${result.issuance_ref?.path ?? 'issuance.json'}）`
   } else if (result.status === 'ALREADY_ISSUED') {
     outcomeLabel = '過了'
     ledgerLabel = `先前已發行入帳（${result.issuance_ref?.path ?? 'issuance.json'}）`
@@ -1735,6 +1796,9 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   } else if (result.status === 'ROUND_INCOMPLETE') {
     outcomeLabel = '最新輪次沒收齊'
     ledgerLabel = '未入帳（不用舊輪代替）'
+  } else if (result.status === 'BEFORE_ISSUE_SLOT') {
+    outcomeLabel = '還沒到入帳時間（21:05），現在只能核對'
+    ledgerLabel = '未入帳（21:05 之前只做核對）'
   } else if (result.status === 'LOCKED') {
     outcomeLabel = '發行鎖被占用'
     ledgerLabel = result.message ?? '結算／發行鎖被其他程序持有；不搶鎖，請確認無程序後手動清鎖'
@@ -1901,6 +1965,7 @@ export async function runWriterPicks(options = {}) {
     podcastDir = path.resolve(import.meta.dirname, '../..'),
     mode = 'scheduled',
     episode = null,
+    beforeSlot = false,
     now: inputNow = null,
     clock = null,
     priorYearCalendar = null,
@@ -1937,8 +2002,36 @@ export async function runWriterPicks(options = {}) {
     try {
       const registry = JSON.parse(readRegular(root, 'episode-registry.json').toString('utf8'))
       targetEpisode = normalizeResearchMainlineEpisode(episode ?? registry.active_episode ?? '')
+      const regRow = registry.episodes?.[targetEpisode]
+      let earlyManualIssue = false
+      if (mode === 'issue') {
+        const isBeforeIssueSlot = Boolean(regRow?.air_date) && (
+          attemptLocal.date < regRow.air_date
+          || (attemptLocal.date === regRow.air_date && attemptLocal.minute < 21 * 60 + 5)
+        )
+        if (isBeforeIssueSlot && !beforeSlot) {
+          return {
+            status: 'BEFORE_ISSUE_SLOT',
+            episode: targetEpisode,
+            mode: 'issue',
+            model_calls: 0,
+            message: '還沒到入帳時間（21:05），現在只能核對',
+            errors: [{
+              code: 'BEFORE_ISSUE_SLOT',
+              field: '執行時段',
+              got: `${attemptLocal.date} ${attemptLocal.hm}`,
+              expected: `${regRow.air_date} 21:05 之後`,
+              written: `${attemptLocal.date} ${attemptLocal.hm}`,
+              official: `${regRow.air_date} 21:05 之後`,
+              message: '還沒到入帳時間（21:05），現在只能核對',
+            }],
+            unverified: [],
+            reminders: [],
+          }
+        }
+        earlyManualIssue = Boolean(beforeSlot && isBeforeIssueSlot)
+      }
       if (mode === 'scheduled' && !episode) {
-        const regRow = registry.episodes?.[targetEpisode]
         if (!regRow || regRow.slot_type !== 'fri' || regRow.air_date !== attemptLocal.date) {
           return {
             status: 'REGISTRY_BLOCKED',
@@ -2069,6 +2162,7 @@ export async function runWriterPicks(options = {}) {
         ...committed,
         revision: verified.revision,
         mode: effectiveMode,
+        ...(earlyManualIssue ? { early_manual_issue: true } : {}),
         model_calls: 0,
         execution: verified.execution,
         close_dates: verified.close_dates,
@@ -2116,16 +2210,25 @@ export async function runWriterPicks(options = {}) {
   const out = { ...finalResult, attempts }
   delete out._alert_if_post_issue
   delete out._should_alert
+  const reportNow = getNow()
+  const reportLocal = taipeiParts(reportNow)
   if (
     !SUCCESS_STATUSES.has(out.status)
     && out.episode
     && /^ep[1-9]\d*$/u.test(out.episode)
-    && (effectiveMode === 'issue' || out.status === 'RECOVERY_REQUIRED' || out.status === 'LOCKED')
+    && (
+      effectiveMode === 'issue'
+      || out.status === 'RECOVERY_REQUIRED'
+      || out.status === 'LOCKED'
+      || out.status === 'DATA_UNAVAILABLE'
+      || out.status === 'EXCEPTION'
+      || out.status === 'BEFORE_ISSUE_SLOT'
+    )
   ) {
-    out.manual_rerun_command = `node podcast/tools/run-research-mainline-writer-picks.mjs --issue --episode ${out.episode}`
+    const rerunFlag = reportLocal.minute >= 21 * 60 + 5 ? '--issue' : '--verify'
+    out.manual_rerun_command = `node podcast/tools/run-research-mainline-writer-picks.mjs ${rerunFlag} --episode ${out.episode}`
   }
 
-  const reportNow = getNow()
   let resultReport = null
   try {
     if (out.episode && /^ep[1-9]\d*$/u.test(out.episode)) {
