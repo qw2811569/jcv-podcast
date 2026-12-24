@@ -148,6 +148,8 @@ jobs:
           python3 podcast/tools/drive-feed-api.test.py
           python3 -m unittest discover -s podcast/tests -p test_drive_api_uploader.py
           python3 podcast/tools/fixed-units.test.py
+          python3 podcast/tools/ambush-picks.test.py
+          python3 podcast/tools/build-ambush-data.test.py
           node --test podcast/tools/lib/episode-contract.test.mjs
           python3 podcast/tools/install-drive-feed.test.py
       - name: P3 CI admission guards
@@ -178,6 +180,8 @@ jobs:
         run: |
           python3 podcast/tools/drive-native-adapter.test.py
           python3 podcast/tools/fixed-units.test.py
+          python3 podcast/tools/ambush-picks.test.py
+          python3 podcast/tools/build-ambush-data.test.py
           python3 podcast/tools/dev-channel-tools.test.py
           python3 podcast/tools/dev-channel-poller.test.py
           python3 podcast/tools/dev-channel-weekly.test.py

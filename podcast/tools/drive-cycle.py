@@ -486,6 +486,27 @@ def status_projection(row):
             and row.get('operation') == 'update_or_create_unique' and row.get('publish_last') is False)
 
 
+AMBUSH_FEED_MIMES = {
+    '6-選股料-0-先看說明.md': 'text/markdown',
+    '6-選股料-0-資料說明.json': 'application/json',
+    '6-選股料-1-全市場.csv': 'text/csv',
+    '6-選股料-2-下週事件.csv': 'text/csv',
+    '6-選股料-3-財報.csv': 'text/csv',
+    '6-選股料-4-重大公告.csv': 'text/csv',
+    '6-選股料-5-備用輕量.csv': 'text/csv',
+}
+
+
+def ambush_feed_projection(row):
+    name = row.get('file_name')
+    return (name in AMBUSH_FEED_MIMES
+            and row.get('source') == 'generated ambush data:' + name
+            and row.get('folder_id') == INBOX_FOLDER
+            and row.get('mime_type') == AMBUSH_FEED_MIMES[name]
+            and row.get('operation') == 'update_or_create_unique'
+            and row.get('publish_last') is False)
+
+
 def verify_upload_events(ready, delivered, final):
     """Replay frozen Apps call envelopes, never invoke an uploader or trust DONE alone.
 
@@ -641,9 +662,9 @@ def verify_upload_events(ready, delivered, final):
                     raise ValueError('EVENT_CREATE_REQUIRES_ABSENT_UNIQUE_NAME')
             elif len(same) != 1 or same[0].get('id') != ident or ident not in before_raw:
                 raise ValueError('EVENT_UPDATE_REQUIRES_UNIQUE_BEFORE_RAW')
-            elif ident != packet_id and final.get('feed_number') == 2 and not status_projection(row):
+            elif ident != packet_id and final.get('feed_number') == 2 and not status_projection(row) and not ambush_feed_projection(row):
                 raise ValueError('SECOND_FEED_IMMUTABLE_SOURCE_UPDATE')
-            elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note' and not status_projection(row):
+            elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note' and not status_projection(row) and not ambush_feed_projection(row):
                 raise ValueError('EVENT_IMMUTABLE_SOURCE_UPDATE')
             if args.get('file_uri') != row['local_path'] or args.get('mime_type') != row['mime_type'] \
                     or any(args.get(key) for key in ('name', 'addParents', 'removeParents')) \
@@ -680,7 +701,7 @@ def verify_upload_events(ready, delivered, final):
             if len(content) != row['bytes'] or hashlib.sha256(content).hexdigest() != row['sha256']:
                 # Before raw is preserved for an allowed update, never counted as final readback.
                 if ident not in mutations and (ident == packet_id or row['folder_id'] == '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
-                                               or row.get('source') == 'generated routing note' or status_projection(row)):
+                                               or row.get('source') == 'generated routing note' or status_projection(row) or ambush_feed_projection(row)):
                     continue
                 raise ValueError('EVENT_RAW_BYTES_MISMATCH')
             if early_created:
@@ -1026,7 +1047,7 @@ def api_upload_manifest(ready, final, attempt_dir):
             raise ValueError('API_ORIGINAL_ROW_INVALID: ' + str(row.get('file_name')))
         if operation == 'upload_or_reuse_exact':
             add(row, row['file_name'], 'create_or_reuse_exact')
-        elif operation == 'update_or_create_unique' and (status_projection(row) or (
+        elif operation == 'update_or_create_unique' and (status_projection(row) or ambush_feed_projection(row) or (
                 row.get('source') == 'generated routing note' and not feed_two)):
             add(row, row['file_name'], 'update_or_create_unique')
         else:
@@ -1365,6 +1386,360 @@ def batch_receipt_after_feed(state_root, date, *, podcast_root=None):
     return out
 
 
+AMBUSH_BUILDER = Path(__file__).parent / 'build-ambush-data.py'
+AMBUSH_BUILD_DEADLINE_SECONDS = 240
+AMBUSH_WAIT_SECONDS = 360
+AMBUSH_UPLOAD_TIMEOUT = 120
+AMBUSH_EARLY_UPLOAD_TIMEOUT = 120
+DEFAULT_AMBUSH_BUILDER = AMBUSH_BUILDER
+
+
+def _skip_mainline_alert(episode, date=None):
+    """EP86+ picks ambush stocks on the writer side; no Friday 17:20 mainline wait or alert."""
+    match = re.fullmatch(r'ep([1-9][0-9]*)', str(episode or ''))
+    if match:
+        return int(match[1]) >= 86
+    return isinstance(date, str) and date >= '2027-01-01'
+
+
+def start_ambush_build(air_date, run_root, *, feed_number, cache_dir=None, spawner=subprocess.Popen, deadline_seconds=AMBUSH_BUILD_DEADLINE_SECONDS):
+    """Launch build-ambush-data.py alongside the Friday slot; never blocks or raises into the main pack."""
+    base = Path(run_root)
+    base.mkdir(parents=True, exist_ok=True)
+    name = f'{air_date}-ambush-feed-{feed_number}'
+    out_dir = base / name
+    if out_dir.exists() or out_dir.is_symlink():
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+        out_dir = base / f'{name}-{stamp}'
+    log_path = out_dir.with_suffix('.log')
+    cache = Path(cache_dir) if cache_dir else (base / 'ambush-cache')
+    cmd = [
+        sys.executable, '-I', str(AMBUSH_BUILDER),
+        '--air-date', air_date, '--out', str(out_dir),
+        '--cache-dir', str(cache), '--feed-number', str(feed_number),
+        '--deadline-seconds', str(deadline_seconds),
+    ]
+    job = {
+        'proc': None, 'log_fh': None, 'log_path': log_path, 'out_dir': out_dir,
+        'started': time.monotonic(), 'air_date': air_date, 'feed_number': feed_number,
+        'spawn_error': None,
+    }
+    try:
+        fh = log_path.open('wb')
+        job['log_fh'] = fh
+        job['proc'] = spawner(cmd, stdout=fh, stderr=subprocess.STDOUT)
+    except OSError as error:
+        job['spawn_error'] = f'{type(error).__name__}: {error}'
+        if job['log_fh'] is not None:
+            try: job['log_fh'].close()
+            except OSError: pass
+            job['log_fh'] = None
+    return job
+
+
+def stop_ambush_job(job):
+    if not job:
+        return
+    proc = job.get('proc')
+    if proc is not None and proc.poll() is None:
+        try:
+            proc.terminate()
+            proc.wait(timeout=3)
+        except Exception:
+            try:
+                proc.kill()
+                proc.wait(timeout=3)
+            except Exception:
+                pass
+    fh = job.get('log_fh')
+    if fh is not None:
+        try: fh.close()
+        except OSError: pass
+        job['log_fh'] = None
+
+
+def alert_ambush_failure(summary, *, notification_root=None, runner=None):
+    """Best-effort Telegram alert for ambush batch failure/timeout using existing send-ops-alert.mjs."""
+    if os.environ.get('PODCAST_DISABLE_TELEGRAM_ALERT') == '1' and runner is None:
+        return {'action': 'disabled_by_env'}
+    target_root = notification_root if notification_root is not None else formal_reader.MAC_FORMAL_ROOT
+    if runner is None and platform.system() == 'Darwin' and not valid_notification_root(target_root):
+        return {'action': 'root_unavailable'}
+    ep = summary.get('episode') or 'unknown'
+    state_label = summary.get('state_label') or summary.get('status') or '失敗'
+    reason = feed_status.redact(str(summary.get('reason') or '未知'))
+    mixed = 'Drive 上的選股料現在半新半舊，不能用。' if summary.get('mixed_state') else ''
+    body = f"{ep}（{summary.get('air_date')} 第 {summary.get('feed_number')} 包）選股料{state_label}：{reason}。{mixed}主包不受影響。"
+    module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
+    script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
+              'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
+              'title:"週五選股料未送出",body:process.argv[2],once:true})))')
+    try:
+        sent = (runner or subprocess.run)(
+            [NODE, '--input-type=module', '-e', script, str(target_root), body],
+            capture_output=True, text=True, timeout=30, check=True,
+        )
+        return json.loads(sent.stdout) if sent.stdout.strip() else {'action': 'sent'}
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        return {'action': 'error', 'error_type': type(error).__name__}
+
+
+def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_WAIT_SECONDS,
+                         upload_timeout=AMBUSH_UPLOAD_TIMEOUT, reader_factory=feed_reader,
+                         lock_retries=6, lock_interval=10, sleep=time.sleep,
+                         unknown_wait=5, notify_on_failure=True,
+                         uploader_runner=subprocess.run, alert_runner=None, notification_root=None):
+    """Wait in-process after main pack upload finishes, verify SHA, and upload ambush CSVs as a separate batch."""
+    if not job:
+        return None
+    base = {'episode': episode, 'air_date': job['air_date'], 'feed_number': job['feed_number']}
+
+    def fail(status, state_label, reason, *, mixed_state=False, non_retryable=False):
+        summary = {
+            **base, 'status': status, 'state_label': state_label,
+            'reason': feed_status.redact(str(reason)), 'mixed_state': bool(mixed_state),
+            'non_retryable': bool(non_retryable),
+        }
+        if notify_on_failure or non_retryable:
+            summary['notification'] = alert_ambush_failure(summary, notification_root=notification_root, runner=alert_runner)
+        else:
+            summary['notification'] = {'action': 'deferred_to_final_attempt'}
+        return summary
+
+    if job.get('spawn_error'):
+        return fail('BUILD_FAILED', '失敗', job['spawn_error'])
+    proc = job.get('proc')
+    if proc is None:
+        return fail('BUILD_FAILED', '失敗', 'AMBUSH_PROCESS_MISSING')
+    rem = max(0.0, wait_seconds - (time.monotonic() - job['started']))
+    try:
+        rc = proc.wait(timeout=rem)
+    except subprocess.TimeoutExpired:
+        stop_ambush_job(job)
+        return fail('TIMEOUT', '逾時已停止', f'AMBUSH_BUILD_TIMEOUT ({int(wait_seconds)}s)')
+    finally:
+        fh = job.get('log_fh')
+        if fh is not None:
+            try: fh.close()
+            except OSError: pass
+            job['log_fh'] = None
+    if rc != 0:
+        detail = f'exit={rc}'
+        try:
+            lines = [ln.strip() for ln in job['log_path'].read_text(errors='replace').splitlines() if ln.strip()]
+            if lines:
+                detail = lines[-1][:300]
+        except OSError:
+            pass
+        return fail('BUILD_FAILED', '失敗', detail)
+
+    out_dir = Path(job['out_dir'])
+    meta_path = out_dir / '6-選股料-0-資料說明.json'
+    try:
+        if meta_path.is_symlink() or not meta_path.is_file():
+            raise ValueError('AMBUSH_MANIFEST_MISSING')
+        meta_raw = meta_path.read_bytes()
+        meta = json.loads(meta_raw.decode('utf-8'))
+        if meta.get('schema') != 'ambush-data/v1' or not isinstance(meta.get('files'), dict):
+            raise ValueError('AMBUSH_SCHEMA_INVALID')
+        rows = []
+        for key in ('market', 'events', 'financials', 'news', 'light'):
+            ent = meta['files'].get(key)
+            if not ent:
+                if key in ('news', 'light'):
+                    continue
+                raise ValueError('AMBUSH_FILE_MISSING: ' + key)
+            fname = ent.get('name')
+            if fname not in AMBUSH_FEED_MIMES:
+                raise ValueError('AMBUSH_FILE_NAME_UNEXPECTED: ' + str(fname))
+            fpath = out_dir / fname
+            if fpath.is_symlink() or not fpath.is_file():
+                raise ValueError('AMBUSH_FILE_MISSING: ' + fname)
+            raw = fpath.read_bytes()
+            if sha256(raw) != str(ent.get('sha256')).lower():
+                raise ValueError('AMBUSH_SHA_MISMATCH: ' + fname)
+            rows.append({
+                'relative_path': fname, 'local_path': str(fpath.resolve()),
+                'bytes': len(raw), 'sha256': sha256(raw),
+                'mime': AMBUSH_FEED_MIMES[fname], 'operation': 'update_or_create_unique',
+                'publish_last': False,
+            })
+        guide_path = out_dir / '6-選股料-0-先看說明.md'
+        if guide_path.is_file() and not guide_path.is_symlink():
+            g_raw = guide_path.read_bytes()
+            if isinstance(episode, str) and re.fullmatch(r'ep[1-9][0-9]*', episode):
+                g_text = g_raw.decode('utf-8')
+                if g_text.startswith('# 選股料（'):
+                    g_raw = ('# ' + episode.upper() + ' 選股料（' + g_text[len('# 選股料（'):]).encode('utf-8')
+                    guide_path.write_bytes(g_raw)
+            rows.append({
+                'relative_path': guide_path.name, 'local_path': str(guide_path.resolve()),
+                'bytes': len(g_raw), 'sha256': sha256(g_raw),
+                'mime': AMBUSH_FEED_MIMES[guide_path.name], 'operation': 'update_or_create_unique',
+                'publish_last': False,
+            })
+        # Always upload 資料說明.json LAST so a partial update never pairs a new manifest with old CSVs.
+        rows.append({
+            'relative_path': meta_path.name, 'local_path': str(meta_path.resolve()),
+            'bytes': len(meta_raw), 'sha256': sha256(meta_raw),
+            'mime': AMBUSH_FEED_MIMES[meta_path.name], 'operation': 'update_or_create_unique',
+            'publish_last': False,
+        })
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return fail('VERIFY_FAILED', '失敗', f'{type(error).__name__}: {error}')
+
+    def _run_uploader(target_rows, attempt_dir, timeout_budget):
+        attempt_dir.mkdir(parents=True, exist_ok=False)
+        upload_receipt = attempt_dir / 'upload-receipt.json'
+        manifest = attempt_dir / 'upload-manifest.json'
+        log = attempt_dir / 'uploader.log'
+        write_new(manifest, (json.dumps({
+            'allowed_root': INBOX_FOLDER,
+            'before_dir': str(attempt_dir / 'before-raw'),
+            'receipt': str(upload_receipt),
+            'files': target_rows,
+        }, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+        req_timeout = max(5, min(30, int(timeout_budget)))
+        upload_cmd = [
+            sys.executable, '-I', str(UPLOADER), 'upload',
+            '--manifest', str(manifest), '--receipt', str(upload_receipt),
+            '--timeout', str(req_timeout), '--read-retries', '1', '--backoff', '1',
+        ]
+        if DRIVE_API_BASE is not None:
+            upload_cmd += ['--api-base', DRIVE_API_BASE, '--backoff', '0']
+        try:
+            done = uploader_runner(upload_cmd, capture_output=True, text=True, timeout=max(1.0, timeout_budget))
+            code, output = done.returncode, (done.stdout or '') + (done.stderr or '')
+        except subprocess.TimeoutExpired as error:
+            code, output = None, f'{error.stdout or ""}{error.stderr or ""}\nUPLOADER_TIMEOUT'
+        except OSError as error:
+            code, output = None, f'{type(error).__name__}: {error}'
+        log.write_text(feed_status.redact(output if isinstance(output, str) else str(output)))
+        value = {}
+        if upload_receipt.is_file():
+            try:
+                loaded = json.loads(upload_receipt.read_bytes())
+                if isinstance(loaded, dict):
+                    value = loaded
+            except (OSError, ValueError):
+                value = {}
+        return code, value, upload_receipt
+
+    def _is_non_retryable(code_name):
+        text = str(code_name or '')
+        return any(tok in text for tok in (
+            'FILE_NAME_AMBIGUOUS', 'EXISTING_MIME_MISMATCH', 'FILE_NAME_IS_FOLDER',
+            'MANIFEST_', 'AUTH_', 'OAUTH_', 'CREDENTIALS', 'invalid_grant',
+        ))
+
+    upload_deadline = time.monotonic() + max(1.0, float(upload_timeout))
+    for lock_try in range(max(0, int(lock_retries)) + 1):
+        with writer_lock(Path(state_root), 'ambush-data-upload') as acquired:
+            if not acquired:
+                if lock_try >= lock_retries or time.monotonic() + lock_interval >= upload_deadline:
+                    return fail('LOCK_BUSY', '寫入鎖忙碌，未上傳', 'DRIVE_WRITER_BUSY')
+                sleep(lock_interval)
+                continue
+            # Pre-flight inbox listing: check all filenames before writing a single byte, and skip unchanged files.
+            drive = None
+            upload_rows = []
+            skipped = []
+            try:
+                drive = reader_factory()
+                children = [item for item in drive.children(INBOX_FOLDER) if not item.get('trashed')]
+                for row in rows:
+                    fname = row['relative_path']
+                    same = [item for item in children if item.get('name') == fname]
+                    if len(same) > 1:
+                        return fail('PREFLIGHT_FAILED', '失敗', f'FILE_NAME_AMBIGUOUS: {fname}', non_retryable=True)
+                    if len(same) == 1:
+                        existing = same[0]
+                        if existing.get('mime_type') == FOLDER_MIME:
+                            return fail('PREFLIGHT_FAILED', '失敗', f'FILE_NAME_IS_FOLDER: {fname}', non_retryable=True)
+                        if existing.get('mime_type') != row['mime']:
+                            return fail('PREFLIGHT_FAILED', '失敗', f'EXISTING_MIME_MISMATCH: {fname}', non_retryable=True)
+                        existing_raw = drive.raw(existing)
+                        if sha256(existing_raw) == row['sha256']:
+                            skipped.append(fname)
+                            continue
+                    upload_rows.append(row)
+            except Exception as error:
+                return fail('UPLOAD_FAILED', '失敗', f'{type(error).__name__}: {error}', non_retryable=_is_non_retryable(error))
+            finally:
+                if drive is not None:
+                    try:
+                        drive.close()
+                    except Exception:
+                        pass
+
+            if not upload_rows:
+                return {**base, 'status': 'DONE', 'files': [], 'skipped': skipped}
+
+            # Preflight counts against upload_timeout; stop cleanly if < 10s remain.
+            if (upload_deadline - time.monotonic()) < 10.0:
+                return fail('PREFLIGHT_TIMEOUT', '失敗', '動手前檢查逾時，沒動到 Drive', mixed_state=False, non_retryable=False)
+
+            attempt = out_dir / 'drive-api-upload'
+            if attempt.exists() or attempt.is_symlink():
+                stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+                attempt = out_dir / f'drive-api-upload-{stamp}'
+            code, value, upload_receipt = _run_uploader(upload_rows, attempt, max(1.0, upload_deadline - time.monotonic()))
+            if code == 0 and value.get('status') == 'DONE':
+                return {**base, 'status': 'DONE', 'files': [r['relative_path'] for r in upload_rows], 'skipped': skipped, 'receipt': str(upload_receipt)}
+            reason = value.get('error') or value.get('reason') or value.get('code') or (f'uploader exit={code}' if code is not None else 'UPLOADER_TIMEOUT')
+            partial = (code is None) or (value.get('write_state') in {'CONFIRMED_PARTIAL', 'UNKNOWN'}) or bool(value.get('created'))
+            is_unknown = (code is None) or (value.get('write_state') == 'UNKNOWN')
+            non_retry = _is_non_retryable(reason)
+            # Retry once from the beginning if within budget and error is not structural/auth.
+            if not non_retry:
+                retry_rows = list(upload_rows)
+                if is_unknown:
+                    if (upload_deadline - time.monotonic()) < (unknown_wait + 10.0):
+                        return fail('UPLOAD_FAILED', '失敗', reason, mixed_state=partial, non_retryable=False)
+                    sleep(unknown_wait)
+                    drive_re = None
+                    try:
+                        drive_re = reader_factory()
+                        children_re = [item for item in drive_re.children(INBOX_FOLDER) if not item.get('trashed')]
+                        retry_rows = []
+                        already_landed = []
+                        for row in upload_rows:
+                            fname = row['relative_path']
+                            same = [item for item in children_re if item.get('name') == fname]
+                            if len(same) > 1:
+                                return fail('UPLOAD_FAILED', '失敗', f'FILE_NAME_AMBIGUOUS: {fname}', mixed_state=True, non_retryable=True)
+                            if len(same) == 1:
+                                existing = same[0]
+                                if existing.get('mime_type') == FOLDER_MIME:
+                                    return fail('UPLOAD_FAILED', '失敗', f'FILE_NAME_IS_FOLDER: {fname}', mixed_state=True, non_retryable=True)
+                                if existing.get('mime_type') != row['mime']:
+                                    return fail('UPLOAD_FAILED', '失敗', f'EXISTING_MIME_MISMATCH: {fname}', mixed_state=True, non_retryable=True)
+                                if sha256(drive_re.raw(existing)) == row['sha256']:
+                                    already_landed.append(fname)
+                                    continue
+                            retry_rows.append(row)
+                    except Exception as error:
+                        return fail('UPLOAD_FAILED', '失敗', f'{type(error).__name__}: {error}', mixed_state=True, non_retryable=_is_non_retryable(error))
+                    finally:
+                        if drive_re is not None:
+                            try:
+                                drive_re.close()
+                            except Exception:
+                                pass
+                    if not retry_rows:
+                        return {**base, 'status': 'DONE', 'files': [], 'skipped': skipped + already_landed, 'retried': True}
+                if (upload_deadline - time.monotonic()) >= 10.0:
+                    retry_attempt = attempt.with_name(attempt.name + '-retry')
+                    code2, value2, receipt2 = _run_uploader(retry_rows, retry_attempt, max(1.0, upload_deadline - time.monotonic()))
+                    if code2 == 0 and value2.get('status') == 'DONE':
+                        return {**base, 'status': 'DONE', 'files': [r['relative_path'] for r in retry_rows], 'skipped': skipped, 'receipt': str(receipt2), 'retried': True}
+                    reason = value2.get('error') or value2.get('reason') or value2.get('code') or (f'uploader exit={code2}' if code2 is not None else 'UPLOADER_TIMEOUT')
+                    partial = partial or (code2 is None) or (value2.get('write_state') in {'CONFIRMED_PARTIAL', 'UNKNOWN'}) or bool(value2.get('created'))
+                    non_retry = _is_non_retryable(reason)
+            return fail('UPLOAD_FAILED', '失敗', reason, mixed_state=partial, non_retryable=non_retry)
+    return fail('LOCK_BUSY', '寫入鎖忙碌，未上傳', 'DRIVE_WRITER_BUSY')
+
+
 def after_feed(result, state_root, date, *, replay=False, run=batch_receipt_after_feed):
     """Run the post-feed batch check only for a DONE/ALREADY_DONE feed (never for STOPPED, RETRYABLE or a replay).
     Nothing it does can raise into the feed: any failure becomes the returned summary."""
@@ -1530,8 +1905,11 @@ def prepare_mainline(date, state_root, run_root):
         freeze(relative, raw)
         body = f"{status}\n\n原件：{relative}\n\nbytes={len(raw)} sha256={source['sha256']}"
     else:
-        gaps.append('研究主線名單未發行')
-        body = '## 本次缺件\n\n- ' + gaps[0]
+        if int(episode[2:]) >= 86:
+            body = 'EP86 起「偷偷埋伏」由寫稿端依 6-選股料-0-先看說明.md 選股，不待研究主線發行。'
+        else:
+            gaps.append('研究主線名單未發行')
+            body = '## 本次缺件\n\n- ' + gaps[0]
     note = f"# {episode.upper()} 週五研究主線補件\n\n{date}（五）17:20 台北時間\n\n{body}\n"
     freeze(f'START-HERE-{episode.upper()}-mainline.md', note.encode())
     rows[-1]['publish_last'] = True
@@ -3110,60 +3488,111 @@ def main(argv=None):
         history.episode = ready['episode']
         return api_upload(ready)
 
-    if args.resume_prepare_key:
-        result = resume_prepare(now, args.state_root, args.run_root, args.resume_prepare_key,
-                                args.resume_prepare_request, args.resume_prepare_request_sha256, upload)
-    else:
-        result = (execute_replay(now, args.state_root, replay, upload) if replay else
-                  execute_slot(now, args.state_root, prepare, upload, started=started,
-                               source_route=formal_reader.MAC_LOCAL if mac_local else None))
-    if mac_local and not replay and not args.resume_prepare_key and result['status'] in {'STOPPED', 'ALREADY_STOPPED', 'RETRYABLE'}:
-        date, kind = slot
-        key = f'{date}-{kind}' + (f'-{feed_number_for(now)}' if kind == 'fri' else '')
-        try:
-            notice = publish_failure_notice(args.state_root, key)
-        except Exception as error:
-            notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': type(error).__name__}
-        if notice is not None:
-            print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
-    record_stop_alert(result, args.run_root)
-    exit_code = 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT'} else 3
-    if not replay and not args.resume_prepare_key and first_pack_needs_supplement(result):
-        record = result.get('previous', result) if result.get('status') == 'ALREADY_DONE' else result
-        supp_key = f"{record['date']}-{record['slot']}-supplement"
-        try:
-            supp_result = execute_supplement(
-                datetime.datetime.now(datetime.timezone.utc), args.state_root, prepare, upload, result,
-                source_route=formal_reader.MAC_LOCAL if mac_local else None, started=time.monotonic(),
-            )
-        except Exception as error:
-            supp_result = {
-                'status': 'STOPPED', 'date': record['date'], 'slot': record['slot'],
-                'feed_number': 'supplement', 'stage': 'supplement',
-                'first_pack_numbers_ready': pack_numbers_ready(record),
-                'reason': feed_status.redact(f'{type(error).__name__}: {error}'),
-                'episode': (record.get('upload') or {}).get('episode'),
-            }
-        if supp_result.get('status') in {'STOPPED', 'ALREADY_STOPPED', 'RETRYABLE'}:
-            exit_code = 3
-            if mac_local and (Path(args.state_root) / (supp_key + '.json')).is_file():
+    is_friday_slot = (not replay and not args.resume_prepare_key and not args.mainline_only
+                      and slot is not None and slot[1] == 'fri')
+    ambush_job = None
+    if is_friday_slot and (DRIVE_API_BASE is None or AMBUSH_BUILDER != DEFAULT_AMBUSH_BUILDER):
+        ambush_job = start_ambush_build(
+            slot[0], args.run_root, feed_number=feed_number_for(now),
+            cache_dir=args.run_root / 'ambush-cache',
+        )
+    try:
+        if args.resume_prepare_key:
+            result = resume_prepare(now, args.state_root, args.run_root, args.resume_prepare_key,
+                                    args.resume_prepare_request, args.resume_prepare_request_sha256, upload)
+        else:
+            result = (execute_replay(now, args.state_root, replay, upload) if replay else
+                      execute_slot(now, args.state_root, prepare, upload, started=started,
+                                   source_route=formal_reader.MAC_LOCAL if mac_local else None))
+        if mac_local and not replay and not args.resume_prepare_key and result['status'] in {'STOPPED', 'ALREADY_STOPPED', 'RETRYABLE'}:
+            date, kind = slot
+            key = f'{date}-{kind}' + (f'-{feed_number_for(now)}' if kind == 'fri' else '')
+            try:
+                notice = publish_failure_notice(args.state_root, key)
+            except Exception as error:
+                notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': key, 'error_type': type(error).__name__}
+            if notice is not None:
+                print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
+        record_stop_alert(result, args.run_root)
+        exit_code = 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT'} else 3
+        needs_supp = (not replay and not args.resume_prepare_key and first_pack_needs_supplement(result))
+        can_ambush = (is_friday_slot and ambush_job is not None and result.get('status') in {'DONE', 'ALREADY_DONE'})
+        rec_main = result.get('previous', result) if result.get('status') == 'ALREADY_DONE' else result
+        ep_main = ((rec_main.get('upload') or {}).get('episode')
+                   or (rec_main.get('preparation') or {}).get('episode')
+                   or rec_main.get('episode'))
+        ambush_delivered = False
+
+        def _deliver_ambush(timeout_limit, *, notify_on_failure=True):
+            nonlocal ambush_delivered
+            try:
+                ambush_summary = deliver_ambush_batch(
+                    ambush_job, args.state_root, episode=ep_main,
+                    upload_timeout=timeout_limit, notify_on_failure=notify_on_failure,
+                )
+            except Exception as error:
+                ambush_summary = {
+                    'episode': ep_main, 'air_date': slot[0], 'feed_number': feed_number_for(now),
+                    'status': 'POST_BATCH_ERROR', 'state_label': '失敗',
+                    'reason': f'{type(error).__name__}: {error}', 'non_retryable': False,
+                }
+                if notify_on_failure:
+                    ambush_summary['notification'] = alert_ambush_failure(ambush_summary)
+                else:
+                    ambush_summary['notification'] = {'action': 'deferred_to_final_attempt'}
+            if ambush_summary is not None:
+                if ambush_summary.get('status') == 'DONE' or ambush_summary.get('non_retryable') is True:
+                    ambush_delivered = True
+                print(json.dumps({'ambush_batch': ambush_summary}, ensure_ascii=False), file=sys.stderr, flush=True)
+
+        if can_ambush:
+            if not needs_supp:
+                _deliver_ambush(AMBUSH_UPLOAD_TIMEOUT, notify_on_failure=True)
+            else:
+                ready_now = ambush_job.get('proc') is not None and ambush_job['proc'].poll() is not None
+                early_cutoff = datetime.datetime.fromisoformat(slot[0] + 'T16:20:00').replace(tzinfo=TAIPEI)
+                if ready_now and datetime.datetime.now(TAIPEI) <= early_cutoff:
+                    _deliver_ambush(AMBUSH_EARLY_UPLOAD_TIMEOUT, notify_on_failure=False)
+        if needs_supp:
+            record = rec_main
+            supp_key = f"{record['date']}-{record['slot']}-supplement"
+            try:
+                supp_result = execute_supplement(
+                    datetime.datetime.now(datetime.timezone.utc), args.state_root, prepare, upload, result,
+                    source_route=formal_reader.MAC_LOCAL if mac_local else None, started=time.monotonic(),
+                )
+            except Exception as error:
+                supp_result = {
+                    'status': 'STOPPED', 'date': record['date'], 'slot': record['slot'],
+                    'feed_number': 'supplement', 'stage': 'supplement',
+                    'first_pack_numbers_ready': pack_numbers_ready(record),
+                    'reason': feed_status.redact(f'{type(error).__name__}: {error}'),
+                    'episode': (record.get('upload') or {}).get('episode'),
+                }
+            if supp_result.get('status') in {'STOPPED', 'ALREADY_STOPPED', 'RETRYABLE'}:
+                exit_code = 3
+                if mac_local and (Path(args.state_root) / (supp_key + '.json')).is_file():
+                    try:
+                        notice = publish_failure_notice(args.state_root, supp_key)
+                    except Exception as error:
+                        notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': supp_key, 'error_type': type(error).__name__}
+                    if notice is not None:
+                        print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
                 try:
-                    notice = publish_failure_notice(args.state_root, supp_key)
+                    record_stop_alert(supp_result, args.run_root)
                 except Exception as error:
-                    notice = {'status': 'FAILURE_NOTICE_LOCAL_ERROR', 'key': supp_key, 'error_type': type(error).__name__}
-                if notice is not None:
-                    print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
-            try:
-                record_stop_alert(supp_result, args.run_root)
-            except Exception as error:
-                supp_result['alert_error'] = type(error).__name__
-        elif supp_result.get('status') in {'DONE', 'ALREADY_DONE'} \
-                and ((supp_result.get('previous', supp_result).get('preparation') or {}).get('brief_withheld')):
-            try:
-                record_stop_alert(supp_result, args.run_root)
-            except Exception as error:
-                supp_result['alert_error'] = type(error).__name__
-        result = {**result, 'supplement': supp_result}
+                    supp_result['alert_error'] = type(error).__name__
+            elif supp_result.get('status') in {'DONE', 'ALREADY_DONE'} \
+                    and ((supp_result.get('previous', supp_result).get('preparation') or {}).get('brief_withheld')):
+                try:
+                    record_stop_alert(supp_result, args.run_root)
+                except Exception as error:
+                    supp_result['alert_error'] = type(error).__name__
+            result = {**result, 'supplement': supp_result}
+        if can_ambush and not ambush_delivered:
+            _deliver_ambush(AMBUSH_UPLOAD_TIMEOUT)
+    finally:
+        stop_ambush_job(ambush_job)
     print(json.dumps(result, ensure_ascii=False), flush=True)
     is_friday_first = (not replay and not args.resume_prepare_key and not args.mainline_only
                        and slot is not None and slot[1] == 'fri' and feed_number_for(now) == 1)
@@ -3171,7 +3600,12 @@ def main(argv=None):
         # After the feed result is printed: the batch check never changes it or the exit code.
         resumed = re.match(r'\d{4}-\d{2}-\d{2}', args.resume_prepare_key or '')
         date = result.get('date') or (resumed[0] if resumed else slot[0] if slot else None)
+        rec_rcpt = result.get('previous', result) if result.get('status') == 'ALREADY_DONE' else result
+        ep_rcpt = ((rec_rcpt.get('upload') or {}).get('episode')
+                   or (rec_rcpt.get('preparation') or {}).get('episode')
+                   or rec_rcpt.get('episode'))
         if is_friday_first and result.get('status') in {'DONE', 'ALREADY_DONE'} \
+                and not _skip_mainline_alert(ep_rcpt, date) \
                 and datetime.datetime.now(TAIPEI) >= datetime.datetime.fromisoformat(date + 'T17:08:00').replace(tzinfo=TAIPEI):
             print(json.dumps({'status': 'BATCH_RECEIPT', 'date': date, 'receipt_status': 'SKIPPED_BEFORE_MAINLINE'},
                              ensure_ascii=False), file=sys.stderr, flush=True)
@@ -3186,15 +3620,17 @@ def main(argv=None):
             record = result.get('previous', result) if result.get('status') == 'ALREADY_DONE' else result
             ep = ((record.get('upload') or {}).get('episode')
                   or (record.get('preparation') or {}).get('episode')
+                  or record.get('episode')
                   or 'unknown')
-            try:
-                record_stop_alert({
-                    'status': 'STOPPED', 'date': date, 'slot': 'fri', 'feed_number': 'mainline',
-                    'stage': 'lock', 'reason': 'DRIVE_WRITER_BUSY', 'episode': ep, 'external_mutations': 0,
-                }, args.run_root)
-            except Exception as error:
-                print(json.dumps({'status': 'MAINLINE_BUSY_ALERT_ERROR', 'date': date,
-                                  'error_type': type(error).__name__}, ensure_ascii=False), file=sys.stderr, flush=True)
+            if not _skip_mainline_alert(ep, date):
+                try:
+                    record_stop_alert({
+                        'status': 'STOPPED', 'date': date, 'slot': 'fri', 'feed_number': 'mainline',
+                        'stage': 'lock', 'reason': 'DRIVE_WRITER_BUSY', 'episode': ep, 'external_mutations': 0,
+                    }, args.run_root)
+                except Exception as error:
+                    print(json.dumps({'status': 'MAINLINE_BUSY_ALERT_ERROR', 'date': date,
+                                      'error_type': type(error).__name__}, ensure_ascii=False), file=sys.stderr, flush=True)
     return exit_code
 
 

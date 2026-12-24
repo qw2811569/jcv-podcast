@@ -24,6 +24,8 @@ FILES = (
     'podcast/tools/lib/friday-release-route.mjs', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
+    'podcast/tools/build-ambush-data.py', 'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json',
+    'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2027.json',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *('podcast/'+name for name in ('editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md')),
     *('podcast/method/'+name for name in ('app-card-rules.md','app-writing-rules.md','delivery-contract.md')),
@@ -205,7 +207,7 @@ def launch_agent(destination, sums_sha, wrapper, *, home, python, runtime_path, 
         raise ValueError('ABSOLUTE_MAC_RUNTIME_PATHS_REQUIRED')
     schedule, = (ast.literal_eval(node.value) for node in ast.parse(wrapper).body if isinstance(node, ast.Assign)
                  and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == 'SCHEDULE')
-    if schedule != ((2, 15, 35), (4, 15, 35), (4, 17, 20), (4, 18, 40)):
+    if schedule != ((2, 15, 35), (4, 15, 35), (4, 18, 40)):
         raise ValueError('INVALID_MAC_SCHEDULE')
     state = home / '.local/state/jcv-podcast/drive-feed'
     return plistlib.dumps({

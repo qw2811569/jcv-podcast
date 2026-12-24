@@ -17,6 +17,15 @@ export const PACKET_ID = '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'
 export const METHOD_FILES = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']
 export const APP_METHOD_FILES = ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']
 export const METHOD_SOURCES = [...METHOD_FILES, ...APP_METHOD_FILES.map(name => 'method/' + name)]
+export const AMBUSH_FEED_MIMES = Object.freeze({
+  '6-選股料-0-先看說明.md': 'text/markdown',
+  '6-選股料-0-資料說明.json': 'application/json',
+  '6-選股料-1-全市場.csv': 'text/csv',
+  '6-選股料-2-下週事件.csv': 'text/csv',
+  '6-選股料-3-財報.csv': 'text/csv',
+  '6-選股料-4-重大公告.csv': 'text/csv',
+  '6-選股料-5-備用輕量.csv': 'text/csv',
+})
 const fullDate = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))})`
 const fixedTypes = JSON.parse(fs.readFileSync(new URL('./episode-types.json', import.meta.url)))
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
@@ -175,6 +184,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     if (/^ep\d+\/(?:draft|broadcast-script|transcript|actual-transcript|published-transcript)\.(?:md|txt)$/u.test(relative)
       && !relative.startsWith(`${episode}/`) && !selectedTranscriptPaths.has(relative)) files.delete(relative)
   }
+  const episodeNum = Number(episode.slice(2))
+  const isAmbushWriterEp = packet.slot === 'fri' && episodeNum >= 86
   let boundCount = 0, missingDecision = false
   const capacityGaps = new Set((snapshot.gaps ?? []).filter(gap => typeof gap === 'string' && gap.endsWith(':capacity')))
   const briefPinned = new Set()
@@ -192,8 +203,10 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       transportCount += 1
       const raw = files.get(ref.path)
       if (!raw?.length && decisionPaths.includes(ref.path)) {
-        missingDecision = true
-        otherGaps.push(`${MAINLINE_GAP}（未取得符合研究清單的原件）`)
+        if (!isAmbushWriterEp) {
+          missingDecision = true
+          otherGaps.push(`${MAINLINE_GAP}（未取得符合研究清單的原件）`)
+        }
       } else if (!raw?.length && path.extname(ref.path).toLowerCase() === '.pdf' && capacityGaps.has(`${ref.path}:capacity`)) {
         // JP-79 capacity-skipped PDF remains in snapshot.gaps -> otherGaps without blocking coreReady.
       } else if (!raw?.length) coreGaps.push(`${ref.path}: missing/empty required original`)
@@ -209,7 +222,6 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     }
     if (!transportCount && brief.required_inputs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no transportable required inputs`)
   } else coreGaps.push(`${episode}/cowork/brief.research.json: missing producer brief`)
-  const episodeNum = Number(episode.slice(2))
   const matchesEp = value => value === episodeNum || value === episode
   const matchesEpAny = value => matchesEp(value) || value === episode.toUpperCase()
   const expectedNumbersDate = closedAsOf ?? entry.air_date
@@ -315,7 +327,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   } else {
     try { cardPlan = planCardDelivery({ snapshot, episode, slot: packet.slot, formalRoot }) }
     catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
-    if (cardPlanFailed && packet.slot === 'fri' && !mainline) cardPlan.gaps.push(MAINLINE_GAP)
+    if (cardPlanFailed && packet.slot === 'fri' && !mainline && !isAmbushWriterEp) cardPlan.gaps.push(MAINLINE_GAP)
   }
   if (feedNumber === 2) {
     const priorSources = new Map(previousManifest.files.map(row => [row.source, row.sha256]))
@@ -385,6 +397,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const supplementResearchReady = packet.slot === 'fri'
     ? (coreGaps.length === 0 && boundCount > 0)
     : (coreReady && boundCount > 0)
+  const ambushNote = (packet.slot === 'fri' && !dryrun)
+    ? `這集的選股料收盤日是 ${expectedNumbersDate}（主包送完後另批送進 inbox）；\`6-選股料-0-先看說明.md\` 第一行的集數（${episode.toUpperCase()}）和收盤日不一樣，就是上一次的，不要用。` +
+      (feedNumber === 2 ? '本批主包送完後會另批更新選股料（補齊三大法人），不影響主包。' : '') +
+      '等到 16:20，或你讀到主包之後 10 分鐘，取較晚的那個；等的時候先寫別的段落，再回來看一次。那時還沒有本集的選股料，才寫空手，原因寫「選股料沒到」，不跑工具。正式帳會記漏發，這是程式端的事，不是你寫錯。'
+    : ''
   const allowNumbersFirst = !supplement && feedNumber === 1 && !lateFirst
   const ready = supplement
     ? candidateFiles.length > 0 && (supplementResearchReady || deadlineReached)
@@ -443,13 +460,17 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   let mainlineNote = ''
   if (packet.slot === 'fri') {
-    const status = !mainline ? '本次尚無研究主線結果。'
-      : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'
-    const pointer = `inbox/START-HERE-${episode.toUpperCase()}-mainline.md`
-    mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。`
-      : '若 17:20 補件說明仍列缺件，請以本批為準。')
-    if (mainlineSupplement) {
-      mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
+    if (isAmbushWriterEp) {
+      mainlineNote = 'EP86 起「偷偷埋伏」由你選，照 method/app-writing-rules.md〈偷偷埋伏選股（EP86 起）〉步驟執行（先看 6-選股料-0-先看說明.md），不再等研究主線發行。'
+    } else {
+      const status = !mainline ? '本次尚無研究主線結果。'
+        : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'
+      const pointer = `inbox/START-HERE-${episode.toUpperCase()}-mainline.md`
+      mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。`
+        : '若 17:20 補件說明仍列缺件，請以本批為準。')
+      if (mainlineSupplement) {
+        mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
+      }
     }
   }
   // 週三 17:10 停止等待，加上傳時間約 17:30；週五補送估計會超過 17:08 就改到 18:40。
@@ -506,7 +527,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${industryMapNote}
+${firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${ambushNote ? '\n' + ambushNote : ''}${industryMapNote}
 ${supersededSection}
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}
@@ -518,7 +539,7 @@ ${packet.slot === 'fri' ? '本人通常 16:30–17:00 錄音；18:40 第 2 次�
 ${feedNumber === 2 ? '本頁僅列本次新增；第 1 次 START-HERE 保留。' : ''}${supplement ? '本頁為補送，僅列新增檔與被研究重點釘住新 SHA 的改版檔；與第一包 START-HERE 說法不同時，以本份為準。' : ''}
 ${heldChanges.map(gap => '- 保留第一批：' + gap).join('\n')}
 
-只讀本集原件；保留日期／來源口徑，舊稿不是實錄。先讀 method/app-card-rules.md、app-writing-rules.md、delivery-contract.md，再讀 editorial-method.md。缺來源不補造交易或數字。盤後晚間正式選股尚未生成不當作已有。交件前用 dev-channel/tools/check-fixed-units/ 檢查 broadcast-script.md，candidate-review 列固定單元核對表，缺一段就在對話第一句講。
+只讀本集原件；保留日期／來源口徑，舊稿不是實錄。先讀 method/app-card-rules.md、app-writing-rules.md、delivery-contract.md，再讀 editorial-method.md。缺來源不補造交易或數字。${isAmbushWriterEp ? '' : '盤後晚間正式選股尚未生成不當作已有。'}交件前用 dev-channel/tools/check-fixed-units/ 檢查 broadcast-script.md，candidate-review 列固定單元核對表，缺一段就在對話第一句講。
 
 ## 最近兩集選定實錄
 ${transcriptRows.map(row => '- ' + row).join('\n')}
@@ -533,7 +554,7 @@ ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrati
   const skippedCardNote = (supplement && skippedCardFiles.length)
     ? `\n下列圖卡檔這次沒有送：\n${skippedCardFiles.map(name => '- ' + name).join('\n')}\n`
     : ''
-  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n缺件統一列在第一屏；材料清單與來源見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? (isAmbushWriterEp ? '週五誰先表態：①偷偷埋伏依寫稿端工具產出的 偷偷埋伏-圖卡.json（只換 data.next 中「偷偷埋伏」那一列，另外三列保留）；②③④ 沿 manifest 中本集 ' : '週五誰先表態：沿 manifest 中本集 ') + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n缺件統一列在第一屏；材料清單與來源見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
   const noteSuffix = supplement ? '-supplement' : feedNumber === 2 ? '-feed-2' : ''
   emit(`inbox/START-HERE-${episode.toUpperCase()}${noteSuffix}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', supplement ? previousPacketRaw : Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)

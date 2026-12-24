@@ -17,7 +17,7 @@ import subprocess
 import sys
 import uuid
 
-SCHEDULE = ((2, 15, 35), (4, 15, 35), (4, 17, 20), (4, 18, 40))  # Python weekdays
+SCHEDULE = ((2, 15, 35), (4, 15, 35), (4, 18, 40))  # Python weekdays
 MAX_SECONDS = 22500
 ENV_KEYS = ('HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS')
 RUN_MARKER = 'JCV_DRIVE_FEED_RUN_ID'
@@ -38,8 +38,7 @@ DIRECTORY_PIN_ENV = 'JCV_FEED_FORMAL_DIRECTORY_PIN'
 DISKUTIL = '/usr/sbin/diskutil'
 IOREG = '/usr/sbin/ioreg'
 DF = '/bin/df'
-SLOT_KEYS = {(2, 15, 35): ('wed', None), (4, 15, 35): ('fri', 1),
-             (4, 17, 20): ('fri', 'mainline'), (4, 18, 40): ('fri', 2)}
+SLOT_KEYS = {(2, 15, 35): ('wed', None), (4, 15, 35): ('fri', 1), (4, 18, 40): ('fri', 2)}
 
 
 def on_schedule(now):

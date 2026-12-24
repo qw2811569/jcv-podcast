@@ -62,7 +62,7 @@ method_preflight 暫時傳輸錯誤最多三次後終止時，人工重放先核
 
 2026-11-06 歷史變更（已由下方 JP-82 取代週三／週五首批等待策略）：原為週五研究原件15:20檢查、週三等研究至16:30；兩批key分別為YYYY-MM-DD-fri-1／fri-2，第二批須首批DONE原件再驗，不覆蓋首批，不換集。讀回恢復沿原--recover-key，必須匹配feed_number與packet身分。舊同日單階段狀態不自動遷移或清鎖。此段說明候選source，沒有安裝或切換證據。
 
-JP-82 變更：週三 15:35→16:30、週五 15:35→16:00 首批改為數字齊即先送。首批 `DONE`／`ALREADY_DONE` 且 `core_ready` 非 true 時，同一程序接著等研究重點補送一次（週三最晚 17:10、週五最晚 16:30，Asia/Taipei；週五 17:20 主線與 18:40→19:35 第 2 批排程不變）。補送 key 為 `<date>-wed-supplement`／`<date>-fri-supplement`（`feed_number: "supplement"`），無新檔且無研究重點錯誤只留 `state/noops/<date>-<slot>-supplement.json` 且離開碼 0；`--recover-key` 亦接受這兩個補送 key。研究重點檔核對不過或壞 JSON 時，首批、`late_first`、週五 18:40 第 2 批會立刻改讀 `--without-brief` 照送數字與其他新檔（17:20 主線不動）；補送在截止前最後一次真讀（剩餘 ≤300 秒）才改送其他新檔，無新檔仍 `STOPPED` 並警報。終局時段（補送、週五 18:40 第 2 批、`late_first`）以 `brief_withheld` 完成 `DONE` 後發一次標題含「缺研究重點」的警報（本文含「研究重點沒送，其他新檔已送」，`ALREADY_DONE` 去重，離開碼仍為 0）；補送 `STOPPED`／`RETRYABLE` 且第一包 `numbers_ready` 非 true 時另加「今天的數字也還沒送到」；週五 18:40 第 2 批與 `late_first` 的 `RETRYABLE` 也會發警報（週五首批不發）。若週五補送延到 18:40，首批送過且之後改版的檔在 18:40 不覆蓋、不改名，只列缺件。
+JP-82 變更：週三 15:35→16:30、週五 15:35→16:00 首批改為數字齊即先送。首批 `DONE`／`ALREADY_DONE` 且 `core_ready` 非 true 時，同一程序接著等研究重點補送一次（週三最晚 17:10、週五最晚 16:30，Asia/Taipei；週五 17:20 主線與 18:40→19:35 第 2 批排程不變；EP86 起取消週五 17:20 主線班次與 17:08 略過 `after_feed`，只留週三 15:35、週五 15:35、週五 18:40）。補送 key 為 `<date>-wed-supplement`／`<date>-fri-supplement`（`feed_number: "supplement"`），無新檔且無研究重點錯誤只留 `state/noops/<date>-<slot>-supplement.json` 且離開碼 0；`--recover-key` 亦接受這兩個補送 key。研究重點檔核對不過或壞 JSON 時，首批、`late_first`、週五 18:40 第 2 批會立刻改讀 `--without-brief` 照送數字與其他新檔（17:20 主線不動）；補送在截止前最後一次真讀（剩餘 ≤300 秒）才改送其他新檔，無新檔仍 `STOPPED` 並警報。終局時段（補送、週五 18:40 第 2 批、`late_first`）以 `brief_withheld` 完成 `DONE` 後發一次標題含「缺研究重點」的警報（本文含「研究重點沒送，其他新檔已送」，`ALREADY_DONE` 去重，離開碼仍為 0）；補送 `STOPPED`／`RETRYABLE` 且第一包 `numbers_ready` 非 true 時另加「今天的數字也還沒送到」；週五 18:40 第 2 批與 `late_first` 的 `RETRYABLE` 也會發警報（週五首批不發）。若週五補送延到 18:40，首批送過且之後改版的檔在 18:40 不覆蓋、不改名，只列缺件。
 # mac-mini（launchd）
 
 Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project；Mac 不看 hostname，從 `/usr/sbin/ioreg -rd1 -c IOPlatformExpertDevice` 讀 `IOPlatformUUID`。由本人在 Mac 的執行帳號下建立 `~/.config/jcv-podcast/dev-hosts.json`，限制為 **本人擁有的普通檔、0600、不可用符號連結、不得帶 ACL**。範例 UUID 須換成實機值（不提交到 Git）：
@@ -86,6 +86,13 @@ Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project�
   --repository "$PWD" --release-sha FULL_REVIEWED_SHA \
   --workspace-root /Volumes/JCV-Projects/runtime/podcast-workspace/caa7535ec \
   --unit-output /絕對/隔離/候選目錄
+```
+
+裝完先用正式的 `ambush-cache` 跑一次產料，暖好歷史季損益與休市表快取（避免正式班次第一次抓 MOPS 逾時）：
+
+```sh
+python3 -I podcast/tools/build-ambush-data.py --air-date <最近一個週五> \
+  --out /tmp/ambush-warmup --cache-dir ~/.local/state/jcv-podcast/drive-feed/runs/ambush-cache
 ```
 
 `--releases-root` 在 macOS 只能是上述 SSD 路徑（`MAC_RELEASES_ROOT_NOT_APPROVED`）；`--unit-output` 必填且不得在 `~/Library/LaunchAgents`（`MAC_UNIT_OUTPUT_MUST_BE_ISOLATED`），候選 plist 由 HA 審後在合切窗內自行放入。`--dry-run` 只輸出 plist，不落檔、不啟動。
