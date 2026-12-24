@@ -42,14 +42,15 @@ launchctl print "$domain/$label" >/dev/null
 - **帳上尚無任何 v4 發行或改判紀錄時**：先執行 `node podcast/tools/switch-research-mainline-policy.mjs --to v3 --dry-run` 再 `--write` 切回 v3，然後退回程式，最後改回舊排程並重新載入。**不可先退程式再切規則**（舊版會刪除 `policy-v4.json` 導致整本帳驗不過）。
 - **帳上已有 v4 紀錄後（EP86 入帳或 EP84 補登之後）不能退回，只能往前修。**
 
-## 改判工具中斷後收尾（--resume）
-
-- 一般情況：重跑 `record-research-mainline-correction.mjs` 時加上 `--resume`，必須帶與中斷那次**完全相同的內容**（`--ruling-file`、`--issuance` 或 `--from-round`／`--ambush-data`、`--picks-file`、`--received-review`）。工具會比對輸入雜湊與已暫存的發行檔／`pending-index.json`，不一致會拒絕執行並提示「中斷的那次內容不同，先用原來的內容收尾」。
-- 若中斷後已有別集入帳或別筆更正寫進帳本，導致 `--resume` 因 `pending-index.json` 與目前帳本不一致被拒：
-  1. 先確認目前正式帳本本身通過完整 checker（`node podcast/tools/check-research-mainline-strategy.mjs --all`）。
-  2. 將未被帳本引用的中斷暫存資料夾（`podcast/data/strategy-evaluation/owner-corrections/<NNNNNN>/`）整個移到私有備份區保存（不要直接刪除原件）。
-  3. 確認沒有殘留鎖後，重新用 `record-research-mainline-correction.mjs` 先 `--dry-run` 預覽，再 `--write` 重新補登。
-
 1. 在安全時段重新進入維護，確認本輪與其他寫入均已結束。對已載入的本工作執行 `launchctl bootout "gui/$(id -u)/local.jcv.podcast.mainline-weekly"`，確認已卸載，將本次安裝的 plist 移至私有備份區。
 2. 由 t8／HA 還原相容的 `enabledLanes` 與設定 pin，核對設定 SHA-256。若需回退程式，依換版手冊第六節先確認基準與前版相容（且帳上尚無 v4 紀錄），依手冊退回並核對 manifest pin。遇到 pin 不符即停。
 3. 確認原有 lane 驗證通過才解除維護，保留週五執行回執與帳本，已發行、已結算資料不退回。
+
+## 改判工具中斷後收尾（--resume）
+
+- 一般情況：重跑 `record-research-mainline-correction.mjs` 時加上 `--resume`，必須帶與中斷那次**完全相同的內容**（`--ruling-file`、`--issuance` 或 `--from-round`／`--ambush-data`、`--picks-file`、`--received-review`）。工具會比對輸入雜湊與已暫存的發行檔／`pending-index.json`，不一致會拒絕執行並提示「中斷的那次內容不同，先用原來的內容收尾」。
+- 若中斷後換過程式版本、導致預設的核對工具雜湊不同，加上 `--checker-tool data/strategy-evaluation/research-mainline-owner-corrections/<NNNNNN>/verifier-tool.py`（改填實際的補登編號資料夾）即可沿用當時暫存的核對工具完成收尾。
+- 若中斷後已有別集入帳或別筆更正寫進帳本，導致 `--resume` 因 `pending-index.json` 與目前帳本不一致被拒：
+  1. 先逐集確認目前正式帳本上各集都通過 checker（例如：`node podcast/tools/check-research-mainline-strategy.mjs <epNN>`，以帳上已發行／已結算的集數逐一核對）。
+  2. 將未被帳本引用的中斷暫存資料夾（`podcast/data/strategy-evaluation/research-mainline-owner-corrections/<NNNNNN>/`）整個移到私有備份區保存（不要直接刪除原件）。
+  3. 確認沒有殘留鎖後，重新用 `record-research-mainline-correction.mjs` 先 `--dry-run` 預覽，再 `--write` 重新補登。

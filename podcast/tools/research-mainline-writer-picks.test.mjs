@@ -411,7 +411,7 @@ test('1. 排程路徑叫不到任何模型、不引用舊 job、舊 job 遇 v4 �
   writeRound(fCli.root, 'ep86', 0)
   const cli = spawnSync(process.execPath, [
     path.join(REPO_PODCAST, 'tools/run-research-mainline-writer-picks.mjs'),
-    '--scheduled',
+    '--verify',
     '--podcast-dir', fCli.root,
     '--now', '2027-01-01T21:10:00+08:00',
   ], {
@@ -420,7 +420,7 @@ test('1. 排程路徑叫不到任何模型、不引用舊 job、舊 job 遇 v4 �
   })
   assert.equal(cli.status, 0, cli.stderr || cli.stdout)
   assert.equal(JSON.parse(cli.stdout).model_calls, 0)
-  assert.equal(JSON.parse(cli.stdout).status, 'ISSUED')
+  assert.equal(JSON.parse(cli.stdout).status, 'VERIFIED_OK')
   // Missing draft case
   const f2 = makeTempPodcast(t)
   writeFakePythonTools(f2.root)
@@ -2368,9 +2368,10 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     writeFakePythonTools(fManual.root)
     writeRound(fManual.root, 'ep86', 0)
     const nBlocked = makeFakeNotify()
-    const blocked = await writerPicksMain(['--issue', '--episode', 'ep86', '--now', '2027-01-01T18:45:00+08:00'], {
+    const blocked = await writerPicksMain(['--issue', '--episode', 'ep86'], {
       podcastDir: fManual.root,
       priorYearCalendar: fManual.priorCal,
+      clock: () => new Date('2027-01-01T18:45:00+08:00'),
       notify: nBlocked.notify,
     })
     assert.equal(blocked.code, 1)
@@ -2380,9 +2381,10 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     assert.doesNotMatch(nBlocked.sent[0].body, /--before-slot/)
     assert.equal(fs.existsSync(path.join(fManual.root, 'ep86/research-mainline-shadow-issuance.json')), false)
 
-    const early = await writerPicksMain(['--issue', '--episode', 'ep86', '--before-slot', '--now', '2027-01-01T18:45:00+08:00'], {
+    const early = await writerPicksMain(['--issue', '--episode', 'ep86', '--before-slot'], {
       podcastDir: fManual.root,
       priorYearCalendar: fManual.priorCal,
+      clock: () => new Date('2027-01-01T18:45:00+08:00'),
       notify: makeFakeNotify().notify,
     })
     assert.equal(early.code, 0)
@@ -2390,6 +2392,17 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     assert.equal(early.result.early_manual_issue, true)
     const earlyReport = fs.readFileSync(path.join(fManual.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
     assert.match(earlyReport, /人工提早入帳/)
+
+    // Review 4 N4: Re-running --issue before 21:05 WITHOUT --before-slot after early issuance returns ALREADY_ISSUED
+    const rerunEarly = await writerPicksMain(['--issue', '--episode', 'ep86'], {
+      podcastDir: fManual.root,
+      priorYearCalendar: fManual.priorCal,
+      clock: () => new Date('2027-01-01T19:00:00+08:00'),
+      notify: makeFakeNotify().notify,
+    })
+    assert.equal(rerunEarly.code, 0)
+    assert.equal(rerunEarly.result.status, 'ALREADY_ISSUED')
+    assert.match(fs.readFileSync(path.join(fManual.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /先前已發行入帳/)
   }
 
   // Minor 1 & Minor 2: Lunar New Year missing reveal Friday (no ep on 2027-01-08) in v4
@@ -2603,5 +2616,54 @@ idx_path.write_text(json.dumps(idx))
     // Failed financials (no downgrade in correction tool)
     fs.writeFileSync(mPath, jsonBuf({ ...origManifest, sources: [{ '欄位': '上市季損益 2026Q3', '狀態': 'failed', '原因': 'timeout' }] }))
     await assert.rejects(() => recordMainlineCorrectionAsync(args, f.root), /不降級.*上市季損益 2026Q3.*6-選股料-3-財報\.csv.*data\/ambush-data\/2026-12-24\//)
+  }
+
+  // Review 4 N2: CLI --issue and --scheduled reject --now; --verify --now still allowed
+  {
+    const f = makeTempPodcast(t)
+    writeFakePythonTools(f.root)
+    writeRound(f.root, 'ep86', 0)
+    await assert.rejects(
+      () => writerPicksMain(['--issue', '--episode', 'ep86', '--now', '2027-01-01T21:10:00+08:00'], { podcastDir: f.root, priorYearCalendar: f.priorCal }),
+      /入帳時間只能用當下，不能指定/,
+    )
+    await assert.rejects(
+      () => writerPicksMain(['--scheduled', '--now', '2027-01-01T21:10:00+08:00'], { podcastDir: f.root, priorYearCalendar: f.priorCal }),
+      /入帳時間只能用當下，不能指定/,
+    )
+    const okVerify = await writerPicksMain(['--verify', '--episode', 'ep86', '--now', '2027-01-01T18:30:00+08:00'], {
+      podcastDir: f.root, priorYearCalendar: f.priorCal, notify: makeFakeNotify().notify,
+    })
+    assert.equal(okVerify.code, 0)
+    assert.equal(okVerify.result.status, 'VERIFIED_OK')
+  }
+
+  // Review 4 N3: Clean stale .replacing-<closeDate>-* (>1h) only when live folder exists & passes manifest
+  {
+    const f = makeTempPodcast(t)
+    writeSyntheticAmbushData(f.root)
+    const parentAbs = path.join(f.root, 'data/ambush-data')
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000)
+    const staleSame = path.join(parentAbs, '.replacing-2026-12-31-99999-1000')
+    const freshSame = path.join(parentAbs, '.replacing-2026-12-31-88888-2000')
+    const staleOther = path.join(parentAbs, '.replacing-2026-12-24-77777-1000')
+    for (const d of [staleSame, freshSame, staleOther]) fs.mkdirSync(d, { recursive: true })
+    fs.utimesSync(staleSame, twoHoursAgo, twoHoursAgo)
+    fs.utimesSync(staleOther, twoHoursAgo, twoHoursAgo)
+    const reused = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
+    assert.equal(reused.ok, true)
+    assert.equal(fs.existsSync(staleSame), false, 'stale .replacing-2026-12-31-* (>1h) must be removed when live dir passes')
+    assert.equal(fs.existsSync(freshSame), true, 'fresh .replacing-2026-12-31-* (<1h) must be kept')
+    assert.equal(fs.existsSync(staleOther), true, 'stale .replacing-* for another date must be kept')
+
+    // Missing live dir + failed build -> do NOT clean stale .replacing-*
+    fs.rmSync(path.join(parentAbs, '2026-12-31'), { recursive: true, force: true })
+    const staleKept = path.join(parentAbs, '.replacing-2026-12-31-55555-1000')
+    fs.mkdirSync(staleKept, { recursive: true })
+    fs.utimesSync(staleKept, twoHoursAgo, twoHoursAgo)
+    writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, '#!/usr/bin/env python3\nimport sys\nsys.exit(1)\n')
+    const failed = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
+    assert.equal(failed.ok, false)
+    assert.equal(fs.existsSync(staleKept), true, 'stale .replacing-* must NOT be removed when live dir is missing/failed')
   }
 })

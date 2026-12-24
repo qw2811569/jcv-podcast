@@ -6,7 +6,7 @@
 // Usage:
 //   node tools/run-research-mainline-writer-picks.mjs --scheduled
 //   node tools/run-research-mainline-writer-picks.mjs --verify [--episode ep<N>] [--now <ISO>]
-//   node tools/run-research-mainline-writer-picks.mjs --issue [--episode ep<N>] [--now <ISO>] [--before-slot]
+//   node tools/run-research-mainline-writer-picks.mjs --issue [--episode ep<N>] [--before-slot]
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { runWriterPicks, formatWriterPicksAlert, writeAmbushResultReport } from './lib/research-mainline-writer-picks.mjs'
@@ -47,6 +47,9 @@ export function parseArgs(argv) {
     }
   }
   if (!out.mode) throw new Error('必須指定 --scheduled、--verify 或 --issue')
+  if (out.now && out.mode !== 'verify') {
+    throw new Error('入帳時間只能用當下，不能指定')
+  }
   if (out.now && !Number.isFinite(Date.parse(out.now))) {
     throw new Error(`--now is not an ISO timestamp: ${out.now}`)
   }

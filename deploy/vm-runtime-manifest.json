@@ -1335,7 +1335,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "a67028b7982d58680d884f6174beea32bc95f37727a9b03da5183126c439a791"
+      "sha256": "24867c7c8d508db094b27d45735908dd9b2cbeab6fb063efbfc88d4e255a2cbd"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
@@ -1787,7 +1787,7 @@
     },
     {
       "path": "podcast/tools/run-research-mainline-writer-picks.mjs",
-      "sha256": "a4deeb4b1f914a4cc7988ec44155e9c6dc0b4b189ddf9e54985b81331e57e751"
+      "sha256": "c6d8decf44b59cbeb8c314af8ea0b6f5b080842a2f2b92bb5d2fe61a43594387"
     },
     {
       "path": "podcast/tools/run-slot.mjs",

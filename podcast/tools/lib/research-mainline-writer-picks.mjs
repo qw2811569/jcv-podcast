@@ -472,6 +472,22 @@ function isAmbushDataDatePinned(root, closeDate) {
   return null
 }
 
+function cleanupStaleReplacingDirs(parentAbs, closeDate) {
+  if (!fs.existsSync(parentAbs)) return
+  const pattern = new RegExp(`^\\.replacing-${closeDate}-\\d+-\\d+$`, 'u')
+  const staleBefore = Date.now() - 60 * 60 * 1000
+  for (const name of fs.readdirSync(parentAbs)) {
+    if (!pattern.test(name)) continue
+    const staleAbs = path.join(parentAbs, name)
+    try {
+      const st = fs.lstatSync(staleAbs)
+      if (!st.isSymbolicLink() && st.isDirectory() && st.mtimeMs < staleBefore) {
+        fs.rmSync(staleAbs, { recursive: true, force: true })
+      }
+    } catch { /* ignore cleanup race */ }
+  }
+}
+
 export function ensureAmbushData({
   podcastDir,
   episode,
@@ -504,9 +520,13 @@ export function ensureAmbushData({
     }
   }
 
-  // m1 + Major 2: Reuse existing folder ONLY when manifest SHA-256 passes AND financials are complete.
+  // m1 + Major 2 + Review 4 N3: Reuse existing folder ONLY when manifest SHA-256 passes AND financials are complete.
+  // Also clean up stale .replacing-<closeDate>-* dirs (>1h) only once the live folder is verified intact.
   if (fs.existsSync(dataAbs)) {
     const checked = verifyAmbushDataManifest(dataAbs, dataRel)
+    if (checked.ok) {
+      cleanupStaleReplacingDirs(parentAbs, closeDate)
+    }
     if (checked.ok && checked.financials_complete) {
       if (!fs.existsSync(readyAbs)) {
         atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: checked.files, reused_existing: true, financials_complete: true }))
@@ -620,6 +640,7 @@ export function ensureAmbushData({
     if (backupAbs && fs.existsSync(backupAbs)) {
       fs.rmSync(backupAbs, { recursive: true, force: true })
     }
+    cleanupStaleReplacingDirs(parentAbs, closeDate)
 
     if (builtCheck.financials_complete) {
       atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: builtCheck.files, financials_complete: true }))
@@ -2003,34 +2024,6 @@ export async function runWriterPicks(options = {}) {
       const registry = JSON.parse(readRegular(root, 'episode-registry.json').toString('utf8'))
       targetEpisode = normalizeResearchMainlineEpisode(episode ?? registry.active_episode ?? '')
       const regRow = registry.episodes?.[targetEpisode]
-      let earlyManualIssue = false
-      if (mode === 'issue') {
-        const isBeforeIssueSlot = Boolean(regRow?.air_date) && (
-          attemptLocal.date < regRow.air_date
-          || (attemptLocal.date === regRow.air_date && attemptLocal.minute < 21 * 60 + 5)
-        )
-        if (isBeforeIssueSlot && !beforeSlot) {
-          return {
-            status: 'BEFORE_ISSUE_SLOT',
-            episode: targetEpisode,
-            mode: 'issue',
-            model_calls: 0,
-            message: '還沒到入帳時間（21:05），現在只能核對',
-            errors: [{
-              code: 'BEFORE_ISSUE_SLOT',
-              field: '執行時段',
-              got: `${attemptLocal.date} ${attemptLocal.hm}`,
-              expected: `${regRow.air_date} 21:05 之後`,
-              written: `${attemptLocal.date} ${attemptLocal.hm}`,
-              official: `${regRow.air_date} 21:05 之後`,
-              message: '還沒到入帳時間（21:05），現在只能核對',
-            }],
-            unverified: [],
-            reminders: [],
-          }
-        }
-        earlyManualIssue = Boolean(beforeSlot && isBeforeIssueSlot)
-      }
       if (mode === 'scheduled' && !episode) {
         if (!regRow || regRow.slot_type !== 'fri' || regRow.air_date !== attemptLocal.date) {
           return {
@@ -2101,6 +2094,36 @@ export async function runWriterPicks(options = {}) {
           written: false,
           _alert_if_post_issue: postIssueRevision != null,
         }
+      }
+
+      // Review 4 N4: Check already-issued BEFORE rejecting pre-21:05 manual --issue.
+      let earlyManualIssue = false
+      if (mode === 'issue') {
+        const isBeforeIssueSlot = Boolean(regRow?.air_date) && (
+          attemptLocal.date < regRow.air_date
+          || (attemptLocal.date === regRow.air_date && attemptLocal.minute < 21 * 60 + 5)
+        )
+        if (isBeforeIssueSlot && !beforeSlot) {
+          return {
+            status: 'BEFORE_ISSUE_SLOT',
+            episode: targetEpisode,
+            mode: 'issue',
+            model_calls: 0,
+            message: '還沒到入帳時間（21:05），現在只能核對',
+            errors: [{
+              code: 'BEFORE_ISSUE_SLOT',
+              field: '執行時段',
+              got: `${attemptLocal.date} ${attemptLocal.hm}`,
+              expected: `${regRow.air_date} 21:05 之後`,
+              written: `${attemptLocal.date} ${attemptLocal.hm}`,
+              official: `${regRow.air_date} 21:05 之後`,
+              message: '還沒到入帳時間（21:05），現在只能核對',
+            }],
+            unverified: [],
+            reminders: [],
+          }
+        }
+        earlyManualIssue = Boolean(beforeSlot && isBeforeIssueSlot)
       }
 
       const verified = await verifyWriterPicks({
