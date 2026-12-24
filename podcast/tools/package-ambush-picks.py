@@ -8,7 +8,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
-    'ambush-picks-v1.0.1.py': 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.1.py',
+    'ambush-picks-v1.0.2.py': 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.2.py',
     'README.md': 'podcast/app-tools/ambush-picks/README.md',
 }
 
@@ -24,7 +24,7 @@ def package(out):
     hashes = {name: hashlib.sha256(raw).hexdigest() for name, raw in blobs.items()}
     blobs['bundle-manifest.json'] = (json.dumps({
         'schema': 'ambush-picks-bundle/v1',
-        'version': '1.0.1',
+        'version': '1.0.2',
         'target_dir': 'dev-channel/tools/ambush-picks',
         'source_commit': commit,
         'files': [{

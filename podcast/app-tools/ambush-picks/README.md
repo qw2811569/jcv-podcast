@@ -1,4 +1,4 @@
-# 選股工具（ambush-picks）v1.0.1（保留凍結版 v1.0.0）
+# 選股工具（ambush-picks）v1.0.2（保留凍結版 v1.0.0、v1.0.1）
 
 用途：在寫稿端（claude.ai）與正式機核對「偷偷埋伏」選股料、判斷檔與 `candidate-review.md`。
 **工具不選股、不排名、不推薦、不叫任何模型、不連網**，只做查料、檢查、排版。
@@ -7,7 +7,8 @@
 
 ## 版本
 
-- `ambush-picks-v1.0.1.py`（現行）：支援缺檔不停、輕量備用檔 `6-選股料-5-備用輕量.csv`、自己填欄位標「沒核對」、正式機 `--全套`（`--full`）、修好 CRLF 換行與 `誰選的` 空白檢查。
+- `ambush-picks-v1.0.2.py`（現行）：`查` 預設只印一行同業筆數（`[同產業：…，共 N 家；要看加 --同業]`），加 `--同業`（`--peers`）才列前 40 家，`--全部`（`--all`）單獨用即列全部；`檢查`、`寫出`、`--事件` 與 v1.0.1 逐 byte 相同（除版本號）。
+- `ambush-picks-v1.0.1.py`（已凍結，不修改）：支援缺檔不停、輕量備用檔 `6-選股料-5-備用輕量.csv`、自己填欄位標「沒核對」、正式機 `--全套`（`--full`）、修好 CRLF 換行與 `誰選的` 空白檢查。
 - `ambush-picks-v1.0.0.py`（已凍結，不修改）：留給需要舊版的環境對照。
 
 ## 驗證檔案雜湊
@@ -25,20 +26,22 @@ sha256sum -c SHA256SUMS
 ### 1. 查一檔 / 查下週事件（`查` 或 `lookup`）
 
 ```sh
-python3 -I ambush-picks-v1.0.1.py 查 --data <料資料夾> 9901 9902
-python3 -I ambush-picks-v1.0.1.py 查 --data <料資料夾> 9901 --全部
-python3 -I ambush-picks-v1.0.1.py 查 --data <料資料夾> --事件
+python3 -I ambush-picks-v1.0.2.py 查 --data <料資料夾> 9901 9902
+python3 -I ambush-picks-v1.0.2.py 查 --data <料資料夾> 9901 --同業
+python3 -I ambush-picks-v1.0.2.py 查 --data <料資料夾> 9901 --全部
+python3 -I ambush-picks-v1.0.2.py 查 --data <料資料夾> --事件
 ```
 
-列出該檔在手上所有料裡的欄位與同產業公司（照代號排，預設前 40 家，加 `--全部` 看完；同業年增與毛利率附 `%`）。
+列出該檔在手上所有料裡的欄位，預設不展開同產業公司（只印一行 `[同產業：…，共 N 家；要看加 --同業]`）。
+加 `--同業`（別名 `--peers`）列出前 40 家同產業公司（照代號排，年增與毛利率附 `%`）；加 `--全部`（別名 `--all`，單獨用即生效）看完所有同產業公司。
 打名稱或備註裡「公司名冊寫『…』」的舊名也查得到；產業寫「沒有」時直接顯示「官方沒有分類」，不互相當成同業。
 若缺 `6-選股料-1-全市場.csv`，會提醒「看同業要下載 6-選股料-1-全市場.csv」；查不到的代號／名稱會說「可能是手上的料沒有」。
 
 ### 2. 檢查（`檢查` 或 `check`）
 
 ```sh
-python3 -I ambush-picks-v1.0.1.py 檢查 --data <料資料夾> --picks picks.json [--script broadcast-script.md] [--json] [--全套]
-python3 -I ambush-picks-v1.0.1.py 檢查 --data <料資料夾> --review candidate-review.md [--script broadcast-script.md] [--json] [--全套]
+python3 -I ambush-picks-v1.0.2.py 檢查 --data <料資料夾> --picks picks.json [--script broadcast-script.md] [--json] [--全套]
+python3 -I ambush-picks-v1.0.2.py 檢查 --data <料資料夾> --review candidate-review.md [--script broadcast-script.md] [--json] [--全套]
 ```
 
 固定代碼：`COUNT`、`POOL`、`IDENTITY`、`PRICE`、`CATALYST`、`CONSISTENCY`、`FORMAT`、`DATA`。
@@ -50,7 +53,7 @@ python3 -I ambush-picks-v1.0.1.py 檢查 --data <料資料夾> --review candidat
 ### 3. 寫出（`寫出` 或 `write`）
 
 ```sh
-python3 -I ambush-picks-v1.0.1.py 寫出 --data <料資料夾> --picks picks.json --out <新輸出資料夾> [--script broadcast-script.md] [--全套]
+python3 -I ambush-picks-v1.0.2.py 寫出 --data <料資料夾> --picks picks.json --out <新輸出資料夾> [--script broadcast-script.md] [--全套]
 ```
 
 先跑檢查；有錯不產任何檔、結束碼 1。寫檔前會在記憶體把整段讀回比對 `record`，不一致就不產任何檔。通過後寫出兩個新檔（不覆蓋既有檔案；本人說好後重跑請換一個新的 `--out` 資料夾）：

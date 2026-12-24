@@ -908,5 +908,122 @@ class AmbushPicksV101Test(unittest.TestCase):
         self.assertIn('[IDENTITY]', r6b.stdout)
 
 
+TOOL_V102 = ROOT / 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.2.py'
+
+
+def run_tool_v102(args, cwd):
+    return subprocess.run(
+        ['python3', '-I', str(TOOL_V102), *args],
+        cwd=str(cwd), capture_output=True, text=True, encoding='utf-8',
+    )
+
+
+class AmbushPicksV102Test(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.data = build_fixture(self.root)
+        add_light_file(self.data)
+        self.empty = self.root / 'empty'
+        self.empty.mkdir()
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def write_picks(self, obj, name='picks.json'):
+        p = self.root / name
+        p.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding='utf-8')
+        return p
+
+    def test_v102_default_lookup_one_line_peers(self):
+        # Default lookup prints only one peer summary line (no peer rows)
+        r = run_tool_v102(['查', '--data', str(self.data), '9901'], self.empty)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('[同產業：測試電子，共 6 家；要看加 --同業]', r.stdout)
+        self.assertNotIn('9902 乙測材', r.stdout)
+        self.assertNotIn('[同產業：測試電子，共 6 家（照代號排序）]', r.stdout)
+
+        # Missing industry keeps official unclassified message
+        rn = run_tool_v102(['查', '--data', str(self.data), '9910'], self.empty)
+        self.assertEqual(rn.returncode, 0, rn.stderr)
+        self.assertIn('[同產業] 官方沒有分類', rn.stdout)
+
+        # Missing full market CSV keeps download reminder
+        import shutil
+        light_dir = self.root / 'light-only'
+        light_dir.mkdir()
+        for fn in ('6-選股料-0-資料說明.json', '6-選股料-5-備用輕量.csv'):
+            shutil.copy2(self.data / fn, light_dir / fn)
+        rl = run_tool_v102(['查', '--data', str(light_dir), '9901'], self.empty)
+        self.assertEqual(rl.returncode, 0, rl.stderr)
+        self.assertIn('[同產業] 看同業要下載 6-選股料-1-全市場.csv', rl.stdout)
+
+        # --全部 alone works and matches v1.0.1 --全部 byte-for-byte
+        r_all_2 = run_tool_v102(['查', '--data', str(self.data), '9901', '--全部'], self.empty)
+        r_all_1 = run_tool_v101(['查', '--data', str(self.data), '9901', '--全部'], self.empty)
+        self.assertEqual(r_all_2.returncode, 0, r_all_2.stderr)
+        self.assertEqual(r_all_2.stdout.encode('utf-8'), r_all_1.stdout.encode('utf-8'))
+
+    def test_v102_peers_flag_matches_v101_default(self):
+        # Regular dataset: --同業 and --peers match v1.0.1 default byte-for-byte
+        r1 = run_tool_v101(['查', '--data', str(self.data), '9901'], self.empty)
+        r2_zh = run_tool_v102(['查', '--data', str(self.data), '9901', '--同業'], self.empty)
+        r2_en = run_tool_v102(['查', '--data', str(self.data), '9901', '--peers'], self.empty)
+        self.assertEqual(r2_zh.returncode, 0, r2_zh.stderr)
+        self.assertEqual(r2_en.returncode, 0, r2_en.stderr)
+        self.assertEqual(r2_zh.stdout.encode('utf-8'), r1.stdout.encode('utf-8'))
+        self.assertEqual(r2_en.stdout.encode('utf-8'), r1.stdout.encode('utf-8'))
+
+        # >40 peers pagination dataset
+        many = [[f'9{i:03d}', f'測{i:02d}', '上市', '大產業', '100', '101', '1.00', '安靜', '0', '0', '0', '0', '0 0 0 0', '0 0 0 0', ''] for i in range(1, 46)]
+        dm = build_fixture(self.root / 'many-v102', market_rows=many)
+        rm_def = run_tool_v102(['查', '--data', str(dm), '9001'], self.empty)
+        self.assertEqual(rm_def.returncode, 0, rm_def.stderr)
+        self.assertIn('[同產業：大產業，共 44 家；要看加 --同業]', rm_def.stdout)
+        self.assertNotIn('9002 測02', rm_def.stdout)
+        rm_1 = run_tool_v101(['查', '--data', str(dm), '9001'], self.empty)
+        rm_2 = run_tool_v102(['查', '--data', str(dm), '9001', '--同業'], self.empty)
+        self.assertEqual(rm_2.stdout.encode('utf-8'), rm_1.stdout.encode('utf-8'))
+        self.assertIn('還有 4 家，用 --全部 看完', rm_2.stdout)
+
+    def test_v102_check_write_events_byte_identical_to_v101(self):
+        # SHA256SUMS includes v1.0.2 with exact hash
+        sums = dict(reversed(ln.split('  ', 1)) for ln in SUMS.read_text(encoding='utf-8').splitlines() if ln.strip())
+        self.assertIn('ambush-picks-v1.0.2.py', sums)
+        self.assertEqual(hashlib.sha256(TOOL_V102.read_bytes()).hexdigest(), sums['ambush-picks-v1.0.2.py'])
+
+        # --事件
+        ev1 = run_tool_v101(['查', '--data', str(self.data), '--事件'], self.empty)
+        ev2 = run_tool_v102(['查', '--data', str(self.data), '--事件'], self.empty)
+        self.assertEqual(ev2.returncode, 0, ev2.stderr)
+        self.assertEqual(ev2.stdout.encode('utf-8'), ev1.stdout.encode('utf-8'))
+
+        # 檢查 --picks (text + json)
+        pp = self.write_picks(valid_picks())
+        c1 = run_tool_v101(['檢查', '--data', str(self.data), '--picks', str(pp)], self.empty)
+        c2 = run_tool_v102(['檢查', '--data', str(self.data), '--picks', str(pp)], self.empty)
+        self.assertEqual(c2.returncode, c1.returncode)
+        self.assertEqual(c2.stdout.encode('utf-8'), c1.stdout.encode('utf-8'))
+        cj1 = run_tool_v101(['檢查', '--data', str(self.data), '--picks', str(pp), '--json'], self.empty)
+        cj2 = run_tool_v102(['檢查', '--data', str(self.data), '--picks', str(pp), '--json'], self.empty)
+        self.assertEqual(cj2.returncode, cj1.returncode)
+        self.assertEqual(cj2.stdout.replace('"tool_version": "1.0.2"', '"tool_version": "1.0.1"').encode('utf-8'), cj1.stdout.encode('utf-8'))
+
+        # 寫出 (stdout + 偷偷埋伏.md + 偷偷埋伏-圖卡.json)
+        out1, out2 = self.root / 'out-v101', self.root / 'out-v102'
+        w1 = run_tool_v101(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out1)], self.empty)
+        w2 = run_tool_v102(['寫出', '--data', str(self.data), '--picks', str(pp), '--out', str(out2)], self.empty)
+        self.assertEqual(w2.returncode, w1.returncode)
+        self.assertEqual(w2.stdout.replace(str(out2), str(out1)).encode('utf-8'), w1.stdout.encode('utf-8'))
+        for fn in ('偷偷埋伏.md', '偷偷埋伏-圖卡.json'):
+            self.assertEqual((out2 / fn).read_bytes(), (out1 / fn).read_bytes())
+
+        # 檢查 --review
+        rv1 = run_tool_v101(['檢查', '--data', str(self.data), '--review', str(out1 / '偷偷埋伏.md')], self.empty)
+        rv2 = run_tool_v102(['檢查', '--data', str(self.data), '--review', str(out2 / '偷偷埋伏.md')], self.empty)
+        self.assertEqual(rv2.returncode, rv1.returncode)
+        self.assertEqual(rv2.stdout.encode('utf-8'), rv1.stdout.encode('utf-8'))
+
+
 if __name__ == '__main__':
     unittest.main()
