@@ -219,7 +219,7 @@ const commands = [
   ['settle-research-mainline.mjs', 'ep63', '--write'],
   ['check-research-mainline-strategy.mjs', '--reveal', 'ep63'],
   ['prepare-research-mainline-calendar.mjs', '--write'],
-  ['run-research-mainline-job.mjs', '--scheduled'],
+  ['run-research-mainline-writer-picks.mjs', '--scheduled'],
   ['run-research-mainline-preflight.mjs'],
 ]
 

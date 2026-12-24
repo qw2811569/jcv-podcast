@@ -7,9 +7,11 @@ export const RESEARCH_MAINLINE_POLICY_CONTRACT = 'research-mainline-shadow-polic
 // 休市表 bytes 推導，不能自填；v1 契約與已凍結 cohort 不變。
 export const RESEARCH_MAINLINE_POLICY_CONTRACT_V2 = 'research-mainline-shadow-policy-v2'
 export const RESEARCH_MAINLINE_POLICY_CONTRACT_V3 = 'research-mainline-shadow-policy-v3'
+export const RESEARCH_MAINLINE_POLICY_CONTRACT_V4 = 'research-mainline-shadow-policy-v4'
 export const RESEARCH_MAINLINE_ISSUANCE_CONTRACT = 'research-mainline-shadow-issuance-v1'
 export const RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2 = 'research-mainline-shadow-issuance-v2'
 export const RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3 = 'research-mainline-shadow-issuance-v3'
+export const RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4 = 'research-mainline-shadow-issuance-v4'
 export const RESEARCH_MAINLINE_AMENDMENT_AUTHORITY_CONTRACT = 'research-mainline-policy-amendment-authority-v1'
 export const RESEARCH_MAINLINE_UNIVERSE_CONTRACT = 'research-mainline-candidate-universe-v1'
 export const RESEARCH_MAINLINE_INDEX_CONTRACT = 'research-mainline-shadow-index-v1'
@@ -38,6 +40,16 @@ export const RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT = Object.freeze({
   exit_rule: 'LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE',
   closed_friday: 'USE_LAST_TRADING_DAY_CLOSE',
   no_entry_before_friday: 'ALLOW_FRIDAY_OPEN_TO_CLOSE',
+})
+export const RESEARCH_MAINLINE_V4_PICKER_CHANNELS = Object.freeze(['寫稿對話', '排程任務'])
+export const RESEARCH_MAINLINE_V4_DECISION_CONTRACT = Object.freeze({
+  selector: 'WRITER_CLAUDE_APP',
+  owner_approval_required: true,
+  program_verification_only: true,
+  program_model_calls_allowed: false,
+  dual_model_memos_required: false,
+  mutual_review_required: false,
+  allowed_picker_channels: RESEARCH_MAINLINE_V4_PICKER_CHANNELS,
 })
 // OpenAPI 一次只給一個年度，每年 11 月就換成隔年。官網「歷年開休市日期」是同一份表，
 // 網址帶年度（https://www.twse.com.tw/zh/trading/holiday.html 的年度選單就是送這個參數）。
@@ -83,6 +95,12 @@ const SOURCE_ROLES = new Set([
   'CLAUDE_MEMO',
   'MUTUAL_REVIEW',
   'CALENDAR',
+  'CANDIDATE_REVIEW',
+  'BROADCAST_SCRIPT',
+  'DELIVERY_RECEIPT',
+  'PUBLISHED_PICKS',
+  'VERIFIER_TOOL',
+  'AMBUSH_DATA',
 ])
 const REVIEW_SOURCE_ROLES = new Set(['CODEX_MEMO', 'CLAUDE_MEMO', 'MUTUAL_REVIEW'])
 const REVIEW_SOURCE_PATH_PATTERNS = Object.freeze({
@@ -667,7 +685,49 @@ function validatePolicyV2(policy, version = 2) {
   return policy
 }
 
+function validatePolicyV4(policy) {
+  exactKeys(policy, [...POLICY_KEYS, 'calendar_contract', 'decision_contract'], 'policy')
+  validatePolicyCore(policy, V3_POLICY_TERMS)
+  if (!isDeepStrictEqual(policy.calendar_contract, RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT)) {
+    fail('policy.calendar_contract 必須 exact 等於 v3/v4 TWSE 交易日曆契約')
+  }
+  if (!isDeepStrictEqual(policy.decision_contract, RESEARCH_MAINLINE_V4_DECISION_CONTRACT)) {
+    fail('policy.decision_contract 必須 exact 等於 v4 寫稿端選股決策契約')
+  }
+  exactKeys(policy.revision, [
+    'kind',
+    'parent_policy_ref',
+    'reviewed_range',
+    'authority_ref',
+    'retroactive',
+  ], 'policy.revision')
+  if (policy.revision.retroactive !== false) fail('policy.revision.retroactive 必須是 false')
+  validatePolicyRef(policy.revision.parent_policy_ref, 'policy.revision.parent_policy_ref')
+  if (policy.revision.parent_policy_ref.version === policy.policy_version) {
+    fail('v4 policy_version 不得與 parent 相同')
+  }
+  if (policy.revision.kind === 'AMENDMENT') {
+    if (policy.revision.reviewed_range !== null) {
+      fail('AMENDMENT 不是四週 review，policy.revision.reviewed_range 必須是 null')
+    }
+    validateArtifactRef(policy.revision.authority_ref, 'policy.revision.authority_ref')
+    if (!RESEARCH_MAINLINE_AMENDMENT_AUTHORITY_PATH_PATTERN.test(policy.revision.authority_ref.path)) {
+      fail('policy.revision.authority_ref.path 不是 canonical amendment authority 路徑')
+    }
+  } else if (policy.revision.kind === 'REVISION') {
+    validateReviewedRange(policy.revision.reviewed_range)
+    if (policy.revision.authority_ref !== null) fail('REVISION 的 authority 是四週 review；authority_ref 必須是 null')
+  } else {
+    fail('v4 policy.revision.kind 必須是 AMENDMENT 或 REVISION')
+  }
+  assertNoResearchMainlineAuthorityLeak(policy, 'policy')
+  return policy
+}
+
 export function validateResearchMainlinePolicy(policy) {
+  if (isObject(policy) && policy.contract_version === RESEARCH_MAINLINE_POLICY_CONTRACT_V4) {
+    return validatePolicyV4(policy)
+  }
   if (isObject(policy) && policy.contract_version === RESEARCH_MAINLINE_POLICY_CONTRACT_V3) {
     return validatePolicyV2(policy, 3)
   }
@@ -1088,7 +1148,358 @@ function validateCashCall(call, label) {
   return call
 }
 
-export function validateResearchMainlineIssuance(issuance, { policy = null, calendar = null } = {}) {
+function validateV4NarrativeText(value, label) {
+  const text = nonEmptyString(value, label).trim()
+  if (text === '無') fail(`${label} 不得寫「無」`)
+  if (text === '缺件' || /^缺件[\s：:]*$/u.test(text)) fail(`${label} 寫「缺件」必須帶原因`)
+  return value
+}
+
+function validateV4Url(value, label) {
+  const text = nonEmptyString(value, label).trim()
+  let parsed
+  try { parsed = new URL(text) } catch { fail(`${label} 必須是合法網址（http:// 或 https://）：${text}`) }
+  if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname) {
+    fail(`${label} 必須是 http:// 或 https:// 網址：${text}`)
+  }
+  return value
+}
+
+function validateV4CandidatePool(pool, label) {
+  if (!Array.isArray(pool) || pool.length < 2) {
+    fail(`${label} 至少要有 2 檔`)
+  }
+  const byId = new Map()
+  let hasMops = false
+  let hasPeer = false
+  for (const [index, row] of pool.entries()) {
+    const itemLabel = `${label}[${index}]`
+    exactKeys(row, [
+      'stock_id',
+      'name',
+      'market',
+      'discovery_source',
+      'deep_dived',
+      'prior_week_return_pct',
+      'decision_reason',
+    ], itemLabel)
+    const stockId = String(row.stock_id ?? '')
+    if (!/^\d{4,6}[A-Z]?$/u.test(stockId)) fail(`${itemLabel}.stock_id 不合法：${stockId}`)
+    if (byId.has(stockId)) fail(`${label} 重複 stock_id：${stockId}`)
+    nonEmptyString(row.name, `${itemLabel}.name`)
+    if (!['TWSE', 'TPEx'].includes(row.market)) fail(`${itemLabel}.market 必須是 TWSE 或 TPEx`)
+    const src = nonEmptyString(row.discovery_source, `${itemLabel}.discovery_source`)
+    if (src.includes('下週有法說或公告')) hasMops = true
+    if (src.includes('同一條供應鏈')) hasPeer = true
+    if (typeof row.deep_dived !== 'boolean') fail(`${itemLabel}.deep_dived 必須是 boolean`)
+    if (row.prior_week_return_pct !== null) {
+      finiteNumber(row.prior_week_return_pct, `${itemLabel}.prior_week_return_pct`)
+    }
+    validateV4NarrativeText(row.decision_reason, `${itemLabel}.decision_reason`)
+    byId.set(stockId, row)
+  }
+  if (!hasMops || !hasPeer) {
+    fail(`${label} 必須同時出現「下週有法說或公告」與「同一條供應鏈」兩種來源`)
+  }
+  return byId
+}
+
+function validateV4StockCall(call, label, { entryDate, exitDate, selectionDate, calendar, poolById }) {
+  exactKeys(call, [
+    'kind',
+    'stock_id',
+    'name',
+    'market',
+    'editorial_label',
+    'prior_close_date',
+    'prior_close',
+    'current_close_date',
+    'current_close',
+    'prior_week_return_pct',
+    'price_lane',
+    'selection_reason',
+    'current_period_metrics',
+    'prior_period_metrics',
+    'next_week_catalyst',
+    'catalyst_date',
+    'catalyst_source_url',
+    'peer_comparison',
+    'invalidation',
+  ], label)
+  if (call.kind !== 'STOCK') fail(`${label}.kind 必須是 STOCK`)
+  const stockId = String(call.stock_id ?? '')
+  if (!/^\d{4,6}[A-Z]?$/u.test(stockId)) fail(`${label}.stock_id 不合法：${stockId}`)
+  nonEmptyString(call.name, `${label}.name`)
+  if (!['TWSE', 'TPEx'].includes(call.market)) fail(`${label}.market 必須是 TWSE 或 TPEx`)
+  if (call.editorial_label !== 'AMBUSH') fail(`${label}.editorial_label 必須是 AMBUSH`)
+  const poolRow = poolById.get(stockId)
+  if (!poolRow) fail(`${label} ${stockId} 不在候選池`)
+  if (poolRow.deep_dived !== true) fail(`${label} ${stockId} 在候選池的「完整研究過」必須是「是」`)
+  if (poolRow.name !== call.name || poolRow.market !== call.market) {
+    fail(`${label} ${stockId} 名稱或市場與候選池不一致`)
+  }
+  validateResearchMainlineDate(call.prior_close_date, `${label}.prior_close_date`)
+  validateResearchMainlineDate(call.current_close_date, `${label}.current_close_date`)
+  if (!(call.prior_close_date < call.current_close_date && call.current_close_date <= selectionDate)) {
+    fail(`${label} 收盤日期必須滿足 prior_close_date < current_close_date <= selection_date`)
+  }
+  const priorClose = finiteNumber(call.prior_close, `${label}.prior_close`)
+  const currentClose = finiteNumber(call.current_close, `${label}.current_close`)
+  if (priorClose <= 0 || currentClose <= 0) fail(`${label} 收盤價必須 > 0`)
+  const statedPct = finiteNumber(call.prior_week_return_pct, `${label}.prior_week_return_pct`)
+  const recomputedPct = Number((((currentClose / priorClose) - 1) * 100).toFixed(6))
+  if (Math.abs(statedPct - recomputedPct) > 0.02 + 1e-9) {
+    fail(`${label}.prior_week_return_pct=${statedPct}% 與收盤重算 ${recomputedPct}% 差距超過 0.02 個百分點`)
+  }
+  if (recomputedPct > 3) {
+    fail(`${label} 這週漲幅 ${recomputedPct}% 超過 3%，不得收進偷偷埋伏`)
+  }
+  const expectedLane = recomputedPct < -3 ? 'REVERSAL' : 'QUIET'
+  if (call.price_lane !== expectedLane) {
+    fail(`${label}.price_lane=${call.price_lane} 與重算 ${recomputedPct}% 不符，應為 ${expectedLane}`)
+  }
+  for (const field of [
+    'selection_reason',
+    'current_period_metrics',
+    'prior_period_metrics',
+    'next_week_catalyst',
+    'peer_comparison',
+    'invalidation',
+  ]) {
+    validateV4NarrativeText(call[field], `${label}.${field}`)
+  }
+  validateResearchMainlineDate(call.catalyst_date, `${label}.catalyst_date`)
+  if (call.catalyst_date < entryDate || call.catalyst_date > exitDate) {
+    fail(`${label}.catalyst_date=${call.catalyst_date} 必須落在下一週交易區間 ${entryDate}..${exitDate}`)
+  }
+  if (!isResearchMainlineTradingDay(calendar, call.catalyst_date)) {
+    fail(`${label}.catalyst_date=${call.catalyst_date} 是休市日，必須是下一週交易日`)
+  }
+  validateV4Url(call.catalyst_source_url, `${label}.catalyst_source_url`)
+  return call
+}
+
+function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCrossPolicyCorrection = false } = {}) {
+  exactKeys(issuance, [
+    'contract_version',
+    'strategy_id',
+    'episode',
+    'cohort_kind',
+    'sequence',
+    'status',
+    'selection_date',
+    'issued_at',
+    'evidence_as_of',
+    'policy_ref',
+    'selection_provenance',
+    'candidate_pool',
+    'execution',
+    'calls',
+    'source_refs',
+  ], 'issuance')
+  if (issuance.strategy_id !== RESEARCH_MAINLINE_STRATEGY_ID) {
+    fail(`issuance.strategy_id 必須是 ${RESEARCH_MAINLINE_STRATEGY_ID}`)
+  }
+  const episode = normalizeResearchMainlineEpisode(issuance.episode, 'issuance.episode')
+  if (issuance.cohort_kind !== 'WEEKLY') fail('v4 issuance.cohort_kind 必須是 WEEKLY')
+  positiveInteger(issuance.sequence, 'issuance.sequence')
+  if (issuance.status !== 'FROZEN') fail('issuance.status 必須是 FROZEN')
+  validateResearchMainlineDate(issuance.selection_date, 'issuance.selection_date')
+  if (researchMainlineWeekday(issuance.selection_date) !== 'Fri') {
+    fail('WEEKLY issuance.selection_date 必須是 Friday')
+  }
+  isoTimestamp(issuance.issued_at, 'issuance.issued_at')
+  validateResearchMainlineDate(issuance.evidence_as_of, 'issuance.evidence_as_of')
+  if (issuance.evidence_as_of > issuance.selection_date) {
+    fail('issuance.evidence_as_of 不得晚於 selection_date')
+  }
+  validatePolicyRef(issuance.policy_ref, 'issuance.policy_ref')
+
+  exactKeys(issuance.selection_provenance, [
+    'picker_channel',
+    'picker_model',
+    'owner_approved_at',
+    'revision',
+    'received_at',
+    'issued_at_inferred',
+    'verifier_tool_sha256',
+  ], 'issuance.selection_provenance')
+  if (!RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(issuance.selection_provenance.picker_channel)) {
+    fail(`issuance.selection_provenance.picker_channel 必須是 ${RESEARCH_MAINLINE_V4_PICKER_CHANNELS.join(' 或 ')}`)
+  }
+  nonEmptyString(issuance.selection_provenance.picker_model, 'issuance.selection_provenance.picker_model')
+  const approvedAt = nonEmptyString(issuance.selection_provenance.owner_approved_at, 'issuance.selection_provenance.owner_approved_at').trim()
+  if (approvedAt === '還沒') fail('本人說好為「還沒」，不得發行')
+  nonNegativeInteger(issuance.selection_provenance.revision, 'issuance.selection_provenance.revision')
+  isoTimestamp(issuance.selection_provenance.received_at, 'issuance.selection_provenance.received_at')
+  if (typeof issuance.selection_provenance.issued_at_inferred !== 'boolean') {
+    fail('issuance.selection_provenance.issued_at_inferred 必須是 boolean')
+  }
+  if (!allowCrossPolicyCorrection) {
+    sha256(issuance.selection_provenance.verifier_tool_sha256, 'issuance.selection_provenance.verifier_tool_sha256')
+  } else if (issuance.selection_provenance.verifier_tool_sha256 !== null) {
+    sha256(issuance.selection_provenance.verifier_tool_sha256, 'issuance.selection_provenance.verifier_tool_sha256')
+  }
+
+  exactKeys(issuance.execution, [
+    'entry_date',
+    'entry_timing',
+    'exit_date',
+    'skipped_closed_dates',
+    'friday_close_entry_allowed',
+  ], 'issuance.execution')
+  if (issuance.execution.entry_timing !== 'FIRST_TRADING_DAY_OPEN') {
+    fail('v4 issuance.execution.entry_timing 必須是 FIRST_TRADING_DAY_OPEN')
+  }
+  if (issuance.execution.friday_close_entry_allowed !== false) {
+    fail('v4 issuance.execution.friday_close_entry_allowed 必須是 false')
+  }
+  if (calendar === null) {
+    fail('v4 issuance 必須附已驗 TWSE 交易日曆（CALENDAR source_ref 的原始 bytes）')
+  }
+  assertTradingCalendar(calendar, 'v4 issuance calendar')
+  const expected = resolveResearchMainlineExecutionWindow({
+    selectionDate: issuance.selection_date,
+    entryTiming: 'FIRST_TRADING_DAY_OPEN',
+    exitRule: 'LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE',
+    calendar,
+  })
+  if (issuance.execution.entry_date !== expected.entry_date) {
+    fail(`issuance.execution.entry_date 必須是選股週後第一個 TWSE 交易日：${expected.entry_date}(${researchMainlineWeekday(expected.entry_date)})`)
+  }
+  if (issuance.execution.exit_date !== expected.exit_date) {
+    fail(`issuance.execution.exit_date 必須是已驗日曆推導的出場日：${expected.exit_date}`)
+  }
+  if (!isDeepStrictEqual(issuance.execution.skipped_closed_dates, expected.skipped_closed_dates)) {
+    fail(`issuance.execution.skipped_closed_dates 必須 exact 等於日曆推導的休市日：${expected.skipped_closed_dates.join(',') || 'none'}`)
+  }
+
+  if (!allowCrossPolicyCorrection) {
+    if (issuance.selection_provenance.issued_at_inferred !== false) {
+      fail('一般 v4 發行不得使用推定發行時間（issued_at_inferred 必須是 false）')
+    }
+    if (dateInTaipei(issuance.issued_at, 'issuance.issued_at') !== issuance.selection_date) {
+      fail('issuance.issued_at 換算 Asia/Taipei 後必須與 selection_date 同日；不得在週一開盤後補凍結')
+    }
+    if (issuance.issued_at.slice(0, 10) > issuance.execution.entry_date) {
+      fail('issuance.issued_at 不得晚於 entry_date')
+    }
+  } else {
+    if (issuance.selection_provenance.issued_at_inferred !== true) {
+      fail('改判補登的 v4 發行必須標明 issued_at_inferred=true')
+    }
+    const issuedMs = Date.parse(issuance.issued_at)
+    const receivedMs = Date.parse(issuance.selection_provenance.received_at)
+    if (issuedMs !== receivedMs) {
+      fail('改判補登的 issuance.issued_at 必須等於收據收到時間 selection_provenance.received_at')
+    }
+    const entryOpenMs = Date.parse(`${issuance.execution.entry_date}T09:00:00+08:00`)
+    if (issuedMs >= entryOpenMs) {
+      fail(`收到時間 ${issuance.issued_at} 必須早於進場日開盤 ${issuance.execution.entry_date}T09:00:00+08:00`)
+    }
+    const weekStartMs = Date.parse(`${researchMainlineWeekMonday(issuance.selection_date)}T00:00:00+08:00`)
+    if (issuedMs < weekStartMs) {
+      fail(`收到時間 ${issuance.issued_at} 不得早於選股週週一 ${researchMainlineWeekMonday(issuance.selection_date)}`)
+    }
+  }
+
+  const poolById = validateV4CandidatePool(issuance.candidate_pool, 'issuance.candidate_pool')
+
+  if (!Array.isArray(issuance.calls) || issuance.calls.length < 1) {
+    fail('issuance.calls 至少要有一筆 STOCK 或一筆 CASH')
+  }
+  const stockCalls = issuance.calls.filter((call) => call?.kind === 'STOCK')
+  const cashCalls = issuance.calls.filter((call) => call?.kind === 'CASH')
+  if (stockCalls.length > 2) fail('每週最多只能凍結 2 檔 STOCK')
+  if (cashCalls.length) {
+    if (cashCalls.length !== 1 || stockCalls.length || issuance.calls.length !== 1) {
+      fail('CASH 必須單獨一筆，不得與 STOCK 混用')
+    }
+    exactKeys(cashCalls[0], ['kind', 'reason'], 'issuance.calls[0]')
+    validateV4NarrativeText(cashCalls[0].reason, 'issuance.calls[0].reason')
+  } else {
+    const seen = new Set()
+    for (const [index, call] of issuance.calls.entries()) {
+      validateV4StockCall(call, `issuance.calls[${index}]`, {
+        entryDate: issuance.execution.entry_date,
+        exitDate: issuance.execution.exit_date,
+        selectionDate: issuance.selection_date,
+        calendar,
+        poolById,
+      })
+      if (seen.has(String(call.stock_id))) fail(`issuance.calls 重複 stock_id：${call.stock_id}`)
+      seen.add(String(call.stock_id))
+    }
+  }
+
+  validateSourceRefs(issuance.source_refs, 'issuance.source_refs', {
+    requiredRoles: [
+      'CANDIDATE_REVIEW',
+      'BROADCAST_SCRIPT',
+      'DELIVERY_RECEIPT',
+      'CALENDAR',
+      ...(!allowCrossPolicyCorrection ? ['VERIFIER_TOOL', 'AMBUSH_DATA'] : []),
+    ],
+  })
+  const calendarRefs = issuance.source_refs.filter((ref) => ref.role === 'CALENDAR')
+  if (calendarRefs.length !== 1) fail('v4 issuance.source_refs 必須精確有 1 筆 CALENDAR')
+  const expectedCalendarPath = `${episode}/research-mainline-trading-calendar-${issuance.selection_date}.json`
+  if (calendarRefs[0].path !== expectedCalendarPath) fail(`v4 issuance CALENDAR path 必須是 ${expectedCalendarPath}`)
+  if (calendarRefs[0].sha256 !== calendar.sha256) fail('v4 issuance CALENDAR sha256 與推導用日曆 bytes 不一致')
+  const toolRefs = issuance.source_refs.filter((ref) => ref.role === 'VERIFIER_TOOL')
+  if (!allowCrossPolicyCorrection) {
+    if (toolRefs.length !== 1) fail('v4 issuance.source_refs 必須精確有 1 筆 VERIFIER_TOOL')
+    if (toolRefs[0].sha256 !== issuance.selection_provenance.verifier_tool_sha256) {
+      fail('v4 issuance VERIFIER_TOOL sha256 與 selection_provenance.verifier_tool_sha256 不一致')
+    }
+  } else if (toolRefs.length > 0 && toolRefs[0].sha256 !== issuance.selection_provenance.verifier_tool_sha256) {
+    fail('v4 issuance VERIFIER_TOOL sha256 與 selection_provenance.verifier_tool_sha256 不一致')
+  }
+  for (const ref of issuance.source_refs.filter((item) => item.role === 'AMBUSH_DATA')) {
+    if (ref.path.startsWith(`${episode}/research-mainline/`)) {
+      fail(`選股料不得放進 ${episode}/research-mainline/：${ref.path}`)
+    }
+    if (!ref.path.startsWith('data/ambush-data/')) {
+      fail(`v4 AMBUSH_DATA source_ref path 必須在 data/ambush-data/ 下：${ref.path}`)
+    }
+  }
+  for (const ref of issuance.source_refs.filter((item) => item.role === 'MARKET')) {
+    if (ref.path.startsWith(`${episode}/research-mainline/`)) {
+      fail(`官方收盤原檔不得放進 ${episode}/research-mainline/：${ref.path}`)
+    }
+    if (!new RegExp(`^${episode}/research-mainline-market-`).test(ref.path)) {
+      fail(`v4 MARKET source_ref path 必須以 ${episode}/research-mainline-market- 開頭：${ref.path}`)
+    }
+  }
+
+  if (policy !== null) {
+    validateResearchMainlinePolicy(policy)
+    if (issuance.policy_ref.version !== policy.policy_version) {
+      fail('issuance.policy_ref.version 與 policy.policy_version 不一致')
+    }
+    if (issuance.execution.entry_timing !== policy.cadence.execution_timing) {
+      fail(`issuance.execution.entry_timing=${issuance.execution.entry_timing} 與 policy ${policy.policy_version} 的 ${policy.cadence.execution_timing} 不一致`)
+    }
+    if (!allowCrossPolicyCorrection) {
+      if (policy.contract_version !== RESEARCH_MAINLINE_POLICY_CONTRACT_V4) {
+        fail(`一般發行不准將 v4 發行檔配給 ${policy.contract_version}；只允許配 ${RESEARCH_MAINLINE_POLICY_CONTRACT_V4}`)
+      }
+    } else if (![RESEARCH_MAINLINE_POLICY_CONTRACT_V3, RESEARCH_MAINLINE_POLICY_CONTRACT_V4].includes(policy.contract_version)) {
+      fail(`改判補登的 v4 發行檔只允許配 v3 或 v4 policy，實際為 ${policy.contract_version}`)
+    }
+    if (
+      episodeNumber(issuance.episode) < episodeNumber(policy.effective_from.episode)
+      || issuance.selection_date < policy.effective_from.selection_date
+    ) fail('policy revision 不得套用到 effective_from 之前的 WEEKLY issuance')
+  }
+  assertNoResearchMainlineAuthorityLeak(issuance, 'issuance')
+  return issuance
+}
+
+export function validateResearchMainlineIssuance(issuance, { policy = null, calendar = null, allowCrossPolicyCorrection = false } = {}) {
+  if (isObject(issuance) && issuance.contract_version === RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) {
+    return validateIssuanceV4(issuance, { policy, calendar, allowCrossPolicyCorrection })
+  }
   exactKeys(issuance, [
     'contract_version',
     'strategy_id',
@@ -1332,6 +1743,7 @@ export function validateResearchMainlineSettlement(settlement, {
   issuance = null,
   priceEvidence = null,
   calendar = null,
+  allowCrossPolicyCorrection = false,
 } = {}) {
   exactKeys(settlement, [
     'contract_version',
@@ -1381,12 +1793,12 @@ export function validateResearchMainlineSettlement(settlement, {
     validateArtifactRef(settlement.issuance_ref, 'settlement.issuance_ref')
     validateSettlementWindow(settlement.window, 'settlement.window', {
       policyVersionKnown: issuance !== null,
-      lastTradingDayExit: issuance?.contract_version === RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
+      lastTradingDayExit: [RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4].includes(issuance?.contract_version),
     })
     if (issuance === null) {
       // Pure schema validation is allowed; CLI/bundle validation always supplies the issuance.
     } else {
-      validateResearchMainlineIssuance(issuance, { calendar })
+      validateResearchMainlineIssuance(issuance, { calendar, allowCrossPolicyCorrection })
       if (
         settlement.episode !== issuance.episode
         || settlement.cohort_kind !== issuance.cohort_kind
@@ -1562,7 +1974,16 @@ export const CORRECTION_DIR = 'data/strategy-evaluation/research-mainline-owner-
 
 export function correctionPaths(position) {
   const dir = `${CORRECTION_DIR}/${String(position + 1).padStart(6, '0')}`
-  return { dir, receipt: dir + '/receipt.json', issuance: dir + '/issuance.json', settlement: dir + '/settlement.json' }
+  return {
+    dir,
+    receipt: dir + '/receipt.json',
+    issuance: dir + '/issuance.json',
+    settlement: dir + '/settlement.json',
+    lock: dir + '/definition-lock.json',
+    scan: dir + '/reveal-scan-contract.json',
+    daily: dir + '/reveal-daily.json',
+    publishedPicks: dir + '/published-picks.md',
+  }
 }
 
 // Project refs without mutating the ledger that writers will append to.
@@ -1586,19 +2007,37 @@ function validateCorrections(index, previous) {
   let last = -Infinity
   for (const [i, row] of rows.entries()) {
     const label = `owner_corrections[${i}]`
-    exactKeys(row, ['episode', 'sequence', 'replaces_settlement_ref', 'issuance_ref', 'settlement_ref',
-      'status', 'ruling', 'recorded_at', 'issuance_produced_at', 'issued_at_simulated'], label)
+    const hasPublishedPicks = Object.hasOwn(row, 'published_picks_ref')
+    const hasReceivedReview = Object.hasOwn(row, 'received_review_ref')
+    exactKeys(row, [
+      'episode', 'sequence', 'replaces_settlement_ref', 'issuance_ref', 'settlement_ref',
+      'status', 'ruling', 'recorded_at', 'issuance_produced_at', 'issued_at_simulated',
+      ...(hasPublishedPicks ? ['published_picks_ref'] : []),
+      ...(hasReceivedReview ? ['received_review_ref'] : []),
+    ], label)
+    if (hasPublishedPicks !== hasReceivedReview) {
+      fail(`${label} published_picks_ref 與 received_review_ref 必須同時出現`)
+    }
     const entry = current.get(row.episode)
     if (!entry?.settlement_ref || entry.sequence !== row.sequence || entry.cohort_kind !== 'WEEKLY') {
       fail(`${label} 找不到已結算 WEEKLY entry`)
     }
-    if (row.status !== 'CLOSED_CASH') fail(`${label}.status 只支援 CLOSED_CASH`)
+    if (!CLOSED_SETTLEMENT_STATUSES.includes(row.status)) {
+      fail(`${label}.status 只支援 ${CLOSED_SETTLEMENT_STATUSES.join(' 或 ')}`)
+    }
     if (!isDeepStrictEqual(row.replaces_settlement_ref, entry.settlement_ref)) fail(`${label}.replaces_settlement_ref 與現行結算不符`)
     const paths = correctionPaths(i)
     for (const kind of ['issuance', 'settlement']) {
       const ref = row[kind + '_ref']
       validateArtifactRef(ref, label + '.' + kind + '_ref')
       if (ref.path !== paths[kind] || ref.path === entry.settlement_ref.path) fail(`${label} 必須使用新的 ${kind} 檔`)
+    }
+    if (hasPublishedPicks) {
+      validateArtifactRef(row.published_picks_ref, `${label}.published_picks_ref`)
+      validateArtifactRef(row.received_review_ref, `${label}.received_review_ref`)
+      if (row.published_picks_ref.path !== paths.publishedPicks) {
+        fail(`${label}.published_picks_ref.path 必須是 ${paths.publishedPicks}`)
+      }
     }
     validateOwnerRuling(row.ruling, label + '.ruling')
     const date = dateInTaipei(row.recorded_at, label + '.recorded_at')
@@ -1607,10 +2046,11 @@ function validateCorrections(index, previous) {
     const produced = Date.parse(isoTimestamp(row.issuance_produced_at, label + '.issuance_produced_at'))
     validateResearchMainlineDate(row.issuance_produced_at.slice(0, 10), label + '.issuance_produced_at')
     if (typeof row.issued_at_simulated !== 'boolean') fail(`${label}.issued_at_simulated 必須是 boolean`)
+    const producedMinDate = researchMainlineWeekMonday(entry.selection_date)
     if (recorded <= last || recorded > Date.now() || produced > recorded || date < row.ruling.date
       || (entry.correction && (row.ruling.date < entry.correction.ruling.date
         || produced < Date.parse(entry.correction.issuance_produced_at)))
-      || row.ruling.date < entry.selection_date || dateInTaipei(row.issuance_produced_at, label) < entry.selection_date) {
+      || row.ruling.date < entry.selection_date || dateInTaipei(row.issuance_produced_at, label) < producedMinDate) {
       fail(`${label} 更正時間倒退、早於裁決或超前`)
     }
     last = recorded

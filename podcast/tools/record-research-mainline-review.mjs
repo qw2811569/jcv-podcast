@@ -5,7 +5,7 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { withMainlineSettlementLock } from './settle-research-mainline.mjs'
-import { JOB_ROOT } from './lib/research-mainline-job.mjs'
+import { JOB_ROOT } from './lib/research-mainline-inspect.mjs'
 import { checkProposedMainlineIndex, printMainlineComparisons } from './check-research-mainline-strategy.mjs'
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX as INDEX,

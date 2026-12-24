@@ -47,7 +47,7 @@ const SHA256 = /^[a-f0-9]{64}$/u
 export const researchMainlineSettlementProfileProblems = (profile) => {
   const problems = []
   const version = profile?.policy_ref?.version
-  const expectedThreshold = version === 'research-mainline-shadow-v3'
+  const expectedThreshold = ['research-mainline-shadow-v3', 'research-mainline-shadow-v4'].includes(version)
     ? RESEARCH_MAINLINE_SETTLEMENT_THRESHOLD_V3
     : version === 'research-mainline-shadow-v2'
       ? RESEARCH_MAINLINE_SETTLEMENT_THRESHOLD_V2
@@ -67,8 +67,15 @@ export const researchMainlineSettlementProfileProblems = (profile) => {
   if ((version !== 'research-mainline-shadow-v1' || profile?.metric !== undefined) && profile?.metric !== expectedThreshold.metric) {
     problems.push(`profile.metric 必須等於 ${expectedThreshold.metric}`)
   }
+  const policySuffix = version === 'research-mainline-shadow-v4'
+    ? 'v4'
+    : version === 'research-mainline-shadow-v3'
+      ? 'v3'
+      : version === 'research-mainline-shadow-v2'
+        ? 'v2'
+        : 'v1'
   for (const [field, expectedSuffix] of [
-    ['policy_ref', `research-mainline-shadow-policy-${version === 'research-mainline-shadow-v3' ? 'v3' : version === 'research-mainline-shadow-v2' ? 'v2' : 'v1'}.json`],
+    ['policy_ref', `research-mainline-shadow-policy-${policySuffix}.json`],
     ['issuance_ref', 'research-mainline-shadow-issuance.json'],
   ]) {
     const ref = profile?.[field]
@@ -83,8 +90,8 @@ export const researchMainlineSettlementProfileProblems = (profile) => {
       problems.push(`${field}.sha256 必須是小寫 64 位 sha256`)
     }
   }
-  if (profile?.policy_ref && !['research-mainline-shadow-v1', 'research-mainline-shadow-v2', 'research-mainline-shadow-v3'].includes(version)) {
-    problems.push('policy_ref.version 必須是 research-mainline-shadow-v1/v2/v3')
+  if (profile?.policy_ref && !['research-mainline-shadow-v1', 'research-mainline-shadow-v2', 'research-mainline-shadow-v3', 'research-mainline-shadow-v4'].includes(version)) {
+    problems.push('policy_ref.version 必須是 research-mainline-shadow-v1/v2/v3/v4')
   }
   return problems
 }

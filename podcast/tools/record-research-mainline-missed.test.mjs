@@ -437,7 +437,7 @@ for (const routeFirst of [true, false]) {
     assert.match(output, /source=ep84 settlement=CLOSED_CASH/)
     if (routeFirst) assert.ok(!steps.includes('settle-research-mainline.mjs'))
     else assert.deepEqual(steps.slice(0, 2), ['settle-research-mainline.mjs', 'check-research-mainline-strategy.mjs'])
-    assert.ok(steps.includes('run-research-mainline-job.mjs'))
+    assert.ok(steps.includes('run-research-mainline-writer-picks.mjs'))
     assert.equal(check(['--reveal', 'ep86']), 1, '錄音入口仍驗圖卡')
     const settlement = f.read('ep84/research-mainline-shadow-settlement.json')
     assert.equal(settlement.status, 'CLOSED_CASH')
@@ -980,7 +980,7 @@ test('JP-69 已滿四週的獨立行情準備失敗或缺鎖，仍執行發行�
     assert.equal(weekly.status, 'BLOCKED')
     assert.equal(weekly.deferred[0].step, step)
     assert.equal(weekly.issuance_steps_completed, true)
-    assert.deepEqual(commands, ['prepare-research-mainline-calendar.mjs', 'run-research-mainline-job.mjs',
+    assert.deepEqual(commands, ['prepare-research-mainline-calendar.mjs', 'run-research-mainline-writer-picks.mjs',
       'run-research-mainline-preflight.mjs'])
   }
 })
@@ -1056,12 +1056,12 @@ test('JP-69 未結算與未簽並存，兩段都列出，排程仍可發行且�
   let scheduled
   const weekly = runWeekly({ ...args, run(root, step, ...argv) {
     commands.push(step)
-    if (step === 'run-research-mainline-job.mjs') scheduled = main(argv, args)
+    if (step === 'run-research-mainline-writer-picks.mjs') scheduled = main(argv, args)
   } })
   t.diagnostic(JSON.stringify({ weekly, commands }))
   assert.equal(weekly.reason, 'MISSING_DEFINITION_LOCK')
   assert.equal(fs.existsSync(file('ep902/definition-lock.json')), false)
-  assert.deepEqual(commands, ['prepare-research-mainline-calendar.mjs', 'run-research-mainline-job.mjs',
+  assert.deepEqual(commands, ['prepare-research-mainline-calendar.mjs', 'run-research-mainline-writer-picks.mjs',
     'run-research-mainline-preflight.mjs'])
   const { result, code } = await scheduled
   t.diagnostic(JSON.stringify({ inspect: gate.status, sequence: gate.sequence, model_calls: gate.model_calls,

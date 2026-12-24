@@ -42,8 +42,7 @@ function verifyLock(root, reveal, source) {
 
 function execute(root, script, ...args) {
   // Keep decisions, raw evidence and notification bodies out of the lane log.
-  // The writer may run several sequential model stages, each capped at 20 minutes.
-  const timeout = (script === 'run-research-mainline-job.mjs' ? 240 : 10) * 60_000
+  const timeout = 10 * 60_000
   const result = spawnSync(process.execPath, [path.join(root, 'tools', script), ...args],
     { cwd: root, stdio: 'ignore', timeout })
   if (result.error || result.status !== 0) {
@@ -113,7 +112,7 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
     }
     source = undefined
     invoke('prepare-research-mainline-calendar.mjs', '--write')
-    invoke('run-research-mainline-job.mjs', '--scheduled')
+    invoke('run-research-mainline-writer-picks.mjs', '--scheduled')
     invoke('run-research-mainline-preflight.mjs')
     if (deferred.length) return { ...deferred[0], deferred, issuance_steps_completed: true }
     return { status: 'COMMAND_COMPLETED' }

@@ -52,9 +52,15 @@ export function planRelease({ registry, now = new Date(), mainline = null, route
   // Q1 cannot be finalized without a verified same-episode issuance or a
   // registered process terminal. Waiting is a clean retry, not a failed scan:
   // repeated scans would append false policy revisions while the mainline is late.
-  if (fridayWindow && !app && !verifiedMainline) return { status: 'WAITING_MAINLINE', episode,
-    air_date: entry.air_date, mainline_status: mainline?.status ?? 'UNAVAILABLE',
-    next_action: '研究主線尚無本集已驗發行或正式終局；release 不重掃、不改 policy ledger。主線有自己的通知，下一個五分鐘 tick 再核對。' }
+  if (fridayWindow && !app && !verifiedMainline) {
+    if (mainline?.status === 'NOT_DUE') {
+      return { status: 'NOT_DUE', episode, air_date: entry.air_date, mainline_status: 'NOT_DUE',
+        next_action: '研究主線尚未到發行時間（v4 週五 21:10 後才到期）；release 等待下一個五分鐘 tick。' }
+    }
+    return { status: 'WAITING_MAINLINE', episode,
+      air_date: entry.air_date, mainline_status: mainline?.status ?? 'UNAVAILABLE',
+      next_action: '研究主線尚無本集已驗發行或正式終局；release 不重掃、不改 policy ledger。主線有自己的通知，下一個五分鐘 tick 再核對。' }
+  }
   const shift = days => new Date(friday.getTime() + days * 86_400_000).toISOString().slice(0, 10)
   // 週報酬基期必須是有收盤價的交易日。上週五若是兩市場官方公告的休市日（例：2026-09-25 中秋），
   // 改用同一張已驗休市表上的最後完整交易日；不在表上的日子照原值交給掃描器，休市就中止，不猜。

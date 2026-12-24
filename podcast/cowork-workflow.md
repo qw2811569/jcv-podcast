@@ -156,6 +156,8 @@ writing prepare 不抓市場原料，只驗研究與來源再綁 writing brief�
 
 **週五來源分流（G15）。** `podcast-mainline-preflight-trigger.sh` 與其排程已退休；postclose 在原 producer lock 內事前宣告 exact Friday route。app 週沿官方日曆與 raw 原料交給 Claude app，release 不等 legacy 發行，也不代做 Q1／入帳／發布決策。歷史研究主線 STOCK／CASH、四週回顧、issuance／settlement 及 MISSED 原件仍由既有 checker／compute 讀取；保留 mainline-deadline 的歷史逾期告警，不把研究歷史改成 app 發行。
 
+**EP86 起（2027-01-01，policy v4）：「偷偷埋伏」改由寫稿端選股，程式只核對與入帳。** 舊版由 `run-research-mainline-job.mjs` 呼叫 Codex＋Claude 的做法已自排程路徑移除（舊檔僅保留供 v3 以前歷史驗證）。自 EP86 起，寫稿端（claude.ai 寫稿對話或排程任務）將選股名單寫入當輪 `candidate-review.md` 的 `## 偷偷埋伏` 段落；程式排程 `run-research-mainline-weekly.mjs` 改叫 `run-research-mainline-writer-picks.mjs --scheduled`，不呼叫任何模型。台北週五 18:00–21:04（例：18:30、20:10）只執行核對；21:05–23:59（例：21:10）核對通過且「本人說好」不是「還沒」才發行 `research-mainline-shadow-issuance-v4` 入帳；其他時間不做事。解析、六件核對與漲跌重算委由單檔工具 `podcast/app-tools/ambush-picks/ambush-picks-v1.0.0.py`（料來自 `podcast/tools/build-ambush-data.py` 產出的 `podcast/data/ambush-data/<收盤日>/`），圖卡 `card-data.json` 對照僅提醒不擋。每次執行都會原子重寫白話結果檔 `podcast/data/ambush-results/<ep>.md` 供寫稿端讀取；未過、缺稿、輪次未齊、料抓不到或發行失敗才發 Telegram 通知（同內容去重），通過或正常發行保持安靜。21:10 之前 preflight 與 release 均不通知「研究主線未發行」。舊集（EP50–EP85）的規則與歷史說明維持不變。
+
 ## Notion 是每集交付入口（以下為 2026-09 舊本機流程，Drive 候選稿以 R074 為準）
 
 2026-09-09(Wed) 使用者明示：**稿件、標題與敘述都要放 Notion**。EP53 起每週三／週五均適用，取代舊文件「主持人臨時要求才同步錄前稿」的安排；錄後仍依真實音檔校正同集頁面。當輪已綁的 `episode-workflow.md` 等原料保留，不為這項交付規則重綁整包。

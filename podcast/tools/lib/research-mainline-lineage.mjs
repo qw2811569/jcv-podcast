@@ -15,6 +15,7 @@ import {
   RESEARCH_MAINLINE_ISSUANCE_BASENAME,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
   RESEARCH_MAINLINE_POLICY_PATH_PATTERN,
   ResearchMainlineStrategyError,
   normalizeResearchMainlineEpisode,
@@ -22,6 +23,7 @@ import {
   validateResearchMainlineAmendmentAuthority,
   validateResearchMainlinePolicy,
 } from './research-mainline-strategy.mjs'
+import { loadResearchMainlinePriceEvidenceResolver } from './research-mainline-price-evidence.mjs'
 
 const MAX_LINEAGE_DEPTH = 32
 const SHA256 = /^[a-f0-9]{64}$/u
@@ -119,9 +121,9 @@ export function assertResearchMainlinePolicyRefIsEffective(lineage, { episode, s
   return expected
 }
 
-// v1 issuance 回 null（週一不靠日曆）；v2 issuance 讀它自己釘住的 CALENDAR bytes。
+// v1 issuance 回 null（週一不靠日曆）；v2/v3/v4 issuance 讀它自己釘住的 CALENDAR bytes。
 export function loadResearchMainlineCalendarForIssuance({ podcastDir, issuance }) {
-  if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3].includes(issuance?.contract_version)) return null
+  if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4].includes(issuance?.contract_version)) return null
   const refs = (Array.isArray(issuance.source_refs) ? issuance.source_refs : []).filter((ref) => ref?.role === 'CALENDAR')
   if (refs.length !== 1) fail('v2 issuance.source_refs 必須精確有 1 筆 CALENDAR')
   if (!SHA256.test(String(refs[0].sha256 ?? ''))) fail('v2 issuance CALENDAR 缺 sha256')
@@ -185,7 +187,7 @@ export function loadMainlineCorrections(podcastDir, index, preview = null) {
       || Date.parse(old.settled_at) >= Date.parse(row.recorded_at)) fail('owner_corrections 原結算身分或時間不符')
     if (isDeepStrictEqual(row.replaces_settlement_ref, original.settlement_ref)) {
       validateResearchMainlineSettlement(old)
-      if (original.issuance_ref || old.status !== 'MISSED_ISSUANCE') fail('只支援從 MISSED_ISSUANCE 追加空手改判')
+      if (original.issuance_ref || old.status !== 'MISSED_ISSUANCE') fail('只支援從 MISSED_ISSUANCE 追加改判')
       assertNoIssuanceTerminalTiming({ episode: row.episode, airDate: slot.air_date,
         selectionDate: original.selection_date, settlement: old })
     }
@@ -201,29 +203,78 @@ export function loadMainlineCorrections(podcastDir, index, preview = null) {
       episode: row.episode, selection_date: original.selection_date, policyRef: issuance.policy_ref, label: '更正名單',
     })
     const calendar = loadResearchMainlineCalendarForIssuance({ podcastDir, issuance })
-    validateResearchMainlineIssuance(issuance, { policy: effective.policy, calendar })
+    validateResearchMainlineIssuance(issuance, {
+      policy: effective.policy,
+      calendar,
+      allowCrossPolicyCorrection: true,
+    })
     if (issuance.episode !== row.episode || issuance.sequence !== row.sequence
       || issuance.cohort_kind !== 'WEEKLY' || issuance.selection_date !== original.selection_date
       || (effective.authority && Date.parse(issuance.issued_at) <= Date.parse(effective.authority.recorded_at))) {
       fail('更正名單與原週次或授權時間不符')
     }
+    if (issuance.contract_version === RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) {
+      if (issuance.selection_provenance.issued_at_inferred !== true || row.issued_at_simulated !== true) {
+        fail('改判補登的 v4 名單必須標明推定發行時間（issued_at_inferred=true、issued_at_simulated=true）')
+      }
+      if (Date.parse(issuance.issued_at) >= Date.parse(`${issuance.execution.entry_date}T09:00:00+08:00`)) {
+        fail('改判補登的收到時間必須早於第一個進場日 09:00')
+      }
+      if (row.published_picks_ref) {
+        const pubBytes = read(row.published_picks_ref.path)
+        if (sha256(pubBytes) !== row.published_picks_ref.sha256) fail('owner_corrections published_picks_ref SHA 不符')
+        const recBytes = readContained(root, row.received_review_ref.path, 'received_review_ref')
+        if (sha256(recBytes) !== row.received_review_ref.sha256) fail('owner_corrections received_review_ref SHA 不符')
+        const pubRefInIssuance = issuance.source_refs.find(r => r.role === 'PUBLISHED_PICKS')
+        const recRefInIssuance = issuance.source_refs.find(r => r.role === 'CANDIDATE_REVIEW')
+        if (!pubRefInIssuance || pubRefInIssuance.path !== row.published_picks_ref.path || pubRefInIssuance.sha256 !== row.published_picks_ref.sha256) {
+          fail('owner_corrections published_picks_ref 未釘入發行檔 source_refs')
+        }
+        if (!recRefInIssuance || recRefInIssuance.path !== row.received_review_ref.path || recRefInIssuance.sha256 !== row.received_review_ref.sha256) {
+          fail('owner_corrections received_review_ref 未釘入發行檔 source_refs')
+        }
+      }
+    }
     if (!row.issued_at_simulated && Date.parse(issuance.issued_at) !== Date.parse(row.issuance_produced_at)) {
       fail('名單 issued_at 並非實際產出時間，須註記 issued_at_simulated')
     }
     for (const ref of issuance.source_refs) {
-      const raw = readContained(root, ref.path, ref.role)
+      const raw = ref.role === 'PUBLISHED_PICKS' ? read(ref.path) : readContained(root, ref.path, ref.role)
       if (sha256(raw) !== ref.sha256) fail('更正名單來源 SHA 不符：' + ref.path)
       if (ref.role === 'UNIVERSE') validateResearchMainlineCandidateUniverse(JSON.parse(raw), { issuance })
     }
     const settlement = load(row.settlement_ref)
     if (settlement.status !== row.status || settlement.settled_at !== row.recorded_at
-      || !isDeepStrictEqual(settlement.issuance_ref, row.issuance_ref) || settlement.source_refs?.length) {
+      || !isDeepStrictEqual(settlement.issuance_ref, row.issuance_ref)) {
       fail('owner_corrections 結算與改判不符')
     }
-    validateResearchMainlineSettlement(settlement, { issuance, calendar })
+    let priceEvidence = null
+    if (row.status === 'CLOSED_CASH') {
+      if (settlement.source_refs?.length) fail('owner_corrections CLOSED_CASH 不得含 source_refs')
+    } else if (row.status === 'CLOSED_POSITIONS') {
+      if (settlement.price_evidence_ref?.path !== paths.daily) {
+        fail(`owner_corrections CLOSED_POSITIONS 行情證據必須在 ${paths.daily}`)
+      }
+      priceEvidence = loadResearchMainlinePriceEvidenceResolver({
+        podcastDir: root,
+        artifactRef: settlement.price_evidence_ref,
+        preview: pending ? preview : null,
+      })
+      if (settlement.source_refs?.length !== 1 || settlement.source_refs[0].role !== 'MARKET'
+        || settlement.source_refs[0].path !== settlement.price_evidence_ref.path
+        || settlement.source_refs[0].sha256 !== settlement.price_evidence_ref.sha256) {
+        fail('owner_corrections CLOSED_POSITIONS MARKET source_ref 必須 exact 等於 price_evidence_ref')
+      }
+    }
+    validateResearchMainlineSettlement(settlement, {
+      issuance,
+      calendar,
+      priceEvidence,
+      allowCrossPolicyCorrection: true,
+    })
     if (Date.parse(row.recorded_at) < Date.parse(settlement.window.exit_date + 'T14:00:00+08:00')) {
       fail('owner_corrections 尚未到結算時間')
     }
-    return { row, issuance, settlement, calendar }
+    return { row, issuance, settlement, calendar, priceEvidence }
   })
 }

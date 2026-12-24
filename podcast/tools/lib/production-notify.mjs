@@ -132,7 +132,8 @@ export function classifyLaneResult(lane, result = {}) {
     if (status === 'TERMINAL_VERIFIED') {
       const terminal = result.settlement_status
       if (terminal === 'MISSED_ISSUANCE') {
-        return { lane, episode, status: terminal, kind: 'missed', owner: '研究主線（Codex＋Claude）',
+        return { lane, episode, status: terminal, kind: 'missed',
+          owner: result.writer_picks === true ? '寫稿端（claude.ai）' : '研究主線（Codex＋Claude）',
           missing: ['本週沒有事前 STOCK／CASH 決策；漏發不是主動留現金',
             ...(result.review_required ? ['前四週正式回顧未簽'] : [])],
           next: '漏發已登記；查當集研究主線結算與四週回顧，不得把圖卡空格當成推薦。' }
@@ -145,7 +146,7 @@ export function classifyLaneResult(lane, result = {}) {
       return { lane, episode, status, kind: 'blocked',
         owner: status === 'MISSED_RECORDING_REQUIRED'
           ? result.writer_status === 'DECISION_DISPUTED' ? 'Code（研究主線具名分歧與漏發登記）' : 'Code（研究主線漏發登記）'
-          : '研究主線（Codex＋Claude）',
+          : result.writer_picks === true ? '寫稿端（claude.ai）' : '研究主線（Codex＋Claude）',
         missing: [status === 'MISSED_RECORDING_REQUIRED'
           ? result.writer_status === 'DECISION_DISPUTED' ? '雙方具名分歧，逾期漏發尚未登記' : '逾期漏發尚未登記'
           : '本集正式 STOCK／CASH 發行'],
