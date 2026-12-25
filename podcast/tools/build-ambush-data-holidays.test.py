@@ -17,6 +17,7 @@ STRATEGY_MJS = TOOLS_DIR / 'lib' / 'research-mainline-strategy.mjs'
 
 YEARS_FIXTURE = FIXTURES_DIR / 'years-2026-2027.json'
 YEARS_FIXTURE_SHA256 = '55c015a2ae5cc8d5f8245f05fa87f754a4b434083e96da800a0b665f70d997ec'
+ARCHIVED_2026_PATH = TOOLS_DIR / 'lib' / 'twse-holiday-schedule' / 'holidaySchedule-2026.json'
 
 
 def _load_builder():
@@ -101,6 +102,48 @@ class BuildAmbushDataHolidaysTest(unittest.TestCase):
         self.assertTrue(called_urls)
         self.assertTrue(all(u == expected_mi_url for u in called_urls), called_urls)
         self.assertFalse(any('holidaySchedule' in u for u in called_urls), called_urls)
+
+    def test_archived_2026_plus_openapi_2027_combination(self):
+        archived_2026_bytes = ARCHIVED_2026_PATH.read_bytes()
+        self.assertEqual(hashlib.sha256(archived_2026_bytes).hexdigest(), self.mod.ARCHIVED_2026_SHA256)
+        openapi_2027_bytes = (FIXTURES_DIR / 'openapi-2027.json').read_bytes()
+
+        combined = json.dumps({
+            'schema': self.mod.TWSE_HOLIDAY_YEARS_SCHEMA,
+            'originals': [
+                {
+                    'year': 2026,
+                    'source': self.mod.TWSE_HOLIDAY_OPENAPI,
+                    'sha256': hashlib.sha256(archived_2026_bytes).hexdigest(),
+                    'raw': archived_2026_bytes.decode('utf-8'),
+                },
+                {
+                    'year': 2027,
+                    'source': self.mod.TWSE_HOLIDAY_OPENAPI,
+                    'sha256': hashlib.sha256(openapi_2027_bytes).hexdigest(),
+                    'raw': openapi_2027_bytes.decode('utf-8'),
+                },
+            ],
+        }, ensure_ascii=False).encode('utf-8')
+
+        years, closed = self.mod.parse_twse_holidays(combined)
+        self.assertEqual(years, {2026, 2027})
+        for closed_day in ('2026-12-25', '2027-01-01'):
+            self.assertIn(closed_day, closed)
+            self.assertFalse(self.mod.is_trading_day(dt.date.fromisoformat(closed_day), closed))
+        for trading_day in ('2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-04'):
+            self.assertNotIn(trading_day, closed)
+            self.assertTrue(self.mod.is_trading_day(dt.date.fromisoformat(trading_day), closed))
+
+        _, fixture_closed = self.mod.parse_twse_holidays(YEARS_FIXTURE.read_bytes())
+        self.assertEqual(closed, fixture_closed)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            combined_path = Path(tmp) / 'archived-2026-openapi-2027.json'
+            combined_path.write_bytes(combined)
+            node_result = _node_parse_calendar(combined_path)
+        self.assertEqual(sorted(years), node_result['years'])
+        self.assertEqual(sorted(closed), node_result['closed_dates'])
 
     def test_parity_with_node_calendar_parser(self):
         for name in ('years-2026-2027.json', 'openapi-2027.json', 'year-2026.json'):
