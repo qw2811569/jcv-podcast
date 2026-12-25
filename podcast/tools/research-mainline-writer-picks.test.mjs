@@ -2667,3 +2667,42 @@ idx_path.write_text(json.dumps(idx))
     assert.equal(fs.existsSync(staleKept), true, 'stale .replacing-* must NOT be removed when live dir is missing/failed')
   }
 })
+
+// ---------------------------------------------------------------------------
+// 17. JP-92: Real build-ambush-data.py + real cross-year holiday fixture
+// ---------------------------------------------------------------------------
+test('17. JP-92 真 build-ambush-data.py 搭配兩年合一休市表，不卡休市表而停在抓收盤連線', async t => {
+  const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v4', revealEpisode: 'ep85', revealAirDate: '2027-01-01' })
+  writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_DATA_BUILDER_REL)))
+  const realYearsBytes = fs.readFileSync(path.join(REPO_PODCAST, 'tools/fixtures/twse-holiday-schedule/years-2026-2027.json'))
+  const calRef = writeFile(f.root, 'ep84/research-mainline-trading-calendar-2026-12-25.json', realYearsBytes)
+  const { ensureAmbushData } = await import('./lib/research-mainline-writer-picks.mjs')
+
+  const started = performance.now()
+  const res = ensureAmbushData({
+    podcastDir: f.root,
+    episode: 'ep84',
+    selectionDate: '2026-12-25',
+    closeDate: '2026-12-24',
+    calendarAbs: path.join(f.root, calRef.path),
+    env: {
+      ...process.env,
+      http_proxy: 'http://127.0.0.1:9',
+      https_proxy: 'http://127.0.0.1:9',
+      HTTP_PROXY: 'http://127.0.0.1:9',
+      HTTPS_PROXY: 'http://127.0.0.1:9',
+      no_proxy: '',
+      NO_PROXY: '',
+    },
+  })
+  const elapsedMs = performance.now() - started
+  t.diagnostic(`ensureAmbushData real build-ambush-data elapsed: ${Math.round(elapsedMs)}ms`)
+
+  assert.equal(res.ok, false)
+  assert.equal(res.status, 'DATA_UNAVAILABLE')
+  assert.equal(res.code, 'DATA_UNAVAILABLE')
+  assert.match(res.message, /build-ambush-data 失敗.*exit=2.*STOPPED:/u)
+  assert.doesNotMatch(res.message, /休市表|不認得|JSON 格式|不得外推/u)
+  assert.match(res.message, /urlopen error|Connection refused|Operation not permitted|Tunnel connection failed|Cannot connect|Errno/iu)
+  assert.ok(elapsedMs < 20_000, `expected < 20s, took ${Math.round(elapsedMs)}ms`)
+})
