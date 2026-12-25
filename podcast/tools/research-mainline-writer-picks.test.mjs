@@ -1890,7 +1890,7 @@ for item in src.iterdir():
     assert.equal(checkResearchMainlineStrategyState(f.root, 'ep84').target_terminal_status, 'CLOSED_CASH')
   })
 
-  // (5) Major 5: --resume 3 cases: clean resume, blocked when another episode issued, blocked when another correction added
+  // (5) Major 5: --resume 4 cases: clean resume, blocked when another episode issued, blocked when existing correction modified, blocked when another correction added
   await withMockDateNow(Date.parse('2027-01-02T10:00:00+08:00'), async () => {
     const makeInterrupted = async (tag) => {
       const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v3', revealEpisode: 'ep85', revealAirDate: '2026-12-31' })
@@ -1947,7 +1947,7 @@ for item in src.iterdir():
       fs.writeFileSync(idxPath, jsonBuf(idx))
       await assert.rejects(() => recordMainlineCorrectionAsync([...args, '--resume'], f.root), /不一致.*拒絕 --resume/)
     }
-    // 5c: another correction added in between -> BLOCK (schema-valid correction row so validateResearchMainlineIndex passes)
+    // 5c: existing correction row modified in between -> BLOCK (schema-valid drifted row hits pendingBase mismatch)
     {
       let fakeNow = Date.parse('2027-01-02T10:00:00+08:00')
       await withMockDateNow(() => fakeNow, async () => {
@@ -2000,9 +2000,24 @@ for item in src.iterdir():
         // Mutate the existing valid correction row so current index stays schema-valid yet diverges from pendingBase
         const driftedIdx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
         driftedIdx.owner_corrections[0].ruling.summary = 'concurrent-other-corr'
-        fs.writeFileSync(idxPath, jsonBuf(driftedIdx))
+        const driftedBytes = jsonBuf(driftedIdx)
+        fs.writeFileSync(idxPath, driftedBytes)
         await assert.rejects(() => recordMainlineCorrectionAsync([...args2, '--resume'], f.root), /不一致.*拒絕 --resume/)
+        assert.deepEqual(fs.readFileSync(idxPath), driftedBytes)
       })
+    }
+    // 5d: another valid correction row added in between -> BLOCK (correctionPaths advances to next slot: invalid pending index)
+    {
+      const { f, idxPath, args } = await makeInterrupted('extra-corr')
+      const pending = JSON.parse(fs.readFileSync(path.join(f.root, correctionPaths(0).dir, 'pending-index.json'), 'utf8'))
+      const concurrentRow = structuredClone(pending.owner_corrections[0])
+      concurrentRow.ruling.summary = 'concurrent-added-corr'
+      const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
+      idx.owner_corrections = [concurrentRow]
+      const beforeResumeBytes = jsonBuf(idx)
+      fs.writeFileSync(idxPath, beforeResumeBytes)
+      await assert.rejects(() => recordMainlineCorrectionAsync([...args, '--resume'], f.root), /invalid pending index/)
+      assert.deepEqual(fs.readFileSync(idxPath), beforeResumeBytes)
     }
   })
 

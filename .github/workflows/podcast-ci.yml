@@ -91,7 +91,6 @@ jobs:
           python3 podcast/tools/dev-channel-weekly.test.py
           python3 podcast/tools/verify-drive-binary.test.py
           python3 podcast/tools/build-ambush-data-holidays.test.py
-          node --test podcast/tools/research-mainline-writer-picks.test.mjs
       - name: Drive uploader refuses real Google writes outside the runtime root (JP-27)
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: >-
@@ -108,6 +107,9 @@ jobs:
         run: npx --no-install playwright install chromium
       - run: npm run -s test:ci
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+      - name: Writer-picks v4 offline verifier and cross-year ambush-data contract
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: node --test podcast/tools/research-mainline-writer-picks.test.mjs
       - if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: >-
           python3 -m unittest
