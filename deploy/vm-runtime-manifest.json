@@ -331,7 +331,7 @@
     },
     {
       "path": "podcast/tools/build-ambush-data.py",
-      "sha256": "60b0b018a96180adacf51d0d250f174fa6c4b522f6e1927062ea0f806560c65a"
+      "sha256": "dad5e1113488f9d045ffb3c321e960aed8daa520c9324598e1712d13410c1880"
     },
     {
       "path": "podcast/tools/build-corporate-action-ledger.mjs",
