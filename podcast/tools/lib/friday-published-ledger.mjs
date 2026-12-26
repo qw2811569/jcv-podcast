@@ -24,6 +24,7 @@ const TZ_ISO_RE = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)
 const FETCH_GRACE_MS = 24 * 3600_000
 const VERDICT_TOKEN_RE = /(?:大中|失準|平手|(?<![\p{Script=Han}])中(?![\p{Script=Han}])|(?<=[算判是開全都部])中(?!(?!的)\p{Script=Han}))/gu
 const VERDICT_COUNT_RE = /(?<![\d./%])(\d{1,2})(?!\d)\s*(大中|失準|平手|中(?!(?!的)\p{Script=Han}))/gu
+const POS_RE = new RegExp(POSITIONS.join('|'), 'gu')
 const HEX64_RE = /^[0-9a-f]{64}$/u
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -227,6 +228,45 @@ function validateSinglePublished(raw, ep, nowMs) {
   return doc
 }
 
+function validateSourceAltPositions(source, calls) {
+  if (!calls.length) return
+  const rosterAlts = source.alt_texts
+    .map(alt => alt.normalize('NFKC'))
+    .filter(alt => POSITIONS.every(pos => alt.includes(pos)))
+  if (!rosterAlts.length) {
+    fail('TEXT', '名單篇替代文字看不出哪一檔在哪一格')
+  }
+  const byName = new Map(calls.map(c => [c.name.normalize('NFKC'), c]))
+  const normNames = [
+    ...new Set([
+      ...calls.map(c => c.name.normalize('NFKC')),
+      ...(source.last ?? []).map(r => r?.name).filter(nonEmpty).map(n => n.normalize('NFKC')),
+    ]),
+  ]
+  const matchedCodes = new Set()
+  for (const alt of rosterAlts) {
+    const { hits } = maskStockNames(alt, normNames)
+    const posHits = [...alt.matchAll(POS_RE)].map(m => ({ pos: m[0], start: m.index, end: m.index + m[0].length }))
+    for (const hit of hits) {
+      const call = byName.get(hit.name)
+      if (!call) continue
+      const prevPos = posHits.filter(p => p.end <= hit.start).at(-1)
+      if (!prevPos) {
+        fail('TEXT', `名單篇替代文字看不出哪一檔在哪一格（${call.name} 前方無位置名稱）`)
+      }
+      if (prevPos.pos !== call.pos) {
+        fail('TEXT', `名單篇替代文字 ${call.name} 寫在「${prevPos.pos}」，與檔案「${call.pos}」不符`)
+      }
+      matchedCodes.add(call.code)
+    }
+  }
+  for (const call of calls) {
+    if (!matchedCodes.has(call.code)) {
+      fail('TEXT', `名單篇替代文字看不出哪一檔在哪一格（缺 ${call.name}）`)
+    }
+  }
+}
+
 function validatePairAndText(source, reveal, ep, revealEp, nowMs) {
   validatePost(source, ep, nowMs, '名單篇 ')
   validatePost(reveal, revealEp, nowMs, '開獎篇 ')
@@ -249,6 +289,7 @@ function validatePairAndText(source, reveal, ep, revealEp, nowMs) {
       fail('TEXT', `開獎篇內文或替代文字缺 ${call.pos} ${call.name}`)
     }
   }
+  validateSourceAltPositions(source, calls)
   const allNames = [...new Set([...calls.map(c => c.name), ...revealNextCalls.map(c => c.name)])]
   validateRevealAltVerdicts(reveal, calls, allNames)
   return calls

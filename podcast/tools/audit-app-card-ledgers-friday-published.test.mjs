@@ -67,7 +67,7 @@ async function seedRecordedEp82(f) {
   }
   writePub('ep82', {
     schema: 'friday-published/v1', episode: 'EP82', platform: 'instagram', publication_id: 'pub-82',
-    published_at: '2026-12-20T18:00:00+08:00', caption: '偷偷埋伏 測試甲', alt_texts: ['封面', '偷偷埋伏 測試甲'],
+    published_at: '2026-12-20T18:00:00+08:00', caption: '偷偷埋伏 測試甲', alt_texts: ['封面', '偷偷埋伏 測試甲 追高別上 空手 流出要避 空手 看戲別當佈局 空手'],
     last: [], next: nextRows,
   })
   writePub('ep84', {

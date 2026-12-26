@@ -1082,6 +1082,7 @@ test('fix-t11-4 regressions: M1 interrupted tx with -2.json, M1 pending error is
   fIso.writePublished('ep86', 'friday-published.json', fIso.revealPayload('ep86', THREE_LAST_VALID, {
     next: THREE_PLUS_EMPTY_NEXT,
     caption: `${THREE_LAST_VALID.map(r => `${r.pos} ${r.name} ${r.verdict}`).join('；')}；${THREE_PLUS_EMPTY_NEXT.map(r => `${r.pos} ${r.name}`).join('；')}`,
+    alt_texts: ['封面', THREE_LAST_VALID.map(r => `${r.pos} ${r.name} ${r.verdict}`).join(' '), THREE_PLUS_EMPTY_NEXT.map(r => `${r.pos} ${r.name}`).join(' '), '排行'],
   }))
   fIso.writePublished('ep88', 'friday-published.json', fIso.revealPayload('ep88', THREE_LAST_VALID, {
     published_at: '2027-01-08T18:00:00+08:00',
@@ -1189,6 +1190,7 @@ test('fix-t11-5 regressions: pending tx recovery despite malformed reveal -2.jso
   fAlertThrow.writePublished('ep86', 'friday-published.json', fAlertThrow.revealPayload('ep86', THREE_LAST_VALID, {
     next: THREE_PLUS_EMPTY_NEXT,
     caption: `${THREE_LAST_VALID.map(r => `${r.pos} ${r.name} ${r.verdict}`).join('；')}；${THREE_PLUS_EMPTY_NEXT.map(r => `${r.pos} ${r.name}`).join('；')}`,
+    alt_texts: ['封面', THREE_LAST_VALID.map(r => `${r.pos} ${r.name} ${r.verdict}`).join(' '), THREE_PLUS_EMPTY_NEXT.map(r => `${r.pos} ${r.name}`).join(' '), '排行'],
   }))
   fAlertThrow.writePublished('ep88', 'friday-published.json', fAlertThrow.revealPayload('ep88', THREE_LAST_VALID, {
     published_at: '2027-01-08T18:00:00+08:00',
@@ -1215,4 +1217,80 @@ test('fix-t11-5 regressions: pending tx recovery despite malformed reveal -2.jso
   const savedHist = readJson(path.join(fAlertThrow.root, 'tools/biaotai-history.json')).friday_published_results
   assert.equal(savedHist.length, 1)
   assert.equal(savedHist[0].episode, 'EP86')
+})
+
+test('fix-t11-6 regressions: source alt_texts position binding catches swapped positions, accepts real cover format, ignores caption order', async t => {
+  const { recordFridayPublished } = await import('./lib/friday-published-ledger.mjs')
+  const baseNow = new Date('2027-01-03T19:00:00+08:00')
+  const flatCloses = {
+    '9998': { start: 100, end: 100 },
+    '9997': { start: 100, end: 100 },
+    '9996': { start: 100, end: 100 },
+  }
+  const flatLast = [
+    { pos: '追高別上', code: '9998', name: '測試乙', verdict: '平手' },
+    { pos: '流出要避', code: '9997', name: '測試丙', verdict: '平手' },
+    { pos: '看戲別當佈局', code: '9996', name: '測試丁', verdict: '平手' },
+  ]
+  const coverAlt = '封面：本週名單 偷偷埋伏空手、追高別上測試乙、流出要避測試丙、看戲別當佈局測試丁'
+
+  // 1. Two stocks swapped in source.next & reveal.last (both 平手) -> must reject
+  const fSwap = makeFixture(t)
+  const swappedNext = [
+    { pos: '偷偷埋伏', code: null, name: '空手' },
+    { pos: '流出要避', code: '9998', name: '測試乙' },
+    { pos: '追高別上', code: '9997', name: '測試丙' },
+    { pos: '看戲別當佈局', code: '9996', name: '測試丁' },
+  ]
+  const swappedLast = [
+    { pos: '流出要避', code: '9998', name: '測試乙', verdict: '平手' },
+    { pos: '追高別上', code: '9997', name: '測試丙', verdict: '平手' },
+    { pos: '看戲別當佈局', code: '9996', name: '測試丁', verdict: '平手' },
+  ]
+  fSwap.writePublished('ep84', 'friday-published.json', fSwap.sourcePayload('ep84', swappedNext, { alt_texts: [coverAlt] }))
+  fSwap.writePublished('ep86', 'friday-published.json', fSwap.revealPayload('ep86', swappedLast))
+  const swapRes = await recordFridayPublished({
+    podcastDir: fSwap.root, receivedRoot: fSwap.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fSwap.fetchOfficialList, fetcher: makeFetcher({ closes: flatCloses }), sendAlert: fSwap.sendAlert,
+  })
+  assert.equal(swapRes.status, 'INVALID')
+  assert.equal(fs.existsSync(path.join(fSwap.root, 'ep84/friday-published')), false)
+  assert.equal(fSwap.alerts.length, 1)
+  assert.match(fSwap.alerts[0].body, /測試乙.*追高別上.*流出要避/u)
+
+  // 2. Real cover format passes
+  const fOk = makeFixture(t)
+  fOk.writePublished('ep84', 'friday-published.json', fOk.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT, { alt_texts: [coverAlt] }))
+  fOk.writePublished('ep86', 'friday-published.json', fOk.revealPayload('ep86', flatLast))
+  const okRes = await recordFridayPublished({
+    podcastDir: fOk.root, receivedRoot: fOk.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fOk.fetchOfficialList, fetcher: makeFetcher({ closes: flatCloses, podcastDir: fOk.root }), sendAlert: fOk.sendAlert,
+  })
+  assert.equal(okRes.status, 'RECORDED', JSON.stringify(okRes))
+
+  // 3. Caption mentions 偷偷埋伏 before other stocks -> must NOT block
+  const fCap = makeFixture(t)
+  fCap.writePublished('ep84', 'friday-published.json', fCap.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT, {
+    caption: '偷偷埋伏這週先空手，來看看測試乙、測試丙、測試丁，追高別上 流出要避 看戲別當佈局',
+    alt_texts: [coverAlt],
+  }))
+  fCap.writePublished('ep86', 'friday-published.json', fCap.revealPayload('ep86', flatLast))
+  const capRes = await recordFridayPublished({
+    podcastDir: fCap.root, receivedRoot: fCap.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fCap.fetchOfficialList, fetcher: makeFetcher({ closes: flatCloses, podcastDir: fCap.root }), sendAlert: fCap.sendAlert,
+  })
+  assert.equal(capRes.status, 'RECORDED', JSON.stringify(capRes))
+
+  // 4. No alt text contains all 4 position names -> must reject
+  const fMissingPos = makeFixture(t)
+  fMissingPos.writePublished('ep84', 'friday-published.json', fMissingPos.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT, {
+    alt_texts: ['封面', '追高別上 測試乙 流出要避 測試丙 看戲別當佈局 測試丁'],
+  }))
+  fMissingPos.writePublished('ep86', 'friday-published.json', fMissingPos.revealPayload('ep86', flatLast))
+  const missingPosRes = await recordFridayPublished({
+    podcastDir: fMissingPos.root, receivedRoot: fMissingPos.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fMissingPos.fetchOfficialList, fetcher: makeFetcher({ closes: flatCloses }), sendAlert: fMissingPos.sendAlert,
+  })
+  assert.equal(missingPosRes.status, 'INVALID')
+  assert.match(fMissingPos.alerts[0].body, /名單篇替代文字看不出哪一檔在哪一格/u)
 })
