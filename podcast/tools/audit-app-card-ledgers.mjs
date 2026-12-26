@@ -7,13 +7,14 @@ import { randomUUID } from 'node:crypto'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { inspectCardSets } from './run-podcast-card-job.mjs'
 import { verifyOwnerRuledCard } from './lib/owner-ruled-card.mjs'
+import { verifyFridayPublishedLedger } from './lib/friday-published-ledger.mjs'
 import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, regularBytes, sha } from './lib/friday-release-route.mjs'
 import { classifyLaneResult, notifyLaneResult } from './lib/production-notify.mjs'
 
 // Follow the verifier's P3 imports, including re-exports and literal dynamic
 // imports. Its three subprocess gates are explicit roots, not ESM imports.
 export function verifierSourceFingerprint(toolsDir = import.meta.dirname) {
-  const pending = ['lib/owner-ruled-card.mjs', 'compute-verdicts.mjs',
+  const pending = ['lib/owner-ruled-card.mjs', 'lib/friday-published-ledger.mjs', 'compute-verdicts.mjs',
     'check-forecast-contracts.mjs', 'check-scoring-population.mjs']
   const pins = new Map()
   while (pending.length) {
@@ -75,13 +76,46 @@ function saveSettledCache(root, episode, fingerprint) {
   } finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary) }
 }
 
+function fridayPublishedEntry(root, episode) {
+  if (!fs.existsSync(path.join(root, 'tools/biaotai-history.json'))) return null
+  const rows = JSON.parse(regularBytes(root, 'tools/biaotai-history.json')).friday_published_results ?? []
+  return rows.find(row => row?.episode === episode.toUpperCase()) ?? null
+}
+
+function fridayPublishedFingerprint(root, episode, entry, sourceFingerprint) {
+  const names = new Set(['tools/biaotai-history.json', 'episode-registry.json'])
+  const reveal = String(entry.reveal_episode).toLowerCase()
+  if (fs.existsSync(path.join(root, reveal, 'scoring-population.json'))) names.add(`${reveal}/scoring-population.json`)
+  const dir = path.join(root, episode, 'friday-published')
+  if (fs.existsSync(dir)) {
+    for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (item.isSymbolicLink()) throw Error('CARD_AUDIT_SOURCE_SYMLINK')
+      if (item.isFile()) names.add(`${episode}/friday-published/${item.name}`)
+    }
+  }
+  const resultPath = path.join(dir, 'result.json')
+  if (fs.existsSync(resultPath)) {
+    for (const h of JSON.parse(regularBytes(root, `${episode}/friday-published/result.json`)).raw_sha256 ?? []) {
+      const rel = `data/raw/${h}.json`
+      if (fs.existsSync(path.join(root, rel))) names.add(rel)
+    }
+  }
+  const pins = [...names].sort().map(name => [name, sha(regularBytes(root, name))])
+  pins.push(['audit', sha(fs.readFileSync(new URL(import.meta.url)))],
+    ['verifier_import_closure', sourceFingerprint()],
+    ['runtime', process.env.PODCAST_VM_MANIFEST_SHA256 ?? 'OFFLINE_FIXTURE_ONLY'])
+  return sha(JSON.stringify(pins))
+}
+
 export async function inspectAppCardLedger({ podcastDir, episode, now = new Date(), verify = verifyOwnerRuledCard,
+  verifyFridayPublished = verifyFridayPublishedLedger, allowMissingFriday = false,
   sourceFingerprint = verifierSourceFingerprint }) {
   const contract = loadEpisodeContract({ podcastDir, episodeArg: episode })
   const file = path.join(podcastDir, episode, 'published-calls.json')
   const snapshot = fs.existsSync(file) ? JSON.parse(regularBytes(podcastDir, `${episode}/published-calls.json`)) : null
   const route = contract.slotType === 'fri' ? readFridayReleaseRoute({ podcastDir, episode, required: false }) : null
-  if (snapshot?.source !== 'owner-ruled-card' && route?.route !== APP_ROUTE) {
+  const fridayEntry = contract.slotType === 'fri' ? fridayPublishedEntry(podcastDir, episode) : null
+  if (snapshot?.source !== 'owner-ruled-card' && route?.route !== APP_ROUTE && !fridayEntry && !allowMissingFriday) {
     return { episode, status: 'NOT_APPLICABLE', model_calls: 0 }
   }
   const sets = inspectCardSets(podcastDir, contract)
@@ -115,10 +149,31 @@ export async function inspectAppCardLedger({ podcastDir, episode, now = new Date
     result.ledger = { status: 'VERIFIED', source: snapshot.source, verdict_source: snapshot.verdict_source,
       settled, verification: cached ? 'CACHED_SETTLED_UNCHANGED' : 'CHECKED_NOW' }
     result.next_action = '入帳原件已驗；各系列 HTML／PNG、雙審與實際交付仍依原 owner 驗收。'
+  } else if (fridayEntry) {
+    const fingerprint = fridayPublishedFingerprint(podcastDir, episode, fridayEntry, sourceFingerprint)
+    let cached = false
+    try {
+      const cache = JSON.parse(regularBytes(podcastDir, `data/app-card-audit/${episode}.settled.json`))
+      cached = cache.schema === 'app-card-audit-cache/v1' && cache.episode === episode && cache.fingerprint === fingerprint
+    } catch {}
+    if (!cached) {
+      verifyFridayPublished({ podcastDir, episode })
+      if (fridayPublishedFingerprint(podcastDir, episode, fridayEntry, sourceFingerprint) !== fingerprint)
+        throw Error('CARD_AUDIT_SOURCE_CHANGED_DURING_VERIFY')
+      saveSettledCache(podcastDir, episode, fingerprint)
+    }
+    result.ledger = { status: 'VERIFIED', source: 'friday-published', verdict_source: 'friday-published',
+      settled: true, verification: cached ? 'CACHED_SETTLED_UNCHANGED' : 'CHECKED_NOW' }
+    result.next_action = '已發布貼文與官方收盤重算一致；本巡查不代製作或發布。'
   } else {
     result.ledger = { status: 'MISSING' }
-    result.error = 'Claude app 原卡尚未沿 R075 入帳；不得補造 legacy issuance／freeze。'
-    result.next_action = 'Claude app 交原卡與 roster 後，Code 沿 R075 入帳；本巡查不代製作、QA 或交付。'
+    if (route?.route === APP_ROUTE) {
+      result.error = 'Claude app 原卡尚未沿 R075 入帳；不得補造 legacy issuance／freeze。'
+      result.next_action = 'Claude app 交原卡與 roster 後，Code 沿 R075 入帳；本巡查不代製作、QA 或交付。'
+    } else {
+      result.error = '沒有路線檔，也還沒入帳；不得補造 legacy issuance／freeze。'
+      result.next_action = '發文後由寫稿端回交 cards/published/friday-published.json 自動核對入帳；本巡查不代製作、QA 或交付。'
+    }
   }
   return result
 }
@@ -129,23 +184,32 @@ export async function auditAppCardLedgers({ podcastDir, now = new Date(), notify
   if (!Number.isSafeInteger(active) || !registry.episodes?.[registry.active_episode]) throw Error('CARD_AUDIT_REGISTRY_INVALID')
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
   const results = []
-  for (const episode of Object.keys(registry.episodes).filter(ep => /^ep[1-9]\d*$/u.test(ep)
-    && Number(ep.slice(2)) >= Math.max(55, active - 1) && Number(ep.slice(2)) <= active
+  const allDue = Object.keys(registry.episodes).filter(ep => /^ep[1-9]\d*$/u.test(ep)
+    && Number(ep.slice(2)) >= 55 && Number(ep.slice(2)) <= active
     && registry.episodes[ep].status !== 'cancelled' && registry.episodes[ep].air_date <= today)
-    .sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)))) {
+    .sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)))
+  const originalWindow = new Set(allDue.filter(ep => Number(ep.slice(2)) >= Math.max(55, active - 1)))
+  const recentFridays = new Set(allDue.filter(ep => Number(ep.slice(2)) >= 70
+    && registry.episodes[ep].slot_type === 'fri'
+    && (registry.episodes[ep].status === 'published' || registry.episodes[ep].air_date !== today)).slice(-2))
+  for (const episode of [...new Set([...originalWindow, ...recentFridays])].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)))) {
     let result
+    let wasOriginal = originalWindow.has(episode)
     try {
       const publishedPath = `${episode}/published-calls.json`
       const published = fs.existsSync(path.join(podcastDir, publishedPath))
         ? JSON.parse(regularBytes(podcastDir, publishedPath)) : null
       const route = registry.episodes[episode].slot_type === 'fri'
         ? readFridayReleaseRoute({ podcastDir, episode, registry, required: false }) : null
-      if (published?.source !== 'owner-ruled-card' && route?.route !== APP_ROUTE) continue
-      result = await inspect({ podcastDir, episode, now })
+      wasOriginal = originalWindow.has(episode) && (published?.source === 'owner-ruled-card' || route?.route === APP_ROUTE)
+      const fridayEntry = registry.episodes[episode].slot_type === 'fri' ? fridayPublishedEntry(podcastDir, episode) : null
+      const isLegacy = (published?.source && published.source !== 'owner-ruled-card') || route?.route === 'legacy-mainline'
+      if (!wasOriginal && (!recentFridays.has(episode) || isLegacy) && !fridayEntry) continue
+      result = await inspect(wasOriginal ? { podcastDir, episode, now } : { podcastDir, episode, now, allowMissingFriday: true })
     }
     catch (error) { result = { episode, status: 'RELEASE_BLOCKED', error: error.message } }
     results.push(result)
-    if (classifyLaneResult('cards', result)) await notify({ podcastDir, lane: 'cards', result, episodeHint: episode })
+    if (wasOriginal && classifyLaneResult('cards', result)) await notify({ podcastDir, lane: 'cards', result, episodeHint: episode })
   }
   return { status: 'AUDITED', model_calls: 0, results }
 }

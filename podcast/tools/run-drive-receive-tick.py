@@ -252,12 +252,276 @@ def preflight_received(contract, episode, revision):
     return result
 
 
-def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, trace=None, flush_alerts=None):
+FRIDAY_PUB_NAME = re.compile(r'^friday-published(?:-([2-9]|[1-9]\d+))?\.json$')
+
+
+def _fp_rev(name):
+    match = FRIDAY_PUB_NAME.fullmatch(name)
+    if match is None:
+        return None
+    return 1 if match[1] is None else int(match[1])
+
+
+def _fp_files(directory):
+    if not directory.is_dir():
+        return []
+    found = []
+    for path in directory.iterdir():
+        if not path.is_file():
+            continue
+        rev = _fp_rev(path.name)
+        if rev is not None:
+            found.append((rev, path))
+    return sorted(found, key=lambda item: item[0])
+
+
+def _valid_iso_date(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def latest_aired_friday(registry, local_date):
+    episodes = registry.get('episodes') if isinstance(registry, dict) else None
+    if not isinstance(episodes, dict):
+        return None
+    rows = []
+    for key, entry in episodes.items():
+        if not isinstance(entry, dict):
+            continue
+        if not re.fullmatch(r'ep[1-9]\d*', key):
+            continue
+        if entry.get('slot_type') != 'fri' or entry.get('status') == 'cancelled':
+            continue
+        air_date = entry.get('air_date')
+        if not _valid_iso_date(air_date) or air_date >= local_date:
+            continue
+        rows.append((air_date, int(key[2:]), key, entry))
+    if not rows:
+        return None
+    _, _, best_key, best_entry = max(rows)
+    return best_key, best_entry
+
+
+def published_window(air_date_str, tz):
+    air = datetime.date.fromisoformat(air_date_str)
+    days_to_sunday = (6 - air.weekday()) % 7 or 7
+    sunday = air + datetime.timedelta(days=days_to_sunday)
+    monday = sunday + datetime.timedelta(days=1)
+    end_day = sunday + datetime.timedelta(days=5)
+    win_start = datetime.datetime(sunday.year, sunday.month, sunday.day, 18, 0, tzinfo=tz)
+    mon_noon = datetime.datetime.combine(monday, datetime.time(12, 0), tzinfo=tz)
+    win_end = datetime.datetime(end_day.year, end_day.month, end_day.day, 13, 35, tzinfo=tz)
+    return win_start, mon_noon, win_end
+
+
+def _write_json(path, value):
+    if isinstance(value, (bytes, bytearray)):
+        raw = bytes(value)
+    else:
+        raw = (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f'{path.name}.{os.getpid()}.tmp')
+    try:
+        tmp.write_bytes(raw)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _send_friday_alert(contract, title, body):
+    try:
+        proc = subprocess.run(
+            [contract['node_binary'], str(ROOT/'podcast/tools/send-ops-alert.mjs'), title, body],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=20,
+            check=True,
+        )
+        action = json.loads(proc.stdout).get('action')
+        if action in ('notified', 'deduped', 'disabled', 'no_channel', 'config_invalid', 'claimed_elsewhere'):
+            return action
+    except Exception:
+        pass
+    return 'send_failed'
+
+
+def _save_friday_published(pub_dir, source_name, raw, now):
+    digest = hashlib.sha256(raw).hexdigest()
+    receipt_path = pub_dir/'receipt.json'
+    if receipt_path.is_file():
+        receipt = json.loads(receipt_path.read_text(encoding='utf-8'))
+    else:
+        receipt = {'schema': 'friday-published-receive/v1', 'files': []}
+    last_same = next(
+        (item for item in reversed(receipt.get('files', [])) if item.get('source_name') == source_name),
+        None,
+    )
+    if last_same is not None and last_same.get('sha256') == digest:
+        return None
+    if last_same is None and (pub_dir/source_name).is_file():
+        if hashlib.sha256((pub_dir/source_name).read_bytes()).hexdigest() == digest:
+            return None
+    if (pub_dir/source_name).exists():
+        next_rev = max([rev for rev, _ in _fp_files(pub_dir)] + [1]) + 1
+        target_name = f'friday-published-{next_rev}.json'
+    else:
+        target_name = source_name
+    _write_json(pub_dir/target_name, raw)
+    receipt['files'].append({
+        'name': target_name,
+        'source_name': source_name,
+        'bytes': len(raw),
+        'sha256': digest,
+        'received_at': now.isoformat(),
+    })
+    _write_json(receipt_path, receipt)
+    return target_name, digest
+
+
+def run_friday_published_step(contract, now, *, drive_factory=None, send_alert=None, record_ledger=None):
+    podcast_dir = safe(contract['podcast_dir'])
+    tz = ZoneInfo(contract['window']['timezone'])
+    reg_path = podcast_dir/'episode-registry.json'
+    if not reg_path.is_file():
+        return None
+    registry = json.loads(reg_path.read_bytes())
+    local = now.astimezone(tz)
+    target = latest_aired_friday(registry, local.date().isoformat())
+    if target is None:
+        return None
+    episode, entry = target
+    win_start, mon_noon, win_end = published_window(entry['air_date'], tz)
+    if not (win_start <= local < win_end):
+        return None
+    lock_path = safe(contract['lock_path'])
+    state_path = safe(Path(contract['state_root'])/'friday-published-state.json')
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    received_root = safe(contract['received_root'])
+    alert_fn = send_alert or (lambda title, body: _send_friday_alert(contract, title, body))
+    saved = []
+    should_poll = False
+    poll_ok = False
+    with os.fdopen(os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), 'a') as lock:
+        lock_stat = os.fstat(lock.fileno())
+        if not stat.S_ISREG(lock_stat.st_mode) or lock_stat.st_nlink != 1:
+            raise ValueError('RUNTIME_INVALID_LOCK')
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return {'status': 'BUSY', 'episode': episode}
+        state = json.loads(state_path.read_text(encoding='utf-8')) if state_path.is_file() else {}
+        pub_dir = received_root/episode/'cards/published'
+        last_str = state.get('last_drive_check_at')
+        try:
+            if isinstance(last_str, str):
+                elapsed = (now - datetime.datetime.fromisoformat(last_str)).total_seconds()
+            else:
+                elapsed = 3600
+        except ValueError:
+            elapsed = 3600
+        should_poll = elapsed >= 3600 or elapsed < 0
+        if should_poll:
+            state['last_drive_check_at'] = now.isoformat()
+            _write_json(state_path, state)
+            if drive_factory is None:
+                drive_factory = module('drive_api_reader', ROOT/'podcast/tools/lib/drive-api-reader.py').open_reader
+            discover = module('drive_discovery', ROOT/'podcast/tools/discover-drive-deliveries.py')
+            try:
+                drive = drive_factory()
+                try:
+                    cur_id = discover.OUTBOX_ID
+                    folder_error = False
+                    for part in (episode, 'cards', 'published'):
+                        matches = [r for r in discover.all_items(drive, cur_id)['files'] if r.get('title') == part]
+                        if len(matches) == 0:
+                            cur_id = None
+                            break
+                        if len(matches) == 1 and discover.folder_matches(drive, matches[0], part, cur_id):
+                            cur_id = matches[0]['id']
+                            continue
+                        alert_fn('週五圖卡回交資料夾異常', 'Drive 上的 published 資料夾有兩個或位置不對，請整理成一個')
+                        folder_error = True
+                        cur_id = None
+                        break
+                    if folder_error:
+                        poll_ok = False
+                    elif cur_id is None:
+                        poll_ok = True
+                    else:
+                        rows = []
+                        for item in discover.all_items(drive, cur_id)['files']:
+                            rev = _fp_rev(item.get('title', ''))
+                            if rev is not None:
+                                rows.append((item, rev))
+                        rows.sort(key=lambda pair: pair[1])
+                        titles = [row['title'] for row, _ in rows]
+                        dups = [title for title in titles if titles.count(title) > 1]
+                        if dups:
+                            alert_fn('週五圖卡回交重複檔名', f'Drive 上有兩個 {dups[0]}，請刪掉一個')
+                        else:
+                            downloaded = [(row['title'], drive.raw(drive.metadata(row['id']))) for row, _ in rows]
+                            for title, raw in downloaded:
+                                saved_item = _save_friday_published(pub_dir, title, raw, now)
+                                if saved_item is not None:
+                                    saved.append(saved_item[0])
+                            poll_ok = True
+                finally:
+                    drive.close()
+            except Exception as error:
+                print('FRIDAY_PUBLISHED_POLL_WARN error=' + type(error).__name__, file=sys.stderr)
+        reminded = state.setdefault('reminded_episodes', [])
+        if int(episode[2:]) >= 88 and local >= mon_noon and not _fp_files(pub_dir) and episode not in reminded:
+            action = alert_fn('週五圖卡回交提醒', f'{episode.upper()} 週日的貼文還沒交回發出去的那版；還沒發文就不用理')
+            if action in ('notified', 'deduped', None, True):
+                reminded.append(episode)
+                _write_json(state_path, state)
+    ledger_runs = []
+    if poll_ok:
+        if record_ledger is not None:
+            ledger_runs.append(record_ledger())
+        else:
+            try:
+                proc = subprocess.run(
+                    [
+                        contract['node_binary'],
+                        str(ROOT/'podcast/tools/record-friday-published.mjs'),
+                        '--pending',
+                        '--write',
+                        '--podcast-dir', str(podcast_dir),
+                        '--received-root', str(received_root),
+                    ],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    timeout=180,
+                    check=False,
+                )
+                ledger_runs.append({'exit': proc.returncode})
+            except Exception as error:
+                print('FRIDAY_PUBLISHED_LEDGER_WARN error=' + type(error).__name__, file=sys.stderr)
+    return {
+        'status': 'CHECKED',
+        'episode': episode,
+        'polled': should_poll,
+        'poll_ok': poll_ok,
+        'saved': saved,
+        'ledger_runs': ledger_runs,
+    }
+
+
+def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, trace=None, flush_alerts=None, friday_alert=None, record_ledger=None):
     trace = {} if trace is None else trace
     trace['stage'] = 'window'
     live_clock = now is None
     now = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
-    if not in_window(now, contract['window']): return {'status': 'OUTSIDE_WINDOW'}
+    if not in_window(now, contract['window']):
+        pub = run_friday_published_step(contract, now, drive_factory=drive_factory, send_alert=friday_alert, record_ledger=record_ledger)
+        return {'status': 'OUTSIDE_WINDOW', 'friday_published': pub} if pub is not None else {'status': 'OUTSIDE_WINDOW'}
     trace['stage'] = 'lock'
     lock_path = safe(contract['lock_path']); lock_path.parent.mkdir(parents=True, exist_ok=True)
     # Persistent inode; never unlink/steal a lock. Covers discovery and the entire 07 child.

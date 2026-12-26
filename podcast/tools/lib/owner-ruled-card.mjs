@@ -19,7 +19,7 @@ const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 const encode = value => `${JSON.stringify(value, null, 2)}\n`
 const MODE = 'owner-ruled-card'
 const GATES = ['card-qa.config', 'card_observation_week_marker', 'card_finalization_gap_marker', 'scan_week_window_validator']
-const OFFICIAL = {
+export const OFFICIAL = {
   twse: 'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',
   tpex: 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O',
 }
@@ -68,7 +68,7 @@ function nextSession(day, closureFor) {
   while (closureFor(date) || [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) date = shift(date, 1)
   return date
 }
-function windows(registry, ep, ruling, closureFor = confirmedDualMarketClosure) {
+export function windows(registry, ep, ruling, closureFor = confirmedDualMarketClosure) {
   const previous = day => previousSession(day, closureFor)
   const entry = registry.episodes?.[ep]
   requireThat(entry?.episode === Number(ep.slice(2)) && entry.slot_type === 'fri' && entry.status !== 'cancelled', 'registry 缺同集 friday 身分')
@@ -120,7 +120,7 @@ function validateForecastCard(card, roster) {
   requireThat(isDeepStrictEqual(actual, roster.calls.map(({ code, quadrant }) => ({ code, quadrant }))), 'q-stock 代號／象限／順序須 exact 等於 roster')
   return text
 }
-function officialCompanies(payload) {
+export function officialCompanies(payload) {
   requireThat(Array.isArray(payload.sources) && payload.sources.length === 2, '官方清單必須同時具 TWSE／TPEx 原表')
   const companies = new Map()
   const markets = new Set()
@@ -497,7 +497,7 @@ function installFile(root, relative, bytes) {
     fs.renameSync(temp, file)
   } finally { if (fs.existsSync(temp)) fs.unlinkSync(temp) }
 }
-function finishTransaction(root, directory, fingerprint) {
+export function finishTransaction(root, directory, fingerprint) {
   const plan = json(path.join(directory, 'plan.json'))
   requireThat(plan.request_sha256 === fingerprint, '重跑輸入與已封存 transaction 不同')
   historyEntry(root, plan.history_key, plan.history_entry, { preview: true })
@@ -510,7 +510,7 @@ function finishTransaction(root, directory, fingerprint) {
   for (const [file, b64] of Object.entries(plan.writes)) installFile(root, file, Buffer.from(b64, 'base64'))
   historyEntry(root, plan.history_key, plan.history_entry)
 }
-function commitTransaction(root, ep, kind, args, { sourceFiles, writes, historyKey, historyEntry: entry }) {
+export function commitTransaction(root, ep, kind, args, { sourceFiles, writes, historyKey, historyEntry: entry }) {
   const directory = path.join(root, ep, `.owner-ruled-${kind}`)
   const fingerprint = requestFingerprint(args)
   if (!fs.existsSync(directory)) {
@@ -530,7 +530,7 @@ function commitTransaction(root, ep, kind, args, { sourceFiles, writes, historyK
   }
   finishTransaction(root, directory, fingerprint)
 }
-function resumeTransaction(root, ep, kind, args) {
+export function resumeTransaction(root, ep, kind, args) {
   const directory = path.join(root, ep, `.owner-ruled-${kind}`)
   if (!fs.existsSync(directory)) return false
   // A pending settlement can write before normal verification runs.
