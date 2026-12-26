@@ -1739,13 +1739,14 @@ test('JP-94 item 1: prefers source_evidence flow_primary fetched_at, avoids -0.0
     } })
   }
 
-  // Missing recording-market-pack.json still ships the packet and writes 這次沒有法人總額.
+  // Missing all 4 market-pack candidates still ships the packet and writes a standalone 這次沒有法人總額 line.
   const sMiss = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: false })
   run(sMiss, { dataAsOf: '2026-12-23', inspect(res) {
     assert.ok(res.manifest)
     const m = JSON.parse(fs.readFileSync(res.manifest))
     const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
-    assert.ok(note.includes('- ep83/recording-market-pack.json：這次沒有法人總額'), note)
+    assert.ok(note.includes('\n- 這次沒有法人總額\n'), note)
+    assert.ok(!note.includes('- ep83/recording-market-pack.json：這次沒有法人總額'), note)
   } })
 })
 
@@ -1801,4 +1802,207 @@ test('JP-94 item 3: app-card-rules.md defines friday-published.json path, timing
   assert.deepEqual(Object.keys(sample), ['schema', 'episode', 'platform', 'publication_id', 'published_at', 'caption', 'alt_texts', 'last', 'next'])
   assert.equal(sample.schema, 'friday-published/v1')
   assert.ok(!section.includes('漏交要有人知道'), 'monitoring section belongs to a separate task')
+})
+
+test('JP-94 item 1: rejects malformed market packs and invalid timestamps without failing packet', async () => {
+  const { formatInstitutionalFlowsSummary } = await import('./prepare-drive-session.mjs')
+
+  // B1 / R1-blocker: duplicate market row, missing market, missing session_dates, as_of mismatch,
+  // reversed dates, extra date, arithmetic mismatch, incomplete not_published -> 這次沒有法人總額.
+  const basePack = syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-22', '2026-12-23'], fetchedAt: '2026-12-23 16:01:00' })
+  assert.ok(formatInstitutionalFlowsSummary(basePack).join('\n').includes('上市（TWSE）法人淨額'))
+  const dupTwse = structuredClone(basePack)
+  dupTwse.rows[1] = structuredClone(dupTwse.rows[0])
+  assert.deepEqual(formatInstitutionalFlowsSummary(dupTwse), ['  - 這次沒有法人總額'])
+  const missingTpex = structuredClone(basePack)
+  missingTpex.rows = missingTpex.rows.filter(r => r.market === 'twse')
+  assert.deepEqual(formatInstitutionalFlowsSummary(missingTpex), ['  - 這次沒有法人總額'])
+  const noSessions = structuredClone(basePack); delete noSessions.session_dates
+  assert.deepEqual(formatInstitutionalFlowsSummary(noSessions), ['  - 這次沒有法人總額'])
+  const badAsOf = structuredClone(basePack); badAsOf.as_of = '2026-12-22'
+  assert.deepEqual(formatInstitutionalFlowsSummary(badAsOf), ['  - 這次沒有法人總額'])
+  const extraDate = structuredClone(basePack)
+  extraDate.rows.push({ ...structuredClone(basePack.rows[0]), date: '2026-12-24' })
+  assert.deepEqual(formatInstitutionalFlowsSummary(extraDate), ['  - 這次沒有法人總額'])
+  const missingTotal = structuredClone(basePack)
+  delete missingTotal.rows[0].institutional_flows.three_major_total
+  assert.deepEqual(formatInstitutionalFlowsSummary(missingTotal), ['  - 這次沒有法人總額'])
+  const badStatus = structuredClone(basePack)
+  badStatus.rows[0].institutional_flows.investment_trust.data_status = 'unknown'
+  assert.deepEqual(formatInstitutionalFlowsSummary(badStatus), ['  - 這次沒有法人總額'])
+  const badNet = structuredClone(basePack)
+  badNet.rows[0].institutional_flows.investment_trust.net_ntd = null
+  assert.deepEqual(formatInstitutionalFlowsSummary(badNet), ['  - 這次沒有法人總額'])
+  const missingAsOf = structuredClone(basePack); delete missingAsOf.as_of
+  assert.deepEqual(formatInstitutionalFlowsSummary(missingAsOf), ['  - 這次沒有法人總額'])
+  const reversedDates = structuredClone(basePack); reversedDates.session_dates = ['2026-12-23', '2026-12-22']
+  assert.deepEqual(formatInstitutionalFlowsSummary(reversedDates), ['  - 這次沒有法人總額'])
+  const badArithmetic = structuredClone(basePack)
+  badArithmetic.rows[0].institutional_flows.investment_trust.net_ntd = 99900000000
+  assert.deepEqual(formatInstitutionalFlowsSummary(badArithmetic), ['  - 這次沒有法人總額'])
+  const badUnpub = structuredClone(basePack)
+  badUnpub.rows[0].institutional_flows.investment_trust = { data_status: 'not_published' }
+  assert.deepEqual(formatInstitutionalFlowsSummary(badUnpub), ['  - 這次沒有法人總額'])
+  const nonZeroUnpub = structuredClone(basePack)
+  nonZeroUnpub.rows[0].institutional_flows.investment_trust = { buy_ntd: 1, sell_ntd: 0, net_ntd: 1, data_status: 'not_published' }
+  assert.deepEqual(formatInstitutionalFlowsSummary(nonZeroUnpub), ['  - 這次沒有法人總額'])
+  // M1: invalid timestamps must NOT be marked 已是修正後.
+  for (const badTs of ['2026-12-23 29:66:00', '2026-02-30 16:00:00', '2026-02-30T10:00:00Z', '2026-12-23T25:00:00+08:00']) {
+    const p = syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: badTs })
+    const out = formatInstitutionalFlowsSummary(p).join('\n')
+    assert.ok(out.includes('抓取時間不明'), `${badTs}: ${out}`)
+    assert.ok(!out.includes('已是修正後'), `${badTs}: ${out}`)
+  }
+  // M1 residual (R3): invalid flow_primary.fetched_at MUST NOT fall back to pack.fetched_at.
+  for (const badEvTs of ['2026-12-23 29:66:00', '2026-12-23T24:00:00Z', '2026-12-23T16:00:00+24:00', '2026-12-23T16:00:00-02:60', '']) {
+    const p = syntheticRecordingMarketPack({
+      episodeNum: 83,
+      dates: ['2026-12-23'],
+      fetchedAt: '2026-12-23 22:00:00',
+      evidence: [{ role: 'flow_primary', market: 'twse', returned_date: '2026-12-23', fetched_at: badEvTs }],
+    })
+    const out = formatInstitutionalFlowsSummary(p)
+    const twseLine = out.find(l => l.includes('上市投信'))
+    const tpexLine = out.find(l => l.includes('上櫃投信'))
+    assert.ok(twseLine?.includes('抓取 不明，抓取時間不明'), `${badEvTs}: ${twseLine}`)
+    assert.ok(!twseLine?.includes('2026-12-23 22:00') && !twseLine?.includes('已是修正後'), `${badEvTs}: ${twseLine}`)
+    assert.ok(tpexLine?.includes('抓取 2026-12-23 22:00，已是修正後'), `${badEvTs}: ${tpexLine}`)
+  }
+  // Integration check: packet still ships with duplicate TWSE row and prints 這次沒有法人總額.
+  const sDup = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+  const dupRaw = Buffer.from(JSON.stringify(dupTwse))
+  replaceFile(sDup, 'ep83/recording-market-pack.json', dupRaw)
+  run(sDup, { dataAsOf: '2026-12-23', inspect(res) {
+    assert.ok(res.manifest)
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('這次沒有法人總額'), note)
+    assert.ok(!note.includes('這週合計用這張表加'), note)
+    const emitted = m.files.find(r => r.source === 'ep83/recording-market-pack.json')
+    assert.deepEqual(fs.readFileSync(emitted.local_path), dupRaw)
+  } })
+})
+
+test('JP-94 item 1: selects latest valid market pack across 4 candidates, ignores check-audit, and omits unchanged feed-2 summary', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp94-fix1a-'))
+  try {
+    const provPath = ep => `${ep}/editorial-intake-sources/preclose/market-pack.provisional.json`
+    const postPath = ep => `${ep}/editorial-intake-sources/postclose/market-pack.postclose.json`
+    const recPath = ep => `${ep}/recording-market-pack.json`
+    const mktPath = ep => `${ep}/market-pack.json`
+
+    // 1) Friday pack 1 with ONLY provisional (validation.overall=FAIL, fetched prev evening 18:30).
+    const sFriProv = friNumbersSnapshot({ date: '2026-12-18', dataAsOf: '2026-12-18', episode: 'ep82', withBrief: false })
+    sFriProv.files = sFriProv.files.filter(r => r.path !== postPath('ep82'))
+    const provPack = syntheticRecordingMarketPack({ episodeNum: 82, dates: ['2026-12-18'], fetchedAt: '2026-12-17 18:30:00', twseIt: -1000000000, twseTotal: 2000000000 })
+    provPack.validation = { overall: 'FAIL', errors: ['provisional：盤中資料不得進 canonical'] }
+    replaceFile(sFriProv, provPath('ep82'), provPack)
+    run(sFriProv, { dataAsOf: '2026-12-18', deadlineReached: true, inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${provPath('ep82')} → `))
+      assert.ok(idx >= 0, note)
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('當天版，證交所晚上會修正'), note)
+      assert.equal((note.match(/這週合計用這張表加/gu) ?? []).length, 1, note)
+    } })
+
+    // 2) Friday pack 1 with postclose + provisional -> picks newer postclose once.
+    const sFriBoth = friNumbersSnapshot({ date: '2026-12-25', dataAsOf: '2026-12-24', episode: 'ep84', withBrief: false })
+    replaceFile(sFriBoth, provPath('ep84'), syntheticRecordingMarketPack({ episodeNum: 84, dates: ['2026-12-24'], fetchedAt: '2026-12-23 18:30:00', twseIt: -1100000000 }))
+    replaceFile(sFriBoth, postPath('ep84'), syntheticRecordingMarketPack({ episodeNum: 84, dates: ['2026-12-24'], fetchedAt: '2026-12-24 18:45:00', twseIt: -3300000000 }))
+    run(sFriBoth, { dataAsOf: '2026-12-24', deadlineReached: true, inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${postPath('ep84')} → `))
+      assert.ok(idx >= 0, note)
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('-33.0 億'), note)
+      assert.equal((note.match(/這週合計用這張表加/gu) ?? []).length, 1, note)
+    } })
+
+    // 3) Wednesday pack 1 with 3 files -> picks latest fetched_at; ties keep priority order (recording > market > postclose > provisional).
+    const sWed3 = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sWed3, recPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 16:01:00', twseIt: -1000000000 }))
+    replaceFile(sWed3, postPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 21:45:00', twseIt: -2000000000 }))
+    replaceFile(sWed3, provPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 15:30:00', twseIt: -3000000000 }))
+    run(sWed3, { dataAsOf: '2026-12-23', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${postPath('ep83')} → `))
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('-20.0 億'), note)
+      assert.equal((note.match(/這週合計用這張表加/gu) ?? []).length, 1, note)
+    } })
+    const sWedTie = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sWedTie, recPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 21:45:00', twseIt: -1100000000 }))
+    replaceFile(sWedTie, mktPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 21:45:00', twseIt: -2200000000 }))
+    replaceFile(sWedTie, postPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 21:45:00', twseIt: -3300000000 }))
+    run(sWedTie, { dataAsOf: '2026-12-23', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${recPath('ep83')} → `))
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('-11.0 億'), note)
+    } })
+
+    // 3b) Millisecond precision: later .900Z beats earlier .100Z even when earlier has higher priority order.
+    const sWedMs = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sWedMs, recPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23T13:30:00.100Z', twseIt: -1100000000 }))
+    replaceFile(sWedMs, mktPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23T13:30:00.900Z', twseIt: -2200000000 }))
+    run(sWedMs, { dataAsOf: '2026-12-23', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${mktPath('ep83')} → `))
+      assert.ok(idx >= 0, note)
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('-22.0 億'), note)
+    } })
+
+    // 4) Latest candidate corrupt -> falls back to next valid candidate.
+    const sFallback = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sFallback, postPath('ep83'), '{corrupt')
+    replaceFile(sFallback, recPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 16:01:00', twseIt: -4400000000 }))
+    run(sFallback, { dataAsOf: '2026-12-23', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes('-44.0 億'), note)
+      assert.ok(!note.includes('這次沒有法人總額'), note)
+    } })
+
+    // 5) None of the 4 candidates (check-audit ignored) -> pack 1 prints standalone 這次沒有法人總額.
+    const sNone = friNumbersSnapshot({ date: '2026-12-18', dataAsOf: '2026-12-18', episode: 'ep82', withBrief: false })
+    sNone.files = sNone.files.filter(r => r.path !== postPath('ep82'))
+    addJson(sNone, 'ep82/editorial-intake-sources/postclose/market-pack.check-audit.json', syntheticRecordingMarketPack({ episodeNum: 82, dates: ['2026-12-18'], fetchedAt: '2026-12-18 22:00:00' }))
+    run(sNone, { dataAsOf: '2026-12-18', deadlineReached: true, inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes('\n- 這次沒有法人總額\n'), note)
+      assert.ok(!note.includes('這週合計用這張表加'), note)
+    } })
+
+    // 6) Feed 2 without new candidate prints NOTHING; feed 2 with new postclose prints the new table.
+    const f1Snap = friNumbersSnapshot({ date: '2026-12-18', dataAsOf: '2026-12-18', episode: 'ep82', withBrief: false })
+    replaceFile(f1Snap, postPath('ep82'), syntheticRecordingMarketPack({ episodeNum: 82, dates: ['2026-12-18'], fetchedAt: '2026-12-18 16:01:00', twseIt: -1000000000 }))
+    const f1 = buildSession({ snapshot: f1Snap, out: path.join(root, 'f1'), dataAsOf: '2026-12-18', deadlineReached: true })
+    const fm1 = JSON.parse(fs.readFileSync(f1.manifest))
+
+    const f2NoNewSnap = structuredClone(f1Snap)
+    addJson(f2NoNewSnap, 'ep82/late-note.json', { ok: true })
+    const f2NoNew = buildSession({ snapshot: f2NoNewSnap, out: path.join(root, 'f2-none'), dataAsOf: '2026-12-18', feedNumber: 2, previousManifest: fm1 })
+    const n2None = fs.readFileSync(JSON.parse(fs.readFileSync(f2NoNew.manifest)).files.at(-2).local_path, 'utf8')
+    assert.ok(!n2None.includes('這次沒有法人總額'), n2None)
+    assert.ok(!n2None.includes('這週合計用這張表加'), n2None)
+
+    const f2NewSnap = friNumbersSnapshot({ date: '2026-12-18', dataAsOf: '2026-12-18', episode: 'ep82', withBrief: false })
+    f2NewSnap.files = f2NewSnap.files.filter(r => r.path !== postPath('ep82'))
+    const f1NoPost = buildSession({ snapshot: f2NewSnap, out: path.join(root, 'f1-nopost'), dataAsOf: '2026-12-18', deadlineReached: true })
+    const fm1NoPost = JSON.parse(fs.readFileSync(f1NoPost.manifest))
+    const f2WithPostSnap = structuredClone(f2NewSnap)
+    addJson(f2WithPostSnap, postPath('ep82'), syntheticRecordingMarketPack({ episodeNum: 82, dates: ['2026-12-18'], fetchedAt: '2026-12-18 18:40:00', twseIt: -5500000000 }))
+    const f2WithPost = buildSession({ snapshot: f2WithPostSnap, out: path.join(root, 'f2-post'), dataAsOf: '2026-12-18', feedNumber: 2, previousManifest: fm1NoPost })
+    const n2Post = fs.readFileSync(JSON.parse(fs.readFileSync(f2WithPost.manifest)).files.at(-2).local_path, 'utf8')
+    assert.ok(n2Post.includes('-55.0 億'), n2Post)
+    assert.equal((n2Post.match(/這週合計用這張表加/gu) ?? []).length, 1, n2Post)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })

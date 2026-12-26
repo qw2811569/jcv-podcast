@@ -68,23 +68,43 @@ const taipeiTimestampFormatter = new Intl.DateTimeFormat('sv-SE', {
   hourCycle: 'h23',
 })
 
+function isValidCalendarDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false
+  const ms = Date.parse(value + 'T00:00:00Z')
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value
+}
+
+function isValidClockTime(hh, mm, ss = '00') {
+  const h = Number(hh), m = Number(mm), s = Number(ss)
+  return Number.isInteger(h) && h >= 0 && h <= 23
+    && Number.isInteger(m) && m >= 0 && m <= 59
+    && Number.isInteger(s) && s >= 0 && s <= 59
+}
+
 function normalizeTaipeiTimestamp(value) {
   if (typeof value !== 'string') return null
   const text = value.trim()
   if (!text) return null
-  const localMatch = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?$/u.exec(text)
+  const localMatch = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?$/u.exec(text)
   if (localMatch) {
-    const [, day, hm, sec = '00'] = localMatch
-    return { display: `${day} ${hm}`, comparable: `${day} ${hm}:${sec}` }
+    const [, day, hh, mm, ss = '00', frac = ''] = localMatch
+    if (!isValidCalendarDate(day) || !isValidClockTime(hh, mm, ss)) return null
+    const ms3 = frac.slice(0, 3).padEnd(3, '0')
+    return { display: `${day} ${hh}:${mm}`, comparable: `${day} ${hh}:${mm}:${ss}.${ms3}` }
   }
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/u.test(text)) {
+  const isoMatch = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|([+-])(\d{2}):(\d{2}))$/u.exec(text)
+  if (isoMatch) {
+    const [, day, hh, mm, ss = '00', tz, , offH, offM] = isoMatch
+    if (!isValidCalendarDate(day) || !isValidClockTime(hh, mm, ss)) return null
+    if (tz !== 'Z' && (Number(offH) > 23 || Number(offM) > 59)) return null
     const ms = Date.parse(text)
     if (!Number.isFinite(ms)) return null
     const formatted = taipeiTimestampFormatter.format(new Date(ms))
     const match = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}):(\d{2})$/u.exec(formatted)
     if (!match) return null
-    const [, day, hm, sec] = match
-    return { display: `${day} ${hm}`, comparable: `${day} ${hm}:${sec}` }
+    const [, outDay, hm, sec] = match
+    const ms3 = String(((ms % 1000) + 1000) % 1000).padStart(3, '0')
+    return { display: `${outDay} ${hm}`, comparable: `${outDay} ${hm}:${sec}.${ms3}` }
   }
   return null
 }
@@ -99,47 +119,148 @@ function formatFlowYi(flow) {
 }
 
 function flowFreshnessTag(tradeDate, fetched) {
-  if (!fetched || typeof tradeDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(tradeDate)) return '抓取時間不明'
-  return fetched.comparable < `${tradeDate} 21:30:00` ? '當天版，證交所晚上會修正' : '已是修正後'
+  if (!fetched || !isValidCalendarDate(tradeDate)) return '抓取時間不明'
+  return fetched.comparable < `${tradeDate} 21:30:00.000` ? '當天版，證交所晚上會修正' : '已是修正後'
 }
 
-export function formatInstitutionalFlowsSummary(rawOrPack) {
+function isValidFlowEntry(flow) {
+  if (!flow || typeof flow !== 'object' || Array.isArray(flow)) return false
+  if (!Number.isSafeInteger(flow.buy_ntd) || !Number.isSafeInteger(flow.sell_ntd) || !Number.isSafeInteger(flow.net_ntd)) {
+    return false
+  }
+  if (flow.buy_ntd < 0 || flow.sell_ntd < 0) return false
+  if (flow.data_status === 'not_published') {
+    return flow.buy_ntd === 0 && flow.sell_ntd === 0 && flow.net_ntd === 0
+  }
+  if (flow.data_status === 'published') {
+    return flow.net_ntd === flow.buy_ntd - flow.sell_ntd
+  }
+  return false
+}
+
+function marketPackCandidates(episode) {
+  return [
+    `${episode}/recording-market-pack.json`,
+    `${episode}/market-pack.json`,
+    `${episode}/editorial-intake-sources/postclose/market-pack.postclose.json`,
+    `${episode}/editorial-intake-sources/preclose/market-pack.provisional.json`,
+  ]
+}
+
+function evaluateMarketPackCandidate(rawOrPack) {
   try {
     const pack = (Buffer.isBuffer(rawOrPack) || typeof rawOrPack === 'string')
       ? JSON.parse(rawOrPack.toString('utf8'))
       : rawOrPack
-    if (!pack || typeof pack !== 'object' || !Array.isArray(pack.rows) || !pack.rows.length) {
-      return ['  - 這次沒有法人總額']
+    if (!pack || typeof pack !== 'object' || Array.isArray(pack) || !Array.isArray(pack.rows) || !pack.rows.length) {
+      return { ok: false }
+    }
+    if (!Array.isArray(pack.session_dates) || !pack.session_dates.length) {
+      return { ok: false }
+    }
+    if (!pack.session_dates.every(isValidCalendarDate) || new Set(pack.session_dates).size !== pack.session_dates.length) {
+      return { ok: false }
+    }
+    const sortedDates = [...pack.session_dates].sort()
+    if (pack.session_dates.some((d, i) => d !== sortedDates[i])) {
+      return { ok: false }
+    }
+    if (typeof pack.as_of !== 'string' || pack.as_of !== sortedDates.at(-1)) {
+      return { ok: false }
+    }
+    const sessionSet = new Set(sortedDates)
+    const byKey = new Map()
+    for (const row of pack.rows) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) return { ok: false }
+      if (!sessionSet.has(row.date) || (row.market !== 'twse' && row.market !== 'tpex')) return { ok: false }
+      const flows = row.institutional_flows
+      if (!flows || typeof flows !== 'object' || Array.isArray(flows)) return { ok: false }
+      if (!isValidFlowEntry(flows.investment_trust) || !isValidFlowEntry(flows.three_major_total)) {
+        return { ok: false }
+      }
+      const key = `${row.market}:${row.date}`
+      if (byKey.has(key)) return { ok: false }
+      byKey.set(key, row)
+    }
+    for (const d of sortedDates) {
+      if (!byKey.has(`twse:${d}`) || !byKey.has(`tpex:${d}`)) return { ok: false }
     }
     const evidenceFetched = new Map()
     if (Array.isArray(pack.source_evidence)) {
       for (const item of pack.source_evidence) {
-        if (item?.role === 'flow_primary' && item.market && item.returned_date && item.fetched_at) {
+        if (item?.role === 'flow_primary' && item.market && item.returned_date) {
+          const key = `${item.market}:${item.returned_date}`
           const parsed = normalizeTaipeiTimestamp(item.fetched_at)
-          if (parsed) evidenceFetched.set(`${item.market}:${item.returned_date}`, parsed)
+          if (!evidenceFetched.has(key)) {
+            evidenceFetched.set(key, parsed)
+          } else if (parsed === null || evidenceFetched.get(key) === null) {
+            evidenceFetched.set(key, null)
+          } else {
+            evidenceFetched.set(key, parsed)
+          }
         }
       }
     }
     const fallbackFetched = normalizeTaipeiTimestamp(pack.fetched_at)
-    const twseRows = pack.rows.filter(row => row?.market === 'twse' && typeof row.date === 'string').sort((a, b) => a.date.localeCompare(b.date))
-    const tpexRows = pack.rows.filter(row => row?.market === 'tpex' && typeof row.date === 'string').sort((a, b) => a.date.localeCompare(b.date))
-    if (!twseRows.length && !tpexRows.length) return ['  - 這次沒有法人總額']
+    const twseRows = sortedDates.map(d => byKey.get(`twse:${d}`))
+    const tpexRows = sortedDates.map(d => byKey.get(`tpex:${d}`))
     const lines = []
     for (const [label, shortLabel, rows] of [['上市（TWSE）', '上市投信', twseRows], ['上櫃（TPEx）', '上櫃投信', tpexRows]]) {
-      if (!rows.length) continue
       lines.push(`  - ${label}法人淨額（億元）：`)
       for (const row of rows) {
-        const fetched = evidenceFetched.get(`${row.market}:${row.date}`) ?? fallbackFetched
-        const it = formatFlowYi(row.institutional_flows?.investment_trust)
-        const total = formatFlowYi(row.institutional_flows?.three_major_total)
+        const evKey = `${row.market}:${row.date}`
+        const fetched = evidenceFetched.has(evKey) ? evidenceFetched.get(evKey) : fallbackFetched
+        const it = formatFlowYi(row.institutional_flows.investment_trust)
+        const total = formatFlowYi(row.institutional_flows.three_major_total)
         const tag = flowFreshnessTag(row.date, fetched)
         lines.push(`    - ${row.date}：${shortLabel} ${it}｜三大法人合計 ${total}（抓取 ${fetched ? fetched.display : '不明'}，${tag}）`)
       }
     }
     lines.push('  - 這週合計用這張表加，不要拿上一集口播的數字加。')
-    return lines
+    return { ok: true, fetched: fallbackFetched, lines }
   } catch {
-    return ['  - 這次沒有法人總額']
+    return { ok: false }
+  }
+}
+
+export function formatInstitutionalFlowsSummary(rawOrPack) {
+  const result = evaluateMarketPackCandidate(rawOrPack)
+  return result.ok ? result.lines : ['  - 這次沒有法人總額']
+}
+
+export function selectBestInstitutionalPack(shippedCandidateRows, episode) {
+  try {
+    const order = marketPackCandidates(episode)
+    const byPath = new Map()
+    for (const row of shippedCandidateRows ?? []) {
+      if (row && typeof row.relative === 'string' && order.includes(row.relative)) {
+        byPath.set(row.relative, row)
+      }
+    }
+    const shippedCount = byPath.size
+    let winner = null
+    for (let priority = 0; priority < order.length; priority += 1) {
+      const relative = order[priority]
+      const row = byPath.get(relative)
+      if (!row) continue
+      const evaluated = evaluateMarketPackCandidate(row.raw)
+      if (!evaluated.ok) continue
+      if (!winner) {
+        winner = { winnerRelative: relative, lines: evaluated.lines, fetched: evaluated.fetched, priority }
+        continue
+      }
+      const curTime = evaluated.fetched?.comparable ?? null
+      const bestTime = winner.fetched?.comparable ?? null
+      // Valid fetched_at beats null; newer comparable beats older; ties keep earlier priority index.
+      if (curTime !== null && (bestTime === null || curTime > bestTime)) {
+        winner = { winnerRelative: relative, lines: evaluated.lines, fetched: evaluated.fetched, priority }
+      }
+    }
+    return winner
+      ? { winnerRelative: winner.winnerRelative, lines: winner.lines, shippedCount }
+      : { winnerRelative: null, lines: null, shippedCount }
+  } catch {
+    return { winnerRelative: null, lines: null, shippedCount: 0 }
   }
 }
 
@@ -537,19 +658,19 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       operation: packetFile && !dryrun ? 'update' : (!dryrun && source === 'generated routing note' && feedNumber === 1 && !supplement ? 'update_or_create_unique' : 'upload_or_reuse_exact'), file_id: packetFile && !dryrun ? PACKET_ID : null, publish_last: packetFile })
   }
   const index = []
+  const bestInstitutionalPack = selectBestInstitutionalPack(candidateFiles, episode)
   for (const { relative, raw, replaced } of candidateFiles) {
     const extension = path.extname(relative)
     const name = inboxName(episode, relative, sha(raw))
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     if (replaced) superseded.push({ relative, oldName: replaced.file_name, newName: name })
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
-    if (relative === `${episode}/recording-market-pack.json`) {
-      index.push(...formatInstitutionalFlowsSummary(raw))
+    if (relative === bestInstitutionalPack.winnerRelative) {
+      index.push(...bestInstitutionalPack.lines)
     }
   }
-  const recordingPackPath = `${episode}/recording-market-pack.json`
-  if (!files.has(recordingPackPath) && !previouslyDelivered.has(recordingPackPath)) {
-    index.push(`- ${recordingPackPath}：這次沒有法人總額`)
+  if (!bestInstitutionalPack.winnerRelative && ((feedNumber === 1 && !supplement) || bestInstitutionalPack.shippedCount > 0)) {
+    index.push('- 這次沒有法人總額')
   }
   let mainlineNote = ''
   if (packet.slot === 'fri') {
