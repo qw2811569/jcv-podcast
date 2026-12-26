@@ -343,7 +343,7 @@
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
-      "sha256": "b0f236c265c85aca5a3559e2336065a8bfcbb756bfbf8d43edc5b46857a80380"
+      "sha256": "f069dc313d92f6225edcb16f9b6ea5f5c95c5b1d2d099097be437a401846988a"
     },
     {
       "path": "podcast/tools/build-transcript-reading-projection.mjs",
@@ -963,7 +963,7 @@
     },
     {
       "path": "podcast/tools/lib/forward-valuation-contract.mjs",
-      "sha256": "5b734726928a3e3da3c34810057af0973499649a2a46aff6133cbddf30d18ee8"
+      "sha256": "cd895b918c127023aaa5c5903f228c8ed14a7153226220299c2473e56ebc62f8"
     },
     {
       "path": "podcast/tools/lib/friday-carousel-presentation.mjs",

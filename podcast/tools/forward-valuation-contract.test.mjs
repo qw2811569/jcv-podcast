@@ -226,9 +226,47 @@ test('抽取漏洞：沒寫「元」、數字落在後一個子句、同子句�
   assert.equal(forwardPriceClaims(['股價漲了 2 倍，約 300 元。']).any, false)
 })
 
+const makeFakeSubject = () => ({
+  ticker: '9999',
+  name: '假股甲',
+  status: 'priced',
+  ruler: 'PE',
+  price: { close: 100, date: '2026-10-02(Fri)' },
+  forward: {
+    period: 'FY2027',
+    per_share: 10,
+    basis: 'named_source',
+    source: 'https://example.invalid/fake-report',
+    source_date: '2026-09-21(Mon)',
+    extra_growth_on_source: false,
+  },
+  own_history: {
+    basis: 'TTM',
+    start: '2025-10-02(Thu)',
+    end: '2026-10-02(Fri)',
+    low: 10,
+    median: 15,
+    high: 20,
+    source: '合成測試資料（非真實股票）',
+  },
+  peers: [
+    { ticker: '9998', name: '假股乙', multiple: 18, period: 'FY2027', as_of: '2026-10-02(Fri)', source: '合成測試資料（假同業）' },
+    { ticker: '9997', name: '假股丙', multiple: 22, period: 'FY2027', as_of: '2026-10-02(Fri)', source: '合成測試資料（假同業）' },
+  ],
+  premium_discount: {
+    direction: 'discount',
+    reason: '合成測試案例中假股甲預期成長低於假股乙與假股丙，因此採折價倍數假設。',
+  },
+  scenarios: [
+    { label: '假設 EPS×12 倍', multiple: 12, multiple_basis: 'same_period_forward', multiple_source: '合成測試假設', price: 120 },
+    { label: '假設 EPS×15 倍', multiple: 15, multiple_basis: 'same_period_forward', multiple_source: '合成測試假設', price: 150 },
+  ],
+  probability: null,
+})
+
 test('無年份回顧日期採同年前推與明年 60 天上限：跨年不誤擋也不漏放，有年份與閏日行為正確', () => {
   const claimErrorsAt = (asOf, texts) => inspectForwardValuation({
-    valuation: { ...valuationWith([alchip()]), as_of: asOf },
+    valuation: { ...valuationWith([makeFakeSubject()]), as_of: asOf },
     texts,
     label: 'draft.md',
   })
@@ -249,7 +287,7 @@ test('無年份回顧日期採同年前推與明年 60 天上限：跨年不誤�
     ['2028-12-31（星期日）', '2028-12-31', '2月29日'],
   ]
   for (const [asOf, refDate, dateText] of retroCases) {
-    assert.deepEqual(claimErrorsAt(asOf, [`當時${dateText}外資給世芯的目標價是 9,000 元。`]), [], `${asOf} ${dateText} 應算回顧`)
+    assert.deepEqual(claimErrorsAt(asOf, [`當時${dateText}外資給假股甲的目標價是 9,000 元。`]), [], `${asOf} ${dateText} 應算回顧`)
     assert.equal(forwardPriceClaims([`當時${dateText}給的目標價 100 元`], { referenceDate: refDate }).any, false, `${refDate} ${dateText}`)
   }
 
@@ -262,26 +300,25 @@ test('無年份回顧日期採同年前推與明年 60 天上限：跨年不誤�
     ['2027-12-31（星期五）', '2027-12-31', '2月29日'],
   ]
   for (const [asOf, refDate, dateText] of futureCases) {
-    const errors = claimErrorsAt(asOf, [`先前估世芯${dateText}目標價 9,000 元。`])
+    const errors = claimErrorsAt(asOf, [`先前估假股甲${dateText}目標價 9,000 元。`])
     assert.ok(errors.some((error) => /9,000 元，但底稿/u.test(error)), `${asOf} ${dateText} 應要報，實際：${errors.join('｜') || '無錯誤'}`)
     assert.equal(forwardPriceClaims([`先前估${dateText}目標價 100 元`], { referenceDate: refDate }).any, true, `${refDate} ${dateText}`)
   }
 
   // 寫了年份的句子、同年內的句子與參考日當天：結果跟改之前一樣
-  const explicitFuture = claimErrorsAt('2027-01-05（星期二）', ['回顧 2027-12-29 當時外資給世芯的目標價 9,000 元。'])
+  const explicitFuture = claimErrorsAt('2027-01-05（星期二）', ['回顧 2027-12-29 當時外資給假股甲的目標價 9,000 元。'])
   assert.ok(explicitFuture.some((error) => /9,000 元，但底稿/u.test(error)), explicitFuture.join('｜') || '無錯誤')
-  assert.deepEqual(claimErrorsAt('2027-01-05（星期二）', ['回顧 2026-01-10 當時外資給世芯的目標價 9,000 元。']), [])
-  const sameDay = claimErrorsAt('2027-01-05（星期二）', ['當時 1月5日外資給世芯的目標價 9,000 元。'])
+  assert.deepEqual(claimErrorsAt('2027-01-05（星期二）', ['回顧 2026-01-10 當時外資給假股甲的目標價 9,000 元。']), [])
+  const sameDay = claimErrorsAt('2027-01-05（星期二）', ['當時 1月5日外資給假股甲的目標價 9,000 元。'])
   assert.ok(sameDay.some((error) => /9,000 元，但底稿/u.test(error)), sameDay.join('｜') || '無錯誤')
-  assert.deepEqual(claimErrorsAt('2026-10-02（星期五）', ['回顧 7月15日，外資當時喊世芯目標價 9,000 元。']), [])
-  const sameYearFuture = claimErrorsAt('2026-10-02（星期五）', ['回顧 10月15日，外資當時喊世芯目標價 9,000 元。'])
+  assert.deepEqual(claimErrorsAt('2026-10-02（星期五）', ['回顧 7月15日，外資當時喊假股甲目標價 9,000 元。']), [])
+  const sameYearFuture = claimErrorsAt('2026-10-02（星期五）', ['回顧 10月15日，外資當時喊假股甲目標價 9,000 元。'])
   assert.ok(sameYearFuture.some((error) => /9,000 元，但底稿/u.test(error)), sameYearFuture.join('｜') || '無錯誤')
 })
 
-test('無年份數字區間不當日期回顧、真日期照舊；等距 183 天維持同年（假代號 9999）', () => {
-  const fakeSubject = () => ({ ...alchip(), ticker: '9999', name: '假股甲' })
+test('無年份數字區間（含換行／br 單位）不當日期回顧、真日期照舊；等距 183 天維持同年（假代號 9999）', () => {
   const fakeClaimErrorsAt = (asOf, texts) => inspectForwardValuation({
-    valuation: { ...valuationWith([fakeSubject()]), as_of: asOf },
+    valuation: { ...valuationWith([makeFakeSubject()]), as_of: asOf },
     texts,
     label: 'draft.md',
   })
@@ -296,6 +333,9 @@ test('無年份數字區間不當日期回顧、真日期照舊；等距 183 天
     '先前估假股甲本益比 10/12x，目標價 9,000 元。',
     '先前估假股甲漲幅 10-12％，目標價 9,000 元。',
     '先前估假股甲 10-12 元，目標價 9,000 元。',
+    '先前估假股甲目標價 9,000 元，本益比 10-12\n倍。',
+    htmlVisibleText('<p>先前估假股甲目標價 9,000 元，本益比 10-12<br>倍。</p>'),
+    '先前估假股甲目標價 9,000 元，成長 10-12\n%。',
   ]
   const validDateSentences = [
     '先前10-12給假股甲的目標價 9,000 元。',
@@ -308,8 +348,8 @@ test('無年份數字區間不當日期回顧、真日期照舊；等距 183 天
   for (const [asOf, refDate] of refs) {
     for (const sentence of rangeSentences) {
       const errors = fakeClaimErrorsAt(asOf, [sentence])
-      assert.ok(errors.some((error) => /寫 假股甲（9999） 9,000 元，但底稿/u.test(error)), `${asOf} ${sentence} → ${errors.join('｜') || '無錯誤'}`)
-      assert.equal(forwardPriceClaims([sentence], { referenceDate: refDate }).any, true, `${refDate} ${sentence}`)
+      assert.ok(errors.some((error) => /寫 假股甲（9999） 9,000 元，但底稿/u.test(error)), `${asOf} ${JSON.stringify(sentence)} → ${errors.join('｜') || '無錯誤'}`)
+      assert.equal(forwardPriceClaims([sentence], { referenceDate: refDate }).any, true, `${refDate} ${JSON.stringify(sentence)}`)
     }
     for (const sentence of validDateSentences) {
       assert.deepEqual(fakeClaimErrorsAt(asOf, [sentence]), [], `${asOf} ${sentence}`)

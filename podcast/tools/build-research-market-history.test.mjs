@@ -607,3 +607,17 @@ test('登記休市日 raw 存在但為 symlink／壞 JSON／SHA 不符仍丟錯�
     { code: 'ENOENT' },
   )
 })
+
+test('登記休市日價格快取為 dangling symlink 仍丟 RESEARCH_SYMLINK，不誤當無快取', (t) => {
+  const root = makeRoot()
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const asOfDate = '2026-12-30'
+  for (const date of windowWeekdays(asOfDate)) {
+    if (date !== '2026-12-25') populateOpenDay(root, date)
+  }
+  fs.symlinkSync(path.join(root, 'missing-cache.json'), path.join(root, '.cache/official/mi_20261225.json'))
+  assert.throws(
+    () => buildResearchMarketHistory({ podcastRoot: root, episodeArg: 'ep86', asOfDate, stockIds: ['9999', '9998'] }),
+    /RESEARCH_SYMLINK/,
+  )
+})

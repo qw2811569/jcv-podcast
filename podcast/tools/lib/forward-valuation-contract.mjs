@@ -293,10 +293,10 @@ function resolveNearestDateMs(yearText, month, day, referenceMs) {
     : sameYearMs
 }
 
-function isRetrospective(sentence, referenceMs) {
+function isRetrospective(sentence, referenceMs, paragraph = sentence, partStart = 0) {
   if (referenceMs === null || !RETRO_WORD.test(sentence) || NOW_WORD.test(sentence)) return false
   for (const match of sentence.matchAll(DATE_IN_TEXT)) {
-    const after = sentence.slice(match.index + match[0].length)
+    const after = paragraph.slice(partStart + match.index + match[0].length)
     if (!match[1] && match[3] !== '月' && RANGE_UNIT_AFTER.test(after)) continue
     const ms = resolveNearestDateMs(match[1], Number(match[2]), Number(match[4]), referenceMs)
     if (ms !== null && ms < referenceMs) return true
@@ -325,7 +325,7 @@ function scanPriceClaims(texts, { subjects = null, referenceMs = null } = {}) {
           .map((clause) => ({ ...clause, signal: earliestMatch(clause.text, FAIR_PRICE_SIGNALS) }))
         const clauses = allClauses.filter((clause) => clause.signal)
         const mentionsIn = (clause) => mentions.filter((mention) => mention.start >= clause.start && mention.end <= clause.start + clause.text.length)
-        if ((basis || clauses.length) && isRetrospective(sentence, referenceMs)) {
+        if ((basis || clauses.length) && isRetrospective(sentence, referenceMs, paragraph, part.start)) {
           retrospective.push(sentence.trim())
         } else {
           if (basis) bases.push(basis.text)

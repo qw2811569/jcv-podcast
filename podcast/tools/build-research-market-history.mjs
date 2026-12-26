@@ -212,11 +212,14 @@ export function buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate, 
     for (const [prefix, market, kind] of RESEARCH_SOURCE_TABLE) {
       if (kind === 'flow' && (registeredClosure || (statuses.twse === 'CLOSED' && statuses.tpex === 'CLOSED'))) continue
       const cachePath = `.cache/official/${prefix}${compact}.json`
-      if (!fs.existsSync(path.join(root, cachePath))) {
+      let cache = null
+      try {
+        cache = readPinned(root, cachePath)
+      } catch (error) {
+        if (error?.code !== 'ENOENT') throw error
         if (!registeredClosure) gaps.push({ date, market, kind, reason: 'OFFICIAL_INPUT_NOT_COLLECTED_OR_NON_SESSION' })
         continue
       }
-      const cache = readPinned(root, cachePath)
       const sha = hash(JSON.stringify(canonical(cache.json)))
       let raw = null
       try {
