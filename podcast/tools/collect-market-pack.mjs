@@ -316,13 +316,15 @@ async function collectTwse(iso) {
     iso,
   )
   if (json.stat !== 'OK' || !json.tables?.length) {
-    // 未來與休市不等待；當日只有官方明確查無資料且日期相符才算晚到。
-    if (iso === process.env.JCV_POSTCLOSE_DATE && isTwseNotPublishedResponse(json, iso)) {
+    // 休市表已於 candidateDates 排除；走到這裡只剩三種：未來日略過、盤後當日官方明確未公布、其他一律擋下。
+    if (iso > postcloseDate) return null
+    if (iso === postcloseDate && isTwseNotPublishedResponse(json, iso)) {
       pairingFailure = `TWSE_NOT_PUBLISHED ${iso}`
       errors.push(`${iso} TWSE MI_INDEX 尚未發布`)
-    } else if (iso === process.env.JCV_POSTCLOSE_DATE) {
-      console.error(`[collect-market-pack] ${iso} TWSE MI_INDEX 未認得（stat=${JSON.stringify(json?.stat ?? null)} date=${JSON.stringify(json?.date ?? null)}）`)
+      return null
     }
+    console.error(`[collect-market-pack] ${iso} TWSE MI_INDEX 未認得（stat=${JSON.stringify(json?.stat ?? null)} date=${JSON.stringify(json?.date ?? null)}）`)
+    errors.push(`${iso} TWSE MI_INDEX 沒有資料，休市表也沒登記（stat=${JSON.stringify(json?.stat ?? null)}；如果是臨時停市，請先登記休市表）`)
     return null
   }
 
@@ -450,11 +452,14 @@ async function collectTwse(iso) {
   let flowCross = null
   if (t86State.published) {
     flows = {}
-    for (const r of bfi.data ?? []) {
+    for (const r of bfi?.data ?? []) {
       const a = ACTOR.find(([re]) => re.test(String(r[0])))?.[1]
       if (!a) continue
       const buy = num(r[1]) ?? 0, sell = num(r[2]) ?? 0
       flows[a] = { buy_ntd: Math.round(buy), sell_ntd: Math.round(sell), net_ntd: Math.round(buy - sell), data_status: 'published' }
+    }
+    if (Object.keys(flows).length === 0) {
+      throw new Error(`TWSE BFI82U 三大法人總表抓取失敗：一個身分都對不到（stat=${JSON.stringify(bfi?.stat ?? null)}，data ${(bfi?.data ?? []).length} 列）`)
     }
     for (const a of ['dealer_proprietary', 'dealer_hedge', 'investment_trust', 'foreign_ex_dealer', 'foreign_dealer']) {
       if (!flows[a]) flows[a] = { buy_ntd: 0, sell_ntd: 0, net_ntd: 0, data_status: 'not_published' }
@@ -627,6 +632,12 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
       const buy = num(r[1]) ?? 0, sell = num(r[2]) ?? 0
       flows[a] = { buy_ntd: Math.round(buy), sell_ntd: Math.round(sell), net_ntd: Math.round(buy - sell), data_status: 'published' }
     }
+    if (Object.keys(flows).length === 0) {
+      throw Object.assign(
+        new Error(`TPEx 三大法人總表抓取失敗：一個身分都對不到（stat=${JSON.stringify(ins?.stat ?? null)}，data ${(it?.data ?? []).length} 列）`),
+        { market: 'TPEx' },
+      )
+    }
     for (const a of ['dealer_proprietary', 'dealer_hedge', 'investment_trust', 'foreign_ex_dealer', 'foreign_dealer']) {
       if (!flows[a]) flows[a] = { buy_ntd: 0, sell_ntd: 0, net_ntd: 0, data_status: 'not_published' }
     }
@@ -736,7 +747,7 @@ for (const iso of candidateDates) {
   }
   try {
     const twResult = await collectTwse(iso)
-    if (!twResult) continue          // 非交易日
+    if (!twResult) continue          // 未來日期略過，或已記 errors（未登記休市缺資料／當日尚未發布）
     const tp = await collectTpex(iso, { includeInstitutional: twResult.institutionalComplete })
     if (!tp || tp === TPEX_NOT_PUBLISHED) {
       pairingFailure = tp === TPEX_NOT_PUBLISHED ? `TPEX_NOT_PUBLISHED ${iso}` : 'UNPAIRED'

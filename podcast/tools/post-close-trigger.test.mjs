@@ -3012,3 +3012,271 @@ test('JP-83 截止時間砍掉：前一次 TPEX_NOT_PUBLISHED，第二次 collec
   const message = JSON.parse(f.lines('sent')[0])
   assert.match(message.body, /TIMEOUT/u)
 })
+
+// ── JP-93：盤後三處「失敗卻像成功」串接測試（第 1、3 處）─────────────────────
+test('JP-93 1e 串接：盤後那天 MI_INDEX 回忙線 → 本輪停下不重試並告警；下一輪恢復後照常產出', (t) => {
+  const fixture = setupFixtureDir(t, JP30_WED_16)
+  fs.copyFileSync(path.join(import.meta.dirname, 'check-post-close-witness.mjs'), path.join(fixture.toolsDir, 'check-post-close-witness.mjs'))
+  installRealMarketPackTools(fixture.podcastDir, { t86Missing: [], tpexMissing: [] })
+  installBoardCheckerStub(fixture.podcastDir)
+  installTestSender(fixture)
+  const miPath = path.join(fixture.podcastDir, '.cache/official/mi_20260909.json')
+  const publishedBytes = fs.readFileSync(miPath, 'utf8')
+  fs.writeFileSync(miPath, JSON.stringify({ stat: '請稍候再試' }))
+  const fakeNode = `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+printf '%s\\n' "$*" >> invocations
+case "$1" in
+  *check-post-close-witness.mjs) exec "${process.execPath}" "$@" ;;
+  *send-ops-alert.mjs) exec "${process.execPath}" "$@" ;;
+  *collect-market-pack.mjs)
+    echo try >> attempts
+    PODCAST_OFFICIAL_OFFLINE=1 exec "${process.execPath}" "$@" ;;
+  *check-market-pack.mjs|*promote-draft.mjs) PODCAST_OFFICIAL_OFFLINE=1 exec "${process.execPath}" "$@" ;;
+  *collect-sector-board.mjs) echo '{"fixture":"board"}' > ep53/sector-board.draft.json; exit 0 ;;
+  *check-sector-board.mjs) exit 0 ;;
+esac
+exit 0
+`
+  const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
+  const round1 = runTrigger(fixture, fakeNode, { ...JP30_WED_16, env })
+  assert.equal(round1.child.status, 1, round1.logText())
+  assert.equal(round1.lines('attempts').length, 1, round1.logText())
+  assert.doesNotMatch(round1.logText(), /POSTCLOSE_RETRY/u)
+  assert.equal(round1.witness.status, 'BLOCKED', round1.logText())
+  assert.equal(round1.witness.phase, 'market-pack-collect', round1.logText())
+  assert.equal(round1.read('ep53/market-pack.json'), null)
+  assert.equal(round1.lines('sent').length, 1, round1.logText())
+
+  fs.writeFileSync(miPath, publishedBytes)
+  const round2 = runTrigger(fixture, fakeNode, { ...JP30_WED_16, now: '2026-09-09T16:30:00+08:00', env })
+  assert.equal(round2.child.status, 0, `${round2.child.stderr}\n${round2.logText()}`)
+  const pack = JSON.parse(round2.read('ep53/market-pack.json'))
+  assert.equal(pack.as_of, '2026-09-09')
+  assert.ok(pack.session_dates.includes('2026-09-09'))
+  assert.equal(round2.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
+})
+
+const JP93_FRI_1225 = {
+  today: '2026-12-25',
+  dow: '5',
+  now: '2026-12-25T16:03:00+08:00',
+  postcloseCanonical: { schema_version: 'editorial-intake/postclose-delta-v1', episode: 'EP984' },
+  registryEntry: {
+    episode: 984,
+    air_date: '2026-12-25',
+    weekday: 'fri',
+    slot_type: 'fri',
+    previous_published_episode: 'ep983',
+  },
+}
+
+function setupJp93PartialResearchFixture(t) {
+  const fixture = setupFixtureDir(t, JP93_FRI_1225)
+  fs.copyFileSync(path.join(import.meta.dirname, 'check-post-close-witness.mjs'), path.join(fixture.toolsDir, 'check-post-close-witness.mjs'))
+  installTestSender(fixture)
+  return fixture
+}
+
+function jp93PartialFakeNode(overrides = '') {
+  return `#!/bin/bash
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+if [ "$1" = "-e" ]; then exec "${process.execPath}" "$@"; fi
+printf '%s\\n' "$*" >> invocations
+case "$1" in
+  *check-post-close-witness.mjs) exec "${process.execPath}" "$@" ;;
+  *send-ops-alert.mjs) exec "${process.execPath}" "$@" ;;
+esac
+${overrides}
+exit 0
+`
+}
+
+function alignWitnessDate(fixture, isoUtc) {
+  const witness = JSON.parse(fs.readFileSync(fixture.witnessPath, 'utf8'))
+  witness.started_at = isoUtc
+  fs.writeFileSync(fixture.witnessPath, `${JSON.stringify(witness, null, 2)}\n`)
+}
+
+test('JP-93 3a：重演 12/25 第一輪只交研究成功，第二輪開頭 → exit 0、0 通知、收據與研究重點雜湊不變、log 明寫只交研究', (t) => {
+  const fixture = setupJp93PartialResearchFixture(t)
+  const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
+  const round1 = runTrigger(fixture, jp93PartialFakeNode(`
+if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
+  exit 1
+fi
+if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+  mkdir -p ep984/cowork
+  printf '%s\\n' '{"fixture":"jp93-partial-brief"}' > ep984/cowork/brief.research.json
+  exit 0
+fi
+`), { ...JP93_FRI_1225, env })
+  assert.equal(round1.child.status, 0, `${round1.child.stderr}\n${round1.logText()}`)
+  assert.equal(round1.witness.status, 'PARTIAL_RESEARCH_ONLY')
+  assert.deepEqual(round1.lines('sent'), [])
+
+  alignWitnessDate(fixture, '2026-12-25T08:03:00Z')
+  const witnessHashBefore = digest(fs.readFileSync(fixture.witnessPath))
+  const briefPath = path.join(fixture.podcastDir, 'ep984/cowork/brief.research.json')
+  const briefHashBefore = digest(fs.readFileSync(briefPath))
+  fs.writeFileSync(path.join(fixture.podcastDir, 'invocations'), '')
+
+  const round2 = runTrigger(fixture, jp93PartialFakeNode(), { ...JP93_FRI_1225, now: '2026-12-25T17:00:00+08:00', env })
+  assert.equal(round2.child.status, 0, `${round2.child.stderr}\n${round2.logText()}`)
+  assert.deepEqual(round2.lines('sent'), [])
+  assert.equal(digest(fs.readFileSync(fixture.witnessPath)), witnessHashBefore)
+  assert.equal(digest(fs.readFileSync(briefPath)), briefHashBefore)
+  const calls = round2.lines('invocations')
+  assert.ok(calls.includes('tools/check-post-close-witness.mjs --check --episode ep984'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-post-close-witness.mjs --check --allow-partial-research --episode ep984'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-editorial-intake.mjs auto --phase preclose'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-editorial-intake.mjs auto --phase postclose'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-cowork-brief.mjs --episode ep984 --phase research --check'), calls.join('\n'))
+  assert.doesNotMatch(calls.join('\n'), /collect-editorial-intake\.mjs|run-cowork-handoff\.mjs|run-slot\.mjs/u)
+  assert.match(round2.logText(), /只交研究/u)
+  assert.match(round2.logText(), /非錄音／發布就緒/u)
+})
+
+test('JP-93 3a 守門：PARTIAL_RESEARCH_ONLY 已有 staged 但研究重點不在 → 照舊擋下並通知', (t) => {
+  const fixture = setupJp93PartialResearchFixture(t)
+  const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
+  const round1 = runTrigger(fixture, jp93PartialFakeNode(`
+if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
+  exit 1
+fi
+if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+  mkdir -p ep984/cowork/staged
+  printf '%s\\n' '# staged' > ep984/cowork/staged/research-pack.md
+  exit 1
+fi
+`), { ...JP93_FRI_1225, env })
+  assert.equal(round1.child.status, 1, round1.logText())
+  alignWitnessDate(fixture, '2026-12-25T08:03:00Z')
+  fs.rmSync(path.join(fixture.podcastDir, 'sent'), { force: true })
+
+  const round2 = runTrigger(fixture, jp93PartialFakeNode(), { ...JP93_FRI_1225, now: '2026-12-25T17:00:00+08:00', env })
+  assert.notEqual(round2.child.status, 0, round2.logText())
+  assert.match(round2.logText(), /phase=cowork-witness-drift/u)
+  assert.equal(round2.lines('sent').length, 1, round2.logText())
+})
+
+test('JP-93 3b：只交研究後，研究重點來源檔被改過（brief 漂移／postclose 漂移）→ 照舊擋下並通知', (t) => {
+  // 子案例 1：check-cowork-brief 失敗（exit 6）→ RETRY_BLOCKED + ALERT + 桌面通知，不重跑 prepare
+  {
+    const fixture = setupJp93PartialResearchFixture(t)
+    const osascript = path.join(fixture.podcastDir, 'fake-osascript.sh')
+    fs.writeFileSync(osascript, `#!/bin/bash\nprintf '%s\\n' "$*" >> "${path.join(fixture.podcastDir, 'desktop-alerts')}"\n`, { mode: 0o755 })
+    const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0', PODCAST_DISABLE_DESKTOP_ALERT: '0', PODCAST_OSASCRIPT_BIN: osascript }
+    const round1 = runTrigger(fixture, jp93PartialFakeNode(`
+if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
+  exit 1
+fi
+if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+  mkdir -p ep984/cowork
+  printf '%s\\n' '{"fixture":"jp93-partial-brief"}' > ep984/cowork/brief.research.json
+  exit 0
+fi
+`), { ...JP93_FRI_1225, env })
+    assert.equal(round1.child.status, 0, round1.logText())
+    alignWitnessDate(fixture, '2026-12-25T08:03:00Z')
+    const witnessHashBefore = digest(fs.readFileSync(fixture.witnessPath))
+    const briefPath = path.join(fixture.podcastDir, 'ep984/cowork/brief.research.json')
+    const briefHashBefore = digest(fs.readFileSync(briefPath))
+    fs.writeFileSync(path.join(fixture.podcastDir, 'invocations'), '')
+
+    const round2 = runTrigger(fixture, jp93PartialFakeNode(`
+if [[ "$1" == *check-cowork-brief.mjs ]]; then exit 6; fi
+`), { ...JP93_FRI_1225, now: '2026-12-25T17:00:00+08:00', env })
+    assert.equal(round2.child.status, 6, round2.logText())
+    assert.match(round2.logText(), /RETRY_BLOCKED .*phase=cowork-brief-recheck exit=6/u)
+    assert.match(round2.logText(), /ALERT /u)
+    assert.equal(round2.lines('desktop-alerts').length, 1, round2.logText())
+    assert.equal(digest(fs.readFileSync(fixture.witnessPath)), witnessHashBefore)
+    assert.equal(digest(fs.readFileSync(briefPath)), briefHashBefore)
+    assert.doesNotMatch(round2.lines('invocations').join('\n'), /run-cowork-handoff\.mjs/u)
+  }
+  // 子案例 2：postclose-delta 被改過（check-editorial-intake postclose exit 2）→ RETRY_BLOCKED + Telegram 通知
+  {
+    const fixture = setupJp93PartialResearchFixture(t)
+    const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
+    const round1 = runTrigger(fixture, jp93PartialFakeNode(`
+if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
+  exit 1
+fi
+if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+  mkdir -p ep984/cowork
+  printf '%s\\n' '{"fixture":"jp93-partial-brief"}' > ep984/cowork/brief.research.json
+  exit 0
+fi
+`), { ...JP93_FRI_1225, env })
+    assert.equal(round1.child.status, 0, round1.logText())
+    alignWitnessDate(fixture, '2026-12-25T08:03:00Z')
+    const witnessHashBefore = digest(fs.readFileSync(fixture.witnessPath))
+    const briefPath = path.join(fixture.podcastDir, 'ep984/cowork/brief.research.json')
+    const briefHashBefore = digest(fs.readFileSync(briefPath))
+
+    const round2 = runTrigger(fixture, jp93PartialFakeNode(`
+if [[ "$1" == *check-editorial-intake.mjs && "$*" == *"--phase postclose"* ]]; then exit 2; fi
+`), { ...JP93_FRI_1225, now: '2026-12-25T17:00:00+08:00', env })
+    assert.equal(round2.child.status, 2, round2.logText())
+    assert.match(round2.logText(), /RETRY_BLOCKED .*phase=editorial-intake-postclose-check exit=2/u)
+    assert.equal(round2.lines('sent').length, 1, round2.logText())
+    assert.equal(digest(fs.readFileSync(fixture.witnessPath)), witnessHashBefore)
+    assert.equal(digest(fs.readFileSync(briefPath)), briefHashBefore)
+  }
+})
+
+test('JP-93 3c：PARTIAL_RESEARCH_ONLY 收據日期是別天 → 照舊擋下並通知', (t) => {
+  const fixture = setupJp93PartialResearchFixture(t)
+  const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
+  const round1 = runTrigger(fixture, jp93PartialFakeNode(`
+if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
+  exit 1
+fi
+if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+  mkdir -p ep984/cowork
+  printf '%s\\n' '{"fixture":"jp93-partial-brief"}' > ep984/cowork/brief.research.json
+  exit 0
+fi
+`), { ...JP93_FRI_1225, env })
+  assert.equal(round1.child.status, 0, round1.logText())
+  const witness = JSON.parse(fs.readFileSync(fixture.witnessPath, 'utf8'))
+  witness.started_at = '2026-12-24T08:03:00Z'
+  witness.partial.air_date = '2026-12-24'
+  fs.writeFileSync(fixture.witnessPath, `${JSON.stringify(witness, null, 2)}\n`)
+  const witnessHashBefore = digest(fs.readFileSync(fixture.witnessPath))
+  const briefPath = path.join(fixture.podcastDir, 'ep984/cowork/brief.research.json')
+  const briefHashBefore = digest(fs.readFileSync(briefPath))
+
+  const round2 = runTrigger(fixture, jp93PartialFakeNode(), { ...JP93_FRI_1225, now: '2026-12-25T17:00:00+08:00', env })
+  assert.equal(round2.child.status, 1, round2.logText())
+  assert.match(round2.logText(), /RETRY_BLOCKED .*phase=cowork-witness-drift exit=1/u)
+  assert.equal(round2.lines('sent').length, 1, round2.logText())
+  assert.equal(digest(fs.readFileSync(fixture.witnessPath)), witnessHashBefore)
+  assert.equal(digest(fs.readFileSync(briefPath)), briefHashBefore)
+})
+
+test('JP-93 3d：第一輪財報沒抓完（研究重點不在，15:38 情境）→ 照舊通知一則', (t) => {
+  const fixture = setupJp93PartialResearchFixture(t)
+  const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
+  const round1 = runTrigger(fixture, jp93PartialFakeNode(`
+if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
+  exit 1
+fi
+if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+  echo 'COWORK_MATERIALS_BLOCKED MOPS_SYSTEMIC_UNAVAILABLE exhausted=3 planned=3 threshold=3 stock_ids=000001,000002,000003'
+  exit 1
+fi
+`), { ...JP93_FRI_1225, now: '2026-12-25T15:38:00+08:00', env })
+  assert.equal(round1.child.status, 1, round1.logText())
+  assert.equal(round1.witness.status, 'PARTIAL_RESEARCH_ONLY')
+  assert.equal(round1.read('ep984/cowork/brief.research.json'), null)
+  assert.equal(round1.lines('sent').length, 1, round1.logText())
+  assert.match(JSON.parse(round1.lines('sent')[0]).body, /MOPS_SYSTEMIC_UNAVAILABLE/u)
+})

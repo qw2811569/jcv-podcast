@@ -110,6 +110,7 @@ RECORDING_READY_MESSAGE="錄音資料已就緒"
 # 本輪相對於「當集已成功交付」的位置。只有 first-delivery 准動 producer 與 witness。
 # 值由 resolve_raw_first_mode 決定，EP52 及更早永遠停在 first-delivery（舊路徑零變動）。
 RAW_FIRST_MODE="first-delivery"
+RAW_FIRST_PARTIAL_RESEARCH=0
 
 log_stamp() {
   date '+%Y-%m-%d(%a) %H:%M:%S %Z'
@@ -694,6 +695,14 @@ resolve_raw_first_mode() {
   "$NODE_BIN" tools/check-post-close-witness.mjs --check --episode "$ACTIVE_EPISODE" >> "$LOG" 2>&1
   local witness_rc=$?
   if [ "$witness_rc" -ne 0 ]; then
+    if [ -f "$brief_path" ]; then
+      if "$NODE_BIN" tools/check-post-close-witness.mjs --check --allow-partial-research --episode "$ACTIVE_EPISODE" >> "$LOG" 2>&1; then
+        RAW_FIRST_MODE="delivered"
+        RAW_FIRST_PARTIAL_RESEARCH=1
+        echo "$(log_stamp) RAW_FIRST_MODE=delivered episode=${ACTIVE_EPISODE} partial_research=1 reason=partial-research-witness-passed-checker（只交研究，非錄音／發布就緒）" >> "$LOG"
+        return 0
+      fi
+    fi
     if [ -e "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged" ] || [ -L "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged" ]; then
       block_retry "cowork-witness-drift" "$witness_rc" "已有 staged 但 witness 不合法；不得改寫已交接來源"
     fi
@@ -1224,7 +1233,11 @@ if [ "$RAW_FIRST_MODE" != "first-delivery" ]; then
     run_or_block_retry "cowork-brief-recheck" \
       "已存在的 research brief 與 current 來源漂移；未重建 brief、未改 witness" \
       tools/check-cowork-brief.mjs --episode "$ACTIVE_EPISODE" --phase research --check
-    echo "$(log_stamp) RETRY_NOOP ${ACTIVE_EPISODE}：唯讀重驗全過；未重抓、未改 witness、未重跑 prepare" >> "$LOG"
+    if [ "$RAW_FIRST_PARTIAL_RESEARCH" = "1" ]; then
+      echo "$(log_stamp) RETRY_NOOP ${ACTIVE_EPISODE}：PARTIAL_RESEARCH_ONLY（只交研究，非錄音／發布就緒）唯讀重驗全過；未重抓、未改 witness、未重跑 prepare" >> "$LOG"
+    else
+      echo "$(log_stamp) RETRY_NOOP ${ACTIVE_EPISODE}：唯讀重驗全過；未重抓、未改 witness、未重跑 prepare" >> "$LOG"
+    fi
   else
     # handoff-retry：brief 與 staged 均不存在，才補跑交接；保留原料與 witness。
     echo "$(log_stamp) RETRY_HANDOFF ${ACTIVE_EPISODE}：原料唯讀重驗通過，補跑 Cowork 交接；未重抓、未改 witness" >> "$LOG"
