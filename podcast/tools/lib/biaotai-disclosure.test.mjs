@@ -12,29 +12,88 @@ import {
 } from './biaotai-disclosure.mjs'
 
 const toolsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const podcastDir = path.resolve(toolsDir, '..')
-const policyPath = path.join(podcastDir, 'data', 'biaotai-policy-q34-r6-2026-08-09.json')
 
 const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
 const sha256 = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 
-test('global frozen policy 用 prior published scope 與 baseline verdict 驗證，且不改寫 policy', () => {
+function makeSyntheticDisclosureFixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'biaotai-synth-disclosure-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const tempPodcast = path.join(root, 'podcast')
+  const dataDir = path.join(tempPodcast, 'data')
+  const ep38Dir = path.join(tempPodcast, 'ep38')
+  const ep40Dir = path.join(tempPodcast, 'ep40')
+  const ep42Dir = path.join(tempPodcast, 'ep42')
+  fs.mkdirSync(dataDir, { recursive: true })
+  fs.mkdirSync(ep38Dir)
+  fs.mkdirSync(ep40Dir)
+  fs.mkdirSync(ep42Dir)
+  writeJson(path.join(ep38Dir, 'published-calls.json'), {
+    episode: 'EP38', issued_at: '2026-07-31',
+    window: { start: '2026-08-03', end: '2026-08-07' },
+    calls: [
+      { call_id: 'EP38-9999', code: '9999', name: '測試甲', quadrant: 4, scored: true },
+      { call_id: 'EP38-9998', code: '9998', name: '測試乙', quadrant: 4, scored: true },
+    ],
+  })
+  writeJson(path.join(ep40Dir, 'published-calls.json'), {
+    episode: 'EP40', issued_at: '2026-08-07',
+    window: { start: '2026-08-10', end: '2026-08-14' },
+    calls: [
+      { call_id: 'EP40-9997', code: '9997', name: '測試丙', quadrant: 4, scored: true },
+      { call_id: 'EP40-9996', code: '9996', name: '測試丁', quadrant: 4, scored: true },
+    ],
+  })
+  writeJson(path.join(ep40Dir, 'verdicts.computed.json'), {
+    episode: 'EP40',
+    results: [
+      { call_id: 'EP38-9999', code: '9999', name: '測試甲', quadrant: 4, verdict: '大中', excess_pp: -11.5 },
+      { call_id: 'EP38-9998', code: '9998', name: '測試乙', quadrant: 4, verdict: '中', excess_pp: -3.2 },
+    ],
+  })
+  writeJson(path.join(ep42Dir, 'published-calls.json'), {
+    episode: 'EP42', issued_at: '2026-08-14',
+    window: { start: '2026-08-17', end: '2026-08-21' },
+    calls: [
+      { call_id: 'EP42-9995', code: '9995', name: '測試戊', quadrant: 4, scored: true },
+      { call_id: 'EP42-9994', code: '9994', name: '測試己', quadrant: 4, scored: true },
+    ],
+  })
+  writeJson(path.join(ep42Dir, 'verdicts.computed.json'), {
+    episode: 'EP42',
+    results: [
+      { call_id: 'EP40-9997', code: '9997', name: '測試丙', quadrant: 4, verdict: '失準', excess_pp: 6.5 },
+      {
+        call_id: 'EP40-9996', code: '9996', name: '測試丁', quadrant: 4,
+        verdict: '平手', baseline_verdict: '失準', post_result_ruling: 'OWNER-RULING-SYNTH', excess_pp: 2.1,
+      },
+    ],
+  })
+  const publishedCallScope = ['podcast/ep38/published-calls.json', 'podcast/ep40/published-calls.json']
+  const policyPath = path.join(dataDir, 'policy.json')
+  writeJson(policyPath, {
+    q4_disclosure_payload: deriveQ4Disclosure(tempPodcast, { publishedCallScope, verdictBasis: 'baseline' }),
+  })
+  return { tempPodcast, policyPath, publishedCallScope }
+}
+
+test('global frozen policy 用 prior published scope 與 baseline verdict 驗證，且不改寫 policy', (t) => {
+  const { tempPodcast, policyPath, publishedCallScope } = makeSyntheticDisclosureFixture(t)
   const policyBefore = sha256(policyPath)
   const policy = JSON.parse(fs.readFileSync(policyPath, 'utf8'))
-  const publishedCallScope = policy.q4_disclosure_payload.record_source.published_calls
 
-  const effective = deriveQ4Disclosure(podcastDir, { publishedCallScope })
+  const effective = deriveQ4Disclosure(tempPodcast, { publishedCallScope })
   assert.equal(effective.historical_record.tie_count, 1)
-  assert.equal(effective.historical_record.miss_count, 3)
+  assert.equal(effective.historical_record.miss_count, 1)
 
-  const frozen = deriveQ4Disclosure(podcastDir, {
+  const frozen = deriveQ4Disclosure(tempPodcast, {
     publishedCallScope,
     verdictBasis: 'baseline',
   })
   assert.deepEqual(frozen, policy.q4_disclosure_payload)
   assert.throws(
-    () => deriveQ4Disclosure(podcastDir, {
-      publishedCallScope: publishedCallScope.filter((_, index) => index !== 1),
+    () => deriveQ4Disclosure(tempPodcast, {
+      publishedCallScope: publishedCallScope.filter((_, index) => index !== 0),
       verdictBasis: 'baseline',
     }),
     /完整前綴/,
@@ -42,10 +101,10 @@ test('global frozen policy 用 prior published scope 與 baseline verdict 驗證
 
   const output = execFileSync(process.execPath, [
     path.join(toolsDir, 'check-biaotai-disclosure.mjs'),
-    '--podcast-dir', podcastDir,
+    '--podcast-dir', tempPodcast,
     '--policy', policyPath,
   ], { encoding: 'utf8' })
-  assert.match(output, /PASS: ④ 發布 12｜已開獎 12｜未開獎 0｜中 8｜平手 0｜失準 4/)
+  assert.match(output, /PASS: ④ 發布 4｜已開獎 4｜未開獎 0｜中 2｜平手 0｜失準 2/)
   assert.equal(sha256(policyPath), policyBefore)
 })
 
@@ -90,52 +149,40 @@ test('frozen scope 遇到事後裁定卻缺 baseline_verdict 時 fail closed', (
   }
 })
 
-test('第一手發布帳推導出 ④ 的 10 發布／8 開獎／2 pending 與四集 opened pairs', () => {
-  const payload = deriveQ4Disclosure(podcastDir, { asOf: '2026-08-14' })
+test('合成發布帳推導出 ④ 的 6 發布／4 開獎／2 pending 與兩集 opened pairs', (t) => {
+  const { tempPodcast } = makeSyntheticDisclosureFixture(t)
+  const payload = deriveQ4Disclosure(tempPodcast, { asOf: '2026-08-14' })
   assert.deepEqual(payload.historical_record, {
-    published_count: 10,
-    opened_count: 8,
+    published_count: 6,
+    opened_count: 4,
     pending_count: 2,
-    tie_count: 0,
-    effective_denominator: 8,
-    hit_count: 5,
-    miss_count: 3,
+    tie_count: 1,
+    effective_denominator: 3,
+    hit_count: 2,
+    miss_count: 1,
   })
   assert.deepEqual(payload.opened_pairs, [
     {
       episode: 'EP38',
       calls: [
-        { call_id: 'EP38-1303', stock_id: '1303', name: '南亞', excess_pp: -13.1921, verdict: '大中' },
-        { call_id: 'EP38-2618', stock_id: '2618', name: '長榮航', excess_pp: -3.6017, verdict: '中' },
+        { call_id: 'EP38-9998', stock_id: '9998', name: '測試乙', excess_pp: -3.2, verdict: '中' },
+        { call_id: 'EP38-9999', stock_id: '9999', name: '測試甲', excess_pp: -11.5, verdict: '大中' },
       ],
     },
     {
       episode: 'EP40',
       calls: [
-        { call_id: 'EP40-2880', stock_id: '2880', name: '華南金', excess_pp: 8.5332, verdict: '失準' },
-        { call_id: 'EP40-2892', stock_id: '2892', name: '第一金', excess_pp: 8.3051, verdict: '失準' },
-      ],
-    },
-    {
-      episode: 'EP42',
-      calls: [
-        { call_id: 'EP42-1303', stock_id: '1303', name: '南亞', excess_pp: 15.2689, verdict: '失準' },
-        { call_id: 'EP42-2330', stock_id: '2330', name: '台積電', excess_pp: -4.8675, verdict: '中' },
-      ],
-    },
-    {
-      episode: 'EP44',
-      calls: [
-        { call_id: 'EP44-4551', stock_id: '4551', name: '智伸科', excess_pp: -6.9343, verdict: '中' },
-        { call_id: 'EP44-5434', stock_id: '5434', name: '崇越', excess_pp: 0.7581, verdict: '中' },
+        { call_id: 'EP40-9996', stock_id: '9996', name: '測試丁', excess_pp: 2.1, verdict: '平手' },
+        { call_id: 'EP40-9997', stock_id: '9997', name: '測試丙', excess_pp: 6.5, verdict: '失準' },
       ],
     },
   ])
   assert.equal(Object.hasOwn(payload, 'selection_limit_evidence'), false)
-  assert.match(payload.card_copy, /發布 10 筆，其中 2 筆尚未開獎；已開獎 8 筆/)
+  assert.match(payload.card_copy, /發布 6 筆，其中 2 筆尚未開獎；已開獎 4 筆/)
 })
 
-test('舊 4/1/3/1/2 + 致茂／健策 payload 會被 CLI gate 擋下', () => {
+test('舊假 payload 會被 CLI gate 擋下', (t) => {
+  const { tempPodcast, policyPath } = makeSyntheticDisclosureFixture(t)
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'biaotai-disclosure-'))
   const mutatedPolicy = path.join(tempDir, 'policy.json')
   const policy = JSON.parse(fs.readFileSync(policyPath, 'utf8'))
@@ -150,8 +197,8 @@ test('舊 4/1/3/1/2 + 致茂／健策 payload 會被 CLI gate 擋下', () => {
     },
     selection_limit_evidence: {
       contrasting_outcomes: [
-        { stock_id: '2360', name: '致茂', verdict: '中' },
-        { stock_id: '3653', name: '健策', verdict: '失準' },
+        { stock_id: '9999', name: '測試甲', verdict: '中' },
+        { stock_id: '9998', name: '測試乙', verdict: '失準' },
       ],
     },
   }
@@ -160,9 +207,9 @@ test('舊 4/1/3/1/2 + 致茂／健策 payload 會被 CLI gate 擋下', () => {
     assert.throws(
       () => execFileSync(process.execPath, [
         path.join(toolsDir, 'check-biaotai-disclosure.mjs'),
-        '--podcast-dir', podcastDir,
+        '--podcast-dir', tempPodcast,
         '--policy', mutatedPolicy,
-        '--as-of', '2026-08-10',
+        '--as-of', '2026-08-14',
       ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }),
       (error) => {
         assert.equal(error.status, 1)
@@ -541,9 +588,10 @@ test('canonical card-data 可承接 current ruling，但必須唯一並 pin curr
   }
 })
 
-test('④ 有入席但卡面缺 disclosure 會紅，放入同一句才綠', () => {
-  const payload = deriveQ4Disclosure(podcastDir, { asOf: '2026-08-10' })
-  const scan = { divergence_ranking: [{ stock_id: '5434' }], q4_disclosure: payload }
+test('④ 有入席但卡面缺 disclosure 會紅，放入同一句才綠', (t) => {
+  const { tempPodcast } = makeSyntheticDisclosureFixture(t)
+  const payload = deriveQ4Disclosure(tempPodcast, { asOf: '2026-08-14' })
+  const scan = { divergence_ranking: [{ stock_id: '9999' }], q4_disclosure: payload }
   assert.match(q4DisclosureCoverageError(scan, ['只有排行，沒有揭露']), /④ 有入席.*缺 disclosure/)
   assert.equal(q4DisclosureCoverageError(scan, [`前文 ${payload.card_copy} 後文`]), null)
   assert.equal(q4DisclosureCoverageError({ divergence_ranking: [], q4_disclosure: payload }, []), null)
