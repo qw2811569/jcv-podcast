@@ -31,23 +31,12 @@ class InventoryRepoMixin:
         self.write_inventory({})
 
     def write(self, rel, text):
-        p = self.root / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding='utf-8')
-        return p
-
+        p = self.root / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text, encoding='utf-8'); return p
     def track(self, rel, text):
-        self.write(rel, text)
-        subprocess.run(['git', 'add', '--', rel], cwd=self.root, check=True)
-
-    def write_workflow(self, text):
-        self.write('.github/workflows/podcast-ci.yml', text)
-
-    def write_package(self, test_ci):
-        self.write('package.json', json.dumps({'scripts': {'test:ci': test_ci}}))
-
-    def write_inventory(self, data):
-        self.write('scripts/ci/test-inventory.json', json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+        self.write(rel, text); subprocess.run(['git', 'add', '--', rel], cwd=self.root, check=True)
+    def write_workflow(self, text): self.write('.github/workflows/podcast-ci.yml', text)
+    def write_package(self, test_ci): self.write('package.json', json.dumps({'scripts': {'test:ci': test_ci}}))
+    def write_inventory(self, data): self.write('scripts/ci/test-inventory.json', json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 
 
 class TestInventoryCheck(InventoryRepoMixin, unittest.TestCase):
@@ -150,6 +139,15 @@ class TestInventoryRun(InventoryRepoMixin, unittest.TestCase):
         res = run_cli(self.root, 'run', 'rest', '1', '1')
         self.assertNotEqual(res.returncode, 0)
         self.assertRegex(res.stdout, rf'FAIL\s+\S+\s+1\s+0\s+0\s+{rel}')
+
+    def test_buried_failure_line_printed_before_tail(self):
+        rel = 'podcast/tools/buried.test.mjs'
+        self.track(rel, 'import test from "node:test";\ntest("buried_boom",()=>{throw Error("x")});\nfor(let i=0;i<30;i++) test("ok"+i,()=>{});\n')
+        self.write_inventory({rel: {'group': 'rest'}})
+        res = run_cli(self.root, 'run', 'rest', '1', '1')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn('[failure lines]', res.stderr)
+        self.assertIn('not ok 1 - buried_boom', res.stderr)
 
     def test_all_skipped_node_fails(self):
         rel = 'podcast/tools/all_skip.test.mjs'

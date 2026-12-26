@@ -156,7 +156,8 @@ test('tests-rest 與 tests-local 與 fast 平行跑完整測試名單並安裝�
     assert.doesNotMatch(block, /continue-on-error/u, `${name} 不得降級`)
     assert.ok(block.includes('npm ci --ignore-scripts --no-audit --no-fund'), `${name} 缺 npm ci`)
     assert.ok(block.includes('playwright install chromium'), `${name} 缺 Chromium`)
-    assert.ok(block.includes('ffmpeg') && block.includes('zsh'), `${name} 缺 ffmpeg/zsh`)
+    assert.ok(block.includes('ffmpeg') && block.includes('zsh') && block.includes('python3-pil'), `${name} 缺 ffmpeg/zsh/python3-pil`)
+    assert.ok(block.includes("/usr/bin/python3 -c 'import PIL'"), `${name} 缺 PIL 檢查`)
     assert.ok(block.includes(runCmd), `${name} 缺 ${runCmd}`)
   }
   assert.match(rest.split('    steps:')[0], /shard:\s*\[1,\s*2\]/u)

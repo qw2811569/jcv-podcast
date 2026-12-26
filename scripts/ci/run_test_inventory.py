@@ -7,6 +7,13 @@ GROUPS = {'fast', 'rest', 'local', 'excluded'}
 EXCLUDED_PREFIXES = ('podcast/review/', 'podcast/data/')
 TEST_NAME_RE = re.compile(r'.*\.test\.(mjs|py)|test_.*\.py')
 CI_DISCOVER_RE = re.compile(r'scripts/ci/test_[^/]+\.py')
+FAIL_LINE_RE = re.compile(r'not ok|FAIL:|ERROR:|AssertionError')
+
+def format_failure(output):
+    lines = output.splitlines()
+    hits = [line for line in lines if FAIL_LINE_RE.search(line)][:40]
+    parts = (['[failure lines]', *hits] if hits else []) + ['[tail]', *lines[-20:]]
+    return '\n'.join(parts)
 
 
 def discover_tests(root):
@@ -128,7 +135,7 @@ def cmd_run(root, group, shard, total):
             failures.append((f, status, output))
     print(f'TOTAL: {rows.count("PASS")}/{len(rows)} passed in {time.monotonic() - t0:.1f}s ({group} shard {shard}/{total})')
     for f, status, output in failures:
-        print(f'\n--- {status}: {f} ---\n' + '\n'.join(output.splitlines()[-40:]), file=sys.stderr)
+        print(f'\n--- {status}: {f} ---\n{format_failure(output)}', file=sys.stderr)
     return 0 if not failures else 1
 
 

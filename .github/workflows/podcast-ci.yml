@@ -256,9 +256,9 @@ jobs:
       - name: Install Chromium for the real browser regressions
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: npx --no-install playwright install chromium
-      - name: Install ffmpeg and zsh on hosted runner
+      - name: Install ffmpeg, zsh, and python3-pil on hosted runner
         if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
-        run: if ! command -v ffmpeg >/dev/null || ! command -v zsh >/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg zsh; fi
+        run: if ! command -v ffmpeg >/dev/null || ! command -v zsh >/dev/null || ! /usr/bin/python3 -c 'import PIL' 2>/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg zsh python3-pil; fi
       - name: Run inventory rest shard ${{ matrix.shard }}/2
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 scripts/ci/run_test_inventory.py run rest ${{ matrix.shard }} 2
@@ -294,9 +294,9 @@ jobs:
       - name: Install Chromium for the real browser regressions
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: npx --no-install playwright install chromium
-      - name: Install ffmpeg and zsh on hosted runner
+      - name: Install ffmpeg, zsh, and python3-pil on hosted runner
         if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
-        run: if ! command -v ffmpeg >/dev/null || ! command -v zsh >/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg zsh; fi
+        run: if ! command -v ffmpeg >/dev/null || ! command -v zsh >/dev/null || ! /usr/bin/python3 -c 'import PIL' 2>/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg zsh python3-pil; fi
       - name: Run inventory local suite
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 scripts/ci/run_test_inventory.py run local 1 1
