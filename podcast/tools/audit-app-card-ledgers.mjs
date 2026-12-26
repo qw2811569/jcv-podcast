@@ -86,13 +86,16 @@ function fridayPublishedFingerprint(root, episode, entry, sourceFingerprint) {
   const names = new Set(['tools/biaotai-history.json', 'episode-registry.json'])
   const reveal = String(entry.reveal_episode).toLowerCase()
   if (fs.existsSync(path.join(root, reveal, 'scoring-population.json'))) names.add(`${reveal}/scoring-population.json`)
-  const dir = path.join(root, episode, 'friday-published')
-  if (fs.existsSync(dir)) {
-    for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+  const visit = relative => {
+    for (const item of fs.readdirSync(path.join(root, relative), { withFileTypes: true })) {
+      const name = `${relative}/${item.name}`
       if (item.isSymbolicLink()) throw Error('CARD_AUDIT_SOURCE_SYMLINK')
-      if (item.isFile()) names.add(`${episode}/friday-published/${item.name}`)
+      if (item.isDirectory()) visit(name)
+      else names.add(name)
+      if (names.size > 4096) throw Error('CARD_AUDIT_SOURCE_CAPACITY')
     }
   }
+  if (fs.existsSync(path.join(root, episode, 'friday-published'))) visit(`${episode}/friday-published`)
   const pins = [...names].sort().map(name => [name, sha(regularBytes(root, name))])
   pins.push(['audit', sha(fs.readFileSync(new URL(import.meta.url)))],
     ['verifier_import_closure', sourceFingerprint()],
@@ -160,8 +163,13 @@ export async function inspectAppCardLedger({ podcastDir, episode, now = new Date
     result.next_action = '已發布貼文與官方收盤重算一致；本巡查不代製作或發布。'
   } else {
     result.ledger = { status: 'MISSING' }
-    result.error = 'Claude app 原卡尚未沿 R075 入帳；不得補造 legacy issuance／freeze。'
-    result.next_action = 'Claude app 交原卡與 roster 後，Code 沿 R075 入帳；本巡查不代製作、QA 或交付。'
+    if (route?.route === APP_ROUTE) {
+      result.error = 'Claude app 原卡尚未沿 R075 入帳；不得補造 legacy issuance／freeze。'
+      result.next_action = 'Claude app 交原卡與 roster 後，Code 沿 R075 入帳；本巡查不代製作、QA 或交付。'
+    } else {
+      result.error = '沒有路線檔，也還沒入帳；不得補造 legacy issuance／freeze。'
+      result.next_action = '發文後由寫稿端回交 cards/published/friday-published.json 自動核對入帳；本巡查不代製作、QA 或交付。'
+    }
   }
   return result
 }
@@ -177,7 +185,9 @@ export async function auditAppCardLedgers({ podcastDir, now = new Date(), notify
     && registry.episodes[ep].status !== 'cancelled' && registry.episodes[ep].air_date <= today)
     .sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)))
   const originalWindow = new Set(allDue.filter(ep => Number(ep.slice(2)) >= Math.max(55, active - 1)))
-  const recentFridays = new Set(allDue.filter(ep => Number(ep.slice(2)) >= 70 && registry.episodes[ep].slot_type === 'fri').slice(-2))
+  const recentFridays = new Set(allDue.filter(ep => Number(ep.slice(2)) >= 70
+    && registry.episodes[ep].slot_type === 'fri'
+    && (registry.episodes[ep].status === 'published' || registry.episodes[ep].air_date !== today)).slice(-2))
   for (const episode of [...new Set([...originalWindow, ...recentFridays])].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)))) {
     let result
     let wasOriginal = originalWindow.has(episode)

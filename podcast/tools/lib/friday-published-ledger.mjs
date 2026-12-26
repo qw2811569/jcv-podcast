@@ -6,8 +6,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { collectLockedScan, validateRevealScanContract } from '../collect-reveal-scan.mjs'
 import { regularBytes } from './friday-release-route.mjs'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
-import { fetchOfficial } from './market-fetch.mjs'
-import { OFFICIAL, commitTransaction, officialCompanies, resumeTransaction, windows } from './owner-ruled-card.mjs'
+import { OFFICIAL, officialCompanies, windows } from './owner-ruled-card.mjs'
 import { loadQuadrantContractProfiles } from './quadrant-contract-profiles.mjs'
 import { tryRuntimeFlock } from './runtime-flock.mjs'
 import { cmpHolds, parseCmp } from './threshold-grammar.mjs'
@@ -27,9 +26,57 @@ const r4 = value => Number(Number(value).toFixed(4))
 const nonEmpty = value => typeof value === 'string' && value.trim().length > 0
 const shiftDay = (day, n) => { const d = new Date(`${day}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
 const DEFAULT_FETCH_TIMEOUT_MS = 150_000
+const MEM_FETCH_UA = { 'User-Agent': 'Mozilla/5.0 (podcast-market-collector; official-data)' }
 const VERDICT_TOKEN_RE = /(?:大中|失準|平手|(?<![\p{Script=Han}])中(?![\p{Script=Han}])|(?<=[算判是開全都部])中(?!(?!的)\p{Script=Han}))/gu
 const VERDICT_COUNT_RE = /(?<![\d./%])(\d{1,2})(?!\d)\s*(大中|失準|平手|中(?!(?!的)\p{Script=Han}))/gu
+const HEX64_RE = /^[0-9a-f]{64}$/u
 const fail = (code, message) => { throw Object.assign(new Error(message), { code }) }
+
+function canonicalJsonValue(v) {
+  if (Array.isArray(v)) return v.map(canonicalJsonValue)
+  if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map(k => [k, canonicalJsonValue(v[k])]))
+  return v
+}
+const canonicalBytes = obj => Buffer.from(JSON.stringify(canonicalJsonValue(obj)), 'utf8')
+
+function isNoData(json) {
+  if (Array.isArray(json)) return json.length === 0
+  if (!json || typeof json !== 'object') return false
+  if (typeof json.stat === 'string' && json.stat.trim().toUpperCase() !== 'OK') return true
+  if (json.total === 0 || json.totalCount === 0 || json.iTotalRecords === 0) return true
+  if (Array.isArray(json.tables)) return json.tables.every(t => !Array.isArray(t?.data) || t.data.length === 0)
+  return (Array.isArray(json.data) && json.data.length === 0) || (Array.isArray(json.aaData) && json.aaData.length === 0)
+}
+
+function createMemoryFetcher() {
+  const mem = new Map()
+  return async (url, cacheKey) => {
+    if (mem.has(cacheKey)) {
+      const bytes = mem.get(cacheKey)
+      return { json: JSON.parse(bytes.toString('utf8')), fromCache: true, raw_sha256: sha(bytes) }
+    }
+    let lastError
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const res = await globalThis.fetch(url, { headers: MEM_FETCH_UA, signal: AbortSignal.timeout(90_000) })
+        if (!res.ok) {
+          const err = new Error(`${cacheKey} HTTP ${res.status}`)
+          err.retriable = res.status >= 500 || [408, 425, 429].includes(res.status)
+          throw err
+        }
+        const json = JSON.parse(await res.text())
+        const bytes = canonicalBytes(json)
+        if (!isNoData(json)) mem.set(cacheKey, bytes)
+        return { json, fromCache: false, raw_sha256: sha(bytes) }
+      } catch (err) {
+        lastError = err
+        if (err.retriable === false || attempt === 3) break
+        await new Promise(r => setTimeout(r, attempt === 1 ? 1000 : 3000))
+      }
+    }
+    throw lastError
+  }
+}
 
 function maskStockNames(text, allNames) {
   const sorted = [...new Set(allNames)].sort((a, b) => b.length - a.length)
@@ -123,29 +170,35 @@ function validatePost(doc, expectedEp, nowMs, label) {
   if (!Array.isArray(doc.last) || !Array.isArray(doc.next)) fail('SCHEMA', `${label} last/next 必須是陣列`)
 }
 
-function validatePairAndText(source, reveal, ep, revealEp, nowMs) {
-  validatePost(source, ep, nowMs, '名單篇')
-  validatePost(reveal, revealEp, nowMs, '開獎篇')
+function validateNextRows(rows, label) {
   const seenPos = new Map(), seenCodes = new Set(), calls = []
-  for (const row of source.next) {
-    if (!row || typeof row !== 'object' || !POSITIONS.includes(row.pos) || !nonEmpty(row.name)) fail('ROSTER', '名單篇 next 位置或名稱無效')
-    if (!Object.hasOwn(row, 'code')) fail('ROSTER', '名單篇 next 缺 code 欄位')
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || !POSITIONS.includes(row.pos) || !nonEmpty(row.name)) fail('ROSTER', `${label} next 位置或名稱無效`)
+    if (!Object.hasOwn(row, 'code')) fail('ROSTER', `${label} next 缺 code 欄位`)
     ;(seenPos.get(row.pos) ?? seenPos.set(row.pos, []).get(row.pos)).push(row)
     const isEmpty = row.name === '空手'
     if (row.code === null) {
-      if (!isEmpty) fail('ROSTER', `名單篇 code 為 null 時名稱必須是「空手」，不可為「${row.name}」`)
+      if (!isEmpty) fail('ROSTER', `${label} code 為 null 時名稱必須是「空手」，不可為「${row.name}」`)
       continue
     }
-    if (isEmpty) fail('ROSTER', '名單篇「空手」列的 code 必須是 null')
-    if (typeof row.code !== 'string' || !/^\d{4}$/u.test(row.code)) fail('ROSTER', `名單篇代號無效：${String(row.code)}`)
-    if (seenCodes.has(row.code)) fail('ROSTER', `名單篇代號重複：${row.code}`)
+    if (isEmpty) fail('ROSTER', `${label}「空手」列的 code 必須是 null`)
+    if (typeof row.code !== 'string' || !/^\d{4}$/u.test(row.code)) fail('ROSTER', `${label}代號無效：${String(row.code)}`)
+    if (seenCodes.has(row.code)) fail('ROSTER', `${label}代號重複：${row.code}`)
     seenCodes.add(row.code); calls.push({ pos: row.pos, quadrant: POSITION_TO_QUADRANT[row.pos], code: row.code, name: row.name })
   }
   for (const pos of POSITIONS) {
     const entries = seenPos.get(pos)
-    if (!entries?.length) fail('ROSTER', `名單篇 next 缺位置：${pos}`)
-    if (entries.length > 1 && entries.some(r => r.code === null)) fail('ROSTER', `名單篇 next 位置 ${pos} 混用空手與個股`)
+    if (!entries?.length) fail('ROSTER', `${label} next 缺位置：${pos}`)
+    if (entries.length > 1 && entries.some(r => r.code === null)) fail('ROSTER', `${label} next 位置 ${pos} 混用空手與個股`)
   }
+  return calls
+}
+
+function validatePairAndText(source, reveal, ep, revealEp, nowMs) {
+  validatePost(source, ep, nowMs, '名單篇')
+  validatePost(reveal, revealEp, nowMs, '開獎篇')
+  const calls = validateNextRows(source.next, '名單篇')
+  const revealNextCalls = validateNextRows(reveal.next, '開獎篇')
   const key = r => `${r.pos}|${r.code}|${r.name}`
   const expectedKeys = new Set(calls.map(key)), lastKeys = new Set()
   for (const row of reveal.last) {
@@ -158,7 +211,7 @@ function validatePairAndText(source, reveal, ep, revealEp, nowMs) {
   const missing = [...expectedKeys].filter(k => !lastKeys.has(k)), extra = [...lastKeys].filter(k => !expectedKeys.has(k))
   if (missing.length || extra.length) fail('ROSTER', `名單與開獎篇不一致（缺：${missing.join('、') || '無'}；多：${extra.join('、') || '無'}）`)
   const srcText = [source.caption, ...source.alt_texts].join('\n'), revText = [reveal.caption, ...reveal.alt_texts].join('\n')
-  const allNames = [...new Set([...calls.map(c => c.name), ...reveal.next.filter(r => r && nonEmpty(r.name) && r.code !== null).map(r => r.name)])]
+  const allNames = [...new Set([...calls.map(c => c.name), ...revealNextCalls.map(c => c.name)])]
   for (const call of calls) {
     if (!srcText.includes(call.name) || !srcText.includes(call.pos)) fail('TEXT', `名單篇內文或替代文字缺 ${call.pos} ${call.name}`)
     if (!revText.includes(call.name) || !revText.includes(call.pos)) fail('TEXT', `開獎篇內文或替代文字缺 ${call.pos} ${call.name}`)
@@ -297,16 +350,155 @@ async function handleFetchError(stateFile, epUpper, error, podcastDir, sendAlert
   return { status: 'FETCH_FAILED', episode: epUpper, error: error.message }
 }
 
+function findHistoryInsertPoints(rawText, key) {
+  let i = 0, depth = 0, expectKey = false, arrayEnd = null, rootClose = -1
+  const readStr = () => {
+    let j = i + 1
+    while (j < rawText.length) {
+      if (rawText[j] === '\\') { j += 2; continue }
+      if (rawText[j] === '"') { const s = JSON.parse(rawText.slice(i, j + 1)); i = j + 1; return s }
+      j += 1
+    }
+    throw new Error('history JSON 字串未閉合')
+  }
+  while (i < rawText.length) {
+    const ch = rawText[i]
+    if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n') { i += 1; continue }
+    if (ch === '"') {
+      const isTarget = depth === 1 && expectKey
+      const str = readStr()
+      if (isTarget && str === key) {
+        while (i < rawText.length && /\s/u.test(rawText[i])) i += 1
+        if (rawText[i] !== ':') throw new Error(`history key ${key} 後缺冒號`)
+        i += 1
+        while (i < rawText.length && /\s/u.test(rawText[i])) i += 1
+        if (rawText[i] !== '[') throw new Error(`history ${key} 必須是陣列`)
+        let ad = 0
+        while (i < rawText.length) {
+          const c = rawText[i]
+          if (c === '"') { readStr(); continue }
+          if (c === '[' || c === '{') ad += 1
+          else if (c === ']' || c === '}') {
+            ad -= 1
+            if (ad === 0) { arrayEnd = i; i += 1; break }
+          }
+          i += 1
+        }
+        expectKey = false
+        continue
+      }
+      expectKey = false
+      continue
+    }
+    if (ch === '{' || ch === '[') { depth += 1; if (depth === 1 && ch === '{') expectKey = true }
+    else if (ch === '}' || ch === ']') {
+      if (depth === 1 && ch === '}') { rootClose = i; break }
+      depth -= 1
+    } else if (depth === 1 && ch === ',') expectKey = true
+    else if (depth === 1 && ch === ':') expectKey = false
+    i += 1
+  }
+  if (rootClose < 0) throw new Error('history JSON 根物件未閉合')
+  return { arrayEnd, rootClose }
+}
+
+function appendHistoryBytePreserving(root, key, entry, { preview = false } = {}) {
+  const file = path.join(root, 'tools', 'biaotai-history.json')
+  const rawText = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '{\n  "schema_version": 1,\n  "weeks": []\n}\n'
+  const history = JSON.parse(rawText)
+  if (!Array.isArray(history.weeks) || (history[key] && !Array.isArray(history[key]))) throw new Error('history schema 非法')
+  const prior = (history[key] ?? []).find(row => row.episode === entry.episode)
+  if (prior) {
+    if (!isDeepStrictEqual(prior, entry)) throw new Error('history 已有不同版本；不覆寫原帳')
+    return
+  }
+  if (preview) return
+  const { arrayEnd, rootClose } = findHistoryInsertPoints(rawText, key)
+  const entryBlock = JSON.stringify(entry, null, 2).split('\n').map(l => `    ${l}`).join('\n')
+  let nextText
+  if (arrayEnd !== null) {
+    const before = rawText.slice(0, arrayEnd).trimEnd()
+    nextText = before.endsWith('[') ? `${before}\n${entryBlock}\n  ${rawText.slice(arrayEnd)}` : `${before},\n${entryBlock}\n  ${rawText.slice(arrayEnd)}`
+  } else {
+    const before = rawText.slice(0, rootClose).trimEnd()
+    nextText = `${before}${before.endsWith('{') ? '' : ','}\n  ${JSON.stringify(key)}: [\n${entryBlock}\n  ]\n}${rawText.slice(rootClose + 1)}`
+  }
+  JSON.parse(nextText)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const temp = `${file}.${process.pid}.tmp`
+  try { fs.writeFileSync(temp, nextText, { flag: 'wx' }); fs.renameSync(temp, file) }
+  finally { if (fs.existsSync(temp)) fs.unlinkSync(temp) }
+}
+
+const txFingerprint = args => sha(encode(args.map(v => fs.existsSync(v) && fs.statSync(v).isFile() ? { argument: v, sha256: sha(fs.readFileSync(v)) } : v)))
+
+function installFileAtomic(root, rel, bytes) {
+  if (path.isAbsolute(rel) || rel.split('/').includes('..')) throw new Error('transaction 路徑非法')
+  const file = path.join(root, rel), buf = Buffer.from(bytes)
+  if (fs.existsSync(file)) {
+    if (!Buffer.from(regularBytes(root, rel)).equals(buf)) throw new Error(`transaction 既有檔不同，不覆寫 ${rel}`)
+    return
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const temp = `${file}.${process.pid}.tmp`
+  try { fs.writeFileSync(temp, buf, { flag: 'wx' }); fs.renameSync(temp, file) }
+  finally { if (fs.existsSync(temp)) fs.unlinkSync(temp) }
+}
+
+function finishLedgerTx(root, dir, fp) {
+  const plan = JSON.parse(fs.readFileSync(path.join(dir, 'plan.json'), 'utf8'))
+  if (plan.request_sha256 !== fp) throw new Error('重跑輸入與已封存 transaction 不同')
+  appendHistoryBytePreserving(root, plan.history_key, plan.history_entry, { preview: true })
+  for (const [rel, b64] of Object.entries(plan.writes)) installFileAtomic(root, rel, Buffer.from(b64, 'base64'))
+  appendHistoryBytePreserving(root, plan.history_key, plan.history_entry)
+}
+
+function commitLedgerTransaction(root, ep, kind, args, { writes, historyKey, historyEntry }) {
+  const dir = path.join(root, ep, `.owner-ruled-${kind}`), fp = txFingerprint(args)
+  if (!fs.existsSync(dir)) {
+    const stage = fs.mkdtempSync(path.join(root, ep, `.owner-ruled-${kind}-tmp-`))
+    try {
+      const plan = { request_sha256: fp, writes: Object.fromEntries(Object.entries(writes).map(([f, b]) => [f, Buffer.from(b).toString('base64')])), history_key: historyKey, history_entry: historyEntry }
+      fs.writeFileSync(path.join(stage, 'plan.json'), encode(plan), { flag: 'wx' })
+      fs.renameSync(stage, dir)
+    } finally { if (fs.existsSync(stage)) fs.rmSync(stage, { recursive: true }) }
+  }
+  finishLedgerTx(root, dir, fp)
+}
+
+function resumeLedgerTransaction(root, ep, kind, args) {
+  const dir = path.join(root, ep, `.owner-ruled-${kind}`)
+  if (!fs.existsSync(dir)) return false
+  finishLedgerTx(root, dir, txFingerprint(args))
+  return true
+}
+
+function collectScanRawHashes(scan, priceBenchmark) {
+  const hashes = new Set()
+  const add = h => { if (typeof h === 'string' && HEX64_RE.test(h)) hashes.add(h) }
+  for (const entry of scan.meta?.trading_calendar?.observations ?? []) { add(entry.twse_source_sha256); add(entry.tpex_source_sha256) }
+  for (const h of scan.meta?.benchmark?.raw_sha256 ?? []) add(h)
+  for (const row of scan.rows ?? []) {
+    for (const s of row.source_trace ?? []) {
+      if (Array.isArray(s.raw_sha256)) s.raw_sha256.forEach(add)
+      else add(s.raw_sha256)
+    }
+  }
+  for (const s of scan.meta?.corporate_action_exclusion_checks?.sources ?? []) add(s.raw_sha256)
+  for (const h of priceBenchmark?.raw_sha256 ?? []) add(h)
+  return [...hashes].sort()
+}
+
 export async function recordFridayPublished({
   podcastDir, receivedRoot = path.join(podcastDir, 'data', 'drive-received'), episodeArg,
   write = false, now = new Date(), officialListPath = null, fetchOfficialList = defaultFetchOfficialList,
-  fetcher = fetchOfficial, sendAlert = null, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS,
+  fetcher = null, sendAlert = null, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS,
 }) {
   if (!/^ep[1-9]\d*$/u.test(episodeArg ?? '')) throw new Error('episode 必須是 ep<正整數>')
   const ep = episodeArg, epNum = Number(ep.slice(2)), epUpper = ep.toUpperCase()
   const reject = async (status, title, reason, extra = {}) => {
-    if (write) await emitAlert(sendAlert, podcastDir, title, reason, now)
-    return { status, episode: epUpper, reason, ...extra }
+    const alertRes = write ? await emitAlert(sendAlert, podcastDir, title, reason, now) : { action: 'preview' }
+    return { status, episode: epUpper, reason, alert_action: alertRes?.action ?? 'unknown', ...extra }
   }
   const registryRaw = fs.readFileSync(path.join(podcastDir, 'episode-registry.json'))
   const registry = JSON.parse(registryRaw), sourceEntry = registry.episodes?.[ep]
@@ -340,7 +532,7 @@ export async function recordFridayPublished({
       return same ? { status: 'ALREADY_RECORDED', episode: epUpper }
         : reject('POST_LEDGER_DRIFT', '週五圖卡入帳後異動', `${epUpper} 已入帳後收到新檔（${sourceFile.name}／${revealFile.name}），名單或判定與原帳不同；帳本未動，請人工確認。`)
     }
-    if (write && resumeTransaction(podcastDir, ep, SOURCE_NAME, txArgs)) return { status: 'RECORDED', episode: epUpper, reveal_episode: dates.reveal_episode, resumed: true }
+    if (write && resumeLedgerTransaction(podcastDir, ep, SOURCE_NAME, txArgs)) return { status: 'RECORDED', episode: epUpper, reveal_episode: dates.reveal_episode, resumed: true }
 
     let source, reveal, calls
     try {
@@ -365,21 +557,27 @@ export async function recordFridayPublished({
       evaluation_window: { start: dates.window.start, end: dates.window.end },
       price_window: { start_rule: 'previous_trading_session(evaluation_window.start)', start_expected: dates.recording_close_window.start, end: dates.recording_close_window.end },
     }
-    const priceCloses = {}
+    const activeFetcher = fetcher ?? createMemoryFetcher()
+    const rawBlobs = new Map(), priceCloses = {}, priceCloseRaw = {}
     const wrappedFetcher = async (url, key, opts) => {
-      const res = await fetcher(url, key, opts)
+      const res = await activeFetcher(url, key, opts)
+      const bytes = canonicalBytes(res.json), hash = sha(bytes)
+      rawBlobs.set(hash, bytes)
       if (epNum === 82 && url.includes('/rwd/zh/afterTrading/MI_INDEX')) {
         for (const d of [dates.recording_close_window.start, dates.recording_close_window.end]) {
-          const val = extractPriceIndexClose(res.json, d); if (val !== null) priceCloses[d] = val
+          const val = extractPriceIndexClose(res.json, d); if (val !== null) { priceCloses[d] = val; priceCloseRaw[d] = hash }
         }
       }
-      return res
+      return { ...res, raw_sha256: hash }
     }
     if (calls.length > 0) {
       try {
         scan = await withTimeout(collectLockedScan({ episodeArg: revealEp, lock, sourceCalls: calls.map(c => ({ code: c.code, name: c.name, market: c.market === 'twse' ? 'TWSE' : 'TPEx' })), fetcher: wrappedFetcher, podcastDir, mainline: true }), remMs())
         const ps = priceCloses[dates.recording_close_window.start], pe = priceCloses[dates.recording_close_window.end]
-        if (epNum === 82 && ps && pe) priceBenchmark = { name: '發行量加權股價指數', start_date: dates.recording_close_window.start, start_value: ps, end_date: dates.recording_close_window.end, end_value: pe, return_pct: r4(((pe / ps) - 1) * 100) }
+        const prs = priceCloseRaw[dates.recording_close_window.start], pre = priceCloseRaw[dates.recording_close_window.end]
+        if (epNum === 82 && ps && pe && prs && pre) {
+          priceBenchmark = { name: '發行量加權股價指數', start_date: dates.recording_close_window.start, start_value: ps, end_date: dates.recording_close_window.end, end_value: pe, return_pct: r4(((pe / ps) - 1) * 100), raw_sha256: [prs, pre] }
+        }
       } catch (error) { return handleFetchError(fetchStateFile, epUpper, error, podcastDir, sendAlert, now, write) }
     } else scan = { meta: { price_window: { start: dates.recording_close_window.start, end: dates.recording_close_window.end }, benchmark: null }, rows: [] }
     if (write && fs.existsSync(fetchStateFile)) fs.unlinkSync(fetchStateFile)
@@ -402,6 +600,12 @@ export async function recordFridayPublished({
     if (!write) return { status: 'PREVIEW_PASS', episode: epUpper, reveal_episode: dates.reveal_episode, scoring_population: scoring }
     const officialListBytes = encode(officialList), scoringBytes = encode(scoring)
     const officialPricesBytes = encode({ lock, reveal_scan: scan, ...(priceBenchmark ? { price_index_benchmark: priceBenchmark } : {}) })
+    const rawWrites = {}
+    for (const h of collectScanRawHashes(scan, priceBenchmark)) {
+      const blob = rawBlobs.get(h)
+      if (!blob) fail('RAW_EVIDENCE_MISSING', `${epUpper} 缺官方價格原件：${h}`)
+      rawWrites[`${ep}/${SOURCE_NAME}/data/raw/${h}.json`] = blob
+    }
     const resultDoc = {
       schema: 'friday-published-result/v1', episode: epUpper, reveal_episode: dates.reveal_episode, source: SOURCE_NAME, recorded_at: now.toISOString(),
       source_file: sourceFile.name, source_sha256: sha(sourceRaw), reveal_file: revealFile.name, reveal_sha256: sha(revealRaw),
@@ -411,8 +615,9 @@ export async function recordFridayPublished({
     const resultBytes = encode(resultDoc)
     const historyRow = { episode: epUpper, reveal_episode: dates.reveal_episode, source: SOURCE_NAME, source_sha256: resultDoc.source_sha256, reveal_sha256: resultDoc.reveal_sha256, result_sha256: sha(resultBytes), scoring_sha256: resultDoc.scoring_sha256 }
     fs.mkdirSync(path.join(podcastDir, ep), { recursive: true }); fs.mkdirSync(path.join(podcastDir, revealEp), { recursive: true })
-    commitTransaction(podcastDir, ep, SOURCE_NAME, txArgs, {
+    commitLedgerTransaction(podcastDir, ep, SOURCE_NAME, txArgs, {
       writes: {
+        ...rawWrites,
         [`${ep}/${SOURCE_NAME}/source.json`]: sourceRaw, [`${ep}/${SOURCE_NAME}/reveal.json`]: revealRaw,
         [`${ep}/${SOURCE_NAME}/registry.json`]: registryRaw, [`${ep}/${SOURCE_NAME}/official-list.json`]: officialListBytes,
         [`${ep}/${SOURCE_NAME}/official-prices.json`]: officialPricesBytes, [`${ep}/${SOURCE_NAME}/result.json`]: resultBytes,
@@ -444,7 +649,37 @@ export function verifyFridayPublishedLedger({ podcastDir, episode }) {
   ]) if (actual !== expected) fail('PIN', `${name} SHA 不符`)
   const source = JSON.parse(sourceRaw), reveal = JSON.parse(revealRaw), prices = JSON.parse(pricesRaw)
   const calls = validateOfficialNames(validatePairAndText(source, reveal, ep, revealEp, Date.parse(result.recorded_at)), JSON.parse(officialRaw))
-  if (calls.length > 0) validateRevealScanContract(prices.reveal_scan, prices.lock)
+  if (calls.length > 0) {
+    const issuanceBytes = encode({
+      episode: ep,
+      calls: calls.map(c => ({ kind: 'STOCK', stock_id: c.code, name: c.name, market: c.market === 'twse' ? 'TWSE' : 'TPEx' })),
+    })
+    const issuanceRel = `${ep}/research-mainline-shadow-issuance.json`
+    const verifyLock = {
+      ...prices.lock,
+      scoring_population: { ...prices.lock.scoring_population, source_episode: epUpper },
+      mainline_issuance_ref: { path: issuanceRel, sha256: sha(issuanceBytes) },
+    }
+    validateRevealScanContract(prices.reveal_scan, verifyLock, {
+      podcastDir: path.join(podcastDir, ep, SOURCE_NAME),
+      mainline: true,
+      preview: new Map([[issuanceRel, issuanceBytes]]),
+    })
+    if (epNum === 82) {
+      const pb = prices.price_index_benchmark
+      if (!pb || !Array.isArray(pb.raw_sha256) || pb.raw_sha256.length !== 2) fail('EP82_PRICE_INDEX', 'EP82 缺加權價指數原件 SHA')
+      const [sRaw, eRaw] = pb.raw_sha256.map(h => {
+        if (!HEX64_RE.test(String(h ?? ''))) fail('EP82_PRICE_INDEX', 'EP82 加權價指數原件 SHA 非法')
+        const raw = read(`${ep}/${SOURCE_NAME}/data/raw/${h}.json`)
+        if (sha(raw) !== h) fail('PIN', 'EP82 加權價指數原件 SHA 不符')
+        return JSON.parse(raw)
+      })
+      const sv = extractPriceIndexClose(sRaw, pb.start_date), ev = extractPriceIndexClose(eRaw, pb.end_date)
+      if (sv !== pb.start_value || ev !== pb.end_value || r4(((ev / sv) - 1) * 100) !== pb.return_pct) {
+        fail('EP82_PRICE_INDEX', 'EP82 加權價指數與存檔原件不符')
+      }
+    }
+  }
   const judged = computeJudgedItems(epNum, calls, prices.reveal_scan, reveal, prices.price_index_benchmark ?? null)
   if (judged.mismatches.length) fail('MISMATCH', judged.mismatches.join('；'))
   const scoring = JSON.parse(scoringRaw)

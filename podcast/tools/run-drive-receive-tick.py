@@ -357,20 +357,46 @@ def _send_friday_alert(contract, title, body):
     return 'send_failed'
 
 
+def _fp_latest(pub_dir):
+    files = _fp_files(pub_dir)
+    return files[-1][1] if files else None
+
+
+def _pair_sha_sig(received_root, source_ep, reveal_ep):
+    s = _fp_latest(received_root/source_ep/'cards/published')
+    r = _fp_latest(received_root/reveal_ep/'cards/published')
+    if s is None or r is None: return None
+    return f'{hashlib.sha256(s.read_bytes()).hexdigest()}:{hashlib.sha256(r.read_bytes()).hexdigest()}'
+
+
+def _recorded_pair_sig(podcast_dir, source_ep):
+    p = podcast_dir/source_ep/'friday-published/result.json'
+    if not p.is_file(): return None
+    try:
+        d = json.loads(p.read_bytes())
+        s, r = d.get('source_sha256'), d.get('reveal_sha256')
+        return f'{s}:{r}' if isinstance(s, str) and isinstance(r, str) else None
+    except (ValueError, OSError): return None
+
+
 def _save_friday_published(pub_dir, source_name, raw, now):
     digest = hashlib.sha256(raw).hexdigest()
-    existing = _fp_files(pub_dir)
-    if any(hashlib.sha256(p.read_bytes()).hexdigest() == digest for _, p in existing): return None
-    target_name = f'friday-published-{max([r for r, _ in existing] + [1]) + 1}.json' if (pub_dir/source_name).exists() else source_name
-    _write_json(pub_dir/target_name, raw)
     receipt_path = pub_dir/'receipt.json'
     receipt = json.loads(receipt_path.read_text(encoding='utf-8')) if receipt_path.is_file() else {'schema': 'friday-published-receive/v1', 'files': []}
+    last_same_source = next((item for item in reversed(receipt.get('files', [])) if item.get('source_name') == source_name), None)
+    if last_same_source is not None and last_same_source.get('sha256') == digest: return None
+    if last_same_source is None and (pub_dir/source_name).is_file() and hashlib.sha256((pub_dir/source_name).read_bytes()).hexdigest() == digest:
+        return None
+    existing = _fp_files(pub_dir)
+    target_name = f'friday-published-{max([r for r, _ in existing] + [1]) + 1}.json' if (pub_dir/source_name).exists() else source_name
+    _write_json(pub_dir/target_name, raw)
     receipt['files'].append({'name': target_name, 'source_name': source_name, 'bytes': len(raw), 'sha256': digest, 'received_at': now.isoformat()})
     _write_json(receipt_path, receipt)
     return target_name, digest
 
 
-def _ledger_candidates(registry, received_root, recorded_eps, saved_ep):
+def _ledger_candidates(registry, received_root, podcast_dir, recorded_eps, saved_ep, *, incomplete=(), pending_drift=(), drift_notified=None):
+    drift_notified = drift_notified or {}
     eps = registry.get('episodes') or {}
     by_date = {}
     for k, r in eps.items():
@@ -387,23 +413,34 @@ def _ledger_candidates(registry, received_root, recorded_eps, saved_ep):
                           and int(lk[2:]) > int(k[2:]) and _fp_files(received_root/lk/'cards/published')
                           for lk, lr in eps.items() if re.fullmatch(r'ep[1-9]\d*', lk))
         pair_ready = len(rev_active) == 1 and bool(_fp_files(received_root/rev_active[0]/'cards/published'))
-        if (k not in recorded_eps and (pair_ready or rev_cancelled or later_local)) or (saved_ep and pair_ready and saved_ep in (k, rev_active[0])):
-            out.append(k)
+        if k in incomplete or (len(rev_active) == 1 and rev_active[0] in incomplete): continue
+        if k not in recorded_eps and (pair_ready or rev_cancelled or later_local):
+            out.append((k, rev_active[0] if len(rev_active) == 1 else None))
+        elif k in recorded_eps and pair_ready:
+            rev_ep = rev_active[0]
+            cur_sig, rec_sig = _pair_sha_sig(received_root, k, rev_ep), _recorded_pair_sig(podcast_dir, k)
+            needs_drift = cur_sig is not None and rec_sig is not None and cur_sig != rec_sig and drift_notified.get(k) != cur_sig
+            if saved_ep in (k, rev_ep) or k in pending_drift or needs_drift:
+                out.append((k, rev_ep))
     return out
 
 
 def _record_friday_fetch_timeout(podcast_dir, episode, now, alert_fn):
     state_file = podcast_dir/'data/production-notify/friday-published-fetch'/f'{episode}.json'
-    first_dt = now
+    first_dt, tracker = now, {}
     if state_file.is_file():
         try:
-            parsed = datetime.datetime.fromisoformat(json.loads(state_file.read_text(encoding='utf-8'))['first_failed_at'])
+            tracker = json.loads(state_file.read_text(encoding='utf-8'))
+            if not isinstance(tracker, dict): tracker = {}
+            parsed = datetime.datetime.fromisoformat(tracker['first_failed_at'])
             if parsed.tzinfo is not None and parsed < first_dt: first_dt = parsed
-        except (ValueError, KeyError, OSError): pass
+        except (ValueError, KeyError, OSError): tracker = {}
     else:
         _write_json(state_file, {'first_failed_at': now.isoformat()})
+    if tracker.get('alerted_at'): return
     if (now - first_dt).total_seconds() >= 86400:
-        alert_fn('週五圖卡官方價格抓取逾時', f'{episode.upper()} 連續超過 24 小時抓不到官方價格：子程序逾時')
+        if alert_fn('週五圖卡官方價格抓取逾時', f'{episode.upper()} 連續超過 24 小時抓不到官方價格：子程序逾時') in ('notified', 'deduped', None, True):
+            _write_json(state_file, {'first_failed_at': first_dt.isoformat(), 'alerted_at': now.isoformat()})
 
 
 def run_friday_published_step(contract, now, *, drive_factory=None, send_alert=None, record_ledger=None):
@@ -417,16 +454,17 @@ def run_friday_published_step(contract, now, *, drive_factory=None, send_alert=N
     win_start, mon_noon, win_end = published_window(entry['air_date'], tz)
     if not (win_start <= local < win_end): return None
     lock_path = safe(contract['lock_path']); lock_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path = safe(Path(contract['state_root'])/'friday-published-state.json')
     alert_fn = send_alert or (lambda t, b: _send_friday_alert(contract, t, b))
     received_root = safe(contract['received_root'])
-    saved, candidates, should_poll = [], [], False
+    saved, candidates, should_poll, recorded_eps = [], [], False, set()
     with os.fdopen(os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), 'a') as lock:
         if not stat.S_ISREG(os.fstat(lock.fileno()).st_mode) or os.fstat(lock.fileno()).st_nlink != 1: raise ValueError('RUNTIME_INVALID_LOCK')
         try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError: return {'status': 'BUSY', 'episode': episode}
-        state_path = safe(Path(contract['state_root'])/'friday-published-state.json')
         state = json.loads(state_path.read_text(encoding='utf-8')) if state_path.is_file() else {}
         pub_dir, last_str = received_root/episode/'cards/published', state.get('last_drive_check_at')
+        incomplete = set(state.get('incomplete_poll_episodes', []))
         try: elapsed = (now - datetime.datetime.fromisoformat(last_str)).total_seconds() if isinstance(last_str, str) else 3600
         except ValueError: elapsed = 3600
         should_poll = elapsed >= 3600 or elapsed < 0
@@ -449,8 +487,12 @@ def run_friday_published_step(contract, now, *, drive_factory=None, send_alert=N
                             if saved_item := _save_friday_published(pub_dir, row['title'], raw, now):
                                 saved.append(saved_item[0])
                 finally: drive.close()
+                incomplete.discard(episode)
+                state['incomplete_poll_episodes'] = sorted(incomplete)
                 state['last_drive_success_at'] = now.isoformat(); _write_json(state_path, state)
             except Exception as error:
+                incomplete.add(episode)
+                state['incomplete_poll_episodes'] = sorted(incomplete); _write_json(state_path, state)
                 print('FRIDAY_PUBLISHED_POLL_WARN error=' + type(error).__name__, file=sys.stderr)
         alerted, dirty = state.setdefault('format_alerted', []), False
         for _, fp_path in _fp_files(pub_dir):
@@ -468,20 +510,55 @@ def run_friday_published_step(contract, now, *, drive_factory=None, send_alert=N
         history_path = podcast_dir/'tools/biaotai-history.json'
         try: recorded_eps = {str(r.get('episode', '')).lower() for r in json.loads(history_path.read_bytes()).get('friday_published_results', []) if isinstance(r, dict)} if history_path.is_file() else set()
         except (ValueError, OSError): recorded_eps = set()
-        candidates = _ledger_candidates(registry, received_root, recorded_eps, episode if saved else None)
-    ledger_runs = []
-    for k in candidates:
-        if record_ledger is not None: ledger_runs.append(record_ledger(k))
+        candidates = _ledger_candidates(
+            registry, received_root, podcast_dir, recorded_eps, episode if saved else None,
+            incomplete=incomplete, pending_drift=set(state.get('pending_drift_episodes', [])),
+            drift_notified=state.get('drift_notified', {}),
+        )
+    ledger_runs, drift_updates = [], []
+    for k, rev_ep in candidates:
+        cur_sig = _pair_sha_sig(received_root, k, rev_ep) if rev_ep else None
+        res_obj = None
+        if record_ledger is not None:
+            res_obj = record_ledger(k)
+            ledger_runs.append(res_obj)
         else:
             try:
                 proc = subprocess.run([contract['node_binary'], str(ROOT/'podcast/tools/record-friday-published.mjs'),
                                        k, '--write', '--podcast-dir', str(podcast_dir), '--received-root', str(received_root)],
                                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, check=False)
                 ledger_runs.append({'episode': k, 'exit': proc.returncode})
+                try: res_obj = json.loads(proc.stdout.decode('utf-8'))
+                except (ValueError, UnicodeError): res_obj = None
             except subprocess.TimeoutExpired:
                 _record_friday_fetch_timeout(podcast_dir, k, now, alert_fn)
                 ledger_runs.append({'episode': k, 'timeout': True})
             except Exception as error: print('FRIDAY_PUBLISHED_LEDGER_WARN error=' + type(error).__name__, file=sys.stderr)
+        if k in recorded_eps:
+            st = res_obj.get('status') if isinstance(res_obj, dict) else None
+            act = res_obj.get('alert_action') if isinstance(res_obj, dict) else None
+            if (st == 'POST_LEDGER_DRIFT' and act in ('notified', 'deduped', 'disabled', 'no_channel')) or st in ('ALREADY_RECORDED', 'RECORDED'):
+                drift_updates.append((k, cur_sig, True))
+            else:
+                drift_updates.append((k, cur_sig, False))
+    if drift_updates:
+        try:
+            with os.fdopen(os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), 'a') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                state = json.loads(state_path.read_text(encoding='utf-8')) if state_path.is_file() else {}
+                pending = set(state.get('pending_drift_episodes', []))
+                notified = dict(state.get('drift_notified', {}))
+                for k, cur_sig, done in drift_updates:
+                    if done:
+                        pending.discard(k)
+                        if cur_sig: notified[k] = cur_sig
+                    else:
+                        pending.add(k)
+                state['pending_drift_episodes'] = sorted(pending)
+                state['drift_notified'] = notified
+                _write_json(state_path, state)
+        except Exception as error:
+            print('FRIDAY_PUBLISHED_DRIFT_STATE_WARN error=' + type(error).__name__, file=sys.stderr)
     return {'status': 'CHECKED', 'episode': episode, 'polled': should_poll, 'saved': saved, 'ledger_runs': ledger_runs}
 
 

@@ -482,6 +482,99 @@ class FridayPublishedReceiveTests(unittest.TestCase):
             self.assertEqual(len(alerts), 1)
             self.assertIn('逾時', alerts[0][1])
 
+            # m1: hour 25 must NOT resend the 24h timeout alert
+            with patch.object(m.subprocess, 'run', side_effect=timeout_run):
+                m.run_tick(
+                    c, Path(c['podcast_dir']) / 'contract.json',
+                    now=dt.datetime.fromisoformat('2027-01-11T19:05:00+08:00'),
+                    drive_factory=open_drive, friday_alert=alert,
+                )
+            self.assertEqual(len(alerts), 1)
+
+    def test_r2_m1_partial_download_holds_ledger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, c, drive, alerts, recorded, open_drive, alert, record = self.setup_env(Path(tmp))
+            ep86_dir = Path(c['received_root']) / 'ep86/cards/published'
+            ep86_dir.mkdir(parents=True)
+            (ep86_dir / 'friday-published.json').write_bytes(encoded(valid_payload('EP86', published_at='2027-01-03T18:00:00+08:00')))
+            drive.put_published('ep88', 'friday-published.json', encoded(valid_payload('EP88', publication_id='pub-1')))
+            rev2_id = drive.put_published('ep88', 'friday-published-2.json', encoded(valid_payload('EP88', publication_id='pub-2')))
+            orig_raw = drive.raw
+            fail_rev2 = [True]
+
+            def flaky_raw(meta):
+                if fail_rev2[0] and meta['id'] == rev2_id:
+                    raise TimeoutError('rev2 download failed')
+                return orig_raw(meta)
+
+            drive.raw = flaky_raw
+            self.tick(m, c, '2027-01-10T18:00:00+08:00', open_drive, alert, record)
+            self.assertEqual(recorded, [])
+            # 5 minutes later, still incomplete -> must NOT run old rev1
+            self.tick(m, c, '2027-01-10T18:05:00+08:00', open_drive, alert, record)
+            self.assertEqual(recorded, [])
+            # Next hour, rev2 succeeds -> now ledger runs
+            fail_rev2[0] = False
+            self.tick(m, c, '2027-01-10T19:00:00+08:00', open_drive, alert, record)
+            self.assertEqual(recorded, ['ep86'])
+
+    def test_r2_m2_a_b_a_reversion_keeps_latest_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, c, drive, alerts, recorded, open_drive, alert, record = self.setup_env(Path(tmp))
+            raw_a = encoded(valid_payload('EP88', publication_id='pub-a'))
+            raw_b = encoded(valid_payload('EP88', publication_id='pub-b'))
+            pub_dir = Path(c['received_root']) / 'ep88/cards/published'
+            drive.put_published('ep88', 'friday-published.json', raw_a, file_id='file-ep88-main')
+            self.tick(m, c, '2027-01-10T18:00:00+08:00', open_drive, alert, record)
+            drive.put_published('ep88', 'friday-published.json', raw_b, file_id='file-ep88-main')
+            self.tick(m, c, '2027-01-10T19:01:00+08:00', open_drive, alert, record)
+            drive.put_published('ep88', 'friday-published.json', raw_a, file_id='file-ep88-main')
+            res3 = self.tick(m, c, '2027-01-10T20:02:00+08:00', open_drive, alert, record)
+            self.assertEqual(res3['friday_published']['saved'], ['friday-published-3.json'])
+            self.assertEqual((pub_dir / 'friday-published-3.json').read_bytes(), raw_a)
+            # Re-polling unchanged A does NOT create -4.json
+            res4 = self.tick(m, c, '2027-01-10T21:03:00+08:00', open_drive, alert, record)
+            self.assertEqual(res4['friday_published']['saved'], [])
+            self.assertFalse((pub_dir / 'friday-published-4.json').exists())
+
+    def test_r2_m6_post_ledger_drift_retries_until_notified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, c, drive, alerts, recorded, open_drive, alert, record = self.setup_env(Path(tmp))
+            raw_src = encoded(valid_payload('EP86', published_at='2027-01-03T18:00:00+08:00'))
+            raw_rev = encoded(valid_payload('EP88', publication_id='pub-1'))
+            for ep, raw in (('ep86', raw_src), ('ep88', raw_rev)):
+                d = Path(c['received_root']) / ep / 'cards/published'
+                d.mkdir(parents=True, exist_ok=True)
+                (d / 'friday-published.json').write_bytes(raw)
+            res_dir = Path(c['podcast_dir']) / 'ep86/friday-published'
+            res_dir.mkdir(parents=True, exist_ok=True)
+            (res_dir / 'result.json').write_text(json.dumps({
+                'source_sha256': hashlib.sha256(raw_src).hexdigest(),
+                'reveal_sha256': hashlib.sha256(raw_rev).hexdigest(),
+            }))
+            history = Path(c['podcast_dir']) / 'tools/biaotai-history.json'
+            history.parent.mkdir(parents=True, exist_ok=True)
+            history.write_text(json.dumps({'schema_version': 1, 'weeks': [], 'friday_published_results': [{'episode': 'EP86'}]}))
+            drive.put_published('ep88', 'friday-published-2.json', encoded(valid_payload('EP88', publication_id='pub-2')))
+            outcomes = iter([
+                {'status': 'POST_LEDGER_DRIFT', 'alert_action': 'send_failed'},
+                {'status': 'POST_LEDGER_DRIFT', 'alert_action': 'notified'},
+            ])
+            calls = []
+
+            def drift_ledger(ep):
+                calls.append(ep)
+                return next(outcomes)
+
+            self.tick(m, c, '2027-01-10T18:00:00+08:00', open_drive, alert, drift_ledger)
+            self.assertEqual(calls, ['ep86'])
+            # Retries 5 minutes later after send_failed
+            self.tick(m, c, '2027-01-10T18:05:00+08:00', open_drive, alert, drift_ledger)
+            self.assertEqual(calls, ['ep86', 'ep86'])
+            # Stops retrying once notified
+            self.tick(m, c, '2027-01-10T18:10:00+08:00', open_drive, alert, drift_ledger)
+            self.assertEqual(calls, ['ep86', 'ep86'])
+
 
 if __name__ == '__main__':
     unittest.main()

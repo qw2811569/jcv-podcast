@@ -155,6 +155,18 @@ test('Part 3: audit verifies friday-published with cache and detects tampered of
   fs.appendFileSync(path.join(f.root, 'ep82/friday-published/official-prices.json'), '\n')
   await assert.rejects(() => inspectAppCardLedger({ podcastDir: f.root, episode: 'ep82', verifyFridayPublished, sourceFingerprint: verifierSourceFingerprint }), /SHA/u)
   assert.equal(checks, 2)
+
+  // Restore official-prices.json -> cache matches again; then delete a raw file -> cache MUST miss and throw
+  const pricesFile = path.join(f.root, 'ep82/friday-published/official-prices.json')
+  fs.writeFileSync(pricesFile, fs.readFileSync(pricesFile, 'utf8').slice(0, -1))
+  const recached = await inspectAppCardLedger({ podcastDir: f.root, episode: 'ep82', verifyFridayPublished, sourceFingerprint: verifierSourceFingerprint })
+  assert.equal(recached.ledger.verification, 'CACHED_SETTLED_UNCHANGED')
+  assert.equal(checks, 2)
+  const rawDir = path.join(f.root, 'ep82/friday-published/data/raw')
+  const rawName = fs.readdirSync(rawDir).find(n => n.endsWith('.json'))
+  fs.unlinkSync(path.join(rawDir, rawName))
+  await assert.rejects(() => inspectAppCardLedger({ podcastDir: f.root, episode: 'ep82', verifyFridayPublished, sourceFingerprint: verifierSourceFingerprint }), /raw/u)
+  assert.equal(checks, 3)
 })
 
 test('Part 3: audit includes recent two aired Fridays as MISSING without sending new Telegrams', async t => {
@@ -168,8 +180,32 @@ test('Part 3: audit includes recent two aired Fridays as MISSING without sending
   assert.deepEqual(result.results.map(r => r.episode), ['ep80', 'ep82'])
   for (const row of result.results) {
     assert.equal(row.ledger.status, 'MISSING')
+    assert.match(row.error, /沒有路線檔，也還沒入帳/u)
+    assert.match(row.next_action, /friday-published\.json/u)
   }
   assert.equal(notified.length, 0, 'newly listed recent Fridays must not trigger new Telegrams')
+})
+
+test('M7: Friday morning in_production episode is NOT counted before airing', async t => {
+  const f = setupAuditFixture(t)
+  const reg = JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json'), 'utf8'))
+  reg.episodes.ep84.status = 'in_production'
+  f.writeJson('episode-registry.json', reg)
+  const morning = await auditAppCardLedgers({
+    podcastDir: f.root,
+    now: new Date('2026-12-25T08:00:00+08:00'),
+    notify: async () => { throw new Error('must not notify newly listed Fridays') },
+  })
+  assert.deepEqual(morning.results.map(r => r.episode), ['ep80', 'ep82'])
+
+  reg.episodes.ep84.status = 'published'
+  f.writeJson('episode-registry.json', reg)
+  const aired = await auditAppCardLedgers({
+    podcastDir: f.root,
+    now: new Date('2026-12-25T20:00:00+08:00'),
+    notify: async () => { throw new Error('must not notify newly listed Fridays') },
+  })
+  assert.deepEqual(aired.results.map(r => r.episode), ['ep82', 'ep84'])
 })
 
 test('M6: corrupt friday-release-route.json in original window still triggers RELEASE_BLOCKED notification', async t => {

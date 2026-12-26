@@ -904,3 +904,153 @@ test('R1 regressions: M1 verdict binding, t11 中 boundary, M2 code:null guard, 
   assert.equal(afterRecoveryFail.status, 'FETCH_PENDING')
   assert.equal(fReset.alerts.length, alertsAfterMismatch)
 })
+
+test('R2 regressions: B1 byte-preserving history, M3 reveal.next, M4 memory fetcher, M5 pinned raw verify, M6 alert_action', async t => {
+  const { recordFridayPublished, verifyFridayPublishedLedger } = await import('./lib/friday-published-ledger.mjs')
+  const baseNow = new Date('2027-01-03T19:00:00+08:00')
+
+  // B1: copy REAL biaotai-history.json (contains .0 floats!) and confirm 0 bytes changed in old lists
+  const realHistoryPath = path.join(TOOLS_DIR, 'biaotai-history.json')
+  const realHistoryBefore = fs.readFileSync(realHistoryPath, 'utf8')
+  const fb = makeFixture(t)
+  fs.writeFileSync(path.join(fb.root, 'tools/biaotai-history.json'), realHistoryBefore)
+  fb.writePublished('ep84', 'friday-published.json', fb.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fb.writePublished('ep86', 'friday-published.json', fb.revealPayload('ep86', THREE_LAST_VALID))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fb.root, receivedRoot: fb.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fb.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }), sendAlert: fb.sendAlert,
+  })).status, 'RECORDED')
+  const after1 = fs.readFileSync(path.join(fb.root, 'tools/biaotai-history.json'), 'utf8')
+  const prefixBefore = realHistoryBefore.slice(0, realHistoryBefore.lastIndexOf('}')).trimEnd()
+  assert.ok(after1.startsWith(prefixBefore), 'B1: every byte of original biaotai-history.json before closing brace must be preserved')
+  assert.ok(after1.includes('.0'), 'B1: trailing .0 floats preserved verbatim')
+
+  // Append a 2nd episode and confirm old bytes before friday_published_results remain identical
+  const reg2 = readJson(path.join(fb.root, 'episode-registry.json'))
+  reg2.episodes.ep88 = { episode: 88, air_date: '2027-01-08', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep87', status: 'published', exception: null }
+  fb.writeJson('episode-registry.json', reg2)
+  fb.writePublished('ep86', 'friday-published-2.json', fb.sourcePayload('ep86', THREE_PLUS_EMPTY_NEXT, { published_at: '2027-01-03T18:00:00+08:00', publication_id: 'pub-86-next' }))
+  fb.writePublished('ep88', 'friday-published.json', fb.revealPayload('ep88', THREE_LAST_VALID, { published_at: '2027-01-10T18:00:00+08:00' }))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fb.root, receivedRoot: fb.receivedRoot, episodeArg: 'ep86',
+    write: true, now: new Date('2027-01-10T19:00:00+08:00'),
+    fetchOfficialList: fb.fetchOfficialList,
+    fetcher: makeFetcher({
+      startDate: '2026-12-31', endDate: '2027-01-08',
+      sessionDates: ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+      closedDates: ['2027-01-01'], closes: THREE_CLOSES,
+    }),
+    sendAlert: fb.sendAlert,
+  })).status, 'RECORDED')
+  const after2 = fs.readFileSync(path.join(fb.root, 'tools/biaotai-history.json'), 'utf8')
+  assert.ok(after2.startsWith(prefixBefore), 'B1: second append still preserves all original bytes')
+  assert.equal(JSON.parse(after2).friday_published_results.length, 2)
+
+  // M3: reveal.next with code:null on stock name or missing code key -> INVALID
+  for (const [label, badRow] of [
+    ['reveal-next-null-stock', { pos: '偷偷埋伏', code: null, name: '測試甲' }],
+    ['reveal-next-missing-code', { pos: '偷偷埋伏', stock_id: '9999', name: '測試甲' }],
+  ]) {
+    const fm3 = makeFixture(t)
+    fm3.writePublished('ep84', 'friday-published.json', fm3.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+    fm3.writePublished('ep86', 'friday-published.json', fm3.revealPayload('ep86', THREE_LAST_VALID, {
+      next: [
+        badRow,
+        { pos: '追高別上', code: null, name: '空手' },
+        { pos: '流出要避', code: null, name: '空手' },
+        { pos: '看戲別當佈局', code: null, name: '空手' },
+      ],
+    }))
+    const res = await recordFridayPublished({
+      podcastDir: fm3.root, receivedRoot: fm3.receivedRoot, episodeArg: 'ep84',
+      write: true, now: baseNow, fetchOfficialList: fm3.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }), sendAlert: fm3.sendAlert,
+    })
+    assert.equal(res.status, 'INVALID', label)
+    assert.equal(fs.existsSync(path.join(fm3.root, 'ep84/friday-published')), false, label)
+    assert.equal(fm3.alerts.length, 1, label)
+  }
+
+  // M4: write:false with default in-memory fetcher writes zero cache/raw files to podcastDir or repo
+  const fm4 = makeFixture(t)
+  fm4.writePublished('ep84', 'friday-published.json', fm4.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fm4.writePublished('ep86', 'friday-published.json', fm4.revealPayload('ep86', THREE_LAST_VALID))
+  const mockFetcher = makeFetcher({ closes: THREE_CLOSES })
+  const repoCacheDir = path.join(TOOLS_DIR, '../.cache/official')
+  const repoRawDir = path.join(TOOLS_DIR, '../data/raw')
+  const countFiles = dir => fs.existsSync(dir) ? fs.readdirSync(dir).length : 0
+  const cacheBefore = countFiles(repoCacheDir), rawBefore = countFiles(repoRawDir)
+  const origFetch = globalThis.fetch
+  globalThis.fetch = async url => {
+    const { json } = await mockFetcher(url)
+    return new Response(JSON.stringify(json), { status: 200, headers: { 'content-type': 'application/json' } })
+  }
+  try {
+    const preview = await recordFridayPublished({
+      podcastDir: fm4.root, receivedRoot: fm4.receivedRoot, episodeArg: 'ep84',
+      write: false, now: baseNow, fetchOfficialList: fm4.fetchOfficialList, sendAlert: fm4.sendAlert,
+    })
+    assert.equal(preview.status, 'PREVIEW_PASS')
+  } finally {
+    globalThis.fetch = origFetch
+  }
+  assert.equal(fs.existsSync(path.join(fm4.root, '.cache')), false)
+  assert.equal(fs.existsSync(path.join(fm4.root, 'data/raw')), false)
+  assert.equal(countFiles(repoCacheDir), cacheBefore)
+  assert.equal(countFiles(repoRawDir), rawBefore)
+
+  // M5: saved raw files exist; deleting or tampering one makes verifyFridayPublishedLedger throw
+  const rawDir = path.join(fb.root, 'ep84/friday-published/data/raw')
+  const rawFiles = fs.readdirSync(rawDir).filter(f => f.endsWith('.json'))
+  assert.ok(rawFiles.length > 0, 'M5: raw official evidence files must be saved')
+  const victim = path.join(rawDir, rawFiles[0])
+  const victimBackup = fs.readFileSync(victim)
+  fs.unlinkSync(victim)
+  assert.throws(() => verifyFridayPublishedLedger({ podcastDir: fb.root, episode: 'ep84' }), /raw/u)
+  fs.writeFileSync(victim, Buffer.concat([victimBackup, Buffer.from(' ')]))
+  assert.throws(() => verifyFridayPublishedLedger({ podcastDir: fb.root, episode: 'ep84' }), /SHA/u)
+  fs.writeFileSync(victim, victimBackup)
+  assert.equal(verifyFridayPublishedLedger({ podcastDir: fb.root, episode: 'ep84' }).status, 'VERIFIED')
+
+  // M5 EP82: deleting EP82 price-index raw file throws
+  const f82 = makeFixture(t, { sourceEp: 'ep82', revealEp: 'ep84', sourceAir: '2026-12-18', revealAir: '2026-12-25' })
+  const next82 = [
+    { pos: '偷偷埋伏', code: '9999', name: '測試甲' },
+    { pos: '追高別上', code: null, name: '空手' },
+    { pos: '流出要避', code: null, name: '空手' },
+    { pos: '看戲別當佈局', code: null, name: '空手' },
+  ]
+  f82.writePublished('ep82', 'friday-published.json', f82.sourcePayload('ep82', next82, { published_at: '2026-12-20T18:00:00+08:00' }))
+  f82.writePublished('ep84', 'friday-published.json', f82.revealPayload('ep84', [
+    { pos: '偷偷埋伏', code: '9999', name: '測試甲', verdict: '中' },
+  ], { published_at: '2026-12-27T18:00:00+08:00' }))
+  const f82Res = await recordFridayPublished({
+    podcastDir: f82.root, receivedRoot: f82.receivedRoot, episodeArg: 'ep82',
+    write: true, now: new Date('2026-12-27T19:00:00+08:00'),
+    fetchOfficialList: f82.fetchOfficialList,
+    fetcher: makeFetcher({
+      startDate: '2026-12-18', endDate: '2026-12-24',
+      sessionDates: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+      closedDates: ['2026-12-25'], closes: { '9999': { start: 100, end: 115 } },
+      benchmarkTotal: { start: 10000, end: 10050 }, benchmarkPrice: { start: 10000, end: 10050 },
+    }),
+    sendAlert: f82.sendAlert,
+  })
+  assert.equal(f82Res.status, 'RECORDED')
+  assert.equal(verifyFridayPublishedLedger({ podcastDir: f82.root, episode: 'ep82' }).status, 'VERIFIED')
+  const prices82 = readJson(path.join(f82.root, 'ep82/friday-published/official-prices.json'))
+  const pbFile = path.join(f82.root, 'ep82/friday-published/data/raw', `${prices82.price_index_benchmark.raw_sha256[0]}.json`)
+  fs.unlinkSync(pbFile)
+  assert.throws(() => verifyFridayPublishedLedger({ podcastDir: f82.root, episode: 'ep82' }), /raw/u)
+
+  // M6: POST_LEDGER_DRIFT returns alert_action from sendAlert
+  fb.writePublished('ep86', 'friday-published-2.json', fb.revealPayload('ep86', [
+    { ...THREE_LAST_VALID[0], verdict: '中' }, THREE_LAST_VALID[1], THREE_LAST_VALID[2],
+  ], { publication_id: 'pub-ep86-drift' }))
+  const driftRes = await recordFridayPublished({
+    podcastDir: fb.root, receivedRoot: fb.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fb.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }),
+    sendAlert: async () => ({ action: 'send_failed' }),
+  })
+  assert.equal(driftRes.status, 'POST_LEDGER_DRIFT')
+  assert.equal(driftRes.alert_action, 'send_failed')
+})
