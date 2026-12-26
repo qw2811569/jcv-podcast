@@ -16,7 +16,7 @@ def discover_tests(root):
     )
     return {
         line for line in raw.splitlines()
-        if line and not line.startswith(EXCLUDED_PREFIXES) and TEST_NAME_RE.fullmatch(PurePosixPath(line).name)
+        if line and not line.startswith(EXCLUDED_PREFIXES) and TEST_NAME_RE.fullmatch(PurePosixPath(line).name) and (root / line).is_file()
     }
 
 def load_inventory(root):
@@ -48,7 +48,7 @@ def cmd_check(root):
         group = meta.get('group') if isinstance(meta, dict) else None
         if group not in GROUPS:
             errors.append(f'INVALID_GROUP: {f} -> group={group!r}; use fast/rest/local/excluded')
-        elif group == 'excluded' and not str(meta.get('reason', '')).strip():
+        elif group == 'excluded' and not (isinstance(meta.get('reason'), str) and meta['reason'].strip()):
             errors.append(f'NO_REASON: {f} -> excluded entry must include a non-empty reason')
         elif group == 'fast' and not is_fast_referenced(f, wf_text, test_ci_cmd):
             errors.append(f'UNRUN_FAST: {f} -> not found in podcast-ci.yml or package.json test:ci')
@@ -77,13 +77,14 @@ def parse_result(path_str, rc, stdout, stderr):
     sk = re.search(r'\bskipped=(\d+)', combined)
     skipped = int(sk.group(1)) if sk else 0
     if rc != 0:
-        return 'FAIL', tests, max(tests - skipped, 0), skipped
+        bad = sum(int(x) for x in re.findall(r'\b(?:failures|errors)=(\d+)', combined))
+        return 'FAIL', tests, max(tests - skipped - bad, 0), skipped
     if tests == 0:
         return 'ZERO_TESTS', 0, 0, 0
     return ('ALL_SKIPPED', tests, 0, skipped) if skipped >= tests else ('PASS', tests, tests - skipped, skipped)
 
 def run_one(root, path_str, meta):
-    cmd = ['node', '--test', '--test-reporter=tap', str(root / path_str)] if path_str.endswith('.mjs') else [sys.executable, str(root / path_str)]
+    cmd = ['node', '--test-reporter=tap', str(root / path_str)] if path_str.endswith('.mjs') else [sys.executable, str(root / path_str)]
     cwd = root / meta['cwd'] if meta.get('cwd') else root
     env = os.environ.copy()
     if meta.get('cwd'):

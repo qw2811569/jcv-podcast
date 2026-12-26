@@ -222,6 +222,7 @@ jobs:
           node --test podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs podcast/tools/previous-friday.test.mjs podcast/tools/lib/previous-friday.test.mjs podcast/tools/previous-friday-callers.test.mjs podcast/tools/test-isolated-runtime.test.mjs podcast/tools/export-scorecard-source.test.mjs podcast/tools/lane-health-watch.test.mjs
 
   tests-rest:
+    name: ${{ contains(fromJSON('["labeled","unlabeled","ready_for_review","converted_to_draft","submitted"]'), github.event.action) && format('merge-syntax-rest-{0}', matrix.shard) || format('tests-rest ({0})', matrix.shard) }}
     if: ${{ (github.event_name != 'pull_request_review' || github.event.review.state == 'approved') && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'ready-to-merge') }}
     runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     timeout-minutes: 20
@@ -263,6 +264,7 @@ jobs:
         run: python3 scripts/ci/run_test_inventory.py run rest ${{ matrix.shard }} 2
 
   tests-local:
+    name: ${{ contains(fromJSON('["labeled","unlabeled","ready_for_review","converted_to_draft","submitted"]'), github.event.action) && 'merge-syntax-local' || 'tests-local' }}
     if: ${{ (github.event_name != 'pull_request_review' || github.event.review.state == 'approved') && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'ready-to-merge') }}
     runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     timeout-minutes: 20

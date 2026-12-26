@@ -21,7 +21,8 @@ class BudgetWorkflow(unittest.TestCase):
         self.assertNotIn('needs:', local)
         expressions = {name: re.search(r'^    '+key+r': \$\{\{ (.+) \}\}$', block, re.M)[1]
                        for name, key, block in [('fast_if', 'if', fast), ('fast_name', 'name', fast),
-                                                ('rest_if', 'if', rest), ('local_if', 'if', local), ('app_if', 'if', app)]}
+                                                ('rest_if', 'if', rest), ('rest_name', 'name', rest),
+                                                ('local_if', 'if', local), ('local_name', 'name', local), ('app_if', 'if', app)]}
         expressions['cancel'] = re.search(r'^  cancel-in-progress: \$\{\{ (.+) \}\}$', source, re.M)[1]
         group = re.search(r'^  group: (.+)$', source, re.M)[1]
         cases = []
@@ -57,6 +58,11 @@ for(const row of cases){
  assert.equal(evaluate(expressions.rest_if,row.context),row.expected_fast);
  assert.equal(evaluate(expressions.local_if,row.context),row.expected_fast);
  assert.equal(evaluate(expressions.fast_name,row.context),row.expected_name);
+ const isMeta=row.expected_name==='merge-syntax';
+ assert.equal(evaluate(expressions.local_name,row.context),isMeta?'merge-syntax-local':'tests-local');
+ for(const shard of [1,2]){
+  assert.equal(evaluate(expressions.rest_name,{...row.context,matrix:{shard}}),isMeta?`merge-syntax-rest-${shard}`:`tests-rest (${shard})`);
+ }
  assert.equal(evaluate(expressions.app_if,row.context),row.expected_heavy);
  assert.equal(evaluate(expressions.cancel,row.context),row.context.github.event_name!=='push');
 }

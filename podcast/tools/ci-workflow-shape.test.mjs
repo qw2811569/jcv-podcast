@@ -160,6 +160,8 @@ test('tests-rest 與 tests-local 與 fast 平行跑完整測試名單並安裝�
     assert.ok(block.includes(runCmd), `${name} 缺 ${runCmd}`)
   }
   assert.match(rest.split('    steps:')[0], /shard:\s*\[1,\s*2\]/u)
+  assert.match(rest.split('    steps:')[0], /name:.*merge-syntax-rest-\{0\}.*matrix\.shard/u)
+  assert.match(local.split('    steps:')[0], /name:.*merge-syntax-local/u)
 })
 
 test('Python 3.13 app gate 保留相依與原有三份離線測試，fast 紅燈後仍驗', () => {

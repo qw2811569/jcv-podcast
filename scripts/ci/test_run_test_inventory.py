@@ -72,10 +72,20 @@ class TestInventoryCheck(InventoryRepoMixin, unittest.TestCase):
         self.assertIn(rel, res.stderr)
         self.assertIn('MISSING', res.stderr)
 
+    def test_unstaged_deleted_tracked_file_fails(self):
+        rel = 'podcast/tools/deleted.test.mjs'
+        self.track(rel, 'import test from "node:test";\ntest("ok", () => {});\n')
+        self.write_inventory({rel: {'group': 'rest'}})
+        (self.root / rel).unlink()
+        res = run_cli(self.root, 'check')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn('MISSING', res.stderr)
+        self.assertIn(rel, res.stderr)
+
     def test_excluded_requires_non_empty_reason(self):
         rel = 'podcast/tools/skipme.test.mjs'
         self.track(rel, 'import test from "node:test";\ntest("ok", () => {});\n')
-        for meta in ({'group': 'excluded'}, {'group': 'excluded', 'reason': '   '}):
+        for meta in ({'group': 'excluded'}, {'group': 'excluded', 'reason': '   '}, {'group': 'excluded', 'reason': None}):
             self.write_inventory({rel: meta})
             res = run_cli(self.root, 'check')
             self.assertNotEqual(res.returncode, 0)
@@ -124,6 +134,22 @@ class TestInventoryRun(InventoryRepoMixin, unittest.TestCase):
         res = run_cli(self.root, 'run', 'rest', '1', '1')
         self.assertNotEqual(res.returncode, 0)
         self.assertIn('ZERO_TESTS', res.stdout)
+
+    def test_zero_tests_node_fails(self):
+        rel = 'podcast/tools/zero_node.test.mjs'
+        self.track(rel, 'import test from "node:test";\n')
+        self.write_inventory({rel: {'group': 'rest'}})
+        res = run_cli(self.root, 'run', 'rest', '1', '1')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn('ZERO_TESTS', res.stdout)
+
+    def test_python_fail_excludes_failures_from_pass_count(self):
+        rel = 'podcast/tools/test_fail.py'
+        self.track(rel, 'import unittest\nclass T(unittest.TestCase):\n    def test_a(self): self.fail("boom")\nif __name__ == "__main__": unittest.main()\n')
+        self.write_inventory({rel: {'group': 'rest'}})
+        res = run_cli(self.root, 'run', 'rest', '1', '1')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertRegex(res.stdout, rf'FAIL\s+\S+\s+1\s+0\s+0\s+{rel}')
 
     def test_all_skipped_node_fails(self):
         rel = 'podcast/tools/all_skip.test.mjs'
