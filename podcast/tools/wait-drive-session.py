@@ -2,7 +2,7 @@
 """Poll Wednesday 15:35–16:30 (+ supplement to 17:10) / Friday 15:35–16:00 (+ supplement to 16:30) / 18:40–19:35 Taipei; no Drive/model/lane writes."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, base64, datetime, hashlib, importlib.util, json, os, re, stat, subprocess, time
+import argparse, base64, datetime, hashlib, importlib.util, json, os, re, stat, subprocess, time, uuid
 from pathlib import Path
 
 status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file__).parent/'lib/feed-status.py')
@@ -12,7 +12,16 @@ TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 MAC_LOCAL = 'mac-local/v1'
 MAC_TEMPORARY_IO = {'LOCAL_SOURCE_IO_' + code for code in ('EAGAIN', 'EBUSY', 'ESTALE', 'ETIMEDOUT')}
 SNAPSHOT_HISTORY_FILE = 'snapshot-history.jsonl'
+QUARANTINE_DIR = '.snapshot-prune-quarantine'
 _SNAPSHOT_NAME = re.compile(r'^[0-9]{2,}(?:-nobrief)?-snapshot\.json$')
+
+
+def _safe_close(fd, label):
+    """Close an fd without allowing cleanup OSError to abort the feed."""
+    try:
+        os.close(fd)
+    except OSError as error:
+        _warn_snapshot_history(f'SNAPSHOT_CLEANUP_CLOSE_FAILED ({label}): {type(error).__name__}: {error}')
 
 
 def _reject_json_constant(token):
@@ -20,8 +29,9 @@ def _reject_json_constant(token):
 
 
 def _open_run_dir_fd(run_dir, *, expected_identity=None):
-    """Open run_dir without following symlinks and optionally verify (st_dev, st_ino)."""
-    flags = os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+    """Open run_dir non-blocking without following symlinks and optionally verify (st_dev, st_ino)."""
+    flags = (os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0)
+             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
     try:
         dir_fd = os.open(run_dir, flags)
     except OSError as error:
@@ -30,28 +40,32 @@ def _open_run_dir_fd(run_dir, *, expected_identity=None):
         try:
             info = os.fstat(dir_fd)
         except OSError as error:
-            os.close(dir_fd)
+            _safe_close(dir_fd, 'run_dir')
             return None, feed_status.redact(f'{type(error).__name__}: {error}')
         if (info.st_dev, info.st_ino) != expected_identity:
-            os.close(dir_fd)
+            _safe_close(dir_fd, 'run_dir')
             return None, 'RUN_DIR_IDENTITY_CHANGED'
     return dir_fd, None
 
 
 def _read_snapshot_once(path, *, dir_fd=None):
-    """Read a regular snapshot file once with strict JSON and capture its file identity."""
-    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
+    """Read a regular snapshot file once (non-blocking, strict JSON) and capture its file identity."""
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
     target = path.name if dir_fd is not None else path
     fd = os.open(target, flags, dir_fd=dir_fd) if dir_fd is not None else os.open(target, flags)
     try:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode):
             raise ValueError('SNAPSHOT_NOT_REGULAR_FILE')
-    except BaseException:
-        os.close(fd)
-        raise
-    with os.fdopen(fd, 'rb') as source:
-        raw = source.read()
+        chunks = []
+        while True:
+            chunk = os.read(fd, 1024 * 1024)
+            if not chunk:
+                break
+            chunks.append(chunk)
+        raw = b''.join(chunks)
+    finally:
+        _safe_close(fd, 'snapshot')
     size = len(raw)
     if size != info.st_size:
         raise ValueError('SNAPSHOT_CHANGED_DURING_READ')
@@ -68,6 +82,17 @@ def _read_snapshot_once(path, *, dir_fd=None):
     return payload, meta
 
 
+def _identity_matches(info, meta):
+    return (
+        meta is not None
+        and stat.S_ISREG(info.st_mode)
+        and info.st_dev == meta.get('dev')
+        and info.st_ino == meta.get('ino')
+        and info.st_size == meta.get('size')
+        and info.st_mtime_ns == meta.get('mtime_ns')
+    )
+
+
 def _is_valid_snapshot_payload(payload, *, expected_episode, air_date, slot):
     """Confirm parsed snapshot matches expected episode identity, active_episode, air date, and slot."""
     if not isinstance(payload, dict):
@@ -77,7 +102,7 @@ def _is_valid_snapshot_payload(payload, *, expected_episode, air_date, slot):
         return False
     if expected_episode is not None and episode != expected_episode:
         return False
-    if 'active_episode' in payload and payload['active_episode'] != episode:
+    if payload.get('active_episode') != episode:
         return False
     entry = payload.get('registry_entry')
     if not isinstance(entry, dict):
@@ -91,7 +116,7 @@ def _is_valid_snapshot_payload(payload, *, expected_episode, air_date, slot):
 
 def _ready_pinned_snapshot(dir_fd):
     """Return (pinned_path_or_None, receipt_ok) using a pinned directory fd. Fail-safe on error."""
-    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
     try:
         fd = os.open('ready.json', flags, dir_fd=dir_fd)
     except FileNotFoundError:
@@ -101,16 +126,18 @@ def _ready_pinned_snapshot(dir_fd):
     try:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode):
-            os.close(fd)
             return None, False
-    except OSError:
-        os.close(fd)
-        return None, False
-    try:
-        with os.fdopen(fd, 'rb') as source:
-            value = json.loads(source.read(), parse_constant=_reject_json_constant)
+        chunks = []
+        while True:
+            chunk = os.read(fd, 64 * 1024)
+            if not chunk:
+                break
+            chunks.append(chunk)
+        value = json.loads(b''.join(chunks), parse_constant=_reject_json_constant)
     except (OSError, ValueError):
         return None, False
+    finally:
+        _safe_close(fd, 'ready.json')
     if not isinstance(value, dict):
         return None, False
     pinned = value.get('formal_snapshot')
@@ -126,40 +153,91 @@ def _warn_snapshot_history(message):
         pass
 
 
-def _open_snapshot_history(dir_fd):
-    """Open snapshot-history.jsonl non-blocking via dir_fd and verify it is a regular file."""
+def _open_snapshot_history(dir_fd, *, protected_inodes, history_identity=None):
+    """Open snapshot-history.jsonl non-blocking via dir_fd; refuse symlinks, FIFOs, hardlinks, and aliases."""
     flags = (os.O_CREAT | os.O_APPEND | os.O_WRONLY
              | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
     try:
         fd = os.open(SNAPSHOT_HISTORY_FILE, flags, 0o600, dir_fd=dir_fd)
     except OSError as error:
-        return None, feed_status.redact(f'{type(error).__name__}: {error}')
+        return None, None, feed_status.redact(f'{type(error).__name__}: {error}')
     try:
         info = os.fstat(fd)
     except OSError as error:
-        os.close(fd)
-        return None, feed_status.redact(f'{type(error).__name__}: {error}')
+        _safe_close(fd, 'history')
+        return None, None, feed_status.redact(f'{type(error).__name__}: {error}')
     if not stat.S_ISREG(info.st_mode):
-        os.close(fd)
-        return None, 'HISTORY_NOT_REGULAR_FILE'
-    return fd, None
+        _safe_close(fd, 'history')
+        return None, None, 'HISTORY_NOT_REGULAR_FILE'
+    if info.st_nlink != 1:
+        _safe_close(fd, 'history')
+        return None, None, 'HISTORY_HARDLINK_REFUSED'
+    if info.st_uid != os.getuid():
+        _safe_close(fd, 'history')
+        return None, None, 'HISTORY_OWNER_MISMATCH'
+    ident = (info.st_dev, info.st_ino)
+    if ident in protected_inodes:
+        _safe_close(fd, 'history')
+        return None, None, 'HISTORY_ALIAS_PROTECTED_SNAPSHOT'
+    if history_identity is not None and ident != history_identity:
+        _safe_close(fd, 'history')
+        return None, None, 'HISTORY_IDENTITY_CHANGED'
+    return fd, ident, None
+
+
+def _open_quarantine_dir_fd(dir_fd, *, expected_identity=None):
+    """Ensure and open the private per-run quarantine directory via dir_fd."""
+    try:
+        os.mkdir(QUARANTINE_DIR, 0o700, dir_fd=dir_fd)
+    except FileExistsError:
+        pass
+    except OSError as error:
+        return None, None, feed_status.redact(f'{type(error).__name__}: {error}')
+    flags = (os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0)
+             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+    try:
+        q_fd = os.open(QUARANTINE_DIR, flags, dir_fd=dir_fd)
+    except OSError as error:
+        return None, None, feed_status.redact(f'{type(error).__name__}: {error}')
+    try:
+        info = os.fstat(q_fd)
+    except OSError as error:
+        _safe_close(q_fd, 'quarantine_dir')
+        return None, None, feed_status.redact(f'{type(error).__name__}: {error}')
+    ident = (info.st_dev, info.st_ino)
+    if not stat.S_ISDIR(info.st_mode):
+        _safe_close(q_fd, 'quarantine_dir')
+        return None, None, 'QUARANTINE_NOT_DIR'
+    if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+        _safe_close(q_fd, 'quarantine_dir')
+        return None, None, 'QUARANTINE_PERMISSIONS_INVALID'
+    if expected_identity is not None and ident != expected_identity:
+        _safe_close(q_fd, 'quarantine_dir')
+        return None, None, 'QUARANTINE_IDENTITY_CHANGED'
+    return q_fd, ident, None
 
 
 def _write_history_line(fd, entry):
-    """Write one JSONL record to an already-verified regular file fd without raising."""
+    """Write and fsync one JSONL record to a verified regular file fd without raising."""
     line = (json.dumps(entry, ensure_ascii=False) + '\n').encode('utf-8')
     try:
         view = memoryview(line)
         while view:
             written = os.write(fd, view)
             view = view[written:]
+        os.fsync(fd)
         return True, None
     except OSError as error:
         return False, feed_status.redact(f'{type(error).__name__}: {error}')
 
 
-def _prune_superseded_snapshots(run_dir, owned_snapshots, *, keep_paths, replaced_by, run_identity=None):
-    """Delete superseded snapshots created in this run using dir_fd and inode checks; never raise."""
+def _prune_superseded_snapshots(run_dir, owned_snapshots, *, keep_paths, replaced_by,
+                                run_identity=None, prune_state=None, replaced_by_meta=None):
+    """Delete superseded snapshots created in this run using quarantine rename + inode checks; never raise."""
+    state = prune_state if prune_state is not None else {}
+    if state.get('history_failed'):
+        _warn_snapshot_history('SNAPSHOT_PRUNE_SKIPPED: HISTORY_FAILED_PREVIOUSLY')
+        return
     protected = set(keep_paths) | {replaced_by}
     candidates = [(cand, meta) for cand, meta in list(owned_snapshots.items()) if cand not in protected]
     if not candidates:
@@ -169,6 +247,21 @@ def _prune_superseded_snapshots(run_dir, owned_snapshots, *, keep_paths, replace
         _warn_snapshot_history(f'SNAPSHOT_PRUNE_SKIPPED: {dir_err}')
         return
     try:
+        # Re-verify replaced_by is still the exact verified file before deleting anything old.
+        rep_meta = replaced_by_meta if replaced_by_meta is not None else owned_snapshots.get(replaced_by)
+        if replaced_by.parent != run_dir or not _SNAPSHOT_NAME.fullmatch(replaced_by.name) or rep_meta is None:
+            _warn_snapshot_history('SNAPSHOT_PRUNE_SKIPPED: REPLACED_BY_UNVERIFIED')
+            return
+        try:
+            rep_info = os.lstat(replaced_by.name, dir_fd=dir_fd)
+        except OSError:
+            _warn_snapshot_history('SNAPSHOT_PRUNE_SKIPPED: REPLACED_BY_UNVERIFIED')
+            return
+        if not _identity_matches(rep_info, rep_meta):
+            _warn_snapshot_history('SNAPSHOT_PRUNE_SKIPPED: REPLACED_BY_UNVERIFIED')
+            return
+        replaced_by_id = (rep_info.st_dev, rep_info.st_ino)
+
         pinned, ready_ok = _ready_pinned_snapshot(dir_fd)
         pinned_id = None
         if pinned is not None and pinned.parent == run_dir:
@@ -178,83 +271,169 @@ def _prune_superseded_snapshots(run_dir, owned_snapshots, *, keep_paths, replace
                     pinned_id = (p_info.st_dev, p_info.st_ino)
             except OSError:
                 pinned_id = None
-        history_fd, history_err = _open_snapshot_history(dir_fd)
+
+        protected_inodes = {replaced_by_id}
+        if pinned_id is not None:
+            protected_inodes.add(pinned_id)
+        for meta in owned_snapshots.values():
+            if isinstance(meta, dict) and 'dev' in meta and 'ino' in meta:
+                protected_inodes.add((meta['dev'], meta['ino']))
+
+        history_fd, hist_id, history_err = _open_snapshot_history(
+            dir_fd, protected_inodes=protected_inodes, history_identity=state.get('history_identity'),
+        )
         if history_fd is None:
             _warn_snapshot_history(f'SNAPSHOT_HISTORY_UNAVAILABLE: {history_err}')
             return
+        state['history_identity'] = hist_id
         try:
-            history_writable = True
-            now_taipei = datetime.datetime.now(TAIPEI).isoformat()
-            for candidate, meta in candidates:
-                base = {
-                    'file': candidate.name,
-                    'bytes': meta['size'],
-                    'sha256': meta['sha256'],
-                    'time_taipei': now_taipei,
-                    'replaced_by': replaced_by.name,
-                }
-                def log_event(event):
-                    nonlocal history_writable
-                    if not history_writable:
-                        return
+            q_fd, q_id, q_err = _open_quarantine_dir_fd(
+                dir_fd, expected_identity=state.get('quarantine_identity'),
+            )
+            if q_fd is None:
+                _warn_snapshot_history(f'SNAPSHOT_QUARANTINE_UNAVAILABLE: {q_err}')
+                return
+            state['quarantine_identity'] = q_id
+            try:
+                now_taipei = datetime.datetime.now(TAIPEI).isoformat()
+
+                def write_or_fail(event):
+                    if state.get('history_failed'):
+                        return False
                     ok, write_err = _write_history_line(history_fd, event)
                     if not ok:
-                        history_writable = False
+                        state['history_failed'] = True
                         _warn_snapshot_history(f'SNAPSHOT_HISTORY_WRITE_FAILED: {write_err}')
+                        return False
+                    return True
 
-                if not ready_ok:
-                    log_event({'action': 'snapshot_delete_skipped', **base, 'reason': 'READY_RECEIPT_UNREADABLE'})
-                    continue
-                if pinned is not None and (candidate == pinned or str(candidate) == str(pinned)):
-                    continue
-                owned_snapshots.pop(candidate, None)
-                if candidate.parent != run_dir:
-                    log_event({'action': 'snapshot_delete_skipped', **base, 'reason': 'OUTSIDE_RUN_DIR'})
-                    continue
-                if not _SNAPSHOT_NAME.fullmatch(candidate.name):
-                    log_event({'action': 'snapshot_delete_skipped', **base, 'reason': 'INVALID_SNAPSHOT_NAME'})
-                    continue
-                try:
-                    info = os.lstat(candidate.name, dir_fd=dir_fd)
-                except OSError as error:
-                    log_event({
-                        'action': 'snapshot_delete_failed',
-                        **base,
-                        'error': feed_status.redact(f'{type(error).__name__}: {error}'),
-                    })
-                    continue
-                if stat.S_ISLNK(info.st_mode):
-                    log_event({'action': 'snapshot_delete_skipped', **base, 'reason': 'SYMLINK'})
-                    continue
-                if stat.S_ISDIR(info.st_mode):
-                    log_event({'action': 'snapshot_delete_skipped', **base, 'reason': 'DIRECTORY'})
-                    continue
-                if not stat.S_ISREG(info.st_mode):
-                    log_event({'action': 'snapshot_delete_skipped', **base, 'reason': 'NOT_REGULAR_FILE'})
-                    continue
-                if pinned_id is not None and (info.st_dev, info.st_ino) == pinned_id:
-                    continue
-                if (info.st_dev != meta.get('dev') or info.st_ino != meta.get('ino')
-                        or info.st_size != meta.get('size') or info.st_mtime_ns != meta.get('mtime_ns')):
-                    log_event({'action': 'snapshot_delete_skipped', **base, 'reason': 'SNAPSHOT_IDENTITY_CHANGED'})
-                    continue
-                if not history_writable:
-                    _warn_snapshot_history(f'SNAPSHOT_DELETE_SKIPPED_HISTORY_FAILED: {candidate.name}')
-                    break
-                try:
-                    os.unlink(candidate.name, dir_fd=dir_fd)
-                except OSError as error:
-                    log_event({
-                        'action': 'snapshot_delete_failed',
-                        **base,
-                        'error': feed_status.redact(f'{type(error).__name__}: {error}'),
-                    })
-                    continue
-                log_event({'action': 'snapshot_deleted', **base})
+                for candidate, meta in candidates:
+                    if state.get('history_failed'):
+                        break
+                    base = {
+                        'file': candidate.name,
+                        'bytes': meta['size'],
+                        'sha256': meta['sha256'],
+                        'time_taipei': now_taipei,
+                        'replaced_by': replaced_by.name,
+                    }
+                    if not ready_ok:
+                        if not write_or_fail({'action': 'snapshot_delete_skipped', **base, 'reason': 'READY_RECEIPT_UNREADABLE'}):
+                            break
+                        continue
+                    if pinned is not None and (candidate == pinned or str(candidate) == str(pinned)):
+                        continue
+                    if candidate.parent != run_dir:
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({'action': 'snapshot_delete_skipped', **base, 'reason': 'OUTSIDE_RUN_DIR'}):
+                            break
+                        continue
+                    if not _SNAPSHOT_NAME.fullmatch(candidate.name):
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({'action': 'snapshot_delete_skipped', **base, 'reason': 'INVALID_SNAPSHOT_NAME'}):
+                            break
+                        continue
+                    try:
+                        info = os.lstat(candidate.name, dir_fd=dir_fd)
+                    except OSError as error:
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({
+                            'action': 'snapshot_delete_failed',
+                            **base,
+                            'error': feed_status.redact(f'{type(error).__name__}: {error}'),
+                        }):
+                            break
+                        continue
+                    if stat.S_ISLNK(info.st_mode):
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({'action': 'snapshot_delete_skipped', **base, 'reason': 'SYMLINK'}):
+                            break
+                        continue
+                    if stat.S_ISDIR(info.st_mode):
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({'action': 'snapshot_delete_skipped', **base, 'reason': 'DIRECTORY'}):
+                            break
+                        continue
+                    if not stat.S_ISREG(info.st_mode):
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({'action': 'snapshot_delete_skipped', **base, 'reason': 'NOT_REGULAR_FILE'}):
+                            break
+                        continue
+                    cand_id = (info.st_dev, info.st_ino)
+                    if cand_id == replaced_by_id or (pinned_id is not None and cand_id == pinned_id):
+                        continue
+                    if not _identity_matches(info, meta):
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({'action': 'snapshot_delete_skipped', **base, 'reason': 'SNAPSHOT_IDENTITY_CHANGED'}):
+                            break
+                        continue
+                    # Write durable intent BEFORE moving or deleting the candidate.
+                    if not write_or_fail({'action': 'snapshot_delete_intent', **base}):
+                        break
+                    # Atomically move into private quarantine directory before final verification and unlink.
+                    q_name = f'{uuid.uuid4().hex}-{candidate.name}'
+                    try:
+                        os.rename(candidate.name, q_name, src_dir_fd=dir_fd, dst_dir_fd=q_fd)
+                    except OSError as error:
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({
+                            'action': 'snapshot_delete_failed',
+                            **base,
+                            'error': feed_status.redact(f'{type(error).__name__}: {error}'),
+                        }):
+                            break
+                        continue
+                    try:
+                        q_info = os.lstat(q_name, dir_fd=q_fd)
+                    except OSError as error:
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({
+                            'action': 'snapshot_delete_failed',
+                            **base,
+                            'error': feed_status.redact(f'{type(error).__name__}: {error}'),
+                        }):
+                            break
+                        continue
+                    q_id_entry = (q_info.st_dev, q_info.st_ino)
+                    if (not _identity_matches(q_info, meta)
+                            or q_id_entry == replaced_by_id
+                            or (pinned_id is not None and q_id_entry == pinned_id)):
+                        # Non-clobber restore: only re-link if destination name is absent.
+                        try:
+                            os.link(q_name, candidate.name, src_dir_fd=q_fd, dst_dir_fd=dir_fd)
+                            os.unlink(q_name, dir_fd=q_fd)
+                        except OSError as restore_err:
+                            _warn_snapshot_history(
+                                f'SNAPSHOT_QUARANTINE_RESTORE_SKIPPED ({candidate.name}): {type(restore_err).__name__}: {restore_err}'
+                            )
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({
+                            'action': 'snapshot_delete_skipped',
+                            **base,
+                            'reason': 'SNAPSHOT_IDENTITY_CHANGED_AFTER_QUARANTINE',
+                        }):
+                            break
+                        continue
+                    try:
+                        os.unlink(q_name, dir_fd=q_fd)
+                    except OSError as error:
+                        owned_snapshots.pop(candidate, None)
+                        if not write_or_fail({
+                            'action': 'snapshot_delete_failed',
+                            **base,
+                            'error': feed_status.redact(f'{type(error).__name__}: {error}'),
+                        }):
+                            break
+                        continue
+                    owned_snapshots.pop(candidate, None)
+                    if not write_or_fail({'action': 'snapshot_deleted', **base}):
+                        break
+            finally:
+                _safe_close(q_fd, 'quarantine_dir')
         finally:
-            os.close(history_fd)
+            _safe_close(history_fd, 'history')
     finally:
-        os.close(dir_fd)
+        _safe_close(dir_fd, 'run_dir')
 
 
 def _is_without_brief_vanished(reason):
@@ -464,6 +643,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     pinned_episode = None
     last_snapshot = None
     owned_snapshots = {}
+    prune_state = {}
     local_reason = None
     brief_reason = None
 
@@ -472,7 +652,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         last_snapshot = path
         owned_snapshots[path] = meta
         _prune_superseded_snapshots(
-            run, owned_snapshots, keep_paths={path}, replaced_by=path, run_identity=run_identity,
+            run, owned_snapshots, keep_paths={path}, replaced_by=path,
+            run_identity=run_identity, prune_state=prune_state, replaced_by_meta=meta,
         )
 
     def read_run_snapshot(path):
@@ -482,7 +663,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         try:
             return _read_snapshot_once(path, dir_fd=dir_fd)
         finally:
-            os.close(dir_fd)
+            _safe_close(dir_fd, 'run_dir')
 
     def save_stop(stopped):
         stopped.update(air_date=args.air_date, slot=args.slot,
@@ -804,7 +985,11 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             elif index == 1 and (output/'readiness.json').is_file():
                 details = json.loads((output/'readiness.json').read_text())
             history.record(phase,
-                'ERROR' if (result.returncode or read_error) else details.get('status', 'OK'),
+                ('ERROR' if (result.returncode or read_error) else
+                 (details.get('status') if isinstance(details, dict) and isinstance(details.get('status'), str) and details.get('status') else 'OK'))
+                if index == 0 else
+                (details.get('status') if isinstance(details, dict) and isinstance(details.get('status'), str) and details.get('status')
+                 else ('OK' if result.returncode == 0 else 'ERROR')),
                 error=(collector_error(snapshot, result.stdout+result.stderr) if (index == 0 and result.returncode) else
                        (read_error if read_error else
                         ((result.stdout+result.stderr).decode(errors='replace') if result.returncode else ''))),
