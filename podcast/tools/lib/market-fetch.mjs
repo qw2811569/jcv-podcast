@@ -282,7 +282,7 @@ export function isWeekendCacheKey(cacheKey) {
 
 /** 官方 GET。回傳 { json, fromCache }；forceRefresh 仍會把新版寫回 cache 並凍結 raw。 */
 // `now` 只影響「這個 key 是不是今天」的判斷，預設真實時間；測試注入固定日期，免得週末跑測試變成另一條規則。
-export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, forceRefresh = false, now = new Date() } = {}) {
+export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, forceRefresh = false, now = new Date(), logNoDataStat = true } = {}) {
   fs.mkdirSync(HTTP_CACHE, { recursive: true })
   const cached = path.join(HTTP_CACHE, `${cacheKey}.json`)
   if (!forceRefresh && fs.existsSync(cached)) {
@@ -369,10 +369,14 @@ export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, fo
   // 持久化留在 retry loop **外**。寫檔失敗（EACCES／ENOSPC／EISDIR）是本機問題，
   // 網路那邊已經成功了，回頭重抓一次官方站毫無意義。
   if (isOfficialNoDataResponse(json)) {
-    const statNote = json && typeof json === 'object' && !Array.isArray(json) && json.stat != null
-      ? `（stat=${JSON.stringify(String(json.stat).slice(0, 80))}）`
-      : ''
-    console.error(`[official-fetch] ${cacheKey} 官方回查無資料${statNote}，不寫 cache（可能尚未公布，下一輪重抓）`)
+    if (logNoDataStat) {
+      const statNote = json && typeof json === 'object' && !Array.isArray(json) && json.stat != null
+        ? `（stat=${JSON.stringify(String(json.stat).slice(0, 80))}）`
+        : ''
+      console.error(`[official-fetch] ${cacheKey} 官方回查無資料${statNote}，不寫 cache（可能尚未公布，下一輪重抓）`)
+    } else {
+      console.error(`[official-fetch] ${cacheKey} 官方回空資料，不寫 cache（由上層判定，下一輪重抓）`)
+    }
   } else {
     fs.writeFileSync(cached, JSON.stringify(json))
   }

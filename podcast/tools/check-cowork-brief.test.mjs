@@ -8,6 +8,9 @@ import test from 'node:test'
 
 import { seasonWeeks, writeSeason } from './testlib/industry-season-fixture.mjs'
 import { compareReceipts, latePreviewOnly } from './check-cowork-brief.mjs'
+import { selectTranscript } from './lib/transcript-authority.mjs'
+import { declareFridayReleaseRoute } from './lib/friday-release-route.mjs'
+import { newPreviewGeneration, publishPreviewGeneration } from './lib/biaotai-preview-complete.mjs'
 
 const BUILDER = path.join(import.meta.dirname, 'build-cowork-brief.mjs')
 const CHECKER = path.join(import.meta.dirname, 'check-cowork-brief.mjs')
@@ -461,4 +464,324 @@ test('寫稿 brief 只差早版晚到才算 late preview；夾帶其他差異或
   assert.equal(latePreviewOnly(brief(present), brief(absent)), false)
   assert.equal(latePreviewOnly(brief(absent), brief(absent)), false)
   assert.equal(latePreviewOnly({ ...brief(absent), phase: 'research' }, { ...brief(present), phase: 'research' }), false)
+})
+
+// ── JP-93 補一處：週五研究 brief 重驗允許 --allow-late-preview ───────────────
+function makeLatePreviewFridayFixture(t, { withPreview = false, incompletePreview = false } = {}) {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-late-preview-fri-'))
+  t.after(() => fs.rmSync(workspace, { recursive: true, force: true }))
+  const root = path.join(workspace, 'docs/self-media/podcast')
+  const episodeArg = 'ep962'
+  const airDate = '2026-11-13'
+  fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
+  writeJson(path.join(path.dirname(root), '.podcast-local.json'), {
+    workspaceRoot: workspace,
+    recordingNotionWriter: 'claude-app',
+  })
+  fs.copyFileSync(EPISODE_TYPES, path.join(root, 'tools/episode-types.json'))
+
+  for (const doc of [
+    'episode-workflow.md',
+    'audience-and-tone.md',
+    'voice-profile-奎叔.md',
+    'cowork-workflow.md',
+    'production-guideline.md',
+    'ep-planning-checklist.md',
+    'EPISODE-PLAYBOOK.md',
+    'card-format-system.md',
+    'short-video-tagging.md',
+    'handoff-gate.md',
+    'voice-lexicon-奎叔.md',
+    'pre-write-transcript-review.md',
+  ]) {
+    writeText(path.join(root, doc), `fixture ${doc}`)
+  }
+  writeText(
+    path.join(root, 'editorial-method.md'),
+    'current editorial method\n\n### 未來股價：前瞻獲利、同期間同業與近一年倍數\n\nFixture 前瞻獲利、同期間同業與近一年倍數。\n',
+  )
+  writeText(path.join(root, 'review/error-ledger.jsonl'), '{"status":"open"}')
+  writeText(path.join(root, 'decisions/owner-rulings.jsonl'), '{"id":"R001","owner_words_verbatim":true,"owner_words":"fixture ruling"}')
+  writeJson(path.join(root, 'holdings-disclosure-ledger.json'), { states: ['持倉', '已下車'], events: [] })
+  writeText(path.join(root, `${episodeArg}/holdings-source.md`), 'fixture holdings')
+
+  writeJson(path.join(root, 'episode-registry.json'), {
+    schema_version: 1,
+    active_episode: episodeArg,
+    episodes: {
+      ep960: {
+        episode: 960,
+        air_date: '2026-11-06',
+        weekday: 'fri',
+        slot_type: 'fri',
+        previous_published_episode: 'ep959',
+        status: 'published',
+        exception: null,
+      },
+      ep961: {
+        episode: 961,
+        air_date: '2026-11-11',
+        weekday: 'wed',
+        slot_type: 'wed',
+        previous_published_episode: 'ep960',
+        status: 'published',
+        exception: null,
+      },
+      [episodeArg]: {
+        episode: 962,
+        air_date: airDate,
+        weekday: 'fri',
+        slot_type: 'fri',
+        previous_published_episode: 'ep961',
+        status: 'in_production',
+        exception: null,
+      },
+    },
+  })
+  declareFridayReleaseRoute({ podcastDir: root, now: new Date(`${airDate}T15:30:00+08:00`) })
+  writeText(path.join(root, 'ep961/EP961.txt'), 'fixture prior wed transcript')
+  selectTranscript({
+    podcastDir: root,
+    episode: 'ep961',
+    path: 'ep961/EP961.txt',
+    sha256: sha256File(path.join(root, 'ep961/EP961.txt')),
+    reason: 'fixture selected transcript',
+    selectedBy: 'test',
+  })
+
+  const preSourceRoot = `${episodeArg}/editorial-intake-sources/preclose`
+  const preSources = [
+    { id: 'provisional_market_pack', role: 'market_context', ...sourceReceipt(root, `${preSourceRoot}/market-pack.provisional.json`, { as_of: '2026-11-12' }) },
+    { id: 'preclose_sector_board', role: 'full_market_candidate_scan', ...sourceReceipt(root, `${preSourceRoot}/sector-board.preclose.json`, { rows: 1900 }) },
+    { id: 'mops_conferences_1', role: 'investor_conference_roster_and_decks', market: 'sii', ...sourceReceipt(root, `${preSourceRoot}/mops-conferences-sii-202611.json`, { market: 'sii' }) },
+    { id: 'mops_conferences_2', role: 'investor_conference_roster_and_decks', market: 'otc', ...sourceReceipt(root, `${preSourceRoot}/mops-conferences-otc-202611.json`, { market: 'otc' }) },
+    { id: 'tracking_universe', role: 'standing_watchlist', ...sourceReceipt(root, `${preSourceRoot}/tracking-universe.snapshot.md`, '| 9999 | 測試九號 |') },
+  ]
+  const preclosePath = path.join(root, `${episodeArg}/editorial-intake.preclose.json`)
+  writeJson(preclosePath, {
+    schema_version: 'editorial-intake/preclose-v1',
+    episode: 'EP962',
+    phase: 'preclose',
+    air_date: `${airDate}(Fri)`,
+    slot_type: 'fri',
+    captured_at: `${airDate}T09:10:00+08:00`,
+    market_close_deadline: `${airDate}T13:30:00+08:00`,
+    data_cutoff: {
+      market_as_of: '2026-11-12(Thu)',
+      completed_sessions: ['2026-11-09(Mon)', '2026-11-10(Tue)', '2026-11-11(Wed)', '2026-11-12(Thu)'],
+      close_dependent_fields: [`${airDate} closing prices`],
+    },
+    source_receipts: preSources,
+    prior_context: [],
+    market_candidates: { top: [], bottom: [], eligible_count: 1900 },
+    investor_conferences: [],
+    tracking_universe: [{ stock_id: '9999', name: '測試九號' }],
+    candidate_union: [{ stock_id: '9999', name: '測試九號', origins: ['tracking_universe'], snapshot: {} }],
+    coverage: {
+      twse_ordinary_count: 1100,
+      tpex_ordinary_count: 800,
+      eligible_market_candidates: 1900,
+      ranked_top_count: 0,
+      ranked_bottom_count: 0,
+      investor_conference_count: 0,
+      tracking_stock_count: 1,
+      candidate_union_count: 1,
+      mops_markets: [],
+    },
+  })
+  const precloseRef = { path: `${episodeArg}/editorial-intake.preclose.json`, sha256: sha256File(preclosePath) }
+  const postSourceRoot = `${episodeArg}/editorial-intake-sources/postclose`
+  const postRows = ['twse', 'tpex'].map((market) => ({
+    date: `${airDate}(Fri)`,
+    market,
+    index_close: 100,
+    index_change_pts: 1,
+    turnover_ntd: 1000,
+    advancing: 2,
+    declining: 1,
+    institutional_net_ntd: null,
+  }))
+  const postSources = [
+    { id: 'current_market_pack', role: 'closing_market_delta', ...sourceReceipt(root, `${postSourceRoot}/market-pack.postclose.json`, { as_of: airDate, rows: postRows }) },
+    { id: 'current_sector_board', role: 'closing_candidate_delta', ...sourceReceipt(root, `${postSourceRoot}/sector-board.postclose.json`, { rows: 1900 }) },
+    ...['sii', 'otc'].map((market, index) => ({
+      id: `mops_conferences_${index + 1}`,
+      role: 'closing_conference_and_deck_delta',
+      market,
+      ...sourceReceipt(root, `${postSourceRoot}/mops-conferences-${market}-202611.json`, { market }),
+    })),
+  ]
+  writeJson(path.join(root, `${episodeArg}/editorial-intake.postclose-delta.json`), {
+    schema_version: 'editorial-intake/postclose-delta-v1',
+    episode: 'EP962',
+    phase: 'postclose_delta',
+    air_date: `${airDate}(Fri)`,
+    built_at: `${airDate}T16:00:00+08:00`,
+    preclose: precloseRef,
+    current_source_receipts: postSources,
+    market_delta: { before_as_of: '2026-11-12(Thu)', after_as_of: `${airDate}(Fri)`, new_sessions: [`${airDate}(Fri)`], rows: postRows },
+    candidate_delta: { top_entered: [], top_exited: [], bottom_entered: [], bottom_exited: [], changed_returns: [] },
+    conference_delta: {
+      mops_ir_as_of: `${airDate}T16:00:00+08:00`,
+      mainline_relevance: { basis: 'preclose_cross_signal_candidates', source: precloseRef, stock_ids: [] },
+      pending_after_snapshot: [],
+      added_events: [],
+      removed_events: [],
+      presentation_added: [],
+    },
+    required_rechecks: ['MOPS_IR_AFTER_SNAPSHOT_MANUAL_RECHECK：fixture snapshot 之後需重驗'],
+  })
+
+  const runId = '20261113T070300Z-fixture'
+  writeJson(path.join(root, '.tmp/post-close/latest.json'), {
+    schema_version: 'post-close-operational-witness/v1',
+    run_id: runId,
+    started_at: `${airDate}T07:03:00Z`,
+    updated_at: `${airDate}T07:03:30Z`,
+    status: 'PARTIAL_RESEARCH_ONLY',
+    phase: 'research-only',
+    exit_code: 0,
+    episode: 'auto',
+    node_path: '/fixture/node',
+    node_version: 'v24.13.1',
+    recording_lane_exit_code: -1,
+    release_lane_exit_code: -1,
+    strategy_evaluation_exit_code: -1,
+    message: 'PARTIAL_RESEARCH_ONLY REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING',
+    log_path: '/fixture/post-close.log',
+    partial: {
+      schema: 'post-close-partial-research/v1',
+      episode: episodeArg,
+      air_date: airDate,
+      run_id: runId,
+      skipped: ['REVEAL_PREVIOUS_WINDOW_SOURCE_MISSING'],
+      missing_sections: ['上集公開預告母體（previous-window published-calls）'],
+      recording_ready: false,
+      release_ready: false,
+      publish_ready: false,
+    },
+  })
+
+  const rawBytes = Buffer.from('<rss><channel></channel></rss>\n')
+  const rawSha = crypto.createHash('sha256').update(rawBytes).digest('hex')
+  const rawRel = `data/raw/${rawSha}.txt`
+  writeText(path.join(root, rawRel), rawBytes.toString().trim())
+  writeJson(path.join(root, `${episodeArg}/editorial-intake-sources/research/research-news.json`), {
+    version: 'research-news/v1',
+    episode: episodeArg,
+    as_of_date: airDate,
+    retrieved_at: `${airDate}T07:10:00Z`,
+    retro_collected: false,
+    coverage: [{ status: 'no-results', kept_count: 0 }],
+    articles: [],
+    quarantine: [],
+    gaps: [],
+    complete: true,
+    source_receipts: [{
+      path: rawRel,
+      sha256: rawSha,
+      bytes: rawBytes.length,
+      source_url: 'https://feeds.feedburner.com/rsscna/finance',
+      fetched_at: `${airDate}T07:10:00Z`,
+    }],
+  })
+  const sharedCore = { as_of: airDate, sources: [], records: [], gaps: ['隔離測試，不是正式研究。'] }
+  writeJson(path.join(root, `${episodeArg}/cowork/shared-research.json`), {
+    schema_version: 'shared-research/v1',
+    ...sharedCore,
+    source_sha: crypto.createHash('sha256').update(JSON.stringify(sharedCore)).digest('hex'),
+  })
+
+  const daily = `data/cowork-daily/${airDate}.md`
+  writeText(path.join(root, daily), `<!-- as_of: ${airDate} -->\n# 台股盤後分析 ${airDate}（五）\n\ndaily analysis`)
+
+  const addCompletePreview = (label = '測試九號 9999') => {
+    const gen = newPreviewGeneration(root, episodeArg)
+    fs.writeFileSync(path.join(gen.dir, 'biaotai-scan.json'), '{"main_ranking":[]}\n')
+    fs.writeFileSync(path.join(gen.dir, 'biaotai-scan.md'), `| ${label} | 測試訊號 |\n`)
+    assert.equal(publishPreviewGeneration(root, episodeArg, gen.id), true)
+    return gen
+  }
+
+  if (withPreview || incompletePreview) {
+    const gen = addCompletePreview()
+    if (incompletePreview) {
+      fs.writeFileSync(path.join(gen.dir, 'biaotai-scan.md'), '| 測試九號 9999 | 標記後被改 |\n')
+    }
+  }
+
+  const built = spawnSync(process.execPath, [
+    BUILDER,
+    '--episode', episodeArg,
+    '--phase', 'research',
+    '--daily-analysis', daily,
+    '--write',
+    '--podcast-dir', root,
+  ], { encoding: 'utf8' })
+  assert.equal(built.status, 0, `${built.stdout}${built.stderr}`)
+
+  return { root, episodeArg, daily, addCompletePreview }
+}
+
+function checkLatePreview(fixture, { phase = 'research', allowLatePreview = false } = {}) {
+  const args = [
+    CHECKER,
+    '--episode', fixture.episodeArg,
+    '--phase', phase,
+    '--check',
+    '--podcast-dir', fixture.root,
+    ...(allowLatePreview ? ['--allow-late-preview'] : []),
+  ]
+  return spawnSync(process.execPath, args, { encoding: 'utf8' })
+}
+
+test('JP-93：週五研究 brief 建好後才產出預覽 → 不給參數擋，給 --allow-late-preview 過且印 late_preview=1', (t) => {
+  const fixture = makeLatePreviewFridayFixture(t)
+  const beforePreview = checkLatePreview(fixture, { allowLatePreview: true })
+  assert.equal(beforePreview.status, 0, `${beforePreview.stdout}${beforePreview.stderr}`)
+  assert.doesNotMatch(beforePreview.stdout, /late_preview=1/u)
+
+  fixture.addCompletePreview()
+  const withoutFlag = checkLatePreview(fixture, { allowLatePreview: false })
+  assert.equal(withoutFlag.status, 1, `${withoutFlag.stdout}${withoutFlag.stderr}`)
+  assert.match(withoutFlag.stderr, /input_dispositions 與 current registry/u)
+
+  const withFlag = checkLatePreview(fixture, { allowLatePreview: true })
+  assert.equal(withFlag.status, 0, `${withFlag.stdout}${withFlag.stderr}`)
+  assert.match(
+    withFlag.stdout,
+    /^COWORK_BRIEF_PASS ep962 phase=research inputs=\d+ path=ep962\/cowork\/brief\.research\.json late_preview=1$/m,
+  )
+})
+
+test('JP-93 negative：給 --allow-late-preview 但同時改了另一個必要來源 → 照舊擋', (t) => {
+  const fixture = makeLatePreviewFridayFixture(t)
+  fixture.addCompletePreview()
+  fs.appendFileSync(path.join(fixture.root, 'review/error-ledger.jsonl'), '{"status":"tampered"}\n')
+  const child = checkLatePreview(fixture, { allowLatePreview: true })
+  assert.equal(child.status, 1, `${child.stdout}${child.stderr}`)
+  assert.match(child.stderr, /COWORK_BRIEF_BLOCKED/u)
+})
+
+test('JP-93 negative：給 --allow-late-preview 但 brief 記的是 present、現在不見了 → 照舊擋', (t) => {
+  const fixture = makeLatePreviewFridayFixture(t, { withPreview: true })
+  fs.rmSync(path.join(fixture.root, `${fixture.episodeArg}/biaotai-preview`), { recursive: true, force: true })
+  const child = checkLatePreview(fixture, { allowLatePreview: true })
+  assert.equal(child.status, 1, `${child.stdout}${child.stderr}`)
+  assert.match(child.stderr, /input_dispositions 與 current registry/u)
+})
+
+test('JP-93 negative：給 --allow-late-preview 但原 reason 是 incomplete_preview_generation → 照舊擋', (t) => {
+  const fixture = makeLatePreviewFridayFixture(t, { incompletePreview: true })
+  fixture.addCompletePreview('測試九號 9999 補產')
+  const child = checkLatePreview(fixture, { allowLatePreview: true })
+  assert.equal(child.status, 1, `${child.stdout}${child.stderr}`)
+  assert.match(child.stderr, /input_dispositions 與 current registry/u)
+})
+
+test('JP-93 negative：--phase writing 搭 --allow-late-preview → exit 2', (t) => {
+  const fixture = makeLatePreviewFridayFixture(t)
+  const child = checkLatePreview(fixture, { phase: 'writing', allowLatePreview: true })
+  assert.equal(child.status, 2, `${child.stdout}${child.stderr}`)
+  assert.match(child.stderr, /--allow-late-preview 只允許與 --phase research 併用/u)
 })

@@ -407,7 +407,7 @@
     },
     {
       "path": "podcast/tools/check-cowork-brief.mjs",
-      "sha256": "84b6b746fb801066069e70cd2123ad847f08d2c792c5af12b073af71913c9f6f"
+      "sha256": "7a9de12f7f40d7db7449bd17d4c51ed3887427294d279da06cbf932cdb1a62f3"
     },
     {
       "path": "podcast/tools/check-cowork-staged.mjs",
@@ -603,7 +603,7 @@
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
-      "sha256": "a8058ca7d35733bd1c8f88c5413a18f9d05a7343303fe2a4f176cc2385a61b2b"
+      "sha256": "6b9fb5b93394e3ad02bb9c5e57dedd4da47022e6ad16b286698a703d30fd9aaf"
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",
@@ -1051,7 +1051,7 @@
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
-      "sha256": "451875a4bcf3ea4dd9bf49d37af0403be51ac89a093afe0d4c384d885b4d1bc4"
+      "sha256": "4615d20c42066ddd891fe6bf12af9556ff7f44262fa95fbc52e262463bc96508"
     },
     {
       "path": "podcast/tools/lib/market-pack-quote-raw.mjs",
@@ -1567,7 +1567,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "d8f025d058a80d368ab87aec951ef188b6b30404eeb9a503309fbb41b568840e"
+      "sha256": "06adc33d5896c01e6d04a52683e1ade4ba3d5f9b2aa272b0db9aae577d5d46b8"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
