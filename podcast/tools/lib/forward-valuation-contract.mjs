@@ -56,31 +56,23 @@ const FORWARD_BASIS_SIGNALS = [
 ]
 
 // 區塊標籤換成換行：卡面每一行（標題、段落、表格列）各自是一句，價格才綁得到同一行點名的股票。
-// <br> 與標題／同列儲存格保留單一換行；段落與獨立區塊結尾以空行隔開，避免跨段單位把前段日期誤判成數值區間。
 const BLOCK_TAG = /<\/?(?:p|div|li|ul|ol|h[1-6]|br|hr|tr|td|th|table|thead|tbody|section|article|header|footer|figure|figcaption|blockquote|main|aside|nav|dt|dd)\b[^>]*>/giu
-const PARAGRAPH_END_TAG = /<\/(?:p|div|li|tr|blockquote|section|article|figure|figcaption|dt|dd)\b[^>]*>/giu
 
 export function htmlVisibleText(html) {
-  const cleaned = String(html)
-    .replace(/\r\n?/gu, '\n')
+  return String(html)
     .replace(/<!--[\s\S]*?-->/gu, ' ')
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/giu, ' ')
-  return cleaned
-    .split(PARAGRAPH_END_TAG)
-    .map((chunk) => chunk
-      .replace(BLOCK_TAG, '\n')
-      .replace(/<[^>]+>/gu, ' ')
-      .replace(/&nbsp;/gu, ' ')
-      .replace(/&times;/gu, '×')
-      .replace(/&asymp;/gu, '≈')
-      .replace(/&amp;/gu, '&')
-      .replace(/&lt;/gu, '<')
-      .replace(/&gt;/gu, '>')
-      .replace(/[ \t]+/gu, ' ')
-      .replace(/[ \t]*\n[\s]*/gu, '\n')
-      .trim())
-    .filter(Boolean)
-    .join('\n\n')
+    .replace(BLOCK_TAG, '\n')
+    .replace(/<[^>]+>/gu, ' ')
+    .replace(/&nbsp;/gu, ' ')
+    .replace(/&times;/gu, '×')
+    .replace(/&asymp;/gu, '≈')
+    .replace(/&amp;/gu, '&')
+    .replace(/&lt;/gu, '<')
+    .replace(/&gt;/gu, '>')
+    .replace(/[ \t]+/gu, ' ')
+    // 一張卡是一個段落：句子之間只留單一換行，前文點名的股票可以往下帶。
+    .replace(/[ \t]*\n[\s]*/gu, '\n')
 }
 
 // ── 公開文字裡的價格主張：每一句綁到底稿裡的哪一檔、寫了多少元 ──
@@ -117,7 +109,8 @@ const REFERENCE_WORD = /現價|收盤|股價|今天|目前|EPS|每股|營收|淨
 const RETRO_WORD = /當時|那時|先前|之前|原本|曾經?|回顧|開獎|去年|上週|上個?月/u
 const NOW_WORD = /現在|目前|今天|如今|最新|本週|這週/u
 const DATE_IN_TEXT = /(?<!\d)(?:(\d{4})\s*[-/年]\s*)?(\d{1,2})\s*([-/月])\s*(\d{1,2})(?!\d)/gu
-const RANGE_UNIT_AFTER = /^\s*[倍xX%％個成元塊點天週月季年檔家張股次萬億兆]/u
+// 僅排除無年份、用「-」連且同一行緊接單位的數字區間；跨行單位不處理，依 t11 決定維持與原版相同當日期。
+const RANGE_UNIT_AFTER = /^[ \t]*(?:個百分點|個月|元(?!月)|點(?!出)|成(?!交|本|長|立|為)|[倍xX%％塊萬億兆天週檔家張])/u
 
 function normalizeDigits(text) {
   return text
@@ -301,11 +294,11 @@ function resolveNearestDateMs(yearText, month, day, referenceMs) {
     : sameYearMs
 }
 
-function isRetrospective(sentence, referenceMs, paragraph = sentence, partStart = 0) {
+function isRetrospective(sentence, referenceMs) {
   if (referenceMs === null || !RETRO_WORD.test(sentence) || NOW_WORD.test(sentence)) return false
   for (const match of sentence.matchAll(DATE_IN_TEXT)) {
-    const after = paragraph.slice(partStart + match.index + match[0].length)
-    if (!match[1] && match[3] !== '月' && RANGE_UNIT_AFTER.test(after)) continue
+    const after = sentence.slice(match.index + match[0].length)
+    if (!match[1] && match[3] === '-' && RANGE_UNIT_AFTER.test(after)) continue
     const ms = resolveNearestDateMs(match[1], Number(match[2]), Number(match[4]), referenceMs)
     if (ms !== null && ms < referenceMs) return true
   }
@@ -320,7 +313,7 @@ function scanPriceClaims(texts, { subjects = null, referenceMs = null } = {}) {
   const retrospective = []
   for (const raw of texts) {
     if (typeof raw !== 'string' || !raw) continue
-    const text = normalizeDigits(raw.replace(/\r\n?/gu, '\n').replace(/<!--[\s\S]*?-->/gu, ' '))
+    const text = normalizeDigits(raw.replace(/<!--[\s\S]*?-->/gu, ' '))
     for (const paragraph of text.split(/\n[ \t]*\n/u)) {
       const history = []
       for (const part of splitWithOffsets(paragraph, SENTENCE_BREAK)) {
@@ -333,7 +326,7 @@ function scanPriceClaims(texts, { subjects = null, referenceMs = null } = {}) {
           .map((clause) => ({ ...clause, signal: earliestMatch(clause.text, FAIR_PRICE_SIGNALS) }))
         const clauses = allClauses.filter((clause) => clause.signal)
         const mentionsIn = (clause) => mentions.filter((mention) => mention.start >= clause.start && mention.end <= clause.start + clause.text.length)
-        if ((basis || clauses.length) && isRetrospective(sentence, referenceMs, paragraph, part.start)) {
+        if ((basis || clauses.length) && isRetrospective(sentence, referenceMs)) {
           retrospective.push(sentence.trim())
         } else {
           if (basis) bases.push(basis.text)

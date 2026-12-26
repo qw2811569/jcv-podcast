@@ -963,7 +963,7 @@
     },
     {
       "path": "podcast/tools/lib/forward-valuation-contract.mjs",
-      "sha256": "a93cc83522ff2fe733e24571f29f15d8f6e4494141d059bd1d4c17277660afe8"
+      "sha256": "a8c44581ef9ef94d4f3e7d6c0e71c4fcbfbe5d1a66929c7c45dd89878eb8e438"
     },
     {
       "path": "podcast/tools/lib/friday-carousel-presentation.mjs",

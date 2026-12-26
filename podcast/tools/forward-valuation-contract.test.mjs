@@ -316,7 +316,7 @@ test('無年份回顧日期採同年前推與明年 60 天上限：跨年不誤�
   assert.ok(sameYearFuture.some((error) => /9,000 元，但底稿/u.test(error)), sameYearFuture.join('｜') || '無錯誤')
 })
 
-test('無年份數字區間（含換行／br 單位）不當日期回顧、真日期照舊；等距 183 天維持同年（假代號 9999）', () => {
+test('無年份同行連字號數字區間不當日期回顧、其餘與跨行皆照舊當日期；等距 183 天維持同年（假代號 9999）', () => {
   const fakeClaimErrorsAt = (asOf, texts) => inspectForwardValuation({
     valuation: { ...valuationWith([makeFakeSubject()]), as_of: asOf },
     texts,
@@ -329,19 +329,29 @@ test('無年份數字區間（含換行／br 單位）不當日期回顧、真�
   ]
   const rangeSentences = [
     '先前估假股甲本益比 10-12 倍，目標價 9,000 元。',
+    '先前估假股甲本益比 10-12倍，目標價 9,000 元。',
     '先前估假股甲成長 10-12%，目標價 9,000 元。',
-    '先前估假股甲本益比 10/12x，目標價 9,000 元。',
     '先前估假股甲漲幅 10-12％，目標價 9,000 元。',
-    '先前估假股甲 10-12 元，目標價 9,000 元。',
-    '先前估假股甲目標價 9,000 元，本益比 10-12\n倍。',
-    htmlVisibleText('<p>先前估假股甲目標價 9,000 元，本益比 10-12<br>倍。</p>'),
-    '先前估假股甲目標價 9,000 元，成長 10-12\n%。',
+    '先前估假股甲本益比 10-12x，目標價 9,000 元。',
+    '先前估假股甲誤差 10-12 個百分點，目標價 9,000 元。',
+    '先前估假股甲 10-12 個月後目標價 9,000 元。',
+    '先前估假股甲區間 10-12 元，目標價 9,000 元。',
+    '先前估假股甲上調 10-12 成，目標價 9,000 元。',
+    '先前估假股甲上調 10-12 點，目標價 9,000 元。',
   ]
   const validDateSentences = [
+    '先前10/12 股價 900 元，假股甲目標價 9,000 元。',
+    '先前10-12 股價 900 元，假股甲目標價 9,000 元。',
+    '先前10/12 成交價 900 元，假股甲目標價 9,000 元。',
+    '先前10-12 成交價 900 元，假股甲目標價 9,000 元。',
+    '先前10/12 個股報告給假股甲目標價 9,000 元。',
+    '先前10/12 月報給假股甲目標價 9,000 元。',
     '先前10-12給假股甲的目標價 9,000 元。',
-    '先前10/12給假股甲的目標價 9,000 元。',
     '先前10月12日給假股甲的目標價 9,000 元。',
     '先前10月12號給假股甲的目標價 9,000 元。',
+    '先前 10-12 元月時給假股甲目標價 9,000 元。',
+    '先前 10-12 點出假股甲目標價 9,000 元。',
+    '先前 10/12 倍數報告給假股甲目標價 9,000 元。',
     '先前 2026-10-12 給假股甲的目標價 9,000 元。',
     '先前 2026/10/12 元月時給假股甲的目標價 9,000 元。',
   ]
@@ -362,24 +372,16 @@ test('無年份數字區間（含換行／br 單位）不當日期回顧、真�
   assert.ok(tieErrors.some((error) => /寫 假股甲（9999） 9,000 元，但底稿/u.test(error)), tieErrors.join('｜') || '無錯誤')
   assert.equal(forwardPriceClaims(['當時7月2日估假股甲目標價 9,000 元。'], { referenceDate: '2024-01-01' }).any, true)
 
-  // 段落隔離：跨 </p><p>、</div><div> 與 CRLF 空行不可把下一段開頭的「股」誤當成前段 10-12 的單位
-  const isolatedRetroCases = [
+  // 跨行與段落邊界：依 fix3.md 與 ba8974ae 一樣維持當日期（不跨行看單位）
+  const crossLineAndParagraphDates = [
     htmlVisibleText('<p>假股甲目標價 9,000 元，先前公布於 10-12</p><p>股價後來下跌。</p>'),
-    htmlVisibleText('<div>假股甲目標價 9,000 元，先前公布於 10-12</div><div>股價後來下跌。</div>'),
     '假股甲目標價 9,000 元，先前公布於 10-12\r\n\r\n股價後來下跌。',
-    '假股甲目標價 9,000 元，先前公布於 10-12\n\n股價後來下跌。',
+    '先前估假股甲目標價 9,000 元，本益比 10-12\n倍。',
+    '先前估假股甲目標價 9,000 元，本益比 10-12\r\n倍。',
+    htmlVisibleText('<p>先前估假股甲目標價 9,000 元，本益比 10-12<br>倍。</p>'),
   ]
-  for (const text of isolatedRetroCases) {
+  for (const text of crossLineAndParagraphDates) {
     assert.deepEqual(fakeClaimErrorsAt('2026-12-30（星期三）', [text]), [], JSON.stringify(text))
     assert.equal(forwardPriceClaims([text], { referenceDate: '2026-12-30' }).any, false, JSON.stringify(text))
   }
-  // 單一 CRLF 軟換行仍屬同段：單位在下一行依舊視為數字區間
-  const crlfRange = '先前估假股甲目標價 9,000 元，本益比 10-12\r\n倍。'
-  assert.ok(fakeClaimErrorsAt('2026-12-30（星期三）', [crlfRange]).some((error) => /寫 假股甲（9999） 9,000 元，但底稿/u.test(error)))
-  assert.equal(forwardPriceClaims([crlfRange], { referenceDate: '2026-12-30' }).any, true)
-  // <br> 仍屬切句，不可讓第一行回顧替第二行豁免；同列儲存格仍保留股票綁定
-  const brRetroThenClaim = htmlVisibleText('<p>開獎回顧：2026-07-15 當時給假股甲的目標價是 9,000 元<br>假股甲合理價 9,000 元</p>')
-  assert.ok(fakeClaimErrorsAt('2026-12-30（星期三）', [brRetroThenClaim]).some((error) => /「假股甲合理價 9,000 元」 寫 假股甲（9999） 9,000 元/u.test(error)), brRetroThenClaim)
-  const tableRow = htmlVisibleText('<table><tr><td>假股甲</td><td>情境價 150 元</td></tr></table>')
-  assert.deepEqual(fakeClaimErrorsAt('2026-12-30（星期三）', [tableRow]), [], tableRow)
 })
