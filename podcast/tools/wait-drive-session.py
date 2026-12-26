@@ -2,7 +2,7 @@
 """Poll Wednesday 15:35–16:30 (+ supplement to 17:10) / Friday 15:35–16:00 (+ supplement to 16:30) / 18:40–19:35 Taipei; no Drive/model/lane writes."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, base64, datetime, hashlib, importlib.util, json, os, re, subprocess, time
+import argparse, base64, datetime, hashlib, importlib.util, json, os, re, stat, subprocess, time
 from pathlib import Path
 
 status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file__).parent/'lib/feed-status.py')
@@ -11,6 +11,149 @@ feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.e
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 MAC_LOCAL = 'mac-local/v1'
 MAC_TEMPORARY_IO = {'LOCAL_SOURCE_IO_' + code for code in ('EAGAIN', 'EBUSY', 'ESTALE', 'ETIMEDOUT')}
+SNAPSHOT_HISTORY_FILE = 'snapshot-history.jsonl'
+_SNAPSHOT_NAME = re.compile(r'^[0-9]{2,}(?:-nobrief)?-snapshot\.json$')
+
+
+def _read_snapshot_once(path):
+    """Read a regular snapshot file once, returning (parsed_json, byte_size, sha256)."""
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('SNAPSHOT_NOT_REGULAR_FILE')
+    raw = path.read_bytes()
+    size = len(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    payload = json.loads(raw)
+    del raw
+    return payload, size, digest
+
+
+def _is_valid_snapshot_payload(payload, *, expected_episode, air_date, slot):
+    """Confirm parsed snapshot matches expected episode identity, air date, and slot."""
+    if not isinstance(payload, dict):
+        return False
+    episode = payload.get('episode')
+    if not isinstance(episode, str) or not re.fullmatch(r'ep[1-9][0-9]*', episode):
+        return False
+    if expected_episode is not None and episode != expected_episode:
+        return False
+    entry = payload.get('registry_entry')
+    if not isinstance(entry, dict):
+        return False
+    return entry.get('air_date') == air_date and entry.get('slot_type') == slot
+
+
+def _ready_pinned_snapshot(run_dir):
+    """Return (pinned_path_or_None, receipt_ok). Fail-safe: unreadable ready.json blocks deletion."""
+    ready_file = run_dir / 'ready.json'
+    if not ready_file.exists() and not ready_file.is_symlink():
+        return None, True
+    if ready_file.is_symlink() or not ready_file.is_file():
+        return None, False
+    try:
+        value = json.loads(ready_file.read_bytes())
+    except (OSError, ValueError):
+        return None, False
+    if not isinstance(value, dict):
+        return None, False
+    pinned = value.get('formal_snapshot')
+    if isinstance(pinned, str) and pinned:
+        return Path(pinned), True
+    return None, True
+
+
+def _append_snapshot_history(run_dir, entry):
+    """Append one JSONL record without ever raising into the feed loop."""
+    line = (json.dumps(entry, ensure_ascii=False) + '\n').encode('utf-8')
+    flags = os.O_CREAT | os.O_APPEND | os.O_WRONLY | getattr(os, 'O_NOFOLLOW', 0)
+    try:
+        fd = os.open(run_dir / SNAPSHOT_HISTORY_FILE, flags, 0o600)
+        try:
+            view = memoryview(line)
+            while view:
+                written = os.write(fd, view)
+                view = view[written:]
+        finally:
+            os.close(fd)
+    except OSError:
+        pass
+
+
+def _prune_superseded_snapshots(run_dir, owned_snapshots, *, keep_paths, replaced_by):
+    """Delete superseded snapshots created in this run; never raise or touch protected files."""
+    pinned, ready_ok = _ready_pinned_snapshot(run_dir)
+    protected = set(keep_paths) | {replaced_by}
+    run_real = Path(os.path.realpath(run_dir))
+    pinned_real = None
+    if pinned is not None:
+        try:
+            if pinned.exists():
+                pinned_real = os.path.realpath(pinned)
+        except OSError:
+            pinned_real = None
+    now_taipei = datetime.datetime.now(TAIPEI).isoformat()
+    for candidate, meta in list(owned_snapshots.items()):
+        if candidate in protected:
+            continue
+        if not ready_ok:
+            _append_snapshot_history(run_dir, {
+                'action': 'snapshot_delete_skipped',
+                'file': candidate.name,
+                'bytes': meta['size'],
+                'sha256': meta['sha256'],
+                'time_taipei': now_taipei,
+                'replaced_by': replaced_by.name,
+                'reason': 'READY_RECEIPT_UNREADABLE',
+            })
+            continue
+        if pinned is not None and (candidate == pinned or str(candidate) == str(pinned)):
+            continue
+        owned_snapshots.pop(candidate, None)
+        base = {
+            'file': candidate.name,
+            'bytes': meta['size'],
+            'sha256': meta['sha256'],
+            'time_taipei': now_taipei,
+            'replaced_by': replaced_by.name,
+        }
+        if candidate.parent != run_dir:
+            _append_snapshot_history(run_dir, {'action': 'snapshot_delete_skipped', **base, 'reason': 'OUTSIDE_RUN_DIR'})
+            continue
+        if not _SNAPSHOT_NAME.fullmatch(candidate.name):
+            _append_snapshot_history(run_dir, {'action': 'snapshot_delete_skipped', **base, 'reason': 'INVALID_SNAPSHOT_NAME'})
+            continue
+        try:
+            info = os.lstat(candidate)
+        except OSError as error:
+            _append_snapshot_history(run_dir, {
+                'action': 'snapshot_delete_failed',
+                **base,
+                'error': feed_status.redact(f'{type(error).__name__}: {error}'),
+            })
+            continue
+        if stat.S_ISLNK(info.st_mode):
+            _append_snapshot_history(run_dir, {'action': 'snapshot_delete_skipped', **base, 'reason': 'SYMLINK'})
+            continue
+        if stat.S_ISDIR(info.st_mode):
+            _append_snapshot_history(run_dir, {'action': 'snapshot_delete_skipped', **base, 'reason': 'DIRECTORY'})
+            continue
+        if not stat.S_ISREG(info.st_mode):
+            _append_snapshot_history(run_dir, {'action': 'snapshot_delete_skipped', **base, 'reason': 'NOT_REGULAR_FILE'})
+            continue
+        if Path(os.path.realpath(candidate)).parent != run_real:
+            _append_snapshot_history(run_dir, {'action': 'snapshot_delete_skipped', **base, 'reason': 'OUTSIDE_RUN_DIR'})
+            continue
+        if pinned_real is not None and os.path.realpath(candidate) == pinned_real:
+            continue
+        try:
+            os.unlink(candidate)
+        except OSError as error:
+            _append_snapshot_history(run_dir, {
+                'action': 'snapshot_delete_failed',
+                **base,
+                'error': feed_status.redact(f'{type(error).__name__}: {error}'),
+            })
+            continue
+        _append_snapshot_history(run_dir, {'action': 'snapshot_deleted', **base})
 
 
 def _is_without_brief_vanished(reason):
@@ -217,8 +360,15 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     last = {}
     pinned_episode = None
     last_snapshot = None
+    owned_snapshots = {}
     local_reason = None
     brief_reason = None
+
+    def promote_snapshot(path, *, size, sha256):
+        nonlocal last_snapshot
+        last_snapshot = path
+        owned_snapshots[path] = {'size': size, 'sha256': sha256}
+        _prune_superseded_snapshots(run, owned_snapshots, keep_paths={path}, replaced_by=path)
 
     def save_stop(stopped):
         stopped.update(air_date=args.air_date, slot=args.slot,
@@ -315,8 +465,10 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 raise
             (run / f'{number:02d}-nobrief-0.log').write_text(feed_status.redact((c_result.stdout + c_result.stderr).decode(errors='replace')))
             c_details = {}
+            fb_size = None
+            fb_sha256 = None
             if c_result.returncode == 0:
-                c_details = json.loads(fb_snapshot.read_text())
+                c_details, fb_size, fb_sha256 = _read_snapshot_once(fb_snapshot)
                 history.episode = c_details['episode']
             history.record('collect', c_details.get('status', 'OK' if c_result.returncode == 0 else 'ERROR'),
                 error=collector_error(fb_snapshot, c_result.stdout + c_result.stderr) if c_result.returncode else '',
@@ -364,7 +516,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 local_reason = extract_collect_reason(fb_snapshot, c_result.stdout + c_result.stderr)
                 brief_reason = fallback_reason
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
-            fb_current = json.loads(fb_snapshot.read_text())
+            fb_current = c_details
             if pinned_episode is None:
                 pinned_episode = fb_current['episode']
             elif fb_current['episode'] != pinned_episode:
@@ -372,7 +524,11 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 brief_reason = fallback_reason
                 raise SystemExit('PINNED_EPISODE_CHANGED')
             history.episode = pinned_episode
-            last_snapshot = fb_snapshot
+            expected_ep = pinned_episode or (None if args.episode == 'auto' else args.episode)
+            if (fb_snapshot.parent == run
+                    and _is_valid_snapshot_payload(fb_current, expected_episode=expected_ep,
+                                                   air_date=args.air_date, slot=args.slot)):
+                promote_snapshot(fb_snapshot, size=fb_size, sha256=fb_sha256)
             local_reason = None
             prep_cmd = build_prepare_command(fb_snapshot, fb_output, args.air_date,
                                              deadline_reached=(force_deadline_reached or final or now() >= deadline))
@@ -440,10 +596,12 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         ]
         brief_row = None
         current = None
+        collected_snapshot = None
+        collected_meta = None
         for index, command in enumerate(commands):
             if index == 0 and reuse_snapshot: continue
             if index == 1:
-                current = json.loads(snapshot.read_text())
+                current = collected_snapshot if collected_snapshot is not None else json.loads(snapshot.read_bytes())
                 if pinned_episode is None:
                     pinned_episode = current['episode']
                 elif current['episode'] != pinned_episode:
@@ -500,7 +658,9 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             (run / f'{number:02d}-{index}.log').write_text(feed_status.redact((result.stdout + result.stderr).decode(errors='replace')))
             details = {}
             if index == 0 and result.returncode == 0:
-                details = json.loads(snapshot.read_text())
+                details, snap_size, snap_sha256 = _read_snapshot_once(snapshot)
+                collected_snapshot = details
+                collected_meta = (snap_size, snap_sha256)
                 history.episode = details['episode']
             elif index == 1 and (output/'readiness.json').is_file():
                 details = json.loads((output/'readiness.json').read_text())
@@ -577,7 +737,11 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     return handle_brief_failure(prep_reason, brief_is_present=(brief_row is not None))
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
             if index == 0:
-                last_snapshot = snapshot
+                expected_ep = pinned_episode or (None if args.episode == 'auto' else args.episode)
+                if (snapshot.parent == run
+                        and _is_valid_snapshot_payload(details, expected_episode=expected_ep,
+                                                       air_date=args.air_date, slot=args.slot)):
+                    promote_snapshot(snapshot, size=collected_meta[0], sha256=collected_meta[1])
                 local_reason = None
                 brief_reason = None
                 last.pop('brief_reason', None)
