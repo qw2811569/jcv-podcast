@@ -279,7 +279,7 @@
     },
     {
       "path": "podcast/tools/asr-fixes.json",
-      "sha256": "8486dd56d56d419b91b25d22b9dfbacaf1ecdb56517a18b6e2e8a5d12d0ba9e1"
+      "sha256": "12c416f4b6274aaa92d7c981bb487881b0d9a34c2ba85e65ccf11039bbe1d92c"
     },
     {
       "path": "podcast/tools/audience-brief.template.json",
