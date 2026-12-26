@@ -1416,7 +1416,10 @@ AMBUSH_1620_NOW = None
 AMBUSH_1620_WAIT = None
 AMBUSH_ALERT_RUNNER = None
 AMBUSH_NOTIFICATION_ROOT = None
+AMBUSH_LOCK_TIMEOUT = 2.0
 _AMBUSH_SENT_ACTIONS = {'sent', 'notified', 'deduped'}
+_AMBUSH_THREAD_LOCKS = {}
+_AMBUSH_THREAD_LOCKS_GUARD = threading.Lock()
 
 
 def _skip_mainline_alert(episode, date=None):
@@ -1483,12 +1486,20 @@ def stop_ambush_job(job):
         job['log_fh'] = None
 
 
-def ambush_alert_marker_path(state_root, air_date):
-    return Path(state_root) / 'ambush-alerts' / f'{air_date}-fri-1-alert.json'
+def _ambush_ep_tag(episode):
+    return episode if isinstance(episode, str) and re.fullmatch(r'ep[1-9][0-9]*', episode) else 'unknown'
 
 
-def ambush_arrived_marker_path(state_root, air_date):
-    return Path(state_root) / 'ambush-alerts' / f'{air_date}-fri-1-arrived.json'
+def ambush_alert_marker_path(state_root, air_date, episode=None):
+    return Path(state_root) / 'ambush-alerts' / f'{air_date}-{_ambush_ep_tag(episode)}-fri-1-alert.json'
+
+
+def ambush_arrived_marker_path(state_root, air_date, episode=None):
+    return Path(state_root) / 'ambush-alerts' / f'{air_date}-{_ambush_ep_tag(episode)}-fri-1-arrived.json'
+
+
+def ambush_done_marker_path(state_root, air_date, episode=None):
+    return Path(state_root) / 'ambush-alerts' / f'{air_date}-{_ambush_ep_tag(episode)}-fri-1-done.json'
 
 
 def _ambush_marker_exists(path):
@@ -1497,6 +1508,18 @@ def _ambush_marker_exists(path):
         return not p.is_symlink() and p.is_file()
     except OSError:
         return False
+
+
+def _has_ambush_alert_marker(state_root, air_date, episode=None):
+    if _ambush_marker_exists(ambush_alert_marker_path(state_root, air_date, episode)):
+        return True
+    if _ambush_ep_tag(episode) != 'unknown':
+        return _ambush_marker_exists(ambush_alert_marker_path(state_root, air_date, None))
+    return False
+
+
+def _has_ambush_done_marker(state_root, air_date, episode=None):
+    return _ambush_marker_exists(ambush_done_marker_path(state_root, air_date, episode))
 
 
 def _write_ambush_marker_once(path, payload):
@@ -1513,34 +1536,65 @@ def _write_ambush_marker_once(path, payload):
         return False
 
 
+def _ambush_thread_lock(state_root, air_date):
+    key = (str(Path(state_root).resolve()), str(air_date))
+    with _AMBUSH_THREAD_LOCKS_GUARD:
+        lock = _AMBUSH_THREAD_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _AMBUSH_THREAD_LOCKS[key] = lock
+        return lock
+
+
 @contextmanager
-def _ambush_alert_lock(state_root, air_date):
+def _ambush_alert_lock(state_root, air_date, *, timeout=None):
+    limit = AMBUSH_LOCK_TIMEOUT if timeout is None else max(0.0, float(timeout))
+    deadline = time.monotonic() + limit
+    tlock = None
+    t_acquired = False
     fh = None
+    f_acquired = False
     try:
+        tlock = _ambush_thread_lock(state_root, air_date)
+        t_acquired = tlock.acquire(timeout=limit)
+        if not t_acquired:
+            yield False
+            return
         lock_dir = Path(state_root) / 'ambush-alerts'
         if lock_dir.is_symlink():
-            yield
+            yield False
             return
         lock_dir.mkdir(parents=True, exist_ok=True)
         lock_path = lock_dir / f'{air_date}-fri-1.lock'
         if lock_path.is_symlink():
-            yield
+            yield False
             return
         fh = lock_path.open('a+b')
-        fcntl.flock(fh, fcntl.LOCK_EX)
+        while True:
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                f_acquired = True
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    yield False
+                    return
+                time.sleep(min(0.05, max(0.005, deadline - time.monotonic())))
     except OSError:
-        if fh is not None:
-            try: fh.close()
-            except OSError: pass
-            fh = None
+        yield False
+        return
     try:
-        yield
+        yield True
     finally:
         if fh is not None:
-            try: fcntl.flock(fh, fcntl.LOCK_UN)
-            except OSError: pass
+            if f_acquired:
+                try: fcntl.flock(fh, fcntl.LOCK_UN)
+                except OSError: pass
             try: fh.close()
             except OSError: pass
+        if t_acquired and tlock is not None:
+            try: tlock.release()
+            except RuntimeError: pass
 
 
 def _send_ambush_ops_alert(title, body, *, notification_root=None, runner=None):
@@ -1577,25 +1631,33 @@ def alert_ambush_failure(summary, *, notification_root=None, runner=None, state_
     reason = feed_status.redact(str(summary.get('reason') or '未知'))
     mixed = 'Drive 上的選股料現在半新半舊，不能用。' if summary.get('mixed_state') else ''
     body = f"{ep}（{summary.get('air_date')} 第 {summary.get('feed_number')} 包）選股料{state_label}：{reason}。{mixed}主包不受影響。"
-    result = _send_ambush_ops_alert('週五選股料未送出', body, notification_root=notification_root, runner=runner)
-    if (state_root is not None and summary.get('feed_number') == 1
-            and isinstance(result, dict) and result.get('action') in _AMBUSH_SENT_ACTIONS):
-        air_date = summary.get('air_date')
-        if isinstance(air_date, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', air_date):
-            _write_ambush_marker_once(ambush_alert_marker_path(state_root, air_date), {
+    air_date = summary.get('air_date')
+    use_dedupe = (state_root is not None and summary.get('feed_number') == 1
+                  and isinstance(air_date, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', air_date))
+    if not use_dedupe:
+        return _send_ambush_ops_alert('週五選股料未送出', body, notification_root=notification_root, runner=runner)
+    with _ambush_alert_lock(state_root, air_date) as acquired:
+        if not acquired:
+            return {'action': 'lock_busy'}
+        if _has_ambush_alert_marker(state_root, air_date, ep):
+            return {'action': 'deduped_by_marker'}
+        result = _send_ambush_ops_alert('週五選股料未送出', body, notification_root=notification_root, runner=runner)
+        if isinstance(result, dict) and result.get('action') in _AMBUSH_SENT_ACTIONS:
+            _write_ambush_marker_once(ambush_alert_marker_path(state_root, air_date, ep), {
                 'schema': 'ambush-alert-marker/v1',
                 'air_date': air_date,
-                'episode': ep,
+                'episode': _ambush_ep_tag(ep),
                 'kind': 'ambush_failure',
             })
-    return result
+        return result
 
 
 class Ambush1620Watchdog:
     """Background 16:20 Taipei watchdog for Friday feed-1 ambush data; never affects main flow."""
 
     def __init__(self, state_root, air_date, ambush_job, *, started_at, episode=None,
-                 now_fn=None, wait_fn=None, alert_runner=None, notification_root=None, join_timeout=2.0):
+                 now_fn=None, wait_fn=None, alert_runner=None, notification_root=None,
+                 join_timeout=2.0, in_flight_join_timeout=32.0):
         self.state_root = Path(state_root)
         self.air_date = air_date
         self.ambush_job = ambush_job
@@ -1604,11 +1666,13 @@ class Ambush1620Watchdog:
         self._alert_runner = alert_runner
         self._notification_root = notification_root
         self._join_timeout = join_timeout
+        self._in_flight_join_timeout = in_flight_join_timeout
         self._lock = threading.Lock()
         self._cancel = threading.Event()
         self._phase = 'main_pack'
         self._episode = episode if isinstance(episode, str) and re.fullmatch(r'ep[1-9][0-9]*', episode) else None
         self._delivered = False
+        self._delivered_at = None
         self._last_summary = None
         self._mixed_state = False
         self._in_flight = False
@@ -1620,10 +1684,12 @@ class Ambush1620Watchdog:
     def start(self):
         try:
             if self._delay > 0:
+                thread = threading.Thread(target=self._run, name='ambush-1620-watchdog', daemon=True)
+                thread.start()
+                self._thread = thread
                 self.alarm_armed = True
-                self._thread = threading.Thread(target=self._run, name='ambush-1620-watchdog', daemon=True)
-                self._thread.start()
         except Exception:
+            self._thread = None
             self.alarm_armed = False
 
     def _run(self):
@@ -1639,6 +1705,8 @@ class Ambush1620Watchdog:
         try:
             with self._lock:
                 self._phase = phase
+                if phase in {'ambush_build', 'ambush_upload'}:
+                    self._last_summary = None
         except Exception:
             pass
 
@@ -1665,14 +1733,25 @@ class Ambush1620Watchdog:
             pass
 
     def mark_delivered(self, episode=None):
+        """Record delivery without blocking on Telegram; arrival notice sends in finish()."""
         try:
             with self._lock:
                 self._delivered = True
                 self._mixed_state = False
                 if isinstance(episode, str) and re.fullmatch(r'ep[1-9][0-9]*', episode):
                     self._episode = episode
+                if self._delivered_at is None:
+                    try:
+                        self._delivered_at = self._now_fn().astimezone(TAIPEI)
+                    except Exception:
+                        self._delivered_at = datetime.datetime.now(TAIPEI)
+                ep = self._resolve_episode_locked()
                 self._cancel.set()
-            self._send_arrived_if_needed()
+            _write_ambush_marker_once(ambush_done_marker_path(self.state_root, self.air_date, ep), {
+                'schema': 'ambush-done-marker/v1',
+                'air_date': self.air_date,
+                'episode': _ambush_ep_tag(ep),
+            })
         except Exception:
             pass
 
@@ -1698,14 +1777,14 @@ class Ambush1620Watchdog:
                 poll_val = None
         if poll_val not in (None, 0):
             return '產料失敗'
+        if self._phase == 'ambush_build':
+            return '產料還沒好'
+        if self._phase == 'ambush_upload':
+            return '上傳失敗'
         if self._phase == 'supplement':
             if proc is not None and poll_val is None:
                 return '補送還在等，產料還沒好'
             return '補送還在等'
-        if self._phase == 'ambush_build':
-            return '產料還沒好'
-        if self._phase == 'ambush_upload':
-            return '上傳還沒完成'
         return '主包還沒送完'
 
     def _resolve_episode_locked(self):
@@ -1720,24 +1799,42 @@ class Ambush1620Watchdog:
                           or (rec.get('preparation') or {}).get('episode')
                           or rec.get('episode'))
                     if isinstance(ep, str) and re.fullmatch(r'ep[1-9][0-9]*', ep):
+                        self._episode = ep
                         return ep
+        except Exception:
+            pass
+        try:
+            ep = mainline_stop_episode(self.air_date, 'fri')
+            if isinstance(ep, str) and re.fullmatch(r'ep[1-9][0-9]*', ep):
+                self._episode = ep
+                return ep
         except Exception:
             pass
         return 'unknown'
 
     def _fire_missing(self, *, trigger):
-        alert_marker = ambush_alert_marker_path(self.state_root, self.air_date)
         try:
-            with _ambush_alert_lock(self.state_root, self.air_date):
-                with self._lock:
-                    if self._delivered or self._in_flight or _ambush_marker_exists(alert_marker):
-                        return {'action': 'skipped'}
-                    ep = self._resolve_episode_locked()
-                    stuck = self._stuck_label_locked()
-                    self._in_flight = True
-                body = f'{ep}（{self.air_date}）選股料還沒送到，現在卡在：{stuck}。寫稿端會寫空手，要救就現在。'
-                result = None
-                try:
+            with self._lock:
+                if self._delivered or self._in_flight:
+                    return {'action': 'skipped'}
+                self._in_flight = True
+            delivered_during_send = False
+            result = None
+            ep = 'unknown'
+            stuck = '主包還沒送完'
+            try:
+                with _ambush_alert_lock(self.state_root, self.air_date) as acquired:
+                    if not acquired:
+                        return {'action': 'lock_busy'}
+                    with self._lock:
+                        ep = self._resolve_episode_locked()
+                        if (self._delivered
+                                or _has_ambush_done_marker(self.state_root, self.air_date, ep)
+                                or _has_ambush_alert_marker(self.state_root, self.air_date, ep)):
+                            return {'action': 'skipped'}
+                        stuck = self._stuck_label_locked()
+                    alert_marker = ambush_alert_marker_path(self.state_root, self.air_date, ep)
+                    body = f'{ep}（{self.air_date}）選股料還沒送到，現在卡在：{stuck}。寫稿端會寫空手，要救就現在。'
                     result = _send_ambush_ops_alert(
                         '週五選股料 16:20 還沒到', body,
                         notification_root=self._notification_root, runner=self._alert_runner,
@@ -1746,19 +1843,19 @@ class Ambush1620Watchdog:
                         _write_ambush_marker_once(alert_marker, {
                             'schema': 'ambush-alert-marker/v1',
                             'air_date': self.air_date,
-                            'episode': ep,
+                            'episode': _ambush_ep_tag(ep),
                             'kind': trigger,
                             'stuck': stuck,
                         })
-                finally:
-                    with self._lock:
-                        self._in_flight = False
-                        delivered_during_send = self._delivered
-                try:
-                    print(json.dumps({'ambush_1620_alert': {'trigger': trigger, 'stuck': stuck, 'notification': result}},
-                                     ensure_ascii=False), file=sys.stderr, flush=True)
-                except Exception:
-                    pass
+                    try:
+                        print(json.dumps({'ambush_1620_alert': {'trigger': trigger, 'stuck': stuck, 'notification': result}},
+                                         ensure_ascii=False), file=sys.stderr, flush=True)
+                    except Exception:
+                        pass
+            finally:
+                with self._lock:
+                    self._in_flight = False
+                    delivered_during_send = self._delivered
             if delivered_during_send:
                 self._send_arrived_if_needed()
             return result
@@ -1767,16 +1864,18 @@ class Ambush1620Watchdog:
 
     def _send_arrived_if_needed(self):
         try:
-            alert_marker = ambush_alert_marker_path(self.state_root, self.air_date)
-            arrived_marker = ambush_arrived_marker_path(self.state_root, self.air_date)
-            if not _ambush_marker_exists(alert_marker) or _ambush_marker_exists(arrived_marker):
+            with self._lock:
+                ep = self._resolve_episode_locked()
+                delivered_at = self._delivered_at
+            arrived_marker = ambush_arrived_marker_path(self.state_root, self.air_date, ep)
+            if not _has_ambush_alert_marker(self.state_root, self.air_date, ep) or _ambush_marker_exists(arrived_marker):
                 return {'action': 'skipped'}
-            with _ambush_alert_lock(self.state_root, self.air_date):
-                if not _ambush_marker_exists(alert_marker) or _ambush_marker_exists(arrived_marker):
+            with _ambush_alert_lock(self.state_root, self.air_date) as acquired:
+                if not acquired:
+                    return {'action': 'lock_busy'}
+                if not _has_ambush_alert_marker(self.state_root, self.air_date, ep) or _ambush_marker_exists(arrived_marker):
                     return {'action': 'skipped'}
-                with self._lock:
-                    ep = self._resolve_episode_locked()
-                hhmm = self._now_fn().astimezone(TAIPEI).strftime('%H:%M')
+                hhmm = (delivered_at or self._now_fn()).astimezone(TAIPEI).strftime('%H:%M')
                 body = f'{ep}（{self.air_date}）選股料已於 {hhmm} 送到。'
                 result = _send_ambush_ops_alert(
                     '選股料到了', body,
@@ -1786,7 +1885,7 @@ class Ambush1620Watchdog:
                     _write_ambush_marker_once(arrived_marker, {
                         'schema': 'ambush-alert-marker/v1',
                         'air_date': self.air_date,
-                        'episode': ep,
+                        'episode': _ambush_ep_tag(ep),
                         'kind': 'arrived',
                         'time': hhmm,
                     })
@@ -1802,13 +1901,20 @@ class Ambush1620Watchdog:
     def finish(self, *, suppress_alert=False):
         try:
             self._cancel.set()
-            if self._thread is not None:
-                self._thread.join(timeout=self._join_timeout)
-            if suppress_alert:
-                return
             with self._lock:
-                should_fire = not self._delivered and not self._in_flight
-            if should_fire:
+                thread = self._thread
+                wait_limit = self._in_flight_join_timeout if self._in_flight else self._join_timeout
+            if thread is not None:
+                try:
+                    thread.join(timeout=wait_limit)
+                except Exception:
+                    pass
+            with self._lock:
+                delivered = self._delivered
+                in_flight = self._in_flight
+            if delivered:
+                self._send_arrived_if_needed()
+            elif not suppress_alert and not in_flight:
                 self._fire_missing(trigger='early_exit')
         except Exception:
             pass
@@ -1882,7 +1988,7 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
             raise ValueError('AMBUSH_MANIFEST_MISSING')
         meta_raw = meta_path.read_bytes()
         meta = json.loads(meta_raw.decode('utf-8'))
-        if meta.get('schema') != 'ambush-data/v1' or not isinstance(meta.get('files'), dict):
+        if not isinstance(meta, dict) or meta.get('schema') != 'ambush-data/v1' or not isinstance(meta.get('files'), dict):
             raise ValueError('AMBUSH_SCHEMA_INVALID')
         rows = []
         for key in ('market', 'events', 'financials', 'news', 'light'):
@@ -1891,6 +1997,8 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
                 if key in ('news', 'light'):
                     continue
                 raise ValueError('AMBUSH_FILE_MISSING: ' + key)
+            if not isinstance(ent, dict):
+                raise ValueError('AMBUSH_FILE_ENTRY_INVALID: ' + key)
             fname = ent.get('name')
             if fname not in AMBUSH_FEED_MIMES:
                 raise ValueError('AMBUSH_FILE_NAME_UNEXPECTED: ' + str(fname))
@@ -1980,6 +2088,15 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
             return ambush_feed_reader(deadline)
         return reader_factory()
 
+    def _record_done(result):
+        if job.get('feed_number') == 1:
+            _write_ambush_marker_once(ambush_done_marker_path(state_root, job['air_date'], episode), {
+                'schema': 'ambush-done-marker/v1',
+                'air_date': job['air_date'],
+                'episode': _ambush_ep_tag(episode),
+            })
+        return result
+
     upload_deadline = time.monotonic() + max(1.0, float(upload_timeout))
     _stage('ambush_upload')
     for lock_try in range(max(0, int(lock_retries)) + 1):
@@ -2022,7 +2139,7 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
                         pass
 
             if not upload_rows:
-                return {**base, 'status': 'DONE', 'files': [], 'skipped': skipped}
+                return _record_done({**base, 'status': 'DONE', 'files': [], 'skipped': skipped})
 
             # Preflight counts against upload_timeout; stop cleanly if < 10s remain.
             if (upload_deadline - time.monotonic()) < 10.0:
@@ -2036,7 +2153,7 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
                 attempt = out_dir / f'drive-api-upload-{stamp}'
             code, value, upload_receipt = _run_uploader(upload_rows, attempt, max(1.0, upload_deadline - time.monotonic()))
             if code == 0 and value.get('status') == 'DONE':
-                return {**base, 'status': 'DONE', 'files': [r['relative_path'] for r in upload_rows], 'skipped': skipped, 'receipt': str(upload_receipt)}
+                return _record_done({**base, 'status': 'DONE', 'files': [r['relative_path'] for r in upload_rows], 'skipped': skipped, 'receipt': str(upload_receipt)})
             reason = value.get('error') or value.get('reason') or value.get('code') or (f'uploader exit={code}' if code is not None else 'UPLOADER_TIMEOUT')
             partial = (code is None) or (value.get('write_state') in {'CONFIRMED_PARTIAL', 'UNKNOWN'}) or bool(value.get('created'))
             needs_relist = (code is None) or (value.get('write_state') == 'UNKNOWN') or (reason == 'FILE_DUPLICATE_AFTER_CREATE')
@@ -2079,12 +2196,12 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
                             except Exception:
                                 pass
                     if not retry_rows:
-                        return {**base, 'status': 'DONE', 'files': [], 'skipped': skipped + already_landed, 'retried': True}
+                        return _record_done({**base, 'status': 'DONE', 'files': [], 'skipped': skipped + already_landed, 'retried': True})
                 if (upload_deadline - time.monotonic()) >= 10.0:
                     retry_attempt = attempt.with_name(attempt.name + '-retry')
                     code2, value2, receipt2 = _run_uploader(retry_rows, retry_attempt, max(1.0, upload_deadline - time.monotonic()))
                     if code2 == 0 and value2.get('status') == 'DONE':
-                        return {**base, 'status': 'DONE', 'files': [r['relative_path'] for r in retry_rows], 'skipped': skipped + already_landed, 'receipt': str(receipt2), 'retried': True}
+                        return _record_done({**base, 'status': 'DONE', 'files': [r['relative_path'] for r in retry_rows], 'skipped': skipped + already_landed, 'receipt': str(receipt2), 'retried': True})
                     reason = value2.get('error') or value2.get('reason') or value2.get('code') or (f'uploader exit={code2}' if code2 is not None else 'UPLOADER_TIMEOUT')
                     partial = partial or (code2 is None) or (value2.get('write_state') in {'CONFIRMED_PARTIAL', 'UNKNOWN'}) or bool(value2.get('created'))
                     non_retry = _is_non_retryable(reason)
@@ -3859,11 +3976,19 @@ def main(argv=None):
             cache_dir=args.run_root / 'ambush-cache',
         )
     if is_friday_first and ambush_job is not None:
-        ambush_watchdog = Ambush1620Watchdog(
-            args.state_root, slot[0], ambush_job,
-            started_at=now.astimezone(TAIPEI),
-        )
-        ambush_watchdog.start()
+        try:
+            ambush_watchdog = Ambush1620Watchdog(
+                args.state_root, slot[0], ambush_job,
+                started_at=now.astimezone(TAIPEI),
+            )
+            ambush_watchdog.start()
+        except Exception as error:
+            ambush_watchdog = None
+            try:
+                print(json.dumps({'ambush_1620_init_error': type(error).__name__}, ensure_ascii=False),
+                      file=sys.stderr, flush=True)
+            except Exception:
+                pass
     try:
         if args.resume_prepare_key:
             result = resume_prepare(now, args.state_root, args.run_root, args.resume_prepare_key,
@@ -3936,9 +4061,10 @@ def main(argv=None):
             if not needs_supp:
                 _deliver_ambush(AMBUSH_UPLOAD_TIMEOUT, notify_on_failure=True)
             else:
-                ready_now = ambush_job.get('proc') is not None and ambush_job['proc'].poll() is not None
+                spawn_failed = bool(ambush_job.get('spawn_error')) or ambush_job.get('proc') is None
+                ready_now = spawn_failed or ambush_job['proc'].poll() is not None
                 early_cutoff = datetime.datetime.fromisoformat(slot[0] + 'T16:20:00').replace(tzinfo=TAIPEI)
-                if ready_now and datetime.datetime.now(TAIPEI) <= early_cutoff:
+                if spawn_failed or (ready_now and datetime.datetime.now(TAIPEI) <= early_cutoff):
                     _deliver_ambush(AMBUSH_EARLY_UPLOAD_TIMEOUT, notify_on_failure=False)
         if needs_supp:
             if ambush_watchdog is not None:
