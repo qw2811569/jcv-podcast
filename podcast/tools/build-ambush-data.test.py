@@ -1623,8 +1623,6 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         self.assertEqual(wd_m7._stuck_detail_locked(), ('產料還沒好', ''))
         wd_m7.set_phase('ambush_upload')
         self.assertEqual(wd_m7._stuck_detail_locked(), ('上傳失敗', ''))
-        wd_m7.mark_mixed(); wd_m7.set_phase('ambush_build')
-        self.assertEqual(wd_m7._stuck_detail_locked(), ('半新半舊', ''))
         def m7_dup_up(cmd, **kw):
             Path(cmd[cmd.index('--receipt') + 1]).write_text(json.dumps({'status': 'STOPPED', 'write_state': 'CONFIRMED_PARTIAL', 'error': 'FILE_DUPLICATE_AFTER_CREATE', 'created': [{}]}))
             return subprocess.CompletedProcess(cmd, 3, '', '')
@@ -1669,12 +1667,48 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
                        slot_fn=lambda *a, **kw: self._done(), wait_fn=lambda ev, d: w_called.append(d) or True,
                        alert_runner=lambda cmd, **kw: (late_alerts.append(cmd), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
         self.assertEqual((w_called, late_alerts), ([], []))
-        # Dedupe: alert_ambush_failure -> 16:20 skipped; rerun skipped; arrived ONCE with captured minute (16:20, not 16:21)
+        # Dedupe: alert_ambush_failure -> 2nd non-mixed skipped, mixed still sends; rerun skipped; arrived ONCE
         b_dd, a_dd = self.root / 'dedupe', []
         (b_dd / 'state').mkdir(parents=True)
         def _rec(cmd, **kw):
-            a_dd.append(_parse_ops_alert_call(cmd)); return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
-        self.dc.alert_ambush_failure({'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'status': 'BUILD_FAILED', 'reason': 'x'}, state_root=b_dd / 'state', runner=_rec)
+            a_dd.append(_parse_ops_alert_call(cmd))
+            return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
+        self.dc.alert_ambush_failure(
+            {'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'status': 'BUILD_FAILED', 'reason': 'x'},
+            state_root=b_dd / 'state', runner=_rec,
+        )
+        r_dd2 = self.dc.alert_ambush_failure(
+            {'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'status': 'UPLOAD_FAILED', 'reason': 'y'},
+            state_root=b_dd / 'state', runner=_rec,
+        )
+        self.assertEqual(r_dd2['action'], 'deduped_by_marker')
+        wd_esc = self.dc.Ambush1620Watchdog(
+            b_dd / 'state', '2027-01-08', self._job(),
+            started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI), episode='ep88', alert_runner=_rec,
+        )
+        wd_esc.mark_mixed()
+        self.dc.alert_ambush_failure(
+            {'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'status': 'UPLOAD_FAILED', 'reason': 'z', 'mixed_state': True},
+            state_root=b_dd / 'state', runner=_rec, on_alerted=wd_esc.mark_alerted,
+        )
+        self.assertIn('半新半舊，不能用', a_dd[-1][1])
+        wd_esc.finish()
+        # Watchdog escalates once from non-mixed marker to mixed alert, then skips repeat
+        sr_mx, mx_al = self._sr('wd-mx-esc'), []
+        _mrec = lambda cmd, **kw: (mx_al.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1]
+        wd_e2 = self.dc.Ambush1620Watchdog(
+            sr_mx, '2027-01-08', self._job(),
+            started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI), episode='ep88', alert_runner=_mrec,
+        )
+        self.dc.alert_ambush_failure(
+            {'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'status': 'UPLOAD_FAILED', 'reason': 'a'},
+            state_root=sr_mx, runner=_mrec,
+        )
+        wd_e2.mark_mixed()
+        wd_e2._fire_missing(trigger='alarm_1620')
+        wd_e2._fire_missing(trigger='early_exit')
+        self.assertEqual([t for t, _ in mx_al], ['週五選股料未送出', '週五選股料 16:20 還沒到'])
+        self.assertIn('半新半舊', mx_al[1][1])
         self._run_main(b_dd, clock_cls=self._clock(2027, 1, 8, 15, 40),
                        slot_fn=lambda *a, **kw: {'status': 'STOPPED', 'date': '2027-01-08', 'slot': 'fri', 'feed_number': 1, 'episode': 'ep88'},
                        wait_fn=lambda ev, d: False, alert_runner=_rec)
@@ -1685,8 +1719,8 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
                        now_fn=lambda: dt.datetime(2027, 1, 8, 16, 28, tzinfo=TAIPEI), alert_runner=_rec)
         self._run_main(b_dd, clock_cls=self._clock(2027, 1, 8, 16, 35), slot_fn=lambda *a, **kw: self._done(),
                        now_fn=lambda: dt.datetime(2027, 1, 8, 16, 35, tzinfo=TAIPEI), alert_runner=_rec)
-        self.assertEqual([t for t, _ in a_dd], ['週五選股料未送出', '選股料到了'])
-        self.assertIn('16:28', a_dd[1][1])
+        self.assertEqual([t for t, _ in a_dd], ['週五選股料未送出', '週五選股料未送出', '選股料到了'])
+        self.assertIn('16:28', a_dd[2][1])
         self.assertTrue(self.dc.ambush_arrived_marker_path(b_dd / 'state', '2027-01-08').is_file())
         # In-flight alert + DONE captures 16:20 even if send completes at 16:21
         sr_if, in_send, rel, now_box, if_alerts = self._sr('inflight'), threading.Event(), threading.Event(), [dt.datetime(2027, 1, 8, 16, 20, 59, tzinfo=TAIPEI)], []
@@ -1722,29 +1756,55 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
             snaps[mode] = (rc, out, (sr / '2027-01-08-fri-1.json').read_bytes())
         for mode in ('ok', 'exc', 'timeout', 'init_err'):
             self.assertEqual(snaps[mode], snaps['none'])
-        # 2. finish() runs AFTER after_feed; early spawn_error dispatches async without blocking supplement (B1)
-        order, rel_sp, started_sp = [], threading.Event(), threading.Event()
-        def sp_alert(cmd, **kw):
-            started_sp.set(); rel_sp.wait(3); order.append('early-alert')
-            return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
-        self._run_main(
-            self.root / 'ord-b1', clock_cls=self._clock(2027, 1, 8, 15, 40),
-            slot_fn=lambda *a, **kw: self._done(core=False),
-            deliver_fn=self.dc.deliver_ambush_batch,
-            supp_fn=lambda *a, **kw: (self.assertTrue(started_sp.wait(3)), order.append('supplement'), rel_sp.set(), {'status': 'NO_NEW_FILES'})[3],
-            after_fn=lambda *a, **kw: order.append('after_feed'),
-            job=self._job(spawn_error='FileNotFoundError: x'), alert_runner=sp_alert,
-        )
-        self.assertEqual(order[:2], ['supplement', 'after_feed'])
-        self.assertIn('early-alert', order)
-        # 3. _resolve_episode releases _lock before calling mainline_stop_episode (B2)
-        sr_b2, in_reg, rel_reg = self._sr('b2'), threading.Event(), threading.Event()
+        # 2. Empty/whitespace/non-dict stdout is error (no marker, _alerted stays False) (M2)
+        sr_m2 = self._sr('m2')
+        wd_m2 = self.dc.Ambush1620Watchdog(sr_m2, '2027-01-08', self._job(), started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI), episode='ep88')
+        for bad_out in ('', '   ', '[]'):
+            wd_m2._alert_runner = lambda cmd, o=bad_out, **kw: subprocess.CompletedProcess(cmd, 0, o, '')
+            self.assertEqual(wd_m2._fire_missing(trigger='alarm_1620')['action'], 'error')
+            self.assertFalse(wd_m2._alerted)
+            self.assertFalse(self.dc.ambush_alert_marker_path(sr_m2, '2027-01-08').exists())
+        # 3. finish() runs AFTER after_feed; early spawn_error runs async even if watchdog init failed (M4, M6)
+        for label, wp in (('ord-b1', None), ('ord-m4', patch.object(self.dc, 'Ambush1620Watchdog', side_effect=RuntimeError('init')))):
+            order, rel_sp, started_sp = [], threading.Event(), threading.Event()
+            def sp_alert(cmd, r=rel_sp, s=started_sp, o=order, **kw):
+                s.set()
+                r.wait(3)
+                o.append('early-alert')
+                return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
+            self._run_main(
+                self.root / label, clock_cls=self._clock(2027, 1, 8, 15, 40),
+                slot_fn=lambda *a, **kw: self._done(core=False), deliver_fn=self.dc.deliver_ambush_batch,
+                supp_fn=lambda *a, s=started_sp, o=order, **kw: (self.assertTrue(s.wait(3)), o.append('supplement'), {'status': 'NO_NEW_FILES'})[2],
+                after_fn=lambda *a, r=rel_sp, o=order, **kw: (o.append('after_feed'), r.set()),
+                job=self._job(spawn_error='FileNotFoundError: x'), alert_runner=sp_alert, wd_patch=wp,
+            )
+            self.assertEqual(order, ['supplement', 'after_feed', 'early-alert'])
+        # 4. _join_bounded shares one monotonic deadline across threads (M5)
+        t_clk, t_seen = [0.0], []
+        class FakeT:
+            def __init__(self, cost):
+                self.cost = cost
+            def join(self, timeout=None):
+                t_seen.append(timeout)
+                t_clk[0] += self.cost
+        with patch.object(self.dc.time, 'monotonic', side_effect=lambda: t_clk[0]):
+            self.dc._join_bounded([FakeT(20.0), FakeT(15.0), FakeT(5.0)], 32.0)
+        self.assertEqual(t_seen, [32.0, 12.0])
+        # 5. _resolve_episode releases _lock before calling mainline_stop_episode (B2/m3)
+        sr_b2, in_reg, rel_reg, phase_done = self._sr('b2'), threading.Event(), threading.Event(), threading.Event()
         wd_b2 = self.dc.Ambush1620Watchdog(sr_b2, '2027-01-08', self._job(), started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI))
         with patch.object(self.dc, 'mainline_stop_episode', side_effect=lambda *a: (in_reg.set(), rel_reg.wait(3), 'ep88')[2]):
-            tr = threading.Thread(target=wd_b2._resolve_episode, daemon=True); tr.start()
+            tr = threading.Thread(target=wd_b2._resolve_episode, daemon=True)
+            tr.start()
             self.assertTrue(in_reg.wait(3))
-            wd_b2.set_phase('supplement')  # must NOT block while registry is stuck!
-            rel_reg.set(); tr.join(3)
+            pt = threading.Thread(target=lambda: (wd_b2.set_phase('supplement'), phase_done.set()), daemon=True)
+            pt.start()
+            self.assertTrue(phase_done.wait(1.0))
+            self.assertFalse(rel_reg.is_set())
+            rel_reg.set()
+            tr.join(3)
+            pt.join(1)
         # 4. Thread.start() failure clears _thread and still alerts on finish()
         sr_ts, ts_alerts = self._sr('ts'), []
         wd_ts = self.dc.Ambush1620Watchdog(sr_ts, '2027-01-08', self._job(), started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI), episode='ep88',
@@ -1799,15 +1859,15 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
             r_tr = self.dc.deliver_ambush_batch(self._job(), self._sr('nr-tr'), episode='ep88', notify_on_failure=False, reader_factory=self.dc.ApiReader, uploader_runner=self.fail, alert_runner=self.fail)
         self.assertFalse(r_tr['non_retryable']); self.assertIn('DRIVE_API_TOKEN_REFRESH_TRANSPORT', r_tr['reason'])
         # 2. BUILD_FAILED & VERIFY_FAILED (incl. [], falsey non-dict news/light M8) are non_retryable=True
-        for name, job, exp in (
-            ('spawn', self._job(spawn_error='missing'), 'BUILD_FAILED'),
-            ('bad-arr', self._job(out_dir=self.root / 'v-arr'), 'VERIFY_FAILED'),
-            ('bad-news', self._job(out_dir=self.root / 'v-news'), 'VERIFY_FAILED'),
-            ('bad-light', self._job(out_dir=self.root / 'v-light'), 'VERIFY_FAILED'),
+        for name, job, exp, emsg in (
+            ('spawn', self._job(spawn_error='missing'), 'BUILD_FAILED', 'missing'),
+            ('bad-arr', self._job(out_dir=self.root / 'v-arr'), 'VERIFY_FAILED', 'AMBUSH_SCHEMA_INVALID'),
+            ('bad-news', self._job(out_dir=self.root / 'v-news'), 'VERIFY_FAILED', 'AMBUSH_FILE_ENTRY_INVALID: news'),
+            ('bad-light', self._job(out_dir=self.root / 'v-light'), 'VERIFY_FAILED', 'AMBUSH_FILE_ENTRY_INVALID: light'),
         ):
             if name.startswith('bad-'):
-                d = job['out_dir']; d.mkdir()
-                base_m = json.loads((self.amb_dir / '6-選股料-0-資料說明.json').read_text(encoding='utf-8'))
+                d = job['out_dir']; shutil.copytree(self.amb_dir, d)
+                base_m = json.loads((d / '6-選股料-0-資料說明.json').read_text(encoding='utf-8'))
                 if name == 'bad-arr': (d / '6-選股料-0-資料說明.json').write_text('[]', encoding='utf-8')
                 else:
                     base_m['files']['news' if name == 'bad-news' else 'light'] = [] if name == 'bad-news' else False
@@ -1816,6 +1876,7 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
             rr = self.dc.deliver_ambush_batch(job, self._sr(name), episode='ep88', notify_on_failure=False,
                                               alert_runner=lambda cmd, **kw: (al.append(cmd), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
             self.assertEqual((rr['status'], rr['non_retryable'], len(al)), (exp, True, 1))
+            self.assertIn(emsg, rr['reason'])
         # 3. prior_mixed carryover (separate state roots m2) + main() clears on DONE
         pf_now, al_to, al_pf2 = [0.0], [], []
         class SlowR:
@@ -1837,6 +1898,31 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         self._run_main(self.root / 'mx-main', clock_cls=self._clock(2027, 1, 8, 15, 40), slot_fn=lambda *a, **kw: self._done(core=False),
                        deliver_fn=lambda j, s, **kw: (seen_pm.append(kw.get('prior_mixed')), {'status': 'UPLOAD_FAILED', 'mixed_state': True, 'non_retryable': False} if len(seen_pm) == 1 else {'status': 'DONE', 'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'files': [], 'skipped': []})[1])
         self.assertEqual(seen_pm, [False, True])
+        # 3b. B1: CONFIRMED_PARTIAL then retry OSError keeps ambush_mixed=True for later preflight timeout
+        orig_wn, orig_del, wn_n, b1_alerts, b1_mono, b1_rn = self.dc.write_new, self.dc.deliver_ambush_batch, [0], [], [0.0], [0]
+        def b1_wn(p, data):
+            wn_n[0] += 1
+            if wn_n[0] == 2:
+                raise OSError('disk full')
+            return orig_wn(p, data)
+        class B1R:
+            def children(self, p):
+                b1_rn[0] += 1
+                if b1_rn[0] == 3:
+                    b1_mono[0] = 999.0
+                return []
+            def raw(self, m): return b''
+            def close(self): pass
+        def b1_up(cmd, **kw):
+            Path(cmd[cmd.index('--receipt') + 1]).write_text(json.dumps({'status': 'STOPPED', 'write_state': 'CONFIRMED_PARTIAL', 'error': 'FILE_DUPLICATE_AFTER_CREATE', 'created': [{}]}))
+            return subprocess.CompletedProcess(cmd, 3, '', '')
+        with patch.object(self.dc, 'write_new', side_effect=b1_wn), patch.object(self.dc.time, 'monotonic', side_effect=lambda: b1_mono[0]):
+            _, _, b1_err, _ = self._run_main(self.root / 'mx-b1', clock_cls=self._clock(2027, 1, 8, 15, 40),
+                slot_fn=lambda *a, **kw: self._done(core=False),
+                deliver_fn=lambda j, s, **kw: orig_del(j, s, **kw, reader_factory=B1R, uploader_runner=b1_up, sleep=lambda _: None),
+                alert_runner=lambda cmd, **kw: (b1_alerts.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
+        self.assertIn('半新半舊，不能用', b1_alerts[0][1])
+        self.assertNotIn('沒動到 Drive', b1_err)
         # 4. Bounded ambush_feed_reader (main feed_reader untouched at 120s/3 retries)
         main_r = self.dc.feed_reader(); self.assertEqual((main_r.drive.http.timeout, main_r.drive.read_retries), (120, 3))
         obs = []
