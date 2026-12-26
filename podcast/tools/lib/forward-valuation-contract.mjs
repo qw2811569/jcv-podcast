@@ -56,23 +56,31 @@ const FORWARD_BASIS_SIGNALS = [
 ]
 
 // 區塊標籤換成換行：卡面每一行（標題、段落、表格列）各自是一句，價格才綁得到同一行點名的股票。
+// <br> 與標題／同列儲存格保留單一換行；段落與獨立區塊結尾以空行隔開，避免跨段單位把前段日期誤判成數值區間。
 const BLOCK_TAG = /<\/?(?:p|div|li|ul|ol|h[1-6]|br|hr|tr|td|th|table|thead|tbody|section|article|header|footer|figure|figcaption|blockquote|main|aside|nav|dt|dd)\b[^>]*>/giu
+const PARAGRAPH_END_TAG = /<\/(?:p|div|li|tr|blockquote|section|article|figure|figcaption|dt|dd)\b[^>]*>/giu
 
 export function htmlVisibleText(html) {
-  return String(html)
+  const cleaned = String(html)
+    .replace(/\r\n?/gu, '\n')
     .replace(/<!--[\s\S]*?-->/gu, ' ')
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/giu, ' ')
-    .replace(BLOCK_TAG, '\n')
-    .replace(/<[^>]+>/gu, ' ')
-    .replace(/&nbsp;/gu, ' ')
-    .replace(/&times;/gu, '×')
-    .replace(/&asymp;/gu, '≈')
-    .replace(/&amp;/gu, '&')
-    .replace(/&lt;/gu, '<')
-    .replace(/&gt;/gu, '>')
-    .replace(/[ \t]+/gu, ' ')
-    // 一張卡是一個段落：句子之間只留單一換行，前文點名的股票可以往下帶。
-    .replace(/[ \t]*\n[\s]*/gu, '\n')
+  return cleaned
+    .split(PARAGRAPH_END_TAG)
+    .map((chunk) => chunk
+      .replace(BLOCK_TAG, '\n')
+      .replace(/<[^>]+>/gu, ' ')
+      .replace(/&nbsp;/gu, ' ')
+      .replace(/&times;/gu, '×')
+      .replace(/&asymp;/gu, '≈')
+      .replace(/&amp;/gu, '&')
+      .replace(/&lt;/gu, '<')
+      .replace(/&gt;/gu, '>')
+      .replace(/[ \t]+/gu, ' ')
+      .replace(/[ \t]*\n[\s]*/gu, '\n')
+      .trim())
+    .filter(Boolean)
+    .join('\n\n')
 }
 
 // ── 公開文字裡的價格主張：每一句綁到底稿裡的哪一檔、寫了多少元 ──
@@ -312,7 +320,7 @@ function scanPriceClaims(texts, { subjects = null, referenceMs = null } = {}) {
   const retrospective = []
   for (const raw of texts) {
     if (typeof raw !== 'string' || !raw) continue
-    const text = normalizeDigits(raw.replace(/<!--[\s\S]*?-->/gu, ' '))
+    const text = normalizeDigits(raw.replace(/\r\n?/gu, '\n').replace(/<!--[\s\S]*?-->/gu, ' '))
     for (const paragraph of text.split(/\n[ \t]*\n/u)) {
       const history = []
       for (const part of splitWithOffsets(paragraph, SENTENCE_BREAK)) {
