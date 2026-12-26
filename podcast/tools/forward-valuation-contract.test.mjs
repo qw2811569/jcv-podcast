@@ -225,3 +225,35 @@ test('抽取漏洞：沒寫「元」、數字落在後一個子句、同子句�
   for (const text of green) assert.deepEqual(claimErrorsFor([text]), [], text)
   assert.equal(forwardPriceClaims(['股價漲了 2 倍，約 300 元。']).any, false)
 })
+
+test('無年份回顧日期取離參考日最近的一年：跨年不誤擋也不漏放，有年份與同年行為不變', () => {
+  const claimErrorsAt = (asOf, texts) => inspectForwardValuation({
+    valuation: { ...valuationWith([alchip()]), as_of: asOf },
+    texts,
+    label: 'draft.md',
+  })
+
+  // 1. 參考日 2027-01-05、「當時12月29日…」→ 2026-12-29，算回顧，不報
+  assert.deepEqual(claimErrorsAt('2027-01-05（星期二）', ['當時12月29日外資給世芯的目標價是 9,000 元。']), [])
+  assert.equal(forwardPriceClaims(['當時12月29日給的目標價 100 元'], { referenceDate: '2027-01-05' }).any, false)
+
+  // 2. 參考日 2027-01-05、「先前…1月10日…」→ 2027-01-10，尚未到期，照舊要報
+  const janFuture = claimErrorsAt('2027-01-05（星期二）', ['先前估世芯1月10日目標價 9,000 元。'])
+  assert.ok(janFuture.some((error) => /9,000 元，但底稿/u.test(error)), janFuture.join('｜') || '無錯誤')
+  assert.equal(forwardPriceClaims(['先前估1月10日目標價 100 元'], { referenceDate: '2027-01-05' }).any, true)
+
+  // 3. 參考日 2026-12-31、「先前…1月10日…」→ 2027-01-10，尚未到期，不可當 2026-01-10 漏放
+  const decCrossYear = claimErrorsAt('2026-12-31（星期四）', ['先前估世芯1月10日目標價 9,000 元。'])
+  assert.ok(decCrossYear.some((error) => /9,000 元，但底稿/u.test(error)), decCrossYear.join('｜') || '無錯誤')
+  assert.equal(forwardPriceClaims(['先前估1月10日目標價 100 元'], { referenceDate: '2026-12-31' }).any, true)
+
+  // 4. 寫了年份的句子、同年內的句子與參考日當天：結果跟改之前一樣
+  const explicitFuture = claimErrorsAt('2027-01-05（星期二）', ['回顧 2027-12-29 當時外資給世芯的目標價 9,000 元。'])
+  assert.ok(explicitFuture.some((error) => /9,000 元，但底稿/u.test(error)), explicitFuture.join('｜') || '無錯誤')
+  assert.deepEqual(claimErrorsAt('2027-01-05（星期二）', ['回顧 2026-01-10 當時外資給世芯的目標價 9,000 元。']), [])
+  const sameDay = claimErrorsAt('2027-01-05（星期二）', ['當時 1月5日外資給世芯的目標價 9,000 元。'])
+  assert.ok(sameDay.some((error) => /9,000 元，但底稿/u.test(error)), sameDay.join('｜') || '無錯誤')
+  assert.deepEqual(claimErrorsAt('2026-10-02（星期五）', ['回顧 7月15日，外資當時喊世芯目標價 9,000 元。']), [])
+  const sameYearFuture = claimErrorsAt('2026-10-02（星期五）', ['回顧 10月15日，外資當時喊世芯目標價 9,000 元。'])
+  assert.ok(sameYearFuture.some((error) => /9,000 元，但底稿/u.test(error)), sameYearFuture.join('｜') || '無錯誤')
+})

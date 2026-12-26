@@ -262,17 +262,33 @@ function referenceMsOf(valuation) {
   return parseDate(valuation.as_of, 'as_of', [])
 }
 
-function isRetrospective(sentence, referenceMs) {
-  if (referenceMs === null || !RETRO_WORD.test(sentence) || NOW_WORD.test(sentence)) return false
-  const referenceYear = new Date(referenceMs).getUTCFullYear()
-  for (const match of sentence.matchAll(DATE_IN_TEXT)) {
-    const year = match[1] ? Number(match[1]) : referenceYear
-    const month = Number(match[2])
-    const day = Number(match[3])
+function resolveNearestDateMs(yearText, month, day, referenceMs) {
+  const candidates = yearText
+    ? [Number(yearText)]
+    : (() => {
+        const referenceYear = new Date(referenceMs).getUTCFullYear()
+        return [referenceYear + 1, referenceYear, referenceYear - 1]
+      })()
+  let bestMs = null
+  let bestDistance = Infinity
+  for (const year of candidates) {
     const ms = Date.UTC(year, month - 1, day)
     const date = new Date(ms)
-    if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) continue
-    if (ms < referenceMs) return true
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) continue
+    const distance = Math.abs(ms - referenceMs)
+    if (distance < bestDistance) {
+      bestDistance = distance
+      bestMs = ms
+    }
+  }
+  return bestMs
+}
+
+function isRetrospective(sentence, referenceMs) {
+  if (referenceMs === null || !RETRO_WORD.test(sentence) || NOW_WORD.test(sentence)) return false
+  for (const match of sentence.matchAll(DATE_IN_TEXT)) {
+    const ms = resolveNearestDateMs(match[1], Number(match[2]), Number(match[3]), referenceMs)
+    if (ms !== null && ms < referenceMs) return true
   }
   return false
 }
