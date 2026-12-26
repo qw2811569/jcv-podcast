@@ -331,7 +331,7 @@
     },
     {
       "path": "podcast/tools/build-ambush-data.py",
-      "sha256": "dad5e1113488f9d045ffb3c321e960aed8daa520c9324598e1712d13410c1880"
+      "sha256": "1d4447ce283a17780786076be31181722c705ab647dea26389d470089c50730b"
     },
     {
       "path": "podcast/tools/build-corporate-action-ledger.mjs",
@@ -1339,7 +1339,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "24867c7c8d508db094b27d45735908dd9b2cbeab6fb063efbfc88d4e255a2cbd"
+      "sha256": "0ae0d3a2b195ff04cc68221fd3dd894f071215aafdfed836486adaf9e85c0c5b"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",

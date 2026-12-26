@@ -37,6 +37,7 @@
   "podcast/tools/browser/card-qa-color-rhythm.browser.test.mjs": {"group": "rest"},
   "podcast/tools/browser/chromium-smoke.test.mjs": {"group": "local"},
   "podcast/tools/build-ambush-data-holidays.test.py": {"group": "fast"},
+  "podcast/tools/build-ambush-data.test.py": {"group": "excluded", "reason": "與 origin/base/jp73-drive-feed (3d23519d) 逐位元組對齊；內含 drive-cycle.py 與 prepare-drive-session.mjs 放料分支測試，待放料分支合併後啟用"},
   "podcast/tools/build-cowork-brief.test.mjs": {"group": "rest"},
   "podcast/tools/build-research-market-history.test.mjs": {"group": "fast"},
   "podcast/tools/build-transcript-reading-projection.test.mjs": {"group": "rest"},
