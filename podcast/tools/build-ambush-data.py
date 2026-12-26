@@ -1223,6 +1223,17 @@ def build_ambush_data(
             except Exception as err:
                 mark_source_failed('上市處置股票', '解析失敗：%s' % err)
                 disposal_missing.append('上市處置股票（缺件：%s）' % err)
+                twse_punish_date, twse_punish_has_update = None, False
+        if twse_punish_date and not twse_punish_has_update:
+            for i in range(len(sources) - 1, -1, -1):
+                if sources[i].get('欄位') == '上市處置股票':
+                    items = []
+                    for k, v in sources[i].items():
+                        items.append((k, v))
+                        if k == '資料日':
+                            items.append(('資料日說明', '查詢日（官網未寫更新日）'))
+                    sources[i] = dict(items)
+                    break
     disposal_o = opt_json(
         '上櫃處置股票', TPEX_DISPOSAL, d1, 'disposal-o.json',
         date_extractor=lambda o: _latest_row_date(o, 'Date'),
@@ -1238,6 +1249,7 @@ def build_ambush_data(
             except Exception as err:
                 mark_source_failed('上櫃處置股票', '解析失敗：%s' % err)
                 disposal_missing.append('上櫃處置股票（缺件：%s）' % err)
+                tpex_disp_date = None
     if disposal_rows:
         dedup_disp = {}
         for dr in disposal_rows:
@@ -1761,6 +1773,8 @@ def build_ambush_data(
         not_listed_line,
         '- 工具不會查這張表，選定的股票請自己對一次。',
     ]
+    if twse_punish_date and not twse_punish_has_update and not (punish_l.get('data') or []):
+        md_lines.append('- 上市處置表官網沒寫更新日且為 0 筆，請自行確認。')
     (out / '6-選股料-0-先看說明.md').write_text('\n'.join(md_lines) + '\n', encoding='utf-8')
 
     if _replay:

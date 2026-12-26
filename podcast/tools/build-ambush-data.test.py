@@ -1313,6 +1313,25 @@ console.log('OK')
         self.assertFalse(res_pf['mixed_state'])
         self.assertIn('沒動到 Drive', res_pf['reason'])
 
+        # 2b. Exactly 10.0s remaining after preflight still proceeds to upload
+        eq10_now, eq10_calls = [0.0], []
+        class Eq10Reader:
+            def children(self, parent):
+                eq10_now[0] = 50.0
+                return []
+            def raw(self, meta): return b''
+            def close(self): pass
+        def eq10_uploader(cmd, **kw):
+            eq10_calls.append(cmd)
+            Path(cmd[cmd.index('--receipt') + 1]).write_text(json.dumps({'status': 'DONE'}), encoding='utf-8')
+            return subprocess.CompletedProcess(cmd, 0, '', '')
+        with patch.object(dc.time, 'monotonic', side_effect=lambda: eq10_now[0]):
+            res_eq10 = dc.deliver_ambush_batch(
+                job, state_root, episode='ep86', upload_timeout=60,
+                reader_factory=Eq10Reader, uploader_runner=eq10_uploader, alert_runner=self.fail,
+            )
+        self.assertEqual((res_eq10['status'], len(eq10_calls)), ('DONE', 1))
+
         # 3. Minor 4 & 5: disposal missing fields / unreadable rows -> failed; separate market dates in closing bullet
         st_bad_d = base_state()
         st_bad_d['punish_override'] = {
@@ -1328,7 +1347,21 @@ console.log('OK')
             fetcher=make_fake_fetcher(st_bad_d), sleep=lambda _: None,
         )
         self.assertEqual({s['欄位']: s for s in m_bd['sources']}['上市處置股票']['狀態'], 'failed')
-        self.assertIn('缺件：上市處置股票', (out_bd / '6-選股料-0-先看說明.md').read_text(encoding='utf-8'))
+        g_bd = (out_bd / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('缺件：上市處置股票', g_bd)
+        self.assertNotIn('證交所 12/24 更新', g_bd)
+        self.assertNotIn('上市 12/24 以前沒有被公布', g_bd)
+        st_bad_both = dict(st_bad_d, fail_disposal=True)
+        out_bb = self.root / 'f11-bad-disp-both'
+        mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out_bb, cache_dir=self.root / 'f11-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(st_bad_both), sleep=lambda _: None,
+        )
+        g_bb = (out_bb / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('缺件：上市處置股票', g_bb)
+        self.assertNotIn('不在表上，只代表', g_bb)
+        self.assertIn('本次處置名單缺件，請自行查證交所與櫃買公告。', g_bb)
         g_sep = (amb_dir / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
         self.assertIn('上市 12/24、上櫃 12/23 以前沒有被公布', g_sep)
 
@@ -1385,6 +1418,7 @@ console.log('OK')
         with (out_part / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
             mk_rows = {r['代號']: r for r in csv.DictReader(f)}
         self.assertEqual(mk_rows['9901']['外資買賣超(張)'], '沒有')
+        self.assertEqual(mk_rows['9901']['外資每日(張)'], '10 10 10 沒有')
         self.assertEqual(mk_rows['9901']['投信每日(張)'], '1 2 3 沒有')
         g_part = (out_part / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
         self.assertIn('上市三大法人缺 12/24（四），證交所大約 16:15 後才公布', g_part)
@@ -1409,6 +1443,8 @@ console.log('OK')
         )
         self.assertEqual(wr.returncode, 0, wr.stdout + wr.stderr)
         card = json.loads((out_w / '偷偷埋伏-圖卡.json').read_text(encoding='utf-8'))
+        self.assertIsNone(card[0]['f_week'])
+        self.assertEqual(card[0]['f'], [10, 10, 10, None])
         self.assertIsNone(card[0]['t_week'])
         self.assertEqual(card[0]['t'], [1, 2, 3, None])
 
@@ -1420,13 +1456,13 @@ console.log('OK')
         ]
         other_files = ('6-選股料-1-全市場.csv', '6-選股料-2-下週事件.csv', '6-選股料-3-財報.csv', '6-選股料-0-資料說明.json')
 
-        def run_case(name, title, fail_disposal=False):
+        def run_case(name, title, fail_disposal=False, data_rows=None):
             st = base_state()
             st['punish_override'] = {
                 'stat': 'OK',
                 'title': title,
                 'fields': base_fields,
-                'data': sample_data,
+                'data': sample_data if data_rows is None else data_rows,
             }
             if fail_disposal:
                 st['fail_disposal'] = True
@@ -1444,12 +1480,21 @@ console.log('OK')
         _, src_ok, g_ok = run_case('today', '公布處置有價證券資訊 (115/12/25 至 115/12/28)')
         self.assertEqual(src_ok['狀態'], 'ok')
         self.assertEqual(src_ok['資料日'], '2026-12-25')
+        self.assertEqual(src_ok.get('資料日說明'), '查詢日（官網未寫更新日）')
+        keys_ok = list(src_ok.keys())
+        self.assertEqual(keys_ok[keys_ok.index('資料日') + 1], '資料日說明')
         self.assertIn('## 處置股票（證交所 12/25 查詢，官網沒寫更新日；櫃買最新公布 12/23）', g_ok)
         self.assertIn('| 9903 | 丙測工 | 上市 | 12/21 到 12/30 | 約每 2 分鐘 |', g_ok)
         self.assertIn('- 不在表上，只代表當時名單上沒有（證交所 12/25 查詢，官網沒寫更新日；上櫃 12/23 以前沒有被公布）；之後還可能有新的。', g_ok)
         self.assertNotIn('證交所 12/25 更新', g_ok)
         self.assertNotIn('上市 12/25 以前沒有被公布', g_ok)
         self.assertNotIn('缺件：上市處置股票', g_ok)
+        self.assertNotIn('0 筆，請自行確認', g_ok)
+
+        # 1a. No update date and 0 rows: add explicit reminder
+        _, src_zero, g_zero = run_case('today-zero', '公布處置有價證券資訊 (115/12/25 至 115/12/28)', data_rows=[])
+        self.assertEqual(src_zero['狀態'], 'ok')
+        self.assertIn('0 筆，請自行確認', g_zero)
 
         # 1b. Query-only TWSE with TPEX missing
         _, src_only, g_only = run_case('today-no-tpex', '公布處置有價證券資訊 (115/12/25 至 115/12/28)', fail_disposal=True)
@@ -2056,15 +2101,31 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
             m3_alerts.append(_parse_ops_alert_call(cmd))
             m3_sent.set()
             return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
+        real_wd_cls, m3_wd = self.dc.Ambush1620Watchdog, []
+        def capture_wd(*a, **kw):
+            w = real_wd_cls(*a, **kw)
+            m3_wd.append(w)
+            return w
+        def m3_supp(*a, **kw):
+            import time as _t
+            m3_in.set()
+            self.assertTrue(m3_sent.wait(3))
+            for _ in range(200):
+                if m3_wd and m3_wd[0].has_mixed_alerted():
+                    break
+                _t.sleep(0.005)
+            self.assertTrue(m3_wd and m3_wd[0].has_mixed_alerted())
+            return {'status': 'NO_NEW_FILES'}
         with patch.object(self.dc.time, 'monotonic', side_effect=lambda: m3_mono[0]):
             _, _, m3_err, _ = self._run_main(
                 self.root / 'mx-m3-once', clock_cls=self._clock(2027, 1, 8, 15, 40),
                 slot_fn=lambda *a, **kw: self._done(core=False),
                 deliver_fn=lambda j, s, **kw: orig_del(j, s, **kw, reader_factory=M3R, uploader_runner=m3_up, sleep=lambda _: None),
-                supp_fn=lambda *a, **kw: (m3_in.set(), self.assertTrue(m3_sent.wait(3)), {'status': 'NO_NEW_FILES'})[2],
+                supp_fn=m3_supp,
                 wait_fn=lambda ev, d: False if m3_in.wait(3) else True,
                 job=self._job(out_dir=m3_amb),
                 alert_runner=m3_alert,
+                wd_patch=patch.object(self.dc, 'Ambush1620Watchdog', side_effect=capture_wd),
             )
         self.assertIn('PREFLIGHT_TIMEOUT', m3_err)
         self.assertIn('deduped_by_marker', m3_err)
