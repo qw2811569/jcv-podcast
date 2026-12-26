@@ -235,7 +235,9 @@ catch(error) {{console.error(error.message);process.exitCode=1}}'''
     def test_core_ready_other_missing_returns_partial_uploadable_packet_immediately(self):
         rc, pointer, reads, manifests = self.exercise()
         self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 1, 1))
-        self.assertIn('ep66/event-forward-register.json', pointer['note'])
+        self.assertTrue(any('ep66/event-forward-register.json' in gap for gap in pointer['gaps']))
+        self.assertNotIn('ep66/event-forward-register.json', pointer['note'])
+        self.assertIn('正式機本來就不產的', pointer['note'])
 
     def test_friday_no_research_ships_available_prior_originals_with_gap(self):
         rc, pointer, reads, manifests = self.exercise(research=False)
