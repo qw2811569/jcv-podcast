@@ -252,12 +252,211 @@ def preflight_received(contract, episode, revision):
     return result
 
 
-def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, trace=None, flush_alerts=None):
+FRIDAY_POSITIONS = ('偷偷埋伏', '追高別上', '流出要避', '看戲別當佈局')
+FRIDAY_PUB_NAME = re.compile(r'^friday-published(?:-([2-9]|[1-9]\d+))?\.json$')
+FRIDAY_VERDICTS = ('大中', '中', '失準', '平手')
+
+
+def _fp_rev(name):
+    m = FRIDAY_PUB_NAME.fullmatch(name)
+    return (1 if m[1] is None else int(m[1])) if m else None
+
+
+def _fp_files(directory):
+    if not directory.is_dir(): return []
+    return sorted(((r, p) for p in directory.iterdir() if p.is_file() and (r := _fp_rev(p.name)) is not None), key=lambda x: x[0])
+
+
+def _valid_iso_date(value):
+    if not isinstance(value, str): return None
+    try: return datetime.date.fromisoformat(value)
+    except ValueError: return None
+
+
+def latest_aired_friday(registry, local_date):
+    episodes = registry.get('episodes') if isinstance(registry, dict) else None
+    if not isinstance(episodes, dict): return None
+    rows = [(r['air_date'], int(k[2:]), k, r) for k, r in episodes.items()
+            if isinstance(r, dict) and re.fullmatch(r'ep[1-9]\d*', k) and r.get('slot_type') == 'fri'
+            and r.get('status') != 'cancelled' and _valid_iso_date(r.get('air_date')) and r['air_date'] < local_date]
+    return (max(rows)[2], max(rows)[3]) if rows else None
+
+
+def published_window(air_date_str, tz):
+    air = datetime.date.fromisoformat(air_date_str)
+    sun = air + datetime.timedelta(days=(6 - air.weekday()) % 7 or 7)
+    end_day = sun + datetime.timedelta(days=5)
+    return (datetime.datetime(sun.year, sun.month, sun.day, 18, 0, tzinfo=tz),
+            datetime.datetime.combine(sun + datetime.timedelta(days=1), datetime.time(12, 0), tzinfo=tz),
+            datetime.datetime(end_day.year, end_day.month, end_day.day, 13, 35, tzinfo=tz))
+
+
+def _reject_json_constant(_value): raise ValueError('JSON_CONSTANT_INVALID')
+
+
+def validate_friday_published_bytes(raw, episode, now):
+    try: data = json.loads(raw.decode('utf-8'), parse_constant=_reject_json_constant)
+    except (ValueError, UnicodeError): return ['JSON 格式無法解析']
+    if not isinstance(data, dict): return ['根節點必須是 JSON object']
+    errors = [f'{k} 必須是 {v}' for k, v in (('schema', 'friday-published/v1'), ('episode', episode.upper()), ('platform', 'instagram')) if data.get(k) != v]
+    errors += [f'{k} 缺失或為空' for k in ('publication_id', 'caption') if not isinstance(data.get(k), str) or not data[k].strip()]
+    pub_at = data.get('published_at')
+    if not isinstance(pub_at, str) or not pub_at.strip(): errors.append('published_at 缺失或為空')
+    else:
+        try:
+            parsed = datetime.datetime.fromisoformat(pub_at.replace('Z', '+00:00'))
+            if parsed.tzinfo is None: errors.append('published_at 缺少時區')
+            elif parsed > now: errors.append('published_at 不可在未來')
+        except ValueError: errors.append('published_at 格式錯誤')
+    alts = data.get('alt_texts')
+    if not isinstance(alts, list) or not alts or not all(isinstance(x, str) for x in alts):
+        errors.append('alt_texts 必須是非空字串陣列')
+    for key in ('last', 'next'):
+        rows = data.get(key)
+        if not isinstance(rows, list): errors.append(f'{key} 必須是陣列'); continue
+        seen = set()
+        for i, row in enumerate(rows):
+            if not isinstance(row, dict): errors.append(f'{key}[{i}] 必須是物件'); continue
+            pos, code = row.get('pos'), row.get('code')
+            if pos not in FRIDAY_POSITIONS: errors.append(f'{key}[{i}].pos 無效')
+            else: seen.add(pos)
+            if (code is not None if key == 'next' else True) and (not isinstance(code, str) or not re.fullmatch(r'\d{4}', code)):
+                errors.append(f'{key}[{i}].code 無效')
+            if not isinstance(row.get('name'), str) or not row['name'].strip(): errors.append(f'{key}[{i}].name 缺失')
+            if key == 'last' and row.get('verdict') not in FRIDAY_VERDICTS: errors.append(f'last[{i}].verdict 無效')
+        if key == 'next' and (missing := [p for p in FRIDAY_POSITIONS if p not in seen]):
+            errors.append(f'next 缺少位置：{"、".join(missing)}')
+    return errors
+
+
+def _write_json(path, value):
+    raw = value if isinstance(value, (bytes, bytearray)) else (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f'{path.name}.{os.getpid()}.tmp')
+    try: tmp.write_bytes(raw); tmp.replace(path)
+    finally: tmp.unlink(missing_ok=True)
+
+
+def _send_friday_alert(contract, title, body):
+    try:
+        proc = subprocess.run([contract['node_binary'], str(ROOT/'podcast/tools/send-ops-alert.mjs'), title, body],
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=20, check=True)
+        action = json.loads(proc.stdout).get('action')
+        if action in ('notified', 'deduped', 'disabled', 'no_channel', 'config_invalid', 'claimed_elsewhere'): return action
+    except Exception: pass
+    return 'send_failed'
+
+
+def _save_friday_published(pub_dir, source_name, raw, now):
+    digest = hashlib.sha256(raw).hexdigest()
+    existing = _fp_files(pub_dir)
+    if any(hashlib.sha256(p.read_bytes()).hexdigest() == digest for _, p in existing): return None
+    target_name = f'friday-published-{max([r for r, _ in existing] + [1]) + 1}.json' if (pub_dir/source_name).exists() else source_name
+    _write_json(pub_dir/target_name, raw)
+    receipt_path = pub_dir/'receipt.json'
+    receipt = json.loads(receipt_path.read_text(encoding='utf-8')) if receipt_path.is_file() else {'schema': 'friday-published-receive/v1', 'files': []}
+    receipt['files'].append({'name': target_name, 'source_name': source_name, 'bytes': len(raw), 'sha256': digest, 'received_at': now.isoformat()})
+    _write_json(receipt_path, receipt)
+    return target_name, digest
+
+
+def _ledger_candidates(registry, received_root, recorded_eps, saved_ep):
+    eps = registry.get('episodes') or {}
+    by_date = {}
+    for k, r in eps.items():
+        if isinstance(r, dict) and r.get('slot_type') == 'fri' and isinstance(r.get('air_date'), str):
+            by_date.setdefault(r['air_date'], []).append((k, r))
+    out = []
+    for k, r in sorted(eps.items()):
+        if not (isinstance(r, dict) and r.get('slot_type') == 'fri' and r.get('status') != 'cancelled'): continue
+        if not _fp_files(received_root/k/'cards/published') or not (air := _valid_iso_date(r.get('air_date'))): continue
+        rev_all = by_date.get((air + datetime.timedelta(days=7)).isoformat(), [])
+        rev_active = [ek for ek, er in rev_all if er.get('status') != 'cancelled']
+        rev_cancelled = any(er.get('status') == 'cancelled' for _, er in rev_all)
+        later_local = any(isinstance(lr, dict) and lr.get('slot_type') == 'fri' and lr.get('status') != 'cancelled'
+                          and int(lk[2:]) > int(k[2:]) and _fp_files(received_root/lk/'cards/published')
+                          for lk, lr in eps.items() if re.fullmatch(r'ep[1-9]\d*', lk))
+        pair_ready = len(rev_active) == 1 and bool(_fp_files(received_root/rev_active[0]/'cards/published'))
+        if (k not in recorded_eps and (pair_ready or rev_cancelled or later_local)) or (saved_ep and pair_ready and saved_ep in (k, rev_active[0])):
+            out.append(k)
+    return out
+
+
+def run_friday_published_step(contract, now, *, drive_factory=None, send_alert=None, record_ledger=None):
+    podcast_dir, tz = safe(contract['podcast_dir']), ZoneInfo(contract['window']['timezone'])
+    reg_path = podcast_dir/'episode-registry.json'
+    if not reg_path.is_file(): return None
+    registry, local = json.loads(reg_path.read_bytes()), now.astimezone(tz)
+    target = latest_aired_friday(registry, local.date().isoformat())
+    if target is None: return None
+    episode, entry = target
+    win_start, mon_noon, win_end = published_window(entry['air_date'], tz)
+    if not (win_start <= local < win_end): return None
+    lock_path = safe(contract['lock_path']); lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with os.fdopen(os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), 'a') as lock:
+        if not stat.S_ISREG(os.fstat(lock.fileno()).st_mode) or os.fstat(lock.fileno()).st_nlink != 1: raise ValueError('RUNTIME_INVALID_LOCK')
+        try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError: return {'status': 'BUSY', 'episode': episode}
+        state_path = safe(Path(contract['state_root'])/'friday-published-state.json')
+        state = json.loads(state_path.read_text(encoding='utf-8')) if state_path.is_file() else {}
+        alert_fn = send_alert or (lambda t, b: _send_friday_alert(contract, t, b))
+        received_root = safe(contract['received_root'])
+        pub_dir, saved, last_str = received_root/episode/'cards/published', [], state.get('last_drive_check_at')
+        try: elapsed = (now - datetime.datetime.fromisoformat(last_str)).total_seconds() if isinstance(last_str, str) else 3600
+        except ValueError: elapsed = 3600
+        should_poll = elapsed >= 3600 or elapsed < 0
+        if should_poll:
+            if drive_factory is None: drive_factory = module('drive_api_reader', ROOT/'podcast/tools/lib/drive-api-reader.py').open_reader
+            discover = module('drive_discovery', ROOT/'podcast/tools/discover-drive-deliveries.py')
+            try:
+                drive = drive_factory()
+                try:
+                    cur_id = discover.OUTBOX_ID
+                    for part in (episode, 'cards', 'published'):
+                        matches = [r for r in discover.all_items(drive, cur_id)['files'] if r.get('title') == part]
+                        if len(matches) != 1 or not discover.folder_matches(drive, matches[0], part, cur_id): cur_id = None; break
+                        cur_id = matches[0]['id']
+                    if cur_id is not None:
+                        rows = sorted(((r, rev) for r in discover.all_items(drive, cur_id)['files'] if (rev := _fp_rev(r.get('title', ''))) is not None), key=lambda x: x[1])
+                        for row, _ in rows:
+                            raw = drive.raw(drive.metadata(row['id']))
+                            if not (saved_item := _save_friday_published(pub_dir, row['title'], raw, now)): continue
+                            saved_name, digest = saved_item; saved.append(saved_name)
+                            errors, alerted = validate_friday_published_bytes(raw, episode, now), state.setdefault('format_alerted', [])
+                            if errors and digest not in alerted and alert_fn('週五圖卡回交格式錯誤', f'{episode.upper()} {saved_name} 欄位錯誤：{"；".join(errors)}') in ('notified', 'deduped', None, True):
+                                alerted.append(digest)
+                finally: drive.close()
+                state['last_drive_check_at'] = now.isoformat(); _write_json(state_path, state)
+            except Exception as error:
+                print('FRIDAY_PUBLISHED_POLL_WARN error=' + type(error).__name__, file=sys.stderr)
+        reminded = state.setdefault('reminded_episodes', [])
+        if int(episode[2:]) >= 88 and local >= mon_noon and not _fp_files(pub_dir) and episode not in reminded:
+            if alert_fn('週五圖卡回交提醒', f'{episode.upper()} 週日的貼文還沒交回發出去的那版；還沒發文就不用理') in ('notified', 'deduped', None, True):
+                reminded.append(episode); _write_json(state_path, state)
+        history_path = podcast_dir/'tools/biaotai-history.json'
+        try: recorded_eps = {str(r.get('episode', '')).lower() for r in json.loads(history_path.read_bytes()).get('friday_published_results', []) if isinstance(r, dict)} if history_path.is_file() else set()
+        except (ValueError, OSError): recorded_eps = set()
+        ledger_runs = []
+        for k in _ledger_candidates(registry, received_root, recorded_eps, episode if saved else None):
+            if record_ledger is not None: ledger_runs.append(record_ledger(k))
+            else:
+                try:
+                    proc = subprocess.run([contract['node_binary'], str(ROOT/'podcast/tools/record-friday-published.mjs'),
+                                           k, '--write', '--podcast-dir', str(podcast_dir), '--received-root', str(received_root)],
+                                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, check=False)
+                    ledger_runs.append({'episode': k, 'exit': proc.returncode})
+                except Exception as error: print('FRIDAY_PUBLISHED_LEDGER_WARN error=' + type(error).__name__, file=sys.stderr)
+        return {'status': 'CHECKED', 'episode': episode, 'polled': should_poll, 'saved': saved, 'ledger_runs': ledger_runs}
+
+
+def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, trace=None, flush_alerts=None, friday_alert=None, record_ledger=None):
     trace = {} if trace is None else trace
     trace['stage'] = 'window'
     live_clock = now is None
     now = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
-    if not in_window(now, contract['window']): return {'status': 'OUTSIDE_WINDOW'}
+    if not in_window(now, contract['window']):
+        pub = run_friday_published_step(contract, now, drive_factory=drive_factory, send_alert=friday_alert, record_ledger=record_ledger)
+        return {'status': 'OUTSIDE_WINDOW', 'friday_published': pub} if pub is not None else {'status': 'OUTSIDE_WINDOW'}
     trace['stage'] = 'lock'
     lock_path = safe(contract['lock_path']); lock_path.parent.mkdir(parents=True, exist_ok=True)
     # Persistent inode; never unlink/steal a lock. Covers discovery and the entire 07 child.
