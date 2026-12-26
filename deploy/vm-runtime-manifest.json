@@ -603,7 +603,7 @@
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
-      "sha256": "8728bd36448c1aec479ac841356d65f4c3dfcb2d0b46304a0a633206cddefe59"
+      "sha256": "55362c0513cb3f77e875c2f1c4fc3d040aa124a2d5e11780a95f956edafa938d"
     },
     {
       "path": "podcast/tools/collect-research-documents.mjs",

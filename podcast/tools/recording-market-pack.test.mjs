@@ -1024,6 +1024,13 @@ const JP93_FULL_TPEX_INSTI_DATA = [
 ]
 
 function seedCollectorDay(cacheDir, iso, { close = 25000, t86Published = true, bfiData = JP93_FULL_BFI_DATA, tpexInstiData = JP93_FULL_TPEX_INSTI_DATA } = {}) {
+  const SYNTHETIC_CODE = '9999'
+  const masterPath = path.join(cacheDir, 'tpex_master.json')
+  const master = fs.existsSync(masterPath) ? JSON.parse(fs.readFileSync(masterPath, 'utf8')) : []
+  if (!master.some((item) => item.SecuritiesCompanyCode === SYNTHETIC_CODE)) {
+    master.push({ SecuritiesCompanyCode: SYNTHETIC_CODE, SecuritiesIndustryCode: '01' })
+    fs.writeFileSync(masterPath, JSON.stringify(master))
+  }
   const compact = iso.replaceAll('-', '')
   const [year, month, day] = iso.split('-')
   const roc = `${Number(year) - 1911}/${month}/${day}`
@@ -1044,7 +1051,7 @@ function seedCollectorDay(cacheDir, iso, { close = 25000, t86Published = true, b
       {
         title: '每日收盤行情',
         fields: ['證券代號', '成交股數', '成交金額'],
-        data: [['1234', 100, 10000]],
+        data: [[SYNTHETIC_CODE, 100, 10000]],
       },
     ],
   })
@@ -1054,7 +1061,7 @@ function seedCollectorDay(cacheDir, iso, { close = 25000, t86Published = true, b
   })
   write(`bfi_${compact}`, { stat: 'OK', date: compact, data: bfiData })
   write(`t86_${compact}`, t86Published
-    ? { stat: 'OK', fields: JP93_T86_FIELDS, data: [['1234', 10, 4, 1, 1, 3, 1, 2, 1, 1, 1]] }
+    ? { stat: 'OK', fields: JP93_T86_FIELDS, data: [[SYNTHETIC_CODE, 10, 4, 1, 1, 3, 1, 2, 1, 1, 1]] }
     : { stat: '很抱歉，沒有符合條件的資料!', fields: [], data: [] })
   write(`tpex_hl_${compact}`, {
     tables: [{
@@ -1065,7 +1072,7 @@ function seedCollectorDay(cacheDir, iso, { close = 25000, t86Published = true, b
   write(`tpex_q_${compact}`, {
     tables: [{
       fields: ['代號', '收盤', '漲跌', '成交股數', '成交金額'],
-      data: [['1234', 100, 1, 100, 10000]],
+      data: [[SYNTHETIC_CODE, 100, 1, 100, 10000]],
     }],
   })
   write(`tpex_index_${compact}`, {
@@ -1076,7 +1083,7 @@ function seedCollectorDay(cacheDir, iso, { close = 25000, t86Published = true, b
     tables: [{
       title: '三大法人買賣明細',
       fields: JP93_TPEX_DETAIL_FIELDS,
-      data: [['1234', '測試', 10, 4, 6, 1, 1, 0, 11, 5, 6, 3, 1, 2, 2, 1, 1, 1, 1, 0, 3, 2, 1, 9]],
+      data: [[SYNTHETIC_CODE, '測試', 10, 4, 6, 1, 1, 0, 11, 5, 6, 3, 1, 2, 2, 1, 1, 1, 1, 0, 3, 2, 1, 9]],
     }],
   })
 }
@@ -1244,9 +1251,48 @@ test('JP-93 1f：休市表登記過的日子（2026-12-25 那週）→ 照舊 ex
   assert.deepEqual(draft.session_dates, ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'])
 })
 
+test('JP-93 1g：MI_INDEX 回合法 JSON null → 未來日安靜略過，當日停下並提示登記休市表', (t) => {
+  // 未來日回 null
+  {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp93-1g-null-future-'))
+    cleanupDir(t, root)
+    const fixture = installCollectorFixture(root)
+    const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+    seedCollectorDay(cacheDir, '2026-08-10', { close: 25000 })
+    seedCollectorDay(cacheDir, '2026-08-11', { close: 25010 })
+    fs.writeFileSync(path.join(cacheDir, 'mi_20260812.json'), 'null')
+    fs.writeFileSync(path.join(cacheDir, 'mi_20260813.json'), 'null')
+    fs.writeFileSync(path.join(cacheDir, 'mi_20260814.json'), 'null')
+    const { child, outDir } = runCollectorWithArgs(fixture, root, {
+      args: ['--week', '2026-08-10'],
+      postcloseDate: '2026-08-11',
+    })
+    assert.equal(child.status, 0, child.stdout + child.stderr)
+    const draft = JSON.parse(fs.readFileSync(path.join(outDir, 'market-pack.draft.json'), 'utf8'))
+    assert.deepEqual(draft.session_dates, ['2026-08-10', '2026-08-11'])
+  }
+  // 盤後當日回 null
+  {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp93-1g-null-today-'))
+    cleanupDir(t, root)
+    const fixture = installCollectorFixture(root)
+    fs.writeFileSync(path.join(fixture.podcastDir, '.cache/official/mi_20260817.json'), 'null')
+    const { child, outDir } = runCollectorWithArgs(fixture, root, {
+      args: ['--sessions', '2026-08-14,2026-08-17'],
+      postcloseDate: '2026-08-17',
+    })
+    assert.equal(child.status, 1, child.stdout + child.stderr)
+    assert.equal(fs.existsSync(path.join(outDir, 'market-pack.draft.json')), false)
+    assert.match(child.stderr, /2026-08-17 TWSE MI_INDEX 沒有資料，休市表也沒登記/, child.stderr)
+    assert.match(child.stderr, /如果是臨時停市，請先登記休市表/, child.stderr)
+    assert.doesNotMatch(child.stderr, /MARKET_PACK_FAILURE/, child.stderr)
+  }
+})
+
 for (const [label, bfiPayload] of [
   ['忙線請稍候再試', { stat: '請稍候再試', data: [] }],
   ['stat 含查無資料（不得被 selfExplained 吃掉抓取失敗）', { stat: '查無資料', data: [] }],
+  ['stat 含尚未發布（不得污染錯誤訊息）', { stat: '尚未發布', data: [] }],
 ]) {
   test(`JP-93 2a：TWSE T86 有資料、BFI82U 總表失敗（${label}）→ exit 1、訊息「抓取失敗」且無「尚未發布」`, (t) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp93-2a-bfi-'))
@@ -1267,26 +1313,28 @@ for (const [label, bfiPayload] of [
   })
 }
 
-test('JP-93 2b：TPEx includeInstitutional 為真、insti/summary 忙線 → exit 1、訊息「抓取失敗」且無「尚未發布」', (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp93-2b-tpex-'))
-  cleanupDir(t, root)
-  const fixture = installCollectorFixture(root)
-  const cacheDir = path.join(fixture.podcastDir, '.cache/official')
-  fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
-  fs.writeFileSync(
-    path.join(cacheDir, 'tpex_insti_20260817.json'),
-    JSON.stringify({ stat: '請稍候再試', tables: [{ data: [] }] }),
-  )
-  const { child, outDir } = runCollectorWithArgs(fixture, root, {
-    args: ['--sessions', '2026-08-14,2026-08-17'],
-    postcloseDate: '2026-08-17',
+for (const [label, tpexInstiPayload] of [
+  ['忙線請稍候再試', { stat: '請稍候再試', tables: [{ data: [] }] }],
+  ['stat 含尚未發布（不得污染錯誤訊息）', { stat: '尚未發布', tables: [{ data: [] }] }],
+]) {
+  test(`JP-93 2b：TPEx includeInstitutional 為真、insti/summary 失敗（${label}）→ exit 1、訊息「抓取失敗」且無「尚未發布」`, (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp93-2b-tpex-'))
+    cleanupDir(t, root)
+    const fixture = installCollectorFixture(root)
+    const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+    fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
+    fs.writeFileSync(path.join(cacheDir, 'tpex_insti_20260817.json'), JSON.stringify(tpexInstiPayload))
+    const { child, outDir } = runCollectorWithArgs(fixture, root, {
+      args: ['--sessions', '2026-08-14,2026-08-17'],
+      postcloseDate: '2026-08-17',
+    })
+    assert.equal(child.status, 1, child.stdout + child.stderr)
+    assert.equal(fs.existsSync(path.join(outDir, 'market-pack.draft.json')), false)
+    assert.match(child.stderr, /抓取失敗/, child.stderr)
+    assert.doesNotMatch(child.stderr, /尚未發布/, child.stderr)
+    assert.doesNotMatch(child.stderr, /TPEX_NOT_PUBLISHED/, child.stderr)
   })
-  assert.equal(child.status, 1, child.stdout + child.stderr)
-  assert.equal(fs.existsSync(path.join(outDir, 'market-pack.draft.json')), false)
-  assert.match(child.stderr, /抓取失敗/, child.stderr)
-  assert.doesNotMatch(child.stderr, /尚未發布/, child.stderr)
-  assert.doesNotMatch(child.stderr, /TPEX_NOT_PUBLISHED/, child.stderr)
-})
+}
 
 test('JP-93 2c：TWSE 與 TPEx 總表只缺一個身分 → 照舊過，只有該身分標 not_published', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp93-2c-partial-'))

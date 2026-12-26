@@ -315,7 +315,7 @@ async function collectTwse(iso) {
     `mi_${ymd(iso)}`,
     iso,
   )
-  if (json.stat !== 'OK' || !json.tables?.length) {
+  if (json?.stat !== 'OK' || !json?.tables?.length) {
     // 休市表已於 candidateDates 排除；走到這裡只剩三種：未來日略過、盤後當日官方明確未公布、其他一律擋下。
     if (iso > postcloseDate) return null
     if (iso === postcloseDate && isTwseNotPublishedResponse(json, iso)) {
@@ -459,7 +459,7 @@ async function collectTwse(iso) {
       flows[a] = { buy_ntd: Math.round(buy), sell_ntd: Math.round(sell), net_ntd: Math.round(buy - sell), data_status: 'published' }
     }
     if (Object.keys(flows).length === 0) {
-      throw new Error(`TWSE BFI82U 三大法人總表抓取失敗：一個身分都對不到（stat=${JSON.stringify(bfi?.stat ?? null)}，data ${(bfi?.data ?? []).length} 列）`)
+      throw new Error(`TWSE BFI82U 三大法人總表抓取失敗：一個身分都對不到（data ${(bfi?.data ?? []).length} 列）`)
     }
     for (const a of ['dealer_proprietary', 'dealer_hedge', 'investment_trust', 'foreign_ex_dealer', 'foreign_dealer']) {
       if (!flows[a]) flows[a] = { buy_ntd: 0, sell_ntd: 0, net_ntd: 0, data_status: 'not_published' }
@@ -634,7 +634,7 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     }
     if (Object.keys(flows).length === 0) {
       throw Object.assign(
-        new Error(`TPEx 三大法人總表抓取失敗：一個身分都對不到（stat=${JSON.stringify(ins?.stat ?? null)}，data ${(it?.data ?? []).length} 列）`),
+        new Error(`TPEx 三大法人總表抓取失敗：一個身分都對不到（data ${(it?.data ?? []).length} 列）`),
         { market: 'TPEx' },
       )
     }

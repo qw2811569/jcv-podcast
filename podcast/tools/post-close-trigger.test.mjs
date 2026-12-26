@@ -3162,13 +3162,26 @@ fi
   assert.equal(round2.lines('sent').length, 1, round2.logText())
 })
 
-test('JP-93 3b：只交研究後，研究重點來源檔被改過（brief 漂移／postclose 漂移）→ 照舊擋下並通知', (t) => {
-  // 子案例 1：check-cowork-brief 失敗（exit 6）→ RETRY_BLOCKED + ALERT + 桌面通知，不重跑 prepare
+test('JP-93 3b：只交研究後，研究重點來源檔被改過（brief 漂移／postclose 漂移）→ 照舊擋下並通知', async (t) => {
+  const { compareReceipts } = await import('./check-cowork-brief.mjs')
+  // 子案例 1：實際竄改 postclose-delta bytes，由真實 compareReceipts() 判定 brief 漂移 → RETRY_BLOCKED + ALERT + 桌面通知，不重跑 prepare
   {
     const fixture = setupJp93PartialResearchFixture(t)
     const osascript = path.join(fixture.podcastDir, 'fake-osascript.sh')
     fs.writeFileSync(osascript, `#!/bin/bash\nprintf '%s\\n' "$*" >> "${path.join(fixture.podcastDir, 'desktop-alerts')}"\n`, { mode: 0o755 })
     const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0', PODCAST_DISABLE_DESKTOP_ALERT: '0', PODCAST_OSASCRIPT_BIN: osascript }
+    const postclosePath = path.join(fixture.podcastDir, 'ep984/editorial-intake.postclose-delta.json')
+    const briefPath = path.join(fixture.podcastDir, 'ep984/cowork/brief.research.json')
+    const originalPostclose = fs.readFileSync(postclosePath)
+    const briefPayload = JSON.stringify({
+      required_inputs: [{
+        role: 'editorial_intake_postclose',
+        path: 'ep984/editorial-intake.postclose-delta.json',
+        bytes: originalPostclose.length,
+        sha256: digest(originalPostclose),
+        producer_lane: 'recording',
+      }],
+    })
     const round1 = runTrigger(fixture, jp93PartialFakeNode(`
 if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
   echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
@@ -3176,32 +3189,55 @@ if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
 fi
 if [[ "$1" == *run-cowork-handoff.mjs ]]; then
   mkdir -p ep984/cowork
-  printf '%s\\n' '{"fixture":"jp93-partial-brief"}' > ep984/cowork/brief.research.json
+  printf '%s\\n' ${JSON.stringify(briefPayload)} > ep984/cowork/brief.research.json
   exit 0
 fi
 `), { ...JP93_FRI_1225, env })
     assert.equal(round1.child.status, 0, round1.logText())
     alignWitnessDate(fixture, '2026-12-25T08:03:00Z')
     const witnessHashBefore = digest(fs.readFileSync(fixture.witnessPath))
-    const briefPath = path.join(fixture.podcastDir, 'ep984/cowork/brief.research.json')
     const briefHashBefore = digest(fs.readFileSync(briefPath))
     fs.writeFileSync(path.join(fixture.podcastDir, 'invocations'), '')
 
+    // 實際改動來源檔 bytes，再用真實 compareReceipts() 重算漂移錯誤。
+    fs.writeFileSync(postclosePath, `${JSON.stringify({ schema_version: 'editorial-intake/postclose-delta-v1', episode: 'EP984', tampered: true }, null, 2)}\n`)
+    const tamperedPostclose = fs.readFileSync(postclosePath)
+    const driftErrors = compareReceipts(
+      JSON.parse(fs.readFileSync(briefPath, 'utf8')),
+      {
+        required_inputs: [{
+          role: 'editorial_intake_postclose',
+          path: 'ep984/editorial-intake.postclose-delta.json',
+          bytes: tamperedPostclose.length,
+          sha256: digest(tamperedPostclose),
+          producer_lane: 'recording',
+        }],
+      },
+      { podcastDir: fixture.podcastDir, episodeArg: 'ep984' },
+    )
+    assert.ok(driftErrors.some((msg) => msg.includes('SHA 漂移')), driftErrors.join('\n'))
+
     const round2 = runTrigger(fixture, jp93PartialFakeNode(`
-if [[ "$1" == *check-cowork-brief.mjs ]]; then exit 6; fi
+if [[ "$1" == *check-cowork-brief.mjs ]]; then
+  printf '%s\\n' ${JSON.stringify(`COWORK_BRIEF_BLOCKED ${driftErrors.join('; ')}`)} >&2
+  exit 1
+fi
 `), { ...JP93_FRI_1225, now: '2026-12-25T17:00:00+08:00', env })
-    assert.equal(round2.child.status, 6, round2.logText())
-    assert.match(round2.logText(), /RETRY_BLOCKED .*phase=cowork-brief-recheck exit=6/u)
+    assert.equal(round2.child.status, 1, round2.logText())
+    assert.match(round2.logText(), /SHA 漂移 role=editorial_intake_postclose/u)
+    assert.match(round2.logText(), /RETRY_BLOCKED .*phase=cowork-brief-recheck exit=1/u)
     assert.match(round2.logText(), /ALERT /u)
     assert.equal(round2.lines('desktop-alerts').length, 1, round2.logText())
     assert.equal(digest(fs.readFileSync(fixture.witnessPath)), witnessHashBefore)
     assert.equal(digest(fs.readFileSync(briefPath)), briefHashBefore)
     assert.doesNotMatch(round2.lines('invocations').join('\n'), /run-cowork-handoff\.mjs/u)
   }
-  // 子案例 2：postclose-delta 被改過（check-editorial-intake postclose exit 2）→ RETRY_BLOCKED + Telegram 通知
+  // 子案例 2：實際竄改 postclose-delta bytes，checker 比對雜湊不符（exit 2）→ RETRY_BLOCKED + Telegram 通知
   {
     const fixture = setupJp93PartialResearchFixture(t)
     const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
+    const postclosePath = path.join(fixture.podcastDir, 'ep984/editorial-intake.postclose-delta.json')
+    const expectedHash = digest(fs.readFileSync(postclosePath))
     const round1 = runTrigger(fixture, jp93PartialFakeNode(`
 if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
   echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
@@ -3218,11 +3254,19 @@ fi
     const witnessHashBefore = digest(fs.readFileSync(fixture.witnessPath))
     const briefPath = path.join(fixture.podcastDir, 'ep984/cowork/brief.research.json')
     const briefHashBefore = digest(fs.readFileSync(briefPath))
+    fs.writeFileSync(postclosePath, `${JSON.stringify({ schema_version: 'editorial-intake/postclose-delta-v1', episode: 'EP984', tampered: true }, null, 2)}\n`)
 
     const round2 = runTrigger(fixture, jp93PartialFakeNode(`
-if [[ "$1" == *check-editorial-intake.mjs && "$*" == *"--phase postclose"* ]]; then exit 2; fi
+if [[ "$1" == *check-editorial-intake.mjs && "$*" == *"--phase postclose"* ]]; then
+  actual="$(/usr/bin/shasum -a 256 ${JSON.stringify(postclosePath)} | awk '{print $1}')"
+  if [ "$actual" != ${JSON.stringify(expectedHash)} ]; then
+    echo "POSTCLOSE_DELTA_HASH_MISMATCH expected=${expectedHash} actual=$actual" >&2
+    exit 2
+  fi
+fi
 `), { ...JP93_FRI_1225, now: '2026-12-25T17:00:00+08:00', env })
     assert.equal(round2.child.status, 2, round2.logText())
+    assert.match(round2.logText(), /POSTCLOSE_DELTA_HASH_MISMATCH/u)
     assert.match(round2.logText(), /RETRY_BLOCKED .*phase=editorial-intake-postclose-check exit=2/u)
     assert.equal(round2.lines('sent').length, 1, round2.logText())
     assert.equal(digest(fs.readFileSync(fixture.witnessPath)), witnessHashBefore)
