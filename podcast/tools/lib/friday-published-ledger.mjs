@@ -717,40 +717,94 @@ export async function runPendingFridayPublished({
 }) {
   const registry = JSON.parse(fs.readFileSync(path.join(podcastDir, 'episode-registry.json'), 'utf8'))
   const historyRows = new Set((readHistory(podcastDir)[HISTORY_KEY] ?? []).map(r => r.episode))
-  const receivedFris = Object.entries(registry.episodes ?? {})
-    .filter(([k, r]) => /^ep[1-9]\d*$/u.test(k) && r?.slot_type === 'fri' && r.status !== 'cancelled' && latestPublishedFile(receivedRoot, k))
+  const activeFris = Object.entries(registry.episodes ?? {})
+    .filter(([k, r]) => /^ep[1-9]\d*$/u.test(k) && r?.slot_type === 'fri' && r.status !== 'cancelled')
     .sort((a, b) => Number(a[0].slice(2)) - Number(b[0].slice(2)))
+  const receivedFris = []
   const badEps = new Set()
   const runs = []
-  for (const [ep] of receivedFris) {
-    const file = latestPublishedFile(receivedRoot, ep)
-    try {
-      validateSinglePublished(fs.readFileSync(file.path), ep, now.getTime())
-    } catch (error) {
-      badEps.add(ep)
-      const reason = `${ep.toUpperCase()} ${file.name}：${error.message}`
-      if (write) await emitAlert(sendAlert, podcastDir, '週五圖卡回交格式錯誤', reason, now)
-      runs.push({ episode: ep.toUpperCase(), status: 'FORMAT_INVALID', reason })
-    }
-  }
-  for (const [ep, entry] of receivedFris) {
-    if (badEps.has(ep)) continue
-    const revealInfo = resolveRevealEpisode(registry, entry)
-    if (revealInfo.status === 'OK' && badEps.has(revealInfo.revealEp)) continue
+
+  const attempt = async (ep, work) => {
     const epUpper = ep.toUpperCase()
     try {
+      await work()
+    } catch (error) {
+      runs.push({ episode: epUpper, status: 'ERROR', error: error.message })
+      if (write) {
+        try {
+          await emitAlert(
+            sendAlert,
+            podcastDir,
+            '週五圖卡入帳異常',
+            `${epUpper}：入帳程式出錯，帳本未動或只寫到一半，請看 log`,
+            now,
+          )
+        } catch (alertError) {
+          console.error(`FRIDAY_PUBLISHED_ALERT_WARN ${epUpper} ${alertError?.message ?? alertError}`)
+        }
+      }
+    }
+  }
+
+  for (const [ep, entry] of activeFris) {
+    await attempt(ep, async () => {
+      const file = latestPublishedFile(receivedRoot, ep)
+      if (!file) return
+      receivedFris.push([ep, entry])
+      const raw = fs.readFileSync(file.path)
+      try {
+        validateSinglePublished(raw, ep, now.getTime())
+      } catch (error) {
+        badEps.add(ep)
+        const epUpper = ep.toUpperCase()
+        const reason = `${epUpper} ${file.name}：${error.message}`
+        runs.push({ episode: epUpper, status: 'FORMAT_INVALID', reason })
+        if (write) {
+          try {
+            await emitAlert(sendAlert, podcastDir, '週五圖卡回交格式錯誤', reason, now)
+          } catch (alertError) {
+            console.error(`FRIDAY_PUBLISHED_ALERT_WARN ${epUpper} ${alertError?.message ?? alertError}`)
+          }
+        }
+      }
+    })
+  }
+
+  for (const [ep, entry] of receivedFris) {
+    await attempt(ep, async () => {
+      const epUpper = ep.toUpperCase()
+      const hasPendingTx = write
+        && !historyRows.has(epUpper)
+        && fs.existsSync(path.join(podcastDir, ep, `.owner-ruled-${SOURCE_NAME}`, 'plan.json'))
+      if (hasPendingTx) {
+        runs.push(await recordFridayPublished({
+          podcastDir,
+          receivedRoot,
+          episodeArg: ep,
+          write,
+          now,
+          officialListPath,
+          fetchOfficialList,
+          fetcher,
+          sendAlert,
+        }))
+        return
+      }
+      if (badEps.has(ep)) return
+      const revealInfo = resolveRevealEpisode(registry, entry)
+      if (revealInfo.status === 'OK' && badEps.has(revealInfo.revealEp)) return
       const resultFile = path.join(podcastDir, ep, SOURCE_NAME, 'result.json')
       if (historyRows.has(epUpper) && fs.existsSync(resultFile)) {
-        if (revealInfo.status !== 'OK') continue
+        if (revealInfo.status !== 'OK') return
         const sf = latestPublishedFile(receivedRoot, ep)
         const rf = latestPublishedFile(receivedRoot, revealInfo.revealEp)
-        if (!sf || !rf) continue
+        if (!sf || !rf) return
         const saved = readJson(resultFile, 'result.json')
         if (
           saved.source_sha256 === sha(fs.readFileSync(sf.path))
           && saved.reveal_sha256 === sha(fs.readFileSync(rf.path))
         ) {
-          continue
+          return
         }
       }
       runs.push(await recordFridayPublished({
@@ -764,19 +818,9 @@ export async function runPendingFridayPublished({
         fetcher,
         sendAlert,
       }))
-    } catch (error) {
-      if (write) {
-        await emitAlert(
-          sendAlert,
-          podcastDir,
-          '週五圖卡入帳異常',
-          `${epUpper}：入帳程式出錯，帳本未動或只寫到一半，請看 log`,
-          now,
-        )
-      }
-      runs.push({ episode: epUpper, status: 'ERROR', error: error.message })
-    }
+    })
   }
+
   return { status: 'PENDING_DONE', runs }
 }
 

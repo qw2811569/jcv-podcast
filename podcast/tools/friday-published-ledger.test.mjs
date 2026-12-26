@@ -1145,3 +1145,74 @@ test('fix-t11-4 regressions: M1 interrupted tx with -2.json, M1 pending error is
   assert.equal(fieldRes.status, 'INVALID')
   assert.match(fm2.alerts[0].body, /last\[1\]\.verdict 無效/u)
 })
+
+test('fix-t11-5 regressions: pending tx recovery despite malformed reveal -2.json, and error+alert throw isolation', async t => {
+  const { recordFridayPublished, runPendingFridayPublished } = await import('./lib/friday-published-ledger.mjs')
+  const baseNow = new Date('2027-01-03T19:00:00+08:00')
+
+  // 1. Sealed tx interrupted + malformed reveal -2.json -> still recovers original tx and alerts format error once
+  const fTxBad = makeFixture(t)
+  fTxBad.writePublished('ep84', 'friday-published.json', fTxBad.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fTxBad.writePublished('ep86', 'friday-published.json', fTxBad.revealPayload('ep86', THREE_LAST_VALID))
+  const fetcher = makeFetcher({ closes: THREE_CLOSES, podcastDir: fTxBad.root })
+  assert.equal((await recordFridayPublished({
+    podcastDir: fTxBad.root, receivedRoot: fTxBad.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fTxBad.fetchOfficialList, fetcher, sendAlert: fTxBad.sendAlert,
+  })).status, 'RECORDED')
+  const origHistory = readJson(path.join(fTxBad.root, 'tools/biaotai-history.json')).friday_published_results
+  // Simulate crash before history and scoring-population writes
+  fs.unlinkSync(path.join(fTxBad.root, 'ep86/scoring-population.json'))
+  fTxBad.writeJson('tools/biaotai-history.json', { schema_version: 1, weeks: [{ episode: 60, note: 'untouched' }] })
+  // Drop malformed -2.json on reveal episode
+  fTxBad.writePublished('ep86', 'friday-published-2.json', fTxBad.revealPayload('ep86', [
+    { ...THREE_LAST_VALID[0], verdict: '命中' }, THREE_LAST_VALID[1], THREE_LAST_VALID[2],
+  ], { publication_id: 'pub-ep86-bad-v2' }))
+  const recRes = await runPendingFridayPublished({
+    podcastDir: fTxBad.root, receivedRoot: fTxBad.receivedRoot, write: true,
+    now: new Date('2027-01-03T19:05:00+08:00'),
+    fetchOfficialList: fTxBad.fetchOfficialList, fetcher, sendAlert: fTxBad.sendAlert,
+  })
+  assert.equal(recRes.runs.find(r => r.episode === 'EP86')?.status, 'FORMAT_INVALID')
+  const ep84Rec = recRes.runs.find(r => r.episode === 'EP84')
+  assert.equal(ep84Rec?.status, 'RECORDED')
+  assert.equal(ep84Rec?.resumed, true)
+  assert.deepEqual(readJson(path.join(fTxBad.root, 'tools/biaotai-history.json')).friday_published_results, origHistory)
+  assert.equal(fTxBad.alerts.length, 1)
+  assert.equal(fTxBad.alerts[0].title, '週五圖卡回交格式錯誤')
+
+  // 2. First episode throws AND sendAlert ALSO throws -> second episode still records, runs records ERROR
+  const fAlertThrow = makeFixture(t, { sourceEp: 'ep84', revealEp: 'ep86', sourceAir: '2026-12-25', revealAir: '2027-01-01', active: 'ep88' })
+  const reg = readJson(path.join(fAlertThrow.root, 'episode-registry.json'))
+  reg.episodes.ep88 = { episode: 88, air_date: '2027-01-08', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep86', status: 'published', exception: null }
+  fAlertThrow.writeJson('episode-registry.json', reg)
+  fAlertThrow.writePublished('ep84', 'friday-published.json', fAlertThrow.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fAlertThrow.writePublished('ep86', 'friday-published.json', fAlertThrow.revealPayload('ep86', THREE_LAST_VALID, {
+    next: THREE_PLUS_EMPTY_NEXT,
+    caption: `${THREE_LAST_VALID.map(r => `${r.pos} ${r.name} ${r.verdict}`).join('；')}；${THREE_PLUS_EMPTY_NEXT.map(r => `${r.pos} ${r.name}`).join('；')}`,
+  }))
+  fAlertThrow.writePublished('ep88', 'friday-published.json', fAlertThrow.revealPayload('ep88', THREE_LAST_VALID, {
+    published_at: '2027-01-08T18:00:00+08:00',
+  }))
+  const badPlan = path.join(fAlertThrow.root, 'ep84/.owner-ruled-friday-published/plan.json')
+  fs.mkdirSync(path.dirname(badPlan), { recursive: true })
+  fs.writeFileSync(badPlan, '{broken')
+  const isoFetcher = makeFetcher({
+    startDate: '2026-12-31',
+    endDate: '2027-01-08',
+    sessionDates: ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+    closedDates: ['2027-01-01'],
+    closes: THREE_CLOSES,
+    podcastDir: fAlertThrow.root,
+  })
+  const isoRes = await runPendingFridayPublished({
+    podcastDir: fAlertThrow.root, receivedRoot: fAlertThrow.receivedRoot, write: true,
+    now: new Date('2027-01-10T19:00:00+08:00'),
+    fetchOfficialList: fAlertThrow.fetchOfficialList, fetcher: isoFetcher,
+    sendAlert: async () => { throw new Error('OPS_ALERT_LOCK_FAILED') },
+  })
+  assert.equal(isoRes.runs.find(r => r.episode === 'EP84')?.status, 'ERROR')
+  assert.equal(isoRes.runs.find(r => r.episode === 'EP86')?.status, 'RECORDED')
+  const savedHist = readJson(path.join(fAlertThrow.root, 'tools/biaotai-history.json')).friday_published_results
+  assert.equal(savedHist.length, 1)
+  assert.equal(savedHist[0].episode, 'EP86')
+})
