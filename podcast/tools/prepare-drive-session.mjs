@@ -9,6 +9,7 @@ import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { formatFirstScreenGaps } from './lib/drive-session/start-here-gaps.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -280,7 +281,7 @@ function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressed
   })
 }
 // `formalRoot` is an import-API test seam only (the CLI below never sets it).
-export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest, supplement = false, lateFirst = false, formalRoot = MAC_FORMAL_ROOT }) {
+export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest, supplement = false, lateFirst = false, formalRoot = MAC_FORMAL_ROOT, firstScreenGapFormatter = formatFirstScreenGaps }) {
   if (typeof out !== 'string' || !out) throw Error('OUTPUT_REQUIRED')
   // Isolation before the first mkdir/write of any packet, diagnostics or cards.
   assertOutsideFormalRuntime(out)
@@ -470,6 +471,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
   if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
   const materialOriginals = []
+  let priorEpisode = null
   if (packet.slot === 'fri') {
     const resolution = resolvePriorFriday(registry.episodes, { airDate: entry.air_date, episode: Number(episode.slice(2)) })
     if (resolution.ambiguous) throw Error(ambiguousPriorFridayMessage(resolution.ambiguous))
@@ -478,6 +480,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       coreGaps.push('previous Friday publication not established')
     }
     if (prior) {
+      priorEpisode = prior.episodeArg
       const published = readJson(`${prior.episodeArg}/published-calls.json`)
       const required = ['published-calls.json']
       if (!published || typeof published !== 'object' || Array.isArray(published)) {
@@ -499,6 +502,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     const lastPrior = priors.at(-1)
     const ambiguous = lastPrior && priors.filter(([, e]) => e.air_date === lastPrior[1].air_date).length > 1
     const prior = ambiguous ? null : lastPrior?.[0]
+    priorEpisode = prior ?? null
     if (ambiguous) otherGaps.push('上一個週三預告清單缺件：同日多集歧義，不任選一集')
     const candidates = prior ? [`${prior}/event-forward-register.json`, `${prior}/每週台股大小事/card-data.json`] : []
     const found = candidates.filter(name => files.get(name)?.length)
@@ -680,7 +684,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       const status = !mainline ? '本次尚無研究主線結果。'
         : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'
       const pointer = `inbox/START-HERE-${episode.toUpperCase()}-mainline.md`
-      mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。`
+      mainlineNote = status + ((feedNumber === 1 && !lateFirst) ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。`
         : '若 17:20 補件說明仍列缺件，請以本批為準。')
       if (mainlineSupplement) {
         mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
@@ -720,13 +724,73 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const industryMapNote = (packet.slot === 'wed' && packet.air_date > INDUSTRY_MAP_LAST_DATE && brief?.industry_map?.state !== 'ready')
     ? `\n每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 ${fullDate(INDUSTRY_MAP_LAST_DATE)} 以前的舊圖來講。`
     : ''
-  const firstScreenGaps = selectFirstScreenGaps(allGaps, {
-    supplement,
-    deliveredPaths: supplement
-      ? new Set([...previouslyDelivered.keys(), ...candidateFiles.map(row => row.relative)])
-      : null,
-    suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
-  })
+  const readDeliveredJson = relative => {
+    const candidate = candidateFiles.find(row => row.relative === relative)
+    if (candidate) {
+      try {
+        const value = JSON.parse(candidate.raw)
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : null
+      } catch { return null }
+    }
+    const priorRow = previouslyDelivered.get(relative)
+    if (priorRow?.local_path) {
+      try {
+        const raw = fs.readFileSync(priorRow.local_path)
+        if (raw.length !== priorRow.bytes || sha(raw) !== priorRow.sha256) return null
+        const value = JSON.parse(raw)
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : null
+      } catch { return null }
+    }
+    return null
+  }
+  const latestDeliveredBytes = new Map([
+    ...[...previouslyDelivered.entries()].map(([key, row]) => [key, row?.bytes ?? 0]),
+    ...candidateFiles.map(row => [row.relative, row.raw.length]),
+  ])
+  const actualDeliveredPaths = new Set(latestDeliveredBytes.keys())
+  const nonEmptyDeliveredPaths = new Set(
+    [...latestDeliveredBytes.entries()].filter(([, bytes]) => bytes > 0).map(([key]) => key),
+  )
+  const zeroBytePaths = new Set([
+    ...[...files.entries()].filter(([, raw]) => raw.length === 0).map(([key]) => key),
+    ...[...latestDeliveredBytes.entries()].filter(([, bytes]) => bytes === 0).map(([key]) => key),
+  ])
+  const wedValidMarketPacks = packet.slot === 'wed'
+    ? new Set([`${episode}/recording-market-pack.json`, `${episode}/market-pack.json`].filter(p => {
+      if (!nonEmptyDeliveredPaths.has(p)) return false
+      const doc = readDeliveredJson(p)
+      return Boolean(doc && matchesEp(doc.episode) && doc.as_of === packet.data_as_of)
+    }))
+    : null
+  const supplementDeliveredPaths = supplement ? actualDeliveredPaths : null
+  const willSupplement = feedNumber === 1 && !supplement && !lateFirst && !coreReady
+  let firstScreenGapBlock
+  try {
+    firstScreenGapBlock = firstScreenGapFormatter(allGaps, {
+      episode,
+      priorEpisode,
+      slot: packet.slot,
+      dataAsOf: packet.data_as_of,
+      feedNumber,
+      supplement,
+      lateFirst,
+      willSupplement,
+      presentPaths: new Set(files.keys()),
+      deliveredPaths: actualDeliveredPaths,
+      nonEmptyDeliveredPaths,
+      zeroBytePaths,
+      wedValidMarketPacks,
+      suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
+      weeklyScorecardDelivery: readDeliveredJson(`${episode}/weekly-scorecard-delivery.json`),
+    })
+  } catch {
+    const firstScreenGaps = selectFirstScreenGaps(allGaps, {
+      supplement,
+      deliveredPaths: supplementDeliveredPaths,
+      suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
+    })
+    firstScreenGapBlock = firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'
+  }
   const supplementKind = (supplementHasBrief && supplementBroughtNumbers)
     ? '研究重點和數字補送'
     : supplementHasBrief ? '研究重點補送'
@@ -741,13 +805,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${ambushNote ? '\n' + ambushNote : ''}${industryMapNote}
+${firstScreenGapBlock}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${ambushNote ? '\n' + ambushNote : ''}${industryMapNote}
 ${supersededSection}
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}
 
 ## 固定單元必備原件
-${materialOriginals.length ? materialOriginals.map(name => '- ' + name).join('\n') : '- 預告／行事曆原件未齊，見具名 gap'}
+${materialOriginals.length ? materialOriginals.map(name => '- ' + name).join('\n') : '- 預告和行事曆由寫稿端自己查，正式機不附'}
 
 ${packet.slot === 'fri' ? '本人通常 16:30–17:00 錄音；18:40 第 2 次補料多半趕不上錄音，用途是修正數字、圖卡、Notion。已錄版本不回改。第 2 次只列新增檔，不換集、不覆蓋或改名第 1 次原件。' : ''}
 ${feedNumber === 2 ? '本頁僅列本次新增；第 1 次 START-HERE 保留。' : ''}${supplement ? '本頁為補送，僅列新增檔與被研究重點釘住新 SHA 的改版檔；與第一包 START-HERE 說法不同時，以本份為準。' : ''}
@@ -768,7 +832,7 @@ ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrati
   const skippedCardNote = (supplement && skippedCardFiles.length)
     ? `\n下列圖卡檔這次沒有送：\n${skippedCardFiles.map(name => '- ' + name).join('\n')}\n`
     : ''
-  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? (isAmbushWriterEp ? '週五誰先表態：①偷偷埋伏依寫稿端工具產出的 偷偷埋伏-圖卡.json（只換 data.next 中「偷偷埋伏」那一列，另外三列保留）；②③④ 沿 manifest 中本集 ' : '週五誰先表態：沿 manifest 中本集 ') + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n缺件統一列在第一屏；材料清單與來源見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? (isAmbushWriterEp ? '週五誰先表態：①偷偷埋伏依寫稿端工具產出的 偷偷埋伏-圖卡.json（只換 data.next 中「偷偷埋伏」那一列，另外三列保留）；②③④ 沿 manifest 中本集 ' : '週五誰先表態：沿 manifest 中本集 ') + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件見第一屏與 card-materials manifest，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n該有但未到的缺件列在第一屏，完整材料清單與原始 gaps 見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
   const noteSuffix = supplement ? '-supplement' : feedNumber === 2 ? '-feed-2' : ''
   emit(`inbox/START-HERE-${episode.toUpperCase()}${noteSuffix}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', supplement ? previousPacketRaw : Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
