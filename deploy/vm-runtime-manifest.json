@@ -299,7 +299,7 @@
     },
     {
       "path": "podcast/tools/audit-app-card-ledgers.mjs",
-      "sha256": "0ba9de73854e674d1674c8071008869872cd5e0704f4687af9ac80c0aeb3ad03"
+      "sha256": "bacf305266dae32719d8910d0cfd69d04bdc31f067224a1d1538a2cbfa1fb006"
     },
     {
       "path": "podcast/tools/audit-price-indicators.mjs",
@@ -983,7 +983,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-published-ledger.mjs",
-      "sha256": "092d5a933338c1cf67e1f1681f4ead1d2c12c65e17fd58897e2449bddfcd869b"
+      "sha256": "eb725ab1f81f5130cb70ae8d0d7fa424ca76574788b6681a542f6e0438669017"
     },
     {
       "path": "podcast/tools/lib/friday-release-markers.mjs",
@@ -1091,7 +1091,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "da513fcf80607a4be493f4f0c0afdb11e4f5541e4e3b360117373c727ac3db28"
+      "sha256": "b71d1b16e41633e425371cabb24ba165b0c56c836ea03c01913d183bd938e1aa"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1671,7 +1671,7 @@
     },
     {
       "path": "podcast/tools/record-friday-published.mjs",
-      "sha256": "6437c40fc6ff173e1ddf61d086d73c9ffbc90a48e1c1ccf197b4b65de047002a"
+      "sha256": "aee34b41f52a8a5442ec1d87f148ff1b4fb8b97b821af9107231a1cbf68d8467"
     },
     {
       "path": "podcast/tools/record-research-mainline-correction.mjs",
@@ -1739,7 +1739,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "dadf20273c42687167b1cac94d67330eb3cf2b5d6773e73be7347069ac7ac2a4"
+      "sha256": "c5050e05a856c60dd0778204d0f2355b65740b904f347163ce333f349f7f9ed4"
     },
     {
       "path": "podcast/tools/run-mac-health-lane.sh",

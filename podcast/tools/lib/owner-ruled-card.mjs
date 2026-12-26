@@ -510,7 +510,7 @@ function finishTransaction(root, directory, fingerprint) {
   for (const [file, b64] of Object.entries(plan.writes)) installFile(root, file, Buffer.from(b64, 'base64'))
   historyEntry(root, plan.history_key, plan.history_entry)
 }
-function commitTransaction(root, ep, kind, args, { sourceFiles, writes, historyKey, historyEntry: entry }) {
+export function commitTransaction(root, ep, kind, args, { sourceFiles, writes, historyKey, historyEntry: entry }) {
   const directory = path.join(root, ep, `.owner-ruled-${kind}`)
   const fingerprint = requestFingerprint(args)
   if (!fs.existsSync(directory)) {
@@ -530,7 +530,7 @@ function commitTransaction(root, ep, kind, args, { sourceFiles, writes, historyK
   }
   finishTransaction(root, directory, fingerprint)
 }
-function resumeTransaction(root, ep, kind, args) {
+export function resumeTransaction(root, ep, kind, args) {
   const directory = path.join(root, ep, `.owner-ruled-${kind}`)
   if (!fs.existsSync(directory)) return false
   // A pending settlement can write before normal verification runs.

@@ -80,7 +80,14 @@ async function seedRecordedEp82(f) {
     ],
   })
   const openSet = new Set(['2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'])
-  const wrap = obj => ({ json: obj, fromCache: false, raw_sha256: sha(JSON.stringify(obj)) })
+  const canonicalJson = v => Array.isArray(v) ? v.map(canonicalJson) : (v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canonicalJson(v[k])])) : v)
+  const wrap = obj => {
+    const canonical = JSON.stringify(canonicalJson(obj))
+    const hash = sha(canonical)
+    const dest = path.join(f.root, 'data/raw', `${hash}.json`)
+    if (!fs.existsSync(dest)) { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, canonical) }
+    return { json: obj, fromCache: false, raw_sha256: hash }
+  }
   const fetcher = async url => {
     const u = new URL(url)
     if (u.pathname === '/rwd/zh/afterTrading/MI_INDEX' && u.searchParams.get('type') === 'ALLBUT0999') {
@@ -156,13 +163,13 @@ test('Part 3: audit verifies friday-published with cache and detects tampered of
   await assert.rejects(() => inspectAppCardLedger({ podcastDir: f.root, episode: 'ep82', verifyFridayPublished, sourceFingerprint: verifierSourceFingerprint }), /SHA/u)
   assert.equal(checks, 2)
 
-  // Restore official-prices.json -> cache matches again; then delete a raw file -> cache MUST miss and throw
+  // Restore official-prices.json -> cache matches again; then delete a raw file in podcastDir/data/raw -> cache MUST miss and throw
   const pricesFile = path.join(f.root, 'ep82/friday-published/official-prices.json')
   fs.writeFileSync(pricesFile, fs.readFileSync(pricesFile, 'utf8').slice(0, -1))
   const recached = await inspectAppCardLedger({ podcastDir: f.root, episode: 'ep82', verifyFridayPublished, sourceFingerprint: verifierSourceFingerprint })
   assert.equal(recached.ledger.verification, 'CACHED_SETTLED_UNCHANGED')
   assert.equal(checks, 2)
-  const rawDir = path.join(f.root, 'ep82/friday-published/data/raw')
+  const rawDir = path.join(f.root, 'data/raw')
   const rawName = fs.readdirSync(rawDir).find(n => n.endsWith('.json'))
   fs.unlinkSync(path.join(rawDir, rawName))
   await assert.rejects(() => inspectAppCardLedger({ podcastDir: f.root, episode: 'ep82', verifyFridayPublished, sourceFingerprint: verifierSourceFingerprint }), /raw/u)

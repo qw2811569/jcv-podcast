@@ -86,16 +86,20 @@ function fridayPublishedFingerprint(root, episode, entry, sourceFingerprint) {
   const names = new Set(['tools/biaotai-history.json', 'episode-registry.json'])
   const reveal = String(entry.reveal_episode).toLowerCase()
   if (fs.existsSync(path.join(root, reveal, 'scoring-population.json'))) names.add(`${reveal}/scoring-population.json`)
-  const visit = relative => {
-    for (const item of fs.readdirSync(path.join(root, relative), { withFileTypes: true })) {
-      const name = `${relative}/${item.name}`
+  const dir = path.join(root, episode, 'friday-published')
+  if (fs.existsSync(dir)) {
+    for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
       if (item.isSymbolicLink()) throw Error('CARD_AUDIT_SOURCE_SYMLINK')
-      if (item.isDirectory()) visit(name)
-      else names.add(name)
-      if (names.size > 4096) throw Error('CARD_AUDIT_SOURCE_CAPACITY')
+      if (item.isFile()) names.add(`${episode}/friday-published/${item.name}`)
     }
   }
-  if (fs.existsSync(path.join(root, episode, 'friday-published'))) visit(`${episode}/friday-published`)
+  const resultPath = path.join(dir, 'result.json')
+  if (fs.existsSync(resultPath)) {
+    for (const h of JSON.parse(regularBytes(root, `${episode}/friday-published/result.json`)).raw_sha256 ?? []) {
+      const rel = `data/raw/${h}.json`
+      if (fs.existsSync(path.join(root, rel))) names.add(rel)
+    }
+  }
   const pins = [...names].sort().map(name => [name, sha(regularBytes(root, name))])
   pins.push(['audit', sha(fs.readFileSync(new URL(import.meta.url)))],
     ['verifier_import_closure', sourceFingerprint()],
