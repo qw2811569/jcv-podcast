@@ -2446,24 +2446,53 @@ class JP99Refetch1617Test(unittest.TestCase):
         self.assertEqual(n_46[0], 0)
         self.assertEqual(json.loads(err_46.getvalue().strip())['status'], 'SKIPPED')
 
-        # 5. Late start at 16:30:30 still polls at 16:31:00; 16:17:01 hits 16:31:00
+        # 5. Late start at 16:30:30 / 16:17:01 with +1ms sleep wakeup jitter still hits 16:31 slot
         for label, start_t, ready_at, exp_tries in (
             ('163030', (16, 30, 30), (16, 31, 0), 2),
             ('161701', (16, 17, 1), (16, 31, 0), 8),
         ):
             with self.subTest(late_start=label):
-                b_l, n_l, s_l = self._fake_clock(dt.datetime(2027, 1, 8, *start_t, tzinfo=TAIPEI))
+                b_l = [dt.datetime(2027, 1, 8, *start_t, tzinfo=TAIPEI)]
                 ready_dt = dt.datetime(2027, 1, 8, *ready_at, tzinfo=TAIPEI)
                 tries_l = [0]
                 def fl(url, **kw):
                     tries_l[0] += 1
                     return self._make_t86_bytes('20270108') if b_l[0] >= ready_dt else self._make_t86_bytes(stat='很抱歉')
+                def sj(secs):
+                    b_l[0] = b_l[0] + dt.timedelta(seconds=secs + 0.001)
                 m_l = mod.refetch_ambush_data(
                     self.v1_dir, self.root / f'r-{label}', air_date='2027-01-08', cache_dir=self.cache_dir,
-                    episode='ep88', fetcher=fl, sleep=s_l, now_taipei=n_l,
+                    episode='ep88', fetcher=fl, sleep=sj, now_taipei=lambda: b_l[0],
                 )
                 self.assertIsNotNone(m_l)
                 self.assertEqual(tries_l[0], exp_tries)
+
+        # 6. Non-positive poll_interval rejected
+        with self.assertRaisesRegex(ValueError, 'poll_interval'):
+            mod.refetch_ambush_data(
+                self.v1_dir, self.root / 'r-bad-iv', air_date='2027-01-08', cache_dir=self.cache_dir,
+                poll_interval=0, fetcher=lambda url, **kw: self.fail('must not fetch'),
+                sleep=lambda _: None, now_taipei=lambda: dt.datetime(2027, 1, 8, 16, 17, tzinfo=TAIPEI),
+            )
+
+        # 7. Partial ex_o parse failure must not leak ex-dividend note into v1 market CSV
+        v1_exo = self.root / 'v1-exo'
+        base_exo = self._make_fetcher(self._make_state_20270108(), fail_t86={'20270108'})
+        def f_exo(url, **kw):
+            if 'tpex_exright_prepost' in url:
+                return json.dumps([
+                    {'SecuritiesCompanyCode': '9997', 'ExRrightsExDividendDate': '1160106'},
+                    None,
+                ], ensure_ascii=False).encode('utf-8')
+            return base_exo(url, **kw)
+        mod.build_ambush_data(
+            air_date='2027-01-08', out_dir=v1_exo, cache_dir=self.root / 'c-exo',
+            holiday_files=[H2026, H2027], episode='ep88', spacing=0, mops_spacing=0,
+            fetcher=f_exo, sleep=lambda _: None, now_taipei=lambda: self.v1_t0,
+        )
+        with (v1_exo / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
+            exo_rows = {r['代號']: r for r in csv.DictReader(f)}
+        self.assertNotIn('除權息', exo_rows['9997']['備註'])
 
     def test_low_coverage_missing_raw_bad_sha_and_failed_sources_preserved(self):
         # 1. Coverage below 60% treated as not ready

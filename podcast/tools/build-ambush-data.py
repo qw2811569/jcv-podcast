@@ -1406,11 +1406,13 @@ def build_ambush_data(
     # 5. 組表：全市場
     if isinstance(ex_o, list):
         try:
+            exw_o = {}
             for r in ex_o:
                 d = parse_roc_date(r.get('ExRrightsExDividendDate'))
                 code = str(r.get('SecuritiesCompanyCode') or '').strip()
                 if d and d0 < d <= d1:
-                    exw[code] = d
+                    exw_o[code] = d
+            exw.update(exw_o)
         except Exception as err:
             mark_source_failed('上櫃除權息預告', '解析失敗：%s' % err)
 
@@ -1898,17 +1900,21 @@ def refetch_ambush_data(
         print(json.dumps({'status': 'SKIPPED', 'air_date': air_date, 'last_close_date': d1, 'attempts': 0, 'reason': 'after_1645'}, ensure_ascii=False), file=sys.stderr, flush=True)
         return None
     single_shot = (not poll) or (now_tp > t_1631)
-    step, grid, cur = dt.timedelta(seconds=poll_interval), [], t_1617
-    while cur <= t_1631:
-        grid.append(cur); cur += step
-    targets = [now_tp] if single_shot else (([now_tp] + [t for t in grid if t > now_tp]) if now_tp > t_1617 else grid)
+    if single_shot:
+        targets = [now_tp]
+    elif poll_interval <= 0:
+        raise ValueError('poll_interval 必須大於 0')
+    else:
+        step, grid, cur = dt.timedelta(seconds=poll_interval), [], t_1617
+        while cur <= t_1631: grid.append(cur); cur += step
+        targets = ([now_tp] + [t for t in grid if t > now_tp]) if now_tp > t_1617 else grid
     t86_url, t86_raw, t86_at, attempts, last_err = TWSE_T86.format(ymd=d1.replace('-', '')), None, None, 0, ''
     for target in targets:
         wait_s = (target - clock().astimezone(TAIPEI)).total_seconds() if poll else 0.0
         if wait_s > 0:
             sleeper(wait_s)
         cur_tp = clock().astimezone(TAIPEI)
-        if poll and cur_tp > (t_1645 if single_shot else t_1631):
+        if poll and cur_tp > (t_1645 if single_shot else t_1631 + dt.timedelta(seconds=30)):
             break
         attempts += 1
         try:
