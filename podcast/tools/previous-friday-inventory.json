@@ -172,6 +172,7 @@
     "tools/check-replay-isolation.mjs": "scan-2026-10-03",
     "tools/check-research-mainline-strategy.mjs": "scan-2026-10-03",
     "tools/build-ambush-data.py": "只接收呼叫端傳入的 --air-date（週五）搭配官方休市表計算本週與下週交易日；不讀 episode-registry.json，不查找上一個週五",
+    "tools/build-ambush-data-holidays.test.py": "只測 build-ambush-data.py 的官方休市表解析並以參數 air_date='2026-12-25' 測離線收盤入口；不讀 episode-registry.json，不查找上一個週五",
     "tools/build-ambush-data.test.py": "離線測試 build-ambush-data.py 與週五放料接線；以假資料驗證 air_date 與日期窗，不讀正式 registry 或查找前集",
     "tools/cowork-session-guard.mjs": "scan-2026-10-03",
     "tools/delivery-drill-fixture.mjs": "scan-2026-10-03",

@@ -31,6 +31,7 @@ ARCHIVED_HOLIDAYS = {
 
 TWSE_HOLIDAY_OPENAPI = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 TWSE_HOLIDAY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date={year}0101'
+TWSE_HOLIDAY_YEARS_SCHEMA = 'twse-holiday-schedule-years/v1'
 TWSE_MI_INDEX = 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&date={ymd}&type=ALLBUT0999'
 TPEX_QUOTES = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?response=json&date={y_m_d}'
 TWSE_T86 = 'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={ymd}&selectType=ALLBUT0999'
@@ -172,13 +173,13 @@ def latest_quarter_for(last_close_date):
     return y - 1, 3
 
 
-def parse_twse_holidays(raw):
-    """回傳 (years_set, closed_dates_set)。忽略「開始交易日」「最後交易日」這種交易日標記。"""
-    data = json.loads(raw.decode('utf-8'))
+def _parse_single_twse_holidays(data):
+    """解析單年 TWSE 休市表（OpenAPI 陣列或年度物件），回傳 (years_set, closed_dates_set, source_kind)。"""
     years = set()
     closed = set()
     rows = []
     if isinstance(data, list):
+        source_kind = 'openapi'
         for item in data:
             if not isinstance(item, dict):
                 raise ValueError('TWSE OpenAPI 休市表列格式不符')
@@ -188,6 +189,7 @@ def parse_twse_holidays(raw):
                 raise ValueError('TWSE OpenAPI 休市表日期無法辨識: %r' % (item.get('Date'),))
             rows.append((iso, name))
     elif isinstance(data, dict) and data.get('stat') == 'ok' and isinstance(data.get('data'), list):
+        source_kind = 'year'
         qy = data.get('queryYear')
         if isinstance(qy, int):
             years.add(qy)
@@ -208,6 +210,68 @@ def parse_twse_holidays(raw):
         closed.add(iso)
     if not years:
         raise ValueError('TWSE 休市表是空的')
+    return years, closed, source_kind
+
+
+def _require_exact_keys(obj, expected, label):
+    if not isinstance(obj, dict):
+        raise ValueError('%s 必須是 JSON 物件' % label)
+    actual = set(obj.keys())
+    if actual != expected:
+        raise ValueError('%s 欄位不符：extras=%s missing=%s' % (
+            label, ','.join(sorted(actual - expected)) or 'none', ','.join(sorted(expected - actual)) or 'none'))
+
+
+def _parse_twse_holiday_years(data):
+    """解析兩年合一的 twse-holiday-schedule-years/v1 休市表，規則對齊 holidayScheduleOriginals。"""
+    _require_exact_keys(data, {'schema', 'originals'}, '跨年休市表')
+    originals = data['originals']
+    if not isinstance(originals, list) or len(originals) != 2:
+        raise ValueError('跨年休市表 originals 必須剛好有 2 筆')
+    years, closed, prev_year = set(), set(), None
+    for idx, item in enumerate(originals):
+        yr_raw = item.get('year') if isinstance(item, dict) else None
+        yr_valid = isinstance(yr_raw, int) and not isinstance(yr_raw, bool)
+        label = ('跨年休市表 %d 年（originals[%d]）' % (yr_raw, idx)) if yr_valid else ('跨年休市表 originals[%d]' % idx)
+        _require_exact_keys(item, {'year', 'source', 'sha256', 'raw'}, label)
+        yr = item['year']
+        if not isinstance(yr, int) or isinstance(yr, bool) or yr < 1912 or yr > 9999:
+            raise ValueError('跨年休市表 originals[%d] year 不合法：%r' % (idx, yr))
+        if prev_year is not None and yr != prev_year + 1:
+            raise ValueError('跨年休市表 originals 年份必須相鄰且由前到後：%d 後接 %d' % (prev_year, yr))
+        raw_str = item['raw']
+        if not isinstance(raw_str, str) or not raw_str.strip():
+            raise ValueError('跨年休市表 %d 年 raw 必須是非空字串' % yr)
+        expected_sha, actual_sha = item['sha256'], sha256_hex(raw_str.encode('utf-8'))
+        if not isinstance(expected_sha, str) or actual_sha != expected_sha:
+            raise ValueError('跨年休市表 %d 年 SHA-256 不符：宣告 %r，實算 %s' % (yr, expected_sha, actual_sha))
+        try:
+            inner_data = json.loads(raw_str)
+        except Exception as err:
+            raise ValueError('跨年休市表 %d 年 raw 不是合法 JSON：%s' % (yr, err))
+        if isinstance(inner_data, dict) and inner_data.get('schema') == TWSE_HOLIDAY_YEARS_SCHEMA:
+            raise ValueError('跨年休市表 %d 年 raw 不可以再包一層 %s' % (yr, TWSE_HOLIDAY_YEARS_SCHEMA))
+        try:
+            inner_years, inner_closed, source_kind = _parse_single_twse_holidays(inner_data)
+        except ValueError as err:
+            raise ValueError('跨年休市表 %d 年 raw 單年解析失敗：%s' % (yr, err))
+        if inner_years != {yr}:
+            raise ValueError('跨年休市表宣告 %d 年，但 raw 內容年份是 %s' % (yr, sorted(inner_years)))
+        expected_source = TWSE_HOLIDAY_OPENAPI if source_kind == 'openapi' else TWSE_HOLIDAY_YEAR.format(year=yr)
+        if not isinstance(item['source'], str) or item['source'] != expected_source:
+            raise ValueError('跨年休市表 %d 年 source 不符：宣告 %r，應為 %s' % (yr, item['source'], expected_source))
+        years.update(inner_years)
+        closed.update(inner_closed)
+        prev_year = yr
+    return years, closed
+
+
+def parse_twse_holidays(raw):
+    """回傳 (years_set, closed_dates_set)。忽略「開始交易日」「最後交易日」這種交易日標記。"""
+    data = json.loads(raw.decode('utf-8'))
+    if isinstance(data, dict) and data.get('schema') == TWSE_HOLIDAY_YEARS_SCHEMA:
+        return _parse_twse_holiday_years(data)
+    years, closed, _ = _parse_single_twse_holidays(data)
     return years, closed
 
 
@@ -380,6 +444,13 @@ def _parse_tpex_insti(raw, expected_date):
     if not out:
         raise ValueError('上櫃法人無有效列：%s' % expected_date)
     return out
+
+
+def _check_flow_coverage(mk_name, day, parsed_map, roster):
+    if len(roster) >= 100:
+        hit = len(roster & set(parsed_map.keys()))
+        if hit / len(roster) < 0.60:
+            raise ValueError('%s三大法人 %s 對到名冊比例過低（%d/%d，低於 60%%）' % (mk_name, day, hit, len(roster)))
 
 
 def _parse_mops_inc_html(raw):
@@ -671,6 +742,50 @@ def _write_csv(path, header, rows):
     return {'name': path.name, 'sha256': sha256_hex(raw), 'rows': len(rows)}
 
 
+def _load_v1_sources(first_dir, cache_root, holiday_files=None):
+    """載入並驗證第一版資料說明.json 與所有非 failed 原始檔（缺檔或 SHA 不符直接 raise）。"""
+    meta = json.loads((first_dir / '6-選股料-0-資料說明.json').read_text(encoding='utf-8'))
+    if not isinstance(meta, dict) or meta.get('schema') != 'ambush-data/v1':
+        raise RuntimeError('第一版資料說明 schema 不是 ambush-data/v1')
+    if not isinstance(meta.get('files'), dict) or not isinstance(meta.get('sources'), list):
+        raise RuntimeError('第一版資料說明缺少 files 或 sources')
+    raw_dir = first_dir / '.raw-run'
+    arch_map = {p.name: p for p, _ in ARCHIVED_HOLIDAYS.values()}
+    hf_map = {Path(h).name: Path(h) for h in (holiday_files or ())}
+    holidays, by_field = [], {}
+    for src in meta['sources']:
+        field = src.get('欄位') if isinstance(src, dict) else None
+        if not field:
+            raise RuntimeError('第一版 sources 條目格式不符')
+        is_hol = field.startswith('官方休市表')
+        rname, exp_sha = src.get('原始檔'), str(src.get('sha256') or '').lower()
+        if src.get('狀態') == 'failed' and not rname and not exp_sha:
+            pair = (dict(src), None)
+        else:
+            if not rname or not exp_sha:
+                raise RuntimeError('第一版來源缺少原始檔或 sha256：%s' % field)
+            cands = [cache_root / rname] if src.get('狀態') == 'cached' else []
+            if src.get('狀態') == 'cached' and is_hol:
+                cands += [arch_map[rname]] if rname in arch_map else []
+                cands += [Path(src['網址'])] if field == '官方休市表（指定檔）' and src.get('網址') else []
+                cands += [hf_map[rname]] if rname in hf_map else []
+            cands.append(raw_dir / rname)
+            found = next((p for p in cands if p.is_file()), None)
+            if found is None:
+                raise RuntimeError('找不到第一版原始檔：%s（%s）' % (field, rname))
+            raw = found.read_bytes()
+            if sha256_hex(raw) != exp_sha:
+                raise RuntimeError('第一版原始檔 SHA 不符：%s（%s）' % (field, rname))
+            pair = (dict(src), None if src.get('狀態') == 'failed' else raw)
+        if is_hol:
+            holidays.append(pair)
+        elif field in by_field:
+            raise RuntimeError('第一版來源欄位重複：%s' % field)
+        else:
+            by_field[field] = pair
+    return {'meta': meta, 'holiday_entries': holidays, 'by_field': by_field}
+
+
 def build_ambush_data(
     air_date,
     out_dir,
@@ -688,6 +803,7 @@ def build_ambush_data(
     sleep=None,
     now_mono=None,
     now_taipei=None,
+    _replay=None,
 ):
     fetch = fetcher or default_fetcher
     sleeper = sleep or time.sleep
@@ -771,6 +887,13 @@ def build_ambush_data(
     covered_years = set()
     closed_dates = set()
 
+    def _replay_get(field, required=False):
+        ent, raw = _replay['by_field'].get(field, (None, None))
+        if ent is None or (required and raw is None):
+            raise RuntimeError('第一版缺少原始檔或紀錄：%s' % field)
+        sources.append(dict(ent))
+        return raw
+
     def add_holiday_bytes(raw, label, url, status, raw_name=None, fetched_at=None):
         yrs, cls = parse_twse_holidays(raw)
         covered_years.update(yrs)
@@ -778,55 +901,61 @@ def build_ambush_data(
         record(label, url, '、'.join(str(y) for y in sorted(yrs)), status, fetched_at=fetched_at, raw_name=raw_name, digest=sha256_hex(raw))
         return yrs
 
-    for hf in (holiday_files or ()):
-        hp = Path(hf)
-        add_holiday_bytes(hp.read_bytes(), '官方休市表（指定檔）', str(hp), 'cached', raw_name=hp.name, fetched_at=file_mtime_iso(hp))
-
-    for yr in needed_years:
-        if yr in covered_years:
-            continue
-        arch = ARCHIVED_HOLIDAYS.get(yr)
-        if arch and arch[0].is_file():
-            raw = arch[0].read_bytes()
-            if sha256_hex(raw) == arch[1]:
-                add_holiday_bytes(raw, '官方休市表（%d 封存）' % yr, TWSE_HOLIDAY_OPENAPI, 'cached', raw_name=arch[0].name, fetched_at=file_mtime_iso(arch[0]))
-                continue
-        cached = cache_root / ('holidaySchedule-%d.json' % yr)
-        if cached.is_file():
-            try:
-                yrs = add_holiday_bytes(cached.read_bytes(), '官方休市表（%d 快取）' % yr, TWSE_HOLIDAY_YEAR.format(year=yr), 'cached', raw_name=cached.name, fetched_at=file_mtime_iso(cached))
-                if yr in yrs:
-                    continue
-            except Exception:
-                pass
-
-    missing_years = [yr for yr in needed_years if yr not in covered_years]
-    if missing_years:
-        try:
-            raw = do_fetch(TWSE_HOLIDAY_OPENAPI)
-            save_bytes(raw_root / 'holidaySchedule-openapi.json', raw)
-            yrs = add_holiday_bytes(raw, '官方休市表（OpenAPI）', TWSE_HOLIDAY_OPENAPI, 'ok', raw_name='holidaySchedule-openapi.json')
-            for yr in yrs:
-                save_bytes(cache_root / ('holidaySchedule-%d.json' % yr), raw)
-        except Exception as err:
-            record('官方休市表（OpenAPI）', TWSE_HOLIDAY_OPENAPI, '、'.join(str(y) for y in missing_years), 'failed', reason=str(err))
+    if _replay:
+        for entry, raw in _replay['holiday_entries']:
+            if raw is not None:
+                yrs, cls = parse_twse_holidays(raw)
+                covered_years.update(yrs)
+                closed_dates.update(cls)
+            sources.append(dict(entry))
+    else:
+        for hf in (holiday_files or ()):
+            hp = Path(hf)
+            add_holiday_bytes(hp.read_bytes(), '官方休市表（指定檔）', str(hp), 'cached', raw_name=hp.name, fetched_at=file_mtime_iso(hp))
         for yr in needed_years:
             if yr in covered_years:
                 continue
-            url = TWSE_HOLIDAY_YEAR.format(year=yr)
+            arch = ARCHIVED_HOLIDAYS.get(yr)
+            if arch and arch[0].is_file():
+                raw = arch[0].read_bytes()
+                if sha256_hex(raw) == arch[1]:
+                    add_holiday_bytes(raw, '官方休市表（%d 封存）' % yr, TWSE_HOLIDAY_OPENAPI, 'cached', raw_name=arch[0].name, fetched_at=file_mtime_iso(arch[0]))
+                    continue
+            cached = cache_root / ('holidaySchedule-%d.json' % yr)
+            if cached.is_file():
+                try:
+                    yrs = add_holiday_bytes(cached.read_bytes(), '官方休市表（%d 快取）' % yr, TWSE_HOLIDAY_YEAR.format(year=yr), 'cached', raw_name=cached.name, fetched_at=file_mtime_iso(cached))
+                    if yr in yrs:
+                        continue
+                except Exception:
+                    pass
+        missing_years = [yr for yr in needed_years if yr not in covered_years]
+        if missing_years:
             try:
-                raw = do_fetch(url)
-                name = 'holidaySchedule-%d.json' % yr
-                save_bytes(raw_root / name, raw)
-                yrs, cls = parse_twse_holidays(raw)
-                if yr not in yrs:
-                    raise ValueError('官方休市表年度不符：回 %s，要 %d' % (sorted(yrs), yr))
-                covered_years.update(yrs)
-                closed_dates.update(cls)
-                record('官方休市表（%d 年度）' % yr, url, str(yr), 'ok', raw_name=name, digest=sha256_hex(raw))
-                save_bytes(cache_root / name, raw)
+                raw = do_fetch(TWSE_HOLIDAY_OPENAPI)
+                save_bytes(raw_root / 'holidaySchedule-openapi.json', raw)
+                yrs = add_holiday_bytes(raw, '官方休市表（OpenAPI）', TWSE_HOLIDAY_OPENAPI, 'ok', raw_name='holidaySchedule-openapi.json')
+                for yr in yrs:
+                    save_bytes(cache_root / ('holidaySchedule-%d.json' % yr), raw)
             except Exception as err:
-                record('官方休市表（%d 年度）' % yr, url, str(yr), 'failed', reason=str(err))
+                record('官方休市表（OpenAPI）', TWSE_HOLIDAY_OPENAPI, '、'.join(str(y) for y in missing_years), 'failed', reason=str(err))
+            for yr in needed_years:
+                if yr in covered_years:
+                    continue
+                url = TWSE_HOLIDAY_YEAR.format(year=yr)
+                try:
+                    raw = do_fetch(url)
+                    name = 'holidaySchedule-%d.json' % yr
+                    save_bytes(raw_root / name, raw)
+                    yrs, cls = parse_twse_holidays(raw)
+                    if yr not in yrs:
+                        raise ValueError('官方休市表年度不符：回 %s，要 %d' % (sorted(yrs), yr))
+                    covered_years.update(yrs)
+                    closed_dates.update(cls)
+                    record('官方休市表（%d 年度）' % yr, url, str(yr), 'ok', raw_name=name, digest=sha256_hex(raw))
+                    save_bytes(cache_root / name, raw)
+                except Exception as err:
+                    record('官方休市表（%d 年度）' % yr, url, str(yr), 'failed', reason=str(err))
 
     still_missing = [yr for yr in needed_years if yr not in covered_years]
     if still_missing:
@@ -846,28 +975,18 @@ def build_ambush_data(
     mi_codes = {}
     q_codes = {}
     for d in (d0, d1):
-        ymd = d.replace('-', '')
-        y_m_d = d.replace('-', '/')
-        mi_url = TWSE_MI_INDEX.format(ymd=ymd)
-        mi_name = 'mi-%s.json' % d
-        def _load_mi(url=mi_url, name=mi_name, day=d):
-            raw = do_fetch(url)
-            save_bytes(raw_root / name, raw)
-            return raw, _parse_twse_mi_index(raw, day)
-        mi_raw, mi_map = fetch_required_with_retry(_load_mi, retries=2)
-        mi_codes[d] = set(mi_map.keys())
-        record('上市收盤 %s' % d, mi_url, d, 'ok', raw_name=mi_name, digest=sha256_hex(mi_raw))
-
-        q_url = TPEX_QUOTES.format(y_m_d=y_m_d)
-        q_name = 'q-%s.json' % d
-        def _load_q(url=q_url, name=q_name, day=d):
-            raw = do_fetch(url)
-            save_bytes(raw_root / name, raw)
-            return raw, _parse_tpex_quotes(raw, day)
-        q_raw, q_map = fetch_required_with_retry(_load_q, retries=2)
-        q_codes[d] = set(q_map.keys())
-        record('上櫃收盤 %s' % d, q_url, d, 'ok', raw_name=q_name, digest=sha256_hex(q_raw))
-
+        ymd, y_m_d = d.replace('-', ''), d.replace('-', '/')
+        if _replay:
+            mi_map = _parse_twse_mi_index(_replay_get('上市收盤 %s' % d, True), d)
+            q_map = _parse_tpex_quotes(_replay_get('上櫃收盤 %s' % d, True), d)
+        else:
+            mi_url, mi_name = TWSE_MI_INDEX.format(ymd=ymd), 'mi-%s.json' % d
+            q_url, q_name = TPEX_QUOTES.format(y_m_d=y_m_d), 'q-%s.json' % d
+            mi_raw, mi_map = fetch_required_with_retry(lambda u=mi_url, n=mi_name, dy=d: (r := do_fetch(u), save_bytes(raw_root / n, r), (r, _parse_twse_mi_index(r, dy)))[2], retries=2)
+            record('上市收盤 %s' % d, mi_url, d, 'ok', raw_name=mi_name, digest=sha256_hex(mi_raw))
+            q_raw, q_map = fetch_required_with_retry(lambda u=q_url, n=q_name, dy=d: (r := do_fetch(u), save_bytes(raw_root / n, r), (r, _parse_tpex_quotes(r, dy)))[2], retries=2)
+            record('上櫃收盤 %s' % d, q_url, d, 'ok', raw_name=q_name, digest=sha256_hex(q_raw))
+        mi_codes[d], q_codes[d] = set(mi_map), set(q_map)
         merged = {}
         merged.update(mi_map)
         merged.update(q_map)
@@ -877,6 +996,9 @@ def build_ambush_data(
 
     # 3. 以下全部可選：單一來源失敗只填「沒有」並記原因
     def opt_json(field, url, data_date, raw_name, kind='std', data=None, headers=None, req_timeout=None, date_extractor=None):
+        if _replay:
+            raw = _replay_get(field)
+            return None if raw is None else json.loads(raw.decode('utf-8'))
         if over_deadline():
             record(field, url, data_date, 'failed', reason='超過時限未抓')
             return None
@@ -931,12 +1053,6 @@ def build_ambush_data(
                 if hit / len(roster) < 0.90:
                     raise RuntimeError('%s收盤 %s 對到名冊比例過低（%d/%d，低於 90%%）' % (mk_name, d, hit, len(roster)))
 
-    def _check_flow_coverage(mk_name, day, parsed_map, roster):
-        if len(roster) >= 100:
-            hit = len(roster & set(parsed_map.keys()))
-            if hit / len(roster) < 0.60:
-                raise ValueError('%s三大法人 %s 對到名冊比例過低（%d/%d，低於 60%%）' % (mk_name, day, hit, len(roster)))
-
     # 3b. 月營收與產業（從資料年月動態算年月）
     rev = {}
     rev_ym = None
@@ -970,7 +1086,17 @@ def build_ambush_data(
 
         t86_url = TWSE_T86.format(ymd=ymd)
         t86_name = 't86-%s.json' % d
-        if over_deadline():
+        if _replay:
+            t86_raw = _replay['t86_raw'] if is_last else _replay_get('上市三大法人 %s' % d)
+            if t86_raw is not None:
+                parsed_fl = _parse_twse_t86(t86_raw, d)
+                _check_flow_coverage('上市', d, parsed_fl, twse_roster)
+                twse_fl[d] = parsed_fl
+                twse_ok_days.add(d)
+                if is_last:
+                    save_bytes(raw_root / t86_name, t86_raw)
+                    record('上市三大法人 %s' % d, t86_url, d, 'ok', fetched_at=_replay['t86_fetched_at'], raw_name=t86_name, digest=sha256_hex(t86_raw))
+        elif over_deadline():
             record('上市三大法人 %s' % d, t86_url, d, 'failed', reason='超過時限未抓')
         else:
             t86_raw = None
@@ -1008,7 +1134,14 @@ def build_ambush_data(
 
         id_url = TPEX_INSTI.format(y_m_d=y_m_d)
         id_name = 'id-%s.json' % d
-        if over_deadline():
+        if _replay:
+            id_raw = _replay_get('上櫃三大法人 %s' % d)
+            if id_raw is not None:
+                parsed_fl = _parse_tpex_insti(id_raw, d)
+                _check_flow_coverage('上櫃', d, parsed_fl, tpex_roster)
+                tpex_fl[d] = parsed_fl
+                tpex_ok_days.add(d)
+        elif over_deadline():
             record('上櫃三大法人 %s' % d, id_url, d, 'failed', reason='超過時限未抓')
         else:
             id_raw = None
@@ -1056,7 +1189,14 @@ def build_ambush_data(
     exp_s, exp_e = d0_next.replace('-', ''), d1.replace('-', '')
     exw_url = TWSE_EX_DONE.format(s=exp_s, e=exp_e)
     exw_range = '%s~%s' % (d0_next, d1)
-    if over_deadline():
+    if _replay:
+        raw = _replay_get('上市本週除權息')
+        exw_l_failed = raw is None
+        for r in ((json.loads(raw.decode('utf-8')).get('data') or []) if raw is not None else ()):
+            d = parse_roc_date(r[0]) if len(r) > 1 else None
+            if d and d0 < d <= d1:
+                exw[str(r[1]).strip()] = d
+    elif over_deadline():
         exw_l_failed = True
         record('上市本週除權息', exw_url, exw_range, 'failed', reason='超過時限未抓；這週除權息沒抓到，漲跌可能沒有還原')
     else:
@@ -1092,6 +1232,11 @@ def build_ambush_data(
         for mk_code in ('sii', 'otc'):
             field = '%s法說會 %d-%02d' % ('上市' if mk_code == 'sii' else '上櫃', cy, cm)
             raw_name = 'mops-%s-%d%02d.html' % (mk_code, cy, cm)
+            if _replay:
+                raw = _replay_get(field)
+                if raw is not None:
+                    ev.update(_parse_mops_conf_html(raw, window_set))
+                continue
             if over_deadline():
                 record(field, MOPS_CONF_SRC, '%d-%02d' % (cy, cm), 'failed', reason='超過時限未抓')
                 continue
@@ -1131,21 +1276,28 @@ def build_ambush_data(
         date_extractor=lambda o: _parse_twse_punish_date(o, punish_min, punish_max, fetch_day)[0],
     )
     if punish_l is None:
-        disposal_missing.append('上市處置股票（缺件）')
+        rsn = (_replay['by_field']['上市處置股票'][0].get('原因') or '') if _replay else ''
+        disposal_missing.append(('上市處置股票（缺件：%s）' % rsn[5:]) if rsn.startswith('解析失敗：') else '上市處置股票（缺件）')
     else:
-        twse_punish_date, twse_punish_has_update = _parse_twse_punish_date(punish_l, punish_min, punish_max, fetch_day)
+        p_day = ((_replay['by_field']['上市處置股票'][0].get('抓取時間') or '')[:10] or fetch_day) if _replay else fetch_day
+        twse_punish_date, twse_punish_has_update = _parse_twse_punish_date(punish_l, punish_min, max(punish_max, p_day), p_day)
         if window_days:
             try:
                 disposal_rows.extend(_parse_twse_punish_rows(punish_l, window_days[0], window_days[-1]))
             except Exception as err:
                 mark_source_failed('上市處置股票', '解析失敗：%s' % err)
                 disposal_missing.append('上市處置股票（缺件：%s）' % err)
+                twse_punish_date, twse_punish_has_update = None, False
+        if not _replay and twse_punish_date and not twse_punish_has_update:
+            i = next(i for i in range(len(sources) - 1, -1, -1) if sources[i].get('欄位') == '上市處置股票')
+            sources[i] = dict(p for k, v in sources[i].items() for p in ([(k, v), ('資料日說明', '查詢日（官網未寫更新日）')] if k == '資料日' else [(k, v)]))
     disposal_o = opt_json(
         '上櫃處置股票', TPEX_DISPOSAL, d1, 'disposal-o.json',
         date_extractor=lambda o: _latest_row_date(o, 'Date'),
     )
     if disposal_o is None:
-        disposal_missing.append('上櫃處置股票（缺件）')
+        rsn = (_replay['by_field']['上櫃處置股票'][0].get('原因') or '') if _replay else ''
+        disposal_missing.append(('上櫃處置股票（缺件：%s）' % rsn[5:]) if rsn.startswith('解析失敗：') else '上櫃處置股票（缺件）')
     else:
         tpex_disp_date = _latest_row_date(disposal_o, 'Date')
         if window_days:
@@ -1154,6 +1306,7 @@ def build_ambush_data(
             except Exception as err:
                 mark_source_failed('上櫃處置股票', '解析失敗：%s' % err)
                 disposal_missing.append('上櫃處置股票（缺件：%s）' % err)
+                tpex_disp_date = None
     if disposal_rows:
         dedup_disp = {}
         for dr in disposal_rows:
@@ -1175,6 +1328,11 @@ def build_ambush_data(
         for mk_code in ('sii', 'otc'):
             field = '%s季損益 %dQ%d' % ('上市' if mk_code == 'sii' else '上櫃', py, pq)
             raw_name = 'inc-%s-%dQ%d.html' % (mk_code, roc_y, pq)
+            if _replay:
+                raw = _replay_get(field)
+                for code, vals in (_parse_mops_inc_html(raw).items() if raw is not None else ()):
+                    inc[(code, py, pq)] = vals
+                continue
             cfile = cache_root / raw_name
             is_hist = (py, pq) != (cur_y, cur_q)
             if is_hist and cfile.is_file():
@@ -1248,11 +1406,13 @@ def build_ambush_data(
     # 5. 組表：全市場
     if isinstance(ex_o, list):
         try:
+            exw_o = {}
             for r in ex_o:
                 d = parse_roc_date(r.get('ExRrightsExDividendDate'))
                 code = str(r.get('SecuritiesCompanyCode') or '').strip()
                 if d and d0 < d <= d1:
-                    exw[code] = d
+                    exw_o[code] = d
+            exw.update(exw_o)
         except Exception as err:
             mark_source_failed('上櫃除權息預告', '解析失敗：%s' % err)
 
@@ -1587,10 +1747,16 @@ def build_ambush_data(
             if feed_number == 2:
                 md_lines.append('- %s三大法人到 18:40 仍缺 %s（今日無下一包），整週合計四欄寫「沒有」。%s' % (mk_name, miss_str, have_note))
             elif mk_name == '上市' and miss_days == [d1]:
-                md_lines.append('- 上市三大法人缺 %s，證交所大約 16:15 後才公布；要用就到證交所官網補那一天，或等 18:40 那包。%s' % (wd_short(d1), have_note))
+                if not _replay and feed_number == 1 and d1 == fetch_day and tpex_flow_complete:
+                    md_lines.append('- 上市三大法人缺 %s，證交所大約 16:15 後才公布；16:17 到 16:50 之間會自動補一版到同一個位置；`6-選股料-0-資料說明.json` 的 `generated_at` 變新，就%s個檔全部重新下載。%s' % (wd_short(d1), '七' if 'news' in files_meta else '六', have_note))
+                else:
+                    md_lines.append('- 上市三大法人缺 %s，證交所大約 16:15 後才公布；要用就到證交所官網補那一天，或等 18:40 那包。%s' % (wd_short(d1), have_note))
             else:
                 md_lines.append('- %s三大法人缺 %s，整週合計四欄寫「沒有」；要用就到%s補缺的日子，或等 18:40 那包。%s' % (mk_name, miss_str, site, have_note))
-    md_lines.append('- 最後交易日（%s）的投信／三大法人數字，證交所晚上仍可能修正，請留意 `6-選股料-0-資料說明.json` 的抓取時間。' % d1)
+    if _replay:
+        md_lines.append('- 上市三大法人 %s是 %s 抓的版本，證交所晚上會修正；18:40 那包會用晚上版更新，請留意 `6-選股料-0-資料說明.json` 的抓取時間。' % (wd_short(d1), _replay['t86_fetched_at'][11:16]))
+    else:
+        md_lines.append('- 最後交易日（%s）的投信／三大法人數字，證交所晚上仍可能修正，請留意 `6-選股料-0-資料說明.json` 的抓取時間。' % d1)
     if 'news' not in files_meta:
         md_lines.append('- 重大公告這次沒有抓到，略過 `6-選股料-4-重大公告.csv`。')
     elif news_dates:
@@ -1666,7 +1832,21 @@ def build_ambush_data(
         not_listed_line,
         '- 工具不會查這張表，選定的股票請自己對一次。',
     ]
+    if twse_punish_date and not twse_punish_has_update and not (punish_l.get('data') or []):
+        md_lines.append('- 上市處置表官網沒寫更新日且為 0 筆，請自行確認。')
     (out / '6-選股料-0-先看說明.md').write_text('\n'.join(md_lines) + '\n', encoding='utf-8')
+
+    if _replay:
+        f_dir, f_files = _replay['first_dir'], _replay['first_meta']['files']
+        bad = 'news' if ('news' in files_meta) != ('news' in f_files) else next(
+            (files_meta[k]['name'] for k in ('events', 'financials', 'news')
+             if k in files_meta and (out / files_meta[k]['name']).read_bytes() != (f_dir / files_meta[k]['name']).read_bytes()),
+            None,
+        )
+        if bad:
+            for p in out.glob('6-選股料-*'):
+                p.unlink(missing_ok=True)
+            raise RuntimeError('REFETCH_INVARIANT_MISMATCH: %s' % bad)
 
     # 10. 最後才寫資料說明.json（中斷時不會看起來像完整包）
     manifest = {
@@ -1688,10 +1868,77 @@ def build_ambush_data(
     return manifest
 
 
+def refetch_ambush_data(
+    first_dir, out_dir, air_date=None, cache_dir=None, holiday_files=None, episode=None,
+    timeout=30.0, fetcher=None, sleep=None, now_taipei=None, poll=True, poll_interval=120.0,
+):
+    """以第一版已驗證原始檔重算，僅連網輪詢抓今天的上市三大法人（T86）。"""
+    fetch, sleeper, clock = fetcher or default_fetcher, sleep or time.sleep, now_taipei or default_now_taipei
+    f_dir, o_dir = Path(first_dir), Path(out_dir)
+    if f_dir.resolve() == o_dir.resolve():
+        raise ValueError('--out 不可以與 --refetch-from 相同')
+    cache_root = Path(cache_dir) if cache_dir else (f_dir / '.raw-run')
+    loaded = _load_v1_sources(f_dir, cache_root, holiday_files=holiday_files)
+    d1 = loaded['meta']['last_close_date']
+    guide_p = f_dir / '6-選股料-0-先看說明.md'
+    if (not air_date or not episode) and guide_p.is_file():
+        head = guide_p.read_text(encoding='utf-8').splitlines()[0] if guide_p.stat().st_size else ''
+        if not air_date and (m := re.search(r'播出日 (\d{4}-\d{2}-\d{2})', head)):
+            air_date = m.group(1)
+        if not episode and (m := re.match(r'^# ([A-Za-z]+\d+) 選股料（', head)):
+            episode = m.group(1).lower()
+    air_date = air_date or d1
+    co_pair = loaded['by_field'].get('上市公司名冊')
+    twse_roster = ({str(x['公司代號']).strip() for x in json.loads(co_pair[1].decode('utf-8')) if re.fullmatch(r'[1-9]\d{3}', str(x['公司代號']).strip())}
+                   if co_pair and co_pair[1] is not None else set())
+    day = dt.date.fromisoformat(d1)
+    t_1617 = dt.datetime.combine(day, dt.time(16, 17), TAIPEI)
+    t_1631 = dt.datetime.combine(day, dt.time(16, 31), TAIPEI)
+    t_1645 = dt.datetime.combine(day, dt.time(16, 45), TAIPEI)
+    now_tp = clock().astimezone(TAIPEI)
+    if poll and now_tp > t_1645:
+        print(json.dumps({'status': 'SKIPPED', 'air_date': air_date, 'last_close_date': d1, 'attempts': 0, 'reason': 'after_1645'}, ensure_ascii=False), file=sys.stderr, flush=True)
+        return None
+    single_shot = (not poll) or (now_tp > t_1631)
+    if single_shot:
+        targets = [now_tp]
+    elif poll_interval <= 0:
+        raise ValueError('poll_interval 必須大於 0')
+    else:
+        step, grid, cur = dt.timedelta(seconds=poll_interval), [], t_1617
+        while cur <= t_1631: grid.append(cur); cur += step
+        targets = ([now_tp] + [t for t in grid if t > now_tp]) if now_tp > t_1617 else grid
+    t86_url, t86_raw, t86_at, attempts, last_err = TWSE_T86.format(ymd=d1.replace('-', '')), None, None, 0, ''
+    for target in targets:
+        wait_s = (target - clock().astimezone(TAIPEI)).total_seconds() if poll else 0.0
+        if wait_s > 0:
+            sleeper(wait_s)
+        cur_tp = clock().astimezone(TAIPEI)
+        if poll and cur_tp > (t_1645 if single_shot else t_1631 + dt.timedelta(seconds=30)):
+            break
+        attempts += 1
+        try:
+            cand = fetch(t86_url, data=None, headers={'User-Agent': UA}, timeout=timeout)
+            _check_flow_coverage('上市', d1, _parse_twse_t86(cand, d1), twse_roster)
+            t86_raw, t86_at = cand, clock().astimezone(TAIPEI).strftime('%Y-%m-%dT%H:%M:%S+08:00')
+            break
+        except Exception as err:
+            last_err = str(err)
+    if t86_raw is None:
+        print(json.dumps({'status': 'NOT_READY', 'air_date': air_date, 'last_close_date': d1, 'attempts': attempts, 'reason': last_err}, ensure_ascii=False), file=sys.stderr, flush=True)
+        return None
+    return build_ambush_data(
+        air_date=air_date, out_dir=o_dir, cache_dir=cache_root, holiday_files=holiday_files,
+        episode=episode, feed_number=1, fetcher=fetcher, sleep=sleeper, now_taipei=clock,
+        _replay={**loaded, 'first_dir': f_dir, 'first_meta': loaded['meta'], 't86_raw': t86_raw, 't86_fetched_at': t86_at},
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--air-date', required=True, help='播出日 YYYY-MM-DD（必須是週五）')
     parser.add_argument('--out', required=True, help='輸出資料夾')
+    parser.add_argument('--refetch-from', help='重算模式：第一版輸出資料夾路徑')
     parser.add_argument('--raw-dir', help='保存本輪原始抓檔的資料夾')
     parser.add_argument('--cache-dir', help='只快取不會變動的歷史檔（去年/上一季財報彙總、休市表）')
     parser.add_argument('--holidays', action='append', help='官方休市表 JSON 檔（可重複）')
@@ -1704,20 +1951,17 @@ def main(argv=None):
     parser.add_argument('--mops-timeout', type=float, default=90.0, help='MOPS 請求逾時（秒）')
     args = parser.parse_args(argv)
     try:
-        manifest = build_ambush_data(
-            air_date=args.air_date,
-            out_dir=args.out,
-            raw_dir=args.raw_dir,
-            cache_dir=args.cache_dir,
-            holiday_files=args.holidays,
-            episode=args.episode,
-            feed_number=args.feed_number,
-            deadline_seconds=args.deadline_seconds,
-            spacing=args.spacing,
-            mops_spacing=args.mops_spacing,
-            timeout=args.timeout,
-            mops_timeout=args.mops_timeout,
-        )
+        if args.refetch_from:
+            manifest = refetch_ambush_data(args.refetch_from, args.out, args.air_date, args.cache_dir, args.holidays, args.episode, args.timeout)
+            if manifest is None:
+                return 0
+        else:
+            manifest = build_ambush_data(
+                air_date=args.air_date, out_dir=args.out, raw_dir=args.raw_dir, cache_dir=args.cache_dir,
+                holiday_files=args.holidays, episode=args.episode, feed_number=args.feed_number,
+                deadline_seconds=args.deadline_seconds, spacing=args.spacing, mops_spacing=args.mops_spacing,
+                timeout=args.timeout, mops_timeout=args.mops_timeout,
+            )
     except Exception as err:
         print('STOPPED: %s' % err, file=sys.stderr)
         return 2
