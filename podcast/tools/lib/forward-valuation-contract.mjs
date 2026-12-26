@@ -262,26 +262,34 @@ function referenceMsOf(valuation) {
   return parseDate(valuation.as_of, 'as_of', [])
 }
 
+const NEXT_YEAR_LOOKAHEAD_MS = 60 * DAY_MS
+
+function validUtcDateMs(year, month, day) {
+  const ms = Date.UTC(year, month - 1, day)
+  const date = new Date(ms)
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
+  return ms
+}
+
 function resolveNearestDateMs(yearText, month, day, referenceMs) {
-  const candidates = yearText
-    ? [Number(yearText)]
-    : (() => {
-        const referenceYear = new Date(referenceMs).getUTCFullYear()
-        return [referenceYear + 1, referenceYear, referenceYear - 1]
-      })()
-  let bestMs = null
-  let bestDistance = Infinity
-  for (const year of candidates) {
-    const ms = Date.UTC(year, month - 1, day)
-    const date = new Date(ms)
-    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) continue
-    const distance = Math.abs(ms - referenceMs)
-    if (distance < bestDistance) {
-      bestDistance = distance
-      bestMs = ms
-    }
+  if (yearText) return validUtcDateMs(Number(yearText), month, day)
+  const referenceYear = new Date(referenceMs).getUTCFullYear()
+  const sameYearMs = validUtcDateMs(referenceYear, month, day)
+  const prevYearMs = validUtcDateMs(referenceYear - 1, month, day)
+  const nextYearMs = validUtcDateMs(referenceYear + 1, month, day)
+  if (sameYearMs === null) {
+    if (prevYearMs === null) return nextYearMs
+    if (nextYearMs === null) return prevYearMs
+    return referenceMs - prevYearMs < nextYearMs - referenceMs ? prevYearMs : nextYearMs
   }
-  return bestMs
+  if (sameYearMs >= referenceMs) {
+    return prevYearMs !== null && referenceMs - prevYearMs < sameYearMs - referenceMs
+      ? prevYearMs
+      : sameYearMs
+  }
+  return nextYearMs !== null && nextYearMs - referenceMs <= NEXT_YEAR_LOOKAHEAD_MS
+    ? nextYearMs
+    : sameYearMs
 }
 
 function isRetrospective(sentence, referenceMs) {

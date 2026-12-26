@@ -226,28 +226,48 @@ test('抽取漏洞：沒寫「元」、數字落在後一個子句、同子句�
   assert.equal(forwardPriceClaims(['股價漲了 2 倍，約 300 元。']).any, false)
 })
 
-test('無年份回顧日期取離參考日最近的一年：跨年不誤擋也不漏放，有年份與同年行為不變', () => {
+test('無年份回顧日期採同年前推與明年 60 天上限：跨年不誤擋也不漏放，有年份與閏日行為正確', () => {
   const claimErrorsAt = (asOf, texts) => inspectForwardValuation({
     valuation: { ...valuationWith([alchip()]), as_of: asOf },
     texts,
     label: 'draft.md',
   })
 
-  // 1. 參考日 2027-01-05、「當時12月29日…」→ 2026-12-29，算回顧，不報
-  assert.deepEqual(claimErrorsAt('2027-01-05（星期二）', ['當時12月29日外資給世芯的目標價是 9,000 元。']), [])
-  assert.equal(forwardPriceClaims(['當時12月29日給的目標價 100 元'], { referenceDate: '2027-01-05' }).any, false)
+  // fix1.md 表格逐列覆蓋（參考日、句子日期、是否算回顧）
+  const retroCases = [
+    ['2027-01-05（星期二）', '2027-01-05', '12月29日'],
+    ['2027-01-05（星期二）', '2027-01-05', '8月10日'],
+    ['2026-12-30（星期三）', '2026-12-30', '6月10日'],
+    ['2026-12-30（星期三）', '2026-12-30', '3月10日'],
+    ['2026-12-30（星期三）', '2026-12-30', '12月10日'],
+    ['2026-10-07（星期三）', '2026-10-07', '2月20日'],
+    ['2026-07-15（星期三）', '2026-07-15', '1月5日'],
+    // 明年那天 61 天（2026-12-31 → 2027-03-02）：維持同一年 2026-03-02 → 是回顧
+    ['2026-12-31（星期四）', '2026-12-31', '3月2日'],
+    // 閏日 2/29：同一年沒有 2/29 時從前一年／後一年取較近者
+    ['2025-01-05（星期日）', '2025-01-05', '2月29日'],
+    ['2028-12-31（星期日）', '2028-12-31', '2月29日'],
+  ]
+  for (const [asOf, refDate, dateText] of retroCases) {
+    assert.deepEqual(claimErrorsAt(asOf, [`當時${dateText}外資給世芯的目標價是 9,000 元。`]), [], `${asOf} ${dateText} 應算回顧`)
+    assert.equal(forwardPriceClaims([`當時${dateText}給的目標價 100 元`], { referenceDate: refDate }).any, false, `${refDate} ${dateText}`)
+  }
 
-  // 2. 參考日 2027-01-05、「先前…1月10日…」→ 2027-01-10，尚未到期，照舊要報
-  const janFuture = claimErrorsAt('2027-01-05（星期二）', ['先前估世芯1月10日目標價 9,000 元。'])
-  assert.ok(janFuture.some((error) => /9,000 元，但底稿/u.test(error)), janFuture.join('｜') || '無錯誤')
-  assert.equal(forwardPriceClaims(['先前估1月10日目標價 100 元'], { referenceDate: '2027-01-05' }).any, true)
+  const futureCases = [
+    ['2027-01-05（星期二）', '2027-01-05', '1月10日'],
+    ['2026-12-31（星期四）', '2026-12-31', '1月10日'],
+    // 明年那天剛好 60 天（2026-12-31 → 2027-03-01）：改用明年 → 還沒到，要報
+    ['2026-12-31（星期四）', '2026-12-31', '3月1日'],
+    // 閏日 2/29：距離 2028-02-29 較近 → 還沒到，要報
+    ['2027-12-31（星期五）', '2027-12-31', '2月29日'],
+  ]
+  for (const [asOf, refDate, dateText] of futureCases) {
+    const errors = claimErrorsAt(asOf, [`先前估世芯${dateText}目標價 9,000 元。`])
+    assert.ok(errors.some((error) => /9,000 元，但底稿/u.test(error)), `${asOf} ${dateText} 應要報，實際：${errors.join('｜') || '無錯誤'}`)
+    assert.equal(forwardPriceClaims([`先前估${dateText}目標價 100 元`], { referenceDate: refDate }).any, true, `${refDate} ${dateText}`)
+  }
 
-  // 3. 參考日 2026-12-31、「先前…1月10日…」→ 2027-01-10，尚未到期，不可當 2026-01-10 漏放
-  const decCrossYear = claimErrorsAt('2026-12-31（星期四）', ['先前估世芯1月10日目標價 9,000 元。'])
-  assert.ok(decCrossYear.some((error) => /9,000 元，但底稿/u.test(error)), decCrossYear.join('｜') || '無錯誤')
-  assert.equal(forwardPriceClaims(['先前估1月10日目標價 100 元'], { referenceDate: '2026-12-31' }).any, true)
-
-  // 4. 寫了年份的句子、同年內的句子與參考日當天：結果跟改之前一樣
+  // 寫了年份的句子、同年內的句子與參考日當天：結果跟改之前一樣
   const explicitFuture = claimErrorsAt('2027-01-05（星期二）', ['回顧 2027-12-29 當時外資給世芯的目標價 9,000 元。'])
   assert.ok(explicitFuture.some((error) => /9,000 元，但底稿/u.test(error)), explicitFuture.join('｜') || '無錯誤')
   assert.deepEqual(claimErrorsAt('2027-01-05（星期二）', ['回顧 2026-01-10 當時外資給世芯的目標價 9,000 元。']), [])
