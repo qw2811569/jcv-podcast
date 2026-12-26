@@ -269,3 +269,249 @@ test('半邊來源整窗打不到：不得回報 complete，缺口要點名哪�
     fs.rmSync(root, { recursive: true, force: true })
   }
 })
+
+// ---- 休市表判斷：使用假代號 9999（上市）、9998（上櫃），不改既有測試 ----
+
+const fakeTwsePriceDay = (compact, close = '100') => ({
+  date: compact, stat: 'OK',
+  tables: [{
+    title: '每日收盤行情',
+    fields: ['證券代號', '證券名稱', '成交股數', '成交金額', '開盤價', '最高價', '最低價', '收盤價', '本益比'],
+    data: [['9999', '假股甲', '1,000', '100,000', String(close), String(close), String(close), String(close), '10.00']],
+  }],
+})
+const fakeTpexPriceDay = (compact, close = '50') => ({
+  date: compact, stat: 'ok',
+  tables: [{
+    title: '上櫃股票行情',
+    fields: ['代號', '名稱', '收盤', '漲跌', '開盤', '最高', '最低', '成交股數', '成交金額(元)'],
+    data: [['9998', '假股乙', String(close), '0', String(close), String(close), String(close), '2,000', '100,000']],
+  }],
+})
+const fakeTwseFlowDay = (compact) => ({
+  date: compact, stat: 'OK',
+  fields: ['證券代號', '證券名稱', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數'],
+  data: [['9999', '假股甲', 100, 0, 50, 0, 150]],
+})
+const fakeTpexDetailDay = (compact) => ({
+  date: compact, stat: 'ok',
+  tables: [{
+    fields: ['代號', '名稱', ...Array.from({ length: 7 }, () => ['買進股數', '賣出股數', '買賣超股數']).flat(), '三大法人買賣超股數合計'],
+    data: [['9998', '假股乙', 10, 3, 7, 2, 1, 1, 12, 4, 8, 5, 4, 1, 2, 1, 1, 3, 1, 2, 5, 2, 3, 12]],
+  }],
+})
+const twseClosedDay = (compact) => ({ date: compact, stat: '很抱歉，沒有符合條件的資料!' })
+const tpexClosedDay = (compact) => ({
+  date: compact, stat: 'ok',
+  tables: [{
+    title: '上櫃股票行情',
+    fields: ['代號', '名稱', '收盤', '漲跌', '開盤', '最高', '最低', '成交股數', '成交金額(元)'],
+    data: [],
+  }],
+})
+
+function windowWeekdays(asOfDate) {
+  const dates = []
+  const end = new Date(`${asOfDate}T00:00:00Z`)
+  for (let offset = 13; offset >= 0; offset -= 1) {
+    const day = new Date(end); day.setUTCDate(day.getUTCDate() - offset)
+    if (![0, 6].includes(day.getUTCDay())) dates.push(day.toISOString().slice(0, 10))
+  }
+  return dates
+}
+
+function populateOpenDay(root, date, { twseClose = '100', tpexClose = '50' } = {}) {
+  const compact = date.replaceAll('-', '')
+  writeFixtureSource(root, `mi_${compact}`, fakeTwsePriceDay(compact, twseClose))
+  writeFixtureSource(root, `tpex_q_${compact}`, fakeTpexPriceDay(compact, tpexClose))
+  writeFixtureSource(root, `t86_${compact}`, fakeTwseFlowDay(compact))
+  writeFixtureSource(root, `tpex_detail_${compact}`, fakeTpexDetailDay(compact))
+}
+
+function assertClosePct(series, date, expected) {
+  const row = series.find((d) => d.date === date)
+  assert.ok(row, `找不到日期列 ${date}`)
+  assert.equal(typeof row.raw_close_change_pct, 'number', `${date} raw_close_change_pct 應為數值`)
+  assert.ok(Math.abs(row.raw_close_change_pct - expected) < 1e-9, `${date} 期望 ${expected}，實際 ${row.raw_close_change_pct}`)
+}
+
+test('休市日 2026-12-25 沒快取：進 official_closed_dates、不報缺件、12/28 漲跌接回 12/24', (t) => {
+  const root = makeRoot()
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const asOfDate = '2026-12-30'
+  for (const date of windowWeekdays(asOfDate)) {
+    if (date === '2026-12-25') continue
+    if (date === '2026-12-24') populateOpenDay(root, date, { twseClose: '100', tpexClose: '50' })
+    else if (date === '2026-12-28') populateOpenDay(root, date, { twseClose: '110', tpexClose: '55' })
+    else populateOpenDay(root, date)
+  }
+  const built = buildResearchMarketHistory({ podcastRoot: root, episodeArg: 'ep86', asOfDate, stockIds: ['9999', '9998'] })
+  assert.deepEqual(built.manifest.official_closed_dates, ['2026-12-25'])
+  assert.equal(built.manifest.dates.includes('2026-12-25'), false)
+  assert.deepEqual(built.manifest.gaps, [])
+  for (const id of ['9999', '9998']) {
+    const candidate = built.manifest.candidates.find((c) => c.stock_id === id)
+    assert.equal(candidate.series.some((d) => d.date === '2026-12-25'), false)
+    assertClosePct(candidate.series, '2026-12-28', 10)
+  }
+  assert.ok(built.manifest.policy.some((line) => line.includes('休市表') && line.includes('不是用「當天沒資料」推斷')))
+})
+
+test('跨年窗同時有 2026-12-25 與 2027-01-01：兩天皆休市、隔日漲跌各接前一個交易日', (t) => {
+  const root = makeRoot()
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const asOfDate = '2027-01-06'
+  const closes = {
+    '2026-12-24': { twseClose: '100', tpexClose: '50' },
+    '2026-12-28': { twseClose: '110', tpexClose: '55' },
+    '2026-12-31': { twseClose: '120', tpexClose: '60' },
+    '2027-01-04': { twseClose: '126', tpexClose: '63' },
+  }
+  for (const date of windowWeekdays(asOfDate)) {
+    if (date === '2026-12-25' || date === '2027-01-01') continue
+    populateOpenDay(root, date, closes[date])
+  }
+  const built = buildResearchMarketHistory({ podcastRoot: root, episodeArg: 'ep87', asOfDate, stockIds: ['9999', '9998'] })
+  assert.deepEqual(built.manifest.official_closed_dates, ['2026-12-25', '2027-01-01'])
+  assert.equal(built.manifest.dates.includes('2026-12-25'), false)
+  assert.equal(built.manifest.dates.includes('2027-01-01'), false)
+  assert.deepEqual(built.manifest.gaps, [])
+  for (const id of ['9999', '9998']) {
+    const candidate = built.manifest.candidates.find((c) => c.stock_id === id)
+    assertClosePct(candidate.series, '2026-12-28', 10)
+    assertClosePct(candidate.series, '2027-01-04', 5)
+  }
+})
+
+test('BACKFILLED_CLOSURES 的 2026-10-26 沒快取也視同休市，10/27 漲跌接回 10/22', (t) => {
+  const root = makeRoot()
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const asOfDate = '2026-10-30'
+  for (const date of windowWeekdays(asOfDate)) {
+    if (date === '2026-10-23' || date === '2026-10-26') continue
+    if (date === '2026-10-22') populateOpenDay(root, date, { twseClose: '100', tpexClose: '50' })
+    else if (date === '2026-10-27') populateOpenDay(root, date, { twseClose: '105', tpexClose: '52.5' })
+    else populateOpenDay(root, date)
+  }
+  const built = buildResearchMarketHistory({ podcastRoot: root, episodeArg: 'ep69', asOfDate, stockIds: ['9999', '9998'] })
+  assert.deepEqual(built.manifest.official_closed_dates, ['2026-10-23', '2026-10-26'])
+  assert.equal(built.manifest.dates.includes('2026-10-23'), false)
+  assert.equal(built.manifest.dates.includes('2026-10-26'), false)
+  assert.deepEqual(built.manifest.gaps, [])
+  for (const id of ['9999', '9998']) {
+    const candidate = built.manifest.candidates.find((c) => c.stock_id === id)
+    assertClosePct(candidate.series, '2026-10-27', 5)
+  }
+})
+
+test('不在休市表裡且缺快取的平日照舊列缺件，不得猜成休市', (t) => {
+  const root = makeRoot()
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const asOfDate = '2026-09-04'
+  for (const date of windowWeekdays(asOfDate)) {
+    if (date === '2026-09-02') continue
+    populateOpenDay(root, date)
+  }
+  const built = buildResearchMarketHistory({ podcastRoot: root, episodeArg: 'ep52', asOfDate, stockIds: ['9999', '9998'] })
+  assert.deepEqual(built.manifest.official_closed_dates, [])
+  assert.ok(built.manifest.dates.includes('2026-09-02'))
+  assert.ok(built.manifest.gaps.some((g) => g.date === '2026-09-02' && g.reason === 'OFFICIAL_INPUT_NOT_COLLECTED_OR_NON_SESSION'))
+  assert.ok(built.manifest.gaps.some((g) => g.date === '2026-09-02' && g.reason === 'PRICE_ROW_MISSING'))
+  for (const id of ['9999', '9998']) {
+    const candidate = built.manifest.candidates.find((c) => c.stock_id === id)
+    const nextDay = candidate.series.find((d) => d.date === '2026-09-03')
+    assert.equal(nextDay.raw_close_change_pct, null)
+  }
+})
+
+test('休市表登記日但快取有開市價格：拋出 RESEARCH_CALENDAR_DIVERGENCE（雙邊與單邊）', (t) => {
+  const asOfDate = '2026-12-30'
+  const cases = [
+    ['雙邊皆有開市價格', (root) => {
+      writeFixtureSource(root, 'mi_20261225', fakeTwsePriceDay('20261225', '100'))
+      writeFixtureSource(root, 'tpex_q_20261225', fakeTpexPriceDay('20261225', '50'))
+    }],
+    ['僅上市有開市價格', (root) => {
+      writeFixtureSource(root, 'mi_20261225', fakeTwsePriceDay('20261225', '100'))
+    }],
+    ['僅上櫃有開市價格', (root) => {
+      writeFixtureSource(root, 'tpex_q_20261225', fakeTpexPriceDay('20261225', '50'))
+    }],
+    ['上市休市但上櫃有開市價格', (root) => {
+      writeFixtureSource(root, 'mi_20261225', twseClosedDay('20261225'))
+      writeFixtureSource(root, 'tpex_q_20261225', fakeTpexPriceDay('20261225', '50'))
+    }],
+  ]
+  for (const [label, seedClosedDay] of cases) {
+    const root = makeRoot()
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    for (const date of windowWeekdays(asOfDate)) {
+      if (date !== '2026-12-25') populateOpenDay(root, date)
+    }
+    seedClosedDay(root)
+    assert.throws(
+      () => buildResearchMarketHistory({ podcastRoot: root, episodeArg: 'ep86', asOfDate, stockIds: ['9999', '9998'] }),
+      /RESEARCH_CALENDAR_DIVERGENCE 2026-12-25/,
+      label,
+    )
+  }
+})
+
+test('休市表登記日且快取為休市回應（雙邊與單邊）：照舊休市、保留 receipts 且無缺件', (t) => {
+  const asOfDate = '2026-12-30'
+  const cases = [
+    ['雙邊休市回應', (root) => [
+      writeFixtureSource(root, 'mi_20261225', twseClosedDay('20261225')),
+      writeFixtureSource(root, 'tpex_q_20261225', tpexClosedDay('20261225')),
+    ]],
+    ['僅上市休市回應', (root) => [writeFixtureSource(root, 'mi_20261225', twseClosedDay('20261225'))]],
+    ['僅上櫃休市回應', (root) => [writeFixtureSource(root, 'tpex_q_20261225', tpexClosedDay('20261225'))]],
+  ]
+  for (const [label, seedClosedDay] of cases) {
+    const root = makeRoot()
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    for (const date of windowWeekdays(asOfDate)) {
+      if (date !== '2026-12-25') populateOpenDay(root, date)
+    }
+    const shas = seedClosedDay(root)
+    const built = buildResearchMarketHistory({ podcastRoot: root, episodeArg: 'ep86', asOfDate, stockIds: ['9999', '9998'] })
+    assert.deepEqual(built.manifest.official_closed_dates, ['2026-12-25'], label)
+    assert.equal(built.manifest.dates.includes('2026-12-25'), false, label)
+    assert.deepEqual(built.manifest.gaps, [], label)
+    for (const sha of shas) {
+      assert.ok(built.manifest.source_receipts.some((r) => r.path === `data/raw/${sha}.json`), `${label} 應保留收據 ${sha}`)
+    }
+  }
+})
+
+test('collectResearchMarketHistory 跳過休市表登記日：不發出請求、不列 gaps、不動既有快取', async (t) => {
+  const root = makeRoot()
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const asOfDate = '2027-01-06'
+  const stockIds = ['9999', '9998']
+  const fakeByPrefix = { mi_: fakeTwsePriceDay, tpex_q_: fakeTpexPriceDay, t86_: fakeTwseFlowDay, tpex_detail_: fakeTpexDetailDay }
+  const calls = []
+  const transport = async (url, cacheKey, options) => {
+    calls.push({ url, cacheKey, options })
+    const [, prefix, compact] = cacheKey.match(/^(mi_|tpex_q_|t86_|tpex_detail_)(\d{8})$/)
+    const json = fakeByPrefix[prefix](compact)
+    writeFixtureSource(root, cacheKey, json)
+    return { json, fromCache: false }
+  }
+  const first = await collectResearchMarketHistory({ podcastRoot: root, episodeArg: 'ep87', asOfDate, stockIds, transport })
+  assert.equal(first.ok, true)
+  assert.deepEqual(first.gaps, [])
+  assert.equal(calls.some((c) => c.cacheKey.endsWith('20261225') || c.cacheKey.endsWith('20270101')), false)
+  assert.equal(first.fetched.length, 8 * 4)
+
+  // 既有休市快取即使 forceRefresh 也不得重抓或覆寫
+  writeFixtureSource(root, 'mi_20261225', twseClosedDay('20261225'))
+  const existingPath = path.join(root, '.cache/official/mi_20261225.json')
+  const beforeBytes = fs.readFileSync(existingPath)
+  calls.length = 0
+  const second = await collectResearchMarketHistory({ podcastRoot: root, episodeArg: 'ep87', asOfDate, stockIds, transport, forceRefresh: true })
+  assert.equal(second.ok, true)
+  assert.deepEqual(second.gaps, [])
+  assert.equal(calls.some((c) => c.cacheKey.endsWith('20261225') || c.cacheKey.endsWith('20270101')), false)
+  assert.deepEqual(fs.readFileSync(existingPath), beforeBytes)
+})

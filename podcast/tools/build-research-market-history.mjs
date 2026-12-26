@@ -6,6 +6,7 @@ import { colIndex, num, fetchOfficial, podcastDir as marketFetchPodcastDir, rocS
 import { writeJsonAtomic } from './collect-candidate-financials.mjs'
 import { parseTwseDay, parseTpexDay } from './collect-reveal-scan.mjs'
 import { parseDisclosureLedger, resolveDisclosedMarkers } from './lib/disclosure-ledger.mjs'
+import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 export const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
 export const canonical = (v) => Array.isArray(v) ? v.map(canonical) : v && typeof v === 'object'
@@ -71,6 +72,7 @@ export async function collectResearchMarketHistory({ podcastRoot, episodeArg, as
   const reused = []
   const gaps = []
   for (const date of dates) {
+    if (confirmedDualMarketClosure(date)) continue
     const compact = date.replaceAll('-', '')
     const dayStatus = {}
     for (const [prefix, market, kind] of RESEARCH_SOURCE_TABLE) {
@@ -202,13 +204,18 @@ export function buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate, 
   const gaps = []
   const closedDates = []
   for (const date of dates) {
+    const compact = date.replaceAll('-', '')
+    const registeredClosure = Boolean(confirmedDualMarketClosure(date))
     const parsed = {}
     const refs = {}
     const statuses = {}
     for (const [prefix, market, kind] of RESEARCH_SOURCE_TABLE) {
-      if (kind === 'flow' && statuses.twse === 'CLOSED' && statuses.tpex === 'CLOSED') continue
-      const cachePath = `.cache/official/${prefix}${date.replaceAll('-', '')}.json`
-      if (!fs.existsSync(path.join(root, cachePath))) { gaps.push({ date, market, kind, reason: 'OFFICIAL_INPUT_NOT_COLLECTED_OR_NON_SESSION' }); continue }
+      if (kind === 'flow' && (registeredClosure || (statuses.twse === 'CLOSED' && statuses.tpex === 'CLOSED'))) continue
+      const cachePath = `.cache/official/${prefix}${compact}.json`
+      if (!fs.existsSync(path.join(root, cachePath))) {
+        if (!registeredClosure) gaps.push({ date, market, kind, reason: 'OFFICIAL_INPUT_NOT_COLLECTED_OR_NON_SESSION' })
+        continue
+      }
       const cache = readPinned(root, cachePath)
       const sha = hash(JSON.stringify(canonical(cache.json)))
       const raw = readPinned(root, `data/raw/${sha}.json`)
@@ -216,13 +223,14 @@ export function buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate, 
       receipts.set(raw.receipt.path, raw.receipt)
       if (kind === 'price') {
         statuses[market] = (market === 'twse' ? parseTwseDay : parseTpexDay)(raw.json, date).status
+        if (registeredClosure && statuses[market] !== 'CLOSED') throw Error(`RESEARCH_CALENDAR_DIVERGENCE ${date}`)
         if (statuses[market] === 'CLOSED') continue
       }
       parsed[`${market}_${kind}`] = parseResearchMarketDay(raw.json, { market, kind, date, stockIds: orderedIds })
       refs[`${market}_${kind}`] = raw.receipt.path
     }
     if (statuses.twse && statuses.tpex && statuses.twse !== statuses.tpex) throw Error(`RESEARCH_CALENDAR_DIVERGENCE ${date}`)
-    if (statuses.twse === 'CLOSED' && statuses.tpex === 'CLOSED') { closedDates.push(date); continue }
+    if (registeredClosure || (statuses.twse === 'CLOSED' && statuses.tpex === 'CLOSED')) { closedDates.push(date); continue }
     for (const candidate of candidates) {
       const price = parsed.twse_price?.[candidate.stock_id] ?? parsed.tpex_price?.[candidate.stock_id]
       const flow = price ? parsed[`${price.market}_flow`]?.[candidate.stock_id] : null
@@ -251,6 +259,7 @@ export function buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate, 
       '本益比只取 MI_INDEX 原欄；零值或無欄即 null；全體 PB 與上櫃 PE 未補。',
       '群組沿用既有版本以便重播，不代表全市場或無偏樣本；工控組含3218大學光，該組分類待人工修訂，禁止據此宣稱純工控收益。',
       '行情另覆蓋截點前已揭露的持倉；只擴充研究資料，不增加正式選股、推定最新成交或把未知交易當續抱。',
+      '休市日依登記的休市表（market-closure）判斷，不是用「當天沒資料」推斷；表外缺快取照舊列為缺件，休市表與快取價格衝突即中止。',
     ],
   }
   const full = path.join(root, manifestPath)

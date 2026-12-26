@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "b86dd00fc5ea2e986a9013a900a945779d515dbdbf46d56deab84b1692726cf0"
+      "sha256": "b0235cc5f50eadee1d21b37ebc7c7d2cad4ceb38684632a978cb4e857edeafde"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -343,7 +343,7 @@
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
-      "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583"
+      "sha256": "4450b9b4b451e5925c9e9fb1a7b19499f8e8c02202d1ffe01eb0aa22ea1873af"
     },
     {
       "path": "podcast/tools/build-transcript-reading-projection.mjs",
