@@ -54,6 +54,7 @@ const requiredFast = [
   'python3 podcast/tools/jp37-path1-sync-registry.test.py',
   'python3 podcast/tools/jp37-path3-input-tolerance.test.py',
   "python3 -m unittest discover -s scripts/ci -p 'test_*.py'",
+  'python3 scripts/ci/run_test_inventory.py check',
   'podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs',
   'podcast/tools/lib/previous-friday.test.mjs',
   'podcast/tools/test-isolated-runtime.test.mjs',
@@ -101,7 +102,7 @@ function assertTriggers(src) {
 }
 
 test('CI 存在：P3 workflow 是 podcast-ci.yml', () => assert.doesNotThrow(readWorkflow))
-for (const name of ['fast', 'app-python313']) {
+for (const name of ['fast', 'tests-rest', 'tests-local', 'app-python313']) {
   test(`${name} 保留 20 分鐘，容納自架 runner 共用 CPU 與冷啟動安裝`, () => {
     const header = job(readWorkflow(), name).split('    steps:')[0]
     assert.match(header, /^    timeout-minutes: 20$/mu, `${name} 時限須為 20 分鐘，不能退回 hosted 時代的 6 分鐘`)
@@ -142,6 +143,28 @@ test('P3 tracked-state commands 保留；不把舊 verify:research 指令移植�
   }
   assert.ok(existsSync(path.join(repoRoot, 'podcast/產業地圖/research/sector-relay-top3/verify-research.mjs')))
 })
+test('tests-rest 與 tests-local 與 fast 平行跑完整測試名單並安裝必要相依', () => {
+  const src = readWorkflow()
+  const rest = job(src, 'tests-rest')
+  const local = job(src, 'tests-local')
+  for (const [name, block, runCmd] of [
+    ['tests-rest', rest, 'python3 scripts/ci/run_test_inventory.py run rest ${{ matrix.shard }} 2'],
+    ['tests-local', local, 'python3 scripts/ci/run_test_inventory.py run local 1 1'],
+  ]) {
+    const header = block.split('    steps:')[0]
+    assert.doesNotMatch(header, /^\s*needs:/mu, `${name} 不得等待 fast`)
+    assert.doesNotMatch(block, /continue-on-error/u, `${name} 不得降級`)
+    assert.ok(block.includes('npm ci --ignore-scripts --no-audit --no-fund'), `${name} 缺 npm ci`)
+    assert.ok(block.includes('playwright install chromium'), `${name} 缺 Chromium`)
+    assert.ok(block.includes('ffmpeg') && block.includes('zsh') && block.includes('python3-pil'), `${name} 缺 ffmpeg/zsh/python3-pil`)
+    assert.ok(block.includes("/usr/bin/python3 -c 'import PIL'"), `${name} 缺 PIL 檢查`)
+    assert.ok(block.includes(runCmd), `${name} 缺 ${runCmd}`)
+  }
+  assert.match(rest.split('    steps:')[0], /shard:\s*\[1,\s*2\]/u)
+  assert.match(rest.split('    steps:')[0], /name:.*merge-syntax-rest-\{0\}.*matrix\.shard/u)
+  assert.match(local.split('    steps:')[0], /name:.*merge-syntax-local/u)
+})
+
 test('Python 3.13 app gate 保留相依與原有三份離線測試，fast 紅燈後仍驗', () => {
   const app = job(readWorkflow(), 'app-python313')
   assert.match(app, /needs: fast/u)

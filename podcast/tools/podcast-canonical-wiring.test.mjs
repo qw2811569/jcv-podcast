@@ -33,7 +33,7 @@ test('Podcast skill 分開錄前 READY 與錄後 audience/card handoff', () => {
     'audience-and-tone.md',
     'voice-profile-奎叔.md',
     'card-format-system.md',
-    'check-recording-ready.mjs ep<N>',
+    'check-recording-ready.mjs',
     'check-audience-tone.mjs ep<N> --phase handoff',
     'CARD-AUD-01',
     'CARD-COVER-02',

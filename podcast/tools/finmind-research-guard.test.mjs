@@ -80,7 +80,16 @@ before(async () => {
   // Execute the whole unchanged batch body, with synthetic sparse snapshot input.
   write(path.join(project, entries.batch), batchSource)
   const production = fs.readFileSync(path.join(root, 'podcast/tools/collect-weekly-scorecard.mjs'), 'utf8')
-  write(path.join(project, 'production-scorecard.mjs'), production.slice(production.indexOf('async function finmind('), production.indexOf('async function fetchJson(')) + '\nexport {finmind}\n')
+  const start = production.indexOf('async function finmind(')
+  assert(start !== -1, 'instrumentation marker: finmind in collect-weekly-scorecard.mjs')
+  const bodyOpen = production.indexOf('{', start)
+  let depth = 0, end = -1
+  for (let i = bodyOpen; i < production.length; i++) {
+    if (production[i] === '{') depth += 1
+    else if (production[i] === '}' && --depth === 0) { end = i + 1; break }
+  }
+  assert(end !== -1, 'unclosed finmind function in collect-weekly-scorecard.mjs')
+  write(path.join(project, 'production-scorecard.mjs'), production.slice(start, end) + '\nexport {finmind}\n')
   write(path.join(temp, 'preload.mjs'), `
 import fs from 'node:fs'
 import http from 'node:http'

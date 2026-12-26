@@ -13,7 +13,7 @@ class HostedRouting(unittest.TestCase):
     def test_actual_runner_expressions_for_trusted_and_fork_events(self):
         source = SOURCE.read_text()
         expressions = re.findall(r"^    runs-on: \$\{\{ (.+) \}\}$", source, re.M)
-        self.assertEqual(len(expressions), 2)
+        self.assertEqual(len(expressions), 4)
         contexts = []
         for event in ['push', 'workflow_dispatch', 'pull_request', 'pull_request_review']:
             for fork in [False, True]:
@@ -47,7 +47,7 @@ console.log(`${expressions.length * contexts.length} actual workflow routing cas
         self.assertRegex(source, r'workflow_dispatch:\n    inputs:\n      force_hosted:\n        description: [^\n]+\n        type: boolean\n        default: false')
         self.assertIn("if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}\n        run: npx --no-install playwright install-deps chromium", source)
         self.assertIn("if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}\n        run: echo 'TZ=Asia/Taipei' >> \"$GITHUB_ENV\"", source)
-        self.assertEqual(source.count('timeout-minutes: 20'), 2)
+        self.assertEqual(source.count('timeout-minutes: 20'), 4)
         self.assertNotIn('pull_request_target:', source)
         self.assertNotIn('continue-on-error:', source)
 

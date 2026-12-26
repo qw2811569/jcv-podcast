@@ -13,10 +13,12 @@
 // Codex 指定的雙向 witness：
 //   段內 mutation → BLOCK（簽核失效，因為講的持倉變了）
 //   段外 mutation → PASS（改別段不該讓持倉簽核失效，否則每次修稿都要重簽 = 誤擋）
+import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { execFileSync } from 'node:child_process'
+import test, { after } from 'node:test'
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const GATE = path.join(podcastDir, 'tools/check-holdings-signoff.mjs')
@@ -126,20 +128,11 @@ const cases = [
   },
 ]
 
-console.log('=== 持倉簽核 gate · witness 測試 ===\n')
-if (!baseHash) console.log('⚠ 取不到基準 section hash（gate 還不支援 --print-hash）\n')
-let fail = 0
+after(() => fs.rmSync(tmp, { recursive: true, force: true }))
 for (const c of cases) {
-  const r = run(c.dir)
-  const ok = r.code === c.expect && c.match.test(r.out)
-  console.log(`${ok ? '✅' : '❌'} ${c.name}`)
-  if (!ok) {
-    console.log(`   期望 exit ${c.expect} 得 ${r.code}｜訊息符合：${c.match.test(r.out)}`)
-    console.log(`   輸出：${r.out.trim().split('\n').slice(0, 2).join(' / ')}`)
-    fail += 1
-  }
+  test(c.name, () => {
+    const r = run(c.dir)
+    assert.equal(r.code, c.expect, `期望 exit ${c.expect} 得 ${r.code}｜輸出：${r.out.trim().split('\n').slice(0, 2).join(' / ')}`)
+    assert.match(r.out, c.match)
+  })
 }
-fs.rmSync(tmp, { recursive: true, force: true })
-console.log(`\n${cases.length - fail}/${cases.length} 通過`)
-if (fail) { console.error('FAIL'); process.exit(1) }
-console.log('PASS')

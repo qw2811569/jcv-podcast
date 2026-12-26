@@ -7,6 +7,7 @@ import io
 import http.client
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -500,14 +501,16 @@ class Fixtures(unittest.TestCase):
                 self.assertEqual(mirror.upload(root,batch)['status'],'DONE')
     def test_python313_job_serializes_on_same_runner(self):
         workflow=(ROOT/'.github/workflows/podcast-ci.yml').read_text()
-        fast,app=workflow.split('  app-python313:',1)
+        fast=re.search(r'^  fast:\n([\s\S]*?)(?=^  [\w-]+:\n|\Z)',workflow,re.M)[1]
+        app=re.search(r'^  app-python313:\n([\s\S]*?)(?=^  [\w-]+:\n|\Z)',workflow,re.M)[1]
         self.assertIn('needs: fast',app)
         self.assertEqual(fast.split('    runs-on:',1)[1].splitlines()[0],app.split('    runs-on:',1)[1].splitlines()[0])
         self.assertNotIn("python-version: '3.13'",fast)
         self.assertIn("python-version: '3.13'",app)
         self.assertIn('python3 podcast/tools/dev-channel-tools.test.py',fast)
         self.assertIn('python3 podcast/tools/dev-channel-tools.test.py',app)
-        self.assertEqual(workflow.count('timeout-minutes: 20'),2)
+        self.assertRegex(fast.split('    steps:',1)[0],r'(?m)^    timeout-minutes: 20$')
+        self.assertRegex(app.split('    steps:',1)[0],r'(?m)^    timeout-minutes: 20$')
     def test_incremental_meta_version_reused_without_requeue(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);new=[];valid=[]
