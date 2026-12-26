@@ -1309,6 +1309,44 @@ function scriptRoundMatches(cardRound, revision) {
   return text === `r${revision}` || text === String(revision)
 }
 
+function cardItemText(item) {
+  if (typeof item === 'string') return item
+  if (!item || typeof item !== 'object') return ''
+  if (typeof item.text === 'string') return item.text
+  if (Array.isArray(item.text)) return item.text.map(String).join('\n')
+  return ''
+}
+
+function collectAmbushCardTexts(series) {
+  const texts = []
+  const legacyCodes = []
+  const pushIfAmbush = (text) => {
+    if (text && text.includes('偷偷埋伏')) texts.push(text)
+  }
+  if (Array.isArray(series)) {
+    for (const s of series) {
+      if (Array.isArray(s?.data?.next)) {
+        for (const item of s.data.next) {
+          if (!String(item?.pos ?? '').includes('偷偷埋伏')) continue
+          const codes = extractCodesFromCardItem(item)
+          legacyCodes.push(...codes)
+          const rawText = [item?.pos, item?.text, item?.note, ...codes].filter(Boolean).join(' ')
+          pushIfAmbush(rawText || '偷偷埋伏')
+        }
+      }
+      if (Array.isArray(s?.cards)) {
+        for (const c of s.cards) pushIfAmbush(cardItemText(c))
+      }
+    }
+  } else if (series && typeof series === 'object') {
+    for (const s of Object.values(series)) {
+      if (!Array.isArray(s?.cards)) continue
+      for (const c of s.cards) pushIfAmbush(cardItemText(c))
+    }
+  }
+  return { texts, legacyCodes }
+}
+
 export function inspectReceivedCardsForRound(podcastDir, episode, revision, expectedStockIds = null) {
   try {
     const root = fs.realpathSync(podcastDir)
@@ -1345,39 +1383,50 @@ export function inspectReceivedCardsForRound(podcastDir, episode, revision, expe
       if (!cardData || typeof cardData !== 'object' || Array.isArray(cardData)) {
         return { present: true, matchedRound: false, ambushCodes: [], reminder: `圖卡 ${dir.name}/card-data.json 內容不是物件，只提醒不擋` }
       }
-      if (!scriptRoundMatches(cardData.scriptRound, revision)) {
+      const hasScriptRound = cardData.scriptRound != null
+      if (hasScriptRound && !scriptRoundMatches(cardData.scriptRound, revision)) {
         return {
           present: true,
           matchedRound: false,
           cardRevision: dir.revision,
-          scriptRound: cardData.scriptRound ?? null,
+          scriptRound: cardData.scriptRound,
           ambushCodes: [],
-          reminder: `圖卡 ${dir.name} 的 scriptRound=${cardData.scriptRound ?? '缺'} 與本輪 r${revision} 不同，只提醒不擋`,
+          reminder: `圖卡 ${dir.name} 的 scriptRound=${cardData.scriptRound} 與本輪 r${revision} 不同，只提醒不擋`,
         }
       }
-      const series = Array.isArray(cardData.series) ? cardData.series : []
-      const whofirst = series.find(s => s?.key === 'whofirst')
-      const nextRows = Array.isArray(whofirst?.data?.next) ? whofirst.data.next : []
-      const ambushCodes = [...new Set(
-        nextRows
-          .filter(item => {
-            const pos = String(item?.pos ?? '').trim()
-            return pos === '偷偷埋伏' || pos.includes('偷偷埋伏')
-          })
-          .flatMap(extractCodesFromCardItem),
-      )].sort()
+      const { texts, legacyCodes } = collectAmbushCardTexts(cardData.series)
+      if (!texts.length) {
+        return {
+          present: true,
+          matchedRound: true,
+          cardRevision: dir.revision,
+          scriptRound: cardData.scriptRound ?? null,
+          ambushCodes: [],
+          reminder: '圖卡還沒有偷偷埋伏那一格，只提醒不擋',
+        }
+      }
+      const joinedText = texts.join('\n')
+      const matchedCodes = [...joinedText.matchAll(/(?<![0-9A-Za-z])(\d{4,6}[A-Z]?)(?![0-9A-Za-z])/gu)].map(m => m[1])
+      const ambushCodes = [...new Set([...legacyCodes, ...matchedCodes])].sort()
       let reminder = null
       if (Array.isArray(expectedStockIds)) {
-        const selectedSorted = [...new Set(expectedStockIds.map(String))].sort()
-        if (JSON.stringify(ambushCodes) !== JSON.stringify(selectedSorted)) {
-          reminder = `圖卡 ${dir.name}（scriptRound=${cardData.scriptRound}）偷偷埋伏代號「${ambushCodes.join('、') || '空'}」與本輪入選「${selectedSorted.join('、') || '空'}」不一致，只提醒不擋`
+        if (expectedStockIds.length === 0) {
+          if (!/空手|沒挑/u.test(joinedText)) {
+            reminder = '本週空手，但圖卡偷偷埋伏那一格沒寫「空手」或「沒挑」，只提醒不擋'
+          }
+        } else {
+          const selected = [...new Set(expectedStockIds.map(String))]
+          const missing = selected.filter(code => !new RegExp(`(?<![0-9A-Za-z])${code}(?![0-9A-Za-z])`, 'u').test(joinedText))
+          if (missing.length) {
+            reminder = `圖卡上沒看到入選的 ${missing.join('、')}，只提醒不擋`
+          }
         }
       }
       return {
         present: true,
         matchedRound: true,
         cardRevision: dir.revision,
-        scriptRound: cardData.scriptRound,
+        scriptRound: cardData.scriptRound ?? null,
         ambushCodes,
         reminder,
       }

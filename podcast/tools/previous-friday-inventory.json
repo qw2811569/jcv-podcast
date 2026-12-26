@@ -168,6 +168,7 @@
   "registry_field_users": {
     "tools/build-ambush-data.py": "只接收呼叫端傳入的 --air-date（週五）搭配官方休市表計算本週與下週交易日；不讀 episode-registry.json，不查找上一個週五",
     "tools/build-ambush-data-holidays.test.py": "只測 build-ambush-data.py 的官方休市表解析並以參數 air_date='2026-12-25' 測離線收盤入口；不讀 episode-registry.json，不查找上一個週五",
+    "tools/build-ambush-data.test.py": "離線測試 build-ambush-data.py 與週五放料接線；以假資料驗證 air_date 與日期窗，不讀正式 registry 或查找前集",
     "tools/check-forecast-contracts.mjs": "JP-59 只讀同集播出日及槽位，判斷 R075 是否分帳",
     "tools/audit-app-card-ledgers.mjs": "G15 reads exact registry identities and audits all due episodes by number/date; does not choose a previous Friday.",
     "tools/biaotai-legacy-comparison.mjs": "讀指定集 Friday 日期與 scan 身分、驗當集觀察窗；不選前集",

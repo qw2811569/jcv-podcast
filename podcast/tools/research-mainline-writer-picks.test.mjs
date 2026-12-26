@@ -420,6 +420,23 @@ test('1. 排程路徑叫不到任何模型、不引用舊 job、舊 job 遇 v4 �
     })
     assert.equal(res.model_calls, 0)
   }
+  {
+    const fIssue = makeTempPodcast(t)
+    writeFakePythonTools(fIssue.root)
+    writeRound(fIssue.root, 'ep86', 0)
+    const { notify } = makeFakeNotify()
+    const issuedTrap = await runWriterPicks({
+      podcastDir: fIssue.root,
+      mode: 'scheduled',
+      episode: 'ep86',
+      now: new Date('2027-01-01T21:10:00+08:00'),
+      priorYearCalendar: fIssue.priorCal,
+      env: trapEnv,
+      notify,
+    })
+    assert.equal(issuedTrap.status, 'ISSUED')
+    assert.equal(issuedTrap.model_calls, 0)
+  }
   // Spawn the real CLI subprocess with poisoned PATH & launcher
   const fCli = makeTempPodcast(t)
   writeFakePythonTools(fCli.root)
@@ -3282,5 +3299,89 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
     const iss = JSON.parse(fs.readFileSync(path.join(f.root, 'ep88/research-mainline-shadow-issuance.json'), 'utf8'))
     assert.ok(iss.unverified_notes.includes('財報沒核對：官方來源沒抓到'))
     assert.ok(sent.some(a => a.body.includes('財報沒核對：官方來源沒抓到')))
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 19. JP-101: Card reminder object & legacy array formats
+// ---------------------------------------------------------------------------
+test('19. JP-101 圖卡提醒：物件格式、舊陣列格式、沒有那一格、代號漏一檔、空手', async t => {
+  const { inspectReceivedCardsForRound } = await import('./lib/research-mainline-writer-picks.mjs')
+  const writeRawCard = (root, ep, rev, obj) => {
+    const dirRel = `data/drive-received/${ep}/cards/r${rev}`
+    const f = writeFile(root, `${dirRel}/card-data.json`, jsonBuf(obj))
+    writeFile(root, `${dirRel}/receipt.json`, jsonBuf({
+      episode: ep, revision: rev, complete: true, at: '2027-01-08T10:00:00.000000+00:00',
+      files: [{ name: 'card-data.json', sha256: f.sha256, bytes: f.bytes }],
+    }))
+  }
+
+  // Object format without scriptRound (but with card's own `round: 9` != revision 0) -> no round warning, finds 9999
+  {
+    const f = makeTempPodcast(t, { episode: 'ep88', airDate: '2027-01-08', revealEpisode: 'ep89', revealAirDate: '2027-01-15' })
+    writeRawCard(f.root, 'ep88', 0, {
+      round: 9,
+      series: {
+        '下週族群風向': {
+          cards: [
+            { text: '封面：EP88' },
+            { text: '下週觀察：\n偷偷埋伏：9999 測試甲九' },
+          ],
+        },
+      },
+    })
+    const ok = inspectReceivedCardsForRound(f.root, 'ep88', 0, ['9999'])
+    assert.equal(ok.present, true)
+    assert.equal(ok.matchedRound, true)
+    assert.equal(ok.reminder, null)
+    assert.deepEqual(ok.ambushCodes, ['9999'])
+
+    // Missing one selected code (9998)
+    const miss = inspectReceivedCardsForRound(f.root, 'ep88', 0, ['9999', '9998'])
+    assert.match(miss.reminder ?? '', /圖卡上沒看到入選的 9998/)
+  }
+
+  // Object format with no 偷偷埋伏 card
+  {
+    const f = makeTempPodcast(t, { episode: 'ep88', airDate: '2027-01-08', revealEpisode: 'ep89', revealAirDate: '2027-01-15' })
+    writeRawCard(f.root, 'ep88', 0, {
+      series: {
+        '每週台股大小事': { cards: [{ text: '只有別的內容' }] },
+      },
+    })
+    const noSlot = inspectReceivedCardsForRound(f.root, 'ep88', 0, ['9999'])
+    assert.match(noSlot.reminder ?? '', /圖卡還沒有偷偷埋伏那一格/)
+  }
+
+  // Object format empty-hand (空手 / 沒挑 vs missing)
+  {
+    const f = makeTempPodcast(t, { episode: 'ep88', airDate: '2027-01-08', revealEpisode: 'ep89', revealAirDate: '2027-01-15' })
+    writeRawCard(f.root, 'ep88', 0, {
+      series: { '下週族群風向': { cards: [{ text: '偷偷埋伏：本週空手' }] } },
+    })
+    assert.equal(inspectReceivedCardsForRound(f.root, 'ep88', 0, []).reminder, null)
+
+    writeRawCard(f.root, 'ep88', 1, {
+      series: { '下週族群風向': { cards: [{ text: '偷偷埋伏：這週沒挑' }] } },
+    })
+    assert.equal(inspectReceivedCardsForRound(f.root, 'ep88', 0, []).reminder, null)
+
+    writeRawCard(f.root, 'ep88', 2, {
+      series: { '下週族群風向': { cards: [{ text: '偷偷埋伏：9999 測試甲九' }] } },
+    })
+    assert.match(inspectReceivedCardsForRound(f.root, 'ep88', 0, []).reminder ?? '', /空手|沒挑/)
+  }
+
+  // Legacy array format: matching scriptRound, mismatched scriptRound, missing pick
+  {
+    const f = makeTempPodcast(t, { episode: 'ep88', airDate: '2027-01-08', revealEpisode: 'ep89', revealAirDate: '2027-01-15' })
+    writeCardData(f.root, 'ep88', 0, { scriptRound: 0, ambushCodes: ['9999'] })
+    assert.equal(inspectReceivedCardsForRound(f.root, 'ep88', 0, ['9999']).reminder, null)
+    assert.match(inspectReceivedCardsForRound(f.root, 'ep88', 0, ['9999', '9998']).reminder ?? '', /圖卡上沒看到入選的 9998/)
+
+    writeCardData(f.root, 'ep88', 1, { scriptRound: 1, ambushCodes: ['9999'] })
+    const wrongRound = inspectReceivedCardsForRound(f.root, 'ep88', 0, ['9999'])
+    assert.equal(wrongRound.matchedRound, false)
+    assert.match(wrongRound.reminder ?? '', /scriptRound=1 與本輪 r0 不同/)
   }
 })

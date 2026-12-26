@@ -43,8 +43,8 @@ launchctl print "$domain/$label" >/dev/null
 - **帳上已有 v4 紀錄後（EP86 入帳或 EP84 補登之後）不能退回，只能往前修。**
 
 1. 在安全時段重新進入維護，確認本輪與其他寫入均已結束。對已載入的本工作執行 `launchctl bootout "gui/$(id -u)/local.jcv.podcast.mainline-weekly"`，確認已卸載，將本次安裝的 plist 移至私有備份區。
-2. 由 t8／HA 還原相容的 `enabledLanes` 與設定 pin，核對設定 SHA-256。若需回退程式，依換版手冊第六節先確認基準與前版相容（且帳上尚無 v4 紀錄），依手冊退回並核對 manifest pin。遇到 pin 不符即停。
-3. 確認原有 lane 驗證通過才解除維護，保留週五執行回執與帳本，已發行、已結算資料不退回。
+2. 先切回 v3（指令見上），再由 t8／HA 還原相容的 `enabledLanes` 與設定 pin，核對設定 SHA-256。若需回退程式，依換版手冊第六節先確認基準與前版相容（且帳上尚無 v4 紀錄），依手冊退回並核對 manifest pin。遇到 pin 不符即停。
+3. 改回舊排程並重新載入，確認原有 lane 驗證通過才解除維護，保留週五執行回執與帳本，已發行、已結算資料不退回。
 
 ## 改判工具中斷後收尾（--resume）
 
