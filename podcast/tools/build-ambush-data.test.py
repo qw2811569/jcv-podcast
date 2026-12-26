@@ -2101,5 +2101,605 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         self.assertEqual((r_d['status'], sleeps, r_n['n'], batches[1], sorted(r_d['skipped'])), ('DONE', [5], 2, missing, sorted(landed)))
 
 
+class JP99Refetch1617Test(unittest.TestCase):
+    def setUp(self):
+        self._env_patch = patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT': '1'})
+        self._env_patch.start()
+        self._orig_home = os.environ.get('HOME')
+        self.root = Path(tempfile.mkdtemp(prefix='jp99-'))
+        self.home = self.root / 'home'
+        self.home.mkdir()
+        os.environ['HOME'] = str(self.home)
+        sp = importlib.util.spec_from_file_location('dc_jp99', ROOT / 'podcast/tools/drive-cycle.py')
+        self.dc = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(self.dc)
+        self.dc.DRIVE_API_BASE = None
+        self.all_names = [
+            '6-選股料-1-全市場.csv', '6-選股料-2-下週事件.csv', '6-選股料-3-財報.csv',
+            '6-選股料-4-重大公告.csv', '6-選股料-5-備用輕量.csv', '6-選股料-0-先看說明.md', '6-選股料-0-資料說明.json',
+        ]
+        self.v1_t0 = dt.datetime(2027, 1, 8, 15, 36, 10, tzinfo=TAIPEI)
+        self.v1_state = self._make_state_20270108()
+        self.v1_dir = self.root / 'v1'
+        self.cache_dir = self.root / 'cache'
+        self.v1_manifest = mod.build_ambush_data(
+            air_date='2027-01-08', out_dir=self.v1_dir, cache_dir=self.cache_dir,
+            holiday_files=[H2026, H2027], episode='ep88', feed_number=1,
+            spacing=0, mops_spacing=0, fetcher=self._make_fetcher(self.v1_state, fail_t86={'20270108'}),
+            sleep=lambda _: None, now_taipei=lambda: self.v1_t0,
+        )
+
+    def tearDown(self):
+        self._env_patch.stop()
+        if self._orig_home is None:
+            os.environ.pop('HOME', None)
+        else:
+            os.environ['HOME'] = self._orig_home
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def _make_state_20270108(self):
+        return {
+            'calls': [],
+            'twse_prices': {
+                '20261231': [('9999', '假股甲', '100.00'), ('9998', '假股乙', '50.00')],
+                '20270108': [('9999', '假股甲', '101.00'), ('9998', '假股乙', '51.50')],
+            },
+            'tpex_prices': {
+                '20261231': [('9905', '戊測櫃', '20.00')],
+                '20270108': [('9905', '戊測櫃', '20.40')],
+            },
+            't86_trust': {
+                '20270104': {'9999': 1, '9998': 0},
+                '20270105': {'9999': 2, '9998': -1},
+                '20270106': {'9999': 3, '9998': 1},
+                '20270107': {'9999': 4, '9998': 0},
+                '20270108': {'9999': 5, '9998': 2},
+            },
+        }
+
+    def _make_t86_bytes(self, ymd='20270108', lots=None, *, bad_sum=False, codes=None, stat='OK'):
+        fields = ['證券代號', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數',
+                  '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數']
+        if stat != 'OK':
+            return json.dumps({'stat': stat}, ensure_ascii=False).encode('utf-8')
+        if codes is not None:
+            rows = [[c, '1000', '0', '2000', '0', '3000'] for c in codes]
+        else:
+            src = lots if lots is not None else {'9999': 5, '9998': 2}
+            rows = []
+            for c, t in src.items():
+                tot = (10 + t + 1) * 1000 if bad_sum else (10 + t) * 1000
+                rows.append([c, '10000', '0', str(t * 1000), '0', str(tot)])
+        return json.dumps({'stat': 'OK', 'date': ymd, 'fields': fields, 'data': rows}, ensure_ascii=False).encode('utf-8')
+
+    def _make_fetcher(self, state, *, fail_t86=None, fail_news=False, fail_punish=False, roster_codes=None, fail_urls=None):
+        fail_t86 = set(fail_t86 or ())
+        fail_urls = set(fail_urls or ())
+        def fetcher(url, data=None, headers=None, timeout=30.0):
+            state['calls'].append(url)
+            if url in fail_urls:
+                raise RuntimeError('simulated failure: ' + url)
+            if 'MI_INDEX' in url:
+                ymd = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)['date'][0]
+                prices = state['twse_prices'][ymd]
+                return json.dumps({
+                    'stat': 'OK', 'date': ymd,
+                    'tables': [{'title': '每日收盤行情(全部)', 'fields': ['證券代號', '證券名稱', '收盤價'],
+                                'data': [[c, nm, p] for c, nm, p in prices]}],
+                }, ensure_ascii=False).encode('utf-8')
+            if 'dailyQuotes' in url:
+                ymd = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)['date'][0].replace('/', '')
+                prices = state['tpex_prices'][ymd]
+                return json.dumps({
+                    'date': ymd,
+                    'tables': [{'title': '上櫃股票行情', 'fields': ['代號', '名稱', '收盤'],
+                                'data': [[c, nm, p] for c, nm, p in prices]}],
+                }, ensure_ascii=False).encode('utf-8')
+            if '/fund/T86' in url:
+                ymd = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)['date'][0]
+                if ymd in fail_t86:
+                    raise RuntimeError('t86 not published yet')
+                return self._make_t86_bytes(ymd, state['t86_trust'][ymd])
+            if 'insti/dailyTrade' in url:
+                ymd = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)['date'][0].replace('/', '')
+                fields = ['代號'] + [f'c{i}' for i in range(1, 23)] + ['三大法人合計買賣超股數']
+                row = ['9905'] + ['0'] * 22 + ['0']
+                row[10] = '5000'; row[13] = '2000'; row[22] = '0'; row[23] = '7000'
+                return json.dumps({'date': ymd, 'tables': [{'fields': fields, 'data': [row]}]}, ensure_ascii=False).encode('utf-8')
+            if 't187ap03_L' in url:
+                rc = roster_codes or ['9999', '9998']
+                return json.dumps([{'公司代號': c, '公司簡稱': f'假股{c}'} for c in rc], ensure_ascii=False).encode('utf-8')
+            if 't187ap03_O' in url:
+                return json.dumps([{'SecuritiesCompanyCode': '9905', 'CompanyAbbreviation': '戊測櫃'}], ensure_ascii=False).encode('utf-8')
+            if 't187ap05_L' in url:
+                return json.dumps([
+                    {'資料年月': '11512', '公司代號': '9999', '產業別': '測試電', '營業收入-當月營收': '120000',
+                     '營業收入-去年當月營收': '100000', '累計營業收入-當月累計營收': '1200000', '累計營業收入-去年累計營收': '1000000', '備註': '-'},
+                    {'資料年月': '11512', '公司代號': '9998', '產業別': '測試電', '營業收入-當月營收': '80000',
+                     '營業收入-去年當月營收': '80000', '累計營業收入-當月累計營收': '800000', '累計營業收入-去年累計營收': '800000', '備註': '-'},
+                ], ensure_ascii=False).encode('utf-8')
+            if 't187ap05_O' in url:
+                return json.dumps([
+                    {'資料年月': '11512', '公司代號': '9905', '產業別': '測試櫃', '營業收入-當月營收': '30000',
+                     '營業收入-去年當月營收': '25000', '累計營業收入-當月累計營收': '300000', '累計營業收入-去年累計營收': '250000', '備註': '-'},
+                ], ensure_ascii=False).encode('utf-8')
+            if 'TWT49U' in url:
+                qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+                return json.dumps({'stat': 'OK', 'strDate': qs['startDate'][0], 'endDate': qs['endDate'][0], 'data': []}, ensure_ascii=False).encode('utf-8')
+            if 'TWT48U' in url:
+                return json.dumps({'stat': 'OK', 'data': [['116/01/12', '9998', '假股乙', '息', '0', '0', '0', '1.0']]}, ensure_ascii=False).encode('utf-8')
+            if 'tpex_exright_prepost' in url or 't187ap41_' in url:
+                return json.dumps([], ensure_ascii=False).encode('utf-8')
+            if 't187ap04_' in url:
+                if fail_news:
+                    raise RuntimeError('news down')
+                return json.dumps([
+                    {'發言日期': '1160108', '公司代號': '9999', '主旨 ': '測試公告', '符合條款': '1', '事實發生日': '1160108', '說明': '假內容'},
+                ] if 't187ap04_L' in url else [], ensure_ascii=False).encode('utf-8')
+            if 'ajax_t100sb02_1' in url:
+                q = urllib.parse.parse_qs(data.decode('utf-8'))
+                if q.get('TYPEK', [''])[0] == 'sii':
+                    return '<html><h3>116年1月</h3><table><tr><td>9999</td><td>假股甲</td><td>116/01/12</td><td>14:00</td><td>線上</td><td>營運說明</td></tr></table></html>'.encode('utf-8')
+                return '<html><div>查無資料</div></html>'.encode('utf-8')
+            if 'announcement/punish' in url:
+                if fail_punish:
+                    raise RuntimeError('punish down')
+                return json.dumps({
+                    'stat': 'OK',
+                    'title': '公布處置有價證券資訊 (116/01/08 至 116/01/15)\n資訊更新日期：116/01/08',
+                    'fields': ['編號', '公布日期', '證券代號', '證券名稱', '累計', '處置條件', '處置起迄時間', '處置措施', '處置內容', '備註'],
+                    'data': [],
+                }, ensure_ascii=False).encode('utf-8')
+            if 'tpex_disposal_information' in url:
+                return json.dumps([], ensure_ascii=False).encode('utf-8')
+            if 'ajax_t163sb04' in url:
+                q = urllib.parse.parse_qs(data.decode('utf-8'))
+                mk, yr, sn = q['TYPEK'][0], int(q['year'][0]), int(q['season'][0])
+                hd = f'<h3>{yr}年第{sn}季</h3>'
+                if mk == 'sii':
+                    return make_inc_html([
+                        ('9999', '假股甲', str(100000 * sn), str(30000 * sn), str(12000 * sn)),
+                        ('9998', '假股乙', str(80000 * sn), str(20000 * sn), str(8000 * sn)),
+                    ], heading=hd)
+                return make_inc_html([('9905', '戊測櫃', str(40000 * sn), str(12000 * sn), str(4000 * sn))], heading=hd)
+            raise AssertionError('unexpected url: ' + url)
+        return fetcher
+
+    def _fake_clock(self, start_dt):
+        box = [start_dt]
+        def now_fn():
+            return box[0]
+        def sleep_fn(secs):
+            box[0] = box[0] + dt.timedelta(seconds=secs)
+        return box, now_fn, sleep_fn
+
+    def _clock_cls(self, y, mo, d, h, mi, sec=0):
+        class C(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                v = cls(y, mo, d, h, mi, sec, tzinfo=TAIPEI)
+                return v.astimezone(tz) if tz is not None else v
+        return C
+
+    def test_v1_guide_promises_refetch_and_first_try_third_try_timeout_bad_data(self):
+        import contextlib, io
+        g1 = (self.v1_dir / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('16:17 到 16:50 之間會自動補一版到同一個位置', g1)
+        self.assertIn('`6-選股料-0-資料說明.json` 的 `generated_at` 變新，就七個檔全部重新下載', g1)
+
+        # 1. First try at 16:17 succeeds immediately
+        box, now_fn, sleep_fn = self._fake_clock(dt.datetime(2027, 1, 8, 15, 50, 0, tzinfo=TAIPEI))
+        seen_urls, sleeps = [], []
+        def f1(url, **kw):
+            seen_urls.append(url)
+            return self._make_t86_bytes('20270108', {'9999': 5, '9998': 2})
+        out1 = self.root / 'r-try1'
+        m1 = mod.refetch_ambush_data(
+            self.v1_dir, out1, air_date='2027-01-08', cache_dir=self.cache_dir, episode='ep88',
+            fetcher=f1, sleep=lambda s: (sleeps.append(s), sleep_fn(s)), now_taipei=now_fn,
+        )
+        self.assertIsNotNone(m1)
+        self.assertTrue(m1['institutional_complete'])
+        self.assertEqual(len(seen_urls), 1)
+        self.assertIn('/fund/T86', seen_urls[0])
+        self.assertEqual(sleeps, [27 * 60])
+        # Only 1, 5, 0-guide, 0-manifest changed; 2, 3, 4 byte-identical
+        for fn in ('6-選股料-2-下週事件.csv', '6-選股料-3-財報.csv', '6-選股料-4-重大公告.csv'):
+            self.assertEqual((out1 / fn).read_bytes(), (self.v1_dir / fn).read_bytes(), fn)
+        for fn in ('6-選股料-1-全市場.csv', '6-選股料-5-備用輕量.csv', '6-選股料-0-先看說明.md', '6-選股料-0-資料說明.json'):
+            self.assertNotEqual((out1 / fn).read_bytes(), (self.v1_dir / fn).read_bytes(), fn)
+        # Other sources keep v1 fetched_at; T86 gets actual refetch time; generated_at updated
+        v1_src = {s['欄位']: s for s in self.v1_manifest['sources']}
+        r1_src = {s['欄位']: s for s in m1['sources']}
+        for k, s in r1_src.items():
+            if k == '上市三大法人 2027-01-08':
+                self.assertEqual(s['狀態'], 'ok')
+                self.assertEqual(s['抓取時間'], '2027-01-08T16:17:00+08:00')
+            else:
+                self.assertEqual(s, v1_src[k], k)
+        g_r1 = (out1 / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
+        self.assertIn('上市三大法人 1/8（五）是 16:17 抓的版本，證交所晚上會修正', g_r1)
+        self.assertNotIn('16:17 到 16:50 之間會自動補一版', g_r1)
+        self.assertEqual(m1['generated_at'], '2027-01-08T16:17:00+08:00')
+
+        # 2. Succeeds on 3rd attempt (16:21) after unpublished & bad sum
+        box3, now3, sleep3 = self._fake_clock(dt.datetime(2027, 1, 8, 16, 17, 0, tzinfo=TAIPEI))
+        n3 = [0]
+        def f3(url, **kw):
+            n3[0] += 1
+            if n3[0] == 1:
+                return self._make_t86_bytes(stat='很抱歉，沒有符合條件的資料!')
+            if n3[0] == 2:
+                return self._make_t86_bytes('20270108', {'9999': 5, '9998': 2}, bad_sum=True)
+            return self._make_t86_bytes('20270108', {'9999': 5, '9998': 2})
+        out3 = self.root / 'r-try3'
+        m3 = mod.refetch_ambush_data(
+            self.v1_dir, out3, air_date='2027-01-08', cache_dir=self.cache_dir, episode='ep88',
+            fetcher=f3, sleep=sleep3, now_taipei=now3,
+        )
+        self.assertEqual(n3[0], 3)
+        self.assertIn('上市三大法人 1/8（五）是 16:21 抓的版本，證交所晚上會修正',
+                      (out3 / '6-選股料-0-先看說明.md').read_text(encoding='utf-8'))
+        self.assertEqual({s['欄位']: s for s in m3['sources']}['上市三大法人 2027-01-08']['抓取時間'],
+                         '2027-01-08T16:21:00+08:00')
+
+        # 3. Never ready until 16:31 -> 8 attempts (16:17..16:31 step 2m), prints 1 JSON line on stderr, no output dir
+        box_no, now_no, sleep_no = self._fake_clock(dt.datetime(2027, 1, 8, 16, 17, 0, tzinfo=TAIPEI))
+        n_no = [0]
+        err_no = io.StringIO()
+        out_no = self.root / 'r-none'
+        with contextlib.redirect_stderr(err_no):
+            m_no = mod.refetch_ambush_data(
+                self.v1_dir, out_no, air_date='2027-01-08', cache_dir=self.cache_dir, episode='ep88',
+                fetcher=lambda url, **kw: (n_no.__setitem__(0, n_no[0] + 1), self._make_t86_bytes(stat='很抱歉'))[1],
+                sleep=sleep_no, now_taipei=now_no,
+            )
+        self.assertIsNone(m_no)
+        self.assertEqual(n_no[0], 8)
+        self.assertFalse(out_no.exists())
+        j_no = json.loads(err_no.getvalue().strip().splitlines()[-1])
+        self.assertEqual((j_no['status'], j_no['attempts']), ('NOT_READY', 8))
+
+        # 4. Started at 16:35 -> single shot only; 16:46 -> skipped (0 attempts)
+        box_35, now_35, sleep_35 = self._fake_clock(dt.datetime(2027, 1, 8, 16, 35, 0, tzinfo=TAIPEI))
+        n_35 = [0]
+        with contextlib.redirect_stderr(io.StringIO()):
+            m_35 = mod.refetch_ambush_data(
+                self.v1_dir, self.root / 'r-35', air_date='2027-01-08', cache_dir=self.cache_dir, episode='ep88',
+                fetcher=lambda url, **kw: (n_35.__setitem__(0, n_35[0] + 1), self._make_t86_bytes(stat='很抱歉'))[1],
+                sleep=sleep_35, now_taipei=now_35,
+            )
+        self.assertIsNone(m_35)
+        self.assertEqual(n_35[0], 1)
+
+        box_46, now_46, sleep_46 = self._fake_clock(dt.datetime(2027, 1, 8, 16, 46, 0, tzinfo=TAIPEI))
+        n_46 = [0]
+        err_46 = io.StringIO()
+        with contextlib.redirect_stderr(err_46):
+            m_46 = mod.refetch_ambush_data(
+                self.v1_dir, self.root / 'r-46', air_date='2027-01-08', cache_dir=self.cache_dir, episode='ep88',
+                fetcher=lambda url, **kw: (n_46.__setitem__(0, n_46[0] + 1), self._make_t86_bytes('20270108'))[1],
+                sleep=sleep_46, now_taipei=now_46,
+            )
+        self.assertIsNone(m_46)
+        self.assertEqual(n_46[0], 0)
+        self.assertEqual(json.loads(err_46.getvalue().strip())['status'], 'SKIPPED')
+
+    def test_low_coverage_missing_raw_bad_sha_and_failed_sources_preserved(self):
+        # 1. Coverage below 60% treated as not ready
+        codes120 = [f'{i}' for i in range(9101, 9221)]
+        st120 = {
+            'calls': [],
+            'twse_prices': {
+                '20261231': [(c, f'假{c}', '100.00') for c in codes120],
+                '20270108': [(c, f'假{c}', '101.00') for c in codes120],
+            },
+            'tpex_prices': {'20261231': [('9905', '戊測櫃', '20.00')], '20270108': [('9905', '戊測櫃', '20.40')]},
+            't86_trust': {d: {c: 1 for c in codes120} for d in ('20270104', '20270105', '20270106', '20270107', '20270108')},
+        }
+        v1_120 = self.root / 'v1-120'
+        mod.build_ambush_data(
+            air_date='2027-01-08', out_dir=v1_120, cache_dir=self.root / 'c-120',
+            holiday_files=[H2026, H2027], episode='ep88', spacing=0, mops_spacing=0,
+            fetcher=self._make_fetcher(st120, fail_t86={'20270108'}, roster_codes=codes120),
+            sleep=lambda _: None, now_taipei=lambda: self.v1_t0,
+        )
+        _, now_c, sleep_c = self._fake_clock(dt.datetime(2027, 1, 8, 16, 17, 0, tzinfo=TAIPEI))
+        tries_c = [0]
+        def fc(url, **kw):
+            tries_c[0] += 1
+            return self._make_t86_bytes('20270108', codes=codes120[:60] if tries_c[0] == 1 else codes120)
+        m_c = mod.refetch_ambush_data(
+            v1_120, self.root / 'r-120', air_date='2027-01-08', cache_dir=self.root / 'c-120', episode='ep88',
+            fetcher=fc, sleep=sleep_c, now_taipei=now_c,
+        )
+        self.assertEqual(tries_c[0], 2)
+        self.assertTrue(m_c['institutional_complete'])
+
+        # 2. Missing raw file or bad SHA aborts cleanly, v1 untouched
+        v1_miss = self.root / 'v1-miss'
+        shutil.copytree(self.v1_dir, v1_miss)
+        (v1_miss / '.raw-run/mi-2027-01-08.json').unlink()
+        with self.assertRaises(RuntimeError):
+            mod.refetch_ambush_data(
+                v1_miss, self.root / 'r-miss', air_date='2027-01-08', cache_dir=self.cache_dir,
+                fetcher=lambda url, **kw: self.fail('must not fetch when raw missing'),
+                sleep=lambda _: None, now_taipei=lambda: dt.datetime(2027, 1, 8, 16, 17, tzinfo=TAIPEI),
+            )
+        self.assertFalse((self.root / 'r-miss').exists())
+
+        v1_badsha = self.root / 'v1-badsha'
+        shutil.copytree(self.v1_dir, v1_badsha)
+        p_raw = v1_badsha / '.raw-run/mi-2027-01-08.json'
+        p_raw.write_bytes(p_raw.read_bytes() + b' ')
+        with self.assertRaisesRegex(RuntimeError, 'SHA'):
+            mod.refetch_ambush_data(
+                v1_badsha, self.root / 'r-badsha', air_date='2027-01-08', cache_dir=self.cache_dir,
+                fetcher=lambda url, **kw: self.fail('must not fetch when SHA mismatch'),
+                sleep=lambda _: None, now_taipei=lambda: dt.datetime(2027, 1, 8, 16, 17, tzinfo=TAIPEI),
+            )
+        self.assertFalse((self.root / 'r-badsha').exists())
+
+        # 3. Other failed sources in v1 stay failed with original reason, never refetched
+        v1_fail = self.root / 'v1-other-fail'
+        st_f = self._make_state_20270108()
+        m_v1f = mod.build_ambush_data(
+            air_date='2027-01-08', out_dir=v1_fail, cache_dir=self.root / 'c-fail',
+            holiday_files=[H2026, H2027], episode='ep88', spacing=0, mops_spacing=0,
+            fetcher=self._make_fetcher(st_f, fail_t86={'20270108'}, fail_news=True, fail_punish=True),
+            sleep=lambda _: None, now_taipei=lambda: self.v1_t0,
+        )
+        seen_f = []
+        m_rf = mod.refetch_ambush_data(
+            v1_fail, self.root / 'r-other-fail', air_date='2027-01-08', cache_dir=self.root / 'c-fail', episode='ep88',
+            fetcher=lambda url, **kw: (seen_f.append(url), self._make_t86_bytes('20270108', {'9999': 5, '9998': 2}))[1],
+            sleep=lambda _: None, now_taipei=lambda: dt.datetime(2027, 1, 8, 16, 17, tzinfo=TAIPEI),
+        )
+        self.assertEqual(len(seen_f), 1)
+        self.assertIn('/fund/T86', seen_f[0])
+        v1f_by = {s['欄位']: s for s in m_v1f['sources']}
+        rf_by = {s['欄位']: s for s in m_rf['sources']}
+        for field in ('上市重大公告', '上櫃重大公告', '上市處置股票'):
+            self.assertEqual(rf_by[field], v1f_by[field])
+            self.assertEqual(rf_by[field]['狀態'], 'failed')
+
+    def test_drive_cycle_conditions_partial_retry_alerts_and_isolation(self):
+        import contextlib, io
+        # 1. Non-matching conditions skip immediately without calling refetch runner
+        # 1a. Holiday week (2026-12-25: last_close_date=2026-12-24 != air_date)
+        hol_dir = self.root / 'hol-v1'
+        mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=hol_dir, cache_dir=self.root / 'hol-c',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher({**base_state(), 'fail_t86': {'20261224'}}), sleep=lambda _: None,
+        )
+        self.assertFalse(self.dc.needs_twse_1617_refetch(hol_dir, '2026-12-25'))
+        # 1b. Missing TPEX flow
+        tpex_dir = self.root / 'tpex-miss'
+        mod.build_ambush_data(
+            air_date='2027-01-08', out_dir=tpex_dir, cache_dir=self.root / 'tc',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=self._make_fetcher(self._make_state_20270108(), fail_t86={'20270108'}, fail_urls={
+                mod.TPEX_INSTI.format(y_m_d='2027/01/08'),
+            }), sleep=lambda _: None, now_taipei=lambda: self.v1_t0,
+        )
+        self.assertFalse(self.dc.needs_twse_1617_refetch(tpex_dir, '2027-01-08'))
+        # 1c. Missing prior day TWSE flow
+        prev_dir = self.root / 'prev-miss'
+        mod.build_ambush_data(
+            air_date='2027-01-08', out_dir=prev_dir, cache_dir=self.root / 'pc',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=self._make_fetcher(self._make_state_20270108(), fail_t86={'20270107', '20270108'}),
+            sleep=lambda _: None, now_taipei=lambda: self.v1_t0,
+        )
+        self.assertFalse(self.dc.needs_twse_1617_refetch(prev_dir, '2027-01-08'))
+        # 1d. Valid v1 matches
+        self.assertTrue(self.dc.needs_twse_1617_refetch(self.v1_dir, '2027-01-08', today='2027-01-08'))
+
+        # 2. Prepare a refetched output dir for delivery tests
+        ref_dir = self.root / 'ref-ok'
+        mod.refetch_ambush_data(
+            self.v1_dir, ref_dir, air_date='2027-01-08', cache_dir=self.cache_dir, episode='ep88',
+            fetcher=lambda url, **kw: self._make_t86_bytes('20270108', {'9999': 5, '9998': 2}),
+            sleep=lambda _: None, now_taipei=lambda: dt.datetime(2027, 1, 8, 16, 17, tzinfo=TAIPEI),
+        )
+        class FakeP:
+            def __init__(self, rc=0): self.rc = rc
+            def poll(self): return self.rc
+            def wait(self, timeout=None): return self.rc
+            def terminate(self): pass
+            def kill(self): pass
+        v1_job = {'proc': FakeP(0), 'out_dir': self.v1_dir, 'air_date': '2027-01-08', 'feed_number': 1, 'started': 0.0, 'spawn_error': None}
+
+        # 2a. Partial upload then immediate retry succeeds -> 0 alerts
+        sr1 = self.root / 'sr-p1'
+        sr1.mkdir()
+        alerts1, up_calls1 = [], []
+        def fake_refetch_runner(cmd, **kw):
+            target = Path(cmd[cmd.index('--out') + 1])
+            shutil.copytree(ref_dir, target)
+            return subprocess.CompletedProcess(cmd, 0, '{"status":"OK"}', '')
+        def fake_deliver_p1(job, state_root, **kw):
+            up_calls1.append(kw.get('prior_mixed'))
+            if len(up_calls1) == 1:
+                if kw.get('on_mixed'):
+                    kw['on_mixed']()
+                return {'status': 'UPLOAD_FAILED', 'mixed_state': True, 'non_retryable': False, 'reason': 'PARTIAL'}
+            return {'status': 'DONE', 'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'files': ['a'], 'skipped': ['b']}
+        wd1 = self.dc.Ambush1620Watchdog(
+            sr1, '2027-01-08', v1_job, started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI),
+            episode='ep88', alert_runner=lambda cmd, **kw: (alerts1.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1],
+        )
+        wd1.mark_delivered('ep88')
+        res_p1 = self.dc.run_ambush_1617_refetch(
+            v1_job, sr1, self.root / 'runs-p1', episode='ep88', watchdog=wd1,
+            now_fn=lambda: dt.datetime(2027, 1, 8, 16, 17, tzinfo=TAIPEI),
+            refetch_runner=fake_refetch_runner, deliver_fn=fake_deliver_p1,
+            alert_runner=wd1._alert_runner,
+        )
+        wd1.finish()
+        self.assertEqual(res_p1['status'], 'DONE')
+        self.assertEqual(up_calls1, [False, True])
+        self.assertEqual(alerts1, [])
+
+        # 2b. Partial upload fails twice -> exactly 1 "半新半舊" alert, and no bogus "選股料到了"
+        sr2 = self.root / 'sr-p2'
+        sr2.mkdir()
+        alerts2 = []
+        al2 = lambda cmd, **kw: (alerts2.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1]
+        def fake_deliver_p2(job, state_root, **kw):
+            if kw.get('on_mixed'):
+                kw['on_mixed']()
+            return {'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1,
+                    'status': 'UPLOAD_FAILED', 'state_label': '失敗', 'mixed_state': True, 'non_retryable': False, 'reason': 'PARTIAL'}
+        wd2 = self.dc.Ambush1620Watchdog(
+            sr2, '2027-01-08', v1_job, started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI),
+            episode='ep88', alert_runner=al2,
+        )
+        wd2.mark_delivered('ep88')
+        self.dc.run_ambush_1617_refetch(
+            v1_job, sr2, self.root / 'runs-p2', episode='ep88', watchdog=wd2,
+            now_fn=lambda: dt.datetime(2027, 1, 8, 16, 17, tzinfo=TAIPEI),
+            refetch_runner=fake_refetch_runner, deliver_fn=fake_deliver_p2, alert_runner=al2,
+        )
+        wd2.finish()
+        self.assertEqual(len(alerts2), 1)
+        self.assertIn('半新半舊', alerts2[0][1])
+
+        # 2c. v1 failed & 16:20 alerted "還沒到"; refetch succeeds -> exactly 1 "選股料到了"
+        sr3 = self.root / 'sr-p3'
+        sr3.mkdir()
+        alerts3, t3_box = [], [dt.datetime(2027, 1, 8, 16, 20, tzinfo=TAIPEI)]
+        al3 = lambda cmd, **kw: (alerts3.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1]
+        wd3 = self.dc.Ambush1620Watchdog(
+            sr3, '2027-01-08', v1_job, started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI),
+            episode='ep88', now_fn=lambda: t3_box[0], alert_runner=al3,
+        )
+        wd3._fire_missing(trigger='alarm_1620')
+        self.assertEqual(len(alerts3), 1)
+        t3_box[0] = dt.datetime(2027, 1, 8, 16, 22, tzinfo=TAIPEI)
+        self.dc.run_ambush_1617_refetch(
+            v1_job, sr3, self.root / 'runs-p3', episode='ep88', watchdog=wd3,
+            now_fn=lambda: t3_box[0],
+            refetch_runner=fake_refetch_runner,
+            deliver_fn=lambda j, s, **kw: {'status': 'DONE', 'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'files': ['a'], 'skipped': []},
+            alert_runner=al3,
+        )
+        wd3.finish()
+        self.assertEqual([t for t, _ in alerts3], ['週五選股料 16:20 還沒到', '選股料到了'])
+        self.assertIn('16:22', alerts3[1][1])
+
+        # 3. Main() isolation: main stopped skips refetch; refetch exception doesn't change exit code or stdout
+        base = self.root / 'iso-main'
+        (base / 'state').mkdir(parents=True)
+        (base / 'runs').mkdir(parents=True)
+        out_s, err_s = io.StringIO(), io.StringIO()
+        order = []
+        with (
+            patch.object(self.dc.datetime, 'datetime', self._clock_cls(2027, 1, 8, 15, 40)),
+            patch.object(self.dc.platform, 'system', return_value='Darwin'),
+            patch.object(self.dc, 'require_development_host'),
+            patch.object(self.dc, 'DRIVE_API_BASE', None),
+            patch.object(self.dc, 'AMBUSH_1620_WAIT', lambda ev, d: ev.wait(2)),
+            patch.object(self.dc, 'AMBUSH_ALERT_RUNNER', lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')),
+            patch.object(self.dc, 'start_ambush_build', return_value=v1_job),
+            patch.object(self.dc, 'execute_slot', return_value={'status': 'DONE', 'date': '2027-01-08', 'slot': 'fri', 'feed_number': 1, 'episode': 'ep88',
+                                                                'preparation': {'status': 'READY', 'episode': 'ep88', 'core_ready': True},
+                                                                'upload': {'status': 'DONE', 'episode': 'ep88'}}),
+            patch.object(self.dc, 'deliver_ambush_batch', return_value={'status': 'DONE', 'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'files': [], 'skipped': []}),
+            patch.object(self.dc, 'after_feed', side_effect=lambda *a, **kw: (order.append('after_feed'), None)[1]),
+            patch.object(self.dc, 'run_ambush_1617_refetch', side_effect=lambda *a, **kw: (order.append('refetch'), (_ for _ in ()).throw(RuntimeError('boom')))[1]),
+            patch.object(self.dc, 'record_stop_alert'),
+            contextlib.redirect_stdout(out_s),
+            contextlib.redirect_stderr(err_s),
+        ):
+            rc = self.dc.main(['--state-root', str(base / 'state'), '--run-root', str(base / 'runs')])
+        self.assertEqual(rc, 0)
+        self.assertEqual(order, ['after_feed', 'refetch'])
+        self.assertEqual(json.loads(out_s.getvalue())['status'], 'DONE')
+        self.assertIn('RuntimeError', err_s.getvalue())
+
+        # 4. Real deliver_ambush_batch: CONFIRMED_PARTIAL then retry succeeds (0 alerts) vs fails twice (1 mixed alert, no arrived)
+        for label, fail_both in (('real-ok', False), ('real-fail', True)):
+            with self.subTest(label=label):
+                sr_r = self._sr(label) if hasattr(self, '_sr') else (self.root / label)
+                sr_r.mkdir(parents=True, exist_ok=True)
+                alerts_r, calls_r, landed = [], [], set(self.all_names[:3])
+                al_r = lambda cmd, **kw: (alerts_r.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1]
+                class PartialR:
+                    def children(self, p):
+                        if not calls_r:
+                            return []
+                        return [{'id': f'i{i}', 'name': n, 'mime_type': outer.dc.AMBUSH_FEED_MIMES[n], 'trashed': False} for i, n in enumerate(sorted(landed))]
+                    def raw(self, m): return (ref_dir / m['name']).read_bytes()
+                    def close(self): pass
+                outer = self
+                def partial_up(cmd, **kw):
+                    names = [r['relative_path'] for r in json.loads(Path(cmd[cmd.index('--manifest') + 1]).read_text())['files']]
+                    calls_r.append(names)
+                    is_fail = fail_both or (len(calls_r) == 1)
+                    Path(cmd[cmd.index('--receipt') + 1]).write_text(json.dumps(
+                        {'status': 'STOPPED', 'write_state': 'CONFIRMED_PARTIAL', 'error': 'UPLOAD_ERR', 'created': [{}]}
+                        if is_fail else {'status': 'DONE'}
+                    ))
+                    return subprocess.CompletedProcess(cmd, 3 if is_fail else 0, '', '')
+                wd_r = self.dc.Ambush1620Watchdog(
+                    sr_r, '2027-01-08', v1_job, started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI),
+                    episode='ep88', alert_runner=al_r,
+                )
+                wd_r.mark_delivered('ep88')
+                res_r = self.dc.run_ambush_1617_refetch(
+                    v1_job, sr_r, self.root / f'runs-{label}', episode='ep88', watchdog=wd_r,
+                    now_fn=lambda: dt.datetime(2027, 1, 8, 16, 17, tzinfo=TAIPEI),
+                    refetch_runner=fake_refetch_runner,
+                    deliver_fn=lambda j, s, **kw: self.dc.deliver_ambush_batch(j, s, **kw, reader_factory=PartialR, uploader_runner=partial_up, sleep=lambda _: None),
+                    alert_runner=al_r,
+                )
+                wd_r.finish()
+                self.assertEqual(len(calls_r), 2)
+                self.assertEqual(calls_r[1], [n for n in calls_r[0] if n not in landed])
+                if not fail_both:
+                    self.assertEqual(res_r['status'], 'DONE')
+                    self.assertEqual(alerts_r, [])
+                else:
+                    self.assertEqual(len(alerts_r), 1)
+                    self.assertIn('半新半舊', alerts_r[0][1])
+
+    def test_v102_reads_both_v1_missing_day_and_refetched_versions(self):
+        ref_dir = self.root / 'r-v102'
+        mod.refetch_ambush_data(
+            self.v1_dir, ref_dir, air_date='2027-01-08', cache_dir=self.cache_dir, episode='ep88',
+            fetcher=lambda url, **kw: self._make_t86_bytes('20270108', {'9999': 5, '9998': 2}),
+            sleep=lambda _: None, now_taipei=lambda: dt.datetime(2027, 1, 8, 16, 17, tzinfo=TAIPEI),
+        )
+        picks_path = self.root / 'picks.json'
+        picks_path.write_text(json.dumps({
+            '結果': '選股', '誰選的': '寫稿對話', '模型': 'test', '本人說好': '還沒', '空手原因': '',
+            '候選池': [
+                {'代號': '9999', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': '法說'},
+                {'代號': '9998', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '同業'},
+            ],
+            '入選': [{
+                '代號': '9999', '入選理由': '測試', '下週催化': '線上法說', '催化日期': '2027-01-12',
+                '催化出處': 'https://example.test/ev9999', '和同業比': '穩定', '失效條件': '下修',
+            }],
+        }, ensure_ascii=False), encoding='utf-8')
+        v102 = ROOT / 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.2.py'
+        for label, d_dir, exp_fw, exp_tw, exp_f, exp_t in (
+            ('v1', self.v1_dir, None, None, [10, 10, 10, 10, None], [1, 2, 3, 4, None]),
+            ('refetch', ref_dir, 50, 15, [10, 10, 10, 10, 10], [1, 2, 3, 4, 5]),
+        ):
+            with self.subTest(version=label):
+                out_w = self.root / f'v102-{label}'
+                lr = subprocess.run([sys.executable, '-I', str(v102), '查', '--data', str(d_dir), '9999'], capture_output=True, text=True)
+                self.assertEqual(lr.returncode, 0, lr.stdout + lr.stderr)
+                cr = subprocess.run([sys.executable, '-I', str(v102), '檢查', '--data', str(d_dir), '--picks', str(picks_path)], capture_output=True, text=True)
+                self.assertEqual(cr.returncode, 0, cr.stdout + cr.stderr)
+                wr = subprocess.run([sys.executable, '-I', str(v102), '寫出', '--data', str(d_dir), '--picks', str(picks_path), '--out', str(out_w)], capture_output=True, text=True)
+                self.assertEqual(wr.returncode, 0, wr.stdout + wr.stderr)
+                card = json.loads((out_w / '偷偷埋伏-圖卡.json').read_text(encoding='utf-8'))[0]
+                self.assertEqual((card['f_week'], card['t_week'], card['f'], card['t']), (exp_fw, exp_tw, exp_f, exp_t))
+
+
 if __name__ == '__main__':
     unittest.main()
