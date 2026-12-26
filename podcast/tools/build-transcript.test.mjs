@@ -841,10 +841,17 @@ const JP102_NEW_RULES = [
   ['臺子進空單', '臺指期淨空單'],
   ['臺子級金紅單', '臺指期淨空單'],
   ['臺子期清空單', '臺指期淨空單'],
-  ['信華', '信驊'],
+  ['信華這', '信驊這'],
+  ['信華一直', '信驊一直'],
+  ['信華在', '信驊在'],
+  ['信華的', '信驊的'],
+  ['一下信華', '一下信驊'],
+  ['覺得信華', '覺得信驊'],
+  ['手上有信華', '手上有信驊'],
   ['法蘇會', '法說會'],
   ['法稅還沒', '法說還沒'],
-  ['本一筆', '本益比'],
+  ['當然本一筆', '當然本益比'],
+  ['用本一筆', '用本益比'],
   ['本盈一筆', '本益比'],
   ['的財策', '的財測'],
   ['財策它', '財測它'],
@@ -854,7 +861,7 @@ const JP102_NEW_RULES = [
   ['上市上位公司', '上市上櫃公司'],
   ['會籤', '會簽'],
   ['籤不籤', '簽不簽'],
-  ['籤什麼', '簽什麼'],
+  ['川普籤', '川普簽'],
   ['可以籤', '可以簽'],
   ['所以籤', '所以簽'],
   ['美日籤', '美日簽'],
@@ -886,11 +893,10 @@ const JP102_NEW_RULES = [
   ['佩達', '輝達'],
   ['中華治安', '中華資安'],
   ['就做治安的', '就做資安的'],
-  ['疊不到1%', '跌不到1%'],
   ['疊不到9%', '跌不到9%'],
   ['股價疊那麼多', '股價跌那麼多'],
   ['股價疊成這樣', '股價跌成這樣'],
-  ['不可能再疊', '不可能再跌'],
+  ['疊到不可能再疊', '跌到不可能再跌'],
   ['都疊兩層以上', '都跌兩成以上'],
   ['這兩根疊挺', '這兩根跌停'],
   ['投信到貨', '投信倒貨'],
@@ -987,6 +993,12 @@ const JP102_MUST_NOT_CHANGE = [
   '回答這個問題',
   '臺子上放了東西',
   '舞臺子彈打不穿',
+  '我相信華邦電',
+  '投信華新科買超',
+  '把成本一筆一筆列出來',
+  '抽籤什麼時候扣款',
+  '持股重疊不到1%',
+  'HBM不可能再疊上去',
 ]
 
 function formatSrtTime(sec) {
@@ -996,14 +1008,14 @@ function formatSrtTime(sec) {
   return `${h}:${m}:${s},000`
 }
 
-test('真實 asr-fixes.json：317 條新增規則命中正確、117 句保護例句不變、群聯貿聯不被吃字', () => {
+test('真實 asr-fixes.json：323 條新增規則命中正確、123 句保護例句不變、群聯貿聯不被吃字', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'build-transcript-real-fixes-'))
   try {
     const ep = path.join(root, 'ep99')
     mkdirSync(ep, { recursive: true })
     assert.equal(JP85_NEW_RULES.length, 209)
-    assert.equal(JP102_NEW_RULES.length, 108)
-    assert.equal(JP102_MUST_NOT_CHANGE.length, 39)
+    assert.equal(JP102_NEW_RULES.length, 114)
+    assert.equal(JP102_MUST_NOT_CHANGE.length, 45)
     const batchRules = [...JP85_NEW_RULES, ...JP102_NEW_RULES]
     const mustNotChange = [...JP85_MUST_NOT_CHANGE, ...JP102_MUST_NOT_CHANGE]
     const cueTexts = [
@@ -1021,7 +1033,7 @@ test('真實 asr-fixes.json：317 條新增規則命中正確、117 句保護例
 
     const timing = JSON.parse(readFileSync(path.join(ep, 'transcript-timing.json'), 'utf8'))
     assert.equal(timing.collapsed_duplicate_cues, 0)
-    assert.equal(timing.cues.length, 435)
+    assert.equal(timing.cues.length, 447)
 
     batchRules.forEach(([from, to], i) => {
       const actual = timing.cues[i].text
@@ -1042,7 +1054,7 @@ test('真實 asr-fixes.json：317 條新增規則命中正確、117 句保護例
   }
 })
 
-test('真實 asr-fixes.json：全部 375 條 global 規則套完符合表值且整套重跑結果不變', () => {
+test('真實 asr-fixes.json：全部 381 條 global 規則套完符合表值且整套重跑結果不變', () => {
   const fixTable = JSON.parse(readFileSync(path.join(toolsDir, 'asr-fixes.json'), 'utf8'))
   const sortedGlobal = fixTable.global
     .filter(([from, to]) => from !== to)
@@ -1097,8 +1109,8 @@ test('真實 asr-fixes.json：保留原 58 條、里程移至 ep42、3 條移出
   const fixTable = JSON.parse(readFileSync(path.join(toolsDir, 'asr-fixes.json'), 'utf8'))
   assert.deepEqual(fixTable.global.slice(0, 58), ORIGINAL_GLOBAL_FIXES)
   assert.deepEqual(fixTable.global.slice(58, 267), JP85_NEW_RULES)
-  assert.deepEqual(fixTable.global.slice(267, 375), JP102_NEW_RULES)
-  assert.equal(fixTable.global.length, 375)
+  assert.deepEqual(fixTable.global.slice(267, 381), JP102_NEW_RULES)
+  assert.equal(fixTable.global.length, 381)
 
   assert.equal(fixTable.global.some(([from]) => from === '里程'), false, 'global 不應再有 里程')
   assert.equal(fixTable.ep42.some(([from, to]) => from === '里程' && to === '力成'), true, 'ep42 應保留 里程→力成')
