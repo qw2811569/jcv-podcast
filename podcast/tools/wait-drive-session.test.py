@@ -1236,4 +1236,179 @@ if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(res.status)) process.exitC
                 self.assertIn('SOURCE_REFERENCE_BINDING_MISMATCH', stopped['brief_reason'])
 
 
+class SnapshotKeepLastTest(unittest.TestCase):
+    """Minimal keep-last snapshot pruning tests (fake ep9999 / code 9999, offline)."""
+
+    def _helper(self):
+        return NumbersFirstSupplementTest()
+
+    def _snap(self, *, tick=1, numbers=False, brief=False, date='2026-11-04', slot='wed'):
+        extra = {'ep9999/holdings-source.md': f'fake holdings code=9999 tick={tick}\n'}
+        return self._helper()._snapshot(date=date, slot=slot, episode='ep9999',
+                                        numbers=numbers, research=brief, extra=extra)
+
+    def _run_wed(self, root, runner, *, hour=16, minute=0, mac_local=False, extra_args=()):
+        methods = self._helper()._make_methods(root)
+        clock = [0]
+        route = ['--mac-local'] if mac_local else ['--bridge-exec', str(root / 'unused')]
+        args = [*route, '--root', str(root / 'runs'), '--method-root', str(methods),
+                '--episode', 'auto', '--air-date', '2026-11-04', '--slot', 'wed', *extra_args]
+        stderr_buf = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr_buf):
+            rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, hour, minute, tzinfo=m.TAIPEI),
+                        now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+        run_dir = next(p for p in (root / 'runs').iterdir() if p.is_dir())
+        return rc, run_dir, stderr_buf.getvalue()
+
+    def _pruned(self, run_dir):
+        log = run_dir / 'snapshot-pruned.jsonl'
+        return [json.loads(line) for line in log.read_text().splitlines() if line.strip()] if log.exists() else []
+
+    def test_six_collects_keep_only_last_and_log_five(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sizes = {}
+            def runner(cmd, **kw):
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    idx = len(sizes) + 1
+                    raw = json.dumps(self._snap(tick=idx)).encode()
+                    out = Path(cmd[cmd.index('--out') + 1]); out.write_bytes(raw)
+                    sizes[out.name] = len(raw)
+                    return subprocess.CompletedProcess(cmd, 0, b'ok', b'')
+                return subprocess.run(cmd, **kw)
+            rc, run_dir, _ = self._run_wed(Path(tmp), runner, hour=16, minute=0)
+            self.assertEqual(rc, 0)
+            self.assertEqual(sorted(p.name for p in run_dir.glob('*-snapshot.json')), ['06-snapshot.json'])
+            rows = self._pruned(run_dir)
+            self.assertEqual(len(rows), 5)
+            for idx, row in enumerate(rows, 1):
+                self.assertEqual((row['file'], row['bytes'], row['kept']),
+                                 (f'{idx:02d}-snapshot.json', sizes[f'{idx:02d}-snapshot.json'], f'{idx + 1:02d}-snapshot.json'))
+                self.assertTrue(row['at'])
+
+    def test_fifth_succeeds_sixth_fails_ships_fifth(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            written = {}
+            def runner(cmd, **kw):
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    idx = len(written) + 1
+                    out = Path(cmd[cmd.index('--out') + 1])
+                    if idx == 6:
+                        written['06'] = b''
+                        out.with_name(out.stem + '-error.json').write_text(json.dumps({
+                            'stage': 'batch-1', 'closedObserved': True, 'exitCode': 1,
+                            'transient_source_drift': 'SOURCE_ABSENT_ANCHOR_CHANGED: ep9999/cowork/brief.research.json',
+                        }))
+                        return subprocess.CompletedProcess(cmd, 1, b'', b'FORMAL_READER_FAILED')
+                    raw = json.dumps(self._snap(tick=idx)).encode()
+                    out.write_bytes(raw); written[out.name] = raw
+                    return subprocess.CompletedProcess(cmd, 0, b'ok', b'')
+                return subprocess.run(cmd, **kw)
+            rc, run_dir, _ = self._run_wed(Path(tmp), runner, hour=16, minute=0)
+            self.assertEqual(rc, 0)
+            self.assertEqual(sorted(p.name for p in run_dir.glob('*-snapshot.json')), ['05-snapshot.json'])
+            ready = json.loads((run_dir / 'ready.json').read_text())
+            self.assertEqual(Path(ready['formal_snapshot']).name, '05-snapshot.json')
+            self.assertEqual(hashlib.sha256(written['05-snapshot.json']).hexdigest(), ready['formal_snapshot_sha256'])
+
+    def test_source_drift_resets_last_snapshot_and_never_ships_old(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); formal = root / 'formal'; helper = self._helper()
+            helper._write_formal_tree(formal, episode='ep9999', date='2026-11-04', slot='wed', pin_mode='absent')
+            for rel in ('ep9999/sector-board.json', 'ep9999/market-pack.json', 'ep9999/deliverables.json'):
+                (formal / rel).unlink()
+            calls = [0]
+            def runner(cmd, **kw):
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    calls[0] += 1
+                    if calls[0] == 1:
+                        return helper._run_mac_local_real(formal, cmd, **kw)
+                    out = Path(cmd[cmd.index('--out') + 1])
+                    diag = out.with_name(out.stem + '-batch-1.json')
+                    trans = out.with_name(out.stem + '-batch-1-transport.json')
+                    reason = 'SOURCE_CHANGED_DURING_READ: ep9999/editorial-intake-sources/research/r.json'
+                    rcpt = {'source_route': 'mac-local/v1', 'closedObserved': True, 'exitCode': 1, 'models': 0, 'external_mutations': 0}
+                    diag.write_text(json.dumps({'reason': reason, 'episode': 'ep9999'}))
+                    trans.write_text(json.dumps(rcpt))
+                    out.with_name(out.stem + '-error.json').write_text(json.dumps({
+                        **rcpt, 'stage': 'batch-1', 'reason': reason, 'episode': 'ep9999',
+                        'air_date': '2026-11-04', 'slot': 'wed', 'temporary': False,
+                        'isolated_output': str(diag), 'isolated_transport': str(trans),
+                    }))
+                    return subprocess.CompletedProcess(cmd, 1, b'', b'FORMAL_READER_FAILED')
+                return helper._run_mac_local_real(formal, cmd, **kw)
+            rc, run_dir, _ = self._run_wed(root, runner, hour=16, minute=20, mac_local=True)
+            self.assertEqual(rc, 3)
+            self.assertFalse((run_dir / 'ready.json').exists())
+            self.assertFalse(list(run_dir.rglob('upload-manifest.json')))
+            self.assertEqual(sorted(p.name for p in run_dir.glob('*-snapshot.json')), ['01-snapshot.json'])
+            self.assertEqual(self._pruned(run_dir), [])
+
+    def test_nobrief_keeps_active_snapshot_and_ready_sha_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); formal = root / 'formal'; helper = self._helper()
+            helper._write_formal_tree(formal, episode='ep9999', date='2026-11-04', slot='wed', pin_mode='bad_episode')
+            rc, run_dir, _ = self._run_wed(root, lambda cmd, **kw: helper._run_mac_local_real(formal, cmd, **kw),
+                                           hour=15, minute=35, mac_local=True)
+            self.assertEqual(rc, 0)
+            ready = json.loads((run_dir / 'ready.json').read_text())
+            pinned = Path(ready['formal_snapshot'])
+            self.assertEqual(pinned.name, '01-nobrief-snapshot.json')
+            self.assertTrue(pinned.is_file())
+            self.assertEqual(hashlib.sha256(pinned.read_bytes()).hexdigest(), ready['formal_snapshot_sha256'])
+            self.assertEqual(sorted(p.name for p in run_dir.glob('*-snapshot.json')), ['01-nobrief-snapshot.json'])
+            self.assertEqual([r['file'] for r in self._pruned(run_dir)], ['01-snapshot.json'])
+
+    def test_unlink_permission_error_logs_and_finishes(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            tick = [0]
+            def runner(cmd, **kw):
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    tick[0] += 1
+                    Path(cmd[cmd.index('--out') + 1]).write_text(json.dumps(self._snap(tick=tick[0], numbers=(tick[0] >= 2))))
+                    return subprocess.CompletedProcess(cmd, 0, b'ok', b'')
+                return subprocess.run(cmd, **kw)
+            with patch.object(Path, 'unlink', side_effect=PermissionError(13, 'Permission denied')):
+                rc, run_dir, stderr = self._run_wed(Path(tmp), runner, hour=15, minute=35)
+            self.assertEqual(rc, 0)
+            self.assertEqual(Path(json.loads((run_dir / 'ready.json').read_text())['formal_snapshot']).name, '02-snapshot.json')
+            self.assertIn('SNAPSHOT_PRUNE_FAILED 01-snapshot.json PermissionError', stderr)
+
+    def test_supplement_timeout_keeps_and_ships_previous_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); helper = self._helper(); methods = helper._make_methods(root)
+            snap1 = self._snap(tick=1, numbers=True)
+            snap_late = self._helper()._snapshot(
+                date='2026-11-04', slot='wed', episode='ep9999', numbers=True, research=False,
+                extra={'ep9999/late.json': {'code': '9999'}},
+            )
+            prev = helper._build_pack1(root / 'p1', methods, snap1)
+            clock = [0]; reads = []
+            def runner(cmd, **kw):
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    reads.append(clock[0])
+                    if len(reads) >= 3:
+                        clock[0] += 300
+                        raise subprocess.TimeoutExpired(cmd, kw['timeout'])
+                    Path(cmd[cmd.index('--out') + 1]).write_text(json.dumps(snap1 if len(reads) == 1 else snap_late))
+                    return subprocess.CompletedProcess(cmd, 0, b'ok', b'')
+                return subprocess.run(cmd, **kw)
+            args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'supp'),
+                    '--method-root', str(methods), '--episode', 'ep9999', '--air-date', '2026-11-04',
+                    '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, 17, 0, tzinfo=m.TAIPEI),
+                            now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+            self.assertEqual(rc, 0)
+            run_dir = next(p for p in (root / 'supp').iterdir() if p.is_dir())
+            ready = json.loads((run_dir / 'ready.json').read_text())
+            self.assertEqual((ready['status'], ready['send_reason'], Path(ready['formal_snapshot']).name),
+                             ('READY_PARTIAL', 'cutoff', '02-snapshot.json'))
+            self.assertTrue(Path(ready['formal_snapshot']).is_file())
+            self.assertEqual(hashlib.sha256(Path(ready['formal_snapshot']).read_bytes()).hexdigest(),
+                             ready['formal_snapshot_sha256'])
+            self.assertEqual(sorted(p.name for p in run_dir.glob('*-snapshot.json')), ['02-snapshot.json'])
+            self.assertEqual([r['file'] for r in self._pruned(run_dir)], ['01-snapshot.json'])
+
+
 if __name__ == '__main__': unittest.main()

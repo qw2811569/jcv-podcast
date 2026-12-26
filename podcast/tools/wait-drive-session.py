@@ -220,6 +220,21 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     local_reason = None
     brief_reason = None
 
+    def drop_superseded(previous, current):
+        """Remove only the capture this run just replaced; failing here must never affect the feed."""
+        if previous is None or previous == current:
+            return
+        try:
+            size = previous.stat().st_size
+            previous.unlink()
+            with (run / 'snapshot-pruned.jsonl').open('a') as output:
+                output.write(json.dumps({
+                    'file': previous.name, 'bytes': size, 'kept': current.name,
+                    'at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                }) + '\n')
+        except OSError as error:
+            print(f'SNAPSHOT_PRUNE_FAILED {previous.name} {type(error).__name__}', file=sys.stderr, flush=True)
+
     def save_stop(stopped):
         stopped.update(air_date=args.air_date, slot=args.slot,
                        date_label=start_at.strftime('%Y-%m-%d(%a)'),
@@ -372,7 +387,9 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 brief_reason = fallback_reason
                 raise SystemExit('PINNED_EPISODE_CHANGED')
             history.episode = pinned_episode
+            previous_snapshot = last_snapshot
             last_snapshot = fb_snapshot
+            drop_superseded(previous_snapshot, fb_snapshot)
             local_reason = None
             prep_cmd = build_prepare_command(fb_snapshot, fb_output, args.air_date,
                                              deadline_reached=(force_deadline_reached or final or now() >= deadline))
@@ -577,7 +594,10 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     return handle_brief_failure(prep_reason, brief_is_present=(brief_row is not None))
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
             if index == 0:
-                last_snapshot = snapshot
+                if pinned_episode is None or details.get('episode') == pinned_episode:
+                    previous_snapshot = last_snapshot
+                    last_snapshot = snapshot
+                    drop_superseded(previous_snapshot, snapshot)
                 local_reason = None
                 brief_reason = None
                 last.pop('brief_reason', None)
