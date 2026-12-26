@@ -742,7 +742,7 @@ test('JP-83 同類端點：tradingIndex 缺當日列、insti/summary 空表、in
     assert.doesNotMatch(child.stderr, /TPEX_NOT_PUBLISHED/, child.stderr)
     assert.match(child.stderr, /tradingIndex 月表找不到目標交易日/, child.stderr)
   }
-  // 2) insti/summary 當日空表 → 重試；錯日不重試（collector 不擋空彙總表，由 checker 擋，但絕不可標成 TPEX_NOT_PUBLISHED）
+  // 2) insti/summary 當日空表 → 重試；錯日不重試（錯日空表由 collector 直接擋下，不標成 TPEX_NOT_PUBLISHED）
   const emptyInstiSummary = (roc) => ({
     tables: [{ title: '', subtitle: '', date: roc, fields: ['單位名稱', '買進金額(元)', '賣出金額(元)', '買賣超(元)'], data: [] }],
   })
@@ -1383,3 +1383,77 @@ test('JP-93 2d：週三 T86 晚到（即使 BFI82U 忙線）→ --recording 照�
   assert.equal(pack.extensions.recording_freshness.price_as_of, '2026-08-17')
   assert.equal(pack.extensions.recording_freshness.institutional_as_of, '2026-08-14')
 })
+
+function writeNonCacheFetchPreload(root, fixedIso, cacheDir, routes) {
+  const preload = path.join(root, 'non-cache-fetch-preload.mjs')
+  fs.writeFileSync(preload, `
+import fs from 'node:fs'
+import path from 'node:path'
+const RealDate = globalThis.Date
+const FIXED_MS = RealDate.parse(${JSON.stringify(fixedIso)})
+class FrozenDate extends RealDate {
+  constructor(...args) {
+    if (args.length === 0) super(FIXED_MS)
+    else super(...args)
+  }
+  static now() { return FIXED_MS }
+}
+globalThis.Date = FrozenDate
+const cacheDir = ${JSON.stringify(cacheDir)}
+const routes = ${JSON.stringify(routes)}
+globalThis.fetch = async (url) => {
+  const s = String(url)
+  for (const [needle, fileOrJson] of routes) {
+    if (s.includes(needle)) {
+      const body = typeof fileOrJson === 'string'
+        ? fs.readFileSync(path.join(cacheDir, fileOrJson), 'utf8')
+        : JSON.stringify(fileOrJson)
+      return new Response(body, {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    }
+  }
+  throw new Error('Unexpected fetch in non-cache mock test: ' + s)
+}
+`)
+  return preload
+}
+
+for (const [label, kind, payload] of [
+  ['TWSE BFI82U', 'bfi', { stat: '尚未發布', data: [] }],
+  ['TPEx insti/summary', 'tpex_insti', { stat: '尚未發布', tables: [{ data: [] }] }],
+]) {
+  test(`JP-93 2e（非 cache fetch）：${label} 回 stat="尚未發布" → exit 1、stderr 有「抓取失敗」且完全不含「尚未發布／尚未公布」`, (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), `jp93-2e-${kind}-`))
+    cleanupDir(t, root)
+    const fixture = installCollectorFixture(root)
+    const cacheDir = path.join(fixture.podcastDir, '.cache/official')
+    seedCollectorDay(cacheDir, '2026-08-03', { close: 24900 })
+    seedCollectorDay(cacheDir, '2026-08-17', { close: 25100, t86Published: true })
+    const routes = [
+      ['mopsfin_t187ap03_O', 'tpex_master.json'],
+      ['MI_INDEX?date=20260817', 'mi_20260817.json'],
+      ['FMTQIK?response=json&date=20260817', 'fmtqik_20260817.json'],
+      ['BFI82U?dayDate=20260817', kind === 'bfi' ? payload : 'bfi_20260817.json'],
+      ['T86?date=20260817', 't86_20260817.json'],
+      ['highlight?date=115/08/17', 'tpex_hl_20260817.json'],
+      ['dailyQuotes?date=115/08/17', 'tpex_q_20260817.json'],
+      ['tradingIndex?date=115%2F08%2F17', 'tpex_index_20260817.json'],
+      ['insti/summary?type=Daily&date=115/08/17', kind === 'tpex_insti' ? payload : 'tpex_insti_20260817.json'],
+      ['insti/dailyTrade?date=115%2F08%2F17', 'tpex_detail_20260817.json'],
+    ]
+    const preload = writeNonCacheFetchPreload(root, '2026-08-17T16:00:00+08:00', cacheDir, routes)
+    const { child, outDir } = runCollectorWithArgs(fixture, root, {
+      args: ['--sessions', '2026-08-03,2026-08-17'],
+      postcloseDate: '2026-08-17',
+      offline: false,
+      preload,
+    })
+    assert.equal(child.status, 1, child.stdout + child.stderr)
+    assert.equal(fs.existsSync(path.join(outDir, 'market-pack.draft.json')), false)
+    assert.match(child.stderr, /抓取失敗/, child.stderr)
+    assert.doesNotMatch(child.stderr, /尚未發布|尚未公布/, child.stderr)
+    assert.doesNotMatch(child.stderr, /MARKET_PACK_FAILURE/, child.stderr)
+  })
+}

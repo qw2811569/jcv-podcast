@@ -115,8 +115,9 @@ const hourTaipei = Number(nowTaipei.slice(11, 13))
 // 法人數值改版，而舊 HTTP cache 因 key 日期相同仍回舊 payload。
 // 每次重建 pack 都強制刷新最近 7 個日曆日；更早的歷史 raw 仍由 content hash 重現。
 const mutableSessionFloor = isoAddDays(todayTaipei, -7)
-const fetchSessionOfficial = (url, cacheKey, iso) => fetchOfficial(url, cacheKey, {
+const fetchSessionOfficial = (url, cacheKey, iso, extra = {}) => fetchOfficial(url, cacheKey, {
   forceRefresh: iso >= mutableSessionFloor && iso <= todayTaipei,
+  ...extra,
 })
 
 const errors = []
@@ -410,6 +411,7 @@ async function collectTwse(iso) {
       `https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=${ymd(iso)}&type=day&response=json`,
       `bfi_${ymd(iso)}`,
       iso,
+      { logNoDataStat: false },
     )
     bfi = bfiResult.json
     bfiRawSha256 = bfiResult.raw_sha256
@@ -602,6 +604,7 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
       `https://www.tpex.org.tw/www/zh-tw/insti/summary?type=Daily&date=${roc}&response=json`,
       `tpex_insti_${ymd(iso)}`,
       iso,
+      { logNoDataStat: false },
     )
     ins = insResult.json
     insRawSha256 = insResult.raw_sha256
