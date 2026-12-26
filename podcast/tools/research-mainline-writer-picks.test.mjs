@@ -3065,7 +3065,7 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
     assert.match(sent[0].body, /跟發出去的 3 份都對過/)
   }
 
-  // (4) Upload receipts: STOPPED and missing skipped; retry DONE accepted
+  // (4) Upload receipts: STOPPED and missing skipped (all share matching eventDate); retry DONE & timestamped retry DONE accepted
   {
     const f = mkEp88()
     const sharedRaw = Buffer.from('{"stat":"OK","date":"2027-01-08"}')
@@ -3082,11 +3082,11 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
       },
     })
     writeIssuedAmbushRun(f.runsDir, '2027-01-08-ambush-feed-2', {
-      generatedAt: '2027-01-08T18:50:00+08:00', eventDate: '2027-01-15',
+      generatedAt: '2027-01-08T18:50:00+08:00', eventDate: '2027-01-12',
       receipts: { 'drive-api-upload': { status: 'STOPPED' } },
     })
     writeIssuedAmbushRun(f.runsDir, '2027-01-08-ambush-feed-2-20270108T110000123456Z', {
-      generatedAt: '2027-01-08T19:00:00+08:00', eventDate: '2027-01-15',
+      generatedAt: '2027-01-08T19:00:00+08:00', eventDate: '2027-01-12',
       writeUploadFiles: false,
     })
     writeRound(f.root, 'ep88', 0, {
@@ -3100,6 +3100,21 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
     })
     assert.equal(res.status, 'VERIFIED_OK', JSON.stringify(res.errors))
     assert.match(res.data_source?.label ?? '', new RegExp(`補抓版（16:22）.*${retryOk.manifestSha12}`))
+
+    // Timestamped retry DONE receipt is also accepted
+    const tsRetryOk = writeIssuedAmbushRun(f.runsDir, '2027-01-08-ambush-feed-2-20270108T111000123456Z', {
+      generatedAt: '2027-01-08T19:10:00+08:00', eventDate: '2027-01-12',
+      receipts: {
+        'drive-api-upload': { status: 'STOPPED' },
+        'drive-api-upload-20270108T111000123456Z-retry': { status: 'DONE' },
+      },
+    })
+    const resTs = await runWriterPicks({
+      podcastDir: f.root, mode: 'verify', episode: 'ep88', now: new Date('2027-01-08T19:12:00+08:00'),
+      priorYearCalendar: f.priorCal, env: f.env, notify: makeFakeNotify().notify,
+    })
+    assert.equal(resTs.status, 'VERIFIED_OK', JSON.stringify(resTs.errors))
+    assert.match(resTs.data_source?.label ?? '', new RegExp(`晚上版（19:10）.*${tsRetryOk.manifestSha12}`))
   }
 
   // (5) Other date / wrong last_close_date ignored; timestamped rerun names recognized
@@ -3256,7 +3271,7 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
     const pinnedBytes = fs.readFileSync(dataManifestPath)
     assert.equal(sha(pinnedBytes), v2.manifestSha)
 
-    // Newer feed-2 rerun arrives after issuance -> must NOT replace pinned data
+    // Newer feed-2 rerun arrives after issuance -> must NOT replace pinned data, and attribution must stay 晚上版 (18:50)
     writeIssuedAmbushRun(f.runsDir, '2027-01-08-ambush-feed-2-20270108T133000000000Z', {
       generatedAt: '2027-01-08T21:30:00+08:00', eventDate: '2027-01-12',
       rawCloseBytes: Buffer.from('{"stat":"OK","date":"2027-01-08","v":"late"}'),
@@ -3266,13 +3281,31 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
       priorYearCalendar: f.priorCal, env: f.env, notify: makeFakeNotify().notify,
     })
     assert.equal(after.status, 'ALREADY_ISSUED')
+    assert.match(after.data_source?.label ?? '', new RegExp(`晚上版（18:50）.*${v2.manifestSha12}`))
+    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep88.md`), 'utf8'), new RegExp(`晚上版（18:50）.*${v2.manifestSha12}`))
     const { verifyWriterPicks } = await import('./lib/research-mainline-writer-picks.mjs')
     const direct = await verifyWriterPicks({
       podcastDir: f.root, episode: 'ep88', now: new Date('2027-01-08T21:35:00+08:00'),
       priorYearCalendar: f.priorCal, env: f.env,
     })
     assert.equal(direct.ok, true, JSON.stringify(direct.errors))
+    assert.match(direct.data_source?.label ?? '', new RegExp(`晚上版（18:50）.*${v2.manifestSha12}`))
     assert.deepEqual(fs.readFileSync(dataManifestPath), pinnedBytes, 'pinned ambush-data must not be overwritten')
+
+    // Post-issuance new round Telegram alert also retains data_source
+    writeRound(f.root, 'ep88', 1, {
+      review: buildEp88Review({ eventDate: '2027-01-12' }),
+      script: '本週提到測試甲九與測試乙八。',
+      at: '2027-01-08T13:40:00.000000+00:00',
+    })
+    const nPost = makeFakeNotify()
+    const afterNewRound = await runWriterPicks({
+      podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-08T21:42:00+08:00'),
+      priorYearCalendar: f.priorCal, env: f.env, notify: nPost.notify,
+    })
+    assert.equal(afterNewRound.status, 'ALREADY_ISSUED')
+    assert.equal(nPost.sent.length, 1)
+    assert.match(nPost.sent[0].body, new RegExp(`晚上版（18:50）.*${v2.manifestSha12}`))
   }
 
   // (9) Existing degraded-financials rule still applies to delivered runs
@@ -3299,6 +3332,116 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
     const iss = JSON.parse(fs.readFileSync(path.join(f.root, 'ep88/research-mainline-shadow-issuance.json'), 'utf8'))
     assert.ok(iss.unverified_notes.includes('財報沒核對：官方來源沒抓到'))
     assert.ok(sent.some(a => a.body.includes('財報沒核對：官方來源沒抓到')))
+  }
+
+  // (10) Round 1 review regressions:
+  //   - Blocker: degraded run must NEVER override a complete run's VERIFY_FAILED (both orderings)
+  //   - Major: reusing cached data after runs dir disappears keeps original source attribution
+  //   - Minor: replacing a complete version with a degraded version clears stale ambush-data-ready receipt
+  {
+    // Case A: complete feed-2 (fails IDENTITY 3,900 != 3,300) + degraded feed-1
+    const fA = mkEp88()
+    writeIssuedAmbushRun(fA.runsDir, '2027-01-08-ambush-feed-1', {
+      generatedAt: '2027-01-08T15:50:00+08:00', eventDate: '2027-01-12',
+      extraSources: [{ '欄位': '上櫃季損益 2026Q3', '狀態': 'failed', '原因': 'MOPS timeout' }],
+    })
+    const v2A = writeIssuedAmbushRun(fA.runsDir, '2027-01-08-ambush-feed-2', {
+      generatedAt: '2027-01-08T18:50:00+08:00', eventDate: '2027-01-12',
+    })
+    writeRound(fA.root, 'ep88', 0, {
+      review: buildEp88Review({ eventDate: '2027-01-12', currFin: '2026第三季：營收 3,900千元、毛利率 30%、營益率 15%' }),
+      script: '本週提到測試甲九與測試乙八。',
+      at: '2027-01-08T09:00:00.000000+00:00',
+    })
+    const resA = await runWriterPicks({
+      podcastDir: fA.root, mode: 'scheduled', now: new Date('2027-01-08T21:10:00+08:00'),
+      priorYearCalendar: fA.priorCal, env: fA.env, notify: makeFakeNotify().notify,
+    })
+    assert.equal(resA.status, 'VERIFY_FAILED')
+    assert.ok(resA.errors.some(e => e.code === 'IDENTITY'))
+    assert.match(resA.data_source?.label ?? '', new RegExp(`晚上版（18:50）.*${v2A.manifestSha12}.*跟發出去的 2 份都對過`))
+    assert.equal(fs.existsSync(path.join(fA.root, 'ep88/research-mainline-shadow-issuance.json')), false)
+
+    // Case B: degraded feed-2 (would pass with unverified) + complete feed-1 (fails IDENTITY 3,900 != 3,300)
+    const fB = mkEp88()
+    const v1B = writeIssuedAmbushRun(fB.runsDir, '2027-01-08-ambush-feed-1', {
+      generatedAt: '2027-01-08T15:50:00+08:00', eventDate: '2027-01-12',
+    })
+    writeIssuedAmbushRun(fB.runsDir, '2027-01-08-ambush-feed-2', {
+      generatedAt: '2027-01-08T18:50:00+08:00', eventDate: '2027-01-12',
+      extraSources: [{ '欄位': '上櫃季損益 2026Q3', '狀態': 'failed', '原因': 'MOPS timeout' }],
+    })
+    writeRound(fB.root, 'ep88', 0, {
+      review: buildEp88Review({ eventDate: '2027-01-12', currFin: '2026第三季：營收 3,900千元、毛利率 30%、營益率 15%' }),
+      script: '本週提到測試甲九與測試乙八。',
+      at: '2027-01-08T09:00:00.000000+00:00',
+    })
+    const resB = await runWriterPicks({
+      podcastDir: fB.root, mode: 'scheduled', now: new Date('2027-01-08T21:10:00+08:00'),
+      priorYearCalendar: fB.priorCal, env: fB.env, notify: makeFakeNotify().notify,
+    })
+    assert.equal(resB.status, 'VERIFY_FAILED')
+    assert.ok(resB.errors.some(e => e.code === 'IDENTITY'))
+    assert.match(resB.data_source?.label ?? '', new RegExp(`第一版（15:50）.*${v1B.manifestSha12}.*跟發出去的 2 份都對過`))
+    assert.equal(fs.existsSync(path.join(fB.root, 'ep88/research-mainline-shadow-issuance.json')), false)
+
+    // Case C: Reuse after runs dir disappears keeps original 第一版 attribution;
+    //         replacing complete feed-1 with degraded feed-2 clears stale ambush-data-ready receipt.
+    const fC = mkEp88()
+    const v1C = writeIssuedAmbushRun(fC.runsDir, '2027-01-08-ambush-feed-1', {
+      generatedAt: '2027-01-08T15:52:00+08:00', eventDate: '2027-01-12',
+    })
+    writeRound(fC.root, 'ep88', 0, {
+      review: buildEp88Review({ eventDate: '2027-01-12' }),
+      script: '本週提到測試甲九與測試乙八。',
+      at: '2027-01-08T09:00:00.000000+00:00',
+    })
+    const v18C = await runWriterPicks({
+      podcastDir: fC.root, mode: 'scheduled', now: new Date('2027-01-08T18:30:00+08:00'),
+      priorYearCalendar: fC.priorCal, env: fC.env, notify: makeFakeNotify().notify,
+    })
+    assert.equal(v18C.status, 'VERIFIED_OK')
+    const readyFile = path.join(fC.root, 'data/mainline-writer-picks/ep88/ambush-data-ready-2027-01-08.json')
+    assert.equal(fs.existsSync(readyFile), true)
+
+    // Point PODCAST_DRIVE_FEED_RUNS at empty dir -> reuses data/ambush-data/2027-01-08/ with original 第一版 label
+    const emptyRuns = path.join(os.tmpdir(), `jp101-empty-c-${process.pid}`)
+    const v20C = await runWriterPicks({
+      podcastDir: fC.root, mode: 'scheduled', now: new Date('2027-01-08T20:10:00+08:00'),
+      priorYearCalendar: fC.priorCal, env: { ...fC.env, PODCAST_DRIVE_FEED_RUNS: emptyRuns }, notify: makeFakeNotify().notify,
+    })
+    assert.equal(v20C.status, 'VERIFIED_OK')
+    assert.match(v20C.data_source?.label ?? '', new RegExp(`第一版（15:52）.*${v1C.manifestSha12}`))
+
+    // Replace with degraded feed-2 (and draft writing 缺件) -> readyFile must be removed!
+    const fD = mkEp88()
+    writeIssuedAmbushRun(fD.runsDir, '2027-01-08-ambush-feed-1', {
+      generatedAt: '2027-01-08T15:52:00+08:00', eventDate: '2027-01-12',
+    })
+    writeRound(fD.root, 'ep88', 0, {
+      review: buildEp88Review({ eventDate: '2027-01-12', currFin: '缺件：官方季損益沒抓到', prevFin: '缺件：官方季損益沒抓到' }),
+      script: '本週提到測試甲九與測試乙八。',
+      at: '2027-01-08T09:00:00.000000+00:00',
+    })
+    await runWriterPicks({
+      podcastDir: fD.root, mode: 'scheduled', now: new Date('2027-01-08T18:30:00+08:00'),
+      priorYearCalendar: fD.priorCal, env: fD.env, notify: makeFakeNotify().notify,
+    })
+    const readyFileD = path.join(fD.root, 'data/mainline-writer-picks/ep88/ambush-data-ready-2027-01-08.json')
+    assert.equal(fs.existsSync(readyFileD), true)
+    // Remove feed-1 from runs so degraded feed-2 is selected and replaces live dir
+    fs.rmSync(path.join(fD.runsDir, '2027-01-08-ambush-feed-1'), { recursive: true, force: true })
+    const degV2 = writeIssuedAmbushRun(fD.runsDir, '2027-01-08-ambush-feed-2', {
+      generatedAt: '2027-01-08T18:50:00+08:00', eventDate: '2027-01-12',
+      extraSources: [{ '欄位': '上市季損益 2026Q3', '狀態': 'failed', '原因': 'MOPS timeout' }],
+    })
+    const i21D = await runWriterPicks({
+      podcastDir: fD.root, mode: 'scheduled', now: new Date('2027-01-08T21:10:00+08:00'),
+      priorYearCalendar: fD.priorCal, env: fD.env, notify: makeFakeNotify().notify,
+    })
+    assert.equal(i21D.status, 'ISSUED', JSON.stringify(i21D.errors ?? i21D.message))
+    assert.match(i21D.data_source?.label ?? '', new RegExp(`晚上版（18:50）.*${degV2.manifestSha12}`))
+    assert.equal(fs.existsSync(readyFileD), false, 'stale ambush-data-ready receipt must be cleared when swapped to degraded version')
   }
 })
 

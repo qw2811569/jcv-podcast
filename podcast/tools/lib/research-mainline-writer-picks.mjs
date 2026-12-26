@@ -689,7 +689,39 @@ function previewAmbushFiles(plan, dataRel) {
   })
 }
 
-function installDeliveredAmbushRun({ root, closeDate, candidate, checkedManifest, dataRel, dataAbs, parentAbs, readyAbs, plan }) {
+function ambushSourceSidecarAbs(root, episode, closeDate) {
+  return contained(root, `${WRITER_PICKS_ROOT}/${episode}/ambush-data-source-${closeDate}.json`)
+}
+
+function recordAmbushDataSource(root, episode, closeDate, dataSource) {
+  if (!episode || !closeDate || !dataSource?.manifest_sha256) return
+  try {
+    const file = ambushSourceSidecarAbs(root, episode, closeDate)
+    const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
+    const bySha = (prev?.by_manifest_sha && typeof prev.by_manifest_sha === 'object') ? { ...prev.by_manifest_sha } : {}
+    bySha[dataSource.manifest_sha256] = {
+      kind: dataSource.kind,
+      run_name: dataSource.run_name ?? null,
+      generated_at: dataSource.generated_at ?? null,
+      manifest_sha256: dataSource.manifest_sha256,
+    }
+    atomicWrite(file, jsonBytes({ close_date: closeDate, latest_sha256: dataSource.manifest_sha256, by_manifest_sha: bySha }))
+  } catch { /* best-effort attribution record */ }
+}
+
+function lookupAmbushDataSource(root, episode, closeDate, manifest, manifestSha256) {
+  if (!episode || !closeDate || !manifestSha256) return null
+  try {
+    const file = ambushSourceSidecarAbs(root, episode, closeDate)
+    if (!fs.existsSync(file)) return null
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'))
+    const entry = data?.by_manifest_sha?.[manifestSha256]
+    if (!entry?.kind) return null
+    return formatAmbushSourceInfo(entry.kind, manifest ?? { generated_at: entry.generated_at }, manifestSha256, { runName: entry.run_name ?? null })
+  } catch { return null }
+}
+
+function installDeliveredAmbushRun({ root, episode, closeDate, candidate, checkedManifest, dataRel, dataAbs, parentAbs, readyAbs, plan }) {
   const existingCheck = fs.existsSync(dataAbs) ? verifyAmbushDataManifest(dataAbs, dataRel) : null
   if (existingCheck?.ok && existingCheck.manifest_sha256 === checkedManifest.manifest_sha256) {
     const sameFiles = plan.every(({ rel, srcAbs }) => {
@@ -730,6 +762,8 @@ function installDeliveredAmbushRun({ root, closeDate, candidate, checkedManifest
     safeSwapAmbushDir(root, parentAbs, closeDate, tmpAbs, dataAbs)
     if (stagedCheck.financials_complete) {
       atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: stagedCheck.files, issued_run: candidate.dirName, financials_complete: true }))
+    } else if (fs.existsSync(readyAbs)) {
+      fs.rmSync(readyAbs, { force: true })
     }
     return {
       ok: true, dir_rel: dataRel, dir_abs: dataAbs, files: stagedCheck.files, reused: false,
@@ -887,6 +921,8 @@ export function ensureAmbushData({
 
     if (builtCheck.financials_complete) {
       atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: builtCheck.files, financials_complete: true }))
+    } else if (fs.existsSync(readyAbs)) {
+      fs.rmSync(readyAbs, { force: true })
     }
     return {
       ok: true,
@@ -1634,6 +1670,7 @@ export async function verifyWriterPicks({
 
   let triedCount = 0
   let newestFailure = null
+  let hasCompleteVerifyFailure = false
   let fallbackPassing = null
   if (!isAmbushDataDatePinned(root, closeDates.current_close_date)) {
     const candidates = discoverDeliveredAmbushRuns(resolveDriveFeedRunsDir(env), selectionDate, closeDates.current_close_date)
@@ -1650,6 +1687,7 @@ export async function verifyWriterPicks({
       })
       triedCount += 1
       if (evaluated.ok) {
+        if (!candCheck.financials_complete && hasCompleteVerifyFailure) continue
         if (!evaluated.checked.unverified?.length) {
           fallbackPassing = { candidate, candCheck, plan, evaluated }
           break
@@ -1657,12 +1695,18 @@ export async function verifyWriterPicks({
         if (!fallbackPassing) fallbackPassing = { candidate, candCheck, plan, evaluated }
         continue
       }
+      if (candCheck.financials_complete && evaluated.status === 'VERIFY_FAILED') {
+        hasCompleteVerifyFailure = true
+        if (fallbackPassing && !fallbackPassing.candCheck.financials_complete) {
+          fallbackPassing = null
+        }
+      }
       if (!newestFailure) newestFailure = { evaluated, candidate, candCheck }
     }
     if (fallbackPassing) {
       const { candidate, candCheck, plan, evaluated } = fallbackPassing
       const installed = installDeliveredAmbushRun({
-        root, closeDate: closeDates.current_close_date, candidate, checkedManifest: candCheck,
+        root, episode, closeDate: closeDates.current_close_date, candidate, checkedManifest: candCheck,
         dataRel, dataAbs, parentAbs, readyAbs, plan,
       })
       if (!installed.ok) {
@@ -1674,6 +1718,7 @@ export async function verifyWriterPicks({
         }
       }
       const dataSource = formatAmbushSourceInfo(candidate.kind, installed.manifest, installed.manifest_sha256, { runName: candidate.dirName })
+      recordAmbushDataSource(root, episode, closeDates.current_close_date, dataSource)
       return finishVerified(evaluated, installed, dataSource)
     }
     if (triedCount > 0 && newestFailure) {
@@ -1712,7 +1757,9 @@ export async function verifyWriterPicks({
       reminders: [],
     }
   }
-  const dataSource = formatAmbushSourceInfo('self_built', data.manifest, data.manifest_sha256)
+  const dataSource = (data.reused ? lookupAmbushDataSource(root, episode, closeDates.current_close_date, data.manifest, data.manifest_sha256) : null)
+    ?? formatAmbushSourceInfo('self_built', data.manifest, data.manifest_sha256)
+  if (!data.reused) recordAmbushDataSource(root, episode, closeDates.current_close_date, dataSource)
   const evaluated = evaluateCandidate({
     dataDirAbs: data.dir_abs,
     dataPayload: data,
@@ -2369,11 +2416,23 @@ export async function runWriterPicks(options = {}) {
       if (existingEntry?.issuance_ref) {
         checker(root, targetEpisode)
         let issuedRevision = null
+        let issuedDataSource = null
         try {
           const rawIssued = readRegular(root, existingEntry.issuance_ref.path)
           if (rawIssued) {
-            const rev = JSON.parse(rawIssued.toString('utf8'))?.selection_provenance?.revision
+            const issObj = JSON.parse(rawIssued.toString('utf8'))
+            const rev = issObj?.selection_provenance?.revision
             if (Number.isInteger(rev) && rev >= 0) issuedRevision = rev
+            const manifestRef = (issObj?.source_refs ?? []).find(r => r?.role === 'AMBUSH_DATA' && path.posix.basename(String(r.path ?? '')) === '6-選股料-0-資料說明.json')
+            if (manifestRef?.path && manifestRef?.sha256) {
+              const closeDate = path.posix.basename(path.posix.dirname(manifestRef.path))
+              let manifestObj = null
+              try {
+                const rawM = readRegular(root, manifestRef.path)
+                if (rawM) manifestObj = JSON.parse(rawM.toString('utf8').replace(/^\uFEFF/u, ''))
+              } catch { /* fallback to sidecar generated_at */ }
+              issuedDataSource = lookupAmbushDataSource(root, targetEpisode, closeDate, manifestObj, manifestRef.sha256)
+            }
           }
         } catch { /* keep null if unreadable */ }
         // m4: Check if a newer round arrived after issuance; remind without altering the ledger.
@@ -2392,6 +2451,7 @@ export async function runWriterPicks(options = {}) {
           revision: issuedRevision,
           post_issue_revision: postIssueRevision,
           mode: effectiveMode,
+          ...(issuedDataSource ? { data_source: issuedDataSource } : {}),
           issuance_ref: existingEntry.issuance_ref,
           reminders,
           model_calls: 0,
