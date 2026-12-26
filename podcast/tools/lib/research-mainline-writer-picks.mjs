@@ -811,25 +811,25 @@ export function ensureAmbushData({
 
   // m1 + Major 2 + Review 4 N3: Reuse existing folder ONLY when manifest SHA-256 passes AND financials are complete.
   // Also clean up stale .replacing-<closeDate>-* dirs (>1h) only once the live folder is verified intact.
+  const pinnedBy = isAmbushDataDatePinned(root, closeDate)
   if (fs.existsSync(dataAbs)) {
     const checked = verifyAmbushDataManifest(dataAbs, dataRel)
     if (checked.ok) {
       cleanupStaleReplacingDirs(parentAbs, closeDate)
     }
-    if (checked.ok && checked.financials_complete) {
-      if (!fs.existsSync(readyAbs)) {
+    if (checked.ok && (checked.financials_complete || pinnedBy)) {
+      if (checked.financials_complete && !fs.existsSync(readyAbs)) {
         atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: checked.files, reused_existing: true, financials_complete: true }))
       }
       return {
         ok: true, dir_rel: dataRel, dir_abs: dataAbs, files: checked.files, reused: true,
-        financials_degraded: false, failed_financials: [],
+        financials_degraded: !checked.financials_complete, failed_financials: checked.failed_financials,
         manifest: checked.manifest, manifest_sha256: checked.manifest_sha256,
       }
     }
   }
 
   // M3: Never regenerate or overwrite an ambush-data date already pinned by an issuance.
-  const pinnedBy = isAmbushDataDatePinned(root, closeDate)
   if (pinnedBy) {
     return {
       ok: false,
@@ -1671,7 +1671,8 @@ export async function verifyWriterPicks({
   let triedCount = 0
   let newestFailure = null
   let hasCompleteVerifyFailure = false
-  let fallbackPassing = null
+  let completePassing = null
+  let degradedPassing = null
   if (!isAmbushDataDatePinned(root, closeDates.current_close_date)) {
     const candidates = discoverDeliveredAmbushRuns(resolveDriveFeedRunsDir(env), selectionDate, closeDates.current_close_date)
     for (const candidate of candidates) {
@@ -1687,24 +1688,23 @@ export async function verifyWriterPicks({
       })
       triedCount += 1
       if (evaluated.ok) {
-        if (!candCheck.financials_complete && hasCompleteVerifyFailure) continue
-        if (!evaluated.checked.unverified?.length) {
-          fallbackPassing = { candidate, candCheck, plan, evaluated }
-          break
+        if (candCheck.financials_complete) {
+          if (!evaluated.checked.unverified?.length) {
+            completePassing = { candidate, candCheck, plan, evaluated }
+            break
+          }
+          if (!completePassing) completePassing = { candidate, candCheck, plan, evaluated }
+        } else if (!degradedPassing) {
+          degradedPassing = { candidate, candCheck, plan, evaluated }
         }
-        if (!fallbackPassing) fallbackPassing = { candidate, candCheck, plan, evaluated }
         continue
       }
-      if (candCheck.financials_complete && evaluated.status === 'VERIFY_FAILED') {
-        hasCompleteVerifyFailure = true
-        if (fallbackPassing && !fallbackPassing.candCheck.financials_complete) {
-          fallbackPassing = null
-        }
-      }
+      if (candCheck.financials_complete && evaluated.status === 'VERIFY_FAILED') hasCompleteVerifyFailure = true
       if (!newestFailure) newestFailure = { evaluated, candidate, candCheck }
     }
-    if (fallbackPassing) {
-      const { candidate, candCheck, plan, evaluated } = fallbackPassing
+    const winner = completePassing ?? (!hasCompleteVerifyFailure ? degradedPassing : null)
+    if (winner) {
+      const { candidate, candCheck, plan, evaluated } = winner
       const installed = installDeliveredAmbushRun({
         root, episode, closeDate: closeDates.current_close_date, candidate, checkedManifest: candCheck,
         dataRel, dataAbs, parentAbs, readyAbs, plan,
@@ -1757,9 +1757,9 @@ export async function verifyWriterPicks({
       reminders: [],
     }
   }
-  const dataSource = (data.reused ? lookupAmbushDataSource(root, episode, closeDates.current_close_date, data.manifest, data.manifest_sha256) : null)
-    ?? formatAmbushSourceInfo('self_built', data.manifest, data.manifest_sha256)
-  if (!data.reused) recordAmbushDataSource(root, episode, closeDates.current_close_date, dataSource)
+  const savedSource = data.reused ? lookupAmbushDataSource(root, episode, closeDates.current_close_date, data.manifest, data.manifest_sha256) : null
+  const dataSource = savedSource ?? formatAmbushSourceInfo('self_built', data.manifest, data.manifest_sha256)
+  if (!savedSource) recordAmbushDataSource(root, episode, closeDates.current_close_date, dataSource)
   const evaluated = evaluateCandidate({
     dataDirAbs: data.dir_abs,
     dataPayload: data,

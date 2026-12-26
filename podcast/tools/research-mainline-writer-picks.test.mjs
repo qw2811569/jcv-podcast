@@ -3442,6 +3442,70 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
     assert.equal(i21D.status, 'ISSUED', JSON.stringify(i21D.errors ?? i21D.message))
     assert.match(i21D.data_source?.label ?? '', new RegExp(`晚上版（18:50）.*${degV2.manifestSha12}`))
     assert.equal(fs.existsSync(readyFileD), false, 'stale ambush-data-ready receipt must be cleared when swapped to degraded version')
+
+    // Round 2 Major: After degraded issuance, removing runs and calling verifyWriterPicks directly
+    // must reuse the pinned degraded folder with its original 晚上版 label (not DATA_UNAVAILABLE).
+    const { verifyWriterPicks } = await import('./lib/research-mainline-writer-picks.mjs')
+    const directDeg = await verifyWriterPicks({
+      podcastDir: fD.root, episode: 'ep88', now: new Date('2027-01-08T21:20:00+08:00'),
+      priorYearCalendar: fD.priorCal, env: { ...fD.env, PODCAST_DRIVE_FEED_RUNS: emptyRuns },
+    })
+    assert.equal(directDeg.ok, true, JSON.stringify(directDeg.errors))
+    assert.match(directDeg.data_source?.label ?? '', new RegExp(`晚上版（18:50）.*${degV2.manifestSha12}`))
+    assert.ok(directDeg.unverified.includes('財報沒核對：官方來源沒抓到'))
+  }
+
+  // (11) Round 2 regressions:
+  //   - Blocker: 3-version mix (newest degraded pass + middle complete pass w/ CATALYST unverified + oldest complete fail) keeps middle complete pass
+  //   - Minor: pre-existing reused self-built cache without sidecar persists source so subsequent ALREADY_ISSUED keeps 正式機自己重產的
+  {
+    const f3 = mkEp88()
+    writeIssuedAmbushRun(f3.runsDir, '2027-01-08-ambush-feed-1', {
+      generatedAt: '2027-01-08T15:50:00+08:00', eventDate: '2027-01-12', close9999: '98', pct9999: '-2.00%',
+    })
+    const v2Complete = writeIssuedAmbushRun(f3.runsDir, '2027-01-08-ambush-feed-2', {
+      generatedAt: '2027-01-08T18:50:00+08:00', eventDate: '2027-01-15',
+    })
+    writeIssuedAmbushRun(f3.runsDir, '2027-01-08-ambush-feed-2-20270108T110000000000Z', {
+      generatedAt: '2027-01-08T19:00:00+08:00', eventDate: '2027-01-12',
+      extraSources: [{ '欄位': '上市季損益 2026Q3', '狀態': 'failed', '原因': 'MOPS timeout' }],
+    })
+    writeRound(f3.root, 'ep88', 0, {
+      review: buildEp88Review({ eventDate: '2027-01-12' }),
+      script: '本週提到測試甲九與測試乙八。',
+      at: '2027-01-08T09:00:00.000000+00:00',
+    })
+    const res3 = await runWriterPicks({
+      podcastDir: f3.root, mode: 'scheduled', now: new Date('2027-01-08T21:10:00+08:00'),
+      priorYearCalendar: f3.priorCal, env: f3.env, notify: makeFakeNotify().notify,
+    })
+    assert.equal(res3.status, 'ISSUED', JSON.stringify(res3.errors ?? res3.message))
+    assert.match(res3.data_source?.label ?? '', new RegExp(`晚上版（18:50）.*${v2Complete.manifestSha12}`))
+
+    // Pre-existing self-built cache with NO sidecar -> first ISSUED writes sidecar -> ALREADY_ISSUED retains label
+    const fPre = mkEp88()
+    const preData = writeIssuedAmbushRun(fPre.root, 'data/ambush-data/2027-01-08', {
+      generatedAt: '2027-01-08T18:00:00+08:00', eventDate: '2027-01-12', writeUploadFiles: false,
+    })
+    writeRound(fPre.root, 'ep88', 0, {
+      review: buildEp88Review({ eventDate: '2027-01-12' }),
+      script: '本週提到測試甲九與測試乙八。',
+      at: '2027-01-08T09:00:00.000000+00:00',
+    })
+    const firstPre = await runWriterPicks({
+      podcastDir: fPre.root, mode: 'scheduled', now: new Date('2027-01-08T21:10:00+08:00'),
+      priorYearCalendar: fPre.priorCal, env: fPre.env, notify: makeFakeNotify().notify,
+    })
+    assert.equal(firstPre.status, 'ISSUED', JSON.stringify(firstPre.errors ?? firstPre.message))
+    assert.match(firstPre.data_source?.label ?? '', new RegExp(`正式機自己重產的，說明檔 ${preData.manifestSha12}`))
+
+    const rerunPre = await runWriterPicks({
+      podcastDir: fPre.root, mode: 'scheduled', now: new Date('2027-01-08T21:15:00+08:00'),
+      priorYearCalendar: fPre.priorCal, env: fPre.env, notify: makeFakeNotify().notify,
+    })
+    assert.equal(rerunPre.status, 'ALREADY_ISSUED')
+    assert.match(rerunPre.data_source?.label ?? '', new RegExp(`正式機自己重產的，說明檔 ${preData.manifestSha12}`))
+    assert.match(fs.readFileSync(path.join(fPre.root, `${AMBUSH_RESULTS_DIR_REL}/ep88.md`), 'utf8'), new RegExp(`正式機自己重產的，說明檔 ${preData.manifestSha12}`))
   }
 })
 
