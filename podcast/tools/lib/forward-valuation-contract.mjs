@@ -108,7 +108,9 @@ const UPSIDE_SIGNAL = /上(?:檔|漲)空間|潛在漲幅/u
 const REFERENCE_WORD = /現價|收盤|股價|今天|目前|EPS|每股|營收|淨利|毛利|市值|成本/iu
 const RETRO_WORD = /當時|那時|先前|之前|原本|曾經?|回顧|開獎|去年|上週|上個?月/u
 const NOW_WORD = /現在|目前|今天|如今|最新|本週|這週/u
-const DATE_IN_TEXT = /(?<!\d)(?:(\d{4})\s*[-/年]\s*)?(\d{1,2})\s*[-/月]\s*(\d{1,2})(?!\d)/gu
+const DATE_IN_TEXT = /(?<!\d)(?:(\d{4})\s*[-/年]\s*)?(\d{1,2})\s*([-/月])\s*(\d{1,2})(?!\d)/gu
+// 僅排除無年份、用「-」連且同一行緊接單位的數字區間；跨行單位不處理，依 t11 決定維持與原版相同當日期。
+const RANGE_UNIT_AFTER = /^[ \t]*(?:個百分點|個月|元(?!月)|點(?!出)|成(?!交|本|長|立|為)|[倍xX%％塊萬億兆天週檔家張])/u
 
 function normalizeDigits(text) {
   return text
@@ -262,17 +264,43 @@ function referenceMsOf(valuation) {
   return parseDate(valuation.as_of, 'as_of', [])
 }
 
+const NEXT_YEAR_LOOKAHEAD_MS = 60 * DAY_MS
+
+function validUtcDateMs(year, month, day) {
+  const ms = Date.UTC(year, month - 1, day)
+  const date = new Date(ms)
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
+  return ms
+}
+
+function resolveNearestDateMs(yearText, month, day, referenceMs) {
+  if (yearText) return validUtcDateMs(Number(yearText), month, day)
+  const referenceYear = new Date(referenceMs).getUTCFullYear()
+  const sameYearMs = validUtcDateMs(referenceYear, month, day)
+  const prevYearMs = validUtcDateMs(referenceYear - 1, month, day)
+  const nextYearMs = validUtcDateMs(referenceYear + 1, month, day)
+  if (sameYearMs === null) {
+    if (prevYearMs === null) return nextYearMs
+    if (nextYearMs === null) return prevYearMs
+    return referenceMs - prevYearMs < nextYearMs - referenceMs ? prevYearMs : nextYearMs
+  }
+  if (sameYearMs >= referenceMs) {
+    return prevYearMs !== null && referenceMs - prevYearMs < sameYearMs - referenceMs
+      ? prevYearMs
+      : sameYearMs
+  }
+  return nextYearMs !== null && nextYearMs - referenceMs <= NEXT_YEAR_LOOKAHEAD_MS
+    ? nextYearMs
+    : sameYearMs
+}
+
 function isRetrospective(sentence, referenceMs) {
   if (referenceMs === null || !RETRO_WORD.test(sentence) || NOW_WORD.test(sentence)) return false
-  const referenceYear = new Date(referenceMs).getUTCFullYear()
   for (const match of sentence.matchAll(DATE_IN_TEXT)) {
-    const year = match[1] ? Number(match[1]) : referenceYear
-    const month = Number(match[2])
-    const day = Number(match[3])
-    const ms = Date.UTC(year, month - 1, day)
-    const date = new Date(ms)
-    if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) continue
-    if (ms < referenceMs) return true
+    const after = sentence.slice(match.index + match[0].length)
+    if (!match[1] && match[3] === '-' && RANGE_UNIT_AFTER.test(after)) continue
+    const ms = resolveNearestDateMs(match[1], Number(match[2]), Number(match[4]), referenceMs)
+    if (ms !== null && ms < referenceMs) return true
   }
   return false
 }

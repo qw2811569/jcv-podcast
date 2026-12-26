@@ -225,3 +225,163 @@ test('抽取漏洞：沒寫「元」、數字落在後一個子句、同子句�
   for (const text of green) assert.deepEqual(claimErrorsFor([text]), [], text)
   assert.equal(forwardPriceClaims(['股價漲了 2 倍，約 300 元。']).any, false)
 })
+
+const makeFakeSubject = () => ({
+  ticker: '9999',
+  name: '假股甲',
+  status: 'priced',
+  ruler: 'PE',
+  price: { close: 100, date: '2026-10-02(Fri)' },
+  forward: {
+    period: 'FY2027',
+    per_share: 10,
+    basis: 'named_source',
+    source: 'https://example.invalid/fake-report',
+    source_date: '2026-09-21(Mon)',
+    extra_growth_on_source: false,
+  },
+  own_history: {
+    basis: 'TTM',
+    start: '2025-10-02(Thu)',
+    end: '2026-10-02(Fri)',
+    low: 10,
+    median: 15,
+    high: 20,
+    source: '合成測試資料（非真實股票）',
+  },
+  peers: [
+    { ticker: '9998', name: '假股乙', multiple: 18, period: 'FY2027', as_of: '2026-10-02(Fri)', source: '合成測試資料（假同業）' },
+    { ticker: '9997', name: '假股丙', multiple: 22, period: 'FY2027', as_of: '2026-10-02(Fri)', source: '合成測試資料（假同業）' },
+  ],
+  premium_discount: {
+    direction: 'discount',
+    reason: '合成測試案例中假股甲預期成長低於假股乙與假股丙，因此採折價倍數假設。',
+  },
+  scenarios: [
+    { label: '假設 EPS×12 倍', multiple: 12, multiple_basis: 'same_period_forward', multiple_source: '合成測試假設', price: 120 },
+    { label: '假設 EPS×15 倍', multiple: 15, multiple_basis: 'same_period_forward', multiple_source: '合成測試假設', price: 150 },
+  ],
+  probability: null,
+})
+
+test('無年份回顧日期採同年前推與明年 60 天上限：跨年不誤擋也不漏放，有年份與閏日行為正確', () => {
+  const claimErrorsAt = (asOf, texts) => inspectForwardValuation({
+    valuation: { ...valuationWith([makeFakeSubject()]), as_of: asOf },
+    texts,
+    label: 'draft.md',
+  })
+
+  // fix1.md 表格逐列覆蓋（參考日、句子日期、是否算回顧）
+  const retroCases = [
+    ['2027-01-05（星期二）', '2027-01-05', '12月29日'],
+    ['2027-01-05（星期二）', '2027-01-05', '8月10日'],
+    ['2026-12-30（星期三）', '2026-12-30', '6月10日'],
+    ['2026-12-30（星期三）', '2026-12-30', '3月10日'],
+    ['2026-12-30（星期三）', '2026-12-30', '12月10日'],
+    ['2026-10-07（星期三）', '2026-10-07', '2月20日'],
+    ['2026-07-15（星期三）', '2026-07-15', '1月5日'],
+    // 明年那天 61 天（2026-12-31 → 2027-03-02）：維持同一年 2026-03-02 → 是回顧
+    ['2026-12-31（星期四）', '2026-12-31', '3月2日'],
+    // 閏日 2/29：同一年沒有 2/29 時從前一年／後一年取較近者
+    ['2025-01-05（星期日）', '2025-01-05', '2月29日'],
+    ['2028-12-31（星期日）', '2028-12-31', '2月29日'],
+  ]
+  for (const [asOf, refDate, dateText] of retroCases) {
+    assert.deepEqual(claimErrorsAt(asOf, [`當時${dateText}外資給假股甲的目標價是 9,000 元。`]), [], `${asOf} ${dateText} 應算回顧`)
+    assert.equal(forwardPriceClaims([`當時${dateText}給的目標價 100 元`], { referenceDate: refDate }).any, false, `${refDate} ${dateText}`)
+  }
+
+  const futureCases = [
+    ['2027-01-05（星期二）', '2027-01-05', '1月10日'],
+    ['2026-12-31（星期四）', '2026-12-31', '1月10日'],
+    // 明年那天剛好 60 天（2026-12-31 → 2027-03-01）：改用明年 → 還沒到，要報
+    ['2026-12-31（星期四）', '2026-12-31', '3月1日'],
+    // 閏日 2/29：距離 2028-02-29 較近 → 還沒到，要報
+    ['2027-12-31（星期五）', '2027-12-31', '2月29日'],
+  ]
+  for (const [asOf, refDate, dateText] of futureCases) {
+    const errors = claimErrorsAt(asOf, [`先前估假股甲${dateText}目標價 9,000 元。`])
+    assert.ok(errors.some((error) => /9,000 元，但底稿/u.test(error)), `${asOf} ${dateText} 應要報，實際：${errors.join('｜') || '無錯誤'}`)
+    assert.equal(forwardPriceClaims([`先前估${dateText}目標價 100 元`], { referenceDate: refDate }).any, true, `${refDate} ${dateText}`)
+  }
+
+  // 寫了年份的句子、同年內的句子與參考日當天：結果跟改之前一樣
+  const explicitFuture = claimErrorsAt('2027-01-05（星期二）', ['回顧 2027-12-29 當時外資給假股甲的目標價 9,000 元。'])
+  assert.ok(explicitFuture.some((error) => /9,000 元，但底稿/u.test(error)), explicitFuture.join('｜') || '無錯誤')
+  assert.deepEqual(claimErrorsAt('2027-01-05（星期二）', ['回顧 2026-01-10 當時外資給假股甲的目標價 9,000 元。']), [])
+  const sameDay = claimErrorsAt('2027-01-05（星期二）', ['當時 1月5日外資給假股甲的目標價 9,000 元。'])
+  assert.ok(sameDay.some((error) => /9,000 元，但底稿/u.test(error)), sameDay.join('｜') || '無錯誤')
+  assert.deepEqual(claimErrorsAt('2026-10-02（星期五）', ['回顧 7月15日，外資當時喊假股甲目標價 9,000 元。']), [])
+  const sameYearFuture = claimErrorsAt('2026-10-02（星期五）', ['回顧 10月15日，外資當時喊假股甲目標價 9,000 元。'])
+  assert.ok(sameYearFuture.some((error) => /9,000 元，但底稿/u.test(error)), sameYearFuture.join('｜') || '無錯誤')
+})
+
+test('無年份同行連字號數字區間不當日期回顧、其餘與跨行皆照舊當日期；等距 183 天維持同年（假代號 9999）', () => {
+  const fakeClaimErrorsAt = (asOf, texts) => inspectForwardValuation({
+    valuation: { ...valuationWith([makeFakeSubject()]), as_of: asOf },
+    texts,
+    label: 'draft.md',
+  })
+
+  const refs = [
+    ['2027-01-05（星期二）', '2027-01-05'],
+    ['2026-12-30（星期三）', '2026-12-30'],
+  ]
+  const rangeSentences = [
+    '先前估假股甲本益比 10-12 倍，目標價 9,000 元。',
+    '先前估假股甲本益比 10-12倍，目標價 9,000 元。',
+    '先前估假股甲成長 10-12%，目標價 9,000 元。',
+    '先前估假股甲漲幅 10-12％，目標價 9,000 元。',
+    '先前估假股甲本益比 10-12x，目標價 9,000 元。',
+    '先前估假股甲誤差 10-12 個百分點，目標價 9,000 元。',
+    '先前估假股甲 10-12 個月後目標價 9,000 元。',
+    '先前估假股甲區間 10-12 元，目標價 9,000 元。',
+    '先前估假股甲上調 10-12 成，目標價 9,000 元。',
+    '先前估假股甲上調 10-12 點，目標價 9,000 元。',
+  ]
+  const validDateSentences = [
+    '先前10/12 股價 900 元，假股甲目標價 9,000 元。',
+    '先前10-12 股價 900 元，假股甲目標價 9,000 元。',
+    '先前10/12 成交價 900 元，假股甲目標價 9,000 元。',
+    '先前10-12 成交價 900 元，假股甲目標價 9,000 元。',
+    '先前10/12 個股報告給假股甲目標價 9,000 元。',
+    '先前10/12 月報給假股甲目標價 9,000 元。',
+    '先前10-12給假股甲的目標價 9,000 元。',
+    '先前10月12日給假股甲的目標價 9,000 元。',
+    '先前10月12號給假股甲的目標價 9,000 元。',
+    '先前 10-12 元月時給假股甲目標價 9,000 元。',
+    '先前 10-12 點出假股甲目標價 9,000 元。',
+    '先前 10/12 倍數報告給假股甲目標價 9,000 元。',
+    '先前 2026-10-12 給假股甲的目標價 9,000 元。',
+    '先前 2026/10/12 元月時給假股甲的目標價 9,000 元。',
+  ]
+  for (const [asOf, refDate] of refs) {
+    for (const sentence of rangeSentences) {
+      const errors = fakeClaimErrorsAt(asOf, [sentence])
+      assert.ok(errors.some((error) => /寫 假股甲（9999） 9,000 元，但底稿/u.test(error)), `${asOf} ${JSON.stringify(sentence)} → ${errors.join('｜') || '無錯誤'}`)
+      assert.equal(forwardPriceClaims([sentence], { referenceDate: refDate }).any, true, `${refDate} ${JSON.stringify(sentence)}`)
+    }
+    for (const sentence of validDateSentences) {
+      assert.deepEqual(fakeClaimErrorsAt(asOf, [sentence]), [], `${asOf} ${sentence}`)
+      assert.equal(forwardPriceClaims([sentence], { referenceDate: refDate }).any, false, `${refDate} ${sentence}`)
+    }
+  }
+
+  // 等距測試：2024-01-01 與 2023-07-02／2024-07-02 各差 183 天 → 維持同年，要報
+  const tieErrors = fakeClaimErrorsAt('2024-01-01（星期一）', ['當時7月2日估假股甲目標價 9,000 元。'])
+  assert.ok(tieErrors.some((error) => /寫 假股甲（9999） 9,000 元，但底稿/u.test(error)), tieErrors.join('｜') || '無錯誤')
+  assert.equal(forwardPriceClaims(['當時7月2日估假股甲目標價 9,000 元。'], { referenceDate: '2024-01-01' }).any, true)
+
+  // 跨行與段落邊界：依 fix3.md 與 ba8974ae 一樣維持當日期（不跨行看單位）
+  const crossLineAndParagraphDates = [
+    htmlVisibleText('<p>假股甲目標價 9,000 元，先前公布於 10-12</p><p>股價後來下跌。</p>'),
+    '假股甲目標價 9,000 元，先前公布於 10-12\r\n\r\n股價後來下跌。',
+    '先前估假股甲目標價 9,000 元，本益比 10-12\n倍。',
+    '先前估假股甲目標價 9,000 元，本益比 10-12\r\n倍。',
+    htmlVisibleText('<p>先前估假股甲目標價 9,000 元，本益比 10-12<br>倍。</p>'),
+  ]
+  for (const text of crossLineAndParagraphDates) {
+    assert.deepEqual(fakeClaimErrorsAt('2026-12-30（星期三）', [text]), [], JSON.stringify(text))
+    assert.equal(forwardPriceClaims([text], { referenceDate: '2026-12-30' }).any, false, JSON.stringify(text))
+  }
+})

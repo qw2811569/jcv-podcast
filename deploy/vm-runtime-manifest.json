@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "b86dd00fc5ea2e986a9013a900a945779d515dbdbf46d56deab84b1692726cf0"
+      "sha256": "c6a2fe4e8b6cc711ddd50a886c5868c78e07047c9b6cf4ad44a84ad217947b78"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -343,7 +343,7 @@
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
-      "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583"
+      "sha256": "f069dc313d92f6225edcb16f9b6ea5f5c95c5b1d2d099097be437a401846988a"
     },
     {
       "path": "podcast/tools/build-transcript-reading-projection.mjs",
@@ -963,7 +963,7 @@
     },
     {
       "path": "podcast/tools/lib/forward-valuation-contract.mjs",
-      "sha256": "0cd3f1b248163f1a90573a23ec506c1ac209df1b9b5c743ad391d2468f74079e"
+      "sha256": "a8c44581ef9ef94d4f3e7d6c0e71c4fcbfbe5d1a66929c7c45dd89878eb8e438"
     },
     {
       "path": "podcast/tools/lib/friday-carousel-presentation.mjs",
