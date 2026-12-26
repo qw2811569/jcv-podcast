@@ -14,9 +14,14 @@ class BudgetWorkflow(unittest.TestCase):
     def test_actual_event_conditions_and_concurrency(self):
         source = (ROOT/'.github/workflows/podcast-ci.yml').read_text()
         fast = source.split('  fast:\n', 1)[1].split('    steps:', 1)[0]
+        rest = source.split('  tests-rest:\n', 1)[1].split('    steps:', 1)[0]
+        local = source.split('  tests-local:\n', 1)[1].split('    steps:', 1)[0]
         app = source.split('  app-python313:\n', 1)[1].split('    steps:', 1)[0]
+        self.assertNotIn('needs:', rest)
+        self.assertNotIn('needs:', local)
         expressions = {name: re.search(r'^    '+key+r': \$\{\{ (.+) \}\}$', block, re.M)[1]
-                       for name, key, block in [('fast_if', 'if', fast), ('fast_name', 'name', fast), ('app_if', 'if', app)]}
+                       for name, key, block in [('fast_if', 'if', fast), ('fast_name', 'name', fast),
+                                                ('rest_if', 'if', rest), ('local_if', 'if', local), ('app_if', 'if', app)]}
         expressions['cancel'] = re.search(r'^  cancel-in-progress: \$\{\{ (.+) \}\}$', source, re.M)[1]
         group = re.search(r'^  group: (.+)$', source, re.M)[1]
         cases = []
@@ -49,6 +54,8 @@ const evaluate=(expr,ctx)=>vm.runInNewContext(expr,{...ctx,contains:(a,b)=>a.inc
 const key=ctx=>group.replace(/\$\{\{ (.*?) \}\}/g,(_,expr)=>evaluate(expr,ctx));
 for(const row of cases){
  assert.equal(evaluate(expressions.fast_if,row.context),row.expected_fast);
+ assert.equal(evaluate(expressions.rest_if,row.context),row.expected_fast);
+ assert.equal(evaluate(expressions.local_if,row.context),row.expected_fast);
  assert.equal(evaluate(expressions.fast_name,row.context),row.expected_name);
  assert.equal(evaluate(expressions.app_if,row.context),row.expected_heavy);
  assert.equal(evaluate(expressions.cancel,row.context),row.context.github.event_name!=='push');
@@ -93,7 +100,7 @@ console.log(`${cases.length} actual workflow event/name/heavy/concurrency cases 
             self.assertIn(event, source)
         self.assertIn('steps.scope.outputs.full_fast', source)
         self.assertIn('needs.fast.outputs.run_heavy', source)
-        self.assertEqual(source.count('timeout-minutes: 20'), 2)
+        self.assertEqual(source.count('timeout-minutes: 20'), 4)
         self.assertNotIn('continue-on-error:', source)
 
 

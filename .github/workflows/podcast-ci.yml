@@ -212,11 +212,92 @@ jobs:
       - name: P3 CI admission guards
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
+      - name: P3 test inventory completeness check
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 scripts/ci/run_test_inventory.py check
       - name: P3 CI dependency calendar and isolation contracts
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
           node -e "const fs=require('node:fs'); const s=require('./package.json').scripts['test:ci'].trim().split(/\s+/).slice(2); if(!s.length || s.some(f=>!fs.statSync(f).isFile())) throw Error('測試檔數量不得為零')"
           node --test podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs podcast/tools/previous-friday.test.mjs podcast/tools/lib/previous-friday.test.mjs podcast/tools/previous-friday-callers.test.mjs podcast/tools/test-isolated-runtime.test.mjs podcast/tools/export-scorecard-source.test.mjs podcast/tools/lane-health-watch.test.mjs
+
+  tests-rest:
+    if: ${{ (github.event_name != 'pull_request_review' || github.event.review.state == 'approved') && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'ready-to-merge') }}
+    runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Classify changed paths and merge readiness
+        id: scope
+        run: python3 scripts/ci/ci_scope.py --paths-file "$RUNNER_TEMP/p3-ci-paths.json"
+      - name: Configure hosted calendar display timezone
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
+        run: echo 'TZ=Asia/Taipei' >> "$GITHUB_ENV"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+      - name: Install Chromium OS dependencies on disposable hosted runner
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
+        run: npx --no-install playwright install-deps chromium
+      - name: Install Chromium for the real browser regressions
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: npx --no-install playwright install chromium
+      - name: Install ffmpeg and zsh on hosted runner
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
+        run: if ! command -v ffmpeg >/dev/null || ! command -v zsh >/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg zsh; fi
+      - name: Run inventory rest shard ${{ matrix.shard }}/2
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 scripts/ci/run_test_inventory.py run rest ${{ matrix.shard }} 2
+
+  tests-local:
+    if: ${{ (github.event_name != 'pull_request_review' || github.event.review.state == 'approved') && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'ready-to-merge') }}
+    runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Classify changed paths and merge readiness
+        id: scope
+        run: python3 scripts/ci/ci_scope.py --paths-file "$RUNNER_TEMP/p3-ci-paths.json"
+      - name: Configure hosted calendar display timezone
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
+        run: echo 'TZ=Asia/Taipei' >> "$GITHUB_ENV"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+      - name: Install Chromium OS dependencies on disposable hosted runner
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
+        run: npx --no-install playwright install-deps chromium
+      - name: Install Chromium for the real browser regressions
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: npx --no-install playwright install chromium
+      - name: Install ffmpeg and zsh on hosted runner
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
+        run: if ! command -v ffmpeg >/dev/null || ! command -v zsh >/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg zsh; fi
+      - name: Run inventory local suite
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 scripts/ci/run_test_inventory.py run local 1 1
 
   app-python313:
     needs: fast
