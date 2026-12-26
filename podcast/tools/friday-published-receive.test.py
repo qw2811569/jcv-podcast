@@ -412,6 +412,20 @@ class FridayPublishedReceiveTests(unittest.TestCase):
             self.assertEqual(len(alerts), 1)
             self.assertEqual(alerts[0][1], 'Drive 上有兩個 friday-published.json，請刪掉一個')
 
+    def test_duplicate_published_folders_on_drive_alerts_and_skips_node(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, c, drive, alerts, recorded, open_drive, alert, record = self.setup_env(Path(tmp))
+            drive.add('folder-ep88', 'ep88', drive.outbox_id, FOLDER)
+            drive.add('folder-ep88-cards', 'cards', 'folder-ep88', FOLDER)
+            drive.add('folder-ep88-published-1', 'published', 'folder-ep88-cards', FOLDER)
+            drive.add('folder-ep88-published-2', 'published', 'folder-ep88-cards', FOLDER)
+            res = self.tick(m, c, '2027-01-10T18:00:00+08:00', open_drive, alert, record)
+            self.assertFalse(res['friday_published']['poll_ok'])
+            self.assertEqual(res['friday_published']['ledger_runs'], [])
+            self.assertEqual(recorded, [])
+            self.assertEqual(len(alerts), 1)
+            self.assertEqual(alerts[0][1], 'Drive 上的 published 資料夾有兩個或位置不對，請整理成一個')
+
     def test_r2_m2_a_b_a_reversion_keeps_latest_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
             m, c, drive, alerts, recorded, open_drive, alert, record = self.setup_env(Path(tmp))

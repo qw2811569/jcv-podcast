@@ -1030,3 +1030,118 @@ test('fix-t11-3 regressions: B1 fullwidth digits, history format guard, data/raw
   })
   assert.equal(fPendOk.alerts.length, 1)
 })
+
+test('fix-t11-4 regressions: M1 interrupted tx with -2.json, M1 pending error isolation, M2 early canonical guard, m2/m3 wording', async t => {
+  const { recordFridayPublished, runPendingFridayPublished } = await import('./lib/friday-published-ledger.mjs')
+  const baseNow = new Date('2027-01-03T19:00:00+08:00')
+
+  // M1a: interrupted transaction (plan.json present, history row missing) + new -2.json arrives
+  // -> finishes using original sealed transaction (1 row), next run reports POST_LEDGER_DRIFT with m3 wording
+  const fTx = makeFixture(t)
+  fTx.writePublished('ep84', 'friday-published.json', fTx.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fTx.writePublished('ep86', 'friday-published.json', fTx.revealPayload('ep86', THREE_LAST_VALID))
+  const fetcher = makeFetcher({ closes: THREE_CLOSES, podcastDir: fTx.root })
+  const firstRun = await recordFridayPublished({
+    podcastDir: fTx.root, receivedRoot: fTx.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fTx.fetchOfficialList, fetcher, sendAlert: fTx.sendAlert,
+  })
+  assert.equal(firstRun.status, 'RECORDED')
+  const origHistory = readJson(path.join(fTx.root, 'tools/biaotai-history.json')).friday_published_results
+  // Simulate crash before history write and scoring-population write
+  fs.unlinkSync(path.join(fTx.root, 'ep86/scoring-population.json'))
+  fTx.writeJson('tools/biaotai-history.json', { schema_version: 1, weeks: [{ episode: 60, note: 'untouched' }] })
+  // Drop a new -2.json with altered verdict before recovery runs
+  fTx.writePublished('ep86', 'friday-published-2.json', fTx.revealPayload('ep86', [
+    { ...THREE_LAST_VALID[0], verdict: '中' }, THREE_LAST_VALID[1], THREE_LAST_VALID[2],
+  ], { publication_id: 'pub-ep86-v2' }))
+  const recovered = await recordFridayPublished({
+    podcastDir: fTx.root, receivedRoot: fTx.receivedRoot, episodeArg: 'ep84',
+    write: true, now: new Date('2027-01-03T19:05:00+08:00'),
+    fetchOfficialList: fTx.fetchOfficialList, fetcher, sendAlert: fTx.sendAlert,
+  })
+  assert.equal(recovered.status, 'RECORDED')
+  assert.equal(recovered.resumed, true)
+  assert.deepEqual(readJson(path.join(fTx.root, 'tools/biaotai-history.json')).friday_published_results, origHistory)
+  assert.equal(fTx.alerts.length, 0)
+  // Next run sees -2.json against the sealed original and alerts POST_LEDGER_DRIFT with m3 wording
+  const drift = await recordFridayPublished({
+    podcastDir: fTx.root, receivedRoot: fTx.receivedRoot, episodeArg: 'ep84',
+    write: true, now: new Date('2027-01-03T19:10:00+08:00'),
+    fetchOfficialList: fTx.fetchOfficialList, fetcher, sendAlert: fTx.sendAlert,
+  })
+  assert.equal(drift.status, 'POST_LEDGER_DRIFT')
+  assert.equal(fTx.alerts.length, 1)
+  assert.match(fTx.alerts[0].body, /名單、判定或貼文寫法與原帳不同/u)
+
+  // M1b: runPendingFridayPublished isolates throwing episode and still records the next episode
+  const fIso = makeFixture(t, { sourceEp: 'ep84', revealEp: 'ep86', sourceAir: '2026-12-25', revealAir: '2027-01-01', active: 'ep90' })
+  const reg = readJson(path.join(fIso.root, 'episode-registry.json'))
+  reg.episodes.ep88 = { episode: 88, air_date: '2027-01-08', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep86', status: 'published', exception: null }
+  fIso.writeJson('episode-registry.json', reg)
+  fIso.writePublished('ep84', 'friday-published.json', fIso.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fIso.writePublished('ep86', 'friday-published.json', fIso.revealPayload('ep86', THREE_LAST_VALID, {
+    next: THREE_PLUS_EMPTY_NEXT,
+    caption: `${THREE_LAST_VALID.map(r => `${r.pos} ${r.name} ${r.verdict}`).join('；')}；${THREE_PLUS_EMPTY_NEXT.map(r => `${r.pos} ${r.name}`).join('；')}`,
+  }))
+  fIso.writePublished('ep88', 'friday-published.json', fIso.revealPayload('ep88', THREE_LAST_VALID, {
+    published_at: '2027-01-08T18:00:00+08:00',
+  }))
+  // Corrupt ep84's sealed plan.json so recordFridayPublished('ep84') throws
+  const badPlan = path.join(fIso.root, 'ep84/.owner-ruled-friday-published/plan.json')
+  fs.mkdirSync(path.dirname(badPlan), { recursive: true })
+  fs.writeFileSync(badPlan, '{broken')
+  const isoFetcher = makeFetcher({
+    startDate: '2026-12-31',
+    endDate: '2027-01-08',
+    sessionDates: ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+    closedDates: ['2027-01-01'],
+    closes: THREE_CLOSES,
+    podcastDir: fIso.root,
+  })
+  const isoRes = await runPendingFridayPublished({
+    podcastDir: fIso.root, receivedRoot: fIso.receivedRoot, write: true,
+    now: new Date('2027-01-10T19:00:00+08:00'),
+    fetchOfficialList: fIso.fetchOfficialList, fetcher: isoFetcher, sendAlert: fIso.sendAlert,
+  })
+  const ep84Run = isoRes.runs.find(r => r.episode === 'EP84')
+  const ep86Run = isoRes.runs.find(r => r.episode === 'EP86')
+  assert.equal(ep84Run?.status, 'ERROR')
+  assert.equal(ep86Run?.status, 'RECORDED')
+  assert.ok(fIso.alerts.some(a => a.body === 'EP84：入帳程式出錯，帳本未動或只寫到一半，請看 log'))
+
+  // M2: non-canonical biaotai-history.json + interrupted transaction -> history untouched, 1 alert
+  const fM2 = makeFixture(t)
+  fM2.writePublished('ep84', 'friday-published.json', fM2.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fM2.writePublished('ep86', 'friday-published.json', fM2.revealPayload('ep86', THREE_LAST_VALID))
+  const m2Fetcher = makeFetcher({ closes: THREE_CLOSES, podcastDir: fM2.root })
+  assert.equal((await recordFridayPublished({
+    podcastDir: fM2.root, receivedRoot: fM2.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fM2.fetchOfficialList, fetcher: m2Fetcher, sendAlert: fM2.sendAlert,
+  })).status, 'RECORDED')
+  // Revert history to non-canonical bytes while keeping interrupted plan.json
+  const nonCanonical = '{\n  "schema_version": 1,\n  "weeks": [{"min": 500.0}]\n}\n'
+  fs.writeFileSync(path.join(fM2.root, 'tools/biaotai-history.json'), nonCanonical)
+  const m2Res = await recordFridayPublished({
+    podcastDir: fM2.root, receivedRoot: fM2.receivedRoot, episodeArg: 'ep84',
+    write: true, now: new Date('2027-01-03T19:05:00+08:00'),
+    fetchOfficialList: fM2.fetchOfficialList, fetcher: m2Fetcher, sendAlert: fM2.sendAlert,
+  })
+  assert.equal(m2Res.status, 'HISTORY_FORMAT_DRIFT')
+  assert.equal(fs.readFileSync(path.join(fM2.root, 'tools/biaotai-history.json'), 'utf8'), nonCanonical)
+  assert.equal(fM2.alerts.length, 1)
+
+  // m2: field-specific validation error names exact field (last[1].verdict 無效)
+  const fm2 = makeFixture(t)
+  fm2.writePublished('ep84', 'friday-published.json', fm2.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fm2.writePublished('ep86', 'friday-published.json', fm2.revealPayload('ep86', [
+    THREE_LAST_VALID[0],
+    { ...THREE_LAST_VALID[1], verdict: '大猜' },
+    THREE_LAST_VALID[2],
+  ]))
+  const fieldRes = await recordFridayPublished({
+    podcastDir: fm2.root, receivedRoot: fm2.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fm2.fetchOfficialList, fetcher: m2Fetcher, sendAlert: fm2.sendAlert,
+  })
+  assert.equal(fieldRes.status, 'INVALID')
+  assert.match(fm2.alerts[0].body, /last\[1\]\.verdict 無效/u)
+})

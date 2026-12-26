@@ -497,7 +497,7 @@ function installFile(root, relative, bytes) {
     fs.renameSync(temp, file)
   } finally { if (fs.existsSync(temp)) fs.unlinkSync(temp) }
 }
-function finishTransaction(root, directory, fingerprint) {
+export function finishTransaction(root, directory, fingerprint) {
   const plan = json(path.join(directory, 'plan.json'))
   requireThat(plan.request_sha256 === fingerprint, '重跑輸入與已封存 transaction 不同')
   historyEntry(root, plan.history_key, plan.history_entry, { preview: true })
