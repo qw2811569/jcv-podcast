@@ -758,10 +758,10 @@ def _load_v1_sources(first_dir, cache_root, holiday_files=None):
         if not field:
             raise RuntimeError('第一版 sources 條目格式不符')
         is_hol = field.startswith('官方休市表')
-        if src.get('狀態') == 'failed':
+        rname, exp_sha = src.get('原始檔'), str(src.get('sha256') or '').lower()
+        if src.get('狀態') == 'failed' and not rname and not exp_sha:
             pair = (dict(src), None)
         else:
-            rname, exp_sha = src.get('原始檔'), str(src.get('sha256') or '').lower()
             if not rname or not exp_sha:
                 raise RuntimeError('第一版來源缺少原始檔或 sha256：%s' % field)
             cands = [cache_root / rname] if src.get('狀態') == 'cached' else []
@@ -776,7 +776,7 @@ def _load_v1_sources(first_dir, cache_root, holiday_files=None):
             raw = found.read_bytes()
             if sha256_hex(raw) != exp_sha:
                 raise RuntimeError('第一版原始檔 SHA 不符：%s（%s）' % (field, rname))
-            pair = (dict(src), raw)
+            pair = (dict(src), None if src.get('狀態') == 'failed' else raw)
         if is_hol:
             holidays.append(pair)
         elif field in by_field:
@@ -1288,16 +1288,9 @@ def build_ambush_data(
                 mark_source_failed('上市處置股票', '解析失敗：%s' % err)
                 disposal_missing.append('上市處置股票（缺件：%s）' % err)
                 twse_punish_date, twse_punish_has_update = None, False
-        if twse_punish_date and not twse_punish_has_update:
-            for i in range(len(sources) - 1, -1, -1):
-                if sources[i].get('欄位') == '上市處置股票':
-                    items = []
-                    for k, v in sources[i].items():
-                        items.append((k, v))
-                        if k == '資料日':
-                            items.append(('資料日說明', '查詢日（官網未寫更新日）'))
-                    sources[i] = dict(items)
-                    break
+        if not _replay and twse_punish_date and not twse_punish_has_update:
+            i = next(i for i in range(len(sources) - 1, -1, -1) if sources[i].get('欄位') == '上市處置股票')
+            sources[i] = dict(p for k, v in sources[i].items() for p in ([(k, v), ('資料日說明', '查詢日（官網未寫更新日）')] if k == '資料日' else [(k, v)]))
     disposal_o = opt_json(
         '上櫃處置股票', TPEX_DISPOSAL, d1, 'disposal-o.json',
         date_extractor=lambda o: _latest_row_date(o, 'Date'),
@@ -1753,7 +1746,7 @@ def build_ambush_data(
                 md_lines.append('- %s三大法人到 18:40 仍缺 %s（今日無下一包），整週合計四欄寫「沒有」。%s' % (mk_name, miss_str, have_note))
             elif mk_name == '上市' and miss_days == [d1]:
                 if not _replay and feed_number == 1 and d1 == fetch_day and tpex_flow_complete:
-                    md_lines.append('- 上市三大法人缺 %s，證交所大約 16:15 後才公布；16:17 到 16:50 之間會自動補一版到同一個位置；`6-選股料-0-資料說明.json` 的 `generated_at` 變新，就七個檔全部重新下載。%s' % (wd_short(d1), have_note))
+                    md_lines.append('- 上市三大法人缺 %s，證交所大約 16:15 後才公布；16:17 到 16:50 之間會自動補一版到同一個位置；`6-選股料-0-資料說明.json` 的 `generated_at` 變新，就%s個檔全部重新下載。%s' % (wd_short(d1), '七' if 'news' in files_meta else '六', have_note))
                 else:
                     md_lines.append('- 上市三大法人缺 %s，證交所大約 16:15 後才公布；要用就到證交所官網補那一天，或等 18:40 那包。%s' % (wd_short(d1), have_note))
             else:
@@ -1905,13 +1898,17 @@ def refetch_ambush_data(
         print(json.dumps({'status': 'SKIPPED', 'air_date': air_date, 'last_close_date': d1, 'attempts': 0, 'reason': 'after_1645'}, ensure_ascii=False), file=sys.stderr, flush=True)
         return None
     single_shot = (not poll) or (now_tp > t_1631)
-    target = now_tp if single_shot else max(now_tp, t_1617)
+    step, grid, cur = dt.timedelta(seconds=poll_interval), [], t_1617
+    while cur <= t_1631:
+        grid.append(cur); cur += step
+    targets = [now_tp] if single_shot else (([now_tp] + [t for t in grid if t > now_tp]) if now_tp > t_1617 else grid)
     t86_url, t86_raw, t86_at, attempts, last_err = TWSE_T86.format(ymd=d1.replace('-', '')), None, None, 0, ''
-    while True:
+    for target in targets:
         wait_s = (target - clock().astimezone(TAIPEI)).total_seconds() if poll else 0.0
         if wait_s > 0:
             sleeper(wait_s)
-        if poll and clock().astimezone(TAIPEI) > t_1645:
+        cur_tp = clock().astimezone(TAIPEI)
+        if poll and cur_tp > (t_1645 if single_shot else t_1631):
             break
         attempts += 1
         try:
@@ -1921,9 +1918,6 @@ def refetch_ambush_data(
             break
         except Exception as err:
             last_err = str(err)
-        target += dt.timedelta(seconds=poll_interval)
-        if single_shot or target > t_1631 or clock().astimezone(TAIPEI) > t_1631:
-            break
     if t86_raw is None:
         print(json.dumps({'status': 'NOT_READY', 'air_date': air_date, 'last_close_date': d1, 'attempts': attempts, 'reason': last_err}, ensure_ascii=False), file=sys.stderr, flush=True)
         return None

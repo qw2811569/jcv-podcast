@@ -1595,6 +1595,7 @@ class Ambush1620Watchdog:
         self._alert_runner = alert_runner
         self._notification_root = notification_root
         self._lock = threading.Lock()
+        self._mixed_send_lock = threading.Lock()
         self._cancel = threading.Event()
         self._phase = 'main_pack'
         self._episode = _valid_ep(episode)
@@ -1746,7 +1747,13 @@ class Ambush1620Watchdog:
                 self._alerted = True
                 return {'action': 'skipped'}
             self._in_flight = True
+        send_lock = self._mixed_send_lock if is_mixed else None
+        if send_lock is not None: send_lock.acquire()
         try:
+            if send_lock is not None:
+                with self._lock:
+                    if self._mixed_alerted:
+                        return {'action': 'skipped'}
             ep = self._resolve_episode()
             ep_label = '今天這集' if ep == 'unknown' else ep
             try:
@@ -1764,6 +1771,7 @@ class Ambush1620Watchdog:
                 _write_ambush_marker_once(marker, {'air_date': self.air_date, 'episode': ep, 'kind': trigger, 'stuck': stuck})
             return res
         finally:
+            if send_lock is not None: send_lock.release()
             with self._lock:
                 self._in_flight = False
 
@@ -1808,7 +1816,7 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
                          unknown_wait=5, notify_on_failure=True,
                          uploader_runner=subprocess.run, alert_runner=None, notification_root=None,
                          on_stage=None, on_mixed=None, on_alerted=None, is_mixed_alerted=None,
-                         alert_dispatcher=None, prior_mixed=False):
+                         alert_dispatcher=None, prior_mixed=False, allow_retry=True, notify_non_retryable=True):
     """Wait in-process after main pack upload finishes, verify SHA, and upload ambush CSVs as a separate batch."""
     if not job:
         return None
@@ -1823,7 +1831,7 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
             'reason': feed_status.redact(str(reason)), 'mixed_state': effective_mixed,
             'non_retryable': bool(non_retryable),
         }
-        if notify_on_failure or non_retryable:
+        if notify_on_failure or (non_retryable and notify_non_retryable):
             def _send():
                 return alert_ambush_failure(
                     summary, notification_root=notification_root,
@@ -2040,7 +2048,7 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
             needs_relist = partial or wait_relist
             non_retry, did_retry = _is_non_retryable(reason), False
             # Retry once from the beginning if within budget and error is not structural/auth.
-            if not non_retry:
+            if not non_retry and allow_retry:
                 retry_rows = list(upload_rows)
                 already_landed = []
                 if needs_relist:
@@ -2153,24 +2161,29 @@ def run_ambush_1617_refetch(first_job, state_root, run_root, *, episode=None, wa
         if watchdog is not None: watchdog.mark_mixed()
     ref_job = {'pre_built': True, 'out_dir': ref_dir, 'air_date': air_date, 'feed_number': 1, 'started': time.monotonic()}
     kw = {'episode': episode, 'upload_timeout': AMBUSH_UPLOAD_TIMEOUT, 'notify_on_failure': False,
-          'on_stage': watchdog.set_phase if watchdog is not None else None, 'on_mixed': _on_mixed,
-          'on_alerted': watchdog.mark_alerted if watchdog is not None else None,
+          'notify_non_retryable': False, 'on_stage': watchdog.set_phase if watchdog is not None else None,
+          'on_mixed': _on_mixed, 'on_alerted': watchdog.mark_alerted if watchdog is not None else None,
           'is_mixed_alerted': watchdog.has_mixed_alerted if watchdog is not None else None,
           'alert_runner': alert_runner, 'notification_root': notification_root, 'prior_mixed': mixed}
     res = deliver(ref_job, state_root, **kw)
     if res is not None and res.get('status') != 'DONE' and res.get('mixed_state'):
         _on_mixed()
         if not res.get('non_retryable') and not res.get('retried'):
-            kw['prior_mixed'] = True
+            kw.update(prior_mixed=True, allow_retry=False)
             res = deliver(ref_job, state_root, **kw)
     if res is not None and res.get('status') == 'DONE':
         if watchdog is not None: watchdog.mark_delivered(episode)
     elif res is not None and res.get('mixed_state') and (res.get('notification') or {}).get('action') not in _AMBUSH_SENT_ACTIONS:
-        res['notification'] = alert_ambush_failure(
-            res, notification_root=notification_root, runner=alert_runner, state_root=state_root,
-            on_alerted=watchdog.mark_alerted if watchdog is not None else None,
-            is_mixed_alerted=watchdog.has_mixed_alerted if watchdog is not None else None,
-        )
+        lk = watchdog._mixed_send_lock if watchdog is not None else None
+        if lk is not None: lk.acquire()
+        try:
+            res['notification'] = alert_ambush_failure(
+                res, notification_root=notification_root, runner=alert_runner, state_root=state_root,
+                on_alerted=watchdog.mark_alerted if watchdog is not None else None,
+                is_mixed_alerted=watchdog.has_mixed_alerted if watchdog is not None else None,
+            )
+        finally:
+            if lk is not None: lk.release()
     emit(res); return res
 
 
