@@ -514,7 +514,7 @@ test('重試：當集已成功交付時只唯讀重驗，不重抓、不重跑 r
     'tools/check-market-pack.mjs --pack ep53/market-pack.json',
     'tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/market-pack.json',
     'tools/verify-weekly-scorecard.mjs --episode ep53 --data-only',
-    'tools/check-cowork-brief.mjs --episode ep53 --phase research --check',
+    'tools/check-cowork-brief.mjs --episode ep53 --phase research --check --allow-late-preview',
   ])
   // witness bytes 逐 byte 相同：連 RUNNING 過場都沒寫進去。
   assert.equal(f.witnessBytesAfter, f.witnessBytesBefore)
@@ -626,7 +626,7 @@ for (const [label, receiptFile] of [
     // 或任一 collector——那兩個動作都會在消費者背後換掉已經暴露的位元組。
     assert.doesNotMatch(calls, /run-cowork-handoff\.mjs/u)
     assert.doesNotMatch(calls, /collect-market-pack\.mjs|collect-sector-board\.mjs|collect-weekly-scorecard\.mjs/u)
-    assert.match(calls, /check-cowork-brief\.mjs --episode ep53 --phase research --check/u)
+    assert.match(calls, /check-cowork-brief\.mjs --episode ep53 --phase research --check --allow-late-preview/u)
     // witness bytes 逐 byte 不變：這輪是唯讀重驗，不是新交付。
     assert.equal(f.witnessBytesAfter, f.witnessBytesBefore)
     assert.equal(digest(f.witnessBytesAfter), digest(f.witnessBytesBefore))
@@ -1576,7 +1576,7 @@ const WED_DELIVERED_RETRY_CALLS = [
   'tools/check-market-pack.mjs --pack ep53/market-pack.json',
   'tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/market-pack.json',
   'tools/verify-weekly-scorecard.mjs --episode ep53 --data-only',
-  'tools/check-cowork-brief.mjs --episode ep53 --phase research --check',
+  'tools/check-cowork-brief.mjs --episode ep53 --phase research --check --allow-late-preview',
 ]
 const WED_CANONICALS = [
   'ep53/editorial-intake.postclose-delta.json',
@@ -3115,6 +3115,9 @@ fi
   assert.equal(round1.child.status, 0, `${round1.child.stderr}\n${round1.logText()}`)
   assert.equal(round1.witness.status, 'PARTIAL_RESEARCH_ONLY')
   assert.deepEqual(round1.lines('sent'), [])
+  const round1Calls = round1.lines('invocations')
+  assert.ok(round1Calls.includes('tools/check-cowork-brief.mjs --episode ep984 --phase research --check'), round1Calls.join('\n'))
+  assert.doesNotMatch(round1Calls.join('\n'), /--allow-late-preview/u)
 
   alignWitnessDate(fixture, '2026-12-25T08:03:00Z')
   const witnessHashBefore = digest(fs.readFileSync(fixture.witnessPath))
@@ -3132,7 +3135,7 @@ fi
   assert.ok(calls.includes('tools/check-post-close-witness.mjs --check --allow-partial-research --episode ep984'), calls.join('\n'))
   assert.ok(calls.includes('tools/check-editorial-intake.mjs auto --phase preclose'), calls.join('\n'))
   assert.ok(calls.includes('tools/check-editorial-intake.mjs auto --phase postclose'), calls.join('\n'))
-  assert.ok(calls.includes('tools/check-cowork-brief.mjs --episode ep984 --phase research --check'), calls.join('\n'))
+  assert.ok(calls.includes('tools/check-cowork-brief.mjs --episode ep984 --phase research --check --allow-late-preview'), calls.join('\n'))
   assert.doesNotMatch(calls.join('\n'), /collect-editorial-intake\.mjs|run-cowork-handoff\.mjs|run-slot\.mjs/u)
   assert.match(round2.logText(), /只交研究/u)
   assert.match(round2.logText(), /非錄音／發布就緒/u)

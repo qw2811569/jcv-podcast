@@ -199,6 +199,17 @@ export function latePreviewOnly(actual, expected) {
   return JSON.stringify(rebound) === JSON.stringify(expected)
 }
 
+function researchLatePreviewOnly(actual, expected) {
+  const was = actual?.input_dispositions?.biaotai_preview
+  const now = expected?.input_dispositions?.biaotai_preview
+  if (actual?.phase !== 'research'
+    || was?.state !== 'absent'
+    || was?.reason !== 'not_present_at_prepare'
+    || now?.state !== 'present') return false
+  const rebound = { ...actual, input_dispositions: { ...actual.input_dispositions, biaotai_preview: now } }
+  return JSON.stringify(rebound) === JSON.stringify(expected)
+}
+
 // JP-32：research brief 的持倉綁定方式由已產 brief 自證；writing 一律 auto（必綁）。
 function researchHoldingsBinding(brief, phase) {
   if (phase !== 'research') return 'auto'
@@ -212,10 +223,19 @@ export function checkCoworkBrief({
   episodeArg,
   phase,
   dailyAnalysis = null,
+  allowLatePreview = false,
   // 重算 expected 時要走跟 builder 同一個 selection validation 驗證器；
   // 預設 null＝用 tools/selection-validation.mjs 的匯出。
   verifySelectionValidation = null,
 }) {
+  if (allowLatePreview && phase !== 'research') {
+    return {
+      ok: false,
+      errors: ['--allow-late-preview 只允許與 --phase research 併用'],
+      inputCount: 0,
+      relativePath: `${episodeArg}/cowork/brief.${phase}.json`,
+    }
+  }
   const errors = []
   let actualRecord
   try {
@@ -300,9 +320,16 @@ export function checkCoworkBrief({
   ))
   errors.push(...comparePayload(actualRecord.value, expected))
 
+  const latePreview = allowLatePreview
+    && phase === 'research'
+    && errors.length > 0
+    && researchLatePreviewOnly(actualRecord.value, expected)
+  if (latePreview) errors.length = 0
+
   return {
     ok: errors.length === 0,
     errors,
+    ...(latePreview ? { late_preview: true } : {}),
     ...(errors.length && latePreviewOnly(actualRecord.value, expected) ? { late_preview_only: true } : {}),
     inputCount: actualRecord.value.required_inputs.length,
     relativePath: actualRecord.relativePath,
@@ -316,12 +343,18 @@ function parseCli(argv) {
     phase: null,
     dailyAnalysis: null,
     check: false,
+    allowLatePreview: false,
   }
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index]
     if (token === '--check') {
       if (options.check) throw new CoworkBriefError('--check 重複')
       options.check = true
+      continue
+    }
+    if (token === '--allow-late-preview') {
+      if (options.allowLatePreview) throw new CoworkBriefError('--allow-late-preview 重複')
+      options.allowLatePreview = true
       continue
     }
     if (['--episode', '--phase', '--daily-analysis', '--podcast-dir'].includes(token)) {
@@ -343,6 +376,9 @@ function parseCli(argv) {
   if (!COWORK_PHASES.includes(options.phase)) {
     throw new CoworkBriefError('缺 --phase research|writing')
   }
+  if (options.allowLatePreview && options.phase !== 'research') {
+    throw new CoworkBriefError('--allow-late-preview 只允許與 --phase research 併用')
+  }
   return options
 }
 
@@ -360,7 +396,7 @@ function main() {
     process.exit(1)
   }
   console.log(
-    `COWORK_BRIEF_PASS ${options.episodeArg} phase=${options.phase} inputs=${result.inputCount} path=${result.relativePath}`,
+    `COWORK_BRIEF_PASS ${options.episodeArg} phase=${options.phase} inputs=${result.inputCount} path=${result.relativePath}${result.late_preview ? ' late_preview=1' : ''}`,
   )
 }
 

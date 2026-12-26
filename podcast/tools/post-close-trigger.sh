@@ -1232,7 +1232,7 @@ if [ "$RAW_FIRST_MODE" != "first-delivery" ]; then
     # 被讀過的來源作廢，receipt 沒 READY 不是「可以安全重跑 prepare」的許可證。
     run_or_block_retry "cowork-brief-recheck" \
       "已存在的 research brief 與 current 來源漂移；未重建 brief、未改 witness" \
-      tools/check-cowork-brief.mjs --episode "$ACTIVE_EPISODE" --phase research --check
+      tools/check-cowork-brief.mjs --episode "$ACTIVE_EPISODE" --phase research --check --allow-late-preview
     if [ "$RAW_FIRST_PARTIAL_RESEARCH" = "1" ]; then
       echo "$(log_stamp) RETRY_NOOP ${ACTIVE_EPISODE}：PARTIAL_RESEARCH_ONLY（只交研究，非錄音／發布就緒）唯讀重驗全過；未重抓、未改 witness、未重跑 prepare" >> "$LOG"
     else

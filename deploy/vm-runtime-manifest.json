@@ -407,7 +407,7 @@
     },
     {
       "path": "podcast/tools/check-cowork-brief.mjs",
-      "sha256": "84b6b746fb801066069e70cd2123ad847f08d2c792c5af12b073af71913c9f6f"
+      "sha256": "7a9de12f7f40d7db7449bd17d4c51ed3887427294d279da06cbf932cdb1a62f3"
     },
     {
       "path": "podcast/tools/check-cowork-staged.mjs",
@@ -1567,7 +1567,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "ffc1b63b3de84b12dfd058765959827e39ddb10ec204c33fb9956024c47d8008"
+      "sha256": "06adc33d5896c01e6d04a52683e1ade4ba3d5f9b2aa272b0db9aae577d5d46b8"
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
