@@ -12,7 +12,14 @@ const page = body => `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="u
 test('只從 gen-sector-card 寫出的卡片根節點讀定調模式', () => {
   assert.deepEqual(sectorCardMode(page(`${root('episode-verdict')}<span><b>x</b><i>y</i></span></div>`), 'EP62'), { mode: 'episode-verdict', issue: null })
   assert.equal(sectorCardMode(page(`${root('presentation', 'EP62', 'card editorial')}</div>`), 'EP62').mode, 'presentation')
-  assert.equal(sectorCardMode(fs.readFileSync(path.join(podcastDir, 'ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html'), 'utf8'), 'EP61').mode, 'episode-verdict')
+})
+
+test('EP61 族群榜原件可讀出 episode-verdict 定調模式', (t) => {
+  const ep61Html = path.join(podcastDir, 'ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html')
+  if (!fs.existsSync(ep61Html)) {
+    return t.skip('EP61 族群榜 HTML 不在公開庫')
+  }
+  assert.equal(sectorCardMode(fs.readFileSync(ep61Html, 'utf8'), 'EP61').mode, 'episode-verdict')
 })
 
 test('旁放節點、多處宣告或別集集號都不算', () => {

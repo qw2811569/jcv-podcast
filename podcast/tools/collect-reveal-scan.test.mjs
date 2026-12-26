@@ -899,10 +899,17 @@ test('所有官方 fetch 都顯式 forceRefresh=true 且要求 raw SHA', async (
   assert.equal(permanentAttempts, 1, '非 transient 錯誤不得重試')
 })
 
-test('stored v3 checker 要將 row.name exact 綁定 locked source snapshot', () => {
+test('stored v3 checker 要將 row.name exact 綁定 locked source snapshot', (t) => {
   const podcastDir = path.resolve(import.meta.dirname, '..')
   const lock = JSON.parse(fs.readFileSync(path.join(podcastDir, 'ep48', 'definition-lock.json')))
   const scan = JSON.parse(fs.readFileSync(path.join(podcastDir, 'ep48', 'reveal-scan-contract.json')))
+  const missingRaw = (scan.meta?.trading_calendar?.observations ?? [])
+    .flatMap((obs) => [obs.twse_source_sha256, obs.tpex_source_sha256])
+    .filter(Boolean)
+    .find((sha) => !fs.existsSync(path.join(podcastDir, 'data', 'raw', `${sha}.json`)))
+  if (missingRaw) {
+    return t.skip(`EP48 官方原始檔不在公開庫（缺 data/raw/${missingRaw}.json）`)
+  }
   scan.rows[0].name = '完全錯的公司名'
   assert.throws(
     () => validateRevealScanContract(scan, lock, { podcastDir }),

@@ -121,6 +121,12 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    def assert_same_except_preflight_attempt(self, actual, previous):
+        self.assertEqual(actual['preflight']['attempts'], previous['preflight']['attempts'] + 1)
+        expected = copy.deepcopy(previous)
+        expected['preflight']['attempts'] = actual['preflight']['attempts']
+        self.assertEqual(actual, expected)
+
     def test_documented_producer_example_runs_through_actual_modules(self):
         sources = module('lane1_sources', 'check-desktop-writer-sources.py')
         contract = (TOOLS.parent.parent/sources.METHOD/'delivery-contract.md').read_text()
@@ -209,7 +215,7 @@ class FlowTests(unittest.TestCase):
         before = (ack.read_bytes(), ack.stat().st_mtime_ns)
         self.assertEqual(json.loads(before[0])['status'], 'DELIVERED')
         result = run(); self.assertEqual(result['status'], 'DELIVERED')
-        self.assertEqual(run(), result)
+        self.assert_same_except_preflight_attempt(run(), result)
         self.assertEqual(json.loads((self.root/'state/ep67.json').read_bytes())['ready_receipts'], [])
         self.assertEqual(len(deliveries), 3)
         self.assertEqual((ack.read_bytes(), ack.stat().st_mtime_ns), before)
@@ -265,7 +271,7 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(selection['ready_receipts'], [])
         ack = self.root/'candidates/ep67/r2/delivery-state.json'
         before = (ack.read_bytes(), ack.stat().st_mtime_ns)
-        self.assertEqual(run(), first)
+        self.assert_same_except_preflight_attempt(run(), first)
         self.assertEqual((ack.read_bytes(), ack.stat().st_mtime_ns), before)
         self.assertEqual(len(calls), 3)
 
