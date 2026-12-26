@@ -20,8 +20,8 @@ const podcastDir = path.resolve(opt(args, '--podcast-dir') ?? path.resolve(path.
 const receivedRoot = path.resolve(opt(args, '--received-root') ?? path.join(podcastDir, 'data', 'drive-received'))
 const nowArg = opt(args, '--now')
 const timeoutArg = opt(args, '--timeout-ms')
-const timeoutMs = timeoutArg === null ? null : Number(timeoutArg)
-if (timeoutMs !== null && (!Number.isFinite(timeoutMs) || timeoutMs <= 0)) {
+const timeoutMs = timeoutArg === null ? undefined : Number(timeoutArg)
+if (timeoutMs !== undefined && (!Number.isFinite(timeoutMs) || timeoutMs <= 0)) {
   console.error('--timeout-ms 必須是正數')
   process.exit(2)
 }

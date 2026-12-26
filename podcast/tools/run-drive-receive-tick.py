@@ -320,14 +320,14 @@ def validate_friday_published_bytes(raw, episode, now):
             pos, name = row.get('pos'), row.get('name')
             if pos not in FRIDAY_POSITIONS: errors.append(f'{key}[{i}].pos 無效')
             else: seen.add(pos)
-            is_empty = isinstance(name, str) and name.strip() == '空手'
+            is_empty = name == '空手'
             if 'code' not in row:
                 errors.append(f'{key}[{i}].code 缺失')
             else:
                 code = row['code']
                 if key == 'next':
                     if code is None:
-                        if not is_empty: errors.append(f'next[{i}].code 為 null 但 name 不是空手')
+                        if not is_empty: errors.append(f'next[{i}].code 為 null 但 name 是「{name}」不是空手')
                     elif is_empty or not isinstance(code, str) or not re.fullmatch(r'\d{4}', code):
                         errors.append(f'next[{i}].code 無效')
                 elif not isinstance(code, str) or not re.fullmatch(r'\d{4}', code):
@@ -390,18 +390,6 @@ def _ledger_candidates(registry, received_root, recorded_eps, saved_ep):
         if (k not in recorded_eps and (pair_ready or rev_cancelled or later_local)) or (saved_ep and pair_ready and saved_ep in (k, rev_active[0])):
             out.append(k)
     return out
-
-
-def _seconds_until_next_window(now, window):
-    tz = ZoneInfo(window['timezone'])
-    local = now.astimezone(tz)
-    start = datetime.time.fromisoformat(window['start'])
-    for offset in range(8):
-        day = local.date() + datetime.timedelta(days=offset)
-        if day.weekday() in window['weekdays']:
-            dt = datetime.datetime.combine(day, start, tzinfo=tz)
-            if dt > local: return (dt - local).total_seconds()
-    return 86400.0
 
 
 def _record_friday_fetch_timeout(podcast_dir, episode, now, alert_fn):
@@ -485,17 +473,10 @@ def run_friday_published_step(contract, now, *, drive_factory=None, send_alert=N
     for k in candidates:
         if record_ledger is not None: ledger_runs.append(record_ledger(k))
         else:
-            headroom = min((win_end - local).total_seconds(), _seconds_until_next_window(now, contract['window'])) - 30
-            if headroom < 20:
-                ledger_runs.append({'episode': k, 'skipped': 'NEAR_RECEIVE_WINDOW'})
-                continue
-            node_budget_s = min(90, int(headroom) - 10)
-            proc_timeout = node_budget_s + 10
             try:
                 proc = subprocess.run([contract['node_binary'], str(ROOT/'podcast/tools/record-friday-published.mjs'),
-                                       k, '--write', '--podcast-dir', str(podcast_dir), '--received-root', str(received_root),
-                                       '--timeout-ms', str(node_budget_s * 1000)],
-                                      stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=proc_timeout, check=False)
+                                       k, '--write', '--podcast-dir', str(podcast_dir), '--received-root', str(received_root)],
+                                      stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, check=False)
                 ledger_runs.append({'episode': k, 'exit': proc.returncode})
             except subprocess.TimeoutExpired:
                 _record_friday_fetch_timeout(podcast_dir, k, now, alert_fn)

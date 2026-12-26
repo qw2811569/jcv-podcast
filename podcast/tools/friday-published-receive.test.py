@@ -436,9 +436,9 @@ class FridayPublishedReceiveTests(unittest.TestCase):
             p2 = valid_payload('EP88')
             p2['next'][1]['code'] = None
             errs2 = m.validate_friday_published_bytes(encoded(p2), 'ep88', now)
-            self.assertTrue(any('code 為 null' in e for e in errs2), errs2)
+            self.assertTrue(any('code 為 null' in e and '測試乙' in e for e in errs2), errs2)
 
-    def test_m3_near_receive_window_skips_and_timeout_persists_24h_alert(self):
+    def test_m3_releases_lock_and_timeout_persists_24h_alert(self):
         with tempfile.TemporaryDirectory() as tmp:
             m, c, drive, alerts, recorded, open_drive, alert, record = self.setup_env(Path(tmp))
             # Seed complete pair for ep86 -> ep88
@@ -447,28 +447,38 @@ class FridayPublishedReceiveTests(unittest.TestCase):
                 d.mkdir(parents=True, exist_ok=True)
                 (d / 'friday-published.json').write_bytes(encoded(valid_payload(ep.upper(), published_at=iso)))
 
-            # Wed 13:34:15 is 45s before normal receive window (13:35) -> must skip subprocess
-            with patch.object(m.subprocess, 'run', side_effect=AssertionError('subprocess must not launch near window')):
-                res = m.run_tick(
-                    c, Path(c['podcast_dir']) / 'contract.json',
-                    now=dt.datetime.fromisoformat('2027-01-13T13:34:15+08:00'),
-                    drive_factory=open_drive, friday_alert=alert,
-                )
-            self.assertEqual(res['friday_published']['ledger_runs'][0]['skipped'], 'NEAR_RECEIVE_WINDOW')
+            # Receive lock must be released BEFORE record_ledger runs
+            lock_free = []
 
-            # TimeoutExpired records first_failed_at, stays silent before 24h, alerts at 24h
-            with patch.object(m.subprocess, 'run', side_effect=m.subprocess.TimeoutExpired('node', 100)):
+            def check_lock(ep):
+                with Path(c['lock_path']).open('a') as lk:
+                    fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    lock_free.append(ep)
+                return {'status': 'RECORDED', 'episode': ep}
+
+            self.tick(m, c, '2027-01-10T18:00:00+08:00', open_drive, alert, check_lock)
+            self.assertEqual(lock_free, ['ep86'])
+
+            # subprocess uses 180s insurance timeout; TimeoutExpired records first_failed_at and alerts at 24h
+            seen_timeouts = []
+
+            def timeout_run(*args, **kwargs):
+                seen_timeouts.append(kwargs.get('timeout'))
+                raise m.subprocess.TimeoutExpired('node', 180)
+
+            with patch.object(m.subprocess, 'run', side_effect=timeout_run):
                 m.run_tick(
                     c, Path(c['podcast_dir']) / 'contract.json',
-                    now=dt.datetime.fromisoformat('2027-01-10T18:00:00+08:00'),
+                    now=dt.datetime.fromisoformat('2027-01-10T18:05:00+08:00'),
                     drive_factory=open_drive, friday_alert=alert,
                 )
                 self.assertEqual(alerts, [])
                 m.run_tick(
                     c, Path(c['podcast_dir']) / 'contract.json',
-                    now=dt.datetime.fromisoformat('2027-01-11T18:00:00+08:00'),
+                    now=dt.datetime.fromisoformat('2027-01-11T18:05:00+08:00'),
                     drive_factory=open_drive, friday_alert=alert,
                 )
+            self.assertEqual(seen_timeouts, [180, 180])
             self.assertEqual(len(alerts), 1)
             self.assertIn('逾時', alerts[0][1])
 

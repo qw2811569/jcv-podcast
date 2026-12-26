@@ -983,7 +983,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-published-ledger.mjs",
-      "sha256": "6306094a812f4fe0dcbb20cc95f78953bd60c4e9a060dc39c0d3b97ca9f59318"
+      "sha256": "2b0ebb9556fd8b6904f87c1943b23a81fde78ecf44899802ece0b58c58ad39eb"
     },
     {
       "path": "podcast/tools/lib/friday-release-markers.mjs",
@@ -1671,7 +1671,7 @@
     },
     {
       "path": "podcast/tools/record-friday-published.mjs",
-      "sha256": "37ad92f96fb1207871aa5c0f0875291c4bc3b4040582e6ab2b76ab2487daa277"
+      "sha256": "6437c40fc6ff173e1ddf61d086d73c9ffbc90a48e1c1ccf197b4b65de047002a"
     },
     {
       "path": "podcast/tools/record-research-mainline-correction.mjs",
@@ -1739,7 +1739,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "cba45ebb580ff8b1ce744477f15d722bbad46bfe1f17f6f5aef6a755f2228cba"
+      "sha256": "8fa319875ae3bb7ba2ce5947c93a2fc07fdc1c6279eddd74d6b1a704fc7bfa2b"
     },
     {
       "path": "podcast/tools/run-mac-health-lane.sh",

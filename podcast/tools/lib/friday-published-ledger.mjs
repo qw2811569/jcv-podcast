@@ -26,42 +26,62 @@ const encode = value => `${JSON.stringify(value, null, 2)}\n`
 const r4 = value => Number(Number(value).toFixed(4))
 const nonEmpty = value => typeof value === 'string' && value.trim().length > 0
 const shiftDay = (day, n) => { const d = new Date(`${day}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
-const VERDICT_ZHONG_RE = /(?:(?<![\p{Script=Han}])中(?![\p{Script=Han}])|(?<=[算判是開全])中(?!(?!的)\p{Script=Han}))/u
-const verdictIn = (text, v) => v === '中' ? VERDICT_ZHONG_RE.test(text) : text.includes(v)
-const verdictsIn = text => VERDICTS.filter(v => verdictIn(text, v))
+const DEFAULT_FETCH_TIMEOUT_MS = 150_000
+const VERDICT_TOKEN_RE = /(?:大中|失準|平手|(?<![\p{Script=Han}])中(?![\p{Script=Han}])|(?<=[算判是開全都部])中(?!(?!的)\p{Script=Han}))/gu
+const VERDICT_COUNT_RE = /(?<![\d./%])(\d{1,2})(?!\d)\s*(大中|失準|平手|中(?!(?!的)\p{Script=Han}))/gu
 const fail = (code, message) => { throw Object.assign(new Error(message), { code }) }
 
-function stockSpansInClause(clause, allNames) {
+function maskStockNames(text, allNames) {
   const sorted = [...new Set(allNames)].sort((a, b) => b.length - a.length)
   const hits = []
-  for (let i = 0; i < clause.length; ) {
-    const m = sorted.find(n => clause.startsWith(n, i))
-    if (m) { hits.push({ name: m, start: i, end: i + m.length }); i += m.length } else i += 1
+  let masked = ''
+  for (let i = 0; i < text.length; ) {
+    const m = sorted.find(n => text.startsWith(n, i))
+    if (m) {
+      hits.push({ name: m, start: i, end: i + m.length })
+      masked += '\0'.repeat(m.length)
+      i += m.length
+    } else {
+      masked += text[i]
+      i += 1
+    }
   }
-  return hits.map((h, i) => ({
-    name: h.name,
-    before: clause.slice(i === 0 ? 0 : hits[i - 1].end, h.start),
-    after: clause.slice(h.end, i + 1 < hits.length ? hits[i + 1].start : clause.length),
-  }))
+  return { masked, hits }
 }
 
-function callVerdictMatchState(text, callName, expected, allNames) {
-  let matched = false, conflicted = false
-  for (const clause of text.split(/[\n；;。]+/u)) {
-    if (!clause.includes(callName)) continue
-    for (const span of stockSpansInClause(clause, allNames)) {
-      if (span.name !== callName) continue
-      const afterV = verdictsIn(span.after), beforeV = verdictsIn(span.before)
-      if (afterV.length > 0) {
-        if (afterV.length === 1 && afterV[0] === expected) matched = true
-        else conflicted = true
-      } else if (beforeV.length > 0) {
-        if (beforeV.includes(expected)) matched = true
-        else conflicted = true
+function validateRevealAltVerdicts(reveal, calls, allNames) {
+  const fileCounts = Object.fromEntries(VERDICTS.map(v => [v, 0]))
+  for (const row of reveal.last) fileCounts[row.verdict] += 1
+  const byName = new Map(calls.map(c => [c.name, { call: c, verdict: reveal.last.find(r => r.code === c.code).verdict }]))
+  const matchedCodes = new Set()
+  for (const alt of reveal.alt_texts) {
+    const altMasked = maskStockNames(alt, allNames).masked
+    for (const m of altMasked.matchAll(VERDICT_COUNT_RE)) {
+      const n = Number(m[1]), v = m[2]
+      if (n !== fileCounts[v]) fail('TEXT', `開獎篇替代文字統計「${n} ${v}」與檔案（${fileCounts[v]}）不符`)
+    }
+    for (const clause of alt.split(/[\n。；;]+/u)) {
+      const { masked, hits } = maskStockNames(clause, allNames)
+      if (!hits.length) continue
+      const tokens = [...masked.matchAll(VERDICT_TOKEN_RE)].map(m => ({ start: m.index, end: m.index + m[0].length, verdict: m[0] }))
+      if (!tokens.length) continue
+      for (const hit of hits) {
+        const entry = byName.get(hit.name)
+        if (!entry) continue
+        const after = tokens.find(t => t.start >= hit.end)
+        const found = after ? after.verdict : tokens.filter(t => t.end <= hit.start).at(-1)?.verdict ?? null
+        if (found === null) continue
+        if (found !== entry.verdict) fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫「${found}」，與檔案「${entry.verdict}」不符`)
+        matchedCodes.add(entry.call.code)
       }
     }
   }
-  return { matched, conflicted }
+  for (const call of calls) {
+    if (!matchedCodes.has(call.code)) {
+      const expected = reveal.last.find(r => r.code === call.code).verdict
+      fail('TEXT', `開獎篇替代文字找不到 ${call.name} 對應判定「${expected}」`)
+    }
+  }
 }
 
 function withTimeout(promise, ms) {
@@ -111,7 +131,7 @@ function validatePairAndText(source, reveal, ep, revealEp, nowMs) {
     if (!row || typeof row !== 'object' || !POSITIONS.includes(row.pos) || !nonEmpty(row.name)) fail('ROSTER', '名單篇 next 位置或名稱無效')
     if (!Object.hasOwn(row, 'code')) fail('ROSTER', '名單篇 next 缺 code 欄位')
     ;(seenPos.get(row.pos) ?? seenPos.set(row.pos, []).get(row.pos)).push(row)
-    const isEmpty = row.name.trim() === '空手'
+    const isEmpty = row.name === '空手'
     if (row.code === null) {
       if (!isEmpty) fail('ROSTER', `名單篇 code 為 null 時名稱必須是「空手」，不可為「${row.name}」`)
       continue
@@ -140,14 +160,10 @@ function validatePairAndText(source, reveal, ep, revealEp, nowMs) {
   const srcText = [source.caption, ...source.alt_texts].join('\n'), revText = [reveal.caption, ...reveal.alt_texts].join('\n')
   const allNames = [...new Set([...calls.map(c => c.name), ...reveal.next.filter(r => r && nonEmpty(r.name) && r.code !== null).map(r => r.name)])]
   for (const call of calls) {
-    const posted = reveal.last.find(r => r.code === call.code)
     if (!srcText.includes(call.name) || !srcText.includes(call.pos)) fail('TEXT', `名單篇內文或替代文字缺 ${call.pos} ${call.name}`)
     if (!revText.includes(call.name) || !revText.includes(call.pos)) fail('TEXT', `開獎篇內文或替代文字缺 ${call.pos} ${call.name}`)
-    const conflicted = [reveal.caption, ...reveal.alt_texts].some(t => callVerdictMatchState(t, call.name, posted.verdict, allNames).conflicted)
-    if (conflicted) fail('TEXT', `開獎篇對 ${call.name} 的文字判定與「${posted.verdict}」矛盾`)
-    const altOk = reveal.alt_texts.some(t => { const s = callVerdictMatchState(t, call.name, posted.verdict, allNames); return s.matched && !s.conflicted })
-    if (!altOk) fail('TEXT', `開獎篇替代文字缺同時含 ${call.name} 與對應判定「${posted.verdict}」的那一張`)
   }
+  validateRevealAltVerdicts(reveal, calls, allNames)
   return calls
 }
 
@@ -284,7 +300,7 @@ async function handleFetchError(stateFile, epUpper, error, podcastDir, sendAlert
 export async function recordFridayPublished({
   podcastDir, receivedRoot = path.join(podcastDir, 'data', 'drive-received'), episodeArg,
   write = false, now = new Date(), officialListPath = null, fetchOfficialList = defaultFetchOfficialList,
-  fetcher = fetchOfficial, sendAlert = null, timeoutMs = null,
+  fetcher = fetchOfficial, sendAlert = null, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS,
 }) {
   if (!/^ep[1-9]\d*$/u.test(episodeArg ?? '')) throw new Error('episode 必須是 ep<正整數>')
   const ep = episodeArg, epNum = Number(ep.slice(2)), epUpper = ep.toUpperCase()

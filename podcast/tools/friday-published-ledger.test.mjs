@@ -675,17 +675,134 @@ test('R1 regressions: M1 verdict binding, t11 中 boundary, M2 code:null guard, 
     assert.equal(f.alerts.length, 1, label)
   }
 
-  // M1: caption contradicting alt_text must be blocked
+  // M1: casual caption mentioning stock name + market chatter does NOT block when alt_texts match
   const fCap = makeFixture(t)
   fCap.writePublished('ep84', 'friday-published.json', fCap.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
   fCap.writePublished('ep86', 'friday-published.json', fCap.revealPayload('ep86', THREE_LAST_VALID, {
-    caption: '追高別上 測試乙 平手；流出要避 測試丙 中；看戲別當佈局 測試丁 中',
+    caption: '盤中聊一下 追高別上 測試乙；流出要避 測試丙 最近失準節奏；看戲別當佈局 測試丁 觀察中',
     alt_texts: ['封面', '追高別上 測試乙 平手；流出要避 測試丙 失準；看戲別當佈局 測試丁 中', '矩陣', '排行'],
   }))
   assert.equal((await recordFridayPublished({
     podcastDir: fCap.root, receivedRoot: fCap.receivedRoot, episodeArg: 'ep84',
     write: true, now: baseNow, fetchOfficialList: fCap.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }), sendAlert: fCap.sendAlert,
+  })).status, 'RECORDED')
+
+  // fix-t11-2: three real post wording formats must PASS
+  const real1Next = [
+    { pos: '偷偷埋伏', code: '9999', name: '測試甲' },
+    { pos: '追高別上', code: '9998', name: '測試乙' },
+    { pos: '流出要避', code: '9997', name: '測試丙' },
+    { pos: '看戲別當佈局', code: '9996', name: '測試丁' },
+  ]
+  const real1Last = [
+    { pos: '偷偷埋伏', code: '9999', name: '測試甲', verdict: '平手' },
+    { pos: '追高別上', code: '9998', name: '測試乙', verdict: '平手' },
+    { pos: '流出要避', code: '9997', name: '測試丙', verdict: '失準' },
+    { pos: '看戲別當佈局', code: '9996', name: '測試丁', verdict: '失準' },
+  ]
+  const real1Alt = '上週 4 檔開獎，2 平手 2 失準：12/11 到 12/18 大盤漲 4.4%，測試甲漲 14.3%、測試乙漲 7.3% 算平手，測試丙漲 36.3%、測試丁漲 19.9% 算失準'
+  const fReal1 = makeFixture(t)
+  fReal1.writePublished('ep84', 'friday-published.json', fReal1.sourcePayload('ep84', real1Next))
+  fReal1.writePublished('ep86', 'friday-published.json', fReal1.revealPayload('ep86', real1Last, {
+    caption: '偷偷埋伏 測試甲 追高別上 測試乙 流出要避 測試丙 看戲別當佈局 測試丁',
+    alt_texts: ['封面', real1Alt],
+  }))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fReal1.root, receivedRoot: fReal1.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fReal1.fetchOfficialList,
+    fetcher: makeFetcher({ closes: { '9999': { start: 100, end: 101 }, '9998': { start: 100, end: 101 }, '9997': { start: 100, end: 105 }, '9996': { start: 100, end: 105 } } }),
+    sendAlert: fReal1.sendAlert,
+  })).status, 'RECORDED')
+
+  const real2Next = [
+    { pos: '偷偷埋伏', code: '9999', name: '測試甲' },
+    { pos: '追高別上', code: '9998', name: '測試乙' },
+    { pos: '流出要避', code: '9997', name: '測試丙' },
+    { pos: '看戲別當佈局', code: null, name: '空手' },
+  ]
+  const real2Last = [
+    { pos: '偷偷埋伏', code: '9999', name: '測試甲', verdict: '平手' },
+    { pos: '追高別上', code: '9998', name: '測試乙', verdict: '平手' },
+    { pos: '流出要避', code: '9997', name: '測試丙', verdict: '平手' },
+  ]
+  const real2Alt = '上週 3 檔，全部平手：12/18 到 12/24 大盤跌 1.0%，測試甲跌 2.5%、測試乙跌 7.6%、測試丙跌 0.9%'
+  const fReal2 = makeFixture(t)
+  fReal2.writePublished('ep84', 'friday-published.json', fReal2.sourcePayload('ep84', real2Next))
+  fReal2.writePublished('ep86', 'friday-published.json', fReal2.revealPayload('ep86', real2Last, {
+    caption: '偷偷埋伏 測試甲 追高別上 測試乙 流出要避 測試丙',
+    alt_texts: ['封面', real2Alt],
+  }))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fReal2.root, receivedRoot: fReal2.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fReal2.fetchOfficialList,
+    fetcher: makeFetcher({ closes: { '9999': { start: 100, end: 100 }, '9998': { start: 100, end: 100 }, '9997': { start: 100, end: 100 } } }),
+    sendAlert: fReal2.sendAlert,
+  })).status, 'RECORDED')
+
+  // fix-t11-2 Rule 4: '1 中 2 平手' with 3 平手 in file -> INVALID
+  const fCountBad = makeFixture(t)
+  fCountBad.writePublished('ep84', 'friday-published.json', fCountBad.sourcePayload('ep84', real2Next))
+  fCountBad.writePublished('ep86', 'friday-published.json', fCountBad.revealPayload('ep86', real2Last, {
+    caption: '偷偷埋伏 測試甲 追高別上 測試乙 流出要避 測試丙',
+    alt_texts: ['封面', '1 中 2 平手：12/18 到 12/24 大盤跌 1.0%，測試甲跌 2.5%、測試乙跌 7.6%、測試丙跌 0.9%'],
+  }))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fCountBad.root, receivedRoot: fCountBad.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fCountBad.fetchOfficialList,
+    fetcher: makeFetcher({ closes: { '9999': { start: 100, end: 100 }, '9998': { start: 100, end: 100 }, '9997': { start: 100, end: 100 } } }),
+    sendAlert: fCountBad.sendAlert,
   })).status, 'INVALID')
+
+  const real3Next = [
+    { pos: '偷偷埋伏', code: null, name: '空手' },
+    { pos: '追高別上', code: '9999', name: '測試甲' },
+    { pos: '流出要避', code: '9998', name: '測試乙' },
+    { pos: '看戲別當佈局', code: null, name: '空手' },
+  ]
+  const real3Last = [
+    { pos: '追高別上', code: '9999', name: '測試甲', verdict: '平手' },
+    { pos: '流出要避', code: '9998', name: '測試乙', verdict: '平手' },
+  ]
+  const real3Alt = '測試甲 追高別上 比大盤 −1.4 個百分點 平手 測試乙 流出要避 比大盤 −6.5 個百分點 平手'
+  const fReal3 = makeFixture(t)
+  fReal3.writePublished('ep84', 'friday-published.json', fReal3.sourcePayload('ep84', real3Next))
+  fReal3.writePublished('ep86', 'friday-published.json', fReal3.revealPayload('ep86', real3Last, {
+    caption: '追高別上 測試甲 流出要避 測試乙',
+    alt_texts: ['封面', real3Alt],
+  }))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fReal3.root, receivedRoot: fReal3.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fReal3.fetchOfficialList,
+    fetcher: makeFetcher({ closes: { '9999': { start: 100, end: 100 }, '9998': { start: 100, end: 100 } } }),
+    sendAlert: fReal3.sendAlert,
+  })).status, 'RECORDED')
+
+  // fix-t11-2 Rule 3: two alt_texts disagree on the same stock -> INVALID
+  const fAltDiff = makeFixture(t)
+  fAltDiff.writePublished('ep84', 'friday-published.json', fAltDiff.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fAltDiff.writePublished('ep86', 'friday-published.json', fAltDiff.revealPayload('ep86', THREE_LAST_VALID, {
+    alt_texts: [
+      '追高別上 測試乙 平手；流出要避 測試丙 失準；看戲別當佈局 測試丁 中',
+      '流出要避 測試丙 中',
+    ],
+  }))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fAltDiff.root, receivedRoot: fAltDiff.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fAltDiff.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }), sendAlert: fAltDiff.sendAlert,
+  })).status, 'INVALID')
+
+  // 4-digit stock code immediately before verdict does NOT trigger count mismatch
+  const fCodeBeforeV = makeFixture(t)
+  fCodeBeforeV.writePublished('ep84', 'friday-published.json', fCodeBeforeV.sourcePayload('ep84', real3Next))
+  fCodeBeforeV.writePublished('ep86', 'friday-published.json', fCodeBeforeV.revealPayload('ep86', real3Last, {
+    alt_texts: ['測試甲 9999 追高別上 平手；測試乙 9998 流出要避 平手'],
+  }))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fCodeBeforeV.root, receivedRoot: fCodeBeforeV.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fCodeBeforeV.fetchOfficialList,
+    fetcher: makeFetcher({ closes: { '9999': { start: 100, end: 100 }, '9998': { start: 100, end: 100 } } }),
+    sendAlert: fCodeBeforeV.sendAlert,
+  })).status, 'RECORDED')
 
   // M1: '盤中' must NOT satisfy verdict '中'
   const fPan = makeFixture(t)
@@ -712,7 +829,6 @@ test('R1 regressions: M1 verdict binding, t11 中 boundary, M2 code:null guard, 
   for (const [label, altText, wantStatus] of [
     ['wrong-verdict-in-alt', '偷偷埋伏 中假甲漲 1% 算失準', 'INVALID'],
     ['suan-zhong', '偷偷埋伏 中假甲漲 15% 算中', 'RECORDED'],
-    ['summary-prefix', '1 中 2 平手：偷偷埋伏 中假甲漲 15%', 'RECORDED'],
   ]) {
     const fz = makeFixture(t)
     fz.writePublished('ep84', 'friday-published.json', fz.sourcePayload('ep84', zhongNext))
@@ -743,6 +859,7 @@ test('R1 regressions: M1 verdict binding, t11 中 boundary, M2 code:null guard, 
     assert.equal(res.status, 'INVALID', label)
     assert.equal(fs.existsSync(path.join(fm.root, 'ep84/friday-published')), false, label)
     assert.equal(fm.alerts.length, 1, label)
+    if (label === 'null-code-stock') assert.match(fm.alerts[0].body, /測試丙/u)
   }
 
   // M3: timeoutMs records first_failed_at -> FETCH_PENDING then FETCH_FAILED after 24h
