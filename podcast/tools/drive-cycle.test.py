@@ -3023,7 +3023,8 @@ class NumbersFirstSupplementFlow(unittest.TestCase):
 
     def test_jp97_supplement_deferred_to_second_feed_telegram_title_and_body(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp); coord = root / 'coord.md'
+            root = Path(tmp)
+            coord = root / 'coord.md'
             calls = []
             def runner(command, **kw):
                 calls.append((command[3], command[-1]))

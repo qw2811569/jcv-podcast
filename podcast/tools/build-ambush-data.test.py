@@ -575,7 +575,8 @@ console.log('OK')
         self.assertEqual(len(res2['files']), 7)
 
         # 2c. Build failure -> alerts once with reason
-        sr_f = self.root / 'dc-state-fail'; sr_f.mkdir()
+        sr_f = self.root / 'dc-state-fail'
+        sr_f.mkdir()
         fail_log = self.root / 'fail.log'
         fail_log.write_text('STOPPED: 缺收盤\n', encoding='utf-8')
         job_fail = {**job_ok, 'proc': DoneProc(2), 'log_path': fail_log}
@@ -585,7 +586,8 @@ console.log('OK')
         self.assertEqual(len(alerts), 1)
 
         # 2d. Build timeout -> kills child, marks 逾時已停止 (not 還在跑), alerts once
-        sr_to = self.root / 'dc-state-to'; sr_to.mkdir()
+        sr_to = self.root / 'dc-state-to'
+        sr_to.mkdir()
         slow = DoneProc(0, delay=True)
         job_to = {**job_ok, 'proc': slow}
         res_to = dc.deliver_ambush_batch(job_to, sr_to, episode='ep86', wait_seconds=1, reader_factory=EmptyReader, uploader_runner=make_fake_uploader('DONE'), alert_runner=fake_alert)
@@ -596,7 +598,8 @@ console.log('OK')
         self.assertEqual(len(alerts), 2)
 
         # 2e. Duplicate Drive filename (FILE_NAME_AMBIGUOUS) -> caught in preflight BEFORE any write, alerts once
-        sr_dup = self.root / 'dc-state-dup'; sr_dup.mkdir()
+        sr_dup = self.root / 'dc-state-dup'
+        sr_dup.mkdir()
         class DupReader:
             def children(self, parent):
                 return [
@@ -1501,10 +1504,12 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         self._env_patch.start()
         self._orig_home = os.environ.get('HOME')
         self.root = Path(tempfile.mkdtemp(prefix='jp97-'))
-        self.home = self.root / 'home'; self.home.mkdir()
+        self.home = self.root / 'home'
+        self.home.mkdir()
         os.environ['HOME'] = str(self.home)
         sp = importlib.util.spec_from_file_location('dc_jp97', ROOT / 'podcast/tools/drive-cycle.py')
-        self.dc = importlib.util.module_from_spec(sp); sp.loader.exec_module(self.dc)
+        self.dc = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(self.dc)
         self.dc.DRIVE_API_BASE = None
         self.amb_dir = self.root / 'amb-out'
         mod.build_ambush_data(air_date='2026-12-25', out_dir=self.amb_dir, cache_dir=self.root / 'amb-cache',
@@ -1514,7 +1519,9 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
             '6-選股料-1-全市場.csv', '6-選股料-2-下週事件.csv', '6-選股料-3-財報.csv',
             '6-選股料-4-重大公告.csv', '6-選股料-5-備用輕量.csv', '6-選股料-0-先看說明.md', '6-選股料-0-資料說明.json',
         ]
-        sec = self.home / '.config/jcv/podcast-drive'; sec.mkdir(parents=True); os.chmod(sec, 0o700)
+        sec = self.home / '.config/jcv/podcast-drive'
+        sec.mkdir(parents=True)
+        os.chmod(sec, 0o700)
         self.creds = sec / 'oauth.json'
         self.creds.write_text(json.dumps({
             'client_id': 'fake', 'client_secret': 'fake', 'refresh_token': 'fake',
@@ -1529,7 +1536,9 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         shutil.rmtree(self.root, ignore_errors=True)
 
     def _sr(self, name):
-        p = self.root / f'sr-{name}'; p.mkdir(parents=True, exist_ok=True); return p
+        p = self.root / f'sr-{name}'
+        p.mkdir(parents=True, exist_ok=True)
+        return p
 
     def _clock(self, y, mo, d, h, mi, sec=0):
         class C(dt.datetime):
@@ -1558,9 +1567,28 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
                   alert_runner=None, job=None, argv=None, after_fn=None, reg_ep='ep88', wd_patch=None):
         import contextlib, io
         sr, rr = base / 'state', base / 'runs'
-        sr.mkdir(parents=True, exist_ok=True); rr.mkdir(parents=True, exist_ok=True)
+        sr.mkdir(parents=True, exist_ok=True)
+        rr.mkdir(parents=True, exist_ok=True)
         out, err = io.StringIO(), io.StringIO()
-        with patch.object(self.dc.datetime, 'datetime', clock_cls),                 patch.object(self.dc.platform, 'system', return_value='Darwin'),                 patch.object(self.dc, 'require_development_host'),                 patch.object(self.dc, 'DRIVE_API_BASE', None),                 patch.object(self.dc, 'AMBUSH_1620_WAIT', wait_fn),                 patch.object(self.dc, 'AMBUSH_1620_NOW', now_fn),                 patch.object(self.dc, 'AMBUSH_ALERT_RUNNER', alert_runner),                 patch.object(self.dc, 'mainline_stop_episode', return_value=reg_ep),                 patch.object(self.dc, 'start_ambush_build', return_value=job if job is not None else self._job(base)),                 patch.object(self.dc, 'execute_slot', side_effect=slot_fn),                 patch.object(self.dc, 'execute_supplement', side_effect=supp_fn or (lambda *a, **kw: {'status': 'NO_NEW_FILES'})),                 patch.object(self.dc, 'deliver_ambush_batch', side_effect=deliver_fn or (lambda *a, **kw: {'status': 'DONE', 'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'files': [], 'skipped': []})),                 patch.object(self.dc, 'after_feed', side_effect=after_fn or (lambda *a, **kw: None)),                 patch.object(self.dc, 'record_stop_alert'),                 wd_patch or contextlib.nullcontext(),                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        with (
+            patch.object(self.dc.datetime, 'datetime', clock_cls),
+            patch.object(self.dc.platform, 'system', return_value='Darwin'),
+            patch.object(self.dc, 'require_development_host'),
+            patch.object(self.dc, 'DRIVE_API_BASE', None),
+            patch.object(self.dc, 'AMBUSH_1620_WAIT', wait_fn),
+            patch.object(self.dc, 'AMBUSH_1620_NOW', now_fn),
+            patch.object(self.dc, 'AMBUSH_ALERT_RUNNER', alert_runner),
+            patch.object(self.dc, 'mainline_stop_episode', return_value=reg_ep),
+            patch.object(self.dc, 'start_ambush_build', return_value=job if job is not None else self._job(base)),
+            patch.object(self.dc, 'execute_slot', side_effect=slot_fn),
+            patch.object(self.dc, 'execute_supplement', side_effect=supp_fn or (lambda *a, **kw: {'status': 'NO_NEW_FILES'})),
+            patch.object(self.dc, 'deliver_ambush_batch', side_effect=deliver_fn or (lambda *a, **kw: {'status': 'DONE', 'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'files': [], 'skipped': []})),
+            patch.object(self.dc, 'after_feed', side_effect=after_fn or (lambda *a, **kw: None)),
+            patch.object(self.dc, 'record_stop_alert'),
+            wd_patch or contextlib.nullcontext(),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
             rc = self.dc.main(argv or ['--state-root', str(sr), '--run-root', str(rr)])
         return rc, out.getvalue(), err.getvalue(), sr
 
@@ -1570,7 +1598,8 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         alerts, delays = [], []
         sent = threading.Event()
         def alert_ok(cmd, **kw):
-            alerts.append(_parse_ops_alert_call(cmd)); sent.set()
+            alerts.append(_parse_ops_alert_call(cmd))
+            sent.set()
             return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
         rc, _, _, sr = self._run_main(
             self.root / 'st-main', clock_cls=self._clock(2027, 1, 8, 15, 35),
@@ -1581,8 +1610,10 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         )
         self.assertEqual((rc, delays), (0, [35 * 60]))
         self.assertEqual(alerts[0][0], '週五選股料 16:20 還沒到')
-        self.assertIn('ep88', alerts[0][1]); self.assertIn('2027-01-08', alerts[0][1])
-        self.assertIn('主包還沒送完', alerts[0][1]); self.assertIn('寫稿端會寫空手，要救就現在', alerts[0][1])
+        self.assertIn('ep88', alerts[0][1])
+        self.assertIn('2027-01-08', alerts[0][1])
+        self.assertIn('主包還沒送完', alerts[0][1])
+        self.assertIn('寫稿端會寫空手，要救就現在', alerts[0][1])
         self.assertEqual(alerts[1][0], '選股料到了')
         self.assertTrue(self.dc.ambush_alert_marker_path(sr, '2027-01-08').is_file())
         # 2. Supplement waiting (built/building -> strict 5 labels + note), ambush build, upload_failed, mixed_state
@@ -1600,7 +1631,8 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
                     def wait(self, timeout=None): return 0
                     def terminate(self): pass
                     def kill(self): pass
-                job = self._job(self.root / f'st-{label}'); job['proc'] = SeqP()
+                job = self._job(self.root / f'st-{label}')
+                job['proc'] = SeqP()
                 def _del(*a, **kw):
                     calls['n'] += 1
                     return deliver_res if calls['n'] == 1 else {'status': 'DONE', 'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'files': [], 'skipped': []}
@@ -1658,15 +1690,56 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
                     self.root / f'ee-{name}', clock_cls=self._clock(2027, 1, 8, 15, 40),
                     slot_fn=lambda *a, r=sres, **kw: r, deliver_fn=(lambda *a, d=dres, **kw: d) if dres else None,
                     wait_fn=lambda ev, d: ev.wait(3),
+                    now_fn=lambda: dt.datetime(2027, 1, 8, 15, 45, tzinfo=TAIPEI),
                     alert_runner=lambda cmd, **kw: (got.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1],
                 )
                 self.assertEqual((rc, len(got)), (exp_rc, exp_n))
-                if exp_n: self.assertIn(exp_word, got[0][1])
+                if exp_n:
+                    self.assertEqual(got[0][0], '週五選股料還沒到')
+                    self.assertNotIn('16:20', got[0][0])
+                    self.assertIn(exp_word, got[0][1])
         w_called, late_alerts = [], []
         self._run_main(self.root / 'late-ok', clock_cls=self._clock(2027, 1, 8, 16, 25),
                        slot_fn=lambda *a, **kw: self._done(), wait_fn=lambda ev, d: w_called.append(d) or True,
                        alert_runner=lambda cmd, **kw: (late_alerts.append(cmd), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
         self.assertEqual((w_called, late_alerts), ([], []))
+        late_stop_alerts = []
+        self._run_main(
+            self.root / 'late-stop', clock_cls=self._clock(2027, 1, 8, 16, 25),
+            slot_fn=lambda *a, **kw: {'status': 'STOPPED', 'date': '2027-01-08', 'slot': 'fri', 'feed_number': 1, 'episode': 'ep88'},
+            now_fn=lambda: dt.datetime(2027, 1, 8, 16, 25, tzinfo=TAIPEI),
+            alert_runner=lambda cmd, **kw: (late_stop_alerts.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1],
+        )
+        self.assertEqual(late_stop_alerts[0][0], '週五選股料 16:20 還沒到')
+        # Unresolved episode renders 今天這集 in messages while marker keeps unknown
+        sr_unk, unk_alerts = self._sr('unk'), []
+        _urec = lambda cmd, **kw: (unk_alerts.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1]
+        self._run_main(
+            self.root / 'unk-main', clock_cls=self._clock(2027, 1, 8, 15, 40),
+            slot_fn=lambda *a, **kw: {'status': 'STOPPED', 'date': '2027-01-08', 'slot': 'fri', 'feed_number': 1},
+            now_fn=lambda: dt.datetime(2027, 1, 8, 15, 45, tzinfo=TAIPEI),
+            reg_ep=None, alert_runner=_urec,
+        )
+        self.assertIn('今天這集', unk_alerts[0][1])
+        self.assertNotIn('unknown', unk_alerts[0][1])
+        unk_marker = json.loads(self.dc.ambush_alert_marker_path(self.root / 'unk-main' / 'state', '2027-01-08').read_text())
+        self.assertEqual(unk_marker['episode'], 'unknown')
+        wd_unk = self.dc.Ambush1620Watchdog(
+            sr_unk, '2027-01-08', self._job(),
+            started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI),
+            now_fn=lambda: dt.datetime(2027, 1, 8, 16, 20, tzinfo=TAIPEI), alert_runner=_urec,
+        )
+        with patch.object(self.dc, 'mainline_stop_episode', return_value=None):
+            wd_unk._fire_missing(trigger='alarm_1620')
+            wd_unk.mark_delivered()
+            wd_unk._send_arrived_if_needed()
+        self.dc.alert_ambush_failure(
+            {'air_date': '2027-01-08', 'feed_number': 1, 'status': 'BUILD_FAILED', 'reason': 'x'},
+            runner=_urec,
+        )
+        for _, body in unk_alerts:
+            self.assertIn('今天這集', body)
+            self.assertNotIn('unknown', body)
         # Dedupe: alert_ambush_failure -> 2nd non-mixed skipped, mixed still sends; rerun skipped; arrived ONCE
         b_dd, a_dd = self.root / 'dedupe', []
         (b_dd / 'state').mkdir(parents=True)
@@ -1726,15 +1799,22 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         sr_if, in_send, rel, now_box, if_alerts = self._sr('inflight'), threading.Event(), threading.Event(), [dt.datetime(2027, 1, 8, 16, 20, 59, tzinfo=TAIPEI)], []
         def if_alert(cmd, **kw):
             t, b = _parse_ops_alert_call(cmd)
-            if t == '週五選股料 16:20 還沒到': in_send.set(); rel.wait(3)
-            if_alerts.append((t, b)); return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
+            if t == '週五選股料 16:20 還沒到':
+                in_send.set()
+                rel.wait(3)
+            if_alerts.append((t, b))
+            return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
         wd_if = self.dc.Ambush1620Watchdog(sr_if, '2027-01-08', self._job(), started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI),
                                           episode='ep88', now_fn=lambda: now_box[0], wait_fn=lambda ev, d: False, alert_runner=if_alert)
-        wd_if.start(); self.assertTrue(in_send.wait(3))
-        wd_if.mark_delivered('ep88'); now_box[0] = dt.datetime(2027, 1, 8, 16, 21, 2, tzinfo=TAIPEI)
-        rel.set(); wd_if.finish()
+        wd_if.start()
+        self.assertTrue(in_send.wait(3))
+        wd_if.mark_delivered('ep88')
+        now_box[0] = dt.datetime(2027, 1, 8, 16, 21, 2, tzinfo=TAIPEI)
+        rel.set()
+        wd_if.finish()
         self.assertEqual([t for t, _ in if_alerts], ['週五選股料 16:20 還沒到', '選股料到了'])
-        self.assertIn('16:20', if_alerts[1][1]); self.assertNotIn('16:21', if_alerts[1][1])
+        self.assertIn('16:20', if_alerts[1][1])
+        self.assertNotIn('16:21', if_alerts[1][1])
 
     def test_isolation_ordering_non_blocking_registry_and_non_friday1_paths(self):
         import threading
@@ -1780,17 +1860,32 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
                 job=self._job(spawn_error='FileNotFoundError: x'), alert_runner=sp_alert, wd_patch=wp,
             )
             self.assertEqual(order, ['supplement', 'after_feed', 'early-alert'])
-        # 4. _join_bounded shares one monotonic deadline across threads (M5)
+        # 4. finish() shares one 32s deadline and never spends 2s on an idle alarm (M5)
         t_clk, t_seen = [0.0], []
         class FakeT:
-            def __init__(self, cost):
+            def __init__(self, cost, tag=None):
                 self.cost = cost
+                self.tag = tag
             def join(self, timeout=None):
-                t_seen.append(timeout)
+                t_seen.append((self.tag, timeout))
                 t_clk[0] += self.cost
+        wd_fin = self.dc.Ambush1620Watchdog(
+            self._sr('fin-idle'), '2027-01-08', self._job(),
+            started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI), episode='ep88',
+        )
+        wd_fin._thread = FakeT(2.0, 'idle')
+        wd_fin._in_flight = False
+        wd_fin._delivered = True
         with patch.object(self.dc.time, 'monotonic', side_effect=lambda: t_clk[0]):
-            self.dc._join_bounded([FakeT(20.0), FakeT(15.0), FakeT(5.0)], 32.0)
-        self.assertEqual(t_seen, [32.0, 12.0])
+            wd_fin.finish(extra_threads=[FakeT(20.0, 'e1'), FakeT(15.0, 'e2'), FakeT(5.0, 'e3')])
+        self.assertEqual(t_seen, [('e1', 32.0), ('e2', 12.0)])
+        t_clk[0] = 0.0
+        t_seen.clear()
+        wd_fin._thread = FakeT(20.0, 'busy')
+        wd_fin._in_flight = True
+        with patch.object(self.dc.time, 'monotonic', side_effect=lambda: t_clk[0]):
+            wd_fin.finish(extra_threads=[FakeT(15.0, 'e1'), FakeT(5.0, 'e2')])
+        self.assertEqual(t_seen, [('busy', 32.0), ('e1', 12.0)])
         # 5. _resolve_episode releases _lock before calling mainline_stop_episode (B2/m3)
         sr_b2, in_reg, rel_reg, phase_done = self._sr('b2'), threading.Event(), threading.Event(), threading.Event()
         wd_b2 = self.dc.Ambush1620Watchdog(sr_b2, '2027-01-08', self._job(), started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI))
@@ -1809,9 +1904,12 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         sr_ts, ts_alerts = self._sr('ts'), []
         wd_ts = self.dc.Ambush1620Watchdog(sr_ts, '2027-01-08', self._job(), started_at=dt.datetime(2027, 1, 8, 15, 35, tzinfo=TAIPEI), episode='ep88',
                                           alert_runner=lambda cmd, **kw: (ts_alerts.append(cmd), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
-        with patch.object(self.dc.threading.Thread, 'start', side_effect=RuntimeError('no thread')): wd_ts.start()
-        self.assertIsNone(wd_ts._thread); self.assertFalse(wd_ts.alarm_armed)
-        wd_ts.finish(); self.assertEqual(len(ts_alerts), 1)
+        with patch.object(self.dc.threading.Thread, 'start', side_effect=RuntimeError('no thread')):
+            wd_ts.start()
+        self.assertIsNone(wd_ts._thread)
+        self.assertFalse(wd_ts.alarm_armed)
+        wd_ts.finish()
+        self.assertEqual(len(ts_alerts), 1)
         # 5. Non-Friday-1 paths never construct Ambush1620Watchdog
         with patch.object(self.dc, 'Ambush1620Watchdog') as mw:
             self._run_main(self.root / 'nw-wed', clock_cls=self._clock(2027, 1, 6, 15, 40), slot_fn=lambda *a, **kw: self._done(slot='wed', date='2027-01-06'))
@@ -1819,11 +1917,14 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
             with patch.object(self.dc, 'execute_mainline', return_value={'status': 'NO_SLOT', 'date': '2027-01-08', 'external_mutations': 0}):
                 self._run_main(self.root / 'nw-ml', clock_cls=self._clock(2027, 1, 8, 17, 22), slot_fn=self.fail,
                                argv=['--mainline-only', '--state-root', str(self.root / 'nw-ml/state'), '--run-root', str(self.root / 'nw-ml/runs')])
-            fm = self.root / 'rep.json'; fm.write_text('{}')
-            with patch.object(self.dc, 'replay_ready', return_value={'episode': 'ep68', 'status': 'READY', 'manifest': str(fm), 'manifest_sha256': '0'*64}),                     patch.object(self.dc, 'execute_replay', return_value={'status': 'DONE', 'episode': 'ep68', 'replay': True}):
+            fm = self.root / 'rep.json'
+            fm.write_text('{}')
+            with patch.object(self.dc, 'replay_ready', return_value={'episode': 'ep68', 'status': 'READY', 'manifest': str(fm), 'manifest_sha256': '0'*64}), \
+                    patch.object(self.dc, 'execute_replay', return_value={'status': 'DONE', 'episode': 'ep68', 'replay': True}):
                 self._run_main(self.root / 'nw-rep', clock_cls=self._clock(2027, 1, 8, 15, 40), slot_fn=self.fail,
                                argv=['--state-root', str(self.root / 'nw-rep/state'), '--run-root', str(self.root / 'nw-rep/runs'), '--replay-manifest', str(fm), '--replay-manifest-sha256', '0'*64])
-            fr = self.root / 'req.json'; fr.write_text('{}')
+            fr = self.root / 'req.json'
+            fr.write_text('{}')
             with patch.object(self.dc, 'resume_prepare', return_value={'status': 'STOPPED', 'date': '2027-01-08', 'slot': 'fri', 'feed_number': 1}):
                 self._run_main(self.root / 'nw-res', clock_cls=self._clock(2027, 1, 8, 15, 40), slot_fn=self.fail,
                                argv=['--state-root', str(self.root / 'nw-res/state'), '--run-root', str(self.root / 'nw-res/runs'),
@@ -1831,6 +1932,7 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
             mw.assert_not_called()
 
     def test_item2_non_retryable_mixed_carryover_bounded_reader_and_duplicate_relist(self):
+        import threading
         import types
         api = self.dc.api_module()
         reject = lambda hs, m, u, headers=None, body=None: (400, {}, b'{"error":"invalid_grant"}')
@@ -1839,7 +1941,9 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         with patch.object(api.Http, 'request', reject):
             r_pf = self.dc.deliver_ambush_batch(self._job(), self._sr('nr-pf'), episode='ep88', notify_on_failure=False, reader_factory=self.dc.ApiReader, uploader_runner=self.fail,
                                                 alert_runner=lambda cmd, **kw: (al_pf.append(cmd), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
-        self.assertTrue(r_pf['non_retryable']); self.assertIn('DRIVE_API_TOKEN_REFRESH_REJECTED', r_pf['reason']); self.assertEqual(len(al_pf), 1)
+        self.assertTrue(r_pf['non_retryable'])
+        self.assertIn('DRIVE_API_TOKEN_REFRESH_REJECTED', r_pf['reason'])
+        self.assertEqual(len(al_pf), 1)
         class EmptyR:
             def children(self, p): return []
             def raw(self, m): return b''
@@ -1857,7 +1961,8 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         def tr_err(hs, m, u, headers=None, body=None): raise api.Transport('TimeoutError')
         with patch.object(api.Http, 'request', tr_err):
             r_tr = self.dc.deliver_ambush_batch(self._job(), self._sr('nr-tr'), episode='ep88', notify_on_failure=False, reader_factory=self.dc.ApiReader, uploader_runner=self.fail, alert_runner=self.fail)
-        self.assertFalse(r_tr['non_retryable']); self.assertIn('DRIVE_API_TOKEN_REFRESH_TRANSPORT', r_tr['reason'])
+        self.assertFalse(r_tr['non_retryable'])
+        self.assertIn('DRIVE_API_TOKEN_REFRESH_TRANSPORT', r_tr['reason'])
         # 2. BUILD_FAILED & VERIFY_FAILED (incl. [], falsey non-dict news/light M8) are non_retryable=True
         for name, job, exp, emsg in (
             ('spawn', self._job(spawn_error='missing'), 'BUILD_FAILED', 'missing'),
@@ -1866,7 +1971,8 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
             ('bad-light', self._job(out_dir=self.root / 'v-light'), 'VERIFY_FAILED', 'AMBUSH_FILE_ENTRY_INVALID: light'),
         ):
             if name.startswith('bad-'):
-                d = job['out_dir']; shutil.copytree(self.amb_dir, d)
+                d = job['out_dir']
+                shutil.copytree(self.amb_dir, d)
                 base_m = json.loads((d / '6-選股料-0-資料說明.json').read_text(encoding='utf-8'))
                 if name == 'bad-arr': (d / '6-選股料-0-資料說明.json').write_text('[]', encoding='utf-8')
                 else:
@@ -1880,20 +1986,25 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
         # 3. prior_mixed carryover (separate state roots m2) + main() clears on DONE
         pf_now, al_to, al_pf2 = [0.0], [], []
         class SlowR:
-            def children(self, p): pf_now[0] = 55.0; return []
+            def children(self, p):
+                pf_now[0] = 55.0
+                return []
             def raw(self, m): return b''
             def close(self): pass
         with patch.object(self.dc.time, 'monotonic', side_effect=lambda: pf_now[0]):
             r_to = self.dc.deliver_ambush_batch(self._job(), self._sr('mx-to'), episode='ep88', upload_timeout=60, prior_mixed=True, reader_factory=SlowR, uploader_runner=self.fail,
                                                 alert_runner=lambda cmd, **kw: (al_to.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
-        self.assertTrue(r_to['mixed_state']); self.assertNotIn('沒動到 Drive', r_to['reason']); self.assertIn('半新半舊，不能用', al_to[0][1])
+        self.assertTrue(r_to['mixed_state'])
+        self.assertNotIn('沒動到 Drive', r_to['reason'])
+        self.assertIn('半新半舊，不能用', al_to[0][1])
         class DupR:
             def children(self, p): return [{'id': '1', 'name': '6-選股料-1-全市場.csv', 'mime_type': 'text/csv', 'trashed': False}, {'id': '2', 'name': '6-選股料-1-全市場.csv', 'mime_type': 'text/csv', 'trashed': False}]
             def raw(self, m): return b''
             def close(self): pass
         r_dup = self.dc.deliver_ambush_batch(self._job(), self._sr('mx-dup'), episode='ep88', prior_mixed=True, reader_factory=DupR, uploader_runner=self.fail,
                                              alert_runner=lambda cmd, **kw: (al_pf2.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
-        self.assertTrue(r_dup['mixed_state']); self.assertIn('半新半舊，不能用', al_pf2[0][1])
+        self.assertTrue(r_dup['mixed_state'])
+        self.assertIn('半新半舊，不能用', al_pf2[0][1])
         seen_pm = []
         self._run_main(self.root / 'mx-main', clock_cls=self._clock(2027, 1, 8, 15, 40), slot_fn=lambda *a, **kw: self._done(core=False),
                        deliver_fn=lambda j, s, **kw: (seen_pm.append(kw.get('prior_mixed')), {'status': 'UPLOAD_FAILED', 'mixed_state': True, 'non_retryable': False} if len(seen_pm) == 1 else {'status': 'DONE', 'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'files': [], 'skipped': []})[1])
@@ -1923,13 +2034,54 @@ class JP97AmbushAlertAndFixesTest(unittest.TestCase):
                 alert_runner=lambda cmd, **kw: (b1_alerts.append(_parse_ops_alert_call(cmd)), subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', ''))[1])
         self.assertIn('半新半舊，不能用', b1_alerts[0][1])
         self.assertNotIn('沒動到 Drive', b1_err)
+        # 3c. M3: alarm sends mixed alert first, then post-supplement PREFLIGHT_TIMEOUT stays total 1 alert
+        m3_amb = self.root / 'amb-m3'
+        shutil.copytree(self.amb_dir, m3_amb, ignore=shutil.ignore_patterns('drive-api-upload*'))
+        m3_alerts, m3_rn, m3_mono, m3_in, m3_sent = [], [0], [0.0], threading.Event(), threading.Event()
+        class M3R:
+            def children(self, p):
+                m3_rn[0] += 1
+                if m3_rn[0] == 3:
+                    m3_mono[0] = 999.0
+                return []
+            def raw(self, m): return b''
+            def close(self): pass
+        def m3_up(cmd, **kw):
+            Path(cmd[cmd.index('--receipt') + 1]).write_text(json.dumps({
+                'status': 'STOPPED', 'write_state': 'CONFIRMED_PARTIAL',
+                'error': 'FILE_DUPLICATE_AFTER_CREATE', 'created': [{}],
+            }))
+            return subprocess.CompletedProcess(cmd, 3, '', '')
+        def m3_alert(cmd, **kw):
+            m3_alerts.append(_parse_ops_alert_call(cmd))
+            m3_sent.set()
+            return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
+        with patch.object(self.dc.time, 'monotonic', side_effect=lambda: m3_mono[0]):
+            _, _, m3_err, _ = self._run_main(
+                self.root / 'mx-m3-once', clock_cls=self._clock(2027, 1, 8, 15, 40),
+                slot_fn=lambda *a, **kw: self._done(core=False),
+                deliver_fn=lambda j, s, **kw: orig_del(j, s, **kw, reader_factory=M3R, uploader_runner=m3_up, sleep=lambda _: None),
+                supp_fn=lambda *a, **kw: (m3_in.set(), self.assertTrue(m3_sent.wait(3)), {'status': 'NO_NEW_FILES'})[2],
+                wait_fn=lambda ev, d: False if m3_in.wait(3) else True,
+                job=self._job(out_dir=m3_amb),
+                alert_runner=m3_alert,
+            )
+        self.assertIn('PREFLIGHT_TIMEOUT', m3_err)
+        self.assertIn('deduped_by_marker', m3_err)
+        self.assertEqual(len(m3_alerts), 1)
+        self.assertIn('半新半舊', m3_alerts[0][1])
         # 4. Bounded ambush_feed_reader (main feed_reader untouched at 120s/3 retries)
-        main_r = self.dc.feed_reader(); self.assertEqual((main_r.drive.http.timeout, main_r.drive.read_retries), (120, 3))
+        main_r = self.dc.feed_reader()
+        self.assertEqual((main_r.drive.http.timeout, main_r.drive.read_retries), (120, 3))
         obs = []
-        with patch.object(self.dc.time, 'monotonic', return_value=10.0),                 patch.object(api.Http, 'request', lambda hs, m, u, headers=None, body=None: (obs.append(hs.timeout), (200, {}, b'{"access_token":"t","scope":"https://www.googleapis.com/auth/drive","expires_in":3600}'))[1]):
-            r1 = self.dc.ambush_feed_reader(110.0); r1.drive.auth.refresh()
-            r2 = self.dc.ambush_feed_reader(22.5); r2.drive.auth.refresh()
-            with self.assertRaises(TimeoutError): self.dc.ambush_feed_reader(9.0).drive.http.request('GET', 'https://www.googleapis.com/drive/v3/files')
+        with patch.object(self.dc.time, 'monotonic', return_value=10.0), \
+                patch.object(api.Http, 'request', lambda hs, m, u, headers=None, body=None: (obs.append(hs.timeout), (200, {}, b'{"access_token":"t","scope":"https://www.googleapis.com/auth/drive","expires_in":3600}'))[1]):
+            r1 = self.dc.ambush_feed_reader(110.0)
+            r1.drive.auth.refresh()
+            r2 = self.dc.ambush_feed_reader(22.5)
+            r2.drive.auth.refresh()
+            with self.assertRaises(TimeoutError):
+                self.dc.ambush_feed_reader(9.0).drive.http.request('GET', 'https://www.googleapis.com/drive/v3/files')
         self.assertEqual((r1.drive.read_retries, r2.drive.read_retries, obs), (1, 1, [30.0, 12.5]))
         # 5. FILE_DUPLICATE_AFTER_CREATE waits 5s, relists, uploads only missing
         sleeps, batches, r_n, landed, missing = [], [], {'n': 0}, self.all_names[:5], self.all_names[5:]

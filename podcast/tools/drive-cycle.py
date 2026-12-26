@@ -1553,18 +1553,26 @@ def _send_ambush_ops_alert(title, body, *, notification_root=None, runner=None):
         return {'action': 'error', 'error_type': type(error).__name__}
 
 
-def alert_ambush_failure(summary, *, notification_root=None, runner=None, state_root=None, on_alerted=None):
+def alert_ambush_failure(summary, *, notification_root=None, runner=None, state_root=None, on_alerted=None, is_mixed_alerted=None):
     """Best-effort Telegram alert for ambush batch failure/timeout using existing send-ops-alert.mjs."""
     ep = summary.get('episode') or 'unknown'
+    ep_label = '今天這集' if ep == 'unknown' else ep
     air_date = summary.get('air_date')
+    is_mixed = bool(summary.get('mixed_state'))
+    already_mixed = False
+    if is_mixed and is_mixed_alerted is not None:
+        try:
+            already_mixed = bool(is_mixed_alerted())
+        except Exception:
+            already_mixed = False
     is_fri1_dated = state_root is not None and summary.get('feed_number') == 1 and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', str(air_date))
     marker = ambush_alert_marker_path(state_root, air_date) if is_fri1_dated else None
-    if marker is not None and marker.is_file() and not summary.get('mixed_state'):
+    if already_mixed or (marker is not None and marker.is_file() and not is_mixed):
         _call_cb(on_alerted)
         return {'action': 'deduped_by_marker'}
-    mixed = 'Drive 上的選股料現在半新半舊，不能用。' if summary.get('mixed_state') else ''
+    mixed = 'Drive 上的選股料現在半新半舊，不能用。' if is_mixed else ''
     state_label = summary.get('state_label') or summary.get('status') or '失敗'
-    body = f"{ep}（{air_date} 第 {summary.get('feed_number')} 包）選股料{state_label}：{feed_status.redact(str(summary.get('reason') or '未知'))}。{mixed}主包不受影響。"
+    body = f"{ep_label}（{air_date} 第 {summary.get('feed_number')} 包）選股料{state_label}：{feed_status.redact(str(summary.get('reason') or '未知'))}。{mixed}主包不受影響。"
     result = _send_ambush_ops_alert('週五選股料未送出', body, notification_root=notification_root, runner=runner)
     if isinstance(result, dict) and result.get('action') in _AMBUSH_SENT_ACTIONS:
         if marker is not None:
@@ -1637,6 +1645,10 @@ class Ambush1620Watchdog:
             self._alerted = True
             if self._mixed_state:
                 self._mixed_alerted = True
+
+    def has_mixed_alerted(self):
+        with self._lock:
+            return self._mixed_alerted
 
     def freeze_job_poll(self):
         try:
@@ -1735,8 +1747,14 @@ class Ambush1620Watchdog:
             self._in_flight = True
         try:
             ep = self._resolve_episode()
-            body = f'{ep}（{self.air_date}）選股料還沒送到，現在卡在：{stuck}{note}。寫稿端會寫空手，要救就現在。'
-            res = _send_ambush_ops_alert('週五選股料 16:20 還沒到', body, notification_root=self._notification_root, runner=self._alert_runner)
+            ep_label = '今天這集' if ep == 'unknown' else ep
+            try:
+                now_tp = self._now_fn().astimezone(TAIPEI)
+            except Exception:
+                now_tp = datetime.datetime.now(TAIPEI)
+            title = '週五選股料還沒到' if (trigger == 'early_exit' and now_tp < self._cutoff) else '週五選股料 16:20 還沒到'
+            body = f'{ep_label}（{self.air_date}）選股料還沒送到，現在卡在：{stuck}{note}。寫稿端會寫空手，要救就現在。'
+            res = _send_ambush_ops_alert(title, body, notification_root=self._notification_root, runner=self._alert_runner)
             if isinstance(res, dict) and res.get('action') in _AMBUSH_SENT_ACTIONS:
                 with self._lock:
                     self._alerted = True
@@ -1756,8 +1774,9 @@ class Ambush1620Watchdog:
                 return {'action': 'skipped'}
             delivered_at = self._delivered_at
         ep = self._resolve_episode()
+        ep_label = '今天這集' if ep == 'unknown' else ep
         hhmm = (delivered_at or self._now_fn()).astimezone(TAIPEI).strftime('%H:%M')
-        res = _send_ambush_ops_alert('選股料到了', f'{ep}（{self.air_date}）選股料已於 {hhmm} 送到。', notification_root=self._notification_root, runner=self._alert_runner)
+        res = _send_ambush_ops_alert('選股料到了', f'{ep_label}（{self.air_date}）選股料已於 {hhmm} 送到。', notification_root=self._notification_root, runner=self._alert_runner)
         if isinstance(res, dict) and res.get('action') in _AMBUSH_SENT_ACTIONS:
             _write_ambush_marker_once(ar, {'air_date': self.air_date, 'episode': ep, 'time': hhmm})
         return res
@@ -1768,12 +1787,7 @@ class Ambush1620Watchdog:
             with self._lock:
                 thread = self._thread
                 in_flight = self._in_flight
-            wait_list = list(extra_threads)
-            if thread is not None:
-                if in_flight:
-                    wait_list.insert(0, thread)
-                else:
-                    _join_bounded([thread], 2.0)
+            wait_list = ([thread] if (thread is not None and in_flight) else []) + list(extra_threads)
             if wait_list:
                 _join_bounded(wait_list, 32.0)
             with self._lock:
@@ -1792,8 +1806,8 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
                          lock_retries=6, lock_interval=10, sleep=time.sleep,
                          unknown_wait=5, notify_on_failure=True,
                          uploader_runner=subprocess.run, alert_runner=None, notification_root=None,
-                         on_stage=None, on_mixed=None, on_alerted=None, alert_dispatcher=None,
-                         prior_mixed=False):
+                         on_stage=None, on_mixed=None, on_alerted=None, is_mixed_alerted=None,
+                         alert_dispatcher=None, prior_mixed=False):
     """Wait in-process after main pack upload finishes, verify SHA, and upload ambush CSVs as a separate batch."""
     if not job:
         return None
@@ -1812,7 +1826,8 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
             def _send():
                 return alert_ambush_failure(
                     summary, notification_root=notification_root,
-                    runner=alert_runner, state_root=state_root, on_alerted=on_alerted,
+                    runner=alert_runner, state_root=state_root,
+                    on_alerted=on_alerted, is_mixed_alerted=is_mixed_alerted,
                 )
             summary['notification'] = alert_dispatcher(_send) if alert_dispatcher is not None else _send()
         else:
@@ -3903,6 +3918,7 @@ def main(argv=None):
                     upload_timeout=timeout_limit, notify_on_failure=notify_on_failure,
                     on_stage=wd.set_phase if wd is not None else None, on_mixed=_mark_mixed,
                     on_alerted=wd.mark_alerted if wd is not None else None,
+                    is_mixed_alerted=wd.has_mixed_alerted if wd is not None else None,
                     alert_dispatcher=_dispatch_early if async_alert else None, prior_mixed=ambush_mixed,
                 )
             except Exception as error:
@@ -3912,7 +3928,11 @@ def main(argv=None):
                     'reason': f'{type(error).__name__}: {error}', 'mixed_state': ambush_mixed, 'non_retryable': False,
                 }
                 if notify_on_failure:
-                    ambush_summary['notification'] = alert_ambush_failure(ambush_summary, state_root=args.state_root, on_alerted=wd.mark_alerted if wd is not None else None)
+                    ambush_summary['notification'] = alert_ambush_failure(
+                        ambush_summary, state_root=args.state_root,
+                        on_alerted=wd.mark_alerted if wd is not None else None,
+                        is_mixed_alerted=wd.has_mixed_alerted if wd is not None else None,
+                    )
                 else:
                     ambush_summary['notification'] = {'action': 'deferred_to_final_attempt'}
             if ambush_summary is not None:
