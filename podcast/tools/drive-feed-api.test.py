@@ -178,7 +178,7 @@ class FeedApiTest(_FeedApiFixture, unittest.TestCase):
                     self.assertEqual(rc, 0, pointer)
                     manifest = json.loads(Path(pointer['manifest']).read_bytes())
                     note = Path(manifest['files'][-2]['local_path']).read_text()
-                    self.assertEqual('研究主線名單未發行' in note, kind is None)
+                    self.assertEqual('- 研究主線名單：' in note, kind is None)
                     self.assertEqual('研究主線名單未發行' in str(manifest['gaps']), kind is None)
                     self.assertIn('START-HERE-EP78-mainline.md', note)
                     cards = json.loads(Path(manifest['card_materials']['local_path']).read_bytes())
@@ -270,7 +270,7 @@ class FeedApiTest(_FeedApiFixture, unittest.TestCase):
                     self.assertIn('ep78/editorial-intake-sources/research/research-news.json', sources)
                     self.assertNotIn(relative, sources)
                     note = Path(manifest['files'][-2]['local_path']).read_text()
-                    self.assertIn('研究主線名單未發行', note)
+                    self.assertIn('- 研究主線名單：', note)
                     self.assertNotIn('ep78/research-mainline-shadow-settlement.json', note)
 
     def test_jp65_supplement_only_exact_mainline_and_note_once(self):

@@ -427,6 +427,7 @@
     "tools/lib/drive-session/bridge-local-config.mjs",
     "tools/lib/drive-session/ig-patrol-reader.py",
     "tools/lib/drive-session/readonly-apps-client.py",
+    "tools/lib/drive-session/start-here-gaps.mjs",
     "tools/lib/ep62-copy-cleanup.mjs",
     "tools/lib/ep62-promotion-state.mjs",
     "tools/lib/ep62-reselection.mjs",

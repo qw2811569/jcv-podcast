@@ -102,7 +102,8 @@ test('packet binds exact card inventory and preserves research readiness when ma
     const first = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').split('## 本集固定單元')[0]
     assert.deepEqual(cards.gaps, manifest.card_materials_gaps)
     assert.ok(cards.gaps.includes('研究主線名單未發行'))
-    for (const gap of cards.gaps) assert.ok(first.includes(gap), gap)
+    assert.ok(first.includes('研究主線名單'), first)
+    assert.ok(first.includes('正式機本來就不產的'), first)
     assert.doesNotMatch(first, /research-mainline-shadow-settlement\.json/u)
     assert.ok(manifest.gaps.some(gap => gap.startsWith('card-materials: ')))
     for (const row of cards.files) assert.equal(sha(fs.readFileSync(row.local_path)), row.sha256)
@@ -311,7 +312,7 @@ test('core ready with missing supplements is READY_PARTIAL and emits an uploadab
     assert.ok(result.gaps.some(gap => gap.includes('上週預告清單缺件：')))
     assert.ok(!result.gaps.some(gap => gap.includes('sector-board')))
     const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
-    assert.match(note, /未讀到：上週預告清單缺件：[\s\S]*ep66\/event-forward-register.json/)
+    assert.match(note, /正式機本來就不產的 \d+ 個檔/)
     assert.deepEqual(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)), packet)
   } })
 })
@@ -527,7 +528,8 @@ test('JP-65 feed 2 withholds a malformed decision and still sends the late origi
   const rows = JSON.parse(fs.readFileSync(second.manifest)).files
   assert.ok(rows.some(row => row.source === 'ep68/late.json'))
   assert.ok(!rows.some(row => row.source === source))
-  assert.match(fs.readFileSync(rows.at(-2).local_path, 'utf8'), /研究主線名單未發行/u)
+  assert.ok(second.gaps.some(gap => gap.includes('研究主線名單未發行')))
+  assert.match(fs.readFileSync(rows.at(-2).local_path, 'utf8'), /- 研究主線名單：今天不會再有了/u)
 })
 
 test('JP-65 Friday feed 2 holds the read-back mainline and still supplies late originals', t => {
@@ -664,8 +666,9 @@ test('JP54 EP73 first screen names research and card omissions before fixed unit
     const manifest = JSON.parse(fs.readFileSync(result.manifest))
     const note = fs.readFileSync(manifest.files.find(row => row.source === 'generated routing note').local_path, 'utf8')
     const first = note.split('## 固定單元必備原件')[0]
-    assert.match(first, /brief.research.json/u)
-    for (const gap of result.card_materials_gaps) assert.ok(first.includes(gap), gap)
+    assert.match(first, /brief\.research\.json/u)
+    assert.ok(first.includes('這集該有、但還沒到'), first)
+    assert.ok(first.includes('正式機本來就不產的'), first)
     assert.equal(manifest.files.at(-1).publish_last, true)
   } })
   s.files = s.files.filter(row => row.path === 'episode-registry.json')
@@ -1382,8 +1385,8 @@ test('JP-82 fix-6: supplement hides delivered card-materials gaps and renewal hi
     const wFirst = firstScreenOf(wsm)
     assert.ok(!wFirst.includes('ep69/cowork/brief.research.json: missing'), wFirst)
     assert.ok(!wFirst.includes('ep69/sector-board.json: missing'), wFirst)
-    assert.ok(wFirst.includes('- 未讀到：card-materials: ep69/really-missing.json: missing'), wFirst)
-    assert.ok(wFirst.includes('- 未讀到：card-materials: ep69/calls.json.bak: missing'), wFirst)
+    assert.ok(wFirst.includes('- ep69/really-missing.json：'), wFirst)
+    assert.ok(wFirst.includes('- ep69/calls.json.bak：'), wFirst)
     for (const rawGap of ['ep69/cowork/brief.research.json: missing', 'ep69/really-missing.json: missing', 'ep69/sector-board.json: missing', 'ep69/calls.json.bak: missing']) {
       assert.ok(wsr.card_materials_gaps.includes(rawGap), `readiness.card_materials_gaps missing ${rawGap}`)
       assert.ok(wsm.card_materials_gaps.includes(rawGap), `manifest.card_materials_gaps missing ${rawGap}`)
@@ -1407,7 +1410,7 @@ test('JP-82 fix-6: supplement hides delivered card-materials gaps and renewal hi
     const fsr = JSON.parse(fs.readFileSync(path.join(fSuppOut, 'readiness.json')))
     const fFirst = firstScreenOf(fsm)
     assert.ok(!fFirst.includes('ep68/cowork/brief.research.json: missing'), fFirst)
-    assert.ok(fFirst.includes('- 未讀到：card-materials: ep68/really-missing.json: missing'), fFirst)
+    assert.ok(fFirst.includes('- ep68/really-missing.json：'), fFirst)
     assert.ok(fsr.card_materials_gaps.includes('ep68/cowork/brief.research.json: missing'))
     assert.ok(fsm.card_materials_gaps.includes('ep68/cowork/brief.research.json: missing'))
     assert.ok(fsr.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
@@ -1435,7 +1438,8 @@ test('JP-82 fix-6: supplement hides delivered card-materials gaps and renewal hi
     const fcsm = JSON.parse(fs.readFileSync(path.join(fcSuppOut, 'upload-manifest.json')))
     const fcsr = JSON.parse(fs.readFileSync(path.join(fcSuppOut, 'readiness.json')))
     const fcFirst = firstScreenOf(fcsm)
-    assert.ok(fcFirst.includes('- 無缺件'), fcFirst)
+    assert.ok(fcFirst.includes('這集該有的都到了'), fcFirst)
+    assert.ok(!fcFirst.includes('ep68/cowork/brief.research.json'), fcFirst)
     assert.ok(!fcFirst.includes('- 未讀到：'), fcFirst)
     assert.ok(fcsr.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
     assert.ok(fcsm.gaps.includes('card-materials: ep68/cowork/brief.research.json: missing'))
@@ -1484,13 +1488,13 @@ test('JP-82 fix-6: supplement hides delivered card-materials gaps and renewal hi
     replaceFile(s2027Ready, b87Row.path, b87)
     run(s2027Ready, { dataAsOf: '2027-01-06', inspect(res) {
       const m = JSON.parse(fs.readFileSync(res.manifest))
-      assert.ok(firstScreenOf(m).includes(`- 未讀到：${mapGap}`))
+      assert.ok(firstScreenOf(m).includes('產業地圖包（ep87/cowork/industry-map-packet.json）'))
     } })
     const s2027Fri = friNumbersSnapshot({ date: '2027-01-08', episode: 'ep88', withBrief: true })
     s2027Fri.gaps = ['ep88/cowork/industry-map-packet.json:missing']
     run(s2027Fri, { dataAsOf: '2027-01-08', inspect(res) {
       const m = JSON.parse(fs.readFileSync(res.manifest))
-      assert.ok(firstScreenOf(m).includes('- 未讀到：ep88/cowork/industry-map-packet.json:missing'))
+      assert.ok(firstScreenOf(m).includes('- ep88/cowork/industry-map-packet.json：'))
     } })
 
     // 6) 2026-12-30 (Wed) still prints the gap and has no renewal line.
@@ -1503,19 +1507,20 @@ test('JP-82 fix-6: supplement hides delivered card-materials gaps and renewal hi
     run(s2026, { dataAsOf: '2026-12-30', inspect(res) {
       const m = JSON.parse(fs.readFileSync(res.manifest))
       const first = firstScreenOf(m)
-      assert.ok(first.includes('- 未讀到：ep86/cowork/industry-map-packet.json:missing'), first)
+      assert.ok(first.includes('產業地圖包（ep86/cowork/industry-map-packet.json）'), first)
       assert.ok(!first.includes('每日產業地圖續期中'), first)
     } })
 
-    // 7) Pack 1 (non-supplement) still prints card-materials gaps even for delivered files.
+    // 7) Pack 1 (non-supplement) still prints non-missing card-materials gaps even for delivered files.
     const p1CardGap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: false })
     p1CardGap.gaps = ['card-materials: ep69/sector-board.json: synthetic']
     run(p1CardGap, { dataAsOf: '2026-11-04', inspect(res) {
       const m = JSON.parse(fs.readFileSync(res.manifest))
       const first = firstScreenOf(m)
-      assert.ok(first.includes('- 未讀到：card-materials: ep69/sector-board.json: synthetic'), first)
+      assert.ok(first.includes('族群榜資料（ep69/sector-board.json）：synthetic'), first)
       for (const gap of m.card_materials_gaps) {
-        assert.ok(first.includes(`- 未讀到：card-materials: ${gap}`), first)
+        assert.ok(!first.includes('card-materials: '), first)
+        assert.ok(m.gaps.includes(`card-materials: ${gap}`), gap)
       }
     } })
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
@@ -1557,9 +1562,8 @@ test('JP-82 fix-7: real card-materials snapshot gaps, non-missing reasons preser
     buildSession({ snapshot: w2Snap, out: wReasonOut, dataAsOf: '2026-11-04', supplement: true, previousManifest: wmCopy })
     const wrm = JSON.parse(fs.readFileSync(path.join(wReasonOut, 'upload-manifest.json')))
     const wrFirst = firstScreenOf(wrm)
-    assert.ok(wrFirst.includes('- 未讀到：card-materials: snapshot: ep69/cowork/brief.research.json:sha_mismatch'), wrFirst)
-    assert.ok(wrFirst.includes('- 未讀到：card-materials: ep69/cowork/brief.research.json: unresolved artifact placeholder'), wrFirst)
-    assert.ok(!wrFirst.includes('ep69/sector-board.json: missing/empty original'), wrFirst)
+    assert.ok(wrFirst.includes('研究重點（ep69/cowork/brief.research.json）：sha_mismatch；unresolved artifact placeholder'), wrFirst)
+    assert.ok(!wrFirst.includes('ep69/sector-board.json'), wrFirst)
 
     // Renewal Wednesday still prints non-missing industry-map-packet.json reasons.
     const s2027Err = wedNumbersSnapshot({ date: '2027-01-06', episode: 'ep87', withBrief: true })
@@ -1570,7 +1574,7 @@ test('JP-82 fix-7: real card-materials snapshot gaps, non-missing reasons preser
     s2027Err.gaps = ['ep87/cowork/industry-map-packet.json:read_error']
     run(s2027Err, { dataAsOf: '2027-01-06', inspect(res) {
       const m = JSON.parse(fs.readFileSync(res.manifest))
-      assert.ok(firstScreenOf(m).includes('- 未讀到：ep87/cowork/industry-map-packet.json:read_error'))
+      assert.ok(firstScreenOf(m).includes('產業地圖包（ep87/cowork/industry-map-packet.json）：read_error'))
     } })
 
     // 3) Pack 1 missing numbers with coreReady === false prints supplement line (matches first_pack_needs_supplement).
@@ -1636,4 +1640,791 @@ test('JP-88 supplementPromise distinguishes bound brief with partial core gaps f
     assert.match(note, /研究重點還沒到/u)
     assert.doesNotMatch(note, /研究重點已經在這一包/u)
   } })
+})
+
+// ---- JP-94 item 1: institutional flows summary & same-day tag ----
+function syntheticRecordingMarketPack({ episodeNum = 83, dates = ['2026-12-23'], fetchedAt = '2026-12-23 16:01:00', twseIt = -1234567890, twseTotal = 4567890123, tpexIt = 345678901, tpexTotal = -567890123, status = 'published', evidence = [] } = {}) {
+  const flow = (net) => status === 'published'
+    ? { buy_ntd: Math.max(net, 0) + 100000000, sell_ntd: Math.max(-net, 0) + 100000000, net_ntd: net, data_status: 'published' }
+    : { buy_ntd: 0, sell_ntd: 0, net_ntd: 0, data_status: 'not_published' }
+  const rows = dates.flatMap((date) => [
+    { date, market: 'twse', index_id: 'TAIEX', index_basis: 'price_index', index_close: 20000, index_change_pts: 100, institutional_flows: { investment_trust: flow(twseIt), three_major_total: flow(twseTotal) } },
+    { date, market: 'tpex', index_id: 'TPEX_WEIGHTED', index_basis: 'price_index', index_close: 250, index_change_pts: 1, institutional_flows: { investment_trust: flow(tpexIt), three_major_total: flow(tpexTotal) } },
+  ])
+  return { schema_version: 'market-pack/v1', episode: episodeNum, session_dates: dates, as_of: dates.at(-1), fetched_at: fetchedAt, rows, source_evidence: evidence }
+}
+
+test('JP-94 item 1: START-HERE prints institutional flows under recording-market-pack.json with 21:30 tag', () => {
+  const cases = [
+    { label: 'same-day 16:01', date: '2026-12-23', fetchedAt: '2026-12-23 16:01:00', expectedTag: '當天版，證交所晚上會修正', expectedDisplay: '2026-12-23 16:01' },
+    { label: 'same-day 21:29:59 boundary', date: '2026-12-23', fetchedAt: '2026-12-23 21:29:59', expectedTag: '當天版，證交所晚上會修正', expectedDisplay: '2026-12-23 21:29' },
+    { label: 'same-day 21:30:00 boundary', date: '2026-12-23', fetchedAt: '2026-12-23 21:30:00', expectedTag: '已是修正後', expectedDisplay: '2026-12-23 21:30' },
+    { label: 'same-day 21:45', date: '2026-12-23', fetchedAt: '2026-12-23 21:45:00', expectedTag: '已是修正後', expectedDisplay: '2026-12-23 21:45' },
+    { label: 'next-day 15:35', date: '2026-12-23', fetchedAt: '2026-12-24 15:35:00', expectedTag: '已是修正後', expectedDisplay: '2026-12-24 15:35' },
+    { label: 'holiday EP86 12/31 fetched 1/1 15:35', date: '2026-12-31', fetchedAt: '2027-01-01 15:35:00', expectedTag: '已是修正後', expectedDisplay: '2027-01-01 15:35' },
+    { label: 'ISO UTC 08:01Z = Taipei 16:01', date: '2026-12-23', fetchedAt: '2026-12-23T08:01:00Z', expectedTag: '當天版，證交所晚上會修正', expectedDisplay: '2026-12-23 16:01' },
+    { label: 'ISO UTC 13:45Z = Taipei 21:45', date: '2026-12-23', fetchedAt: '2026-12-23T13:45:00Z', expectedTag: '已是修正後', expectedDisplay: '2026-12-23 21:45' },
+  ]
+  for (const c of cases) {
+    const s = c.date === '2026-12-31'
+      ? friNumbersSnapshot({ date: '2027-01-01', dataAsOf: '2026-12-31', episode: 'ep86' })
+      : wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    const ep = c.date === '2026-12-31' ? 'ep86' : 'ep83'
+    const epNum = c.date === '2026-12-31' ? 86 : 83
+    const airDate = c.date === '2026-12-31' ? '2027-01-01' : '2026-12-23'
+    const packObj = syntheticRecordingMarketPack({ episodeNum: epNum, dates: [c.date], fetchedAt: c.fetchedAt, twseIt: -1234567890, twseTotal: 4567890123, tpexIt: 345678901, tpexTotal: -567890123 })
+    const packRaw = Buffer.from(JSON.stringify(packObj, null, 1) + '\n')
+    replaceFile(s, `${ep}/recording-market-pack.json`, packRaw)
+    run(s, { dataAsOf: c.date, deadlineReached: c.date === '2026-12-31', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const emittedPack = m.files.find(r => r.source === `${ep}/recording-market-pack.json`)
+      assert.deepEqual(fs.readFileSync(emittedPack.local_path), packRaw, `${c.label}: pack bytes must stay unchanged (${airDate})`)
+      assert.equal(emittedPack.sha256, sha(packRaw), `${c.label}: pack sha must stay unchanged`)
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const packLineIdx = lines.findIndex(l => l.startsWith(`- ${ep}/recording-market-pack.json → `))
+      assert.ok(packLineIdx >= 0, `${c.label}: pack line missing`)
+      const block = lines.slice(packLineIdx + 1, packLineIdx + 8).join('\n')
+      assert.ok(block.includes('上市（TWSE）法人淨額（億元）'), `${c.label}: ${block}`)
+      assert.ok(block.includes(`${c.date}：上市投信 -12.3 億｜三大法人合計 +45.7 億（抓取 ${c.expectedDisplay}，${c.expectedTag}）`), `${c.label}: ${block}`)
+      assert.ok(block.includes('上櫃（TPEx）法人淨額（億元）'), `${c.label}: ${block}`)
+      assert.ok(block.includes(`${c.date}：上櫃投信 +3.5 億｜三大法人合計 -5.7 億（抓取 ${c.expectedDisplay}，${c.expectedTag}）`), `${c.label}: ${block}`)
+      assert.ok(block.includes('這週合計用這張表加，不要拿上一集口播的數字加。'), `${c.label}: ${block}`)
+      // Two markets must never be summed together (-12.3 + 3.5 = -8.8; 45.7 - 5.7 = 40.0).
+      assert.ok(!block.includes('-8.8'), `${c.label}: must not mix TWSE and TPEx`)
+      assert.ok(!block.includes('40.0'), `${c.label}: must not mix TWSE and TPEx`)
+    } })
+  }
+})
+
+test('JP-94 item 1: prefers source_evidence flow_primary fetched_at, avoids -0.0, handles not_published and missing/corrupt pack', () => {
+  // Per-day/market flow_primary fetched_at overrides top-level pack.fetched_at.
+  const sEv = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+  const evPack = syntheticRecordingMarketPack({
+    episodeNum: 83,
+    dates: ['2026-12-23'],
+    fetchedAt: '2026-12-24 15:35:00',
+    twseIt: -1000000,
+    twseTotal: 0,
+    evidence: [
+      { role: 'flow_primary', market: 'twse', returned_date: '2026-12-23', fetched_at: '2026-12-23 16:01:00' },
+      { role: 'flow_primary', market: 'tpex', returned_date: '2026-12-23', fetched_at: '2026-12-23 21:45:00' },
+    ],
+  })
+  replaceFile(sEv, 'ep83/recording-market-pack.json', evPack)
+  run(sEv, { dataAsOf: '2026-12-23', inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-12-23：上市投信 0.0 億｜三大法人合計 0.0 億（抓取 2026-12-23 16:01，當天版，證交所晚上會修正）'), note)
+    assert.ok(!note.includes('-0.0'), note)
+    assert.ok(note.includes('2026-12-23：上櫃投信 +3.5 億｜三大法人合計 -5.7 億（抓取 2026-12-23 21:45，已是修正後）'), note)
+  } })
+
+  // not_published prints 還沒公布 and never prints 0 / 0.0 億.
+  const sUnpub = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+  replaceFile(sUnpub, 'ep83/recording-market-pack.json', syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 16:01:00', status: 'not_published' }))
+  run(sUnpub, { dataAsOf: '2026-12-23', inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-12-23：上市投信 還沒公布｜三大法人合計 還沒公布'), note)
+    assert.ok(note.includes('2026-12-23：上櫃投信 還沒公布｜三大法人合計 還沒公布'), note)
+    assert.ok(!note.includes('0.0 億'), note)
+  } })
+
+  // Corrupt JSON or empty rows still ships the packet and writes 這次沒有法人總額.
+  for (const [label, payload] of [['corrupt json', '{corrupt'], ['empty rows', JSON.stringify({ schema_version: 'market-pack/v1', rows: [] })]]) {
+    const sBad = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sBad, 'ep83/recording-market-pack.json', payload)
+    run(sBad, { dataAsOf: '2026-12-23', deadlineReached: true, inspect(res) {
+      assert.ok(res.manifest, `${label}: main packet must ship`)
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes('這次沒有法人總額'), `${label}: ${note}`)
+    } })
+  }
+
+  // Missing all 4 market-pack candidates still ships the packet and writes a standalone 這次沒有法人總額 line.
+  const sMiss = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: false })
+  run(sMiss, { dataAsOf: '2026-12-23', inspect(res) {
+    assert.ok(res.manifest)
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('\n- 這次沒有法人總額\n'), note)
+    assert.ok(!note.includes('- ep83/recording-market-pack.json：這次沒有法人總額'), note)
+  } })
+})
+
+// ---- JP-94 item 3: friday-published.json rule and Friday START-HERE pointer ----
+test('JP-94 item 3: Friday START-HERE points to friday-published.json rule across feed 1, supplement, and feed 2; Wednesday omits it', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp94-item3-'))
+  try {
+    const f1Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: false })
+    const f1 = buildSession({ snapshot: f1Snap, out: path.join(root, 'f1'), dataAsOf: '2026-10-30' })
+    const m1 = JSON.parse(fs.readFileSync(f1.manifest))
+    const n1 = fs.readFileSync(m1.files.at(-2).local_path, 'utf8')
+    const expected = '週五圖卡實際發文後，照 method/app-card-rules.md〈週五圖卡發文後回交（friday-published.json）〉在 outbox/ep68/cards/published/friday-published.json 補交發出去的那版（最晚週一 12:00）。'
+    assert.ok(n1.includes(expected), n1)
+
+    const fSuppSnap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    const fSupp = buildSession({ snapshot: fSuppSnap, out: path.join(root, 'supp'), dataAsOf: '2026-10-30', supplement: true, previousManifest: m1 })
+    const ms = JSON.parse(fs.readFileSync(fSupp.manifest))
+    assert.ok(fs.readFileSync(ms.files.at(-2).local_path, 'utf8').includes(expected))
+
+    const f2Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    addJson(f2Snap, 'ep68/late-note.json', { ok: true })
+    const f2 = buildSession({ snapshot: f2Snap, out: path.join(root, 'f2'), dataAsOf: '2026-10-30', feedNumber: 2, previousManifest: m1 })
+    const m2 = JSON.parse(fs.readFileSync(f2.manifest))
+    assert.ok(fs.readFileSync(m2.files.at(-2).local_path, 'utf8').includes(expected))
+
+    const wSnap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+    const w = buildSession({ snapshot: wSnap, out: path.join(root, 'wed'), dataAsOf: '2026-11-04' })
+    const mw = JSON.parse(fs.readFileSync(w.manifest))
+    assert.ok(!fs.readFileSync(mw.files.at(-2).local_path, 'utf8').includes('friday-published.json'))
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-94 item 3: app-card-rules.md defines friday-published.json path, timing, and exact schema after 交件前實看與交付', () => {
+  const rules = fs.readFileSync(new URL('../method/app-card-rules.md', import.meta.url), 'utf8')
+  const deliveryIdx = rules.indexOf('## 交件前實看與交付')
+  const pubIdx = rules.indexOf('## 週五圖卡發文後回交（friday-published.json）')
+  assert.ok(deliveryIdx >= 0 && pubIdx > deliveryIdx, 'new section must appear after 交件前實看與交付')
+  const section = rules.slice(pubIdx)
+  for (const needle of [
+    'outbox/ep<N>/cards/published/friday-published.json',
+    'outbox/ep86/cards/published/friday-published.json',
+    'cards/r<N+1>',
+    'friday-published-2.json',
+    'Buffer 連接器',
+    '最晚週一 12:00',
+    '"schema": "friday-published/v1"',
+  ]) {
+    assert.ok(section.includes(needle), `missing ${needle}`)
+  }
+  const jsonMatch = /```json\n([\s\S]*?)\n```/u.exec(section)
+  assert.ok(jsonMatch, 'missing JSON schema example')
+  const sample = JSON.parse(jsonMatch[1])
+  assert.deepEqual(Object.keys(sample), ['schema', 'episode', 'platform', 'publication_id', 'published_at', 'caption', 'alt_texts', 'last', 'next'])
+  assert.equal(sample.schema, 'friday-published/v1')
+  assert.ok(!section.includes('漏交要有人知道'), 'monitoring section belongs to a separate task')
+})
+
+// ---- JP-94 item 2: clean first-screen gap classification ----
+const gapSamples1225 = JSON.parse(fs.readFileSync(new URL('./fixtures/start-here-gaps-1225.json', import.meta.url), 'utf8'))
+
+test('JP-94 item 2: classifies real EP82, EP83, and EP84 gap samples to exact counts', async () => {
+  const { classifyFirstScreenGaps, formatFirstScreenGaps } = await import('./lib/drive-session/start-here-gaps.mjs')
+
+  // EP82 (Fri, 84 lines -> 42 unique: 40 collapsed, 2 expected)
+  const ep82 = gapSamples1225.EP82
+  const r82 = classifyFirstScreenGaps(ep82.gaps, { ...ep82, feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.equal(r82.collapsed.length, 40, JSON.stringify(r82))
+  assert.deepEqual(r82.expected.map(x => x.key), ['ep82/cowork/brief.research.json', 'ep82/research-mainline-shadow-settlement.json'])
+  assert.equal(r82.lateScan.length, 0)
+  const t82 = formatFirstScreenGaps(ep82.gaps, { ...ep82, feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.ok(t82.startsWith('這集該有、但還沒到（2 項）：\n'), t82)
+  assert.ok(t82.includes('研究重點（ep82/cowork/brief.research.json）：17:10 前會補送；沒有就看 18:40 的第 2 包'), t82)
+  assert.ok(t82.includes('正式機本來就不產的 40 個檔（圖卡資料、開獎、預告清單、行事曆由寫稿端做，其他是停用的舊檔），不用等也不用找。'), t82)
+
+  // EP83 (Wed, 27 lines -> 16 unique: 12 collapsed, 1 brief + 2 scorecard + 1 tracking escape when absent)
+  const ep83 = gapSamples1225.EP83
+  const r83Absent = classifyFirstScreenGaps(ep83.gaps, { ...ep83, feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.equal(r83Absent.collapsed.length, 12, JSON.stringify(r83Absent))
+  assert.deepEqual(r83Absent.expected.map(x => x.key), [
+    'ep83/cowork/brief.research.json',
+    'ep83/weekly-scorecard-delivery.json',
+    'ep83/weekly-scorecard-2026-12-23-data.json|csv',
+    '../.tmp/runtime-dependencies/workspace/docs/podcast/tracking-universe.md',
+  ])
+  assert.equal(r83Absent.scorecardAttachedDate, null)
+  assert.equal(r83Absent.suppressedTrackingEscape, false)
+
+  // EP83 with Tuesday scorecard (window.end=2026-12-22) AND tracking-universe.snapshot.md attached
+  const ep83Present = new Set([
+    'ep83/weekly-scorecard-delivery.json',
+    'ep83/weekly-scorecard-2026-12-22-data.json',
+    'ep83/editorial-intake-sources/preclose/tracking-universe.snapshot.md',
+  ])
+  const r83Attached = classifyFirstScreenGaps(ep83.gaps, {
+    ...ep83, feedNumber: 1, supplement: false,
+    presentPaths: ep83Present, deliveredPaths: ep83Present,
+    weeklyScorecardDelivery: { episode: 'ep83', window: { end: '2026-12-22' } },
+  })
+  assert.equal(r83Attached.collapsed.length, 12, JSON.stringify(r83Attached))
+  assert.deepEqual(r83Attached.expected.map(x => x.key), ['ep83/cowork/brief.research.json'])
+  assert.equal(r83Attached.scorecardAttachedDate, '12/22(二)')
+  assert.equal(r83Attached.suppressedTrackingEscape, true)
+  const t83 = formatFirstScreenGaps(ep83.gaps, {
+    ...ep83, feedNumber: 1, supplement: false,
+    presentPaths: ep83Present, deliveredPaths: ep83Present,
+    weeklyScorecardDelivery: { episode: 'ep83', window: { end: '2026-12-22' } },
+  })
+  assert.ok(t83.startsWith('這集該有、但還沒到（1 項）：\n'), t83)
+  assert.ok(t83.includes('對帳單已附，資料截到 12/22(二)'), t83)
+  assert.ok(!t83.includes('tracking-universe.md'), t83)
+  assert.ok(t83.includes('正式機本來就不產的 12 個檔'), t83)
+
+  // EP84 (Fri, 69 lines -> 36 unique: 32 collapsed, 2 lateScan, 2 expected)
+  const ep84 = gapSamples1225.EP84
+  const r84 = classifyFirstScreenGaps(ep84.gaps, { ...ep84, feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.equal(r84.collapsed.length, 32, JSON.stringify(r84))
+  assert.deepEqual(r84.lateScan.map(x => x.key).sort(), ['ep84/biaotai-raw-scan.complete.json', 'ep84/biaotai-raw-scan.json'])
+  assert.deepEqual(r84.expected.map(x => x.key), ['ep84/cowork/brief.research.json', '研究主線名單未發行'])
+  const t84 = formatFirstScreenGaps(ep84.gaps, { ...ep84, feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.ok(t84.startsWith('這集該有、但還沒到（2 項）：\n'), t84)
+  assert.ok(t84.includes('全市場掃描 20:00 左右才做好，不會放進這兩包'), t84)
+  assert.ok(!t84.includes('biaotai-raw-scan.json：17:10'), t84)
+  assert.ok(!t84.includes('biaotai-raw-scan.json：補送'), t84)
+  assert.ok(t84.includes('正式機本來就不產的 32 個檔'), t84)
+})
+
+test('JP-94 item 2: counterexamples — non-missing reasons, present-but-invalid, unknown files, feed 2, tracking escape, scorecard data missing, all-arrived', async () => {
+  const { formatFirstScreenGaps } = await import('./lib/drive-session/start-here-gaps.mjs')
+
+  // 1) Non-produced file with non-missing reason (sha_mismatch) MUST stay listed.
+  const tSha = formatFirstScreenGaps(['ep86/published-calls.json:sha_mismatch'], {
+    episode: 'ep86', priorEpisode: 'ep84', slot: 'fri', dataAsOf: '2026-12-31', feedNumber: 1, supplement: false,
+    presentPaths: new Set(['ep86/published-calls.json']), deliveredPaths: new Set(['ep86/published-calls.json']),
+  })
+  assert.ok(tSha.includes('ep86/published-calls.json：sha_mismatch'), tSha)
+  assert.ok(!tSha.includes('正式機本來就不產'), tSha)
+
+  // 2) published-calls.json present with missing/invalid AND missing -> more severe wins, says 有這個檔，但內容不對.
+  const tInvalid = formatFirstScreenGaps([
+    'ep80/published-calls.json: missing',
+    'ep80/published-calls.json: missing/invalid previous Friday snapshot',
+  ], {
+    episode: 'ep82', priorEpisode: 'ep80', slot: 'fri', dataAsOf: '2026-12-18', feedNumber: 1, supplement: false,
+    presentPaths: new Set(['ep80/published-calls.json']), deliveredPaths: new Set(['ep80/published-calls.json']),
+  })
+  assert.ok(tInvalid.includes('ep80/published-calls.json：有這個檔，但內容不對'), tInvalid)
+  assert.ok(!tInvalid.includes('正式機本來就不產'), tInvalid)
+
+  // 3) Unknown filename MUST stay listed with its original name.
+  const tUnknown = formatFirstScreenGaps(['ep86/brand-new-file.json:missing'], {
+    episode: 'ep86', priorEpisode: 'ep84', slot: 'fri', dataAsOf: '2026-12-31', feedNumber: 1, supplement: false,
+    presentPaths: new Set(), deliveredPaths: new Set(),
+  })
+  assert.ok(tUnknown.includes('ep86/brand-new-file.json'), tUnknown)
+  assert.ok(!tUnknown.includes('正式機本來就不產'), tUnknown)
+
+  // 4) Brief missing on Friday feed 2 says 今天不會再有了, never 等補送 / 等第 2 包.
+  const tFeed2 = formatFirstScreenGaps(['ep86/cowork/brief.research.json: missing producer brief'], {
+    episode: 'ep86', priorEpisode: 'ep84', slot: 'fri', dataAsOf: '2026-12-31', feedNumber: 2, supplement: false,
+    presentPaths: new Set(), deliveredPaths: new Set(),
+  })
+  assert.ok(tFeed2.includes('今天不會再有了'), tFeed2)
+  assert.ok(!tFeed2.includes('補送'), tFeed2)
+  assert.ok(!tFeed2.includes('18:40'), tFeed2)
+
+  // 5) tracking-universe.md with read_error stays listed even when snapshot IS present.
+  const tTrackErr = formatFirstScreenGaps(['card-materials: snapshot: ../.tmp/runtime-dependencies/workspace/docs/podcast/tracking-universe.md:read_error'], {
+    episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false,
+    presentPaths: new Set(['ep83/editorial-intake-sources/preclose/tracking-universe.snapshot.md']),
+    deliveredPaths: new Set(['ep83/editorial-intake-sources/preclose/tracking-universe.snapshot.md']),
+  })
+  assert.ok(tTrackErr.includes('tracking-universe.md：read_error'), tTrackErr)
+
+  // 6) Tuesday scorecard delivery present WITHOUT matching Tuesday data file does NOT hide the missing data gap.
+  const tScMiss = formatFirstScreenGaps([
+    'ep83/weekly-scorecard-delivery.json: missing/same-period mismatch',
+    'ep83/weekly-scorecard-2026-12-23-data.json|csv: missing',
+  ], {
+    episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false,
+    presentPaths: new Set(['ep83/weekly-scorecard-delivery.json']),
+    deliveredPaths: new Set(['ep83/weekly-scorecard-delivery.json']),
+    weeklyScorecardDelivery: { episode: 'ep83', window: { end: '2026-12-22' } },
+  })
+  assert.ok(tScMiss.includes('ep83/weekly-scorecard-2026-12-23-data.json|csv'), tScMiss)
+  assert.ok(!tScMiss.includes('對帳單已附'), tScMiss)
+
+  // 7) When all expected items arrived (only non-produced collapsed), says 這集該有的都到了.
+  const tAll = formatFirstScreenGaps(['predictions.json:missing', 'event-horizon.json:missing'], {
+    episode: 'ep86', priorEpisode: 'ep84', slot: 'fri', dataAsOf: '2026-12-31', feedNumber: 1, supplement: false,
+    presentPaths: new Set(), deliveredPaths: new Set(),
+  })
+  assert.ok(tAll.startsWith('這集該有的都到了\n'), tAll)
+  assert.ok(tAll.includes('正式機本來就不產的 2 個檔'), tAll)
+
+  // 8) EP86+ has no 研究主線名單/結果 gap in normal Friday flow; updated wording in START-HERE.
+  const s86 = friNumbersSnapshot({ date: '2027-01-01', dataAsOf: '2026-12-31', episode: 'ep86', withBrief: true })
+  run(s86, { dataAsOf: '2026-12-31', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(!note.includes('研究主線名單') && !note.includes('研究主線結果'), note)
+    assert.ok(note.includes('預告和行事曆由寫稿端自己查，正式機不附'), note)
+    assert.ok(!note.includes('見具名 gap'), note)
+    assert.ok(!note.includes('缺件照下列 gaps'), note)
+    assert.ok(!note.includes('缺件統一列在第一屏'), note)
+  } })
+
+  // 9) Formatter error falls back to legacy "- 未讀到：" lines and still ships the packet.
+  const sFallback = friNumbersSnapshot({ date: '2027-01-01', dataAsOf: '2026-12-31', episode: 'ep86', withBrief: true })
+  sFallback.gaps = ['ep86/brand-new-file.json:missing']
+  run(sFallback, {
+    dataAsOf: '2026-12-31',
+    deadlineReached: true,
+    firstScreenGapFormatter: () => { throw Error('SYNTHETIC_FORMATTER_BOOM') },
+    inspect(res) {
+      assert.ok(res.manifest)
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes('- 未讀到：ep86/brand-new-file.json:missing'), note)
+    },
+  })
+})
+
+test('JP-94 item 1: rejects malformed market packs and invalid timestamps without failing packet', async () => {
+  const { formatInstitutionalFlowsSummary } = await import('./prepare-drive-session.mjs')
+
+  // B1 / R1-blocker: duplicate market row, missing market, missing session_dates, as_of mismatch,
+  // reversed dates, extra date, arithmetic mismatch, incomplete not_published -> 這次沒有法人總額.
+  const basePack = syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-22', '2026-12-23'], fetchedAt: '2026-12-23 16:01:00' })
+  assert.ok(formatInstitutionalFlowsSummary(basePack).join('\n').includes('上市（TWSE）法人淨額'))
+  const dupTwse = structuredClone(basePack)
+  dupTwse.rows[1] = structuredClone(dupTwse.rows[0])
+  assert.deepEqual(formatInstitutionalFlowsSummary(dupTwse), ['  - 這次沒有法人總額'])
+  const missingTpex = structuredClone(basePack)
+  missingTpex.rows = missingTpex.rows.filter(r => r.market === 'twse')
+  assert.deepEqual(formatInstitutionalFlowsSummary(missingTpex), ['  - 這次沒有法人總額'])
+  const noSessions = structuredClone(basePack); delete noSessions.session_dates
+  assert.deepEqual(formatInstitutionalFlowsSummary(noSessions), ['  - 這次沒有法人總額'])
+  const badAsOf = structuredClone(basePack); badAsOf.as_of = '2026-12-22'
+  assert.deepEqual(formatInstitutionalFlowsSummary(badAsOf), ['  - 這次沒有法人總額'])
+  const extraDate = structuredClone(basePack)
+  extraDate.rows.push({ ...structuredClone(basePack.rows[0]), date: '2026-12-24' })
+  assert.deepEqual(formatInstitutionalFlowsSummary(extraDate), ['  - 這次沒有法人總額'])
+  const missingTotal = structuredClone(basePack)
+  delete missingTotal.rows[0].institutional_flows.three_major_total
+  assert.deepEqual(formatInstitutionalFlowsSummary(missingTotal), ['  - 這次沒有法人總額'])
+  const badStatus = structuredClone(basePack)
+  badStatus.rows[0].institutional_flows.investment_trust.data_status = 'unknown'
+  assert.deepEqual(formatInstitutionalFlowsSummary(badStatus), ['  - 這次沒有法人總額'])
+  const badNet = structuredClone(basePack)
+  badNet.rows[0].institutional_flows.investment_trust.net_ntd = null
+  assert.deepEqual(formatInstitutionalFlowsSummary(badNet), ['  - 這次沒有法人總額'])
+  const missingAsOf = structuredClone(basePack); delete missingAsOf.as_of
+  assert.deepEqual(formatInstitutionalFlowsSummary(missingAsOf), ['  - 這次沒有法人總額'])
+  const reversedDates = structuredClone(basePack); reversedDates.session_dates = ['2026-12-23', '2026-12-22']
+  assert.deepEqual(formatInstitutionalFlowsSummary(reversedDates), ['  - 這次沒有法人總額'])
+  const badArithmetic = structuredClone(basePack)
+  badArithmetic.rows[0].institutional_flows.investment_trust.net_ntd = 99900000000
+  assert.deepEqual(formatInstitutionalFlowsSummary(badArithmetic), ['  - 這次沒有法人總額'])
+  const badUnpub = structuredClone(basePack)
+  badUnpub.rows[0].institutional_flows.investment_trust = { data_status: 'not_published' }
+  assert.deepEqual(formatInstitutionalFlowsSummary(badUnpub), ['  - 這次沒有法人總額'])
+  const nonZeroUnpub = structuredClone(basePack)
+  nonZeroUnpub.rows[0].institutional_flows.investment_trust = { buy_ntd: 1, sell_ntd: 0, net_ntd: 1, data_status: 'not_published' }
+  assert.deepEqual(formatInstitutionalFlowsSummary(nonZeroUnpub), ['  - 這次沒有法人總額'])
+  // M1: invalid timestamps must NOT be marked 已是修正後.
+  for (const badTs of ['2026-12-23 29:66:00', '2026-02-30 16:00:00', '2026-02-30T10:00:00Z', '2026-12-23T25:00:00+08:00']) {
+    const p = syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: badTs })
+    const out = formatInstitutionalFlowsSummary(p).join('\n')
+    assert.ok(out.includes('抓取時間不明'), `${badTs}: ${out}`)
+    assert.ok(!out.includes('已是修正後'), `${badTs}: ${out}`)
+  }
+  // M1 residual (R3): invalid flow_primary.fetched_at MUST NOT fall back to pack.fetched_at.
+  for (const badEvTs of ['2026-12-23 29:66:00', '2026-12-23T24:00:00Z', '2026-12-23T16:00:00+24:00', '2026-12-23T16:00:00-02:60', '']) {
+    const p = syntheticRecordingMarketPack({
+      episodeNum: 83,
+      dates: ['2026-12-23'],
+      fetchedAt: '2026-12-23 22:00:00',
+      evidence: [{ role: 'flow_primary', market: 'twse', returned_date: '2026-12-23', fetched_at: badEvTs }],
+    })
+    const out = formatInstitutionalFlowsSummary(p)
+    const twseLine = out.find(l => l.includes('上市投信'))
+    const tpexLine = out.find(l => l.includes('上櫃投信'))
+    assert.ok(twseLine?.includes('抓取 不明，抓取時間不明'), `${badEvTs}: ${twseLine}`)
+    assert.ok(!twseLine?.includes('2026-12-23 22:00') && !twseLine?.includes('已是修正後'), `${badEvTs}: ${twseLine}`)
+    assert.ok(tpexLine?.includes('抓取 2026-12-23 22:00，已是修正後'), `${badEvTs}: ${tpexLine}`)
+  }
+  // Integration check: packet still ships with duplicate TWSE row and prints 這次沒有法人總額.
+  const sDup = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+  const dupRaw = Buffer.from(JSON.stringify(dupTwse))
+  replaceFile(sDup, 'ep83/recording-market-pack.json', dupRaw)
+  run(sDup, { dataAsOf: '2026-12-23', inspect(res) {
+    assert.ok(res.manifest)
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('這次沒有法人總額'), note)
+    assert.ok(!note.includes('這週合計用這張表加'), note)
+    const emitted = m.files.find(r => r.source === 'ep83/recording-market-pack.json')
+    assert.deepEqual(fs.readFileSync(emitted.local_path), dupRaw)
+  } })
+})
+
+test('JP-94 item 1: selects latest valid market pack across 4 candidates, ignores check-audit, and omits unchanged feed-2 summary', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp94-fix1a-'))
+  try {
+    const provPath = ep => `${ep}/editorial-intake-sources/preclose/market-pack.provisional.json`
+    const postPath = ep => `${ep}/editorial-intake-sources/postclose/market-pack.postclose.json`
+    const recPath = ep => `${ep}/recording-market-pack.json`
+    const mktPath = ep => `${ep}/market-pack.json`
+
+    // 1) Friday pack 1 with ONLY provisional (validation.overall=FAIL, fetched prev evening 18:30).
+    const sFriProv = friNumbersSnapshot({ date: '2026-12-18', dataAsOf: '2026-12-18', episode: 'ep82', withBrief: false })
+    sFriProv.files = sFriProv.files.filter(r => r.path !== postPath('ep82'))
+    const provPack = syntheticRecordingMarketPack({ episodeNum: 82, dates: ['2026-12-18'], fetchedAt: '2026-12-17 18:30:00', twseIt: -1000000000, twseTotal: 2000000000 })
+    provPack.validation = { overall: 'FAIL', errors: ['provisional：盤中資料不得進 canonical'] }
+    replaceFile(sFriProv, provPath('ep82'), provPack)
+    run(sFriProv, { dataAsOf: '2026-12-18', deadlineReached: true, inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${provPath('ep82')} → `))
+      assert.ok(idx >= 0, note)
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('當天版，證交所晚上會修正'), note)
+      assert.equal((note.match(/這週合計用這張表加/gu) ?? []).length, 1, note)
+    } })
+
+    // 2) Friday pack 1 with postclose + provisional -> picks newer postclose once.
+    const sFriBoth = friNumbersSnapshot({ date: '2026-12-25', dataAsOf: '2026-12-24', episode: 'ep84', withBrief: false })
+    replaceFile(sFriBoth, provPath('ep84'), syntheticRecordingMarketPack({ episodeNum: 84, dates: ['2026-12-24'], fetchedAt: '2026-12-23 18:30:00', twseIt: -1100000000 }))
+    replaceFile(sFriBoth, postPath('ep84'), syntheticRecordingMarketPack({ episodeNum: 84, dates: ['2026-12-24'], fetchedAt: '2026-12-24 18:45:00', twseIt: -3300000000 }))
+    run(sFriBoth, { dataAsOf: '2026-12-24', deadlineReached: true, inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${postPath('ep84')} → `))
+      assert.ok(idx >= 0, note)
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('-33.0 億'), note)
+      assert.equal((note.match(/這週合計用這張表加/gu) ?? []).length, 1, note)
+    } })
+
+    // 3) Wednesday pack 1 with 3 files -> picks latest fetched_at; ties keep priority order (recording > market > postclose > provisional).
+    const sWed3 = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sWed3, recPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 16:01:00', twseIt: -1000000000 }))
+    replaceFile(sWed3, postPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 21:45:00', twseIt: -2000000000 }))
+    replaceFile(sWed3, provPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 15:30:00', twseIt: -3000000000 }))
+    run(sWed3, { dataAsOf: '2026-12-23', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${postPath('ep83')} → `))
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('-20.0 億'), note)
+      assert.equal((note.match(/這週合計用這張表加/gu) ?? []).length, 1, note)
+    } })
+    const sWedTie = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sWedTie, recPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 21:45:00', twseIt: -1100000000 }))
+    replaceFile(sWedTie, mktPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 21:45:00', twseIt: -2200000000 }))
+    replaceFile(sWedTie, postPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 21:45:00', twseIt: -3300000000 }))
+    run(sWedTie, { dataAsOf: '2026-12-23', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${recPath('ep83')} → `))
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('-11.0 億'), note)
+    } })
+
+    // 3b) Millisecond precision: later .900Z beats earlier .100Z even when earlier has higher priority order.
+    const sWedMs = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sWedMs, recPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23T13:30:00.100Z', twseIt: -1100000000 }))
+    replaceFile(sWedMs, mktPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23T13:30:00.900Z', twseIt: -2200000000 }))
+    run(sWedMs, { dataAsOf: '2026-12-23', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const idx = lines.findIndex(l => l.startsWith(`- ${mktPath('ep83')} → `))
+      assert.ok(idx >= 0, note)
+      assert.ok(lines.slice(idx + 1, idx + 8).join('\n').includes('-22.0 億'), note)
+    } })
+
+    // 4) Latest candidate corrupt -> falls back to next valid candidate.
+    const sFallback = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sFallback, postPath('ep83'), '{corrupt')
+    replaceFile(sFallback, recPath('ep83'), syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 16:01:00', twseIt: -4400000000 }))
+    run(sFallback, { dataAsOf: '2026-12-23', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes('-44.0 億'), note)
+      assert.ok(!note.includes('這次沒有法人總額'), note)
+    } })
+
+    // 5) None of the 4 candidates (check-audit ignored) -> pack 1 prints standalone 這次沒有法人總額.
+    const sNone = friNumbersSnapshot({ date: '2026-12-18', dataAsOf: '2026-12-18', episode: 'ep82', withBrief: false })
+    sNone.files = sNone.files.filter(r => r.path !== postPath('ep82'))
+    addJson(sNone, 'ep82/editorial-intake-sources/postclose/market-pack.check-audit.json', syntheticRecordingMarketPack({ episodeNum: 82, dates: ['2026-12-18'], fetchedAt: '2026-12-18 22:00:00' }))
+    run(sNone, { dataAsOf: '2026-12-18', deadlineReached: true, inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes('\n- 這次沒有法人總額\n'), note)
+      assert.ok(!note.includes('這週合計用這張表加'), note)
+    } })
+
+    // 6) Feed 2 without new candidate prints NOTHING; feed 2 with new postclose prints the new table.
+    const f1Snap = friNumbersSnapshot({ date: '2026-12-18', dataAsOf: '2026-12-18', episode: 'ep82', withBrief: false })
+    replaceFile(f1Snap, postPath('ep82'), syntheticRecordingMarketPack({ episodeNum: 82, dates: ['2026-12-18'], fetchedAt: '2026-12-18 16:01:00', twseIt: -1000000000 }))
+    const f1 = buildSession({ snapshot: f1Snap, out: path.join(root, 'f1'), dataAsOf: '2026-12-18', deadlineReached: true })
+    const fm1 = JSON.parse(fs.readFileSync(f1.manifest))
+
+    const f2NoNewSnap = structuredClone(f1Snap)
+    addJson(f2NoNewSnap, 'ep82/late-note.json', { ok: true })
+    const f2NoNew = buildSession({ snapshot: f2NoNewSnap, out: path.join(root, 'f2-none'), dataAsOf: '2026-12-18', feedNumber: 2, previousManifest: fm1 })
+    const n2None = fs.readFileSync(JSON.parse(fs.readFileSync(f2NoNew.manifest)).files.at(-2).local_path, 'utf8')
+    assert.ok(!n2None.includes('這次沒有法人總額'), n2None)
+    assert.ok(!n2None.includes('這週合計用這張表加'), n2None)
+
+    const f2NewSnap = friNumbersSnapshot({ date: '2026-12-18', dataAsOf: '2026-12-18', episode: 'ep82', withBrief: false })
+    f2NewSnap.files = f2NewSnap.files.filter(r => r.path !== postPath('ep82'))
+    const f1NoPost = buildSession({ snapshot: f2NewSnap, out: path.join(root, 'f1-nopost'), dataAsOf: '2026-12-18', deadlineReached: true })
+    const fm1NoPost = JSON.parse(fs.readFileSync(f1NoPost.manifest))
+    const f2WithPostSnap = structuredClone(f2NewSnap)
+    addJson(f2WithPostSnap, postPath('ep82'), syntheticRecordingMarketPack({ episodeNum: 82, dates: ['2026-12-18'], fetchedAt: '2026-12-18 18:40:00', twseIt: -5500000000 }))
+    const f2WithPost = buildSession({ snapshot: f2WithPostSnap, out: path.join(root, 'f2-post'), dataAsOf: '2026-12-18', feedNumber: 2, previousManifest: fm1NoPost })
+    const n2Post = fs.readFileSync(JSON.parse(fs.readFileSync(f2WithPost.manifest)).files.at(-2).local_path, 'utf8')
+    assert.ok(n2Post.includes('-55.0 億'), n2Post)
+    assert.equal((n2Post.match(/這週合計用這張表加/gu) ?? []).length, 1, n2Post)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-94 item 2: withheld scorecard revision, no false supplement promises, strict sector image regex, EP86 mainline errors and 終局紀錄 alias', async () => {
+  const { formatFirstScreenGaps } = await import('./lib/drive-session/start-here-gaps.mjs')
+
+  // Fix 2 (major): supplement with withheld revised weekly-scorecard-delivery.json reports ACTUALLY delivered 12/15(二), never 12/22(二).
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp94-r1-'))
+  try {
+    const w1Snap = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', withBrief: false })
+    addJson(w1Snap, 'ep83/weekly-scorecard-delivery.json', { episode: 'ep83', window: { end: '2026-12-15' } })
+    addJson(w1Snap, 'ep83/weekly-scorecard-2026-12-15-data.json', { ok: true })
+    const w1 = buildSession({ snapshot: w1Snap, out: path.join(root, 'w1'), dataAsOf: '2026-12-23' })
+    const wm1 = JSON.parse(fs.readFileSync(w1.manifest))
+    const w2Snap = structuredClone(w1Snap)
+    replaceFile(w2Snap, 'ep83/weekly-scorecard-delivery.json', { episode: 'ep83', window: { end: '2026-12-22' } })
+    addJson(w2Snap, 'ep83/weekly-scorecard-2026-12-22-data.json', { ok: true })
+    const w2 = buildSession({ snapshot: w2Snap, out: path.join(root, 'w2'), dataAsOf: '2026-12-23', supplement: true, previousManifest: wm1, deadlineReached: true })
+    const wm2 = JSON.parse(fs.readFileSync(w2.manifest))
+    const n2 = fs.readFileSync(wm2.files.at(-2).local_path, 'utf8')
+    assert.ok(n2.includes('對帳單已附，資料截到 12/15(二)'), n2)
+    assert.ok(!n2.includes('對帳單已附，資料截到 12/22(二)'), n2)
+    assert.ok(n2.includes('already delivered; changed bytes withheld'), n2)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+
+  // Fix 3 (major): no false supplement promise on Wed core_ready=true or Fri lateFirst=true.
+  const wCore = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', withBrief: true })
+  wCore.files = wCore.files.filter(f => f.path !== 'ep83/sector-board.json')
+  run(wCore, { dataAsOf: '2026-12-23', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('族群榜資料（ep83/sector-board.json）：今天不會再有了'), note)
+    assert.ok(!note.includes('收盤後會隨補送來'), note)
+  } })
+  const fLate = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: false })
+  run(fLate, { dataAsOf: '2026-10-30', lateFirst: true, deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    const first = note.split('## 本集固定單元')[0]
+    assert.ok(first.includes('研究重點（ep68/cowork/brief.research.json）：今天不會再有了'), first)
+    assert.ok(!first.includes('17:10 前會補送'), first)
+    assert.ok(!first.includes('17:20 補送後'), first)
+    assert.ok(!first.includes('18:40 的第 2 包'), first)
+  } })
+
+  // Fix 4 (major): unknown images in 本週族群榜 stay listed; canonical EP<N>-本週族群榜-YYYY-MM-DD.jpg collapses.
+  const tImg = formatFirstScreenGaps([
+    'ep83/本週族群榜/EP83-本週族群榜-2026-12-23.jpg:missing',
+    'ep83/本週族群榜/new-unknown.png:missing',
+    'ep83/本週族群榜/EP81-本週族群榜-2026-12-16.jpg:missing',
+    'ep83/本週族群榜/EP83-本週族群榜-2026-13-99.jpg:missing',
+  ], { episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.ok(tImg.includes('ep83/本週族群榜/new-unknown.png'), tImg)
+  assert.ok(tImg.includes('ep83/本週族群榜/EP81-本週族群榜-2026-12-16.jpg'), tImg)
+  assert.ok(tImg.includes('ep83/本週族群榜/EP83-本週族群榜-2026-13-99.jpg'), tImg)
+  assert.ok(tImg.includes('正式機本來就不產的 1 個檔'), tImg)
+
+  // Fix 5 (major): EP86+ hides bare retired mainline wait lines, keeps real read/validation errors visible without 17:20 promise.
+  const t86Bare = formatFirstScreenGaps([
+    'card-materials: 研究主線名單未發行',
+    'ep86/research-mainline-shadow-settlement.json:missing',
+    'card-materials: ep86/終局紀錄:missing',
+  ], { episode: 'ep86', priorEpisode: 'ep84', slot: 'fri', dataAsOf: '2026-12-31', feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.ok(t86Bare.startsWith('這集該有的都到了'), t86Bare)
+  assert.ok(!t86Bare.includes('研究主線'), t86Bare)
+  assert.ok(!t86Bare.includes('終局紀錄'), t86Bare)
+  const t86Err = formatFirstScreenGaps([
+    'card-materials: snapshot: 研究主線名單未發行（原件讀取或發行驗證未通過）',
+  ], { episode: 'ep86', priorEpisode: 'ep84', slot: 'fri', dataAsOf: '2026-12-31', feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.ok(t86Err.includes('研究主線名單未發行（原件讀取或發行驗證未通過）'), t86Err)
+  assert.ok(!t86Err.includes('17:20'), t86Err)
+})
+
+test('JP-94 item 2: EP84_FEED_2 collapses 44 non-produced files, Wed brief/market-pack pair rules, and 0-byte empty original stays visible', async () => {
+  const { classifyFirstScreenGaps, formatFirstScreenGaps } = await import('./lib/drive-session/start-here-gaps.mjs')
+
+  // 1) Real EP84 feed-2 gap list: 1 expected (研究主線名單, 今天不會再有了), 44 collapsed, 2 lateScan.
+  const ep84f2 = gapSamples1225.EP84_FEED_2
+  const r84f2 = classifyFirstScreenGaps(ep84f2.gaps, { ...ep84f2, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.equal(r84f2.collapsed.length, 44, JSON.stringify(r84f2.collapsed))
+  assert.deepEqual(r84f2.expected.map(x => x.key), ['研究主線名單未發行'])
+  assert.equal(r84f2.expected[0].arrival, '今天不會再有了')
+  assert.deepEqual(r84f2.lateScan.map(x => x.key).sort(), ['ep84/biaotai-raw-scan.complete.json', 'ep84/biaotai-raw-scan.json'])
+  const t84f2 = formatFirstScreenGaps(ep84f2.gaps, { ...ep84f2, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.ok(t84f2.startsWith('這集該有、但還沒到（1 項）：\n'), t84f2)
+  assert.ok(t84f2.includes('- 研究主線名單：今天不會再有了'), t84f2)
+  assert.ok(t84f2.includes('正式機本來就不產的 44 個檔'), t84f2)
+
+  // 2) Wednesday with research brief: forbidden 8 + cowork-daily valid ISO date collapse; bad date or non-missing stays listed.
+  const wedGaps = [
+    'ep83/research-codex.md:missing',
+    'ep83/research-claude.md:missing',
+    'ep83/editorial-debate.md:missing',
+    'ep83/editorial-thesis.md:missing',
+    'ep83/research.md:missing',
+    'ep83/rundown.md:missing',
+    'ep83/draft.md:missing',
+    'ep83/title-and-description.md:missing',
+    'data/cowork-daily/2026-12-23.md:missing',
+    'data/cowork-daily/not-a-date.md:missing',
+    'ep83/draft.md:read_error',
+  ]
+  const rWed = classifyFirstScreenGaps(wedGaps, { episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false, presentPaths: new Set(['ep83/draft.md']), deliveredPaths: new Set(['ep83/draft.md']) })
+  assert.equal(rWed.collapsed.length, 8, JSON.stringify(rWed.collapsed))
+  assert.deepEqual(rWed.expected.map(x => x.key).sort(), ['data/cowork-daily/not-a-date.md', 'ep83/draft.md'])
+
+  // 3) Wednesday recording-market-pack.json / market-pack.json pair logic.
+  const pairGaps = ['ep83/recording-market-pack.json:missing', 'ep83/market-pack.json:missing']
+  const tRecOnly = formatFirstScreenGaps(pairGaps, { episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false, presentPaths: new Set(['ep83/recording-market-pack.json']), deliveredPaths: new Set(['ep83/recording-market-pack.json']) })
+  assert.ok(tRecOnly.startsWith('這集該有的都到了'), tRecOnly)
+  const tMktOnly = formatFirstScreenGaps(pairGaps, { episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false, presentPaths: new Set(['ep83/market-pack.json']), deliveredPaths: new Set(['ep83/market-pack.json']) })
+  assert.ok(tMktOnly.startsWith('這集該有的都到了'), tMktOnly)
+  const tBothMiss = formatFirstScreenGaps(pairGaps, { episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.ok(tBothMiss.startsWith('這集該有、但還沒到（1 項）：\n- 當天的盤後數字包：'), tBothMiss)
+  const tOneBad = formatFirstScreenGaps(['ep83/recording-market-pack.json:read_error', 'ep83/market-pack.json:missing'], { episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false, presentPaths: new Set(['ep83/recording-market-pack.json']), deliveredPaths: new Set(['ep83/recording-market-pack.json']) })
+  assert.ok(tOneBad.includes('ep83/recording-market-pack.json：read_error'), tOneBad)
+  assert.ok(tOneBad.includes('當天的盤後數字包'), tOneBad)
+
+  // 4) Round 4 major: 0-byte ep83/recording-binding.json reported as missing/empty original MUST NOT collapse.
+  const sZero = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', withBrief: true })
+  sZero.files.push({ path: 'ep83/recording-binding.json', bytes: 0, sha256: sha(Buffer.alloc(0)), base64: '' })
+  run(sZero, { dataAsOf: '2026-12-23', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('ep83/recording-binding.json：有這個檔，但內容不對'), note)
+    assert.ok(m.card_materials_gaps.includes('ep83/recording-binding.json: missing/empty original'), JSON.stringify(m.card_materials_gaps))
+  } })
+
+  // 5) Round 5 M1: corrupt, wrong-date, or 0-byte Wed market pack MUST still emit 當天的盤後數字包.
+  for (const [label, payload] of [
+    ['corrupt json', '{broken'],
+    ['wrong as_of', syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-22'], fetchedAt: '2026-12-22 18:30:00' })],
+  ]) {
+    const sBadPack = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sBadPack, 'ep83/recording-market-pack.json', payload)
+    sBadPack.gaps = [...(sBadPack.gaps ?? []), 'ep83/market-pack.json:missing']
+    run(sBadPack, { dataAsOf: '2026-12-23', deadlineReached: true, inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.equal(res.numbers_ready, false, `${label}: numbers_ready must be false`)
+      assert.ok(note.includes('- 當天的盤後數字包：'), `${label}: ${note}`)
+    } })
+  }
+  const sBothZero = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+  replaceFile(sBothZero, 'ep83/recording-market-pack.json', Buffer.alloc(0))
+  addJson(sBothZero, 'ep83/market-pack.json', {})
+  replaceFile(sBothZero, 'ep83/market-pack.json', Buffer.alloc(0))
+  sBothZero.gaps = [
+    ...(sBothZero.gaps ?? []),
+    'ep83/recording-market-pack.json: missing/empty original',
+    'ep83/market-pack.json: missing/empty original',
+  ]
+  run(sBothZero, { dataAsOf: '2026-12-23', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('ep83/recording-market-pack.json：有這個檔，但內容不對'), note)
+    assert.ok(note.includes('ep83/market-pack.json：有這個檔，但內容不對'), note)
+    assert.ok(note.includes('- 當天的盤後數字包：'), note)
+  } })
+
+  // 5b) Round 6 M1 residual: even with NO manually injected market-pack gaps, invalid/0-byte/supplement-invalid Wed packs emit 當天的盤後數字包 once.
+  const sNoGapBad = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+  replaceFile(sNoGapBad, 'ep83/recording-market-pack.json', '{broken')
+  addJson(sNoGapBad, 'ep83/market-pack.json', syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-22'], fetchedAt: '2026-12-22 18:30:00' }))
+  run(sNoGapBad, { dataAsOf: '2026-12-23', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.equal(res.numbers_ready, false)
+    assert.equal((note.match(/^- 當天的盤後數字包：/gmu) ?? []).length, 1, note)
+  } })
+  const sNoGapZero = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+  replaceFile(sNoGapZero, 'ep83/recording-market-pack.json', Buffer.alloc(0))
+  addJson(sNoGapZero, 'ep83/market-pack.json', {})
+  replaceFile(sNoGapZero, 'ep83/market-pack.json', Buffer.alloc(0))
+  run(sNoGapZero, { dataAsOf: '2026-12-23', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.equal(res.numbers_ready, false)
+    assert.equal((note.match(/^- 當天的盤後數字包：/gmu) ?? []).length, 1, note)
+  } })
+  const r6Root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp94-r6-'))
+  try {
+    const q1Snap = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', withBrief: false })
+    q1Snap.files = q1Snap.files.filter(r => r.path !== 'ep83/market-pack.json' && r.path !== 'ep83/recording-market-pack.json')
+    const q1 = buildSession({ snapshot: q1Snap, out: path.join(r6Root, 'q1'), dataAsOf: '2026-12-23', deadlineReached: true })
+    const qm1 = JSON.parse(fs.readFileSync(q1.manifest))
+    qm1.card_materials_gaps = [
+      ...(qm1.card_materials_gaps ?? []),
+      'snapshot: ep83/recording-market-pack.json:missing',
+      'snapshot: ep83/market-pack.json:missing',
+    ]
+    const q2Snap = structuredClone(q1Snap)
+    addJson(q2Snap, 'ep83/recording-market-pack.json', {})
+    replaceFile(q2Snap, 'ep83/recording-market-pack.json', '{broken')
+    addJson(q2Snap, 'ep83/market-pack.json', syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-22'], fetchedAt: '2026-12-22 18:30:00' }))
+    const q2 = buildSession({ snapshot: q2Snap, out: path.join(r6Root, 'q2'), dataAsOf: '2026-12-23', supplement: true, previousManifest: qm1, deadlineReached: true })
+    const qm2 = JSON.parse(fs.readFileSync(q2.manifest))
+    const qNote2 = fs.readFileSync(qm2.files.at(-2).local_path, 'utf8')
+    assert.equal(q2.numbers_ready, false)
+    assert.equal((qNote2.match(/^- 當天的盤後數字包：今天不會再有了$/gmu) ?? []).length, 1, qNote2)
+  } finally { fs.rmSync(r6Root, { recursive: true, force: true }) }
+
+  // 6) Round 5 M2: supplement delivering 0-byte forbidden files while inheriting pack-1 :missing MUST NOT collapse.
+  const r5Root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp94-r5-'))
+  try {
+    const p1Snap = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', withBrief: false })
+    p1Snap.gaps = [
+      ...(p1Snap.gaps ?? []),
+      'ep83/draft.md:missing',
+      'data/cowork-daily/2026-12-23.md:missing',
+    ]
+    const p1 = buildSession({ snapshot: p1Snap, out: path.join(r5Root, 'p1'), dataAsOf: '2026-12-23' })
+    const pm1 = JSON.parse(fs.readFileSync(p1.manifest))
+    pm1.card_materials_gaps = [
+      ...(pm1.card_materials_gaps ?? []),
+      'snapshot: ep83/draft.md:missing',
+      'snapshot: data/cowork-daily/2026-12-23.md:missing',
+    ]
+    const p2Snap = structuredClone(p1Snap)
+    p2Snap.files.push({ path: 'ep83/draft.md', bytes: 0, sha256: sha(Buffer.alloc(0)), base64: '' })
+    p2Snap.files.push({ path: 'data/cowork-daily/2026-12-23.md', bytes: 0, sha256: sha(Buffer.alloc(0)), base64: '' })
+    const p2 = buildSession({ snapshot: p2Snap, out: path.join(r5Root, 'p2'), dataAsOf: '2026-12-23', supplement: true, previousManifest: pm1, deadlineReached: true })
+    const pm2 = JSON.parse(fs.readFileSync(p2.manifest))
+    const note2 = fs.readFileSync(pm2.files.at(-2).local_path, 'utf8')
+    assert.ok(note2.includes('ep83/draft.md：有這個檔，但內容不對'), note2)
+    assert.ok(note2.includes('data/cowork-daily/2026-12-23.md：有這個檔，但內容不對'), note2)
+    assert.ok(!note2.includes('正式機本來就不產的 2 個檔'), note2)
+  } finally { fs.rmSync(r5Root, { recursive: true, force: true }) }
+
+  // 7) Round 5 M3: 0-byte Tuesday scorecard data and 0-byte tracking-universe.snapshot.md MUST NOT suppress gaps.
+  const sM3 = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', withBrief: true })
+  addJson(sM3, 'ep83/weekly-scorecard-delivery.json', { episode: 'ep83', window: { end: '2026-12-22' } })
+  sM3.files.push({ path: 'ep83/weekly-scorecard-2026-12-22-data.json', bytes: 0, sha256: sha(Buffer.alloc(0)), base64: '' })
+  sM3.files.push({ path: 'ep83/editorial-intake-sources/preclose/tracking-universe.snapshot.md', bytes: 0, sha256: sha(Buffer.alloc(0)), base64: '' })
+  sM3.gaps = [
+    ...(sM3.gaps ?? []),
+    '../.tmp/runtime-dependencies/workspace/docs/podcast/tracking-universe.md:escape',
+  ]
+  run(sM3, { dataAsOf: '2026-12-23', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(!note.includes('對帳單已附'), note)
+    assert.ok(note.includes('ep83/weekly-scorecard-2026-12-23-data.json|csv'), note)
+    assert.ok(note.includes('tracking-universe.md：escape'), note)
+  } })
+
+  // 8) Round 5 m2: cowork-daily accepts any valid 4-digit ISO date, still rejects invalid calendar dates.
+  const rDates = classifyFirstScreenGaps([
+    'data/cowork-daily/1999-12-31.md:missing',
+    'data/cowork-daily/2100-01-01.md:missing',
+    'data/cowork-daily/2026-02-30.md:missing',
+  ], { episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
+  assert.equal(rDates.collapsed.length, 2, JSON.stringify(rDates.collapsed))
+  assert.deepEqual(rDates.expected.map(x => x.key), ['data/cowork-daily/2026-02-30.md'])
 })

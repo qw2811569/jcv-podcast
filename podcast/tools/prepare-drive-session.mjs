@@ -9,6 +9,7 @@ import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { formatFirstScreenGaps } from './lib/drive-session/start-here-gaps.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -57,6 +58,213 @@ export function safeRelative(relative) {
 }
 const FILTERABLE_MISSING_REASONS = new Set(['missing', 'missing/empty original'])
 
+const taipeiTimestampFormatter = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Taipei',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+})
+
+function isValidCalendarDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false
+  const ms = Date.parse(value + 'T00:00:00Z')
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value
+}
+
+function isValidClockTime(hh, mm, ss = '00') {
+  const h = Number(hh), m = Number(mm), s = Number(ss)
+  return Number.isInteger(h) && h >= 0 && h <= 23
+    && Number.isInteger(m) && m >= 0 && m <= 59
+    && Number.isInteger(s) && s >= 0 && s <= 59
+}
+
+function normalizeTaipeiTimestamp(value) {
+  if (typeof value !== 'string') return null
+  const text = value.trim()
+  if (!text) return null
+  const localMatch = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?$/u.exec(text)
+  if (localMatch) {
+    const [, day, hh, mm, ss = '00', frac = ''] = localMatch
+    if (!isValidCalendarDate(day) || !isValidClockTime(hh, mm, ss)) return null
+    const ms3 = frac.slice(0, 3).padEnd(3, '0')
+    return { display: `${day} ${hh}:${mm}`, comparable: `${day} ${hh}:${mm}:${ss}.${ms3}` }
+  }
+  const isoMatch = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|([+-])(\d{2}):(\d{2}))$/u.exec(text)
+  if (isoMatch) {
+    const [, day, hh, mm, ss = '00', tz, , offH, offM] = isoMatch
+    if (!isValidCalendarDate(day) || !isValidClockTime(hh, mm, ss)) return null
+    if (tz !== 'Z' && (Number(offH) > 23 || Number(offM) > 59)) return null
+    const ms = Date.parse(text)
+    if (!Number.isFinite(ms)) return null
+    const formatted = taipeiTimestampFormatter.format(new Date(ms))
+    const match = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}):(\d{2})$/u.exec(formatted)
+    if (!match) return null
+    const [, outDay, hm, sec] = match
+    const ms3 = String(((ms % 1000) + 1000) % 1000).padStart(3, '0')
+    return { display: `${outDay} ${hm}`, comparable: `${outDay} ${hm}:${sec}.${ms3}` }
+  }
+  return null
+}
+
+function formatFlowYi(flow) {
+  if (!flow || flow.data_status !== 'published' || typeof flow.net_ntd !== 'number' || !Number.isFinite(flow.net_ntd)) {
+    return '還沒公布'
+  }
+  const rounded = Math.round((flow.net_ntd / 1e8) * 10) / 10
+  const value = Object.is(rounded, -0) ? 0 : rounded
+  return `${value > 0 ? '+' : ''}${value.toFixed(1)} 億`
+}
+
+function flowFreshnessTag(tradeDate, fetched) {
+  if (!fetched || !isValidCalendarDate(tradeDate)) return '抓取時間不明'
+  return fetched.comparable < `${tradeDate} 21:30:00.000` ? '當天版，證交所晚上會修正' : '已是修正後'
+}
+
+function isValidFlowEntry(flow) {
+  if (!flow || typeof flow !== 'object' || Array.isArray(flow)) return false
+  if (!Number.isSafeInteger(flow.buy_ntd) || !Number.isSafeInteger(flow.sell_ntd) || !Number.isSafeInteger(flow.net_ntd)) {
+    return false
+  }
+  if (flow.buy_ntd < 0 || flow.sell_ntd < 0) return false
+  if (flow.data_status === 'not_published') {
+    return flow.buy_ntd === 0 && flow.sell_ntd === 0 && flow.net_ntd === 0
+  }
+  if (flow.data_status === 'published') {
+    return flow.net_ntd === flow.buy_ntd - flow.sell_ntd
+  }
+  return false
+}
+
+function marketPackCandidates(episode) {
+  return [
+    `${episode}/recording-market-pack.json`,
+    `${episode}/market-pack.json`,
+    `${episode}/editorial-intake-sources/postclose/market-pack.postclose.json`,
+    `${episode}/editorial-intake-sources/preclose/market-pack.provisional.json`,
+  ]
+}
+
+function evaluateMarketPackCandidate(rawOrPack) {
+  try {
+    const pack = (Buffer.isBuffer(rawOrPack) || typeof rawOrPack === 'string')
+      ? JSON.parse(rawOrPack.toString('utf8'))
+      : rawOrPack
+    if (!pack || typeof pack !== 'object' || Array.isArray(pack) || !Array.isArray(pack.rows) || !pack.rows.length) {
+      return { ok: false }
+    }
+    if (!Array.isArray(pack.session_dates) || !pack.session_dates.length) {
+      return { ok: false }
+    }
+    if (!pack.session_dates.every(isValidCalendarDate) || new Set(pack.session_dates).size !== pack.session_dates.length) {
+      return { ok: false }
+    }
+    const sortedDates = [...pack.session_dates].sort()
+    if (pack.session_dates.some((d, i) => d !== sortedDates[i])) {
+      return { ok: false }
+    }
+    if (typeof pack.as_of !== 'string' || pack.as_of !== sortedDates.at(-1)) {
+      return { ok: false }
+    }
+    const sessionSet = new Set(sortedDates)
+    const byKey = new Map()
+    for (const row of pack.rows) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) return { ok: false }
+      if (!sessionSet.has(row.date) || (row.market !== 'twse' && row.market !== 'tpex')) return { ok: false }
+      const flows = row.institutional_flows
+      if (!flows || typeof flows !== 'object' || Array.isArray(flows)) return { ok: false }
+      if (!isValidFlowEntry(flows.investment_trust) || !isValidFlowEntry(flows.three_major_total)) {
+        return { ok: false }
+      }
+      const key = `${row.market}:${row.date}`
+      if (byKey.has(key)) return { ok: false }
+      byKey.set(key, row)
+    }
+    for (const d of sortedDates) {
+      if (!byKey.has(`twse:${d}`) || !byKey.has(`tpex:${d}`)) return { ok: false }
+    }
+    const evidenceFetched = new Map()
+    if (Array.isArray(pack.source_evidence)) {
+      for (const item of pack.source_evidence) {
+        if (item?.role === 'flow_primary' && item.market && item.returned_date) {
+          const key = `${item.market}:${item.returned_date}`
+          const parsed = normalizeTaipeiTimestamp(item.fetched_at)
+          if (!evidenceFetched.has(key)) {
+            evidenceFetched.set(key, parsed)
+          } else if (parsed === null || evidenceFetched.get(key) === null) {
+            evidenceFetched.set(key, null)
+          } else {
+            evidenceFetched.set(key, parsed)
+          }
+        }
+      }
+    }
+    const fallbackFetched = normalizeTaipeiTimestamp(pack.fetched_at)
+    const twseRows = sortedDates.map(d => byKey.get(`twse:${d}`))
+    const tpexRows = sortedDates.map(d => byKey.get(`tpex:${d}`))
+    const lines = []
+    for (const [label, shortLabel, rows] of [['上市（TWSE）', '上市投信', twseRows], ['上櫃（TPEx）', '上櫃投信', tpexRows]]) {
+      lines.push(`  - ${label}法人淨額（億元）：`)
+      for (const row of rows) {
+        const evKey = `${row.market}:${row.date}`
+        const fetched = evidenceFetched.has(evKey) ? evidenceFetched.get(evKey) : fallbackFetched
+        const it = formatFlowYi(row.institutional_flows.investment_trust)
+        const total = formatFlowYi(row.institutional_flows.three_major_total)
+        const tag = flowFreshnessTag(row.date, fetched)
+        lines.push(`    - ${row.date}：${shortLabel} ${it}｜三大法人合計 ${total}（抓取 ${fetched ? fetched.display : '不明'}，${tag}）`)
+      }
+    }
+    lines.push('  - 這週合計用這張表加，不要拿上一集口播的數字加。')
+    return { ok: true, fetched: fallbackFetched, lines }
+  } catch {
+    return { ok: false }
+  }
+}
+
+export function formatInstitutionalFlowsSummary(rawOrPack) {
+  const result = evaluateMarketPackCandidate(rawOrPack)
+  return result.ok ? result.lines : ['  - 這次沒有法人總額']
+}
+
+export function selectBestInstitutionalPack(shippedCandidateRows, episode) {
+  try {
+    const order = marketPackCandidates(episode)
+    const byPath = new Map()
+    for (const row of shippedCandidateRows ?? []) {
+      if (row && typeof row.relative === 'string' && order.includes(row.relative)) {
+        byPath.set(row.relative, row)
+      }
+    }
+    const shippedCount = byPath.size
+    let winner = null
+    for (let priority = 0; priority < order.length; priority += 1) {
+      const relative = order[priority]
+      const row = byPath.get(relative)
+      if (!row) continue
+      const evaluated = evaluateMarketPackCandidate(row.raw)
+      if (!evaluated.ok) continue
+      if (!winner) {
+        winner = { winnerRelative: relative, lines: evaluated.lines, fetched: evaluated.fetched, priority }
+        continue
+      }
+      const curTime = evaluated.fetched?.comparable ?? null
+      const bestTime = winner.fetched?.comparable ?? null
+      // Valid fetched_at beats null; newer comparable beats older; ties keep earlier priority index.
+      if (curTime !== null && (bestTime === null || curTime > bestTime)) {
+        winner = { winnerRelative: relative, lines: evaluated.lines, fetched: evaluated.fetched, priority }
+      }
+    }
+    return winner
+      ? { winnerRelative: winner.winnerRelative, lines: winner.lines, shippedCount }
+      : { winnerRelative: null, lines: null, shippedCount }
+  } catch {
+    return { winnerRelative: null, lines: null, shippedCount: 0 }
+  }
+}
+
 function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressedIndustryMapPath }) {
   return [...new Set(allGaps)].filter(gap => {
     const isCardGap = gap.startsWith('card-materials: ')
@@ -73,7 +281,7 @@ function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressed
   })
 }
 // `formalRoot` is an import-API test seam only (the CLI below never sets it).
-export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest, supplement = false, lateFirst = false, formalRoot = MAC_FORMAL_ROOT }) {
+export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest, supplement = false, lateFirst = false, formalRoot = MAC_FORMAL_ROOT, firstScreenGapFormatter = formatFirstScreenGaps }) {
   if (typeof out !== 'string' || !out) throw Error('OUTPUT_REQUIRED')
   // Isolation before the first mkdir/write of any packet, diagnostics or cards.
   assertOutsideFormalRuntime(out)
@@ -263,6 +471,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
   if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
   const materialOriginals = []
+  let priorEpisode = null
   if (packet.slot === 'fri') {
     const resolution = resolvePriorFriday(registry.episodes, { airDate: entry.air_date, episode: Number(episode.slice(2)) })
     if (resolution.ambiguous) throw Error(ambiguousPriorFridayMessage(resolution.ambiguous))
@@ -271,6 +480,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       coreGaps.push('previous Friday publication not established')
     }
     if (prior) {
+      priorEpisode = prior.episodeArg
       const published = readJson(`${prior.episodeArg}/published-calls.json`)
       const required = ['published-calls.json']
       if (!published || typeof published !== 'object' || Array.isArray(published)) {
@@ -292,6 +502,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     const lastPrior = priors.at(-1)
     const ambiguous = lastPrior && priors.filter(([, e]) => e.air_date === lastPrior[1].air_date).length > 1
     const prior = ambiguous ? null : lastPrior?.[0]
+    priorEpisode = prior ?? null
     if (ambiguous) otherGaps.push('上一個週三預告清單缺件：同日多集歧義，不任選一集')
     const candidates = prior ? [`${prior}/event-forward-register.json`, `${prior}/每週台股大小事/card-data.json`] : []
     const found = candidates.filter(name => files.get(name)?.length)
@@ -451,12 +662,19 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       operation: packetFile && !dryrun ? 'update' : (!dryrun && source === 'generated routing note' && feedNumber === 1 && !supplement ? 'update_or_create_unique' : 'upload_or_reuse_exact'), file_id: packetFile && !dryrun ? PACKET_ID : null, publish_last: packetFile })
   }
   const index = []
+  const bestInstitutionalPack = selectBestInstitutionalPack(candidateFiles, episode)
   for (const { relative, raw, replaced } of candidateFiles) {
     const extension = path.extname(relative)
     const name = inboxName(episode, relative, sha(raw))
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     if (replaced) superseded.push({ relative, oldName: replaced.file_name, newName: name })
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
+    if (relative === bestInstitutionalPack.winnerRelative) {
+      index.push(...bestInstitutionalPack.lines)
+    }
+  }
+  if (!bestInstitutionalPack.winnerRelative && ((feedNumber === 1 && !supplement) || bestInstitutionalPack.shippedCount > 0)) {
+    index.push('- 這次沒有法人總額')
   }
   let mainlineNote = ''
   if (packet.slot === 'fri') {
@@ -466,7 +684,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       const status = !mainline ? '本次尚無研究主線結果。'
         : mainline.path.endsWith(MAINLINE_SETTLEMENT) ? '研究主線已登記終局，這週沒有名單。' : '研究主線已發行，依本集原件製卡。'
       const pointer = `inbox/START-HERE-${episode.toUpperCase()}-mainline.md`
-      mainlineNote = status + (feedNumber === 1 ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。`
+      mainlineNote = status + ((feedNumber === 1 && !lateFirst) ? `週五 17:20 補送後，請讀 ${pointer} 核對最新結果。`
         : '若 17:20 補件說明仍列缺件，請以本批為準。')
       if (mainlineSupplement) {
         mainlineNote = `研究主線已隨 17:20 批次補送，請讀 ${pointer}。` + (decisionDrift ? '本次來源有變，保留補送原件，不覆蓋。' : '')
@@ -506,13 +724,73 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const industryMapNote = (packet.slot === 'wed' && packet.air_date > INDUSTRY_MAP_LAST_DATE && brief?.industry_map?.state !== 'ready')
     ? `\n每日產業地圖續期中，今天沒有地圖，不算缺件。這一集不寫地圖排名，也不拿 ${fullDate(INDUSTRY_MAP_LAST_DATE)} 以前的舊圖來講。`
     : ''
-  const firstScreenGaps = selectFirstScreenGaps(allGaps, {
-    supplement,
-    deliveredPaths: supplement
-      ? new Set([...previouslyDelivered.keys(), ...candidateFiles.map(row => row.relative)])
-      : null,
-    suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
-  })
+  const readDeliveredJson = relative => {
+    const candidate = candidateFiles.find(row => row.relative === relative)
+    if (candidate) {
+      try {
+        const value = JSON.parse(candidate.raw)
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : null
+      } catch { return null }
+    }
+    const priorRow = previouslyDelivered.get(relative)
+    if (priorRow?.local_path) {
+      try {
+        const raw = fs.readFileSync(priorRow.local_path)
+        if (raw.length !== priorRow.bytes || sha(raw) !== priorRow.sha256) return null
+        const value = JSON.parse(raw)
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : null
+      } catch { return null }
+    }
+    return null
+  }
+  const latestDeliveredBytes = new Map([
+    ...[...previouslyDelivered.entries()].map(([key, row]) => [key, row?.bytes ?? 0]),
+    ...candidateFiles.map(row => [row.relative, row.raw.length]),
+  ])
+  const actualDeliveredPaths = new Set(latestDeliveredBytes.keys())
+  const nonEmptyDeliveredPaths = new Set(
+    [...latestDeliveredBytes.entries()].filter(([, bytes]) => bytes > 0).map(([key]) => key),
+  )
+  const zeroBytePaths = new Set([
+    ...[...files.entries()].filter(([, raw]) => raw.length === 0).map(([key]) => key),
+    ...[...latestDeliveredBytes.entries()].filter(([, bytes]) => bytes === 0).map(([key]) => key),
+  ])
+  const wedValidMarketPacks = packet.slot === 'wed'
+    ? new Set([`${episode}/recording-market-pack.json`, `${episode}/market-pack.json`].filter(p => {
+      if (!nonEmptyDeliveredPaths.has(p)) return false
+      const doc = readDeliveredJson(p)
+      return Boolean(doc && matchesEp(doc.episode) && doc.as_of === packet.data_as_of)
+    }))
+    : null
+  const supplementDeliveredPaths = supplement ? actualDeliveredPaths : null
+  const willSupplement = feedNumber === 1 && !supplement && !lateFirst && !coreReady
+  let firstScreenGapBlock
+  try {
+    firstScreenGapBlock = firstScreenGapFormatter(allGaps, {
+      episode,
+      priorEpisode,
+      slot: packet.slot,
+      dataAsOf: packet.data_as_of,
+      feedNumber,
+      supplement,
+      lateFirst,
+      willSupplement,
+      presentPaths: new Set(files.keys()),
+      deliveredPaths: actualDeliveredPaths,
+      nonEmptyDeliveredPaths,
+      zeroBytePaths,
+      wedValidMarketPacks,
+      suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
+      weeklyScorecardDelivery: readDeliveredJson(`${episode}/weekly-scorecard-delivery.json`),
+    })
+  } catch {
+    const firstScreenGaps = selectFirstScreenGaps(allGaps, {
+      supplement,
+      deliveredPaths: supplementDeliveredPaths,
+      suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
+    })
+    firstScreenGapBlock = firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'
+  }
   const supplementKind = (supplementHasBrief && supplementBroughtNumbers)
     ? '研究重點和數字補送'
     : supplementHasBrief ? '研究重點補送'
@@ -527,13 +805,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${ambushNote ? '\n' + ambushNote : ''}${industryMapNote}
+${firstScreenGapBlock}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${ambushNote ? '\n' + ambushNote : ''}${industryMapNote}
 ${supersededSection}
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}
 
 ## 固定單元必備原件
-${materialOriginals.length ? materialOriginals.map(name => '- ' + name).join('\n') : '- 預告／行事曆原件未齊，見具名 gap'}
+${materialOriginals.length ? materialOriginals.map(name => '- ' + name).join('\n') : '- 預告和行事曆由寫稿端自己查，正式機不附'}
 
 ${packet.slot === 'fri' ? '本人通常 16:30–17:00 錄音；18:40 第 2 次補料多半趕不上錄音，用途是修正數字、圖卡、Notion。已錄版本不回改。第 2 次只列新增檔，不換集、不覆蓋或改名第 1 次原件。' : ''}
 ${feedNumber === 2 ? '本頁僅列本次新增；第 1 次 START-HERE 保留。' : ''}${supplement ? '本頁為補送，僅列新增檔與被研究重點釘住新 SHA 的改版檔；與第一包 START-HERE 說法不同時，以本份為準。' : ''}
@@ -549,12 +827,12 @@ ${warnings.join('; ')}
 ${index.join('\n')}
 
 ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；當週最新週評填原檔名與一句主命題；缺檔列 gap，不猜內容。18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}
-三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。第 2 次放料的 rN 在 candidate-review 記本輪依據及改句。
+三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。第 2 次放料的 rN 在 candidate-review 記本輪依據及改句。${packet.slot === 'fri' ? `\n週五圖卡實際發文後，照 method/app-card-rules.md〈週五圖卡發文後回交（friday-published.json）〉在 outbox/${episode}/cards/published/friday-published.json 補交發出去的那版（最晚週一 12:00）。` : ''}
 `
   const skippedCardNote = (supplement && skippedCardFiles.length)
     ? `\n下列圖卡檔這次沒有送：\n${skippedCardFiles.map(name => '- ' + name).join('\n')}\n`
     : ''
-  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? (isAmbushWriterEp ? '週五誰先表態：①偷偷埋伏依寫稿端工具產出的 偷偷埋伏-圖卡.json（只換 data.next 中「偷偷埋伏」那一列，另外三列保留）；②③④ 沿 manifest 中本集 ' : '週五誰先表態：沿 manifest 中本集 ') + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n缺件統一列在第一屏；材料清單與來源見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? (isAmbushWriterEp ? '週五誰先表態：①偷偷埋伏依寫稿端工具產出的 偷偷埋伏-圖卡.json（只換 data.next 中「偷偷埋伏」那一列，另外三列保留）；②③④ 沿 manifest 中本集 ' : '週五誰先表態：沿 manifest 中本集 ') + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件見第一屏與 card-materials manifest，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n該有但未到的缺件列在第一屏，完整材料清單與原始 gaps 見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
   const noteSuffix = supplement ? '-supplement' : feedNumber === 2 ? '-feed-2' : ''
   emit(`inbox/START-HERE-${episode.toUpperCase()}${noteSuffix}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', supplement ? previousPacketRaw : Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
