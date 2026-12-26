@@ -918,6 +918,7 @@ console.log('OK')
             res_auth = dc.deliver_ambush_batch(job2, state_root, episode='ep86', alert_runner=fake_alert)
             self.assertEqual(res_auth['status'], 'UPLOAD_FAILED')
             self.assertFalse(res_auth['mixed_state'])
+            self.assertTrue(res_auth['non_retryable'])
             fake.auth_fail = False
 
             # (e) Dropped PUT mid-update -> retries once, fails, alerts with mixed_state warning
@@ -1996,6 +1997,349 @@ class Ambush1620WatchdogTest(unittest.TestCase):
                           '--resume-prepare-request-sha256', '0' * 64],
                 )
             mock_wd.assert_not_called()
+
+
+class AmbushReviewFixesTest(unittest.TestCase):
+    def setUp(self):
+        self._orig_home = os.environ.get('HOME')
+        self.root = Path(tempfile.mkdtemp(prefix='jp97-rfix-'))
+        self.home = self.root / 'home'
+        self.home.mkdir()
+        os.environ['HOME'] = str(self.home)
+        dc_spec = importlib.util.spec_from_file_location('dc_rfix', ROOT / 'podcast/tools/drive-cycle.py')
+        self.dc = importlib.util.module_from_spec(dc_spec)
+        dc_spec.loader.exec_module(self.dc)
+        self.dc.DRIVE_API_BASE = None
+        self.amb_dir = self.root / 'ambush-out'
+        mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=self.amb_dir, cache_dir=self.root / 'amb-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=make_fake_fetcher(base_state()), sleep=lambda _: None,
+        )
+        self.state_root = self.root / 'state'
+        self.state_root.mkdir()
+        self.all_names = [
+            '6-選股料-1-全市場.csv', '6-選股料-2-下週事件.csv', '6-選股料-3-財報.csv',
+            '6-選股料-4-重大公告.csv', '6-選股料-5-備用輕量.csv', '6-選股料-0-先看說明.md', '6-選股料-0-資料說明.json',
+        ]
+        # Write fake OAuth credentials for real drive_api_uploader.py calls (no network ever used).
+        sec = self.home / '.config/jcv/podcast-drive'
+        sec.mkdir(parents=True)
+        os.chmod(sec, 0o700)
+        self.creds = sec / 'oauth.json'
+        self.creds.write_text(json.dumps({
+            'client_id': 'fake-client',
+            'client_secret': 'fake-secret',
+            'refresh_token': 'fake-refresh',
+            'token_uri': 'https://oauth2.googleapis.com/token',
+            'scope': 'https://www.googleapis.com/auth/drive',
+        }))
+        os.chmod(self.creds, 0o600)
+
+    def tearDown(self):
+        if self._orig_home is None:
+            os.environ.pop('HOME', None)
+        else:
+            os.environ['HOME'] = self._orig_home
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def _job(self, *, out_dir=None, poll_val=0, spawn_error=None, log_path=None):
+        class Proc:
+            def poll(self): return poll_val
+            def wait(self, timeout=None): return poll_val
+            def terminate(self): pass
+            def kill(self): pass
+        return {
+            'proc': None if spawn_error else Proc(), 'log_fh': None,
+            'log_path': log_path or (self.root / 'amb.log'),
+            'out_dir': out_dir or self.amb_dir,
+            'started': 0.0, 'air_date': '2027-01-08', 'feed_number': 1, 'spawn_error': spawn_error,
+        }
+
+    def test_real_uploader_token_refresh_rejected_is_non_retryable_while_transport_is_retryable(self):
+        import types
+        api = self.dc.api_module()
+        alerts = []
+        def fake_alert(cmd, **kw):
+            alerts.append(_parse_ops_alert_call(cmd))
+            return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
+
+        # (a) Preflight path: REAL ApiReader + Auth.refresh() raises TOKEN_REFRESH_REJECTED -> DRIVE_API_TOKEN_REFRESH_REJECTED
+        def reject_request(http_self, method, url, headers=None, body=None):
+            return 400, {}, b'{"error":"invalid_grant"}'
+        with patch.object(api.Http, 'request', reject_request):
+            res_pf = self.dc.deliver_ambush_batch(
+                self._job(), self.state_root, episode='ep88', notify_on_failure=False,
+                reader_factory=self.dc.ApiReader, uploader_runner=self.fail, alert_runner=fake_alert,
+            )
+        self.assertEqual(res_pf['status'], 'UPLOAD_FAILED')
+        self.assertIn('DRIVE_API_TOKEN_REFRESH_REJECTED', res_pf['reason'])
+        self.assertTrue(res_pf['non_retryable'])
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0][0], '週五選股料未送出')
+
+        # (b) Uploader path: REAL drive_api_uploader.upload_main() produces receipt with error='TOKEN_REFRESH_REJECTED'
+        alerts.clear()
+        uploader_calls = []
+        class EmptyReader:
+            def children(self, parent): return []
+            def raw(self, meta): return b''
+            def close(self): pass
+        def real_upload_main_runner(cmd, **kw):
+            uploader_calls.append(cmd)
+            m_path = cmd[cmd.index('--manifest') + 1]
+            r_path = cmd[cmd.index('--receipt') + 1]
+            ns = types.SimpleNamespace(
+                manifest=m_path, receipt=r_path,
+                api_base=api.GOOGLE_API_BASE, credentials=str(self.creds),
+                timeout=10, read_retries=1, backoff=0,
+            )
+            with patch.object(api.Http, 'request', reject_request):
+                rc = api.upload_main(ns)
+            return subprocess.CompletedProcess(cmd, rc, '', '')
+        res_up = self.dc.deliver_ambush_batch(
+            self._job(), self.state_root, episode='ep88', notify_on_failure=False,
+            reader_factory=EmptyReader, uploader_runner=real_upload_main_runner, alert_runner=fake_alert,
+        )
+        self.assertEqual(res_up['status'], 'UPLOAD_FAILED')
+        self.assertEqual(res_up['reason'], 'TOKEN_REFRESH_REJECTED')
+        self.assertTrue(res_up['non_retryable'])
+        self.assertEqual(len(uploader_calls), 1)  # Must NOT retry on TOKEN_REFRESH_REJECTED
+        self.assertEqual(len(alerts), 1)
+
+        # (c) Contrast: REAL Transport error -> TOKEN_REFRESH_TRANSPORT stays retryable (deferred alert)
+        alerts.clear()
+        def transport_err(http_self, method, url, headers=None, body=None):
+            raise api.Transport('TimeoutError')
+        with patch.object(api.Http, 'request', transport_err):
+            res_tr = self.dc.deliver_ambush_batch(
+                self._job(), self.state_root, episode='ep88', notify_on_failure=False,
+                reader_factory=self.dc.ApiReader, uploader_runner=self.fail, alert_runner=fake_alert,
+            )
+        self.assertEqual(res_tr['status'], 'UPLOAD_FAILED')
+        self.assertIn('DRIVE_API_TOKEN_REFRESH_TRANSPORT', res_tr['reason'])
+        self.assertFalse(res_tr['non_retryable'])
+        self.assertEqual(alerts, [])
+        self.assertEqual(res_tr['notification']['action'], 'deferred_to_final_attempt')
+
+    def test_build_failed_and_verify_failed_are_non_retryable_and_alert_immediately(self):
+        alerts = []
+        def fake_alert(cmd, **kw):
+            alerts.append(_parse_ops_alert_call(cmd))
+            return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
+
+        # spawn_error
+        res_sp = self.dc.deliver_ambush_batch(
+            self._job(spawn_error='FileNotFoundError: missing'), self.state_root,
+            episode='ep88', notify_on_failure=False, alert_runner=fake_alert,
+        )
+        self.assertEqual(res_sp['status'], 'BUILD_FAILED')
+        self.assertTrue(res_sp['non_retryable'])
+
+        # non-zero exit
+        log_f = self.root / 'bad.log'
+        log_f.write_text('STOPPED: 缺收盤\n', encoding='utf-8')
+        res_rc = self.dc.deliver_ambush_batch(
+            self._job(poll_val=2, log_path=log_f), self.state_root,
+            episode='ep88', notify_on_failure=False, alert_runner=fake_alert,
+        )
+        self.assertEqual(res_rc['status'], 'BUILD_FAILED')
+        self.assertTrue(res_rc['non_retryable'])
+
+        # VERIFY_FAILED (corrupt manifest)
+        bad_dir = self.root / 'bad-verify'
+        bad_dir.mkdir()
+        (bad_dir / '6-選股料-0-資料說明.json').write_text('{bad json', encoding='utf-8')
+        res_vf = self.dc.deliver_ambush_batch(
+            self._job(out_dir=bad_dir), self.state_root,
+            episode='ep88', notify_on_failure=False, alert_runner=fake_alert,
+        )
+        self.assertEqual(res_vf['status'], 'VERIFY_FAILED')
+        self.assertTrue(res_vf['non_retryable'])
+        self.assertEqual(len(alerts), 3)
+
+    def test_prior_mixed_state_carried_through_preflight_timeout_and_failure_and_cleared_on_done(self):
+        alerts = []
+        def fake_alert(cmd, **kw):
+            alerts.append(_parse_ops_alert_call(cmd))
+            return subprocess.CompletedProcess(cmd, 0, '{"action":"notified"}', '')
+
+        # (a) PREFLIGHT_TIMEOUT with prior_mixed=True
+        pf_now = [0.0]
+        class SlowReader:
+            def children(self, parent):
+                pf_now[0] = 55.0
+                return []
+            def raw(self, meta): return b''
+            def close(self): pass
+        with patch.object(self.dc.time, 'monotonic', side_effect=lambda: pf_now[0]):
+            res_to = self.dc.deliver_ambush_batch(
+                self._job(), self.state_root, episode='ep88', upload_timeout=60,
+                prior_mixed=True, reader_factory=SlowReader, uploader_runner=self.fail, alert_runner=fake_alert,
+            )
+        self.assertEqual(res_to['status'], 'PREFLIGHT_TIMEOUT')
+        self.assertTrue(res_to['mixed_state'])
+        self.assertNotIn('沒動到 Drive', res_to['reason'])
+        self.assertIn('半新半舊，不能用', alerts[-1][1])
+
+        # (b) PREFLIGHT_FAILED with prior_mixed=True
+        class DupReader:
+            def children(self, parent):
+                return [
+                    {'id': 'd1', 'name': '6-選股料-1-全市場.csv', 'mime_type': 'text/csv', 'trashed': False},
+                    {'id': 'd2', 'name': '6-選股料-1-全市場.csv', 'mime_type': 'text/csv', 'trashed': False},
+                ]
+            def raw(self, meta): return b''
+            def close(self): pass
+        res_pf = self.dc.deliver_ambush_batch(
+            self._job(), self.state_root, episode='ep88', prior_mixed=True,
+            reader_factory=DupReader, uploader_runner=self.fail, alert_runner=fake_alert,
+        )
+        self.assertEqual(res_pf['status'], 'PREFLIGHT_FAILED')
+        self.assertTrue(res_pf['mixed_state'])
+        self.assertIn('半新半舊，不能用', alerts[-1][1])
+
+        # (c) main() passes prior_mixed=True from early attempt to final attempt, clears on DONE
+        import contextlib, io
+        base = self.root / 'mixed-main'
+        (base / 'state').mkdir(parents=True)
+        (base / 'runs').mkdir(parents=True)
+        seen_prior = []
+        def fake_deliver(job, sr, **kw):
+            seen_prior.append(kw.get('prior_mixed'))
+            if len(seen_prior) == 1:
+                return {'status': 'UPLOAD_FAILED', 'mixed_state': True, 'non_retryable': False}
+            return {'status': 'DONE', 'episode': 'ep88', 'air_date': '2027-01-08', 'feed_number': 1, 'files': [], 'skipped': []}
+        class Clock(dt.datetime):
+            n = 0
+            @classmethod
+            def now(cls, tz=None):
+                cls.n += 1
+                h, mi = (15, 40) if cls.n == 1 else (15, 50)
+                return cls(2027, 1, 8, h, mi, tzinfo=TAIPEI).astimezone(tz)
+        done = {'status': 'DONE', 'date': '2027-01-08', 'slot': 'fri', 'feed_number': 1,
+                'episode': 'ep88', 'preparation': {'status': 'READY_PARTIAL', 'episode': 'ep88', 'core_ready': False},
+                'upload': {'status': 'DONE', 'episode': 'ep88'}}
+        with patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT': '1'}), \
+                patch.object(self.dc.datetime, 'datetime', Clock), \
+                patch.object(self.dc.platform, 'system', return_value='Darwin'), \
+                patch.object(self.dc, 'require_development_host'), \
+                patch.object(self.dc, 'DRIVE_API_BASE', None), \
+                patch.object(self.dc, 'AMBUSH_1620_WAIT', lambda ev, d: ev.wait(timeout=1.0)), \
+                patch.object(self.dc, 'start_ambush_build', return_value=self._job()), \
+                patch.object(self.dc, 'execute_slot', return_value=done), \
+                patch.object(self.dc, 'execute_supplement', return_value={'status': 'NO_NEW_FILES'}), \
+                patch.object(self.dc, 'deliver_ambush_batch', side_effect=fake_deliver), \
+                patch.object(self.dc, 'after_feed', return_value=None), \
+                patch.object(self.dc, 'record_stop_alert'), \
+                contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            self.dc.main(['--state-root', str(base / 'state'), '--run-root', str(base / 'runs')])
+        self.assertEqual(seen_prior, [False, True])
+
+    def test_ambush_feed_reader_is_bounded_and_main_pack_feed_reader_unchanged(self):
+        # Main pack reader keeps 120s timeout and 3 retries
+        main_reader = self.dc.feed_reader()
+        self.assertEqual(main_reader.drive.http.timeout, 120)
+        self.assertEqual(main_reader.drive.read_retries, 3)
+
+        # Ambush reader clamps to min(30, remaining) and read_retries=1
+        observed = []
+        api = self.dc.api_module()
+        def capture_request(http_self, method, url, headers=None, body=None):
+            observed.append(http_self.timeout)
+            return 200, {}, b'{"access_token":"tok","scope":"https://www.googleapis.com/auth/drive","expires_in":3600}'
+
+        with patch.object(self.dc.time, 'monotonic', return_value=10.0), \
+                patch.object(api.Http, 'request', capture_request):
+            r_cap = self.dc.ambush_feed_reader(110.0)
+            self.assertEqual(r_cap.drive.read_retries, 1)
+            r_cap.drive.auth.refresh()
+            self.assertEqual(observed[-1], 30.0)
+
+            r_rem = self.dc.ambush_feed_reader(22.5)
+            self.assertEqual(r_rem.drive.read_retries, 1)
+            r_rem.drive.auth.refresh()
+            self.assertEqual(observed[-1], 12.5)
+
+            r_exp = self.dc.ambush_feed_reader(9.0)
+            with self.assertRaises(TimeoutError):
+                r_exp.drive.http.request('GET', 'https://www.googleapis.com/drive/v3/files')
+
+        # deliver_ambush_batch calls ambush_feed_reader for both preflight and re-list
+        seen_deadlines = []
+        reader_calls = {'n': 0}
+        class RelistReader:
+            def children(self, parent):
+                reader_calls['n'] += 1
+                return []
+            def raw(self, meta): return b''
+            def close(self): pass
+        def fake_ambush_reader(deadline):
+            seen_deadlines.append(deadline)
+            return RelistReader()
+        def unknown_then_done(cmd, **kw):
+            rcp = Path(cmd[cmd.index('--receipt') + 1])
+            if len(seen_deadlines) == 1:
+                rcp.write_text(json.dumps({'status': 'STOPPED', 'write_state': 'UNKNOWN', 'error': 'UPLOAD_RESULT_UNKNOWN'}))
+                return subprocess.CompletedProcess(cmd, 3, '', '')
+            rcp.write_text(json.dumps({'status': 'DONE'}))
+            return subprocess.CompletedProcess(cmd, 0, '', '')
+        with patch.object(self.dc, 'ambush_feed_reader', side_effect=fake_ambush_reader):
+            res = self.dc.deliver_ambush_batch(
+                self._job(), self.state_root, episode='ep88', upload_timeout=60,
+                unknown_wait=0, sleep=lambda _: None, uploader_runner=unknown_then_done,
+            )
+        self.assertEqual(res['status'], 'DONE')
+        self.assertEqual(len(seen_deadlines), 2)
+
+    def test_file_duplicate_after_create_waits_5s_relists_and_uploads_only_missing(self):
+        sleeps = []
+        reader_calls = {'n': 0}
+        uploaded_batches = []
+        landed = self.all_names[:5]
+        missing = self.all_names[5:]
+
+        class RelistReader:
+            def children(self, parent):
+                reader_calls['n'] += 1
+                if reader_calls['n'] == 1:
+                    return []
+                return [{'id': f'id{i}', 'name': n, 'mime_type': self.mime(n), 'trashed': False}
+                        for i, n in enumerate(landed)]
+            def mime(self, name):
+                return self_outer.dc.AMBUSH_FEED_MIMES[name]
+            def raw(self, meta):
+                return (self_outer.amb_dir / meta['name']).read_bytes()
+            def close(self): pass
+        self_outer = self
+
+        def dup_then_done(cmd, **kw):
+            manifest = json.loads(Path(cmd[cmd.index('--manifest') + 1]).read_text(encoding='utf-8'))
+            uploaded_batches.append([r['relative_path'] for r in manifest['files']])
+            rcp = Path(cmd[cmd.index('--receipt') + 1])
+            if len(uploaded_batches) == 1:
+                rcp.write_text(json.dumps({
+                    'status': 'STOPPED', 'write_state': 'CONFIRMED_PARTIAL',
+                    'error': 'FILE_DUPLICATE_AFTER_CREATE',
+                    'created': [{'relative_path': '6-選股料-1-全市場.csv'}],
+                }))
+                return subprocess.CompletedProcess(cmd, 3, '', '')
+            rcp.write_text(json.dumps({'status': 'DONE'}))
+            return subprocess.CompletedProcess(cmd, 0, '', '')
+
+        res = self.dc.deliver_ambush_batch(
+            self._job(), self.state_root, episode='ep88', upload_timeout=60,
+            unknown_wait=5, sleep=lambda s: sleeps.append(s),
+            reader_factory=RelistReader, uploader_runner=dup_then_done,
+            alert_runner=self.fail,
+        )
+        self.assertEqual(res['status'], 'DONE')
+        self.assertEqual(sleeps, [5])
+        self.assertEqual(reader_calls['n'], 2)
+        self.assertEqual(len(uploaded_batches), 2)
+        self.assertEqual(uploaded_batches[1], missing)
+        self.assertEqual(sorted(res['skipped']), sorted(landed))
 
 
 if __name__ == '__main__':
