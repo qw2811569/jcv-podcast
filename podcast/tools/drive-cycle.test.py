@@ -3021,5 +3021,48 @@ class NumbersFirstSupplementFlow(unittest.TestCase):
                 derived = Path(m.build_prior_deliveries(state, self.fri_date, 'ep70', str(p1_final), root / 'prior.json', mac_local=False))
             self.assertTrue(json.loads(derived.read_text()).get('supplement_delivered'))
 
+    def test_jp97_supplement_deferred_to_second_feed_telegram_title_and_body(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); coord = root / 'coord.md'
+            calls = []
+            def runner(command, **kw):
+                calls.append((command[3], command[-1]))
+                return subprocess.CompletedProcess(command, 0, '{"action":"notified"}', '')
+
+            st_deferred = {
+                'status': 'STOPPED', 'date': self.fri_date, 'slot': 'fri',
+                'feed_number': 'supplement', 'stage': 'prepare',
+                'reason': 'SUPPLEMENT_DEFERRED_TO_SECOND_FEED',
+                'episode': 'ep88', 'preparation': None,
+            }
+            alert1 = m.alert_friday_stop(st_deferred, coordination=coord, notification_root=root, runner=runner)
+            script1, body1 = calls[-1]
+            expected_title = json.dumps('週五放料補送改跟第 2 包一起送')[1:-1]
+            old_title = json.dumps('週五放料補送 STOPPED')[1:-1]
+            self.assertIn(expected_title, script1)
+            self.assertNotIn(old_title, script1)
+            self.assertTrue(body1.startswith('研究重點會在 18:40 那包送'), body1)
+            self.assertIn('ep88', body1)
+            self.assertIn('reason=SUPPLEMENT_DEFERRED_TO_SECOND_FEED', body1)
+            self.assertEqual(alert1['status'], 'FRIDAY_FEED_STOPPED')
+            self.assertEqual(alert1['reason'], 'SUPPLEMENT_DEFERRED_TO_SECOND_FEED')
+            coord_lines = coord.read_text().splitlines()
+            self.assertIn('STOPPED ep88 2026-11-06-fri-supplement stage=prepare reason=SUPPLEMENT_DEFERRED_TO_SECOND_FEED', coord_lines[-1])
+
+            # ALREADY_STOPPED wrapping the same deferred stop keeps the new title and first sentence
+            st_already = {'status': 'ALREADY_STOPPED', 'date': self.fri_date, 'slot': 'fri',
+                          'feed_number': 'supplement', 'previous': st_deferred}
+            m.alert_friday_stop(st_already, coordination=coord, notification_root=root, runner=runner)
+            script2, body2 = calls[-1]
+            self.assertIn(expected_title, script2)
+            self.assertTrue(body2.startswith('研究重點會在 18:40 那包送'), body2)
+
+            # Other Friday supplement STOPPED reasons keep the original title and body
+            st_other = {**st_deferred, 'reason': 'DRIVE_WRITER_BUSY'}
+            m.alert_friday_stop(st_other, coordination=coord, notification_root=root, runner=runner)
+            script3, body3 = calls[-1]
+            self.assertIn(old_title, script3)
+            self.assertNotIn('研究重點會在 18:40 那包送', body3)
+
 
 if __name__ == '__main__': unittest.main()

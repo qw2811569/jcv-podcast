@@ -3637,8 +3637,13 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         receipt['notification'] = {'action': 'root_unavailable'}
     else:
         module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
+        is_deferred_to_second = (is_supplement and slot == 'fri' and not is_brief_withheld
+                                 and reason == 'SUPPLEMENT_DEFERRED_TO_SECOND_FEED')
         label = '缺研究重點' if is_brief_withheld else ('RETRYABLE' if alertable_retryable else 'STOPPED')
-        if is_supplement:
+        if is_deferred_to_second:
+            title = '週五放料補送改跟第 2 包一起送'
+            body = '研究重點會在 18:40 那包送。' + body
+        elif is_supplement:
             title = f'週五放料補送 {label}' if slot == 'fri' else f'週三放料補送 {label}'
         else:
             title = f'週五放料 {label}' if slot == 'fri' else f'週三放料 {label}'
