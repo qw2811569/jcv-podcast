@@ -509,8 +509,8 @@ class Fixtures(unittest.TestCase):
         self.assertIn("python-version: '3.13'",app)
         self.assertIn('python3 podcast/tools/dev-channel-tools.test.py',fast)
         self.assertIn('python3 podcast/tools/dev-channel-tools.test.py',app)
-        self.assertIn('    timeout-minutes: 20',fast.split('    steps:',1)[0])
-        self.assertIn('    timeout-minutes: 20',app.split('    steps:',1)[0])
+        self.assertRegex(fast.split('    steps:',1)[0],r'(?m)^    timeout-minutes: 20$')
+        self.assertRegex(app.split('    steps:',1)[0],r'(?m)^    timeout-minutes: 20$')
     def test_incremental_meta_version_reused_without_requeue(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);new=[];valid=[]

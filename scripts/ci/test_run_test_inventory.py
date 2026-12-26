@@ -31,12 +31,23 @@ class InventoryRepoMixin:
         self.write_inventory({})
 
     def write(self, rel, text):
-        p = self.root / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text, encoding='utf-8'); return p
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding='utf-8')
+        return p
+
     def track(self, rel, text):
-        self.write(rel, text); subprocess.run(['git', 'add', '--', rel], cwd=self.root, check=True)
-    def write_workflow(self, text): self.write('.github/workflows/podcast-ci.yml', text)
-    def write_package(self, test_ci): self.write('package.json', json.dumps({'scripts': {'test:ci': test_ci}}))
-    def write_inventory(self, data): self.write('scripts/ci/test-inventory.json', json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+        self.write(rel, text)
+        subprocess.run(['git', 'add', '--', rel], cwd=self.root, check=True)
+
+    def write_workflow(self, text):
+        self.write('.github/workflows/podcast-ci.yml', text)
+
+    def write_package(self, test_ci):
+        self.write('package.json', json.dumps({'scripts': {'test:ci': test_ci}}))
+
+    def write_inventory(self, data):
+        self.write('scripts/ci/test-inventory.json', json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 
 
 class TestInventoryCheck(InventoryRepoMixin, unittest.TestCase):
@@ -148,6 +159,82 @@ class TestInventoryRun(InventoryRepoMixin, unittest.TestCase):
         self.assertNotEqual(res.returncode, 0)
         self.assertIn('[failure lines]', res.stderr)
         self.assertIn('not ok 1 - buried_boom', res.stderr)
+
+    def test_invalid_scratch_env_fails_check(self):
+        rel = 'podcast/tools/scratch_bad.test.mjs'
+        self.track(rel, 'import test from "node:test";\ntest("ok", () => {});\n')
+        for bad in ('', '123BAD', 'BAD-NAME', None):
+            self.write_inventory({rel: {'group': 'rest', 'scratch_env': bad}})
+            res = run_cli(self.root, 'check')
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn('INVALID_SCRATCH_ENV', res.stderr)
+            self.assertIn(rel, res.stderr)
+
+    def test_scratch_env_runs_test_and_cleans_up_dir(self):
+        rel = 'podcast/tools/scratch_ok.test.mjs'
+        marker = self.root / 'scratch-path.txt'
+        self.track(
+            rel,
+            'import test from "node:test";\n'
+            'import fs from "node:fs";\n'
+            'import path from "node:path";\n'
+            'const dir = process.env.DEMO_SCRATCH;\n'
+            'if (dir) {\n'
+            f'  fs.writeFileSync({json.dumps(str(marker))}, dir);\n'
+            '  test("uses scratch", () => {\n'
+            '    if (!path.isAbsolute(dir) || !fs.statSync(dir).isDirectory()) throw Error("bad scratch");\n'
+            '  });\n'
+            '}\n',
+        )
+        self.write_inventory({rel: {'group': 'rest'}})
+        without_env = run_cli(self.root, 'run', 'rest', '1', '1')
+        self.assertNotEqual(without_env.returncode, 0)
+        self.assertIn('ZERO_TESTS', without_env.stdout)
+
+        self.write_inventory({rel: {'group': 'rest', 'scratch_env': 'DEMO_SCRATCH'}})
+        check_res = run_cli(self.root, 'check')
+        self.assertEqual(check_res.returncode, 0, check_res.stderr)
+        run_res = run_cli(self.root, 'run', 'rest', '1', '1')
+        self.assertEqual(run_res.returncode, 0, run_res.stdout + run_res.stderr)
+        self.assertIn('PASS', run_res.stdout)
+        scratch_dir = Path(marker.read_text(encoding='utf-8'))
+        self.assertTrue(scratch_dir.is_absolute())
+        self.assertFalse(scratch_dir.exists())
+
+    def test_python_subtest_failures_count_distinct_methods(self):
+        rel = 'podcast/tools/test_subtest_fail.py'
+        self.track(
+            rel,
+            'import unittest\n'
+            'class T(unittest.TestCase):\n'
+            '    def test_ok(self):\n'
+            '        self.assertTrue(True)\n'
+            '    def test_multi(self):\n'
+            '        for i in (1, 2):\n'
+            '            with self.subTest(i=i):\n'
+            '                self.fail(f"boom {i}")\n'
+            'if __name__ == "__main__": unittest.main()\n',
+        )
+        self.write_inventory({rel: {'group': 'rest'}})
+        res = run_cli(self.root, 'run', 'rest', '1', '1')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertRegex(res.stdout, rf'FAIL\s+\S+\s+2\s+1\s+0\s+{rel}')
+
+    def test_timeout_decodes_bytes_output_for_failure_summary(self):
+        rel = 'podcast/tools/slow.test.mjs'
+        self.track(
+            rel,
+            'console.log("not ok 1 - slow_line");\n'
+            'for (let i = 0; i < 25; i++) console.log("line " + i);\n'
+            'setTimeout(() => {}, 5000);\n',
+        )
+        self.write_inventory({rel: {'group': 'rest', 'timeout': 1}})
+        res = run_cli(self.root, 'run', 'rest', '1', '1')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn('TIMEOUT', res.stdout)
+        self.assertIn('[failure lines]', res.stderr)
+        self.assertIn('not ok 1 - slow_line', res.stderr)
+        self.assertNotIn("b'", res.stderr)
 
     def test_all_skipped_node_fails(self):
         rel = 'podcast/tools/all_skip.test.mjs'

@@ -1,13 +1,30 @@
 #!/usr/bin/env python3
 """Check and run the GitHub CI test inventory."""
-import argparse, json, os, re, subprocess, sys, tempfile, time
+import argparse
+import contextlib
+import json
+import os
 from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import sys
+import tempfile
+import time
 
 GROUPS = {'fast', 'rest', 'local', 'excluded'}
+ALLOWED_KEYS = {'group', 'reason', 'cwd', 'timeout', 'tmpdir', 'scratch_env'}
 EXCLUDED_PREFIXES = ('podcast/review/', 'podcast/data/')
 TEST_NAME_RE = re.compile(r'.*\.test\.(mjs|py)|test_.*\.py')
 CI_DISCOVER_RE = re.compile(r'scripts/ci/test_[^/]+\.py')
+ENV_NAME_RE = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
 FAIL_LINE_RE = re.compile(r'not ok|FAIL:|ERROR:|AssertionError')
+
+
+def to_text(chunk):
+    if chunk is None:
+        return ''
+    return chunk.decode('utf-8', errors='replace') if isinstance(chunk, bytes) else chunk
+
 
 def format_failure(output):
     lines = output.splitlines()
@@ -23,11 +40,16 @@ def discover_tests(root):
     )
     return {
         line for line in raw.splitlines()
-        if line and not line.startswith(EXCLUDED_PREFIXES) and TEST_NAME_RE.fullmatch(PurePosixPath(line).name) and (root / line).is_file()
+        if line
+        and not line.startswith(EXCLUDED_PREFIXES)
+        and TEST_NAME_RE.fullmatch(PurePosixPath(line).name)
+        and (root / line).is_file()
     }
+
 
 def load_inventory(root):
     return json.loads((root / 'scripts/ci/test-inventory.json').read_text(encoding='utf-8'))
+
 
 def is_fast_referenced(path_str, wf_text, test_ci_cmd):
     if CI_DISCOVER_RE.fullmatch(path_str) or path_str in wf_text or path_str in test_ci_cmd:
@@ -36,6 +58,7 @@ def is_fast_referenced(path_str, wf_text, test_ci_cmd):
         p = PurePosixPath(path_str)
         return p.name in wf_text or re.search(rf'\b{re.escape(p.stem)}\b', wf_text) is not None
     return False
+
 
 def cmd_check(root):
     discovered = discover_tests(root)
@@ -52,7 +75,17 @@ def cmd_check(root):
     for f, meta in sorted(inv.items()):
         if f not in discovered:
             continue
-        group = meta.get('group') if isinstance(meta, dict) else None
+        if not isinstance(meta, dict):
+            errors.append(f'INVALID_GROUP: {f} -> metadata must be an object')
+            continue
+        unknown = sorted(set(meta) - ALLOWED_KEYS)
+        if unknown:
+            errors.append(f'UNKNOWN_KEY: {f} -> unsupported keys {unknown}')
+        if 'scratch_env' in meta:
+            val = meta['scratch_env']
+            if not (isinstance(val, str) and ENV_NAME_RE.fullmatch(val)):
+                errors.append(f'INVALID_SCRATCH_ENV: {f} -> scratch_env={val!r}; must be an env var name')
+        group = meta.get('group')
         if group not in GROUPS:
             errors.append(f'INVALID_GROUP: {f} -> group={group!r}; use fast/rest/local/excluded')
         elif group == 'excluded' and not (isinstance(meta.get('reason'), str) and meta['reason'].strip()):
@@ -65,15 +98,18 @@ def cmd_check(root):
     print(f'OK: {len(discovered)} test files verified')
     return 0
 
+
 def parse_result(path_str, rc, stdout, stderr):
     if path_str.endswith('.mjs'):
         def last_int(pat):
             hits = re.findall(pat, stdout, re.M)
             return int(hits[-1]) if hits else 0
-        tests, passed, skipped = last_int(r'^# tests (\d+)$'), last_int(r'^# pass (\d+)$'), last_int(r'^# skipped (\d+)$')
+        tests = last_int(r'^# tests (\d+)$')
+        passed = last_int(r'^# pass (\d+)$')
+        skipped = last_int(r'^# skipped (\d+)$')
         if rc != 0:
             return 'FAIL', tests, passed, skipped
-        if tests == 0 or passed == 0 and skipped == 0:
+        if tests == 0 or (passed == 0 and skipped == 0):
             return 'ZERO_TESTS', 0, 0, 0
         if passed == 0:
             return 'ALL_SKIPPED', tests, 0, skipped
@@ -84,35 +120,43 @@ def parse_result(path_str, rc, stdout, stderr):
     sk = re.search(r'\bskipped=(\d+)', combined)
     skipped = int(sk.group(1)) if sk else 0
     if rc != 0:
-        bad = sum(int(x) for x in re.findall(r'\b(?:failures|errors)=(\d+)', combined))
+        failed_methods = set(re.findall(r'^(?:FAIL|ERROR): ([^\s(]+ \([^)]+\))', combined, re.M))
+        bad = len(failed_methods) if failed_methods else sum(
+            int(x) for x in re.findall(r'\b(?:failures|errors)=(\d+)', combined)
+        )
         return 'FAIL', tests, max(tests - skipped - bad, 0), skipped
     if tests == 0:
         return 'ZERO_TESTS', 0, 0, 0
     return ('ALL_SKIPPED', tests, 0, skipped) if skipped >= tests else ('PASS', tests, tests - skipped, skipped)
 
+
 def run_one(root, path_str, meta):
-    cmd = ['node', '--test-reporter=tap', str(root / path_str)] if path_str.endswith('.mjs') else [sys.executable, str(root / path_str)]
+    cmd = (
+        ['node', '--test-reporter=tap', str(root / path_str)]
+        if path_str.endswith('.mjs')
+        else [sys.executable, str(root / path_str)]
+    )
     cwd = root / meta['cwd'] if meta.get('cwd') else root
     env = os.environ.copy()
     if meta.get('cwd'):
         env['PYTHONPATH'] = f"{cwd}{os.pathsep}{env['PYTHONPATH']}" if env.get('PYTHONPATH') else str(cwd)
-    timeout, tmp_ctx = int(meta.get('timeout', 240)), None
-    if meta.get('tmpdir') == 'cache':
-        base = Path.home() / '.cache' / 'p3-ci-tmp'
-        base.mkdir(parents=True, exist_ok=True)
-        tmp_ctx = tempfile.TemporaryDirectory(dir=base)
-        env['TMPDIR'] = tmp_ctx.name
+    timeout = int(meta.get('timeout', 240))
     start = time.monotonic()
-    try:
-        proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
-        status, tests, passed, skipped = parse_result(path_str, proc.returncode, proc.stdout, proc.stderr)
-        output = f'{proc.stdout}\n{proc.stderr}'.strip()
-    except subprocess.TimeoutExpired as exc:
-        status, tests, passed, skipped = 'TIMEOUT', 0, 0, 0
-        output = f'TIMEOUT after {timeout}s\n{exc.stdout or ""}\n{exc.stderr or ""}'.strip()
-    finally:
-        if tmp_ctx is not None:
-            tmp_ctx.cleanup()
+    with contextlib.ExitStack() as stack:
+        if meta.get('tmpdir') == 'cache':
+            base = Path.home() / '.cache' / 'p3-ci-tmp'
+            base.mkdir(parents=True, exist_ok=True)
+            env['TMPDIR'] = stack.enter_context(tempfile.TemporaryDirectory(dir=base))
+        if meta.get('scratch_env'):
+            scratch_dir = stack.enter_context(tempfile.TemporaryDirectory(prefix='p3-scratch-'))
+            env[meta['scratch_env']] = str(Path(scratch_dir).resolve())
+        try:
+            proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+            status, tests, passed, skipped = parse_result(path_str, proc.returncode, proc.stdout, proc.stderr)
+            output = f'{proc.stdout}\n{proc.stderr}'.strip()
+        except subprocess.TimeoutExpired as exc:
+            status, tests, passed, skipped = 'TIMEOUT', 0, 0, 0
+            output = f'TIMEOUT after {timeout}s\n{to_text(exc.stdout)}\n{to_text(exc.stderr)}'.strip()
     return status, time.monotonic() - start, tests, passed, skipped, output
 
 
@@ -121,7 +165,9 @@ def cmd_run(root, group, shard, total):
         print(f'ERROR: invalid group/shard {group!r} {shard}/{total}', file=sys.stderr)
         return 1
     inv = load_inventory(root)
-    selected = sorted(f for f, m in inv.items() if isinstance(m, dict) and m.get('group') == group)[shard - 1 :: total]
+    selected = sorted(
+        f for f, m in inv.items() if isinstance(m, dict) and m.get('group') == group
+    )[shard - 1 :: total]
     if not selected:
         print(f'ERROR: no tests selected for {group} shard {shard}/{total}', file=sys.stderr)
         return 1
@@ -140,14 +186,17 @@ def cmd_run(root, group, shard, total):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
-    sub = p.add_subparsers(dest='cmd', required=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
+    sub = parser.add_subparsers(dest='cmd', required=True)
     sub.add_parser('check')
-    r = sub.add_parser('run')
-    r.add_argument('group'); r.add_argument('shard', type=int); r.add_argument('total', type=int)
-    a = p.parse_args()
-    return cmd_check(a.root.resolve()) if a.cmd == 'check' else cmd_run(a.root.resolve(), a.group, a.shard, a.total)
+    run_parser = sub.add_parser('run')
+    run_parser.add_argument('group')
+    run_parser.add_argument('shard', type=int)
+    run_parser.add_argument('total', type=int)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    return cmd_check(root) if args.cmd == 'check' else cmd_run(root, args.group, args.shard, args.total)
 
 
 if __name__ == '__main__':
