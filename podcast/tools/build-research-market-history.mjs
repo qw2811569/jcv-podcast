@@ -218,15 +218,23 @@ export function buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate, 
       }
       const cache = readPinned(root, cachePath)
       const sha = hash(JSON.stringify(canonical(cache.json)))
-      const raw = readPinned(root, `data/raw/${sha}.json`)
-      if (raw.receipt.sha256 !== sha) throw Error('RESEARCH_RAW_SHA_MISMATCH')
-      receipts.set(raw.receipt.path, raw.receipt)
+      let raw = null
+      try {
+        raw = readPinned(root, `data/raw/${sha}.json`)
+      } catch (error) {
+        if (!(registeredClosure && kind === 'price' && error?.code === 'ENOENT')) throw error
+      }
+      if (raw) {
+        if (raw.receipt.sha256 !== sha) throw Error('RESEARCH_RAW_SHA_MISMATCH')
+        receipts.set(raw.receipt.path, raw.receipt)
+      }
+      const payload = raw ? raw.json : cache.json
       if (kind === 'price') {
-        statuses[market] = (market === 'twse' ? parseTwseDay : parseTpexDay)(raw.json, date).status
+        statuses[market] = (market === 'twse' ? parseTwseDay : parseTpexDay)(payload, date).status
         if (registeredClosure && statuses[market] !== 'CLOSED') throw Error(`RESEARCH_CALENDAR_DIVERGENCE ${date}`)
         if (statuses[market] === 'CLOSED') continue
       }
-      parsed[`${market}_${kind}`] = parseResearchMarketDay(raw.json, { market, kind, date, stockIds: orderedIds })
+      parsed[`${market}_${kind}`] = parseResearchMarketDay(payload, { market, kind, date, stockIds: orderedIds })
       refs[`${market}_${kind}`] = raw.receipt.path
     }
     if (statuses.twse && statuses.tpex && statuses.twse !== statuses.tpex) throw Error(`RESEARCH_CALENDAR_DIVERGENCE ${date}`)

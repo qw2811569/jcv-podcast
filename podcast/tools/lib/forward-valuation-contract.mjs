@@ -108,7 +108,8 @@ const UPSIDE_SIGNAL = /上(?:檔|漲)空間|潛在漲幅/u
 const REFERENCE_WORD = /現價|收盤|股價|今天|目前|EPS|每股|營收|淨利|毛利|市值|成本/iu
 const RETRO_WORD = /當時|那時|先前|之前|原本|曾經?|回顧|開獎|去年|上週|上個?月/u
 const NOW_WORD = /現在|目前|今天|如今|最新|本週|這週/u
-const DATE_IN_TEXT = /(?<!\d)(?:(\d{4})\s*[-/年]\s*)?(\d{1,2})\s*[-/月]\s*(\d{1,2})(?!\d)/gu
+const DATE_IN_TEXT = /(?<!\d)(?:(\d{4})\s*[-/年]\s*)?(\d{1,2})\s*([-/月])\s*(\d{1,2})(?!\d)/gu
+const RANGE_UNIT_AFTER = /^\s*[倍xX%％個成元塊點天週月季年檔家張股次萬億兆]/u
 
 function normalizeDigits(text) {
   return text
@@ -295,7 +296,9 @@ function resolveNearestDateMs(yearText, month, day, referenceMs) {
 function isRetrospective(sentence, referenceMs) {
   if (referenceMs === null || !RETRO_WORD.test(sentence) || NOW_WORD.test(sentence)) return false
   for (const match of sentence.matchAll(DATE_IN_TEXT)) {
-    const ms = resolveNearestDateMs(match[1], Number(match[2]), Number(match[3]), referenceMs)
+    const after = sentence.slice(match.index + match[0].length)
+    if (!match[1] && match[3] !== '月' && RANGE_UNIT_AFTER.test(after)) continue
+    const ms = resolveNearestDateMs(match[1], Number(match[2]), Number(match[4]), referenceMs)
     if (ms !== null && ms < referenceMs) return true
   }
   return false

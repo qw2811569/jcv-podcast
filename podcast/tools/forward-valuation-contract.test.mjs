@@ -277,3 +277,48 @@ test('無年份回顧日期採同年前推與明年 60 天上限：跨年不誤�
   const sameYearFuture = claimErrorsAt('2026-10-02（星期五）', ['回顧 10月15日，外資當時喊世芯目標價 9,000 元。'])
   assert.ok(sameYearFuture.some((error) => /9,000 元，但底稿/u.test(error)), sameYearFuture.join('｜') || '無錯誤')
 })
+
+test('無年份數字區間不當日期回顧、真日期照舊；等距 183 天維持同年（假代號 9999）', () => {
+  const fakeSubject = () => ({ ...alchip(), ticker: '9999', name: '假股甲' })
+  const fakeClaimErrorsAt = (asOf, texts) => inspectForwardValuation({
+    valuation: { ...valuationWith([fakeSubject()]), as_of: asOf },
+    texts,
+    label: 'draft.md',
+  })
+
+  const refs = [
+    ['2027-01-05（星期二）', '2027-01-05'],
+    ['2026-12-30（星期三）', '2026-12-30'],
+  ]
+  const rangeSentences = [
+    '先前估假股甲本益比 10-12 倍，目標價 9,000 元。',
+    '先前估假股甲成長 10-12%，目標價 9,000 元。',
+    '先前估假股甲本益比 10/12x，目標價 9,000 元。',
+    '先前估假股甲漲幅 10-12％，目標價 9,000 元。',
+    '先前估假股甲 10-12 元，目標價 9,000 元。',
+  ]
+  const validDateSentences = [
+    '先前10-12給假股甲的目標價 9,000 元。',
+    '先前10/12給假股甲的目標價 9,000 元。',
+    '先前10月12日給假股甲的目標價 9,000 元。',
+    '先前10月12號給假股甲的目標價 9,000 元。',
+    '先前 2026-10-12 給假股甲的目標價 9,000 元。',
+    '先前 2026/10/12 元月時給假股甲的目標價 9,000 元。',
+  ]
+  for (const [asOf, refDate] of refs) {
+    for (const sentence of rangeSentences) {
+      const errors = fakeClaimErrorsAt(asOf, [sentence])
+      assert.ok(errors.some((error) => /寫 假股甲（9999） 9,000 元，但底稿/u.test(error)), `${asOf} ${sentence} → ${errors.join('｜') || '無錯誤'}`)
+      assert.equal(forwardPriceClaims([sentence], { referenceDate: refDate }).any, true, `${refDate} ${sentence}`)
+    }
+    for (const sentence of validDateSentences) {
+      assert.deepEqual(fakeClaimErrorsAt(asOf, [sentence]), [], `${asOf} ${sentence}`)
+      assert.equal(forwardPriceClaims([sentence], { referenceDate: refDate }).any, false, `${refDate} ${sentence}`)
+    }
+  }
+
+  // 等距測試：2024-01-01 與 2023-07-02／2024-07-02 各差 183 天 → 維持同年，要報
+  const tieErrors = fakeClaimErrorsAt('2024-01-01（星期一）', ['當時7月2日估假股甲目標價 9,000 元。'])
+  assert.ok(tieErrors.some((error) => /寫 假股甲（9999） 9,000 元，但底稿/u.test(error)), tieErrors.join('｜') || '無錯誤')
+  assert.equal(forwardPriceClaims(['當時7月2日估假股甲目標價 9,000 元。'], { referenceDate: '2024-01-01' }).any, true)
+})

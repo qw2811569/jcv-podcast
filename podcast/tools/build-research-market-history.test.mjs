@@ -515,3 +515,95 @@ test('collectResearchMarketHistory 跳過休市表登記日：不發出請求、
   assert.equal(calls.some((c) => c.cacheKey.endsWith('20261225') || c.cacheKey.endsWith('20270101')), false)
   assert.deepEqual(fs.readFileSync(existingPath), beforeBytes)
 })
+
+function writeCacheOnly(root, cacheKey, json) {
+  const cachePath = path.join(root, '.cache/official', `${cacheKey}.json`)
+  fs.mkdirSync(path.dirname(cachePath), { recursive: true })
+  fs.writeFileSync(cachePath, JSON.stringify(json))
+  return { cachePath, sha: hash(JSON.stringify(canonical(json))) }
+}
+
+test('登記休市日缺 raw：單邊 CLOSED 照休市且不寫 receipt；開市價格仍丟 RESEARCH_CALENDAR_DIVERGENCE', (t) => {
+  const asOfDate = '2026-12-30'
+
+  // 1. 單邊 CLOSED 缺 raw
+  const closedRoot = makeRoot()
+  t.after(() => fs.rmSync(closedRoot, { recursive: true, force: true }))
+  for (const date of windowWeekdays(asOfDate)) {
+    if (date !== '2026-12-25') populateOpenDay(closedRoot, date)
+  }
+  const { cachePath, sha } = writeCacheOnly(closedRoot, 'mi_20261225', twseClosedDay('20261225'))
+  const beforeBytes = fs.readFileSync(cachePath)
+  const rawPath = path.join(closedRoot, 'data/raw', `${sha}.json`)
+  assert.equal(fs.existsSync(rawPath), false)
+  const built = buildResearchMarketHistory({ podcastRoot: closedRoot, episodeArg: 'ep86', asOfDate, stockIds: ['9999', '9998'] })
+  assert.deepEqual(built.manifest.official_closed_dates, ['2026-12-25'])
+  assert.equal(built.manifest.dates.includes('2026-12-25'), false)
+  assert.deepEqual(built.manifest.gaps, [])
+  assert.equal(built.manifest.source_receipts.some((r) => r.path === `data/raw/${sha}.json`), false)
+  assert.equal(fs.existsSync(rawPath), false)
+  assert.deepEqual(fs.readFileSync(cachePath), beforeBytes)
+
+  // 2. 開市價格缺 raw → 丟 RESEARCH_CALENDAR_DIVERGENCE
+  const openRoot = makeRoot()
+  t.after(() => fs.rmSync(openRoot, { recursive: true, force: true }))
+  for (const date of windowWeekdays(asOfDate)) {
+    if (date !== '2026-12-25') populateOpenDay(openRoot, date)
+  }
+  writeCacheOnly(openRoot, 'mi_20261225', fakeTwsePriceDay('20261225', '100'))
+  assert.throws(
+    () => buildResearchMarketHistory({ podcastRoot: openRoot, episodeArg: 'ep86', asOfDate, stockIds: ['9999', '9998'] }),
+    /RESEARCH_CALENDAR_DIVERGENCE 2026-12-25/,
+  )
+})
+
+test('登記休市日 raw 存在但為 symlink／壞 JSON／SHA 不符仍丟錯；一般交易日缺 raw 照舊丟 ENOENT', (t) => {
+  const asOfDate = '2026-12-30'
+
+  const makeClosedBase = () => {
+    const root = makeRoot()
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    for (const date of windowWeekdays(asOfDate)) {
+      if (date !== '2026-12-25') populateOpenDay(root, date)
+    }
+    const { sha } = writeCacheOnly(root, 'mi_20261225', twseClosedDay('20261225'))
+    return { root, rawPath: path.join(root, 'data/raw', `${sha}.json`) }
+  }
+
+  // symlink（即使是 dangling）
+  const sym = makeClosedBase()
+  fs.symlinkSync(path.join(sym.root, 'missing-target.json'), sym.rawPath)
+  assert.throws(
+    () => buildResearchMarketHistory({ podcastRoot: sym.root, episodeArg: 'ep86', asOfDate, stockIds: ['9999', '9998'] }),
+    /RESEARCH_SYMLINK/,
+  )
+
+  // 壞 JSON
+  const bad = makeClosedBase()
+  fs.writeFileSync(bad.rawPath, '{not-json')
+  assert.throws(
+    () => buildResearchMarketHistory({ podcastRoot: bad.root, episodeArg: 'ep86', asOfDate, stockIds: ['9999', '9998'] }),
+    SyntaxError,
+  )
+
+  // SHA 不符
+  const drift = makeClosedBase()
+  fs.writeFileSync(drift.rawPath, JSON.stringify({ ...twseClosedDay('20261225'), tampered: true }))
+  assert.throws(
+    () => buildResearchMarketHistory({ podcastRoot: drift.root, episodeArg: 'ep86', asOfDate, stockIds: ['9999', '9998'] }),
+    /RESEARCH_RAW_SHA_MISMATCH/,
+  )
+
+  // 一般交易日缺 raw 照舊丟 ENOENT
+  const normalRoot = makeRoot()
+  t.after(() => fs.rmSync(normalRoot, { recursive: true, force: true }))
+  const normalAsOf = '2026-09-04'
+  for (const date of windowWeekdays(normalAsOf)) {
+    if (date !== '2026-09-04') populateOpenDay(normalRoot, date)
+  }
+  writeCacheOnly(normalRoot, 'mi_20260904', fakeTwsePriceDay('20260904', '100'))
+  assert.throws(
+    () => buildResearchMarketHistory({ podcastRoot: normalRoot, episodeArg: 'ep52', asOfDate: normalAsOf, stockIds: ['9999', '9998'] }),
+    { code: 'ENOENT' },
+  )
+})
