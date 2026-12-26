@@ -1637,3 +1637,114 @@ test('JP-88 supplementPromise distinguishes bound brief with partial core gaps f
     assert.doesNotMatch(note, /研究重點已經在這一包/u)
   } })
 })
+
+// ---- JP-94 item 1: institutional flows summary & same-day tag ----
+function syntheticRecordingMarketPack({ episodeNum = 83, dates = ['2026-12-23'], fetchedAt = '2026-12-23 16:01:00', twseIt = -1234567890, twseTotal = 4567890123, tpexIt = 345678901, tpexTotal = -567890123, status = 'published', evidence = [] } = {}) {
+  const flow = (net) => status === 'published'
+    ? { buy_ntd: Math.max(net, 0) + 100000000, sell_ntd: Math.max(-net, 0) + 100000000, net_ntd: net, data_status: 'published' }
+    : { buy_ntd: 0, sell_ntd: 0, net_ntd: 0, data_status: 'not_published' }
+  const rows = dates.flatMap((date) => [
+    { date, market: 'twse', index_id: 'TAIEX', index_basis: 'price_index', index_close: 20000, index_change_pts: 100, institutional_flows: { investment_trust: flow(twseIt), three_major_total: flow(twseTotal) } },
+    { date, market: 'tpex', index_id: 'TPEX_WEIGHTED', index_basis: 'price_index', index_close: 250, index_change_pts: 1, institutional_flows: { investment_trust: flow(tpexIt), three_major_total: flow(tpexTotal) } },
+  ])
+  return { schema_version: 'market-pack/v1', episode: episodeNum, session_dates: dates, as_of: dates.at(-1), fetched_at: fetchedAt, rows, source_evidence: evidence }
+}
+
+test('JP-94 item 1: START-HERE prints institutional flows under recording-market-pack.json with 21:30 tag', () => {
+  const cases = [
+    { label: 'same-day 16:01', date: '2026-12-23', fetchedAt: '2026-12-23 16:01:00', expectedTag: '當天版，證交所晚上會修正', expectedDisplay: '2026-12-23 16:01' },
+    { label: 'same-day 21:29:59 boundary', date: '2026-12-23', fetchedAt: '2026-12-23 21:29:59', expectedTag: '當天版，證交所晚上會修正', expectedDisplay: '2026-12-23 21:29' },
+    { label: 'same-day 21:30:00 boundary', date: '2026-12-23', fetchedAt: '2026-12-23 21:30:00', expectedTag: '已是修正後', expectedDisplay: '2026-12-23 21:30' },
+    { label: 'same-day 21:45', date: '2026-12-23', fetchedAt: '2026-12-23 21:45:00', expectedTag: '已是修正後', expectedDisplay: '2026-12-23 21:45' },
+    { label: 'next-day 15:35', date: '2026-12-23', fetchedAt: '2026-12-24 15:35:00', expectedTag: '已是修正後', expectedDisplay: '2026-12-24 15:35' },
+    { label: 'holiday EP86 12/31 fetched 1/1 15:35', date: '2026-12-31', fetchedAt: '2027-01-01 15:35:00', expectedTag: '已是修正後', expectedDisplay: '2027-01-01 15:35' },
+    { label: 'ISO UTC 08:01Z = Taipei 16:01', date: '2026-12-23', fetchedAt: '2026-12-23T08:01:00Z', expectedTag: '當天版，證交所晚上會修正', expectedDisplay: '2026-12-23 16:01' },
+    { label: 'ISO UTC 13:45Z = Taipei 21:45', date: '2026-12-23', fetchedAt: '2026-12-23T13:45:00Z', expectedTag: '已是修正後', expectedDisplay: '2026-12-23 21:45' },
+  ]
+  for (const c of cases) {
+    const s = c.date === '2026-12-31'
+      ? friNumbersSnapshot({ date: '2027-01-01', dataAsOf: '2026-12-31', episode: 'ep86' })
+      : wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    const ep = c.date === '2026-12-31' ? 'ep86' : 'ep83'
+    const epNum = c.date === '2026-12-31' ? 86 : 83
+    const airDate = c.date === '2026-12-31' ? '2027-01-01' : '2026-12-23'
+    const packObj = syntheticRecordingMarketPack({ episodeNum: epNum, dates: [c.date], fetchedAt: c.fetchedAt, twseIt: -1234567890, twseTotal: 4567890123, tpexIt: 345678901, tpexTotal: -567890123 })
+    const packRaw = Buffer.from(JSON.stringify(packObj, null, 1) + '\n')
+    replaceFile(s, `${ep}/recording-market-pack.json`, packRaw)
+    run(s, { dataAsOf: c.date, deadlineReached: c.date === '2026-12-31', inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const emittedPack = m.files.find(r => r.source === `${ep}/recording-market-pack.json`)
+      assert.deepEqual(fs.readFileSync(emittedPack.local_path), packRaw, `${c.label}: pack bytes must stay unchanged (${airDate})`)
+      assert.equal(emittedPack.sha256, sha(packRaw), `${c.label}: pack sha must stay unchanged`)
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const lines = note.split('\n')
+      const packLineIdx = lines.findIndex(l => l.startsWith(`- ${ep}/recording-market-pack.json → `))
+      assert.ok(packLineIdx >= 0, `${c.label}: pack line missing`)
+      const block = lines.slice(packLineIdx + 1, packLineIdx + 8).join('\n')
+      assert.ok(block.includes('上市（TWSE）法人淨額（億元）'), `${c.label}: ${block}`)
+      assert.ok(block.includes(`${c.date}：上市投信 -12.3 億｜三大法人合計 +45.7 億（抓取 ${c.expectedDisplay}，${c.expectedTag}）`), `${c.label}: ${block}`)
+      assert.ok(block.includes('上櫃（TPEx）法人淨額（億元）'), `${c.label}: ${block}`)
+      assert.ok(block.includes(`${c.date}：上櫃投信 +3.5 億｜三大法人合計 -5.7 億（抓取 ${c.expectedDisplay}，${c.expectedTag}）`), `${c.label}: ${block}`)
+      assert.ok(block.includes('這週合計用這張表加，不要拿上一集口播的數字加。'), `${c.label}: ${block}`)
+      // Two markets must never be summed together (-12.3 + 3.5 = -8.8; 45.7 - 5.7 = 40.0).
+      assert.ok(!block.includes('-8.8'), `${c.label}: must not mix TWSE and TPEx`)
+      assert.ok(!block.includes('40.0'), `${c.label}: must not mix TWSE and TPEx`)
+    } })
+  }
+})
+
+test('JP-94 item 1: prefers source_evidence flow_primary fetched_at, avoids -0.0, handles not_published and missing/corrupt pack', () => {
+  // Per-day/market flow_primary fetched_at overrides top-level pack.fetched_at.
+  const sEv = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+  const evPack = syntheticRecordingMarketPack({
+    episodeNum: 83,
+    dates: ['2026-12-23'],
+    fetchedAt: '2026-12-24 15:35:00',
+    twseIt: -1000000,
+    twseTotal: 0,
+    evidence: [
+      { role: 'flow_primary', market: 'twse', returned_date: '2026-12-23', fetched_at: '2026-12-23 16:01:00' },
+      { role: 'flow_primary', market: 'tpex', returned_date: '2026-12-23', fetched_at: '2026-12-23 21:45:00' },
+    ],
+  })
+  replaceFile(sEv, 'ep83/recording-market-pack.json', evPack)
+  run(sEv, { dataAsOf: '2026-12-23', inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-12-23：上市投信 0.0 億｜三大法人合計 0.0 億（抓取 2026-12-23 16:01，當天版，證交所晚上會修正）'), note)
+    assert.ok(!note.includes('-0.0'), note)
+    assert.ok(note.includes('2026-12-23：上櫃投信 +3.5 億｜三大法人合計 -5.7 億（抓取 2026-12-23 21:45，已是修正後）'), note)
+  } })
+
+  // not_published prints 還沒公布 and never prints 0 / 0.0 億.
+  const sUnpub = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+  replaceFile(sUnpub, 'ep83/recording-market-pack.json', syntheticRecordingMarketPack({ episodeNum: 83, dates: ['2026-12-23'], fetchedAt: '2026-12-23 16:01:00', status: 'not_published' }))
+  run(sUnpub, { dataAsOf: '2026-12-23', inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('2026-12-23：上市投信 還沒公布｜三大法人合計 還沒公布'), note)
+    assert.ok(note.includes('2026-12-23：上櫃投信 還沒公布｜三大法人合計 還沒公布'), note)
+    assert.ok(!note.includes('0.0 億'), note)
+  } })
+
+  // Corrupt JSON or empty rows still ships the packet and writes 這次沒有法人總額.
+  for (const [label, payload] of [['corrupt json', '{corrupt'], ['empty rows', JSON.stringify({ schema_version: 'market-pack/v1', rows: [] })]]) {
+    const sBad = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: true })
+    replaceFile(sBad, 'ep83/recording-market-pack.json', payload)
+    run(sBad, { dataAsOf: '2026-12-23', deadlineReached: true, inspect(res) {
+      assert.ok(res.manifest, `${label}: main packet must ship`)
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      assert.ok(note.includes('這次沒有法人總額'), `${label}: ${note}`)
+    } })
+  }
+
+  // Missing recording-market-pack.json still ships the packet and writes 這次沒有法人總額.
+  const sMiss = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', useRecordingPack: false })
+  run(sMiss, { dataAsOf: '2026-12-23', inspect(res) {
+    assert.ok(res.manifest)
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('- ep83/recording-market-pack.json：這次沒有法人總額'), note)
+  } })
+})

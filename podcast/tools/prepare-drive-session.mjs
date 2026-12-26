@@ -57,6 +57,92 @@ export function safeRelative(relative) {
 }
 const FILTERABLE_MISSING_REASONS = new Set(['missing', 'missing/empty original'])
 
+const taipeiTimestampFormatter = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Taipei',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+})
+
+function normalizeTaipeiTimestamp(value) {
+  if (typeof value !== 'string') return null
+  const text = value.trim()
+  if (!text) return null
+  const localMatch = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?$/u.exec(text)
+  if (localMatch) {
+    const [, day, hm, sec = '00'] = localMatch
+    return { display: `${day} ${hm}`, comparable: `${day} ${hm}:${sec}` }
+  }
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/u.test(text)) {
+    const ms = Date.parse(text)
+    if (!Number.isFinite(ms)) return null
+    const formatted = taipeiTimestampFormatter.format(new Date(ms))
+    const match = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}):(\d{2})$/u.exec(formatted)
+    if (!match) return null
+    const [, day, hm, sec] = match
+    return { display: `${day} ${hm}`, comparable: `${day} ${hm}:${sec}` }
+  }
+  return null
+}
+
+function formatFlowYi(flow) {
+  if (!flow || flow.data_status !== 'published' || typeof flow.net_ntd !== 'number' || !Number.isFinite(flow.net_ntd)) {
+    return '還沒公布'
+  }
+  const rounded = Math.round((flow.net_ntd / 1e8) * 10) / 10
+  const value = Object.is(rounded, -0) ? 0 : rounded
+  return `${value > 0 ? '+' : ''}${value.toFixed(1)} 億`
+}
+
+function flowFreshnessTag(tradeDate, fetched) {
+  if (!fetched || typeof tradeDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(tradeDate)) return '抓取時間不明'
+  return fetched.comparable < `${tradeDate} 21:30:00` ? '當天版，證交所晚上會修正' : '已是修正後'
+}
+
+export function formatInstitutionalFlowsSummary(rawOrPack) {
+  try {
+    const pack = (Buffer.isBuffer(rawOrPack) || typeof rawOrPack === 'string')
+      ? JSON.parse(rawOrPack.toString('utf8'))
+      : rawOrPack
+    if (!pack || typeof pack !== 'object' || !Array.isArray(pack.rows) || !pack.rows.length) {
+      return ['  - 這次沒有法人總額']
+    }
+    const evidenceFetched = new Map()
+    if (Array.isArray(pack.source_evidence)) {
+      for (const item of pack.source_evidence) {
+        if (item?.role === 'flow_primary' && item.market && item.returned_date && item.fetched_at) {
+          const parsed = normalizeTaipeiTimestamp(item.fetched_at)
+          if (parsed) evidenceFetched.set(`${item.market}:${item.returned_date}`, parsed)
+        }
+      }
+    }
+    const fallbackFetched = normalizeTaipeiTimestamp(pack.fetched_at)
+    const twseRows = pack.rows.filter(row => row?.market === 'twse' && typeof row.date === 'string').sort((a, b) => a.date.localeCompare(b.date))
+    const tpexRows = pack.rows.filter(row => row?.market === 'tpex' && typeof row.date === 'string').sort((a, b) => a.date.localeCompare(b.date))
+    if (!twseRows.length && !tpexRows.length) return ['  - 這次沒有法人總額']
+    const lines = []
+    for (const [label, shortLabel, rows] of [['上市（TWSE）', '上市投信', twseRows], ['上櫃（TPEx）', '上櫃投信', tpexRows]]) {
+      if (!rows.length) continue
+      lines.push(`  - ${label}法人淨額（億元）：`)
+      for (const row of rows) {
+        const fetched = evidenceFetched.get(`${row.market}:${row.date}`) ?? fallbackFetched
+        const it = formatFlowYi(row.institutional_flows?.investment_trust)
+        const total = formatFlowYi(row.institutional_flows?.three_major_total)
+        const tag = flowFreshnessTag(row.date, fetched)
+        lines.push(`    - ${row.date}：${shortLabel} ${it}｜三大法人合計 ${total}（抓取 ${fetched ? fetched.display : '不明'}，${tag}）`)
+      }
+    }
+    lines.push('  - 這週合計用這張表加，不要拿上一集口播的數字加。')
+    return lines
+  } catch {
+    return ['  - 這次沒有法人總額']
+  }
+}
+
 function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressedIndustryMapPath }) {
   return [...new Set(allGaps)].filter(gap => {
     const isCardGap = gap.startsWith('card-materials: ')
@@ -457,6 +543,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     if (replaced) superseded.push({ relative, oldName: replaced.file_name, newName: name })
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.kind ?? snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
+    if (relative === `${episode}/recording-market-pack.json`) {
+      index.push(...formatInstitutionalFlowsSummary(raw))
+    }
+  }
+  const recordingPackPath = `${episode}/recording-market-pack.json`
+  if (!files.has(recordingPackPath) && !previouslyDelivered.has(recordingPackPath)) {
+    index.push(`- ${recordingPackPath}：這次沒有法人總額`)
   }
   let mainlineNote = ''
   if (packet.slot === 'fri') {
