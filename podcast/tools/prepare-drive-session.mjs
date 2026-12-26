@@ -642,7 +642,7 @@ ${warnings.join('; ')}
 ${index.join('\n')}
 
 ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；當週最新週評填原檔名與一句主命題；缺檔列 gap，不猜內容。18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}
-三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。第 2 次放料的 rN 在 candidate-review 記本輪依據及改句。
+三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。第 2 次放料的 rN 在 candidate-review 記本輪依據及改句。${packet.slot === 'fri' ? `\n週五圖卡實際發文後，照 method/app-card-rules.md〈週五圖卡發文後回交（friday-published.json）〉在 outbox/${episode}/cards/published/friday-published.json 補交發出去的那版（最晚週一 12:00）。` : ''}
 `
   const skippedCardNote = (supplement && skippedCardFiles.length)
     ? `\n下列圖卡檔這次沒有送：\n${skippedCardFiles.map(name => '- ' + name).join('\n')}\n`

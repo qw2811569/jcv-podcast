@@ -78,3 +78,28 @@ R075 取消的是等待 IG 與晚發不計分，不放寬數字雙證、名單�
 逐系列與上個同型集並排比對，每張1080原圖及240縮圖都看；核字型、尺寸、頁序、名單、數字、日期／星期與截字／橫溢。CSS 改後重新核無爆版，不用另一版的舊收據。只有每組都看完才交完整包。
 
 每系列的實際圖片（1080 原圖）與 240 縮圖在對話裡直接交本人；`outbox/<episode>/cards/r<N>/` 只放 `README.md`（系列、張數、所用 card-kit 版本與缺件）與 `card-data.json`，輪次規則依 delivery-contract 的圖卡交付，不補寫已有三稿輪次。回報真實檔案位置或 ID，未產生的檔不算交件。圖是產出物，不 commit PNG/JPG；規格、程式與收據進 Git。候選圖交付、正式 gate、本人採用與實際發布分別回報，不能互相代證。
+
+## 週五圖卡發文後回交（friday-published.json）
+
+放在哪裡：`outbox/ep<N>/cards/published/friday-published.json`（EP86 就是 `outbox/ep86/cards/published/friday-published.json`）。
+- 不放 `cards/r<N+1>`：那裡是草稿輪，收稿和巡檢都把它當「圖卡交件」，混在一起會認錯版本，也可能被算成晚交。`published` 資料夾現在沒有任何程式會讀，不影響舊流程。
+- 改發過就再交一份，檔名 `friday-published-2.json`，舊的不刪、不覆寫。
+
+什麼時候交：本人說「發」、貼文真的出去之後，在同一個對話用 Buffer 連接器讀回那一篇，照原文填，當場交。如果是排在之後才發，就排一個任務，發文後 10 分鐘讀回並交。最晚週一 12:00。
+
+格式（欄位名稱固定，不可改名、不可少）：
+```json
+{
+  "schema": "friday-published/v1",
+  "episode": "EP86",
+  "platform": "instagram",
+  "publication_id": "Buffer 上這篇的識別碼",
+  "published_at": "2027-01-03T18:00:00+08:00",
+  "caption": "內文原文，一字不改",
+  "alt_texts": ["第 1 張的替代文字原文", "第 2 張", "第 3 張", "第 4 張"],
+  "last": [{"pos": "偷偷埋伏", "code": "9999", "name": "測試甲", "verdict": "平手"}],
+  "next": [{"pos": "偷偷埋伏", "code": null, "name": "空手"}]
+}
+```
+- `last` 是這篇開的上週獎，`next` 是下週名單，都照**發出去的那版**寫，不照草稿。`next` 每個位置都要有一列，空手也要寫一列。
+- 每張圖的替代文字發文時就要寫齊位置、股名、空手、判定（EP82 那篇就是這樣），因為程式靠它核對。

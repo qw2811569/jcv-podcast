@@ -1748,3 +1748,57 @@ test('JP-94 item 1: prefers source_evidence flow_primary fetched_at, avoids -0.0
     assert.ok(note.includes('- ep83/recording-market-pack.json：這次沒有法人總額'), note)
   } })
 })
+
+// ---- JP-94 item 3: friday-published.json rule and Friday START-HERE pointer ----
+test('JP-94 item 3: Friday START-HERE points to friday-published.json rule across feed 1, supplement, and feed 2; Wednesday omits it', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp94-item3-'))
+  try {
+    const f1Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: false })
+    const f1 = buildSession({ snapshot: f1Snap, out: path.join(root, 'f1'), dataAsOf: '2026-10-30' })
+    const m1 = JSON.parse(fs.readFileSync(f1.manifest))
+    const n1 = fs.readFileSync(m1.files.at(-2).local_path, 'utf8')
+    const expected = '週五圖卡實際發文後，照 method/app-card-rules.md〈週五圖卡發文後回交（friday-published.json）〉在 outbox/ep68/cards/published/friday-published.json 補交發出去的那版（最晚週一 12:00）。'
+    assert.ok(n1.includes(expected), n1)
+
+    const fSuppSnap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    const fSupp = buildSession({ snapshot: fSuppSnap, out: path.join(root, 'supp'), dataAsOf: '2026-10-30', supplement: true, previousManifest: m1 })
+    const ms = JSON.parse(fs.readFileSync(fSupp.manifest))
+    assert.ok(fs.readFileSync(ms.files.at(-2).local_path, 'utf8').includes(expected))
+
+    const f2Snap = friNumbersSnapshot({ date: '2026-10-30', episode: 'ep68', withBrief: true })
+    addJson(f2Snap, 'ep68/late-note.json', { ok: true })
+    const f2 = buildSession({ snapshot: f2Snap, out: path.join(root, 'f2'), dataAsOf: '2026-10-30', feedNumber: 2, previousManifest: m1 })
+    const m2 = JSON.parse(fs.readFileSync(f2.manifest))
+    assert.ok(fs.readFileSync(m2.files.at(-2).local_path, 'utf8').includes(expected))
+
+    const wSnap = wedNumbersSnapshot({ date: '2026-11-04', episode: 'ep69', withBrief: true })
+    const w = buildSession({ snapshot: wSnap, out: path.join(root, 'wed'), dataAsOf: '2026-11-04' })
+    const mw = JSON.parse(fs.readFileSync(w.manifest))
+    assert.ok(!fs.readFileSync(mw.files.at(-2).local_path, 'utf8').includes('friday-published.json'))
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-94 item 3: app-card-rules.md defines friday-published.json path, timing, and exact schema after 交件前實看與交付', () => {
+  const rules = fs.readFileSync(new URL('../method/app-card-rules.md', import.meta.url), 'utf8')
+  const deliveryIdx = rules.indexOf('## 交件前實看與交付')
+  const pubIdx = rules.indexOf('## 週五圖卡發文後回交（friday-published.json）')
+  assert.ok(deliveryIdx >= 0 && pubIdx > deliveryIdx, 'new section must appear after 交件前實看與交付')
+  const section = rules.slice(pubIdx)
+  for (const needle of [
+    'outbox/ep<N>/cards/published/friday-published.json',
+    'outbox/ep86/cards/published/friday-published.json',
+    'cards/r<N+1>',
+    'friday-published-2.json',
+    'Buffer 連接器',
+    '最晚週一 12:00',
+    '"schema": "friday-published/v1"',
+  ]) {
+    assert.ok(section.includes(needle), `missing ${needle}`)
+  }
+  const jsonMatch = /```json\n([\s\S]*?)\n```/u.exec(section)
+  assert.ok(jsonMatch, 'missing JSON schema example')
+  const sample = JSON.parse(jsonMatch[1])
+  assert.deepEqual(Object.keys(sample), ['schema', 'episode', 'platform', 'publication_id', 'published_at', 'caption', 'alt_texts', 'last', 'next'])
+  assert.equal(sample.schema, 'friday-published/v1')
+  assert.ok(!section.includes('漏交要有人知道'), 'monitoring section belongs to a separate task')
+})
