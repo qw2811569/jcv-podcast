@@ -180,15 +180,15 @@ export async function auditAppCardLedgers({ podcastDir, now = new Date(), notify
   const recentFridays = new Set(allDue.filter(ep => Number(ep.slice(2)) >= 70 && registry.episodes[ep].slot_type === 'fri').slice(-2))
   for (const episode of [...new Set([...originalWindow, ...recentFridays])].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)))) {
     let result
-    let wasOriginal = false
+    let wasOriginal = originalWindow.has(episode)
     try {
       const publishedPath = `${episode}/published-calls.json`
       const published = fs.existsSync(path.join(podcastDir, publishedPath))
         ? JSON.parse(regularBytes(podcastDir, publishedPath)) : null
       const route = registry.episodes[episode].slot_type === 'fri'
         ? readFridayReleaseRoute({ podcastDir, episode, registry, required: false }) : null
-      const fridayEntry = registry.episodes[episode].slot_type === 'fri' ? fridayPublishedEntry(podcastDir, episode) : null
       wasOriginal = originalWindow.has(episode) && (published?.source === 'owner-ruled-card' || route?.route === APP_ROUTE)
+      const fridayEntry = registry.episodes[episode].slot_type === 'fri' ? fridayPublishedEntry(podcastDir, episode) : null
       const isLegacy = (published?.source && published.source !== 'owner-ruled-card') || route?.route === 'legacy-mainline'
       if (!wasOriginal && (!recentFridays.has(episode) || isLegacy) && !fridayEntry) continue
       result = await inspect(wasOriginal ? { podcastDir, episode, now } : { podcastDir, episode, now, allowMissingFriday: true })

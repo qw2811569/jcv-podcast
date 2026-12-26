@@ -171,3 +171,24 @@ test('Part 3: audit includes recent two aired Fridays as MISSING without sending
   }
   assert.equal(notified.length, 0, 'newly listed recent Fridays must not trigger new Telegrams')
 })
+
+test('M6: corrupt friday-release-route.json in original window still triggers RELEASE_BLOCKED notification', async t => {
+  const f = setupAuditFixture(t)
+  // ep84 is active_episode (originalWindow); give it a corrupt route file
+  const registry = JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json'), 'utf8'))
+  registry.episodes.ep84.status = 'published'
+  f.writeJson('episode-registry.json', registry)
+  f.writeJson('ep84/friday-release-route.json', { schema: 'broken' })
+  const notified = []
+  const result = await auditAppCardLedgers({
+    podcastDir: f.root,
+    now: new Date('2026-12-27T12:00:00+08:00'),
+    notify: async args => notified.push(args),
+  })
+  const ep84 = result.results.find(r => r.episode === 'ep84')
+  const ep82 = result.results.find(r => r.episode === 'ep82')
+  assert.equal(ep84.status, 'RELEASE_BLOCKED')
+  assert.match(ep84.error, /FRIDAY_ROUTE_BINDING_INVALID/u)
+  assert.equal(ep82.ledger.status, 'MISSING')
+  assert.deepEqual(notified.map(n => n.episodeHint), ['ep84'])
+})

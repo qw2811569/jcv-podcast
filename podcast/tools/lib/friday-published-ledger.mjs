@@ -26,8 +26,53 @@ const encode = value => `${JSON.stringify(value, null, 2)}\n`
 const r4 = value => Number(Number(value).toFixed(4))
 const nonEmpty = value => typeof value === 'string' && value.trim().length > 0
 const shiftDay = (day, n) => { const d = new Date(`${day}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
-const verdictIn = (text, v) => v === '中' ? /(?<!大)中/u.test(text) : text.includes(v)
+const VERDICT_ZHONG_RE = /(?:(?<![\p{Script=Han}])中(?![\p{Script=Han}])|(?<=[算判是開全])中(?!(?!的)\p{Script=Han}))/u
+const verdictIn = (text, v) => v === '中' ? VERDICT_ZHONG_RE.test(text) : text.includes(v)
+const verdictsIn = text => VERDICTS.filter(v => verdictIn(text, v))
 const fail = (code, message) => { throw Object.assign(new Error(message), { code }) }
+
+function stockSpansInClause(clause, allNames) {
+  const sorted = [...new Set(allNames)].sort((a, b) => b.length - a.length)
+  const hits = []
+  for (let i = 0; i < clause.length; ) {
+    const m = sorted.find(n => clause.startsWith(n, i))
+    if (m) { hits.push({ name: m, start: i, end: i + m.length }); i += m.length } else i += 1
+  }
+  return hits.map((h, i) => ({
+    name: h.name,
+    before: clause.slice(i === 0 ? 0 : hits[i - 1].end, h.start),
+    after: clause.slice(h.end, i + 1 < hits.length ? hits[i + 1].start : clause.length),
+  }))
+}
+
+function callVerdictMatchState(text, callName, expected, allNames) {
+  let matched = false, conflicted = false
+  for (const clause of text.split(/[\n；;。]+/u)) {
+    if (!clause.includes(callName)) continue
+    for (const span of stockSpansInClause(clause, allNames)) {
+      if (span.name !== callName) continue
+      const afterV = verdictsIn(span.after), beforeV = verdictsIn(span.before)
+      if (afterV.length > 0) {
+        if (afterV.length === 1 && afterV[0] === expected) matched = true
+        else conflicted = true
+      } else if (beforeV.length > 0) {
+        if (beforeV.includes(expected)) matched = true
+        else conflicted = true
+      }
+    }
+  }
+  return { matched, conflicted }
+}
+
+function withTimeout(promise, ms) {
+  if (!(ms > 0)) return promise
+  let timer
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`官方資料抓取逾時（${ms}ms）`)), ms)
+    timer.unref?.()
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
 
 function readJson(file, label) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')) }
@@ -64,8 +109,14 @@ function validatePairAndText(source, reveal, ep, revealEp, nowMs) {
   const seenPos = new Map(), seenCodes = new Set(), calls = []
   for (const row of source.next) {
     if (!row || typeof row !== 'object' || !POSITIONS.includes(row.pos) || !nonEmpty(row.name)) fail('ROSTER', '名單篇 next 位置或名稱無效')
+    if (!Object.hasOwn(row, 'code')) fail('ROSTER', '名單篇 next 缺 code 欄位')
     ;(seenPos.get(row.pos) ?? seenPos.set(row.pos, []).get(row.pos)).push(row)
-    if (row.code === null) continue
+    const isEmpty = row.name.trim() === '空手'
+    if (row.code === null) {
+      if (!isEmpty) fail('ROSTER', `名單篇 code 為 null 時名稱必須是「空手」，不可為「${row.name}」`)
+      continue
+    }
+    if (isEmpty) fail('ROSTER', '名單篇「空手」列的 code 必須是 null')
     if (typeof row.code !== 'string' || !/^\d{4}$/u.test(row.code)) fail('ROSTER', `名單篇代號無效：${String(row.code)}`)
     if (seenCodes.has(row.code)) fail('ROSTER', `名單篇代號重複：${row.code}`)
     seenCodes.add(row.code); calls.push({ pos: row.pos, quadrant: POSITION_TO_QUADRANT[row.pos], code: row.code, name: row.name })
@@ -87,11 +138,15 @@ function validatePairAndText(source, reveal, ep, revealEp, nowMs) {
   const missing = [...expectedKeys].filter(k => !lastKeys.has(k)), extra = [...lastKeys].filter(k => !expectedKeys.has(k))
   if (missing.length || extra.length) fail('ROSTER', `名單與開獎篇不一致（缺：${missing.join('、') || '無'}；多：${extra.join('、') || '無'}）`)
   const srcText = [source.caption, ...source.alt_texts].join('\n'), revText = [reveal.caption, ...reveal.alt_texts].join('\n')
+  const allNames = [...new Set([...calls.map(c => c.name), ...reveal.next.filter(r => r && nonEmpty(r.name) && r.code !== null).map(r => r.name)])]
   for (const call of calls) {
     const posted = reveal.last.find(r => r.code === call.code)
     if (!srcText.includes(call.name) || !srcText.includes(call.pos)) fail('TEXT', `名單篇內文或替代文字缺 ${call.pos} ${call.name}`)
-    if (!revText.includes(call.name) || !revText.includes(call.pos) || !verdictIn(revText, posted.verdict)) fail('TEXT', `開獎篇內文或替代文字缺 ${call.pos} ${call.name} ${posted.verdict}`)
-    if (!reveal.alt_texts.some(alt => alt.includes(call.name) && verdictIn(alt, posted.verdict))) fail('TEXT', `開獎篇替代文字缺同時含 ${call.name} 與「${posted.verdict}」的那一張`)
+    if (!revText.includes(call.name) || !revText.includes(call.pos)) fail('TEXT', `開獎篇內文或替代文字缺 ${call.pos} ${call.name}`)
+    const conflicted = [reveal.caption, ...reveal.alt_texts].some(t => callVerdictMatchState(t, call.name, posted.verdict, allNames).conflicted)
+    if (conflicted) fail('TEXT', `開獎篇對 ${call.name} 的文字判定與「${posted.verdict}」矛盾`)
+    const altOk = reveal.alt_texts.some(t => { const s = callVerdictMatchState(t, call.name, posted.verdict, allNames); return s.matched && !s.conflicted })
+    if (!altOk) fail('TEXT', `開獎篇替代文字缺同時含 ${call.name} 與對應判定「${posted.verdict}」的那一張`)
   }
   return calls
 }
@@ -229,7 +284,7 @@ async function handleFetchError(stateFile, epUpper, error, podcastDir, sendAlert
 export async function recordFridayPublished({
   podcastDir, receivedRoot = path.join(podcastDir, 'data', 'drive-received'), episodeArg,
   write = false, now = new Date(), officialListPath = null, fetchOfficialList = defaultFetchOfficialList,
-  fetcher = fetchOfficial, sendAlert = null,
+  fetcher = fetchOfficial, sendAlert = null, timeoutMs = null,
 }) {
   if (!/^ep[1-9]\d*$/u.test(episodeArg ?? '')) throw new Error('episode 必須是 ep<正整數>')
   const ep = episodeArg, epNum = Number(ep.slice(2)), epUpper = ep.toUpperCase()
@@ -278,9 +333,11 @@ export async function recordFridayPublished({
     } catch (error) { return reject('INVALID', '週五圖卡核對未過', `${epUpper}：${error.message}`) }
 
     const fetchStateFile = path.join(podcastDir, 'data', 'production-notify', 'friday-published-fetch', `${ep}.json`)
+    const fetchDeadline = timeoutMs > 0 ? Date.now() + timeoutMs : null
+    const remMs = () => fetchDeadline === null ? null : Math.max(1, fetchDeadline - Date.now())
     let officialList, scan, priceBenchmark = null
     try {
-      officialList = officialListPath ? readJson(officialListPath, 'official-list') : await fetchOfficialList()
+      officialList = officialListPath ? readJson(officialListPath, 'official-list') : await withTimeout(fetchOfficialList(), remMs())
       calls = validateOfficialNames(calls, officialList)
     } catch (error) {
       if (['OFFICIAL', 'INVALID_JSON'].includes(error.code)) return reject('INVALID', '週五圖卡核對未過', `${epUpper}：${error.message}`)
@@ -304,11 +361,12 @@ export async function recordFridayPublished({
     }
     if (calls.length > 0) {
       try {
-        scan = await collectLockedScan({ episodeArg: revealEp, lock, sourceCalls: calls.map(c => ({ code: c.code, name: c.name, market: c.market === 'twse' ? 'TWSE' : 'TPEx' })), fetcher: wrappedFetcher, podcastDir, mainline: true })
+        scan = await withTimeout(collectLockedScan({ episodeArg: revealEp, lock, sourceCalls: calls.map(c => ({ code: c.code, name: c.name, market: c.market === 'twse' ? 'TWSE' : 'TPEx' })), fetcher: wrappedFetcher, podcastDir, mainline: true }), remMs())
         const ps = priceCloses[dates.recording_close_window.start], pe = priceCloses[dates.recording_close_window.end]
         if (epNum === 82 && ps && pe) priceBenchmark = { name: '發行量加權股價指數', start_date: dates.recording_close_window.start, start_value: ps, end_date: dates.recording_close_window.end, end_value: pe, return_pct: r4(((pe / ps) - 1) * 100) }
       } catch (error) { return handleFetchError(fetchStateFile, epUpper, error, podcastDir, sendAlert, now, write) }
     } else scan = { meta: { price_window: { start: dates.recording_close_window.start, end: dates.recording_close_window.end }, benchmark: null }, rows: [] }
+    if (write && fs.existsSync(fetchStateFile)) fs.unlinkSync(fetchStateFile)
 
     let judged
     try { judged = computeJudgedItems(epNum, calls, scan, reveal, priceBenchmark) }
@@ -346,7 +404,6 @@ export async function recordFridayPublished({
       },
       historyKey: HISTORY_KEY, historyEntry: historyRow,
     })
-    if (fs.existsSync(fetchStateFile)) fs.unlinkSync(fetchStateFile)
     return { status: 'RECORDED', episode: epUpper, reveal_episode: dates.reveal_episode, items: judged.items.length }
   }
   return write ? withLedgerLock(podcastDir, run) : run()

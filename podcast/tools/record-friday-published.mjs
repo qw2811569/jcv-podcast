@@ -19,6 +19,12 @@ if (!episodeArg) {
 const podcastDir = path.resolve(opt(args, '--podcast-dir') ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'))
 const receivedRoot = path.resolve(opt(args, '--received-root') ?? path.join(podcastDir, 'data', 'drive-received'))
 const nowArg = opt(args, '--now')
+const timeoutArg = opt(args, '--timeout-ms')
+const timeoutMs = timeoutArg === null ? null : Number(timeoutArg)
+if (timeoutMs !== null && (!Number.isFinite(timeoutMs) || timeoutMs <= 0)) {
+  console.error('--timeout-ms 必須是正數')
+  process.exit(2)
+}
 const result = await recordFridayPublished({
   podcastDir,
   receivedRoot,
@@ -27,7 +33,8 @@ const result = await recordFridayPublished({
   now: nowArg ? new Date(nowArg) : new Date(),
   officialListPath: opt(args, '--official-list'),
   sendAlert: sendOpsAlert,
+  timeoutMs,
 })
 console.log(JSON.stringify(result))
 const ok = ['RECORDED', 'ALREADY_RECORDED', 'PREVIEW_PASS', 'WAITING', 'FETCH_PENDING'].includes(result.status)
-process.exitCode = ok ? 0 : 1
+process.exit(ok ? 0 : 1)

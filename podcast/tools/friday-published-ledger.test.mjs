@@ -652,3 +652,138 @@ test('TPEx CompanyAbbreviation matches, invalid calendar date rejected, and CLI 
   assert.equal(cliWait.status, 0, cliWait.stderr)
   assert.equal(JSON.parse(cliWait.stdout).status, 'WAITING')
 })
+
+test('R1 regressions: M1 verdict binding, t11 中 boundary, M2 code:null guard, M3 timeoutMs, m2 fetch-clock reset', async t => {
+  const { recordFridayPublished } = await import('./lib/friday-published-ledger.mjs')
+  const baseNow = new Date('2027-01-03T19:00:00+08:00')
+
+  // M1: swapped verdicts in semicolon and comma clauses must be blocked
+  for (const [label, sep] of [['semicolon', '；'], ['comma', '，']]) {
+    const f = makeFixture(t)
+    f.writePublished('ep84', 'friday-published.json', f.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+    const swappedText = `追高別上 測試乙 平手${sep}流出要避 測試丙 中${sep}看戲別當佈局 測試丁 失準`
+    f.writePublished('ep86', 'friday-published.json', f.revealPayload('ep86', THREE_LAST_VALID, {
+      caption: swappedText,
+      alt_texts: ['封面', swappedText, '矩陣', '排行'],
+    }))
+    const res = await recordFridayPublished({
+      podcastDir: f.root, receivedRoot: f.receivedRoot, episodeArg: 'ep84',
+      write: true, now: baseNow, fetchOfficialList: f.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }), sendAlert: f.sendAlert,
+    })
+    assert.equal(res.status, 'INVALID', label)
+    assert.equal(fs.existsSync(path.join(f.root, 'ep84/friday-published')), false, label)
+    assert.equal(f.alerts.length, 1, label)
+  }
+
+  // M1: caption contradicting alt_text must be blocked
+  const fCap = makeFixture(t)
+  fCap.writePublished('ep84', 'friday-published.json', fCap.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fCap.writePublished('ep86', 'friday-published.json', fCap.revealPayload('ep86', THREE_LAST_VALID, {
+    caption: '追高別上 測試乙 平手；流出要避 測試丙 中；看戲別當佈局 測試丁 中',
+    alt_texts: ['封面', '追高別上 測試乙 平手；流出要避 測試丙 失準；看戲別當佈局 測試丁 中', '矩陣', '排行'],
+  }))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fCap.root, receivedRoot: fCap.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fCap.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }), sendAlert: fCap.sendAlert,
+  })).status, 'INVALID')
+
+  // M1: '盤中' must NOT satisfy verdict '中'
+  const fPan = makeFixture(t)
+  fPan.writePublished('ep84', 'friday-published.json', fPan.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fPan.writePublished('ep86', 'friday-published.json', fPan.revealPayload('ep86', THREE_LAST_VALID, {
+    caption: '追高別上 測試乙 平手；流出要避 測試丙 失準；看戲別當佈局 測試丁 盤中走弱',
+    alt_texts: ['封面', '追高別上 測試乙 平手；流出要避 測試丙 失準；看戲別當佈局 測試丁 盤中走弱', '矩陣', '排行'],
+  }))
+  assert.equal((await recordFridayPublished({
+    podcastDir: fPan.root, receivedRoot: fPan.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, fetchOfficialList: fPan.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }), sendAlert: fPan.sendAlert,
+  })).status, 'INVALID')
+
+  // t11 #1: company name containing '中' ('中假甲')
+  const zhongList = makeOfficialList([{ code: '9999', name: '中假甲', market: 'twse' }], FAKE_STOCKS.filter(s => s.market === 'tpex'))
+  const zhongNext = [
+    { pos: '偷偷埋伏', code: '9999', name: '中假甲' },
+    { pos: '追高別上', code: null, name: '空手' },
+    { pos: '流出要避', code: null, name: '空手' },
+    { pos: '看戲別當佈局', code: null, name: '空手' },
+  ]
+  const zhongLast = [{ pos: '偷偷埋伏', code: '9999', name: '中假甲', verdict: '中' }]
+  const zhongFetcher = makeFetcher({ closes: { '9999': { start: 100, end: 105 } } }) // +5% -> 中
+  for (const [label, altText, wantStatus] of [
+    ['wrong-verdict-in-alt', '偷偷埋伏 中假甲漲 1% 算失準', 'INVALID'],
+    ['suan-zhong', '偷偷埋伏 中假甲漲 15% 算中', 'RECORDED'],
+    ['summary-prefix', '1 中 2 平手：偷偷埋伏 中假甲漲 15%', 'RECORDED'],
+  ]) {
+    const fz = makeFixture(t)
+    fz.writePublished('ep84', 'friday-published.json', fz.sourcePayload('ep84', zhongNext))
+    fz.writePublished('ep86', 'friday-published.json', fz.revealPayload('ep86', zhongLast, {
+      caption: altText, alt_texts: ['封面', altText, '矩陣', '排行'],
+    }))
+    const res = await recordFridayPublished({
+      podcastDir: fz.root, receivedRoot: fz.receivedRoot, episodeArg: 'ep84',
+      write: true, now: baseNow, fetchOfficialList: async () => zhongList, fetcher: zhongFetcher, sendAlert: fz.sendAlert,
+    })
+    assert.equal(res.status, wantStatus, `${label}: ${JSON.stringify(res)}`)
+  }
+
+  // M2: code: null with stock name, name: '空手' with non-null code, missing code key -> all INVALID
+  for (const [label, badRow, revealLast] of [
+    ['null-code-stock', { pos: '流出要避', code: null, name: '測試丙' }, THREE_LAST_VALID.slice(0, 2)],
+    ['empty-name-with-code', { pos: '偷偷埋伏', code: '9999', name: '空手' }, THREE_LAST_VALID],
+    ['missing-code-key', { pos: '流出要避', stock_id: '9997', name: '測試丙' }, THREE_LAST_VALID],
+  ]) {
+    const fm = makeFixture(t)
+    const nextRows = THREE_PLUS_EMPTY_NEXT.map(r => r.pos === badRow.pos ? badRow : r)
+    fm.writePublished('ep84', 'friday-published.json', fm.sourcePayload('ep84', nextRows))
+    fm.writePublished('ep86', 'friday-published.json', fm.revealPayload('ep86', revealLast))
+    const res = await recordFridayPublished({
+      podcastDir: fm.root, receivedRoot: fm.receivedRoot, episodeArg: 'ep84',
+      write: true, now: baseNow, fetchOfficialList: fm.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }), sendAlert: fm.sendAlert,
+    })
+    assert.equal(res.status, 'INVALID', label)
+    assert.equal(fs.existsSync(path.join(fm.root, 'ep84/friday-published')), false, label)
+    assert.equal(fm.alerts.length, 1, label)
+  }
+
+  // M3: timeoutMs records first_failed_at -> FETCH_PENDING then FETCH_FAILED after 24h
+  const ft = makeFixture(t)
+  ft.writePublished('ep84', 'friday-published.json', ft.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  ft.writePublished('ep86', 'friday-published.json', ft.revealPayload('ep86', THREE_LAST_VALID))
+  const hangingFetcher = () => new Promise(() => {})
+  const rT1 = await recordFridayPublished({
+    podcastDir: ft.root, receivedRoot: ft.receivedRoot, episodeArg: 'ep84',
+    write: true, now: baseNow, timeoutMs: 40, fetchOfficialList: ft.fetchOfficialList, fetcher: hangingFetcher, sendAlert: ft.sendAlert,
+  })
+  assert.equal(rT1.status, 'FETCH_PENDING')
+  assert.equal(ft.alerts.length, 0)
+  const rT2 = await recordFridayPublished({
+    podcastDir: ft.root, receivedRoot: ft.receivedRoot, episodeArg: 'ep84',
+    write: true, now: new Date(baseNow.getTime() + 24 * 3600_000), timeoutMs: 40,
+    fetchOfficialList: ft.fetchOfficialList, fetcher: hangingFetcher, sendAlert: ft.sendAlert,
+  })
+  assert.equal(rT2.status, 'FETCH_FAILED')
+  assert.equal(ft.alerts.length, 1)
+
+  // m2: fetch failure -> recovery with MISMATCH resets clock -> later failure is FETCH_PENDING
+  const fReset = makeFixture(t)
+  fReset.writePublished('ep84', 'friday-published.json', fReset.sourcePayload('ep84', THREE_PLUS_EMPTY_NEXT))
+  fReset.writePublished('ep86', 'friday-published.json', fReset.revealPayload('ep86', [
+    { ...THREE_LAST_VALID[0], verdict: '中' }, THREE_LAST_VALID[1], THREE_LAST_VALID[2],
+  ]))
+  const t0 = baseNow.getTime()
+  assert.equal((await recordFridayPublished({
+    podcastDir: fReset.root, receivedRoot: fReset.receivedRoot, episodeArg: 'ep84',
+    write: true, now: new Date(t0), fetchOfficialList: fReset.fetchOfficialList, fetcher: makeFetcher({ fail: true }), sendAlert: fReset.sendAlert,
+  })).status, 'FETCH_PENDING')
+  assert.equal((await recordFridayPublished({
+    podcastDir: fReset.root, receivedRoot: fReset.receivedRoot, episodeArg: 'ep84',
+    write: true, now: new Date(t0 + 3600_000), fetchOfficialList: fReset.fetchOfficialList, fetcher: makeFetcher({ closes: THREE_CLOSES }), sendAlert: fReset.sendAlert,
+  })).status, 'MISMATCH')
+  const alertsAfterMismatch = fReset.alerts.length
+  const afterRecoveryFail = await recordFridayPublished({
+    podcastDir: fReset.root, receivedRoot: fReset.receivedRoot, episodeArg: 'ep84',
+    write: true, now: new Date(t0 + 25 * 3600_000), fetchOfficialList: fReset.fetchOfficialList, fetcher: makeFetcher({ fail: true }), sendAlert: fReset.sendAlert,
+  })
+  assert.equal(afterRecoveryFail.status, 'FETCH_PENDING')
+  assert.equal(fReset.alerts.length, alertsAfterMismatch)
+})

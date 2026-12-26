@@ -387,6 +387,91 @@ class FridayPublishedReceiveTests(unittest.TestCase):
             self.tick(m, c, '2027-01-05T10:00:00+08:00', open_drive, alert, record)
             self.assertEqual(recorded, ['ep86'])
 
+    def test_m4_drive_failure_respects_hourly_throttle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, c, drive, alerts, recorded, open_drive, alert, record = self.setup_env(Path(tmp))
+            attempts = []
+
+            def failing_drive():
+                attempts.append(1)
+                raise TimeoutError('drive unreachable')
+
+            r1 = self.tick(m, c, '2027-01-10T18:00:00+08:00', failing_drive, alert, record)
+            r2 = self.tick(m, c, '2027-01-10T18:05:00+08:00', failing_drive, alert, record)
+            r3 = self.tick(m, c, '2027-01-10T19:00:00+08:00', failing_drive, alert, record)
+            self.assertTrue(r1['friday_published']['polled'])
+            self.assertFalse(r2['friday_published']['polled'])
+            self.assertTrue(r3['friday_published']['polled'])
+            self.assertEqual(len(attempts), 2)
+
+    def test_m5_format_alert_retries_after_send_failed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, c, drive, alerts, recorded, open_drive, alert, record = self.setup_env(Path(tmp))
+            drive.put_published('ep88', 'friday-published.json', b'{bad-json')
+            outcomes = iter(['send_failed', 'notified', 'notified'])
+
+            def flaky_alert(title, body):
+                alerts.append((title, body))
+                return next(outcomes)
+
+            self.tick(m, c, '2027-01-10T18:00:00+08:00', open_drive, flaky_alert, record)
+            self.assertEqual(len(alerts), 1)
+            # Next tick retries unsent alert even without polling Drive
+            self.tick(m, c, '2027-01-10T18:05:00+08:00', open_drive, flaky_alert, record)
+            self.assertEqual(len(alerts), 2)
+            # Once notified, third tick stays silent
+            self.tick(m, c, '2027-01-10T18:10:00+08:00', open_drive, flaky_alert, record)
+            self.assertEqual(len(alerts), 2)
+
+    def test_m1_minor_and_m2_code_field_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, *_ = self.setup_env(Path(tmp))
+            now = dt.datetime.fromisoformat('2027-01-10T18:00:00+08:00')
+            p1 = valid_payload('EP88')
+            p1['next'][1].pop('code')
+            p1['next'][1]['stock_id'] = '9998'
+            errs1 = m.validate_friday_published_bytes(encoded(p1), 'ep88', now)
+            self.assertIn('next[1].code 缺失', errs1)
+
+            p2 = valid_payload('EP88')
+            p2['next'][1]['code'] = None
+            errs2 = m.validate_friday_published_bytes(encoded(p2), 'ep88', now)
+            self.assertTrue(any('code 為 null' in e for e in errs2), errs2)
+
+    def test_m3_near_receive_window_skips_and_timeout_persists_24h_alert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, c, drive, alerts, recorded, open_drive, alert, record = self.setup_env(Path(tmp))
+            # Seed complete pair for ep86 -> ep88
+            for ep, iso in (('ep86', '2027-01-03T18:00:00+08:00'), ('ep88', '2027-01-10T18:00:00+08:00')):
+                d = Path(c['received_root']) / ep / 'cards/published'
+                d.mkdir(parents=True, exist_ok=True)
+                (d / 'friday-published.json').write_bytes(encoded(valid_payload(ep.upper(), published_at=iso)))
+
+            # Wed 13:34:15 is 45s before normal receive window (13:35) -> must skip subprocess
+            with patch.object(m.subprocess, 'run', side_effect=AssertionError('subprocess must not launch near window')):
+                res = m.run_tick(
+                    c, Path(c['podcast_dir']) / 'contract.json',
+                    now=dt.datetime.fromisoformat('2027-01-13T13:34:15+08:00'),
+                    drive_factory=open_drive, friday_alert=alert,
+                )
+            self.assertEqual(res['friday_published']['ledger_runs'][0]['skipped'], 'NEAR_RECEIVE_WINDOW')
+
+            # TimeoutExpired records first_failed_at, stays silent before 24h, alerts at 24h
+            with patch.object(m.subprocess, 'run', side_effect=m.subprocess.TimeoutExpired('node', 100)):
+                m.run_tick(
+                    c, Path(c['podcast_dir']) / 'contract.json',
+                    now=dt.datetime.fromisoformat('2027-01-10T18:00:00+08:00'),
+                    drive_factory=open_drive, friday_alert=alert,
+                )
+                self.assertEqual(alerts, [])
+                m.run_tick(
+                    c, Path(c['podcast_dir']) / 'contract.json',
+                    now=dt.datetime.fromisoformat('2027-01-11T18:00:00+08:00'),
+                    drive_factory=open_drive, friday_alert=alert,
+                )
+            self.assertEqual(len(alerts), 1)
+            self.assertIn('逾時', alerts[0][1])
+
 
 if __name__ == '__main__':
     unittest.main()
