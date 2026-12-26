@@ -180,8 +180,8 @@ function computeJudgedItems(epNum, calls, scan, reveal, priceBenchmark) {
 }
 
 async function emitAlert(sendAlert, podcastDir, title, body, now) {
-  const sender = sendAlert ?? (await import('../send-ops-alert.mjs')).sendOpsAlert
-  return sender({ podcastDir, title, body, now, once: true })
+  if (!sendAlert) return { action: 'no_channel' }
+  return sendAlert({ podcastDir, title, body, now, once: true })
 }
 
 async function withLedgerLock(podcastDir, fn) {
