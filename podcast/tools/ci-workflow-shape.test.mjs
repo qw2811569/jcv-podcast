@@ -22,6 +22,7 @@ const requiredFast = [
   'python3 podcast/tools/dev-channel-tools.test.py',
   'python3 podcast/tools/dev-channel-weekly.test.py',
   'python3 podcast/tools/verify-drive-binary.test.py',
+  'python3 podcast/tools/build-ambush-data-holidays.test.py',
   'npm run -s test:ci',
   'test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation',
   'test_drive_receive_runtime',
@@ -132,7 +133,7 @@ test('Python 3.13 app gate 保留相依與原有三份離線測試，fast 紅燈
   assert.match(app, /needs: fast/u)
   assert.match(app, /python-version: '3\.13'/u)
   assert.ok(app.split('    steps:')[0].includes("if: ${{ !cancelled() && needs.fast.outputs.run_heavy == 'true' }}"))
-  for (const file of ['dev-channel-tools.test.py', 'dev-channel-weekly.test.py', 'verify-drive-binary.test.py']) {
+  for (const file of ['dev-channel-tools.test.py', 'dev-channel-weekly.test.py', 'verify-drive-binary.test.py', 'build-ambush-data-holidays.test.py']) {
     assert.ok(app.includes(`python3 podcast/tools/${file}`))
   }
 })

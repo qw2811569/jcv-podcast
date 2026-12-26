@@ -31,6 +31,7 @@ ARCHIVED_HOLIDAYS = {
 
 TWSE_HOLIDAY_OPENAPI = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 TWSE_HOLIDAY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date={year}0101'
+TWSE_HOLIDAY_YEARS_SCHEMA = 'twse-holiday-schedule-years/v1'
 TWSE_MI_INDEX = 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&date={ymd}&type=ALLBUT0999'
 TPEX_QUOTES = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?response=json&date={y_m_d}'
 TWSE_T86 = 'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={ymd}&selectType=ALLBUT0999'
@@ -172,13 +173,13 @@ def latest_quarter_for(last_close_date):
     return y - 1, 3
 
 
-def parse_twse_holidays(raw):
-    """回傳 (years_set, closed_dates_set)。忽略「開始交易日」「最後交易日」這種交易日標記。"""
-    data = json.loads(raw.decode('utf-8'))
+def _parse_single_twse_holidays(data):
+    """解析單年 TWSE 休市表（OpenAPI 陣列或年度物件），回傳 (years_set, closed_dates_set, source_kind)。"""
     years = set()
     closed = set()
     rows = []
     if isinstance(data, list):
+        source_kind = 'openapi'
         for item in data:
             if not isinstance(item, dict):
                 raise ValueError('TWSE OpenAPI 休市表列格式不符')
@@ -188,6 +189,7 @@ def parse_twse_holidays(raw):
                 raise ValueError('TWSE OpenAPI 休市表日期無法辨識: %r' % (item.get('Date'),))
             rows.append((iso, name))
     elif isinstance(data, dict) and data.get('stat') == 'ok' and isinstance(data.get('data'), list):
+        source_kind = 'year'
         qy = data.get('queryYear')
         if isinstance(qy, int):
             years.add(qy)
@@ -208,6 +210,68 @@ def parse_twse_holidays(raw):
         closed.add(iso)
     if not years:
         raise ValueError('TWSE 休市表是空的')
+    return years, closed, source_kind
+
+
+def _require_exact_keys(obj, expected, label):
+    if not isinstance(obj, dict):
+        raise ValueError('%s 必須是 JSON 物件' % label)
+    actual = set(obj.keys())
+    if actual != expected:
+        raise ValueError('%s 欄位不符：extras=%s missing=%s' % (
+            label, ','.join(sorted(actual - expected)) or 'none', ','.join(sorted(expected - actual)) or 'none'))
+
+
+def _parse_twse_holiday_years(data):
+    """解析兩年合一的 twse-holiday-schedule-years/v1 休市表，規則對齊 holidayScheduleOriginals。"""
+    _require_exact_keys(data, {'schema', 'originals'}, '跨年休市表')
+    originals = data['originals']
+    if not isinstance(originals, list) or len(originals) != 2:
+        raise ValueError('跨年休市表 originals 必須剛好有 2 筆')
+    years, closed, prev_year = set(), set(), None
+    for idx, item in enumerate(originals):
+        yr_raw = item.get('year') if isinstance(item, dict) else None
+        yr_valid = isinstance(yr_raw, int) and not isinstance(yr_raw, bool)
+        label = ('跨年休市表 %d 年（originals[%d]）' % (yr_raw, idx)) if yr_valid else ('跨年休市表 originals[%d]' % idx)
+        _require_exact_keys(item, {'year', 'source', 'sha256', 'raw'}, label)
+        yr = item['year']
+        if not isinstance(yr, int) or isinstance(yr, bool) or yr < 1912 or yr > 9999:
+            raise ValueError('跨年休市表 originals[%d] year 不合法：%r' % (idx, yr))
+        if prev_year is not None and yr != prev_year + 1:
+            raise ValueError('跨年休市表 originals 年份必須相鄰且由前到後：%d 後接 %d' % (prev_year, yr))
+        raw_str = item['raw']
+        if not isinstance(raw_str, str) or not raw_str.strip():
+            raise ValueError('跨年休市表 %d 年 raw 必須是非空字串' % yr)
+        expected_sha, actual_sha = item['sha256'], sha256_hex(raw_str.encode('utf-8'))
+        if not isinstance(expected_sha, str) or actual_sha != expected_sha:
+            raise ValueError('跨年休市表 %d 年 SHA-256 不符：宣告 %r，實算 %s' % (yr, expected_sha, actual_sha))
+        try:
+            inner_data = json.loads(raw_str)
+        except Exception as err:
+            raise ValueError('跨年休市表 %d 年 raw 不是合法 JSON：%s' % (yr, err))
+        if isinstance(inner_data, dict) and inner_data.get('schema') == TWSE_HOLIDAY_YEARS_SCHEMA:
+            raise ValueError('跨年休市表 %d 年 raw 不可以再包一層 %s' % (yr, TWSE_HOLIDAY_YEARS_SCHEMA))
+        try:
+            inner_years, inner_closed, source_kind = _parse_single_twse_holidays(inner_data)
+        except ValueError as err:
+            raise ValueError('跨年休市表 %d 年 raw 單年解析失敗：%s' % (yr, err))
+        if inner_years != {yr}:
+            raise ValueError('跨年休市表宣告 %d 年，但 raw 內容年份是 %s' % (yr, sorted(inner_years)))
+        expected_source = TWSE_HOLIDAY_OPENAPI if source_kind == 'openapi' else TWSE_HOLIDAY_YEAR.format(year=yr)
+        if not isinstance(item['source'], str) or item['source'] != expected_source:
+            raise ValueError('跨年休市表 %d 年 source 不符：宣告 %r，應為 %s' % (yr, item['source'], expected_source))
+        years.update(inner_years)
+        closed.update(inner_closed)
+        prev_year = yr
+    return years, closed
+
+
+def parse_twse_holidays(raw):
+    """回傳 (years_set, closed_dates_set)。忽略「開始交易日」「最後交易日」這種交易日標記。"""
+    data = json.loads(raw.decode('utf-8'))
+    if isinstance(data, dict) and data.get('schema') == TWSE_HOLIDAY_YEARS_SCHEMA:
+        return _parse_twse_holiday_years(data)
+    years, closed, _ = _parse_single_twse_holidays(data)
     return years, closed
 
 
