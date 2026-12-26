@@ -364,17 +364,139 @@ function listRegularFilesRecursive(absDir, relBase) {
   return out
 }
 
-export function verifyAmbushDataManifest(dataAbs, dataRel) {
+const DEFAULT_DRIVE_FEED_RUNS_SUBPATH = '.local/state/jcv-podcast/drive-feed/runs'
+const UPLOAD_DIR_RE = /^drive-api-upload(?:-\d{8}T\d{6}\d*Z)?(?:-retry)?$/u
+const AMBUSH_VERSION_LABELS = { 'feed-1': '第一版', 'feed-1-refetch': '補抓版', 'feed-2': '晚上版', self_built: '正式機自己重產的' }
+const AMBUSH_KIND_RANK = { 'feed-2': 3, 'feed-1-refetch': 2, 'feed-1': 1 }
+
+function resolveDriveFeedRunsDir(env = process.env) {
+  if (typeof env?.PODCAST_DRIVE_FEED_RUNS === 'string' && env.PODCAST_DRIVE_FEED_RUNS.trim()) {
+    return path.resolve(env.PODCAST_DRIVE_FEED_RUNS.trim())
+  }
+  const home = (typeof env?.HOME === 'string' && env.HOME.trim()) ? env.HOME.trim() : os.homedir()
+  return path.join(home, DEFAULT_DRIVE_FEED_RUNS_SUBPATH)
+}
+
+function parseAmbushRunDirName(name, airDate) {
+  const prefix = `${airDate}-ambush-feed-`
+  if (!name.startsWith(prefix)) return null
+  const tail = name.slice(prefix.length)
+  let m = /^1(?:-(?<stamp>\d{8}T\d{6}\d*Z))?$/u.exec(tail)
+  if (m) return { kind: 'feed-1', parentFeed1Name: null, stamp: m.groups?.stamp ?? '' }
+  m = /^1(?:-(?<baseStamp>\d{8}T\d{6}\d*Z))?-refetch(?:-(?<stamp>\d{8}T\d{6}\d*Z))?$/u.exec(tail)
+  if (m) {
+    const parentFeed1Name = m.groups?.baseStamp ? `${prefix}1-${m.groups.baseStamp}` : `${prefix}1`
+    return { kind: 'feed-1-refetch', parentFeed1Name, stamp: m.groups?.stamp ?? '' }
+  }
+  m = /^2(?:-(?<stamp>\d{8}T\d{6}\d*Z))?$/u.exec(tail)
+  if (m) return { kind: 'feed-2', parentFeed1Name: null, stamp: m.groups?.stamp ?? '' }
+  return null
+}
+
+function hasDoneUploadReceipt(runDirAbs) {
+  let entries
+  try { entries = fs.readdirSync(runDirAbs, { withFileTypes: true }) } catch { return false }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.isSymbolicLink() || !UPLOAD_DIR_RE.test(entry.name)) continue
+    const receiptAbs = path.join(runDirAbs, entry.name, 'upload-receipt.json')
+    try {
+      if (!fs.existsSync(receiptAbs) || fs.lstatSync(receiptAbs).isSymbolicLink() || !fs.statSync(receiptAbs).isFile()) continue
+      const parsed = JSON.parse(fs.readFileSync(receiptAbs, 'utf8'))
+      if (parsed && typeof parsed === 'object' && parsed.status === 'DONE') return true
+    } catch { /* ignore unreadable receipt */ }
+  }
+  return false
+}
+
+export function discoverDeliveredAmbushRuns(runsDir, airDate, closeDate) {
+  let entries
+  try { entries = fs.readdirSync(runsDir, { withFileTypes: true }) } catch { return [] }
+  const feed1RawDirs = new Map()
+  const candidates = []
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.isSymbolicLink()) continue
+    const parsedName = parseAmbushRunDirName(entry.name, airDate)
+    if (!parsedName) continue
+    const dirAbs = path.join(runsDir, entry.name)
+    if (parsedName.kind === 'feed-1') {
+      const rawDir = path.join(dirAbs, '.raw-run')
+      if (fs.existsSync(rawDir) && fs.statSync(rawDir).isDirectory()) feed1RawDirs.set(entry.name, rawDir)
+    }
+    if (!hasDoneUploadReceipt(dirAbs)) continue
+    const manifestPath = path.join(dirAbs, '6-選股料-0-資料說明.json')
+    let manifestRaw
+    let manifest
+    try {
+      if (!fs.existsSync(manifestPath) || fs.lstatSync(manifestPath).isSymbolicLink() || !fs.statSync(manifestPath).isFile()) continue
+      manifestRaw = fs.readFileSync(manifestPath)
+      manifest = JSON.parse(manifestRaw.toString('utf8').replace(/^\uFEFF/u, ''))
+    } catch { continue }
+    if (!manifest || manifest.schema !== 'ambush-data/v1' || manifest.last_close_date !== closeDate) continue
+    const parsedMs = typeof manifest.generated_at === 'string' ? Date.parse(manifest.generated_at) : Number.NaN
+    candidates.push({
+      dirName: entry.name,
+      dirAbs,
+      ...parsedName,
+      manifest,
+      manifestSha256: sha(manifestRaw),
+      generatedAtMs: Number.isFinite(parsedMs) ? parsedMs : Number.NEGATIVE_INFINITY,
+      rawRunFallbackDirs: [],
+    })
+  }
+  for (const cand of candidates) {
+    if (cand.kind !== 'feed-1-refetch') continue
+    const ordered = []
+    if (cand.parentFeed1Name && feed1RawDirs.has(cand.parentFeed1Name)) ordered.push(feed1RawDirs.get(cand.parentFeed1Name))
+    for (const [name, rawDir] of [...feed1RawDirs.entries()].sort((a, b) => b[0].localeCompare(a[0]))) {
+      if (name !== cand.parentFeed1Name) ordered.push(rawDir)
+    }
+    cand.rawRunFallbackDirs = ordered
+  }
+  return candidates.sort((a, b) =>
+    (b.generatedAtMs - a.generatedAtMs)
+    || ((AMBUSH_KIND_RANK[b.kind] ?? 0) - (AMBUSH_KIND_RANK[a.kind] ?? 0))
+    || b.stamp.localeCompare(a.stamp)
+    || b.dirName.localeCompare(a.dirName))
+}
+
+function formatAmbushSourceInfo(kind, manifest, manifestSha256, { checkedCount = null, runName = null } = {}) {
+  const versionLabel = AMBUSH_VERSION_LABELS[kind] ?? '正式機自己重產的'
+  const sha12 = String(manifestSha256 ?? '').slice(0, 12)
+  const generatedAt = typeof manifest?.generated_at === 'string' ? manifest.generated_at : null
+  const generatedMs = generatedAt ? Date.parse(generatedAt) : Number.NaN
+  const generatedHm = (kind !== 'self_built' && Number.isFinite(generatedMs)) ? taipeiParts(new Date(generatedMs)).hm : null
+  let label = kind === 'self_built'
+    ? `正式機自己重產的，說明檔 ${sha12}`
+    : (generatedHm ? `${versionLabel}（${generatedHm}），說明檔 ${sha12}` : `${versionLabel}，說明檔 ${sha12}`)
+  if (checkedCount != null) label += `（跟發出去的 ${checkedCount} 份都對過）`
+  return {
+    kind,
+    version_label: versionLabel,
+    generated_at: generatedAt,
+    generated_hm: generatedHm,
+    manifest_sha256: manifestSha256 ?? null,
+    manifest_sha12: sha12,
+    checked_count: checkedCount,
+    run_name: runName,
+    label,
+  }
+}
+
+export function verifyAmbushDataManifest(dataAbs, dataRel, options = {}) {
+  const rawRunFallbackDirs = Array.isArray(options?.rawRunFallbackDirs) ? options.rawRunFallbackDirs : []
   const manifestPath = path.join(dataAbs, '6-選股料-0-資料說明.json')
   if (!fs.existsSync(manifestPath) || fs.lstatSync(manifestPath).isSymbolicLink() || !fs.statSync(manifestPath).isFile()) {
     return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], failed_financials: [], financials_complete: false, reason: '缺少 6-選股料-0-資料說明.json' }
   }
+  let manifestRaw
   let manifest
   try {
-    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/u, ''))
+    manifestRaw = fs.readFileSync(manifestPath)
+    manifest = JSON.parse(manifestRaw.toString('utf8').replace(/^\uFEFF/u, ''))
   } catch (error) {
     return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], failed_financials: [], financials_complete: false, reason: `資料說明檔 JSON 無效：${error.message}` }
   }
+  const manifestSha256 = sha(manifestRaw)
   if (!manifest || manifest.schema !== 'ambush-data/v1' || !manifest.files || typeof manifest.files !== 'object') {
     return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], failed_financials: [], financials_complete: false, reason: '資料說明檔 schema 不是 ambush-data/v1 或缺 files' }
   }
@@ -416,6 +538,7 @@ export function verifyAmbushDataManifest(dataAbs, dataRel) {
     }
   }
   // Minor 9: Verify close-price raw originals referenced by manifest.sources exist in .raw-run/ and match SHA-256.
+  const supplementedRaw = []
   const sources = Array.isArray(manifest.sources) ? manifest.sources : []
   for (const src of sources) {
     const label = String(src?.['欄位'] ?? '')
@@ -425,14 +548,36 @@ export function verifyAmbushDataManifest(dataAbs, dataRel) {
       if (path.basename(String(rawName)) !== String(rawName)) {
         return { ok: false, files: [], missing: [], failed_financials: [], financials_complete: false, reason: `收盤原檔名稱不合法：${rawName}` }
       }
+      const wantSha = expectedSha.toLowerCase()
       const rawAbs = path.join(dataAbs, '.raw-run', String(rawName))
-      if (!fs.existsSync(rawAbs) || fs.lstatSync(rawAbs).isSymbolicLink() || !fs.statSync(rawAbs).isFile()) {
-        return { ok: false, files: [], missing: [`.raw-run/${rawName}`], failed_financials: [], financials_complete: false, reason: `缺少收盤原檔：.raw-run/${rawName}` }
+      if (fs.existsSync(rawAbs) && !fs.lstatSync(rawAbs).isSymbolicLink() && fs.statSync(rawAbs).isFile()) {
+        const actualSha = sha(fs.readFileSync(rawAbs))
+        if (actualSha !== wantSha) {
+          return { ok: false, files: [], missing: [], failed_financials: [], financials_complete: false, reason: `收盤原檔 .raw-run/${rawName} SHA-256 不符` }
+        }
+        continue
       }
-      const actualSha = sha(fs.readFileSync(rawAbs))
-      if (actualSha !== expectedSha.toLowerCase()) {
+      let matched = null
+      let sawMismatch = false
+      for (const fbDir of rawRunFallbackDirs) {
+        const fbAbs = path.join(fbDir, String(rawName))
+        if (!fs.existsSync(fbAbs) || fs.lstatSync(fbAbs).isSymbolicLink() || !fs.statSync(fbAbs).isFile()) continue
+        const fbRaw = fs.readFileSync(fbAbs)
+        const actualSha = sha(fbRaw)
+        if (actualSha === wantSha) {
+          matched = { name: String(rawName), srcAbs: fbAbs, sha256: actualSha, bytes: fbRaw.length }
+          break
+        }
+        sawMismatch = true
+      }
+      if (matched) {
+        supplementedRaw.push(matched)
+        continue
+      }
+      if (sawMismatch) {
         return { ok: false, files: [], missing: [], failed_financials: [], financials_complete: false, reason: `收盤原檔 .raw-run/${rawName} SHA-256 不符` }
       }
+      return { ok: false, files: [], missing: [`.raw-run/${rawName}`], failed_financials: [], financials_complete: false, reason: `缺少收盤原檔：.raw-run/${rawName}` }
     }
   }
   // Major 2: Failed quarterly income or monthly revenue means financials are NOT complete.
@@ -442,6 +587,8 @@ export function verifyAmbushDataManifest(dataAbs, dataRel) {
     ok: true,
     files,
     manifest,
+    manifest_sha256: manifestSha256,
+    supplemented_raw: supplementedRaw,
     missing: [],
     failed_financials: failedFinancials,
     financials_complete: failedFinancials.length === 0,
@@ -488,6 +635,114 @@ function cleanupStaleReplacingDirs(parentAbs, closeDate) {
   }
 }
 
+function safeSwapAmbushDir(root, parentAbs, closeDate, tmpAbs, dataAbs) {
+  let backupAbs = null
+  if (fs.existsSync(dataAbs)) {
+    backupAbs = contained(root, `${AMBUSH_DATA_DIR_REL}/.replacing-${closeDate}-${process.pid}-${Date.now()}`)
+    fs.renameSync(dataAbs, backupAbs)
+  }
+  try {
+    fs.renameSync(tmpAbs, dataAbs)
+  } catch (swapError) {
+    if (backupAbs && fs.existsSync(backupAbs) && !fs.existsSync(dataAbs)) {
+      fs.renameSync(backupAbs, dataAbs)
+    }
+    throw swapError
+  }
+  if (backupAbs && fs.existsSync(backupAbs)) {
+    fs.rmSync(backupAbs, { recursive: true, force: true })
+  }
+  cleanupStaleReplacingDirs(parentAbs, closeDate)
+}
+
+function ambushCopyPlan(sourceAbs, checkedManifest) {
+  const byRel = new Map()
+  const add = (rel, srcAbs) => {
+    if (byRel.has(rel)) return
+    if (fs.existsSync(srcAbs) && !fs.lstatSync(srcAbs).isSymbolicLink() && fs.statSync(srcAbs).isFile()) {
+      byRel.set(rel, srcAbs)
+    }
+  }
+  add('6-選股料-0-資料說明.json', path.join(sourceAbs, '6-選股料-0-資料說明.json'))
+  add('6-選股料-0-先看說明.md', path.join(sourceAbs, '6-選股料-0-先看說明.md'))
+  for (const meta of Object.values(checkedManifest.manifest.files ?? {})) {
+    if (meta?.name && path.basename(String(meta.name)) === String(meta.name)) {
+      add(String(meta.name), path.join(sourceAbs, String(meta.name)))
+    }
+  }
+  const rawDirAbs = path.join(sourceAbs, '.raw-run')
+  if (fs.existsSync(rawDirAbs) && fs.statSync(rawDirAbs).isDirectory()) {
+    for (const entry of fs.readdirSync(rawDirAbs, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (entry.isFile() && !entry.isSymbolicLink()) add(`.raw-run/${entry.name}`, path.join(rawDirAbs, entry.name))
+    }
+  }
+  for (const item of checkedManifest.supplemented_raw ?? []) {
+    add(`.raw-run/${item.name}`, item.srcAbs)
+  }
+  return [...byRel.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([rel, srcAbs]) => ({ rel, srcAbs }))
+}
+
+function previewAmbushFiles(plan, dataRel) {
+  return plan.map(({ rel, srcAbs }) => {
+    const raw = fs.readFileSync(srcAbs)
+    return { path: `${dataRel}/${rel}`, sha256: sha(raw), bytes: raw.length }
+  })
+}
+
+function installDeliveredAmbushRun({ root, closeDate, candidate, checkedManifest, dataRel, dataAbs, parentAbs, readyAbs, plan }) {
+  const existingCheck = fs.existsSync(dataAbs) ? verifyAmbushDataManifest(dataAbs, dataRel) : null
+  if (existingCheck?.ok && existingCheck.manifest_sha256 === checkedManifest.manifest_sha256) {
+    const sameFiles = plan.every(({ rel, srcAbs }) => {
+      const dstAbs = path.join(dataAbs, rel)
+      return fs.existsSync(dstAbs) && sha(fs.readFileSync(dstAbs)) === sha(fs.readFileSync(srcAbs))
+    })
+    if (sameFiles) {
+      cleanupStaleReplacingDirs(parentAbs, closeDate)
+      return {
+        ok: true, dir_rel: dataRel, dir_abs: dataAbs, files: existingCheck.files, reused: true,
+        financials_degraded: !existingCheck.financials_complete, failed_financials: existingCheck.failed_financials,
+        manifest: existingCheck.manifest, manifest_sha256: existingCheck.manifest_sha256,
+      }
+    }
+  }
+  const pinnedBy = isAmbushDataDatePinned(root, closeDate)
+  if (pinnedBy) {
+    return { ok: false, status: 'DATA_UNAVAILABLE', code: 'DATA_UNAVAILABLE', message: `料抓不到、沒核對（${dataRel}/ 已被既有發行檔 ${pinnedBy} 釘住，禁止重產或覆寫；請人工還原原檔）` }
+  }
+  const tmpAbs = contained(root, `${AMBUSH_DATA_DIR_REL}/.building-${closeDate}-${process.pid}`)
+  fs.mkdirSync(parentAbs, { recursive: true })
+  if (fs.existsSync(tmpAbs)) fs.rmSync(tmpAbs, { recursive: true, force: true })
+  fs.mkdirSync(tmpAbs, { recursive: true })
+  try {
+    for (const { rel, srcAbs } of plan) {
+      const dstAbs = path.join(tmpAbs, rel)
+      fs.mkdirSync(path.dirname(dstAbs), { recursive: true })
+      fs.copyFileSync(srcAbs, dstAbs)
+    }
+    const stagedCheck = verifyAmbushDataManifest(tmpAbs, dataRel)
+    if (!stagedCheck.ok) {
+      return { ok: false, status: 'DATA_UNAVAILABLE', code: 'DATA_UNAVAILABLE', message: `料抓不到、沒核對（複製發出去的選股料 ${candidate.dirName} 後未通過說明檔檢查：${stagedCheck.reason}）` }
+    }
+    const pinnedAfter = isAmbushDataDatePinned(root, closeDate)
+    if (pinnedAfter) {
+      return { ok: false, status: 'DATA_UNAVAILABLE', code: 'DATA_UNAVAILABLE', message: `料抓不到、沒核對（${dataRel}/ 已被既有發行檔 ${pinnedAfter} 釘住，禁止重產或覆寫；已捨棄暫存檔）` }
+    }
+    safeSwapAmbushDir(root, parentAbs, closeDate, tmpAbs, dataAbs)
+    if (stagedCheck.financials_complete) {
+      atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: stagedCheck.files, issued_run: candidate.dirName, financials_complete: true }))
+    }
+    return {
+      ok: true, dir_rel: dataRel, dir_abs: dataAbs, files: stagedCheck.files, reused: false,
+      financials_degraded: !stagedCheck.financials_complete, failed_financials: stagedCheck.failed_financials,
+      manifest: stagedCheck.manifest, manifest_sha256: stagedCheck.manifest_sha256,
+    }
+  } finally {
+    if (fs.existsSync(tmpAbs)) {
+      try { fs.rmSync(tmpAbs, { recursive: true, force: true }) } catch { /* best-effort cleanup */ }
+    }
+  }
+}
+
 export function ensureAmbushData({
   podcastDir,
   episode,
@@ -531,7 +786,11 @@ export function ensureAmbushData({
       if (!fs.existsSync(readyAbs)) {
         atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: checked.files, reused_existing: true, financials_complete: true }))
       }
-      return { ok: true, dir_rel: dataRel, dir_abs: dataAbs, files: checked.files, reused: true, financials_degraded: false, failed_financials: [] }
+      return {
+        ok: true, dir_rel: dataRel, dir_abs: dataAbs, files: checked.files, reused: true,
+        financials_degraded: false, failed_financials: [],
+        manifest: checked.manifest, manifest_sha256: checked.manifest_sha256,
+      }
     }
   }
 
@@ -624,23 +883,7 @@ export function ensureAmbushData({
     }
 
     // Safe swap: rename existing unpinned dir aside first, restore if swap fails, delete after success.
-    let backupAbs = null
-    if (fs.existsSync(dataAbs)) {
-      backupAbs = contained(root, `${AMBUSH_DATA_DIR_REL}/.replacing-${closeDate}-${process.pid}-${Date.now()}`)
-      fs.renameSync(dataAbs, backupAbs)
-    }
-    try {
-      fs.renameSync(tmpAbs, dataAbs)
-    } catch (swapError) {
-      if (backupAbs && fs.existsSync(backupAbs) && !fs.existsSync(dataAbs)) {
-        fs.renameSync(backupAbs, dataAbs)
-      }
-      throw swapError
-    }
-    if (backupAbs && fs.existsSync(backupAbs)) {
-      fs.rmSync(backupAbs, { recursive: true, force: true })
-    }
-    cleanupStaleReplacingDirs(parentAbs, closeDate)
+    safeSwapAmbushDir(root, parentAbs, closeDate, tmpAbs, dataAbs)
 
     if (builtCheck.financials_complete) {
       atomicWrite(readyAbs, jsonBytes({ close_date: closeDate, built_at: new Date().toISOString(), files: builtCheck.files, financials_complete: true }))
@@ -653,6 +896,8 @@ export function ensureAmbushData({
       reused: false,
       financials_degraded: !builtCheck.financials_complete,
       failed_financials: builtCheck.failed_financials,
+      manifest: builtCheck.manifest,
+      manifest_sha256: builtCheck.manifest_sha256,
     }
   } finally {
     if (fs.existsSync(tmpAbs)) {
@@ -1251,6 +1496,148 @@ export async function verifyWriterPicks({
     }
   }
 
+  const reviewAbs = contained(root, round.refs['candidate-review.md'].path)
+  const scriptAbs = contained(root, round.refs['broadcast-script.md'].path)
+  const toolCopyRel = verifierToolCopyRel(episode, selectionDate)
+  const parentAbs = contained(root, AMBUSH_DATA_DIR_REL)
+  const dataRel = `${AMBUSH_DATA_DIR_REL}/${closeDates.current_close_date}`
+  const dataAbs = contained(root, dataRel)
+  const readyAbs = contained(root, `${WRITER_PICKS_ROOT}/${episode}/ambush-data-ready-${closeDates.current_close_date}.json`)
+
+  const evaluateCandidate = ({ dataDirAbs, dataPayload, previewFiles, financialsDegraded }) => {
+    const checked = runAmbushPicksChecker({
+      podcastDir: root,
+      dataDirAbs,
+      reviewAbs,
+      scriptAbs,
+      checkerToolPath,
+      allowFinancialFallback: Boolean(financialsDegraded),
+      pythonBin,
+      env,
+    })
+    if (!checked.ok) {
+      return {
+        ok: false, status: checked.status, episode, selection_date: selectionDate, revision: round.revision,
+        execution, close_dates: closeDates, round, data: dataPayload, tool_ref: checked.tool_ref ?? null,
+        errors: checked.errors, unverified: checked.unverified, reminders: [],
+      }
+    }
+    if (checked.data_meta?.last_close_date && checked.data_meta.last_close_date !== closeDates.current_close_date) {
+      return {
+        ok: false, status: 'DATA_UNAVAILABLE', episode, selection_date: selectionDate, revision: round.revision,
+        execution, close_dates: closeDates, round, data: dataPayload, tool_ref: checked.tool_ref,
+        errors: [{
+          code: 'DATA_UNAVAILABLE', field: `選股料 ${closeDates.current_close_date}`,
+          got: checked.data_meta.last_close_date, expected: closeDates.current_close_date,
+          written: checked.data_meta.last_close_date, official: closeDates.current_close_date,
+          message: `料日期不符、沒核對（料是 ${checked.data_meta.last_close_date}，應為 ${closeDates.current_close_date}；這不是寫稿端寫錯）`,
+        }],
+        unverified: [], reminders: [],
+      }
+    }
+    const parsed = checked.parsed
+    const previewSourceRefs = [
+      { role: 'CANDIDATE_REVIEW', path: round.refs['candidate-review.md'].path, sha256: round.refs['candidate-review.md'].sha256 },
+      { role: 'BROADCAST_SCRIPT', path: round.refs['broadcast-script.md'].path, sha256: round.refs['broadcast-script.md'].sha256 },
+      { role: 'DELIVERY_RECEIPT', path: round.receipt_ref.path, sha256: round.receipt_ref.sha256 },
+      { role: 'CALENDAR', path: paths.calendar, sha256: calendar.sha256 },
+      { role: 'VERIFIER_TOOL', path: toolCopyRel, sha256: checked.tool_ref.sha256 },
+      ...previewFiles.map(file => ({ role: 'AMBUSH_DATA', path: file.path, sha256: file.sha256 })),
+    ]
+    const previewSequence = index.entries.filter(e => e.cohort_kind === 'WEEKLY').length + 1
+    const previewParsed = parsed.owner_approved ? parsed : { ...parsed, owner_approved_at: `${selectionDate} 00:00` }
+    const unverifiedNotes = financialsDegraded ? [FINANCIALS_UNVERIFIED_NOTE] : []
+    try {
+      const previewIssuance = buildV4Issuance({
+        episode, sequence: previewSequence, selectionDate, issuedAt: `${selectionDate}T21:10:00+08:00`,
+        policyRef: effective.ref, execution, parsed: previewParsed, revision: round.revision,
+        receivedAt: round.received_at, issuedAtInferred: false, verifierToolSha256: checked.tool_ref.sha256,
+        sourceRefs: previewSourceRefs, unverifiedNotes,
+      })
+      validateResearchMainlineIssuance(previewIssuance, { policy: effective.policy, calendar })
+    } catch (error) {
+      return {
+        ok: false, status: 'VERIFY_FAILED', episode, selection_date: selectionDate, revision: round.revision,
+        execution, close_dates: closeDates, round, data: dataPayload, tool_ref: checked.tool_ref,
+        errors: [{
+          code: 'FORMAT', field: '發行檔規則驗證', got: '未通過 v4 發行檢查', expected: error.message,
+          written: '未通過 v4 發行檢查', official: error.message, message: `發行檔規則驗證未過：${error.message}`,
+        }],
+        unverified: checked.unverified, reminders: [],
+      }
+    }
+    return { ok: true, checked, parsed, unverifiedNotes }
+  }
+
+  const finishVerified = (evaluated, dataPayload, dataSource) => {
+    const expectedStockIds = evaluated.parsed.picks.map(p => p.stock_id)
+    const cardCheck = inspectReceivedCardsForRound(root, episode, round.revision, expectedStockIds)
+    const reminders = cardCheck.reminder ? [cardCheck.reminder] : []
+    return {
+      ok: true, status: 'VERIFIED_OK', episode, selection_date: selectionDate, revision: round.revision,
+      execution, close_dates: closeDates, effective, calendar, index, index_raw: indexRaw, paths, round,
+      data: dataPayload, data_source: dataSource, tool_ref: evaluated.checked.tool_ref, tool_bytes: evaluated.checked.tool_bytes,
+      parsed: evaluated.parsed, card_check: cardCheck, errors: [], unverified: evaluated.checked.unverified,
+      unverified_notes: evaluated.unverifiedNotes, reminders,
+      warnings: fourWeekReviewDebt(index, index.entries.filter(e => e.cohort_kind === 'WEEKLY').length + 1).warnings,
+    }
+  }
+
+  let triedCount = 0
+  let newestFailure = null
+  let fallbackPassing = null
+  if (!isAmbushDataDatePinned(root, closeDates.current_close_date)) {
+    const candidates = discoverDeliveredAmbushRuns(resolveDriveFeedRunsDir(env), selectionDate, closeDates.current_close_date)
+    for (const candidate of candidates) {
+      const candCheck = verifyAmbushDataManifest(candidate.dirAbs, dataRel, { rawRunFallbackDirs: candidate.rawRunFallbackDirs })
+      if (!candCheck.ok) continue
+      const plan = ambushCopyPlan(candidate.dirAbs, candCheck)
+      const previewFiles = previewAmbushFiles(plan, dataRel)
+      const evaluated = evaluateCandidate({
+        dataDirAbs: candidate.dirAbs,
+        dataPayload: { dir_rel: dataRel, dir_abs: candidate.dirAbs, files: previewFiles, financials_degraded: !candCheck.financials_complete },
+        previewFiles,
+        financialsDegraded: !candCheck.financials_complete,
+      })
+      triedCount += 1
+      if (evaluated.ok) {
+        if (!evaluated.checked.unverified?.length) {
+          fallbackPassing = { candidate, candCheck, plan, evaluated }
+          break
+        }
+        if (!fallbackPassing) fallbackPassing = { candidate, candCheck, plan, evaluated }
+        continue
+      }
+      if (!newestFailure) newestFailure = { evaluated, candidate, candCheck }
+    }
+    if (fallbackPassing) {
+      const { candidate, candCheck, plan, evaluated } = fallbackPassing
+      const installed = installDeliveredAmbushRun({
+        root, closeDate: closeDates.current_close_date, candidate, checkedManifest: candCheck,
+        dataRel, dataAbs, parentAbs, readyAbs, plan,
+      })
+      if (!installed.ok) {
+        return {
+          ok: false, status: 'DATA_UNAVAILABLE', episode, selection_date: selectionDate, revision: round.revision,
+          execution, close_dates: closeDates, round,
+          errors: [{ code: 'DATA_UNAVAILABLE', field: `選股料 ${closeDates.current_close_date}`, got: '—', expected: '完整選股料', written: '—', official: '料抓不到、沒核對', message: installed.message }],
+          unverified: [], reminders: [],
+        }
+      }
+      const dataSource = formatAmbushSourceInfo(candidate.kind, installed.manifest, installed.manifest_sha256, { runName: candidate.dirName })
+      return finishVerified(evaluated, installed, dataSource)
+    }
+    if (triedCount > 0 && newestFailure) {
+      const dataSource = formatAmbushSourceInfo(
+        newestFailure.candidate.kind,
+        newestFailure.candCheck.manifest,
+        newestFailure.candCheck.manifest_sha256,
+        { checkedCount: triedCount, runName: newestFailure.candidate.dirName },
+      )
+      return { ...newestFailure.evaluated, data_source: dataSource }
+    }
+  }
+
   const data = ensureAmbushData({
     podcastDir: root,
     episode,
@@ -1276,151 +1663,15 @@ export async function verifyWriterPicks({
       reminders: [],
     }
   }
-
-  const reviewAbs = contained(root, round.refs['candidate-review.md'].path)
-  const scriptAbs = contained(root, round.refs['broadcast-script.md'].path)
-  const checked = runAmbushPicksChecker({
-    podcastDir: root,
+  const dataSource = formatAmbushSourceInfo('self_built', data.manifest, data.manifest_sha256)
+  const evaluated = evaluateCandidate({
     dataDirAbs: data.dir_abs,
-    reviewAbs,
-    scriptAbs,
-    checkerToolPath,
-    allowFinancialFallback: Boolean(data.financials_degraded),
-    pythonBin,
-    env,
+    dataPayload: data,
+    previewFiles: data.files,
+    financialsDegraded: Boolean(data.financials_degraded),
   })
-  if (!checked.ok) {
-    return {
-      ok: false,
-      status: checked.status,
-      episode,
-      selection_date: selectionDate,
-      revision: round.revision,
-      execution,
-      close_dates: closeDates,
-      round,
-      data,
-      tool_ref: checked.tool_ref ?? null,
-      errors: checked.errors,
-      unverified: checked.unverified,
-      reminders: [],
-    }
-  }
-  if (checked.data_meta?.last_close_date && checked.data_meta.last_close_date !== closeDates.current_close_date) {
-    return {
-      ok: false,
-      status: 'DATA_UNAVAILABLE',
-      episode,
-      selection_date: selectionDate,
-      revision: round.revision,
-      execution,
-      close_dates: closeDates,
-      round,
-      data,
-      tool_ref: checked.tool_ref,
-      errors: [{
-        code: 'DATA_UNAVAILABLE',
-        field: `選股料 ${closeDates.current_close_date}`,
-        got: checked.data_meta.last_close_date,
-        expected: closeDates.current_close_date,
-        written: checked.data_meta.last_close_date,
-        official: closeDates.current_close_date,
-        message: `料日期不符、沒核對（料是 ${checked.data_meta.last_close_date}，應為 ${closeDates.current_close_date}；這不是寫稿端寫錯）`,
-      }],
-      unverified: [],
-      reminders: [],
-    }
-  }
-
-  const parsed = checked.parsed
-  // M1: Dry-build the exact candidate v4 issuance during 18:30 / 20:10 verify so
-  // nothing that passes verify can unexpectedly fail validateResearchMainlineIssuance at 21:10.
-  const toolCopyRel = verifierToolCopyRel(episode, selectionDate)
-  const previewSourceRefs = [
-    { role: 'CANDIDATE_REVIEW', path: round.refs['candidate-review.md'].path, sha256: round.refs['candidate-review.md'].sha256 },
-    { role: 'BROADCAST_SCRIPT', path: round.refs['broadcast-script.md'].path, sha256: round.refs['broadcast-script.md'].sha256 },
-    { role: 'DELIVERY_RECEIPT', path: round.receipt_ref.path, sha256: round.receipt_ref.sha256 },
-    { role: 'CALENDAR', path: paths.calendar, sha256: calendar.sha256 },
-    { role: 'VERIFIER_TOOL', path: toolCopyRel, sha256: checked.tool_ref.sha256 },
-    ...data.files.map(file => ({ role: 'AMBUSH_DATA', path: file.path, sha256: file.sha256 })),
-  ]
-  const previewSequence = index.entries.filter(e => e.cohort_kind === 'WEEKLY').length + 1
-  const previewParsed = parsed.owner_approved
-    ? parsed
-    : { ...parsed, owner_approved_at: `${selectionDate} 00:00` }
-  const unverifiedNotes = data.financials_degraded ? [FINANCIALS_UNVERIFIED_NOTE] : []
-  try {
-    const previewIssuance = buildV4Issuance({
-      episode,
-      sequence: previewSequence,
-      selectionDate,
-      issuedAt: `${selectionDate}T21:10:00+08:00`,
-      policyRef: effective.ref,
-      execution,
-      parsed: previewParsed,
-      revision: round.revision,
-      receivedAt: round.received_at,
-      issuedAtInferred: false,
-      verifierToolSha256: checked.tool_ref.sha256,
-      sourceRefs: previewSourceRefs,
-      unverifiedNotes,
-    })
-    validateResearchMainlineIssuance(previewIssuance, { policy: effective.policy, calendar })
-  } catch (error) {
-    return {
-      ok: false,
-      status: 'VERIFY_FAILED',
-      episode,
-      selection_date: selectionDate,
-      revision: round.revision,
-      execution,
-      close_dates: closeDates,
-      round,
-      data,
-      tool_ref: checked.tool_ref,
-      errors: [{
-        code: 'FORMAT',
-        field: '發行檔規則驗證',
-        got: '未通過 v4 發行檢查',
-        expected: error.message,
-        written: '未通過 v4 發行檢查',
-        official: error.message,
-        message: `發行檔規則驗證未過：${error.message}`,
-      }],
-      unverified: checked.unverified,
-      reminders: [],
-    }
-  }
-
-  const expectedStockIds = parsed.picks.map(p => p.stock_id)
-  const cardCheck = inspectReceivedCardsForRound(root, episode, round.revision, expectedStockIds)
-  const reminders = cardCheck.reminder ? [cardCheck.reminder] : []
-
-  return {
-    ok: true,
-    status: 'VERIFIED_OK',
-    episode,
-    selection_date: selectionDate,
-    revision: round.revision,
-    execution,
-    close_dates: closeDates,
-    effective,
-    calendar,
-    index,
-    index_raw: indexRaw,
-    paths,
-    round,
-    data,
-    tool_ref: checked.tool_ref,
-    tool_bytes: checked.tool_bytes,
-    parsed,
-    card_check: cardCheck,
-    errors: [],
-    unverified: checked.unverified,
-    unverified_notes: unverifiedNotes,
-    reminders,
-    warnings: fourWeekReviewDebt(index, index.entries.filter(e => e.cohort_kind === 'WEEKLY').length + 1).warnings,
-  }
+  if (!evaluated.ok) return { ...evaluated, data_source: dataSource }
+  return finishVerified(evaluated, data, dataSource)
 }
 
 // ---------------------------------------------------------------- commit issuance
@@ -1845,6 +2096,7 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
     '',
     `- 檢查時間：${local.date} ${local.hm}（台北）`,
     `- 輪次：${roundLabel}`,
+    ...(result.data_source?.label ? [`- 核對用料：${result.data_source.label}`] : []),
     `- 模式：${modeLabel}`,
     `- 結果：${outcomeLabel}`,
     `- 入帳狀態：${ledgerLabel}`,
@@ -1948,6 +2200,9 @@ export function formatWriterPicksAlert(result) {
     }
   }
   if (!lines.length) return null
+  if (result.data_source?.label) {
+    lines.push(`${ep}${roundTag}｜核對用料：${result.data_source.label}`)
+  }
   const title = result.status === 'DATA_UNAVAILABLE'
     ? `韭菜之聲｜${ep} 偷偷埋伏料抓不到（沒核對）`
     : result.status === 'POLICY_NOT_V4'
@@ -2142,6 +2397,7 @@ export async function runWriterPicks(options = {}) {
           episode: verified.episode,
           revision: verified.revision ?? null,
           mode: effectiveMode,
+          ...(verified.data_source ? { data_source: verified.data_source } : {}),
           model_calls: 0,
           errors: verified.errors,
           unverified: verified.unverified ?? [],
@@ -2157,6 +2413,7 @@ export async function runWriterPicks(options = {}) {
           episode: verified.episode,
           revision: verified.revision,
           mode: effectiveMode,
+          ...(verified.data_source ? { data_source: verified.data_source } : {}),
           model_calls: 0,
           owner_approved: verified.parsed.owner_approved,
           execution: verified.execution,
@@ -2173,6 +2430,7 @@ export async function runWriterPicks(options = {}) {
           episode: verified.episode,
           revision: verified.revision,
           mode: effectiveMode,
+          ...(verified.data_source ? { data_source: verified.data_source } : {}),
           model_calls: 0,
           unverified: verified.unverified,
           reminders: verified.reminders,
@@ -2185,6 +2443,7 @@ export async function runWriterPicks(options = {}) {
         ...committed,
         revision: verified.revision,
         mode: effectiveMode,
+        ...(verified.data_source ? { data_source: verified.data_source } : {}),
         ...(earlyManualIssue ? { early_manual_issue: true } : {}),
         model_calls: 0,
         execution: verified.execution,
