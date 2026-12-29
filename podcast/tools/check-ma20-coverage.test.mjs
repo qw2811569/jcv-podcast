@@ -125,6 +125,16 @@ test('官方來源失敗必須從 checker 外部觀察到非零 exit', async () 
   assert.match(output, /官方除權息日曆取數失敗|TWSE.*(?:stat|ERROR)/u, output)
 })
 
+test('TWT49U 只回無資料訊息時靠查詢窗與 SHA 驗證，仍拒絕有列或錯窗', async () => {
+  const empty = { stat: '很抱歉，沒有符合條件的資料!' }
+  const check = async twseBody => run(await fixture({ twseBody, ledger: EMPTY_LEDGER_SUCCESS }))
+  const result = await check(empty)
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /NO_DATA、0 列、SHA 已驗/u)
+  assert.equal((await check({ ...empty, data: [[]] })).status, 1)
+  assert.equal((await check({ ...EMPTY_TWSE_SUCCESS, endDate: '20260727' })).status, 1)
+})
+
 test('官方來源成功且完整覆蓋的空集合可以通過', async () => {
   const files = await fixture({ twseBody: EMPTY_TWSE_SUCCESS, ledger: EMPTY_LEDGER_SUCCESS })
   const result = run(files)

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
 import {
@@ -9,12 +11,90 @@ import {
   fetchOfficial,
   freezeRaw,
   podcastDir,
+  sha256,
   isHistoricalCacheKey,
   isOfficialNoDataResponse,
   isTpexNotPublishedResponse,
   isTwseNotPublishedResponse,
   isWeekendCacheKey,
 } from './market-fetch.mjs'
+
+function sectorFixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sector-actions-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const write = (file, body) => fs.writeFileSync(path.join(root, file), JSON.stringify(body))
+  const cache = (key, body) => write(`.cache/official/${key}.json`, body)
+  for (const dir of ['tools/lib', 'data', '.cache/official']) fs.mkdirSync(path.join(root, dir), { recursive: true })
+  for (const file of ['collect-sector-board', 'check-sector-board', 'lib/market-fetch', 'lib/official-vm-transport',
+    'lib/ordinary-share', 'lib/market-pack-quote-raw', 'lib/slot-params', 'lib/sector-card-window']) {
+    const name = `tools/${file}.mjs`
+    fs.copyFileSync(path.join(podcastDir, name), path.join(root, name))
+  }
+  write('data/ordinary-share-rule.json', {
+    conditions: { code_pattern: '^[0-9]{4}$', must_exist_in_official_master: true, excluded_industry_codes: [] },
+    canary_set: { must_include: [{ code: '9999' }], must_exclude: [] },
+  })
+  write('data/sector-taxonomy.json', { version: 'fixture', groups: {}, catch_all_group_ids: ['其他'] })
+  const baseline = '2026-08-14', end = '2026-08-21'
+  write('market-pack.json', {
+    episode: 85, baseline_date: baseline, as_of: end, session_dates: [end], source_evidence: [],
+    rows: ['twse', 'tpex'].map(market => ({ market, date: end, breadth: { universe_count: 1 } })),
+  })
+  for (const date of ['20260814', '20260821']) {
+    cache(`mi_${date}`, { stat: 'OK', tables: [{ fields: ['證券代號', '證券名稱', '收盤價', '成交金額'], data: [['9999', '假股甲', 100, 1]] }] })
+    cache(`tpex_q_${date}`, { tables: [{ fields: ['代號', '名稱', '收盤', '成交金額'], data: [['9998', '假股甲', 100, 1]] }] })
+  }
+  cache('twse_master', [{ 公司代號: '9999', 出表日期: '1150821' }])
+  cache('tpex_master', [{ SecuritiesCompanyCode: '9998', Date: '1150821' }])
+  cache('twse_newlisting', { fields: ['公司代號', '公司簡稱', '股票上市買賣日期'], data: [] })
+  cache('tpex_exright_prepost', [{ SecuritiesCompanyCode: '9998', ExRrightsExDividendDate: '1150819', CashDividend: 2 }])
+  const run = (...args) => spawnSync(process.execPath, args, {
+    cwd: root, env: { ...process.env, PODCAST_OFFICIAL_OFFLINE: '1' }, encoding: 'utf8',
+  })
+  const collect = body => {
+    cache('twse_exright_20260814_20260821', body)
+    return run('tools/collect-sector-board.mjs', '--episode', 'ep85', '--baseline', baseline, '--end', end, '--out', root)
+  }
+  return { root, collect, run }
+}
+
+const noActions = { stat: '很抱歉，沒有符合條件的資料!' }
+
+test('TWT49U 只有無資料訊息：族群榜保留查詢證據、上櫃事件並通過 checker', t => {
+  const { root, collect, run } = sectorFixture(t)
+  const result = collect(noActions)
+  assert.equal(result.status, 0, result.stderr)
+  const draft = 'sector-board.draft.json'
+  const scan = JSON.parse(fs.readFileSync(path.join(root, draft)))
+  const source = scan.source_evidence.find(item => item.source_id === 'twse_corporate_actions')
+  assert.equal(source.endpoint, 'TWSE TWT49U')
+  assert.equal(source.returned_date, '2026-08-21')
+  assert.equal(source.date_semantics, 'query_end_date')
+  assert.equal(source.raw_sha256, sha256(JSON.stringify(noActions)))
+  assert.equal(source.row_count, 0)
+  assert.deepEqual(scan.rows.find(row => row.security.market === 'twse').measures.corporate_actions, [])
+  assert.equal(scan.rows.find(row => row.security.market === 'tpex').measures.published_return_pct, 2)
+  const check = run('tools/check-sector-board.mjs', '--scan', draft, '--market-pack', 'market-pack.json')
+  assert.equal(check.status, 0, check.stderr)
+})
+
+test('TWT49U 缺欄、其他狀態、無資料卻有列都不能產榜', t => {
+  const { collect } = sectorFixture(t)
+  const fields = ['資料日期', '股票代號', '權值+息值', '權/息', '詳細資料']
+  for (const [body, reason] of [
+    [{ stat: 'OK', data: [] }, /欄名找不到/],
+    [{ stat: '系統忙碌', fields, data: [] }, /系統忙碌/],
+    [{ stat: '日期超過今天', fields, data: [] }, /日期超過今天/],
+    [{ stat: noActions.stat + ' ', fields, data: [] }, /stat=/],
+    [{ ...noActions, strDate: '20260814', endDate: '20260820' }, /日期與查詢範圍不一致/],
+    [{ ...noActions, data: null }, /NO_DATA/],
+    [{ ...noActions, fields, data: [['115年08月19日', '9999', 2, '息', '']] }, /NO_DATA/],
+  ]) {
+    const result = collect(body)
+    assert.equal(result.status, 1, result.stderr)
+    assert.match(result.stderr, reason)
+  }
+})
 
 test('純現金股利退化為 (P1 + cash) / P0 - 1', () => {
   const actual = adjustedTotalReturnPct(100, 98, [{

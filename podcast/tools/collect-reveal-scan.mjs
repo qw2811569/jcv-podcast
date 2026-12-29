@@ -23,6 +23,7 @@ import {
   num,
   podcastDir as defaultPodcastDir,
   rocToIso,
+  twseCorporateActionTable,
   ymd,
 } from './lib/market-fetch.mjs'
 import { describeValue, strictFinite, strictPositive } from './lib/strict-number.mjs'
@@ -261,12 +262,15 @@ export function validateTpexCorporateActionCoverage(
   return dates
 }
 
-function validateTwseCorporateActionRange(json, priceWindow, label = 'TWSE TWT49U') {
+function readTwseCorporateActions(json, priceWindow, label = 'TWSE TWT49U') {
+  const table = twseCorporateActionTable(json, label)
+  if (table.noData && json.strDate === undefined && json.endDate === undefined) return table
   const expectedStart = ymd(priceWindow.start)
   const expectedEnd = ymd(priceWindow.end)
   if (String(json?.strDate ?? '') !== expectedStart || String(json?.endDate ?? '') !== expectedEnd) {
     fail(`${label} response range=${json?.strDate ?? '缺值'}→${json?.endDate ?? '缺值'} 與 ${expectedStart}→${expectedEnd} 不一致`)
   }
+  return table
 }
 
 function calendarSnapshot(calendar) {
@@ -617,20 +621,8 @@ export async function collectCorporateActions({ priceWindow, codes, fetcher, ski
     raw_sha256: tpex.raw_sha256,
   }]
 
-  const twseStatus = twseResponseStatus(twse.json, 'TWSE TWT49U', { allowNoData: true })
-  validateTwseCorporateActionRange(twse.json, priceWindow)
-  const fields = twse.json?.fields ?? []
-  const data = twse.json?.data ?? []
-  if (twseStatus === 'OK' && (!Array.isArray(fields) || !Array.isArray(data))) fail('TWSE TWT49U stat=OK 但 fields/data 不合法')
-  if (twseStatus === 'NO_DATA' && (!Array.isArray(data) || data.length !== 0)) fail('TWSE TWT49U stat=NO_DATA 卻有 data')
-  if (Array.isArray(data) && data.length) {
-    const indexes = {
-      date: colIndex(fields, '資料日期'),
-      code: colIndex(fields, '股票代號'),
-      value: colIndex(fields, '權值+息值'),
-      kind: colIndex(fields, '權/息'),
-      detail: colIndex(fields, '詳細資料'),
-    }
+  const { data, indexes } = readTwseCorporateActions(twse.json, priceWindow)
+  if (data.length) {
     for (const row of data) {
       const code = String(row[indexes.code] ?? '').trim()
       if (!codeSet.has(code)) continue
@@ -1034,22 +1026,7 @@ function actionsFromPinnedRaw(doc, codes, priceWindow, podcastDir) {
 
   if (twseSource) {
     const twseJson = readPinnedRaw(podcastDir, twseSource.raw_sha256, 'TWSE corporate actions')
-  const twseStatus = twseResponseStatus(twseJson, 'TWSE TWT49U raw replay', { allowNoData: true })
-  validateTwseCorporateActionRange(twseJson, priceWindow, 'TWSE TWT49U raw replay')
-  const twseFields = twseJson?.fields ?? []
-  const twseData = twseJson?.data ?? []
-  if (!Array.isArray(twseData) || (twseStatus === 'OK' && !Array.isArray(twseFields))) {
-    fail('TWSE TWT49U raw replay fields/data 不合法')
-  }
-  if (twseStatus === 'NO_DATA' && twseData.length) fail('TWSE TWT49U raw replay NO_DATA 卻有 rows')
-  if (twseData.length) {
-    const indexes = {
-      date: colIndex(twseFields, '資料日期'),
-      code: colIndex(twseFields, '股票代號'),
-      value: colIndex(twseFields, '權值+息值'),
-      kind: colIndex(twseFields, '權/息'),
-      detail: colIndex(twseFields, '詳細資料'),
-    }
+    const { data: twseData, indexes } = readTwseCorporateActions(twseJson, priceWindow, 'TWSE TWT49U raw replay')
     for (const row of twseData) {
       const code = String(row[indexes.code] ?? '').trim()
       if (!codeSet.has(code)) continue
@@ -1090,8 +1067,6 @@ function actionsFromPinnedRaw(doc, codes, priceWindow, podcastDir) {
         source_evidence_id: sourceEvidenceId,
       }, `TWSE raw action ${code}:${date}`))
     }
-  }
-
   }
 
   if (tpexSource) {

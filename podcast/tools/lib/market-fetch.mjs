@@ -423,6 +423,27 @@ export function adjustedTotalReturnPct(startClose, endClose, events = []) {
   return ((endClose * shares + cashflow) / startClose - 1) * 100
 }
 
+// TWT49U 查無事件時可能只回 stat。不能套用 cache 層較寬的「查無資料」判定。
+export function twseCorporateActionTable(json, label = 'TWSE TWT49U') {
+  if (json?.stat === '很抱歉，沒有符合條件的資料!') {
+    if (json.data !== undefined && (!Array.isArray(json.data) || json.data.length)) {
+      throw new Error(`${label} stat=NO_DATA 卻有 data 或格式不合法`)
+    }
+    return { noData: true, data: [], indexes: null }
+  }
+  if (json?.stat !== 'OK') throw new Error(`${label} stat=${json?.stat ?? '缺值'} 不在允許狀態`)
+  const fields = json.fields ?? []
+  if (!Array.isArray(fields) || !Array.isArray(json.data)) throw new Error(`${label} stat=OK 但 fields/data 不合法`)
+  const indexes = {
+    date: colIndex(fields, '資料日期'),
+    code: colIndex(fields, '股票代號'),
+    value: colIndex(fields, '權值+息值'),
+    kind: colIndex(fields, '權/息'),
+    detail: colIndex(fields, '詳細資料'),
+  }
+  return { noData: false, data: json.data, indexes }
+}
+
 /**
  * 取「基期收盤之後、期末收盤之前（含）」的兩市公司行動。
  *
@@ -440,11 +461,18 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
     'tpex_exright_prepost',
   )
 
+  const { noData, data, indexes: twseIndex } = twseCorporateActionTable(twseHistory.json)
+  const { strDate, endDate: returnedEnd } = twseHistory.json
+  if (noData && (strDate !== undefined || returnedEnd !== undefined)
+    && (String(strDate) !== ymd(baseline) || String(returnedEnd) !== ymd(endDate))) {
+    throw new Error('TWSE TWT49U stat=NO_DATA 回傳日期與查詢範圍不一致')
+  }
   const events = { twse: new Map(), tpex: new Map() }
   const sources = [{
     source_id: 'twse_corporate_actions',
     market: 'twse',
     endpoint: 'TWSE TWT49U',
+    row_count: data.length,
     returned_date: endDate,
     date_semantics: 'query_end_date',
     raw_sha256: twseHistory.raw_sha256,
@@ -461,15 +489,7 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
     events[market].get(code).push(event)
   }
 
-  const twseFields = twseHistory.json.fields ?? []
-  const twseIndex = {
-    date: colIndex(twseFields, '資料日期'),
-    code: colIndex(twseFields, '股票代號'),
-    value: colIndex(twseFields, '權值+息值'),
-    kind: colIndex(twseFields, '權/息'),
-    detail: colIndex(twseFields, '詳細資料'),
-  }
-  for (const row of twseHistory.json.data ?? []) {
+  for (const row of data) {
     const date = rocChineseToIso(row[twseIndex.date])
     const code = String(row[twseIndex.code] ?? '').trim()
     if (!date || date <= baseline || date > endDate || !/^[1-9]\d{3}$/.test(code)) continue
