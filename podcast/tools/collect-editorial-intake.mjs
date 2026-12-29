@@ -188,6 +188,15 @@ function monthKeys(startDate, endDate) {
   return output
 }
 
+function isEmptyMopsMonth(html) {
+  // 官網空月份沒有表格，且 </body></html> 會出現在 div01 的結尾之前。
+  const page = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>/giu, '')
+  if (/<(?:tr|td)\b/iu.test(page) || !/<title>\s*公開資訊觀測站\s*<\/title>/iu.test(page)) return false
+  const content = page.match(/<div\b[^>]*\sid=["']div01["'][^>]*>([\s\S]*?)<\/div>/iu)?.[1]
+  return /<font\b[^>]*\scolor=["']red["'][^>]*>\s*查無資料\s*<\/font>/iu.test(content ?? '')
+    && /^公開資訊觀測站\s*查無資料$/u.test(page.replace(/<[^>]+>/gu, '').trim())
+}
+
 async function fetchMopsMonth({ market, year, month }) {
   const body = new URLSearchParams({
     encodeURIComponent: '1',
@@ -216,6 +225,7 @@ async function fetchMopsMonth({ market, year, month }) {
         { status: response.status })
       const html = await response.text()
       if (!/<table\b[^>]*id=["']myTable["']/iu.test(html)) {
+        if (isEmptyMopsMonth(html)) return { html, events: [] }
         throw new Error(`MOPS ${market} ${year}-${month} 沒有 myTable，可能回錯頁`)
       }
       return { html, events: parseMopsConferenceHtml(html, { market }) }
