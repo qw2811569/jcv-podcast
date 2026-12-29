@@ -6,13 +6,144 @@ import test from 'node:test'
 
 import {
   commitPreparedSnapshot,
+  main as collectEditorialIntake,
   marketPackCheckReceiptFields,
   marketPackReceiptValidation,
   prepareSnapshotCommit,
   publishPreparedCommit,
   recoverPreparedCommit,
 } from './collect-editorial-intake.mjs'
-import { lateStartRecordingSessionCandidates } from './lib/editorial-intake.mjs'
+import { checkEditorialIntake } from './check-editorial-intake.mjs'
+import { makeBriefPayload, resolveEditorialIntake } from './build-cowork-brief.mjs'
+import { loadEpisodeContract } from './lib/episode-contract.mjs'
+import { canonicalJson, lateStartRecordingSessionCandidates, parseMopsConferenceHtml, sha256Bytes } from './lib/editorial-intake.mjs'
+
+function conferenceIntake(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mops-month-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const podcastDir = path.join(root, 'podcast')
+  const tools = path.join(podcastDir, 'tools')
+  fs.mkdirSync(tools, { recursive: true })
+  fs.copyFileSync(path.join(import.meta.dirname, 'episode-types.json'), path.join(tools, 'episode-types.json'))
+  fs.writeFileSync(path.join(podcastDir, 'episode-registry.json'), JSON.stringify({
+    schema_version: 1, active_episode: 'ep86',
+    episodes: { ep86: {
+      episode: 86, air_date: '2027-01-01', weekday: 'fri', slot_type: 'fri',
+      previous_published_episode: 'ep85', status: 'in_production', exception: null,
+    } },
+  }))
+  fs.mkdirSync(path.join(root, 'docs/podcast'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'docs/podcast/tracking-universe.md'), '| 代碼 | 名稱 |\n| 9999 | 假股甲 |\n')
+  const workspace = process.env.PODCAST_WORKSPACE_ROOT
+  process.env.PODCAST_WORKSPACE_ROOT = root
+  t.after(() => {
+    if (workspace === undefined) delete process.env.PODCAST_WORKSPACE_ROOT
+    else process.env.PODCAST_WORKSPACE_ROOT = workspace
+  })
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-31T18:30:00+08:00') })
+  t.mock.method(globalThis, 'setTimeout', (resolve) => resolve())
+
+  // 隔離行情、族群榜子程序。兩輪收件、法說原頁封存、checker 與研究重點來源綁定走實際程式。
+  const script = (name, code) => fs.writeFileSync(path.join(tools, name + '.mjs'), [
+    "import fs from 'node:fs'",
+    "import { createHash } from 'node:crypto'",
+    'const arg = name => process.argv[process.argv.indexOf(name) + 1]',
+    code,
+  ].join('\n'))
+  const draft = (name, data) => `fs.writeFileSync(arg('--out') + '/${name}.draft.json', JSON.stringify(${JSON.stringify(data)}))`
+  script('collect-market-pack', draft('recording-market-pack', {
+    baseline_date: '2026-12-24', as_of: '2026-12-31', rows: [],
+    session_dates: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+    extensions: { recording_freshness: { price_as_of: '2026-12-31', is_fallback: false } },
+  }))
+  script('check-market-pack', `fs.writeFileSync(arg('--audit-out'), JSON.stringify({
+    schema_version: 'market-pack-check-audit/v1', passed: true, flow_estimate_warnings: [],
+    pack: { sha256: createHash('sha256').update(fs.readFileSync(arg('--pack'))).digest('hex') },
+  }))`)
+  script('collect-sector-board', draft('sector-board', {
+    universe: { twse: { scanned_count: 1 }, tpex: { scanned_count: 1 } },
+    rows: ['9999', '9998'].map((stock_id, index) => ({
+      security: { stock_id, name: '假股甲', market: index ? 'tpex' : 'twse' },
+      measures: { eligible: true, published_return_pct: 1 - index, turnover_ntd: 100 },
+    })),
+  }))
+  script('check-sector-board', '')
+  const collect = (phase) => collectEditorialIntake([
+    '--episode', 'ep86', '--phase', phase, '--week', '2026-12-28', '--baseline', '2026-12-24', '--podcast-dir', podcastDir,
+  ])
+  return { podcastDir, collect }
+}
+
+// 保留空月原頁的標題、紅字、提前閉合的 body/html 和頁尾 script。
+const emptyMonth = `<html><head><title>公開資訊觀測站</title></head><body>
+<div id="div01" >
+<br><h4 align='center'><font color='red'>查無資料</font></h4></body></html>
+</div></body><script>document.querySelector('#table01')</script></html>`
+
+test('法說月表跨年：上櫃一月查無資料仍留原頁和收據，兩輪收件、檢查與研究重點都能讀', async (t) => {
+  const { podcastDir, collect } = conferenceIntake(t)
+  const normal = `<table id="myTable"><tr data-type="body"><td>9999</td><td>假股甲</td>
+    <td>115/12/30</td><td>14:00</td><td>線上</td><td>法說</td><td></td><td></td></tr></table>`
+  t.mock.method(globalThis, 'fetch', async (url, { body }) => {
+    const market = body.get('TYPEK')
+    const year = Number(body.get('year')) + 1911
+    const month = Number(body.get('month'))
+    const html = market === 'otc' && month === 1 ? emptyMonth
+      : market === 'sii' && month === 12 ? normal : '<table id="myTable"></table>'
+    const events = parseMopsConferenceHtml(html, { market })
+    const raw = sha256Bytes(canonicalJson({ market, year, month, html_sha256: sha256Bytes(html), events }))
+    const file = path.join(import.meta.dirname, '../data/raw', raw + '.json')
+    if (!fs.existsSync(file)) t.after(() => fs.rmSync(file, { force: true }))
+    return new Response(html)
+  })
+  for (const phase of ['preclose', 'postclose']) {
+    if (phase === 'postclose') t.mock.timers.setTime(Date.parse('2027-01-01T15:30:00+08:00'))
+    const intake = JSON.parse(fs.readFileSync(await collect(phase), 'utf8'))
+    const checked = checkEditorialIntake({ podcastDir, episodeArg: 'ep86', phase })
+    assert.equal(checked.status, 'PASS', checked.errors.join('\n'))
+    if (phase === 'preclose') {
+      assert.deepEqual(intake.coverage.mops_markets, ['otc', 'sii'])
+      assert.equal(intake.investor_conferences.length, 1)
+    }
+    const receipts = (intake.source_receipts ?? intake.current_source_receipts).filter((r) => r.id.startsWith('mops_'))
+    assert.equal(receipts.length, 4)
+    const receipt = receipts.find((r) => r.market === 'otc' && r.year_month === '2027-01')
+    const file = path.join(podcastDir, receipt.path)
+    const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'))
+    assert.deepEqual(snapshot.events, [])
+    assert.equal(snapshot.html_sha256, sha256Bytes(emptyMonth))
+    assert.equal(snapshot.raw_sha256, sha256Bytes(canonicalJson({
+      market: 'otc', year: 2027, month: 1, html_sha256: snapshot.html_sha256, events: [],
+    })))
+    assert.equal(fs.readFileSync(file.replace(/\.json$/u, '.html'), 'utf8'), emptyMonth)
+  }
+  const contract = loadEpisodeContract({ podcastDir, episodeArg: 'ep86' })
+  const intake = resolveEditorialIntake(podcastDir, contract)
+  const sources = [...intake.sourcePairs, ...intake.postclosePairs].map(([role, file]) => {
+    const bytes = fs.readFileSync(path.join(podcastDir, file))
+    return { role, path: file, sha256: sha256Bytes(bytes), bytes: bytes.length }
+  })
+  const brief = makeBriefPayload(contract, 'research', sources, {}, [], null, null)
+  assert.equal(brief.required_inputs.filter((r) => r.path.endsWith('/mops-conferences-otc-202701.json')).length, 2)
+})
+
+test('法說月表缺 myTable 時拒絕流量管制、維護、空白、錯頁及夾帶資料列', async (t) => {
+  const { collect } = conferenceIntake(t)
+  const badPages = [
+    '',
+    ...['流量管制', '系統維護', '查無資料，請稍後再試'].map((msg) => emptyMonth.replace('查無資料', msg)),
+    emptyMonth.replace('公開資訊觀測站', '其他'),
+    emptyMonth.replace('div01', 'div02'),
+    emptyMonth.replace('red', 'blue'),
+    emptyMonth + '<tr><td></td></tr>',
+    emptyMonth + '<p>系統維護</p>',
+  ]
+  const fetch = t.mock.method(globalThis, 'fetch')
+  for (const page of badPages) {
+    fetch.mock.mockImplementation(async () => new Response(page))
+    await assert.rejects(collect('preclose'), /沒有 myTable/, page)
+  }
+})
 
 test('postclose／late-start 的分層 as-of receipt 必須讀 pack payload，不得依賴 checker exit code', () => {
   const full = { extensions: { recording_freshness: { price_as_of: '2026-08-27', is_fallback: false } } }

@@ -475,7 +475,7 @@
     },
     {
       "path": "podcast/tools/check-ma20-coverage.mjs",
-      "sha256": "f33ae53cf9bc1459b27b00f5c1d3ee7d1f8fc2f9d8c0c9b3775e0fc569a237f4"
+      "sha256": "a258070ec4547beae84515cc9a68a47114b71355794f60faeaad5b0b7596efe3"
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
@@ -599,7 +599,7 @@
     },
     {
       "path": "podcast/tools/collect-editorial-intake.mjs",
-      "sha256": "c88ca4bd932c92b88c5f19cd6495de975d8a211a9a13414477cfe218ccf64444"
+      "sha256": "e3da7471517bb881b836c35a15d17d187d4d8a385de52d56bb687ae07eb266d2"
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
@@ -619,11 +619,11 @@
     },
     {
       "path": "podcast/tools/collect-reveal-scan.mjs",
-      "sha256": "d8af28b2457fdb3e094c90d6c0089f8ba021706c9e06223663e4b14b0ed5f299"
+      "sha256": "df532989b97b90803fd74e0959329e1eead4393c1a5bda710d47a71e5e159ef9"
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
-      "sha256": "6bde7060c64e9839537ee4ea9758ea68895a4e27a068cb335b22bbd8d339c050"
+      "sha256": "e49032d91ea422d94299da9ee4c73c414deecfb15828ec65cbf1292259c7d218"
     },
     {
       "path": "podcast/tools/collect-tdcc-large-holders.mjs",
@@ -1051,7 +1051,7 @@
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
-      "sha256": "4615d20c42066ddd891fe6bf12af9556ff7f44262fa95fbc52e262463bc96508"
+      "sha256": "a46e3487b16dc384f8badc01501ccb20041cab31ba167ac5ab52fb5d25fc1777"
     },
     {
       "path": "podcast/tools/lib/market-pack-quote-raw.mjs",
