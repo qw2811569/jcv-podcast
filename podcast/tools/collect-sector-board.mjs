@@ -206,6 +206,7 @@ for (const source of corporateActionBundle.sources) {
     ['rows[].measures.published_return_pct', 'rows[].measures.return_basis'],
     {
       ...(source.date_semantics ? { date_semantics: source.date_semantics } : {}),
+      ...(source.row_count !== undefined ? { row_count: source.row_count } : {}),
       ...(source.fallback_events_used ? { fallback_events_used: source.fallback_events_used } : {}),
     },
   )

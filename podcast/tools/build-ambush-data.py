@@ -1204,14 +1204,20 @@ def build_ambush_data(
             raw = do_fetch(exw_url)
             save_bytes(raw_root / 'exw-l.json', raw)
             obj = json.loads(raw.decode('utf-8'))
-            stat = str(obj.get('stat') or '')
-            if stat not in ('OK', '') and not stat.startswith('很抱歉'):
+            stat = obj.get('stat')
+            no_data = stat == '很抱歉，沒有符合條件的資料!'
+            if stat != 'OK' and not no_data:
                 raise ValueError('TWT49U stat=%r' % (stat,))
+            if no_data and obj.get('data', []) != []:
+                raise ValueError('TWT49U stat=NO_DATA 卻有 data 或格式不合法')
             params = obj.get('params') if isinstance(obj.get('params'), dict) else {}
             got_s = re.sub(r'\D', '', str(obj.get('strDate') or obj.get('startDate') or params.get('strDate') or params.get('startDate') or ''))
             got_e = re.sub(r'\D', '', str(obj.get('endDate') or params.get('endDate') or ''))
-            if got_s != exp_s or got_e != exp_e:
+            missing_range = not any(k in src for src in (obj, params) for k in ('strDate', 'startDate', 'endDate'))
+            if not (no_data and missing_range) and (got_s != exp_s or got_e != exp_e):
                 raise ValueError('上市本週除權息日期範圍不符（回 %s~%s，要 %s~%s）' % (got_s or '無', got_e or '無', exp_s, exp_e))
+            if not no_data and (obj.get('fields', [])[:2] != ['資料日期', '股票代號'] or not isinstance(obj.get('data'), list)):
+                raise ValueError('TWT49U stat=OK 但 fields/data 不合法')
             record('上市本週除權息', exw_url, exw_range, 'ok', raw_name='exw-l.json', digest=sha256_hex(raw))
             for r in obj.get('data') or []:
                 d = parse_roc_date(r[0]) if len(r) > 1 else None

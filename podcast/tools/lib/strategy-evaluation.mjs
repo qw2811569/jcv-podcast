@@ -12,6 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { basename, dirname, isAbsolute, relative, resolve } from 'node:path'
+import { twseCorporateActionTable } from './market-fetch.mjs'
 
 export const INDEX_VERSION = 'strategy-experiment-issuance-index-v1'
 export const RECEIPT_VERSION = 'selected-prefix-preflight-v1'
@@ -863,13 +864,24 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
   }
   for (const record of records) {
     if (record.request.dataset === 'TWSE_TWT49U') {
-      const fields = record.pinned.value?.fields ?? []
+      const body = record.pinned.value
+      // 舊封存表可能沒有 stat；正常表沿用原本的欄位檢查，非 OK 只放行官方明示的空表。
+      if (body?.stat !== undefined && body.stat !== 'OK') {
+        twseCorporateActionTable(body, 'TWSE_TWT49U')
+        if ((body.strDate !== undefined || body.endDate !== undefined)
+          && (String(body.strDate) !== baseline.replaceAll('-', '')
+            || String(body.endDate) !== (record.request.date ?? endDate).replaceAll('-', ''))) {
+          fail('TWSE_TWT49U 無資料回應日期與查詢範圍不符')
+        }
+        continue
+      }
+      const fields = body?.fields ?? []
       const dateIndex = fieldIndex(fields, ['資料日期'], 'TWSE_TWT49U')
       const codeIndex = fieldIndex(fields, ['股票代號'], 'TWSE_TWT49U')
       const valueIndex = fieldIndex(fields, ['權值+息值'], 'TWSE_TWT49U')
       const kindIndex = fieldIndex(fields, ['權/息'], 'TWSE_TWT49U')
       const detailIndex = fields.findIndex((field) => String(field).replace(/[\s　]/g, '') === '詳細資料')
-      for (const row of record.pinned.value?.data ?? []) {
+      for (const row of body?.data ?? []) {
         const stockId = String(row[codeIndex] ?? '').trim()
         const date = rocDate(row[dateIndex])
         const kind = String(row[kindIndex] ?? '')

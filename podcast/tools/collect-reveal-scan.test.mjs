@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -644,6 +645,81 @@ test('official status：未知錯誤不得冒充休市／0 事件；只接受已
     }),
     /TWSE TWT49U stat=ERROR 不在允許狀態/,
   )
+})
+
+test('TWT49U 無資料可省略回傳日期和 data，有列或日期矛盾仍拒絕', async () => {
+  const collect = body => collectCorporateActions({
+    priceWindow: { start: '2026-08-14', end: '2026-08-21' },
+    codes: ['9999'],
+    fetcher: async url => ({
+      json: url.includes('TWT49U') ? body : [{ ExRrightsExDividendDate: '1150812', SecuritiesCompanyCode: '9998' }],
+      raw_sha256: '6'.repeat(64),
+    }),
+  })
+  const empty = { stat: '很抱歉，沒有符合條件的資料!' }
+  assert.deepEqual((await collect(empty)).actions, [])
+  await assert.rejects(collect({ ...empty, data: [[]] }), /NO_DATA/)
+  await assert.rejects(collect({ ...empty, strDate: '20260815', endDate: '20260821' }), /response range/)
+  await assert.rejects(collect({ stat: 'OK', strDate: '20260814', endDate: '20260821', data: [] }), /欄名找不到/)
+})
+
+function replayEmptyTwseActions(t, response) {
+  const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reveal-actions-'))
+  t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
+  function pin(body, file) {
+    const bytes = JSON.stringify(body)
+    const hash = crypto.createHash('sha256').update(bytes).digest('hex')
+    const dest = path.join(podcastDir, file ?? `data/raw/${hash}.json`)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.writeFileSync(dest, bytes)
+    return hash
+  }
+  const inputs = makeInputs()
+  inputs.lock.scoring_population.codes = ['9999']
+  inputs.sourceCalls = [{ code: '9999', name: '假股甲', scored: true }]
+  const ref = inputs.lock.scoring_population.source_published_snapshot
+  ref.sha256 = pin({ calls: inputs.sourceCalls }, ref.path)
+  for (const entry of inputs.calendar.observations) {
+    const day = inputs.marketDays[entry.date]
+    const date = entry.date.replaceAll('-', '')
+    day.twse.quotes = { '9999': { name: '假股甲', close: 100 } }
+    day.tpex.quotes = {}
+    entry.twse_source_sha256 = day.twse.raw_sha256 = pin({ stat: 'OK', date, tables: [
+      { title: '每日收盤行情', fields: ['證券代號', '證券名稱', '收盤價'], data: [['9999', '假股甲', 100]] },
+    ] })
+    entry.tpex_source_sha256 = day.tpex.raw_sha256 = pin({ stat: 'ok', date, tables: [
+      { title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: [['9998', '假股甲', 100]] },
+    ] })
+  }
+  inputs.calendar = sealTradingCalendar(inputs.calendar)
+  const benchmark = inputs.benchmark
+  benchmark.raw_sha256 = ['start', 'end'].map(key => pin({
+    stat: 'OK', date: benchmark[`${key}_date`].replaceAll('-', ''), tables: [{
+      title: '報酬指數(臺灣證券交易所)', fields: ['報酬指數', '收盤指數'], data: [[benchmark.name, benchmark[`${key}_value`]]],
+    }],
+  }))
+  inputs.corporateActionSources[0].raw_sha256 = pin(response)
+  const [reduction, par, suspension] = inputs.exclusionChecks.sources
+  const base = { stat: 'OK', fields: ['恢復買賣日期', '股票代號'], data: [] }
+  reduction.raw_sha256 = pin({ ...base, title: '減資', strDate: '20250821', endDate: '20260821' })
+  par.raw_sha256 = pin({ ...base, title: '變更股票面額', params: {
+    action: 'TWTB8U', startDate: '20250821', endDate: '20260821', response: 'json',
+  } })
+  suspension.raw_sha256 = pin([{ SecuritiesCompanyCode: '9998', DateOfSuspendedTrading: '1150102', DateOfResumedTrading: '1150103' }])
+  pin(inputs.lock, 'ep48/definition-lock.json')
+  pin(buildRevealScanContract(inputs), 'ep48/reveal-scan-contract.json')
+  const scan = checkStoredRevealScan({ episodeArg: 'ep48', podcastDir })
+  assert.equal(scan.rows[0].corporate_action_flag, false)
+}
+
+test('TWT49U 只回無資料訊息，已存的開獎結果可從原始檔重播', t => {
+  replayEmptyTwseActions(t, { stat: '很抱歉，沒有符合條件的資料!' })
+})
+
+test('TWT49U 舊檔保留查詢日期和空 data，開獎結果仍可重播', t => {
+  replayEmptyTwseActions(t, {
+    stat: '很抱歉，沒有符合條件的資料!', strDate: '20260814', endDate: '20260821', data: [],
+  })
 })
 
 test('TWT49UDetail 只接受真實小寫 ok／exact code；TPEx 滾動快照必須覆蓋起點', async () => {

@@ -128,12 +128,13 @@ def make_fake_fetcher(state):
 
         if 'TWT49U' in url:
             if 'twt49u_override' in state:
-                return json.dumps(state['twt49u_override'], ensure_ascii=False).encode('utf-8')
+                return json.dumps(state['twt49u_override'], ensure_ascii=False, separators=(',', ':')).encode('utf-8')
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
             return json.dumps({
                 'stat': 'OK',
                 'strDate': qs.get('startDate', [''])[0],
                 'endDate': qs.get('endDate', [''])[0],
+                'fields': ['資料日期', '股票代號'],
                 'data': [],
             }, ensure_ascii=False).encode('utf-8')
         if 'TWT48U' in url:
@@ -1086,6 +1087,30 @@ console.log('OK')
         )
         self.assertTrue((out3 / '6-選股料-0-資料說明.json').is_file())
         self.assertTrue(any(s.get('原因') == '超過時限未抓' for s in m3['sources']))
+
+    def test_twt49u_empty_response(self):
+        empty = {'stat': '很抱歉，沒有符合條件的資料!'}
+        window = {'strDate': '20261219', 'endDate': '20261224'}
+        for i, body in enumerate([
+            empty, {**empty, 'data': [[]]}, {**empty, 'endDate': '20261223'},
+            {**window, 'stat': '很抱歉，日期超過今天', 'data': []},
+            {**window, 'stat': 'OK', 'data': []},
+        ]):
+            with self.subTest(body=body):
+                st = base_state()
+                st['twt49u_override'] = body
+                out = self.root / ('exright-%d' % i)
+                manifest = mod.build_ambush_data(
+                    air_date='2026-12-25', out_dir=out, holiday_files=[H2026, H2027],
+                    spacing=0, mops_spacing=0, fetcher=make_fake_fetcher(st), sleep=lambda _: None,
+                )
+                source = next(s for s in manifest['sources'] if s['欄位'] == '上市本週除權息')
+                if body == empty:
+                    self.assertEqual(source['狀態'], 'ok', source)
+                    self.assertEqual(source['sha256'], sha('{"stat":"很抱歉，沒有符合條件的資料!"}'.encode()))
+                    self.assertNotIn('這週除權息沒抓到', (out / '6-選股料-0-先看說明.md').read_text(encoding='utf-8'))
+                else:
+                    self.assertEqual(source['狀態'], 'failed')
 
     def test_twt49u_start_date_and_period_verification(self):
         st = base_state()
@@ -2286,7 +2311,8 @@ class JP99Refetch1617Test(unittest.TestCase):
                 ], ensure_ascii=False).encode('utf-8')
             if 'TWT49U' in url:
                 qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-                return json.dumps({'stat': 'OK', 'strDate': qs['startDate'][0], 'endDate': qs['endDate'][0], 'data': []}, ensure_ascii=False).encode('utf-8')
+                return json.dumps({'stat': 'OK', 'strDate': qs['startDate'][0], 'endDate': qs['endDate'][0],
+                                   'fields': ['資料日期', '股票代號'], 'data': []}, ensure_ascii=False).encode('utf-8')
             if 'TWT48U' in url:
                 return json.dumps({'stat': 'OK', 'data': [['116/01/12', '9998', '假股乙', '息', '0', '0', '0', '1.0']]}, ensure_ascii=False).encode('utf-8')
             if 'tpex_exright_prepost' in url or 't187ap41_' in url:

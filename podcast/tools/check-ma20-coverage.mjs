@@ -172,17 +172,18 @@ function loadTwseCalendar(calendar) {
   const actualSha = sha256File(cachePath)
   if (actualSha !== source.sha256) throw new Error(`TWSE 官方 raw sha256 漂移：${path.basename(cachePath)}`)
   const body = readJson(cachePath, 'TWSE 官方 raw')
-  const status = String(body?.stat ?? '').trim()
+  const status = body?.stat
   const noData = status === TWSE_NO_DATA_STATUS
   if (status !== 'OK' && !noData) throw new Error(`TWSE 官方 raw stat=${status || 'missing'}`)
   const responseStart = compactToIso(body.strDate)
   const responseEnd = compactToIso(body.endDate)
-  if (responseStart !== winStart || responseEnd !== winEnd) {
+  const missingRange = body.strDate === undefined && body.endDate === undefined
+  if (!(noData && missingRange) && (responseStart !== winStart || responseEnd !== winEnd)) {
     throw new Error(`TWSE 官方 raw range echo 不符：${responseStart ? weekdayDate(responseStart) : body.strDate ?? 'missing'}~${responseEnd ? weekdayDate(responseEnd) : body.endDate ?? 'missing'}`)
   }
   if (noData) {
-    if (!Array.isArray(body.data) || body.data.length !== 0) {
-      throw new Error('TWSE 官方 raw stat=NO_DATA 卻不是 exact 空 data array')
+    if (body.data !== undefined && (!Array.isArray(body.data) || body.data.length !== 0)) {
+      throw new Error('TWSE 官方 raw stat=NO_DATA 卻有 data 或格式不合法')
     }
     return { cachePath, rowCount: 0, status: 'NO_DATA' }
   }
