@@ -663,7 +663,7 @@ test('TWT49U 無資料可省略回傳日期和 data，有列或日期矛盾仍�
   await assert.rejects(collect({ stat: 'OK', strDate: '20260814', endDate: '20260821', data: [] }), /欄名找不到/)
 })
 
-test('TWT49U 只回無資料訊息，已存的開獎結果可從原始檔重播', t => {
+function replayEmptyTwseActions(t, response) {
   const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reveal-actions-'))
   t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
   function pin(body, file) {
@@ -698,7 +698,7 @@ test('TWT49U 只回無資料訊息，已存的開獎結果可從原始檔重播'
       title: '報酬指數(臺灣證券交易所)', fields: ['報酬指數', '收盤指數'], data: [[benchmark.name, benchmark[`${key}_value`]]],
     }],
   }))
-  inputs.corporateActionSources[0].raw_sha256 = pin({ stat: '很抱歉，沒有符合條件的資料!' })
+  inputs.corporateActionSources[0].raw_sha256 = pin(response)
   const [reduction, par, suspension] = inputs.exclusionChecks.sources
   const base = { stat: 'OK', fields: ['恢復買賣日期', '股票代號'], data: [] }
   reduction.raw_sha256 = pin({ ...base, title: '減資', strDate: '20250821', endDate: '20260821' })
@@ -710,6 +710,16 @@ test('TWT49U 只回無資料訊息，已存的開獎結果可從原始檔重播'
   pin(buildRevealScanContract(inputs), 'ep48/reveal-scan-contract.json')
   const scan = checkStoredRevealScan({ episodeArg: 'ep48', podcastDir })
   assert.equal(scan.rows[0].corporate_action_flag, false)
+}
+
+test('TWT49U 只回無資料訊息，已存的開獎結果可從原始檔重播', t => {
+  replayEmptyTwseActions(t, { stat: '很抱歉，沒有符合條件的資料!' })
+})
+
+test('TWT49U 舊檔保留查詢日期和空 data，開獎結果仍可重播', t => {
+  replayEmptyTwseActions(t, {
+    stat: '很抱歉，沒有符合條件的資料!', strDate: '20260814', endDate: '20260821', data: [],
+  })
 })
 
 test('TWT49UDetail 只接受真實小寫 ok／exact code；TPEx 滾動快照必須覆蓋起點', async () => {

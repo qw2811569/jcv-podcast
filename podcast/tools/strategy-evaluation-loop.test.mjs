@@ -37,6 +37,7 @@ import {
   validateSourceCorrectionFirstRegistrationClock,
 } from './lib/strategy-evaluation-loop.mjs'
 import {
+  parseCorporateActionRequests,
   parseLedger,
   deriveUnionReturnSource,
   sha256Object,
@@ -906,7 +907,7 @@ async function appendA3CohortFixtureEpisode(podcastDir, { episode, registryRecor
   })
 }
 
-function fakeOfficialFetcher(podcastDir) {
+function fakeOfficialFetcher(podcastDir, twseActions = null) {
   return async (url) => {
     let payload
     if (url.includes('/MI_INDEX?')) {
@@ -937,7 +938,7 @@ function fakeOfficialFetcher(podcastDir) {
         tables: [{ title: '上櫃股票行情', fields: ['代號', '收盤'], data: [] }],
       }
     } else if (url.includes('/TWT49U?')) {
-      payload = { fields: ['資料日期', '股票代號', '權值+息值', '權/息'], data: [] }
+      payload = twseActions ?? { fields: ['資料日期', '股票代號', '權值+息值', '權/息'], data: [] }
     } else if (url.endsWith('/tpex_exright_prepost')) {
       payload = []
     } else {
@@ -2058,6 +2059,40 @@ test('deterministic producer recomputes stock and TAIEX total returns from pinne
     ['1001', 8], ['1002', 3], ['1003', -2],
   ])
   assert.equal(source.trading_day_coverage.window_end_trading_date, '2026-08-21')
+})
+
+test('策略評估 TWT49U 只回無資料訊息時可完成並從原檔重算', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'strategy-empty-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const podcastDir = join(root, 'podcast')
+  const paths = canonicalEvaluationPaths(podcastDir)
+  const adapted = adaptedProspective()
+  const failure = join(paths.failures, '2026-08-14-ep48-attempt-1.json')
+  const produced = await produceCanonicalOutcome({
+    podcastDir, paths, episode: 'ep48', adapted, asOfDate: '2026-08-21',
+    fetcher: fakeOfficialFetcher(podcastDir, { stat: '很抱歉，沒有符合條件的資料!' }),
+  }).catch((error) => {
+    if (existsSync(failure)) t.diagnostic(JSON.parse(readFileSync(failure, 'utf8')).reason_codes.join(', '))
+    throw error
+  })
+  assert.equal(produced.status, 'COMPLETE')
+  const source = JSON.parse(readFileSync(join(paths.sources, '2026-08-14-ep48-union-total-returns.json'), 'utf8'))
+  assert.deepEqual(source.corporate_actions, [])
+  assert.deepEqual(source.trading_day_coverage.failure_reason_codes, [])
+  validateOutcomeArtifact(JSON.parse(readFileSync(produced.path, 'utf8')), adapted, { outcomePath: produced.path })
+})
+
+test('策略評估 TWT49U 不放行缺欄、其他狀態、無資料卻有列或回錯日期', () => {
+  const parse = (value) => parseCorporateActionRequests([{
+    request: { dataset: 'TWSE_TWT49U', date: '2026-08-21' }, pinned: { value },
+  }], '2026-08-14', '2026-08-21')
+  const empty = { stat: '很抱歉，沒有符合條件的資料!' }
+  assert.throws(() => parse({ stat: 'OK', data: [] }), /欄名找不到/)
+  assert.throws(() => parse({
+    stat: '系統忙碌', fields: ['資料日期', '股票代號', '權值+息值', '權/息'], data: [],
+  }), /系統忙碌/)
+  assert.throws(() => parse({ ...empty, data: [['9999']] }), /NO_DATA/)
+  assert.throws(() => parse({ ...empty, strDate: '20260815', endDate: '20260821' }), /日期/)
 })
 
 test('coverage failure has typed bounded retries and only terminal attempt may create INCOMPLETE', async (t) => {
