@@ -40,6 +40,12 @@ function canonicalJson(v) {
   return v
 }
 
+const TPEX_EXDAILYQ_FIELDS = [
+  '除權息日期', '代號', '名稱', '除權息前收盤價', '除權息參考價', '權值', '息值', '權值+息值',
+  '權/息', '漲停價', '跌停價', '開始交易基準價', '減除股利參考價', '現金股利', '每仟股無償配股',
+  '現金增資股數', '現金增資認購價', '公開承銷股數', '員工認購股數', '原股東認購股數', '按持股比例仟股認購',
+]
+
 function makeFetcher({
   startDate = '2026-12-24',
   endDate = '2026-12-31',
@@ -49,6 +55,8 @@ function makeFetcher({
   benchmarkTotal = { start: 10000, end: 10000 },
   benchmarkPrice = { start: 10000, end: 10000 },
   twseDividends = [], // [{ code, date: '115年12月29日', cash: '5.0' }]
+  tpexPrepostEarliest = startDate,
+  tpexExDailyQRows = null,
   fail = false,
   podcastDir = null,
 } = {}) {
@@ -134,12 +142,20 @@ function makeFetcher({
     if (u.pathname === '/openapi/v1/tpex_exright_prepost') {
       return wrap([{
         SecuritiesCompanyCode: '9990',
-        ExRrightsExDividendDate: rocSlash(startDate),
+        ExRrightsExDividendDate: rocSlash(tpexPrepostEarliest),
         CashDividend: '0',
         StockDividendRatio: '0',
         SubscriptionRatioToNewSharesIssued: '0',
         SubscriptionPricePerShare: '0',
       }])
+    }
+    if (u.pathname === '/www/zh-tw/bulletin/exDailyQ') {
+      const rows = tpexExDailyQRows ?? []
+      return wrap({
+        stat: 'ok',
+        date: `${ymd(startDate)}~${ymd(endDate)}`,
+        tables: [{ title: '', totalCount: rows.length, fields: TPEX_EXDAILYQ_FIELDS, data: rows }],
+      })
     }
     if (u.pathname === '/exchangeReport/TWTAUU') {
       return wrap({
@@ -1293,4 +1309,52 @@ test('fix-t11-6 regressions: source alt_texts position binding catches swapped p
   })
   assert.equal(missingPosRes.status, 'INVALID')
   assert.match(fMissingPos.alerts[0].body, /名單篇替代文字看不出哪一檔在哪一格/u)
+})
+
+test('EP86 週五圖卡全程：起點 10 天前改走 TPEx exDailyQ，只看、寫入、離線重驗、重跑已入帳皆通過', async t => {
+  const { recordFridayPublished, verifyFridayPublishedLedger } = await import('./lib/friday-published-ledger.mjs')
+  const f = makeFixture(t, { sourceEp: 'ep86', revealEp: 'ep88', sourceAir: '2027-01-01', revealAir: '2027-01-08', active: 'ep88' })
+  const nextRows = [
+    { pos: '偷偷埋伏', code: null, name: '空手' },
+    { pos: '追高別上', code: null, name: '空手' },
+    { pos: '流出要避', code: '9997', name: '測試丙' },
+    { pos: '看戲別當佈局', code: null, name: '空手' },
+  ]
+  // 9997 流出要避（Q3 underperform）：收盤 100→100（raw 0%），exDailyQ 現金股利 3.0 → total return +3% vs 大盤 0% → 失準
+  const tpexRow = [
+    '116/01/05', '9997', '測試丙', '100', '97', '0', '3.0', '3.0', '除息', '110', '90', '97', '97',
+    '3.0', '0', '0', '0', '0', '0', '0', '0',
+  ]
+  f.writePublished('ep86', 'friday-published.json', f.sourcePayload('ep86', nextRows, { published_at: '2027-01-03T18:00:00+08:00' }))
+  f.writePublished('ep88', 'friday-published.json', f.revealPayload('ep88', [
+    { pos: '流出要避', code: '9997', name: '測試丙', verdict: '失準' },
+  ], { published_at: '2027-01-10T18:00:00+08:00' }))
+  const fetcher = makeFetcher({
+    startDate: '2026-12-31',
+    endDate: '2027-01-08',
+    sessionDates: ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+    closedDates: ['2027-01-01'],
+    closes: { '9997': { start: 100, end: 100 } },
+    benchmarkTotal: { start: 10000, end: 10000 },
+    tpexPrepostEarliest: '2027-01-02',
+    tpexExDailyQRows: [tpexRow],
+    podcastDir: f.root,
+  })
+  const now = new Date('2027-01-10T18:00:00+08:00')
+  const opts = { podcastDir: f.root, receivedRoot: f.receivedRoot, episodeArg: 'ep86', now, fetchOfficialList: f.fetchOfficialList, fetcher, sendAlert: f.sendAlert }
+
+  assert.equal((await recordFridayPublished({ ...opts, write: false })).status, 'PREVIEW_PASS')
+  assert.equal(fs.existsSync(path.join(f.root, 'ep86/friday-published')), false)
+
+  const written = await recordFridayPublished({ ...opts, write: true })
+  assert.equal(written.status, 'RECORDED', JSON.stringify(written))
+  const prices = readJson(path.join(f.root, 'ep86/friday-published/official-prices.json'))
+  const actionTrace = prices.reveal_scan.rows[0].source_trace.find(s => s.source_id === 'tpex_corporate_actions')
+  assert.equal(actionTrace.dataset, 'TPEx exDailyQ')
+  assert.match(prices.reveal_scan.meta.candidate_source, /發出去的週五圖卡名單/u)
+  assert.doesNotMatch(prices.reveal_scan.meta.candidate_source, /undefined|definition-lock\.json/u)
+  assert.doesNotMatch(prices.reveal_scan.meta._status, /verdicts\.computed\.json/u)
+
+  assert.equal(verifyFridayPublishedLedger({ podcastDir: f.root, episode: 'ep86' }).status, 'VERIFIED')
+  assert.equal((await recordFridayPublished({ ...opts, write: true })).status, 'ALREADY_RECORDED')
 })
