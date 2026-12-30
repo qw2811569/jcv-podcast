@@ -626,6 +626,7 @@ export async function recordFridayPublished({
           fetcher,
           podcastDir,
           mainline: true,
+          now,
         })
       } else {
         scan = {
