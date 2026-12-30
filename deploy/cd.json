@@ -197,7 +197,9 @@
           "--target",
           "{prev_release_dir}",
           "--link",
-          "{current_link}"
+          "{current_link}",
+          "--lock-wait-sec",
+          "120"
         ]
       ],
       "natural_acceptance": [

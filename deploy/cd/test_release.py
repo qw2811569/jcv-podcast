@@ -24,6 +24,8 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -522,6 +524,9 @@ class PodcastCdTest(unittest.TestCase):
         self.assertIn("replay_gate.py", " ".join(comp["prepare_release"][0]))
         self.assertLess(cd_release.DEFAULT_HEALTHCHECK_TIMEOUT_SEC, 60.0)
         self.assertIn("--prev-sha={prev_sha}", comp["activate"][0])
+        rb_cmd = comp["rollback"][0]
+        self.assertIn("--lock-wait-sec", rb_cmd)
+        self.assertEqual(rb_cmd[rb_cmd.index("--lock-wait-sec") + 1], "120")
 
         # Verify release.py has no --sync-live, no --allow-existing-link, no test kill hook, and uses os.link (m3, m4, m8)
         release_src = RELEASE_PY.read_text(encoding="utf-8")
@@ -1761,6 +1766,58 @@ class PodcastCdTest(unittest.TestCase):
                 self.assertEqual(res_v4_dep["repos"][0]["status"], "DEPLOYED", res_v4_dep)
                 calls_after_dep = json.loads(drill_replay_calls.read_text(encoding="utf-8"))
                 self.assertEqual(calls_after_dep[drill_sha4]["count"], 1, "supplemented reason must not rerun replay")
+                self.assertEqual((drill_rt / "current").resolve(), (drill_rt / "releases" / drill_sha4).resolve())
+                self.assertTrue(cd_release.cmd_healthcheck(drill_rt, drill_sha4, drill_rt / "current")["ok"])
+
+                # Case G (M4): Healthcheck fails while producer.lock is held 5s (> 3s default) -> rollback waits and succeeds
+                hc5_started = base / "hc5-started"
+                hc5_locked = base / "hc5-locked"
+                tick_src5 = drill_src / "podcast/tools/run-drive-receive-tick.py"
+                tick_src5.write_text(
+                    "#!/usr/bin/env python3\nimport sys, time\nfrom pathlib import Path\n"
+                    f"Path({str(hc5_started)!r}).write_text('1')\n"
+                    f"deadline = time.monotonic() + 5.0\n"
+                    f"while not Path({str(hc5_locked)!r}).exists() and time.monotonic() < deadline:\n"
+                    "    time.sleep(0.05)\n"
+                    "sys.stderr.write('SIMULATED_HC5_FAIL\\n')\nsys.exit(1)\n",
+                    encoding="utf-8",
+                )
+                os.chmod(str(tick_src5), 0o755)
+                m_doc5 = json.loads((drill_src / "deploy/vm-runtime-manifest.json").read_text(encoding="utf-8"))
+                for row in m_doc5["files"]:
+                    row["sha256"] = _sha256_bytes((drill_src / row["path"]).read_bytes())
+                (drill_src / "deploy/vm-runtime-manifest.json").write_text(json.dumps(m_doc5, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                _git(drill_src, "add", "podcast/tools/run-drive-receive-tick.py", "deploy/vm-runtime-manifest.json")
+                _git(drill_src, "commit", "-m", "v5 failing healthcheck with busy rollback")
+                _git(drill_src, "push", "origin", "release/p3-drive-flow-v3")
+                drill_sha5 = _git(drill_src, "rev-parse", "HEAD")
+
+                holder_state = {"acquired": False}
+
+                def _hold_lock_during_rollback() -> None:
+                    deadline = time.monotonic() + 20.0
+                    while not hc5_started.exists() and time.monotonic() < deadline:
+                        time.sleep(0.05)
+                    if not hc5_started.exists():
+                        return
+                    lp = drill_rt / "podcast/.tmp/post-close/producer.lock"
+                    lp.parent.mkdir(parents=True, exist_ok=True)
+                    fd = os.open(str(lp), os.O_CREAT | os.O_RDWR, 0o600)
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX)
+                        holder_state["acquired"] = True
+                        hc5_locked.write_text("1", encoding="utf-8")
+                        time.sleep(5.0)
+                    finally:
+                        fcntl.flock(fd, fcntl.LOCK_UN)
+                        os.close(fd)
+
+                holder = threading.Thread(target=_hold_lock_during_rollback, daemon=True)
+                holder.start()
+                res_rb5 = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=90), dry_run=False, budget_sec=1200)
+                holder.join(timeout=15)
+                self.assertTrue(holder_state["acquired"], "lock holder did not acquire producer.lock during healthcheck")
+                self.assertEqual(res_rb5["repos"][0]["status"], "ROLLED_BACK", res_rb5)
                 self.assertEqual((drill_rt / "current").resolve(), (drill_rt / "releases" / drill_sha4).resolve())
                 self.assertTrue(cd_release.cmd_healthcheck(drill_rt, drill_sha4, drill_rt / "current")["ok"])
 
