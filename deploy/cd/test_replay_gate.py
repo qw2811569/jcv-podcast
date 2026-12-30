@@ -486,6 +486,70 @@ class ReplayGateTest(unittest.TestCase):
             real = self._run_cli(env, env["sha_a"], sha_b)
             self.assertEqual(real.returncode, 76)
 
+    def test_b1_pending_never_overrides_failed_or_missing_receipt(self) -> None:
+        # Case 1: unreasoned -> receipt replaced with failed expectation -> supplement reason -> must rerun and exit 1
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail"),
+            }))
+            r1 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r1.returncode, 76, r1.stderr)
+            self.assertEqual(self._calls(env), 1)
+
+            bad_receipt = _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail", expect_ok=False)
+            (env["receipts"] / "formal-root" / f"{sha_b}.json").write_text(json.dumps(bad_receipt), encoding="utf-8")
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": bad_receipt,
+            }))
+            (env["state"] / f"reasons-{env['sha_a']}-{sha_b}.json").write_text(
+                json.dumps([{**diff_raw, "reason": "補上原因"}]), encoding="utf-8",
+            )
+            r2 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r2.returncode, 1, f"failed receipt must not pass: out={r2.stdout} err={r2.stderr}")
+            self.assertEqual(self._calls(env), 2)
+
+        # Case 2: unreasoned -> official receipt deleted while pending remains -> supplement reason -> must rerun
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail"),
+            }))
+            r1 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r1.returncode, 76, r1.stderr)
+            self.assertEqual(self._calls(env), 1)
+            self.assertTrue((env["state"] / f"pending-{env['sha_a']}-{sha_b}.json").is_file())
+
+            (env["receipts"] / "formal-root" / f"{sha_b}.json").unlink()
+            (env["state"] / f"reasons-{env['sha_a']}-{sha_b}.json").write_text(
+                json.dumps([{**diff_raw, "reason": "補上原因"}]), encoding="utf-8",
+            )
+            r2 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+            self.assertEqual(self._calls(env), 2, "missing official receipt must force replay rerun")
+
+    def test_m3_same_manifest_merges_results_instead_of_dropping(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            diff_ok = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "原本原因"}
+            self._commit_manifest_and_result(env["repo"], "B", H1, [diff_ok])
+            sha_c = self._commit_manifest_and_result(env["repo"], "C", H1, [])
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_c, diffs=[{**diff_ok, "reason": None}], result="fail"),
+            }))
+            proc = self._run_cli(env, env["sha_a"], sha_c)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            invoked = json.loads(env["args_file"].read_text(encoding="utf-8"))
+            self.assertEqual(invoked["reasons"], [diff_ok])
+
 
 if __name__ == "__main__":
     unittest.main()

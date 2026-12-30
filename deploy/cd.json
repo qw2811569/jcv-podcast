@@ -101,10 +101,6 @@
       "budget_sec": 900,
       "keep_releases": 5,
       "maintenance_marker": true,
-      "lock_files": [
-        "/Volumes/JCV-Projects/runtime/jcv-podcast/podcast/.tmp/post-close/producer.lock",
-        "/Volumes/JCV-Projects/runtime/jcv-podcast/podcast/data/drive-receive.lock"
-      ],
       "preflight": [
         [
           "/usr/bin/python3",

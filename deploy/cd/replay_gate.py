@@ -233,7 +233,12 @@ def _read_git_result(repo_dir: Path, commit: str) -> tuple[str | None, dict[str,
 def _append_step(steps: list[dict[str, Any]], doc: dict[str, Any]) -> None:
     m_sha = doc.get("vm_runtime_manifest_sha256")
     if steps and m_sha and steps[-1].get("vm_runtime_manifest_sha256") == m_sha:
-        steps[-1] = doc
+        merged: dict[tuple[Any, Any], dict[str, Any]] = {}
+        for src in (steps[-1], doc):
+            for row in src.get("differences") if isinstance(src.get("differences"), list) else []:
+                if isinstance(row, dict):
+                    merged[(row.get("episode"), row.get("file"))] = row
+        steps[-1] = {**doc, "differences": list(merged.values())}
     else:
         steps.append(doc)
 
@@ -396,6 +401,7 @@ def run_gate(args: argparse.Namespace) -> int:
     target = args.target
     inputs_sha = _read_inputs_sha(receipts_dir)
     receipt_path = receipts_dir / target / f"{sha}.json"
+    existing: Any = None
     if receipt_path.is_file() and not receipt_path.is_symlink():
         try:
             existing = json.loads(receipt_path.read_text(encoding="utf-8"))
@@ -416,16 +422,8 @@ def run_gate(args: argparse.Namespace) -> int:
 
     pending_path = state_dir / f"pending-{prev_sha}-{sha}.json"
     receipt_data: dict[str, Any] | None = None
-    if pending_path.is_file() and not pending_path.is_symlink():
-        try:
-            pending = json.loads(pending_path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, ValueError):
-            pending = None
-        if (isinstance(pending, dict) and pending.get("schema") == PENDING_SCHEMA
-                and pending.get("prev_sha") == prev_sha and pending.get("sha") == sha
-                and pending.get("target") == target and pending.get("inputs_sha256") == inputs_sha
-                and isinstance(pending.get("receipt"), dict)):
-            receipt_data = pending["receipt"]
+    if isinstance(existing, dict) and not _validate_receipt_core(existing, target, prev_sha, sha, inputs_sha):
+        receipt_data = existing
 
     fresh_rc: int | None = None
     if receipt_data is None:
@@ -454,7 +452,7 @@ def run_gate(args: argparse.Namespace) -> int:
         _atomic_write_json(pending_path, {
             "schema": PENDING_SCHEMA, "target": target, "prev_sha": prev_sha, "sha": sha,
             "inputs_sha256": inputs_sha, "fixture_mismatch": fixture_mismatch,
-            "unreasoned": unreasoned, "receipt": receipt_data,
+            "unreasoned": unreasoned,
         }, mode=0o600)
         return _emit_needs_human(len(unreasoned), fixture_changed=fixture_mismatch)
 

@@ -16,14 +16,14 @@
    - **結束碼約定（JO-73，每 5 分鐘輪詢一次，`budget_sec = 900`）**：
      - `preflight`、`prepare_release` 回 **`75`**＝正在忙（排程在跑、鎖被佔、或已有維護標記），下一輪自動再試；回 **`76`**＝要人看過才裝（例如真檔重跑有差異還沒寫原因，或 `prev_sha` 不在主線上），通知一次，補完後自己接著裝。
      - `activate` 回 **`75`**＝一個檔都沒動、正在忙，且已收掉自己建的標記、日誌記成 `ABORTED`；已動過檔才失敗的一律照舊回 `1`（絕不回 `75`）。
-     - `preflight` 以唯讀方式檢查 6 支 `local.jcv.podcast.*` 與兩支鎖檔（不建立鎖檔）；`activate` 在正式根等待排程與鎖檔的上限為 **120 秒**。
+     - `preflight` 以唯讀方式檢查 6 支 `local.jcv.podcast.*` 與兩支鎖檔（`producer.lock`、`drive-receive.lock`，不建立鎖檔）；鎖檔不由 `deploy/cd.json` 的 `lock_files` 檢查，統一由 `preflight` 回 `75`，讓引擎計入 `WAIT_BUSY` 並在久等時通知。`activate` 在正式根等待排程與鎖檔的上限為 **120 秒**。
    - 先保持 `enabled: false`，直到完成下方首次登記並通過 `--dry-run` 再開啟。
 3. **人工關卡與放行權責說明（依 JP-104 自動換版規則）**：
    - **「檢查一過就換」自動換版範圍**：凡已合併至 `release/p3-drive-flow-v3` 且五項 CI 全綠的提交，在非禁止窗內十分鐘內自動換上正式機，不再逐次問人、不再等特定白天時窗（包含隨程式更新重封的 `deploy/vm-runtime-manifest.json`、`**/*.schema.json`、`podcast/tools/vendor/**`、CI／文件改動）。
    - **保留於 `manual_gate_paths` 的受控路徑（僅 8 條）**：`deploy/cd.json`、`deploy/cd/release.py`、`deploy/cd/manual/**`、`**/*.plist`、`.host-runtime/**`、`deploy/runtime-external-inputs.json`、`deploy/drive-candidate-runtime.production.json`、`package-lock.json`。需要搬資料或手動步驟的換版，在 `deploy/cd/manual/` 加一個說明檔，引擎會自動停下來等人。
    - **真檔重跑關卡（`deploy/cd/replay_gate.py`）**：
      - `prepare_release` 第一步呼叫 `replay_gate.py gate`。已有同組 `{prev_sha}`→`{sha}` 合格收據就直接回 `0`；否則以 `replay.py formal-root --baseline <prev> --release <sha> --repo <git-repo> --reasons <json>` 執行重跑（預設使用 `/opt/homebrew/bin/python3 -B`，結束碼 `0` 才算過，收據 `inputs_sha256` 即 `fixture_set`），並比對 PR 內 `deploy/cd/replay-result.json`。
-     - 跨多版一次換版時，沿 `git log --first-parent` 讀取每一版的 `deploy/cd/replay-result.json` 並串接同集同檔的指紋鏈（`A→B` 新指紋等於 `B→C` 舊指紋，兩句原因都保留）；`{prev_sha}` 不在主線上時回 `76`。`fixture_set` 真檔換組不會單獨觸發 `76`，只多印一行「真檔換過了」，仍只看這次重跑的差異有沒有對上原因（零差異或全對上照常回 `0`；有缺原因才回 `76`）。
+     - 跨多版一次換版時，沿 `git log --first-parent` 讀取每一版的 `deploy/cd/replay-result.json` 並串接同集同檔的指紋鏈（`A→B` 新指紋等於 `B→C` 舊指紋，兩句原因都保留）；`{prev_sha}` 不在主線上時回 `76`（此時由 t11 跑一次 `replay.py` 留下合格收據，下一輪就會自己接著裝）。`fixture_set` 真檔換組不會單獨觸發 `76`，只多印一行「真檔換過了」，仍只看這次重跑的差異有沒有對上原因（零差異或全對上照常回 `0`；有缺原因才回 `76`）。
      - `deploy/cd/replay-result.json` 不列進 `deploy/vm-runtime-manifest.json`；GitHub CI `fast` 會執行 `replay_gate.py check-pr` 核對清單指紋與每筆差異原因。
      - 有差異尚未寫原因時，差異清單存至 `<runtime_root>/.cd-replay-state/pending-<prev_sha>-<sha>.json`，回 `76` 並於最後一行印出「有 N 個檔跟上一版不一樣，還沒寫原因」；下一輪同一對版號不重跑整套，只重看原因補了沒。程式錯誤、逾時、少檔或 `expectations` 失敗一律回 `1`（絕不當成過）。
    - **HA 放行分級（誰放行、何時問本人）**：
