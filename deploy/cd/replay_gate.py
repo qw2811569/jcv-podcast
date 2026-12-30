@@ -19,6 +19,7 @@ import sys
 import tempfile
 from typing import Any
 
+EXIT_BUSY = 75
 EXIT_NEEDS_HUMAN = 76
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -331,6 +332,19 @@ def _load_supplemental_reasons(
     return reasons, supp_fixture
 
 
+def _recheck_before_pass(receipts_dir: Path, inputs_sha: str, receipt_path: Path, existing_bytes: bytes | None) -> int | None:
+    if _read_inputs_sha(receipts_dir) != inputs_sha:
+        print("真檔剛換組，下一輪再跑")
+        print("真檔剛換組，下一輪再跑", file=sys.stderr)
+        return EXIT_BUSY
+    if existing_bytes is not None:
+        if receipt_path.is_symlink() or not receipt_path.is_file() or receipt_path.read_bytes() != existing_bytes:
+            print("收據剛被換掉，下一輪再看")
+            print("收據剛被換掉，下一輪再看", file=sys.stderr)
+            return EXIT_BUSY
+    return None
+
+
 def _emit_needs_human(unreasoned_count: int, *, fixture_changed: bool = False, msg: str | None = None) -> int:
     if msg:
         print(msg)
@@ -402,12 +416,18 @@ def run_gate(args: argparse.Namespace) -> int:
     inputs_sha = _read_inputs_sha(receipts_dir)
     receipt_path = receipts_dir / target / f"{sha}.json"
     existing: Any = None
+    existing_bytes: bytes | None = None
     if receipt_path.is_file() and not receipt_path.is_symlink():
         try:
-            existing = json.loads(receipt_path.read_text(encoding="utf-8"))
+            existing_bytes = receipt_path.read_bytes()
+            existing = json.loads(existing_bytes.decode("utf-8"))
         except (OSError, UnicodeDecodeError, ValueError):
             existing = None
+            existing_bytes = None
         if is_valid_passing_receipt(existing, target, prev_sha, sha, inputs_sha):
+            busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, existing_bytes)
+            if busy_rc is not None:
+                return busy_rc
             print(json.dumps({"ok": True, "status": "RECEIPT_VALID", "receipt": str(receipt_path)}, ensure_ascii=False))
             return 0
 
@@ -458,6 +478,10 @@ def run_gate(args: argparse.Namespace) -> int:
 
     if fresh_rc is not None and fresh_rc != 0:
         raise RuntimeError(f"replay.py exited with {fresh_rc} despite matched reasons")
+
+    busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, existing_bytes if fresh_rc is None else None)
+    if busy_rc is not None:
+        return busy_rc
 
     receipt_data["result"] = "pass"
     _atomic_write_json(receipt_path, receipt_data, mode=0o644)

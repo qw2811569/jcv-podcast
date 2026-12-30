@@ -29,7 +29,7 @@ import unittest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RELEASE_PY = REPO_ROOT / "deploy" / "cd" / "release.py"
 CD_JSON = REPO_ROOT / "deploy" / "cd.json"
-JCV_OPS_PULLER = Path("/Volumes/JCV-Projects/app/jcv-ops/macmini/cd-puller/cd_puller.py")
+JCV_OPS_PULLER = Path(os.environ.get("JCV_OPS_PULLER_PATH") or "/Volumes/JCV-Projects/app/jcv-ops/macmini/cd-puller/cd_puller.py")
 
 spec = importlib.util.spec_from_file_location("cd_release", RELEASE_PY)
 cd_release = importlib.util.module_from_spec(spec)
@@ -1382,6 +1382,8 @@ class PodcastCdTest(unittest.TestCase):
             base = Path(tmp)
             with _isolated_cd_puller(base) as iso:
                 cd_puller = iso["mod"]
+                if not hasattr(cd_puller, "BUSY_EXIT_CODE"):
+                    self.skipTest(f"cd_puller lacks JO-73 BUSY_EXIT_CODE support: {JCV_OPS_PULLER}")
                 no_tg_env = iso["no_tg_env"]
                 tg_dispatches = iso["tg_dispatches"]
                 tg_sends = iso["tg_sends"]
@@ -1428,6 +1430,8 @@ class PodcastCdTest(unittest.TestCase):
                 _git(work, "remote", "add", "origin", str(remote_git))
                 _git(work, "push", "-u", "origin", "release/p3-drive-flow-v3")
                 sha_base = _git(work, "rev-parse", "HEAD")
+                (gate_rt / "releases" / sha_base).mkdir(parents=True, exist_ok=True)
+                (gate_rt / "current").symlink_to(gate_rt / "releases" / sha_base)
 
                 cd_root = base / "cd-root"
                 cd_root.mkdir()

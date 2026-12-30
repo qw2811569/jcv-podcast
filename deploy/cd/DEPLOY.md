@@ -16,7 +16,7 @@
    - **結束碼約定（JO-73，每 5 分鐘輪詢一次，`budget_sec = 900`）**：
      - `preflight`、`prepare_release` 回 **`75`**＝正在忙（排程在跑、鎖被佔、或已有維護標記），下一輪自動再試；回 **`76`**＝要人看過才裝（例如真檔重跑有差異還沒寫原因，或 `prev_sha` 不在主線上），通知一次，補完後自己接著裝。
      - `activate` 回 **`75`**＝一個檔都沒動、正在忙，且已收掉自己建的標記、日誌記成 `ABORTED`；已動過檔才失敗的一律照舊回 `1`（絕不回 `75`）。
-     - `preflight` 以唯讀方式檢查 6 支 `local.jcv.podcast.*` 與兩支鎖檔（`producer.lock`、`drive-receive.lock`，不建立鎖檔）；鎖檔不由 `deploy/cd.json` 的 `lock_files` 檢查，統一由 `preflight` 回 `75`，讓引擎計入 `WAIT_BUSY` 並在久等時通知。`activate` 在正式根等待排程與鎖檔的上限為 **120 秒**。
+     - `preflight` 以唯讀方式檢查 6 支 `local.jcv.podcast.*` 與兩支鎖檔（`producer.lock`、`drive-receive.lock`，不建立鎖檔）；鎖檔不由 `deploy/cd.json` 的 `lock_files` 檢查，統一由 `preflight` 回 `75`，讓引擎計入 `WAIT_BUSY` 並在久等時通知。`activate` 在正式根等待排程與鎖檔的上限為 **120 秒**。自動換版打開以後，手動安裝包動手前先把這個元件暫停。
    - 先保持 `enabled: false`，直到完成下方首次登記並通過 `--dry-run` 再開啟。
 3. **人工關卡與放行權責說明（依 JP-104 自動換版規則）**：
    - **「檢查一過就換」自動換版範圍**：凡已合併至 `release/p3-drive-flow-v3` 且五項 CI 全綠的提交，在非禁止窗內十分鐘內自動換上正式機，不再逐次問人、不再等特定白天時窗（包含隨程式更新重封的 `deploy/vm-runtime-manifest.json`、`**/*.schema.json`、`podcast/tools/vendor/**`、CI／文件改動）。

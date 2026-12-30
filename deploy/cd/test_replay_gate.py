@@ -131,6 +131,8 @@ if mode == "ok":
     )
     receipt["result"] = "pass" if good else "fail"
 (out_dir / (args.release + ".json")).write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\\n")
+if cfg.get("swap_inputs_sha"):
+    (Path(cfg["receipts_dir"]) / "inputs.sha256").write_text(cfg["swap_inputs_sha"] + "  swapped\\n")
 sys.exit(0 if receipt.get("result") == "pass" else 1)
 """,
         encoding="utf-8",
@@ -403,7 +405,6 @@ class ReplayGateTest(unittest.TestCase):
             self.assertIn("真檔換過了", proc.stdout)
             invoked = json.loads(env["args_file"].read_text(encoding="utf-8"))
             self.assertEqual(invoked["reasons"], [diff_ok])
-
         # Case 3: 換組 + 1 reasoned + 1 unreasoned -> 76, N=1, prints 真檔換過了, tick 2 still 76 without rerun
         with tempfile.TemporaryDirectory() as tmp:
             env = self._setup_env(Path(tmp))
@@ -549,6 +550,101 @@ class ReplayGateTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
             invoked = json.loads(env["args_file"].read_text(encoding="utf-8"))
             self.assertEqual(invoked["reasons"], [diff_ok])
+
+    def test_b2_m2_recheck_returns_75_on_concurrent_receipt_or_fixture_change(self) -> None:
+        # B2-1: receipt deleted after initial read -> 75, receipt stays absent; next tick reruns and returns 0
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail"),
+            }))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 76)
+            (env["state"] / f"reasons-{env['sha_a']}-{sha_b}.json").write_text(
+                json.dumps([{**diff_raw, "reason": "補上原因"}]), encoding="utf-8",
+            )
+            r_path = env["receipts"] / "formal-root" / f"{sha_b}.json"
+            orig_collect = replay_gate._collect_mainline_reasons
+
+            def _unlink_during_collect(*a, **kw):
+                res = orig_collect(*a, **kw)
+                r_path.unlink()
+                return res
+
+            with patch.object(replay_gate, "_collect_mainline_reasons", side_effect=_unlink_during_collect):
+                rc = replay_gate.main([
+                    "gate", f"--prev-sha={env['sha_a']}", "--sha", sha_b,
+                    "--source-dir", str(env["repo"]), "--runtime-root", str(env["rt"]),
+                    "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
+                    "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
+                    "--python-bin", sys.executable,
+                ])
+            self.assertEqual(rc, 75)
+            self.assertFalse(r_path.exists())
+            self.assertEqual(self._calls(env), 1)
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 0)
+            self.assertEqual(self._calls(env), 2)
+
+        # B2-2: receipt replaced with failed expectation after initial read -> 75, failed receipt preserved; next tick reruns and returns 1
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail"),
+            }))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 76)
+            (env["state"] / f"reasons-{env['sha_a']}-{sha_b}.json").write_text(
+                json.dumps([{**diff_raw, "reason": "補上原因"}]), encoding="utf-8",
+            )
+            r_path = env["receipts"] / "formal-root" / f"{sha_b}.json"
+            bad_receipt = _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail", expect_ok=False)
+            bad_text = json.dumps(bad_receipt)
+            orig_collect = replay_gate._collect_mainline_reasons
+
+            def _replace_during_collect(*a, **kw):
+                res = orig_collect(*a, **kw)
+                r_path.write_text(bad_text, encoding="utf-8")
+                return res
+
+            with patch.object(replay_gate, "_collect_mainline_reasons", side_effect=_replace_during_collect):
+                rc = replay_gate.main([
+                    "gate", f"--prev-sha={env['sha_a']}", "--sha", sha_b,
+                    "--source-dir", str(env["repo"]), "--runtime-root", str(env["rt"]),
+                    "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
+                    "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
+                    "--python-bin", sys.executable,
+                ])
+            self.assertEqual(rc, 75)
+            self.assertEqual(r_path.read_text(encoding="utf-8"), bad_text)
+            env["mode"].write_text(json.dumps({"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": bad_receipt}))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 1)
+            self.assertEqual(self._calls(env), 2)
+
+        # M2: inputs.sha256 changes during replay -> 75, old-group receipt not treated as pass; next tick reruns on new group -> 0
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            r_path = env["receipts"] / "formal-root" / f"{sha_b}.json"
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]), "swap_inputs_sha": OTHER_INPUTS_SHA,
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, inputs_sha=INPUTS_SHA, diffs=[], result="pass"),
+            }))
+            r1 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r1.returncode, 75, r1.stderr)
+            self.assertIn("真檔剛換組，下一輪再跑", r1.stdout)
+            self.assertEqual(json.loads(r_path.read_text(encoding="utf-8"))["inputs_sha256"], INPUTS_SHA)
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, inputs_sha=OTHER_INPUTS_SHA, diffs=[], result="pass"),
+            }))
+            r2 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+            self.assertEqual(self._calls(env), 2)
+            self.assertEqual(json.loads(r_path.read_text(encoding="utf-8"))["inputs_sha256"], OTHER_INPUTS_SHA)
 
 
 if __name__ == "__main__":
