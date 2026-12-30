@@ -9,6 +9,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[2]
 DOC_ROOTS = {'README.md', 'INDEX.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'LICENSE'}
 METADATA_ACTIONS = {'labeled', 'unlabeled', 'ready_for_review', 'converted_to_draft'}
+RELEASE_BRANCH_REF = 'refs/heads/release/p3-drive-flow-v3'
 
 
 def documentation_only(path):
@@ -47,6 +48,9 @@ def changed_paths(event_name, event, root=ROOT):
 
 
 def select(event_name, event, paths):
+    if event_name == 'push' and (event or {}).get('ref') == RELEASE_BRANCH_REF:
+        return {'runtime_changed': True, 'full_fast': True, 'run_heavy': True,
+                'reason': 'release branch push'}
     runtime = paths is None or not paths or any(not documentation_only(p) for p in paths)
     metadata = event_name == 'pull_request_review' or (
         event_name == 'pull_request' and event.get('action') in METADATA_ACTIONS)
@@ -69,6 +73,8 @@ def main():
     parser.add_argument('--paths-file', required=True)
     args = parser.parse_args()
     event = json.loads(Path(args.event_path).read_text())
+    if args.event_name == 'push' and not event.get('ref') and os.environ.get('GITHUB_REF'):
+        event['ref'] = os.environ['GITHUB_REF']
     paths = changed_paths(args.event_name, event)
     decision = select(args.event_name, event, paths)
     Path(args.paths_file).write_text(json.dumps(paths) + '\n')

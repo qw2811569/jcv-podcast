@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""Offline unit tests for deploy/cd/replay_gate.py (JP-104)."""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+REPLAY_GATE_PY = REPO_ROOT / "deploy" / "cd" / "replay_gate.py"
+
+spec = importlib.util.spec_from_file_location("replay_gate", REPLAY_GATE_PY)
+replay_gate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(replay_gate)
+
+INPUTS_SHA = "1" * 64
+OTHER_INPUTS_SHA = "9" * 64
+H0 = "a" * 64
+H1 = "b" * 64
+H2 = "c" * 64
+HX = "d" * 64
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _git(cwd: Path, *args: str) -> str:
+    proc = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {proc.stderr}")
+    return proc.stdout.strip()
+
+
+def _make_receipt(
+    target: str,
+    prev_sha: str,
+    sha: str,
+    *,
+    inputs_sha: str = INPUTS_SHA,
+    diffs: list[dict] | None = None,
+    result: str = "pass",
+    compared_ep82: int = 2,
+    expect_ok: bool = True,
+) -> dict:
+    return {
+        "schema": "jcv.podcast-replay/v1",
+        "target": target,
+        "release_sha": sha,
+        "baseline_sha": prev_sha,
+        "inputs_sha256": inputs_sha,
+        "episodes": ["EP82", "EP83", "EP84"],
+        "expected_outputs": {"EP82": 2, "EP83": 2, "EP84": 2},
+        "compared": {"EP82": compared_ep82, "EP83": 2, "EP84": 2},
+        "differences": diffs if diffs is not None else [],
+        "expectations": [
+            {"episode": "EP82", "name": "ok-82", "ok": expect_ok},
+            {"episode": "EP83", "name": "ok-83", "ok": True},
+            {"episode": "EP84", "name": "ok-84", "ok": True},
+        ],
+        "result": result,
+        "finished_at": "2026-12-31T04:00:00+08:00",
+    }
+
+
+def _write_fake_replay(script_path: Path, calls_file: Path, mode_file: Path, args_file: Path) -> None:
+    script_path.write_text(
+        f"""#!/usr/bin/env python3
+import argparse, json, sys, time
+from pathlib import Path
+
+calls_p = Path({str(calls_file)!r})
+n = int(calls_p.read_text()) if calls_p.exists() else 0
+calls_p.write_text(str(n + 1))
+
+p = argparse.ArgumentParser()
+p.add_argument("target")
+p.add_argument("--release", required=True)
+p.add_argument("--baseline", required=True)
+p.add_argument("--repo", required=True)
+p.add_argument("--reasons", required=True)
+args = p.parse_args()
+
+reasons_path = Path(args.reasons)
+if not reasons_path.is_file():
+    sys.stderr.write("missing reasons file\\n")
+    sys.exit(2)
+reasons = json.loads(reasons_path.read_text(encoding="utf-8"))
+Path({str(args_file)!r}).write_text(json.dumps({{"argv": sys.argv[1:], "reasons": reasons}}, ensure_ascii=False))
+
+cfg = json.loads(Path({str(mode_file)!r}).read_text())
+mode = cfg["mode"]
+if mode == "crash":
+    sys.stderr.write("boom\\n")
+    sys.exit(2)
+if mode == "timeout":
+    time.sleep(5)
+    sys.exit(0)
+if mode == "no_receipt":
+    sys.exit(0)
+
+out_dir = Path(cfg["receipts_dir"]) / args.target
+out_dir.mkdir(parents=True, exist_ok=True)
+receipt = dict(cfg["receipt"])
+receipt["target"] = args.target
+receipt["release_sha"] = args.release
+receipt["baseline_sha"] = args.baseline
+updated_diffs = []
+for d in receipt.get("differences", []):
+    why = next((r["reason"] for r in reasons if r["episode"] == d["episode"] and r["file"] == d["file"]
+                and r["old_sha256"] == d["old_sha256"] and r["new_sha256"] == d["new_sha256"] and r["reason"].strip()), None)
+    updated_diffs.append({{**d, "reason": why}})
+receipt["differences"] = updated_diffs
+if mode == "ok":
+    good = (
+        all(receipt["compared"].get(e, 0) >= receipt["expected_outputs"].get(e, 1) for e in receipt["episodes"])
+        and all(d["reason"] for d in updated_diffs)
+        and all(x.get("ok") is True for x in receipt["expectations"])
+    )
+    receipt["result"] = "pass" if good else "fail"
+(out_dir / (args.release + ".json")).write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\\n")
+sys.exit(0 if receipt.get("result") == "pass" else 1)
+""",
+        encoding="utf-8",
+    )
+    script_path.chmod(0o755)
+
+
+class ReplayGateTest(unittest.TestCase):
+    def _setup_env(self, base: Path) -> dict:
+        repo = base / "repo"
+        repo.mkdir(parents=True)
+        _git(repo, "init", "-b", "main")
+        _git(repo, "config", "user.email", "test@example.invalid")
+        _git(repo, "config", "user.name", "Test")
+        (repo / "deploy" / "cd").mkdir(parents=True)
+        manifest = {"schema": "podcast-vm-runtime/v1", "files": [{"path": "a.py", "sha256": H0}]}
+        (repo / "deploy" / "vm-runtime-manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
+        (repo / "a.py").write_text("v1\n", encoding="utf-8")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-m", "A")
+        sha_a = _git(repo, "rev-parse", "HEAD")
+
+        rt = base / "rt"
+        rt.mkdir()
+        receipts = base / "receipts"
+        receipts.mkdir()
+        (receipts / "inputs.sha256").write_text(f"{INPUTS_SHA}  fixtures\n", encoding="utf-8")
+        state = base / "state"
+        state.mkdir()
+        calls = base / "calls.txt"
+        mode = base / "mode.json"
+        args_file = base / "args.json"
+        script = base / "replay.py"
+        _write_fake_replay(script, calls, mode, args_file)
+        return {
+            "repo": repo, "sha_a": sha_a, "rt": rt, "receipts": receipts,
+            "state": state, "calls": calls, "mode": mode, "args_file": args_file, "script": script,
+        }
+
+    def _commit_manifest_and_result(
+        self, repo: Path, tag: str, file_hash: str, diffs: list[dict], *, fixture_set: str = INPUTS_SHA,
+    ) -> str:
+        (repo / "a.py").write_text(f"{tag}\n", encoding="utf-8")
+        manifest = {"schema": "podcast-vm-runtime/v1", "files": [{"path": "a.py", "sha256": file_hash}]}
+        m_bytes = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+        (repo / "deploy" / "vm-runtime-manifest.json").write_bytes(m_bytes)
+        res_doc = {
+            "schema": "jcv.podcast-replay-result/v1",
+            "vm_runtime_manifest_sha256": _sha256_bytes(m_bytes),
+            "fixture_set": fixture_set,
+            "differences": diffs,
+        }
+        (repo / "deploy" / "cd" / "replay-result.json").write_text(json.dumps(res_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-m", f"commit {tag}")
+        return _git(repo, "rev-parse", "HEAD")
+
+    def _run_cli(self, env: dict, prev_sha: str, sha: str, *, timeout: str = "10") -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [
+                sys.executable, "-I", "-B", str(REPLAY_GATE_PY), "gate",
+                f"--prev-sha={prev_sha}", "--sha", sha,
+                "--source-dir", str(env["repo"]),
+                "--runtime-root", str(env["rt"]),
+                "--repo-dir", str(env["repo"]),
+                "--replay-script", str(env["script"]),
+                "--receipts-dir", str(env["receipts"]),
+                "--state-dir", str(env["state"]),
+                "--python-bin", sys.executable,
+                "--timeout-sec", timeout,
+            ],
+            capture_output=True, text=True, check=False,
+        )
+
+    def _calls(self, env: dict) -> int:
+        return int(env["calls"].read_text()) if env["calls"].exists() else 0
+
+    def test_existing_valid_receipt_skips_replay(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            r_dir = env["receipts"] / "formal-root"
+            r_dir.mkdir(parents=True)
+            (r_dir / f"{sha_b}.json").write_text(json.dumps(_make_receipt("formal-root", env["sha_a"], sha_b)), encoding="utf-8")
+            proc = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(self._calls(env), 0)
+
+    def test_zero_diffs_passes_and_runs_once(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            env["mode"].write_text(json.dumps({"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b)}))
+            proc = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(self._calls(env), 1)
+
+    def test_matching_pr_reason_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            diff_ok = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "欄位新增"}
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [diff_ok])
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[{**diff_ok, "reason": None}], result="fail"),
+            }))
+            proc = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(self._calls(env), 1)
+            invoked = json.loads(env["args_file"].read_text(encoding="utf-8"))
+            for flag in ("--baseline", "--release", "--repo", "--reasons"):
+                self.assertIn(flag, invoked["argv"])
+            self.assertEqual(invoked["reasons"], [diff_ok])
+            saved = json.loads((env["receipts"] / "formal-root" / f"{sha_b}.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["result"], "pass")
+            self.assertEqual(saved["differences"][0]["reason"], "欄位新增")
+
+    def test_unreasoned_diff_returns_76_caches_no_rerun_then_resolves(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail"),
+            }))
+            r1 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r1.returncode, 76, r1.stderr)
+            self.assertEqual(r1.stdout.strip().splitlines()[-1], "有 1 個檔跟上一版不一樣，還沒寫原因")
+            self.assertEqual(self._calls(env), 1)
+
+            r2 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r2.returncode, 76, r2.stderr)
+            self.assertEqual(self._calls(env), 1, "second tick must NOT rerun replay.py")
+
+            # Supplement reason externally -> third tick passes WITHOUT rerunning replay.py
+            supp = env["state"] / f"reasons-{env['sha_a']}-{sha_b}.json"
+            supp.write_text(json.dumps([{**diff_raw, "reason": "補上原因"}]), encoding="utf-8")
+            r3 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r3.returncode, 0, r3.stderr)
+            self.assertEqual(self._calls(env), 1)
+            self.assertFalse((env["state"] / f"pending-{env['sha_a']}-{sha_b}.json").exists())
+
+    def test_reason_fingerprint_mismatch_returns_76(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(
+                env["repo"], "B", H1,
+                [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": HX, "reason": "舊指紋"}],
+            )
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b,
+                                         diffs=[{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}], result="fail"),
+            }))
+            proc = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(proc.returncode, 76, proc.stderr)
+
+    def test_program_errors_and_timeout_exit_1(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            for case_name, payload, timeout in (
+                ("crash", {"mode": "crash", "receipts_dir": str(env["receipts"]), "receipt": {}}, "10"),
+                ("no_receipt", {"mode": "no_receipt", "receipts_dir": str(env["receipts"]), "receipt": {}}, "10"),
+                ("short_compared", {"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, compared_ep82=1)}, "10"),
+                ("bad_expectation", {"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, expect_ok=False)}, "10"),
+                ("timeout", {"mode": "timeout", "receipts_dir": str(env["receipts"]), "receipt": {}}, "1"),
+            ):
+                with self.subTest(case=case_name):
+                    env["mode"].write_text(json.dumps(payload))
+                    proc = self._run_cli(env, env["sha_a"], sha_b, timeout=timeout)
+                    self.assertEqual(proc.returncode, 1, f"{case_name}: out={proc.stdout} err={proc.stderr}")
+
+    def test_multi_commit_first_parent_chaining_amendment_and_off_mainline(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(
+                env["repo"], "B", H1,
+                [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "第一步"}],
+            )
+            # Amend same manifest hash with refined reason
+            sha_b2 = self._commit_manifest_and_result(
+                env["repo"], "B2", H1,
+                [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "第一步修正"}],
+            )
+            sha_c = self._commit_manifest_and_result(
+                env["repo"], "C", H2,
+                [{"episode": "EP84", "file": "out.json", "old_sha256": H1, "new_sha256": H2, "reason": "第二步"}],
+            )
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_c,
+                                         diffs=[{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H2, "reason": None}], result="fail"),
+            }))
+            proc = self._run_cli(env, env["sha_a"], sha_c)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            invoked = json.loads(env["args_file"].read_text(encoding="utf-8"))
+            self.assertEqual(invoked["reasons"], [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H2, "reason": "第一步修正；第二步"}])
+            saved = json.loads((env["receipts"] / "formal-root" / f"{sha_c}.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["differences"][0]["reason"], "第一步修正；第二步")
+
+            # Disconnected chain (H1 != HX) -> 76
+            env_disc = self._setup_env(Path(tmp) / "disc")
+            self._commit_manifest_and_result(
+                env_disc["repo"], "B", H1,
+                [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "第一步"}],
+            )
+            sha_c_bad = self._commit_manifest_and_result(
+                env_disc["repo"], "C", H2,
+                [{"episode": "EP84", "file": "out.json", "old_sha256": HX, "new_sha256": H2, "reason": "斷鏈"}],
+            )
+            env_disc["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env_disc["receipts"]),
+                "receipt": _make_receipt("formal-root", env_disc["sha_a"], sha_c_bad,
+                                         diffs=[{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H2, "reason": None}], result="fail"),
+            }))
+            disc_proc = self._run_cli(env_disc, env_disc["sha_a"], sha_c_bad)
+            self.assertEqual(disc_proc.returncode, 76, disc_proc.stderr)
+
+            # prev_sha off --first-parent mainline -> 76
+            _git(env["repo"], "checkout", "-b", "side", sha_b)
+            (env["repo"] / "side.txt").write_text("side\n", encoding="utf-8")
+            _git(env["repo"], "add", "side.txt")
+            _git(env["repo"], "commit", "-m", "side")
+            side_sha = _git(env["repo"], "rev-parse", "HEAD")
+            _git(env["repo"], "checkout", "main")
+            off_proc = self._run_cli(env, side_sha, sha_c)
+            self.assertEqual(off_proc.returncode, 76, off_proc.stderr)
+            self.assertIn("主線", off_proc.stdout)
+            self.assertTrue(sha_b2)
+
+    def test_fixture_set_mismatch_returns_76(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            diff_ok = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "原因"}
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [diff_ok], fixture_set=OTHER_INPUTS_SHA)
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[{**diff_ok, "reason": None}], result="fail"),
+            }))
+            proc = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(proc.returncode, 76, proc.stderr)
+            self.assertIn("真檔換過了", proc.stdout)
+            invoked = json.loads(env["args_file"].read_text(encoding="utf-8"))
+            self.assertEqual(invoked["reasons"], [], "mismatched fixture_set must pass empty reasons to replay.py")
+            # Second tick must STILL return 76 and must NOT re-run replay.py
+            proc2 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(proc2.returncode, 76, proc2.stderr)
+            self.assertIn("真檔換過了", proc2.stdout)
+            self.assertEqual(self._calls(env), 1)
+
+    def test_check_pr_validation_cases(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "deploy" / "cd").mkdir(parents=True)
+            manifest = {"schema": "podcast-vm-runtime/v1", "files": [{"path": "a.py", "sha256": H0}]}
+            m_bytes = (json.dumps(manifest) + "\n").encode("utf-8")
+            (root / "deploy" / "vm-runtime-manifest.json").write_bytes(m_bytes)
+            m_sha = _sha256_bytes(m_bytes)
+            res_p = root / "deploy" / "cd" / "replay-result.json"
+
+            # Missing result file -> fail
+            ok, _ = replay_gate.check_pr(root)
+            self.assertFalse(ok)
+
+            # Valid unchanged manifest -> pass
+            valid = {"schema": "jcv.podcast-replay-result/v1", "vm_runtime_manifest_sha256": m_sha, "fixture_set": INPUTS_SHA, "differences": []}
+            res_p.write_text(json.dumps(valid), encoding="utf-8")
+            self.assertEqual(replay_gate.check_pr(root)[0], True)
+
+            # Missing reason / blank reason -> fail
+            for bad_diff in (
+                {"episode": "EP84", "file": "f", "old_sha256": H0, "new_sha256": H1},
+                {"episode": "EP84", "file": "f", "old_sha256": H0, "new_sha256": H1, "reason": "   "},
+            ):
+                res_p.write_text(json.dumps({**valid, "differences": [bad_diff]}), encoding="utf-8")
+                self.assertFalse(replay_gate.check_pr(root)[0])
+
+            # Manifest changed with stale result -> fail
+            m2 = {"schema": "podcast-vm-runtime/v1", "files": [{"path": "a.py", "sha256": H1}]}
+            (root / "deploy" / "vm-runtime-manifest.json").write_text(json.dumps(m2) + "\n", encoding="utf-8")
+            res_p.write_text(json.dumps(valid), encoding="utf-8")
+            self.assertFalse(replay_gate.check_pr(root)[0])
+
+            # replay-result.json listed inside manifest -> fail
+            m3 = {"schema": "podcast-vm-runtime/v1", "files": [{"path": "deploy/cd/replay-result.json", "sha256": H0}]}
+            m3_bytes = (json.dumps(m3) + "\n").encode("utf-8")
+            (root / "deploy" / "vm-runtime-manifest.json").write_bytes(m3_bytes)
+            res_p.write_text(json.dumps({**valid, "vm_runtime_manifest_sha256": _sha256_bytes(m3_bytes)}), encoding="utf-8")
+            self.assertFalse(replay_gate.check_pr(root)[0])
+
+    def test_mutation_unreasoned_cannot_return_zero(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail"),
+            }))
+            with patch.object(replay_gate, "EXIT_NEEDS_HUMAN", 0):
+                rc = replay_gate.main([
+                    "gate", f"--prev-sha={env['sha_a']}", "--sha", sha_b,
+                    "--source-dir", str(env["repo"]), "--runtime-root", str(env["rt"]),
+                    "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
+                    "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
+                ])
+            self.assertEqual(rc, 0)
+            real = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(real.returncode, 76)
+
+
+if __name__ == "__main__":
+    unittest.main()
