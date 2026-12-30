@@ -1,5 +1,6 @@
 {
   "deploy/cd/test_release.py": {"group": "fast"},
+  "deploy/cd/test_replay_gate.py": {"group": "fast"},
   "deploy/legacy-exclusion/test_legacy_exclusion.py": {"group": "fast"},
   "deploy/prepare-transcript-feed.test.py": {"group": "rest", "tmpdir": "cache"},
   "deploy/prod-controller/test_controller.py": {"group": "fast"},

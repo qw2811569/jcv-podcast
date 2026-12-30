@@ -4,68 +4,77 @@
   "release_branch": "release/p3-drive-flow-v3",
   "required_checks": [
     "fast",
+    "tests-rest (1)",
+    "tests-rest (2)",
+    "tests-local",
     "app-python313"
   ],
   "blackout_windows": [
     {
       "kind": "weekly",
-      "weekdays": ["wed", "fri"],
-      "start": "15:00",
-      "end": "19:30",
-      "reason": "週三／週五錄音與放料窗（jcv-podcast-drive-feed 15:35/18:40、local.jcv.podcast.postclose 15:01–18:00、local.jcv.podcast.biaotai-preview 五 16:10–18:25、local.jcv.podcast.mainline-weekly 五 16:30/18:30）"
+      "weekdays": ["tue"],
+      "start": "18:15",
+      "end": "21:00",
+      "reason": "週二盤後與錄前檢查窗"
+    },
+    {
+      "kind": "weekly",
+      "weekdays": ["thu"],
+      "start": "18:20",
+      "end": "21:00",
+      "reason": "週四盤後與錄前檢查窗"
+    },
+    {
+      "kind": "weekly",
+      "weekdays": ["wed"],
+      "start": "13:35",
+      "end": "21:00",
+      "reason": "週三盤後、錄音與放料窗"
     },
     {
       "kind": "weekly",
       "weekdays": ["fri"],
-      "start": "19:30",
+      "start": "13:35",
       "end": "23:00",
-      "reason": "local.jcv.podcast.mainline-weekly 週五 18:30 晚輪延長保護，涵蓋選股最長四小時及前後作業"
+      "reason": "週五盤後、放料與選股延長保護窗（選股最長四小時）"
     },
     {
       "kind": "weekly",
-      "weekdays": ["tue", "thu"],
-      "start": "18:20",
-      "end": "21:00",
-      "reason": "週二／週四盤後與錄前檢查窗（local.jcv.podcast.postclose 二 18:30/20:30、四 18:30；local.jcv.podcast.recording-preflight 二/四 20:00）"
+      "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "start": "22:20",
+      "end": "00:20",
+      "reason": "每日夜間結算與跨日保護窗"
     },
     {
       "kind": "weekly",
       "weekdays": ["wed", "fri"],
       "start": "09:20",
       "end": "09:50",
-      "reason": "週三／週五早間錄前檢查窗（local.jcv.podcast.recording-preflight 09:30）"
+      "reason": "早間錄前檢查窗"
     },
     {
       "kind": "weekly",
       "weekdays": ["wed", "fri"],
       "start": "12:20",
       "end": "12:50",
-      "reason": "週三／週五午間錄前檢查窗（local.jcv.podcast.recording-preflight 12:30）"
+      "reason": "午間錄前檢查窗"
     },
     {
       "kind": "weekly",
       "weekdays": ["sat"],
       "start": "00:00",
       "end": "02:00",
-      "reason": "週六主線截止檢查窗（local.jcv.podcast.mainline-deadline 00:05–01:35）"
+      "reason": "週六主線截止檢查窗"
     }
   ],
   "manual_gate_paths": [
     "deploy/cd.json",
+    "deploy/cd/release.py",
+    "deploy/cd/manual/**",
+    "**/*.plist",
+    ".host-runtime/**",
     "deploy/runtime-external-inputs.json",
     "deploy/drive-candidate-runtime.production.json",
-    "deploy/check-runtime-closure.py",
-    "deploy/cd/**",
-    "deploy/install-*.py",
-    "deploy/prepare-*.py",
-    "deploy/systemd-user*/**",
-    "deploy/prod-controller/**",
-    "deploy/legacy-exclusion/**",
-    ".host-runtime/**",
-    ".github/workflows/**",
-    "scripts/ci/**",
-    "**/*.plist",
-    "package.json",
     "package-lock.json"
   ],
   "components": [
@@ -89,13 +98,9 @@
         "package.json",
         "package-lock.json"
       ],
-      "budget_sec": 180,
+      "budget_sec": 1200,
       "keep_releases": 5,
       "maintenance_marker": true,
-      "lock_files": [
-        "/Volumes/JCV-Projects/runtime/jcv-podcast/podcast/.tmp/post-close/producer.lock",
-        "/Volumes/JCV-Projects/runtime/jcv-podcast/podcast/data/drive-receive.lock"
-      ],
       "preflight": [
         [
           "/usr/bin/python3",
@@ -111,6 +116,22 @@
         ]
       ],
       "prepare_release": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{source_dir}/deploy/cd/replay_gate.py",
+          "gate",
+          "--prev-sha={prev_sha}",
+          "--sha",
+          "{sha}",
+          "--source-dir",
+          "{source_dir}",
+          "--runtime-root",
+          "{runtime_root}",
+          "--repo",
+          "{repo}"
+        ],
         [
           "/usr/bin/python3",
           "-I",
@@ -176,7 +197,9 @@
           "--target",
           "{prev_release_dir}",
           "--link",
-          "{current_link}"
+          "{current_link}",
+          "--lock-wait-sec",
+          "120"
         ]
       ],
       "natural_acceptance": [

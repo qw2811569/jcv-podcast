@@ -129,6 +129,11 @@ jobs:
       - name: Mac-mini pull CD lifecycle and contract checks
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/cd/test_release.py -v
+      - name: Replay gate unit tests and PR replay-result check
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          python3 deploy/cd/test_replay_gate.py -v
+          python3 deploy/cd/replay_gate.py check-pr
       - name: Production deploy controller on a package built from Git
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/prod-controller/test_controller.py

@@ -24,12 +24,14 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RELEASE_PY = REPO_ROOT / "deploy" / "cd" / "release.py"
 CD_JSON = REPO_ROOT / "deploy" / "cd.json"
-JCV_OPS_PULLER = Path("/Volumes/JCV-Projects/app/jcv-ops/macmini/cd-puller/cd_puller.py")
+JCV_OPS_PULLER = Path(os.environ.get("JCV_OPS_PULLER_PATH") or "/Volumes/JCV-Projects/app/jcv-ops/macmini/cd-puller/cd_puller.py")
 
 spec = importlib.util.spec_from_file_location("cd_release", RELEASE_PY)
 cd_release = importlib.util.module_from_spec(spec)
@@ -439,7 +441,10 @@ def _isolated_cd_puller(base: Path):
                 "api_calls": 0,
                 "check_runs": [
                     {"id": 1, "name": "fast", "status": "completed", "conclusion": "success"},
-                    {"id": 2, "name": "app-python313", "status": "completed", "conclusion": "success"},
+                    {"id": 2, "name": "tests-rest (1)", "status": "completed", "conclusion": "success"},
+                    {"id": 3, "name": "tests-rest (2)", "status": "completed", "conclusion": "success"},
+                    {"id": 4, "name": "tests-local", "status": "completed", "conclusion": "success"},
+                    {"id": 5, "name": "app-python313", "status": "completed", "conclusion": "success"},
                 ],
             }
 
@@ -472,28 +477,18 @@ class PodcastCdTest(unittest.TestCase):
         self.assertEqual(contract["schema"], "jcv.cd-contract/v1")
         self.assertEqual(contract["repo"], "qw2811569/jcv-podcast")
         self.assertEqual(contract["release_branch"], "release/p3-drive-flow-v3")
-        self.assertEqual(contract["required_checks"], ["fast", "app-python313"])
-        for gate in (
+        self.assertEqual(contract["required_checks"], ["fast", "tests-rest (1)", "tests-rest (2)", "tests-local", "app-python313"])
+        expected_gates = [
             "deploy/cd.json",
-            ".host-runtime/**",
-            "deploy/cd/**",
-            ".github/workflows/**",
-            "scripts/ci/**",
+            "deploy/cd/release.py",
+            "deploy/cd/manual/**",
             "**/*.plist",
-            "package.json",
-            "package-lock.json",
+            ".host-runtime/**",
             "deploy/runtime-external-inputs.json",
             "deploy/drive-candidate-runtime.production.json",
-            "deploy/systemd-user*/**",
-        ):
-            self.assertIn(gate, contract["manual_gate_paths"])
-        for auto_path in (
-            "deploy/vm-runtime-manifest.json",
-            "podcast/tools/cowork-brief.schema.json",
-            "**/*.schema.json",
-            "podcast/tools/vendor/**",
-        ):
-            self.assertNotIn(auto_path, contract["manual_gate_paths"])
+            "package-lock.json",
+        ]
+        self.assertEqual(contract["manual_gate_paths"], expected_gates)
 
         gates = list(contract["manual_gate_paths"])
         for non_gate in (
@@ -501,27 +496,37 @@ class PodcastCdTest(unittest.TestCase):
             "deploy/vm-runtime-manifest.json",
             "podcast/tools/cowork-brief.schema.json",
             "podcast/tools/vendor/cowork-brief-validator.mjs",
+            "scripts/ci/ci_scope.py",
+            ".github/workflows/podcast-ci.yml",
+            "deploy/cd/DEPLOY.md",
+            "deploy/cd/replay-result.json",
+            "package.json",
+            "deploy/systemd-user/jcv-podcast-drive-feed.service",
         ):
             self.assertFalse(any(_vendored_match_path_pattern(non_gate, pat) for pat in gates), non_gate)
         for gated in (
+            "deploy/cd.json",
+            "deploy/cd/release.py",
+            "deploy/cd/manual/migration.md",
             "deploy/launchd/local.jcv.podcast.new.plist",
             "local.jcv.podcast.root.plist",
             ".host-runtime/bin/jcv-podcast-lane.sh",
+            "deploy/runtime-external-inputs.json",
+            "deploy/drive-candidate-runtime.production.json",
             "package-lock.json",
-            "deploy/cd/release.py",
-            "scripts/ci/ci_scope.py",
-            "scripts/ci/jcv-p3-ci-runner.service",
-            "deploy/systemd-user/jcv-podcast-drive-feed.service",
-            "deploy/systemd-user-formal/jcv-podcast-drive-receive.service",
-            "deploy/systemd-user-extra/new.timer",
         ):
             self.assertTrue(any(_vendored_match_path_pattern(gated, pat) for pat in gates), gated)
 
         comp = contract["components"][0]
         self.assertTrue(comp["maintenance_marker"])
-        self.assertEqual(comp["budget_sec"], 180)
+        self.assertNotIn("lock_files", comp)
+        self.assertEqual(comp["budget_sec"], 1200)
+        self.assertIn("replay_gate.py", " ".join(comp["prepare_release"][0]))
         self.assertLess(cd_release.DEFAULT_HEALTHCHECK_TIMEOUT_SEC, 60.0)
         self.assertIn("--prev-sha={prev_sha}", comp["activate"][0])
+        rb_cmd = comp["rollback"][0]
+        self.assertIn("--lock-wait-sec", rb_cmd)
+        self.assertEqual(rb_cmd[rb_cmd.index("--lock-wait-sec") + 1], "120")
 
         # Verify release.py has no --sync-live, no --allow-existing-link, no test kill hook, and uses os.link (m3, m4, m8)
         release_src = RELEASE_PY.read_text(encoding="utf-8")
@@ -537,28 +542,41 @@ class PodcastCdTest(unittest.TestCase):
 
         windows = contract["blackout_windows"]
         cases = [
-            ("wed_drive_feed", datetime(2026, 12, 16, 15, 35, tzinfo=TAIPEI_TZ), False),
-            ("fri_mainline_first", datetime(2026, 12, 18, 16, 30, tzinfo=TAIPEI_TZ), False),
-            ("fri_mainline_second", datetime(2026, 12, 18, 18, 30, tzinfo=TAIPEI_TZ), False),
-            ("fri_mainline_late", datetime(2026, 12, 18, 22, 30, tzinfo=TAIPEI_TZ), False),
-            ("fri_after_mainline", datetime(2026, 12, 18, 23, 5, tzinfo=TAIPEI_TZ), True),
-            ("wed_no_mainline", datetime(2026, 12, 16, 20, 0, tzinfo=TAIPEI_TZ), True),
-            ("fri_biaotai", datetime(2026, 12, 18, 17, 0, tzinfo=TAIPEI_TZ), False),
-            ("tue_postclose_1", datetime(2026, 12, 15, 18, 30, tzinfo=TAIPEI_TZ), False),
-            ("tue_postclose_2", datetime(2026, 12, 15, 20, 30, tzinfo=TAIPEI_TZ), False),
-            ("thu_postclose", datetime(2026, 12, 17, 18, 30, tzinfo=TAIPEI_TZ), False),
-            ("thu_preflight", datetime(2026, 12, 17, 20, 0, tzinfo=TAIPEI_TZ), False),
-            ("wed_preflight_am", datetime(2026, 12, 16, 9, 30, tzinfo=TAIPEI_TZ), False),
-            ("fri_preflight_noon", datetime(2026, 12, 18, 12, 30, tzinfo=TAIPEI_TZ), False),
-            ("sat_mainline", datetime(2026, 12, 19, 0, 50, tzinfo=TAIPEI_TZ), False),
-            ("wed_budget_edge", datetime(2026, 12, 16, 14, 58, tzinfo=TAIPEI_TZ), False),
-            ("thu_daytime", datetime(2026, 12, 17, 10, 15, tzinfo=TAIPEI_TZ), True),
-            ("sun_daytime", datetime(2026, 12, 20, 14, 15, tzinfo=TAIPEI_TZ), True),
+            ("tue_open_1815", datetime(2026, 12, 15, 18, 15, tzinfo=TAIPEI_TZ), False, True),
+            ("tue_postclose_2", datetime(2026, 12, 15, 20, 30, tzinfo=TAIPEI_TZ), False, True),
+            ("thu_1759_ok", datetime(2026, 12, 17, 17, 59, tzinfo=TAIPEI_TZ), True, False),
+            ("thu_1800_budget", datetime(2026, 12, 17, 18, 0, tzinfo=TAIPEI_TZ), False, False),
+            ("thu_1819_budget", datetime(2026, 12, 17, 18, 19, tzinfo=TAIPEI_TZ), False, False),
+            ("thu_1820_blk", datetime(2026, 12, 17, 18, 20, tzinfo=TAIPEI_TZ), False, True),
+            ("thu_preflight", datetime(2026, 12, 17, 20, 0, tzinfo=TAIPEI_TZ), False, True),
+            ("thu_daytime", datetime(2026, 12, 17, 10, 15, tzinfo=TAIPEI_TZ), True, False),
+            ("wed_1335_blk", datetime(2026, 12, 16, 13, 35, tzinfo=TAIPEI_TZ), False, True),
+            ("wed_drive_feed", datetime(2026, 12, 16, 15, 35, tzinfo=TAIPEI_TZ), False, True),
+            ("wed_2059_blk", datetime(2026, 12, 16, 20, 59, tzinfo=TAIPEI_TZ), False, True),
+            ("wed_2100_ok", datetime(2026, 12, 16, 21, 0, tzinfo=TAIPEI_TZ), True, False),
+            ("wed_preflight_am", datetime(2026, 12, 16, 9, 30, tzinfo=TAIPEI_TZ), False, True),
+            ("fri_preflight_noon", datetime(2026, 12, 18, 12, 30, tzinfo=TAIPEI_TZ), False, True),
+            ("fri_1335_blk", datetime(2026, 12, 18, 13, 35, tzinfo=TAIPEI_TZ), False, True),
+            ("fri_2100_blk", datetime(2026, 12, 18, 21, 0, tzinfo=TAIPEI_TZ), False, True),
+            ("fri_2259_blk", datetime(2026, 12, 18, 22, 59, tzinfo=TAIPEI_TZ), False, True),
+            ("fri_2300_nightly", datetime(2026, 12, 18, 23, 0, tzinfo=TAIPEI_TZ), False, True),
+            ("sat_0019_blk", datetime(2026, 12, 19, 0, 19, tzinfo=TAIPEI_TZ), False, True),
+            ("sat_0159_blk", datetime(2026, 12, 19, 1, 59, tzinfo=TAIPEI_TZ), False, True),
+            ("sat_0200_ok", datetime(2026, 12, 19, 2, 0, tzinfo=TAIPEI_TZ), True, False),
+            ("nye_2159_ok", datetime(2026, 12, 31, 21, 59, tzinfo=TAIPEI_TZ), True, False),
+            ("nye_2200_budget", datetime(2026, 12, 31, 22, 0, tzinfo=TAIPEI_TZ), False, False),
+            ("nye_2220_blk", datetime(2026, 12, 31, 22, 20, tzinfo=TAIPEI_TZ), False, True),
+            ("nye_2359_blk", datetime(2026, 12, 31, 23, 59, tzinfo=TAIPEI_TZ), False, True),
+            ("nyd_0000_blk", datetime(2027, 1, 1, 0, 0, tzinfo=TAIPEI_TZ), False, True),
+            ("nyd_0019_blk", datetime(2027, 1, 1, 0, 19, tzinfo=TAIPEI_TZ), False, True),
+            ("nyd_0020_ok", datetime(2027, 1, 1, 0, 20, tzinfo=TAIPEI_TZ), True, False),
+            ("sun_daytime", datetime(2026, 12, 20, 14, 15, tzinfo=TAIPEI_TZ), True, False),
         ]
-        for label, dt, expected_allowed in cases:
+        for label, dt, expected_allowed, expected_in_blk in cases:
             dt_utc = dt.astimezone(timezone.utc)
             v_res = _vendored_evaluate_blackout(dt_utc, windows, comp["budget_sec"])
             self.assertEqual(v_res["allowed"], expected_allowed, f"{label}: {v_res}")
+            self.assertEqual(v_res["in_blackout"], expected_in_blk, f"{label}: {v_res}")
 
     def test_real_cd_puller_blackout_and_gate_matcher_parity(self) -> None:
         if not JCV_OPS_PULLER.is_file():
@@ -578,24 +596,26 @@ class PodcastCdTest(unittest.TestCase):
                     "deploy/vm-runtime-manifest.json",
                     "podcast/tools/cowork-brief.schema.json",
                     "podcast/tools/vendor/cowork-brief-validator.mjs",
+                    "deploy/cd/manual/migration.md",
+                    "deploy/cd/replay-result.json",
                     "deploy/launchd/local.jcv.podcast.new.plist",
                     "local.jcv.podcast.root.plist",
                     ".host-runtime/bin/jcv-podcast-lane.sh",
                     "package-lock.json",
                     "deploy/cd/release.py",
                     "scripts/ci/ci_scope.py",
-                    "scripts/ci/jcv-p3-ci-runner.service",
                     "deploy/systemd-user/jcv-podcast-drive-feed.service",
-                    "deploy/systemd-user-formal/jcv-podcast-drive-receive.service",
-                    "deploy/systemd-user-extra/new.timer",
                 ):
                     for pat in gates:
                         self.assertEqual(_vendored_match_path_pattern(sample, pat), cd_puller.match_path_pattern(sample, pat), f"{sample} vs {pat}")
 
                 for label, dt in (
-                    ("wed_drive_feed", datetime(2026, 12, 16, 15, 35, tzinfo=TAIPEI_TZ)),
-                    ("fri_biaotai", datetime(2026, 12, 18, 17, 0, tzinfo=TAIPEI_TZ)),
-                    ("wed_budget_edge", datetime(2026, 12, 16, 14, 58, tzinfo=TAIPEI_TZ)),
+                    ("thu_1819", datetime(2026, 12, 17, 18, 19, tzinfo=TAIPEI_TZ)),
+                    ("thu_1820", datetime(2026, 12, 17, 18, 20, tzinfo=TAIPEI_TZ)),
+                    ("fri_2259", datetime(2026, 12, 18, 22, 59, tzinfo=TAIPEI_TZ)),
+                    ("sat_0159", datetime(2026, 12, 19, 1, 59, tzinfo=TAIPEI_TZ)),
+                    ("nye_2359", datetime(2026, 12, 31, 23, 59, tzinfo=TAIPEI_TZ)),
+                    ("nyd_0020", datetime(2027, 1, 1, 0, 20, tzinfo=TAIPEI_TZ)),
                     ("thu_daytime", datetime(2026, 12, 17, 10, 15, tzinfo=TAIPEI_TZ)),
                 ):
                     dt_utc = dt.astimezone(timezone.utc)
@@ -1368,6 +1388,8 @@ class PodcastCdTest(unittest.TestCase):
             base = Path(tmp)
             with _isolated_cd_puller(base) as iso:
                 cd_puller = iso["mod"]
+                if not hasattr(cd_puller, "BUSY_EXIT_CODE"):
+                    self.skipTest(f"cd_puller lacks JO-73 BUSY_EXIT_CODE support: {JCV_OPS_PULLER}")
                 no_tg_env = iso["no_tg_env"]
                 tg_dispatches = iso["tg_dispatches"]
                 tg_sends = iso["tg_sends"]
@@ -1394,10 +1416,6 @@ class PodcastCdTest(unittest.TestCase):
                 gate_rt.mkdir()
                 c_doc = json.loads(CD_JSON.read_text(encoding="utf-8"))
                 c_doc["components"][0]["runtime_root"] = str(gate_rt)
-                c_doc["components"][0]["lock_files"] = [
-                    str(gate_rt / "podcast/.tmp/post-close/producer.lock"),
-                    str(gate_rt / "podcast/data/drive-receive.lock"),
-                ]
                 (work / "deploy").mkdir(parents=True, exist_ok=True)
                 (work / "deploy/cd.json").write_text(json.dumps(c_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 contract_sha = hashlib.sha256((work / "deploy/cd.json").read_bytes()).hexdigest()
@@ -1418,6 +1436,8 @@ class PodcastCdTest(unittest.TestCase):
                 _git(work, "remote", "add", "origin", str(remote_git))
                 _git(work, "push", "-u", "origin", "release/p3-drive-flow-v3")
                 sha_base = _git(work, "rev-parse", "HEAD")
+                (gate_rt / "releases" / sha_base).mkdir(parents=True, exist_ok=True)
+                (gate_rt / "current").symlink_to(gate_rt / "releases" / sha_base)
 
                 cd_root = base / "cd-root"
                 cd_root.mkdir()
@@ -1474,26 +1494,24 @@ class PodcastCdTest(unittest.TestCase):
                 wed_blk = datetime(2026, 12, 16, 16, 0, tzinfo=TAIPEI_TZ).astimezone(timezone.utc)
                 fri_blk = datetime(2026, 12, 18, 16, 0, tzinfo=TAIPEI_TZ).astimezone(timezone.utc)
 
-                res_open = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=180)
+                res_open = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=1200)
                 self.assertEqual(res_open["repos"][0]["status"], "WOULD_DEPLOY", res_open)
                 self.assertEqual(res_open["repos"][0]["prev_sha"], sha_base, res_open)
-                res_wed = cd_puller.run_once(reg, now_utc=wed_blk, dry_run=True, budget_sec=180)
+                res_wed = cd_puller.run_once(reg, now_utc=wed_blk, dry_run=True, budget_sec=1200)
                 self.assertEqual(res_wed["repos"][0]["status"], "WAIT_WINDOW", res_wed)
-                res_fri = cd_puller.run_once(reg, now_utc=fri_blk, dry_run=True, budget_sec=180)
+                res_fri = cd_puller.run_once(reg, now_utc=fri_blk, dry_run=True, budget_sec=1200)
                 self.assertEqual(res_fri["repos"][0]["status"], "WAIT_WINDOW", res_fri)
 
-                # Case B: each gate category hits MANUAL_GATE via real cd_puller (including Minor 11 paths)
+                # Case B: each gate category hits MANUAL_GATE via real cd_puller
                 for gate_rel in (
+                    "deploy/cd/release.py",
+                    "deploy/cd/manual/migration.md",
                     "deploy/launchd/local.jcv.podcast.new.plist",
                     "local.jcv.podcast.root.plist",
                     ".host-runtime/bin/jcv-podcast-lane.sh",
+                    "deploy/runtime-external-inputs.json",
+                    "deploy/drive-candidate-runtime.production.json",
                     "package-lock.json",
-                    "deploy/cd/release.py",
-                    "scripts/ci/ci_scope.py",
-                    "scripts/ci/jcv-p3-ci-runner.service",
-                    "deploy/systemd-user/jcv-podcast-drive-feed.service",
-                    "deploy/systemd-user-formal/jcv-podcast-drive-receive.service",
-                    "deploy/systemd-user-extra/new.timer",
                 ):
                     cd_puller.atomic_write_json(cd_root / "state.json", state_init)
                     _git(work, "checkout", "-B", "release/p3-drive-flow-v3", sha_base)
@@ -1503,7 +1521,7 @@ class PodcastCdTest(unittest.TestCase):
                     _git(work, "add", "-A")
                     _git(work, "commit", "-m", f"touch {gate_rel}")
                     _git(work, "push", "-f", "origin", "release/p3-drive-flow-v3")
-                    res_gate = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=180)
+                    res_gate = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=1200)
                     self.assertEqual(res_gate["repos"][0]["status"], "MANUAL_GATE", f"{gate_rel}: {res_gate}")
                     self.assertIn(gate_rel, res_gate["repos"][0]["detail"])
 
@@ -1516,9 +1534,9 @@ class PodcastCdTest(unittest.TestCase):
                 _git(work, "add", "-A")
                 _git(work, "commit", "-m", "add plist")
                 _git(work, "push", "-f", "origin", "release/p3-drive-flow-v3")
-                res_gate_live = cd_puller.run_once(reg, now_utc=thu_open, dry_run=False, budget_sec=180)
+                res_gate_live = cd_puller.run_once(reg, now_utc=thu_open, dry_run=False, budget_sec=1200)
                 self.assertEqual(res_gate_live["repos"][0]["status"], "MANUAL_GATE", res_gate_live)
-                self.assertTrue(any("[CD 人工閘門]" in msg and "local.jcv.podcast.new.plist" in msg for _, msg in tg_dispatches), tg_dispatches)
+                self.assertTrue(any(("[CD 人工閘門]" in msg or "這版需要人看" in msg) and "local.jcv.podcast.new.plist" in msg for _, msg in tg_dispatches), tg_dispatches)
 
                 # Case D: dry_run=False isolated auto-rollback drill (v1 -> failing v2 -> ROLLED_BACK to v1)
                 drill_rt = base / "drill-rt"
@@ -1526,18 +1544,61 @@ class PodcastCdTest(unittest.TestCase):
                 drill_src = base / "drill-src"
                 drill_remote = base / "drill-remote.git"
                 drill_cd = base / "drill-cd"
+                drill_receipts = base / "drill-receipts"
+                drill_rstate = base / "drill-replay-state"
+                drill_replay_py = base / "drill-replay.py"
+                drill_replay_cfg = base / "drill-replay-cfg.json"
+                drill_replay_calls = base / "drill-replay-calls.json"
                 drill_remote.mkdir()
                 drill_cd.mkdir()
+                drill_receipts.mkdir()
+                drill_rstate.mkdir()
+                drill_replay_cfg.write_text("{}\n", encoding="utf-8")
+                drill_replay_calls.write_text("{}\n", encoding="utf-8")
+                drill_inputs = "1" * 64
+                (drill_receipts / "inputs.sha256").write_text(f"{drill_inputs}  fixtures\n", encoding="utf-8")
+                drill_replay_py.write_text(
+                    "import argparse, json, sys\nfrom pathlib import Path\n"
+                    "p = argparse.ArgumentParser(); p.add_argument('target')\n"
+                    "p.add_argument('--release', required=True); p.add_argument('--baseline', required=True)\n"
+                    "p.add_argument('--repo', required=True); p.add_argument('--reasons', required=True); a = p.parse_args()\n"
+                    f"calls_p = Path({str(drill_replay_calls)!r})\n"
+                    "calls = json.loads(calls_p.read_text(encoding='utf-8'))\n"
+                    "entry = calls.setdefault(a.release, {'count': 0, 'repos': []})\n"
+                    "entry['count'] += 1; entry['repos'].append(a.repo)\n"
+                    "calls_p.write_text(json.dumps(calls))\n"
+                    f"cfg = json.loads(Path({str(drill_replay_cfg)!r}).read_text(encoding='utf-8'))\n"
+                    "raw_diffs = cfg.get(a.release, [])\n"
+                    "reasons = json.loads(Path(a.reasons).read_text(encoding='utf-8'))\n"
+                    "diffs = [{**d, 'reason': next((r['reason'] for r in reasons if r['episode'] == d['episode'] and r['file'] == d['file'] and r['old_sha256'] == d['old_sha256'] and r['new_sha256'] == d['new_sha256'] and r['reason'].strip()), None)} for d in raw_diffs]\n"
+                    "good = all(d['reason'] for d in diffs)\n"
+                    f"out = Path({str(drill_receipts)!r}) / a.target; out.mkdir(parents=True, exist_ok=True)\n"
+                    f"r = {{'schema':'jcv.podcast-replay/v1','target':a.target,'release_sha':a.release,'baseline_sha':a.baseline,'inputs_sha256':{drill_inputs!r},"
+                    "'episodes':['EP82','EP83','EP84'],'expected_outputs':{'EP82':1,'EP83':1,'EP84':1},'compared':{'EP82':1,'EP83':1,'EP84':1},"
+                    "'differences':diffs,'expectations':[{'episode':'EP82','name':'ok','ok':True},{'episode':'EP83','name':'ok','ok':True},{'episode':'EP84','name':'ok','ok':True}],'result':'pass' if good else 'fail'}\n"
+                    "(out / (a.release + '.json')).write_text(json.dumps(r, ensure_ascii=False) + '\\n')\n"
+                    "sys.exit(0 if good else 1)\n",
+                    encoding="utf-8",
+                )
                 _git(drill_remote, "init", "--bare", "-b", "release/p3-drive-flow-v3")
 
                 _setup_runtime_root(drill_rt, drill_pin, drill_marker, use_override=False)
                 _build_source_tree(drill_src, localize_runtime_root=drill_rt)
+                shutil.copyfile(str(REPO_ROOT / "deploy/cd/replay_gate.py"), str(drill_src / "deploy/cd/replay_gate.py"))
+                os.chmod(str(drill_src / "deploy/cd/replay_gate.py"), 0o755)
+                drill_m_sha = _sha256_bytes((drill_src / "deploy/vm-runtime-manifest.json").read_bytes())
+                (drill_src / "deploy/cd/replay-result.json").write_text(
+                    json.dumps({"schema": "jcv.podcast-replay-result/v1", "vm_runtime_manifest_sha256": drill_m_sha, "fixture_set": drill_inputs, "differences": []}) + "\n",
+                    encoding="utf-8",
+                )
                 drill_c = json.loads(CD_JSON.read_text(encoding="utf-8"))
                 drill_c["components"][0]["runtime_root"] = str(drill_rt)
-                drill_c["components"][0]["lock_files"] = [
-                    str(drill_rt / "podcast/.tmp/post-close/producer.lock"),
-                    str(drill_rt / "podcast/data/drive-receive.lock"),
-                ]
+                drill_c["components"][0]["prepare_release"][0].extend([
+                    "--replay-script", str(drill_replay_py),
+                    "--receipts-dir", str(drill_receipts),
+                    "--state-dir", str(drill_rstate),
+                    "--python-bin", sys.executable,
+                ])
                 (drill_src / "deploy/cd.json").write_text(json.dumps(drill_c, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 drill_contract_sha = hashlib.sha256((drill_src / "deploy/cd.json").read_bytes()).hexdigest()
 
@@ -1608,11 +1669,15 @@ class PodcastCdTest(unittest.TestCase):
                         },
                     },
                 )
-                res_rb = cd_puller.run_once(drill_reg, now_utc=thu_open, dry_run=False, budget_sec=180)
+                res_rb = cd_puller.run_once(drill_reg, now_utc=thu_open, dry_run=False, budget_sec=1200)
                 self.assertEqual(res_rb["repos"][0]["status"], "ROLLED_BACK", res_rb)
                 self.assertEqual((drill_rt / "current").resolve(), (drill_rt / "releases" / drill_sha1).resolve())
                 self.assertFalse(drill_marker.exists())
                 self.assertEqual((drill_rt / "podcast/tools/run-drive-receive-tick.py").read_text(encoding="utf-8"), FIXTURE_TICK_OK_TEMPLATE.format())
+
+                # Case D2 (t11 Point 5): Rolled-back SHA must NOT be re-deployed on the next tick
+                res_reattempt = cd_puller.run_once(drill_reg, now_utc=thu_open, dry_run=False, budget_sec=1200)
+                self.assertEqual(res_reattempt["repos"][0]["status"], "BLOCKED_SHA", res_reattempt)
 
                 # Minor 7: Prove v1 -> v2 switch actually happened and rolled back via journal & receipt
                 drill_latest = json.loads((drill_rt / ".cd-journal/latest.json").read_text(encoding="utf-8"))
@@ -1630,9 +1695,9 @@ class PodcastCdTest(unittest.TestCase):
                 self.assertEqual(steps_by_phase["rollback"]["returncode"], 0)
                 self.assertIn("ROLLED_BACK", steps_by_phase["rollback"]["stdout_tail"])
                 self.assertEqual(steps_by_phase["rollback_healthcheck"]["returncode"], 0)
-                self.assertTrue(any("[CD 回退]" in msg and drill_sha1[:12] in msg and drill_sha2[:12] in msg for _, msg in tg_dispatches), tg_dispatches)
+                self.assertTrue(any(("[CD 回退]" in msg or "已自動退回前一版" in msg) and drill_sha1[:12] in msg and drill_sha2[:12] in msg for _, msg in tg_dispatches), tg_dispatches)
 
-                # Case E (Minor 7): Follow up with a successful DEPLOYED release (v3) on the same isolated runtime
+                # Case E (M1): Busy lock returns WAIT_BUSY (not WAIT_WINDOW), notifies WAIT_TOO_LONG once after >1h, then DEPLOYED
                 (drill_src / "podcast/tools/run-drive-receive-tick.py").write_text(FIXTURE_TICK_OK_TEMPLATE.format(), encoding="utf-8")
                 os.chmod(str(drill_src / "podcast/tools/run-drive-receive-tick.py"), 0o755)
                 trig_src = drill_src / "podcast/tools/post-close-trigger.sh"
@@ -1647,7 +1712,21 @@ class PodcastCdTest(unittest.TestCase):
                 _git(drill_src, "push", "origin", "release/p3-drive-flow-v3")
                 drill_sha3 = _git(drill_src, "rev-parse", "HEAD")
 
-                res_dep = cd_puller.run_once(drill_reg, now_utc=thu_open, dry_run=False, budget_sec=180)
+                busy_lock_p = drill_rt / "podcast/.tmp/post-close/producer.lock"
+                busy_lock_p.parent.mkdir(parents=True, exist_ok=True)
+                busy_fd = os.open(str(busy_lock_p), os.O_CREAT | os.O_RDWR, 0o600)
+                fcntl.flock(busy_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try:
+                    for offset_min in (0, 30, 65, 70):
+                        res_busy = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=offset_min), dry_run=False, budget_sec=1200)
+                        self.assertEqual(res_busy["repos"][0]["status"], "WAIT_BUSY", res_busy)
+                    wait_msgs = [msg for _, msg in tg_dispatches if "等超過 60 分鐘" in msg]
+                    self.assertEqual(len(wait_msgs), 1, tg_dispatches)
+                finally:
+                    fcntl.flock(busy_fd, fcntl.LOCK_UN)
+                    os.close(busy_fd)
+
+                res_dep = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=75), dry_run=False, budget_sec=1200)
                 self.assertEqual(res_dep["repos"][0]["status"], "DEPLOYED", res_dep)
                 self.assertEqual((drill_rt / "current").resolve(), (drill_rt / "releases" / drill_sha3).resolve())
                 dep_latest = json.loads((drill_rt / ".cd-journal/latest.json").read_text(encoding="utf-8"))
@@ -1655,8 +1734,92 @@ class PodcastCdTest(unittest.TestCase):
                 self.assertEqual(dep_journal["state"], "COMPLETED")
                 self.assertEqual(dep_journal["from_sha"], drill_sha1)
                 self.assertEqual(dep_journal["target_sha"], drill_sha3)
-                self.assertTrue(any("[CD 成功]" in msg and drill_sha3[:12] in msg for _, msg in tg_dispatches), tg_dispatches)
+                self.assertTrue(any(("[CD 成功]" in msg or "裝好了" in msg) and drill_sha3[:12] in msg for _, msg in tg_dispatches), tg_dispatches)
                 self.assertTrue(cd_release.cmd_healthcheck(drill_rt, drill_sha3, drill_rt / "current")["ok"])
+
+                # Case F (m5): WAIT_HUMAN -> supplement reason -> DEPLOYED, auto-discovering engine bare mirror, replay called once
+                trig_src.write_text(trig_src.read_text(encoding="utf-8") + "\n# v4 human reason\n", encoding="utf-8")
+                os.chmod(str(trig_src), 0o755)
+                m_doc4 = json.loads((drill_src / "deploy/vm-runtime-manifest.json").read_text(encoding="utf-8"))
+                for row in m_doc4["files"]:
+                    row["sha256"] = _sha256_bytes((drill_src / row["path"]).read_bytes())
+                (drill_src / "deploy/vm-runtime-manifest.json").write_text(json.dumps(m_doc4, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                _git(drill_src, "add", "podcast/tools/post-close-trigger.sh", "deploy/vm-runtime-manifest.json")
+                _git(drill_src, "commit", "-m", "v4 needs human reason")
+                _git(drill_src, "push", "origin", "release/p3-drive-flow-v3")
+                drill_sha4 = _git(drill_src, "rev-parse", "HEAD")
+
+                v4_diff = {"episode": "EP84", "file": "out.json", "old_sha256": "a" * 64, "new_sha256": "b" * 64}
+                drill_replay_cfg.write_text(json.dumps({drill_sha4: [v4_diff]}), encoding="utf-8")
+                res_human = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=80), dry_run=False, budget_sec=1200)
+                self.assertEqual(res_human["repos"][0]["status"], "WAIT_HUMAN", res_human)
+                self.assertTrue(any("要人看過才裝" in msg and drill_sha4[:12] in msg for _, msg in tg_dispatches), tg_dispatches)
+                calls_after_human = json.loads(drill_replay_calls.read_text(encoding="utf-8"))
+                self.assertEqual(calls_after_human[drill_sha4]["count"], 1, calls_after_human)
+                expected_mirror = (drill_cd / "mirrors" / "qw2811569__jcv-podcast.git").resolve()
+                self.assertEqual(Path(calls_after_human[drill_sha4]["repos"][0]).resolve(), expected_mirror)
+
+                (drill_rstate / f"reasons-{drill_sha3}-{drill_sha4}.json").write_text(
+                    json.dumps([{**v4_diff, "reason": "已補原因"}], ensure_ascii=False), encoding="utf-8",
+                )
+                res_v4_dep = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=85), dry_run=False, budget_sec=1200)
+                self.assertEqual(res_v4_dep["repos"][0]["status"], "DEPLOYED", res_v4_dep)
+                calls_after_dep = json.loads(drill_replay_calls.read_text(encoding="utf-8"))
+                self.assertEqual(calls_after_dep[drill_sha4]["count"], 1, "supplemented reason must not rerun replay")
+                self.assertEqual((drill_rt / "current").resolve(), (drill_rt / "releases" / drill_sha4).resolve())
+                self.assertTrue(cd_release.cmd_healthcheck(drill_rt, drill_sha4, drill_rt / "current")["ok"])
+
+                # Case G (M4): Healthcheck fails while producer.lock is held 5s (> 3s default) -> rollback waits and succeeds
+                hc5_started = base / "hc5-started"
+                hc5_locked = base / "hc5-locked"
+                tick_src5 = drill_src / "podcast/tools/run-drive-receive-tick.py"
+                tick_src5.write_text(
+                    "#!/usr/bin/env python3\nimport sys, time\nfrom pathlib import Path\n"
+                    f"Path({str(hc5_started)!r}).write_text('1')\n"
+                    f"deadline = time.monotonic() + 5.0\n"
+                    f"while not Path({str(hc5_locked)!r}).exists() and time.monotonic() < deadline:\n"
+                    "    time.sleep(0.05)\n"
+                    "sys.stderr.write('SIMULATED_HC5_FAIL\\n')\nsys.exit(1)\n",
+                    encoding="utf-8",
+                )
+                os.chmod(str(tick_src5), 0o755)
+                m_doc5 = json.loads((drill_src / "deploy/vm-runtime-manifest.json").read_text(encoding="utf-8"))
+                for row in m_doc5["files"]:
+                    row["sha256"] = _sha256_bytes((drill_src / row["path"]).read_bytes())
+                (drill_src / "deploy/vm-runtime-manifest.json").write_text(json.dumps(m_doc5, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                _git(drill_src, "add", "podcast/tools/run-drive-receive-tick.py", "deploy/vm-runtime-manifest.json")
+                _git(drill_src, "commit", "-m", "v5 failing healthcheck with busy rollback")
+                _git(drill_src, "push", "origin", "release/p3-drive-flow-v3")
+                drill_sha5 = _git(drill_src, "rev-parse", "HEAD")
+
+                holder_state = {"acquired": False}
+
+                def _hold_lock_during_rollback() -> None:
+                    deadline = time.monotonic() + 20.0
+                    while not hc5_started.exists() and time.monotonic() < deadline:
+                        time.sleep(0.05)
+                    if not hc5_started.exists():
+                        return
+                    lp = drill_rt / "podcast/.tmp/post-close/producer.lock"
+                    lp.parent.mkdir(parents=True, exist_ok=True)
+                    fd = os.open(str(lp), os.O_CREAT | os.O_RDWR, 0o600)
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX)
+                        holder_state["acquired"] = True
+                        hc5_locked.write_text("1", encoding="utf-8")
+                        time.sleep(5.0)
+                    finally:
+                        fcntl.flock(fd, fcntl.LOCK_UN)
+                        os.close(fd)
+
+                holder = threading.Thread(target=_hold_lock_during_rollback, daemon=True)
+                holder.start()
+                res_rb5 = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=90), dry_run=False, budget_sec=1200)
+                holder.join(timeout=15)
+                self.assertTrue(holder_state["acquired"], "lock holder did not acquire producer.lock during healthcheck")
+                self.assertEqual(res_rb5["repos"][0]["status"], "ROLLED_BACK", res_rb5)
+                self.assertEqual((drill_rt / "current").resolve(), (drill_rt / "releases" / drill_sha4).resolve())
+                self.assertTrue(cd_release.cmd_healthcheck(drill_rt, drill_sha4, drill_rt / "current")["ok"])
 
                 # Assert Telegram & ~/.config/jcv isolation
                 self.assertEqual(tg_sends, [])
@@ -1682,6 +1845,81 @@ class PodcastCdTest(unittest.TestCase):
                         json.dump(receipt, fh, indent=2)
                         fh.write("\n")
                     print(f"Rehearsal receipt: {out}")
+
+    def test_busy_exit_75_post_mutation_non_75_and_prod_wait_120(self) -> None:
+        from unittest.mock import patch
+        self.assertEqual(
+            cd_release._default_lock_wait_sec(
+                Path(cd_release.PROD_RUNTIME_ROOT), {}, None, prod_default=cd_release.PROD_ACTIVATE_LOCK_WAIT_SEC
+            ),
+            120.0,
+        )
+        sha1, sha2 = "a" * 40, "b" * 40
+        with tempfile.TemporaryDirectory(prefix="p3-cd-busy75-") as tmp:
+            base = Path(tmp)
+            src1, src2, rt = base / "src1", base / "src2", base / "runtime"
+            pin_file, marker_file = base / "mac-pins.env", base / "state" / ".qop28-maintenance"
+            _build_source_tree(src1, include_old_helper=True)
+            _build_source_tree(src2, bump_comment="v2", add_new_helper=True)
+            _setup_runtime_root(rt, pin_file, marker_file)
+            _populate_live_root_from_source(src1, rt, pin_file)
+            cd_release.cmd_bootstrap_baseline(src1, rt, sha1)
+            rel1, rel2 = rt / "releases" / sha1, rt / "releases" / sha2
+            cd_release.cmd_prepare(src2, rt, rel2, sha2)
+            snap0 = self._snapshot_tree(rt, pin_file)
+
+            # 1. Busy launchd lane -> preflight & activate exit 75
+            with patch.object(cd_release, "_running_podcast_lanes", return_value=["local.jcv.podcast.postclose"]):
+                self.assertEqual(cd_release.main(["preflight", "--source-dir", str(src2), "--runtime-root", str(rt), "--prev-sha", sha1]), 75)
+                self.assertEqual(cd_release.main(["activate", "--runtime-root", str(rt), "--target", str(rel2), "--link", str(rt / "current"), "--prev-sha", sha1]), 75)
+            self.assertFalse(marker_file.exists())
+            self.assertEqual(self._snapshot_tree(rt, pin_file), snap0)
+            j_lane, _ = cd_release._load_latest_journal_strict(rt)
+            self.assertEqual((j_lane["state"], j_lane["mutated"]), ("ABORTED", False))
+
+            # 2. Busy lock -> preflight & activate exit 75
+            prod_lock = rt / "podcast/.tmp/post-close/producer.lock"
+            prod_lock.parent.mkdir(parents=True, exist_ok=True)
+            lock_fd = os.open(str(prod_lock), os.O_CREAT | os.O_RDWR, 0o600)
+            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            try:
+                self.assertEqual(cd_release.main(["preflight", "--source-dir", str(src2), "--runtime-root", str(rt), "--prev-sha", sha1]), 75)
+                self.assertEqual(cd_release.main(["activate", "--runtime-root", str(rt), "--target", str(rel2), "--link", str(rt / "current"), "--prev-sha", sha1]), 75)
+                # Mutation witness: changing EXIT_BUSY to 1 must disagree with 75
+                with patch.object(cd_release, "EXIT_BUSY", 1):
+                    self.assertNotEqual(cd_release.main(["preflight", "--source-dir", str(src2), "--runtime-root", str(rt), "--prev-sha", sha1]), 75)
+            finally:
+                fcntl.flock(lock_fd, fcntl.LOCK_UN)
+                os.close(lock_fd)
+            self.assertFalse(marker_file.exists())
+            self.assertEqual(self._snapshot_tree(rt, pin_file), snap0)
+
+            # 3. Existing operator marker -> preflight & activate exit 75, marker preserved
+            marker_file.parent.mkdir(parents=True, exist_ok=True)
+            marker_file.write_bytes(b"operator-hold\n")
+            self.assertEqual(cd_release.main(["preflight", "--source-dir", str(src2), "--runtime-root", str(rt), "--prev-sha", sha1]), 75)
+            self.assertEqual(cd_release.main(["activate", "--runtime-root", str(rt), "--target", str(rel2), "--link", str(rt / "current"), "--prev-sha", sha1]), 75)
+            self.assertEqual(marker_file.read_bytes(), b"operator-hold\n")
+            self.assertEqual(self._snapshot_tree(rt, pin_file), snap0)
+            marker_file.unlink()
+
+            # 4. Post-mutation failure (even with a busy ReleaseError code) MUST return 1, keep marker, and rollback cleanly
+            orig_write_bytes = cd_release._atomic_write_bytes
+            def _fail_after_mutate(path, data, mode):
+                if path == rt / "deploy/vm-runtime-manifest.json":
+                    raise cd_release.ReleaseError("RUNTIME_LOCK_BUSY", "simulated post-mutation error", retryable_busy=True)
+                return orig_write_bytes(path, data, mode)
+
+            with patch.object(cd_release, "_atomic_write_bytes", side_effect=_fail_after_mutate):
+                rc_fail = cd_release.main(["activate", "--runtime-root", str(rt), "--target", str(rel2), "--link", str(rt / "current"), "--prev-sha", sha1])
+            self.assertEqual(rc_fail, 1)
+            self.assertTrue(marker_file.exists())
+            j_fail, _ = cd_release._load_latest_journal_strict(rt)
+            self.assertEqual((j_fail["state"], j_fail["mutated"]), ("FAILED", True))
+            rb = cd_release.cmd_rollback(rt, rel1, rt / "current")
+            self.assertEqual(rb["status"], "ROLLED_BACK")
+            self.assertFalse(marker_file.exists())
+            self.assertEqual(self._snapshot_tree(rt, pin_file), snap0)
 
 
 if __name__ == "__main__":

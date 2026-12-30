@@ -50,6 +50,13 @@ class Scope(unittest.TestCase):
                 self.assertTrue(select('pull_request', self.event(), [path])['full_fast'])
                 self.assertTrue(select('push', {}, [path])['full_fast'])
 
+    def test_push_to_release_branch_always_runs_full_ci(self):
+        docs_paths = ['README.md', 'docs/runbooks/ci.md']
+        rel = select('push', {'ref': 'refs/heads/release/p3-drive-flow-v3'}, docs_paths)
+        self.assertEqual((rel['runtime_changed'], rel['full_fast'], rel['run_heavy']), (True, True, True))
+        main_docs = select('push', {'ref': 'refs/heads/main'}, docs_paths)
+        self.assertEqual((main_docs['runtime_changed'], main_docs['full_fast'], main_docs['run_heavy']), (False, False, False))
+
     def test_unknown_and_manual_scope_do_not_reduce_coverage(self):
         for paths in [None, []]:
             for event in ['push', 'workflow_dispatch']:

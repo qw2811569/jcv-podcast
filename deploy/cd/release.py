@@ -70,6 +70,9 @@ EXTERNAL_INPUTS_REL = "deploy/runtime-external-inputs.json"
 DRIVE_CONTRACT_REL = "deploy/drive-candidate-runtime.production.json"
 LOCAL_CONFIG_REL = ".podcast-local.json"
 DEFAULT_HEALTHCHECK_TIMEOUT_SEC = 50.0
+EXIT_BUSY = 75
+PROD_ACTIVATE_LOCK_WAIT_SEC = 120.0
+BUSY_ERROR_CODES = frozenset({"LANES_STILL_RUNNING", "RUNTIME_LOCK_BUSY", "MAINTENANCE_MARKER_ALREADY_PRESENT"})
 FINAL_JOURNAL_STATES = frozenset({"COMPLETED", "ROLLED_BACK", "ABORTED"})
 PRE_MUTATION_JOURNAL_STATES = frozenset({"PREPARING", "MARKER_SET", "BACKUP_DONE", "ABORTED", "ROLLED_BACK"})
 MUTATED_JOURNAL_STATES = frozenset(
@@ -81,10 +84,11 @@ ALL_JOURNAL_STATES = PRE_MUTATION_JOURNAL_STATES | MUTATED_JOURNAL_STATES
 class ReleaseError(RuntimeError):
     """Structured error raised during jcv-podcast CD lifecycle operations."""
 
-    def __init__(self, code: str, detail: str = "") -> None:
+    def __init__(self, code: str, detail: str = "", *, retryable_busy: bool = False) -> None:
         super().__init__(f"{code}: {detail}" if detail else code)
         self.code = code
         self.detail = detail or code
+        self.retryable_busy = bool(retryable_busy)
 
 
 def _utc_iso() -> str:
@@ -552,6 +556,30 @@ def _release_runtime_locks(fds: list[int]) -> None:
             pass
 
 
+def _busy_runtime_locks(runtime_root: Path) -> list[str]:
+    """Read-only probe of runtime lock files without creating or modifying them."""
+    busy: list[str] = []
+    for rel_lock in LOCK_FILES:
+        lock_path = runtime_root / rel_lock
+        if lock_path.is_symlink() or (lock_path.exists() and not lock_path.is_file()):
+            raise ReleaseError("UNSAFE_LOCK_PATH", f"lock path is symlink or non-file: {rel_lock}")
+        if not lock_path.exists():
+            continue
+        try:
+            fd = os.open(str(lock_path), os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        except OSError:
+            busy.append(rel_lock)
+            continue
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        except OSError:
+            busy.append(rel_lock)
+        finally:
+            os.close(fd)
+    return busy
+
+
 def verify_release_dir(release_dir: Path) -> tuple[bool, str, list[str]]:
     """Verify SHA256SUMS, immutable manifest, and zero symlinks inside `release_dir`."""
     try:
@@ -744,6 +772,7 @@ def cmd_preflight(
     maintenance_marker_arg: str | None = None,
     require_migrated: bool = True,
     allow_maintenance_marker: bool = False,
+    launchd_probe=None,
 ) -> dict:
     if sys.version_info < (3, 9):
         raise ReleaseError("UNSUPPORTED_PYTHON", f"Python 3.9+ required, got {sys.version.split()[0]}")
@@ -752,8 +781,15 @@ def cmd_preflight(
 
     marker_path = _resolve_maintenance_marker(runtime_root, maintenance_marker_arg)
     if not allow_maintenance_marker and (marker_path.exists() or marker_path.is_symlink()):
-        raise ReleaseError("MAINTENANCE_MARKER_ALREADY_PRESENT", f"maintenance marker present: {marker_path}")
+        raise ReleaseError("MAINTENANCE_MARKER_ALREADY_PRESENT", f"maintenance marker present: {marker_path}", retryable_busy=True)
     _check_no_incomplete_journal(runtime_root)
+    if not allow_maintenance_marker:
+        running = _running_podcast_lanes(runtime_root, _load_host_config(runtime_root), launchd_probe=launchd_probe)
+        if running:
+            raise ReleaseError("LANES_STILL_RUNNING", f"podcast lane(s) busy or unknown: {', '.join(running)}", retryable_busy=True)
+        busy_locks = _busy_runtime_locks(runtime_root)
+        if busy_locks:
+            raise ReleaseError("RUNTIME_LOCK_BUSY", f"runtime lock held: {', '.join(busy_locks)}", retryable_busy=True)
 
     _, manifest_map = _load_vm_manifest(source_dir, check_hashes=True)
     _assert_manifest_boundary(manifest_map, _load_external_inputs(source_dir))
@@ -876,12 +912,12 @@ def cmd_prepare(source_dir: Path, runtime_root: Path, release_dir: Path, sha: st
     return {"ok": True, "phase": "prepare", "sha": sha, "release_dir": str(release_dir), "vm_runtime_manifest_sha256": manifest_sha, "vm_config_sha256": config_sha, "regular_files": len(regular_files)}
 
 
-def _default_lock_wait_sec(runtime_root: Path, host_cfg: dict, arg_wait: float | None, *, minimum: float = 0.0) -> float:
+def _default_lock_wait_sec(runtime_root: Path, host_cfg: dict, arg_wait: float | None, *, minimum: float = 0.0, prod_default: float = 10.0) -> float:
     if arg_wait is not None:
         return max(minimum, float(arg_wait))
     if host_cfg.get("lock_wait_sec") is not None:
         return max(minimum, float(host_cfg["lock_wait_sec"]))
-    return max(minimum, 10.0 if _is_prod_runtime_root(runtime_root) else 0.0)
+    return max(minimum, float(prod_default) if _is_prod_runtime_root(runtime_root) else 0.0)
 
 
 def cmd_activate(
@@ -969,7 +1005,7 @@ def cmd_activate(
         _atomic_write_json(journal_path, journal, mode=0o600)
 
         current_step = "wait_and_prechecks"
-        lock_fds = _wait_lanes_and_acquire_locks(runtime_root, host_cfg, wait_sec=_default_lock_wait_sec(runtime_root, host_cfg, lock_wait_sec), launchd_probe=launchd_probe)
+        lock_fds = _wait_lanes_and_acquire_locks(runtime_root, host_cfg, wait_sec=_default_lock_wait_sec(runtime_root, host_cfg, lock_wait_sec, prod_default=PROD_ACTIVATE_LOCK_WAIT_SEC), launchd_probe=launchd_probe)
         active_sha, prev_release_dir = _active_release_from_link(link_path, runtime_root)
         if prev_sha and active_sha != prev_sha:
             raise ReleaseError("LIVE_SHA_MISMATCH_PREV_SHA", f"live current is {active_sha}, expected prev_sha {prev_sha}")
@@ -1072,11 +1108,14 @@ def cmd_activate(
         if mutated:
             journal.update({"state": "FAILED", "failed_step": current_step, "error": f"{type(exc).__name__}: {exc}", "updated_at_utc": _utc_iso()})
             _atomic_write_json(journal_path, journal, mode=0o600)
+            if isinstance(exc, ReleaseError):
+                exc.retryable_busy = False
         else:
-            if marker_created:
-                _release_owned_maintenance_marker(marker_path, expected_tx_id=tx_id)
+            marker_released = _release_owned_maintenance_marker(marker_path, expected_tx_id=tx_id) if marker_created else True
             journal.update({"state": "ABORTED", "marker_owned": False, "failed_step": current_step, "error": f"{type(exc).__name__}: {exc}", "updated_at_utc": _utc_iso()})
             _atomic_write_json(journal_path, journal, mode=0o600)
+            if isinstance(exc, ReleaseError) and exc.code in BUSY_ERROR_CODES and marker_released and journal.get("state") == "ABORTED" and journal.get("mutated") is False:
+                exc.retryable_busy = True
         raise
     finally:
         _release_runtime_locks(lock_fds)
@@ -1545,7 +1584,7 @@ def main(argv: list[str] | None = None) -> int:
             out = {"ok": True, "phase": "verify", "release_dir": args.release_dir, "verified_files": len(verified)}
     except ReleaseError as exc:
         print(json.dumps({"ok": False, "command": args.command, "code": exc.code, "error": exc.detail}, ensure_ascii=False), file=sys.stderr)
-        return 1
+        return EXIT_BUSY if (args.command in ("preflight", "activate") and exc.retryable_busy) else 1
 
     print(json.dumps(out, ensure_ascii=False))
     return 0
