@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import signal
 import subprocess
 import sys
 import tempfile
@@ -360,16 +361,23 @@ def _run_replay(
             json.dump(rows, fh, ensure_ascii=False, indent=2)
         argv = [python_bin, "-B", str(replay_script), target, "--baseline", prev_sha, "--release", sha, "--repo", str(repo_dir), "--reasons", str(tmp_reasons)]
         try:
-            proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout_sec, check=False)
-        except subprocess.TimeoutExpired:
-            raise RuntimeError(f"replay.py timed out after {timeout_sec:.1f}s") from None
+            proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
         except OSError as exc:
             raise RuntimeError(f"replay.py failed to start: {type(exc).__name__}") from None
+        try:
+            out, err = proc.communicate(timeout=timeout_sec)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait()
+            raise RuntimeError(f"replay.py timed out after {timeout_sec:.1f}s") from None
     finally:
         tmp_reasons.unlink(missing_ok=True)
 
     if proc.returncode not in (0, 1):
-        raise RuntimeError(f"replay.py exited with {proc.returncode}: {(proc.stderr or proc.stdout).strip()[:300]}")
+        raise RuntimeError(f"replay.py exited with {proc.returncode}: {(err or out).strip()[:300]}")
     if not receipt_path.is_file() or receipt_path.is_symlink():
         raise RuntimeError(f"replay.py did not produce receipt: {receipt_path}")
     return proc.returncode, _read_json_regular(receipt_path, "replay receipt")
@@ -423,7 +431,7 @@ def run_gate(args: argparse.Namespace) -> int:
     if receipt_data is None:
         fresh_rc, receipt_data = _run_replay(
             replay_script, receipts_dir, target, prev_sha, sha, repo_dir,
-            args.python_bin, float(args.timeout_sec), {} if fixture_mismatch else merged_reasons,
+            args.python_bin, float(args.timeout_sec), merged_reasons,
         )
 
     core_errs = _validate_receipt_core(receipt_data, target, prev_sha, sha, inputs_sha)
@@ -440,7 +448,7 @@ def run_gate(args: argparse.Namespace) -> int:
             unreasoned.append(entry)
 
     receipt_data = {**receipt_data, "differences": updated_diffs}
-    if fixture_mismatch or unreasoned:
+    if unreasoned:
         receipt_data["result"] = "fail"
         _atomic_write_json(receipt_path, receipt_data, mode=0o644)
         _atomic_write_json(pending_path, {
@@ -448,7 +456,7 @@ def run_gate(args: argparse.Namespace) -> int:
             "inputs_sha256": inputs_sha, "fixture_mismatch": fixture_mismatch,
             "unreasoned": unreasoned, "receipt": receipt_data,
         }, mode=0o600)
-        return _emit_needs_human(len(updated_diffs) if fixture_mismatch else len(unreasoned), fixture_changed=fixture_mismatch)
+        return _emit_needs_human(len(unreasoned), fixture_changed=fixture_mismatch)
 
     if fresh_rc is not None and fresh_rc != 0:
         raise RuntimeError(f"replay.py exited with {fresh_rc} despite matched reasons")
@@ -457,6 +465,9 @@ def run_gate(args: argparse.Namespace) -> int:
     _atomic_write_json(receipt_path, receipt_data, mode=0o644)
     if pending_path.exists() and not pending_path.is_symlink():
         pending_path.unlink(missing_ok=True)
+    if fixture_mismatch:
+        print("真檔換過了")
+        print("真檔換過了", file=sys.stderr)
     print(json.dumps({"ok": True, "status": "REPLAY_PASSED", "differences": len(updated_diffs), "receipt": str(receipt_path)}, ensure_ascii=False))
     return 0
 

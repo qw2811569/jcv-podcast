@@ -5,10 +5,12 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -100,6 +102,10 @@ if mode == "crash":
     sys.stderr.write("boom\\n")
     sys.exit(2)
 if mode == "timeout":
+    import subprocess as sp
+    child = sp.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    if cfg.get("child_pid_file"):
+        Path(cfg["child_pid_file"]).write_text(str(child.pid))
     time.sleep(5)
     sys.exit(0)
 if mode == "no_receipt":
@@ -287,17 +293,30 @@ class ReplayGateTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = self._setup_env(Path(tmp))
             sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            child_pid_file = Path(tmp) / "grandchild.pid"
             for case_name, payload, timeout in (
                 ("crash", {"mode": "crash", "receipts_dir": str(env["receipts"]), "receipt": {}}, "10"),
                 ("no_receipt", {"mode": "no_receipt", "receipts_dir": str(env["receipts"]), "receipt": {}}, "10"),
                 ("short_compared", {"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, compared_ep82=1)}, "10"),
                 ("bad_expectation", {"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, expect_ok=False)}, "10"),
-                ("timeout", {"mode": "timeout", "receipts_dir": str(env["receipts"]), "receipt": {}}, "1"),
+                ("timeout", {"mode": "timeout", "receipts_dir": str(env["receipts"]), "receipt": {}, "child_pid_file": str(child_pid_file)}, "1"),
             ):
                 with self.subTest(case=case_name):
                     env["mode"].write_text(json.dumps(payload))
                     proc = self._run_cli(env, env["sha_a"], sha_b, timeout=timeout)
                     self.assertEqual(proc.returncode, 1, f"{case_name}: out={proc.stdout} err={proc.stderr}")
+            self.assertTrue(child_pid_file.is_file(), "timeout fake replay must spawn grandchild")
+            child_pid = int(child_pid_file.read_text().strip())
+            deadline = time.monotonic() + 1.0
+            alive = True
+            while time.monotonic() < deadline:
+                try:
+                    os.kill(child_pid, 0)
+                    time.sleep(0.05)
+                except ProcessLookupError:
+                    alive = False
+                    break
+            self.assertFalse(alive, f"grandchild process {child_pid} survived replay timeout")
 
     def test_multi_commit_first_parent_chaining_amendment_and_off_mainline(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -357,7 +376,20 @@ class ReplayGateTest(unittest.TestCase):
             self.assertIn("主線", off_proc.stdout)
             self.assertTrue(sha_b2)
 
-    def test_fixture_set_mismatch_returns_76(self) -> None:
+    def test_fixture_set_change_three_cases(self) -> None:
+        # Case 1: 換組 + 零差異 -> 0, prints 真檔換過了
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [], fixture_set=OTHER_INPUTS_SHA)
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[], result="pass"),
+            }))
+            proc = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("真檔換過了", proc.stdout)
+
+        # Case 2: 換組 + 都有原因 -> 0, prints 真檔換過了, reasons passed to replay.py
         with tempfile.TemporaryDirectory() as tmp:
             env = self._setup_env(Path(tmp))
             diff_ok = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "原因"}
@@ -367,14 +399,31 @@ class ReplayGateTest(unittest.TestCase):
                 "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[{**diff_ok, "reason": None}], result="fail"),
             }))
             proc = self._run_cli(env, env["sha_a"], sha_b)
-            self.assertEqual(proc.returncode, 76, proc.stderr)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertIn("真檔換過了", proc.stdout)
             invoked = json.loads(env["args_file"].read_text(encoding="utf-8"))
-            self.assertEqual(invoked["reasons"], [], "mismatched fixture_set must pass empty reasons to replay.py")
-            # Second tick must STILL return 76 and must NOT re-run replay.py
+            self.assertEqual(invoked["reasons"], [diff_ok])
+
+        # Case 3: 換組 + 1 reasoned + 1 unreasoned -> 76, N=1, prints 真檔換過了, tick 2 still 76 without rerun
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            diff_ok = {"episode": "EP84", "file": "ok.json", "old_sha256": H0, "new_sha256": H1, "reason": "已說明"}
+            diff_miss = {"episode": "EP84", "file": "miss.json", "old_sha256": H0, "new_sha256": H2, "reason": None}
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [diff_ok], fixture_set=OTHER_INPUTS_SHA)
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[{**diff_ok, "reason": None}, diff_miss], result="fail"),
+            }))
+            proc = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(proc.returncode, 76, proc.stderr)
+            self.assertIn("真檔換過了", proc.stdout)
+            self.assertEqual(proc.stdout.strip().splitlines()[-1], "有 1 個檔跟上一版不一樣，還沒寫原因")
+            invoked = json.loads(env["args_file"].read_text(encoding="utf-8"))
+            self.assertEqual(invoked["reasons"], [diff_ok])
             proc2 = self._run_cli(env, env["sha_a"], sha_b)
             self.assertEqual(proc2.returncode, 76, proc2.stderr)
             self.assertIn("真檔換過了", proc2.stdout)
+            self.assertEqual(proc2.stdout.strip().splitlines()[-1], "有 1 個檔跟上一版不一樣，還沒寫原因")
             self.assertEqual(self._calls(env), 1)
 
     def test_check_pr_validation_cases(self) -> None:
