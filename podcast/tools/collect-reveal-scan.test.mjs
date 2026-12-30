@@ -1159,24 +1159,128 @@ test('TPEx 表夠長時不打 exDailyQ，且整個輸出物件與改前完全一
   fs.writeFileSync(path.join(exDailyDir, 'ep48/reveal-scan-contract.json'), JSON.stringify(exDailyDoc))
   assert.equal(checkStoredRevealScan({ episodeArg: 'ep48', podcastDir: exDailyDir }).rows.length, 3)
 
-  // 把 exDailyQ 欄位換成 prepost 的結果做整個物件比對，確保表夠長路徑的輸出欄位與結構完全未變
-  const baselineInputs = makeInputs()
-  baselineInputs.lock.scoring_population.codes = [...TPEX_TEST_CODES]
-  baselineInputs.sourceCalls = sourceCalls
-  baselineInputs.marketDays = Object.fromEntries(PRICE_DATES.map((date) => [date, {
-    date, status: 'COMPLETE',
-    twse: { url: `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${date.replaceAll('-', '')}&type=ALLBUT0999&response=json`, raw_sha256: prepostDoc.meta.trading_calendar.observations.find((o) => o.date === date).twse_source_sha256, quotes: {} },
-    tpex: { url: `https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=${encodeURIComponent(date.replaceAll('-', '/'))}&response=json`, raw_sha256: prepostDoc.meta.trading_calendar.observations.find((o) => o.date === date).tpex_source_sha256, quotes: Object.fromEntries(TPEX_TEST_CODES.map((code, i) => [code, { name: `假股${code}`, close: date === '2026-08-21' ? 110 + i : 100 + i }])) },
-  }]))
-  baselineInputs.calendar = prepostDoc.meta.trading_calendar
-  baselineInputs.benchmark = prepostDoc.meta.benchmark
-  baselineInputs.corporateActions = prepostDoc.rows.flatMap((r) => r.corporate_actions)
-  baselineInputs.corporateActionSources = [
-    { source_id: 'twse_corporate_actions', dataset: 'TWSE TWT49U/TWT49UDetail', url: 'https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20260814&endDate=20260821&response=json', raw_sha256: SHA.twseActions },
-    { source_id: 'tpex_corporate_actions', dataset: 'TPEx tpex_exright_prepost', url: 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost', raw_sha256: prepostDoc.rows[0].source_trace.find((s) => s.source_id === 'tpex_corporate_actions').raw_sha256 },
+  const expectedQuoteUrls = [
+    'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F08%2F14&response=json',
+    'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F08%2F21&response=json',
   ]
-  baselineInputs.exclusionChecks = prepostDoc.meta.corporate_action_exclusion_checks
-  assert.deepEqual(prepostDoc, buildRevealScanContract(baselineInputs))
+  const expectedQuoteHashes = [
+    '978296662242e6a34180cf93d5a28384193578ecb3ab325fb6602001ecf47d18',
+    '14a0dc45952d9f414e66b386de09031bbd5d814d3e72d5221d1bbceaf3d7584d',
+  ]
+  const expectedBenchmarkUrls = [
+    'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260814&type=IND&response=json',
+    'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260821&type=IND&response=json',
+  ]
+  const expectedBenchmarkHashes = [
+    '35e73cd64ef915b4e0935d647f5d0c464ca3dee063f9715eac92f0c179a053e7',
+    'bf09d293f7ca88804cbed863fcc4136d0fa2059c67760ee33121a2373772d8c3',
+  ]
+  const expectedPrepostHash = '2ba3e8827552236c46d475cd2471e9c89d5854af72d56159543cc79358e88f96'
+  const expectedTrace = [
+    {
+      dataset: 'TPEx dailyQuotes',
+      role: '上櫃收盤價（2026-08-14(Fri)、2026-08-21(Fri)）',
+      urls: expectedQuoteUrls,
+      raw_sha256: expectedQuoteHashes,
+    },
+    {
+      source_id: 'tpex_corporate_actions',
+      dataset: 'TPEx tpex_exright_prepost',
+      role: '公司行動查證（2026-08-17(Mon)→2026-08-21(Fri)，目標 1 列）',
+      url: 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost',
+      raw_sha256: expectedPrepostHash,
+      event_sources: ['tpex_corporate_actions'],
+    },
+    {
+      dataset: 'TWSE MI_INDEX',
+      role: '基準：發行量加權股價報酬指數 2026-08-14(Fri) 1000 → 2026-08-21(Fri) 1010 ＝ 1.000000%',
+      urls: expectedBenchmarkUrls,
+      raw_sha256: expectedBenchmarkHashes,
+    },
+  ]
+  const expectedPrepostDoc = {
+    meta: {
+      candidate_source: 'ep46/published-calls.json 凍結 scored calls，由 ep48/definition-lock.json exact lock',
+      requested_end: '2026-08-21',
+      resolved_end: '2026-08-21',
+      as_of_label: '計價窗 2026-08-14(Fri) 收 → 2026-08-21(Fri) 收；觀察窗 2026-08-17(Mon) → 2026-08-21(Fri)',
+      contract_version: 'v3-typed-windows',
+      row_composition: '3 列＝definition-lock 母體逐檔，無增刪',
+      price_window: { start: '2026-08-14', end: '2026-08-21', session_dates: OBSERVATION_DATES },
+      observation_window: { start: '2026-08-17', end: '2026-08-21', session_dates: OBSERVATION_DATES },
+      trading_calendar: {
+        contract_version: 'dual-market-session-calendar-v1',
+        source_policy: 'TWSE MI_INDEX + TPEx dailyQuotes exact returned-date/nonempty-table intersection',
+        fetch_policy: 'force_refresh',
+        observations: [
+          { date: '2026-08-14', status: 'COMPLETE', twse_source_sha256: 'f5553a7dcff1afd93f5a5a1a73c965018b718644f1acdd27adab76a6748ba442', tpex_source_sha256: '978296662242e6a34180cf93d5a28384193578ecb3ab325fb6602001ecf47d18' },
+          { date: '2026-08-17', status: 'COMPLETE', twse_source_sha256: '27c840c458174841c50d01859c7236b4e939df8b57d26b67ec48ec402ba9353a', tpex_source_sha256: '945fdcb1f953f2b6fdaf04317e055ce227f2c351432c23e4a0aa9189f2d6a83f' },
+          { date: '2026-08-18', status: 'COMPLETE', twse_source_sha256: 'cb66e7db4f96bc7dec4a8a7e59ba6b03bfe027d71c07bbc97b4ec80cbe20a360', tpex_source_sha256: 'b428f667bb0c4cb6fe150bba2a887c94cdf3b197f4d7c47f9cfd131834aba2fa' },
+          { date: '2026-08-19', status: 'COMPLETE', twse_source_sha256: 'f71b8e5b031ea13ccc4eef424c8de65323a5bb0e89190414f5aa5a863afd3139', tpex_source_sha256: 'e428b553af6007508b0aa12b1dd9b2a3cd075794032177c97d60b6e611251b36' },
+          { date: '2026-08-20', status: 'COMPLETE', twse_source_sha256: '92bfbd850c3968a571f3b045592e769621cb4524cc45374eda0f4edf84871fdd', tpex_source_sha256: '60e101e18acd99574d9e7213099bb76c343b3fb4aed5adbffdcd98183895a18c' },
+          { date: '2026-08-21', status: 'COMPLETE', twse_source_sha256: 'ea9ec13f2a30bb465413a2b25c4b9ac9719938dc1cc9c2e1ccb05e8ab812616a', tpex_source_sha256: '14a0dc45952d9f414e66b386de09031bbd5d814d3e72d5221d1bbceaf3d7584d' },
+        ],
+        snapshot_sha256: '9f47dc6f01d872ce969fd976736546e411334ca2b0c415b59b559dfa756e6bcc',
+      },
+      _footer: '計價窗 2026-08-14(Fri)→2026-08-21(Fri) 收盤 · 觀察窗 2026-08-17(Mon)→2026-08-21(Fri) · 公司行動依 TWSE/TPEx 官方表逐事件還原 · 還原總報酬扣加權報酬指數',
+      _source_policy: '上市收盤走 TWSE MI_INDEX、上櫃走 TPEx dailyQuotes。除權息走 TWSE TWT49U/TWT49UDetail 與 TPEx tpex_exright_prepost；另以 TWSE TWTAUU/TWTB8U、TPEx tpex_spendi_history 的 force-refresh 可綁定回應逐列檢查母體窗內事件，不主張官方發布延遲不存在。全程官方源，沒有把 raw 冒充 total return。',
+      _benchmark_source: 'TWSE MI_INDEX（type=IND）表內「發行量加權股價報酬指數」：2026-08-14(Fri) 1000 → 2026-08-21(Fri) 1010 ＝ 1.000000%。',
+      _status: 'EP48 開獎價格、雙窗與來源口徑由 producer 產生；verdict 仍由 verdicts.computed.json 機械產出。',
+      benchmark: {
+        name: '發行量加權股價報酬指數',
+        start_date: '2026-08-14',
+        start_value: 1000,
+        end_date: '2026-08-21',
+        end_value: 1010,
+        return_pct: 1,
+        source_urls: expectedBenchmarkUrls,
+        raw_sha256: expectedBenchmarkHashes,
+      },
+      corporate_action_exclusion_checks: {
+        twse_reduction_resume_rows: 0,
+        twse_par_value_resume_rows: 0,
+        tpex_target_suspension_rows: 0,
+        sources: [
+          { dataset: 'TWSE TWTAUU', url: 'https://www.twse.com.tw/exchangeReport/TWTAUU?startDate=20250821&endDate=20260821&response=json', raw_sha256: '70291b2c2209e7a43164cc2edc47c5d5a661e901a3ca325c1e8bd3c5874c9cc1' },
+          { dataset: 'TWSE TWTB8U', url: 'https://www.twse.com.tw/exchangeReport/TWTB8U?startDate=20250821&endDate=20260821&response=json', raw_sha256: '22f9b5ea8e99a94b12530acc8162ad85d901a8be8be26d2ed2a43ae61b4ad9eb' },
+          { dataset: 'TPEx tpex_spendi_history', url: 'https://www.tpex.org.tw/openapi/v1/tpex_spendi_history', raw_sha256: '8aa935561852a19030f1f002a9484b70f70d7b96b8e4accc5b387b5f19d3ee7c' },
+        ],
+      },
+    },
+    rows: [
+      {
+        id: '9999', name: '假股9999', market: '上櫃', close_start: 100, close_end: 110,
+        raw_pct: 10, adj_pct: 12.5, published_return_pct: 12.5, return_basis: 'total_return_adjusted', return_status: 'ok',
+        corporate_action_flag: true, corporate_action_types: ['cash_dividend'], adjustment_method: 'official_event_total_return',
+        debug_raw_return_pct: 10, excess_pp_vs_taiex_total_return: 11.5, requested_end: '2026-08-21', resolved_end: '2026-08-21', trading_days_used: 5,
+        price_window: { start: '2026-08-14', end: '2026-08-21' }, observation_window: { start: '2026-08-17', end: '2026-08-21' },
+        source_trace: expectedTrace,
+        corporate_actions: [{ code: '9999', date: '2026-08-18', cash_dividend: 2.5, stock_dividend_ratio: 0, subscription_ratio: 0, subscription_price: 0, source_evidence_id: 'tpex_corporate_actions' }],
+        cash_dividend_per_share: 2.5, stock_dividend_ratio: 0, subscription_ratio: 0, subscription_cost_per_initial_share: 0, ending_shares_per_initial_share: 1,
+      },
+      {
+        id: '9998', name: '假股9998', market: '上櫃', close_start: 101, close_end: 111,
+        raw_pct: 9.90099, adj_pct: 20.891089, published_return_pct: 20.8911, return_basis: 'total_return_adjusted', return_status: 'ok',
+        corporate_action_flag: true, corporate_action_types: ['stock_dividend'], adjustment_method: 'official_event_total_return',
+        debug_raw_return_pct: 9.90099, excess_pp_vs_taiex_total_return: 19.8911, requested_end: '2026-08-21', resolved_end: '2026-08-21', trading_days_used: 5,
+        price_window: { start: '2026-08-14', end: '2026-08-21' }, observation_window: { start: '2026-08-17', end: '2026-08-21' },
+        source_trace: expectedTrace,
+        corporate_actions: [{ code: '9998', date: '2026-08-19', cash_dividend: 0, stock_dividend_ratio: 0.1, subscription_ratio: 0, subscription_price: 0, source_evidence_id: 'tpex_corporate_actions' }],
+        cash_dividend_per_share: 0, stock_dividend_ratio: 0.1, subscription_ratio: 0, subscription_cost_per_initial_share: 0, ending_shares_per_initial_share: 1.1,
+      },
+      {
+        id: '9997', name: '假股9997', market: '上櫃', close_start: 102, close_end: 112,
+        raw_pct: 9.803922, adj_pct: 16.206128, published_return_pct: 16.2061, return_basis: 'total_return_adjusted', return_status: 'ok',
+        corporate_action_flag: true, corporate_action_types: ['subscription'], adjustment_method: 'official_event_total_return',
+        debug_raw_return_pct: 9.803922, excess_pp_vs_taiex_total_return: 15.2061, requested_end: '2026-08-21', resolved_end: '2026-08-21', trading_days_used: 5,
+        price_window: { start: '2026-08-14', end: '2026-08-21' }, observation_window: { start: '2026-08-17', end: '2026-08-21' },
+        source_trace: expectedTrace,
+        corporate_actions: [{ code: '9997', date: '2026-08-20', cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: 0.1592744095, subscription_price: 71, source_evidence_id: 'tpex_corporate_actions' }],
+        cash_dividend_per_share: 0, stock_dividend_ratio: 0, subscription_ratio: 0.15927441, subscription_cost_per_initial_share: 11.30848307, ending_shares_per_initial_share: 1.15927441,
+      },
+    ],
+  }
+  assert.deepEqual(prepostDoc, expectedPrepostDoc)
 })
 
 test('TPEx exDailyQ 契約檢查、零筆放行、非母體跳過、防混用與週五圖卡來源文字', async () => {
@@ -1259,6 +1363,17 @@ test('TPEx exDailyQ 契約檢查、零筆放行、非母體跳過、防混用與
   const badPolicy = structuredClone(exDoc)
   badPolicy.meta._source_policy = badPolicy.meta._source_policy.replace('TPEx exDailyQ', 'TPEx tpex_exright_prepost')
   assert.throws(() => validateRevealScanContract(badPolicy, twoTpexInputs.lock), /_source_policy/)
+  const oldTpexInputs = makeInputs()
+  oldTpexInputs.lock.scoring_population.codes = ['9999']
+  oldTpexInputs.sourceCalls = [{ code: '9999', name: '假股甲', scored: true }]
+  oldTpexInputs.marketDays = Object.fromEntries(PRICE_DATES.map((date) => [date, {
+    date, status: 'COMPLETE',
+    twse: { url: `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${date.replaceAll('-', '')}&type=ALLBUT0999&response=json`, raw_sha256: SHA.twse, quotes: {} },
+    tpex: { url: `https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=${encodeURIComponent(date.replaceAll('-', '/'))}&response=json`, raw_sha256: SHA.tpex, quotes: { '9999': { name: '假股甲', close: 100 } } },
+  }]))
+  const oldPolicyDoc = buildRevealScanContract(oldTpexInputs)
+  oldPolicyDoc.meta._source_policy = oldPolicyDoc.meta._source_policy.replace('TPEx tpex_exright_prepost', 'TPEx exDailyQ')
+  assert.throws(() => validateRevealScanContract(oldPolicyDoc, oldTpexInputs.lock), /meta\._source_policy 與 ep46 frozen policy 不一致/)
 
   // 週五圖卡來源文字：不含 undefined、definition-lock.json、verdicts.computed.json；其他路維持原字
   const fridayLock = {
@@ -1286,4 +1401,35 @@ test('TPEx exDailyQ 契約檢查、零筆放行、非母體跳過、防混用與
   const mainlineDoc = buildRevealScanContract(mainlineInputs)
   assert.equal(mainlineDoc.meta.candidate_source, 'ep46/research-mainline-shadow-issuance.json 研究主線，由 ep48/research-mainline/definition-lock.json 釘住')
   assert.equal(mainlineDoc.meta._status, 'EP48 開獎價格、雙窗與來源口徑由 producer 產生；verdict 仍由 verdicts.computed.json 機械產出。')
+})
+
+test('TPEx exDailyQ 核對滾動快照已知母體事件（M1）：當天零筆與只有別檔皆停，補齊後通過', async () => {
+  const window = { start: '2026-08-14', end: '2026-08-21' }
+  const prepost = [
+    { SecuritiesCompanyCode: '9990', ExRrightsExDividendDate: '1150815', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+    { SecuritiesCompanyCode: '9999', ExRrightsExDividendDate: '1150821', CashDividend: '2.5', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+  ]
+  const run = (exRows) => collectCorporateActions({
+    priceWindow: window,
+    codes: ['9999'],
+    now: new Date('2026-08-21T14:45:00+08:00'),
+    fetcher: async (url) => ({
+      json: url.includes('TWT49U')
+        ? { stat: '很抱歉，沒有符合條件的資料!', strDate: '20260814', endDate: '20260821', data: [] }
+        : url.includes('tpex_exright_prepost')
+          ? prepost
+          : makeTpexExDailyQBody(exRows),
+      raw_sha256: '6'.repeat(64),
+    }),
+  })
+  await assert.rejects(() => run([]), /9999.*2026-08-21.*可能尚未公布/)
+  await assert.rejects(
+    () => run([makeTpexExDailyQRow({ date: '115/08/21', code: '9990', cash: '1.0' })]),
+    /9999.*2026-08-21.*可能尚未公布/,
+  )
+  const ok = await run([makeTpexExDailyQRow({ date: '115/08/21', code: '9999', cash: '2.5' })])
+  assert.equal(ok.actions.length, 1)
+  assert.equal(ok.actions[0].code, '9999')
+  assert.equal(ok.actions[0].date, '2026-08-21')
+  assert.equal(ok.actions[0].cash_dividend, 2.5)
 })

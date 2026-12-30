@@ -786,7 +786,18 @@ export async function collectCorporateActions({ priceWindow, codes, fetcher, ski
     const exDailyUrl = tpexExDailyQUrl(priceWindow)
     const exDaily = await fetchPinned(fetcher, exDailyUrl, `reveal_scan_tpex_exdailyq_${ymd(priceWindow.start)}_${ymd(priceWindow.end)}`)
     sources[1] = { source_id: 'tpex_corporate_actions', dataset: TPEX_EXDAILYQ_DATASET, url: exDailyUrl, raw_sha256: exDaily.raw_sha256 }
-    actions.push(...parseTpexExDailyQActions(exDaily.json, priceWindow, codeSet, TPEX_EXDAILYQ_DATASET, { skipped: skippedList, stats }))
+    const exDailyActions = parseTpexExDailyQActions(exDaily.json, priceWindow, codeSet, TPEX_EXDAILYQ_DATASET, { skipped: skippedList, stats })
+    const exDailyKeys = new Set(exDailyActions.map((action) => `${action.code}:${action.date}`))
+    for (const row of tpex.json) {
+      const code = String(row?.SecuritiesCompanyCode ?? '').trim()
+      if (!codeSet.has(code)) continue
+      const date = rocToIso(row?.ExRrightsExDividendDate)
+      if (date <= priceWindow.start || date > priceWindow.end) continue
+      if (!exDailyKeys.has(`${code}:${date}`)) {
+        fail(`${TPEX_EXDAILYQ_DATASET} 缺少滾動快照已知的母體除權息事件 ${code}（${dateLabel(date)}），可能尚未公布`)
+      }
+    }
+    actions.push(...exDailyActions)
   } else {
     skippedList.push(...prepostSkipped)
     if (stats) stats.rows += prepostStats.rows
@@ -1689,13 +1700,16 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null, mainl
     fail(`一份掃描裡上櫃除權息來源不能混用：${[...seenTpexActionDatasets].join('、')}`)
   }
   const tpexDatasetUsed = [...seenTpexActionDatasets][0] ?? null
-  const allowedPolicies = tpexDatasetUsed === TPEX_EXDAILYQ_DATASET
-    ? [SOURCE_POLICY_TPEX_EXDAILYQ]
-    : tpexDatasetUsed === TPEX_PREPOST_DATASET
-      ? [SOURCE_POLICY]
-      : [SOURCE_POLICY, SOURCE_POLICY_TPEX_EXDAILYQ]
-  if (!allowedPolicies.includes(doc.meta?._source_policy)) {
-    fail('meta._source_policy 與 ep46 frozen policy 或實際上櫃除權息來源不一致')
+  if (tpexDatasetUsed === TPEX_EXDAILYQ_DATASET) {
+    if (doc.meta?._source_policy !== SOURCE_POLICY_TPEX_EXDAILYQ) {
+      fail('meta._source_policy 與 TPEx exDailyQ 來源口徑不一致')
+    }
+  } else if (tpexDatasetUsed === TPEX_PREPOST_DATASET) {
+    if (doc.meta?._source_policy !== SOURCE_POLICY) {
+      fail('meta._source_policy 與 ep46 frozen policy 不一致')
+    }
+  } else if (![SOURCE_POLICY, SOURCE_POLICY_TPEX_EXDAILYQ].includes(doc.meta?._source_policy)) {
+    fail('meta._source_policy 與 ep46 frozen policy 不一致')
   }
   if (doc.meta?.benchmark?.start_date !== priceWindow.start || doc.meta?.benchmark?.end_date !== priceWindow.end) {
     fail('meta.benchmark 日期與 price_window 不一致')

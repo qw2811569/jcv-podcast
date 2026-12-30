@@ -619,7 +619,7 @@
     },
     {
       "path": "podcast/tools/collect-reveal-scan.mjs",
-      "sha256": "7594fa8e82c0d7a949f2b7c2b02c5d633c80f785b235c50f85174635b26affed"
+      "sha256": "9a00bd8c9db77abac1708e11edcbf8642b2c25e520efb7d7b7052785147974b5"
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
