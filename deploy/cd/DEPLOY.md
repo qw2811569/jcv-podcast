@@ -13,13 +13,13 @@
    - 依 HA 12/9 23:0x 裁示 A，`qw2811569/jcv-podcast` 的 `release_branch` 設為 **`release/p3-drive-flow-v3`**。
    - `approved_contract_sha256` 填入 `deploy/cd.json` 的 SHA-256。
    - **`required_checks` 與全量 CI**：`deploy/cd.json` 要求 `fast`、`tests-rest (1)`、`tests-rest (2)`、`tests-local` 與 `app-python313` 五項皆為 `success`；推到 `release/p3-drive-flow-v3` 時，`scripts/ci/ci_scope.py` 一律當成全部要跑，不跳過任何一項（不會因只改文件而跳過檢查、停在未部署）。
-   - **結束碼約定（JO-73，每 5 分鐘輪詢一次，`budget_sec = 900`）**：
+   - **結束碼約定（JO-73，每 5 分鐘輪詢一次，`budget_sec = 1200`）**：
      - `preflight`、`prepare_release` 回 **`75`**＝正在忙（排程在跑、鎖被佔、或已有維護標記），下一輪自動再試；回 **`76`**＝要人看過才裝（例如真檔重跑有差異還沒寫原因，或 `prev_sha` 不在主線上），通知一次，補完後自己接著裝。
      - `activate` 回 **`75`**＝一個檔都沒動、正在忙，且已收掉自己建的標記、日誌記成 `ABORTED`；已動過檔才失敗的一律照舊回 `1`（絕不回 `75`）。
      - `preflight` 以唯讀方式檢查 6 支 `local.jcv.podcast.*` 與兩支鎖檔（`producer.lock`、`drive-receive.lock`，不建立鎖檔）；鎖檔不由 `deploy/cd.json` 的 `lock_files` 檢查，統一由 `preflight` 回 `75`，讓引擎計入 `WAIT_BUSY` 並在久等時通知。`activate` 在正式根等待排程與鎖檔的上限為 **120 秒**。自動換版打開以後，手動安裝包動手前先把這個元件暫停。
    - 先保持 `enabled: false`，直到完成下方首次登記並通過 `--dry-run` 再開啟。
 3. **人工關卡與放行權責說明（依 JP-104 自動換版規則）**：
-   - **「檢查一過就換」自動換版範圍**：凡已合併至 `release/p3-drive-flow-v3` 且五項 CI 全綠的提交，在非禁止窗內十分鐘內自動換上正式機，不再逐次問人、不再等特定白天時窗（包含隨程式更新重封的 `deploy/vm-runtime-manifest.json`、`**/*.schema.json`、`podcast/tools/vendor/**`、CI／文件改動）。
+   - **「檢查一過就換」自動換版範圍**：凡已合併至 `release/p3-drive-flow-v3` 且五項 CI 全綠、命中 `path_filters` 的提交（包含隨程式更新重封的 `deploy/vm-runtime-manifest.json`、`**/*.schema.json`、`podcast/tools/vendor/**`），在非禁止窗內十分鐘內自動換上正式機，不再逐次問人、不再等特定白天時窗。只改 `README.md` 或 CI 檔案、未命中 `path_filters` 的合併，引擎會記為 `NO_MATCHING_COMPONENTS`（沒有要換的東西），正式機不動。
    - **保留於 `manual_gate_paths` 的受控路徑（僅 8 條）**：`deploy/cd.json`、`deploy/cd/release.py`、`deploy/cd/manual/**`、`**/*.plist`、`.host-runtime/**`、`deploy/runtime-external-inputs.json`、`deploy/drive-candidate-runtime.production.json`、`package-lock.json`。需要搬資料或手動步驟的換版，在 `deploy/cd/manual/` 加一個說明檔，引擎會自動停下來等人。
    - **真檔重跑關卡（`deploy/cd/replay_gate.py`）**：
      - `prepare_release` 第一步呼叫 `replay_gate.py gate`。已有同組 `{prev_sha}`→`{sha}` 合格收據就直接回 `0`；否則以 `replay.py formal-root --baseline <prev> --release <sha> --repo <git-repo> --reasons <json>` 執行重跑（預設使用 `/opt/homebrew/bin/python3 -B`，結束碼 `0` 才算過，收據 `inputs_sha256` 即 `fixture_set`），並比對 PR 內 `deploy/cd/replay-result.json`。
@@ -39,7 +39,7 @@
 
 ## 二、自動換版與禁止時窗
 
-- **自動換版**：合併到 `release/p3-drive-flow-v3` 且五項檢查全綠後，只要不在下列禁止窗（且距離進入禁止窗大於 `budget_sec = 900` 秒），CD 引擎每 5 分鐘輪詢一次，十分鐘內自動開始換版（不必再等到特定星期或白天時窗）。
+- **自動換版**：合併到 `release/p3-drive-flow-v3` 且五項檢查全綠後，只要不在下列禁止窗（且距離進入禁止窗大於 `budget_sec = 1200` 秒），CD 引擎每 5 分鐘輪詢一次，十分鐘內自動開始換版（不必再等到特定星期或白天時窗）。
 - **避開所有禁止窗與排程（Asia/Taipei）**：
   - 週二 `18:15–21:00`（盤後與錄前檢查窗）。
   - 週四 `18:20–21:00`（盤後與錄前檢查窗）。

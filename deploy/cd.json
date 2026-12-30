@@ -98,7 +98,7 @@
         "package.json",
         "package-lock.json"
       ],
-      "budget_sec": 900,
+      "budget_sec": 1200,
       "keep_releases": 5,
       "maintenance_marker": true,
       "preflight": [

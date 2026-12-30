@@ -451,6 +451,9 @@ def run_gate(args: argparse.Namespace) -> int:
             replay_script, receipts_dir, target, prev_sha, sha, repo_dir,
             args.python_bin, float(args.timeout_sec), merged_reasons,
         )
+        busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, None)
+        if busy_rc is not None:
+            return busy_rc
 
     core_errs = _validate_receipt_core(receipt_data, target, prev_sha, sha, inputs_sha)
     if core_errs:
@@ -467,8 +470,6 @@ def run_gate(args: argparse.Namespace) -> int:
 
     receipt_data = {**receipt_data, "differences": updated_diffs}
     if unreasoned:
-        receipt_data["result"] = "fail"
-        _atomic_write_json(receipt_path, receipt_data, mode=0o644)
         _atomic_write_json(pending_path, {
             "schema": PENDING_SCHEMA, "target": target, "prev_sha": prev_sha, "sha": sha,
             "inputs_sha256": inputs_sha, "fixture_mismatch": fixture_mismatch,
@@ -512,7 +513,7 @@ def main(argv: list[str] | None = None) -> int:
     p_gate.add_argument("--repo-dir")
     p_gate.add_argument("--state-dir")
     p_gate.add_argument("--python-bin", default=_default_python_bin())
-    p_gate.add_argument("--timeout-sec", type=float, default=600.0)
+    p_gate.add_argument("--timeout-sec", type=float, default=840.0)
 
     args = parser.parse_args(argv)
     if args.command == "check-pr":

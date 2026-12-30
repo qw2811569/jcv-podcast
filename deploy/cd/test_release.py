@@ -518,7 +518,7 @@ class PodcastCdTest(unittest.TestCase):
         comp = contract["components"][0]
         self.assertTrue(comp["maintenance_marker"])
         self.assertNotIn("lock_files", comp)
-        self.assertEqual(comp["budget_sec"], 900)
+        self.assertEqual(comp["budget_sec"], 1200)
         self.assertIn("replay_gate.py", " ".join(comp["prepare_release"][0]))
         self.assertLess(cd_release.DEFAULT_HEALTHCHECK_TIMEOUT_SEC, 60.0)
         self.assertIn("--prev-sha={prev_sha}", comp["activate"][0])
@@ -539,7 +539,8 @@ class PodcastCdTest(unittest.TestCase):
         cases = [
             ("tue_open_1815", datetime(2026, 12, 15, 18, 15, tzinfo=TAIPEI_TZ), False, True),
             ("tue_postclose_2", datetime(2026, 12, 15, 20, 30, tzinfo=TAIPEI_TZ), False, True),
-            ("thu_1804_ok", datetime(2026, 12, 17, 18, 4, tzinfo=TAIPEI_TZ), True, False),
+            ("thu_1759_ok", datetime(2026, 12, 17, 17, 59, tzinfo=TAIPEI_TZ), True, False),
+            ("thu_1800_budget", datetime(2026, 12, 17, 18, 0, tzinfo=TAIPEI_TZ), False, False),
             ("thu_1819_budget", datetime(2026, 12, 17, 18, 19, tzinfo=TAIPEI_TZ), False, False),
             ("thu_1820_blk", datetime(2026, 12, 17, 18, 20, tzinfo=TAIPEI_TZ), False, True),
             ("thu_preflight", datetime(2026, 12, 17, 20, 0, tzinfo=TAIPEI_TZ), False, True),
@@ -557,8 +558,8 @@ class PodcastCdTest(unittest.TestCase):
             ("sat_0019_blk", datetime(2026, 12, 19, 0, 19, tzinfo=TAIPEI_TZ), False, True),
             ("sat_0159_blk", datetime(2026, 12, 19, 1, 59, tzinfo=TAIPEI_TZ), False, True),
             ("sat_0200_ok", datetime(2026, 12, 19, 2, 0, tzinfo=TAIPEI_TZ), True, False),
-            ("nye_2204_ok", datetime(2026, 12, 31, 22, 4, tzinfo=TAIPEI_TZ), True, False),
-            ("nye_2205_budget", datetime(2026, 12, 31, 22, 5, tzinfo=TAIPEI_TZ), False, False),
+            ("nye_2159_ok", datetime(2026, 12, 31, 21, 59, tzinfo=TAIPEI_TZ), True, False),
+            ("nye_2200_budget", datetime(2026, 12, 31, 22, 0, tzinfo=TAIPEI_TZ), False, False),
             ("nye_2220_blk", datetime(2026, 12, 31, 22, 20, tzinfo=TAIPEI_TZ), False, True),
             ("nye_2359_blk", datetime(2026, 12, 31, 23, 59, tzinfo=TAIPEI_TZ), False, True),
             ("nyd_0000_blk", datetime(2027, 1, 1, 0, 0, tzinfo=TAIPEI_TZ), False, True),
@@ -1488,12 +1489,12 @@ class PodcastCdTest(unittest.TestCase):
                 wed_blk = datetime(2026, 12, 16, 16, 0, tzinfo=TAIPEI_TZ).astimezone(timezone.utc)
                 fri_blk = datetime(2026, 12, 18, 16, 0, tzinfo=TAIPEI_TZ).astimezone(timezone.utc)
 
-                res_open = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=900)
+                res_open = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=1200)
                 self.assertEqual(res_open["repos"][0]["status"], "WOULD_DEPLOY", res_open)
                 self.assertEqual(res_open["repos"][0]["prev_sha"], sha_base, res_open)
-                res_wed = cd_puller.run_once(reg, now_utc=wed_blk, dry_run=True, budget_sec=900)
+                res_wed = cd_puller.run_once(reg, now_utc=wed_blk, dry_run=True, budget_sec=1200)
                 self.assertEqual(res_wed["repos"][0]["status"], "WAIT_WINDOW", res_wed)
-                res_fri = cd_puller.run_once(reg, now_utc=fri_blk, dry_run=True, budget_sec=900)
+                res_fri = cd_puller.run_once(reg, now_utc=fri_blk, dry_run=True, budget_sec=1200)
                 self.assertEqual(res_fri["repos"][0]["status"], "WAIT_WINDOW", res_fri)
 
                 # Case B: each gate category hits MANUAL_GATE via real cd_puller
@@ -1515,7 +1516,7 @@ class PodcastCdTest(unittest.TestCase):
                     _git(work, "add", "-A")
                     _git(work, "commit", "-m", f"touch {gate_rel}")
                     _git(work, "push", "-f", "origin", "release/p3-drive-flow-v3")
-                    res_gate = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=900)
+                    res_gate = cd_puller.run_once(reg, now_utc=thu_open, dry_run=True, budget_sec=1200)
                     self.assertEqual(res_gate["repos"][0]["status"], "MANUAL_GATE", f"{gate_rel}: {res_gate}")
                     self.assertIn(gate_rel, res_gate["repos"][0]["detail"])
 
@@ -1528,7 +1529,7 @@ class PodcastCdTest(unittest.TestCase):
                 _git(work, "add", "-A")
                 _git(work, "commit", "-m", "add plist")
                 _git(work, "push", "-f", "origin", "release/p3-drive-flow-v3")
-                res_gate_live = cd_puller.run_once(reg, now_utc=thu_open, dry_run=False, budget_sec=900)
+                res_gate_live = cd_puller.run_once(reg, now_utc=thu_open, dry_run=False, budget_sec=1200)
                 self.assertEqual(res_gate_live["repos"][0]["status"], "MANUAL_GATE", res_gate_live)
                 self.assertTrue(any(("[CD 人工閘門]" in msg or "這版需要人看" in msg) and "local.jcv.podcast.new.plist" in msg for _, msg in tg_dispatches), tg_dispatches)
 
@@ -1663,14 +1664,14 @@ class PodcastCdTest(unittest.TestCase):
                         },
                     },
                 )
-                res_rb = cd_puller.run_once(drill_reg, now_utc=thu_open, dry_run=False, budget_sec=900)
+                res_rb = cd_puller.run_once(drill_reg, now_utc=thu_open, dry_run=False, budget_sec=1200)
                 self.assertEqual(res_rb["repos"][0]["status"], "ROLLED_BACK", res_rb)
                 self.assertEqual((drill_rt / "current").resolve(), (drill_rt / "releases" / drill_sha1).resolve())
                 self.assertFalse(drill_marker.exists())
                 self.assertEqual((drill_rt / "podcast/tools/run-drive-receive-tick.py").read_text(encoding="utf-8"), FIXTURE_TICK_OK_TEMPLATE.format())
 
                 # Case D2 (t11 Point 5): Rolled-back SHA must NOT be re-deployed on the next tick
-                res_reattempt = cd_puller.run_once(drill_reg, now_utc=thu_open, dry_run=False, budget_sec=900)
+                res_reattempt = cd_puller.run_once(drill_reg, now_utc=thu_open, dry_run=False, budget_sec=1200)
                 self.assertEqual(res_reattempt["repos"][0]["status"], "BLOCKED_SHA", res_reattempt)
 
                 # Minor 7: Prove v1 -> v2 switch actually happened and rolled back via journal & receipt
@@ -1712,7 +1713,7 @@ class PodcastCdTest(unittest.TestCase):
                 fcntl.flock(busy_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 try:
                     for offset_min in (0, 30, 65, 70):
-                        res_busy = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=offset_min), dry_run=False, budget_sec=900)
+                        res_busy = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=offset_min), dry_run=False, budget_sec=1200)
                         self.assertEqual(res_busy["repos"][0]["status"], "WAIT_BUSY", res_busy)
                     wait_msgs = [msg for _, msg in tg_dispatches if "等超過 60 分鐘" in msg]
                     self.assertEqual(len(wait_msgs), 1, tg_dispatches)
@@ -1720,7 +1721,7 @@ class PodcastCdTest(unittest.TestCase):
                     fcntl.flock(busy_fd, fcntl.LOCK_UN)
                     os.close(busy_fd)
 
-                res_dep = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=75), dry_run=False, budget_sec=900)
+                res_dep = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=75), dry_run=False, budget_sec=1200)
                 self.assertEqual(res_dep["repos"][0]["status"], "DEPLOYED", res_dep)
                 self.assertEqual((drill_rt / "current").resolve(), (drill_rt / "releases" / drill_sha3).resolve())
                 dep_latest = json.loads((drill_rt / ".cd-journal/latest.json").read_text(encoding="utf-8"))
@@ -1745,7 +1746,7 @@ class PodcastCdTest(unittest.TestCase):
 
                 v4_diff = {"episode": "EP84", "file": "out.json", "old_sha256": "a" * 64, "new_sha256": "b" * 64}
                 drill_replay_cfg.write_text(json.dumps({drill_sha4: [v4_diff]}), encoding="utf-8")
-                res_human = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=80), dry_run=False, budget_sec=900)
+                res_human = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=80), dry_run=False, budget_sec=1200)
                 self.assertEqual(res_human["repos"][0]["status"], "WAIT_HUMAN", res_human)
                 self.assertTrue(any("要人看過才裝" in msg and drill_sha4[:12] in msg for _, msg in tg_dispatches), tg_dispatches)
                 calls_after_human = json.loads(drill_replay_calls.read_text(encoding="utf-8"))
@@ -1756,7 +1757,7 @@ class PodcastCdTest(unittest.TestCase):
                 (drill_rstate / f"reasons-{drill_sha3}-{drill_sha4}.json").write_text(
                     json.dumps([{**v4_diff, "reason": "已補原因"}], ensure_ascii=False), encoding="utf-8",
                 )
-                res_v4_dep = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=85), dry_run=False, budget_sec=900)
+                res_v4_dep = cd_puller.run_once(drill_reg, now_utc=thu_open + timedelta(minutes=85), dry_run=False, budget_sec=1200)
                 self.assertEqual(res_v4_dep["repos"][0]["status"], "DEPLOYED", res_v4_dep)
                 calls_after_dep = json.loads(drill_replay_calls.read_text(encoding="utf-8"))
                 self.assertEqual(calls_after_dep[drill_sha4]["count"], 1, "supplemented reason must not rerun replay")
