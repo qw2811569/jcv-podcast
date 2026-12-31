@@ -2,5 +2,27 @@
   "schema": "jcv.podcast-replay-result/v1",
   "vm_runtime_manifest_sha256": "c09292a84a53e5d133d2f22350951b99030fbab9d399340a22f2c46079183863",
   "fixture_set": "7506361481c2eccbfeff391a3c85c23a7a9710f61f699563dbef2ec28c461fdf",
-  "differences": []
+  "differences": [
+    {
+      "episode": "EP83",
+      "file": "ep83-1222-2030/podcast/.tmp/post-close/2026-12-22.log",
+      "old_sha256": "a29d05adc4338104cd6f7302069ef3d9aef1675171371cfa5b107bf6dee77674",
+      "new_sha256": "df313eb12ae5bc31b381d129b53540092ffd25ddf857ca631240cb1b5ff97c3f",
+      "reason": "JP-109：每週對帳單的收據會記下用到的每支程式的 SHA。這張讓驗算程式改用 lib/strict-number.mjs，所以清單多一格它的指紋；成績、數字、其他內容一字不差。"
+    },
+    {
+      "episode": "EP83",
+      "file": "ep83-1222-2030/podcast/.tmp/weekly-scorecard/last-success.json",
+      "old_sha256": "c4529444e5dbb1cbb431cb849b4278b248a55f76c7a60f424fade34bd64d6ddc",
+      "new_sha256": "7430234de7476a137d43e432afec31312ff3da41994c0c8c18a562cd5d1ea8a7",
+      "reason": "JP-109：每週對帳單的收據會記下用到的每支程式的 SHA。這張讓驗算程式改用 lib/strict-number.mjs，所以清單多一格它的指紋；成績、數字、其他內容一字不差。"
+    },
+    {
+      "episode": "EP83",
+      "file": "ep83-1222-2030/podcast/.tmp/weekly-scorecard/latest.json",
+      "old_sha256": "c4529444e5dbb1cbb431cb849b4278b248a55f76c7a60f424fade34bd64d6ddc",
+      "new_sha256": "7430234de7476a137d43e432afec31312ff3da41994c0c8c18a562cd5d1ea8a7",
+      "reason": "JP-109：每週對帳單的收據會記下用到的每支程式的 SHA。這張讓驗算程式改用 lib/strict-number.mjs，所以清單多一格它的指紋；成績、數字、其他內容一字不差。"
+    }
+  ]
 }
