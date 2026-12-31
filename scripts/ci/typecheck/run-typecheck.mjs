@@ -20,9 +20,21 @@ const BLOCKING_CODES = new Set([
   2306, 2307, 2732, 2792, 2834, 2835, 2882, 6053,
   // Missing / ambiguous / duplicate export / member errors
   2305, 2308, 2459, 2460, 2528, 2613, 2614, 2694, 2724,
+  // Type-only value/import/export used at runtime in JS (R3 Minor 1)
+  2693, 18042, 18043,
+  // Semantic JS redeclaration / duplicate export / invalid import.meta property (R3 Minor 2)
+  2451, 2484, 17012,
 ])
 
-const isBlockingCode = (code) => (code >= 1000 && code < 2000) || BLOCKING_CODES.has(code)
+function isBlockingDiag(diag) {
+  if (diag.syntactic) return true
+  if (diag.code >= 1000 && diag.code < 2000) return true
+  if (BLOCKING_CODES.has(diag.code)) return true
+  if ((diag.code === 2339 || diag.code === 2551) && diag.message.includes('typeof import(')) {
+    return true
+  }
+  return false
+}
 const OPT_OUT_RE = /@ts-(?:nocheck|ignore|expect-error)\b/i
 const SHA40_RE = /^[0-9a-f]{40}$/
 const ZERO_SHA = '0'.repeat(40)
@@ -97,10 +109,10 @@ function loadConfig(configPath) {
   return parsed
 }
 
-function formatDiag(root, diag) {
+function formatDiag(root, diag, syntactic = false) {
   const message = ts.flattenDiagnosticMessageText(diag.messageText, '\n')
   if (!diag.file) {
-    return { file: '<global>', line: 0, col: 0, code: diag.code, message }
+    return { file: '<global>', line: 0, col: 0, code: diag.code, message, syntactic }
   }
   const pos = diag.file.getLineAndCharacterOfPosition(diag.start ?? 0)
   return {
@@ -109,7 +121,12 @@ function formatDiag(root, diag) {
     col: pos.character + 1,
     code: diag.code,
     message,
+    syntactic,
   }
+}
+
+function diagKey(d) {
+  return `${d.file}:${d.line}:${d.col}:${d.code}:${d.message}`
 }
 
 function sortDiags(list) {
@@ -123,32 +140,37 @@ function sortDiags(list) {
 }
 
 function dedupeDiags(list) {
-  const seen = new Set()
-  const out = []
+  const seen = new Map()
   for (const d of list) {
-    const key = `${d.file}:${d.line}:${d.col}:${d.code}:${d.message}`
-    if (seen.has(key)) continue
-    seen.add(key)
-    out.push(d)
+    const key = diagKey(d)
+    const existing = seen.get(key)
+    if (existing) {
+      if (d.syntactic && !existing.syntactic) {
+        seen.set(key, { ...existing, syntactic: true })
+      }
+      continue
+    }
+    seen.set(key, d)
   }
-  return sortDiags(out)
+  return sortDiags([...seen.values()])
 }
 
 function collectProgramDiagnostics(root, fileNames, options, { restrictToFiles = null } = {}) {
   const allowed = restrictToFiles ? new Set(restrictToFiles.map((f) => path.resolve(f))) : null
   const program = ts.createProgram({ rootNames: fileNames, options })
-  const raw = ts.getPreEmitDiagnostics(program)
   const out = []
-  for (const diag of raw) {
+  const pushDiag = (diag, syntactic) => {
     if (diag.file) {
       const abs = path.resolve(diag.file.fileName)
       const rel = toPosixRel(root, abs)
-      if (rel.startsWith('node_modules/') || rel.includes('/node_modules/') || rel.startsWith('../')) continue
-      if (allowed && !allowed.has(abs)) continue
+      if (rel.startsWith('node_modules/') || rel.includes('/node_modules/') || rel.startsWith('../')) return
+      if (allowed && !allowed.has(abs)) return
     }
-    out.push(formatDiag(root, diag))
+    out.push(formatDiag(root, diag, syntactic))
   }
-  return sortDiags(out)
+  for (const diag of program.getSyntacticDiagnostics()) pushDiag(diag, true)
+  for (const diag of ts.getPreEmitDiagnostics(program)) pushDiag(diag, false)
+  return dedupeDiags(out)
 }
 
 function gitVerifyCommit(root, rev) {
@@ -312,7 +334,7 @@ function main() {
   const blocking = []
   const warnings = []
   for (const d of combinedDiags) {
-    if (isBlockingCode(d.code)) blocking.push(d)
+    if (isBlockingDiag(d)) blocking.push(d)
     else warnings.push(d)
   }
 
@@ -322,9 +344,12 @@ function main() {
     fs.mkdirSync(path.dirname(opts.dumpWarnings), { recursive: true })
     const byCode = {}
     for (const w of warnings) byCode[w.code] = (byCode[w.code] ?? 0) + 1
+    const dumpedWarnings = warnings.map(({ file, line, col, code, message }) => ({
+      file, line, col, code, message,
+    }))
     fs.writeFileSync(
       opts.dumpWarnings,
-      JSON.stringify({ total_warnings: warnings.length, by_code: byCode, warnings }, null, 2) + '\n',
+      JSON.stringify({ total_warnings: warnings.length, by_code: byCode, warnings: dumpedWarnings }, null, 2) + '\n',
       'utf8',
     )
   }
