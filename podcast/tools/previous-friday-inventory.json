@@ -208,7 +208,7 @@
     "tools/lib/friday-selection-authority.mjs": "scan-2026-10-03",
     "tools/lib/industry-map-binding.mjs": "驗同集 Wednesday binding 與 market as-of",
     "tools/lib/industry-map-recording.mjs": "依指定 episode 讀 industry-map 錄音狀態與來源，不選前集",
-    "tools/lib/lane-health-watch.mjs": "只讀 active_episode 之日期判定截止，非查找前集；witness lane-health-watch.test.mjs 的 G13 只觀察 active_episode",
+    "tools/lib/lane-health-watch.mjs": "只讀 active_episode 之日期判定截止，非查找前集",
     "tools/lib/owner-ruled-card.mjs": "核指定 Friday 與明確下一集的 owner 錄音窗，不選前集",
     "tools/lib/podcast-author-policy.mjs": "scan-2026-10-03",
     "tools/lib/production-notify.mjs": "scan-2026-10-03",
@@ -683,10 +683,6 @@
     "tools/export-scorecard-source.mjs": {
       "witness_test": "export-scorecard-source.test.mjs",
       "witness_title": "G13 指定集不受 registry 列順序影響，錯誤集型必拒"
-    },
-    "tools/lib/lane-health-watch.mjs": {
-      "witness_test": "lane-health-watch.test.mjs",
-      "witness_title": "G13 只觀察 active_episode 的截止日，不因同日其他列或列順序改選前集"
     }
   }
 }

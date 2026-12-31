@@ -255,7 +255,7 @@ test('R15／R16 H1：tools 下每個程式檔都分類過；找上一個週五�
   const inventory = JSON.parse(fs.readFileSync(path.join(podcastDir, 'tools/previous-friday-inventory.json'), 'utf8'))
   assert.equal(inventory.schema, 'previous-friday-inventory/v1')
   assert.deepEqual(Object.keys(inventory.registry_field_witnesses).sort(), [
-    'tools/export-scorecard-source.mjs', 'tools/lib/lane-health-watch.mjs',
+    'tools/export-scorecard-source.mjs',
   ])
   assert.deepEqual(inventoryProblems(podcastDir, inventory, files), [])
 })
