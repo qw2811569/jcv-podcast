@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ESNext",
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "lib": ["ESNext"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "allowJs": true,
@@ -27,6 +27,19 @@
     "../../../podcast/tools/test-support/**",
     "../../../podcast/tools/fixtures/**",
     "../../../podcast/tools/vendor/**",
+    "../../../podcast/tools/check-card-kit.mjs",
+    "../../../podcast/tools/check-card-qa.mjs",
+    "../../../podcast/tools/gen-sector-card.mjs",
+    "../../../podcast/tools/gen-weekly-scorecard.mjs",
+    "../../../podcast/tools/lib/card-font-integrity.mjs",
+    "../../../podcast/tools/lib/card-qa-base.mjs",
+    "../../../podcast/tools/lib/forecast-role-rendered-text.mjs",
+    "../../../podcast/tools/prepare-ep62-copy-cleanup.mjs",
+    "../../../podcast/tools/prepare-ep62-reselection.mjs",
+    "../../../podcast/tools/render-friday-carousel-draft.mjs",
+    "../../../podcast/tools/render-received-cards.mjs",
+    "../../../podcast/tools/render-weekly-taiwan-watch.mjs",
+    "../../../podcast/tools/run-weekly-scorecard.mjs",
     "../../../node_modules/**"
   ]
 }

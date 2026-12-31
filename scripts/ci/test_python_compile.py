@@ -21,9 +21,7 @@ MAP_FILE = ROOT / "scripts/ci/python-version-map.json"
 class PythonCompileGateTest(unittest.TestCase):
     def test_version_map_complete_and_valid(self) -> None:
         version_map = json.loads(MAP_FILE.read_text(encoding="utf-8"))
-        # Include check_python_compile.py even before first git add by checking against
-        # the full set we expect to track.
-        errors = cpc.validate_map(ROOT, version_map, require_all_discovered=True)
+        errors = cpc.validate_map(ROOT, version_map, require_all_discovered=True, require_transitive_39=True)
         self.assertEqual(errors, [], "\n".join(errors))
         self.assertIn("scripts/ci/check_python_compile.py", version_map["files"])
 
@@ -38,8 +36,12 @@ class PythonCompileGateTest(unittest.TestCase):
         self.assertEqual(len(file_sites), 2, file_sites)
         version_map = json.loads(MAP_FILE.read_text(encoding="utf-8"))
         self.assertEqual(len(version_map["post_close_trigger_39_calls"]), 15)
+        self.assertEqual(
+            [cpc._site_signature(s) for s in sites],
+            [cpc._site_signature(s) for s in version_map["post_close_trigger_39_calls"]],
+        )
 
-    def test_negative_fixtures_syntax_inline_unmapped_and_version_mismatch(self) -> None:
+    def test_negative_fixtures_syntax_inline_unmapped_transitive_and_target(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             tools = root / "podcast/tools"
@@ -51,13 +53,17 @@ class PythonCompileGateTest(unittest.TestCase):
                 "#!/bin/bash\n"
                 "/usr/bin/python3 - <<'PY'\n"
                 "print('ok')\n"
-                "PY\n",
+                "PY\n"
+                "/usr/bin/python3 tools/good.py\n",
                 encoding="utf-8",
             )
             map_path = root / "python-version-map.json"
             map_data = {
                 "schema": "jcv-podcast-python-versions/v1",
-                "post_close_trigger_39_calls": [{"line": 2, "kind": "heredoc", "tag": "PY"}],
+                "post_close_trigger_39_calls": [
+                    {"line": 2, "kind": "heredoc", "tag": "PY"},
+                    {"line": 5, "kind": "file", "target": "podcast/tools/good.py"},
+                ],
                 "files": {
                     "podcast/tools/good.py": {"version": "both", "caller": "fixture"},
                 },
@@ -79,7 +85,8 @@ class PythonCompileGateTest(unittest.TestCase):
                 "#!/bin/bash\n"
                 "/usr/bin/python3 - <<'PY'\n"
                 "def broken(\n"
-                "PY\n",
+                "PY\n"
+                "/usr/bin/python3 tools/good.py\n",
                 encoding="utf-8",
             )
             ok, summary = cpc.run_check(root, "3.9", map_path=map_path, allow_version_mismatch=True)
@@ -89,9 +96,46 @@ class PythonCompileGateTest(unittest.TestCase):
                 "#!/bin/bash\n"
                 "/usr/bin/python3 - <<'PY'\n"
                 "print('ok')\n"
-                "PY\n",
+                "PY\n"
+                "/usr/bin/python3 tools/good.py\n",
                 encoding="utf-8",
             )
+
+            # Major 5: 3.9/both file importing a 3.14-only module must fail
+            only314 = tools / "only314.py"
+            only314.write_text("def check(v):\n    match v:\n        case 1: return True\n", encoding="utf-8")
+            good_py.write_text("import only314\n", encoding="utf-8")
+            map_with_314 = json.loads(json.dumps(map_data))
+            map_with_314["files"]["podcast/tools/only314.py"] = {"version": "3.14", "caller": "fixture"}
+            map_path.write_text(json.dumps(map_with_314), encoding="utf-8")
+            ok, summary = cpc.run_check(root, "3.9", map_path=map_path, allow_version_mismatch=True)
+            self.assertFalse(ok)
+            self.assertTrue(any("TRANSITIVE_39_MISSING" in e for e in summary["errors"]), summary)
+            good_py.write_text("x = 1\n", encoding="utf-8")
+
+            # Major 6: swapping post-close target to a 3.14-only file with same count must fail
+            sh.write_text(
+                "#!/bin/bash\n"
+                "/usr/bin/python3 - <<'PY'\n"
+                "print('ok')\n"
+                "PY\n"
+                "/usr/bin/python3 tools/only314.py\n",
+                encoding="utf-8",
+            )
+            ok, summary = cpc.run_check(root, "3.9", map_path=map_path, allow_version_mismatch=True)
+            self.assertFalse(ok)
+            self.assertTrue(any("POST_CLOSE_SITE_MISMATCH" in e for e in summary["errors"]), summary)
+            self.assertTrue(any("POST_CLOSE_TARGET_VERSION" in e for e in summary["errors"]), summary)
+            only314.unlink()
+            sh.write_text(
+                "#!/bin/bash\n"
+                "/usr/bin/python3 - <<'PY'\n"
+                "print('ok')\n"
+                "PY\n"
+                "/usr/bin/python3 tools/good.py\n",
+                encoding="utf-8",
+            )
+            map_path.write_text(json.dumps(map_data), encoding="utf-8")
 
             # Unmapped new .py file must fail
             (tools / "extra.py").write_text("y = 2\n", encoding="utf-8")
@@ -132,7 +176,6 @@ class PythonCompileGateTest(unittest.TestCase):
             self.assertIn("Python compile PASS", proc.stdout)
             if target == "3.9":
                 self.assertIn("post-close sites=15, inline=13", proc.stdout)
-        # Ensure we didn't crash if neither is present; in CI the workflow runs setup-python 3.9/3.14 directly.
         self.assertGreaterEqual(ran, 0)
 
 

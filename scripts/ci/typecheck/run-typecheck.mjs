@@ -15,39 +15,48 @@ const ts = requireFromHere('typescript')
 const BLOCKING_CODES = new Set([
   // Undefined / missing names
   2304, 2552, 2580, 2581, 2582, 2584, 2662, 2663,
-  // Missing module / import path errors
-  2307, 2834, 2835,
+  // Missing module / import path / side-effect import errors
+  2307, 2834, 2835, 2882,
   // Missing export / member errors
   2305, 2459, 2460, 2613, 2614, 2724,
 ])
 
 const isBlockingCode = (code) => (code >= 1000 && code < 2000) || BLOCKING_CODES.has(code)
 const OPT_OUT_RE = /@ts-(?:nocheck|ignore|expect-error)\b/i
+const SHA40_RE = /^[0-9a-f]{40}$/
+const ZERO_SHA = '0'.repeat(40)
 
 function parseArgs(argv) {
+  const explicitBase = process.env.TYPECHECK_BASE_SHA || process.env.TYPECHECK_BASE_REF || process.env.GITHUB_BASE_REF || ''
   const opts = {
     root: DEFAULT_REPO_ROOT,
-    base: process.env.GITHUB_BASE_REF || '',
+    base: explicitBase,
+    baseExplicit: Boolean(explicitBase),
     newFiles: null,
     dumpWarnings: '',
     exceptionsFile: path.join(TYPECHECK_DIR, 'blocking-exceptions.json'),
     baselineFile: path.join(TYPECHECK_DIR, 'warning-baseline.json'),
     strictConfig: path.join(TYPECHECK_DIR, 'tsconfig.strict.json'),
     mainConfig: path.join(TYPECHECK_DIR, 'tsconfig.json'),
+    browserConfig: path.join(TYPECHECK_DIR, 'tsconfig.browser.json'),
+    browserConfigExplicit: false,
     skipBaseline: false,
+    skipBaseBaseline: false,
     skipStrict: false,
   }
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
     if (arg === '--root') opts.root = path.resolve(argv[++i])
-    else if (arg === '--base') opts.base = argv[++i]
+    else if (arg === '--base') { opts.base = argv[++i]; opts.baseExplicit = true }
     else if (arg === '--new-files') opts.newFiles = argv[++i].split(',').map((s) => s.trim()).filter(Boolean)
     else if (arg === '--dump-warnings') opts.dumpWarnings = path.resolve(argv[++i])
     else if (arg === '--exceptions') opts.exceptionsFile = path.resolve(argv[++i])
     else if (arg === '--baseline') opts.baselineFile = path.resolve(argv[++i])
     else if (arg === '--config') opts.mainConfig = path.resolve(argv[++i])
+    else if (arg === '--browser-config') { opts.browserConfig = path.resolve(argv[++i]); opts.browserConfigExplicit = true }
     else if (arg === '--strict-config') opts.strictConfig = path.resolve(argv[++i])
     else if (arg === '--skip-baseline') opts.skipBaseline = true
+    else if (arg === '--skip-base-baseline') opts.skipBaseBaseline = true
     else if (arg === '--skip-strict') opts.skipStrict = true
     else throw new Error(`Unknown argument: ${arg}`)
   }
@@ -70,14 +79,13 @@ function isProductionMjs(rel) {
   return rel.startsWith('podcast/產業地圖/')
 }
 
-function loadConfig(configPath, overrideRoot) {
+function loadConfig(configPath) {
   const read = ts.readConfigFile(configPath, ts.sys.readFile)
   if (read.error) {
     const msg = ts.flattenDiagnosticMessageText(read.error.messageText, '\n')
     throw new Error(`Failed to read ${configPath}: TS${read.error.code}: ${msg}`)
   }
-  const baseDir = overrideRoot ? path.dirname(configPath) : path.dirname(configPath)
-  const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, baseDir, undefined, configPath)
+  const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, path.dirname(configPath), undefined, configPath)
   if (parsed.errors.length > 0) {
     const msgs = parsed.errors.map((d) => `TS${d.code}: ${ts.flattenDiagnosticMessageText(d.messageText, '\n')}`)
     throw new Error(`Failed to parse ${configPath}:\n${msgs.join('\n')}`)
@@ -110,45 +118,79 @@ function sortDiags(list) {
   ))
 }
 
-function collectProgramDiagnostics(root, fileNames, options) {
+function dedupeDiags(list) {
+  const seen = new Set()
+  const out = []
+  for (const d of list) {
+    const key = `${d.file}:${d.line}:${d.col}:${d.code}:${d.message}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(d)
+  }
+  return sortDiags(out)
+}
+
+function collectProgramDiagnostics(root, fileNames, options, { restrictToFiles = null } = {}) {
+  const allowed = restrictToFiles ? new Set(restrictToFiles.map((f) => path.resolve(f))) : null
   const program = ts.createProgram({ rootNames: fileNames, options })
   const raw = ts.getPreEmitDiagnostics(program)
   const out = []
   for (const diag of raw) {
     if (diag.file) {
-      const rel = toPosixRel(root, diag.file.fileName)
+      const abs = path.resolve(diag.file.fileName)
+      const rel = toPosixRel(root, abs)
       if (rel.startsWith('node_modules/') || rel.includes('/node_modules/') || rel.startsWith('../')) continue
+      if (allowed && !allowed.has(abs)) continue
     }
     out.push(formatDiag(root, diag))
   }
   return sortDiags(out)
 }
 
-function resolveGitNewFiles(root, baseRef) {
-  if (!baseRef) return []
-  const candidates = baseRef.startsWith('origin/') || baseRef.includes('/')
-    ? [baseRef]
-    : [`origin/${baseRef}`, baseRef]
-  let ref = null
-  for (const cand of candidates) {
-    try {
-      execFileSync('git', ['rev-parse', '--verify', `${cand}^{commit}`], {
-        cwd: root,
-        stdio: ['ignore', 'ignore', 'ignore'],
-      })
-      ref = cand
-      break
-    } catch {
-      // try next candidate
+function gitVerifyCommit(root, rev) {
+  try {
+    return execFileSync('git', ['rev-parse', '--verify', `${rev}^{commit}`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {
+    return null
+  }
+}
+
+function resolveBaseCommit(root, baseRef, { requireBase }) {
+  const raw = (baseRef || '').trim()
+  const candidates = []
+  if (raw === ZERO_SHA) {
+    candidates.push('HEAD~1')
+  } else if (SHA40_RE.test(raw)) {
+    candidates.push(raw)
+  } else if (raw) {
+    if (raw.startsWith('origin/') || raw.startsWith('refs/')) {
+      candidates.push(raw)
+    } else {
+      // Branch names may contain "/" (e.g. release/p3-drive-flow-v3); always try origin/<branch> first.
+      candidates.push(`origin/${raw}`, raw)
     }
+  } else {
+    candidates.push('origin/release/p3-drive-flow-v3', 'release/p3-drive-flow-v3')
   }
-  if (!ref) {
-    console.log(`[typecheck] note: base ref "${baseRef}" not found locally; skipping git diff new-file discovery`)
-    return []
+
+  for (const cand of candidates) {
+    const sha = gitVerifyCommit(root, cand)
+    if (sha) return sha
   }
+  if (requireBase) {
+    throw new Error(`Base commit/ref not found (tried: ${candidates.join(', ')}); refusing to skip new-file strict check`)
+  }
+  return null
+}
+
+function listAddedProductionFiles(root, baseSha) {
   const raw = execFileSync(
     'git',
-    ['-c', 'core.quotepath=off', 'diff', '--name-only', '--diff-filter=A', `${ref}...HEAD`],
+    ['-c', 'core.quotepath=off', 'diff', '--name-only', '--diff-filter=A', `${baseSha}...HEAD`],
     { cwd: root, encoding: 'utf8' },
   )
   return raw
@@ -156,6 +198,21 @@ function resolveGitNewFiles(root, baseRef) {
     .map((line) => line.trim())
     .filter(isProductionMjs)
     .filter((rel) => fs.existsSync(path.join(root, rel)))
+}
+
+function readBaseWarningBaseline(root, baseSha, baselinePath) {
+  const rel = toPosixRel(root, baselinePath)
+  if (rel.startsWith('../')) return null
+  try {
+    const raw = execFileSync('git', ['show', `${baseSha}:${rel}`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
 }
 
 function checkExceptions(blocking, exceptionsPath) {
@@ -187,11 +244,39 @@ function main() {
   const opts = parseArgs(process.argv.slice(2))
   const root = opts.root
 
-  const mainCfg = loadConfig(opts.mainConfig, opts.root !== DEFAULT_REPO_ROOT)
-  const mainDiags = collectProgramDiagnostics(root, mainCfg.fileNames, mainCfg.options)
+  const isCustomRoot = opts.root !== DEFAULT_REPO_ROOT
+  const requireBase = opts.newFiles === null && (
+    opts.baseExplicit ||
+    process.env.GITHUB_ACTIONS === 'true'
+  )
+  let baseCommit = null
+  if (!opts.skipStrict || (!opts.skipBaseline && !opts.skipBaseBaseline)) {
+    if (opts.newFiles === null || (opts.baseExplicit && !opts.skipBaseBaseline)) {
+      baseCommit = resolveBaseCommit(root, opts.base, { requireBase })
+    }
+  }
+
+  // Pass 1: Node-only tsconfig + separate Playwright browser DOM tsconfig (if present/requested).
+  const mainCfg = loadConfig(opts.mainConfig)
+  const useBrowser = opts.browserConfigExplicit || (!isCustomRoot && fs.existsSync(opts.browserConfig))
+  const browserCfg = useBrowser ? loadConfig(opts.browserConfig) : null
+
+  const browserFileSet = browserCfg ? new Set(browserCfg.fileNames.map((f) => path.resolve(f))) : new Set()
+  const nodeFiles = mainCfg.fileNames.filter((f) => !browserFileSet.has(path.resolve(f)))
+  const mainDiags = collectProgramDiagnostics(root, nodeFiles, mainCfg.options, { restrictToFiles: nodeFiles })
+  const browserDiags = browserCfg && browserCfg.fileNames.length > 0
+    ? collectProgramDiagnostics(root, browserCfg.fileNames, browserCfg.options, { restrictToFiles: browserCfg.fileNames })
+    : []
+  const combinedDiags = dedupeDiags([...mainDiags, ...browserDiags])
+
+  const scannedFileCount = new Set([
+    ...nodeFiles.map((f) => path.resolve(f)),
+    ...(browserCfg ? browserCfg.fileNames.map((f) => path.resolve(f)) : []),
+  ]).size
+
   const blocking = []
   const warnings = []
-  for (const d of mainDiags) {
+  for (const d of combinedDiags) {
     if (isBlockingCode(d.code)) blocking.push(d)
     else warnings.push(d)
   }
@@ -212,7 +297,8 @@ function main() {
   let failed = false
 
   console.log(
-    `[typecheck] Pass 1: scanned ${mainCfg.fileNames.length} file(s); ` +
+    `[typecheck] Pass 1: scanned ${scannedFileCount} file(s) ` +
+      `(node=${nodeFiles.length}, browser=${browserCfg ? browserCfg.fileNames.length : 0}); ` +
       `blocking=${blocking.length} (excepted=${matched.length}, unmatched=${unmatched.length}), ` +
       `warnings=${warnings.length}`,
   )
@@ -243,31 +329,47 @@ function main() {
       if (typeof maxWarnings !== 'number' || !Number.isInteger(maxWarnings) || maxWarnings < 0) {
         failed = true
         console.error(`[typecheck] FAIL: invalid total_warnings in ${opts.baselineFile}`)
-      } else if (warnings.length > maxWarnings) {
-        failed = true
-        console.error(
-          `[typecheck] FAIL: warnings grew from baseline ${maxWarnings} to ${warnings.length} (+${warnings.length - maxWarnings})`,
-        )
-        const prevCodes = baseline.by_code ?? {}
-        const curCodes = {}
-        for (const w of warnings) curCodes[w.code] = (curCodes[w.code] ?? 0) + 1
-        const allCodes = [...new Set([...Object.keys(prevCodes), ...Object.keys(curCodes)])].sort()
-        for (const code of allCodes) {
-          const diff = (curCodes[code] ?? 0) - (prevCodes[code] ?? 0)
-          if (diff > 0) console.error(`  TS${code}: ${prevCodes[code] ?? 0} -> ${curCodes[code] ?? 0} (+${diff})`)
-        }
       } else {
-        console.log(`[typecheck] warning ratchet OK: ${warnings.length}/${maxWarnings}`)
+        if (baseCommit && !opts.skipBaseBaseline) {
+          const baseBaseline = readBaseWarningBaseline(root, baseCommit, opts.baselineFile)
+          if (baseBaseline && typeof baseBaseline.total_warnings === 'number' && maxWarnings > baseBaseline.total_warnings) {
+            failed = true
+            console.error(
+              `[typecheck] FAIL: warning baseline raised from base ${baseBaseline.total_warnings} to ${maxWarnings}; baseline may only decrease`,
+            )
+          }
+        }
+        if (warnings.length > maxWarnings) {
+          failed = true
+          console.error(
+            `[typecheck] FAIL: warnings grew from baseline ${maxWarnings} to ${warnings.length} (+${warnings.length - maxWarnings})`,
+          )
+          const prevCodes = baseline.by_code ?? {}
+          const curCodes = {}
+          for (const w of warnings) curCodes[w.code] = (curCodes[w.code] ?? 0) + 1
+          const allCodes = [...new Set([...Object.keys(prevCodes), ...Object.keys(curCodes)])].sort()
+          for (const code of allCodes) {
+            const diff = (curCodes[code] ?? 0) - (prevCodes[code] ?? 0)
+            if (diff > 0) console.error(`  TS${code}: ${prevCodes[code] ?? 0} -> ${curCodes[code] ?? 0} (+${diff})`)
+          }
+        } else if (warnings.length < maxWarnings) {
+          failed = true
+          console.error(
+            `[typecheck] FAIL: warnings dropped from baseline ${maxWarnings} to ${warnings.length} (-${maxWarnings - warnings.length}); tighten warning-baseline.json to ${warnings.length} so the ratchet cannot rebound`,
+          )
+        } else {
+          console.log(`[typecheck] warning ratchet OK: ${warnings.length}/${maxWarnings}`)
+        }
       }
     }
   }
 
   let strictCount = 0
   if (!opts.skipStrict) {
-    const strictCfg = loadConfig(opts.strictConfig, opts.root !== DEFAULT_REPO_ROOT)
+    const strictCfg = loadConfig(opts.strictConfig)
     const discoveredNew = opts.newFiles !== null
       ? opts.newFiles.filter(isProductionMjs).filter((rel) => fs.existsSync(path.join(root, rel)))
-      : resolveGitNewFiles(root, opts.base)
+      : (baseCommit ? listAddedProductionFiles(root, baseCommit) : [])
     const strictFiles = [...new Set([
       ...strictCfg.fileNames.map((f) => path.resolve(f)),
       ...discoveredNew.map((rel) => path.resolve(root, rel)),
@@ -287,7 +389,11 @@ function main() {
       for (const rel of optOuts) console.error(`  ${rel}`)
     }
 
-    const strictDiags = collectProgramDiagnostics(root, strictFiles, strictCfg.options)
+    // Only enforce strict diagnostics on the target strictFiles (and global errors),
+    // never on transitively imported legacy files like lib/market-fetch.mjs.
+    const strictDiags = collectProgramDiagnostics(root, strictFiles, strictCfg.options, {
+      restrictToFiles: strictFiles,
+    })
     if (strictDiags.length > 0) {
       failed = true
       console.error(`[typecheck] FAIL: ${strictDiags.length} strict diagnostic(s) across ${strictFiles.length} file(s):`)
@@ -304,4 +410,9 @@ function main() {
   if (failed) process.exit(1)
 }
 
-main()
+try {
+  main()
+} catch (err) {
+  console.error(`[typecheck] ERROR: ${err instanceof Error ? err.message : String(err)}`)
+  process.exit(1)
+}

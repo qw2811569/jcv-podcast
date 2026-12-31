@@ -109,6 +109,9 @@ jobs:
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
       - name: JavaScript typecheck (undef/imports/exports, strict-number & new files, warning ratchet)
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        env:
+          TYPECHECK_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          TYPECHECK_BASE_REF: ${{ github.base_ref || '' }}
         run: |
           npm ci --prefix scripts/ci/typecheck --ignore-scripts --no-audit --no-fund
           node scripts/ci/typecheck/run-typecheck.mjs

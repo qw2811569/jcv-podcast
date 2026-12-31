@@ -6,6 +6,7 @@ Stdlib only, Python 3.9+, safe for `python3 -I -B`, writes zero bytecode.
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 from pathlib import Path
 import re
@@ -31,6 +32,14 @@ ALLOWED_VERSIONS = {"3.9", "3.14", "both"}
 def is_test_py(rel: str) -> bool:
     name = Path(rel).name
     return name.endswith(".test.py") or name.endswith("_test.py") or name.startswith("test_")
+
+
+def normalize_post_close_py_target(raw: str) -> str:
+    value = raw.strip().strip('"').strip("'")
+    value = value.replace("${PODCAST_DIR}/", "podcast/").replace("$PODCAST_DIR/", "podcast/")
+    if value.startswith("tools/"):
+        value = "podcast/" + value
+    return value
 
 
 def discover_production_py(root: Path) -> list[str]:
@@ -70,6 +79,74 @@ def discover_production_py(root: Path) -> list[str]:
     return sorted(found)
 
 
+def discover_local_py_imports(root: Path, rel: str, all_py_files: set[str]) -> list[str]:
+    """Find local repo .py files imported via AST imports or code string literals."""
+    file_path = root / rel
+    if not file_path.is_file():
+        return []
+    try:
+        source = file_path.read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=rel)
+    except SyntaxError:
+        # Syntax errors are caught and reported during compilation.
+        return []
+
+    root_resolved = root.resolve()
+    parent = file_path.parent
+    found: set[str] = set()
+
+    def try_candidates(candidates: list[Path]) -> None:
+        for cand in candidates:
+            try:
+                resolved = cand.resolve()
+                r = resolved.relative_to(root_resolved).as_posix()
+            except (OSError, ValueError):
+                continue
+            if r in all_py_files and r != rel:
+                found.add(r)
+
+    def resolve_module(mod_name: str, level: int = 0) -> None:
+        parts = mod_name.replace(".", "/") if mod_name else ""
+        cands: list[Path] = []
+        if level > 0:
+            base = parent
+            for _ in range(level - 1):
+                base = base.parent
+            if parts:
+                cands.append(base / (parts + ".py"))
+                cands.append(base / parts / "__init__.py")
+        elif parts:
+            cands.extend([
+                parent / (parts + ".py"),
+                parent / "lib" / (parts + ".py"),
+                root / "podcast/tools" / (parts + ".py"),
+                root / "podcast/tools/lib" / (parts + ".py"),
+                root / "podcast/tools/lib/drive-session" / (parts + ".py"),
+                root / (parts + ".py"),
+            ])
+        try_candidates(cands)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                resolve_module(alias.name)
+        elif isinstance(node, ast.ImportFrom):
+            resolve_module(node.module or "", level=node.level)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            val = node.value.strip()
+            if val.endswith(".py") and len(val) < 200 and not val.startswith(("http://", "https://")):
+                if re.fullmatch(r"[A-Za-z0-9_./-]+\.py", val):
+                    try_candidates([
+                        parent / val,
+                        parent / "lib" / val,
+                        root / "podcast/tools" / val,
+                        root / "podcast/tools/lib" / val,
+                        root / "podcast/tools/lib/drive-session" / val,
+                        root / val,
+                    ])
+    return sorted(found)
+
+
 def extract_post_close_python_sites(sh_text: str) -> dict:
     """Extract all /usr/bin/python3 call sites from post-close-trigger.sh."""
     lines = sh_text.splitlines()
@@ -81,7 +158,6 @@ def extract_post_close_python_sites(sh_text: str) -> dict:
         if "/usr/bin/python3" in line:
             lineno = i + 1
             heredoc_match = re.search(r"<<'([A-Za-z0-9_]+)'", line)
-            # Check continuation lines up to heredoc if line ends with backslash
             scan_idx = i
             while heredoc_match is None and scan_idx < len(lines) - 1 and lines[scan_idx].rstrip().endswith("\\"):
                 scan_idx += 1
@@ -138,16 +214,22 @@ def extract_post_close_python_sites(sh_text: str) -> dict:
                 i = next_i
                 continue
             file_match = re.search(r'([A-Za-z0-9_./${}-]+\.py)', line)
-            sites.append({
-                "line": lineno,
-                "kind": "file",
-                "target": file_match.group(1) if file_match else line.strip(),
-            })
+            if file_match:
+                target = normalize_post_close_py_target(file_match.group(1))
+                sites.append({"line": lineno, "kind": "file", "target": target})
+            else:
+                sites.append({"line": lineno, "kind": "file", "target": line.strip()})
         i += 1
     return {"sites": sites, "inline_snippets": inline_snippets}
 
 
-def validate_map(root: Path, version_map: dict, *, require_all_discovered: bool = True) -> list[str]:
+def validate_map(
+    root: Path,
+    version_map: dict,
+    *,
+    require_all_discovered: bool = True,
+    require_transitive_39: bool = True,
+) -> list[str]:
     errors: list[str] = []
     if version_map.get("schema") != "jcv-podcast-python-versions/v1":
         errors.append(f"invalid schema: {version_map.get('schema')!r}")
@@ -175,7 +257,36 @@ def validate_map(root: Path, version_map: dict, *, require_all_discovered: bool 
             errors.append(f"UNMAPPED: {missing} (add to {MAP_REL})")
         for extra in sorted(mapped - discovered):
             errors.append(f"STALE: {extra} (not in discovered production Python files)")
+
+    if require_transitive_39:
+        all_py = set(files)
+        seeds = sorted(
+            rel for rel, meta in files.items()
+            if isinstance(meta, dict) and meta.get("version") in {"3.9", "both"}
+        )
+        visited = set(seeds)
+        queue = list(seeds)
+        reported: set[tuple[str, str]] = set()
+        while queue:
+            cur = queue.pop(0)
+            for dep in discover_local_py_imports(root, cur, all_py):
+                dep_ver = files.get(dep, {}).get("version") if isinstance(files.get(dep), dict) else None
+                if dep_ver not in {"3.9", "both"} and (cur, dep) not in reported:
+                    reported.add((cur, dep))
+                    errors.append(
+                        f"TRANSITIVE_39_MISSING: {cur} -> {dep} (mapped as {dep_ver!r}; must be '3.9' or 'both')"
+                    )
+                if dep not in visited:
+                    visited.add(dep)
+                    queue.append(dep)
     return errors
+
+
+def _site_signature(site: dict) -> tuple[str, str]:
+    kind = str(site.get("kind", ""))
+    if kind == "file":
+        return (kind, normalize_post_close_py_target(str(site.get("target", ""))))
+    return (kind, str(site.get("tag", "")))
 
 
 def compile_source(source: str, label: str) -> str | None:
@@ -207,13 +318,14 @@ def run_check(
 
     actual_map_path = map_path if map_path is not None else (root / MAP_REL)
     version_map = json.loads(actual_map_path.read_text(encoding="utf-8"))
-    errors = validate_map(root, version_map, require_all_discovered=True)
+    errors = validate_map(root, version_map, require_all_discovered=True, require_transitive_39=True)
 
     wanted_versions = {"3.9", "3.14", "both"} if target == "all" else {target, "both"}
     selected = sorted(
         rel for rel, meta in version_map.get("files", {}).items()
         if isinstance(meta, dict) and meta.get("version") in wanted_versions
     )
+    selected_set = set(selected)
 
     compiled_files = 0
     for rel in selected:
@@ -233,13 +345,31 @@ def run_check(
             errors.append(f"missing {POST_CLOSE_REL}")
         else:
             extracted = extract_post_close_python_sites(sh_path.read_text(encoding="utf-8"))
-            post_close_sites = len(extracted["sites"])
-            expected_sites = len(version_map.get("post_close_trigger_39_calls", []))
-            if post_close_sites != expected_sites:
+            actual_sites = extracted["sites"]
+            expected_sites = version_map.get("post_close_trigger_39_calls", [])
+            post_close_sites = len(actual_sites)
+            actual_sigs = [_site_signature(s) for s in actual_sites]
+            expected_sigs = [_site_signature(s) for s in expected_sites]
+            if actual_sigs != expected_sigs:
                 errors.append(
-                    f"{POST_CLOSE_REL} has {post_close_sites} /usr/bin/python3 call(s), "
-                    f"map lists {expected_sites}"
+                    f"POST_CLOSE_SITE_MISMATCH: {POST_CLOSE_REL} /usr/bin/python3 sites do not match {MAP_REL}: "
+                    f"actual={actual_sigs} expected={expected_sigs}"
                 )
+            files_map = version_map.get("files", {})
+            for site in actual_sites:
+                if site["kind"] == "file":
+                    norm_target = normalize_post_close_py_target(site["target"])
+                    meta = files_map.get(norm_target)
+                    if not isinstance(meta, dict) or meta.get("version") not in {"3.9", "both"}:
+                        ver = meta.get("version") if isinstance(meta, dict) else "unmapped"
+                        errors.append(
+                            f"POST_CLOSE_TARGET_VERSION: {POST_CLOSE_REL}:L{site['line']} calls {norm_target} "
+                            f"(mapped as {ver!r}; must be '3.9' or 'both')"
+                        )
+                    elif norm_target not in selected_set:
+                        errors.append(
+                            f"POST_CLOSE_TARGET_NOT_COMPILED: {POST_CLOSE_REL}:L{site['line']} -> {norm_target}"
+                        )
             for snippet in extracted["inline_snippets"]:
                 label = f"{POST_CLOSE_REL}:L{snippet['line']}[{snippet['tag']}]"
                 err = compile_source(snippet["source"], label)

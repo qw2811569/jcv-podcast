@@ -15,7 +15,7 @@
     {
       "line": 236,
       "kind": "file",
-      "target": "$PODCAST_DIR/tools/lib/write-cowork-handoff-receipt.py",
+      "target": "podcast/tools/lib/write-cowork-handoff-receipt.py",
       "purpose": "write-cowork-handoff-receipt.py invocation"
     },
     {
@@ -63,7 +63,7 @@
     {
       "line": 1026,
       "kind": "file",
-      "target": "tools/sync-published-registry.py",
+      "target": "podcast/tools/sync-published-registry.py",
       "purpose": "sync-published-registry.py invocation"
     },
     {
@@ -115,8 +115,8 @@
       "caller": "deploy script (python3)"
     },
     "deploy/install-drive-feed.py": {
-      "version": "3.14",
-      "caller": "deploy script (python3)"
+      "version": "both",
+      "caller": "transitive import from deploy/prod-controller/closure.py (also deploy script (python3))"
     },
     "deploy/install-ig-patrol.py": {
       "version": "3.14",
@@ -199,8 +199,8 @@
       "caller": "app-tools bundle (python3)"
     },
     "podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py": {
-      "version": "3.14",
-      "caller": "app-tools bundle (python3)"
+      "version": "both",
+      "caller": "transitive import from podcast/tools/blocked-data-mirror.py (also app-tools bundle (python3))"
     },
     "podcast/app-tools/twse-fetch/twse-fetch-v1.1.0.py": {
       "version": "3.14",
@@ -211,8 +211,8 @@
       "caller": "app-tools bundle (python3)"
     },
     "podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py": {
-      "version": "3.14",
-      "caller": "app-tools bundle (python3)"
+      "version": "both",
+      "caller": "transitive import from podcast/tools/weekly-market-materials.py (also app-tools bundle (python3))"
     },
     "podcast/data/scanner-sources/scan_biaotai-pre-r065.py": {
       "version": "3.14",
@@ -259,8 +259,8 @@
       "caller": "deploy/systemd-user/jcv-podcast-vm-wakeup.service (/usr/bin/python3) & mac-mini python3 (3.14)"
     },
     "podcast/tools/discover-drive-deliveries.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/drive-batch-receipt.py": {
       "version": "3.14",
@@ -279,36 +279,36 @@
       "caller": "deploy/systemd-user/jcv-podcast-ig-patrol.service (/usr/bin/python3) & mac-mini python3 (3.14)"
     },
     "podcast/tools/lib/drive-api-reader.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from podcast/tools/discover-drive-deliveries.py, podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/lib/drive-native-adapter.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/dev-channel-poller.py, podcast/tools/drive-cycle.py, podcast/tools/lib/drive-api-reader.py, podcast/tools/lib/transcript-drive-adapter.py, podcast/tools/receive-drive-drafts.py, podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/lib/drive-session/formal-reader.py": {
-      "version": "3.14",
-      "caller": "python3 (Homebrew 3.14 on mac-mini / Linux python3)"
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py (also python3 (Homebrew 3.14 on mac-mini / Linux python3))"
     },
     "podcast/tools/lib/drive-session/ig-patrol-reader.py": {
-      "version": "3.14",
-      "caller": "python3 (Homebrew 3.14 on mac-mini / Linux python3)"
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py (also python3 (Homebrew 3.14 on mac-mini / Linux python3))"
     },
     "podcast/tools/lib/drive-session/readonly-apps-client.py": {
-      "version": "3.14",
-      "caller": "python3 (Homebrew 3.14 on mac-mini / Linux python3)"
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/lib/drive-native-adapter.py, podcast/tools/receive-drive-drafts.py, podcast/tools/run-drive-receive-tick.py (also python3 (Homebrew 3.14 on mac-mini / Linux python3))"
     },
     "podcast/tools/lib/drive_api_uploader.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from podcast/tools/lib/drive-api-reader.py, podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/lib/ep64-producer-child.py": {
       "version": "3.14",
       "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
     },
     "podcast/tools/lib/feed-status.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/drive-cycle.py, podcast/tools/run-tuesday-scorecard-notion.py, podcast/tools/run-tuesday-scorecard-tick.py, podcast/tools/wait-drive-session.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/lib/finmind_research_guard.py": {
       "version": "3.14",
@@ -319,12 +319,12 @@
       "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
     },
     "podcast/tools/lib/transcript-drive-adapter.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from deploy/prod-controller/controller.py, podcast/tools/run-postrecord-drive.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/lib/workspace_roots.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/drive-cycle.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/lib/write-cowork-handoff-receipt.py": {
       "version": "3.9",
@@ -347,12 +347,12 @@
       "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
     },
     "podcast/tools/public-release-context.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from podcast/tools/ig-patrol.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/receive-drive-drafts.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from podcast/tools/discover-drive-deliveries.py, podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/run-drive-receive-tick.py": {
       "version": "3.9",
@@ -427,8 +427,8 @@
       "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
     },
     "podcast/tools/wait-drive-session.py": {
-      "version": "3.14",
-      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/drive-cycle.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
     },
     "podcast/tools/weekly-market-materials.py": {
       "version": "both",
