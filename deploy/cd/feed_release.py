@@ -33,6 +33,7 @@ SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 PINS_RE = re.compile(r"release=([0-9]+),clone=([0-9]+)")
 JOURNAL_DIR_NAME = ".cd-journal"
+ATTEMPT_FILE_NAME = "last-attempt.json"
 STAGED_DIR_NAME = ".cd-state"
 ALLOWED_PA_DIFF_INDICES = frozenset({4, 5, 7})
 
@@ -46,7 +47,7 @@ class FeedReleaseError(RuntimeError):
 
 
 def _utc_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -216,12 +217,42 @@ def _read_latest_journal(rt: Path) -> tuple[Path, dict] | None:
     return tx_dir, journal
 
 
+def _record_busy_attempt(rt: Path, target_sha: str) -> None:
+    _atomic_write_json(rt / JOURNAL_DIR_NAME / ATTEMPT_FILE_NAME, {
+        "schema": "jcv.feed-cd-attempt/v1", "target_sha": target_sha, "outcome": "BUSY", "at_utc": _utc_iso(),
+    }, mode=0o600)
+
+
 def _is_just_activated(rt: Path, expected_sha: str) -> bool:
     loaded = _read_latest_journal(rt)
     if loaded is None:
         return False
     _, journal = loaded
-    return journal.get("state") == "COMPLETED" and journal.get("target_sha") == expected_sha
+    if journal.get("state") != "COMPLETED" or journal.get("target_sha") != expected_sha:
+        return False
+    attempt_path = rt / JOURNAL_DIR_NAME / ATTEMPT_FILE_NAME
+    if attempt_path.exists():
+        try:
+            attempt = json.loads(_read_regular_bytes(attempt_path, ATTEMPT_FILE_NAME).decode("utf-8"))
+            if (attempt.get("outcome") == "BUSY"
+                    and datetime.fromisoformat(attempt["at_utc"]) > datetime.fromisoformat(journal["completed_at_utc"])):
+                return False
+        except Exception as exc:
+            raise FeedReleaseError("CORRUPT_JOURNAL", type(exc).__name__) from None
+    return True
+
+
+def _live_matches_sha(cfg: dict, rt: Path, current_link: Path, expected_sha: str) -> bool:
+    if not SHA40_RE.fullmatch(expected_sha):
+        return False
+    rel = rt / "releases" / expected_sha
+    try:
+        _, doc = _load_plist(cfg["plist_path"], "live plist")
+        _verify_plist_matches(doc, rel, expected_sha, cfg["clone_dir"])
+    except FeedReleaseError:
+        return False
+    return (current_link.is_symlink() and Path(os.path.realpath(current_link)) == Path(os.path.realpath(rel))
+            and _launchctl_state(cfg) in ("not_running", "running"))
 
 
 def _launchctl(cfg: dict, *args: str, timeout: int = 30) -> subprocess.CompletedProcess:
@@ -581,16 +612,7 @@ def cmd_activate(args: argparse.Namespace) -> dict:
         raise FeedReleaseError("PLIST_DIFF_UNEXPECTED", ", ".join(extra_diffs))
     state = _launchctl_state(cfg)
     if state == "running":
-        tx_id = f"tx-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{sha[:12]}-{secrets.token_hex(3)}"
-        tx_dir = rt / JOURNAL_DIR_NAME / tx_id
-        tx_dir.mkdir(parents=True, exist_ok=False, mode=0o700)
-        _write_journal(tx_dir, {
-            "schema": "jcv.feed-cd-journal/v1", "tx_id": tx_id, "state": "ABORTED", "mutated": False,
-            "prev_sha": prev_sha, "target_sha": sha, "prev_release_dir": str(prev_rel),
-            "release_dir": str(release_dir), "plist_path": str(cfg["plist_path"]), "label": cfg["label"],
-            "backup_sha256": _sha256_bytes(old_bytes), "started_at_utc": _utc_iso(),
-        })
-        _atomic_write_json(rt / JOURNAL_DIR_NAME / "latest.json", {"tx_id": tx_id}, mode=0o600)
+        _record_busy_attempt(rt, sha)
         raise FeedReleaseError("LABEL_RUNNING", "job is running", exit_code=EXIT_BUSY)
     if state != "not_running":
         raise FeedReleaseError("LABEL_NOT_READY", f"launchctl state={state}")
@@ -605,12 +627,12 @@ def cmd_activate(args: argparse.Namespace) -> dict:
         "backup_sha256": _sha256_bytes(old_bytes), "started_at_utc": _utc_iso(),
     }
     _write_journal(tx_dir, journal)
-    _atomic_write_json(rt / JOURNAL_DIR_NAME / "latest.json", {"tx_id": tx_id}, mode=0o600)
     _install_rescue_entry(rt)
     state = _launchctl_state(cfg)
     if state == "running":
         journal["state"] = "ABORTED"
         _write_journal(tx_dir, journal)
+        _record_busy_attempt(rt, sha)
         raise FeedReleaseError("LABEL_RUNNING", "job started before bootout", exit_code=EXIT_BUSY)
     if state != "not_running":
         journal["state"] = "ABORTED"
@@ -619,6 +641,7 @@ def cmd_activate(args: argparse.Namespace) -> dict:
     journal["state"] = "BOOTOUT_STARTED"
     journal["mutated"] = True
     _write_journal(tx_dir, journal)
+    _atomic_write_json(rt / JOURNAL_DIR_NAME / "latest.json", {"tx_id": tx_id}, mode=0o600)
     try:
         bo = _launchctl(cfg, "bootout", f"gui/{os.getuid()}/{cfg['label']}")
         if bo.returncode != 0:
@@ -678,15 +701,19 @@ def cmd_healthcheck(args: argparse.Namespace) -> dict:
 def cmd_rollback(args: argparse.Namespace) -> dict:
     cfg = _load_runtime_cfg(Path(args.runtime_root))
     rt, current_link = cfg["runtime_root"], Path(args.link)
+    if args.prev_sha and _live_matches_sha(cfg, rt, current_link, args.prev_sha):
+        return {"ok": True, "status": "NOTHING_TO_ROLL_BACK", "prev_sha": args.prev_sha}
     loaded = _read_latest_journal(rt)
     if loaded is None:
+        if args.prev_sha:
+            raise FeedReleaseError("NO_ROLLBACK_JOURNAL", f"no journal for {args.prev_sha}")
         return {"ok": True, "status": "NOTHING_TO_ROLL_BACK"}
     tx_dir, journal = loaded
     tx_id = journal["tx_id"]
     if journal.get("mutated") is False:
         return {"ok": True, "status": "NOTHING_TO_ROLL_BACK", "tx_id": tx_id}
     if args.prev_sha and journal.get("prev_sha") != args.prev_sha:
-        raise FeedReleaseError("JOURNAL_PREV_SHA_MISMATCH", f"expected {args.prev_sha}")
+        raise FeedReleaseError("JOURNAL_PREV_SHA_MISMATCH", f"latest prev_sha={journal.get('prev_sha')} != {args.prev_sha}")
     backup_bytes = _read_regular_bytes(tx_dir / "backup.plist", "backup.plist")
     prev_rel = Path(journal["prev_release_dir"])
     if (journal.get("state") == "ROLLED_BACK" and cfg["plist_path"].is_file()

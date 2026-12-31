@@ -366,7 +366,8 @@ def _setup_world(base: Path, sha1: str = "a" * 40) -> dict:
 
 def _write_fake_installer(bin_dir: Path, world: dict, *, extra_diff: str | None = None,
                           wrap_override: str | None = None, record_repo_file: Path | None = None,
-                          touch_running_file: Path | None = None, fail_with_secret: bool = False) -> Path:
+                          touch_running_file: Path | None = None, fail_with_secret: bool = False,
+                          check_absent_path: Path | None = None) -> Path:
     script = bin_dir / "fake-installer.py"
     script.write_text(f"""#!/usr/bin/env python3
 import argparse, hashlib, json, os, plistlib, sys
@@ -377,6 +378,10 @@ p.add_argument("--release-sha", required=True)
 p.add_argument("--releases-root", required=True)
 p.add_argument("--unit-output", required=True)
 args = p.parse_args()
+if {str(check_absent_path) if check_absent_path else None!r}:
+    if Path({str(check_absent_path) if check_absent_path else ''!r}).exists():
+        sys.stderr.write("STOPPED: STALE_SRC_STILL_EXISTS\\n")
+        sys.exit(9)
 if {str(record_repo_file) if record_repo_file else None!r}:
     entries = sorted(x.name for x in Path(args.repository).iterdir() if x.name != ".git")
     Path({str(record_repo_file) if record_repo_file else ''!r}).write_text(json.dumps(entries), encoding="utf-8")
@@ -567,12 +572,14 @@ class DriveFeedCdTest(unittest.TestCase):
             self.assertNotIn(FAKE_SECRET, buf_out.getvalue() + buf_err.getvalue())
             self.assertFalse((w["rt"] / "releases" / sha2).exists())
 
-            # M6: verify prod installer command uses fixed approved args (never reads live plist).
+            # M6: verify prod installer command uses exact literal approved args (never reads live plist or module consts).
             prod_cmd = feed_release._build_prod_installer_cmd(Path("/tmp/r"), sha2, Path("/tmp/u"))
-            self.assertEqual(prod_cmd[0], feed_release.PROD_PYTHON)
-            self.assertIn(feed_release.PROD_WORKSPACE_ROOT, prod_cmd)
-            for forbidden in ("--python", "--runtime-path", "--env-file"):
-                self.assertNotIn(forbidden, prod_cmd)
+            self.assertEqual(prod_cmd, [
+                "/opt/homebrew/bin/python3", "-I", "/tmp/r/deploy/install-drive-feed.py",
+                "--platform", "macos", "--repository", "/tmp/r", "--release-sha", sha2,
+                "--workspace-root", "/Volumes/JCV-Projects/runtime/podcast-workspace/caa7535ec",
+                "--unit-output", "/tmp/u",
+            ])
 
             # M6: live plist tampered on PATH, PODCAST_WORKSPACE_ROOT, or Python path -> 76, field name only.
             import io, contextlib
@@ -632,7 +639,10 @@ class DriveFeedCdTest(unittest.TestCase):
             mirror = w["base"] / "m.git"
             _git(w["base"], "clone", "--quiet", "--bare", str(work), str(mirror))
             repo_list = w["base"] / "repo-entries.json"
-            inst = _write_fake_installer(w["bin_dir"], w, record_repo_file=repo_list)
+            stale_src = w["rt"] / ".cd-state/src/stale"
+            stale_src.mkdir(parents=True)
+            (stale_src / "leftover.txt").write_text("old", encoding="utf-8")
+            inst = _write_fake_installer(w["bin_dir"], w, record_repo_file=repo_list, check_absent_path=stale_src)
             cfg = dict(w["cfg"], installer_mode="command", installer_cmd=[sys.executable, str(inst)], mirror_dir=str(mirror))
             (w["rt"] / ".cd-host-config.json").write_text(json.dumps(cfg), encoding="utf-8")
             self.assertEqual(feed_release.main([
@@ -909,6 +919,15 @@ m.run_once(json.loads({json.dumps(reg)!r}), now_utc=datetime(2026, 12, 31, 4, 0,
             self.assertEqual(feed_release.main(["activate", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha2), "--link", str(w["rt"] / "current"), "--sha", sha2, f"--prev-sha={w['sha1']}"]), 0)
             self.assertEqual(w["plist_path"].stat().st_mode & 0o777, 0o600)
             self.assertEqual((w["rt"] / "releases" / sha2).stat().st_mode & 0o777, 0o555)
+            # m5: newly activated COMPLETED release running MUST fail healthcheck with LABEL_NOT_IDLE
+            import io, contextlib
+            (w["lctl_state"] / "running").write_text("1")
+            be = io.StringIO()
+            with contextlib.redirect_stderr(be):
+                rc_idle = feed_release.main(["healthcheck", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha2), "--link", str(w["rt"] / "current"), "--expected-sha", sha2])
+            self.assertEqual(rc_idle, 1)
+            self.assertIn("LABEL_NOT_IDLE", be.getvalue())
+            (w["lctl_state"] / "running").unlink()
             self.assertEqual(feed_release.main(["healthcheck", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha2), "--link", str(w["rt"] / "current"), "--expected-sha", sha2]), 0)
 
             # Running job during rollback -> refuse (exit 1)
@@ -924,7 +943,8 @@ m.run_once(json.loads({json.dumps(reg)!r}), now_utc=datetime(2026, 12, 31, 4, 0,
             # Idempotent re-run
             self.assertEqual(feed_release.main(["rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rel1']}", "--link", str(w["rt"] / "current"), f"--prev-sha={w['sha1']}"]), 0)
 
-            # Tampered backup with trailing newline in ProgramArguments[7] -> refuse
+            # Tampered backup with trailing newline in ProgramArguments[7] -> refuse (when live isn't cleanly loaded at sha1)
+            (w["lctl_state"] / "loaded").unlink()
             latest = json.loads((w["rt"] / ".cd-journal/latest.json").read_text())
             tx_dir = w["rt"] / ".cd-journal" / latest["tx_id"]
             tampered = plistlib.loads(old_bytes)
@@ -940,6 +960,116 @@ m.run_once(json.loads({json.dumps(reg)!r}), now_utc=datetime(2026, 12, 31, 4, 0,
             # State/runs/logs untouched
             self.assertEqual((w["state"] / "state/ledger-9999.json").read_bytes(), ledger_before)
             self.assertEqual((w["state"] / "logs/stdout.log").read_bytes(), log_before)
+
+    def test_m9_busy_and_rescue_failure_preserve_previous_rollback(self) -> None:
+        import io, contextlib
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _setup_world(Path(tmp))
+            sha_a = w["sha1"]
+            bytes_a = w["plist_path"].read_bytes()
+            work = w["base"] / "work"
+            work.mkdir()
+            (work / "deploy/cd").mkdir(parents=True)
+            (work / "deploy/cd/feed_release.py").write_bytes(FEED_RELEASE_PY.read_bytes())
+            _git(work, "init", "-q")
+            _git(work, "add", ".")
+            _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "B")
+            sha_b = _git(work, "rev-parse", "HEAD")
+            (work / "deploy/cd/note.txt").write_text("C\n", encoding="utf-8")
+            _git(work, "add", ".")
+            _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "C")
+            sha_c = _git(work, "rev-parse", "HEAD")
+            mirror = w["base"] / "m.git"
+            _git(w["base"], "clone", "--quiet", "--bare", str(work), str(mirror))
+            inst = _write_fake_installer(w["bin_dir"], w)
+            w["cfg"].update(installer_mode="command", installer_cmd=[sys.executable, str(inst)], mirror_dir=str(mirror))
+            (w["rt"] / ".cd-host-config.json").write_text(json.dumps(w["cfg"]), encoding="utf-8")
+
+            def prep_and_act(prev_s: str, target_s: str) -> int:
+                self.assertEqual(feed_release.main([
+                    "prepare", "--source-dir", str(work), "--runtime-root", str(w["rt"]),
+                    "--release-dir", str(w["rt"] / "releases" / target_s), "--sha", target_s, f"--prev-sha={prev_s}",
+                ]), 0)
+                return feed_release.main([
+                    "activate", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / target_s),
+                    "--link", str(w["rt"] / "current"), "--sha", target_s, f"--prev-sha={prev_s}",
+                ])
+
+            # Case 1: A->B succeeds, B->C hits busy (75), healthcheck(B) while running passes, manual rollback to A restores A.
+            self.assertEqual(prep_and_act(sha_a, sha_b), 0)
+            latest_ab = (w["rt"] / ".cd-journal/latest.json").read_bytes()
+            bytes_b = w["plist_path"].read_bytes()
+            self.assertEqual(feed_release.main([
+                "prepare", "--source-dir", str(work), "--runtime-root", str(w["rt"]),
+                "--release-dir", str(w["rt"] / "releases" / sha_c), "--sha", sha_c, f"--prev-sha={sha_b}",
+            ]), 0)
+            (w["lctl_state"] / "running").write_text("1")
+            self.assertEqual(feed_release.main([
+                "activate", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha_c),
+                "--link", str(w["rt"] / "current"), "--sha", sha_c, f"--prev-sha={sha_b}",
+            ]), 75)
+            self.assertEqual((w["rt"] / ".cd-journal/latest.json").read_bytes(), latest_ab)
+            attempt = json.loads((w["rt"] / ".cd-journal/last-attempt.json").read_text(encoding="utf-8"))
+            self.assertEqual((attempt["target_sha"], attempt["outcome"]), (sha_c, "BUSY"))
+            bo = io.StringIO()
+            with contextlib.redirect_stdout(bo):
+                self.assertEqual(feed_release.main([
+                    "healthcheck", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha_b),
+                    "--link", str(w["rt"] / "current"), "--expected-sha", sha_b,
+                ]), 0)
+            self.assertEqual(json.loads(bo.getvalue())["state"], "running")
+            (w["lctl_state"] / "running").unlink()
+            bo = io.StringIO()
+            with contextlib.redirect_stdout(bo):
+                self.assertEqual(feed_release.main([
+                    "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rel1']}",
+                    "--link", str(w["rt"] / "current"), f"--prev-sha={sha_a}",
+                ]), 0)
+            self.assertEqual(json.loads(bo.getvalue())["status"], "ROLLED_BACK")
+            self.assertEqual(w["plist_path"].read_bytes(), bytes_a)
+            self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, sha_a)
+
+            # Case 2: Re-deploy A->B, B->C fails at _install_rescue_entry -> engine rollback(B) returns NOTHING_TO_ROLL_BACK,
+            # wrong --prev-sha fails with JOURNAL_PREV_SHA_MISMATCH, human rollback(A) restores A.
+            feed_release._cleanup_dir(w["rt"] / "releases" / sha_b)
+            feed_release._cleanup_dir(w["rt"] / "releases" / sha_c)
+            self.assertEqual(prep_and_act(sha_a, sha_b), 0)
+            latest_ab2 = (w["rt"] / ".cd-journal/latest.json").read_bytes()
+            bytes_b2 = w["plist_path"].read_bytes()
+            self.assertEqual(feed_release.main([
+                "prepare", "--source-dir", str(work), "--runtime-root", str(w["rt"]),
+                "--release-dir", str(w["rt"] / "releases" / sha_c), "--sha", sha_c, f"--prev-sha={sha_b}",
+            ]), 0)
+            with patch.object(feed_release, "_install_rescue_entry", side_effect=feed_release.FeedReleaseError("RESCUE_COPY_FAILED", "disk")):
+                self.assertEqual(feed_release.main([
+                    "activate", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha_c),
+                    "--link", str(w["rt"] / "current"), "--sha", sha_c, f"--prev-sha={sha_b}",
+                ]), 1)
+            self.assertEqual((w["rt"] / ".cd-journal/latest.json").read_bytes(), latest_ab2)
+            self.assertEqual(w["plist_path"].read_bytes(), bytes_b2)
+            bo = io.StringIO()
+            with contextlib.redirect_stdout(bo):
+                self.assertEqual(feed_release.main([
+                    "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rt'] / 'releases' / sha_b}",
+                    "--link", str(w["rt"] / "current"), f"--prev-sha={sha_b}",
+                ]), 0)
+            self.assertEqual(json.loads(bo.getvalue())["status"], "NOTHING_TO_ROLL_BACK")
+            be = io.StringIO()
+            with contextlib.redirect_stderr(be):
+                self.assertEqual(feed_release.main([
+                    "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rel1']}",
+                    "--link", str(w["rt"] / "current"), "--prev-sha=" + "e" * 40,
+                ]), 1)
+            self.assertIn("JOURNAL_PREV_SHA_MISMATCH", be.getvalue())
+            bo = io.StringIO()
+            with contextlib.redirect_stdout(bo):
+                self.assertEqual(feed_release.main([
+                    "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rel1']}",
+                    "--link", str(w["rt"] / "current"), f"--prev-sha={sha_a}",
+                ]), 0)
+            self.assertEqual(json.loads(bo.getvalue())["status"], "ROLLED_BACK")
+            self.assertEqual(w["plist_path"].read_bytes(), bytes_a)
+            self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, sha_a)
 
     def test_replay_gate_drive_feed_target(self) -> None:
         rg_spec = importlib.util.spec_from_file_location("replay_gate_df", REPLAY_GATE_PY)

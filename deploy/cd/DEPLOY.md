@@ -25,18 +25,21 @@
 
 ## 二、怎麼開
 
-1. 核對 `deploy/cd.json` 的 SHA-256，填入 `registry.json` 的 `approved_contract_sha256`。
-2. `enabled: false` 時 `run --dry-run` 會直接跳過這條；請複製一份登記檔到暫存檔、把該條改成 `"enabled": true` 後乾跑（用完刪掉副本）：
-   ```sh
-   /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py run \
-     --registry /tmp/registry-dryrun.json --dry-run
-   ```
-3. 確認隔離演練收據齊全後，由 t8 把正式 `registry.json` 的 `enabled` 改為 `true`。
-4. **第一次換版會停在 `MANUAL_GATE`**：即使核准了契約檢查碼，這次提交仍動到 `deploy/cd/feed_release.py` 等受控檔，審查後執行：
+1. 核對 `deploy/cd.json` 的 SHA-256，填入 `registry.json` 的 `approved_contract_sha256`（此時維持 `"enabled": false`）。
+2. **第一次換版會停在 `MANUAL_GATE`**：維持 `"enabled": false`，先對動到 `deploy/cd/feed_release.py` 等受控檔的已審合併版號核准：
    ```sh
    /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py approve-gate \
      --repo qw2811569/jcv-podcast --sha <已審合併40碼>
    ```
+3. `enabled: false` 時 `run --dry-run` 會跳過這條；把登記副本和 `TMPDIR` 都放 SSD 暫存目錄，只把副本裡這條改成 `"enabled": true` 後乾跑，確認看到 `WOULD_DEPLOY`（用完刪掉整個目錄）：
+   ```sh
+   mkdir -p /Volumes/JCV-Projects/tmp/feed-cd-dryrun
+   # 複製正式 registry.json 到 /Volumes/JCV-Projects/tmp/feed-cd-dryrun/registry.json，只把此條改 true
+   TMPDIR=/Volumes/JCV-Projects/tmp/feed-cd-dryrun /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py run \
+     --registry /Volumes/JCV-Projects/tmp/feed-cd-dryrun/registry.json --dry-run
+   rm -rf /Volumes/JCV-Projects/tmp/feed-cd-dryrun
+   ```
+4. 確認隔離演練收據齊全且乾跑看到 `WOULD_DEPLOY` 後，由 t8 把正式 `registry.json` 的 `enabled` 改為 `true`。
 5. 之後合併到 `base/jp73-drive-feed` 且 `fast`、`app-python313` 全綠，在非禁裝時段十分鐘內自動換版。結束碼：`75`＝正在忙（下一輪再試）；`76`＝要人看過（plist 非預期差異或真檔重跑有未寫原因的差異）。
 
 ## 三、怎麼關
@@ -51,8 +54,9 @@
 
 ## 四、怎麼退
 
-1. 確認排程目前不是正在執行（`launchctl print gui/$(id -u)/jcv-podcast-drive-feed`）。
-2. 一律使用**固定救援入口** `.cd-state/feed_release.py`（`activate` 在 `bootout` 前會更新並設為 `0500`，不跟 `current` 走）：
+1. **先停用並等引擎該輪結束**：把 `/Volumes/JCV-Projects/runtime/_cd/registry.json` 對應條目改 `"enabled": false`，確認鎖檔無行程佔用（`lsof /Volumes/JCV-Projects/runtime/_cd/cd.lock` 無輸出），並跑 `/usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py status` 確認狀態穩定。
+2. 確認排程目前不是正在執行（`launchctl print gui/$(id -u)/jcv-podcast-drive-feed`）。
+3. 一律使用**固定救援入口** `.cd-state/feed_release.py`（`activate` 在 `bootout` 前會更新並設為 `0500`，不跟 `current` 走）：
    ```sh
    /usr/bin/python3 -I -B /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/.cd-state/feed_release.py rollback \
      --runtime-root /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed \
@@ -60,7 +64,7 @@
      --link /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current \
      --prev-sha=<PREV_SHA>
    ```
-3. 人工退回完成後，引擎不會自動知道：先把 `registry.json` 改 `"enabled": false`、核對實際 plist 與 `current`，再用 `adopt --replace-from` 重新登記（先預覽再加 `--apply`）：
+4. 核對實際 plist 與 `current` 指向退回版本後，用 `adopt --replace-from` 重新登記（先預覽再加 `--apply`）：
    ```sh
    /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py adopt \
      --repo qw2811569/jcv-podcast --component podcast-drive-feed \
@@ -68,11 +72,11 @@
      --runtime-root /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed \
      --only-component
    ```
-4. 退回前沒動過檔時，`rollback` 會回報 `NOTHING_TO_ROLL_BACK`，不改任何檔；重跑也不會壞。
+5. 退回前沒動過檔或現況已是 `--prev-sha` 時，`rollback` 會回報 `NOTHING_TO_ROLL_BACK`，不改任何檔；重跑也不會壞。
 
 ## 五、壞了看哪裡
 
-- **排程不見了怎麼辦**：先跑 `launchctl print gui/$(id -u)/jcv-podcast-drive-feed` 看有沒有載入；若顯示未載入，直接跑第四節的固定救援入口 `.cd-state/feed_release.py rollback` 把舊設定載回來。
+- **排程不見了怎麼辦**：沿用第四節順序——先把 `registry.json` 改 `"enabled": false`、確認 `cd.lock` 無佔用且 `cd_puller.py status` 穩定，再跑 `launchctl print gui/$(id -u)/jcv-podcast-drive-feed` 確認未載入，接著執行固定救援入口 `.cd-state/feed_release.py rollback` 載回舊設定，最後核對並 `adopt --replace-from`。
 - **殘留版本資料夾（`RELEASE_EXISTS_REFUSED`）**：先確認 `current` 與現行 plist 都不是指向那一版，再對該資料夾執行 `chmod -R u+w` 後改名搬到 `<runtime_root>/.cd-state/leftover/`（不要刪）。
 - **引擎收據與狀態**：`/Volumes/JCV-Projects/runtime/_cd/receipts/` 與 `/Volumes/JCV-Projects/runtime/_cd/state.json`。
 - **交易日誌與舊 plist 備份**：`<runtime_root>/.cd-journal/latest.json` 及該筆資料夾內的 `journal.json`、`backup.plist`。
