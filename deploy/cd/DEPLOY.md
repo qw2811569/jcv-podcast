@@ -28,7 +28,9 @@
 ## 二、怎麼開
 
 1. 核對 `deploy/cd.json` 的 SHA-256，填入 `registry.json` 的 `approved_contract_sha256`（此時維持 `"enabled": false`）。
-2. **第一次換版會停在 `MANUAL_GATE`**，而且引擎要先看過這條分支一輪才准核准（還沒看過會回 `GATE_SHA_NOT_IN_MIRROR`）。所以先由 `t8` 把正式 `registry.json` 的 `enabled` 改 `true`，等到放料那一筆出現 `MANUAL_GATE`、`sha` 是已審合併版號（這時什麼都還沒裝），就改回 `false`，再核准。**先前核准過、之後受控檔沒再變的話，打開不會停在這裡，會直接裝**；已核准過、受控檔沒再變時，維持停用，跳過核准指令，直接做第 3、4 步；所以改 `true` 以前，第 3 步的乾跑和第 4 步的演練要先做完：
+2. 先看有沒有核准過：
+   - **已核准過、之後受控檔沒再變**：維持 `"enabled": false`，跳過這一步的核准指令，直接做第 3、4 步。這種情況一打開就會直接裝，不會停在 `MANUAL_GATE`。
+   - **第一次，或受控檔又變了**：引擎要先看過這條分支一輪才准核准（還沒看過會回 `GATE_SHA_NOT_IN_MIRROR`）。由 `t8` 把正式 `registry.json` 的 `enabled` 改 `true`，等到放料那一筆出現 `MANUAL_GATE`、`sha` 是已審合併版號（這時什麼都還沒裝），就改回 `false`，再核准：
    ```sh
    /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py approve-gate \
      --repo podcast-drive-feed --sha <已審合併40碼>
@@ -42,7 +44,7 @@
    rm -rf /Volumes/JCV-Projects/tmp/feed-cd-dryrun
    ```
 4. 確認隔離演練收據齊全（確認演練真的有重跑，不是沿用舊收據）且乾跑四樣都對後，由 `t8` 把正式 `registry.json` 的 `enabled` 改為 `true`。演練時引擎的庫（`mirrors`）要跟正式機一樣，放在真檔重跑的沙箱不准讀的位置（正式機是 `runtime/` 底下），不然會演練過、正式機卻停在重跑。
-5. 之後合併到 `base/jp73-drive-feed`、`fast` 與 `app-python313` 檢查全綠、改到放料會用的檔、沒有停在要人核准、又不在禁裝時段（快到禁裝時段、剩的時間不夠也會等），引擎輪到放料時自己換版；這一輪已經在處理別的元件，就留到下一輪。跟現在裝的那版比，只差說明書時不會換版。結束碼：`75`＝正在忙（下一輪再試）；`76`＝要人看過（plist 非預期差異或真檔重跑有未寫原因的差異）。
+5. 之後合併到 `base/jp73-drive-feed`、`fast` 與 `app-python313` 檢查全綠、改到放料會用的檔、沒有停在要人核准、又不在禁裝時段（快到禁裝時段、剩的時間不夠也會等），引擎輪到放料時自己換版；這一輪已經在處理別的元件，就留到下一輪。跟現在裝的那版比，沒有改到 `deploy/cd.json` 的 `path_filters` 列的檔就不會換版（例如只改本說明書）；放料會出貨的說明文件也列在裡面，改到就會換。結束碼：`75`＝正在忙（下一輪再試）；`76`＝要人看過（plist 非預期差異或真檔重跑有未寫原因的差異）。
 
 ## 三、怎麼關
 
