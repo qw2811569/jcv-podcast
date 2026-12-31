@@ -38,6 +38,10 @@ import { appendSpoolEntry, ROUND_ALERT_SPOOL_ENV } from './lib/input-tolerance.m
 import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, hasIndependentMainline, regularBytes, sha } from './lib/friday-release-route.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 import { rule } from './lib/shared-rules.mjs'
+const SECTOR_BOARD_SCHEMA = rule('versions.sector_board')
+const SELECTED_PREFIX_PREFLIGHT_CONTRACT = rule('versions.selected_prefix_preflight')
+const SELECTED_PREFIX_UNION_PREFLIGHT_CONTRACT = rule('versions.selected_prefix_union_preflight')
+const A3_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a3')
 
 export function findLedgerTail(markdown) {
   const lines = String(markdown).split(/\r?\n/)
@@ -61,7 +65,7 @@ export function findLedgerTail(markdown) {
 const ARTIFACT_SCHEMA = {
   'recording-market-pack': 'market-pack/v1',
   'market-pack': 'market-pack/v1',
-  'sector-board': rule('versions.sector_board'),
+  'sector-board': SECTOR_BOARD_SCHEMA,
 }
 
 function draftOrCanonical(episodeDir, kind, episode) {
@@ -252,7 +256,7 @@ function hasFrozenSelectionExperiment(scan, receipt) {
   const shadow = experiment?.rosters?.a1_shadow
   const proof = experiment?.shared_source_proof_sha256
   return (
-    experiment?.contract_version === rule('versions.selected_prefix_union_preflight')
+    experiment?.contract_version === SELECTED_PREFIX_UNION_PREFLIGHT_CONTRACT
     && experiment.experiment_id === 'q1-a2-live-vs-a1-shadow'
     && experiment.phase === 'FROZEN'
     && experiment.required_for_paired_evaluation === true
@@ -341,7 +345,7 @@ function assertStrategyCohortFinalizationAuthority({
   if (
     episode >= STRATEGY_COHORT_EFFECTIVE_EPISODE
     && canonicalContract?.slotType === 'fri'
-    && scan?.selection_policy?.policy_version !== rule('versions.selection_policy_a3')
+    && scan?.selection_policy?.policy_version !== A3_SELECTION_POLICY_VERSION
   ) throw new Error('EP52+ Friday finalization 必須使用 frozen A3 live policy')
   if (!required) return
 
@@ -478,7 +482,7 @@ function hasResolvedBiaotaiReceipt(episodeDir, episode, expectedSelection = {}) 
     const weekStart = isoPrefix(scan.metadata?.week_start)
     const priceStart = isoPrefix(scan.metadata?.price_start)
     return (
-      embedded?.contract_version === rule('versions.selected_prefix_preflight')
+      embedded?.contract_version === SELECTED_PREFIX_PREFLIGHT_CONTRACT
       && embedded.gate === 'PASS'
       && isDeepStrictEqual(embedded, receipt)
       && hasFrozenSelectionExperiment(scan, receipt)

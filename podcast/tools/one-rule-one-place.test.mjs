@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { loadSharedRules, rule, SHARED_RULES, SHARED_RULES_PATH } from './lib/shared-rules.mjs'
+import { rule, SHARED_RULES, SHARED_RULES_PATH } from './lib/shared-rules.mjs'
 
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url))
 const PODCAST_DIR = path.resolve(TOOLS_DIR, '..')
@@ -246,21 +246,15 @@ function escapeRegExp(text) {
 }
 
 function stripCommentLines(text, ext) {
-  let out = '', q = '', blk = false
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i], next = text[i + 1]
-    if (blk) { if (ch === '*' && next === '/') { blk = false; i++ } else if (ch === '\n') out += ch; continue }
-    if (q) { out += ch; if (ch === '\\' && next !== undefined) out += text[++i]; else if (ch === q) q = ''; continue }
-    if (ch === "'" || ch === '"' || (ext !== '.py' && ch === '`')) { q = ch; out += ch; continue }
-    if ((ext === '.py' && ch === '#') || (ext !== '.py' && ch === '/' && next === '/')) {
-      while (i < text.length && text[i] !== '\n') i++
-      if (i < text.length) out += '\n'
-      continue
-    }
-    if (ext !== '.py' && ch === '/' && next === '*') { blk = true; i++; continue }
-    out += ch
-  }
-  return out
+  let inBlockComment = false
+  return text.split(/\r?\n/).map((line) => {
+    const trimmed = line.trim()
+    if (ext === '.py') return trimmed.startsWith('#') ? '' : line
+    if (inBlockComment) { if (trimmed.includes('*/')) inBlockComment = false; return '' }
+    if (trimmed.startsWith('//') || trimmed.startsWith('*')) return ''
+    if (trimmed.startsWith('/*')) { if (!trimmed.includes('*/')) inBlockComment = true; return '' }
+    return line
+  }).join('\n')
 }
 
 function candidateLiteralsFor(value, rel) {
@@ -487,20 +481,18 @@ test('JS 與 Python loader 讀到完全相同的 shared-rules.json', () => {
   assert.deepEqual(pyRules, SHARED_RULES)
 })
 
-test('JS 與 Python loader 缺檔、壞 JSON、少一格皆當場停並點名檔與格', (t) => {
+test('JS rule() 缺格，與 Python loader 缺檔、壞 JSON、少一格皆當場停並點名檔與格', (t) => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp112-shared-rules-'))
   t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }))
   const baseDoc = JSON.parse(fs.readFileSync(SHARED_RULES_PATH, 'utf8'))
 
   const missingPath = path.join(tmpDir, 'missing.json')
-  assert.throws(() => loadSharedRules(missingPath), new RegExp(escapeRegExp(missingPath)))
   const pyMissing = loadPythonRules(missingPath)
   assert.notEqual(pyMissing.status, 0)
   assert.ok(pyMissing.stderr.includes(missingPath), pyMissing.stderr)
 
   const badJsonPath = path.join(tmpDir, 'bad.json')
   fs.writeFileSync(badJsonPath, '{not-json')
-  assert.throws(() => loadSharedRules(badJsonPath), new RegExp(escapeRegExp(badJsonPath)))
   const pyBadJson = loadPythonRules(badJsonPath)
   assert.notEqual(pyBadJson.status, 0)
   assert.ok(pyBadJson.stderr.includes(badJsonPath), pyBadJson.stderr)
@@ -510,7 +502,7 @@ test('JS 與 Python loader 缺檔、壞 JSON、少一格皆當場停並點名檔
   const missingKeyPath = path.join(tmpDir, 'missing_key.json')
   fs.writeFileSync(missingKeyPath, JSON.stringify(doc))
   assert.throws(
-    () => rule('versions.ambush_data', loadSharedRules(missingKeyPath), missingKeyPath),
+    () => rule('versions.ambush_data', doc, missingKeyPath),
     (err) => err.message.includes(missingKeyPath) && err.message.includes('versions.ambush_data'),
   )
   const pyRuleCode = [

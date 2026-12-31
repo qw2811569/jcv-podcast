@@ -75,6 +75,7 @@ const HEX64 = /^[0-9a-f]{64}$/
 const EPISODE = /^ep([1-9]\d*)$/
 const A2_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a2')
 const A3_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a3')
+const EPISODE_SLOT_CONTRACT_VERSION = rule('versions.episode_slot_contract')
 const STRATEGY_GOVERNANCE_FREEZE_PATH = 'data/strategy-evaluation/q1-live-strategy-freeze.json'
 export const STRATEGY_COHORT_CACHE_VERSION = 'strategy-prospective-cohort-cache-v1'
 export const STRATEGY_COHORT_INDEX_VERSION = 'strategy-prospective-cohort-index-v1'
@@ -298,7 +299,7 @@ function assertRealDirectoryContained(root, path, label) {
 
 function expectedEpisodeContractDeclaration(contract) {
   const payload = {
-    contract_version: rule('versions.episode_slot_contract'),
+    contract_version: EPISODE_SLOT_CONTRACT_VERSION,
     episode: contract.episodeArg,
     slot_type: contract.slotType,
     registry_entry: contract.registry,
@@ -331,7 +332,7 @@ function assertFrozenEpisodeContractLifecycle({
     'episode_types',
   ], `${episodeKey} frozen episode contract source_hashes`)
   if (
-    frozenContract.contract_version !== rule('versions.episode_slot_contract')
+    frozenContract.contract_version !== EPISODE_SLOT_CONTRACT_VERSION
     || !HEX64.test(frozenContract.source_hashes.episode_registry ?? '')
     || !HEX64.test(frozenContract.source_hashes.episode_types ?? '')
     || !HEX64.test(frozenContract.snapshot_sha256 ?? '')

@@ -19,6 +19,7 @@ import {
 } from './lib/episode-artifacts.mjs'
 import { sectorCardTitle, tradingSessionDates } from './lib/sector-card-window.mjs'
 import { rule } from './lib/shared-rules.mjs'
+const SECTOR_BOARD_SCHEMA = rule('versions.sector_board')
 
 const usage = [
   '用法：node tools/gen-sector-card.mjs --episode ep41',
@@ -61,8 +62,8 @@ const outDir = cli['out-dir']
   ? outputDirectory(cli['out-dir'], episode)
   : path.join(episode.dir, '本週族群榜')
 
-if (scan.schema_version !== rule('versions.sector_board')) {
-  throw new Error(`schema_version 必須 ${rule('versions.sector_board')}，實為 ${JSON.stringify(scan.schema_version)}`)
+if (scan.schema_version !== SECTOR_BOARD_SCHEMA) {
+  throw new Error(`schema_version 必須 ${SECTOR_BOARD_SCHEMA}，實為 ${JSON.stringify(scan.schema_version)}`)
 }
 if (scan.episode !== episode.number) {
   throw new Error(`sector-board episode=${JSON.stringify(scan.episode)}，與 --episode ${episode.label} 不一致`)

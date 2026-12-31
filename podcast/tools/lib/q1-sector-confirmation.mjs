@@ -6,6 +6,7 @@ import { rule } from './shared-rules.mjs'
 export const A2_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a2')
 export const A3_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a3')
 export const A3_RULE_VERSION = rule('versions.biaotai_rule_a3')
+const SELECTED_PREFIX_PREFLIGHT_CONTRACT = rule('versions.selected_prefix_preflight')
 export const EXPECTED_TAXONOMY_SHA256 =
   'f4297b2bbf852290aa6f580b262b9b5ae82d729ceadd2bd40129cfae2b274a43'
 export const MICRO_PP_SCALE = 1_000_000
@@ -339,8 +340,8 @@ export function validateA3SelectionPolicy(selectionPolicy) {
     errors.push('A3 不得改動 Q3 canonical semantics')
   }
   if (selectionPolicy.selected_prefix_preflight?.contract_version !==
-        rule('versions.selected_prefix_preflight')) {
-    errors.push(`A3 必須沿用 ${rule('versions.selected_prefix_preflight')}`)
+        SELECTED_PREFIX_PREFLIGHT_CONTRACT) {
+    errors.push(`A3 必須沿用 ${SELECTED_PREFIX_PREFLIGHT_CONTRACT}`)
   }
   if (!exactObject(selectionPolicy.adoption, {
     owner_override_episode: 48,
