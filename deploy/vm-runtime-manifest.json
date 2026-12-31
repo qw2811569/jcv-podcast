@@ -619,7 +619,7 @@
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
-      "sha256": "832a879225d3ab8f3f8e4839ff0710fde3ca1d24e72cd5445c8758e94f477ec5"
+      "sha256": "4e4f05ac9ba6357a56a1e76ab3dae8790838e8241ab3cf0b6207d584cb742911"
     },
     {
       "path": "podcast/tools/collect-tdcc-large-holders.mjs",

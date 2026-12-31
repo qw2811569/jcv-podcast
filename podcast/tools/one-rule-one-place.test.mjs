@@ -112,12 +112,6 @@ const PINNED_LITERAL_ALLOWLIST = Object.freeze({
       'versions.q1_latent_profile_id': 1,
     },
   },
-  'podcast/tools/collect-sector-board.mjs': {
-    reason: '已知例外：JP-111 重疊檔（L379），待 JP-111 合併後接上 shared-rules.json',
-    counts: {
-      'versions.sector_board': 1,
-    },
-  },
 })
 
 // 第 1 輪審查後移出 shared-rules.json 的 11 組純字面值常數（入口、傳輸層、單獨複製、驗收端）。
