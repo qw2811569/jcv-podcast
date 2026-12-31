@@ -1047,6 +1047,8 @@ m.run_once(json.loads({json.dumps(reg)!r}), now_utc=datetime(2026, 12, 31, 4, 0,
                 ]), 1)
             self.assertEqual((w["rt"] / ".cd-journal/latest.json").read_bytes(), latest_ab2)
             self.assertEqual(w["plist_path"].read_bytes(), bytes_b2)
+            lctl_log = w["lctl_state"] / "launchctl.log"
+            before_rb_b = lctl_log.read_text(encoding="utf-8") if lctl_log.exists() else ""
             bo = io.StringIO()
             with contextlib.redirect_stdout(bo):
                 self.assertEqual(feed_release.main([
@@ -1054,6 +1056,9 @@ m.run_once(json.loads({json.dumps(reg)!r}), now_utc=datetime(2026, 12, 31, 4, 0,
                     "--link", str(w["rt"] / "current"), f"--prev-sha={sha_b}",
                 ]), 0)
             self.assertEqual(json.loads(bo.getvalue())["status"], "NOTHING_TO_ROLL_BACK")
+            after_rb_b = lctl_log.read_text(encoding="utf-8") if lctl_log.exists() else ""
+            self.assertNotIn("bootout", after_rb_b[len(before_rb_b):])
+            self.assertNotIn("bootstrap", after_rb_b[len(before_rb_b):])
             be = io.StringIO()
             with contextlib.redirect_stderr(be):
                 self.assertEqual(feed_release.main([
@@ -1070,6 +1075,65 @@ m.run_once(json.loads({json.dumps(reg)!r}), now_utc=datetime(2026, 12, 31, 4, 0,
             self.assertEqual(json.loads(bo.getvalue())["status"], "ROLLED_BACK")
             self.assertEqual(w["plist_path"].read_bytes(), bytes_a)
             self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, sha_a)
+
+    def test_m11_failed_rollback_probe_must_not_short_circuit_on_retry(self) -> None:
+        import io, contextlib
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _setup_world(Path(tmp))
+            sha_a = w["sha1"]
+            bytes_a = w["plist_path"].read_bytes()
+            work = w["base"] / "work"
+            work.mkdir()
+            (work / "deploy/cd").mkdir(parents=True)
+            (work / "deploy/cd/feed_release.py").write_bytes(FEED_RELEASE_PY.read_bytes())
+            _git(work, "init", "-q")
+            _git(work, "add", ".")
+            _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "B")
+            sha_b = _git(work, "rev-parse", "HEAD")
+            mirror = w["base"] / "m.git"
+            _git(w["base"], "clone", "--quiet", "--bare", str(work), str(mirror))
+            inst = _write_fake_installer(w["bin_dir"], w)
+            w["cfg"].update(installer_mode="command", installer_cmd=[sys.executable, str(inst)], mirror_dir=str(mirror))
+            (w["rt"] / ".cd-host-config.json").write_text(json.dumps(w["cfg"]), encoding="utf-8")
+            self.assertEqual(feed_release.main([
+                "prepare", "--source-dir", str(work), "--runtime-root", str(w["rt"]),
+                "--release-dir", str(w["rt"] / "releases" / sha_b), "--sha", sha_b, f"--prev-sha={sha_a}",
+            ]), 0)
+            self.assertEqual(feed_release.main([
+                "activate", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha_b),
+                "--link", str(w["rt"] / "current"), "--sha", sha_b, f"--prev-sha={sha_a}",
+            ]), 0)
+            rb_args = [
+                "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rel1']}",
+                "--link", str(w["rt"] / "current"), f"--prev-sha={sha_a}",
+            ]
+            # 1st & 2nd attempts with broken --probe-launch on A must both fail and never mark ROLLED_BACK.
+            (w["flags"] / f"launch_fail_{sha_a}").write_text("1", encoding="utf-8")
+            for attempt in (1, 2):
+                be = io.StringIO()
+                with contextlib.redirect_stderr(be):
+                    self.assertEqual(feed_release.main(rb_args), 1, f"attempt {attempt}")
+                self.assertIn("ROLLBACK_PROBE_FAILED", be.getvalue())
+                _, j = feed_release._read_latest_journal(w["rt"])
+                self.assertNotEqual(j["state"], "ROLLED_BACK", f"attempt {attempt}")
+            # 3rd attempt after probe is fixed must complete ROLLED_BACK.
+            (w["flags"] / f"launch_fail_{sha_a}").unlink()
+            bo = io.StringIO()
+            with contextlib.redirect_stdout(bo):
+                self.assertEqual(feed_release.main(rb_args), 0)
+            self.assertEqual(json.loads(bo.getvalue())["status"], "ROLLED_BACK")
+            _, j = feed_release._read_latest_journal(w["rt"])
+            self.assertEqual(j["state"], "ROLLED_BACK")
+            self.assertEqual(w["plist_path"].read_bytes(), bytes_a)
+            self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, sha_a)
+            # 4th attempt returns NOTHING_TO_ROLL_BACK without calling bootout again.
+            lctl_log = w["lctl_state"] / "launchctl.log"
+            before = lctl_log.read_text(encoding="utf-8")
+            bo = io.StringIO()
+            with contextlib.redirect_stdout(bo):
+                self.assertEqual(feed_release.main(rb_args), 0)
+            self.assertEqual(json.loads(bo.getvalue())["status"], "NOTHING_TO_ROLL_BACK")
+            self.assertNotIn("bootout", lctl_log.read_text(encoding="utf-8")[len(before):])
 
     def test_replay_gate_drive_feed_target(self) -> None:
         rg_spec = importlib.util.spec_from_file_location("replay_gate_df", REPLAY_GATE_PY)

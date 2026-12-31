@@ -64,8 +64,13 @@
      --link /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current \
      --prev-sha=<PREV_SHA>
    ```
-4. 核對實際 plist 與 `current` 指向退回版本後，用 `adopt --replace-from` 重新登記（先預覽再加 `--apply`）：
+4. 用固定救援入口跑退回版本的 `healthcheck`（確認輸出 `"ok": true` 後才可 `adopt`；**沒過不准 `adopt`**），再重新登記（先預覽再加 `--apply`）：
    ```sh
+   /usr/bin/python3 -I -B /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/.cd-state/feed_release.py healthcheck \
+     --runtime-root /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed \
+     --release-dir /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases/<退回後40碼> \
+     --link /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current \
+     --expected-sha <退回後40碼>
    /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py adopt \
      --repo qw2811569/jcv-podcast --component podcast-drive-feed \
      --replace-from <原登記40碼> --sha <退回後40碼> \
@@ -76,6 +81,7 @@
 
 ## 五、壞了看哪裡
 
+- **看到 `JOURNAL_PREV_SHA_MISMATCH`**：立刻停手找 t11；每一次換版的舊設定備份都還在 `<runtime_root>/.cd-journal/` 各自的資料夾裡，不會被刪。
 - **排程不見了怎麼辦**：沿用第四節順序——先把 `registry.json` 改 `"enabled": false`、確認 `cd.lock` 無佔用且 `cd_puller.py status` 穩定，再跑 `launchctl print gui/$(id -u)/jcv-podcast-drive-feed` 確認未載入，接著執行固定救援入口 `.cd-state/feed_release.py rollback` 載回舊設定，最後核對並 `adopt --replace-from`。
 - **殘留版本資料夾（`RELEASE_EXISTS_REFUSED`）**：先確認 `current` 與現行 plist 都不是指向那一版，再對該資料夾執行 `chmod -R u+w` 後改名搬到 `<runtime_root>/.cd-state/leftover/`（不要刪）。
 - **引擎收據與狀態**：`/Volumes/JCV-Projects/runtime/_cd/receipts/` 與 `/Volumes/JCV-Projects/runtime/_cd/state.json`。

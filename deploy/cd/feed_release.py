@@ -701,9 +701,16 @@ def cmd_healthcheck(args: argparse.Namespace) -> dict:
 def cmd_rollback(args: argparse.Namespace) -> dict:
     cfg = _load_runtime_cfg(Path(args.runtime_root))
     rt, current_link = cfg["runtime_root"], Path(args.link)
-    if args.prev_sha and _live_matches_sha(cfg, rt, current_link, args.prev_sha):
-        return {"ok": True, "status": "NOTHING_TO_ROLL_BACK", "prev_sha": args.prev_sha}
     loaded = _read_latest_journal(rt)
+    pending_rollback = (
+        loaded is not None
+        and loaded[1].get("mutated") is True
+        and bool(args.prev_sha)
+        and loaded[1].get("prev_sha") == args.prev_sha
+        and loaded[1].get("state") != "ROLLED_BACK"
+    )
+    if args.prev_sha and not pending_rollback and _live_matches_sha(cfg, rt, current_link, args.prev_sha):
+        return {"ok": True, "status": "NOTHING_TO_ROLL_BACK", "prev_sha": args.prev_sha}
     if loaded is None:
         if args.prev_sha:
             raise FeedReleaseError("NO_ROLLBACK_JOURNAL", f"no journal for {args.prev_sha}")
