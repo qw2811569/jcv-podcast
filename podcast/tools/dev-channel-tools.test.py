@@ -504,7 +504,17 @@ class Fixtures(unittest.TestCase):
         fast=re.search(r'^  fast:\n([\s\S]*?)(?=^  [\w-]+:\n|\Z)',workflow,re.M)[1]
         app=re.search(r'^  app-python313:\n([\s\S]*?)(?=^  [\w-]+:\n|\Z)',workflow,re.M)[1]
         self.assertIn('needs: fast',app)
-        self.assertEqual(fast.split('    runs-on:',1)[1].splitlines()[0],app.split('    runs-on:',1)[1].splitlines()[0])
+        fast_run=fast.split('    runs-on:',1)[1].splitlines()[0].strip()
+        app_run=app.split('    runs-on:',1)[1].splitlines()[0].strip()
+        pattern=r"^\$\{\{\s*(.+?)\s*&&\s*'([^']+)'\s*\|\|\s*(fromJSON\('\[\"self-hosted\"[^\]]*\]'\))\s*\}\}$"
+        fast_m=re.match(pattern,fast_run)
+        app_m=re.match(pattern,app_run)
+        self.assertIsNotNone(fast_m,fast_run)
+        self.assertIsNotNone(app_m,app_run)
+        self.assertEqual(fast_m.group(1),app_m.group(1))
+        self.assertEqual(fast_m.group(3),app_m.group(3))
+        self.assertEqual(fast_m.group(2),'ubuntu-24.04')
+        self.assertEqual(app_m.group(2),'ubuntu-latest')
         self.assertNotIn("python-version: '3.13'",fast)
         self.assertIn("python-version: '3.13'",app)
         self.assertIn('python3 podcast/tools/dev-channel-tools.test.py',fast)
