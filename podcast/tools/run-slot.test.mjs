@@ -2319,3 +2319,118 @@ test('JP-60 首輪錄音先備主線原件再結算，備料失敗只記一次�
   assert.match(failed.log(), /check --reveal ep86[\s\S]*compute-verdicts/)
   assert.deepEqual(red.mainlineErrors.map(row => row.exit_code), [7])
 })
+
+test('JP-115 週三 EP87 第一輪寫完 deliverables.json 後失敗，補跑接受自家 {window_end} 樣板並照常收尾', (t) => {
+  const runCli = (podcastDir, extraArgs = []) => spawnSync(
+    process.execPath,
+    [
+      path.join(import.meta.dirname, 'run-slot.mjs'),
+      '--episode', 'ep87',
+      '--lane', 'recording',
+      '--week', '2027-01-04',
+      '--baseline', '2026-12-31',
+      '--end', '2027-01-06',
+      '--podcast-dir', podcastDir,
+      ...extraArgs,
+    ],
+    { encoding: 'utf8' },
+  )
+  const writeEp87Registry = (podcastDir) => {
+    const registryPath = path.join(podcastDir, 'episode-registry.json')
+    const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'))
+    registry.active_episode = 'ep87'
+    registry.episodes.ep87 = {
+      episode: 87,
+      air_date: '2027-01-06',
+      weekday: 'wed',
+      slot_type: 'wed',
+      previous_published_episode: 'ep86',
+      status: 'in_production',
+      exception: null,
+    }
+    fs.writeFileSync(registryPath, `${JSON.stringify(registry, null, 2)}\n`)
+  }
+  const template = '每週對帳單/EP87-每週對帳單-{window_end}.jpg'
+
+  // Part A：模擬週三 recording lane 有 producer，第一輪寫完 deliverables.json 後失敗，第二輪成功。
+  const { podcastDir: retryDir } = makeFakePodcast(t)
+  writeEp87Registry(retryDir)
+  const typesPath = path.join(retryDir, 'tools', 'episode-types.json')
+  const types = JSON.parse(fs.readFileSync(typesPath, 'utf8'))
+  const recProducer = types.types.wed.producer_artifacts.find((a) => a.id === 'recordingMarketPack')
+  recProducer.lane = 'recording'
+  fs.writeFileSync(typesPath, `${JSON.stringify(types, null, 2)}\n`)
+  const failOnce = path.join(retryDir, 'fail-once')
+  fs.writeFileSync(failOnce, 'fail first recording producer\n')
+  fs.writeFileSync(
+    path.join(retryDir, 'tools', 'collect-market-pack.mjs'),
+    [
+      "import fs from 'node:fs'",
+      "import path from 'node:path'",
+      "if (fs.existsSync('fail-once')) { fs.rmSync('fail-once'); process.exit(1) }",
+      "const ep = process.argv[process.argv.indexOf('--episode') + 1]",
+      "fs.mkdirSync(ep, { recursive: true })",
+      "fs.writeFileSync(path.join(ep, 'recording-market-pack.draft.json'), JSON.stringify({",
+      "  schema_version: 'market-pack/v1', episode: Number(ep.slice(2)), extensions: {},",
+      "}) + '\\n')",
+    ].join('\n'),
+  )
+  const run1 = runCli(retryDir)
+  assert.equal(run1.status, 1, `第一輪應為 BLOCKED：${run1.stdout}${run1.stderr}`)
+  assert.match(run1.stdout, /status=BLOCKED/)
+  const manifestPath = path.join(retryDir, 'ep87', 'deliverables.json')
+  const writtenManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  assert.equal(writtenManifest.artifacts.weekly_scorecard, template)
+  const receiptPath = path.join(retryDir, 'ep87', 'production-run-receipt.json')
+  const run1Receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+  assert.equal(run1Receipt.disposition, 'BLOCKED')
+  assert.ok(run1Receipt.failures.length > 0)
+
+  const retryDryRun = runCli(retryDir, ['--dry-run'])
+  assert.equal(retryDryRun.status, 0, `補跑 dry-run 應過：${retryDryRun.stdout}${retryDryRun.stderr}`)
+
+  const run2 = runCli(retryDir)
+  assert.equal(run2.status, 3, `第二輪應為 REVIEW_REQUIRED：${run2.stdout}${run2.stderr}`)
+  assert.match(run2.stdout, /recording_data_status=READY/)
+  assert.match(run2.stdout, /recordingMarketPack=canonical/)
+  assert.equal(fs.existsSync(path.join(retryDir, 'ep87', 'recording-market-pack.json')), true)
+  const run2Receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+  assert.equal(run2Receipt.disposition, 'REVIEW_REQUIRED')
+  assert.deepEqual(run2Receipt.failures, [])
+  assert.equal(run2Receipt.recording_data_status, 'READY')
+
+  // Part B：使用未改過的正式 episode-types.json，連跑兩次（中間含 --dry-run）不應炸 exit 2。
+  const { podcastDir: prodTypeDir } = makeFakePodcast(t)
+  writeEp87Registry(prodTypeDir)
+  const prodRun1 = runCli(prodTypeDir)
+  assert.equal(prodRun1.status, 3, `${prodRun1.stdout}${prodRun1.stderr}`)
+  const prodManifestPath = path.join(prodTypeDir, 'ep87', 'deliverables.json')
+  assert.equal(JSON.parse(fs.readFileSync(prodManifestPath, 'utf8')).artifacts.weekly_scorecard, template)
+  const prodDryRun = runCli(prodTypeDir, ['--dry-run'])
+  assert.equal(prodDryRun.status, 0, `${prodDryRun.stdout}${prodDryRun.stderr}`)
+  const prodRun2 = runCli(prodTypeDir)
+  assert.equal(prodRun2.status, 3, `${prodRun2.stdout}${prodRun2.stderr}`)
+  const prodRun2Receipt = JSON.parse(
+    fs.readFileSync(path.join(prodTypeDir, 'ep87', 'production-run-receipt.json'), 'utf8'),
+  )
+  assert.equal(prodRun2Receipt.disposition, 'REVIEW_REQUIRED')
+  assert.deepEqual(prodRun2Receipt.failures, [])
+  assert.equal(prodRun2Receipt.recording_data_status, 'READY')
+
+  // Part C：四種異常仍須照舊 exit 2 擋下。
+  const baseManifest = JSON.parse(fs.readFileSync(prodManifestPath, 'utf8'))
+  const cases = [
+    ['別的日期格式', (m) => { m.artifacts.weekly_scorecard = '每週對帳單/EP87-每週對帳單-20270105.jpg' }],
+    ['別集檔名', (m) => { m.artifacts.weekly_scorecard = '每週對帳單/EP86-每週對帳單-{window_end}.jpg' }],
+    ['少一格', (m) => { delete m.artifacts.weekly_scorecard }],
+    ['多一格', (m) => { m.artifacts.extra_role = 'extra.md' }],
+  ]
+  for (const [label, mutate] of cases) {
+    const invalid = structuredClone(baseManifest)
+    mutate(invalid)
+    fs.writeFileSync(prodManifestPath, `${JSON.stringify(invalid, null, 2)}\n`)
+    const rejected = runCli(prodTypeDir)
+    assert.equal(rejected.status, 2, `${label} 應 exit 2：${rejected.stdout}${rejected.stderr}`)
+    assert.match(rejected.stderr, /RUN-SLOT ERROR/, `${label} 應印 RUN-SLOT ERROR`)
+  }
+})
