@@ -12,8 +12,24 @@ SOURCE = ROOT / '.github/workflows/podcast-ci.yml'
 class HostedRouting(unittest.TestCase):
     def test_actual_runner_expressions_for_trusted_and_fork_events(self):
         source = SOURCE.read_text()
-        expressions = re.findall(r"^    runs-on: \$\{\{ (.+) \}\}$", source, re.M)
-        self.assertEqual(len(expressions), 4)
+        job_blocks = re.findall(
+            r"^  ([\w-]+):\n([\s\S]*?)(?=^  [\w-]+:\n|\Z)",
+            source.split("\njobs:\n", 1)[1],
+            re.M,
+        )
+        entries = []
+        for job_name, body in job_blocks:
+            match = re.search(r"^    runs-on: \$\{\{ (.+) \}\}$", body, re.M)
+            if match:
+                entries.append({
+                    'job': job_name,
+                    'expression': match.group(1),
+                    'hosted': 'ubuntu-24.04' if job_name == 'fast' else 'ubuntu-latest',
+                })
+        self.assertEqual(
+            [e['job'] for e in entries],
+            ['fast', 'tests-rest', 'tests-local', 'app-python313'],
+        )
         contexts = []
         for event in ['push', 'workflow_dispatch', 'pull_request', 'pull_request_review']:
             for fork in [False, True]:
@@ -26,19 +42,20 @@ class HostedRouting(unittest.TestCase):
                         hosted = variable == 'true' or force or (event in {'pull_request', 'pull_request_review'} and fork)
                         contexts.append({'vars': {'CI_HOSTED_AVAILABLE': variable},
                                          'inputs': {'force_hosted': force}, 'github': github,
-                                         'expected': 'ubuntu-latest' if hosted else ['self-hosted', 'jcv-ci-1', 'jcv-podcast']})
+                                         'is_hosted': hosted})
         # GitHub's boolean/equality/short-circuit subset here has JS semantics.
         # Evaluate the YAML scalar itself; do not test a duplicated router.
         script = """
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-const {expressions, contexts} = JSON.parse(fs.readFileSync(0, 'utf8'));
-for (const expression of expressions) for (const context of contexts) {
-  const result = vm.runInNewContext(expression, {...context, fromJSON: JSON.parse, contains: (list, value) => list.includes(value)}, {timeout: 1000});
-  assert.deepEqual(JSON.parse(JSON.stringify(result)), context.expected, JSON.stringify(context));
+const {entries, contexts} = JSON.parse(fs.readFileSync(0, 'utf8'));
+for (const entry of entries) for (const context of contexts) {
+  const expected = context.is_hosted ? entry.hosted : ['self-hosted', 'jcv-ci-1', 'jcv-podcast'];
+  const result = vm.runInNewContext(entry.expression, {...context, fromJSON: JSON.parse, contains: (list, value) => list.includes(value)}, {timeout: 1000});
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), expected, JSON.stringify({job: entry.job, context}));
 }
-console.log(`${expressions.length * contexts.length} actual workflow routing cases passed`);
+console.log(`${entries.length * contexts.length} actual workflow routing cases passed`);
 """
-        result = subprocess.run(['node', '-e', script], input=json.dumps({'expressions': expressions, 'contexts': contexts}), text=True, capture_output=True)
+        result = subprocess.run(['node', '-e', script], input=json.dumps({'entries': entries, 'contexts': contexts}), text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         print(result.stdout.strip())
 

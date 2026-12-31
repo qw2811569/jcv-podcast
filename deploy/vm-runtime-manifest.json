@@ -499,7 +499,7 @@
     },
     {
       "path": "podcast/tools/check-predicate-parity.mjs",
-      "sha256": "8d07e0830adc11d772ffe825e11651d090c5f3ccaa968e210254d6c98afac7cc"
+      "sha256": "1ef404d7b31eaf3db320e894091ed5b50a178b390263819f1f251ce898e678c8"
     },
     {
       "path": "podcast/tools/check-production-receipt.mjs",
@@ -560,10 +560,6 @@
     {
       "path": "podcast/tools/check-strategy-issuance-registration.mjs",
       "sha256": "f270075352b49d44e8af21aaad3584012d807e66550a3ad749d27119c2a2bc5b"
-    },
-    {
-      "path": "podcast/tools/check-tools-undef.sh",
-      "sha256": "a05e1fbc77892fedfe20009df0018547b8ac4b6aecaedb8398be0e07b96d375d"
     },
     {
       "path": "podcast/tools/check-tracking-universe.mjs",
@@ -923,7 +919,7 @@
     },
     {
       "path": "podcast/tools/lib/episode-contract.mjs",
-      "sha256": "8b8b5ed62830658766a6b817742c3d1ff6f0a2da682abcd8b7a06764f071209a"
+      "sha256": "e586e2559cd4a81b97840fd2f567f6d73094545bec0bb0c6a4f14fde15b97141"
     },
     {
       "path": "podcast/tools/lib/evaluation-plan.mjs",
@@ -1087,7 +1083,7 @@
     },
     {
       "path": "podcast/tools/lib/ordinary-share.mjs",
-      "sha256": "001254288c7fef95998945859bc2444a8c22ea98ad9e3705e89b2f0a1b2d0815"
+      "sha256": "73dd1d3dbb5c16862c388087e636eb2625dc219222c2549e4aad92f6fd26902e"
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
@@ -1439,7 +1435,7 @@
     },
     {
       "path": "podcast/tools/lib/strict-number.mjs",
-      "sha256": "e1122d2f2d9ecf7ead5f1bfdaefa24a78275ce826162935f2ed36444870255eb"
+      "sha256": "95fcefc564a4dfa337827ea118c1ad9e80b844f999f514c3cb73d68d724b5d50"
     },
     {
       "path": "podcast/tools/lib/telegram-channel-config.mjs",
@@ -1799,7 +1795,7 @@
     },
     {
       "path": "podcast/tools/run-slot.mjs",
-      "sha256": "304ed59be248e1e1a6237149ecdb0c6da7e3a3e8856f922dc8b368a9e18f8e95"
+      "sha256": "c2fc548fd4a898deb64b4a169976ba28b16ee83eb2d08fb2dbd677a33842976e"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",

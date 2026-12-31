@@ -80,11 +80,12 @@ function validateManifestArtifacts(value, label) {
   }
 }
 
-export function staticManifestDescriptorMatches(actual, expected) {
+export function staticManifestDescriptorMatches(actual, expected, options = {}) {
   if (typeof expected !== 'string' || !expected.includes('{window_end}')) {
     return isDeepStrictEqual(actual, expected)
   }
   if (typeof actual !== 'string') return false
+  if (options?.allowUnresolvedTemplate === true && actual === expected) return true
   const escaped = expected
     .split('{window_end}')
     .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -384,12 +385,13 @@ function stableJson(value) {
   return JSON.stringify(value ?? null)
 }
 
-export function assertManifestMatchesContract(manifest, contract) {
+export function assertManifestMatchesContract(manifest, contract, options = {}) {
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
     fail('manifest 根節點必須是 object')
   }
 
   const expected = buildManifest(contract)
+  const allowUnresolvedTemplate = options?.allowUnresolvedTemplate === true
   for (const field of ['schema_version', 'episode', 'slot']) {
     if (!isDeepStrictEqual(manifest[field], expected[field])) {
       fail(
@@ -425,7 +427,11 @@ export function assertManifestMatchesContract(manifest, contract) {
   }
 
   for (const role of Object.keys(contract.type.manifest_artifacts)) {
-    if (!staticManifestDescriptorMatches(manifest.artifacts[role], expected.artifacts[role])) {
+    if (!staticManifestDescriptorMatches(
+      manifest.artifacts[role],
+      expected.artifacts[role],
+      { allowUnresolvedTemplate },
+    )) {
       fail(`manifest.artifacts.${role} 與 canonical static descriptor 漂移`)
     }
   }

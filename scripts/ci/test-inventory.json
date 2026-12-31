@@ -76,6 +76,7 @@
   "podcast/tools/check-node-runtime-callsites.test.mjs": {"group": "rest"},
   "podcast/tools/check-post-close-scheduler.test.mjs": {"group": "rest"},
   "podcast/tools/check-post-close-witness.test.mjs": {"group": "fast"},
+  "podcast/tools/check-predicate-parity.test.mjs": {"group": "fast"},
   "podcast/tools/check-production-receipt.test.mjs": {"group": "rest"},
   "podcast/tools/check-recording-ready.test.mjs": {"group": "rest"},
   "podcast/tools/check-replay-isolation.test.mjs": {"group": "rest"},
@@ -360,5 +361,7 @@
   "scripts/ci/test_ci_scope.py": {"group": "fast"},
   "scripts/ci/test_hosted_routing.py": {"group": "fast"},
   "scripts/ci/test_p3_ci.py": {"group": "fast"},
-  "scripts/ci/test_run_test_inventory.py": {"group": "fast"}
+  "scripts/ci/test_python_compile.py": {"group": "fast"},
+  "scripts/ci/test_run_test_inventory.py": {"group": "fast"},
+  "scripts/ci/test_typecheck.py": {"group": "fast"}
 }

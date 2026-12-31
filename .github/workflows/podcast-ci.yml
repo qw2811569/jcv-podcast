@@ -34,7 +34,8 @@ jobs:
     outputs:
       run_heavy: ${{ steps.scope.outputs.run_heavy }}
       full_fast: ${{ steps.scope.outputs.full_fast }}
-    runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+    # Pin ubuntu-24.04: ubuntu-latest (26.04) has no actions/setup-python 3.9 build.
+    runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -107,6 +108,17 @@ jobs:
         run: npx --no-install playwright install chromium
       - run: npm run -s test:ci
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+      - name: JavaScript typecheck (undef/imports/exports, strict-number & new files, warning ratchet)
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        env:
+          TYPECHECK_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          TYPECHECK_BASE_REF: ${{ github.base_ref || '' }}
+        run: |
+          npm ci --prefix scripts/ci/typecheck --ignore-scripts --no-audit --no-fund
+          node scripts/ci/typecheck/run-typecheck.mjs
+      - name: Ordinary-share JS vs scan_biaotai.py parity contract
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: node --test podcast/tools/check-predicate-parity.test.mjs
       - name: Writer-picks v4 offline verifier and cross-year ambush-data contract
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: node --test podcast/tools/research-mainline-writer-picks.test.mjs
@@ -225,6 +237,20 @@ jobs:
         run: |
           node -e "const fs=require('node:fs'); const s=require('./package.json').scripts['test:ci'].trim().split(/\s+/).slice(2); if(!s.length || s.some(f=>!fs.statSync(f).isFile())) throw Error('測試檔數量不得為零')"
           node --test podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs podcast/tools/previous-friday.test.mjs podcast/tools/lib/previous-friday.test.mjs podcast/tools/previous-friday-callers.test.mjs podcast/tools/test-isolated-runtime.test.mjs podcast/tools/export-scorecard-source.test.mjs podcast/tools/lane-health-watch.test.mjs
+      - uses: actions/setup-python@v5
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        with:
+          python-version: '3.9'
+      - name: Compile-check Python 3.9 production files and post-close-trigger inline snippets
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 scripts/ci/check_python_compile.py --target 3.9
+      - uses: actions/setup-python@v5
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        with:
+          python-version: '3.14'
+      - name: Compile-check Python 3.14 production files
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 scripts/ci/check_python_compile.py --target 3.14
 
   tests-rest:
     name: ${{ contains(fromJSON('["labeled","unlabeled","ready_for_review","converted_to_draft","submitted"]'), github.event.action) && format('merge-syntax-rest-{0}', matrix.shard) || format('tests-rest ({0})', matrix.shard) }}
