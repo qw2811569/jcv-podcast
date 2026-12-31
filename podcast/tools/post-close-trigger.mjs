@@ -86,7 +86,7 @@ export async function runPostCloseTrigger({
       exitCode = error.exitCode
     } else {
       exitCode = 1
-      const detail = error instanceof Error ? (error.stack ?? error.message) : String(error)
+      const detail = /** @type {any} */ (error)?.stack ?? error
       try {
         logLine(ctx, `POST_CLOSE_UNHANDLED_ERROR ${detail}`)
       } catch {

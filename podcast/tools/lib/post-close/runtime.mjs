@@ -31,7 +31,7 @@ const WALL_CLOCK_ANCHOR_NS = BigInt(Date.now()) * 1_000_000n - process.hrtime.bi
  *   combined: string,
  *   deadlineKilled: boolean,
  *   stepResult: Record<string, any> | null,
- *   spawnError: Error | null,
+ *   spawnError: unknown,
  * }} RunCommandResult
  * @typedef {{
  *   ctx?: PostCloseContext | null,
@@ -310,8 +310,7 @@ export function createStepResultPath(ctx = null) {
       return { dir: ctx.stepsDir, filePath, ownedDir: false }
     } catch (error) {
       try {
-        const msg = error instanceof Error ? error.message : String(error)
-        logLine(ctx, `POSTCLOSE_RESULT_DIR_FAILED ${msg}`)
+        logLine(ctx, `POSTCLOSE_RESULT_DIR_FAILED ${/** @type {any} */ (error)?.message ?? error}`)
       } catch {}
       return null
     }
@@ -572,7 +571,7 @@ export function runCommand(
         stdio,
       })
     } catch (error) {
-      const errObj = error instanceof Error ? error : new Error(String(error))
+      const err = /** @type {any} */ (error)
       if (logFd !== null) {
         try { fs.closeSync(logFd) } catch {}
       }
@@ -585,16 +584,16 @@ export function runCommand(
       const stepResult = stepHandle ? readPostcloseStepResult(stepHandle.filePath) : null
       cleanupStepResultPath(stepHandle)
       if (logPath && capture) {
-        try { fs.appendFileSync(logPath, `${errObj.message}\n`, 'utf8') } catch {}
+        try { fs.appendFileSync(logPath, `${err?.message ?? ''}\n`, 'utf8') } catch {}
       }
       resolve({
         rc: 127,
         stdout: '',
-        stderr: errObj.message,
-        combined: errObj.message,
+        stderr: String(err?.message ?? ''),
+        combined: String(err?.message ?? ''),
         deadlineKilled: false,
         stepResult,
-        spawnError: errObj,
+        spawnError: error,
       })
       return
     }

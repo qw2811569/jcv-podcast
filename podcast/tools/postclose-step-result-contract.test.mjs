@@ -11,7 +11,8 @@ import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
 import { POSTCLOSE_RESULT_FILE_ENV, readPostcloseStepResult, recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
-import { classifyStepFailure, extractStepSource } from './lib/post-close/retry-collect.mjs'
+import { classifyStepFailure, extractStepSource, runOrBlock } from './lib/post-close/retry-collect.mjs'
+import { createContext, PostCloseExit } from './lib/post-close/runtime.mjs'
 import { fetchOfficial } from './lib/market-fetch.mjs'
 import { executeCoworkHandoffPlan } from './run-cowork-handoff.mjs'
 
@@ -971,7 +972,7 @@ test('contract 8/8: check-cowork-brief.mjs (mainline_issuance_drift positive and
   }
 })
 
-test('contract JP-109: unreadable numeric field in collect-market-pack and collect-sector-board classifies as COLLECT_FAILED_EXIT_1 (no retry, matching legacy shell)', (t) => {
+test('contract JP-109: unreadable numeric field in collect-market-pack and collect-sector-board classifies as COLLECT_FAILED_EXIT_1 (no retry, matching legacy shell)', async (t) => {
   const day = '2026-09-09'
   const baseline = '2026-09-08'
 
@@ -988,7 +989,7 @@ test('contract JP-109: unreadable numeric field in collect-market-pack and colle
       env: { JCV_POSTCLOSE_DATE: day, JCV_POSTCLOSE_ATTEMPT: '1' },
     })
     assert.equal(r.rc, 1, r.output)
-    assert.match(r.output, /數值無法解析/u)
+    assert.match(r.output, /表「TWSE MI_INDEX」欄「收盤指數」數值無法解析："尚未公告"/u)
     assert.deepEqual(r.stepResult?.failures, [])
     const st = classifyStepFailure({ phase: 'market-pack-collect', rc: r.rc, today: day, stepResult: r.stepResult })
     assert.deepEqual(st, { kind: 'COLLECT_FAILED_EXIT_1', retry: false, missingResult: false })
@@ -1029,10 +1030,67 @@ test('contract JP-109: unreadable numeric field in collect-market-pack and colle
       env: { JCV_POSTCLOSE_DATE: day, JCV_POSTCLOSE_ATTEMPT: '1' },
     })
     assert.equal(r.rc, 1, r.output)
-    assert.match(r.output, /數值無法解析/u)
+    assert.match(r.output, /表「TWSE MI_INDEX」欄「成交金額」數值無法解析："--"/u)
     assert.deepEqual(r.stepResult?.failures, [])
     const st = classifyStepFailure({ phase: 'sector-board-collect', rc: r.rc, today: day, stepResult: r.stepResult })
     assert.deepEqual(st, { kind: 'COLLECT_FAILED_EXIT_1', retry: false, missingResult: false })
     assert.deepEqual({ kind: st.kind, retry: st.retry }, baselineClassifyCollect({ phase: 'sector-board-collect', rc: r.rc, today: day, output: r.output }))
+  }
+
+  // Subcase C: end-to-end runOrBlock -> BLOCKED witness, alert receipt, no retry, and missing-item notification
+  {
+    const pod = makeMinimalPodcastCopy(t, 'jp109-e2e')
+    seedBaseTwseTpex(pod)
+    seedFullSession(pod, day)
+    const mi = makeTwseMi(day)
+    mi.tables[0].data[0][1] = '尚未公告'
+    writeCache(pod, `mi_${day.replaceAll('-', '')}`, mi)
+    const alertLogPath = path.join(pod, 'missing-alert-calls.txt')
+    fs.writeFileSync(path.join(pod, 'tools/send-ops-alert.mjs'), `
+      import fs from 'node:fs';
+      fs.appendFileSync(${JSON.stringify(alertLogPath)}, process.argv.slice(2).join(' ') + '\\n');
+      console.log('notified');
+    `)
+    const ctx = createContext({
+      podcastDir: pod,
+      targetNodeBin: process.execPath,
+      env: {
+        PATH: `${path.dirname(process.execPath)}:/usr/bin:/bin`,
+        TZ: 'Asia/Taipei',
+        PODCAST_OFFICIAL_OFFLINE: '1',
+        PODCAST_OFFICIAL_TRANSPORT: 'direct',
+        PODCAST_OFFICIAL_RELAY_SSH: '0',
+        PODCAST_DISABLE_DESKTOP_ALERT: '1',
+        PODCAST_DISABLE_TELEGRAM_ALERT: '0',
+      },
+    })
+    ctx.activeEpisode = 'ep53'
+    ctx.today = day
+    ctx.dow = 3
+    ctx.retryUntil = 600
+    await assert.rejects(
+      () => runOrBlock(
+        ctx,
+        'market-pack-collect',
+        'market pack 收集失敗',
+        ['tools/collect-market-pack.mjs', '--episode', 'ep53', '--sessions', day, '--baseline', baseline, '--out', path.join(pod, 'ep53')],
+      ),
+      (err) => err instanceof PostCloseExit && err.exitCode === 1,
+    )
+    const witness = JSON.parse(fs.readFileSync(ctx.latestReceipt, 'utf8'))
+    assert.equal(witness.status, 'BLOCKED')
+    assert.equal(witness.phase, 'market-pack-collect')
+    assert.equal(witness.exit_code, 1)
+    assert.equal(fs.existsSync(path.join(ctx.alertsDir, `${ctx.runId}.json`)), true)
+    const log = fs.readFileSync(ctx.logPath, 'utf8')
+    assert.match(log, /表「TWSE MI_INDEX」欄「收盤指數」數值無法解析："尚未公告"/u)
+    assert.match(log, /POSTCLOSE_MISSING 2026-09-09 ep53 market-pack-collect（COLLECT_FAILED_EXIT_1）/u)
+    assert.doesNotMatch(log, /POSTCLOSE_RETRY/u)
+    assert.doesNotMatch(log, /POSTCLOSE_RESULT_MISSING/u)
+    const alertLines = fs.readFileSync(alertLogPath, 'utf8').trim().split('\n')
+    assert.equal(alertLines.length, 1)
+    assert.match(alertLines[0], /--postclose-missing/u)
+    assert.match(alertLines[0], /COLLECT_FAILED_EXIT_1/u)
+    assert.match(alertLines[0], /ep53\/market-pack\.json/u)
   }
 })

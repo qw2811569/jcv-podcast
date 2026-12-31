@@ -74,8 +74,7 @@ export function writeWitness(ctx, {
   } catch (error) {
     if (error instanceof PostCloseExit) throw error
     try {
-      const msg = error instanceof Error ? error.message : String(error)
-      logLine(ctx, `WRITE_WITNESS_FAILED ${msg}`)
+      logLine(ctx, `WRITE_WITNESS_FAILED ${/** @type {any} */ (error)?.message ?? error}`)
     } catch {}
     return false
   }
@@ -108,8 +107,7 @@ export function writePrecloseReceipt(ctx, { collectRc, checkRc, disposition }) {
   } catch (error) {
     if (error instanceof PostCloseExit) throw error
     try {
-      const msg = error instanceof Error ? error.message : String(error)
-      logLine(ctx, `WRITE_PRECLOSE_RECEIPT_FAILED ${msg}`)
+      logLine(ctx, `WRITE_PRECLOSE_RECEIPT_FAILED ${/** @type {any} */ (error)?.message ?? error}`)
     } catch {}
     return false
   }

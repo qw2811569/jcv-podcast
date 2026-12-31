@@ -168,8 +168,7 @@ export function recordPostcloseStepResult(patch, env = process.env) {
       try { fs.rmSync(tmp, { force: true }) } catch {}
     }
     try {
-      const msg = error instanceof Error ? error.message : String(error)
-      process.stderr.write(`POSTCLOSE_RESULT_WRITE_FAILED ${msg}\n`)
+      process.stderr.write(`POSTCLOSE_RESULT_WRITE_FAILED ${/** @type {any} */ (error)?.message ?? error}\n`)
     } catch {}
     // Invalidate any pre-existing empty init file so the orchestrator never mistakes
     // a failed update for "no failure classification".

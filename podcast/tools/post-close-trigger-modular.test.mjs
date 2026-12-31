@@ -1116,3 +1116,42 @@ test('Minors 1/2/4/7: merged output ordering, empty locale (Fri), symlink semant
   assert.equal(extractStepSource({ stepResult: { sources: ['MARKET', 'MOPS'] } }), '')
   assert.equal(extractStepSource({ stepResult: { sources: ['SECTOR'] } }), 'SECTOR')
 })
+
+test('review-5 minor 1: non-Error plain object { message: "plain" } preserves legacy message text', (t) => {
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'postclose-plain-err-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const ctx = createContext({ podcastDir: dir, targetNodeBin: process.execPath, env: {} })
+  ctx.activeEpisode = 'ep86'
+  ctx.today = '2026-12-31'
+
+  const origReadFileSync = fs.readFileSync
+  fs.readFileSync = () => { throw { message: 'plain' } }
+  try {
+    assert.equal(evaluateFridayPostcloseWindow(ctx, '').output, 'POST_CLOSE_INTAKE_WINDOW_BLOCKED plain')
+    assert.equal(wedRecordingFallbackOk('/tmp/nonexistent-pack.json', '2026-12-23').message, '/tmp/nonexistent-pack.json 讀不到：plain')
+  } finally {
+    fs.readFileSync = origReadFileSync
+  }
+
+  const origWriteFileSync = fs.writeFileSync
+  const stderrChunks = []
+  const origWrite = process.stderr.write.bind(process.stderr)
+  fs.writeFileSync = (filePath, ...rest) => {
+    if (String(filePath) === ctx.logPath) return origWriteFileSync(filePath, ...rest)
+    throw { message: 'plain' }
+  }
+  process.stderr.write = (chunk) => { stderrChunks.push(String(chunk)); return true }
+  try {
+    assert.equal(writeWitness(ctx, { status: 'READY', phase: 'complete', exitCode: 0, message: 'msg' }), false)
+    assert.equal(recordPostcloseStepResult({ sources: ['MARKET'] }, { [POSTCLOSE_RESULT_FILE_ENV]: path.join(dir, 'result.json') }), false)
+  } finally {
+    fs.writeFileSync = origWriteFileSync
+    process.stderr.write = origWrite
+  }
+  const log = fs.readFileSync(ctx.logPath, 'utf8')
+  assert.match(log, /WRITE_WITNESS_FAILED plain/u)
+  assert.doesNotMatch(log, /\[object Object\]/u)
+  const stderrText = stderrChunks.join('')
+  assert.match(stderrText, /POSTCLOSE_RESULT_WRITE_FAILED plain/u)
+  assert.doesNotMatch(stderrText, /\[object Object\]/u)
+})

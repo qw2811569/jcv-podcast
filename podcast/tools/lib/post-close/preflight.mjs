@@ -152,7 +152,7 @@ function appendRssWarnToSpoolAndMark(ctx, markerPath, message) {
     }
   } catch (error) {
     if (error instanceof PostCloseExit) throw error
-    logLine(ctx, error instanceof Error ? error.message : String(error))
+    logLine(ctx, String(/** @type {any} */ (error)?.message ?? error))
   }
 }
 

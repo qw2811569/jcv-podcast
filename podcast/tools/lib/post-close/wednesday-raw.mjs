@@ -32,7 +32,7 @@ export function wedRecordingFallbackOk(packPath, today) {
   try {
     pack = JSON.parse(fs.readFileSync(packPath, 'utf8'))
   } catch (error) {
-    return { ok: false, message: `${packPath} 讀不到：${error instanceof Error ? error.message : String(error)}` }
+    return { ok: false, message: `${packPath} 讀不到：${/** @type {any} */ (error)?.message ?? error}` }
   }
   const fresh = pack?.extensions?.recording_freshness ?? {}
   const problems = []

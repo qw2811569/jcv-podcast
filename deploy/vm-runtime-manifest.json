@@ -1115,7 +1115,7 @@
     },
     {
       "path": "podcast/tools/lib/post-close/friday-intake.mjs",
-      "sha256": "17f7f0e52803e10da499bdc5b15cfbae0876d661c904dca6468808abe325b14f"
+      "sha256": "e125ca137aa9187738410834ad90a90b7883092d7fbf19248f0348e4aab79548"
     },
     {
       "path": "podcast/tools/lib/post-close/handoff.mjs",
@@ -1123,7 +1123,7 @@
     },
     {
       "path": "podcast/tools/lib/post-close/preflight.mjs",
-      "sha256": "62def88f8ef490cdbff43647a12fbd9ce8880e50fce0bd988e4fd82c40368dc5"
+      "sha256": "00d6158f5c89798c48fa290cb99329a4b711b0ba2c379148d9ab737f282de4fa"
     },
     {
       "path": "podcast/tools/lib/post-close/retry-collect.mjs",
@@ -1135,7 +1135,7 @@
     },
     {
       "path": "podcast/tools/lib/post-close/runtime.mjs",
-      "sha256": "8ea901f602d00443e91bf2088357414b82610fe537fb03c513f80d0fd36ab5af"
+      "sha256": "b11e809569eb0313c4ceb25090c0de6f3d6dc2bb552b83e58eda9369b732f406"
     },
     {
       "path": "podcast/tools/lib/post-close/t-minus-1.mjs",
@@ -1143,11 +1143,11 @@
     },
     {
       "path": "podcast/tools/lib/post-close/wednesday-raw.mjs",
-      "sha256": "03ea21e2345cd0bd235df75e0227f0e661e1d6279f23c71e091f4932593a8a04"
+      "sha256": "0e2a95a8dce6401c1b3a76fb2c62d3c2b9a82b29660bf1be7b06f86b575081b7"
     },
     {
       "path": "podcast/tools/lib/post-close/witness-alert.mjs",
-      "sha256": "86bab24e48930a48ec073312f7157bd893d5c60f7aeca50d3c6f7f86ca4a81ce"
+      "sha256": "0c826e5a82953a4896b91eaaa6cab5c33d3267e8c9bc63a76af561ffd87e9675"
     },
     {
       "path": "podcast/tools/lib/post-transcript-voice.mjs",
@@ -1155,7 +1155,7 @@
     },
     {
       "path": "podcast/tools/lib/postclose-step-result.mjs",
-      "sha256": "062baba99b29c74f7f1d6f9104c296143d81a91cf9a7422ea58e330ec74e8480"
+      "sha256": "091efabfd8be3c987c57bf1a864bfd855701ebf499b31b5f5a2d2a9490503204"
     },
     {
       "path": "podcast/tools/lib/previous-friday.mjs",
@@ -1611,7 +1611,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.mjs",
-      "sha256": "2b6545d8242b16dd672d89610070c0e5786ec39363a69bd2086a30f349cf49bd"
+      "sha256": "88e21f600817890c786a3895667b0e393c901e875f72fcad1b92006d85469e87"
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",

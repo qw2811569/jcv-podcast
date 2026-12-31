@@ -100,7 +100,7 @@ export function evaluateFridayPostcloseWindow(ctx, closureLastComplete) {
       rc: 2,
       episode: '',
       canonicalExists: false,
-      output: `POST_CLOSE_INTAKE_WINDOW_BLOCKED ${error instanceof Error ? error.message : String(error)}`,
+      output: `POST_CLOSE_INTAKE_WINDOW_BLOCKED ${/** @type {any} */ (error)?.message ?? error}`,
     }
   }
 }
