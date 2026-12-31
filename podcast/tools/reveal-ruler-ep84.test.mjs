@@ -53,8 +53,6 @@ function setupRoot(t, { ep, airDate, revealAirDate, calls, clockIso }) {
   const revealEp = `ep${Number(ep.slice(2)) + 2}`
   fs.mkdirSync(path.join(root, 'tools'))
   fs.cpSync(path.join(TOOLS_DIR, 'lib'), path.join(root, 'tools/lib'), { recursive: true })
-  fs.mkdirSync(path.join(root, 'data'), { recursive: true })
-  fs.copyFileSync(path.join(TOOLS_DIR, '../data/shared-rules.json'), path.join(root, 'data/shared-rules.json'))
   for (const file of [
     'freeze-published-calls.mjs', 'verify-published-calls.mjs', 'preflight-new-call.mjs',
     'check-forecast-contracts.mjs', 'check-scoring-population.mjs', 'compute-verdicts.mjs',

@@ -11,7 +11,7 @@ import { validateObservationWindow, scoreQ3 } from './q3-confirmation-shadow.mjs
 import { collectRevealScan, validateRevealScanContract } from './collect-reveal-scan.mjs'
 import { parseCmp, cmpHolds } from './lib/threshold-grammar.mjs'
 import { verifySelectionPreflightReceipt, strategyPolicyPinsFromFreeze } from './preflight-new-call.mjs'
-import { SHARED_RULES } from './lib/shared-rules.mjs'
+import { rule } from './lib/shared-rules.mjs'
 export const INDEX_PATH = 'data/strategy-evaluation/biaotai-legacy-comparison-index.jsonl'
 export const LEDGER_PATH = 'data/strategy-evaluation/biaotai-legacy-comparison-ledger.jsonl'
 const ROOT = path.resolve(import.meta.dirname,'..'), ID = 'r065-legacy-q234-v1'
@@ -53,7 +53,7 @@ function appendRef(root,r,ep,source){
 function verifyPreflight(root,ep){
  const raw=fs.readFileSync(local(root,`${ep}/selection-first-pass.json`),'utf8'),scan=JSON.parse(raw)
  let pins=null
- if(scan.selection_policy?.policy_version===SHARED_RULES.versions.selection_policy_a3){
+ if(scan.selection_policy?.policy_version===rule('versions.selection_policy_a3')){
   pins=strategyPolicyPinsFromFreeze(read(root,'data/strategy-evaluation/q1-live-strategy-freeze.json'),'data/strategy-evaluation/q1-live-strategy-freeze.json')
   for(const key of ['live_policy','shadow_policy']){equal(ref(root,pins[key].path).sha256,pins[key].sha256,'strategy policy SHA drift');equal(read(root,pins[key].path).policy_version,pins[key].version,'strategy version drift')}
  }

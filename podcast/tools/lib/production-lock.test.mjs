@@ -120,8 +120,6 @@ test('程序外見證：tick 入口遇到殘鎖回 3、印 TICK_LOCK_HOLDER_DEAD
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'tick-stale-lock-')))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.cpSync(path.resolve(import.meta.dirname, '..'), path.join(root, 'tools'), { recursive: true, dereference: true })
-  fs.mkdirSync(path.join(root, 'data'), { recursive: true })
-  fs.copyFileSync(path.resolve(import.meta.dirname, '../../data/shared-rules.json'), path.join(root, 'data/shared-rules.json'))
   const lock = path.join(root, 'data', '.production-tick.lock')
   fs.mkdirSync(path.dirname(lock), { recursive: true })
   const runTick = holder => {

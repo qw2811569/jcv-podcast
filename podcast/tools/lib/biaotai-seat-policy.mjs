@@ -4,9 +4,9 @@ import fs from 'node:fs'
 import crypto from 'node:crypto'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { SHARED_RULES } from './shared-rules.mjs'
-export const R065_POLICY_VERSION = SHARED_RULES.versions.r065_policy_version
-export const R065_POLICY_SHA256 = SHARED_RULES.versions.r065_policy_sha256
+import { rule } from './shared-rules.mjs'
+export const R065_POLICY_VERSION = rule('versions.r065_policy_version')
+export const R065_POLICY_SHA256 = rule('versions.r065_policy_sha256')
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const finite = x => typeof x === 'number' && Number.isFinite(x)
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')

@@ -37,7 +37,7 @@ import { appReleaseCalendarReceipt } from './prepare-research-mainline-calendar.
 import { appendSpoolEntry, ROUND_ALERT_SPOOL_ENV } from './lib/input-tolerance.mjs'
 import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, hasIndependentMainline, regularBytes, sha } from './lib/friday-release-route.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
-import { SHARED_RULES } from './lib/shared-rules.mjs'
+import { rule } from './lib/shared-rules.mjs'
 
 export function findLedgerTail(markdown) {
   const lines = String(markdown).split(/\r?\n/)
@@ -61,7 +61,7 @@ export function findLedgerTail(markdown) {
 const ARTIFACT_SCHEMA = {
   'recording-market-pack': 'market-pack/v1',
   'market-pack': 'market-pack/v1',
-  'sector-board': SHARED_RULES.versions.sector_board,
+  'sector-board': rule('versions.sector_board'),
 }
 
 function draftOrCanonical(episodeDir, kind, episode) {
@@ -252,7 +252,7 @@ function hasFrozenSelectionExperiment(scan, receipt) {
   const shadow = experiment?.rosters?.a1_shadow
   const proof = experiment?.shared_source_proof_sha256
   return (
-    experiment?.contract_version === SHARED_RULES.versions.selected_prefix_union_preflight
+    experiment?.contract_version === rule('versions.selected_prefix_union_preflight')
     && experiment.experiment_id === 'q1-a2-live-vs-a1-shadow'
     && experiment.phase === 'FROZEN'
     && experiment.required_for_paired_evaluation === true
@@ -341,7 +341,7 @@ function assertStrategyCohortFinalizationAuthority({
   if (
     episode >= STRATEGY_COHORT_EFFECTIVE_EPISODE
     && canonicalContract?.slotType === 'fri'
-    && scan?.selection_policy?.policy_version !== SHARED_RULES.versions.selection_policy_a3
+    && scan?.selection_policy?.policy_version !== rule('versions.selection_policy_a3')
   ) throw new Error('EP52+ Friday finalization 必須使用 frozen A3 live policy')
   if (!required) return
 
@@ -478,7 +478,7 @@ function hasResolvedBiaotaiReceipt(episodeDir, episode, expectedSelection = {}) 
     const weekStart = isoPrefix(scan.metadata?.week_start)
     const priceStart = isoPrefix(scan.metadata?.price_start)
     return (
-      embedded?.contract_version === SHARED_RULES.versions.selected_prefix_preflight
+      embedded?.contract_version === rule('versions.selected_prefix_preflight')
       && embedded.gate === 'PASS'
       && isDeepStrictEqual(embedded, receipt)
       && hasFrozenSelectionExperiment(scan, receipt)

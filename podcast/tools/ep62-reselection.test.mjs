@@ -177,7 +177,6 @@ function installTools(temp,entries) {
  }
  for(const entry of entries)visit(`tools/${entry}.mjs`)
  fs.copyFileSync(path.join(root,'tools/episode-types.json'),path.join(temp,'tools/episode-types.json'))
- fs.mkdirSync(path.join(temp,'data'),{recursive:true});fs.copyFileSync(path.join(root,'data/shared-rules.json'),path.join(temp,'data/shared-rules.json'))
  fs.symlinkSync(path.resolve(root,'../node_modules'),path.join(temp,'node_modules'),'dir')
 }
 test('real CLI snapshot and EP64 reveal/compute consume five new seats, reject old lock and damaged R066',async t => {

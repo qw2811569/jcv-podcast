@@ -27,7 +27,7 @@ import {
   TWSE_NO_DATA_STATUS,
   ymd,
 } from './lib/market-fetch.mjs'
-import { SHARED_RULES } from './lib/shared-rules.mjs'
+import { rule } from './lib/shared-rules.mjs'
 import {
   describeValue,
   parseOfficialNumber,
@@ -405,7 +405,7 @@ export function sealTradingCalendar(calendar) {
 export function deriveWindowsFromPinnedCalendar(lock, calendar) {
   const { observation, price } = validateLock(lock)
   if (
-    calendar?.contract_version !== SHARED_RULES.versions.market_calendar_contract
+    calendar?.contract_version !== rule('versions.market_calendar_contract')
     || calendar?.fetch_policy !== 'force_refresh'
     || !Array.isArray(calendar.observations)
     || !calendar.observations.length
@@ -643,7 +643,7 @@ async function collectPinnedCalendar(lock, fetcher) {
     tpex_source_sha256: day.tpex.raw_sha256,
   }))
   const calendar = {
-    contract_version: SHARED_RULES.versions.market_calendar_contract,
+    contract_version: rule('versions.market_calendar_contract'),
     source_policy: 'TWSE MI_INDEX + TPEx dailyQuotes exact returned-date/nonempty-table intersection',
     fetch_policy: 'force_refresh',
     observations,

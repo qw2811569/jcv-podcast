@@ -16,19 +16,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { auditA3Q1SectorConfirmation } from './lib/q1-sector-confirmation.mjs'
 import { validateFreezeConfig } from './lib/strategy-governance.mjs'
-import { SHARED_RULES } from './lib/shared-rules.mjs'
+import { rule } from './lib/shared-rules.mjs'
 
-export const CONTRACT_VERSION = SHARED_RULES.versions.selected_prefix_preflight
-export const SELECTION_EXPERIMENT_CONTRACT_VERSION = SHARED_RULES.versions.selected_prefix_union_preflight
+export const CONTRACT_VERSION = rule('versions.selected_prefix_preflight')
+export const SELECTION_EXPERIMENT_CONTRACT_VERSION = rule('versions.selected_prefix_union_preflight')
 export const SELECTION_EXPERIMENT_ID = 'q1-a2-live-vs-a1-shadow'
 export const STRATEGY_COHORT_CONTRACT_VERSION = 'q1-strategy-cohort-preflight-v1'
 export const STRATEGY_COHORT_EXPERIMENT_ID = 'q1-a3-live-vs-a2-shadow'
 export const STRATEGY_COHORT_EFFECTIVE_EPISODE = 52
 export const SOURCE_EVIDENCE_CONTRACT_VERSION = 'selected-prefix-source-evidence-v1'
-export const EPISODE_CONTRACT_VERSION = SHARED_RULES.versions.episode_slot_contract
-export const MARKET_CALENDAR_CONTRACT_VERSION = SHARED_RULES.versions.market_calendar_contract
+export const EPISODE_CONTRACT_VERSION = rule('versions.episode_slot_contract')
+export const MARKET_CALENDAR_CONTRACT_VERSION = rule('versions.market_calendar_contract')
 export const Q1_ISSUANCE_PROFILE = Object.freeze({
-  profile_id: SHARED_RULES.versions.q1_latent_profile_id,
+  profile_id: rule('versions.q1_latent_profile_id'),
   profile_snapshot: {
     direction: 'outperform',
     threshold: {
@@ -45,8 +45,8 @@ export const CAPACITY = 2
 export const VOLATILITY_HARD_FLOOR_PCT = 20
 export const LOW_BETA_REVIEW_FLOOR = 0.3
 
-const A2_SELECTION_POLICY_VERSION = SHARED_RULES.versions.selection_policy_a2
-const A3_SELECTION_POLICY_VERSION = SHARED_RULES.versions.selection_policy_a3
+const A2_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a2')
+const A3_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a3')
 const HEX64 = /^[0-9a-f]{64}$/
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const STOCK_ID = /^\d{4}$/

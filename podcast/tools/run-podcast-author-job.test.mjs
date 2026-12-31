@@ -472,8 +472,6 @@ test('R1：真 CLI 遇非播出日 SKIPPED 必回非零，原 state／transactio
   if (process.platform !== 'linux') return t.skip('Linux resume entry')
   const f = await resumeFixture(t)
   fs.cpSync(import.meta.dirname, path.join(f.root, 'tools'), { recursive: true, dereference: true })
-  fs.mkdirSync(path.join(f.root, 'data'), { recursive: true })
-  fs.copyFileSync(path.resolve(import.meta.dirname, '../data/shared-rules.json'), path.join(f.root, 'data/shared-rules.json'))
   fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(f.root, 'node_modules'))
   const now = new Date()
   f.authority.authorized_at = new Date(now.getTime() - 1000).toISOString()

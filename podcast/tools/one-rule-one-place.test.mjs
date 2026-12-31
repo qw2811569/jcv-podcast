@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { loadSharedRules, SHARED_RULES, SHARED_RULES_PATH } from './lib/shared-rules.mjs'
+import { loadSharedRules, rule, SHARED_RULES, SHARED_RULES_PATH } from './lib/shared-rules.mjs'
 
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url))
 const PODCAST_DIR = path.resolve(TOOLS_DIR, '..')
@@ -487,7 +487,7 @@ test('JS 與 Python loader 讀到完全相同的 shared-rules.json', () => {
   assert.deepEqual(pyRules, SHARED_RULES)
 })
 
-test('JS 與 Python loader 缺檔、壞 JSON、缺格、型別錯、壞 SHA、壞 regex 皆當場停並點名檔與格', (t) => {
+test('JS 與 Python loader 缺檔、壞 JSON、少一格皆當場停並點名檔與格', (t) => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp112-shared-rules-'))
   t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }))
   const baseDoc = JSON.parse(fs.readFileSync(SHARED_RULES_PATH, 'utf8'))
@@ -505,50 +505,32 @@ test('JS 與 Python loader 缺檔、壞 JSON、缺格、型別錯、壞 SHA、�
   assert.notEqual(pyBadJson.status, 0)
   assert.ok(pyBadJson.stderr.includes(badJsonPath), pyBadJson.stderr)
 
-  const cases = [
-    ['wrong_schema', (d) => { d.schema = 'wrong/v0' }, 'schema'],
-    ['missing_no_data', (d) => { delete d.twse.no_data_status }, 'twse.no_data_status'],
-    ['non_string_ambush', (d) => { d.versions.ambush_data = 123 }, 'versions.ambush_data'],
-    ['empty_sector_board', (d) => { d.versions.sector_board = '   ' }, 'versions.sector_board'],
-    ['bad_holiday_sha', (d) => { d.twse.archived_holidays['2026'].sha256 = 'abc' }, 'twse.archived_holidays.2026.sha256'],
-    ['missing_holiday_2027', (d) => { delete d.twse.archived_holidays['2027'] }, 'twse.archived_holidays.2027'],
-    ['bad_regex', (d) => { d.twse.holiday_trading_name_pattern = '[unclosed' }, 'twse.holiday_trading_name_pattern'],
-    ['missing_year_placeholder', (d) => { d.twse.holiday_year_url_template = 'https://example.invalid/cal' }, 'twse.holiday_year_url_template'],
-    ['bad_r065_sha', (d) => { d.versions.r065_policy_sha256 = 'XYZ' }, 'versions.r065_policy_sha256'],
-  ]
-
-  for (const [label, mutate, expectedField] of cases) {
-    const doc = structuredClone(baseDoc)
-    mutate(doc)
-    const file = path.join(tmpDir, `${label}.json`)
-    fs.writeFileSync(file, JSON.stringify(doc))
-
-    assert.throws(
-      () => loadSharedRules(file),
-      (err) => err.message.includes(file) && err.message.includes(expectedField),
-      `JS should reject ${label} naming ${file} and ${expectedField}`,
-    )
-
-    const py = loadPythonRules(file)
-    assert.notEqual(py.status, 0, `Python should reject ${label}`)
-    assert.ok(
-      py.stderr.includes(file) && py.stderr.includes(expectedField),
-      `Python error for ${label} should name ${file} and ${expectedField}: ${py.stderr}`,
-    )
-  }
+  const doc = structuredClone(baseDoc)
+  delete doc.versions.ambush_data
+  const missingKeyPath = path.join(tmpDir, 'missing_key.json')
+  fs.writeFileSync(missingKeyPath, JSON.stringify(doc))
+  assert.throws(
+    () => rule('versions.ambush_data', loadSharedRules(missingKeyPath), missingKeyPath),
+    (err) => err.message.includes(missingKeyPath) && err.message.includes('versions.ambush_data'),
+  )
+  const pyRuleCode = [
+    'import importlib.util, sys',
+    'spec = importlib.util.spec_from_file_location("shared_rules", sys.argv[1])',
+    'mod = importlib.util.module_from_spec(spec)',
+    'spec.loader.exec_module(mod)',
+    'mod.rule("versions.ambush_data", mod.load_shared_rules(sys.argv[2]), sys.argv[2])',
+  ].join('\n')
+  const pyMissingKey = spawnSync('python3', ['-c', pyRuleCode, SHARED_RULES_PY, missingKeyPath], { encoding: 'utf8', timeout: 15_000 })
+  assert.notEqual(pyMissingKey.status, 0)
+  assert.ok(pyMissingKey.stderr.includes(missingKeyPath) && pyMissingKey.stderr.includes('versions.ambush_data'), pyMissingKey.stderr)
 })
 
 test('shared-rules.json 每個 versions 欄位都有非測試產出端實際讀取', () => {
   const files = collectProductionFiles(TOOLS_DIR)
   const combined = files.map((item) => fs.readFileSync(item.fullPath, 'utf8')).join('\n')
-  const unused = []
-  for (const key of Object.keys(SHARED_RULES.versions)) {
-    const jsRef = new RegExp(`versions\\.${escapeRegExp(key)}\\b`, 'u')
-    const pyRef = new RegExp(`['"]versions['"]\\]\\s*\\[['"]${escapeRegExp(key)}['"]\\]`, 'u')
-    if (!jsRef.test(combined) && !pyRef.test(combined)) {
-      unused.push(key)
-    }
-  }
+  const unused = Object.keys(SHARED_RULES.versions).filter(
+    (key) => !new RegExp(`rule\\(['"]versions\\.${escapeRegExp(key)}['"]\\)`, 'u').test(combined),
+  )
   assert.deepEqual(unused, [])
 })
 

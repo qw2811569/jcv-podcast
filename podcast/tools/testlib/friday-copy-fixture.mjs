@@ -16,21 +16,16 @@ const modules = [
   'lib/biaotai-seat-policy.mjs',
   'lib/q1-sector-confirmation.mjs',
   'lib/shared-rules.mjs',
+  'lib/shared-rules.json',
   'lib/strategy-governance.mjs',
   'lib/workspace-roots.mjs',
   'preflight-new-call.mjs',
 ]
 
 export function installFridayCopyFixture(toolsDir) {
-  if (path.basename(toolsDir) !== 'tools') {
-    throw new Error(`installFridayCopyFixture expects a tools directory, got ${toolsDir}`)
-  }
   for (const rel of modules) {
     const target = path.join(toolsDir, rel)
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.copyFileSync(path.join(sourceTools, rel), target)
   }
-  const sharedRulesDest = path.resolve(toolsDir, '../data/shared-rules.json')
-  fs.mkdirSync(path.dirname(sharedRulesDest), { recursive: true })
-  fs.copyFileSync(path.resolve(sourceTools, '../data/shared-rules.json'), sharedRulesDest)
 }

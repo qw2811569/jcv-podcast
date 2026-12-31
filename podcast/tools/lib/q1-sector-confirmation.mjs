@@ -1,11 +1,11 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
-import { SHARED_RULES } from './shared-rules.mjs'
+import { rule } from './shared-rules.mjs'
 
-export const A2_SELECTION_POLICY_VERSION = SHARED_RULES.versions.selection_policy_a2
-export const A3_SELECTION_POLICY_VERSION = SHARED_RULES.versions.selection_policy_a3
-export const A3_RULE_VERSION = SHARED_RULES.versions.biaotai_rule_a3
+export const A2_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a2')
+export const A3_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a3')
+export const A3_RULE_VERSION = rule('versions.biaotai_rule_a3')
 export const EXPECTED_TAXONOMY_SHA256 =
   'f4297b2bbf852290aa6f580b262b9b5ae82d729ceadd2bd40129cfae2b274a43'
 export const MICRO_PP_SCALE = 1_000_000
@@ -28,7 +28,7 @@ const EXPECTED_A3_PRICE_STAGE = {
 }
 
 const EXPECTED_Q1_DAILY_ACCUMULATION = {
-  contract_version: SHARED_RULES.versions.q1_daily_one_side_buy,
+  contract_version: rule('versions.q1_daily_one_side_buy'),
   selection_gate: true,
   scope: 'q1_only',
   rule: 'foreign_lots > 0 or trust_lots > 0 on every actual trading day',
@@ -41,7 +41,7 @@ const EXPECTED_Q1_DAILY_ACCUMULATION = {
 }
 
 const EXPECTED_A3_SECTOR_CONTRACT = {
-  contract_version: SHARED_RULES.versions.q1_sector_confirmation,
+  contract_version: rule('versions.q1_sector_confirmation'),
   mode: 'leave_candidate_out_peer_price_confirmation_before_a2_rank',
   universe_source: 'full_frozen_evidence',
   taxonomy: {
@@ -339,8 +339,8 @@ export function validateA3SelectionPolicy(selectionPolicy) {
     errors.push('A3 不得改動 Q3 canonical semantics')
   }
   if (selectionPolicy.selected_prefix_preflight?.contract_version !==
-        SHARED_RULES.versions.selected_prefix_preflight) {
-    errors.push(`A3 必須沿用 ${SHARED_RULES.versions.selected_prefix_preflight}`)
+        rule('versions.selected_prefix_preflight')) {
+    errors.push(`A3 必須沿用 ${rule('versions.selected_prefix_preflight')}`)
   }
   if (!exactObject(selectionPolicy.adoption, {
     owner_override_episode: 48,

@@ -26,28 +26,28 @@ def _load_shared_rules():
         raise RuntimeError('%s: 無法載入共用規則模組' % path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.SHARED_RULES
+    return mod.SHARED_RULES, mod.rule
 
 
-_SHARED_RULES = _load_shared_rules()
+_SHARED_RULES, _rule = _load_shared_rules()
 _TWSE_RULES = _SHARED_RULES['twse']
-TWSE_NO_DATA_STATUS = _TWSE_RULES['no_data_status']
-ARCHIVED_2026_SHA256 = _TWSE_RULES['archived_holidays']['2026']['sha256']
-ARCHIVED_2027_SHA256 = _TWSE_RULES['archived_holidays']['2027']['sha256']
+TWSE_NO_DATA_STATUS = _rule('twse.no_data_status')
+ARCHIVED_2026_SHA256 = _rule('twse.archived_holidays.2026.sha256')
+ARCHIVED_2027_SHA256 = _rule('twse.archived_holidays.2027.sha256')
 ARCHIVED_HOLIDAYS = {
     int(yr): (
-        Path(__file__).resolve().parent / info['relative_path'],
-        info['sha256'],
+        Path(__file__).resolve().parent / _rule('twse.archived_holidays.%s.relative_path' % yr),
+        _rule('twse.archived_holidays.%s.sha256' % yr),
     )
-    for yr, info in _TWSE_RULES['archived_holidays'].items()
+    for yr in _TWSE_RULES['archived_holidays']
 }
 
-TWSE_HOLIDAY_OPENAPI = _TWSE_RULES['holiday_openapi_url']
-TWSE_HOLIDAY_YEAR = _TWSE_RULES['holiday_year_url_template']
-TWSE_HOLIDAY_YEARS_SCHEMA = _TWSE_RULES['holiday_years_schema']
-TWSE_HOLIDAY_TRADING_RE = re.compile(_TWSE_RULES['holiday_trading_name_pattern'])
-TWSE_HOLIDAY_CLOSED_RE = re.compile(_TWSE_RULES['holiday_closed_text_pattern'])
-AMBUSH_DATA_SCHEMA = _SHARED_RULES['versions']['ambush_data']
+TWSE_HOLIDAY_OPENAPI = _rule('twse.holiday_openapi_url')
+TWSE_HOLIDAY_YEAR = _rule('twse.holiday_year_url_template')
+TWSE_HOLIDAY_YEARS_SCHEMA = _rule('twse.holiday_years_schema')
+TWSE_HOLIDAY_TRADING_RE = re.compile(_rule('twse.holiday_trading_name_pattern'))
+TWSE_HOLIDAY_CLOSED_RE = re.compile(_rule('twse.holiday_closed_text_pattern'))
+AMBUSH_DATA_SCHEMA = _rule('versions.ambush_data')
 TWSE_MI_INDEX = 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&date={ymd}&type=ALLBUT0999'
 TPEX_QUOTES = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?response=json&date={y_m_d}'
 TWSE_T86 = 'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={ymd}&selectType=ALLBUT0999'
