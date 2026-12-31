@@ -22,6 +22,7 @@ import crypto from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
+import { TWSE_NO_DATA_STATUS } from './lib/market-fetch.mjs'
 
 const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
@@ -66,7 +67,6 @@ if (!winStart || !winEnd) {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u
-const TWSE_NO_DATA_STATUS = '很抱歉，沒有符合條件的資料!'
 const isIsoDate = (value) => {
   if (!ISO_DATE.test(String(value ?? ''))) return false
   const [year, month, day] = String(value).split('-').map(Number)

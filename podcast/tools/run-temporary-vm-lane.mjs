@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { readLocalConfiguration } from './lib/workspace-roots.mjs'
 import { sendOpsAlert } from './send-ops-alert.mjs'
 import { runtimeTarget, isExpectedPostclosePending } from './lib/runtime-result.mjs'
+import { SHARED_RULES } from './lib/shared-rules.mjs'
 
 export const lanes = Object.freeze({
   postclose: ['post-close-trigger.sh'],
@@ -34,7 +35,7 @@ export function verifyRuntime(repoRoot, { env = process.env } = {}) {
   if (production && !expected) throw Error('VM_RUNTIME_MANIFEST_PIN_REQUIRED')
   if (expected && hash(bytes) !== expected) throw Error('VM_RUNTIME_MANIFEST_PIN_MISMATCH')
   const manifest = JSON.parse(bytes)
-  if (manifest.schema !== 'podcast-vm-runtime/v1' || !Array.isArray(manifest.files) || !manifest.files.length) throw Error('VM_RUNTIME_MANIFEST_INVALID')
+  if (manifest.schema !== SHARED_RULES.versions.vm_runtime_manifest || !Array.isArray(manifest.files) || !manifest.files.length) throw Error('VM_RUNTIME_MANIFEST_INVALID')
   if (production) {
     if (!/^[a-f0-9]{64}$/u.test(env.PODCAST_VM_CONFIG_SHA256 ?? '') || hash(configBytes) !== env.PODCAST_VM_CONFIG_SHA256) throw Error('VM_RUNTIME_CONFIG_PIN_MISMATCH')
   } else {

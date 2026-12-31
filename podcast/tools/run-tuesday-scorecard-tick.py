@@ -11,11 +11,15 @@ JP-65 programs are called unchanged; this file adds no retry, transport or Notio
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, datetime, fcntl, hashlib, json, os, socket, stat, subprocess
+import argparse, datetime, fcntl, hashlib, importlib.util, json, os, socket, stat, subprocess
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
+_shared_spec = importlib.util.spec_from_file_location('shared_rules', Path(__file__).resolve().parent / 'lib' / 'shared_rules.py')
+_shared_mod = importlib.util.module_from_spec(_shared_spec)
+_shared_spec.loader.exec_module(_shared_mod)
+_VM_RUNTIME_MANIFEST_SCHEMA = _shared_mod.SHARED_RULES['versions']['vm_runtime_manifest']
 TAIPEI = ZoneInfo('Asia/Taipei')
 REQUIRED_PINS = (
     'deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.service',
@@ -51,7 +55,7 @@ def verify_runtime(root=ROOT, *, env=None, hostname=None):
     if sha(manifest_raw) != env.get('PODCAST_VM_MANIFEST_SHA256'):
         raise ValueError('TUESDAY_TICK_MANIFEST_PIN_MISMATCH')
     manifest = json.loads(manifest_raw)
-    if manifest.get('schema') != 'podcast-vm-runtime/v1' or not manifest.get('files'):
+    if manifest.get('schema') != _VM_RUNTIME_MANIFEST_SCHEMA or not manifest.get('files'):
         raise ValueError('TUESDAY_TICK_MANIFEST_INVALID')
     pins = {}
     for row in manifest['files']:

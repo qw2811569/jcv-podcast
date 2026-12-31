@@ -36,6 +36,7 @@ import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
 import { sendOpsAlert } from '../send-ops-alert.mjs'
+import { SHARED_RULES } from './shared-rules.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
 export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.2.py'
@@ -431,7 +432,7 @@ export function discoverDeliveredAmbushRuns(runsDir, airDate, closeDate) {
       manifestRaw = fs.readFileSync(manifestPath)
       manifest = JSON.parse(manifestRaw.toString('utf8').replace(/^\uFEFF/u, ''))
     } catch { continue }
-    if (!manifest || manifest.schema !== 'ambush-data/v1' || manifest.last_close_date !== closeDate) continue
+    if (!manifest || manifest.schema !== SHARED_RULES.versions.ambush_data || manifest.last_close_date !== closeDate) continue
     const parsedMs = typeof manifest.generated_at === 'string' ? Date.parse(manifest.generated_at) : Number.NaN
     candidates.push({
       dirName: entry.name,
@@ -497,8 +498,8 @@ export function verifyAmbushDataManifest(dataAbs, dataRel, options = {}) {
     return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], failed_financials: [], financials_complete: false, reason: `資料說明檔 JSON 無效：${error.message}` }
   }
   const manifestSha256 = sha(manifestRaw)
-  if (!manifest || manifest.schema !== 'ambush-data/v1' || !manifest.files || typeof manifest.files !== 'object') {
-    return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], failed_financials: [], financials_complete: false, reason: '資料說明檔 schema 不是 ambush-data/v1 或缺 files' }
+  if (!manifest || manifest.schema !== SHARED_RULES.versions.ambush_data || !manifest.files || typeof manifest.files !== 'object') {
+    return { ok: false, files: [], missing: ['6-選股料-0-資料說明.json'], failed_financials: [], financials_complete: false, reason: `資料說明檔 schema 不是 ${SHARED_RULES.versions.ambush_data} 或缺 files` }
   }
   const missing = []
   for (const key of REQUIRED_DATA_KEYS) {

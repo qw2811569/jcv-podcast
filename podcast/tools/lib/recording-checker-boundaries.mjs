@@ -1,5 +1,6 @@
 // Trusted ports only. No ambient filesystem, child runner or fallback.
 import path from 'node:path'
+import { SHARED_RULES } from './shared-rules.mjs'
 
 export function createRecordingCheckerBoundary({ fs, spawnSync, process }) {
 function conciseDiagnostic(result) {
@@ -76,7 +77,7 @@ function verifyDynamicInputs(podcastDir, contract, entry, issues) {
     issues.push('recording_market_pack recording_freshness.price_as_of 必須等於 momentum.as_of')
   }
   if (sectorBoard) {
-    if (sectorBoard.schema_version !== 'sector-board/v1') issues.push('sector_board.schema_version 必須是 sector-board/v1')
+    if (sectorBoard.schema_version !== SHARED_RULES.versions.sector_board) issues.push(`sector_board.schema_version 必須是 ${SHARED_RULES.versions.sector_board}`)
     if (sectorBoard.episode !== contract.episode) issues.push(`sector_board.episode 必須是 ${contract.episode}`)
     if (entry.momentum.as_of !== null && sectorBoard.window?.as_of !== entry.momentum.as_of) {
       issues.push(`sector_board.window.as_of=${String(sectorBoard.window?.as_of)}，必須等於 momentum.as_of=${entry.momentum.as_of}`)

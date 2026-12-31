@@ -5,6 +5,7 @@ import csv
 import datetime as dt
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -16,22 +17,37 @@ import urllib.request
 NO = '沒有'
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
 UA = 'Mozilla/5.0'
-ARCHIVED_2026_SHA256 = '7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117'
-ARCHIVED_2027_SHA256 = '5e534be7086049d6cfaa8ea949f32265cc8c58d4745571569d734059c7d038c8'
+
+
+def _load_shared_rules():
+    path = Path(__file__).resolve().parent / 'lib' / 'shared_rules.py'
+    spec = importlib.util.spec_from_file_location('shared_rules', path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError('%s: 無法載入共用規則模組' % path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.SHARED_RULES
+
+
+_SHARED_RULES = _load_shared_rules()
+_TWSE_RULES = _SHARED_RULES['twse']
+TWSE_NO_DATA_STATUS = _TWSE_RULES['no_data_status']
+ARCHIVED_2026_SHA256 = _TWSE_RULES['archived_holidays']['2026']['sha256']
+ARCHIVED_2027_SHA256 = _TWSE_RULES['archived_holidays']['2027']['sha256']
 ARCHIVED_HOLIDAYS = {
-    2026: (
-        Path(__file__).resolve().parent / 'lib/twse-holiday-schedule/holidaySchedule-2026.json',
-        ARCHIVED_2026_SHA256,
-    ),
-    2027: (
-        Path(__file__).resolve().parent / 'lib/twse-holiday-schedule/holidaySchedule-2027.json',
-        ARCHIVED_2027_SHA256,
-    ),
+    int(yr): (
+        Path(__file__).resolve().parent / info['relative_path'],
+        info['sha256'],
+    )
+    for yr, info in _TWSE_RULES['archived_holidays'].items()
 }
 
-TWSE_HOLIDAY_OPENAPI = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
-TWSE_HOLIDAY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date={year}0101'
-TWSE_HOLIDAY_YEARS_SCHEMA = 'twse-holiday-schedule-years/v1'
+TWSE_HOLIDAY_OPENAPI = _TWSE_RULES['holiday_openapi_url']
+TWSE_HOLIDAY_YEAR = _TWSE_RULES['holiday_year_url_template']
+TWSE_HOLIDAY_YEARS_SCHEMA = _TWSE_RULES['holiday_years_schema']
+TWSE_HOLIDAY_TRADING_RE = re.compile(_TWSE_RULES['holiday_trading_name_pattern'])
+TWSE_HOLIDAY_CLOSED_RE = re.compile(_TWSE_RULES['holiday_closed_text_pattern'])
+AMBUSH_DATA_SCHEMA = _SHARED_RULES['versions']['ambush_data']
 TWSE_MI_INDEX = 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&date={ymd}&type=ALLBUT0999'
 TPEX_QUOTES = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?response=json&date={y_m_d}'
 TWSE_T86 = 'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={ymd}&selectType=ALLBUT0999'
@@ -177,6 +193,7 @@ def _parse_single_twse_holidays(data):
     """解析單年 TWSE 休市表（OpenAPI 陣列或年度物件），回傳 (years_set, closed_dates_set, source_kind)。"""
     years = set()
     closed = set()
+    trading = set()
     rows = []
     if isinstance(data, list):
         source_kind = 'openapi'
@@ -184,30 +201,48 @@ def _parse_single_twse_holidays(data):
             if not isinstance(item, dict):
                 raise ValueError('TWSE OpenAPI 休市表列格式不符')
             iso = parse_roc_date(item.get('Date'))
-            name = str(item.get('Name') or '')
+            name = item.get('Name')
+            desc = item.get('Description')
             if not iso:
                 raise ValueError('TWSE OpenAPI 休市表日期無法辨識: %r' % (item.get('Date'),))
-            rows.append((iso, name))
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError('TWSE OpenAPI 休市表 %s 名稱必須是非空字串' % iso)
+            if not isinstance(desc, str):
+                raise ValueError('TWSE OpenAPI 休市表 %s 說明必須是字串' % iso)
+            rows.append((iso, name, desc))
     elif isinstance(data, dict) and data.get('stat') == 'ok' and isinstance(data.get('data'), list):
         source_kind = 'year'
         qy = data.get('queryYear')
         if isinstance(qy, int):
             years.add(qy)
         for row in data['data']:
-            if not isinstance(row, list) or len(row) < 2:
+            if not isinstance(row, list) or len(row) < 3:
                 raise ValueError('TWSE 年度休市表列格式不符')
             iso = parse_roc_date(row[0])
-            name = str(row[1] or '')
+            name = row[1]
+            desc = row[2]
             if not iso:
                 raise ValueError('TWSE 年度休市表日期無法辨識: %r' % (row[0],))
-            rows.append((iso, name))
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError('TWSE 年度休市表 %s 名稱必須是非空字串' % iso)
+            if not isinstance(desc, str):
+                raise ValueError('TWSE 年度休市表 %s 說明必須是字串' % iso)
+            rows.append((iso, name, desc))
     else:
         raise ValueError('不認得的 TWSE 休市表 JSON 格式')
-    for iso, name in rows:
+    for iso, name, desc in rows:
+        if TWSE_HOLIDAY_TRADING_RE.search(name):
+            target, other = trading, closed
+        elif TWSE_HOLIDAY_CLOSED_RE.search('%s %s' % (name, desc)):
+            target, other = closed, trading
+        else:
+            raise ValueError('TWSE 休市表 %s「%s」無法判定交易或休市；不得猜' % (iso, name))
+        if iso in other:
+            raise ValueError('TWSE 休市表 %s 同時被標成交易與休市' % iso)
+        if iso in target:
+            raise ValueError('TWSE 休市表 %s 重複列示；須核官方公告版本' % iso)
+        target.add(iso)
         years.add(int(iso[:4]))
-        if '開始交易日' in name or '最後交易日' in name:
-            continue
-        closed.add(iso)
     if not years:
         raise ValueError('TWSE 休市表是空的')
     return years, closed, source_kind
@@ -223,7 +258,7 @@ def _require_exact_keys(obj, expected, label):
 
 
 def _parse_twse_holiday_years(data):
-    """解析兩年合一的 twse-holiday-schedule-years/v1 休市表，規則對齊 holidayScheduleOriginals。"""
+    """解析兩年合一的跨年休市表，規則對齊 holidayScheduleOriginals。"""
     _require_exact_keys(data, {'schema', 'originals'}, '跨年休市表')
     originals = data['originals']
     if not isinstance(originals, list) or len(originals) != 2:
@@ -267,7 +302,7 @@ def _parse_twse_holiday_years(data):
 
 
 def parse_twse_holidays(raw):
-    """回傳 (years_set, closed_dates_set)。忽略「開始交易日」「最後交易日」這種交易日標記。"""
+    """回傳 (years_set, closed_dates_set)。交易／休市判定規則讀 shared-rules.json，不認得就停。"""
     data = json.loads(raw.decode('utf-8'))
     if isinstance(data, dict) and data.get('schema') == TWSE_HOLIDAY_YEARS_SCHEMA:
         return _parse_twse_holiday_years(data)
@@ -745,8 +780,8 @@ def _write_csv(path, header, rows):
 def _load_v1_sources(first_dir, cache_root, holiday_files=None):
     """載入並驗證第一版資料說明.json 與所有非 failed 原始檔（缺檔或 SHA 不符直接 raise）。"""
     meta = json.loads((first_dir / '6-選股料-0-資料說明.json').read_text(encoding='utf-8'))
-    if not isinstance(meta, dict) or meta.get('schema') != 'ambush-data/v1':
-        raise RuntimeError('第一版資料說明 schema 不是 ambush-data/v1')
+    if not isinstance(meta, dict) or meta.get('schema') != AMBUSH_DATA_SCHEMA:
+        raise RuntimeError('第一版資料說明 schema 不是 %s' % AMBUSH_DATA_SCHEMA)
     if not isinstance(meta.get('files'), dict) or not isinstance(meta.get('sources'), list):
         raise RuntimeError('第一版資料說明缺少 files 或 sources')
     raw_dir = first_dir / '.raw-run'
@@ -1205,7 +1240,7 @@ def build_ambush_data(
             save_bytes(raw_root / 'exw-l.json', raw)
             obj = json.loads(raw.decode('utf-8'))
             stat = obj.get('stat')
-            no_data = stat == '很抱歉，沒有符合條件的資料!'
+            no_data = stat == TWSE_NO_DATA_STATUS
             if stat != 'OK' and not no_data:
                 raise ValueError('TWT49U stat=%r' % (stat,))
             if no_data and obj.get('data', []) != []:
@@ -1856,7 +1891,7 @@ def build_ambush_data(
 
     # 10. 最後才寫資料說明.json（中斷時不會看起來像完整包）
     manifest = {
-        'schema': 'ambush-data/v1',
+        'schema': AMBUSH_DATA_SCHEMA,
         'prev_close_date': d0,
         'last_close_date': d1,
         'settle_end_date': settle_end_date,

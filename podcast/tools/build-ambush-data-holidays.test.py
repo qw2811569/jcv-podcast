@@ -170,6 +170,106 @@ class BuildAmbushDataHolidaysTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'TWSE 休市表是空的'):
             self.mod.parse_twse_holidays(b'[]')
 
+    def test_rejects_unrecognized_and_malformed_holiday_entries(self):
+        cases = [
+            (
+                'openapi_unknown_name_and_desc',
+                [{'Name': '特別紀念活動', 'Date': '1160315', 'Weekday': '一', 'Description': '其他備註'}],
+                r'無法判定交易或休市',
+            ),
+            (
+                'year_unknown_name_and_desc',
+                {'stat': 'ok', 'queryYear': 2027, 'data': [['2027-03-15', '特別紀念活動', '其他備註']]},
+                r'無法判定交易或休市',
+            ),
+            (
+                'openapi_empty_name',
+                [{'Name': '', 'Date': '1160315', 'Weekday': '一', 'Description': '依規定放假1日。'}],
+                r'名稱必須是非空字串',
+            ),
+            (
+                'openapi_whitespace_name',
+                [{'Name': '   ', 'Date': '1160315', 'Weekday': '一', 'Description': '依規定放假1日。'}],
+                r'名稱必須是非空字串',
+            ),
+            (
+                'openapi_none_name',
+                [{'Name': None, 'Date': '1160315', 'Weekday': '一', 'Description': '依規定放假1日。'}],
+                r'名稱必須是非空字串',
+            ),
+            (
+                'year_empty_name',
+                {'stat': 'ok', 'queryYear': 2027, 'data': [['2027-03-15', '', '依規定放假1日。']]},
+                r'名稱必須是非空字串',
+            ),
+            (
+                'openapi_none_description',
+                [{'Name': '假設放假日', 'Date': '1160315', 'Weekday': '一', 'Description': None}],
+                r'說明必須是字串',
+            ),
+            (
+                'openapi_int_description',
+                [{'Name': '假設放假日', 'Date': '1160315', 'Weekday': '一', 'Description': 123}],
+                r'說明必須是字串',
+            ),
+            (
+                'year_two_element_row',
+                {'stat': 'ok', 'queryYear': 2027, 'data': [['2027-03-15', '假設放假日']]},
+                r'格式不符',
+            ),
+            (
+                'year_none_description',
+                {'stat': 'ok', 'queryYear': 2027, 'data': [['2027-03-15', '假設放假日', None]]},
+                r'說明必須是字串',
+            ),
+            (
+                'openapi_duplicate_closed_date',
+                [
+                    {'Name': '假設放假日A', 'Date': '1160315', 'Weekday': '一', 'Description': '依規定放假1日。'},
+                    {'Name': '假設放假日B', 'Date': '1160315', 'Weekday': '一', 'Description': '補假1日。'},
+                ],
+                r'重複列示',
+            ),
+            (
+                'year_duplicate_trading_date',
+                {'stat': 'ok', 'queryYear': 2027, 'data': [
+                    ['2027-01-04', '國曆新年開始交易日', '開始交易。'],
+                    ['2027-01-04', '再次開始交易日', '開始交易。'],
+                ]},
+                r'重複列示',
+            ),
+            (
+                'openapi_conflicting_trading_and_closed',
+                [
+                    {'Name': '國曆新年開始交易日', 'Date': '1160104', 'Weekday': '一', 'Description': '開始交易。'},
+                    {'Name': '假設放假日', 'Date': '1160104', 'Weekday': '一', 'Description': '依規定放假1日。'},
+                ],
+                r'同時被標成交易與休市',
+            ),
+            (
+                'year_conflicting_trading_and_closed',
+                {'stat': 'ok', 'queryYear': 2027, 'data': [
+                    ['2027-01-04', '假設放假日', '休市1日。'],
+                    ['2027-01-04', '國曆新年開始交易日', '開始交易。'],
+                ]},
+                r'同時被標成交易與休市',
+            ),
+        ]
+        for label, payload, pattern in cases:
+            with self.subTest(case=label):
+                raw = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+                with self.assertRaisesRegex(ValueError, pattern):
+                    self.mod.parse_twse_holidays(raw)
+
+    def test_archived_2026_and_2027_parity_with_node(self):
+        archived_2027_path = TOOLS_DIR / 'lib' / 'twse-holiday-schedule' / 'holidaySchedule-2027.json'
+        for schedule_path in (ARCHIVED_2026_PATH, archived_2027_path):
+            with self.subTest(schedule=schedule_path.name):
+                py_years, py_closed = self.mod.parse_twse_holidays(schedule_path.read_bytes())
+                node_result = _node_parse_calendar(schedule_path)
+                self.assertEqual(sorted(py_years), node_result['years'])
+                self.assertEqual(sorted(py_closed), node_result['closed_dates'])
+
     def test_rejects_invalid_cross_year_variants(self):
         base_doc = json.loads(YEARS_FIXTURE.read_text(encoding='utf-8'))
         openapi_2027_text = (FIXTURES_DIR / 'openapi-2027.json').read_text(encoding='utf-8')

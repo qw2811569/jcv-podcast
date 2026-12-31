@@ -25,11 +25,12 @@ function sectorFixture(t) {
   const write = (file, body) => fs.writeFileSync(path.join(root, file), JSON.stringify(body))
   const cache = (key, body) => write(`.cache/official/${key}.json`, body)
   for (const dir of ['tools/lib', 'data', '.cache/official']) fs.mkdirSync(path.join(root, dir), { recursive: true })
-  for (const file of ['collect-sector-board', 'check-sector-board', 'lib/market-fetch', 'lib/strict-number', 'lib/official-vm-transport',
+  for (const file of ['collect-sector-board', 'check-sector-board', 'lib/market-fetch', 'lib/shared-rules', 'lib/strict-number', 'lib/official-vm-transport',
     'lib/ordinary-share', 'lib/market-pack-quote-raw', 'lib/slot-params', 'lib/sector-card-window']) {
     const name = `tools/${file}.mjs`
     fs.copyFileSync(path.join(podcastDir, name), path.join(root, name))
   }
+  fs.copyFileSync(path.join(podcastDir, 'data/shared-rules.json'), path.join(root, 'data/shared-rules.json'))
   write('data/ordinary-share-rule.json', {
     conditions: { code_pattern: '^[0-9]{4}$', must_exist_in_official_master: true, excluded_industry_codes: [] },
     canary_set: { must_include: [{ code: '9999' }], must_exclude: [] },

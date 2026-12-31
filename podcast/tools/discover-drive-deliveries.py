@@ -25,6 +25,9 @@ FOLDER = 'application/vnd.google-apps.folder'
 MAX_LIST_PAGES = 100
 spec = importlib.util.spec_from_file_location('receive_drive_drafts', Path(__file__).with_name('receive-drive-drafts.py'))
 receiver = importlib.util.module_from_spec(spec); spec.loader.exec_module(receiver)
+_shared_spec = importlib.util.spec_from_file_location('shared_rules', Path(__file__).resolve().parent / 'lib' / 'shared_rules.py')
+_shared_mod = importlib.util.module_from_spec(_shared_spec); _shared_spec.loader.exec_module(_shared_mod)
+_DRIVE_CARD_RECEIVE_SCHEMA = _shared_mod.SHARED_RULES['versions']['drive_card_receive']
 
 
 def all_items(drive, folder):
@@ -101,7 +104,7 @@ def collect_card_revision(episode, revision, folder, output_root, drive):
     """Retain the two card originals independently of draft manifests and PNGs."""
     target = safe_path(Path(output_root)/episode/'cards'/('r'+str(revision)))
     target.mkdir(parents=True, exist_ok=True)
-    receipt = dict(schema='drive-card-receive/v1', episode=episode, revision=revision,
+    receipt = dict(schema=_DRIVE_CARD_RECEIVE_SCHEMA, episode=episode, revision=revision,
                    folder_id=folder['id'], files=[], warnings=[], complete=False, json_valid=None,
                    at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                    platform_source='CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED',

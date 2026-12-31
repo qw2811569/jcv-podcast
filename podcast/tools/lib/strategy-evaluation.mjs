@@ -14,10 +14,11 @@ import {
 import { basename, dirname, isAbsolute, relative, resolve } from 'node:path'
 import { twseCorporateActionTable } from './market-fetch.mjs'
 import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
+import { SHARED_RULES } from './shared-rules.mjs'
 
 export const INDEX_VERSION = 'strategy-experiment-issuance-index-v1'
-export const RECEIPT_VERSION = 'selected-prefix-preflight-v1'
-export const EXPERIMENT_VERSION = 'selected-prefix-union-preflight-v1'
+export const RECEIPT_VERSION = SHARED_RULES.versions.selected_prefix_preflight
+export const EXPERIMENT_VERSION = SHARED_RULES.versions.selected_prefix_union_preflight
 export const EXPERIMENT_ID = 'q1-a2-live-vs-a1-shadow'
 export const OUTCOME_VERSION = 'strategy-paired-outcome-v1'
 export const LEDGER_VERSION = 'strategy-paired-evaluation-ledger-v1'
@@ -619,7 +620,7 @@ function validateOutcomeResult(row, label) {
 function expectedBaselineVerdicts(adapted, excessPp) {
   const profile = adapted.q1ProfileSnapshot
   if (
-    adapted.q1ProfileId !== 'quadrants-v2.q1-latent@1'
+    adapted.q1ProfileId !== SHARED_RULES.versions.q1_latent_profile_id
     || profile?.direction !== 'outperform'
     || profile?.threshold?.metric !== 'excess_return_vs_taiex_total_return_pp'
     || profile?.threshold?.hit !== 'excess > +2'

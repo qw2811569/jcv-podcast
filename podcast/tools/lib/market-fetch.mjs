@@ -17,6 +17,9 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { supportsOfficialRelay, fetchViaOfficialRelay, officialRelayEnabled } from './official-vm-transport.mjs'
 import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
+import { SHARED_RULES } from './shared-rules.mjs'
+
+export const TWSE_NO_DATA_STATUS = SHARED_RULES.twse.no_data_status
 
 const HERE = path.dirname(new URL(import.meta.url).pathname)
 export const podcastDir = path.resolve(HERE, '../..')
@@ -424,7 +427,7 @@ export function adjustedTotalReturnPct(startClose, endClose, events = []) {
 
 // TWT49U 查無事件時可能只回 stat。不能套用 cache 層較寬的「查無資料」判定。
 export function twseCorporateActionTable(json, label = 'TWSE TWT49U') {
-  if (json?.stat === '很抱歉，沒有符合條件的資料!') {
+  if (json?.stat === TWSE_NO_DATA_STATUS) {
     if (json.data !== undefined && (!Array.isArray(json.data) || json.data.length)) {
       throw new Error(`${label} stat=NO_DATA 卻有 data 或格式不合法`)
     }
