@@ -19,7 +19,6 @@
     }
   },
   "versions": {
-    "biaotai_rule_a2": "v5.1-a2-provisional-r1-2026-08-15",
     "biaotai_rule_a3": "v5.2-a3-sector-first-r1-2026-08-23",
     "selection_policy_a2": "a2-provisional-r1-2026-08-15",
     "selection_policy_a3": "a3-sector-first-r1-2026-08-23",
@@ -28,22 +27,12 @@
     "episode_slot_contract": "episode-slot-contract-v1",
     "market_calendar_contract": "dual-market-session-calendar-v1",
     "q1_latent_profile_id": "quadrants-v2.q1-latent@1",
-    "q2_entry_policy": "q2-entry-r1-2026-08-14",
     "q2_publication_provenance": "q2-publication-provenance/v2",
     "r065_policy_version": "q34-r7-2026-10-11",
     "r065_policy_sha256": "aecdbf04257605b5f0cbaba23b432c667221c45e8673ee926d2d2f70c8634b48",
     "q1_daily_one_side_buy": "q1-daily-one-side-buy-v1",
     "q1_sector_confirmation": "q1-sector-confirmation-v1",
-    "editorial_intake_postclose": "editorial-intake/postclose-delta-v1",
-    "biaotai_app_raw": "biaotai-app-raw/v1",
-    "biaotai_app_raw_complete": "biaotai-app-raw-complete/v1",
     "sector_board": "sector-board/v1",
-    "ambush_data": "ambush-data/v1",
-    "drive_candidate_runtime": "drive-candidate-runtime/v1",
-    "drive_card_materials": "drive-card-materials/v1",
-    "drive_card_receive": "drive-card-receive/v1",
-    "ig_independent_visual_read": "ig-independent-visual-read/v1",
-    "ig_live_fetch": "ig-live-fetch/v1",
-    "vm_runtime_manifest": "podcast-vm-runtime/v1"
+    "ambush_data": "ambush-data/v1"
   }
 }

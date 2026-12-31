@@ -64,11 +64,14 @@ function makeFixture() {
     'q1-sector-confirmation.mjs',
     'strategy-governance.mjs',
     'workspace-roots.mjs',
+    'shared-rules.mjs',
 
     'friday-release-markers.mjs',
   ]) {
     fs.copyFileSync(path.join(toolsDir, 'lib', libFile), path.join(podcastDir, 'tools/lib', libFile))
   }
+  fs.mkdirSync(path.join(podcastDir, 'data'), { recursive: true })
+  fs.copyFileSync(path.join(toolsDir, '../data/shared-rules.json'), path.join(podcastDir, 'data/shared-rules.json'))
   for (const script of ['freeze-published-calls.mjs', 'check-forecast-contracts.mjs', 'preflight-new-call.mjs', 'collect-reveal-scan.mjs']) {
     fs.copyFileSync(path.join(toolsDir, script), path.join(podcastDir, 'tools', script))
   }

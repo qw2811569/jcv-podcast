@@ -16,7 +16,6 @@ _TWSE_STRING_KEYS = (
 )
 _ARCHIVED_YEARS = ('2026', '2027')
 _VERSION_KEYS = (
-    'biaotai_rule_a2',
     'biaotai_rule_a3',
     'selection_policy_a2',
     'selection_policy_a3',
@@ -25,23 +24,13 @@ _VERSION_KEYS = (
     'episode_slot_contract',
     'market_calendar_contract',
     'q1_latent_profile_id',
-    'q2_entry_policy',
     'q2_publication_provenance',
     'r065_policy_version',
     'r065_policy_sha256',
     'q1_daily_one_side_buy',
     'q1_sector_confirmation',
-    'editorial_intake_postclose',
-    'biaotai_app_raw',
-    'biaotai_app_raw_complete',
     'sector_board',
     'ambush_data',
-    'drive_candidate_runtime',
-    'drive_card_materials',
-    'drive_card_receive',
-    'ig_independent_visual_read',
-    'ig_live_fetch',
-    'vm_runtime_manifest',
 )
 
 

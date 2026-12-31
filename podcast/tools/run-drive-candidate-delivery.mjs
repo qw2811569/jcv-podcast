@@ -5,7 +5,6 @@ import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
-import { SHARED_RULES } from './lib/shared-rules.mjs'
 
 const formalIdentity = { host: 'Mac-mini' }
 const fail = reason => { throw Error(reason) }
@@ -40,7 +39,7 @@ export async function runDriveCandidateCli({ argv = process.argv.slice(2), readH
     || !/^ep[1-9]\d*$/u.test(values.episode) || !/^(0|[1-9]\d*)$/u.test(values.revision)
     || !Number.isSafeInteger(Number(values.revision))) fail('CANDIDATE_ARGUMENTS_INVALID')
   const contractRaw = read(values['runtime-contract']), contract = JSON.parse(contractRaw)
-  if (contract.schema !== SHARED_RULES.versions.drive_candidate_runtime || !isDeepStrictEqual(contract.identity, formalIdentity)) fail('FORMAL_RUNTIME_CONTRACT_INVALID')
+  if (contract.schema !== 'drive-candidate-runtime/v1' || !isDeepStrictEqual(contract.identity, formalIdentity)) fail('FORMAL_RUNTIME_CONTRACT_INVALID')
   const podcastDir = safe(contract.podcast_dir), candidateRoot = safe(contract.candidate_root)
   if (safe(values['candidate-root']) !== candidateRoot) fail('FORMAL_CANDIDATE_ROOT_MISMATCH')
   const verifyHost = async () => {

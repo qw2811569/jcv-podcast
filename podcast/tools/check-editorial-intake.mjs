@@ -24,12 +24,11 @@ import {
   lateStartOpensAt,
   precloseWindowClose,
 } from './lib/editorial-intake.mjs'
-import { SHARED_RULES } from './lib/shared-rules.mjs'
 
 const THIS_FILE = fileURLToPath(import.meta.url)
 const DEFAULT_PODCAST_DIR = path.resolve(path.dirname(THIS_FILE), '..')
 const PRE_CLOSE_SCHEMA = 'editorial-intake/preclose-v1'
-const POST_CLOSE_SCHEMA = SHARED_RULES.versions.editorial_intake_postclose
+const POST_CLOSE_SCHEMA = 'editorial-intake/postclose-delta-v1'
 const PHASES = Object.freeze(['preclose', 'postclose', 'late-start'])
 const WEEKDAYS = Object.freeze(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
 

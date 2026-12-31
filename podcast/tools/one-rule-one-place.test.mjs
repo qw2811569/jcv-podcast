@@ -9,7 +9,9 @@ import { loadSharedRules, SHARED_RULES, SHARED_RULES_PATH } from './lib/shared-r
 
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url))
 const PODCAST_DIR = path.resolve(TOOLS_DIR, '..')
+const REPO_ROOT = path.resolve(PODCAST_DIR, '..')
 const SHARED_RULES_PY = path.join(TOOLS_DIR, 'lib', 'shared_rules.py')
+const SHARED_RULES_MJS = path.join(TOOLS_DIR, 'lib', 'shared-rules.mjs')
 const PROGRAM_EXT = new Set(['.mjs', '.js', '.cjs', '.py'])
 const EXCLUDED_DIRS = new Set(['fixtures', 'testlib', 'test-support', 'vendor', 'node_modules', '__pycache__'])
 const EXCLUDED_FILES = new Set([
@@ -18,100 +20,206 @@ const EXCLUDED_FILES = new Set([
   'podcast/tools/lib/shared_rules.py',
 ])
 
-// 明列例外（只能是「不可動／單獨複製／刻意獨立核對／JP-111 已知例外」）。
-// 每一支都要寫明原因與它允許保留的常數鍵；這些字面值仍由下方 parity 測試盯住必須與 shared-rules.json 完全一致。
+// 明列例外（只能是「不可動／單獨複製／傳輸層／驗收端刻意獨立／JP-111 已知例外」）。
+// 每一支都要寫明原因與每個允許字面值鍵的精確出現次數；任何單處漂移或新增出現都會紅。
 const PINNED_LITERAL_ALLOWLIST = Object.freeze({
   'podcast/tools/scan_biaotai.py': {
-    reason: '不可動（施工單明禁修改；與 JSON 一致性由本測試盯住）',
-    keys: [
-      'versions.biaotai_rule_a2',
-      'versions.biaotai_rule_a3',
-      'versions.selection_policy_a2',
-      'versions.selection_policy_a3',
-      'versions.selected_prefix_preflight',
-      'versions.selected_prefix_union_preflight',
-      'versions.episode_slot_contract',
-      'versions.market_calendar_contract',
-      'versions.q1_latent_profile_id',
-      'versions.q2_entry_policy',
-      'versions.q2_publication_provenance',
-      'versions.r065_policy_version',
-      'versions.r065_policy_sha256',
-      'versions.q1_daily_one_side_buy',
-      'versions.q1_sector_confirmation',
-      'versions.editorial_intake_postclose',
-      'versions.biaotai_app_raw',
-      'versions.biaotai_app_raw_complete',
-      'versions.sector_board',
-    ],
+    reason: '不可動（施工單明禁修改；與 JSON 一致性由本測試逐處盯住）',
+    counts: {
+      'versions.biaotai_rule_a3': 1,
+      'versions.selection_policy_a2': 3,
+      'versions.selection_policy_a3': 4,
+      'versions.selected_prefix_preflight': 4,
+      'versions.selected_prefix_union_preflight': 1,
+      'versions.episode_slot_contract': 1,
+      'versions.market_calendar_contract': 1,
+      'versions.q1_latent_profile_id': 1,
+      'versions.q2_publication_provenance': 1,
+      'versions.r065_policy_version': 1,
+      'versions.r065_policy_sha256': 1,
+      'versions.q1_daily_one_side_buy': 1,
+      'versions.q1_sector_confirmation': 1,
+      'versions.sector_board': 1,
+    },
   },
-  'podcast/tools/drive-cycle.py': {
-    reason: '單獨複製：deploy/install-drive-feed.py（不帶 shared-rules.json）',
-    keys: ['versions.drive_card_materials'],
-  },
-  'podcast/tools/lib/drive-session/card-materials.mjs': {
-    reason: '單獨複製：deploy/install-drive-feed.py（不帶 shared-rules.json）',
-    keys: [
-      'versions.biaotai_app_raw',
-      'versions.biaotai_app_raw_complete',
-      'versions.drive_card_materials',
-    ],
-  },
-  'podcast/tools/lib/friday-release-route.mjs': {
-    reason: '單獨複製：deploy/install-drive-feed.py（不帶 shared-rules.json）',
-    keys: ['versions.biaotai_app_raw', 'versions.biaotai_app_raw_complete'],
+  'podcast/tools/lib/market-fetch.mjs': {
+    reason: '傳輸層正本（JS 端唯一字面值；避免錄前檢查／監控／測試副本間接載入 JSON）',
+    counts: {
+      'twse.no_data_status': 1,
+    },
   },
   'podcast/tools/blocked-data-mirror.py': {
     reason: '單獨複製：deploy/prepare-blocked-data-mirror.py、deploy/prepare-weekly-market.py',
-    keys: ['twse.holiday_openapi_url', 'twse.holiday_year_url_template'],
+    counts: {
+      'twse.holiday_openapi_url': 1,
+      'twse.holiday_year_url_template': 1,
+    },
   },
   'podcast/tools/lib/research-mainline-strategy.mjs': {
     reason: '單獨複製：deploy/install-ig-patrol.py、deploy/prepare-blocked-data-mirror.py、deploy/prepare-weekly-market.py',
-    keys: [
-      'twse.holiday_openapi_url',
-      'twse.holiday_year_url_template',
-      'twse.holiday_years_schema',
-      'twse.holiday_trading_name_pattern',
-      'twse.holiday_closed_text_pattern',
-    ],
+    counts: {
+      'twse.holiday_openapi_url': 2,
+      'twse.holiday_year_url_template': 1,
+      'twse.holiday_years_schema': 1,
+      'twse.holiday_trading_name_pattern': 1,
+      'twse.holiday_closed_text_pattern': 1,
+    },
   },
   'podcast/tools/lib/twse-holiday-calendar.mjs': {
     reason: '單獨複製：deploy/prepare-blocked-data-mirror.py、deploy/prepare-weekly-market.py',
-    keys: ['twse.archived_holidays.2026.sha256'],
+    counts: {
+      'twse.archived_holidays.2026.relative_path': 1,
+      'twse.archived_holidays.2026.sha256': 1,
+    },
   },
-  'podcast/tools/lib/editorial-intake.mjs': {
-    reason: '單獨複製：deploy/prepare-blocked-data-mirror.py、deploy/prepare-weekly-market.py',
-    keys: ['versions.editorial_intake_postclose'],
-  },
-  'podcast/tools/ig-patrol.py': {
-    reason: '單獨複製：deploy/install-ig-patrol.py',
-    keys: ['versions.ig_independent_visual_read'],
-  },
-  'podcast/tools/public-release-context.py': {
-    reason: '單獨複製：deploy/install-ig-patrol.py',
-    keys: ['versions.ig_live_fetch'],
-  },
-  'podcast/tools/lib/instagram-publication.mjs': {
-    reason: '單獨複製：deploy/install-ig-patrol.py',
-    keys: ['versions.ig_independent_visual_read', 'versions.ig_live_fetch'],
-  },
-  'podcast/tools/run-postrecord-transcript.py': {
-    reason: '單獨複製：deploy/prepare-transcript-feed.py',
-    keys: ['versions.vm_runtime_manifest'],
+  'podcast/tools/check-biaotai-scan-capability.mjs': {
+    reason: '驗收端刻意獨立：核對 scan_biaotai.py 產出與收據',
+    counts: {
+      'versions.biaotai_rule_a3': 1,
+      'versions.selected_prefix_preflight': 1,
+      'versions.r065_policy_version': 1,
+    },
   },
   'podcast/tools/check-sector-board.mjs': {
-    reason: '刻意獨立：checker 核對 collect-sector-board.mjs 產出，不得與 producer 共讀同一份 JSON',
-    keys: ['versions.sector_board'],
+    reason: '驗收端刻意獨立：核對 collect-sector-board.mjs 產出，不得與 producer 共讀同一份 JSON',
+    counts: {
+      'versions.sector_board': 1,
+    },
   },
   'podcast/tools/check-ep-return-basis.mjs': {
-    reason: '刻意獨立：checker 核對 collect-sector-board.mjs 產出，不得與 producer 共讀同一份 JSON',
-    keys: ['versions.sector_board'],
+    reason: '驗收端刻意獨立：核對 collect-sector-board.mjs 產出，不得與 producer 共讀同一份 JSON',
+    counts: {
+      'versions.sector_board': 2,
+    },
+  },
+  'podcast/tools/lib/recording-checker-boundaries.mjs': {
+    reason: '驗收端刻意獨立：核對 sector_board schema',
+    counts: {
+      'versions.sector_board': 1,
+    },
+  },
+  'podcast/tools/lib/research-mainline-writer-picks.mjs': {
+    reason: '驗收端刻意獨立：核對 build-ambush-data.py 產出 manifest schema',
+    counts: {
+      'versions.ambush_data': 2,
+    },
+  },
+  'podcast/tools/lib/strategy-evaluation.mjs': {
+    reason: '驗收端刻意獨立：核對 preflight／selection 收據版本',
+    counts: {
+      'versions.selected_prefix_preflight': 1,
+      'versions.selected_prefix_union_preflight': 1,
+      'versions.q1_latent_profile_id': 1,
+    },
   },
   'podcast/tools/collect-sector-board.mjs': {
     reason: '已知例外：JP-111 重疊檔（L379），待 JP-111 合併後接上 shared-rules.json',
-    keys: ['versions.sector_board'],
+    counts: {
+      'versions.sector_board': 1,
+    },
   },
 })
+
+// 第 1 輪審查後移出 shared-rules.json 的 11 組純字面值常數（入口、傳輸層、單獨複製、驗收端）。
+// 無任何程式讀 JSON，直接由本測試盯住每組字面值在哪些檔出現幾次、彼此一致且不得擴散。
+const LITERAL_PARITY_GROUPS = Object.freeze({
+  'literal.biaotai_rule_a2': {
+    value: 'v5.1-a2-provisional-r1-2026-08-15',
+    files: {
+      'podcast/tools/scan_biaotai.py': { count: 1, reason: '不可動' },
+      'podcast/tools/check-biaotai-scan-capability.mjs': { count: 1, reason: '驗收端刻意獨立' },
+    },
+  },
+  'literal.q2_entry_policy': {
+    value: 'q2-entry-r1-2026-08-14',
+    files: {
+      'podcast/tools/scan_biaotai.py': { count: 1, reason: '不可動' },
+      'podcast/tools/check-biaotai-scan-capability.mjs': { count: 1, reason: '驗收端刻意獨立' },
+    },
+  },
+  'literal.editorial_intake_postclose': {
+    value: 'editorial-intake/postclose-delta-v1',
+    files: {
+      'podcast/tools/scan_biaotai.py': { count: 1, reason: '不可動' },
+      'podcast/tools/lib/editorial-intake.mjs': { count: 1, reason: '單獨複製：prepare-blocked-data-mirror / prepare-weekly-market' },
+      'podcast/tools/check-editorial-intake.mjs': { count: 1, reason: '驗收端刻意獨立' },
+    },
+  },
+  'literal.biaotai_app_raw': {
+    value: 'biaotai-app-raw/v1',
+    files: {
+      'podcast/tools/scan_biaotai.py': { count: 1, reason: '不可動' },
+      'podcast/tools/lib/drive-session/card-materials.mjs': { count: 1, reason: '單獨複製：install-drive-feed.py' },
+      'podcast/tools/lib/friday-release-route.mjs': { count: 1, reason: '單獨複製：install-drive-feed.py' },
+    },
+  },
+  'literal.biaotai_app_raw_complete': {
+    value: 'biaotai-app-raw-complete/v1',
+    files: {
+      'podcast/tools/scan_biaotai.py': { count: 1, reason: '不可動' },
+      'podcast/tools/lib/drive-session/card-materials.mjs': { count: 1, reason: '單獨複製：install-drive-feed.py' },
+      'podcast/tools/lib/friday-release-route.mjs': { count: 1, reason: '單獨複製：install-drive-feed.py' },
+    },
+  },
+  'literal.drive_candidate_runtime': {
+    value: 'drive-candidate-runtime/v1',
+    files: {
+      'podcast/tools/run-drive-receive-tick.py': { count: 1, reason: '入口（需在設定檔損壞時維持 exit 2／錯誤回執）' },
+      'podcast/tools/run-drive-candidate-delivery.mjs': { count: 1, reason: '入口／傳輸層' },
+      'podcast/tools/lib/lane-health-watch.mjs': { count: 1, reason: '監控' },
+    },
+  },
+  'literal.drive_card_materials': {
+    value: 'drive-card-materials/v1',
+    files: {
+      'podcast/tools/drive-cycle.py': { count: 1, reason: '單獨複製：install-drive-feed.py' },
+      'podcast/tools/lib/drive-session/card-materials.mjs': { count: 1, reason: '單獨複製：install-drive-feed.py' },
+    },
+  },
+  'literal.drive_card_receive': {
+    value: 'drive-card-receive/v1',
+    files: {
+      'podcast/tools/discover-drive-deliveries.py': { count: 1, reason: '入口（需維持既有錯誤回報）' },
+      'podcast/tools/render-received-cards.mjs': { count: 1, reason: '驗收端刻意獨立' },
+    },
+  },
+  'literal.ig_independent_visual_read': {
+    value: 'ig-independent-visual-read/v1',
+    files: {
+      'podcast/tools/ig-patrol.py': { count: 1, reason: '單獨複製：install-ig-patrol.py' },
+      'podcast/tools/lib/instagram-publication.mjs': { count: 1, reason: '單獨複製：install-ig-patrol.py' },
+    },
+  },
+  'literal.ig_live_fetch': {
+    value: 'ig-live-fetch/v1',
+    files: {
+      'podcast/tools/public-release-context.py': { count: 2, reason: '單獨複製：install-ig-patrol.py' },
+      'podcast/tools/lib/instagram-publication.mjs': { count: 1, reason: '單獨複製：install-ig-patrol.py' },
+    },
+  },
+  'literal.vm_runtime_manifest': {
+    value: 'podcast-vm-runtime/v1',
+    files: {
+      'podcast/tools/run-drive-receive-tick.py': { count: 1, reason: '入口（需維持 exit 2／錯誤回執）' },
+      'podcast/tools/run-tuesday-scorecard-tick.py': { count: 1, reason: '入口（需維持 exit 2／錯誤回執）' },
+      'podcast/tools/run-temporary-vm-lane.mjs': { count: 1, reason: '入口（需維持啟動失敗回執與通知）' },
+      'podcast/tools/run-postrecord-transcript.py': { count: 1, reason: '單獨複製：prepare-transcript-feed.py' },
+    },
+  },
+})
+
+const ISOLATED_JS_ENTRYPOINTS = Object.freeze([
+  'podcast/tools/run-temporary-vm-lane.mjs',
+  'podcast/tools/run-drive-candidate-delivery.mjs',
+  'podcast/tools/lib/lane-health-watch.mjs',
+  'podcast/tools/podcast-recording-preflight.mjs',
+])
+
+const ISOLATED_PY_ENTRYPOINTS = Object.freeze([
+  'podcast/tools/run-drive-receive-tick.py',
+  'podcast/tools/run-tuesday-scorecard-tick.py',
+  'podcast/tools/discover-drive-deliveries.py',
+])
 
 function buildWatchedConstants(rules) {
   const watched = [
@@ -121,7 +229,9 @@ function buildWatchedConstants(rules) {
     ['twse.holiday_years_schema', rules.twse.holiday_years_schema],
     ['twse.holiday_trading_name_pattern', rules.twse.holiday_trading_name_pattern],
     ['twse.holiday_closed_text_pattern', rules.twse.holiday_closed_text_pattern],
+    ['twse.archived_holidays.2026.relative_path', rules.twse.archived_holidays['2026'].relative_path],
     ['twse.archived_holidays.2026.sha256', rules.twse.archived_holidays['2026'].sha256],
+    ['twse.archived_holidays.2027.relative_path', rules.twse.archived_holidays['2027'].relative_path],
     ['twse.archived_holidays.2027.sha256', rules.twse.archived_holidays['2027'].sha256],
     ['legacy.holiday_start_label', '開始交易日'],
   ]
@@ -168,25 +278,35 @@ function stripCommentLines(text, ext) {
   return out.join('\n')
 }
 
-function lineContainsConstant(code, value, ext) {
-  // Match standalone quoted string literals (exact match so prefixes like
-  // 'sector-board/v1.corporate_actions' are not falsely flagged), plus
-  // template literals / regex literals for TWSE holiday URL & patterns.
-  const escaped = escapeRegExp(value)
-  const quotedRe = new RegExp(`['"]${escaped}['"]`, 'u')
-  if (quotedRe.test(code)) return true
-  if (value.includes('{year}')) {
-    const templateValue = escapeRegExp(value).replace('\\{year\\}', '\\$\\{year\\}')
-    if (new RegExp(`\`${templateValue}\``, 'u').test(code)) return true
+function candidateLiteralsFor(value, rel) {
+  const candidates = [value]
+  if (rel.startsWith('podcast/tools/lib/') && value.startsWith('lib/')) {
+    candidates.push(`./${value.slice(4)}`)
   }
-  if (ext !== '.py' && (value.includes('|') || value.startsWith('(?:'))) {
-    if (new RegExp(`/${escaped}/u?`, 'u').test(code)) return true
-  }
-  return false
+  return candidates
 }
 
-function hitMatchesLegacyHolidayRule(rel, code, value) {
-  return path.extname(rel) === '.py' && lineContainsConstant(code, value, '.py')
+function countConstantMatches(code, value, ext, rel = '') {
+  let count = 0
+  for (const candidate of candidateLiteralsFor(value, rel)) {
+    const escaped = escapeRegExp(candidate)
+    const quotedRe = new RegExp(`['"]${escaped}['"]`, 'gu')
+    count += (code.match(quotedRe) ?? []).length
+    if (ext !== '.py') {
+      const backtickRe = new RegExp(`\`${escaped}\``, 'gu')
+      count += (code.match(backtickRe) ?? []).length
+      if (candidate.includes('{year}')) {
+        const templateValue = escaped.replace('\\{year\\}', '\\$\\{year\\}')
+        const templateRe = new RegExp(`\`${templateValue}\``, 'gu')
+        count += (code.match(templateRe) ?? []).length
+      }
+      if (candidate.includes('|') || candidate.startsWith('(?:')) {
+        const regexRe = new RegExp(`/${escaped}/u?`, 'gu')
+        count += (code.match(regexRe) ?? []).length
+      }
+    }
+  }
+  return count
 }
 
 function isTestFile(name) {
@@ -215,14 +335,15 @@ function findDuplicateRuleHits(fileContents, watched, allowlist = PINNED_LITERAL
   for (const [rel, rawText] of fileContents) {
     const ext = path.extname(rel)
     const code = stripCommentLines(rawText, ext)
-    const allowed = new Set(allowlist[rel]?.keys ?? [])
+    const allowedCounts = allowlist[rel]?.counts ?? {}
     for (const [key, value] of watched) {
-      if (!lineContainsConstant(code, value, ext)) continue
-      if (!allowed.has(key)) {
-        hits.push(`${rel}: forbidden duplicate literal ${key}=${JSON.stringify(value)}`)
+      const actual = countConstantMatches(code, value, ext, rel)
+      if (actual === 0) continue
+      if (!Object.hasOwn(allowedCounts, key)) {
+        hits.push(`${rel}: forbidden duplicate literal ${key}=${JSON.stringify(value)} (count=${actual})`)
       }
     }
-    if (hitMatchesLegacyHolidayRule(rel, code, '最後交易日')) {
+    if (ext === '.py' && countConstantMatches(code, '最後交易日', '.py', rel) > 0) {
       hits.push(`${rel}: forbidden duplicate literal legacy.holiday_last_label="最後交易日"`)
     }
   }
@@ -242,18 +363,122 @@ function findAllowlistParityErrors(fileContents, watchedMap, allowlist = PINNED_
     }
     const ext = path.extname(rel)
     const code = stripCommentLines(rawText, ext)
-    for (const key of spec.keys) {
+    for (const [key, expected] of Object.entries(spec.counts)) {
       const value = watchedMap.get(key)
       if (value === undefined) {
         errors.push(`${rel}: unknown allowlist key ${key}`)
         continue
       }
-      if (!lineContainsConstant(code, value, ext)) {
-        errors.push(`${rel}: pinned literal ${key}=${JSON.stringify(value)} missing or drifted`)
+      const actual = countConstantMatches(code, value, ext, rel)
+      if (actual !== expected) {
+        errors.push(`${rel}: pinned literal ${key}=${JSON.stringify(value)} count mismatch (expected=${expected}, actual=${actual})`)
       }
     }
   }
   return errors
+}
+
+function findLiteralGroupErrors(fileContents, groups = LITERAL_PARITY_GROUPS) {
+  const errors = []
+  for (const [groupKey, group] of Object.entries(groups)) {
+    for (const [rel, spec] of Object.entries(group.files)) {
+      if (!spec.reason || !spec.reason.trim()) {
+        errors.push(`${groupKey} / ${rel}: missing reason`)
+      }
+      const rawText = fileContents.get(rel)
+      if (rawText === undefined) {
+        errors.push(`${groupKey} / ${rel}: listed file missing`)
+        continue
+      }
+      const ext = path.extname(rel)
+      const code = stripCommentLines(rawText, ext)
+      const actual = countConstantMatches(code, group.value, ext, rel)
+      if (actual !== spec.count) {
+        errors.push(`${groupKey} / ${rel}: count mismatch for ${JSON.stringify(group.value)} (expected=${spec.count}, actual=${actual})`)
+      }
+    }
+    for (const [rel, rawText] of fileContents) {
+      if (Object.hasOwn(group.files, rel)) continue
+      const ext = path.extname(rel)
+      const code = stripCommentLines(rawText, ext)
+      const actual = countConstantMatches(code, group.value, ext, rel)
+      if (actual > 0) {
+        errors.push(`${groupKey} / ${rel}: forbidden extra literal ${JSON.stringify(group.value)} (count=${actual})`)
+      }
+    }
+  }
+  return errors
+}
+
+function checkJsStaticIsolation(entryAbsPaths, forbiddenAbsPath) {
+  const script = `
+    import fs from 'node:fs'
+    import path from 'node:path'
+    import { SourceTextModule } from 'node:vm'
+    import { isBuiltin } from 'node:module'
+    const [forbidden, entriesJson] = process.argv.slice(1)
+    const entries = JSON.parse(entriesJson)
+    const forbiddenNorm = path.resolve(forbidden)
+    const violations = []
+    for (const entry of entries) {
+      const seen = new Map()
+      const queue = [[path.resolve(entry), [path.resolve(entry)]]]
+      while (queue.length) {
+        const [cur, chain] = queue.shift()
+        if (seen.has(cur)) continue
+        seen.set(cur, chain)
+        if (cur === forbiddenNorm) {
+          violations.push({ entry: path.resolve(entry), chain })
+          continue
+        }
+        if (!fs.existsSync(cur) || !/\\.(?:mjs|js|cjs)$/u.test(cur)) continue
+        const src = fs.readFileSync(cur, 'utf8')
+        const mod = new SourceTextModule(src, { identifier: cur })
+        for (const spec of mod.dependencySpecifiers) {
+          if (isBuiltin(spec) || !spec.startsWith('.')) continue
+          const target = path.resolve(path.dirname(cur), spec)
+          if (!seen.has(target)) queue.push([target, [...chain, target]])
+        }
+      }
+    }
+    console.log(JSON.stringify(violations))
+  `
+  const proc = spawnSync(
+    process.execPath,
+    ['--experimental-vm-modules', '--input-type=module', '-e', script, forbiddenAbsPath, JSON.stringify(entryAbsPaths)],
+    { encoding: 'utf8', timeout: 20_000 },
+  )
+  assert.equal(proc.status, 0, proc.stderr || proc.stdout)
+  return JSON.parse(proc.stdout)
+}
+
+function checkPyStaticIsolation(entryAbsPaths) {
+  const script = `
+import ast, json, pathlib, sys
+violations = []
+for raw in json.loads(sys.argv[1]):
+    p = pathlib.Path(raw)
+    tree = ast.parse(p.read_text(encoding='utf-8'), filename=str(p))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if 'shared_rules' in alias.name:
+                    violations.append({'entry': raw, 'line': node.lineno, 'detail': alias.name})
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ''
+            if 'shared_rules' in mod:
+                violations.append({'entry': raw, 'line': node.lineno, 'detail': mod})
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if 'shared_rules' in node.value or 'shared-rules.json' in node.value or 'shared-rules.mjs' in node.value:
+                violations.append({'entry': raw, 'line': node.lineno, 'detail': node.value})
+print(json.dumps(violations, ensure_ascii=False))
+`
+  const proc = spawnSync('python3', ['-c', script, JSON.stringify(entryAbsPaths)], {
+    encoding: 'utf8',
+    timeout: 15_000,
+  })
+  assert.equal(proc.status, 0, proc.stderr || proc.stdout)
+  return JSON.parse(proc.stdout)
 }
 
 function loadPythonRules(targetPath) {
@@ -275,6 +500,23 @@ test('JS 與 Python loader 讀到完全相同的 shared-rules.json', () => {
   assert.equal(proc.status, 0, proc.stderr)
   const pyRules = JSON.parse(proc.stdout)
   assert.deepEqual(pyRules, SHARED_RULES)
+
+  // Confirm the 11 literal-only keys removed in Round 1 are no longer in shared-rules.json.
+  for (const key of [
+    'biaotai_rule_a2',
+    'q2_entry_policy',
+    'editorial_intake_postclose',
+    'biaotai_app_raw',
+    'biaotai_app_raw_complete',
+    'drive_candidate_runtime',
+    'drive_card_materials',
+    'drive_card_receive',
+    'ig_independent_visual_read',
+    'ig_live_fetch',
+    'vm_runtime_manifest',
+  ]) {
+    assert.equal(Object.hasOwn(SHARED_RULES.versions, key), false, `Removed key should stay out of JSON: ${key}`)
+  }
 })
 
 test('JS 與 Python loader 缺檔、壞 JSON、缺格、型別錯、壞 SHA、壞 regex 皆當場停並點名檔與格', (t) => {
@@ -328,7 +570,21 @@ test('JS 與 Python loader 缺檔、壞 JSON、缺格、型別錯、壞 SHA、�
   }
 })
 
-test('第 1、2、4 項明列常數不得出現在第二處，且 15 支留字面值檔與 shared-rules.json 完全一致', () => {
+test('shared-rules.json 每個 versions 欄位都有非測試產出端實際讀取', () => {
+  const files = collectProductionFiles(TOOLS_DIR)
+  const combined = files.map((item) => fs.readFileSync(item.fullPath, 'utf8')).join('\n')
+  const unused = []
+  for (const key of Object.keys(SHARED_RULES.versions)) {
+    const jsRef = new RegExp(`versions\\.${escapeRegExp(key)}\\b`, 'u')
+    const pyRef = new RegExp(`['"]versions['"]\\]\\s*\\[['"]${escapeRegExp(key)}['"]\\]`, 'u')
+    if (!jsRef.test(combined) && !pyRef.test(combined)) {
+      unused.push(key)
+    }
+  }
+  assert.deepEqual(unused, [])
+})
+
+test('第 1、2、4 項明列常數不得出現在第二處；留字面值檔逐處精確核對；11 組純字面值彼此一致', () => {
   const watched = buildWatchedConstants(SHARED_RULES)
   const watchedMap = new Map(watched)
   const files = collectProductionFiles(TOOLS_DIR)
@@ -339,9 +595,22 @@ test('第 1、2、4 項明列常數不得出現在第二處，且 15 支留字�
 
   const parityErrors = findAllowlistParityErrors(fileContents, watchedMap)
   assert.deepEqual(parityErrors, [])
+
+  const literalErrors = findLiteralGroupErrors(fileContents)
+  assert.deepEqual(literalErrors, [])
 })
 
-test('反例牙齒：任一常數重出現在非例外檔、或任一留字面值檔漂移，都會立刻紅', () => {
+test('七支入口／傳輸／監控／錄前檢查檔靜態依賴絕不碰觸 shared-rules', () => {
+  const jsEntries = ISOLATED_JS_ENTRYPOINTS.map((rel) => path.join(REPO_ROOT, rel))
+  const jsViolations = checkJsStaticIsolation(jsEntries, SHARED_RULES_MJS)
+  assert.deepEqual(jsViolations, [])
+
+  const pyEntries = ISOLATED_PY_ENTRYPOINTS.map((rel) => path.join(REPO_ROOT, rel))
+  const pyViolations = checkPyStaticIsolation(pyEntries)
+  assert.deepEqual(pyViolations, [])
+})
+
+test('反例牙齒：重複、反引號字串、封存路徑、多處檔單處漂移、純字面值漂移、入口引用 loader 都會立刻紅', (t) => {
   const watched = buildWatchedConstants(SHARED_RULES)
   const watchedMap = new Map(watched)
 
@@ -362,28 +631,101 @@ test('反例牙齒：任一常數重出現在非例外檔、或任一留字面�
   )
   assert.ok(legacyPyHits.some((msg) => msg.includes('legacy.holiday_last_label')))
 
-  // Drifting any pinned constant in scan_biaotai.py or a checker must fail parity check.
+  // Plain JS backtick literal duplicates must be caught.
+  const backtickHits = findDuplicateRuleHits(
+    new Map([['podcast/tools/fake-dup.mjs', 'const v = `sector-board/v1`\n']]),
+    watched,
+  )
+  assert.ok(backtickHits.some((msg) => msg.includes('versions.sector_board')))
+
+  // Archived holiday relative path duplicates (full and lib-relative) must be caught.
+  const archivedPathHits = findDuplicateRuleHits(
+    new Map([
+      ['podcast/tools/fake-dup.mjs', "const p = 'lib/twse-holiday-schedule/holidaySchedule-2026.json'\n"],
+      ['podcast/tools/lib/fake-dup.mjs', "const p = './twse-holiday-schedule/holidaySchedule-2026.json'\n"],
+    ]),
+    watched,
+  )
+  assert.equal(archivedPathHits.length, 2, archivedPathHits.join('; '))
+
+  // Drifting archived holiday relative path in lib/twse-holiday-calendar.mjs must fail parity.
+  const calPath = path.join(PODCAST_DIR, 'tools', 'lib', 'twse-holiday-calendar.mjs')
+  const driftedCal = fs.readFileSync(calPath, 'utf8').replace(
+    './twse-holiday-schedule/holidaySchedule-2026.json',
+    './twse-holiday-schedule/holidaySchedule-2099.json',
+  )
+  const calErrs = findAllowlistParityErrors(
+    new Map([['podcast/tools/lib/twse-holiday-calendar.mjs', driftedCal]]),
+    watchedMap,
+    { 'podcast/tools/lib/twse-holiday-calendar.mjs': PINNED_LITERAL_ALLOWLIST['podcast/tools/lib/twse-holiday-calendar.mjs'] },
+  )
+  assert.ok(
+    calErrs.some((msg) => msg.includes('twse.archived_holidays.2026.relative_path') && msg.includes('expected=1, actual=0')),
+    calErrs.join('; '),
+  )
+
+  // Single-occurrence drift in multi-occurrence scan_biaotai.py (3 of 4 remain) MUST fail.
   const scanPath = path.join(PODCAST_DIR, 'tools', 'scan_biaotai.py')
   const driftedScan = fs.readFileSync(scanPath, 'utf8').replace(
-    SHARED_RULES.versions.biaotai_rule_a3,
-    'v5.2-a3-sector-first-DRIFTED',
+    SHARED_RULES.versions.selected_prefix_preflight,
+    'selected-prefix-preflight-DRIFTED',
   )
-  const driftedMap = new Map([['podcast/tools/scan_biaotai.py', driftedScan]])
   const scanErrs = findAllowlistParityErrors(
-    driftedMap,
+    new Map([['podcast/tools/scan_biaotai.py', driftedScan]]),
     watchedMap,
     { 'podcast/tools/scan_biaotai.py': PINNED_LITERAL_ALLOWLIST['podcast/tools/scan_biaotai.py'] },
   )
   assert.ok(
-    scanErrs.some((msg) => msg.includes('versions.biaotai_rule_a3')),
-    `Expected drift error for versions.biaotai_rule_a3, got: ${scanErrs.join('; ')}`,
+    scanErrs.some((msg) => msg.includes('versions.selected_prefix_preflight') && msg.includes('expected=4, actual=3')),
+    `Expected single-occurrence drift error (expected=4, actual=3), got: ${scanErrs.join('; ')}`,
   )
 
-  const checkerDrift = new Map([['podcast/tools/check-sector-board.mjs', "const v = 'sector-board/v99'\n"]])
-  const checkerErrs = findAllowlistParityErrors(
-    checkerDrift,
-    watchedMap,
-    { 'podcast/tools/check-sector-board.mjs': PINNED_LITERAL_ALLOWLIST['podcast/tools/check-sector-board.mjs'] },
+  // Single-occurrence drift in multi-occurrence lib/research-mainline-strategy.mjs (1 of 2 remains) MUST fail.
+  const rmsPath = path.join(PODCAST_DIR, 'tools', 'lib', 'research-mainline-strategy.mjs')
+  const driftedRms = fs.readFileSync(rmsPath, 'utf8').replace(
+    SHARED_RULES.twse.holiday_openapi_url,
+    'https://example.invalid/drifted',
   )
-  assert.ok(checkerErrs.some((msg) => msg.includes('versions.sector_board')))
+  const rmsErrs = findAllowlistParityErrors(
+    new Map([['podcast/tools/lib/research-mainline-strategy.mjs', driftedRms]]),
+    watchedMap,
+    { 'podcast/tools/lib/research-mainline-strategy.mjs': PINNED_LITERAL_ALLOWLIST['podcast/tools/lib/research-mainline-strategy.mjs'] },
+  )
+  assert.ok(
+    rmsErrs.some((msg) => msg.includes('twse.holiday_openapi_url') && msg.includes('expected=2, actual=1')),
+    `Expected single-occurrence drift error (expected=2, actual=1), got: ${rmsErrs.join('; ')}`,
+  )
+
+  // Literal-only group drift and unauthorized duplicate MUST fail.
+  const dcGroup = { 'literal.drive_candidate_runtime': LITERAL_PARITY_GROUPS['literal.drive_candidate_runtime'] }
+  const dcErrs = findLiteralGroupErrors(
+    new Map([
+      ['podcast/tools/run-drive-receive-tick.py', "s = 'drive-candidate-runtime/v1'\n"],
+      ['podcast/tools/run-drive-candidate-delivery.mjs', "const s = 'drive-candidate-runtime/v99'\n"],
+      ['podcast/tools/lib/lane-health-watch.mjs', "const s = 'drive-candidate-runtime/v1'\n"],
+      ['podcast/tools/fake-extra.mjs', "const s = 'drive-candidate-runtime/v1'\n"],
+    ]),
+    dcGroup,
+  )
+  assert.ok(dcErrs.some((msg) => msg.includes('run-drive-candidate-delivery.mjs') && msg.includes('expected=1, actual=0')), dcErrs.join('; '))
+  assert.ok(dcErrs.some((msg) => msg.includes('fake-extra.mjs') && msg.includes('forbidden extra literal')), dcErrs.join('; '))
+
+  // Entrypoint isolation teeth (direct JS, indirect JS, and Python reference).
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp112-iso-'))
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }))
+  const fakeShared = path.join(tmpDir, 'shared-rules.mjs')
+  const fakeMid = path.join(tmpDir, 'mid.mjs')
+  const fakeDirect = path.join(tmpDir, 'direct.mjs')
+  const fakeIndirect = path.join(tmpDir, 'indirect.mjs')
+  const fakePy = path.join(tmpDir, 'entry.py')
+  fs.writeFileSync(fakeShared, 'export const SHARED_RULES = {}\n')
+  fs.writeFileSync(fakeMid, "import { SHARED_RULES } from './shared-rules.mjs'\nexport { SHARED_RULES }\n")
+  fs.writeFileSync(fakeDirect, "import { SHARED_RULES } from './shared-rules.mjs'\nconsole.log(SHARED_RULES)\n")
+  fs.writeFileSync(fakeIndirect, "import { SHARED_RULES } from './mid.mjs'\nconsole.log(SHARED_RULES)\n")
+  fs.writeFileSync(fakePy, "from pathlib import Path\np = Path(__file__).parent / 'lib' / 'shared_rules.py'\n")
+
+  const jsIsoErrs = checkJsStaticIsolation([fakeDirect, fakeIndirect], fakeShared)
+  assert.equal(jsIsoErrs.length, 2, JSON.stringify(jsIsoErrs))
+  const pyIsoErrs = checkPyStaticIsolation([fakePy])
+  assert.equal(pyIsoErrs.length, 1, JSON.stringify(pyIsoErrs))
 })

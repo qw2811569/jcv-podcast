@@ -13,7 +13,6 @@ import { fileURLToPath } from 'node:url'
  *   archived_holidays: Readonly<{ '2026': ArchivedHolidayEntry, '2027': ArchivedHolidayEntry }>,
  * }>} TwseRules
  * @typedef {Readonly<{
- *   biaotai_rule_a2: string,
  *   biaotai_rule_a3: string,
  *   selection_policy_a2: string,
  *   selection_policy_a3: string,
@@ -22,23 +21,13 @@ import { fileURLToPath } from 'node:url'
  *   episode_slot_contract: string,
  *   market_calendar_contract: string,
  *   q1_latent_profile_id: string,
- *   q2_entry_policy: string,
  *   q2_publication_provenance: string,
  *   r065_policy_version: string,
  *   r065_policy_sha256: string,
  *   q1_daily_one_side_buy: string,
  *   q1_sector_confirmation: string,
- *   editorial_intake_postclose: string,
- *   biaotai_app_raw: string,
- *   biaotai_app_raw_complete: string,
  *   sector_board: string,
  *   ambush_data: string,
- *   drive_candidate_runtime: string,
- *   drive_card_materials: string,
- *   drive_card_receive: string,
- *   ig_independent_visual_read: string,
- *   ig_live_fetch: string,
- *   vm_runtime_manifest: string,
  * }>} VersionRules
  * @typedef {Readonly<{ schema: 'jcv-podcast-shared-rules/v1', twse: TwseRules, versions: VersionRules }>} SharedRules
  */
@@ -56,7 +45,6 @@ const TWSE_STRING_KEYS = Object.freeze([
 ])
 const ARCHIVED_YEARS = Object.freeze(['2026', '2027'])
 const VERSION_KEYS = Object.freeze([
-  'biaotai_rule_a2',
   'biaotai_rule_a3',
   'selection_policy_a2',
   'selection_policy_a3',
@@ -65,23 +53,13 @@ const VERSION_KEYS = Object.freeze([
   'episode_slot_contract',
   'market_calendar_contract',
   'q1_latent_profile_id',
-  'q2_entry_policy',
   'q2_publication_provenance',
   'r065_policy_version',
   'r065_policy_sha256',
   'q1_daily_one_side_buy',
   'q1_sector_confirmation',
-  'editorial_intake_postclose',
-  'biaotai_app_raw',
-  'biaotai_app_raw_complete',
   'sector_board',
   'ambush_data',
-  'drive_candidate_runtime',
-  'drive_card_materials',
-  'drive_card_receive',
-  'ig_independent_visual_read',
-  'ig_live_fetch',
-  'vm_runtime_manifest',
 ])
 
 /**
@@ -240,7 +218,6 @@ export function loadSharedRules(filePath = SHARED_RULES_PATH) {
     }),
   })
   const frozenVersions = Object.freeze({
-    biaotai_rule_a2: versions.biaotai_rule_a2,
     biaotai_rule_a3: versions.biaotai_rule_a3,
     selection_policy_a2: versions.selection_policy_a2,
     selection_policy_a3: versions.selection_policy_a3,
@@ -249,23 +226,13 @@ export function loadSharedRules(filePath = SHARED_RULES_PATH) {
     episode_slot_contract: versions.episode_slot_contract,
     market_calendar_contract: versions.market_calendar_contract,
     q1_latent_profile_id: versions.q1_latent_profile_id,
-    q2_entry_policy: versions.q2_entry_policy,
     q2_publication_provenance: versions.q2_publication_provenance,
     r065_policy_version: versions.r065_policy_version,
     r065_policy_sha256: versions.r065_policy_sha256,
     q1_daily_one_side_buy: versions.q1_daily_one_side_buy,
     q1_sector_confirmation: versions.q1_sector_confirmation,
-    editorial_intake_postclose: versions.editorial_intake_postclose,
-    biaotai_app_raw: versions.biaotai_app_raw,
-    biaotai_app_raw_complete: versions.biaotai_app_raw_complete,
     sector_board: versions.sector_board,
     ambush_data: versions.ambush_data,
-    drive_candidate_runtime: versions.drive_candidate_runtime,
-    drive_card_materials: versions.drive_card_materials,
-    drive_card_receive: versions.drive_card_receive,
-    ig_independent_visual_read: versions.ig_independent_visual_read,
-    ig_live_fetch: versions.ig_live_fetch,
-    vm_runtime_manifest: versions.vm_runtime_manifest,
   })
 
   return Object.freeze({

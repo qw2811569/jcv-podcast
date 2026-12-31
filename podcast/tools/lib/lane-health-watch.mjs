@@ -6,7 +6,6 @@ import { runtimeTarget, isExpectedPostclosePending, isExpectedAuthorBusy, isExpe
 import { classifyRecordingState } from './recording-state.mjs'
 import { recordingNotionWriter } from './workspace-roots.mjs'
 import { inspectReceivedDriveCandidate } from './drive-candidate-handoff.mjs'
-import { SHARED_RULES } from './shared-rules.mjs'
 
 export const HEALTH_LANES = Object.freeze(['postclose','release','mainline-deadline','biaotai-preview','recording-preflight'])
 const read = file => { try { return JSON.parse(fs.readFileSync(file,'utf8')) } catch(error) { if(error.code==='ENOENT'||error instanceof SyntaxError)return null;throw error } }
@@ -136,7 +135,7 @@ export function runtimeHistory(podcastDir, lane, today) {
 function appCandidateReceived(podcastDir, episode, warnings) {
  try {
   const contract=read(path.join(podcastDir,'../deploy/drive-candidate-runtime.production.json'))
-  if(contract?.schema!==SHARED_RULES.versions.drive_candidate_runtime||contract.podcast_dir!==path.resolve(podcastDir)
+  if(contract?.schema!=='drive-candidate-runtime/v1'||contract.podcast_dir!==path.resolve(podcastDir)
    ||!path.isAbsolute(contract.candidate_root??''))return false
   const root=path.join(contract.candidate_root,episode)
   return fs.readdirSync(root).filter(name=>/^r(0|[1-9][0-9]*)$/u.test(name))

@@ -17,9 +17,8 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { supportsOfficialRelay, fetchViaOfficialRelay, officialRelayEnabled } from './official-vm-transport.mjs'
 import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
-import { SHARED_RULES } from './shared-rules.mjs'
 
-export const TWSE_NO_DATA_STATUS = SHARED_RULES.twse.no_data_status
+export const TWSE_NO_DATA_STATUS = '很抱歉，沒有符合條件的資料!'
 
 const HERE = path.dirname(new URL(import.meta.url).pathname)
 export const podcastDir = path.resolve(HERE, '../..')

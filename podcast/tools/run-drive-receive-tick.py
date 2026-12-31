@@ -14,9 +14,6 @@ def module(name, source):
     value = importlib.util.module_from_spec(spec); spec.loader.exec_module(value); return value
 
 
-_SHARED_RULES = module('shared_rules', Path(__file__).resolve().parent / 'lib' / 'shared_rules.py').SHARED_RULES
-
-
 def safe(value):
     if not isinstance(value, (str, Path)): raise ValueError('RUNTIME_UNSAFE_PATH')
     path = Path(value)
@@ -38,7 +35,7 @@ def verify_release(contract_path, env=None):
     raw = manifest_path.read_bytes(); manifest = json.loads(raw)
     if hashlib.sha256(raw).hexdigest() != env.get('PODCAST_VM_MANIFEST_SHA256'):
         raise ValueError('RUNTIME_MANIFEST_PIN_MISMATCH')
-    if manifest.get('schema') != _SHARED_RULES['versions']['vm_runtime_manifest'] or not manifest.get('files'): raise ValueError('RUNTIME_MANIFEST_INVALID')
+    if manifest.get('schema') != 'podcast-vm-runtime/v1' or not manifest.get('files'): raise ValueError('RUNTIME_MANIFEST_INVALID')
     pins = {}
     for row in manifest['files']:
         rel = Path(row['path'])
@@ -67,7 +64,7 @@ def verify_release(contract_path, env=None):
     if contract_path != ROOT/'deploy/drive-candidate-runtime.production.json' or str(contract_path.relative_to(ROOT)) not in pins:
         raise ValueError('RUNTIME_CONTRACT_NOT_PINNED')
     contract = json.loads(contract_path.read_bytes())
-    if contract.get('schema') != _SHARED_RULES['versions']['drive_candidate_runtime'] or contract.get('identity') != IDENTITY or contract.get('host') != 'Mac-mini':
+    if contract.get('schema') != 'drive-candidate-runtime/v1' or contract.get('identity') != IDENTITY or contract.get('host') != 'Mac-mini':
         raise ValueError('RUNTIME_CONTRACT_INVALID')
     if safe(contract['podcast_dir']) != ROOT/'podcast': raise ValueError('RUNTIME_EXECUTION_ROOT_MISMATCH')
     for key in ('candidate_root', 'received_root', 'state_root', 'lock_path', 'node_binary'): safe(contract[key])

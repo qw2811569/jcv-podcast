@@ -320,7 +320,7 @@
     },
     "podcast/tools/lib/shared_rules.py": {
       "version": "both",
-      "caller": "podcast/tools/build-ambush-data.py, discover-drive-deliveries.py, run-drive-receive-tick.py, run-tuesday-scorecard-tick.py"
+      "caller": "podcast/tools/build-ambush-data.py"
     },
     "podcast/tools/lib/transcript-drive-adapter.py": {
       "version": "both",

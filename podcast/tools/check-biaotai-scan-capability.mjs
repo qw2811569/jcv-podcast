@@ -21,11 +21,10 @@ import {
 } from './lib/q1-sector-confirmation.mjs'
 
 import { auditPublicSeatPolicy, policyPathForEpisode, seatSnapshotBindings } from './lib/biaotai-seat-policy.mjs'
-import { SHARED_RULES } from './lib/shared-rules.mjs'
 
-const EXPECTED_RULE_VERSION = SHARED_RULES.versions.biaotai_rule_a2
-const EXPECTED_A3_RULE_VERSION = SHARED_RULES.versions.biaotai_rule_a3
-const EXPECTED_Q2_POLICY_VERSION = SHARED_RULES.versions.q2_entry_policy
+const EXPECTED_RULE_VERSION = 'v5.1-a2-provisional-r1-2026-08-15'
+const EXPECTED_A3_RULE_VERSION = 'v5.2-a3-sector-first-r1-2026-08-23'
+const EXPECTED_Q2_POLICY_VERSION = 'q2-entry-r1-2026-08-14'
 const EXPECTED_POLICY_VERSION = 'q34-r6-2026-08-09'
 const toolsDir = path.dirname(new URL(import.meta.url).pathname)
 const podcastDir = path.resolve(toolsDir, '..')
@@ -634,7 +633,7 @@ if (q2BaselineProblem) {
     errors,
   )
 }
-const expectedPublicPolicyVersion = Number(epArg.slice(2)) >= 64 ? SHARED_RULES.versions.r065_policy_version : EXPECTED_POLICY_VERSION
+const expectedPublicPolicyVersion = Number(epArg.slice(2)) >= 64 ? 'q34-r7-2026-10-11' : EXPECTED_POLICY_VERSION
 if (policy.policy_version !== expectedPublicPolicyVersion) {
   errors.push(
     `canonical policy_version 必須是 ${expectedPublicPolicyVersion}，實為 ${String(policy.policy_version)}`,
@@ -771,7 +770,7 @@ if (scan.selection_snapshot_sha256 !== expectedSelectionSnapshotHash) {
 }
 
 const receipt = scan.selection_preflight
-if (receipt?.contract_version !== SHARED_RULES.versions.selected_prefix_preflight ||
+if (receipt?.contract_version !== 'selected-prefix-preflight-v1' ||
     receipt?.gate !== 'PASS') {
   errors.push('selected-prefix preflight 缺失或未 PASS（PENDING/FAIL 一律 fail-closed）')
 } else {

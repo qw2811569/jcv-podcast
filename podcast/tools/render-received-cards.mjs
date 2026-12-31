@@ -12,7 +12,6 @@ import { checkCardKit } from './check-card-kit.mjs'
 import { GENERIC_QA_FN, evaluateGeneric } from './lib/card-qa-base.mjs'
 import { playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
 import { seriesProfileFromName, seriesHtmlFilename, seriesCardFilename } from './lib/weekly-taiwan-watch.mjs'
-import { SHARED_RULES } from './lib/shared-rules.mjs'
 
 const kit = fileURLToPath(new URL('../card-kit/', import.meta.url))
 const repo = fileURLToPath(new URL('../../', import.meta.url))
@@ -37,7 +36,7 @@ function regularBytes(file) {
 
 export function readCardReceipt(receiptPath) {
   const receiptFile = safePath(receiptPath), raw = regularBytes(receiptFile), receipt = JSON.parse(raw)
-  insist(receipt.schema === SHARED_RULES.versions.drive_card_receive && receipt.complete === true, 'CARD_RECEIPT_NOT_COMPLETE')
+  insist(receipt.schema === 'drive-card-receive/v1' && receipt.complete === true, 'CARD_RECEIPT_NOT_COMPLETE')
   insist(/^ep[1-9]\d*$/u.test(receipt.episode) && Number.isSafeInteger(receipt.revision) && receipt.revision >= 0, 'CARD_RECEIPT_IDENTITY')
   insist(Array.isArray(receipt.files) && receipt.files.length === 2
     && new Set(receipt.files.map(row => row.name)).size === 2
