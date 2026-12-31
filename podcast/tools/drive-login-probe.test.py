@@ -2,7 +2,7 @@
 """Offline tests for the daily Drive login probe in run-drive-receive-tick.py."""
 import sys
 sys.dont_write_bytecode = True
-import contextlib, datetime as dt, importlib.util, io, json, os, socket, stat, tempfile, time, unittest, urllib.error, urllib.request
+import contextlib, datetime as dt, importlib.util, io, json, os, socket, stat, tempfile, time, unittest, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from unittest.mock import patch
 
@@ -36,9 +36,12 @@ class _Resp:
 
 class StubOpener:
     def __init__(self, handler):
-        self.calls, self.handler = [], handler
+        self.calls, self.timeouts, self.handler = [], [], handler
     def open(self, request, timeout=None):
-        self.calls.append((request.get_method(), request.full_url))
+        path = urllib.parse.urlsplit(request.full_url).path
+        label = 'token' if path == '/token' else ('outbox' if path == '/drive/v3/files/' + discover_mod.OUTBOX_ID else 'other')
+        self.calls.append((request.get_method(), label))
+        self.timeouts.append(timeout)
         return self.handler(request, timeout)
 
 class DriveLoginProbeTests(unittest.TestCase):
@@ -108,6 +111,17 @@ class DriveLoginProbeTests(unittest.TestCase):
         self.assertEqual(list(path.parent.glob('*.tmp')), [])
         return data
 
+    def test_constants_and_remaining_http_timeout(self):
+        self.assertEqual(tick.PROBE_START_TIME, dt.time(7, 0))
+        self.assertEqual(tick.PROBE_RETRY_SECONDS, 3600)
+        self.assertEqual(tick.PROBE_TIMEOUT_SECONDS, 20.0)
+        self.assertEqual(tick.PROBE_CONNECT_SECONDS, 15.0)
+        opener = StubOpener(self._ok_handler)
+        self.assertEqual(self._run_with('2027-01-05T07:05:00+08:00', opener, timeout=4.0)[1]['status'], 'OUTSIDE_WINDOW')
+        self._assert_probe(self.probe, True, '')
+        self.assertTrue(opener.timeouts)
+        self.assertTrue(all(isinstance(t, (int, float)) and 0 < t <= 3.0 for t in opener.timeouts), opener.timeouts)
+
     def test_success_skip_same_day_and_cross_day(self):
         opener = StubOpener(self._ok_handler)
         # Before 07:00 Taipei: skipped
@@ -116,15 +130,13 @@ class DriveLoginProbeTests(unittest.TestCase):
         # Outside window after 07:00 (Tuesday): probes and succeeds
         self.assertEqual(self._run_with('2027-01-05T07:05:00+08:00', opener)[1]['status'], 'OUTSIDE_WINDOW')
         first = self._assert_probe(self.probe, True, '')
-        self.assertEqual(len(opener.calls), 2)
-        self.assertEqual(opener.calls[1][0], 'GET')
-        self.assertIn('/drive/v3/files/' + discover_mod.OUTBOX_ID, opener.calls[1][1])
+        self.assertEqual(opener.calls, [('POST', 'token'), ('GET', 'outbox')])
         # Same day already ok: true -> skips (outside and inside window)
         self.assertEqual(self._run_with('2027-01-05T07:10:00+08:00', opener)[1]['status'], 'OUTSIDE_WINDOW')
         self.assertEqual(self._run_with('2027-01-06T14:00:00+08:00', opener, probe_path=self.root / 'unused.json')[1]['status'], 'DELIVERED')
         self.assertEqual(self._run_with('2027-01-05T14:00:00+08:00', opener, probe_path=self.probe,
                                         drive_factory=lambda: self.fail('must skip'))[1]['status'], 'OUTSIDE_WINDOW')
-        self.assertEqual(len(opener.calls), 4)
+        self.assertEqual(opener.calls, [('POST', 'token'), ('GET', 'outbox'), ('POST', 'token'), ('GET', 'outbox')])
         # Cross-day: before 07:00 skips, at 07:00 reconnects
         opener2 = StubOpener(self._ok_handler)
         self.assertEqual(self._run_with('2027-01-06T06:59:00+08:00', opener2)[1]['status'], 'OUTSIDE_WINDOW')
@@ -133,10 +145,26 @@ class DriveLoginProbeTests(unittest.TestCase):
         second = self._assert_probe(self.probe, True, '')
         self.assertNotEqual(first['checked_at_utc'], second['checked_at_utc'])
 
-    def test_invalid_grant_network_timeout_and_retry_throttle(self):
+    def test_future_timestamp_reconnects_for_ok_and_failure(self):
+        self.probe.parent.mkdir(parents=True, exist_ok=True)
+        for prev_ok in (True, False):
+            self.probe.write_text(json.dumps({
+                'schema': 'jcv.drive-login-probe/v1',
+                'checked_at_utc': '2027-01-06T08:00:00+00:00',
+                'ok': prev_ok,
+                'reason': '' if prev_ok else 'TOKEN_REFRESH_TRANSPORT',
+            }))
+            opener = StubOpener(self._ok_handler)
+            rc, res = self._run_with('2027-01-06T14:00:00+08:00', opener, probe_path=self.probe, via_main=True)
+            self.assertEqual((rc, res['status']), (0, 'DELIVERED'))
+            self.assertEqual(opener.calls, [('POST', 'token'), ('GET', 'outbox')])
+            data = self._assert_probe(self.probe, True, '')
+            self.assertEqual(data['checked_at_utc'], '2027-01-06T06:00:00+00:00')
+
+    def test_invalid_grant_network_urlerror_timeout_and_retry_throttle(self):
         # invalid_grant vs network down must use distinct codes; receive still succeeds via main()
         def grant_err(req, timeout):
-            raise urllib.error.HTTPError(req.full_url, 400, 'Bad Request', {}, io.BytesIO(b'{"error":"invalid_grant"}'))
+            return _Resp(400, {'error': 'invalid_grant'})
         rc, res = self._run_with('2027-01-06T14:00:00+08:00', StubOpener(grant_err),
                                  probe_path=self.probe, via_main=True)
         self.assertEqual((rc, res['status']), (0, 'DELIVERED'))
@@ -149,7 +177,7 @@ class DriveLoginProbeTests(unittest.TestCase):
         opener_ok = StubOpener(self._ok_handler)
         self.assertEqual(self._run_with('2027-01-06T15:00:00+08:00', opener_ok, probe_path=self.probe)[1]['status'], 'DELIVERED')
         self._assert_probe(self.probe, True, '')
-        self.assertEqual(len(opener_ok.calls), 2)
+        self.assertEqual(opener_ok.calls, [('POST', 'token'), ('GET', 'outbox')])
         # Network down (distinct from invalid_grant)
         self.probe.unlink()
         def net_err(req, timeout): raise urllib.error.URLError('network down')
@@ -157,15 +185,64 @@ class DriveLoginProbeTests(unittest.TestCase):
         self.assertEqual((rc, res['status']), (0, 'DELIVERED'))
         net_data = self._assert_probe(self.probe, False, 'TOKEN_REFRESH_TRANSPORT')
         self.assertNotEqual(grant_data['reason'], net_data['reason'])
-        # Timeout bounded by probe_timeout
+        # URLError wrapping TimeoutError before deadline -> DRIVE_PROBE_TIMEOUT
         self.probe.unlink()
-        def slow(req, timeout): time.sleep(0.5); return self._ok_handler(req, timeout)
-        t0 = time.monotonic()
-        rc, res = self._run_with('2027-01-06T17:00:00+08:00', StubOpener(slow),
-                                 probe_path=self.probe, timeout=0.1, via_main=True)
-        self.assertLess(time.monotonic() - t0, 0.45)
+        def url_timeout(req, timeout): raise urllib.error.URLError(TimeoutError('timed out'))
+        rc, res = self._run_with('2027-01-06T16:30:00+08:00', StubOpener(url_timeout),
+                                 probe_path=self.probe, timeout=5.0, via_main=True)
         self.assertEqual((rc, res['status']), (0, 'DELIVERED'))
         self._assert_probe(self.probe, False, 'DRIVE_PROBE_TIMEOUT')
+        # Slow connect bounded by connect budget and still writes timeout before total deadline
+        self.probe.unlink()
+        release = __import__('threading').Event()
+        self.addCleanup(release.set)
+        def slow(req, timeout): release.wait(2.0); return self._ok_handler(req, timeout)
+        t0 = time.monotonic()
+        rc, res = self._run_with('2027-01-06T17:00:00+08:00', StubOpener(slow),
+                                 probe_path=self.probe, timeout=0.6, via_main=True)
+        self.assertLess(time.monotonic() - t0, 1.0)
+        self.assertEqual((rc, res['status']), (0, 'DELIVERED'))
+        self._assert_probe(self.probe, False, 'DRIVE_PROBE_TIMEOUT')
+
+    def test_shared_budget_caps_slow_read_and_slow_write(self):
+        with patch.object(tick, '_write_probe_result', side_effect=lambda *a: time.sleep(0.8)):
+            t0 = time.monotonic()
+            rc, res = self._run_with('2027-01-06T14:00:00+08:00', StubOpener(self._ok_handler),
+                                     probe_path=self.probe, timeout=0.1, via_main=True)
+            self.assertLess(time.monotonic() - t0, 0.45)
+            self.assertEqual((rc, res['status']), (0, 'DELIVERED'))
+        with patch.object(tick, '_probe_needed', side_effect=lambda *a: time.sleep(0.8)):
+            t0 = time.monotonic()
+            rc, res = self._run_with('2027-01-06T14:05:00+08:00', StubOpener(self._ok_handler),
+                                     probe_path=self.probe, timeout=0.1, via_main=True)
+            self.assertLess(time.monotonic() - t0, 0.45)
+            self.assertEqual((rc, res['status']), (0, 'DELIVERED'))
+
+    def test_worker_base_exception_isolated_and_main_propagates(self):
+        class _OkDrive:
+            def close(self): pass
+        for exc_cls in (KeyboardInterrupt, SystemExit):
+            with self.subTest(exc=exc_cls.__name__):
+                if self.probe.exists(): self.probe.unlink()
+                calls = []
+                def boom_once(exc_cls=exc_cls, calls=calls):
+                    calls.append(1)
+                    if len(calls) == 1: raise exc_cls('worker-' + SECRET_MARK)
+                    return _OkDrive()
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    rc, res = self._run_with('2027-01-06T14:00:00+08:00', StubOpener(self._ok_handler),
+                                             probe_path=self.probe, drive_factory=boom_once, via_main=True)
+                self.assertEqual((rc, res['status']), (0, 'DELIVERED'))
+                self.assertEqual(len(calls), 2)
+                self.assertNotIn(SECRET_MARK, err.getvalue())
+                self.assertNotIn('Traceback', err.getvalue())
+                self._assert_probe(self.probe, False, 'RUNTIME_INPUT_OR_TRANSPORT_ERROR')
+        # Main-thread KeyboardInterrupt must propagate
+        with patch.object(tick.threading.Thread, 'join', side_effect=KeyboardInterrupt('main-interrupt')):
+            with self.assertRaises(KeyboardInterrupt):
+                tick.probe_drive_login(self.contract, dt.datetime.fromisoformat('2027-01-06T14:00:00+08:00'),
+                                       probe_path=self.probe, drive_factory=lambda: _OkDrive(), timeout=1.0)
 
     def test_corrupt_file_unwritable_path_and_unknown_error(self):
         # Corrupt / half-written file triggers re-probe and atomic replacement
@@ -187,7 +264,7 @@ class DriveLoginProbeTests(unittest.TestCase):
             def close(self): pass
         def leaky_once():
             calls.append(1)
-            if len(calls) == 1: raise RuntimeError('secret@example.com /Users/x token=' + SECRET_MARK)
+            if len(calls) == 1: raise RuntimeError('private-marker /Users/x token=' + SECRET_MARK)
             return _OkDrive()
         rc, res = self._run_with('2027-01-06T14:10:00+08:00', StubOpener(self._ok_handler),
                                  probe_path=self.probe, drive_factory=leaky_once, via_main=True)

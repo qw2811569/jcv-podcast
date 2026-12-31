@@ -2,7 +2,7 @@
 """Formal-only discover -> 07 tick. No model turns; source preparation is not activation."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, datetime, fcntl, hashlib, importlib.util, json, os, re, stat, subprocess, tempfile, threading, time, urllib.request
+import argparse, datetime, fcntl, hashlib, importlib.util, json, os, re, socket, stat, subprocess, tempfile, threading, time, urllib.error, urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -517,11 +517,12 @@ def run_friday_published_step(contract, now, *, drive_factory=None, send_alert=N
 PROBE_SCHEMA = 'jcv.drive-login-probe/v1'
 PROBE_START_TIME = datetime.time(7, 0)
 PROBE_RETRY_SECONDS = 3600
+PROBE_CONNECT_SECONDS = 15.0
 PROBE_TIMEOUT_SECONDS = 20.0
 
 
 def probe_reason(error):
-    if isinstance(error, TimeoutError): return 'DRIVE_PROBE_TIMEOUT'
+    if isinstance(error, (TimeoutError, socket.timeout)): return 'DRIVE_PROBE_TIMEOUT'
     code = stop_reason(error)
     if code == 'TOKEN_REFRESH_REJECTED' and google_reason(error) == 'invalid_grant':
         return 'TOKEN_INVALID_GRANT'
@@ -544,9 +545,10 @@ def _probe_needed(path, now_utc, tz):
         checked = datetime.datetime.fromisoformat(checked_raw[:-1] + '+00:00' if checked_raw.endswith('Z') else checked_raw)
         if checked.tzinfo is None: return True
         checked_utc = checked.astimezone(datetime.timezone.utc)
-        if prev['ok']: return checked_utc.astimezone(tz).date() != local.date()
         elapsed = (now_utc - checked_utc).total_seconds()
-        return elapsed >= PROBE_RETRY_SECONDS or elapsed < 0
+        if elapsed < 0: return True
+        if prev['ok']: return checked_utc.astimezone(tz).date() != local.date()
+        return elapsed >= PROBE_RETRY_SECONDS
     except (OSError, ValueError, UnicodeError):
         return True
 
@@ -572,45 +574,73 @@ def probe_drive_login(contract, now, *, probe_path=None, drive_factory=None, tim
     try:
         tz = ZoneInfo(contract['window']['timezone'])
         now_utc = now.astimezone(datetime.timezone.utc)
+        if now_utc.astimezone(tz).time() < PROBE_START_TIME: return
         path = Path(os.path.expanduser('~/.local/state/jcv-podcast/drive-login-probe.json')) if probe_path is None else Path(probe_path)
-        if not _probe_needed(path, now_utc, tz): return
         budget = PROBE_TIMEOUT_SECONDS if timeout is None else float(timeout)
-        deadline = time.monotonic() + budget
-        outcome = {}
-        def worker():
-            drive = None
+        total_deadline = time.monotonic() + budget
+        connect_budget = min(PROBE_CONNECT_SECONDS, budget * 0.75)
+        def outer():
             try:
-                factory = drive_factory or module('drive_api_reader', ROOT/'podcast/tools/lib/drive-api-reader.py').open_reader
-                outbox_id = module('drive_discovery', ROOT/'podcast/tools/discover-drive-deliveries.py').OUTBOX_ID
-                drive = factory()
-                if hasattr(drive, 'drive') and hasattr(drive.drive, 'read_retries'):
-                    drive.drive.read_retries = 0; drive.drive.backoff = 0
-                if hasattr(drive, 'http') and hasattr(drive.http, 'request'):
-                    orig_request = drive.http.request
-                    def bounded_request(method, url, headers=None, body=None):
-                        rem = deadline - time.monotonic()
-                        if rem <= 0: raise ValueError('DRIVE_PROBE_TIMEOUT')
-                        drive.http.timeout = max(0.01, rem)
-                        return orig_request(method, url, headers, body)
-                    drive.http.request = bounded_request
-                drive.metadata(outbox_id)
-                outcome['ok'] = True
-            except Exception as error:
-                outcome['error'] = error; outcome['ok'] = False
-            finally:
-                if drive is not None:
-                    try: drive.close()
-                    except Exception: pass
-        thread = threading.Thread(target=worker, daemon=True)
-        thread.start(); thread.join(max(0.0, deadline - time.monotonic()))
-        if thread.is_alive() or 'ok' not in outcome: ok, reason = False, 'DRIVE_PROBE_TIMEOUT'
-        elif outcome['ok']: ok, reason = True, ''
-        else:
-            reason = probe_reason(outcome['error'])
-            if time.monotonic() >= deadline - min(0.05, budget * 0.25) and reason in ('TOKEN_REFRESH_TRANSPORT', 'DRIVE_READ_FAILED'):
-                reason = 'DRIVE_PROBE_TIMEOUT'
-            ok = False
-        _write_probe_result(path, now_utc, ok, reason)
+                if not _probe_needed(path, now_utc, tz): return
+                connect_deadline = min(total_deadline, time.monotonic() + connect_budget)
+                outcome = {}
+                timed_out = [False]
+                def connect_worker():
+                    drive = None
+                    try:
+                        factory = drive_factory or module('drive_api_reader', ROOT/'podcast/tools/lib/drive-api-reader.py').open_reader
+                        outbox_id = module('drive_discovery', ROOT/'podcast/tools/discover-drive-deliveries.py').OUTBOX_ID
+                        drive = factory()
+                        if hasattr(drive, 'drive') and hasattr(drive.drive, 'read_retries'):
+                            drive.drive.read_retries = 0; drive.drive.backoff = 0
+                        if hasattr(drive, 'http') and hasattr(drive.http, 'opener'):
+                            orig_opener = drive.http.opener
+                            class _TimeoutWatchOpener:
+                                def open(self, request, timeout=None):
+                                    try:
+                                        return orig_opener.open(request, timeout=timeout)
+                                    except (TimeoutError, socket.timeout):
+                                        timed_out[0] = True
+                                        raise
+                                    except urllib.error.URLError as err:
+                                        err_reason = getattr(err, 'reason', None)
+                                        if isinstance(err_reason, (TimeoutError, socket.timeout)) or type(err_reason).__name__ in ('TimeoutError', 'timeout'):
+                                            timed_out[0] = True
+                                        raise
+                            drive.http.opener = _TimeoutWatchOpener()
+                        if hasattr(drive, 'http') and hasattr(drive.http, 'request'):
+                            orig_request = drive.http.request
+                            def bounded_request(method, url, headers=None, body=None):
+                                timed_out[0] = False
+                                rem = connect_deadline - time.monotonic()
+                                if rem <= 0: raise ValueError('DRIVE_PROBE_TIMEOUT')
+                                drive.http.timeout = max(0.01, rem)
+                                return orig_request(method, url, headers, body)
+                            drive.http.request = bounded_request
+                        drive.metadata(outbox_id)
+                        outcome['ok'] = True
+                    except BaseException as error:
+                        outcome['error'] = error; outcome['ok'] = False
+                    finally:
+                        if drive is not None:
+                            try: drive.close()
+                            except BaseException: pass
+                connect_thread = threading.Thread(target=connect_worker, daemon=True)
+                connect_thread.start(); connect_thread.join(max(0.0, connect_deadline - time.monotonic()))
+                if connect_thread.is_alive() or 'ok' not in outcome: ok, reason = False, 'DRIVE_PROBE_TIMEOUT'
+                elif outcome['ok']: ok, reason = True, ''
+                else:
+                    reason = 'DRIVE_PROBE_TIMEOUT' if timed_out[0] else probe_reason(outcome['error'])
+                    if time.monotonic() >= connect_deadline - min(0.05, connect_budget * 0.25) and reason in ('TOKEN_REFRESH_TRANSPORT', 'DRIVE_READ_FAILED'):
+                        reason = 'DRIVE_PROBE_TIMEOUT'
+                    ok = False
+                if time.monotonic() < total_deadline:
+                    _write_probe_result(path, now_utc, ok, reason)
+            except BaseException:
+                pass
+        outer_thread = threading.Thread(target=outer, daemon=True)
+        outer_thread.start()
+        outer_thread.join(max(0.0, total_deadline - time.monotonic()))
     except Exception:
         pass
 
