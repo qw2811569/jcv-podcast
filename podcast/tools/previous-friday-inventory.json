@@ -639,6 +639,7 @@
     "tools/post-close-trigger.mjs",
     "tools/post-close-trigger.sh",
     "tools/lib/postclose-step-result.mjs",
+    "tools/lib/post-close/deadline-child.mjs",
     "tools/lib/post-close/runtime.mjs",
     "tools/lib/post-close/witness-alert.mjs",
     "tools/lib/post-close/retry-collect.mjs",
