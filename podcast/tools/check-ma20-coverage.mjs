@@ -21,6 +21,7 @@ import fs from 'node:fs'
 import crypto from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
 
 const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
@@ -207,7 +208,7 @@ function loadTwseCalendar(calendar) {
     }
     addCalendarEvent(calendar, stockId, {
       date,
-      cash: number(row[indexes['權值+息值']]) ?? 0,
+      cash: parseOfficialNumber(row[indexes['權值+息值']], { table: 'TWSE TWT49U', field: '權值+息值' }),
       ratio: reference / before,
     })
   }
@@ -244,13 +245,14 @@ function loadTpexLiveCalendar(calendar) {
     sourceDates.push(date)
     const stockId = String(row?.SecuritiesCompanyCode ?? '').trim()
     if (!/^\d{4}$/u.test(stockId) || date < winStart || date > winEnd) continue
-    const cash = number(row.CashDividend)
-    const stockRatio = number(row.StockDividendRatio)
-    const subRatio = number(row.SubscriptionRatioToNewSharesIssued)
-    const subPrice = number(row.SubscriptionPricePerShare)
-    if ([cash, stockRatio, subRatio, subPrice].some((value) => value == null || value < 0)) {
-      throw new Error(`TPEx live ${stockId} ${weekdayDate(date)} 公司行動數值缺漏或為負`)
-    }
+    const cash = parseOfficialNumber(row.CashDividend, { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' })
+    const stockRatio = parseOfficialNumber(row.StockDividendRatio, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' })
+    const subRatio = parseOfficialNumber(row.SubscriptionRatioToNewSharesIssued, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionRatioToNewSharesIssued' })
+    const subPrice = parseOfficialNumber(row.SubscriptionPricePerShare, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionPricePerShare' })
+    validateCorporateActionNumbers(
+      { cash_dividend: cash, stock_dividend_ratio: stockRatio, subscription_ratio: subRatio, subscription_price: subPrice },
+      { table: 'TPEx tpex_exright_prepost', rawValues: { subscription_price: row.SubscriptionPricePerShare } },
+    )
     addCalendarEvent(calendar, stockId, { date, cash, ratio: null, stockRatio, subRatio, subPrice })
     rowCount += 1
   }

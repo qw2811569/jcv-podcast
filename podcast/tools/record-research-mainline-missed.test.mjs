@@ -515,7 +515,7 @@ function simulationFetcher({ file }) {
       fields: ['報酬指數', '收盤指數'], data: [['發行量加權股價報酬指數', '100']] }] }
     else if (key.includes('twse_actions')) json = { ...base, strDate: '20261224',
       fields: ['資料日期', '股票代號', '權值+息值', '權/息', '詳細資料'] }
-    else if (key.includes('exright')) json = [{ SecuritiesCompanyCode: other, ExRrightsExDividendDate: '1150102' }]
+    else if (key.includes('exright')) json = [{ SecuritiesCompanyCode: other, ExRrightsExDividendDate: '1150102', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }]
     else if (key.includes('twseReduction')) json = { ...base, title: '上市公司減資恢復買賣參考價格' }
     else if (key.includes('twsePar')) json = { ...base, title: '上市公司變更股票面額恢復買賣參考價格',
       params: { action: 'TWTB8U', startDate: base.strDate, endDate: base.endDate, response: 'json' } }

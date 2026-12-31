@@ -33,6 +33,7 @@ import { isOrdinaryShare, runCanary, rule as ordinaryRule } from './lib/ordinary
 import { resolveTpexQuote } from './lib/market-pack-quote-raw.mjs'
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { tradingSessionDates } from './lib/sector-card-window.mjs'
+import { parseOfficialNumber } from './lib/strict-number.mjs'
 
 const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : d }
 const episode = parseEpisodeArg(arg('--episode'))
@@ -118,9 +119,10 @@ async function quotesTwse(iso) {
   const iC = colIndex(t.fields, '證券代號'), iN = colIndex(t.fields, '證券名稱')
   const iClose = colIndex(t.fields, '收盤價'), iVal = colIndex(t.fields, '成交金額')
   const out = new Map()
+  const turnoverField = String(t.fields[iVal] ?? '成交金額')
   for (const r of t.data) {
     const code = String(r[iC]).trim()
-    out.set(code, { name: String(r[iN]).trim(), close: num(r[iClose]), turnover: num(r[iVal]) })
+    out.set(code, { name: String(r[iN]).trim(), close: num(r[iClose]), turnover: num(r[iVal]), turnoverRaw: r[iVal], turnoverField })
   }
   return out
 }
@@ -144,9 +146,10 @@ async function quotesTpex(iso) {
   const iC = colIndex(t.fields, '代號', '股票代號'), iN = colIndex(t.fields, '名稱', '股票名稱')
   const iClose = colIndex(t.fields, '收盤', '收盤價'), iVal = colIndex(t.fields, '成交金額(元)', '成交金額')
   const out = new Map()
+  const turnoverField = String(t.fields[iVal] ?? '成交金額(元)')
   for (const r of t.data) {
     const code = String(r[iC]).trim()
-    out.set(code, { name: String(r[iN]).trim(), close: num(r[iClose]), turnover: num(r[iVal]) })
+    out.set(code, { name: String(r[iN]).trim(), close: num(r[iClose]), turnover: num(r[iVal]), turnoverRaw: r[iVal], turnoverField })
   }
   return out
 }
@@ -282,7 +285,11 @@ for (const mk of ['twse', 'tpex']) {
       if (pct === null) { status = 'bad_baseline'; excluded.push({ code, stage: 'return', reason: 'bad_baseline' }) }
       else returnEligible += 1
     }
-    const eligible = status === 'ok' && (e.turnover ?? 0) >= MIN_TURNOVER
+    const turnoverNtd = parseOfficialNumber(e.turnoverRaw, {
+      table: mk === 'twse' ? 'TWSE MI_INDEX' : 'TPEx dailyQuotes',
+      field: e.turnoverField ?? (mk === 'twse' ? '成交金額' : '成交金額(元)'),
+    })
+    const eligible = status === 'ok' && turnoverNtd >= MIN_TURNOVER
     if (status === 'ok' && !eligible) excluded.push({ code, stage: 'liquidity', reason: `turnover<${MIN_TURNOVER}` })
     if (eligible) liquidityEligible += 1
     rows.push({
@@ -294,7 +301,7 @@ for (const mk of ['twse', 'tpex']) {
         debug_raw_return_pct: rawPct === null ? null : Math.round(rawPct * 1_000_000) / 1_000_000,
         return_basis: actions.length ? 'total_return_adjusted' : 'total_return',
         corporate_actions: actions,
-        return_status: status, turnover_ntd: Math.round(e.turnover ?? 0), eligible },
+        return_status: status, turnover_ntd: Math.round(turnoverNtd), eligible },
       memberships: {
         leader_topic_id: membership.id,
         leader_topic_label: membership.label,

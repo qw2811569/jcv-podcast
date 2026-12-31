@@ -25,7 +25,7 @@ function sectorFixture(t) {
   const write = (file, body) => fs.writeFileSync(path.join(root, file), JSON.stringify(body))
   const cache = (key, body) => write(`.cache/official/${key}.json`, body)
   for (const dir of ['tools/lib', 'data', '.cache/official']) fs.mkdirSync(path.join(root, dir), { recursive: true })
-  for (const file of ['collect-sector-board', 'check-sector-board', 'lib/market-fetch', 'lib/official-vm-transport',
+  for (const file of ['collect-sector-board', 'check-sector-board', 'lib/market-fetch', 'lib/strict-number', 'lib/official-vm-transport',
     'lib/ordinary-share', 'lib/market-pack-quote-raw', 'lib/slot-params', 'lib/sector-card-window']) {
     const name = `tools/${file}.mjs`
     fs.copyFileSync(path.join(podcastDir, name), path.join(root, name))
@@ -47,7 +47,14 @@ function sectorFixture(t) {
   cache('twse_master', [{ 公司代號: '9999', 出表日期: '1150821' }])
   cache('tpex_master', [{ SecuritiesCompanyCode: '9998', Date: '1150821' }])
   cache('twse_newlisting', { fields: ['公司代號', '公司簡稱', '股票上市買賣日期'], data: [] })
-  cache('tpex_exright_prepost', [{ SecuritiesCompanyCode: '9998', ExRrightsExDividendDate: '1150819', CashDividend: 2 }])
+  cache('tpex_exright_prepost', [{
+    SecuritiesCompanyCode: '9998',
+    ExRrightsExDividendDate: '1150819',
+    CashDividend: '2',
+    StockDividendRatio: '0',
+    SubscriptionRatioToNewSharesIssued: '0',
+    SubscriptionPricePerShare: '0',
+  }])
   const run = (...args) => spawnSync(process.execPath, args, {
     cwd: root, env: { ...process.env, PODCAST_OFFICIAL_OFFLINE: '1' }, encoding: 'utf8',
   })
@@ -55,7 +62,7 @@ function sectorFixture(t) {
     cache('twse_exright_20260814_20260821', body)
     return run('tools/collect-sector-board.mjs', '--episode', 'ep85', '--baseline', baseline, '--end', end, '--out', root)
   }
-  return { root, collect, run }
+  return { root, collect, run, cache }
 }
 
 const noActions = { stat: '很抱歉，沒有符合條件的資料!' }
@@ -93,6 +100,32 @@ test('TWT49U 缺欄、其他狀態、無資料卻有列都不能產榜', t => {
     const result = collect(body)
     assert.equal(result.status, 1, result.stderr)
     assert.match(result.stderr, reason)
+  }
+})
+
+test('TPEx tpex_exright_prepost 缺任一數值欄時，collect-sector-board 必須 exit 1、標出表名與欄名且不產榜', t => {
+  for (const missingField of [
+    'CashDividend',
+    'StockDividendRatio',
+    'SubscriptionRatioToNewSharesIssued',
+    'SubscriptionPricePerShare',
+  ]) {
+    const { root, collect, cache } = sectorFixture(t)
+    const row = {
+      SecuritiesCompanyCode: '9998',
+      ExRrightsExDividendDate: '1150819',
+      CashDividend: '2',
+      StockDividendRatio: '0',
+      SubscriptionRatioToNewSharesIssued: '0',
+      SubscriptionPricePerShare: '0',
+    }
+    delete row[missingField]
+    cache('tpex_exright_prepost', [row])
+    const result = collect(noActions)
+    assert.equal(result.status, 1, `${missingField} 缺欄應失敗：${result.stderr}`)
+    assert.match(result.stderr, /TPEx tpex_exright_prepost/)
+    assert.match(result.stderr, new RegExp(missingField))
+    assert.equal(fs.existsSync(path.join(root, 'sector-board.draft.json')), false)
   }
 })
 

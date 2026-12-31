@@ -826,7 +826,7 @@ function makeSimulationFetcher(root, { closedDates = new Set(['20261225', '20270
     } else if (key.includes('twse_actions')) {
       json = { ...base, strDate, endDate, fields: ['資料日期', '股票代號', '權值+息值', '權/息', '詳細資料'] }
     } else if (key.includes('exright')) {
-      json = [{ SecuritiesCompanyCode: '9999', ExRrightsExDividendDate: '1150102' }]
+      json = [{ SecuritiesCompanyCode: '9999', ExRrightsExDividendDate: '1150102', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }]
     } else if (key.includes('twseReduction')) {
       json = { ...base, title: '上市公司減資恢復買賣參考價格' }
     } else if (key.includes('twsePar')) {

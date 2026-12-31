@@ -16,6 +16,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { supportsOfficialRelay, fetchViaOfficialRelay, officialRelayEnabled } from './official-vm-transport.mjs'
+import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
 
 const HERE = path.dirname(new URL(import.meta.url).pathname)
 export const podcastDir = path.resolve(HERE, '../..')
@@ -394,13 +395,6 @@ const rocChineseToIso = (value) => {
   return m ? `${Number(m[1]) + 1911}-${m[2]}-${m[3]}` : null
 }
 
-const firstNumber = (value) => {
-  const match = String(value ?? '').replaceAll(',', '').match(/-?\d+(?:\.\d+)?/)
-  if (!match) return null
-  const parsed = Number(match[0])
-  return Number.isFinite(parsed) ? parsed : null
-}
-
 /**
  * 除權息還原總報酬。多事件按日期序處理，股利與認購款都依事件發生前持股數計。
  *
@@ -412,13 +406,18 @@ export function adjustedTotalReturnPct(startClose, endClose, events = []) {
   let cashflow = 0
   for (const event of [...events].sort((a, b) => String(a.date).localeCompare(String(b.date)))) {
     const heldBefore = shares
-    const cash = Number(event.cash_dividend ?? 0)
-    const stockRatio = Number(event.stock_dividend_ratio ?? 0)
-    const subscriptionRatio = Number(event.subscription_ratio ?? 0)
-    const subscriptionPrice = Number(event.subscription_price ?? 0)
-    cashflow += heldBefore * cash
-    cashflow -= heldBefore * subscriptionRatio * subscriptionPrice
-    shares = heldBefore * (1 + stockRatio + subscriptionRatio)
+    const validated = validateCorporateActionNumbers(
+      {
+        cash_dividend: parseOfficialNumber(event.cash_dividend, { table: 'corporate_action_event', field: 'cash_dividend', strictNumericType: true }),
+        stock_dividend_ratio: parseOfficialNumber(event.stock_dividend_ratio, { table: 'corporate_action_event', field: 'stock_dividend_ratio', strictNumericType: true }),
+        subscription_ratio: parseOfficialNumber(event.subscription_ratio, { table: 'corporate_action_event', field: 'subscription_ratio', strictNumericType: true }),
+        subscription_price: parseOfficialNumber(event.subscription_price, { table: 'corporate_action_event', field: 'subscription_price', strictNumericType: true }),
+      },
+      { table: 'corporate_action_event', rawValues: event },
+    )
+    cashflow += heldBefore * validated.cash_dividend
+    cashflow -= heldBefore * validated.subscription_ratio * validated.subscription_price
+    shares = heldBefore * (1 + validated.stock_dividend_ratio + validated.subscription_ratio)
   }
   return ((endClose * shares + cashflow) / startClose - 1) * 100
 }
@@ -494,7 +493,7 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
     const code = String(row[twseIndex.code] ?? '').trim()
     if (!date || date <= baseline || date > endDate || !/^[1-9]\d{3}$/.test(code)) continue
     const kind = String(row[twseIndex.kind] ?? '').trim()
-    let cash = num(row[twseIndex.value]) ?? 0
+    let cash = 0
     let stockRatio = 0
     let subscriptionRatio = 0
     let subscriptionPrice = 0
@@ -514,10 +513,14 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
       const detailRow = detail.json.data?.[0]
       if (!detailRow) throw new Error(`TWSE TWT49UDetail ${code} 無資料`)
       const detailMap = Object.fromEntries(detailFields.map((field, index) => [field, detailRow[index]]))
-      cash = firstNumber(detailMap['(每股配發現金股利)除息']) ?? 0
-      stockRatio = (firstNumber(detailMap['A. 按普通股股東持股比例每千股無償配股']) ?? 0) / 1000
-      subscriptionRatio = (firstNumber(detailMap['按股東持股比例每千股認購']) ?? 0) / 1000
-      subscriptionPrice = firstNumber(detailMap['每股認購金額']) ?? 0
+      cash = parseTwseDetailNumber(detailMap, '(每股配發現金股利)除息')
+      stockRatio = parseTwseDetailNumber(detailMap, 'A. 按普通股股東持股比例每千股無償配股') / 1000
+      subscriptionRatio = parseTwseDetailNumber(detailMap, '按股東持股比例每千股認購') / 1000
+      subscriptionPrice = parseTwseDetailNumber(detailMap, '每股認購金額')
+      validateCorporateActionNumbers(
+        { cash_dividend: cash, stock_dividend_ratio: stockRatio, subscription_ratio: subscriptionRatio, subscription_price: subscriptionPrice },
+        { table: 'TWSE TWT49UDetail', rawValues: { subscription_price: detailMap['每股認購金額'] } },
+      )
       sourceEvidenceId = `twse_corporate_action_detail_${code}_${date.replaceAll('-', '')}`
       sources.push({
         source_id: sourceEvidenceId,
@@ -526,6 +529,12 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
         returned_date: date,
         raw_sha256: detail.raw_sha256,
       })
+    } else {
+      cash = parseOfficialNumber(row[twseIndex.value], { table: 'TWSE TWT49U', field: '權值+息值' })
+      validateCorporateActionNumbers(
+        { cash_dividend: cash, stock_dividend_ratio: 0, subscription_ratio: 0, subscription_price: 0 },
+        { table: 'TWSE TWT49U', rawValues: { cash_dividend: row[twseIndex.value] } },
+      )
     }
     append('twse', code, {
       date,
@@ -543,12 +552,22 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
     const code = String(row.SecuritiesCompanyCode ?? '').trim()
     if (!date || date <= baseline || date > endDate || !/^[1-9]\d{3}$/.test(code)) continue
     liveKeys.add(`${code}:${date}`)
+    const cashDividend = parseOfficialNumber(row.CashDividend, { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' })
+    const stockDividendRatio = parseOfficialNumber(row.StockDividendRatio, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' })
+    const subscriptionRatio = parseOfficialNumber(row.SubscriptionRatioToNewSharesIssued, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionRatioToNewSharesIssued' })
+    const subscriptionPrice = parseOfficialNumber(row.SubscriptionPricePerShare, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionPricePerShare' })
+    const validated = validateCorporateActionNumbers(
+      {
+        cash_dividend: cashDividend,
+        stock_dividend_ratio: stockDividendRatio,
+        subscription_ratio: subscriptionRatio,
+        subscription_price: subscriptionPrice,
+      },
+      { table: 'TPEx tpex_exright_prepost', rawValues: { subscription_price: row.SubscriptionPricePerShare } },
+    )
     append('tpex', code, {
       date,
-      cash_dividend: num(row.CashDividend) ?? 0,
-      stock_dividend_ratio: num(row.StockDividendRatio) ?? 0,
-      subscription_ratio: num(row.SubscriptionRatioToNewSharesIssued) ?? 0,
-      subscription_price: num(row.SubscriptionPricePerShare) ?? 0,
+      ...validated,
       source_evidence_id: 'tpex_corporate_actions',
     })
   }
@@ -562,12 +581,18 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
       for (const event of codeEvents) {
         const date = String(event.date ?? '')
         if (!date || date <= baseline || date > endDate || liveKeys.has(`${code}:${date}`)) continue
+        const validated = validateCorporateActionNumbers(
+          {
+            cash_dividend: parseOfficialNumber(event.cash, { table: 'corporate_action_event', field: 'cash_dividend', strictNumericType: true }),
+            stock_dividend_ratio: parseOfficialNumber(event.stock_ratio, { table: 'corporate_action_event', field: 'stock_dividend_ratio', strictNumericType: true }),
+            subscription_ratio: parseOfficialNumber(event.sub_ratio, { table: 'corporate_action_event', field: 'subscription_ratio', strictNumericType: true }),
+            subscription_price: parseOfficialNumber(event.sub_price, { table: 'corporate_action_event', field: 'subscription_price', strictNumericType: true }),
+          },
+          { table: 'tpex-corporate-actions.json', rawValues: { subscription_price: event.sub_price } },
+        )
         append('tpex', code, {
           date,
-          cash_dividend: Number(event.cash ?? 0),
-          stock_dividend_ratio: Number(event.stock_ratio ?? 0),
-          subscription_ratio: Number(event.sub_ratio ?? 0),
-          subscription_price: Number(event.sub_price ?? 0),
+          ...validated,
           source_evidence_id: 'tpex_corporate_actions_ledger',
         })
         ledgerUsed.push(`${code}:${date}`)
@@ -709,10 +734,6 @@ export function colIndex(fields, ...candidates) {
   const norm = (s) => String(s).replace(/\s|　/g, '')
   for (const c of candidates) {
     const i = fields.findIndex((f) => norm(f) === norm(c))
-    if (i !== -1) return i
-  }
-  for (const c of candidates) {
-    const i = fields.findIndex((f) => norm(f).includes(norm(c)))
     if (i !== -1) return i
   }
   throw new Error(`欄名找不到：${candidates.join('／')}（實際欄：${fields.slice(0, 12).join('、')}…）`)

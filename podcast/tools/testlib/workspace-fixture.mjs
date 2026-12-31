@@ -44,7 +44,7 @@ const VERIFIER_FILES = [
   'verify-weekly-scorecard.mjs', 'lib/workspace-roots.mjs',
   'lib/episode-artifacts.mjs', 'lib/scorecard-render.mjs',
   'lib/scorecard-sources.mjs', 'lib/official-capital-events.mjs',
-  'lib/correction-display-decisions.mjs',
+  'lib/correction-display-decisions.mjs', 'lib/strict-number.mjs',
 ]
 export function scorecardVerifierFixture(cleanup) {
   const f = workspaceFixture(cleanup)
