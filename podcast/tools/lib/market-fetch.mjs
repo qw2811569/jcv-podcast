@@ -16,6 +16,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { supportsOfficialRelay, fetchViaOfficialRelay, officialRelayEnabled } from './official-vm-transport.mjs'
+import { recordPostcloseStepResult } from './postclose-step-result.mjs'
 import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
 
 export const TWSE_NO_DATA_STATUS = '很抱歉，沒有符合條件的資料!'
@@ -365,7 +366,10 @@ export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, fo
   }
   if (!fetched) {
     const kind = postcloseTransportKind(lastError)
-    if (process.env.JCV_POSTCLOSE_ATTEMPT && kind) console.error(`POSTCLOSE_FAILURE ${kind}`)
+    if (process.env.JCV_POSTCLOSE_ATTEMPT && kind) {
+      recordPostcloseStepResult({ failures: [{ emitter: 'POSTCLOSE_FAILURE', code: kind }] })
+      console.error(`POSTCLOSE_FAILURE ${kind}`)
+    }
     throw lastError
   }
 

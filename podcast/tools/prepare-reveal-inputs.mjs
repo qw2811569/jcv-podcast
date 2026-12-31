@@ -10,6 +10,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { evaluationOrderProblems } from './lib/evaluation-plan.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
 
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -48,7 +49,10 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
       const candidate = read(podcastDir, `${key}/published-calls.json`).value
       if (candidate.window?.end === expectedWindowEnd) matches.push(key)
     }
-    if (matches.length !== 1) fail(`previous-window 必須exact一集，找到 ${matches.length}：${matches.join(',')}`)
+    if (matches.length !== 1) {
+      if (matches.length === 0) recordPostcloseStepResult({ reveal_previous_window_missing: true })
+      fail(`previous-window 必須exact一集，找到 ${matches.length}：${matches.join(',')}`)
+    }
     sourceArg = matches[0]
   }
   episode(sourceArg)
@@ -148,6 +152,7 @@ export function parseArgs(argv) {
   return args
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  recordPostcloseStepResult({})
   try {
     const result = prepareRevealInputs(parseArgs(process.argv.slice(2)))
     console.log(`${result.status} ${result.lock.episode} source=${result.lock.scoring_population.source_episode} codes=${result.lock.scoring_population.codes.join(',')} locked_at=${result.lock.locked_at}`)

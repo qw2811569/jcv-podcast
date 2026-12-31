@@ -19,6 +19,9 @@ import {
 } from './build-cowork-brief.mjs'
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
 import { compatibleFridayBriefRegistrySha } from './lib/card-registry-source.mjs'
+import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
+
+const MAINLINE_ISSUANCE_DRIFT_RE = /^(?:(?:required input 缺|required_inputs 有未授權|(?:path|bytes|SHA) 漂移) role=current_research_mainline_issuance(?: |$)|current research issuance SHA 漂移$)/u
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
 const SCHEMA_PATH = path.join(import.meta.dirname, 'cowork-brief.schema.json')
@@ -383,6 +386,7 @@ function parseCli(argv) {
 }
 
 function main() {
+  recordPostcloseStepResult({})
   let options
   try {
     options = parseCli(process.argv.slice(2))
@@ -392,7 +396,12 @@ function main() {
   }
   const result = checkCoworkBrief(options)
   if (!result.ok) {
-    for (const error of result.errors) console.error(`COWORK_BRIEF_BLOCKED ${error}`)
+    for (const error of result.errors) {
+      if (MAINLINE_ISSUANCE_DRIFT_RE.test(String(error))) {
+        recordPostcloseStepResult({ mainline_issuance_drift: true })
+      }
+      console.error(`COWORK_BRIEF_BLOCKED ${error}`)
+    }
     process.exit(1)
   }
   console.log(

@@ -17,6 +17,17 @@ const handoffReceiptWriterSource = path.join(import.meta.dirname, 'lib', 'write-
 const marketClosureSource = path.join(import.meta.dirname, 'lib', 'market-closure.mjs')
 const resolveMarketBaselineSource = path.join(import.meta.dirname, 'resolve-market-baseline.mjs')
 
+function writeStepResultShell(payload = {}) {
+  const json = JSON.stringify({ schema: 'postclose-step-result/v1', failures: [], sources: [], ...payload })
+  return `[ -n "\${JCV_POSTCLOSE_RESULT_FILE:-}" ] && printf '%s\\n' '${json.replace(/'/gu, "'\\''")}' > "$JCV_POSTCLOSE_RESULT_FILE"`
+}
+
+function stepResultPayloadForMarker(marker) {
+  const m = /^(MARKET_PACK_FAILURE|SECTOR_BOARD_FAILURE|POSTCLOSE_FAILURE) (\S+)(?: (\S+))?$/u.exec(String(marker ?? ''))
+  if (!m) return {}
+  return { failures: [{ emitter: m[1], code: m[2], ...(m[3] ? { date: m[3] } : {}) }] }
+}
+
 // 建 fixture 目錄與跑 trigger 拆成兩步：週三補跑格（16:00／17:30）的整個論點就是
 // 「同一棵樹、同一支腳本、不同時間再跑一次」，所以「跑」要能脫離「建」獨立呼叫。
 // makeFixture 仍是原本的一次建、一次跑，既有測試零變動。
@@ -36,6 +47,9 @@ function setupFixtureDir(t, {
   const toolsDir = path.join(podcastDir, 'tools')
   fs.mkdirSync(path.join(toolsDir, 'lib'), { recursive: true })
   fs.copyFileSync(triggerSource, path.join(toolsDir, 'post-close-trigger.sh'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'post-close-trigger.mjs'), path.join(toolsDir, 'post-close-trigger.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'postclose-step-result.mjs'), path.join(toolsDir, 'lib', 'postclose-step-result.mjs'))
+  fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(toolsDir, 'lib', 'post-close'), { recursive: true })
   fs.copyFileSync(activeEpisodeCheckSource, path.join(toolsDir, 'check-active-episode-date.mjs'))
   fs.copyFileSync(episodeContractSource, path.join(toolsDir, 'lib', 'episode-contract.mjs'))
   fs.copyFileSync(marketClosureSource, path.join(toolsDir, 'lib', 'market-closure.mjs'))
@@ -1503,8 +1517,8 @@ case "$1" in
     /usr/bin/python3 -c 'import json,sys; w=json.load(open(".tmp/post-close/latest.json")); sys.exit(0 if w.get("status") in ("READY","RECORDING_DATA_READY_RELEASE_BLOCKED") else 1)'
     exit $? ;;
   *collect-editorial-intake.mjs)
-    if [ "$mode" = "1501-tpex-missing" ]; then echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-09'; exit 1; fi
-    if [ "$mode" = "historical-gap" ]; then echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-08'; exit 1; fi
+    if [ "$mode" = "1501-tpex-missing" ]; then ${writeStepResultShell(stepResultPayloadForMarker('MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-09'))}; echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-09'; exit 1; fi
+    if [ "$mode" = "historical-gap" ]; then ${writeStepResultShell(stepResultPayloadForMarker('MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-08'))}; echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-09-08'; exit 1; fi
     echo "{\\"run\\":\\"$mode\\"}" > ep53/editorial-intake.postclose-delta.json; exit 0 ;;
   *collect-market-pack.mjs) echo "{\\"run\\":\\"$mode\\"}" > ep53/market-pack.draft.json; exit 0 ;;
   *collect-sector-board.mjs) echo "{\\"run\\":\\"$mode\\"}" > ep53/sector-board.draft.json; exit 0 ;;
@@ -2005,6 +2019,7 @@ test('bug7: official postclose data pending preserves failed command exit and re
  if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
  echo "$*" >> calls.log
  if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then
+   ${writeStepResultShell(stepResultPayloadForMarker('MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-28'))}
    echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-08-28'; exit 1
  fi
  exit 0
@@ -2036,7 +2051,7 @@ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not
  const options={today:'2026-08-28',dow:'5',now:'2026-08-28T18:00:00+08:00',registryEntry:{episode:54,air_date:'2026-08-28',weekday:'fri',slot_type:'fri'}}
  const fake=message=>`#!/bin/bash
  if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
- if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then echo '${message}';exit 1;fi
+ if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then ${writeStepResultShell(stepResultPayloadForMarker(message))}; echo '${message}';exit 1;fi
  exit 0
  `
  const schema=makeFixture(t,fake('TPEx exDailyQ 缺必要表格或欄位'),options)
@@ -2200,7 +2215,8 @@ test('JP-30 重現 12/09 16:00：當日 T86「很抱歉，沒有符合條件的�
   for (const row of pack.rows.filter((item) => item.date === '2026-09-08')) {
     assert.ok(Object.values(row.institutional_flows).every((leg) => leg.data_status === 'published'), `${row.market} 前一日法人必須完整`)
   }
-  assert.deepEqual(f.lines('board-checker-args'), [`--scan ${path.join(f.podcastDir, 'ep53/sector-board.draft.json')} --market-pack ${path.join(f.podcastDir, 'ep53/recording-market-pack.json')}`])
+  const realPodcastDir = fs.realpathSync(f.podcastDir)
+  assert.deepEqual(f.lines('board-checker-args'), [`--scan ${path.join(realPodcastDir, 'ep53/sector-board.draft.json')} --market-pack ${path.join(realPodcastDir, 'ep53/recording-market-pack.json')}`])
   assert.equal(f.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
   assert.deepEqual(f.alerts, [])
   const log = f.logText()
@@ -2393,6 +2409,7 @@ if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
 if [ "$1" = "-e" ]; then exec ${JSON.stringify(process.execPath)} "$@"; fi
 printf '%s\\n' "$*" >> invocations
 if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  ${writeStepResultShell(revealStderr.includes('previous-window 必須exact一集，找到 0：') ? { reveal_previous_window_missing: true } : {})}
   echo ${JSON.stringify(revealStderr)} >&2
   exit ${revealExit}
 fi
@@ -2581,7 +2598,7 @@ test('JP-67 週五晚發行，重驗漂移保留 witness、寫 STOPPED，重跑�
   const run = (role, now = options.now) => {
     const [error] = compareReceipts(actual, { required_inputs: [{ role, ...issuance }] }, { podcastDir: root, episodeArg: 'ep978' })
     const body = RETRY_FAKE_NODE(`
-      if [[ "$1" == *check-cowork-brief.mjs ]]; then echo "COWORK_BRIEF_BLOCKED ${error}" >&2; exit 1; fi
+      if [[ "$1" == *check-cowork-brief.mjs ]]; then ${writeStepResultShell(role === 'current_research_mainline_issuance' ? { mainline_issuance_drift: true } : {})}; echo "COWORK_BRIEF_BLOCKED ${error}" >&2; exit 1; fi
       if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi`)
     const f = runTrigger(fixture, body, { ...options, now, env: { HOME: root, PODCAST_DISABLE_TELEGRAM_ALERT: '0' } })
     assert.equal(f.child.status, 1, f.child.stderr + f.logText())
@@ -2655,6 +2672,7 @@ function postcloseScenario(t, failure, { recover = false, options = JP72_FRI } =
         if [ "${recover}" = true ] && [ "$(wc -l < attempts)" -eq 2 ]; then
           echo '{"source":"second"}' > ep978/editorial-intake.postclose-delta.json
         else
+          ${writeStepResultShell(stepResultPayloadForMarker(failure))}
           echo '${failure}' >&2
           exit 1
         fi ;;
@@ -2719,7 +2737,7 @@ test('JP-72 週三 intake 的事件來源失敗，行情、族群與對帳單各
   const options = { ...WEDNESDAY_EP53, registryEntry: { ...WEDNESDAY_EP53.registryEntry, episode: 953, previous_published_episode: 'ep952' } }
   const f = makeFixture(t, RETRY_FAKE_NODE(`
     case "$1" in
-      *collect-editorial-intake.mjs) echo 'POSTCLOSE_SOURCE MOPS'; exit 1 ;;
+      *collect-editorial-intake.mjs) ${writeStepResultShell({ sources: ['MOPS'] })}; echo 'POSTCLOSE_SOURCE MOPS'; exit 1 ;;
       *collect-market-pack.mjs) echo '{}' > ep953/market-pack.draft.json ;;
       *collect-sector-board.mjs) echo '{}' > ep953/sector-board.draft.json ;;
       *promote-draft.mjs) mv "ep953/$3.draft.json" "ep953/$3.json" ;;
@@ -2741,6 +2759,7 @@ test('JP-75 盤後交接帶共用截止，缺件清單改變也只送一次', t 
   const run = ids => runTrigger(fixture, RETRY_FAKE_NODE(`
     if [[ "$1" == *run-cowork-handoff.mjs ]]; then
       echo "$JCV_MOPS_DEADLINE_MS" >> deadlines
+      ${writeStepResultShell({ mops_systemic_stock_ids: ids })}
       echo "COWORK_MATERIALS_BLOCKED MOPS_SYSTEMIC_UNAVAILABLE exhausted=3 planned=5 threshold=3 stock_ids=${ids}" >&2
       exit 1
     fi
@@ -2766,6 +2785,7 @@ test('JP-75 只在末輪前保留跨輪續抓機會，未完成不建 brief', t 
     const result = makeFixture(t, RETRY_FAKE_NODE(`
       if [[ "$1" == *run-cowork-handoff.mjs ]]; then
         echo "$JCV_MOPS_RESUME_ON_DEADLINE" > resume
+        ${writeStepResultShell({})}
         echo 'COWORK_MATERIALS_BLOCKED MOPS_DEADLINE_PENDING stock_ids=000001,000002' >&2
         exit 1
       fi
@@ -2789,6 +2809,7 @@ test('JP-78 當日產業地圖被退件：記錄原因、同日同原因只通�
   installTestSender(fixture)
   const runHandoff = (reason, rc = 75) => runTrigger(fixture, RETRY_FAKE_NODE(`
     if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+      ${writeStepResultShell(reason ? { imap_reject: { episode: 'ep981', date: '2026-09-09', reason } } : {})}
       if [ -n "${reason}" ]; then
         echo "IMAP_CANDIDATE_REJECTED episode=ep981 date=2026-09-09 reason=${reason} release=20260909-1510-0a1b2c3d"
       fi
@@ -2956,6 +2977,7 @@ test('JP-83 截止時間砍掉：前一次 TPEX_NOT_PUBLISHED 被砍後保留 PE
     now: '2026-12-04T15:35:25+08:00',
     scriptBody: `
       if [ "$(wc -l < attempts)" -le 2 ]; then
+        ${writeStepResultShell(stepResultPayloadForMarker('MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-04'))}
         echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-04' >&2
         exit 1
       fi
@@ -2977,6 +2999,7 @@ test('JP-83 截止時間砍掉：前一次 TIMEOUT 被砍後仍為 BLOCKED 與 T
     now: '2026-12-04T15:37:26+08:00',
     scriptBody: `
       if [ "$(wc -l < attempts)" -eq 1 ]; then
+        ${writeStepResultShell(stepResultPayloadForMarker('POSTCLOSE_FAILURE TIMEOUT'))}
         echo 'POSTCLOSE_FAILURE TIMEOUT' >&2
         exit 1
       fi
@@ -2997,9 +3020,11 @@ test('JP-83 截止時間砍掉：前一次 TPEX_NOT_PUBLISHED，第二次 collec
     now: '2026-12-04T15:37:26+08:00',
     scriptBody: `
       if [ "$(wc -l < attempts)" -eq 1 ]; then
+        ${writeStepResultShell(stepResultPayloadForMarker('MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-04'))}
         echo 'MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED 2026-12-04' >&2
         exit 1
       fi
+      ${writeStepResultShell(stepResultPayloadForMarker('POSTCLOSE_FAILURE TIMEOUT'))}
       echo 'POSTCLOSE_FAILURE TIMEOUT' >&2
       exit 1`,
   })
@@ -3103,6 +3128,7 @@ test('JP-93 3a：重演 12/25 第一輪只交研究成功，第二輪開頭 → 
   const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
   const round1 = runTrigger(fixture, jp93PartialFakeNode(`
 if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  ${writeStepResultShell({ reveal_previous_window_missing: true })}
   echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
   exit 1
 fi
@@ -3146,6 +3172,7 @@ test('JP-93 3a 守門：PARTIAL_RESEARCH_ONLY 已有 staged 但研究重點不�
   const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
   const round1 = runTrigger(fixture, jp93PartialFakeNode(`
 if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  ${writeStepResultShell({ reveal_previous_window_missing: true })}
   echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
   exit 1
 fi
@@ -3187,6 +3214,7 @@ test('JP-93 3b：只交研究後，研究重點來源檔被改過（brief 漂移
     })
     const round1 = runTrigger(fixture, jp93PartialFakeNode(`
 if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  ${writeStepResultShell({ reveal_previous_window_missing: true })}
   echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
   exit 1
 fi
@@ -3222,6 +3250,7 @@ fi
 
     const round2 = runTrigger(fixture, jp93PartialFakeNode(`
 if [[ "$1" == *check-cowork-brief.mjs ]]; then
+  ${writeStepResultShell({})}
   printf '%s\\n' ${JSON.stringify(`COWORK_BRIEF_BLOCKED ${driftErrors.join('; ')}`)} >&2
   exit 1
 fi
@@ -3243,6 +3272,7 @@ fi
     const expectedHash = digest(fs.readFileSync(postclosePath))
     const round1 = runTrigger(fixture, jp93PartialFakeNode(`
 if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  ${writeStepResultShell({ reveal_previous_window_missing: true })}
   echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
   exit 1
 fi
@@ -3282,6 +3312,7 @@ test('JP-93 3c：PARTIAL_RESEARCH_ONLY 收據日期是別天 → 照舊擋下並
   const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
   const round1 = runTrigger(fixture, jp93PartialFakeNode(`
 if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  ${writeStepResultShell({ reveal_previous_window_missing: true })}
   echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
   exit 1
 fi
@@ -3313,10 +3344,12 @@ test('JP-93 3d：第一輪財報沒抓完（研究重點不在，15:38 情境）
   const env = { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' }
   const round1 = runTrigger(fixture, jp93PartialFakeNode(`
 if [[ "$1" == *prepare-reveal-inputs.mjs ]]; then
+  ${writeStepResultShell({ reveal_previous_window_missing: true })}
   echo 'previous-window 必須exact一集，找到 0：無任何已發布前集' >&2
   exit 1
 fi
 if [[ "$1" == *run-cowork-handoff.mjs ]]; then
+  ${writeStepResultShell({ mops_systemic_stock_ids: '000001,000002,000003' })}
   echo 'COWORK_MATERIALS_BLOCKED MOPS_SYSTEMIC_UNAVAILABLE exhausted=3 planned=3 threshold=3 stock_ids=000001,000002,000003'
   exit 1
 fi

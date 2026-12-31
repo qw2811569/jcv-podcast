@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { resolveTrackingUniverseSource, WORKSPACE_TRACKING_SOURCE_PATH } from './sync-tracking-universe.mjs'
 import { freezeRaw, postcloseTransportKind } from './lib/market-fetch.mjs'
+import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
 import { TWSE_FLOW_ESTIMATE_WARNING_SUFFIX } from './lib/twse-flow-estimate-basis.mjs'
 import {
   assertLateStartWindow,
@@ -93,8 +94,10 @@ function runNode(podcastDir, args, { allow = [0] } = {}) {
   process.stderr.write(child.stderr ?? '')
   if (child.error || !allow.includes(child.status)) {
     if (args[0] === 'tools/collect-market-pack.mjs' || args[0] === 'tools/check-market-pack.mjs') {
+      recordPostcloseStepResult({ sources: ['MARKET'] })
       console.error('POSTCLOSE_SOURCE MARKET')
     } else if (args[0] === 'tools/collect-sector-board.mjs' || args[0] === 'tools/check-sector-board.mjs') {
+      recordPostcloseStepResult({ sources: ['SECTOR'] })
       console.error('POSTCLOSE_SOURCE SECTOR')
     }
     if (args[0] === 'tools/check-market-pack.mjs' || args[0] === 'tools/check-sector-board.mjs') {
@@ -104,6 +107,7 @@ function runNode(podcastDir, args, { allow = [0] } = {}) {
         const { status } = JSON.parse(fs.readFileSync(args[audit + 1], 'utf8'))
         if (['DATA_CONFLICT', 'DATA_CONFLICT_HARD'].includes(status)) kind = 'DATA_CONFLICT'
       }
+      recordPostcloseStepResult({ failures: [{ emitter: 'POSTCLOSE_FAILURE', code: kind }] })
       console.error(`POSTCLOSE_FAILURE ${kind}`)
     }
     throw new Error(`${path.basename(args[0])} exit ${String(child.status)}${child.error ? `：${child.error.message}` : ''}`)
@@ -235,7 +239,10 @@ async function fetchMopsMonth({ market, year, month }) {
       if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1_500))
     }
   }
-  if (process.env.JCV_POSTCLOSE_ATTEMPT) console.error('POSTCLOSE_SOURCE MOPS')
+  if (process.env.JCV_POSTCLOSE_ATTEMPT) {
+    recordPostcloseStepResult({ sources: ['MOPS'] })
+    console.error('POSTCLOSE_SOURCE MOPS')
+  }
   throw lastError
 }
 
@@ -763,9 +770,13 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] === THIS_FILE) {
+  recordPostcloseStepResult({})
   main().catch((error) => {
     const kind = postcloseTransportKind(error)
-    if (kind) console.error(`POSTCLOSE_FAILURE ${kind}`)
+    if (kind) {
+      recordPostcloseStepResult({ failures: [{ emitter: 'POSTCLOSE_FAILURE', code: kind }] })
+      console.error(`POSTCLOSE_FAILURE ${kind}`)
+    }
     console.error(`EDITORIAL_INTAKE_BLOCKED ${error.message}`)
     process.exit(1)
   })

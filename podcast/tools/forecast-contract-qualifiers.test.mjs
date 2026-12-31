@@ -46,6 +46,7 @@ function makeFixture() {
     'reveal-daily-contract.mjs',
     'market-fetch.mjs',
     'official-vm-transport.mjs',
+    'postclose-step-result.mjs',
     'input-tolerance.mjs',
     'market-closure.mjs',
     'forecast-role-stock-codes.mjs',
