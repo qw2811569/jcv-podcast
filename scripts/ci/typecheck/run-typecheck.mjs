@@ -13,12 +13,13 @@ const requireFromHere = createRequire(import.meta.url)
 const ts = requireFromHere('typescript')
 
 const BLOCKING_CODES = new Set([
-  // Undefined / missing names
-  2304, 2552, 2580, 2581, 2582, 2584, 2662, 2663,
-  // Missing module / import path / side-effect import errors
-  2307, 2834, 2835, 2882,
-  // Missing export / member errors
-  2305, 2459, 2460, 2613, 2614, 2724,
+  // Undefined / missing names, shorthand property refs, and TDZ errors
+  18004, 2304, 2311, 2448, 2449, 2468, 2552, 2580, 2581, 2582, 2583, 2584,
+  2591, 2592, 2593, 2662, 2663, 2867, 2868,
+  // Missing module / file / import path / side-effect import errors
+  2306, 2307, 2732, 2792, 2834, 2835, 2882, 6053,
+  // Missing / ambiguous / duplicate export / member errors
+  2305, 2308, 2459, 2460, 2528, 2613, 2614, 2694, 2724,
 ])
 
 const isBlockingCode = (code) => (code >= 1000 && code < 2000) || BLOCKING_CODES.has(code)
@@ -28,9 +29,11 @@ const ZERO_SHA = '0'.repeat(40)
 
 function parseArgs(argv) {
   const explicitBase = process.env.TYPECHECK_BASE_SHA || process.env.TYPECHECK_BASE_REF || process.env.GITHUB_BASE_REF || ''
+  const defaultBaseBranch = process.env.TYPECHECK_BASE_REF || process.env.GITHUB_BASE_REF || ''
   const opts = {
     root: DEFAULT_REPO_ROOT,
     base: explicitBase,
+    baseBranch: defaultBaseBranch,
     baseExplicit: Boolean(explicitBase),
     newFiles: null,
     dumpWarnings: '',
@@ -48,6 +51,7 @@ function parseArgs(argv) {
     const arg = argv[i]
     if (arg === '--root') opts.root = path.resolve(argv[++i])
     else if (arg === '--base') { opts.base = argv[++i]; opts.baseExplicit = true }
+    else if (arg === '--base-branch') opts.baseBranch = argv[++i]
     else if (arg === '--new-files') opts.newFiles = argv[++i].split(',').map((s) => s.trim()).filter(Boolean)
     else if (arg === '--dump-warnings') opts.dumpWarnings = path.resolve(argv[++i])
     else if (arg === '--exceptions') opts.exceptionsFile = path.resolve(argv[++i])
@@ -159,22 +163,53 @@ function gitVerifyCommit(root, rev) {
   }
 }
 
-function resolveBaseCommit(root, baseRef, { requireBase }) {
+function gitMergeBase(root, baseSha, headRef = 'HEAD') {
+  try {
+    return execFileSync('git', ['merge-base', baseSha, headRef], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim() || null
+  } catch {
+    return null
+  }
+}
+
+function branchCandidates(refName) {
+  const clean = (refName || '').trim()
+  if (!clean) {
+    return ['origin/release/p3-drive-flow-v3', 'release/p3-drive-flow-v3']
+  }
+  if (clean.startsWith('origin/') || clean.startsWith('refs/')) {
+    return [clean]
+  }
+  // Branch names may contain "/" (e.g. release/p3-drive-flow-v3); always try origin/<branch> first.
+  return [`origin/${clean}`, clean]
+}
+
+function resolveBaseCommit(root, baseRef, { requireBase, baseBranch = '' }) {
   const raw = (baseRef || '').trim()
-  const candidates = []
   if (raw === ZERO_SHA) {
-    candidates.push('HEAD~1')
-  } else if (SHA40_RE.test(raw)) {
+    const candidates = branchCandidates(baseBranch)
+    for (const cand of candidates) {
+      const refSha = gitVerifyCommit(root, cand)
+      if (!refSha) continue
+      const mergeBase = gitMergeBase(root, refSha, 'HEAD')
+      if (mergeBase) return mergeBase
+    }
+    throw new Error(
+      `Zero-SHA push base (${ZERO_SHA}) could not be resolved via git merge-base against base branch ` +
+      `(tried: ${candidates.join(', ')}); refusing to fall back to HEAD~1 or skip new-file strict check`,
+    )
+  }
+
+  const candidates = []
+  if (SHA40_RE.test(raw)) {
     candidates.push(raw)
   } else if (raw) {
-    if (raw.startsWith('origin/') || raw.startsWith('refs/')) {
-      candidates.push(raw)
-    } else {
-      // Branch names may contain "/" (e.g. release/p3-drive-flow-v3); always try origin/<branch> first.
-      candidates.push(`origin/${raw}`, raw)
-    }
+    candidates.push(...branchCandidates(raw))
   } else {
-    candidates.push('origin/release/p3-drive-flow-v3', 'release/p3-drive-flow-v3')
+    candidates.push(...branchCandidates(baseBranch))
   }
 
   for (const cand of candidates) {
@@ -252,7 +287,7 @@ function main() {
   let baseCommit = null
   if (!opts.skipStrict || (!opts.skipBaseline && !opts.skipBaseBaseline)) {
     if (opts.newFiles === null || (opts.baseExplicit && !opts.skipBaseBaseline)) {
-      baseCommit = resolveBaseCommit(root, opts.base, { requireBase })
+      baseCommit = resolveBaseCommit(root, opts.base, { requireBase, baseBranch: opts.baseBranch })
     }
   }
 
@@ -389,11 +424,25 @@ function main() {
       for (const rel of optOuts) console.error(`  ${rel}`)
     }
 
+    const strictNodeFiles = strictFiles.filter((abs) => !browserFileSet.has(abs))
+    const strictBrowserFiles = strictFiles.filter((abs) => browserFileSet.has(abs))
+    const strictBrowserOptions = browserCfg && Array.isArray(browserCfg.options?.lib)
+      ? { ...strictCfg.options, lib: browserCfg.options.lib }
+      : strictCfg.options
+
     // Only enforce strict diagnostics on the target strictFiles (and global errors),
     // never on transitively imported legacy files like lib/market-fetch.mjs.
-    const strictDiags = collectProgramDiagnostics(root, strictFiles, strictCfg.options, {
-      restrictToFiles: strictFiles,
-    })
+    const strictNodeDiags = strictNodeFiles.length > 0
+      ? collectProgramDiagnostics(root, strictNodeFiles, strictCfg.options, {
+          restrictToFiles: strictNodeFiles,
+        })
+      : []
+    const strictBrowserDiags = strictBrowserFiles.length > 0
+      ? collectProgramDiagnostics(root, strictBrowserFiles, strictBrowserOptions, {
+          restrictToFiles: strictBrowserFiles,
+        })
+      : []
+    const strictDiags = dedupeDiags([...strictNodeDiags, ...strictBrowserDiags])
     if (strictDiags.length > 0) {
       failed = true
       console.error(`[typecheck] FAIL: ${strictDiags.length} strict diagnostic(s) across ${strictFiles.length} file(s):`)
@@ -401,7 +450,10 @@ function main() {
         console.error(`  ${d.file}:${d.line}:${d.col} TS${d.code}: ${d.message}`)
       }
     } else {
-      console.log(`[typecheck] Pass 2 strict OK: ${strictFiles.length} file(s)`)
+      console.log(
+        `[typecheck] Pass 2 strict OK: ${strictFiles.length} file(s) ` +
+          `(node=${strictNodeFiles.length}, browser=${strictBrowserFiles.length})`,
+      )
     }
   }
 

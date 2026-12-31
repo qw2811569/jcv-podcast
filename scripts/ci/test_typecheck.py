@@ -215,6 +215,51 @@ class TypecheckContractTest(unittest.TestCase):
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("disallowed", res.stderr)
 
+        # R2 Major 1: TS18004 shorthand property referencing undeclared variable MUST fail
+        # even when the total diagnostic count stays identical to the baseline (1 -> 1).
+        # Before: err.retriable = true -> blocking=0, warnings=1 (passes 1/1).
+        # After: Object.assign(err, { retriable }) -> blocking=1, warnings=0 (total=1, fails TS18004).
+        res = self._run_fixture({
+            "podcast/tools/lib/strict-number.mjs": base_strict,
+            "podcast/tools/main.mjs": "const err = new Error('boom')\nerr.retriable = true\nexport { err }\n",
+        }, new_files=[], baseline=1)
+        self.assertEqual(res.returncode, 0, f"{res.stdout}\n{res.stderr}")
+        res = self._run_fixture({
+            "podcast/tools/lib/strict-number.mjs": base_strict,
+            "podcast/tools/main.mjs": "const err = new Error('boom')\nObject.assign(err, { retriable })\nexport { err }\n",
+        }, new_files=[], baseline=1)
+        self.assertNotEqual(res.returncode, 0, f"{res.stdout}\n{res.stderr}")
+        self.assertIn("TS18004", res.stderr)
+        self.assertIn("blocking=1 (excepted=0, unmatched=1), warnings=0", res.stdout)
+
+        # Also prove TS18004 fails even when the warning ratchet itself is 1/1 unchanged.
+        res = self._run_fixture({
+            "podcast/tools/lib/strict-number.mjs": base_strict,
+            "podcast/tools/main.mjs": "const err = new Error('boom')\nerr.other = true\nObject.assign(err, { retriable })\nexport { err }\n",
+        }, new_files=[], baseline=1)
+        self.assertNotEqual(res.returncode, 0, f"{res.stdout}\n{res.stderr}")
+        self.assertIn("TS18004", res.stderr)
+        self.assertIn("warning ratchet OK: 1/1", res.stdout)
+
+        # R2 Minor 1: new file that is ALSO in tsconfig.browser.json passes strict DOM check
+        res = self._run_fixture({
+            "podcast/tools/lib/strict-number.mjs": base_strict,
+            "podcast/tools/new-browser.mjs": (
+                "export const waitFonts = () => document.fonts.ready\n"
+                "export const bodyEl = () => document.querySelector('body')\n"
+            ),
+        }, new_files=["podcast/tools/new-browser.mjs"], browser_files=["podcast/tools/new-browser.mjs"])
+        self.assertEqual(res.returncode, 0, f"{res.stdout}\n{res.stderr}")
+        self.assertIn("node=1, browser=1", res.stdout)
+
+        # New browser file still enforces strict rules (implicit any -> TS7006)
+        res = self._run_fixture({
+            "podcast/tools/lib/strict-number.mjs": base_strict,
+            "podcast/tools/new-browser.mjs": "export const q = (sel) => document.querySelector(sel)\n",
+        }, new_files=["podcast/tools/new-browser.mjs"], browser_files=["podcast/tools/new-browser.mjs"])
+        self.assertNotEqual(res.returncode, 0, f"{res.stdout}\n{res.stderr}")
+        self.assertIn("TS7006", res.stderr)
+
         # Major 4a: warnings below baseline MUST fail requiring baseline tightening
         res = self._run_fixture({
             "podcast/tools/lib/strict-number.mjs": base_strict,
@@ -285,6 +330,59 @@ class TypecheckContractTest(unittest.TestCase):
             ], capture_output=True, text=True, check=False)
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("warning baseline raised", res.stderr)
+
+    @unittest.skipUnless(TS_MODULE.is_dir(), "scripts/ci/typecheck/node_modules not installed")
+    def test_zero_sha_uses_merge_base_not_head_tilde_1(self) -> None:
+        base_strict = "/** @param {unknown} v\n * @returns {number | null} */\nexport const ok = (v) => (typeof v === 'number' ? v : null)\n"
+        zero_sha = "0" * 40
+        with tempfile.TemporaryDirectory(prefix="jp110-zero-") as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-b", "main")
+            _git(root, "config", "user.email", "t@example.invalid")
+            _git(root, "config", "user.name", "Test")
+            (root / "podcast/tools/lib").mkdir(parents=True)
+            (root / "podcast/tools/lib/strict-number.mjs").write_text(base_strict, encoding="utf-8")
+            main_cfg, _browser_cfg, strict_cfg, exc_file, base_file = self._write_configs(root, baseline=0)
+            _git(root, "add", "-A")
+            _git(root, "commit", "-m", "base")
+            base_sha = _git(root, "rev-parse", "HEAD")
+            _git(root, "update-ref", "refs/remotes/origin/release/p3-drive-flow-v3", base_sha)
+
+            # Commit 1 adds untyped .mjs; commit 2 only edits README.md (HEAD~1 would miss commit 1)
+            (root / "podcast/tools/early-added.mjs").write_text("export function bad(x) { return x }\n", encoding="utf-8")
+            _git(root, "add", "podcast/tools/early-added.mjs")
+            _git(root, "commit", "-m", "commit 1 add untyped module")
+            (root / "README.md").write_text("# docs\n", encoding="utf-8")
+            _git(root, "add", "README.md")
+            _git(root, "commit", "-m", "commit 2 docs only")
+
+            res = subprocess.run([
+                NODE_BIN, str(RUNNER),
+                "--root", str(root),
+                "--config", str(main_cfg),
+                "--strict-config", str(strict_cfg),
+                "--exceptions", str(exc_file),
+                "--baseline", str(base_file),
+                "--base", zero_sha,
+            ], capture_output=True, text=True, check=False)
+            self.assertNotEqual(res.returncode, 0, f"{res.stdout}\n{res.stderr}")
+            self.assertIn("early-added.mjs", res.stderr)
+            self.assertIn("TS7006", res.stderr)
+
+            # Missing base branch on zero-SHA push must fail closed with merge-base error
+            res = subprocess.run([
+                NODE_BIN, str(RUNNER),
+                "--root", str(root),
+                "--config", str(main_cfg),
+                "--strict-config", str(strict_cfg),
+                "--exceptions", str(exc_file),
+                "--baseline", str(base_file),
+                "--base", zero_sha,
+                "--base-branch", "release/missing-branch",
+            ], capture_output=True, text=True, check=False)
+            self.assertNotEqual(res.returncode, 0, f"{res.stdout}\n{res.stderr}")
+            self.assertIn("Zero-SHA", res.stderr)
+            self.assertIn("merge-base", res.stderr)
 
 
 if __name__ == "__main__":

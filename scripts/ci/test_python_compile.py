@@ -176,7 +176,8 @@ class PythonCompileGateTest(unittest.TestCase):
             self.assertIn("Python compile PASS", proc.stdout)
             if target == "3.9":
                 self.assertIn("post-close sites=15, inline=13", proc.stdout)
-        self.assertGreaterEqual(ran, 0)
+        if ran == 0:
+            self.skipTest("neither /usr/bin/python3 (3.9) nor /opt/homebrew/bin/python3 (3.14) found on host")
 
 
 if __name__ == "__main__":
