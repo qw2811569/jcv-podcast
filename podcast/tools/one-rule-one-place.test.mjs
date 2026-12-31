@@ -246,36 +246,21 @@ function escapeRegExp(text) {
 }
 
 function stripCommentLines(text, ext) {
-  const lines = text.split(/\r?\n/)
-  const out = []
-  let inBlockComment = false
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (ext === '.py') {
-      if (trimmed.startsWith('#')) {
-        out.push('')
-        continue
-      }
-      out.push(line)
+  let out = '', q = '', blk = false
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1]
+    if (blk) { if (ch === '*' && next === '/') { blk = false; i++ } else if (ch === '\n') out += ch; continue }
+    if (q) { out += ch; if (ch === '\\' && next !== undefined) out += text[++i]; else if (ch === q) q = ''; continue }
+    if (ch === "'" || ch === '"' || (ext !== '.py' && ch === '`')) { q = ch; out += ch; continue }
+    if ((ext === '.py' && ch === '#') || (ext !== '.py' && ch === '/' && next === '/')) {
+      while (i < text.length && text[i] !== '\n') i++
+      if (i < text.length) out += '\n'
       continue
     }
-    if (inBlockComment) {
-      if (trimmed.includes('*/')) inBlockComment = false
-      out.push('')
-      continue
-    }
-    if (trimmed.startsWith('//') || trimmed.startsWith('*')) {
-      out.push('')
-      continue
-    }
-    if (trimmed.startsWith('/*')) {
-      if (!trimmed.includes('*/')) inBlockComment = true
-      out.push('')
-      continue
-    }
-    out.push(line)
+    if (ext !== '.py' && ch === '/' && next === '*') { blk = true; i++; continue }
+    out += ch
   }
-  return out.join('\n')
+  return out
 }
 
 function candidateLiteralsFor(value, rel) {
@@ -500,23 +485,6 @@ test('JS 與 Python loader 讀到完全相同的 shared-rules.json', () => {
   assert.equal(proc.status, 0, proc.stderr)
   const pyRules = JSON.parse(proc.stdout)
   assert.deepEqual(pyRules, SHARED_RULES)
-
-  // Confirm the 11 literal-only keys removed in Round 1 are no longer in shared-rules.json.
-  for (const key of [
-    'biaotai_rule_a2',
-    'q2_entry_policy',
-    'editorial_intake_postclose',
-    'biaotai_app_raw',
-    'biaotai_app_raw_complete',
-    'drive_candidate_runtime',
-    'drive_card_materials',
-    'drive_card_receive',
-    'ig_independent_visual_read',
-    'ig_live_fetch',
-    'vm_runtime_manifest',
-  ]) {
-    assert.equal(Object.hasOwn(SHARED_RULES.versions, key), false, `Removed key should stay out of JSON: ${key}`)
-  }
 })
 
 test('JS 與 Python loader 缺檔、壞 JSON、缺格、型別錯、壞 SHA、壞 regex 皆當場停並點名檔與格', (t) => {

@@ -53,6 +53,7 @@ before(async () => {
   registryFile = path.join(project, 'podcast/episode-registry.json')
   for (const relative of Object.values(entries)) copy(relative)
   copy('podcast/tools/preflight-new-call.mjs')
+  copy('podcast/data/shared-rules.json')
   const workspace = path.join(temp, 'external-workspace')
   const snapshot = path.join(root, 'podcast/tools/fixtures/finmind-workspace')
   const pins = JSON.parse(fs.readFileSync(path.join(snapshot, 'source-pins.json'), 'utf8'))

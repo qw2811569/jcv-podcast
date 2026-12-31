@@ -1367,6 +1367,7 @@ test('manual delivery CLI shares the scheduled OS lock: busy lock runs nothing, 
   copyClosure('episode-types.json')
   copyClosure('lib/industry-map-policy.json')
   copyClosure('cowork-brief.schema.json')
+  copyClosure('../data/shared-rules.json')
   const cli = path.join(root, 'tools/run-podcast-delivery-job.mjs'), lock = productionLockPath(root)
   fs.mkdirSync(path.dirname(lock), { recursive: true }); fs.writeFileSync(lock, '4242\n')
   const env = { ...process.env, PODCAST_DISABLE_DESKTOP_ALERT: '1', PODCAST_DISABLE_TELEGRAM_ALERT: '1' }

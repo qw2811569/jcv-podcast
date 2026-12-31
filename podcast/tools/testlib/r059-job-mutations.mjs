@@ -15,6 +15,8 @@ fs.mkdirSync(output, { recursive: true })
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'r059-job-mutations-'))
 const pristine = path.join(scratch, 'pristine')
 fs.cpSync(TOOLS, path.join(pristine, 'podcast/tools'), { recursive: true })
+fs.mkdirSync(path.join(pristine, 'podcast/data'), { recursive: true })
+fs.copyFileSync(path.resolve(TOOLS, '../data/shared-rules.json'), path.join(pristine, 'podcast/data/shared-rules.json'))
 fs.symlinkSync(fs.realpathSync(path.resolve(TOOLS, '../../node_modules')), path.join(pristine, 'node_modules'))
 const deliveryFile = 'podcast/tools/run-podcast-delivery-job.mjs', cardFile = 'podcast/tools/run-podcast-card-job.mjs'
 const guardFiles = [deliveryFile, cardFile]
