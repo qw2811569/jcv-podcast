@@ -1,0 +1,205 @@
+{
+  "schema": "jcv.cd-contract/v1",
+  "repo": "qw2811569/jcv-podcast",
+  "release_branch": "base/jp73-drive-feed",
+  "required_checks": [
+    "fast",
+    "app-python313"
+  ],
+  "blackout_windows": [
+    {
+      "kind": "weekly",
+      "weekdays": ["wed", "fri"],
+      "start": "13:35",
+      "end": "21:00",
+      "reason": "週三、週五放料與錄音保護窗"
+    },
+    {
+      "kind": "weekly",
+      "weekdays": ["tue"],
+      "start": "18:15",
+      "end": "21:00",
+      "reason": "週二盤後與錄前檢查保護窗"
+    },
+    {
+      "kind": "weekly",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "start": "22:20",
+      "end": "00:20",
+      "reason": "每日夜間結算與跨日保護窗"
+    }
+  ],
+  "manual_gate_paths": [
+    "deploy/cd.json",
+    "deploy/cd/feed_release.py",
+    "deploy/cd/manual/**",
+    "**/*.plist",
+    "deploy/install-drive-feed.py",
+    "deploy/drive-feed-launchd-wrapper.py",
+    "package-lock.json"
+  ],
+  "components": [
+    {
+      "id": "podcast-drive-feed",
+      "runtime_root": "/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed",
+      "path_filters": [
+        "podcast/tools/lib/workspace_roots.py",
+        "podcast/tools/lib/workspace-roots.mjs",
+        "podcast/tools/lib/feed-status.py",
+        "podcast/tools/lib/codex_refusal.py",
+        "podcast/tools/lib/drive_api_uploader.py",
+        "podcast/tools/drive-batch-receipt.py",
+        "podcast/tools/drive-batch-plan.mjs",
+        "podcast/tools/lib/drive-session/bridge-local-config.mjs",
+        "podcast/tools/episode-types.json",
+        "podcast/tools/drive-cycle.py",
+        "podcast/tools/wait-drive-session.py",
+        "podcast/tools/read-drive-formal-inputs.mjs",
+        "podcast/tools/prepare-drive-session.mjs",
+        "podcast/tools/lib/drive-session/bridge-exec.mjs",
+        "podcast/tools/lib/drive-session/formal-reader.py",
+        "podcast/tools/lib/drive-session/ig-patrol-reader.py",
+        "podcast/tools/lib/card-registry-source.mjs",
+        "podcast/tools/send-ops-alert.mjs",
+        "podcast/tools/lib/telegram-transport.mjs",
+        "podcast/tools/lib/telegram-channel-config.mjs",
+        "podcast/tools/lib/drive-session/card-materials.mjs",
+        "podcast/tools/lib/drive-session/start-here-gaps.mjs",
+        "podcast/tools/lib/research-mainline-statuses.mjs",
+        "podcast/tools/lib/friday-release-route.mjs",
+        "podcast/tools/lib/drive-native-adapter.py",
+        "podcast/tools/lib/drive-session/readonly-apps-client.py",
+        "podcast/tools/lib/market-closure.mjs",
+        "podcast/tools/lib/previous-friday.mjs",
+        "deploy/briefs/podcast-drive-feed.md",
+        "podcast/tools/build-ambush-data.py",
+        "podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json",
+        "podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2027.json",
+        "deploy/systemd-user/jcv-podcast-drive-feed.service",
+        "deploy/systemd-user/jcv-podcast-drive-feed.timer",
+        "podcast/editorial-method.md",
+        "podcast/voice-profile-奎叔.md",
+        "podcast/voice-lexicon-奎叔.md",
+        "podcast/audience-and-tone.md",
+        "podcast/pre-write-transcript-review.md",
+        "podcast/method/app-card-rules.md",
+        "podcast/method/app-writing-rules.md",
+        "podcast/method/delivery-contract.md",
+        "deploy/drive-feed-launchd-wrapper.py",
+        "deploy/install-drive-feed.py",
+        "deploy/cd/feed_release.py"
+      ],
+      "budget_sec": 1200,
+      "keep_releases": 1000,
+      "maintenance_marker": true,
+      "preflight": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{source_dir}/deploy/cd/feed_release.py",
+          "preflight",
+          "--runtime-root",
+          "{runtime_root}",
+          "--prev-sha={prev_sha}"
+        ]
+      ],
+      "prepare_release": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{source_dir}/deploy/cd/replay_gate.py",
+          "gate",
+          "--target",
+          "drive-feed",
+          "--prev-sha={prev_sha}",
+          "--sha",
+          "{sha}",
+          "--source-dir",
+          "{source_dir}",
+          "--runtime-root",
+          "{runtime_root}",
+          "--repo",
+          "{repo}"
+        ],
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{source_dir}/deploy/cd/feed_release.py",
+          "prepare",
+          "--source-dir",
+          "{source_dir}",
+          "--runtime-root",
+          "{runtime_root}",
+          "--release-dir",
+          "{release_dir}",
+          "--sha",
+          "{sha}",
+          "--prev-sha={prev_sha}",
+          "--repo",
+          "{repo}",
+          "--branch",
+          "{release_branch}",
+          "--component",
+          "{component_id}"
+        ]
+      ],
+      "activate": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{source_dir}/deploy/cd/feed_release.py",
+          "activate",
+          "--runtime-root",
+          "{runtime_root}",
+          "--release-dir",
+          "{release_dir}",
+          "--link",
+          "{current_link}",
+          "--sha",
+          "{sha}",
+          "--prev-sha={prev_sha}"
+        ]
+      ],
+      "healthcheck": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{source_dir}/deploy/cd/feed_release.py",
+          "healthcheck",
+          "--runtime-root",
+          "{runtime_root}",
+          "--release-dir",
+          "{release_dir}",
+          "--link",
+          "{current_link}",
+          "--expected-sha",
+          "{sha}"
+        ]
+      ],
+      "rollback": [
+        [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "{source_dir}/deploy/cd/feed_release.py",
+          "rollback",
+          "--runtime-root",
+          "{runtime_root}",
+          "--prev-release-dir={prev_release_dir}",
+          "--link",
+          "{current_link}",
+          "--prev-sha={prev_sha}"
+        ]
+      ],
+      "natural_acceptance": [
+        "確認下一次週三或週五 jcv-podcast-drive-feed 正常完成且無 RELEASE_* 或 TRUSTED_* 錯誤",
+        "確認 ~/.local/state/jcv-podcast/drive-feed/logs/ 紀錄顯示預期版本且未動到既有帳本與舊版本"
+      ]
+    }
+  ]
+}
