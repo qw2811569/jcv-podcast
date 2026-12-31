@@ -594,3 +594,10 @@ test('R061：EP61 起族群榜卡的同名 HTML 必須是本集定調或 editori
     expectPass(run(epDir, 'wed'))
   }
 })
+
+test('EP51 交付 gate 仍拒絕未填日期的 weekly_scorecard {window_end} 樣板', () => {
+  const { epDir, manifest } = createCanonicalEp51Wed()
+  manifest.artifacts.weekly_scorecard = '每週對帳單/EP51-每週對帳單-{window_end}.jpg'
+  saveManifest(epDir, manifest)
+  expectFail(run(epDir, 'wed'), /weekly_scorecard.*canonical static descriptor 漂移/su)
+})

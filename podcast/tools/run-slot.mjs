@@ -1032,7 +1032,9 @@ export function runSlotShell(options) {
     } catch (error) {
       throw new Error(`${episodeArg}/deliverables.json 無法解析：${error.message}`)
     }
-    assertManifestMatchesContract(manifest, contract)
+    // run-slot 寫出的 deliverables.json 在對帳單產出前含 buildManifest 算出的 {window_end} 樣板；
+    // 僅此處補跑重驗接受逐字相同樣板，交付與圖卡 gate 仍只收已填日期檔名。
+    assertManifestMatchesContract(manifest, contract, { allowUnresolvedTemplate: true })
   }
   const selectedArtifacts = selectedProducerArtifacts(contract, lane)
   const requiredArtifactIds = selectedArtifacts.map((artifact) => artifact.id)
