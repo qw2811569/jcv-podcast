@@ -1,14 +1,6 @@
 {
   "schema": "jcv.podcast-replay-result/v1",
-  "vm_runtime_manifest_sha256": "b7f0ef05e6a1062cf2fdbf566cc2f3502d1433dd030919036911e432f8ffa110",
+  "vm_runtime_manifest_sha256": "4684c407c38334dd2eea126eee0ee41b201e398fc3005b0a9bf52167803c84bf",
   "fixture_set": "7506361481c2eccbfeff391a3c85c23a7a9710f61f699563dbef2ec28c461fdf",
-  "differences": [
-    {
-      "episode": "EP83",
-      "file": "ep83-1223-1600/podcast/ep83/production-run-receipt.json",
-      "old_sha256": "b642cab0643f4a5e74d579c594e8d4d71bc9922e409b3f67653a084134613fb2",
-      "new_sha256": "dc4d45329c97f7f656b0a4501a85c91df95b50fb566850f985aa26101b668536",
-      "reason": "JP-115：收據會記下 run-slot.mjs 自己的 SHA，這張改了 run-slot.mjs，所以那一格跟著變；其他內容一字不差。"
-    }
-  ]
+  "differences": []
 }

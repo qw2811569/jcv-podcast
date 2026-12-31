@@ -1,0 +1,466 @@
+{
+  "schema": "jcv-podcast-python-versions/v1",
+  "recorded_on": "2027-01-01",
+  "mac_mini_versions": {
+    "system": "/usr/bin/python3 (3.9.6)",
+    "homebrew": "/opt/homebrew/bin/python3 (3.14.5)"
+  },
+  "post_close_trigger_39_calls": [
+    {
+      "line": 133,
+      "kind": "heredoc",
+      "tag": "PY",
+      "purpose": "write_witness atomic JSON receipt"
+    },
+    {
+      "line": 236,
+      "kind": "file",
+      "target": "podcast/tools/lib/write-cowork-handoff-receipt.py",
+      "purpose": "write-cowork-handoff-receipt.py invocation"
+    },
+    {
+      "line": 286,
+      "kind": "heredoc",
+      "tag": "RETRY_PY",
+      "purpose": "collect_postclose retry timeout process-group supervisor"
+    },
+    {
+      "line": 400,
+      "kind": "heredoc",
+      "tag": "RETRY_ACTION_PY",
+      "purpose": "retry_action Asia/Taipei 18:00 deadline message"
+    },
+    {
+      "line": 454,
+      "kind": "heredoc",
+      "tag": "PRECLOSE_RECEIPT_PY",
+      "purpose": "write_preclose_receipt atomic JSON receipt"
+    },
+    {
+      "line": 571,
+      "kind": "heredoc",
+      "tag": "WED_RECORDING_FALLBACK_PY",
+      "purpose": "wed_recording_fallback_ok validation"
+    },
+    {
+      "line": 716,
+      "kind": "heredoc",
+      "tag": "RAW_FIRST_MODE_PY",
+      "purpose": "resolve_raw_first_mode brief/staged classification"
+    },
+    {
+      "line": 855,
+      "kind": "inline-c",
+      "tag": "-c",
+      "purpose": "PARTIAL_RESEARCH_ONLY witness JSON builder"
+    },
+    {
+      "line": 991,
+      "kind": "heredoc",
+      "tag": "PY",
+      "purpose": "WINDOWS Monday/last-Friday date calculation"
+    },
+    {
+      "line": 1026,
+      "kind": "file",
+      "target": "podcast/tools/sync-published-registry.py",
+      "purpose": "sync-published-registry.py invocation"
+    },
+    {
+      "line": 1039,
+      "kind": "heredoc",
+      "tag": "RSS_WARN_SPOOL_PY",
+      "purpose": "RSS last-good warning spool writer"
+    },
+    {
+      "line": 1088,
+      "kind": "heredoc",
+      "tag": "PRECLOSE_LANE_PY",
+      "purpose": "T-1 preclose lane applicability check"
+    },
+    {
+      "line": 1172,
+      "kind": "inline-c",
+      "tag": "-c",
+      "purpose": "read active_episode from episode-registry.json"
+    },
+    {
+      "line": 1176,
+      "kind": "heredoc",
+      "tag": "BUDGET_PY",
+      "purpose": "BUDGET remaining retry seconds & 18:00 cutoff"
+    },
+    {
+      "line": 1285,
+      "kind": "heredoc",
+      "tag": "PY",
+      "purpose": "Friday postclose window readiness check"
+    }
+  ],
+  "files": {
+    "deploy/cd/release.py": {
+      "version": "3.9",
+      "caller": "deploy/cd.json (/usr/bin/python3 -I -B)"
+    },
+    "deploy/cd/replay_gate.py": {
+      "version": "3.9",
+      "caller": "deploy/cd.json (/usr/bin/python3 -I -B)"
+    },
+    "deploy/check-runtime-closure.py": {
+      "version": "3.14",
+      "caller": "deploy script (python3)"
+    },
+    "deploy/check-transcript-feed-package.py": {
+      "version": "3.14",
+      "caller": "deploy script (python3)"
+    },
+    "deploy/install-drive-feed.py": {
+      "version": "both",
+      "caller": "transitive import from deploy/prod-controller/closure.py (also deploy script (python3))"
+    },
+    "deploy/install-ig-patrol.py": {
+      "version": "3.14",
+      "caller": "deploy script (python3)"
+    },
+    "deploy/jp24/stage.py": {
+      "version": "3.14",
+      "caller": "deploy script (python3)"
+    },
+    "deploy/legacy-exclusion/exclusion_model.py": {
+      "version": "3.14",
+      "caller": "deploy script (python3)"
+    },
+    "deploy/prepare-blocked-data-mirror.py": {
+      "version": "3.14",
+      "caller": "deploy script (python3)"
+    },
+    "deploy/prepare-transcript-feed.py": {
+      "version": "3.14",
+      "caller": "deploy script (python3)"
+    },
+    "deploy/prepare-weekly-market.py": {
+      "version": "3.14",
+      "caller": "deploy script (python3)"
+    },
+    "deploy/prod-controller/build_package.py": {
+      "version": "both",
+      "caller": "package builder (python3)"
+    },
+    "deploy/prod-controller/closure.py": {
+      "version": "both",
+      "caller": "imported by controller.py & deploy checks"
+    },
+    "deploy/prod-controller/controller.py": {
+      "version": "both",
+      "caller": "Linux /usr/bin/python3 & mac-mini python3 (3.14)"
+    },
+    "deploy/transcript-writer-ssd/repoint.py": {
+      "version": "3.14",
+      "caller": "deploy script (python3)"
+    },
+    "docs/imap/ops/imap-reader-gate.py": {
+      "version": "3.9",
+      "caller": "shebang #!/usr/bin/python3 -IB"
+    },
+    "docs/imap/ops/install-reader.py": {
+      "version": "3.9",
+      "caller": "shebang #!/usr/bin/python3"
+    },
+    "podcast/app-tools/ambush-picks/ambush-picks-v1.0.0.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/ambush-picks/ambush-picks-v1.0.1.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/ambush-picks/ambush-picks-v1.0.2.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/check-fixed-units/check-fixed-units-v1.0.0.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/check-fixed-units/check-fixed-units-v1.0.1.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/hello/hello.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/twse-fetch/twse-fetch-v1.0.0.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/twse-fetch/twse-fetch-v1.0.1.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py": {
+      "version": "both",
+      "caller": "transitive import from podcast/tools/blocked-data-mirror.py (also app-tools bundle (python3))"
+    },
+    "podcast/app-tools/twse-fetch/twse-fetch-v1.1.0.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py": {
+      "version": "3.14",
+      "caller": "app-tools bundle (python3)"
+    },
+    "podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py": {
+      "version": "both",
+      "caller": "transitive import from podcast/tools/weekly-market-materials.py (also app-tools bundle (python3))"
+    },
+    "podcast/data/scanner-sources/scan_biaotai-pre-r065.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/analyze-pre-spike-chips.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/audio-clean.py": {
+      "version": "3.14",
+      "caller": "audio/transcription CLI (venv / python3)"
+    },
+    "podcast/tools/backtest_biaotai_q34.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/blocked-data-mirror.py": {
+      "version": "both",
+      "caller": "deploy/systemd-user/jcv-podcast-blocked-data-mirror.service (/usr/bin/python3) & mac-mini python3 (3.14)"
+    },
+    "podcast/tools/build-ambush-data.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/build_biaotai_round6_fixture.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/check-desktop-writer-sources.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/check_biaotai_issued_shares.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/demo-biaotai-r065.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/dev-channel-poller.py": {
+      "version": "both",
+      "caller": "deploy/systemd-user/jcv-podcast-vm-wakeup.service (/usr/bin/python3) & mac-mini python3 (3.14)"
+    },
+    "podcast/tools/discover-drive-deliveries.py": {
+      "version": "both",
+      "caller": "transitive import from podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/drive-batch-receipt.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/drive-cycle.py": {
+      "version": "both",
+      "caller": "deploy/systemd-user/jcv-podcast-drive-feed.service (/usr/bin/python3) & mac-mini python3 (3.14)"
+    },
+    "podcast/tools/fetch-us-market.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/ig-patrol.py": {
+      "version": "both",
+      "caller": "deploy/systemd-user/jcv-podcast-ig-patrol.service (/usr/bin/python3) & mac-mini python3 (3.14)"
+    },
+    "podcast/tools/lib/drive-api-reader.py": {
+      "version": "both",
+      "caller": "transitive import from podcast/tools/discover-drive-deliveries.py, podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/lib/drive-native-adapter.py": {
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/dev-channel-poller.py, podcast/tools/drive-cycle.py, podcast/tools/lib/drive-api-reader.py, podcast/tools/lib/transcript-drive-adapter.py, podcast/tools/receive-drive-drafts.py, podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/lib/drive-session/formal-reader.py": {
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py (also python3 (Homebrew 3.14 on mac-mini / Linux python3))"
+    },
+    "podcast/tools/lib/drive-session/ig-patrol-reader.py": {
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py (also python3 (Homebrew 3.14 on mac-mini / Linux python3))"
+    },
+    "podcast/tools/lib/drive-session/readonly-apps-client.py": {
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/lib/drive-native-adapter.py, podcast/tools/receive-drive-drafts.py, podcast/tools/run-drive-receive-tick.py (also python3 (Homebrew 3.14 on mac-mini / Linux python3))"
+    },
+    "podcast/tools/lib/drive_api_uploader.py": {
+      "version": "both",
+      "caller": "transitive import from podcast/tools/lib/drive-api-reader.py, podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/lib/ep64-producer-child.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/lib/feed-status.py": {
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/drive-cycle.py, podcast/tools/run-tuesday-scorecard-notion.py, podcast/tools/run-tuesday-scorecard-tick.py, podcast/tools/wait-drive-session.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/lib/finmind_research_guard.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/lib/production-ops-rss.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/lib/transcript-drive-adapter.py": {
+      "version": "both",
+      "caller": "transitive import from deploy/prod-controller/controller.py, podcast/tools/run-postrecord-drive.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/lib/workspace_roots.py": {
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/drive-cycle.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/lib/write-cowork-handoff-receipt.py": {
+      "version": "3.9",
+      "caller": "podcast/tools/post-close-trigger.sh:236 (/usr/bin/python3)"
+    },
+    "podcast/tools/package-desktop-writer.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/package-fixed-units.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/plan-drive-method-create.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/prod-check.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/public-release-context.py": {
+      "version": "both",
+      "caller": "transitive import from podcast/tools/ig-patrol.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/receive-drive-drafts.py": {
+      "version": "both",
+      "caller": "transitive import from podcast/tools/discover-drive-deliveries.py, podcast/tools/run-drive-receive-tick.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/run-drive-receive-tick.py": {
+      "version": "3.9",
+      "caller": "deploy/systemd-user-formal/jcv-podcast-drive-receive.service (/usr/bin/python3)"
+    },
+    "podcast/tools/run-postrecord-drive.py": {
+      "version": "3.9",
+      "caller": "deploy/systemd-user-formal/jcv-podcast-transcript-drive.service (/usr/bin/python3)"
+    },
+    "podcast/tools/run-postrecord-transcript.py": {
+      "version": "3.9",
+      "caller": "deploy/systemd-user-formal/jcv-podcast-postrecord.service (/usr/bin/python3)"
+    },
+    "podcast/tools/run-tuesday-scorecard-notion.py": {
+      "version": "3.9",
+      "caller": "podcast/tools/run-tuesday-scorecard-tick.py:104 (/usr/bin/python3)"
+    },
+    "podcast/tools/run-tuesday-scorecard-tick.py": {
+      "version": "3.9",
+      "caller": "deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.service (/usr/bin/python3)"
+    },
+    "podcast/tools/scan_biaotai.py": {
+      "version": "both",
+      "caller": "CLI python3 (3.14 on mac-mini); parity-checked against JS"
+    },
+    "podcast/tools/script-vs-delivery.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/stamp-desktop-writer-methods.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/sync-published-registry.py": {
+      "version": "3.9",
+      "caller": "podcast/tools/post-close-trigger.sh:1026 (/usr/bin/python3) & prepare-industry-map-week.mjs:45"
+    },
+    "podcast/tools/test-p1-independent.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/test_scan_biaotai_holiday.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/transcribe-mlx.py": {
+      "version": "3.14",
+      "caller": "audio/transcription CLI (venv / python3)"
+    },
+    "podcast/tools/transcribe-words-parallel.py": {
+      "version": "3.14",
+      "caller": "audio/transcription CLI (venv / python3)"
+    },
+    "podcast/tools/transcribe.py": {
+      "version": "3.14",
+      "caller": "audio/transcription CLI (venv / python3)"
+    },
+    "podcast/tools/verify-drive-binary.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/voice-edit-verify.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/voice-lexicon-attribution.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/voice-lexicon-candidates.py": {
+      "version": "3.14",
+      "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
+    },
+    "podcast/tools/wait-drive-session.py": {
+      "version": "both",
+      "caller": "transitive import from deploy/install-drive-feed.py, podcast/tools/drive-cycle.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"
+    },
+    "podcast/tools/weekly-market-materials.py": {
+      "version": "both",
+      "caller": "deploy/systemd-user/jcv-podcast-weekly-market.service (/usr/bin/python3) & mac-mini python3 (3.14)"
+    },
+    "podcast/vendor/transcription/transcribe.py": {
+      "version": "3.14",
+      "caller": "audio/transcription CLI (venv / python3)"
+    },
+    "scripts/ci/check_changed_syntax.py": {
+      "version": "3.14",
+      "caller": "GitHub CI / local python3"
+    },
+    "scripts/ci/check_python_compile.py": {
+      "version": "both",
+      "caller": "GitHub CI fast (Python 3.9 & 3.14) / local CLI"
+    },
+    "scripts/ci/ci_scope.py": {
+      "version": "3.14",
+      "caller": "GitHub CI / local python3"
+    },
+    "scripts/ci/p3-guest.py": {
+      "version": "3.9",
+      "caller": "shebang #!/usr/bin/python3 & jcv-p3-ci-control.service"
+    },
+    "scripts/ci/p3-wake.py": {
+      "version": "3.9",
+      "caller": "shebang #!/usr/bin/python3"
+    },
+    "scripts/ci/run_test_inventory.py": {
+      "version": "3.14",
+      "caller": "GitHub CI / local python3"
+    }
+  }
+}
