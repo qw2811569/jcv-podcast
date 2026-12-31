@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>jcv-podcast-weekly-groups-grade</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/perl</string>
+        <string>-e</string>
+        <string>alarm 5400; exec @ARGV</string>
+        <string>--</string>
+        <string>/opt/homebrew/bin/python3</string>
+        <string>-I</string>
+        <string>/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current/podcast/tools/weekly-groups.py</string>
+        <string>grade</string>
+        <string>--groups-dir</string>
+        <string>/Volumes/JCV-Projects/runtime/strategy-brain/groups</string>
+        <string>--finmind-env-file</string>
+        <string>__FINMIND_ENV_FILE__</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>18</integer><key>Minute</key><integer>15</integer></dict>
+        <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>18</integer><key>Minute</key><integer>15</integer></dict>
+        <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>18</integer><key>Minute</key><integer>15</integer></dict>
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>18</integer><key>Minute</key><integer>15</integer></dict>
+        <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>18</integer><key>Minute</key><integer>15</integer></dict>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>TZ</key>
+        <string>Asia/Taipei</string>
+        <key>PATH</key>
+        <string>/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>PYTHONDONTWRITEBYTECODE</key>
+        <string>1</string>
+    </dict>
+
+    <key>Umask</key>
+    <integer>63</integer>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/chenkuichen/Library/Logs/jiucai-podcast/jcv-podcast-weekly-groups-grade.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/chenkuichen/Library/Logs/jiucai-podcast/jcv-podcast-weekly-groups-grade.err.log</string>
+</dict>
+</plist>

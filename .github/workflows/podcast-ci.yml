@@ -158,6 +158,7 @@ jobs:
           python3 podcast/tools/fixed-units.test.py
           python3 podcast/tools/ambush-picks.test.py
           python3 podcast/tools/build-ambush-data.test.py
+          python3 podcast/tools/weekly-groups.test.py
           node --test podcast/tools/lib/episode-contract.test.mjs
           python3 podcast/tools/install-drive-feed.test.py
       - name: P3 CI admission guards
@@ -190,6 +191,7 @@ jobs:
           python3 podcast/tools/fixed-units.test.py
           python3 podcast/tools/ambush-picks.test.py
           python3 podcast/tools/build-ambush-data.test.py
+          python3 podcast/tools/weekly-groups.test.py
           python3 podcast/tools/dev-channel-tools.test.py
           python3 podcast/tools/dev-channel-poller.test.py
           python3 podcast/tools/dev-channel-weekly.test.py
