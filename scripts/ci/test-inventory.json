@@ -120,6 +120,7 @@
   "podcast/tools/drive-candidate-handoff.test.mjs": {"group": "fast"},
   "podcast/tools/drive-cycle.test.py": {"group": "fast"},
   "podcast/tools/drive-flow-integration.test.py": {"group": "rest"},
+  "podcast/tools/drive-login-probe.test.py": {"group": "rest"},
   "podcast/tools/drive-native-adapter.test.py": {"group": "fast"},
   "podcast/tools/drive-partial.test.py": {"group": "rest"},
   "podcast/tools/drive-receive-tick.test.py": {"group": "rest"},
