@@ -39,15 +39,15 @@ test('READY／RECORDING_DATA_READY_RELEASE_BLOCKED witness 與無 podcastDir →
 })
 
 test('post-close-trigger：PARTIAL 輪的研究交接失敗告警不寫「錄音 READY 保留」，READY 路徑文案不變', () => {
-  const script = fs.readFileSync(path.join(import.meta.dirname, 'post-close-trigger.sh'), 'utf8')
-  const partialLines = script.split('\n').filter((line) => line.includes('PARTIAL_RESEARCH_ONLY') && line.includes('emit_alert'))
+  const script = fs.readFileSync(path.join(import.meta.dirname, 'lib/post-close/handoff.mjs'), 'utf8')
+  const partialLines = script.split('\n').filter((line) => line.includes('PARTIAL_RESEARCH_ONLY') && line.includes('emitAlert'))
   assert.equal(partialLines.length, 2)
   for (const line of partialLines) {
     assert.match(line, /錄音／發布未就緒/)
     assert.doesNotMatch(line, /錄音 READY 保留|原錄音 witness 保留/)
   }
-  assert.match(script, /POST_CLOSE_PARTIAL_RESEARCH=1\n  prepare_cowork/)
-  assert.match(script, /錄音 READY 保留，請看 cowork-handoff-latest.json/) // 既有 READY 路徑文案保留
+  assert.match(script, /ctx\.partialResearch = true\n\s*const handoffRc = await prepareCowork\(ctx\)/)
+  assert.match(script, /錄音 READY 保留，請看 cowork-handoff-latest\.json/) // 既有 READY 路徑文案保留
 })
 
 import {

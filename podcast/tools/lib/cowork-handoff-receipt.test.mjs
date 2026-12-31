@@ -23,7 +23,7 @@ import {
 const HANDOFF_TOOL = path.join(import.meta.dirname, '..', 'run-cowork-handoff.mjs')
 const GUARD_TOOL = path.join(import.meta.dirname, '..', 'cowork-session-guard.mjs')
 const PRODUCER_WRITER = path.join(import.meta.dirname, 'write-cowork-handoff-receipt.py')
-const TRIGGER_SH = path.join(import.meta.dirname, '..', 'post-close-trigger.sh')
+const HANDOFF_MJS = path.join(import.meta.dirname, 'post-close', 'handoff.mjs')
 
 // producer 的 python writer。它跟 reconcile 是同一個檔案的兩個真實 writer，
 // 所以併發相關的測試一律真的把它 spawn 起來，不用 stub 假裝。
@@ -615,7 +615,7 @@ test('兩個 writer 的鎖名與 history 佈局逐字相同，且 trigger 真的
     assert.ok(python.includes(`${name} = "${value}"`), `python writer 的 ${name} 與 mjs 那側不同`)
   }
   // 常數相等只是必要條件；真正的證據是下面那兩條真併發測試。這條擋的是「改了一邊忘了另一邊」。
-  assert.match(fs.readFileSync(TRIGGER_SH, 'utf8'), /tools\/lib\/write-cowork-handoff-receipt\.py/u)
+  assert.match(fs.readFileSync(HANDOFF_MJS, 'utf8'), /tools\/lib\/write-cowork-handoff-receipt\.py/u)
 })
 
 test('producer writer 在鎖被持有時有界重試；等不到就 BUSY 且一個 byte 都不寫，不看 mtime 不接管', (t) => {

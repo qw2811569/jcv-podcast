@@ -25,21 +25,28 @@ class PythonCompileGateTest(unittest.TestCase):
         self.assertEqual(errors, [], "\n".join(errors))
         self.assertIn("scripts/ci/check_python_compile.py", version_map["files"])
 
-    def test_post_close_trigger_extracts_all_15_sites_and_13_inline_snippets(self) -> None:
+    def test_post_close_trigger_extracts_all_1_site_and_1_inline_snippet(self) -> None:
         sh_text = (ROOT / "podcast/tools/post-close-trigger.sh").read_text(encoding="utf-8")
         extracted = cpc.extract_post_close_python_sites(sh_text)
         sites = extracted["sites"]
         snippets = extracted["inline_snippets"]
-        self.assertEqual(len(sites), 15, f"expected 15 /usr/bin/python3 sites, got {len(sites)}: {sites}")
-        self.assertEqual(len(snippets), 13, f"expected 13 inline snippets, got {len(snippets)}: {snippets}")
+        self.assertEqual(len(sites), 1, f"expected 1 /usr/bin/python3 site, got {len(sites)}: {sites}")
+        self.assertEqual(len(snippets), 1, f"expected 1 inline snippet, got {len(snippets)}: {snippets}")
         file_sites = [s for s in sites if s["kind"] == "file"]
-        self.assertEqual(len(file_sites), 2, file_sites)
+        self.assertEqual(len(file_sites), 0, file_sites)
         version_map = json.loads(MAP_FILE.read_text(encoding="utf-8"))
-        self.assertEqual(len(version_map["post_close_trigger_39_calls"]), 15)
+        self.assertEqual(len(version_map["post_close_trigger_39_calls"]), 1)
         self.assertEqual(
             [cpc._site_signature(s) for s in sites],
             [cpc._site_signature(s) for s in version_map["post_close_trigger_39_calls"]],
         )
+        js_calls = cpc.extract_post_close_js_python_calls(ROOT)
+        expected_js = sorted(
+            (str(e["caller"]), cpc.normalize_post_close_py_target(str(e["target"])))
+            for e in version_map["post_close_js_39_calls"]
+        )
+        self.assertEqual(len(js_calls), 2, js_calls)
+        self.assertEqual(js_calls, expected_js)
 
     def test_negative_fixtures_syntax_inline_unmapped_transitive_and_target(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -150,6 +157,43 @@ class PythonCompileGateTest(unittest.TestCase):
             self.assertFalse(ok)
             self.assertIn("expected Python", summary.get("error", ""))
 
+            # Unregistered JS .py call must fail with POST_CLOSE_JS_SITE_MISMATCH
+            js_dir = tools / "lib/post-close"
+            js_dir.mkdir(parents=True, exist_ok=True)
+            extra_js = js_dir / "extra.mjs"
+            extra_js.write_text("const tool = 'tools/good.py'\n", encoding="utf-8")
+            ok, summary = cpc.run_check(root, "3.9", map_path=map_path, allow_version_mismatch=True)
+            self.assertFalse(ok)
+            self.assertTrue(any("POST_CLOSE_JS_SITE_MISMATCH" in e for e in summary["errors"]), summary)
+
+            # Registered JS .py call missing from JS must fail with POST_CLOSE_JS_SITE_MISMATCH
+            extra_js.unlink()
+            map_with_js = json.loads(json.dumps(map_data))
+            map_with_js["post_close_js_39_calls"] = [
+                {"caller": "podcast/tools/lib/post-close/extra.mjs", "target": "podcast/tools/good.py"},
+            ]
+            map_path.write_text(json.dumps(map_with_js), encoding="utf-8")
+            ok, summary = cpc.run_check(root, "3.9", map_path=map_path, allow_version_mismatch=True)
+            self.assertFalse(ok)
+            self.assertTrue(any("POST_CLOSE_JS_SITE_MISMATCH" in e for e in summary["errors"]), summary)
+
+            # Registered JS .py call mapped as 3.14-only must fail with POST_CLOSE_JS_TARGET_VERSION
+            extra_js.write_text("const tool = 'tools/good.py'\n", encoding="utf-8")
+            map_with_js_314 = json.loads(json.dumps(map_with_js))
+            map_with_js_314["files"]["podcast/tools/good.py"]["version"] = "3.14"
+            sh.write_text(
+                "#!/bin/bash\n"
+                "/usr/bin/python3 - <<'PY'\n"
+                "print('ok')\n"
+                "PY\n",
+                encoding="utf-8",
+            )
+            map_with_js_314["post_close_trigger_39_calls"] = [{"line": 2, "kind": "heredoc", "tag": "PY"}]
+            map_path.write_text(json.dumps(map_with_js_314), encoding="utf-8")
+            ok, summary = cpc.run_check(root, "3.9", map_path=map_path, allow_version_mismatch=True)
+            self.assertFalse(ok)
+            self.assertTrue(any("POST_CLOSE_JS_TARGET_VERSION" in e for e in summary["errors"]), summary)
+
     def test_real_python_39_and_314_when_present(self) -> None:
         ran = 0
         for exe, target, expect_ver in [
@@ -175,7 +219,7 @@ class PythonCompileGateTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, f"{exe} --target {target}\n{proc.stdout}\n{proc.stderr}")
             self.assertIn("Python compile PASS", proc.stdout)
             if target == "3.9":
-                self.assertIn("post-close sites=15, inline=13", proc.stdout)
+                self.assertIn("post-close sites=1, inline=1", proc.stdout)
         if ran == 0:
             self.skipTest("neither /usr/bin/python3 (3.9) nor /opt/homebrew/bin/python3 (3.14) found on host")
 

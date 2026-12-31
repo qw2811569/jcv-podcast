@@ -16,6 +16,7 @@ import {
   reconcileCoworkHandoffReceipt,
   reportAutomaticReconcile,
 } from './lib/cowork-handoff-receipt.mjs'
+import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
 const IMAP_POLICY = loadIndustryMapPolicy()
@@ -350,6 +351,9 @@ export function executeCoworkHandoffPlan({
       const expectedDate = step.args[step.args.indexOf('--expected-date') + 1]
       const rejection = parseImapRejection(child.stdout, expectedDate)
       if (rejection) {
+        recordPostcloseStepResult({
+          imap_reject: { episode: plan.episode, date: expectedDate, reason: rejection.reason },
+        })
         console.log(`IMAP_CANDIDATE_REJECTED episode=${plan.episode} date=${expectedDate} reason=${rejection.reason}${rejection.releaseId ? ` release=${rejection.releaseId}` : ''}`)
       }
       if (child.status === 75) {
@@ -443,6 +447,7 @@ function runReconcile(options) {
 }
 
 function main() {
+  recordPostcloseStepResult({})
   try {
     const options = parseCli(process.argv.slice(2))
     requireExplicitReplayMode(options.podcastDir, options.replay)

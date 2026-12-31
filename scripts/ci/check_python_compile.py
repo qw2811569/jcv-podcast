@@ -223,6 +223,23 @@ def extract_post_close_python_sites(sh_text: str) -> dict:
     return {"sites": sites, "inline_snippets": inline_snippets}
 
 
+def extract_post_close_js_python_calls(root: Path) -> list[tuple[str, str]]:
+    """Extract repo .py string references from post-close-trigger.mjs and lib/post-close/*.mjs."""
+    js_files: list[Path] = []
+    entry = root / "podcast/tools/post-close-trigger.mjs"
+    if entry.is_file():
+        js_files.append(entry)
+    lib_dir = root / "podcast/tools/lib/post-close"
+    if lib_dir.is_dir():
+        js_files.extend(sorted(lib_dir.glob("*.mjs")))
+    found: set[tuple[str, str]] = set()
+    for p in js_files:
+        caller = p.relative_to(root).as_posix()
+        for raw in re.findall(r"[A-Za-z0-9_./-]+\.py\b", p.read_text(encoding="utf-8")):
+            found.add((caller, normalize_post_close_py_target(raw)))
+    return sorted(found)
+
+
 def validate_map(
     root: Path,
     version_map: dict,
@@ -376,6 +393,29 @@ def run_check(
                 if err:
                     errors.append(err)
                 compiled_inline += 1
+
+            actual_js_calls = extract_post_close_js_python_calls(root)
+            expected_js_calls = sorted(
+                (str(e.get("caller", "")), normalize_post_close_py_target(str(e.get("target", ""))))
+                for e in version_map.get("post_close_js_39_calls", [])
+            )
+            if actual_js_calls != expected_js_calls:
+                errors.append(
+                    f"POST_CLOSE_JS_SITE_MISMATCH: post-close JS .py calls do not match {MAP_REL}: "
+                    f"actual={actual_js_calls} expected={expected_js_calls}"
+                )
+            for caller, norm_target in actual_js_calls:
+                meta = files_map.get(norm_target)
+                if not isinstance(meta, dict) or meta.get("version") not in {"3.9", "both"}:
+                    ver = meta.get("version") if isinstance(meta, dict) else "unmapped"
+                    errors.append(
+                        f"POST_CLOSE_JS_TARGET_VERSION: {caller} calls {norm_target} "
+                        f"(mapped as {ver!r}; must be '3.9' or 'both')"
+                    )
+                elif norm_target not in selected_set:
+                    errors.append(
+                        f"POST_CLOSE_JS_TARGET_NOT_COMPILED: {caller} -> {norm_target}"
+                    )
 
     summary = {
         "ok": len(errors) == 0,
