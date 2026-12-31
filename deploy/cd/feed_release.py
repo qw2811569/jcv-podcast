@@ -22,10 +22,11 @@ import shutil
 import stat
 import subprocess
 import sys
-import tempfile
 
 PROD_RUNTIME_ROOT = "/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed"
 PROD_LABEL = "jcv-podcast-drive-feed"
+PROD_PYTHON = "/opt/homebrew/bin/python3"
+PROD_WORKSPACE_ROOT = "/Volumes/JCV-Projects/runtime/podcast-workspace/caa7535ec"
 EXIT_BUSY = 75
 EXIT_NEEDS_HUMAN = 76
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -104,7 +105,7 @@ def _read_regular_bytes(path: Path, label: str) -> bytes:
     except FileNotFoundError:
         raise FeedReleaseError("MISSING_FILE", f"{label} missing: {path}") from None
     except OSError as exc:
-        raise FeedReleaseError("UNREADABLE_FILE", f"{label} unreadable: {exc}") from None
+        raise FeedReleaseError("UNREADABLE_FILE", f"{label} unreadable: {type(exc).__name__}") from None
     if not stat.S_ISREG(st.st_mode):
         raise FeedReleaseError("UNSAFE_FILE", f"{label} is not a regular file: {path}")
     return path.read_bytes()
@@ -163,7 +164,64 @@ def _load_runtime_cfg(runtime_root: Path) -> dict:
         "launchctl": lctl, "clone_dir": clone_dir,
         "installer_mode": cfg.get("installer_mode", "import"),
         "installer_cmd": cfg.get("installer_cmd"), "mirror_dir": mirror_dir,
+        "approved_install": cfg.get("approved_install"),
     }
+
+
+def _build_prod_installer_cmd(tmp_repo: Path, sha: str, unit_out: Path) -> list[str]:
+    return [PROD_PYTHON, "-I", str(tmp_repo / "deploy/install-drive-feed.py"),
+            "--platform", "macos", "--repository", str(tmp_repo), "--release-sha", sha,
+            "--workspace-root", PROD_WORKSPACE_ROOT, "--unit-output", str(unit_out)]
+
+
+def _extract_error_code(text: str) -> str:
+    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
+    if not lines:
+        return "INSTALLER_ERROR"
+    last = lines[-1]
+    if last.startswith("STOPPED:"):
+        last = last[len("STOPPED:"):].strip()
+    code = last.split(":", 1)[0].strip()
+    return code if re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", code) else "INSTALLER_ERROR"
+
+
+def _install_rescue_entry(rt: Path) -> Path:
+    src = Path(__file__).resolve()
+    raw = _read_regular_bytes(src, "feed_release.py")
+    digest = _sha256_bytes(raw)
+    dest = rt / STAGED_DIR_NAME / "feed_release.py"
+    _atomic_write_bytes(dest, raw, 0o500)
+    if _sha256_bytes(_read_regular_bytes(dest, "rescue feed_release.py")) != digest:
+        raise FeedReleaseError("RESCUE_COPY_MISMATCH", "rescue copy checksum mismatch")
+    if stat.S_IMODE(dest.lstat().st_mode) != 0o500:
+        raise FeedReleaseError("RESCUE_COPY_MODE", "rescue copy mode must be 0500")
+    return dest
+
+
+def _read_latest_journal(rt: Path) -> tuple[Path, dict] | None:
+    latest_path = rt / JOURNAL_DIR_NAME / "latest.json"
+    if not latest_path.exists():
+        return None
+    try:
+        latest = json.loads(_read_regular_bytes(latest_path, "latest.json").decode("utf-8"))
+        tx_id = latest["tx_id"]
+        if not isinstance(tx_id, str) or "/" in tx_id or ".." in tx_id:
+            raise ValueError("invalid tx_id")
+        tx_dir = rt / JOURNAL_DIR_NAME / tx_id
+        journal = json.loads(_read_regular_bytes(tx_dir / "journal.json", "journal.json").decode("utf-8"))
+        if journal.get("schema") != "jcv.feed-cd-journal/v1" or journal.get("tx_id") != tx_id:
+            raise ValueError("invalid journal schema")
+    except Exception as exc:
+        raise FeedReleaseError("CORRUPT_JOURNAL", type(exc).__name__) from None
+    return tx_dir, journal
+
+
+def _is_just_activated(rt: Path, expected_sha: str) -> bool:
+    loaded = _read_latest_journal(rt)
+    if loaded is None:
+        return False
+    _, journal = loaded
+    return journal.get("state") == "COMPLETED" and journal.get("target_sha") == expected_sha
 
 
 def _launchctl(cfg: dict, *args: str, timeout: int = 30) -> subprocess.CompletedProcess:
@@ -440,18 +498,28 @@ def cmd_prepare(args: argparse.Namespace) -> dict:
     _cleanup_dir(unit_out)
     unit_out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     mirror_dir = _find_mirror(cfg, source_dir, args.repo, sha)
-    env_vars = old_doc.get("EnvironmentVariables", {})
-    with tempfile.TemporaryDirectory(prefix="feed-cd-src-") as tmp:
-        tmp_repo = Path(os.path.realpath(tmp)) / "repo"
+    src_base = rt / STAGED_DIR_NAME / "src"
+    _cleanup_dir(src_base)
+    src_base.mkdir(parents=True, exist_ok=True, mode=0o700)
+    tmp_repo = src_base / f"repo-{sha[:12]}-{secrets.token_hex(3)}"
+    try:
         subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", str(mirror_dir), str(tmp_repo)], check=True)
+        subprocess.run(["git", "-C", str(tmp_repo), "-c", "core.hooksPath=/dev/null", "sparse-checkout", "set", "--no-cone", "/deploy/"], check=True)
         subprocess.run(["git", "-C", str(tmp_repo), "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", sha], check=True)
+        st_proc = subprocess.run(["git", "-C", str(tmp_repo), "status", "--porcelain=v1", "--untracked-files=all"],
+                                 capture_output=True, text=True, check=True)
+        if st_proc.stdout.strip():
+            raise FeedReleaseError("PREPARE_WORKTREE_DIRTY", "temporary worktree is not clean")
         mode = cfg["installer_mode"]
         if mode == "import":
+            approved = cfg.get("approved_install")
+            if not isinstance(approved, dict):
+                raise FeedReleaseError("APPROVED_INSTALL_MISSING", "non-prod import mode requires approved_install")
             mod = runpy.run_path(str(tmp_repo / "deploy/install-drive-feed.py"))
             mac = {
-                "home": Path(env_vars["HOME"]), "python": Path(old_doc["ProgramArguments"][0]),
-                "runtime_path": env_vars["PATH"], "workspace": Path(env_vars["PODCAST_WORKSPACE_ROOT"]),
-                "env_file": Path(env_vars["PODCAST_ENV_FILE"]),
+                "home": Path(approved["home"]), "python": Path(approved["python"]),
+                "runtime_path": approved["runtime_path"], "workspace": Path(approved["workspace"]),
+                "env_file": Path(approved["env_file"]),
             }
             mod["materialize"](tmp_repo, sha, rt / "releases", unit_out, mac=mac, approved_releases_root=rt / "releases")
             cand_path = unit_out / "jcv-podcast-drive-feed.plist"
@@ -459,17 +527,18 @@ def cmd_prepare(args: argparse.Namespace) -> dict:
             cand_doc["Label"] = cfg["label"]
             cand_path.write_bytes(plistlib.dumps(cand_doc))
         elif mode == "command":
-            subprocess.run([*cfg["installer_cmd"], "--repository", str(tmp_repo), "--release-sha", sha,
-                            "--releases-root", str(rt / "releases"), "--unit-output", str(unit_out)], check=True)
-        else:
-            cmd = [old_doc["ProgramArguments"][0], "-I", str(tmp_repo / "deploy/install-drive-feed.py"),
-                   "--platform", "macos", "--repository", str(tmp_repo), "--release-sha", sha,
-                   "--workspace-root", env_vars["PODCAST_WORKSPACE_ROOT"], "--env-file", env_vars["PODCAST_ENV_FILE"],
-                   "--python", old_doc["ProgramArguments"][0], "--runtime-path", env_vars["PATH"],
-                   "--unit-output", str(unit_out)]
-            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            proc = subprocess.run([*cfg["installer_cmd"], "--repository", str(tmp_repo), "--release-sha", sha,
+                                   "--releases-root", str(rt / "releases"), "--unit-output", str(unit_out)],
+                                  capture_output=True, text=True, check=False)
             if proc.returncode != 0:
-                raise FeedReleaseError("INSTALLER_FAILED", (proc.stderr or proc.stdout).strip()[-400:])
+                raise FeedReleaseError("INSTALLER_FAILED", _extract_error_code(proc.stderr or proc.stdout))
+        else:
+            proc = subprocess.run(_build_prod_installer_cmd(tmp_repo, sha, unit_out),
+                                  capture_output=True, text=True, check=False)
+            if proc.returncode != 0:
+                raise FeedReleaseError("INSTALLER_FAILED", _extract_error_code(proc.stderr or proc.stdout))
+    finally:
+        _cleanup_dir(src_base)
     _verify_release_files(release_dir)
     _set_dir_modes(release_dir, 0o755)
     _atomic_write_json(release_dir / ".jcv-release-manifest.json", {
@@ -512,6 +581,16 @@ def cmd_activate(args: argparse.Namespace) -> dict:
         raise FeedReleaseError("PLIST_DIFF_UNEXPECTED", ", ".join(extra_diffs))
     state = _launchctl_state(cfg)
     if state == "running":
+        tx_id = f"tx-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{sha[:12]}-{secrets.token_hex(3)}"
+        tx_dir = rt / JOURNAL_DIR_NAME / tx_id
+        tx_dir.mkdir(parents=True, exist_ok=False, mode=0o700)
+        _write_journal(tx_dir, {
+            "schema": "jcv.feed-cd-journal/v1", "tx_id": tx_id, "state": "ABORTED", "mutated": False,
+            "prev_sha": prev_sha, "target_sha": sha, "prev_release_dir": str(prev_rel),
+            "release_dir": str(release_dir), "plist_path": str(cfg["plist_path"]), "label": cfg["label"],
+            "backup_sha256": _sha256_bytes(old_bytes), "started_at_utc": _utc_iso(),
+        })
+        _atomic_write_json(rt / JOURNAL_DIR_NAME / "latest.json", {"tx_id": tx_id}, mode=0o600)
         raise FeedReleaseError("LABEL_RUNNING", "job is running", exit_code=EXIT_BUSY)
     if state != "not_running":
         raise FeedReleaseError("LABEL_NOT_READY", f"launchctl state={state}")
@@ -527,6 +606,7 @@ def cmd_activate(args: argparse.Namespace) -> dict:
     }
     _write_journal(tx_dir, journal)
     _atomic_write_json(rt / JOURNAL_DIR_NAME / "latest.json", {"tx_id": tx_id}, mode=0o600)
+    _install_rescue_entry(rt)
     state = _launchctl_state(cfg)
     if state == "running":
         journal["state"] = "ABORTED"
@@ -559,14 +639,16 @@ def cmd_activate(args: argparse.Namespace) -> dict:
         journal["completed_at_utc"] = _utc_iso()
         _write_journal(tx_dir, journal)
     except Exception as exc:
+        err_code = exc.code if isinstance(exc, FeedReleaseError) else type(exc).__name__
         journal["state"] = "FAILED"
-        journal["error"] = str(exc)
+        journal["error"] = err_code
         _write_journal(tx_dir, journal)
         try:
             _restore_from_journal(cfg, rt, current_link, tx_dir, journal)
         except Exception as rb_exc:
-            raise FeedReleaseError("ACTIVATE_AND_ROLLBACK_FAILED", f"{exc}; rollback={rb_exc}") from None
-        raise FeedReleaseError("ACTIVATE_FAILED_ROLLED_BACK", str(exc)) from None
+            rb_code = rb_exc.code if isinstance(rb_exc, FeedReleaseError) else type(rb_exc).__name__
+            raise FeedReleaseError("ACTIVATE_AND_ROLLBACK_FAILED", f"{err_code}; rollback={rb_code}") from None
+        raise FeedReleaseError("ACTIVATE_FAILED_ROLLED_BACK", err_code) from None
     return {"ok": True, "phase": "activate", "sha": sha, "tx_id": tx_id}
 
 
@@ -577,35 +659,30 @@ def cmd_healthcheck(args: argparse.Namespace) -> dict:
     _verify_plist_matches(doc, release_dir, args.expected_sha, cfg["clone_dir"])
     if not current_link.is_symlink() or Path(os.path.realpath(current_link)) != release_dir:
         raise FeedReleaseError("CURRENT_LINK_MISMATCH", "current symlink does not match release_dir")
+    state = _launchctl_state(cfg)
+    if state not in ("not_running", "running"):
+        raise FeedReleaseError("LABEL_NOT_LOADED", f"launchctl state={state}")
+    if state == "running":
+        if _is_just_activated(cfg["runtime_root"], args.expected_sha):
+            raise FeedReleaseError("LABEL_NOT_IDLE", "launchctl state=running")
+        return {"ok": True, "phase": "healthcheck", "sha": args.expected_sha, "state": "running"}
     rc_cfg, _, _ = _run_probe(doc, "--probe-config")
     if rc_cfg != 0:
         raise FeedReleaseError("PROBE_CONFIG_FAILED", f"rc={rc_cfg}")
     rc_lch, out_lch, _ = _run_probe(doc, "--probe-launch")
     if rc_lch != 0 or "VERIFIED_ONLY" not in out_lch:
         raise FeedReleaseError("PROBE_LAUNCH_FAILED", f"rc={rc_lch}")
-    state = _launchctl_state(cfg)
-    if state != "not_running":
-        raise FeedReleaseError("LABEL_NOT_IDLE", f"launchctl state={state}")
     return {"ok": True, "phase": "healthcheck", "sha": args.expected_sha, "state": state}
 
 
 def cmd_rollback(args: argparse.Namespace) -> dict:
     cfg = _load_runtime_cfg(Path(args.runtime_root))
     rt, current_link = cfg["runtime_root"], Path(args.link)
-    latest_path = rt / JOURNAL_DIR_NAME / "latest.json"
-    if not latest_path.exists():
+    loaded = _read_latest_journal(rt)
+    if loaded is None:
         return {"ok": True, "status": "NOTHING_TO_ROLL_BACK"}
-    try:
-        latest = json.loads(_read_regular_bytes(latest_path, "latest.json").decode("utf-8"))
-        tx_id = latest["tx_id"]
-        if not isinstance(tx_id, str) or "/" in tx_id or ".." in tx_id:
-            raise ValueError("invalid tx_id")
-        tx_dir = rt / JOURNAL_DIR_NAME / tx_id
-        journal = json.loads(_read_regular_bytes(tx_dir / "journal.json", "journal.json").decode("utf-8"))
-        if journal.get("schema") != "jcv.feed-cd-journal/v1" or journal.get("tx_id") != tx_id:
-            raise ValueError("invalid journal schema")
-    except Exception as exc:
-        raise FeedReleaseError("CORRUPT_JOURNAL", str(exc)) from None
+    tx_dir, journal = loaded
+    tx_id = journal["tx_id"]
     if journal.get("mutated") is False:
         return {"ok": True, "status": "NOTHING_TO_ROLL_BACK", "tx_id": tx_id}
     if args.prev_sha and journal.get("prev_sha") != args.prev_sha:
@@ -660,7 +737,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"ok": False, "command": args.command, "code": exc.code, "error": exc.detail}, ensure_ascii=False), file=sys.stderr)
         return exc.exit_code
     except Exception as exc:
-        print(json.dumps({"ok": False, "command": args.command, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        print(json.dumps({"ok": False, "command": args.command, "code": "UNEXPECTED_ERROR", "error": type(exc).__name__}, ensure_ascii=False), file=sys.stderr)
         return 1
     exit_code = int(out.pop("_exit", 0))
     if exit_code == 0:

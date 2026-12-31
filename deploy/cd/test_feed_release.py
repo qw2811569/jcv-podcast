@@ -18,9 +18,11 @@ import pwd
 import re
 import runpy
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -44,48 +46,147 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _glob_to_re(pat: str) -> re.Pattern[str]:
-    out = ["^"]
+# ---------------------------------------------------------------------------
+# Pinned verbatim copy of `evaluate_blackout` & `match_path_pattern` helpers
+# for offline CI where `jcv-ops` is not checked out (M7).
+# Source file   : /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py
+# File SHA-256  : 7f20fc802038154a1f83d1a045727b4754ec641b66cccc840cfaf11aa2d2ff93
+# Locally on mac-mini when ENGINE_DIR exists, tests run BOTH live and vendored.
+# ---------------------------------------------------------------------------
+WEEKDAY_NAMES = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+
+
+def _parse_iso_dt(raw: str) -> datetime:
+    text = raw[:-1] + "+00:00" if raw.endswith("Z") else raw
+    dt = datetime.fromisoformat(text)
+    if dt.tzinfo is None:
+        raise ValueError(f"timestamp missing timezone: {raw!r}")
+    return dt
+
+
+def _normalize_weekdays(raw_weekdays: list | None) -> set[int]:
+    if not raw_weekdays:
+        return {0, 1, 2, 3, 4, 5, 6}
+    return {WEEKDAY_NAMES[w.lower()] if isinstance(w, str) else int(w) for w in raw_weekdays}
+
+
+def _strip_dot_slash(text: str) -> str:
+    out = str(text)
+    while out.startswith("./"):
+        out = out[2:]
+    return out
+
+
+def _glob_to_regex(pattern: str) -> re.Pattern[str]:
+    pat = _strip_dot_slash(pattern)
+    if pat.endswith("/"):
+        return re.compile("^" + re.escape(pat.rstrip("/")) + "(?:/.*)?$")
+    parts: list[str] = ["^"]
     i = 0
-    while i < len(pat):
+    n = len(pat)
+    while i < n:
         if pat.startswith("**/", i):
-            out.append("(?:.*/)?")
+            parts.append("(?:.*/)?")
             i += 3
         elif pat.startswith("**", i):
-            out.append(".*")
+            parts.append(".*")
             i += 2
         elif pat[i] == "*":
-            out.append("[^/]*")
+            parts.append("[^/]*")
+            i += 1
+        elif pat[i] == "?":
+            parts.append("[^/]")
             i += 1
         else:
-            out.append(re.escape(pat[i]))
+            parts.append(re.escape(pat[i]))
             i += 1
-    out.append("$")
-    return re.compile("".join(out))
+    parts.append("$")
+    return re.compile("".join(parts))
+
+
+def _vendored_match_path_pattern(rel_path: str, pattern: str) -> bool:
+    return _glob_to_regex(pattern).fullmatch(_strip_dot_slash(rel_path)) is not None
 
 
 def _matches(rel: str, patterns: list[str]) -> bool:
-    return any(_glob_to_re(p).fullmatch(rel) for p in patterns)
+    return any(_vendored_match_path_pattern(rel, p) for p in patterns)
 
 
-def _in_weekly_blackout(dt_utc: datetime, windows: list[dict]) -> bool:
-    wd_map = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
-    tpe = dt_utc.astimezone(TAIPEI_TZ)
+def _vendored_evaluate_blackout(now_utc: datetime, windows: list[dict], budget_sec: int) -> dict:
+    now_utc = now_utc.astimezone(timezone.utc)
+    now_tpe = now_utc.astimezone(TAIPEI_TZ)
+    in_blackout = False
+    active_reason: str | None = None
+    min_until: float | None = None
+    upcoming_reason: str | None = None
     for win in windows:
-        wds = {wd_map[w] for w in win["weekdays"]}
-        sh, sm = (int(x) for x in win["start"].split(":"))
-        eh, em = (int(x) for x in win["end"].split(":"))
-        for off in (-1, 0):
-            day = tpe.date() + timedelta(days=off)
-            if day.weekday() not in wds:
-                continue
-            s = datetime(day.year, day.month, day.day, sh, sm, tzinfo=TAIPEI_TZ)
-            e = datetime(day.year, day.month, day.day, eh, em, tzinfo=TAIPEI_TZ)
-            if e <= s:
-                e += timedelta(days=1)
-            if s <= tpe < e:
-                return True
-    return False
+        kind = win["kind"]
+        reason = win.get("reason") or f"{kind}_window"
+        if kind == "weekly":
+            weekdays = _normalize_weekdays(win.get("weekdays"))
+            sh, sm = (int(x) for x in win["start"].split(":"))
+            eh, em = (int(x) for x in win["end"].split(":"))
+            base_date = now_tpe.date()
+            for day_offset in (-1, 0, 1, 2):
+                day = base_date + timedelta(days=day_offset)
+                if day.weekday() not in weekdays:
+                    continue
+                start_dt = datetime(day.year, day.month, day.day, sh, sm, tzinfo=TAIPEI_TZ)
+                end_dt = datetime(day.year, day.month, day.day, eh, em, tzinfo=TAIPEI_TZ)
+                if end_dt <= start_dt:
+                    end_dt += timedelta(days=1)
+                if start_dt <= now_tpe < end_dt:
+                    in_blackout, active_reason = True, reason
+                    break
+                if start_dt > now_tpe:
+                    delta = (start_dt - now_tpe).total_seconds()
+                    if min_until is None or delta < min_until:
+                        min_until, upcoming_reason = delta, reason
+        elif kind == "hourly":
+            s_min, e_min = int(win["start_minute"]), int(win["end_minute"])
+            hour_base = now_tpe.replace(minute=0, second=0, microsecond=0)
+            for hour_offset in (0, 1):
+                base_hr = hour_base + timedelta(hours=hour_offset)
+                start_dt = base_hr + timedelta(minutes=s_min)
+                end_dt = base_hr + timedelta(minutes=e_min)
+                if start_dt <= now_tpe < end_dt:
+                    in_blackout, active_reason = True, reason
+                    break
+                if start_dt > now_tpe:
+                    delta = (start_dt - now_tpe).total_seconds()
+                    if min_until is None or delta < min_until:
+                        min_until, upcoming_reason = delta, reason
+        elif kind == "once":
+            start_dt = _parse_iso_dt(win["start_iso"]).astimezone(timezone.utc)
+            end_dt = _parse_iso_dt(win["end_iso"]).astimezone(timezone.utc)
+            if start_dt <= now_utc < end_dt:
+                in_blackout, active_reason = True, reason
+            elif start_dt > now_utc:
+                delta = (start_dt - now_utc).total_seconds()
+                if min_until is None or delta < min_until:
+                    min_until, upcoming_reason = delta, reason
+        if in_blackout:
+            break
+    if in_blackout:
+        return {"allowed": False, "in_blackout": True, "seconds_until_blackout": 0, "window_reason": active_reason}
+    if min_until is not None and min_until <= float(budget_sec):
+        return {"allowed": False, "in_blackout": False, "seconds_until_blackout": int(min_until),
+                "window_reason": f"即將進入禁止窗（{upcoming_reason}，剩餘 {int(min_until)}s <= budget {budget_sec}s）"}
+    return {"allowed": True, "in_blackout": False,
+            "seconds_until_blackout": int(min_until) if min_until is not None else None, "window_reason": None}
+
+
+def _load_live_puller():
+    if not (ENGINE_DIR / "cd_puller.py").is_file():
+        return None
+    sys.path.insert(0, str(ENGINE_DIR))
+    try:
+        sp = importlib.util.spec_from_file_location("cd_puller_live", ENGINE_DIR / "cd_puller.py")
+        mod = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(mod)
+        return mod
+    finally:
+        sys.path.remove(str(ENGINE_DIR))
 
 
 def _load_installer_files() -> list[str]:
@@ -129,9 +230,10 @@ if cmd == "bootout":
     if not (st / "loaded").exists():
         sys.exit(3)
     (st / "loaded").unlink()
-    if (st / "kill_after_bootout").exists():
-        (st / "kill_after_bootout").unlink()
-        os._exit(137)
+    if (st / "pause_before_bootstrap").exists():
+        (st / "pause_before_bootstrap").unlink()
+        (st / "before_bootstrap_ready").write_text("1")
+        import time; time.sleep(30)
     sys.exit(0)
 if cmd == "bootstrap":
     if (st / "bootstrap_fail_once").exists():
@@ -164,16 +266,18 @@ def _make_fake_wrapper(flags_dir: Path) -> str:
     )
 
 
-def _make_release_dir(rt: Path, clone: Path, sha: str, payload: bytes = b"print('9999')\n", *, include_self: bool = True) -> tuple[Path, str, str]:
+def _make_release_dir(rt: Path, clone: Path, sha: str, payload: bytes = b"print('9999')\n",
+                      *, include_self: bool = True, include_manifest: bool = True) -> tuple[Path, str, str]:
     rel = rt / "releases" / sha
     rel.mkdir(parents=True, exist_ok=True)
     (rel / "podcast/tools").mkdir(parents=True, exist_ok=True)
     (rel / "podcast/tools/sample.py").write_bytes(payload)
-    (rel / ".jcv-release-manifest.json").write_text(json.dumps({
-        "schema": "jcv.release-manifest/v1", "repo": "qw2811569/jcv-podcast",
-        "release_branch": "base/jp73-drive-feed", "component": "podcast-drive-feed",
-        "sha": sha, "built_at_utc": "2026-12-31T00:00:00+00:00",
-    }) + "\n", encoding="utf-8")
+    if include_manifest:
+        (rel / ".jcv-release-manifest.json").write_text(json.dumps({
+            "schema": "jcv.release-manifest/v1", "repo": "qw2811569/jcv-podcast",
+            "release_branch": "base/jp73-drive-feed", "component": "podcast-drive-feed",
+            "sha": sha, "built_at_utc": "2026-12-31T00:00:00+00:00",
+        }) + "\n", encoding="utf-8")
     if include_self:
         dst = rel / "deploy/cd/feed_release.py"
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -246,6 +350,10 @@ def _setup_world(base: Path, sha1: str = "a" * 40) -> dict:
     cfg = {
         "label": TEST_LABEL, "plist_path": str(plist_path), "launchctl": str(lctl),
         "clone_dir": str(clone), "installer_mode": "command",
+        "approved_install": {
+            "home": str(home), "python": sys.executable, "runtime_path": "/usr/bin:/bin",
+            "workspace": str(ws), "env_file": str(env_file),
+        },
     }
     (rt / ".cd-host-config.json").write_text(json.dumps(cfg), encoding="utf-8")
     return {
@@ -256,10 +364,12 @@ def _setup_world(base: Path, sha1: str = "a" * 40) -> dict:
     }
 
 
-def _write_fake_installer(bin_dir: Path, world: dict, *, extra_diff: str | None = None, wrap_override: str | None = None) -> Path:
+def _write_fake_installer(bin_dir: Path, world: dict, *, extra_diff: str | None = None,
+                          wrap_override: str | None = None, record_repo_file: Path | None = None,
+                          touch_running_file: Path | None = None, fail_with_secret: bool = False) -> Path:
     script = bin_dir / "fake-installer.py"
     script.write_text(f"""#!/usr/bin/env python3
-import argparse, json, os, plistlib, sys
+import argparse, hashlib, json, os, plistlib, sys
 from pathlib import Path
 p = argparse.ArgumentParser()
 p.add_argument("--repository", required=True)
@@ -267,11 +377,16 @@ p.add_argument("--release-sha", required=True)
 p.add_argument("--releases-root", required=True)
 p.add_argument("--unit-output", required=True)
 args = p.parse_args()
+if {str(record_repo_file) if record_repo_file else None!r}:
+    entries = sorted(x.name for x in Path(args.repository).iterdir() if x.name != ".git")
+    Path({str(record_repo_file) if record_repo_file else ''!r}).write_text(json.dumps(entries), encoding="utf-8")
+if {fail_with_secret!r}:
+    sys.stderr.write("STOPPED: FAKE_CODE_9999: secret=" + {FAKE_SECRET!r} + "\\n")
+    sys.exit(2)
 rel = Path(args.releases_root) / args.release_sha
 rel.mkdir(parents=True, exist_ok=True)
 (rel / "podcast/tools").mkdir(parents=True, exist_ok=True)
 (rel / "podcast/tools/sample.py").write_text("print('new-9999')\\n", encoding="utf-8")
-import hashlib
 sums = hashlib.sha256((rel / "podcast/tools/sample.py").read_bytes()).hexdigest() + "  podcast/tools/sample.py\\n"
 (rel / "SHA256SUMS").write_text(sums, encoding="utf-8")
 sums_sha = hashlib.sha256(sums.encode()).hexdigest()
@@ -297,6 +412,8 @@ elif diff_kind == "wrapper":
 out = Path(args.unit_output)
 out.mkdir(parents=True, exist_ok=True)
 (out / "jcv-podcast-drive-feed.plist").write_bytes(plistlib.dumps(doc))
+if {str(touch_running_file) if touch_running_file else None!r}:
+    Path({str(touch_running_file) if touch_running_file else ''!r}).write_text("1", encoding="utf-8")
 print(json.dumps({{"status": "PREPARED_ONLY"}}))
 """, encoding="utf-8")
     script.chmod(0o755)
@@ -343,18 +460,43 @@ class DriveFeedCdTest(unittest.TestCase):
         for chk in contract["required_checks"]:
             self.assertRegex(wf, rf"(?m)^  {re.escape(chk)}:")
 
-        # Blackout windows: Wed 15:40, Fri 18:45, Tue 19:00, daily 22:30, daily 00:10 blocked.
+        # Blackout windows + path_filters + manual_gate_paths using vendored engine helpers
+        # (and verified for exact parity against live cd_puller.py when available on mac-mini).
+        live_puller = _load_live_puller()
         bw = contract["blackout_windows"]
-        for label, dt_tpe, exp in (
-            ("wed_1540", datetime(2026, 12, 30, 15, 40, tzinfo=TAIPEI_TZ), True),
-            ("fri_1845", datetime(2027, 1, 1, 18, 45, tzinfo=TAIPEI_TZ), True),
-            ("tue_1900", datetime(2026, 12, 29, 19, 0, tzinfo=TAIPEI_TZ), True),
-            ("daily_2230", datetime(2026, 12, 31, 22, 30, tzinfo=TAIPEI_TZ), True),
-            ("daily_0010", datetime(2026, 12, 31, 0, 10, tzinfo=TAIPEI_TZ), True),
-            ("thu_1200", datetime(2026, 12, 31, 12, 0, tzinfo=TAIPEI_TZ), False),
-            ("mon_1000", datetime(2026, 12, 28, 10, 0, tzinfo=TAIPEI_TZ), False),
+        for label, dt_tpe, exp_allowed, exp_in_blk in (
+            ("wed_1540", datetime(2026, 12, 30, 15, 40, tzinfo=TAIPEI_TZ), False, True),
+            ("fri_1845", datetime(2027, 1, 1, 18, 45, tzinfo=TAIPEI_TZ), False, True),
+            ("tue_1900", datetime(2026, 12, 29, 19, 0, tzinfo=TAIPEI_TZ), False, True),
+            ("daily_2230", datetime(2026, 12, 31, 22, 30, tzinfo=TAIPEI_TZ), False, True),
+            ("daily_0010", datetime(2026, 12, 31, 0, 10, tzinfo=TAIPEI_TZ), False, True),
+            ("tue_1800_budget", datetime(2026, 12, 29, 18, 0, tzinfo=TAIPEI_TZ), False, False),
+            ("thu_1200", datetime(2026, 12, 31, 12, 0, tzinfo=TAIPEI_TZ), True, False),
+            ("mon_1000", datetime(2026, 12, 28, 10, 0, tzinfo=TAIPEI_TZ), True, False),
         ):
-            self.assertEqual(_in_weekly_blackout(dt_tpe.astimezone(timezone.utc), bw), exp, label)
+            dt_utc = dt_tpe.astimezone(timezone.utc)
+            vr = _vendored_evaluate_blackout(dt_utc, bw, 1200)
+            self.assertEqual((vr["allowed"], vr["in_blackout"]), (exp_allowed, exp_in_blk), label)
+            if live_puller is not None:
+                self.assertEqual(live_puller.evaluate_blackout(dt_utc, bw, 1200), vr, label)
+
+        gates = contract["manual_gate_paths"]
+        for path, exp_gate in (
+            ("deploy/cd.json", True), ("deploy/cd/feed_release.py", True),
+            ("deploy/cd/manual/note.md", True), ("deploy/a.plist", True),
+            ("deploy/install-drive-feed.py", True), ("deploy/drive-feed-launchd-wrapper.py", True),
+            ("package-lock.json", True), ("podcast/tools/drive-cycle.py", False),
+            ("deploy/cd/DEPLOY.md", False),
+        ):
+            vr = any(_vendored_match_path_pattern(path, p) for p in gates)
+            self.assertEqual(vr, exp_gate, path)
+            if live_puller is not None:
+                lr = any(live_puller.match_path_pattern(path, p) for p in gates)
+                self.assertEqual(lr, vr, path)
+
+        if live_puller is not None:
+            for p in required:
+                self.assertEqual(any(live_puller.match_path_pattern(p, pat) for pat in filters), True, p)
 
         # Real validator when available on mac-mini.
         val = ENGINE_DIR / "validate_contract.py"
@@ -425,20 +567,278 @@ class DriveFeedCdTest(unittest.TestCase):
             self.assertNotIn(FAKE_SECRET, buf_out.getvalue() + buf_err.getvalue())
             self.assertFalse((w["rt"] / "releases" / sha2).exists())
 
-            # Now test real materialize() succeeding when live plist matches the real wrapper & schedule.
+            # M6: verify prod installer command uses fixed approved args (never reads live plist).
+            prod_cmd = feed_release._build_prod_installer_cmd(Path("/tmp/r"), sha2, Path("/tmp/u"))
+            self.assertEqual(prod_cmd[0], feed_release.PROD_PYTHON)
+            self.assertIn(feed_release.PROD_WORKSPACE_ROOT, prod_cmd)
+            for forbidden in ("--python", "--runtime-path", "--env-file"):
+                self.assertNotIn(forbidden, prod_cmd)
+
+            # M6: live plist tampered on PATH, PODCAST_WORKSPACE_ROOT, or Python path -> 76, field name only.
+            import io, contextlib
             real_wrap = (REPO_ROOT / "deploy/drive-feed-launchd-wrapper.py").read_text(encoding="utf-8")
-            w["plist_path"].write_bytes(_make_plist_bytes(w["rt"], w["home"], w["ws"], w["env_file"], real_wrap, w["rel1"], w["sums1"], w["pins1"]))
+            base_doc = plistlib.loads(_make_plist_bytes(w["rt"], w["home"], w["ws"], w["env_file"], real_wrap, w["rel1"], w["sums1"], w["pins1"]))
+            for label, mutator, want_field, secret_val in (
+                ("path", lambda d: d["EnvironmentVariables"].__setitem__("PATH", "/evil/bin:" + FAKE_SECRET), "EnvironmentVariables.PATH", FAKE_SECRET),
+                ("workspace", lambda d: d["EnvironmentVariables"].__setitem__("PODCAST_WORKSPACE_ROOT", "/evil/" + FAKE_SECRET), "EnvironmentVariables.PODCAST_WORKSPACE_ROOT", FAKE_SECRET),
+                ("python", lambda d: d["ProgramArguments"].__setitem__(0, "/evil/python-" + FAKE_SECRET), "ProgramArguments[0]", FAKE_SECRET),
+            ):
+                with self.subTest(label):
+                    td = plistlib.loads(plistlib.dumps(base_doc))
+                    mutator(td)
+                    w["plist_path"].write_bytes(plistlib.dumps(td))
+                    bo, be = io.StringIO(), io.StringIO()
+                    with contextlib.redirect_stdout(bo), contextlib.redirect_stderr(be):
+                        rc_t = feed_release.main([
+                            "prepare", "--source-dir", str(src_no_git), "--runtime-root", str(w["rt"]),
+                            "--release-dir", str(w["rt"] / "releases" / sha2), "--sha", sha2, f"--prev-sha={w['sha1']}",
+                        ])
+                    self.assertEqual(rc_t, 76, bo.getvalue() + be.getvalue())
+                    self.assertIn(want_field, be.getvalue())
+                    self.assertNotIn(secret_val, bo.getvalue() + be.getvalue())
+                    self.assertFalse((w["rt"] / "releases" / sha2).exists())
+
+            # Restore clean live plist; confirm stale .cd-state/src is cleaned and absent after prepare (M5).
+            w["plist_path"].write_bytes(plistlib.dumps(base_doc))
+            stale = w["rt"] / ".cd-state/src/stale"
+            stale.mkdir(parents=True)
+            (stale / "leftover.txt").write_text("old", encoding="utf-8")
             rc_ok = feed_release.main([
                 "prepare", "--source-dir", str(src_no_git), "--runtime-root", str(w["rt"]),
                 "--release-dir", str(w["rt"] / "releases" / sha2), "--sha", sha2, f"--prev-sha={w['sha1']}",
             ])
             self.assertEqual(rc_ok, 0)
+            self.assertFalse((w["rt"] / ".cd-state/src").exists())
             rel2 = w["rt"] / "releases" / sha2
             self.assertTrue((rel2 / ".jcv-release-manifest.json").is_file())
             self.assertTrue((rel2 / "deploy/cd/feed_release.py").is_file())
             sums2 = feed_release._verify_release_files(rel2)
             staged = plistlib.loads(feed_release._staged_plist_path(w["rt"], sha2).read_bytes())
             self.assertEqual(staged["ProgramArguments"][5], sums2)
+
+    def test_m3_m5_m2_error_redaction_and_sparse_staging(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _setup_world(Path(tmp))
+            work = w["base"] / "work"
+            work.mkdir()
+            (work / "deploy/cd").mkdir(parents=True)
+            (work / "deploy/cd/feed_release.py").write_bytes(FEED_RELEASE_PY.read_bytes())
+            (work / "podcast").mkdir()
+            (work / "podcast/big.txt").write_text("skip-me\n", encoding="utf-8")
+            _git(work, "init", "-q")
+            _git(work, "add", ".")
+            _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "9999")
+            sha2 = _git(work, "rev-parse", "HEAD")
+            mirror = w["base"] / "m.git"
+            _git(w["base"], "clone", "--quiet", "--bare", str(work), str(mirror))
+            repo_list = w["base"] / "repo-entries.json"
+            inst = _write_fake_installer(w["bin_dir"], w, record_repo_file=repo_list)
+            cfg = dict(w["cfg"], installer_mode="command", installer_cmd=[sys.executable, str(inst)], mirror_dir=str(mirror))
+            (w["rt"] / ".cd-host-config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            self.assertEqual(feed_release.main([
+                "prepare", "--source-dir", str(work), "--runtime-root", str(w["rt"]),
+                "--release-dir", str(w["rt"] / "releases" / sha2), "--sha", sha2, f"--prev-sha={w['sha1']}",
+            ]), 0)
+            self.assertEqual(json.loads(repo_list.read_text(encoding="utf-8")), ["deploy"])
+            self.assertFalse((w["rt"] / ".cd-state/src").exists())
+
+            # m2: installer error prints error code only (never value after colon).
+            bad_inst = _write_fake_installer(w["bin_dir"], w, fail_with_secret=True)
+            cfg["installer_cmd"] = [sys.executable, str(bad_inst)]
+            (w["rt"] / ".cd-host-config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            proc = subprocess.run([
+                sys.executable, "-I", "-B", str(FEED_RELEASE_PY), "prepare",
+                "--source-dir", str(work), "--runtime-root", str(w["rt"]),
+                "--release-dir", str(w["rt"] / "releases" / ("c" * 40)), "--sha", sha2, f"--prev-sha={w['sha1']}",
+            ], capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("FAKE_CODE_9999", proc.stderr)
+            self.assertNotIn(FAKE_SECRET, proc.stdout + proc.stderr)
+
+            # m2: unexpected exception prints exception class name only (never str(exc)).
+            import io, contextlib
+            buf_err = io.StringIO()
+            with patch.object(feed_release, "cmd_preflight", side_effect=RuntimeError("secret=" + FAKE_SECRET)), \
+                    contextlib.redirect_stderr(buf_err):
+                rc_exc = feed_release.main(["preflight", "--runtime-root", str(w["rt"]), f"--prev-sha={w['sha1']}"])
+            self.assertEqual(rc_exc, 1)
+            self.assertIn("RuntimeError", buf_err.getvalue())
+            self.assertNotIn(FAKE_SECRET, buf_err.getvalue())
+
+    def test_b1_m8_real_sigkill_activate_and_engine_rescue(self) -> None:
+        def wait_file(path: Path, timeout: float = 10.0) -> None:
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                if path.exists():
+                    return
+                time.sleep(0.05)
+            self.fail(f"timed out waiting for {path}")
+
+        # Subtest A: real SIGKILL on activate subprocess after bootout -> rescue entry recovers.
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _setup_world(Path(tmp))
+            old_bytes = w["plist_path"].read_bytes()
+            work = w["base"] / "work"
+            work.mkdir()
+            (work / "deploy/cd").mkdir(parents=True)
+            (work / "deploy/cd/feed_release.py").write_bytes(FEED_RELEASE_PY.read_bytes())
+            _git(work, "init", "-q"); _git(work, "add", ".")
+            _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "9999")
+            sha2 = _git(work, "rev-parse", "HEAD")
+            mirror = w["base"] / "m.git"
+            _git(w["base"], "clone", "--quiet", "--bare", str(work), str(mirror))
+            inst = _write_fake_installer(w["bin_dir"], w)
+            w["cfg"].update(installer_mode="command", installer_cmd=[sys.executable, str(inst)], mirror_dir=str(mirror))
+            (w["rt"] / ".cd-host-config.json").write_text(json.dumps(w["cfg"]), encoding="utf-8")
+            self.assertEqual(feed_release.main([
+                "prepare", "--source-dir", str(work), "--runtime-root", str(w["rt"]),
+                "--release-dir", str(w["rt"] / "releases" / sha2), "--sha", sha2, f"--prev-sha={w['sha1']}",
+            ]), 0)
+            (w["lctl_state"] / "pause_before_bootstrap").write_text("1")
+            ready = w["lctl_state"] / "before_bootstrap_ready"
+            proc = subprocess.Popen([
+                sys.executable, "-I", "-B", str(FEED_RELEASE_PY), "activate",
+                "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha2),
+                "--link", str(w["rt"] / "current"), "--sha", sha2, f"--prev-sha={w['sha1']}",
+            ], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            wait_file(ready)
+            rescue = w["rt"] / ".cd-state/feed_release.py"
+            self.assertTrue(rescue.is_file())
+            self.assertEqual(rescue.stat().st_mode & 0o777, 0o500)
+            self.assertFalse((w["lctl_state"] / "loaded").exists())
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=5)
+            self.assertEqual(proc.returncode, -signal.SIGKILL)
+            self.assertFalse((w["lctl_state"] / "loaded").exists())
+            rb = subprocess.run([
+                sys.executable, "-I", "-B", str(rescue), "rollback",
+                "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rel1']}",
+                "--link", str(w["rt"] / "current"), f"--prev-sha={w['sha1']}",
+            ], capture_output=True, text=True, check=False)
+            self.assertEqual(rb.returncode, 0, rb.stdout + rb.stderr)
+            self.assertEqual(w["plist_path"].read_bytes(), old_bytes)
+            self.assertTrue((w["lctl_state"] / "loaded").exists())
+            self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, w["sha1"])
+
+        # Subtest B: real SIGKILL on entire cd_puller.run_once process after bootout -> rescue entry recovers.
+        if not (ENGINE_DIR / "cd_puller.py").is_file():
+            print("真引擎演練沒跑，由 t11 在 mac-mini 跑")
+            self.skipTest("真引擎演練沒跑，由 t11 在 mac-mini 跑")
+        tmp_parent = REPO_ROOT / ".tmp"
+        tmp_parent.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="feed-cd-kill-eng-", dir=str(tmp_parent)) as tmp:
+            base = Path(os.path.realpath(tmp))
+            eng_copy = base / "engine"
+            eng_copy.mkdir()
+            shutil.copy2(ENGINE_DIR / "cd_puller.py", eng_copy / "cd_puller.py")
+            shutil.copy2(ENGINE_DIR / "validate_contract.py", eng_copy / "validate_contract.py")
+            w = _setup_world(base)
+            work, bare = base / "work", base / "remote.git"
+            work.mkdir()
+            _git(base, "init", "--bare", "-q", "-b", "base/jp73-drive-feed", str(bare))
+            _git(work, "init", "-q", "-b", "base/jp73-drive-feed")
+            _git(work, "remote", "add", "origin", str(bare))
+            contract = json.loads(CD_JSON.read_text(encoding="utf-8"))
+            comp = contract["components"][0]
+            comp["runtime_root"] = str(w["rt"])
+            receipts = base / "receipts"
+            receipts.mkdir()
+            inputs_sha = "7" * 64
+            (receipts / "inputs.sha256").write_text(f"{inputs_sha}  fixture\n", encoding="utf-8")
+            fake_replay = base / "fake-replay.py"
+            fake_replay.write_text(f"""#!/usr/bin/env python3
+import argparse, json
+from pathlib import Path
+p = argparse.ArgumentParser()
+p.add_argument("target"); p.add_argument("--release", required=True)
+p.add_argument("--baseline", required=True); p.add_argument("--repo", required=True); p.add_argument("--reasons", required=True)
+a = p.parse_args()
+out = Path({str(receipts)!r}) / a.target; out.mkdir(parents=True, exist_ok=True)
+(out / f"{{a.release}}.json").write_text(json.dumps({{
+  "schema":"jcv.podcast-replay/v1","target":a.target,"release_sha":a.release,"baseline_sha":a.baseline,
+  "inputs_sha256":{inputs_sha!r},"episodes":["EP82","EP83","EP84"],
+  "expected_outputs":{{"EP82":1,"EP83":1,"EP84":1}},"compared":{{"EP82":1,"EP83":1,"EP84":1}},
+  "differences":[],"expectations":[{{"episode":"EP82","name":"ok","ok":True}},{{"episode":"EP83","name":"ok","ok":True}},{{"episode":"EP84","name":"ok","ok":True}}],
+  "result":"pass","finished_at":"2026-12-31T08:00:00+08:00"
+}}), encoding="utf-8")
+""", encoding="utf-8")
+            fake_replay.chmod(0o755)
+            comp["prepare_release"][0].extend(["--replay-script", str(fake_replay), "--receipts-dir", str(receipts), "--python-bin", sys.executable])
+            (work / "deploy/cd").mkdir(parents=True)
+            (work / "deploy/cd.json").write_text(json.dumps(contract, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            (work / "deploy/cd/feed_release.py").write_bytes(FEED_RELEASE_PY.read_bytes())
+            (work / "deploy/cd/replay_gate.py").write_bytes(REPLAY_GATE_PY.read_bytes())
+            (work / "podcast/tools").mkdir(parents=True)
+            (work / "podcast/tools/drive-cycle.py").write_text("# v1\n", encoding="utf-8")
+            _git(work, "add", ".")
+            _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "base")
+            sha1 = _git(work, "rev-parse", "HEAD")
+            _git(work, "push", "-q", "origin", "base/jp73-drive-feed")
+            shutil.rmtree(w["rel1"]); (w["rt"] / "current").unlink()
+            rel1, sums1, pins1 = _make_release_dir(w["rt"], w["clone"], sha1, b"# v1\n", include_self=False, include_manifest=False)
+            old_bytes = _make_plist_bytes(w["rt"], w["home"], w["ws"], w["env_file"], w["wrapper"], rel1, sums1, pins1)
+            w["plist_path"].write_bytes(old_bytes)
+            os.symlink(str(rel1), str(w["rt"] / "current"))
+            (work / "podcast/tools/drive-cycle.py").write_text("# v2\n", encoding="utf-8")
+            _git(work, "add", "."); _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "v2")
+            _git(work, "push", "-q", "origin", "base/jp73-drive-feed")
+            inst = _write_fake_installer(w["bin_dir"], w)
+            w["cfg"]["installer_cmd"] = [sys.executable, str(inst)]
+            (w["rt"] / ".cd-host-config.json").write_text(json.dumps(w["cfg"]), encoding="utf-8")
+            cd_root = base / "cd-root"; cd_root.mkdir()
+            reg = {
+                "schema": "jcv.cd-registry/v1", "cd_root": str(cd_root), "allow_local_remotes": True,
+                "require_ssd_mounted": False, "min_free_gib": 0.0, "telegram": {"env_file": str(base / "no-tg.env")},
+                "repos": [{"repo": "qw2811569/jcv-podcast", "release_branch": "base/jp73-drive-feed",
+                           "git_url": str(bare), "allowed_runtime_roots": [str(w["rt"])], "enabled": True}],
+            }
+            (cd_root / "state.json").write_text(json.dumps({
+                "schema": "jcv.cd-state/v1", "updated_at_utc": None,
+                "repos": {"qw2811569/jcv-podcast": {
+                    "last_completed_sha": sha1, "ci_green_sha": sha1,
+                    "approved_contract_sha256": _sha256((work / "deploy/cd.json").read_bytes()),
+                    "ci_cache": {}, "blocked_shas": {}, "manual_gate_shas": {},
+                }},
+                "components": {"podcast-drive-feed": {
+                    "repo": "qw2811569/jcv-podcast", "current_sha": sha1, "prev_sha": None,
+                    "consecutive_failures": 0, "paused": False, "pause_reason": None,
+                    "paused_at_utc": None, "last_receipt": None,
+                }},
+            }), encoding="utf-8")
+            (w["lctl_state"] / "pause_before_bootstrap").write_text("1")
+            ready = w["lctl_state"] / "before_bootstrap_ready"
+            runner_code = f"""
+import importlib.util, json, sys
+from datetime import datetime, timedelta, timezone
+sys.path.insert(0, {str(eng_copy)!r})
+sp = importlib.util.spec_from_file_location("cd_puller_k", {str(eng_copy / 'cd_puller.py')!r})
+m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+m.dispatch_telegram = lambda cfg, text: (True, "mock")
+m.fetch_check_runs = lambda *a, **k: {{"not_modified": False, "etag": "e", "api_calls": 1, "check_runs": [
+  {{"id":1,"name":"fast","status":"completed","conclusion":"success","started_at":"2026-12-31T00:00:00Z","completed_at":"2026-12-31T00:01:00Z"}},
+  {{"id":2,"name":"app-python313","status":"completed","conclusion":"success","started_at":"2026-12-31T00:00:00Z","completed_at":"2026-12-31T00:02:00Z"}},
+]}}
+m.run_once(json.loads({json.dumps(reg)!r}), now_utc=datetime(2026, 12, 31, 4, 0, tzinfo=timezone.utc), budget_sec=1200)
+"""
+            proc = subprocess.Popen([sys.executable, "-c", runner_code], start_new_session=True,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            wait_file(ready)
+            rescue = w["rt"] / ".cd-state/feed_release.py"
+            self.assertTrue(rescue.is_file())
+            self.assertFalse((w["lctl_state"] / "loaded").exists())
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=5)
+            self.assertEqual(proc.returncode, -signal.SIGKILL)
+            self.assertFalse((w["lctl_state"] / "loaded").exists())
+            rb = subprocess.run([
+                sys.executable, "-I", "-B", str(rescue), "rollback",
+                "--runtime-root", str(w["rt"]), f"--prev-release-dir={rel1}",
+                "--link", str(w["rt"] / "current"), f"--prev-sha={sha1}",
+            ], capture_output=True, text=True, check=False)
+            self.assertEqual(rb.returncode, 0, rb.stdout + rb.stderr)
+            self.assertEqual(w["plist_path"].read_bytes(), old_bytes)
+            self.assertTrue((w["lctl_state"] / "loaded").exists())
+            self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, sha1)
 
     def test_prepare_diff_guards_never_leak_values(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -606,7 +1006,8 @@ out.mkdir(parents=True, exist_ok=True)
 
     def test_real_cd_puller_engine_drill(self) -> None:
         if not (ENGINE_DIR / "cd_puller.py").is_file():
-            self.skipTest("cd_puller.py not available on this host")
+            print("真引擎演練沒跑，由 t11 在 mac-mini 跑")
+            self.skipTest("真引擎演練沒跑，由 t11 在 mac-mini 跑")
         tmp_parent = REPO_ROOT / ".tmp"
         tmp_parent.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="feed-cd-drill-", dir=str(tmp_parent)) as tmp:
@@ -683,10 +1084,13 @@ out.mkdir(parents=True, exist_ok=True)
             sha1 = _git(work, "rev-parse", "HEAD")
             _git(work, "push", "-q", "origin", "base/jp73-drive-feed")
 
-            # Align w["rel1"] / live plist to exact sha1
+            # Align w["rel1"] / live plist to exact sha1 in manual-install layout (no CD files, M8).
             shutil.rmtree(w["rel1"])
             (w["rt"] / "current").unlink()
-            rel1, sums1, pins1 = _make_release_dir(w["rt"], w["clone"], sha1, b"# v1 9999\n")
+            rel1, sums1, pins1 = _make_release_dir(w["rt"], w["clone"], sha1, b"# v1 9999\n",
+                                                   include_self=False, include_manifest=False)
+            self.assertFalse((rel1 / "deploy/cd/feed_release.py").exists())
+            self.assertFalse((rel1 / ".jcv-release-manifest.json").exists())
             w["rel1"] = rel1
             w["plist_path"].write_bytes(_make_plist_bytes(w["rt"], w["home"], w["ws"], w["env_file"], w["wrapper"], rel1, sums1, pins1))
             os.symlink(str(rel1), str(w["rt"] / "current"))
@@ -760,13 +1164,36 @@ out.mkdir(parents=True, exist_ok=True)
                 self.assertEqual(r_busy["repos"][0]["status"], "WAIT_BUSY", r_busy)
                 (w["lctl_state"] / "running").unlink()
 
-                # 1. Deploy succeeds (DEPLOYED) & all 14 prior releases survive
+                # 1. Deploy succeeds (DEPLOYED) & all 14 prior releases survive & rescue entry installed
                 r_ok = cd_puller.run_once(reg, now_utc=thu_ok, budget_sec=1200)
                 self.assertEqual(r_ok["repos"][0]["status"], "DEPLOYED", r_ok)
                 self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, sha_b)
+                self.assertEqual((w["rt"] / ".cd-state/feed_release.py").stat().st_mode & 0o777, 0o500)
                 for s in old_shas:
                     self.assertTrue((w["rt"] / "releases" / s).is_dir(), s)
                 self.assertTrue(rel1.is_dir())
+
+                # M2: job starts running AFTER preflight & prepare, BEFORE activate -> activate exits 75,
+                # busy_prev_healthcheck passes on sha_b while running -> WAIT_BUSY (not rolled back / not failed).
+                sha_race = push_change("9999-busy-before-activate")
+                inst_race = _write_fake_installer(w["bin_dir"], w, touch_running_file=w["lctl_state"] / "running")
+                w["cfg"]["installer_cmd"] = [sys.executable, str(inst_race)]
+                (w["rt"] / ".cd-host-config.json").write_text(json.dumps(w["cfg"]), encoding="utf-8")
+                r_race = cd_puller.run_once(reg, now_utc=thu_ok, budget_sec=1200)
+                self.assertEqual(r_race["repos"][0]["status"], "WAIT_BUSY", r_race)
+                self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, sha_b)
+                self.assertFalse((w["rt"] / "releases" / sha_race).exists())
+                st_after = json.loads((cd_root / "state.json").read_text(encoding="utf-8"))
+                self.assertEqual(st_after["components"]["podcast-drive-feed"]["consecutive_failures"], 0)
+                self.assertNotIn(sha_race, st_after["repos"]["qw2811569/jcv-podcast"]["blocked_shas"])
+                (w["lctl_state"] / "running").unlink()
+                inst_ok_race = _write_fake_installer(w["bin_dir"], w)
+                w["cfg"]["installer_cmd"] = [sys.executable, str(inst_ok_race)]
+                (w["rt"] / ".cd-host-config.json").write_text(json.dumps(w["cfg"]), encoding="utf-8")
+                r_race_ok = cd_puller.run_once(reg, now_utc=thu_ok, budget_sec=1200)
+                self.assertEqual(r_race_ok["repos"][0]["status"], "DEPLOYED", r_race_ok)
+                self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, sha_race)
+                sha_b = sha_race
 
                 # 2. Startup probe fails -> automatic rollback (ROLLED_BACK)
                 sha_bad = push_change("9999-bad-probe")
@@ -788,12 +1215,12 @@ out.mkdir(parents=True, exist_ok=True)
                 self.assertNotIn(FAKE_SECRET, json.dumps(r_hum))
                 self.assertFalse((w["rt"] / "releases" / sha_diff).exists())
 
-                # 6. Killed right after bootout -> engine calls rollback & recovers cleanly (2nd consecutive failure pauses)
+                # 6. Post-bootout crash inside fake launchctl -> engine rolls back & pauses on 2nd consecutive failure
                 sha_kill = push_change("9999-kill-after-bootout")
                 inst_ok = _write_fake_installer(w["bin_dir"], w)
                 w["cfg"]["installer_cmd"] = [sys.executable, str(inst_ok)]
                 (w["rt"] / ".cd-host-config.json").write_text(json.dumps(w["cfg"]), encoding="utf-8")
-                (w["lctl_state"] / "kill_after_bootout").write_text("1")
+                (w["lctl_state"] / "bootstrap_fail_once").write_text("1")
                 r_kill = cd_puller.run_once(reg, now_utc=thu_ok, budget_sec=1200)
                 self.assertEqual(r_kill["repos"][0]["status"], "ROLLED_BACK_AND_PAUSED", r_kill)
                 self.assertEqual(w["plist_path"].read_bytes(), b_bytes)
