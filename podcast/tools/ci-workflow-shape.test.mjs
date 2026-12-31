@@ -105,7 +105,23 @@ function assertTriggers(src) {
   for (const event of ['synchronize', 'labeled', 'ready_for_review']) assert.ok(pr.includes(event), event)
 }
 
+function assertFastPython39Runner(src) {
+  const fast = job(src, 'fast')
+  if (/python-version:\s*['"]?3\.9['"]?\b/u.test(fast)) {
+    const header = fast.split('    steps:')[0]
+    const runsOn = header.match(/^    runs-on:.*$/mu)?.[0] ?? ''
+    assert.ok(runsOn, 'fast 缺少 runs-on 設定')
+    assert.doesNotMatch(runsOn, /\bubuntu-latest\b/u, 'fast 使用 Python 3.9 時不得使用 ubuntu-latest（26.04 無 3.9 建置）')
+    assert.match(runsOn, /\bubuntu-24\.04\b/u, 'fast 使用 Python 3.9 時須釘住 ubuntu-24.04')
+  }
+}
+
 test('CI 存在：P3 workflow 是 podcast-ci.yml', () => assert.doesNotThrow(readWorkflow))
+test('fast 使用 Python 3.9 時不得用 ubuntu-latest，須釘住 ubuntu-24.04', () => {
+  const src = readWorkflow()
+  assertFastPython39Runner(src)
+  assert.throws(() => assertFastPython39Runner(src.replace("'ubuntu-24.04'", "'ubuntu-latest'")))
+})
 for (const name of ['fast', 'tests-rest', 'tests-local', 'app-python313']) {
   test(`${name} 保留 20 分鐘，容納自架 runner 共用 CPU 與冷啟動安裝`, () => {
     const header = job(readWorkflow(), name).split('    steps:')[0]

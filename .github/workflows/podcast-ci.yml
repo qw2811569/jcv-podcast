@@ -34,7 +34,8 @@ jobs:
     outputs:
       run_heavy: ${{ steps.scope.outputs.run_heavy }}
       full_fast: ${{ steps.scope.outputs.full_fast }}
-    runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+    # Pin ubuntu-24.04: ubuntu-latest (26.04) has no actions/setup-python 3.9 build.
+    runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
