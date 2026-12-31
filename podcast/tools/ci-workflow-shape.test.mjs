@@ -36,7 +36,6 @@ const requiredFast = [
   'podcast/tools/owner-ruled-card.test.mjs podcast/tools/mark-published.test.mjs',
   "--test-name-pattern='R075' podcast/tools/freeze-published-calls.test.mjs",
   "--test-name-pattern='Claude app writer|invalid recording writer'",
-  'podcast/tools/run-podcast-author-job.test.mjs',
   'podcast/tools/run-podcast-delivery-job.test.mjs',
   'podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs',
   'podcast/tools/diagnose-emergency-candidate.test.mjs podcast/tools/check-emergency-recording-ready.test.mjs',
@@ -53,7 +52,6 @@ const requiredFast = [
   'podcast/tools/lib/previous-friday.test.mjs',
   'podcast/tools/test-isolated-runtime.test.mjs',
   'podcast/tools/export-scorecard-source.test.mjs',
-  'podcast/tools/lane-health-watch.test.mjs',
 ]
 
 function job(src, name) {

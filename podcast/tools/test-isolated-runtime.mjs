@@ -32,7 +32,6 @@ export const FIXED_EXTRA_TESTS = Object.freeze([
   'podcast/tools/test-isolated-runtime.test.mjs',
 ])
 export const WITH_WORKSPACE_TESTS = Object.freeze([
-  'podcast/tools/run-podcast-author-job.test.mjs',
   'podcast/tools/run-research-mainline-job.test.mjs',
 ])
 export const DEFAULT_TIMEOUT_MS = 600_000

@@ -25,7 +25,6 @@ const expectedCore = [
   'podcast/tools/check-cowork-staged.test.mjs',
   'podcast/tools/run-podcast-delivery-job.test.mjs',
   'podcast/tools/cowork-session-guard.test.mjs',
-  'podcast/tools/run-podcast-author-job.test.mjs',
   'podcast/tools/run-podcast-inbox-job.test.mjs',
   'podcast/tools/lib/weekly-taiwan-watch.test.mjs',
   'podcast/tools/check-weekly-taiwan-watch.test.mjs',
@@ -55,12 +54,8 @@ const expectedCore = [
   'podcast/tools/wednesday-market-projection.test.mjs',
   'podcast/tools/notion-recording-delivery.test.mjs',
   'podcast/tools/amend-friday-copy.test.mjs',
-  'podcast/tools/ep62-reselection.test.mjs',
   'podcast/tools/ep62-copy-cleanup.test.mjs',
-  'podcast/tools/lib/biaotai-seat-policy.test.mjs',
-  'podcast/tools/biaotai-legacy-comparison.test.mjs',
   'podcast/tools/preflight-new-call.test.mjs',
-  'podcast/tools/lib/biaotai-scanner-history.test.mjs',
   'podcast/tools/lib/biaotai-formal-provenance.test.mjs',
   'podcast/tools/lib/industry-map-import-plan.test.mjs',
   'podcast/tools/prepare-industry-map.test.mjs',
@@ -71,13 +66,11 @@ const expectedCore = [
   'podcast/tools/check-recording-ready.test.mjs',
   'podcast/tools/lib/runtime-result.test.mjs',
   'podcast/tools/lib/recording-state.test.mjs',
-  'podcast/tools/runtime-health-integration.test.mjs',
   'podcast/tools/lib/production-notify-telegram.test.mjs',
   'podcast/tools/run-temporary-vm-lane.test.mjs',
   'podcast/tools/lib/author-resume-authority.test.mjs',
   'podcast/tools/lib/production-lock.test.mjs',
   'podcast/tools/sync-staged-recording-notion.test.mjs',
-  'podcast/tools/lane-health-watch.test.mjs',
   'podcast/tools/historical-verdict-rulers.test.mjs',
 ]
 const expectedExtras = [
@@ -87,7 +80,6 @@ const expectedExtras = [
   'podcast/tools/test-isolated-runtime.test.mjs',
 ]
 const expectedWith = [
-  'podcast/tools/run-podcast-author-job.test.mjs',
   'podcast/tools/run-research-mainline-job.test.mjs',
 ]
 const expectedAll = [...new Set([...expectedCore, ...expectedExtras])]
