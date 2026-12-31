@@ -6,6 +6,8 @@
 
 ## 一、怎麼登記起點（adopt）
 
+前置條件：`jcv-ops` 引擎須為 `777a2422` 以後的版本，`registry.json` 這一條要有 `"id": "podcast-drive-feed"`；引擎指令的 `--repo` 填這個 id，填庫名會選到正式根那一條：`adopt` 可能被拒，`approve-gate` 可能核准錯條目。
+
 1. 先確認 `jcv-ops` 的 `registry.json` 中此條維持 `"enabled": false`，且 `release_branch` 為 `"base/jp73-drive-feed"`。
 2. 先確認現行 `~/Library/LaunchAgents/jcv-podcast-drive-feed.plist` 指向哪個 40 碼版號 `<CURRENT_SHA>`，且排程不在執行。
 3. 建立 `current` 符號連結指向該版本資料夾：
@@ -17,7 +19,7 @@
 4. 先預覽再實際寫入（只登記，不重裝）：
    ```sh
    /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py adopt \
-     --repo qw2811569/jcv-podcast --component podcast-drive-feed --sha <CURRENT_SHA> \
+     --repo podcast-drive-feed --component podcast-drive-feed --sha <CURRENT_SHA> \
      --runtime-root /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed \
      --only-component
    # 確認輸出無誤後加上 --apply
@@ -29,18 +31,18 @@
 2. **第一次換版會停在 `MANUAL_GATE`**：維持 `"enabled": false`，先對動到 `deploy/cd/feed_release.py` 等受控檔的已審合併版號核准：
    ```sh
    /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py approve-gate \
-     --repo qw2811569/jcv-podcast --sha <已審合併40碼>
+     --repo podcast-drive-feed --sha <已審合併40碼>
    ```
-3. `enabled: false` 時 `run --dry-run` 會跳過這條；把登記副本和 `TMPDIR` 都放 SSD 暫存目錄，只把副本裡這條改成 `"enabled": true` 後乾跑，確認看到 `WOULD_DEPLOY`（用完刪掉整個目錄）：
+3. `enabled: false` 時 `run --dry-run` 會跳過這條；把登記副本和 `TMPDIR` 都放 SSD 暫存目錄，登記副本裡其他每一條都改成 `"enabled": false`，只有放料這條是 `"enabled": true` 後乾跑，確認放料那一筆結果的 `id` 和 `component` 都是 `podcast-drive-feed`、`sha` 是已審合併版號、`status` 是 `WOULD_DEPLOY`（四樣都對才算過；只看到別條的 `WOULD_DEPLOY` 不算；用完刪掉整個目錄）：
    ```sh
    mkdir -p /Volumes/JCV-Projects/tmp/feed-cd-dryrun
-   # 複製正式 registry.json 到 /Volumes/JCV-Projects/tmp/feed-cd-dryrun/registry.json，只把此條改 true
+   # 複製正式 registry.json 到 /Volumes/JCV-Projects/tmp/feed-cd-dryrun/registry.json，其他每一條都改 false，只有放料這條改 true
    TMPDIR=/Volumes/JCV-Projects/tmp/feed-cd-dryrun /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py run \
      --registry /Volumes/JCV-Projects/tmp/feed-cd-dryrun/registry.json --dry-run
    rm -rf /Volumes/JCV-Projects/tmp/feed-cd-dryrun
    ```
-4. 確認隔離演練收據齊全且乾跑看到 `WOULD_DEPLOY` 後，由 t8 把正式 `registry.json` 的 `enabled` 改為 `true`。
-5. 之後合併到 `base/jp73-drive-feed` 且 `fast`、`app-python313` 全綠，在非禁裝時段十分鐘內自動換版。結束碼：`75`＝正在忙（下一輪再試）；`76`＝要人看過（plist 非預期差異或真檔重跑有未寫原因的差異）。
+4. 確認隔離演練收據齊全且乾跑四樣都對後，由 t8 把正式 `registry.json` 的 `enabled` 改為 `true`。
+5. 之後合併到 `base/jp73-drive-feed`、`fast` 與 `app-python313` 檢查全綠、改到放料會用的檔、沒有停在要人核准、又不在禁裝時段（快到禁裝時段、剩的時間不夠也會等），引擎下一輪就自己換版；只改說明書不會換版。結束碼：`75`＝正在忙（下一輪再試）；`76`＝要人看過（plist 非預期差異或真檔重跑有未寫原因的差異）。
 
 ## 三、怎麼關
 
@@ -72,12 +74,12 @@
      --link /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current \
      --expected-sha <退回後40碼>
    /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py adopt \
-     --repo qw2811569/jcv-podcast --component podcast-drive-feed \
+     --repo podcast-drive-feed --component podcast-drive-feed \
      --replace-from <原登記40碼> --sha <退回後40碼> \
      --runtime-root /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed \
      --only-component
    ```
-5. 現況已是 `--prev-sha` 時不會卸載排程或覆寫 plist／`current`：若最新交易還沒記成 `ROLLED_BACK` 會補跑 `--probe-launch` 驗證並更新日誌，其餘情況直接回報 `NOTHING_TO_ROLL_BACK`、不寫任何檔，重跑也不會壞。
+5. 現況已是 `--prev-sha` 時不會卸載排程或覆寫 plist／`current`：只有最新一筆交易動過檔（`mutated: true`）、`prev_sha` 相同、而且還沒記成 `ROLLED_BACK` 時，才會補跑 `--probe-launch`，通過後才更新日誌；其他情況直接回報 `NOTHING_TO_ROLL_BACK`、什麼都不寫，重跑也不會壞。
 
 ## 五、壞了看哪裡
 

@@ -708,7 +708,10 @@ def cmd_rollback(args: argparse.Namespace) -> dict:
                 and loaded[1].get("state") != "ROLLED_BACK"):
             tx_dir, journal = loaded
             _, live_doc = _load_plist(cfg["plist_path"], "live plist")
-            rc, out, _ = _run_probe(live_doc, "--probe-launch")
+            try:
+                rc, out, _ = _run_probe(live_doc, "--probe-launch")
+            except (subprocess.TimeoutExpired, OSError) as exc:
+                raise FeedReleaseError("ROLLBACK_PROBE_FAILED", f"probe-launch {type(exc).__name__}") from None
             if rc != 0 or "VERIFIED_ONLY" not in out:
                 raise FeedReleaseError("ROLLBACK_PROBE_FAILED", f"probe-launch rc={rc}")
             journal["state"] = "ROLLED_BACK"
