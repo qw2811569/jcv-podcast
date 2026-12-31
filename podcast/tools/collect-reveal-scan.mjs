@@ -26,7 +26,14 @@ import {
   twseCorporateActionTable,
   ymd,
 } from './lib/market-fetch.mjs'
-import { describeValue, strictFinite, strictPositive } from './lib/strict-number.mjs'
+import {
+  describeValue,
+  parseOfficialNumber,
+  parseTwseDetailNumber,
+  strictFinite,
+  strictPositive,
+  validateCorporateActionNumbers,
+} from './lib/strict-number.mjs'
 import { emitRoundSkipAlert, sanitizeGapFilename } from './lib/input-tolerance.mjs'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -278,13 +285,19 @@ function parseTpexPrepostActions(json, priceWindow, codeSet, label = TPEX_PREPOS
     if (!date) fail(`${label} ${code} 日期無法解析：${row?.ExRrightsExDividendDate}`)
     parseIsoDate(date, `${label} ${code} 日期`)
     if (date <= priceWindow.start || date > priceWindow.end) continue
+    const validated = validateCorporateActionNumbers(
+      {
+        cash_dividend: parseOfficialNumber(row.CashDividend, { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' }),
+        stock_dividend_ratio: parseOfficialNumber(row.StockDividendRatio, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' }),
+        subscription_ratio: parseOfficialNumber(row.SubscriptionRatioToNewSharesIssued, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionRatioToNewSharesIssued' }),
+        subscription_price: parseOfficialNumber(row.SubscriptionPricePerShare, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionPricePerShare' }),
+      },
+      { table: 'TPEx tpex_exright_prepost', rawValues: { subscription_price: row.SubscriptionPricePerShare } },
+    )
     actions.push(normalizeAction({
       code,
       date,
-      cash_dividend: officialNonNegative(row.CashDividend, `${tag} ${code}:${date} CashDividend`),
-      stock_dividend_ratio: officialNonNegative(row.StockDividendRatio, `${tag} ${code}:${date} StockDividendRatio`),
-      subscription_ratio: officialNonNegative(row.SubscriptionRatioToNewSharesIssued, `${tag} ${code}:${date} SubscriptionRatioToNewSharesIssued`),
-      subscription_price: officialNonNegative(row.SubscriptionPricePerShare, `${tag} ${code}:${date} SubscriptionPricePerShare`),
+      ...validated,
       source_evidence_id: 'tpex_corporate_actions',
     }, `${tag} action ${code}:${date}`))
   }
@@ -567,7 +580,7 @@ export function parseTpexDay(json, date) {
   if (table.data.length === 0) return { status: 'CLOSED', quotes: {} }
   const codeIndex = colIndex(table.fields ?? [], '代號', '股票代號')
   const nameIndex = colIndex(table.fields ?? [], '名稱', '股票名稱')
-  const closeIndex = colIndex(table.fields ?? [], '收盤')
+  const closeIndex = colIndex(table.fields ?? [], '收盤', '收盤價')
   const quotes = {}
   for (const row of table.data) {
     const code = String(row[codeIndex] ?? '').trim()
@@ -751,10 +764,14 @@ export async function collectCorporateActions({ priceWindow, codes, fetcher, ski
           code,
           `TWSE TWT49UDetail ${code}:${date}`,
         )
-        cash = firstOfficialNumber(detailMap['(每股配發現金股利)除息'], `${code}:${date} 每股現金股利`)
-        stockRatio = firstOfficialNumber(detailMap['A. 按普通股股東持股比例每千股無償配股'], `${code}:${date} 每千股無償配股`) / 1000
-        subscriptionRatio = firstOfficialNumber(detailMap['按股東持股比例每千股認購'], `${code}:${date} 每千股認購`) / 1000
-        subscriptionPrice = firstOfficialNumber(detailMap['每股認購金額'], `${code}:${date} 每股認購金額`)
+        cash = parseTwseDetailNumber(detailMap, '(每股配發現金股利)除息')
+        stockRatio = parseTwseDetailNumber(detailMap, 'A. 按普通股股東持股比例每千股無償配股') / 1000
+        subscriptionRatio = parseTwseDetailNumber(detailMap, '按股東持股比例每千股認購') / 1000
+        subscriptionPrice = parseTwseDetailNumber(detailMap, '每股認購金額')
+        validateCorporateActionNumbers(
+          { cash_dividend: cash, stock_dividend_ratio: stockRatio, subscription_ratio: subscriptionRatio, subscription_price: subscriptionPrice },
+          { table: 'TWSE TWT49UDetail', rawValues: { subscription_price: detailMap['每股認購金額'] } },
+        )
         sourceEvidenceId = `twse_corporate_action_detail_${code}_${ymd(date)}`
         sources.push({
           source_id: sourceEvidenceId,
@@ -1167,10 +1184,14 @@ function actionsFromPinnedRaw(doc, codes, priceWindow, podcastDir) {
         }
         const detailJson = readPinnedRaw(podcastDir, detailSource.raw_sha256, sourceEvidenceId)
         const detailMap = parseTwseCorporateActionDetail(detailJson, code, sourceEvidenceId)
-        cash = firstOfficialNumber(detailMap['(每股配發現金股利)除息'], `${code}:${date} 每股現金股利`)
-        stockRatio = firstOfficialNumber(detailMap['A. 按普通股股東持股比例每千股無償配股'], `${code}:${date} 每千股無償配股`) / 1000
-        subscriptionRatio = firstOfficialNumber(detailMap['按股東持股比例每千股認購'], `${code}:${date} 每千股認購`) / 1000
-        subscriptionPrice = firstOfficialNumber(detailMap['每股認購金額'], `${code}:${date} 每股認購金額`)
+        cash = parseTwseDetailNumber(detailMap, '(每股配發現金股利)除息')
+        stockRatio = parseTwseDetailNumber(detailMap, 'A. 按普通股股東持股比例每千股無償配股') / 1000
+        subscriptionRatio = parseTwseDetailNumber(detailMap, '按股東持股比例每千股認購') / 1000
+        subscriptionPrice = parseTwseDetailNumber(detailMap, '每股認購金額')
+        validateCorporateActionNumbers(
+          { cash_dividend: cash, stock_dividend_ratio: stockRatio, subscription_ratio: subscriptionRatio, subscription_price: subscriptionPrice },
+          { table: 'TWSE TWT49UDetail', rawValues: { subscription_price: detailMap['每股認購金額'] } },
+        )
       }
       actions.push(normalizeAction({
         code,

@@ -10,6 +10,7 @@ import {
   assertManifestMatchesContract,
   buildManifest,
   loadEpisodeContract,
+  staticManifestDescriptorMatches,
 } from './episode-contract.mjs'
 
 const productionTypesPath = path.resolve(import.meta.dirname, '..', 'episode-types.json')
@@ -417,4 +418,132 @@ test('fixed units accept per-unit positive minimum length and reject invalid thr
       types: { fri: fixtureType({ fixed_units: [{ ...unit, min_body_length: value }] }) } }))
     assert.throws(() => loadEpisodeContract({ podcastDir: root, episodeArg: 'ep44' }), /min_body_length/u)
   }
+})
+
+test('window_end 樣板預設嚴格拒絕；只有顯式 allowUnresolvedTemplate 接受逐字相同樣板', (t) => {
+  const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'episode-contract-template-'))
+  t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
+  fs.mkdirSync(path.join(podcastDir, 'tools'))
+  const base = fixtureType()
+  const wedType = fixtureType({
+    id: 'wed',
+    expected_weekday: 'wed',
+    required_artifact_roles: [...base.required_artifact_roles, 'weekly_scorecard', 'sector_board'],
+    prohibited_artifact_roles: [],
+    manifest_artifacts: {
+      ...base.manifest_artifacts,
+      weekly_scorecard: '每週對帳單/EP{episode}-每週對帳單-{window_end}.jpg',
+      sector_board: '本週族群榜/EP{episode}-本週族群榜-{air_date}.jpg',
+    },
+  })
+  fs.writeFileSync(
+    path.join(podcastDir, 'tools', 'episode-types.json'),
+    `${JSON.stringify({ schema_version: 1, types: { wed: wedType } }, null, 2)}\n`,
+  )
+  fs.writeFileSync(
+    path.join(podcastDir, 'episode-registry.json'),
+    `${JSON.stringify({
+      schema_version: 1,
+      active_episode: 'ep87',
+      episodes: {
+        ep87: {
+          episode: 87,
+          air_date: '2027-01-06',
+          weekday: 'wed',
+          slot_type: 'wed',
+          previous_published_episode: 'ep86',
+          status: 'in_production',
+          exception: null,
+        },
+      },
+    }, null, 2)}\n`,
+  )
+  const contract = loadEpisodeContract({ podcastDir, episodeArg: 'ep87' })
+  const manifest = buildManifest(contract)
+  const template = '每週對帳單/EP87-每週對帳單-{window_end}.jpg'
+  assert.equal(manifest.artifacts.weekly_scorecard, template)
+
+  // 預設嚴格模式（check-ep-deliverables / run-podcast-card-job）照舊拒絕樣板
+  assert.equal(staticManifestDescriptorMatches(template, template), false)
+  assert.throws(
+    () => assertManifestMatchesContract(manifest, contract),
+    /weekly_scorecard.*static descriptor 漂移/,
+  )
+
+  // 顯式 opt-in（只給 run-slot 開頭重驗）接受逐字相同樣板，也照常接受合法日期
+  assert.equal(
+    staticManifestDescriptorMatches(template, template, { allowUnresolvedTemplate: true }),
+    true,
+  )
+  assert.doesNotThrow(
+    () => assertManifestMatchesContract(manifest, contract, { allowUnresolvedTemplate: true }),
+  )
+  const materialized = structuredClone(manifest)
+  materialized.artifacts.weekly_scorecard = '每週對帳單/EP87-每週對帳單-2027-01-05.jpg'
+  assert.doesNotThrow(
+    () => assertManifestMatchesContract(materialized, contract, { allowUnresolvedTemplate: true }),
+  )
+
+  // 1) 別的日期格式 / 壞日期 / 壞 placeholder 照舊擋
+  for (const bad of [
+    '每週對帳單/EP87-每週對帳單-20270105.jpg',
+    '每週對帳單/EP87-每週對帳單-2027/01/05.jpg',
+    '每週對帳單/EP87-每週對帳單-2027-1-5.jpg',
+    '每週對帳單/EP87-每週對帳單-2027-02-30.jpg',
+    '每週對帳單/EP87-每週對帳單-YYYY-MM-DD.jpg',
+    '每週對帳單/EP87-每週對帳單-{date}.jpg',
+  ]) {
+    const invalid = structuredClone(manifest)
+    invalid.artifacts.weekly_scorecard = bad
+    assert.throws(
+      () => assertManifestMatchesContract(invalid, contract, { allowUnresolvedTemplate: true }),
+      /weekly_scorecard.*static descriptor 漂移/,
+      `應拒絕：${bad}`,
+    )
+  }
+
+  // 2) 別集檔名照舊擋
+  for (const bad of [
+    '每週對帳單/EP86-每週對帳單-{window_end}.jpg',
+    '每週對帳單/EP86-每週對帳單-2027-01-05.jpg',
+    '每週對帳單/EP88-每週對帳單-{window_end}.jpg',
+  ]) {
+    const invalid = structuredClone(manifest)
+    invalid.artifacts.weekly_scorecard = bad
+    assert.throws(
+      () => assertManifestMatchesContract(invalid, contract, { allowUnresolvedTemplate: true }),
+      /weekly_scorecard.*static descriptor 漂移/,
+      `應拒絕：${bad}`,
+    )
+  }
+
+  // 3) 少一格照舊擋
+  const missingScorecard = structuredClone(manifest)
+  delete missingScorecard.artifacts.weekly_scorecard
+  assert.throws(
+    () => assertManifestMatchesContract(missingScorecard, contract, { allowUnresolvedTemplate: true }),
+    /role keys.*exact equality/,
+  )
+  const missingResearch = structuredClone(manifest)
+  delete missingResearch.artifacts.research
+  assert.throws(
+    () => assertManifestMatchesContract(missingResearch, contract, { allowUnresolvedTemplate: true }),
+    /role keys.*exact equality/,
+  )
+
+  // 4) 多一格照舊擋
+  const extraRole = structuredClone(manifest)
+  extraRole.artifacts.extra_role = 'extra.md'
+  assert.throws(
+    () => assertManifestMatchesContract(extraRole, contract, { allowUnresolvedTemplate: true }),
+    /role keys.*exact equality/,
+  )
+
+  // 非 {window_end} 欄位即使 opt-in 也不放行未替換 placeholder
+  const badSector = structuredClone(manifest)
+  badSector.artifacts.sector_board = '本週族群榜/EP87-本週族群榜-{air_date}.jpg'
+  assert.throws(
+    () => assertManifestMatchesContract(badSector, contract, { allowUnresolvedTemplate: true }),
+    /sector_board.*static descriptor 漂移/,
+  )
 })

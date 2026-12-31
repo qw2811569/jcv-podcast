@@ -23,7 +23,9 @@ const EXCLUDED = new Set(rule.conditions.excluded_industry_codes)
  * @returns {{ok: boolean, reason: string}}
  */
 export function isOrdinaryShare(stockId, company) {
-  const code = String(stockId ?? '').trim()
+  // 與 scan_biaotai.py 的 ORDINARY_CODE_RE.fullmatch(stock_id) 對齊：不對 stock_id 做 trim。
+  // raw quote code 由呼叫端（collector）在進入本函式前自行 trim。
+  const code = String(stockId ?? '')
   if (!CODE_RE.test(code)) return { ok: false, reason: 'code_pattern' }
   if (rule.conditions.must_exist_in_official_master && !company) {
     return { ok: false, reason: 'not_in_master' }

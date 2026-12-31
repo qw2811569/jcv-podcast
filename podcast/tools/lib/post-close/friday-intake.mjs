@@ -17,15 +17,20 @@ import {
 import { collectPostclose, runOrBlock } from './retry-collect.mjs'
 import { blockRun, deferRun } from './witness-alert.mjs'
 
+/** @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext */
+
+/** @param {Date} date */
 function formatTaipeiSeconds(date) {
   const p = taipeiParts(date)
   return `${p.isoDate}T${p.hmsStr}+08:00`
 }
 
+/** @param {unknown} isoText */
 function hasTimezoneOffset(isoText) {
   return /(?:Z|[+-]\d{2}:?\d{2})$/iu.test(String(isoText ?? '').trim())
 }
 
+/** @param {PostCloseContext} ctx */
 export async function declareFridayRoute(ctx) {
   if (ctx.dow === 5 && ctx.today > '2026-11-05') {
     await runOrBlock(
@@ -37,6 +42,10 @@ export async function declareFridayRoute(ctx) {
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} closureLastComplete
+ */
 export function evaluateFridayPostcloseWindow(ctx, closureLastComplete) {
   try {
     const registry = JSON.parse(fs.readFileSync(path.join(ctx.podcastDir, 'episode-registry.json'), 'utf8'))
@@ -91,11 +100,18 @@ export function evaluateFridayPostcloseWindow(ctx, closureLastComplete) {
       rc: 2,
       episode: '',
       canonicalExists: false,
-      output: `POST_CLOSE_INTAKE_WINDOW_BLOCKED ${error.message}`,
+      output: `POST_CLOSE_INTAKE_WINDOW_BLOCKED ${error instanceof Error ? error.message : String(error)}`,
     }
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {{
+ *   onResumeRawFirst: (ctx: PostCloseContext) => Promise<void>,
+ *   onPrepareCowork: (ctx: PostCloseContext) => Promise<number>,
+ * }} deps
+ */
 export async function runFridayIntake(ctx, { onResumeRawFirst, onPrepareCowork }) {
   if (ctx.dow !== 5) return
   const epDir = path.join(ctx.podcastDir, ctx.activeEpisode)

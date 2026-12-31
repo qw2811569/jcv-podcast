@@ -970,3 +970,69 @@ test('contract 8/8: check-cowork-brief.mjs (mainline_issuance_drift positive and
     assert.equal(baselineMainlineDrift(r.output), false)
   }
 })
+
+test('contract JP-109: unreadable numeric field in collect-market-pack and collect-sector-board classifies as COLLECT_FAILED_EXIT_1 (no retry, matching legacy shell)', (t) => {
+  const day = '2026-09-09'
+  const baseline = '2026-09-08'
+
+  // Subcase A: collect-market-pack.mjs fails when TWSE 收盤指數 is unreadable ("尚未公告")
+  {
+    const pod = makeMinimalPodcastCopy(t, 'jp109-mp')
+    seedBaseTwseTpex(pod)
+    seedFullSession(pod, day)
+    const mi = makeTwseMi(day)
+    mi.tables[0].data[0][1] = '尚未公告'
+    writeCache(pod, `mi_${day.replaceAll('-', '')}`, mi)
+    const r = runToolWithResult('tools/collect-market-pack.mjs', ['--episode', 'ep53', '--sessions', day, '--baseline', baseline, '--out', path.join(pod, 'ep53')], {
+      cwd: pod,
+      env: { JCV_POSTCLOSE_DATE: day, JCV_POSTCLOSE_ATTEMPT: '1' },
+    })
+    assert.equal(r.rc, 1, r.output)
+    assert.match(r.output, /數值無法解析/u)
+    assert.deepEqual(r.stepResult?.failures, [])
+    const st = classifyStepFailure({ phase: 'market-pack-collect', rc: r.rc, today: day, stepResult: r.stepResult })
+    assert.deepEqual(st, { kind: 'COLLECT_FAILED_EXIT_1', retry: false, missingResult: false })
+    assert.deepEqual({ kind: st.kind, retry: st.retry }, baselineClassifyCollect({ phase: 'market-pack-collect', rc: r.rc, today: day, output: r.output }))
+  }
+
+  // Subcase B: collect-sector-board.mjs fails when synthetic stock 9999 成交金額 is unreadable ("--")
+  {
+    const pod = makeMinimalPodcastCopy(t, 'jp109-sb')
+    seedBaseTwseTpex(pod)
+    fs.writeFileSync(path.join(pod, 'data/ordinary-share-rule.json'), JSON.stringify({
+      rule_id: 'fixture',
+      conditions: { code_pattern: '^[0-9]{4}$', must_exist_in_official_master: true, excluded_industry_codes: [] },
+      canary_set: { must_include: [{ code: '9999' }], must_exclude: [] },
+    }))
+    writeCache(pod, 'twse_newlisting', { fields: ['公司代號', '公司簡稱', '股票上市買賣日期'], data: [] })
+    writeCache(pod, 'tpex_exright_prepost', [])
+    writeCache(pod, `twse_exright_${baseline.replaceAll('-', '')}_${day.replaceAll('-', '')}`, { stat: '很抱歉，沒有符合條件的資料!', data: [] })
+    seedFullSession(pod, baseline)
+    seedFullSession(pod, day)
+    const mi = makeTwseMi(day)
+    mi.tables[2].data[0][4] = '--'
+    writeCache(pod, `mi_${day.replaceAll('-', '')}`, mi)
+    fs.writeFileSync(path.join(pod, 'data/sector-taxonomy.json'), JSON.stringify({
+      version: 'fixture',
+      groups: {},
+      catch_all_group_ids: ['其他'],
+    }))
+    fs.mkdirSync(path.join(pod, 'ep53'), { recursive: true })
+    const mpPath = path.join(pod, 'ep53/market-pack.json')
+    fs.writeFileSync(mpPath, JSON.stringify({
+      baseline_date: baseline,
+      session_dates: [day],
+      as_of: day,
+    }))
+    const r = runToolWithResult('tools/collect-sector-board.mjs', ['--episode', 'ep53', '--baseline', baseline, '--end', day, '--out', path.join(pod, 'ep53'), '--market-pack', mpPath], {
+      cwd: pod,
+      env: { JCV_POSTCLOSE_DATE: day, JCV_POSTCLOSE_ATTEMPT: '1' },
+    })
+    assert.equal(r.rc, 1, r.output)
+    assert.match(r.output, /數值無法解析/u)
+    assert.deepEqual(r.stepResult?.failures, [])
+    const st = classifyStepFailure({ phase: 'sector-board-collect', rc: r.rc, today: day, stepResult: r.stepResult })
+    assert.deepEqual(st, { kind: 'COLLECT_FAILED_EXIT_1', retry: false, missingResult: false })
+    assert.deepEqual({ kind: st.kind, retry: st.retry }, baselineClassifyCollect({ phase: 'sector-board-collect', rc: r.rc, today: day, output: r.output }))
+  }
+})

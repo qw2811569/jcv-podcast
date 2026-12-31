@@ -47,6 +47,7 @@ import {
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
+import { parseOfficialNumber, parseTwseSignedPoints } from './lib/strict-number.mjs'
 
 recordPostcloseStepResult({})
 
@@ -174,11 +175,13 @@ const vwapLegWitness = ({
 
   let detailRows
   let detailFields
+  let detailCodeIdx
   let legs
   if (market === 'twse') {
     detailRows = detailJson.data ?? []
     detailFields = detailJson.fields ?? []
     const idx = (name) => colIndex(detailFields, name)
+    detailCodeIdx = idx('證券代號')
     legs = {
       foreign_ex_dealer: [idx('外陸資買進股數(不含外資自營商)'), idx('外陸資賣出股數(不含外資自營商)')],
       foreign_dealer: [idx('外資自營商買進股數'), idx('外資自營商賣出股數')],
@@ -220,6 +223,7 @@ const vwapLegWitness = ({
         `  actual:   ${table.fields.join(', ')}`,
       )
     }
+    detailCodeIdx = colIndex(detailFields, '代號', '股票代號')
     // 官方 HTML 的雙層表頭順序：外資不含自營商、外資自營商、外資合計、
     // 投信、自營自行、自營避險、自營合計；每組 buy/sell/net 三欄。
     legs = {
@@ -249,18 +253,15 @@ const vwapLegWitness = ({
     //   真正的解是拿官方雙層表頭（rowspan/colspan）的 leaf path 還原法人別，
     //   那要另一個端點（HTML／CSV 版），列為 follow-up。在那之前 sibling 身份**沒有見證**。
     {
-      const cell = (row, i) => {
-        const v = num(row[i])
-        return Number.isFinite(v) ? v : null
-      }
+      const cell = (row, i) => parseOfficialNumber(row[i], {
+        table: 'TPEx insti/dailyTrade',
+        field: `${detailFields[i]}[${i}]`,
+      })
       const GROUPS = [[2, 3, 4], [5, 6, 7], [8, 9, 10], [11, 12, 13], [14, 15, 16], [17, 18, 19], [20, 21, 22]]
       for (const row of detailRows) {
         const idx = [...GROUPS.flat(), 23]
-        const v = idx.map((i) => cell(row, i))
         // 舊版對非數字列 `continue`，於是「915 列壞掉 ＋ 1 列好的」也能過。逐列硬驗。
-        if (v.some((x) => x === null)) {
-          throw new Error(`${iso} TPEx 三大法人明細有非數值欄（代號 ${row[0]}）——不得跳過，位置索引沒有見證就不能採用`)
-        }
+        idx.forEach((i) => cell(row, i))
         for (const [bi, si, ni] of GROUPS) {
           if (cell(row, bi) - cell(row, si) !== cell(row, ni)) {
             throw new Error(`${iso} TPEx 明細 buy−sell≠net（代號 ${row[0]}，欄 ${bi}/${si}/${ni}）——同組買賣欄位可能被對調`)
@@ -288,13 +289,20 @@ const vwapLegWitness = ({
   )
   let matchedRows = 0
   let unmatchedRows = 0
+  const detailTableName = market === 'twse' ? 'TWSE T86' : 'TPEx insti/dailyTrade'
   for (const row of detailRows) {
-    const price = vwap.get(String(row[0]).trim())
+    const price = vwap.get(String(row[detailCodeIdx]).trim())
     if (!Number.isFinite(price)) { unmatchedRows += 1; continue }
     matchedRows += 1
     for (const [actor, [buyIdx, sellIdx]] of Object.entries(legs)) {
-      estimates[`${actor}.buy`] += (num(row[buyIdx]) ?? 0) * price
-      estimates[`${actor}.sell`] += (num(row[sellIdx]) ?? 0) * price
+      const buyField = market === 'twse'
+        ? String(detailFields[buyIdx] ?? `${actor}.buy`)
+        : `${actor}:${String(detailFields[buyIdx] ?? 'buy')}`
+      const sellField = market === 'twse'
+        ? String(detailFields[sellIdx] ?? `${actor}.sell`)
+        : `${actor}:${String(detailFields[sellIdx] ?? 'sell')}`
+      estimates[`${actor}.buy`] += parseOfficialNumber(row[buyIdx], { table: detailTableName, field: buyField }) * price
+      estimates[`${actor}.sell`] += parseOfficialNumber(row[sellIdx], { table: detailTableName, field: sellField }) * price
     }
   }
   const witness = {
@@ -339,10 +347,9 @@ async function collectTwse(iso) {
   const taiex = priceTable.data.find((r) => String(r[0]).includes('發行量加權股價指數'))
   if (!taiex) { errors.push(`${iso} TWSE 價格指數表裡找不到發行量加權股價指數`); return null }
   const pf = priceTable.fields
-  const close = num(taiex[colIndex(pf, '收盤指數')])
-  const pts = num(taiex[colIndex(pf, '漲跌點數')])
-  const signCell = String(taiex[colIndex(pf, '漲跌(+/-)')] ?? '')
-  const signed = /green|-/.test(signCell) && !/red/.test(signCell) ? -Math.abs(pts) : Math.abs(pts)
+  const close = parseOfficialNumber(taiex[colIndex(pf, '收盤指數')], { table: 'TWSE MI_INDEX', field: '收盤指數' })
+  const pts = parseOfficialNumber(taiex[colIndex(pf, '漲跌點數')], { table: 'TWSE MI_INDEX', field: '漲跌點數' })
+  const signed = parseTwseSignedPoints(pts, taiex[colIndex(pf, '漲跌(+/-)')], { table: 'TWSE MI_INDEX', field: '漲跌(+/-)' })
 
   // (1)(3) 廣度只讀「股票」欄，漲停取該欄括號值
   const breadthTable = tables.find((t) => String(t.title ?? '') === '漲跌證券數合計')
@@ -394,7 +401,7 @@ async function collectTwse(iso) {
     }
     throw new Error(`${iso} TWSE FMTQIK 月表找不到目標交易日`)
   }
-  const turnover = num(fmtRow[fmtTurnoverIdx])
+  const turnover = parseOfficialNumber(fmtRow[fmtTurnoverIdx], { table: 'TWSE FMTQIK', field: '成交金額' })
   const fmtClose = num(fmtRow[fmtIndexIdx])
   if (!Number.isFinite(fmtClose) || Math.abs(fmtClose - close) > 0.01) {
     throw new Error(`${iso} TWSE MI_INDEX ${close} 與 FMTQIK ${fmtClose} 不一致`)
@@ -457,10 +464,22 @@ async function collectTwse(iso) {
   let flowCross = null
   if (t86State.published) {
     flows = {}
-    for (const r of bfi?.data ?? []) {
-      const a = ACTOR.find(([re]) => re.test(String(r[0])))?.[1]
+    const bfiRows = bfi?.data ?? []
+    if (bfiRows.length === 0) {
+      throw new Error(`TWSE BFI82U 三大法人總表抓取失敗：一個身分都對不到（data 0 列）`)
+    }
+    const bfiFields = Array.isArray(bfi?.fields) && bfi.fields.length ? bfi.fields : null
+    if (!bfiFields) {
+      throw new Error(`TWSE BFI82U 三大法人總表缺 fields 表頭，不得退回位置索引`)
+    }
+    const bfiNameIdx = colIndex(bfiFields, '單位名稱')
+    const bfiBuyIdx = colIndex(bfiFields, '買進金額', '買進金額(元)')
+    const bfiSellIdx = colIndex(bfiFields, '賣出金額', '賣出金額(元)')
+    for (const r of bfiRows) {
+      const a = ACTOR.find(([re]) => re.test(String(r[bfiNameIdx])))?.[1]
       if (!a) continue
-      const buy = num(r[1]) ?? 0, sell = num(r[2]) ?? 0
+      const buy = parseOfficialNumber(r[bfiBuyIdx], { table: 'TWSE BFI82U', field: String(bfiFields[bfiBuyIdx]) })
+      const sell = parseOfficialNumber(r[bfiSellIdx], { table: 'TWSE BFI82U', field: String(bfiFields[bfiSellIdx]) })
       flows[a] = { buy_ntd: Math.round(buy), sell_ntd: Math.round(sell), net_ntd: Math.round(buy - sell), data_status: 'published' }
     }
     if (Object.keys(flows).length === 0) {
@@ -504,7 +523,7 @@ async function collectTwse(iso) {
     row: {
       date: iso, market: 'twse', index_id: 'TAIEX', index_basis: 'price_index',
       index_close: close, index_change_pts: signed,
-      turnover_ntd: turnover === null ? 0 : Math.round(turnover),
+      turnover_ntd: Math.round(turnover),
       turnover_scope: 'all_twse_securities',
       breadth: {
         scope: 'ordinary_share', universe_count: universe,
@@ -574,10 +593,11 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     vol: colIndex(qt.fields, '成交股數', '成交量'),
   }
   let up = 0, down = 0, flat = 0, notTraded = 0
+  const volField = String(qt.fields[qi.vol] ?? '成交股數')
   for (const r of qt.data) {
     const code = String(r[qi.code]).trim()
     if (!isOrdinaryShare(code, tpexMaster.get(code)).ok) continue
-    const vol = num(r[qi.vol]) ?? 0
+    const vol = parseOfficialNumber(r[qi.vol], { table: 'TPEx dailyQuotes', field: volField })
     if (vol <= 0) { notTraded += 1; continue }
     const chg = num(r[qi.chg])
     if (chg === null) { notTraded += 1; continue }
@@ -631,11 +651,29 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
   let flows = unpublishedInstitutionalFlows()
   if (includeInstitutional) {
     flows = {}
-    for (const r of it?.data ?? []) {
-      const name = String(r[0]).replace(/\s|　/g, '')
+    const itRows = it?.data ?? []
+    if (itRows.length === 0) {
+      throw Object.assign(
+        new Error(`TPEx 三大法人總表抓取失敗：一個身分都對不到（data 0 列）`),
+        { market: 'TPEx' },
+      )
+    }
+    const itFields = Array.isArray(it?.fields) && it.fields.length ? it.fields : null
+    if (!itFields) {
+      throw Object.assign(
+        new Error('TPEx 三大法人總表缺 fields 表頭，不得退回位置索引'),
+        { market: 'TPEx' },
+      )
+    }
+    const itNameIdx = colIndex(itFields, '單位名稱')
+    const itBuyIdx = colIndex(itFields, '買進金額', '買進金額(元)')
+    const itSellIdx = colIndex(itFields, '賣出金額', '賣出金額(元)')
+    for (const r of itRows) {
+      const name = String(r[itNameIdx]).replace(/\s|　/g, '')
       const a = ACTOR_TP.find(([re]) => re.test(name))?.[1]
       if (!a) continue
-      const buy = num(r[1]) ?? 0, sell = num(r[2]) ?? 0
+      const buy = parseOfficialNumber(r[itBuyIdx], { table: 'TPEx insti/summary', field: String(itFields[itBuyIdx]) })
+      const sell = parseOfficialNumber(r[itSellIdx], { table: 'TPEx insti/summary', field: String(itFields[itSellIdx]) })
       flows[a] = { buy_ntd: Math.round(buy), sell_ntd: Math.round(sell), net_ntd: Math.round(buy - sell), data_status: 'published' }
     }
     if (Object.keys(flows).length === 0) {
@@ -657,9 +695,10 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
     }
   }
 
-  const close = g('收市指數'), chg = g('指數漲跌')
+  const close = parseOfficialNumber(row[colIndex(f, '收市指數')], { table: 'TPEx highlight', field: '收市指數' })
+  const chg = parseOfficialNumber(row[colIndex(f, '指數漲跌')], { table: 'TPEx highlight', field: '指數漲跌' })
   // 成交值單位是佰萬元，要換成 raw NTD 元（億／仟元／佰萬元混用會差 1,000 倍）
-  const turnoverM = g('本日總成交值(佰萬元)')
+  const turnoverM = parseOfficialNumber(row[colIndex(f, '本日總成交值(佰萬元)')], { table: 'TPEx highlight', field: '本日總成交值(佰萬元)' })
 
   const indexTable = (tradingIndex.tables ?? []).find((table) => String(table.title ?? '').includes('日成交量值指數'))
   if (!indexTable?.data?.length && isCurrentPostcloseDay && isTpexNotPublishedResponse(tradingIndex, iso, { sameMonth: true })) {
@@ -717,7 +756,7 @@ async function collectTpex(iso, { includeInstitutional = true } = {}) {
   return {
     date: iso, market: 'tpex', index_id: 'TPEX_WEIGHTED', index_basis: 'price_index',
     index_close: close, index_change_pts: chg,
-    turnover_ntd: Math.round((turnoverM ?? 0) * 1_000_000),
+    turnover_ntd: Math.round(turnoverM * 1_000_000),
     turnover_scope: 'tpex_listed_stocks',
     breadth: {
       scope: 'ordinary_share', universe_count: listed,

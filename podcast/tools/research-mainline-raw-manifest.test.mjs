@@ -113,7 +113,7 @@ async function fixture(t) {
         data: [],
       }
     } else if (u.pathname.endsWith('/tpex_exright_prepost')) {
-      body = [{ ExRrightsExDividendDate: '1150101', SecuritiesCompanyCode: '9999' }]
+      body = [{ ExRrightsExDividendDate: '1150101', SecuritiesCompanyCode: '9999', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }]
     } else if (u.pathname.endsWith('/tpex_spendi_history')) {
       body = [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1150101', DateOfResumedTrading: '1150102' }]
     } else if (/\/(TWTAUU|TWTB8U)$/u.test(u.pathname)) {

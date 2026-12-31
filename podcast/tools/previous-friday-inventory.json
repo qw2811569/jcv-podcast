@@ -365,7 +365,6 @@
     "tools/check-shorts.mjs",
     "tools/check-strategy-evaluation.mjs",
     "tools/check-strategy-issuance-registration.mjs",
-    "tools/check-tools-undef.sh",
     "tools/check-tracking-universe.mjs",
     "tools/check-vendored-validator.mjs",
     "tools/check-visual-signoff.mjs",

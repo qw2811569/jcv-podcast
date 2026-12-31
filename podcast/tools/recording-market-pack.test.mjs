@@ -152,7 +152,9 @@ function makeRecordingPack(t) {
         market,
         role: 'index_primary',
         endpoint: `${market} index primary`,
-        raw: { date: institutionalDate, market, role: 'index_primary' },
+        raw: market === 'twse'
+          ? { date: institutionalDate, market, role: 'index_primary', tables: [{ title: '價格指數(臺灣證券交易所)', fields: ['指數', '收盤指數', '漲跌(+/-)', '漲跌點數'], data: [['發行量加權股價指數', String(publishedRow.index_close), '+', String(publishedRow.index_change_pts)]] }] }
+          : { date: institutionalDate, market, role: 'index_primary', tables: [{ fields: ['收市指數', '指數漲跌'], data: [[String(publishedRow.index_close), String(publishedRow.index_change_pts)]] }] },
       }),
       evidence(t, {
         date: institutionalDate,
@@ -192,7 +194,9 @@ function makeRecordingPack(t) {
         market,
         role: 'index_primary',
         endpoint: `${market} index primary`,
-        raw: { date: priceDate, market, role: 'index_primary' },
+        raw: market === 'twse'
+          ? { date: priceDate, market, role: 'index_primary', tables: [{ title: '價格指數(臺灣證券交易所)', fields: ['指數', '收盤指數', '漲跌(+/-)', '漲跌點數'], data: [['發行量加權股價指數', String(priceRow.index_close), '+', String(priceRow.index_change_pts)]] }] }
+          : { date: priceDate, market, role: 'index_primary', tables: [{ fields: ['收市指數', '指數漲跌'], data: [[String(priceRow.index_close), String(priceRow.index_change_pts)]] }] },
       }),
       evidence(t, {
         date: priceDate,
@@ -289,6 +293,7 @@ function installCollectorFixture(root) {
   ]
   const bfi = {
     stat: 'OK',
+    fields: ['單位名稱', '買進金額', '賣出金額', '買賣差額'],
     data: [
       ['自營商(自行買賣)', 300, 100],
       ['自營商(避險)', 200, 150],
@@ -299,6 +304,7 @@ function installCollectorFixture(root) {
   }
   const tpexInstitutional = {
     tables: [{
+      fields: ['單位名稱', '買進金額', '賣出金額', '買賣超(元)'],
       data: [
         ['自營商(自行買賣)', 300, 100],
         ['自營商(避險)', 200, 150],
@@ -1059,7 +1065,7 @@ function seedCollectorDay(cacheDir, iso, { close = 25000, t86Published = true, b
     fields: ['日期', '成交金額', '發行量加權股價指數'],
     data: [[roc, 1_000_000, close]],
   })
-  write(`bfi_${compact}`, { stat: 'OK', date: compact, data: bfiData })
+  write(`bfi_${compact}`, { stat: 'OK', date: compact, fields: ['單位名稱', '買進金額', '賣出金額', '買賣差額'], data: bfiData })
   write(`t86_${compact}`, t86Published
     ? { stat: 'OK', fields: JP93_T86_FIELDS, data: [[SYNTHETIC_CODE, 10, 4, 1, 1, 3, 1, 2, 1, 1, 1]] }
     : { stat: '很抱歉，沒有符合條件的資料!', fields: [], data: [] })
@@ -1078,7 +1084,7 @@ function seedCollectorDay(cacheDir, iso, { close = 25000, t86Published = true, b
   write(`tpex_index_${compact}`, {
     tables: [{ title: '日成交量值指數', fields: ['日期', '櫃買指數'], data: [[roc, 250]] }],
   })
-  write(`tpex_insti_${compact}`, { date: compact, tables: [{ data: tpexInstiData }] })
+  write(`tpex_insti_${compact}`, { date: compact, tables: [{ fields: ['單位名稱', '買進金額', '賣出金額', '買賣超(元)'], data: tpexInstiData }] })
   write(`tpex_detail_${compact}`, {
     tables: [{
       title: '三大法人買賣明細',
@@ -1344,11 +1350,11 @@ test('JP-93 2c：TWSE 與 TPEx 總表只缺一個身分 → 照舊過，只有�
   fs.writeFileSync(path.join(cacheDir, 't86_20260817.json'), fs.readFileSync(path.join(cacheDir, 't86_20260814.json')))
   fs.writeFileSync(
     path.join(cacheDir, 'bfi_20260817.json'),
-    JSON.stringify({ stat: 'OK', data: JP93_FULL_BFI_DATA.filter(([name]) => name !== '外資自營商') }),
+    JSON.stringify({ stat: 'OK', fields: ['單位名稱', '買進金額', '賣出金額', '買賣差額'], data: JP93_FULL_BFI_DATA.filter(([name]) => name !== '外資自營商') }),
   )
   fs.writeFileSync(
     path.join(cacheDir, 'tpex_insti_20260817.json'),
-    JSON.stringify({ tables: [{ data: JP93_FULL_TPEX_INSTI_DATA.filter(([name]) => name !== '外資自營商') }] }),
+    JSON.stringify({ tables: [{ fields: ['單位名稱', '買進金額', '賣出金額', '買賣超(元)'], data: JP93_FULL_TPEX_INSTI_DATA.filter(([name]) => name !== '外資自營商') }] }),
   )
   const { child, outDir } = runCollectorWithArgs(fixture, root, {
     args: ['--sessions', '2026-08-14,2026-08-17'],

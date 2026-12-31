@@ -22,7 +22,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { tradingSessionDates } from './lib/sector-card-window.mjs'
 
-import { strictFinite, strictPositive, describeValue } from './lib/strict-number.mjs'
+import { strictFinite, strictPositive, describeValue, parseOfficialNumber } from './lib/strict-number.mjs'
 
 const args = process.argv.slice(2)
 function opt(name, dflt = null) { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt }
@@ -77,9 +77,9 @@ if (parsed?.schema_version === 'sector-board/v1') {
       for (const id of actionEvidence) {
         if (!evidenceById.has(id)) B(`【${row.security?.stock_id ?? '?'}】公司行動 source_evidence_id=${id} 找不到來源證據`)
       }
-      const cash = actions.reduce((sum, action) => sum + (Number(action.cash_dividend) || 0), 0)
-      const stock = actions.reduce((ratio, action) => (1 + ratio) * (1 + (Number(action.stock_dividend_ratio) || 0)) - 1, 0)
-      const subscription = actions.reduce((sum, action) => sum + (Number(action.subscription_ratio) || 0), 0)
+      const cash = actions.reduce((sum, action) => sum + parseOfficialNumber(action.cash_dividend, { table: 'sector-board/v1.corporate_actions', field: 'cash_dividend', strictNumericType: true }), 0)
+      const stock = actions.reduce((ratio, action) => (1 + ratio) * (1 + parseOfficialNumber(action.stock_dividend_ratio, { table: 'sector-board/v1.corporate_actions', field: 'stock_dividend_ratio', strictNumericType: true })) - 1, 0)
+      const subscription = actions.reduce((sum, action) => sum + parseOfficialNumber(action.subscription_ratio, { table: 'sector-board/v1.corporate_actions', field: 'subscription_ratio', strictNumericType: true }), 0)
       return {
         id: row.security?.stock_id,
         name: row.security?.name,
@@ -198,8 +198,25 @@ for (const r of rows) {
     B(`【${tag}】法人單位欄名要用 foreign_lots/trust_lots（防張 vs 股 ×1000 漂移）`)
 
   // (2) blocked 列不得出現在待發布輸出
-  if (r.return_status && r.return_status !== 'ok')
+  const isBlockedRow = Boolean(r.return_status && r.return_status !== 'ok')
+  if (isBlockedRow)
     B(`【${tag}】return_status=${r.return_status}（BLOCK 列不得定案，要人工處理，不得退回 raw）`)
+
+  // (2b) 待發布列（非 blocked）的基本報酬與端點價必須合法，不分是否有公司行動、現增或多事件
+  const pubPct = strictFinite(r.published_return_pct)
+  const p0 = strictPositive(r.close_start)
+  const p1 = strictPositive(r.close_end)
+  if (!isBlockedRow) {
+    if (pubPct === null) {
+      B(`【${tag}】published_return_pct=${describeValue(r.published_return_pct)} 不是有限數（不得跳過還原公式驗算）`)
+    }
+    if (p0 === null) {
+      B(`【${tag}】close_start=${describeValue(r.close_start)} 不是正數（不得跳過還原公式驗算）`)
+    }
+    if (p1 === null) {
+      B(`【${tag}】close_end=${describeValue(r.close_end)} 不是正數（不得跳過還原公式驗算）`)
+    }
+  }
 
   // (3) corporate action 必須走還原總報酬、不得 none、published 不得等於 raw、且公式抽驗
   if (r.corporate_action_flag) {
@@ -209,43 +226,63 @@ for (const r of rows) {
       B(`【${tag}】有 corporate action 但 return_basis=${r.return_basis}（必 total_return_adjusted）`)
     if (r.adjustment_method === 'none' || r.adjustment_method == null)
       B(`【${tag}】有 corporate action 但 adjustment_method=${r.adjustment_method}（不得為 none）`)
-    // `Number('')` 與 `Number(null)` 都是 0，再 `|| 0` 一樣是 0——空值於是偽裝成「本來就沒有配息」，
-    // 一次廢掉下面兩道檢查：`cash > 0` 短路掉「published 不得等於 raw」，
-    // 而公式抽驗的 expect 退化成 raw，published 也等於 raw，差 0 照樣過。
-    // 實測：ep46 的 8028 標成配息但金額留空、published==raw → 整支 PASS。
-    const strictNum = (v) => {
-      if (v === null || v === undefined) return null
-      if (typeof v === 'number') return Number.isFinite(v) ? v : null
-      const t = String(v).trim()
-      if (t === '') return null
-      const n = Number(t)
-      return Number.isFinite(n) ? n : null
-    }
-    const cashRaw = strictNum(r.cash_dividend_per_share)
-    const stockRaw = strictNum(r.stock_dividend_ratio)
-    // 標了現金／股票股利卻沒有金額 → BLOCK。缺值不是 0，缺值是「不知道」。
+    // 嚴格解析現金／股票股利與認購比率：
+    //   - 標了現金／股票股利卻缺欄位（undefined）→ BLOCK（「不知道」，不得當 0）
+    //   - 任何欄位只要有明確非法值（null、空字串、"--"、文字）→ BLOCK
+    //   - 未申報該類且欄位省略（undefined）→ 依白名單 return-basis-scan 視為 0
     const types = r.corporate_action_types || []
     const saysCash = types.some((t) => /cash|現金|除息/i.test(String(t)))
     const saysStock = types.some((t) => /stock|股票|配股|除權/i.test(String(t)))
-    if (saysCash && cashRaw === null)
+    let cash = null
+    let stock = null
+    let subRatio = 0
+    let actionNumbersValid = true
+    if (saysCash && r.cash_dividend_per_share === undefined) {
       B(`【${tag}】corporate_action_types 含現金股利，但 cash_dividend_per_share=${JSON.stringify(r.cash_dividend_per_share)}（空值不是 0，是「不知道」）`)
-    if (saysStock && stockRaw === null)
+      actionNumbersValid = false
+    } else {
+      try {
+        cash = parseOfficialNumber(r.cash_dividend_per_share, { table: 'return-basis-scan', field: 'cash_dividend_per_share', strictNumericType: true })
+      } catch (error) {
+        B(`【${tag}】${error.message}`)
+        actionNumbersValid = false
+      }
+    }
+    if (saysStock && r.stock_dividend_ratio === undefined) {
       B(`【${tag}】corporate_action_types 含股票股利，但 stock_dividend_ratio=${JSON.stringify(r.stock_dividend_ratio)}（空值不是 0，是「不知道」）`)
-    const cash = cashRaw ?? 0
-    const stock = stockRaw ?? 0
-    if ((cash > 0 || stock > 0) && Number(r.published_return_pct) === Number(r.debug_raw_return_pct))
-      B(`【${tag}】published_return_pct 等於 raw（配息>0 卻沒還原，adj 沒生效）`)
-    // 公式抽驗（單一事件才能單式重算；多事件標人工抽驗）— 只驗純現金/現金+配股，不含現增減資
-    const nTypes = (r.corporate_action_types || []).length
-    const noSub = !Number(r.subscription_ratio)
-    if (nTypes <= 1 && noSub && cash >= 0 && stock >= 0 &&
-        Number.isFinite(Number(r.close_start)) && Number.isFinite(Number(r.close_end)) && Number(r.close_start) > 0) {
-      const p0 = Number(r.close_start), p1 = Number(r.close_end)
-      const expect = ((p1 * (1 + stock) + cash) / p0 - 1) * 100
-      if (Math.abs(expect - Number(r.published_return_pct)) > 0.5)
-        B(`【${tag}】published_return_pct=${r.published_return_pct} 與還原公式重算 ${expect.toFixed(2)} 差 >0.5pp（公式或欄位錯）`)
-    } else if (nTypes > 1 || !noSub) {
-      W(`【${tag}】多事件/含現增減資，check 無法單式重算 published，需人工抽驗`)
+      actionNumbersValid = false
+    } else {
+      try {
+        stock = parseOfficialNumber(r.stock_dividend_ratio, { table: 'return-basis-scan', field: 'stock_dividend_ratio', strictNumericType: true })
+      } catch (error) {
+        B(`【${tag}】${error.message}`)
+        actionNumbersValid = false
+      }
+    }
+    if (r.subscription_ratio !== undefined && r.subscription_ratio !== null) {
+      try {
+        subRatio = parseOfficialNumber(r.subscription_ratio, { table: 'return-basis-scan', field: 'subscription_ratio', strictNumericType: true })
+      } catch (error) {
+        B(`【${tag}】${error.message}`)
+        actionNumbersValid = false
+      }
+    }
+    if (actionNumbersValid) {
+      const rawPct = strictFinite(r.debug_raw_return_pct)
+      if ((cash > 0 || stock > 0) && pubPct !== null && rawPct !== null && pubPct === rawPct)
+        B(`【${tag}】published_return_pct 等於 raw（配息>0 卻沒還原，adj 沒生效）`)
+      // 公式抽驗（單一事件才能單式重算；多事件標人工抽驗）— 只驗純現金/現金+配股，不含現增減資
+      const nTypes = (r.corporate_action_types || []).length
+      const noSub = subRatio === 0
+      if (nTypes <= 1 && noSub && cash >= 0 && stock >= 0) {
+        if (p0 !== null && p1 !== null && pubPct !== null) {
+          const expect = ((p1 * (1 + stock) + cash) / p0 - 1) * 100
+          if (Math.abs(expect - pubPct) > 0.5)
+            B(`【${tag}】published_return_pct=${pubPct} 與還原公式重算 ${expect.toFixed(2)} 差 >0.5pp（公式或欄位錯）`)
+        }
+      } else if (nTypes > 1 || !noSub) {
+        W(`【${tag}】多事件/含現增減資，check 無法單式重算 published，需人工抽驗`)
+      }
     }
   }
 
@@ -254,16 +291,17 @@ for (const r of rows) {
   // 在此之前沒有任何 checker 讀它。
   if (revealMode) {
     for (const k of ['published_return_pct', 'excess_pp_vs_taiex_total_return']) {
+      if (k === 'published_return_pct' && !isBlockedRow) continue
       if (strictFinite(r[k]) === null) B(`【${tag}】${k}=${describeValue(r[k])} 不是有限數（開獎模式下不接受非數、null 或字串）`)
     }
   }
-  if (revealMode && benchmarkReturnPct !== null && Number.isFinite(Number(r.published_return_pct)) &&
-      Number.isFinite(Number(r.excess_pp_vs_taiex_total_return))) {
-    const expected = Number(r.published_return_pct) - benchmarkReturnPct
-    const declared = Number(r.excess_pp_vs_taiex_total_return)
+  if (revealMode && benchmarkReturnPct !== null && pubPct !== null &&
+      strictFinite(r.excess_pp_vs_taiex_total_return) !== null) {
+    const expected = pubPct - benchmarkReturnPct
+    const declared = strictFinite(r.excess_pp_vs_taiex_total_return)
     // 兩邊都四捨五入到 4 位，容差取 0.001pp（單純吸收小數位表示差異，不吸收口徑差異）
     if (Math.abs(expected - declared) > 0.001) {
-      B(`【${tag}】excess_pp_vs_taiex_total_return=${declared} 與 ${r.published_return_pct} − ${benchmarkReturnPct}（基準）＝ ${expected.toFixed(4)} 不符`)
+      B(`【${tag}】excess_pp_vs_taiex_total_return=${declared} 與 ${pubPct} − ${benchmarkReturnPct}（基準）＝ ${expected.toFixed(4)} 不符`)
     }
   }
 
@@ -273,9 +311,8 @@ for (const r of rows) {
   // 於是這條 AND 的第二項恆偽、gate 對開獎路徑 100% 不可達。
   // 實測：ep46 的 3017 published_return_pct 改成 180 仍 PASS；只把 basis 換成 raw_no_action 才 BLOCK。
   // 要問的是「沒標 corporate action 卻出現異常報酬」，這跟用哪種 basis 表達無關。
-  if (!r.corporate_action_flag &&
-      Number.isFinite(Number(r.published_return_pct)) && Math.abs(Number(r.published_return_pct)) > sanityPct)
-    B(`【${tag}】無 corporate action 但週報酬 ${r.published_return_pct}% 超 ±${sanityPct}%，疑漏標減資/現增/分割 → 人工確認事件分類（不得直接發布）`)
+  if (!r.corporate_action_flag && pubPct !== null && Math.abs(pubPct) > sanityPct)
+    B(`【${tag}】無 corporate action 但週報酬 ${pubPct}% 超 ±${sanityPct}%，疑漏標減資/現增/分割 → 人工確認事件分類（不得直接發布）`)
 
   // (5) as-of：requested_end != resolved_end 必須有 as-of 標註
   if (r.requested_end && r.resolved_end && r.requested_end !== r.resolved_end) {

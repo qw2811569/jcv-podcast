@@ -19,12 +19,16 @@ import {
 } from './runtime.mjs'
 import { blockRun, emitAlert, writeWitness } from './witness-alert.mjs'
 
+/** @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext */
+
+/** @param {PostCloseContext} ctx */
 export function logStartupBanner(ctx) {
   if (ctx.env.JCV_POSTCLOSE_BANNER_WRITTEN === '1') return
   logLine(ctx, '==============================================')
   logLine(ctx, `${logStamp(new Date(), ctx.env)} post-close trigger 啟動 run_id=${ctx.runId}`)
 }
 
+/** @param {PostCloseContext} ctx */
 export async function validateNodeRuntime(ctx) {
   if (ctx.env.JCV_POSTCLOSE_NODE_VERSION) {
     ctx.nodeVersion = ctx.env.JCV_POSTCLOSE_NODE_VERSION
@@ -47,6 +51,7 @@ export async function validateNodeRuntime(ctx) {
   }
 }
 
+/** @param {PostCloseContext} ctx */
 export function checkWeekday(ctx) {
   const defaultDow = zonedParts(new Date(), resolveEffectiveTimeZone(ctx.env)).isoWeekday
   ctx.dow = Number(ctx.env.PODCAST_TEST_DOW || defaultDow)
@@ -63,6 +68,7 @@ export function checkWeekday(ctx) {
   }
 }
 
+/** @param {PostCloseContext} ctx */
 export async function logTransportAndFingerprints(ctx) {
   try {
     process.chdir(ctx.podcastDir)
@@ -83,6 +89,7 @@ export async function logTransportAndFingerprints(ctx) {
   }
 }
 
+/** @param {PostCloseContext} ctx */
 export async function resolveDateWindow(ctx) {
   const todayDefault = zonedParts(new Date(), resolveEffectiveTimeZone(ctx.env)).isoDate
   ctx.today = ctx.env.PODCAST_TEST_TODAY || todayDefault
@@ -91,6 +98,7 @@ export async function resolveDateWindow(ctx) {
     window = computeWeekWindow(ctx.today)
   } catch {
     await blockRun(ctx, 'date-window', 2, `日期窗計算失敗：TODAY=${ctx.today}`)
+    return
   }
   ctx.monday = window.monday
   ctx.lastFri = window.lastFriday
@@ -108,6 +116,11 @@ export async function resolveDateWindow(ctx) {
   ctx.lastFri = resolved
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} markerPath
+ * @param {string} message
+ */
 function appendRssWarnToSpoolAndMark(ctx, markerPath, message) {
   assertParentAlive(ctx)
   const spoolPath = ctx.env.JCV_ROUND_ALERT_SPOOL
@@ -135,14 +148,15 @@ function appendRssWarnToSpoolAndMark(ctx, markerPath, message) {
       const mfd = fs.openSync(markerPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600)
       fs.closeSync(mfd)
     } catch (error) {
-      if (error?.code !== 'EEXIST') throw error
+      if (/** @type {NodeJS.ErrnoException} */ (error)?.code !== 'EEXIST') throw error
     }
   } catch (error) {
     if (error instanceof PostCloseExit) throw error
-    logLine(ctx, String(error?.message ?? error))
+    logLine(ctx, error instanceof Error ? error.message : String(error))
   }
 }
 
+/** @param {PostCloseContext} ctx */
 export async function syncPublishedRegistry(ctx) {
   if (ctx.env.PODCAST_TEST_TODAY && !ctx.env.PODCAST_FIRSTORY_RSS_FILE) return
   const args = ['tools/sync-published-registry.py', '--write']
@@ -176,6 +190,7 @@ export async function syncPublishedRegistry(ctx) {
   }
 }
 
+/** @param {PostCloseContext} ctx */
 export async function initializeProductionEpisode(ctx) {
   const res = await runQuiet(
     ctx.targetNodeBin,
@@ -192,6 +207,7 @@ export async function initializeProductionEpisode(ctx) {
   }
 }
 
+/** @param {PostCloseContext} ctx */
 export function computeRetryBudget(ctx) {
   try {
     const stamp = ctx.env.PODCAST_TEST_NOW || ctx.startedAt
@@ -209,6 +225,7 @@ export function computeRetryBudget(ctx) {
   }
 }
 
+/** @param {PostCloseContext} ctx */
 export async function verifyActiveEpisodeAndBudget(ctx) {
   const res = await runQuiet(
     ctx.targetNodeBin,

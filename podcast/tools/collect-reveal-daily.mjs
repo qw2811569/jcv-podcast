@@ -114,8 +114,8 @@ async function tpexDay(iso) {
   const t = findTable(json, '上櫃股票行情')
   if (!t) throw new Error(`TPEx ${iso} COMPLETE 卻缺行情表`)
   const iCode = colIndex(t.fields, '代號', '股票代號')
-  const iOpen = colIndex(t.fields, '開盤')
-  const iClose = colIndex(t.fields, '收盤')
+  const iOpen = colIndex(t.fields, '開盤', '開盤價')
+  const iClose = colIndex(t.fields, '收盤', '收盤價')
   const out = {}
   for (const row of t.data || []) {
     const code = String(row[iCode]).trim()

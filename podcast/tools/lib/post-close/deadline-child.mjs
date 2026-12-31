@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import { spawn } from 'node:child_process'
 
+/** @param {number} fd */
 function hasOpenFd(fd) {
   try {
     return fs.fstatSync(fd).isFile()
@@ -15,6 +16,10 @@ function hasOpenFd(fd) {
   }
 }
 
+/**
+ * @param {number} fd
+ * @param {string} text
+ */
 function writeSafe(fd, text) {
   try {
     fs.writeSync(fd, text)
@@ -30,14 +35,17 @@ if (!targetFile || !Number.isFinite(timeoutSec) || timeoutSec <= 0) {
 }
 
 const inheritFd9 = hasOpenFd(9)
+/** @type {import('node:child_process').StdioOptions} */
 const stdio = inheritFd9
   ? ['ignore', 1, 2, 'ignore', 'ignore', 'ignore', 'ignore', 'ignore', 'ignore', 9]
   : ['ignore', 1, 2]
 
 let deadlineKilled = false
 let settled = false
+/** @type {NodeJS.Timeout | null} */
 let timer = null
 
+/** @type {import('node:child_process').ChildProcess} */
 let child
 try {
   child = spawn(targetFile, targetArgs, {
@@ -49,6 +57,11 @@ try {
   process.exit(1)
 }
 
+/**
+ * @param {number | null} code
+ * @param {NodeJS.Signals | null} signal
+ * @param {boolean} [spawnError]
+ */
 const finish = (code, signal, spawnError = false) => {
   if (settled) return
   settled = true
@@ -68,7 +81,9 @@ const finish = (code, signal, spawnError = false) => {
     process.exit(code)
   }
   if (signal) {
-    process.exit(128 + (os.constants.signals[signal] ?? 1))
+    /** @type {Record<string, number | undefined>} */
+    const signals = os.constants.signals
+    process.exit(128 + (signals[signal] ?? 1))
   }
   process.exit(1)
 }

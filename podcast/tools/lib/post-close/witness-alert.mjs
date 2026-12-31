@@ -14,6 +14,25 @@ import {
   utcIsoNow,
 } from './runtime.mjs'
 
+/**
+ * @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext
+ * @typedef {{
+ *   onIndependentWedMarketSector?: ((subCtx: PostCloseContext, opts: { marketOnly: boolean }) => Promise<void>) | null,
+ *   onIndependentWedScorecard?: ((subCtx: PostCloseContext) => Promise<void>) | null,
+ * }} BlockDeps
+ */
+
+/**
+ * @param {PostCloseContext} ctx
+ * @param {{
+ *   status: string,
+ *   phase: string,
+ *   exitCode: number,
+ *   message: string,
+ *   alert?: boolean,
+ *   partial?: Record<string, any> | null,
+ * }} payload
+ */
 export function writeWitness(ctx, {
   status,
   phase,
@@ -23,6 +42,7 @@ export function writeWitness(ctx, {
   partial = null,
 }) {
   assertParentAlive(ctx)
+  /** @type {Record<string, any>} */
   const witness = {
     schema_version: 'post-close-operational-witness/v1',
     run_id: ctx.runId,
@@ -54,12 +74,17 @@ export function writeWitness(ctx, {
   } catch (error) {
     if (error instanceof PostCloseExit) throw error
     try {
-      logLine(ctx, `WRITE_WITNESS_FAILED ${error?.message ?? error}`)
+      const msg = error instanceof Error ? error.message : String(error)
+      logLine(ctx, `WRITE_WITNESS_FAILED ${msg}`)
     } catch {}
     return false
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {{ collectRc: number, checkRc: number, disposition: string }} payload
+ */
 export function writePrecloseReceipt(ctx, { collectRc, checkRc, disposition }) {
   assertParentAlive(ctx)
   const skipped = disposition === 'skipped-existing'
@@ -83,12 +108,18 @@ export function writePrecloseReceipt(ctx, { collectRc, checkRc, disposition }) {
   } catch (error) {
     if (error instanceof PostCloseExit) throw error
     try {
-      logLine(ctx, `WRITE_PRECLOSE_RECEIPT_FAILED ${error?.message ?? error}`)
+      const msg = error instanceof Error ? error.message : String(error)
+      logLine(ctx, `WRITE_PRECLOSE_RECEIPT_FAILED ${msg}`)
     } catch {}
     return false
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} message
+ * @param {string} [desktopMessage]
+ */
 export async function emitAlert(ctx, message, desktopMessage = '盤後流程需要檢查，請看本輪執行紀錄') {
   logLine(ctx, `${logStamp(new Date(), ctx.env)} ALERT ${message}`)
   if (ctx.env.PODCAST_DISABLE_DESKTOP_ALERT !== '1') {
@@ -105,6 +136,7 @@ export async function emitAlert(ctx, message, desktopMessage = '盤後流程需�
   }
 }
 
+/** @param {PostCloseContext} ctx */
 export function acknowledgeAlert(ctx) {
   if (ctx.env.JCV_POSTCLOSE_ALERT_FD === '3' && !ctx.independentRaw) {
     try {
@@ -115,6 +147,10 @@ export function acknowledgeAlert(ctx) {
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} phase
+ */
 function fileForMissingPhase(ctx, phase) {
   if (phase.startsWith('editorial-intake-postclose-')) return 'editorial-intake.postclose-delta.json'
   if (phase.startsWith('editorial-intake-preclose-')) return 'editorial-intake.preclose.json'
@@ -140,6 +176,12 @@ function fileForMissingPhase(ctx, phase) {
   return null
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} phase
+ * @param {string} kind
+ * @param {string} [extraStockIds]
+ */
 export async function missingAlert(ctx, phase, kind, extraStockIds = '') {
   const file = fileForMissingPhase(ctx, phase)
   if (!file) return
@@ -179,6 +221,13 @@ export function retryActionMessage(env = process.env) {
     : '下個排程補跑（最晚18:00）'
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} phase
+ * @param {number} exitCode
+ * @param {string} message
+ * @param {BlockDeps} [deps]
+ */
 export async function blockRun(ctx, phase, exitCode, message, {
   onIndependentWedMarketSector = null,
   onIndependentWedScorecard = null,
@@ -216,6 +265,7 @@ export async function blockRun(ctx, phase, exitCode, message, {
     )
   ) {
     const source = phase === 'editorial-intake-postclose-collect' ? ctx.lastStepSource : ''
+    /** @param {((subCtx: PostCloseContext) => Promise<void>) | null} fn */
     const runIsolated = async (fn) => {
       if (!fn) return 0
       const subCtx = { ...ctx, independentRaw: true }
@@ -247,6 +297,12 @@ export async function blockRun(ctx, phase, exitCode, message, {
   throw new PostCloseExit(exitCode)
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} phase
+ * @param {number} exitCode
+ * @param {string} message
+ */
 export async function blockRetry(ctx, phase, exitCode, message) {
   logLine(
     ctx,
@@ -257,6 +313,11 @@ export async function blockRetry(ctx, phase, exitCode, message) {
   throw new PostCloseExit(exitCode)
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} phase
+ * @param {string} message
+ */
 export function deferRun(ctx, phase, message) {
   writeWitness(ctx, { status: 'DEFERRED', phase, exitCode: 0, message, alert: false })
   logLine(ctx, `${logStamp(new Date(), ctx.env)} DEFERRED ${message}`)

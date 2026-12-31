@@ -16,6 +16,9 @@ import {
 } from './runtime.mjs'
 import { blockRun, emitAlert, writePrecloseReceipt } from './witness-alert.mjs'
 
+/** @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext */
+
+/** @param {PostCloseContext} ctx */
 async function prepareWeeklyScorecard(ctx) {
   const res = await runCommand(
     ctx.targetNodeBin,
@@ -38,6 +41,7 @@ async function prepareWeeklyScorecard(ctx) {
   return res.rc
 }
 
+/** @param {PostCloseContext} ctx */
 export async function maybeRunTMinus1Lane(ctx) {
   if (ctx.dow !== 2 && ctx.dow !== 4) return false
 

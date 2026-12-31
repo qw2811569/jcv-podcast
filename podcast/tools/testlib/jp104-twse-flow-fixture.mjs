@@ -213,7 +213,7 @@ export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen',
   const tpexRow = syntheticRow(date, 'tpex', tpexFlows, 270.9)
   rows.push(tpexRow)
   sources.push(
-    evidence(t, date, 'tpex', 'index_primary', 'TPEx highlight', { date, market: 'tpex', role: 'index_primary' }),
+    evidence(t, date, 'tpex', 'index_primary', 'TPEx highlight', { date, market: 'tpex', role: 'index_primary', tables: [{ fields: ['收市指數', '指數漲跌'], data: [[String(tpexRow.index_close), String(tpexRow.index_change_pts)]] }] }),
     evidence(t, date, 'tpex', 'index_cross', 'TPEx tradingIndex', { date, market: 'tpex', role: 'index_cross', index_close: 270.9 }),
     evidence(t, date, 'tpex', 'flow_primary', 'TPEx insti/summary', tpexSummaryRaw(date, tpexFlows)),
     evidence(t, date, 'tpex', 'flow_cross', 'derived: TPEx insti/dailyTrade shares × dailyQuotes security VWAP', {
@@ -231,7 +231,9 @@ export function buildPack(t, parts, { mode = 'standard', witnessMode = 'frozen',
     for (const [market, close] of [['twse', 37000], ['tpex', 272]]) {
       rows.push(syntheticRow(FRIDAY, market, unpublished(), close))
       sources.push(
-        evidence(t, FRIDAY, market, 'index_primary', `${market} index primary`, { date: FRIDAY, market, role: 'index_primary' }),
+        evidence(t, FRIDAY, market, 'index_primary', `${market} index primary`, market === 'twse'
+          ? { date: FRIDAY, market, role: 'index_primary', tables: [{ title: '價格指數(臺灣證券交易所)', fields: ['指數', '收盤指數', '漲跌(+/-)', '漲跌點數'], data: [['發行量加權股價指數', String(close), '+', '1']] }] }
+          : { date: FRIDAY, market, role: 'index_primary', tables: [{ fields: ['收市指數', '指數漲跌'], data: [[String(close), '1']] }] }),
         evidence(t, FRIDAY, market, 'index_cross', `${market} index cross`, { date: FRIDAY, market, role: 'index_cross', index_close: close }),
       )
     }

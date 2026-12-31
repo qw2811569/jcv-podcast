@@ -17,6 +17,9 @@ import { runOrBlockRetry } from './retry-collect.mjs'
 import { blockRetry } from './witness-alert.mjs'
 import { recheckWedCanonicals } from './wednesday-raw.mjs'
 
+/** @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext */
+
+/** @param {PostCloseContext} ctx */
 export async function resolveRawFirstMode(ctx) {
   const briefPath = path.join(ctx.podcastDir, ctx.activeEpisode, 'cowork/brief.research.json')
   const stagedDir = path.join(ctx.podcastDir, ctx.activeEpisode, 'cowork/staged')
@@ -88,11 +91,16 @@ export async function resolveRawFirstMode(ctx) {
     }
   } catch {
     await blockRetry(ctx, 'raw-first-mode', 2, '重試分類失敗：無法判讀 brief／staged 路徑；保留 witness 原 bytes')
+    return
   }
   ctx.rawFirstMode = resolved
   logLine(ctx, `${logStamp(new Date(), ctx.env)} RAW_FIRST_MODE=${ctx.rawFirstMode} episode=${ctx.activeEpisode} reason=current-witness-passed-checker`)
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {{ prepareCowork: (ctx: PostCloseContext) => Promise<number> }} deps
+ */
 export async function runReadOnlyRetry(ctx, { prepareCowork }) {
   if (ctx.rawFirstMode === 'consumed-drift') {
     await blockRetry(

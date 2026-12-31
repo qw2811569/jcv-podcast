@@ -37,6 +37,11 @@ export function projectionFixture(t, { episode = 63, airDate = '2026-10-14', asO
     pack.rows.push(row)
     for (const role of missingFlows ? ['index_primary', 'index_cross'] : ['index_primary', 'index_cross', 'flow_primary', 'flow_cross']) {
       let payload = { date, market, role, ...(role === 'index_cross' ? { index_close: row.index_close } : {}) }
+      if (role === 'index_primary') {
+        payload = i === 0
+          ? { date, market, role, tables: [{ title: '價格指數(臺灣證券交易所)', fields: ['指數', '收盤指數', '漲跌(+/-)', '漲跌點數'], data: [['發行量加權股價指數', String(row.index_close), '+', String(row.index_change_pts)]] }] }
+          : { date, market, role, tables: [{ fields: ['收市指數', '指數漲跌'], data: [[String(row.index_close), String(row.index_change_pts)]] }] }
+      }
       let endpoint = `${market} ${role}`
       if (role === 'flow_primary') {
         endpoint = i === 0 ? 'TWSE BFI82U' : 'TPEx insti/summary'

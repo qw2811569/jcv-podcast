@@ -14,6 +14,12 @@ import { runOrBlock } from './retry-collect.mjs'
 import { blockRun, emitAlert, missingAlert, writeWitness } from './witness-alert.mjs'
 import { wednesdayIntakeAndRaw } from './wednesday-raw.mjs'
 
+/** @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext */
+
+/**
+ * @param {PostCloseContext} ctx
+ * @param {Record<string, any> | null | undefined} stepResult
+ */
 function extractImapRejectReason(ctx, stepResult) {
   if (
     stepResult?.imap_reject
@@ -26,6 +32,7 @@ function extractImapRejectReason(ctx, stepResult) {
   return ''
 }
 
+/** @param {Record<string, any> | null | undefined} stepResult */
 function extractMopsSystemicIds(stepResult) {
   if (typeof stepResult?.mops_systemic_stock_ids === 'string' && stepResult.mops_systemic_stock_ids) {
     return stepResult.mops_systemic_stock_ids
@@ -33,6 +40,7 @@ function extractMopsSystemicIds(stepResult) {
   return ''
 }
 
+/** @param {PostCloseContext} ctx */
 export async function prepareCowork(ctx) {
   const epNum = parseEpisodeNumber(ctx.activeEpisode)
   if (!Number.isFinite(epNum) || epNum < 53) return 0
@@ -123,6 +131,10 @@ export async function prepareCowork(ctx) {
   return 0
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} skipCode
+ */
 export async function partialResearchHandoff(ctx, skipCode) {
   ctx.recordingRc = -1
   ctx.releaseRc = -1
@@ -166,6 +178,7 @@ export async function partialResearchHandoff(ctx, skipCode) {
   throw new PostCloseExit(handoffRc)
 }
 
+/** @param {PostCloseContext} ctx */
 export async function rawFirstHandoff(ctx) {
   const epNum = parseEpisodeNumber(ctx.activeEpisode)
   if (ctx.dow !== 5) {
@@ -254,6 +267,7 @@ export async function rawFirstHandoff(ctx) {
   throw new PostCloseExit(handoffRc)
 }
 
+/** @param {PostCloseContext} ctx */
 export async function legacyReleaseFirstHandoff(ctx) {
   const dryRes = await runCommand(
     ctx.targetNodeBin,

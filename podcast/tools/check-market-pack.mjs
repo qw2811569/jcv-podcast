@@ -23,7 +23,7 @@
 //   node tools/check-market-pack.mjs ep42
 //   node tools/check-market-pack.mjs --pack <path> [--profile recording] [--audit-out <json>]
 import fs from 'node:fs'
-import { strictPositive, describeValue } from './lib/strict-number.mjs'
+import { strictFinite, strictPositive, describeValue, parseOfficialNumber, parseTwseSignedPoints } from './lib/strict-number.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
@@ -372,10 +372,14 @@ const flowFromOfficialRaw = (raw, ev) => {
     const name = String(row[nameIdx] ?? '').replace(/\s|　/g, '')
     const actor = actorRules.find(([rule]) => rule.test(name))?.[1]
     if (!actor) continue
-    out[actor] = {
-      buy_ntd: Math.round(num(row[buyIdx]) ?? 0),
-      sell_ntd: Math.round(num(row[sellIdx]) ?? 0),
-      net_ntd: Math.round(num(row[netIdx]) ?? 0),
+    try {
+      out[actor] = {
+        buy_ntd: Math.round(parseOfficialNumber(row[buyIdx], { table: ev.endpoint, field: String(fields[buyIdx] ?? '買進金額') })),
+        sell_ntd: Math.round(parseOfficialNumber(row[sellIdx], { table: ev.endpoint, field: String(fields[sellIdx] ?? '賣出金額') })),
+        net_ntd: Math.round(parseOfficialNumber(row[netIdx], { table: ev.endpoint, field: String(fields[netIdx] ?? '買賣差額') })),
+      }
+    } catch (error) {
+      return { unparsablePayload: error.message }
     }
   }
   return out
@@ -414,6 +418,40 @@ const crosscheckOf = (r) => {
   if (indexPrimaryEv.raw_sha256 === indexEv.raw_sha256) {
     errors.push(`${r.date} ${r.market}：index_primary 與 index_cross 共用 raw_sha256 ` +
       `${indexEv.raw_sha256.slice(0, 12)}… — 這是同一份資料比自己，不是交叉驗`)
+  }
+  const indexPrimary = loadRaw(indexPrimaryEv)
+  if (r.market === 'twse') {
+    const pt = Array.isArray(indexPrimary?.tables)
+      ? indexPrimary.tables.find((t) => /價格指數\(臺灣證券交易所\)/.test(String(t?.title ?? '')))
+      : null
+    const taiex = pt?.data?.find((row) => String(row[0]).includes('發行量加權股價指數'))
+    if (!Array.isArray(indexPrimary?.tables) || !pt || !taiex) {
+      errors.push(`${r.date} ${r.market}：index_primary raw 缺 TWSE 價格指數／發行量加權股價指數列，不得跳過 index_change_pts 核對`)
+    } else {
+      try {
+        const pts = parseOfficialNumber(taiex[colIndex(pt.fields, '漲跌點數')], { table: 'TWSE MI_INDEX', field: '漲跌點數' })
+        const signed = parseTwseSignedPoints(pts, taiex[colIndex(pt.fields, '漲跌(+/-)')], { table: 'TWSE MI_INDEX', field: '漲跌(+/-)' })
+        if (strictFinite(r.index_change_pts) === null || Math.abs(signed - r.index_change_pts) > 0.01) {
+          CH(`${r.date} ${r.market}：index_change_pts=${describeValue(r.index_change_pts)} 與 index_primary raw 重算 ${signed} 不符`)
+        }
+      } catch (error) {
+        errors.push(`${r.date} ${r.market}：${error.message}`)
+      }
+    }
+  } else if (r.market === 'tpex') {
+    const t = Array.isArray(indexPrimary?.tables) ? indexPrimary.tables[0] : null
+    if (!Array.isArray(indexPrimary?.tables) || !t || !Array.isArray(t.fields) || !Array.isArray(t.data) || !t.data.length) {
+      errors.push(`${r.date} ${r.market}：index_primary raw 缺 TPEx highlight 表或資料列，不得跳過 index_change_pts 核對`)
+    } else {
+      try {
+        const chg = parseOfficialNumber(t.data[0][colIndex(t.fields, '指數漲跌')], { table: 'TPEx highlight', field: '指數漲跌' })
+        if (strictFinite(r.index_change_pts) === null || Math.abs(chg - r.index_change_pts) > 0.01) {
+          CH(`${r.date} ${r.market}：index_change_pts=${describeValue(r.index_change_pts)} 與 index_primary raw 重算 ${chg} 不符`)
+        }
+      } catch (error) {
+        errors.push(`${r.date} ${r.market}：${error.message}`)
+      }
+    }
   }
   const cross = loadRaw(indexEv)
   const alt = cross && indexCloseFromRaw(cross, indexEv, r.date)
@@ -500,6 +538,8 @@ for (const [i, r] of rows.entries()) {
   for (const k of ROW) if (!(k in r)) E(`${tag}：缺 ${k}`)
   if (r.index_basis !== 'price_index') E(`${tag}：index_basis 必須 price_index（MI_INDEX 同時有報酬指數，混用會讓聽眾手機上的點位對不上）`)
   if (!['all_twse_securities', 'tpex_listed_stocks'].includes(r.turnover_scope)) E(`${tag}：turnover_scope「${r.turnover_scope}」不合法`)
+  if (strictPositive(r.index_close) === null) E(`${tag}：index_close=${describeValue(r.index_close)} 必須是正數`)
+  if (strictFinite(r.index_change_pts) === null) E(`${tag}：index_change_pts=${describeValue(r.index_change_pts)} 必須是有限數`)
   if (!Number.isSafeInteger(r.turnover_ntd)) E(`${tag}：turnover_ntd 必須是 raw NTD 整數（億／仟元混用會差 1,000 倍）`)
   // 交易日的成交值不可能是 0。collector 抓不到就寫 0（`turnover === null ? 0`／`(turnoverM ?? 0)`），
   // 而 schema 的 `minimum: 0` 讓 0 完全合法、checker 又只驗 isSafeInteger——
@@ -514,8 +554,17 @@ for (const [i, r] of rows.entries()) {
   const b = r.breadth
   if (!b) { E(`${tag}：缺 breadth`); continue }
   if (b.scope !== 'ordinary_share') E(`${tag}：breadth.scope 必須 ordinary_share（四碼 + 官方 master + 產業別 ≠ 91）`)
-  const sum = BUCKETS.reduce((s, k) => s + (Number(b[k]) || 0), 0)
-  if (sum !== b.universe_count) {
+  let sum = 0
+  let bucketsValid = true
+  for (const k of BUCKETS) {
+    try {
+      sum += parseOfficialNumber(b[k], { table: 'market-pack.breadth', field: k, strictNumericType: true })
+    } catch (error) {
+      bucketsValid = false
+      E(`${tag}：${error.message}`)
+    }
+  }
+  if (bucketsValid && sum !== b.universe_count) {
     E(`${tag}：五桶加總 ${sum} ≠ universe_count ${b.universe_count}（差 ${sum - b.universe_count}）— ` +
       `EP36 事故就是拿了含權證/ETF 的全證券欄，5,597 vs 實際普通股 1,065`)
   }

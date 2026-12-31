@@ -20,13 +20,41 @@ const EN_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 // and 6-digit UTC microseconds always come from the same clock.
 const WALL_CLOCK_ANCHOR_NS = BigInt(Date.now()) * 1_000_000n - process.hrtime.bigint()
 
+/**
+ * @typedef {ReturnType<typeof createContext>} PostCloseContext
+ * @typedef {{ dir: string, filePath: string, ownedDir: boolean }} StepResultHandle
+ * @typedef {{ filePath: string, fd: number | null }} MergedCaptureFile
+ * @typedef {{
+ *   rc: number,
+ *   stdout: string,
+ *   stderr: string,
+ *   combined: string,
+ *   deadlineKilled: boolean,
+ *   stepResult: Record<string, any> | null,
+ *   spawnError: Error | null,
+ * }} RunCommandResult
+ * @typedef {{
+ *   ctx?: PostCloseContext | null,
+ *   cwd?: string,
+ *   env?: NodeJS.ProcessEnv,
+ *   logPath?: string | null,
+ *   timeoutSec?: number | null,
+ *   detached?: boolean,
+ *   capture?: boolean,
+ *   mergeOutput?: boolean,
+ *   useStepResultFile?: boolean,
+ * }} RunCommandOptions
+ */
+
 export class PostCloseExit extends Error {
+  /** @param {number} exitCode */
   constructor(exitCode) {
     super(`POSTCLOSE_EXIT_${exitCode}`)
     this.exitCode = exitCode
   }
 }
 
+/** @param {string} filePath */
 export function isExecutable(filePath) {
   try {
     fs.accessSync(filePath, fs.constants.X_OK)
@@ -36,6 +64,7 @@ export function isExecutable(filePath) {
   }
 }
 
+/** @param {string} target */
 export function isRegularFileFollow(target) {
   try {
     return fs.statSync(target).isFile()
@@ -44,10 +73,12 @@ export function isRegularFileFollow(target) {
   }
 }
 
+/** @param {string} target */
 export function existsFollow(target) {
   return fs.existsSync(target)
 }
 
+/** @param {string} target */
 export function existsOrSymlink(target) {
   try {
     fs.lstatSync(target)
@@ -57,6 +88,7 @@ export function existsOrSymlink(target) {
   }
 }
 
+/** @param {string} target */
 export function isSymlink(target) {
   try {
     return fs.lstatSync(target).isSymbolicLink()
@@ -65,6 +97,7 @@ export function isSymlink(target) {
   }
 }
 
+/** @param {number} fd */
 export function hasOpenFd(fd) {
   try {
     return fs.fstatSync(fd).isFile()
@@ -77,6 +110,7 @@ export function utcIsoSeconds(date = new Date()) {
   return `${date.toISOString().slice(0, 19)}Z`
 }
 
+/** @param {Date | null} [date] */
 export function utcIsoNow(date = null) {
   // Match Python datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"):
   // omit fractional seconds only when microseconds == 0; otherwise emit 6 digits.
@@ -100,12 +134,18 @@ export function utcIsoNow(date = null) {
 }
 
 export function utcCompactNow(date = new Date()) {
+  /** @param {number} n */
   const pad = (n) => String(n).padStart(2, '0')
   return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}T`
     + `${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
 }
 
+/**
+ * @param {Date} [date]
+ * @param {string | undefined} [timeZone]
+ */
 export function zonedParts(date = new Date(), timeZone = undefined) {
+  /** @type {Intl.DateTimeFormatOptions} */
   const options = {
     year: 'numeric',
     month: '2-digit',
@@ -151,6 +191,10 @@ export function resolveEffectiveTimeZone(env = process.env) {
   return env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 }
 
+/**
+ * @param {Date} date
+ * @param {NodeJS.ProcessEnv} [env]
+ */
 export function formatTimeZoneAbbr(date, env = process.env) {
   const tz = resolveEffectiveTimeZone(env)
   if (tz === 'Asia/Taipei') return 'CST'
@@ -172,6 +216,10 @@ export function logStamp(date = new Date(), env = process.env) {
   return `${p.isoDate}(${weekday}) ${p.hmsStr} ${tzAbbr}`
 }
 
+/**
+ * @param {unknown} value
+ * @returns {value is string}
+ */
 export function isValidIsoDate(value) {
   if (typeof value !== 'string' || !ISO_DATE_RE.test(value)) return false
   const parsed = new Date(`${value}T00:00:00Z`)
@@ -179,6 +227,10 @@ export function isValidIsoDate(value) {
   return parsed.toISOString().slice(0, 10) === value
 }
 
+/**
+ * @param {string} iso
+ * @param {number} days
+ */
 export function addIsoDays(iso, days) {
   if (!isValidIsoDate(iso)) throw new Error(`Invalid ISO date: ${iso}`)
   const parsed = new Date(`${iso}T00:00:00Z`)
@@ -186,6 +238,7 @@ export function addIsoDays(iso, days) {
   return parsed.toISOString().slice(0, 10)
 }
 
+/** @param {string} todayIso */
 export function computeWeekWindow(todayIso) {
   if (!isValidIsoDate(todayIso)) throw new Error(`Invalid ISO date: ${todayIso}`)
   const d = new Date(`${todayIso}T00:00:00Z`)
@@ -195,11 +248,16 @@ export function computeWeekWindow(todayIso) {
   return { monday, lastFriday }
 }
 
+/** @param {unknown} episodeArg */
 export function parseEpisodeNumber(episodeArg) {
   const match = /^ep(\d+)$/u.exec(String(episodeArg ?? ''))
   return match ? Number(match[1]) : NaN
 }
 
+/**
+ * @param {string} targetPath
+ * @param {unknown} payload
+ */
 export function atomicWriteJson(targetPath, payload) {
   fs.mkdirSync(path.dirname(targetPath), { recursive: true })
   const temporary = path.join(path.dirname(targetPath), `${path.basename(targetPath)}.tmp-${process.pid}`)
@@ -212,6 +270,10 @@ export function atomicWriteJson(targetPath, payload) {
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} text
+ */
 export function appendLog(ctx, text) {
   try {
     fs.mkdirSync(path.dirname(ctx.logPath), { recursive: true })
@@ -222,14 +284,23 @@ export function appendLog(ctx, text) {
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} line
+ */
 export function logLine(ctx, line) {
   return appendLog(ctx, `${line}\n`)
 }
 
+/** @param {string} filePath */
 export function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex')
 }
 
+/**
+ * @param {PostCloseContext | null} [ctx]
+ * @returns {StepResultHandle | null}
+ */
 export function createStepResultPath(ctx = null) {
   if (ctx?.stepsDir) {
     try {
@@ -239,7 +310,8 @@ export function createStepResultPath(ctx = null) {
       return { dir: ctx.stepsDir, filePath, ownedDir: false }
     } catch (error) {
       try {
-        logLine(ctx, `POSTCLOSE_RESULT_DIR_FAILED ${error?.message ?? error}`)
+        const msg = error instanceof Error ? error.message : String(error)
+        logLine(ctx, `POSTCLOSE_RESULT_DIR_FAILED ${msg}`)
       } catch {}
       return null
     }
@@ -252,6 +324,7 @@ export function createStepResultPath(ctx = null) {
   }
 }
 
+/** @param {StepResultHandle | null | undefined} handle */
 export function cleanupStepResultPath(handle) {
   if (!handle) return
   try {
@@ -265,6 +338,10 @@ export function cleanupStepResultPath(handle) {
   }
 }
 
+/**
+ * @param {PostCloseContext | null} ctx
+ * @returns {MergedCaptureFile | null}
+ */
 function openMergedCaptureFile(ctx) {
   const candidates = []
   if (ctx?.stepsDir) candidates.push(ctx.stepsDir)
@@ -282,6 +359,11 @@ function openMergedCaptureFile(ctx) {
   return null
 }
 
+/**
+ * @param {Array<'ignore' | 'pipe' | number>} base3
+ * @param {{ inheritLockFd?: boolean, extraFd3?: 'pipe' | null }} [opts]
+ * @returns {import('node:child_process').StdioOptions}
+ */
 function buildStdio(base3, { inheritLockFd = true, extraFd3 = null } = {}) {
   const passLockFd9 = inheritLockFd && hasOpenFd(9)
   if (!passLockFd9 && extraFd3 === null) {
@@ -301,6 +383,7 @@ function buildStdio(base3, { inheritLockFd = true, extraFd3 = null } = {}) {
   ]
 }
 
+/** @param {PostCloseContext} ctx */
 export function assertParentAlive(ctx) {
   if (ctx?.parentPid && process.ppid !== ctx.parentPid) {
     try {
@@ -310,13 +393,22 @@ export function assertParentAlive(ctx) {
   }
 }
 
+/**
+ * @param {{
+ *   podcastDir: string,
+ *   targetNodeBin: string,
+ *   env?: NodeJS.ProcessEnv,
+ *   now?: Date,
+ *   pid?: number,
+ * }} opts
+ */
 export function createContext({
   podcastDir,
   targetNodeBin,
   env = process.env,
   now = new Date(),
   pid = process.pid,
-} = {}) {
+}) {
   const logDir = path.join(podcastDir, '.tmp', 'post-close')
   const runsDir = path.join(logDir, 'runs')
   const alertsDir = path.join(logDir, 'alerts')
@@ -383,6 +475,11 @@ export function createContext({
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {Partial<PostCloseContext>} [overrides]
+ * @returns {PostCloseContext}
+ */
 export function createSubContext(ctx, overrides = {}) {
   return {
     ...ctx,
@@ -390,6 +487,12 @@ export function createSubContext(ctx, overrides = {}) {
   }
 }
 
+/**
+ * @param {string} file
+ * @param {string[]} args
+ * @param {RunCommandOptions} [options]
+ * @returns {Promise<RunCommandResult>}
+ */
 export function runCommand(
   file,
   args,
@@ -408,6 +511,7 @@ export function runCommand(
   if (ctx) assertParentAlive(ctx)
 
   const stepHandle = useStepResultFile ? createStepResultPath(ctx) : null
+  /** @type {NodeJS.ProcessEnv} */
   const childEnv = {
     ...env,
     ...(cwd ? { PWD: path.resolve(cwd) } : {}),
@@ -426,9 +530,13 @@ export function runCommand(
   return new Promise((resolve, reject) => {
     let deadlineKilled = false
     let settled = false
+    /** @type {number | null} */
     let logFd = null
+    /** @type {MergedCaptureFile | null} */
     let captureFile = null
+    /** @type {Buffer[]} */
     const stdoutChunks = []
+    /** @type {Buffer[]} */
     const stderrChunks = []
 
     if (logPath && !capture) {
@@ -442,9 +550,10 @@ export function runCommand(
       captureFile = openMergedCaptureFile(ctx)
     }
 
+    /** @type {Array<'ignore' | 'pipe' | number>} */
     const base3 = logFd !== null
       ? ['ignore', logFd, logFd]
-      : captureFile !== null
+      : captureFile !== null && captureFile.fd !== null
         ? ['ignore', captureFile.fd, captureFile.fd]
         : ['ignore', 'pipe', 'pipe']
 
@@ -453,6 +562,7 @@ export function runCommand(
       extraFd3: useDeadlineSupervisor ? 'pipe' : null,
     })
 
+    /** @type {import('node:child_process').ChildProcess} */
     let child
     try {
       child = spawn(spawnFile, spawnArgs, {
@@ -462,26 +572,29 @@ export function runCommand(
         stdio,
       })
     } catch (error) {
+      const errObj = error instanceof Error ? error : new Error(String(error))
       if (logFd !== null) {
         try { fs.closeSync(logFd) } catch {}
       }
       if (captureFile !== null) {
-        try { fs.closeSync(captureFile.fd) } catch {}
+        if (captureFile.fd !== null) {
+          try { fs.closeSync(captureFile.fd) } catch {}
+        }
         try { fs.rmSync(captureFile.filePath, { force: true }) } catch {}
       }
       const stepResult = stepHandle ? readPostcloseStepResult(stepHandle.filePath) : null
       cleanupStepResultPath(stepHandle)
       if (logPath && capture) {
-        try { fs.appendFileSync(logPath, `${error?.message ?? ''}\n`, 'utf8') } catch {}
+        try { fs.appendFileSync(logPath, `${errObj.message}\n`, 'utf8') } catch {}
       }
       resolve({
         rc: 127,
         stdout: '',
-        stderr: String(error?.message ?? ''),
-        combined: String(error?.message ?? ''),
+        stderr: errObj.message,
+        combined: errObj.message,
         deadlineKilled: false,
         stepResult,
-        spawnError: error,
+        spawnError: errObj,
       })
       return
     }
@@ -490,7 +603,7 @@ export function runCommand(
       try { fs.closeSync(logFd) } catch {}
       logFd = null
     }
-    if (captureFile !== null) {
+    if (captureFile !== null && captureFile.fd !== null) {
       try { fs.closeSync(captureFile.fd) } catch {}
       captureFile.fd = null
     }
@@ -513,6 +626,11 @@ export function runCommand(
       })
     }
 
+    /**
+     * @param {number | null} code
+     * @param {NodeJS.Signals | null} signal
+     * @param {Error | null} [spawnError]
+     */
     const finish = (code, signal, spawnError = null) => {
       if (settled) return
       settled = true
@@ -553,7 +671,9 @@ export function runCommand(
       } else if (typeof code === 'number') {
         rc = code
       } else if (signal) {
-        rc = 128 + (os.constants.signals[signal] ?? 1)
+        /** @type {Record<string, number | undefined>} */
+        const signals = os.constants.signals
+        rc = 128 + (signals[signal] ?? 1)
       } else {
         rc = 1
       }
@@ -565,6 +685,12 @@ export function runCommand(
   })
 }
 
+/**
+ * @param {string} file
+ * @param {string[]} args
+ * @param {RunCommandOptions} [options]
+ * @returns {Promise<RunCommandResult>}
+ */
 export async function runQuiet(file, args, options = {}) {
   return runCommand(file, args, { ...options, logPath: null, capture: true })
 }

@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual } from 'node:util'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { colIndex, num, rocToIso } from './market-fetch.mjs'
+import { parseOfficialNumber } from './strict-number.mjs'
 import { validateRecordingBinding } from './audience-tone-contract.mjs'
 import { createWednesdayCheckerBoundary } from './recording-checker-boundaries.mjs'
 import { TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES } from './twse-flow-estimate-basis.mjs'
@@ -145,7 +146,14 @@ function checkBoardQuotes(root, board, window) {
       const quote = quotes.get(row.security.stock_id)
       const close = quote ? num(quote[closeIndex]) : null
       if (row.measures?.[measure] !== close) fail(`正式榜 ${row.security.stock_id} ${measure} 與 ${date} quotes 不符`)
-      if (role === 'quotes_end' && row.measures?.turnover_ntd !== Math.round(num(quote?.[turnoverIndex]) ?? 0)) fail(`正式榜 ${row.security.stock_id} turnover 與當日 quotes 不符`)
+      if (role === 'quotes_end') {
+        if (!quote) fail(`正式榜 ${row.security.stock_id} 缺 ${date} quotes`)
+        const turnover = parseOfficialNumber(quote[turnoverIndex], {
+          table: `${market} quotes_end`,
+          field: String(table.fields[turnoverIndex] ?? '成交金額'),
+        })
+        if (row.measures?.turnover_ntd !== Math.round(turnover)) fail(`正式榜 ${row.security.stock_id} turnover 與當日 quotes 不符`)
+      }
     }
   }
 }

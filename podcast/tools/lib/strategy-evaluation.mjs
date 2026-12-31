@@ -13,6 +13,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, isAbsolute, relative, resolve } from 'node:path'
 import { twseCorporateActionTable } from './market-fetch.mjs'
+import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
 
 export const INDEX_VERSION = 'strategy-experiment-issuance-index-v1'
 export const RECEIPT_VERSION = 'selected-prefix-preflight-v1'
@@ -666,14 +667,10 @@ function marketNumber(value) {
   return Number.isFinite(parsed) ? parsed : null
 }
 
-function fieldIndex(fields, candidates, label) {
+export function fieldIndex(fields, candidates, label) {
   const normalize = (value) => String(value ?? '').replace(/[\s　]/g, '')
   for (const candidate of candidates) {
     const index = fields.findIndex((field) => normalize(field) === normalize(candidate))
-    if (index >= 0) return index
-  }
-  for (const candidate of candidates) {
-    const index = fields.findIndex((field) => normalize(field).includes(normalize(candidate)))
     if (index >= 0) return index
   }
   fail(`${label} 欄名找不到：${candidates.join('/')}`)
@@ -788,7 +785,7 @@ function parseDailyRequest(record) {
   const prices = new Map()
   if (table) {
     const codeIndex = fieldIndex(table.fields ?? [], request.dataset === 'TWSE_MI_INDEX' ? ['證券代號'] : ['代號', '股票代號'], request.dataset)
-    const closeIndex = fieldIndex(table.fields ?? [], request.dataset === 'TWSE_MI_INDEX' ? ['收盤價'] : ['收盤'], request.dataset)
+    const closeIndex = fieldIndex(table.fields ?? [], request.dataset === 'TWSE_MI_INDEX' ? ['收盤價'] : ['收盤', '收盤價'], request.dataset)
     for (const row of table.data ?? []) {
       const code = String(row[codeIndex] ?? '').trim()
       const close = marketNumber(row[closeIndex])
@@ -808,14 +805,20 @@ function parseDailyRequest(record) {
   return { prices, benchmark }
 }
 
-function corporateActionEvent(stockId, date, values, sourceRequestSha256) {
+function corporateActionEvent(stockId, date, values, sourceRequestSha256, { table = 'corporate_action_event', rawValues = {} } = {}) {
+  const validated = validateCorporateActionNumbers(
+    {
+      cash_dividend: parseOfficialNumber(values.cash_dividend, { table: 'corporate_action_event', field: 'cash_dividend', strictNumericType: true }),
+      stock_dividend_ratio: parseOfficialNumber(values.stock_dividend_ratio, { table: 'corporate_action_event', field: 'stock_dividend_ratio', strictNumericType: true }),
+      subscription_ratio: parseOfficialNumber(values.subscription_ratio, { table: 'corporate_action_event', field: 'subscription_ratio', strictNumericType: true }),
+      subscription_price: parseOfficialNumber(values.subscription_price, { table: 'corporate_action_event', field: 'subscription_price', strictNumericType: true }),
+    },
+    { table, rawValues },
+  )
   return {
     stock_id: stockId,
     date,
-    cash_dividend: Number(values.cash_dividend ?? 0),
-    stock_dividend_ratio: Number(values.stock_dividend_ratio ?? 0),
-    subscription_ratio: Number(values.subscription_ratio ?? 0),
-    subscription_price: Number(values.subscription_price ?? 0),
+    ...validated,
     source_request_sha256: sourceRequestSha256,
   }
 }
@@ -846,20 +849,17 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
     // INCOMPLETE 結果重播時對不上，所以 A-P1-05 只留「原始 key 就壞掉」這一種跳過。
     if (!row) fail(`TWSE_TWT49U_DETAIL ${record.request.stock_id} 無資料`)
     const map = Object.fromEntries(fields.map((field, index) => [field, row[index]]))
-    const first = (value) => {
-      const matched = String(value ?? '').replaceAll(',', '').match(/-?\d+(?:\.\d+)?/)
-      return matched ? Number(matched[0]) : 0
-    }
     detail.set(`${record.request.stock_id}:${record.request.event_date}`, corporateActionEvent(
       record.request.stock_id,
       record.request.event_date,
       {
-        cash_dividend: first(map['(每股配發現金股利)除息']),
-        stock_dividend_ratio: first(map['A. 按普通股股東持股比例每千股無償配股']) / 1000,
-        subscription_ratio: first(map['按股東持股比例每千股認購']) / 1000,
-        subscription_price: first(map['每股認購金額']),
+        cash_dividend: parseTwseDetailNumber(map, '(每股配發現金股利)除息'),
+        stock_dividend_ratio: parseTwseDetailNumber(map, 'A. 按普通股股東持股比例每千股無償配股') / 1000,
+        subscription_ratio: parseTwseDetailNumber(map, '按股東持股比例每千股認購') / 1000,
+        subscription_price: parseTwseDetailNumber(map, '每股認購金額'),
       },
       record.request_sha256,
+      { table: 'TWSE TWT49UDetail', rawValues: { subscription_price: map['每股認購金額'] } },
     ))
   }
   for (const record of records) {
@@ -885,9 +885,12 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
         const stockId = String(row[codeIndex] ?? '').trim()
         const date = rocDate(row[dateIndex])
         const kind = String(row[kindIndex] ?? '')
+        if (!kind.includes('權') && (!date || date <= baseline || date > endDate || !STOCK_ID.test(stockId))) continue
         const event = kind.includes('權')
           ? detail.get(`${stockId}:${date}`)
-          : corporateActionEvent(stockId, date, { cash_dividend: marketNumber(row[valueIndex]) ?? 0 }, record.request_sha256)
+          : corporateActionEvent(stockId, date, {
+            cash_dividend: parseOfficialNumber(row[valueIndex], { table: 'TWSE TWT49U', field: '權值+息值' }),
+          }, record.request_sha256)
         if (kind.includes('權') && !event) {
           // 收集端只會因為原始 key 壞掉而沒送 request；key 合法卻沒有 detail 收據，是收據缺漏，照原版停。
           const brokenKey = detailIndex >= 0 && twseDetailKey(row[detailIndex]) === null
@@ -909,22 +912,37 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
       for (const row of Array.isArray(record.pinned.value) ? record.pinned.value : []) {
         const stockId = String(row.SecuritiesCompanyCode ?? '').trim()
         const date = rocDate(row.ExRrightsExDividendDate)
+        if (!date || date <= baseline || date > endDate || !STOCK_ID.test(stockId)) continue
+        const cashDividend = parseOfficialNumber(row.CashDividend, { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' })
+        const stockDividendRatio = parseOfficialNumber(row.StockDividendRatio, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' })
+        const subscriptionRatio = parseOfficialNumber(row.SubscriptionRatioToNewSharesIssued, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionRatioToNewSharesIssued' })
+        const subscriptionPrice = parseOfficialNumber(row.SubscriptionPricePerShare, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionPricePerShare' })
         append(corporateActionEvent(stockId, date, {
-          cash_dividend: marketNumber(row.CashDividend) ?? 0,
-          stock_dividend_ratio: marketNumber(row.StockDividendRatio) ?? 0,
-          subscription_ratio: marketNumber(row.SubscriptionRatioToNewSharesIssued) ?? 0,
-          subscription_price: marketNumber(row.SubscriptionPricePerShare) ?? 0,
-        }, record.request_sha256), 0)
+          cash_dividend: cashDividend,
+          stock_dividend_ratio: stockDividendRatio,
+          subscription_ratio: subscriptionRatio,
+          subscription_price: subscriptionPrice,
+        }, record.request_sha256, {
+          table: 'TPEx tpex_exright_prepost',
+          rawValues: { subscription_price: row.SubscriptionPricePerShare },
+        }), 0)
       }
     }
     if (record.request.dataset === 'TPEX_CORPORATE_ACTION_LEDGER') {
       for (const [stockId, rows] of Object.entries(record.pinned.value?.events ?? {})) {
-        for (const row of rows) append(corporateActionEvent(stockId, row.date, {
-          cash_dividend: row.cash,
-          stock_dividend_ratio: row.stock_ratio,
-          subscription_ratio: row.sub_ratio,
-          subscription_price: row.sub_price,
-        }, record.request_sha256), 1)
+        if (!STOCK_ID.test(stockId)) continue
+        for (const row of rows) {
+          if (!row?.date || row.date <= baseline || row.date > endDate) continue
+          append(corporateActionEvent(stockId, row.date, {
+            cash_dividend: row.cash,
+            stock_dividend_ratio: row.stock_ratio,
+            subscription_ratio: row.sub_ratio,
+            subscription_price: row.sub_price,
+          }, record.request_sha256, {
+            table: 'tpex-corporate-actions.json',
+            rawValues: { subscription_price: row.sub_price },
+          }), 1)
+        }
       }
     }
   }
@@ -1204,8 +1222,9 @@ export function deriveUnionReturnSource(source, adapted, sourcePath, { validateD
       targetCodes: expectedIds,
       skipped: skippedCorporateActions,
     })
-  } catch {
+  } catch (error) {
     reasons.add('CORPORATE_ACTION_UNVERIFIED')
+    console.warn(`STRATEGY_EVAL_CORPORATE_ACTION_ERROR ${error?.message ?? error}`)
   }
   if (skippedCorporateActions.length > 0) {
     console.warn(`STRATEGY_EVAL_SKIPPED_CORPORATE_ACTIONS skipped=${skippedCorporateActions.length}`)

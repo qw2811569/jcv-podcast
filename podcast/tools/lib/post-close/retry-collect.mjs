@@ -5,8 +5,14 @@ import { setTimeout as delayMs } from 'node:timers/promises'
 import { logLine, runCommand, runQuiet } from './runtime.mjs'
 import { acknowledgeAlert, blockRetry, blockRun } from './witness-alert.mjs'
 
+/**
+ * @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext
+ * @typedef {import('./witness-alert.mjs').BlockDeps} BlockDeps
+ */
+
 const PENDING_KINDS = new Set(['TPEX_NOT_PUBLISHED', 'TWSE_NOT_PUBLISHED', 'QUOTES_NOT_PUBLISHED'])
 
+/** @param {{ stepResult?: Record<string, any> | null }} params */
 export function extractStepSource({ stepResult }) {
   // Match baseline `case "$source"`: only match when exactly one distinct source was emitted.
   if (stepResult && Array.isArray(stepResult.sources) && stepResult.sources.length === 1) {
@@ -16,6 +22,14 @@ export function extractStepSource({ stepResult }) {
   return ''
 }
 
+/**
+ * @param {{
+ *   phase: string,
+ *   rc: number,
+ *   today: string,
+ *   stepResult?: Record<string, any> | null,
+ * }} params
+ */
 export function classifyStepFailure({ phase, rc, today, stepResult }) {
   if (rc !== 1) return { kind: `COLLECT_FAILED_EXIT_${rc}`, retry: false, missingResult: false }
   if (!stepResult || !Array.isArray(stepResult.failures)) {
@@ -49,6 +63,11 @@ export function classifyStepFailure({ phase, rc, today, stepResult }) {
   return { kind: `COLLECT_FAILED_EXIT_${rc}`, retry: false, missingResult: false }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} phase
+ * @param {string[]} args
+ */
 export async function collectPostclose(ctx, phase, args) {
   let prevKind = ''
   let lastRc = 1
@@ -118,6 +137,13 @@ export async function collectPostclose(ctx, phase, args) {
   return lastRc
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} phase
+ * @param {string} label
+ * @param {string[]} args
+ * @param {BlockDeps} [blockDeps]
+ */
 export async function runOrBlock(ctx, phase, label, args, blockDeps = {}) {
   let rc
   if (
@@ -140,6 +166,12 @@ export async function runOrBlock(ctx, phase, label, args, blockDeps = {}) {
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} phase
+ * @param {string} label
+ * @param {string[]} args
+ */
 export async function runOrBlockRetry(ctx, phase, label, args) {
   let rc
   if (phase === 'cowork-brief-recheck' && ctx.dow === 5) {

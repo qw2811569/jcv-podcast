@@ -9,14 +9,35 @@ export const POSTCLOSE_RESULT_FILE_ENV = 'JCV_POSTCLOSE_RESULT_FILE'
 export const POSTCLOSE_RESULT_SCHEMA = 'postclose-step-result/v1'
 const VALID_SOURCES = new Set(['MARKET', 'SECTOR', 'MOPS'])
 
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, any>}
+ */
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
+/**
+ * @param {{ emitter?: string, code?: string, date?: string } | null | undefined} a
+ * @param {{ emitter?: string, code?: string, date?: string } | null | undefined} b
+ */
 function sameFailure(a, b) {
   return a?.emitter === b?.emitter && a?.code === b?.code && (a?.date ?? null) === (b?.date ?? null)
 }
 
+/**
+ * @param {unknown} parsed
+ * @returns {parsed is {
+ *   schema: string,
+ *   failures: Array<{ emitter: string, code: string, date?: string }>,
+ *   sources: string[],
+ *   imap_reject?: { episode: string, date: string, reason: string },
+ *   mops_systemic_stock_ids?: string,
+ *   mainline_issuance_drift?: boolean,
+ *   reveal_previous_window_missing?: boolean,
+ *   rss_last_good_warn?: string,
+ * }}
+ */
 export function isValidStepResult(parsed) {
   if (!isPlainObject(parsed)) return false
   if (parsed.schema !== POSTCLOSE_RESULT_SCHEMA) return false
@@ -51,6 +72,9 @@ export function isValidStepResult(parsed) {
   return true
 }
 
+/**
+ * @param {string | null | undefined} filePath
+ */
 export function readPostcloseStepResult(filePath) {
   if (!filePath || typeof filePath !== 'string') return null
   try {
@@ -64,6 +88,10 @@ export function readPostcloseStepResult(filePath) {
   }
 }
 
+/**
+ * @param {Record<string, any> | null | undefined} patch
+ * @param {NodeJS.ProcessEnv} [env]
+ */
 export function recordPostcloseStepResult(patch, env = process.env) {
   const filePath = env?.[POSTCLOSE_RESULT_FILE_ENV]
   if (!filePath || typeof filePath !== 'string') return false
@@ -74,6 +102,16 @@ export function recordPostcloseStepResult(patch, env = process.env) {
       failures: [],
       sources: [],
     }
+    /** @type {{
+     *   schema: string,
+     *   failures: Array<{ emitter: string, code: string, date?: string }>,
+     *   sources: string[],
+     *   imap_reject?: { episode: string, date: string, reason: string },
+     *   mops_systemic_stock_ids?: string,
+     *   mainline_issuance_drift?: boolean,
+     *   reveal_previous_window_missing?: boolean,
+     *   rss_last_good_warn?: string,
+     * }} */
     const next = {
       ...existing,
       schema: POSTCLOSE_RESULT_SCHEMA,
@@ -130,7 +168,8 @@ export function recordPostcloseStepResult(patch, env = process.env) {
       try { fs.rmSync(tmp, { force: true }) } catch {}
     }
     try {
-      process.stderr.write(`POSTCLOSE_RESULT_WRITE_FAILED ${error?.message ?? error}\n`)
+      const msg = error instanceof Error ? error.message : String(error)
+      process.stderr.write(`POSTCLOSE_RESULT_WRITE_FAILED ${msg}\n`)
     } catch {}
     // Invalidate any pre-existing empty init file so the orchestrator never mistakes
     // a failed update for "no failure classification".

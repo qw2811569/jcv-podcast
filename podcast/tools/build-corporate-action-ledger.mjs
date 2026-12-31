@@ -8,19 +8,44 @@
 // 解法不是換來源（官方沒有等價的歷史 openapi），是**累積**：每次抓取都併進帳本，
 // 覆蓋範圍隨時間長大。只要每週跑一次，滾動視窗彼此重疊，就永遠有 ≥4 週連續歷史。
 //
-// 覆蓋範圍的誠實計算：不是「帳本裡最早的事件日」（那只代表剛好有一檔在那天除息），
-// 而是「所有抓取窗聯集後的最大連續區間」。中間如果斷過（例如三個月沒跑），
-// 帳本會誠實回報那個洞，下游必須據此輸出 unknown。
+// 覆蓋範圍的誠實計算：
+//   - 官方 `tpex_exright_prepost` 檔本身沒有抓取日，因此 `--seed` 每個檔都必須顯式帶
+//     `檔案@YYYY-MM-DD`，禁止用單一日期套全部檔。
+//   - 每個新 window 的 `to` 不得超過該檔自己的抓取日，晚於抓取日的未來已公告事件先隔離，
+//     避免把「尚未公告」的日期錯算進已覆蓋範圍。
+//   - 每個新 window 同時記錄 `as_of`、`source_sha256`、`row_count` 作為資料證明；
+//     缺少這三欄的舊 window 不刪不改，並在 `--status` 標示「只有起訖日，沒有資料證明」。
+//   - `covered_from`/`covered_to` 仍沿用既有 windows 聯集算法，缺口以 `gaps` 回報。
 //
 // 用法：
-//   node tools/build-corporate-action-ledger.mjs --seed <cache.json> [<cache.json> ...]
-//   node tools/build-corporate-action-ledger.mjs --status
+//   node tools/build-corporate-action-ledger.mjs --seed <cache.json@YYYY-MM-DD> [<cache.json@YYYY-MM-DD> ...] [--ledger <path>]
+//   node tools/build-corporate-action-ledger.mjs --status [--ledger <path>]
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const LEDGER = path.join(podcastDir, 'data/tpex-corporate-actions.json')
 const args = process.argv.slice(2)
+
+const TPEX_FIELDS = [
+  ['cash_dividend', 'CashDividend'],
+  ['stock_dividend_ratio', 'StockDividendRatio'],
+  ['subscription_ratio', 'SubscriptionRatioToNewSharesIssued'],
+  ['subscription_price', 'SubscriptionPricePerShare'],
+]
+const TPEX_FIELD_NAMES = Object.freeze(Object.fromEntries(TPEX_FIELDS))
+
+const isValidIsoDate = (s) => {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
+  const [y, m, d] = s.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === m && dt.getUTCDate() === d
+}
+
+const todayTaipei = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date())
 
 const rocToIso = (s) => {
   const t = String(s ?? '').trim()
@@ -29,9 +54,9 @@ const rocToIso = (s) => {
   return `${y}-${t.slice(3, 5)}-${t.slice(5, 7)}`
 }
 
-const load = () =>
-  fs.existsSync(LEDGER)
-    ? JSON.parse(fs.readFileSync(LEDGER, 'utf8'))
+const load = (ledgerPath = LEDGER) =>
+  fs.existsSync(ledgerPath)
+    ? JSON.parse(fs.readFileSync(ledgerPath, 'utf8'))
     : {
         _purpose: 'TPEx 上櫃除權息累積帳本。單次 openapi 抓取只有滾動視窗，這裡累積成連續歷史。',
         _coverage_semantics:
@@ -40,7 +65,64 @@ const load = () =>
         events: {},
       }
 
-const save = (l) => fs.writeFileSync(LEDGER, `${JSON.stringify(l, null, 2)}\n`)
+const save = (l, ledgerPath = LEDGER) => fs.writeFileSync(ledgerPath, `${JSON.stringify(l, null, 2)}\n`)
+
+const hasWindowProof = (w) =>
+  Boolean(w && typeof w.as_of === 'string' && w.as_of.trim() && typeof w.source_sha256 === 'string' && w.source_sha256.trim() && Number.isInteger(w.row_count) && w.row_count >= 0)
+
+const validateExistingLedgerEvent = (event) =>
+  validateCorporateActionNumbers(
+    {
+      cash_dividend: event?.cash,
+      stock_dividend_ratio: event?.stock_ratio,
+      subscription_ratio: event?.sub_ratio,
+      subscription_price: event?.sub_price,
+    },
+    { table: 'tpex-corporate-actions.json' },
+  )
+
+const isNonZeroEvent = (ev) => ev.cash_dividend > 0 || ev.stock_dividend_ratio > 0 || ev.subscription_ratio > 0
+
+const parsePendingRowDetails = (row, error) => {
+  const readable = {}
+  const unreadableFields = []
+  for (const [internalKey, tpexKey] of TPEX_FIELDS) {
+    try {
+      const value = parseOfficialNumber(row[tpexKey], { table: 'TPEx tpex_exright_prepost', field: tpexKey })
+      if (value < 0) unreadableFields.push(internalKey)
+      else readable[internalKey] = value
+    } catch {
+      unreadableFields.push(internalKey)
+    }
+  }
+  if (error?.internalField && !unreadableFields.includes(error.internalField)) {
+    unreadableFields.push(error.internalField)
+    delete readable[error.internalField]
+  }
+  const tpexField = error?.field && Object.values(TPEX_FIELD_NAMES).includes(error.field)
+    ? error.field
+    : (error?.internalField ? TPEX_FIELD_NAMES[error.internalField] : (error?.field ?? 'unknown'))
+  const rawValue = error && Object.hasOwn(error, 'rawValue') ? error.rawValue : row[tpexField]
+  return {
+    field: tpexField,
+    raw_value: rawValue,
+    readable,
+    unreadable_fields: unreadableFields,
+  }
+}
+
+const isPendingResolvedBy = (pending, candidate) => {
+  if (!candidate || !isNonZeroEvent(candidate)) return false
+  if (candidate.subscription_ratio > 0 && !(candidate.subscription_price > 0)) return false
+  for (const [key, val] of Object.entries(pending.readable ?? {})) {
+    if (typeof candidate[key] !== 'number' || !Number.isFinite(candidate[key])) return false
+    if (Math.abs(candidate[key] - val) > 1e-9) return false
+  }
+  for (const key of pending.unreadable_fields ?? []) {
+    if (typeof candidate[key] !== 'number' || !Number.isFinite(candidate[key]) || candidate[key] < 0) return false
+  }
+  return true
+}
 
 // 把每次抓取的事件日期範圍當一個窗；聯集後算最大連續區間與缺口
 const computeCoverage = (windows) => {
@@ -68,62 +150,340 @@ const computeCoverage = (windows) => {
   return { covered_from: latest.from, covered_to: latest.to, gaps, segments: merged.length }
 }
 
-const ingest = (ledger, rows, sourceLabel) => {
+const sameEventNumbers = (a, b) =>
+  Math.abs(a.cash - b.cash) <= 1e-9
+  && Math.abs(a.stock_ratio - b.stock_ratio) <= 1e-9
+  && Math.abs(a.sub_ratio - b.sub_ratio) <= 1e-9
+  && Math.abs(a.sub_price - b.sub_price) <= 1e-9
+
+export const ingest = (
+  ledger,
+  rows,
+  sourceLabel,
+  {
+    asOf = null,
+    sourceSha256 = null,
+    unresolved = null,
+    existingValidByKey = null,
+    invalidExistingByKey = null,
+    conflicts = null,
+    revisions = null,
+    fileLabel = sourceLabel,
+  } = {},
+) => {
   const days = []
   let added = 0
+  let skippedFuture = 0
+  const cutoff = isValidIsoDate(asOf) ? asOf : null
   for (const row of rows) {
     const iso = rocToIso(row.ExRrightsExDividendDate)
     if (!iso) continue
-    days.push(iso)
     const sid = String(row.SecuritiesCompanyCode ?? '').trim()
-    if (!sid) continue
-    const cash = Number(row.CashDividend ?? 0) || 0
-    const ratio = Number(row.StockDividendRatio ?? 0) || 0
-    // 現金增資也會壓低參考價。原本只收現金股利與配股率，把純現增的列整個丟掉，
-    // 實測漏掉進泰電子 3465（認購率 0.198／認購價 30）與典範 3372（0.342／16.8）。
-    const subRatio = Number(row.SubscriptionRatioToNewSharesIssued ?? 0) || 0
-    const subPrice = Number(row.SubscriptionPricePerShare ?? 0) || 0
-    if (cash <= 0 && ratio <= 0 && subRatio <= 0) continue
+    if (!/^[1-9]\d{3}$/.test(sid)) continue
+    if (cutoff && iso > cutoff) {
+      skippedFuture += 1
+      continue
+    }
+    let cash
+    let ratio
+    let subRatio
+    let subPrice
+    try {
+      cash = parseOfficialNumber(row.CashDividend, { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' })
+      ratio = parseOfficialNumber(row.StockDividendRatio, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' })
+      // 現金增資也會壓低參考價。原本只收現金股利與配股率，把純現增的列整個丟掉，
+      // 實測漏掉進泰電子 3465（認購率 0.198／認購價 30）與典範 3372（0.342／16.8）。
+      subRatio = parseOfficialNumber(row.SubscriptionRatioToNewSharesIssued, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionRatioToNewSharesIssued' })
+      subPrice = parseOfficialNumber(row.SubscriptionPricePerShare, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionPricePerShare' })
+      validateCorporateActionNumbers(
+        { cash_dividend: cash, stock_dividend_ratio: ratio, subscription_ratio: subRatio, subscription_price: subPrice },
+        {
+          table: 'TPEx tpex_exright_prepost',
+          rawValues: {
+            cash_dividend: row.CashDividend,
+            stock_dividend_ratio: row.StockDividendRatio,
+            subscription_ratio: row.SubscriptionRatioToNewSharesIssued,
+            subscription_price: row.SubscriptionPricePerShare,
+          },
+          fieldNames: TPEX_FIELD_NAMES,
+        },
+      )
+    } catch (error) {
+      if (Array.isArray(unresolved)) {
+        unresolved.push({
+          file: fileLabel,
+          stock_id: sid,
+          date: iso,
+          ...parsePendingRowDetails(row, error),
+          reason: error.message,
+        })
+        continue
+      }
+      throw error
+    }
+    days.push(iso)
+    const candidate = {
+      cash_dividend: cash,
+      stock_dividend_ratio: ratio,
+      subscription_ratio: subRatio,
+      subscription_price: subPrice,
+    }
+    if (!isNonZeroEvent(candidate)) continue
+    const key = `${sid}:${iso}`
+    const incoming = { cash, stock_ratio: ratio, sub_ratio: subRatio, sub_price: subPrice }
+    if (invalidExistingByKey instanceof Map && invalidExistingByKey.has(key)) {
+      if (Array.isArray(conflicts)) {
+        conflicts.push({
+          stock_id: sid,
+          date: iso,
+          existing: invalidExistingByKey.get(key),
+          incoming,
+          file: fileLabel,
+        })
+      }
+      continue
+    }
+    if (existingValidByKey instanceof Map && existingValidByKey.has(key)) {
+      const existing = existingValidByKey.get(key)
+      if (!sameEventNumbers(existing, incoming) && Array.isArray(revisions)) {
+        revisions.push({
+          stock_id: sid,
+          date: iso,
+          existing,
+          incoming,
+          file: fileLabel,
+        })
+      }
+      continue
+    }
     const list = (ledger.events[sid] ??= [])
     if (list.some((e) => e.date === iso)) continue
     list.push({ date: iso, cash, stock_ratio: ratio, sub_ratio: subRatio, sub_price: subPrice, kind: row.ExRrightsExDividend ?? '', source: sourceLabel })
     added += 1
   }
-  if (!days.length) return { added, window: null }
-  const window = { from: days.reduce((a, b) => (a < b ? a : b)), to: days.reduce((a, b) => (a > b ? a : b)), source: sourceLabel }
-  if (!ledger.windows.some((w) => w.from === window.from && w.to === window.to)) ledger.windows.push(window)
-  return { added, window }
+  if (!days.length) return { added, window: null, skippedFuture }
+  const from = days.reduce((a, b) => (a < b ? a : b))
+  const maxDay = days.reduce((a, b) => (a > b ? a : b))
+  const to = cutoff && maxDay > cutoff ? cutoff : maxDay
+  const window = {
+    from,
+    to,
+    source: sourceLabel,
+    ...(cutoff ? { as_of: cutoff } : {}),
+    ...(sourceSha256 ? { source_sha256: sourceSha256 } : {}),
+    row_count: rows.length,
+  }
+  if (!ledger.windows.some((w) =>
+    w.from === window.from
+    && w.to === window.to
+    && (w.as_of ?? null) === (window.as_of ?? null)
+    && (w.source_sha256 ?? null) === (window.source_sha256 ?? null))) {
+    ledger.windows.push(window)
+  }
+  return { added, window, skippedFuture }
 }
 
-if (args.includes('--status')) {
-  const l = load()
-  const cov = computeCoverage(l.windows)
-  console.log('=== TPEx 公司行動累積帳本 ===\n')
-  console.log(`抓取窗 ${l.windows.length} 個｜個股 ${Object.keys(l.events).length} 檔｜事件 ${Object.values(l.events).flat().length} 筆`)
-  console.log(`連續覆蓋：${cov.covered_from} ~ ${cov.covered_to}（${cov.segments} 段）`)
-  if (cov.gaps.length) {
-    console.log('⚠ 缺口（這些期間沒有任何抓取覆蓋，回看窗跨到就必須輸出 unknown）：')
-    for (const g of cov.gaps) console.log(`   ${g.from} ~ ${g.to}`)
-  } else console.log('無缺口')
-  process.exit(0)
+const parseSeedSpec = (spec, today) => {
+  const at = spec.lastIndexOf('@')
+  if (at <= 0 || at === spec.length - 1) {
+    return { error: `每個 --seed 檔必須帶抓取日「檔案@YYYY-MM-DD」：${spec}` }
+  }
+  const filePath = spec.slice(0, at)
+  const asOf = spec.slice(at + 1)
+  if (!isValidIsoDate(asOf)) {
+    return { error: `--seed 抓取日不合法（須為有效 YYYY-MM-DD）：${spec}` }
+  }
+  if (asOf > today) {
+    return { error: `--seed 抓取日不可晚於今天（${today}）：${spec}` }
+  }
+  if (!fs.existsSync(filePath)) {
+    return { error: `--seed 檔案不存在：${filePath}` }
+  }
+  return { filePath, asOf }
 }
 
-const seedIdx = args.indexOf('--seed')
-if (seedIdx === -1) {
-  console.error('用法：node tools/build-corporate-action-ledger.mjs --seed <cache.json> [...]｜--status')
-  process.exit(2)
+function main() {
+  if (args.filter((a) => a === '--seed').length > 1) {
+    console.error('--seed 不可重複出現；同一個 --seed 後面可以接多個檔（例如：--seed a.json@YYYY-MM-DD b.json@YYYY-MM-DD）')
+    process.exit(2)
+  }
+  if (args.filter((a) => a === '--ledger').length > 1) {
+    console.error('--ledger 不可重複出現（每次只能指定一個帳本路徑）')
+    process.exit(2)
+  }
+  const ledgerIdx = args.indexOf('--ledger')
+  let ledgerPath = LEDGER
+  if (ledgerIdx !== -1) {
+    const val = args[ledgerIdx + 1]
+    if (!val || val.startsWith('--')) {
+      console.error('--ledger 後缺帳本檔案路徑')
+      process.exit(2)
+    }
+    ledgerPath = path.resolve(val)
+  }
+
+  if (args.includes('--status')) {
+    const l = load(ledgerPath)
+    const cov = computeCoverage(l.windows)
+    console.log('=== TPEx 公司行動累積帳本 ===\n')
+    console.log(`抓取窗 ${l.windows.length} 個｜個股 ${Object.keys(l.events).length} 檔｜事件 ${Object.values(l.events).flat().length} 筆`)
+    console.log(`連續覆蓋：${cov.covered_from} ~ ${cov.covered_to}（${cov.segments} 段）`)
+    if (cov.gaps.length) {
+      console.log('⚠ 缺口（這些期間沒有任何抓取覆蓋，回看窗跨到就必須輸出 unknown）：')
+      for (const g of cov.gaps) console.log(`   ${g.from} ~ ${g.to}`)
+    } else console.log('無缺口')
+
+    const unprovenWindows = (l.windows ?? []).filter((w) => !hasWindowProof(w))
+    if (unprovenWindows.length) {
+      console.log(`\n⚠ 無資料證明的舊 window 共 ${unprovenWindows.length} 個（只有起訖日，沒有資料證明）：`)
+      for (const w of unprovenWindows) {
+        console.log(`   ${w.from} ~ ${w.to}（source: ${w.source ?? '—'}）`)
+      }
+    }
+
+    const invalidEvents = []
+    for (const [sid, list] of Object.entries(l.events ?? {})) {
+      for (const e of list ?? []) {
+        try {
+          validateExistingLedgerEvent(e)
+        } catch (error) {
+          invalidEvents.push({ sid, date: e?.date ?? '—', event: e, reason: error.message })
+        }
+      }
+    }
+    console.log(`\n帳本既有數值不合法事件：${invalidEvents.length} 筆`)
+    for (const item of invalidEvents) {
+      console.log(`   ${item.sid} ${item.date}｜現值=${JSON.stringify({ cash: item.event?.cash, stock_ratio: item.event?.stock_ratio, sub_ratio: item.event?.sub_ratio, sub_price: item.event?.sub_price })}｜${item.reason}`)
+    }
+    process.exit(0)
+  }
+
+  if (args.includes('--as-of')) {
+    console.error('--as-of 已移除；請改為每個 --seed 檔各自標註抓取日：檔案@YYYY-MM-DD')
+    process.exit(2)
+  }
+
+  const seedIdx = args.indexOf('--seed')
+  if (seedIdx === -1) {
+    console.error('用法：node tools/build-corporate-action-ledger.mjs --seed <cache.json@YYYY-MM-DD> [...] [--ledger <path>]｜--status [--ledger <path>]')
+    process.exit(2)
+  }
+  const rawSpecs = []
+  for (let i = seedIdx + 1; i < args.length; i += 1) {
+    if (args[i] === '--ledger') { i += 1; continue }
+    if (args[i].startsWith('--')) break
+    rawSpecs.push(args[i])
+  }
+  if (!rawSpecs.length) {
+    console.error('--seed 後至少要提供一個 <cache.json@YYYY-MM-DD>')
+    process.exit(2)
+  }
+  const today = todayTaipei()
+  const seedEntries = []
+  for (const spec of rawSpecs) {
+    const parsed = parseSeedSpec(spec, today)
+    if (parsed.error) {
+      console.error(parsed.error)
+      process.exit(2)
+    }
+    seedEntries.push(parsed)
+  }
+
+  // 依抓取日由新到舊排序：同一股同日以最新抓到的那筆為準，結果與指令列順序無關
+  seedEntries.sort((a, b) => b.asOf.localeCompare(a.asOf))
+
+  const ledger = load(ledgerPath)
+  const existingValidByKey = new Map()
+  const invalidExistingByKey = new Map()
+  for (const [sid, list] of Object.entries(ledger.events ?? {})) {
+    for (const e of list ?? []) {
+      if (!e?.date) continue
+      const key = `${sid}:${e.date}`
+      const rawSnapshot = {
+        cash: e.cash,
+        stock_ratio: e.stock_ratio,
+        sub_ratio: e.sub_ratio,
+        sub_price: e.sub_price,
+      }
+      try {
+        validateExistingLedgerEvent(e)
+        existingValidByKey.set(key, rawSnapshot)
+      } catch {
+        invalidExistingByKey.set(key, rawSnapshot)
+      }
+    }
+  }
+
+  const pendingUnresolved = []
+  const conflicts = []
+  const revisions = []
+  let total = 0
+  for (const { filePath, asOf } of seedEntries) {
+    const rawBytes = fs.readFileSync(filePath)
+    const sourceSha256 = crypto.createHash('sha256').update(rawBytes).digest('hex')
+    const rows = JSON.parse(rawBytes.toString('utf8'))
+    const beforePending = pendingUnresolved.length
+    const { added, window, skippedFuture } = ingest(ledger, rows, path.basename(path.dirname(filePath)), {
+      asOf,
+      sourceSha256,
+      unresolved: pendingUnresolved,
+      existingValidByKey,
+      invalidExistingByKey,
+      conflicts,
+      revisions,
+      fileLabel: filePath,
+    })
+    total += added
+    const pendingDelta = pendingUnresolved.length - beforePending
+    const futureNote = skippedFuture > 0 ? `｜隔離未生效 ${skippedFuture} 列` : ''
+    const pendingNote = pendingDelta > 0 ? `｜待補 ${pendingDelta} 列` : ''
+    console.log(`${filePath}@${asOf}：${rows.length} 列 → 新增 ${added} 筆｜窗 ${window ? `${window.from}~${window.to}` : '—'}${futureNote}${pendingNote}`)
+  }
+
+  // 待補列只能由「真的留在帳本裡」的那筆事件判斷是否補上，被略過的舊事件不算
+  const stillUnresolved = pendingUnresolved.filter((item) => {
+    const retained = (ledger.events[item.stock_id] ?? []).find((e) => e.date === item.date)
+    if (!retained) return true
+    try {
+      const validated = validateExistingLedgerEvent(retained)
+      return !isPendingResolvedBy(item, validated)
+    } catch {
+      return true
+    }
+  })
+
+  const hasFailures = conflicts.length > 0 || stillUnresolved.length > 0
+  if (revisions.length > 0) {
+    const logRev = hasFailures ? console.error : console.log
+    logRev(`\n⚠ 官方後來更正，帳本沒有改（共 ${revisions.length} 筆）：`)
+    for (const r of revisions) {
+      logRev(`   代號：${r.stock_id}｜日期：${r.date}｜帳本現值：${JSON.stringify(r.existing)}｜這次的值：${JSON.stringify(r.incoming)}｜來自檔案：${r.file}`)
+    }
+  }
+  if (hasFailures) {
+    if (conflicts.length > 0) {
+      console.error(`\n❌ 帳本既有事件數值不合法且與本次完整資料衝突（共 ${conflicts.length} 筆，不覆寫、帳本未寫入）：`)
+      for (const c of conflicts) {
+        console.error(`   代號：${c.stock_id}｜日期：${c.date}｜帳本現值：${JSON.stringify(c.existing)}｜這次的值：${JSON.stringify(c.incoming)}｜來自檔案：${c.file}`)
+      }
+    }
+    if (stillUnresolved.length > 0) {
+      console.error(`\n❌ 仍有 ${stillUnresolved.length} 列數值無法解析且未被完整合法事件補齊，帳本未寫入：`)
+      for (const item of stillUnresolved) {
+        console.error(`   檔案：${item.file}｜代號：${item.stock_id}｜日期：${item.date}｜欄位：${item.field}｜原字：${JSON.stringify(item.raw_value)}｜${item.reason}`)
+      }
+    }
+    process.exit(1)
+  }
+
+  const cov = computeCoverage(ledger.windows)
+  Object.assign(ledger, { covered_from: cov.covered_from, covered_to: cov.covered_to, gaps: cov.gaps })
+  save(ledger, ledgerPath)
+  const resolvedNote = pendingUnresolved.length > 0 ? `（其中 ${pendingUnresolved.length} 筆待補列已由完整合法事件補齊）` : ''
+  console.log(`\n帳本：${Object.keys(ledger.events).length} 檔 / ${Object.values(ledger.events).flat().length} 筆，新增 ${total}${resolvedNote}`)
+  console.log(`連續覆蓋 ${cov.covered_from} ~ ${cov.covered_to}${cov.gaps.length ? `（${cov.gaps.length} 個缺口）` : '，無缺口'}`)
 }
-const ledger = load()
-let total = 0
-for (const f of args.slice(seedIdx + 1)) {
-  if (!fs.existsSync(f)) { console.error(`跳過（不存在）：${f}`); continue }
-  const rows = JSON.parse(fs.readFileSync(f, 'utf8'))
-  const { added, window } = ingest(ledger, rows, path.basename(path.dirname(f)))
-  total += added
-  console.log(`${f}：${rows.length} 列 → 新增 ${added} 筆｜窗 ${window ? `${window.from}~${window.to}` : '—'}`)
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main()
 }
-const cov = computeCoverage(ledger.windows)
-Object.assign(ledger, { covered_from: cov.covered_from, covered_to: cov.covered_to, gaps: cov.gaps })
-save(ledger)
-console.log(`\n帳本：${Object.keys(ledger.events).length} 檔 / ${Object.values(ledger.events).flat().length} 筆，新增 ${total}`)
-console.log(`連續覆蓋 ${cov.covered_from} ~ ${cov.covered_to}${cov.gaps.length ? `（${cov.gaps.length} 個缺口）` : '，無缺口'}`)

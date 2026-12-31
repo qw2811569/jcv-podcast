@@ -5,6 +5,13 @@ import { existsOrSymlink, isRegularFileFollow, isValidIsoDate, logLine, logStamp
 import { collectPostclose, runOrBlock } from './retry-collect.mjs'
 import { blockRetry, blockRun } from './witness-alert.mjs'
 
+/**
+ * @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext
+ * @typedef {import('./witness-alert.mjs').BlockDeps} BlockDeps
+ * @typedef {(ctx: PostCloseContext, phase: string, label: string, args: string[], deps?: BlockDeps) => Promise<void>} StepRunner
+ */
+
+/** @param {PostCloseContext} ctx */
 export function wedMarketPackFile(ctx) {
   const epDir = path.join(ctx.podcastDir, ctx.activeEpisode)
   if (isRegularFileFollow(path.join(epDir, 'market-pack.json'))) {
@@ -16,12 +23,16 @@ export function wedMarketPackFile(ctx) {
   return 'market-pack.json'
 }
 
+/**
+ * @param {string} packPath
+ * @param {string} today
+ */
 export function wedRecordingFallbackOk(packPath, today) {
   let pack
   try {
     pack = JSON.parse(fs.readFileSync(packPath, 'utf8'))
   } catch (error) {
-    return { ok: false, message: `${packPath} 讀不到：${error.message}` }
+    return { ok: false, message: `${packPath} 讀不到：${error instanceof Error ? error.message : String(error)}` }
   }
   const fresh = pack?.extensions?.recording_freshness ?? {}
   const problems = []
@@ -43,6 +54,7 @@ export function wedRecordingFallbackOk(packPath, today) {
   return { ok: true, message: `price_as_of=${today} institutional_as_of=${institutional}` }
 }
 
+/** @returns {BlockDeps} */
 function independentDeps() {
   return {
     onIndependentWedMarketSector: (subCtx, opts) => wednesdayMarketAndSector(subCtx, opts),
@@ -50,6 +62,11 @@ function independentDeps() {
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {StepRunner} runner
+ * @param {{ isRetry?: boolean }} [options]
+ */
 export async function recheckWedMarketPack(ctx, runner, { isRetry = false } = {}) {
   const packFile = wedMarketPackFile(ctx)
   const deps = isRetry ? undefined : independentDeps()
@@ -81,6 +98,11 @@ export async function recheckWedMarketPack(ctx, runner, { isRetry = false } = {}
   }
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {StepRunner} runner
+ * @param {{ isRetry?: boolean }} [options]
+ */
 export async function recheckWedSectorBoard(ctx, runner, { isRetry = false } = {}) {
   const packFile = wedMarketPackFile(ctx)
   const deps = isRetry ? undefined : independentDeps()
@@ -93,11 +115,17 @@ export async function recheckWedSectorBoard(ctx, runner, { isRetry = false } = {
   )
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {StepRunner} runner
+ * @param {{ isRetry?: boolean }} [options]
+ */
 export async function recheckWedCanonicals(ctx, runner, options = {}) {
   await recheckWedMarketPack(ctx, runner, options)
   await recheckWedSectorBoard(ctx, runner, options)
 }
 
+/** @param {PostCloseContext} ctx */
 export async function collectWedMarketPack(ctx) {
   const deps = independentDeps()
   const rc = await collectPostclose(ctx, 'market-pack-collect', [
@@ -152,6 +180,10 @@ export async function collectWedMarketPack(ctx) {
   )
 }
 
+/**
+ * @param {PostCloseContext} ctx
+ * @param {{ marketOnly?: boolean }} [options]
+ */
 export async function wednesdayMarketAndSector(ctx, { marketOnly = false } = {}) {
   const deps = independentDeps()
   const epDir = path.join(ctx.podcastDir, ctx.activeEpisode)
@@ -194,6 +226,7 @@ export async function wednesdayMarketAndSector(ctx, { marketOnly = false } = {})
   await recheckWedSectorBoard(ctx, runOrBlock)
 }
 
+/** @param {PostCloseContext} ctx */
 export async function wednesdayScorecard(ctx) {
   const deps = independentDeps()
   const epDir = path.join(ctx.podcastDir, ctx.activeEpisode)
@@ -226,6 +259,7 @@ export async function wednesdayScorecard(ctx) {
   )
 }
 
+/** @param {PostCloseContext} ctx */
 export async function wednesdayIntakeAndRaw(ctx) {
   const deps = independentDeps()
   const epDir = path.join(ctx.podcastDir, ctx.activeEpisode)

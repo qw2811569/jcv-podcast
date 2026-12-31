@@ -654,7 +654,7 @@ test('TWT49U 無資料可省略回傳日期和 data，有列或日期矛盾仍�
     priceWindow: { start: '2026-08-14', end: '2026-08-21' },
     codes: ['9999'],
     fetcher: async url => ({
-      json: url.includes('TWT49U') ? body : [{ ExRrightsExDividendDate: '1150812', SecuritiesCompanyCode: '9998' }],
+      json: url.includes('TWT49U') ? body : [{ ExRrightsExDividendDate: '1150812', SecuritiesCompanyCode: '9998', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }],
       raw_sha256: '6'.repeat(64),
     }),
   })
@@ -743,6 +743,10 @@ test('TWT49UDetail 只接受真實小寫 ok／exact code；TPEx 滾動快照必�
   const tpexCoverage = [{
     ExRrightsExDividendDate: '1150812',
     SecuritiesCompanyCode: '6023',
+    CashDividend: '0',
+    StockDividendRatio: '0',
+    SubscriptionRatioToNewSharesIssued: '0',
+    SubscriptionPricePerShare: '0',
   }]
   const responseFor = (detailJson) => async (url) => ({
     json: url.includes('TWT49UDetail')

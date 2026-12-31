@@ -1819,6 +1819,10 @@ test('週三固定路徑含 {window_end}：合法實例算齊，改名或指向�
   assert.ok(renamed.missing.some(m => m.includes('與 episode contract 固定路徑不符')))
   write({ ...legal, sector_board: legal.weekly_scorecard })
   assert.equal(sets().find(s => s.role === 'sector_board').status, 'MISSING')
+  write({ ...legal, weekly_scorecard: '每週對帳單/EP57-每週對帳單-{window_end}.jpg' })
+  const templateScorecard = sets().find(s => s.role === 'weekly_scorecard')
+  assert.equal(templateScorecard.status, 'MISSING')
+  assert.ok(templateScorecard.missing.some(m => m.includes('與 episode contract 固定路徑不符')))
 })
 // EP60+ Friday release producer wiring. The producer itself is exercised for
 // real against an EP60 fixture outside this unit file; here the runner order,
