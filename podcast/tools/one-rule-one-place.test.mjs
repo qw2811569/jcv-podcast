@@ -20,7 +20,7 @@ const EXCLUDED_FILES = new Set([
   'podcast/tools/lib/shared_rules.py',
 ])
 
-// 明列例外（只能是「不可動／單獨複製／傳輸層／驗收端刻意獨立／JP-111 已知例外」）。
+// 明列例外（只能是「不可動／單獨複製／傳輸層／驗收端刻意獨立」）。
 // 每一支都要寫明原因與每個允許字面值鍵的精確出現次數；任何單處漂移或新增出現都會紅。
 const PINNED_LITERAL_ALLOWLIST = Object.freeze({
   'podcast/tools/scan_biaotai.py': {
