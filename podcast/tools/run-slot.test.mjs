@@ -2381,6 +2381,10 @@ test('JP-115 週三 EP87 第一輪寫完 deliverables.json 後失敗，補跑接
   const manifestPath = path.join(retryDir, 'ep87', 'deliverables.json')
   const writtenManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
   assert.equal(writtenManifest.artifacts.weekly_scorecard, template)
+  const receiptPath = path.join(retryDir, 'ep87', 'production-run-receipt.json')
+  const run1Receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+  assert.equal(run1Receipt.disposition, 'BLOCKED')
+  assert.ok(run1Receipt.failures.length > 0)
 
   const retryDryRun = runCli(retryDir, ['--dry-run'])
   assert.equal(retryDryRun.status, 0, `補跑 dry-run 應過：${retryDryRun.stdout}${retryDryRun.stderr}`)
@@ -2390,6 +2394,10 @@ test('JP-115 週三 EP87 第一輪寫完 deliverables.json 後失敗，補跑接
   assert.match(run2.stdout, /recording_data_status=READY/)
   assert.match(run2.stdout, /recordingMarketPack=canonical/)
   assert.equal(fs.existsSync(path.join(retryDir, 'ep87', 'recording-market-pack.json')), true)
+  const run2Receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+  assert.equal(run2Receipt.disposition, 'REVIEW_REQUIRED')
+  assert.deepEqual(run2Receipt.failures, [])
+  assert.equal(run2Receipt.recording_data_status, 'READY')
 
   // Part B：使用未改過的正式 episode-types.json，連跑兩次（中間含 --dry-run）不應炸 exit 2。
   const { podcastDir: prodTypeDir } = makeFakePodcast(t)
@@ -2402,6 +2410,12 @@ test('JP-115 週三 EP87 第一輪寫完 deliverables.json 後失敗，補跑接
   assert.equal(prodDryRun.status, 0, `${prodDryRun.stdout}${prodDryRun.stderr}`)
   const prodRun2 = runCli(prodTypeDir)
   assert.equal(prodRun2.status, 3, `${prodRun2.stdout}${prodRun2.stderr}`)
+  const prodRun2Receipt = JSON.parse(
+    fs.readFileSync(path.join(prodTypeDir, 'ep87', 'production-run-receipt.json'), 'utf8'),
+  )
+  assert.equal(prodRun2Receipt.disposition, 'REVIEW_REQUIRED')
+  assert.deepEqual(prodRun2Receipt.failures, [])
+  assert.equal(prodRun2Receipt.recording_data_status, 'READY')
 
   // Part C：四種異常仍須照舊 exit 2 擋下。
   const baseManifest = JSON.parse(fs.readFileSync(prodManifestPath, 'utf8'))
