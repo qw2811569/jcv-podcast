@@ -499,7 +499,7 @@
     },
     {
       "path": "podcast/tools/check-predicate-parity.mjs",
-      "sha256": "8d07e0830adc11d772ffe825e11651d090c5f3ccaa968e210254d6c98afac7cc"
+      "sha256": "1ef404d7b31eaf3db320e894091ed5b50a178b390263819f1f251ce898e678c8"
     },
     {
       "path": "podcast/tools/check-production-receipt.mjs",
@@ -560,10 +560,6 @@
     {
       "path": "podcast/tools/check-strategy-issuance-registration.mjs",
       "sha256": "f270075352b49d44e8af21aaad3584012d807e66550a3ad749d27119c2a2bc5b"
-    },
-    {
-      "path": "podcast/tools/check-tools-undef.sh",
-      "sha256": "a05e1fbc77892fedfe20009df0018547b8ac4b6aecaedb8398be0e07b96d375d"
     },
     {
       "path": "podcast/tools/check-tracking-universe.mjs",
@@ -1087,7 +1083,7 @@
     },
     {
       "path": "podcast/tools/lib/ordinary-share.mjs",
-      "sha256": "001254288c7fef95998945859bc2444a8c22ea98ad9e3705e89b2f0a1b2d0815"
+      "sha256": "73dd1d3dbb5c16862c388087e636eb2625dc219222c2549e4aad92f6fd26902e"
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
@@ -1439,7 +1435,7 @@
     },
     {
       "path": "podcast/tools/lib/strict-number.mjs",
-      "sha256": "0162bccd3cff984104f373f977301706968d0d0a03c1a1c4317f6a6799002235"
+      "sha256": "bdc991d12b0358307784ffc020474c4081f8a26dd5a66394c3f1ed427bd1e4cb"
     },
     {
       "path": "podcast/tools/lib/telegram-channel-config.mjs",

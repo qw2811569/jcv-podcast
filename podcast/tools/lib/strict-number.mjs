@@ -14,20 +14,32 @@
 //
 // 也就是：**修這個 bug 的人自己又寫了兩次**。所以它必須是一支共用函式，不是每處各寫一遍。
 
-/** 只接受真正的 number 型別且有限；null／''／boolean／numeric string 一律回 null。 */
+/** 只接受真正的 number 型別且有限；null／''／boolean／numeric string 一律回 null。
+ * @param {unknown} value
+ * @returns {number | null}
+ */
 export const strictFinite = (value) =>
   (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
-/** strictFinite 再加正數限制（價格、指數點位這種不可能 <= 0 的欄位）。 */
+/** strictFinite 再加正數限制（價格、指數點位這種不可能 <= 0 的欄位）。
+ * @param {unknown} value
+ * @returns {number | null}
+ */
 export const strictPositive = (value) => {
   const n = strictFinite(value)
   return n !== null && n > 0 ? n : null
 }
 
-/** 正整數（交易日數、min_days 這種計數欄位）。 */
+/** 正整數（交易日數、min_days 這種計數欄位）。
+ * @param {unknown} value
+ * @returns {number | null}
+ */
 export const strictPositiveInt = (value) =>
   (typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null)
 
-/** 給錯誤訊息用：把值印成看得出型別的樣子（`null` 與 `"null"` 要分得出來）。 */
+/** 給錯誤訊息用：把值印成看得出型別的樣子（`null` 與 `"null"` 要分得出來）。
+ * @param {unknown} value
+ * @returns {string}
+ */
 export const describeValue = (value) =>
   `${JSON.stringify(value) ?? String(value)}（${value === null ? 'null' : typeof value}）`

@@ -1,0 +1,37 @@
+{
+  "schema": "jcv-podcast-typecheck-baseline/v1",
+  "measured_on": "2027-01-01",
+  "typescript_version": "6.0.2",
+  "scanned_files": 444,
+  "blocking_errors": 0,
+  "total_warnings": 1193,
+  "by_code": {
+    "2322": 12,
+    "2339": 532,
+    "2345": 511,
+    "2349": 2,
+    "2351": 4,
+    "2353": 60,
+    "2362": 4,
+    "2363": 4,
+    "2367": 2,
+    "2464": 1,
+    "2538": 4,
+    "2551": 7,
+    "2554": 15,
+    "2556": 12,
+    "2559": 1,
+    "2731": 3,
+    "2740": 5,
+    "2741": 1,
+    "2769": 3,
+    "7036": 5,
+    "18047": 5
+  },
+  "first_200_audit": {
+    "inspected": 200,
+    "true_bugs": 0,
+    "decision": "keep_undef_import_export_gate_only",
+    "note": "All 200 warnings are JSDoc/type-inference artifacts on untyped JS (e.g. Buffer->string, Element.innerText, custom Error props, default-param object shapes, string|RegExp narrowing, untyped {}); 0 true runtime bugs (< 3 threshold in brief)."
+  }
+}
