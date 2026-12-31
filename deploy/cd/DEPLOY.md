@@ -6,7 +6,7 @@
 
 ## 一、怎麼登記起點（adopt）
 
-前置條件：`jcv-ops` 引擎須為 `777a2422` 以後的版本，`registry.json` 這一條要有 `"id": "podcast-drive-feed"`；引擎指令的 `--repo` 填這個 id，填庫名會選到正式根那一條：`adopt` 可能被拒，`approve-gate` 可能核准錯條目。
+前置條件：`jcv-ops` 引擎須為 `2073997c` 以後的版本，`registry.json` 這一條要有 `"id": "podcast-drive-feed"`；引擎指令的 `--repo` 填這個 id，填庫名會選到正式根那一條，`adopt` 和 `approve-gate` 都會被拒。
 
 1. 先確認 `jcv-ops` 的 `registry.json` 中此條維持 `"enabled": false`，且 `release_branch` 為 `"base/jp73-drive-feed"`。
 2. 先確認現行 `~/Library/LaunchAgents/jcv-podcast-drive-feed.plist` 指向哪個 40 碼版號 `<CURRENT_SHA>`，且排程不在執行。
@@ -28,7 +28,7 @@
 ## 二、怎麼開
 
 1. 核對 `deploy/cd.json` 的 SHA-256，填入 `registry.json` 的 `approved_contract_sha256`（此時維持 `"enabled": false`）。
-2. **第一次換版會停在 `MANUAL_GATE`**：維持 `"enabled": false`，先對動到 `deploy/cd/feed_release.py` 等受控檔的已審合併版號核准：
+2. **第一次換版會停在 `MANUAL_GATE`**，而且引擎要先看過這條分支一輪才准核准（還沒看過會回 `GATE_SHA_NOT_IN_MIRROR`）。所以先由 `t8` 把正式 `registry.json` 的 `enabled` 改 `true`，等引擎跑一輪（最多 2 分鐘），看到放料那一筆是 `MANUAL_GATE`、`sha` 是已審合併版號（這一輪什麼都不會裝），就改回 `false`，再核准：
    ```sh
    /usr/bin/python3 -I /Volumes/JCV-Projects/runtime/jcv-ops/cd-puller/current/cd_puller.py approve-gate \
      --repo podcast-drive-feed --sha <已審合併40碼>
@@ -41,7 +41,7 @@
      --registry /Volumes/JCV-Projects/tmp/feed-cd-dryrun/registry.json --dry-run
    rm -rf /Volumes/JCV-Projects/tmp/feed-cd-dryrun
    ```
-4. 確認隔離演練收據齊全且乾跑四樣都對後，由 t8 把正式 `registry.json` 的 `enabled` 改為 `true`。
+4. 確認隔離演練收據齊全且乾跑四樣都對後，由 `t8` 把正式 `registry.json` 的 `enabled` 改為 `true`。演練時引擎的庫（`mirrors`）如果不在 `runtime/` 底下，要另外用正式的那個庫跑一次 `replay.py drive-feed --repo <正式的 mirror> --draft`，沒有不同才開。
 5. 之後合併到 `base/jp73-drive-feed`、`fast` 與 `app-python313` 檢查全綠、改到放料會用的檔、沒有停在要人核准、又不在禁裝時段（快到禁裝時段、剩的時間不夠也會等），引擎下一輪就自己換版；只改說明書不會換版。結束碼：`75`＝正在忙（下一輪再試）；`76`＝要人看過（plist 非預期差異或真檔重跑有未寫原因的差異）。
 
 ## 三、怎麼關
