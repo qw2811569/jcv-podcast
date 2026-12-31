@@ -7,7 +7,7 @@ name: podcast-ci
 
 on:
   push:
-    branches: [main, migration/podcast-standalone-20261007, release/p3-drive-flow-v3]
+    branches: [main, migration/podcast-standalone-20261007, release/p3-drive-flow-v3, base/jp73-drive-feed]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
   pull_request_review:
@@ -100,6 +100,14 @@ jobs:
       - name: Runtime manifest closure and manifest-only lane verification
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/runtime-manifest.test.py
+      - name: Mac-mini drive-feed pull CD lifecycle and contract checks
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 deploy/cd/test_feed_release.py -v
+      - name: Replay gate unit tests and PR replay-result check
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          python3 deploy/cd/test_replay_gate.py -v
+          python3 deploy/cd/replay_gate.py check-pr
       - name: Production deploy controller on a package built from Git
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/prod-controller/test_controller.py
