@@ -77,7 +77,7 @@
      --runtime-root /Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed \
      --only-component
    ```
-5. 退回前沒動過檔或現況已是 `--prev-sha` 時，`rollback` 會回報 `NOTHING_TO_ROLL_BACK`，不改任何檔；重跑也不會壞。
+5. 現況已是 `--prev-sha` 時不會卸載排程或覆寫 plist／`current`：若最新交易還沒記成 `ROLLED_BACK` 會補跑 `--probe-launch` 驗證並更新日誌，其餘情況直接回報 `NOTHING_TO_ROLL_BACK`、不寫任何檔，重跑也不會壞。
 
 ## 五、壞了看哪裡
 

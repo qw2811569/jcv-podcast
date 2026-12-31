@@ -229,6 +229,10 @@ if cmd == "print":
 if cmd == "bootout":
     if not (st / "loaded").exists():
         sys.exit(3)
+    if (st / "pause_before_bootout_unlink").exists():
+        (st / "pause_before_bootout_unlink").unlink()
+        (st / "before_bootout_ready").write_text("1")
+        import time; time.sleep(30)
     (st / "loaded").unlink()
     if (st / "pause_before_bootstrap").exists():
         (st / "pause_before_bootstrap").unlink()
@@ -1050,12 +1054,16 @@ m.run_once(json.loads({json.dumps(reg)!r}), now_utc=datetime(2026, 12, 31, 4, 0,
             lctl_log = w["lctl_state"] / "launchctl.log"
             before_rb_b = lctl_log.read_text(encoding="utf-8") if lctl_log.exists() else ""
             bo = io.StringIO()
-            with contextlib.redirect_stdout(bo):
+            with contextlib.redirect_stdout(bo), \
+                    patch.object(feed_release, "_atomic_write_bytes", wraps=feed_release._atomic_write_bytes) as m_write, \
+                    patch.object(feed_release, "_atomic_symlink", wraps=feed_release._atomic_symlink) as m_link:
                 self.assertEqual(feed_release.main([
                     "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rt'] / 'releases' / sha_b}",
                     "--link", str(w["rt"] / "current"), f"--prev-sha={sha_b}",
                 ]), 0)
             self.assertEqual(json.loads(bo.getvalue())["status"], "NOTHING_TO_ROLL_BACK")
+            self.assertEqual(m_write.call_count, 0)
+            self.assertEqual(m_link.call_count, 0)
             after_rb_b = lctl_log.read_text(encoding="utf-8") if lctl_log.exists() else ""
             self.assertNotIn("bootout", after_rb_b[len(before_rb_b):])
             self.assertNotIn("bootstrap", after_rb_b[len(before_rb_b):])
@@ -1107,33 +1115,163 @@ m.run_once(json.loads({json.dumps(reg)!r}), now_utc=datetime(2026, 12, 31, 4, 0,
                 "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rel1']}",
                 "--link", str(w["rt"] / "current"), f"--prev-sha={sha_a}",
             ]
+            lctl_log = w["lctl_state"] / "launchctl.log"
             # 1st & 2nd attempts with broken --probe-launch on A must both fail and never mark ROLLED_BACK.
+            # Attempt 2 (live already A) must NOT call bootout/bootstrap, _atomic_write_bytes, or _atomic_symlink.
             (w["flags"] / f"launch_fail_{sha_a}").write_text("1", encoding="utf-8")
             for attempt in (1, 2):
+                before = lctl_log.read_text(encoding="utf-8")
                 be = io.StringIO()
-                with contextlib.redirect_stderr(be):
+                with contextlib.redirect_stderr(be), \
+                        patch.object(feed_release, "_atomic_write_bytes", wraps=feed_release._atomic_write_bytes) as m_write, \
+                        patch.object(feed_release, "_atomic_symlink", wraps=feed_release._atomic_symlink) as m_link:
                     self.assertEqual(feed_release.main(rb_args), 1, f"attempt {attempt}")
                 self.assertIn("ROLLBACK_PROBE_FAILED", be.getvalue())
                 _, j = feed_release._read_latest_journal(w["rt"])
                 self.assertNotEqual(j["state"], "ROLLED_BACK", f"attempt {attempt}")
-            # 3rd attempt after probe is fixed must complete ROLLED_BACK.
+                if attempt == 2:
+                    delta = lctl_log.read_text(encoding="utf-8")[len(before):]
+                    self.assertNotIn("bootout", delta)
+                    self.assertNotIn("bootstrap", delta)
+                    self.assertEqual(m_write.call_count, 0)
+                    self.assertEqual(m_link.call_count, 0)
+            # 3rd attempt after probe is fixed marks ROLLED_BACK without bootout/bootstrap/symlink/plist write.
             (w["flags"] / f"launch_fail_{sha_a}").unlink()
+            before = lctl_log.read_text(encoding="utf-8")
             bo = io.StringIO()
-            with contextlib.redirect_stdout(bo):
+            with contextlib.redirect_stdout(bo), \
+                    patch.object(feed_release, "_atomic_write_bytes", wraps=feed_release._atomic_write_bytes) as m_write, \
+                    patch.object(feed_release, "_atomic_symlink", wraps=feed_release._atomic_symlink) as m_link:
                 self.assertEqual(feed_release.main(rb_args), 0)
             self.assertEqual(json.loads(bo.getvalue())["status"], "ROLLED_BACK")
+            delta = lctl_log.read_text(encoding="utf-8")[len(before):]
+            self.assertNotIn("bootout", delta)
+            self.assertNotIn("bootstrap", delta)
+            self.assertEqual(m_link.call_count, 0)
+            self.assertTrue(all(Path(c.args[0]).name == "journal.json" for c in m_write.call_args_list))
             _, j = feed_release._read_latest_journal(w["rt"])
             self.assertEqual(j["state"], "ROLLED_BACK")
             self.assertEqual(w["plist_path"].read_bytes(), bytes_a)
             self.assertEqual(Path(os.path.realpath(w["rt"] / "current")).name, sha_a)
-            # 4th attempt returns NOTHING_TO_ROLL_BACK without calling bootout again.
-            lctl_log = w["lctl_state"] / "launchctl.log"
+            # 4th attempt returns NOTHING_TO_ROLL_BACK without touching any file or calling bootout/bootstrap.
             before = lctl_log.read_text(encoding="utf-8")
             bo = io.StringIO()
-            with contextlib.redirect_stdout(bo):
+            with contextlib.redirect_stdout(bo), \
+                    patch.object(feed_release, "_atomic_write_bytes", wraps=feed_release._atomic_write_bytes) as m_write, \
+                    patch.object(feed_release, "_atomic_symlink", wraps=feed_release._atomic_symlink) as m_link:
                 self.assertEqual(feed_release.main(rb_args), 0)
             self.assertEqual(json.loads(bo.getvalue())["status"], "NOTHING_TO_ROLL_BACK")
-            self.assertNotIn("bootout", lctl_log.read_text(encoding="utf-8")[len(before):])
+            delta = lctl_log.read_text(encoding="utf-8")[len(before):]
+            self.assertNotIn("bootout", delta)
+            self.assertNotIn("bootstrap", delta)
+            self.assertEqual(m_write.call_count, 0)
+            self.assertEqual(m_link.call_count, 0)
+
+    def test_m12_pre_bootout_interrupt_after_latest_does_not_bootout(self) -> None:
+        import io, contextlib
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _setup_world(Path(tmp))
+            sha_a = w["sha1"]
+            work = w["base"] / "work"
+            work.mkdir()
+            (work / "deploy/cd").mkdir(parents=True)
+            (work / "deploy/cd/feed_release.py").write_bytes(FEED_RELEASE_PY.read_bytes())
+            _git(work, "init", "-q")
+            _git(work, "add", ".")
+            _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "B")
+            sha_b = _git(work, "rev-parse", "HEAD")
+            (work / "deploy/cd/note.txt").write_text("C\n", encoding="utf-8")
+            _git(work, "add", ".")
+            _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "C")
+            sha_c = _git(work, "rev-parse", "HEAD")
+            mirror = w["base"] / "m.git"
+            _git(w["base"], "clone", "--quiet", "--bare", str(work), str(mirror))
+            inst = _write_fake_installer(w["bin_dir"], w)
+            w["cfg"].update(installer_mode="command", installer_cmd=[sys.executable, str(inst)], mirror_dir=str(mirror))
+            (w["rt"] / ".cd-host-config.json").write_text(json.dumps(w["cfg"]), encoding="utf-8")
+            for cmd in (
+                ["prepare", "--source-dir", str(work), "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha_b), "--sha", sha_b, f"--prev-sha={sha_a}"],
+                ["activate", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha_b), "--link", str(w["rt"] / "current"), "--sha", sha_b, f"--prev-sha={sha_a}"],
+            ):
+                self.assertEqual(feed_release.main(cmd), 0)
+            bytes_b = w["plist_path"].read_bytes()
+            lctl_log = w["lctl_state"] / "launchctl.log"
+
+            # Subcase 1: fsync fails right after latest.json os.replace (before bootout).
+            self.assertEqual(feed_release.main([
+                "prepare", "--source-dir", str(work), "--runtime-root", str(w["rt"]),
+                "--release-dir", str(w["rt"] / "releases" / sha_c), "--sha", sha_c, f"--prev-sha={sha_b}",
+            ]), 0)
+            orig_fsync = feed_release._fsync_dir
+            journal_dir = w["rt"] / ".cd-journal"
+
+            def _fail_latest_fsync(p: Path) -> None:
+                if p == journal_dir:
+                    raise OSError("fsync failed")
+                return orig_fsync(p)
+
+            with patch.object(feed_release, "_fsync_dir", side_effect=_fail_latest_fsync):
+                self.assertEqual(feed_release.main([
+                    "activate", "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha_c),
+                    "--link", str(w["rt"] / "current"), "--sha", sha_c, f"--prev-sha={sha_b}",
+                ]), 1)
+            _, j1 = feed_release._read_latest_journal(w["rt"])
+            self.assertEqual((j1["prev_sha"], j1["target_sha"], j1["state"], j1["mutated"]), (sha_b, sha_c, "BOOTOUT_STARTED", True))
+            self.assertEqual(w["plist_path"].read_bytes(), bytes_b)
+            before = lctl_log.read_text(encoding="utf-8")
+            bo = io.StringIO()
+            with contextlib.redirect_stdout(bo), \
+                    patch.object(feed_release, "_atomic_write_bytes", wraps=feed_release._atomic_write_bytes) as m_write, \
+                    patch.object(feed_release, "_atomic_symlink", wraps=feed_release._atomic_symlink) as m_link:
+                self.assertEqual(feed_release.main([
+                    "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rt'] / 'releases' / sha_b}",
+                    "--link", str(w["rt"] / "current"), f"--prev-sha={sha_b}",
+                ]), 0)
+            self.assertEqual(json.loads(bo.getvalue())["status"], "ROLLED_BACK")
+            delta = lctl_log.read_text(encoding="utf-8")[len(before):]
+            self.assertNotIn("bootout", delta)
+            self.assertNotIn("bootstrap", delta)
+            self.assertEqual(m_link.call_count, 0)
+            self.assertTrue(all(Path(c.args[0]).name == "journal.json" for c in m_write.call_args_list))
+
+            # Subcase 2: activate killed with SIGKILL after latest.json update, before bootout unlinks service.
+            feed_release._cleanup_dir(w["rt"] / "releases" / sha_c)
+            self.assertEqual(feed_release.main([
+                "prepare", "--source-dir", str(work), "--runtime-root", str(w["rt"]),
+                "--release-dir", str(w["rt"] / "releases" / sha_c), "--sha", sha_c, f"--prev-sha={sha_b}",
+            ]), 0)
+            (w["lctl_state"] / "pause_before_bootout_unlink").write_text("1", encoding="utf-8")
+            ready = w["lctl_state"] / "before_bootout_ready"
+            proc = subprocess.Popen([
+                sys.executable, "-I", "-B", str(FEED_RELEASE_PY), "activate",
+                "--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha_c),
+                "--link", str(w["rt"] / "current"), "--sha", sha_c, f"--prev-sha={sha_b}",
+            ], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            deadline = time.monotonic() + 10.0
+            while time.monotonic() < deadline and not ready.exists():
+                time.sleep(0.05)
+            self.assertTrue(ready.exists(), "did not reach pre-bootout-unlink pause")
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=5)
+            self.assertEqual(proc.returncode, -signal.SIGKILL)
+            self.assertTrue((w["lctl_state"] / "loaded").exists())
+            _, j2 = feed_release._read_latest_journal(w["rt"])
+            self.assertEqual((j2["prev_sha"], j2["target_sha"], j2["state"], j2["mutated"]), (sha_b, sha_c, "BOOTOUT_STARTED", True))
+            before = lctl_log.read_text(encoding="utf-8")
+            bo = io.StringIO()
+            with contextlib.redirect_stdout(bo), \
+                    patch.object(feed_release, "_atomic_write_bytes", wraps=feed_release._atomic_write_bytes) as m_write, \
+                    patch.object(feed_release, "_atomic_symlink", wraps=feed_release._atomic_symlink) as m_link:
+                self.assertEqual(feed_release.main([
+                    "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rt'] / 'releases' / sha_b}",
+                    "--link", str(w["rt"] / "current"), f"--prev-sha={sha_b}",
+                ]), 0)
+            self.assertEqual(json.loads(bo.getvalue())["status"], "ROLLED_BACK")
+            delta = lctl_log.read_text(encoding="utf-8")[len(before):]
+            self.assertNotIn("bootout", delta)
+            self.assertNotIn("bootstrap", delta)
+            self.assertEqual(m_link.call_count, 0)
+            self.assertTrue(all(Path(c.args[0]).name == "journal.json" for c in m_write.call_args_list))
 
     def test_replay_gate_drive_feed_target(self) -> None:
         rg_spec = importlib.util.spec_from_file_location("replay_gate_df", REPLAY_GATE_PY)

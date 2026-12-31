@@ -702,14 +702,19 @@ def cmd_rollback(args: argparse.Namespace) -> dict:
     cfg = _load_runtime_cfg(Path(args.runtime_root))
     rt, current_link = cfg["runtime_root"], Path(args.link)
     loaded = _read_latest_journal(rt)
-    pending_rollback = (
-        loaded is not None
-        and loaded[1].get("mutated") is True
-        and bool(args.prev_sha)
-        and loaded[1].get("prev_sha") == args.prev_sha
-        and loaded[1].get("state") != "ROLLED_BACK"
-    )
-    if args.prev_sha and not pending_rollback and _live_matches_sha(cfg, rt, current_link, args.prev_sha):
+    if args.prev_sha and _live_matches_sha(cfg, rt, current_link, args.prev_sha):
+        if (loaded is not None and loaded[1].get("mutated") is True
+                and loaded[1].get("prev_sha") == args.prev_sha
+                and loaded[1].get("state") != "ROLLED_BACK"):
+            tx_dir, journal = loaded
+            _, live_doc = _load_plist(cfg["plist_path"], "live plist")
+            rc, out, _ = _run_probe(live_doc, "--probe-launch")
+            if rc != 0 or "VERIFIED_ONLY" not in out:
+                raise FeedReleaseError("ROLLBACK_PROBE_FAILED", f"probe-launch rc={rc}")
+            journal["state"] = "ROLLED_BACK"
+            journal["rolled_back_at_utc"] = _utc_iso()
+            _write_journal(tx_dir, journal)
+            return {"ok": True, "status": "ROLLED_BACK", "prev_sha": args.prev_sha}
         return {"ok": True, "status": "NOTHING_TO_ROLL_BACK", "prev_sha": args.prev_sha}
     if loaded is None:
         if args.prev_sha:
