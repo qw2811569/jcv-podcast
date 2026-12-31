@@ -21,6 +21,7 @@ import {
   assertWeeklyEventPublicDisplay,
 } from './lib/scorecard-render.mjs'
 import { sourceTag } from './lib/scorecard-sources.mjs'
+import { parseOfficialNumber } from './lib/strict-number.mjs'
 import {
   assertEventDateInWindow,
   assertExactEventDateSet,
@@ -469,12 +470,12 @@ for (const code of jsonCodes) {
     let replayShares = 1
     let replayCash = 0
     for (const event of [...section.events].sort((left, right) => String(left.date).localeCompare(String(right.date)))) {
-      const eventCash = Number(event.cash_dividend_per_share)
-      const eventRatio = Number(event.stock_dividend_ratio)
-      if (!Number.isFinite(eventCash) || eventCash < 0) {
+      const eventCash = parseOfficialNumber(event.cash_dividend_per_share, { table: `weekly-scorecard.${window}.events`, field: 'cash_dividend_per_share', strictNumericType: true })
+      const eventRatio = parseOfficialNumber(event.stock_dividend_ratio, { table: `weekly-scorecard.${window}.events`, field: 'stock_dividend_ratio', strictNumericType: true })
+      if (eventCash < 0) {
         throw new Error(`${code} ${window} ${event.date_label} cash_dividend_per_share 不是非負有限數：${event.cash_dividend_per_share}`)
       }
-      if (!Number.isFinite(eventRatio) || eventRatio < 0) {
+      if (eventRatio < 0) {
         throw new Error(`${code} ${window} ${event.date_label} stock_dividend_ratio 不是非負有限數：${event.stock_dividend_ratio}`)
       }
       if (eventCash === 0 && eventRatio === 0) {
@@ -484,8 +485,8 @@ for (const code of jsonCodes) {
       replayShares *= 1 + eventRatio
     }
     const aggregateChecks = [
-      ['cash_dividend_per_share', replayCash, Number(section.cash_dividend_per_share)],
-      ['stock_dividend_ratio', replayShares - 1, Number(section.stock_dividend_ratio)],
+      ['cash_dividend_per_share', replayCash, parseOfficialNumber(section.cash_dividend_per_share, { table: `weekly-scorecard.${window}`, field: 'cash_dividend_per_share', strictNumericType: true })],
+      ['stock_dividend_ratio', replayShares - 1, parseOfficialNumber(section.stock_dividend_ratio, { table: `weekly-scorecard.${window}`, field: 'stock_dividend_ratio', strictNumericType: true })],
     ]
     for (const [field, replayed, declared] of aggregateChecks) {
       if (!Number.isFinite(declared) || Math.abs(replayed - declared) > 1e-6) {
@@ -509,7 +510,7 @@ for (const code of jsonCodes) {
         const kind = String(event.official_event_kind)
         const hasStock = kind.includes('權')
         const hasCash = kind.includes('息')
-        if (hasStock && !(Number(event.stock_dividend_ratio) > 0)) {
+        if (hasStock && !(parseOfficialNumber(event.stock_dividend_ratio, { table: `weekly-scorecard.${window}.events`, field: 'stock_dividend_ratio', strictNumericType: true }) > 0)) {
           throw new Error(`${code} ${window} ${event.date_label} 官方標示「${kind}」卻記成配股率 ${event.stock_dividend_ratio}`)
         }
         if (!hasStock && Number(event.stock_dividend_ratio) !== 0) {
@@ -574,7 +575,8 @@ for (const code of jsonCodes) {
             ['stock_dividend_ratio', reresolved.stock_dividend_ratio],
           ]
           for (const [field, expectedValue] of amountChecks) {
-            if (!(Math.abs(Number(event[field]) - expectedValue) <= 1e-9)) {
+            const actualNum = parseOfficialNumber(event[field], { table: `weekly-scorecard.${window}.events`, field, strictNumericType: true })
+            if (!(Math.abs(actualNum - expectedValue) <= 1e-9)) {
               throw new Error(
                 `${code} ${window} ${event.date_label} ${field}=${event[field]}，` +
                 `但 verify 從官方原件自己重解得到 ${expectedValue}`
@@ -593,18 +595,19 @@ for (const code of jsonCodes) {
     // 上面那幾條都只在比欄位之間的關係，沒有一條回去算那個數字；
     // Qwen 實測把 cumulative published +10（JSON/CSV/HTML 一致改）仍 PASS，就是因為沒人重算。
     // 這裡用與 check-ep-return-basis §(3) 同一條公式：((P1×(1+配股) + 現金) / P0 − 1) × 100。
-    const p0 = Number(section.close_start)
-    const p1 = Number(section.close_end)
-    const cash = Number(section.cash_dividend_per_share) || 0
-    const stock = Number(section.stock_dividend_ratio) || 0
-    if (!(p0 > 0) || !Number.isFinite(p1)) {
+    const p0 = parseOfficialNumber(section.close_start, { table: `weekly-scorecard.${window}`, field: 'close_start', strictNumericType: true })
+    const p1 = parseOfficialNumber(section.close_end, { table: `weekly-scorecard.${window}`, field: 'close_end', strictNumericType: true })
+    const cash = parseOfficialNumber(section.cash_dividend_per_share, { table: `weekly-scorecard.${window}`, field: 'cash_dividend_per_share', strictNumericType: true })
+    const stock = parseOfficialNumber(section.stock_dividend_ratio, { table: `weekly-scorecard.${window}`, field: 'stock_dividend_ratio', strictNumericType: true })
+    const publishedReturnPct = parseOfficialNumber(section.published_return_pct, { table: `weekly-scorecard.${window}`, field: 'published_return_pct', strictNumericType: true })
+    if (!(p0 > 0) || !(p1 > 0)) {
       throw new Error(`${code} ${window} close_start/close_end 不是有效價格（${section.close_start} → ${section.close_end}）`)
     }
     const expected = ((p1 * (1 + stock) + cash) / p0 - 1) * 100
-    if (Math.abs(expected - Number(section.published_return_pct)) > 0.01) {
+    if (Math.abs(expected - publishedReturnPct) > 0.01) {
       throw new Error(
-        `${code} ${window} published_return_pct=${section.published_return_pct} 與端點重算 ${expected.toFixed(6)} 差 `
-        + `${Math.abs(expected - Number(section.published_return_pct)).toFixed(4)}pp`
+        `${code} ${window} published_return_pct=${publishedReturnPct} 與端點重算 ${expected.toFixed(6)} 差 `
+        + `${Math.abs(expected - publishedReturnPct).toFixed(4)}pp`
         + `（P0=${p0}／P1=${p1}／現金 ${cash}／配股 ${stock}）`,
       )
     }

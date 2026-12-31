@@ -21,6 +21,8 @@ function runFixture(t, payload) {
 const GOOD_ROW = {
   id: '2330',
   name: '台積電',
+  close_start: 100,
+  close_end: 101.25,
   published_return_pct: 1.25,
   debug_raw_return_pct: 1.25,
   return_basis: 'raw_no_action',

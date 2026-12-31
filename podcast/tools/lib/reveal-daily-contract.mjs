@@ -44,7 +44,7 @@ function rawOhlc(json, market, date) {
   if (parsed.status !== 'COMPLETE') fail(`${market} ${date} raw 不是 COMPLETE`)
   const target = table(json, market === '上櫃' ? '上櫃股票行情' : '每日收盤行情')
   const codeIndex = colIndex(target.fields, market === '上櫃' ? '代號' : '證券代號', '股票代號')
-  const openIndex = colIndex(target.fields, market === '上櫃' ? '開盤' : '開盤價')
+  const openIndex = market === '上櫃' ? colIndex(target.fields, '開盤', '開盤價') : colIndex(target.fields, '開盤價')
   const result = {}
   for (const row of target.data) {
     const code = String(row[codeIndex] ?? '').trim()

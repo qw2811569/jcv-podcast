@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import {
+  OFFICIAL_EMPTY_MEANS_ZERO_FIELDS,
+  parseOfficialNumber,
+  parseTwseSignedPoints,
+} from './strict-number.mjs'
+import { colIndex } from './market-fetch.mjs'
+
+test('parseOfficialNumber：真的 0 與合法數字原樣解析', () => {
+  assert.equal(parseOfficialNumber(0, { table: 'TWSE BFI82U', field: '買進金額' }), 0)
+  assert.equal(parseOfficialNumber('0', { table: 'TWSE BFI82U', field: '買進金額' }), 0)
+  assert.equal(parseOfficialNumber('0.00', { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' }), 0)
+  assert.equal(parseOfficialNumber('0.00000000', { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' }), 0)
+  assert.equal(parseOfficialNumber('1,234,567', { table: 'TWSE FMTQIK', field: '成交金額' }), 1234567)
+  assert.equal(parseOfficialNumber('-12.5', { table: 'TWSE BFI82U', field: '買賣差額' }), -12.5)
+  assert.equal(parseOfficialNumber('0 元／股', { table: 'TWSE TWT49UDetail', field: '(每股配發現金股利)除息', allowUnitSuffix: true }), 0)
+  assert.equal(parseOfficialNumber('1,217 元／股', { table: 'TWSE TWT49UDetail', field: '每股認購金額', allowUnitSuffix: true }), 1217)
+  assert.equal(parseOfficialNumber('98.92674000 股', { table: 'TWSE TWT49UDetail', field: '按股東持股比例每千股認購', allowUnitSuffix: true }), 98.92674)
+  assert.equal(parseOfficialNumber(0, { table: 'weekly-scorecard.weekly', field: 'cash_dividend_per_share', strictNumericType: true }), 0)
+})
+
+test('parseOfficialNumber：白名單欄位留空／undefined 回 0，且每筆都有理由', () => {
+  const entries = Object.entries(OFFICIAL_EMPTY_MEANS_ZERO_FIELDS)
+  assert.ok(entries.length >= 6)
+  for (const [key, spec] of entries) {
+    assert.ok(typeof spec.reason === 'string' && spec.reason.trim().length > 0, `${key} 缺理由`)
+  }
+  assert.equal(parseOfficialNumber('', { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' }), 0)
+  assert.equal(parseOfficialNumber('   ', { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionRatioToNewSharesIssued' }), 0)
+  assert.equal(parseOfficialNumber('', { table: 'TWSE TWT49UDetail', field: 'A. 按普通股股東持股比例每千股無償配股', allowUnitSuffix: true }), 0)
+  assert.equal(parseOfficialNumber(undefined, { table: 'sector-board/v1.corporate_actions', field: 'stock_dividend_ratio', strictNumericType: true }), 0)
+  assert.equal(parseOfficialNumber(undefined, { table: 'corporate_action_event', field: 'subscription_price', strictNumericType: true }), 0)
+  // m1：官方原表的列缺欄（undefined）必須報錯，不可再當成合法留空
+  assert.throws(
+    () => parseOfficialNumber(undefined, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' }),
+    /TPEx tpex_exright_prepost.*StockDividendRatio.*undefined/,
+  )
+  assert.throws(
+    () => parseOfficialNumber(undefined, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionPricePerShare' }),
+    /TPEx tpex_exright_prepost.*SubscriptionPricePerShare.*undefined/,
+  )
+  assert.throws(
+    () => parseOfficialNumber(undefined, { table: 'TWSE TWT49UDetail', field: '每股認購金額', allowUnitSuffix: true }),
+    /TWSE TWT49UDetail.*每股認購金額.*undefined/,
+  )
+})
+
+test('parseOfficialNumber：白名單欄位碰到 null／--／註4／尚未公告 仍必須報錯', () => {
+  for (const bad of [null, '--', '---', '尚未公告', '註4', 'N/A', true, false, NaN, Infinity, -Infinity]) {
+    assert.throws(
+      () => parseOfficialNumber(bad, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' }),
+      /TPEx tpex_exright_prepost.*StockDividendRatio/,
+    )
+  }
+  // allowUnitSuffix 絕不可從「註4」抓出 4
+  assert.throws(
+    () => parseOfficialNumber('註4', { table: 'TWSE TWT49UDetail', field: '每股認購金額', allowUnitSuffix: true }),
+    /TWSE TWT49UDetail.*每股認購金額.*"註4"/,
+  )
+  // strictNumericType 對字串「""」「"0"」「"--"」一律報錯
+  for (const bad of ['', '0', '--', null]) {
+    assert.throws(
+      () => parseOfficialNumber(bad, { table: 'sector-board/v1.corporate_actions', field: 'stock_dividend_ratio', strictNumericType: true }),
+      /sector-board\/v1\.corporate_actions.*stock_dividend_ratio/,
+    )
+  }
+})
+
+test('parseOfficialNumber：未列白名單的欄位碰到空字串／--／null／文字必報表名、欄名與原值', () => {
+  for (const bad of ['', '   ', '--', '---', null, undefined, '尚未公告', '註4', true, NaN, {}]) {
+    assert.throws(
+      () => parseOfficialNumber(bad, { table: 'TWSE BFI82U', field: '買進金額' }),
+      (error) => {
+        assert.match(error.message, /表「TWSE BFI82U」/)
+        assert.match(error.message, /欄「買進金額」/)
+        return true
+      },
+    )
+  }
+  assert.throws(
+    () => parseOfficialNumber('--', { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' }),
+    /表「TPEx tpex_exright_prepost」欄「CashDividend」.*"--"/,
+  )
+  assert.throws(
+    () => parseOfficialNumber('', { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' }),
+    /表「TPEx tpex_exright_prepost」欄「CashDividend」.*""/,
+  )
+})
+
+test('parseOfficialNumber：缺 table 或 field 直接拒絕', () => {
+  assert.throws(() => parseOfficialNumber(1, {}), /非空的 table 與 field/)
+  assert.throws(() => parseOfficialNumber(1, { table: 'T', field: '' }), /非空的 table 與 field/)
+})
+
+test('colIndex：只收去空白後的完全相同欄名，禁部分字串比對', () => {
+  assert.equal(colIndex(['昨收盤價', '收盤價'], '收盤價'), 1)
+  assert.equal(colIndex(['收盤價', '昨收盤價'], '收盤價'), 0)
+  assert.equal(colIndex([' 收盤　價 ', '昨收盤價'], '收盤價'), 0)
+  assert.throws(
+    () => colIndex(['昨收盤價', '開盤價'], '收盤價'),
+    /欄名找不到：收盤價/,
+  )
+  assert.throws(
+    () => colIndex(['成交金額(元)', '成交股數'], '成交金額'),
+    /欄名找不到：成交金額/,
+  )
+  assert.equal(colIndex(['成交金額(元)', '成交股數'], '成交金額', '成交金額(元)'), 0)
+})
+
+test('parseTwseSignedPoints：認得合法 HTML／符號，認不得一律報錯不落正數', () => {
+  assert.equal(parseTwseSignedPoints(12.5, "<p style ='color:red'>+</p>"), 12.5)
+  assert.equal(parseTwseSignedPoints(12.5, "<p style ='color:green'>-</p>"), -12.5)
+  assert.equal(parseTwseSignedPoints(10, 'red'), 10)
+  assert.equal(parseTwseSignedPoints(10, 'green'), -10)
+  assert.equal(parseTwseSignedPoints(10, '+'), 10)
+  assert.equal(parseTwseSignedPoints(10, '-'), -10)
+  assert.equal(parseTwseSignedPoints(0, ''), 0)
+  for (const bad of ['X', '?', '--', '+-', "<p style='color:green'>+</p>", "<p style='color:red'>-</p>", '', null, undefined]) {
+    assert.throws(
+      () => parseTwseSignedPoints(10, bad),
+      /TWSE MI_INDEX.*漲跌\(\+\/-\).*無法辨識/,
+    )
+  }
+})

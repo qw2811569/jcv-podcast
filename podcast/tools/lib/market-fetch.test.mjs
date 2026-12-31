@@ -25,7 +25,7 @@ function sectorFixture(t) {
   const write = (file, body) => fs.writeFileSync(path.join(root, file), JSON.stringify(body))
   const cache = (key, body) => write(`.cache/official/${key}.json`, body)
   for (const dir of ['tools/lib', 'data', '.cache/official']) fs.mkdirSync(path.join(root, dir), { recursive: true })
-  for (const file of ['collect-sector-board', 'check-sector-board', 'lib/market-fetch', 'lib/official-vm-transport',
+  for (const file of ['collect-sector-board', 'check-sector-board', 'lib/market-fetch', 'lib/strict-number', 'lib/official-vm-transport',
     'lib/ordinary-share', 'lib/market-pack-quote-raw', 'lib/slot-params', 'lib/sector-card-window']) {
     const name = `tools/${file}.mjs`
     fs.copyFileSync(path.join(podcastDir, name), path.join(root, name))

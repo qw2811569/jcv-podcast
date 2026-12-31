@@ -99,9 +99,9 @@ export function verifyBfiOfficialRaw(raw, expectedDate) {
   try {
     idx = {
       name: colIndex(fields, '單位名稱'),
-      buy: colIndex(fields, '買進金額'),
-      sell: colIndex(fields, '賣出金額'),
-      net: colIndex(fields, '買賣差額'),
+      buy: colIndex(fields, '買進金額', '買進金額(元)'),
+      sell: colIndex(fields, '賣出金額', '賣出金額(元)'),
+      net: colIndex(fields, '買賣差額', '買賣超(元)'),
     }
   } catch (error) {
     errors.push(`BFI82U 欄名不符：${error.message}`)
