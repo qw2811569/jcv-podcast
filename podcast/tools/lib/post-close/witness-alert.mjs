@@ -1,0 +1,264 @@
+// Witness, preclose receipt, missing-item alerts, desktop notifications, and
+// BLOCK/RETRY_BLOCK/DEFER exits for post-close-trigger.mjs.
+import fs from 'node:fs'
+import path from 'node:path'
+import {
+  PostCloseExit,
+  assertParentAlive,
+  atomicWriteJson,
+  logLine,
+  logStamp,
+  parseEpisodeNumber,
+  runQuiet,
+  taipeiParts,
+  utcIsoNow,
+} from './runtime.mjs'
+
+export function writeWitness(ctx, {
+  status,
+  phase,
+  exitCode,
+  message,
+  alert = false,
+  partial = null,
+}) {
+  assertParentAlive(ctx)
+  const witness = {
+    schema_version: 'post-close-operational-witness/v1',
+    run_id: ctx.runId,
+    started_at: ctx.startedAt,
+    updated_at: utcIsoNow(),
+    status,
+    phase,
+    exit_code: Number(exitCode),
+    episode: 'auto',
+    node_path: ctx.targetNodeBin,
+    node_version: ctx.nodeVersion,
+    recording_lane_exit_code: Number(ctx.recordingRc),
+    release_lane_exit_code: Number(ctx.releaseRc),
+    strategy_evaluation_exit_code: Number(ctx.evaluationRc),
+    message,
+    log_path: ctx.logPath,
+  }
+  if (partial) witness.partial = partial
+  try {
+    assertParentAlive(ctx)
+    atomicWriteJson(ctx.runReceipt, witness)
+    assertParentAlive(ctx)
+    atomicWriteJson(ctx.latestReceipt, witness)
+    if (alert) {
+      assertParentAlive(ctx)
+      atomicWriteJson(path.join(ctx.alertsDir, `${ctx.runId}.json`), witness)
+    }
+    return true
+  } catch (error) {
+    if (error instanceof PostCloseExit) throw error
+    try {
+      logLine(ctx, `WRITE_WITNESS_FAILED ${error?.message ?? error}`)
+    } catch {}
+    return false
+  }
+}
+
+export function writePrecloseReceipt(ctx, { collectRc, checkRc, disposition }) {
+  assertParentAlive(ctx)
+  const skipped = disposition === 'skipped-existing'
+  const receipt = {
+    schema_version: 'post-close-preclose-lane/v1',
+    episode: ctx.activeEpisode,
+    run_id: ctx.runId,
+    ran_on: ctx.today,
+    checked_at: utcIsoNow(),
+    status: (skipped || collectRc === 0) && checkRc === 0 ? 'PRECLOSE_READY' : 'BLOCKED',
+    collect_disposition: disposition,
+    collect_exit_code: skipped ? null : collectRc,
+    check_exit_code: checkRc,
+    artifact_path: `${ctx.activeEpisode}/editorial-intake.preclose.json`,
+    post_close_witness_written: false,
+  }
+  try {
+    assertParentAlive(ctx)
+    atomicWriteJson(path.join(ctx.logDir, 'preclose-latest.json'), receipt)
+    return true
+  } catch (error) {
+    if (error instanceof PostCloseExit) throw error
+    try {
+      logLine(ctx, `WRITE_PRECLOSE_RECEIPT_FAILED ${error?.message ?? error}`)
+    } catch {}
+    return false
+  }
+}
+
+export async function emitAlert(ctx, message, desktopMessage = '盤後流程需要檢查，請看本輪執行紀錄') {
+  logLine(ctx, `${logStamp(new Date(), ctx.env)} ALERT ${message}`)
+  if (ctx.env.PODCAST_DISABLE_DESKTOP_ALERT !== '1') {
+    await runQuiet('/usr/bin/logger', ['-t', 'jiucai-podcast-postclose', message], { ctx, env: ctx.env }).catch((error) => { if (error instanceof PostCloseExit) throw error })
+    if (process.platform === 'darwin' || ctx.env.PODCAST_OSASCRIPT_BIN) {
+      const osascript = ctx.env.PODCAST_OSASCRIPT_BIN || '/usr/bin/osascript'
+      await runQuiet(osascript, [
+        '-e', 'on run argv',
+        '-e', 'display notification (item 1 of argv) with title "韭菜之聲 production alert"',
+        '-e', 'end run',
+        desktopMessage,
+      ], { ctx, env: ctx.env }).catch((error) => { if (error instanceof PostCloseExit) throw error })
+    }
+  }
+}
+
+export function acknowledgeAlert(ctx) {
+  if (ctx.env.JCV_POSTCLOSE_ALERT_FD === '3' && !ctx.independentRaw) {
+    try {
+      fs.writeSync(3, 'handled\n')
+    } catch {
+      // Wrapper pipe closed or unavailable; do not alter producer exit code.
+    }
+  }
+}
+
+function fileForMissingPhase(ctx, phase) {
+  if (phase.startsWith('editorial-intake-postclose-')) return 'editorial-intake.postclose-delta.json'
+  if (phase.startsWith('editorial-intake-preclose-')) return 'editorial-intake.preclose.json'
+  if (phase === 'editorial-intake-provenance-conflict' || phase.startsWith('editorial-intake-late-start-')) {
+    return 'editorial-intake.late-start.json'
+  }
+  if (phase.startsWith('market-pack-')) {
+    if (ctx.recordingFallback) return 'recording-market-pack.json'
+    return fs.existsSync(path.join(ctx.podcastDir, ctx.activeEpisode, 'market-pack.json'))
+      ? 'market-pack.json'
+      : fs.existsSync(path.join(ctx.podcastDir, ctx.activeEpisode, 'recording-market-pack.json'))
+        ? 'recording-market-pack.json'
+        : 'market-pack.json'
+  }
+  if (phase.startsWith('sector-board-')) return 'sector-board.json'
+  if (phase.startsWith('weekly-scorecard-')) return 'weekly-scorecard-*-data.json'
+  if (phase === 'friday-route-declare') return 'friday-release-route.json'
+  if (phase === 'industry-map-rejected') return 'cowork/industry-map-packet.json'
+  if (phase === 'cowork-brief-recheck') return null
+  if (phase.startsWith('cowork-') || phase.startsWith('reveal-') || phase === 'definition-lock-check' || phase.startsWith('recording-')) {
+    return 'cowork/brief.research.json'
+  }
+  return null
+}
+
+export async function missingAlert(ctx, phase, kind, extraStockIds = '') {
+  const file = fileForMissingPhase(ctx, phase)
+  if (!file) return
+  let body = `${ctx.today} ${ctx.activeEpisode} ${phase}（${kind}）缺少或未通過驗證：${ctx.activeEpisode}/${file}`
+  if (kind === 'MOPS_SYSTEMIC_UNAVAILABLE' && extraStockIds) {
+    const count = extraStockIds.split(',').length
+    body = `${body}；單季損益缺 ${count} 檔：${extraStockIds}`
+  }
+  const epNum = parseEpisodeNumber(ctx.activeEpisode)
+  if (
+    phase !== 'industry-map-rejected'
+    && file !== 'cowork/brief.research.json'
+    && Number.isFinite(epNum) && epNum >= 53
+    && !fs.existsSync(path.join(ctx.podcastDir, ctx.activeEpisode, 'cowork/brief.research.json'))
+  ) {
+    body = `${body}、${ctx.activeEpisode}/cowork/brief.research.json`
+  }
+  ctx.missingBody = body
+  logLine(ctx, `POSTCLOSE_MISSING ${body}`)
+  if (ctx.env.PODCAST_DISABLE_TELEGRAM_ALERT === '1') return
+  const res = await runQuiet(
+    ctx.targetNodeBin,
+    ['tools/send-ops-alert.mjs', '--postclose-missing', body],
+    { ctx, cwd: ctx.podcastDir, env: ctx.env, mergeOutput: false },
+  )
+  if (res.stderr) logLine(ctx, res.stderr.replace(/\n$/u, ''))
+  const result = res.stdout.replace(/\n$/u, '')
+  logLine(ctx, `POSTCLOSE_NOTIFICATION ${result}`)
+  if (result === 'notified' || result === 'deduped') acknowledgeAlert(ctx)
+}
+
+export function retryActionMessage(env = process.env) {
+  const now = env.PODCAST_TEST_NOW ? new Date(env.PODCAST_TEST_NOW) : new Date()
+  const p = taipeiParts(now)
+  return (p.hour > 18 || (p.hour === 18 && p.minute >= 0))
+    ? '已到18:00末輪，請查本輪回執與官方資料'
+    : '下個排程補跑（最晚18:00）'
+}
+
+export async function blockRun(ctx, phase, exitCode, message, {
+  onIndependentWedMarketSector = null,
+  onIndependentWedScorecard = null,
+} = {}) {
+  let status = exitCode === 3 ? 'REVIEW_REQUIRED' : 'BLOCKED'
+  let kind = `EXIT_${exitCode}`
+  let finalMessage = message
+
+  if (
+    phase === 'editorial-intake-postclose-collect'
+    || phase === 'market-pack-collect'
+    || phase === 'sector-board-collect'
+  ) {
+    kind = ctx.collectKind
+    if (kind.endsWith('_NOT_PUBLISHED')) {
+      status = 'PENDING_OFFICIAL_DATA'
+      finalMessage = `${finalMessage}；官方原料待齊，${retryActionMessage(ctx.env)}，不放寬雙市場與日期驗證`
+    }
+  }
+
+  if (ctx.independentRaw) {
+    logLine(ctx, `INDEPENDENT_RAW_BLOCKED phase=${phase} exit=${exitCode}`)
+    await missingAlert(ctx, phase, kind)
+    throw new PostCloseExit(exitCode)
+  }
+
+  const epNum = parseEpisodeNumber(ctx.activeEpisode)
+  if (
+    ctx.dow === 3
+    && Number.isFinite(epNum) && epNum >= 53
+    && (
+      phase.startsWith('editorial-intake-postclose-')
+      || phase.startsWith('market-pack-')
+      || phase.startsWith('sector-board-')
+    )
+  ) {
+    const source = phase === 'editorial-intake-postclose-collect' ? ctx.lastStepSource : ''
+    const runIsolated = async (fn) => {
+      if (!fn) return 0
+      const subCtx = { ...ctx, independentRaw: true }
+      try {
+        await fn(subCtx)
+        return 0
+      } catch (error) {
+        if (error instanceof PostCloseExit) return error.exitCode
+        throw error
+      }
+    }
+    if (source === 'MOPS') {
+      const subRc = await runIsolated(onIndependentWedMarketSector ? (c) => onIndependentWedMarketSector(c, { marketOnly: false }) : null)
+      finalMessage = `${finalMessage}；行情與族群獨立驗收 exit=${subRc}`
+    } else if (source === 'SECTOR') {
+      const subRc = await runIsolated(onIndependentWedMarketSector ? (c) => onIndependentWedMarketSector(c, { marketOnly: true }) : null)
+      finalMessage = `${finalMessage}；行情獨立驗收 exit=${subRc}`
+    }
+    if (onIndependentWedScorecard) {
+      const scRc = await runIsolated((c) => onIndependentWedScorecard(c))
+      finalMessage = `${finalMessage}；對帳單獨立驗收 exit=${scRc}`
+    }
+  }
+
+  await missingAlert(ctx, phase, kind)
+  if (ctx.missingBody) finalMessage = `${finalMessage}；${ctx.missingBody}`
+  writeWitness(ctx, { status, phase, exitCode, message: finalMessage, alert: true })
+  await emitAlert(ctx, finalMessage)
+  throw new PostCloseExit(exitCode)
+}
+
+export async function blockRetry(ctx, phase, exitCode, message) {
+  logLine(
+    ctx,
+    `${logStamp(new Date(), ctx.env)} RETRY_BLOCKED episode=${ctx.activeEpisode} mode=${ctx.rawFirstMode} phase=${phase} exit=${exitCode} witness_preserved=true ${message}`,
+  )
+  await missingAlert(ctx, phase, `EXIT_${exitCode}`)
+  await emitAlert(ctx, message)
+  throw new PostCloseExit(exitCode)
+}
+
+export function deferRun(ctx, phase, message) {
+  writeWitness(ctx, { status: 'DEFERRED', phase, exitCode: 0, message, alert: false })
+  logLine(ctx, `${logStamp(new Date(), ctx.env)} DEFERRED ${message}`)
+  throw new PostCloseExit(0)
+}

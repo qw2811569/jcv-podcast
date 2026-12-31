@@ -33,6 +33,9 @@ import { isOrdinaryShare, runCanary, rule as ordinaryRule } from './lib/ordinary
 import { resolveTpexQuote } from './lib/market-pack-quote-raw.mjs'
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { tradingSessionDates } from './lib/sector-card-window.mjs'
+import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
+
+recordPostcloseStepResult({})
 
 const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : d }
 const episode = parseEpisodeArg(arg('--episode'))
@@ -156,7 +159,10 @@ const endQ = { twse: await quotesTwse(endDate), tpex: await quotesTpex(endDate) 
 for (const [mk, q] of Object.entries(endQ)) if (!q) errors.push(`${endDate} ${mk} 沒有行情資料`)
 for (const [mk, q] of Object.entries(startQ)) if (!q) errors.push(`${baseline} ${mk} 沒有行情資料`)
 if (errors.length) {
-  if (errors.length === pendingQuotes) console.error(`SECTOR_BOARD_FAILURE QUOTES_NOT_PUBLISHED ${endDate}`)
+  if (errors.length === pendingQuotes) {
+    recordPostcloseStepResult({ failures: [{ emitter: 'SECTOR_BOARD_FAILURE', code: 'QUOTES_NOT_PUBLISHED', date: endDate }] })
+    console.error(`SECTOR_BOARD_FAILURE QUOTES_NOT_PUBLISHED ${endDate}`)
+  }
   console.error('❌ 收集未完成：'); for (const e of errors) console.error(`   ${e}`)
   console.error('\nINCOMPLETE：不產出。單市場或缺基期的榜不得宣稱全市場。')
   process.exit(1)

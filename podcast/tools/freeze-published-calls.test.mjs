@@ -59,7 +59,7 @@ function fixture() {
   for (const f of ['freeze-published-calls.mjs', 'preflight-new-call.mjs', 'collect-reveal-scan.mjs']) {
     fs.copyFileSync(path.join(toolsDir, f), path.join(root, 'tools', f))
   }
-  for (const dep of ['research-mainline-price-evidence.mjs', 'reveal-daily-contract.mjs', 'strict-number.mjs', 'market-fetch.mjs', 'official-vm-transport.mjs', 'input-tolerance.mjs', 'friday-release-route.mjs']) {
+  for (const dep of ['research-mainline-price-evidence.mjs', 'reveal-daily-contract.mjs', 'strict-number.mjs', 'market-fetch.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs', 'input-tolerance.mjs', 'friday-release-route.mjs']) {
     fs.copyFileSync(path.join(toolsDir, 'lib', dep), path.join(root, 'tools/lib', dep))
   }
   fs.copyFileSync(
@@ -177,7 +177,7 @@ function publicFixture(t, { zeroCall = false } = {}) {
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.mkdirSync(cardDir, { recursive: true })
   for (const name of ['freeze-published-calls.mjs','preflight-new-call.mjs','collect-reveal-scan.mjs']) fs.copyFileSync(path.join(toolsDir, name), path.join(tools, name))
-  for (const dep of ['research-mainline-price-evidence.mjs', 'reveal-daily-contract.mjs', 'strict-number.mjs', 'market-fetch.mjs', 'official-vm-transport.mjs', 'input-tolerance.mjs', 'friday-release-route.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', dep), path.join(tools, 'lib', dep))
+  for (const dep of ['research-mainline-price-evidence.mjs', 'reveal-daily-contract.mjs', 'strict-number.mjs', 'market-fetch.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs', 'input-tolerance.mjs', 'friday-release-route.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', dep), path.join(tools, 'lib', dep))
   for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'friday-copy-cleanup-text.mjs', 'disclosure-stock-name.mjs', 'ep62-reselection.mjs', 'ep62-promotion-state.mjs', 'ep62-copy-cleanup.mjs', 'biaotai-seat-policy.mjs', 'q1-sector-confirmation.mjs', 'strategy-governance.mjs', 'workspace-roots.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(tools, 'lib', moduleName))
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'lib/finalization-gap.mjs'), path.join(tools, 'lib/finalization-gap.mjs'))

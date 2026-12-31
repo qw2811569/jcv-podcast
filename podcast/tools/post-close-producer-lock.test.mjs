@@ -22,6 +22,10 @@ function fixture(t) {
   fs.mkdirSync(receipts, { recursive: true })
   fs.mkdirSync(path.join(root, 'ep53'))
   fs.copyFileSync(triggerSource, path.join(tools, 'post-close-trigger.sh'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'post-close-trigger.mjs'), path.join(tools, 'post-close-trigger.mjs'))
+  fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'postclose-step-result.mjs'), path.join(tools, 'lib', 'postclose-step-result.mjs'))
+  fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(tools, 'lib', 'post-close'), { recursive: true })
   fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({
     active_episode: 'ep53',
     episodes: { ep53: { episode: 53, air_date: '2026-09-09', slot_type: 'wed', status: 'in_production' } },

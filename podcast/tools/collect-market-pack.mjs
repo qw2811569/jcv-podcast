@@ -46,6 +46,9 @@ import {
 } from './lib/recording-market-pack.mjs'
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
+
+recordPostcloseStepResult({})
 
 // 上櫃 master：普通股判定的必要條件（廣度要重算就需要它）
 const tpexMaster = new Map()
@@ -788,8 +791,14 @@ if (recording && rows.length) {
 // R31 §B2 定案：部分成功不 publish。四天的 pack 會被講成「本週」。
 if (errors.length) {
   // 交給 trigger 依本輪日期分類。混合錯誤不可被其他「尚未發布」字樣蓋掉。
-  if (errors.length > 1 && transportFailures !== errors.length) console.error('MARKET_PACK_FAILURE MULTIPLE')
-  else if (pairingFailure) console.error(`MARKET_PACK_FAILURE ${pairingFailure}`)
+  if (errors.length > 1 && transportFailures !== errors.length) {
+    recordPostcloseStepResult({ failures: [{ emitter: 'MARKET_PACK_FAILURE', code: 'MULTIPLE' }] })
+    console.error('MARKET_PACK_FAILURE MULTIPLE')
+  } else if (pairingFailure) {
+    const [code, date] = pairingFailure.split(' ')
+    recordPostcloseStepResult({ failures: [{ emitter: 'MARKET_PACK_FAILURE', code, ...(date ? { date } : {}) }] })
+    console.error(`MARKET_PACK_FAILURE ${pairingFailure}`)
+  }
   console.error(`❌ 收集未完成（${errors.length} 項）：`)
   for (const e of errors) console.error(`   ${e}`)
   console.error('\nINCOMPLETE：不產出 pack。部分成功的 pack 會被下游當「本週」講，')
