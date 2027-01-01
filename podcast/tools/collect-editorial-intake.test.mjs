@@ -296,6 +296,98 @@ test('prepared commit 正常完成時 canonical JSON 與 source snapshot 一起�
   )
 })
 
+function ageStage(dir) {
+  const old = new Date(Date.now() - 25 * 3600_000)
+  fs.utimesSync(dir, old, old)
+  return dir
+}
+
+for (const phase of ['preclose', 'postclose', 'late-start']) {
+  test(`JP-138 ${phase} 先接續舊 prepared，再清同階段超過一天的殘留，成品不變`, t => {
+    const clean = fixture(t, phase)
+    commitPreparedSnapshot(clean)
+    const fx = fixture(t, phase)
+    const root = path.dirname(fx.stageDir)
+    const stale = fs.mkdtempSync(path.join(root, phase + '-'))
+    fs.writeFileSync(path.join(stale, 'partial'), 'partial')
+    ageStage(stale)
+    const fresh = fs.mkdtempSync(path.join(root, phase + '-'))
+    const other = ageStage(fs.mkdtempSync(path.join(root, phase === 'preclose' ? 'postclose-' : 'preclose-')))
+    const near = path.join(root, phase + '-ABC1234')
+    fs.mkdirSync(near)
+    ageStage(near)
+    ageStage(fx.stageDir)
+    const prepared = prepareSnapshotCommit(fx)
+    const bytes = fs.readFileSync(prepared)
+    fs.writeFileSync(prepared, '{')
+    assert.throws(() => recoverPreparedCommit(fx), /JSON 無法解析/)
+    assert.ok(fs.existsSync(fx.stageDir) && fs.existsSync(stale))
+    fs.writeFileSync(prepared, bytes)
+    const log = t.mock.method(console, 'log', () => {})
+    assert.equal(recoverPreparedCommit(fx), 'recovered')
+    assert.equal(fs.existsSync(stale), false)
+    assert.deepEqual(fs.readdirSync(root).sort(), [fresh, other, near].map(file => path.basename(file)).sort())
+    assert.deepEqual(log.mock.calls.map(call => call.arguments), [['收掉上次中斷留下的 1 個暫存檔']])
+    assert.deepEqual(fs.readFileSync(fx.output), fs.readFileSync(clean.output))
+    assert.deepEqual(fs.readFileSync(path.join(fx.finalSources, 'source.json')), fs.readFileSync(path.join(clean.finalSources, 'source.json')))
+  })
+}
+
+test('JP-138 收件沒有 prepared 也清殘留，剛好一天仍保留', async t => {
+  const { podcastDir, collect } = conferenceIntake(t)
+  const dir = path.join(podcastDir, 'ep86')
+  const staging = path.join(dir, '.editorial-intake-staging')
+  fs.mkdirSync(staging, { recursive: true })
+  const stale = ageStage(fs.mkdtempSync(path.join(staging, 'preclose-')))
+  const boundary = fs.mkdtempSync(path.join(staging, 'preclose-'))
+  const dayAgo = new Date(Date.now() - 24 * 3600_000)
+  fs.utimesSync(boundary, dayAgo, dayAgo)
+  const output = path.join(dir, 'editorial-intake.preclose.json')
+  fs.writeFileSync(output, '{"unchanged":true}\n')
+  fs.mkdirSync(path.join(dir, 'editorial-intake-sources/preclose'), { recursive: true })
+  assert.equal(await collect('preclose'), output)
+  assert.equal(fs.existsSync(stale), false)
+  assert.ok(fs.existsSync(boundary))
+  assert.equal(fs.readFileSync(output, 'utf8'), '{"unchanged":true}\n')
+})
+
+test('JP-138 收件跳過捷徑和無權刪除的暫存，CLI 結束碼及成品不變', t => {
+  const { podcastDir } = conferenceIntake(t)
+  const episode = path.join(podcastDir, 'ep86')
+  const root = path.join(episode, '.editorial-intake-staging')
+  fs.mkdirSync(root, { recursive: true })
+  const output = path.join(episode, 'editorial-intake.preclose.json')
+  fs.writeFileSync(output, '{"unchanged":true}\n')
+  fs.mkdirSync(path.join(episode, 'editorial-intake-sources/preclose'), { recursive: true })
+  const run = () => spawnSync(process.execPath, [
+    path.join(import.meta.dirname, 'collect-editorial-intake.mjs'), '--podcast-dir', podcastDir,
+    '--episode', 'ep86', '--phase', 'preclose', '--week', '2026-12-28', '--baseline', '2026-12-24',
+  ], { encoding: 'utf8', timeout: 10000 })
+  const clean = run()
+  assert.equal(clean.status, 0, clean.stderr)
+  const bytes = fs.readFileSync(output)
+  const link = path.join(root, 'preclose-abc123')
+  fs.symlinkSync(output, link)
+  const blocked = fs.mkdtempSync(path.join(root, 'preclose-'))
+  fs.writeFileSync(path.join(blocked, 'partial'), 'keep')
+  ageStage(blocked)
+  const stale = ageStage(fs.mkdtempSync(path.join(root, 'preclose-')))
+  fs.chmodSync(blocked, 0o500)
+  try {
+    const retry = run()
+    assert.equal(retry.status, clean.status, retry.stderr)
+    assert.deepEqual(fs.readFileSync(output), bytes)
+    assert.ok(fs.lstatSync(link).isSymbolicLink())
+    assert.equal(fs.readFileSync(path.join(blocked, 'partial'), 'utf8'), 'keep')
+    assert.equal(fs.existsSync(stale), false)
+    assert.match(retry.stdout, /收掉上次中斷留下的 1 個暫存檔/)
+    // macOS 上 recursive rm 在子檔刪不掉時，可能回報最外層目錄的 ENOTEMPTY。
+    assert.match(retry.stdout, /有 2 個暫存檔沒收：(?=.*symlink)(?=.*(?:EACCES|EPERM|ENOTEMPTY))/)
+  } finally {
+    fs.chmodSync(blocked, 0o700)
+  }
+})
+
 test('crash 發生在 prepared JSON 後、move 前時可精確恢復', (t) => {
   const fx = fixture(t)
   prepareSnapshotCommit(fx)

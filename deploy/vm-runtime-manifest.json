@@ -607,7 +607,7 @@
     },
     {
       "path": "podcast/tools/collect-editorial-intake.mjs",
-      "sha256": "b2fa5b35aa59286a2fa17adcd7e81ef50939c15c2c6b0f3c092914ee08bf628c"
+      "sha256": "3ef1ec84edae688ed7250891b2e3ae7b3a0a1e020a0af62bf3d78256bd855e96"
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
@@ -1518,6 +1518,10 @@
       "sha256": "a3db8228ee29c39d85df27dcd254b92e8d2c838b9df819c9afb76f263c575d64"
     },
     {
+      "path": "podcast/tools/lib/stale-temp.mjs",
+      "sha256": "0ca6d9751a22b49aa74d93e542022ef8bce03c5e4dd8d186986c549bcafd6bc7"
+    },
+    {
       "path": "podcast/tools/lib/stock-display-name.mjs",
       "sha256": "dae4e5bd8f856740ae460fc3c35bef6083eabed98df4bd89831b9af2da0b18ec"
     },
@@ -1911,7 +1915,7 @@
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
-      "sha256": "63a528d5db2049fe89267a2a3c8520003fcf711dfd3bf3c3e2178afea5a3dce2"
+      "sha256": "f413d3dd6dd32c8fb7d43b40d96b05db86715b53f86c0ac484872eeeed90c888"
     },
     {
       "path": "podcast/tools/scan_biaotai.py",

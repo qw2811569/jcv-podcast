@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
+import { sweepStaleTemps } from './lib/stale-temp.mjs'
 import { resolveTrackingUniverseSource, WORKSPACE_TRACKING_SOURCE_PATH } from './sync-tracking-universe.mjs'
 import { freezeRaw, postcloseTransportKind } from './lib/market-fetch.mjs'
 import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
@@ -390,7 +391,22 @@ export function publishPreparedCommit({ prepared, output }) {
   return output
 }
 
-export function recoverPreparedCommit({ episodeDir, phase, output, finalSources }) {
+export function recoverPreparedCommit(options) {
+  const { episodeDir, phase, output } = options
+  const episode = fs.lstatSync(episodeDir, { throwIfNoEntry: false })
+  if (episode && !episode.isDirectory()) throw new Error(`集目錄不接受 symlink 或非目錄：${episodeDir}`)
+  const result = resumePreparedCommit(options)
+  // PLAYBOOK 也可直接執行，未必持有 post-close 的 producer.lock。
+  const cutoff = Date.now() - 24 * 3600_000
+  sweepStaleTemps([{
+    dir: path.join(episodeDir, '.editorial-intake-staging'),
+    pattern: new RegExp(`^${phase}-[A-Za-z0-9]{6}$`), directory: true,
+    eligible: (file, stat) => stat.mtimeMs < cutoff && !fs.lstatSync(preparedPath(output, file), { throwIfNoEntry: false }),
+  }])
+  return result
+}
+
+function resumePreparedCommit({ episodeDir, phase, output, finalSources }) {
   const prefix = preparedPrefix(output)
   const preparedNames = fs.existsSync(episodeDir)
     ? fs.readdirSync(episodeDir).filter((name) => name.startsWith(prefix))

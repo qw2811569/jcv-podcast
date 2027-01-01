@@ -109,6 +109,76 @@ test('週二完整窗、7 份資料與真圖片驗收入口；重跑沿用相同
   assert.equal((await f.run({ mode: 'check', now: new Date('2026-09-10T12:00:00+08:00') })).status, 'CARD_READY')
 })
 
+const uuid = '8ecc3f12-42aa-4bad-934b-c48ee4d09220'
+const leftovers = [
+  `.tmp/weekly-scorecard/latest.json.${uuid}.tmp`,
+  `每週對帳單.html.${uuid}.tmp`,
+  'ep53/.weekly-scorecard-staging/run-Ab12Cd',
+]
+
+function leaveTemp(root, name) {
+  const target = path.join(root, name)
+  const file = name.endsWith('.tmp') ? target : path.join(target, 'partial')
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, 'interrupted')
+  return target
+}
+
+for (const name of leftovers) {
+  test(`JP-138 清除 ${name}，成品逐位元相同`, async t => {
+    t.mock.timers.enable({ apis: ['Date'], now: now.getTime() })
+    const clean = fixture(t)
+    const retry = fixture(t)
+    const baseline = await clean.run()
+    const stale = leaveTemp(retry.root, name)
+    const keep = ['ep51/.weekly-scorecard-staging/run-Ab12Cd', 'ep53/.weekly-scorecard-staging/run-Ab12Cd-more',
+      'ep53/.weekly-scorecard-staging/batch-other', `.tmp/weekly-scorecard/last-success.json.${uuid}.tmp`,
+      '每週對帳單.html.invalid.tmp'].map(item => leaveTemp(retry.root, item))
+    const log = t.mock.method(console, 'log', () => {})
+    assert.deepEqual(await retry.run(), baseline)
+    assert.equal(fs.existsSync(stale), false)
+    assert.ok(keep.every(file => fs.existsSync(file)))
+    assert.deepEqual(log.mock.calls.map(call => call.arguments), [['收掉上次中斷留下的 1 個暫存檔']])
+    for (const file of [...baseline.outputs.map(ref => ref.path), 'ep53/weekly-scorecard-delivery.json',
+      '.tmp/weekly-scorecard/latest.json', '每週對帳單.html']) {
+      assert.deepEqual(fs.readFileSync(path.join(retry.root, file)), fs.readFileSync(path.join(clean.root, file)))
+    }
+  })
+}
+
+test('JP-138 週報拿不到集鎖時三種殘留全保留', async t => {
+  const f = fixture(t)
+  const stale = leftovers.map(name => leaveTemp(f.root, name))
+  const fd = acquireScorecardLock(path.join(f.root, '.tmp/weekly-scorecard/ep53.lock'))
+  t.after(() => fs.closeSync(fd))
+  await assert.rejects(f.run(), /BUSY/)
+  assert.ok(stale.every(file => fs.existsSync(file)))
+})
+
+test('JP-138 週報跳過含捷徑的目錄和類型不符的暫存檔，其他照收，成品相同', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: now.getTime() })
+  const clean = fixture(t)
+  const f = fixture(t)
+  const baseline = await clean.run()
+  const stale = leaveTemp(f.root, leftovers[0])
+  const wrongType = path.join(f.root, leftovers[1])
+  fs.mkdirSync(wrongType)
+  const link = path.join(leaveTemp(f.root, leftovers[2]), 'link')
+  const target = path.join(f.root, 'keep')
+  fs.writeFileSync(target, 'untouched')
+  fs.symlinkSync(target, link)
+  const log = t.mock.method(console, 'log', () => {})
+  assert.deepEqual(await f.run(), baseline)
+  assert.equal(fs.existsSync(stale), false)
+  assert.ok(fs.lstatSync(wrongType).isDirectory())
+  assert.ok(fs.lstatSync(link).isSymbolicLink())
+  assert.equal(fs.readFileSync(target, 'utf8'), 'untouched')
+  assert.deepEqual(fs.readFileSync(path.join(f.root, '每週對帳單.html')), fs.readFileSync(path.join(clean.root, '每週對帳單.html')))
+  const messages = log.mock.calls.map(call => call.arguments[0])
+  assert.ok(messages.includes('收掉上次中斷留下的 1 個暫存檔'))
+  assert.equal(messages.filter(line => /^有 2 個暫存檔沒收：.*symlink/.test(line)).length, 1)
+})
+
 test('前一期節目尚未上架仍承接完整對帳資料，不修改 registry', t => {
   const f = fixture(t)
   const registryPath = path.join(f.root, 'episode-registry.json')
