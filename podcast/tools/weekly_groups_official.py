@@ -15,7 +15,6 @@ from pathlib import Path
 import re
 import threading
 import urllib.parse
-import urllib.request
 
 TOOLS_DIR = Path(__file__).resolve().parent
 COMMON_STOCK_RE = re.compile(r'^[1-9]\d{3}$')
@@ -68,10 +67,15 @@ def _parse_positive_float(val, ambush):
     return v if v is not None and v > 0 else None
 
 
-def _rewrite_loopback_url(url, base):
+def _validate_loopback_base(base, flag_name):
     parsed_base = urllib.parse.urlsplit(base)
     if parsed_base.scheme != 'http' or parsed_base.hostname not in LOOPBACK_HOSTS or parsed_base.username:
-        raise ValueError('--official-base 僅允許本機 http://127.0.0.1、localhost 或 [::1]')
+        raise ValueError(f'{flag_name} 僅允許本機 http://127.0.0.1、localhost 或 [::1]')
+    return parsed_base
+
+
+def _rewrite_loopback_url(url, base):
+    parsed_base = _validate_loopback_base(base, '--official-base')
     parsed = urllib.parse.urlsplit(url)
     return urllib.parse.urlunsplit((
         parsed_base.scheme,
@@ -276,10 +280,10 @@ def _parse_twt49u_day(body, day, ambush):
     events = {}
     for row in data:
         if not isinstance(row, list) or len(row) <= max(i_date, i_code):
-            continue
+            raise NotReady(f'{label} 全市場股價還沒齊（資料列格式不符）')
         ev_day = ambush.parse_roc_date(row[i_date])
         if ev_day != day:
-            continue
+            raise NotReady(f'{label} 全市場股價還沒齊（資料列日期不符：{row[i_date]!r}）')
         code = str(row[i_code] or '').strip()
         if not _is_common_stock(code):
             continue
@@ -287,6 +291,16 @@ def _parse_twt49u_day(body, day, ambush):
         ref = _parse_positive_float(row[i_ref], ambush) if len(row) > i_ref else None
         events[code] = (before, ref) if (before is not None and ref is not None) else None
     return events
+
+
+def _apply_exclusions(excluded, missing_ref_codes, codes, *, day, final_round, waitable=True):
+    hits = sorted(set(codes))
+    if not hits:
+        return
+    if waitable and not final_round:
+        raise NotReady(f'{day} 全市場股價還沒齊（除權息參考價缺 {len(hits)} 檔）')
+    excluded.update(hits)
+    missing_ref_codes.update(hits)
 
 
 def official_day(day, prev_day, get_json, *, final_round=False):
@@ -311,25 +325,39 @@ def official_day(day, prev_day, get_json, *, final_round=False):
     twt49u_body = _safe_get(get_json, ambush.TWSE_EX_DONE.format(s=d_ymd, e=d_ymd), f'TWT49U {day}')
     twt49u = _parse_twt49u_day(twt49u_body, day, ambush)
 
+    excluded = set()
+    missing_ref_codes = set()
     missing_x = {c for c in x_codes if c not in twt49u and c in twse_p and c in twse_d}
     missing_twt49u = {c for c, pair in twt49u.items() if pair is None and c in twse_d}
     missing_tpex_ref = {c for c in tpex_ex_d if c in tpex_p and c in tpex_d and c not in tpex_p_refs}
-    missing_refs = sorted(missing_x | missing_twt49u | missing_tpex_ref)
-    if missing_refs and not final_round:
-        raise NotReady(f'{day} 全市場股價還沒齊（除權息參考價缺 {len(missing_refs)} 檔）')
+    _apply_exclusions(
+        excluded,
+        missing_ref_codes,
+        missing_x | missing_twt49u | missing_tpex_ref,
+        day=day,
+        final_round=final_round,
+        waitable=True,
+    )
 
-    excluded = set(missing_refs)
+    no_trade_exdiv = (
+        {c for c, pair in twt49u.items() if pair is not None and c not in twse_p and c in twse_d}
+        | {c for c in tpex_ex_d if c not in tpex_p and c in tpex_d}
+    )
+    _apply_exclusions(
+        excluded,
+        missing_ref_codes,
+        no_trade_exdiv,
+        day=day,
+        final_round=final_round,
+        waitable=False,
+    )
+
     factors = {}
     for code, pair in twt49u.items():
         if pair is None or code not in twse_p:
-            excluded.add(code)
             continue
         before, ref = pair
         factors[code] = ref / before
-
-    for code in tpex_ex_d:
-        if code not in tpex_p:
-            excluded.add(code)
 
     for code, (p_close, _) in tpex_p.items():
         if code in tpex_p_refs:
@@ -354,11 +382,12 @@ def official_day(day, prev_day, get_json, *, final_round=False):
         'p_raw': p_raw,
         'factors': factors,
         'excluded': excluded,
-        'missing_ref_count': len(missing_refs),
+        'missing_ref_codes': missing_ref_codes,
+        'missing_ref_count': len(missing_ref_codes),
     }
 
 
-def patch_fm(fm, day, prev_day, official):
+def patch_fm(fm, day, prev_day, official, *, final_round=False):
     """Return a wrapped `fm` that serves official day-D data and re-scaled history."""
     taiex_tr = official['taiex_tr']
     d_close = official['d_close']
@@ -368,7 +397,12 @@ def patch_fm(fm, day, prev_day, official):
     excluded = official['excluded']
 
     lock = threading.Lock()
-    state = {'scales': None, 'excluded': set(excluded), 'p_rows': None}
+    state = {
+        'scales': None,
+        'excluded': set(excluded),
+        'missing_ref_codes': set(official.get('missing_ref_codes', excluded)),
+        'p_rows': None,
+    }
 
     def _get_scales():
         if state['scales'] is not None:
@@ -384,9 +418,21 @@ def patch_fm(fm, day, prev_day, official):
                     if code in p_raw and fm_p is not None and fm_p > 0:
                         f = factors.get(code, 1.0)
                         scales[code] = (p_raw[code] * f) / float(fm_p)
-                for code, f in factors.items():
-                    if f != 1.0 and code not in scales:
-                        state['excluded'].add(code)
+                missing_fm_p = [
+                    code for code, f in factors.items()
+                    if f != 1.0 and code in d_close and code in p_raw and code not in scales
+                ]
+                _apply_exclusions(
+                    state['excluded'],
+                    state['missing_ref_codes'],
+                    missing_fm_p,
+                    day=day,
+                    final_round=final_round,
+                    waitable=True,
+                )
+                official['excluded'] = set(state['excluded'])
+                official['missing_ref_codes'] = set(state['missing_ref_codes'])
+                official['missing_ref_count'] = len(state['missing_ref_codes'])
                 state['scales'] = scales
         return state['scales']
 
@@ -433,27 +479,6 @@ def patch_fm(fm, day, prev_day, official):
     return fm2
 
 
-def _make_finmind_fn(brain, finmind_base=None):
-    if not finmind_base:
-        return brain.fm
-    parsed_base = urllib.parse.urlsplit(finmind_base)
-    if parsed_base.scheme != 'http' or parsed_base.hostname not in LOOPBACK_HOSTS or parsed_base.username:
-        raise ValueError('--finmind-base 僅允許本機 http://127.0.0.1、localhost 或 [::1]')
-
-    def local_fm(dataset, **params):
-        q = urllib.parse.urlencode({'dataset': dataset, **params})
-        req = urllib.request.Request(
-            f'{finmind_base}?{q}',
-            headers={'Authorization': f'Bearer {brain.token()}'},
-        )
-        d = json.loads(urllib.request.urlopen(req, timeout=30).read().decode('utf-8'))
-        if d.get('status') == 200:
-            return d['data']
-        raise RuntimeError(f"FinMind {dataset} 抓不到（{str(d.get('msg'))[:80]}）")
-
-    return local_fm
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description='每週族群名單（收盤改問證交所／櫃買官方）')
     sub = parser.add_subparsers(dest='cmd', required=True)
@@ -467,7 +492,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     brain = _brain()
-    raw_fm = _make_finmind_fn(brain, args.finmind_base)
+    if args.finmind_base:
+        _validate_loopback_base(args.finmind_base, '--finmind-base')
+        brain.URL = args.finmind_base
+    raw_fm = brain.fm
     tr_key = (brain.back(args.day, 400), args.day)
     tr_rows = raw_fm('TaiwanStockTotalReturnIndex', data_id='TAIEX', start_date=tr_key[0], end_date=tr_key[1])
     prior_dates = sorted(str(r['date']) for r in tr_rows if str(r.get('date') or '') < args.day)
@@ -491,11 +519,14 @@ def main(argv=None):
     except NotReady as err:
         sys.exit(str(err))
 
+    brain.fm = patch_fm(cached_fm, args.day, prev_day, official, final_round=args.final_round)
+    try:
+        brain.groups(args)
+    except NotReady as err:
+        sys.exit(str(err))
+
     if official['missing_ref_count'] > 0:
         print(f"官方除權息：{official['missing_ref_count']} 檔沒有參考價", file=sys.stderr, flush=True)
-
-    brain.fm = patch_fm(cached_fm, args.day, prev_day, official)
-    brain.groups(args)
 
 
 if __name__ == '__main__':

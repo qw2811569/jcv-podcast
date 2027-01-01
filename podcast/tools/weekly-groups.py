@@ -570,6 +570,7 @@ def cmd_list(args, clock, run_date):
     token = read_finmind_token(args.finmind_env_file)
     groups_dir = Path(args.groups_dir)
     attempt = 0
+    ran_final_round = False
     while True:
         attempt += 1
         attempt_ts, ep = clock.now_iso(), '-'
@@ -605,6 +606,7 @@ def cmd_list(args, clock, run_date):
                             child_args += ['--finmind-base', args.finmind_base]
                         if clock.now() >= deadline_dt:
                             child_args.append('--final-round')
+                            ran_final_round = True
                         proc = run_brain(args.brain_script, child_args, token, tmp_dir, clock)
                         if proc.returncode != 0:
                             raise _classify_brain_error('list', (proc.stdout or '') + '\n' + (proc.stderr or ''))
@@ -635,6 +637,9 @@ def cmd_list(args, clock, run_date):
                 log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt, result=err.code)
                 if clock.wait_next(deadline_dt, args.retry_interval_sec, args.clock_step_sec):
                     continue
+            if err.code == 'WAITING_MARKET_PRICES' and clock.now() >= deadline_dt and not ran_final_round:
+                log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt, result=err.code)
+                continue
             exec_day = clock.now().date().isoformat()
             hint = manual_rerun_hint(args, base_str, typhoon_hint=(err.code == 'WAITING_INDEX_DATA'))
             note = '（不拿前一天頂替）' if err.retryable else ''

@@ -152,6 +152,7 @@ def build_synthetic_finmind_data(
     exdiv_f_map,
     fm_p_mode='unadjusted',
     d_insti_rows=None,
+    fm_d_money_map=None,
 ):
     """Build complete synthetic FinMind dataset for real frozen jcv_brain.groups."""
     weeks = build_54_week_days(day)
@@ -205,24 +206,25 @@ def build_synthetic_finmind_data(
                 'stock_id': c,
                 'date': w,
                 'close': close_val,
-                'Trading_money': d_money_map.get(c, 100_000_000.0) if w == day else 100_000_000.0,
+                'Trading_money': (
+                    (fm_d_money_map or d_money_map).get(c, 100_000_000.0)
+                    if w == day else 100_000_000.0
+                ),
             })
         adj_by_day[w] = rows
 
     raw_d_rows = [{'stock_id': c, 'date': day, 'close': 50.0, 'Trading_money': 1.0} for c in all_codes]
 
-    y, m, dd = map(int, day.split('-'))
-    k0 = y * 12 + m - 1 - (1 if dd >= 12 else 2)
+    # Fixed synthetic monthly revenue range (2024-01..2026-12), without copying jcv_brain's 12th-day rule.
     rev_by_month = {}
-    for i in range(25):
-        k = k0 + 1 - i
-        ry, rm = k // 12, k % 12 + 1
-        ms = f'{ry}-{rm:02d}-01'
-        rows = []
-        for ci, c in enumerate(all_codes):
-            growth = 1.0 + (ci // 5) * 0.05 + (0.1 if i < 3 else 0.0)
-            rows.append({'stock_id': c, 'revenue_year': ry, 'revenue_month': rm, 'revenue': 1000.0 * growth})
-        rev_by_month[ms] = rows
+    for ry in (2024, 2025, 2026):
+        for rm in range(1, 13):
+            ms = f'{ry}-{rm:02d}-01'
+            rows = []
+            for ci, c in enumerate(all_codes):
+                accel = 1.0 + (ci // 5) * 0.1 if (ry == 2026 and rm >= 9) else 1.0
+                rows.append({'stock_id': c, 'revenue_year': ry, 'revenue_month': rm, 'revenue': 1000.0 * accel})
+            rev_by_month[ms] = rows
 
     insti_by_day = {
         '2026-12-30': [
@@ -405,6 +407,11 @@ class FakeServerHandler(http.server.BaseHTTPRequestHandler):
         # FinMind route
         if parsed.path == '/api/v4/data':
             ds = query.pop('dataset', '')
+            status_fn = getattr(self.server, 'fm_status_fn', None)
+            if status_fn is not None:
+                code = status_fn(ds, query)
+                if code != 200:
+                    return self.reply(code, {'status': code, 'msg': 'temporary error', 'data': []})
             data = self.server.fm_handler(ds, query)
             return self.reply(200, {'status': 200, 'msg': 'success', 'data': data})
         # Official routes
@@ -553,6 +560,15 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         with self.assertRaisesRegex(self.mod.NotReady, '全市場股價還沒齊'):
             self.mod.official_day(DAY, PREV_DAY, make_official_pair_router(p))
 
+        # TWT49U matching header range but wrong or blank row date -> NotReady
+        for bad_row_date in ('115年12月24日', ''):
+            bad_twt_row = make_twt49u(DAY, [])
+            bad_twt_row['data'] = [[bad_row_date, '9989', '假上市00', '100.00', '95.00', '5.00', '息', '0', '', '', '']]
+            p = dict(base)
+            p[urls['twt49u_d']] = bad_twt_row
+            with self.assertRaisesRegex(self.mod.NotReady, '全市場股價還沒齊'):
+                self.mod.official_day(DAY, PREV_DAY, make_official_pair_router(p))
+
         # Invalid close value (not official no-trade marker) -> NotReady naming code and raw value
         for bad_close in ('bad', '0'):
             bad_twse_cl = list(twse_d_etf)
@@ -680,10 +696,17 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         d_close = {c: round(p_raw[c] * exdiv_f.get(c, 1.0) * 1.02, 4) for c in all_codes}
         d_close[c_tiny] = 99.7  # exact flat relative to ref price 99.7 => 0.0% adjusted weekly return
         d_money = {c: 100_000_000.0 for c in all_codes}
+        # Straddle LIQ = 5e7 with official values inverted vs stale FinMind values.
+        c_below_liq, c_at_liq = twse_codes[3], twse_codes[4]
+        d_money[c_below_liq] = 49_999_999.0
+        d_money[c_at_liq] = 50_000_000.0
+        fm_d_money = dict(d_money)
+        fm_d_money[c_below_liq] = 100_000_000.0
+        fm_d_money[c_at_liq] = 10_000_000.0
 
         twse_p_rows = [(c, f'假上市{c[-2:]}', f'{p_raw[c]:.2f}', '100,000,000', '<p> </p>') for c in twse_codes]
         twse_d_rows = [
-            (c, f'假上市{c[-2:]}', f'{d_close[c]:.2f}', '100,000,000', '<p>X</p>' if c in exdiv_f else '<p style= color:red>+</p>')
+            (c, f'假上市{c[-2:]}', f'{d_close[c]:.2f}', f'{int(d_money[c]):,}', '<p>X</p>' if c in exdiv_f else '<p style= color:red>+</p>')
             for c in twse_codes
         ]
         tpex_p_rows = [
@@ -691,7 +714,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
             for c in tpex_codes
         ]
         tpex_d_rows = [
-            (c, f'假上櫃{c[-2:]}', f'{d_close[c]:.2f}', '除權息' if c in exdiv_f else '+2.00', '100,000,000', f'{d_close[c]:.2f}')
+            (c, f'假上櫃{c[-2:]}', f'{d_close[c]:.2f}', '除權息' if c in exdiv_f else '+2.00', f'{int(d_money[c]):,}', f'{d_close[c]:.2f}')
             for c in tpex_codes
         ]
         twt49u_events = [
@@ -716,7 +739,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
                 fm_orig, _ = build_synthetic_finmind_data(
                     twse_codes=twse_codes, tpex_codes=tpex_codes,
                     p_raw_map=p_raw, d_close_map=d_close, d_money_map=d_money,
-                    exdiv_f_map=exdiv_f, fm_p_mode=mode,
+                    exdiv_f_map=exdiv_f, fm_p_mode=mode, fm_d_money_map=fm_d_money,
                 )
                 calls_during_patch = [0]
 
@@ -746,6 +769,14 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
                     self.assertAlmostEqual(actual_ret, expected_ret, places=9, msg=f'{mode} {code}')
                 self.assertAlmostEqual((d_adj[c_tiny] / p_adj[c_tiny] - 1) * 100, 0.0, places=9)
                 self.assertEqual(obj['法人算到'], '2026-12-30')
+                # Ensure monthly revenue data actually populated 偏強 and 偏弱 buckets.
+                for bucket in ('會動', '偏強', '偏弱'):
+                    self.assertEqual(len(obj['新名單'][bucket]), 3, f'{mode} {bucket}')
+                # Official Trading_money controls liquidity threshold (5e7).
+                theme0_members = obj['對答案用']['可比族群']['假族群0']
+                self.assertNotIn(c_below_liq, theme0_members)
+                self.assertIn(c_at_liq, theme0_members)
+                self.assertEqual(len(theme0_members), 4)
                 # Official day-D prices drive BOTH TaiwanStockPriceAdj (+2.0%, not stale +10%/drop)
                 # and TaiwanStockPrice (400 lots * 244.8 * 1000 / 1e8 = 0.9792 -> 1.0, not stale 50.0 -> 0.2).
                 ambush_row = obj['舊四格']['偷偷埋伏（只過籌碼條件）'][0]
@@ -928,10 +959,105 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         }))
         self.assertIn('9989', off['excluded'])
         self.assertIn('9994', off['excluded'])
+        self.assertEqual(off['missing_ref_count'], 2)
         self.assertNotIn('9989', off['d_close'])
         self.assertNotIn('9994', off['d_close'])
         self.assertIn('9990', off['d_close'])
         self.assertIn('9995', off['d_close'])
+
+    def test_finmind_missing_prev_day_exdiv_waits_then_drops_on_final_round(self):
+        urls = make_urls()
+        twse_p, twse_d, tpex_p, tpex_d = self._standard_twse_tpex(5)
+        twse_d[0] = ('9989', '假上市00', '97.00', '100,000,000', '<p>X</p>')
+        off = self.mod.official_day(DAY, PREV_DAY, make_official_pair_router({
+            urls['twse_d']: make_twse_mi(DAY, twse_d, tr_close='25500.00'),
+            urls['twse_p']: make_twse_mi(PREV_DAY, twse_p, tr_close='25000.00'),
+            urls['tpex_d']: make_tpex_quotes(DAY, tpex_d),
+            urls['tpex_p']: make_tpex_quotes(PREV_DAY, tpex_p),
+            urls['twt49u_d']: make_twt49u(DAY, [('9989', '假上市00', '100.00', '95.00', '息')]),
+        }))
+        twse_codes = [f'{9989 + i:04d}' for i in range(5)]
+        tpex_codes = [f'{9994 + i:04d}' for i in range(5)]
+
+        def fake_fm_missing_p(ds, **kw):
+            if ds == 'TaiwanStockPriceAdj' and kw.get('start_date') == PREV_DAY:
+                # Omit 9989 even though official has both P and D closes.
+                return [{'stock_id': c, 'close': 100.0, 'Trading_money': 1e8} for c in twse_codes[1:] + tpex_codes]
+            return []
+
+        fm_wait = self.mod.patch_fm(fake_fm_missing_p, DAY, PREV_DAY, dict(off), final_round=False)
+        with self.assertRaisesRegex(self.mod.NotReady, '1 檔'):
+            fm_wait('TaiwanStockPriceAdj', start_date=DAY)
+
+        off_final = dict(off)
+        fm_drop = self.mod.patch_fm(fake_fm_missing_p, DAY, PREV_DAY, off_final, final_round=True)
+        d_adj_ids = {r['stock_id'] for r in fm_drop('TaiwanStockPriceAdj', start_date=DAY)}
+        d_raw_ids = {r['stock_id'] for r in fm_drop('TaiwanStockPrice', start_date=DAY)}
+        self.assertNotIn('9989', d_adj_ids)
+        self.assertNotIn('9989', d_raw_ids)
+        self.assertIn('9989', off_final['excluded'])
+        self.assertEqual(off_final['missing_ref_count'], 1)
+
+    def test_finmind_base_uses_jcv_brain_fm_with_retry(self):
+        twse_codes, tpex_codes = make_300_codes()
+        all_codes = twse_codes + tpex_codes
+        p_raw = {c: 100.0 for c in all_codes}
+        d_close = {c: 102.0 for c in all_codes}
+        d_money = {c: 100_000_000.0 for c in all_codes}
+        twse_p_rows = [(c, f'假上市{c[-2:]}', '100.00', '100,000,000', '<p> </p>') for c in twse_codes]
+        twse_d_rows = [(c, f'假上市{c[-2:]}', '102.00', '100,000,000', '<p style= color:red>+</p>') for c in twse_codes]
+        tpex_p_rows = [(c, f'假上櫃{c[-2:]}', '100.00', '0.00', '100,000,000', '100.00') for c in tpex_codes]
+        tpex_d_rows = [(c, f'假上櫃{c[-2:]}', '102.00', '+2.00', '100,000,000', '102.00') for c in tpex_codes]
+        fm_fn, _ = build_synthetic_finmind_data(
+            twse_codes=twse_codes, tpex_codes=tpex_codes,
+            p_raw_map=p_raw, d_close_map=d_close, d_money_map=d_money,
+            exdiv_f_map={}, fm_p_mode='unadjusted',
+        )
+
+        def official_handler(path, query):
+            ymd = query.get('date', '')
+            if 'MI_INDEX' in path:
+                return make_twse_mi('2026-12-30', twse_p_rows, tr_close='25100.00') if ymd == '20261230' \
+                    else make_twse_mi(DAY, twse_d_rows, tr_close='25500.00')
+            if 'dailyQuotes' in path:
+                return make_tpex_quotes('2026-12-30', tpex_p_rows) if ymd == '2026/12/30' \
+                    else make_tpex_quotes(DAY, tpex_d_rows)
+            if 'TWT49U' in path:
+                return make_twt49u(DAY, [])
+            return None
+
+        calls = {'TaiwanStockTotalReturnIndex': 0}
+
+        def status_fn(ds, _q):
+            if ds == 'TaiwanStockTotalReturnIndex':
+                calls[ds] += 1
+                if calls[ds] == 1:
+                    return 503
+            return 200
+
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), FakeServerHandler)
+        server.drive = FakeDriveState(ALT_INBOX_ID)
+        server.fm_handler = lambda ds, q: fm_fn(ds, **q)
+        server.fm_status_fn = status_fn
+        server.official_handler = official_handler
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(lambda: (server.shutdown(), server.server_close(), thread.join(timeout=2)))
+        base_url = f'http://127.0.0.1:{server.server_address[1]}'
+
+        wgo = load_module('wgo_retry_mod', OFFICIAL_SCRIPT)
+        brain = wgo._brain()
+        out_dir = self.tmp_dir / 'out-retry'
+        with mock.patch.dict(os.environ, {'FINMIND_TOKEN': FAKE_TOKEN}), \
+                mock.patch.object(wgo, '_is_common_stock', lambda c: bool(re.fullmatch(r'999\d{3}', c))), \
+                mock.patch.object(brain, 'universe', lambda: {str(r['stock_id']): r['stock_name'] for r in brain.fm('TaiwanStockInfo')}), \
+                mock.patch.object(brain.time, 'sleep', lambda _s: None):
+            wgo.main([
+                'groups', '--day', DAY, '--ep', 'EP86', '--out', str(out_dir),
+                '--official-base', base_url, '--finmind-base', f'{base_url}/api/v4/data',
+            ])
+        self.assertEqual(calls['TaiwanStockTotalReturnIndex'], 2)
+        self.assertTrue((out_dir / f'族群名單-EP86-{DAY}.json').is_file())
 
     def test_e2e_cli_weekly_groups_official_and_wrapper(self):
         twse_codes, tpex_codes = make_300_codes()
@@ -1150,6 +1276,66 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('SAME_NAME_DIFFERENT_BYTES', r_d.stdout)
         alert_text = alert_log_d.read_text(encoding='utf-8') if alert_log_d.exists() else ''
         self.assertNotIn(twse_codes[0], r_d.stdout + r_d.stderr + alert_text)
+
+        # Scenario E1: Attempt starts 18:40 and finishes after deadline (310s) with missing ref
+        # -> triggers exactly one catch-up --final-round and succeeds.
+        alt_inbox_e = 'fakeinboxe12345678'
+        with drive.lock:
+            drive.files[alt_inbox_e] = {'id': alt_inbox_e, 'name': alt_inbox_e, 'mimeType': FOLDER_MIME, 'parents': [], 'data': None}
+        state['phase'] = 3
+        alert_log_e = self.tmp_dir / 'alerts-e.jsonl'
+        gdir_e = self.tmp_dir / 'groups-e-catchup'
+        r_e = subprocess.run(
+            [
+                sys.executable, '-I', str(WEEKLY_GROUPS), 'list',
+                '--brain-script', str(harness),
+                '--groups-dir', str(gdir_e),
+                '--finmind-env-file', str(env_file),
+                '--registry', str(reg),
+                '--drive-api-base', base_url,
+                '--drive-credentials', str(creds),
+                '--inbox-folder', alt_inbox_e,
+                '--official-base', base_url,
+                '--finmind-base', f'{base_url}/api/v4/data',
+                '--alert-log', str(alert_log_e),
+                '--day', DAY, '--now', f'{DAY}T18:40:00+08:00',
+                '--clock-step-sec', '600', '--retry-interval-sec', '0', '--sim-work-sec', '310',
+            ],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(r_e.returncode, 0, r_e.stdout + r_e.stderr)
+        self.assertIn('attempt=1', r_e.stdout)
+        self.assertIn('attempt=2', r_e.stdout)
+        self.assertIn('result=DONE', r_e.stdout)
+        self.assertIn('missing_ref=1', r_e.stdout)
+        self.assertFalse(alert_log_e.exists())
+
+        # Scenario E2: Genuinely not ready crossing deadline -> only ONE catch-up attempt (attempt=2), then 1 alert
+        state['phase'] = 0
+        alert_log_e2 = self.tmp_dir / 'alerts-e2.jsonl'
+        gdir_e2 = self.tmp_dir / 'groups-e2-catchup-fail'
+        r_e2 = subprocess.run(
+            [
+                sys.executable, '-I', str(WEEKLY_GROUPS), 'list',
+                '--brain-script', str(harness),
+                '--groups-dir', str(gdir_e2),
+                '--finmind-env-file', str(env_file),
+                '--registry', str(reg),
+                '--drive-api-base', base_url,
+                '--drive-credentials', str(creds),
+                '--inbox-folder', alt_inbox_e,
+                '--official-base', base_url,
+                '--finmind-base', f'{base_url}/api/v4/data',
+                '--alert-log', str(alert_log_e2),
+                '--day', DAY, '--now', f'{DAY}T18:40:00+08:00',
+                '--clock-step-sec', '600', '--retry-interval-sec', '0', '--sim-work-sec', '310',
+            ],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(r_e2.returncode, 1)
+        self.assertIn('attempt=2', r_e2.stdout)
+        self.assertNotIn('attempt=3', r_e2.stdout)
+        self.assertEqual(len([l for l in alert_log_e2.read_text(encoding='utf-8').splitlines() if l.strip()]), 1)
 
     def test_no_undefined_globals_static_check(self):
         src = OFFICIAL_SCRIPT.read_text(encoding='utf-8')
