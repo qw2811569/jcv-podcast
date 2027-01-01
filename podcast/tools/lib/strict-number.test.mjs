@@ -7,7 +7,7 @@ import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import {
-  OFFICIAL_EMPTY_MEANS_ZERO_FIELDS,
+  getOfficialEmptyMeansZeroFields,
   parseOfficialNumber,
   parseTwseSignedPoints,
 } from './strict-number.mjs'
@@ -27,7 +27,7 @@ test('parseOfficialNumber：真的 0 與合法數字原樣解析', () => {
 })
 
 test('parseOfficialNumber：白名單欄位留空／undefined 回 0，且每筆都有理由', () => {
-  const entries = Object.entries(OFFICIAL_EMPTY_MEANS_ZERO_FIELDS)
+  const entries = Object.entries(getOfficialEmptyMeansZeroFields())
   assert.ok(entries.length >= 6)
   for (const [key, spec] of entries) {
     assert.ok(typeof spec.reason === 'string' && spec.reason.trim().length > 0, `${key} 缺理由`)
@@ -52,11 +52,11 @@ test('parseOfficialNumber：白名單欄位留空／undefined 回 0，且每筆�
   )
 })
 
-test('OFFICIAL_EMPTY_MEANS_ZERO_FIELDS：與共用 JSON 完全一致', () => {
+test('getOfficialEmptyMeansZeroFields：與共用 JSON 完全一致', () => {
   const sharedPath = fileURLToPath(new URL('../../data/official-empty-means-zero-fields.json', import.meta.url))
   const shared = JSON.parse(fs.readFileSync(sharedPath, 'utf8'))
   assert.equal(shared.schema_version, 1)
-  assert.deepEqual(OFFICIAL_EMPTY_MEANS_ZERO_FIELDS, shared.fields)
+  assert.deepEqual(getOfficialEmptyMeansZeroFields(), shared.fields)
 })
 
 test('parseOfficialNumber：白名單欄位碰到 null／--／註4／尚未公告 仍必須報錯', () => {
@@ -154,7 +154,7 @@ test('JP-120 懶載入：缺共用白名單 JSON 時，純數字函式照常能�
     assert.equal(mod.parseOfficialNumber('12.5', { table: 'T', field: 'F' }), 12.5)
     assert.throws(() => mod.parseOfficialNumber('', { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' }), /official-empty-means-zero-fields\\.json/)
     assert.throws(() => mod.parseOfficialNumber(undefined, { table: 'corporate_action_event', field: 'cash_dividend', strictNumericType: true }), /official-empty-means-zero-fields\\.json/)
-    assert.throws(() => Object.keys(mod.OFFICIAL_EMPTY_MEANS_ZERO_FIELDS), /official-empty-means-zero-fields\\.json/)
+    assert.throws(() => mod.getOfficialEmptyMeansZeroFields(), /official-empty-means-zero-fields\\.json/)
   `
   const res = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' })
   assert.equal(res.status, 0, `${res.stdout}${res.stderr}`)

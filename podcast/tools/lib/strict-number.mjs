@@ -93,43 +93,13 @@ export const describeValue = (value) =>
  * @typedef {{ cash_dividend: number, stock_dividend_ratio: number, subscription_ratio: number, subscription_price: number }} CorporateActionNumbers
  */
 
-/**
- * 官方規格明確定義「留空代表沒有（即 0）」的欄位白名單。
- * 未列在此表的欄位碰到空字串或 undefined，一律報錯，禁止靠預設值補成 0。
- * 即使列在此表，碰到 `null`、`"--"`、`"尚未公告"`、`"註4"` 等仍一律報錯。
- * @type {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>}
- */
-const emptyMeansZeroTarget = /** @type {Record<string, Readonly<EmptyMeansZeroSpec>>} */ ({})
-function hydrateEmptyMeansZeroTarget() {
-  if (!Object.isFrozen(emptyMeansZeroTarget)) {
-    Object.assign(emptyMeansZeroTarget, getOfficialEmptyMeansZeroFields())
-    Object.freeze(emptyMeansZeroTarget)
-  }
-  return emptyMeansZeroTarget
-}
-
-export const OFFICIAL_EMPTY_MEANS_ZERO_FIELDS = new Proxy(emptyMeansZeroTarget, {
-  get(_target, prop) {
-    return Reflect.get(hydrateEmptyMeansZeroTarget(), prop)
-  },
-  has(_target, prop) {
-    return Reflect.has(hydrateEmptyMeansZeroTarget(), prop)
-  },
-  ownKeys() {
-    return Reflect.ownKeys(hydrateEmptyMeansZeroTarget())
-  },
-  getOwnPropertyDescriptor(_target, prop) {
-    return Reflect.getOwnPropertyDescriptor(hydrateEmptyMeansZeroTarget(), prop)
-  },
-})
-
 const STRICT_PLAIN_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)$/u
 const STRICT_UNIT_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s*(?:元[／/]股|股))?$/u
 
 /**
  * 嚴格解析官方表或結構化財經數值，明確區分三種情況：
  *   1. 真的是 0 或合法數字 → 回傳數值。
- *   2. `OFFICIAL_EMPTY_MEANS_ZERO_FIELDS` 白名單明列的「官方規定留空＝沒有」欄位 → 回傳 0。
+ *   2. `getOfficialEmptyMeansZeroFields()` 白名單明列的「官方規定留空＝沒有」欄位 → 回傳 0。
  *   3. 其他任何讀不懂的值（含 `null`、`"--"`、`"尚未公告"`、`"註4"`、未列白名單的空字串）
  *      → 丟出含表名、欄名與原始值的 Error。
  * @param {unknown} rawValue

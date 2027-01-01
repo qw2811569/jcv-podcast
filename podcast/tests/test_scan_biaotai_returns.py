@@ -983,7 +983,7 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             self.assertIn("official-empty-means-zero-fields.json", js_res.stdout + js_res.stderr)
 
             js_obj = subprocess.run(
-                ["node", "--input-type=module", "-e", f"const m = await import({(lib / 'strict-number.mjs').as_uri()!r}); Object.keys(m.OFFICIAL_EMPTY_MEANS_ZERO_FIELDS)"],
+                ["node", "--input-type=module", "-e", f"const m = await import({(lib / 'strict-number.mjs').as_uri()!r}); m.getOfficialEmptyMeansZeroFields()"],
                 capture_output=True, text=True,
             )
             self.assertNotEqual(js_obj.returncode, 0)
