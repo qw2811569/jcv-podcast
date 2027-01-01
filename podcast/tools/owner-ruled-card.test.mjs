@@ -10,6 +10,11 @@ import { RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT, twseHolidayScheduleYearUrl } fr
 import { combineHolidaySchedules } from './lib/twse-holiday-calendar.mjs'
 
 const tools = import.meta.dirname
+const TEST_PYTHON_BIN = (() => {
+  if (process.env.PODCAST_PYTHON_BIN) return process.env.PODCAST_PYTHON_BIN
+  const found = spawnSync('which', ['python3'], { encoding: 'utf8' })
+  return found.status === 0 ? found.stdout.trim() : ''
+})()
 const OPENAPI_CALENDAR = RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT.source
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -809,7 +814,7 @@ function publicationFixture(t) {
   const url = 'https://www.instagram.com/p/OwnerFixture/'
   const run = (tool, args = [], env = {}) => spawnSync(process.execPath,
     [path.join(f.root, 'tools', `${tool}.mjs`), 'ep66', ...args],
-    { encoding: 'utf8', env: { ...process.env, PATH: `${f.root}/bin:${process.env.PATH}`, ...env } })
+    { encoding: 'utf8', env: { ...process.env, ...(TEST_PYTHON_BIN && !process.env.PODCAST_PYTHON_BIN ? { PODCAST_PYTHON_BIN: TEST_PYTHON_BIN } : {}), PATH: `${f.root}/bin:${process.env.PATH}`, ...env } })
   fs.mkdirSync(path.join(f.root, 'bin'))
   fs.writeFileSync(path.join(f.root, 'slide.jpg'), Buffer.concat([Buffer.from('ffd8', 'hex'), Buffer.from('synthetic image fixture')]))
   const page = `<meta property="og:url" content="https://www.instagram.com/jiucaivoice/p/OwnerFixture/" /><script type="application/json">${JSON.stringify({ code: 'OwnerFixture', carousel_media_count: 1, carousel_media: [{ image_versions2: { candidates: [{ url: 'https://fixture.cdninstagram.com/slide.jpg' }] } }], taken_at: Date.parse('2026-10-26T14:17:25Z') / 1000, user: { username: 'jiucaivoice' } })}</script>`

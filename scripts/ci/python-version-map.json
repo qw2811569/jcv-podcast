@@ -177,6 +177,10 @@
       "version": "3.14",
       "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
     },
+    "podcast/tools/check-pinned-python-tls.py": {
+      "version": "both",
+      "caller": "deploy/cd/release.py preflight (locked Python 3.14; 3.9+ syntax)"
+    },
     "podcast/tools/check_biaotai_issued_shares.py": {
       "version": "3.14",
       "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
@@ -252,6 +256,10 @@
     "podcast/tools/lib/tpex_ledger.py": {
       "version": "both",
       "caller": "podcast/tools/scan_biaotai.py, podcast/tools/prod-check.py"
+    },
+    "podcast/tools/lib/pinned_python.py": {
+      "version": "both",
+      "caller": "deploy/cd/release.py, deploy/cd/replay_gate.py (Python 3.9+ stdlib only)"
     },
     "podcast/tools/lib/transcript-drive-adapter.py": {
       "version": "both",

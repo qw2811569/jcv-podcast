@@ -9,6 +9,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { addCalendarDays as sharedAddCalendarDays } from './calendar-date.mjs'
+import { resolvePinnedPython } from './pinned-python.mjs'
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
@@ -776,7 +777,7 @@ export function ensureAmbushData({
   closeDate,
   calendarAbs = null,
   dataBuilderPath = null,
-  pythonBin = 'python3',
+  pythonBin = /** @type {string | null} */ (null),
   env = process.env,
 }) {
   const root = fs.realpathSync(podcastDir)
@@ -852,6 +853,19 @@ export function ensureAmbushData({
     }
   }
 
+  /** @type {string} */
+  let effectivePython
+  try {
+    effectivePython = resolvePinnedPython({ pythonBin, env, podcastDir: root })
+  } catch (error) {
+    return {
+      ok: false,
+      status: 'DATA_UNAVAILABLE',
+      code: 'PINNED_PYTHON_MISSING',
+      message: error instanceof Error ? error.message : String(error),
+    }
+  }
+
   const airDate = selectionDate ?? closeDate
   const cacheDirAbs = contained(root, `${WRITER_PICKS_ROOT}/ambush-cache`)
   const tmpRel = `${AMBUSH_DATA_DIR_REL}/.building-${closeDate}-${process.pid}`
@@ -860,7 +874,6 @@ export function ensureAmbushData({
   fs.mkdirSync(cacheDirAbs, { recursive: true })
   if (fs.existsSync(tmpAbs)) fs.rmSync(tmpAbs, { recursive: true, force: true })
   fs.mkdirSync(tmpAbs, { recursive: true })
-
   try {
     const builderArgs = [
       '-I', builderAbs,
@@ -871,7 +884,7 @@ export function ensureAmbushData({
       '--deadline-seconds', '300',
       ...(calendarAbs ? ['--holidays', calendarAbs] : []),
     ]
-    const run = spawnSync(pythonBin, builderArgs, {
+    const run = spawnSync(effectivePython, builderArgs, {
       cwd: root,
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
@@ -1033,7 +1046,7 @@ export function runAmbushPicksChecker({
   scriptAbs,
   checkerToolPath = null,
   allowFinancialFallback = false,
-  pythonBin = 'python3',
+  pythonBin = /** @type {string | null} */ (null),
   env = process.env,
 }) {
   const root = fs.realpathSync(podcastDir)
@@ -1063,6 +1076,23 @@ export function runAmbushPicksChecker({
   }
   const toolBytes = fs.readFileSync(toolAbs)
   const toolRef = { role: 'VERIFIER_TOOL', path: toolRel, sha256: sha(toolBytes) }
+
+  /** @type {string} */
+  let effectivePython
+  try {
+    effectivePython = resolvePinnedPython({ pythonBin, env, podcastDir: root })
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error)
+    const missingPath = /** @type {{ pythonPath?: string }} */ (error)?.pythonPath ?? ''
+    return {
+      ok: false,
+      status: 'DATA_UNAVAILABLE',
+      code: 'PINNED_PYTHON_MISSING',
+      tool_ref: toolRef,
+      errors: [{ code: 'PINNED_PYTHON_MISSING', field: 'Python 執行檔', got: missingPath, expected: '鎖定 Python', message: msg }],
+      unverified: [],
+    }
+  }
 
   // Major 2: When official financials failed even after refetch, copy manifest +
   // market + events (+ optional news) into a temp directory WITHOUT financials CSV
@@ -1125,7 +1155,6 @@ export function runAmbushPicksChecker({
     }
     effectiveDataDirAbs = fallbackTmpDir
   }
-
   let run
   try {
     const args = [
@@ -1136,7 +1165,7 @@ export function runAmbushPicksChecker({
       ...(allowFinancialFallback ? [] : ['--全套']),
       '--json',
     ]
-    run = spawnSync(pythonBin, args, {
+    run = spawnSync(effectivePython, args, {
       cwd: root,
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
@@ -1462,7 +1491,7 @@ export async function verifyWriterPicks({
   priorYearCalendar = null,
   checkerToolPath = null,
   dataBuilderPath = null,
-  pythonBin = 'python3',
+  pythonBin = /** @type {string | null} */ (null),
   env = process.env,
 }) {
   const root = fs.realpathSync(podcastDir)
@@ -2321,7 +2350,7 @@ export async function runWriterPicks(options = {}) {
     priorYearCalendar = null,
     checkerToolPath = null,
     dataBuilderPath = null,
-    pythonBin = 'python3',
+    pythonBin = /** @type {string | null} */ (null),
     transport = null,
     env = process.env,
     notify = sendOpsAlert,

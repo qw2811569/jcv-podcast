@@ -1,0 +1,65 @@
+[
+  {
+    "name": "normal",
+    "pinned_python": "<EXEC>",
+    "env": {},
+    "expect_ok": true,
+    "expect_path": "<EXEC>"
+  },
+  {
+    "name": "trailing_space",
+    "pinned_python": "<EXEC> ",
+    "env": {},
+    "expect_ok": false,
+    "expect_code": "PINNED_PYTHON_MISSING"
+  },
+  {
+    "name": "relative_path",
+    "pinned_python": "relative/python3",
+    "env": {},
+    "expect_ok": false,
+    "expect_code": "PINNED_PYTHON_MISSING"
+  },
+  {
+    "name": "missing_file",
+    "pinned_python": "<MISSING>",
+    "env": {},
+    "expect_ok": false,
+    "expect_code": "PINNED_PYTHON_MISSING"
+  },
+  {
+    "name": "env_override_set",
+    "pinned_python": "<MISSING>",
+    "env": { "PODCAST_PYTHON_BIN": "<EXEC>" },
+    "expect_ok": true,
+    "expect_path": "<EXEC>"
+  },
+  {
+    "name": "env_override_empty",
+    "pinned_python": "<EXEC>",
+    "env": { "PODCAST_PYTHON_BIN": "" },
+    "expect_ok": false,
+    "expect_code": "PINNED_PYTHON_MISSING"
+  },
+  {
+    "name": "env_override_trailing_space",
+    "pinned_python": "<EXEC>",
+    "env": { "PODCAST_PYTHON_BIN": "<EXEC> " },
+    "expect_ok": false,
+    "expect_code": "PINNED_PYTHON_MISSING"
+  },
+  {
+    "name": "env_override_whitespace",
+    "pinned_python": "<EXEC>",
+    "env": { "PODCAST_PYTHON_BIN": "   " },
+    "expect_ok": false,
+    "expect_code": "PINNED_PYTHON_MISSING"
+  },
+  {
+    "name": "non_executable",
+    "pinned_python": "<NONEXEC>",
+    "env": {},
+    "expect_ok": false,
+    "expect_code": "PINNED_PYTHON_MISSING"
+  }
+]

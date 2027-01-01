@@ -107,7 +107,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "980f436fa08a1238a7d6267f9c54acac423e2bad90f9a40f8a05c6bd6096df8e"
+      "sha256": "0f1e994679175ec69dae1fe99d387b24b5f1048b443057b35dd34fe046065c7e"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -411,7 +411,7 @@
     },
     {
       "path": "podcast/tools/check-card-source-alignment.mjs",
-      "sha256": "fc6b752abeafe8090c0c61b049d31122a07294cb4fefa35bbcc96ce767652e0b"
+      "sha256": "cae81c66b91ec3aa5d24110b56c4fbde322f950db78c94225451043a6dc5e21c"
     },
     {
       "path": "podcast/tools/check-cowork-brief.mjs",
@@ -419,7 +419,7 @@
     },
     {
       "path": "podcast/tools/check-cowork-staged.mjs",
-      "sha256": "90a8785d43a7c28c1f3d0b9c4327d856643c3c280acac0688406e041434b5895"
+      "sha256": "7556cf0d9e21337fdd8a767d03d5df32784ad7019768eabc107260a86259ef70"
     },
     {
       "path": "podcast/tools/check-cowork-style.mjs",
@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-drive-receive-ambush-format.mjs",
-      "sha256": "c99d78d469f6625b3c9735b9f51b33a7c1937f0ff29297f04e44fd768fffff1b"
+      "sha256": "b73c58d78f6ca62ea91abe104223e02fdb6930c485d0b008e2f479c18757ad5b"
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
@@ -500,6 +500,10 @@
     {
       "path": "podcast/tools/check-node-runtime-callsites.mjs",
       "sha256": "b6fd36e35bd29b1ef402b86b801c52ce00be4f0606484f0f86f4c01d5b3e9f6f"
+    },
+    {
+      "path": "podcast/tools/check-pinned-python-tls.py",
+      "sha256": "d9f88da8876c1ff3f07cff9cfd88ed8cee51819817735c40a8c6a72e92203938"
     },
     {
       "path": "podcast/tools/check-post-close-scheduler.mjs",
@@ -911,7 +915,7 @@
     },
     {
       "path": "podcast/tools/lib/drive_api_uploader.py",
-      "sha256": "c894c7de0724666a4aa6008451ad2b61faa3d91008fc7b135ed5f38ac4f91111"
+      "sha256": "d1472079fe5e361c91e61930e39f7c34a3f1e1fe96c3b62b2e8d723af9854c63"
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",
@@ -1071,7 +1075,7 @@
     },
     {
       "path": "podcast/tools/lib/instagram-publication.mjs",
-      "sha256": "330d26fa07fb993fd8e85884f3324e1df16435826509c53c42181b2ffd3ba45d"
+      "sha256": "af71a86036f8dacf0d8d893d7ee4ba7be957f6d57cd07c480e5b958536c23526"
     },
     {
       "path": "podcast/tools/lib/lane-health-watch.mjs",
@@ -1120,6 +1124,18 @@
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
       "sha256": "34d5a4ec4c46dd748c9418d4204ac32bb568535a5e5831ac73c2b8ab2d565f60"
+    },
+    {
+      "path": "podcast/tools/lib/pinned-python.json",
+      "sha256": "16748f753a877d01d5d218c9c89a2c41500e0cedc2b8965dfb064163d3be3a14"
+    },
+    {
+      "path": "podcast/tools/lib/pinned-python.mjs",
+      "sha256": "cf16f27bf75507a53cae8172aaffae1477276a116d8fe0a18188306dc1e351d3"
+    },
+    {
+      "path": "podcast/tools/lib/pinned_python.py",
+      "sha256": "8323b40892d29ba02bc64cf2bc3abaca081d4197f74b8a38aaa6d4b000ea0da0"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1183,7 +1199,7 @@
     },
     {
       "path": "podcast/tools/lib/post-transcript-voice.mjs",
-      "sha256": "aa77ebbd0b3feb3316c0ead31f6c290deb5cc1cc94845676919600fa7953d738"
+      "sha256": "876ca67365a643e3d6aa16269e5aee1f9d7c7ab22621d0d5f36691b1cd7bc273"
     },
     {
       "path": "podcast/tools/lib/postclose-step-result.mjs",
@@ -1411,7 +1427,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "574689b45a4b2613d7048c58ed89f6a92e2a5d991706c8912b5632e593b57335"
+      "sha256": "a183ac417a0e619e28f7a35db60d99c6609a7622d8403f9998b240e3f5e94c85"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
@@ -1546,6 +1562,10 @@
       "sha256": "b063f9ad1421df85ead6e3baba1aa92bbdaf41d85fbcabb805b3d5f1f72e82db"
     },
     {
+      "path": "podcast/tools/lib/tls-alert-hint.mjs",
+      "sha256": "98ec86859df476a9e5eeb938628e449a39f34db4eaf62542947028f3126abda5"
+    },
+    {
       "path": "podcast/tools/lib/tpex-corporate-actions.mjs",
       "sha256": "b5cb0e250a3791681d666ba59953d359bffefdda1352047b8717ea35c24a853b"
     },
@@ -1655,11 +1675,11 @@
     },
     {
       "path": "podcast/tools/podcast-biaotai-preview.mjs",
-      "sha256": "def245b5cc42323af40bebef54a62c1fd836bc0ab0be8867cd358ad4ad96b4bf"
+      "sha256": "41f6f48dab7b8c6e23f51c2134ca5f73230ca574a5f5e4a8580136c5eac7b4da"
     },
     {
       "path": "podcast/tools/podcast-recording-preflight.mjs",
-      "sha256": "d08d6afabfed9818a2df792e255233976978534b8c71d05a97a73b394b301abb"
+      "sha256": "6b0196e83fdb9319418bbe06d50b233f14eaac00885e3a76751ab81b42aee4bc"
     },
     {
       "path": "podcast/tools/podcast-release-trigger.sh",
@@ -1827,7 +1847,7 @@
     },
     {
       "path": "podcast/tools/run-cowork-handoff.mjs",
-      "sha256": "fc1804f57b0edbfe46bf7552a584102c9cf936b150d267457ec846bb6e5ce6a2"
+      "sha256": "4d2d71aff397086b968ff1aa6c524f9f8fde95693a33191ab8622e7feee48e39"
     },
     {
       "path": "podcast/tools/run-cowork-intake-job.mjs",
@@ -1839,7 +1859,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "5ef8353726ae1c6e26479d895c1a1be5b7af86902ef25e1e4b252790949d89c1"
+      "sha256": "5248715348549483896085a017eda5d6b4b8576f186ca1b8a25cd4982725f9c0"
     },
     {
       "path": "podcast/tools/run-mac-health-lane.sh",
@@ -1851,7 +1871,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-author-job.mjs",
-      "sha256": "c434dfa7f5bd4dd585ea4036afb52b55111587f63c865092cf6782f88e9f662a"
+      "sha256": "5fef1d1ab7a72623fe5b4120262cbd6f99b3ca0ab84ac6420cf23bc31a7a24fb"
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
@@ -1879,7 +1899,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "edd2014e0d6ce52c136a2f0c92229d735793600d8ff6ad67be1cff35804aaa0d"
+      "sha256": "896bed876284c5dff758ca1d423c82c0e5ad7417bb0db465d3f2957826f44f63"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",
@@ -1899,7 +1919,7 @@
     },
     {
       "path": "podcast/tools/run-slot.mjs",
-      "sha256": "3426a9b1d233b1f05116197b08cc22b8cf752d3ee79630cd2a007f629bb47324"
+      "sha256": "f570d57633068de0f2f3ef9e6a922f957f3e659f95a13f3a115deb8356f75d83"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
@@ -1911,7 +1931,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "ee65649b647372eb4a6ef03590f8c99244181fdff26f0e005344b8c4f783702f"
+      "sha256": "75b14056bda5154b979e2ddc3a5e8edbf3f54a72423dbdc29707791aa3938f9b"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",
@@ -1935,7 +1955,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "7553c05fefbe3f6579de8b5d2e3ff68eff10b3a9cd2eaec3c776686fa18cea4a"
+      "sha256": "efaf1f45b319bce3aaaf59dac74307702cb06beded99c04d549d34b8bcedb4eb"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",

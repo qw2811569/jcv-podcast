@@ -1,0 +1,27 @@
+{
+  "schema": "jcv-podcast-pinned-python/v1",
+  "pinned_python": "/Volumes/JCV-Projects/runtime/_toolchains/python-3.14.11-ca1/bin/python3.14",
+  "env_override": "PODCAST_PYTHON_BIN",
+  "tls_hosts": {
+    "formal-root": [
+      "www.twse.com.tw",
+      "openapi.twse.com.tw",
+      "www.tpex.org.tw",
+      "mopsfin.twse.com.tw",
+      "mopsov.twse.com.tw",
+      "www.googleapis.com",
+      "oauth2.googleapis.com",
+      "open.firstory.me",
+      "www.instagram.com"
+    ],
+    "drive-feed": [
+      "www.twse.com.tw",
+      "openapi.twse.com.tw",
+      "www.tpex.org.tw",
+      "mopsov.twse.com.tw",
+      "www.googleapis.com",
+      "oauth2.googleapis.com",
+      "api.finmindtrade.com"
+    ]
+  }
+}

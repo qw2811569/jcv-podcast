@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import secrets
 import signal
 import subprocess
@@ -33,7 +34,6 @@ RESULT_SCHEMA = "jcv.podcast-replay-result/v1"
 RECEIPT_SCHEMA = "jcv.podcast-replay/v1"
 PENDING_SCHEMA = "jcv.podcast-replay-pending/v1"
 DEFAULT_EPISODES = ("EP82", "EP83", "EP84")
-DEFAULT_REPLAY_PYTHON = "/opt/homebrew/bin/python3"
 DEFAULT_REPLAY_SCRIPT = "/Volumes/JCV-Projects/tools/replay/replay.py"
 DEFAULT_REPLAY_WORK_DIR = "/Volumes/JCV-Projects/tmp/replay"
 DEFAULT_RECEIPTS_DIR = "/Volumes/JCV-Projects/tools/replay-receipts"
@@ -72,10 +72,19 @@ def _acquire_replay_lock(work_dir: Path, target: str):
             os.close(fd)
 
 
-def _default_python_bin() -> str:
-    if os.path.isfile(DEFAULT_REPLAY_PYTHON) and os.access(DEFAULT_REPLAY_PYTHON, os.X_OK):
-        return DEFAULT_REPLAY_PYTHON
-    return sys.executable
+def _resolve_replay_python(source_dir: Path) -> str:
+    fallback_root = Path(__file__).resolve().parents[2]
+    for candidate_root in (source_dir, fallback_root):
+        mod_path = candidate_root / "podcast/tools/lib/pinned_python.py"
+        if mod_path.is_file() and not mod_path.is_symlink():
+            ns = runpy.run_path(str(mod_path))
+            try:
+                return ns["resolve_pinned_python"](repo_root=candidate_root, notify=False)
+            except ns["PinnedPythonError"] as exc:
+                raise RuntimeError(str(exc)) from None
+    msg = "PINNED_PYTHON_MISSING: 找不到 podcast/tools/lib/pinned_python.py（不退回 Homebrew）"
+    print(msg, file=sys.stderr)
+    raise RuntimeError(msg)
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -567,10 +576,11 @@ def run_gate(args: argparse.Namespace) -> int:
     fresh_rc: int | None = None
     fresh_bytes: bytes | None = None
     if receipt_data is None:
+        python_bin = _resolve_replay_python(source_dir)
         try:
             fresh_rc = _run_replay(
                 replay_script, receipts_dir, target, prev_sha, sha, repo_dir,
-                args.python_bin, float(args.timeout_sec), merged_reasons,
+                python_bin, float(args.timeout_sec), merged_reasons,
             )
         except _ReplayUnfinished as exc:
             return _record_unfinished(unfinished_path, target, prev_sha, sha, exc)
@@ -652,7 +662,6 @@ def main(argv: list[str] | None = None) -> int:
     p_gate.add_argument("--receipts-dir", default=DEFAULT_RECEIPTS_DIR)
     p_gate.add_argument("--repo-dir")
     p_gate.add_argument("--state-dir")
-    p_gate.add_argument("--python-bin", default=_default_python_bin())
     p_gate.add_argument("--timeout-sec", type=float, default=840.0)
 
     args = parser.parse_args(argv)

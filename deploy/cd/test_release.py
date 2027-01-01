@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import argparse
 import builtins
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stderr
 from datetime import datetime, timedelta, timezone
 import errno
 import fcntl
 import hashlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -29,6 +30,7 @@ import time
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+os.environ.setdefault("PODCAST_PYTHON_BIN", sys.executable)
 RELEASE_PY = REPO_ROOT / "deploy" / "cd" / "release.py"
 CD_JSON = REPO_ROOT / "deploy" / "cd.json"
 JCV_OPS_PULLER = Path(os.environ.get("JCV_OPS_PULLER_PATH") or "/Volumes/JCV-Projects/app/jcv-ops/macmini/cd-puller/cd_puller.py")
@@ -197,6 +199,13 @@ sys.stderr.write("RUNTIME_FORMAL_HOST_REQUIRED: simulated non-mac-mini host\\n")
 sys.exit(1)
 """
 
+FIXTURE_TLS_SCRIPTS = {
+    "ok": "#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n",
+    "timeout": "#!/usr/bin/env python3\nimport sys\nprint('www.twse.com.tw｜不通｜TimeoutError: timed out')\nsys.exit(1)\n",
+    "cert": "#!/usr/bin/env python3\nimport sys\nprint('www.twse.com.tw｜不通｜SSLCertVerificationError: Missing Subject Key Identifier')\nsys.exit(2)\n",
+    "cafile": "#!/usr/bin/env python3\nimport sys\nprint('TLS_ENV｜不通｜cafile 不在工具資料夾底下')\nsys.exit(2)\n",
+}
+
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -209,6 +218,7 @@ def _build_source_tree(
     include_old_helper: bool = False,
     add_new_helper: bool = False,
     fail_tick: bool = False,
+    tls_mode: str = "ok",
     compact_manifest: bool = False,
     localize_runtime_root: Path | None = None,
 ) -> None:
@@ -228,6 +238,12 @@ def _build_source_tree(
     tick_path = dest / "podcast" / "tools" / "run-drive-receive-tick.py"
     tick_path.write_text(FIXTURE_TICK_FAIL_PY if fail_tick else FIXTURE_TICK_OK_TEMPLATE.format(), encoding="utf-8")
     os.chmod(str(tick_path), 0o755)
+    tls_path = dest / "podcast" / "tools" / "check-pinned-python-tls.py"
+    tls_script = FIXTURE_TLS_SCRIPTS[tls_mode]
+    if tls_mode != "ok":
+        tls_script = tls_script.replace("import sys", "import sys\nassert sys.argv[1:] == ['formal-root']")
+    tls_path.write_text(tls_script, encoding="utf-8")
+    os.chmod(str(tls_path), 0o755)
 
     if bump_comment:
         trig = dest / "podcast" / "tools" / "post-close-trigger.sh"
@@ -1198,7 +1214,7 @@ class PodcastCdTest(unittest.TestCase):
         doc = (RELEASE_PY.parent / "DEPLOY.md").read_text(encoding="utf-8")
         script = doc.split(f"## {section}、", 1)[1].split("```sh\n", 1)[1].split("\n```", 1)[0]
         env = dict(HOME=str(rt.parent), TMPDIR=str(rt.parent), PATH=os.environ["PATH"], RT=str(rt), PIN=str(pin),
-                   MNT=str(marker), **settings)
+                   MNT=str(marker), PODCAST_PYTHON_BIN=os.environ.get("PODCAST_PYTHON_BIN", sys.executable), **settings)
         return subprocess.run(["/bin/sh", "-c", 'launchctl() { echo "state = not running"; }\n' + script],
                               cwd=REPO_ROOT, env=env, timeout=60, capture_output=True, text=True)
 
@@ -1598,7 +1614,6 @@ class PodcastCdTest(unittest.TestCase):
                     "--replay-script", str(drill_replay_py),
                     "--receipts-dir", str(drill_receipts),
                     "--state-dir", str(drill_rstate),
-                    "--python-bin", sys.executable,
                 ])
                 (drill_src / "deploy/cd.json").write_text(json.dumps(drill_c, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 drill_contract_sha = hashlib.sha256((drill_src / "deploy/cd.json").read_bytes()).hexdigest()
@@ -2006,6 +2021,160 @@ class PodcastCdTest(unittest.TestCase):
             )
             cp = subprocess.run([node_bin, "--input-type=module", "-e", check_js], cwd=str(rt.resolve()), capture_output=True, text=True, check=False)
             self.assertEqual(cp.returncode, 0, cp.stderr)
+
+    def test_retired_python_bin_is_rejected_before_accessing_runtime(self):
+        for command, args in (
+            ("healthcheck", ["--expected-sha", "a" * 40, "--link", "unused"]),
+            ("bootstrap-baseline", ["--source-dir", "unused", "--sha", "a" * 40]),
+        ):
+            with self.subTest(command=command):
+                proc = subprocess.run(
+                    [sys.executable, str(RELEASE_PY), command, "--runtime-root", "unused",
+                     *args, "--python-bin=/unused/python"],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn("--python-bin", proc.stderr)
+                self.assertIn("PODCAST_PYTHON_BIN", proc.stderr)
+
+    def test_healthcheck_uses_pinned_python_and_never_falls_back(self) -> None:
+        def _set_manifest_file(src_dir: Path, rel: str, content: str) -> None:
+            target_file = src_dir / rel
+            target_file.parent.mkdir(parents=True, exist_ok=True)
+            target_file.write_text(content, encoding="utf-8")
+            m_path = src_dir / "deploy" / "vm-runtime-manifest.json"
+            manifest = json.loads(m_path.read_text(encoding="utf-8"))
+            new_sha = _sha256_bytes(target_file.read_bytes())
+            for row in manifest["files"]:
+                if row["path"] == rel:
+                    row["sha256"] = new_sha
+            m_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+        def _set_manifest_pinned_python(src_dir: Path, pinned_path: str) -> None:
+            _set_manifest_file(
+                src_dir,
+                "podcast/tools/lib/pinned-python.json",
+                json.dumps({
+                    "schema": "jcv-podcast-pinned-python/v1",
+                    "pinned_python": pinned_path,
+                    "env_override": "PODCAST_PYTHON_BIN",
+                }) + "\n",
+            )
+
+        sha1 = "a" * 40
+        saved_env = os.environ.pop("PODCAST_PYTHON_BIN", None)
+        saved_disable = os.environ.pop("PODCAST_DISABLE_TELEGRAM_ALERT", None)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                # Case A: host_cfg["python_binary"] points to Homebrew while pinned path is missing
+                # -> must ignore host_cfg.python_binary, stop without notifying, never fall back to Homebrew.
+                src = base / "src"
+                rt = base / "rt"
+                pin_file = base / "mac-pins.env"
+                marker_file = base / ".qop28-maintenance"
+                _setup_runtime_root(rt, pin_file, marker_file)
+                _build_source_tree(src)
+                missing_py = str(base / "no-such-python3.14")
+                _set_manifest_pinned_python(src, missing_py)
+                _populate_live_root_from_source(src, rt, pin_file)
+                os.environ["PODCAST_PYTHON_BIN"] = sys.executable
+                cd_release.cmd_bootstrap_baseline(src, rt, sha1)
+                os.environ.pop("PODCAST_PYTHON_BIN", None)
+
+                alert_log = base / "alert-calls.jsonl"
+                fake_node = base / "fake-node.sh"
+                fake_node.write_text(
+                    "#!/bin/sh\n"
+                    f"printf '%s\\n' \"$*\" >> '{alert_log}'\n"
+                    "exit 0\n",
+                    encoding="utf-8",
+                )
+                os.chmod(str(fake_node), 0o755)
+
+                host_cfg_path = rt / ".cd-host-config.json"
+                host_cfg = json.loads(host_cfg_path.read_text(encoding="utf-8"))
+                real_node_bin = host_cfg["node_binary"]
+                host_cfg["python_binary"] = "/opt/homebrew/bin/python3"
+                host_cfg["node_binary"] = str(fake_node)
+                host_cfg_path.write_text(json.dumps(host_cfg, indent=2) + "\n", encoding="utf-8")
+
+                err = io.StringIO()
+                with redirect_stderr(err), self.assertRaises(cd_release.ReleaseError) as ctx:
+                    cd_release.cmd_healthcheck(rt, sha1, rt / "current")
+                self.assertIn("PINNED_PYTHON_MISSING", err.getvalue())
+                self.assertEqual(ctx.exception.code, "PYTHON_BINARY_NOT_FOUND")
+                self.assertIn("PINNED_PYTHON_MISSING", str(ctx.exception))
+                self.assertFalse(alert_log.exists(), "CD engine owns the notification")
+
+                # Env override passes even while stale host_cfg.python_binary points to Homebrew.
+                host_cfg["node_binary"] = real_node_bin
+                host_cfg_path.write_text(json.dumps(host_cfg, indent=2) + "\n", encoding="utf-8")
+                os.environ["PODCAST_PYTHON_BIN"] = sys.executable
+                ok_env = cd_release.cmd_healthcheck(rt, sha1, rt / "current")
+                self.assertTrue(ok_env["ok"])
+                os.environ.pop("PODCAST_PYTHON_BIN", None)
+
+                # Case B: valid pinned path in pinned-python.json passes with stale host_cfg.python_binary.
+                case_ok = base / "case_ok"
+                src2 = case_ok / "src"
+                rt2 = case_ok / "rt"
+                pin2 = case_ok / "mac-pins.env"
+                marker2 = case_ok / ".qop28-maintenance"
+                _setup_runtime_root(rt2, pin2, marker2)
+                host_cfg2_path = rt2 / ".cd-host-config.json"
+                host_cfg2 = json.loads(host_cfg2_path.read_text(encoding="utf-8"))
+                host_cfg2["python_binary"] = "/opt/homebrew/bin/python3"
+                host_cfg2_path.write_text(json.dumps(host_cfg2, indent=2) + "\n", encoding="utf-8")
+                _build_source_tree(src2)
+                _set_manifest_pinned_python(src2, sys.executable)
+                _populate_live_root_from_source(src2, rt2, pin2)
+                cd_release.cmd_bootstrap_baseline(src2, rt2, sha1)
+                ok_pinned = cd_release.cmd_healthcheck(rt2, sha1, rt2 / "current")
+                self.assertTrue(ok_pinned["ok"])
+        finally:
+            if saved_env is not None:
+                os.environ["PODCAST_PYTHON_BIN"] = saved_env
+            if saved_disable is not None:
+                os.environ["PODCAST_DISABLE_TELEGRAM_ALERT"] = saved_disable
+
+    def test_preflight_tls_failure_blocks_install_while_rollback_still_succeeds(self) -> None:
+        sha1, sha2 = "a" * 40, "b" * 40
+        with tempfile.TemporaryDirectory(prefix="p3-cd-tls-") as tmp:
+            base = Path(tmp)
+            src1, rt = base / "src1", base / "rt"
+            pin_file, marker_file = base / "mac-pins.env", base / ".qop28-maintenance"
+            _build_source_tree(src1)
+            _setup_runtime_root(rt, pin_file, marker_file)
+            _populate_live_root_from_source(src1, rt, pin_file)
+            self.assertTrue(cd_release.cmd_bootstrap_baseline(src1, rt, sha1)["ok"])
+
+            for mode, exp_rc, exp_text in (
+                ("timeout", cd_release.EXIT_BUSY, "www.twse.com.tw"),
+                ("cert", 1, "www.twse.com.tw"),
+                ("cafile", 1, "cafile"),
+            ):
+                src_case = base / f"src-{mode}"
+                _build_source_tree(src_case, tls_mode=mode)
+                err = io.StringIO()
+                with redirect_stderr(err):
+                    rc = cd_release.main(["preflight", "--source-dir", str(src_case), "--runtime-root", str(rt), "--prev-sha", sha1])
+                self.assertEqual(rc, exp_rc, f"{mode}: {err.getvalue()}")
+                self.assertIn(exp_text, err.getvalue())
+
+            rel1, rel2 = rt / "releases" / sha1, rt / "releases" / sha2
+            src_cert = base / "src-cert"
+            cd_release.cmd_prepare(src_cert, rt, rel2, sha2)
+            self.assertTrue(cd_release.cmd_activate(rt, rel2, rt / "current", prev_sha=sha1)["ok"])
+            self.assertTrue(cd_release.cmd_healthcheck(rt, sha2, rt / "current")["ok"])
+
+            saved_env = os.environ.pop("PODCAST_PYTHON_BIN", None)
+            try:
+                rb = cd_release.cmd_rollback(rt, rel1, rt / "current")
+                self.assertEqual(rb["status"], "ROLLED_BACK")
+            finally:
+                if saved_env is not None:
+                    os.environ["PODCAST_PYTHON_BIN"] = saved_env
 
 
 if __name__ == "__main__":

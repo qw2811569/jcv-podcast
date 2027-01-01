@@ -1,12 +1,16 @@
 #!/usr/bin/env node
-// 完整候選稿落地後由 drive-receive 觸發。定時入口只提醒，不覆蓋收稿檢查結果。
+// 完整候選稿落地後由 drive-receive 觸發。定時入口檢查憑證並提醒，不覆蓋收稿檢查結果。
 // READY 只表示收件與預檢項目齊，不代表可錄。
 import { sha256 } from './lib/sha256.mjs'
 import fs from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
+import { resolvePinnedPython } from './lib/pinned-python.mjs'
+import { TLS_CERT_HINT, tlsCertHint } from './lib/tls-alert-hint.mjs'
+import { sendOpsAlert } from './send-ops-alert.mjs'
 import { isOfficialNoDataResponse } from './lib/market-fetch.mjs'
 import { ambiguousPriorFridayMessage, resolvePriorFriday } from './lib/previous-friday.mjs'
 import { recordingNotionWriter, readLocalConfiguration } from './lib/workspace-roots.mjs'
@@ -344,14 +348,55 @@ export async function runRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, 
   return result.status === 'READY' ? 0 : 1
 }
 
+// Run once per timer even when the draft is not due or has already been checked.
+async function checkScheduledTls({ podcastDir, now, notify, log, env, runTls, tlsTransport }) {
+  let result
+  try {
+    const python = resolvePinnedPython({ podcastDir, env, notify: false })
+    const script = fileURLToPath(new URL('./check-pinned-python-tls.py', import.meta.url))
+    result = runTls(python, ['-I', '-B', script, 'formal-root'], {
+      encoding: 'utf8', timeout: 60_000, killSignal: 'SIGKILL', env: { PATH: '/usr/bin:/bin' },
+    })
+  } catch (error) {
+    result = { error }
+  }
+  const lines = String(result.stdout ?? '').split(/\r?\n/u)
+  const failed = lines.filter(line => line.includes('｜不通｜'))
+  const certs = failed.filter(line => tlsCertHint(line)).map(line => line.split('｜')[0]).sort()
+  if (!certs.length) {
+    if (result.error?.code === 'ETIMEDOUT' || (result.status === 1 && failed.length)) {
+      log(`TLS 連不上：${failed.join('；') || '逾時'}`)
+      return
+    }
+    if (result.status === 0 && lines.some(line => line.includes('｜通｜ok')) && !failed.length) return
+  }
+  const title = certs.length ? TLS_CERT_HINT : '憑證檢查沒跑起來'
+  const reason = result.error?.code ?? result.signal ?? `exit=${result.status ?? 'unknown'}`
+  const body = certs.length ? certs.join('、') : (failed.join('；') || reason)
+  log(`TLS ${title} ${body}`)
+  if (!notify) return
+  try {
+    const sent = await sendOpsAlert({ podcastDir, title, body, env, now, transport: tlsTransport,
+      once: true, dedupBody: `${taipeiDate(now)} ${body}` })
+    log(`TLS notify: ${sent.action}`)
+  } catch {
+    log('TLS notify: send_failed')
+  }
+}
+
 export async function runRecordingPreflightCli({ argv = process.argv.slice(2), podcastDir = DEFAULT_PODCAST_DIR,
-  notify = notifyLaneResult, now = new Date(), log = console.log } = {}) {
-  if (argv.includes('--no-notify')) notify = null
+  notify = notifyLaneResult, now = new Date(), log = console.log,
+  env = process.env, runTls = spawnSync, tlsTransport = null } = {}) {
+  if (argv.includes('--no-notify')) {
+    notify = null
+    argv = argv.filter(arg => arg !== '--no-notify')
+  }
   if (argv[0] === '--received') {
     const received = receivedDraft(podcastDir, argv[1], argv[2], argv[3])
     // The receive tick only needs a status. Never copy personal questions into its log.
     return runRecordingPreflight({ podcastDir, now, notify, received, log })
   }
+  await checkScheduledTls({ podcastDir, now, notify, log, env, runTls, tlsTransport })
   // Timers must neither recheck a received draft nor overwrite its evidence.
   const airDate = targetAirDate(now)
   let delivered = null

@@ -60,6 +60,15 @@ const jsonBuf = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf
 if (!process.env.PODCAST_DRIVE_FEED_RUNS) {
   process.env.PODCAST_DRIVE_FEED_RUNS = path.join(os.tmpdir(), `jp101-empty-runs-${process.pid}`)
 }
+// GitHub CI does not have the locked toolchain path; supply host Python only in test setup.
+const TEST_PYTHON_BIN = (() => {
+  if (process.env.PODCAST_PYTHON_BIN) return process.env.PODCAST_PYTHON_BIN
+  const found = spawnSync('which', ['python3'], { encoding: 'utf8' })
+  return found.status === 0 ? found.stdout.trim() : ''
+})()
+if (!process.env.PODCAST_PYTHON_BIN && TEST_PYTHON_BIN) {
+  process.env.PODCAST_PYTHON_BIN = TEST_PYTHON_BIN
+}
 
 async function withMockDateNow(nowOrFn, run) {
   const realDateNow = Date.now
@@ -5106,4 +5115,46 @@ test('JP-124 R3: v1.0.2/v1.0.3 原模式逐 byte 相同與次週交易日共用�
     assert.equal(shared.tradingDates[0], win.entry_date)
     assert.equal(shared.tradingDates.at(-1), win.exit_date)
   }
+})
+
+test('ensureAmbushData 與 runAmbushPicksChecker 找不到指定 Python 時回 PINNED_PYTHON_MISSING 且不留暫存目錄', async (t) => {
+  const f = makeTempPodcast(t)
+  writeFakePythonTools(f.root)
+  const missingPy = path.join(f.root, 'does-not-exist-python3.14')
+  const { ensureAmbushData, runAmbushPicksChecker } = await import('./lib/research-mainline-writer-picks.mjs')
+
+  const dataRes = ensureAmbushData({
+    podcastDir: f.root,
+    episode: 'ep86',
+    selectionDate: '2027-01-01',
+    closeDate: '2026-12-31',
+    pythonBin: missingPy,
+    env: { PODCAST_DISABLE_TELEGRAM_ALERT: '1' },
+  })
+  assert.equal(dataRes.ok, false)
+  assert.equal(dataRes.code, 'PINNED_PYTHON_MISSING')
+  assert.match(dataRes.message, /不退回 Homebrew/)
+  assert.equal(fs.existsSync(path.join(f.root, 'data/ambush-data/.building-2026-12-31-' + process.pid)), false)
+
+  writeSyntheticAmbushData(f.root)
+  const dataDir = path.join(f.root, 'data/ambush-data/2026-12-31')
+  const reviewPath = path.join(f.root, 'review.md')
+  const scriptPath = path.join(f.root, 'script.md')
+  fs.writeFileSync(reviewPath, '# r\n')
+  fs.writeFileSync(scriptPath, '# s\n')
+  const beforeTmp = new Set(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('jp89-nofin-')))
+  const chkRes = runAmbushPicksChecker({
+    podcastDir: f.root,
+    dataDirAbs: dataDir,
+    reviewAbs: reviewPath,
+    scriptAbs: scriptPath,
+    allowFinancialFallback: true,
+    pythonBin: missingPy,
+    env: { PODCAST_DISABLE_TELEGRAM_ALERT: '1' },
+  })
+  assert.equal(chkRes.ok, false)
+  assert.equal(chkRes.code, 'PINNED_PYTHON_MISSING')
+  assert.equal(chkRes.errors[0].code, 'PINNED_PYTHON_MISSING')
+  const afterTmp = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('jp89-nofin-') && !beforeTmp.has(n))
+  assert.deepEqual(afterTmp, [])
 })
