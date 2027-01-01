@@ -339,7 +339,7 @@
     },
     {
       "path": "podcast/tools/build-ambush-data.py",
-      "sha256": "642df482b04975c986a51ebf704c5af3d72ef7a3ee0fd6e3c44a34578ca90010"
+      "sha256": "a8392faea9f3a72255f2809ec55d201481308a06d6a89838440cf4212a3bf5b7"
     },
     {
       "path": "podcast/tools/build-corporate-action-ledger.mjs",
