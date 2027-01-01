@@ -183,4 +183,31 @@ class ReaderTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '^REGISTRY_DATE_OR_SLOT_MISMATCH$'):
                 m.collect({'episode': 'ep86', 'air_date': '2027-01-08', 'slot': 'fri'}, mac_local=True)
 
+    def test_jp136_no_trading_week_keeps_receipt_and_skips_scorecard_plan(self):
+        self.registry = {'active_episode': 'ep90', 'episodes': {
+            'ep90': {'episode': 90, 'air_date': '2027-02-10', 'slot_type': 'wed', 'status': 'in_production'}}}
+        self.write('episode-registry.json', json.dumps(self.registry).encode())
+        self.write('ep90/cowork/brief.research.json', b'{}')
+        receipt = {'episode': 'ep90', 'status': 'NO_TRADING_WEEK',
+                   'window': {'nominal_tuesday': '2027-02-09', 'week_start': '2027-02-01', 'end': '2027-02-01'}}
+        self.write('ep90/weekly-scorecard-delivery.json', json.dumps(receipt).encode())
+        self.write('ep90/deliverables.json', json.dumps({'artifacts': {
+            'weekly_scorecard': '每週對帳單/EP90-每週對帳單-{window_end}.jpg',
+            'sector_board': '本週族群榜/EP90-本週族群榜-2027-02-01.jpg',
+        }}).encode())
+        snap = m.collect({'episode': 'ep90', 'air_date': '2027-02-10', 'slot': 'wed'})
+        self.assertIn('ep90/weekly-scorecard-delivery.json', snap['card_plan_paths'])
+        self.assertNotIn('ep90/weekly-scorecard-2027-02-01-data.json', snap['card_plan_paths'])
+        self.assertNotIn('ep90/weekly-scorecard-2027-02-01-data.csv', snap['card_plan_paths'])
+        self.assertNotIn('ep90/每週對帳單/EP90-每週對帳單-2027-02-01.jpg', snap['card_plan_paths'])
+        self.assertIn('ep90/本週族群榜/EP90-本週族群榜-2027-02-01.jpg', snap['card_plan_paths'])
+        # Normal (non-NO_TRADING_WEEK) receipt still plans scorecard data/template;
+        # episode and nominal_tuesday validation lives in JS scorecard-window.mjs.
+        receipt = {'episode': 'ep90', 'status': 'CARD_READY',
+                   'window': {'nominal_tuesday': '2027-02-09', 'week_start': '2027-02-01', 'end': '2027-02-01'}}
+        self.write('ep90/weekly-scorecard-delivery.json', json.dumps(receipt).encode())
+        snap_normal = m.collect({'episode': 'ep90', 'air_date': '2027-02-10', 'slot': 'wed'})
+        self.assertIn('ep90/weekly-scorecard-2027-02-01-data.json', snap_normal['card_plan_paths'])
+        self.assertIn('ep90/每週對帳單/EP90-每週對帳單-2027-02-01.jpg', snap_normal['card_plan_paths'])
+
 if __name__=='__main__':unittest.main()

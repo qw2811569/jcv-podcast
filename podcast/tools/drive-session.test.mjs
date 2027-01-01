@@ -2702,3 +2702,174 @@ test('JP-122 extra: START-HERE daily lines include turnover_ntd in 億 with own 
   assert.ok(noIdx.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 4,695.1 億（抓取 不明，抓取時間不明）'), noIdx)
   assert.ok(noIdx.includes('2026-12-30：上櫃投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 1,536.0 億（抓取 不明，抓取時間不明）'), noIdx)
 })
+
+test('JP-136 Wednesday NO_TRADING_WEEK is not a gap and START-HERE states no trading week', () => {
+  const makeWedNoTrading = (receipt) => {
+    const s = wedNumbersSnapshot({ date: '2027-02-10', dataAsOf: '2027-02-01', episode: 'ep90', withBrief: true })
+    s.files = s.files.filter(row => !row.path.includes('weekly-scorecard-'))
+    addJson(s, 'ep90/weekly-scorecard-delivery.json', receipt)
+    return s
+  }
+  const validReceipt = {
+    episode: 'ep90',
+    status: 'NO_TRADING_WEEK',
+    window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+  }
+  run(makeWedNoTrading(validReceipt), { dataAsOf: '2027-02-01', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    assert.ok(!m.other_gaps.some(g => g.includes('weekly-scorecard-')), JSON.stringify(m.other_gaps))
+    assert.ok(!m.card_materials_gaps.some(g => g.includes('weekly-scorecard-')), JSON.stringify(m.card_materials_gaps))
+    assert.ok(m.files.some(f => f.source === 'ep90/weekly-scorecard-delivery.json'))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    const firstScreen = note.split('\n## 本集固定單元')[0]
+    assert.ok(firstScreen.includes('這一週沒有開盤，沒有對帳單'), firstScreen)
+    assert.ok(!firstScreen.includes('對帳單已附'), firstScreen)
+    assert.ok(!firstScreen.includes('weekly-scorecard-'), firstScreen)
+  } })
+
+  // Negative cases: wrong nominal_tuesday or wrong episode must remain a gap.
+  for (const bad of [
+    { ...validReceipt, window: { ...validReceipt.window, nominal_tuesday: '2027-02-02' } },
+    { ...validReceipt, episode: 'ep89' },
+  ]) {
+    run(makeWedNoTrading(bad), { dataAsOf: '2027-02-01', deadlineReached: true, inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      assert.ok(m.other_gaps.some(g => g.includes('weekly-scorecard-delivery.json')), JSON.stringify(m.other_gaps))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const firstScreen = note.split('\n## 本集固定單元')[0]
+      assert.ok(!firstScreen.includes('這一週沒有開盤，沒有對帳單'), firstScreen)
+    } })
+  }
+})
+
+test('JP-136 supplement receiving valid NO_TRADING_WEEK clears pack 1 scorecard gaps without dropping other gaps', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp136-sup-ntw-'))
+  try {
+    const baseSnap = wedNumbersSnapshot({ date: '2027-02-10', dataAsOf: '2027-02-01', episode: 'ep90', withBrief: true })
+    baseSnap.files = baseSnap.files.filter(row => !row.path.includes('weekly-scorecard-') && row.path !== 'ep90/recording-binding.json')
+    baseSnap.card_gaps = [
+      ...(baseSnap.card_gaps ?? []),
+      'ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg:missing',
+      'ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg:missing',
+    ]
+    const p1 = buildSession({ snapshot: baseSnap, out: path.join(dir, 'p1'), dataAsOf: '2027-02-01', deadlineReached: true })
+    const p1Manifest = JSON.parse(fs.readFileSync(p1.manifest))
+    assert.ok(p1Manifest.card_materials_gaps.some(g => g.includes('weekly-scorecard-delivery.json: missing valid window.end')), JSON.stringify(p1Manifest.card_materials_gaps))
+    assert.ok(p1Manifest.card_materials_gaps.some(g => g.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg')), JSON.stringify(p1Manifest.card_materials_gaps))
+    assert.ok(p1Manifest.card_materials_gaps.some(g => g.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg')), JSON.stringify(p1Manifest.card_materials_gaps))
+
+    // Valid NO_TRADING_WEEK arrives in supplement: clears current-episode scorecard gaps (incl. Chinese template path),
+    // keeps prior-episode scorecard gap and unrelated gaps.
+    const validSnap = structuredClone(baseSnap)
+    addJson(validSnap, 'ep90/weekly-scorecard-delivery.json', {
+      episode: 'ep90',
+      status: 'NO_TRADING_WEEK',
+      window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+    })
+    const p2Ok = buildSession({ snapshot: validSnap, out: path.join(dir, 'p2-ok'), dataAsOf: '2027-02-01', supplement: true, previousManifest: p1Manifest, deadlineReached: true })
+    const p2OkManifest = JSON.parse(fs.readFileSync(p2Ok.manifest))
+    assert.ok(!p2OkManifest.card_materials_gaps.some(g => g.includes('ep90/weekly-scorecard-')), JSON.stringify(p2OkManifest.card_materials_gaps))
+    assert.ok(!p2OkManifest.card_materials_gaps.some(g => g.includes('ep90/每週對帳單')), JSON.stringify(p2OkManifest.card_materials_gaps))
+    assert.ok(!p2OkManifest.other_gaps.some(g => g.includes('weekly-scorecard-')), JSON.stringify(p2OkManifest.other_gaps))
+    assert.ok(p2OkManifest.card_materials_gaps.some(g => g.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg')), JSON.stringify(p2OkManifest.card_materials_gaps))
+    assert.ok(p2OkManifest.card_materials_gaps.some(g => g.includes('ep90/recording-binding.json')), JSON.stringify(p2OkManifest.card_materials_gaps))
+    const noteOk = fs.readFileSync(p2OkManifest.files.at(-2).local_path, 'utf8')
+    const firstOk = noteOk.split('\n## 本集固定單元')[0]
+    assert.ok(firstOk.includes('這一週沒有開盤，沒有對帳單'), firstOk)
+    assert.ok(!firstOk.includes('週二對帳單'), firstOk)
+    assert.ok(!firstOk.includes('weekly-scorecard-'), firstOk)
+    assert.ok(!firstOk.includes('ep90/每週對帳單'), firstOk)
+    assert.ok(firstOk.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg'), firstOk)
+    assert.ok(firstOk.includes('holdings-disclosure-ledger.json'), firstOk)
+
+    // Invalid NO_TRADING_WEEK (wrong episode) in supplement: MUST still report scorecard gap and Chinese template gap.
+    const badSnap = structuredClone(baseSnap)
+    addJson(badSnap, 'ep90/weekly-scorecard-delivery.json', {
+      episode: 'ep89',
+      status: 'NO_TRADING_WEEK',
+      window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+    })
+    const p2Bad = buildSession({ snapshot: badSnap, out: path.join(dir, 'p2-bad'), dataAsOf: '2027-02-01', supplement: true, previousManifest: p1Manifest, deadlineReached: true })
+    const p2BadManifest = JSON.parse(fs.readFileSync(p2Bad.manifest))
+    assert.ok(p2BadManifest.card_materials_gaps.some(g => g.includes('weekly-scorecard-delivery.json')), JSON.stringify(p2BadManifest.card_materials_gaps))
+    assert.ok(p2BadManifest.other_gaps.some(g => g.includes('weekly-scorecard-delivery.json')), JSON.stringify(p2BadManifest.other_gaps))
+    const noteBad = fs.readFileSync(p2BadManifest.files.at(-2).local_path, 'utf8')
+    const firstBad = noteBad.split('\n## 本集固定單元')[0]
+    assert.ok(firstBad.includes('週二對帳單'), firstBad)
+    assert.ok(firstBad.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg'), firstBad)
+    assert.ok(!firstBad.includes('這一週沒有開盤，沒有對帳單'), firstBad)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('JP-136 classifyFirstScreenGaps directly hides current scorecard gaps only when noTradingScorecard is true', async () => {
+  const { classifyFirstScreenGaps, formatFirstScreenGaps } = await import('./lib/drive-session/start-here-gaps.mjs')
+  const allGaps = [
+    'card-materials: snapshot: ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg:missing',
+    'card-materials: ep90/weekly-scorecard-delivery.json: missing valid window.end',
+    'card-materials: snapshot: ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg:missing',
+    'ep90/sector-board.json: missing/same-period mismatch',
+  ]
+  const baseCtx = { episode: 'ep90', priorEpisode: 'ep88', slot: 'wed', dataAsOf: '2027-02-01' }
+
+  const on = classifyFirstScreenGaps(allGaps, { ...baseCtx, noTradingScorecard: true })
+  const onKeys = on.expected.map(item => item.key)
+  assert.ok(!onKeys.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg'), JSON.stringify(onKeys))
+  assert.ok(!onKeys.includes('ep90/weekly-scorecard-delivery.json'), JSON.stringify(onKeys))
+  assert.ok(onKeys.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg'), JSON.stringify(onKeys))
+  assert.ok(onKeys.includes('ep90/sector-board.json'), JSON.stringify(onKeys))
+
+  const onText = formatFirstScreenGaps(allGaps, { ...baseCtx, noTradingScorecard: true })
+  assert.ok(onText.includes('這一週沒有開盤，沒有對帳單'), onText)
+  assert.ok(onText.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg'), onText)
+  assert.ok(!onText.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg'), onText)
+  assert.ok(!onText.includes('週二對帳單'), onText)
+
+  const off = classifyFirstScreenGaps(allGaps, { ...baseCtx, noTradingScorecard: false })
+  const offKeys = off.expected.map(item => item.key)
+  assert.ok(offKeys.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg'), JSON.stringify(offKeys))
+  assert.ok(offKeys.includes('ep90/weekly-scorecard-delivery.json'), JSON.stringify(offKeys))
+})
+
+test('JP-136 Friday START-HERE feed 1 and feed 2 note both return-rate start dates under 圖卡材料', () => {
+  const expectedLine = '同一檔偷偷埋伏會看到兩個報酬率，起算日不同，四週回顧寫到時兩個都要寫明從哪天起算：成績帳從播出後第一個開盤日的**開盤價**算起，週五圖卡從選股那天的**收盤價**算起。'
+  assert.doesNotMatch(expectedLine, /\d/u)
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp136-ret-basis-'))
+  try {
+    // Friday feed 1
+    const f1Snap = snapshot()
+    const f1Res = buildSession({ snapshot: f1Snap, out: path.join(dir, 'f1'), dataAsOf: '2026-10-30', deadlineReached: true })
+    const f1Manifest = JSON.parse(fs.readFileSync(f1Res.manifest))
+    const f1Note = fs.readFileSync(f1Manifest.files.at(-2).local_path, 'utf8')
+    const f1CardSection = f1Note.split('\n## 圖卡材料\n')[1] ?? ''
+    assert.ok(f1CardSection.includes(expectedLine), f1CardSection)
+
+    // Friday feed 2
+    const f2Snap = snapshot()
+    const f2Res = buildSession({ snapshot: f2Snap, out: path.join(dir, 'f2'), dataAsOf: '2026-10-30', feedNumber: 2, previousManifest: f1Manifest, deadlineReached: true })
+    const f2Manifest = JSON.parse(fs.readFileSync(f2Res.manifest))
+    const f2Note = fs.readFileSync(f2Manifest.files.at(-2).local_path, 'utf8')
+    const f2CardSection = f2Note.split('\n## 圖卡材料\n')[1] ?? ''
+    assert.ok(f2CardSection.includes(expectedLine), f2CardSection)
+
+    // Friday supplement MUST NOT include it
+    const supSnap = snapshot()
+    addJson(supSnap, 'ep68/holdings-source.md', 'supplement extra')
+    const supRes = buildSession({ snapshot: supSnap, out: path.join(dir, 'sup'), dataAsOf: '2026-10-30', supplement: true, previousManifest: f1Manifest, deadlineReached: true })
+    assert.ok(supRes.manifest, 'expected supplement manifest')
+    const supManifest = JSON.parse(fs.readFileSync(supRes.manifest))
+    const supNote = fs.readFileSync(supManifest.files.at(-2).local_path, 'utf8')
+    assert.ok(!supNote.includes(expectedLine), supNote)
+
+    // Wednesday MUST NOT include it
+    const wedSnap = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', withBrief: true })
+    const wedRes = buildSession({ snapshot: wedSnap, out: path.join(dir, 'wed'), dataAsOf: '2026-12-23', deadlineReached: true })
+    const wedManifest = JSON.parse(fs.readFileSync(wedRes.manifest))
+    const wedNote = fs.readFileSync(wedManifest.files.at(-2).local_path, 'utf8')
+    assert.ok(!wedNote.includes(expectedLine), wedNote)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

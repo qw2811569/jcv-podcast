@@ -171,9 +171,10 @@ function hasTrackingSnapshot(episode, availablePaths) {
   return false
 }
 
-function resolveTuesdayScorecardDate({ episode, slot, dataAsOf, deliveredPaths, weeklyScorecardDelivery }) {
-  if (slot !== 'wed') return null
+function resolveTuesdayScorecardDate({ episode, slot, dataAsOf, deliveredPaths, weeklyScorecardDelivery, noTradingScorecard = false }) {
+  if (slot !== 'wed' || noTradingScorecard) return null
   if (!weeklyScorecardDelivery || typeof weeklyScorecardDelivery !== 'object' || Array.isArray(weeklyScorecardDelivery)) return null
+  if (weeklyScorecardDelivery.status === 'NO_TRADING_WEEK') return null
   if (weeklyScorecardDelivery.episode !== episode) return null
   const end = weeklyScorecardDelivery.window?.end
   if (!isValidIsoDate(end) || (isValidIsoDate(dataAsOf) && end > dataAsOf)) return null
@@ -212,6 +213,17 @@ function arrivalTextForKey(key, { episode, slot, feedNumber, supplement, lateFir
   return '補送再看'
 }
 
+export function isCurrentScorecardGap(pathOrGap, episode) {
+  if (typeof pathOrGap !== 'string' || !episode) return false
+  let body = pathOrGap
+  if (body.startsWith('card-materials: ')) body = body.slice('card-materials: '.length)
+  if (body.startsWith('snapshot: ')) body = body.slice('snapshot: '.length)
+  const colon = body.indexOf(':')
+  const targetPath = colon > 0 ? body.slice(0, colon) : body
+  return targetPath.startsWith(`${episode}/weekly-scorecard-`)
+    || targetPath.startsWith(`${episode}/每週對帳單`)
+}
+
 export function classifyFirstScreenGaps(allGaps, {
   episode,
   priorEpisode = null,
@@ -229,6 +241,7 @@ export function classifyFirstScreenGaps(allGaps, {
   wedValidMarketPacks = null,
   suppressedIndustryMapPath = null,
   weeklyScorecardDelivery = null,
+  noTradingScorecard = false,
 } = {}) {
   const omitBrief = Boolean(omitBriefUpload)
   const availablePaths = new Set([...(presentPaths ?? []), ...(deliveredPaths ?? [])])
@@ -282,7 +295,7 @@ export function classifyFirstScreenGaps(allGaps, {
     }
   }
 
-  const scorecardIso = resolveTuesdayScorecardDate({ episode, slot, dataAsOf, deliveredPaths: effectiveNonEmptyDelivered, weeklyScorecardDelivery })
+  const scorecardIso = resolveTuesdayScorecardDate({ episode, slot, dataAsOf, deliveredPaths: effectiveNonEmptyDelivered, weeklyScorecardDelivery, noTradingScorecard })
   const scorecardAttachedDate = scorecardIso ? formatShortZhDate(scorecardIso) : null
   let suppressedTrackingEscape = false
 
@@ -301,6 +314,11 @@ export function classifyFirstScreenGaps(allGaps, {
   for (const item of merged.values()) {
     // 停送 brief.research.json 時，第一屏缺件清單也不再列出「研究重點」。
     if (omitBrief && item.key === `${episode}/cowork/brief.research.json`) {
+      continue
+    }
+
+    // Wednesday NO_TRADING_WEEK: receipt is valid; hide all current-episode scorecard gaps regardless of reason.
+    if (slot === 'wed' && noTradingScorecard && isCurrentScorecardGap(item.key, episode)) {
       continue
     }
 
@@ -415,6 +433,8 @@ export function formatFirstScreenGaps(allGaps, context = {}) {
   }
   if (scorecardAttachedDate) {
     lines.push(`對帳單已附，資料截到 ${scorecardAttachedDate}`)
+  } else if (context.slot === 'wed' && context.noTradingScorecard) {
+    lines.push('這一週沒有開盤，沒有對帳單')
   }
   if (lateScan.length > 0) {
     lines.push('全市場掃描 20:00 左右才做好，不會放進這兩包')

@@ -834,17 +834,20 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False, o
                 if name in {'draft.md', 'broadcast-script.md'} and not (root/ep/name).is_file(): continue
                 plan(f'{ep}/{name}')
             weekly = card_json(f'{ep}/weekly-scorecard-delivery.json')
+            no_trading = isinstance(weekly, dict) and weekly.get('status') == 'NO_TRADING_WEEK'
             end = weekly.get('window', {}).get('end') if isinstance(weekly, dict) else None
-            if isinstance(end, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', end):
+            if not no_trading and isinstance(end, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', end):
                 for suffix in ('json', 'csv'): plan(f'{ep}/weekly-scorecard-{end}-data.{suffix}')
             for directory in series:
                 if entry['slot_type'] == 'fri': plan(f'{ep}/{directory}/card-data.json')
             declared = card_json(f'{ep}/deliverables.json')
             artifacts = declared.get('artifacts', {}) if isinstance(declared, dict) else {}
-            for relative in values(artifacts):
-                if '{window_end}' in relative and isinstance(end, str): relative = relative.replace('{window_end}', end)
-                if relative.endswith(('.html', '.png', '.jpg', '.jpeg')):
-                    plan(ep + '/' + relative)
+            for role, value in artifacts.items():
+                if no_trading and role == 'weekly_scorecard': continue
+                for relative in values(value):
+                    if '{window_end}' in relative and isinstance(end, str): relative = relative.replace('{window_end}', end)
+                    if relative.endswith(('.html', '.png', '.jpg', '.jpeg')):
+                        plan(ep + '/' + relative)
         plan('holdings-disclosure-ledger.json')
         followed = set(mainline_paths)
         while True:

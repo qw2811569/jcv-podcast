@@ -95,6 +95,14 @@
         "witness_title": "最近週三缺檔或 partial 不得退回更早已發布集"
       }
     ],
+    "tools/lib/scorecard-window.mjs": [
+      {
+        "function": "resolveScorecardWindow",
+        "rule": "對帳窗承接上一個已完成對帳單的週三集：依 registry 往前找 slot_type=wed，僅略過 status=cancelled 與依官方休市表計算為無交易週的集，其餘缺檔或窗不完整一律停下",
+        "witness_test": "lib/scorecard-window.test.mjs",
+        "witness_title": "resolveScorecardWindow 承接上一個有效對帳週三並略過無交易週與停播集，缺前卡必停"
+      }
+    ],
     "tools/collect-weekly-scorecard.mjs": [
       {
         "function": "priorScorecardSnapshot",
@@ -408,6 +416,7 @@
     "tools/lib/bound-method-snapshots-read.mjs",
     "tools/lib/bound-method-snapshots.mjs",
     "tools/lib/bound-voice-profile.mjs",
+    "tools/lib/calendar-date.mjs",
     "tools/lib/card-font-integrity.mjs",
     "tools/lib/card-font-paths.mjs",
     "tools/lib/card-output-applicability.mjs",
@@ -432,6 +441,7 @@
     "tools/lib/drive-session/ig-patrol-reader.py",
     "tools/lib/drive-session/readonly-apps-client.py",
     "tools/lib/drive-session/start-here-gaps.mjs",
+    "tools/lib/emergency-closures.mjs",
     "tools/lib/ep62-copy-cleanup.mjs",
     "tools/lib/ep62-promotion-state.mjs",
     "tools/lib/ep62-reselection.mjs",
@@ -571,7 +581,9 @@
     "tools/lib/script-repetition.mjs",
     "tools/lib/sector-card-mode.mjs",
     "tools/lib/sector-card-window.mjs",
+    "tools/lib/sha256.mjs",
     "tools/lib/shared-research.mjs",
+    "tools/lib/shared_rules.py",
     "tools/lib/shorts-audio-timeline.mjs",
     "tools/lib/shorts-candidates.mjs",
     "tools/lib/slot-params.mjs",

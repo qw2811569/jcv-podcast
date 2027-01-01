@@ -39,6 +39,9 @@ function setupFixtureDir(t, {
   fs.copyFileSync(activeEpisodeCheckSource, path.join(toolsDir, 'check-active-episode-date.mjs'))
   fs.copyFileSync(episodeContractSource, path.join(toolsDir, 'lib', 'episode-contract.mjs'))
   fs.copyFileSync(marketClosureSource, path.join(toolsDir, 'lib', 'market-closure.mjs'))
+  for (const dep of ['calendar-date.mjs', 'emergency-closures.mjs', 'emergency-closures.json']) {
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', dep), path.join(toolsDir, 'lib', dep))
+  }
   fs.copyFileSync(resolveMarketBaselineSource, path.join(toolsDir, 'resolve-market-baseline.mjs'))
   fs.copyFileSync(episodeTypesSource, path.join(toolsDir, 'episode-types.json'))
   fs.copyFileSync(handoffReceiptWriterSource, path.join(toolsDir, 'lib', 'write-cowork-handoff-receipt.py'))

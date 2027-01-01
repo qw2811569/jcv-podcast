@@ -33,6 +33,9 @@ const fixtureFiles = [
   'tools/lib/evaluation-plan.mjs',
   'tools/lib/q4-return-band.mjs',
   'tools/lib/research-mainline-strategy.mjs',
+  'tools/lib/calendar-date.mjs',
+  'tools/lib/emergency-closures.mjs',
+  'tools/lib/emergency-closures.json',
   'tools/lib/research-mainline-lineage.mjs',
   'tools/lib/research-mainline-settlement-profile.mjs',
   'tools/lib/research-mainline-price-evidence.mjs',
@@ -83,6 +86,10 @@ function inspectFixtureImports(root) {
         const target = path.resolve(path.dirname(file), specifier)
         const relative = path.relative(root, target)
         if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('依賴超出 fixture：' + specifier)
+        if (!target.endsWith('.mjs')) {
+          if (!fs.existsSync(target)) throw new Error('缺少非 mjs 依賴：' + relative)
+          continue
+        }
         visit(target)
       }
     }

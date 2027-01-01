@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
+import { loadEmergencyClosures as readEmergencyClosures } from './emergency-closures.mjs'
 
 export const RESEARCH_MAINLINE_STRATEGY_ID = 'research-mainline-shadow-v1'
 export const RESEARCH_MAINLINE_POLICY_CONTRACT = 'research-mainline-shadow-policy-v1'
@@ -308,6 +309,10 @@ function holidayScheduleOriginals(value) {
   })
 }
 
+function loadEmergencyClosures() {
+  return Object.entries(readEmergencyClosures().closures)
+}
+
 export function parseResearchMainlineTradingCalendar(raw) {
   const bytes = typeof raw === 'string' ? Buffer.from(raw, 'utf8') : raw
   if (!(bytes instanceof Uint8Array)) fail('trading calendar 必須是原始 bytes')
@@ -347,6 +352,14 @@ export function parseResearchMainlineTradingCalendar(raw) {
       names.set(row.date, name)
     }
     if (years.size !== 1) fail('trading calendar 必須是單一年度的 TWSE 休市表')
+  }
+  for (const [date, entry] of loadEmergencyClosures()) {
+    validateResearchMainlineDate(date, 'emergency_closures.date')
+    const reason = nonEmptyString(entry?.reason, `emergency_closures[${date}].reason`)
+    if (!years.has(Number(date.slice(0, 4)))) continue
+    if (trading.has(date)) fail(`trading calendar ${date} 同時被標成交易與臨時停市`)
+    closed.add(date)
+    if (!names.has(date)) names.set(date, reason)
   }
   const calendar = Object.freeze({
     market: 'TWSE',

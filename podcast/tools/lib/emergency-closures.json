@@ -1,0 +1,19 @@
+{
+  "schema": "jcv.podcast.emergency-closures.v1",
+  "closures": {
+    "2026-07-10": {
+      "last_complete_session": "2026-07-09",
+      "reason": "巴威颱風",
+      "announcement_url": null,
+      "evidence": "證交所每月成交資訊（FMTQIK）2026 年 7 月沒有這一天，當日行情回「沒有符合條件的資料」；櫃買 dailyQuotes 當日 0 筆、前一日 10093 筆（2027-01-01 22:40 查）。官方公告原文未取得。",
+      "market_data_only": true
+    },
+    "2026-10-23": {
+      "last_complete_session": "2026-10-22",
+      "reason": "薔琵颱風",
+      "announcement_url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf",
+      "evidence": "公告含櫃買市場全日休市",
+      "market_data_only": false
+    }
+  }
+}

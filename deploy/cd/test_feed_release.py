@@ -774,7 +774,7 @@ out = Path({str(receipts)!r}) / a.target; out.mkdir(parents=True, exist_ok=True)
 }}), encoding="utf-8")
 """, encoding="utf-8")
             fake_replay.chmod(0o755)
-            comp["prepare_release"][0].extend(["--replay-script", str(fake_replay), "--receipts-dir", str(receipts), "--python-bin", sys.executable])
+            comp["prepare_release"][0].extend(["--replay-script", str(fake_replay), "--replay-work-dir", str(receipts.parent / "replay-work"), "--receipts-dir", str(receipts), "--python-bin", sys.executable])
             (work / "deploy/cd").mkdir(parents=True)
             (work / "deploy/cd.json").write_text(json.dumps(contract, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             (work / "deploy/cd/feed_release.py").write_bytes(FEED_RELEASE_PY.read_bytes())
@@ -1367,7 +1367,7 @@ out.mkdir(parents=True, exist_ok=True)
             common = [
                 "gate", "--target", "drive-feed", f"--prev-sha={sha_a}", "--sha", sha_b,
                 "--source-dir", str(repo), "--runtime-root", str(rt), "--repo-dir", str(repo),
-                "--replay-script", str(fake), "--receipts-dir", str(receipts),
+                "--replay-script", str(fake), "--replay-work-dir", str(base / "replay-work"), "--receipts-dir", str(receipts),
                 "--state-dir", str(state_dir), "--python-bin", sys.executable,
             ]
             mode_file.write_text(json.dumps({"diffs": []}), encoding="utf-8")
@@ -1443,7 +1443,7 @@ out.mkdir(parents=True, exist_ok=True)
             comp["runtime_root"] = str(w["rt"])
             # Wire replay_gate to fake replay script & receipts dir.
             comp["prepare_release"][0].extend([
-                "--replay-script", str(fake_replay), "--receipts-dir", str(receipts), "--python-bin", sys.executable,
+                "--replay-script", str(fake_replay), "--replay-work-dir", str(receipts.parent / "replay-work"), "--receipts-dir", str(receipts), "--python-bin", sys.executable,
             ])
             (work / "deploy/cd").mkdir(parents=True)
             (work / "deploy/cd.json").write_text(json.dumps(contract, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

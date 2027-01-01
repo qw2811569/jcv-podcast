@@ -9,7 +9,10 @@ import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
-import { formatFirstScreenGaps } from './lib/drive-session/start-here-gaps.mjs'
+import { isNoTradingWeekReceipt, nominalTuesdayFor } from './lib/scorecard-window.mjs'
+import { formatFirstScreenGaps, isCurrentScorecardGap } from './lib/drive-session/start-here-gaps.mjs'
+
+const NO_TRADING_WEEK_START_HERE_COPY = '這一週沒有開盤，沒有對帳單'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -499,8 +502,14 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       && checkReceipt('current_sector_board', doc => doc.window?.as_of === packet.data_as_of)
   }
   const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
-  if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
-  if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  const noTradingScorecard = packet.slot === 'wed' && isNoTradingWeekReceipt(weekly, {
+    episode,
+    nominalTuesday: nominalTuesdayFor(packet.air_date),
+  })
+  if (!noTradingScorecard) {
+    if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of || weekly.status === 'NO_TRADING_WEEK') otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
+    if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  }
   const materialOriginals = []
   let priorEpisode = null
   if (packet.slot === 'fri') {
@@ -560,12 +569,17 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   // Preserve exact collector omissions, including capacity limits and unbound context.
   for (const gap of snapshot.gaps ?? []) {
     if (packet.slot === 'fri' && gap.startsWith(`${episode}/sector-board.json:`)) continue
+    if (noTradingScorecard && isCurrentScorecardGap(gap, episode)) continue
     if (!coreGaps.includes(gap) && !otherGaps.includes(gap)) otherGaps.push(gap)
   }
   let cardPlan = { gaps: [], resource_warnings: [] }, cardPlanFailed = false
   const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
   if (supplement) {
-    cardPlan = { gaps: structuredClone(previousManifest.card_materials_gaps ?? []), resource_warnings: [] }
+    cardPlan = {
+      gaps: structuredClone(previousManifest.card_materials_gaps ?? [])
+        .filter(gap => !(noTradingScorecard && isCurrentScorecardGap(gap, episode))),
+      resource_warnings: [],
+    }
   } else {
     try { cardPlan = planCardDelivery({ snapshot, episode, slot: packet.slot, formalRoot }) }
     catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
@@ -825,6 +839,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       wedValidMarketPacks,
       suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
       weeklyScorecardDelivery: readDeliveredJson(`${episode}/weekly-scorecard-delivery.json`),
+      noTradingScorecard,
     })
   } catch {
     const firstScreenGaps = selectFirstScreenGaps(allGaps, {
@@ -833,7 +848,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
       omitBriefPath: omitBriefUpload ? `${episode}/cowork/brief.research.json` : null,
     })
-    firstScreenGapBlock = firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'
+    firstScreenGapBlock = (firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件')
+      + (noTradingScorecard ? `\n${NO_TRADING_WEEK_START_HERE_COPY}` : '')
   }
   const supplementKind = (supplementHasBrief && supplementBroughtNumbers)
     ? (omitBriefUpload ? '原件和數字補送' : '研究重點和數字補送')
@@ -876,7 +892,10 @@ ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrati
   const skippedCardNote = (supplement && skippedCardFiles.length)
     ? `\n下列圖卡檔這次沒有送：\n${skippedCardFiles.map(name => '- ' + name).join('\n')}\n`
     : ''
-  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? (isAmbushWriterEp ? '週五誰先表態：①偷偷埋伏依寫稿端工具產出的 偷偷埋伏-圖卡.json（只換 data.next 中「偷偷埋伏」那一列，另外三列保留）；②③④ 沿 manifest 中本集 ' : '週五誰先表態：沿 manifest 中本集 ') + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件見第一屏與 card-materials manifest，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n該有但未到的缺件列在第一屏，完整材料清單與原始 gaps 見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  const fridayReturnBasisNote = (packet.slot === 'fri' && !supplement)
+    ? '同一檔偷偷埋伏會看到兩個報酬率，起算日不同，四週回顧寫到時兩個都要寫明從哪天起算：成績帳從播出後第一個開盤日的**開盤價**算起，週五圖卡從選股那天的**收盤價**算起。\n'
+    : ''
+  const cardNote = (feedNumber === 2 || supplement) ? `\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n${fridayReturnBasisNote}${skippedCardNote}` : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? (isAmbushWriterEp ? '週五誰先表態：①偷偷埋伏依寫稿端工具產出的 偷偷埋伏-圖卡.json（只換 data.next 中「偷偷埋伏」那一列，另外三列保留）；②③④ 沿 manifest 中本集 ' : '週五誰先表態：沿 manifest 中本集 ') + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件見第一屏與 card-materials manifest，不補造。固定模板讀正式 inbox/card-kit/。\n' + fridayReturnBasisNote + '\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n該有但未到的缺件列在第一屏，完整材料清單與原始 gaps 見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
   const noteSuffix = supplement ? '-supplement' : feedNumber === 2 ? '-feed-2' : ''
   emit(`inbox/START-HERE-${episode.toUpperCase()}${noteSuffix}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', supplement ? previousPacketRaw : Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
