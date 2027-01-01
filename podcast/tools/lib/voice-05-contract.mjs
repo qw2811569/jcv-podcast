@@ -1,4 +1,4 @@
-import crypto from 'node:crypto'
+import { sha256 as sha256Text, sha256File } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -182,13 +182,7 @@ export function canonicalJson(value) {
   return JSON.stringify(sortValue(value))
 }
 
-export function sha256Text(value) {
-  return crypto.createHash('sha256').update(value).digest('hex')
-}
-
-export function sha256File(file) {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-}
+export { sha256Text, sha256File }
 
 function normalizeIdentityText(value) {
   return value.normalize('NFC')

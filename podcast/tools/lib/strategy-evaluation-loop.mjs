@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256, sha256File } from './sha256.mjs'
 import {
   closeSync,
   existsSync,
@@ -1558,7 +1558,7 @@ export function registerCanonicalIssuances(podcastDir, options = {}) {
 
 export function collectorSha256(path) {
   if (!existsSync(path)) fail(`collector source 不存在：${path}`)
-  return createHash('sha256').update(readFileSync(path)).digest('hex')
+  return sha256File(path)
 }
 
 function isoWeekdays(start, end) {
@@ -1892,7 +1892,7 @@ export async function produceCanonicalOutcome({
   }
   const collectorPath = new URL('./strategy-evaluation-loop.mjs', import.meta.url).pathname
   const collectorBytes = readFileSync(collectorPath)
-  const collectorDigest = createHash('sha256').update(collectorBytes).digest('hex')
+  const collectorDigest = sha256(collectorBytes)
   const collectorSnapshotPath = resolve(paths.collectors, `${collectorDigest}.mjs`)
   immutableBytesWrite(collectorSnapshotPath, collectorBytes)
   const collector = {

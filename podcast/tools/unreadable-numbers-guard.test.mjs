@@ -518,7 +518,7 @@ test('lib/market-fetch：loadOfficialCorporateActions 窗內壞值必報錯，�
   fs.mkdirSync(libDir, { recursive: true })
   fs.mkdirSync(dataDir, { recursive: true })
   fs.mkdirSync(cacheDir, { recursive: true })
-  for (const name of ['market-fetch.mjs', 'strict-number.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs']) {
+  for (const name of ['market-fetch.mjs', 'sha256.mjs', 'strict-number.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs']) {
     fs.copyFileSync(path.join(TOOLS, 'lib', name), path.join(libDir, name))
   }
   fs.copyFileSync(path.join(podcastDir, 'data/official-empty-means-zero-fields.json'), path.join(dataDir, 'official-empty-means-zero-fields.json'))

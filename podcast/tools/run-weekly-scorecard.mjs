@@ -17,6 +17,7 @@ export const scorecardCodeFiles = [
   'lib/workspace-roots.mjs', 'lib/episode-contract.mjs', 'lib/scorecard-render.mjs', 'lib/correction-display-decisions.mjs',
   'lib/episode-artifacts.mjs', 'lib/disclosure-ledger.mjs', 'lib/scorecard-sources.mjs', 'lib/card-font-paths.mjs',
   'lib/weekly-scorecard-dividend.mjs', 'lib/official-capital-events.mjs', 'lib/input-tolerance.mjs', 'lib/strict-number.mjs',
+  'lib/calendar-date.mjs', 'lib/sha256.mjs',
 ]
 export const scorecardDataFiles = ['data/official-empty-means-zero-fields.json']
 

@@ -1,5 +1,5 @@
+import { sha256File as sha256 } from './sha256.mjs'
 import { resolveFridayCopy } from './friday-copy-amendment.mjs'
-import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 import path from 'node:path'
@@ -28,7 +28,6 @@ const SHA256 = /^[a-f0-9]{64}$/u
 const QUADRANTS = ['q1', 'q2', 'q3', 'q4']
 
 const fail = (message) => { throw new Error(`hybrid quadrant selection: ${message}`) }
-const sha256 = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const exactKeys = (value, expected, label) => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必須是 object`)
   const actual = Object.keys(value).sort()

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { sha256, sha256File } from './lib/sha256.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 圖卡獨立 consumer：研究交出後啟動 Code 雙模型，不佔用 Cowork 寫稿入口。
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
@@ -62,7 +63,7 @@ const isImage = p => /\.(?:png|jpe?g)$/i.test(p)
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const firstRepair = prior => ({ status: prior?.status ?? null, started_at: prior?.started_at ?? null,
   source_sha256_digest: prior?.source_sha256 ? digest(prior.source_sha256) : null, source_sha256: prior?.source_sha256 ?? null })
-const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(file))).digest('hex')
+const sha = (file) => sha256File(fridayArtifactFileForPath(file))
 const read = (file) => JSON.parse(fs.readFileSync(fridayArtifactFileForPath(file), 'utf8'))
 // Later reviews, future policies and later cohorts do not change this card's
 // issued roster. Bind all entries through this episode and its effective
@@ -120,7 +121,7 @@ function cardMainlineIndexProjection(file, root, episode) {
   return Buffer.from(`${JSON.stringify({ ...scoped, reviews: [] }, null, 2)}\n`)
 }
 function cardMainlineIndexSha(file, root, episode) {
-  return crypto.createHash('sha256').update(cardMainlineIndexProjection(file, root, episode)).digest('hex')
+  return sha256(cardMainlineIndexProjection(file, root, episode))
 }
 const atomic = (file, value) => {
   const temporary = `${file}.${process.pid}.tmp`
@@ -495,7 +496,7 @@ async function verifyBoundCardResearchInputs(root, ep, verifyReport = null) {
     if (!regular(root, input.path)) throw Error(`已綁來源缺件或非安全檔 role=${input.role} path=${input.path}`)
     const file = path.join(root, input.path)
     const bytes = fs.readFileSync(fridayArtifactFileForPath(file))
-    const actual = crypto.createHash('sha256').update(bytes).digest('hex')
+    const actual = sha256(bytes)
     if (bytes.length === input.bytes && actual === input.sha256) { verified++; continue }
     if (input.role === 'episode_registry' && input.path === 'episode-registry.json'
       && (legacyPublishedCardRegistrySha(file, ep, input.sha256)

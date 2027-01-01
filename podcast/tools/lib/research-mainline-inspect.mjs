@@ -1,9 +1,9 @@
 // Read-only gate for research-mainline issuance lanes (v1–v4).
 // Zero model-runner, launcher, or child-process imports so scheduled lanes
 // (calendar, preflight, review, writer-picks) never pull model code into memory.
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createHash } from 'node:crypto'
 
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX,
@@ -31,7 +31,6 @@ export const WRITER_PICKS_ROOT = 'data/mainline-writer-picks'
 const MODEL_SPAWN_START_MINUTE = 16 * 60 + 30
 const MODEL_SPAWN_END_MINUTE = 23 * 60 // last hour: assemble only, never buy
 
-const sha = raw => createHash('sha256').update(raw).digest('hex')
 
 function taipei(now) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {

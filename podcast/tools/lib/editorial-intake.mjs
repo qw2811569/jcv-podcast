@@ -1,4 +1,5 @@
 import crypto from 'node:crypto'
+import { addCalendarDays } from './calendar-date.mjs'
 import { confirmedDualMarketClosure, requiredClosureRecheck } from './market-closure.mjs'
 
 const WEEKDAYS = Object.freeze(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
@@ -629,9 +630,7 @@ export function lateStartOpensAt(airDate) {
 
 function nextIsoDate(iso) {
   dateLabel(iso)
-  const date = new Date(`${iso}T00:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + 1)
-  return date.toISOString().slice(0, 10)
+  return addCalendarDays(iso, 1)
 }
 
 export function lateStartClosesAt(airDate) {
@@ -640,10 +639,8 @@ export function lateStartClosesAt(airDate) {
 
 function mondayOf(iso) {
   dateLabel(iso)
-  const date = new Date(`${iso}T00:00:00Z`)
-  const offset = (date.getUTCDay() + 6) % 7
-  date.setUTCDate(date.getUTCDate() - offset)
-  return date.toISOString().slice(0, 10)
+  const offset = (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7
+  return addCalendarDays(iso, -offset)
 }
 
 // late-start 是錄音優先 lane：15:01 不等尚未齊的當日兩市收盤表。

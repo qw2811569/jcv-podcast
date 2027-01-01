@@ -1,3 +1,4 @@
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -9,7 +10,6 @@ import { parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay } fr
 // One JS authority for accepted IG post URLs. Reject raw delimiters before parsing.
 export const IG_POST_URL = /^https:\/\/www\.instagram\.com\/(?:jiucaivoice\/)?p\/([A-Za-z0-9_-]+)\/$/u
 export const publicationDigest = value => createHash('sha256').update(`${JSON.stringify(value, null, 2)}\n`).digest('hex')
-const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 function requireThat(ok, message) { if (!ok) throw new Error(message) }
 export function igShortcode(url) {
   requireThat(typeof url === 'string' && !/[?#;]/u.test(url), 'IG URL 不得含 params/query/fragment')

@@ -8,8 +8,8 @@
 //   node tools/render-shorts.mjs ep42
 //   node tools/render-shorts.mjs ep42 --check
 
+import { sha256 } from './lib/sha256.mjs'
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -39,7 +39,6 @@ const policyPath = path.join(toolsDir, 'shorts-policy.json')
 const audioEditReceiptPath = path.join(epDir, 'audio-edit-receipt.json')
 const outputPath = path.join(epDir, `${ep}-逐字稿-標註版.md`)
 const receiptPath = path.join(epDir, 'shorts-render-receipt.json')
-const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
 const fail = (message) => {
   console.error(`❌ ${message}`)

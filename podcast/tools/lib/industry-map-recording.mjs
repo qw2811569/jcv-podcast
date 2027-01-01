@@ -1,6 +1,6 @@
+import { sha256 as hash } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { industryMapEnabled } from './industry-map-binding.mjs'
 
@@ -8,7 +8,6 @@ import { industryMapEnabled } from './industry-map-binding.mjs'
 const require = createRequire(import.meta.url)
 const helpers = () => require('../prepare-industry-map.mjs')
 const releasePattern = /^[0-9]{8}-[0-9]{4}-[0-9a-f]{8}$/u
-const hash = value => createHash('sha256').update(value).digest('hex')
 
 export function inspectIndustryMapRecording({ podcastDir, contract, reader = null, now = new Date() }) {
   if (!industryMapEnabled(contract)) return []

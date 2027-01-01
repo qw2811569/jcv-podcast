@@ -1,5 +1,5 @@
+import { sha256 as sha256Bytes, sha256File as sha256 } from './sha256.mjs'
 import { resolveFridayCopy, fridayArtifactFileForPath } from './friday-copy-amendment.mjs'
-import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -110,9 +110,7 @@ const readJson = (file, label) => {
   }
 }
 
-const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-const sha256Text = (value) => crypto.createHash('sha256').update(String(value)).digest('hex')
-const sha256Bytes = (value) => crypto.createHash('sha256').update(value).digest('hex')
+const sha256Text = (value) => sha256Bytes(String(value))
 const canonicalJson = (value) => {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
   if (value && typeof value === 'object') {

@@ -7,6 +7,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
+import { addCalendarDays } from './lib/calendar-date.mjs'
 import { dateLabel, validateScanTradingSessions } from './selection-validation.mjs'
 import { parseCmp, cmpHolds } from './lib/threshold-grammar.mjs'
 import { collectRevealScan, validateRevealScanContract } from './collect-reveal-scan.mjs'
@@ -27,7 +28,7 @@ const bytes = value => `${JSON.stringify(value, null, 2)}\n`
 const fail = message => { throw Error(`q3 shadow: ${message}`) }
 const equal = (a, b, message) => { if (!isDeepStrictEqual(a, b)) fail(message) }
 const bare = value => dateLabel(value).slice(0, 10)
-const addDays = (value, days) => { const d = new Date(`${bare(value)}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10) }
+const addDays = (value, days) => addCalendarDays(bare(value), days)
 const stamp = now => { const d = new Date(now); if (!Number.isFinite(d.getTime())) fail('invalid clock'); return d }
 const episode = value => { if (!/^ep[1-9]\d*$/.test(value ?? '')) fail('invalid episode'); return Number(value.slice(2)) }
 const issuancePath = ep => `${ep}/q3-confirmation-shadow-issuance.json`

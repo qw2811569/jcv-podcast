@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { sha256File as hashFile } from './lib/sha256.mjs'
 import { HISTORICAL_VERDICT_RULERS, verifyHistoricalVerdictBundle } from './lib/historical-verdict-rulers.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 機械開獎：從凍結契約 ＋ 報酬掃描算出 verdict 與 strip，不經 LLM。
@@ -37,7 +38,6 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { parseCmp, cmpHolds, VERDICT_WORDS, atomProblems, invalidationAuthorityProblems, isoDateProblems, invalidationPayloadSha256 } from './lib/threshold-grammar.mjs'
 import { strictPositiveInt, describeValue } from './lib/strict-number.mjs'
@@ -78,7 +78,7 @@ const readJson = (rel, required = true) => {
   }
   return JSON.parse(fs.readFileSync(fridayArtifactFileForPath(p), 'utf8'))
 }
-const sha256File = (rel) => createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(path.join(podcastDir, rel)))).digest('hex')
+const sha256File = (rel) => hashFile(fridayArtifactFileForPath(path.join(podcastDir, rel)))
 const assertLockedSource = (ref, expectedPath, label) => {
   if (!ref || ref.path !== expectedPath || !/^[0-9a-f]{64}$/.test(String(ref.sha256 ?? ''))) {
     console.error(`❌ definition-lock.scoring_population.${label} 必須鎖 ${expectedPath} 的 sha256`)

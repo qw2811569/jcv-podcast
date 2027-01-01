@@ -13,9 +13,9 @@
 // 用法：
 //   node tools/run-negative-fixtures.mjs           # 全跑
 //   node tools/run-negative-fixtures.mjs --only 5  # 只跑第 5 條
+import { sha256, sha256File } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
@@ -136,7 +136,7 @@ const refreshSectorDisplayWitness = (f) => {
 // 不改歷史 fixture，也不綁 ep41 的真實檔案狀態。
 const freezeFixtureRaw = (payload) => {
   const raw = JSON.stringify(payload)
-  const sha = crypto.createHash('sha256').update(raw).digest('hex')
+  const sha = sha256(raw)
   const rawDir = P('.tmp-fixtures/raw')
   fs.mkdirSync(rawDir, { recursive: true })
   fs.writeFileSync(path.join(rawDir, `${sha}.json`), raw)
@@ -583,7 +583,7 @@ const FIXTURES = [
     setup() {
       const pack = readJson(P('.tmp-fixtures/pack-good.json'))
       const raw = JSON.stringify({ vwap_legs: {} })
-      const sha = crypto.createHash('sha256').update(raw).digest('hex')
+      const sha = sha256(raw)
       const rawDir = P('.tmp-fixtures/raw')
       fs.mkdirSync(rawDir, { recursive: true })
       fs.writeFileSync(path.join(rawDir, `${sha}.json`), raw)
@@ -890,7 +890,7 @@ const FIXTURES = [
           }],
         },
       })
-      const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+      const sha256 = sha256File
       const node = (events) => ({
         stock_id: '6488', name: '環球晶', market: '上櫃',
         price: {

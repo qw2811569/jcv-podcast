@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { sha256File } from './lib/sha256.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-definition-lock.mjs — 開工前的「定義鎖定」gate（Qwen R22 反駁一）
 //
@@ -10,7 +11,6 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 要求 ep<N>/definition-lock.json 五項全填，且與上集 snapshot 交叉驗一致。
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 
 const epArg = process.argv[2]
@@ -27,7 +27,7 @@ if (!fs.existsSync(lockPath)) {
 }
 const lock = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(lockPath), 'utf8'))
 const errors = []
-const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(file))).digest('hex')
+const sha256 = (file) => sha256File(fridayArtifactFileForPath(file))
 const isIsoDate = (value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value ?? ''))) return false
   const parsed = new Date(`${value}T00:00:00Z`)

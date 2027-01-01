@@ -2749,6 +2749,8 @@ test('17. JP-92/JP-114 真 build-ambush-data.mjs 搭配兩年合一休市表，�
     DEFAULT_AMBUSH_DATA_BUILDER_REL,
     'tools/lib/shared-rules.mjs',
     'tools/lib/shared-rules.json',
+    'tools/lib/calendar-date.mjs',
+    'tools/lib/sha256.mjs',
     'tools/lib/market-fetch.mjs',
     'tools/lib/official-vm-transport.mjs',
     'tools/lib/postclose-step-result.mjs',

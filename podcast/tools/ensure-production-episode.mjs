@@ -3,6 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { addCalendarDays } from './lib/calendar-date.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { rolloverEpisodeRegistry } from './rollover-episode-registry.mjs'
 
@@ -13,9 +14,8 @@ function dateValue(value) {
   return date
 }
 function plus(value, days) {
-  const date = dateValue(value)
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
+  dateValue(value)
+  return addCalendarDays(value, days)
 }
 export function ensureProductionEpisode({ podcastDir, today, write = false }) {
   const root = path.resolve(podcastDir)

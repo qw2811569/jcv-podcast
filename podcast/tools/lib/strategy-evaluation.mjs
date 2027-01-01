@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256 as sha256Text } from './sha256.mjs'
 import {
   closeSync,
   existsSync,
@@ -12,6 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { basename, dirname, isAbsolute, relative, resolve } from 'node:path'
+import { addCalendarDays as sharedAddCalendarDays } from './calendar-date.mjs'
 import { twseCorporateActionTable } from './market-fetch.mjs'
 import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
 
@@ -85,9 +86,7 @@ export function stableJson(value) {
   return JSON.stringify(value)
 }
 
-export function sha256Text(value) {
-  return createHash('sha256').update(value, 'utf8').digest('hex')
-}
+export { sha256Text }
 
 export function sha256Object(value) {
   return sha256Text(stableJson(value))
@@ -134,9 +133,7 @@ function weekdayLabel(value) {
 }
 
 function addCalendarDays(value, days) {
-  const date = new Date(`${isoDate(value, 'date')}T00:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
+  return sharedAddCalendarDays(isoDate(value, 'date'), days)
 }
 
 function assertLabel(value, date, label) {

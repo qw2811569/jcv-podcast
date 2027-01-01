@@ -12,6 +12,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'parse5'
 import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
 import { confirmedDualMarketClosure, WINDOW_CALENDAR_VERSION } from './market-closure.mjs'
+import { addCalendarDays } from './calendar-date.mjs'
 import { hasFridayCopy } from './friday-copy-amendment.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -47,8 +48,7 @@ function shift(day, n) {
   requireThat(/^\d{4}-\d{2}-\d{2}$/u.test(day ?? ''), 'registry air_date 必須為 YYYY-MM-DD')
   const date = new Date(`${day}T00:00:00Z`)
   requireThat(Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === day, 'registry air_date 非有效日期')
-  date.setUTCDate(date.getUTCDate() + n)
-  return date.toISOString().slice(0, 10)
+  return addCalendarDays(day, n)
 }
 // JP-59 前的 R075 快照無版本欄。保留當時四筆休市資料，不能以新年表倒改已釘住的窗口。
 const originalClosures = new Set(['2026-09-25', '2026-09-28', '2026-10-09', '2026-10-23'])

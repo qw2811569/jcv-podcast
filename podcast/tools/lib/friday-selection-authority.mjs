@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256, sha256File as fileSha256 } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { parseDecisionSignatures } from './research-mainline-job.mjs'
@@ -13,7 +13,6 @@ import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './research-mainline-statuses.m
 export { FRIDAY_PROCESS_TERMINAL_STATUSES } from './research-mainline-statuses.mjs'
 
 const SHA256 = /^[a-f0-9]{64}$/u
-const fileSha256 = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 
 // index 一集只能有一筆登記；重複登記會讓「哪一筆是 active」變成挑的，不是讀的。
 export function resolveResearchMainlineEntry({ episode, index }) {
@@ -153,7 +152,7 @@ export function loadLatestFridayResearchConclusion({ podcastDir, episode, select
   if (!cash && !stocks) throw new Error('研究結論 calls 必須為單筆 CASH 或全為具名 STOCK；不猜空陣列／混合決策')
   let reviewBytes
   try { reviewBytes = read(reviewPath) } catch (error) { throw new Error(`最新研究提案缺可讀互審：${reviewPath}；${error.message}`) }
-  const decisionSha = createHash('sha256').update(decisionBytes).digest('hex')
+  const decisionSha = sha256(decisionBytes)
   const signed = []
   const signatures = parseDecisionSignatures(reviewBytes.toString('utf8'))
   for (const [reviewer, hashes] of Object.entries(signatures)) {
@@ -164,7 +163,7 @@ export function loadLatestFridayResearchConclusion({ podcastDir, episode, select
   return {
     kind: cash ? 'CASH' : 'STOCK',
     decision_ref: { path: decisionPath, sha256: decisionSha },
-    mutual_review_ref: { path: reviewPath, sha256: createHash('sha256').update(reviewBytes).digest('hex') },
+    mutual_review_ref: { path: reviewPath, sha256: sha256(reviewBytes) },
     reviewers_signed: signed.sort(), mutually_signed: signed.length === 2,
   }
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { sha256, sha256File as hashFile } from './lib/sha256.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // EP<N> 週五開獎的正式報酬 producer。
 //
@@ -12,6 +13,7 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 停牌、未涵蓋資本事件或非嚴格有限數都 BLOCK，不以 0／raw 報酬補洞。
 
 import crypto from 'node:crypto'
+import { addCalendarDays as sharedAddCalendarDays } from './lib/calendar-date.mjs'
 import { regularBytes } from './lib/friday-release-route.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -79,9 +81,8 @@ function parseIsoDate(value, label) {
 }
 
 function addCalendarDays(value, delta) {
-  const parsed = parseIsoDate(value, '日期')
-  parsed.setUTCDate(parsed.getUTCDate() + delta)
-  return parsed.toISOString().slice(0, 10)
+  parseIsoDate(value, '日期')
+  return sharedAddCalendarDays(value, delta)
 }
 
 function previousCalendarYearDate(value) {
@@ -131,7 +132,7 @@ function sha256Value(value) {
 }
 
 function sha256File(file) {
-  return crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(file))).digest('hex')
+  return hashFile(fridayArtifactFileForPath(file))
 }
 
 function round(value, digits = 6) {
@@ -1827,7 +1828,7 @@ export function readMainlineScanCalls(podcastDir, lock, { preview = null } = {})
     fail('mainline lock 缺 canonical issuance ref')
   }
   const bytes = preview?.has(ref.path) ? preview.get(ref.path) : regularBytes(podcastDir, ref.path)
-  if (crypto.createHash('sha256').update(bytes).digest('hex') !== ref.sha256) fail('mainline issuance SHA 漂移')
+  if (sha256(bytes) !== ref.sha256) fail('mainline issuance SHA 漂移')
   const issuance = JSON.parse(bytes)
   if (issuance.episode !== ep) fail('mainline issuance episode 漂移')
   return issuance.calls.filter(call => call.kind === 'STOCK')

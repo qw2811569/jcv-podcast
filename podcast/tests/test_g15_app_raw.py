@@ -34,7 +34,7 @@ class AppRawTest(unittest.TestCase):
             (tools/'lib').mkdir(parents=True); (root/'ep70').mkdir(); (root/'data').mkdir()
             shutil.copy(ROOT/'podcast/tools/scan_biaotai.py', tools/'scan_biaotai.py')
             shutil.copy(ROOT/'podcast/data/official-empty-means-zero-fields.json', root/'data/official-empty-means-zero-fields.json')
-            for name in ('friday-release-route.mjs', 'workspace-roots.mjs'):
+            for name in ('friday-release-route.mjs', 'workspace-roots.mjs', 'sha256.mjs'):
                 shutil.copy(ROOT/'podcast/tools/lib'/name, tools/'lib'/name)
             config = b'{"recordingNotionWriter":"claude-app"}'
             (repo/'.podcast-local.json').write_bytes(config)

@@ -1,14 +1,13 @@
 #!/usr/bin/env node
+import { sha256 as hash } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 export const REPLAY_RECEIPT_FILE = 'replay-receipt.json'
 export const REPLAY_RECEIPT_SCHEMA_VERSION = 'isolated-replay-receipt/1'
 export class ReplayIsolationError extends Error {}
 const fail = message => { throw new ReplayIsolationError(message) }
-const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 export const isReplayRootPath = root => /\/\.tmp\/friday-replay-[A-Za-z0-9-]+\/docs\/self-media\/podcast$/u.test(path.resolve(root))
 export function requireExplicitReplayMode(root, replay) {
   if ((isReplayRootPath(root) || fs.existsSync(path.join(root, REPLAY_RECEIPT_FILE))) && replay !== true) fail('REPLAY_FLAG_REQUIRED')

@@ -35,8 +35,9 @@ function fixture(t) {
 test('real copied CLI accepts exact historical episode and preserves registry', t => {
   const f = fixture(t), before = fs.readFileSync(path.join(f.root, 'episode-registry.json'))
   assert.equal(f.check().sourceEpisode, 'ep52')
-  fs.mkdirSync(path.join(f.root, 'tools'))
+  fs.mkdirSync(path.join(f.root, 'tools/lib'), { recursive: true })
   fs.copyFileSync(path.join(import.meta.dirname, 'check-replay-isolation.mjs'), path.join(f.root, 'tools/check-replay-isolation.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib/sha256.mjs'), path.join(f.root, 'tools/lib/sha256.mjs'))
   const result = spawnSync(process.execPath, ['tools/check-replay-isolation.mjs', '--episode', 'ep52', '--podcast-dir', f.root], { cwd: f.root, encoding: 'utf8' })
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /REPLAY_ISOLATION_PASS ep52/)

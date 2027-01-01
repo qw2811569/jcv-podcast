@@ -1,6 +1,6 @@
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { spawnSync } from 'node:child_process'
 import { checkCoworkStaged } from '../check-cowork-staged.mjs'
@@ -8,7 +8,6 @@ import { checkRecordingReady } from '../check-recording-ready.mjs'
 import { classifyRecordingState } from './recording-state.mjs'
 import { COPIES } from './delivery-proposal-files.mjs'
 
-const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const expected = { 'broadcast-script.md': 'draft.md', 'title-and-description.md': 'title-and-description.md' }
 function regular(file) {
   const absolute = path.resolve(file)

@@ -1,14 +1,13 @@
 #!/usr/bin/env node
+import { sha256 as hash } from './lib/sha256.mjs'
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
 // EP60's historical prepare failure, replayed from physical copies. No model,
 // notification, Notion, launchd or production-state mutation is permitted.
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 
-const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const SOURCE = path.resolve(import.meta.dirname, '..')
 const WORKSPACE = resolveWorkspaceRoot(SOURCE)
 

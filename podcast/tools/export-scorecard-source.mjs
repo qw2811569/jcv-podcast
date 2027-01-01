@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Package the frozen Friday roster; never infer calls from pixels or later results.
+import { sha256 as sha } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
-const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const fail = message => { throw Error(message) }
 function date(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(value))

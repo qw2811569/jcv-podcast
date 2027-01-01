@@ -72,6 +72,8 @@ function makeFixture() {
     'workspace-roots.mjs',
     'shared-rules.mjs',
     'shared-rules.json',
+    'calendar-date.mjs',
+    'sha256.mjs',
 
     'friday-release-markers.mjs',
   ]) {

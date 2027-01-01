@@ -17,6 +17,8 @@ const modules = [
   'lib/q1-sector-confirmation.mjs',
   'lib/shared-rules.mjs',
   'lib/shared-rules.json',
+  'lib/calendar-date.mjs',
+  'lib/sha256.mjs',
   'lib/strategy-governance.mjs',
   'lib/workspace-roots.mjs',
   'preflight-new-call.mjs',

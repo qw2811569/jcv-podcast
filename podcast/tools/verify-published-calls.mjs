@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { sha256File } from './lib/sha256.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // verify-published-calls.mjs — 驗 issuance snapshot 沒被事後動過
 //
@@ -13,7 +14,6 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 
 async function verifyOwner(args) {
   try {
@@ -45,7 +45,7 @@ if (Object.hasOwn(snap, 'retro')) await verifyOwner([epArg, '--source', 'owner-r
 try { if (hasFridayCopy(podcastDir, epArg)) snap = resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot }
 catch (error) { console.error(error.message); process.exit(1) }
 const errors = []
-const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(p))).digest('hex')
+const sha = (p) => sha256File(fridayArtifactFileForPath(p))
 
 const cardPath = path.join(podcastDir, snap.card_source ?? '')
 if (!snap.card_source || !fs.existsSync(cardPath)) {
