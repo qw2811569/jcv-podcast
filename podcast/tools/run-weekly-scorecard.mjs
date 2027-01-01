@@ -109,6 +109,12 @@ function assertLockStillLinked(fd, file) {
   if (!held.isFile() || !current.isFile() || current.isSymbolicLink() || held.dev !== current.dev || held.ino !== current.ino) throw new Error('執行中鎖檔被替換，停止交付；請勿清除執行中的鎖檔')
 }
 
+/**
+ * @param {string} root
+ * @param {string} [episodeArg]
+ * @param {Date} [now]
+ * @param {{ enforceProductionDate?: boolean, productionMode?: string, closureFor?: (...args: any[]) => any }} [options]
+ */
 export function resolveWindow(root, episodeArg = 'auto', now = new Date(), { enforceProductionDate = true, productionMode = 'card', closureFor } = {}) {
   if (!['card', 'tuesday-data'].includes(productionMode)) throw new Error('未知的對帳單產製模式')
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg })
@@ -174,6 +180,7 @@ function executeDefault(root, script, args) {
   if (result) process.stdout.write(result)
 }
 
+/** @param {{ root?: string, episodeArg?: string, mode?: string, now?: Date, execute?: (...args: any[]) => any, inspect?: (...args: any[]) => any, closureFor?: (...args: any[]) => any }} [options] */
 export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto', mode = 'check', now = new Date(), execute = executeDefault, inspect = inspectJpeg, closureFor } = {}) {
   if (!['check', 'prepare'].includes(mode)) throw new Error('mode 只接受 check／prepare')
   const { contract, status: windowStatus, nominalTuesday, end, weekStart, closure, reason, previousFile, previousSha } = resolveWindow(root, episodeArg, now, { enforceProductionDate: mode === 'prepare', closureFor })

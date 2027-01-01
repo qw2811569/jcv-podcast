@@ -220,12 +220,14 @@ test('週五休市：封面「下週＝」交給 prepare-friday-release 以官�
     /與 prediction_sessions 首尾/u)
 })
 
-test('週一休市與正常週：同一份模板、不同週次，producer 重算全數通過', () => {
+test('週一休市、週五臨時停市與正常週：同一份模板、不同週次，producer 重算全數通過', () => {
   const cases = [
     { selection: '2026-10-23', sessions: ['2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30'], skipped: ['2026-10-26'],
       chipStart: '2026-10-19', priceStart: '2026-10-16', reveal: { evaluation: { start: '2026-10-19', end: '2026-10-23' }, price: { start: '2026-10-16', end: '2026-10-23' } } },
-    { selection: '2026-10-16', sessions: ['2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23'], skipped: [],
+    { selection: '2026-10-16', sessions: ['2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22'], skipped: ['2026-10-23'],
       chipStart: '2026-10-12', priceStart: '2026-10-08', reveal: { evaluation: { start: '2026-10-12', end: '2026-10-16' }, price: { start: '2026-10-08', end: '2026-10-16' } } },
+    { selection: '2026-11-06', sessions: ['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13'], skipped: [],
+      chipStart: '2026-11-02', priceStart: '2026-10-30', reveal: { evaluation: { start: '2026-11-02', end: '2026-11-06' }, price: { start: '2026-10-30', end: '2026-11-06' } } },
   ]
   for (const spec of cases) {
     const { cardData, options } = scenario(spec)

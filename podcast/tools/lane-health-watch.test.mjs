@@ -112,7 +112,7 @@ async function healthCliFixture(t) {
   if(copied.has(relative))return;copied.add(relative)
   const original=path.resolve(import.meta.dirname,relative);const text=fs.readFileSync(original,'utf8');const dest=path.join(root,'tools',relative)
   fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,text)
-  for(const match of text.matchAll(/(?:from\s*|import\s*)['"]([.][^'"]+\.mjs)['"]/g))copy(path.join(path.dirname(relative),match[1]))
+  for(const match of text.matchAll(/(?:from\s*|import\s*)['"]([.][^'"]+\.(?:mjs|json))['"]/g))copy(path.join(path.dirname(relative),match[1]))
  }
  copy('lane-health-watch.mjs')
  fs.writeFileSync(path.join(root,'tools/podcast-release-trigger.sh'),'#!/bin/bash\nexit 2\n')

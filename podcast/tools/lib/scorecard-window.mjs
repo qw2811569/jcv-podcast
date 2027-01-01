@@ -269,9 +269,9 @@ export function resolveScorecardWindow({
     prevBytes = readRegularBytes(prevFile)
   } catch (error) {
     const prevDir = path.join(root, pred.episodeArg)
-    const found = scorecardDataFiles(prevDir).map((item) => item.name)
+    const found = scorecardDataFiles(prevDir).map((item) => item?.name)
     const hint = found.length ? `（該集實際只有：${found.join('、')}）` : ''
-    throw new Error(`缺上一個應有對帳單的週三集 ${pred.episodeArg}：${path.basename(prevFile)}${hint}；${error.message}`)
+    throw new Error(`缺上一個應有對帳單的週三集 ${pred.episodeArg}：${path.basename(prevFile)}${hint}；${error instanceof Error ? error.message : String(error)}`)
   }
   const pinned = JSON.parse(prevBytes.toString('utf8'))
   if (

@@ -1158,10 +1158,10 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertEqual(out_r9['count'],2,out_r9)
             self.assertIn('候選池第 3 列',out_r9['message'])
             self.assertIn('候選池[4].這週漲跌',out_r9['message'])
-            # Round 9 Minor 1: lock JS groupErrors dedupe (same code, field, expected; different got -> both kept)
+            # Round 9 Minor 1 / Round 10: lock JS groupErrors grouping key with row-indexed field
             ft_got=podcast/'diff-got.py'
-            got_errs=[{'code':'FORMAT','field':'候選池列','got':'6 欄','expected':'7 欄'},
-                      {'code':'FORMAT','field':'候選池列','got':'5 欄','expected':'7 欄'}]
+            got_errs=[{'code':'FORMAT','field':'候選池[3].這週漲跌','got':'寫法甲','expected':'百分比數字或 沒有'},
+                      {'code':'FORMAT','field':'候選池[3].這週漲跌','got':'寫法乙','expected':'百分比數字或 沒有'}]
             ft_got.write_text('import sys\nprint('+repr(json.dumps({'ok':False,'errors':got_errs,'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False))+')\nsys.exit(1)\n')
             d4=rec/ep/'r4'; d4.mkdir(parents=True,exist_ok=True)
             raw4=b'placeholder'
@@ -1174,7 +1174,33 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
                                   '--checker-tool',str(ft_got.relative_to(podcast))],capture_output=True,text=True,check=True)
             out_got=json.loads(p_got.stdout)
             self.assertEqual(out_got['count'],2,out_got)
-            self.assertIn('6 欄',out_got['message'])
-            self.assertIn('5 欄',out_got['message'])
+            self.assertIn('寫法甲',out_got['message'])
+            self.assertIn('寫法乙',out_got['message'])
+            # Round 10: deleted 入選 1 leaving only 入選 2 must keep original heading title everywhere
+            r10_review=(
+                '## 偷偷埋伏\n- 結果：選股\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n- 空手原因：無\n'
+                '### 候選池\n'
+                '|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+                '|---|---|---|---|---|---|---|\n'
+                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|有法說|\n'
+                '### 入選 2\n- 代號：9998\n- 名稱：假股乙\n- 市場：上櫃\n- 上週收盤：100\n- 這週收盤：101\n'
+                '- 這週漲跌：1%\n- 屬於：安靜\n- 入選理由：法說\n- 這一期數字：10\n- 去年同期數字：9\n'
+                '- 下週催化：法說\n- 催化日期：2027-01-12\n- 和同業比：成長較快\n- 失效條件：營收衰退\n'
+            )
+            out_r10=run_fmt(5,'2027-01-08',r10_review)
+            self.assertEqual(out_r10['status'],'FORMAT_ERROR',out_r10)
+            self.assertIn('入選 2.催化出處',out_r10['message'])
+            self.assertNotIn('入選1',out_r10['message'])
+            self.assertNotIn('入選 1',out_r10['message'])
+            raw_r10=subprocess.run(['python3','-I',str(tool_copy),'格式','--review',str(rec/ep/'r5'/'candidate-review.md'),
+                                    '--prev-close-date','2026-12-31','--last-close-date','2027-01-08','--json'],
+                                   capture_output=True,text=True,check=False)
+            self.assertEqual(raw_r10.returncode,1)
+            self.assertNotIn('入選1',raw_r10.stdout)
+            self.assertNotIn('入選 1',raw_r10.stdout)
+            raw_r10_doc=json.loads(raw_r10.stdout)
+            self.assertTrue(all('入選 2' in e['field'] for e in raw_r10_doc['errors']),raw_r10_doc['errors'])
+            self.assertNotIn('_title',json.dumps(raw_r10_doc['record'],ensure_ascii=False))
 
 if __name__ == '__main__': unittest.main()

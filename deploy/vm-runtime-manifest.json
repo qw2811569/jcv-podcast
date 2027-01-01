@@ -127,7 +127,7 @@
     },
     {
       "path": "podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py",
-      "sha256": "216af028fc3ae683d1895f74e3ae8dbcc1347ad6279d007fd7f641f1251e2ec3"
+      "sha256": "e68c8bb778c12cd263ce87cd9865a37084bea3279c88996acff2d2c5eced2260"
     },
     {
       "path": "podcast/app-tools/twse-fetch/trading-calendar-2026-v1.0.1.json",
@@ -1447,7 +1447,7 @@
     },
     {
       "path": "podcast/tools/lib/scorecard-window.mjs",
-      "sha256": "45d178f628debf1ecafec91c6ca249795a4bea9c9824039e6539b63c3effd4cc"
+      "sha256": "fcdd0c65cb62dc323f1c15dc1eb1228abf1f99684d9f256051b5b09db9d45ea7"
     },
     {
       "path": "podcast/tools/lib/script-focus.mjs",
@@ -1895,7 +1895,7 @@
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
-      "sha256": "3735d21a0b3711fc3aa5ea9c424a3fc11df54ebf67294b8c053db22111fccb03"
+      "sha256": "d64f73a05fde329ce8c2c452f494065378ba72cb0ad716e5b7f7b8f6534da5e8"
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
