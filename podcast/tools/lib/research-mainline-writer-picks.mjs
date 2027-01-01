@@ -37,7 +37,7 @@ import { SETTLEMENT_LOCK, WRITER_PICKS_ROOT, jobPaths } from './research-mainlin
 import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
-import { organizeAmbushErrors } from './ambush-format-errors.mjs'
+import { fitLines, organizeAmbushErrors } from './ambush-format-errors.mjs'
 import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
@@ -2239,13 +2239,16 @@ export function formatWriterPicksAlert(result) {
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
   const roundTag = result.revision != null ? ` r${result.revision}` : ''
   const organized = result.errors?.length ? organizeAmbushErrors(result.errors) : null
+  /** @type {string[]} */
+  const details = []
+  /** @type {string[]} */
   const lines = []
   if (organized?.errors.length) {
     for (const { code, field, got, expected, message } of organized.errors) {
       const extraCause = message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
         ? `｜原因：${message}`
         : ''
-      lines.push(`${ep}${roundTag}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}${extraCause}`)
+      details.push(`${ep}${roundTag}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}${extraCause}`)
     }
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
     lines.push(`${ep}${roundTag}｜本人說好｜寫了：還沒｜應該：本人確認時間（21:10 核對已過但未入帳，請本人確認後補時間重交）`)
@@ -2264,7 +2267,7 @@ export function formatWriterPicksAlert(result) {
       lines.push(`${ep}${roundTag}｜未核對項目｜${item}`)
     }
   }
-  if (!lines.length) return null
+  if (!details.length && !lines.length) return null
   if (result.data_source?.label) {
     lines.push(`${ep}${roundTag}｜核對用料：${result.data_source.label}`)
   }
@@ -2289,7 +2292,11 @@ export function formatWriterPicksAlert(result) {
                     : SUCCESS_STATUSES.has(result.status)
                     ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
                     : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
-  return { title, body: lines.join('\n') }
+  // Reserve the fixed lines and room for the omission notice before Telegram truncates the text.
+  const fixedChars = [title, ...lines].join('\n').length
+  const { kept, omitted } = fitLines(details, { maxChars: 3900 - fixedChars - 50 })
+  if (omitted) kept.push(`另外還有 ${omitted} 條沒列`)
+  return { title, body: [...kept, ...lines].join('\n') }
 }
 
 // Minor 2: Notify errors must never trigger the outer catch or rewrite a committed result report.

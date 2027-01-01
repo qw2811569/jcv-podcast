@@ -10,7 +10,7 @@ import { isValidIsoDate } from './lib/calendar-date.mjs'
 import { rule } from './lib/shared-rules.mjs'
 import { parseResearchMainlineTradingCalendar, resolveResearchMainlineNextWeekTradingDays } from './lib/research-mainline-strategy.mjs'
 import { DEFAULT_AMBUSH_CHECKER_REL, resolveWriterCloseDates, validateWriterPickerAttribution } from './lib/research-mainline-writer-picks.mjs'
-import { normErr, organizeAmbushErrors, truncLine } from './lib/ambush-format-errors.mjs'
+import { fitLines, normErr, organizeAmbushErrors, truncLine } from './lib/ambush-format-errors.mjs'
 import { verifyDriveReceiptFile } from './lib/research-mainline-lineage.mjs'
 import { jobPaths } from './lib/research-mainline-inspect.mjs'
 
@@ -67,15 +67,10 @@ export function checkRoundAmbushFormat({ podcastDir, receivedRoot, episode, revi
     ? [truncLine(`1. ${errors[0].summary}`)]
     : errors.map((e, i) => truncLine(`${i + 1}. [${e.code}] ${e.field}：寫了「${e.got}」，應該「${e.expected}」`))
   const header = `第 ${revision} 輪偷偷埋伏有格式要改，不改會入不了帳`
-  /** @type {string[]} */
-  const kept = []
-  const lenLimit = MAX_BODY_CHARS - header.length - 32
-  let used = 0
-  for (const line of lines) {
-    if (kept.length >= MAX_LINES || (kept.length > 0 && used + line.length + 1 > lenLimit)) break
-    kept.push(line); used += line.length + 1
-  }
-  const omitted = lines.length - kept.length
+  const { kept, omitted } = fitLines(lines, {
+    maxLines: MAX_LINES,
+    maxChars: MAX_BODY_CHARS - header.length - 32,
+  })
   return { status: 'FORMAT_ERROR', count: lines.length, message: [header, ...kept, ...(omitted > 0 ? [`另外還有 ${omitted} 條沒列`] : [])].join('\n') }
 }
 

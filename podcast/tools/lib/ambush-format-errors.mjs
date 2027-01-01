@@ -6,6 +6,24 @@ export const FORMAT_CHECK_ERROR_CODES = new Set(['FORMAT', 'COUNT', 'POOL', 'CAT
 /** @param {any} e @returns {FormatError} */ export const normErr = e => ({ code: String(e?.code ?? 'FORMAT'), field: String(e?.field ?? '未知欄位'), got: String(e?.got ?? e?.written ?? '—'), expected: String(e?.expected ?? e?.official ?? '—'), ...(e?.message ? { message: String(e.message) } : {}) })
 /** @param {string} s */ export const truncLine = s => { const cs = Array.from(s); return cs.length > MAX_LINE_CHARS ? `${cs.slice(0, MAX_LINE_CHARS - 1).join('')}…` : s }
 
+/**
+ * Each detail costs one newline after the header plus the full line.
+ * @param {string[]} lines
+ * @param {{ maxLines?: number, maxChars: number }} limits
+ */
+export function fitLines(lines, { maxLines = Infinity, maxChars }) {
+  /** @type {string[]} */
+  const kept = []
+  let used = 0
+  for (const line of lines) {
+    const cost = line.length + 1
+    if (kept.length >= maxLines || used + cost > maxChars) break
+    kept.push(line)
+    used += cost
+  }
+  return { kept, omitted: lines.length - kept.length }
+}
+
 /** @param {unknown} errors @returns {number | null} */
 export function ambushSectionCount(errors) {
   if (!Array.isArray(errors)) return null

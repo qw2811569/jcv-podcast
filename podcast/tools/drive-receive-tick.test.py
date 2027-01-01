@@ -1161,7 +1161,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertEqual(out_r9['count'],2,out_r9)
             self.assertIn('候選池第 3 列',out_r9['message'])
             self.assertIn('候選池[4].這週漲跌',out_r9['message'])
-            # Pkg round 3: distinct got values on different rows are not collapsed; same field collapses to 1 line
+            # Keep each tool error in order, even when fields or values repeat.
             ft_got=podcast/'diff-got.py'
             got_errs=[{'code':'FORMAT','field':'候選池[3].這週漲跌','got':'寫法甲','expected':'百分比數字或 沒有'},
                       {'code':'FORMAT','field':'候選池[4].這週漲跌','got':'寫法乙','expected':'百分比數字或 沒有'}]
@@ -1223,7 +1223,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertTrue(all('入選 2' in e['field'] for e in raw_r10_doc['errors']),raw_r10_doc['errors'])
             self.assertNotIn('_title',json.dumps(raw_r10_doc['record'],ensure_ascii=False))
             # Integration follow-up: Item 3 (deadline from window.end, omitted >= end, kept on published w/ format error),
-            # Item 4 (missing field emits FORMAT 缺欄 + COUNT 空白 -> count 1), Item 5 (duplicate receipt file -> REVIEW_INVALID)
+            # Item 4 (list both FORMAT 缺欄 and COUNT 空白), Item 5 (duplicate receipt file -> REVIEW_INVALID)
             deadline_end='20:30'
             c_dl={**c,'window':{**c['window'],'end':deadline_end}}
             self.assertEqual(m._ambush_deadline_line(dt.datetime.fromisoformat('2027-01-08T20:59:00+08:00'),'21:00'),'要改的話，21:00 前把整份稿交成新的一輪')
@@ -1283,7 +1283,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertNotRegex(out_r5_who['message'],r'\d+\s*處')
             self.assertIn('寫稿人, test-model',out_r5_who['message'])
             self.assertIn('寫稿人，test-model',out_r5_who['message'])
-            # Pkg round 5: review-5 case 2 (duplicate ### 入選 2) lists all 3 errors, no N 處
+            # Duplicate ### 入選 2 lists every error returned by the tool, no N 處.
             extra_pick=(
                 '### 入選 2\n- 代號：9999\n- 名稱：假股甲\n- 市場：上市\n- 上週收盤：100\n- 這週收盤：101\n'
                 '- 這週漲跌：1%\n- 屬於：安靜\n- 入選理由：法說\n- 這一期數字：10\n- 去年同期數字：9\n'

@@ -21,6 +21,7 @@ import {
   AMBUSH_RESULTS_DIR_REL,
   DEFAULT_AMBUSH_CHECKER_REL,
   DEFAULT_AMBUSH_DATA_BUILDER_REL,
+  formatWriterPicksAlert,
   resolveWriterCloseDates,
   runWriterPicks,
   writerPicksScheduleAction,
@@ -1412,7 +1413,7 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
       result: '選股', cashReason: '無',
       picks: [
         { code: '9991', name: '測試甲', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991', peer: 'p', invalidation: 'i' },
-        { code: '9992', name: '測試乙', market: '上櫃', prevClose: '100', lastClose: '96.5', pct: '-3.50%', lane: '反轉', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9992', peer: 'p', invalidation: 'i' },
+        { code: '9992', name: '測試乙', market: '上櫃', prevClose: '200', lastClose: '193', pct: '-3.50%', lane: '反轉', reason: 'r', currFin: '2026第三季：營收 6,600千元、毛利率 25%、營益率 10%', prevFin: '2025第三季：營收 6,000千元、毛利率 24%、營益率 9%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9992', peer: 'p', invalidation: 'i' },
       ],
     }).replaceAll('### 入選 1', '### 入選 2').replace(/^- 催化出處：.*\n/gmu, '')
     const f2 = setupReal(0, { review: dupPickMd })
@@ -1426,8 +1427,55 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     const { sent: s2, notify: n2 } = makeFakeNotify()
     const res2 = await runWriterPicks({ podcastDir: f2.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f2.priorCal, notify: n2 })
     assert.equal(res2.status, 'VERIFY_FAILED')
+    assert.equal(res2.errors.length, 5)
+    assert.ok(res2.errors.some(e => e.field === '### 入選 2' && e.got === '重複標題'))
+    for (const code of ['FORMAT', 'CATALYST']) {
+      assert.equal(res2.errors.filter(e => e.code === code && e.field.endsWith('.催化出處')).length, 2)
+    }
     assert.equal(s2[0].body.split('\n').filter(l => l.includes('｜寫了：')).length, res2.errors.length)
     assert.doesNotMatch(s2[0].body, /\d+\s*處/)
+  }
+
+  // 4i) Two incomplete picks overflow Telegram. Preserve whole errors and the source line.
+  {
+    const review = `## 偷偷埋伏
+- 結果：選股
+### 候選池
+|代號|名稱|理由|
+|---|---|---|
+|9991|測試甲|看下週法說|
+|9992|測試乙|看下週法說|
+### 入選 1
+- 代號：9991
+看下週法說。
+### 入選 2
+- 代號：9992
+看訂單。
+`
+    const f = setupReal(2, { review })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({
+      podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'),
+      priorYearCalendar: f.priorCal, notify,
+    })
+    assert.equal(res.status, 'VERIFY_FAILED')
+    const { title, body } = sent[0]
+    const text = `${title}\n${body}`
+    assert.ok(text.length <= 3900, `alert length: ${text.length}`)
+    const lines = body.split('\n')
+    assert.equal(lines.at(-1), `EP86 r2｜核對用料：${res.data_source.label}`)
+    const details = lines.filter(line => line.startsWith('EP86 r2｜['))
+    const omitted = /^另外還有 ([1-9]\d*) 條沒列$/u.exec(lines[details.length])
+    assert.ok(omitted)
+    assert.ok(details.length > 12)
+    assert.equal(details.length + Number(omitted[1]), res.errors.length)
+    for (const [i, line] of details.entries()) {
+      const single = formatWriterPicksAlert({ episode: 'ep86', revision: 2, status: res.status, errors: [res.errors[i]] })
+      assert.equal(line, single.body)
+    }
+    const md = fs.readFileSync(path.join(f.root, AMBUSH_RESULTS_DIR_REL, 'ep86.md'), 'utf8')
+    assert.equal(md.split('\n').filter(line => line.startsWith('- [')).length, res.errors.length)
+    assert.doesNotMatch(md, /條沒列/)
   }
 
   // 5) Blank or invalid 誰選的 -> blocked by formal side with FORMAT error naming 寫稿對話 / 排程任務
