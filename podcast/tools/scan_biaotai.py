@@ -288,6 +288,7 @@ def validate_seat_policy_adoption(policy: dict[str, Any], episode: int, slot: da
         raise DataAbort("R065 不得在 2026-10-16(Fri) 前生效")
 
 
+# 掃描排名以這裡的月線絕對乖離為準，biaotai-seat-policy.mjs 另算一次核對公開席次。
 def ma20_distance_pct(row: dict[str, Any]) -> float:
     price = row.get("price", {})
     close, ma20 = price.get("end_close"), price.get("ma20")
@@ -296,6 +297,7 @@ def ma20_distance_pct(row: dict[str, Any]) -> float:
     return abs(close / ma20 - 1) * 100
 
 
+# 第三象限以這裡的排序為準，biaotai-seat-policy.mjs 獨立驗算，包括同分順序。
 def rank_public_seats(rows: list[dict[str, Any]], quadrant: int) -> list[dict[str, Any]]:
     def key(item: tuple[int, dict[str, Any]]) -> tuple[Any, ...]:
         index, row = item
@@ -3508,6 +3510,7 @@ def _tpex_exdailyq_url(action_start: date, week_end: date) -> str:
     return f"https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?{params}"
 
 
+# 掃描自行讀官方每千股欄位，不依賴 Node。JS 換算正本在 strict-number.mjs。
 def _per_thousand_shares_to_ratio(per_thousand_shares: float) -> float:
     return per_thousand_shares / 1000.0
 
@@ -3628,6 +3631,7 @@ def parse_tpex_exdailyq_actions(
                     bad_row_count += 1
                     continue
                 raise DataAbort(f"{label} {code}:{event_day} 有現金增資股數但原股東認購股數為 0")
+            # 掃描直接解析上櫃 exDailyQ，不依賴 Node。開獎認購率正本在 collect-reveal-scan.mjs。
             sub_ratio = _per_thousand_shares_to_ratio(per_k_sub) * sub_shares / orig_shares if sub_shares > 0 else 0.0
             try:
                 cash, stock_ratio, sub_ratio, sub_price = _validate_corporate_action_event(
@@ -3781,6 +3785,7 @@ def _parse_twse_detail_map(
                 raw_val, table=table, field=fname,
                 allow_negative=False, allow_unit_suffix=True,
             )
+            # 掃描直接解析上市明細，不依賴 Node。JS 認購率正本是 strict-number.mjs 的 parseTwseDetailCorporateAction。
             parsed_detail.append(_per_thousand_shares_to_ratio(num_val) if is_per_k else num_val)
         except DataAbort as exc:
             errors.append((fname, raw_val, str(exc)))
@@ -7339,6 +7344,7 @@ def main() -> int:
                     week_price_rows.append((day, price_row))
 
             if stock_flow_verified:
+                # 掃描榜以這裡的外資與投信小數張為準，排除外資自營。埋伏週表另含外資自營並取整張。
                 foreign_lots: float | None = sum(foreign_values)
                 trust_lots: float | None = sum(trust_values)
                 total_buy_lots: float | None = foreign_lots + trust_lots

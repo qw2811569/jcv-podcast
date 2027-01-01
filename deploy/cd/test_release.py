@@ -201,7 +201,14 @@ sys.exit(1)
 
 FIXTURE_TLS_SCRIPTS = {
     "import_error": "import sys\nraise ImportError('cannot load _ssl')\n",
-    "ok": "#!/usr/bin/env python3\nprint('www.twse.com.tw｜通｜ok')\n",
+    "ok": """#!/usr/bin/env python3
+import sys
+import json
+from pathlib import Path
+config = Path(__file__).parent / "lib/pinned-python.json"
+for host in json.loads(config.read_text(encoding="utf-8"))["tls_hosts"][sys.argv[1]]:
+    print(f"{host}｜通｜ok")
+""",
     "timeout": "#!/usr/bin/env python3\nimport sys\nprint('www.twse.com.tw｜不通｜TimeoutError: timed out')\nsys.exit(1)\n",
     "cert": "#!/usr/bin/env python3\nimport sys\nprint('www.twse.com.tw｜不通｜SSLCertVerificationError: Missing Subject Key Identifier')\nsys.exit(2)\n",
     "cafile": "#!/usr/bin/env python3\nimport sys\nprint('TLS_ENV｜不通｜cafile 不在工具資料夾底下')\nsys.exit(2)\n",
@@ -240,9 +247,7 @@ def _build_source_tree(
     tick_path.write_text(FIXTURE_TICK_FAIL_PY if fail_tick else FIXTURE_TICK_OK_TEMPLATE.format(), encoding="utf-8")
     os.chmod(str(tick_path), 0o755)
     tls_path = dest / "podcast" / "tools" / "check-pinned-python-tls.py"
-    tls_script = FIXTURE_TLS_SCRIPTS[tls_mode]
-    if tls_mode != "ok":
-        tls_script = tls_script.replace("import sys", "import sys\nassert sys.argv[1:] == ['formal-root']")
+    tls_script = FIXTURE_TLS_SCRIPTS[tls_mode].replace("import sys", "import sys\nassert sys.argv[1:] == ['formal-root']")
     tls_path.write_text(tls_script, encoding="utf-8")
     os.chmod(str(tls_path), 0o755)
 

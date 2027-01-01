@@ -48,6 +48,7 @@ const addDays = (iso, days) => {
   date.setUTCDate(date.getUTCDate() + days)
   return date.toISOString().slice(0, 10)
 }
+// 週三回顧只取 market-closure 未列為休市的平日，週末例外只適用研究策略。
 const tradingDay = iso => ![0, 6].includes(new Date(`${iso}T00:00:00Z`).getUTCDay()) && !confirmedDualMarketClosure(iso)
 
 function expectedWindow(asOf) {
@@ -55,6 +56,7 @@ function expectedWindow(asOf) {
   const monday = addDays(asOf, -((weekday + 6) % 7))
   const sessions = []
   for (let date = monday; date <= asOf; date = addDays(date, 1)) if (tradingDay(date)) sessions.push(date)
+  // 週三回顧要上週收盤，從週一往前找，不含週一。
   let baseline = addDays(monday, -1)
   while (!tradingDay(baseline)) baseline = addDays(baseline, -1)
   return { baseline_date: baseline, session_dates: sessions, as_of: asOf }

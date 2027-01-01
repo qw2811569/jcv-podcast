@@ -671,3 +671,216 @@ test('R10 大盤漲跌幅：3→4 保留完整精度，scan_biaotai／collectBen
   assert.equal(seDerived.results[0].benchmark_total_return_pct, 33.333333)
   assert.equal(seDerived.results[0].stock_total_return_pct, 2)
 })
+
+// 只在測試載入的副本開放內部判定，不改正式模組的介面或運算。
+async function loadForParity(relative, names) {
+  const { registerHooks } = await import('node:module')
+  const url = new URL(relative + '?parity', import.meta.url).href
+  const hook = registerHooks({
+    load(specifier, context, next) {
+      const result = next(specifier, context)
+      if (specifier !== url) return result
+      return { ...result, source: `${result.source}\nexport { ${names.join(', ')} }\n` }
+    },
+  })
+  try { return await import(url) } finally { hook.deregister() }
+}
+
+const holidays = [
+  { Date: '1150101', Weekday: '四', Name: '元旦', Description: '休市' },
+  { Date: '1150217', Weekday: '二', Name: '春節', Description: '放假' },
+  { Date: '1150829', Weekday: '六', Name: '開始交易', Description: '測試週六例外開市' },
+]
+const newYear = [{ Date: '1160101', Weekday: '五', Name: '元旦', Description: '休市' }]
+
+test('交易日：埋伏、研究與週三回顧對照颱風、春節、跨年和週末，只有研究採週六例外', async () => {
+  const { tradingDay, expectedWindow } = await loadForParity('./lib/wednesday-market-projection.mjs', ['tradingDay', 'expectedWindow'])
+  const { parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay } = await import('./lib/research-mainline-strategy.mjs')
+  const { lastTradingSessionOnOrBefore } = await import('./lib/market-closure.mjs')
+  const cases = [
+    { date: '2026-10-23', open: false }, { date: '2026-10-22', open: true },
+    { date: '2026-02-17', open: false }, { date: '2026-12-31', open: true },
+    { date: '2027-01-01', open: false }, { date: '2027-01-04', open: true },
+    { date: '2026-08-22', open: false }, { date: '2026-08-23', open: false },
+    { date: '2026-08-29', open: false, research: true },
+  ]
+  const schedules = { 2026: holidays, 2027: newYear }
+  const py = runPythonJson(`
+import json, sys, runpy
+from datetime import date
+ambush = runpy.run_path(${JSON.stringify(AMBUSH_PY)})
+data = json.load(sys.stdin)
+closed = {year: ambush['parse_twse_holidays'](json.dumps(rows).encode())[1]
+          for year, rows in data['schedules'].items()}
+print(json.dumps([ambush['is_trading_day'](date.fromisoformat(day), closed[day[:4]]) for day in data['days']]))
+`, { schedules, days: cases.map(c => c.date) })
+  for (const [i, c] of cases.entries()) {
+    const calendar = parseResearchMainlineTradingCalendar(JSON.stringify(schedules[Number(c.date.slice(0, 4))]))
+    assert.equal(py[i], c.open, '埋伏 ' + c.date)
+    assert.equal(tradingDay(c.date), c.open, '週三 ' + c.date)
+    assert.equal(isResearchMainlineTradingDay(calendar, c.date), c.research ?? c.open, '研究 ' + c.date)
+  }
+  assert.equal(lastTradingSessionOnOrBefore('2027-01-04'), '2027-01-04')
+  assert.equal(expectedWindow('2027-01-04').baseline_date, '2026-12-31')
+})
+
+test('月線絕對乖離與第三象限：先看雙弱，再比距離，同分保留原順序', async () => {
+  const { ma20DistancePct, rankPublicSeats } = await import('./lib/biaotai-seat-policy.mjs')
+  const seat = (stock_id, end_close, ma20, adjusted_return_pct, excess_pct_points) => ({
+    stock_id, price: { end_close, ma20 }, metrics: { adjusted_return_pct, excess_pct_points },
+  })
+  const rows = [
+    seat('9990', 80, 80, 1, -1), seat('9991', 75, 80, -1, 1),
+    seat('9992', 60, 80, -1, -1), seat('9999', 90, 80, 0, 0),
+    seat('9993', 70, 80, -1, 0), seat('9994', 80, 80, 0, -1),
+    seat('9995', null, 80, -1, -1), seat('9996', 80, 0, -1, -1),
+  ]
+  const py = runPythonJson(`
+import json, math, runpy, sys
+scan = runpy.run_path(${JSON.stringify(SCANNER_PY)})
+rows = json.load(sys.stdin)
+distances = [scan['ma20_distance_pct'](row) for row in rows]
+print(json.dumps({'distances': [None if math.isinf(d) else d for d in distances],
+                  'order': [r['stock_id'] for r in scan['rank_public_seats'](rows, 3)]}))
+`, rows)
+  const expected = [0, 6.25, 25, 12.5, 12.5, 0, Infinity, Infinity]
+  const order = ['9994', '9999', '9993', '9992', '9995', '9996', '9990', '9991']
+  assert.deepEqual(rows.map(ma20DistancePct), expected)
+  assert.deepEqual(py.distances, expected.map(d => Number.isFinite(d) ? d : null))
+  assert.deepEqual(rankPublicSeats(rows, 3).map(row => row.stock_id), order)
+  assert.deepEqual(py.order, order)
+})
+
+test('埋伏漲跌分組：正負 3% 和零都安靜，缺值不分組，V4 先取六位', async () => {
+  const strategy = await loadForParity('./lib/research-mainline-strategy.mjs', ['validateStockCall', 'validateV4StockCall', 'NOMINATION_BASIS'])
+  const cases = [
+    { close: 103, pct: 3, bucket: '安靜', lane: 'QUIET' },
+    { close: 97, pct: -3, bucket: '安靜', lane: 'QUIET' },
+    { close: 100, pct: 0, bucket: '安靜', lane: 'QUIET' },
+    { close: 96, pct: -4, bucket: '反轉', lane: 'REVERSAL' },
+    { close: 104, pct: 4, bucket: '動能', lane: 'MOMENTUM' },
+    { close: 103.0000004, pct: 3.0000004, bucket: '動能', lane: 'MOMENTUM', v4: 'QUIET' },
+    { close: 96.9999996, pct: -3.0000004, bucket: '反轉', lane: 'REVERSAL', v4: 'QUIET' },
+    { close: null, pct: null, bucket: '沒有', lane: null },
+  ]
+  const buckets = runPythonJson(`
+import json, runpy, sys
+from decimal import Decimal
+bucket = runpy.run_path(${JSON.stringify(AMBUSH_PY)})['weekly_price_change_and_bucket']
+print(json.dumps([bucket(Decimal(100), None if c is None else Decimal(str(c)))[1] for c in json.load(sys.stdin)]))
+`, cases.map(c => c.close))
+  const stock = { stock_id: '9999', name: '假股甲', market: 'TWSE' }
+  const options = {
+    entryDate: '2026-08-24', exitDate: '2026-08-28', selectionDate: '2026-08-21',
+    calendar: strategy.parseResearchMainlineTradingCalendar(JSON.stringify(holidays)),
+    poolById: new Map([[stock.stock_id, { ...stock, deep_dived: true }]]),
+  }
+  for (const [i, c] of cases.entries()) {
+    assert.equal(buckets[i], c.bucket, String(c.close))
+    const common = {
+      ...stock, kind: 'STOCK', editorial_label: 'AMBUSH', prior_week_return_pct: c.pct,
+      next_week_catalyst: '2026-08-24(Mon) 公告', invalidation: '訂單取消',
+    }
+    const legacy = price_lane => strategy.validateStockCall({
+      ...common, price_lane, supply_chain_role: '供應商', expectation_gap: '接單增加',
+      nomination_provenance: { source: 'RESEARCH_MAINLINE', basis: strategy.NOMINATION_BASIS,
+        chips_nomination_authority: false, legacy_strategy_nomination_authority: false },
+      fundamental_comparison: { period: '2026-Q2', prior_period: '2025-Q2', revenue_yoy_pct: 1,
+        gross_margin_change_pp: 2, operating_income_yoy_pct: 3, operating_margin_change_pp: 4, evidence: '季報' },
+      peer_comparison: [{ stock_id: '9998', name: '假股乙', why_candidate_is_better: '毛利較高' }],
+      cash_comparison: '比較現金', chip_risk: { role: 'risk_only', nomination_authority: false, verdict: 'PASS', evidence: '籌碼' },
+      checkpoint: '查公告',
+    }, '舊版', options)
+    const current = price_lane => strategy.validateV4StockCall({
+      ...common, price_lane, prior_close_date: '2026-08-14', prior_close: 100,
+      current_close_date: '2026-08-21', current_close: c.close, selection_reason: '接單增加',
+      current_period_metrics: '當期', prior_period_metrics: '去年', peer_comparison: '毛利較高',
+      catalyst_date: options.entryDate, catalyst_source_url: 'https://example.invalid/event',
+    }, 'V4', options)
+    if (c.close === null) {
+      assert.throws(() => legacy('QUIET'), /prior_week_return_pct 必須是有限數字/)
+      assert.throws(() => current('QUIET'), /current_close 必須是有限數字/)
+      continue
+    }
+    if (c.lane === 'MOMENTUM') assert.throws(() => legacy(c.lane), /已是 MOMENTUM/)
+    else assert.equal(legacy(c.lane).price_lane, c.lane)
+    const lane = c.v4 ?? c.lane
+    if (lane === 'MOMENTUM') assert.throws(() => current(lane), /超過 3%/)
+    else assert.equal(current(lane).price_lane, lane)
+  }
+})
+
+test('法人週合計與股數轉張：埋伏合併外資自營取整張，掃描排除，飆前研究分列', () => {
+  const result = runPythonJson(`
+import ast, json, runpy, sys
+from datetime import date
+from pathlib import Path
+tools = Path(${JSON.stringify(HERE)})
+sys.path.insert(0, str(tools))
+ambush = runpy.run_path(str(tools / 'build-ambush-data.py'))
+scan = runpy.run_path(str(tools / 'scan_biaotai.py'))
+chips = runpy.run_path(str(tools / 'analyze-pre-spike-chips.py'))
+
+# 兩個週合計都寫在大流程裡。直接執行原始敘述，避開抓資料和寫檔。
+def run_block(module, start, stop, **inputs):
+    path = Path(module['__file__'])
+    tree = ast.parse(path.read_text(encoding='utf-8'))
+    def assigns(node, name):
+        return isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets)
+    for node in ast.walk(tree):
+        body = getattr(node, 'body', None)
+        if not isinstance(body, list) or not any(assigns(stmt, start) for stmt in body):
+            continue
+        begin = next(i for i, stmt in enumerate(body) if assigns(stmt, start))
+        end = next(i for i, stmt in enumerate(body) if i > begin and assigns(stmt, stop))
+        scope = {**module, **inputs}
+        exec(compile(ast.Module(body=body[begin:end], type_ignores=[]), str(path), 'exec'), scope)
+        return scope
+    raise AssertionError(start)
+
+code = '9999'
+days = [date(2026, 8, day) for day in range(17, 22)]
+fields = ['代號', '名稱', 'f2', 'f3', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數',
+          '自營商買賣超股數', '三大法人買賣超股數', 'f8', 'f9', '投信買賣超股數']
+twse, flows, records = {}, {}, []
+for day, (foreign, own, trust, dealer) in zip(days, json.load(sys.stdin), strict=True):
+    row = [code, '假股甲', 0, 0, foreign, own, dealer, foreign + own + trust + dealer, 0, 0, trust]
+    raw = {'date': day.strftime('%Y%m%d'), 'fields': fields, 'data': [list(map(str, row))]}
+    twse[day] = ambush['_parse_twse_t86'](json.dumps(raw).encode(), day.isoformat())
+    flows[day] = {'上市': scan['parse_twse_flows'](raw)}
+    for actor, net in [('Foreign_Investor', foreign), ('Foreign_Dealer_Self', own),
+                       ('Investment_Trust', trust), ('Dealer_self', dealer), ('Dealer_Hedging', 0)]:
+        records.append({'date': day.isoformat(), 'name': actor, 'buy': max(net, 0), 'sell': max(-net, 0)})
+
+a = run_block(ambush, 'fl_complete', 'ind', mk='上市', twse_flow_complete=True, twse_ok_days=set(days),
+              twse_fl=twse, c=code, week_days=days)
+s = run_block(scan, 'daily_flows', 'price_window_verified', trading_days=days, market='上市', stock_id=code,
+              flow_by_day=flows, price_history={day: {'上市': {}} for day in days})
+api = {(dataset, code): {'payload': {'data': []}} for dataset in
+       ['TaiwanStockMarginPurchaseShortSale', 'TaiwanStockShareholding', 'TaiwanStockHoldingSharesPer', 'TaiwanStockPriceAdj']}
+api[('TaiwanStockInstitutionalInvestorsBuySell', code)] = {'payload': {'data': records}}
+c = chips['derive_finmind'](api, {'stock_id': code, 'feature_window': {'start': days[0].isoformat(), 'end': days[-1].isoformat()},
+                                 'source_dates': {'trading_days': [d.isoformat() for d in days]}})['institutional']
+print(json.dumps({'ambush': a['fl_cols'][:4], 'scan': [s['foreign_lots'], s['trust_lots'], s['total_buy_lots']],
+                  'chips': [c['foreign_investor_lots'], c['foreign_dealer_self_lots'], c['investment_trust_lots'], c['dealer_lots']]}))
+`, [
+    // 每日依序為外資、外資自營、投信、自營商。整週各為 500、1200、-500、300 股。
+    [100, 200, -100, 100], [200, 400, -150, 100], [-100, 200, 50, 0],
+    [100, 200, -100, -100], [200, 200, -200, 200],
+  ])
+  assert.deepEqual(result.ambush, [2, -1, 0, 2])
+  assert.deepEqual(result.scan, [0.5, -0.5, 0])
+  assert.deepEqual(result.chips, [0.5, 1.2, -0.5, 0.3])
+})
+
+test('逐字稿閱讀版和 Notion 同步都接受 1999 個字元，第 2000 個字擋下', async () => {
+  const { buildReadingProjection } = await import('./build-transcript-reading-projection.mjs')
+  const { buildTranscriptBlocks } = await loadForParity('./sync-transcript-to-notion.mjs', ['buildTranscriptBlocks'])
+  const line = '[00:00] ' + '字'.repeat(1990) + '🎙'
+  const project = text => buildReadingProjection({ episode: 'ep99', source: '# EP99 逐字稿\n\n' + text + '\n' })
+  const canonical = project(line)
+  assert.equal(buildTranscriptBlocks(canonical).blocks.length, 2)
+  assert.equal(buildTranscriptBlocks(canonical + '[00:01] 下一句\n').blocks.length, 3)
+  assert.throws(() => project(line + '字'), /單行超過/)
+  assert.throws(() => buildTranscriptBlocks(canonical.replace(line, line + '字')), /單行超過/)
+})

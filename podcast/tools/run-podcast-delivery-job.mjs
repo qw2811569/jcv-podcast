@@ -4,6 +4,7 @@ import { resolveWorkspaceRoot, recordingNotionWriter } from './lib/workspace-roo
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { RESEARCH_MEMO_MAX_CHARS } from './lib/recording-authoring-files.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { acquireGuard, releaseGuard } from './cowork-session-guard.mjs'
@@ -566,7 +567,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot, now = n
       const shared = `本集${ep}錄前稿已由${authorName}主筆並自審。工作根${root}。先讀cowork-workflow.md、editorial-method.md、${reviewContext.path}與${roundDir}/snapshot/內三份當輪快照（research-pack.md、broadcast-script.md、title-and-description.md）；審查只能以快照為稿件版本，勿改讀可能在互審期間變動的staged檔。這份互審讀入保留兩份brief的全部語意欄位、role→path索引，只省略已由程式驗過的每檔sha/bytes。研究原brief=${ep}/cowork/brief.research.json、寫稿原brief=${ep}/cowork/brief.writing.json；遇到來源爭議仍須開原brief及原件，不以精簡讀入代替查證。凍結現有原料、canonical、Cowork整個目錄、圖卡、registry、tools、排程；不得改寫口播、標題或本人交易，不抓新行情、不OCR、不Notion、不發布。不代另一模型簽名。只在${jobDir}寫本輪成果。執行器每次模型呼叫最多${Math.ceil(MODEL_TIMEOUT_MS / 60_000)}分鐘，先交出可驗結論，缺證據就退回${authorName}，勿用免責或格式PASS代替實質判斷。${fridayOutlookReview}${fridayEvents ? '' : `本集slot_type=${contract.slotType}，週五事件檔（event-review-verdicts／event-forward-register）已由程式判定N/A（見${path.relative(root, stateFile)}的event_files），不得要求、不得以缺檔退件、不得拿他集事件檔代替。`}${localAuthor ? '本集跨模型獨立反證由 Codex 負責；Claude 新 session 是同模型第二讀，不得宣稱模型獨立。' : ''}`
       const reviewShared = `${shared}${authorAsideReview}`
       const a = path.join(jobDir, `claude-${n}.md`)
-      atomic(a, `${reviewPromptWithBoundMethods(root, ep, reviewShared)}\n你是Claude Code${localAuthor ? '同模型第二讀者' : '第二 session 反證者'}，核對數據、產業傳導、固定單元、口吻、本人持倉。讀原文全篇不要只看摘要。${claudeScopeNote}原文反證寫${claudeMemo}；至少600實質字、盡量1800字內。同一次呼叫另寫${claudeInitial}，JSON形狀為 {"round":${roundNo},"input_sha256":"${inputSha}","review_context_sha256":"${reviewContext.sha256}","verdict":"ACCEPT或REJECT","issues":[]}；有任何必須改稿或問本人才能錄的未解問題就填REJECT及具體issues，沒有才填ACCEPT和空issues。${unauthorizedSingleReviewRecordable
+      atomic(a, `${reviewPromptWithBoundMethods(root, ep, reviewShared)}\n你是Claude Code${localAuthor ? '同模型第二讀者' : '第二 session 反證者'}，核對數據、產業傳導、固定單元、口吻、本人持倉。讀原文全篇不要只看摘要。${claudeScopeNote}原文反證寫${claudeMemo}；至少600實質字、盡量${RESEARCH_MEMO_MAX_CHARS}字內。同一次呼叫另寫${claudeInitial}，JSON形狀為 {"round":${roundNo},"input_sha256":"${inputSha}","review_context_sha256":"${reviewContext.sha256}","verdict":"ACCEPT或REJECT","issues":[]}；有任何必須改稿或問本人才能錄的未解問題就填REJECT及具體issues，沒有才填ACCEPT和空issues。${unauthorizedSingleReviewRecordable
         ? '這份 JSON 是錄音關鍵事實讀：ACCEPT＝你核過這一版的數字與出處、本人持倉揭露與交易原句、固定單元、會誤導聽眾的結論，可以錄；程式會立刻把當輪快照稿送上 Notion 錄音頁，Codex 跨模型反證之後接著跑、不擋錄音。所以任何必須改稿或問本人才能錄的問題都要 REJECT，不能留給 Codex。'
         : '這只是早退訊號，不是可錄簽名；'}REJECT後程式不再花Codex額度審同一版，修訂版仍須完整跨模型互審。若缺上游research-claude.md，這份第二讀紀錄會由程式exact採用，但不得聲稱寫稿前已經完成。`)
       fs.appendFileSync(a, `\n${REVIEW_ISSUES_CONTRACT}\n`)

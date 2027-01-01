@@ -174,6 +174,7 @@ function deriveCorrectionLock({ sourceEpisode, revealEpisode, issuance, issuance
   const { entry_date: start, exit_date: end } = issuance.execution
   const codes = issuance.calls.filter(call => call.kind === 'STOCK').map(call => String(call.stock_id))
   const day = new Date(`${start}T00:00:00Z`)
+  // 改判要重建原結算基準，不含進場日，沿用發行時的日曆。
   while (true) {
     day.setUTCDate(day.getUTCDate() - 1)
     const iso = day.toISOString().slice(0, 10)

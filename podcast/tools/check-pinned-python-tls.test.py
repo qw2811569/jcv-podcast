@@ -6,7 +6,6 @@ import importlib.util
 import io
 import json
 import os
-import runpy
 import socket
 import ssl
 import subprocess
@@ -218,45 +217,59 @@ class CheckPinnedPythonTlsTest(unittest.TestCase):
         self.assertEqual(self.check(hosts=["slow.test", "fast.test"], probe=probe, stream=out), 0)
         self.assertTrue(out.getvalue().startswith("fast.test｜通｜ok"))
 
-    def test_retry_requires_actual_host_network_failure(self):
-        check = self.mod.PIN["check_pinned_python_tls"]
+    def check_result(self, result):
+        with mock.patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}), \
+             mock.patch.object(subprocess, "run", side_effect=[result]) as run:
+            outcome = self.mod.PIN["check_pinned_python_tls"](TOOLS_DIR.parents[1], "formal-root")
+        self.assertEqual(run.call_args.args[0][-1], "formal-root")
+        return outcome
+
+    def test_retry_requires_valid_host_failure_without_certificate_error_or_stderr(self):
         traceback = "Traceback (most recent call last):\nImportError: cannot load _ssl"
         for stdout, stderr, retry in (
             ("", traceback, False),
             ("", "", False),
             ("TLS_CONFIG｜不通｜TimeoutError: error", "", False),
             ("www.twse.com.tw｜通｜ok", traceback, False),
-            ("www.twse.com.tw｜不通｜RuntimeError: bug", "", False),
+            ("www.twse.com.tw｜不通｜", "", False),
+            ("www.twse.com.tw｜不通｜TimeoutError: slow\nTraceback", "", False),
             ("www.twse.com.tw｜不通｜TimeoutError: slow", traceback, False),
             ("www.twse.com.tw｜不通｜TimeoutError: slow\nwww.tpex.org.tw｜不通｜SSLCertVerificationError: bad", "", False),
             ("www.twse.com.tw｜不通｜gaierror: DNS", "", True),
+            ("www.twse.com.tw｜不通｜TimeoutError: 10s", "", True),  # DNS 卡住，探測期限已到
+            ("www.twse.com.tw｜不通｜OSError: [Errno 64] Host is down", "", True),
+            ("www.twse.com.tw｜不通｜SSLError: TLSV1_ALERT_INTERNAL_ERROR", "", True),
             ("www.twse.com.tw｜不通｜ConnectionResetError: reset", "", True),
             ("www.twse.com.tw｜不通｜TimeoutError: slow", "", True),
         ):
-            with self.subTest(stdout=stdout, stderr=stderr), \
-                 mock.patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}), \
-                 mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 1, stdout, stderr)):
-                detail, actual = check(TOOLS_DIR.parents[1], "formal-root")
+            with self.subTest(stdout=stdout, stderr=stderr):
+                detail, actual = self.check_result(subprocess.CompletedProcess([], 1, stdout, stderr))
+                self.assertTrue(detail)
                 self.assertEqual(actual, retry)
                 if stderr:
                     self.assertIn("_ssl", detail)
 
+    def test_exit_zero_requires_success_for_every_target_host(self):
+        pin = self.mod.PIN
+        hosts = pin["tls_hosts"](pin["CONFIG_PATH"], "formal-root")
+        lines = [f"{host}｜通｜ok" for host in hosts]
+        for output, success in ((lines[:-1], False), (lines, True)):
+            result = subprocess.CompletedProcess([], 0, "\n".join(output), "")
+            with self.subTest(success=success):
+                detail, retry = self.check_result(result)
+                self.assertEqual(detail is None, success)
+                self.assertFalse(retry)
+
     def test_silent_outer_timeout_is_not_retryable(self):
         timeout = subprocess.TimeoutExpired("test", 30)
-        with mock.patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}), \
-             mock.patch.object(subprocess, "run", side_effect=timeout):
-            detail, retry = self.mod.PIN["check_pinned_python_tls"](TOOLS_DIR.parents[1], "formal-root")
+        detail, retry = self.check_result(timeout)
         self.assertFalse(retry)
         self.assertIn("逾時", detail)
 
     def test_outer_timeout_keeps_flushed_lines_and_names_pending_hosts(self):
-        check = runpy.run_path(str(TOOLS_DIR / "lib/pinned_python.py"))["check_pinned_python_tls"]
         partial = "www.twse.com.tw｜通｜ok\nwww.tpex.org.tw｜不通｜TimeoutError\n"
         timeout = subprocess.TimeoutExpired("test", 30, output=partial.encode())
-        with mock.patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}), \
-             mock.patch.object(subprocess, "run", side_effect=timeout) as run:
-            detail, retry = check(TOOLS_DIR.parents[1], "formal-root")
-        self.assertEqual(run.call_args.args[0][-1], "formal-root")
+        detail, retry = self.check_result(timeout)
         self.assertTrue(retry)
         self.assertIn(partial, detail)
         pending = detail.split("還沒回來：")[1]
@@ -266,12 +279,9 @@ class CheckPinnedPythonTlsTest(unittest.TestCase):
         self.assertNotIn("finmind", pending)
 
     def test_cert_failure_before_outer_timeout_is_not_retryable(self):
-        check = runpy.run_path(str(TOOLS_DIR / "lib/pinned_python.py"))["check_pinned_python_tls"]
         partial = "www.twse.com.tw｜不通｜SSLCertVerificationError: untrusted\n"
         timeout = subprocess.TimeoutExpired("test", 30, output=partial.encode())
-        with mock.patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}), \
-             mock.patch.object(subprocess, "run", side_effect=timeout):
-            detail, retry = check(TOOLS_DIR.parents[1], "formal-root")
+        detail, retry = self.check_result(timeout)
         self.assertFalse(retry)
         self.assertIn(partial, detail)
         self.assertIn("還沒回來：", detail)

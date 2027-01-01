@@ -440,6 +440,7 @@ function classifyDividendEvent(event, prices, officialByKey, policies, parValues
     )
   }
 
+  // 週報驗除權息前收盤，以價格紀錄為準，不含除權息當天。
   const prior = [...prices].filter((row) => row.date < event.date).sort((left, right) => right.date.localeCompare(left.date))[0]
   const priorClose = number(prior?.close)
   if (!prior || priorClose == null) throw new Error(`${label} 缺除權息前一交易日收盤`)
