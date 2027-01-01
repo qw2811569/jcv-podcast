@@ -24,80 +24,51 @@ import crypto from 'node:crypto'
 import { checkCoworkStaged } from '../check-cowork-staged.mjs'
 import { isReplayRootPath } from '../check-replay-isolation.mjs'
 import { validateCoworkSelfReview } from './cowork-editorial-review.mjs'
+import {
+  CoworkReceiptError,
+  DELIVERY_STATE_DRIFT,
+  DELIVERY_STATE_NO_DRIFT,
+  DELIVERY_STATE_NOT_RECONCILED,
+  HANDOFF_RECEIPT_RELATIVE,
+  HISTORY_DIRNAME,
+  HISTORY_INDEX_BASENAME,
+  HISTORY_OBJECTS_DIRNAME,
+  RAW_WITNESS_RELATIVE,
+  RECEIPT_LOCK_DIRNAME,
+  archiveReceiptBytes,
+  fail,
+  historyDirFor,
+  readRegularFile,
+  receiptPathFor,
+  sha256,
+  withReceiptWriterLock,
+  writeProducerCoworkHandoffReceipt,
+} from './cowork-handoff-receipt-store.mjs'
 
-export const HANDOFF_RECEIPT_RELATIVE = '.tmp/post-close/cowork-handoff-latest.json'
-export const RAW_WITNESS_RELATIVE = '.tmp/post-close/latest.json'
+export {
+  CoworkReceiptError,
+  DELIVERY_STATE_DRIFT,
+  DELIVERY_STATE_NO_DRIFT,
+  DELIVERY_STATE_NOT_RECONCILED,
+  HANDOFF_RECEIPT_RELATIVE,
+  HISTORY_DIRNAME,
+  HISTORY_INDEX_BASENAME,
+  HISTORY_OBJECTS_DIRNAME,
+  RAW_WITNESS_RELATIVE,
+  RECEIPT_LOCK_DIRNAME,
+  archiveReceiptBytes,
+  historyDirFor,
+  receiptPathFor,
+  withReceiptWriterLock,
+  writeProducerCoworkHandoffReceipt,
+}
+
 export const RECONCILIATION_SCHEMA_VERSION = 'cowork-handoff-reconciliation/1'
 // EP54 的漂移用明示 reconcile 補；自動 hook 從 EP55 起接上，不追溯改寫舊集收據。
 export const AUTOMATIC_RECONCILE_FIRST_EPISODE = 55
 export const RECONCILE_TRIGGERS = Object.freeze(['explicit', 'writing-prepare', 'guard-release'])
 
-// 這把鎖現在是**兩個真實 writer 共用**的：本檔的 reconcile 與 producer 那支
-// tools/lib/write-cowork-handoff-receipt.py。名字寫死在兩邊，所以測試有一條盯著它們相等。
-export const RECEIPT_LOCK_DIRNAME = '.cowork-handoff-receipt.lock'
-export const HISTORY_DIRNAME = 'cowork-handoff-history'
-export const HISTORY_OBJECTS_DIRNAME = 'objects'
-export const HISTORY_INDEX_BASENAME = 'index.jsonl'
-// 本層對「這一集現在是什麼狀態」唯一會寫的兩個值。producer 寫的是 NOT_RECONCILED。
-export const DELIVERY_STATE_DRIFT = 'DRIFT_REVALIDATION_REQUIRED'
-export const DELIVERY_STATE_NO_DRIFT = 'OBSERVED_NO_LOCAL_DRIFT'
-export const DELIVERY_STATE_NOT_RECONCILED = 'NOT_RECONCILED'
-
 const EPISODE_RE = /^ep[1-9][0-9]*$/u
-
-export class CoworkReceiptError extends Error {
-  constructor(message, exitCode = 1) {
-    super(message)
-    this.name = 'CoworkReceiptError'
-    this.exitCode = exitCode
-  }
-}
-
-function fail(message, exitCode = 1) {
-  throw new CoworkReceiptError(message, exitCode)
-}
-
-function sha256(value) {
-  return crypto.createHash('sha256').update(value).digest('hex')
-}
-
-// 任一段是 symlink 就拒絕：收據與來源都住在 repo 內固定位置，容忍 symlink 等於讓外面
-// 任意檔案冒充本集來源，對帳出來的 SHA 就不是這棵樹的事實。
-function assertNoSymlinkWithin(root, target, label) {
-  const relative = path.relative(root, target)
-  if (relative === '' ) return
-  if (relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
-    fail(`${label} 不在 podcast root 內，拒絕動作：${target}`)
-  }
-  let current = root
-  for (const part of relative.split(path.sep)) {
-    current = path.join(current, part)
-    let stats
-    try {
-      stats = fs.lstatSync(current)
-    } catch (error) {
-      if (error.code === 'ENOENT') return
-      fail(`${label} 無法確認路徑：${error.message}`)
-    }
-    if (stats.isSymbolicLink()) fail(`${label} 路徑含 symlink，拒絕動作：${current}`)
-  }
-}
-
-// 缺檔回 null（交呼叫端決定那算不算失敗）；symlink／非 regular file 一律 fail closed。
-function readRegularFile(root, target, label) {
-  assertNoSymlinkWithin(root, target, label)
-  let stats
-  try {
-    stats = fs.lstatSync(target)
-  } catch (error) {
-    if (error.code === 'ENOENT') return null
-    fail(`${label} 無法讀取：${error.message}`)
-  }
-  // symlink 不用在這裡再驗一次：assertNoSymlinkWithin 已經逐段走過同一條路徑，連 leaf 也走。
-  // 這裡只擋 symlink 以外的非 regular file（目錄、fifo…），那是上面那支看不到的形狀。
-  if (!stats.isFile()) fail(`${label} 必須是 regular file：${target}`)
-  return fs.readFileSync(target)
-}
 
 function observeArtifact(root, relative, label) {
   const bytes = readRegularFile(root, path.join(root, relative), label)
@@ -113,10 +84,6 @@ function withoutText(artifact) {
 function equality(left, right) {
   if (!left.present || !right.present) return null
   return left.sha256 === right.sha256
-}
-
-export function receiptPathFor(podcastDir) {
-  return path.join(path.resolve(podcastDir), ...HANDOFF_RECEIPT_RELATIVE.split('/'))
 }
 
 // 只讀本機檔案：三份 staged 來源、root 對應稿、delivery-receipt、review.md 自審，
@@ -313,70 +280,8 @@ function readExistingReceipt(root, receiptPath) {
   return { bytes, sha256: sha256(bytes), receipt: parsed }
 }
 
-// 序列化只靠 mkdir 的原子性：無逾時、無 mtime 搶奪。卡住就是卡住，要人工看一眼再刪，
-// 跟 cowork-session-guard 同一個立場——自動搶鎖會讓「誰在寫」這件事變成猜的。
-//
-// 這把鎖現在**兩個真實 writer 都拿**（本檔的 reconcile、producer 的 python writer），
-// 所以 read-modify-write 整段是序列化的。臨界區要短：觀察（讀 staged 三份、跑 checker）
-// 一律在鎖外做完，鎖裡只有「重讀收據 → 存檔舊 bytes → 原子替換」。
-export function withReceiptWriterLock(directory, action) {
-  const lockDir = path.join(directory, RECEIPT_LOCK_DIRNAME)
-  try {
-    fs.mkdirSync(lockDir, { recursive: false })
-  } catch (error) {
-    if (error.code === 'EEXIST') {
-      fail(`另一個收據 writer 正在進行（未寫入任何東西）：${lockDir}`)
-    }
-    fail(`無法建立收據 writer lock：${error.message}`)
-  }
-  try {
-    return action()
-  } finally {
-    try { fs.rmdirSync(lockDir) } catch { /* best effort：留著只會擋下一次，不會弄髒收據 */ }
-  }
-}
-
-export function historyDirFor(directory) {
-  return path.join(directory, HISTORY_DIRNAME)
-}
-
-// 把「被取代的那一份」的**原始 bytes**存起來。content-addressed：檔名就是內容的 sha256，
-// 所以同一份內容只會存一次，也沒有「兩個不同版本搶同一個檔名」這種碰撞。
-// 已存在的同名檔一律重算 hash 驗過才複用；對不上就整個放棄（那代表有人動過 archive）。
-export function archiveReceiptBytes({ root, directory, bytes, sha256Hex, now, archivedBy, episode, runId }) {
-  const historyDir = historyDirFor(directory)
-  const objectsDir = path.join(historyDir, HISTORY_OBJECTS_DIRNAME)
-  const objectPath = path.join(objectsDir, `${sha256Hex}.json`)
-  const indexPath = path.join(historyDir, HISTORY_INDEX_BASENAME)
-  for (const [target, label] of [[historyDir, 'history 目錄'], [objectsDir, 'history objects 目錄'], [objectPath, 'history object'], [indexPath, 'history index']]) {
-    assertNoSymlinkWithin(root, target, label)
-  }
-  fs.mkdirSync(objectsDir, { recursive: true })
-
-  const existing = readRegularFile(root, objectPath, 'history object')
-  if (existing === null) {
-    const temporary = `${objectPath}.tmp-${process.pid}-${crypto.randomUUID()}`
-    fs.writeFileSync(temporary, bytes, { flag: 'wx' })
-    try {
-      fs.renameSync(temporary, objectPath)
-    } catch (error) {
-      try { fs.unlinkSync(temporary) } catch { /* best effort */ }
-      fail(`history object 寫入失敗，收據未動：${error.message}`)
-    }
-  } else if (sha256(existing) !== sha256Hex) {
-    fail(`history object 內容與檔名 hash 不符，拒絕動作（archive 已被外力改過）：${objectPath}`)
-  }
-
-  const pointer = {
-    archived_at: now.toISOString(),
-    sha256: sha256Hex,
-    bytes: bytes.length,
-    path: path.relative(root, objectPath).split(path.sep).join('/'),
-    archived_by: archivedBy,
-  }
-  fs.appendFileSync(indexPath, `${JSON.stringify({ ...pointer, episode: episode ?? null, run_id: runId ?? null })}\n`, 'utf8')
-  return pointer
-}
+// 序列化與 history 存檔實作住在零依賴共用模組 cowork-handoff-receipt-store.mjs；
+// producer（tools/lib/post-close/handoff.mjs）與本檔共用同一把鎖，臨界區都在鎖外做完觀察。
 
 // 收據本身只留指標，不內嵌舊收據：內嵌會被 producer 下一輪整份沖掉，而且重新序列化之後
 // 那個 sha256 已經對不回原始 bytes。要拿回原文就照 history[i].path 讀 object。
@@ -444,7 +349,7 @@ export function reconcileCoworkHandoffReceipt({
   let archived = null
   let next = null
   withReceiptWriterLock(directory, () => {
-    // producer 的 python writer 拿同一把鎖，所以這裡讀到的就是我要換掉的那一份，
+    // producer writer（cowork-handoff-receipt-store.mjs）拿同一把鎖，所以這裡讀到的就是我要換掉的那一份，
     // 而且在我 rename 之前沒有別的 writer 能插進來。這次重讀是唯一的 snapshot 依據。
     const recheck = readExistingReceipt(root, receiptPath)
     if (recheck.sha256 !== existing.sha256) {

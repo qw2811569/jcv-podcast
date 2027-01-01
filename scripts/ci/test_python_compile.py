@@ -45,7 +45,7 @@ class PythonCompileGateTest(unittest.TestCase):
             (str(e["caller"]), cpc.normalize_post_close_py_target(str(e["target"])))
             for e in version_map["post_close_js_39_calls"]
         )
-        self.assertEqual(len(js_calls), 2, js_calls)
+        self.assertEqual(len(js_calls), 1, js_calls)
         self.assertEqual(js_calls, expected_js)
 
     def test_negative_fixtures_syntax_inline_unmapped_transitive_and_target(self) -> None:
