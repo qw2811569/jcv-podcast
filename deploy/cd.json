@@ -58,13 +58,6 @@
       "start": "12:20",
       "end": "12:50",
       "reason": "午間錄前檢查窗"
-    },
-    {
-      "kind": "weekly",
-      "weekdays": ["sat"],
-      "start": "00:00",
-      "end": "02:00",
-      "reason": "週六主線截止檢查窗"
     }
   ],
   "manual_gate_paths": [
