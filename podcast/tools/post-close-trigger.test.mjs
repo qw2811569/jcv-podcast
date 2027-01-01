@@ -13,7 +13,7 @@ const plistSource = path.join(import.meta.dirname, 'com.jiucai.podcast.postclose
 const activeEpisodeCheckSource = path.join(import.meta.dirname, 'check-active-episode-date.mjs')
 const episodeContractSource = path.join(import.meta.dirname, 'lib', 'episode-contract.mjs')
 const episodeTypesSource = path.join(import.meta.dirname, 'episode-types.json')
-const handoffReceiptWriterSource = path.join(import.meta.dirname, 'lib', 'write-cowork-handoff-receipt.py')
+const handoffReceiptWriterSource = path.join(import.meta.dirname, 'lib', 'cowork-handoff-receipt-store.mjs')
 const marketClosureSource = path.join(import.meta.dirname, 'lib', 'market-closure.mjs')
 const resolveMarketBaselineSource = path.join(import.meta.dirname, 'resolve-market-baseline.mjs')
 
@@ -55,7 +55,7 @@ function setupFixtureDir(t, {
   fs.copyFileSync(marketClosureSource, path.join(toolsDir, 'lib', 'market-closure.mjs'))
   fs.copyFileSync(resolveMarketBaselineSource, path.join(toolsDir, 'resolve-market-baseline.mjs'))
   fs.copyFileSync(episodeTypesSource, path.join(toolsDir, 'episode-types.json'))
-  fs.copyFileSync(handoffReceiptWriterSource, path.join(toolsDir, 'lib', 'write-cowork-handoff-receipt.py'))
+  fs.copyFileSync(handoffReceiptWriterSource, path.join(toolsDir, 'lib', 'cowork-handoff-receipt-store.mjs'))
   for (const name of ['ensure-production-episode.mjs', 'rollover-episode-registry.mjs', 'sync-published-registry.py']) {
     fs.copyFileSync(path.join(import.meta.dirname, name), path.join(toolsDir, name))
   }
@@ -3359,4 +3359,15 @@ fi
   assert.equal(round1.read('ep984/cowork/brief.research.json'), null)
   assert.equal(round1.lines('sent').length, 1, round1.logText())
   assert.match(JSON.parse(round1.lines('sent')[0]).body, /MOPS_SYSTEMIC_UNAVAILABLE/u)
+})
+
+test('JP-113：寫收據拿不到鎖時不讓外層中斷，照舊回 75、寫 log、發原通知文案', (t) => {
+  const f = setupFixtureDir(t, WEDNESDAY_EP53)
+  const lockDir = path.join(f.podcastDir, '.tmp/post-close/.cowork-handoff-receipt.lock')
+  fs.mkdirSync(lockDir, { recursive: true })
+  const r = runTrigger(f, RAW_FIRST_FAKE_NODE(0, 0), WEDNESDAY_EP53)
+  assert.equal(r.child.status, 75, r.logText())
+  assert.match(r.logText(), /COWORK_HANDOFF_RECEIPT_BUSY/u)
+  assert.match(r.logText(), /Cowork 交接收據寫入失敗：ep53 exit=75；原錄音 witness 保留/u)
+  assert.equal(fs.existsSync(lockDir), true)
 })

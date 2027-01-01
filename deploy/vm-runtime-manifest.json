@@ -818,8 +818,12 @@
       "sha256": "6aef1564df45952156e2544abdd28ff3628af6cf19911fcb18d362b4d87bff0e"
     },
     {
+      "path": "podcast/tools/lib/cowork-handoff-receipt-store.mjs",
+      "sha256": "e1c6a1021543ab2e26f338c523bc55bfff744d4af12fc4d2d0d31eb3ade276d8"
+    },
+    {
       "path": "podcast/tools/lib/cowork-handoff-receipt.mjs",
-      "sha256": "eca7843c1677198f20574c6882c6437b52373ebf29a229ca86b3e0fce8c35793"
+      "sha256": "fc88b8b57e021444ca7c99f56a08e1bfaefd8b2004aa83d619111968448f9e9f"
     },
     {
       "path": "podcast/tools/lib/cowork-review-contract.mjs",
@@ -1119,7 +1123,7 @@
     },
     {
       "path": "podcast/tools/lib/post-close/handoff.mjs",
-      "sha256": "dd5a0a29dbb1d39ececeb1022b7022585efbca945d6b72810980ee19915d3922"
+      "sha256": "9162321838d0610a38303e6a9cb8107bede8973a8752c1192384207dd5fd3585"
     },
     {
       "path": "podcast/tools/lib/post-close/preflight.mjs",
@@ -1580,10 +1584,6 @@
     {
       "path": "podcast/tools/lib/workspace-roots.mjs",
       "sha256": "ed9463ba2fd41406db246cfb8821739e540dbcea1e6fe472932130dfea72e312"
-    },
-    {
-      "path": "podcast/tools/lib/write-cowork-handoff-receipt.py",
-      "sha256": "b32bbe1f5586d9bbd31f3db8cacf2a16938b75dc04910612f0159831bdfbb980"
     },
     {
       "path": "podcast/tools/lint-deliverable.mjs",
