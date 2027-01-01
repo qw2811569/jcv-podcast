@@ -2,5 +2,34 @@
   "schema": "jcv.podcast-replay-result/v1",
   "vm_runtime_manifest_sha256": "44bbcf8b247f28285b7ef520c4703468a3e0a22be3dc228b9e1c5e06431ebd7c",
   "fixture_set": "7506361481c2eccbfeff391a3c85c23a7a9710f61f699563dbef2ec28c461fdf",
-  "differences": []
+  "differences": [
+    {
+      "episode": "EP83",
+      "file": "ep83-1222-2030/podcast/.tmp/post-close/2026-12-22.log",
+      "old_sha256": "67fc99dfd5ed30d18198caa6e5929abb713a4cd37c04d4a19f6fb2b8135ef1f9",
+      "new_sha256": "5a88c4fbe5d500d307d8cee0573e9a4a6516f80d08007b49a46410f6f6125466",
+      "reason": "JP-128：每週對帳單的收據會逐支列出用到的程式檔。這版把臨時停市日（颱風那兩天）收成一份共用，所以多列四個檔（market-closure、emergency-closures 兩個、scorecard-window）；報酬、名單和卡面都沒有變。"
+    },
+    {
+      "episode": "EP83",
+      "file": "ep83-1222-2030/podcast/.tmp/weekly-scorecard/last-success.json",
+      "old_sha256": "8a0c397b8ba4a1e59668ce527fd84a09071ea5406b99e85e629c5874bb86531e",
+      "new_sha256": "63760bdaa4f8690e46ccdc77016687f919dc58eb32c882eac30c34231aae563e",
+      "reason": "JP-128：每週對帳單的收據會逐支列出用到的程式檔。這版把臨時停市日（颱風那兩天）收成一份共用，所以多列四個檔（market-closure、emergency-closures 兩個、scorecard-window）；報酬、名單和卡面都沒有變。"
+    },
+    {
+      "episode": "EP83",
+      "file": "ep83-1222-2030/podcast/.tmp/weekly-scorecard/latest.json",
+      "old_sha256": "8a0c397b8ba4a1e59668ce527fd84a09071ea5406b99e85e629c5874bb86531e",
+      "new_sha256": "63760bdaa4f8690e46ccdc77016687f919dc58eb32c882eac30c34231aae563e",
+      "reason": "JP-128：每週對帳單的收據會逐支列出用到的程式檔。這版把臨時停市日（颱風那兩天）收成一份共用，所以多列四個檔（market-closure、emergency-closures 兩個、scorecard-window）；報酬、名單和卡面都沒有變。"
+    },
+    {
+      "episode": "EP83",
+      "file": "ep83-1223-1600/podcast/ep83/production-run-receipt.json",
+      "old_sha256": "02c542e3b3d411cb6292e174c6e71b37b581f447903973ccd9e35df7e2b42e4f",
+      "new_sha256": "1d4343442453a12b6cb269f78387e4f862c9dcc18f597f3347b3d1bf4bb04579",
+      "reason": "JP-127、JP-128：只有「哪一版程式跑的」這一格指紋變了，因為那支程式本身改過；產出的檔案清單和內容都一樣。"
+    }
+  ]
 }
