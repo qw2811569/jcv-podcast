@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import {
   OFFICIAL_EMPTY_MEANS_ZERO_FIELDS,
@@ -132,4 +135,27 @@ test('parseTwseSignedPoints：認得合法 HTML／符號，認不得一律報錯
       /TWSE MI_INDEX.*漲跌\(\+\/-\).*無法辨識/,
     )
   }
+})
+
+test('JP-120 懶載入：缺共用白名單 JSON 時，純數字函式照常能用，用到白名單才停並寫出檔名', (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'strict-number-lazy-'))
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+  const libDir = path.join(tmp, 'tools', 'lib')
+  fs.mkdirSync(libDir, { recursive: true })
+  const src = fileURLToPath(new URL('./strict-number.mjs', import.meta.url))
+  const dst = path.join(libDir, 'strict-number.mjs')
+  fs.copyFileSync(src, dst)
+  const script = `
+    import assert from 'node:assert/strict'
+    const mod = await import(${JSON.stringify(pathToFileURL(dst).href)})
+    assert.equal(mod.strictFinite(12.5), 12.5)
+    assert.equal(mod.strictPositive(3), 3)
+    assert.equal(mod.parseTwseSignedPoints(5, '+'), 5)
+    assert.equal(mod.parseOfficialNumber('12.5', { table: 'T', field: 'F' }), 12.5)
+    assert.throws(() => mod.parseOfficialNumber('', { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' }), /official-empty-means-zero-fields\\.json/)
+    assert.throws(() => mod.parseOfficialNumber(undefined, { table: 'corporate_action_event', field: 'cash_dividend', strictNumericType: true }), /official-empty-means-zero-fields\\.json/)
+    assert.throws(() => Object.keys(mod.OFFICIAL_EMPTY_MEANS_ZERO_FIELDS), /official-empty-means-zero-fields\\.json/)
+  `
+  const res = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' })
+  assert.equal(res.status, 0, `${res.stdout}${res.stderr}`)
 })

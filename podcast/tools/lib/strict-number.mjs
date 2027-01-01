@@ -19,7 +19,15 @@ import { fileURLToPath } from 'node:url'
 
 const EMPTY_MEANS_ZERO_PATH = fileURLToPath(new URL('../../data/official-empty-means-zero-fields.json', import.meta.url))
 
-function loadOfficialEmptyMeansZeroFields() {
+let cachedEmptyMeansZeroFields = null
+
+/**
+ * 懶載入共用白名單 JSON（讀一次記住）：只用純數字函式（不碰空白＝0 白名單）的呼叫端
+ * 不得因缺少這份 JSON 而無法 import；真正查白名單的那一刻缺檔或格式錯照舊停。
+ * @returns {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>}
+ */
+export function getOfficialEmptyMeansZeroFields() {
+  if (cachedEmptyMeansZeroFields !== null) return cachedEmptyMeansZeroFields
   const parsed = JSON.parse(fs.readFileSync(EMPTY_MEANS_ZERO_PATH, 'utf8'))
   if (parsed?.schema_version !== 1 || !parsed.fields || typeof parsed.fields !== 'object' || Array.isArray(parsed.fields)) {
     throw new Error(`空白代表 0 白名單格式不合法：${EMPTY_MEANS_ZERO_PATH}`)
@@ -44,7 +52,8 @@ function loadOfficialEmptyMeansZeroFields() {
       reason: spec.reason,
     })
   }
-  return Object.freeze(frozen)
+  cachedEmptyMeansZeroFields = Object.freeze(frozen)
+  return cachedEmptyMeansZeroFields
 }
 
 /** 只接受真正的 number 型別且有限；null／''／boolean／numeric string 一律回 null。
@@ -90,7 +99,29 @@ export const describeValue = (value) =>
  * 即使列在此表，碰到 `null`、`"--"`、`"尚未公告"`、`"註4"` 等仍一律報錯。
  * @type {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>}
  */
-export const OFFICIAL_EMPTY_MEANS_ZERO_FIELDS = loadOfficialEmptyMeansZeroFields()
+const emptyMeansZeroTarget = /** @type {Record<string, Readonly<EmptyMeansZeroSpec>>} */ ({})
+function hydrateEmptyMeansZeroTarget() {
+  if (!Object.isFrozen(emptyMeansZeroTarget)) {
+    Object.assign(emptyMeansZeroTarget, getOfficialEmptyMeansZeroFields())
+    Object.freeze(emptyMeansZeroTarget)
+  }
+  return emptyMeansZeroTarget
+}
+
+export const OFFICIAL_EMPTY_MEANS_ZERO_FIELDS = new Proxy(emptyMeansZeroTarget, {
+  get(_target, prop) {
+    return Reflect.get(hydrateEmptyMeansZeroTarget(), prop)
+  },
+  has(_target, prop) {
+    return Reflect.has(hydrateEmptyMeansZeroTarget(), prop)
+  },
+  ownKeys() {
+    return Reflect.ownKeys(hydrateEmptyMeansZeroTarget())
+  },
+  getOwnPropertyDescriptor(_target, prop) {
+    return Reflect.getOwnPropertyDescriptor(hydrateEmptyMeansZeroTarget(), prop)
+  },
+})
 
 const STRICT_PLAIN_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)$/u
 const STRICT_UNIT_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s*(?:元[／/]股|股))?$/u
@@ -125,16 +156,17 @@ export function parseOfficialNumber(
     return Number.isFinite(rawValue) ? rawValue : throwUnreadable()
   }
   const specKey = `${table}.${field}`
-  const spec = Object.hasOwn(OFFICIAL_EMPTY_MEANS_ZERO_FIELDS, specKey)
-    ? OFFICIAL_EMPTY_MEANS_ZERO_FIELDS[specKey]
-    : undefined
   if (rawValue === undefined) {
+    const whitelist = getOfficialEmptyMeansZeroFields()
+    const spec = Object.hasOwn(whitelist, specKey) ? whitelist[specKey] : undefined
     return spec?.allowUndefined ? 0 : throwUnreadable()
   }
   if (typeof rawValue === 'string') {
     if (strictNumericType) return throwUnreadable()
     const trimmed = rawValue.trim()
     if (trimmed === '') {
+      const whitelist = getOfficialEmptyMeansZeroFields()
+      const spec = Object.hasOwn(whitelist, specKey) ? whitelist[specKey] : undefined
       return spec?.allowBlankString ? 0 : throwUnreadable()
     }
     const pattern = allowUnitSuffix ? STRICT_UNIT_NUMBER_RE : STRICT_PLAIN_NUMBER_RE

@@ -949,19 +949,45 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             shutil.copy(repo_root / "podcast/data/ordinary-share-rule.json", root / "data/ordinary-share-rule.json")
             shutil.copy(repo_root / "podcast/data/sector-taxonomy.json", root / "data/sector-taxonomy.json")
 
+            py_ok = subprocess.run(
+                ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); assert m.number('12.5') == 12.5; assert m._parse_official_number('12.5', table='T', field='F') == 12.5"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(py_ok.returncode, 0, py_ok.stdout + py_ok.stderr)
+
             py_res = subprocess.run(
-                ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)"],
+                ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m._parse_official_number('', table='TPEx tpex_exright_prepost', field='StockDividendRatio')"],
                 capture_output=True, text=True,
             )
             self.assertNotEqual(py_res.returncode, 0)
             self.assertIn("official-empty-means-zero-fields.json", py_res.stdout + py_res.stderr)
 
+            py_get = subprocess.run(
+                ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.get_official_empty_means_zero_fields()"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(py_get.returncode, 0)
+            self.assertIn("official-empty-means-zero-fields.json", py_get.stdout + py_get.stderr)
+
+            js_ok = subprocess.run(
+                ["node", "--input-type=module", "-e", f"const m = await import({(lib / 'strict-number.mjs').as_uri()!r}); if (m.strictFinite(12.5) !== 12.5 || m.parseOfficialNumber('12.5', {{table:'T',field:'F'}}) !== 12.5) process.exit(2)"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(js_ok.returncode, 0, js_ok.stdout + js_ok.stderr)
+
             js_res = subprocess.run(
-                ["node", "--input-type=module", "-e", f"await import({(lib / 'strict-number.mjs').as_uri()!r})"],
+                ["node", "--input-type=module", "-e", f"const m = await import({(lib / 'strict-number.mjs').as_uri()!r}); m.parseOfficialNumber('', {{table:'TPEx tpex_exright_prepost',field:'StockDividendRatio'}})"],
                 capture_output=True, text=True,
             )
             self.assertNotEqual(js_res.returncode, 0)
             self.assertIn("official-empty-means-zero-fields.json", js_res.stdout + js_res.stderr)
+
+            js_obj = subprocess.run(
+                ["node", "--input-type=module", "-e", f"const m = await import({(lib / 'strict-number.mjs').as_uri()!r}); Object.keys(m.OFFICIAL_EMPTY_MEANS_ZERO_FIELDS)"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(js_obj.returncode, 0)
+            self.assertIn("official-empty-means-zero-fields.json", js_obj.stdout + js_obj.stderr)
 
     def test_blocker1_short_rows_do_not_shift_into_neighbor_columns(self) -> None:
         # 上市 T86：原外資 -1000、投信 -3000，隔壁格為 +2000、+4000；刪掉外資那格不可變雙買

@@ -1441,20 +1441,29 @@ STRICT_UNIT_NUMBER_RE = re.compile(
 _EMPTY_MEANS_ZERO_PATH = (
     Path(__file__).resolve().parent.parent / "data" / "official-empty-means-zero-fields.json"
 )
-try:
-    _empty_doc = json.loads(_EMPTY_MEANS_ZERO_PATH.read_text(encoding="utf-8"))
-    if (
-        not isinstance(_empty_doc, dict)
-        or _empty_doc.get("schema_version") != 1
-        or not isinstance(_empty_doc.get("fields"), dict)
-        or not _empty_doc["fields"]
-    ):
-        raise ValueError("schema_version 必須為 1 且 fields 必須是非空物件")
-    OFFICIAL_EMPTY_MEANS_ZERO_FIELDS: dict[str, dict[str, Any]] = _empty_doc["fields"]
-except (OSError, ValueError, json.JSONDecodeError) as _empty_err:
-    raise SystemExit(
-        f"找不到或無法解析空白代表 0 白名單 {_EMPTY_MEANS_ZERO_PATH}；不得用預設值繼續"
-    ) from _empty_err
+_OFFICIAL_EMPTY_MEANS_ZERO_CACHE: dict[str, dict[str, Any]] | None = None
+
+
+def get_official_empty_means_zero_fields() -> dict[str, dict[str, Any]]:
+    """Lazy-load and cache the shared empty-means-zero whitelist JSON."""
+    global _OFFICIAL_EMPTY_MEANS_ZERO_CACHE
+    if _OFFICIAL_EMPTY_MEANS_ZERO_CACHE is not None:
+        return _OFFICIAL_EMPTY_MEANS_ZERO_CACHE
+    try:
+        empty_doc = json.loads(_EMPTY_MEANS_ZERO_PATH.read_text(encoding="utf-8"))
+        if (
+            not isinstance(empty_doc, dict)
+            or empty_doc.get("schema_version") != 1
+            or not isinstance(empty_doc.get("fields"), dict)
+            or not empty_doc["fields"]
+        ):
+            raise ValueError("schema_version 必須為 1 且 fields 必須是非空物件")
+        _OFFICIAL_EMPTY_MEANS_ZERO_CACHE = empty_doc["fields"]
+    except (OSError, ValueError, json.JSONDecodeError) as empty_err:
+        raise SystemExit(
+            f"找不到或無法解析空白代表 0 白名單 {_EMPTY_MEANS_ZERO_PATH}；不得用預設值繼續"
+        ) from empty_err
+    return _OFFICIAL_EMPTY_MEANS_ZERO_CACHE
 
 
 def _parse_official_number(
@@ -1468,8 +1477,8 @@ def _parse_official_number(
     label: str = "",
 ) -> float:
     prefix = f"{label}={value!r} " if label else f"表「{table}」欄「{field}」數值無法解析：{value!r}"
-    spec = OFFICIAL_EMPTY_MEANS_ZERO_FIELDS.get(f"{table}.{field}")
     if value is _MISSING:
+        spec = get_official_empty_means_zero_fields().get(f"{table}.{field}")
         if spec and spec.get("allowUndefined"):
             return 0.0
         raise DataAbort(f"{prefix}缺欄或少一格" if label else f"表「{table}」缺欄或少一格「{field}」")
@@ -1482,6 +1491,7 @@ def _parse_official_number(
             raise DataAbort(f"{prefix}必須是數值型別" if label else prefix)
         trimmed = value.strip()
         if trimmed == "":
+            spec = get_official_empty_means_zero_fields().get(f"{table}.{field}")
             if spec and spec.get("allowBlankString"):
                 return 0.0
             raise DataAbort(f"{prefix}解析不出官方數字" if label else prefix)

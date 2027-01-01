@@ -1519,7 +1519,7 @@
     },
     {
       "path": "podcast/tools/lib/strict-number.mjs",
-      "sha256": "89eeca3b884c57fe70850017e3238638e2c7a261e62011e56506957dd365bb40"
+      "sha256": "26b2d8504f07cc253e8868c0f77ae7052619eae682c473fa60dedc73277f9cd3"
     },
     {
       "path": "podcast/tools/lib/telegram-channel-config.mjs",
@@ -1891,7 +1891,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "3bb4290e976234354774271658478b084043d91c00e226eb27341c9895ac4dae"
+      "sha256": "e4c153985ecf8c66c15cb6b4db7a232febbf8530033eaa9437bdc656c2bb3372"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",
