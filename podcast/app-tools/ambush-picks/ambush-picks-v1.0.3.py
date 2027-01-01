@@ -23,9 +23,9 @@ DEFAULT_NAMES = {'market': '6-選股料-1-全市場.csv', 'events': '6-選股料
 PICKS_TEMPLATE = json.dumps({
     '結果': '選股', '誰選的': '寫稿對話', '模型': '', '本人說好': '還沒', '空手原因': '',
     '候選池': [
-        {'代號': '9901', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': ''},
-        {'代號': '9999', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': ''}],
-    '入選': [{'代號': '9901', '入選理由': '', '下週催化': '', '催化日期': 'YYYY-MM-DD',
+        {'代號': '9999', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': ''},
+        {'代號': '9998', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': ''}],
+    '入選': [{'代號': '9999', '入選理由': '', '下週催化': '', '催化日期': 'YYYY-MM-DD',
              '催化出處': 'https://', '和同業比': '', '失效條件': ''}],
 }, ensure_ascii=False, indent=2)
 class DataError(Exception): pass
@@ -229,7 +229,7 @@ def parse_picks_json(path, data):
     who, model = flat_bold(obj.get('誰選的')), flat_bold(obj.get('模型'))
     return {'結果': strip_bold(obj.get('結果')), '誰選的': '{}，{}'.format(who, model) if who and model else who, '_who': who, '_model': model,
             '本人說好': strip_bold(obj.get('本人說好')), '空手原因': flat_bold(obj.get('空手原因')), '候選池': pool, '入選': picks}, errs
-def parse_review_text(text, data):
+def parse_review_text(text, data, format_only=False):
     text = re.sub(r'(?ms)^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[ \t]*$', '', text)
     secs = re.findall(r'(?ms)^##[ \t]+(?:\*\*)?偷偷埋伏(?:\*\*)?[ \t]*\n(.*?)(?=^#{1,2}[ \t]+|\Z)', text)
     if len(secs) != 1:
@@ -261,7 +261,7 @@ def parse_review_text(text, data):
             errs.extend(err('FORMAT', '候選池表頭.' + h, '缺欄', h) for h in POOL_HDRS if h not in hdrs)
             for ri, rln in enumerate(tl[2 if re.match(r'^[\s|:\-]+$', tl[1]) else 1:], 1):
                 cells = [strip_bold(c) for c in split_md_row(rln)]
-                if len(cells) != len(hdrs): errs.append(err('FORMAT', '候選池列', '{} 欄'.format(len(cells)), '{} 欄'.format(len(hdrs)))); continue
+                if len(cells) != len(hdrs): errs.append(err('FORMAT', '候選池第 {} 列'.format(ri) if format_only else '候選池列', '{} 欄'.format(len(cells)), '{} 欄'.format(len(hdrs)))); continue
                 rm = dict(zip(hdrs, cells))
                 errs.extend(err('FORMAT', '候選池[{}].{}'.format(ri, f), '空白', '不可空白') for f in ('名稱', '市場', '這週漲跌') if f in rm and not rm[f])
                 pool.append({'代號': rm.get('代號', ''), '怎麼找到的': rm.get('怎麼找到的', ''), '完整研究過': rm.get('完整研究過', ''),
@@ -284,10 +284,10 @@ def parse_review_text(text, data):
     wp = re.split(r'[,，]', who_full, maxsplit=1)
     return {'結果': top.get('結果', ''), '誰選的': who_full, '_who': wp[0].strip(), '_model': wp[1].strip() if len(wp) > 1 else '',
             '本人說好': top.get('本人說好', ''), '空手原因': flat_bold(top.get('空手原因', '')), '候選池': pool, '入選': picks}, errs
-def parse_review_md(path, data):
+def parse_review_md(path, data, format_only=False):
     try: text = path.read_text(encoding='utf-8-sig')
     except (OSError, UnicodeDecodeError) as exc: raise DataError('讀不到審查檔 {}：{}'.format(path, exc))
-    return parse_review_text(text, data)
+    return parse_review_text(text, data, format_only=format_only)
 def _valid_iso_date(value):
     s = clean(value)
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', s): return False
@@ -336,8 +336,9 @@ def validate_pick_item_format(it, tag, pool_map, win, errs, format_only=False):
         if it['催化日期'] not in win: errs.append(err('CATALYST', tag + '.催化日期', it['催化日期'] or '空白', '需在 {} 裡'.format('、'.join(win))))
     elif not _valid_iso_date(it['催化日期']):
         errs.append(err('CATALYST', tag + '.催化日期', it['催化日期'] or '空白', 'YYYY-MM-DD'))
-    u = urlparse(it['催化出處'])
-    if not it['催化出處'] or re.search(r'\s', it['催化出處']) or u.scheme not in ('http', 'https') or not u.netloc:
+    try: u = urlparse(it['催化出處'])
+    except ValueError: u = None
+    if not it['催化出處'] or u is None or re.search(r'\s', it['催化出處']) or u.scheme not in ('http', 'https') or not u.netloc:
         errs.append(err('CATALYST', tag + '.催化出處', it['催化出處'] or '空白', 'http 或 https 網址'))
     if not it['下週催化']: errs.append(err('CATALYST', tag + '.下週催化', '空白', '需寫事件內容'))
     if format_only:
@@ -582,7 +583,7 @@ def cmd_format_check(args):
         win = [clean(d) for d in args.window_days.split(',') if clean(d)]
         if any(not _valid_iso_date(d) for d in win): raise DataError('--window-days 必須是逗號分隔的 YYYY-MM-DD')
     meta = {'prev_close_date': clean(args.prev_close_date), 'last_close_date': clean(args.last_close_date)}
-    doc, perrs = parse_review_md(Path(args.review), {'meta': meta})
+    doc, perrs = parse_review_md(Path(args.review), {'meta': meta}, format_only=True)
     res = validate_doc_format(doc, perrs, meta['prev_close_date'], meta['last_close_date'], window_days=win, stop_on_section_error=True)
     if args.json:
         print(json.dumps({'tool_version': FORMAT_TOOL_VERSION, 'mode': 'format_only', **res}, ensure_ascii=False, indent=2))

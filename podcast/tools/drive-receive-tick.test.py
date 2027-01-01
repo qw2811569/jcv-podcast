@@ -1035,43 +1035,112 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertIn('要求B',out_dup['message'])
 
     def test_ambush_round7_duplicate_old_folder_still_checks_saved_newer_round(self):
+        valid_r3 = (
+            '## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n'
+            '- 空手原因：沒有合適標的\n### 候選池\n'
+            '|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+            '|---|---|---|---|---|---|---|\n'
+            '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+            '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+        ).encode('utf-8')
+        dt_mod=load().module('discover_drive_test',Path(__file__).with_name('discover-drive-deliveries.test.py'))
+        cases = (
+            ('dup_r1_complete_r2', True, False, [2], 'NO_LATEST_COMPLETE', False),
+            ('dup_r1_complete_r2_partial_r3', True, True, [2, 3], 'NO_LATEST_COMPLETE', False),
+            ('normal_r1_complete_r2_partial_r3', False, True, [2, 3], 'DELIVERED', True),
+        )
+        for label, dup_r1, add_r3, want_checked, want_status, want_delivered in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp).resolve(); m,c,_=self.fixture(root)
+                c['node_binary']='node'
+                podcast=Path(c['podcast_dir']); rec=Path(c['received_root'])
+                ep,air='ep67','2027-01-08'
+                (podcast/'episode-registry.json').write_text(json.dumps({
+                    'active_episode':ep,
+                    'episodes':{ep:{'episode':67,'air_date':air,'slot_type':'fri','status':'in_production'}},
+                }))
+                real_v103=Path(__file__).resolve().parents[1]/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+                tool_copy=podcast/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+                tool_copy.parent.mkdir(parents=True,exist_ok=True)
+                tool_copy.write_bytes(real_v103.read_bytes())
+                d=dt_mod.FakeDrive()
+                d.revision(1)
+                if dup_r1: d.add('other-r1','r1','ep-folder',dt_mod.FOLDER)
+                ids=d.revision(2)
+                d.blobs[ids['candidate-review.md']]='## 偷偷埋伏\n- 結果：空手\n'.encode('utf-8')
+                if add_r3:
+                    ids3=d.revision(3,missing=('broadcast-script.md',))
+                    d.blobs[ids3['candidate-review.md']]=valid_r3
+                d.close=lambda:None
+                checked,alerts,delivered=[],[],[]
+                def wrap_fmt(contract,episode,revision,selection_date):
+                    checked.append(revision)
+                    return m._check_ambush_format_cli(contract,episode,revision,selection_date)
+                res=m.run_tick(
+                    c,root/'contract.json',
+                    now=dt.datetime.fromisoformat('2027-01-08T13:40:00+08:00'),
+                    drive_factory=lambda:d,
+                    deliver=lambda argv:(delivered.append(argv) or {'status':'DELIVERED'}),
+                    format_checker=wrap_fmt,
+                    ambush_alert=lambda title,body:(alerts.append((title,body)) or 'notified'),
+                )
+                self.assertEqual(res['status'],want_status)
+                self.assertEqual(res.get('ambush_notice'),'notified')
+                self.assertEqual(checked,want_checked)
+                self.assertEqual(len(alerts),1)
+                self.assertEqual(bool(delivered),want_delivered)
+                self.assertTrue((rec/ep/'r2'/'receipt.json').is_file())
+                # Minor 1: verify actual missing field names from r2 (not a tool error)
+                body=alerts[0][1]
+                self.assertNotIn('跑不起來',body)
+                for field in ('誰選的','本人說好','空手原因'):
+                    self.assertIn(field,body)
+        # Round 8 Blocker 2 (two short candidate-pool rows kept) & Major 1 (bad URL -> CATALYST + missing fields)
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp).resolve(); m,c,_=self.fixture(root)
-            c['node_binary']='node'
             podcast=Path(c['podcast_dir']); rec=Path(c['received_root'])
-            ep,air='ep67','2027-01-08'
-            (podcast/'episode-registry.json').write_text(json.dumps({
-                'active_episode':ep,
-                'episodes':{ep:{'episode':67,'air_date':air,'slot_type':'fri','status':'in_production'}},
-            }))
+            ep='ep67'
             real_v103=Path(__file__).resolve().parents[1]/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
             tool_copy=podcast/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
             tool_copy.parent.mkdir(parents=True,exist_ok=True)
             tool_copy.write_bytes(real_v103.read_bytes())
-            dt_mod=m.module('discover_drive_test',Path(__file__).with_name('discover-drive-deliveries.test.py'))
-            d=dt_mod.FakeDrive()
-            d.revision(1)
-            d.add('other-r1','r1','ep-folder',dt_mod.FOLDER)
-            ids=d.revision(2)
-            d.blobs[ids['candidate-review.md']]='## 偷偷埋伏\n- 結果：空手\n'.encode('utf-8')
-            d.close=lambda:None
-            checked,alerts,delivered=[],[],[]
-            def wrap_fmt(contract,episode,revision,selection_date):
-                checked.append(revision)
-                return m._check_ambush_format_cli(contract,episode,revision,selection_date)
-            res=m.run_tick(
-                c,root/'contract.json',
-                now=dt.datetime.fromisoformat('2027-01-08T13:40:00+08:00'),
-                drive_factory=lambda:d,
-                deliver=lambda argv:(delivered.append(argv) or {'status':'DELIVERED'}),
-                format_checker=wrap_fmt,
-                ambush_alert=lambda title,body:(alerts.append((title,body)) or 'notified'),
+            checker_cli=Path(__file__).with_name('check-drive-receive-ambush-format.mjs')
+            def run_fmt(rev, air, text):
+                d=rec/ep/f'r{rev}'; d.mkdir(parents=True,exist_ok=True)
+                raw=text.encode('utf-8')
+                (d/'candidate-review.md').write_bytes(raw)
+                (d/'receipt.json').write_text(json.dumps({'episode':ep,'revision':rev,'complete':False,'files':[
+                    {'name':'candidate-review.md','path':str(d/'candidate-review.md'),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+                ]}))
+                p=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                  '--episode',ep,'--revision',str(rev),'--air-date',air],capture_output=True,text=True,check=True)
+                return json.loads(p.stdout)
+            pool_review=(
+                '## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n'
+                '- 空手原因：沒有合適標的\n### 候選池\n'
+                '|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+                '|---|---|---|---|---|---|---|\n'
+                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+                '|9997|假股丙|上市|同一條供應鏈|是|1%|\n'
+                '|9996|假股丁|上市|同一條供應鏈|是|\n'
             )
-            self.assertEqual(res['status'],'NO_LATEST_COMPLETE')
-            self.assertEqual(res.get('ambush_notice'),'notified')
-            self.assertEqual(checked,[2])
-            self.assertEqual(len(alerts),1)
-            self.assertEqual(delivered,[])
-            self.assertTrue((rec/ep/'r2'/'receipt.json').is_file())
+            out_pool=run_fmt(1,'2027-01-01',pool_review)
+            self.assertEqual(out_pool['status'],'FORMAT_ERROR',out_pool)
+            self.assertEqual(out_pool['count'],2,out_pool)
+            self.assertIn('候選池第 3 列',out_pool['message'])
+            self.assertIn('候選池第 4 列',out_pool['message'])
+            self.assertIn('6 欄',out_pool['message'])
+            self.assertIn('5 欄',out_pool['message'])
+            bad_url_review='## 偷偷埋伏\n- 結果：空手\n### 入選 1\n- 催化出處：https://[來源]\n'
+            out_url=run_fmt(2,'2027-01-08',bad_url_review)
+            self.assertEqual(out_url['status'],'FORMAT_ERROR',out_url)
+            self.assertIn('本人說好',out_url['message'])
+            raw_url=subprocess.run(['python3','-I',str(tool_copy),'格式','--review',str(rec/ep/'r2'/'candidate-review.md'),
+                                    '--prev-close-date','2026-12-31','--last-close-date','2027-01-08','--json'],
+                                   capture_output=True,text=True,check=False)
+            self.assertEqual(raw_url.returncode,1)
+            raw_errs=json.loads(raw_url.stdout)['errors']
+            self.assertTrue(any(e['code']=='CATALYST' and '催化出處' in e['field'] for e in raw_errs),raw_errs)
 
 if __name__ == '__main__': unittest.main()

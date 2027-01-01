@@ -769,8 +769,8 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             with_files = [r for r, fs in rev_files if fs]
             with_review = [r for r, fs in rev_files if any(isinstance(f, dict) and f.get('name') == 'candidate-review.md' for f in fs)]
             latest_files = with_files[-1] if with_files else None
-            sel_rev = revision if isinstance(revision, int) and any(r['revision'] == revision for r in with_review) else None
-            check_revs = list(dict.fromkeys(rv for rv in (sel_rev, with_review[-1]['revision'] if with_review else None) if rv is not None))
+            comp_review = [r for r in with_review if r.get('complete') is True]
+            check_revs = list(dict.fromkeys(rv for rv in (comp_review[-1]['revision'] if comp_review else None, with_review[-1]['revision'] if with_review else None) if rv is not None))
             max_delivered = _max_delivered_revision(contract['candidate_root'], episode) if is_published_today else -1
             parts = [f"已上架，第 {latest_files['revision']} 輪原件已存、不會換掉播出內容"] if is_published_today and latest_files and latest_files['revision'] > max_delivered else []
             for rv in (check_revs if is_friday else ()):

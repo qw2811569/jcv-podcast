@@ -40,16 +40,19 @@ function groupErrors(rawErrors) {
   if (zero) return { total: 1, lines: [{ text: truncLine('1. 找不到「## 偷偷埋伏」這一段（空手也要交）'), n: 1 }] }
   const dup = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*[2-9]\d*\s*段/u.test(e.got))
   if (dup) return { total: 1, lines: [{ text: truncLine(`1. ${dup.got}「## 偷偷埋伏」，請只留 1 段`), n: 1 }] }
-  /** @type {Map<string, FormatError>} */
+  /** @type {Map<string, FormatError[]>} */
   const byKey = new Map()
   /** @param {string} g */
-  const prio = g => /^(?:缺欄|缺段|沒有表格)/u.test(g) ? 3 : g === '空白' ? 1 : 2
+  const isMissing = g => /^(?:缺欄|缺段|沒有表格)/u.test(g)
   for (const item of list) {
     const k = `${item.code}::${normField(item.field)}::${item.expected}`
-    const prev = byKey.get(k)
-    if (!prev || prio(item.got) > prio(prev.got)) byKey.set(k, item)
+    const prevs = byKey.get(k) ?? []
+    if (prevs.some(p => p.got === item.got)) continue
+    if (item.got === '空白' && prevs.some(p => isMissing(p.got))) continue
+    const next = isMissing(item.got) ? [...prevs.filter(p => p.got !== '空白'), item] : [...prevs, item]
+    byKey.set(k, next)
   }
-  const unique = [...byKey.values()]
+  const unique = [...byKey.values()].flat()
   /** @type {Array<FormatError & { kind: string | null, sub?: string, idxs: number[], label: string }>} */
   const groups = []
   /** @type {Map<string, number>} */
