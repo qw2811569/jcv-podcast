@@ -3296,7 +3296,19 @@ def fetch_corporate_actions(
             fetcher.sources.pop(exdailyq_cache, None)
             tpex_exdailyq_error = str(exc)
             print(f"[warn] TPEx exDailyQ fallback failed; marking coverage unverified: {exc}", file=sys.stderr)
-            merged = _prepost_events()
+            merged: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for stock_id, evs in known_prepost.items():
+                seen_dates: set[str] = set()
+                for ev in evs:
+                    if ev["date"] in seen_dates:
+                        tpex_exdailyq_skipped.append({
+                            "stock_id": stock_id,
+                            "reason": "DUPLICATE_TPEX_PREPOST_SAME_DAY",
+                            "detail": f"同日多列：{ev['date']}",
+                        })
+                        continue
+                    seen_dates.add(ev["date"])
+                    merged[stock_id].append(ev)
             for stock_id, events in ((ledger or {}).get("events") or {}).items():
                 if not is_common_stock(stock_id):
                     continue

@@ -413,6 +413,95 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
             self.assertEqual(by_id["9998"]["gates"]["quadrant_1_2"]["price_stage_basis"], "UNKNOWN")
             self.assertEqual([ev["date"] for ev in by_id["9998"]["price"]["ma20_dividends_in_window"]], ["2026-10-20(Tue)"])
 
+    def test_branch3_prepost_duplicate_restores_once_matching_single_row(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+
+        def run_with_prepost(prepost_rows: list[dict]) -> dict:
+            with tempfile.TemporaryDirectory() as td:
+                repo = Path(td)
+                root = repo / "podcast"
+                tools = root / "tools"
+                (tools / "lib").mkdir(parents=True)
+                (root / "ep70").mkdir()
+                (root / "data").mkdir()
+                shutil.copy(repo_root / "podcast/tools/scan_biaotai.py", tools / "scan_biaotai.py")
+                for name in ("friday-release-route.mjs", "workspace-roots.mjs"):
+                    shutil.copy(repo_root / "podcast/tools/lib" / name, tools / "lib" / name)
+                (root / "data/tpex-corporate-actions.json").write_text(json.dumps({
+                    "covered_from": "2026-06-30", "covered_to": "2026-10-20", "events": {},
+                }), encoding="utf-8")
+                config = b'{"recordingNotionWriter":"claude-app"}'
+                (repo / ".podcast-local.json").write_bytes(config)
+                entry = {"episode": 70, "air_date": "2026-11-06", "slot_type": "fri", "status": "in_production"}
+                (root / "episode-registry.json").write_text(json.dumps({"active_episode": "ep70", "episodes": {"ep70": entry}}))
+                route = {
+                    "schema": "friday-release-route/v1", "episode": "ep70", "air_date": "2026-11-06",
+                    "route": "app-owner-ruled", "adoption": "R075/G15-2026-11-02", "producer": "post-close-trigger",
+                    "declared_at": "2026-11-06T08:30:00Z",
+                    "registry_identity": {k: entry[k] for k in ("episode", "air_date", "slot_type")},
+                    "configuration_scope": "route-fields/v1", "configuration_sha256": hashlib.sha256(config).hexdigest(),
+                }
+                (root / "ep70/friday-release-route.json").write_text(json.dumps(route))
+                calendar = b'{"synthetic_calendar_bytes":true}'
+                (root / "ep70/research-mainline-trading-calendar-2026-11-06.json").write_bytes(calendar)
+                history = tools / "history.json"
+                history.write_text(json.dumps({"schema_version": 1, "weeks": [], "called_in": {}}))
+                args = argparse.Namespace(
+                    episode=70, week_start=date(2026, 11, 2), week_end=date(2026, 11, 6), price_start=date(2026, 10, 30),
+                    company_profile_replay=None, company_profile_replay_intake_sha256=None, output_dir=None, app_raw=True,
+                    app_calendar_sha256=hashlib.sha256(calendar).hexdigest(), selection_preflight=None,
+                    policy=repo_root / "podcast/data/biaotai-policy-q34-r6-2026-08-09.json",
+                    selection_policy=repo_root / "podcast/data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+                    episode_registry=root / "episode-registry.json", episode_types=repo_root / "podcast/tools/episode-types.json",
+                    policy_ledger=tools / "ledger.jsonl", cache_dir=repo / "cache", refresh=False, history=history,
+                    verified_closure_last_session=None, no_history_write=False, no_policy_ledger_write=False,
+                )
+                days = []
+                cursor = date(2026, 10, 1)
+                while cursor <= args.week_end:
+                    if cursor.weekday() < 5:
+                        days.append(cursor)
+                    cursor += timedelta(days=1)
+                action_start = days[-SCAN.MAX_LOOKBACK_DAYS]
+                prices = {
+                    d: {"上市": {}, "上櫃": {"9998": {"name": "假股乙", "close": 100.0, "high": 100.0, "shares": 1e7, "turnover": 1e9}}}
+                    for d in days
+                }
+                fake_fetcher = _FakeFetcher({
+                    f"twse_exright_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": _twse_empty(),
+                    "tpex_prepost.json": prepost_rows,
+                    f"tpex_exdailyq_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": RuntimeError("network down"),
+                })
+                with ExitStack() as stack:
+                    stack.enter_context(patch.object(SCAN, "__file__", str(tools / "scan_biaotai.py")))
+                    stack.enter_context(patch.object(SCAN, "parse_args", return_value=args))
+                    stack.enter_context(patch.object(SCAN, "OfficialFetcher", return_value=fake_fetcher))
+                    stack.enter_context(patch.object(SCAN, "fetch_price_history", return_value=(prices, {"market_as_of_date": "2026-11-06", "snapshot_sha256": "a" * 64})))
+                    stack.enter_context(patch.object(SCAN, "fetch_flow_day", return_value={"上市": {}, "上櫃": {"9998": {"foreign_lots": 100, "trust_lots": 100}}}))
+                    stack.enter_context(patch.object(SCAN, "fetch_benchmarks", return_value={m: {"start": 1000, "end": 1010, "return_pct": 1} for m in ("上市", "上櫃")}))
+                    stack.enter_context(patch.object(SCAN, "fetch_company_maps", return_value={"上市": {}, "上櫃": {"9998": {"name": "假股乙", "industry_code": "24", "issued_common_shares": 1e9}}}))
+                    stack.enter_context(patch.object(SCAN.time, "sleep"))
+                    self.assertEqual(SCAN.main(), 0)
+                return json.loads((root / "ep70/biaotai-raw-scan.json").read_text(encoding="utf-8"))
+
+        single_row = {"SecuritiesCompanyCode": "9998", "ExRrightsExDividendDate": "1151106", "CashDividend": "2.5", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}
+        dup_row = {**single_row, "CashDividend": "2.50"}
+        single = run_with_prepost([single_row])
+        dup = run_with_prepost([single_row, dup_row])
+        single_ev = single["evidence"][0]
+        dup_ev = dup["evidence"][0]
+        cov = dup["metadata"]["corporate_action_coverage"]
+        self.assertEqual(dup_ev["price"]["ma20"], single_ev["price"]["ma20"])
+        self.assertAlmostEqual(dup_ev["price"]["ma20"], 97.625, places=6)
+        self.assertEqual(dup_ev["price"]["adjusted_return_pct"], single_ev["price"]["adjusted_return_pct"])
+        self.assertAlmostEqual(dup_ev["price"]["adjusted_return_pct"], 2.5, places=6)
+        self.assertEqual(len(dup_ev["price"]["ma20_dividends_in_window"]), 1)
+        self.assertIs(cov["tpex_covers_window"], False)
+        self.assertIsNone(dup_ev["price"]["ma20_adjust_verified"])
+        self.assertIs(dup_ev["price"]["corporate_action_verified"], False)
+        self.assertEqual(dup_ev["gates"]["quadrant_1_2"]["price_stage"], "UNKNOWN")
+        self.assertTrue(any(item["stock_id"] == "9998" and "同日多列" in item["detail"] for item in cov["tpex_exdailyq_skipped"]))
+
     def test_python_and_js_exdailyq_parser_parity(self) -> None:
         body = _exdailyq_body([
             _exdailyq_row(day="115/07/24", code="9999", cash="2.5"),
