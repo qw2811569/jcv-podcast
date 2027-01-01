@@ -139,6 +139,14 @@ def _cert_verify_failed(error):
         raise Transport(f'{type(error).__name__}: TLS_CHECK_FAILED') from None
 
 
+def certificate_error_code(detail):
+    """Classify alert text without letting a broken marker list suppress the alert."""
+    try:
+        return 'CERTIFICATE_VERIFY_FAILED' if _cert_verify_failed(RuntimeError(detail)) else ''
+    except Exception:
+        return ''
+
+
 class Http:
     def __init__(self, timeout=60):
         self.timeout = timeout

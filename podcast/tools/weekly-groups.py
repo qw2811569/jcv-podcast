@@ -452,16 +452,18 @@ def run_brain(brain_script, cmd_args, token, tmp_home, clock, *, timeout_sec=600
 
 
 def _classify_brain_error(cmd, combined):
+    cert = _uploader().certificate_error_code(combined)
+    hint = f'（{cert}）' if cert else ''
     if cmd == 'grade' and ('指紋對不上' in combined or '名單檔被改過' in combined):
-        return SafeError('GRADE_SHA_REJECTED', '名單指紋對不上，已拒絕且未寫入帳本')
+        return SafeError('GRADE_SHA_REJECTED', '名單指紋對不上，已拒絕且未寫入帳本' + hint)
     if '沒有大盤資料' in combined or (cmd == 'grade' and '大盤資料不齊' in combined):
-        return SafeError('WAITING_INDEX_DATA', '沒有大盤資料' if cmd == 'list' else '大盤資料不齊', retryable=True)
+        return SafeError('WAITING_INDEX_DATA', ('沒有大盤資料' if cmd == 'list' else '大盤資料不齊') + hint, retryable=True)
     if cmd == 'list' and '全市場股價還沒齊' in combined:
-        return SafeError('WAITING_MARKET_PRICES', '全市場股價還沒齊', retryable=True)
+        return SafeError('WAITING_MARKET_PRICES', '全市場股價還沒齊' + hint, retryable=True)
     if re.search(r'FinMind[^\n]*抓不到', combined):
-        return SafeError('WAITING_FINMIND', 'FinMind 暫時抓不到', retryable=True)
+        return SafeError('WAITING_FINMIND', 'FinMind 暫時抓不到' + hint, retryable=True)
     return SafeError('BRAIN_FAILED' if cmd == 'list' else 'GRADE_REJECTED',
-                     '名單程式執行失敗' if cmd == 'list' else '對答案程式執行失敗')
+                     ('名單程式執行失敗' if cmd == 'list' else '對答案程式執行失敗') + hint)
 
 
 def _install_pair(tmp_json, tmp_md, dest_json, dest_md):
@@ -531,7 +533,7 @@ def upload_groups_pair(json_path, md_path, groups_dir, ep, day_str, *, api_base=
             ops.append(row['operation'])
         return ops
     err_code = _redact(receipt.get('error') or 'UPLOAD_FAILED', token)
-    detail = err_code + (' CERTIFICATE_VERIFY_FAILED' if 'CERTIFICATE_VERIFY_FAILED' in str(receipt.get('error_detail')) else '')
+    detail = ' '.join(filter(None, (err_code, _uploader().certificate_error_code(receipt.get('error_detail')))))
     if proc.returncode == 2 and receipt.get('write_state') == 'NOT_WRITTEN' and err_code in TRANSIENT_UPLOAD_ERRORS:
         raise SafeError(err_code, f'Drive 暫時無法連線（{detail}）', retryable=True)
     raise SafeError(err_code, f'Drive 上傳停止（{detail}）')
@@ -594,28 +596,7 @@ def _resolve_base_day(args, run_date):
     return base_str
 
 
-def _data_tls_failures(cmd):
-    pin = _load('wg_pin', 'lib/pinned_python.py')
-    detail, _ = pin.check_pinned_python_tls(TOOLS_DIR.parents[1], 'drive-feed')
-    official = ('www.twse.com.tw', 'www.tpex.org.tw') if cmd == 'list' else ()
-    hosts = ('api.finmindtrade.com', *official)
-    failed = [host for host in hosts if any(
-        line.startswith(host + '｜不通｜') and pin.certificate_verification_failed(RuntimeError(line))
-        for line in (detail or '').splitlines())]
-    return failed, bool(detail)
-
-
 def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, hint='', token=''):
-    # --alert-log is the offline test sink. Only diagnose the final fetch failure, never each retry.
-    if args.alert_log is None and code in {'WAITING_INDEX_DATA', 'WAITING_MARKET_PRICES', 'WAITING_FINMIND', 'BRAIN_TIMEOUT'}:
-        try:
-            failed, issue = _data_tls_failures(args.cmd)
-        except (OSError, ValueError, subprocess.SubprocessError):
-            failed, issue = [], True
-        if failed:
-            body += ' CERTIFICATE_VERIFY_FAILED：' + '、'.join(failed)
-        elif issue:
-            log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result='TLS_CHECK_FAILED')
     res = _alert(args, title, body, hint, token)
     log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result=code,
               extra=f'alert={_alert_code(res)}')

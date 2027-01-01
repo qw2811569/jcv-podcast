@@ -66,8 +66,8 @@ def api_module():
 def google_reason(detail):
     # Google may return free text (even a file name). Only forward known short reasons.
     reason = re.sub(r'^HTTP [0-9]{3} ', '', feed_status.redact(str(detail)))
-    if 'CERTIFICATE_VERIFY_FAILED' in reason:
-        return 'CERTIFICATE_VERIFY_FAILED'
+    if cert := api_module().certificate_error_code(reason):
+        return cert
     if reason in {'invalid_grant', 'invalid_client', 'invalid_request', 'invalid_scope',
                   'unauthorized_client', 'access_denied', 'unsupported_grant_type',
                   'temporarily_unavailable', 'server_error', 'UNAUTHENTICATED', 'PERMISSION_DENIED',
@@ -3684,8 +3684,8 @@ def stop_reason_code(stopped):
     reason = stopped.get('reason')
     if stage == 'upload':
         reason = (stopped.get('upload') or {}).get('reason') or reason
-    if 'CERTIFICATE_VERIFY_FAILED' in str(reason):
-        return 'CERTIFICATE_VERIFY_FAILED'
+    if cert := api_module().certificate_error_code(reason):
+        return cert
     code = re.sub(r'^(?:(?:ValueError|RuntimeError): |\d{2}:\d{2} Taipei cutoff; )', '', str(reason)).partition(':')[0]
     if re.fullmatch(r'(?:DRIVE|METHOD|MANIFEST|SECOND|FIRST|LEGACY|SOURCE|LOCAL|FORMAL|MAC|'
                     r'READINESS|RESUME|API|CARD|RPC|BOUNDED|UPLOAD|PREPARATION|FEED|PACKET|SUPPLEMENT|'

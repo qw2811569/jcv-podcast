@@ -103,6 +103,23 @@ class CheckPinnedPythonTest(unittest.TestCase):
             self.assertFalse(res["ok"])
             self.assertTrue(any("BARE_PYTHON" in v for v in res["violations"]), res["violations"])
 
+    def test_rejects_multiline_python_command(self) -> None:
+        mod = _load_checker()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._build_fixture_repo(Path(tmp))
+            (repo / "podcast/tools/sample.py").write_text("cmd = [\n    'python3', '-I', 'x.py'\n]\n")
+            errors = mod.check_repo(repo)["violations"]
+            self.assertTrue(any("BARE_PYTHON podcast/tools/sample.py:2" in v for v in errors), errors)
+
+    def test_rejects_homebrew_cellar_path(self) -> None:
+        mod = _load_checker()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._build_fixture_repo(Path(tmp))
+            (repo / "podcast/tools/sample.py").write_text(
+                "cmd = ['/opt/homebrew/Cellar/python@3.14/3.14.5/bin/python3.14', '-I']\n")
+            errors = mod.check_repo(repo)["violations"]
+            self.assertTrue(any("HOMEBREW_PYTHON podcast/tools/sample.py:1" in v for v in errors), errors)
+
     def test_rejects_plist_drift_duplicate_path_and_version_mismatch(self) -> None:
         mod = _load_checker()
         with tempfile.TemporaryDirectory() as tmp:

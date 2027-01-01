@@ -44,6 +44,16 @@ class CertificateAlert(unittest.TestCase):
                             http.request('GET', 'https://fixture.invalid/')
                         self.assertEqual(str(err.exception), 'TimeoutError: TLS_CHECK_FAILED')
 
+    def test_shared_markers_and_unreadable_config(self):
+        reason = 'transport certificate verify failed private-detail'
+        stopped = {'stage': 'prepare', 'reason': reason}
+        self.assertEqual(m.google_reason(reason), 'CERTIFICATE_VERIFY_FAILED')
+        self.assertEqual(m.stop_reason_code(stopped), 'CERTIFICATE_VERIFY_FAILED')
+        with patch.object(Path, 'read_text', side_effect=OSError('missing')):
+            self.assertIsNone(m.google_reason('CERTIFICATE_VERIFY_FAILED'))
+            self.assertEqual(m.stop_reason_code({'stage': 'prepare', 'reason': 'CERTIFICATE_VERIFY_FAILED'}),
+                             'PREPARATION_STOPPED')
+
     def test_drive_read_certificate_survives_text_only_alerts(self):
         api = m.api_module()
         reader = m.ApiReader.__new__(m.ApiReader)

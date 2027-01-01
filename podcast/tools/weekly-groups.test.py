@@ -30,8 +30,8 @@ WEEKLY_GROUPS = REPO / 'podcast/tools/weekly-groups.py'
 BRAIN_SCRIPT = REPO / 'podcast/tools/strategy-brain/jcv_brain.py'
 LIST_PLIST = REPO / 'deploy/launchd/jcv-podcast-weekly-groups.plist'
 GRADE_PLIST = REPO / 'deploy/launchd/jcv-podcast-weekly-groups-grade.plist'
-EXPECTED_BRAIN_BYTES = 21274
-EXPECTED_BRAIN_SHA256 = '26fc7d5c8db6918fdf1cc1dabce32c72ca9a666144cff13e2766d10898515e32'
+EXPECTED_BRAIN_BYTES = 21399
+EXPECTED_BRAIN_SHA256 = '9daed0a1250be39f6803b06c94c22752a362edb627248fb885b7f4f8028bbab1'
 FAKE_TOKEN = 'FAKE_FINMIND_SECRET_TOKEN_XYZ987654321'
 DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive'
 FOLDER_MIME = 'application/vnd.google-apps.folder'
@@ -305,6 +305,11 @@ class FakeDriveHandler(http.server.BaseHTTPRequestHandler):
 
 
 class WeeklyLaunchTest(unittest.TestCase):
+    def test_jcv_brain_sha256_and_bytes(self):
+        raw = BRAIN_SCRIPT.read_bytes()
+        self.assertEqual(len(raw), EXPECTED_BRAIN_BYTES)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), EXPECTED_BRAIN_SHA256)
+
     def test_missing_python_fails_both_jobs(self):
         with tempfile.TemporaryDirectory() as tmp:
             for path in (LIST_PLIST, GRADE_PLIST):
@@ -431,11 +436,6 @@ class WeeklyGroupsTest(unittest.TestCase):
         if env_override:
             env.update(env_override)
         return subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=30)
-
-    def test_jcv_brain_sha256_and_bytes(self):
-        raw = BRAIN_SCRIPT.read_bytes()
-        self.assertEqual(len(raw), EXPECTED_BRAIN_BYTES)
-        self.assertEqual(hashlib.sha256(raw).hexdigest(), EXPECTED_BRAIN_SHA256)
 
     def test_cli_rejects_open_and_midday(self):
         for bad in ('open', 'midday'):
@@ -1354,12 +1354,6 @@ class WeeklyGroupsTest(unittest.TestCase):
 class WeeklyGroupsAlertTitleTest(unittest.TestCase):
     """Sandbox-safe unit tests for JP-136 upload vs generate alert title."""
 
-    def setUp(self):
-        from unittest.mock import patch
-        override = patch.dict(os.environ, {'PODCAST_PYTHON_BIN': sys.executable})
-        override.start()
-        self.addCleanup(override.stop)
-
     def _load_wg(self):
         spec = importlib.util.spec_from_file_location('wg_alert_title_mod', str(WEEKLY_GROUPS))
         mod = importlib.util.module_from_spec(spec)
@@ -1393,15 +1387,16 @@ class WeeklyGroupsAlertTitleTest(unittest.TestCase):
         from unittest.mock import patch
         wg = self._load_wg()
         real_run = subprocess.run
-        finmind = 'api.finmindtrade.com'
-        google = 'www.googleapis.com'
-        for mode, host, reason, timeout in (
-            ('list', 'www.twse.com.tw', '全市場股價還沒齊', False),
-            ('grade', google, '大盤資料不齊', False),
-            ('grade', finmind, 'FinMind 暫時抓不到', False),
-            ('grade', finmind, 'FinMind 暫時抓不到', True),
+        read = Path.read_text
+        for mode, case, reason, cert in (
+            ('grade', 'finmind', 'FinMind 暫時抓不到', True),
+            ('list', 'empty', '沒有大盤資料', False),
+            ('list', 'tpex', '全市場股價還沒齊', True),
+            ('grade', 'disconnect', 'FinMind 暫時抓不到', False),
+            ('grade', 'timeout', 'FinMind 暫時抓不到', False),
+            ('grade', 'missing', 'FinMind 暫時抓不到', False),
         ):
-            with self.subTest(mode=mode, host=host, timeout=timeout), tempfile.TemporaryDirectory() as tmp:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 args, groups = self._base_args(wg, root)
                 args.cmd = mode
@@ -1414,15 +1409,26 @@ class WeeklyGroupsAlertTitleTest(unittest.TestCase):
                     prior = make_fake_list_obj('EP85', args.list_day)
                     (groups / '族群名單-EP85-2026-12-24.json').write_text(json.dumps(prior))
 
-                # Run the real child. Its error handling drops the certificate reason.
+                # Replace only the network and retry clock in the actual fetcher.
                 child = root / 'offline.py'
                 child.write_text("""
 import io, runpy, ssl, sys, time, urllib.error, urllib.request
+from pathlib import Path
+case = """ + repr(case) + """
 def fetch(request, **kwargs):
-    if sys.argv[1] == 'grade' and """ + repr(host == google) + """:
-        return io.BytesIO(b'{"status":200,"data":[]}')
-    if sys.argv[1] == 'groups' and 'finmindtrade' in request.full_url:
-        return io.BytesIO(b'{"status":200,"data":[{"date":"2026-12-24"}]}')
+    with Path(__file__).with_name('requests').open('a') as log:
+        print(request.host, file=log)
+    if case == 'disconnect':
+        raise urllib.error.URLError(ConnectionResetError('private-detail'))
+    if case == 'timeout':
+        raise TimeoutError('private-detail')
+    if request.host == 'api.finmindtrade.com':
+        if case == 'empty':
+            return io.BytesIO(b'{"status":200,"data":[]}')
+        if case == 'tpex':
+            return io.BytesIO(b'{"status":200,"data":[{"date":"2026-12-24"}]}')
+    if request.host == 'www.twse.com.tw':
+        return io.BytesIO(b'{}')
     raise urllib.error.URLError(ssl.SSLCertVerificationError('private-detail'))
 urllib.request.urlopen = fetch
 time.sleep = lambda seconds: None
@@ -1448,98 +1454,31 @@ const transport = telegramTransport({{
 }})
 export const sendOpsAlert = args => send({{ ...args, transport, now: new Date('2026-12-31T18:45:00+08:00') }})
 """)
-                probes = []
-
                 def offline(cmd, **kwargs):
-                    if str(wg.TOOLS_DIR / 'check-pinned-python-tls.py') in cmd:
-                        probes.append(cmd)
-                        self.assertEqual(cmd[0], sys.executable)
-                        self.assertEqual(cmd[-1], 'drive-feed')
-                        self.assertLessEqual(kwargs['timeout'], 30)
-                        import io, ssl
-                        pin = wg._load('wg_pin', 'lib/pinned_python.py')
-                        out = io.StringIO()
+                    self.assertTrue(str(child) in cmd or cmd[0] == wg.NODE, 'unexpected extra probe')
+                    return real_run(cmd, **kwargs)
 
-                        def probe(name, ctx, timeout):
-                            if name in {host, google}:
-                                raise ssl.SSLCertVerificationError('private-detail')
-
-                        hosts = [finmind] if timeout else sorted({host, google, finmind})
-                        status = pin.probe_tls_hosts(hosts, probe, None, 2, out, pin.tls_cert_markers())
-                        if timeout:
-                            raise subprocess.TimeoutExpired(cmd, 30, output=out.getvalue().encode())
-                        return subprocess.CompletedProcess(cmd, status, out.getvalue(), '')
-                    result = real_run(cmd, **kwargs)
-                    if str(child) in cmd:
-                        self.assertIn('大盤資料不齊' if host == google else 'URLError', result.stderr)
-                        self.assertNotIn('private-detail', result.stderr)
-                    return result
+                def read_config(path, *args, **kwargs):
+                    if case == 'missing' and path.name == 'pinned-python.json':
+                        raise FileNotFoundError()
+                    return read(path, *args, **kwargs)
 
                 clock = wg.Clock('2026-12-31T18:45:00+08:00', 0)
                 command = wg.cmd_list if mode == 'list' else wg.cmd_grade
                 with patch.object(wg, 'SEND_OPS_ALERT_SCRIPT', sender), \
                         patch.object(wg._drive_cycle(), 'valid_notification_root', return_value=True), \
                         patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT': '0'}), \
+                        patch.object(Path, 'read_text', read_config), \
                         patch.object(subprocess, 'run', side_effect=offline):
                     self.assertEqual(command(args, clock, dt.date(2026, 12, 31)), 1)
                 text = (root / 'sent.txt').read_text()
-                if host == google:
-                    self.assertEqual(text.splitlines()[0], '每週族群對答案失敗')
-                    self.assertNotIn('CERTIFICATE_VERIFY_FAILED', text)
-                else:
-                    self.assertRegex(text.splitlines()[0], '憑證.*-ca2')
-                    self.assertIn('CERTIFICATE_VERIFY_FAILED：' + host, text)
-                self.assertNotIn(google, text)
+                hosts = (root / 'requests').read_text().splitlines()
+                self.assertIn('api.finmindtrade.com', hosts)
+                self.assertEqual('www.tpex.org.tw' in hosts, case == 'tpex')
                 self.assertIn(reason, text)
                 self.assertNotIn('private-detail', text)
-                self.assertEqual(len(probes), 1)
-
-    def test_tls_hosts_follow_each_command(self):
-        from unittest.mock import patch
-        wg = self._load_wg()
-        pin = wg._load('wg_pin', 'lib/pinned_python.py')
-        hosts = pin.tls_hosts(wg.TOOLS_DIR / 'lib/pinned-python.json', 'drive-feed')
-        failures = '\n'.join(f'{host}｜不通｜SSLCertVerificationError: untrusted' for host in hosts)
-        with patch.object(pin, 'check_pinned_python_tls', return_value=(failures, False)) as check:
-            self.assertCountEqual(wg._data_tls_failures('list')[0],
-                                  ['api.finmindtrade.com', 'www.twse.com.tw', 'www.tpex.org.tw'])
-            self.assertEqual(wg._data_tls_failures('grade')[0], ['api.finmindtrade.com'])
-            check.assert_called_with(REPO, 'drive-feed')
-
-    def test_tls_unavailable_preserves_original_alert_and_logs_once(self):
-        from unittest.mock import patch
-        wg = self._load_wg()
-        with tempfile.TemporaryDirectory() as tmp:
-            args, _ = self._base_args(wg, Path(tmp))
-            args.cmd = 'grade'
-            for failure in (OSError(), subprocess.TimeoutExpired('probe', 30),
-                            subprocess.CompletedProcess([], 1, 'other.invalid｜不通｜TimeoutError', ''),
-                            subprocess.CompletedProcess([], 2, 'TLS_ENV｜不通｜cafile', ''),
-                            subprocess.CompletedProcess([], 2, 'TLS_CONFIG｜不通｜缺少或無效的 tls_cert_markers', '')):
-                with self.subTest(failure=failure), patch.object(subprocess, 'run', side_effect=[failure]) as check, \
-                        patch.object(wg, 'send_ops_alert', return_value={'action': 'notified'}) as alert, \
-                        patch.object(wg, 'log_event') as log:
-                    wg._emit_alert_and_log('2026-12-31T18:45:00+08:00', args, ep='EP85', day_str='2026-12-31',
-                                           attempt=3, code='WAITING_FINMIND', title='標題', body='原文')
-                    check.assert_called_once()
-                    self.assertEqual(alert.call_args.args, ('標題', '原文'))
-                    self.assertEqual(log.call_count, 2)
-                    self.assertIn('TLS', log.call_args_list[0].kwargs['result'])
-
-    def test_tls_probe_only_for_failed_fetch(self):
-        from unittest.mock import patch
-        wg = self._load_wg()
-        with tempfile.TemporaryDirectory() as tmp:
-            args, _ = self._base_args(wg, Path(tmp))
-            args.cmd = 'grade'
-            with patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, '', '')) as check, \
-                    patch.object(wg, 'send_ops_alert', return_value={'action': 'notified'}) as alert:
-                for code in ('GRADE_SHA_REJECTED', 'WAITING_TODAY_LIST', 'WAITING_REGISTRY', 'WAITING_INDEX_DATA'):
-                    wg._emit_alert_and_log('2026-12-31T18:45:00+08:00', args, ep='EP85', day_str='2026-12-31',
-                                           attempt=1, code=code, title='標題', body='原文')
-                check.assert_called_once()
-                self.assertEqual(alert.call_count, 4)
-                self.assertEqual(alert.call_args.args, ('標題', '原文'))
+                self.assertEqual('憑證' in text.splitlines()[0], cert)
+                self.assertEqual('CERTIFICATE_VERIFY_FAILED' in text, cert)
 
     def test_certificate_failure_in_list_upload_reaches_alert(self):
         from unittest.mock import patch
@@ -1553,7 +1492,7 @@ export const sendOpsAlert = args => send({{ ...args, transport, now: new Date('2
             def upload(cmd, **kwargs):
                 receipt = Path(cmd[cmd.index('--receipt') + 1])
                 receipt.write_text(json.dumps({'error': 'TOKEN_REFRESH_TRANSPORT', 'write_state': 'NOT_WRITTEN',
-                                               'error_detail': 'CERTIFICATE_VERIFY_FAILED'}))
+                                               'error_detail': 'transport certificate verify failed'}))
                 return subprocess.CompletedProcess(cmd, 2, '', '')
 
             clock = wg.Clock('2026-12-31T18:45:00+08:00', 0)

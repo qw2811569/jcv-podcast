@@ -48,14 +48,14 @@ HOST_PLIST_SYSTEM_PYTHON_EXCEPTIONS: dict[str, str] = {
     "local.jcv.prod-watch-deadman.plist": "外接碟掉了也要能跑失聯警報",
 }
 
-HOMEBREW_PYTHON_RE = re.compile(r"/opt/homebrew/(?:bin|opt)/[^\s'\"`<>]*python[^\s'\"`<>]*|/usr/local/bin/python\d*(?:\.\d+)*", re.I)
+HOMEBREW_PYTHON_RE = re.compile(r"/opt/homebrew/(?:bin|opt|Cellar)/[^\s'\"`<>]*python[^\s'\"`<>]*|/usr/local/bin/python\d*(?:\.\d+)*", re.I)
 SYSTEM_PYTHON_RE = re.compile(r"/usr/bin/python3(?:\.\d+)?\b")
 BARE_PY_JS_RE = re.compile(
     r"\b(?:spawn|spawnSync|execFile|execFileSync|exec|execSync|run)\s*\(\s*['\"]python3?(?:\.\d+)?['\"]"
     r"|\bpythonBin\s*=\s*['\"]python3?(?:\.\d+)?['\"]"
     r"|\bfile\s*:\s*['\"]python3?(?:\.\d+)?['\"]"
 )
-BARE_PY_PY_RE = re.compile(r"\[\s*['\"]python3?(?:\.\d+)?['\"]\s*,")
+BARE_PY_ARRAY_RE = re.compile(r"\[\s*['\"]python3?(?:\.\d+)?['\"]\s*,")
 BARE_PY_PLIST_RE = re.compile(r"<string>\s*python3?(?:\.\d+)?\s*</string>")
 BARE_PY_SH_RE = re.compile(r"(?:^|[;&|(\s])python3?(?:\.\d+)?\s+")
 EXPECTED_VER_RE = re.compile(r"EXPECTED_PYTHON_VERSION\s*=\s*['\"]([0-9]+\.[0-9]+\.[0-9]+)['\"]")
@@ -168,7 +168,11 @@ def _active_lines(text: str, suffix: str) -> list[tuple[int, str]]:
 def _scan_text(rel: str, raw: str, pinned_path: str, violations: list[str], *,
                allow_pinned_literal: bool = False, allowed_system_reason: str = "") -> None:
     suffix = Path(rel).suffix
+    previous = ""
     for ln, line in _active_lines(raw, suffix):
+        # An argv array may start on the previous active line.
+        array_line = "[" + line if previous.endswith("[") else line
+        previous = line.rstrip()
         if not allow_pinned_literal and pinned_path and pinned_path in line:
             violations.append(f"DUPLICATE_PINNED_PATH {rel}:{ln}: 鎖定路徑只能寫在 {PINNED_CONFIG_REL} 或固定 plist")
         # Only compare the old plist value for the one-way migration. Never execute it.
@@ -180,7 +184,7 @@ def _scan_text(rel: str, raw: str, pinned_path: str, violations: list[str], *,
             violations.append(f"UNLISTED_SYSTEM_PYTHON {rel}:{ln}: /usr/bin/python3 未列入例外清單")
         if suffix in (".mjs", ".js", ".cjs") and BARE_PY_JS_RE.search(line):
             violations.append(f"BARE_PYTHON {rel}:{ln}: {line.strip()[:140]}")
-        elif suffix == ".py" and BARE_PY_PY_RE.search(line):
+        elif suffix in (".py", ".mjs", ".js", ".cjs", ".json") and BARE_PY_ARRAY_RE.search(array_line):
             violations.append(f"BARE_PYTHON {rel}:{ln}: {line.strip()[:140]}")
         elif suffix == ".plist" and BARE_PY_PLIST_RE.search(line):
             violations.append(f"BARE_PYTHON {rel}:{ln}: {line.strip()[:140]}")

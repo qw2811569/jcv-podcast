@@ -218,6 +218,37 @@ class CheckPinnedPythonTlsTest(unittest.TestCase):
         self.assertEqual(self.check(hosts=["slow.test", "fast.test"], probe=probe, stream=out), 0)
         self.assertTrue(out.getvalue().startswith("fast.test｜通｜ok"))
 
+    def test_retry_requires_actual_host_network_failure(self):
+        check = self.mod.PIN["check_pinned_python_tls"]
+        traceback = "Traceback (most recent call last):\nImportError: cannot load _ssl"
+        for stdout, stderr, retry in (
+            ("", traceback, False),
+            ("", "", False),
+            ("TLS_CONFIG｜不通｜TimeoutError: error", "", False),
+            ("www.twse.com.tw｜通｜ok", traceback, False),
+            ("www.twse.com.tw｜不通｜RuntimeError: bug", "", False),
+            ("www.twse.com.tw｜不通｜TimeoutError: slow", traceback, False),
+            ("www.twse.com.tw｜不通｜TimeoutError: slow\nwww.tpex.org.tw｜不通｜SSLCertVerificationError: bad", "", False),
+            ("www.twse.com.tw｜不通｜gaierror: DNS", "", True),
+            ("www.twse.com.tw｜不通｜ConnectionResetError: reset", "", True),
+            ("www.twse.com.tw｜不通｜TimeoutError: slow", "", True),
+        ):
+            with self.subTest(stdout=stdout, stderr=stderr), \
+                 mock.patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}), \
+                 mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 1, stdout, stderr)):
+                detail, actual = check(TOOLS_DIR.parents[1], "formal-root")
+                self.assertEqual(actual, retry)
+                if stderr:
+                    self.assertIn("_ssl", detail)
+
+    def test_silent_outer_timeout_is_not_retryable(self):
+        timeout = subprocess.TimeoutExpired("test", 30)
+        with mock.patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}), \
+             mock.patch.object(subprocess, "run", side_effect=timeout):
+            detail, retry = self.mod.PIN["check_pinned_python_tls"](TOOLS_DIR.parents[1], "formal-root")
+        self.assertFalse(retry)
+        self.assertIn("逾時", detail)
+
     def test_outer_timeout_keeps_flushed_lines_and_names_pending_hosts(self):
         check = runpy.run_path(str(TOOLS_DIR / "lib/pinned_python.py"))["check_pinned_python_tls"]
         partial = "www.twse.com.tw｜通｜ok\nwww.tpex.org.tw｜不通｜TimeoutError\n"
