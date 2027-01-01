@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'parse5'
 import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
-import { confirmedDualMarketClosure, WINDOW_CALENDAR_VERSION } from './market-closure.mjs'
+import { closureForWindowCalendarVersion, confirmedDualMarketClosure, lastTradingSessionOnOrBefore, WINDOW_CALENDAR_VERSION } from './market-closure.mjs'
 import { addCalendarDays } from './calendar-date.mjs'
 import { hasFridayCopy } from './friday-copy-amendment.mjs'
 
@@ -55,13 +55,7 @@ const originalClosures = new Set(['2026-09-25', '2026-09-28', '2026-10-09', '202
 const originalClosure = day => originalClosures.has(day) ? confirmedDualMarketClosure(day) : null
 
 function previousSession(day, closureFor) {
-  let date = day
-  while (true) {
-    const closure = closureFor(date)
-    if (closure) { date = closure.last_complete_session; continue }
-    if (![0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) return date
-    date = shift(date, -1)
-  }
+  return lastTradingSessionOnOrBefore(day, closureFor)
 }
 function nextSession(day, closureFor) {
   let date = day
@@ -891,8 +885,8 @@ export function verifyOwnerRuledCard(root, args) {
     }
   }
   const legacy = !Object.hasOwn(snapshot, 'window_calendar_version')
-  requireThat(legacy || snapshot.window_calendar_version === WINDOW_CALENDAR_VERSION, '未知 window_calendar_version')
-  const closureFor = legacy ? originalClosure : confirmedDualMarketClosure
+  const closureFor = legacy ? originalClosure : closureForWindowCalendarVersion(snapshot.window_calendar_version)
+  requireThat(Boolean(closureFor), '未知 window_calendar_version')
   const expected = windows(registry, ep, decode('recording-window-ruling.json'), closureFor)
   const canonical = windows(currentRegistry, ep, decode('recording-window-ruling.json'), closureFor)
   requireThat(isDeepStrictEqual(expected, canonical), 'canonical registry / market-closure 與封存窗口不符')

@@ -4835,3 +4835,24 @@ test('EP78 PARTIAL＋research_documents_gap_evidence：暫時性下載失敗仍�
     { stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_503' },
   ])
 })
+
+test('JP-127 無交易週週三 brief：改綁 weekly-scorecard-delivery.json 且附說明，缺收據仍失敗', (t) => {
+  const f = makeWedFixture(t)
+  fs.unlinkSync(path.join(f.root, 'ep51/weekly-scorecard-2026-09-08-data.json'))
+  // 無收據也無資料 JSON：照舊失敗。
+  assert.throws(
+    () => buildCoworkBrief({ podcastDir: f.root, episodeArg: 'ep51', phase: 'research', trackingUniverseAuthority: 'canonical' }),
+    /weekly_scorecard canonical data/,
+  )
+  // 寫入 NO_TRADING_WEEK 收據：改綁收據並附上無交易說明。
+  writeJson(path.join(f.root, 'ep51/weekly-scorecard-delivery.json'), {
+    status: 'NO_TRADING_WEEK',
+    episode: 'ep51',
+    reason: '本週沒有交易日，沒有新的對帳單',
+    window: { nominal_tuesday: '2026-09-08', week_start: '2026-09-01', end: '2026-09-01' },
+  })
+  const brief = buildCoworkBrief({ podcastDir: f.root, episodeArg: 'ep51', phase: 'research', trackingUniverseAuthority: 'canonical' })
+  const weeklyInput = brief.required_inputs.find((item) => item.role === 'weekly_scorecard')
+  assert.equal(weeklyInput?.path, 'ep51/weekly-scorecard-delivery.json')
+  assert.ok(brief.guardrails.source_policy.some((line) => line.includes('本週沒有交易日，沒有新的對帳單')))
+})

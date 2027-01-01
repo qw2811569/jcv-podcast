@@ -70,12 +70,13 @@ function fixture(t) {
   const transport = path.join(base, 'transport.json')
   const routes = {}
   const dailyDates = [...new Set([...ROSTER.map(r => r[3]), '2026-11-10', START, END])]
-  for (const date of dailyDates) {
-    const twse = ROSTER.filter(r => r[0] !== '8086').map(([code, name, , , basis]) => [code, name, '', '', '', basis, '', '', price(basis, date, code)])
-    const tpex = ROSTER.filter(r => r[0] === '8086').map(([code, name, , , basis]) => [code, name, price(basis, date, code), '', basis])
-    routes[`https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${date.replaceAll('-', '')}&type=ALLBUT0999&response=json`] = { tables: [{ title: '每日收盤行情', data: twse }] }
-    routes[`https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=${encodeURIComponent(date.replaceAll('-', '/'))}&response=json`] = { tables: [{ title: '上櫃股票行情', data: tpex }] }
+  const addDailyRoutes = (routeMap, date) => {
+    const twse = ROSTER.slice(0, -1).map(([code, name, , , basis]) => [code, name, '', '', '', basis, '', '', price(basis, date, code)])
+    const tpex = ROSTER.slice(-1).map(([code, name, , , basis]) => [code, name, price(basis, date, code), '', basis])
+    routeMap[`https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${date.replaceAll('-', '')}&type=ALLBUT0999&response=json`] = { tables: [{ title: '每日收盤行情', data: twse }] }
+    routeMap[`https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=${encodeURIComponent(date.replaceAll('-', '/'))}&response=json`] = { tables: [{ title: '上櫃股票行情', data: tpex }] }
   }
+  for (const date of dailyDates) addDailyRoutes(routes, date)
   const twseFields = ['資料日期', '股票代號', '股票名稱', '除權息前收盤價', '除權息參考價', '權值+息值', '權/息']
   const twseEventRows = [
     ['115年11月12日', '3037', '欣興', 1020, 1018, 2, '息'],
@@ -88,6 +89,15 @@ function fixture(t) {
     '股東配發-盈餘分配之現金股利(元/股)': '0', '股東配發-法定盈餘公積發放之現金(元/股)': '0', '股東配發-資本公積發放之現金(元/股)': '0' }]
   const preload = path.join(base, 'fake-fetch.mjs')
   fs.writeFileSync(preload, `import fs from 'node:fs';
+if (process.env.TEST_FROZEN_NOW) {
+ const FROZEN_MS = Date.parse(process.env.TEST_FROZEN_NOW);
+ const RealDate = Date;
+ class FrozenDate extends RealDate {
+  constructor(...args) { if (args.length === 0) super(FROZEN_MS); else super(...args); }
+  static now() { return FROZEN_MS; }
+ }
+ globalThis.Date = FrozenDate;
+}
 const fixture=JSON.parse(fs.readFileSync(${JSON.stringify(transport)}));
 globalThis.fetch=async input=>{
  const url=new URL(input); let body;
@@ -138,11 +148,11 @@ globalThis.fetch=async input=>{
   fs.writeFileSync(envFile, 'FINMIND_TOKEN=synthetic-fixture-only\n')
   const calls = []
   let afterCollect = () => {}
-  const execute = async (targetRoot, script, args) => {
+  const execute = async (targetRoot, script, args, extraEnv = {}) => {
     calls.push(script)
     if (script === 'gen-weekly-scorecard.mjs') throw new Error('fixture renderer failed')
     const result = spawnSync(process.execPath, ['--import', preload, path.join(targetRoot, 'tools', script), ...args], {
-      encoding: 'utf8', timeout: 20_000, env: { ...process.env, PODCAST_WORKSPACE_ROOT: base, PODCAST_ENV_FILE: envFile },
+      encoding: 'utf8', timeout: 20_000, env: { ...process.env, PODCAST_WORKSPACE_ROOT: base, PODCAST_ENV_FILE: envFile, TEST_FROZEN_NOW: `${END}T16:00:00+08:00`, ...extraEnv },
     })
     if (result.status !== 0) throw new Error(result.stderr + result.stdout + (result.error?.message ?? ''))
     if (script === 'collect-weekly-scorecard.mjs') afterCollect()
@@ -150,7 +160,14 @@ globalThis.fetch=async input=>{
   }
   const run = async (options = {}) => {
     const { prepareTuesdayScorecard } = await import('./prepare-tuesday-scorecard.mjs')
-    return prepareTuesdayScorecard({ root, workspaceRoot: base, outDir, now: () => NOW, execute, ...options })
+    const clock = options.now ?? (() => NOW)
+    const defaultExecute = (targetRoot, script, args, extraEnv = {}) => execute(
+      targetRoot,
+      script,
+      args,
+      { TEST_FROZEN_NOW: clock().toISOString(), ...extraEnv },
+    )
+    return prepareTuesdayScorecard({ root, workspaceRoot: base, outDir, now: clock, execute: options.execute ?? defaultExecute, ...options })
   }
   const preparePreviousWindow = async () => {
     // 11/10 只作更早的 bootstrap；受驗的前週 11/10→11/17 必須真產製，不能用手填資料代替。
@@ -173,7 +190,29 @@ globalThis.fetch=async input=>{
     write(registryFile, registry)
     return result
   }
-  return { base, root, outDir, universe, ledger, previous, transport, calls, execute, run, preparePreviousWindow, setAfterCollect: fn => { afterCollect = fn } }
+  const seedDaily = (date) => {
+    const d = read(transport)
+    addDailyRoutes(d.routes, date)
+    for (const [code, , , , basis] of ROSTER) {
+      const list = d.finmind[`TaiwanStockPrice:${code}`]
+      if (list && !list.some((row) => row.date === date)) {
+        list.push({ date, stock_id: code, open: basis, close: price(basis, date, code) })
+      }
+    }
+    write(transport, d)
+  }
+  const writePreviousSnapshot = (ep, { weekStart, end }) => {
+    fs.mkdirSync(path.join(root, ep), { recursive: true })
+    write(path.join(root, ep, `weekly-scorecard-${end}-data.json`), {
+      episode: ep.toUpperCase(),
+      window: { week_start: weekStart, end, expected_full_end: end, completeness: 'full' },
+      universe: { count: ROSTER.length, codes: ROSTER.map((r) => r[0]) },
+      rows: ROSTER.map(([code, name, added_date, start_date, start_open_raw]) => ({
+        code, name, added_date, start_date, start_open_raw, end_close_raw: price(start_open_raw, end, code),
+      })),
+    })
+  }
+  return { base, root, outDir, universe, ledger, previous, transport, calls, execute, run, preparePreviousWindow, seedDaily, writePreviousSnapshot, setAfterCollect: fn => { afterCollect = fn } }
 }
 
 function assertFullBatch(f, end) {
@@ -258,8 +297,12 @@ test('真資料產線：兩期逐九檔重算、官方原件、持倉下車與 J
   const result = await f.run()
   assert.equal(result.status, 'TUESDAY_DATA_READY')
   assert.equal(result.delivery, 'not_attempted')
+  assert.deepEqual(Object.keys(result.window), ['week_start', 'end'])
   const dir = path.join(f.outDir, END)
   const data = assertFullBatch(f, END)
+  assert.equal(Object.hasOwn(data.window, 'nominal_tuesday'), false)
+  assert.equal(data.window.resolution, 'explicit_full_window_with_continuity_assertion')
+  assert.equal(data.window.latest_common_official_close, null)
   for (const row of data.rows) assert.equal(row.week_start_close_raw, previousData.rows.find(before => before.code === row.code).end_close_raw)
   assert.equal(f.calls.filter(x => x === 'gen-weekly-scorecard.mjs').length, 1, '僅測試預先注入的 renderer 故障')
   assert.equal(fs.existsSync(path.join(f.root, 'ep75', `weekly-scorecard-${END}-data.json`)), false)
@@ -269,6 +312,14 @@ test('真資料產線：兩期逐九檔重算、官方原件、持倉下車與 J
   assert.deepEqual(fs.readFileSync(path.join(dir, `weekly-scorecard-${END}-data.json`)), before)
   assert.equal(f.calls.filter(x => x === 'collect-weekly-scorecard.mjs').length, 2)
   assert.equal(f.calls.filter(x => x === 'verify-weekly-scorecard.mjs').length, 3, '前窗、本窗及同 bytes 重跑都真驗證')
+  // t11 r1 m1：平常週不帶 --end 的 collector 輸出欄位與 d8fb32d3 一致。
+  const noEndOut = path.join(f.base, 'normal-no-end')
+  fs.mkdirSync(noEndOut)
+  await f.execute(f.root, 'collect-weekly-scorecard.mjs', ['--episode', 'ep75', '--out-dir', noEndOut], { TEST_FROZEN_NOW: `${END}T19:00:00+08:00` })
+  const noEndData = read(path.join(noEndOut, `weekly-scorecard-${END}-data.json`))
+  assert.equal(Object.hasOwn(noEndData.window, 'nominal_tuesday'), false)
+  assert.equal(noEndData.window.resolution, 'previous_pinned_end_to_latest_common_official_close')
+  assert.equal(noEndData.window.latest_common_official_close, END)
 })
 
 test('負件：九檔、起算與前窗缺件逐項拒絕，不退回舊窗', async t => {
@@ -351,4 +402,257 @@ test('JP-120 共用空白代表 0 JSON 納入週二收據來源清單，漂移�
   assert.ok(res.inputs.some(ref => ref.path === jsonFile), 'inputs 必須綁定 official-empty-means-zero-fields.json')
   fs.appendFileSync(jsonFile, '\n')
   await assert.rejects(f.run(), /來源漂移/)
+})
+
+test('測試4 開盤週二缺官方收盤：不退週一、不寫批次目錄', async t => {
+  const f = fixture(t)
+  const d = read(f.transport)
+  delete d.routes[`https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${END.replaceAll('-', '')}&type=ALLBUT0999&response=json`]
+  delete d.routes[`https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=${encodeURIComponent(END.replaceAll('-', '/'))}&response=json`]
+  write(f.transport, d)
+  const monday = '2026-11-23'
+  f.seedDaily(monday)
+  await assert.rejects(f.run(), /UNKNOWN_FIXTURE_URL|官方/)
+  assert.equal(fs.existsSync(path.join(f.outDir, END)), false)
+  assert.equal(fs.existsSync(path.join(f.outDir, monday)), false)
+  // 週三 15:01 不帶日期路徑同樣停在缺官方收盤（使用純合成假代號 9999／9998），不寫任何檔也不退回週一。
+  const synBase = fs.mkdtempSync(path.join(os.tmpdir(), 'wed-missing-close-'))
+  t.after(() => fs.rmSync(synBase, { recursive: true, force: true }))
+  const synRoot = path.join(synBase, 'podcast')
+  const wedOut = path.join(synBase, 'wed-out')
+  fs.mkdirSync(path.join(synRoot, 'tools'), { recursive: true })
+  fs.mkdirSync(path.join(synBase, 'docs/podcast'), { recursive: true })
+  fs.mkdirSync(wedOut, { recursive: true })
+  for (const name of scorecardCodeFiles) {
+    const src = path.join(import.meta.dirname, name)
+    if (fs.existsSync(src)) {
+      fs.mkdirSync(path.dirname(path.join(synRoot, 'tools', name)), { recursive: true })
+      fs.copyFileSync(src, path.join(synRoot, 'tools', name))
+    }
+  }
+  const entry = (episode, air_date, status) => ({
+    episode, air_date, status, weekday: 'wed', slot_type: 'wed', previous_published_episode: `ep${episode - 1}`, exception: null,
+  })
+  write(path.join(synRoot, 'episode-registry.json'), {
+    schema_version: 1,
+    active_episode: 'ep75',
+    episodes: { ep73: entry(73, '2026-11-18', 'published'), ep75: entry(75, '2026-11-25', 'in_production') },
+  })
+  fs.writeFileSync(path.join(synBase, 'docs/podcast/tracking-universe.md'), [
+    'universe_version: synthetic-1', '',
+    '| # | 代碼 | 名稱 | 來源 | 標籤 | 估值 | 狀態 | 事件 | 警訊 | 加入日 |',
+    '|---|---|---|---|---|---|---|---|---|---|',
+    '| 1 | 9999 | 假股甲 | fixture | AI | PE | 主攻 | 法說 | 無 | 2026-05-23 |',
+    '| 2 | 9998 | 假股乙 | fixture | AI | PE | 主攻 | 法說 | 無 | 2026-05-23 |', '',
+  ].join('\n'))
+  write(path.join(synRoot, 'holdings-disclosure-ledger.json'), {
+    states: ['持倉'],
+    events: [{ code: '9999', state: '持倉', effective_date: '2026-05-23', episode: 'EP40', source: 'fixture' }],
+  })
+  fs.mkdirSync(path.join(synRoot, 'ep73'), { recursive: true })
+  fs.mkdirSync(path.join(synRoot, 'ep75'), { recursive: true })
+  write(path.join(synRoot, 'ep73', `weekly-scorecard-${START}-data.json`), {
+    episode: 'EP73',
+    window: { week_start: '2026-11-10', end: START, expected_full_end: START, completeness: 'full' },
+    universe: { count: 2, codes: ['9999', '9998'] },
+    rows: [
+      { code: '9999', name: '假股甲', added_date: '2026-05-23', start_date: '2026-11-10', start_open_raw: 100, end_close_raw: 105 },
+      { code: '9998', name: '假股乙', added_date: '2026-05-23', start_date: '2026-11-10', start_open_raw: 50, end_close_raw: 52 },
+    ],
+  })
+  const synEnv = path.join(synBase, 'syn.env')
+  fs.writeFileSync(synEnv, 'FINMIND_TOKEN=synthetic-fixture-only\n')
+  const synFetchLog = path.join(synBase, 'syn-fetch-log.txt')
+  const synPreload = path.join(synBase, 'syn-fetch.mjs')
+  fs.writeFileSync(synPreload, `import fs from 'node:fs';
+const FROZEN_MS = Date.parse('2026-11-25T15:01:00+08:00');
+const RealDate = Date;
+class FrozenDate extends RealDate {
+  constructor(...args) { if (args.length === 0) super(FROZEN_MS); else super(...args); }
+  static now() { return FROZEN_MS; }
+}
+globalThis.Date = FrozenDate;
+const logFile = ${JSON.stringify(synFetchLog)};
+globalThis.fetch = async (input) => {
+  const url = String(input);
+  fs.appendFileSync(logFile, url + '\\n');
+  if (url.includes('MI_INDEX') && url.includes('date=20261123')) {
+    return new Response(JSON.stringify({ tables: [{ title: '每日收盤行情', data: [['9999', '假股甲', '', '', '', '100', '', '', '106']] }] }), { headers: { 'content-type': 'application/json' } });
+  }
+  if (url.includes('dailyQuotes') && (url.includes('2026%2F11%2F23') || url.includes('2026/11/23'))) {
+    return new Response(JSON.stringify({ tables: [{ title: '上櫃股票行情', data: [['9998', '假股乙', '53', '', '50']] }] }), { headers: { 'content-type': 'application/json' } });
+  }
+  throw new Error('SYNTHETIC_MISSING_CLOSE ' + url);
+};`)
+  const wedResult = spawnSync(
+    process.execPath,
+    ['--import', synPreload, path.join(synRoot, 'tools/collect-weekly-scorecard.mjs'), '--episode', 'ep75', '--out-dir', wedOut],
+    { encoding: 'utf8', timeout: 20_000, env: { ...process.env, PODCAST_WORKSPACE_ROOT: synBase, PODCAST_ENV_FILE: synEnv } },
+  )
+  assert.equal(wedResult.status, 2, wedResult.stderr + wedResult.stdout)
+  assert.match(wedResult.stderr + wedResult.stdout, /SYNTHETIC_MISSING_CLOSE/)
+  const queried = fs.existsSync(synFetchLog) ? fs.readFileSync(synFetchLog, 'utf8').trim().split('\n').filter(Boolean) : []
+  assert.ok(queried.some((u) => u.includes('20261124') || u.includes('2026%2F11%2F24') || u.includes('2026/11/24')), queried.join('\n'))
+  assert.equal(queried.some((u) => u.includes('20261123') || u.includes('2026%2F11%2F23') || u.includes('2026/11/23')), false, queried.join('\n'))
+  assert.deepEqual(fs.readdirSync(wedOut), [])
+})
+
+test('測試12 休市週二 2027-02-02 批次目錄用標稱週二、七檔檔名用實際期末 02-01；02-09 為 NO_TRADING_WEEK', async t => {
+  const f = fixture(t)
+  const entry = (episode, air_date, status) => ({
+    episode, air_date, status, weekday: 'wed', slot_type: 'wed', previous_published_episode: `ep${episode - 1}`, exception: null,
+  })
+  for (const date of ['2027-01-26', '2027-02-01']) f.seedDaily(date)
+  // 前期 2027-01-26 完整卡
+  fs.mkdirSync(path.join(f.root, 'ep93'), { recursive: true })
+  fs.mkdirSync(path.join(f.root, 'ep95'), { recursive: true })
+  f.writePreviousSnapshot('ep91', { weekStart: '2027-01-19', end: '2027-01-26' })
+  write(path.join(f.root, 'episode-registry.json'), {
+    schema_version: 1,
+    active_episode: 'ep93',
+    episodes: {
+      ep91: entry(91, '2027-01-27', 'published'),
+      ep93: entry(93, '2027-02-03', 'in_production'),
+      ep95: entry(95, '2027-02-10', 'planned'),
+    },
+  })
+  // 2027-02-01 提前跑必須被標稱週二時間門擋掉。
+  await assert.rejects(f.run({ now: () => new Date('2027-02-01T16:00:00+08:00') }), /13:30|18:30|週二資料/)
+  // 2027-02-02 執行：目錄名為 2027-02-02，檔案前綴為 weekly-scorecard-2027-02-01-*。
+  const r93 = await f.run({ now: () => new Date('2027-02-02T16:00:00+08:00') })
+  assert.equal(r93.status, 'TUESDAY_DATA_READY')
+  assert.equal(path.basename(r93.directory), '2027-02-02')
+  assert.deepEqual(r93.window, { nominal_tuesday: '2027-02-02', week_start: '2027-01-26', end: '2027-02-01' })
+  assert.ok(fs.existsSync(path.join(f.outDir, '2027-02-02', 'weekly-scorecard-2027-02-01-data.json')))
+  const d93 = read(path.join(f.outDir, '2027-02-02', 'weekly-scorecard-2027-02-01-data.json'))
+  assert.equal(d93.feed_contract.available_from, '2027-02-02T13:30:00+08:00')
+  assert.equal(d93.feed_contract.deadline_exclusive, '2027-02-02T18:30:00+08:00')
+  assert.equal((await f.run({ now: () => new Date('2027-02-02T16:00:00+08:00') })).disposition, 'EXISTING_VERIFIED')
+  // 將 ep93 產出交給 ep95（2027-02-09 無交易週）：不得呼叫 collector，寫 NO_TRADING_WEEK 收據。
+  fs.copyFileSync(
+    path.join(f.outDir, '2027-02-02', 'weekly-scorecard-2027-02-01-data.json'),
+    path.join(f.root, 'ep93', 'weekly-scorecard-2027-02-01-data.json'),
+  )
+  write(path.join(f.root, 'episode-registry.json'), {
+    schema_version: 1,
+    active_episode: 'ep95',
+    episodes: {
+      ep91: entry(91, '2027-01-27', 'published'),
+      ep93: entry(93, '2027-02-03', 'published'),
+      ep95: entry(95, '2027-02-10', 'in_production'),
+    },
+  })
+  const callsBefore = f.calls.length
+  const r95 = await f.run({ now: () => new Date('2027-02-09T16:00:00+08:00') })
+  assert.equal(r95.status, 'NO_TRADING_WEEK')
+  assert.equal(path.basename(r95.directory), '2027-02-09')
+  assert.deepEqual(r95.outputs, [])
+  assert.equal(f.calls.length, callsBefore)
+  const r95Again = await f.run({ now: () => new Date('2027-02-09T16:00:00+08:00') })
+  assert.equal(r95Again.disposition, 'EXISTING_VERIFIED')
+  // m4：無交易批次升格前若已跨過 18:30，必須拒絕且不升格批次目錄。
+  fs.rmSync(path.join(f.outDir, '2027-02-09'), { recursive: true, force: true })
+  let noTradeClockCalls = 0
+  await assert.rejects(
+    f.run({ now: () => (++noTradeClockCalls <= 2 ? new Date('2027-02-09T18:29:59+08:00') : new Date('2027-02-09T18:30:00+08:00')) }),
+    /18:30/,
+  )
+  assert.equal(fs.existsSync(path.join(f.outDir, '2027-02-09')), false)
+})
+
+test('第5組 延後重跑遇到官方收盤晚到：不帶日期重跑必須照舊 exit 2 且不產檔', async t => {
+  const synBase = fs.mkdtempSync(path.join(os.tmpdir(), 'delayed-missing-close-'))
+  t.after(() => fs.rmSync(synBase, { recursive: true, force: true }))
+  const synRoot = path.join(synBase, 'podcast')
+  const out = path.join(synBase, 'out')
+  fs.mkdirSync(path.join(synRoot, 'tools'), { recursive: true })
+  fs.mkdirSync(path.join(synBase, 'docs/podcast'), { recursive: true })
+  fs.mkdirSync(out, { recursive: true })
+  for (const name of scorecardCodeFiles) {
+    const src = path.join(import.meta.dirname, name)
+    if (fs.existsSync(src)) {
+      fs.mkdirSync(path.dirname(path.join(synRoot, 'tools', name)), { recursive: true })
+      fs.copyFileSync(src, path.join(synRoot, 'tools', name))
+    }
+  }
+  const entry = (episode, air_date, status) => ({
+    episode, air_date, status, weekday: 'wed', slot_type: 'wed', previous_published_episode: `ep${episode - 1}`, exception: null,
+  })
+  write(path.join(synRoot, 'episode-registry.json'), {
+    schema_version: 1,
+    active_episode: 'ep91',
+    episodes: {
+      ep89: entry(89, '2027-01-20', 'published'),
+      ep91: entry(91, '2027-01-27', 'in_production'),
+    },
+  })
+  fs.writeFileSync(path.join(synBase, 'docs/podcast/tracking-universe.md'), [
+    'universe_version: synthetic-1', '',
+    '| # | 代碼 | 名稱 | 來源 | 標籤 | 估值 | 狀態 | 事件 | 警訊 | 加入日 |',
+    '|---|---|---|---|---|---|---|---|---|---|',
+    '| 1 | 9999 | 假股甲 | 真重疊 | AI | PE | 主攻 | 法說 | 無 | 2027-01-12 |',
+    '| 2 | 9998 | 假股乙 | 真重疊 | AI | PE | 主攻 | 法說 | 無 | 2027-01-12 |', '',
+  ].join('\n'))
+  write(path.join(synRoot, 'holdings-disclosure-ledger.json'), {
+    states: ['持倉'],
+    events: [{ code: '9999', state: '持倉', effective_date: '2027-01-12', episode: 'EP89', source: 'fixture' }],
+  })
+  fs.mkdirSync(path.join(synRoot, 'ep89'), { recursive: true })
+  fs.mkdirSync(path.join(synRoot, 'ep91'), { recursive: true })
+  write(path.join(synRoot, 'ep89', 'weekly-scorecard-2027-01-19-data.json'), {
+    episode: 'EP89',
+    window: { week_start: '2027-01-12', end: '2027-01-19', expected_full_end: '2027-01-19', completeness: 'full' },
+    universe: { count: 2, codes: ['9999', '9998'] },
+    rows: [
+      { code: '9999', name: '假股甲', added_date: '2027-01-12', start_date: '2027-01-13', start_open_raw: 100, end_close_raw: 104 },
+      { code: '9998', name: '假股乙', added_date: '2027-01-12', start_date: '2027-01-13', start_open_raw: 50, end_close_raw: 52 },
+    ],
+  })
+  const synEnv = path.join(synBase, 'syn.env')
+  fs.writeFileSync(synEnv, 'FINMIND_TOKEN=synthetic-fixture-only\n')
+  const synPreload = path.join(synBase, 'syn-fetch.mjs')
+  fs.writeFileSync(synPreload, `
+const FROZEN_MS = Date.parse('2027-02-12T10:00:00+08:00');
+const RealDate = Date;
+class FrozenDate extends RealDate {
+  constructor(...args) { if (args.length === 0) super(FROZEN_MS); else super(...args); }
+  static now() { return FROZEN_MS; }
+}
+globalThis.Date = FrozenDate;
+const PRICES = {
+  '2027-01-12': [100, 50],
+  '2027-01-19': [104, 52],
+  '2027-01-26': [106, 53],
+  '2027-02-01': [108, 54],
+};
+globalThis.fetch = async (input) => {
+  const url = new URL(String(input));
+  if (url.pathname.endsWith('/MI_INDEX')) {
+    const raw = url.searchParams.get('date');
+    const date = raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8);
+    const body = PRICES[date]
+      ? { tables: [{ title: '每日收盤行情', data: [['9999', '假股甲', '', '', '', String(PRICES[date][0]), '', '', String(PRICES[date][0])]] }] }
+      : { stat: '很抱歉，沒有符合條件的資料!' };
+    return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+  }
+  if (url.pathname.endsWith('/dailyQuotes')) {
+    const date = url.searchParams.get('date').replaceAll('/', '-');
+    const body = PRICES[date]
+      ? { tables: [{ title: '上櫃股票行情', data: [['9998', '假股乙', String(PRICES[date][1]), '', String(PRICES[date][1])]] }] }
+      : { tables: [{ title: '上櫃股票行情', data: [] }] };
+    return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+  }
+  throw new Error('UNEXPECTED_URL ' + url);
+};`)
+  const result = spawnSync(
+    process.execPath,
+    ['--import', synPreload, path.join(synRoot, 'tools/collect-weekly-scorecard.mjs'), '--episode', 'ep91', '--out-dir', out],
+    { encoding: 'utf8', timeout: 20_000, env: { ...process.env, PODCAST_WORKSPACE_ROOT: synBase, PODCAST_ENV_FILE: synEnv } },
+  )
+  assert.equal(result.status, 2, result.stderr + result.stdout)
+  assert.match(result.stderr, /視窗解析失敗：近 11 個日曆日找不到兩市共同官方收盤：/u)
+  assert.match(result.stderr, /2027-02-12/u)
+  assert.match(result.stderr, /2027-02-02/u)
+  assert.doesNotMatch(result.stderr, /2027-02-01/u)
+  assert.deepEqual(fs.readdirSync(out), [])
 })

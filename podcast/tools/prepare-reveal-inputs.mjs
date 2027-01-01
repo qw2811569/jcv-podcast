@@ -70,7 +70,7 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
   if (parent.forecast_role_policy !== 'quadrants-v2') fail('只支援現行 quadrants-v2 policy')
   const window = { start: date(parent.window?.start, 'window.start'), end: date(parent.window?.end, 'window.end') }
   same(window, { start: issuance.window?.start, end: issuance.window?.end }, 'source window')
-  if (window.start >= window.end || priceStart >= window.start) fail('觀察窗／計價窗順序不合法')
+  if (window.start > window.end || priceStart >= window.start) fail('觀察窗／計價窗順序不合法')
   if (window.end !== expectedWindowEnd) {
     fail(`source window.end 必須等於本集最後完整交易日 ${expectedWindowEnd}`)
   }

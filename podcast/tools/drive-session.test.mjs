@@ -554,3 +554,46 @@ test('JP54 EP73 first screen names research and card omissions before fixed unit
   s.files = s.files.filter(row => row.path === 'episode-registry.json')
   assert.equal(run(s, { dataAsOf: date, deadlineReached: true }).status, 'STOPPED')
 })
+
+test('JP-127 放料端：04-07 讀 04-02 對帳單；02-10 NO_TRADING_WEEK 無對帳缺件並寫指定句', () => {
+  // 1) 2027-04-07（04-06 休市，實際期末 04-02）
+  const s0407 = snapshot()
+  const ep = 'ep111', air = '2027-04-07', nomTue = '2027-04-06', end = '2027-04-02'
+  s0407.episode = s0407.active_episode = ep
+  s0407.registry_entry = { episode: 111, air_date: air, slot_type: 'wed', status: 'in_production' }
+  s0407.files = []
+  addJson(s0407, 'episode-registry.json', { active_episode: ep, episodes: { [ep]: s0407.registry_entry } })
+  addJson(s0407, `${ep}/sector-board.json`, { episode: ep, window: { as_of: air } })
+  addJson(s0407, `${ep}/weekly-scorecard-delivery.json`, {
+    status: 'CARD_READY', episode: ep, window: { nominal_tuesday: nomTue, week_start: '2027-03-30', end },
+  })
+  addJson(s0407, `${ep}/weekly-scorecard-${end}-data.json`, { episode: 'EP111', window: { week_start: '2027-03-30', end } })
+  run(s0407, {
+    dataAsOf: air, deadlineReached: true,
+    inspect(result) {
+      assert.equal(result.other_gaps.some((g) => g.includes('weekly-scorecard')), false, JSON.stringify(result.other_gaps))
+    },
+  })
+
+  // 2) 2027-02-10 NO_TRADING_WEEK
+  const s0210 = snapshot()
+  const ep2 = 'ep95', air2 = '2027-02-10', nomTue2 = '2027-02-09'
+  s0210.episode = s0210.active_episode = ep2
+  s0210.registry_entry = { episode: 95, air_date: air2, slot_type: 'wed', status: 'in_production' }
+  s0210.files = []
+  addJson(s0210, 'episode-registry.json', { active_episode: ep2, episodes: { [ep2]: s0210.registry_entry } })
+  addJson(s0210, `${ep2}/sector-board.json`, { episode: ep2, window: { as_of: '2027-02-01' } })
+  addJson(s0210, `${ep2}/weekly-scorecard-delivery.json`, {
+    status: 'NO_TRADING_WEEK', episode: ep2, reason: '本週沒有交易日，沒有新的對帳單',
+    window: { nominal_tuesday: nomTue2, week_start: '2027-02-01', end: '2027-02-01' },
+  })
+  run(s0210, {
+    dataAsOf: air2, deadlineReached: true,
+    inspect(result) {
+      assert.equal(result.other_gaps.some((g) => g.includes('weekly-scorecard')), false, JSON.stringify(result.other_gaps))
+      const manifest = JSON.parse(fs.readFileSync(result.manifest))
+      const note = fs.readFileSync(manifest.files.find((row) => row.source === 'generated routing note').local_path, 'utf8')
+      assert.match(note, /本週沒有交易日，沒有新的對帳單/u)
+    },
+  })
+})

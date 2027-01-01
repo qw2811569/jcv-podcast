@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { acquireScorecardLock, resolveWindow, scorecardCodeFiles, scorecardDataFiles } from './run-weekly-scorecard.mjs'
+import { NO_TRADING_WEEK_COPY, SCORECARD_NO_TRADING_WEEK } from './lib/scorecard-window.mjs'
 import { parseValueArgs, podcastDir } from './lib/episode-artifacts.mjs'
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
 import { assertDisclosureEvidence, parseDisclosureLedger, resolveMarkers } from './lib/disclosure-ledger.mjs'
@@ -171,7 +172,7 @@ export async function prepareTuesdayScorecard({ root = podcastDir, workspaceRoot
     if (outDir === forbidden || outDir.startsWith(`${forbidden}${path.sep}`)) throw new Error('資料輸出不得寫入 podcast 原件或權威池目錄')
   }
   const context = resolveWindow(root, episodeArg, now(), { productionMode: 'tuesday-data' })
-  const { contract, end, weekStart, previousFile, previousSha } = context
+  const { contract, status: windowStatus, nominalTuesday, end, weekStart, closure, previousFile, previousSha } = context
   const universe = path.join(workspaceRoot, 'docs/podcast/tracking-universe.md')
   const roster = liveRoster(universe)
   assertRoster(roster, '權威名單')
@@ -182,18 +183,60 @@ export async function prepareTuesdayScorecard({ root = podcastDir, workspaceRoot
       inputs.find(ref => ref.path === contract.sources.episodeRegistry.path)?.sha256 !== contract.sources.episodeRegistry.sha256) throw new Error('解析期間來源漂移')
   const prefix = `weekly-scorecard-${end}`
   const names = suffixes.map(suffix => `${prefix}-${suffix}`)
-  const batch = path.join(outDir, end)
+  const batch = path.join(outDir, nominalTuesday)
   const receiptName = 'tuesday-scorecard-ready.json'
   const verify = dir => execute(root, 'verify-weekly-scorecard.mjs', ['--episode', contract.episodeArg, '--end', end, '--artifact-dir', dir, '--data-only'])
   directory(outDir)
   const fd = acquireScorecardLock(path.join(outDir, '.tuesday-scorecard.lock'))
   let stage
   try {
+    if (windowStatus === SCORECARD_NO_TRADING_WEEK) {
+      if (fs.existsSync(batch)) {
+        directory(batch)
+        const receipt = json(path.join(batch, receiptName))
+        if (receipt.status !== SCORECARD_NO_TRADING_WEEK || receipt.episode !== contract.episodeArg ||
+            !same(receipt.window, { nominal_tuesday: nominalTuesday, week_start: weekStart, end }) ||
+            !same(receipt.inputs, inputs) || !same(receipt.outputs, [])) {
+          throw new Error('既有批次來源漂移；保留原件待複核')
+        }
+        assertInputs(inputs)
+        return { ...receipt, directory: batch, disposition: 'EXISTING_VERIFIED' }
+      }
+      stage = fs.mkdtempSync(path.join(outDir, `.pending-${nominalTuesday}-`))
+      const receipt = {
+        schema_version: 'tuesday-scorecard-ready/v1',
+        status: SCORECARD_NO_TRADING_WEEK,
+        episode: contract.episodeArg,
+        reason: NO_TRADING_WEEK_COPY,
+        closure_basis: {
+          nominal_tuesday: nominalTuesday,
+          last_complete_session: end,
+          reason: closure?.reason ?? null,
+        },
+        window: { nominal_tuesday: nominalTuesday, week_start: weekStart, end },
+        generated_at: now().toISOString(),
+        inputs,
+        delivery: 'not_attempted',
+        render: 'not_required',
+        outputs: [],
+      }
+      fs.writeFileSync(path.join(stage, receiptName), `${JSON.stringify(receipt, null, 2)}\n`, { flag: 'wx' })
+      assertInputs(inputs)
+      resolveWindow(root, episodeArg, now(), { productionMode: 'tuesday-data' })
+      const held = fs.fstatSync(fd)
+      const linked = fs.lstatSync(path.join(outDir, '.tuesday-scorecard.lock'))
+      if (!linked.isFile() || linked.isSymbolicLink() || held.ino !== linked.ino || held.dev !== linked.dev) throw new Error('資料鎖來源漂移，停止升格')
+      if (fs.existsSync(batch)) throw new Error('既有批次出現，保留原件')
+      fs.renameSync(stage, batch)
+      stage = null
+      return { ...receipt, directory: batch }
+    }
     if (fs.existsSync(batch)) {
       directory(batch)
       const receipt = json(path.join(batch, receiptName))
       if (receipt.status !== 'TUESDAY_DATA_READY' || receipt.episode !== contract.episodeArg ||
-          !same(receipt.window, { week_start: weekStart, end }) || !same(receipt.inputs, inputs)) throw new Error('既有批次來源漂移；保留原件待複核')
+          (receipt.window?.nominal_tuesday != null ? receipt.window.nominal_tuesday !== nominalTuesday : receipt.window?.end !== end) ||
+          receipt.window?.week_start !== weekStart || receipt.window?.end !== end || !same(receipt.inputs, inputs)) throw new Error('既有批次來源漂移；保留原件待複核')
       if (!same(receipt.outputs?.map(ref => ref.name), names)) throw new Error('既有批次檔案清單不完整')
       for (const ref of receipt.outputs) if (sha(regular(path.join(batch, ref.name))) !== ref.sha256) throw new Error(`既有批次 SHA 漂移：${ref.name}`)
       const data = json(path.join(batch, names[0]))
@@ -203,7 +246,7 @@ export async function prepareTuesdayScorecard({ root = podcastDir, workspaceRoot
       assertInputs(inputs)
       return { ...receipt, directory: batch, disposition: 'EXISTING_VERIFIED' }
     }
-    stage = fs.mkdtempSync(path.join(outDir, `.pending-${end}-`))
+    stage = fs.mkdtempSync(path.join(outDir, `.pending-${nominalTuesday}-`))
     await execute(root, 'collect-weekly-scorecard.mjs', ['--episode', contract.episodeArg, '--week-start', weekStart, '--end', end, '--out-dir', stage])
     assertInputs(inputs)
     const data = json(path.join(stage, names[0]))
@@ -213,7 +256,7 @@ export async function prepareTuesdayScorecard({ root = podcastDir, workspaceRoot
       version: 'tuesday-scorecard-data/v1', json_file: names[0], json_role: 'complete_original', csv_role: 'nine_row_summary_with_full_row_json',
       csv_omits: Object.keys(data).filter(key => !['rows', 'episode', 'window'].includes(key)).concat('feed_contract'),
       basis: 'tracking_first_open_total_return_not_personal_trade_pnl',
-      time_zone: 'Asia/Taipei', available_from: `${end}T13:30:00+08:00`, deadline_exclusive: `${end}T18:30:00+08:00`,
+      time_zone: 'Asia/Taipei', available_from: `${nominalTuesday}T13:30:00+08:00`, deadline_exclusive: `${nominalTuesday}T18:30:00+08:00`,
       inputs,
     }
     fs.writeFileSync(path.join(stage, names[0]), `${JSON.stringify(data, null, 2)}\n`)
@@ -223,7 +266,7 @@ export async function prepareTuesdayScorecard({ root = podcastDir, workspaceRoot
     resolveWindow(root, episodeArg, now(), { productionMode: 'tuesday-data' })
     const receipt = {
       schema_version: 'tuesday-scorecard-ready/v1', status: 'TUESDAY_DATA_READY', episode: contract.episodeArg,
-      window: { week_start: weekStart, end }, generated_at: now().toISOString(), inputs,
+      window: { ...(nominalTuesday !== end ? { nominal_tuesday: nominalTuesday } : {}), week_start: weekStart, end }, generated_at: now().toISOString(), inputs,
       delivery: 'not_attempted', render: 'not_required',
       outputs: names.map(name => ({ name, sha256: sha(regular(path.join(stage, name))) })),
     }

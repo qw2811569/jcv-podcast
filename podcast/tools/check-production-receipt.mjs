@@ -14,6 +14,11 @@ import {
   resolveArtifactFiles,
   sha256File,
 } from './lib/production-receipt.mjs'
+import {
+  isNoTradingWeekReceipt,
+  nominalTuesdayFor,
+  readWeeklyScorecardDelivery,
+} from './lib/scorecard-window.mjs'
 
 export const VERIFY_LANES = ['all', 'recording']
 
@@ -234,17 +239,35 @@ export function verifyProductionReceipt({ podcastDir, episodeArg, lane = 'all' }
     fail(`${contract.slotType} 的 canonical episode type 沒有 ${lane} lane artifact，不得空集合 PASS`)
   }
   if (lane === 'recording') verifyRecordingEnvelope(receipt, contract)
+  const noTradingScorecard = contract.slotType === 'wed' && isNoTradingWeekReceipt(
+    readWeeklyScorecardDelivery(path.join(podcastDir, contract.episodeArg)),
+    {
+      episode: contract.episodeArg,
+      nominalTuesday: contract.registry?.air_date ? nominalTuesdayFor(contract.registry.air_date) : null,
+    },
+  )
   for (const artifact of expectedArtifacts) {
     const actual = receipt.artifacts.find((candidate) => candidate.id === artifact.id)
     if (receipt.schema_version === RECEIPT_SCHEMA_VERSION && actual.lane !== artifact.lane) {
       fail(`${artifact.id} lane 必須是 ${artifact.lane}，收到 ${actual.lane}`)
     }
     const verified = verifiedIds.has(artifact.id)
-    if (verified && actual.state !== 'canonical') {
-      fail(`${artifact.id} state 必須是 canonical，收到 ${actual.state}`)
-    }
     if (JSON.stringify(actual.patterns) !== JSON.stringify(artifact.canonical_files)) {
       fail(`${artifact.id} patterns 必須與 canonical episode type exact equality`)
+    }
+    if (verified && noTradingScorecard && artifact.id === 'weeklyScorecard') {
+      if (actual.state !== 'absent' || actual.files.length !== 0) {
+        fail(`weeklyScorecard 在無交易週不得宣告為 ${actual.state} 或夾帶實體檔案`)
+      }
+      const unexpectedFiles = resolveArtifactFiles(podcastDir, contract, artifact)
+      if (unexpectedFiles.length !== 0) {
+        fail(`weeklyScorecard 在無交易週不應存在實體產物：${unexpectedFiles.map((f) => f.path).join('、')}`)
+      }
+      verifiedIds.delete('weeklyScorecard')
+      continue
+    }
+    if (verified && actual.state !== 'canonical') {
+      fail(`${artifact.id} state 必須是 canonical，收到 ${actual.state}`)
     }
     if (!verified) continue
     const expectedFiles = resolveArtifactFiles(podcastDir, contract, artifact)

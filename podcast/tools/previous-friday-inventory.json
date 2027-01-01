@@ -96,21 +96,15 @@
         "witness_title": "真 CLI：9/15 T-1 → EP55"
       }
     ],
-    "tools/run-weekly-scorecard.mjs": [
+    "tools/lib/scorecard-window.mjs": [
       {
-        "function": "resolveWindow",
-        "rule": "對帳窗承接上一個週三：slot_type=wed、集號早於本集的最大集號，不要求已上架；那一集缺檔或 partial 就停，不退回更早的週三",
+        "function": "resolveScorecardWindow",
+        "rule": "對帳窗承接上一個已完成對帳單的週三集：依 registry 往前找 slot_type=wed，僅略過 status=cancelled 與依官方休市表計算為無交易週的集，其餘缺檔或窗不完整一律停下",
         "witness_test": "run-weekly-scorecard.test.mjs",
         "witness_title": "最近週三缺檔或 partial 不得退回更早已發布集"
       }
     ],
     "tools/collect-weekly-scorecard.mjs": [
-      {
-        "function": "priorScorecardSnapshot",
-        "rule": "掃集目錄、集號早於本集由近到遠，第一個有 weekly-scorecard-*-data.json 的集；不讀 registry；那一份不是完整 7 日窗就擋，不往更早退",
-        "witness_test": "collect-weekly-scorecard-prior.test.mjs",
-        "witness_title": "週報前一份對帳窗"
-      },
       {
         "function": "previousCardMarkers",
         "rule": "掃集目錄、集號早於本集由近到遠，第一個有 EP*-每週對帳單-*.html 的集；不讀 registry；缺同日 data JSON 就擋",
@@ -207,6 +201,7 @@
     "tools/lib/card-registry-source.mjs": "scan-2026-10-03",
     "tools/lib/cowork-review-contract.mjs": "scan-2026-10-03",
     "tools/lib/delivery-evidence-read.mjs": "只收指定集錄音與 ledger 的具名 evidence paths",
+    "tools/lib/drive-candidate-delivery.mjs": "已上架同輪重播時核對本集 entry.air_date 與集號，不在多集之間找前集",
     "tools/lib/drive-candidate-diagnostics.mjs": "複製 registry 作隔離 diagnostics fixture，實際查找交既有 consumer",
     "tools/lib/drive-candidate-handoff.mjs": "讀 registry 驗指定集 active／candidate handoff 身分",
     "tools/lib/editorial-intake.mjs": "scan-2026-10-03",
@@ -282,6 +277,8 @@
     "tools/run-podcast-card-job.mjs": "scan-2026-10-03",
     "tools/run-podcast-delivery-job.mjs": "scan-2026-10-03",
     "tools/run-podcast-inbox-job.mjs": "scan-2026-10-03",
+    "tools/check-ep-deliverables.mjs": "讀本集 contract.registry.air_date 驗對帳單無交易週收據的 nominal_tuesday，不找上一個週五",
+    "tools/run-weekly-scorecard.mjs": "委派 lib/scorecard-window.mjs 的 resolveScorecardWindow 解析對帳窗，只讀 active_episode、slot_type、air_date 與 status 核對產製資格與時間門",
     "tools/run-podcast-production-tick.mjs": "scan-2026-10-03",
     "tools/run-podcast-release-job.mjs": "scan-2026-10-03",
     "tools/run-research-mainline-weekly.mjs": "按發行檔的交易週查唯一週五開獎集，不找前一集。",
@@ -340,7 +337,6 @@
     "tools/check-desktop-writer-sources.test.py",
     "tools/check-drive-candidate-handoff.mjs",
     "tools/check-emergency-recording-ready.mjs",
-    "tools/check-ep-deliverables.mjs",
     "tools/check-ep-return-basis.mjs",
     "tools/check-friday-fixed-units.mjs",
     "tools/check-holdings-signoff.mjs",
@@ -447,13 +443,13 @@
     "tools/lib/disclosure-ledger.mjs",
     "tools/lib/disclosure-stock-name.mjs",
     "tools/lib/drive-api-reader.py",
-    "tools/lib/drive-candidate-delivery.mjs",
     "tools/lib/drive-native-adapter.py",
     "tools/lib/drive-session/bridge-exec.mjs",
     "tools/lib/drive-session/bridge-local-config.mjs",
     "tools/lib/drive-session/ig-patrol-reader.py",
     "tools/lib/drive-session/readonly-apps-client.py",
     "tools/lib/drive_api_uploader.py",
+    "tools/lib/emergency-closures.mjs",
     "tools/lib/ep62-copy-cleanup.mjs",
     "tools/lib/ep62-promotion-state.mjs",
     "tools/lib/ep62-reselection.mjs",
@@ -580,6 +576,7 @@
     "tools/lib/recording-wednesday-units.fixtures.mjs",
     "tools/lib/recording-wednesday-units.mjs",
     "tools/lib/recording-wednesday-units.near-miss.mjs",
+    "tools/check-drive-receive-ambush-format.mjs",
     "tools/lib/research-mainline-deadline.mjs",
     "tools/lib/research-mainline-price-evidence.mjs",
     "tools/lib/research-mainline-raw-manifest.mjs",

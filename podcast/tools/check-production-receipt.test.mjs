@@ -27,18 +27,22 @@ function copyToolTree(podcastDir) {
   ]) {
     fs.copyFileSync(path.join(toolsDir, relative), path.join(fixtureTools, relative))
   }
-  fs.copyFileSync(
-    path.join(toolsDir, 'lib', 'episode-contract.mjs'),
-    path.join(fixtureTools, 'lib', 'episode-contract.mjs'),
-  )
-  fs.copyFileSync(
-    path.join(toolsDir, 'lib', 'production-receipt.mjs'),
-    path.join(fixtureTools, 'lib', 'production-receipt.mjs'),
-  )
-  fs.copyFileSync(
-    path.join(toolsDir, 'lib', 'sha256.mjs'),
-    path.join(fixtureTools, 'lib', 'sha256.mjs'),
-  )
+  for (const name of [
+    'episode-contract.mjs',
+    'production-receipt.mjs',
+    'sha256.mjs',
+    'calendar-date.mjs',
+    'episode-artifacts.mjs',
+    'market-closure.mjs',
+    'emergency-closures.mjs',
+    'emergency-closures.json',
+    'scorecard-window.mjs',
+  ]) {
+    fs.copyFileSync(
+      path.join(toolsDir, 'lib', name),
+      path.join(fixtureTools, 'lib', name),
+    )
+  }
   fs.copyFileSync(
     path.join(toolsDir, '..', 'episode-registry.json'),
     path.join(podcastDir, 'episode-registry.json'),
@@ -689,4 +693,54 @@ test('JP-60 主線錯誤欄位可重驗，不能夾入其他集的紀錄路徑',
   const invalid = f.run('--lane', 'recording')
   assert.equal(invalid.status, 1)
   assert.match(output(invalid), /mainline_errors/)
+})
+
+test('JP-127 無交易週：production receipt 只在收據確認 NO_TRADING_WEEK 且無實體檔時豁免 weeklyScorecard', (t) => {
+  const f = makeFixture(t)
+  const reg = JSON.parse(fs.readFileSync(path.join(f.podcastDir, 'episode-registry.json'), 'utf8'))
+  const airDate = reg.episodes.ep41.air_date
+  const nomTue = new Date(Date.parse(`${airDate}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+  const weeklyFiles = [
+    'weekly-scorecard-2026-07-29-data.json',
+    '每週對帳單/EP41-每週對帳單-2026-07-29.html',
+    '每週對帳單/EP41-每週對帳單-2026-07-29.jpg',
+  ]
+  for (const rel of weeklyFiles) fs.unlinkSync(path.join(f.episodeDir, rel))
+  const wsArtifact = f.receipt.artifacts.find((artifact) => artifact.id === 'weeklyScorecard')
+  wsArtifact.state = 'absent'
+  wsArtifact.files = []
+  fs.writeFileSync(f.receiptPath, `${JSON.stringify(f.receipt, null, 2)}\n`)
+
+  const deliveryPath = path.join(f.episodeDir, 'weekly-scorecard-delivery.json')
+  // 缺 NO_TRADING_WEEK 收據時必紅。
+  const withoutReceipt = f.run('--lane', 'all')
+  assert.equal(withoutReceipt.status, 1, output(withoutReceipt))
+  assert.match(output(withoutReceipt), /weeklyScorecard state 必須是 canonical，收到 absent/)
+
+  // 收據 nominal_tuesday 或 episode 不符時必紅。
+  fs.writeFileSync(deliveryPath, JSON.stringify({
+    status: 'NO_TRADING_WEEK',
+    episode: 'ep41',
+    window: { nominal_tuesday: '2099-01-01', week_start: '2099-01-01', end: '2099-01-01' },
+  }))
+  const badNominal = f.run('--lane', 'all')
+  assert.equal(badNominal.status, 1, output(badNominal))
+  assert.match(output(badNominal), /weeklyScorecard state 必須是 canonical，收到 absent/)
+
+  // 正確 NO_TRADING_WEEK 收據且無實體檔時 PASS，且其他三項仍受驗證。
+  fs.writeFileSync(deliveryPath, JSON.stringify({
+    status: 'NO_TRADING_WEEK',
+    episode: 'ep41',
+    window: { nominal_tuesday: nomTue, week_start: nomTue, end: nomTue },
+  }))
+  const verified = verifyProductionReceipt({ podcastDir: f.podcastDir, episodeArg: 'ep41', lane: 'all' })
+  assert.deepEqual(verified.verifiedArtifactIds, ['recordingMarketPack', 'marketPack', 'sectorBoard'])
+  const passCli = f.run('--lane', 'all')
+  assert.equal(passCli.status, 0, output(passCli))
+
+  // 若磁碟上殘留實體對帳卡檔，必紅。
+  fs.writeFileSync(path.join(f.episodeDir, 'weekly-scorecard-2026-07-29-data.json'), '{"unexpected":true}\n')
+  const stray = f.run('--lane', 'all')
+  assert.equal(stray.status, 1, output(stray))
+  assert.match(output(stray), /不應存在實體產物/)
 })

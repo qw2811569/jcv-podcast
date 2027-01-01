@@ -7,7 +7,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
-import { addCalendarDays, cardDateLabel, podcastDir, playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
+import { cardDateLabel, podcastDir, playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
+import { NO_TRADING_WEEK_COPY, resolveScorecardWindow, SCORECARD_NO_TRADING_WEEK } from './lib/scorecard-window.mjs'
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -17,7 +18,8 @@ export const scorecardCodeFiles = [
   'lib/workspace-roots.mjs', 'lib/episode-contract.mjs', 'lib/scorecard-render.mjs', 'lib/correction-display-decisions.mjs',
   'lib/episode-artifacts.mjs', 'lib/disclosure-ledger.mjs', 'lib/scorecard-sources.mjs', 'lib/card-font-paths.mjs',
   'lib/weekly-scorecard-dividend.mjs', 'lib/official-capital-events.mjs', 'lib/input-tolerance.mjs', 'lib/strict-number.mjs',
-  'lib/calendar-date.mjs', 'lib/sha256.mjs',
+  'lib/calendar-date.mjs', 'lib/sha256.mjs', 'lib/market-closure.mjs', 'lib/emergency-closures.mjs',
+  'lib/emergency-closures.json', 'lib/scorecard-window.mjs',
 ]
 export const scorecardDataFiles = ['data/official-empty-means-zero-fields.json']
 
@@ -60,9 +62,15 @@ function writeCardPreview(root, receipt = null, attempt = null) {
     const previous = path.join(root, '.tmp', 'weekly-scorecard', 'last-success.json')
     if (fs.existsSync(previous)) receipt = JSON.parse(regular(previous))
   }
-  const status = attempt?.status ?? 'CARD_READY'
-  const message = status === 'CARD_READY' ? '本輪圖卡已備妥，待社群上架。' : status === 'REVIEW_REQUIRED_SOURCE_CHANGED'
+  const status = attempt?.status ?? receipt?.status ?? 'CARD_READY'
+  const message = status === SCORECARD_NO_TRADING_WEEK
+    ? `${NO_TRADING_WEEK_COPY}；最近一次交付保留在下方。`
+    : status === 'CARD_READY' ? '本輪圖卡已備妥，待社群上架。' : status === 'REVIEW_REQUIRED_SOURCE_CHANGED'
     ? '資料或程式已更新，現有圖卡保留待複核。' : '本輪尚未完成，最近一次交付保留在下方。'
+  if (receipt?.status === SCORECARD_NO_TRADING_WEEK) {
+    const previous = path.join(root, '.tmp', 'weekly-scorecard', 'last-success.json')
+    receipt = fs.existsSync(previous) ? JSON.parse(regular(previous)) : null
+  }
   let card = '<p>目前還沒有已驗收的圖卡。</p>'
   if (receipt && /^ep[1-9]\d*$/u.test(receipt.episode)) {
     const { episode, window } = receipt
@@ -101,7 +109,7 @@ function assertLockStillLinked(fd, file) {
   if (!held.isFile() || !current.isFile() || current.isSymbolicLink() || held.dev !== current.dev || held.ino !== current.ino) throw new Error('執行中鎖檔被替換，停止交付；請勿清除執行中的鎖檔')
 }
 
-export function resolveWindow(root, episodeArg = 'auto', now = new Date(), { enforceProductionDate = true, productionMode = 'card' } = {}) {
+export function resolveWindow(root, episodeArg = 'auto', now = new Date(), { enforceProductionDate = true, productionMode = 'card', closureFor } = {}) {
   if (!['card', 'tuesday-data'].includes(productionMode)) throw new Error('未知的對帳單產製模式')
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg })
   const registry = json(path.join(root, 'episode-registry.json'))
@@ -112,28 +120,33 @@ export function resolveWindow(root, episodeArg = 'auto', now = new Date(), { enf
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short' }).format(now)
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', hourCycle: 'h23' }).format(now))
   const minute = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', minute: '2-digit' }).format(now))
-  const end = addCalendarDays(contract.registry.air_date, -1)
+  const win = resolveScorecardWindow({
+    root,
+    episodeArg: contract.episodeArg,
+    registry,
+    ...(closureFor ? { closureFor } : {}),
+  })
+  const { nominalTuesday, end, weekStart } = win
   if (enforceProductionDate && productionMode === 'tuesday-data' &&
-      (today !== end || new Date(`${end}T12:00:00+08:00`).getUTCDay() !== 2 || hour * 60 + minute < 13 * 60 + 30 || hour * 60 + minute >= 18 * 60 + 30)) {
+      (today !== nominalTuesday || new Date(`${nominalTuesday}T12:00:00+08:00`).getUTCDay() !== 2 || hour * 60 + minute < 13 * 60 + 30 || hour * 60 + minute >= 18 * 60 + 30)) {
     throw new Error('週二資料只准在當日 13:30 收盤後、18:30 前產製完成')
   }
-  if (enforceProductionDate && productionMode === 'card' && (![end, contract.registry.air_date].includes(today) || (today === end && hour * 60 + minute < 18 * 60 + 30))) {
+  if (enforceProductionDate && productionMode === 'card' && (![nominalTuesday, contract.registry.air_date].includes(today) || (today === nominalTuesday && hour * 60 + minute < 18 * 60 + 30))) {
     throw new Error(`尚未到週二 18:30 或已超出本集產製日：${cardDateLabel(today)}`)
   }
-  const weekStart = addCalendarDays(end, -7)
-  const previous = Object.entries(registry.episodes)
-    // 對帳窗承接上一週的資料，不以節目是否上架作為資料存在的判準。
-    // 不跳過最近週三：它缺檔或窗口不完整仍必須停止，不能回退舊集。
-    .filter(([key, entry]) => entry.episode < contract.episode && entry.slot_type === 'wed')
-    .sort((a, b) => b[1].episode - a[1].episode)[0]
-  if (!previous) throw new Error('缺上一個週三集，不能猜對帳窗')
-  const previousFile = path.join(root, previous[0], `weekly-scorecard-${weekStart}-data.json`)
-  const pinned = JSON.parse(regular(previousFile))
-  if (pinned.episode !== previous[0].toUpperCase() || pinned.window?.end !== weekStart ||
-      addCalendarDays(pinned.window.week_start, 7) !== weekStart || pinned.window.completeness !== 'full') {
-    throw new Error('上一期完整對帳窗不連續；禁止跳週或沿用 partial')
+  return {
+    contract,
+    status: win.status,
+    nominalTuesday,
+    end,
+    weekStart,
+    closure: win.closure,
+    closureBasisDate: win.closureBasisDate,
+    reason: win.reason,
+    strictSevenDays: win.strictSevenDays,
+    previousFile: win.previous.file,
+    previousSha: win.previous.sha256,
   }
-  return { contract, end, weekStart, previousFile, previousSha: sha(regular(previousFile)) }
 }
 
 export async function inspectJpeg(file) {
@@ -161,9 +174,9 @@ function executeDefault(root, script, args) {
   if (result) process.stdout.write(result)
 }
 
-export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto', mode = 'check', now = new Date(), execute = executeDefault, inspect = inspectJpeg } = {}) {
+export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto', mode = 'check', now = new Date(), execute = executeDefault, inspect = inspectJpeg, closureFor } = {}) {
   if (!['check', 'prepare'].includes(mode)) throw new Error('mode 只接受 check／prepare')
-  const { contract, end, weekStart, previousFile, previousSha } = resolveWindow(root, episodeArg, now, { enforceProductionDate: mode === 'prepare' })
+  const { contract, status: windowStatus, nominalTuesday, end, weekStart, closure, reason, previousFile, previousSha } = resolveWindow(root, episodeArg, now, { enforceProductionDate: mode === 'prepare', closureFor })
   const ep = contract.episodeArg
   const epDir = path.join(root, ep)
   const prefix = `weekly-scorecard-${end}`
@@ -182,15 +195,42 @@ export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto
   const correction = path.join(epDir, 'correction-display-decisions.json')
   if (fs.existsSync(correction)) bindingFiles.push(correction)
   const inputRefs = bindingFiles.map((file) => ({ path: path.relative(root, file), sha256: sha(regular(file)) }))
+  const verifyNoTrading = () => {
+    const receipt = JSON.parse(regular(receiptFile))
+    if (
+      receipt.status !== SCORECARD_NO_TRADING_WEEK ||
+      receipt.episode !== ep ||
+      receipt.window?.nominal_tuesday !== nominalTuesday ||
+      receipt.window?.week_start !== weekStart ||
+      receipt.window?.end !== end
+    ) {
+      throw new Error('無交易週交付收據身分不符')
+    }
+    if (JSON.stringify(receipt.inputs) !== JSON.stringify(inputRefs)) {
+      needsReview('對帳單來源已變，現有無交易週收據保留待複核')
+    }
+    return { ...receipt, disposition: 'EXISTING_VERIFIED' }
+  }
   const exactWindow = (dir) => {
     const data = JSON.parse(regular(path.join(dir, `${prefix}-data.json`)))
-    if (data.episode !== ep.toUpperCase() || data.window?.week_start !== weekStart || data.window?.end !== end ||
-        data.window?.completeness !== 'full') throw new Error('對帳單不是本集完整週二到週二窗')
+    if (
+      data.episode !== ep.toUpperCase() ||
+      data.window?.week_start !== weekStart ||
+      data.window?.end !== end ||
+      data.window?.completeness !== 'full' ||
+      (data.window?.expected_full_end != null && data.window.expected_full_end !== end)
+    ) throw new Error('對帳單不是本集完整週二到週二窗')
     return data
   }
   const verifyPublished = async ({ allowMissingImage = false } = {}) => {
     const receipt = JSON.parse(regular(receiptFile))
-    if (receipt.status !== 'CARD_READY' || receipt.episode !== ep || receipt.window?.end !== end || receipt.window?.week_start !== weekStart) throw new Error('交付收據身分不符')
+    if (
+      receipt.status !== 'CARD_READY' ||
+      receipt.episode !== ep ||
+      receipt.window?.end !== end ||
+      receipt.window?.week_start !== weekStart ||
+      (receipt.window?.nominal_tuesday != null && receipt.window.nominal_tuesday !== nominalTuesday)
+    ) throw new Error('交付收據身分不符')
     if (JSON.stringify(receipt.inputs) !== JSON.stringify(inputRefs)) needsReview('對帳單來源已變，現有卡保留待複核；禁止自動覆寫已交付版本')
     const expectedPaths = [...dataSuffixes.map((s) => `${ep}/${prefix}-${s}`), `${ep}/每週對帳單/${htmlName}`, `${ep}/每週對帳單/${imageName}`]
     if (JSON.stringify(receipt.outputs?.map((ref) => ref.path)) !== JSON.stringify(expectedPaths)) throw new Error('交付清單不完整')
@@ -203,7 +243,7 @@ export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto
     if (!allowMissingImage) await inspect(path.join(cardDir, imageName))
     return { ...receipt, disposition: 'EXISTING_VERIFIED' }
   }
-  if (mode === 'check') return verifyPublished()
+  if (mode === 'check') return windowStatus === SCORECARD_NO_TRADING_WEEK ? verifyNoTrading() : verifyPublished()
   safeDirectory(epDir, root)
   safeDirectory(operationDir, root)
   const lock = path.join(operationDir, `${ep}.lock`)
@@ -213,6 +253,41 @@ export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto
   let completed = false
   let repairImage = false
   try {
+    if (windowStatus === SCORECARD_NO_TRADING_WEEK) {
+      if (fs.existsSync(receiptFile)) {
+        const verified = verifyNoTrading()
+        atomicJson(path.join(operationDir, 'latest.json'), verified)
+        writeCardPreview(root, null, { status: SCORECARD_NO_TRADING_WEEK, at: new Date().toISOString() })
+        return verified
+      }
+      assertLockStillLinked(lockFd, lock)
+      const receipt = {
+        schema_version: 'weekly-scorecard-delivery/v1',
+        status: SCORECARD_NO_TRADING_WEEK,
+        episode: ep,
+        reason: reason ?? NO_TRADING_WEEK_COPY,
+        closure_basis: {
+          nominal_tuesday: nominalTuesday,
+          last_complete_session: end,
+          reason: closure?.reason ?? null,
+        },
+        window: {
+          nominal_tuesday: nominalTuesday,
+          week_start: weekStart,
+          end,
+          label: NO_TRADING_WEEK_COPY,
+        },
+        generated_at: new Date().toISOString(),
+        published: false,
+        inputs: inputRefs,
+        outputs: [],
+      }
+      atomicJson(receiptFile, receipt)
+      atomicJson(path.join(operationDir, 'latest.json'), receipt)
+      writeCardPreview(root, null, { status: SCORECARD_NO_TRADING_WEEK, at: new Date().toISOString() })
+      completed = true
+      return receipt
+    }
     if (fs.existsSync(receiptFile)) {
       repairImage = !fs.existsSync(path.join(cardDir, imageName))
       const verified = await verifyPublished({ allowMissingImage: repairImage })
@@ -281,7 +356,12 @@ export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto
     await execute(root, 'verify-weekly-scorecard.mjs', ['--episode', ep, '--end', end])
     const receipt = {
       schema_version: 'weekly-scorecard-delivery/v1', status: 'CARD_READY', episode: ep,
-      window: { week_start: weekStart, end, label: `${cardDateLabel(weekStart)} → ${cardDateLabel(end)}` },
+      window: {
+        ...(nominalTuesday !== end ? { nominal_tuesday: nominalTuesday } : {}),
+        week_start: weekStart,
+        end,
+        label: `${cardDateLabel(weekStart)} → ${cardDateLabel(end)}`,
+      },
       generated_at: new Date().toISOString(), published: false,
       input_binding_scope: 'delivery_checked_sources_not_historical_capture',
       unbound_render_inputs: ['local_font_bytes', 'browser_runtime'],
@@ -295,7 +375,17 @@ export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto
     completed = true
     return receipt
   } catch (error) {
-    const attempt = { status: failureStatus(error), episode: ep, window: { week_start: weekStart, end }, message: error.message, at: new Date().toISOString() }
+    const attempt = {
+      status: failureStatus(error),
+      episode: ep,
+      window: {
+        ...(nominalTuesday !== end ? { nominal_tuesday: nominalTuesday } : {}),
+        week_start: weekStart,
+        end,
+      },
+      message: error.message,
+      at: new Date().toISOString(),
+    }
     atomicJson(path.join(operationDir, 'latest.json'), attempt)
     writeCardPreview(root, null, attempt)
     throw error

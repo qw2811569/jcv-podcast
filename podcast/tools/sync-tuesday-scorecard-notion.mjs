@@ -22,6 +22,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadNotionHeaders, maskSecrets, PAGE_ERROR_LINE_PREFIX, pageTitle, POSTRECORD_DATABASE } from './sync-transcript-to-notion.mjs'
 import { tuesdayCodes } from './prepare-tuesday-scorecard.mjs'
+import { isIsoDate, NO_TRADING_WEEK_COPY, SCORECARD_NO_TRADING_WEEK } from './lib/scorecard-window.mjs'
 
 const API_BASE = 'https://api.notion.com/v1'
 export const SECTION_START = '〔週二對帳單·程式區塊·開始〕'
@@ -91,10 +92,28 @@ export function readBatch(batchDir) {
     throw coded('TUESDAY_RECEIPT_MISSING', `缺 ${RECEIPT} 或不是合法 JSON：${dir}`)
   }
   if (!/^ep[1-9]\d*$/u.test(receipt?.episode ?? '')) throw coded('TUESDAY_RECEIPT_EPISODE_INVALID')
+  const receiptNominal = receipt.window?.nominal_tuesday ?? receipt.window?.end
+  const dataEnd = receipt.window?.end ?? date
+  if (receipt.status === SCORECARD_NO_TRADING_WEEK) {
+    if (receiptNominal !== date) {
+      return {
+        dir, date, dataEnd, episode: receipt.episode, status: SCORECARD_NO_TRADING_WEEK,
+        reason: receipt.reason ?? NO_TRADING_WEEK_COPY, files: [],
+        missing: [`收據標稱週二 ${receiptNominal} 與目錄日期 ${date} 不符`], roster: null,
+        episodeCheck: { receipt: receipt.episode, data_json: null, unconfirmed: ['收據標稱週二與目錄日期不符'], conflict: null },
+      }
+    }
+    return {
+      dir, date, dataEnd, episode: receipt.episode, status: SCORECARD_NO_TRADING_WEEK,
+      reason: receipt.reason ?? NO_TRADING_WEEK_COPY, files: [], missing: [], roster: null,
+      episodeCheck: { receipt: receipt.episode, data_json: null, unconfirmed: [], conflict: null },
+    }
+  }
   const missing = []
   if (receipt.status !== 'TUESDAY_DATA_READY') missing.push(`收據狀態不是 TUESDAY_DATA_READY（${receipt.status}）`)
-  if (receipt.window?.end !== date) missing.push(`收據資料期末 ${receipt.window?.end} 與目錄日期 ${date} 不符`)
-  const expected = SUFFIXES.map((suffix) => `weekly-scorecard-${date}-${suffix}`)
+  if (receiptNominal !== date) missing.push(`收據標稱週二 ${receiptNominal} 與目錄日期 ${date} 不符`)
+  if (!isIsoDate(dataEnd)) missing.push(`收據資料期末 ${dataEnd} 不是有效日期`)
+  const expected = SUFFIXES.map((suffix) => `weekly-scorecard-${dataEnd}-${suffix}`)
   const declared = Array.isArray(receipt.outputs) ? receipt.outputs : []
   if (orderedJson(declared.map((item) => item?.name)) !== orderedJson(expected)) missing.push('收據檔案清單與 U1 契約不符')
   const files = []
@@ -135,7 +154,8 @@ export function readBatch(batchDir) {
   const upper = receipt.episode.toUpperCase()
   const unconfirmed = []
   if (receipt.status !== 'TUESDAY_DATA_READY') unconfirmed.push('收據狀態不是 TUESDAY_DATA_READY')
-  if (receipt.window?.end !== date) unconfirmed.push('收據資料期末與目錄日期不符')
+  if (receiptNominal !== date) unconfirmed.push('收據標稱週二與目錄日期不符')
+  if (!isIsoDate(dataEnd)) unconfirmed.push('收據資料期末不是有效日期')
   if (!data || declared.find((item) => item?.name === expected[0])?.sha256 !== data.sha256) unconfirmed.push('完整 JSON 缺或與收據指紋不符')
   if (dataEpisode === null) unconfirmed.push('完整 JSON 沒有可核對的集數')
   const episodeCheck = { receipt: receipt.episode, data_json: dataEpisode, unconfirmed,
@@ -144,7 +164,7 @@ export function readBatch(batchDir) {
     for (const code of tuesdayCodes) if (!roster.some((row) => row.code === code)) missing.push(`九檔缺 ${code}`)
     for (const row of roster) if (!tuesdayCodes.includes(row.code)) missing.push(`九檔外多出 ${row.code}`)
   }
-  return { dir, date, episode: receipt.episode, files, missing, roster, episodeCheck }
+  return { dir, date, dataEnd, episode: receipt.episode, files, missing, roster, episodeCheck }
 }
 
 function chunkText(text) {
@@ -170,9 +190,10 @@ function descriptor(block) {
 // 同一批檔案永遠產生同一段；結束標記帶整段內容指紋，供冪等比對。
 export function buildSection(batch) {
   const episode = batch.episode.toUpperCase()
+  const dataEnd = batch.dataEnd ?? batch.date
   const blocks = [
-    paragraph(`${SECTION_START}${episode} 資料期末 ${batch.date}`),
-    heading('heading_2', `週二對帳單（程式自動寫入，資料期末 ${batch.date}，未經人工核對）`),
+    paragraph(`${SECTION_START}${episode} 資料期末 ${dataEnd}`),
+    heading('heading_2', `週二對帳單（程式自動寫入，資料期末 ${dataEnd}，未經人工核對）`),
     paragraph(batch.roster
       ? `九檔：${tuesdayCodes.map((code) => { const row = batch.roster.find((item) => item.code === code); return row ? `${code} ${row.name}` : `${code}（缺）` }).join('、')}`
       : '九檔：無法核對（缺完整 JSON）'),
@@ -190,7 +211,7 @@ export function buildSection(batch) {
     }
   }
   const contentSha256 = sha256(orderedJson(blocks.map(descriptor)))
-  blocks.push(paragraph(`${SECTION_END}${episode} 資料期末 ${batch.date} content_sha256=${contentSha256}`))
+  blocks.push(paragraph(`${SECTION_END}${episode} 資料期末 ${dataEnd} content_sha256=${contentSha256}`))
   for (const block of blocks) {
     if (Buffer.byteLength(JSON.stringify(block)) > MAX_REQUEST_BYTES) throw coded('TUESDAY_BLOCK_TOO_LARGE')
   }
@@ -495,7 +516,7 @@ async function writeErrorLine({ request, headers, pageId, batch, original, at })
   try {
     const before = await listChildren(request, headers, pageId)
     if (transcriptOnPage(before)) return { status: 'SKIPPED_TRANSCRIPT_ON_PAGE' }
-    const label = `${ERROR_LINE_PREFIX}（${batch.episode.toUpperCase()} 資料期末 ${batch.date}）`
+    const label = `${ERROR_LINE_PREFIX}（${batch.episode.toUpperCase()} 資料期末 ${batch.dataEnd ?? batch.date}）`
     const text = Array.from(`${label}${taipeiStamp(at)}：${original || '（沒有收到錯誤原文）'}`).slice(0, MAX_TEXT).join('')
     const key = (value) => value.replace(/^(.*?）)\d{4}-\d{2}-\d{2} \d{2}:\d{2}：/u, '$1')
     const last = before.at(-1)
@@ -524,8 +545,23 @@ export async function syncTuesdayScorecard({ batchDir, config, outDir, precreate
   } catch (error) {
     return failure({ episode: null, date: path.basename(path.resolve(batchDir)), missing: [] }, error.code ?? 'TUESDAY_RECEIPT_MISSING', error)
   }
+  if (batch.status === SCORECARD_NO_TRADING_WEEK) {
+    if (batch.missing.length) {
+      return failure({ episode: batch.episode, date: batch.date, missing: batch.missing }, 'TUESDAY_RECEIPT_MISSING', batch.missing.join('；'))
+    }
+    return {
+      ok: true,
+      status: SCORECARD_NO_TRADING_WEEK,
+      episode: batch.episode,
+      date: batch.date,
+      reason: batch.reason,
+      notion_writes: 0,
+      missing: [],
+      files: [],
+    }
+  }
   const section = buildSection(batch)
-  const base = { episode: batch.episode, date: batch.date, content_sha256: section.contentSha256, missing: batch.missing,
+  const base = { episode: batch.episode, date: batch.date, ...(batch.dataEnd && batch.dataEnd !== batch.date ? { data_end: batch.dataEnd } : {}), content_sha256: section.contentSha256, missing: batch.missing,
     episode_check: batch.episodeCheck,
     files: batch.files.map((file) => ({ name: file.name, sha256: file.sha256, bytes: file.bytes.length })) }
   if (batch.episodeCheck.conflict) return failure(base, 'TUESDAY_EPISODE_CONFLICT', batch.episodeCheck.conflict)

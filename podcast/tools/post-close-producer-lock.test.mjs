@@ -28,6 +28,11 @@ function fixture(t) {
   fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(tools, 'lib', 'post-close'), { recursive: true })
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'cowork-handoff-receipt-store.mjs'), path.join(tools, 'lib', 'cowork-handoff-receipt-store.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'calendar-date.mjs'), path.join(tools, 'lib', 'calendar-date.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'episode-artifacts.mjs'), path.join(tools, 'lib', 'episode-artifacts.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'market-closure.mjs'), path.join(tools, 'lib', 'market-closure.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'emergency-closures.mjs'), path.join(tools, 'lib', 'emergency-closures.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'emergency-closures.json'), path.join(tools, 'lib', 'emergency-closures.json'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'scorecard-window.mjs'), path.join(tools, 'lib', 'scorecard-window.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'sha256.mjs'), path.join(tools, 'lib', 'sha256.mjs'))
   fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({
     active_episode: 'ep53',

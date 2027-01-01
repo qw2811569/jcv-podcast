@@ -18,6 +18,10 @@ GRACE = timedelta(minutes=10)
 BATCH_GRACE = timedelta(minutes=30)
 ROOT = Path(__file__).resolve().parents[2]
 CD_REGISTRY = Path('/Volumes/JCV-Projects/runtime/_cd/registry.json')
+GROUPS_DIR = Path('/Volumes/JCV-Projects/runtime/strategy-brain/groups')
+WEEKLY_GROUPS_START = date(2026, 12, 31)
+WEEKLY_GROUPS_GRADE_START = date(2027, 1, 8)
+WEEKLY_GROUPS_NAME_RE = r'族群名單-EP([1-9]\d{0,4})-(\d{4}-\d{2}-\d{2})\.(json|md)'
 POST = {1: (1830, 2030), 2: (1501, 1600, 1700, 1730, 1800),
         3: (1830,), 4: (1530, 1600, 1700, 1730, 1800)}
 PREFLIGHT = {1: (2000,), 2: (930, 1230), 3: (2000,), 4: (930, 1230)}
@@ -26,7 +30,7 @@ FEED = {2: (1535,), 4: (1535, 1840)}
 BRIEF_FEED = {4: (1840,)}
 # A zero exit often means "nothing due". Only these results prove that a lane did the work it had failed.
 # Lanes without such a result in their log keep every failure for seven days.
-RECOVERED = {'release': r'"RELEASE_RAN"', 'drive-receive': r'"(?:DELIVERED|NO_LATEST_COMPLETE)"',
+RECOVERED = {'release': r'"RELEASE_RAN"', 'drive-receive': r'"(?:DELIVERED|NO_LATEST_COMPLETE|PUBLISHED_ALREADY_DELIVERED|RECEIVED_AFTER_PUBLISH)"',
              'biaotai-preview': r'"PREVIEW_(?:ALREADY_)?WRITTEN"',
              'mainline-weekly': r'"COMMAND_COMPLETED"'}
 RECOVERY_WINDOW = timedelta(hours=12)  # A later success belongs to another episode.
@@ -51,6 +55,15 @@ def timestamp(value):
 def day(value):
     dt = timestamp(value)
     return dt.date() if dt else None
+
+
+def iso_day(value):
+    if not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
 
 
 def at(d, hhmm):
@@ -164,6 +177,18 @@ def calendar_for(root, year):
     return None, f'缺交易日曆 {year}'
 
 
+def week_unopened(calendar, d):
+    if d is None or d.weekday() >= 5:
+        return False
+    monday = d - d.weekday() * DAY
+    for offset in range((d - monday).days + 1):
+        cur = monday + offset * DAY
+        closed = calendar(cur.year)
+        if closed is None or cur not in closed:
+            return False
+    return True
+
+
 def market_due(calendar, now, hhmm, weekly=True):
     for offset in range(32):
         d = now.date() - offset * DAY
@@ -184,6 +209,15 @@ def market_due(calendar, now, hhmm, weekly=True):
                     return d, False
             return d, True
     return None, False
+
+
+def week_last_trading_day(calendar, d):
+    monday = d - DAY * d.weekday()
+    friday = monday + 4 * DAY
+    traded, is_week_end = market_due(calendar, at(friday, 2359), 0, weekly=True)
+    if traded is None or not is_week_end or traded < monday:
+        return None
+    return traded
 
 
 def check(latest, expected, *, missing=False, error=False):
@@ -299,11 +333,12 @@ def pending(record, witness):
 
 
 class Audit:
-    def __init__(self, runtime, logs, state, now):
+    def __init__(self, runtime, logs, state, now, groups_dir=GROUPS_DIR):
         self.root = runtime / 'podcast'
         self.logs = logs
         self.state = state
         self.now = now
+        self.groups = groups_dir
         self.since = now - 7 * DAY
         self.settled = now - GRACE
         self.calendars = {}
@@ -621,6 +656,8 @@ class Audit:
         failed = bool(report.get('error')) or upload not in ('DONE', 'NO_NEW_FILES')
         if weekly:
             allowed = ('FULL_WEEK',) if full else ('FULL_WEEK', 'WEEK_TO_DATE')
+            if week_unopened(self.calendar, latest):
+                allowed = (*allowed, 'NO_TRADING_DAYS')
             failed = failed or report.get('status') not in allowed
         elif 'upload' in report:
             failed = failed or obj(report['upload']).get('status') not in ('DONE', 'NO_NEW_FILES')
@@ -639,7 +676,9 @@ class Audit:
             problems.append(('缺整週資料：週末日 ' if weekly else '缺當天資料：') + '、'.join(f'{d:%m-%d}' for d in lost))
         detail = ('缺交易日曆' if expected is None else '；'.join(problems) if problems else
                   '七天內出過錯，之後的批次已完成' if recovered else
-                  '最新批次完成，但之後又出錯' if errors else '最新批次完成')
+                  '最新批次完成，但之後又出錯' if errors else
+                  '本週還沒開盤' if weekly and report.get('status') == 'NO_TRADING_DAYS' else
+                  '最新批次完成')
         self.add(key, '週市場材料' if weekly else '官方資料鏡像', latest, expected,
                  detail, error=bool(errors and not recovered or failed or lost))
 
@@ -677,9 +716,6 @@ class Audit:
                  missing=ledger != 'VERIFIED')
 
         def skip_scorecard(d):
-            closed = self.closed(d)
-            if closed is None or closed:
-                return closed
             wed = self.has_show(d + DAY)
             return None if wed is None else not wed
 
@@ -689,9 +725,16 @@ class Audit:
         score = self.receipt(target, 'weekly-scorecard-delivery.json')
         stamp = day(score.get('generated_at'))
         ep = self.episode(target)
-        jpg = ep and nonempty(self.root / ep / '每週對帳單' / f'{ep.upper()}-每週對帳單-{iso(tuesday)}.jpg')
-        self.add('weekly-scorecard', '每週對帳單', stamp, tuesday, '核對週三集的製卡收據與圖片',
-                 missing=not jpg, error=score.get('status') != 'CARD_READY')
+        status = score.get('status')
+        no_trading = status == 'NO_TRADING_WEEK'
+        window = obj(score.get('window'))
+        nominal = window.get('nominal_tuesday')
+        nominal_ok = nominal is None or nominal == iso(tuesday)
+        card_end = window.get('end') if isinstance(window.get('end'), str) and day(window.get('end')) else iso(tuesday)
+        jpg = True if no_trading else bool(ep and nonempty(self.root / ep / '每週對帳單' / f'{ep.upper()}-每週對帳單-{card_end}.jpg'))
+        self.add('weekly-scorecard', '每週對帳單', stamp, tuesday,
+                 '本週沒有交易日，沒有新的對帳單' if no_trading else '核對週三集的製卡收據與圖片',
+                 missing=not jpg, error=not (status in ('CARD_READY', 'NO_TRADING_WEEK') and nominal_ok))
 
     def notifications(self):
         log = read(self.root / 'data/production-notify/log.jsonl', 1 << 20)
@@ -707,6 +750,114 @@ class Audit:
             elif stamp >= self.since:
                 failed = True
         self.add('ops-notify', '營運通知', sent, self.since, '核對近七天 Telegram 送達紀錄', error=failed)
+
+    def weekly_groups_due(self, hhmm, start_date):
+        if self.now < at(start_date, hhmm):
+            return None
+        for weeks_back in range(6):
+            ref = self.now.date() - DAY * 7 * weeks_back
+            d = week_last_trading_day(self.calendar, ref)
+            if self.calendar_error:
+                return None
+            if d is None:
+                continue
+            if d < start_date:
+                break
+            if at(d, hhmm) <= self.now:
+                return d
+        return None
+
+    def weekly_groups(self):
+        expected = self.weekly_groups_due(1850, WEEKLY_GROUPS_START)
+        if expected is None:
+            if self.now < at(WEEKLY_GROUPS_START, 1850):
+                self.add('weekly-groups', '每週族群名單', None, None, '尚未到首次到期日', status='ok')
+            elif self.calendar_error:
+                self.add('weekly-groups', '每週族群名單', None, None, self.calendar_error, status='empty')
+            else:
+                self.add('weekly-groups', '每週族群名單', None, None, '尚未到首次到期日', status='ok')
+        else:
+            matches = {}
+            for path in files(self.groups, WEEKLY_GROUPS_NAME_RE):
+                m = re.fullmatch(WEEKLY_GROUPS_NAME_RE, path.name)
+                if m:
+                    matches.setdefault((m[1], m[2]), {})[m[3]] = path
+            complete_dates = []
+            latest_base = None
+            target_issues = []
+            target_str = iso(expected)
+            for (ep_num, day_str), pair in sorted(matches.items()):
+                pair_day = iso_day(day_str)
+                json_path = pair.get('json')
+                md_path = pair.get('md')
+                if day_str == target_str:
+                    if not json_path or not nonempty(json_path):
+                        target_issues.append(f'{target_str} 缺名單 JSON')
+                        continue
+                    if not md_path or not nonempty(md_path):
+                        target_issues.append(f'{target_str} 缺名單 MD')
+                        continue
+                    doc = data(json_path)
+                    if not doc:
+                        target_issues.append(f'{target_str} 名單 JSON 無法讀取')
+                        continue
+                    raw_base = doc.get('基準日')
+                    base = iso_day(raw_base)
+                    if raw_base != target_str:
+                        if base and (latest_base is None or base > latest_base):
+                            latest_base = base
+                        target_issues.append(f'{target_str} 名單基準日不符')
+                        continue
+                    complete_dates.append(expected)
+                elif json_path and md_path and nonempty(json_path) and nonempty(md_path):
+                    doc = data(json_path)
+                    raw_base = doc.get('基準日')
+                    base = iso_day(raw_base)
+                    if base and raw_base == day_str and pair_day == base and base <= expected:
+                        complete_dates.append(base)
+            latest = max(complete_dates, default=latest_base)
+            if expected in complete_dates:
+                self.add('weekly-groups', '每週族群名單', expected, expected, f'{target_str} 名單完整', status='ok')
+            else:
+                detail = target_issues[0] if target_issues else f'{target_str} 缺名單檔'
+                if latest and latest < expected:
+                    status = 'stale'
+                else:
+                    status = 'empty'
+                self.add('weekly-groups', '每週族群名單', latest, expected, detail, status=status)
+
+        grade_expected = self.weekly_groups_due(1920, WEEKLY_GROUPS_GRADE_START)
+        if grade_expected is None:
+            if self.now < at(WEEKLY_GROUPS_GRADE_START, 1920):
+                self.add('weekly-groups-grade', '族群名單對答案', None, None, '尚未到首次到期日', status='ok')
+            elif self.calendar_error:
+                self.add('weekly-groups-grade', '族群名單對答案', None, None, self.calendar_error, status='empty')
+            else:
+                self.add('weekly-groups-grade', '族群名單對答案', None, None, '尚未到首次到期日', status='ok')
+        else:
+            grade_str = iso(grade_expected)
+            grades_path = self.groups / 'grades.jsonl'
+            settled_dates = []
+            if nonempty(grades_path):
+                for line in read(grades_path, 8 << 20).splitlines():
+                    row = decode(line)
+                    raw_settled = row.get('結算日')
+                    if raw_settled == grade_str:
+                        settled_dates.append(grade_expected)
+                    else:
+                        settled = iso_day(raw_settled)
+                        if settled and settled < grade_expected:
+                            settled_dates.append(settled)
+            latest_grade = max(settled_dates, default=None)
+            if grade_expected in settled_dates:
+                self.add('weekly-groups-grade', '族群名單對答案', grade_expected, grade_expected,
+                         f'{grade_str} 已有對答案紀錄', status='ok')
+            elif latest_grade and latest_grade < grade_expected:
+                self.add('weekly-groups-grade', '族群名單對答案', latest_grade, grade_expected,
+                         f'{grade_str} 缺對答案紀錄', status='stale')
+            else:
+                self.add('weekly-groups-grade', '族群名單對答案', None, grade_expected,
+                         f'{grade_str} 缺對答案紀錄', status='empty')
 
     def run(self, cd_registry):
         cutoff = self.now - timedelta(minutes=10)
@@ -729,6 +880,7 @@ class Audit:
         except (OSError, ValueError, RecursionError):
             status, latest, detail = 'empty', None, 'CD 資料無法讀取'
         self.add('cd-puller', 'CD 自動部署', latest, None, detail, status=status)
+        self.weekly_groups()
         return dict(schema='jcv.prod-check/v1', repo='jcv-podcast',
                     checked_at=iso(self.now), items=self.items)
 
@@ -739,13 +891,14 @@ def main():
     parser.add_argument('--logs-dir', type=Path, default=Path.home() / 'Library/Logs/jcv-podcast')
     parser.add_argument('--state-dir', type=Path, default=Path.home() / '.local/state/jcv-podcast')
     parser.add_argument('--cd-registry', type=Path, default=CD_REGISTRY)
+    parser.add_argument('--groups-dir', type=Path, default=GROUPS_DIR)
     parser.add_argument('--now')
     args = parser.parse_args()
     now = timestamp(args.now) if args.now is not None else datetime.now(TAIPEI).replace(microsecond=0)
     if not now:
         parser.error('invalid ISO time')
     report = Audit(args.runtime_root.absolute(), args.logs_dir.absolute(),
-                   args.state_dir.absolute(), now).run(args.cd_registry.absolute())
+                   args.state_dir.absolute(), now, args.groups_dir.absolute()).run(args.cd_registry.absolute())
     payload = (json.dumps(report, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
     if len(payload) > 65536:
         raise ValueError('output too large')

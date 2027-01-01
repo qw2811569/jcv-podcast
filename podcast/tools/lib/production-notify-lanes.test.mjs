@@ -256,3 +256,20 @@ test('recovery CLI not-accepted acknowledgement permits one retry and preserves 
   await notifyProcess(root,'preflight');await notifyProcess(root,'preflight');
   assert.equal(callsAt(root).filter(x=>x.channel==='fake-secondary'&&x.lane==='preflight').length,2);
 });
+
+test('JP-127 無交易週：週三卡片通知只有 sector_board 可判完成；無標記仍報缺', () => {
+  const sectorOnly = {
+    episode: 'ep95',
+    status: 'CARDS_VERIFIED',
+    slot_type: 'wed',
+    air_date: '2027-02-10',
+    expected_roles: ['sector_board'],
+    sets: [{ role: 'sector_board', label: '本週族群榜', status: 'PRESENT_UNVERIFIED', images: 1, required_images: 1, missing: [] }],
+  }
+  const ok = classifyLaneResult('cards', { ...sectorOnly, scorecard_status: 'NO_TRADING_WEEK' })
+  assert.equal(ok.status, 'CARDS_VERIFIED')
+  assert.equal(ok.kind, 'done')
+  const blocked = classifyLaneResult('cards', sectorOnly)
+  assert.notEqual(blocked.kind, 'done')
+  assert.match(blocked.missing.join('；'), /weekly_scorecard/)
+})

@@ -10,6 +10,7 @@ import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mj
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SECTOR_VERDICT_FORMAL_SINCE, formalSectorModes, sectorCardMode } from './lib/sector-card-mode.mjs'
+import { isNoTradingWeekReceipt, NO_TRADING_WEEK_COPY, nominalTuesdayFor, readWeeklyScorecardDelivery } from './lib/scorecard-window.mjs'
 
 import {
   assertLegacySegmentProjection,
@@ -540,6 +541,7 @@ let manifest = null
 let artifacts = null
 let mode = 'legacy'
 let canonicalSegmentContract = null
+let noTradingScorecard = false
 if (manifestRequired) {
   mode = 'manifest-v1'
   const manifestRecord = resolveArtifact('deliverables.json', 'deliverables.json', {
@@ -583,7 +585,11 @@ if (manifestRequired) {
             podcastDir: PODCAST_DIR,
             episodeArg: path.basename(epDir).toLowerCase(),
           })
-          assertManifestMatchesContract(manifest, contract)
+          noTradingScorecard = slot === 'wed' && isNoTradingWeekReceipt(
+            readWeeklyScorecardDelivery(epDir),
+            { episode: path.basename(epDir).toLowerCase(), nominalTuesday: nominalTuesdayFor(contract.registry.air_date) },
+          )
+          assertManifestMatchesContract(manifest, contract, { allowUnresolvedTemplate: noTradingScorecard })
           assertLegacySegmentProjection(manifest, contract)
           canonicalSegmentContract = contract.legacySegmentProjection
         } else {
@@ -634,18 +640,20 @@ if (artifacts) {
   validateSupportingText(readText(rundownRecord), 'rundown')
 
   if (slot === 'wed') {
-    const scorecard = manifestRequired
-      ? resolveArtifact('weekly_scorecard（每週對帳單）', artifacts.weekly_scorecard)
-      : findLegacyImage('每週對帳單')
+    if (noTradingScorecard) {
+      ok(`${NO_TRADING_WEEK_COPY}，免查對帳單圖片與資料綁定`)
+    } else {
+      const scorecard = manifestRequired
+        ? resolveArtifact('weekly_scorecard（每週對帳單）', artifacts.weekly_scorecard)
+        : findLegacyImage('每週對帳單')
+      if (validateImage(scorecard)) ok('對帳單卡在且為有效圖片')
+      if (episode >= 50) validateWeeklyScorecardBinding(scorecard)
+    }
     const sectorBoard = manifestRequired
       ? resolveArtifact('sector_board（本週族群榜）', artifacts.sector_board)
       : findLegacyImage('本週族群榜')
-    if (validateImage(scorecard)) ok('對帳單卡在且為有效圖片')
     if (validateImage(sectorBoard)) ok('族群榜卡在且為有效圖片')
-    if (episode >= 50) {
-      validateWeeklyScorecardBinding(scorecard)
-      validateSectorBoardBinding(sectorBoard)
-    }
+    if (episode >= 50) validateSectorBoardBinding(sectorBoard)
     validateSectorBoardVerdictMode(sectorBoard)
   }
 

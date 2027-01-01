@@ -58,6 +58,9 @@ def verify_release(contract_path, env=None):
         'podcast/tools/podcast-recording-preflight.mjs', 'podcast/tools/lib/production-notify.mjs',
         'podcast/tools/lib/drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-candidate-diagnostics.mjs',
+        'podcast/tools/check-drive-receive-ambush-format.mjs',
+        'podcast/tools/lib/research-mainline-writer-picks.mjs',
+        'podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py',
     }
     if not required.issubset(pins): raise ValueError('RUNTIME_REQUIRED_PIN_MISSING')
     contract_path = safe(contract_path)
@@ -80,7 +83,8 @@ def verify_release(contract_path, env=None):
     return contract
 
 
-DELIVERY_STATUSES = ('DELIVERED', 'BUSY', 'STOPPED')
+DELIVERY_STATUSES = ('DELIVERED', 'PUBLISHED_ALREADY_DELIVERED', 'BUSY', 'STOPPED')
+QUIET_DELIVERY_STATUSES = ('DELIVERED', 'PUBLISHED_ALREADY_DELIVERED', 'RECEIVED_AFTER_PUBLISH', 'BUSY')
 TICK_SOURCES = ('run-drive-receive-tick.py', 'discover-drive-deliveries.py', 'receive-drive-drafts.py',
                 'lib/drive-native-adapter.py', 'lib/drive-session/readonly-apps-client.py',
                 'lib/drive-api-reader.py', 'lib/drive_api_uploader.py')
@@ -645,7 +649,60 @@ def probe_drive_login(contract, now, *, probe_path=None, drive_factory=None, tim
         pass
 
 
-def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, trace=None, flush_alerts=None, friday_alert=None, record_ledger=None, probe_path=None, probe_timeout=None):
+def _is_valid_published_today(registry, episode, local_date):
+    entry = (registry.get('episodes') or {}).get(episode) if isinstance(registry, dict) else None
+    return isinstance(entry, dict) and entry.get('status') == 'published' and entry.get('air_date') == local_date and type(entry.get('episode')) is int and entry.get('episode') == int(episode[2:])
+
+def _max_delivered_revision(candidate_root, episode):
+    ep_dir, best = safe(Path(candidate_root)/episode), -1
+    if not ep_dir.is_dir(): return -1
+    for child in ep_dir.iterdir():
+        m = re.fullmatch(r'r(0|[1-9]\d*)', child.name)
+        if not m or child.is_symlink() or not child.is_dir(): continue
+        try:
+            st = json.loads(safe(child/'delivery-state.json').read_bytes())
+            if st.get('status') == 'DELIVERED' and st.get('episode') == episode and st.get('revision') == int(m[1]): best = max(best, int(m[1]))
+        except Exception: continue
+    return best
+
+def _receipt_files(receipt_path):
+    try: files = json.loads(safe(receipt_path).read_bytes()).get('files')
+    except Exception: return []
+    return files if isinstance(files, list) else []
+
+def _check_ambush_format_cli(contract, episode, revision, selection_date):
+    argv = [contract['node_binary'], str(ROOT/'podcast/tools/check-drive-receive-ambush-format.mjs'),
+            '--podcast-dir', str(contract['podcast_dir']), '--received-root', str(contract['received_root']),
+            '--episode', episode, '--revision', str(revision), '--air-date', selection_date]
+    try:
+        proc = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60, check=False)
+        if proc.returncode != 0: return {'status': 'TOOL_ERROR', 'error_code': f'EXIT_{proc.returncode}'}
+        val = json.loads(proc.stdout)
+        return val if isinstance(val, dict) and isinstance(val.get('status'), str) else {'status': 'TOOL_ERROR', 'error_code': 'BAD_JSON'}
+    except subprocess.TimeoutExpired: return {'status': 'TOOL_ERROR', 'error_code': 'TIMEOUT'}
+    except Exception: return {'status': 'TOOL_ERROR', 'error_code': 'BAD_JSON'}
+
+def _send_ambush_message(contract, episode, message, checked_hhmm, *, send_alert=None):
+    if not message: return 'quiet'
+    state_file = safe(Path(contract['state_root'])/'ambush-last-sent'/(episode + '.json'))
+    try: last = json.loads(state_file.read_bytes()).get('message') if state_file.is_file() else None
+    except Exception: last = None
+    if last == message: return 'quiet'
+    title, body = f'韭菜之聲｜{episode.upper()} 收件格式檢查', f'{message}\n（{checked_hhmm} 檢查）'
+    try:
+        action = send_alert(title, body) if send_alert is not None else json.loads(subprocess.run(
+            [contract['node_binary'], str(safe(contract['podcast_dir'])/'tools/send-ops-alert.mjs'), title, body],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=20, check=True).stdout).get('action', 'send_failed')
+    except Exception: action = 'send_failed'
+    if action == 'notified':
+        state_file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        tmp = state_file.with_name(f'.{state_file.name}.{os.getpid()}.tmp')
+        tmp.write_text(json.dumps({'message': message}, ensure_ascii=False) + '\n', encoding='utf-8')
+        os.replace(tmp, state_file)
+    return action
+
+
+def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=None, deliver=deliver_cli, format_checker=None, ambush_alert=None, trace=None, flush_alerts=None, friday_alert=None, record_ledger=None, probe_path=None, probe_timeout=None):
     trace = {} if trace is None else trace
     trace['stage'] = 'window'
     live_clock = now is None
@@ -703,8 +760,31 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             reason = selection.get('selection_reason')
             revision = selection.get('selected_revision')
             revisions = selection.get('revisions', [])
+            local_dt = now.astimezone(ZoneInfo(contract['window']['timezone']))
+            local_date, checked_hhmm = local_dt.date().isoformat(), local_dt.strftime('%H:%M')
+            ep_entry = (registry.get('episodes') or {}).get(episode)
+            is_friday = isinstance(ep_entry, dict) and ep_entry.get('slot_type') == 'fri'
+            is_published_today = _is_valid_published_today(registry, episode, local_date)
+            rev_files = [(r, _receipt_files(r['receipt'])) for r in sorted((r for r in revisions if isinstance(r, dict) and type(r.get('revision')) is int and r['revision'] >= 0 and isinstance(r.get('receipt'), str)), key=lambda r: r['revision'])]
+            with_files = [r for r, fs in rev_files if fs]
+            with_review = [r for r, fs in rev_files if any(isinstance(f, dict) and f.get('name') == 'candidate-review.md' for f in fs)]
+            latest_files = with_files[-1] if with_files else None
+            comp_review = [r for r in with_review if r.get('complete') is True]
+            check_revs = list(dict.fromkeys(rv for rv in (comp_review[-1]['revision'] if comp_review else None, with_review[-1]['revision'] if with_review else None) if rv is not None))
+            max_delivered = _max_delivered_revision(contract['candidate_root'], episode) if is_published_today else -1
+            parts = [f"已上架，第 {latest_files['revision']} 輪原件已存、不會換掉播出內容"] if is_published_today and latest_files and latest_files['revision'] > max_delivered else []
+            for rv in (check_revs if is_friday else ()):
+                try: fmt = (format_checker or _check_ambush_format_cli)(contract, episode, rv, ep_entry.get('air_date', ''))
+                except Exception: fmt = {'status': 'TOOL_ERROR', 'error_code': 'EXCEPTION'}
+                st = fmt.get('status') if isinstance(fmt, dict) else None
+                if st == 'FORMAT_OK': continue
+                if st == 'FORMAT_ERROR' and isinstance(fmt.get('message'), str) and fmt['message']: parts.append(fmt['message'])
+                else: parts.append(f"第 {rv} 輪：檢查格式的工具跑不起來（{(fmt.get('error_code') if st == 'TOOL_ERROR' else 'BAD_STATUS') or 'ERROR'}）")
+            ambush_msg = '\n'.join(parts)
+            if len(ambush_msg) > 3800: ambush_msg = ambush_msg[:3790] + '\n…（其餘省略）'
+            ambush_notice = _send_ambush_message(contract, episode, ambush_msg, checked_hhmm, send_alert=ambush_alert) if parts else 'quiet'
             if any(re.search(r'AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED', w) for w in selection.get('warnings', [])):
-                return {'status': 'NO_LATEST_COMPLETE'}
+                return {'status': 'NO_LATEST_COMPLETE', **({'ambush_notice': ambush_notice} if parts else {})}
             selected = [r for r in revisions if r['revision'] == revision]
             newer = [r for r in revisions if revision is None or r['revision'] > revision]
             if revision is not None:
@@ -732,7 +812,8 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
                 if {'broadcast-script.md','title-and-description.md'}.issubset(roles): partials.append(row)
             readable = max(partials, key=lambda row:row['revision']) if partials else None
             targets = selected + ([readable] if readable else [])
-            if not targets: return {'status': 'NO_LATEST_COMPLETE'}
+            if not targets:
+                return {'status': 'NO_LATEST_COMPLETE', **({'ambush_notice': ambush_notice} if parts else {})}
             delivered = []
             checks = {}
             def rounds_so_far():
@@ -742,27 +823,35 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
                 current = datetime.datetime.now(datetime.timezone.utc) if live_clock else now
                 if not in_window(current, contract['window']):
                     rounds = rounds_so_far()
-                    stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
+                    stopped = [r for r in rounds if r['status'] not in QUIET_DELIVERY_STATUSES]
                     closed = {'status': 'OUTSIDE_WINDOW', 'deliveries': rounds, **checks}
                     # A stop that already happened is still a stop: keep it visible and non-zero.
                     if stopped: closed.update(stage='deliver', stopped_rounds=len(stopped), window_closed_before_revision=row['revision'])
                     return closed
+                if is_published_today and row['revision'] > max_delivered:
+                    delivered.append({'status': 'RECEIVED_AFTER_PUBLISH'})
+                    continue
                 trace['stage'] = 'deliver'
                 result = deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
                     '--runtime-contract', str(contract_path), '--receipt', row['receipt'],
                     '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(row['revision']),
+                    '--today', local_date,
                     '--selection', str(safe(contract['state_root'])/(episode+'.json'))])
                 delivered.append(result)
                 if row['complete'] and result['status'] == 'DELIVERED':
                     checks['preflight'] = preflight_received(contract, episode, row['revision'])
             rounds = rounds_so_far()
-            stopped = [r for r in rounds if r['status'] not in ('DELIVERED', 'BUSY')]
-            return {**delivered[0], **checks, **({'stage': 'deliver', 'stopped_rounds': len(stopped)} if stopped else {}),
+            stopped = [r for r in rounds if r['status'] not in QUIET_DELIVERY_STATUSES]
+            top = dict(delivered[0])
+            if not stopped and any(r['status'] == 'RECEIVED_AFTER_PUBLISH' for r in rounds) and not any(r['status'] == 'DELIVERED' for r in rounds):
+                top['status'] = 'RECEIVED_AFTER_PUBLISH'
+            return {**top, **checks, **({'stage': 'deliver', 'stopped_rounds': len(stopped)} if stopped else {}),
                     'deliveries': rounds, 'selected_revision': revision,
                     'readable_revision': max(row['revision'] for row in targets),
                     'partial_candidates': delivered[len(selected):],
                     'latest_seen_revision': selection['latest_seen_revision'],
-                    'newer_partial': [{'revision': r['revision'], 'missing': r.get('missing', [])} for r in newer if not r['complete']]}
+                    'newer_partial': [{'revision': r['revision'], 'missing': r.get('missing', [])} for r in newer if not r['complete']],
+                    **({'ambush_notice': ambush_notice} if parts else {})}
         finally:
             if previous_spool_env is None: os.environ.pop(ROUND_ALERT_SPOOL_ENV, None)
             else: os.environ[ROUND_ALERT_SPOOL_ENV] = previous_spool_env
@@ -874,6 +963,6 @@ def main(argv=None):
             result['notification'] = 'send_failed'
     print(json.dumps(result))
     if result.get('stopped_rounds'): return 2
-    return 0 if result['status'] in ('VERIFIED_ONLY', *WAITING, 'DELIVERED') else 2
+    return 0 if result['status'] in ('VERIFIED_ONLY', *WAITING, 'DELIVERED', 'PUBLISHED_ALREADY_DELIVERED', 'RECEIVED_AFTER_PUBLISH') else 2
 
 if __name__ == '__main__': sys.exit(main())

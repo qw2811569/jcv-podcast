@@ -23,6 +23,8 @@ import {
   loadResearchMainlineCalendarForIssuance,
   loadResearchMainlinePolicyLineage,
   expectedResearchMainlinePolicyEntry,
+  readContainedEvidenceRef,
+  verifyBackfillEvidenceMatchesIssuance,
   verifyDeliveryReceiptMatchesIssuance,
 } from './lib/research-mainline-lineage.mjs'
 import {
@@ -37,10 +39,15 @@ import {
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX as INDEX,
+  RESEARCH_MAINLINE_BACKFILL_KIND_POST_HOC,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+  RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE,
+  RESEARCH_MAINLINE_MISSING_FIELDS_EARLIEST_RECORDED_AT,
+  RESEARCH_MAINLINE_MISSING_FIELDS_MARKER,
   correctionPaths,
   effectiveMainlineEntries,
   isResearchMainlineTradingDay,
+  normalizeMissingFieldsAllowed,
   normalizeResearchMainlineEpisode,
   researchMainlineSha256Bytes as sha,
   researchMainlineWeekFriday,
@@ -53,6 +60,7 @@ import {
 const usage = `record-research-mainline-correction.mjs --episode epNN --status (CLOSED_CASH | CLOSED_POSITIONS) (--issuance <path> | --from-round rK --ambush-data <dir>) --ruling-file <path> [--received-review <path>] [--picks-file <path>] [--supersede <N>] (--dry-run | --write)
 先備份帳本，先預覽再寫入。輸入路徑相對於工作目錄。
 裁決檔 JSON 欄位為 ruling（沿用 amendment_authority.ruling）、issuance_produced_at（含時區）、issued_at_simulated（boolean）。
+EP86 事後補登缺欄時（只限 ep86、CLOSED_POSITIONS、手寫 --issuance，最早 2027-01-08 14:00 Asia/Taipei），裁決檔須同時填寫 missing_fields_allowed、received_original_path、broadcast_card_path、published_audio_metadata_path。
 v4 名單補登（如 EP84 配 v3 規則）僅允許走本改判工具；收據裡的收到時間必須早於進場日 09:00 Asia/Taipei，並與發行檔核對一致。
 可用 --from-round rK --ambush-data <dir> 直接由收稿輪次與選股料組出 v4 發行檔（不須手寫 JSON）。
 若發出去的名單與收到的那一輪不同，同時傳入 --received-review 與 --picks-file，兩邊雜湊都會留存，且會比對可解析的代號。
@@ -102,6 +110,50 @@ function requireExitWindow(now, exitDate) {
   const earliest = new Date(`${exitDate}T14:00:00+08:00`)
   if (now.getTime() < earliest.getTime()) {
     throw Error(`尚未到出場日 ${exitDate}(${researchMainlineWeekday(exitDate)}) 14:00 Asia/Taipei，禁止補登收盤結算`)
+  }
+}
+
+/** @typedef {{ path: string, sha256: string }} ArtifactRef */
+/** @typedef {{ missingFieldsAllowed: string[], backfillKind: string, evidenceRefs: { received_original_ref: ArtifactRef, broadcast_card_ref: ArtifactRef, published_audio_metadata_ref: ArtifactRef } }} BackfillRulingConfig */
+
+/** @param {string} root @param {string} filePath @returns {ArtifactRef} */
+function readReceivedReviewRef(root, filePath) {
+  const bytes = fs.readFileSync(filePath)
+  const rel = path.relative(root, fs.realpathSync(filePath)).split(path.sep).join('/')
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) throw Error('--received-review 必須位於 podcast 目錄內')
+  return { path: rel, sha256: sha(bytes) }
+}
+
+/** @param {string} episode @param {any} issuance @param {BackfillRulingConfig | null} backfill */
+function assertEp86MissingMarkerAuthorized(episode, issuance, backfill) {
+  if (episode !== RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE || backfill) return
+  for (const group of ['candidate_pool', 'calls']) {
+    for (const [i, item] of (Array.isArray(issuance?.[group]) ? issuance[group] : []).entries()) {
+      for (const [key, val] of Object.entries(item ?? {})) {
+        if (val === RESEARCH_MAINLINE_MISSING_FIELDS_MARKER) {
+          throw Error(`issuance.${group}[${i}].${key} 為「${RESEARCH_MAINLINE_MISSING_FIELDS_MARKER}」，裁決檔必須帶 missing_fields_allowed 與三份證據路徑`)
+        }
+      }
+    }
+  }
+}
+
+/** @param {{ root: string, rulingDoc: any, episode: string, status: string, fromRound: boolean }} options @returns {BackfillRulingConfig | null} */
+function parseBackfillRulingConfig({ root, rulingDoc, episode, status, fromRound }) {
+  const keys = ['missing_fields_allowed', 'received_original_path', 'broadcast_card_path', 'published_audio_metadata_path']
+  if (!keys.some(k => Object.hasOwn(rulingDoc ?? {}, k) && rulingDoc[k] !== undefined)) return null
+  if (episode !== RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE) throw Error(`missing_fields_allowed 只限 ${RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE} 事後補登，不得用於 ${episode}`)
+  if (status !== 'CLOSED_POSITIONS') throw Error('missing_fields_allowed 只支援 CLOSED_POSITIONS，不支援 CASH')
+  if (fromRound) throw Error('missing_fields_allowed 只支援手寫 --issuance，不得與 --from-round 並用')
+  for (const k of keys) if (!Object.hasOwn(rulingDoc, k) || rulingDoc[k] === undefined) throw Error(`裁決檔缺少必填欄位 ${k}`)
+  const missingFieldsAllowed = normalizeMissingFieldsAllowed(rulingDoc.missing_fields_allowed, 'ruling-file.missing_fields_allowed')
+  const receivedOrig = readContainedEvidenceRef(root, rulingDoc.received_original_path, 'received_original_path')
+  const broadcastCard = readContainedEvidenceRef(root, rulingDoc.broadcast_card_path, 'broadcast_card_path')
+  const publishedAudio = readContainedEvidenceRef(root, rulingDoc.published_audio_metadata_path, 'published_audio_metadata_path')
+  return {
+    missingFieldsAllowed,
+    backfillKind: RESEARCH_MAINLINE_BACKFILL_KIND_POST_HOC,
+    evidenceRefs: { received_original_ref: receivedOrig.ref, broadcast_card_ref: broadcastCard.ref, published_audio_metadata_ref: publishedAudio.ref },
   }
 }
 
@@ -166,7 +218,36 @@ function v4ContentFingerprint(iss) {
   return { receipt, review, ambushManifest, tool, publishedPicks }
 }
 
-function checkExistingV4Correction(root, index, { episode, issuance, issuanceSha, status, ruling, supersede = null, publishedPicksSha = null }) {
+/**
+ * @param {string} root
+ * @param {any} index
+ * @param {{
+ *   episode: string,
+ *   issuance: any,
+ *   issuanceSha: string,
+ *   status: string,
+ *   ruling: any,
+ *   supersede?: string | null,
+ *   publishedPicksSha?: string | null,
+ *   receivedReviewRef?: ArtifactRef | null,
+ *   backfill?: BackfillRulingConfig | null,
+ *   issuanceProducedAt?: string | null,
+ *   issuedAtSimulated?: boolean | null,
+ * }} options
+ */
+function checkExistingV4Correction(root, index, {
+  episode,
+  issuance,
+  issuanceSha,
+  status,
+  ruling,
+  supersede = null,
+  publishedPicksSha = null,
+  receivedReviewRef = null,
+  backfill = null,
+  issuanceProducedAt = null,
+  issuedAtSimulated = null,
+}) {
   // Retain existing JP-68 strict-monotonic-timestamp rejection for v1-v3 corrections.
   if (issuance?.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) return null
   const corrections = index.owner_corrections ?? []
@@ -187,10 +268,22 @@ function checkExistingV4Correction(root, index, { episode, issuance, issuanceSha
   const existing = corrections[existingIdx]
   const existingNum = existingIdx + 1
   const existingFolder = String(existingNum).padStart(6, '0')
-  const sameMeta = existing.status === status && isDeepStrictEqual(existing.ruling, ruling)
+  const isBackfillMode = Boolean(backfill) || Object.hasOwn(existing, 'missing_fields_allowed')
+  const sameBackfill = isDeepStrictEqual(existing.missing_fields_allowed ?? null, backfill?.missingFieldsAllowed ?? null)
+    && (existing.backfill_kind ?? null) === (backfill?.backfillKind ?? null)
+    && isDeepStrictEqual(existing.received_original_ref ?? null, backfill?.evidenceRefs?.received_original_ref ?? null)
+    && isDeepStrictEqual(existing.broadcast_card_ref ?? null, backfill?.evidenceRefs?.broadcast_card_ref ?? null)
+    && isDeepStrictEqual(existing.published_audio_metadata_ref ?? null, backfill?.evidenceRefs?.published_audio_metadata_ref ?? null)
+    && (!isBackfillMode || (
+      existing.issuance_produced_at === issuanceProducedAt
+      && existing.issued_at_simulated === issuedAtSimulated
+      && (existing.published_picks_ref?.sha256 ?? null) === publishedPicksSha
+      && isDeepStrictEqual(existing.received_review_ref ?? null, receivedReviewRef)
+    ))
+  const sameMeta = existing.status === status && isDeepStrictEqual(existing.ruling, ruling) && sameBackfill
   const sameExactBytes = existing.issuance_ref?.sha256 === issuanceSha
   let sameContentHashes = false
-  if (!sameExactBytes && existing.issuance_ref?.path) {
+  if (!isBackfillMode && !sameExactBytes && existing.issuance_ref?.path) {
     const existingIssPath = path.join(root, existing.issuance_ref.path)
     if (fs.existsSync(existingIssPath)) {
       const existingIss = JSON.parse(fs.readFileSync(existingIssPath, 'utf8'))
@@ -232,8 +325,19 @@ function validatePublishedPicksAgainstIssuance(publishedBytes, issuance) {
   return 'MATCHED'
 }
 
-function validateCrossPolicyIfV4(root, index, entry, issuance) {
-  if (issuance.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) return { calendar: null }
+/**
+ * @param {string} root
+ * @param {any} index
+ * @param {any} entry
+ * @param {any} issuance
+ * @param {BackfillRulingConfig | null} [backfill]
+ * @param {string | null} [issuanceSha]
+ */
+function validateCrossPolicyIfV4(root, index, entry, issuance, backfill = null, issuanceSha = null) {
+  if (issuance.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) {
+    if (backfill) throw Error('missing_fields_allowed 只適用於 v4 發行檔')
+    return { calendar: null }
+  }
   const lineage = loadResearchMainlinePolicyLineage({ podcastDir: root, activeRef: index.active_policy_ref })
   const effective = expectedResearchMainlinePolicyEntry(lineage, {
     episode: entry.episode,
@@ -244,6 +348,7 @@ function validateCrossPolicyIfV4(root, index, entry, issuance) {
     policy: effective.policy,
     calendar,
     allowCrossPolicyCorrection: true,
+    missingFieldsAllowed: backfill?.missingFieldsAllowed ?? null,
   })
   // M4: Verify actual DELIVERY_RECEIPT contents match issuance.
   const receiptRef = issuance.source_refs.find(r => r.role === 'DELIVERY_RECEIPT')
@@ -251,6 +356,7 @@ function validateCrossPolicyIfV4(root, index, entry, issuance) {
   const receiptRaw = fs.readFileSync(path.join(root, receiptRef.path))
   if (sha(receiptRaw) !== receiptRef.sha256) throw Error(`DELIVERY_RECEIPT SHA 不符：${receiptRef.path}`)
   verifyDeliveryReceiptMatchesIssuance({ receiptRaw, issuance })
+  if (backfill) verifyBackfillEvidenceMatchesIssuance({ podcastDir: root, issuance, issuanceSha256: issuanceSha ?? '', evidenceRefs: backfill.evidenceRefs })
   return { calendar, policy: effective.policy }
 }
 
@@ -400,7 +506,18 @@ function validateResumePendingIndex(pendingPath, currentIndex, { episode, status
 }
 
 // Review 3 Minor 3: Ensure --resume is invoked with identical inputs to the interrupted run.
-function verifyResumeInputsMatch({ root, row, values, ruling, rawProducedAt, issuedAtSimulated }) {
+/**
+ * @param {{
+ *   root: string,
+ *   row: any,
+ *   values: any,
+ *   ruling: any,
+ *   rawProducedAt: string,
+ *   issuedAtSimulated: boolean,
+ *   backfill?: BackfillRulingConfig | null,
+ * }} options
+ */
+function verifyResumeInputsMatch({ root, row, values, ruling, rawProducedAt, issuedAtSimulated, backfill = null }) {
   const fail = detail => {
     throw Error(`中斷的那次內容不同，先用原來的內容收尾（pending index 對不上：${detail}）`)
   }
@@ -417,6 +534,15 @@ function verifyResumeInputsMatch({ root, row, values, ruling, rawProducedAt, iss
   if (issuedAtSimulated !== row.issued_at_simulated) fail('--ruling-file 的 issued_at_simulated 與中斷那次不同')
   if (normalizeProducedAt(rawProducedAt, stagedIss) !== row.issuance_produced_at) {
     fail('--ruling-file 的 issuance_produced_at 與中斷那次不同')
+  }
+  if (!isDeepStrictEqual(backfill?.missingFieldsAllowed ?? null, row.missing_fields_allowed ?? null)) {
+    fail('--ruling-file 的 missing_fields_allowed 與中斷那次不同')
+  }
+  if ((backfill?.backfillKind ?? null) !== (row.backfill_kind ?? null)) {
+    fail('backfill_kind 與中斷那次不同')
+  }
+  for (const k of ['received_original_ref', 'broadcast_card_ref', 'published_audio_metadata_ref']) {
+    if (!isDeepStrictEqual(backfill?.evidenceRefs?.[k] ?? null, row[k] ?? null)) fail(`--ruling-file 的 ${k.replace(/_ref$/, '_path')} 與中斷那次不同`)
   }
   if (values.issuance) {
     const gotSha = sha(fs.readFileSync(values.issuance))
@@ -456,7 +582,7 @@ function verifyResumeInputsMatch({ root, row, values, ruling, rawProducedAt, iss
   if (hadPublished !== hasPublished) fail('--picks-file 有無與中斷那次不同')
   if (hasPublished) {
     if (sha(fs.readFileSync(values['picks-file'])) !== row.published_picks_ref.sha256) fail('--picks-file 雜湊不同')
-    if (sha(fs.readFileSync(values['received-review'])) !== row.received_review_ref.sha256) fail('--received-review 雜湊不同')
+    if (!isDeepStrictEqual(readReceivedReviewRef(root, values['received-review']), row.received_review_ref)) fail('--received-review 與中斷那次不同')
   }
 }
 
@@ -527,7 +653,10 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
   const issuanceBytes = fs.readFileSync(values.issuance)
   const issuance = JSON.parse(issuanceBytes)
   if (issuance.calls?.length !== 1 || issuance.calls[0]?.kind !== 'CASH') throw Error('需要一筆 CASH 名單')
-  const { ruling, issuance_produced_at: rawProducedAt, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
+  const rulingDoc = JSON.parse(fs.readFileSync(values['ruling-file'], 'utf8'))
+  const { ruling, issuance_produced_at: rawProducedAt, issued_at_simulated } = rulingDoc
+  parseBackfillRulingConfig({ root, rulingDoc, episode, status: values.status, fromRound: false })
+  assertEp86MissingMarkerAuthorized(episode, issuance, null)
   const issuance_produced_at = normalizeProducedAt(rawProducedAt, issuance)
   const publishedPicksSha = values['picks-file'] ? sha(fs.readFileSync(values['picks-file'])) : null
   // Two-layer v4 idempotency + --supersede protection before creating a second row.
@@ -555,14 +684,9 @@ export function recordMainlineCorrection(argv, podcastDir = path.resolve(import.
   let publishedCodeCheck = null
   if (values['picks-file']) {
     const publishedBytes = fs.readFileSync(values['picks-file'])
-    const receivedBytes = fs.readFileSync(values['received-review'])
-    const receivedRel = path.relative(root, fs.realpathSync(values['received-review'])).split(path.sep).join('/')
-    if (!receivedRel || receivedRel.startsWith('..') || path.isAbsolute(receivedRel)) {
-      throw Error('--received-review 必須位於 podcast 目錄內')
-    }
     publishedCodeCheck = validatePublishedPicksAgainstIssuance(publishedBytes, issuance)
     extraRefs.published_picks_ref = { path: paths.publishedPicks, sha256: sha(publishedBytes) }
-    extraRefs.received_review_ref = { path: receivedRel, sha256: sha(receivedBytes) }
+    extraRefs.received_review_ref = readReceivedReviewRef(root, values['received-review'])
     extraRefs.published_picks_code_check = publishedCodeCheck
     bundle.set(paths.publishedPicks, publishedBytes)
   }
@@ -605,13 +729,21 @@ export async function recordMainlineCorrectionAsync(
   const paths = correctionPaths(index.owner_corrections?.length ?? 0)
   const dir = path.join(root, paths.dir)
   const pending = path.join(dir, 'pending-index.json')
-  const { ruling, issuance_produced_at: rawProducedAt, issued_at_simulated } = JSON.parse(fs.readFileSync(values['ruling-file']))
+  const rulingDoc = JSON.parse(fs.readFileSync(values['ruling-file'], 'utf8'))
+  const { ruling, issuance_produced_at: rawProducedAt, issued_at_simulated } = rulingDoc
+  const backfill = parseBackfillRulingConfig({
+    root,
+    rulingDoc,
+    episode,
+    status: values.status,
+    fromRound: Boolean(values['from-round']),
+  })
 
   // Major 5 / m6: On --resume, strictly verify pending-index minus last row equals current index,
   // then reuse already-staged evidence files without re-fetching official prices.
   if (values.resume) {
     const { pendingIndex, row } = validateResumePendingIndex(pending, index, { episode, status: values.status })
-    verifyResumeInputsMatch({ root, row, values, ruling, rawProducedAt, issuedAtSimulated: issued_at_simulated })
+    verifyResumeInputsMatch({ root, row, values, ruling, rawProducedAt, issuedAtSimulated: issued_at_simulated, backfill })
     return commitBundle({ root, indexFile, before, episode, paths, dir, pending, updated: pendingIndex, bundle: new Map(), values, row })
   }
 
@@ -628,18 +760,34 @@ export async function recordMainlineCorrectionAsync(
   } else {
     issuanceBytes = fs.readFileSync(values.issuance)
     issuance = JSON.parse(issuanceBytes)
+    assertEp86MissingMarkerAuthorized(episode, issuance, backfill)
   }
   const issuance_produced_at = normalizeProducedAt(rawProducedAt, issuance)
 
+  const issuanceSha = sha(issuanceBytes)
   const publishedPicksSha = values['picks-file'] ? sha(fs.readFileSync(values['picks-file'])) : null
+  const receivedReviewRef = values['received-review'] ? readReceivedReviewRef(root, values['received-review']) : null
   // Two-layer v4 idempotency + --supersede protection before appending another row.
   const already = checkExistingV4Correction(root, index, {
-    episode, issuance, issuanceSha: sha(issuanceBytes), status: values.status, ruling, supersede: values.supersede, publishedPicksSha,
+    episode,
+    issuance,
+    issuanceSha,
+    status: values.status,
+    ruling,
+    supersede: values.supersede,
+    publishedPicksSha,
+    receivedReviewRef,
+    backfill,
+    issuanceProducedAt: issuance_produced_at,
+    issuedAtSimulated: issued_at_simulated,
   })
   if (already) return already
 
-  const { calendar } = validateCrossPolicyIfV4(root, index, entry, issuance)
+  const { calendar } = validateCrossPolicyIfV4(root, index, entry, issuance, backfill, issuanceSha)
   const now = injectedNow instanceof Date ? injectedNow : new Date(injectedNow ?? Date.now())
+  if (backfill && now.getTime() < Date.parse(RESEARCH_MAINLINE_MISSING_FIELDS_EARLIEST_RECORDED_AT)) {
+    throw Error('EP86 事後補登最早 2027-01-08 14:00 Asia/Taipei 後才准寫入')
+  }
   const issuanceRef = { path: paths.issuance, sha256: sha(issuanceBytes) }
   const bundle = new Map([[paths.issuance, issuanceBytes], ...extraFiles])
 
@@ -673,6 +821,7 @@ export async function recordMainlineCorrectionAsync(
       sourceCalls,
       ...(fetcher ? { fetcher } : {}),
       mainline: true,
+      now,
     })
     const scanBytes = json(scan)
     bundle.set(paths.scan, scanBytes)
@@ -706,14 +855,9 @@ export async function recordMainlineCorrectionAsync(
   let publishedCodeCheck = null
   if (values['picks-file']) {
     const publishedBytes = fs.readFileSync(values['picks-file'])
-    const receivedBytes = fs.readFileSync(values['received-review'])
-    const receivedRel = path.relative(root, fs.realpathSync(values['received-review'])).split(path.sep).join('/')
-    if (!receivedRel || receivedRel.startsWith('..') || path.isAbsolute(receivedRel)) {
-      throw Error('--received-review 必須位於 podcast 目錄內')
-    }
     publishedCodeCheck = validatePublishedPicksAgainstIssuance(publishedBytes, issuance)
     extraRefs.published_picks_ref = { path: paths.publishedPicks, sha256: sha(publishedBytes) }
-    extraRefs.received_review_ref = { path: receivedRel, sha256: sha(receivedBytes) }
+    extraRefs.received_review_ref = readReceivedReviewRef(root, values['received-review'])
     extraRefs.published_picks_code_check = publishedCodeCheck
     bundle.set(paths.publishedPicks, publishedBytes)
   }
@@ -730,6 +874,11 @@ export async function recordMainlineCorrectionAsync(
     issuance_produced_at,
     issued_at_simulated,
     ...extraRefs,
+    ...(backfill ? {
+      missing_fields_allowed: backfill.missingFieldsAllowed,
+      backfill_kind: backfill.backfillKind,
+      ...backfill.evidenceRefs,
+    } : {}),
   }
   const updated = validateResearchMainlineIndex({
     ...index,

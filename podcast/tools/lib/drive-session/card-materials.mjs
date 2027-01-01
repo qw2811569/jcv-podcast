@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { APP_ROUTE, validateRoute } from '../friday-release-route.mjs'
 import { resolvePriorFriday } from '../previous-friday.mjs'
+import { isNoTradingWeekReceipt, nominalTuesdayFor } from '../scorecard-window.mjs'
 
 export const FONT_FAMILIES = [
   { name: 'Noto Serif TC', fonts: ['NotoSerifTC-VariableFont_wght.ttf'], license: 'NotoSerifTC-OFL.txt' },
@@ -191,7 +192,14 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
   if (current && current.episode === undefined) gap(`episode-registry.json: target ${episode} missing episode number; predecessor not resolved`)
   if (!previous && current) gap('PREVIOUS_SAME_TYPE_MISSING: ' + slot)
   else if (previous && registry.episodes[previous].status !== 'published') gap('PREDECESSOR_NOT_PUBLISHED: ' + previous)
-  const series = SERIES[slot].map(item => ({ ...item }))
+  const currentWeekly = slot === 'wed' ? json(`${episode}/weekly-scorecard-delivery.json`) : null
+  const currentNoTrading = slot === 'wed' && isNoTradingWeekReceipt(currentWeekly, {
+    episode,
+    nominalTuesday: current?.air_date ? nominalTuesdayFor(current.air_date) : null,
+  })
+  const series = SERIES[slot]
+    .filter(item => !(currentNoTrading && item.role === 'weekly_scorecard'))
+    .map(item => ({ ...item }))
   for (const ep of [previous, episode].filter(Boolean)) {
     const kind = ep === previous ? 'prior_episode_reference' : 'current'
     take(`${ep}/deliverables.json`, kind, ep === episode)
@@ -200,15 +208,22 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
       || (manifest.slot !== undefined && manifest.slot !== slot))) throw Error('CARD_DELIVERABLES_IDENTITY_MISMATCH')
     for (const item of series) {
       let directory = item.directory
-      const windowEnd = json(`${ep}/weekly-scorecard-delivery.json`)?.window?.end
-      const declared = strings(manifest?.artifacts?.[item.role]).filter(p => /\.(html|png|jpe?g)$/u.test(p)).flatMap(p => {
-        if (p.includes('{window_end}')) {
-          if (!validDate(windowEnd)) { gap(`${ep}/weekly-scorecard-delivery.json: missing valid window.end for declared template`); return [] }
-          p = p.replaceAll('{window_end}', windowEnd)
-        }
-        if (/[{}]/u.test(p)) { gap(`${ep}/deliverables.json: unresolved artifact placeholder`); return [] }
-        return [p]
+      const epWeekly = json(`${ep}/weekly-scorecard-delivery.json`)
+      const epNoTrading = slot === 'wed' && isNoTradingWeekReceipt(epWeekly, {
+        episode: ep,
+        nominalTuesday: registry.episodes[ep]?.air_date ? nominalTuesdayFor(registry.episodes[ep].air_date) : null,
       })
+      const windowEnd = epWeekly?.window?.end
+      const declared = (epNoTrading && item.role === 'weekly_scorecard')
+        ? []
+        : strings(manifest?.artifacts?.[item.role]).filter(p => /\.(html|png|jpe?g)$/u.test(p)).flatMap(p => {
+            if (p.includes('{window_end}')) {
+              if (!validDate(windowEnd)) { gap(`${ep}/weekly-scorecard-delivery.json: missing valid window.end for declared template`); return [] }
+              p = p.replaceAll('{window_end}', windowEnd)
+            }
+            if (/[{}]/u.test(p)) { gap(`${ep}/deliverables.json: unresolved artifact placeholder`); return [] }
+            return [p]
+          })
       for (const relative of declared) safeRelative(relative)
       const aliases = item.role === 'weekly_event_review' ? [directory, '大小事後來呢'] : [directory]
       const declaredDirs = [...new Set(declared.map(p => p.split('/')[0]).filter(p => aliases.includes(p)))]
@@ -226,7 +241,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
         const html = names.filter(p => p.endsWith('.html') && path.posix.basename(p).startsWith(ep.toUpperCase() + '-'))
         const images = names.filter(p => /\.(png|jpe?g)$/u.test(p) && path.posix.basename(p).startsWith(ep.toUpperCase() + '-') && !/(?:^|[-_])(?:240|thumb)(?:[-_.]|$)/u.test(path.posix.basename(p)))
         const available = [...html, ...images, ...declared.filter(p => p.startsWith(directory + '/')).map(p => `${ep}/${p}`)]
-        const priorComplete = html.length === 1 && images.length >= item.images && available.every(p => originals.get(p)?.bytes)
+        const priorComplete = !(epNoTrading && item.role === 'weekly_scorecard') && html.length === 1 && images.length >= item.images && available.every(p => originals.get(p)?.bytes)
         if (priorComplete) for (const p of available) take(p, 'template')
         if (priorComplete) requirements.push({ role: item.role, source_episode: ep, directory, html: html[0], images, template_source: 'previous-same-type' })
         else {
@@ -282,10 +297,17 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
     }
   } else {
     take('holdings-disclosure-ledger.json', 'current')
-    const end = json(`${episode}/weekly-scorecard-delivery.json`)?.window?.end
-    if (!validDate(end)) gap(`${episode}/weekly-scorecard-delivery.json: missing valid window.end`)
-    else if (!take(`${episode}/weekly-scorecard-${end}-data.json`, 'current', false)
-      && !take(`${episode}/weekly-scorecard-${end}-data.csv`, 'current', false)) gap(`${episode}/weekly-scorecard-${end}-data.json|csv: missing original`)
+    const weekly = json(`${episode}/weekly-scorecard-delivery.json`)
+    const noTrading = isNoTradingWeekReceipt(weekly, {
+      episode,
+      nominalTuesday: current?.air_date ? nominalTuesdayFor(current.air_date) : null,
+    })
+    if (!noTrading) {
+      const end = weekly?.window?.end
+      if (!validDate(end)) gap(`${episode}/weekly-scorecard-delivery.json: missing valid window.end`)
+      else if (!take(`${episode}/weekly-scorecard-${end}-data.json`, 'current', false)
+        && !take(`${episode}/weekly-scorecard-${end}-data.csv`, 'current', false)) gap(`${episode}/weekly-scorecard-${end}-data.json|csv: missing original`)
+    }
   }
   const catalog = json('vendor/fonts/SOURCE.json')
   const licensed = new Set()

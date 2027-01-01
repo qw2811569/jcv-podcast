@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
-import { addCalendarDays } from './calendar-date.mjs'
-import { confirmedDualMarketClosure, requiredClosureRecheck } from './market-closure.mjs'
+import { addCalendarDays, computeWeekWindow } from './calendar-date.mjs'
+import { confirmedDualMarketClosure, lastTradingSessionOnOrBefore, requiredClosureRecheck } from './market-closure.mjs'
 
 const WEEKDAYS = Object.freeze(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
 
@@ -429,6 +429,16 @@ export function flowEstimateRecheckLines(receipt) {
     + '稿與卡不得稱法人數字雙源一致；差異原因未經證實。')
 }
 
+/**
+ * 盤後法說觀察窗起點沿用盤前底（preclose）的週起點，避免跨週盤前底把上週未變動法說誤判為移除。
+ * @param {Record<string, any>} preclose
+ * @param {string} fallbackWeekStart
+ */
+export function postcloseConferenceWindowStart(preclose, fallbackWeekStart) {
+  const precloseMarketDate = preclose?.data_cutoff?.market_as_of?.slice(0, 10)
+  return precloseMarketDate ? mondayOf(precloseMarketDate) : fallbackWeekStart
+}
+
 export function buildPostcloseDelta({
   preclose,
   precloseReceipt,
@@ -461,22 +471,26 @@ export function buildPostcloseDelta({
     throw new Error(`休市日 preclose 市場截點必須是 ${expectedMarketDate}`)
   }
 
+  const precloseMarketDate = preclose.data_cutoff.market_as_of.slice(0, 10)
+  const crossWeekPreclose = mondayOf(precloseMarketDate) !== mondayOf(currentMarketPack.as_of)
   const beforeRanking = preclose.market_candidates
   const afterRanking = rankSectorBoard(currentSectorBoard)
   const beforeRows = rowById(beforeRanking)
   const afterRows = rowById(afterRanking)
   const changedReturns = []
-  for (const stockId of new Set([...beforeRows.keys(), ...afterRows.keys()])) {
-    const before = beforeRows.get(stockId)
-    const after = afterRows.get(stockId)
-    if (!before || !after || before.return_pct === after.return_pct) continue
-    changedReturns.push({
-      stock_id: stockId,
-      name: after.name || before.name,
-      before_return_pct: before.return_pct,
-      after_return_pct: after.return_pct,
-      delta_pp: Math.round((after.return_pct - before.return_pct) * 100) / 100,
-    })
+  if (!crossWeekPreclose) {
+    for (const stockId of new Set([...beforeRows.keys(), ...afterRows.keys()])) {
+      const before = beforeRows.get(stockId)
+      const after = afterRows.get(stockId)
+      if (!before || !after || before.return_pct === after.return_pct) continue
+      changedReturns.push({
+        stock_id: stockId,
+        name: after.name || before.name,
+        before_return_pct: before.return_pct,
+        after_return_pct: after.return_pct,
+        delta_pp: Math.round((after.return_pct - before.return_pct) * 100) / 100,
+      })
+    }
   }
 
   const beforeEvents = keyedEvents(preclose.investor_conferences)
@@ -517,6 +531,7 @@ export function buildPostcloseDelta({
 
   const requiredRechecks = []
   if (closure) requiredRechecks.push(requiredClosureRecheck(airDate))
+  if (crossWeekPreclose) requiredRechecks.push('盤前底為上週的底，不比跨週報酬差；只看當週收盤榜與新增市場資料。')
   if (topDelta.entered.length || topDelta.exited.length || bottomDelta.entered.length || bottomDelta.exited.length) {
     requiredRechecks.push('強弱榜成員改變：新進／退出個股要重新拆產品、事件與同業，不沿用盤前分類。')
   }
@@ -639,26 +654,38 @@ export function lateStartClosesAt(airDate) {
 
 function mondayOf(iso) {
   dateLabel(iso)
-  const offset = (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7
-  return addCalendarDays(iso, -offset)
+  return computeWeekWindow(iso).monday
 }
 
 // late-start 是錄音優先 lane：15:01 不等尚未齊的當日兩市收盤表。
 // 只請求本週 air_date 之前的日曆日，collector 仍會自己排除休市日，
-// 因此最後一筆是「本週最新已完整交易日」，不是人工猜上一個交易日。
+// 當週在 air_date 前完全沒開盤時改用上一個交易週。
 export function lateStartRecordingSessionCandidates(weekStart, airDate) {
-  const monday = mondayOf(weekStart)
-  if (mondayOf(airDate) !== monday) {
+  const airMonday = mondayOf(airDate)
+  const lastPriorTrading = lastTradingSessionOnOrBefore(addCalendarDays(airDate, -1))
+  const effectiveMonday = mondayOf(lastPriorTrading)
+  const requestedMonday = mondayOf(weekStart)
+  if (requestedMonday !== airMonday && requestedMonday !== effectiveMonday) {
     throw new Error(`late-start week ${weekStart} 與 air_date ${airDate} 不在同一 ISO 週`)
   }
+  const endExclusive = effectiveMonday === airMonday ? airDate : nextIsoDate(lastPriorTrading)
   const dates = []
-  let cursor = monday
-  while (cursor < airDate) {
+  let cursor = effectiveMonday
+  while (cursor < endExclusive) {
     dates.push(cursor)
     cursor = nextIsoDate(cursor)
   }
-  if (!dates.length) throw new Error(`late-start 在 ${airDate} 前沒有本週可請求日期`)
+  if (!dates.length) throw new Error(`late-start 在 ${airDate} 前沒有可請求交易日`)
   return dates
+}
+
+export function resolveLateStartMarketBaseline(recordingSessions, airDate, defaultBaseline) {
+  if (!Array.isArray(recordingSessions) || !recordingSessions.length) {
+    throw new Error(`late-start 在 ${airDate} 前沒有可請求交易日`)
+  }
+  const sessionMonday = mondayOf(recordingSessions[0])
+  if (sessionMonday === mondayOf(airDate)) return defaultBaseline
+  return lastTradingSessionOnOrBefore(computeWeekWindow(recordingSessions[0]).lastFriday)
 }
 
 // 兩端都要卡：早於 15:01 = 倒填成假 preclose；跨到隔天 = 那不是本集播出日的 intake。

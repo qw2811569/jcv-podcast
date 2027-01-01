@@ -353,3 +353,202 @@ test('receipt-carried Notion evidence cannot read or enter delivery diagnostics'
   assert.equal(result.diagnostics.checks.find(c => c.name === 'notion-reading-version').status, 'NOT_RUN')
   assert.equal(JSON.stringify(result).includes(file), false)
 })
+
+test('JP-124 C1-C10: published idempotent replay stays quiet only on air_date===today; all mismatches reject', async t => {
+  // C1 & C9: deliver r2, flip to published on air_date, replay returns PUBLISHED_ALREADY_DELIVERED with identical bytes
+  {
+    const f = setup(t)
+    const first = await deliverDriveCandidate(f.args)
+    const statePath = path.join(first.candidate_path, 'delivery-state.json')
+    const stateBefore = fs.readFileSync(statePath)
+    const scriptBefore = fs.readFileSync(path.join(first.candidate_path, 'broadcast-script.md'))
+    f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
+    const replay = await deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date })
+    assert.equal(replay.status, 'PUBLISHED_ALREADY_DELIVERED')
+    assert.deepEqual(fs.readFileSync(statePath), stateBefore)
+    assert.deepEqual(fs.readFileSync(path.join(first.candidate_path, 'broadcast-script.md')), scriptBefore)
+  }
+
+  // C10: Blocker #1 - next Friday (2027-01-08) reading a published prior episode (2027-01-01) MUST stop
+  {
+    const { runDriveCandidateCli } = await import('./run-drive-candidate-delivery.mjs')
+    const f = setup(t)
+    f.identity.entry.air_date = '2027-01-01'
+    await deliverDriveCandidate(f.args)
+    f.identity.entry.status = 'published'
+    await assert.rejects(
+      deliverDriveCandidate({ ...f.args, today: '2027-01-08' }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
+    // Also verify CLI --today path rejects with CANDIDATE_IDENTITY_OR_RECORDING_CHANGED
+    fs.writeFileSync(path.join(f.args.podcastDir, 'episode-registry.json'), JSON.stringify({
+      active_episode: 'ep67',
+      episodes: { ep67: { episode: 67, air_date: '2027-01-01', slot_type: 'fri', status: 'published' } },
+    }))
+    const selectionPath = path.join(f.root, 'selection.json')
+    fs.writeFileSync(selectionPath, JSON.stringify(f.selection))
+    const contractPath = path.join(f.root, 'runtime-contract.json')
+    const identity = { host: 'Mac-mini' }
+    fs.writeFileSync(contractPath, JSON.stringify({ schema: 'drive-candidate-runtime/v1',
+      podcast_dir: f.args.podcastDir, candidate_root: f.args.candidateRoot, identity }))
+    const argv = ['--receipt', f.receiptPath, '--candidate-root', f.args.candidateRoot,
+      '--episode', 'ep67', '--revision', '2', '--today', '2027-01-08',
+      '--selection', selectionPath, '--runtime-contract', contractPath]
+    await assert.rejects(
+      () => runDriveCandidateCli({ argv, readHostIdentity: async () => identity }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
+    // Same-day CLI --today 2027-01-01 succeeds quietly
+    const ok = await runDriveCandidateCli({
+      argv: ['--receipt', f.receiptPath, '--candidate-root', f.args.candidateRoot,
+        '--episode', 'ep67', '--revision', '2', '--today', '2027-01-01',
+        '--selection', selectionPath, '--runtime-contract', contractPath],
+      readHostIdentity: async () => identity,
+    })
+    assert.equal(ok.status, 'PUBLISHED_ALREADY_DELIVERED')
+    // Missing entry.episode via CLI MUST reject
+    fs.writeFileSync(path.join(f.args.podcastDir, 'episode-registry.json'), JSON.stringify({
+      active_episode: 'ep67',
+      episodes: { ep67: { air_date: '2027-01-01', slot_type: 'fri', status: 'published' } },
+    }))
+    await assert.rejects(
+      () => runDriveCandidateCli({
+        argv: ['--receipt', f.receiptPath, '--candidate-root', f.args.candidateRoot,
+          '--episode', 'ep67', '--revision', '2', '--today', '2027-01-01',
+          '--selection', selectionPath, '--runtime-contract', contractPath],
+        readHostIdentity: async () => identity,
+      }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
+    // Invalid --today rejects
+    await assert.rejects(
+      () => runDriveCandidateCli({
+        argv: ['--receipt', f.receiptPath, '--candidate-root', f.args.candidateRoot,
+          '--episode', 'ep67', '--revision', '2', '--today', '2027-02-30',
+          '--selection', selectionPath, '--runtime-contract', contractPath],
+        readHostIdentity: async () => identity,
+      }),
+      /CANDIDATE_ARGUMENTS_INVALID/,
+    )
+  }
+
+  // C2: published with no prior DELIVERED state still rejects with zero writes
+  {
+    const f = setup(t)
+    f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
+    await assert.rejects(
+      deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
+    assert.deepEqual(fs.readdirSync(f.args.candidateRoot), [])
+  }
+
+  // C3: published with prior r2 rejects new r3
+  {
+    const f = setup(t)
+    await deliverDriveCandidate(f.args)
+    const r3 = nextRevision(f)
+    f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
+    await assert.rejects(
+      deliverDriveCandidate({ ...r3, today: f.identity.entry.air_date }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
+  }
+
+  // C4: published with source drift rejects
+  {
+    const f = setup(t)
+    await deliverDriveCandidate(f.args)
+    f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
+    const drifted = Buffer.concat([fs.readFileSync(f.receipt.files[0].path), Buffer.from('DRIFT')])
+    fs.writeFileSync(f.receipt.files[0].path, drifted)
+    f.receipt.files[0].bytes = drifted.length
+    f.receipt.files[0].sha256 = sha(drifted)
+    fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
+    await assert.rejects(
+      deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
+      /CANDIDATE_ACK_SOURCE_MISMATCH/,
+    )
+  }
+
+  // C5: published cannot upgrade prior 2-file partial to 3-file complete
+  {
+    const f = setup(t)
+    const review = f.receipt.files.pop()
+    f.receipt.complete = false
+    f.selection.selected_revision = f.selection.latest_complete_revision = null
+    f.selection.selection_reason = 'NO_UNAMBIGUOUS_COMPLETE_REVISION'
+    f.selection.revisions[0].complete = false
+    fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
+    await deliverDriveCandidate(f.args)
+    f.receipt.files.push(review)
+    f.receipt.complete = true
+    f.selection.selected_revision = f.selection.latest_complete_revision = 2
+    f.selection.selection_reason = 'LATEST_COMPLETE'
+    f.selection.revisions[0].complete = true
+    fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
+    f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
+    await assert.rejects(
+      deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
+      /CANDIDATE_ACK_SOURCE_MISMATCH/,
+    )
+  }
+
+  // C6: published with wrong entry episode or invalid air_date rejects
+  {
+    const f = setup(t)
+    await deliverDriveCandidate(f.args)
+    f.identity.entry.status = 'published'
+    f.identity.entry.episode = 99
+    await assert.rejects(
+      deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
+    delete f.identity.entry.episode
+    await assert.rejects(
+      deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
+    f.identity.entry.episode = 67
+    f.identity.entry.air_date = '2026-02-30'
+    await assert.rejects(
+      deliverDriveCandidate({ ...f.args, today: '2026-02-30' }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
+  }
+
+  // C7: corrupt / missing registry via CLI rejects
+  {
+    const { runDriveCandidateCli } = await import('./run-drive-candidate-delivery.mjs')
+    const f = setup(t)
+    await deliverDriveCandidate(f.args)
+    fs.writeFileSync(path.join(f.args.podcastDir, 'episode-registry.json'), '{broken')
+    const selectionPath = path.join(f.root, 'selection.json')
+    fs.writeFileSync(selectionPath, JSON.stringify(f.selection))
+    const contractPath = path.join(f.root, 'runtime-contract.json')
+    const identity = { host: 'Mac-mini' }
+    fs.writeFileSync(contractPath, JSON.stringify({ schema: 'drive-candidate-runtime/v1',
+      podcast_dir: f.args.podcastDir, candidate_root: f.args.candidateRoot, identity }))
+    const argv = ['--receipt', f.receiptPath, '--candidate-root', f.args.candidateRoot,
+      '--episode', 'ep67', '--revision', '2', '--today', f.identity.entry.air_date,
+      '--selection', selectionPath, '--runtime-contract', contractPath]
+    await assert.rejects(() => runDriveCandidateCli({ argv, readHostIdentity: async () => identity }))
+  }
+
+  // C8: recorded state still rejects even when previously delivered
+  {
+    const f = setup(t)
+    await deliverDriveCandidate(f.args)
+    f.identity.entry.status = 'recorded'
+    fs.appendFileSync(f.receipt.files[0].path, 'DRIFT')
+    await assert.rejects(
+      deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
+      /CANDIDATE_/,
+    )
+  }
+})

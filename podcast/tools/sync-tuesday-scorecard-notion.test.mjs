@@ -29,12 +29,26 @@ function tmp(t) {
   return dir
 }
 
-function makeBatch(root, { date = '2026-11-24', episode = 'ep74', rows = NINE, blob = 'x', omit = [], csvExtra = '',
-  dataEpisode = episode.toUpperCase() } = {}) {
+function makeBatch(root, { date = '2026-11-24', end = date, nominalTuesday = date, episode = 'ep74', rows = NINE, blob = 'x', omit = [], csvExtra = '',
+  dataEpisode = episode.toUpperCase(), status = 'TUESDAY_DATA_READY' } = {}) {
   const dir = path.join(root, 'out', date)
   fs.mkdirSync(dir, { recursive: true })
-  const prefix = `weekly-scorecard-${date}`
-  const data = { episode: dataEpisode, window: { week_start: '2026-11-17', end: date },
+  if (status === 'NO_TRADING_WEEK') {
+    const receipt = {
+      schema_version: 'tuesday-scorecard-ready/v1',
+      status: 'NO_TRADING_WEEK',
+      episode,
+      reason: '本週沒有交易日，沒有新的對帳單',
+      window: { nominal_tuesday: nominalTuesday, week_start: end, end },
+      delivery: 'not_attempted',
+      render: 'not_required',
+      outputs: [],
+    }
+    fs.writeFileSync(path.join(dir, 'tuesday-scorecard-ready.json'), `${JSON.stringify(receipt, null, 2)}\n`)
+    return dir
+  }
+  const prefix = `weekly-scorecard-${end}`
+  const data = { episode: dataEpisode, window: { nominal_tuesday: nominalTuesday, week_start: '2026-11-17', end },
     rows: rows.map(([code, name]) => ({ code, name })), blob }
   const contents = {
     'data.json': `${JSON.stringify(data, null, 2)}\n`,
@@ -49,7 +63,7 @@ function makeBatch(root, { date = '2026-11-24', episode = 'ep74', rows = NINE, b
     if (!omit.includes(suffix)) fs.writeFileSync(path.join(dir, name), contents[suffix])
   }
   const receipt = { schema_version: 'tuesday-scorecard-ready/v1', status: 'TUESDAY_DATA_READY', episode,
-    window: { week_start: '2026-11-17', end: date }, delivery: 'not_attempted', render: 'not_required', outputs }
+    window: { nominal_tuesday: nominalTuesday, week_start: '2026-11-17', end }, delivery: 'not_attempted', render: 'not_required', outputs }
   fs.writeFileSync(path.join(dir, 'tuesday-scorecard-ready.json'), `${JSON.stringify(receipt, null, 2)}\n`)
   return dir
 }
@@ -725,6 +739,15 @@ test('複製來的段（建立者不是本程式帳號）或別集別週的段�
   assert.ok(texts(stale.pages[0].blocks).some((line) => line.startsWith(`${SECTION_START}EP73`)), '上週那段原封不動')
 })
 
+test('平常週批次：result 不多出 data_end 欄位', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  const notion = fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.74｜測試平常週', blocks: appContent() }] })
+  const result = await run(batchDir, notion, { outDir: path.join(root, 'run-normal') })
+  assert.equal(result.ok, true, JSON.stringify(result))
+  assert.equal(Object.hasOwn(result, 'data_end'), false)
+})
+
 test('CLI 重用已有 result.json 的 --out-dir：動 Notion 之前就擋下', (t) => {
   const root = tmp(t)
   const out = path.join(root, 'run')
@@ -736,4 +759,31 @@ test('CLI 重用已有 result.json 的 --out-dir：動 Notion 之前就擋下', 
   assert.equal(child.status, 1)
   assert.match(child.stderr, /TUESDAY_NOTION_OUT_DIR_REUSED/u)
   assert.equal(fs.readFileSync(path.join(out, 'result.json'), 'utf8'), '{}\n')
+})
+
+test('休市週二批次：目錄比對 nominal_tuesday（2027-02-02），檔名與段落期末用 window.end（2027-02-01）', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root, { date: '2027-02-02', nominalTuesday: '2027-02-02', end: '2027-02-01', episode: 'ep93' })
+  const batch = readBatch(batchDir)
+  assert.deepEqual(batch.missing, [])
+  assert.equal(batch.dataEnd, '2027-02-01')
+  const section = buildSection(batch)
+  const startText = section.blocks[0].paragraph.rich_text.map((r) => r.text.content).join('')
+  assert.match(startText, /EP93 資料期末 2027-02-01/)
+  const notion = fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.93｜測試週二休市', blocks: appContent() }] })
+  const result = await run(batchDir, notion, { outDir: path.join(root, 'run-closed') })
+  assert.equal(result.ok, true, JSON.stringify(result))
+  assert.equal(result.status, 'WRITTEN')
+  assert.equal(result.data_end, '2027-02-01')
+})
+
+test('NO_TRADING_WEEK 批次：不呼叫 Notion API、不建頁也不寫頁', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root, { date: '2027-02-09', nominalTuesday: '2027-02-09', end: '2027-02-01', episode: 'ep95', status: 'NO_TRADING_WEEK' })
+  const notion = fakeNotion({ pages: [] })
+  const result = await run(batchDir, notion, { outDir: path.join(root, 'run-no-trade') })
+  assert.equal(result.ok, true)
+  assert.equal(result.status, 'NO_TRADING_WEEK')
+  assert.equal(result.notion_writes, 0)
+  assert.equal(notion.calls.length, 0)
 })

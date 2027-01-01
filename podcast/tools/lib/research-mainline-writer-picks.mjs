@@ -31,6 +31,7 @@ import {
   expectedResearchMainlinePolicyEntry,
   loadMainlineCorrections,
   loadResearchMainlinePolicyLineage,
+  verifyDriveReceiptFile,
 } from './research-mainline-lineage.mjs'
 import { SETTLEMENT_LOCK, WRITER_PICKS_ROOT, jobPaths } from './research-mainline-inspect.mjs'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
@@ -39,7 +40,7 @@ import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '
 import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
-export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.2.py'
+export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
 export const DEFAULT_AMBUSH_DATA_BUILDER_REL = 'tools/build-ambush-data.py'
 export const AMBUSH_DATA_DIR_REL = 'data/ambush-data'
 export const AMBUSH_RESULTS_DIR_REL = 'data/ambush-results'
@@ -158,6 +159,22 @@ export function resolveWriterCloseDates({ selectionDate, calendar, priorYearCale
     current_close_date: currentCloseDate,
     prior_close_label: formatMdCloseLabel(priorCloseDate),
     current_close_label: formatMdCloseLabel(currentCloseDate),
+  }
+}
+
+/**
+ * @param {unknown} pickerChannel
+ * @param {unknown} pickerModel
+ */
+export function validateWriterPickerAttribution(pickerChannel, pickerModel) {
+  const channel = String(pickerChannel ?? '').trim()
+  const model = String(pickerModel ?? '').trim()
+  if (RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(channel) && model) return null
+  const rawGot = !channel && !model ? '（空白）' : !model ? channel : `${channel}，${model}`
+  return {
+    code: 'FORMAT', field: '誰選的', got: rawGot, expected: '寫稿對話，模型名 或 排程任務，模型名',
+    written: rawGot, official: '寫稿對話，模型名 或 排程任務，模型名',
+    message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
   }
 }
 
@@ -285,42 +302,17 @@ export function loadDriveRound(podcastDir, episode, requestedRevision = null) {
   const files = {}
   const refs = {}
   for (const name of ROUND_NAMES) {
-    const entries = (receipt.files ?? []).filter(f => f?.name === name)
-    if (entries.length !== 1) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 缺或重複 ${name}${fallbackNote}`,
-      }
+    const checked = verifyDriveReceiptFile({ root, roundRel, receipt, name, readFile: readRegular })
+    if (!checked.ok) {
+      const message = checked.reason === 'MISSING_OR_DUPLICATE'
+        ? `${roundLabel} 缺或重複 ${name}${fallbackNote}`
+        : checked.reason === 'READ_ERROR'
+          ? `${roundLabel} 的 ${name} 無法讀取${fallbackNote}：${checked.error.message}`
+          : `${roundLabel} 的 ${name} 大小或 SHA-256 與 receipt.json 不符${fallbackNote}`
+      return { ok: false, status: 'ROUND_INCOMPLETE', code: 'ROUND_INCOMPLETE', revision: target.revision, latest_revision: latestRevision, message }
     }
-    const row = entries[0]
-    const fileRel = `${roundRel}/${name}`
-    let raw
-    try { raw = readRegular(root, fileRel) } catch (error) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 的 ${name} 無法讀取${fallbackNote}：${error.message}`,
-      }
-    }
-    if (!raw || raw.length !== row.bytes || sha(raw) !== row.sha256) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 的 ${name} 大小或 SHA-256 與 receipt.json 不符${fallbackNote}`,
-      }
-    }
-    files[name] = raw
-    refs[name] = { path: fileRel, sha256: row.sha256, bytes: row.bytes }
+    files[name] = checked.raw
+    refs[name] = checked.ref
   }
   return {
     ok: true,
@@ -1278,26 +1270,14 @@ export function runAmbushPicksChecker({
       unverified,
     }
   }
-  if (!RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(parsed.picker_channel) || !parsed.picker_model) {
-    const rawGot = !parsed.picker_channel && !parsed.picker_model
-      ? '（空白）'
-      : !parsed.picker_model
-        ? parsed.picker_channel
-        : `${parsed.picker_channel}，${parsed.picker_model}`
+  const pickerError = validateWriterPickerAttribution(parsed.picker_channel, parsed.picker_model)
+  if (pickerError) {
     return {
       ok: false,
       status: 'VERIFY_FAILED',
       code: 'VERIFY_FAILED',
       tool_ref: toolRef,
-      errors: [{
-        code: 'FORMAT',
-        field: '誰選的',
-        got: rawGot,
-        expected: '寫稿對話，模型名 或 排程任務，模型名',
-        written: rawGot,
-        official: '寫稿對話，模型名 或 排程任務，模型名',
-        message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
-      }],
+      errors: [pickerError],
       unverified,
       record: payload.record,
     }

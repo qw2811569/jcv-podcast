@@ -17,7 +17,7 @@ NOW = '2025-06-09T01:00:00+08:00'
 IDS = ('release drive-receive postclose research-brief published-calls mainline-weekly mainline-deadline '
        'research-mainline biaotai-preview recording-preflight drive-feed blocked-data-mirror '
        'weekly-market local-airing registry-sync postrecord card-ledger weekly-scorecard '
-       'ops-notify lane-exits cd-puller').split()
+       'ops-notify lane-exits cd-puller weekly-groups weekly-groups-grade').split()
 
 
 def write(path, value):
@@ -57,6 +57,7 @@ class ProductionCheck(unittest.TestCase):
         self.cd_root = self.base / 'deploy-state'
         self.cd_state = self.cd_root / 'state.json'
         self.marker = self.cd_root / 'maintenance/jcv-podcast.json'
+        self.groups = self.base / 'strategy-brain/groups'
         self.repo = dict(repo='qw2811569/jcv-podcast')
         write(self.cd_registry, dict(cd_root=str(self.cd_root), repos=[self.repo]))
         write(self.cd_state, dict(components={'jcv-podcast': dict(paused=False)}))
@@ -122,7 +123,8 @@ class ProductionCheck(unittest.TestCase):
 
     def execute(self, now=NOW, defaults=False):
         cmd = [sys.executable, '-I', '-B', str(self.script), '--now', now,
-               '--cd-registry', str(self.cd_registry)]
+               '--cd-registry', str(self.cd_registry),
+               '--groups-dir', str(self.groups)]
         if not defaults:
             cmd.extend(['--runtime-root', str(self.base), '--state-dir', str(self.state),
                         '--logs-dir', str(self.logs)])
@@ -142,7 +144,7 @@ class ProductionCheck(unittest.TestCase):
             self.assertLessEqual(len(item['name']), 30)
             self.assertLessEqual(len(item['detail']), 200)
             self.assertIn(item['status'], ('ok', 'empty', 'stale', 'log_error'))
-            if item['id'] not in ('lane-exits', 'cd-puller') and item['status'] == 'ok':
+            if item['id'] not in ('lane-exits', 'cd-puller', 'weekly-groups', 'weekly-groups-grade') and item['status'] == 'ok':
                 self.assertTrue(item['latest'] and item['expected'])
         return {i['id']: i for i in report['items']}
 
@@ -167,7 +169,10 @@ class ProductionCheck(unittest.TestCase):
             shutil.rmtree(path)
         write(self.registry, '{')
         self.cd_registry.unlink()
-        self.assertEqual({v['status'] for v in self.execute().values()}, {'empty'})
+        items = self.execute()
+        self.assertEqual({v['status'] for k, v in items.items() if k not in ('weekly-groups', 'weekly-groups-grade')}, {'empty'})
+        self.assertEqual(items['weekly-groups']['status'], 'ok')
+        self.assertEqual(items['weekly-groups-grade']['status'], 'ok')
 
     def test_cd_not_enabled(self):
         self.cd_state.unlink()
@@ -485,6 +490,8 @@ class ProductionCheck(unittest.TestCase):
         cases = [('release', 'RELEASE_RAN', ('NOT_DUE', 'READY', 'RELEASE_BLOCKED')),
                  ('drive-receive', 'DELIVERED', ('OUTSIDE_WINDOW', 'BUSY')),
                  ('drive-receive', 'NO_LATEST_COMPLETE', ('OUTSIDE_WINDOW',)),
+                 ('drive-receive', 'PUBLISHED_ALREADY_DELIVERED', ('OUTSIDE_WINDOW', 'BUSY')),
+                 ('drive-receive', 'RECEIVED_AFTER_PUBLISH', ('OUTSIDE_WINDOW', 'BUSY')),
                  ('biaotai-preview', 'PREVIEW_WRITTEN', ('PREVIEW_NOT_READY',))]
         for key, good, idle in cases:
             log = self.logs / (key + '.log')
@@ -508,6 +515,9 @@ class ProductionCheck(unittest.TestCase):
                 self.assertEqual(result(failed, ('2025-06-06 01:05:00', 1, body(good)))[0], 'log_error')
                 for status in idle:
                     self.assertEqual(result(failed, ('2025-06-06 01:05:00', 0, body(status))), lost, status)
+                if key == 'drive-receive' and good in ('PUBLISHED_ALREADY_DELIVERED', 'RECEIVED_AFTER_PUBLISH'):
+                    self.assertEqual(result(('2025-06-06 01:00:00', 2), ('2025-06-06 01:05:00', 0, body(good))),
+                                     ('ok', '近七天異常結束 1 次，之後都已補跑成功'))
             write(log, original)
 
     def test_lane_without_proof_of_work_keeps_its_failure(self):
@@ -647,6 +657,37 @@ class ProductionCheck(unittest.TestCase):
         write(self.daily, dict(data_date='2025-06-06', margin_upload=dict(status='DONE'),
                                upload=dict(status='FAILED')))
         self.assertEqual(self.execute()['blocked-data-mirror']['status'], 'log_error')
+
+    def test_jp128_p6_unopened_week_is_ok_only_when_calendar_confirms(self):
+        for holidays, prev_week_end, d, clock in [
+            (['2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05', '2027-02-08', '2027-02-09', '2027-02-10'], '2027-02-01', '2027-02-09', '2027-02-09T20:00:00+08:00'),
+            (['2027-04-05', '2027-04-06'], '2027-04-02', '2027-04-06', '2027-04-06T20:00:00+08:00'),
+        ]:
+            with self.subTest(d=d):
+                cal = self.calendar.with_name('trading-calendar-2027-v1.0.0.json')
+                write(cal, calendar_fixture(2027, *holidays))
+                prev_path = self.weekly.parents[1] / ('weekly-' + prev_week_end.replace('-', '') + 'T182000+0800/report.json')
+                write(prev_path, dict(data_date=prev_week_end, status='FULL_WEEK', error=None, upload=dict(status='DONE')))
+                weekly_path = self.weekly.parents[1] / ('weekly-' + d.replace('-', '') + 'T182000+0800/report.json')
+                write(weekly_path, dict(data_date=d, status='NO_TRADING_DAYS', error=None, upload=dict(status='NO_NEW_FILES')))
+                item = self.execute(clock)['weekly-market']
+                self.assertEqual(item['status'], 'ok', item)
+                self.assertIn('本週還沒開盤', item['detail'])
+                write(weekly_path, dict(data_date=d, status='NO_TRADING_DAYS', error=None, upload=dict(status='FAILED')))
+                self.assertEqual(self.execute(clock)['weekly-market']['status'], 'log_error')
+                if d == '2027-04-06':
+                    write(weekly_path, dict(data_date=d, status='NO_TRADING_DAYS', error=None, upload=dict(status='NO_NEW_FILES')))
+                    stderr_log = weekly_path.parents[2] / 'logs' / 'weekly-market.stderr.log'
+                    write(stderr_log, 'UPLOAD_FAILED\n')
+                    after_ts = datetime.fromisoformat('2027-04-06T19:30:00+08:00').timestamp()
+                    os.utime(stderr_log, (after_ts, after_ts))
+                    after_item = self.execute(clock)['weekly-market']
+                    self.assertEqual(after_item['status'], 'log_error', after_item)
+                    self.assertEqual(after_item['detail'], '最新批次完成，但之後又出錯', after_item)
+                    stderr_log.unlink()
+        # 已經開盤的週，NO_TRADING_DAYS 必須照舊報錯
+        write(self.weekly, dict(data_date='2025-06-06', status='NO_TRADING_DAYS', error=None, upload=dict(status='NO_NEW_FILES')))
+        self.assertEqual(self.execute()['weekly-market']['status'], 'log_error')
 
     def test_failed_preview_preflight_scorecard_and_delivery(self):
         write(self.logs / 'biaotai-preview.log',
@@ -862,9 +903,11 @@ class ProductionCheck(unittest.TestCase):
             return {'episode': ep, 'ledger': {'status': 'VERIFIED'}}
         if slot_type == 'wed' and scorecard:
             tuesday = (date.fromisoformat(air_date) - timedelta(days=1)).isoformat()
+            card_end = tuesday if not isinstance(scorecard, str) else scorecard
             write(self.root / ep / 'weekly-scorecard-delivery.json',
-                  dict(status='CARD_READY', generated_at=f'{tuesday}T18:31:00+08:00', episode=ep))
-            write(self.root / ep / f'每週對帳單/{ep.upper()}-每週對帳單-{tuesday}.jpg', 'image')
+                  dict(status='CARD_READY', generated_at=f'{tuesday}T18:31:00+08:00', episode=ep,
+                       window=dict(nominal_tuesday=tuesday, end=card_end)))
+            write(self.root / ep / f'每週對帳單/{ep.upper()}-每週對帳單-{card_end}.jpg', 'image')
         return None
 
     def write_release_audit(self, stamp, *card_rows):
@@ -1073,7 +1116,7 @@ class ProductionCheck(unittest.TestCase):
                 self.assertEqual(report['biaotai-preview']['status'], 'ok', label)
                 self.assertEqual(report['biaotai-preview']['expected'], '2026-09-25', label)
 
-    def test_closed_tuesday_with_active_wednesday_skips_scorecard(self):
+    def test_closed_tuesday_with_active_wednesday_checks_scorecard_with_receipt_end(self):
         write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
               calendar_fixture(2027, '2027-04-05', '2027-04-06'))
         write(self.registry, dict(episodes={
@@ -1081,10 +1124,34 @@ class ProductionCheck(unittest.TestCase):
             'ep113': dict(air_date='2027-04-07', slot_type='wed', status='in_production'),
         }))
         self.populate_complete_show('ep111', '2027-03-31', 'wed', scorecard=True)
+        # 未補 04-06 收據與 04-02 JPG 前，應期待 2027-04-06 而非跳回 03-30。
+        missing_card = self.execute('2027-04-06T20:00:00+08:00')['weekly-scorecard']
+        self.assertEqual(missing_card['expected'], '2027-04-06')
+        self.assertNotEqual(missing_card['status'], 'ok')
+        # 補齊 04-06 收據（window.end=2027-04-02）與 04-02 JPG 後正常。
+        self.populate_complete_show('ep113', '2027-04-07', 'wed', scorecard='2027-04-02')
         for now in ('2027-04-06T20:00:00+08:00', '2027-04-07T10:00:00+08:00'):
             card = self.execute(now)['weekly-scorecard']
             self.assertEqual(card['status'], 'ok', now)
-            self.assertEqual(card['expected'], '2027-03-30', now)
+            self.assertEqual(card['expected'], '2027-04-06', now)
+
+    def test_no_trading_week_scorecard_is_ok_without_jpg(self):
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, '2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05',
+                               '2027-02-08', '2027-02-09', '2027-02-10'))
+        write(self.registry, dict(episodes={
+            'ep93': dict(air_date='2027-02-03', slot_type='wed', status='published'),
+            'ep95': dict(air_date='2027-02-10', slot_type='wed', status='in_production'),
+        }))
+        write(self.root / 'ep95/weekly-scorecard-delivery.json', dict(
+            status='NO_TRADING_WEEK',
+            episode='ep95',
+            generated_at='2027-02-09T18:31:00+08:00',
+            window=dict(nominal_tuesday='2027-02-09', week_start='2027-02-01', end='2027-02-01'),
+        ))
+        card = self.execute('2027-02-09T20:00:00+08:00')['weekly-scorecard']
+        self.assertEqual(card['expected'], '2027-02-09')
+        self.assertEqual(card['status'], 'ok')
 
     def test_open_friday_shifted_to_saturday_skips_feed_mainline_preview_and_wed_shift_keeps_scorecard(self):
         # ep44 scenario: open Friday 2026-08-07 shifted to Saturday 2026-08-08.
@@ -1265,6 +1332,256 @@ class ProductionCheck(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue(result.stderr)
         self.assertFalse(result.stdout)
+
+    def _install_real_2026_2027_calendars(self):
+        src_dir = Path(__file__).resolve().parents[1] / 'app-tools/twse-fetch'
+        dst_dir = self.root / 'app-tools/twse-fetch'
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        for name in ('trading-calendar-2026-v1.0.1.json', 'trading-calendar-2027-v1.0.0.json'):
+            shutil.copyfile(src_dir / name, dst_dir / name)
+
+    def _write_groups_pair(self, ep, day_str, *, base_date=None, write_json=True, write_md=True, md_ep=None, json_content=None, md_content='## 假族群甲\n9999 假股甲\n'):
+        self.groups.mkdir(parents=True, exist_ok=True)
+        if write_json:
+            payload = json_content if json_content is not None else json.dumps(
+                {'基準日': base_date or day_str, 'groups': [{'name': '假族群甲', 'stocks': ['9999 假股甲']}]},
+                ensure_ascii=False,
+            )
+            (self.groups / f'族群名單-EP{ep}-{day_str}.json').write_text(payload, encoding='utf-8')
+        if write_md:
+            (self.groups / f'族群名單-EP{md_ep or ep}-{day_str}.md').write_text(md_content, encoding='utf-8')
+
+    def _write_grades(self, lines):
+        self.groups.mkdir(parents=True, exist_ok=True)
+        body = '\n'.join(line if isinstance(line, str) else json.dumps(line, ensure_ascii=False) for line in lines)
+        (self.groups / 'grades.jsonl').write_text(body + ('\n' if body else ''), encoding='utf-8')
+
+    def test_weekly_groups_f1_to_f16_and_f20_to_f25(self):
+        self._install_real_2026_2027_calendars()
+        # F1, F2, F15, F16: 2026-12-31 manual list satisfies 12/31..1/8 before 18:50; grade not due before 2027-01-08
+        self._write_groups_pair(86, '2026-12-31')
+        for now in ('2026-12-31T19:30:00+08:00', '2027-01-01T20:00:00+08:00',
+                    '2027-01-08T17:00:00+08:00', '2027-01-08T18:49:00+08:00'):
+            with self.subTest(now=now):
+                items = self.execute(now)
+                self.assertEqual(items['weekly-groups']['status'], 'ok')
+                self.assertEqual(items['weekly-groups']['expected'], '2026-12-31')
+                self.assertEqual(items['weekly-groups-grade']['status'], 'ok')
+                self.assertIsNone(items['weekly-groups-grade']['expected'])
+
+        # F3: 2027-01-08 18:50 without this week's file -> stale (prior 12/31 exists)
+        items = self.execute('2027-01-08T18:50:00+08:00')
+        self.assertEqual(items['weekly-groups']['expected'], '2027-01-08')
+        self.assertEqual(items['weekly-groups']['status'], 'stale')
+        # F10: 19:19 grade still not due on 2027-01-08
+        items_1919 = self.execute('2027-01-08T19:19:00+08:00')
+        self.assertEqual(items_1919['weekly-groups-grade']['status'], 'ok')
+        self.assertIsNone(items_1919['weekly-groups-grade']['expected'])
+
+        # F4: 18:50 complete JSON + MD -> ok; F25: read-only groups dir
+        self._write_groups_pair(88, '2027-01-08')
+        before_groups = inventory(self.groups)
+        items = self.execute('2027-01-08T18:50:00+08:00')
+        self.assertEqual(inventory(self.groups), before_groups)
+        self.assertEqual(items['weekly-groups']['status'], 'ok')
+        self.assertEqual(items['weekly-groups']['latest'], '2027-01-08')
+
+        # F11: 19:20 without grades.jsonl -> empty
+        items = self.execute('2027-01-08T19:20:00+08:00')
+        self.assertEqual(items['weekly-groups-grade']['status'], 'empty')
+        self.assertEqual(items['weekly-groups-grade']['expected'], '2027-01-08')
+
+        # F12 & F14: matching row in middle of historical lines -> ok
+        self._write_grades([
+            {'結算日': '2026-12-31', 'group': '假族群甲', 'code': '9999'},
+            {'結算日': '2027-01-08', 'group': '假族群甲', 'code': '9999'},
+            '{not-json',
+        ])
+        items = self.execute('2027-01-08T19:20:00+08:00')
+        self.assertEqual(items['weekly-groups-grade']['status'], 'ok')
+        self.assertEqual(items['weekly-groups-grade']['latest'], '2027-01-08')
+        # F22: no group name / stock code / stock name leaked into detail
+        for key in ('weekly-groups', 'weekly-groups-grade'):
+            self.assertNotIn('假族群甲', items[key]['detail'])
+            self.assertNotIn('假股甲', items[key]['detail'])
+            self.assertNotIn('9999', items[key]['detail'])
+
+        # F13: stale, future-only, and wrong-field (基準日 instead of 結算日)
+        for label, rows, expected_status in [
+            ('stale', [{'結算日': '2026-12-31'}], 'stale'),
+            ('future', [{'結算日': '2027-01-15'}], 'empty'),
+            ('base-only', [{'基準日': '2027-01-08'}], 'empty'),
+            ('utc-iso-ts', [{'結算日': '2027-01-07T16:30:00Z'}], 'empty'),
+        ]:
+            with self.subTest(grade=label):
+                self._write_grades(rows)
+                items = self.execute('2027-01-08T19:20:00+08:00')
+                self.assertEqual(items['weekly-groups-grade']['status'], expected_status)
+
+        # F5, F6, F7, F8, F9: missing pair, empty files, corrupt json, wrong 基準日, mismatched EP
+        bad_cases = [
+            ('json-only', lambda: self._write_groups_pair(88, '2027-01-08', write_md=False), ('empty', 'stale')),
+            ('md-only', lambda: self._write_groups_pair(88, '2027-01-08', write_json=False), ('empty', 'stale')),
+            ('empty-json', lambda: self._write_groups_pair(88, '2027-01-08', json_content=''), ('empty', 'stale')),
+            ('empty-md', lambda: self._write_groups_pair(88, '2027-01-08', md_content=''), ('empty', 'stale')),
+            ('corrupt-json', lambda: self._write_groups_pair(88, '2027-01-08', json_content='{'), ('empty', 'stale')),
+            ('array-json', lambda: self._write_groups_pair(88, '2027-01-08', json_content='[]'), ('empty', 'stale')),
+            ('missing-base', lambda: self._write_groups_pair(88, '2027-01-08', json_content='{"groups":[]}'), ('empty', 'stale')),
+            ('utc-iso-base', lambda: self._write_groups_pair(88, '2027-01-08', base_date='2027-01-07T16:30:00Z'), ('empty', 'stale')),
+            ('stale-base', lambda: self._write_groups_pair(88, '2027-01-08', base_date='2026-12-31'), ('stale',)),
+            ('ep-mismatch', lambda: self._write_groups_pair(88, '2027-01-08', md_ep=87), ('empty', 'stale')),
+        ]
+        for label, build, allowed in bad_cases:
+            with self.subTest(case=label):
+                shutil.rmtree(self.groups)
+                self._write_groups_pair(86, '2026-12-31')
+                build()
+                items = self.execute('2027-01-08T18:50:00+08:00')
+                self.assertIn(items['weekly-groups']['status'], allowed, items['weekly-groups'])
+
+        # F24: new grid failures do NOT alter lane-exits
+        shutil.rmtree(self.groups)
+        self._write_groups_pair(86, '2026-12-31')
+        base_items = self.execute('2027-01-08T19:20:00+08:00')
+        self.assertNotEqual(base_items['weekly-groups']['status'], 'ok')
+        self.assertNotEqual(base_items['weekly-groups-grade']['status'], 'ok')
+        self.assertNotIn('weekly-groups', base_items['lane-exits']['detail'])
+
+        # F20: missing 2027 calendar on cross-year Thursday 2026-12-31
+        (self.root / 'app-tools/twse-fetch/trading-calendar-2027-v1.0.0.json').unlink()
+        items = self.execute('2026-12-31T20:00:00+08:00')
+        self.assertEqual(items['weekly-groups']['status'], 'empty')
+        self.assertIn('缺交易日曆', items['weekly-groups']['detail'])
+        # Minor #1: weekly-groups-grade is NOT due until 2027-01-08 19:20, so missing 2027 calendar on 2027-01-01 must stay ok
+        items_jan1 = self.execute('2027-01-01T20:00:00+08:00')
+        self.assertEqual(items_jan1['weekly-groups-grade']['status'], 'ok')
+        self.assertEqual(items_jan1['weekly-groups-grade']['detail'], '尚未到首次到期日')
+        self.assertIsNone(items_jan1['weekly-groups-grade']['expected'])
+
+        # Minor #1 (F23): compare new prod-check.py's first 21 items directly against the exact
+        # baseline captured from `git show d8fb32d3:podcast/tools/prod-check.py` at NOW,
+        # across missing, empty, valid, and corrupt --groups-dir states.
+        baseline_21_d8fb32d3 = [
+            {'id': 'release', 'name': '發布巡查', 'latest': '2025-06-09T00:55:00+08:00', 'expected': '2025-06-09T00:50:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'drive-receive', 'name': '候選稿收件', 'latest': '2025-06-09T00:51:00+08:00', 'expected': '2025-06-09T00:50:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'postclose', 'name': '盤後原料與研究交接', 'latest': '2025-06-06T18:00:00+08:00', 'expected': '2025-06-06T18:00:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'research-brief', 'name': '研究交接 brief', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '最近兩集有研究 brief 的集數 2'},
+            {'id': 'published-calls', 'name': '週五開獎母體', 'latest': '2025-05-30', 'expected': '2025-05-30', 'status': 'ok', 'detail': '允許最近兩個週五任一集'},
+            {'id': 'mainline-weekly', 'name': '研究主線週五結算與選股', 'latest': '2025-06-06T18:30:00+08:00', 'expected': '2025-06-06T18:30:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'mainline-deadline', 'name': '研究主線截止檢查', 'latest': '2025-06-07T01:35:00+08:00', 'expected': '2025-06-07T01:35:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'research-mainline', 'name': '研究主線週度紀錄', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '未結算 1 筆 ep12'},
+            {'id': 'biaotai-preview', 'name': '族群表態預覽', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'recording-preflight', 'name': '錄前檢查排程有沒有跑', 'latest': '2025-06-06T12:30:00+08:00', 'expected': '2025-06-06T12:30:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'drive-feed', 'name': '雲端放料與回執', 'latest': '2025-06-06T18:40:00+08:00', 'expected': '2025-06-06T18:40:00+08:00', 'status': 'ok', 'detail': '放料完整'},
+            {'id': 'blocked-data-mirror', 'name': '官方資料鏡像', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '最新批次完成'},
+            {'id': 'weekly-market', 'name': '週市場材料', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '最新批次完成'},
+            {'id': 'local-airing', 'name': '本機已播證據', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '依登錄或逐字稿收據，未連線查詢 RSS'},
+            {'id': 'registry-sync', 'name': '已播登錄同步', 'latest': '2025-06-04', 'expected': '2025-06-04', 'status': 'ok', 'detail': '播出後下一次盤後排程才到期'},
+            {'id': 'postrecord', 'name': '逐字稿、字幕與短影音', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '核對逐字稿收據與三份成品'},
+            {'id': 'card-ledger', 'name': '週五圖卡入帳', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '已核實'},
+            {'id': 'weekly-scorecard', 'name': '每週對帳單', 'latest': '2025-06-03', 'expected': '2025-06-03', 'status': 'ok', 'detail': '核對週三集的製卡收據與圖片'},
+            {'id': 'ops-notify', 'name': '營運通知', 'latest': '2025-06-06T16:00:00+08:00', 'expected': '2025-06-02T01:00:00+08:00', 'status': 'ok', 'detail': '核對近七天 Telegram 送達紀錄'},
+            {'id': 'lane-exits', 'name': '排程結束狀態總覽', 'latest': None, 'expected': None, 'status': 'ok', 'detail': '各排程均有正常紀錄'},
+            {'id': 'cd-puller', 'name': 'CD 自動部署', 'latest': None, 'expected': None, 'status': 'ok', 'detail': 'CD 已開通，未暫停'},
+        ]
+        baseline_21_json = json.dumps(baseline_21_d8fb32d3, ensure_ascii=False, separators=(',', ':'))
+        self._install_real_2026_2027_calendars()
+        def run_raw_items(groups_path, now_str='2027-01-08T19:20:00+08:00'):
+            proc = subprocess.run([sys.executable, '-I', '-B', str(self.script), '--runtime-root', str(self.base),
+                                   '--logs-dir', str(self.logs), '--state-dir', str(self.state),
+                                   '--cd-registry', str(self.cd_registry), '--groups-dir', str(groups_path),
+                                   '--now', now_str],
+                                  cwd='/', capture_output=True, text=True,
+                                  env={'HOME': str(self.base), 'TZ': 'UTC'},
+                                  stdin=subprocess.DEVNULL, timeout=10)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            return json.loads(proc.stdout)['items']
+        missing_dir = self.base / 'missing-groups'
+        empty_dir = self.base / 'empty-groups'
+        empty_dir.mkdir(exist_ok=True)
+        valid_dir = self.base / 'valid-groups'
+        valid_dir.mkdir(exist_ok=True)
+        (valid_dir / '族群名單-EP88-2027-01-08.json').write_text(json.dumps({'基準日': '2027-01-08', 'groups': []}, ensure_ascii=False), encoding='utf-8')
+        (valid_dir / '族群名單-EP88-2027-01-08.md').write_text('# 假族群甲\n', encoding='utf-8')
+        (valid_dir / 'grades.jsonl').write_text(json.dumps({'結算日': '2027-01-08'}, ensure_ascii=False) + '\n', encoding='utf-8')
+        corrupt_dir = self.base / 'corrupt-groups'
+        corrupt_dir.mkdir(exist_ok=True)
+        (corrupt_dir / '族群名單-EP88-2027-01-08.json').write_text('{broken', encoding='utf-8')
+        (corrupt_dir / '族群名單-EP88-2027-01-08.md').write_text('# x\n', encoding='utf-8')
+        (corrupt_dir / 'grades.jsonl').write_text('{broken\n', encoding='utf-8')
+        variants = [run_raw_items(d) for d in (missing_dir, empty_dir, valid_dir, corrupt_dir)]
+        baseline_21 = json.dumps(variants[0][:-2], ensure_ascii=False, separators=(',', ':'))
+        for idx, rows in enumerate(variants):
+            self.assertEqual(len(rows) - 2, 21)
+            self.assertEqual(json.dumps(rows[:-2], ensure_ascii=False, separators=(',', ':')), baseline_21, f'variant {idx}')
+        # Exact d8fb32d3 baseline comparison on fresh setUp() fixture at NOW across all 4 --groups-dir states
+        fresh = ProductionCheck('test_weekly_groups_f1_to_f16_and_f20_to_f25')
+        fresh.setUp()
+        try:
+            for d in (missing_dir, empty_dir, valid_dir, corrupt_dir):
+                proc = subprocess.run([sys.executable, '-I', '-B', str(fresh.script), '--runtime-root', str(fresh.base),
+                                       '--logs-dir', str(fresh.logs), '--state-dir', str(fresh.state),
+                                       '--cd-registry', str(fresh.cd_registry), '--groups-dir', str(d),
+                                       '--now', NOW],
+                                      cwd='/', capture_output=True, text=True,
+                                      env={'HOME': str(fresh.base), 'TZ': 'UTC'},
+                                      stdin=subprocess.DEVNULL, timeout=10)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                rows = json.loads(proc.stdout)['items']
+                self.assertEqual(len(rows), 23)
+                self.assertEqual(json.dumps(rows[:21], ensure_ascii=False, separators=(',', ':')), baseline_21_json)
+        finally:
+            fresh.doCleanups()
+
+        # F21: corrupt calendar
+        write(self.root / 'app-tools/twse-fetch/trading-calendar-2027-v1.0.0.json', dict(year=2027, non_trading_dates=[]))
+        items = self.execute('2027-01-08T19:20:00+08:00')
+        self.assertEqual(items['weekly-groups']['status'], 'empty')
+        self.assertEqual(items['weekly-groups-grade']['status'], 'empty')
+
+    def test_weekly_groups_f17_90_days_f18_closed_week_f19_lunar_new_year(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('prod_check_mod', SCRIPT)
+        pc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pc)
+        self._install_real_2026_2027_calendars()
+        audit = pc.Audit(self.base, self.logs, self.state, pc.timestamp('2027-02-28T20:00:00+08:00'), self.groups)
+        expected_weeks = [
+            (date(2026, 12, 1), date(2026, 12, 6), date(2026, 12, 4)),
+            (date(2026, 12, 7), date(2026, 12, 13), date(2026, 12, 11)),
+            (date(2026, 12, 14), date(2026, 12, 20), date(2026, 12, 18)),
+            (date(2026, 12, 21), date(2026, 12, 27), date(2026, 12, 24)),
+            (date(2026, 12, 28), date(2027, 1, 3), date(2026, 12, 31)),
+            (date(2027, 1, 4), date(2027, 1, 10), date(2027, 1, 8)),
+            (date(2027, 1, 11), date(2027, 1, 17), date(2027, 1, 15)),
+            (date(2027, 1, 18), date(2027, 1, 24), date(2027, 1, 22)),
+            (date(2027, 1, 25), date(2027, 1, 31), date(2027, 1, 29)),
+            (date(2027, 2, 1), date(2027, 2, 7), date(2027, 2, 1)),
+            (date(2027, 2, 8), date(2027, 2, 14), date(2027, 2, 12)),  # F19: 02-11 resumes trading
+            (date(2027, 2, 15), date(2027, 2, 21), date(2027, 2, 19)),
+            (date(2027, 2, 22), date(2027, 2, 28), date(2027, 2, 26)),
+        ]
+        checked = 0
+        for start, end, expected in expected_weeks:
+            d = start
+            while d <= end:
+                got = pc.week_last_trading_day(audit.calendar, d)
+                self.assertEqual(got, expected, f'{d} expected {expected} got {got}')
+                d += timedelta(days=1)
+                checked += 1
+        self.assertEqual(checked, 90)
+
+        # F18: synthetic full-week holiday (Mon-Fri all closed) demands no file for that week
+        closed_week = [f'2027-01-{day:02d}' for day in range(11, 16)]
+        write(self.root / 'app-tools/twse-fetch/trading-calendar-2027-v1.0.0.json',
+              calendar_fixture(2027, '2027-01-01', *closed_week))
+        self._write_groups_pair(88, '2027-01-08')
+        self._write_grades([{'結算日': '2027-01-08'}])
+        items = self.execute('2027-01-15T20:00:00+08:00')
+        self.assertEqual(items['weekly-groups']['expected'], '2027-01-08')
+        self.assertEqual(items['weekly-groups']['status'], 'ok')
+        self.assertEqual(items['weekly-groups-grade']['expected'], '2027-01-08')
+        self.assertEqual(items['weekly-groups-grade']['status'], 'ok')
 
 
 if __name__ == '__main__':

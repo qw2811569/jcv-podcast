@@ -19,6 +19,8 @@ import {
 import { nextSteps } from './lib/slot-steps.mjs'
 import { flushRoundAlertSpool } from './lib/input-tolerance.mjs'
 import { sha256File } from './lib/production-receipt.mjs'
+import { verifyProductionReceipt } from './check-production-receipt.mjs'
+import { loadEpisodeContract } from './lib/episode-contract.mjs'
 
 const FAKE_TOOL_SOURCE = String.raw`#!/usr/bin/env node
 import fs from 'node:fs'
@@ -2433,4 +2435,68 @@ test('JP-115 週三 EP87 第一輪寫完 deliverables.json 後失敗，補跑接
     assert.equal(rejected.status, 2, `${label} 應 exit 2：${rejected.stdout}${rejected.stderr}`)
     assert.match(rejected.stderr, /RUN-SLOT ERROR/, `${label} 應印 RUN-SLOT ERROR`)
   }
+})
+
+test('JP-127 無交易週：run-slot 跳過對帳單 collect/gen/verify，族群線照跑且 release READY', (t) => {
+  const { podcastDir } = makeFakePodcast(t)
+  const regPath = path.join(podcastDir, 'episode-registry.json')
+  const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'))
+  const airDate = reg.episodes.ep41.air_date
+  const nomTue = new Date(Date.parse(`${airDate}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+  fs.mkdirSync(path.join(podcastDir, 'ep41'), { recursive: true })
+  fs.writeFileSync(path.join(podcastDir, 'ep41', 'weekly-scorecard-delivery.json'), JSON.stringify({
+    status: 'NO_TRADING_WEEK',
+    episode: 'ep41',
+    reason: '本週沒有交易日，沒有新的對帳單',
+    window: { nominal_tuesday: nomTue, week_start: nomTue, end: nomTue },
+  }))
+  const contract = loadEpisodeContract({ podcastDir, episodeArg: 'ep41' })
+  assert.equal(weeklyScorecardNeedsRender(podcastDir, 'ep41', contract), false)
+  const result = runSlotShell({
+    podcastDir,
+    episodeArg: 'ep41',
+    week: '2026-07-27',
+    baseline: '2026-07-24',
+    end: '2026-07-29',
+    stdout: quietStream,
+    stderr: quietStream,
+  })
+  assert.equal(result.allDataReady, true)
+  assert.equal(result.release_data_status, 'READY')
+  assert.equal(result.requiredArtifactIds.includes('weeklyScorecard'), false)
+  const spawned = fs.readFileSync(path.join(podcastDir, 'spawn.log'), 'utf8').trim().split('\n')
+  assert.equal(spawned.some((line) => line.includes('weekly-scorecard')), false)
+  assert.equal(spawned.includes('collect-sector-board.mjs'), true)
+  // 真實 verifyProductionReceipt 必須接受 runSlotShell 寫出的無交易週 receipt。
+  fs.copyFileSync(path.join(import.meta.dirname, 'run-slot.mjs'), path.join(podcastDir, 'tools', 'run-slot.mjs'))
+  const verified = verifyProductionReceipt({ podcastDir, episodeArg: 'ep41' })
+  assert.deepEqual(verified.verifiedArtifactIds, ['recordingMarketPack', 'marketPack', 'sectorBoard'])
+  // 移除 NO_TRADING_WEEK 收據後，同一份 receipt 必須被擋下。
+  fs.unlinkSync(path.join(podcastDir, 'ep41', 'weekly-scorecard-delivery.json'))
+  assert.throws(
+    () => verifyProductionReceipt({ podcastDir, episodeArg: 'ep41' }),
+    /weeklyScorecard state 必須是 canonical，收到 absent/,
+  )
+})
+
+test('JP-127 防護：collector exit 0 但未產檔且無 NO_TRADING_WEEK 收據時，立即 BLOCKED 不連跑 50 步', (t) => {
+  const { podcastDir } = makeFakePodcast(t)
+  fs.writeFileSync(
+    path.join(podcastDir, 'tools', 'collect-weekly-scorecard.mjs'),
+    '#!/usr/bin/env node\nimport fs from "node:fs"\nfs.appendFileSync("spawn.log", "collect-weekly-scorecard.mjs\\n")\n',
+  )
+  const result = runSlotShell({
+    podcastDir,
+    episodeArg: 'ep41',
+    week: '2026-07-27',
+    baseline: '2026-07-24',
+    end: '2026-07-29',
+    stdout: quietStream,
+    stderr: quietStream,
+  })
+  assert.equal(result.status, 'BLOCKED')
+  assert.equal(result.release_data_status, 'BLOCKED')
+  const spawned = fs.readFileSync(path.join(podcastDir, 'spawn.log'), 'utf8').trim().split('\n')
+  assert.equal(spawned.filter((line) => line === 'collect-weekly-scorecard.mjs').length, 1)
+  assert.equal(result.failures.some((f) => f.gate === 'weekly-scorecard-missing-artifact'), true)
 })

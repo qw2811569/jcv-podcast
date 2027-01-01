@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardMaterials, buildCardMaterials, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { isIsoDate, isNoTradingWeekReceipt, NO_TRADING_WEEK_COPY, nominalTuesdayFor } from './lib/scorecard-window.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -142,8 +143,27 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     if (!board || !([Number(episode.slice(2)), episode].includes(board.episode)) || board.window?.as_of !== packet.data_as_of) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
   }
   const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
-  if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
-  if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  const noTradingScorecard = packet.slot === 'wed' && isNoTradingWeekReceipt(weekly, {
+    episode,
+    nominalTuesday: nominalTuesdayFor(packet.air_date),
+  })
+  if (noTradingScorecard) {
+    // 無交易週保留收據，不把對帳單列成缺件。
+  } else if (packet.slot === 'wed') {
+    const nominal = nominalTuesdayFor(packet.air_date)
+    const scorecardEnd = weekly?.window?.end
+    const nominalOk = weekly?.window?.nominal_tuesday != null
+      ? weekly.window.nominal_tuesday === nominal
+      : isIsoDate(scorecardEnd) && scorecardEnd <= packet.data_as_of
+    if (!weekly || weekly.episode !== episode || !isIsoDate(scorecardEnd) || !nominalOk) {
+      otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
+    } else if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${scorecardEnd}-data\\.(json|csv)$`).test(p))) {
+      otherGaps.push(`${episode}/weekly-scorecard-${scorecardEnd}-data.json|csv: missing`)
+    }
+  } else {
+    if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
+    if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  }
   const materialOriginals = []
   if (packet.slot === 'fri') {
     for (const name of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) {
@@ -301,7 +321,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
 
 ## 本次缺件（第一屏）
 研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}
+${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}${noTradingScorecard ? `\n- ${NO_TRADING_WEEK_COPY}` : ''}
 
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}

@@ -107,3 +107,61 @@ test('已確認雙市場休市：開獎窗綁最後完整交易日，不要求�
   assert.equal(result.lock.evaluation_window.end, '2026-09-24')
   assert.equal(result.lock.price_window.end, '2026-09-24')
 })
+
+test('JP-128 P3：單日與雙日開獎窗皆可過；起晚於迄與計價窗不早於觀察窗照舊擋', (t) => {
+  const f = fixture(t)
+  const registry = f.read('episode-registry.json')
+  registry.episodes.ep54.air_date = '2027-02-05'
+  f.write('episode-registry.json', registry)
+  const setWindow = (start, end) => {
+    for (const file of ['ep52/published-calls.json', 'ep52/forecast-contracts.json']) {
+      const value = f.read(file)
+      value.window = { start, end }
+      f.write(file, value)
+    }
+  }
+  // 單日開獎窗（2027-02-05 開 2027-02-01..2027-02-01）
+  setWindow('2027-02-01', '2027-02-01')
+  const single = prepareRevealInputs({
+    ...f.options,
+    sourceArg: 'previous-window',
+    priceStart: '2027-01-29',
+    write: true,
+    now: new Date('2027-02-05T08:00:00Z'),
+  })
+  assert.equal(single.status, 'CREATED')
+  assert.deepEqual(single.lock.evaluation_window, {
+    start: '2027-02-01',
+    end: '2027-02-01',
+    source: 'EP52 published-calls.json window（卡④觀察週）',
+  })
+  const checkCli = spawnSync(process.execPath, [path.join(f.root, 'tools/check-definition-lock.mjs'), 'ep54'], { encoding: 'utf8' })
+  assert.equal(checkCli.status, 0, `${checkCli.stdout}\n${checkCli.stderr}`)
+
+  // priceStart >= window.start 照舊擋
+  assert.throws(() => prepareRevealInputs({
+    ...f.options,
+    sourceArg: 'ep52',
+    priceStart: '2027-02-01',
+    now: new Date('2027-02-05T08:00:00Z'),
+  }), /順序/u)
+
+  // 雙日開獎窗
+  fs.unlinkSync(path.join(f.root, 'ep54/definition-lock.json'))
+  setWindow('2027-01-29', '2027-02-01')
+  assert.equal(prepareRevealInputs({
+    ...f.options,
+    sourceArg: 'previous-window',
+    priceStart: '2027-01-28',
+    now: new Date('2027-02-05T08:00:00Z'),
+  }).status, 'PREVIEW')
+
+  // 起晚於迄照舊擋
+  setWindow('2027-02-02', '2027-02-01')
+  assert.throws(() => prepareRevealInputs({
+    ...f.options,
+    sourceArg: 'ep52',
+    priceStart: '2027-01-29',
+    now: new Date('2027-02-05T08:00:00Z'),
+  }), /順序/u)
+})

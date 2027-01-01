@@ -90,6 +90,14 @@ function fixture() {
     path.join(root, 'tools/lib/market-closure.mjs'),
   )
   fs.copyFileSync(
+    path.join(toolsDir, 'lib/emergency-closures.mjs'),
+    path.join(root, 'tools/lib/emergency-closures.mjs'),
+  )
+  fs.copyFileSync(
+    path.join(toolsDir, 'lib/emergency-closures.json'),
+    path.join(root, 'tools/lib/emergency-closures.json'),
+  )
+  fs.copyFileSync(
     path.join(toolsDir, 'lib/research-mainline-strategy.mjs'),
     path.join(root, 'tools/lib/research-mainline-strategy.mjs'),
   )
@@ -208,6 +216,14 @@ function publicFixture(t, { zeroCall = false } = {}) {
   fs.copyFileSync(
     path.join(toolsDir, 'lib/market-closure.mjs'),
     path.join(tools, 'lib/market-closure.mjs'),
+  )
+  fs.copyFileSync(
+    path.join(toolsDir, 'lib/emergency-closures.mjs'),
+    path.join(tools, 'lib/emergency-closures.mjs'),
+  )
+  fs.copyFileSync(
+    path.join(toolsDir, 'lib/emergency-closures.json'),
+    path.join(tools, 'lib/emergency-closures.json'),
   )
   fs.copyFileSync(
     path.join(toolsDir, 'lib/research-mainline-strategy.mjs'),

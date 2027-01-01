@@ -16,6 +16,7 @@ import {
 import { runOrBlockRetry } from './retry-collect.mjs'
 import { blockRetry } from './witness-alert.mjs'
 import { recheckWedCanonicals } from './wednesday-raw.mjs'
+import { isNoTradingWeekEpisode, NO_TRADING_WEEK_COPY } from '../scorecard-window.mjs'
 
 /** @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext */
 
@@ -147,12 +148,16 @@ export async function runReadOnlyRetry(ctx, { prepareCowork }) {
 
   if (ctx.dow !== 5) {
     await recheckWedCanonicals(ctx, runOrBlockRetry, { isRetry: true })
-    await runOrBlockRetry(
-      ctx,
-      'weekly-scorecard-data-only-verify',
-      '每週對帳單 --data-only 驗證未通過',
-      ['tools/verify-weekly-scorecard.mjs', '--episode', ctx.activeEpisode, '--data-only'],
-    )
+    if (isNoTradingWeekEpisode(ctx.podcastDir, ctx.activeEpisode, { allowWindowFallback: true })) {
+      logLine(ctx, `${logStamp(new Date(), ctx.env)} SKIP weekly-scorecard retry verify：${ctx.activeEpisode} ${NO_TRADING_WEEK_COPY}`)
+    } else {
+      await runOrBlockRetry(
+        ctx,
+        'weekly-scorecard-data-only-verify',
+        '每週對帳單 --data-only 驗證未通過',
+        ['tools/verify-weekly-scorecard.mjs', '--episode', ctx.activeEpisode, '--data-only'],
+      )
+    }
   }
 
   if (ctx.rawFirstMode === 'delivered') {

@@ -19,6 +19,7 @@ import { loadVerifiedProcessTerminal, resolveResearchMainlineEntry } from './lib
 import { expectedResearchMainlinePolicyEntry, loadResearchMainlinePolicyLineage } from './lib/research-mainline-lineage.mjs'
 import { boundMethodRolesFor } from './lib/bound-method-roles.mjs'
 import { validateAudienceBrief } from './lib/audience-tone-contract.mjs'
+import { isNoTradingWeekReceipt, nominalTuesdayFor, readWeeklyScorecardDelivery } from './lib/scorecard-window.mjs'
 import { AUDIENCE_BRIEF_PROMOTION_SCHEMA } from './promote-audience-brief.mjs'
 import { audienceBriefRevisionFiles, verifyAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
@@ -556,6 +557,13 @@ function sectorFormalIssues(epDir, ep, paths) {
   }
   return issues
 }
+function isNoTradingScorecardWeek(root, contract) {
+  if (contract.slotType !== 'wed') return false
+  return isNoTradingWeekReceipt(
+    readWeeklyScorecardDelivery(path.join(root, contract.episodeArg)),
+    { episode: contract.episodeArg, nominalTuesday: nominalTuesdayFor(contract.registry.air_date) },
+  )
+}
 export function inspectCardSets(root, contract) {
   if (hasFridayCopy(root, contract.episodeArg)) resolveFridayCopy({ podcastDir: root, episodeArg: contract.episodeArg })
   const epDir = path.join(root, contract.episodeArg)
@@ -563,7 +571,7 @@ export function inspectCardSets(root, contract) {
   const owner = published?.source === 'owner-ruled-card'
   const app = contract.slotType === 'fri' && readFridayReleaseRoute({ podcastDir: root, episode: contract.episodeArg, required: false })?.route === APP_ROUTE
   const manifest = regular(epDir, 'deliverables.json') ? read(path.join(epDir, 'deliverables.json')) : null
-  const roles = contract.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role))
+  let roles = contract.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role))
   if (!roles.length || roles.some(role => !ROLES.includes(role))) throw new Error('UNKNOWN_OR_EMPTY_CARD_ROLES：先更新圖卡 consumer，不可縮小交付母體')
   if (Number(contract.episodeArg.slice(2)) >= 55) {
     const baseline = CARD_ROLES_BY_SLOT[contract.slotType]
@@ -576,6 +584,9 @@ export function inspectCardSets(root, contract) {
         throw new Error(`CARD_ROLE_CONTRACT_DRIFT：${role} 必須維持固定路徑，不能改由 deliverables.json 自行指定`)
       }
     }
+  }
+  if (isNoTradingScorecardWeek(root, contract)) {
+    roles = roles.filter(role => role !== 'weekly_scorecard')
   }
   const canonical = buildManifest(contract).artifacts
   const declared = new Map(roles.map(role => {
@@ -867,10 +878,13 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
         && ['PREPARING', 'PROMOTED', 'FROZEN'].includes(releaseStage(root, current.episodeArg)))
     } catch {}
   }
+  const noTradingScorecard = isNoTradingScorecardWeek(root, current)
   const inventory = inspectCardSets(root, current)
-  const expectedRoles = current.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role))
+  const expectedRoles = current.type.required_artifact_roles
+    .filter(role => !NON_CARD_ROLES.includes(role) && !(noTradingScorecard && role === 'weekly_scorecard'))
   const base = { episode: current.episodeArg, air_date: current.registry.air_date, slot_type: current.slotType,
     exception: current.registry.exception, expected_roles: expectedRoles,
+    ...(noTradingScorecard ? { scorecard_status: 'NO_TRADING_WEEK' } : {}),
     sets: inventory, scope: 'card-production-only; does not imply recording, Notion or publishing' }
   // R059 (Pi B4): Wednesday EP62+ cards, including every already-verified fast path,
   // need the same current air-date market projection the script is held to.

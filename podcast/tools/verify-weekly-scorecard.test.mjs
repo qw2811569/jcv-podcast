@@ -723,3 +723,412 @@ test('真 verifier 缺 config 與 env 時 fail closed，不猜舊 layout', t => 
     assert.equal(result.report, null)
   } finally { fs.writeFileSync(consumer.config, config) }
 })
+
+test('測試11 HTML 下一次對帳：休市週二使用 nextScorecardEnd 固定預期，並保留舊無 nominal_tuesday 判斷', (t) => {
+  const cases = [
+    {
+      name: '2027-01-26 下一次為 02-01',
+      nominal: '2027-01-26',
+      start: '2027-01-19',
+      end: '2027-01-26',
+      startLabel: '2027-01-19（星期二）',
+      endLabel: '2027-01-26（星期二）',
+      goodCheckpoint: '2027-02-01(Mon)',
+      badCheckpoint: '2027-02-02(Tue)',
+    },
+    {
+      name: '2027-02-02 實際期末 02-01 下一次為 02-16',
+      nominal: '2027-02-02',
+      start: '2027-01-26',
+      end: '2027-02-01',
+      startLabel: '2027-01-26（星期二）',
+      endLabel: '2027-02-01（星期一）',
+      goodCheckpoint: '2027-02-16(Tue)',
+      badCheckpoint: '2027-02-08(Mon)',
+    },
+    {
+      name: '2027-04-06 實際期末 04-02 下一次為 04-13',
+      nominal: '2027-04-06',
+      start: '2027-03-30',
+      end: '2027-04-02',
+      startLabel: '2027-03-30（星期二）',
+      endLabel: '2027-04-02（星期五）',
+      goodCheckpoint: '2027-04-13(Tue)',
+      badCheckpoint: '2027-04-09(Fri)',
+    },
+    {
+      name: '2027-09-28 實際期末 09-27 下一次為 10-05',
+      nominal: '2027-09-28',
+      start: '2027-09-21',
+      end: '2027-09-27',
+      startLabel: '2027-09-21（星期二）',
+      endLabel: '2027-09-27（星期一）',
+      goodCheckpoint: '2027-10-05(Tue)',
+      badCheckpoint: '2027-10-04(Mon)',
+    },
+    {
+      name: '舊版缺 nominal_tuesday 正常週 2026-09-09',
+      nominal: null,
+      start: '2026-09-02',
+      end: '2026-09-09',
+      startLabel: '2026-09-02（星期三）',
+      endLabel: '2026-09-09（星期三）',
+      goodCheckpoint: '2026-09-16(Wed)',
+      badCheckpoint: '2026-09-15(Tue)',
+    },
+  ]
+  for (const c of cases) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-checkpoint-'))
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    const data = scorecardData({
+      end: c.end,
+      mutate: (payload) => {
+        payload.episode = 'EP53'
+        payload.official_capital_event_scan.scanned_to = c.end
+        payload.window = {
+          week_start: c.start,
+          end: c.end,
+          week_start_label: c.startLabel,
+          end_label: c.endLabel,
+          expected_full_end: c.end,
+          completeness: 'full',
+          ...(c.nominal ? { nominal_tuesday: c.nominal } : {}),
+        }
+        return payload
+      },
+    })
+    const makeHtml = (checkpoint) => [
+      '<div class="card" data-role="weekly_scorecard">',
+      `<h1>EP53 每週對帳單 ${c.endLabel}</h1>`,
+      '除權息還原',
+      ...data.rows.map((entry) => (
+        `<div class="tr" data-code="${entry.code}" data-cum="${entry.cumulative.display_return_pct.toFixed(2)}"`
+        + ` data-week="${entry.weekly.display_return_pct.toFixed(2)}"><span class="nm">${entry.name}</span></div>`
+      )),
+      `<div class="checkpoint">下一次對帳：${checkpoint} 收盤後</div>`,
+      '<div class="se">本週沒有結算退出</div>',
+      '</div>',
+    ].join('\n')
+    fs.writeFileSync(path.join(dir, `weekly-scorecard-${c.end}-data.json`), `${JSON.stringify(data, null, 2)}\n`)
+    fs.writeFileSync(path.join(dir, `weekly-scorecard-${c.end}-data.csv`), csvFor(data))
+    fs.writeFileSync(path.join(dir, `EP53-每週對帳單-${c.end}.html`), makeHtml(c.goodCheckpoint))
+    const pass = spawnSync(
+      process.execPath,
+      [verifier, '--episode', 'ep53', '--end', c.end, '--artifact-dir', dir],
+      { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
+    )
+    assert.equal(pass.status, 0, `${c.name}: ${pass.stdout}${pass.stderr}`)
+    fs.writeFileSync(path.join(dir, `EP53-每週對帳單-${c.end}.html`), makeHtml(c.badCheckpoint))
+    const fail = spawnSync(
+      process.execPath,
+      [verifier, '--episode', 'ep53', '--end', c.end, '--artifact-dir', dir],
+      { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
+    )
+    assert.notEqual(fail.status, 0, `${c.name} should reject ${c.badCheckpoint}`)
+    assert.match(fail.stderr + fail.stdout, /下一次對帳 checkpoint/)
+  }
+
+  // 雙停播（02-03、02-10 皆 cancelled）時，2027-01-26 下一張對帳應為 2027-02-16(Tue)，拒絕 2027-02-01(Mon)。
+  const regPath = path.join(podcastDir, 'episode-registry.json')
+  const prevReg = fs.existsSync(regPath) ? fs.readFileSync(regPath, 'utf8') : null
+  t.after(() => {
+    if (prevReg === null) fs.rmSync(regPath, { force: true })
+    else fs.writeFileSync(regPath, prevReg)
+  })
+  fs.writeFileSync(regPath, JSON.stringify({
+    schema_version: 1,
+    active_episode: 'ep91',
+    episodes: {
+      ep91: { episode: 91, air_date: '2027-01-27', slot_type: 'wed', status: 'published' },
+      ep93: { episode: 93, air_date: '2027-02-03', slot_type: 'wed', status: 'cancelled' },
+      ep95: { episode: 95, air_date: '2027-02-10', slot_type: 'wed', status: 'cancelled' },
+      ep97: { episode: 97, air_date: '2027-02-17', slot_type: 'wed', status: 'planned' },
+    },
+  }))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-checkpoint-cancel-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const end = '2027-01-26'
+  const data = scorecardData({
+    end,
+    mutate: (payload) => {
+      payload.episode = 'EP53'
+      payload.official_capital_event_scan.scanned_to = end
+      payload.window = {
+        week_start: '2027-01-19',
+        end,
+        week_start_label: '2027-01-19（星期二）',
+        end_label: '2027-01-26（星期二）',
+        expected_full_end: end,
+        completeness: 'full',
+        nominal_tuesday: end,
+      }
+      return payload
+    },
+  })
+  const makeHtml = (checkpoint) => [
+    '<div class="card" data-role="weekly_scorecard">',
+    '<h1>EP53 每週對帳單 2027-01-26（星期二）</h1>',
+    '除權息還原',
+    ...data.rows.map((entry) => (
+      `<div class="tr" data-code="${entry.code}" data-cum="${entry.cumulative.display_return_pct.toFixed(2)}"`
+      + ` data-week="${entry.weekly.display_return_pct.toFixed(2)}"><span class="nm">${entry.name}</span></div>`
+    )),
+    `<div class="checkpoint">下一次對帳：${checkpoint} 收盤後</div>`,
+    '<div class="se">本週沒有結算退出</div>',
+    '</div>',
+  ].join('\n')
+  fs.writeFileSync(path.join(dir, `weekly-scorecard-${end}-data.json`), `${JSON.stringify(data, null, 2)}\n`)
+  fs.writeFileSync(path.join(dir, `weekly-scorecard-${end}-data.csv`), csvFor(data))
+  fs.writeFileSync(path.join(dir, `EP53-每週對帳單-${end}.html`), makeHtml('2027-02-16(Tue)'))
+  const cancelPass = spawnSync(
+    process.execPath,
+    [verifier, '--episode', 'ep53', '--end', end, '--artifact-dir', dir],
+    { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
+  )
+  assert.equal(cancelPass.status, 0, cancelPass.stdout + cancelPass.stderr)
+  fs.writeFileSync(path.join(dir, `EP53-每週對帳單-${end}.html`), makeHtml('2027-02-01(Mon)'))
+  const cancelFail = spawnSync(
+    process.execPath,
+    [verifier, '--episode', 'ep53', '--end', end, '--artifact-dir', dir],
+    { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
+  )
+  assert.notEqual(cancelFail.status, 0)
+  assert.match(cancelFail.stderr + cancelFail.stdout, /2027-02-16\(Tue\)/)
+
+  // both-absent（登錄只有 01-27 與 02-17，中間 02-03、02-10 缺集）同樣應預期 2027-02-16(Tue)，拒絕 2027-02-01(Mon)。
+  fs.writeFileSync(regPath, JSON.stringify({
+    schema_version: 1,
+    active_episode: 'ep91',
+    episodes: {
+      ep91: { episode: 91, air_date: '2027-01-27', slot_type: 'wed', status: 'published' },
+      ep97: { episode: 97, air_date: '2027-02-17', slot_type: 'wed', status: 'planned' },
+    },
+  }))
+  fs.writeFileSync(path.join(dir, `EP53-每週對帳單-${end}.html`), makeHtml('2027-02-16(Tue)'))
+  const absentPass = spawnSync(
+    process.execPath,
+    [verifier, '--episode', 'ep53', '--end', end, '--artifact-dir', dir],
+    { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
+  )
+  assert.equal(absentPass.status, 0, absentPass.stdout + absentPass.stderr)
+  fs.writeFileSync(path.join(dir, `EP53-每週對帳單-${end}.html`), makeHtml('2027-02-01(Mon)'))
+  const absentFail = spawnSync(
+    process.execPath,
+    [verifier, '--episode', 'ep53', '--end', end, '--artifact-dir', dir],
+    { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
+  )
+  assert.notEqual(absentFail.status, 0)
+  assert.match(absentFail.stderr + absentFail.stdout, /2027-02-16\(Tue\)/)
+
+  // t11 r1 M1：01-27 有集、02-03 缺集、02-10 cancelled，有無補登 02-17 都應回 2027-02-16(Tue)，拒絕 2027-02-01(Mon)。
+  for (const with0217 of [false, true]) {
+    const episodes = {
+      ep91: { episode: 91, air_date: '2027-01-27', slot_type: 'wed', status: 'published' },
+      ep95: { episode: 95, air_date: '2027-02-10', slot_type: 'wed', status: 'cancelled' },
+      ...(with0217 ? { ep97: { episode: 97, air_date: '2027-02-17', slot_type: 'wed', status: 'planned' } } : {}),
+    }
+    fs.writeFileSync(regPath, JSON.stringify({ schema_version: 1, active_episode: 'ep91', episodes }))
+    fs.writeFileSync(path.join(dir, `EP53-每週對帳單-${end}.html`), makeHtml('2027-02-16(Tue)'))
+    const mixPass = spawnSync(
+      process.execPath,
+      [verifier, '--episode', 'ep53', '--end', end, '--artifact-dir', dir],
+      { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
+    )
+    assert.equal(mixPass.status, 0, `with0217=${with0217}: ${mixPass.stdout}${mixPass.stderr}`)
+    fs.writeFileSync(path.join(dir, `EP53-每週對帳單-${end}.html`), makeHtml('2027-02-01(Mon)'))
+    const mixFail = spawnSync(
+      process.execPath,
+      [verifier, '--episode', 'ep53', '--end', end, '--artifact-dir', dir],
+      { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
+    )
+    assert.notEqual(mixFail.status, 0, `with0217=${with0217} should reject 2027-02-01(Mon)`)
+    assert.match(mixFail.stderr + mixFail.stdout, /2027-02-16\(Tue\)/)
+  }
+})
+
+test('gen-weekly-scorecard 產出的 HTML 下一次對帳日期依 nextScorecardEnd 計算', (t) => {
+  const genFiles = [
+    'gen-weekly-scorecard.mjs',
+    'lib/episode-artifacts.mjs',
+    'lib/sha256.mjs',
+    'lib/scorecard-window.mjs',
+    'lib/calendar-date.mjs',
+    'lib/market-closure.mjs',
+    'lib/emergency-closures.mjs',
+    'lib/emergency-closures.json',
+    'lib/scorecard-render.mjs',
+    'lib/scorecard-sources.mjs',
+    'lib/card-font-paths.mjs',
+    'lib/correction-display-decisions.mjs',
+  ]
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'gen-scorecard-html-'))
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }))
+  const pd = path.join(base, 'podcast')
+  for (const rel of genFiles) {
+    const dest = path.join(pd, 'tools', rel)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.copyFileSync(path.join(import.meta.dirname, rel), dest)
+  }
+  const fontPath = path.join(base, 'dummy.ttf')
+  fs.writeFileSync(fontPath, '')
+  const preloadPath = path.join(base, 'stub-playwright.mjs')
+  fs.writeFileSync(preloadPath, [
+    "import { registerHooks } from 'node:module'",
+    'registerHooks({',
+    '  resolve(specifier, context, nextResolve) {',
+    "    if (specifier === 'playwright') {",
+    `      return { url: 'data:text/javascript,export const chromium = { executablePath() { return process.execPath }, async launch() { throw new Error("TEST_STOP_AFTER_HTML_WRITE") } }', shortCircuit: true }`,
+    '    }',
+    '    return nextResolve(specifier, context)',
+    '  },',
+    '})',
+  ].join('\n'))
+
+  const cases = [
+    {
+      name: '2027-02-02 休市週二（實際期末 02-01）',
+      episode: 'ep93',
+      label: 'EP93',
+      nominal: '2027-02-02',
+      start: '2027-01-26',
+      end: '2027-02-01',
+      startLabel: '2027-01-26（星期二）',
+      endLabel: '2027-02-01（星期一）',
+      expect: '2027-02-16(Tue)',
+      forbid: ['2027-02-08(Mon)'],
+      registry: {
+        schema_version: 1,
+        active_episode: 'ep93',
+        episodes: {
+          ep91: { episode: 91, air_date: '2027-01-27', slot_type: 'wed', status: 'published' },
+          ep93: { episode: 93, air_date: '2027-02-03', slot_type: 'wed', status: 'in_production' },
+          ep95: { episode: 95, air_date: '2027-02-10', slot_type: 'wed', status: 'planned' },
+          ep97: { episode: 97, air_date: '2027-02-17', slot_type: 'wed', status: 'planned' },
+        },
+      },
+    },
+    {
+      name: '2027-04-06 休市週二（實際期末 04-02）',
+      episode: 'ep99',
+      label: 'EP99',
+      nominal: '2027-04-06',
+      start: '2027-03-30',
+      end: '2027-04-02',
+      startLabel: '2027-03-30（星期二）',
+      endLabel: '2027-04-02（星期五）',
+      expect: '2027-04-13(Tue)',
+      forbid: ['2027-04-09(Fri)'],
+      registry: {
+        schema_version: 1,
+        active_episode: 'ep99',
+        episodes: {
+          ep99: { episode: 99, air_date: '2027-04-07', slot_type: 'wed', status: 'in_production' },
+          ep101: { episode: 101, air_date: '2027-04-14', slot_type: 'wed', status: 'planned' },
+        },
+      },
+    },
+    {
+      name: '2027-01-26 遇 02-03 缺集＋02-10 cancelled',
+      episode: 'ep91',
+      label: 'EP91',
+      nominal: '2027-01-26',
+      start: '2027-01-19',
+      end: '2027-01-26',
+      startLabel: '2027-01-19（星期二）',
+      endLabel: '2027-01-26（星期二）',
+      expect: '2027-02-16(Tue)',
+      forbid: ['2027-02-02(Tue)', '2027-02-01(Mon)'],
+      registry: {
+        schema_version: 1,
+        active_episode: 'ep91',
+        episodes: {
+          ep91: { episode: 91, air_date: '2027-01-27', slot_type: 'wed', status: 'in_production' },
+          ep95: { episode: 95, air_date: '2027-02-10', slot_type: 'wed', status: 'cancelled' },
+          ep97: { episode: 97, air_date: '2027-02-17', slot_type: 'wed', status: 'planned' },
+        },
+      },
+    },
+    {
+      name: '2026-11-24 平常週（無 nominal_tuesday）',
+      episode: 'ep75',
+      label: 'EP75',
+      nominal: null,
+      start: '2026-11-17',
+      end: '2026-11-24',
+      startLabel: '2026-11-17（星期二）',
+      endLabel: '2026-11-24（星期二）',
+      expect: '2026-12-01(Tue)',
+      forbid: ['2026-12-02(Wed)'],
+      registry: {
+        schema_version: 1,
+        active_episode: 'ep75',
+        episodes: {
+          ep73: { episode: 73, air_date: '2026-11-18', slot_type: 'wed', status: 'published' },
+          ep75: { episode: 75, air_date: '2026-11-25', slot_type: 'wed', status: 'in_production' },
+        },
+      },
+    },
+  ]
+
+  for (const c of cases) {
+    const epDir = path.join(pd, c.episode)
+    const outDir = path.join(base, `out-${c.episode}`)
+    fs.mkdirSync(epDir, { recursive: true })
+    fs.mkdirSync(outDir, { recursive: true })
+    fs.writeFileSync(path.join(pd, 'episode-registry.json'), JSON.stringify(c.registry))
+    const payload = {
+      schema_version: 2,
+      episode: c.label,
+      window: {
+        week_start: c.start,
+        end: c.end,
+        week_start_label: c.startLabel,
+        end_label: c.endLabel,
+        ...(c.nominal ? { nominal_tuesday: c.nominal } : {}),
+      },
+      universe: { version: 'fixture-html-v1', count: 2, codes: ['9999', '9998'] },
+      rows: [
+        {
+          code: '9999', name: '假股甲', status_label: '主攻', discipline_marker: '追蹤',
+          group: { key: 'overlap', title: '真重疊', post_date: '2026-05-23', source_label: 'fixture' },
+          cumulative: { display_return_pct: 5 }, weekly: { display_return_pct: 2, events: [] },
+        },
+        {
+          code: '9998', name: '假股乙', status_label: '主攻', discipline_marker: '追蹤',
+          group: { key: 'overlap', title: '真重疊', post_date: '2026-05-23', source_label: 'fixture' },
+          cumulative: { display_return_pct: -1 }, weekly: { display_return_pct: 0, events: [] },
+        },
+      ],
+      exited_this_week: [],
+    }
+    fs.writeFileSync(path.join(epDir, `weekly-scorecard-${c.end}-data.json`), JSON.stringify(payload, null, 2))
+    const res = spawnSync(
+      process.execPath,
+      [
+        '--import', preloadPath,
+        path.join(pd, 'tools/gen-weekly-scorecard.mjs'),
+        '--episode', c.episode,
+        '--end', c.end,
+        '--data-dir', epDir,
+        '--out-dir', outDir,
+        '--font', fontPath,
+      ],
+      { cwd: pd, encoding: 'utf8' },
+    )
+    assert.match(res.stderr, /TEST_STOP_AFTER_HTML_WRITE/u, `${c.name}: ${res.stdout}${res.stderr}`)
+    const htmlPath = path.join(outDir, `${c.label}-每週對帳單-${c.end}.html`)
+    assert.ok(fs.existsSync(htmlPath), `${c.name}: HTML should be written at ${htmlPath}`)
+    const html = fs.readFileSync(htmlPath, 'utf8')
+    assert.ok(
+      html.includes(`<div class="checkpoint">下一次對帳：${c.expect} 收盤後</div>`),
+      `${c.name}: expected checkpoint ${c.expect}`,
+    )
+    for (const bad of c.forbid) {
+      assert.equal(
+        html.includes(`下一次對帳：${bad} 收盤後`),
+        false,
+        `${c.name}: must not render checkpoint ${bad}`,
+      )
+    }
+  }
+})

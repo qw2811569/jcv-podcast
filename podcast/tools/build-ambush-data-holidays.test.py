@@ -143,11 +143,7 @@ class BuildAmbushDataHolidaysTest(unittest.TestCase):
             combined_path.write_bytes(combined)
             node_result = _node_parse_calendar(combined_path)
         self.assertEqual(sorted(years), node_result['years'])
-        expected_emergency = {
-            d for d in self.mod._load_emergency_closures()
-            if int(d[:4]) in years
-        }
-        self.assertEqual(closed, set(node_result['closed_dates']) | expected_emergency)
+        self.assertEqual(sorted(closed), node_result['closed_dates'])
 
     def test_parity_with_node_calendar_parser(self):
         for name in ('years-2026-2027.json', 'openapi-2027.json', 'year-2026.json'):
@@ -156,11 +152,7 @@ class BuildAmbushDataHolidaysTest(unittest.TestCase):
                 py_years, py_closed = self.mod.parse_twse_holidays(fixture_path.read_bytes())
                 node_result = _node_parse_calendar(fixture_path)
                 self.assertEqual(sorted(py_years), node_result['years'])
-                expected_emergency = {
-                    d for d in self.mod._load_emergency_closures()
-                    if int(d[:4]) in py_years
-                }
-                self.assertEqual(py_closed, set(node_result['closed_dates']) | expected_emergency)
+                self.assertEqual(sorted(py_closed), node_result['closed_dates'])
 
     def test_single_year_formats_unchanged(self):
         expected = {
@@ -276,11 +268,7 @@ class BuildAmbushDataHolidaysTest(unittest.TestCase):
                 py_years, py_closed = self.mod.parse_twse_holidays(schedule_path.read_bytes())
                 node_result = _node_parse_calendar(schedule_path)
                 self.assertEqual(sorted(py_years), node_result['years'])
-                expected_emergency = {
-                    d for d in self.mod._load_emergency_closures()
-                    if int(d[:4]) in py_years
-                }
-                self.assertEqual(py_closed, set(node_result['closed_dates']) | expected_emergency)
+                self.assertEqual(sorted(py_closed), node_result['closed_dates'])
 
     def test_emergency_closures_merged_by_covered_year(self):
         years_2026, closed_2026 = self.mod.parse_twse_holidays(ARCHIVED_2026_PATH.read_bytes())

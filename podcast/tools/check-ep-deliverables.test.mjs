@@ -601,3 +601,26 @@ test('EP51 交付 gate 仍拒絕未填日期的 weekly_scorecard {window_end} �
   saveManifest(epDir, manifest)
   expectFail(run(epDir, 'wed'), /weekly_scorecard.*canonical static descriptor 漂移/su)
 })
+
+test('JP-127 無交易週：保留原 manifest 角色與樣板，收據 NO_TRADING_WEEK 時免查對帳單圖片', () => {
+  const { epDir, manifest } = createCanonicalEp51Wed()
+  const oldCard = manifest.artifacts.weekly_scorecard
+  rmSync(path.join(epDir, oldCard), { force: true })
+  manifest.artifacts.weekly_scorecard = '每週對帳單/EP51-每週對帳單-{window_end}.jpg'
+  saveManifest(epDir, manifest)
+  const reg = JSON.parse(readFileSync(path.join(podcastDir, 'episode-registry.json'), 'utf8'))
+  const airDate = reg.episodes.ep51.air_date
+  const nomTue = new Date(Date.parse(`${airDate}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+  write(epDir, 'weekly-scorecard-delivery.json', JSON.stringify({
+    status: 'NO_TRADING_WEEK',
+    episode: 'ep51',
+    reason: '本週沒有交易日，沒有新的對帳單',
+    window: { nominal_tuesday: nomTue, week_start: nomTue, end: nomTue },
+  }))
+  const okRes = run(epDir, 'wed')
+  expectPass(okRes)
+  assert.match(okRes.stdout, /本週沒有交易日，沒有新的對帳單/)
+  // 無收據仍擋。
+  rmSync(path.join(epDir, 'weekly-scorecard-delivery.json'))
+  expectFail(run(epDir, 'wed'), /weekly_scorecard/su)
+})

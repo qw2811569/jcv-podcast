@@ -142,7 +142,7 @@ if (lock.evaluation_window) {
   const { start, end } = lock.evaluation_window
   if (!start || !end) errors.push('evaluation_window 需同時有 start 與 end')
   else if (!isIsoDate(start) || !isIsoDate(end)) errors.push('evaluation_window start/end 必須是有效 YYYY-MM-DD')
-  else if (start >= end) errors.push(`evaluation_window 起訖顛倒：${start} → ${end}`)
+  else if (start > end) errors.push(`evaluation_window 起訖顛倒：${start} → ${end}`)
 }
 
 if (errors.length) {

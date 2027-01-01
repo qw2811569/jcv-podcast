@@ -1,6 +1,8 @@
 import { sha256 as researchMainlineSha256Bytes } from './sha256.mjs'
+import fs from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 import { addCalendarDays as sharedAddCalendarDays } from './calendar-date.mjs'
+import { loadEmergencyClosures as readEmergencyClosures } from './emergency-closures.mjs'
 
 export const RESEARCH_MAINLINE_STRATEGY_ID = 'research-mainline-shadow-v1'
 export const RESEARCH_MAINLINE_POLICY_CONTRACT = 'research-mainline-shadow-policy-v1'
@@ -52,6 +54,52 @@ export const RESEARCH_MAINLINE_V4_DECISION_CONTRACT = Object.freeze({
   mutual_review_required: false,
   allowed_picker_channels: RESEARCH_MAINLINE_V4_PICKER_CHANNELS,
 })
+export const RESEARCH_MAINLINE_MISSING_FIELDS_MARKER = '沒有'
+export const RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE = 'ep86'
+export const RESEARCH_MAINLINE_MISSING_FIELDS_EARLIEST_RECORDED_AT = '2027-01-08T14:00:00+08:00'
+export const RESEARCH_MAINLINE_BACKFILL_KIND_POST_HOC = '事後補登'
+export const RESEARCH_MAINLINE_ALLOWABLE_MISSING_FIELDS = Object.freeze([
+  'discovery_source', 'deep_dived', 'catalyst_date', 'catalyst_source_url',
+  'current_period_metrics', 'prior_period_metrics', 'peer_comparison',
+])
+/** @type {Set<string>} */
+const ALLOWABLE_MISSING_FIELD_SET = new Set(RESEARCH_MAINLINE_ALLOWABLE_MISSING_FIELDS)
+
+/** @param {unknown} value @param {string} [label] @returns {string[]} */
+export function normalizeMissingFieldsAllowed(value, label = 'missing_fields_allowed') {
+  if (!Array.isArray(value) || value.length === 0) return fail(`${label} 必須是非空字串陣列`)
+  /** @type {string[]} */
+  const out = []
+  /** @type {Set<string>} */
+  const seen = new Set()
+  for (const [index, item] of value.entries()) {
+    if (typeof item !== 'string' || !item || item !== item.trim()) return fail(`${label}[${index}] 必須是合法欄位名稱：${String(item)}`)
+    if (!ALLOWABLE_MISSING_FIELD_SET.has(item)) fail(`${label}[${index}] 不允許寫「沒有」：${item}（只准 ${RESEARCH_MAINLINE_ALLOWABLE_MISSING_FIELDS.join('、')}）`)
+    if (seen.has(item)) fail(`${label} 重複欄位：${item}`)
+    seen.add(item); out.push(item)
+  }
+  return out
+}
+
+/** @param {any} row @param {string} [label] @returns {string[] | null} */
+export function validateMissingFieldsCorrectionRowEligibility(row, label = 'owner_corrections') {
+  if (!Object.hasOwn(row ?? {}, 'missing_fields_allowed')) return null
+  if (row.episode !== RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE) fail(`${label} missing_fields_allowed 只限 ${RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE} 事後補登，不得用於 ${row.episode}`)
+  if (row.status !== 'CLOSED_POSITIONS') fail(`${label} missing_fields_allowed 只支援 CLOSED_POSITIONS`)
+  if (row.backfill_kind !== RESEARCH_MAINLINE_BACKFILL_KIND_POST_HOC) fail(`${label}.backfill_kind 必須是「${RESEARCH_MAINLINE_BACKFILL_KIND_POST_HOC}」`)
+  const allowed = normalizeMissingFieldsAllowed(row.missing_fields_allowed, `${label}.missing_fields_allowed`)
+  if (!(Date.parse(row.recorded_at) >= Date.parse(RESEARCH_MAINLINE_MISSING_FIELDS_EARLIEST_RECORDED_AT))) fail(`${label} EP86 事後補登最早寫入時間為 2027-01-08 14:00 Asia/Taipei`)
+  return allowed
+}
+
+/** @param {string[] | Set<string> | null | undefined} missingFieldsAllowed @param {{ episode: string, allowCrossPolicyCorrection: boolean, isCash?: boolean }} context @returns {Set<string> | null} */
+function resolveAuthorizedMissingFieldSet(missingFieldsAllowed, { episode, allowCrossPolicyCorrection, isCash = false }) {
+  if (missingFieldsAllowed === null || missingFieldsAllowed === undefined) return null
+  if (!allowCrossPolicyCorrection) fail('missing_fields_allowed 僅允許走事後更正補登路徑，平常發行不放寬')
+  if (episode !== RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE) fail(`missing_fields_allowed 只限 ${RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE} 事後補登，不得用於 ${episode}`)
+  if (isCash) fail('missing_fields_allowed 只支援 CLOSED_POSITIONS，不支援 CASH')
+  return new Set(normalizeMissingFieldsAllowed(missingFieldsAllowed instanceof Set ? [...missingFieldsAllowed] : missingFieldsAllowed, 'missing_fields_allowed'))
+}
 // OpenAPI 一次只給一個年度，每年 11 月就換成隔年。官網「歷年開休市日期」是同一份表，
 // 網址帶年度（https://www.twse.com.tw/zh/trading/holiday.html 的年度選單就是送這個參數）。
 export function twseHolidayScheduleYearUrl(year) {
@@ -146,6 +194,11 @@ export class ResearchMainlineStrategyError extends Error {
   }
 }
 
+/**
+ * @param {string} message
+ * @param {string | null} [code]
+ * @returns {never}
+ */
 function fail(message, code = null) {
   throw new ResearchMainlineStrategyError(message, code)
 }
@@ -168,6 +221,11 @@ function exactKeys(value, expected, label) {
   }
 }
 
+/**
+ * @param {unknown} value
+ * @param {string} label
+ * @returns {string}
+ */
 function nonEmptyString(value, label) {
   if (typeof value !== 'string' || !value.trim()) fail(`${label} 必須是非空字串`)
   return value
@@ -325,6 +383,10 @@ function holidayScheduleOriginals(value) {
   })
 }
 
+function loadEmergencyClosures() {
+  return Object.entries(readEmergencyClosures().closures)
+}
+
 export function parseResearchMainlineTradingCalendar(raw) {
   const bytes = typeof raw === 'string' ? Buffer.from(raw, 'utf8') : raw
   if (!(bytes instanceof Uint8Array)) fail('trading calendar 必須是原始 bytes')
@@ -365,6 +427,14 @@ export function parseResearchMainlineTradingCalendar(raw) {
     }
     if (years.size !== 1) fail('trading calendar 必須是單一年度的 TWSE 休市表')
   }
+  for (const [date, entry] of loadEmergencyClosures()) {
+    validateResearchMainlineDate(date, 'emergency_closures.date')
+    const reason = nonEmptyString(entry?.reason, `emergency_closures[${date}].reason`)
+    if (!years.has(Number(date.slice(0, 4)))) continue
+    if (trading.has(date)) fail(`trading calendar ${date} 同時被標成交易與臨時停市`)
+    closed.add(date)
+    if (!names.has(date)) names.set(date, reason)
+  }
   const calendar = Object.freeze({
     market: 'TWSE',
     sha256: researchMainlineSha256Bytes(bytes),
@@ -402,6 +472,25 @@ export function isResearchMainlineTradingDay(calendar, value) {
   return true
 }
 
+// Single canonical next-week trading-day resolution shared by execution window and receive format check.
+/** @param {{ selectionDate: string, calendar: any, calendarForYear?: ((year: number) => any) | null }} opts */
+export function resolveResearchMainlineNextWeekTradingDays({ selectionDate, calendar, calendarForYear = null }) {
+  assertTradingCalendar(calendar, 'FIRST_TRADING_DAY_OPEN calendar')
+  const monday = nextMondayAfter(selectionDate)
+  const tradingDates = []
+  const skipped = []
+  for (let offset = 0; offset < 5; offset += 1) {
+    const date = addCalendarDays(monday, offset)
+    const year = Number(date.slice(0, 4))
+    const cal = calendar.years.includes(year) || !calendarForYear
+      ? calendar
+      : assertTradingCalendar(calendarForYear(year), 'FIRST_TRADING_DAY_OPEN calendar')
+    if (isResearchMainlineTradingDay(cal, date)) tradingDates.push(date)
+    else skipped.push(date)
+  }
+  return { monday, friday: addCalendarDays(monday, 4), tradingDates, skipped }
+}
+
 // v1/v2 的 Friday 出場不回寫；v3 用同週最後一個 TWSE 交易日收盤。
 export function resolveResearchMainlineExecutionWindow({ selectionDate, entryTiming, exitRule = 'SAME_WEEK_FRIDAY_CLOSE', calendar = null }) {
   const monday = nextMondayAfter(selectionDate)
@@ -412,13 +501,7 @@ export function resolveResearchMainlineExecutionWindow({ selectionDate, entryTim
   if (entryTiming !== 'FIRST_TRADING_DAY_OPEN') fail(`未知 entry_timing：${entryTiming}`)
   assertTradingCalendar(calendar, 'FIRST_TRADING_DAY_OPEN calendar')
   if (exitRule === 'LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE') {
-    const tradingDates = []
-    const skipped = []
-    for (let offset = 0; offset < 5; offset += 1) {
-      const date = addCalendarDays(monday, offset)
-      if (isResearchMainlineTradingDay(calendar, date)) tradingDates.push(date)
-      else skipped.push(date)
-    }
+    const { tradingDates, skipped } = resolveResearchMainlineNextWeekTradingDays({ selectionDate, calendar })
     if (!tradingDates.length) fail(`${monday}(Mon)–${friday}(Fri) 全部休市：沒有可執行的開盤與收盤，不得選造價格`, 'CALENDAR_RULING_REQUIRED')
     return { entry_date: tradingDates[0], exit_date: tradingDates.at(-1), skipped_closed_dates: skipped }
   }
@@ -1145,11 +1228,33 @@ function validateCashCall(call, label) {
   return call
 }
 
-function validateV4NarrativeText(value, label) {
+/** @param {unknown} value @param {string} label @param {{ missingFieldName?: string | null, allowedMissing?: Set<string> | null }} [options] @returns {string} */
+function validateV4NarrativeText(value, label, { missingFieldName = null, allowedMissing = null } = {}) {
+  if (allowedMissing !== null && value === RESEARCH_MAINLINE_MISSING_FIELDS_MARKER) {
+    return (missingFieldName && allowedMissing.has(missingFieldName)) ? value : fail(`${label} 未獲准寫「沒有」`)
+  }
   const text = nonEmptyString(value, label).trim()
   if (text === '無') fail(`${label} 不得寫「無」`)
   if (text === '缺件' || /^缺件[\s：:]*$/u.test(text)) fail(`${label} 寫「缺件」必須帶原因`)
-  return value
+  if (allowedMissing !== null && (text === RESEARCH_MAINLINE_MISSING_FIELDS_MARKER || text === '不詳')) fail(`${label} 不得寫「${text}」`)
+  return /** @type {string} */ (value)
+}
+
+/** @param {unknown} value @param {string} label @returns {string} */
+function validateOwnerApprovedAtStrict(value, label) {
+  const text = nonEmptyString(value, label).trim()
+  const hm = /^(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2})$/u.exec(text)
+  if (hm) {
+    validateResearchMainlineDate(hm[1], label)
+    if (Number(hm[2]) > 23 || Number(hm[3]) > 59) fail(`${label} 時間不合法：${text}`)
+    return /** @type {string} */ (value)
+  }
+  const iso = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{3})?(Z|([+-])(\d{2}):(\d{2}))$/u.exec(text)
+  if (!iso) return fail(`${label} 必須是含時區的 ISO-8601 timestamp 或 YYYY-MM-DD HH:MM：${text}`)
+  validateResearchMainlineDate(iso[1], label)
+  if (Number(iso[2]) > 23 || Number(iso[3]) > 59 || Number(iso[4]) > 59) fail(`${label} 時間不合法：${text}`)
+  if (iso[5] !== 'Z' && (Number(iso[7]) > 23 || Number(iso[8]) > 59)) fail(`${label} 時區偏移不合法：${text}`)
+  return isoTimestamp(text, label)
 }
 
 function validateV4Url(value, label) {
@@ -1162,13 +1267,25 @@ function validateV4Url(value, label) {
   return value
 }
 
-function validateV4CandidatePool(pool, label) {
+/**
+ * @param {unknown} pool
+ * @param {string} label
+ * @param {{ allowedMissing?: Set<string> | null }} [options]
+ * @returns {Map<string, any>}
+ */
+function validateV4CandidatePool(pool, label, { allowedMissing = null } = {}) {
   if (!Array.isArray(pool) || pool.length < 2) {
-    fail(`${label} 至少要有 2 檔`)
+    if (allowedMissing !== null) {
+      const count = Array.isArray(pool) ? pool.length : 0
+      return fail(`${label} 至少要有 2 檔（目前 ${count} 檔，缺 ${2 - count} 檔）`)
+    }
+    return fail(`${label} 至少要有 2 檔`)
   }
+  /** @type {Map<string, any>} */
   const byId = new Map()
   let hasMops = false
   let hasPeer = false
+  let hasAllowedMissingDiscovery = false
   for (const [index, row] of pool.entries()) {
     const itemLabel = `${label}[${index}]`
     exactKeys(row, [
@@ -1183,25 +1300,41 @@ function validateV4CandidatePool(pool, label) {
     const stockId = String(row.stock_id ?? '')
     if (!/^\d{4,6}[A-Z]?$/u.test(stockId)) fail(`${itemLabel}.stock_id 不合法：${stockId}`)
     if (byId.has(stockId)) fail(`${label} 重複 stock_id：${stockId}`)
-    nonEmptyString(row.name, `${itemLabel}.name`)
+    ;(allowedMissing !== null ? validateV4NarrativeText : nonEmptyString)(row.name, `${itemLabel}.name`, { allowedMissing })
     if (!['TWSE', 'TPEx'].includes(row.market)) fail(`${itemLabel}.market 必須是 TWSE 或 TPEx`)
-    const src = nonEmptyString(row.discovery_source, `${itemLabel}.discovery_source`)
-    if (src.includes('下週有法說或公告')) hasMops = true
-    if (src.includes('同一條供應鏈')) hasPeer = true
-    if (typeof row.deep_dived !== 'boolean') fail(`${itemLabel}.deep_dived 必須是 boolean`)
+    if (allowedMissing !== null && row.discovery_source === RESEARCH_MAINLINE_MISSING_FIELDS_MARKER) {
+      if (!allowedMissing.has('discovery_source')) fail(`${itemLabel}.discovery_source 未獲准寫「沒有」`)
+      hasAllowedMissingDiscovery = true
+    } else {
+      const src = allowedMissing !== null
+        ? validateV4NarrativeText(row.discovery_source, `${itemLabel}.discovery_source`, { missingFieldName: 'discovery_source', allowedMissing })
+        : nonEmptyString(row.discovery_source, `${itemLabel}.discovery_source`)
+      if (src.includes('下週有法說或公告')) hasMops = true
+      if (src.includes('同一條供應鏈')) hasPeer = true
+    }
+    if (allowedMissing !== null && row.deep_dived === RESEARCH_MAINLINE_MISSING_FIELDS_MARKER) {
+      if (!allowedMissing.has('deep_dived')) fail(`${itemLabel}.deep_dived 未獲准寫「沒有」`)
+    } else if (typeof row.deep_dived !== 'boolean') {
+      fail(`${itemLabel}.deep_dived 必須是 boolean`)
+    }
     if (row.prior_week_return_pct !== null) {
       finiteNumber(row.prior_week_return_pct, `${itemLabel}.prior_week_return_pct`)
     }
-    validateV4NarrativeText(row.decision_reason, `${itemLabel}.decision_reason`)
+    validateV4NarrativeText(row.decision_reason, `${itemLabel}.decision_reason`, { allowedMissing })
     byId.set(stockId, row)
   }
-  if (!hasMops || !hasPeer) {
+  if ((!hasMops || !hasPeer) && !hasAllowedMissingDiscovery) {
     fail(`${label} 必須同時出現「下週有法說或公告」與「同一條供應鏈」兩種來源`)
   }
   return byId
 }
 
-function validateV4StockCall(call, label, { entryDate, exitDate, selectionDate, calendar, poolById }) {
+/**
+ * @param {any} call
+ * @param {string} label
+ * @param {{ entryDate: string, exitDate: string, selectionDate: string, calendar: any, poolById: Map<string, any>, allowedMissing?: Set<string> | null }} options
+ */
+function validateV4StockCall(call, label, { entryDate, exitDate, selectionDate, calendar, poolById, allowedMissing = null }) {
   exactKeys(call, [
     'kind',
     'stock_id',
@@ -1226,12 +1359,16 @@ function validateV4StockCall(call, label, { entryDate, exitDate, selectionDate, 
   if (call.kind !== 'STOCK') fail(`${label}.kind 必須是 STOCK`)
   const stockId = String(call.stock_id ?? '')
   if (!/^\d{4,6}[A-Z]?$/u.test(stockId)) fail(`${label}.stock_id 不合法：${stockId}`)
-  nonEmptyString(call.name, `${label}.name`)
+  ;(allowedMissing !== null ? validateV4NarrativeText : nonEmptyString)(call.name, `${label}.name`, { allowedMissing })
   if (!['TWSE', 'TPEx'].includes(call.market)) fail(`${label}.market 必須是 TWSE 或 TPEx`)
   if (call.editorial_label !== 'AMBUSH') fail(`${label}.editorial_label 必須是 AMBUSH`)
   const poolRow = poolById.get(stockId)
   if (!poolRow) fail(`${label} ${stockId} 不在候選池`)
-  if (poolRow.deep_dived !== true) fail(`${label} ${stockId} 在候選池的「完整研究過」必須是「是」`)
+  if (allowedMissing !== null && poolRow.deep_dived === RESEARCH_MAINLINE_MISSING_FIELDS_MARKER) {
+    if (!allowedMissing.has('deep_dived')) fail(`${label} ${stockId} 在候選池的 deep_dived 未獲准寫「沒有」`)
+  } else if (poolRow.deep_dived !== true) {
+    fail(`${label} ${stockId} 在候選池的「完整研究過」必須是「是」`)
+  }
   if (poolRow.name !== call.name || poolRow.market !== call.market) {
     fail(`${label} ${stockId} 名稱或市場與候選池不一致`)
   }
@@ -1255,28 +1392,33 @@ function validateV4StockCall(call, label, { entryDate, exitDate, selectionDate, 
   if (call.price_lane !== expectedLane) {
     fail(`${label}.price_lane=${call.price_lane} 與重算 ${recomputedPct}% 不符，應為 ${expectedLane}`)
   }
-  for (const field of [
-    'selection_reason',
-    'current_period_metrics',
-    'prior_period_metrics',
-    'next_week_catalyst',
-    'peer_comparison',
-    'invalidation',
-  ]) {
-    validateV4NarrativeText(call[field], `${label}.${field}`)
+  for (const field of ['selection_reason', 'current_period_metrics', 'prior_period_metrics', 'next_week_catalyst', 'peer_comparison', 'invalidation']) {
+    validateV4NarrativeText(call[field], `${label}.${field}`, { missingFieldName: ALLOWABLE_MISSING_FIELD_SET.has(field) ? field : null, allowedMissing })
   }
-  validateResearchMainlineDate(call.catalyst_date, `${label}.catalyst_date`)
-  if (call.catalyst_date < entryDate || call.catalyst_date > exitDate) {
-    fail(`${label}.catalyst_date=${call.catalyst_date} 必須落在下一週交易區間 ${entryDate}..${exitDate}`)
+  if (allowedMissing !== null && call.catalyst_date === RESEARCH_MAINLINE_MISSING_FIELDS_MARKER) {
+    if (!allowedMissing.has('catalyst_date')) fail(`${label}.catalyst_date 未獲准寫「沒有」`)
+  } else {
+    validateResearchMainlineDate(call.catalyst_date, `${label}.catalyst_date`)
+    if (call.catalyst_date < entryDate || call.catalyst_date > exitDate) {
+      fail(`${label}.catalyst_date=${call.catalyst_date} 必須落在下一週交易區間 ${entryDate}..${exitDate}`)
+    }
+    if (!isResearchMainlineTradingDay(calendar, call.catalyst_date)) {
+      fail(`${label}.catalyst_date=${call.catalyst_date} 是休市日，必須是下一週交易日`)
+    }
   }
-  if (!isResearchMainlineTradingDay(calendar, call.catalyst_date)) {
-    fail(`${label}.catalyst_date=${call.catalyst_date} 是休市日，必須是下一週交易日`)
+  if (allowedMissing !== null && call.catalyst_source_url === RESEARCH_MAINLINE_MISSING_FIELDS_MARKER) {
+    if (!allowedMissing.has('catalyst_source_url')) fail(`${label}.catalyst_source_url 未獲准寫「沒有」`)
+  } else {
+    validateV4Url(call.catalyst_source_url, `${label}.catalyst_source_url`)
   }
-  validateV4Url(call.catalyst_source_url, `${label}.catalyst_source_url`)
   return call
 }
 
-function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCrossPolicyCorrection = false } = {}) {
+/**
+ * @param {any} issuance
+ * @param {{ policy?: any, calendar?: any, allowCrossPolicyCorrection?: boolean, missingFieldsAllowed?: string[] | Set<string> | null }} [options]
+ */
+function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCrossPolicyCorrection = false, missingFieldsAllowed = null } = {}) {
   exactKeys(issuance, [
     'contract_version',
     'strategy_id',
@@ -1325,11 +1467,22 @@ function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCro
   if (!RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(issuance.selection_provenance.picker_channel)) {
     fail(`issuance.selection_provenance.picker_channel 必須是 ${RESEARCH_MAINLINE_V4_PICKER_CHANNELS.join(' 或 ')}`)
   }
-  nonEmptyString(issuance.selection_provenance.picker_model, 'issuance.selection_provenance.picker_model')
+  const isCashIssuance = Array.isArray(issuance.calls) && issuance.calls.some((call) => call?.kind === 'CASH')
+  const allowedMissing = resolveAuthorizedMissingFieldSet(missingFieldsAllowed, {
+    episode,
+    allowCrossPolicyCorrection,
+    isCash: isCashIssuance,
+  })
+  ;(allowedMissing !== null ? validateV4NarrativeText : nonEmptyString)(issuance.selection_provenance.picker_model, 'issuance.selection_provenance.picker_model', { allowedMissing })
   const approvedAt = nonEmptyString(issuance.selection_provenance.owner_approved_at, 'issuance.selection_provenance.owner_approved_at').trim()
-  // Major 4: Normal Friday issuance rejects '還沒'; correction backfills may
+  // Major 4: Normal Friday issuance rejects '還沒'; old correction backfills may
   // preserve '還沒' because consent is anchored in owner_corrections[].ruling.
-  if (approvedAt === '還沒' && !allowCrossPolicyCorrection) fail('本人說好為「還沒」，不得發行')
+  // The EP86 missing-fields backfill path strictly requires a real approval timestamp.
+  if (allowedMissing !== null) {
+    validateOwnerApprovedAtStrict(issuance.selection_provenance.owner_approved_at, 'issuance.selection_provenance.owner_approved_at')
+  } else if (approvedAt === '還沒' && !allowCrossPolicyCorrection) {
+    fail('本人說好為「還沒」，不得發行')
+  }
   nonNegativeInteger(issuance.selection_provenance.revision, 'issuance.selection_provenance.revision')
   isoTimestamp(issuance.selection_provenance.received_at, 'issuance.selection_provenance.received_at')
   if (typeof issuance.selection_provenance.issued_at_inferred !== 'boolean') {
@@ -1403,7 +1556,7 @@ function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCro
     }
   }
 
-  const poolById = validateV4CandidatePool(issuance.candidate_pool, 'issuance.candidate_pool')
+  const poolById = validateV4CandidatePool(issuance.candidate_pool, 'issuance.candidate_pool', { allowedMissing })
 
   if (!Array.isArray(issuance.calls) || issuance.calls.length < 1) {
     fail('issuance.calls 至少要有一筆 STOCK 或一筆 CASH')
@@ -1426,6 +1579,7 @@ function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCro
         selectionDate: issuance.selection_date,
         calendar,
         poolById,
+        allowedMissing,
       })
       if (seen.has(String(call.stock_id))) fail(`issuance.calls 重複 stock_id：${call.stock_id}`)
       seen.add(String(call.stock_id))
@@ -1516,9 +1670,16 @@ function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCro
   return issuance
 }
 
-export function validateResearchMainlineIssuance(issuance, { policy = null, calendar = null, allowCrossPolicyCorrection = false } = {}) {
+/**
+ * @param {any} issuance
+ * @param {{ policy?: any, calendar?: any, allowCrossPolicyCorrection?: boolean, missingFieldsAllowed?: string[] | Set<string> | null }} [options]
+ */
+export function validateResearchMainlineIssuance(issuance, { policy = null, calendar = null, allowCrossPolicyCorrection = false, missingFieldsAllowed = null } = {}) {
   if (isObject(issuance) && issuance.contract_version === RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4) {
-    return validateIssuanceV4(issuance, { policy, calendar, allowCrossPolicyCorrection })
+    return validateIssuanceV4(issuance, { policy, calendar, allowCrossPolicyCorrection, missingFieldsAllowed })
+  }
+  if (missingFieldsAllowed !== null && missingFieldsAllowed !== undefined) {
+    fail('missing_fields_allowed 只適用於 v4 發行檔')
   }
   exactKeys(issuance, [
     'contract_version',
@@ -1759,11 +1920,16 @@ export function assertNoIssuanceTerminalTiming({ episode, airDate, selectionDate
   }
 }
 
+/**
+ * @param {any} settlement
+ * @param {{ issuance?: any, priceEvidence?: any, calendar?: any, allowCrossPolicyCorrection?: boolean, missingFieldsAllowed?: string[] | Set<string> | null }} [options]
+ */
 export function validateResearchMainlineSettlement(settlement, {
   issuance = null,
   priceEvidence = null,
   calendar = null,
   allowCrossPolicyCorrection = false,
+  missingFieldsAllowed = null,
 } = {}) {
   exactKeys(settlement, [
     'contract_version',
@@ -1818,7 +1984,7 @@ export function validateResearchMainlineSettlement(settlement, {
     if (issuance === null) {
       // Pure schema validation is allowed; CLI/bundle validation always supplies the issuance.
     } else {
-      validateResearchMainlineIssuance(issuance, { calendar, allowCrossPolicyCorrection })
+      validateResearchMainlineIssuance(issuance, { calendar, allowCrossPolicyCorrection, missingFieldsAllowed })
       if (
         settlement.episode !== issuance.episode
         || settlement.cohort_kind !== issuance.cohort_kind
@@ -2030,13 +2196,34 @@ function validateCorrections(index, previous) {
     const hasPublishedPicks = Object.hasOwn(row, 'published_picks_ref')
     const hasReceivedReview = Object.hasOwn(row, 'received_review_ref')
     const hasPublishedCodeCheck = Object.hasOwn(row, 'published_picks_code_check')
+    const missingBackfillKeys = [
+      'missing_fields_allowed',
+      'backfill_kind',
+      'received_original_ref',
+      'broadcast_card_ref',
+      'published_audio_metadata_ref',
+    ]
+    const hasAnyMissingBackfill = missingBackfillKeys.some((key) => Object.hasOwn(row, key))
     exactKeys(row, [
       'episode', 'sequence', 'replaces_settlement_ref', 'issuance_ref', 'settlement_ref',
       'status', 'ruling', 'recorded_at', 'issuance_produced_at', 'issued_at_simulated',
       ...(hasPublishedPicks ? ['published_picks_ref'] : []),
       ...(hasReceivedReview ? ['received_review_ref'] : []),
       ...(hasPublishedCodeCheck ? ['published_picks_code_check'] : []),
+      ...(hasAnyMissingBackfill ? missingBackfillKeys : []),
     ], label)
+    if (hasAnyMissingBackfill) {
+      validateMissingFieldsCorrectionRowEligibility(row, label)
+      /** @type {Set<string>} */
+      const evidencePathSet = new Set()
+      for (const evLabel of ['received_original_ref', 'broadcast_card_ref', 'published_audio_metadata_ref']) {
+        validateArtifactRef(row[evLabel], `${label}.${evLabel}`)
+        const normalized = row[evLabel].path.split('/').filter((part) => part && part !== '.').join('/')
+        if (normalized !== row[evLabel].path) fail(`${label}.${evLabel}.path 必須是正規化相對路徑：${row[evLabel].path}`)
+        evidencePathSet.add(normalized)
+      }
+      if (evidencePathSet.size !== 3) fail(`${label} 三份證據路徑必須互不相同`)
+    }
     if (hasPublishedPicks !== hasReceivedReview) {
       fail(`${label} published_picks_ref 與 received_review_ref 必須同時出現`)
     }
@@ -2213,6 +2400,18 @@ export function mainlineReviewMetrics(entries, settlementsByPath) {
   }
 }
 
+/**
+ * @param {any} review
+ * @param {{
+ *   entries?: any[],
+ *   settlementsByPath?: Map<string, any>,
+ *   priceEvidenceBySettlementPath?: Map<string, any> | null,
+ *   issuancesByPath?: Map<string, any>,
+ *   policiesByPath?: Map<string, any>,
+ *   calendarsByIssuancePath?: Map<string, any>,
+ *   correctionOptionsByIssuancePath?: Map<string, { allowCrossPolicyCorrection: boolean, missingFieldsAllowed: string[] | null }>,
+ * }} [options]
+ */
 export function validateResearchMainlineReview(review, {
   entries = [],
   settlementsByPath = new Map(),
@@ -2220,6 +2419,7 @@ export function validateResearchMainlineReview(review, {
   issuancesByPath = new Map(),
   policiesByPath = new Map(),
   calendarsByIssuancePath = new Map(),
+  correctionOptionsByIssuancePath = new Map(),
 } = {}) {
   exactKeys(review, [
     'contract_version',
@@ -2375,10 +2575,17 @@ export function validateResearchMainlineReview(review, {
           && priceEvidence === null) {
         fail(`review 缺已驗官方價格 resolver：${entry.settlement_ref.path}`)
       }
+      const correctionOpts = entry.issuance_ref
+        ? correctionOptionsByIssuancePath.get(entry.issuance_ref.path) ?? null
+        : null
       validateResearchMainlineSettlement(settlement, {
         issuance,
         priceEvidence,
         calendar: entry.issuance_ref ? calendarsByIssuancePath.get(entry.issuance_ref.path) ?? null : null,
+        ...(correctionOpts ? {
+          allowCrossPolicyCorrection: correctionOpts.allowCrossPolicyCorrection,
+          missingFieldsAllowed: correctionOpts.missingFieldsAllowed,
+        } : {}),
       })
       if (issuance !== null) issuedPolicyRefs.push(issuance.policy_ref)
       if (latestSettlementAt === null || Date.parse(settlement.settled_at) > Date.parse(latestSettlementAt)) {
@@ -2459,6 +2666,17 @@ export function fourWeekReviewDebt(index, sequence) {
   return { warnings, unsettledEpisodes }
 }
 
+/**
+ * @param {{
+ *   index: any,
+ *   issuancesByPath?: Map<string, any>,
+ *   settlementsByPath?: Map<string, any>,
+ *   reviewsByPath?: Map<string, any>,
+ *   policiesByPath?: Map<string, any>,
+ *   calendarsByIssuancePath?: Map<string, any>,
+ *   correctionOptionsByIssuancePath?: Map<string, { allowCrossPolicyCorrection: boolean, missingFieldsAllowed: string[] | null }>,
+ * }} options
+ */
 export function enforceResearchMainlineFourWeekReview({
   index,
   issuancesByPath = new Map(),
@@ -2466,6 +2684,7 @@ export function enforceResearchMainlineFourWeekReview({
   reviewsByPath = new Map(),
   policiesByPath = new Map(),
   calendarsByIssuancePath = new Map(),
+  correctionOptionsByIssuancePath = new Map(),
 }) {
   validateResearchMainlineIndex(index)
   const weekly = effectiveMainlineEntries(index).filter((entry) => entry.cohort_kind === 'WEEKLY')
@@ -2501,6 +2720,7 @@ export function enforceResearchMainlineFourWeekReview({
       issuancesByPath,
       policiesByPath,
       calendarsByIssuancePath,
+      correctionOptionsByIssuancePath,
     })
     if (review.range.start_sequence !== start || review.range.end_sequence !== end) {
       fail(`review artifact range 與 index ${start}-${end} 不一致`)

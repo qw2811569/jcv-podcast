@@ -72,6 +72,8 @@ class TickTests(unittest.TestCase):
                             candidate_path=str(directory), complete=True, sources=sources)))
                     return {'status':'DELIVERED'}
                 def child(argv, **kwargs):
+                    if Path(argv[1]).name == 'check-drive-receive-ambush-format.mjs':
+                        return subprocess.CompletedProcess(argv, 0, b'{"status":"FORMAT_OK","count":0,"message":""}')
                     if Path(argv[1]).name == 'send-ops-alert.mjs':
                         alerts.append(argv[-1])
                         return subprocess.CompletedProcess(argv, 0, b'{"action":"notified"}')
@@ -346,7 +348,10 @@ class TickTests(unittest.TestCase):
                 'podcast/tools/lib/telegram-channel-config.mjs',
                 'podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
                 'podcast/tools/lib/drive-candidate-delivery.mjs',
-                'podcast/tools/lib/drive-candidate-diagnostics.mjs']
+                'podcast/tools/lib/drive-candidate-diagnostics.mjs',
+                'podcast/tools/check-drive-receive-ambush-format.mjs',
+                'podcast/tools/lib/research-mainline-writer-picks.mjs',
+                'podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py']
             rows=[]
             for rel in required:
                 path=root/rel
@@ -381,12 +386,30 @@ class TickTests(unittest.TestCase):
                     for missing in ('podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
                                     'podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
                                     'podcast/tools/lib/drive_api_uploader.py','podcast/tools/send-ops-alert.mjs',
-                                    'podcast/tools/lib/telegram-transport.mjs','podcast/tools/lib/telegram-channel-config.mjs'):
+                                    'podcast/tools/lib/telegram-transport.mjs','podcast/tools/lib/telegram-channel-config.mjs',
+                                    'podcast/tools/check-drive-receive-ambush-format.mjs',
+                                    'podcast/tools/lib/research-mainline-writer-picks.mjs',
+                                    'podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py'):
                         reduced=json.loads(sealed);reduced['files']=[r for r in rows if r['path']!=missing]
                         manifest.write_text(json.dumps(reduced))
                         reduced_env={**env,'PODCAST_VM_MANIFEST_SHA256':hashlib.sha256(manifest.read_bytes()).hexdigest()}
                         with self.assertRaisesRegex(ValueError,'RUNTIME_REQUIRED_PIN_MISSING'):m.verify_release(contract_path,reduced_env)
                     manifest.write_bytes(sealed)
+                    # Blocker #2: missing or corrupt ambush-picks-v1.0.3.py stops at verify_release with rc=2.
+                    checker=root/'podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+                    orig_checker=checker.read_bytes()
+                    for broken in (None, orig_checker+b'#tampered'):
+                        if broken is None: checker.unlink()
+                        else: checker.write_bytes(broken)
+                        import contextlib, io
+                        out=io.StringIO()
+                        with patch.dict(os.environ, env, clear=False), contextlib.redirect_stdout(out):
+                            rc=m.main(['--runtime-contract', str(contract_path)])
+                        parsed=json.loads(out.getvalue())
+                        self.assertEqual(rc, 2)
+                        self.assertEqual((parsed['status'], parsed['stage'], parsed['reason'], parsed['notification']),
+                                         ('STOPPED', 'verify_release', 'RUNTIME_SOURCE_PIN_MISMATCH', 'unverified_contract'))
+                    checker.write_bytes(orig_checker)
                     with self.assertRaisesRegex(ValueError,'MANIFEST_PIN_MISMATCH'):m.verify_release(contract_path,{})
                     contract_path.write_text(contract_path.read_text()+' ')
                     with self.assertRaisesRegex(ValueError,'SOURCE_PIN_MISMATCH'):m.verify_release(contract_path,env)
@@ -720,5 +743,404 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
                 else:
                     self.assertNotIn('notification',value)
                     self.assertNotIn('stopped_rounds',value)
+
+    def test_ambush_receive_format_ten_scenarios_and_cli_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve(); m,c,_=self.fixture(root)
+            podcast,rec,cand=Path(c['podcast_dir']),Path(c['received_root']),Path(c['candidate_root'])
+            ep,air='ep902','2027-01-08'
+            reg_path=podcast/'episode-registry.json'
+            def set_reg(status='in_production'):
+                reg_path.write_text(json.dumps({'active_episode':ep,'episodes':{ep:{'episode':902,'air_date':air,'slot_type':'fri','status':status}}}))
+            set_reg('in_production')
+            def put_rev(rev, file_names, complete=None):
+                d=rec/ep/f'r{rev}'; d.mkdir(parents=True,exist_ok=True)
+                files=[]
+                for name in file_names:
+                    raw=f'content-{rev}-{name}'.encode()
+                    (d/name).write_bytes(raw)
+                    files.append({'name':name,'path':str(d/name),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()})
+                if complete is None: complete=len(file_names)==3
+                rp=d/'receipt.json'
+                rp.write_text(json.dumps({'episode':ep,'revision':rev,'complete':complete,'files':files}))
+                return {'revision':rev,'receipt':str(rp),'complete':complete}
+            def mark_delivered(rev):
+                d=cand/ep/f'r{rev}'; d.mkdir(parents=True,exist_ok=True)
+                (d/'delivery-state.json').write_text(json.dumps({'status':'DELIVERED','episode':ep,'revision':rev,'complete':True}))
+            class Drive:
+                def close(self): pass
+            sent,channel=[],['notified']
+            def fake_alert(title, body):
+                if channel[0]=='notified': sent.append((title,body))
+                return channel[0]
+            def run_case(revs, fmt_map, *, deliver_fn=None, when='2027-01-08T16:00:00+08:00'):
+                complete_revs=[r for r in revs if r['complete']]
+                latest=complete_revs[-1]['revision'] if complete_revs else None
+                newer_inc=any(not r['complete'] and (latest is None or r['revision']>latest) for r in revs)
+                reason='NO_UNAMBIGUOUS_COMPLETE_REVISION' if latest is None else ('OLDER_COMPLETE_NEWER_INCOMPLETE' if newer_inc else 'LATEST_COMPLETE')
+                sel={'episode':ep,'selection_reason':reason,'selected_revision':latest,'latest_seen_revision':revs[-1]['revision'],
+                     'latest_complete_revision':latest,'ready_receipts':[],'revisions':revs}
+                seen=[]
+                def fmt(contract,episode,revision,air_date):
+                    seen.append(revision); return fmt_map[revision]
+                calls=[]
+                def d_fn(argv):
+                    calls.append(argv)
+                    return deliver_fn(argv) if deliver_fn else {'status':'DELIVERED'}
+                now=dt.datetime.fromisoformat(when)
+                orig=m.run_tick
+                def wrapped(contract,path,trace):
+                    return orig(contract,path,now=now,drive_factory=Drive,discover=lambda *a:sel,
+                                deliver=d_fn,format_checker=fmt,ambush_alert=fake_alert,trace=trace)
+                rc,out=self.run_main(m,c,wrapped)
+                return rc,json.loads(out),seen,calls
+            state_file=Path(c['state_root'])/'ambush-last-sent'/f'{ep}.json'
+            all3=['broadcast-script.md','title-and-description.md','candidate-review.md']
+            r1=put_rev(1,all3)
+            # 1. Valid -> quiet
+            rc,res,seen,_=run_case([r1],{1:{'status':'FORMAT_OK','count':0,'message':''}})
+            self.assertEqual((rc,seen,len(sent)),(0,[1],0)); self.assertFalse(state_file.exists())
+            # 2. Errors -> send once, repeat -> quiet
+            msg1='第 1 輪偷偷埋伏有 2 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9991」，應該「有效代碼」'
+            rc,res,_,_=run_case([r1],{1:{'status':'FORMAT_ERROR','count':2,'message':msg1}})
+            self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'notified',1))
+            self.assertEqual(json.loads(state_file.read_text()),{'message':msg1})
+            rc,res,_,_=run_case([r1],{1:{'status':'FORMAT_ERROR','count':2,'message':msg1}})
+            self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'quiet',1))
+            # 3. Newer round partial fix -> send updated once
+            r2=put_rev(2,all3)
+            msg2='第 2 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.進場理由：寫了「空白」，應該「填寫理由」'
+            rc,res,_,_=run_case([r1,r2],{2:{'status':'FORMAT_ERROR','count':1,'message':msg2}})
+            self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'notified',2))
+            self.assertEqual(json.loads(state_file.read_text()),{'message':msg2})
+            # 4. Newer round all fixed -> quiet, last-sent untouched
+            r3=put_rev(3,all3)
+            rc,res,_,_=run_case([r1,r2,r3],{3:{'status':'FORMAT_OK','count':0,'message':''}})
+            self.assertEqual((rc,len(sent)),(0,2))
+            self.assertEqual(json.loads(state_file.read_text()),{'message':msg2})
+            # 5. Tool error -> send once; recover with errors -> send format alert
+            r4=put_rev(4,all3)
+            rc,res,_,_=run_case([r1,r2,r3,r4],{4:{'status':'TOOL_ERROR','error_code':'TOOL_TIMEOUT'}})
+            self.assertEqual((rc,len(sent)),(0,3))
+            self.assertIn('第 4 輪：檢查格式的工具跑不起來（TOOL_TIMEOUT）',sent[-1][1])
+            msg4='第 4 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9992」，應該「有效代碼」'
+            rc,res,_,_=run_case([r1,r2,r3,r4],{4:{'status':'FORMAT_ERROR','count':1,'message':msg4}})
+            self.assertEqual((rc,len(sent)),(0,4)); self.assertEqual(sent[-1][1],f'{msg4}\n（16:00 檢查）')
+            # 6. No channel / disabled -> no save; restored -> send
+            r5=put_rev(5,all3)
+            msg5='第 5 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9993」，應該「有效代碼」'
+            for ch in ('no_channel','disabled'):
+                channel[0]=ch
+                rc,res,_,_=run_case([r1,r2,r3,r4,r5],{5:{'status':'FORMAT_ERROR','count':1,'message':msg5}})
+                self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,ch,4))
+                self.assertEqual(json.loads(state_file.read_text()),{'message':msg4})
+            channel[0]='notified'
+            rc,res,_,_=run_case([r1,r2,r3,r4,r5],{5:{'status':'FORMAT_ERROR','count':1,'message':msg5}})
+            self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'notified',5))
+            # 7. Empty r7 and partial 2-file r8 -> evaluate r6 (latest with review)
+            r6=put_rev(6,all3)
+            r7_empty=put_rev(7,[],complete=False)
+            r8_part=put_rev(8,['broadcast-script.md','title-and-description.md'],complete=False)
+            rc,res,seen,_=run_case([r6,r7_empty,r8_part],{6:{'status':'FORMAT_OK','count':0,'message':''}})
+            self.assertEqual((rc,seen,len(sent)),(0,[6],5))
+            # 8. Published + r9 > delivered r6 -> send once, no deliver, exit 0, repeat -> quiet
+            set_reg('published'); mark_delivered(6)
+            r9=put_rev(9,all3)
+            rc,res,seen,calls=run_case([r6,r9],{9:{'status':'FORMAT_OK','count':0,'message':''}},
+                                       deliver_fn=lambda a:{'status':'PUBLISHED_ALREADY_DELIVERED'})
+            self.assertEqual((rc,res['status'],seen,len(sent)),(0,'RECEIVED_AFTER_PUBLISH',[9],6))
+            self.assertTrue(all('--revision' in a and a[a.index('--revision')+1]!='9' for a in calls))
+            self.assertIn('已上架，第 9 輪原件已存、不會換掉播出內容',sent[-1][1])
+            rc,res,_,_=run_case([r6,r9],{9:{'status':'FORMAT_OK','count':0,'message':''}},
+                                deliver_fn=lambda a:{'status':'PUBLISHED_ALREADY_DELIVERED'})
+            self.assertEqual((rc,res['status'],len(sent)),(0,'RECEIVED_AFTER_PUBLISH',6))
+            # 9. Published + delivered r6 + no newer -> exit 0, quiet
+            sent_before=len(sent)
+            rc,res,seen,calls=run_case([r6],{6:{'status':'FORMAT_OK','count':0,'message':''}},
+                                       deliver_fn=lambda a:{'status':'PUBLISHED_ALREADY_DELIVERED'})
+            self.assertEqual((rc,res['status'],len(sent)),(0,'PUBLISHED_ALREADY_DELIVERED',sent_before))
+            # 10. Real checker wrapper: 16 errors -> header 16, 12 lines + 另外還有 4 處, <=3400 chars
+            fake_tool=podcast/'fake-ambush.py'
+            errs=[{'code':'FORMAT','field':f'欄位{i}','got':f'錯{i}','expected':f'對{i}'} for i in range(1,17)]
+            fake_tool.write_text('import sys\nprint(' + repr(json.dumps({'ok':False,'errors':errs,'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False)) + ')\nsys.exit(1)\n')
+            cal=podcast/ep/f'research-mainline-trading-calendar-{air}.json'; cal.parent.mkdir(parents=True,exist_ok=True)
+            cal.write_text(json.dumps({'stat':'ok','queryYear':2027,'date':'20270101','title':'116 年市場開休市日期','fields':['日期','名稱','說明'],'data':[['2027-01-01','中華民國開國紀念日','放假一日']],'total':1}))
+            r10=put_rev(10,all3)
+            checker_cli=Path(__file__).with_name('check-drive-receive-ambush-format.mjs')
+            proc=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                 '--episode',ep,'--revision','10','--air-date',air,'--checker-tool',str(fake_tool.relative_to(podcast))],
+                                capture_output=True,text=True,check=True)
+            parsed=json.loads(proc.stdout)
+            self.assertEqual(parsed['status'],'FORMAT_ERROR',parsed)
+            lines=parsed['message'].splitlines()
+            self.assertEqual(parsed['status'],'FORMAT_ERROR')
+            self.assertEqual(parsed['count'],16)
+            self.assertIn('16 處',lines[0])
+            self.assertEqual(len(lines),14)
+            self.assertEqual(lines[-1],'另外還有 4 處')
+            self.assertLessEqual(len(parsed['message']),3400)
+            # Fixed CLI error code
+            bad=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                '--episode',ep,'--revision','bad','--air-date',air],capture_output=True,text=True)
+            self.assertEqual(bad.returncode,1)
+            self.assertEqual(bad.stderr.strip(),'AMBUSH_FORMAT_CLI_ERROR INVALID_REVISION')
+
+    def test_ambush_round4_regressions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve(); m,c,_=self.fixture(root)
+            podcast=self.fake_alert(c)
+            rec,cand=Path(c['received_root']),Path(c['candidate_root'])
+            ep,air='ep903','2027-01-08'
+            (podcast/'episode-registry.json').write_text(json.dumps({'active_episode':ep,'episodes':{ep:{'episode':903,'air_date':air,'slot_type':'fri','status':'in_production'}}}))
+            sent_log=podcast/'sent'
+            def sent_rows():
+                return [json.loads(line) for line in sent_log.read_text().splitlines()] if sent_log.exists() else []
+            def put_rev(rev, file_names, review_text=None, complete=None):
+                d=rec/ep/f'r{rev}'; d.mkdir(parents=True,exist_ok=True)
+                files=[]
+                for name in file_names:
+                    raw=(review_text if name=='candidate-review.md' and review_text is not None else f'body-{rev}-{name}').encode('utf-8')
+                    (d/name).write_bytes(raw)
+                    files.append({'name':name,'path':str(d/name),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()})
+                if complete is None: complete=len(file_names)==3
+                rp=d/'receipt.json'
+                rp.write_text(json.dumps({'episode':ep,'revision':rev,'complete':complete,'files':files}))
+                return {'revision':rev,'receipt':str(rp),'complete':complete}
+            class Drive:
+                def close(self): pass
+            def run_at(when, revs, fmt_map, *, ambush_alert=None):
+                comp=[r for r in revs if r['complete']]
+                latest=comp[-1]['revision'] if comp else None
+                newer_inc=any(not r['complete'] and (latest is None or r['revision']>latest) for r in revs)
+                reason='NO_UNAMBIGUOUS_COMPLETE_REVISION' if latest is None else ('OLDER_COMPLETE_NEWER_INCOMPLETE' if newer_inc else 'LATEST_COMPLETE')
+                sel={'episode':ep,'selection_reason':reason,'selected_revision':latest,'latest_seen_revision':revs[-1]['revision'],
+                     'latest_complete_revision':latest,'ready_receipts':[],'revisions':revs}
+                seen=[]
+                def fmt(contract,episode,revision,air_date):
+                    seen.append(revision); return fmt_map[revision]
+                now=dt.datetime.fromisoformat(when)
+                res=m.run_tick(c,root/'contract.json',now=now,drive_factory=Drive,discover=lambda *a:sel,
+                               deliver=lambda a:{'status':'DELIVERED'},format_checker=fmt,ambush_alert=ambush_alert)
+                return res,seen
+            all3=['broadcast-script.md','title-and-description.md','candidate-review.md']
+            r1=put_rev(1,all3)
+            msg_a='第 1 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 本人說好：缺欄'
+            msg_b='第 1 輪：檢查格式的工具跑不起來（TOOL_TIMEOUT）'
+            # Blocker 1: real sendOpsAlert A -> B -> A sends 3 messages with （HH:MM 檢查）, state excludes it
+            state_file=Path(c['state_root'])/'ambush-last-sent'/f'{ep}.json'
+            for ts,fmt_res,want_n,hhmm in (
+                ('2027-01-08T16:00:00+08:00',{'status':'FORMAT_ERROR','count':1,'message':msg_a},1,'16:00'),
+                ('2027-01-08T16:05:00+08:00',{'status':'TOOL_ERROR','error_code':'TOOL_TIMEOUT'},2,'16:05'),
+                ('2027-01-08T16:10:00+08:00',{'status':'FORMAT_ERROR','count':1,'message':msg_a},3,'16:10'),
+                ('2027-01-08T16:15:00+08:00',{'status':'FORMAT_ERROR','count':1,'message':msg_a},3,'16:15'),
+                ('2027-01-08T16:20:00+08:00',{'status':'FORMAT_ERROR','count':1,'message':msg_a},3,'16:20'),
+            ):
+                res,_=run_at(ts,[r1],{1:fmt_res})
+                self.assertEqual(len(sent_rows()),want_n)
+                if want_n in (1,3) and hhmm!='16:15' and hhmm!='16:20':
+                    self.assertTrue(sent_rows()[-1]['body'].endswith(f'（{hhmm} 檢查）'))
+            self.assertNotIn('檢查）',json.loads(state_file.read_text())['message'])
+            # Blocker 1: deduped does NOT save state, next tick retries
+            r1d=put_rev(2,all3)
+            msg_d='第 2 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 本人說好：缺欄'
+            res,_=run_at('2027-01-08T16:25:00+08:00',[r1d],{2:{'status':'FORMAT_ERROR','count':1,'message':msg_d}},ambush_alert=lambda t,b:'deduped')
+            self.assertEqual(res.get('ambush_notice'),'deduped')
+            self.assertEqual(json.loads(state_file.read_text())['message'],msg_a)
+            res,_=run_at('2027-01-08T16:30:00+08:00',[r1d],{2:{'status':'FORMAT_ERROR','count':1,'message':msg_d}})
+            self.assertEqual(res.get('ambush_notice'),'notified')
+            self.assertEqual(json.loads(state_file.read_text())['message'],msg_d)
+            # Major 1: r2 complete w/ error + r3 partial (title + review OK) -> reports r2; once r3 complete OK -> quiet
+            sent_before=len(sent_rows())
+            r3_part=put_rev(3,['title-and-description.md','candidate-review.md'],complete=False)
+            res,seen=run_at('2027-01-08T16:35:00+08:00',[r1d,r3_part],
+                            {2:{'status':'FORMAT_ERROR','count':1,'message':'第 2 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 失效條件：缺欄'},
+                             3:{'status':'FORMAT_OK','count':0,'message':''}})
+            self.assertEqual((seen,len(sent_rows())),([2,3],sent_before+1))
+            self.assertIn('失效條件',sent_rows()[-1]['body'])
+            r3_full=put_rev(3,all3,complete=True)
+            res,seen=run_at('2027-01-08T16:40:00+08:00',[r1d,r3_full],{3:{'status':'FORMAT_OK','count':0,'message':''}})
+            self.assertEqual((seen,len(sent_rows())),([3],sent_before+1))
+            # Blocker 2: NO episode calendar -> shared-rules.json archived 2027 (2027-01-08) & 2026 (2026-12-25) work
+            real_v103=Path(__file__).resolve().parents[1]/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+            tool_copy=podcast/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'; tool_copy.parent.mkdir(parents=True,exist_ok=True)
+            tool_copy.write_bytes(real_v103.read_bytes())
+            checker_cli=Path(__file__).with_name('check-drive-receive-ambush-format.mjs')
+            no_approved='## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 空手原因：無\n'
+            for idx,date_str in ((4,'2027-01-08'),(5,'2026-12-25')):
+                put_rev(idx,['candidate-review.md'],review_text=no_approved,complete=False)
+                p=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                  '--episode',ep,'--revision',str(idx),'--air-date',date_str],capture_output=True,text=True,check=True)
+                out=json.loads(p.stdout)
+                self.assertEqual(out['status'],'FORMAT_ERROR',out)
+                self.assertIn('本人說好',out['message'])
+            # Minor 1: exit code / JSON mismatches -> TOOL_EXIT_MISMATCH
+            for idx,(rc_val,payload) in enumerate((
+                (2,{'ok':False,'errors':[{'code':'FORMAT','field':'x','got':'a','expected':'b'}],'record':{}}),
+                (0,{'ok':False,'errors':[{'code':'FORMAT','field':'x','got':'a','expected':'b'}],'record':{}}),
+                (1,{'ok':True,'errors':[],'record':{}}),
+            ),start=6):
+                ft=podcast/f'bad-exit-{idx}.py'
+                ft.write_text('import sys\nprint('+repr(json.dumps(payload))+f')\nsys.exit({rc_val})\n')
+                put_rev(idx,['candidate-review.md'],complete=False)
+                p=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                  '--episode',ep,'--revision',str(idx),'--air-date','2027-01-08',
+                                  '--checker-tool',str(ft.relative_to(podcast))],capture_output=True,text=True,check=True)
+                self.assertEqual(json.loads(p.stdout),{'status':'TOOL_ERROR','error_code':'TOOL_EXIT_MISMATCH'})
+            # Minor 2: line > 300 chars truncated with …
+            long_val='長'*400
+            ft_long=podcast/'long-line.py'
+            ft_long.write_text('import sys\nprint('+repr(json.dumps({'ok':False,'errors':[{'code':'FORMAT','field':'欄位','got':long_val,'expected':'短'}],'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False))+')\nsys.exit(1)\n')
+            put_rev(9,['candidate-review.md'],complete=False)
+            p=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                              '--episode',ep,'--revision','9','--air-date','2027-01-08',
+                              '--checker-tool',str(ft_long.relative_to(podcast))],capture_output=True,text=True,check=True)
+            out_long=json.loads(p.stdout)
+            bullet=out_long['message'].splitlines()[1]
+            self.assertLessEqual(len(bullet),300)
+            self.assertTrue(bullet.endswith('…'))
+            # Round 5: Blocker 1 (_is_valid_published_today rejects missing/wrong episode), Major 4 (same field diff expected kept), Minor 2 (unknown status -> BAD_STATUS, deliver continues)
+            self.assertFalse(m._is_valid_published_today({'episodes':{ep:{'status':'published','air_date':air}}},ep,air))
+            self.assertFalse(m._is_valid_published_today({'episodes':{ep:{'status':'published','air_date':air,'episode':904}}},ep,air))
+            self.assertTrue(m._is_valid_published_today({'episodes':{ep:{'status':'published','air_date':air,'episode':903}}},ep,air))
+            (podcast/'episode-registry.json').write_text(json.dumps({'active_episode':ep,'episodes':{ep:{'air_date':air,'slot_type':'fri','status':'published'}}}))
+            d_calls=[]
+            r10=put_rev(10,all3)
+            sel10={'episode':ep,'selection_reason':'LATEST_COMPLETE','selected_revision':10,'latest_seen_revision':10,'latest_complete_revision':10,'ready_receipts':[],'revisions':[r10]}
+            res_missing_ep=m.run_tick(c,root/'contract.json',now=dt.datetime.fromisoformat('2027-01-08T16:45:00+08:00'),
+                                      drive_factory=Drive,discover=lambda *a:sel10,
+                                      deliver=lambda a:(d_calls.append(a) or {'status':'STOPPED','reason':'CANDIDATE_IDENTITY_OR_RECORDING_CHANGED'}),
+                                      format_checker=lambda *a:{'status':'FORMAT_OK','count':0,'message':''})
+            self.assertEqual((len(d_calls),res_missing_ep['status']),(1,'STOPPED'))
+            # Minor 2: unrecognized format_checker status -> notified BAD_STATUS, delivery continues
+            (podcast/'episode-registry.json').write_text(json.dumps({'active_episode':ep,'episodes':{ep:{'episode':903,'air_date':air,'slot_type':'fri','status':'in_production'}}}))
+            alerts_m2=[]
+            res_weird=m.run_tick(c,root/'contract.json',now=dt.datetime.fromisoformat('2027-01-08T16:50:00+08:00'),
+                                 drive_factory=Drive,discover=lambda *a:sel10,deliver=lambda a:{'status':'DELIVERED'},
+                                 format_checker=lambda *a:{'status':'WEIRD_STATUS'},
+                                 ambush_alert=lambda t,b:(alerts_m2.append(b) or 'notified'))
+            self.assertEqual((res_weird['status'],res_weird.get('ambush_notice'),len(alerts_m2)),('DELIVERED','notified',1))
+            self.assertIn('第 10 輪：檢查格式的工具跑不起來（BAD_STATUS）',alerts_m2[0])
+            # Major 4: two errors with same code+field but different expected are both kept
+            ft_dup=podcast/'diff-expected.py'
+            dup_errs=[{'code':'FORMAT','field':'欄位甲','got':'寫一','expected':'要求A'},
+                      {'code':'FORMAT','field':'欄位甲','got':'寫二','expected':'要求B'}]
+            ft_dup.write_text('import sys\nprint('+repr(json.dumps({'ok':False,'errors':dup_errs,'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False))+')\nsys.exit(1)\n')
+            put_rev(11,['candidate-review.md'],complete=False)
+            p_dup=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                  '--episode',ep,'--revision','11','--air-date','2027-01-08',
+                                  '--checker-tool',str(ft_dup.relative_to(podcast))],capture_output=True,text=True,check=True)
+            out_dup=json.loads(p_dup.stdout)
+            self.assertEqual(out_dup['count'],2)
+            self.assertIn('要求A',out_dup['message'])
+            self.assertIn('要求B',out_dup['message'])
+
+    def test_ambush_round7_duplicate_old_folder_still_checks_saved_newer_round(self):
+        valid_r3 = (
+            '## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n'
+            '- 空手原因：沒有合適標的\n### 候選池\n'
+            '|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+            '|---|---|---|---|---|---|---|\n'
+            '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+            '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+        ).encode('utf-8')
+        dt_mod=load().module('discover_drive_test',Path(__file__).with_name('discover-drive-deliveries.test.py'))
+        cases = (
+            ('dup_r1_complete_r2', True, False, [2], 'NO_LATEST_COMPLETE', False),
+            ('dup_r1_complete_r2_partial_r3', True, True, [2, 3], 'NO_LATEST_COMPLETE', False),
+            ('normal_r1_complete_r2_partial_r3', False, True, [2, 3], 'DELIVERED', True),
+        )
+        for label, dup_r1, add_r3, want_checked, want_status, want_delivered in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp).resolve(); m,c,_=self.fixture(root)
+                c['node_binary']='node'
+                podcast=Path(c['podcast_dir']); rec=Path(c['received_root'])
+                ep,air='ep67','2027-01-08'
+                (podcast/'episode-registry.json').write_text(json.dumps({
+                    'active_episode':ep,
+                    'episodes':{ep:{'episode':67,'air_date':air,'slot_type':'fri','status':'in_production'}},
+                }))
+                real_v103=Path(__file__).resolve().parents[1]/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+                tool_copy=podcast/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+                tool_copy.parent.mkdir(parents=True,exist_ok=True)
+                tool_copy.write_bytes(real_v103.read_bytes())
+                d=dt_mod.FakeDrive()
+                d.revision(1)
+                if dup_r1: d.add('other-r1','r1','ep-folder',dt_mod.FOLDER)
+                ids=d.revision(2)
+                d.blobs[ids['candidate-review.md']]='## 偷偷埋伏\n- 結果：空手\n'.encode('utf-8')
+                if add_r3:
+                    ids3=d.revision(3,missing=('broadcast-script.md',))
+                    d.blobs[ids3['candidate-review.md']]=valid_r3
+                d.close=lambda:None
+                checked,alerts,delivered=[],[],[]
+                def wrap_fmt(contract,episode,revision,selection_date):
+                    checked.append(revision)
+                    return m._check_ambush_format_cli(contract,episode,revision,selection_date)
+                res=m.run_tick(
+                    c,root/'contract.json',
+                    now=dt.datetime.fromisoformat('2027-01-08T13:40:00+08:00'),
+                    drive_factory=lambda:d,
+                    deliver=lambda argv:(delivered.append(argv) or {'status':'DELIVERED'}),
+                    format_checker=wrap_fmt,
+                    ambush_alert=lambda title,body:(alerts.append((title,body)) or 'notified'),
+                )
+                self.assertEqual(res['status'],want_status)
+                self.assertEqual(res.get('ambush_notice'),'notified')
+                self.assertEqual(checked,want_checked)
+                self.assertEqual(len(alerts),1)
+                self.assertEqual(bool(delivered),want_delivered)
+                self.assertTrue((rec/ep/'r2'/'receipt.json').is_file())
+                # Minor 1: verify actual missing field names from r2 (not a tool error)
+                body=alerts[0][1]
+                self.assertNotIn('跑不起來',body)
+                for field in ('誰選的','本人說好','空手原因'):
+                    self.assertIn(field,body)
+        # Round 8 Blocker 2 (two short candidate-pool rows kept) & Major 1 (bad URL -> CATALYST + missing fields)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve(); m,c,_=self.fixture(root)
+            podcast=Path(c['podcast_dir']); rec=Path(c['received_root'])
+            ep='ep67'
+            real_v103=Path(__file__).resolve().parents[1]/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+            tool_copy=podcast/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+            tool_copy.parent.mkdir(parents=True,exist_ok=True)
+            tool_copy.write_bytes(real_v103.read_bytes())
+            checker_cli=Path(__file__).with_name('check-drive-receive-ambush-format.mjs')
+            def run_fmt(rev, air, text):
+                d=rec/ep/f'r{rev}'; d.mkdir(parents=True,exist_ok=True)
+                raw=text.encode('utf-8')
+                (d/'candidate-review.md').write_bytes(raw)
+                (d/'receipt.json').write_text(json.dumps({'episode':ep,'revision':rev,'complete':False,'files':[
+                    {'name':'candidate-review.md','path':str(d/'candidate-review.md'),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+                ]}))
+                p=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                  '--episode',ep,'--revision',str(rev),'--air-date',air],capture_output=True,text=True,check=True)
+                return json.loads(p.stdout)
+            pool_review=(
+                '## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n'
+                '- 空手原因：沒有合適標的\n### 候選池\n'
+                '|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+                '|---|---|---|---|---|---|---|\n'
+                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+                '|9997|假股丙|上市|同一條供應鏈|是|1%|\n'
+                '|9996|假股丁|上市|同一條供應鏈|是|\n'
+            )
+            out_pool=run_fmt(1,'2027-01-01',pool_review)
+            self.assertEqual(out_pool['status'],'FORMAT_ERROR',out_pool)
+            self.assertEqual(out_pool['count'],2,out_pool)
+            self.assertIn('候選池第 3 列',out_pool['message'])
+            self.assertIn('候選池第 4 列',out_pool['message'])
+            self.assertIn('6 欄',out_pool['message'])
+            self.assertIn('5 欄',out_pool['message'])
+            bad_url_review='## 偷偷埋伏\n- 結果：空手\n### 入選 1\n- 催化出處：https://[來源]\n'
+            out_url=run_fmt(2,'2027-01-08',bad_url_review)
+            self.assertEqual(out_url['status'],'FORMAT_ERROR',out_url)
+            self.assertIn('本人說好',out_url['message'])
+            raw_url=subprocess.run(['python3','-I',str(tool_copy),'格式','--review',str(rec/ep/'r2'/'candidate-review.md'),
+                                    '--prev-close-date','2026-12-31','--last-close-date','2027-01-08','--json'],
+                                   capture_output=True,text=True,check=False)
+            self.assertEqual(raw_url.returncode,1)
+            raw_errs=json.loads(raw_url.stdout)['errors']
+            self.assertTrue(any(e['code']=='CATALYST' and '催化出處' in e['field'] for e in raw_errs),raw_errs)
 
 if __name__ == '__main__': unittest.main()

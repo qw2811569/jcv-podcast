@@ -11,6 +11,7 @@ import { acknowledgeAlert, blockRetry, blockRun } from './witness-alert.mjs'
  */
 
 const PENDING_KINDS = new Set(['TPEX_NOT_PUBLISHED', 'TWSE_NOT_PUBLISHED', 'QUOTES_NOT_PUBLISHED'])
+const SINGLE_MARKET_PENDING_KINDS = new Set(['TWSE_NOT_PUBLISHED', 'TPEX_NOT_PUBLISHED', 'T86_NOT_PUBLISHED'])
 
 /** @param {{ stepResult?: Record<string, any> | null }} params */
 export function extractStepSource({ stepResult }) {
@@ -71,6 +72,7 @@ export function classifyStepFailure({ phase, rc, today, stepResult }) {
 export async function collectPostclose(ctx, phase, args) {
   let prevKind = ''
   let lastRc = 1
+  ctx.bothMarketsNoData = false
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     const attemptEnv = {
       ...ctx.env,
@@ -103,7 +105,10 @@ export async function collectPostclose(ctx, phase, args) {
     ctx.lastStepSource = extractStepSource({
       stepResult: result.stepResult,
     })
-    if (result.rc === 0) return 0
+    if (result.rc === 0) {
+      ctx.bothMarketsNoData = false
+      return 0
+    }
     if (attempt > 1 && result.deadlineKilled) {
       ctx.collectKind = PENDING_KINDS.has(prevKind) ? prevKind : 'TIMEOUT'
       logLine(ctx, `RETRY_BUDGET phase=${phase} kind=${ctx.collectKind} attempt=${attempt} killed=1`)
@@ -116,6 +121,11 @@ export async function collectPostclose(ctx, phase, args) {
       stepResult: result.stepResult,
     })
     ctx.collectKind = classified.kind
+    if (result.stepResult?.both_markets_no_data === true) {
+      ctx.bothMarketsNoData = true
+    } else if (SINGLE_MARKET_PENDING_KINDS.has(classified.kind)) {
+      ctx.bothMarketsNoData = false
+    }
     if (classified.missingResult) {
       logLine(ctx, `POSTCLOSE_RESULT_MISSING phase=${phase} exit=${result.rc}`)
     }
