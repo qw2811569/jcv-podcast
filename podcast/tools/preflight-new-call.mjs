@@ -241,7 +241,7 @@ export function parseIsoDate(value, label) {
 
 export function addCalendarDays(value, days) {
   parseIsoDate(value, '日期')
-  return sharedAddCalendarDays(value, days)
+  return sharedAddCalendarDays(value, days).padStart(10, '0')
 }
 
 function oneYearBefore(value) {

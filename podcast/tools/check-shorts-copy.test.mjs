@@ -18,9 +18,10 @@ function makeCase({ mutateCopy = (value) => value, mutateManifest = (value) => v
   const root = mkdtempSync(path.join(tmpdir(), 'check-shorts-copy-'))
   const toolsDir = path.join(root, 'tools')
   const episodeDir = path.join(root, 'ep99')
-  mkdirSync(toolsDir)
+  mkdirSync(path.join(toolsDir, 'lib'), { recursive: true })
   mkdirSync(path.join(episodeDir, 'shorts-assets'), { recursive: true })
   copyFileSync(source, path.join(toolsDir, 'check-shorts-copy.mjs'))
+  copyFileSync(path.join(path.dirname(source), 'lib/sha256.mjs'), path.join(toolsDir, 'lib/sha256.mjs'))
 
   const shorts = {
     episode: 'ep99',

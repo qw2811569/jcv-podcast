@@ -162,7 +162,7 @@ test('T37 real binding verifies the explicitly declared reading version without 
   const tools = path.join(f.podcastDir, 'tools')
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   for (const rel of ['bind-recording.mjs', 'lib/recording-adaptation-chain.mjs', 'lib/recording-text-correction-chain.mjs',
-    'lib/bound-method-snapshots.mjs', 'lib/bound-method-snapshots-read.mjs', 'lib/bound-method-roles.mjs']) {
+    'lib/bound-method-snapshots.mjs', 'lib/bound-method-snapshots-read.mjs', 'lib/bound-method-roles.mjs', 'lib/sha256.mjs']) {
     fs.copyFileSync(path.join(import.meta.dirname, rel), path.join(tools, rel))
   }
   fs.writeFileSync(path.join(f.podcastDir, 'card-format-system.md'), 'synthetic canonical card format\n')

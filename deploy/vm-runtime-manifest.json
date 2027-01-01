@@ -1659,7 +1659,7 @@
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
-      "sha256": "b8c5133c2b0c8a694ad9847c473b19879aa99361c06194125f9598b404c2e53f"
+      "sha256": "5a27c6a005ebe812e51af838f7d5c76cd3bc40b71e34c13f49bc63ea0036fa83"
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
@@ -1887,7 +1887,7 @@
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
-      "sha256": "73af7559ef306e90b863e2090bd897912841bf00ffebde9bd8819fb8cd6b45e7"
+      "sha256": "6cc0cafce8e408b61143752bb7b38695b974beafb38d2693b912319bcbb70ee4"
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
