@@ -703,20 +703,21 @@ export function rebuildA3Q1SectorConfirmation({
       throw new Error(`A3 full frozen evidence stock_id 缺失或重複：${stockId}`)
     }
     seenStockIds.add(stockId)
-    const excessMicroPp = excessPctPointsToMicroPp(
-      finiteMetric(row, 'excess_pct_points'),
-    )
     const gates = row?.gates
     if (!gates || typeof gates !== 'object' || Array.isArray(gates) ||
         baseGateKeys.some((key) => typeof gates[key] !== 'boolean')) {
       throw new Error(`A3 ${stockId} 缺完整 common base gates`)
     }
+    const commonBaseGatePass = baseGateKeys.every((key) => gates[key])
+    const excessMicroPp = row?.metrics?.excess_pct_points === null && !commonBaseGatePass
+      ? null
+      : excessPctPointsToMicroPp(finiteMetric(row, 'excess_pct_points'))
     const q12 = gates.quadrant_1_2
     return {
       frozen_index: frozenIndex,
       stock_id: stockId,
       excess_micro_pp: excessMicroPp,
-      common_base_gate_pass: baseGateKeys.every((key) => gates[key]),
+      common_base_gate_pass: commonBaseGatePass,
       common_base_gates: Object.fromEntries(
         baseGateKeys.map((key) => [key, gates[key]]),
       ),
@@ -811,8 +812,12 @@ export function rebuildA3Q1SectorConfirmation({
       row.common_base_gate_pass &&
       row.benchmark.identity === benchmark.identity &&
       row.benchmark.name === benchmark.name)
-    const peerValues = peers.map((row) => row.excess_micro_pp)
-      .sort((left, right) => left - right)
+    const peerValues = peers.map((row) => {
+      if (row.excess_micro_pp == null) {
+        throw new Error(`A3 peer ${row.stock_id} 缺有效 excess_micro_pp`)
+      }
+      return row.excess_micro_pp
+    }).sort((left, right) => left - right)
     const peerMedianMicroPpX2 = peerValues.length
       ? medianMicroPpX2(peerValues)
       : null

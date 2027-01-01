@@ -536,3 +536,82 @@ test('JP-120 已標資料不全的單檔壞除權息（prepost／TWT49U／exDail
   const exOkRes = run(exOk)
   assert.equal(exOkRes.status, 0, `${exOkRes.stdout}${exOkRes.stderr}`)
 })
+
+test('缺少空白代表 0 白名單 JSON 時 ENOENT 必須原樣拋出，不得被已標資料不全吞掉', async () => {
+  const isoRoot = await mkdtemp(path.join(os.tmpdir(), 'check-ma20-no-whitelist-'))
+  try {
+    const isoTools = path.join(isoRoot, 'tools')
+    fs.cpSync(toolsDir, isoTools, {
+      recursive: true,
+      filter: (src) => !src.includes('__pycache__') && !src.endsWith('.test.mjs'),
+    })
+    const incomplete = {
+      ...node('9998', '上櫃', {
+        ma20: null,
+        ma20_adjust_verified: null,
+        corporate_action_verified: false,
+        ma20_dividends_in_window: [],
+      }),
+      name: '假股乙',
+      gates: { corporate_action_verified: false },
+      status: { trigger: false, label: '資料不全' },
+    }
+    const files = await exDailyQFixture({
+      exBody: null,
+      tpexSource: 'TPEx tpex_exright_prepost',
+      tpexBody: [
+        { ExRrightsExDividendDate: '1150727', SecuritiesCompanyCode: '9997', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+        { ExRrightsExDividendDate: '1150728', SecuritiesCompanyCode: '9998', CashDividend: '0', StockDividendRatio: '', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+      ],
+      nodes: [incomplete],
+    })
+    const doc = JSON.parse(fs.readFileSync(files.scanPath, 'utf8'))
+    doc.metadata.corporate_action_coverage.unverified_stocks = ['9998']
+    doc.metadata.unreadable_cells = [{ file: 'tpex_prepost.json', date: '2026-07-28', stock_id: '9998', field: 'StockDividendRatio', raw_value: '' }]
+    await writeFile(files.scanPath, `${JSON.stringify(doc, null, 2)}\n`)
+    const res = spawnSync(process.execPath, [
+      path.join(isoTools, 'check-ma20-coverage.mjs'),
+      'ep99',
+      '--scan', files.scanPath,
+      '--calendar', files.ledgerPath,
+    ], { encoding: 'utf8' })
+    const output = `${res.stdout}${res.stderr}`
+    assert.notEqual(res.status, 0, output)
+    assert.match(output, /ENOENT|official-empty-means-zero-fields\.json/u, output)
+  } finally {
+    await rm(isoRoot, { recursive: true, force: true })
+  }
+})
+
+test('TWSE TWT49U 短列與壞 before/reference：已標資料不全可跳過，未標必失敗', async () => {
+  const incomplete = {
+    ...node('9999', '上市', {
+      ma20: null,
+      ma20_adjust_verified: null,
+      corporate_action_verified: false,
+      ma20_dividends_in_window: [],
+    }),
+    name: '假股甲',
+    gates: { corporate_action_verified: false },
+    status: { trigger: false, label: '資料不全' },
+  }
+  const cases = [
+    ['short', ['115年07月28日', '9999', '100', '95', '5']],
+    ['bad-before', ['115年07月28日', '9999', '--', '95', '5', '息']],
+    ['bad-ref', ['115年07月28日', '9999', '100', '--', '5', '息']],
+  ]
+  for (const [label, row] of cases) {
+    const twseBody = { stat: 'OK', strDate: '20260727', endDate: '20260728', fields: TWSE_FIELDS, data: [row] }
+    const marked = await fixture({ twseBody, ledger: EMPTY_LEDGER_SUCCESS, nodes: [incomplete] })
+    const doc = JSON.parse(fs.readFileSync(marked.scanPath, 'utf8'))
+    doc.metadata.corporate_action_coverage.unverified_stocks = ['9999']
+    doc.metadata.unreadable_cells = [{ file: 'twse_exright.json', date: '2026-07-28', stock_id: '9999', field: label, raw_value: label === 'short' ? '<missing>' : '--' }]
+    await writeFile(marked.scanPath, `${JSON.stringify(doc, null, 2)}\n`)
+    const okRes = run(marked)
+    assert.equal(okRes.status, 0, `${label} marked:\n${okRes.stdout}${okRes.stderr}`)
+
+    const unmarked = await fixture({ twseBody, ledger: EMPTY_LEDGER_SUCCESS, nodes: [incomplete] })
+    const badRes = run(unmarked)
+    assert.notEqual(badRes.status, 0, `${label} unmarked should fail`)
+  }
+})

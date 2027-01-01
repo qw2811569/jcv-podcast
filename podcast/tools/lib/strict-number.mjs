@@ -86,9 +86,23 @@ export const strictPositiveInt = (value) =>
 export const describeValue = (value) =>
   `${JSON.stringify(value) ?? String(value)}（${value === null ? 'null' : typeof value}）`
 
+export class StrictNumberParseError extends Error {
+  /**
+   * @param {string} message
+   * @param {{ field?: string, internalField?: string, rawValue?: unknown }} [meta]
+   */
+  constructor(message, { field, internalField, rawValue } = {}) {
+    super(message)
+    this.name = 'StrictNumberParseError'
+    if (field !== undefined) this.field = field
+    if (internalField !== undefined) this.internalField = internalField
+    if (rawValue !== undefined) this.rawValue = rawValue
+  }
+}
+
 /**
  * @typedef {{ allowBlankString: boolean, allowUndefined: boolean, reason: string }} EmptyMeansZeroSpec
- * @typedef {Error & { field?: string, internalField?: string, rawValue?: unknown }} ParseNumberError
+ * @typedef {StrictNumberParseError} ParseNumberError
  * @typedef {'cash_dividend' | 'stock_dividend_ratio' | 'subscription_ratio' | 'subscription_price'} CorporateActionNumberField
  * @typedef {{ cash_dividend: number, stock_dividend_ratio: number, subscription_ratio: number, subscription_price: number }} CorporateActionNumbers
  */
@@ -115,11 +129,10 @@ export function parseOfficialNumber(
   }
   /** @returns {never} */
   const throwUnreadable = () => {
-    /** @type {ParseNumberError} */
-    const error = new Error(`表「${table}」欄「${field}」數值無法解析：${describeValue(rawValue)}`)
-    error.field = field
-    error.rawValue = rawValue
-    throw error
+    throw new StrictNumberParseError(
+      `表「${table}」欄「${field}」數值無法解析：${describeValue(rawValue)}`,
+      { field, rawValue },
+    )
   }
   if (rawValue === null || typeof rawValue === 'boolean') return throwUnreadable()
   if (typeof rawValue === 'number') {
@@ -220,23 +233,19 @@ export function validateCorporateActionNumbers(event, { table, rawValues = {}, f
     const value = strictFinite(event?.[field])
     if (value === null || value < 0) {
       const shown = Object.hasOwn(rawValues, field) ? rawValues[field] : event?.[field]
-      /** @type {ParseNumberError} */
-      const error = new Error(`表「${table}」欄「${field}」數值必須是非負有限數：${describeValue(shown)}`)
-      error.field = fieldNames[field] ?? field
-      error.internalField = field
-      error.rawValue = shown
-      throw error
+      throw new StrictNumberParseError(
+        `表「${table}」欄「${field}」數值必須是非負有限數：${describeValue(shown)}`,
+        { field: fieldNames[field] ?? field, internalField: field, rawValue: shown },
+      )
     }
     out[field] = value
   }
   if (out.subscription_ratio > 0 && !(out.subscription_price > 0)) {
     const shown = Object.hasOwn(rawValues, 'subscription_price') ? rawValues.subscription_price : event?.subscription_price
-    /** @type {ParseNumberError} */
-    const error = new Error(`表「${table}」欄「subscription_price」認購率 > 0 但認購價無效：${describeValue(shown)}`)
-    error.field = fieldNames.subscription_price ?? 'subscription_price'
-    error.internalField = 'subscription_price'
-    error.rawValue = shown
-    throw error
+    throw new StrictNumberParseError(
+      `表「${table}」欄「subscription_price」認購率 > 0 但認購價無效：${describeValue(shown)}`,
+      { field: fieldNames.subscription_price ?? 'subscription_price', internalField: 'subscription_price', rawValue: shown },
+    )
   }
   return out
 }

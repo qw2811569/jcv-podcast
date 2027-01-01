@@ -3468,7 +3468,9 @@ def parse_tpex_exdailyq_actions(
         if not isinstance(row, list) or len(row) != len(fields):
             row_code = str(row[at["代號"]]).strip() if isinstance(row, list) and at["代號"] < len(row) and row[at["代號"]] is not None else ""
             if isolate_bad_rows and is_common_stock(row_code):
-                _check_row_width(row, fields, table=label, source_file=source_file or label, day_iso="", stock_id=row_code, unreadable=unreadable)
+                parsed_day = _parse_tpex_exdailyq_date(row[at["除權息日期"]]) if at["除權息日期"] < len(row) else None
+                day_iso = parsed_day.isoformat() if parsed_day is not None else ""
+                _check_row_width(row, fields, table=label, source_file=source_file or label, day_iso=day_iso, stock_id=row_code, unreadable=unreadable)
                 bad_stocks.add(row_code)
                 bad_row_count += 1
                 continue
@@ -3851,6 +3853,11 @@ def fetch_corporate_actions(
             exdailyq_body = fetcher.json("TPEx exDailyQ", _tpex_exdailyq_url(action_start, week_end), exdailyq_cache, validator=_validate_exdailyq, refetch_invalid_cache=True)
             tpex_events, tpex_exdailyq_skipped = _validate_exdailyq(exdailyq_body)
             unreadable_cells.extend(last_ex_unreadable)
+            for cell in prepost_unreadable:
+                if cell.get("stock_id") in last_ex_bad_stocks:
+                    unreadable_cells.append(cell)
+                else:
+                    unreadable_cells.append({**cell, "superseded_by": "TPEx exDailyQ"})
             unverified_action_stocks.update(last_ex_bad_stocks)
             tpex_source, tpex_covers_window, effective_from = "TPEx exDailyQ", True, action_start.isoformat()
         except Exception as exc:
@@ -6728,9 +6735,12 @@ def build_markdown(result: dict[str, Any]) -> str:
             "|---|---|---|---|---|",
         ])
         for item in unreadable_list:
+            raw_text = f"`{item.get('raw_value', '')}`"
+            if item.get("superseded_by"):
+                raw_text += f"（已由 {item['superseded_by']} 覆蓋）"
             lines.append(
                 f"| {item.get('file', '')} | {item.get('date', '')} | "
-                f"{item.get('stock_id', '')} | {item.get('field', '')} | `{item.get('raw_value', '')}` |"
+                f"{item.get('stock_id', '')} | {item.get('field', '')} | {raw_text} |"
             )
 
     lines.extend([
@@ -7295,7 +7305,7 @@ def main() -> int:
                 # 「月線高估 0.00 元」（因為根本沒有月線）。verified 必須綁到指標真的算出來。
                 ma20_adjust_verified = None
             week_high = max(
-                (row.get("high") or row["close"] for _, row in week_price_rows),
+                (val for _, row in week_price_rows if (val := (row.get("high") or row.get("close"))) is not None),
                 default=end_close,
             )
 

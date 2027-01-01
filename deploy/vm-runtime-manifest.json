@@ -479,7 +479,7 @@
     },
     {
       "path": "podcast/tools/check-ma20-coverage.mjs",
-      "sha256": "99bfd3eab04cc457adc7038714404ec5cf9e2d6b6ec7792c1cf471c662741e9c"
+      "sha256": "eed00e287f75e460b0efb25aecbbb76995383dd3f893622dbc9340b65663f644"
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
@@ -1207,7 +1207,7 @@
     },
     {
       "path": "podcast/tools/lib/q1-sector-confirmation.mjs",
-      "sha256": "95289664e80f55fd8d655ab1e38dee1b9cd6b4b9ad85db67692c14fed3f69168"
+      "sha256": "23460e894e16caa53c2aea2d36e39cdfca3901f0fa130e1cae0a5e36cba51166"
     },
     {
       "path": "podcast/tools/lib/q2-publication-provenance.mjs",
@@ -1519,7 +1519,7 @@
     },
     {
       "path": "podcast/tools/lib/strict-number.mjs",
-      "sha256": "e44c26109479862372223205e438108cf8b5501eb3159e383c6f21a9532caf04"
+      "sha256": "08c15c243b038b9255388b64528404f8a6c30ee8f22d096c213d27fd40459c55"
     },
     {
       "path": "podcast/tools/lib/telegram-channel-config.mjs",
@@ -1891,7 +1891,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "e4c153985ecf8c66c15cb6b4db7a232febbf8530033eaa9437bdc656c2bb3372"
+      "sha256": "ffd9e4db83a66106ab92908ca7c755acef4923a87c3dd7cf363ff7a6f8d23f11"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",
