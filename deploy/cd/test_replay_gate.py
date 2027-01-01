@@ -950,6 +950,59 @@ class ReplayGateTest(unittest.TestCase):
             self.assertEqual(probed, [True])
             self.assertEqual(json.loads(r_path.read_text(encoding="utf-8"))["result"], "pass")
 
+    def test_jp136_chain_reason_steps_same_start_replaces_instead_of_breaking(self) -> None:
+        # Unit checks on _chain_reason_steps:
+        # 1) Same start, same end registered twice -> valid, uses latest reason.
+        steps_same = [
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "舊原因"}]},
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "新原因"}]},
+        ]
+        self.assertEqual(replay_gate._chain_reason_steps(steps_same), {("EP84", "out.json", H0, H1): "新原因"})
+
+        # 2) Same start, different end -> replaces end and reason with later entry.
+        steps_diff_end = [
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "第一版原因"}]},
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H2, "reason": "重講原因"}]},
+        ]
+        self.assertEqual(replay_gate._chain_reason_steps(steps_diff_end), {("EP84", "out.json", H0, H2): "重講原因"})
+
+        # 3) Start matches neither chain start nor chain end -> still broken (empty result).
+        steps_broken = [
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "第一版"}]},
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": HX, "new_sha256": H2, "reason": "接不上"}]},
+        ]
+        self.assertEqual(replay_gate._chain_reason_steps(steps_broken), {})
+
+        # End-to-end gate checks for all 3 cases
+        for case, d1, d2, receipt_diff, expected_rc, expected_reason in (
+            ("same_start_same_end", (H0, H1, "舊原因"), (H0, H1, "新原因"), (H0, H1), 0, "新原因"),
+            ("same_start_diff_end", (H0, H1, "第一版"), (H0, H2, "重講版"), (H0, H2), 0, "重講版"),
+            ("unmatched_start", (H0, H1, "第一版"), (HX, H2, "接不上"), (H0, H2), 76, None),
+        ):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                env = self._setup_env(Path(tmp))
+                self._commit_manifest_and_result(
+                    env["repo"], "B", H1,
+                    [{"episode": "EP84", "file": "out.json", "old_sha256": d1[0], "new_sha256": d1[1], "reason": d1[2]}],
+                )
+                sha_c = self._commit_manifest_and_result(
+                    env["repo"], "C", H2,
+                    [{"episode": "EP84", "file": "out.json", "old_sha256": d2[0], "new_sha256": d2[1], "reason": d2[2]}],
+                )
+                env["mode"].write_text(json.dumps({
+                    "mode": "ok", "receipts_dir": str(env["receipts"]),
+                    "receipt": _make_receipt(
+                        "formal-root", env["sha_a"], sha_c,
+                        diffs=[{"episode": "EP84", "file": "out.json", "old_sha256": receipt_diff[0], "new_sha256": receipt_diff[1], "reason": None}],
+                        result="fail",
+                    ),
+                }))
+                proc = self._run_cli(env, env["sha_a"], sha_c)
+                self.assertEqual(proc.returncode, expected_rc, f"{case}: out={proc.stdout} err={proc.stderr}")
+                if expected_rc == 0:
+                    saved = json.loads((env["receipts"] / "formal-root" / f"{sha_c}.json").read_text(encoding="utf-8"))
+                    self.assertEqual(saved["differences"][0]["reason"], expected_reason)
+
 
 if __name__ == "__main__":
     unittest.main()

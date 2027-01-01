@@ -295,6 +295,9 @@ def _chain_reason_steps(steps: list[dict[str, Any]]) -> dict[tuple[str, str, str
             cur = chains.get((ep, rel))
             if cur is None:
                 chains[(ep, rel)] = {"old": old_s, "new": new_s, "reasons": [reason] if reason else [], "broken": not bool(reason)}
+            elif not cur["broken"] and cur["old"] == old_s and reason:
+                cur["new"] = new_s
+                cur["reasons"] = [reason]
             elif not cur["broken"] and cur["new"] == old_s and reason:
                 cur["new"] = new_s
                 cur["reasons"].append(reason)
