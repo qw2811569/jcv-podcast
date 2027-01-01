@@ -6,6 +6,7 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
+import { resolvePinnedPython } from './lib/pinned-python.mjs'
 import { redactBridgeDiagnostic } from './lib/drive-session/bridge-local-config.mjs'
 import { isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT } from './lib/drive-session/card-materials.mjs'
 
@@ -104,7 +105,7 @@ export function collectFormal({ bridgeExec, macLocal = false, target, request, r
     if (remaining <= 0) throw Error('SOURCE_COLLECTION_TIMEOUT')
     const source = reader + '\nprint(json.dumps(mac_stage(' + JSON.stringify(label)
       + ',json.loads(' + literal(payload) + ')),ensure_ascii=False))\n'
-    const result = run('python3', ['-I', '-'], {
+    const result = run(resolvePinnedPython(), ['-I', '-'], {
       input: source, encoding: 'utf8', timeout: Math.min(195000, remaining), maxBuffer: 18 * 1024 * 1024,
     })
     let envelope

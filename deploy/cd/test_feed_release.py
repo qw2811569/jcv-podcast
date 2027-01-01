@@ -17,6 +17,7 @@ import plistlib
 import pwd
 import re
 import runpy
+import shlex
 import shutil
 import signal
 import subprocess
@@ -27,6 +28,7 @@ import unittest
 from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+os.environ.setdefault("PODCAST_PYTHON_BIN", sys.executable)
 CD_JSON = REPO_ROOT / "deploy/cd.json"
 FEED_RELEASE_PY = REPO_ROOT / "deploy/cd/feed_release.py"
 REPLAY_GATE_PY = REPO_ROOT / "deploy/cd/replay_gate.py"
@@ -313,6 +315,20 @@ def _make_plist_bytes(rt: Path, home: Path, ws: Path, env_file: Path, wrapper: s
     return plistlib.dumps(doc)
 
 
+def _make_fake_python(directory: Path, version: str = "3.14.11") -> Path:
+    shim = directory / f"fake-python-{version}"
+    shim.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = "-I" ] && [ "$2" = "-c" ]; then\n'
+        f'  case "$3" in *version_info*) echo "{version}"; exit 0;; esac\n'
+        "fi\n"
+        f'exec {shlex.quote(sys.executable)} "$@"\n',
+        encoding="utf-8",
+    )
+    shim.chmod(0o755)
+    return shim
+
+
 def _setup_world(base: Path, sha1: str = "a" * 40) -> dict:
     real_base = Path(os.path.realpath(base))
     clone = real_base / "clone"
@@ -348,11 +364,12 @@ def _setup_world(base: Path, sha1: str = "a" * 40) -> dict:
     plist_path.write_bytes(_make_plist_bytes(rt, home, ws, env_file, wrapper, rel1, sums1, pins1))
     plist_path.chmod(0o600)
     os.symlink(str(rel1), str(rt / "current"))
+    fake_py = _make_fake_python(bin_dir, "3.14.11")
     cfg = {
         "label": TEST_LABEL, "plist_path": str(plist_path), "launchctl": str(lctl),
         "clone_dir": str(clone), "installer_mode": "command",
         "approved_install": {
-            "home": str(home), "python": sys.executable, "runtime_path": "/usr/bin:/bin",
+            "home": str(home), "python": str(fake_py), "runtime_path": "/usr/bin:/bin",
             "workspace": str(ws), "env_file": str(env_file),
         },
     }
@@ -366,7 +383,8 @@ def _setup_world(base: Path, sha1: str = "a" * 40) -> dict:
 
 
 def _write_fake_installer(bin_dir: Path, world: dict, *, extra_diff: str | None = None,
-                          wrap_override: str | None = None, record_repo_file: Path | None = None,
+                          python_path: str | None = None, wrap_override: str | None = None,
+                          record_repo_file: Path | None = None,
                           touch_running_file: Path | None = None, fail_with_secret: bool = False,
                           check_absent_path: Path | None = None) -> Path:
     script = bin_dir / "fake-installer.py"
@@ -399,6 +417,8 @@ sums_sha = hashlib.sha256(sums.encode()).hexdigest()
 clone = Path({str(world["clone"])!r})
 pins = f"release={{rel.lstat().st_ino}},clone={{clone.lstat().st_ino}}"
 doc = plistlib.loads(Path({str(world["plist_path"])!r}).read_bytes())
+if {python_path!r}:
+    doc["ProgramArguments"][0] = {python_path!r}
 doc["ProgramArguments"][4] = str(rel)
 doc["ProgramArguments"][5] = sums_sha
 doc["ProgramArguments"][7] = pins
@@ -436,7 +456,7 @@ class DriveFeedCdTest(unittest.TestCase):
         self.assertEqual(contract["manual_gate_paths"], [
             "deploy/cd.json", "deploy/cd/feed_release.py", "deploy/cd/manual/**",
             "**/*.plist", "deploy/install-drive-feed.py", "deploy/drive-feed-launchd-wrapper.py",
-            "package-lock.json",
+            "podcast/tools/lib/pinned-python.mjs", "package-lock.json",
         ])
         comp = contract["components"][0]
         self.assertEqual(comp["id"], "podcast-drive-feed")
@@ -491,7 +511,7 @@ class DriveFeedCdTest(unittest.TestCase):
             ("deploy/cd.json", True), ("deploy/cd/feed_release.py", True),
             ("deploy/cd/manual/note.md", True), ("deploy/a.plist", True),
             ("deploy/install-drive-feed.py", True), ("deploy/drive-feed-launchd-wrapper.py", True),
-            ("package-lock.json", True), ("podcast/tools/drive-cycle.py", False),
+            ("podcast/tools/lib/pinned-python.mjs", True), ("package-lock.json", True), ("podcast/tools/drive-cycle.py", False),
             ("deploy/cd/DEPLOY.md", False),
         ):
             vr = any(_vendored_match_path_pattern(path, p) for p in gates)
@@ -573,10 +593,11 @@ class DriveFeedCdTest(unittest.TestCase):
             self.assertNotIn(FAKE_SECRET, buf_out.getvalue() + buf_err.getvalue())
             self.assertFalse((w["rt"] / "releases" / sha2).exists())
 
-            # M6: verify prod installer command uses exact literal approved args (never reads live plist or module consts).
-            prod_cmd = feed_release._build_prod_installer_cmd(Path("/tmp/r"), sha2, Path("/tmp/u"))
+            # M6: verify prod installer command uses pinned Python (never Homebrew).
+            with patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}):
+                prod_cmd = feed_release._build_prod_installer_cmd(Path("/tmp/r"), sha2, Path("/tmp/u"))
             self.assertEqual(prod_cmd, [
-                "/opt/homebrew/bin/python3", "-I", "/tmp/r/deploy/install-drive-feed.py",
+                sys.executable, "-I", "/tmp/r/deploy/install-drive-feed.py",
                 "--platform", "macos", "--repository", "/tmp/r", "--release-sha", sha2,
                 "--workspace-root", "/Volumes/JCV-Projects/runtime/podcast-workspace/caa7535ec",
                 "--unit-output", "/tmp/u",
@@ -586,6 +607,7 @@ class DriveFeedCdTest(unittest.TestCase):
             import io, contextlib
             real_wrap = (REPO_ROOT / "deploy/drive-feed-launchd-wrapper.py").read_text(encoding="utf-8")
             base_doc = plistlib.loads(_make_plist_bytes(w["rt"], w["home"], w["ws"], w["env_file"], real_wrap, w["rel1"], w["sums1"], w["pins1"]))
+            base_doc["ProgramArguments"][0] = w["cfg"]["approved_install"]["python"]
             for label, mutator, want_field, secret_val in (
                 ("path", lambda d: d["EnvironmentVariables"].__setitem__("PATH", "/evil/bin:" + FAKE_SECRET), "EnvironmentVariables.PATH", FAKE_SECRET),
                 ("workspace", lambda d: d["EnvironmentVariables"].__setitem__("PODCAST_WORKSPACE_ROOT", "/evil/" + FAKE_SECRET), "EnvironmentVariables.PODCAST_WORKSPACE_ROOT", FAKE_SECRET),
@@ -774,12 +796,16 @@ out = Path({str(receipts)!r}) / a.target; out.mkdir(parents=True, exist_ok=True)
 }}), encoding="utf-8")
 """, encoding="utf-8")
             fake_replay.chmod(0o755)
-            comp["prepare_release"][0].extend(["--replay-script", str(fake_replay), "--replay-work-dir", str(receipts.parent / "replay-work"), "--receipts-dir", str(receipts), "--python-bin", sys.executable])
+            comp["prepare_release"][0].extend(["--replay-script", str(fake_replay), "--replay-work-dir", str(receipts.parent / "replay-work"), "--receipts-dir", str(receipts)])
             (work / "deploy/cd").mkdir(parents=True)
             (work / "deploy/cd.json").write_text(json.dumps(contract, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             (work / "deploy/cd/feed_release.py").write_bytes(FEED_RELEASE_PY.read_bytes())
             (work / "deploy/cd/replay_gate.py").write_bytes(REPLAY_GATE_PY.read_bytes())
-            (work / "podcast/tools").mkdir(parents=True)
+            (work / "podcast/tools/lib").mkdir(parents=True, exist_ok=True)
+            (work / "podcast/tools/lib/pinned_python.py").write_bytes((REPO_ROOT / "podcast/tools/lib/pinned_python.py").read_bytes())
+            (work / "podcast/tools/lib/pinned-python.json").write_text(json.dumps({
+                "schema": "jcv-podcast-pinned-python/v1", "pinned_python": sys.executable, "env_override": "PODCAST_PYTHON_BIN",
+            }) + "\n", encoding="utf-8")
             (work / "podcast/tools/drive-cycle.py").write_text("# v1\n", encoding="utf-8")
             _git(work, "add", ".")
             _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "base")
@@ -1368,13 +1394,14 @@ out.mkdir(parents=True, exist_ok=True)
                 "gate", "--target", "drive-feed", f"--prev-sha={sha_a}", "--sha", sha_b,
                 "--source-dir", str(repo), "--runtime-root", str(rt), "--repo-dir", str(repo),
                 "--replay-script", str(fake), "--replay-work-dir", str(base / "replay-work"), "--receipts-dir", str(receipts),
-                "--state-dir", str(state_dir), "--python-bin", sys.executable,
+                "--state-dir", str(state_dir),
             ]
             mode_file.write_text(json.dumps({"diffs": []}), encoding="utf-8")
-            self.assertEqual(rg.main(common), 0)
-            (receipts / "drive-feed" / f"{sha_b}.json").unlink()
-            mode_file.write_text(json.dumps({"diffs": [{"episode": "EP82", "file": "out.json", "old_sha256": "1" * 64, "new_sha256": "2" * 64, "reason": None}]}), encoding="utf-8")
-            self.assertEqual(rg.main(common), 76)
+            with patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}):
+                self.assertEqual(rg.main(common), 0)
+                (receipts / "drive-feed" / f"{sha_b}.json").unlink()
+                mode_file.write_text(json.dumps({"diffs": [{"episode": "EP82", "file": "out.json", "old_sha256": "1" * 64, "new_sha256": "2" * 64, "reason": None}]}), encoding="utf-8")
+                self.assertEqual(rg.main(common), 76)
 
     def test_real_cd_puller_engine_drill(self) -> None:
         if not (ENGINE_DIR / "cd_puller.py").is_file():
@@ -1443,13 +1470,17 @@ out.mkdir(parents=True, exist_ok=True)
             comp["runtime_root"] = str(w["rt"])
             # Wire replay_gate to fake replay script & receipts dir.
             comp["prepare_release"][0].extend([
-                "--replay-script", str(fake_replay), "--replay-work-dir", str(receipts.parent / "replay-work"), "--receipts-dir", str(receipts), "--python-bin", sys.executable,
+                "--replay-script", str(fake_replay), "--replay-work-dir", str(receipts.parent / "replay-work"), "--receipts-dir", str(receipts),
             ])
             (work / "deploy/cd").mkdir(parents=True)
             (work / "deploy/cd.json").write_text(json.dumps(contract, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             (work / "deploy/cd/feed_release.py").write_bytes(FEED_RELEASE_PY.read_bytes())
             (work / "deploy/cd/replay_gate.py").write_bytes(REPLAY_GATE_PY.read_bytes())
-            (work / "podcast/tools").mkdir(parents=True)
+            (work / "podcast/tools/lib").mkdir(parents=True, exist_ok=True)
+            (work / "podcast/tools/lib/pinned_python.py").write_bytes((REPO_ROOT / "podcast/tools/lib/pinned_python.py").read_bytes())
+            (work / "podcast/tools/lib/pinned-python.json").write_text(json.dumps({
+                "schema": "jcv-podcast-pinned-python/v1", "pinned_python": sys.executable, "env_override": "PODCAST_PYTHON_BIN",
+            }) + "\n", encoding="utf-8")
             (work / "podcast/tools/drive-cycle.py").write_text("# v1 9999\n", encoding="utf-8")
             _git(work, "add", ".")
             _git(work, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "base")
@@ -1604,6 +1635,155 @@ out.mkdir(parents=True, exist_ok=True)
             finally:
                 cd_puller.fetch_check_runs = orig_checks
                 cd_puller.dispatch_telegram = orig_tg
+
+
+    def test_pinned_python_missing_is_reported_to_engine(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _setup_world(Path(tmp))
+            # 1) Missing pinned Python in prod cli path stops, preserves live plist, never notifies directly.
+            old_bytes = w["plist_path"].read_bytes()
+            src_dir = w["base"] / "src-alert"
+            (src_dir / "podcast/tools/lib").mkdir(parents=True)
+            shutil.copy2(REPO_ROOT / "podcast/tools/lib/pinned_python.py", src_dir / "podcast/tools/lib/pinned_python.py")
+            (src_dir / "podcast/tools/lib/pinned-python.json").write_text(
+                json.dumps({"schema": "jcv-podcast-pinned-python/v1", "pinned_python": str(w["base"] / "absent-py314"), "env_override": "PODCAST_PYTHON_BIN"}),
+                encoding="utf-8",
+            )
+            alert_log = w["base"] / "alerts.log"
+            fake_node = w["bin_dir"] / "fake-node.sh"
+            fake_node.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{alert_log}"\nexit 0\n', encoding="utf-8")
+            fake_node.chmod(0o755)
+            alert_script = w["rt"] / "podcast/tools/send-ops-alert.mjs"
+            alert_script.parent.mkdir(parents=True, exist_ok=True)
+            alert_script.write_text("// stub\n", encoding="utf-8")
+            cfg_with_node = dict(w["cfg"], node_binary=str(fake_node))
+            (w["rt"] / ".cd-host-config.json").write_text(json.dumps(cfg_with_node), encoding="utf-8")
+            base_env = {k: v for k, v in os.environ.items() if k not in ("PODCAST_PYTHON_BIN", "PODCAST_DISABLE_TELEGRAM_ALERT", "PODCAST_NODE_BIN")}
+            for disabled in (False, True):
+                alert_log.unlink(missing_ok=True)
+                env = dict(base_env)
+                if disabled:
+                    env["PODCAST_DISABLE_TELEGRAM_ALERT"] = "1"
+                with patch.dict(os.environ, env, clear=True):
+                    with self.assertRaises(feed_release.FeedReleaseError) as ctx:
+                        feed_release._resolve_prod_python(src_dir)
+                self.assertEqual(ctx.exception.code, "PINNED_PYTHON_MISSING")
+                self.assertEqual(w["plist_path"].read_bytes(), old_bytes)
+                calls = alert_log.read_text(encoding="utf-8").splitlines() if alert_log.exists() else []
+                self.assertEqual(len(calls), 0, calls)
+
+    def test_pinned_python_tls_exit_codes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _setup_world(Path(tmp))
+            # _run_tls_check delegates to shared check_pinned_python_tls:
+            # missing helper -> exit 1; timeout (rc 1) -> exit 75; cert/cafile (rc 2) -> exit 1; ok (rc 0) -> pass.
+            tls_src = w["base"] / "src-tls"
+            tls_lib = tls_src / "podcast/tools/lib"
+            tls_script = tls_src / "podcast/tools/check-pinned-python-tls.py"
+            with patch.object(feed_release, "__file__", str(tls_src / "deploy/cd/feed_release.py")):
+                with self.assertRaises(feed_release.FeedReleaseError) as ctx_miss:
+                    feed_release._run_tls_check(tls_src)
+                self.assertEqual(ctx_miss.exception.code, "PINNED_PYTHON_TLS_CHECK_MISSING")
+                self.assertEqual(ctx_miss.exception.exit_code, 1)
+                tls_lib.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(REPO_ROOT / "podcast/tools/lib/pinned_python.py", tls_lib / "pinned_python.py")
+                (tls_lib / "pinned-python.json").write_text(
+                    json.dumps({
+                        "schema": "jcv-podcast-pinned-python/v1",
+                        "pinned_python": sys.executable,
+                        "env_override": "PODCAST_PYTHON_BIN",
+                    }) + "\n",
+                    encoding="utf-8",
+                )
+                tls_env = {k: v for k, v in os.environ.items() if k != "PODCAST_PYTHON_BIN"}
+                with patch.dict(os.environ, tls_env, clear=True):
+                    for mode, body, exp_rc, exp_text in (
+                        ("timeout", "print('www.twse.com.tw｜不通｜TimeoutError: timed out'); sys.exit(1)\n", feed_release.EXIT_BUSY, "www.twse.com.tw"),
+                        ("cert", "print('www.twse.com.tw｜不通｜SSLCertVerificationError: bad cert'); sys.exit(2)\n", 1, "www.twse.com.tw"),
+                        ("cafile", "print('TLS_ENV｜不通｜cafile 不在工具資料夾底下'); sys.exit(2)\n", 1, "cafile"),
+                    ):
+                        with self.subTest(tls_mode=mode):
+                            tls_script.write_text("import sys\n" + body, encoding="utf-8")
+                            with self.assertRaises(feed_release.FeedReleaseError) as ctx_fail:
+                                feed_release._run_tls_check(tls_src)
+                            self.assertEqual(ctx_fail.exception.code, "PINNED_PYTHON_TLS_FAILED")
+                            self.assertEqual(ctx_fail.exception.exit_code, exp_rc)
+                            self.assertIn(exp_text, ctx_fail.exception.detail)
+                    tls_script.write_text("import sys; sys.exit(0)\n", encoding="utf-8")
+                    feed_release._run_tls_check(tls_src)
+
+    def _prepare_fixture(self, tmp: str) -> tuple[dict, list[str], list[str]]:
+        w = _setup_world(Path(tmp))
+        source = w["base"] / "source"
+        (source / "deploy/cd").mkdir(parents=True)
+        shutil.copy2(FEED_RELEASE_PY, source / "deploy/cd/feed_release.py")
+        _git(source, "init", "-q")
+        _git(source, "add", ".")
+        _git(source, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "9999")
+        sha = _git(source, "rev-parse", "HEAD")
+        mirror = w["base"] / "mirror.git"
+        _git(w["base"], "clone", "--quiet", "--bare", str(source), str(mirror))
+        w["cfg"]["mirror_dir"] = str(mirror)
+        common = ["--runtime-root", str(w["rt"]), "--release-dir", str(w["rt"] / "releases" / sha),
+                  "--sha", sha, f"--prev-sha={w['sha1']}"]
+        return w, ["prepare", "--source-dir", str(source), *common], ["activate", "--link", str(w["rt"] / "current"), *common]
+
+    def test_pinned_python_prepare_tls_failure_never_installs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            w, prepare, _ = self._prepare_fixture(tmp)
+            cfg = dict(w["cfg"], installer_mode="cli")
+            (w["rt"] / ".cd-host-config.json").write_text(json.dumps(cfg))
+            source = Path(prepare[prepare.index("--source-dir") + 1])
+            lib = source / "podcast/tools/lib"
+            lib.mkdir(parents=True)
+            shutil.copy2(REPO_ROOT / "podcast/tools/lib/pinned_python.py", lib)
+            (lib.parent / "check-pinned-python-tls.py").write_text(
+                "import sys\nsys.exit(1 if 'drive-feed' in sys.argv[1:] else 2)\n")
+            old = w["plist_path"].read_bytes()
+            with patch.object(feed_release, "_build_prod_installer_cmd", side_effect=AssertionError("installer reached")) as installer:
+                self.assertEqual(feed_release.main(prepare), 75)
+                installer.assert_not_called()
+            self.assertEqual(w["plist_path"].read_bytes(), old)
+
+    def test_pinned_python_only_forward_migration_then_restore(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            w, prepare, activate = self._prepare_fixture(tmp)
+            old = "/opt/homebrew/bin/python3"
+            pinned = json.loads((REPO_ROOT / "podcast/tools/lib/pinned-python.json").read_text())["pinned_python"]
+            other = str(w["bin_dir"] / "other")
+            live = plistlib.loads(w["plist_path"].read_bytes())
+            for before, after, expected in ((pinned, old, 76), (old, other, 76), (other, pinned, 76), (old, pinned, 0)):
+                with self.subTest(before=before, after=after):
+                    live["ProgramArguments"][0] = before
+                    backup = plistlib.dumps(live)
+                    w["plist_path"].write_bytes(backup)
+                    inst = _write_fake_installer(w["bin_dir"], w, python_path=after)
+                    cfg = dict(w["cfg"], installer_cmd=[sys.executable, str(inst)])
+                    (w["rt"] / ".cd-host-config.json").write_text(json.dumps(cfg))
+                    self.assertEqual(feed_release.main(prepare), expected)
+                    self.assertEqual(w["plist_path"].read_bytes(), backup)
+            self.assertEqual(feed_release.main(activate), 0)
+            self.assertEqual(plistlib.loads(w["plist_path"].read_bytes())["ProgramArguments"][0], pinned)
+            target = Path(activate[activate.index("--release-dir") + 1])
+            self.assertEqual((w["rt"] / "current").resolve(), target)
+            # Exercise the real backup and rollback. Redirect only the old launch probe to a local shim.
+            probe = feed_release._run_probe
+            old_shim = _make_fake_python(w["bin_dir"], "3.14.5")
+
+            def probe_backup(doc, mode):
+                self.assertEqual(doc["ProgramArguments"][0], old)
+                return probe(dict(doc, ProgramArguments=[str(old_shim), *doc["ProgramArguments"][1:]]), mode)
+
+            with patch.object(feed_release, "_run_probe", side_effect=probe_backup) as checked, \
+                    patch.object(feed_release, "_run_tls_check", side_effect=AssertionError("rollback must not call TLS")), \
+                    patch.dict(os.environ, {"PODCAST_PYTHON_BIN": other}):
+                self.assertEqual(feed_release.main([
+                    "rollback", "--runtime-root", str(w["rt"]), f"--prev-release-dir={w['rel1']}",
+                    "--link", str(w["rt"] / "current"), f"--prev-sha={w['sha1']}",
+                ]), 0)
+                checked.assert_called_once()
+            self.assertEqual(w["plist_path"].read_bytes(), backup)
+            self.assertEqual((w["rt"] / "current").resolve(), w["rel1"])
 
 
 if __name__ == "__main__":

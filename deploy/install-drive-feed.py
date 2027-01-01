@@ -2,11 +2,13 @@
 """Materialize committed feed dependencies; prepare units without installing/enabling them."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, ast, datetime, hashlib, json, os, plistlib, posixpath, pwd, re, stat, subprocess, tempfile
+import argparse, ast, datetime, hashlib, json, os, plistlib, posixpath, pwd, re, runpy, stat, subprocess, tempfile
 from pathlib import Path
 
 FILES = (
     'podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-roots.mjs',
+    'podcast/tools/lib/pinned-python.json', 'podcast/tools/lib/pinned_python.py',
+    'podcast/tools/lib/pinned-python.mjs', 'podcast/tools/check-pinned-python-tls.py',
     'podcast/tools/lib/feed-status.py',
     'podcast/tools/lib/codex_refusal.py',
     'podcast/tools/lib/drive_api_uploader.py',  # JP-23: the feed's only Drive writer
@@ -17,6 +19,7 @@ FILES = (
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
     'podcast/tools/lib/drive-session/ig-patrol-reader.py',
     'podcast/tools/lib/card-registry-source.mjs',
+    'podcast/tools/lib/tls-alert-hint.mjs',
     'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
     'podcast/tools/lib/telegram-channel-config.mjs',
     'podcast/tools/lib/drive-session/card-materials.mjs',
@@ -48,6 +51,31 @@ TELEGRAM_CHANNEL = 'data/production-notify/telegram-channel.json'
 MAC_CONFIG_ENTRY = '.config/jcv/portfolio-dashboard/portfolio-runtime.env'
 # The only approved Mac release location for the SSD formal runtime (same constant as the wrapper).
 MAC_RELEASES_ROOT = Path('/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases')
+EXPECTED_PYTHON_VERSION = '3.14.11'
+
+
+def _resolve_macos_python(repo_root):
+    mod = repo_root / 'podcast/tools/lib/pinned_python.py'
+    if not mod.is_file() or mod.is_symlink():
+        raise ValueError('PINNED_PYTHON_MISSING: 找不到 podcast/tools/lib/pinned_python.py')
+    ns = runpy.run_path(str(mod))
+    try:
+        return Path(ns['resolve_pinned_python'](repo_root=repo_root, notify=False))
+    except ns['PinnedPythonError'] as exc:
+        raise ValueError(str(exc)) from None
+
+
+def _verify_python_version(python_path):
+    if not python_path.is_absolute() or not python_path.is_file() or not os.access(python_path, os.X_OK):
+        raise ValueError(f'PINNED_PYTHON_MISSING: {python_path}')
+    try:
+        proc = subprocess.run([str(python_path), '-I', '-c', 'import sys; print(".".join(map(str, sys.version_info[:3])))'],
+                              capture_output=True, text=True, timeout=15, check=True)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError(f'PINNED_PYTHON_UNRUNNABLE: {python_path} ({type(exc).__name__})') from None
+    version = proc.stdout.strip()
+    if version != EXPECTED_PYTHON_VERSION:
+        raise ValueError(f'PINNED_PYTHON_VERSION_MISMATCH: expected {EXPECTED_PYTHON_VERSION}, got {version!r}')
 
 
 def mac_config_entry(home):
@@ -77,6 +105,8 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
     if not re.fullmatch('[0-9a-f]{40}', release_sha): raise ValueError('EXACT_RELEASE_SHA_REQUIRED')
     if mac and releases_root != approved_releases_root:
         raise ValueError('MAC_RELEASES_ROOT_NOT_APPROVED')
+    if mac:
+        _verify_python_version(Path(mac['python']))
     for p in (releases_root, unit_output):
         if not p.is_absolute() or any(x.is_symlink() for x in (p,*p.parents)) or not re.fullmatch(r'[/A-Za-z0-9_.-]+',str(p)):
             raise ValueError('UNSAFE_INSTALL_PATH')
@@ -245,7 +275,6 @@ def main():
     parser.add_argument('--workspace-root',type=Path)
     parser.add_argument('--env-file',type=Path,help='macOS: optional; must equal ~/'+MAC_CONFIG_ENTRY+' (the only accepted entry)')
     parser.add_argument('--telegram-channel-config', type=Path, help='macOS: link an existing Telegram channel JSON; never read its contents here')
-    parser.add_argument('--python',type=Path,default=Path('/opt/homebrew/bin/python3'))
     parser.add_argument('--runtime-path',default=f'{Path.home()}/.nvm/versions/node/v24.13.1/bin:{Path.home()}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin')
     args=parser.parse_args()
     mac = None
@@ -265,15 +294,17 @@ def main():
         env_file = args.env_file or mac_config_entry(home)
         if env_file != mac_config_entry(home):
             parser.error('MAC_CONFIG_ENTRY_NOT_CANONICAL: --env-file must be ~/'+MAC_CONFIG_ENTRY)
-        mac = dict(home=home, python=args.python, runtime_path=args.runtime_path,
+        mac = dict(home=home, python=None, runtime_path=args.runtime_path,
                    workspace=args.workspace_root, env_file=env_file)
     elif args.unit_output is None or args.telegram_channel_config is not None:
         parser.error('systemd requires --unit-output and does not accept --telegram-channel-config')
     else:
         args.releases_root = args.releases_root or Path.home()/'.local/share/jcv-podcast/drive-feed/releases'
     try:
-        if mac and not args.dry_run:
-            os.umask(0o077)
+        if mac:
+            mac['python'] = _resolve_macos_python(Path(__file__).resolve().parents[1])
+            if not args.dry_run:
+                os.umask(0o077)
         result = materialize(args.repository,args.release_sha,args.releases_root,
                              args.unit_output, mac=mac,
                              telegram_channel=args.telegram_channel_config, dry_run=args.dry_run)

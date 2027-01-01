@@ -5,6 +5,8 @@ import datetime, hashlib, json, os, plistlib, runpy, shlex, shutil, subprocess, 
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-roots.mjs',
+    'podcast/tools/lib/pinned-python.json', 'podcast/tools/lib/pinned_python.py',
+    'podcast/tools/lib/pinned-python.mjs', 'podcast/tools/check-pinned-python-tls.py',
     'podcast/tools/lib/feed-status.py',
     'podcast/tools/lib/codex_refusal.py',
     'podcast/tools/lib/drive_api_uploader.py',
@@ -14,6 +16,7 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
     'podcast/tools/lib/drive-session/ig-patrol-reader.py',
     'podcast/tools/lib/card-registry-source.mjs',
+    'podcast/tools/lib/tls-alert-hint.mjs',
     'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
     'podcast/tools/lib/telegram-channel-config.mjs',
     'podcast/tools/lib/drive-session/card-materials.mjs',
@@ -154,43 +157,73 @@ sys.exit(m['supervise'](work, started+1))'''
             self.assertEqual(marker.read_bytes(), original)
             self.assertEqual((path/'state/intent').read_text(), 'preserve')
 
+    def _make_fake_python(self, directory, version='3.14.11', fail=False):
+        shim = Path(directory) / f'fake-python-{version}'
+        if fail:
+            shim.write_text('#!/bin/sh\nexit 1\n', encoding='utf-8')
+        else:
+            shim.write_text(
+                '#!/bin/sh\n'
+                'if [ "$1" = "-I" ] && [ "$2" = "-c" ]; then\n'
+                '  case "$3" in *version_info*) echo "' + version + '"; exit 0;; esac\n'
+                'fi\n'
+                f'exec {shlex.quote(sys.executable)} "$@"\n',
+                encoding='utf-8',
+            )
+        shim.chmod(0o755)
+        return shim
+
+    def _copy_installer_repo(self, dest):
+        repo = Path(dest) / 'inst-repo'
+        for rel in (
+            'deploy/install-drive-feed.py',
+            'deploy/drive-feed-launchd-wrapper.py',
+            'podcast/tools/lib/pinned_python.py',
+            'podcast/tools/lib/pinned-python.json',
+            'podcast/tools/lib/tls-alert-hint.mjs',
+            'podcast/tools/send-ops-alert.mjs',
+        ):
+            target = repo / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((ROOT / rel).read_bytes())
+        return repo
+
     def test_mac_dry_run_and_release_hash_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
+            fake_py = self._make_fake_python(base, '3.14.11')
             installer = ROOT/'deploy/install-drive-feed.py'
             sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
             args = [sys.executable, str(installer), '--platform', 'macos', '--repository', str(ROOT),
                     '--release-sha', sha, '--unit-output', str(base/'agents'),
                     '--workspace-root', str(base/'workspace'), '--dry-run']
-            result = subprocess.run(args, text=True, capture_output=True, check=True,
-                                    env={**os.environ, 'HOME': str(base/'home')})
+            cli_env = {**os.environ, 'HOME': str(base/'home'), 'PODCAST_PYTHON_BIN': str(fake_py)}
+            result = subprocess.run(args, text=True, capture_output=True, check=True, env=cli_env)
             approved = '/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/releases'
             receipt = json.loads(result.stderr.splitlines()[-1])
             self.assertEqual(receipt['source_root'], approved + '/' + sha)
             for extra, code in [(['--releases-root', str(base/'releases')], 'MAC_RELEASES_ROOT_NOT_APPROVED'),
                                 (['--releases-root', str(Path.home()/'.local/share/jcv-podcast/drive-feed/releases')], 'MAC_RELEASES_ROOT_NOT_APPROVED')]:
-                refused = subprocess.run(args + extra, text=True, capture_output=True, env={**os.environ, 'HOME': str(base/'home')})
+                refused = subprocess.run(args + extra, text=True, capture_output=True, env=cli_env)
                 self.assertEqual(refused.returncode, 2); self.assertIn(code, refused.stderr)
             import pwd as _pwd
             agents = Path(_pwd.getpwuid(os.getuid()).pw_dir)/'Library/LaunchAgents'
             for unit in ([], ['--unit-output', str(agents)], ['--unit-output', 'relative/dir']):
                 command = [a for a in args if a not in ('--unit-output', str(base/'agents'))] + unit
-                refused = subprocess.run(command, text=True, capture_output=True, env={**os.environ, 'HOME': str(base/'home')})
+                refused = subprocess.run(command, text=True, capture_output=True, env=cli_env)
                 self.assertEqual(refused.returncode, 2); self.assertIn('MAC_UNIT_OUTPUT_MUST_BE_ISOLATED', refused.stderr)
             self.assertIn('MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED', result.stderr)
             self.assertEqual(json.loads(result.stderr.splitlines()[-1])['config_entry'], 'MAC_CONFIG_ENTRY_MISSING')
-            self.assertEqual(list(base.iterdir()), [])
+            self.assertEqual([p.name for p in base.iterdir()], [fake_py.name])
             canonical = str(base/'home/.config/jcv/portfolio-dashboard/portfolio-runtime.env')
-            explicit = subprocess.run(args + ['--env-file', canonical], text=True, capture_output=True,
-                                      env={**os.environ, 'HOME': str(base/'home')})
+            explicit = subprocess.run(args + ['--env-file', canonical], text=True, capture_output=True, env=cli_env)
             self.assertEqual((explicit.returncode, explicit.stdout), (0, result.stdout))
             for other in (str(base/'config-path'), str(base/'home/app/test/.env.local'),
                           '/Volumes/JCV-Projects/runtime-config/portfolio-dashboard/portfolio-runtime.env'):
-                refused = subprocess.run(args + ['--env-file', other], text=True, capture_output=True,
-                                         env={**os.environ, 'HOME': str(base/'home')})
+                refused = subprocess.run(args + ['--env-file', other], text=True, capture_output=True, env=cli_env)
                 self.assertEqual(refused.returncode, 2)
                 self.assertIn('MAC_CONFIG_ENTRY_NOT_CANONICAL', refused.stderr)
-            self.assertEqual(list(base.iterdir()), [])
+            self.assertEqual([p.name for p in base.iterdir()], [fake_py.name])
             agent = plistlib.loads(result.stdout.encode())
             pinned = subprocess.check_output(['git', 'show', sha+':deploy/drive-feed-launchd-wrapper.py'], text=True, cwd=ROOT)
             self.assertEqual(agent['ProgramArguments'][3], pinned)
@@ -234,9 +267,85 @@ sys.exit(m['supervise'](work, started+1))'''
             with self.assertRaisesRegex(ValueError, 'RELEASE_SUMS_MISMATCH'):
                 wrapper['verify_release'](base, pin)
 
+    def test_pinned_python_missing_unrunnable_wrong_version_and_lazy_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            inst_repo = self._copy_installer_repo(base)
+            installer = inst_repo / 'deploy/install-drive-feed.py'
+            alert_log = base / 'alerts.log'
+            fake_node = base / 'fake-node.sh'
+            fake_node.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{alert_log}"\nexit 0\n', encoding='utf-8')
+            fake_node.chmod(0o755)
+            old_plist_dir = base / 'agents'
+            old_plist_dir.mkdir()
+            old_plist = old_plist_dir / 'jcv-podcast-drive-feed.plist'
+            old_bytes = b'<plist>OLD-9999</plist>\n'
+            old_plist.write_bytes(old_bytes)
+            sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
+            base_args = [
+                sys.executable, str(installer), '--platform', 'macos', '--repository', str(ROOT),
+                '--release-sha', sha, '--unit-output', str(old_plist_dir),
+                '--workspace-root', str(base / 'workspace'), '--dry-run',
+            ]
+            # Reject retired third source (--python CLI flag).
+            flag_res = subprocess.run(base_args + ['--python', sys.executable], text=True, capture_output=True)
+            self.assertEqual(flag_res.returncode, 2)
+            self.assertEqual(old_plist.read_bytes(), old_bytes)
+
+            clean_env = {
+                k: v for k, v in os.environ.items()
+                if k not in ('PODCAST_PYTHON_BIN', 'PODCAST_DISABLE_TELEGRAM_ALERT', 'PODCAST_NODE_BIN')
+            }
+            clean_env.update(HOME=str(base / 'home'), PODCAST_NODE_BIN=str(fake_node))
+            missing_py = base / 'missing-python3.14'
+            (base / 'bad').mkdir()
+            unrunnable_py = self._make_fake_python(base / 'bad', '3.14.11', fail=True)
+            wrong_ver_py = self._make_fake_python(base, '3.14.5')
+            for label, override, want_code in (
+                ('missing', str(missing_py), 'PINNED_PYTHON_MISSING'),
+                ('unrunnable', str(unrunnable_py), 'PINNED_PYTHON_UNRUNNABLE'),
+                ('wrong_version', str(wrong_ver_py), 'PINNED_PYTHON_VERSION_MISMATCH'),
+            ):
+                for disabled in (False, True):
+                    with self.subTest(case=label, disabled=disabled):
+                        alert_log.unlink(missing_ok=True)
+                        env = {**clean_env, 'PODCAST_PYTHON_BIN': override}
+                        if disabled:
+                            env['PODCAST_DISABLE_TELEGRAM_ALERT'] = '1'
+                        res = subprocess.run(base_args, text=True, capture_output=True, env=env)
+                        self.assertEqual(res.returncode, 2, res.stdout + res.stderr)
+                        self.assertIn(want_code, res.stderr)
+                        self.assertEqual(old_plist.read_bytes(), old_bytes)
+                        calls = alert_log.read_text(encoding='utf-8').splitlines() if alert_log.exists() else []
+                        self.assertEqual(len(calls), 0, calls)
+
+            # Corrupt/delete pinned-python.json -> the release engine owns notifications.
+            cfg_path = inst_repo / 'podcast/tools/lib/pinned-python.json'
+            cfg_path.unlink()
+            for disabled in (False, True):
+                alert_log.unlink(missing_ok=True)
+                env = dict(clean_env)
+                if disabled:
+                    env['PODCAST_DISABLE_TELEGRAM_ALERT'] = '1'
+                res = subprocess.run(base_args, text=True, capture_output=True, env=env)
+                self.assertEqual(res.returncode, 2)
+                self.assertIn('PINNED_PYTHON_MISSING', res.stderr)
+                self.assertEqual(old_plist.read_bytes(), old_bytes)
+                calls = alert_log.read_text(encoding='utf-8').splitlines() if alert_log.exists() else []
+                self.assertEqual(len(calls), 0, calls)
+
+            # Lazy read: with PODCAST_PYTHON_BIN pointing to valid 3.14.11 shim, missing json still succeeds (0 alerts).
+            alert_log.unlink(missing_ok=True)
+            good_py = self._make_fake_python(base, '3.14.11')
+            ok_res = subprocess.run(base_args, text=True, capture_output=True, env={**clean_env, 'PODCAST_PYTHON_BIN': str(good_py)})
+            self.assertEqual(ok_res.returncode, 0, ok_res.stderr)
+            self.assertEqual(plistlib.loads(ok_res.stdout.encode())['ProgramArguments'][0], str(good_py))
+            self.assertFalse(alert_log.exists())
+
     def test_pins_committed_bytes_survive_checkout_deletion_and_start_gate_rejects_drift(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp); repo=base/'checkout'; repo.mkdir()
+            fake_py = self._make_fake_python(base, '3.14.11')
             for rel in FILES:
                 p=repo/rel; p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes((ROOT/rel).read_bytes())
             def git(*args): return subprocess.check_output(['git','-C',str(repo),*args],stderr=subprocess.DEVNULL,text=True).strip()
@@ -251,7 +360,7 @@ sys.exit(m['supervise'](work, started+1))'''
                 '--platform','systemd','--release-sha',sha,'--releases-root',str(base/'releases'),'--unit-output',str(base/'units')]
             mac_cmd = [x for x in ['macos' if x == 'systemd' else x for x in command]
                        if x not in ('--releases-root', str(base/'releases'))] + ['--dry-run', '--workspace-root', str(base/'workspace')]
-            dirty = subprocess.run(mac_cmd, capture_output=True, text=True, env={**os.environ, 'HOME': str(base/'home')})
+            dirty = subprocess.run(mac_cmd, capture_output=True, text=True, env={**os.environ, 'HOME': str(base/'home'), 'PODCAST_PYTHON_BIN': str(fake_py)})
             self.assertIn('MAC_INSTALL_REQUIRES_CLEAN_WORKTREE', dirty.stderr)
             r=subprocess.run(command,capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr)
@@ -447,7 +556,10 @@ class MacConfigEntryAndProbeTest(unittest.TestCase):
             entry.chmod(0o644)
             with self.assertRaisesRegex(ValueError, 'MAC_CONFIG_ENTRY_UNSAFE'): installer['check_config_entry'](entry)
             sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
-            mac = dict(home=home, python=Path('/usr/bin/python3'), runtime_path='/usr/bin:/bin',
+            fake_py = base / 'fake-python-3.14.11'
+            fake_py.write_text('#!/bin/sh\nif [ "$1" = "-I" ] && [ "$2" = "-c" ]; then\n  case "$3" in *version_info*) echo "3.14.11"; exit 0;; esac\nfi\nexec ' + shlex.quote(sys.executable) + ' "$@"\n', encoding='utf-8')
+            fake_py.chmod(0o755)
+            mac = dict(home=home, python=fake_py, runtime_path='/usr/bin:/bin',
                        workspace=base/'workspace', env_file=entry)
             with self.assertRaisesRegex(ValueError, 'MAC_RELEASES_ROOT_NOT_APPROVED'):
                 installer['materialize'](ROOT, sha, base/'releases', base/'agents', mac=mac, dry_run=True)

@@ -23,6 +23,17 @@ const recorder = (outcome = 'sent', error) => {
 }
 const at = minutes => new Date(Date.parse('2026-10-02T08:00:00.000Z') + minutes * 60_000)
 
+test('JP-137 憑證通知第一行提示更新，保留原文和去重', async t => {
+  const tg = recorder()
+  const body = '放料停止 CERTIFICATE_VERIFY_FAILED'
+  const args = { podcastDir: fixture(t), env: {}, title: '放料', body, now: at(0), transport: tg.transport }
+  assert.equal((await sendOpsAlert(args)).action, 'notified')
+  assert.equal((await sendOpsAlert(args)).action, 'deduped')
+  assert.equal(tg.calls.length, 1)
+  assert.match(tg.calls[0].body.split('\n')[0], /憑證.*-ca2/u)
+  assert.equal(tg.calls[0].body.split('\n')[1], body)
+})
+
 test('sendOpsAlert：停用、沒旗標、enabled:false 安靜不送；旗標存在卻壞掉（env_file 相對、JSON 壞、enabled 不是布林）回 config_invalid 帶種類', async (t) => {
   const tg = recorder()
   const args = { title: 'T', body: 'B', transport: tg.transport }
@@ -77,7 +88,7 @@ test('sendOpsAlert：狀態檔壞掉就當沒送過（寧可多提醒一次）',
 test('G15: retained release trigger sends a transport alert on failure and preserves child exit', t => {
   const root = fixture(t), tools = path.join(root, 'tools')
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
-  for (const name of ['podcast-release-trigger.sh', 'send-ops-alert.mjs', 'lib/platform-runtime.sh', 'lib/telegram-channel-config.mjs'])
+  for (const name of ['podcast-release-trigger.sh', 'send-ops-alert.mjs', 'lib/platform-runtime.sh', 'lib/telegram-channel-config.mjs', 'lib/tls-alert-hint.mjs'])
     fs.copyFileSync(path.join(import.meta.dirname, name), path.join(tools, name))
   const sent = path.join(root, 'sent.jsonl')
   fs.writeFileSync(path.join(tools, 'lib/telegram-transport.mjs'), `import fs from 'node:fs'
@@ -177,6 +188,7 @@ test('程序外見證：送不出去、狀態目錄不可寫，stderr 留安全�
   const tools = path.join(root, 'tools'); fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(import.meta.dirname, 'send-ops-alert.mjs'), path.join(tools, 'send-ops-alert.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'telegram-channel-config.mjs'), path.join(tools, 'lib', 'telegram-channel-config.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'tls-alert-hint.mjs'), path.join(tools, 'lib', 'tls-alert-hint.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'telegram-transport.mjs'), path.join(tools, 'lib', 'telegram-transport.mjs'))
   const dir = path.join(root, 'data/production-notify'); fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'telegram-channel.json'), JSON.stringify({ enabled: true, env_file: path.join(root, 'missing.env') }))
@@ -197,7 +209,7 @@ test('CLI 經 symlink 路徑呼叫照樣執行（macOS 的 /var、/tmp 都是 sy
   fs.writeFileSync(path.join(root, 'data/production-notify/telegram-channel.json'), '{bad-json')
   const tools = path.join(root, 'tools')
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
-  for (const file of ['send-ops-alert.mjs', 'lib/telegram-transport.mjs', 'lib/telegram-channel-config.mjs']) fs.copyFileSync(path.join(import.meta.dirname, file), path.join(tools, file))
+  for (const file of ['send-ops-alert.mjs', 'lib/telegram-transport.mjs', 'lib/telegram-channel-config.mjs', 'lib/tls-alert-hint.mjs']) fs.copyFileSync(path.join(import.meta.dirname, file), path.join(tools, file))
   const link = `${root}-link`
   fs.symlinkSync(root, link)
   t.after(() => fs.rmSync(link, { force: true }))

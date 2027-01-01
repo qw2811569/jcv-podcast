@@ -66,6 +66,8 @@ def api_module():
 def google_reason(detail):
     # Google may return free text (even a file name). Only forward known short reasons.
     reason = re.sub(r'^HTTP [0-9]{3} ', '', feed_status.redact(str(detail)))
+    if 'CERTIFICATE_VERIFY_FAILED' in reason:
+        return 'CERTIFICATE_VERIFY_FAILED'
     if reason in {'invalid_grant', 'invalid_client', 'invalid_request', 'invalid_scope',
                   'unauthorized_client', 'access_denied', 'unsupported_grant_type',
                   'temporarily_unavailable', 'server_error', 'UNAUTHENTICATED', 'PERMISSION_DENIED',
@@ -115,8 +117,10 @@ class ApiReader:
         try:
             return method(*args)
         except api_module().Stop as error:
-            failure = ValueError('DRIVE_API_' + error.code)
-            failure.google_reason = google_reason(error.detail)
+            detail = google_reason(error.detail)
+            suffix = ': CERTIFICATE_VERIFY_FAILED' if detail == 'CERTIFICATE_VERIFY_FAILED' else ''
+            failure = ValueError('DRIVE_API_' + error.code + suffix)
+            failure.google_reason = detail
             failure.temporary = temporary_api_error(error.code, error.detail)
             raise failure from None
 
@@ -1967,6 +1971,8 @@ def deliver_ambush_batch(job, state_root, *, episode=None, wait_seconds=AMBUSH_W
                     value = loaded
             except (OSError, ValueError):
                 value = {}
+        if google_reason(value.get('error_detail')) == 'CERTIFICATE_VERIFY_FAILED':
+            value['error'] = f"{value.get('error') or 'UPLOAD_FAILED'} CERTIFICATE_VERIFY_FAILED"
         return code, value, upload_receipt
 
     def _is_non_retryable(code_name):
@@ -2243,12 +2249,13 @@ def api_upload(ready, reader=None):
         return {**base, 'status': 'STOPPED', 'reason': 'DRIVE_API_RESULT_UNKNOWN_READBACK_REQUIRED',
                 'write_state': None, 'error': 'RECEIPT_MISSING'}
     error = value.get('error') if isinstance(value.get('error'), str) else None
+    detail = google_reason(value.get('error_detail'))
     if not_written_receipt(code, value):
         return {**base, 'status': 'RETRYABLE', 'reason': 'DRIVE_API_NOT_WRITTEN', 'error': error,
+                **({'google_reason': detail} if detail == 'CERTIFICATE_VERIFY_FAILED' else {}),
                 'temporary': temporary_api_error(error, value.get('error_detail')),
                 'write_state': 'NOT_WRITTEN', 'pre_execution': True, 'external_mutations': 0}
     if code != 0 or value.get('status') != 'DONE':
-        detail = google_reason(value.get('error_detail'))
         return {**base, 'status': 'STOPPED', 'reason': 'DRIVE_API_RESULT_UNKNOWN_READBACK_REQUIRED',
                 **({'google_reason': detail} if detail else {}),
                 'write_state': value.get('write_state'), 'error': error, 'created': value.get('created')}
@@ -3677,6 +3684,8 @@ def stop_reason_code(stopped):
     reason = stopped.get('reason')
     if stage == 'upload':
         reason = (stopped.get('upload') or {}).get('reason') or reason
+    if 'CERTIFICATE_VERIFY_FAILED' in str(reason):
+        return 'CERTIFICATE_VERIFY_FAILED'
     code = re.sub(r'^(?:(?:ValueError|RuntimeError): |\d{2}:\d{2} Taipei cutoff; )', '', str(reason)).partition(':')[0]
     if re.fullmatch(r'(?:DRIVE|METHOD|MANIFEST|SECOND|FIRST|LEGACY|SOURCE|LOCAL|FORMAL|MAC|'
                     r'READINESS|RESUME|API|CARD|RPC|BOUNDED|UPLOAD|PREPARATION|FEED|PACKET|SUPPLEMENT|'
@@ -3962,7 +3971,7 @@ def main(argv=None):
             expected_episode = expected_episode or retry.episode
         run.mkdir(parents=True, exist_ok=True)
         route_args = ['--mac-local'] if mac_local else ['--bridge-exec', str(bridge)]
-        command = ['python3', str(repo / 'podcast/tools/wait-drive-session.py'),
+        command = [sys.executable, str(repo / 'podcast/tools/wait-drive-session.py'),
                    *route_args, '--root', str(run),
                    '--method-root', str(repo / 'podcast'), '--episode', expected_episode or 'auto', '--air-date', date, '--slot', slot, '--feed-number', str(feed_number),
                    '--feed-status-root', str(args.state_root)]
