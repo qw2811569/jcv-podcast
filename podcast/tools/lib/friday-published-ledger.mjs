@@ -19,13 +19,44 @@ export const POSITIONS = Object.freeze(['偷偷埋伏', '追高別上', '流出�
 export const POSITION_TO_QUADRANT = Object.freeze({ 偷偷埋伏: 1, 追高別上: 2, 流出要避: 3, 看戲別當佈局: 4 })
 
 const VERDICTS = ['大中', '中', '失準', '平手']
+const VERDICT_ALIASES = new Map([['沒中', '失準']])
+const UNKNOWN_VERDICTS = ['沒有中', '不中', '未中', '沒準', '不準', '輸', '贏', '錯']
+const UNKNOWN_VERDICT_PAT = [...UNKNOWN_VERDICTS]
+  .sort((a, b) => b.length - a.length)
+  .join('|')
+const UNKNOWN_VERDICT_TOKEN = `(?:${UNKNOWN_VERDICT_PAT})(?:了|(?![\\p{Script=Han}]))`
+const MULTI_CHAR_VERDICTS = [...VERDICTS, ...VERDICT_ALIASES.keys()]
+  .filter(v => v.length > 1)
+  .sort((a, b) => b.length - a.length)
+  .join('|')
 const FILE_RE = /^friday-published(?:-([2-9]|[1-9]\d+))?\.json$/u
 const TZ_ISO_RE = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u
 const FETCH_GRACE_MS = 24 * 3600_000
-const VERDICT_TOKEN_RE = /(?:大中|失準|平手|(?<![\p{Script=Han}])中(?![\p{Script=Han}])|(?<=[算判是開全都部])中(?!(?!的)\p{Script=Han}))/gu
-const VERDICT_COUNT_RE = /(?<![\d./%])(\d{1,2})(?!\d)\s*(大中|失準|平手|中(?!(?!的)\p{Script=Han}))/gu
+const VERDICT_TOKEN_RE = new RegExp(
+  `(?:${MULTI_CHAR_VERDICTS}|(?<![\\p{Script=Han}])中(?![\\p{Script=Han}])|(?<=[算判是開全都部])中(?!(?!的)\\p{Script=Han}))`,
+  'gu',
+)
+const ANY_VERDICT_PAT = `${MULTI_CHAR_VERDICTS}|${UNKNOWN_VERDICT_TOKEN}|中(?!(?!的)\\p{Script=Han})`
+const VERDICT_COUNT_RE = new RegExp(
+  `(?<![\\d./%])(\\d{1,2})(?!\\d)\\s*(?:檔\\s*)?(${ANY_VERDICT_PAT})`,
+  'gu',
+)
+const VERDICT_AFTER_STOCK_RE = new RegExp(
+  `^[\\s,，:：、()（）]*(${ANY_VERDICT_PAT})(?!\\s*[:：])`,
+  'u',
+)
 const POS_RE = new RegExp(POSITIONS.join('|'), 'gu')
 const HEX64_RE = /^[0-9a-f]{64}$/u
+
+/**
+ * @param {unknown} value
+ * @returns {string | null}
+ */
+export function canonicalFridayVerdict(value) {
+  if (typeof value !== 'string') return null
+  const mapped = VERDICT_ALIASES.get(value) ?? value
+  return VERDICTS.includes(mapped) ? mapped : null
+}
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const encode = value => `${JSON.stringify(value, null, 2)}\n`
@@ -71,20 +102,51 @@ function maskStockNames(text, allNames) {
 function validateRevealAltVerdicts(reveal, calls, allNames) {
   const normNames = allNames.map(n => n.normalize('NFKC'))
   const fileCounts = Object.fromEntries(VERDICTS.map(v => [v, 0]))
-  for (const row of reveal.last) fileCounts[row.verdict] += 1
-  const byName = new Map(calls.map(c => [
-    c.name.normalize('NFKC'),
-    { call: c, verdict: reveal.last.find(r => r.code === c.code).verdict },
-  ]))
+  for (const row of reveal.last) {
+    const canonical = canonicalFridayVerdict(row.verdict)
+    if (canonical !== null) fileCounts[canonical] += 1
+  }
+  const byName = new Map(calls.map(c => {
+    const rawVerdict = reveal.last.find(r => r.code === c.code).verdict
+    return [
+      c.name.normalize('NFKC'),
+      { call: c, rawVerdict, verdict: canonicalFridayVerdict(rawVerdict) },
+    ]
+  }))
   const matchedCodes = new Set()
   for (const alt of reveal.alt_texts) {
     const normAlt = alt.normalize('NFKC')
-    for (const m of maskStockNames(normAlt, normNames).masked.matchAll(VERDICT_COUNT_RE)) {
-      if (Number(m[1]) !== fileCounts[m[2]]) {
-        fail('TEXT', `開獎篇替代文字統計「${m[1]} ${m[2]}」與檔案（${fileCounts[m[2]]}）不符`)
+    const { masked: altMasked, hits: altHits } = maskStockNames(normAlt, normNames)
+    for (const m of altMasked.matchAll(VERDICT_COUNT_RE)) {
+      const canonical = canonicalFridayVerdict(m[2])
+      if (canonical === null) {
+        fail('TEXT', `開獎篇替代文字統計「${m[1]} ${m[2]}」使用了不認得的判定「${m[2]}」`)
+      }
+      if (Number(m[1]) !== fileCounts[canonical]) {
+        fail('TEXT', `開獎篇替代文字統計「${m[1]} ${m[2]}」與檔案（${fileCounts[canonical]}）不符`)
       }
     }
-    for (const clause of normAlt.split(/[\n。；;]+/u)) {
+    /** @type {Set<number>} */
+    const directHitStarts = new Set()
+    for (const hit of altHits) {
+      const entry = byName.get(hit.name)
+      if (!entry) continue
+      const direct = VERDICT_AFTER_STOCK_RE.exec(altMasked.slice(hit.end))
+      if (!direct) continue
+      const found = direct[1]
+      const canonical = canonicalFridayVerdict(found)
+      if (canonical === null) {
+        fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫了不認得的判定「${found}」`)
+      }
+      if (canonical !== entry.verdict) {
+        fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫「${found}」，與檔案「${entry.rawVerdict}」不符`)
+      }
+      matchedCodes.add(entry.call.code)
+      directHitStarts.add(hit.start)
+    }
+    for (const cm of normAlt.matchAll(/[^\n。；;]+/gu)) {
+      const clause = cm[0]
+      const clauseStart = cm.index ?? 0
       const { masked, hits } = maskStockNames(clause, normNames)
       const tokens = hits.length
         ? [...masked.matchAll(VERDICT_TOKEN_RE)].map(m => ({
@@ -94,13 +156,14 @@ function validateRevealAltVerdicts(reveal, calls, allNames) {
         }))
         : []
       for (const hit of hits) {
+        if (directHitStarts.has(clauseStart + hit.start)) continue
         const entry = tokens.length ? byName.get(hit.name) : null
         if (!entry) continue
         const after = tokens.find(t => t.start >= hit.end)
         const found = after ? after.verdict : tokens.filter(t => t.end <= hit.start).at(-1)?.verdict ?? null
         if (found === null) continue
-        if (found !== entry.verdict) {
-          fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫「${found}」，與檔案「${entry.verdict}」不符`)
+        if (canonicalFridayVerdict(found) !== entry.verdict) {
+          fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫「${found}」，與檔案「${entry.rawVerdict}」不符`)
         }
         matchedCodes.add(entry.call.code)
       }
@@ -205,8 +268,8 @@ function validateLastRows(rows, label) {
     if (!nonEmpty(row.name)) {
       fail('ROSTER', `${label}last[${i}].name 缺失`)
     }
-    if (!VERDICTS.includes(row.verdict)) {
-      fail('ROSTER', `${label}last[${i}].verdict 無效`)
+    if (canonicalFridayVerdict(row.verdict) === null) {
+      fail('ROSTER', `${label}last[${i}].verdict 無效：${String(row.verdict)}`)
     }
     const k = `${row.pos}|${row.code}|${row.name}`
     if (seen.has(k)) fail('ROSTER', `${label}last 重複：${row.code} ${row.name}`)
@@ -369,7 +432,7 @@ function computeJudgedItems(epNum, calls, scan, reveal) {
       excessPp: excessTotal,
       profiles,
     })
-    if (posted.verdict !== computed) {
+    if (canonicalFridayVerdict(posted.verdict) !== computed) {
       const sign = excessTotal >= 0 ? '+' : ''
       mismatches.push(`${call.code} ${call.name}：貼文寫「${posted.verdict}」、程式算「${computed}」（超額 ${sign}${excessTotal} 個百分點）`)
     }
@@ -522,6 +585,8 @@ export async function recordFridayPublished({
         return { status: 'ALREADY_RECORDED', episode: epUpper }
       }
       let same = false
+      /** @type {string | null} */
+      let driftDetail = null
       try {
         const s = JSON.parse(sourceRaw)
         const r = JSON.parse(revealRaw)
@@ -530,17 +595,19 @@ export async function recordFridayPublished({
           .map(i => `${i.pos}|${i.call_id.split('-')[1]}|${i.stock.replace(/\s+\d{4}$/u, '')}|${i.verdict}`)
           .sort()
         const newSet = sCalls
-          .map(c => `${c.pos}|${c.code}|${c.name}|${r.last.find(x => x.code === c.code)?.verdict}`)
+          .map(c => `${c.pos}|${c.code}|${c.name}|${canonicalFridayVerdict(r.last.find(x => x.code === c.code)?.verdict)}`)
           .sort()
         same = isDeepStrictEqual(oldSet, newSet)
-      } catch {
+      } catch (error) {
         same = false
+        driftDetail = error instanceof Error ? error.message : String(error)
       }
       if (same) return { status: 'ALREADY_RECORDED', episode: epUpper }
+      const detailSuffix = driftDetail ? `（${driftDetail}）` : ''
       return reject(
         'POST_LEDGER_DRIFT',
         '週五圖卡入帳後異動',
-        `${epUpper} 已入帳後收到新檔（${sourceFile.name}／${revealFile.name}），名單、判定或貼文寫法與原帳不同；帳本未動，請人工確認。`,
+        `${epUpper} 已入帳後收到新檔（${sourceFile.name}／${revealFile.name}），名單、判定或貼文寫法與原帳不同${detailSuffix}；帳本未動，請人工確認。`,
       )
     }
 
