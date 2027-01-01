@@ -1659,6 +1659,17 @@ class ProductionCheck(unittest.TestCase):
             for key in ('weekly-groups', 'weekly-groups-grade'):
                 self.assertNotEqual(bad_items[key]['status'], 'ok', (key, bad))
                 self.assertEqual(bad_items[key]['detail'], '臨時停市表無效', (key, bad))
+        # Prove prod-check.py truly calls the shared build-ambush-data.py._load_emergency_closures.
+        (dst_tools / 'build-ambush-data.py').write_text(
+            "def _load_emergency_closures(path):\n    return {'2027-01-22'}\n", encoding='utf-8')
+        ec_path.write_text('{}', encoding='utf-8')
+        fake_spec = importlib.util.spec_from_file_location('prod_check_fake_loader', self.script)
+        fake_pc = importlib.util.module_from_spec(fake_spec)
+        fake_spec.loader.exec_module(fake_pc)
+        self.assertEqual(fake_pc.emergency_closures_for(self.root, 2027), ({date(2027, 1, 22)}, None))
+        fake_items = self.execute('2027-01-22T19:20:00+08:00')
+        for key in ('weekly-groups', 'weekly-groups-grade'):
+            self.assertEqual(fake_items[key]['expected'], '2027-01-21', fake_items[key])
 
     def test_tpex_ledger_lag_live_holidays_and_corruption(self):
         write(self.tpex_base, dict(

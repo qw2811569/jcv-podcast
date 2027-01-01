@@ -37,7 +37,7 @@ import { SETTLEMENT_LOCK, WRITER_PICKS_ROOT, jobPaths } from './research-mainlin
 import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
-import { isMissingAmbushSectionErrors, organizeAmbushErrors } from './ambush-format-errors.mjs'
+import { fitLines, organizeAmbushErrors } from './ambush-format-errors.mjs'
 import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
@@ -2086,11 +2086,6 @@ export function commitWriterPicksIssuance({
 
 // ---------------------------------------------------------------- writer-readable result file
 
-/** @param {any} result @returns {boolean} */
-export function isMissingAmbushSectionResult(result) {
-  return result?.status === 'VERIFY_FAILED' && isMissingAmbushSectionErrors(result.errors)
-}
-
 export function formatAmbushResultMarkdown(result, now = new Date()) {
   const local = taipeiParts(now)
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
@@ -2117,15 +2112,16 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
     outcomeLabel = '核對過了，但「本人說好」還是「還沒」'
     ledgerLabel = '未入帳（已到 21:05 後發行時段，因「本人說好」仍是「還沒」，程式不會自動入帳；請本人確認後補上「本人說好：YYYY-MM-DD HH:MM」並重交新一輪）'
-  } else if (isMissingAmbushSectionResult(result)) {
+  } else if (result.status === 'VERIFY_FAILED' && organized?.sectionError === 'missing') {
     outcomeLabel = '沒過（沒交這一段）'
     ledgerLabel = '未入帳（沒交「偷偷埋伏」這一段：這輪 candidate-review.md 沒有「## 偷偷埋伏」段落；即使本週決定空手，仍須寫這一段並填「結果：空手」與空手原因）'
   } else if (result.status === 'VERIFY_FAILED' && organized?.sectionError === 'duplicate') {
     outcomeLabel = `沒過（${organized.errors[0].summary}）`
     ledgerLabel = `未入帳（${organized.errors[0].summary}）`
-  } else if (result.status === 'VERIFY_FAILED' && organized?.total) {
-    outcomeLabel = organized.allFormat ? `沒過（有交，差 ${organized.total} 欄）` : `沒過（核對不合 ${organized.total} 處）`
-    ledgerLabel = organized.allFormat ? `未入帳（有交，差 ${organized.total} 欄，補好再交新的一輪）` : `未入帳（核對不合 ${organized.total} 處，見下面明細）`
+  } else if (result.status === 'VERIFY_FAILED' && organized?.errors.length) {
+    const summary = organized.allFormat ? '有交，格式要改' : '有交，核對不合'
+    outcomeLabel = `沒過（${summary}）`
+    ledgerLabel = `未入帳（${summary}，見下面明細）`
   } else if (result.status === 'DATA_UNAVAILABLE') {
     outcomeLabel = '料抓不到、沒核對'
     ledgerLabel = '未入帳（這不是寫稿端寫錯，程式問題）'
@@ -2243,13 +2239,16 @@ export function formatWriterPicksAlert(result) {
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
   const roundTag = result.revision != null ? ` r${result.revision}` : ''
   const organized = result.errors?.length ? organizeAmbushErrors(result.errors) : null
+  /** @type {string[]} */
+  const details = []
+  /** @type {string[]} */
   const lines = []
   if (organized?.errors.length) {
     for (const { code, field, got, expected, message } of organized.errors) {
       const extraCause = message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
         ? `｜原因：${message}`
         : ''
-      lines.push(`${ep}${roundTag}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}${extraCause}`)
+      details.push(`${ep}${roundTag}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}${extraCause}`)
     }
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
     lines.push(`${ep}${roundTag}｜本人說好｜寫了：還沒｜應該：本人確認時間（21:10 核對已過但未入帳，請本人確認後補時間重交）`)
@@ -2268,7 +2267,7 @@ export function formatWriterPicksAlert(result) {
       lines.push(`${ep}${roundTag}｜未核對項目｜${item}`)
     }
   }
-  if (!lines.length) return null
+  if (!details.length && !lines.length) return null
   if (result.data_source?.label) {
     lines.push(`${ep}${roundTag}｜核對用料：${result.data_source.label}`)
   }
@@ -2286,14 +2285,18 @@ export function formatWriterPicksAlert(result) {
               ? `韭菜之聲｜${ep} 偷偷埋伏核對過了，提醒補「本人說好」`
               : result.status === 'ALREADY_ISSUED' && result.post_issue_revision != null
                 ? `韭菜之聲｜${ep} 已入帳後又收到新一輪 r${result.post_issue_revision}`
-                : isMissingAmbushSectionResult(result)
+                : result.status === 'VERIFY_FAILED' && organized?.sectionError === 'missing'
                   ? `韭菜之聲｜${ep} 沒交「偷偷埋伏」這一段`
                   : result.status === 'VERIFY_FAILED' && organized?.allFormat
                     ? `韭菜之聲｜${ep} 偷偷埋伏有欄位沒填好`
                     : SUCCESS_STATUSES.has(result.status)
                     ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
                     : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
-  return { title, body: lines.join('\n') }
+  // Reserve the fixed lines and room for the omission notice before Telegram truncates the text.
+  const fixedChars = [title, ...lines].join('\n').length
+  const { kept, omitted } = fitLines(details, { maxChars: 3900 - fixedChars - 50 })
+  if (omitted) kept.push(`另外還有 ${omitted} 條沒列`)
+  return { title, body: [...kept, ...lines].join('\n') }
 }
 
 // Minor 2: Notify errors must never trigger the outer catch or rewrite a committed result report.
