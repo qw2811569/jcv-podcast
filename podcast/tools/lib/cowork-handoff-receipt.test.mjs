@@ -1051,3 +1051,98 @@ test('JP-113 R1 major 3：寫收據 rename 失敗後重跑，index.jsonl 不得�
   const indexAfterThird = fs.readFileSync(indexPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
   assert.deepEqual(indexAfterThird.map((entry) => entry.sha256), [v0Sha, v1Sha])
 })
+
+test('JP-113 R2 blocker 1：帶 UTF-8 BOM 的舊收據放棄解析，只封存原始 bytes，不繼承舊 history', (t) => {
+  const fixture = makeFixture(t)
+  const bomBytes = Buffer.concat([
+    Buffer.from([0xef, 0xbb, 0xbf]),
+    Buffer.from(JSON.stringify({
+      episode: 'ep55',
+      run_id: 'R-BOM',
+      history: [{ archived_by: 'producer:OLD', sha256: 'b'.repeat(64) }],
+    }) + '\n', 'utf8'),
+  ])
+  const bomSha = digestOf(bomBytes)
+  fs.writeFileSync(fixture.receiptPath, bomBytes)
+
+  const rc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'AFTER-BOM',
+  })
+  assert.equal(rc, 0)
+  assert.deepEqual(historyObjectBytes(fixture, bomSha), bomBytes)
+
+  const out = readJson(fixture.receiptPath)
+  assert.equal(out.history.length, 1, '帶 BOM 的舊收據不得繼承舊 history')
+  assert.equal(out.history[0].sha256, bomSha)
+
+  const indexLines = fs.readFileSync(
+    path.join(fixture.postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME),
+    'utf8',
+  ).trim().split('\n')
+  assert.equal(indexLines.length, 1)
+  const entry = JSON.parse(indexLines[0])
+  assert.equal(entry.episode, null, '帶 BOM 舊收據應放棄解析，index episode 為 null')
+  assert.equal(entry.run_id, null, '帶 BOM 舊收據應放棄解析，index run_id 為 null')
+})
+
+test('JP-113 R2 major 2：rename 失敗後以新 run_id 與新時間重跑，收據 history 沿用 index 末列封存指標', (t) => {
+  const fixture = makeFixture(t)
+  const v0 = fs.readFileSync(fixture.receiptPath)
+  const v0Sha = digestOf(v0)
+  const indexPath = path.join(fixture.postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME)
+
+  const realRenameSync = fs.renameSync
+  let failedOnce = false
+  t.mock.method(fs, 'renameSync', (src, dest) => {
+    if (!failedOnce && dest === fixture.receiptPath) {
+      failedOnce = true
+      throw Object.assign(new Error('simulated EIO'), { code: 'EIO' })
+    }
+    return realRenameSync(src, dest)
+  })
+
+  const firstRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-A',
+    now: new Date('2026-09-12T00:00:01.000Z'),
+    onErrorLine: () => {},
+  })
+  assert.equal(firstRc, 1)
+  assert.equal(failedOnce, true)
+
+  const secondRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-B',
+    now: new Date('2026-09-12T00:05:00.000Z'),
+  })
+  assert.equal(secondRc, 0)
+
+  const indexLines = fs.readFileSync(indexPath, 'utf8').trim().split('\n')
+  assert.equal(indexLines.length, 1, 'index.jsonl 必須維持一列')
+  const indexEntry = JSON.parse(indexLines[0])
+  assert.equal(indexEntry.sha256, v0Sha)
+  assert.equal(indexEntry.archived_by, 'producer:RETRY-A')
+  assert.equal(indexEntry.archived_at, '2026-09-12T00:00:01.000Z')
+
+  const out = readJson(fixture.receiptPath)
+  assert.equal(out.run_id, 'RETRY-B')
+  assert.equal(out.checked_at, '2026-09-12T00:05:00.000Z')
+  assert.equal(out.history.length, 1)
+  assert.deepEqual(out.history[0], {
+    archived_at: indexEntry.archived_at,
+    sha256: indexEntry.sha256,
+    bytes: indexEntry.bytes,
+    path: indexEntry.path,
+    archived_by: indexEntry.archived_by,
+  })
+})

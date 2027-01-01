@@ -121,20 +121,7 @@ Notion API 沒有「不寫就能問有沒有寫入權」的端點，所以當次
 
 ## 8. 第一次自然驗收：11/24（二）17:30
 
-由 app Assistant 在 17:35、18:20 與 11/25（三）08:05、11:35 各看一次，收據存在正式機 `/home/chenkuichen/app/jcv-podcast/.tmp/u3-acceptance-20261124/`（新建目錄）。
-
-| 看什麼 | 指令或位置 | 過關條件 |
-| --- | --- | --- |
-| 真的是 timer 觸發 | `systemctl --user show jcv-podcast-tuesday-scorecard.service -p Result,ExecMainStatus,ExecMainStartTimestamp,ExecMainExitTimestamp` | 開始時間 17:30:0x；不是手動 start |
-| 入口結果 | `journalctl --user -u jcv-podcast-tuesday-scorecard.service --since '2026-11-24 17:29' --no-pager` 最後一行 JSON | `"mode": "tuesday"`、`"batch_date": "2026-11-24"`、`u1.ok` 為 true、`status` 是 `WRITTEN`、`ok` 為 true（U1 失敗時即使 Notion 已寫過，入口也回 `ok:false`、service 顯示失敗） |
-| U1 批次 | `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard/2026-11-24/tuesday-scorecard-ready.json` | `status` 為 `TUESDAY_DATA_READY`、`episode` 是本週週三集、七個資料檔都在且 sha256 與收據相同 |
-| 嘗試紀錄 | `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard-feed/inbox/feed-status.json` | 同一 `attempt_id` 一筆 `STARTED`、一筆 `WRITTEN`；`date` 2026-11-24、`slot` null；18:15 那輪是 `ALREADY_DONE` |
-| **恰好一頁 `EP.NN｜`**（本人 11/21 補充） | 新的 shell 先 `P=/home/chenkuichen/app/jcv-podcast/.tmp/u3-acceptance-20261124 && test -d $P && echo ACCEPTANCE_DIR_OK`，再跑第 6.2 第三條指令，但 `--batch-dir` 改成真批次 `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard/2026-11-24`、`--feed-status-root` 改成 `$P/feed-dryrun`、`--work-root` 改成 `$P/runs-dryrun`（保留 `--dry-run`） | `"status": "DRY_RUN"`、`page_id` 有值、`result.json` 的 `plan` 為 `done`。寫入程式（JP-68 後）掃整個資料庫，`EP.NN｜` 精確標題加近似寫法（`EP.NN\|`、`EP NN`、補零、全形）合計：2 頁以上回 `WEDNESDAY_PAGE_AMBIGUOUS`；0 頁時試跑的 `plan` 是 `create_page_then_append`、`page_id` 為空（表示這輪會建頁），所以 `plan` 為 `done` 且 `page_id` 有值，本身就是「恰好一頁」的讀回。把 `page_id`、`page_title` 抄進收據 |
-| 頁底內容 | 同上 `result.json`；或 Notion 打開該頁 | 原 app 內容在上、對帳單段在最底下，開始標記 `〔週二對帳單·程式區塊·開始〕EPNN 資料期末 2026-11-24` |
-| 讀回一致 | journal JSON 與 feed-status | 沒有 `TUESDAY_READBACK_MISMATCH`。**出現就先 `systemctl --user disable --now jcv-podcast-tuesday-scorecard.timer`**，否則每輪都會判定內容不同、刪掉重寫（JP-65 報告已提） |
-| 週三兩輪 | 11/25 08:00、11:30 journal | `"mode": "wednesday"`、`"batch_date": "2026-11-24"`、`status` 為 `ALREADY_DONE`，沒有 U1 紀錄 |
-
-只看到 timer active 或 service `success` 不算過；要有 Notion 讀回與 feed-status 兩樣。
+2027-01-01 已移除（JP-113）：`run-tuesday-scorecard-tick.py`、`run-tuesday-scorecard-notion.py` 與 `jcv-podcast-tuesday-scorecard.{service,timer}` 已刪除，本段驗收指令不再適用。
 
 ## 9. 回退
 

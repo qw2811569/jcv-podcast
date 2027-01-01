@@ -25,7 +25,7 @@ export const PRODUCER_REFUSE_EXIT = 2
 
 const USAGE = 'usage: cowork-handoff-receipt-store.mjs <target> <episode> <prepare_rc> <check_rc> <run_id>'
 const SLEEP_BUFFER = new Int32Array(new SharedArrayBuffer(4))
-const UTF8_DECODER = new TextDecoder('utf-8', { fatal: true })
+const UTF8_DECODER = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
 
 export class CoworkReceiptError extends Error {
   /** @param {string} message @param {number} [exitCode] @param {'error'|'refused'|'busy'|'io'} [kind] */
@@ -131,15 +131,31 @@ function toPythonJson(value) {
   return JSON.stringify(value)
 }
 
-/** @param {string} root @param {string} indexPath @returns {string | null} */
-function lastIndexSha256(root, indexPath) {
+/** @param {string} root @param {string} indexPath @param {string} sha256Hex @returns {{ archived_at: string, sha256: string, bytes: number, path: string, archived_by: string } | null} */
+function lastIndexPointerForSha(root, indexPath, sha256Hex) {
   const existing = readRegularFile(root, indexPath, 'history index')
   if (existing === null) return null
   const lines = existing.toString('utf8').split('\n').filter((line) => line.trim().length > 0)
   if (lines.length === 0) return null
   try {
     const parsed = JSON.parse(lines[lines.length - 1])
-    return parsed && typeof parsed === 'object' && typeof parsed.sha256 === 'string' ? parsed.sha256 : null
+    if (
+      parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      && parsed.sha256 === sha256Hex
+      && typeof parsed.archived_at === 'string'
+      && typeof parsed.bytes === 'number'
+      && typeof parsed.path === 'string'
+      && typeof parsed.archived_by === 'string'
+    ) {
+      return {
+        archived_at: parsed.archived_at,
+        sha256: parsed.sha256,
+        bytes: parsed.bytes,
+        path: parsed.path,
+        archived_by: parsed.archived_by,
+      }
+    }
+    return null
   } catch {
     return null
   }
@@ -169,6 +185,9 @@ function archiveReceiptBytesCore({ root, directory, bytes, sha256Hex, now, archi
     fail(`history object 內容與檔名 hash 不符，拒絕動作（archive 已被外力改過）：${objectPath}`, 1, 'refused')
   }
 
+  const existingPointer = lastIndexPointerForSha(root, indexPath, sha256Hex)
+  if (existingPointer !== null) return existingPointer
+
   const pointer = {
     archived_at: now.toISOString(),
     sha256: sha256Hex,
@@ -176,9 +195,7 @@ function archiveReceiptBytesCore({ root, directory, bytes, sha256Hex, now, archi
     path: path.relative(root, objectPath).split(path.sep).join('/'),
     archived_by: archivedBy,
   }
-  if (lastIndexSha256(root, indexPath) !== sha256Hex) {
-    fs.appendFileSync(indexPath, `${serializeIndexLine({ ...pointer, episode: episode ?? null, run_id: runId ?? null })}\n`, 'utf8')
-  }
+  fs.appendFileSync(indexPath, `${serializeIndexLine({ ...pointer, episode: episode ?? null, run_id: runId ?? null })}\n`, 'utf8')
   return pointer
 }
 
