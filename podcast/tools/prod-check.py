@@ -821,9 +821,13 @@ class Audit:
             if nonempty(grades_path):
                 for line in read(grades_path, 8 << 20).splitlines():
                     row = decode(line)
-                    settled = iso_day(row.get('結算日'))
-                    if settled and settled <= grade_expected:
-                        settled_dates.append(settled)
+                    raw_settled = row.get('結算日')
+                    if raw_settled == grade_str:
+                        settled_dates.append(grade_expected)
+                    else:
+                        settled = iso_day(raw_settled)
+                        if settled and settled < grade_expected:
+                            settled_dates.append(settled)
             latest_grade = max(settled_dates, default=None)
             if grade_expected in settled_dates:
                 self.add('weekly-groups-grade', '族群名單對答案', grade_expected, grade_expected,

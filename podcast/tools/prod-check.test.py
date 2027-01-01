@@ -515,6 +515,9 @@ class ProductionCheck(unittest.TestCase):
                 self.assertEqual(result(failed, ('2025-06-06 01:05:00', 1, body(good)))[0], 'log_error')
                 for status in idle:
                     self.assertEqual(result(failed, ('2025-06-06 01:05:00', 0, body(status))), lost, status)
+                if key == 'drive-receive' and good in ('PUBLISHED_ALREADY_DELIVERED', 'RECEIVED_AFTER_PUBLISH'):
+                    self.assertEqual(result(('2025-06-06 01:00:00', 2), ('2025-06-06 01:05:00', 0, body(good))),
+                                     ('ok', '近七天異常結束 1 次，之後都已補跑成功'))
             write(log, original)
 
     def test_lane_without_proof_of_work_keeps_its_failure(self):
@@ -1314,7 +1317,9 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(items['weekly-groups']['expected'], '2027-01-08')
         self.assertEqual(items['weekly-groups']['status'], 'stale')
         # F10: 19:19 grade still not due on 2027-01-08
-        self.assertEqual(items['weekly-groups-grade']['status'], 'ok')
+        items_1919 = self.execute('2027-01-08T19:19:00+08:00')
+        self.assertEqual(items_1919['weekly-groups-grade']['status'], 'ok')
+        self.assertIsNone(items_1919['weekly-groups-grade']['expected'])
 
         # F4: 18:50 complete JSON + MD -> ok; F25: read-only groups dir
         self._write_groups_pair(88, '2027-01-08')

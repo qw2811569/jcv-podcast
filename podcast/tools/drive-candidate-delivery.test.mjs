@@ -363,6 +363,7 @@ test('JP-124 C1-C10: published idempotent replay stays quiet only on air_date===
     const stateBefore = fs.readFileSync(statePath)
     const scriptBefore = fs.readFileSync(path.join(first.candidate_path, 'broadcast-script.md'))
     f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
     const replay = await deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date })
     assert.equal(replay.status, 'PUBLISHED_ALREADY_DELIVERED')
     assert.deepEqual(fs.readFileSync(statePath), stateBefore)
@@ -406,6 +407,20 @@ test('JP-124 C1-C10: published idempotent replay stays quiet only on air_date===
       readHostIdentity: async () => identity,
     })
     assert.equal(ok.status, 'PUBLISHED_ALREADY_DELIVERED')
+    // Missing entry.episode via CLI MUST reject
+    fs.writeFileSync(path.join(f.args.podcastDir, 'episode-registry.json'), JSON.stringify({
+      active_episode: 'ep67',
+      episodes: { ep67: { air_date: '2027-01-01', slot_type: 'fri', status: 'published' } },
+    }))
+    await assert.rejects(
+      () => runDriveCandidateCli({
+        argv: ['--receipt', f.receiptPath, '--candidate-root', f.args.candidateRoot,
+          '--episode', 'ep67', '--revision', '2', '--today', '2027-01-01',
+          '--selection', selectionPath, '--runtime-contract', contractPath],
+        readHostIdentity: async () => identity,
+      }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
     // Invalid --today rejects
     await assert.rejects(
       () => runDriveCandidateCli({
@@ -446,6 +461,7 @@ test('JP-124 C1-C10: published idempotent replay stays quiet only on air_date===
     const f = setup(t)
     await deliverDriveCandidate(f.args)
     f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
     const drifted = Buffer.concat([fs.readFileSync(f.receipt.files[0].path), Buffer.from('DRIFT')])
     fs.writeFileSync(f.receipt.files[0].path, drifted)
     f.receipt.files[0].bytes = drifted.length
@@ -474,6 +490,7 @@ test('JP-124 C1-C10: published idempotent replay stays quiet only on air_date===
     f.selection.revisions[0].complete = true
     fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
     f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
     await assert.rejects(
       deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
       /CANDIDATE_ACK_SOURCE_MISMATCH/,
@@ -486,6 +503,11 @@ test('JP-124 C1-C10: published idempotent replay stays quiet only on air_date===
     await deliverDriveCandidate(f.args)
     f.identity.entry.status = 'published'
     f.identity.entry.episode = 99
+    await assert.rejects(
+      deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
+      /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
+    )
+    delete f.identity.entry.episode
     await assert.rejects(
       deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
       /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,

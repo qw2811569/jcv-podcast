@@ -403,6 +403,7 @@ export function isResearchMainlineTradingDay(calendar, value) {
 }
 
 // Single canonical next-week trading-day resolution shared by execution window and receive format check.
+/** @param {{ selectionDate: string, calendar: any, calendarForYear?: ((year: number) => any) | null }} opts */
 export function resolveResearchMainlineNextWeekTradingDays({ selectionDate, calendar, calendarForYear = null }) {
   assertTradingCalendar(calendar, 'FIRST_TRADING_DAY_OPEN calendar')
   const monday = nextMondayAfter(selectionDate)

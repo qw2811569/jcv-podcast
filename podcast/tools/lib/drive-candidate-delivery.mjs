@@ -84,7 +84,7 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
   if (recordingState.state === 'PUBLISHED') {
     const entry = identity?.entry, effectiveToday = today ?? taipeiToday(), statePath = safe(path.join(target, 'delivery-state.json'))
     if (identity?.episode !== episode || !isValidIsoDate(effectiveToday) || entry?.air_date !== effectiveToday
-      || (entry?.episode !== undefined && entry.episode !== Number(episode.slice(2))) || !fs.existsSync(statePath)) fail('IDENTITY_OR_RECORDING_CHANGED')
+      || entry?.episode !== Number(episode.slice(2)) || !fs.existsSync(statePath)) fail('IDENTITY_OR_RECORDING_CHANGED')
     const replayed = await withProductionLock(root, async () => {
       if (!isDeepStrictEqual(await readIdentity(), identity)) fail('IDENTITY_OR_RECORDING_CHANGED')
       if (!bytes(receiptPath).equals(receiptRaw)) fail('RECEIPT_DRIFT')
