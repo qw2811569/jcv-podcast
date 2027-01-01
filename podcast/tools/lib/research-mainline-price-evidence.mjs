@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256 as digest } from './sha256.mjs'
 import {
   existsSync,
   readFileSync,
@@ -55,9 +55,6 @@ function readJsonFile(root, path, label) {
   }
 }
 
-function digest(raw) {
-  return createHash('sha256').update(raw).digest('hex')
-}
 
 export function loadResearchMainlinePriceEvidenceResolver({ podcastDir, artifactRef, preview = null }) {
   if (typeof podcastDir !== 'string' || !podcastDir.trim()) fail('podcastDir 必須是非空 path')

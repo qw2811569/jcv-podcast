@@ -1,7 +1,7 @@
 // Local packet builder. Never connects to Drive, runs a lane, or changes registry.
+import { sha256 as sha } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
@@ -18,7 +18,7 @@ export const METHOD_SOURCES = [...METHOD_FILES, ...APP_METHOD_FILES.map(name => 
 const fullDate = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))})`
 const fixedTypes = JSON.parse(fs.readFileSync(new URL('./episode-types.json', import.meta.url)))
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
-export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+export { sha }
 // The formal reader routes these brief inputs by a separate method/code boundary, not through the raw packet.
 export const routedOutsidePacket = (relative, episode, slot) => METHOD_FILES.includes(relative)
   || relative.startsWith('tools/') || relative.startsWith('vendor/') || relative.startsWith('.')

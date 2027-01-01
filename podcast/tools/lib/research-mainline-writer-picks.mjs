@@ -8,6 +8,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
+import { addCalendarDays as sharedAddCalendarDays } from './calendar-date.mjs'
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
@@ -118,9 +119,7 @@ function atomicWrite(file, raw) {
 }
 
 function addCalendarDays(iso, days) {
-  const d = new Date(`${validateResearchMainlineDate(iso)}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
+  return sharedAddCalendarDays(validateResearchMainlineDate(iso), days)
 }
 
 export function formatMdCloseLabel(iso) {

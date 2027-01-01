@@ -1,4 +1,3 @@
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -55,17 +54,7 @@ export function assertIsoDate(value, label) {
   return value
 }
 
-export function addCalendarDays(value, days) {
-  assertIsoDate(value, '日期')
-  const [year, month, day] = value.split('-').map(Number)
-  const parsed = new Date(Date.UTC(year, month - 1, day, 12))
-  parsed.setUTCDate(parsed.getUTCDate() + days)
-  return [
-    parsed.getUTCFullYear(),
-    String(parsed.getUTCMonth() + 1).padStart(2, '0'),
-    String(parsed.getUTCDate()).padStart(2, '0'),
-  ].join('-')
-}
+export { addCalendarDays } from './calendar-date.mjs'
 
 export function dateLabel(value) {
   assertIsoDate(value, '日期')
@@ -123,9 +112,7 @@ export function loadScorecardData(context, requestedEnd = null) {
   return { ...candidate, data }
 }
 
-export function sha256(value) {
-  return crypto.createHash('sha256').update(value).digest('hex')
-}
+export { sha256 } from './sha256.mjs'
 
 export function outputDirectory(rawOutDir, context) {
   return rawOutDir ? path.resolve(process.cwd(), rawOutDir) : context.dir

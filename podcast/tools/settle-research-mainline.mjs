@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
+import { sha256 } from './lib/sha256.mjs'
 import { isDeepStrictEqual } from 'node:util'
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import fs, {
   existsSync,
   linkSync,
@@ -71,9 +72,6 @@ function fail(message) {
   throw new ResearchMainlineSettlementProducerError(message)
 }
 
-function sha256(raw) {
-  return createHash('sha256').update(raw).digest('hex')
-}
 
 function asDate(value, label) {
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value)

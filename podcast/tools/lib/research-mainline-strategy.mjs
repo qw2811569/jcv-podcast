@@ -1,5 +1,6 @@
-import { createHash } from 'node:crypto'
+import { sha256 as researchMainlineSha256Bytes } from './sha256.mjs'
 import { isDeepStrictEqual } from 'node:util'
+import { addCalendarDays as sharedAddCalendarDays } from './calendar-date.mjs'
 
 export const RESEARCH_MAINLINE_STRATEGY_ID = 'research-mainline-shadow-v1'
 export const RESEARCH_MAINLINE_POLICY_CONTRACT = 'research-mainline-shadow-policy-v1'
@@ -244,9 +245,7 @@ function nextMondayAfter(value) {
 }
 
 function addCalendarDays(value, days) {
-  const date = new Date(`${validateResearchMainlineDate(value)}T00:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
+  return sharedAddCalendarDays(validateResearchMainlineDate(value), days)
 }
 
 export function researchMainlineWeekMonday(value) {
@@ -446,9 +445,7 @@ function sha256(value, label) {
   return value
 }
 
-export function researchMainlineSha256Bytes(value) {
-  return createHash('sha256').update(value).digest('hex')
-}
+export { researchMainlineSha256Bytes }
 
 function repoRelativePath(value, label) {
   const rel = nonEmptyString(value, label)

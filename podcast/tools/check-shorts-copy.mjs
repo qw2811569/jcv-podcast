@@ -2,7 +2,7 @@
 // 驗 shorts-copy.md 是否仍精確對齊 shorts.json 與已匯出的音訊素材 manifest。
 // 用法：node tools/check-shorts-copy.mjs ep51
 
-import { createHash } from 'node:crypto'
+import { sha256 } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -43,9 +43,6 @@ function parseJson(bytes, relativePath) {
   }
 }
 
-function sha256(bytes) {
-  return createHash('sha256').update(bytes).digest('hex')
-}
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return null

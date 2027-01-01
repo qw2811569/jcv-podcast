@@ -1,4 +1,4 @@
-import crypto from 'node:crypto'
+import { sha256 } from './sha256.mjs'
 
 // EP54 起才要求整稿自審（`docs/self-media/podcast/review/cowork-autonomy-2026-09-09.md`）；
 // EP53 及以前是舊集，不追溯套用。純函式，不讀 FS 不寫檔，呼叫端自己負責把三份 source 全文
@@ -11,9 +11,6 @@ const SOURCE_KEYS = Object.freeze(['research', 'script', 'title'])
 const ANSWER_KEYS = Object.freeze(['promise', 'sequence', 'listener', 'delivery'])
 const ISO_UTC_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u
 
-function sha256(text) {
-  return crypto.createHash('sha256').update(text, 'utf8').digest('hex')
-}
 
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0

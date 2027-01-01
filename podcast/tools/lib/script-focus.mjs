@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256 } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -54,9 +54,6 @@ function stringArray(value, label, { minItems = 1, minChars = 1 } = {}) {
   if (new Set(normalized).size !== normalized.length) fail(`${label} 不得重複`)
 }
 
-function sha256(source) {
-  return createHash('sha256').update(source).digest('hex')
-}
 
 function normalizeForMatch(source) {
   return String(source)

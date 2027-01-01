@@ -1,11 +1,10 @@
-import crypto from 'node:crypto'
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { checkWritingStyle } from './cowork-style.mjs'
 import { checkTitleAndDescriptionOutput, checkWritingOutput } from '../check-cowork-staged.mjs'
 
-const sha = value => crypto.createHash('sha256').update(value).digest('hex')
 
 function notionVersion(evidence, sourceVersion) {
   const check = { name: 'notion-reading-version', status: 'NOT_RUN',

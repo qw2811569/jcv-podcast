@@ -2,6 +2,7 @@
 // 鎖、content-addressed 歷史存檔、symlink/regular-file 檢查與 producer writer。
 // reconcile（cowork-handoff-receipt.mjs）與 post-close/handoff.mjs 共用本檔。
 
+import { sha256 } from './sha256.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -48,7 +49,7 @@ const errCode = (error) => (error && typeof error === 'object' && 'code' in erro
 const errMessage = (error) => (error instanceof Error ? error.message : String(error))
 
 /** @param {Buffer | string} value */
-export const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex')
+export { sha256 }
 /** @param {string} podcastDir */
 export const receiptPathFor = (podcastDir) => path.join(path.resolve(podcastDir), ...HANDOFF_RECEIPT_RELATIVE.split('/'))
 /** @param {string} directory */

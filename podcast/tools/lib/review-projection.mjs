@@ -1,11 +1,10 @@
-import crypto from 'node:crypto'
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
 export const REVIEW_PARENT_ID = '3ec41c31-5276-8171-a4b8-c8d04ee64396'
 const HEX = /^[a-f0-9]{64}$/iu
 const EP = /^ep([1-9]\d*)$/u
-const sha = value => crypto.createHash('sha256').update(value).digest('hex')
 const sameId = (a, b) => String(a ?? '').replaceAll('-', '').toLowerCase() === String(b ?? '').replaceAll('-', '').toLowerCase()
 const textOf = rich => (rich ?? []).map(x => x.plain_text ?? x.text?.content ?? '').join('')
 const pageTitle = page => textOf(Object.values(page.properties ?? {}).find(p => p.type === 'title')?.title)

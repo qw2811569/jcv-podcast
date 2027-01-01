@@ -1,3 +1,4 @@
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -8,7 +9,6 @@ import { diagnoseDriveCandidate } from './drive-candidate-diagnostics.mjs'
 import { emitRoundSkipAlert } from './input-tolerance.mjs'
 
 const names = ['broadcast-script.md', 'title-and-description.md', 'candidate-review.md']
-const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const fail = reason => { throw Error('CANDIDATE_'+reason) }
 const inside = (root, file) => file === root || file.startsWith(root+path.sep)
 function safe(file) {

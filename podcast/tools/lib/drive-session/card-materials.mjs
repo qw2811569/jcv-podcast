@@ -1,7 +1,7 @@
 // Formal-snapshot / pinned Git material planner plus a local-only packet writer. No network or model calls.
+import { sha256 as sha } from '../sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -83,7 +83,6 @@ export const SLOT_ORIGINALS = {
 }
 const MIME = { '.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.txt': 'text/plain', '.ttf': 'font/ttf', '.woff2': 'font/woff2' }
-const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 function safeRelative(value) {
   if (typeof value !== 'string' || !value || /[\\\x00-\x1f]/u.test(value)
     || path.posix.isAbsolute(value) || value.split('/').some(part => !part || part === '.' || part === '..')) throw Error('UNSAFE_MATERIAL_PATH')

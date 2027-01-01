@@ -12,7 +12,7 @@ function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prepare-reveal-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
-  for (const file of ['tools/episode-types.json', 'tools/check-definition-lock.mjs', 'tools/init-reveal-adjudication.mjs', 'tools/lib/episode-contract.mjs', 'tools/lib/evaluation-plan.mjs']) fs.copyFileSync(path.join(productionRoot, file), path.join(root, file))
+  for (const file of ['tools/episode-types.json', 'tools/check-definition-lock.mjs', 'tools/init-reveal-adjudication.mjs', 'tools/lib/episode-contract.mjs', 'tools/lib/evaluation-plan.mjs', 'tools/lib/sha256.mjs']) fs.copyFileSync(path.join(productionRoot, file), path.join(root, file))
   fs.symlinkSync(path.join(productionRoot, 'tools/lib/friday-copy-amendment.mjs'), path.join(root, 'tools/lib/friday-copy-amendment.mjs'))
   fs.mkdirSync(path.join(root, 'ep52')); fs.mkdirSync(path.join(root, 'ep54'))
   const write = (rel, value) => fs.writeFileSync(path.join(root, rel), `${JSON.stringify(value, null, 2)}\n`)

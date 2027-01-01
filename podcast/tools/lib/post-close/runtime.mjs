@@ -8,6 +8,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { performance } from 'node:perf_hooks'
+import { addCalendarDays } from '../calendar-date.mjs'
 import { POSTCLOSE_RESULT_FILE_ENV, readPostcloseStepResult } from '../postclose-step-result.mjs'
 
 export const BASELINE_PYTHON_BIN = '/usr/bin/python3'
@@ -233,9 +234,7 @@ export function isValidIsoDate(value) {
  */
 export function addIsoDays(iso, days) {
   if (!isValidIsoDate(iso)) throw new Error(`Invalid ISO date: ${iso}`)
-  const parsed = new Date(`${iso}T00:00:00Z`)
-  parsed.setUTCDate(parsed.getUTCDate() + days)
-  return parsed.toISOString().slice(0, 10)
+  return addCalendarDays(iso, days)
 }
 
 /** @param {string} todayIso */

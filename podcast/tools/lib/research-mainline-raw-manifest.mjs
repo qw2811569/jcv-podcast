@@ -1,5 +1,5 @@
 // CI 的官方原件閉包：從 canonical index 的結算引用導出，不依本機 cache 或一次執行讀到多少。
-import crypto from 'node:crypto'
+import { sha256 as hash } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -7,7 +7,6 @@ import { CANONICAL_RESEARCH_MAINLINE_INDEX } from './research-mainline-strategy.
 
 export const RAW_MANIFEST_PATH = 'data/strategy-evaluation/research-mainline-raw-manifest.json'
 const SHA = /^[a-f0-9]{64}$/u
-const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const fail = message => { throw new Error(`research-mainline raw manifest：${message}`) }
 
 function read(root, rel, expected = null) {

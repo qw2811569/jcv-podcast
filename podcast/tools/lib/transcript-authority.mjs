@@ -5,7 +5,7 @@
 // - review_status 只能照實：build-transcript 收據說 asr_draft 就是 asr_draft，沒有收據就是 unknown，
 //   human_reviewed 必須另附綁同一 SHA 的審閱證據。mtime、副檔名、檔名都不是證據。
 // 換一份（rebind，第三步）尚未實作：指標已存在時一律拒絕，不覆寫。
-import crypto from 'node:crypto'
+import { sha256 as hash } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -16,7 +16,6 @@ export const TRANSCRIPT_SELECTION_SCHEMA = 'podcast-transcript-selection/v1'
 const TRANSCRIPT_RECEIPT_SCHEMA = 'podcast-transcript-receipt/v1'
 const REVIEW_STATUSES = new Set(['asr_draft', 'unknown', 'human_reviewed'])
 const SHA = /^[a-f0-9]{64}$/u
-const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
 
 function episodeOf(episode) {
   if (!/^ep[1-9][0-9]*$/u.test(String(episode))) throw Error(`TRANSCRIPT_AUTHORITY_EPISODE ${String(episode)}`)

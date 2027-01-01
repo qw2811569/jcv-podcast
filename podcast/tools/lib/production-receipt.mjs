@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256File } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -6,9 +6,7 @@ export const RECEIPT_SCHEMA_VERSION = 'production-run-receipt/v2'
 export const LEGACY_RECEIPT_SCHEMA_VERSION = 'production-run-receipt/v1'
 export const RECEIPT_FILE = 'production-run-receipt.json'
 
-export function sha256File(file) {
-  return createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-}
+export { sha256File }
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

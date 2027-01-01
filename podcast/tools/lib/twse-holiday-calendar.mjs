@@ -1,13 +1,12 @@
 // 指定年度的 TWSE 官方休市表原件。OpenAPI 每年 11 月換成隔年，同年剩下的日期要另找同年度原件：
 // 先問官網年度端點，官網給不出那一年才用下面封存、SHA 釘住的同年度原件；都沒有就擋，不從別年外推。
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
-import { createHash } from 'node:crypto'
 import { parseResearchMainlineTradingCalendar, RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT,
   TWSE_HOLIDAY_SCHEDULE_YEARS_SCHEMA, twseHolidayScheduleYearUrl } from './research-mainline-strategy.mjs'
 
 const OPENAPI = RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT.source
 const MAX_BYTES = 256_000
-const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 
 // 只收「換年前最後一版」：年度中途封存的表日後可能被官方修改，不能拿來當備援。
 export const ARCHIVED_TWSE_HOLIDAY_SCHEDULES = Object.freeze({

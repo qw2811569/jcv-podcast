@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import crypto from 'node:crypto'
+import { sha256 as hash } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -17,7 +17,6 @@ export const lanes = Object.freeze({
   'biaotai-preview': ['podcast-biaotai-preview.mjs'],
   'recording-preflight': ['podcast-recording-preflight.mjs'],
 })
-const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const dayTaipei = now => new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
 }).format(now)

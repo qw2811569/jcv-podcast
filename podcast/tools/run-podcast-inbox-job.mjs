@@ -9,6 +9,7 @@
 // 安全邊界（v1）：marker 只要 lexists，所有 consumer／checker 一律 BLOCK；caught error 能精確
 // before/after rollback 才釋鎖，否則留 marker＋留 guard 交人；crash 後不自動接管、不 kill pid，
 // 人工用 --resolve-transaction 明示處理。不新增排程、不無限重試、不抓原料、不改歷史集。
+import { sha256 as sha } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -51,7 +52,6 @@ const RESEARCH_FILES = Object.freeze(['research-pack.md'])
 const WRITING_FILES = Object.freeze(['broadcast-script.md', 'title-and-description.md'])
 const SELF_REVIEW_ANSWER_KEYS = Object.freeze(['promise', 'sequence', 'listener', 'delivery'])
 
-const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const taipei = (now, options) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', ...options }).format(now)
 
 class InboxError extends Error {

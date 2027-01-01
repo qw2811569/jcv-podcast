@@ -1,11 +1,10 @@
-import crypto from 'node:crypto'
+import { sha256 as hash } from './sha256.mjs'
 
 import { opsTime, readOpsFile, readOpsJson, receiptView, validateOpsRoot } from './production-ops-evidence.mjs'
 import { recordingProjection } from './notion-recording-delivery.mjs'
 import { readTranscriptAuthority } from './transcript-authority.mjs'
 import { transcriptCandidateTiers } from './transcript-tiers.mjs'
 
-const hash = value => crypto.createHash('sha256').update(value).digest('hex')
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const isSha = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
 const isUuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/iu.test(value)

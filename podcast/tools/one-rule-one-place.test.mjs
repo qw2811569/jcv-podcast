@@ -663,3 +663,110 @@ test('反例牙齒：重複、反引號字串、封存路徑、多處檔單處�
   const pyIsoErrs = checkPyStaticIsolation([fakePy])
   assert.equal(pyIsoErrs.length, 1, JSON.stringify(pyIsoErrs))
 })
+
+// JP-119：除了共用正本、行內迴圈／單行位移與非法輸入行為不同的保留檔（見 .tmp/not-merged.md），
+// 其他非測試 JS 檔不得再手寫日期加減函式。
+const DATE_ARITHMETIC_PATTERNS = Object.freeze([
+  ['setUTCDate', /\.setUTCDate\s*\((?!\s*0\s*\))/gu],
+  ['dateUtcAdd', /Date\.UTC\s*\([^,]+,[^,]+,[^,)]*[+-]\s*(?:days|delta|offset|n)\b/gu],
+  ['epochDayShift', /new Date\((?:[^()]|\([^()]*\))*86_?400_?000(?:[^()]|\([^()]*\))*\)/gu],
+])
+
+const PINNED_DATE_ARITHMETIC_ALLOWLIST = Object.freeze({
+  'podcast/tools/lib/calendar-date.mjs': { reason: '正本', counts: { setUTCDate: 1 } },
+  // 行內 setUTCDate 迴圈／單行位移（施工單明定不動）
+  'podcast/tools/blocked-data-calendar.mjs': { reason: '行內年度迴圈步進', counts: { setUTCDate: 1 } },
+  'podcast/tools/build-research-market-history.mjs': { reason: '行內 14 日迴圈位移', counts: { setUTCDate: 1 } },
+  'podcast/tools/collect-reveal-daily.mjs': { reason: '行內迴圈步進', counts: { setUTCDate: 1 } },
+  'podcast/tools/lib/instagram-publication.mjs': { reason: '行內找首交易日迴圈', counts: { setUTCDate: 1 } },
+  'podcast/tools/lib/q1-sector-confirmation.mjs': { reason: '行內週五推回週一單行位移', counts: { setUTCDate: 1 } },
+  'podcast/tools/lib/research-mainline-inspect.mjs': { reason: '行內序列預期週五計算', counts: { setUTCDate: 1 } },
+  'podcast/tools/lib/research-mainline-strategy.mjs': { reason: '行內 nextMondayAfter 迴圈', counts: { setUTCDate: 1 } },
+  'podcast/tools/lib/strategy-evaluation.mjs': { reason: '行內 expectedWeekdays 迴圈', counts: { setUTCDate: 1 } },
+  'podcast/tools/notify-research-mainline-startup.mjs': { reason: '行內明日計算', counts: { setUTCDate: 1 } },
+  'podcast/tools/prepare-drive-session.mjs': { reason: '行內下週一／週日計算', counts: { setUTCDate: 2 } },
+  'podcast/tools/record-research-mainline-correction.mjs': { reason: '行內前一日迴圈', counts: { setUTCDate: 1 } },
+  'podcast/tools/record-research-mainline-missed.mjs': { reason: '行內序列預期週五計算', counts: { setUTCDate: 1 } },
+  'podcast/tools/run-podcast-card-job.mjs': { reason: '行內隔日計算', counts: { setUTCDate: 1 } },
+  'podcast/tools/settle-research-mainline.mjs': { reason: '行內前七日／前一日迴圈', counts: { setUTCDate: 2 } },
+  'podcast/tools/study-twse-flow-estimate-basis.mjs': { reason: '行內回溯交易日迴圈', counts: { epochDayShift: 1 } },
+  // 非法輸入行為或簽章與共用 addCalendarDays 不同（保留不動，明細見 .tmp/not-merged.md）
+  'podcast/tools/build-corporate-action-ledger.mjs': { reason: '未合併：非法日期行為不同（舊進位或 RangeError）', counts: { setUTCDate: 1 } },
+  'podcast/tools/check-biaotai-scan-capability.mjs': { reason: '未合併：非法日期行為不同＋行內隔日計算', counts: { setUTCDate: 1, epochDayShift: 1 } },
+  'podcast/tools/check-industry-map-curriculum.mjs': { reason: '未合併：非法日期丟 TypeError', counts: { epochDayShift: 1 } },
+  'podcast/tools/check-ma20-coverage.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/collect-market-pack.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/lib/friday-carousel-presentation.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/lib/friday-published-ledger.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/lib/research-mainline-preflight.mjs': { reason: '未合併：非法日期錯誤訊息不同／靜默進位', counts: { setUTCDate: 2 } },
+  'podcast/tools/lib/review-projection.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/lib/strategy-evaluation-loop.mjs': { reason: '未合併：非法日期錯誤訊息不同／靜默進位＋迴圈', counts: { setUTCDate: 2 } },
+  'podcast/tools/lib/wednesday-market-projection.mjs': { reason: '未合併：L180 依賴非法日期進位不丟錯', counts: { setUTCDate: 1 } },
+  'podcast/tools/podcast-biaotai-preview.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/podcast-recording-preflight.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/prepare-friday-release.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/prepare-research-mainline-calendar.mjs': { reason: '未合併：非法日期錯誤訊息不同／靜默進位', counts: { setUTCDate: 1 } },
+  'podcast/tools/render-friday-carousel-draft.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/run-cowork-intake-job.mjs': { reason: '未合併：非法日期行為不同', counts: { setUTCDate: 1 } },
+  'podcast/tools/run-podcast-release-job.mjs': { reason: '未合併：閉包操作 Date 物件＋行內隔日計算', counts: { epochDayShift: 2 } },
+  'podcast/tools/verify-weekly-scorecard.mjs': { reason: '未合併：2026-02-30 靜默進位非 null', counts: { epochDayShift: 1 } },
+})
+
+function findHandwrittenDateAddErrors(fileContents, allowlist = PINNED_DATE_ARITHMETIC_ALLOWLIST) {
+  const errors = []
+  for (const [rel, rawText] of fileContents) {
+    const ext = path.extname(rel)
+    if (ext === '.py') continue
+    const code = stripCommentLines(rawText, ext)
+    const spec = allowlist[rel]
+    const actual = {}
+    for (const [kind, re] of DATE_ARITHMETIC_PATTERNS) {
+      const count = (code.match(re) ?? []).length
+      if (count > 0) actual[kind] = count
+    }
+    if (!spec) {
+      if (Object.keys(actual).length > 0) {
+        errors.push(`${rel}: forbidden handwritten date arithmetic ${JSON.stringify(actual)}`)
+      }
+      continue
+    }
+    if (!spec.reason || !spec.reason.trim()) errors.push(`${rel}: date allowlist entry missing reason`)
+    for (const kind of new Set([...Object.keys(spec.counts), ...Object.keys(actual)])) {
+      const exp = spec.counts[kind] ?? 0
+      const got = actual[kind] ?? 0
+      if (got !== exp) {
+        errors.push(`${rel}: date arithmetic ${kind} count mismatch (expected=${exp}, actual=${got})`)
+      }
+    }
+  }
+  for (const rel of Object.keys(allowlist)) {
+    if (!fileContents.has(rel)) errors.push(`${rel}: allowlisted date file missing`)
+  }
+  return errors
+}
+
+test('JP-119 除了允許清單外，不得再手寫日期加減函式', () => {
+  const files = collectProductionFiles(TOOLS_DIR)
+  const fileContents = new Map(files.map((item) => [item.rel, fs.readFileSync(item.fullPath, 'utf8')]))
+  assert.deepEqual(findHandwrittenDateAddErrors(fileContents), [])
+})
+
+test('JP-119 反例牙齒：非允許檔手寫 setUTCDate／epoch／Date.UTC 加減，或允許檔數量漂移都會紅', () => {
+  const synthetic = new Map([
+    ['podcast/tools/fake-set.mjs', 'const add = (d, n) => { d.setUTCDate(d.getUTCDate() + n); return d }\n'],
+    ['podcast/tools/fake-utc.mjs', 'const add = (y, m, d, days) => Date.UTC(y, m - 1, d + days)\n'],
+    ['podcast/tools/fake-epoch.mjs', 'const add = (t, days) => new Date(t + days * 86_400_000).toISOString().slice(0, 10)\n'],
+  ])
+  const errs = findHandwrittenDateAddErrors(synthetic, {})
+  assert.equal(errs.length, 3, errs.join('; '))
+  assert.ok(errs.some((e) => e.includes('fake-set.mjs') && e.includes('setUTCDate')))
+  assert.ok(errs.some((e) => e.includes('fake-utc.mjs') && e.includes('dateUtcAdd')))
+  assert.ok(errs.some((e) => e.includes('fake-epoch.mjs') && e.includes('epochDayShift')))
+
+  const driftErrs = findHandwrittenDateAddErrors(
+    new Map([['podcast/tools/lib/calendar-date.mjs', 'd.setUTCDate(d.getUTCDate() + 1)\nd.setUTCDate(d.getUTCDate() + 2)\n']]),
+    { 'podcast/tools/lib/calendar-date.mjs': { reason: '正本', counts: { setUTCDate: 1 } } },
+  )
+  assert.equal(driftErrs.length, 1, driftErrs.join('; '))
+  assert.ok(driftErrs[0].includes('expected=1, actual=2'))
+})

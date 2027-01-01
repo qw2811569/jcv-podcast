@@ -310,6 +310,8 @@ test('non-trading weekend and SIGKILL mid-run recovery via thin shell wrapper', 
   fs.copyFileSync(path.join(import.meta.dirname, 'post-close-trigger.mjs'), path.join(tools, 'post-close-trigger.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'postclose-step-result.mjs'), path.join(tools, 'lib', 'postclose-step-result.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'cowork-handoff-receipt-store.mjs'), path.join(tools, 'lib', 'cowork-handoff-receipt-store.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'calendar-date.mjs'), path.join(tools, 'lib', 'calendar-date.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'sha256.mjs'), path.join(tools, 'lib', 'sha256.mjs'))
   fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(tools, 'lib', 'post-close'), { recursive: true })
 
   // Weekend non-trading day exits 0 with SKIPPED witness
@@ -373,6 +375,8 @@ test('missing or corrupt step-result file never falls back to text scraping, log
     fs.copyFileSync(path.join(import.meta.dirname, 'post-close-trigger.mjs'), path.join(tools, 'post-close-trigger.mjs'))
     fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'postclose-step-result.mjs'), path.join(tools, 'lib', 'postclose-step-result.mjs'))
     fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'cowork-handoff-receipt-store.mjs'), path.join(tools, 'lib', 'cowork-handoff-receipt-store.mjs'))
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'calendar-date.mjs'), path.join(tools, 'lib', 'calendar-date.mjs'))
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'sha256.mjs'), path.join(tools, 'lib', 'sha256.mjs'))
     fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(tools, 'lib', 'post-close'), { recursive: true })
     fs.copyFileSync(path.join(import.meta.dirname, 'resolve-market-baseline.mjs'), path.join(tools, 'resolve-market-baseline.mjs'))
     fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'market-closure.mjs'), path.join(tools, 'lib', 'market-closure.mjs'))
@@ -468,6 +472,8 @@ function copyTriggerBundle(root) {
   fs.copyFileSync(path.join(import.meta.dirname, 'resolve-market-baseline.mjs'), path.join(tools, 'resolve-market-baseline.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'market-closure.mjs'), path.join(tools, 'lib', 'market-closure.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'cowork-handoff-receipt-store.mjs'), path.join(tools, 'lib', 'cowork-handoff-receipt-store.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'calendar-date.mjs'), path.join(tools, 'lib', 'calendar-date.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'sha256.mjs'), path.join(tools, 'lib', 'sha256.mjs'))
   return tools
 }
 

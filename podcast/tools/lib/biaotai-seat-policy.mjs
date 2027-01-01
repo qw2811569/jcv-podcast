@@ -1,7 +1,7 @@
+import { sha256 as sha } from './sha256.mjs'
 import { resolveFridayCopy } from './friday-copy-amendment.mjs'
 // R065 affects public seats only. Q1 strategy and all eligibility contracts keep their identities.
 import fs from 'node:fs'
-import crypto from 'node:crypto'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { rule } from './shared-rules.mjs'
@@ -9,7 +9,6 @@ export const R065_POLICY_VERSION = rule('versions.r065_policy_version')
 export const R065_POLICY_SHA256 = rule('versions.r065_policy_sha256')
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const finite = x => typeof x === 'number' && Number.isFinite(x)
-const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const codePointOrder = (a,b) => String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0
 export const policyPathForEpisode = episode => `data/biaotai-policy-q34-${Number(episode) >= 64 ? 'r7-2026-10-11' : 'r6-2026-08-09'}.json`
 export function ma20DistancePct(row) {

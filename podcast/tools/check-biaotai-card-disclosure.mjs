@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // R068: EP62 起歷史揭露驗 JSON／來源指紋；封存舊集仍驗舊卡面契約。
+import { sha256File as sha256 } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import {
@@ -30,7 +30,6 @@ const podcastDir = optionIndex === -1
 const epDir = path.join(podcastDir, epArg)
 const scanPath = path.join(epDir, 'biaotai-scan.json')
 const targetEpisode = epArg.toUpperCase()
-const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const inside = (root, target) => {
   const rel = path.relative(root, target)
   return rel === '' || (!rel.startsWith(`..${path.sep}`) && rel !== '..' && !path.isAbsolute(rel))

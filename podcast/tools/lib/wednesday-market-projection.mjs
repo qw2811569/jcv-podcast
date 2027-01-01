@@ -4,10 +4,10 @@
 // 落在同集 `<pack>.check-audit.json`，列為投影來源，讓 brief／Drive 綁同一份 bytes。
 // 只有 producer（build-cowork-brief --write 首次綁定）可以落檔；驗收與已綁後一律只比對，
 // 缺檔或 bytes 不同就報錯，不補寫（JP-104 三審 major 2）。沒有警示時完全不寫檔。
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual } from 'node:util'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
@@ -20,7 +20,6 @@ import { TWSE_FLOW_ESTIMATE_WARNING_PASS_STATUSES } from './twse-flow-estimate-b
 export const WEDNESDAY_MARKET_PROJECTION_FIRST_EPISODE = 62
 const POLICY = 'wednesday-market-projection/v1'
 const MARKETS = ['twse', 'tpex']
-const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const fail = message => { throw Error(`R059 ${message}`) }
 
 export function usesWednesdayMarketProjection(contract) {

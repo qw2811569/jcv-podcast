@@ -3,6 +3,7 @@
 // docs/decisions/2026-10-01-cowork-cloud-review-and-map-lanes.md）。
 // 只做確定性收件：讀待審清單與審稿區子頁 → 驗契約 → 判每則建議初始狀態 → append-only 帳本。
 // LLM 處置、處置紀錄投影與下一集 brief 的 consumer 接線是後續階段，不在這支。
+import { sha256 as sha } from './lib/sha256.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -39,7 +40,6 @@ const ROW_REQUIRED = ['air_date', 'EP', 'page_id', 'projection_sha256', 'criteri
 const ROW_OPTIONAL = ['readback_at', 'receipt_status']
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-const sha = value => crypto.createHash('sha256').update(value).digest('hex')
 const textOf = rich => (rich ?? []).map(x => x.plain_text ?? x.text?.content ?? '').join('')
 const sameId = (a, b) => String(a ?? '').replaceAll('-', '').toLowerCase() === String(b ?? '').replaceAll('-', '').toLowerCase()
 const ledgerError = (code, detail) => new ReviewPageError(code, detail)

@@ -1,9 +1,8 @@
-import crypto from 'node:crypto'
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
 const LIMIT = 1024 * 1024
-const sha = value => crypto.createHash('sha256').update(value).digest('hex')
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const isSha = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
 const statuses = new Set([

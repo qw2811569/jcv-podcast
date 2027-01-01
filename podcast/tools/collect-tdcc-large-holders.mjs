@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
+import { sha256 as sha256Bytes } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const DEFAULT_OFFICIAL_URL = 'https://www.tdcc.com.tw/portal/zh/smWeb/qryStock'
@@ -32,9 +32,7 @@ function ensure(condition, message) {
   if (!condition) throw new Error(message)
 }
 
-export function sha256Bytes(bytes) {
-  return createHash('sha256').update(bytes).digest('hex')
-}
+export { sha256Bytes }
 
 function decodeHtmlEntities(value) {
   return String(value)

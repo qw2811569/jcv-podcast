@@ -17,8 +17,8 @@
 // 用法：
 //   node tools/check-ma20-coverage.mjs ep40
 //   node tools/check-ma20-coverage.mjs ep40 --calendar <path>   # 指定 TPEx 累積 ledger，不打 API
+import { sha256File } from './lib/sha256.mjs'
 import fs from 'node:fs'
-import crypto from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
@@ -131,7 +131,6 @@ const readJson = (file, label) => {
     throw new Error(`${label}不是合法 JSON：${error.message}`)
   }
 }
-const sha256File = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const addCalendarEvent = (calendar, stockId, event) => {
   const list = (calendar[stockId] ??= [])
   const current = list.find(([date]) => date === event.date)

@@ -12,6 +12,7 @@ import tempfile
 FILES = ('podcast/tools/ig-patrol.py', 'podcast/tools/public-release-context.py',
          'podcast/tools/ig-patrol-shortcode.mjs', 'podcast/tools/lib/instagram-publication.mjs',
          'podcast/tools/lib/research-mainline-strategy.mjs',
+         'podcast/tools/lib/calendar-date.mjs', 'podcast/tools/lib/sha256.mjs',
          'deploy/systemd-user/jcv-podcast-ig-patrol.service', 'deploy/systemd-user/jcv-podcast-ig-patrol.timer')
 
 

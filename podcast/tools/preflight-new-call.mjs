@@ -14,6 +14,7 @@ import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { addCalendarDays as sharedAddCalendarDays } from './lib/calendar-date.mjs'
 import { auditA3Q1SectorConfirmation } from './lib/q1-sector-confirmation.mjs'
 import { validateFreezeConfig } from './lib/strategy-governance.mjs'
 import { rule } from './lib/shared-rules.mjs'
@@ -239,9 +240,8 @@ export function parseIsoDate(value, label) {
 }
 
 export function addCalendarDays(value, days) {
-  const parsed = parseIsoDate(value, '日期')
-  parsed.setUTCDate(parsed.getUTCDate() + days)
-  return parsed.toISOString().slice(0, 10)
+  parseIsoDate(value, '日期')
+  return sharedAddCalendarDays(value, days)
 }
 
 function oneYearBefore(value) {

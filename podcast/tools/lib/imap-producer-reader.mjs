@@ -17,16 +17,15 @@
 //
 // Result shape is spawnSync's ({status, stdout|stderr}) so prepare-industry-map.fetch()
 // treats an unavailable producer exactly like an unreachable reader ('network').
+import { sha256 as digest } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createHash } from 'node:crypto'
 
 export const DEFAULT_IMAP_DATA_ROOT = '/Volumes/JCV-Projects/runtime/imap-producer/data'
 export const IMAP_DATA_ROOT_ENV = 'PODCAST_IMAP_DATA_ROOT'
 const RELEASE = /^[0-9]{8}-[0-9]{4}-[0-9a-f]{8}$/u
 const HASH = /^[0-9a-f]{64}$/u
 const MAX_BYTES = 8 * 1024 * 1024
-const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 
 class ReaderError extends Error {}
 const fail = code => { throw new ReaderError(code) }

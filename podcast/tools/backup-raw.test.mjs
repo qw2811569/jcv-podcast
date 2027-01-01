@@ -8,6 +8,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const sourceScript = fileURLToPath(new URL('./backup-raw.mjs', import.meta.url))
+const sourceSha256 = fileURLToPath(new URL('./lib/sha256.mjs', import.meta.url))
 
 function withSandbox(run) {
   const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'podcast-raw-backup-'))
@@ -16,7 +17,9 @@ function withSandbox(run) {
   const rawDir = path.join(dataDir, 'raw')
   fs.mkdirSync(toolsDir, { recursive: true })
   fs.mkdirSync(rawDir, { recursive: true })
+  fs.mkdirSync(path.join(toolsDir, 'lib'), { recursive: true })
   fs.copyFileSync(sourceScript, path.join(toolsDir, 'backup-raw.mjs'))
+  fs.copyFileSync(sourceSha256, path.join(toolsDir, 'lib/sha256.mjs'))
 
   const writeRaw = (extension, contents) => {
     const bytes = Buffer.from(contents)

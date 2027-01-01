@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 完整候選稿落地後由 drive-receive 觸發。定時入口只提醒，不覆蓋收稿檢查結果。
 // READY 只表示收件與預檢項目齊，不代表可錄。
+import { sha256 } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -57,7 +58,6 @@ function previousFriday(podcastDir, airDate, target) {
   return resolvePriorFriday(registry.episodes, { airDate, episode: Number(target.episodeArg.slice(2)) })
 }
 
-const sha256 = raw => crypto.createHash('sha256').update(raw).digest('hex')
 // 只有確定不存在才算沒有；不可進入、路徑中段是檔案、捷徑繞圈都不算。
 const absent = file => { try { return !fs.lstatSync(file, { throwIfNoEntry: false }) } catch { return false } }
 // Host-local receipt paths only; automatic lookup stays in the receiver's fixed data root.

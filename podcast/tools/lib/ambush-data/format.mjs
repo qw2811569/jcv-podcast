@@ -2,6 +2,7 @@
  * Formatting, code-point sorting, CSV/JSON serialization, Taipei time, and ROC date helpers.
  */
 import fs from 'node:fs'
+import { addCalendarDays } from '../calendar-date.mjs'
 import { NO } from './decimal.mjs'
 
 const TAIPEI_OFFSET_MS = 8 * 3600_000
@@ -210,12 +211,8 @@ export function validateIsoDate(iso) {
  * @returns {string}
  */
 export function addIsoDays(iso, days) {
-  const { year, month, day } = parseIsoDateParts(iso)
-  const d = new Date(Date.UTC(year, month - 1, day + days))
-  const y = String(d.getUTCFullYear()).padStart(4, '0')
-  const m = String(d.getUTCMonth() + 1).padStart(2, '0')
-  const dd = String(d.getUTCDate()).padStart(2, '0')
-  return `${y}-${m}-${dd}`
+  parseIsoDateParts(iso)
+  return addCalendarDays(iso, days)
 }
 
 /**

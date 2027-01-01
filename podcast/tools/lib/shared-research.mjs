@@ -1,3 +1,4 @@
+import { sha256 as hash } from './sha256.mjs'
 import { resolveWorkspaceRoot } from './workspace-roots.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -6,7 +7,7 @@ import path from 'node:path'
 export const SHARED_RESEARCH_SCHEMA = 'shared-research/v1'
 export const SHARED_RESEARCH_PATH = 'data/shared-research/latest.json'
 const kinds = new Set(['company_research', 'industry_research', 'lesson', 'selection_outcome', 'reference'])
-export const hash = value => crypto.createHash('sha256').update(value).digest('hex')
+export { hash }
 export const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(value)
   && Number.isFinite(Date.parse(`${value}T00:00:00Z`))
   && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value

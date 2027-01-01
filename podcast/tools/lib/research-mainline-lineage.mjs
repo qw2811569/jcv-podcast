@@ -1,6 +1,6 @@
 // 研究主線 policy 版本鏈與 v2 交易日曆的唯一讀檔入口。
 // active policy 可以換版，但鏈尾必須回到原 v1 BASE bytes；每一集只能用「當時生效」的那一版。
-import { createHash } from 'node:crypto'
+import { sha256 } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -109,7 +109,6 @@ function fail(message) {
   throw new ResearchMainlineStrategyError(message)
 }
 
-const sha256 = (raw) => createHash('sha256').update(raw).digest('hex')
 const episodeNo = (value) => Number(normalizeResearchMainlineEpisode(value).slice(2))
 
 function readContained(podcastDir, rel, label) {
