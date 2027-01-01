@@ -1,7 +1,7 @@
 // G15: declare the producer route before scanning; absence is never an app opt-in.
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { recordingNotionWriter } from './workspace-roots.mjs'
@@ -15,7 +15,7 @@ export function hasIndependentMainline(entry) {
 }
 
 export const APP_ROUTE = 'app-owner-ruled'
-export const sha = raw => createHash('sha256').update(raw).digest('hex')
+export { sha }
 function routeConfiguration(podcastDir) {
   regularBytes(path.resolve(podcastDir, '..'), '.podcast-local.json')
   return { recordingNotionWriter: recordingNotionWriter(podcastDir) }

@@ -32,6 +32,7 @@ import {
 import { isOrdinaryShare, runCanary, rule as ordinaryRule } from './lib/ordinary-share.mjs'
 import { resolveTpexQuote } from './lib/market-pack-quote-raw.mjs'
 import { parseEpisodeArg } from './lib/slot-params.mjs'
+import { addCalendarDays } from './lib/calendar-date.mjs'
 import { tradingSessionDates } from './lib/sector-card-window.mjs'
 import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
 import { parseOfficialNumber } from './lib/strict-number.mjs'
@@ -101,11 +102,7 @@ const addEvidence = (id, role, market, endpoint, returnedDate, rawSha256, paths,
 // 這裡的 `mi_<date>` 還跟 collect-reveal-daily.mjs 共用同一顆 cache 檔，
 // 那邊每次 forceRefresh 重抓、這邊不重抓，等於看同一個檔卻拿到不同新鮮度。
 const todayTaipeiIso = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date())
-const mutableQuoteFloor = (() => {
-  const d = new Date(`${todayTaipeiIso}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() - 7)
-  return d.toISOString().slice(0, 10)
-})()
+const mutableQuoteFloor = addCalendarDays(todayTaipeiIso, -7)
 const fetchQuoteOfficial = (url, cacheKey, iso) =>
   fetchOfficial(url, cacheKey, { forceRefresh: iso >= mutableQuoteFloor && iso <= todayTaipeiIso })
 

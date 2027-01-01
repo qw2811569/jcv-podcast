@@ -180,6 +180,7 @@ test('Cowork-only copied module works with no workspace import; unsafe source pa
   f.put('packet.json', packet)
   fs.copyFileSync(path.join(import.meta.dirname, 'lib/shared-research.mjs'), path.join(f.root, 'reader.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib/workspace-roots.mjs'), path.join(f.root, 'workspace-roots.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib/sha256.mjs'), path.join(f.root, 'sha256.mjs'))
   const run = spawnSync(process.execPath, ['--input-type=module', '-e',
     "import fs from 'node:fs'; import {validatePacket} from './reader.mjs'; console.log(validatePacket(JSON.parse(fs.readFileSync('packet.json'))).source_sha)"],
   { cwd: f.root, encoding: 'utf8' })

@@ -29,9 +29,9 @@
 // 但 EP42 有三組卡，其中兩組是錄完之後才額外做的 IG 素材——錄音裡一個字都沒提到力成、台達電。
 // 舊模型下只有兩條路：重綁（＝謊稱錄音背書了這些卡）或退回改動（＝不能做額外素材）。
 // 兩條都錯。額外素材要能明文標成 out-of-scope，並記下理由，讓 verify 不再假裝它被背書過。
+import { sha256File as sha } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { execFileSync } from 'node:child_process'
 
@@ -68,7 +68,6 @@ if (!epArg) {
 }
 const epDir = path.join(podcastDir, epArg)
 const bindPath = path.join(epDir, 'recording-binding.json')
-const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
 const arg = (name) => { const i = process.argv.indexOf(name); return i !== -1 ? process.argv[i + 1] : null }
 const args = (name) => process.argv.reduce((out, value, index) => (
   value === name && process.argv[index + 1] ? [...out, process.argv[index + 1]] : out

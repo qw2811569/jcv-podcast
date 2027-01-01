@@ -14,6 +14,7 @@
 //
 // 用法：node tools/promote-friday-events.mjs --episode ep<N> [--write] [--podcast-dir path]
 //   沒 --write 只驗不寫；run-cowork-handoff writing prepare 會帶 --write。
+import { sha256 } from './lib/sha256.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -80,9 +81,6 @@ function parseObject(bytes, label) {
   return value
 }
 
-function sha256(bytes) {
-  return crypto.createHash('sha256').update(bytes).digest('hex')
-}
 
 function pairStates(root, rootReal, relativeDir, label) {
   const states = {}

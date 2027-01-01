@@ -1,5 +1,6 @@
 """Exercise the real downloader/build/projection; only expensive ASR is substituted."""
 import concurrent.futures
+from datetime import datetime
 import fcntl
 import hashlib
 import http.server
@@ -24,6 +25,8 @@ SPEC = importlib.util.spec_from_file_location('postrecord', MODULE_PATH)
 MODULE = importlib.util.module_from_spec(SPEC) if MODULE_PATH.exists() else None
 if MODULE:
     SPEC.loader.exec_module(MODULE)
+# 週一 10:00。不固定時間的話，週三、週五 13:00–22:00（錄音時段不做逐字稿）跑測試一定紅。
+QUIET_NOW = datetime.fromisoformat('2026-11-09T10:00:00+08:00')
 REAL_COMMAND = MODULE.run_command
 REAL_RESOLVE = MODULE.resolve_page
 REAL_INSPECT = MODULE.inspect_tail if MODULE and hasattr(MODULE, 'inspect_tail') else None
@@ -262,7 +265,7 @@ globalThis.fetch=async(input,init={})=>{
         self.assertEqual(self.page_notes, [], 'no page note while retries remain')
         notifier = mock.Mock()
         for _ in range(2):
-            MODULE.run_tick(self.root, self.settings, self.rss(), notifier=notifier, error_line=self.error_line)
+            MODULE.run_tick(self.root, self.settings, self.rss(), now=QUIET_NOW, notifier=notifier, error_line=self.error_line)
         self.assertEqual(len(self.page_notes), 1, 'one line, never repeated by later ticks')
         page, message = self.page_notes[0]
         self.assertEqual(page, self.binding['page_id'])
@@ -340,7 +343,7 @@ globalThis.fetch=async(input,init={})=>{
         notifier = mock.Mock()
         with mock.patch.object(MODULE, 'inspect_tail', side_effect=tail_fail):
             for _ in range(4):
-                MODULE.run_tick(self.root, self.settings, self.rss(), notifier=notifier, error_line=self.error_line,
+                MODULE.run_tick(self.root, self.settings, self.rss(), now=QUIET_NOW, notifier=notifier, error_line=self.error_line,
                     transcribe=self.asr, _test_allow_loopback_http=True)
         admission = json.loads((self.root / 'data/postrecord-jobs/ep99/admission.json').read_bytes())
         self.assertEqual((admission['status'], admission['attempts']), ('BLOCKED', 3))
@@ -352,7 +355,7 @@ globalThis.fetch=async(input,init={})=>{
         with self.assertRaisesRegex(ValueError, 'POSTRECORD_TAIL_UNKNOWN_TRANSCRIPT_HEADING'): self.run_job()
         admission = json.loads((self.root / 'data/postrecord-jobs/ep99/admission.json').read_bytes())
         self.assertEqual((admission['status'], admission['hold_reason'], admission['attempts']), ('BLOCKED', 'TAIL_UNKNOWN_TRANSCRIPT', 1))
-        MODULE.run_tick(self.root, self.settings, self.rss(), notifier=mock.Mock(), error_line=self.error_line)
+        MODULE.run_tick(self.root, self.settings, self.rss(), now=QUIET_NOW, notifier=mock.Mock(), error_line=self.error_line)
         self.assertEqual(len(self.page_notes), 1)
         self.assertIn('POSTRECORD_TAIL_UNKNOWN_TRANSCRIPT_HEADING', self.page_notes[0][1])
         self.assertEqual(self.calls, 0)
@@ -638,7 +641,7 @@ globalThis.fetch=async(input,init={})=>{
         self.assertEqual(state['status'],'BLOCKED')
         self.assertEqual(state['stages']['notion']['attempts'],1)
         notifier=mock.Mock()
-        MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notifier)
+        MODULE.run_tick(self.root,self.settings,self.rss(),now=QUIET_NOW,notifier=notifier)
         self.assertEqual(notifier.call_args.args[2:4],('ep99','BLOCKED'))
         self.assertIn('Notion 頁尾或原稿已變動',notifier.call_args.args[4])
         with self.assertRaisesRegex(ValueError,'POSTRECORD_HELD'): self.run_job()
@@ -694,7 +697,7 @@ globalThis.fetch=async(input,init={})=>{
             admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
             self.assertEqual((admission['status'], admission['attempts']), ('BLOCKED', 1))
             notify=mock.Mock()
-            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            MODULE.run_tick(self.root,self.settings,self.rss(),now=QUIET_NOW,notifier=notify)
             self.assertEqual(notify.call_args.args[2:4],('ep99','BLOCKED'))
             self.assertEqual(resolver.call_count, 1)
         self.assertEqual(self.calls,0)
@@ -714,12 +717,12 @@ globalThis.fetch=async(input,init={})=>{
     def test_transient_resolver_failure_retries_next_tick_then_succeeds(self):
         notify=mock.Mock()
         with mock.patch.object(MODULE, 'resolve_page', side_effect=ValueError('POSTRECORD_BOUNDARY_FAILED')):
-            result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            result=MODULE.run_tick(self.root,self.settings,self.rss(),now=QUIET_NOW,notifier=notify)
         self.assertEqual(result[-1]['status'], 'RETRY_WAIT')
         admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
         self.assertEqual(admission['attempts'], 1)
         self.assertFalse(any(call.args[3]=='BLOCKED' for call in notify.call_args_list))
-        result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
+        result=MODULE.run_tick(self.root,self.settings,self.rss(),now=QUIET_NOW,notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
         self.assertEqual(result[-1]['status'], 'NOTION_READBACK_VERIFIED')
 
     def test_transient_resolver_exhaustion_survives_module_reload(self):
@@ -728,13 +731,13 @@ globalThis.fetch=async(input,init={})=>{
             # A fresh controller reads the same durable admission file each tick.
             SPEC.loader.exec_module(MODULE)
             with mock.patch.object(MODULE, 'resolve_page', side_effect=ValueError('POSTRECORD_BOUNDARY_FAILED')) as resolve:
-                result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+                result=MODULE.run_tick(self.root,self.settings,self.rss(),now=QUIET_NOW,notifier=notify)
                 self.assertEqual(resolve.call_count, 1)
             self.assertEqual(result[-1]['status'], 'BLOCKED' if attempt==3 else 'RETRY_WAIT')
             admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
             self.assertEqual(admission['attempts'], attempt)
         with mock.patch.object(MODULE, 'resolve_page') as resolve:
-            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            MODULE.run_tick(self.root,self.settings,self.rss(),now=QUIET_NOW,notifier=notify)
             resolve.assert_not_called()
         self.assertEqual(notify.call_args.args[2:4], ('ep99','BLOCKED'))
         self.assertIn('重試三次', notify.call_args.args[4])
@@ -748,7 +751,7 @@ globalThis.fetch=async(input,init={})=>{
         notify=mock.Mock()
         with mock.patch.object(MODULE,'sha',side_effect=fail_contract):
             for attempt in range(1,4):
-                result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+                result=MODULE.run_tick(self.root,self.settings,self.rss(),now=QUIET_NOW,notifier=notify)
                 admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
                 self.assertEqual(admission['attempts'],attempt)
                 self.assertEqual(result[-1]['status'],'BLOCKED' if attempt==3 else 'RETRY_WAIT')
@@ -762,7 +765,7 @@ globalThis.fetch=async(input,init={})=>{
                 admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
                 self.assertEqual(admission['attempts'],attempt)
             notify=mock.Mock()
-            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            MODULE.run_tick(self.root,self.settings,self.rss(),now=QUIET_NOW,notifier=notify)
             self.assertEqual(resolve.call_count,3)
             self.assertEqual(notify.call_args.args[2:4],('ep99','BLOCKED'))
 
@@ -835,7 +838,7 @@ globalThis.fetch=async(input,init={})=>{
 
     def test_published_missing_rss_still_alerts(self):
         notify=mock.Mock()
-        MODULE.run_tick(self.root,self.settings,self.rss().replace(b'EP.99',b'EP.98'),notifier=notify)
+        MODULE.run_tick(self.root,self.settings,self.rss().replace(b'EP.99',b'EP.98'),now=QUIET_NOW,notifier=notify)
         self.assertEqual(notify.call_args.args[2:4], ('ep99','RSS_PROOF_FAILED'))
 
     def test_pinned_runtime_requires_new_worker_and_model_bytes(self):
@@ -925,7 +928,7 @@ globalThis.fetch=async(input,init={})=>{
         # Newly published registry entries require no manual page configuration.
         # Adding another configured episode must not change an existing job's binding.
         feed = self.rss().replace(b'</channel>', self.rss().split(b'<channel>')[1].split(b'</channel>')[0].replace(b'EP.99', b'EP.100') + b'</channel>')
-        result = MODULE.run_tick(self.root, self.settings, feed, transcribe=self.asr, _test_allow_loopback_http=True)
+        result = MODULE.run_tick(self.root, self.settings, feed, now=QUIET_NOW, transcribe=self.asr, _test_allow_loopback_http=True)
         self.assertEqual(result[-1]['episode'], 'ep100')
         self.assertEqual(result[-1]['status'], 'NOTION_READBACK_VERIFIED')
         held = json.loads(state_path.read_bytes())

@@ -1,3 +1,4 @@
+import { sha256 as sha256Raw } from './sha256.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
@@ -148,9 +149,6 @@ export function canonicalSha256(value) {
   return crypto.createHash('sha256').update(canonicalJson(value)).digest('hex')
 }
 
-function sha256Raw(raw) {
-  return crypto.createHash('sha256').update(raw).digest('hex')
-}
 
 function parseJsonObject(raw, label) {
   let parsed

@@ -1,15 +1,15 @@
 // Read-only bridge: no ambient projection runner, producer, or writer import.
 // The legacy producer builds ports directly to retain its original lazy ABI.
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { loadEpisodeContract } from './episode-contract.mjs'
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './bound-method-snapshots-read.mjs'
 import { COPIES } from './delivery-proposal-files.mjs'
 import { signedDeliveryReview as signed } from './delivery-review-signature.mjs'
 import { evaluateDeliveryEvidence } from './delivery-evidence-core.mjs'
 
-export const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+export { sha }
 
 export const digest = value => sha(JSON.stringify(value))
 

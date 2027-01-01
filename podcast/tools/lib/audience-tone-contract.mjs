@@ -1,3 +1,4 @@
+import { sha256File } from './sha256.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -294,9 +295,7 @@ function episodeNumber(value) {
   return match ? Number(match[1]) : null
 }
 
-export function sha256File(file) {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-}
+export { sha256File }
 
 export function reviewSubjectSha256({ briefSha256, artifacts, requiredIds }) {
   const payload = {

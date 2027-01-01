@@ -56,6 +56,8 @@ function setupFixtureDir(t, {
   fs.copyFileSync(resolveMarketBaselineSource, path.join(toolsDir, 'resolve-market-baseline.mjs'))
   fs.copyFileSync(episodeTypesSource, path.join(toolsDir, 'episode-types.json'))
   fs.copyFileSync(handoffReceiptWriterSource, path.join(toolsDir, 'lib', 'cowork-handoff-receipt-store.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'calendar-date.mjs'), path.join(toolsDir, 'lib', 'calendar-date.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'sha256.mjs'), path.join(toolsDir, 'lib', 'sha256.mjs'))
   for (const name of ['ensure-production-episode.mjs', 'rollover-episode-registry.mjs', 'sync-published-registry.py']) {
     fs.copyFileSync(path.join(import.meta.dirname, name), path.join(toolsDir, name))
   }

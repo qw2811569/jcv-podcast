@@ -2,10 +2,10 @@
 // Trusted tests run in this repo with its dependencies. Only the pinned launcher
 // fixture becomes the external workspace. This is environment isolation, not an
 // OS/network sandbox; the author test must supply its own fake HOME CLI.
+import { sha256 as sha } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
@@ -38,7 +38,6 @@ export const WITH_WORKSPACE_TESTS = Object.freeze([
 export const DEFAULT_TIMEOUT_MS = 600_000
 export const MAX_TIMEOUT_MS = 1_800_000
 const fail = code => { throw new Error(`ISOLATED_RUNTIME_${code}`) }
-const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 
 function relativePath(value) {

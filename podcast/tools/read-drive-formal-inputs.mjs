@@ -1,7 +1,7 @@
 // Transport stays in the already authorized Bridge operator. No credential reader here.
+import { sha256 as sha } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
@@ -12,7 +12,6 @@ export const COLLECTION_TIMEOUT_MS = 900000
 const MAX_FILE = 32 * 1024 * 1024
 const MAX_TOTAL = 224 * 1024 * 1024
 const MAX_BRIDGE_DIAGNOSTIC = 64 * 1024
-const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 function validPath(value) {
   return typeof value === 'string' && !/[\\\u0000-\u001f]/u.test(value) && !value.startsWith('/')
     && value.split('/').every(part => part && !part.startsWith('.'))

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // IMAP-R016：P3 持有憑證，IMAP 只交 eventId 與純文字；不改 Podcast 原通知帳本。
 // 一次認領只呼叫一次 transport。ack 不確定也不自動重試，避免 timeout 後重複送。
-import crypto from 'node:crypto'
+import { sha256 as digest } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -20,7 +20,6 @@ const DAY_MS = 24 * HOUR_MS
 const SAFE_TRANSPORT_ERRORS = /^(?:TELEGRAM_CREDENTIALS_MISSING|TIMEOUT|NETWORK_ERROR|HTTP_\d{3}_OK_(?:true|false))$/u
 const KEY = /^[a-f0-9]{64}$/u
 const fail = error => ({ status: 'error', error })
-const digest = value => crypto.createHash('sha256').update(value).digest('hex')
 const stateError = () => Object.assign(Error('STATE_INVALID'), { code: 'IMAP_STATE_INVALID' })
 
 function inputError(eventId, text) {

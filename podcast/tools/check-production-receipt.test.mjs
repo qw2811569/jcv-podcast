@@ -36,6 +36,10 @@ function copyToolTree(podcastDir) {
     path.join(fixtureTools, 'lib', 'production-receipt.mjs'),
   )
   fs.copyFileSync(
+    path.join(toolsDir, 'lib', 'sha256.mjs'),
+    path.join(fixtureTools, 'lib', 'sha256.mjs'),
+  )
+  fs.copyFileSync(
     path.join(toolsDir, '..', 'episode-registry.json'),
     path.join(podcastDir, 'episode-registry.json'),
   )

@@ -1,9 +1,8 @@
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 
 export const AUTHOR_CONTEXT_SCHEMA = 'podcast-author-context/v1'
-const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 
 function sourceFile(root, relative) {
   if (typeof relative !== 'string' || !relative || path.isAbsolute(relative) || relative.split(/[\\/]/u).includes('..')) {

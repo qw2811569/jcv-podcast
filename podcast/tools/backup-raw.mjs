@@ -21,9 +21,9 @@
 //   node tools/backup-raw.mjs            # 真的備份
 //   node tools/backup-raw.mjs --dry-run  # 只印會傳什麼，不動遠端
 
+import { sha256File } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 
 const HERE = path.dirname(new URL(import.meta.url).pathname)
@@ -47,7 +47,6 @@ const REMOTE = process.env.PODCAST_RAW_REMOTE || 'gdrive:韭菜之聲-raw-備份
 const checkOnly = process.argv.includes('--check')
 const dryRun = process.argv.includes('--dry-run')
 
-const sha256File = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 const RAW_NAME = /^[a-f0-9]{64}\.(?:json|html|pdf|txt)$/u
 
 function localRaw() {

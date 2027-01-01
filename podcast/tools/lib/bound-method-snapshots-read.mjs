@@ -1,6 +1,6 @@
 // Snapshot readers are separate from freeze/write capability. Existing path,
 // epoch and non-atomic limitations remain; this is not an OS sandbox.
-import crypto from 'node:crypto'
+import { sha256 as hash } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { boundMethodRolesFor } from './bound-method-roles.mjs'
@@ -9,7 +9,7 @@ export const METHOD_SNAPSHOT_SCHEMA = 'podcast-bound-method-snapshots/v1'
 
 export const SHA = /^[a-f0-9]{64}$/u
 
-export const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+export { hash }
 
 export function regularWithin(root, relative) {
   if (typeof relative !== 'string' || !relative || path.isAbsolute(relative)

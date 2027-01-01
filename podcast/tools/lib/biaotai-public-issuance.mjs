@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256File } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -62,9 +62,7 @@ export function stableJson(value) {
   return JSON.stringify(value)
 }
 
-export function sha256File(file) {
-  return createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-}
+export { sha256File }
 
 function hasSubstance(value) {
   if (typeof value === 'string') return value.trim().length > 0

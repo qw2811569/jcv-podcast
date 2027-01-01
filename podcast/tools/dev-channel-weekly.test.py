@@ -410,7 +410,7 @@ class WeeklyFixtures(unittest.TestCase):
             sha=git('rev-parse','HEAD').decode().strip()
             workspace=root/'workspace';(workspace/'scripts').mkdir(parents=True);(workspace/'scripts/launch-codex.sh').write_text('# fixture')
             value=prepare.prepare(repo,sha,root/'pins',root/'units',workspace)
-            self.assertFalse(value['activated']);self.assertEqual(value['files'],16)
+            self.assertFalse(value['activated']);self.assertEqual(value['files'],18)
             pin = root/'pins'/sha
             manifest = json.loads((pin/'source-manifest.json').read_bytes())
             self.assertEqual(manifest['release_commit'], sha)

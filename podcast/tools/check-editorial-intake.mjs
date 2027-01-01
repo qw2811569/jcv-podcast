@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import crypto from 'node:crypto'
+import { sha256File } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -135,9 +135,6 @@ function parseTimestamp(value, label, errors) {
   return timestamp
 }
 
-function sha256File(file) {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-}
 
 function isInside(root, target) {
   const relative = path.relative(root, target)

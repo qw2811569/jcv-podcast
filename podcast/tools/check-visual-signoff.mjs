@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { sha256File } from './lib/sha256.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-visual-signoff.mjs — 人眼看過的 receipt（R33 §C3）
 //
@@ -20,7 +21,6 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 import { hasFridayCopy, resolveFridayCopy, amendedVisualReceipt } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 
 import { inspectCardOutputApplicability } from './lib/card-output-applicability.mjs'
 
@@ -36,7 +36,7 @@ const receiptPath = path.join(epDir, 'visual-signoff.json')
 
 try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
-const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(f))).digest('hex')
+const sha = (f) => sha256File(fridayArtifactFileForPath(f))
 let population
 try {
   population = inspectCardOutputApplicability(epDir, { receiptNames: ['visual-signoff.json'] })

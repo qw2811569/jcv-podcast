@@ -1,8 +1,8 @@
 #!/usr/bin/env node
+import { sha256, sha256File } from './lib/sha256.mjs'
 import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, routePath } from './lib/friday-release-route.mjs'
 
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
-import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
@@ -381,7 +381,7 @@ function receiptFor(podcastDir, role, requestedPath, producer, witnessSummary) {
   return {
     role,
     path: resolved.relative,
-    sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+    sha256: sha256(bytes),
     bytes: bytes.length,
     producer_lane: producer.lane,
   }
@@ -404,7 +404,7 @@ function forbiddenPathState(podcastDir, requestedPath) {
   return {
     path: requestedPath,
     state: 'present',
-    sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+    sha256: sha256(bytes),
     bytes: bytes.length,
   }
 }
@@ -872,7 +872,7 @@ export function resolveEditorialIntake(podcastDir, contract) {
     if (resolved.relative !== source.path || !resolved.relative.startsWith(basePrefix)) {
       fail('intake source 必須使用本集 canonical path，不接受路徑別名')
     }
-    if (crypto.createHash('sha256').update(fs.readFileSync(resolved.absolute)).digest('hex') !== source.sha256) {
+    if (sha256File(resolved.absolute) !== source.sha256) {
       fail(`intake source SHA 漂移：${source.path}`)
     }
     sourcePairs.push([`intake_${source.id}`, source.path])
@@ -896,7 +896,7 @@ export function resolveEditorialIntake(podcastDir, contract) {
       if (resolved.relative !== source.path || !resolved.relative.startsWith(prefix)) {
         fail('postclose source 必須使用本集 immutable 目錄內的 canonical path，不接受路徑別名')
       }
-      if (crypto.createHash('sha256').update(fs.readFileSync(resolved.absolute)).digest('hex') !== source.sha256) {
+      if (sha256File(resolved.absolute) !== source.sha256) {
         fail(`postclose source SHA 漂移：${source.path}`)
       }
       postclosePairs.push([`postclose_${source.id}`, source.path])
@@ -960,7 +960,7 @@ function readBoundRaw(podcastDir, sha, label) {
   for (const file of roots.flatMap((base) => ['data/raw', '.tmp-fixtures/raw'].map((dir) => path.join(base, dir, `${sha}.json`)))) {
     if (!fs.existsSync(file)) continue
     const bytes = fs.readFileSync(file)
-    if (crypto.createHash('sha256').update(bytes).digest('hex') !== sha) fail(`${label}：raw 內容與 SHA 不符`)
+    if (sha256(bytes) !== sha) fail(`${label}：raw 內容與 SHA 不符`)
     return JSON.parse(bytes.toString('utf8'))
   }
   fail(`${label}：找不到 SHA 綁定的 raw ${sha.slice(0, 12)}…`)
@@ -969,7 +969,7 @@ function assertWarningsMatchPackSources(podcastDir, packPath, packSha, warnings,
   if (!warnings.length) return
   const resolved = resolveRegularInput(podcastDir, packPath, `${role}.market_pack`)
   const packBytes = fs.readFileSync(resolved.absolute)
-  if (crypto.createHash('sha256').update(packBytes).digest('hex') !== packSha) fail(`${role}：market pack SHA 與 receipt 不符`)
+  if (sha256(packBytes) !== packSha) fail(`${role}：market pack SHA 與 receipt 不符`)
   const pack = JSON.parse(packBytes.toString('utf8'))
   for (const warning of warnings) {
     const label = `${role} 警示 ${warning?.date} ${warning?.market} ${warning?.actor_leg}`
@@ -1016,7 +1016,7 @@ function registerProjectionArithmeticEvidence(root, marketProjection) {
     if (typeof ref?.path !== 'string' || typeof ref?.sha256 !== 'string') continue
     let bytes
     try { bytes = fs.readFileSync(resolveRegularInput(root, ref.path, 'market_pack_check_audit').absolute) } catch { continue }
-    if (crypto.createHash('sha256').update(bytes).digest('hex') !== ref.sha256) continue
+    if (sha256(bytes) !== ref.sha256) continue
     registerArithmeticEvidence([warning], bytes, warning?.market_pack?.sha256)
   }
 }
@@ -1053,7 +1053,7 @@ function bindMarketPackCheckAudit(podcastDir, source, prefix, role, pairs) {
   const resolved = resolveRegularInput(podcastDir, audit.path, `${role}.check_audit`)
   if (resolved.relative !== audit.path) fail(`${role}.check_audit 必須使用 canonical path，不接受路徑別名`)
   const auditBytes = fs.readFileSync(resolved.absolute)
-  if (crypto.createHash('sha256').update(auditBytes).digest('hex') !== audit.sha256) {
+  if (sha256(auditBytes) !== audit.sha256) {
     fail(`${role}.check_audit SHA 漂移：${audit.path}`)
   }
   pairs.push([`${role}_check_audit`, audit.path])
@@ -1372,7 +1372,7 @@ function dailyAnalysisDisposition(podcastDir, requestedPath, airDate, producerOf
     state: 'present',
     producer_lane: producer.lane,
     consumable: true,
-    sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+    sha256: sha256(bytes),
     bytes: bytes.length,
   }
 }
@@ -1576,7 +1576,7 @@ export function biaotaiPreviewDisposition(podcastDir, episodeArg) {
   const jsonBytes = fs.readFileSync(json.absolute)
   const mdBytes = fs.readFileSync(md.absolute)
   if (!jsonBytes.length || !mdBytes.length) fail(`biaotai_preview 不得為空檔：${jsonRel}`)
-  const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+  const sha = sha256
   return { role: 'biaotai_preview', path: json.relative, requirement: 'optional', state: 'present',
     producer_lane: 'preview', consumable: true, sha256: sha(jsonBytes), bytes: jsonBytes.length,
     md_path: md.relative, md_sha256: sha(mdBytes), md_bytes: mdBytes.length }
@@ -1607,7 +1607,7 @@ export function parentFridayTranscriptDisposition(podcastDir, contract, producer
   if (!bytes.length) fail(`parent_friday_transcript 不得為空檔：${selected}`)
   return { role: 'parent_friday_transcript', episode: prior.episodeArg, path: file.relative, requirement: 'optional',
     state: 'present', producer_lane: producerOf(file.relative).lane, consumable: true,
-    sha256: crypto.createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length }
+    sha256: sha256(bytes), bytes: bytes.length }
 }
 
 // 研究 brief 已凍結（source-freeze＋方法快照）就沿用它記的那一筆，不重挑：和 prior_actual_transcript 的凍結同理，
@@ -1615,7 +1615,7 @@ export function parentFridayTranscriptDisposition(podcastDir, contract, producer
 function frozenResearchDispositions(podcastDir, episodeArg, methods) {
   const brief = resolveRegularInput(podcastDir, `${episodeArg}/cowork/brief.research.json`, 'frozen_research_brief')
   const bytes = fs.readFileSync(brief.absolute)
-  if (crypto.createHash('sha256').update(bytes).digest('hex') !== methods.brief_sha256) fail(`凍結的研究 brief 已被改：${brief.relative}`)
+  if (sha256(bytes) !== methods.brief_sha256) fail(`凍結的研究 brief 已被改：${brief.relative}`)
   return { relative: brief.relative, dispositions: JSON.parse(bytes.toString('utf8')).input_dispositions ?? {} }
 }
 
@@ -1629,7 +1629,7 @@ export function researchPreviewDisposition(podcastDir, episodeArg, methods) {
 }
 
 export function frozenParentFridayDisposition(podcastDir, episodeArg, methods) {
-  const sha = value => crypto.createHash('sha256').update(value).digest('hex')
+  const sha = sha256
   const { relative, dispositions } = frozenResearchDispositions(podcastDir, episodeArg, methods)
   const frozen = dispositions.parent_friday_transcript
   if (!frozen) fail(`凍結的研究 brief 沒有 parent_friday_transcript，不在寫稿階段補挑：${relative}`)

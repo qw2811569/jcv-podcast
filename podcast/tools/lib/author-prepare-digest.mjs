@@ -1,10 +1,9 @@
+import { sha256 as hash } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { PREVIEW_COMPLETE_FILE, readCompletePreview } from './biaotai-preview-complete.mjs'
 import { resolvePriorFriday } from './previous-friday.mjs'
 
-const hash = value => crypto.createHash('sha256').update(value).digest('hex')
 
 // Only deterministic prepare inputs belong here. Logs, review appendices,
 // author state, transaction markers and generated writing briefs are not a

@@ -1,5 +1,5 @@
+import { sha256 } from './sha256.mjs'
 import assert from 'node:assert/strict'
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -36,9 +36,6 @@ function dynamicManifestConfig(podcastDir, slot, roleName) {
   return types?.types?.[slot]?.dynamic_manifest_artifacts?.[roleName] ?? null
 }
 
-function sha256(buffer) {
-  return crypto.createHash('sha256').update(buffer).digest('hex')
-}
 
 function sameKeys(value, expected) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false

@@ -11,7 +11,7 @@ function replay(t, mode, { attempt, failure } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'official-consumer-replay-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
-  for (const name of ['market-fetch.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs', 'strict-number.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', name), path.join(root, 'tools/lib', name))
+  for (const name of ['market-fetch.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs', 'strict-number.mjs', 'sha256.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', name), path.join(root, 'tools/lib', name))
   const script = `
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+import { sha256 as hash } from './lib/sha256.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 建立開獎輸入，不計算績效、不補公開證明、不改上集事前契約。
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
@@ -13,7 +14,6 @@ import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
 
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const fail = (message) => { throw new Error(message) }
 function date(value, label) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value ?? ''))) fail(`${label} 必須是 YYYY-MM-DD`)

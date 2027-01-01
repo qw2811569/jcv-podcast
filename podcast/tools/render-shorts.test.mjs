@@ -30,6 +30,7 @@ function makeCase({ episode = 'ep99' } = {}) {
     copyFileSync(path.join(toolsDir, name), path.join(tools, name))
   }
   copyFileSync(path.join(toolsDir, 'lib', 'shorts-audio-timeline.mjs'), path.join(lib, 'shorts-audio-timeline.mjs'))
+  copyFileSync(path.join(toolsDir, 'lib', 'sha256.mjs'), path.join(lib, 'sha256.mjs'))
   const timingRaw = `${JSON.stringify({
     episode,
     source_srt: `${episode}/${episode}.srt`,

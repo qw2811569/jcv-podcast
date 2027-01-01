@@ -7,7 +7,7 @@
 // staged gate and canonical recording gate both pass (Wednesday industry map
 // and EP59+ same-version delivery/voice sign-offs live inside those gates).
 // Read-only: it never copies, adopts or repairs files.
-import crypto from 'node:crypto'
+import { sha256 as sha } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,7 +17,6 @@ import { checkRecordingReady } from './check-recording-ready.mjs'
 import { diagnoseEmergencyCandidate, exitCode as diagnosticsExit } from './diagnose-emergency-candidate.mjs'
 import { COPIES } from './lib/delivery-proposal-files.mjs'
 
-const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const CANONICAL = { 'broadcast-script.md': 'draft.md', 'title-and-description.md': 'title-and-description.md' }
 const CANDIDATE_FILES = [...Object.keys(CANONICAL), 'candidate-review.md']
 

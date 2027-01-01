@@ -3,9 +3,10 @@
 // OpenAPI rolls to next year every November, so the bytes are collected per year
 // the selection date and its next week need (lib/twse-holiday-calendar.mjs).
 // This is source preparation, not a STOCK/CASH decision or a calendar ruling.
+import { sha256 as sha } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { APP_ROUTE, hasIndependentMainline, ROUTE_EFFECTIVE_DATE, readFridayReleaseRoute, regularBytes } from './lib/friday-release-route.mjs'
@@ -17,7 +18,6 @@ import { notifyLaneResult } from './lib/production-notify.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const SOURCE = RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT.source
-const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 function taipei(now) {
   const values = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei',
     year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',

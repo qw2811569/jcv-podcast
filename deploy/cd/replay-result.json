@@ -1,6 +1,42 @@
 {
   "schema": "jcv.podcast-replay-result/v1",
-  "vm_runtime_manifest_sha256": "f8f1d0eb41ef44e7037a59c72fbd773ff2bb9df1f5b2b679f5c2a6455237ab95",
+  "vm_runtime_manifest_sha256": "84a4eb4f6573a9ce98271eb8c84da41ca02dc9dc66173c717008f8551bdca877",
   "fixture_set": "7506361481c2eccbfeff391a3c85c23a7a9710f61f699563dbef2ec28c461fdf",
-  "differences": []
+  "differences": [
+    {
+      "episode": "EP83",
+      "file": "ep83-1222-2030/podcast/.tmp/post-close/2026-12-22.log",
+      "old_sha256": "df313eb12ae5bc31b381d129b53540092ffd25ddf857ca631240cb1b5ff97c3f",
+      "new_sha256": "1027c570bd3a13c00a98854eb9a10d8d2f54c40c8a58b03fc8741637c604aaa4",
+      "reason": "JP-119：每週對帳單的收據會逐支列出用到的程式和指紋。這次多了兩支共用程式（lib/calendar-date.mjs、lib/sha256.mjs），所以多 8 行；報酬、名單和卡面都沒有變。"
+    },
+    {
+      "episode": "EP83",
+      "file": "ep83-1222-2030/podcast/.tmp/weekly-scorecard/last-success.json",
+      "old_sha256": "7430234de7476a137d43e432afec31312ff3da41994c0c8c18a562cd5d1ea8a7",
+      "new_sha256": "30b2cb98db25c0a072ebd296b0427688f09bc0a14b5fd5d7f6d14440f951dfe9",
+      "reason": "JP-119：每週對帳單的收據會逐支列出用到的程式和指紋。這次多了兩支共用程式（lib/calendar-date.mjs、lib/sha256.mjs），所以多 8 行；報酬、名單和卡面都沒有變。"
+    },
+    {
+      "episode": "EP83",
+      "file": "ep83-1222-2030/podcast/.tmp/weekly-scorecard/latest.json",
+      "old_sha256": "7430234de7476a137d43e432afec31312ff3da41994c0c8c18a562cd5d1ea8a7",
+      "new_sha256": "30b2cb98db25c0a072ebd296b0427688f09bc0a14b5fd5d7f6d14440f951dfe9",
+      "reason": "JP-119：每週對帳單的收據會逐支列出用到的程式和指紋。這次多了兩支共用程式（lib/calendar-date.mjs、lib/sha256.mjs），所以多 8 行；報酬、名單和卡面都沒有變。"
+    },
+    {
+      "episode": "EP83",
+      "file": "ep83-1223-1600/podcast/.tmp/post-close/2026-12-23.log",
+      "old_sha256": "2fc8796b859019015f8331243f2144ee9dcb7268e9e073cf67be7de4511d0e7d",
+      "new_sha256": "310c1e0523f9c4fd24984d1e55ee665c213cf8ee9e9b82d1b248f517e28ee1b6",
+      "reason": "JP-119：地圖收件收據會記下讀件程式 lib/imap-producer-reader.mjs 的指紋。這支改用共用的算指紋函式，所以指紋變了；只有這一個值不同，收件判斷和其他欄位一字不差。"
+    },
+    {
+      "episode": "EP83",
+      "file": "ep83-1223-1600/podcast/data/industry-map/receipts/ep83-freeze-<uuid>.json",
+      "old_sha256": "94c913ecf066f6cac85a8d134536634bead31859ff64a70171e9c91175d909ba",
+      "new_sha256": "14402fc1ace9c3ac274a5ccbc836ac9c294b680d809170a60f7cb1372804b89d",
+      "reason": "JP-119：地圖收件收據會記下讀件程式 lib/imap-producer-reader.mjs 的指紋。這支改用共用的算指紋函式，所以指紋變了；只有這一個值不同，收件判斷和其他欄位一字不差。"
+    }
+  ]
 }

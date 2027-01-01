@@ -12,6 +12,7 @@
 //      不能把「cache key 有日期」誤當成「內容永遠不變」。
 //   2. **欄名定位，禁位置 fallback**：EP36 事故就是 `row[2]` 這種位置取值。
 //      官方改欄序時位置取值會靜默拿到別欄，欄名找不到則是明確失敗。
+import { sha256 } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -28,7 +29,7 @@ const HTTP_CACHE = path.join(podcastDir, '.cache/official')
 
 const UA = { 'User-Agent': 'Mozilla/5.0 (podcast-market-collector; official-data)' }
 
-export const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
+export { sha256 }
 
 const canonicalJsonValue = (value) => {
   if (Array.isArray(value)) return value.map(canonicalJsonValue)

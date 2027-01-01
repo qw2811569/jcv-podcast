@@ -1,8 +1,8 @@
 // This receipt records an operator's explicit owner authorization; it cannot
 // authenticate the human speaker. The operator must preserve the real quote.
+import { sha256 as sha } from './sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 
 const SHA = /^[a-f0-9]{64}$/u
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u
@@ -10,7 +10,6 @@ const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?(?:Z|[+-]\d{2}:\d{
 const KEYS = ['schema_version', 'authorization_id', 'episode', 'owner_authorization', 'authorized_at',
   'expires_at', 'scope', 'expected_state_sha256', 'expected_transaction_sha256'].sort()
 const fail = reason => { throw new Error(`AUTHOR_RESUME_${reason}`) }
-const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 
 function local(root, file) {
   if (typeof file !== 'string' || !file) fail('AUTHORITY_INVALID_PATH')

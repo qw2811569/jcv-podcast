@@ -9,7 +9,7 @@ import path from 'node:path'
 import test from 'node:test'
 
 const TOOLS = import.meta.dirname
-const LIBS = ['workspace-roots.mjs', 'episode-artifacts.mjs', 'disclosure-ledger.mjs', 'scorecard-sources.mjs', 'weekly-scorecard-dividend.mjs', 'official-capital-events.mjs', 'input-tolerance.mjs']
+const LIBS = ['workspace-roots.mjs', 'episode-artifacts.mjs', 'calendar-date.mjs', 'sha256.mjs', 'disclosure-ledger.mjs', 'scorecard-sources.mjs', 'weekly-scorecard-dividend.mjs', 'official-capital-events.mjs', 'input-tolerance.mjs']
 
 function fixture(t) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'weekly-scorecard-prior-'))

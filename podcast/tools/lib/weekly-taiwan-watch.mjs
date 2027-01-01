@@ -1,11 +1,12 @@
+import { sha256 as hashText } from './sha256.mjs'
 import assert from 'node:assert/strict'
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import Ajv from 'ajv'
 
+import { addCalendarDays } from './calendar-date.mjs'
 import { assertIsoDate, cardDateLabel } from './episode-artifacts.mjs'
 
 export const SERIES_NAME = '每週台股大小事'
@@ -128,9 +129,7 @@ function assertEmbeddedDateLabels(value, label) {
   }
 }
 
-export function hashText(text) {
-  return crypto.createHash('sha256').update(text).digest('hex')
-}
+export { hashText }
 
 export function serializeJson(value) {
   return `${JSON.stringify(value, null, 2)}\n`
@@ -230,9 +229,7 @@ function parseHttpsSource(source) {
 
 function shiftIsoDate(isoDate, days) {
   assertIsoDate(isoDate, 'shiftIsoDate input')
-  const date = new Date(`${isoDate}T00:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
+  return addCalendarDays(isoDate, days)
 }
 
 function semanticSources(sources, { observedAt, window, retrospectiveCorrection = false }) {

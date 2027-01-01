@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { sha256, sha256File } from './lib/sha256.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-process.mjs — §Z 矩陣裡「只能靠人」那幾條的收據制 gate（2026-08-04）
 //
@@ -70,7 +71,7 @@ const audienceGateApplies = episode >= AUDIENCE_GATE_SINCE_EPISODE
 const arg = (n) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : null }
 const scope = arg('--scope')
 const receiptPath = path.join(epDir, 'card-process-receipt.json')
-const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(f))).digest('hex')
+const sha = (f) => sha256File(fridayArtifactFileForPath(f))
 
 // 卡面 artifact 所在資料夾＝一個 receipt scope；遞迴掃描，避免
 // social/ig/topic 這種深層卡或 PNG-only carousel 繞過收據。
@@ -436,7 +437,7 @@ function draftShaOfReleasedHtml(htmlRel) {
   const html = (hasFridayCopy(podcastDir, epArg) ? originalCopyHtml(podcastDir, epArg) : null) ?? fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, htmlRel)), 'utf8')
   const found = html.match(RELEASE_MARKER_PATTERN) ?? []
   if (found.length !== 1 || html.includes(DRAFT_MARKER)) return null
-  return crypto.createHash('sha256').update(html.replace(found[0], DRAFT_MARKER)).digest('hex')
+  return sha256(html.replace(found[0], DRAFT_MARKER))
 }
 const EVIDENCE_REL = /^reviews\/[A-Za-z0-9._-]+\.md$/u
 const reviewerFamily = (text) => {

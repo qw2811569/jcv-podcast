@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { sha256, sha256File } from './lib/sha256.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // freeze-published-calls.mjs — 出卡當下凍結公開母體（issuance snapshot）
 //
@@ -15,7 +16,6 @@ import { disclosureStockName } from './lib/disclosure-stock-name.mjs'
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { validatePublicIssuance } from './lib/biaotai-public-issuance.mjs'
@@ -199,10 +199,7 @@ if (usePublicIssuance && hasPublicIssuance) {
       cardData,
       validation,
       issuance_sha256: validation.summary.issuance_sha256,
-      finalization_sha256: crypto
-        .createHash('sha256')
-        .update(fs.readFileSync(fridayArtifactFileForPath(publicFinalizationPath)))
-        .digest('hex'),
+      finalization_sha256: sha256File(fridayArtifactFileForPath(publicFinalizationPath)),
     }
   } catch (error) {
     console.error(`BLOCK: thesis-led public issuance artifact 無法讀取／解析：${error.message}`)
@@ -252,7 +249,7 @@ function recordedFinalizationGap() {
   if (!fs.existsSync(file)) return null
   const bytes = fs.readFileSync(fridayArtifactFileForPath(file))
   const acceptance = JSON.parse(bytes)
-  const hashOf = (target) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(target))).digest('hex')
+  const hashOf = (target) => sha256File(fridayArtifactFileForPath(target))
   const issue = finalizationGapIssue({
     epArg: path.basename(epDir),
     cardData: publicCardData,
@@ -270,7 +267,7 @@ function recordedFinalizationGap() {
   const byQuadrant = authority.q2_q4.stock_ids_by_quadrant ?? {}
   return {
     acceptance_path: path.relative(podcastDir, file),
-    acceptance_sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+    acceptance_sha256: sha256(bytes),
     note: authority.q2_q4.finalization_note,
     roster: { q1: authority.q1?.stock_ids ?? [], q2: byQuadrant.q2 ?? [], q3: byQuadrant.q3 ?? [], q4: byQuadrant.q4 ?? [] },
   }
@@ -763,14 +760,14 @@ if (episodeNumber >= 48) {
 }
 
 // ---- publication proof：PNG 指紋 ----------------------------------------
-const cardHtmlSha = crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(path.join(cardDir, htmlFile)))).digest('hex')
+const cardHtmlSha = sha256File(fridayArtifactFileForPath(path.join(cardDir, htmlFile)))
 const assets = fs
   .readdirSync(cardDir)
   .filter((f) => f.endsWith('.png'))
   .sort()
   .map((f) => ({
     file: f,
-    sha256: crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(path.join(cardDir, f)))).digest('hex'),
+    sha256: sha256File(fridayArtifactFileForPath(path.join(cardDir, f))),
     bytes: fs.statSync(path.join(cardDir, f)).size,
   }))
 

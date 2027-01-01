@@ -17,6 +17,7 @@
 // CLI 只驗 staged 內容、不寫檔，給主筆交件前自查：
 //   node tools/promote-audience-brief.mjs --episode ep<N> [--podcast-dir path]
 // 寫入只由 run-podcast-author-job.mjs 以 in-process 呼叫 promoteAudienceBrief()，帶它持有的 guard token。
+import { sha256 } from './lib/sha256.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -63,7 +64,6 @@ export class AudienceBriefPromotionError extends Error {
   }
 }
 
-const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 
 function episodeNumber(episodeArg) {
   const match = /^ep([1-9][0-9]*)$/u.exec(String(episodeArg ?? ''))
