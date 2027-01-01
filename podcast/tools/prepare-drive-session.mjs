@@ -848,7 +848,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
 播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}；slot=${packet.slot}。${dryrun ? 'DRYRUN ONLY。' : ''}${closedAsOf ? '\n' + requiredClosureRecheck(entry.air_date) : ''}
 
 ## 本次缺件（第一屏）
-研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，${omitBriefUpload ? '缺原件' : '缺 brief'}不代表研究 READY。
+研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，${omitBriefUpload ? '缺原件' : '缺 brief '}不代表研究 READY。
 ${firstScreenGapBlock}${numbersMissingNote}${supplementNumbersNote}${supplementPromise}${priorSupplementNote}${mainlineNote ? '\n' + mainlineNote : ''}${ambushNote ? '\n' + ambushNote : ''}${industryMapNote}
 ${supersededSection}
 ## 本集固定單元（episode-types.json）
