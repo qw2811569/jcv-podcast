@@ -406,7 +406,7 @@ export async function updateTpexLedger({
         }
         return { stock_id: issue.stock_id, date, field: issue.field, reason: issue.reason, from: ms, to: me, last }
       })
-      const missingCount = [...prevValid.keys()].filter((k) => !monthEvents.has(k)).length
+      const missingCount = [...prevValid.keys()].filter((k) => !monthEvents.has(k) && !exclDated.has(k)).length
       if (missingCount >= 3) throw new Error(`官方這次少了 ${missingCount} 筆，先不換`)
       for (const [key, prev] of prevValid.entries()) {
         const sid = key.slice(0, key.indexOf(':'))
@@ -433,6 +433,7 @@ export async function updateTpexLedger({
 
   Object.assign(ledger, computeCoverage(ledger.windows))
   let alertSaveError = null
+  let notifyPending = false
   if (monthsReplaced > 0) saveLive()
   const batches = new Map()
   for (const r of ledger.revisions) if (r && r.notified === false) { const k = r.revised_at ?? ''; if (!batches.has(k)) batches.set(k, []); batches.get(k).push(r) }
@@ -448,10 +449,12 @@ export async function updateTpexLedger({
     if (sentOk) {
       for (const r of batch) r.notified = true
       try { saveLive() } catch (error) { for (const r of batch) r.notified = false; alertSaveError = error instanceof Error ? error.message : String(error); console.error(`TPEx ledger notified 狀態寫回失敗：${alertSaveError}`) }
-    }
+    } else notifyPending = true
   }
+  if (notifyPending) console.error('修訂通知沒送出，下次再送')
   return { ok: failedChunks.length === 0 && !alertSaveError, monthsQueried, monthsReplaced, failedChunks,
     ...(alertSaveError ? { alertSaveError } : {}),
+    ...(notifyPending ? { notify_pending: true } : {}),
     revisionsPending: ledger.revisions.filter((r) => r && r.notified === false).length,
     covered_from: ledger.covered_from, covered_to: ledger.covered_to, gaps: ledger.gaps, livePath }
 }

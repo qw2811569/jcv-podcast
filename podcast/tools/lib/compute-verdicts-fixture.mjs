@@ -32,6 +32,7 @@ export const COMPUTE_VERDICTS_FIXTURE_FILES = [
   'tools/lib/research-mainline-price-evidence.mjs',
   'tools/lib/reveal-daily-contract.mjs',
   'tools/lib/market-fetch.mjs',
+  'tools/lib/tpex-corporate-actions.mjs',
   'tools/lib/shared-rules.mjs',
   'tools/lib/shared-rules.json',
   'tools/lib/calendar-date.mjs',

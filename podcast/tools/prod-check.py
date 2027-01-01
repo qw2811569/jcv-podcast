@@ -3,6 +3,7 @@
 import argparse
 import errno
 from datetime import date, datetime, timedelta, timezone
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -160,26 +161,34 @@ def data(path):
     return decode(read(path))
 
 
+_AMBUSH_DATA_MOD = None
+
+
+def _load_emergency_closures(path):
+    global _AMBUSH_DATA_MOD
+    if _AMBUSH_DATA_MOD is None:
+        mod_path = Path(__file__).resolve().parent / 'build-ambush-data.py'
+        spec = importlib.util.spec_from_file_location('build_ambush_data', mod_path)
+        if spec is None or spec.loader is None:
+            raise ValueError('無法載入 build-ambush-data.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _AMBUSH_DATA_MOD = mod
+    return _AMBUSH_DATA_MOD._load_emergency_closures(path)
+
+
 def emergency_closures_for(base, year):
     path = base / 'tools/lib/emergency-closures.json'
     if not (path.is_symlink() or any(p.is_symlink() for p in path.parents) or path.exists()):
         return set(), None
+    info = metadata(path)
+    if not info or not stat.S_ISREG(info.st_mode):
+        return None, '臨時停市表無效'
     try:
-        raw = read(path)
-    except OSError:
+        dates = _load_emergency_closures(path)
+    except Exception:
         return None, '臨時停市表無效'
-    doc = {} if not raw or '\ufffd' in raw else decode(raw)
-    closures = doc.get('closures')
-    if doc.get('schema') != 'jcv.podcast.emergency-closures.v1' or not isinstance(closures, dict):
-        return None, '臨時停市表無效'
-    extra = set()
-    for k, entry in closures.items():
-        d, last = iso_day(k), iso_day(obj(entry).get('last_complete_session'))
-        if not d or not last or last >= d:
-            return None, '臨時停市表無效'
-        if d.year == year:
-            extra.add(d)
-    return extra, None
+    return {date.fromisoformat(s) for s in dates if int(s[:4]) == year}, None
 
 
 def calendar_for(root, year):

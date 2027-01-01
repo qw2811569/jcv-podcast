@@ -1160,10 +1160,10 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertEqual(out_r9['count'],2,out_r9)
             self.assertIn('候選池第 3 列',out_r9['message'])
             self.assertIn('候選池[4].這週漲跌',out_r9['message'])
-            # Round 9 Minor 1 / Round 10: lock JS groupErrors grouping key with row-indexed field
+            # Pkg round 3: distinct got values on different rows are not collapsed; same field collapses to 1 line
             ft_got=podcast/'diff-got.py'
             got_errs=[{'code':'FORMAT','field':'候選池[3].這週漲跌','got':'寫法甲','expected':'百分比數字或 沒有'},
-                      {'code':'FORMAT','field':'候選池[3].這週漲跌','got':'寫法乙','expected':'百分比數字或 沒有'}]
+                      {'code':'FORMAT','field':'候選池[4].這週漲跌','got':'寫法乙','expected':'百分比數字或 沒有'}]
             ft_got.write_text('import sys\nprint('+repr(json.dumps({'ok':False,'errors':got_errs,'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False))+')\nsys.exit(1)\n')
             d4=rec/ep/'r4'; d4.mkdir(parents=True,exist_ok=True)
             raw4=b'placeholder'
@@ -1178,6 +1178,21 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertEqual(out_got['count'],2,out_got)
             self.assertIn('寫法甲',out_got['message'])
             self.assertIn('寫法乙',out_got['message'])
+            ft_same=podcast/'same-field.py'
+            same_errs=[{'code':'FORMAT','field':'候選池[3].這週漲跌','got':'壞值','expected':'要求A'},
+                       {'code':'PRICE','field':'候選池[3].這週漲跌','got':'壞值','expected':'要求B'}]
+            ft_same.write_text('import sys\nprint('+repr(json.dumps({'ok':False,'errors':same_errs,'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False))+')\nsys.exit(1)\n')
+            d4b=rec/ep/'r12'; d4b.mkdir(parents=True,exist_ok=True)
+            (d4b/'candidate-review.md').write_bytes(raw4)
+            (d4b/'receipt.json').write_text(json.dumps({'episode':ep,'revision':12,'complete':False,'files':[
+                {'name':'candidate-review.md','path':str(d4b/'candidate-review.md'),'bytes':len(raw4),'sha256':hashlib.sha256(raw4).hexdigest()}
+            ]}))
+            p_same=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                   '--episode',ep,'--revision','12','--air-date','2027-01-08',
+                                   '--checker-tool',str(ft_same.relative_to(podcast))],capture_output=True,text=True,check=True)
+            out_same=json.loads(p_same.stdout)
+            self.assertEqual((out_same['status'],out_same['count']),('FORMAT_ERROR',1),out_same)
+            self.assertIn('要求A；也要 要求B',out_same['message'])
             # Round 10: deleted 入選 1 leaving only 入選 2 must keep original heading title everywhere
             r10_review=(
                 '## 偷偷埋伏\n- 結果：選股\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n- 空手原因：無\n'
@@ -1276,5 +1291,30 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertEqual((out_who['status'],out_who['count']),('FORMAT_ERROR',1),out_who)
             self.assertIn('缺欄',out_who['message'])
             self.assertNotIn('空白',out_who['message'])
+            # Pkg round 3: blank 誰選的 label kept -> count 1 with both expected hints
+            blank_who=(
+                '## 偷偷埋伏\n- 誰選的：\n- 結果：空手\n- 本人說好：還沒\n- 空手原因：沒有合適標的\n'
+                '### 候選池\n|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+                '|---|---|---|---|---|---|---|\n'
+                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+            )
+            out_blank_who=run_fmt(10,'2027-01-08',blank_who)
+            self.assertEqual((out_blank_who['status'],out_blank_who['count']),('FORMAT_ERROR',1),out_blank_who)
+            self.assertIn('寫稿對話 或 排程任務',out_blank_who['message'])
+            self.assertIn('模型名',out_blank_who['message'])
+            # Pkg round 3: complete empty-hand draft pasted twice -> count 1, 找到 2 段 only
+            valid_cash=(
+                '## 偷偷埋伏\n- 誰選的：寫稿對話，test-model\n- 結果：空手\n- 本人說好：還沒\n- 空手原因：沒有合適標的\n'
+                '### 候選池\n|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+                '|---|---|---|---|---|---|---|\n'
+                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+            )
+            out_dup_sec=run_fmt(11,'2027-01-08',valid_cash+'\n'+valid_cash)
+            self.assertEqual((out_dup_sec['status'],out_dup_sec['count']),('FORMAT_ERROR',1),out_dup_sec)
+            self.assertIn('找到 2 段',out_dup_sec['message'])
+            for other in ('誰選的','空手原因','候選池'):
+                self.assertNotIn(other,out_dup_sec['message'])
 
 if __name__ == '__main__': unittest.main()

@@ -2120,8 +2120,12 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   } else if (isMissingAmbushSectionResult(result)) {
     outcomeLabel = '沒過（沒交這一段）'
     ledgerLabel = '未入帳（沒交「偷偷埋伏」這一段：這輪 candidate-review.md 沒有「## 偷偷埋伏」段落；即使本週決定空手，仍須寫這一段並填「結果：空手」與空手原因）'
+  } else if (result.status === 'VERIFY_FAILED' && organized?.sectionError === 'duplicate') {
+    outcomeLabel = `沒過（${organized.errors[0].summary}）`
+    ledgerLabel = `未入帳（${organized.errors[0].summary}）`
   } else if (result.status === 'VERIFY_FAILED' && organized?.total) {
-    outcomeLabel = organized.allFormat ? `沒過（有交，差 ${organized.total} 欄）` : `沒過（數字核對不合 ${organized.total} 處）`
+    outcomeLabel = organized.allFormat ? `沒過（有交，差 ${organized.total} 欄）` : `沒過（核對不合 ${organized.total} 處）`
+    ledgerLabel = organized.allFormat ? `未入帳（有交，差 ${organized.total} 欄，補好再交新的一輪）` : `未入帳（核對不合 ${organized.total} 處，見下面明細）`
   } else if (result.status === 'DATA_UNAVAILABLE') {
     outcomeLabel = '料抓不到、沒核對'
     ledgerLabel = '未入帳（這不是寫稿端寫錯，程式問題）'

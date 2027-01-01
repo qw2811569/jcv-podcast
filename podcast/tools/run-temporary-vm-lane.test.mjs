@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { sha256, sha256File } from './lib/sha256.mjs'
 import { runTemporaryLane, verifyRuntime, reportStartupFailure, lanes, verifyLaneGate, startupFailureAction } from './run-temporary-vm-lane.mjs'
 
 test('real child leaves terminal receipt; tampered source and expired date cannot launch', async t => {
@@ -330,11 +331,10 @@ test('JP-131 verifyRuntime ignores missing/created/updated tpex-corporate-action
   fs.writeFileSync(basePath, baseBytes)
   const cfgPath = path.join(repo, '.podcast-local.json')
   fs.writeFileSync(cfgPath, JSON.stringify({ mode: 'temporary-development-vm', temporaryRuntimeDate: '2026-10-07', enabledLanes: ['mainline-weekly'] }))
-  const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
   fs.writeFileSync(path.join(repo, 'deploy/vm-runtime-manifest.json'), JSON.stringify({
     schema: 'podcast-vm-runtime/v1',
-    configuration_sha256: hash(fs.readFileSync(cfgPath)),
-    files: [{ path: 'podcast/data/tpex-corporate-actions.json', sha256: hash(baseBytes) }],
+    configuration_sha256: sha256File(cfgPath),
+    files: [{ path: 'podcast/data/tpex-corporate-actions.json', sha256: sha256(baseBytes) }],
   }))
   // 1) live absent
   assert.ok(verifyRuntime(repo))

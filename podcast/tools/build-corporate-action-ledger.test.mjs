@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -8,11 +7,11 @@ import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
 import { updateTpexLedger } from './build-corporate-action-ledger.mjs'
+import { sha256 } from './lib/sha256.mjs'
 import { tpexLedgerPaths } from './lib/tpex-corporate-actions.mjs'
 import { sendOpsAlert } from './send-ops-alert.mjs'
 
 const FIELDS = ['除權息日期', '代號', '現金股利', '每仟股無償配股', '現金增資股數', '現金增資認購價', '原股東認購股數', '按持股比例仟股認購']
-const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex')
 const isoToRoc = (iso) => {
   const [y, m, d] = iso.split('-').map(Number)
   return `${y - 1911}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`
@@ -576,4 +575,83 @@ test('R5 B1 官方壞逗號 "1,2" 進 excluded 不寫入帳本；"1,234.5" 正�
   })
   assert.equal(JSON.parse(fs.readFileSync(tolPaths.livePath, 'utf8')).revisions.length, 1)
   assert.equal(alerts.length, 1)
+})
+
+test('Stack1 重 1：六筆舊事件回同六筆（前三筆 cash="1,2"、後三筆正常）→ 前三筆進 excluded 舊值失效，後三筆照換；真少三筆照舊拒換', async (t) => {
+  const dir = tmpDir(t, 'tpex-m-stack1-m1-')
+  const { basePath, livePath } = tpexLedgerPaths(dir)
+  writeJson(basePath, {
+    windows: [{ from: '2026-08-01', to: '2026-08-31', source: 'legacy' }],
+    events: {
+      '9999': Array.from({ length: 6 }, (_, i) => ({ date: `2026-08-0${i + 1}`, cash: i + 1, stock_ratio: 0, sub_ratio: 0, sub_price: 0 })),
+    },
+    covered_from: '2026-08-01',
+    covered_to: '2026-08-31',
+    gaps: [],
+  })
+
+  // 1) 官方真的少回三筆 → 照舊整月拒換
+  const rMissing = await updateTpexLedger({
+    podcastDir: dir,
+    now: new Date('2026-08-31T18:30:00+08:00'),
+    fetcher: makeFetcher((s, e) => makeExDailyQ(s, e, [4, 5, 6].map((i) => exRow({ date: `2026-08-0${i}`, cash: String(i) })))),
+    alert: async () => ({ action: 'disabled' }),
+  })
+  assert.equal(rMissing.ok, false)
+  assert.match(rMissing.failedChunks[0].error, /官方這次少了 3 筆，先不換/u)
+  assert.equal(fs.existsSync(livePath), false)
+
+  // 2) 官方回同六筆，前三筆壞數字 "1,2"、後三筆正常 → 不整月拒換；前三筆進 excluded 且舊值失效，後三筆照換
+  const rBad3 = await updateTpexLedger({
+    podcastDir: dir,
+    now: new Date('2026-08-31T20:10:00+08:00'),
+    fetcher: makeFetcher((s, e) => makeExDailyQ(s, e, [
+      ...[1, 2, 3].map((i) => exRow({ date: `2026-08-0${i}`, cash: '1,2' })),
+      ...[4, 5, 6].map((i) => exRow({ date: `2026-08-0${i}`, cash: String(i) })),
+    ])),
+    alert: async () => ({ action: 'disabled' }),
+  })
+  assert.equal(rBad3.ok, true)
+  const live = JSON.parse(fs.readFileSync(livePath, 'utf8'))
+  assert.deepEqual(live.events['9999'].map((e) => [e.date, e.cash]), [['2026-08-04', 4], ['2026-08-05', 5], ['2026-08-06', 6]])
+  assert.deepEqual(live.excluded.map((x) => [x.stock_id, x.date, x.field]).sort(), [
+    ['9999', '2026-08-01', '現金股利'],
+    ['9999', '2026-08-02', '現金股利'],
+    ['9999', '2026-08-03', '現金股利'],
+  ])
+})
+
+test('Stack1 小 2：修訂通知沒送成時印 stderr「修訂通知沒送出，下次再送」並回 notify_pending: true，ok 維持 true', async (t) => {
+  const dir = tmpDir(t, 'tpex-m-stack1-s2-')
+  const { basePath } = tpexLedgerPaths(dir)
+  writeJson(basePath, {
+    windows: [{ from: '2026-08-01', to: '2026-08-10', source: 'legacy' }],
+    events: { '9999': [{ date: '2026-08-03', cash: 1, stock_ratio: 0, sub_ratio: 0, sub_price: 0 }] },
+    covered_from: '2026-08-01',
+    covered_to: '2026-08-10',
+    gaps: [],
+  })
+  const stderrLines = []
+  t.mock.method(console, 'error', (...args) => stderrLines.push(args.join(' ')))
+  const r1 = await updateTpexLedger({
+    podcastDir: dir,
+    now: new Date('2026-08-14T18:30:00+08:00'),
+    fetcher: makeFetcher((s, e) => makeExDailyQ(s, e, [exRow({ date: '2026-08-03', code: '9999', cash: '2' })])),
+    alert: async () => ({ action: 'send_failed', error: 'NETWORK_ERROR' }),
+  })
+  assert.equal(r1.ok, true)
+  assert.equal(r1.notify_pending, true)
+  assert.equal(r1.revisionsPending, 1)
+  assert.ok(stderrLines.includes('修訂通知沒送出，下次再送'))
+  stderrLines.length = 0
+  const r2 = await updateTpexLedger({
+    podcastDir: dir,
+    now: new Date('2026-08-14T20:10:00+08:00'),
+    fetcher: makeFetcher((s, e) => makeExDailyQ(s, e, [exRow({ date: '2026-08-03', code: '9999', cash: '2' })])),
+    alert: async () => { throw new Error('boom') },
+  })
+  assert.equal(r2.ok, true)
+  assert.equal(r2.notify_pending, true)
+  assert.equal(r2.revisionsPending, 1)
+  assert.ok(stderrLines.includes('修訂通知沒送出，下次再送'))
 })

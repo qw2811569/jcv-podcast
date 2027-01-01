@@ -2,6 +2,7 @@
 """Offline unit tests for deploy/cd/replay_gate.py (JP-104)."""
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import importlib.util
 import json
@@ -176,6 +177,8 @@ class ReplayGateTest(unittest.TestCase):
         (receipts / "inputs.sha256").write_text(f"{INPUTS_SHA}  fixtures\n", encoding="utf-8")
         state = base / "state"
         state.mkdir()
+        work_dir = base / "replay-work"
+        work_dir.mkdir()
         calls = base / "calls.txt"
         mode = base / "mode.json"
         args_file = base / "args.json"
@@ -183,7 +186,7 @@ class ReplayGateTest(unittest.TestCase):
         _write_fake_replay(script, calls, mode, args_file)
         return {
             "repo": repo, "sha_a": sha_a, "rt": rt, "receipts": receipts,
-            "state": state, "calls": calls, "mode": mode, "args_file": args_file, "script": script,
+            "state": state, "work_dir": work_dir, "calls": calls, "mode": mode, "args_file": args_file, "script": script,
         }
 
     def _commit_manifest_and_result(
@@ -213,6 +216,7 @@ class ReplayGateTest(unittest.TestCase):
                 "--runtime-root", str(env["rt"]),
                 "--repo-dir", str(env["repo"]),
                 "--replay-script", str(env["script"]),
+                "--replay-work-dir", str(env["work_dir"]),
                 "--receipts-dir", str(env["receipts"]),
                 "--state-dir", str(env["state"]),
                 "--python-bin", sys.executable,
@@ -624,6 +628,7 @@ class ReplayGateTest(unittest.TestCase):
                     "gate", f"--prev-sha={env['sha_a']}", "--sha", sha_b,
                     "--source-dir", str(env["repo"]), "--runtime-root", str(env["rt"]),
                     "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
+                    "--replay-work-dir", str(env["work_dir"]),
                     "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
                 ])
             self.assertEqual(rc, 0)
@@ -721,6 +726,7 @@ class ReplayGateTest(unittest.TestCase):
                     "gate", f"--prev-sha={env['sha_a']}", "--sha", sha_b,
                     "--source-dir", str(env["repo"]), "--runtime-root", str(env["rt"]),
                     "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
+                    "--replay-work-dir", str(env["work_dir"]),
                     "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
                     "--python-bin", sys.executable,
                 ])
@@ -758,6 +764,7 @@ class ReplayGateTest(unittest.TestCase):
                     "gate", f"--prev-sha={env['sha_a']}", "--sha", sha_b,
                     "--source-dir", str(env["repo"]), "--runtime-root", str(env["rt"]),
                     "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
+                    "--replay-work-dir", str(env["work_dir"]),
                     "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
                     "--python-bin", sys.executable,
                 ])
@@ -814,6 +821,7 @@ class ReplayGateTest(unittest.TestCase):
                     "gate", f"--prev-sha={env['sha_a']}", "--sha", sha_b,
                     "--source-dir", str(env["repo"]), "--runtime-root", str(env["rt"]),
                     "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
+                    "--replay-work-dir", str(env["work_dir"]),
                     "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
                     "--python-bin", sys.executable,
                 ])
@@ -843,6 +851,157 @@ class ReplayGateTest(unittest.TestCase):
             r2 = self._run_cli(env, env["sha_a"], sha_b)
             self.assertEqual(r2.returncode, 0, r2.stderr)
             self.assertEqual(self._calls(env), 1)
+
+    def test_jp136_replay_lock_guards_pass_write_and_withdrawn_receipt(self) -> None:
+        # 1) Lock held by replay tool -> 75, receipt stays fail (never overwritten to pass)
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            r_path = env["receipts"] / "formal-root" / f"{sha_b}.json"
+            fail_receipt = _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail")
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": fail_receipt,
+            }))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 76)
+            (env["state"] / f"reasons-{env['sha_a']}-{sha_b}.json").write_text(
+                json.dumps([{**diff_raw, "reason": "補上原因"}]), encoding="utf-8",
+            )
+            lock_path = env["work_dir"] / "now-formal-root.lock"
+            with lock_path.open("a+b") as fh:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                proc = self._run_cli(env, env["sha_a"], sha_b)
+                self.assertEqual(proc.returncode, 75, f"out={proc.stdout} err={proc.stderr}")
+                self.assertEqual(json.loads(r_path.read_text(encoding="utf-8"))["result"], "fail")
+                self.assertEqual(self._calls(env), 1)
+
+        # 2) Receipt deleted while acquiring lock -> 75, does NOT recreate/write back pass
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            r_path = env["receipts"] / "formal-root" / f"{sha_b}.json"
+            fail_receipt = _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail")
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": fail_receipt,
+            }))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 76)
+            (env["state"] / f"reasons-{env['sha_a']}-{sha_b}.json").write_text(
+                json.dumps([{**diff_raw, "reason": "補上原因"}]), encoding="utf-8",
+            )
+            orig_lock = replay_gate._acquire_replay_lock
+
+            from contextlib import contextmanager as _cm
+
+            @_cm
+            def _unlink_before_yield(wd: Path, target: str):
+                with orig_lock(wd, target) as lp:
+                    r_path.unlink()
+                    yield lp
+
+            with patch.object(replay_gate, "_acquire_replay_lock", side_effect=_unlink_before_yield):
+                rc = replay_gate.main([
+                    "gate", f"--prev-sha={env['sha_a']}", "--sha", sha_b,
+                    "--source-dir", str(env["repo"]), "--runtime-root", str(env["rt"]),
+                    "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
+                    "--replay-work-dir", str(env["work_dir"]),
+                    "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
+                    "--python-bin", sys.executable,
+                ])
+            self.assertEqual(rc, 75)
+            self.assertFalse(r_path.exists(), "withdrawn receipt must not be rewritten as pass")
+
+        # 3) Lock IS actually held while _atomic_write_json writes receipt back as pass
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            r_path = env["receipts"] / "formal-root" / f"{sha_b}.json"
+            fail_receipt = _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail")
+            env["mode"].write_text(json.dumps({
+                "mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": fail_receipt,
+            }))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 76)
+            (env["state"] / f"reasons-{env['sha_a']}-{sha_b}.json").write_text(
+                json.dumps([{**diff_raw, "reason": "補上原因"}]), encoding="utf-8",
+            )
+            lock_path = env["work_dir"] / "now-formal-root.lock"
+            probed = []
+            orig_write = replay_gate._atomic_write_json
+
+            def _check_lock_and_write(path: Path, data: object, mode: int = 0o600):
+                if path == r_path:
+                    with lock_path.open("r+b") as probe_fh:
+                        with self.assertRaises(BlockingIOError):
+                            fcntl.flock(probe_fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    probed.append(True)
+                return orig_write(path, data, mode=mode)
+
+            with patch.object(replay_gate, "_atomic_write_json", side_effect=_check_lock_and_write):
+                rc = replay_gate.main([
+                    "gate", f"--prev-sha={env['sha_a']}", "--sha", sha_b,
+                    "--source-dir", str(env["repo"]), "--runtime-root", str(env["rt"]),
+                    "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
+                    "--replay-work-dir", str(env["work_dir"]),
+                    "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
+                    "--python-bin", sys.executable,
+                ])
+            self.assertEqual(rc, 0)
+            self.assertEqual(probed, [True])
+            self.assertEqual(json.loads(r_path.read_text(encoding="utf-8"))["result"], "pass")
+
+    def test_jp136_chain_reason_steps_same_start_replaces_instead_of_breaking(self) -> None:
+        # Unit checks on _chain_reason_steps:
+        # 1) Same start, same end registered twice -> valid, uses latest reason.
+        steps_same = [
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "舊原因"}]},
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "新原因"}]},
+        ]
+        self.assertEqual(replay_gate._chain_reason_steps(steps_same), {("EP84", "out.json", H0, H1): "新原因"})
+
+        # 2) Same start, different end -> replaces end and reason with later entry.
+        steps_diff_end = [
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "第一版原因"}]},
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H2, "reason": "重講原因"}]},
+        ]
+        self.assertEqual(replay_gate._chain_reason_steps(steps_diff_end), {("EP84", "out.json", H0, H2): "重講原因"})
+
+        # 3) Start matches neither chain start nor chain end -> still broken (empty result).
+        steps_broken = [
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": "第一版"}]},
+            {"differences": [{"episode": "EP84", "file": "out.json", "old_sha256": HX, "new_sha256": H2, "reason": "接不上"}]},
+        ]
+        self.assertEqual(replay_gate._chain_reason_steps(steps_broken), {})
+
+        # End-to-end gate checks for all 3 cases
+        for case, d1, d2, receipt_diff, expected_rc, expected_reason in (
+            ("same_start_same_end", (H0, H1, "舊原因"), (H0, H1, "新原因"), (H0, H1), 0, "新原因"),
+            ("same_start_diff_end", (H0, H1, "第一版"), (H0, H2, "重講版"), (H0, H2), 0, "重講版"),
+            ("unmatched_start", (H0, H1, "第一版"), (HX, H2, "接不上"), (H0, H2), 76, None),
+        ):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                env = self._setup_env(Path(tmp))
+                self._commit_manifest_and_result(
+                    env["repo"], "B", H1,
+                    [{"episode": "EP84", "file": "out.json", "old_sha256": d1[0], "new_sha256": d1[1], "reason": d1[2]}],
+                )
+                sha_c = self._commit_manifest_and_result(
+                    env["repo"], "C", H2,
+                    [{"episode": "EP84", "file": "out.json", "old_sha256": d2[0], "new_sha256": d2[1], "reason": d2[2]}],
+                )
+                env["mode"].write_text(json.dumps({
+                    "mode": "ok", "receipts_dir": str(env["receipts"]),
+                    "receipt": _make_receipt(
+                        "formal-root", env["sha_a"], sha_c,
+                        diffs=[{"episode": "EP84", "file": "out.json", "old_sha256": receipt_diff[0], "new_sha256": receipt_diff[1], "reason": None}],
+                        result="fail",
+                    ),
+                }))
+                proc = self._run_cli(env, env["sha_a"], sha_c)
+                self.assertEqual(proc.returncode, expected_rc, f"{case}: out={proc.stdout} err={proc.stderr}")
+                if expected_rc == 0:
+                    saved = json.loads((env["receipts"] / "formal-root" / f"{sha_c}.json").read_text(encoding="utf-8"))
+                    self.assertEqual(saved["differences"][0]["reason"], expected_reason)
 
 
 if __name__ == "__main__":

@@ -343,7 +343,7 @@
     },
     {
       "path": "podcast/tools/build-corporate-action-ledger.mjs",
-      "sha256": "c2070304da9ac4c984f5244d61d6e207f18907b8b3b871390f3c3b396501f8bf"
+      "sha256": "839b425af7aacce204241279aa342dbc3788c7dc9b6cd13ae0e6f10545aa2982"
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
