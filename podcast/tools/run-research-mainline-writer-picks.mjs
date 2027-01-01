@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writer-picks CLI for research-mainline-shadow-v4.
 // Delegates parsing/6 checks to JP-90's ambush-picks Python tool and data prep to
-// build-ambush-data.mjs, writes podcast/data/ambush-results/<ep>.md, and issues
+// build-ambush-data.py, writes podcast/data/ambush-results/<ep>.md, and issues
 // issuance-v4 when approved. ZERO model or launcher calls.
 // Usage:
 //   node tools/run-research-mainline-writer-picks.mjs --scheduled

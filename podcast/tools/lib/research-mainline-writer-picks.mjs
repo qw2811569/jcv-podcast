@@ -1,7 +1,7 @@
 // Writer-picks verifier driver, ambush-data preparer, card reminder checker,
 // writer-readable result reporter, crash-safe v4 issuer, and Telegram notifier.
 // Parsing & the 6 verification checks are delegated to JP-90's Python tool
-// (ambush-picks-v1.0.2.py with --全套); market/data prep is delegated to build-ambush-data.mjs.
+// (ambush-picks-v1.0.2.py with --全套); market/data prep is delegated to build-ambush-data.py.
 // ZERO model, launcher, or research-mainline-job imports.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -40,7 +40,7 @@ import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
 export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.2.py'
-export const DEFAULT_AMBUSH_DATA_BUILDER_REL = 'tools/build-ambush-data.mjs'
+export const DEFAULT_AMBUSH_DATA_BUILDER_REL = 'tools/build-ambush-data.py'
 export const AMBUSH_DATA_DIR_REL = 'data/ambush-data'
 export const AMBUSH_RESULTS_DIR_REL = 'data/ambush-results'
 
@@ -783,7 +783,7 @@ export function ensureAmbushData({
   closeDate,
   calendarAbs = null,
   dataBuilderPath = null,
-  nodeBin = process.execPath,
+  pythonBin = 'python3',
   env = process.env,
 }) {
   const root = fs.realpathSync(podcastDir)
@@ -870,7 +870,7 @@ export function ensureAmbushData({
 
   try {
     const builderArgs = [
-      builderAbs,
+      '-I', builderAbs,
       '--air-date', airDate,
       '--out', tmpAbs,
       '--episode', episode.toUpperCase(),
@@ -878,12 +878,12 @@ export function ensureAmbushData({
       '--deadline-seconds', '300',
       ...(calendarAbs ? ['--holidays', calendarAbs] : []),
     ]
-    const run = spawnSync(nodeBin, builderArgs, {
+    const run = spawnSync(pythonBin, builderArgs, {
       cwd: root,
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
       timeout: 8 * 60_000,
-      env: { ...env, NODE_USE_ENV_PROXY: '1' },
+      env: { ...env, PYTHONDONTWRITEBYTECODE: '1' },
     })
     if (run.error || run.signal || run.status !== 0) {
       const detail = (run.error?.message ?? run.stderr ?? run.stdout ?? '').trim().slice(0, 400)
@@ -1481,7 +1481,6 @@ export async function verifyWriterPicks({
   priorYearCalendar = null,
   checkerToolPath = null,
   dataBuilderPath = null,
-  nodeBin = process.execPath,
   pythonBin = 'python3',
   env = process.env,
 }) {
@@ -1739,7 +1738,7 @@ export async function verifyWriterPicks({
     closeDate: closeDates.current_close_date,
     calendarAbs: contained(root, paths.calendar),
     dataBuilderPath,
-    nodeBin,
+    pythonBin,
     env,
   })
   if (!data.ok) {
