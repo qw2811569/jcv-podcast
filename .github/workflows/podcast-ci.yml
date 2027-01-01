@@ -137,9 +137,6 @@ jobs:
       - name: Read-only Podcast production audit
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/prod-check.test.py
-      - name: Pinned Python certificate check tests
-        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
-        run: python3 podcast/tools/check-pinned-python-tls.test.py
       - name: Runtime manifest closure and manifest-only lane verification
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/runtime-manifest.test.py

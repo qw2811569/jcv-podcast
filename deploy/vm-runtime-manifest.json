@@ -235,7 +235,7 @@
     },
     {
       "path": "podcast/data/tpex-corporate-actions.json",
-      "sha256": "737354e46c2f9a520af99774e6a1b6faff6d23cf42bcd43459dc07cc93e2d37a"
+      "sha256": "68ac392147e51342edb8fff50976c9684860dcd872268597af79ec2052b5ff33"
     },
     {
       "path": "podcast/data/weekly-taiwan-watch-authorities.json",
@@ -1135,7 +1135,7 @@
     },
     {
       "path": "podcast/tools/lib/pinned_python.py",
-      "sha256": "a366a8130dec64c366d88e700a45d7c1c8efafcf3524defaede5789590c7aa7b"
+      "sha256": "8323b40892d29ba02bc64cf2bc3abaca081d4197f74b8a38aaa6d4b000ea0da0"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1679,7 +1679,7 @@
     },
     {
       "path": "podcast/tools/podcast-recording-preflight.mjs",
-      "sha256": "d08d6afabfed9818a2df792e255233976978534b8c71d05a97a73b394b301abb"
+      "sha256": "6b0196e83fdb9319418bbe06d50b233f14eaac00885e3a76751ab81b42aee4bc"
     },
     {
       "path": "podcast/tools/podcast-release-trigger.sh",
@@ -1955,7 +1955,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "c388dccccbd938f7a579651590c3282f7307bc0ef9a3231ca87ec40260aa0e84"
+      "sha256": "efaf1f45b319bce3aaaf59dac74307702cb06beded99c04d549d34b8bcedb4eb"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",

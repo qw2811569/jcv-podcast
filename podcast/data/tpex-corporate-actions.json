@@ -7690,7 +7690,7 @@
         "sub_price": 85.8
       },
       "revised_at": "2027-01-01T19:57:56.314Z",
-      "notified": false
+      "notified": true
     },
     {
       "stock_id": "6492",
@@ -7708,7 +7708,7 @@
         "sub_price": 37
       },
       "revised_at": "2027-01-01T19:57:56.314Z",
-      "notified": false
+      "notified": true
     },
     {
       "stock_id": "6967",
@@ -7726,7 +7726,7 @@
         "sub_price": 55
       },
       "revised_at": "2027-01-01T19:57:56.314Z",
-      "notified": false
+      "notified": true
     },
     {
       "stock_id": "8054",
@@ -7744,7 +7744,7 @@
         "sub_price": 77
       },
       "revised_at": "2027-01-01T19:57:56.314Z",
-      "notified": false
+      "notified": true
     },
     {
       "stock_id": "6187",
@@ -7762,7 +7762,7 @@
         "sub_price": 0
       },
       "revised_at": "2027-01-01T19:57:56.314Z",
-      "notified": false
+      "notified": true
     }
   ],
   "segments": 1

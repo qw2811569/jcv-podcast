@@ -2022,6 +2022,21 @@ class PodcastCdTest(unittest.TestCase):
             cp = subprocess.run([node_bin, "--input-type=module", "-e", check_js], cwd=str(rt.resolve()), capture_output=True, text=True, check=False)
             self.assertEqual(cp.returncode, 0, cp.stderr)
 
+    def test_retired_python_bin_is_rejected_before_accessing_runtime(self):
+        for command, args in (
+            ("healthcheck", ["--expected-sha", "a" * 40, "--link", "unused"]),
+            ("bootstrap-baseline", ["--source-dir", "unused", "--sha", "a" * 40]),
+        ):
+            with self.subTest(command=command):
+                proc = subprocess.run(
+                    [sys.executable, str(RELEASE_PY), command, "--runtime-root", "unused",
+                     *args, "--python-bin=/unused/python"],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn("--python-bin", proc.stderr)
+                self.assertIn("PODCAST_PYTHON_BIN", proc.stderr)
+
     def test_healthcheck_uses_pinned_python_and_never_falls_back(self) -> None:
         def _set_manifest_file(src_dir: Path, rel: str, content: str) -> None:
             target_file = src_dir / rel

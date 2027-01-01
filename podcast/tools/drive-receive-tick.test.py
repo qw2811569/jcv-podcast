@@ -168,6 +168,7 @@ class TickTests(unittest.TestCase):
             tools.mkdir()
             cli = Path(__file__).resolve().with_name('podcast-recording-preflight.mjs')
             shutil.copyfile(cli, tools/cli.name)
+            shutil.copyfile(cli.with_name('send-ops-alert.mjs'), tools/'send-ops-alert.mjs')
             (tools/'lib').symlink_to(cli.parent/'lib', target_is_directory=True)
             (root/'.podcast-local.json').write_text(json.dumps({'recordingNotionWriter':'claude-app'}))
             m.ROOT = root

@@ -6,6 +6,8 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { telegramTransport } from './lib/telegram-transport.mjs'
+import { runRecordingPreflightCli } from './podcast-recording-preflight.mjs'
 import { sendOpsAlert } from './send-ops-alert.mjs'
 import { TLS_CERT_HINT } from './lib/tls-alert-hint.mjs'
 import { formatWriterPicksAlert } from './lib/research-mainline-writer-picks.mjs'
@@ -26,23 +28,29 @@ function runPy(code, args = []) {
 function makeAlertFixture(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'jp132-tls-alert-')))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const notifyDir = path.join(root, 'data/production-notify')
+  const podcastDir = path.join(root, 'podcast')
+  const notifyDir = path.join(podcastDir, 'data/production-notify')
   fs.mkdirSync(notifyDir, { recursive: true })
   fs.writeFileSync(path.join(notifyDir, 'telegram-channel.json'), JSON.stringify({ enabled: true, env_file: '/unused.env' }))
-  return root
+  return podcastDir
+}
+
+function captureTelegram() {
+  /** @type {string[]} */
+  const calls = []
+  const transport = telegramTransport({
+    credentials: { token: 'fixture', chat: 'fixture' },
+    fetchImpl: async (_url, request) => {
+      calls.push(JSON.parse(request.body).text)
+      return { status: 200, json: async () => ({ ok: true }) }
+    },
+  })
+  return { calls, transport }
 }
 
 async function sendAndCapture(podcastDir, title, body, { env = {}, now = new Date('2027-01-02T06:00:00Z') } = {}) {
-  /** @type {Array<{ title: string, body: string }>} */
-  const calls = []
-  const res = await sendOpsAlert({
-    podcastDir,
-    title,
-    body,
-    env,
-    now,
-    transport: async (msg) => { calls.push(msg); return { outcome: 'sent', channel: 'telegram' } },
-  })
+  const { calls, transport } = captureTelegram()
+  const res = await sendOpsAlert({ podcastDir, title, body, env, now, transport })
   return { res, calls }
 }
 
@@ -229,14 +237,14 @@ test('四個正式根連網入口：憑證失敗通知第一行帶 -ca2 提示�
 
     const cert = await sendAndCapture(dir, title, certBody)
     assert.equal(cert.res.action, 'notified', `${label} cert notified`)
-    assert.equal(cert.calls[0].body.split('\n')[0], TLS_CERT_HINT, `${label} cert hint line 1`)
+    assert.equal(cert.calls[0].split('\n')[0], TLS_CERT_HINT, `${label} cert hint line 1`)
 
     const timeout = await sendAndCapture(dir, title, timeoutBody)
-    assert.equal(timeout.calls[0].body.includes(TLS_CERT_HINT), false, `${label} timeout must not hint`)
+    assert.equal(timeout.calls[0].includes(TLS_CERT_HINT), false, `${label} timeout must not hint`)
 
     // Drive 的逾時和 DNS 會留下同一個安全代碼，分開測以免觸發去重。
     const dns = await sendAndCapture(makeAlertFixture(t), title, dnsBody)
-    assert.equal(dns.calls[0].body.includes(TLS_CERT_HINT), false, `${label} dns must not hint`)
+    assert.equal(dns.calls[0].includes(TLS_CERT_HINT), false, `${label} dns must not hint`)
   }
 })
 
@@ -248,7 +256,7 @@ test('sendOpsAlert：憑證提示不改去重鍵，也不重複加第二行', as
 
   const first = await sendAndCapture(dir, title, body)
   assert.deepEqual([first.res.action, first.res.key], ['notified', expectedKey])
-  assert.equal(first.calls[0].body, `${TLS_CERT_HINT}\n${body}`)
+  assert.equal(first.calls[0], `${TLS_CERT_HINT}\n${title}\n${body}`)
 
   const second = await sendAndCapture(dir, title, body, { now: new Date('2027-01-02T06:10:00Z') })
   assert.deepEqual([second.res.action, second.res.key], ['deduped', expectedKey])
@@ -256,5 +264,109 @@ test('sendOpsAlert：憑證提示不改去重鍵，也不重複加第二行', as
 
   const already = `${TLS_CERT_HINT}\n${body}\n(retry)`
   const third = await sendAndCapture(dir, title, already, { now: new Date('2027-01-02T06:20:00Z') })
-  assert.equal(third.calls[0].body.split(TLS_CERT_HINT).length - 1, 1)
+  assert.equal(third.calls[0].split(TLS_CERT_HINT).length - 1, 1)
+  assert.equal(third.calls[0].split('\n')[0], TLS_CERT_HINT)
+  const titleOnly = await sendAndCapture(dir, 'sslCertVerificationError', 'failed')
+  assert.equal(titleOnly.calls[0], `${TLS_CERT_HINT}\nsslCertVerificationError\nfailed`)
+})
+
+function timerFixture(t) {
+  const podcastDir = makeAlertFixture(t)
+  const { calls, transport } = captureTelegram()
+  const logs = [], runs = []
+  const run = (result, { at = '2027-01-06T09:30:00+08:00', argv = [], env = {} } = {}) =>
+    runRecordingPreflightCli({
+      podcastDir, now: new Date(at), argv, log: line => logs.push(line),
+      notify: async () => ({ action: 'fake' }),
+      env: { PODCAST_PYTHON_BIN: process.execPath, ...env },
+      tlsTransport: transport,
+      runTls: (binary, args, opts) => {
+        runs.push({ binary, args, opts })
+        return result
+      },
+    })
+  return { run, calls, logs, runs }
+}
+
+test('定時錄前每次查一次，憑證通知首行、網域、台北日去重、停用與原檢查結果', async t => {
+  const { run, calls, logs, runs } = timerFixture(t)
+  const failures = ['a.test｜不通｜SSLCertVerificationError: bad', 'b.test｜不通｜CERTIFICATE_VERIFY_FAILED']
+  const cert = { status: 2, stdout: [...failures, 'c.test｜不通｜TimeoutError', 'd.test｜通｜ok'].join('\n') }
+  await run(cert, { env: { PODCAST_DISABLE_TELEGRAM_ALERT: '1' } })
+  await run(cert, { argv: ['--no-notify'] })
+  assert.deepEqual(calls, [])
+  const code = await run(cert)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].split('\n')[0], TLS_CERT_HINT)
+  assert.match(calls[0], /a\.test/u)
+  assert.match(calls[0], /b\.test/u)
+  assert.doesNotMatch(calls[0], /[cd]\.test/u)
+  assert.equal(runs[0].binary, process.execPath)
+  assert.deepEqual(runs[0].args.slice(0, 2), ['-I', '-B'])
+  assert.equal(path.basename(runs[0].args[2]), 'check-pinned-python-tls.py')
+  assert.equal(runs[0].args.at(-1), 'formal-root')
+  assert.equal(runs[0].opts.timeout, 60_000)
+  assert.equal(await run({ status: 0, stdout: 'a.test｜通｜ok' }), code)
+  assert.match(logs.at(-1), /notify: fake|NOT_DUE/u)
+  await run({ ...cert, stdout: failures.reverse().join('\n') }, { at: '2027-01-06T12:30:00+08:00' })
+  assert.equal(calls.length, 1)
+  await run(cert, { at: '2027-01-07T20:00:00+08:00' })
+  assert.equal(calls.length, 2)
+  assert.equal(runs.length, 6)
+})
+
+test('只有網路失敗或逾時留紀錄，啟動失敗與設定錯獨立通知，收件不做握手', async t => {
+  const { run, calls, logs, runs } = timerFixture(t)
+  for (const result of [
+    { status: 1, stdout: 'offline.test｜不通｜TimeoutError' },
+    { status: null, error: { code: 'ETIMEDOUT' } },
+  ]) {
+    logs.length = 0
+    await run(result)
+    assert.match(logs[0], /TLS.*連不上/u)
+    assert.deepEqual(calls, [])
+  }
+  for (const result of [
+    { status: null, error: { code: 'ENOENT' } },
+    { status: 2, stdout: '', stderr: 'cannot open file' },
+    { status: 2, stdout: 'TLS_ENV｜不通｜cafile 缺失' },
+    { status: 1, stdout: '', stderr: 'Traceback' },
+  ]) {
+    const other = timerFixture(t)
+    await other.run(result)
+    assert.match(other.calls[0], /^憑證檢查沒跑起來/u)
+    assert.doesNotMatch(other.calls[0], /-ca2/u)
+  }
+  await run(null, { env: { PODCAST_PYTHON_BIN: '/missing/test-python' } })
+  assert.match(calls[0], /^憑證檢查沒跑起來/u)
+  await assert.rejects(run(null, { argv: ['--received'] }), /PREFLIGHT/u)
+  assert.equal(runs.length, 2)
+})
+
+test('已收稿的定時提醒仍實際啟動指定程式一次，憑證通知不覆蓋提醒', async t => {
+  const podcastDir = makeAlertFixture(t)
+  const bin = path.join(podcastDir, 'test-python')
+  const marker = path.join(podcastDir, 'arguments')
+  fs.writeFileSync(bin, `#!/bin/sh
+printf '%s\\n' "$@" >> "${marker}"
+printf 'offline.test｜不通｜SSLCertVerificationError: untrusted\\n'
+exit 2
+`, { mode: 0o700 })
+  fs.writeFileSync(path.join(podcastDir, '..', '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-app' }))
+  const revision = path.join(podcastDir, 'data/drive-candidates/ep86/r0')
+  fs.mkdirSync(revision, { recursive: true })
+  fs.writeFileSync(path.join(revision, 'delivery-state.json'), JSON.stringify({ status: 'DELIVERED', complete: true }))
+  fs.writeFileSync(path.join(podcastDir, 'episode-registry.json'),
+    JSON.stringify({ active_episode: 'ep86', episodes: { ep86: { episode: 86, air_date: '2027-01-06', slot_type: 'wed' } } }))
+  const { calls, transport } = captureTelegram()
+  const logs = []
+  await runRecordingPreflightCli({
+    argv: [], podcastDir, now: new Date('2027-01-06T12:30:00+08:00'),
+    env: { PODCAST_PYTHON_BIN: bin }, tlsTransport: transport,
+    notify: async () => ({ action: 'fake' }), log: line => logs.push(line),
+  })
+  assert.deepEqual(fs.readFileSync(marker, 'utf8').trim().split('\n'),
+    ['-I', '-B', path.join(TOOLS_DIR, 'check-pinned-python-tls.py'), 'formal-root'])
+  assert.deepEqual(calls, [`${TLS_CERT_HINT}\noffline.test`])
+  assert.match(logs.at(-1), /REMINDER/u)
 })

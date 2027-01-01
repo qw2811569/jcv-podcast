@@ -110,6 +110,15 @@ def resolve_pinned_python(
     raise PinnedPythonError("PINNED_PYTHON_MISSING", message, candidate)
 
 
+def _certificate_error_text(text: str) -> bool:
+    message = text.upper()
+    return (
+        "SSLCERTVERIFICATIONERROR" in message
+        or "CERTIFICATE_VERIFY_FAILED" in message
+        or "CERTIFICATE VERIFY FAILED" in message
+    )
+
+
 def certificate_verification_failed(error: BaseException) -> bool:
     """Recognize certificate verification failures without swallowing other TLS errors."""
     pending: list[BaseException] = [error]
@@ -121,11 +130,7 @@ def certificate_verification_failed(error: BaseException) -> bool:
         seen.add(id(current))
         if isinstance(current, ssl.SSLCertVerificationError):
             return True
-        message = str(current).upper()
-        if (
-            "CERTIFICATE_VERIFY_FAILED" in message
-            or "CERTIFICATE VERIFY FAILED" in message
-        ):
+        if _certificate_error_text(str(current)):
             return True
         for nested in (
             getattr(current, "reason", None),
@@ -239,7 +244,12 @@ def check_pinned_python_tls(source_dir: Path, target: str, *, timeout: float = 3
         except (OSError, ValueError) as error:
             return f"{partial}TLS_CONFIG｜不通｜{error}", False
         pending = "、".join(host for host in hosts if host not in completed)
-        return f"TLS 檢查逾時（>{timeout:.0f}s）\n{partial.rstrip()}\n還沒回來：{pending or '無'}", True
+        cert_failed = any(
+            "｜不通｜" in line and _certificate_error_text(line)
+            for line in partial.splitlines()
+        )
+        detail = f"TLS 檢查逾時（>{timeout:.0f}s）\n{partial.rstrip()}\n還沒回來：{pending or '無'}"
+        return detail, not cert_failed
     if proc.returncode == 0:
         return None, False
     bad = [line.strip() for line in proc.stdout.splitlines() if "｜不通｜" in line]

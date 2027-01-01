@@ -222,6 +222,17 @@ class CheckPinnedPythonTlsTest(unittest.TestCase):
         self.assertNotIn("www.tpex.org.tw", pending)
         self.assertNotIn("finmind", pending)
 
+    def test_cert_failure_before_outer_timeout_is_not_retryable(self):
+        check = runpy.run_path(str(TOOLS_DIR / "lib/pinned_python.py"))["check_pinned_python_tls"]
+        partial = "www.twse.com.tw｜不通｜SSLCertVerificationError: untrusted\n"
+        timeout = subprocess.TimeoutExpired("test", 30, output=partial.encode())
+        with mock.patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}), \
+             mock.patch.object(subprocess, "run", side_effect=timeout):
+            detail, retry = check(TOOLS_DIR.parents[1], "formal-root")
+        self.assertFalse(retry)
+        self.assertIn(partial, detail)
+        self.assertIn("還沒回來：", detail)
+
     def test_real_handshake_rejects_self_signed_loopback(self):
         key, cert = self.root / "key.pem", self.root / "cert.pem"
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",

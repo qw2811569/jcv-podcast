@@ -1357,7 +1357,6 @@ def cmd_healthcheck(
     pin_file_arg: str | None = None,
     maintenance_marker_arg: str | None = None,
     node_bin_arg: str | None = None,
-    python_bin_arg: str | None = None,
     timeout_sec: float = DEFAULT_HEALTHCHECK_TIMEOUT_SEC,
     allow_maintenance_marker: bool = False,
 ) -> dict:
@@ -1466,7 +1465,6 @@ def cmd_bootstrap_baseline(
     pin_file_arg: str | None = None,
     maintenance_marker_arg: str | None = None,
     node_bin_arg: str | None = None,
-    python_bin_arg: str | None = None,
     repo: str = "qw2811569/jcv-podcast",
     branch: str = "release/p3-drive-flow-v3",
     component: str = "podcast-runtime",
@@ -1497,7 +1495,6 @@ def cmd_bootstrap_baseline(
             pin_file_arg=pin_file_arg,
             maintenance_marker_arg=maintenance_marker_arg,
             node_bin_arg=node_bin_arg,
-            python_bin_arg=python_bin_arg,
             allow_maintenance_marker=True,
         )
     except BaseException:
@@ -1548,7 +1545,7 @@ def main(argv: list[str] | None = None) -> int:
     p_hc.add_argument("--pin-file")
     p_hc.add_argument("--maintenance-marker")
     p_hc.add_argument("--node-bin")
-    p_hc.add_argument("--python-bin")
+    p_hc.add_argument("--python-bin", help=argparse.SUPPRESS)
     p_hc.add_argument("--timeout-sec", type=float, default=DEFAULT_HEALTHCHECK_TIMEOUT_SEC)
     p_hc.add_argument("--allow-maintenance-marker", action="store_true")
 
@@ -1559,7 +1556,7 @@ def main(argv: list[str] | None = None) -> int:
     p_boot.add_argument("--pin-file")
     p_boot.add_argument("--maintenance-marker")
     p_boot.add_argument("--node-bin")
-    p_boot.add_argument("--python-bin")
+    p_boot.add_argument("--python-bin", help=argparse.SUPPRESS)
     p_boot.add_argument("--repo", default="qw2811569/jcv-podcast")
     p_boot.add_argument("--branch", default="release/p3-drive-flow-v3")
     p_boot.add_argument("--component", default="podcast-runtime")
@@ -1568,6 +1565,8 @@ def main(argv: list[str] | None = None) -> int:
     p_ver.add_argument("--release-dir", required=True)
 
     args = parser.parse_args(argv)
+    if getattr(args, "python_bin", None) is not None:
+        parser.error("--python-bin 已停用，正式環境讀取鎖定設定，測試請改用 PODCAST_PYTHON_BIN")
     try:
         if args.command == "preflight":
             out = cmd_preflight(Path(args.source_dir), Path(args.runtime_root), prev_sha=args.prev_sha, pin_file_arg=args.pin_file, maintenance_marker_arg=args.maintenance_marker)
@@ -1578,9 +1577,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "rollback":
             out = cmd_rollback(Path(args.runtime_root), Path(args.target), Path(args.link), pin_file_arg=args.pin_file, maintenance_marker_arg=args.maintenance_marker, lock_wait_sec=args.lock_wait_sec)
         elif args.command == "healthcheck":
-            out = cmd_healthcheck(Path(args.runtime_root), args.expected_sha, Path(args.link), pin_file_arg=args.pin_file, maintenance_marker_arg=args.maintenance_marker, node_bin_arg=args.node_bin, python_bin_arg=args.python_bin, timeout_sec=args.timeout_sec, allow_maintenance_marker=args.allow_maintenance_marker)
+            out = cmd_healthcheck(Path(args.runtime_root), args.expected_sha, Path(args.link), pin_file_arg=args.pin_file, maintenance_marker_arg=args.maintenance_marker, node_bin_arg=args.node_bin, timeout_sec=args.timeout_sec, allow_maintenance_marker=args.allow_maintenance_marker)
         elif args.command == "bootstrap-baseline":
-            out = cmd_bootstrap_baseline(Path(args.source_dir), Path(args.runtime_root), args.sha, pin_file_arg=args.pin_file, maintenance_marker_arg=args.maintenance_marker, node_bin_arg=args.node_bin, python_bin_arg=args.python_bin, repo=args.repo, branch=args.branch, component=args.component)
+            out = cmd_bootstrap_baseline(Path(args.source_dir), Path(args.runtime_root), args.sha, pin_file_arg=args.pin_file, maintenance_marker_arg=args.maintenance_marker, node_bin_arg=args.node_bin, repo=args.repo, branch=args.branch, component=args.component)
         else:
             ok, err, verified = verify_release_dir(Path(args.release_dir))
             if not ok:
