@@ -36,6 +36,7 @@ function sameFailure(a, b) {
  *   mainline_issuance_drift?: boolean,
  *   reveal_previous_window_missing?: boolean,
  *   rss_last_good_warn?: string,
+ *   both_markets_no_data?: boolean,
  * }}
  */
 export function isValidStepResult(parsed) {
@@ -67,6 +68,9 @@ export function isValidStepResult(parsed) {
     return false
   }
   if (parsed.rss_last_good_warn !== undefined && typeof parsed.rss_last_good_warn !== 'string') {
+    return false
+  }
+  if (parsed.both_markets_no_data !== undefined && typeof parsed.both_markets_no_data !== 'boolean') {
     return false
   }
   return true
@@ -111,6 +115,7 @@ export function recordPostcloseStepResult(patch, env = process.env) {
      *   mainline_issuance_drift?: boolean,
      *   reveal_previous_window_missing?: boolean,
      *   rss_last_good_warn?: string,
+     *   both_markets_no_data?: boolean,
      * }} */
     const next = {
       ...existing,
@@ -155,6 +160,9 @@ export function recordPostcloseStepResult(patch, env = process.env) {
     }
     if (typeof patch?.rss_last_good_warn === 'string' && patch.rss_last_good_warn) {
       next.rss_last_good_warn = patch.rss_last_good_warn
+    }
+    if (patch?.both_markets_no_data === true) {
+      next.both_markets_no_data = true
     }
 
     const dir = path.dirname(filePath)

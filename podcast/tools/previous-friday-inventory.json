@@ -96,21 +96,15 @@
         "witness_title": "真 CLI：9/15 T-1 → EP55"
       }
     ],
-    "tools/run-weekly-scorecard.mjs": [
+    "tools/lib/scorecard-window.mjs": [
       {
-        "function": "resolveWindow",
-        "rule": "對帳窗承接上一個週三：slot_type=wed、集號早於本集的最大集號，不要求已上架；那一集缺檔或 partial 就停，不退回更早的週三",
+        "function": "resolveScorecardWindow",
+        "rule": "對帳窗承接上一個已完成對帳單的週三集：依 registry 往前找 slot_type=wed，僅略過 status=cancelled 與依官方休市表計算為無交易週的集，其餘缺檔或窗不完整一律停下",
         "witness_test": "run-weekly-scorecard.test.mjs",
         "witness_title": "最近週三缺檔或 partial 不得退回更早已發布集"
       }
     ],
     "tools/collect-weekly-scorecard.mjs": [
-      {
-        "function": "priorScorecardSnapshot",
-        "rule": "掃集目錄、集號早於本集由近到遠，第一個有 weekly-scorecard-*-data.json 的集；不讀 registry；那一份不是完整 7 日窗就擋，不往更早退",
-        "witness_test": "collect-weekly-scorecard-prior.test.mjs",
-        "witness_title": "週報前一份對帳窗"
-      },
       {
         "function": "previousCardMarkers",
         "rule": "掃集目錄、集號早於本集由近到遠，第一個有 EP*-每週對帳單-*.html 的集；不讀 registry；缺同日 data JSON 就擋",
@@ -166,7 +160,6 @@
     ]
   },
   "registry_field_users": {
-    "tools/build-ambush-data.mjs": "只接收呼叫端傳入的 --air-date（週五）搭配官方休市表計算本週與下週交易日；不讀 episode-registry.json，不查找上一個週五",
     "tools/build-ambush-data.py": "只接收呼叫端傳入的 --air-date（週五）搭配官方休市表計算本週與下週交易日；不讀 episode-registry.json，不查找上一個週五",
     "tools/build-ambush-data-holidays.test.py": "只測 build-ambush-data.py 的官方休市表解析並以參數 air_date='2026-12-25' 測離線收盤入口；不讀 episode-registry.json，不查找上一個週五",
     "tools/build-ambush-data.test.py": "離線測試 build-ambush-data.py 與週五放料接線；以假資料驗證 air_date 與日期窗，不讀正式 registry 或查找前集",
@@ -284,6 +277,8 @@
     "tools/run-podcast-card-job.mjs": "scan-2026-10-03",
     "tools/run-podcast-delivery-job.mjs": "scan-2026-10-03",
     "tools/run-podcast-inbox-job.mjs": "scan-2026-10-03",
+    "tools/check-ep-deliverables.mjs": "讀本集 contract.registry.air_date 驗對帳單無交易週收據的 nominal_tuesday，不找上一個週五",
+    "tools/run-weekly-scorecard.mjs": "委派 lib/scorecard-window.mjs 的 resolveScorecardWindow 解析對帳窗，只讀 active_episode、slot_type、air_date 與 status 核對產製資格與時間門",
     "tools/run-podcast-production-tick.mjs": "scan-2026-10-03",
     "tools/run-podcast-release-job.mjs": "scan-2026-10-03",
     "tools/run-research-mainline-weekly.mjs": "按發行檔的交易週查唯一週五開獎集，不找前一集。",
@@ -342,7 +337,6 @@
     "tools/check-desktop-writer-sources.test.py",
     "tools/check-drive-candidate-handoff.mjs",
     "tools/check-emergency-recording-ready.mjs",
-    "tools/check-ep-deliverables.mjs",
     "tools/check-ep-return-basis.mjs",
     "tools/check-friday-fixed-units.mjs",
     "tools/check-holdings-signoff.mjs",
@@ -420,11 +414,6 @@
     "tools/ig-patrol-shortcode.mjs",
     "tools/init-reveal-adjudication.mjs",
     "tools/lane-health-watch.mjs",
-    "tools/lib/ambush-data/decimal.mjs",
-    "tools/lib/ambush-data/fetch.mjs",
-    "tools/lib/ambush-data/format.mjs",
-    "tools/lib/ambush-data/parsers.mjs",
-    "tools/lib/ambush-data/tables.mjs",
     "tools/lib/audience-tone-contract.mjs",
     "tools/lib/author-resume-authority.mjs",
     "tools/lib/biaotai-disclosure.mjs",
@@ -460,6 +449,7 @@
     "tools/lib/drive-session/ig-patrol-reader.py",
     "tools/lib/drive-session/readonly-apps-client.py",
     "tools/lib/drive_api_uploader.py",
+    "tools/lib/emergency-closures.mjs",
     "tools/lib/ep62-copy-cleanup.mjs",
     "tools/lib/ep62-promotion-state.mjs",
     "tools/lib/ep62-reselection.mjs",

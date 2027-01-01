@@ -2705,3 +2705,44 @@ test('EP52 refreshed_scopes 的 before/after 被改成相同值後 verify 必紅
   assert.equal(verify.status, 1, all)
   assert.match(all, /before\/after 相同，不是真實變動|subject_sha256 沒有 exact bind subject/)
 })
+
+test('JP-127：scorecard-window 與 market-closure 納入 weekly_scorecard renderer 指紋，五個角色完整依賴不受影響', (t) => {
+  const recordShared = (artifacts) => {
+    const f = makeFixture(t, { episode: 'ep50' })
+    writeStrictDeliverables(f, artifacts)
+    const res = f.run('--record')
+    assert.equal(res.status, 0, res.stdout + res.stderr)
+    const receipt = JSON.parse(fs.readFileSync(path.join(f.epDir, 'card-render-receipt.json'), 'utf8'))
+    return (receipt.render_fingerprint?.shared ?? []).map((entry) => entry.slice(0, entry.lastIndexOf(':'))).sort()
+  }
+  const common = [
+    'tools/lib/card-render.mjs',
+    'tools/lib/episode-artifacts.mjs',
+    'tools/render-card.mjs',
+  ]
+  const watch = [
+    'tools/build-weekly-taiwan-watch.mjs',
+    'tools/collect-weekly-taiwan-watch-calendar.mjs',
+    'tools/lib/weekly-taiwan-watch-render.mjs',
+    'tools/lib/weekly-taiwan-watch.mjs',
+    'tools/render-weekly-taiwan-watch.mjs',
+  ]
+  const expectedByRole = {
+    friday_carousel: [...common, 'tools/lib/stock-display-name.mjs'].sort(),
+    weekly_taiwan_watch: [...common, ...watch].sort(),
+    weekly_event_review: [...common, ...watch].sort(),
+    sector_board: [...common, 'tools/gen-sector-card.mjs', 'tools/lib/sector-card-window.mjs'].sort(),
+    weekly_scorecard: [
+      ...common,
+      'tools/gen-weekly-scorecard.mjs',
+      'tools/lib/correction-display-decisions.mjs',
+      'tools/lib/market-closure.mjs',
+      'tools/lib/scorecard-render.mjs',
+      'tools/lib/scorecard-sources.mjs',
+      'tools/lib/scorecard-window.mjs',
+    ].sort(),
+  }
+  for (const [role, expected] of Object.entries(expectedByRole)) {
+    assert.deepEqual(recordShared({ [role]: { cover: 'cards/card.png' } }), expected, role)
+  }
+})

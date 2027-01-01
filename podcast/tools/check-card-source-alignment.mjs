@@ -302,6 +302,8 @@ const RENDER_FILES_BY_ROLE = Object.freeze({
     'tools/lib/scorecard-render.mjs',
     'tools/lib/scorecard-sources.mjs',
     'tools/lib/correction-display-decisions.mjs',
+    'tools/lib/scorecard-window.mjs',
+    'tools/lib/market-closure.mjs',
   ]),
   sector_board: Object.freeze([
     'tools/gen-sector-card.mjs',

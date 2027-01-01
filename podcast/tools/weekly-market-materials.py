@@ -27,7 +27,7 @@ def markdown(weekly):
         for side,side_title in [('buy_top10','買超'),('sell_top10','賣超')]:
             lines+=['## '+title+side_title+' Top10（粗估）','']
             if weekly['data'] is None:
-                lines+=['null：'+str(weekly['error']),''];continue
+                lines+=['null：'+str(weekly.get('note') or weekly['error']),''];continue
             lines+=['| 日期 | 排名 | 代號 | 名稱 | 粗估金額（TWD） |','|---|---:|---|---|---:|']
             for rank,item in enumerate(weekly['data'][party][side],1):
                 name=str(item['name']).replace('|','\\|').replace('\n',' ')
@@ -104,6 +104,10 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
                 if resolved and resolved not in new:new.append(resolved)
     result=market.collect(start.isoformat(),through,[],Offline(),folder,calendar_file,{'MI_INDEX','T86'})
     weekly=market.weekly_ranking(result,start.isoformat(),through,calendar_file)
+    if weekly.get('error')=='NO_TRADING_DAYS' and not weekly.get('expected_trading_days') and not gaps:
+        weekly['status']='NO_TRADING_DAYS'
+        weekly['error']=None
+        weekly['note']='本週還沒開盤'
     # Stable bytes across unchanged half-hour slots; provenance remains on each daily component.
     source_times=[s.get('fetched_at') for d in result['days'] for s in d['sources'].values() if s.get('fetched_at') and s.get('data') is not None]
     generated=max(source_times) if source_times else None
@@ -122,6 +126,7 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
     mirror.pending_uploads(root)
     return {'data_date':through,'date_label':market.label(through),'week_start':start.isoformat(),
             'status':weekly['status'],'error':weekly['error'],'gaps':gaps,
+            **({'note':weekly['note']} if weekly.get('note') else {}),
             'new_files':sorted(set(new)), 'valid_originals':sorted(set(valid))}
 
 

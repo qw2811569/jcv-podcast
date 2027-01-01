@@ -268,6 +268,10 @@ function installCollectorFixture(root) {
     path.resolve(import.meta.dirname, '../data/ordinary-share-rule.json'),
     path.join(dataDir, 'ordinary-share-rule.json'),
   )
+  fs.copyFileSync(
+    path.resolve(import.meta.dirname, '../data/official-empty-means-zero-fields.json'),
+    path.join(dataDir, 'official-empty-means-zero-fields.json'),
+  )
 
   const cache = (name, value) => fs.writeFileSync(path.join(cacheDir, `${name}.json`), JSON.stringify(value))
   cache('tpex_master', [{ SecuritiesCompanyCode: '1234', SecuritiesIndustryCode: '01' }])

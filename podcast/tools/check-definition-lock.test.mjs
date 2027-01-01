@@ -173,3 +173,23 @@ test('EP48 registry 改 slot 並補合法 exception 仍不能關掉 typed price_
     fs.rmSync(fx.root, { recursive: true, force: true })
   }
 })
+
+test('JP-128 P3：evaluation_window 同一天可過；起晚於迄照舊 BLOCK', () => {
+  const fx = fixture()
+  try {
+    const lockPath = path.join(fx.podcastDir, 'ep46/definition-lock.json')
+    const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
+    lock.evaluation_window = { start: '2027-02-01', end: '2027-02-01' }
+    fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`)
+    const sameDay = run(fx)
+    assert.equal(sameDay.status, 0, sameDay.stderr || sameDay.stdout)
+
+    lock.evaluation_window = { start: '2027-02-02', end: '2027-02-01' }
+    fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`)
+    const reversed = run(fx)
+    assert.equal(reversed.status, 1, reversed.stdout)
+    assert.match(reversed.stderr, /evaluation_window 起訖顛倒/u)
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true })
+  }
+})

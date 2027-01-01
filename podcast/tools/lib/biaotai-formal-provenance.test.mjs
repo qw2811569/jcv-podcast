@@ -896,3 +896,28 @@ test('R065 historical source archive cannot authorize EP64 or new-policy scans',
  ledger.input_hashes[FORMAL_SCANNER_INPUT_HASH_KEY]=hashFile(archive);fs.writeFileSync(fx.ledgerPath,JSON.stringify(ledger)+'\n')
  assert.throws(()=>validateFormalScannerProvenance(fx),/未綁 current scan_biaotai/)
 },{episode:'ep64'}))
+
+function frozenPreJp120Fixture(fx) {
+  const archive=path.join(fx.podcastDir,'data','scanner-sources','scan_biaotai-pre-jp120.py')
+  fs.mkdirSync(path.dirname(archive),{recursive:true})
+  fs.copyFileSync(new URL('../../data/scanner-sources/scan_biaotai-pre-jp120.py',import.meta.url),archive)
+  const scan=readJson(fx.scanPath);scan.policy={policy_version:'q34-r7-2026-10-11'};scan.metadata.policy_version=scan.policy.policy_version;writeJson(fx.scanPath,scan)
+  const finalization=readJson(fx.finalizationPath);finalization.scan_sha256=hashFile(fx.scanPath);writeJson(fx.finalizationPath,finalization)
+  const card=readJson(fx.cardDataPath);card.generated_from['biaotai-scan.json']=hashFile(fx.scanPath);card.generated_from['selection-finalization.json']=hashFile(fx.finalizationPath);writeJson(fx.cardDataPath,card)
+  return archive
+}
+test('JP-120 EP64..EP86 R7 綁定 pre-JP-120 封存檔 SHA 通過，竄改封存檔必失敗',()=>withFixture(fx=>{
+  const archive=frozenPreJp120Fixture(fx)
+  assert.throws(()=>validateFormalScannerProvenance(fx),/未綁 current scan_biaotai/)
+  const ledger=readJson(fx.ledgerPath);ledger.input_hashes[FORMAL_SCANNER_INPUT_HASH_KEY]=hashFile(archive);fs.writeFileSync(fx.ledgerPath,JSON.stringify(ledger)+'\n')
+  const result=validateFormalScannerProvenance(fx)
+  assert.equal(result.scanner_sha256,hashFile(archive))
+  assert.equal(result.scanner_source_path,'data/scanner-sources/scan_biaotai-pre-jp120.py')
+  assert.equal(result.scanner_source_basis,'JP120_preserved_frozen_pre_jp120_source')
+  fs.appendFileSync(archive,'# drift\n');assert.throws(()=>validateFormalScannerProvenance(fx),/archived pre-JP-120 scanner source/)
+},{episode:'ep86'}))
+test('JP-120 pre-JP-120 封存檔不得授權 EP88 掃描',()=>withFixture(fx=>{
+  const archive=frozenPreJp120Fixture(fx),ledger=readJson(fx.ledgerPath)
+  ledger.input_hashes[FORMAL_SCANNER_INPUT_HASH_KEY]=hashFile(archive);fs.writeFileSync(fx.ledgerPath,JSON.stringify(ledger)+'\n')
+  assert.throws(()=>validateFormalScannerProvenance(fx),/未綁 current scan_biaotai/)
+},{episode:'ep88'}))

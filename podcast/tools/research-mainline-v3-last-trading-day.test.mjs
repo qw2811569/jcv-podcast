@@ -12,16 +12,19 @@ import {
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
   RESEARCH_MAINLINE_SETTLEMENT_CONTRACT,
   RESEARCH_MAINLINE_STRATEGY_ID,
+  isResearchMainlineTradingDay,
   parseResearchMainlineTradingCalendar,
+  researchMainlineCalendarName,
   resolveResearchMainlineExecutionWindow,
   validateResearchMainlineIssuance,
   validateResearchMainlineSettlement,
 } from './lib/research-mainline-strategy.mjs'
 import { loadResearchMainlinePolicyLineage, expectedResearchMainlinePolicyEntry } from './lib/research-mainline-lineage.mjs'
 import { researchMainlineSettlementProfileProblems } from './lib/research-mainline-settlement-profile.mjs'
-import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
+import { cardWindowClosure, confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
 import { runWeekly } from './run-research-mainline-weekly.mjs'
 import { deriveAdjustmentFromVerifiedScanRow } from './settle-research-mainline.mjs'
+import { spawnSync } from 'node:child_process'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const raw = rel => readFileSync(join(root, rel))
@@ -102,21 +105,128 @@ test('臨時休市必有公告與審閱來源；未知日期不能由缺行情�
     reviewed_by: 'Claude',
     review_receipt: '/home/chenkuichen/app/test/.tmp/session-coordination.md:3893',
   })
+  assert.equal(cardWindowClosure('2026-10-23')?.last_complete_session, '2026-10-22')
+  assert.equal(confirmedDualMarketClosure('2026-07-10')?.last_complete_session, '2026-07-09')
+  assert.equal(confirmedDualMarketClosure('2026-07-10')?.reason, '巴威颱風')
+  assert.equal(cardWindowClosure('2026-07-10'), null)
   assert.equal(confirmedDualMarketClosure('2026-10-30'), null)
 })
 
-test('公告補入後 2026-10-16(Fri) 選定的次週只可在 2026-10-22(Thu) 收盤', () => {
-  const rows = JSON.parse(calendarRaw)
-  rows.push({ Name: '颱風休市', Date: '1151023', Weekday: '五', Description: '官方公告全日休市。' })
-  const revised = parseResearchMainlineTradingCalendar(JSON.stringify(rows))
+test('共用臨時停市登記自動併入真實年度表：07/10 與 10/23 皆休市且 sha256 保持原始檔雜湊；10/16 選股出場日是 10/22', () => {
+  assert.equal(calendar.sha256, hash(calendarRaw))
+  assert.ok(calendar.closed_dates.includes('2026-07-10'))
+  assert.ok(calendar.closed_dates.includes('2026-10-23'))
+  assert.equal(isResearchMainlineTradingDay(calendar, '2026-07-10'), false)
+  assert.equal(isResearchMainlineTradingDay(calendar, '2026-10-23'), false)
+  assert.equal(researchMainlineCalendarName(calendar, '2026-07-10'), '巴威颱風')
+  assert.equal(researchMainlineCalendarName(calendar, '2026-10-23'), '薔琵颱風')
   assert.deepEqual(resolveResearchMainlineExecutionWindow({
     selectionDate: '2026-10-16', entryTiming: 'FIRST_TRADING_DAY_OPEN',
-    exitRule: 'LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE', calendar: revised,
+    exitRule: 'LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE', calendar,
   }), { entry_date: '2026-10-19', exit_date: '2026-10-22', skipped_closed_dates: ['2026-10-23'] })
+  const rows = JSON.parse(calendarRaw)
   assert.throws(() => parseResearchMainlineTradingCalendar(JSON.stringify([...rows, rows.at(-1)])), /重複/u)
   assert.throws(() => parseResearchMainlineTradingCalendar(JSON.stringify([
     ...rows, { Name: '開始交易', Date: '1151023', Weekday: '五', Description: '' },
-  ])), /同時被標成交易與休市/u)
+  ])), /同時被標成交易與/u)
+})
+
+test('只改 emergency-closures.json 加入假臨時停市日，所有 JS 交易日入口同步跟著變', (t) => {
+  const tmp = fs.mkdtempSync(join(os.tmpdir(), 'emergency-closure-'))
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+  const tools = join(tmp, 'tools')
+  fs.mkdirSync(join(tools, 'lib'), { recursive: true })
+  for (const rel of [
+    'lib/market-closure.mjs',
+    'lib/emergency-closures.mjs',
+    'lib/research-mainline-strategy.mjs',
+    'lib/calendar-date.mjs',
+    'lib/sha256.mjs',
+    'lib/twse-holiday-calendar.mjs',
+    'lib/editorial-intake.mjs',
+    'resolve-market-baseline.mjs',
+    'blocked-data-calendar.mjs',
+  ]) {
+    fs.copyFileSync(join(root, 'tools', rel), join(tools, rel))
+  }
+  const fakeDate = '2026-11-18'
+  const emergency = JSON.parse(readFileSync(join(root, 'tools/lib/emergency-closures.json'), 'utf8'))
+  emergency.closures[fakeDate] = {
+    last_complete_session: '2026-11-17',
+    reason: '測試假颱風',
+    announcement_url: null,
+    evidence: '測試用假臨時停市',
+    market_data_only: false,
+  }
+  fs.writeFileSync(join(tools, 'lib/emergency-closures.json'), `${JSON.stringify(emergency, null, 2)}\n`)
+  const calPath = join(root, 'tools/fixtures/research-mainline/twse-holiday-schedule-2026.json')
+  const probe = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import fs from 'node:fs'
+    import { confirmedDualMarketClosure, cardWindowClosure } from './lib/market-closure.mjs'
+    import { parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay, researchMainlineCalendarName } from './lib/research-mainline-strategy.mjs'
+    const cal = parseResearchMainlineTradingCalendar(fs.readFileSync(${JSON.stringify(calPath)}))
+    console.log(JSON.stringify({
+      confirmed: confirmedDualMarketClosure(${JSON.stringify(fakeDate)}),
+      cardWindow: cardWindowClosure(${JSON.stringify(fakeDate)}),
+      inClosed: cal.closed_dates.includes(${JSON.stringify(fakeDate)}),
+      isTrading: isResearchMainlineTradingDay(cal, ${JSON.stringify(fakeDate)}),
+      name: researchMainlineCalendarName(cal, ${JSON.stringify(fakeDate)}),
+    }))
+  `], { cwd: tools, encoding: 'utf8' })
+  assert.equal(probe.status, 0, probe.stderr)
+  const out = JSON.parse(probe.stdout)
+  assert.equal(out.confirmed.last_complete_session, '2026-11-17')
+  assert.equal(out.cardWindow.last_complete_session, '2026-11-17')
+  assert.equal(out.inClosed, true)
+  assert.equal(out.isTrading, false)
+  assert.equal(out.name, '測試假颱風')
+
+  const baseline = spawnSync(process.execPath, [join(tools, 'resolve-market-baseline.mjs'), fakeDate], { cwd: tools, encoding: 'utf8' })
+  assert.equal(baseline.status, 0, baseline.stderr)
+  assert.equal(baseline.stdout.trim(), '2026-11-17')
+
+  const blocked = spawnSync(process.execPath, [join(tools, 'blocked-data-calendar.mjs'), 'calendar', calPath, fakeDate], { cwd: tools, encoding: 'utf8' })
+  assert.equal(blocked.status, 0, blocked.stderr)
+  assert.equal(JSON.parse(blocked.stdout).is_trading_day, false)
+})
+
+test('共用臨時停市 loader：缺任一欄位時 market-closure 與 research-mainline-strategy 都要停', (t) => {
+  const calPath = join(root, 'tools/fixtures/research-mainline/twse-holiday-schedule-2026.json')
+  for (const missingField of ['last_complete_session', 'reason', 'market_data_only', 'evidence', 'announcement_url']) {
+    const tmp = fs.mkdtempSync(join(os.tmpdir(), 'emergency-invalid-'))
+    t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+    const tools = join(tmp, 'tools')
+    fs.mkdirSync(join(tools, 'lib'), { recursive: true })
+    for (const rel of [
+      'lib/market-closure.mjs',
+      'lib/emergency-closures.mjs',
+      'lib/research-mainline-strategy.mjs',
+      'lib/calendar-date.mjs',
+      'lib/sha256.mjs',
+    ]) {
+      fs.copyFileSync(join(root, 'tools', rel), join(tools, rel))
+    }
+    const emergency = JSON.parse(readFileSync(join(root, 'tools/lib/emergency-closures.json'), 'utf8'))
+    emergency.closures['2026-11-18'] = {
+      last_complete_session: '2026-11-17',
+      reason: '測試缺欄',
+      announcement_url: null,
+      evidence: '測試用證據',
+      market_data_only: false,
+    }
+    delete emergency.closures['2026-11-18'][missingField]
+    fs.writeFileSync(join(tools, 'lib/emergency-closures.json'), `${JSON.stringify(emergency, null, 2)}\n`)
+    const mc = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(join(tools, 'lib/market-closure.mjs'))})`], { encoding: 'utf8' })
+    assert.notEqual(mc.status, 0, `${missingField} market-closure 應失敗`)
+    assert.match(mc.stderr, /EMERGENCY_CLOSURE_ENTRY_INVALID/u)
+    const rm = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      import fs from 'node:fs'
+      const { parseResearchMainlineTradingCalendar } = await import(${JSON.stringify(join(tools, 'lib/research-mainline-strategy.mjs'))})
+      parseResearchMainlineTradingCalendar(fs.readFileSync(${JSON.stringify(calPath)}))
+    `], { encoding: 'utf8' })
+    assert.notEqual(rm.status, 0, `${missingField} research-mainline-strategy 應失敗`)
+    assert.match(rm.stderr, /EMERGENCY_CLOSURE_ENTRY_INVALID/u)
+  }
 })
 
 test('日曆邊界：僅週五開市用當日開收盤；整週休市歸規則缺口，不誤報日曆證據壞掉', () => {

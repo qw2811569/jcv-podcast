@@ -270,6 +270,80 @@ class BuildAmbushDataHolidaysTest(unittest.TestCase):
                 self.assertEqual(sorted(py_years), node_result['years'])
                 self.assertEqual(sorted(py_closed), node_result['closed_dates'])
 
+    def test_emergency_closures_merged_by_covered_year(self):
+        years_2026, closed_2026 = self.mod.parse_twse_holidays(ARCHIVED_2026_PATH.read_bytes())
+        self.assertEqual(years_2026, {2026})
+        self.assertIn('2026-07-10', closed_2026)
+        self.assertIn('2026-10-23', closed_2026)
+
+        d_oct23 = self.mod.compute_dates('2026-10-23', closed_2026)
+        self.assertEqual(d_oct23['last_close_date'], '2026-10-22')
+        self.assertEqual(d_oct23['week_days'], ['2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22'])
+
+        d_oct30 = self.mod.compute_dates('2026-10-30', closed_2026)
+        self.assertEqual(d_oct30['prev_close_date'], '2026-10-22')
+
+        d_jul10 = self.mod.compute_dates('2026-07-10', closed_2026)
+        self.assertEqual(d_jul10['last_close_date'], '2026-07-09')
+        self.assertEqual(d_jul10['week_days'], ['2026-07-06', '2026-07-07', '2026-07-08', '2026-07-09'])
+
+        years_both, closed_both = self.mod.parse_twse_holidays(YEARS_FIXTURE.read_bytes())
+        self.assertEqual(years_both, {2026, 2027})
+        self.assertIn('2026-07-10', closed_both)
+        self.assertIn('2026-10-23', closed_both)
+
+        for name_2027 in ('openapi-2027.json', 'year-2027.json'):
+            with self.subTest(schedule=name_2027):
+                y27, c27 = self.mod.parse_twse_holidays((FIXTURES_DIR / name_2027).read_bytes())
+                self.assertEqual(y27, {2027})
+                self.assertNotIn('2026-07-10', c27)
+                self.assertNotIn('2026-10-23', c27)
+
+    def test_emergency_closures_data_driven_change(self):
+        real_path = self.mod.EMERGENCY_CLOSURES_PATH
+        base_doc = json.loads(real_path.read_text(encoding='utf-8'))
+        _, base_closed = self.mod.parse_twse_holidays(ARCHIVED_2026_PATH.read_bytes())
+        self.assertEqual(self.mod.compute_dates('2026-08-14', base_closed)['last_close_date'], '2026-08-14')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_path = Path(tmp) / 'emergency-closures.json'
+            updated = copy.deepcopy(base_doc)
+            updated['closures']['2026-08-14'] = {'reason': '測試假停市'}
+            fake_path.write_text(json.dumps(updated, ensure_ascii=False), encoding='utf-8')
+            old_path = self.mod.EMERGENCY_CLOSURES_PATH
+            self.mod.EMERGENCY_CLOSURES_PATH = fake_path
+            try:
+                _, new_closed = self.mod.parse_twse_holidays(ARCHIVED_2026_PATH.read_bytes())
+            finally:
+                self.mod.EMERGENCY_CLOSURES_PATH = old_path
+        self.assertIn('2026-08-14', new_closed)
+        self.assertEqual(self.mod.compute_dates('2026-08-14', new_closed)['last_close_date'], '2026-08-13')
+
+    def test_emergency_closures_fail_closed_on_missing_or_invalid_file(self):
+        raw_2027 = (FIXTURES_DIR / 'openapi-2027.json').read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            cases = [
+                ('missing', td / 'does-not-exist.json', None),
+                ('bad_utf8', td / 'bad-utf8.json', b'{"a":"\xff"}'),
+                ('bad_json', td / 'bad-json.json', b'{bad'),
+                ('wrong_schema', td / 'wrong-schema.json', json.dumps({'schema': 'wrong/v1', 'closures': {}}).encode('utf-8')),
+                ('non_dict_closures', td / 'non-dict.json', json.dumps({'schema': 'jcv.podcast.emergency-closures.v1', 'closures': []}).encode('utf-8')),
+                ('invalid_date_key', td / 'bad-date.json', json.dumps({'schema': 'jcv.podcast.emergency-closures.v1', 'closures': {'2026-02-30': {'reason': 'x'}}}).encode('utf-8')),
+                ('non_dict_entry', td / 'bad-entry.json', json.dumps({'schema': 'jcv.podcast.emergency-closures.v1', 'closures': {'2026-08-14': 'not-a-dict'}}).encode('utf-8')),
+            ]
+            for label, fp, content in cases:
+                if content is not None:
+                    fp.write_bytes(content)
+                with self.subTest(case=label):
+                    old_path = self.mod.EMERGENCY_CLOSURES_PATH
+                    self.mod.EMERGENCY_CLOSURES_PATH = fp
+                    try:
+                        with self.assertRaises(ValueError):
+                            self.mod.parse_twse_holidays(raw_2027)
+                    finally:
+                        self.mod.EMERGENCY_CLOSURES_PATH = old_path
+
     def test_rejects_invalid_cross_year_variants(self):
         base_doc = json.loads(YEARS_FIXTURE.read_text(encoding='utf-8'))
         openapi_2027_text = (FIXTURES_DIR / 'openapi-2027.json').read_text(encoding='utf-8')

@@ -14,7 +14,8 @@ import {
   runCommand,
   runQuiet,
 } from './runtime.mjs'
-import { blockRun, emitAlert, writePrecloseReceipt } from './witness-alert.mjs'
+import { EMERGENCY_CLOSURE_HINT, blockRun, desktopAlertMessage, emitAlert, writePrecloseReceipt } from './witness-alert.mjs'
+import { isNoTradingWeekReceipt, NO_TRADING_WEEK_COPY, readWeeklyScorecardDelivery } from '../scorecard-window.mjs'
 
 /** @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext */
 
@@ -30,10 +31,13 @@ async function prepareWeeklyScorecard(ctx) {
       ctx,
       `每週對帳單需處理：${ctx.activeEpisode} exit=${res.rc}；請看 每週對帳單.html 與 .tmp/weekly-scorecard/last-attempt.json`,
     )
+  } else if (isNoTradingWeekReceipt(readWeeklyScorecardDelivery(path.join(ctx.podcastDir, ctx.activeEpisode)), { episode: ctx.activeEpisode })) {
+    logLine(ctx, `${logStamp(new Date(), ctx.env)} 每週對帳單無交易週：${ctx.activeEpisode}（${NO_TRADING_WEEK_COPY}）；固定入口 每週對帳單.html`)
   } else {
     logLine(ctx, `${logStamp(new Date(), ctx.env)} 每週對帳單完成：${ctx.activeEpisode}；固定入口 每週對帳單.html`)
-    if (ctx.env.PODCAST_DISABLE_DESKTOP_ALERT !== '1' && process.platform === 'darwin') {
-      await runQuiet('/usr/bin/osascript', [
+    if (ctx.env.PODCAST_DISABLE_DESKTOP_ALERT !== '1' && (process.platform === 'darwin' || ctx.env.PODCAST_OSASCRIPT_BIN)) {
+      const osascript = ctx.env.PODCAST_OSASCRIPT_BIN || '/usr/bin/osascript'
+      await runQuiet(osascript, [
         '-e', 'display notification "每週對帳單圖片已備妥，請看 podcast／每週對帳單.html" with title "韭菜之聲"',
       ], { ctx, env: ctx.env }).catch((error) => { if (error instanceof PostCloseExit) throw error })
     }
@@ -94,6 +98,7 @@ export async function maybeRunTMinus1Lane(ctx) {
   const preclosePath = path.join(ctx.podcastDir, ctx.activeEpisode, 'editorial-intake.preclose.json')
   let disposition = 'ran'
   let collectRc = 0
+  let collectBothMarketsNoData = false
   if (isRegularFileFollow(preclosePath)) {
     disposition = 'skipped-existing'
     logLine(ctx, `${logStamp(new Date(), ctx.env)} SKIP collect preclose：${ctx.activeEpisode} 盤前底已凍結，只重驗不重收`)
@@ -101,9 +106,16 @@ export async function maybeRunTMinus1Lane(ctx) {
     const collectRes = await runCommand(
       ctx.targetNodeBin,
       ['tools/collect-editorial-intake.mjs', '--episode', 'auto', '--phase', 'preclose', '--week', ctx.monday, '--baseline', ctx.lastFri],
-      { ctx, cwd: ctx.podcastDir, env: ctx.env, logPath: ctx.logPath },
+      {
+        ctx,
+        cwd: ctx.podcastDir,
+        env: ctx.env,
+        logPath: ctx.logPath,
+        useStepResultFile: true,
+      },
     )
     collectRc = collectRes.rc
+    collectBothMarketsNoData = collectRes.stepResult?.both_markets_no_data === true
   }
 
   let checkRc = -1
@@ -118,7 +130,12 @@ export async function maybeRunTMinus1Lane(ctx) {
 
   writePrecloseReceipt(ctx, { collectRc, checkRc, disposition })
   if (collectRc !== 0) {
-    await emitAlert(ctx, `T-1 preclose lane 未完成：${ctx.activeEpisode} collect=${collectRc}；未寫 T 日 witness`)
+    const hint = collectBothMarketsNoData ? EMERGENCY_CLOSURE_HINT : ''
+    await emitAlert(
+      ctx,
+      `T-1 preclose lane 未完成：${ctx.activeEpisode} collect=${collectRc}；未寫 T 日 witness${hint}`,
+      desktopAlertMessage(collectBothMarketsNoData),
+    )
     throw new PostCloseExit(collectRc)
   }
   if (checkRc !== 0) {

@@ -1,7 +1,7 @@
 // Writer-picks verifier driver, ambush-data preparer, card reminder checker,
 // writer-readable result reporter, crash-safe v4 issuer, and Telegram notifier.
 // Parsing & the 6 verification checks are delegated to JP-90's Python tool
-// (ambush-picks-v1.0.2.py with --全套); market/data prep is delegated to build-ambush-data.mjs.
+// (ambush-picks-v1.0.2.py with --全套); market/data prep is delegated to build-ambush-data.py.
 // ZERO model, launcher, or research-mainline-job imports.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -31,6 +31,7 @@ import {
   expectedResearchMainlinePolicyEntry,
   loadMainlineCorrections,
   loadResearchMainlinePolicyLineage,
+  verifyDriveReceiptFile,
 } from './research-mainline-lineage.mjs'
 import { SETTLEMENT_LOCK, WRITER_PICKS_ROOT, jobPaths } from './research-mainline-inspect.mjs'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
@@ -40,7 +41,7 @@ import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
 export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
-export const DEFAULT_AMBUSH_DATA_BUILDER_REL = 'tools/build-ambush-data.mjs'
+export const DEFAULT_AMBUSH_DATA_BUILDER_REL = 'tools/build-ambush-data.py'
 export const AMBUSH_DATA_DIR_REL = 'data/ambush-data'
 export const AMBUSH_RESULTS_DIR_REL = 'data/ambush-results'
 
@@ -301,42 +302,17 @@ export function loadDriveRound(podcastDir, episode, requestedRevision = null) {
   const files = {}
   const refs = {}
   for (const name of ROUND_NAMES) {
-    const entries = (receipt.files ?? []).filter(f => f?.name === name)
-    if (entries.length !== 1) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 缺或重複 ${name}${fallbackNote}`,
-      }
+    const checked = verifyDriveReceiptFile({ root, roundRel, receipt, name, readFile: readRegular })
+    if (!checked.ok) {
+      const message = checked.reason === 'MISSING_OR_DUPLICATE'
+        ? `${roundLabel} 缺或重複 ${name}${fallbackNote}`
+        : checked.reason === 'READ_ERROR'
+          ? `${roundLabel} 的 ${name} 無法讀取${fallbackNote}：${checked.error.message}`
+          : `${roundLabel} 的 ${name} 大小或 SHA-256 與 receipt.json 不符${fallbackNote}`
+      return { ok: false, status: 'ROUND_INCOMPLETE', code: 'ROUND_INCOMPLETE', revision: target.revision, latest_revision: latestRevision, message }
     }
-    const row = entries[0]
-    const fileRel = `${roundRel}/${name}`
-    let raw
-    try { raw = readRegular(root, fileRel) } catch (error) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 的 ${name} 無法讀取${fallbackNote}：${error.message}`,
-      }
-    }
-    if (!raw || raw.length !== row.bytes || sha(raw) !== row.sha256) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 的 ${name} 大小或 SHA-256 與 receipt.json 不符${fallbackNote}`,
-      }
-    }
-    files[name] = raw
-    refs[name] = { path: fileRel, sha256: row.sha256, bytes: row.bytes }
+    files[name] = checked.raw
+    refs[name] = checked.ref
   }
   return {
     ok: true,
@@ -799,7 +775,7 @@ export function ensureAmbushData({
   closeDate,
   calendarAbs = null,
   dataBuilderPath = null,
-  nodeBin = process.execPath,
+  pythonBin = 'python3',
   env = process.env,
 }) {
   const root = fs.realpathSync(podcastDir)
@@ -886,7 +862,7 @@ export function ensureAmbushData({
 
   try {
     const builderArgs = [
-      builderAbs,
+      '-I', builderAbs,
       '--air-date', airDate,
       '--out', tmpAbs,
       '--episode', episode.toUpperCase(),
@@ -894,12 +870,12 @@ export function ensureAmbushData({
       '--deadline-seconds', '300',
       ...(calendarAbs ? ['--holidays', calendarAbs] : []),
     ]
-    const run = spawnSync(nodeBin, builderArgs, {
+    const run = spawnSync(pythonBin, builderArgs, {
       cwd: root,
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
       timeout: 8 * 60_000,
-      env: { ...env, NODE_USE_ENV_PROXY: '1' },
+      env: { ...env, PYTHONDONTWRITEBYTECODE: '1' },
     })
     if (run.error || run.signal || run.status !== 0) {
       const detail = (run.error?.message ?? run.stderr ?? run.stdout ?? '').trim().slice(0, 400)
@@ -1485,7 +1461,6 @@ export async function verifyWriterPicks({
   priorYearCalendar = null,
   checkerToolPath = null,
   dataBuilderPath = null,
-  nodeBin = process.execPath,
   pythonBin = 'python3',
   env = process.env,
 }) {
@@ -1743,7 +1718,7 @@ export async function verifyWriterPicks({
     closeDate: closeDates.current_close_date,
     calendarAbs: contained(root, paths.calendar),
     dataBuilderPath,
-    nodeBin,
+    pythonBin,
     env,
   })
   if (!data.ok) {

@@ -23,6 +23,7 @@ const requiredFast = [
   'python3 podcast/tools/dev-channel-weekly.test.py',
   'python3 podcast/tools/verify-drive-binary.test.py',
   'python3 podcast/tools/build-ambush-data-holidays.test.py',
+  'python3 podcast/tools/build-ambush-data.test.py JP125PythonCutoverTest',
   'node --test podcast/tools/research-mainline-writer-picks.test.mjs',
   'npm run -s test:ci',
   'node scripts/ci/typecheck/run-typecheck.mjs',

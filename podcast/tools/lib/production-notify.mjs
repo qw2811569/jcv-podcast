@@ -248,10 +248,13 @@ export function classifyLaneResult(lane, result = {}) {
         if (!fixed || (slotType != null && !slotDay) || (result.exception != null && !slotDay)) incomplete.push('圖卡播出日或集型無效')
         else if (slotDay && date.getUTCDay() !== slotDay && result.exception == null) incomplete.push('圖卡集型與播出日不符且無例外裁決')
         else {
-          for (const role of fixed) {
+          const effectiveFixed = (slotDay ?? date.getUTCDay()) === 3 && result.scorecard_status === 'NO_TRADING_WEEK'
+            ? fixed.filter(role => role !== 'weekly_scorecard')
+            : fixed
+          for (const role of effectiveFixed) {
             if (!expectedRoles.includes(role)) incomplete.push(`${role === 'friday_carousel' ? '下週族群表態' : role} 未列入預期交付清單`)
           }
-          if (expectedRoles.some(role => !fixed.includes(role))) incomplete.push('預期交付清單含非本集型角色')
+          if (expectedRoles.some(role => !effectiveFixed.includes(role))) incomplete.push('預期交付清單含非本集型角色')
         }
       }
     }

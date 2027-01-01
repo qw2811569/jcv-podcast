@@ -32,8 +32,8 @@ function fixture(t){
  }
  write(root,'ep64/biaotai-scan.json',scan);write(root,'ep64/selection-preflight.json',{legacy_seat_comparison:scan.legacy_seat_comparison});write(root,'ep64/selection-first-pass.json',{})
  write(root,'ep64/selection-finalization.json',{episode:'ep64',scan_sha256:sha(path.join(root,'ep64/biaotai-scan.json')),receipt_sha256:sha(path.join(root,'ep64/selection-preflight.json')),first_pass_sha256:sha(path.join(root,'ep64/selection-first-pass.json'))})
- write(root,'ep64/published-calls.json',{episode:'EP64',window:{start:'2026-10-19',end:'2026-10-23'},calls})
- write(root,'ep64/forecast-contracts.json',{episode:'EP64',window:{start:'2026-10-19',end:'2026-10-23'},profile_snapshots:profiles,contracts:calls.map(c=>({call_id:c.call_id,contract_profile:Object.keys(profiles)[c.quadrant-2]})),large_hit_rule:'abs(excess) >= 10 pp'})
+ write(root,'ep64/published-calls.json',{episode:'EP64',window:{start:'2026-10-19',end:'2026-10-22'},calls})
+ write(root,'ep64/forecast-contracts.json',{episode:'EP64',window:{start:'2026-10-19',end:'2026-10-22'},profile_snapshots:profiles,contracts:calls.map(c=>({call_id:c.call_id,contract_profile:Object.keys(profiles)[c.quadrant-2]})),large_hit_rule:'abs(excess) >= 10 pp'})
  fs.copyFileSync(path.join(ROOT,'ep60/research-mainline-trading-calendar-2026-10-02.json'),path.join(root,'ep64/research-mainline-trading-calendar-2026-10-16.json'))
  return root
 }
@@ -69,14 +69,14 @@ test('settlement waits for official close and rejects invalid outcome before wri
 const hash = value => crypto.createHash('sha256').update(value).digest('hex')
 function outcome(issuance) {
   const lock = issuance.outcome_lock, codes = lock.scoring_population.codes
-  const dates = ['2026-10-16', '2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23']
+  const dates = ['2026-10-16', '2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22']
   const observations = dates.map(date => ({ date, status: 'COMPLETE', twse_source_sha256: hash(date + 'twse'), tpex_source_sha256: hash(date + 'tpex') }))
   const calendar = sealTradingCalendar({ contract_version: 'dual-market-session-calendar-v1', fetch_policy: 'force_refresh', observations })
   const marketDays = Object.fromEntries(dates.map(date => [date, { status: 'COMPLETE', ...Object.fromEntries(['twse', 'tpex'].map(m => [m, { raw_sha256: hash(date + m), url: m === 'twse' ? `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${date.replaceAll('-', '')}&type=ALLBUT0999&response=json` : `https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=${date.replaceAll('-', '/')}&id=&response=json`, quotes: Object.fromEntries(codes.filter(c => issuance.outcome_calls.find(x => x.code === c).market === (m === 'twse' ? '上市' : '上櫃')).map(c => [c, { name: issuance.outcome_calls.find(x => x.code === c).name, close: date === '2026-10-16' ? 100 : c === '2449' ? 106 : c === '6488' ? 96 : 100 }])) }])) }]))
   return buildRevealScanContract({ episodeArg: 'ep64', lock, sourceCalls: issuance.outcome_calls, calendar, marketDays,
-    benchmark: { name: '發行量加權股價報酬指數', start_date: '2026-10-16', end_date: '2026-10-23', start_value: 100, end_value: 101, return_pct: 1, source_urls: ['20261016', '20261023'].map(d => `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${d}&type=IND&response=json`), raw_sha256: [hash('index-start'), hash('index-end')] },
-    corporateActions: [], corporateActionSources: [{ source_id: 'twse_corporate_actions', dataset: 'TWSE TWT49U/TWT49UDetail', url: 'https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20261016&endDate=20261023&response=json', raw_sha256: hash('twse-actions') }, { source_id: 'tpex_corporate_actions', dataset: 'TPEx tpex_exright_prepost', url: 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost', raw_sha256: hash('tpex-actions') }],
-    exclusionChecks: { twse_reduction_resume_rows: 0, twse_par_value_resume_rows: 0, tpex_target_suspension_rows: 0, sources: [ ['TWSE TWTAUU', 'https://www.twse.com.tw/exchangeReport/TWTAUU?startDate=20251023&endDate=20261023&response=json'], ['TWSE TWTB8U', 'https://www.twse.com.tw/exchangeReport/TWTB8U?startDate=20251023&endDate=20261023&response=json'], ['TPEx tpex_spendi_history', 'https://www.tpex.org.tw/openapi/v1/tpex_spendi_history'] ].map(([dataset, url]) => ({ dataset, url, raw_sha256: hash(dataset) })) } })
+    benchmark: { name: '發行量加權股價報酬指數', start_date: '2026-10-16', end_date: '2026-10-22', start_value: 100, end_value: 101, return_pct: 1, source_urls: ['20261016', '20261022'].map(d => `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${d}&type=IND&response=json`), raw_sha256: [hash('index-start'), hash('index-end')] },
+    corporateActions: [], corporateActionSources: [{ source_id: 'twse_corporate_actions', dataset: 'TWSE TWT49U/TWT49UDetail', url: 'https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20261016&endDate=20261022&response=json', raw_sha256: hash('twse-actions') }, { source_id: 'tpex_corporate_actions', dataset: 'TPEx tpex_exright_prepost', url: 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost', raw_sha256: hash('tpex-actions') }],
+    exclusionChecks: { twse_reduction_resume_rows: 0, twse_par_value_resume_rows: 0, tpex_target_suspension_rows: 0, sources: [ ['TWSE TWTAUU', 'https://www.twse.com.tw/exchangeReport/TWTAUU?startDate=20251022&endDate=20261022&response=json'], ['TWSE TWTB8U', 'https://www.twse.com.tw/exchangeReport/TWTB8U?startDate=20251022&endDate=20261022&response=json'], ['TPEx tpex_spendi_history', 'https://www.tpex.org.tw/openapi/v1/tpex_spendi_history'] ].map(([dataset, url]) => ({ dataset, url, raw_sha256: hash(dataset) })) } })
 }
 
 test('background Q2 zero/one freezes and settles only existing seats in both arms', async t => {

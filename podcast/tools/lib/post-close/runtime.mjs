@@ -8,7 +8,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { performance } from 'node:perf_hooks'
-import { addCalendarDays } from '../calendar-date.mjs'
+import { addCalendarDays, computeWeekWindow } from '../calendar-date.mjs'
 import { POSTCLOSE_RESULT_FILE_ENV, readPostcloseStepResult } from '../postclose-step-result.mjs'
 
 export const BASELINE_PYTHON_BIN = '/usr/bin/python3'
@@ -237,15 +237,7 @@ export function addIsoDays(iso, days) {
   return addCalendarDays(iso, days)
 }
 
-/** @param {string} todayIso */
-export function computeWeekWindow(todayIso) {
-  if (!isValidIsoDate(todayIso)) throw new Error(`Invalid ISO date: ${todayIso}`)
-  const d = new Date(`${todayIso}T00:00:00Z`)
-  const pythonWeekday = (d.getUTCDay() + 6) % 7 // Mon=0 ... Sun=6
-  const monday = addIsoDays(todayIso, -pythonWeekday)
-  const lastFriday = addIsoDays(monday, -3)
-  return { monday, lastFriday }
-}
+export { computeWeekWindow }
 
 /** @param {unknown} episodeArg */
 export function parseEpisodeNumber(episodeArg) {
@@ -457,10 +449,12 @@ export function createContext({
     recordingFallback: false,
     missingBody: '',
     collectKind: '',
+    bothMarketsNoData: false,
     lastStepSource: '',
     activeEpisode: '',
     dow: 0,
     today: '',
+    marketAsOf: '',
     monday: '',
     lastFri: '',
     retryUntil: 0,

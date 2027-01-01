@@ -10,6 +10,7 @@ import {
   buildRevealScanContract,
   checkStoredRevealScan,
   collectCorporateActions,
+  collectExclusionChecks,
   collectLockedScan,
   deriveWindowsFromPinnedCalendar,
   exclusionCoverageWindow,
@@ -18,7 +19,10 @@ import {
   parseTwseDay,
   resolveRevealScanWindows,
   sealTradingCalendar,
+  tpexSprcHisRows,
+  tpexSprcHisUrl,
   tpexSuspensionRows,
+  tpexSuspensionYears,
   twseEventRows,
   validateRevealScanContract,
   validateTpexCorporateActionCoverage,
@@ -1048,6 +1052,36 @@ function canonicalJsonForPin(value) {
   return value
 }
 
+const TPEX_SPRCHIS_FIELDS = [
+  '編號',
+  '有價證券類別',
+  '有價證券代號',
+  '有價證券名稱',
+  '暫停交易日期',
+  '暫停交易時間',
+  '恢復交易日期',
+  '恢復交易時間',
+]
+
+function makeTpexSprcHisBody(year, rows, {
+  stat = 'ok',
+  outerDate = year,
+  tableDate = year,
+  fields = TPEX_SPRCHIS_FIELDS,
+  totalCount = rows.length,
+} = {}) {
+  return {
+    date: outerDate,
+    stat,
+    tables: [{
+      date: tableDate,
+      totalCount,
+      fields,
+      data: rows,
+    }],
+  }
+}
+
 function makeTpexThreeStockFetcher({ podcastDir = null, prepostEarliest = '1150814', exDailyQBody = null, onRequest = null } = {}) {
   const wrap = (obj) => {
     const bytes = JSON.stringify(canonicalJsonForPin(obj))
@@ -1083,7 +1117,14 @@ function makeTpexThreeStockFetcher({ podcastDir = null, prepostEarliest = '11508
     }
     if (u.pathname === '/exchangeReport/TWTAUU') return wrap({ stat: 'OK', title: '減資恢復買賣參考價格', strDate: u.searchParams.get('startDate'), endDate: u.searchParams.get('endDate'), fields: ['恢復買賣日期', '股票代號'], data: [] })
     if (u.pathname === '/exchangeReport/TWTB8U') return wrap({ stat: 'OK', title: '變更股票面額恢復買賣參考價格', params: { action: 'TWTB8U', startDate: u.searchParams.get('startDate'), endDate: u.searchParams.get('endDate'), response: 'json' }, fields: ['恢復買賣日期', '股票代號'], data: [] })
-    if (u.pathname === '/openapi/v1/tpex_spendi_history') return wrap([{ SecuritiesCompanyCode: '9990', DateOfSuspendedTrading: '115/01/02', DateOfResumedTrading: '115/01/03' }])
+    if (u.pathname === '/www/zh-tw/bulletin/sprcHis') {
+      const year = u.searchParams.get('date')
+      const rows = year === '2026' ? [[1, '上櫃股票', '9990', '假股9990', '115/01/02', '8:00', '-', '-']] : []
+      return wrap(makeTpexSprcHisBody(year, rows))
+    }
+    if (u.pathname === '/openapi/v1/tpex_spendi_history') {
+      throw new Error('不應再問舊來源 tpex_spendi_history')
+    }
     throw new Error(`Unexpected URL: ${url}`)
   }
 }
@@ -1113,7 +1154,7 @@ test('TPEx 表夠長時不打 exDailyQ，且整個輸出物件與改前完全一
     }),
   })
   assert.equal(calls.some((c) => c.url.includes('exDailyQ')), false, '表夠長時不得打 exDailyQ')
-  assert.equal(prepostDoc.meta._source_policy, '上市收盤走 TWSE MI_INDEX、上櫃走 TPEx dailyQuotes。除權息走 TWSE TWT49U/TWT49UDetail 與 TPEx tpex_exright_prepost；另以 TWSE TWTAUU/TWTB8U、TPEx tpex_spendi_history 的 force-refresh 可綁定回應逐列檢查母體窗內事件，不主張官方發布延遲不存在。全程官方源，沒有把 raw 冒充 total return。')
+  assert.equal(prepostDoc.meta._source_policy, '上市收盤走 TWSE MI_INDEX、上櫃走 TPEx dailyQuotes。除權息走 TWSE TWT49U/TWT49UDetail 與 TPEx tpex_exright_prepost；另以 TWSE TWTAUU/TWTB8U、TPEx sprcHis 的 force-refresh 可綁定回應逐列檢查母體窗內事件，不主張官方發布延遲不存在。全程官方源，沒有把 raw 冒充 total return。')
   assert.equal(prepostDoc.meta.candidate_source, 'ep46/published-calls.json 凍結 scored calls，由 ep48/definition-lock.json exact lock')
   assert.equal(prepostDoc.meta._status, 'EP48 開獎價格、雙窗與來源口徑由 producer 產生；verdict 仍由 verdicts.computed.json 機械產出。')
   for (const row of prepostDoc.rows) {
@@ -1227,7 +1268,7 @@ test('TPEx 表夠長時不打 exDailyQ，且整個輸出物件與改前完全一
         snapshot_sha256: '9f47dc6f01d872ce969fd976736546e411334ca2b0c415b59b559dfa756e6bcc',
       },
       _footer: '計價窗 2026-08-14(Fri)→2026-08-21(Fri) 收盤 · 觀察窗 2026-08-17(Mon)→2026-08-21(Fri) · 公司行動依 TWSE/TPEx 官方表逐事件還原 · 還原總報酬扣加權報酬指數',
-      _source_policy: '上市收盤走 TWSE MI_INDEX、上櫃走 TPEx dailyQuotes。除權息走 TWSE TWT49U/TWT49UDetail 與 TPEx tpex_exright_prepost；另以 TWSE TWTAUU/TWTB8U、TPEx tpex_spendi_history 的 force-refresh 可綁定回應逐列檢查母體窗內事件，不主張官方發布延遲不存在。全程官方源，沒有把 raw 冒充 total return。',
+      _source_policy: '上市收盤走 TWSE MI_INDEX、上櫃走 TPEx dailyQuotes。除權息走 TWSE TWT49U/TWT49UDetail 與 TPEx tpex_exright_prepost；另以 TWSE TWTAUU/TWTB8U、TPEx sprcHis 的 force-refresh 可綁定回應逐列檢查母體窗內事件，不主張官方發布延遲不存在。全程官方源，沒有把 raw 冒充 total return。',
       _benchmark_source: 'TWSE MI_INDEX（type=IND）表內「發行量加權股價報酬指數」：2026-08-14(Fri) 1000 → 2026-08-21(Fri) 1010 ＝ 1.000000%。',
       _status: 'EP48 開獎價格、雙窗與來源口徑由 producer 產生；verdict 仍由 verdicts.computed.json 機械產出。',
       benchmark: {
@@ -1247,7 +1288,7 @@ test('TPEx 表夠長時不打 exDailyQ，且整個輸出物件與改前完全一
         sources: [
           { dataset: 'TWSE TWTAUU', url: 'https://www.twse.com.tw/exchangeReport/TWTAUU?startDate=20250821&endDate=20260821&response=json', raw_sha256: '70291b2c2209e7a43164cc2edc47c5d5a661e901a3ca325c1e8bd3c5874c9cc1' },
           { dataset: 'TWSE TWTB8U', url: 'https://www.twse.com.tw/exchangeReport/TWTB8U?startDate=20250821&endDate=20260821&response=json', raw_sha256: '22f9b5ea8e99a94b12530acc8162ad85d901a8be8be26d2ed2a43ae61b4ad9eb' },
-          { dataset: 'TPEx tpex_spendi_history', url: 'https://www.tpex.org.tw/openapi/v1/tpex_spendi_history', raw_sha256: '8aa935561852a19030f1f002a9484b70f70d7b96b8e4accc5b387b5f19d3ee7c' },
+          { dataset: 'TPEx sprcHis', url: 'https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=2026&cate=&response=json', raw_sha256: 'bfa5c782ec80c693bafe0d6e4046b6980c22b09b2134e52899cd5e711bed53ef' },
         ],
       },
     },
@@ -1436,4 +1477,307 @@ test('TPEx exDailyQ 核對滾動快照已知母體事件（M1）：當天零筆�
   assert.equal(ok.actions[0].code, '9999')
   assert.equal(ok.actions[0].date, '2026-08-21')
   assert.equal(ok.actions[0].cash_dividend, 2.5)
+})
+
+function makeSprcHisExclusionFetcher({ podcastDir = null, byYear = {}, onRequest = null } = {}) {
+  const wrap = (obj) => {
+    const bytes = JSON.stringify(canonicalJsonForPin(obj))
+    const hash = crypto.createHash('sha256').update(bytes).digest('hex')
+    if (podcastDir) {
+      const dest = path.join(podcastDir, 'data', 'raw', `${hash}.json`)
+      if (!fs.existsSync(dest)) { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, bytes) }
+    }
+    return { json: obj, raw_sha256: hash }
+  }
+  return async (url, cacheKey) => {
+    onRequest?.(url, cacheKey)
+    const u = new URL(url)
+    if (u.pathname === '/openapi/v1/tpex_spendi_history') {
+      throw new Error('不應呼叫舊來源 tpex_spendi_history（即使舊來源會回空白佔位列）')
+    }
+    if (u.pathname === '/exchangeReport/TWTAUU') {
+      return wrap({ stat: 'OK', title: '減資恢復買賣參考價格', strDate: u.searchParams.get('startDate'), endDate: u.searchParams.get('endDate'), fields: ['恢復買賣日期', '股票代號'], data: [] })
+    }
+    if (u.pathname === '/exchangeReport/TWTB8U') {
+      return wrap({ stat: 'OK', title: '變更股票面額恢復買賣參考價格', params: { action: 'TWTB8U', startDate: u.searchParams.get('startDate'), endDate: u.searchParams.get('endDate'), response: 'json' }, fields: ['恢復買賣日期', '股票代號'], data: [] })
+    }
+    if (u.pathname === '/www/zh-tw/bulletin/sprcHis') {
+      const year = u.searchParams.get('date')
+      return wrap(byYear[year] ?? makeTpexSprcHisBody(year, []))
+    }
+    throw new Error(`Unexpected URL: ${url}`)
+  }
+}
+
+test('TPEx sprcHis：2026 窗內只問一次 2026 且不碰舊來源 tpex_spendi_history', async () => {
+  assert.deepEqual(tpexSuspensionYears({ start: '2026-08-14', end: '2026-08-21' }), ['2026'])
+  assert.equal(
+    tpexSprcHisUrl('2026'),
+    'https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=2026&cate=&response=json',
+  )
+  const requested = []
+  const result = await collectExclusionChecks({
+    priceWindow: { start: '2026-08-14', end: '2026-08-21' },
+    codes: ['9999'],
+    fetcher: makeSprcHisExclusionFetcher({
+      byYear: {
+        '2026': makeTpexSprcHisBody('2026', [
+          [1, '上櫃股票', '9990', '假股乙', '115/06/18', '8:00', '-', '-'],
+        ]),
+      },
+      onRequest: (url) => requested.push(url),
+    }),
+  })
+  const sprcUrls = requested.filter((url) => url.includes('sprcHis'))
+  assert.deepEqual(sprcUrls, [
+    'https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=2026&cate=&response=json',
+  ])
+  assert.equal(requested.some((url) => url.includes('tpex_spendi_history')), false)
+  assert.equal(result.tpex_target_suspension_rows, 0)
+  const tpexSources = result.sources.filter((s) => s.dataset === 'TPEx sprcHis')
+  assert.equal(tpexSources.length, 1)
+  assert.equal(tpexSources[0].url, sprcUrls[0])
+})
+
+test('TPEx sprcHis：跨年窗 2026-12-31→2027-01-08 問兩次，擋 2026 恢復日，2027 空表放行並可離線重驗', async (t) => {
+  const crossWindow = { start: '2026-12-31', end: '2027-01-08' }
+  assert.deepEqual(tpexSuspensionYears(crossWindow), ['2026', '2027'])
+
+  // 2026 那份裡目標股 9999 恢復日在 12/31 之後 → 必須擋下
+  const blockedUrls = []
+  await assert.rejects(
+    () => collectExclusionChecks({
+      priceWindow: crossWindow,
+      codes: ['9999'],
+      fetcher: makeSprcHisExclusionFetcher({
+        byYear: {
+          '2026': makeTpexSprcHisBody('2026', [
+            [1, '上櫃股票', '9999', '假股甲', '-', '-', '116/01/05', '8:00'],
+          ]),
+          '2027': makeTpexSprcHisBody('2027', []),
+        },
+        onRequest: (url) => blockedUrls.push(url),
+      }),
+    }),
+    /TPEx suspension=1/,
+  )
+  assert.deepEqual(blockedUrls.filter((url) => url.includes('sprcHis')), [
+    'https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=2026&cate=&response=json',
+    'https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=2027&cate=&response=json',
+  ])
+
+  // 2026 只有非目標股、2027 空表 → 正常過，且離線重驗（checkStoredRevealScan）通過
+  const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reveal-sprchis-cross-'))
+  t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
+  const pin = (body, file) => {
+    const bytes = JSON.stringify(canonicalJsonForPin(body))
+    const hash = crypto.createHash('sha256').update(bytes).digest('hex')
+    const dest = path.join(podcastDir, file ?? `data/raw/${hash}.json`)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.writeFileSync(dest, bytes)
+    return hash
+  }
+  const obsDates = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08']
+  const allDates = ['2026-12-31', ...obsDates]
+  const lock = {
+    episode: 'EP86',
+    scoring_population: {
+      codes: ['9999'],
+      source_episode: 'EP84',
+      source_published_snapshot: {
+        path: 'ep84/published-calls.json',
+        sha256: '',
+      },
+    },
+    evaluation_window: { start: '2027-01-04', end: '2027-01-08' },
+    price_window: {
+      start_rule: 'previous_trading_session(evaluation_window.start)',
+      start_expected: '2026-12-31',
+      end: '2027-01-08',
+    },
+  }
+  const sourceCalls = [{ code: '9999', name: '假股甲', scored: true }]
+  lock.scoring_population.source_published_snapshot.sha256 = pin({ calls: sourceCalls }, 'ep84/published-calls.json')
+
+  const requested = []
+  const fetcher = async (url, cacheKey) => {
+    requested.push(url)
+    const u = new URL(url)
+    if (u.pathname === '/openapi/v1/tpex_spendi_history') {
+      throw new Error('不應呼叫舊來源 tpex_spendi_history')
+    }
+    if (u.pathname === '/rwd/zh/afterTrading/MI_INDEX' && u.searchParams.get('type') === 'ALLBUT0999') {
+      const d = u.searchParams.get('date')
+      const body = d === '20270101'
+        ? { stat: '很抱歉，沒有符合條件的資料!', date: d, tables: [] }
+        : { stat: 'OK', date: d, tables: [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '收盤價'], data: [['9998', '假股乙', '100']] }] }
+      return { json: body, raw_sha256: pin(body) }
+    }
+    if (u.pathname === '/www/zh-tw/afterTrading/dailyQuotes') {
+      const iso = decodeURIComponent(u.searchParams.get('date')).replaceAll('/', '-')
+      const d = iso.replaceAll('-', '')
+      const body = { stat: 'ok', date: d, tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: iso === '2027-01-01' ? [] : [['9999', '假股甲', iso === '2027-01-08' ? '105' : '100']] }] }
+      return { json: body, raw_sha256: pin(body) }
+    }
+    if (u.pathname === '/rwd/zh/afterTrading/MI_INDEX' && u.searchParams.get('type') === 'IND') {
+      const d = u.searchParams.get('date')
+      const body = { stat: 'OK', date: d, tables: [{ title: '報酬指數(臺灣證券交易所)', fields: ['報酬指數', '收盤指數'], data: [['發行量加權股價報酬指數', d === '20270108' ? '1010' : '1000']] }] }
+      return { json: body, raw_sha256: pin(body) }
+    }
+    if (u.pathname === '/rwd/zh/exRight/TWT49U') {
+      const body = { stat: '很抱歉，沒有符合條件的資料!', strDate: u.searchParams.get('startDate'), endDate: u.searchParams.get('endDate'), data: [] }
+      return { json: body, raw_sha256: pin(body) }
+    }
+    if (u.pathname === '/openapi/v1/tpex_exright_prepost') {
+      const body = [{ SecuritiesCompanyCode: '9990', ExRrightsExDividendDate: '1151230', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }]
+      return { json: body, raw_sha256: pin(body) }
+    }
+    return makeSprcHisExclusionFetcher({
+      podcastDir,
+      byYear: {
+        '2026': makeTpexSprcHisBody('2026', [
+          [1, '上櫃股票', '9990', '假股乙', '115/12/31', '8:00', '-', '-'],
+        ]),
+        '2027': makeTpexSprcHisBody('2027', []),
+      },
+    })(url, cacheKey)
+  }
+
+  const doc = await collectLockedScan({
+    episodeArg: 'ep86',
+    lock,
+    sourceCalls,
+    podcastDir,
+    now: new Date('2027-01-09T10:00:00+08:00'),
+    fetcher,
+  })
+  assert.deepEqual(requested.filter((url) => url.includes('sprcHis')), [
+    'https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=2026&cate=&response=json',
+    'https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=2027&cate=&response=json',
+  ])
+  assert.equal(requested.some((url) => url.includes('tpex_spendi_history')), false)
+  assert.match(doc.meta._source_policy, /TPEx sprcHis/)
+  assert.doesNotMatch(doc.meta._source_policy, /tpex_spendi_history/)
+  assert.deepEqual(
+    doc.meta.corporate_action_exclusion_checks.sources
+      .filter((s) => s.dataset === 'TPEx sprcHis')
+      .map((s) => s.url),
+    [
+      'https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=2026&cate=&response=json',
+      'https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=2027&cate=&response=json',
+    ],
+  )
+  assert.deepEqual(doc.meta.price_window.session_dates, obsDates)
+  assert.equal(allDates.length, 6)
+
+  fs.mkdirSync(path.join(podcastDir, 'ep86'), { recursive: true })
+  fs.writeFileSync(path.join(podcastDir, 'ep86/definition-lock.json'), JSON.stringify(lock))
+  fs.writeFileSync(path.join(podcastDir, 'ep86/reveal-scan-contract.json'), JSON.stringify(doc))
+  const checked = checkStoredRevealScan({ episodeArg: 'ep86', podcastDir })
+  assert.equal(checked.rows.length, 1)
+
+  // 少一年（缺 2027 或缺 2026）都要擋
+  const missing2027 = structuredClone(doc)
+  missing2027.meta.corporate_action_exclusion_checks.sources =
+    missing2027.meta.corporate_action_exclusion_checks.sources.filter((s) => !s.url.includes('date=2027'))
+  assert.throws(() => validateRevealScanContract(missing2027, lock), /年份/)
+
+  const missing2026 = structuredClone(doc)
+  missing2026.meta.corporate_action_exclusion_checks.sources =
+    missing2026.meta.corporate_action_exclusion_checks.sources.filter((s) => !s.url.includes('date=2026'))
+  assert.throws(() => validateRevealScanContract(missing2026, lock), /年份/)
+
+  // 新舊混用要擋
+  const mixed = structuredClone(doc)
+  mixed.meta.corporate_action_exclusion_checks.sources.push({
+    dataset: 'TPEx tpex_spendi_history',
+    url: 'https://www.tpex.org.tw/openapi/v1/tpex_spendi_history',
+    raw_sha256: '1'.repeat(64),
+  })
+  assert.throws(() => validateRevealScanContract(mixed, lock), /不能混用/)
+
+  // 新 sources 配舊 _source_policy 要擋
+  const wrongPolicy = structuredClone(doc)
+  wrongPolicy.meta._source_policy = wrongPolicy.meta._source_policy.replace('TPEx sprcHis', 'TPEx tpex_spendi_history')
+  assert.throws(() => validateRevealScanContract(wrongPolicy, lock), /_source_policy/)
+})
+
+test('TPEx sprcHis：2027 回錯年份、stat 非 ok、欄位缺漏/改序、totalCount 不合都停且訊息含 2027', () => {
+  const window = { start: '2026-12-31', end: '2027-01-08' }
+  const cases = [
+    { name: '外層 date 錯', body: makeTpexSprcHisBody('2027', [], { outerDate: '2026' }), pattern: /2027.*date=2026/ },
+    { name: '表內 date 錯', body: makeTpexSprcHisBody('2027', [], { tableDate: '2026' }), pattern: /2027.*date=2026/ },
+    { name: 'stat 非 ok', body: makeTpexSprcHisBody('2027', [], { stat: 'error' }), pattern: /2027.*stat=error/ },
+    { name: '少一欄', body: makeTpexSprcHisBody('2027', [], { fields: TPEX_SPRCHIS_FIELDS.slice(0, 7) }), pattern: /2027.*fields/ },
+    { name: '欄位換序', body: makeTpexSprcHisBody('2027', [], { fields: [TPEX_SPRCHIS_FIELDS[1], TPEX_SPRCHIS_FIELDS[0], ...TPEX_SPRCHIS_FIELDS.slice(2)] }), pattern: /2027.*fields/ },
+    { name: 'totalCount 不合', body: makeTpexSprcHisBody('2027', [], { totalCount: 1 }), pattern: /2027.*totalCount=1/ },
+  ]
+  for (const { name, body, pattern } of cases) {
+    assert.throws(() => tpexSprcHisRows(body, '2027', ['9999'], window), pattern, name)
+  }
+  assert.deepEqual(tpexSprcHisRows(makeTpexSprcHisBody('2027', []), '2027', ['9999'], window), [])
+})
+
+test('TPEx sprcHis：共用逐列判讀（- 視同空白、雙空照停、本集壞日照停、非本集壞恢復日跳過）', () => {
+  const window = { start: '2026-06-15', end: '2026-06-22' }
+  // 暫停與恢復分兩列、另一格為 '-'
+  assert.deepEqual(
+    tpexSprcHisRows(makeTpexSprcHisBody('2026', [
+      [1, '上櫃股票', '9999', '假股甲', '115/06/18', '8:00', '-', '-'],
+      [2, '上櫃股票', '9999', '假股甲', '-', '-', '115/06/19', '8:00'],
+    ]), '2026', ['9999'], window).length,
+    2,
+  )
+  // 兩格皆 '-' → 停
+  assert.throws(
+    () => tpexSprcHisRows(makeTpexSprcHisBody('2026', [
+      [1, '上櫃股票', '9999', '假股甲', '-', '-', '-', '-'],
+    ]), '2026', ['9999'], window),
+    /停／復牌日全空/,
+  )
+  // 本集標的壞日期（'未定' / '--'）照停
+  for (const bad of ['未定', '--']) {
+    assert.throws(
+      () => tpexSprcHisRows(makeTpexSprcHisBody('2026', [
+        [1, '上櫃股票', '9999', '假股甲', '115/01/02', '8:00', bad, '8:00'],
+      ]), '2026', ['9999'], window, { skipped: [] }),
+      /復牌日無法解析/,
+    )
+  }
+  // 非本集恢復日壞掉 → 跳過並記 source='TPEx sprcHis'
+  const skipped = []
+  assert.deepEqual(
+    tpexSprcHisRows(makeTpexSprcHisBody('2026', [
+      [1, '上櫃股票', '9999', '假股甲', '115/01/02', '8:00', '-', '-'],
+      [2, '上櫃股票', '9990', '假股乙', '115/01/02', '8:00', '未定', '8:00'],
+    ]), '2026', ['9999'], window, { skipped }),
+    [],
+  )
+  assert.deepEqual(skipped, [{ source: 'TPEx sprcHis', stock_id: '9990', reason: 'INVALID_TPEX_RESUMPTION_DATE' }])
+  // 整表全壞仍停
+  assert.throws(
+    () => tpexSprcHisRows(makeTpexSprcHisBody('2026', [
+      [1, '上櫃股票', '9990', '假股乙', '115/01/02', '8:00', '未定', '8:00'],
+    ]), '2026', ['9999'], window, { skipped: [] }),
+    /全部 1 列復牌日都無法解析/,
+  )
+  // 非本集停牌日壞掉照停
+  assert.throws(
+    () => tpexSprcHisRows(makeTpexSprcHisBody('2026', [
+      [1, '上櫃股票', '9999', '假股甲', '115/01/02', '8:00', '-', '-'],
+      [2, '上櫃股票', '9990', '假股乙', '--', '8:00', '115/06/18', '8:00'],
+    ]), '2026', ['9999'], window, { skipped: [] }),
+    /停牌日無法解析/,
+  )
+})
+
+test('TPEx 舊檔相容：一筆 tpex_spendi_history 配舊 _source_policy 離線重驗照過，新舊 policy 錯配擋下', (t) => {
+  const { inputs, doc } = buildValid()
+  assert.equal(validateRevealScanContract(doc, inputs.lock), true)
+  const wrongPolicy = structuredClone(doc)
+  wrongPolicy.meta._source_policy = wrongPolicy.meta._source_policy.replace('TPEx tpex_spendi_history', 'TPEx sprcHis')
+  assert.throws(() => validateRevealScanContract(wrongPolicy, inputs.lock), /_source_policy/)
+
+  // 完整離線 checkStoredRevealScan 重播（沿用 replayEmptyTwseActions 的舊 tpex_spendi_history 檔）
+  replayEmptyTwseActions(t, { stat: '很抱歉，沒有符合條件的資料!' })
 })

@@ -177,6 +177,18 @@ def calendar_for(root, year):
     return None, f'缺交易日曆 {year}'
 
 
+def week_unopened(calendar, d):
+    if d is None or d.weekday() >= 5:
+        return False
+    monday = d - d.weekday() * DAY
+    for offset in range((d - monday).days + 1):
+        cur = monday + offset * DAY
+        closed = calendar(cur.year)
+        if closed is None or cur not in closed:
+            return False
+    return True
+
+
 def market_due(calendar, now, hhmm, weekly=True):
     for offset in range(32):
         d = now.date() - offset * DAY
@@ -644,6 +656,8 @@ class Audit:
         failed = bool(report.get('error')) or upload not in ('DONE', 'NO_NEW_FILES')
         if weekly:
             allowed = ('FULL_WEEK',) if full else ('FULL_WEEK', 'WEEK_TO_DATE')
+            if week_unopened(self.calendar, latest):
+                allowed = (*allowed, 'NO_TRADING_DAYS')
             failed = failed or report.get('status') not in allowed
         elif 'upload' in report:
             failed = failed or obj(report['upload']).get('status') not in ('DONE', 'NO_NEW_FILES')
@@ -662,7 +676,9 @@ class Audit:
             problems.append(('缺整週資料：週末日 ' if weekly else '缺當天資料：') + '、'.join(f'{d:%m-%d}' for d in lost))
         detail = ('缺交易日曆' if expected is None else '；'.join(problems) if problems else
                   '七天內出過錯，之後的批次已完成' if recovered else
-                  '最新批次完成，但之後又出錯' if errors else '最新批次完成')
+                  '最新批次完成，但之後又出錯' if errors else
+                  '本週還沒開盤' if weekly and report.get('status') == 'NO_TRADING_DAYS' else
+                  '最新批次完成')
         self.add(key, '週市場材料' if weekly else '官方資料鏡像', latest, expected,
                  detail, error=bool(errors and not recovered or failed or lost))
 
@@ -700,9 +716,6 @@ class Audit:
                  missing=ledger != 'VERIFIED')
 
         def skip_scorecard(d):
-            closed = self.closed(d)
-            if closed is None or closed:
-                return closed
             wed = self.has_show(d + DAY)
             return None if wed is None else not wed
 
@@ -712,9 +725,16 @@ class Audit:
         score = self.receipt(target, 'weekly-scorecard-delivery.json')
         stamp = day(score.get('generated_at'))
         ep = self.episode(target)
-        jpg = ep and nonempty(self.root / ep / '每週對帳單' / f'{ep.upper()}-每週對帳單-{iso(tuesday)}.jpg')
-        self.add('weekly-scorecard', '每週對帳單', stamp, tuesday, '核對週三集的製卡收據與圖片',
-                 missing=not jpg, error=score.get('status') != 'CARD_READY')
+        status = score.get('status')
+        no_trading = status == 'NO_TRADING_WEEK'
+        window = obj(score.get('window'))
+        nominal = window.get('nominal_tuesday')
+        nominal_ok = nominal is None or nominal == iso(tuesday)
+        card_end = window.get('end') if isinstance(window.get('end'), str) and day(window.get('end')) else iso(tuesday)
+        jpg = True if no_trading else bool(ep and nonempty(self.root / ep / '每週對帳單' / f'{ep.upper()}-每週對帳單-{card_end}.jpg'))
+        self.add('weekly-scorecard', '每週對帳單', stamp, tuesday,
+                 '本週沒有交易日，沒有新的對帳單' if no_trading else '核對週三集的製卡收據與圖片',
+                 missing=not jpg, error=not (status in ('CARD_READY', 'NO_TRADING_WEEK') and nominal_ok))
 
     def notifications(self):
         log = read(self.root / 'data/production-notify/log.jsonl', 1 << 20)

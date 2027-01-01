@@ -231,18 +231,18 @@ test('進場窗：9/28 休市 → 9/29 入場；普通週 → 週一；週五休
     resolveResearchMainlineExecutionWindow({ selectionDate: '2026-09-25', entryTiming: 'FIRST_TRADING_DAY_OPEN', calendar: cal }),
     { entry_date: '2026-09-29', exit_date: '2026-10-02', skipped_closed_dates: ['2026-09-28'] },
   )
-  // 普通週：10/19–10/23 沒有休市，首個交易日就是週一。
+  // 普通週：11/02–11/06 沒有休市，首個交易日就是週一。
   assert.deepEqual(
-    resolveResearchMainlineExecutionWindow({ selectionDate: '2026-10-16', entryTiming: 'FIRST_TRADING_DAY_OPEN', calendar: cal }),
-    { entry_date: '2026-10-19', exit_date: '2026-10-23', skipped_closed_dates: [] },
+    resolveResearchMainlineExecutionWindow({ selectionDate: '2026-10-30', entryTiming: 'FIRST_TRADING_DAY_OPEN', calendar: cal }),
+    { entry_date: '2026-11-02', exit_date: '2026-11-06', skipped_closed_dates: [] },
   )
   // 另一個真實週一休市：10/26 光復節補假 → 10/27 入場。
   assert.deepEqual(
     resolveResearchMainlineExecutionWindow({ selectionDate: '2026-10-23', entryTiming: 'FIRST_TRADING_DAY_OPEN', calendar: cal }),
     { entry_date: '2026-10-27', exit_date: '2026-10-30', skipped_closed_dates: ['2026-10-26'] },
   )
-  // 出場週五休市：v2 沒有規則，不自行改成週四（9/25 中秋、10/9 國慶補假兩個真實案例）。
-  for (const [selectionDate, friday] of [['2026-09-18', '2026-09-25'], ['2026-10-02', '2026-10-09']]) {
+  // 出場週五休市：v2 沒有規則，不自行改成週四（9/25 中秋、10/9 國慶補假、10/23 颱風）。
+  for (const [selectionDate, friday] of [['2026-09-18', '2026-09-25'], ['2026-10-02', '2026-10-09'], ['2026-10-16', '2026-10-23']]) {
     assert.throws(
       () => resolveResearchMainlineExecutionWindow({ selectionDate, entryTiming: 'FIRST_TRADING_DAY_OPEN', calendar: cal }),
       new RegExp(`${friday}\\(Fri\\) TWSE 休市.*BLOCK`, 'u'),
@@ -330,29 +330,29 @@ test('v2 issuance：9/29 由日曆推導才通過；亂填 9/28、9/30、缺日�
 
 test('v2 普通週 → 週一；普通週亂填週二拒絕；v1 週二與 v1 宣告 CALENDAR 也拒絕', () => {
   const cal = calendar()
-  // 假設集號，只驗日期規則：2026-10-16 選股 → 10/19 週一。
+  // 假設集號，只驗日期規則：2026-10-30 選股 → 11/02 週一。
   const normal = v2Issuance({
     episode: 'ep64',
     sequence: 7,
-    selectionDate: '2026-10-16',
-    issuedAt: '2026-10-16T21:00:00+08:00',
-    execution: { entry_date: '2026-10-19', exit_date: '2026-10-23', skipped_closed_dates: [] },
+    selectionDate: '2026-10-30',
+    issuedAt: '2026-10-30T21:00:00+08:00',
+    execution: { entry_date: '2026-11-02', exit_date: '2026-11-06', skipped_closed_dates: [] },
   })
   assert.equal(validateResearchMainlineIssuance(normal, { calendar: cal }), normal)
   const tuesday = clone(normal)
-  tuesday.execution.entry_date = '2026-10-20'
-  assert.throws(() => validateResearchMainlineIssuance(tuesday, { calendar: cal }), /2026-10-19\(Mon\)/u)
+  tuesday.execution.entry_date = '2026-11-03'
+  assert.throws(() => validateResearchMainlineIssuance(tuesday, { calendar: cal }), /2026-11-02\(Mon\)/u)
 
   const v1 = clone(normal)
   v1.contract_version = RESEARCH_MAINLINE_ISSUANCE_CONTRACT
   v1.policy_ref = v1Ref()
-  v1.execution = { entry_date: '2026-10-20', entry_timing: 'MONDAY_OPEN', friday_close_entry_allowed: false }
+  v1.execution = { entry_date: '2026-11-03', entry_timing: 'MONDAY_OPEN', friday_close_entry_allowed: false }
   v1.source_refs = v1.source_refs.filter((ref) => ref.role !== 'CALENDAR')
   assert.throws(() => validateResearchMainlineIssuance(v1), /必須是 Monday/u)
-  v1.execution.entry_date = '2026-10-19'
+  v1.execution.entry_date = '2026-11-02'
   assert.equal(validateResearchMainlineIssuance(v1, { policy: JSON.parse(v1Raw()) }), v1)
   const v1Calendar = clone(v1)
-  v1Calendar.source_refs.push({ role: 'CALENDAR', path: 'ep64/research-mainline-trading-calendar-2026-10-16.json', sha256: OFFICIAL_CALENDAR_SHA256 })
+  v1Calendar.source_refs.push({ role: 'CALENDAR', path: 'ep64/research-mainline-trading-calendar-2026-10-30.json', sha256: OFFICIAL_CALENDAR_SHA256 })
   assert.throws(() => validateResearchMainlineIssuance(v1Calendar), /v1 issuance 不得宣告 CALENDAR/u)
   // v1 契約 issuance 即使宣稱 v2 版本，也因進場時點與 v2 policy 不一致而拒絕。
   const v1ClaimsV2 = clone(v1)

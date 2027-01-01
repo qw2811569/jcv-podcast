@@ -1038,24 +1038,35 @@ if (!Array.isArray(scan.evidence) || scan.evidence.length === 0) {
         'selected_entry_gate_pass' in q12) {
       errors.push(`Q2 evidence 留有曖昧 legacy gate 欄：${stockId}`)
     }
-    const foreignLots = Number(row?.metrics?.foreign_lots)
-    const trustLots = Number(row?.metrics?.trust_lots)
+    const flowUnverified = row?.gates?.flow_verified === false
+    const isDataIncomplete = row?.status?.label === '資料不全'
+    const foreignRaw = row?.metrics?.foreign_lots
+    const trustRaw = row?.metrics?.trust_lots
+    if (flowUnverified) {
+      if (!isDataIncomplete || row?.status?.trigger === true || q12.trigger === true || q12.common_pass === true) {
+        errors.push(`法人資料不全未正確排除且標資料不全：${stockId}`)
+      }
+    } else if (foreignRaw == null || trustRaw == null) {
+      errors.push(`未標 flow_verified=false 卻缺法人數值：${stockId}`)
+    }
+    const foreignLots = Number(foreignRaw)
+    const trustLots = Number(trustRaw)
     const rawReturn = Number(row?.metrics?.raw_return_pct)
+    const rawReturnGt20 = Number.isFinite(rawReturn) && rawReturn > 20
     let expectedEntryGate
     if (q12.entry_class === 'new') {
-      expectedEntryGate = Number.isFinite(rawReturn) && rawReturn > 20
-      if (q12.q2_new_raw_return_gt_20 !== expectedEntryGate ||
+      expectedEntryGate = flowUnverified ? false : rawReturnGt20
+      if (q12.q2_new_raw_return_gt_20 !== rawReturnGt20 ||
           q12.q2_entry_gate?.entry_class !== 'new' ||
           q12.q2_entry_gate?.rule_id !== 'q2_new_raw_weekly_return_gt_20') {
         errors.push(`new-entry raw>20 typed gate 不一致：${stockId}`)
       }
     } else {
-      expectedEntryGate = (
-        Number.isFinite(foreignLots) && foreignLots >= 500 &&
-        Number.isFinite(trustLots) && trustLots >= 500
-      )
-      if (q12.q2_foreign_at_least_500 !== (foreignLots >= 500) ||
-          q12.q2_trust_at_least_500 !== (trustLots >= 500) ||
+      const fPass = !flowUnverified && foreignRaw != null && Number.isFinite(foreignLots) && foreignLots >= 500
+      const tPass = !flowUnverified && trustRaw != null && Number.isFinite(trustLots) && trustLots >= 500
+      expectedEntryGate = fPass && tPass
+      if (q12.q2_foreign_at_least_500 !== fPass ||
+          q12.q2_trust_at_least_500 !== tPass ||
           q12.q2_continuation_lots_gate_pass !== expectedEntryGate ||
           q12.q2_entry_gate?.entry_class !== 'continuation' ||
           q12.q2_entry_gate?.rule_id !==

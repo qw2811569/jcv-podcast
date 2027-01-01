@@ -658,6 +658,37 @@ class ProductionCheck(unittest.TestCase):
                                upload=dict(status='FAILED')))
         self.assertEqual(self.execute()['blocked-data-mirror']['status'], 'log_error')
 
+    def test_jp128_p6_unopened_week_is_ok_only_when_calendar_confirms(self):
+        for holidays, prev_week_end, d, clock in [
+            (['2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05', '2027-02-08', '2027-02-09', '2027-02-10'], '2027-02-01', '2027-02-09', '2027-02-09T20:00:00+08:00'),
+            (['2027-04-05', '2027-04-06'], '2027-04-02', '2027-04-06', '2027-04-06T20:00:00+08:00'),
+        ]:
+            with self.subTest(d=d):
+                cal = self.calendar.with_name('trading-calendar-2027-v1.0.0.json')
+                write(cal, calendar_fixture(2027, *holidays))
+                prev_path = self.weekly.parents[1] / ('weekly-' + prev_week_end.replace('-', '') + 'T182000+0800/report.json')
+                write(prev_path, dict(data_date=prev_week_end, status='FULL_WEEK', error=None, upload=dict(status='DONE')))
+                weekly_path = self.weekly.parents[1] / ('weekly-' + d.replace('-', '') + 'T182000+0800/report.json')
+                write(weekly_path, dict(data_date=d, status='NO_TRADING_DAYS', error=None, upload=dict(status='NO_NEW_FILES')))
+                item = self.execute(clock)['weekly-market']
+                self.assertEqual(item['status'], 'ok', item)
+                self.assertIn('本週還沒開盤', item['detail'])
+                write(weekly_path, dict(data_date=d, status='NO_TRADING_DAYS', error=None, upload=dict(status='FAILED')))
+                self.assertEqual(self.execute(clock)['weekly-market']['status'], 'log_error')
+                if d == '2027-04-06':
+                    write(weekly_path, dict(data_date=d, status='NO_TRADING_DAYS', error=None, upload=dict(status='NO_NEW_FILES')))
+                    stderr_log = weekly_path.parents[2] / 'logs' / 'weekly-market.stderr.log'
+                    write(stderr_log, 'UPLOAD_FAILED\n')
+                    after_ts = datetime.fromisoformat('2027-04-06T19:30:00+08:00').timestamp()
+                    os.utime(stderr_log, (after_ts, after_ts))
+                    after_item = self.execute(clock)['weekly-market']
+                    self.assertEqual(after_item['status'], 'log_error', after_item)
+                    self.assertEqual(after_item['detail'], '最新批次完成，但之後又出錯', after_item)
+                    stderr_log.unlink()
+        # 已經開盤的週，NO_TRADING_DAYS 必須照舊報錯
+        write(self.weekly, dict(data_date='2025-06-06', status='NO_TRADING_DAYS', error=None, upload=dict(status='NO_NEW_FILES')))
+        self.assertEqual(self.execute()['weekly-market']['status'], 'log_error')
+
     def test_failed_preview_preflight_scorecard_and_delivery(self):
         write(self.logs / 'biaotai-preview.log',
               run('biaotai-preview', '2025-06-06 18:25:00', 3, 'ABORT: TWSE T86 日期不符'))
@@ -872,9 +903,11 @@ class ProductionCheck(unittest.TestCase):
             return {'episode': ep, 'ledger': {'status': 'VERIFIED'}}
         if slot_type == 'wed' and scorecard:
             tuesday = (date.fromisoformat(air_date) - timedelta(days=1)).isoformat()
+            card_end = tuesday if not isinstance(scorecard, str) else scorecard
             write(self.root / ep / 'weekly-scorecard-delivery.json',
-                  dict(status='CARD_READY', generated_at=f'{tuesday}T18:31:00+08:00', episode=ep))
-            write(self.root / ep / f'每週對帳單/{ep.upper()}-每週對帳單-{tuesday}.jpg', 'image')
+                  dict(status='CARD_READY', generated_at=f'{tuesday}T18:31:00+08:00', episode=ep,
+                       window=dict(nominal_tuesday=tuesday, end=card_end)))
+            write(self.root / ep / f'每週對帳單/{ep.upper()}-每週對帳單-{card_end}.jpg', 'image')
         return None
 
     def write_release_audit(self, stamp, *card_rows):
@@ -1083,7 +1116,7 @@ class ProductionCheck(unittest.TestCase):
                 self.assertEqual(report['biaotai-preview']['status'], 'ok', label)
                 self.assertEqual(report['biaotai-preview']['expected'], '2026-09-25', label)
 
-    def test_closed_tuesday_with_active_wednesday_skips_scorecard(self):
+    def test_closed_tuesday_with_active_wednesday_checks_scorecard_with_receipt_end(self):
         write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
               calendar_fixture(2027, '2027-04-05', '2027-04-06'))
         write(self.registry, dict(episodes={
@@ -1091,10 +1124,34 @@ class ProductionCheck(unittest.TestCase):
             'ep113': dict(air_date='2027-04-07', slot_type='wed', status='in_production'),
         }))
         self.populate_complete_show('ep111', '2027-03-31', 'wed', scorecard=True)
+        # 未補 04-06 收據與 04-02 JPG 前，應期待 2027-04-06 而非跳回 03-30。
+        missing_card = self.execute('2027-04-06T20:00:00+08:00')['weekly-scorecard']
+        self.assertEqual(missing_card['expected'], '2027-04-06')
+        self.assertNotEqual(missing_card['status'], 'ok')
+        # 補齊 04-06 收據（window.end=2027-04-02）與 04-02 JPG 後正常。
+        self.populate_complete_show('ep113', '2027-04-07', 'wed', scorecard='2027-04-02')
         for now in ('2027-04-06T20:00:00+08:00', '2027-04-07T10:00:00+08:00'):
             card = self.execute(now)['weekly-scorecard']
             self.assertEqual(card['status'], 'ok', now)
-            self.assertEqual(card['expected'], '2027-03-30', now)
+            self.assertEqual(card['expected'], '2027-04-06', now)
+
+    def test_no_trading_week_scorecard_is_ok_without_jpg(self):
+        write(self.calendar.with_name('trading-calendar-2027-v1.0.0.json'),
+              calendar_fixture(2027, '2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05',
+                               '2027-02-08', '2027-02-09', '2027-02-10'))
+        write(self.registry, dict(episodes={
+            'ep93': dict(air_date='2027-02-03', slot_type='wed', status='published'),
+            'ep95': dict(air_date='2027-02-10', slot_type='wed', status='in_production'),
+        }))
+        write(self.root / 'ep95/weekly-scorecard-delivery.json', dict(
+            status='NO_TRADING_WEEK',
+            episode='ep95',
+            generated_at='2027-02-09T18:31:00+08:00',
+            window=dict(nominal_tuesday='2027-02-09', week_start='2027-02-01', end='2027-02-01'),
+        ))
+        card = self.execute('2027-02-09T20:00:00+08:00')['weekly-scorecard']
+        self.assertEqual(card['expected'], '2027-02-09')
+        self.assertEqual(card['status'], 'ok')
 
     def test_open_friday_shifted_to_saturday_skips_feed_mainline_preview_and_wed_shift_keeps_scorecard(self):
         # ep44 scenario: open Friday 2026-08-07 shifted to Saturday 2026-08-08.

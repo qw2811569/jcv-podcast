@@ -5,7 +5,9 @@ import path from 'node:path'
 import test from 'node:test'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { acquireScorecardLock, resolveWindow, runWeeklyScorecard, scorecardCodeFiles } from './run-weekly-scorecard.mjs'
+import { acquireScorecardLock, resolveWindow, runWeeklyScorecard, scorecardCodeFiles, scorecardDataFiles } from './run-weekly-scorecard.mjs'
+import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { isIsoDate, nextScorecardEnd, resolveScorecardWindow, SCORECARD_NO_TRADING_WEEK } from './lib/scorecard-window.mjs'
 
 const now = new Date('2026-09-08T20:45:00+08:00')
 const suffixes = ['data.csv', 'cumulative-scan.json', 'weekly-scan.json', 'cumulative-events.json', 'weekly-events.json', 'capital-events.json', 'data.json']
@@ -36,6 +38,8 @@ function fixture(t) {
   fs.mkdirSync(path.join(base, 'docs/podcast'), { recursive: true })
   fs.writeFileSync(path.join(root, '..', '.podcast-local.json'), JSON.stringify({ workspaceRoot: base }))
   fs.copyFileSync(path.join(import.meta.dirname, 'episode-types.json'), path.join(root, 'tools', 'episode-types.json'))
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true })
+  fs.copyFileSync(path.join(import.meta.dirname, '../data/official-empty-means-zero-fields.json'), path.join(root, 'data', 'official-empty-means-zero-fields.json'))
   for (const name of scorecardCodeFiles.filter(name => name !== 'episode-types.json')) {
     fs.mkdirSync(path.dirname(path.join(root, 'tools', name)), { recursive: true })
     fs.writeFileSync(path.join(root, 'tools', name), 'fixture')
@@ -57,13 +61,29 @@ function fixture(t) {
     const arg = (key) => args[args.indexOf(key) + 1]
     if (script === 'collect-weekly-scorecard.mjs') {
       const dir = arg('--out-dir')
-      for (const suffix of suffixes) fs.writeFileSync(path.join(dir, `${prefix}-${suffix}`), suffix === 'data.json' ? JSON.stringify({ episode: 'EP53', window: { week_start: '2026-09-01', end: '2026-09-08', completeness: partial ? 'partial' : 'full' } }) : '{}')
+      const ep = arg('--episode')
+      const weekStart = arg('--week-start')
+      const end = arg('--end')
+      if (confirmedDualMarketClosure(end)) throw new Error(`fake collector refused closed date: ${end}`)
+      for (const suffix of suffixes) {
+        fs.writeFileSync(
+          path.join(dir, `weekly-scorecard-${end}-${suffix}`),
+          suffix === 'data.json'
+            ? JSON.stringify({
+                episode: ep.toUpperCase(),
+                window: { week_start: weekStart, end, expected_full_end: end, completeness: partial ? 'partial' : 'full' },
+              })
+            : '{}',
+        )
+      }
     }
     if (script === 'gen-weekly-scorecard.mjs') {
       if (failRender) throw new Error('render interrupted')
       const dir = arg('--out-dir')
-      fs.writeFileSync(path.join(dir, 'EP53-每週對帳單-2026-09-08.html'), '<html>fixture</html>')
-      fs.writeFileSync(path.join(dir, 'EP53-每週對帳單-2026-09-08.jpg'), 'fixture JPG')
+      const ep = arg('--episode')
+      const end = arg('--end')
+      fs.writeFileSync(path.join(dir, `${ep.toUpperCase()}-每週對帳單-${end}.html`), '<html>fixture</html>')
+      fs.writeFileSync(path.join(dir, `${ep.toUpperCase()}-每週對帳單-${end}.jpg`), 'fixture JPG')
       if (drift) fs.writeFileSync(path.join(root, 'holdings-disclosure-ledger.json'), '{"changed":true}')
     }
   }
@@ -230,4 +250,446 @@ test('真跨程序：持鎖程序被終止後 OS 釋放，留檔可接續', { ti
   assert.equal(fs.existsSync(file), true)
   const fd = acquireScorecardLock(file)
   fs.closeSync(fd)
+})
+
+test('JP-120 小2：共用空白代表 0 JSON 納入 run-weekly-scorecard 來源清單，漂移必待複核', async t => {
+  assert.ok(Array.isArray(scorecardDataFiles) && scorecardDataFiles.includes('data/official-empty-means-zero-fields.json'))
+  const f = fixture(t)
+  const ready = await f.run()
+  assert.ok(ready.inputs.some(ref => ref.path === 'data/official-empty-means-zero-fields.json'))
+  fs.appendFileSync(path.join(f.root, 'data/official-empty-means-zero-fields.json'), '\n')
+  await assert.rejects(f.run(), /來源已變|待複核/)
+})
+
+function setupScheduleFixture(t, wednesdays, seed) {
+  const f = fixture(t)
+  const entry = (episode, air_date, status, prev) => ({
+    episode, air_date, weekday: 'wed', slot_type: 'wed', previous_published_episode: prev, status, exception: null,
+  })
+  const episodes = {}
+  episodes[seed.ep] = entry(Number(seed.ep.slice(2)), seed.air_date, 'published', `ep${Number(seed.ep.slice(2)) - 1}`)
+  fs.mkdirSync(path.join(f.root, seed.ep), { recursive: true })
+  fs.writeFileSync(
+    path.join(f.root, seed.ep, `weekly-scorecard-${seed.end}-data.json`),
+    JSON.stringify({
+      episode: seed.ep.toUpperCase(),
+      window: { week_start: seed.week_start, end: seed.end, expected_full_end: seed.end, completeness: 'full' },
+    }),
+  )
+  let prevEp = seed.ep
+  for (const w of wednesdays) {
+    episodes[w.ep] = entry(Number(w.ep.slice(2)), w.air_date, w.status ?? 'planned', prevEp)
+    fs.mkdirSync(path.join(f.root, w.ep), { recursive: true })
+    if (w.status !== 'cancelled') prevEp = w.ep
+  }
+  const writeRegistry = (active) => {
+    fs.writeFileSync(path.join(f.root, 'episode-registry.json'), JSON.stringify({
+      schema_version: 1, active_episode: active, episodes,
+    }))
+  }
+  const setStatus = (ep, status) => { episodes[ep].status = status }
+  const removeEp = (ep) => { delete episodes[ep] }
+  return { ...f, episodes, writeRegistry, setStatus, removeEp }
+}
+
+test('測試1 春節五週連續接續（01-26→02-02→02-09無交易→02-16→02-23）', async t => {
+  const f = setupScheduleFixture(t, [
+    { ep: 'ep91', air_date: '2027-01-27' },
+    { ep: 'ep93', air_date: '2027-02-03' },
+    { ep: 'ep95', air_date: '2027-02-10' },
+    { ep: 'ep97', air_date: '2027-02-17' },
+    { ep: 'ep99', air_date: '2027-02-24' },
+  ], { ep: 'ep89', air_date: '2027-01-20', week_start: '2027-01-12', end: '2027-01-19' })
+
+  const steps = [
+    { ep: 'ep91', tuesday: '2027-01-26', start: '2027-01-19', end: '2027-01-26', status: 'CARD_READY' },
+    { ep: 'ep93', tuesday: '2027-02-02', start: '2027-01-26', end: '2027-02-01', status: 'CARD_READY' },
+    { ep: 'ep95', tuesday: '2027-02-09', start: '2027-02-01', end: '2027-02-01', status: SCORECARD_NO_TRADING_WEEK },
+    { ep: 'ep97', tuesday: '2027-02-16', start: '2027-02-01', end: '2027-02-16', status: 'CARD_READY' },
+    { ep: 'ep99', tuesday: '2027-02-23', start: '2027-02-16', end: '2027-02-23', status: 'CARD_READY' },
+  ]
+  for (const step of steps) {
+    f.setStatus(step.ep, 'in_production')
+    f.writeRegistry(step.ep)
+    const callsBefore = f.calls.length
+    const res = await f.run({ episodeArg: step.ep, now: new Date(`${step.tuesday}T18:45:00+08:00`) })
+    assert.equal(res.status, step.status, step.ep)
+    if (step.tuesday === step.end && step.status !== SCORECARD_NO_TRADING_WEEK) {
+      assert.equal(Object.hasOwn(res.window, 'nominal_tuesday'), false, `${step.ep} 平常週不應新增 nominal_tuesday`)
+    } else {
+      assert.equal(res.window.nominal_tuesday, step.tuesday, step.ep)
+    }
+    assert.equal(res.window.week_start, step.start, step.ep)
+    assert.equal(res.window.end, step.end, step.ep)
+    if (step.status === SCORECARD_NO_TRADING_WEEK) {
+      assert.equal(f.calls.length, callsBefore, '無交易週不得呼叫 collect/gen/verify')
+      assert.deepEqual(res.outputs, [])
+      assert.equal(res.closure_basis.nominal_tuesday, '2027-02-09')
+      assert.equal(res.closure_basis.last_complete_session, '2027-02-01')
+      const preview = fs.readFileSync(path.join(f.root, '每週對帳單.html'), 'utf8')
+      assert.match(preview, /本週沒有交易日/)
+      assert.doesNotMatch(preview, /EP95-每週對帳單/)
+      assert.match(preview, /最近交付 · EP93/)
+      const again = await f.run({ episodeArg: step.ep, now: new Date(`${step.tuesday}T18:45:00+08:00`) })
+      assert.equal(again.disposition, 'EXISTING_VERIFIED')
+      assert.equal(again.status, SCORECARD_NO_TRADING_WEEK)
+      const checked = await f.run({ episodeArg: step.ep, mode: 'check', now: new Date(`${step.tuesday}T19:00:00+08:00`) })
+      assert.equal(checked.status, SCORECARD_NO_TRADING_WEEK)
+      const lastSuccess = JSON.parse(fs.readFileSync(path.join(f.root, '.tmp/weekly-scorecard/last-success.json'), 'utf8'))
+      assert.equal(lastSuccess.episode, 'ep93')
+    }
+    f.setStatus(step.ep, 'published')
+  }
+})
+
+test('測試2 清明連續接續（03-30→04-06期末04-02→04-13）', async t => {
+  const f = setupScheduleFixture(t, [
+    { ep: 'ep109', air_date: '2027-03-31' },
+    { ep: 'ep111', air_date: '2027-04-07' },
+    { ep: 'ep113', air_date: '2027-04-14' },
+  ], { ep: 'ep107', air_date: '2027-03-24', week_start: '2027-03-16', end: '2027-03-23' })
+  for (const step of [
+    { ep: 'ep109', tuesday: '2027-03-30', start: '2027-03-23', end: '2027-03-30' },
+    { ep: 'ep111', tuesday: '2027-04-06', start: '2027-03-30', end: '2027-04-02' },
+    { ep: 'ep113', tuesday: '2027-04-13', start: '2027-04-02', end: '2027-04-13' },
+  ]) {
+    f.setStatus(step.ep, 'in_production')
+    f.writeRegistry(step.ep)
+    const res = await f.run({ episodeArg: step.ep, now: new Date(`${step.tuesday}T18:45:00+08:00`) })
+    assert.equal(res.status, 'CARD_READY')
+    if (step.tuesday === step.end) {
+      assert.equal(Object.hasOwn(res.window, 'nominal_tuesday'), false, `${step.ep} 平常週不應新增 nominal_tuesday`)
+    } else {
+      assert.equal(res.window.nominal_tuesday, step.tuesday)
+    }
+    assert.equal(res.window.week_start, step.start)
+    assert.equal(res.window.end, step.end)
+    f.setStatus(step.ep, 'published')
+  }
+})
+
+test('測試3 教師節連續接續（09-21→09-28期末09-27→10-05）', async t => {
+  const f = setupScheduleFixture(t, [
+    { ep: 'ep159', air_date: '2027-09-22' },
+    { ep: 'ep161', air_date: '2027-09-29' },
+    { ep: 'ep163', air_date: '2027-10-06' },
+  ], { ep: 'ep157', air_date: '2027-09-15', week_start: '2027-09-07', end: '2027-09-14' })
+  for (const step of [
+    { ep: 'ep159', tuesday: '2027-09-21', start: '2027-09-14', end: '2027-09-21' },
+    { ep: 'ep161', tuesday: '2027-09-28', start: '2027-09-21', end: '2027-09-27' },
+    { ep: 'ep163', tuesday: '2027-10-05', start: '2027-09-27', end: '2027-10-05' },
+  ]) {
+    f.setStatus(step.ep, 'in_production')
+    f.writeRegistry(step.ep)
+    const res = await f.run({ episodeArg: step.ep, now: new Date(`${step.tuesday}T18:45:00+08:00`) })
+    assert.equal(res.status, 'CARD_READY')
+    if (step.tuesday === step.end) {
+      assert.equal(Object.hasOwn(res.window, 'nominal_tuesday'), false, `${step.ep} 平常週不應新增 nominal_tuesday`)
+    } else {
+      assert.equal(res.window.nominal_tuesday, step.tuesday)
+    }
+    assert.equal(res.window.week_start, step.start)
+    assert.equal(res.window.end, step.end)
+    f.setStatus(step.ep, 'published')
+  }
+})
+
+test('測試6 臨時颱風休市走同路徑（不改正式休市表）', t => {
+  const f = fixture(t)
+  const typhoonClosure = (day) => (day === '2026-09-08'
+    ? { last_complete_session: '2026-09-07', reason: '合成颱風假' }
+    : null)
+  const win = resolveWindow(f.root, 'ep53', new Date('2026-09-08T18:45:00+08:00'), { closureFor: typhoonClosure })
+  assert.equal(win.nominalTuesday, '2026-09-08')
+  assert.equal(win.end, '2026-09-07')
+  assert.equal(win.weekStart, '2026-09-01')
+  assert.equal(win.closure.reason, '合成颱風假')
+})
+
+test('測試7 2026 下半年 24 個週三回歸：新舊期初與期末完全相同', t => {
+  const base = Date.UTC(2026, 6, 22, 12)
+  const wednesdays = []
+  for (let i = 0; i < 24; i += 1) {
+    const airDate = new Date(base + i * 7 * 86_400_000).toISOString().slice(0, 10)
+    wednesdays.push({ ep: `ep${51 + i * 2}`, air_date: airDate, status: 'planned' })
+  }
+  assert.equal(wednesdays[0].air_date, '2026-07-22')
+  assert.equal(wednesdays.at(-1).air_date, '2026-12-30')
+  assert.equal(wednesdays.length, 24)
+  const f = setupScheduleFixture(t, wednesdays, {
+    ep: 'ep49', air_date: '2026-07-15', week_start: '2026-07-07', end: '2026-07-14',
+  })
+  for (const w of wednesdays) {
+    const expectedEnd = new Date(Date.parse(`${w.air_date}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+    const expectedStart = new Date(Date.parse(`${expectedEnd}T12:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10)
+    const res = resolveScorecardWindow({ root: f.root, episodeArg: w.ep, registry: { episodes: f.episodes } })
+    assert.equal(res.weekStart, expectedStart, w.air_date)
+    assert.equal(res.end, expectedEnd, w.air_date)
+    assert.equal(res.nominalTuesday, expectedEnd, w.air_date)
+    assert.equal(res.strictSevenDays, true, w.air_date)
+    fs.writeFileSync(
+      path.join(f.root, w.ep, `weekly-scorecard-${expectedEnd}-data.json`),
+      JSON.stringify({ episode: w.ep.toUpperCase(), window: { week_start: expectedStart, end: expectedEnd, completeness: 'full' } }),
+    )
+    f.setStatus(w.ep, 'published')
+  }
+})
+
+test('測試8 休市表查詢失敗時停下並保留原因，不當開盤', t => {
+  const f = fixture(t)
+  const broken = () => { throw new Error('holiday table corrupted') }
+  assert.throws(() => resolveWindow(f.root, 'ep53', now, { closureFor: broken }), /holiday table corrupted/)
+})
+
+test('測試10 停播與缺集：三種組合接續 02-16 與恢復 02-23 七日窗', async t => {
+  const makeCase = (mode) => {
+    const f = setupScheduleFixture(t, [
+      { ep: 'ep91', air_date: '2027-01-27', status: 'published' },
+      { ep: 'ep93', air_date: '2027-02-03', status: mode === 'both-cancelled' ? 'cancelled' : 'published' },
+      { ep: 'ep95', air_date: '2027-02-10', status: 'cancelled' },
+      { ep: 'ep97', air_date: '2027-02-17', status: 'in_production' },
+      { ep: 'ep99', air_date: '2027-02-24', status: 'planned' },
+    ], { ep: 'ep89', air_date: '2027-01-20', week_start: '2027-01-12', end: '2027-01-19' })
+    fs.writeFileSync(path.join(f.root, 'ep91', 'weekly-scorecard-2027-01-26-data.json'), JSON.stringify({
+      episode: 'EP91', window: { week_start: '2027-01-19', end: '2027-01-26', expected_full_end: '2027-01-26', completeness: 'full' },
+    }))
+    if (mode === 'only-0210-cancelled') {
+      fs.writeFileSync(path.join(f.root, 'ep93', 'weekly-scorecard-2027-02-01-data.json'), JSON.stringify({
+        episode: 'EP93', window: { week_start: '2027-01-26', end: '2027-02-01', expected_full_end: '2027-02-01', completeness: 'full' },
+      }))
+    }
+    if (mode === 'both-absent') {
+      f.removeEp('ep93')
+      f.removeEp('ep95')
+    }
+    f.writeRegistry('ep97')
+    return f
+  }
+  for (const [mode, expectedStart] of [
+    ['both-cancelled', '2027-01-26'],
+    ['both-absent', '2027-01-26'],
+    ['only-0210-cancelled', '2027-02-01'],
+  ]) {
+    const f = makeCase(mode)
+    const r97 = await f.run({ episodeArg: 'ep97', now: new Date('2027-02-16T18:45:00+08:00') })
+    assert.equal(r97.window.week_start, expectedStart, mode)
+    assert.equal(r97.window.end, '2027-02-16', mode)
+    f.setStatus('ep97', 'published')
+    f.setStatus('ep99', 'in_production')
+    f.writeRegistry('ep99')
+    const r99 = await f.run({ episodeArg: 'ep99', now: new Date('2027-02-23T18:45:00+08:00') })
+    assert.equal(r99.window.week_start, '2027-02-16', mode)
+    assert.equal(r99.window.end, '2027-02-23', mode)
+  }
+})
+
+test('測試11 下一次對帳寫死預期答案（不得用被測函式算 expected）', () => {
+  const cases = [
+    ['2027-01-26', '2027-01-26', '2027-02-01'],
+    ['2027-02-02', '2027-02-01', '2027-02-16'],
+    ['2027-03-30', '2027-03-30', '2027-04-02'],
+    ['2027-04-06', '2027-04-02', '2027-04-13'],
+    ['2027-09-21', '2027-09-21', '2027-09-27'],
+    ['2027-09-28', '2027-09-27', '2027-10-05'],
+  ]
+  for (const [nominal, end, expected] of cases) {
+    assert.equal(nextScorecardEnd(nominal, end), expected, `${nominal}/${end}`)
+  }
+  const doubleCancelledRegistry = {
+    episodes: {
+      ep91: { episode: 91, air_date: '2027-01-27', slot_type: 'wed', status: 'published' },
+      ep93: { episode: 93, air_date: '2027-02-03', slot_type: 'wed', status: 'cancelled' },
+      ep95: { episode: 95, air_date: '2027-02-10', slot_type: 'wed', status: 'cancelled' },
+      ep97: { episode: 97, air_date: '2027-02-17', slot_type: 'wed', status: 'planned' },
+    },
+  }
+  assert.equal(
+    nextScorecardEnd('2027-01-26', '2027-01-26', undefined, { registry: doubleCancelledRegistry }),
+    '2027-02-16',
+  )
+  const plannedRegistry = {
+    episodes: {
+      ep91: { episode: 91, air_date: '2027-01-27', slot_type: 'wed', status: 'published' },
+      ep93: { episode: 93, air_date: '2027-02-03', slot_type: 'wed', status: 'planned' },
+    },
+  }
+  assert.equal(
+    nextScorecardEnd('2027-01-26', '2027-01-26', undefined, { registry: plannedRegistry }),
+    '2027-02-01',
+  )
+  const bothAbsentRegistry = {
+    episodes: {
+      ep91: { episode: 91, air_date: '2027-01-27', slot_type: 'wed', status: 'published' },
+      ep97: { episode: 97, air_date: '2027-02-17', slot_type: 'wed', status: 'planned' },
+    },
+  }
+  assert.equal(
+    nextScorecardEnd('2027-01-26', '2027-01-26', undefined, { registry: bothAbsentRegistry }),
+    '2027-02-16',
+  )
+  const onlyNoTradingRegistered = {
+    episodes: {
+      ep93: { episode: 93, air_date: '2027-02-03', slot_type: 'wed', status: 'published' },
+      ep95: { episode: 95, air_date: '2027-02-10', slot_type: 'wed', status: 'planned' },
+    },
+  }
+  assert.equal(
+    nextScorecardEnd('2027-02-02', '2027-02-01', undefined, { registry: onlyNoTradingRegistered }),
+    '2027-02-16',
+  )
+  // M1: 01-27 有集、02-03 缺集、02-10 cancelled，有無補登 02-17 都必須回 2027-02-16。
+  const mixedWithout0217 = {
+    episodes: {
+      ep91: { episode: 91, air_date: '2027-01-27', slot_type: 'wed', status: 'published' },
+      ep95: { episode: 95, air_date: '2027-02-10', slot_type: 'wed', status: 'cancelled' },
+    },
+  }
+  const mixedWith0217 = {
+    episodes: {
+      ...mixedWithout0217.episodes,
+      ep97: { episode: 97, air_date: '2027-02-17', slot_type: 'wed', status: 'planned' },
+    },
+  }
+  assert.equal(
+    nextScorecardEnd('2027-01-26', '2027-01-26', undefined, { registry: mixedWithout0217 }),
+    '2027-02-16',
+  )
+  assert.equal(
+    nextScorecardEnd('2027-01-26', '2027-01-26', undefined, { registry: mixedWith0217 }),
+    '2027-02-16',
+  )
+})
+
+test('t11 r1 M2：isIsoDate 複用 calendar-date.mjs 正本 assertIsoDate（拒絕陣列與無效日期）', () => {
+  assert.equal(isIsoDate('2027-02-01'), true)
+  assert.equal(isIsoDate(['2027-02-01']), false)
+  assert.equal(isIsoDate('2027-02-30'), false)
+})
+
+test('t11 r1 m1：平常沒有休市的週收據 window 欄位與 d8fb32d3 一致（不含 nominal_tuesday）', async t => {
+  const f = fixture(t)
+  const receipt = await f.run({ episodeArg: 'ep53', now })
+  assert.equal(receipt.status, 'CARD_READY')
+  assert.deepEqual(Object.keys(receipt.window), ['week_start', 'end', 'label'])
+})
+
+test('t11 r1 m2：休市表期末倒退時必須拋錯，不得當作無交易週跨過', t => {
+  const f = setupScheduleFixture(t, [
+    { ep: 'ep91', air_date: '2027-01-27', status: 'published' },
+    { ep: 'ep93', air_date: '2027-02-03', status: 'published' },
+    { ep: 'ep95', air_date: '2027-02-10', status: 'published' },
+    { ep: 'ep97', air_date: '2027-02-17', status: 'in_production' },
+  ], { ep: 'ep89', air_date: '2027-01-20', week_start: '2027-01-12', end: '2027-01-19' })
+  fs.writeFileSync(path.join(f.root, 'ep91', 'weekly-scorecard-2027-01-26-data.json'), JSON.stringify({
+    episode: 'EP91', window: { week_start: '2027-01-19', end: '2027-01-26', expected_full_end: '2027-01-26', completeness: 'full' },
+  }))
+  fs.writeFileSync(path.join(f.root, 'ep93', 'weekly-scorecard-2027-02-01-data.json'), JSON.stringify({
+    episode: 'EP93', window: { week_start: '2027-01-26', end: '2027-02-01', expected_full_end: '2027-02-01', completeness: 'full' },
+  }))
+  const reg = { episodes: f.episodes }
+  const backwardsClosure = (day) => {
+    if (day === '2027-02-02') return { last_complete_session: '2027-02-01', reason: '正常春節前' }
+    if (day === '2027-02-09') return { last_complete_session: '2027-01-29', reason: '合成倒退錯誤' }
+    return null
+  }
+  assert.throws(
+    () => resolveScorecardWindow({ root: f.root, episodeArg: 'ep95', registry: reg, closureFor: backwardsClosure }),
+    /晚於期末/,
+  )
+  assert.throws(
+    () => resolveScorecardWindow({ root: f.root, episodeArg: 'ep97', registry: reg, closureFor: backwardsClosure }),
+    /休市表期末倒退/,
+  )
+  // t11 r2 m1：nextScorecardEnd 往後算同樣不得跳過倒退日期（有無 registry 都要拋錯）。
+  assert.throws(
+    () => nextScorecardEnd('2027-02-02', '2027-02-01', backwardsClosure),
+    /休市表期末倒退/,
+  )
+  assert.throws(
+    () => nextScorecardEnd('2027-02-02', '2027-02-01', backwardsClosure, { registry: reg }),
+    /休市表期末倒退/,
+  )
+})
+
+test('t11 r2 M3：allowOwnBootstrap 複用 loadScorecardData 驗證集號與檔名期末', t => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'scorecard-bootstrap-'))
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }))
+  fs.mkdirSync(path.join(base, 'ep51'))
+  const reg = {
+    episodes: {
+      ep51: { episode: 51, air_date: '2026-09-02', slot_type: 'wed', status: 'in_production' },
+    },
+  }
+  fs.writeFileSync(
+    path.join(base, 'ep51', 'weekly-scorecard-2026-09-01-data.json'),
+    JSON.stringify({ episode: 'EP99', window: { week_start: '2026-08-25', end: '2026-09-01' } }),
+  )
+  assert.throws(
+    () => resolveScorecardWindow({ root: base, episodeArg: 'ep51', registry: reg, allowOwnBootstrap: true }),
+    /episode=.*EP99/,
+  )
+  fs.writeFileSync(
+    path.join(base, 'ep51', 'weekly-scorecard-2026-09-01-data.json'),
+    JSON.stringify({ episode: 'EP51', window: { week_start: '2026-08-25', end: '2026-08-31' } }),
+  )
+  assert.throws(
+    () => resolveScorecardWindow({ root: base, episodeArg: 'ep51', registry: reg, allowOwnBootstrap: true }),
+    /檔名截止日 2026-09-01/,
+  )
+})
+
+test('t11 r1 m3：第一張前卡即使帶 expected_full_end 也仍須通過七日窗檢查', t => {
+  const f = setupScheduleFixture(t, [
+    { ep: 'ep159', air_date: '2027-09-22', status: 'in_production' },
+  ], { ep: 'ep157', air_date: '2027-09-15', week_start: '2027-09-08', end: '2027-09-14' })
+  f.writeRegistry('ep159')
+  assert.throws(
+    () => resolveScorecardWindow({ root: f.root, episodeArg: 'ep159' }),
+    /不連續/,
+  )
+})
+
+test('測試4 週二 18:45 製卡入口缺官方收盤時失敗，不產出原料、圖片與成功收據', async t => {
+  const f = fixture(t)
+  await assert.rejects(
+    runWeeklyScorecard({
+      root: f.root,
+      episodeArg: 'ep53',
+      mode: 'prepare',
+      now: new Date('2026-09-08T18:45:00+08:00'),
+      execute: async (_, script) => {
+        if (script === 'collect-weekly-scorecard.mjs') throw new Error('官方收盤缺件')
+        throw new Error(`不應呼叫 ${script}`)
+      },
+      inspect: async () => { throw new Error('不應呼叫 inspect') },
+    }),
+    /官方收盤缺件/,
+  )
+  const epDir = path.join(f.root, 'ep53')
+  assert.equal(fs.readdirSync(epDir).some((name) => /^weekly-scorecard-.*-data\.json$/u.test(name)), false)
+  assert.equal(fs.existsSync(path.join(epDir, '每週對帳單')), false)
+  assert.equal(fs.existsSync(path.join(epDir, 'weekly-scorecard-delivery.json')), false)
+})
+
+test('測試12 產製日判斷看標稱週二（02-01拒絕、02-02可產、02-09無交易exit 0）', async t => {
+  const f = setupScheduleFixture(t, [
+    { ep: 'ep91', air_date: '2027-01-27', status: 'published' },
+    { ep: 'ep93', air_date: '2027-02-03', status: 'in_production' },
+    { ep: 'ep95', air_date: '2027-02-10', status: 'planned' },
+  ], { ep: 'ep89', air_date: '2027-01-20', week_start: '2027-01-12', end: '2027-01-19' })
+  fs.writeFileSync(path.join(f.root, 'ep91', 'weekly-scorecard-2027-01-26-data.json'), JSON.stringify({
+    episode: 'EP91', window: { week_start: '2027-01-19', end: '2027-01-26', expected_full_end: '2027-01-26', completeness: 'full' },
+  }))
+  f.writeRegistry('ep93')
+  assert.throws(() => resolveWindow(f.root, 'ep93', new Date('2027-02-01T18:45:00+08:00')), /18:30|產製日/)
+  const win = resolveWindow(f.root, 'ep93', new Date('2027-02-02T18:45:00+08:00'))
+  assert.equal(win.nominalTuesday, '2027-02-02')
+  assert.equal(win.end, '2027-02-01')
+  const r93 = await f.run({ episodeArg: 'ep93', now: new Date('2027-02-02T18:45:00+08:00') })
+  assert.equal(r93.status, 'CARD_READY')
+  f.setStatus('ep93', 'published')
+  f.setStatus('ep95', 'in_production')
+  f.writeRegistry('ep95')
+  const r95 = await f.run({ episodeArg: 'ep95', now: new Date('2027-02-09T18:45:00+08:00') })
+  assert.equal(r95.status, SCORECARD_NO_TRADING_WEEK)
 })

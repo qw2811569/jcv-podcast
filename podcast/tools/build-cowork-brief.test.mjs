@@ -4200,7 +4200,7 @@ function r059BriefFixture(t, fallback = false) {
   selectTranscript({ podcastDir: fixture.root, episode: 'ep50', path: 'ep50/EP50.txt', sha256: sha256File(path.join(fixture.root, 'ep50/EP50.txt')), reason: 'fixture selected transcript', selectedBy: 'test' })
   fs.copyFileSync(path.join(import.meta.dirname, '../course-transfer-current.md'), path.join(fixture.root, 'course-transfer-current.md'))
   const projection = projectionFixture(t, { airDate: '2026-09-09', baseline: '2026-09-04', sessions: ['2026-09-07', '2026-09-08', '2026-09-09'], fallback })
-  for (const relative of ['tools', 'data/raw']) fs.cpSync(path.join(projection.root, relative), path.join(fixture.root, relative), { recursive: true })
+  for (const relative of ['tools', 'data/raw', 'data/official-empty-means-zero-fields.json']) fs.cpSync(path.join(projection.root, relative), path.join(fixture.root, relative), { recursive: true })
   fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(fixture.root, 'node_modules'))
   for (const name of ['market-pack.json', 'recording-market-pack.json', 'sector-board.json']) {
     const source = path.join(projection.root, 'ep63', name)
@@ -4554,7 +4554,7 @@ function jp104WednesdayNovFixture(t) {
   fs.copyFileSync(path.join(import.meta.dirname, '../course-transfer-current.md'), path.join(root, 'course-transfer-current.md'))
   // R059 market／sector 原料：合成週窗，再把 11/23 TWSE 列與四份證據換成 11/23 凍結原件。
   const projection = projectionFixture(t, { airDate: AIR, baseline: '2026-11-20', sessions: ['2026-11-23', '2026-11-24', '2026-11-25'] })
-  for (const relative of ['tools', 'data/raw']) fs.cpSync(path.join(projection.root, relative), path.join(root, relative), { recursive: true })
+  for (const relative of ['tools', 'data/raw', 'data/official-empty-means-zero-fields.json']) fs.cpSync(path.join(projection.root, relative), path.join(root, relative), { recursive: true })
   fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(root, 'node_modules'))
   fs.copyFileSync(path.join(import.meta.dirname, '../data/flow-tolerance-calibration.json'), path.join(root, 'data/flow-tolerance-calibration.json'))
   const real = jp104BuildPack(t, jp104LoadParts())
@@ -4834,4 +4834,25 @@ test('EP78 PARTIAL＋research_documents_gap_evidence：暫時性下載失敗仍�
   assert.deepEqual(ctx.document_index.gaps, [
     { stock_id: '3037', mops_filename: '303720260903M001.pdf', reason: 'PDF_HTTP_503' },
   ])
+})
+
+test('JP-127 無交易週週三 brief：改綁 weekly-scorecard-delivery.json 且附說明，缺收據仍失敗', (t) => {
+  const f = makeWedFixture(t)
+  fs.unlinkSync(path.join(f.root, 'ep51/weekly-scorecard-2026-09-08-data.json'))
+  // 無收據也無資料 JSON：照舊失敗。
+  assert.throws(
+    () => buildCoworkBrief({ podcastDir: f.root, episodeArg: 'ep51', phase: 'research', trackingUniverseAuthority: 'canonical' }),
+    /weekly_scorecard canonical data/,
+  )
+  // 寫入 NO_TRADING_WEEK 收據：改綁收據並附上無交易說明。
+  writeJson(path.join(f.root, 'ep51/weekly-scorecard-delivery.json'), {
+    status: 'NO_TRADING_WEEK',
+    episode: 'ep51',
+    reason: '本週沒有交易日，沒有新的對帳單',
+    window: { nominal_tuesday: '2026-09-08', week_start: '2026-09-01', end: '2026-09-01' },
+  })
+  const brief = buildCoworkBrief({ podcastDir: f.root, episodeArg: 'ep51', phase: 'research', trackingUniverseAuthority: 'canonical' })
+  const weeklyInput = brief.required_inputs.find((item) => item.role === 'weekly_scorecard')
+  assert.equal(weeklyInput?.path, 'ep51/weekly-scorecard-delivery.json')
+  assert.ok(brief.guardrails.source_policy.some((line) => line.includes('本週沒有交易日，沒有新的對帳單')))
 })

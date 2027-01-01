@@ -465,7 +465,17 @@ class Fixtures(unittest.TestCase):
     def test_calendar_profile_is_exact_canonical_projection(self):
         raw=ROOT/'podcast/tools/fixtures/dev-channel-holidaySchedule-2026.json'
         exported=mirror.helper('calendar-profile',raw,'')
-        self.assertEqual(exported,json.loads(m.DEFAULT_CALENDAR.read_bytes()))
+        stored=json.loads(m.DEFAULT_CALENDAR.read_bytes())
+        emergency_doc=json.loads((ROOT/'podcast/tools/lib/emergency-closures.json').read_bytes())
+        emergency_2026={d for d in emergency_doc['closures'] if d.startswith('2026-')}
+        self.assertEqual({k:v for k,v in exported.items() if k!='non_trading_dates'},
+                         {k:v for k,v in stored.items() if k!='non_trading_dates'})
+        exported_days=set(exported['non_trading_dates'])
+        stored_days=set(stored['non_trading_dates'])
+        self.assertTrue(stored_days<=exported_days)
+        self.assertTrue(emergency_2026<=exported_days)
+        # 年度表原件不改；兩邊差異必須剛好等於臨時停市表裡尚未列在年度表的日子，多一天少一天都紅。
+        self.assertEqual(exported_days-stored_days, emergency_2026-stored_days)
         self.assertEqual(exported['canonical_sha256'],mirror.digest(raw.read_bytes()))
         base=ROOT/'podcast/tools/fixtures/twse-holiday-schedule'
         by_year=mirror.helper('calendar-profile',base/'year-2026.json','')

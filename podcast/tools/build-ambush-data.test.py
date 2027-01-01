@@ -42,7 +42,7 @@ def make_inc_html(rows, financial=False, heading=''):
 
 
 def make_fake_fetcher(state):
-    """Fake HTTP endpoint router using synthetic codes 9901..9905 only."""
+    """Fake HTTP endpoint router using synthetic codes 9991..9993 only."""
     def fetcher(url, data=None, headers=None, timeout=30.0):
         state['calls'].append((url, data.decode('utf-8') if data else ''))
         if url in state.get('fail_urls', set()):
@@ -89,7 +89,7 @@ def make_fake_fetcher(state):
             if ymd in state.get('fail_id', set()):
                 raise RuntimeError('tpex insti failed')
             fields = ['代號'] + [f'c{i}' for i in range(1, 23)] + ['三大法人合計買賣超股數']
-            row = ['9905'] + ['0'] * 22 + ['0']
+            row = ['9993'] + ['0'] * 22 + ['0']
             row[10] = '5000'; row[13] = '2000'; row[22] = '0'; row[23] = '7000'
             return json.dumps({'date': ymd, 'tables': [{'fields': fields, 'data': [row]}]}, ensure_ascii=False).encode('utf-8')
 
@@ -97,32 +97,32 @@ def make_fake_fetcher(state):
             if state.get('bad_roster_schema'):
                 return json.dumps([{'wrong': 'col'}], ensure_ascii=False).encode('utf-8')
             return json.dumps([
-                {'公司代號': '9901', '公司簡稱': '甲測電'},
-                {'公司代號': '9902', '公司簡稱': '乙測科'},
+                {'公司代號': '9991', '公司簡稱': '甲測電'},
+                {'公司代號': '9992', '公司簡稱': '乙測科'},
                 {'公司代號': '9903', '公司簡稱': '丙測工'},
-                {'公司代號': '9904', '公司簡稱': '丁測金'},
+                {'公司代號': '9990', '公司簡稱': '丁測金'},
             ], ensure_ascii=False).encode('utf-8')
 
         if 't187ap03_O' in url:
             return json.dumps([
-                {'SecuritiesCompanyCode': '9905', 'CompanyAbbreviation': '戊測櫃'},
+                {'SecuritiesCompanyCode': '9993', 'CompanyAbbreviation': '戊測櫃'},
             ], ensure_ascii=False).encode('utf-8')
 
         if 't187ap05_L' in url:
             ym = state.get('rev_ym', '11511')
             return json.dumps([
-                {'資料年月': ym, '公司代號': '9901', '產業別': '測試電', '營業收入-當月營收': '120000',
+                {'資料年月': ym, '公司代號': '9991', '產業別': '測試電', '營業收入-當月營收': '120000',
                  '營業收入-去年當月營收': '100000', '累計營業收入-當月累計營收': '1200000', '累計營業收入-去年累計營收': '1000000', '備註': '-'},
-                {'資料年月': ym, '公司代號': '9902', '產業別': '測試電', '營業收入-當月營收': '80000',
+                {'資料年月': ym, '公司代號': '9992', '產業別': '測試電', '營業收入-當月營收': '80000',
                  '營業收入-去年當月營收': '80000', '累計營業收入-當月累計營收': '800000', '累計營業收入-去年累計營收': '800000', '備註': '-'},
-                {'資料年月': ym, '公司代號': '9904', '產業別': '金融業', '營業收入-當月營收': '50000',
+                {'資料年月': ym, '公司代號': '9990', '產業別': '金融業', '營業收入-當月營收': '50000',
                  '營業收入-去年當月營收': '45000', '累計營業收入-當月累計營收': '500000', '累計營業收入-去年累計營收': '450000', '備註': '-'},
             ], ensure_ascii=False).encode('utf-8')
 
         if 't187ap05_O' in url:
             ym = state.get('rev_ym', '11511')
             return json.dumps([
-                {'資料年月': ym, '公司代號': '9905', '產業別': '測試櫃', '營業收入-當月營收': '30000',
+                {'資料年月': ym, '公司代號': '9993', '產業別': '測試櫃', '營業收入-當月營收': '30000',
                  '營業收入-去年當月營收': '25000', '累計營業收入-當月累計營收': '300000', '累計營業收入-去年累計營收': '250000', '備註': '-'},
             ], ensure_ascii=False).encode('utf-8')
 
@@ -138,7 +138,7 @@ def make_fake_fetcher(state):
                 'data': [],
             }, ensure_ascii=False).encode('utf-8')
         if 'TWT48U' in url:
-            return json.dumps({'stat': 'OK', 'data': [['115/12/29', '9902', '乙測科', '息', '0', '0', '0', '1.5']]}, ensure_ascii=False).encode('utf-8')
+            return json.dumps({'stat': 'OK', 'data': [['115/12/29', '9992', '乙測科', '息', '0', '0', '0', '1.5']]}, ensure_ascii=False).encode('utf-8')
         if 'tpex_exright_prepost' in url:
             return json.dumps([], ensure_ascii=False).encode('utf-8')
         if 't187ap41_L' in url or 't187ap41_O' in url:
@@ -151,9 +151,9 @@ def make_fake_fetcher(state):
         if 'ajax_t100sb02_1' in url:
             q = urllib.parse.parse_qs(data.decode('utf-8'))
             if state.get('conf_wrong_month') and q.get('TYPEK', [''])[0] == 'sii':
-                return '<html><h3>115年11月</h3><table><tr><td>9901</td><td>甲測電</td><td>115/11/10</td><td>14:00</td><td>線上</td><td>舊月份</td></tr></table></html>'.encode('utf-8')
+                return '<html><h3>115年11月</h3><table><tr><td>9991</td><td>甲測電</td><td>115/11/10</td><td>14:00</td><td>線上</td><td>舊月份</td></tr></table></html>'.encode('utf-8')
             if q.get('TYPEK', [''])[0] == 'sii':
-                return '<html><h3>115年12月</h3><table><tr><td>9901</td><td>甲測電</td><td>115/12/29</td><td>14:00</td><td>線上</td><td>營運說明</td></tr></table></html>'.encode('utf-8')
+                return '<html><h3>115年12月</h3><table><tr><td>9991</td><td>甲測電</td><td>115/12/29</td><td>14:00</td><td>線上</td><td>營運說明</td></tr></table></html>'.encode('utf-8')
             if state.get('conf_blank_otc'):
                 return '<html><table></table></html>'.encode('utf-8')
             return '<html><div>查無資料</div></html>'.encode('utf-8')
@@ -169,7 +169,7 @@ def make_fake_fetcher(state):
                 'fields': ['編號', '公布日期', '證券代號', '證券名稱', '累計', '處置條件', '處置起迄時間', '處置措施', '處置內容', '備註'],
                 'data': [
                     [1, '115/12/18', '099999', '甲測權證01', 1, '連續三次', '115/12/21～115/12/28', '第一次處置', '約每二分鐘撮合一次', ''],
-                    [2, '115/12/17', '9902', '乙測科', 1, '連續三次', '115/12/18～115/12/24', '第一次處置', '約每二分鐘撮合一次', ''],
+                    [2, '115/12/17', '9992', '乙測科', 1, '連續三次', '115/12/18～115/12/24', '第一次處置', '約每二分鐘撮合一次', ''],
                     [3, '115/12/18', '9903', '丙測工', 1, '連續三次', '115/12/21～115/12/30', '第一次處置', '約每二分鐘撮合一次', ''],
                 ],
             }, ensure_ascii=False).encode('utf-8')
@@ -178,9 +178,9 @@ def make_fake_fetcher(state):
             if state.get('fail_disposal'):
                 raise RuntimeError('disposal unavailable')
             return json.dumps([
-                {'Date': '1151223', 'SecuritiesCompanyCode': '9905', 'CompanyName': '戊測櫃', 'DispositionPeriod': '1151224~1151231', 'DispositionReasons': '連續3個營業日', 'DisposalCondition': '約每25分鐘撮合一次'},
-                {'Date': '1151222', 'SecuritiesCompanyCode': '99051', 'CompanyName': '戊測櫃一', 'DispositionPeriod': '1151223~1151230', 'DispositionReasons': '轉(交)換公司債之標的證券經本中心發布處置', 'DisposalCondition': '約每2分鐘撮合一次'},
-                {'Date': '1151217', 'SecuritiesCompanyCode': '9905', 'CompanyName': '戊測櫃', 'DispositionPeriod': '1151218~1151224', 'DispositionReasons': '連續3個營業日', 'DisposalCondition': '約每2分鐘撮合一次'},
+                {'Date': '1151223', 'SecuritiesCompanyCode': '9993', 'CompanyName': '戊測櫃', 'DispositionPeriod': '1151224~1151231', 'DispositionReasons': '連續3個營業日', 'DisposalCondition': '約每25分鐘撮合一次'},
+                {'Date': '1151222', 'SecuritiesCompanyCode': '99931', 'CompanyName': '戊測櫃一', 'DispositionPeriod': '1151223~1151230', 'DispositionReasons': '轉(交)換公司債之標的證券經本中心發布處置', 'DisposalCondition': '約每2分鐘撮合一次'},
+                {'Date': '1151217', 'SecuritiesCompanyCode': '9993', 'CompanyName': '戊測櫃', 'DispositionPeriod': '1151218~1151224', 'DispositionReasons': '連續3個營業日', 'DisposalCondition': '約每2分鐘撮合一次'},
             ], ensure_ascii=False).encode('utf-8')
 
         if 'ajax_t163sb04' in url:
@@ -197,14 +197,14 @@ def make_fake_fetcher(state):
             hd = '<h3>115年第1季</h3>' if (state.get('inc_wrong_period') and mk == 'sii' and sn == 3) else ('<h3>%d年第%d季</h3>' % (yr, sn))
             if mk == 'sii':
                 html = make_inc_html([
-                    ('9901', '甲測電', str(base * mult), str(30000 * mult), str(12000 * mult)),
-                    ('9902', '乙測科', str(base * mult), str(25000 * mult), str(10000 * mult)),
+                    ('9991', '甲測電', str(base * mult), str(30000 * mult), str(12000 * mult)),
+                    ('9992', '乙測科', str(base * mult), str(25000 * mult), str(10000 * mult)),
                     ('9903', '丙測工', str(base * mult), str(20000 * mult), str(8000 * mult)),
                 ], heading=hd)
                 # append financial table without gross profit column
-                fin_tbl = make_inc_html([('9904', '丁測金', str(50000 * mult), str(15000 * mult))], financial=True, heading=hd)
+                fin_tbl = make_inc_html([('9990', '丁測金', str(50000 * mult), str(15000 * mult))], financial=True, heading=hd)
                 return html + fin_tbl
-            return make_inc_html([('9905', '戊測櫃', str(40000 * mult), str(12000 * mult), str(4000 * mult))], heading=hd)
+            return make_inc_html([('9993', '戊測櫃', str(40000 * mult), str(12000 * mult), str(4000 * mult))], heading=hd)
 
         raise AssertionError('unexpected url: ' + url)
 
@@ -215,18 +215,18 @@ def base_state():
     return {
         'calls': [],
         'twse_prices': {
-            '20261218': [('9901', '甲測電', '100.00'), ('9902', '乙測科', '100.00'), ('9903', '丙測工', '116.50'), ('9904', '丁測金', '50.00')],
-            '20261224': [('9901', '甲測電', '101.50'), ('9902', '乙測科', '103.00'), ('9903', '丙測工', '120.00'), ('9904', '丁測金', '48.25')],
+            '20261218': [('9991', '甲測電', '100.00'), ('9992', '乙測科', '100.00'), ('9903', '丙測工', '116.50'), ('9990', '丁測金', '50.00')],
+            '20261224': [('9991', '甲測電', '101.50'), ('9992', '乙測科', '103.00'), ('9903', '丙測工', '120.00'), ('9990', '丁測金', '48.25')],
         },
         'tpex_prices': {
-            '20261218': [('9905', '戊測櫃', '20.00')],
-            '20261224': [('9905', '戊測櫃', '20.20')],
+            '20261218': [('9993', '戊測櫃', '20.00')],
+            '20261224': [('9993', '戊測櫃', '20.20')],
         },
         't86_trust': {
-            '20261221': {'9901': 1, '9902': 0, '9903': 0, '9904': 0},
-            '20261222': {'9901': 2, '9902': 0, '9903': 0, '9904': 0},
-            '20261223': {'9901': 3, '9902': 0, '9903': 0, '9904': 0},
-            '20261224': {'9901': 4, '9902': 0, '9903': 0, '9904': 0},
+            '20261221': {'9991': 1, '9992': 0, '9903': 0, '9990': 0},
+            '20261222': {'9991': 2, '9992': 0, '9903': 0, '9990': 0},
+            '20261223': {'9991': 3, '9992': 0, '9903': 0, '9990': 0},
+            '20261224': {'9991': 4, '9992': 0, '9903': 0, '9990': 0},
         },
     }
 
@@ -286,34 +286,34 @@ class BuildAmbushDataTest(unittest.TestCase):
             capture_output=True, text=True,
         )
         self.assertEqual(lo_res.returncode, 0, lo_res.stdout + lo_res.stderr)
-        self.assertIn('9901', lo_res.stdout)
+        self.assertIn('9991', lo_res.stdout)
 
         # Check market Decimal buckets & financial missing gross margin
         with (out / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
             mk = {r['代號']: r for r in csv.DictReader(f)}
-        self.assertEqual(mk['9901']['屬於'], '安靜')
-        self.assertEqual(mk['9902']['這週漲跌%'], '3.00')
-        self.assertEqual(mk['9902']['屬於'], '安靜')
+        self.assertEqual(mk['9991']['屬於'], '安靜')
+        self.assertEqual(mk['9992']['這週漲跌%'], '3.00')
+        self.assertEqual(mk['9992']['屬於'], '安靜')
         self.assertEqual(mk['9903']['屬於'], '動能')
-        self.assertEqual(mk['9904']['屬於'], '反轉')
+        self.assertEqual(mk['9990']['屬於'], '反轉')
 
         with (out / '6-選股料-3-財報.csv').open(encoding='utf-8-sig') as f:
             fin_reader = csv.DictReader(f)
             fin = {r['代號']: r for r in fin_reader}
             self.assertIn('2026年11月營收(千元)', fin_reader.fieldnames)
             self.assertIn('2026第三季營收(千元)', fin_reader.fieldnames)
-        self.assertEqual(fin['9904']['2026第三季毛利率%'], '沒有')
-        self.assertIn('金融業', fin['9904']['備註'])
+        self.assertEqual(fin['9990']['2026第三季毛利率%'], '沒有')
+        self.assertIn('金融業', fin['9990']['備註'])
 
         # Run frozen ambush-picks-v1.0.0.py against generated dataset
         picks = {
             '結果': '選股', '誰選的': '寫稿對話', '模型': 'test-model', '本人說好': '還沒', '空手原因': '',
             '候選池': [
-                {'代號': '9901', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': '法說前觀察'},
-                {'代號': '9902', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '同業比較'},
+                {'代號': '9991', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': '法說前觀察'},
+                {'代號': '9992', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '同業比較'},
             ],
             '入選': [{
-                '代號': '9901', '入選理由': '估值穩定且下週法說', '下週催化': '營運說明',
+                '代號': '9991', '入選理由': '估值穩定且下週法說', '下週催化': '營運說明',
                 '催化日期': '2026-12-29', '催化出處': 'https://mopsov.twse.com.tw/mops/web/t100sb02_1',
                 '和同業比': '毛利率高於同業乙測科', '失效條件': '法說下修展望',
             }],
@@ -333,14 +333,14 @@ class BuildAmbushDataTest(unittest.TestCase):
         st_q1 = {
             'calls': [], 'rev_ym': '11504',
             'twse_prices': {
-                '20260515': [('9901', '甲測電', '100.00')],
-                '20260522': [('9901', '甲測電', '101.00')],
+                '20260515': [('9991', '甲測電', '100.00')],
+                '20260522': [('9991', '甲測電', '101.00')],
             },
             'tpex_prices': {
-                '20260515': [('9905', '戊測櫃', '20.00')],
-                '20260522': [('9905', '戊測櫃', '20.50')],
+                '20260515': [('9993', '戊測櫃', '20.00')],
+                '20260522': [('9993', '戊測櫃', '20.50')],
             },
-            't86_trust': {f'202605{d}': {'9901': 1} for d in ('18', '19', '20', '21', '22')},
+            't86_trust': {f'202605{d}': {'9991': 1} for d in ('18', '19', '20', '21', '22')},
         }
         out_q1 = self.root / 'data-q1'
         mod.build_ambush_data(
@@ -370,7 +370,7 @@ class BuildAmbushDataTest(unittest.TestCase):
         self.assertEqual((t86_last_1, id_last_1), (1, 1))
 
         # Revise last-day T86 trust flow and run again with SAME cache_dir
-        st['t86_trust']['20261224']['9901'] = 99
+        st['t86_trust']['20261224']['9991'] = 99
         m2 = mod.build_ambush_data(
             air_date='2026-12-25', out_dir=self.root / 'run2', cache_dir=cache,
             holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
@@ -388,7 +388,7 @@ class BuildAmbushDataTest(unittest.TestCase):
         self.assertNotEqual(hist_src['抓取時間'], '2026-12-24T21:17:00+08:00')
         with (self.root / 'run2/6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
             mk2 = {r['代號']: r for r in csv.DictReader(f)}
-        self.assertEqual(mk2['9901']['投信買賣超(張)'], str(1 + 2 + 3 + 99))
+        self.assertEqual(mk2['9991']['投信買賣超(張)'], str(1 + 2 + 3 + 99))
 
     def test_optional_failures_write_missing_and_required_close_fails_closed(self):
         st = base_state()
@@ -405,12 +405,12 @@ class BuildAmbushDataTest(unittest.TestCase):
         self.assertFalse((out / '6-選股料-4-重大公告.csv').exists())
         with (out / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
             mk = {r['代號']: r for r in csv.DictReader(f)}
-        self.assertEqual(mk['9901']['外資買賣超(張)'], '沒有')
-        self.assertEqual(mk['9901']['投信買賣超(張)'], '沒有')
-        self.assertEqual(mk['9901']['自營商買賣超(張)'], '沒有')
-        self.assertEqual(mk['9901']['三大法人合計(張)'], '沒有')
-        self.assertEqual(mk['9901']['投信每日(張)'], '1 2 3 沒有')
-        self.assertEqual(mk['9905']['外資買賣超(張)'], '20')
+        self.assertEqual(mk['9991']['外資買賣超(張)'], '沒有')
+        self.assertEqual(mk['9991']['投信買賣超(張)'], '沒有')
+        self.assertEqual(mk['9991']['自營商買賣超(張)'], '沒有')
+        self.assertEqual(mk['9991']['三大法人合計(張)'], '沒有')
+        self.assertEqual(mk['9991']['投信每日(張)'], '1 2 3 沒有')
+        self.assertEqual(mk['9993']['外資買賣超(張)'], '20')
         t86_src = next(s for s in m['sources'] if s['欄位'] == '上市三大法人 2026-12-24')
         self.assertEqual(t86_src['狀態'], 'failed')
         self.assertIn('原因', t86_src)
@@ -662,14 +662,14 @@ console.log('OK')
         st27 = {
             'calls': [],
             'twse_prices': {
-                '20261224': [('9901', '甲測電', '100.00')],
-                '20261231': [('9901', '甲測電', '101.00')],
+                '20261224': [('9991', '甲測電', '100.00')],
+                '20261231': [('9991', '甲測電', '101.00')],
             },
             'tpex_prices': {
-                '20261224': [('9905', '戊測櫃', '20.00')],
-                '20261231': [('9905', '戊測櫃', '20.20')],
+                '20261224': [('9993', '戊測櫃', '20.00')],
+                '20261231': [('9993', '戊測櫃', '20.20')],
             },
-            't86_trust': {f'202612{d}': {'9901': 1} for d in ('28', '29', '30', '31')},
+            't86_trust': {f'202612{d}': {'9991': 1} for d in ('28', '29', '30', '31')},
         }
         out27 = self.root / 'fix6-2027'
         m27 = mod.build_ambush_data(
@@ -1051,11 +1051,11 @@ console.log('OK')
         g1 = (out1 / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
         self.assertIn('| 代號 | 名稱 | 市場 | 處置期間 | 撮合 |', g1)
         self.assertIn('| 9903 | 丙測工 | 上市 | 12/21 到 12/30 | 約每 2 分鐘 |', g1)
-        self.assertIn('| 9905 | 戊測櫃 | 上櫃 | 12/24 到 12/31 | 約每 25 分鐘 |', g1)
+        self.assertIn('| 9993 | 戊測櫃 | 上櫃 | 12/24 到 12/31 | 約每 25 分鐘 |', g1)
         self.assertNotIn('099999', g1)
-        self.assertNotIn('99051', g1)
-        self.assertNotIn('| 9902 |', g1)
-        self.assertLess(g1.index('| 9903 |'), g1.index('| 9905 |'))
+        self.assertNotIn('99931', g1)
+        self.assertNotIn('| 9992 |', g1)
+        self.assertLess(g1.index('| 9903 |'), g1.index('| 9993 |'))
 
         # 3. Second run (feed_number=2): current quarter fails -> cached_fallback with timestamp; punish bad title -> 缺件
         st2 = base_state()
@@ -1151,14 +1151,14 @@ console.log('OK')
             st = {
                 'calls': [],
                 'twse_prices': {
-                    '20261231': [('9901', '甲測電', '100.00'), ('9903', '丙測工', '50.00')],
-                    '20270108': [('9901', '甲測電', '101.00'), ('9903', '丙測工', '50.50')],
+                    '20261231': [('9991', '甲測電', '100.00'), ('9903', '丙測工', '50.00')],
+                    '20270108': [('9991', '甲測電', '101.00'), ('9903', '丙測工', '50.50')],
                 },
                 'tpex_prices': {
-                    '20261231': [('9905', '戊測櫃', '20.00')],
-                    '20270108': [('9905', '戊測櫃', '20.20')],
+                    '20261231': [('9993', '戊測櫃', '20.00')],
+                    '20270108': [('9993', '戊測櫃', '20.20')],
                 },
-                't86_trust': {f'2027010{d}': {'9901': 1} for d in ('4', '5', '6', '7', '8')},
+                't86_trust': {f'2027010{d}': {'9991': 1} for d in ('4', '5', '6', '7', '8')},
                 'punish_override': {
                     'stat': 'OK',
                     'title': f'公布處置有價證券資訊 ({punish_roc_date} 至 116/01/15)\n資訊更新日期：{punish_roc_date}',
@@ -1442,9 +1442,9 @@ console.log('OK')
         )
         with (out_part / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
             mk_rows = {r['代號']: r for r in csv.DictReader(f)}
-        self.assertEqual(mk_rows['9901']['外資買賣超(張)'], '沒有')
-        self.assertEqual(mk_rows['9901']['外資每日(張)'], '10 10 10 沒有')
-        self.assertEqual(mk_rows['9901']['投信每日(張)'], '1 2 3 沒有')
+        self.assertEqual(mk_rows['9991']['外資買賣超(張)'], '沒有')
+        self.assertEqual(mk_rows['9991']['外資每日(張)'], '10 10 10 沒有')
+        self.assertEqual(mk_rows['9991']['投信每日(張)'], '1 2 3 沒有')
         g_part = (out_part / '6-選股料-0-先看說明.md').read_text(encoding='utf-8')
         self.assertIn('上市三大法人缺 12/24（四），證交所大約 16:15 後才公布', g_part)
         self.assertIn('每日欄已有 12/21 到 12/23', g_part)
@@ -1452,11 +1452,11 @@ console.log('OK')
         picks_path.write_text(json.dumps({
             '結果': '選股', '誰選的': '寫稿對話', '模型': 'test', '本人說好': '還沒', '空手原因': '',
             '候選池': [
-                {'代號': '9901', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': '法說'},
-                {'代號': '9902', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '同業'},
+                {'代號': '9991', '怎麼找到的': '下週有法說或公告', '完整研究過': '是', '原因': '法說'},
+                {'代號': '9992', '怎麼找到的': '同一條供應鏈', '完整研究過': '是', '原因': '同業'},
             ],
             '入選': [{
-                '代號': '9901', '入選理由': '測試', '下週催化': '線上法說', '催化日期': '2026-12-29',
+                '代號': '9991', '入選理由': '測試', '下週催化': '線上法說', '催化日期': '2026-12-29',
                 '催化出處': 'https://example.test/ev1', '和同業比': '穩定', '失效條件': '下修',
             }],
         }, ensure_ascii=False), encoding='utf-8')
@@ -2951,6 +2951,601 @@ class JP99Refetch1617Test(unittest.TestCase):
                 self.assertEqual(wr.returncode, 0, wr.stdout + wr.stderr)
                 card = json.loads((out_w / '偷偷埋伏-圖卡.json').read_text(encoding='utf-8'))[0]
                 self.assertEqual((card['f_week'], card['t_week'], card['f'], card['t']), (exp_fw, exp_tw, exp_f, exp_t))
+
+
+class JP125PythonCutoverTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def test_cash_dividend_blank_vs_pure_right_vs_explicit_zero(self):
+        from decimal import Decimal
+        self.assertEqual(mod.format_cash_dividend(None, '除息'), '待公告')
+        self.assertEqual(mod.format_cash_dividend(None, '息'), '待公告')
+        self.assertEqual(mod.format_cash_dividend(None, '除權息'), '待公告')
+        self.assertEqual(mod.format_cash_dividend(None, '權息'), '待公告')
+        self.assertEqual(mod.format_cash_dividend(None, '除權'), '0')
+        self.assertEqual(mod.format_cash_dividend(None, '權'), '0')
+        self.assertEqual(mod.format_cash_dividend(Decimal('0'), '除息'), '0')
+        self.assertEqual(mod.format_cash_dividend(Decimal('0.00'), '息'), '0')
+        self.assertEqual(mod.format_cash_dividend(Decimal('2.50'), '除息'), '2.5')
+
+        st = base_state()
+        st['twse_prices']['20261218'].append(('9999', '假股甲', '100.00'))
+        st['twse_prices']['20261224'].append(('9999', '假股甲', '101.00'))
+        st['tpex_prices']['20261218'] = [
+            ('9998', '假股乙', '50.00'),
+            ('9997', '假股丙', '40.00'),
+            ('9996', '假股丁', '30.00'),
+            ('9995', '假股戊', '20.00'),
+            ('9994', '假股己', '25.00'),
+        ]
+        st['tpex_prices']['20261224'] = [
+            ('9998', '假股乙', '50.50'),
+            ('9997', '假股丙', '40.50'),
+            ('9996', '假股丁', '30.50'),
+            ('9995', '假股戊', '20.50'),
+            ('9994', '假股己', '25.50'),
+        ]
+        base_fetch = make_fake_fetcher(st)
+
+        def fetcher(url, data=None, headers=None, timeout=30.0):
+            if 'TWT48U' in url:
+                return json.dumps({
+                    'stat': 'OK',
+                    'date': '20261224',
+                    'data': [
+                        ['115/12/29', '9991', '甲測電', '息', '', '0', '0', ''],
+                        ['115/12/29', '9992', '乙測科', '權', '10', '0', '0', ''],
+                        ['115/12/29', '9999', '假股甲', '息', '0', '0', '0', '0'],
+                    ],
+                }, ensure_ascii=False).encode('utf-8')
+            if 'tpex_exright_prepost' in url:
+                return json.dumps([
+                    {'Date': '1151224', 'ExRrightsExDividendDate': '115/12/29', 'SecuritiesCompanyCode': '9998',
+                     'ExRrightsExDividend': '除息', 'CashDividend': '', 'StockDividendRatio': '', 'SubscriptionRatioToNewSharesIssued': ''},
+                    {'Date': '1151224', 'ExRrightsExDividendDate': '115/12/29', 'SecuritiesCompanyCode': '9997',
+                     'ExRrightsExDividend': '除權息', 'CashDividend': '  ', 'StockDividendRatio': '1.0', 'SubscriptionRatioToNewSharesIssued': ''},
+                    {'Date': '1151224', 'ExRrightsExDividendDate': '115/12/29', 'SecuritiesCompanyCode': '9996',
+                     'ExRrightsExDividend': '除權', 'CashDividend': '', 'StockDividendRatio': '1.5', 'SubscriptionRatioToNewSharesIssued': '0'},
+                    {'Date': '1151224', 'ExRrightsExDividendDate': '115/12/29', 'SecuritiesCompanyCode': '9995',
+                     'ExRrightsExDividend': '除息', 'CashDividend': '0', 'StockDividendRatio': '0', 'SubscriptionRatioToNewSharesIssued': '0'},
+                    {'Date': '1151224', 'ExRrightsExDividendDate': '115/12/29', 'SecuritiesCompanyCode': '9994',
+                     'ExRrightsExDividend': '除息', 'CashDividend': '2.50', 'StockDividendRatio': '0', 'SubscriptionRatioToNewSharesIssued': '0'},
+                ], ensure_ascii=False).encode('utf-8')
+            return base_fetch(url, data=data, headers=headers, timeout=timeout)
+
+        out = self.root / 'cash-div'
+        mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out, cache_dir=self.root / 'cash-div-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=fetcher, sleep=lambda _: None,
+            now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+        )
+        with (out / '6-選股料-2-下週事件.csv').open(encoding='utf-8-sig') as f:
+            ev = {r['代號']: r['內容'] for r in csv.DictReader(f) if r['事件'] == '除權息'}
+        self.assertIn('現金股利 待公告', ev['9991'])
+        self.assertIn('現金股利 待公告；無償配股率 10', ev['9992'])
+        self.assertIn('現金股利 0', ev['9999'])
+        self.assertIn('現金股利 待公告；無償配股率 0；現金增資配股率 0', ev['9998'])
+        self.assertIn('現金股利 待公告；無償配股率 1；現金增資配股率 0', ev['9997'])
+        self.assertIn('現金股利 0；無償配股率 1.5；現金增資配股率 0', ev['9996'])
+        self.assertIn('現金股利 0；無償配股率 0；現金增資配股率 0', ev['9995'])
+        self.assertIn('現金股利 2.5；無償配股率 0；現金增資配股率 0', ev['9994'])
+
+    def test_extracted_one_copy_helpers(self):
+        from decimal import Decimal
+        # F13 / F14
+        self.assertEqual(mod.roc_to_ad(115), 2026)
+        self.assertEqual(mod.roc_to_ad('116'), 2027)
+        self.assertEqual(mod.ad_to_roc(2026), 115)
+        self.assertEqual(mod.ad_to_roc(2027), 116)
+        # F07
+        mod.verify_insti_total(Decimal('10'), Decimal('5'), Decimal('1'), Decimal('15'), 'T86 ', '9999', '2026-12-24')
+        with self.assertRaisesRegex(ValueError, r'T86 三大法人加總不合：9999 2026-12-24'):
+            mod.verify_insti_total(Decimal('10'), Decimal('5'), Decimal('1'), Decimal('14'), 'T86 ', '9999', '2026-12-24')
+        with self.assertRaisesRegex(ValueError, r'上櫃法人三大法人加總不合：9998 2026-12-24'):
+            mod.verify_insti_total(Decimal('10'), Decimal('5'), Decimal('1'), Decimal('18'), '上櫃法人', '9998', '2026-12-24')
+        # F06
+        self.assertFalse(mod.week_complete([], set()))
+        self.assertFalse(mod.week_complete(['2026-12-21', '2026-12-22'], {'2026-12-21'}))
+        self.assertTrue(mod.week_complete(['2026-12-21', '2026-12-22'], {'2026-12-21', '2026-12-22'}))
+        # F08
+        self.assertFalse(mod.in_return_window(None, '2026-12-18', '2026-12-24'))
+        self.assertFalse(mod.in_return_window('2026-12-18', '2026-12-18', '2026-12-24'))
+        self.assertTrue(mod.in_return_window('2026-12-21', '2026-12-18', '2026-12-24'))
+        self.assertTrue(mod.in_return_window('2026-12-24', '2026-12-18', '2026-12-24'))
+        self.assertFalse(mod.in_return_window('2026-12-25', '2026-12-18', '2026-12-24'))
+        # F11 (period overlap) vs F12 (single-day inclusion)
+        self.assertTrue(mod.overlaps_window('2026-12-20', '2026-12-28', '2026-12-28', '2026-12-31'))
+        self.assertTrue(mod.overlaps_window('2026-12-31', '2027-01-05', '2026-12-28', '2026-12-31'))
+        self.assertTrue(mod.overlaps_window('2026-12-20', '2027-01-05', '2026-12-28', '2026-12-31'))
+        self.assertFalse(mod.overlaps_window('2026-12-20', '2026-12-27', '2026-12-28', '2026-12-31'))
+        self.assertFalse(mod.overlaps_window(None, '2026-12-29', '2026-12-28', '2026-12-31'))
+        self.assertTrue(mod.include_single_day_event('2026-12-29', '9999', {'2026-12-29'}, {'9999'}))
+        self.assertFalse(mod.include_single_day_event('2026-12-29', '9998', {'2026-12-29'}, {'9999'}))
+        self.assertFalse(mod.include_single_day_event('2026-12-30', '9999', {'2026-12-29'}, {'9999'}))
+        self.assertFalse(mod.include_single_day_event(None, '9999', {'2026-12-29'}, {'9999'}))
+        # F09
+        self.assertEqual(mod.format_ratio_or_zero(None), '0')
+        self.assertEqual(mod.format_ratio_or_zero(Decimal('1.50')), '1.5')
+        # F05 + whole lots
+        self.assertEqual(mod.shares_to_whole_lots(Decimal('500')), 1)
+        self.assertEqual(mod.shares_to_whole_lots(Decimal('-500')), -1)
+        fl = {'2026-12-21': {'9999': (Decimal('1500'), Decimal('-500'), Decimal('0'), Decimal('1000'))}, '2026-12-22': {}}
+        self.assertEqual(
+            mod.daily_lots(fl, {'2026-12-21', '2026-12-22'}, ['2026-12-21', '2026-12-22', '2026-12-23'], '9999', 0),
+            '2 0 沒有',
+        )
+        self.assertEqual(
+            mod.daily_lots(fl, {'2026-12-21', '2026-12-22'}, ['2026-12-21', '2026-12-22', '2026-12-23'], '9999', 1),
+            '-1 0 沒有',
+        )
+        # F04 (kept separate: revenue allows cur=0, price requires both > 0)
+        self.assertEqual(mod.fmt_yoy(Decimal('0'), Decimal('100')), '-100.00')
+        self.assertEqual(mod.weekly_price_change_and_bucket(Decimal('100'), Decimal('0')), ('沒有', '沒有'))
+        self.assertEqual(mod.weekly_price_change_and_bucket(Decimal('0'), Decimal('100')), ('沒有', '沒有'))
+        self.assertEqual(mod.weekly_price_change_and_bucket(Decimal('100'), Decimal('97')), ('-3.00', '安靜'))
+        self.assertEqual(mod.weekly_price_change_and_bucket(Decimal('100'), Decimal('96.99')), ('-3.01', '反轉'))
+        self.assertEqual(mod.weekly_price_change_and_bucket(Decimal('100'), Decimal('103')), ('3.00', '安靜'))
+        self.assertEqual(mod.weekly_price_change_and_bucket(Decimal('100'), Decimal('103.01')), ('3.01', '動能'))
+
+        # F05 end-to-end: stock absent from all week_days T86 rows (fl_complete=True) still calls daily_lots
+        st = base_state()
+        for day_map in st['t86_trust'].values():
+            day_map.pop('9903', None)
+        calls = []
+        orig_daily_lots = mod.daily_lots
+
+        def spy_daily_lots(fl_src, fl_ok_days, week_days, code, idx):
+            calls.append((code, idx))
+            return orig_daily_lots(fl_src, fl_ok_days, week_days, code, idx)
+
+        out = self.root / 'f05-absent'
+        with patch.object(mod, 'daily_lots', side_effect=spy_daily_lots):
+            manifest = mod.build_ambush_data(
+                air_date='2026-12-25', out_dir=out, cache_dir=self.root / 'f05-absent-cache',
+                holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+                fetcher=make_fake_fetcher(st), sleep=lambda _: None,
+                now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+            )
+        self.assertTrue(manifest['institutional_complete'])
+        self.assertIn(('9903', 0), calls)
+        self.assertIn(('9903', 1), calls)
+        with (out / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
+            mk = {r['代號']: r for r in csv.DictReader(f)}
+        self.assertEqual(mk['9903']['外資每日(張)'], '0 0 0 0')
+        self.assertEqual(mk['9903']['投信每日(張)'], '0 0 0 0')
+
+    def test_short_and_malformed_rows_fail_closed(self):
+        t86_fields = ['證券代號', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數']
+        for bad_row in (['9998', '2500', '0', '0', '0'], {'bad': True}):
+            with self.subTest(parser='t86', bad_row=bad_row):
+                raw = json.dumps({'stat': 'OK', 'date': '20261224', 'fields': t86_fields, 'data': [['9999', '1000', '0', '0', '0', '1000'], bad_row]}).encode('utf-8')
+                with self.assertRaises(ValueError):
+                    mod._parse_twse_t86(raw, '2026-12-24')
+
+        tpex_fields = ['x'] * 23 + ['三大法人合計']
+        good_insti = ['0'] * 24
+        good_insti[0] = '9997'; good_insti[10] = '1000'; good_insti[23] = '1000'
+        for bad_row in (good_insti[:23], 123):
+            with self.subTest(parser='tpex_insti', bad_row=bad_row):
+                raw = json.dumps({'date': '20261224', 'tables': [{'fields': tpex_fields, 'data': [good_insti, bad_row]}]}).encode('utf-8')
+                with self.assertRaises(ValueError):
+                    mod._parse_tpex_insti(raw, '2026-12-24')
+
+        for bad_row in (['9998', '假股乙'], {}):
+            with self.subTest(parser='mi_index', bad_row=bad_row):
+                raw = json.dumps({'date': '20261224', 'tables': [{'title': '每日收盤行情', 'fields': ['證券代號', '證券名稱', '收盤價'], 'data': [['9999', '假股甲', '100'], bad_row]}]}).encode('utf-8')
+                with self.assertRaises(ValueError):
+                    mod._parse_twse_mi_index(raw, '2026-12-24')
+
+        for bad_row in (['9997', '假股丙'], 'bad'):
+            with self.subTest(parser='tpex_quotes', bad_row=bad_row):
+                raw = json.dumps({'date': '20261224', 'tables': [{'title': '上櫃股票行情', 'fields': ['代號', '名稱', '收盤'], 'data': [['9997', '假股丙', '50'], bad_row]}]}).encode('utf-8')
+                with self.assertRaises(ValueError):
+                    mod._parse_tpex_quotes(raw, '2026-12-24')
+
+        # End-to-end: short T86 row marks day failed (no fabricated 0), non-list TWT49U/TWT48U row fails source
+        st = base_state()
+        base_fetch = make_fake_fetcher(st)
+
+        def fetcher(url, data=None, headers=None, timeout=30.0):
+            if '/fund/T86' in url and '20261224' in url:
+                return json.dumps({
+                    'stat': 'OK', 'date': '20261224', 'fields': t86_fields,
+                    'data': [['9999', '1000', '0', '0', '0', '1000'], ['9998', '2500', '0', '0', '0']],
+                }, ensure_ascii=False).encode('utf-8')
+            if 'TWT48U' in url:
+                return json.dumps({'stat': 'OK', 'date': '20261224', 'data': [123]}).encode('utf-8')
+            if 'TWT49U' in url:
+                return json.dumps({'stat': 'OK', 'strDate': '20261219', 'endDate': '20261224', 'fields': ['資料日期', '股票代號'], 'data': [{}]}).encode('utf-8')
+            return base_fetch(url, data=data, headers=headers, timeout=timeout)
+
+        m = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=self.root / 'short-e2e', cache_dir=self.root / 'short-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=fetcher, sleep=lambda _: None,
+            now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+        )
+        self.assertFalse(m['institutional_complete'])
+        by_f = {s['欄位']: s for s in m['sources']}
+        self.assertEqual(by_f['上市三大法人 2026-12-24']['狀態'], 'failed')
+        self.assertEqual(by_f['上市除權息預告']['狀態'], 'failed')
+        self.assertEqual(by_f['上市本週除權息']['狀態'], 'failed')
+
+        # Mixed valid + malformed rows in TWT48U and tpex_exright_prepost leave NO partial events
+        # and replay cleanly without REFETCH_INVARIANT_MISMATCH
+        st_mix = base_state()
+        base_mix_fetch = make_fake_fetcher(st_mix)
+
+        def mix_fetcher(url, data=None, headers=None, timeout=30.0):
+            if 'TWT48U' in url:
+                return json.dumps({
+                    'stat': 'OK', 'date': '20261224',
+                    'data': [
+                        ['115/12/29', '9992', '乙測科', '息', '0', '0', '0', '1.5'],
+                        123,
+                    ],
+                }, ensure_ascii=False).encode('utf-8')
+            if 'tpex_exright_prepost' in url:
+                return json.dumps([
+                    {'Date': '1151224', 'ExRrightsExDividendDate': '115/12/29', 'SecuritiesCompanyCode': '9993',
+                     'ExRrightsExDividend': '除息', 'CashDividend': '2.0', 'StockDividendRatio': '0', 'SubscriptionRatioToNewSharesIssued': '0'},
+                    'not-a-dict',
+                ], ensure_ascii=False).encode('utf-8')
+            if 'TWT49U' in url:
+                return json.dumps({
+                    'stat': 'OK', 'strDate': '20261219', 'endDate': '20261224',
+                    'fields': ['資料日期', '股票代號'],
+                    'data': [['115年12月22日']],
+                }, ensure_ascii=False).encode('utf-8')
+            return base_mix_fetch(url, data=data, headers=headers, timeout=timeout)
+
+        v1_mix = self.root / 'mix-v1'
+        m_mix = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=v1_mix, cache_dir=self.root / 'mix-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=mix_fetcher, sleep=lambda _: None,
+            now_taipei=lambda: dt.datetime(2026, 12, 24, 16, 10, tzinfo=TAIPEI),
+        )
+        by_mix = {s['欄位']: s for s in m_mix['sources']}
+        self.assertEqual(by_mix['上市除權息預告']['狀態'], 'failed')
+        self.assertEqual(by_mix['上櫃除權息預告']['狀態'], 'failed')
+        self.assertEqual(by_mix['上市本週除權息']['狀態'], 'ok')
+        with (v1_mix / '6-選股料-2-下週事件.csv').open(encoding='utf-8-sig') as f:
+            ex_events = [r for r in csv.DictReader(f) if r['事件'] == '除權息']
+        self.assertEqual(ex_events, [])
+
+        t86_good = json.dumps({
+            'stat': 'OK', 'date': '20261224', 'fields': t86_fields,
+            'data': [['9991', '1000', '0', '500', '0', '1500']],
+        }, ensure_ascii=False).encode('utf-8')
+        m_refetch = mod.refetch_ambush_data(
+            v1_mix, self.root / 'mix-v2', air_date='2026-12-25', cache_dir=self.root / 'mix-cache',
+            holiday_files=[H2026, H2027], fetcher=lambda *a, **kw: t86_good,
+            sleep=lambda _: None, now_taipei=lambda: dt.datetime(2026, 12, 24, 16, 19, tzinfo=TAIPEI), poll=False,
+        )
+        self.assertIsNotNone(m_refetch)
+        self.assertTrue(m_refetch['institutional_complete'])
+
+        # TWT48U non-list truthy/falsy 'data' ({} / False) must fail instead of silently succeeding
+        for bad_data in ({}, False):
+            with self.subTest(twt48u_data=bad_data):
+                st_bad_d = base_state()
+                base_bd_fetch = make_fake_fetcher(st_bad_d)
+                def bd_fetch(url, data=None, headers=None, timeout=30.0, _bd=bad_data, _bf=base_bd_fetch):
+                    if 'TWT48U' in url:
+                        return json.dumps({'stat': 'OK', 'date': '20261224', 'data': _bd}).encode('utf-8')
+                    return _bf(url, data=data, headers=headers, timeout=timeout)
+                m_bd = mod.build_ambush_data(
+                    air_date='2026-12-25', out_dir=self.root / f'bad-data-{type(bad_data).__name__}',
+                    cache_dir=self.root / 'bad-data-cache', holiday_files=[H2026, H2027],
+                    spacing=0, mops_spacing=0, fetcher=bd_fetch, sleep=lambda _: None,
+                    now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+                )
+                by_bd = {s['欄位']: s for s in m_bd['sources']}
+                self.assertEqual(by_bd['上市除權息預告']['狀態'], 'failed')
+
+    def test_bad_utf8_and_bom_rejected(self):
+        # Direct helper checks (cannot pass due to missing schema fields)
+        with self.assertRaisesRegex(ValueError, r'BOM'):
+            mod._parse_json_utf8(b'\xef\xbb\xbf{"ok":1}')
+        with self.assertRaises(UnicodeDecodeError):
+            mod._parse_json_utf8(b'{"ok":"\xff"}')
+
+        # Valid payloads per parser, corrupted ONLY by encoding (BOM or invalid UTF-8 byte)
+        tpex_fields = ['代號'] + [f'c{i}' for i in range(1, 23)] + ['三大法人合計買賣超股數']
+        tpex_row = ['9997'] + ['0'] * 23
+        tpex_row[10] = '1000'
+        tpex_row[23] = '1000'
+        cases = [
+            (
+                'holidays',
+                json.dumps([{'Date': '1160101', 'Name': '__BAD__休市日', 'Description': '依規定放假1日。'}], ensure_ascii=False).encode('utf-8'),
+                lambda b: mod.parse_twse_holidays(b),
+            ),
+            (
+                'mi_index',
+                json.dumps({'date': '20261224', 'tables': [{'title': '每日收盤行情', 'fields': ['證券代號', '證券名稱', '收盤價'], 'data': [['9999', '__BAD__甲', '100.00']]}]}, ensure_ascii=False).encode('utf-8'),
+                lambda b: mod._parse_twse_mi_index(b, '2026-12-24'),
+            ),
+            (
+                'tpex_quotes',
+                json.dumps({'date': '20261224', 'tables': [{'title': '上櫃股票行情', 'fields': ['代號', '名稱', '收盤'], 'data': [['9997', '__BAD__丙', '50.00']]}]}, ensure_ascii=False).encode('utf-8'),
+                lambda b: mod._parse_tpex_quotes(b, '2026-12-24'),
+            ),
+            (
+                't86',
+                json.dumps({'stat': 'OK', 'date': '20261224', 'fields': ['證券代號', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數', '備註__BAD__'], 'data': [['9999', '1000', '0', '0', '0', '1000', 'ok']]}, ensure_ascii=False).encode('utf-8'),
+                lambda b: mod._parse_twse_t86(b, '2026-12-24'),
+            ),
+            (
+                'tpex_insti',
+                json.dumps({'date': '20261224', 'tables': [{'fields': tpex_fields, 'data': [['9997', '__BAD__', *tpex_row[2:]]]}]}, ensure_ascii=False).encode('utf-8'),
+                lambda b: mod._parse_tpex_insti(b, '2026-12-24'),
+            ),
+        ]
+        for label, valid_bytes, fn in cases:
+            with self.subTest(parser=label):
+                # Baseline valid bytes must parse cleanly
+                fn(valid_bytes)
+                with self.assertRaisesRegex(ValueError, r'BOM'):
+                    fn(b'\xef\xbb\xbf' + valid_bytes)
+                bad_utf8 = valid_bytes.replace(b'__BAD__', b'\xff')
+                self.assertNotEqual(bad_utf8, valid_bytes)
+                with self.assertRaises(UnicodeDecodeError):
+                    fn(bad_utf8)
+
+    def test_spacing_timeouts_deadline_and_default_fetcher_timeout(self):
+        import socket
+        import threading
+
+        # Default spacing (3.0 std, 8.0 mops) and timeouts (30.0 std, 90.0 mops)
+        st = base_state()
+        base_fetch = make_fake_fetcher(st)
+        sleeps = []
+        seen_timeouts = {}
+        mono = [0.0]
+
+        def rec_fetch(url, data=None, headers=None, timeout=30.0):
+            seen_timeouts[url] = timeout
+            return base_fetch(url, data=data, headers=headers, timeout=timeout)
+
+        def rec_sleep(s):
+            sleeps.append(s)
+            mono[0] += s
+
+        mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=self.root / 'spaced', cache_dir=self.root / 'spaced-cache',
+            holiday_files=[H2026, H2027], fetcher=rec_fetch, sleep=rec_sleep,
+            now_mono=lambda: mono[0], now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+        )
+        self.assertIn(3.0, sleeps)
+        self.assertIn(8.0, sleeps)
+        self.assertEqual(seen_timeouts[mod.MOPS_CONF_URL], 90.0)
+        self.assertEqual(seen_timeouts[mod.MOPS_INC_URL], 90.0)
+        self.assertEqual(seen_timeouts[mod.TWSE_MI_INDEX.format(ymd='20261218')], 30.0)
+
+        # mops_timeout=0 falls back to general timeout (30.0)
+        seen_fallback = {}
+        mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=self.root / 'mops-to0', cache_dir=self.root / 'mops-to0-cache',
+            holiday_files=[H2026, H2027], timeout=30.0, mops_timeout=0.0, spacing=0.0, mops_spacing=0.0,
+            fetcher=lambda u, data=None, headers=None, timeout=30.0: (seen_fallback.__setitem__(u, timeout), base_fetch(u, data=data, headers=headers, timeout=timeout))[1],
+            sleep=lambda _: None, now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+        )
+        self.assertEqual(seen_fallback[mod.MOPS_CONF_URL], 30.0)
+        self.assertEqual(seen_fallback[mod.MOPS_INC_URL], 30.0)
+
+        # Deadline exceeded mid-run caps eff_timeout and marks skipped optionals
+        mono_d = [0.0]
+        seen_dl_timeouts = {}
+
+        def dl_fetch(url, data=None, headers=None, timeout=30.0):
+            seen_dl_timeouts[url] = timeout
+            if url == mod.TWSE_ROSTER:
+                mono_d[0] = 5.0
+            return base_fetch(url, data=data, headers=headers, timeout=timeout)
+
+        dl_manifest = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=self.root / 'dl', cache_dir=self.root / 'dl-cache',
+            holiday_files=[H2026, H2027], deadline_seconds=1.0, spacing=0.0, mops_spacing=0.0,
+            fetcher=dl_fetch, sleep=lambda _: None, now_mono=lambda: mono_d[0],
+            now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+        )
+        self.assertLessEqual(seen_dl_timeouts[mod.TWSE_MI_INDEX.format(ymd='20261218')], 1.0)
+        self.assertTrue(any(s.get('原因') == '超過時限未抓' for s in dl_manifest['sources']))
+
+        # Real loopback HTTP timeout/streaming tests in default_fetcher
+        def run_loopback_case(handler_fn, req_timeout, expect_body=None):
+            srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            accepted_evt = threading.Event()
+            stop_evt = threading.Event()
+            try:
+                srv.bind(('127.0.0.1', 0))
+                srv.listen(1)
+                port = srv.getsockname()[1]
+
+                def serve():
+                    srv.settimeout(2.0)
+                    try:
+                        conn, _ = srv.accept()
+                        accepted_evt.set()
+                        try:
+                            conn.settimeout(1.0)
+                            try:
+                                conn.recv(4096)
+                            except OSError:
+                                pass
+                            handler_fn(conn, stop_evt)
+                        finally:
+                            conn.close()
+                    except OSError:
+                        pass
+
+                th = threading.Thread(target=serve, daemon=True)
+                th.start()
+                if expect_body is not None:
+                    got = mod.default_fetcher(f'http://127.0.0.1:{port}/test', timeout=req_timeout)
+                    self.assertEqual(got, expect_body)
+                else:
+                    with self.assertRaises((TimeoutError, socket.timeout, urllib.error.URLError)) as ctx:
+                        mod.default_fetcher(f'http://127.0.0.1:{port}/test', timeout=req_timeout)
+                    err = ctx.exception
+                    if isinstance(err, urllib.error.URLError):
+                        self.assertIsInstance(err.reason, (TimeoutError, socket.timeout), repr(err))
+                self.assertTrue(accepted_evt.is_set(), 'loopback server never accepted connection')
+                stop_evt.set()
+                th.join(timeout=2.0)
+            finally:
+                stop_evt.set()
+                srv.close()
+
+        import time as _time
+        import urllib.error
+
+        # (a) Chunked steady stream exceeding total timeout succeeds because each read arrives within timeout
+        def chunked_ok(conn, stop_evt):
+            conn.sendall(b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n')
+            for i in range(1, 5):
+                if stop_evt.is_set():
+                    return
+                chunk = f'c{i}'.encode('ascii')
+                conn.sendall(f'{len(chunk):x}\r\n'.encode('ascii') + chunk + b'\r\n')
+                _time.sleep(0.08)
+            conn.sendall(b'0\r\n\r\n')
+
+        # (b) Headers + first chunk, then mid-body stall times out
+        def body_stall(conn, stop_evt):
+            conn.sendall(b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\nfirst\r\n')
+            stop_evt.wait(2.0)
+
+        # (c) Headers stall times out
+        def header_stall(conn, stop_evt):
+            stop_evt.wait(2.0)
+
+        with self.subTest(loopback='chunked_ok'):
+            run_loopback_case(chunked_ok, req_timeout=0.25, expect_body=b'c1c2c3c4')
+        with self.subTest(loopback='body_stall'):
+            run_loopback_case(body_stall, req_timeout=0.15)
+        with self.subTest(loopback='header_stall'):
+            run_loopback_case(header_stall, req_timeout=0.15)
+
+    def test_quarter_boundaries_cli_non_friday_twt49u_headers_and_rev_note(self):
+        boundaries = [
+            ('2026-03-31', (2025, 3)),
+            ('2026-04-01', (2025, 4)),
+            ('2026-05-15', (2025, 4)),
+            ('2026-05-16', (2026, 1)),
+            ('2026-08-14', (2026, 1)),
+            ('2026-08-15', (2026, 2)),
+            ('2026-11-14', (2026, 2)),
+            ('2026-11-15', (2026, 3)),
+        ]
+        for day, expected in boundaries:
+            with self.subTest(day=day):
+                self.assertEqual(mod.latest_quarter_for(day), expected)
+
+        bad_cli = subprocess.run(
+            [sys.executable, str(BUILDER), '--air-date', '2026-12-24', '--out', str(self.root / 'bad-cli')],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(bad_cli.returncode, 2)
+        self.assertTrue(bad_cli.stderr.startswith('STOPPED: --air-date 必須是星期五：2026-12-24'), bad_cli.stderr)
+
+        # Ported CLI arg cases from deleted build-ambush-data.test.mjs:978-996
+        # (1) --flag=value and repeated --holidays
+        captured = {}
+        def fake_build(**kwargs):
+            captured.update(kwargs)
+            return {
+                'prev_close_date': '2026-12-24',
+                'last_close_date': '2026-12-31',
+                'institutional_complete': True,
+                'files': {},
+            }
+        with patch.object(mod, 'build_ambush_data', side_effect=fake_build):
+            rc = mod.main([
+                '--air-date=2027-01-01', f'--out={self.root / "eq-out"}',
+                '--holidays=a.json', '--holidays', 'b.json',
+                '--feed-number=2', '--timeout=12.5', '--spacing', '1.5',
+            ])
+        self.assertEqual(rc, 0)
+        self.assertEqual(captured['air_date'], '2027-01-01')
+        self.assertEqual(captured['out_dir'], str(self.root / 'eq-out'))
+        self.assertEqual(captured['holiday_files'], ['a.json', 'b.json'])
+        self.assertEqual(captured['feed_number'], 2)
+        self.assertEqual(captured['timeout'], 12.5)
+        self.assertEqual(captured['spacing'], 1.5)
+
+        eq_bad = subprocess.run(
+            [sys.executable, str(BUILDER), '--air-date=2026-12-24', f'--out={self.root / "eq-bad"}'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(eq_bad.returncode, 2)
+        self.assertTrue(eq_bad.stderr.startswith('STOPPED: --air-date 必須是星期五：2026-12-24'), eq_bad.stderr)
+
+        # (2) unknown flag & (3) missing required arg
+        unk_cli = subprocess.run(
+            [sys.executable, str(BUILDER), '--air-date=2027-01-01', f'--out={self.root / "unk"}', '--unknown-flag'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(unk_cli.returncode, 2)
+        self.assertIn('--unknown-flag', unk_cli.stderr)
+
+        miss_cli = subprocess.run(
+            [sys.executable, str(BUILDER), '--air-date=2027-01-01'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(miss_cli.returncode, 2)
+        self.assertIn('--out', miss_cli.stderr)
+
+        # TWT49U corrupted non-key header names + falsy numeric revenue note (0, False vs '0')
+        st = base_state()
+        st['twt49u_override'] = {
+            'stat': 'OK', 'strDate': '20261219', 'endDate': '20261224',
+            'fields': ['資料日期', '股票代號', '股票名稱', '除權息前收盤價', '除權息參考價', '---', '1e3', '詳細資料'],
+            'data': [['115年12月22日', '9991', '甲測電', '100', '98', '2', '息', '9991,20261222']],
+        }
+        base_fetch = make_fake_fetcher(st)
+
+        def fetcher(url, data=None, headers=None, timeout=30.0):
+            if 't187ap05_L' in url:
+                return json.dumps([
+                    {'資料年月': '11511', '公司代號': '9991', '產業別': '測試電',
+                     '營業收入-當月營收': '1005', '營業收入-去年當月營收': '1000',
+                     '累計營業收入-當月累計營收': '12000', '累計營業收入-去年累計營收': '10000', '備註': 0},
+                    {'資料年月': '11511', '公司代號': '9992', '產業別': '測試電',
+                     '營業收入-當月營收': '500', '營業收入-去年當月營收': '400',
+                     '累計營業收入-當月累計營收': '6000', '累計營業收入-去年累計營收': '5000', '備註': '0'},
+                ], ensure_ascii=False).encode('utf-8')
+            if 't187ap05_O' in url:
+                return json.dumps([
+                    {'資料年月': '11511', '公司代號': '9993', '產業別': '測試櫃',
+                     '營業收入-當月營收': '2500', '營業收入-去年當月營收': '2000',
+                     '累計營業收入-當月累計營收': '20000', '累計營業收入-去年累計營收': '16000', '備註': False},
+                ], ensure_ascii=False).encode('utf-8')
+            return base_fetch(url, data=data, headers=headers, timeout=timeout)
+
+        out = self.root / 'hdr-note'
+        manifest = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=out, cache_dir=self.root / 'hdr-note-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=fetcher, sleep=lambda _: None,
+            now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+        )
+        exw_src = next(s for s in manifest['sources'] if s['欄位'] == '上市本週除權息')
+        self.assertEqual(exw_src['狀態'], 'ok')
+        with (out / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
+            mk = {r['代號']: r for r in csv.DictReader(f)}
+        self.assertIn('12-22 除權息，漲跌沒有還原', mk['9991']['備註'])
+        with (out / '6-選股料-3-財報.csv').open(encoding='utf-8-sig') as f:
+            fin = {r['代號']: r for r in csv.DictReader(f)}
+        self.assertNotIn('月營收備註', fin['9991']['備註'])
+        self.assertIn('11月營收備註：0', fin['9992']['備註'])
+        self.assertNotIn('月營收備註', fin['9993']['備註'])
 
 
 if __name__ == '__main__':

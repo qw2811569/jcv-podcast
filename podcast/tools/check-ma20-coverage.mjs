@@ -21,7 +21,7 @@ import { sha256File } from './lib/sha256.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
+import { StrictNumberParseError, parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
 import { TWSE_NO_DATA_STATUS } from './lib/market-fetch.mjs'
 import { parseTpexExDailyQActions, tpexExDailyQUrl } from './collect-reveal-scan.mjs'
 
@@ -116,13 +116,6 @@ const mergeCoverage = (windows) => {
   }
   return merged
 }
-const number = (value) => {
-  if (typeof value === 'boolean' || value == null) return null
-  const text = String(value).replace(/<[^>]*>/gu, '').replaceAll(',', '').trim()
-  if (['', '--', '---', '-', '尚未公告'].includes(text)) return null
-  const parsed = Number(text)
-  return Number.isFinite(parsed) ? parsed : null
-}
 const readJson = (file, label) => {
   if (!file || !fs.existsSync(file)) throw new Error(`${label}檔不存在：${file ?? '(missing path)'}`)
   try {
@@ -150,6 +143,20 @@ const addCalendarEvent = (calendar, stockId, event) => {
   if (!same) throw new Error(`${stockId} ${weekdayDate(event.date)} 兩份官方事件內容衝突`)
 }
 
+const coverage = scan.metadata?.corporate_action_coverage
+const declaredUnverifiedStocks = new Set(Array.isArray(coverage?.unverified_stocks) ? coverage.unverified_stocks.map(String) : [])
+const declaredUnreadableStocks = new Set(Array.isArray(scan.metadata?.unreadable_cells) ? scan.metadata.unreadable_cells.filter((c) => !c?.superseded_by).map((c) => String(c?.stock_id ?? '')) : [])
+const skippedIncompleteStocks = new Set()
+function isDeclaredActionIncomplete(stockId) {
+  const sid = String(stockId)
+  if (!declaredUnverifiedStocks.has(sid) || !declaredUnreadableStocks.has(sid)) return false
+  const node = nodes.get(sid)
+  if (!node) return true
+  if (node.price?.ma20 != null || node.price?.ma20_adjust_verified === true) return false
+  if (node.gates?.corporate_action_verified === true || node.status?.trigger === true) return false
+  if (node.status?.label != null && node.status.label !== '資料不全') return false
+  return true
+}
 function loadTwseCalendar(calendar) {
   const sources = Array.isArray(scan.sources) ? scan.sources : []
   const expectedStart = compactDate(winStart)
@@ -197,25 +204,44 @@ function loadTwseCalendar(calendar) {
   if (missing.length) throw new Error(`TWSE TWT49U 缺欄位：${missing.join('、')}`)
   for (const [rowIndex, row] of body.data.entries()) {
     if (!Array.isArray(row)) throw new Error(`TWSE TWT49U data[${rowIndex}] 不是 array`)
-    const date = rocChineseToIso(row[indexes['資料日期']])
-    const stockId = String(row[indexes['股票代號']] ?? '').trim()
+    const rawDate = indexes['資料日期'] < row.length ? row[indexes['資料日期']] : undefined
+    const rawStockId = indexes['股票代號'] < row.length ? row[indexes['股票代號']] : undefined
+    const date = rocChineseToIso(rawDate)
+    const stockId = String(rawStockId ?? '').trim()
+    if (row.length !== body.fields.length) {
+      if (/^\d{4}$/u.test(stockId) && isDeclaredActionIncomplete(stockId)) {
+        if (date !== null && (date < winStart || date > winEnd)) {
+          throw new Error(`TWSE TWT49U data[${rowIndex}] 日期超窗`)
+        }
+        skippedIncompleteStocks.add(stockId)
+        continue
+      }
+      throw new Error(`TWSE TWT49U data[${rowIndex}] 欄數 ${row.length} 與 fields(${body.fields.length}) 不符`)
+    }
     if (!date || date < winStart || date > winEnd) throw new Error(`TWSE TWT49U data[${rowIndex}] 日期不合法或超窗`)
     if (!/^\d{4}$/u.test(stockId)) continue
-    const before = number(row[indexes['除權息前收盤價']])
-    const reference = number(row[indexes['除權息參考價']])
-    if (!(before > 0) || !(reference > 0)) {
-      throw new Error(`TWSE ${stockId} ${weekdayDate(date)} before/reference 缺值或非正數`)
+    let cash
+    try {
+      const before = parseOfficialNumber(row[indexes['除權息前收盤價']], { table: 'TWSE TWT49U', field: '除權息前收盤價' })
+      const reference = parseOfficialNumber(row[indexes['除權息參考價']], { table: 'TWSE TWT49U', field: '除權息參考價' })
+      if (!(before > 0) || !(reference > 0)) {
+        throw new StrictNumberParseError(`TWSE ${stockId} ${weekdayDate(date)} before/reference 缺值或非正數`)
+      }
+      cash = parseOfficialNumber(row[indexes['權值+息值']], { table: 'TWSE TWT49U', field: '權值+息值' })
+      addCalendarEvent(calendar, stockId, {
+        date,
+        cash,
+        ratio: reference / before,
+      })
+    } catch (error) {
+      if (error instanceof StrictNumberParseError && isDeclaredActionIncomplete(stockId)) { skippedIncompleteStocks.add(stockId); continue }
+      throw error
     }
-    addCalendarEvent(calendar, stockId, {
-      date,
-      cash: parseOfficialNumber(row[indexes['權值+息值']], { table: 'TWSE TWT49U', field: '權值+息值' }),
-      ratio: reference / before,
-    })
   }
   return { cachePath, rowCount: body.data.length, status: 'OK' }
 }
 
-function loadTpexLiveCalendar(calendar) {
+function loadTpexLiveCalendar(calendar, { keysOnly = false } = {}) {
   const sources = Array.isArray(scan.sources) ? scan.sources : []
   const candidates = sources.filter((entry) => {
     if (entry?.source !== 'TPEx ex-right/ex-dividend') return false
@@ -251,16 +277,26 @@ function loadTpexLiveCalendar(calendar) {
       if (seenCommon.has(key)) throw new Error(`TPEx tpex_exright_prepost 普通股 ${stockId} 在 ${weekdayDate(date)} 出現多列事件，視為不可信`)
       seenCommon.add(key)
     }
-    const cash = parseOfficialNumber(row.CashDividend, { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' })
-    const stockRatio = parseOfficialNumber(row.StockDividendRatio, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' })
-    const subRatio = parseOfficialNumber(row.SubscriptionRatioToNewSharesIssued, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionRatioToNewSharesIssued' })
-    const subPrice = parseOfficialNumber(row.SubscriptionPricePerShare, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionPricePerShare' })
-    validateCorporateActionNumbers(
-      { cash_dividend: cash, stock_dividend_ratio: stockRatio, subscription_ratio: subRatio, subscription_price: subPrice },
-      { table: 'TPEx tpex_exright_prepost', rawValues: { subscription_price: row.SubscriptionPricePerShare } },
-    )
-    addCalendarEvent(calendar, stockId, { date, cash, ratio: null, stockRatio, subRatio, subPrice })
-    rowCount += 1
+    if (keysOnly) {
+      addCalendarEvent(calendar, stockId, { date, cash: null, ratio: null, stockRatio: null, subRatio: null, subPrice: null })
+      rowCount += 1
+      continue
+    }
+    try {
+      const cash = parseOfficialNumber(row.CashDividend, { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' })
+      const stockRatio = parseOfficialNumber(row.StockDividendRatio, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' })
+      const subRatio = parseOfficialNumber(row.SubscriptionRatioToNewSharesIssued, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionRatioToNewSharesIssued' })
+      const subPrice = parseOfficialNumber(row.SubscriptionPricePerShare, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionPricePerShare' })
+      validateCorporateActionNumbers(
+        { cash_dividend: cash, stock_dividend_ratio: stockRatio, subscription_ratio: subRatio, subscription_price: subPrice },
+        { table: 'TPEx tpex_exright_prepost', rawValues: { subscription_price: row.SubscriptionPricePerShare } },
+      )
+      addCalendarEvent(calendar, stockId, { date, cash, ratio: null, stockRatio, subRatio, subPrice })
+      rowCount += 1
+    } catch (error) {
+      if (error instanceof StrictNumberParseError && isDeclaredActionIncomplete(stockId)) { skippedIncompleteStocks.add(stockId); continue }
+      throw error
+    }
   }
   const liveFrom = sourceDates.length ? [...sourceDates].sort().at(0) : null
   const liveTo = sourceDates.length ? [...sourceDates].sort().at(-1) : null
@@ -287,7 +323,40 @@ function loadTpexExDailyQCalendar(calendar) {
   if (sha256File(cachePath) !== source.sha256) throw new Error(`TPEx exDailyQ raw sha256 漂移：${path.basename(cachePath)}`)
   const body = readJson(cachePath, 'TPEx exDailyQ raw')
   const stats = { rows: 0 }
-  const actions = parseTpexExDailyQActions(body, { start: winStart, end: winEnd }, null, 'TPEx exDailyQ', { skipped: [], stats, includeStart: true })
+  let parseBody = body
+  const tbl = Array.isArray(body?.tables) && body.tables.length === 1 ? body.tables[0] : null
+  const fields = tbl?.fields
+  const data = tbl?.data
+  if (
+    tbl && Array.isArray(fields) && Array.isArray(data) &&
+    fields.includes('代號') && tbl.totalCount === data.length &&
+    String(body?.stat ?? '').trim() === 'ok' &&
+    String(body?.date ?? '').trim() === `${compactDate(winStart)}~${compactDate(winEnd)}`
+  ) {
+    const codeIdx = fields.indexOf('代號')
+    const keptRows = []
+    for (const row of data) {
+      const code = Array.isArray(row) && row[codeIdx] != null ? String(row[codeIdx]).trim() : ''
+      if (code && isDeclaredActionIncomplete(code)) {
+        try {
+          parseTpexExDailyQActions(
+            { ...body, tables: [{ ...tbl, totalCount: 1, data: [row] }] },
+            { start: winStart, end: winEnd }, null, 'TPEx exDailyQ', { skipped: [], stats: { rows: 0 }, includeStart: true },
+          )
+          keptRows.push(row)
+        } catch {
+          skippedIncompleteStocks.add(code)
+          stats.rows += 1
+        }
+      } else {
+        keptRows.push(row)
+      }
+    }
+    if (keptRows.length !== data.length) {
+      parseBody = { ...body, tables: [{ ...tbl, totalCount: keptRows.length, data: keptRows }] }
+    }
+  }
+  const actions = parseTpexExDailyQActions(parseBody, { start: winStart, end: winEnd }, null, 'TPEx exDailyQ', { skipped: [], stats, includeStart: true })
   const exDailyKeys = new Set()
   for (const a of actions) {
     const key = `${a.code}:${a.date}`
@@ -295,9 +364,9 @@ function loadTpexExDailyQCalendar(calendar) {
     exDailyKeys.add(key)
   }
   const prepostCalendar = {}
-  loadTpexLiveCalendar(prepostCalendar)
+  loadTpexLiveCalendar(prepostCalendar, { keysOnly: true })
   for (const [code, events] of Object.entries(prepostCalendar)) {
-    if (!/^[1-9]\d{3}$/u.test(code)) continue
+    if (!/^[1-9]\d{3}$/u.test(code) || skippedIncompleteStocks.has(code)) continue
     const missing = events.find(([date]) => !exDailyKeys.has(`${code}:${date}`))
     if (missing) throw new Error(`TPEx exDailyQ 缺少滾動快照已知事件 ${code}（${weekdayDate(missing[0])}），可能尚未公布`)
   }
@@ -339,24 +408,54 @@ function loadTpexLedger(calendar, ledgerPath) {
       const date = event?.date
       if (!isIsoDate(date)) throw new Error(`TPEx ledger ${stockId}[${index}] 日期不合法`)
       if (date < winStart || date > winEnd) continue
-      const cash = number(event.cash)
-      const stockRatio = number(event.stock_ratio)
-      const subRatio = number(event.sub_ratio)
-      const subPrice = number(event.sub_price)
-      if ([cash, stockRatio, subRatio, subPrice].some((value) => value == null || value < 0)) {
-        throw new Error(`TPEx ledger ${stockId} ${weekdayDate(date)} 公司行動數值缺漏或為負`)
+      try {
+        const validated = validateCorporateActionNumbers(
+          {
+            cash_dividend: event.cash,
+            stock_dividend_ratio: event.stock_ratio,
+            subscription_ratio: event.sub_ratio,
+            subscription_price: event.sub_price,
+          },
+          {
+            table: 'TPEx ledger',
+            fieldNames: {
+              cash_dividend: 'cash',
+              stock_dividend_ratio: 'stock_ratio',
+              subscription_ratio: 'sub_ratio',
+              subscription_price: 'sub_price',
+            },
+            rawValues: {
+              cash_dividend: event.cash,
+              stock_dividend_ratio: event.stock_ratio,
+              subscription_ratio: event.sub_ratio,
+              subscription_price: event.sub_price,
+            },
+          },
+        )
+        if (!windows.some((window) => date >= window.from && date <= window.to)) {
+          throw new Error(`TPEx ledger ${stockId} ${weekdayDate(date)} 不在任何 declared window`)
+        }
+        addCalendarEvent(calendar, stockId, {
+          date,
+          cash: validated.cash_dividend,
+          ratio: null,
+          stockRatio: validated.stock_dividend_ratio,
+          subRatio: validated.subscription_ratio,
+          subPrice: validated.subscription_price,
+        })
+        rowCount += 1
+      } catch (error) {
+        if (error instanceof StrictNumberParseError && isDeclaredActionIncomplete(stockId)) {
+          skippedIncompleteStocks.add(stockId)
+          continue
+        }
+        throw new Error(`TPEx ledger ${stockId} ${weekdayDate(date)} ${error.message}`)
       }
-      if (!windows.some((window) => date >= window.from && date <= window.to)) {
-        throw new Error(`TPEx ledger ${stockId} ${weekdayDate(date)} 不在任何 declared window`)
-      }
-      addCalendarEvent(calendar, stockId, { date, cash, ratio: null, stockRatio, subRatio, subPrice })
-      rowCount += 1
     }
   }
   return { ledgerPath, rowCount, coveredFrom: ledger.covered_from, coveredTo: ledger.covered_to, windows }
 }
 
-const coverage = scan.metadata?.corporate_action_coverage
 let calendar
 let calendarSources
 try {
@@ -417,8 +516,10 @@ try {
 let missCount = 0
 let flipCount = 0
 let noMa20Count = 0
+let incompleteActionCount = 0
 const misses = []
 for (const [sid, o] of nodes) {
+  if (isDeclaredActionIncomplete(sid)) { incompleteActionCount += 1; continue }
   const p = o.price
   const dts = (p.ma20_dates ?? []).map((d) => d.slice(0, 10))
   if (!dts.length) continue
@@ -455,6 +556,7 @@ if (calendarSources.tpexExDailyQ) {
   console.log(`          TPEx ${path.basename(calendarSources.tpexLive.cachePath)}（live raw ${calendarSources.tpexLive.sourceRows} 列、SHA 已驗；覆蓋 ${weekdayDate(calendarSources.tpexCoverage.from)} ~ ${weekdayDate(calendarSources.tpexCoverage.to)}）`)
 }
 if (noMa20Count) console.log(`跳過 ${noMa20Count} 檔：有除息事件但算不出 MA20（收盤不足 20 日），無月線可偏誤`)
+if (incompleteActionCount) console.log(`跳過 ${incompleteActionCount} 檔：已標記除權息資料不全（ma20=null、corporate_action_verified=false）`)
 console.log('')
 
 let fail = 0

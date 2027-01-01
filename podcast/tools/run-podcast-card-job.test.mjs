@@ -2942,3 +2942,26 @@ test('post-child integrity rejection preserves actual paid usage before stopping
   assert.equal(state.model_usage_history[0].usage.total_cost_usd, 0.02)
   assert.equal(state.active_child, undefined)
 })
+
+test('JP-127 無交易週：週三圖卡只要求 sector_board，並標記 scorecard_status=NO_TRADING_WEEK', async t => {
+  const f = fixture(t, { episode: 95, slot: 'wed' })
+  const regPath = path.join(f.root, 'episode-registry.json')
+  const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'))
+  const airDate = reg.episodes[f.ep].air_date
+  const nomTue = new Date(Date.parse(`${airDate}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+  // 正常週仍要求 weekly_scorecard + sector_board。
+  const normalRoles = inspectCardSets(f.root, loadEpisodeContract({ podcastDir: f.root, episodeArg: f.ep })).map(s => s.role)
+  assert.deepEqual(normalRoles.sort(), ['sector_board', 'weekly_scorecard'])
+  // 寫入 NO_TRADING_WEEK 收據。
+  fs.writeFileSync(path.join(f.root, f.ep, 'weekly-scorecard-delivery.json'), JSON.stringify({
+    status: 'NO_TRADING_WEEK',
+    episode: f.ep,
+    reason: '本週沒有交易日，沒有新的對帳單',
+    window: { nominal_tuesday: nomTue, week_start: nomTue, end: nomTue },
+  }))
+  const noTradeRoles = inspectCardSets(f.root, loadEpisodeContract({ podcastDir: f.root, episodeArg: f.ep })).map(s => s.role)
+  assert.deepEqual(noTradeRoles, ['sector_board'])
+  const checked = await runCardJob({ ...f.options, check: true, marketProjection: () => ({ status: 'NOT_APPLICABLE', issues: [] }) })
+  assert.deepEqual(checked.expected_roles, ['sector_board'])
+  assert.equal(checked.scorecard_status, 'NO_TRADING_WEEK')
+})

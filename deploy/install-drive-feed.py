@@ -19,7 +19,7 @@ FILES = (
     'podcast/tools/lib/drive-session/card-materials.mjs',
     'podcast/tools/lib/friday-release-route.mjs', 'podcast/tools/lib/sha256.mjs', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
-    'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
+    'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/emergency-closures.mjs', 'podcast/tools/lib/emergency-closures.json', 'podcast/tools/lib/calendar-date.mjs', 'podcast/tools/lib/episode-artifacts.mjs', 'podcast/tools/lib/scorecard-window.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *('podcast/'+name for name in ('editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md')),
     *('podcast/method/'+name for name in ('app-card-rules.md','app-writing-rules.md','delivery-contract.md')),

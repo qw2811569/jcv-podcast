@@ -30,10 +30,10 @@ class OfficialFetcherTransportTests(unittest.TestCase):
     def price_payload(market: str, *, complete: bool) -> dict:
         day = "20260918"
         if market == "twse":
-            row = ["2330", "台積電", "1000", "", "100000", "", "101", "", "100", ""]
+            row = ["9999", "假股甲", "1000", "", "100000", "100", "101", "99", "100", ""]
             title = "每日收盤行情"
         else:
-            row = ["5483", "中美晶", "100", "", "", "101", "", "", "1000", "100000"]
+            row = ["9998", "假股乙", "100", "", "100", "101", "99", "", "1000", "100000"]
             title = "上櫃股票行情"
         return {"date": day, "tables": [{"title": title, "data": [row] if complete else []}]}
 
@@ -57,8 +57,8 @@ class OfficialFetcherTransportTests(unittest.TestCase):
                 self.assertFalse((cache / "tpexq_20260918.json").exists())
                 twse_ready = True
                 data = SCAN.fetch_price_day(fetcher, date(2026, 9, 18), require_complete=True)
-            self.assertIn("2330", data["上市"])
-            self.assertIn("5483", data["上櫃"])
+            self.assertIn("9999", data["上市"])
+            self.assertIn("9998", data["上櫃"])
             self.assertTrue((cache / "mi_20260918.json").exists())
             self.assertTrue((cache / "tpexq_20260918.json").exists())
 
@@ -89,7 +89,7 @@ class OfficialFetcherTransportTests(unittest.TestCase):
                 tpex_ready = True
                 data = SCAN.fetch_price_day(fetcher, date(2026, 9, 18), require_complete=True)
             self.assertEqual(urlopen.call_count, first_calls + 2)
-            self.assertIn("5483", data["上櫃"])
+            self.assertIn("9998", data["上櫃"])
 
     def test_certificate_verification_failure_falls_back_to_verified_curl(self) -> None:
         certificate_error = ssl.SSLCertVerificationError(

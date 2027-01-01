@@ -16,6 +16,7 @@ CHECKER = REPO_ROOT / "podcast/tools/check_biaotai_issued_shares.py"
 FIXTURE = REPO_ROOT / "podcast/tests/fixtures/biaotai-round6-acceptance.json"
 TAXONOMY = REPO_ROOT / "podcast/data/sector-taxonomy.json"
 ORDINARY_SHARE_RULE = REPO_ROOT / "podcast/data/ordinary-share-rule.json"
+EMPTY_MEANS_ZERO_RULE = REPO_ROOT / "podcast/data/official-empty-means-zero-fields.json"
 DIRECT_READ = "    value = number(row.get(field))\n"
 DERIVED_MUTANT = """    paid_field = (
         "實收資本額" if market == "上市" else "Paidin.Capital.NTDollars"
@@ -74,6 +75,7 @@ class IssuedSharesMutationTests(unittest.TestCase):
             cp(pristine, mutant)
             cp(TAXONOMY, data_dir / TAXONOMY.name)
             cp(ORDINARY_SHARE_RULE, data_dir / ORDINARY_SHARE_RULE.name)
+            cp(EMPTY_MEANS_ZERO_RULE, data_dir / EMPTY_MEANS_ZERO_RULE.name)
             pristine_hash = file_sha256(pristine)
             source = mutant.read_text(encoding="utf-8")
             self.assertEqual(source.count(DIRECT_READ), 1)

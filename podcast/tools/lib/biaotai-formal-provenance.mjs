@@ -8,6 +8,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { validateHybridQuadrantSelection } from './hybrid-quadrant-selection.mjs'
 import { rule } from './shared-rules.mjs'
 const SELECTED_PREFIX_PREFLIGHT_CONTRACT = rule('versions.selected_prefix_preflight')
+const R065_POLICY_VERSION = rule('versions.r065_policy_version')
 
 export const FORMAL_SCANNER_INPUT_HASH_KEY = 'producer:scan_biaotai.py'
 export const EP50_FORMAL_TRANSITION_CONTRACT_VERSION = 'ep50-formal-provenance-transition-v1'
@@ -810,6 +811,7 @@ export function validateFormalScannerProvenance({
 
   if (!fs.existsSync(scannerPath)) throw new Error(`current scanner source 不存在：${scannerPath}`)
   // R065 preserves the pre-change source authority for already frozen R6 weeks.
+  // JP-120 preserves the pre-JP-120 source authority for already frozen R7 weeks (EP64..EP86).
   // Every other path still requires the current source or the original EP50
   // transition. This is an exact immutable source pin, never a wildcard hash.
   const frozenR6Source = path.join(path.dirname(path.dirname(scannerPath)),
@@ -818,6 +820,13 @@ export function validateFormalScannerProvenance({
   const usePreservedR6Source = episodeNumber(expectedEpisode) <= 62
     && scan?.policy?.policy_version === 'q34-r6-2026-08-09'
     && scan?.metadata?.policy_version === 'q34-r6-2026-08-09'
+  const frozenPreJp120Source = path.join(path.dirname(path.dirname(scannerPath)),
+    'data', 'scanner-sources', 'scan_biaotai-pre-jp120.py')
+  const preservedPreJp120Sha = '7c5a6df15d801be66234cb33791fc4218c1eb00d9a7f6b8377cd398c2abe1c52'
+  const epNum = episodeNumber(expectedEpisode)
+  const usePreservedPreJp120Source = epNum >= 64 && epNum <= 86
+    && scan?.policy?.policy_version === R065_POLICY_VERSION
+    && scan?.metadata?.policy_version === R065_POLICY_VERSION
   let scannerSha = sha256(scannerPath)
   if (usePreservedR6Source) {
     if (!fs.existsSync(frozenR6Source) || fs.lstatSync(frozenR6Source).isSymbolicLink()
@@ -825,6 +834,12 @@ export function validateFormalScannerProvenance({
       throw new Error('R065 archived R6 scanner source 缺件／SHA drift')
     }
     scannerSha = preservedSourceSha
+  } else if (usePreservedPreJp120Source) {
+    if (!fs.existsSync(frozenPreJp120Source) || fs.lstatSync(frozenPreJp120Source).isSymbolicLink()
+        || sha256(frozenPreJp120Source) !== preservedPreJp120Sha) {
+      throw new Error('JP-120 archived pre-JP-120 scanner source 缺件／SHA drift')
+    }
+    scannerSha = preservedPreJp120Sha
   }
   const ledgerScannerSha = ledger?.input_hashes?.[FORMAL_SCANNER_INPUT_HASH_KEY]
   let provenanceTransition = null
@@ -918,6 +933,7 @@ export function validateFormalScannerProvenance({
     selection_policy_sha256: scanPolicyHash,
     scanner_sha256: scannerSha,
     ...(usePreservedR6Source ? { scanner_source_path: 'data/scanner-sources/scan_biaotai-pre-r065.py', scanner_source_basis: 'R065_preserved_frozen_R6_source' } : {}),
+    ...(usePreservedPreJp120Source ? { scanner_source_path: 'data/scanner-sources/scan_biaotai-pre-jp120.py', scanner_source_basis: 'JP120_preserved_frozen_pre_jp120_source' } : {}),
     finalized_roster: effectiveRoster,
     ...(hybridSelection == null
       ? {}

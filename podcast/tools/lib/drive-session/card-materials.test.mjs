@@ -389,3 +389,49 @@ test('G15: app raw packet carries independent completion pins; altered raw bytes
   s.files = s.files.filter(r => r.path !== 'ep68/biaotai-raw-scan.complete.json')
   assert.ok(planCardMaterials({ snapshot: s }).gaps.some(g => g.includes('biaotai-raw-scan.complete.json')))
 })
+
+test('JP-127 無交易週：card-materials 保留收據且不把對帳單原件或模板列為缺件', () => {
+  const s = fixture('wed')
+  const registry = JSON.parse(Buffer.from(s.files.find(r => r.path === 'episode-registry.json').base64, 'base64'))
+  registry.episodes.ep67.air_date = '2027-02-10'
+  add(s, 'episode-registry.json', registry)
+  add(s, 'ep67/deliverables.json', { episode: 67, artifacts: { weekly_scorecard: '每週對帳單/EP67-每週對帳單-{window_end}.jpg' } })
+  add(s, 'ep67/weekly-scorecard-delivery.json', {
+    status: 'NO_TRADING_WEEK',
+    episode: 'ep67',
+    reason: '本週沒有交易日，沒有新的對帳單',
+    window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+  })
+  s.files = s.files.filter(r => !r.path.startsWith('ep67/weekly-scorecard-2026-'))
+  const plan = planCardMaterials({ snapshot: s })
+  assert.equal(plan.complete, true, JSON.stringify(plan.gaps))
+  assert.deepEqual(plan.gaps, [])
+  assert.deepEqual(plan.series.map(item => item.role), ['sector_board'])
+  assert.equal(plan.requirements.some(item => item.role === 'weekly_scorecard'), false)
+  assert.ok(plan.files.some(r => r.path === 'ep67/weekly-scorecard-delivery.json'))
+  assert.equal(plan.files.some(r => r.path.includes('每週對帳單')), false)
+  assert.equal(plan.gaps.some(g => g.includes('weekly-scorecard')), false, JSON.stringify(plan.gaps))
+
+  // 前一集 ep65 為無交易週（保留 {window_end} 樣板）而本期 ep67 為正常交易週時，也不應把前集樣板列缺件。
+  const prevNoTrading = fixture('wed')
+  const reg2 = JSON.parse(Buffer.from(prevNoTrading.files.find(r => r.path === 'episode-registry.json').base64, 'base64'))
+  reg2.episodes.ep65.air_date = '2027-02-10'
+  reg2.episodes.ep67.air_date = '2027-02-17'
+  add(prevNoTrading, 'episode-registry.json', reg2)
+  add(prevNoTrading, 'ep65/deliverables.json', { episode: 65, artifacts: { weekly_scorecard: '每週對帳單/EP65-每週對帳單-{window_end}.jpg' } })
+  add(prevNoTrading, 'ep65/weekly-scorecard-delivery.json', {
+    status: 'NO_TRADING_WEEK',
+    episode: 'ep65',
+    reason: '本週沒有交易日，沒有新的對帳單',
+    window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+  })
+  prevNoTrading.files = prevNoTrading.files.filter(r => !r.path.startsWith('ep65/每週對帳單/') && !r.path.startsWith('ep65/weekly-scorecard-2026-'))
+  // 放入一張前集舊版真圖檔與 HTML，確認豁免生效（移除豁免時會被選成 previous-same-type 而轉紅）。
+  add(prevNoTrading, 'ep65/每週對帳單/EP65-每週對帳單-2027-02-01.html', '<html>stale template</html>')
+  add(prevNoTrading, 'ep65/每週對帳單/EP65-每週對帳單-2027-02-01.jpg', Buffer.from([255, 216, 255]))
+  const plan2 = planCardMaterials({ snapshot: prevNoTrading })
+  assert.equal(plan2.complete, true, JSON.stringify(plan2.gaps))
+  assert.deepEqual(plan2.gaps, [])
+  assert.equal(plan2.requirements.find(item => item.role === 'weekly_scorecard')?.template_source, 'repo-standard')
+  assert.equal(plan2.files.some(f => f.path.startsWith('ep65/每週對帳單/')), false)
+})

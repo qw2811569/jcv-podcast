@@ -147,4 +147,18 @@ class ReaderTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'FORMAL_IDENTITY_MISMATCH'):
                     m.read_source_batch({'anchors': self.anchors, 'rows': []})
 
+    def test_jp127_no_trading_week_keeps_receipt_skips_scorecard_paths(self):
+        self.registry = {'active_episode':'ep95','episodes':{'ep95':{'episode':95,'air_date':'2027-02-10','slot_type':'wed','status':'in_production'}}}
+        self.write('episode-registry.json', json.dumps(self.registry).encode())
+        self.write('ep95/cowork/brief.research.json', b'{}')
+        self.write('ep95/deliverables.json', json.dumps({'episode':95,'artifacts':{'weekly_scorecard':'每週對帳單/EP95-每週對帳單-{window_end}.jpg'}}).encode())
+        self.write('ep95/weekly-scorecard-delivery.json', json.dumps({
+            'status':'NO_TRADING_WEEK','episode':'ep95','window':{'nominal_tuesday':'2027-02-09','week_start':'2027-02-01','end':'2027-02-01'}
+        }).encode())
+        value = m.collect({'episode':'ep95','air_date':'2027-02-10','slot':'wed'})
+        paths = [r['path'] for r in value['files']]
+        self.assertIn('ep95/weekly-scorecard-delivery.json', paths)
+        self.assertFalse(any('weekly-scorecard-2027-02-01' in g for g in value.get('card_gaps', [])))
+        self.assertFalse(any('EP95-每週對帳單-' in g for g in value.get('card_gaps', [])))
+
 if __name__=='__main__':unittest.main()

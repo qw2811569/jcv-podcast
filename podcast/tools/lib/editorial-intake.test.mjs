@@ -215,6 +215,46 @@ test('雙市場確認休市日只延續最後完整交易日，不虛構 air-dat
   }), /as_of 必須/u)
 })
 
+test('JP-128 P2b：04-07 盤前底是上週 04-02 時不比跨週報酬差，並明示「上週的底，不比」；同週照常比較', () => {
+  const preclose = buildPrecloseIntake({
+    episode: 'EP113',
+    airDate: '2027-04-07',
+    slotType: 'wed',
+    capturedAt: '2027-04-06T16:30:00+08:00',
+    weekStart: '2027-03-29',
+    marketPack: { as_of: '2027-04-02', session_dates: ['2027-03-29', '2027-03-30', '2027-03-31', '2027-04-01', '2027-04-02'] },
+    marketPackReceipt: receipt('pre-market.json'),
+    sectorBoard: board([['9999', '假股甲', 'twse', 15.5]]),
+    sectorBoardReceipt: receipt('pre-sector.json'),
+    conferenceEvents: [],
+    conferenceReceipts: [receipt('pre-sii.json'), receipt('pre-otc.json')],
+    trackingStocks: [],
+    trackingReceipt: receipt('tracking.md'),
+  })
+  const delta = buildPostcloseDelta({
+    preclose,
+    precloseReceipt: receipt('ep113/editorial-intake.preclose.json'),
+    builtAt: '2027-04-07T16:00:00+08:00',
+    currentMarketPack: {
+      as_of: '2027-04-07',
+      session_dates: ['2027-04-07'],
+      rows: [{
+        date: '2027-04-07', market: 'twse', index_close: 25000, index_change_pts: 100,
+        turnover_ntd: 1000000, breadth: { advancing: 500, declining: 400 },
+        institutional_flows: { three_major_total: { net_ntd: 10 } },
+      }],
+    },
+    currentMarketPackReceipt: receipt('current-market.json'),
+    currentSectorBoard: board([['9999', '假股甲', 'twse', 3.2]]),
+    currentSectorBoardReceipt: receipt('current-sector.json'),
+    currentConferenceEvents: [],
+    currentConferenceReceipts: [receipt('current-sii.json'), receipt('current-otc.json')],
+  })
+  assert.deepEqual(delta.candidate_delta.changed_returns, [])
+  assert.match(delta.required_rechecks.join('\n'), /上週的底，不比/u)
+  assert.deepEqual(delta.market_delta.new_sessions, ['2027-04-07(Wed)'])
+})
+
 test('postclose 15:30 snapshot 只把 preclose cross-signal 的晚場事件列 pending，不被 conference-only 事件拖延', () => {
   const event = ({ stockId, name, time }) => ({
     market: 'sii',

@@ -7,15 +7,16 @@ import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 
 import {
-  addCalendarDays,
   cardDateLabel,
   dateLabel,
   episodeContext,
   loadScorecardData,
   parseValueArgs,
   playwrightLaunchOptions,
+  podcastDir,
   weeklyScorecardOutputDirectory,
 } from './lib/episode-artifacts.mjs'
+import { nextScorecardEnd } from './lib/scorecard-window.mjs'
 import {
   assertHeaderFits,
   assertNoInternalTrackingStatusCopy,
@@ -242,7 +243,7 @@ const worst = [...allRows].sort((left, right) => left.cumulative.display_return_
 // 剩餘寬度（2026-10-15 實測 MM/DD 版 658px、完整日期版 872px，960px 可用）。
 // 垂直只剩約 15px，不能另起一行放窗口；render QA 的 out-of-bounds 清單一定要含 .eb，別把這行拿掉。
 const weekWindowLabel = buildWeekWindowLabel(data.window)
-const nextCheckpointLabel = cardDateLabel(addCalendarDays(data.window.end, 7))
+const nextCheckpointLabel = cardDateLabel(nextScorecardEnd(data.window.nominal_tuesday ?? data.window.end, data.window.end, undefined, { root: podcastDir }))
 
 const groupsHtml = groups.map((group) => `<section class="grp">
   <div class="gh"><span class="gt">${escapeHtml(group.title)}</span><span class="gp">貼文 ${cardDateLabel(group.post_date)}</span></div>
