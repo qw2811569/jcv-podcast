@@ -296,14 +296,15 @@ test('prepared commit 正常完成時 canonical JSON 與 source snapshot 一起�
   )
 })
 
-function ageStage(dir) {
-  const old = new Date(Date.now() - 25 * 3600_000)
+function ageStage(dir, hours = 25) {
+  const old = new Date(Date.now() - hours * 3600_000)
   fs.utimesSync(dir, old, old)
   return dir
 }
 
 for (const phase of ['preclose', 'postclose', 'late-start']) {
   test(`JP-138 ${phase} 先接續舊 prepared，再清同階段超過一天的殘留，成品不變`, t => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-31T18:30:00+08:00') })
     const clean = fixture(t, phase)
     commitPreparedSnapshot(clean)
     const fx = fixture(t, phase)
@@ -311,7 +312,7 @@ for (const phase of ['preclose', 'postclose', 'late-start']) {
     const stale = fs.mkdtempSync(path.join(root, phase + '-'))
     fs.writeFileSync(path.join(stale, 'partial'), 'partial')
     ageStage(stale)
-    const fresh = fs.mkdtempSync(path.join(root, phase + '-'))
+    const fresh = ageStage(fs.mkdtempSync(path.join(root, phase + '-')), 23)
     const other = ageStage(fs.mkdtempSync(path.join(root, phase === 'preclose' ? 'postclose-' : 'preclose-')))
     const near = path.join(root, phase + '-ABC1234')
     fs.mkdirSync(near)
@@ -339,9 +340,7 @@ test('JP-138 收件沒有 prepared 也清殘留，剛好一天仍保留', async 
   const staging = path.join(dir, '.editorial-intake-staging')
   fs.mkdirSync(staging, { recursive: true })
   const stale = ageStage(fs.mkdtempSync(path.join(staging, 'preclose-')))
-  const boundary = fs.mkdtempSync(path.join(staging, 'preclose-'))
-  const dayAgo = new Date(Date.now() - 24 * 3600_000)
-  fs.utimesSync(boundary, dayAgo, dayAgo)
+  const boundary = ageStage(fs.mkdtempSync(path.join(staging, 'preclose-')), 24)
   const output = path.join(dir, 'editorial-intake.preclose.json')
   fs.writeFileSync(output, '{"unchanged":true}\n')
   fs.mkdirSync(path.join(dir, 'editorial-intake-sources/preclose'), { recursive: true })
@@ -359,7 +358,10 @@ test('JP-138 收件跳過捷徑和無權刪除的暫存，CLI 結束碼及成品
   const output = path.join(episode, 'editorial-intake.preclose.json')
   fs.writeFileSync(output, '{"unchanged":true}\n')
   fs.mkdirSync(path.join(episode, 'editorial-intake-sources/preclose'), { recursive: true })
+  // 子程序不會繼承 conferenceIntake 的假時鐘，清理時要用同一個截止時間。
+  const clock = `--import=data:text/javascript,Date.now=()=>${Date.now()}`
   const run = () => spawnSync(process.execPath, [
+    clock,
     path.join(import.meta.dirname, 'collect-editorial-intake.mjs'), '--podcast-dir', podcastDir,
     '--episode', 'ep86', '--phase', 'preclose', '--week', '2026-12-28', '--baseline', '2026-12-24',
   ], { encoding: 'utf8', timeout: 10000 })

@@ -1,7 +1,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+/** @param {unknown} error */
+function failureReason(error) {
+  if (!(error instanceof Error)) return String(error)
+  return 'code' in error && typeof error.code === 'string' ? error.code : error.message
+}
+
 // 先看完整個候選目錄，裡面有捷徑或特殊檔就原樣保留。
+/** @param {string} dir */
 function checkTree(dir) {
   for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
     if (item.isDirectory()) checkTree(path.join(dir, item.name))
@@ -9,8 +16,17 @@ function checkTree(dir) {
   }
 }
 
+/**
+ * @param {Array<{
+ *   dir: string,
+ *   pattern: RegExp,
+ *   directory?: boolean,
+ *   eligible?: (file: string, stat: import('node:fs').Stats) => boolean
+ * }>} groups
+ */
 export function sweepStaleTemps(groups) {
   let removed = 0
+  /** @type {string[]} */
   const skipped = []
   for (const { dir, pattern, directory = false, eligible } of groups) {
     let names
@@ -20,7 +36,7 @@ export function sweepStaleTemps(groups) {
       if (!parent.isDirectory()) throw new Error(parent.isSymbolicLink() ? 'symlink' : '非目錄')
       names = fs.readdirSync(dir)
     } catch (error) {
-      skipped.push(error.code ?? error.message)
+      skipped.push(failureReason(error))
       continue
     }
     for (const name of names) {
@@ -35,7 +51,7 @@ export function sweepStaleTemps(groups) {
         fs.rmSync(file, { recursive: directory })
         removed++
       } catch (error) {
-        skipped.push(error.code ?? error.message)
+        skipped.push(failureReason(error))
       }
     }
   }

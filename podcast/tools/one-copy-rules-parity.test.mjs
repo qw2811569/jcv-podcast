@@ -173,6 +173,7 @@ for (const [start, close, event, benchmark, published, excess, verdict] of /** @
   [20, 17.05, dividend, -1.4788, -5.9713, -4.4925, '中'],
   [20, 18.55, rights, -1.4788, 0.5213, 2.0001, '失準'],
   [20, 18.05, rights, -1.4788, -2.3162, -0.8374, '平手'],
+  [19.90, 19.50, null, 0, -2.0101, -2.0101, '中'],
 ])) {
   test(`R01 收盤 ${close} 公布與重算一致，第二象限為${verdict}`, async () => {
     const { evaluateFridayPublishedVerdict } = await import('./lib/friday-published-ledger.mjs')

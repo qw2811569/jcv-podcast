@@ -605,6 +605,7 @@
     "tools/lib/slot-params.mjs",
     "tools/lib/slot-runner.mjs",
     "tools/lib/slot-steps.mjs",
+    "tools/lib/stale-temp.mjs",
     "tools/lib/stock-display-name.mjs",
     "tools/lib/strategy-evaluation.mjs",
     "tools/lib/strategy-governance.mjs",
