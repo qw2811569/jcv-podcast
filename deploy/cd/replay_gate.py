@@ -7,6 +7,9 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+import errno
+import fcntl
 import hashlib
 import json
 import os
@@ -32,8 +35,41 @@ PENDING_SCHEMA = "jcv.podcast-replay-pending/v1"
 DEFAULT_EPISODES = ("EP82", "EP83", "EP84")
 DEFAULT_REPLAY_PYTHON = "/opt/homebrew/bin/python3"
 DEFAULT_REPLAY_SCRIPT = "/Volumes/JCV-Projects/tools/replay/replay.py"
+DEFAULT_REPLAY_WORK_DIR = "/Volumes/JCV-Projects/tmp/replay"
 DEFAULT_RECEIPTS_DIR = "/Volumes/JCV-Projects/tools/replay-receipts"
 DEFAULT_REPO_DIR = "/Volumes/JCV-Projects/app/jcv-podcast"
+
+
+class _LockBusy(RuntimeError):
+    pass
+
+
+@contextmanager
+def _acquire_replay_lock(work_dir: Path, target: str):
+    if work_dir.is_symlink():
+        raise RuntimeError(f"replay work dir is symlink: {work_dir}")
+    work_dir.mkdir(parents=True, exist_ok=True, mode=0o755)
+    lock_path = work_dir / f"now-{target}.lock"
+    if lock_path.is_symlink():
+        raise RuntimeError(f"replay lock path is symlink: {lock_path}")
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(str(lock_path), flags, 0o600)
+    locked = False
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            locked = True
+        except OSError as exc:
+            if isinstance(exc, BlockingIOError) or exc.errno in (errno.EAGAIN, errno.EACCES):
+                raise _LockBusy() from None
+            raise
+        yield lock_path
+    finally:
+        try:
+            if locked:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
 
 
 def _default_python_bin() -> str:
@@ -526,6 +562,7 @@ def run_gate(args: argparse.Namespace) -> int:
         receipt_data = existing
 
     fresh_rc: int | None = None
+    fresh_bytes: bytes | None = None
     if receipt_data is None:
         try:
             fresh_rc = _run_replay(
@@ -535,8 +572,13 @@ def run_gate(args: argparse.Namespace) -> int:
         except _ReplayUnfinished as exc:
             return _record_unfinished(unfinished_path, target, prev_sha, sha, exc)
         _clear_unfinished(unfinished_path)
-        receipt_data = _read_json_regular(receipt_path, "replay receipt")
-        busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, None)
+        if receipt_path.is_symlink() or not receipt_path.is_file():
+            raise ValueError(f"replay receipt missing or not a regular file: {receipt_path}")
+        fresh_bytes = receipt_path.read_bytes()
+        receipt_data = json.loads(fresh_bytes.decode("utf-8"))
+        if not isinstance(receipt_data, dict):
+            raise ValueError("replay receipt must be a JSON object")
+        busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, fresh_bytes)
         if busy_rc is not None:
             return busy_rc
     else:
@@ -567,14 +609,21 @@ def run_gate(args: argparse.Namespace) -> int:
     if fresh_rc is not None and fresh_rc != 0:
         raise RuntimeError(f"replay.py exited with {fresh_rc} despite matched reasons")
 
-    busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, existing_bytes if fresh_rc is None else None)
-    if busy_rc is not None:
-        return busy_rc
-
-    receipt_data["result"] = "pass"
-    _atomic_write_json(receipt_path, receipt_data, mode=0o644)
-    if pending_path.exists() and not pending_path.is_symlink():
-        pending_path.unlink(missing_ok=True)
+    expected_bytes = existing_bytes if fresh_rc is None else fresh_bytes
+    work_dir = Path(args.replay_work_dir)
+    try:
+        with _acquire_replay_lock(work_dir, target):
+            busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, expected_bytes)
+            if busy_rc is not None:
+                return busy_rc
+            receipt_data["result"] = "pass"
+            _atomic_write_json(receipt_path, receipt_data, mode=0o644)
+            if pending_path.exists() and not pending_path.is_symlink():
+                pending_path.unlink(missing_ok=True)
+    except _LockBusy:
+        print("重跑工具正在跑，下一輪再試")
+        print("重跑工具正在跑，下一輪再試", file=sys.stderr)
+        return EXIT_BUSY
     if fixture_mismatch:
         print("真檔換過了")
         print("真檔換過了", file=sys.stderr)
@@ -596,6 +645,7 @@ def main(argv: list[str] | None = None) -> int:
     p_gate.add_argument("--repo", default="qw2811569/jcv-podcast")
     p_gate.add_argument("--target", default="formal-root", choices=("formal-root", "drive-feed"))
     p_gate.add_argument("--replay-script", default=DEFAULT_REPLAY_SCRIPT)
+    p_gate.add_argument("--replay-work-dir", default=DEFAULT_REPLAY_WORK_DIR)
     p_gate.add_argument("--receipts-dir", default=DEFAULT_RECEIPTS_DIR)
     p_gate.add_argument("--repo-dir")
     p_gate.add_argument("--state-dir")
