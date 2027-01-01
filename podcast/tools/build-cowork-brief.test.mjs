@@ -4200,7 +4200,7 @@ function r059BriefFixture(t, fallback = false) {
   selectTranscript({ podcastDir: fixture.root, episode: 'ep50', path: 'ep50/EP50.txt', sha256: sha256File(path.join(fixture.root, 'ep50/EP50.txt')), reason: 'fixture selected transcript', selectedBy: 'test' })
   fs.copyFileSync(path.join(import.meta.dirname, '../course-transfer-current.md'), path.join(fixture.root, 'course-transfer-current.md'))
   const projection = projectionFixture(t, { airDate: '2026-09-09', baseline: '2026-09-04', sessions: ['2026-09-07', '2026-09-08', '2026-09-09'], fallback })
-  for (const relative of ['tools', 'data/raw']) fs.cpSync(path.join(projection.root, relative), path.join(fixture.root, relative), { recursive: true })
+  for (const relative of ['tools', 'data/raw', 'data/official-empty-means-zero-fields.json']) fs.cpSync(path.join(projection.root, relative), path.join(fixture.root, relative), { recursive: true })
   fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(fixture.root, 'node_modules'))
   for (const name of ['market-pack.json', 'recording-market-pack.json', 'sector-board.json']) {
     const source = path.join(projection.root, 'ep63', name)
@@ -4554,7 +4554,7 @@ function jp104WednesdayNovFixture(t) {
   fs.copyFileSync(path.join(import.meta.dirname, '../course-transfer-current.md'), path.join(root, 'course-transfer-current.md'))
   // R059 market／sector 原料：合成週窗，再把 11/23 TWSE 列與四份證據換成 11/23 凍結原件。
   const projection = projectionFixture(t, { airDate: AIR, baseline: '2026-11-20', sessions: ['2026-11-23', '2026-11-24', '2026-11-25'] })
-  for (const relative of ['tools', 'data/raw']) fs.cpSync(path.join(projection.root, relative), path.join(root, relative), { recursive: true })
+  for (const relative of ['tools', 'data/raw', 'data/official-empty-means-zero-fields.json']) fs.cpSync(path.join(projection.root, relative), path.join(root, relative), { recursive: true })
   fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(root, 'node_modules'))
   fs.copyFileSync(path.join(import.meta.dirname, '../data/flow-tolerance-calibration.json'), path.join(root, 'data/flow-tolerance-calibration.json'))
   const real = jp104BuildPack(t, jp104LoadParts())
