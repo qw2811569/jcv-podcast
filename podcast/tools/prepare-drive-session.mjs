@@ -10,7 +10,7 @@ import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 import { isNoTradingWeekReceipt, nominalTuesdayFor } from './lib/scorecard-window.mjs'
-import { formatFirstScreenGaps } from './lib/drive-session/start-here-gaps.mjs'
+import { formatFirstScreenGaps, isCurrentScorecardGap } from './lib/drive-session/start-here-gaps.mjs'
 
 const NO_TRADING_WEEK_START_HERE_COPY = '這一週沒有開盤，沒有對帳單'
 
@@ -569,36 +569,15 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   // Preserve exact collector omissions, including capacity limits and unbound context.
   for (const gap of snapshot.gaps ?? []) {
     if (packet.slot === 'fri' && gap.startsWith(`${episode}/sector-board.json:`)) continue
+    if (noTradingScorecard && isCurrentScorecardGap(gap, episode)) continue
     if (!coreGaps.includes(gap) && !otherGaps.includes(gap)) otherGaps.push(gap)
   }
   let cardPlan = { gaps: [], resource_warnings: [] }, cardPlanFailed = false
   const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
-  const isResolvedNoTradingCardGap = gap => {
-    if (typeof gap !== 'string') return false
-    const body = gap.startsWith('snapshot: ') ? gap.slice('snapshot: '.length) : gap
-    const colon = body.indexOf(':')
-    if (colon <= 0) return false
-    const gapPath = body.slice(0, colon)
-    const reason = body.slice(colon + 1).trim()
-    if (gapPath === `${episode}/weekly-scorecard-delivery.json`) {
-      return reason === 'missing'
-        || reason === 'missing/empty original'
-        || reason === 'missing/same-period mismatch'
-        || reason === 'missing valid window.end'
-        || reason === 'missing valid window.end for declared template'
-    }
-    if (gapPath.startsWith(`${episode}/weekly-scorecard-`)) {
-      return reason === 'missing'
-        || reason === 'missing original'
-        || reason === 'missing/empty original'
-        || reason === 'missing/same-period mismatch'
-    }
-    return false
-  }
   if (supplement) {
     cardPlan = {
       gaps: structuredClone(previousManifest.card_materials_gaps ?? [])
-        .filter(gap => !(noTradingScorecard && isResolvedNoTradingCardGap(gap))),
+        .filter(gap => !(noTradingScorecard && isCurrentScorecardGap(gap, episode))),
       resource_warnings: [],
     }
   } else {

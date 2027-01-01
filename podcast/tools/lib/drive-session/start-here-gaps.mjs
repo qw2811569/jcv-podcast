@@ -213,6 +213,17 @@ function arrivalTextForKey(key, { episode, slot, feedNumber, supplement, lateFir
   return '補送再看'
 }
 
+export function isCurrentScorecardGap(pathOrGap, episode) {
+  if (typeof pathOrGap !== 'string' || !episode) return false
+  let body = pathOrGap
+  if (body.startsWith('card-materials: ')) body = body.slice('card-materials: '.length)
+  if (body.startsWith('snapshot: ')) body = body.slice('snapshot: '.length)
+  const colon = body.indexOf(':')
+  const targetPath = colon > 0 ? body.slice(0, colon) : body
+  return targetPath.startsWith(`${episode}/weekly-scorecard-`)
+    || targetPath.startsWith(`${episode}/每週對帳單`)
+}
+
 export function classifyFirstScreenGaps(allGaps, {
   episode,
   priorEpisode = null,
@@ -306,18 +317,9 @@ export function classifyFirstScreenGaps(allGaps, {
       continue
     }
 
-    // Wednesday NO_TRADING_WEEK: receipt is valid; hide scorecard missing/non-error echoes
-    // (including card-materials' missing valid window.end carried over from pack 1).
-    if (slot === 'wed' && noTradingScorecard) {
-      if (item.key === `${episode}/weekly-scorecard-delivery.json`
-        && (item.kind !== 'error'
-          || (item.reasons.size > 0
-            && [...item.reasons].every(r => r === 'missing valid window.end' || r === 'missing valid window.end for declared template')))) {
-        continue
-      }
-      if (item.key.startsWith(`${episode}/weekly-scorecard-`) && item.kind === 'missing') {
-        continue
-      }
+    // Wednesday NO_TRADING_WEEK: receipt is valid; hide all current-episode scorecard gaps regardless of reason.
+    if (slot === 'wed' && noTradingScorecard && isCurrentScorecardGap(item.key, episode)) {
+      continue
     }
 
     // Wednesday Tuesday-scorecard already attached: hide only the date-mismatch/missing echoes.

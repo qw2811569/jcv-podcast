@@ -2747,11 +2747,19 @@ test('JP-136 supplement receiving valid NO_TRADING_WEEK clears pack 1 scorecard 
   try {
     const baseSnap = wedNumbersSnapshot({ date: '2027-02-10', dataAsOf: '2027-02-01', episode: 'ep90', withBrief: true })
     baseSnap.files = baseSnap.files.filter(row => !row.path.includes('weekly-scorecard-') && row.path !== 'ep90/recording-binding.json')
+    baseSnap.card_gaps = [
+      ...(baseSnap.card_gaps ?? []),
+      'ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg:missing',
+      'ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg:missing',
+    ]
     const p1 = buildSession({ snapshot: baseSnap, out: path.join(dir, 'p1'), dataAsOf: '2027-02-01', deadlineReached: true })
     const p1Manifest = JSON.parse(fs.readFileSync(p1.manifest))
     assert.ok(p1Manifest.card_materials_gaps.some(g => g.includes('weekly-scorecard-delivery.json: missing valid window.end')), JSON.stringify(p1Manifest.card_materials_gaps))
+    assert.ok(p1Manifest.card_materials_gaps.some(g => g.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg')), JSON.stringify(p1Manifest.card_materials_gaps))
+    assert.ok(p1Manifest.card_materials_gaps.some(g => g.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg')), JSON.stringify(p1Manifest.card_materials_gaps))
 
-    // Valid NO_TRADING_WEEK arrives in supplement: clears scorecard gaps, keeps unrelated gap.
+    // Valid NO_TRADING_WEEK arrives in supplement: clears current-episode scorecard gaps (incl. Chinese template path),
+    // keeps prior-episode scorecard gap and unrelated gaps.
     const validSnap = structuredClone(baseSnap)
     addJson(validSnap, 'ep90/weekly-scorecard-delivery.json', {
       episode: 'ep90',
@@ -2760,17 +2768,21 @@ test('JP-136 supplement receiving valid NO_TRADING_WEEK clears pack 1 scorecard 
     })
     const p2Ok = buildSession({ snapshot: validSnap, out: path.join(dir, 'p2-ok'), dataAsOf: '2027-02-01', supplement: true, previousManifest: p1Manifest, deadlineReached: true })
     const p2OkManifest = JSON.parse(fs.readFileSync(p2Ok.manifest))
-    assert.ok(!p2OkManifest.card_materials_gaps.some(g => g.includes('weekly-scorecard-')), JSON.stringify(p2OkManifest.card_materials_gaps))
+    assert.ok(!p2OkManifest.card_materials_gaps.some(g => g.includes('ep90/weekly-scorecard-')), JSON.stringify(p2OkManifest.card_materials_gaps))
+    assert.ok(!p2OkManifest.card_materials_gaps.some(g => g.includes('ep90/每週對帳單')), JSON.stringify(p2OkManifest.card_materials_gaps))
     assert.ok(!p2OkManifest.other_gaps.some(g => g.includes('weekly-scorecard-')), JSON.stringify(p2OkManifest.other_gaps))
+    assert.ok(p2OkManifest.card_materials_gaps.some(g => g.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg')), JSON.stringify(p2OkManifest.card_materials_gaps))
     assert.ok(p2OkManifest.card_materials_gaps.some(g => g.includes('ep90/recording-binding.json')), JSON.stringify(p2OkManifest.card_materials_gaps))
     const noteOk = fs.readFileSync(p2OkManifest.files.at(-2).local_path, 'utf8')
     const firstOk = noteOk.split('\n## 本集固定單元')[0]
     assert.ok(firstOk.includes('這一週沒有開盤，沒有對帳單'), firstOk)
     assert.ok(!firstOk.includes('週二對帳單'), firstOk)
     assert.ok(!firstOk.includes('weekly-scorecard-'), firstOk)
+    assert.ok(!firstOk.includes('ep90/每週對帳單'), firstOk)
+    assert.ok(firstOk.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg'), firstOk)
     assert.ok(firstOk.includes('holdings-disclosure-ledger.json'), firstOk)
 
-    // Invalid NO_TRADING_WEEK (wrong episode) in supplement: MUST still report scorecard gap.
+    // Invalid NO_TRADING_WEEK (wrong episode) in supplement: MUST still report scorecard gap and Chinese template gap.
     const badSnap = structuredClone(baseSnap)
     addJson(badSnap, 'ep90/weekly-scorecard-delivery.json', {
       episode: 'ep89',
@@ -2784,6 +2796,7 @@ test('JP-136 supplement receiving valid NO_TRADING_WEEK clears pack 1 scorecard 
     const noteBad = fs.readFileSync(p2BadManifest.files.at(-2).local_path, 'utf8')
     const firstBad = noteBad.split('\n## 本集固定單元')[0]
     assert.ok(firstBad.includes('週二對帳單'), firstBad)
+    assert.ok(firstBad.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg'), firstBad)
     assert.ok(!firstBad.includes('這一週沒有開盤，沒有對帳單'), firstBad)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
