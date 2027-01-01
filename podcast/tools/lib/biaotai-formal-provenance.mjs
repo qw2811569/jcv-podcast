@@ -8,6 +8,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { validateHybridQuadrantSelection } from './hybrid-quadrant-selection.mjs'
 import { rule } from './shared-rules.mjs'
 const SELECTED_PREFIX_PREFLIGHT_CONTRACT = rule('versions.selected_prefix_preflight')
+const R065_POLICY_VERSION = rule('versions.r065_policy_version')
 
 export const FORMAL_SCANNER_INPUT_HASH_KEY = 'producer:scan_biaotai.py'
 export const EP50_FORMAL_TRANSITION_CONTRACT_VERSION = 'ep50-formal-provenance-transition-v1'
@@ -826,8 +827,8 @@ export function validateFormalScannerProvenance({
   const preservedPreJp120Sha = '7c5a6df15d801be66234cb33791fc4218c1eb00d9a7f6b8377cd398c2abe1c52'
   const epNum = episodeNumber(expectedEpisode)
   const usePreservedPreJp120Source = epNum >= 64 && epNum <= 86
-    && scan?.policy?.policy_version === 'q34-r7-2026-10-11'
-    && scan?.metadata?.policy_version === 'q34-r7-2026-10-11'
+    && scan?.policy?.policy_version === R065_POLICY_VERSION
+    && scan?.metadata?.policy_version === R065_POLICY_VERSION
   let scannerSha = sha256(scannerPath)
   if (usePreservedR6Source) {
     if (!fs.existsSync(frozenR6Source) || fs.lstatSync(frozenR6Source).isSymbolicLink()
