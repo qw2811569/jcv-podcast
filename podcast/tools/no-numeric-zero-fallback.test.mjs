@@ -198,6 +198,7 @@ const PY_PARSER_NAMES = 'number|first_number|_strict_official_non_negative|_pars
 const PY_CALL_START_RE = new RegExp(`\\b(?:${PY_PARSER_NAMES})\\s*\\(`, 'g')
 const PY_ASSIGN_RE = new RegExp(`^\\s*([A-Za-z_][\\w]*)\\s*=\\s*(?:${PY_PARSER_NAMES})\\s*\\(`)
 const PY_GET_ZERO_RE = /\.get\([^)]*,\s*0(?:\.0+)?\s*\)/g
+const PY_GET_CALL_RE = /\.get\s*\(/g
 
 function stripPythonComments(source) {
   return source.split('\n').map((line) => {
@@ -265,6 +266,20 @@ function scanPythonSource(source) {
       addHit(i + 1, rawLines[i].trim())
     }
   }
+
+  // Pass 4: 平衡括號 `.get(...) or 0` / `.get(...) or 0.0`（含外層有括號，如 `(row.get("shares") or 0.0) / 1000.0`）
+  PY_GET_CALL_RE.lastIndex = 0
+  let getMatch
+  while ((getMatch = PY_GET_CALL_RE.exec(cleaned)) !== null) {
+    const openIdx = getMatch.index + getMatch[0].length - 1
+    const closeIdx = findMatchingCloseParen(cleaned, openIdx)
+    if (closeIdx === -1) continue
+    const after = cleaned.slice(closeIdx + 1)
+    if (/^\s*or\s+0(?:\.0+)?\b/.test(after)) {
+      const line = lineNumberAt(cleaned, getMatch.index)
+      addHit(line, rawLines[line - 1].trim())
+    }
+  }
   return hits
 }
 
@@ -284,6 +299,18 @@ test('掃描器自測：抓得出 Python 的 or 0／跨行／first_number／floa
   assert.equal(scanPythonSource('p = number(v)\ny = p or 0.0').length, 1)
   assert.equal(scanPythonSource('p = number(v)\ny = 0.0 if p is None else p').length, 1)
   assert.equal(scanPythonSource('p = number(v)\ny = p if p is not None else 0').length, 1)
+  assert.equal(
+    scanPythonSource(
+      'avg_daily_volume_lots = sum(\n    (row.get("shares") or 0.0) / 1000.0\n    for _, row in week_price_rows\n) / len(trading_days)',
+    ).length,
+    1,
+  )
+  assert.equal(
+    scanPythonSource(
+      'avg_daily_turnover = sum(\n    row.get("turnover") or 0.0\n    for _, row in week_price_rows\n) / len(trading_days)',
+    ).length,
+    1,
+  )
   assert.equal(scanPythonSource('x = _parse_official_number(v, table="T", field="f")').length, 0)
   assert.equal(scanPythonSource('# x = number(v) or 0.0').length, 0)
 })

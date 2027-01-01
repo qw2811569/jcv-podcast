@@ -115,8 +115,8 @@ when_days = {
     "mid": bad_day,
     "end": week_end,
 }
-twse_col_idx = {"close": 8, "high": 6, "shares": 2, "turnover": 4}
-tpex_col_idx = {"close": 2, "high": 5, "shares": 8, "turnover": 9}
+twse_col_idx = {"close": 8, "open": 5, "high": 6, "low": 7, "shares": 2, "turnover": 4}
+tpex_col_idx = {"close": 2, "open": 4, "high": 5, "low": 6, "shares": 8, "turnover": 9}
 
 for i, d in enumerate(days):
     cd = SCAN.compact(d)
@@ -139,6 +139,26 @@ for i, d in enumerate(days):
             else:
                 ci = tpex_col_idx[q_col]
                 r9998 = r9998[:ci] + [bad_val] + r9998[ci + 1:]
+    if bad_table.startswith("notrade_bad_shares:"):
+        _, q_mkt, q_when = bad_table.split(":", 2)
+        if d == when_days[q_when]:
+            if q_mkt == "twse":
+                r9999 = ["9999", "假股甲", "註3", "0", "0", "--", "--", "--", "--", " ", "0.00"]
+            else:
+                r9998 = ["9998", "假股乙", "---", "---", "---", "---", "---", "---", "註3", "0"]
+    if bad_table.startswith("multi_bad:"):
+        _, q_mkt, q_variant = bad_table.split(":", 2)
+        if d == bad_day:
+            if q_mkt == "twse":
+                if q_variant == "3":
+                    r9999 = r9999[:4] + ["--", r9999[5], "壞高", r9999[7], "註3"] + r9999[9:]
+                else:
+                    r9999 = r9999[:5] + ["註3", r9999[6], "壞低"] + r9999[8:]
+            else:
+                if q_variant == "3":
+                    r9998 = r9998[:2] + ["註3", r9998[3], r9998[4], "壞高", r9998[6], r9998[7], r9998[8], "--"]
+                else:
+                    r9998 = r9998[:4] + ["註3", r9998[5], "壞低"] + r9998[7:]
     if bad_table.startswith("all_quote:"):
         _, q_mkt, q_when = bad_table.split(":", 2)
         if d == when_days[q_when]:
@@ -273,6 +293,43 @@ const QUOTE_MATRIX_CASES = ['twse', 'tpex'].flatMap((mkt) =>
   ),
 )
 
+const NOTRADE_BAD_SHARES_CASES = ['twse', 'tpex'].flatMap((mkt) =>
+  ['start', 'mid', 'end'].map((when) => ({
+    id: `notrade_bad_shares:${mkt}:${when}`,
+    badStock: mkt === 'twse' ? '9999' : '9998',
+    kinds: ['note'],
+    expectExcluded: true,
+    expectCount: 1,
+    expectNullAdv: true,
+    expectNullWeekHigh: true,
+    expectNullStartClose: when === 'start',
+    expectNullEndClose: when === 'end',
+    expectNullReturns: when === 'start' || when === 'end',
+    expectField: '成交股數',
+  })),
+)
+
+const MULTI_BAD_QUOTE_CASES = ['twse', 'tpex'].flatMap((mkt) => [
+  {
+    id: `multi_bad:${mkt}:3`,
+    badStock: mkt === 'twse' ? '9999' : '9998',
+    kinds: ['note'],
+    expectExcluded: true,
+    expectCount: 3,
+    expectNullAdv: true,
+    expectNullWeekHigh: true,
+  },
+  {
+    id: `multi_bad:${mkt}:2`,
+    badStock: mkt === 'twse' ? '9999' : '9998',
+    kinds: ['note'],
+    expectExcluded: true,
+    expectCount: 2,
+    expectNullAdv: true,
+    expectNullWeekHigh: true,
+  },
+])
+
 const ALL_QUOTE_ABORT_CASES = ['twse', 'tpex'].flatMap((mkt) =>
   ['history', 'start', 'mid', 'end'].map((when) => ({
     id: `all_quote:${mkt}:${when}`,
@@ -284,8 +341,10 @@ const CASES = [
   { id: 'mi_index', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   { id: 'daily_quotes', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   ...QUOTE_MATRIX_CASES,
-  { id: 't86', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
-  { id: 'tpex_insti', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
+  ...NOTRADE_BAD_SHARES_CASES,
+  ...MULTI_BAD_QUOTE_CASES,
+  { id: 't86', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1, expectNullPersistence: true },
+  { id: 'tpex_insti', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1, expectNullPersistence: true },
   ...TWT49U_MASTER_CASES,
   { id: 'twt49u_master:息:kind', badStock: '9999', kinds: ['dash', 'blank'], expectExcluded: true, expectCount: 1 },
   { id: 'twt49u_detail', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
@@ -407,7 +466,15 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
         if (c.expectNullAdv) {
           assert.equal(byId[c.badStock].metrics.avg_daily_volume_lots, null, `${mode} ${c.badStock} avg_daily_volume_lots must be null`)
           assert.equal(byId[c.badStock].metrics.avg_daily_turnover_ntd, null, `${mode} ${c.badStock} avg_daily_turnover_ntd must be null`)
-          assert.equal(scanDoc.metadata.unreadable_cells[0].raw_value, '註3', `${mode} raw_value must be 註3`)
+          if (c.expectCount === 1) {
+            assert.equal(scanDoc.metadata.unreadable_cells[0].raw_value, '註3', `${mode} raw_value must be 註3`)
+          }
+        }
+        if (c.expectField) {
+          assert.equal(scanDoc.metadata.unreadable_cells[0].field, c.expectField, `${mode} field must be ${c.expectField}`)
+        }
+        if (c.expectNullPersistence) {
+          assert.equal(byId[c.badStock].metrics.persistence, null, `${mode} ${c.badStock} persistence must be null`)
         }
         if (c.expectNullWeekHigh) {
           assert.equal(byId[c.badStock].price.week_high, null, `${mode} ${c.badStock} week_high must be null`)

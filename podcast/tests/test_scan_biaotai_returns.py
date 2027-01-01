@@ -718,6 +718,42 @@ class StrictOfficialNumbersTests(unittest.TestCase):
         self.assertIn("註3", msg)
         self.assertIn("共 2 格", msg)
 
+    def test_read_price_row_reads_all_columns_before_deciding(self) -> None:
+        twse_fields = ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌(+/-)", "漲跌價差"]
+        tpex_fields = ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最低", "均價", "成交股數", "成交金額(元)"]
+        # 收盤是官方沒成交記號、但成交股數讀不懂：必須保留該列並記壞格
+        u_bad: list[dict] = []
+        r_bad = SCAN.parse_twse_prices({"tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [
+            ["9999", "假股甲", "註3", "0", "0", "--", "--", "--", "--", " ", "0.00"],
+        ]}]}, unreadable=u_bad, source_file="mi.json", day_iso="2026-08-19")
+        self.assertIn("9999", r_bad)
+        self.assertIs(r_bad["9999"]["price_verified"], False)
+        self.assertIsNone(r_bad["9999"]["close"])
+        self.assertEqual([e["field"] for e in u_bad], ["成交股數"])
+        self.assertEqual(u_bad[0]["raw_value"], "註3")
+        self.assertIs(SCAN.has_usable_price(r_bad["9999"]), False)
+
+        # 全部 6 欄都合法且收盤是沒成交記號：照舊跳過
+        u_skip: list[dict] = []
+        r_skip = SCAN.parse_twse_prices({"tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [
+            ["9999", "假股甲", "0", "0", "0", "--", "--", "--", "--", " ", "0.00"],
+        ]}]}, unreadable=u_skip, source_file="mi.json", day_iso="2026-08-19")
+        self.assertEqual(r_skip, {})
+        self.assertEqual(u_skip, [])
+
+        # 同一列開／高／低三格壞掉：一次全記
+        _, _, errs = SCAN.read_price_row(
+            ["9998", "假股乙", "100", "0", "註開", "註高", "註低", "100", "5000000", "500000000"],
+            SCAN._PRICE_SPECS["tpex"], stock_id="9998", source_file="tpexq.json", day_iso="2026-08-19",
+        )
+        self.assertEqual([e["field"] for e in errs], ["開盤", "最高", "最低"])
+        self.assertEqual([e["raw_value"] for e in errs], ["註開", "註高", "註低"])
+
+        # has_usable_price 共用判斷
+        self.assertIs(SCAN.has_usable_price({"price_verified": True, "close": 100.0}), True)
+        self.assertIs(SCAN.has_usable_price({"price_verified": False, "close": 100.0}), False)
+        self.assertIs(SCAN.has_usable_price({"price_verified": True, "close": None}), False)
+
     def test_parse_price_rows_close_markers_vs_unreadable(self) -> None:
         twse_fields = ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌(+/-)", "漲跌價差"]
         tpex_fields = ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最低", "均價", "成交股數", "成交金額(元)"]
@@ -1413,6 +1449,27 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             self.assertIs(cov["tpex_covers_window"], False)
             self.assertIn("9998", cov["unverified_stocks"])
             self.assertTrue(any(c["stock_id"] == "9998" and c["raw_value"] == "註3" for c in cov["unreadable_cells"]))
+
+    def test_exdailyq_every_column_rejects_four_corruptions(self) -> None:
+        cols = ("cash", "stock_per_k", "sub_shares", "sub_price", "orig_shares", "per_k_sub")
+        for col in cols:
+            for bad in ("", "--", "註3", None):
+                with self.subTest(col=col, bad=bad), tempfile.TemporaryDirectory() as td:
+                    row_kwargs = {"day": "115/07/28", "code": "9998", col: bad}
+                    fetcher = _FakeFetcher({
+                        "twse_exright_20260724_20260821.json": _twse_empty(),
+                        "tpex_prepost.json": [{"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150727", "CashDividend": "2.5", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                        "tpex_exdailyq_20260724_20260821.json": _exdailyq_body([
+                            _exdailyq_row(day="115/07/27", code="9999", cash="2.5"),
+                            _exdailyq_row(**row_kwargs),  # type: ignore[arg-type]
+                        ]),
+                    })
+                    _, tpex, cov = SCAN.fetch_corporate_actions(fetcher, self.ACTION_START, self.WEEK_END, ledger_path=_write_ledger(Path(td)))
+                    self.assertEqual(cov["tpex_source"], "TPEx exDailyQ")
+                    self.assertIn("9999", tpex)
+                    self.assertNotIn("9998", tpex)
+                    self.assertIn("9998", cov["unverified_stocks"])
+                    self.assertTrue(any(c["stock_id"] == "9998" and c["raw_value"] == bad for c in cov["unreadable_cells"]))
 
     def test_end_to_end_four_corruptions_reach_output_files(self) -> None:
         # 四種壞法（空白、--、註3、少一格）各跑完整 main() 到 biaotai-raw-scan.json 與 biaotai-scan.md

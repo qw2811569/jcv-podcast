@@ -2208,16 +2208,43 @@ def validate_exact_date(body: dict[str, Any], expected: date, source: str) -> No
 
 OFFICIAL_NO_TRADE_MARKERS = frozenset({"", "--", "---"})
 
+_PRICE_SPECS: dict[str, dict[str, Any]] = {
+    "twse": {
+        "title": "每日收盤行情",
+        "table": "TWSE MI_INDEX",
+        "exdiv_idx": 9,
+        "cols": (
+            ("close", 8, "收盤價", True, True),
+            ("open", 5, "開盤價", True, True),
+            ("high", 6, "最高價", True, True),
+            ("low", 7, "最低價", True, True),
+            ("shares", 2, "成交股數", False, False),
+            ("turnover", 4, "成交金額", False, False),
+        ),
+    },
+    "tpex": {
+        "title": "上櫃股票行情",
+        "table": "TPEx dailyQuotes",
+        "exdiv_idx": None,
+        "cols": (
+            ("close", 2, "收盤", True, True),
+            ("open", 4, "開盤", True, True),
+            ("high", 5, "最高", True, True),
+            ("low", 6, "最低", True, True),
+            ("shares", 8, "成交股數", False, False),
+            ("turnover", 9, "成交金額(元)", False, False),
+        ),
+    },
+}
 
-def _parse_price_cell(
-    raw: Any,
-    *,
-    table: str,
-    field: str,
-    require_positive: bool = False,
-    allow_no_trade_marker: bool = False,
+
+def has_usable_price(row: dict[str, Any]) -> bool:
+    return bool(row.get("price_verified", True) and row.get("close") is not None)
+
+
+def _classify_price_cell(
+    raw: Any, *, table: str, field: str, require_positive: bool, allow_no_trade_marker: bool
 ) -> tuple[str, float | None, str | None]:
-    """Classify one daily quote cell as number, official no-trade marker, or unreadable."""
     if allow_no_trade_marker and isinstance(raw, str) and raw.strip() in OFFICIAL_NO_TRADE_MARKERS:
         return ("no_trade", None, None)
     try:
@@ -2229,158 +2256,82 @@ def _parse_price_cell(
         return ("unreadable", None, str(exc))
 
 
+def read_price_row(
+    row: list[Any], spec: dict[str, Any], *, stock_id: str, source_file: str = "", day_iso: str = ""
+) -> tuple[dict[str, float | None], dict[str, str], list[dict[str, Any]]]:
+    """Read all 6 numeric columns before deciding; never return early."""
+    table = spec["table"]
+    values: dict[str, float | None] = {}
+    kinds: dict[str, str] = {}
+    errors: list[dict[str, Any]] = []
+    for key, idx, field, req_pos, allow_marker in spec["cols"]:
+        raw = row[idx] if idx < len(row) else _MISSING
+        kind, val, reason = _classify_price_cell(
+            raw, table=table, field=field, require_positive=req_pos, allow_no_trade_marker=allow_marker
+        )
+        values[key] = val
+        kinds[key] = kind
+        if kind == "unreadable":
+            errors.append({
+                "file": source_file or table,
+                "date": day_iso,
+                "stock_id": stock_id,
+                "field": field,
+                "raw_value": "<missing>" if raw is _MISSING else raw,
+                "reason": reason or "",
+            })
+    return values, kinds, errors
+
+
 def _parse_price_rows(
-    rows: list[Any],
-    *,
-    fields: Any,
-    table: str,
-    close_idx: int,
-    close_field: str,
-    high_idx: int,
-    high_field: str,
-    shares_idx: int,
-    turnover_idx: int,
-    shares_field: str,
-    turnover_field: str,
-    exdiv_idx: int | None = None,
-    source_file: str = "",
-    day_iso: str = "",
-    unreadable: list[dict[str, Any]] | None = None,
+    body: dict[str, Any], spec: dict[str, Any], *, unreadable: list[dict[str, Any]] | None = None, source_file: str = "", day_iso: str = ""
 ) -> dict[str, dict[str, Any]]:
+    table = find_table(body, spec["title"])
+    fields = (table or {}).get("fields")
     result: dict[str, dict[str, Any]] = {}
-    for row in rows:
+    for row in (table or {}).get("data", []):
         if not isinstance(row, list) or not row:
             continue
         stock_id = str(row[0]).strip()
         if not is_common_stock(stock_id):
             continue
         width_err = _check_row_width(
-            row, fields, table=table, source_file=source_file,
+            row, fields, table=spec["table"], source_file=source_file,
             day_iso=day_iso, stock_id=stock_id, unreadable=unreadable,
         )
         if width_err is not None:
             result[stock_id] = {
                 "name": str(row[1]).strip() if len(row) > 1 else stock_id,
-                "close": None,
-                "high": None,
-                "shares": None,
-                "turnover": None,
-                "exdiv_marker": False,
-                "price_verified": False,
-                "unreadable_cells": [width_err],
+                "close": None, "high": None, "shares": None, "turnover": None,
+                "exdiv_marker": False, "price_verified": False, "unreadable_cells": [width_err],
             }
             continue
-        raw_close = row[close_idx] if close_idx < len(row) else _MISSING
-        close_kind, close, close_reason = _parse_price_cell(
-            raw_close, table=table, field=close_field,
-            require_positive=True, allow_no_trade_marker=True,
-        )
-        if close_kind == "no_trade":
+        values, kinds, errors = read_price_row(row, spec, stock_id=stock_id, source_file=source_file, day_iso=day_iso)
+        if not errors and kinds["close"] == "no_trade":
             continue
-        row_errors: list[dict[str, Any]] = []
-        if close_kind == "unreadable":
-            entry = {
-                "file": source_file or table,
-                "date": day_iso,
-                "stock_id": stock_id,
-                "field": close_field,
-                "raw_value": "<missing>" if raw_close is _MISSING else raw_close,
-                "reason": close_reason or "",
-            }
-            row_errors.append(entry)
-            if unreadable is not None:
-                unreadable.append(entry)
-        parsed: dict[str, float | None] = {}
-        for out_key, col_idx, field_name, req_pos, allow_marker in (
-            ("high", high_idx, high_field, True, True),
-            ("shares", shares_idx, shares_field, False, False),
-            ("turnover", turnover_idx, turnover_field, False, False),
-        ):
-            raw_cell = row[col_idx] if col_idx < len(row) else _MISSING
-            cell_kind, cell_val, cell_reason = _parse_price_cell(
-                raw_cell, table=table, field=field_name,
-                require_positive=req_pos, allow_no_trade_marker=allow_marker,
-            )
-            parsed[out_key] = cell_val
-            if cell_kind == "unreadable":
-                entry = {
-                    "file": source_file or table,
-                    "date": day_iso,
-                    "stock_id": stock_id,
-                    "field": field_name,
-                    "raw_value": "<missing>" if raw_cell is _MISSING else raw_cell,
-                    "reason": cell_reason or "",
-                }
-                row_errors.append(entry)
-                if unreadable is not None:
-                    unreadable.append(entry)
+        if unreadable is not None and errors:
+            unreadable.extend(errors)
         item: dict[str, Any] = {
             "name": str(row[1]).strip(),
-            "close": close,
-            "high": parsed["high"],
-            "shares": parsed["shares"],
-            "turnover": parsed["turnover"],
-            "exdiv_marker": ("X" in strip_html(row[exdiv_idx])) if exdiv_idx is not None else False,
-            "price_verified": not row_errors,
+            "close": values["close"],
+            "high": values["high"],
+            "shares": values["shares"],
+            "turnover": values["turnover"],
+            "exdiv_marker": ("X" in strip_html(row[spec["exdiv_idx"]])) if spec["exdiv_idx"] is not None else False,
+            "price_verified": not errors,
         }
-        if row_errors:
-            item["unreadable_cells"] = row_errors
+        if errors:
+            item["unreadable_cells"] = errors
         result[stock_id] = item
     return result
 
 
-def parse_twse_prices(
-    body: dict[str, Any],
-    *,
-    unreadable: list[dict[str, Any]] | None = None,
-    source_file: str = "",
-    day_iso: str = "",
-) -> dict[str, dict[str, Any]]:
-    table = find_table(body, "每日收盤行情")
-    return _parse_price_rows(
-        (table or {}).get("data", []),
-        fields=(table or {}).get("fields"),
-        table="TWSE MI_INDEX",
-        close_idx=8,
-        close_field="收盤價",
-        high_idx=6,
-        high_field="最高價",
-        shares_idx=2,
-        turnover_idx=4,
-        shares_field="成交股數",
-        turnover_field="成交金額",
-        exdiv_idx=9,
-        source_file=source_file,
-        day_iso=day_iso,
-        unreadable=unreadable,
-    )
+def parse_twse_prices(body: dict[str, Any], *, unreadable: list[dict[str, Any]] | None = None, source_file: str = "", day_iso: str = "") -> dict[str, dict[str, Any]]:
+    return _parse_price_rows(body, _PRICE_SPECS["twse"], unreadable=unreadable, source_file=source_file, day_iso=day_iso)
 
 
-def parse_tpex_prices(
-    body: dict[str, Any],
-    *,
-    unreadable: list[dict[str, Any]] | None = None,
-    source_file: str = "",
-    day_iso: str = "",
-) -> dict[str, dict[str, Any]]:
-    table = find_table(body, "上櫃股票行情")
-    return _parse_price_rows(
-        (table or {}).get("data", []),
-        fields=(table or {}).get("fields"),
-        table="TPEx dailyQuotes",
-        close_idx=2,
-        close_field="收盤",
-        high_idx=5,
-        high_field="最高",
-        shares_idx=8,
-        turnover_idx=9,
-        shares_field="成交股數",
-        turnover_field="成交金額(元)",
-        exdiv_idx=None,
-        source_file=source_file,
-        day_iso=day_iso,
-        unreadable=unreadable,
-    )
+def parse_tpex_prices(body: dict[str, Any], *, unreadable: list[dict[str, Any]] | None = None, source_file: str = "", day_iso: str = "") -> dict[str, dict[str, Any]]:
+    return _parse_price_rows(body, _PRICE_SPECS["tpex"], unreadable=unreadable, source_file=source_file, day_iso=day_iso)
 
 
 def _parse_flow_rows(
@@ -2555,7 +2506,7 @@ def fetch_price_day(
         validate_exact_date(body, day, label)
         check_unreadable: list[dict[str, Any]] = []
         rows = parser(body, unreadable=check_unreadable, source_file=cache_name, day_iso=day.isoformat())
-        if not any(r.get("price_verified", True) and r.get("close") is not None for r in rows.values()):
+        if not any(has_usable_price(r) for r in rows.values()):
             detail = _format_unreadable_summary(check_unreadable)
             raise DataAbort(f"{date_label(day)} {label} 當日行情尚未完整；不得當休市或寫入 cache{detail}")
 
@@ -2587,8 +2538,8 @@ def fetch_price_day(
         raise DataAbort(f"{date_label(day)} 只有單一市場行情，拒絕不完整雙市場掃描")
     validate_exact_date(twse, day, "TWSE MI_INDEX")
     validate_exact_date(tpex, day, "TPEx dailyQuotes")
-    twse_has_valid = any(r.get("price_verified", True) and r.get("close") is not None for r in twse_rows.values())
-    tpex_has_valid = any(r.get("price_verified", True) and r.get("close") is not None for r in tpex_rows.values())
+    twse_has_valid = any(has_usable_price(r) for r in twse_rows.values())
+    tpex_has_valid = any(has_usable_price(r) for r in tpex_rows.values())
     if not twse_has_valid or not tpex_has_valid:
         bad_markets = (["TWSE MI_INDEX"] if not twse_has_valid else []) + (["TPEx dailyQuotes"] if not tpex_has_valid else [])
         bad_cells = (twse_bad if not twse_has_valid else []) + (tpex_bad if not tpex_has_valid else [])
@@ -3747,7 +3698,7 @@ def fetch_corporate_actions(
     try:
         listed_idx = {name: listed_fields.index(name) for name in required}
     except ValueError as exc:
-        raise DataAbort(f"TWSE TWT48U 欄位不完整：{listed_fields}") from exc
+        raise DataAbort(f"TWSE TWT49U 欄位不完整：{listed_fields}") from exc
     listed_events: dict[str, list[dict[str, Any]]] = defaultdict(list)
     listed_source_days: list[date] = []
 
@@ -7653,10 +7604,14 @@ def main() -> int:
             last_day_fading = bool(
                 stock_flow_verified and (foreign_values[-1] < 0 or trust_values[-1] < 0)
             )
-            persistence = min(
-                clamp(recent2_foreign / foreign_lots),
-                clamp(recent2_trust / trust_lots),
-            ) if stock_flow_verified and foreign_lots is not None and trust_lots is not None and foreign_lots > 0 and trust_lots > 0 else 0.0
+            persistence = (
+                min(
+                    clamp(recent2_foreign / foreign_lots),
+                    clamp(recent2_trust / trust_lots),
+                )
+                if foreign_lots is not None and trust_lots is not None and foreign_lots > 0 and trust_lots > 0
+                else 0.0
+            ) if stock_flow_verified else None
             quadrant_34 = evaluate_quadrants_3_4(
                 foreign_lots=foreign_lots,
                 trust_lots=trust_lots,
