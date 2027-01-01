@@ -195,7 +195,6 @@ const LITERAL_PARITY_GROUPS = Object.freeze({
     value: 'podcast-vm-runtime/v1',
     files: {
       'podcast/tools/run-drive-receive-tick.py': { count: 1, reason: '入口（需維持 exit 2／錯誤回執）' },
-      'podcast/tools/run-tuesday-scorecard-tick.py': { count: 1, reason: '入口（需維持 exit 2／錯誤回執）' },
       'podcast/tools/run-temporary-vm-lane.mjs': { count: 1, reason: '入口（需維持啟動失敗回執與通知）' },
       'podcast/tools/run-postrecord-transcript.py': { count: 1, reason: '單獨複製：prepare-transcript-feed.py' },
     },
@@ -211,7 +210,6 @@ const ISOLATED_JS_ENTRYPOINTS = Object.freeze([
 
 const ISOLATED_PY_ENTRYPOINTS = Object.freeze([
   'podcast/tools/run-drive-receive-tick.py',
-  'podcast/tools/run-tuesday-scorecard-tick.py',
   'podcast/tools/discover-drive-deliveries.py',
 ])
 

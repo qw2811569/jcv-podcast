@@ -66,14 +66,6 @@
       "sha256": "ddca6c24f5c00451427f4b791083ec0180bd7fa15902b001f547fd926ae06262"
     },
     {
-      "path": "deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.service",
-      "sha256": "6c55ed684ed4bb663f1c4e446a82ca176f6e53e5c4b0af46c21002ea05201828"
-    },
-    {
-      "path": "deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.timer",
-      "sha256": "5c1d07f92fea0fdd3f38ecd9811b57c220659d98c98081ab97570bd66608227b"
-    },
-    {
       "path": "deploy/systemd-user-formal/jcv-podcast@.service",
       "sha256": "569195b438a0ffd63a4ebd7e2cb8682d234a2db8e7223955a9804795c40a7a4a"
     },
@@ -1860,14 +1852,6 @@
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
       "sha256": "b325166375d830cef5dc8179032223f1bb41c84f4039a07e8df40fff50afce65"
-    },
-    {
-      "path": "podcast/tools/run-tuesday-scorecard-notion.py",
-      "sha256": "a2971f2989d143483623b903e218904008635cd9a159c9a98378cf8b9b6c8616"
-    },
-    {
-      "path": "podcast/tools/run-tuesday-scorecard-tick.py",
-      "sha256": "38436573586e7d4c57ac1e92fc8cebb2a3fd5bbade6f46374f7b99ba97527d17"
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
