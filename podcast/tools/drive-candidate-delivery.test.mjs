@@ -437,6 +437,7 @@ test('JP-124 C1-C10: published idempotent replay stays quiet only on air_date===
   {
     const f = setup(t)
     f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
     await assert.rejects(
       deliverDriveCandidate({ ...f.args, today: f.identity.entry.air_date }),
       /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,
@@ -450,6 +451,7 @@ test('JP-124 C1-C10: published idempotent replay stays quiet only on air_date===
     await deliverDriveCandidate(f.args)
     const r3 = nextRevision(f)
     f.identity.entry.status = 'published'
+    f.identity.entry.episode = 67
     await assert.rejects(
       deliverDriveCandidate({ ...r3, today: f.identity.entry.air_date }),
       /CANDIDATE_IDENTITY_OR_RECORDING_CHANGED/,

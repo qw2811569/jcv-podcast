@@ -760,8 +760,6 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             reason = selection.get('selection_reason')
             revision = selection.get('selected_revision')
             revisions = selection.get('revisions', [])
-            if any(re.search(r'AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED', w) for w in selection.get('warnings', [])):
-                return {'status': 'NO_LATEST_COMPLETE'}
             local_dt = now.astimezone(ZoneInfo(contract['window']['timezone']))
             local_date, checked_hhmm = local_dt.date().isoformat(), local_dt.strftime('%H:%M')
             ep_entry = (registry.get('episodes') or {}).get(episode)
@@ -785,6 +783,8 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             ambush_msg = '\n'.join(parts)
             if len(ambush_msg) > 3800: ambush_msg = ambush_msg[:3790] + '\n…（其餘省略）'
             ambush_notice = _send_ambush_message(contract, episode, ambush_msg, checked_hhmm, send_alert=ambush_alert) if parts else 'quiet'
+            if any(re.search(r'AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED', w) for w in selection.get('warnings', [])):
+                return {'status': 'NO_LATEST_COMPLETE', **({'ambush_notice': ambush_notice} if parts else {})}
             selected = [r for r in revisions if r['revision'] == revision]
             newer = [r for r in revisions if revision is None or r['revision'] > revision]
             if revision is not None:

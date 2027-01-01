@@ -1034,4 +1034,44 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertIn('要求A',out_dup['message'])
             self.assertIn('要求B',out_dup['message'])
 
+    def test_ambush_round7_duplicate_old_folder_still_checks_saved_newer_round(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve(); m,c,_=self.fixture(root)
+            c['node_binary']='node'
+            podcast=Path(c['podcast_dir']); rec=Path(c['received_root'])
+            ep,air='ep67','2027-01-08'
+            (podcast/'episode-registry.json').write_text(json.dumps({
+                'active_episode':ep,
+                'episodes':{ep:{'episode':67,'air_date':air,'slot_type':'fri','status':'in_production'}},
+            }))
+            real_v103=Path(__file__).resolve().parents[1]/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+            tool_copy=podcast/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+            tool_copy.parent.mkdir(parents=True,exist_ok=True)
+            tool_copy.write_bytes(real_v103.read_bytes())
+            dt_mod=m.module('discover_drive_test',Path(__file__).with_name('discover-drive-deliveries.test.py'))
+            d=dt_mod.FakeDrive()
+            d.revision(1)
+            d.add('other-r1','r1','ep-folder',dt_mod.FOLDER)
+            ids=d.revision(2)
+            d.blobs[ids['candidate-review.md']]='## 偷偷埋伏\n- 結果：空手\n'.encode('utf-8')
+            d.close=lambda:None
+            checked,alerts,delivered=[],[],[]
+            def wrap_fmt(contract,episode,revision,selection_date):
+                checked.append(revision)
+                return m._check_ambush_format_cli(contract,episode,revision,selection_date)
+            res=m.run_tick(
+                c,root/'contract.json',
+                now=dt.datetime.fromisoformat('2027-01-08T13:40:00+08:00'),
+                drive_factory=lambda:d,
+                deliver=lambda argv:(delivered.append(argv) or {'status':'DELIVERED'}),
+                format_checker=wrap_fmt,
+                ambush_alert=lambda title,body:(alerts.append((title,body)) or 'notified'),
+            )
+            self.assertEqual(res['status'],'NO_LATEST_COMPLETE')
+            self.assertEqual(res.get('ambush_notice'),'notified')
+            self.assertEqual(checked,[2])
+            self.assertEqual(len(alerts),1)
+            self.assertEqual(delivered,[])
+            self.assertTrue((rec/ep/'r2'/'receipt.json').is_file())
+
 if __name__ == '__main__': unittest.main()
