@@ -235,7 +235,7 @@
     },
     {
       "path": "podcast/data/tpex-corporate-actions.json",
-      "sha256": "76d52fe37c7d8514db9cdc3d9c0213a37b96cb4492a3a2479a96e984a839b20c"
+      "sha256": "68ac392147e51342edb8fff50976c9684860dcd872268597af79ec2052b5ff33"
     },
     {
       "path": "podcast/data/weekly-taiwan-watch-authorities.json",
@@ -343,7 +343,7 @@
     },
     {
       "path": "podcast/tools/build-corporate-action-ledger.mjs",
-      "sha256": "4d2204e9eb0627bce1108ae33fe7fa714c8944d7ec7649ea3e1d58e308286c70"
+      "sha256": "3a86b0a3809d6cd0b17bc4fd3c4164aa7dbbcc4cbe0ed517b34876543576a957"
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
@@ -487,7 +487,7 @@
     },
     {
       "path": "podcast/tools/check-ma20-coverage.mjs",
-      "sha256": "e0073b2b23660827aa1e0dadca88ef1e8caff34990786e5a4ee2b060e510daed"
+      "sha256": "48aa4335c0c4a71070a9218b5b9b1a21fcd69dff5ba75f37f1202cb2eb0128a3"
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
@@ -627,11 +627,11 @@
     },
     {
       "path": "podcast/tools/collect-reveal-scan.mjs",
-      "sha256": "082f74ab1791ccfe25ae27774b628363b5c81cf3caac429565c711aec177e8b1"
+      "sha256": "d9bb1c691077e31f4a185021577dbb2ae78b0e346168ce31ef1cc787766d3a64"
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
-      "sha256": "729dde7aa6dbdccbd0f367eee422ff8f87347f24126e4cdd5edfbc4cc52893bb"
+      "sha256": "a7921e25e2629c2f125b5d63227bdcba35743284a76abfa30f28ef47c4624dcf"
     },
     {
       "path": "podcast/tools/collect-tdcc-large-holders.mjs",
@@ -1083,7 +1083,7 @@
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
-      "sha256": "56cd9df88e6707ba8d4039665b4f885204d46935a2bed6a13da9c743a5ee574e"
+      "sha256": "a2ce2bf77430add214f4480b5bddce981b47383e79b500601b262abdb8539b47"
     },
     {
       "path": "podcast/tools/lib/market-pack-quote-raw.mjs",
@@ -1519,11 +1519,11 @@
     },
     {
       "path": "podcast/tools/lib/strategy-evaluation-loop.mjs",
-      "sha256": "bed37781ab54a6bddaff9d6349013b1d4341bfd8c7c5e9d88eb1e8583f94dccc"
+      "sha256": "d5a2dda6d445e7048157ab2b3f681c0aa7f247723711d02f2fd9d43bb9bc42d6"
     },
     {
       "path": "podcast/tools/lib/strategy-evaluation.mjs",
-      "sha256": "ab034ececcbaedfb0e8fcf51afb06befbc1729f8893eb991c507835bb4a1a200"
+      "sha256": "b69636eb40252781ea3c2c05c8e60731d91488882e4f5db9d0204e99f2932a43"
     },
     {
       "path": "podcast/tools/lib/strategy-governance.mjs",
@@ -1544,6 +1544,14 @@
     {
       "path": "podcast/tools/lib/threshold-grammar.mjs",
       "sha256": "b063f9ad1421df85ead6e3baba1aa92bbdaf41d85fbcabb805b3d5f1f72e82db"
+    },
+    {
+      "path": "podcast/tools/lib/tpex-corporate-actions.mjs",
+      "sha256": "b5cb0e250a3791681d666ba59953d359bffefdda1352047b8717ea35c24a853b"
+    },
+    {
+      "path": "podcast/tools/lib/tpex_ledger.py",
+      "sha256": "4b724562c0a6a7f0734b9916b535c9b0e750ea3a74fdc004469cf0273e503eca"
     },
     {
       "path": "podcast/tools/lib/transcript-authority.mjs",
@@ -1719,7 +1727,7 @@
     },
     {
       "path": "podcast/tools/prod-check.py",
-      "sha256": "9b226156cf3c4634ff95625885a776672820e9c204a5765a19a11981575f730d"
+      "sha256": "2b20d3420b2f8508f235473b6fb2730199ef1762f12a4593737b981e09395a03"
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",
@@ -1883,7 +1891,7 @@
     },
     {
       "path": "podcast/tools/run-research-mainline-weekly.mjs",
-      "sha256": "fa48dbcd979d9b03e6835160aeec031ab98d4481a7342f2e515b1838de4f3ed2"
+      "sha256": "157e3bf3eb52b0ddcb423e89e47a0a6c8b540ae94b24de8249591b83ff3adce9"
     },
     {
       "path": "podcast/tools/run-research-mainline-writer-picks.mjs",
@@ -1903,7 +1911,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "0b9e9fb33346e6cd2127a61035d2db50b54058c123fb2794fd8ebbda89a668d5"
+      "sha256": "ee65649b647372eb4a6ef03590f8c99244181fdff26f0e005344b8c4f783702f"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",

@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { sha256, sha256File } from './lib/sha256.mjs'
 import { runTemporaryLane, verifyRuntime, reportStartupFailure, lanes, verifyLaneGate, startupFailureAction } from './run-temporary-vm-lane.mjs'
 
 test('real child leaves terminal receipt; tampered source and expired date cannot launch', async t => {
@@ -316,4 +317,34 @@ test('G15: retired cards/mainline-preflight have no unit, plist, manifest or dis
     await assert.rejects(runTemporaryLane({ lane, podcastDir: '/nonexistent-g15-no-config', notify: () => assert.fail('retired path') }), /UNKNOWN_LANE/)
   }
   for (const name of ['podcast-card-trigger.sh', 'podcast-mainline-preflight-trigger.sh']) assert.equal(manifest.files.some(row => row.path === 'podcast/tools/' + name), false)
+})
+
+test('JP-131 verifyRuntime ignores missing/created/updated tpex-corporate-actions.live.json but rejects tampered base', t => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'podcast-vm-tpex-live-'))
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
+  const dataDir = path.join(repo, 'podcast/data')
+  fs.mkdirSync(dataDir, { recursive: true })
+  fs.mkdirSync(path.join(repo, 'deploy'), { recursive: true })
+  const basePath = path.join(dataDir, 'tpex-corporate-actions.json')
+  const livePath = path.join(dataDir, 'tpex-corporate-actions.live.json')
+  const baseBytes = JSON.stringify({ windows: [], events: {} })
+  fs.writeFileSync(basePath, baseBytes)
+  const cfgPath = path.join(repo, '.podcast-local.json')
+  fs.writeFileSync(cfgPath, JSON.stringify({ mode: 'temporary-development-vm', temporaryRuntimeDate: '2026-10-07', enabledLanes: ['mainline-weekly'] }))
+  fs.writeFileSync(path.join(repo, 'deploy/vm-runtime-manifest.json'), JSON.stringify({
+    schema: 'podcast-vm-runtime/v1',
+    configuration_sha256: sha256File(cfgPath),
+    files: [{ path: 'podcast/data/tpex-corporate-actions.json', sha256: sha256(baseBytes) }],
+  }))
+  // 1) live absent
+  assert.ok(verifyRuntime(repo))
+  // 2) live created
+  fs.writeFileSync(livePath, JSON.stringify({ windows: [], events: { '9999': [] } }))
+  assert.ok(verifyRuntime(repo))
+  // 3) live updated
+  fs.writeFileSync(livePath, JSON.stringify({ windows: [{ from: '2026-11-01', to: '2026-11-06', source: 'exDailyQ' }], events: {} }))
+  assert.ok(verifyRuntime(repo))
+  // 4) base tampered -> must fail
+  fs.writeFileSync(basePath, JSON.stringify({ windows: [], events: { '9999': [] } }))
+  assert.throws(() => verifyRuntime(repo), /VM_RUNTIME_SOURCE_CHANGED podcast\/data\/tpex-corporate-actions\.json/)
 })

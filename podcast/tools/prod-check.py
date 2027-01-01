@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 import stat
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib.tpex_ledger import TpexLedgerError, load_tpex_ledger
 
 
 TAIPEI = timezone(timedelta(hours=8))
@@ -898,6 +900,22 @@ class Audit:
                 self.add('weekly-groups-grade', '族群名單對答案', None, grade_expected,
                          f'{grade_str} 缺對答案紀錄', status='empty')
 
+    def tpex_ledger(self):
+        expected = self.now.date() - timedelta(days=8)
+        try:
+            doc, chosen = load_tpex_ledger(self.root / 'data/tpex-corporate-actions.json', self.root / 'data/tpex-corporate-actions.live.json',
+                                           exists_fn=lambda p: metadata(p) is not None, read_fn=read)
+        except TpexLedgerError as exc:
+            return self.add('tpex-ledger', '上櫃除權息表涵蓋到哪一天', None, expected, str(exc).replace(f'{self.root}/', '')[:200], status='log_error')
+        if doc is None or chosen is None:
+            return self.add('tpex-ledger', '上櫃除權息表涵蓋到哪一天', None, expected, '找不到上櫃除權息帳本', status='empty')
+        chosen_rel = chosen.relative_to(self.root).as_posix()
+        latest = day(doc.get('covered_to'))
+        if latest is None:
+            return self.add('tpex-ledger', '上櫃除權息表涵蓋到哪一天', None, expected, f'{chosen_rel} 沒有有效的 covered_to', status='empty')
+        self.add('tpex-ledger', '上櫃除權息表涵蓋到哪一天', latest, expected,
+                 f'涵蓋至 {latest.isoformat()}，距今 {(self.now.date() - latest).days} 天（{chosen_rel}）')
+
     def run(self, cd_registry):
         cutoff = self.now - timedelta(minutes=10)
         release = self.lane('release', '發布巡查', cutoff)
@@ -920,6 +938,7 @@ class Audit:
             status, latest, detail = 'empty', None, 'CD 資料無法讀取'
         self.add('cd-puller', 'CD 自動部署', latest, None, detail, status=status)
         self.weekly_groups()
+        self.tpex_ledger()
         return dict(schema='jcv.prod-check/v1', repo='jcv-podcast',
                     checked_at=iso(self.now), items=self.items)
 

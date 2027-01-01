@@ -41,6 +41,18 @@ const policy = read('deploy/runtime-external-inputs.json')
 test('runtime manifest and mutable input policy keep a disjoint source boundary', () => {
   assertBoundary(manifest, policy)
 })
+test('JP-131 tpex-corporate-actions.live.json is owned by external policy and never pinned in manifest', () => {
+  const baseRel = 'podcast/data/tpex-corporate-actions.json'
+  const liveRel = 'podcast/data/tpex-corporate-actions.live.json'
+  assert.ok(manifest.files.some(row => row.path === baseRel), 'base ledger must remain pinned in manifest')
+  assert.equal(manifest.files.some(row => row.path === liveRel), false, 'live ledger must not be pinned in manifest')
+  assert.ok(policy.paths.includes(liveRel), 'live ledger must be listed in runtime-external-inputs.json')
+  assert.equal(policy.paths.includes(baseRel), false, 'base ledger must not overlap with external policy')
+  assert.throws(
+    () => assertBoundary({ files: [...manifest.files, { path: liveRel }] }, policy),
+    /must be disjoint/u,
+  )
+})
 test('preview re-pin and arbitrary manifest/policy overlap both fail', () => {
   assert.throws(() => assertBoundary({ files: [...manifest.files, { path: preview }] }, policy), /preview must not be pinned/u)
   const file = 'podcast/data/example.json'

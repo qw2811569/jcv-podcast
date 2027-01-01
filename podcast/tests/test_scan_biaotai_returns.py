@@ -582,6 +582,172 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
         self.assertEqual([item["stock_id"] for item in py_skipped], [item["stock_id"] for item in js["skipped"]])
         self.assertEqual([item["stock_id"] for item in py_skipped], ["00999B"])
 
+    def test_jp131_tpex_ledger_single_file_parity_with_js(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            data_dir = Path(td) / "data"
+            data_dir.mkdir(parents=True)
+            base_path = data_dir / "tpex-corporate-actions.json"
+            live_path = data_dir / "tpex-corporate-actions.live.json"
+            base_path.write_text(json.dumps({
+                "events": {"9991": [{"date": "2026-08-08", "cash": 9.9, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}]},
+            }), encoding="utf-8")
+            live_doc = {
+                "windows": [{"from": "2026-08-01", "to": "2026-08-31", "source": "exDailyQ", "as_of": "2026-08-21", "source_sha256": "a" * 64, "row_count": 3}],
+                "events": {
+                    "9999": [{"date": "2026-08-03", "cash": 11.66059068, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}],
+                    "9998": [{"date": "2026-08-04", "cash": 3.5, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}],
+                    "9995": [{"date": "2026-08-12", "cash": 2.0, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}],
+                    "9994": [{"date": "2026-08-13", "cash": 4.0, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}],
+                },
+                "excluded": [
+                    {"stock_id": "9997", "date": "2026-08-05", "field": "現金股利", "reason": "bad", "from": "2026-08-01", "to": "2026-08-31", "last": None},
+                    {"stock_id": "9996", "date": None, "field": "除權息日期", "reason": "bad date", "from": "2026-08-01", "to": "2026-08-31", "last": None},
+                    {"stock_id": "9995", "date": "2026-07-05", "field": "現金股利", "reason": "out of window", "from": "2026-07-01", "to": "2026-07-31", "last": None},
+                    {"stock_id": "9994", "date": None, "field": "除權息日期", "reason": "other month", "from": "2026-07-01", "to": "2026-07-31", "last": None},
+                ],
+                "covered_from": "2026-08-01",
+                "covered_to": "2026-08-31",
+                "gaps": [],
+            }
+            live_path.write_text(json.dumps(live_doc), encoding="utf-8")
+
+            py_ledger = SCAN.read_tpex_ledger(base_path, live_path)
+            assert py_ledger is not None
+            py_events, py_excl_issues, py_excl_codes = SCAN.tpex_ledger_events(
+                py_ledger, date(2026, 8, 1), date(2026, 8, 21)
+            )
+            helper_url = (Path(__file__).resolve().parents[1] / "tools" / "lib" / "tpex-corporate-actions.mjs").as_uri()
+            js_script = (
+                f"import {{ readTpexLedger, selectTpexEvents }} from {json.dumps(helper_url)};"
+                f"const {{ ledger, hasLive }} = readTpexLedger({{ podcastDir: {json.dumps(td)} }});"
+                "const sel = selectTpexEvents(ledger, { start: '2026-08-01', end: '2026-08-21', includeStart: true });"
+                "console.log(JSON.stringify({"
+                "  hasLive,"
+                "  events: Object.fromEntries([...sel.events.entries()].map(([k, v]) => [k, v.map(e => ({ date: e.date, cash: e.cash, stock_ratio: e.stock_ratio, sub_ratio: e.sub_ratio, sub_price: e.sub_price }))])),"
+                "  excluded: sel.excluded.map(i => [i.stock_id, i.date, i.field]).sort(),"
+                "  excluded_codes: [...sel.excludedCodes].sort(),"
+                "}));"
+            )
+            js = json.loads(subprocess.run(["node", "--input-type=module", "-e", js_script], capture_output=True, text=True, check=True).stdout)
+            self.assertTrue(js["hasLive"])
+            self.assertEqual(sorted(py_excl_codes), ["9996", "9997"])
+            self.assertEqual(sorted(py_excl_codes), js["excluded_codes"])
+            self.assertNotIn("9991", py_events)
+            self.assertNotIn("9991", js["events"])
+            self.assertEqual(sorted([i["stock_id"], i["date"], i["field"]] for i in py_excl_issues), js["excluded"])
+            py_norm = {
+                sid: [{"date": ev["date"][:10], "cash": ev["cash_dividend"], "stock_ratio": ev["stock_dividend_ratio"], "sub_ratio": ev["subscription_ratio"], "sub_price": ev["subscription_price"]} for ev in evs]
+                for sid, evs in py_events.items()
+            }
+            self.assertEqual(py_norm, js["events"])
+
+            for bad_body in ("{broken", json.dumps({"windows": [], "excluded": []})):
+                live_path.write_text(bad_body, encoding="utf-8")
+                with self.assertRaises(SCAN.DataAbort) as ctx:
+                    SCAN.read_tpex_ledger(base_path, live_path)
+                self.assertIn("tpex-corporate-actions.live.json", str(ctx.exception))
+                js_fail = subprocess.run(["node", "--input-type=module", "-e", js_script], capture_output=True, text=True)
+                self.assertNotEqual(js_fail.returncode, 0)
+                self.assertIn("tpex-corporate-actions.live.json", js_fail.stderr)
+
+    def test_jp131_fallback_reads_merged_live_omits_empty_keys_and_excludes_bad_stock(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            data_dir = Path(td) / "data"
+            data_dir.mkdir(parents=True)
+            base_path = data_dir / "tpex-corporate-actions.json"
+            live_path = data_dir / "tpex-corporate-actions.live.json"
+            base_path.write_text(json.dumps({"events": {}, "covered_from": "2026-07-01", "covered_to": "2026-10-15"}), encoding="utf-8")
+            fake_fetcher = _FakeFetcher({
+                f"twse_exright_{SCAN.compact(date(2026, 10, 1))}_{SCAN.compact(date(2026, 11, 6))}.json": _twse_empty(),
+                "tpex_prepost.json": [{"SecuritiesCompanyCode": "9995", "ExRrightsExDividendDate": "1151102", "CashDividend": "0", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                f"tpex_exdailyq_{SCAN.compact(date(2026, 10, 1))}_{SCAN.compact(date(2026, 11, 6))}.json": RuntimeError("network down"),
+            })
+            # 沒有 excluded 時 unverified_stocks / unreadable_cells 為空
+            _, _, cov_clean = SCAN.fetch_corporate_actions(fake_fetcher, date(2026, 10, 1), date(2026, 11, 6), ledger_path=base_path)
+            self.assertEqual(cov_clean["unverified_stocks"], [])
+            self.assertEqual(cov_clean["unreadable_cells"], [])
+            self.assertNotIn("tpex_excluded_stocks", cov_clean)
+            self.assertNotIn("tpex_ledger_issues", cov_clean)
+
+            # 有 excluded 與壞數字事件時，統一進 JP-120 的 unverified_stocks / unreadable_cells；正常股照常回傳
+            live_path.write_text(json.dumps({
+                "events": {
+                    "9998": [{"date": "2026-10-10", "cash": 2.0, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}],
+                    "9996": [{"date": "2026-10-22", "cash": "bad", "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}],
+                },
+                "excluded": [
+                    {"stock_id": "9997", "date": "2026-10-20", "field": "現金增資認購價", "reason": "bad", "from": "2026-10-01", "to": "2026-10-31", "last": None},
+                    {"stock_id": "9994", "date": None, "field": "除權息日期", "reason": "bad date", "from": "2026-10-01", "to": "2026-10-31", "last": None},
+                ],
+                "covered_from": "2026-07-01",
+                "covered_to": "2026-11-05",
+            }), encoding="utf-8")
+            _, tpex_events, cov = SCAN.fetch_corporate_actions(fake_fetcher, date(2026, 10, 1), date(2026, 11, 6), ledger_path=base_path)
+            self.assertIs(cov["tpex_covers_window"], False)
+            self.assertEqual(cov["unverified_stocks"], ["9994", "9996", "9997"])
+            self.assertEqual({c["stock_id"] for c in cov["unreadable_cells"]}, {"9994", "9996", "9997"})
+            self.assertEqual(next(c for c in cov["unreadable_cells"] if c["stock_id"] == "9994")["date"], "")
+            self.assertNotIn("9997", tpex_events)
+            self.assertNotIn("9996", tpex_events)
+            self.assertEqual(tpex_events["9998"][0]["cash_dividend"], 2.0)
+
+    def test_jp131_excluded_stock_skipped_by_jp120_rankings(self) -> None:
+        import sys
+        tests_dir = str(Path(__file__).resolve().parent)
+        if tests_dir not in sys.path:
+            sys.path.insert(0, tests_dir)
+        from test_scan_biaotai_quadrants import A3_SELECTION_POLICY, a2_q1_selection_row, a3_peer_row, evidence_row
+
+        data_dir = Path(__file__).resolve().parents[1] / "data"
+        q34_policy, _ = SCAN.load_policy(data_dir / "biaotai-policy-q34-r7-2026-10-11.json")
+
+        # 1) Real A3 select_quadrants_1_2: excluded 9999 skipped, 9998 ranked
+        excluded_a3 = a2_q1_selection_row("9999", industry_code="35", foreign_lots=300, trust_lots=300, q=0.05, weak_ntd=30_000_000, persistence=0.8)
+        excluded_a3["metrics"]["adjusted_return_pct"] = None
+        excluded_a3["metrics"]["excess_pct_points"] = None
+        excluded_a3["gates"]["corporate_action_verified"] = False
+        excluded_a3["status"]["trigger"] = False
+        candidate_a3 = a2_q1_selection_row("9998", industry_code="35", foreign_lots=200, trust_lots=200, q=0.04, weak_ntd=25_000_000, persistence=0.6)
+        peers_a3 = [
+            a3_peer_row("9997", industry_code="35", excess_pct_points=1.0),
+            a3_peer_row("9996", industry_code="35", excess_pct_points=2.0),
+            a3_peer_row("9995", industry_code="35", excess_pct_points=3.0),
+        ]
+        sel12, _, _ = SCAN.select_quadrants_1_2([excluded_a3, candidate_a3, *peers_a3], selection_policy=A3_SELECTION_POLICY)
+        self.assertEqual([r["stock_id"] for r in sel12["latent"]], ["9998"])
+
+        # 2) Real select_quadrants_3_4: excluded 9999 skipped, 9998 ranked
+        excluded_q34 = evidence_row("9999", foreign_lots=-2000, trust_lots=-2000, recent2_foreign_lots=-400, recent2_trust_lots=-400, raw_return_pct=-1.0, excess_pct_points=0.0, industry_code="35")
+        excluded_q34["metrics"]["adjusted_return_pct"] = None
+        excluded_q34["metrics"]["excess_pct_points"] = None
+        excluded_q34["gates"]["corporate_action_verified"] = False
+        excluded_q34["price"] = {"end_close": 99.0, "ma20": 100.0}
+        normal_q34 = evidence_row("9998", foreign_lots=-1000, trust_lots=-1000, recent2_foreign_lots=-200, recent2_trust_lots=-200, raw_return_pct=-1.0, excess_pct_points=-1.0, industry_code="35")
+        normal_q34["price"] = {"end_close": 99.0, "ma20": 100.0}
+        sel34, _, _ = SCAN.select_quadrants_3_4(
+            [excluded_q34, normal_q34], policy=q34_policy, published_calls=[], selection_week_end=date(2026, 10, 16),
+        )
+        self.assertEqual([r["stock_id"] for r in sel34["flow_out"]], ["9998"])
+
+    def test_jp131_shared_tpex_ledger_loader_parity(self) -> None:
+        from lib.tpex_ledger import TpexLedgerError, load_tpex_ledger
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td) / "tpex-corporate-actions.json"
+            live = Path(td) / "tpex-corporate-actions.live.json"
+            self.assertEqual(load_tpex_ledger(base, live), (None, None))
+            self.assertIsNone(SCAN.read_tpex_ledger(base, live))
+
+            live.write_text(json.dumps({"events": {}, "covered_to": "2027-01-01"}), encoding="utf-8")
+            self.assertEqual(load_tpex_ledger(base, live)[0]["events"], {})
+            self.assertEqual(SCAN.read_tpex_ledger(base, live)["events"], {})
+
+            for bad_body in (json.dumps({"events": {}, "excluded": {}}), "{broken"):
+                live.write_text(bad_body, encoding="utf-8")
+                with self.assertRaises(TpexLedgerError):
+                    load_tpex_ledger(base, live)
+                with self.assertRaises(SCAN.DataAbort):
+                    SCAN.read_tpex_ledger(base, live)
+
 
 class StrictOfficialNumbersTests(unittest.TestCase):
     ACTION_START = date(2026, 7, 24)
@@ -1167,6 +1333,7 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             lib = tools / "lib"
             lib.mkdir(parents=True)
             shutil.copy(repo_root / "podcast/tools/scan_biaotai.py", tools / "scan_biaotai.py")
+            shutil.copy(repo_root / "podcast/tools/lib/tpex_ledger.py", lib / "tpex_ledger.py")
             shutil.copy(repo_root / "podcast/tools/lib/strict-number.mjs", lib / "strict-number.mjs")
             (root / "data").mkdir()
             shutil.copy(repo_root / "podcast/data/ordinary-share-rule.json", root / "data/ordinary-share-rule.json")

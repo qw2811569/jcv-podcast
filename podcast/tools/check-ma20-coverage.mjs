@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url'
 import { StrictNumberParseError, parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
 import { TWSE_NO_DATA_STATUS } from './lib/market-fetch.mjs'
 import { parseTpexExDailyQActions, tpexExDailyQUrl } from './collect-reveal-scan.mjs'
+import { readTpexLedger, selectTpexEvents } from './lib/tpex-corporate-actions.mjs'
 
 const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
@@ -376,11 +377,9 @@ function loadTpexExDailyQCalendar(calendar) {
   return { cachePath, rowCount: actions.length, sourceRows: stats.rows, window: { from: winStart, to: winEnd, source: 'scan-pinned TPEx exDailyQ raw' } }
 }
 
-function loadTpexLedger(calendar, ledgerPath) {
-  const ledger = readJson(ledgerPath, 'TPEx 公司行動 ledger')
-  if (!ledger || typeof ledger !== 'object' || Array.isArray(ledger) || !ledger.events || typeof ledger.events !== 'object' || Array.isArray(ledger.events)) {
-    throw new Error('TPEx ledger schema 必須是 {covered_from, covered_to, gaps, events}')
-  }
+function loadTpexLedger(calendar, ledgerPath, { includeLive = false, ignoreKeys = null } = {}) {
+  const { ledger, sourcePath } = readTpexLedger({ podcastDir, basePath: ledgerPath, includeLive })
+  if (!sourcePath) throw new Error(`TPEx 公司行動 ledger檔不存在：${ledgerPath}`)
   if (!Array.isArray(ledger.windows)) throw new Error('TPEx ledger windows 必須是 array')
   const windows = ledger.windows.map((window, index) => {
     if (!isIsoDate(window?.from) || !isIsoDate(window?.to) || window.from > window.to || !String(window?.source ?? '').trim()) {
@@ -401,13 +400,13 @@ function loadTpexLedger(calendar, ledgerPath) {
   for (const [index, gap] of ledger.gaps.entries()) {
     if (!isIsoDate(gap?.from) || !isIsoDate(gap?.to)) throw new Error(`TPEx ledger gaps[${index}] 日期不合法`)
   }
+  const selected = selectTpexEvents(ledger, { start: winStart, end: winEnd, includeStart: true, ignoreKeys })
   let rowCount = 0
-  for (const [stockId, events] of Object.entries(ledger.events)) {
-    if (!/^\d{4}$/u.test(stockId) || !Array.isArray(events)) continue
+  for (const [stockId, events] of selected.events.entries()) {
+    if (!/^\d{4}$/u.test(stockId)) continue
     for (const [index, event] of events.entries()) {
       const date = event?.date
       if (!isIsoDate(date)) throw new Error(`TPEx ledger ${stockId}[${index}] 日期不合法`)
-      if (date < winStart || date > winEnd) continue
       try {
         const validated = validateCorporateActionNumbers(
           {
@@ -453,7 +452,7 @@ function loadTpexLedger(calendar, ledgerPath) {
       }
     }
   }
-  return { ledgerPath, rowCount, coveredFrom: ledger.covered_from, coveredTo: ledger.covered_to, windows }
+  return { ledgerPath: sourcePath, rowCount, coveredFrom: ledger.covered_from, coveredTo: ledger.covered_to, windows, excluded: selected.excluded }
 }
 
 let calendar
@@ -483,10 +482,11 @@ try {
     throw new Error(`不支援的 tpex_source：${coverage.tpex_source}`)
   } else {
     const tpexLive = loadTpexLiveCalendar(calendar)
+    const liveKeys = new Set(Object.entries(calendar).flatMap(([sid, evs]) => evs.map(([d]) => `${sid}:${d}`)))
     const ledgerArg = calIdx === -1 ? path.join(podcastDir, 'data', 'tpex-corporate-actions.json') : process.argv[calIdx + 1]
     if (!ledgerArg || ledgerArg.startsWith('--')) throw new Error('--calendar 後缺 TPEx ledger 路徑')
     const ledgerPath = path.isAbsolute(ledgerArg) ? ledgerArg : path.resolve(podcastDir, ledgerArg)
-    const tpex = loadTpexLedger(calendar, ledgerPath)
+    const tpex = loadTpexLedger(calendar, ledgerPath, { includeLive: calIdx === -1, ignoreKeys: liveKeys })
     if ((coverage?.tpex_ledger_from ?? null) !== (tpex.coveredFrom ?? null) || (coverage?.tpex_ledger_to ?? null) !== (tpex.coveredTo ?? null)) {
       throw new Error(`TPEx ledger range 與 scan metadata 不符：ledger=${tpex.coveredFrom ? weekdayDate(tpex.coveredFrom) : 'empty'}~${tpex.coveredTo ? weekdayDate(tpex.coveredTo) : 'empty'}、metadata=${coverage?.tpex_ledger_from ? weekdayDate(coverage.tpex_ledger_from) : 'empty'}~${coverage?.tpex_ledger_to ? weekdayDate(coverage.tpex_ledger_to) : 'empty'}`)
     }
@@ -500,6 +500,11 @@ try {
         ? tpexCoverage.map((window) => `${weekdayDate(window.from)}~${weekdayDate(window.to)}`).join('、')
         : 'empty'
       throw new Error(`TPEx ledger＋live raw 聯集未蓋滿 ${weekdayDate(winStart)}~${weekdayDate(winEnd)}：${actual}`)
+    }
+    for (const issue of tpex.excluded) {
+      if (nodes.get(issue.stock_id)?.price?.ma20_adjust_verified === true) {
+        throw new Error(`TPEx ledger ${issue.stock_id} ${issue.date ? weekdayDate(issue.date) : '日期不明'} 欄位 ${issue.field} 資料不全卻宣稱 ma20_adjust_verified=true`)
+      }
     }
     for (const events of Object.values(calendar)) events.sort((a, b) => a[0].localeCompare(b[0]))
     calendarSources = { twse, tpex, tpexLive, tpexCoverage: covering }

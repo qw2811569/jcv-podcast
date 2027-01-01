@@ -428,7 +428,7 @@ for (const routeFirst of [true, false]) {
       assert.equal(settleResearchMainline({ ...options, write: true }).settlement.status, 'CLOSED_CASH')
       assert.equal(check(['--weekly-reveal', 'ep86']), 0)
     }
-    const result = runWeekly({ podcastDir: f.podcastDir, now, run(podcastDir, script, ...args) {
+    const result = runWeekly({ podcastDir: f.podcastDir, now, updateLedger: () => {}, run(podcastDir, script, ...args) {
       steps.push(script)
       if (script === 'settle-research-mainline.mjs' && !args.includes('--prepare')) settleResearchMainline({ podcastDir, revealEpisode: args[0], now, write: true })
       if (script === 'check-research-mainline-strategy.mjs' && check(args)) throw Error(output)
@@ -552,7 +552,7 @@ test('JP-60 EP84 名單外股票獨立結算、缺件阻擋、原件與舊帳重
   await assert.rejects(prepareMainlineEvidence({ ...options, now: '2026-12-31T05:59Z' }), /14:00/)
   assert.throws(() => settleResearchMainline(options), /research-mainline\/definition-lock/)
   const commands = []
-  const blocked = runWeekly({ ...options, run: (_, ...command) => commands.push(command) })
+  const blocked = runWeekly({ ...options, updateLedger: () => {}, run: (_, ...command) => commands.push(command) })
   assert.deepEqual(commands, [['settle-research-mainline.mjs', 'ep86', '--prepare', '--write']])
   assert.equal(blocked.status, 'BLOCKED')
   assert.match(blocked.reason, /definition-lock.json/)
@@ -574,7 +574,7 @@ test('JP-60 EP84 名單外股票獨立結算、缺件阻擋、原件與舊帳重
     fs.renameSync(file, file + '.hold')
     await assert.rejects(prepareMainlineEvidence(options), error => error.message.includes(dir + name))
     assert.throws(() => settleResearchMainline(options), error => error.message.includes(dir + name))
-    const blocked = runWeekly({ ...options, run: () => assert.fail('缺件不得繼續') })
+    const blocked = runWeekly({ ...options, updateLedger: () => {}, run: () => assert.fail('缺件不得繼續') })
     assert.ok(blocked.reason.endsWith(name))
     fs.renameSync(file + '.hold', file)
   }
@@ -593,7 +593,7 @@ test('JP-60 EP84 名單外股票獨立結算、缺件阻擋、原件與舊帳重
   assert.deepEqual(f.read(indexRel).entries.slice(0, -1), before.entries.slice(0, -1))
   assert.equal(settleResearchMainline(options).skip_reason, 'ALREADY_SETTLED')
   const later = []
-  assert.equal(runWeekly({ ...options, run: (_, script) => later.push(script) }).status, 'COMMAND_COMPLETED')
+  assert.equal(runWeekly({ ...options, updateLedger: () => {}, run: (_, script) => later.push(script) }).status, 'COMMAND_COMPLETED')
   assert.ok(!later.includes('settle-research-mainline.mjs'))
   assert.equal(checkStrategy(['--weekly-reveal', 'ep86'], options), 0)
   assert.ok(deriveResearchMainlineRawManifest(f.podcastDir).raw.length > 0)
@@ -736,7 +736,7 @@ test('JP-68 第 16 週改判保留已簽四週與舊結算，第 17 週 inspect 
   assert.deepEqual(settled.settlement_ref, row.settlement_ref)
   assert.equal(settled.settlement.status, 'CLOSED_CASH')
   const steps = []
-  assert.equal(runWeekly({ podcastDir, now, run: (_, step) => steps.push(step) }).status, 'COMMAND_COMPLETED')
+  assert.equal(runWeekly({ podcastDir, now, updateLedger: () => {}, run: (_, step) => steps.push(step) }).status, 'COMMAND_COMPLETED')
   assert.ok(!steps.includes('settle-research-mainline.mjs'))
   const inspect = inspectResearchMainlineJob({ podcastDir, episode, now })
   assert.equal(inspect.sequence, 17)
@@ -803,7 +803,7 @@ test('JP-68 逐筆接續現行結算，拒絕時間倒退、錯誤歸屬、竄�
     put(indexRel, invalid)
     assert.throws(verify, /收據/)
     assert.throws(() => run('--write'), /收據|時間倒退/)
-    assert.equal(runWeekly({ podcastDir, run: () => assert.fail('不可啟動排程') }).status, 'BLOCKED')
+    assert.equal(runWeekly({ podcastDir, updateLedger: () => {}, run: () => assert.fail('不可啟動排程') }).status, 'BLOCKED')
   }
   put(indexRel, both)
   fs.appendFileSync(file(first.issuance_ref.path), ' ')
@@ -972,7 +972,7 @@ test('JP-69 已滿四週的獨立行情準備失敗或缺鎖，仍執行發行�
   for (const step of ['mainline-evidence', 'mainline-definition-lock.json']) {
     if (step === 'mainline-definition-lock.json') fs.mkdirSync(file('ep918/research-mainline'))
     const commands = []
-    const weekly = runWeekly({ ...args, run(root, script, ...argv) {
+    const weekly = runWeekly({ ...args, updateLedger: () => {}, run(root, script, ...argv) {
       if (script === 'settle-research-mainline.mjs') {
         assert.deepEqual(argv, ['ep918', '--prepare', '--write'])
         throw Object.assign(Error('fixture'), { exitCode: 1 })
@@ -1056,7 +1056,7 @@ test('JP-69 未結算與未簽並存，兩段都列出，排程仍可發行且�
   const before = inspectResearchMainlinePreflight(args)
   const commands = []
   let scheduled
-  const weekly = runWeekly({ ...args, run(root, step, ...argv) {
+  const weekly = runWeekly({ ...args, updateLedger: () => {}, run(root, step, ...argv) {
     commands.push(step)
     if (step === 'run-research-mainline-writer-picks.mjs') scheduled = main(argv, args)
   } })
@@ -1097,7 +1097,7 @@ test('JP-69 未結算與未簽並存，兩段都列出，排程仍可發行且�
   assert.deepEqual(again.result.warnings, warnings)
   put('ep902/definition-lock.json', { episode: 'EP902', scoring_population: { source_episode: 'EP901' } })
   const attempted = []
-  const failed = runWeekly({ ...args, run(root, step) {
+  const failed = runWeekly({ ...args, updateLedger: () => {}, run(root, step) {
     attempted.push(step)
     if (step === 'settle-research-mainline.mjs') throw Object.assign(Error('test'), { exitCode: 1 })
     if (step === 'prepare-research-mainline-calendar.mjs') throw Object.assign(Error('calendar'), { exitCode: 2 })
@@ -1106,11 +1106,11 @@ test('JP-69 未結算與未簽並存，兩段都列出，排程仍可發行且�
   assert.equal(failed.exit_code, 2)
   assert.deepEqual(attempted, ['settle-research-mainline.mjs', 'prepare-research-mainline-calendar.mjs'])
   put('ep902/definition-lock.json', { episode: 'EP902', scoring_population: { source_episode: 'EP903' } })
-  const mismatch = runWeekly({ ...args, run: () => assert.fail('錯鎖不得繼續') })
+  const mismatch = runWeekly({ ...args, updateLedger: () => {}, run: () => assert.fail('錯鎖不得繼續') })
   assert.equal(mismatch.step, 'definition-lock')
   assert.equal(mismatch.deferred, undefined)
   fs.appendFileSync(file('ep901/research-mainline-shadow-issuance.json'), ' ')
-  const corrupt = runWeekly({ ...args, run: () => assert.fail('壞帳本不得啟動選股') })
+  const corrupt = runWeekly({ ...args, updateLedger: () => {}, run: () => assert.fail('壞帳本不得啟動選股') })
   assert.equal(corrupt.step, 'scan')
   assert.equal(corrupt.status, 'BLOCKED')
 })
@@ -1146,6 +1146,62 @@ test('JP-69 選股持鎖時補簽只能預覽，工作結束後才可寫入', as
   assert.deepEqual(inspectResearchMainlineJob({ podcastDir: root, episode }).warnings, [])
   const state = JSON.parse(fs.readFileSync(file(jobPaths(episode, day).state)))
   assert.deepEqual(state.issuance_warnings, [{ code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '1–4', reason: 'UNSIGNED' }])
+})
+
+test('JP-131 runWeekly：先更新上櫃除權息表（休市週五也跑），失敗通知不擋名單帳，通知失敗仍照跑', async t => {
+  const { args, file, put } = await overdueWeeks(t)
+  // 1) 成功時最先呼叫 updateLedger，且早於名單步驟（含 2026-12-25 休市週五）
+  const order = []
+  const ok = runWeekly({
+    ...args,
+    now: new Date('2026-12-25T18:30:00+08:00'),
+    updateLedger() { order.push('updateLedger') },
+    run(_root, script) { order.push(script) },
+    notify() { order.push('notify') },
+  })
+  assert.equal(order[0], 'updateLedger')
+  assert.ok(order.includes('prepare-research-mainline-calendar.mjs'))
+  assert.ok(order.includes('run-research-mainline-writer-picks.mjs'))
+  assert.equal(ok.deferred?.[0]?.step, 'definition-lock')
+
+  // 2) updateLedger 拋錯 → 通知一次，名單流程照跑（不變 BLOCKED、不進 settlement_failures）
+  const failOrder = []
+  const alerts = []
+  const failRes = runWeekly({
+    ...args,
+    updateLedger() { failOrder.push('updateLedger'); throw Object.assign(Error('network timeout'), { timedOut: true, exitCode: 124 }) },
+    run(_root, script) { failOrder.push(script) },
+    notify(_root, title, body) { alerts.push({ title, body }) },
+  })
+  assert.equal(failOrder[0], 'updateLedger')
+  assert.ok(failOrder.includes('prepare-research-mainline-calendar.mjs'))
+  assert.ok(failOrder.includes('run-research-mainline-writer-picks.mjs'))
+  assert.ok(failOrder.includes('run-research-mainline-preflight.mjs'))
+  assert.equal(alerts.length, 1)
+  assert.match(alerts[0].title, /上櫃除權息表更新失敗/u)
+  assert.equal(failRes.settlement_failures, undefined)
+
+  // 3) updateLedger 與 notify 都拋錯 → 名單流程照跑
+  const bothOrder = []
+  runWeekly({
+    ...args,
+    updateLedger() { bothOrder.push('updateLedger'); throw Error('boom') },
+    run(_root, script) { bothOrder.push(script) },
+    notify() { throw Error('notify down') },
+  })
+  assert.ok(bothOrder.includes('run-research-mainline-writer-picks.mjs'))
+
+  // 4) 正式名單帳損壞 → 仍維持原本 BLOCKED
+  fs.writeFileSync(file(indexRel), '{broken')
+  const blocked = runWeekly({
+    ...args,
+    updateLedger() { /* still runs first */ },
+    run() { assert.fail('壞帳本不得啟動排程') },
+    notify() {},
+  })
+  assert.equal(blocked.status, 'BLOCKED')
+  assert.equal(blocked.step, 'ledger')
+  void put
 })
 
 // ---------------------------------------------------------------------------

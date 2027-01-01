@@ -115,6 +115,7 @@ const DEPENDENCY_TIERS = [
     'tools/lib/reveal-daily-contract.mjs',
     'tools/lib/card-qa-base.mjs',
     'tools/lib/market-fetch.mjs',
+    'tools/lib/tpex-corporate-actions.mjs',
     // 對帳單管線的兩支共用模組：collect/verify 都是 top-level import，缺檔當場 throw。
     // 它們原本不在這張清單裡，等於「新增共用模組忘了進版控」這件事沒有任何一關看得到。
     'tools/lib/weekly-scorecard-dividend.mjs',

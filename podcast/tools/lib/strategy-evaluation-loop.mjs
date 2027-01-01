@@ -41,6 +41,7 @@ import {
   verifyLedgerAgainstAuthority,
 } from './strategy-evaluation.mjs'
 import { fetchOfficial } from './market-fetch.mjs'
+import { readTpexLedger } from './tpex-corporate-actions.mjs'
 import { loadEpisodeContract } from './episode-contract.mjs'
 import { emitRoundSkipAlert } from './input-tolerance.mjs'
 import { rule } from './shared-rules.mjs'
@@ -1746,9 +1747,12 @@ export async function collectCanonicalMarketRequests({
       })
     }
   }
-  const ledgerPath = resolve(podcastDir, 'data/tpex-corporate-actions.json')
-  if (existsSync(ledgerPath)) {
-    const ledgerReal = assertRealFileContained(resolve(podcastDir, 'data'), ledgerPath, 'TPEx corporate-action ledger')
+  const { ledger, hasBase, hasLive } = readTpexLedger({ podcastDir })
+  if (hasBase || hasLive) {
+    const bytes = Buffer.from(`${stableJson(ledger)}\n`, 'utf8')
+    const rawSha = sha256(bytes)
+    const rawPath = resolve(podcastDir, 'data/raw', `${rawSha}.json`)
+    immutableBytesWrite(rawPath, bytes)
     const descriptor = canonicalRequest({
       date: adapted.evaluationWindow.end,
       provider: 'LOCAL_CANONICAL',
@@ -1759,7 +1763,7 @@ export async function collectCanonicalMarketRequests({
     successful.push({
       request: descriptor,
       request_sha256: sha256Object(descriptor),
-      response: { path: relative(dirname(sourcePath), ledgerPath), sha256: shaFile(ledgerReal) },
+      response: rawRefFor(sourcePath, podcastDir, rawSha),
     })
   }
   successful.sort(requestSort)

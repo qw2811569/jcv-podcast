@@ -43,6 +43,7 @@ import { emitRoundSkipAlert, sanitizeGapFilename } from './lib/input-tolerance.m
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const STOCK_ID = /^[1-9]\d{3}$/
+export const isTpexCommonStockId = (code) => STOCK_ID.test(String(code ?? ''))
 const TWSE_SECURITY_ID = /^(?=.{2,12}$)(?=.*\d)[0-9A-Z]+$/
 const HEX64 = /^[0-9a-f]{64}$/
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -169,23 +170,6 @@ function strictNonNegative(value, label) {
   const finite = strictFinite(value)
   if (finite === null || finite < 0) fail(`${label}=${describeValue(value)} 必須是 >= 0 的有限數`)
   return finite
-}
-
-function officialNonNegative(value, label) {
-  if (value === null || value === undefined) fail(`${label}=${describeValue(value)} 不是官方數字`)
-  if (typeof value === 'boolean') fail(`${label}=${describeValue(value)} 不是官方數字`)
-  if (typeof value === 'number') return strictNonNegative(value, label)
-  const text = String(value).replaceAll(',', '').trim()
-  if (!/^-?\d+(?:\.\d+)?$/.test(text)) fail(`${label}=${describeValue(value)} 解析不出官方數字`)
-  const parsed = Number(text)
-  return strictNonNegative(parsed, label)
-}
-
-function firstOfficialNumber(value, label) {
-  if (value === null || value === undefined) fail(`${label}=${describeValue(value)} 不是官方數字`)
-  const match = String(value).replaceAll(',', '').match(/-?\d+(?:\.\d+)?/)
-  if (!match) fail(`${label}=${describeValue(value)} 解析不出官方數字`)
-  return officialNonNegative(match[0], label)
 }
 
 function exactCodeSet(actual, expected, label) {
@@ -330,7 +314,7 @@ function parseTpexPrepostActions(json, priceWindow, codeSet, label = TPEX_PREPOS
   return actions
 }
 
-export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPEX_EXDAILYQ_DATASET, { skipped = null, stats = null, includeStart = false } = {}) {
+export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPEX_EXDAILYQ_DATASET, { skipped = null, stats = null, includeStart = false, rowIssues = null } = {}) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) fail(`${label} root 必須是 object`)
   const status = String(json.stat ?? '').trim()
   if (status !== 'ok') fail(`${label} stat=${status || '缺值'} 必須是 ok`)
@@ -353,32 +337,62 @@ export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPE
   if (data.length === 0) return []
   if (stats) stats.rows += data.length
   const at = Object.fromEntries(fields.map((field, index) => [field, index]))
+  const collectTargetIssues = Array.isArray(rowIssues)
   let skippedHere = 0
   const skipRow = (code, error) => {
     skipped.push({ source: label, stock_id: code, reason: 'INVALID_TPEX_EXDAILYQ_ROW', detail: sanitizeGapFilename(error.message) })
     skippedHere += 1
   }
+  const recordTargetIssue = (code, date, field, error) => {
+    rowIssues.push({
+      stock_id: code,
+      date: date ?? null,
+      field: error?.field || field || 'unknown',
+      reason: error?.message ?? String(error),
+      source: label,
+    })
+  }
   const actions = []
   for (const [index, row] of data.entries()) {
-    if (!Array.isArray(row) || row.length !== fields.length) fail(`${label}[${index}] 欄數必須 exact 等於 fields`)
-    const code = String(row[at['代號']] ?? '').trim()
+    if (!Array.isArray(row) || (!collectTargetIssues && row.length !== fields.length)) fail(`${label}[${index}] 欄數必須 exact 等於 fields`)
+    const code = at['代號'] < row.length ? String(row[at['代號']] ?? '').trim() : ''
     if (!TWSE_SECURITY_ID.test(code)) fail(`${label}[${index}] 代號不合法：${code || '空白'}`)
-    const isTarget = codeSet ? codeSet.has(code) : STOCK_ID.test(code)
+    const isTarget = codeSet ? codeSet.has(code) : isTpexCommonStockId(code)
     const canSkip = Array.isArray(skipped) && !isTarget
+    if (row.length !== fields.length) {
+      const err = new Error(`${label}[${index}] 欄數 ${row.length} 不等於 fields(${fields.length})`)
+      if (canSkip) { skipRow(code, err); continue }
+      if (collectTargetIssues && isTarget) {
+        let shortDate = null
+        try {
+          const parsed = at['除權息日期'] < row.length ? rocToIso(row[at['除權息日期']]) : null
+          if (parsed) { parseIsoDate(parsed, `${label}[${index}] ${code} 日期`); shortDate = parsed }
+        } catch { shortDate = null }
+        if (shortDate && (shortDate < priceWindow.start || shortDate > priceWindow.end)) continue
+        recordTargetIssue(code, shortDate, '欄數', err)
+        continue
+      }
+      fail(`${label}[${index}] 欄數必須 exact 等於 fields`)
+    }
     let date
     try {
       date = rocToIso(row[at['除權息日期']])
       if (!date) fail(`${label}[${index}] ${code} 日期無法解析：${row[at['除權息日期']]}`)
       parseIsoDate(date, `${label}[${index}] ${code} 日期`)
     } catch (error) {
-      if (!canSkip) throw error
-      skipRow(code, error); continue
+      if (canSkip) { skipRow(code, error); continue }
+      if (collectTargetIssues && isTarget) { recordTargetIssue(code, null, '除權息日期', error); continue }
+      throw error
     }
     if (date < priceWindow.start || date > priceWindow.end) {
       fail(`${label}[${index}] ${code} 除權息日期 ${dateLabel(date)} 不在計價窗 ${dateLabel(priceWindow.start)}→${dateLabel(priceWindow.end)}`)
     }
+    let currentField = 'unknown'
     try {
-      const numAt = (name) => officialNonNegative(row[at[name]], `${label} ${code}:${date} ${name}`)
+      const numAt = (name) => {
+        currentField = name
+        return strictNonNegative(parseOfficialNumber(row[at[name]], { table: label, field: name }), `${label} ${code}:${date} ${name}`)
+      }
       const cashDividend = numAt('現金股利')
       const stockDividendRatio = numAt('每仟股無償配股') / 1000
       const subShares = numAt('現金增資股數')
@@ -387,7 +401,10 @@ export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPE
       const perThousandSub = numAt('按持股比例仟股認購')
       let subscriptionRatio = 0
       if (subShares > 0) {
-        if (origShares <= 0) fail(`${label} ${code}:${date} 有現金增資股數 ${subShares} 但原股東認購股數為 0`)
+        if (origShares <= 0) {
+          currentField = '原股東認購股數'
+          fail(`${label} ${code}:${date} 有現金增資股數 ${subShares} 但原股東認購股數為 0`)
+        }
         subscriptionRatio = (perThousandSub / 1000) * subShares / origShares
       }
       if (isTarget && (includeStart ? date >= priceWindow.start : date > priceWindow.start) && date <= priceWindow.end) {
@@ -395,14 +412,17 @@ export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPE
           code, date, cash_dividend: cashDividend, stock_dividend_ratio: stockDividendRatio,
           subscription_ratio: subscriptionRatio, subscription_price: subscriptionPrice,
           source_evidence_id: 'tpex_corporate_actions',
-        }, `${label} action ${code}:${date}`))
+        }, `${label} action ${code}:${date}`, { fieldNames: { subscription_price: '現金增資認購價' } }))
       }
     } catch (error) {
-      if (!canSkip) throw error
-      skipRow(code, error)
+      if (canSkip) { skipRow(code, error); continue }
+      if (collectTargetIssues && isTarget) { recordTargetIssue(code, date, currentField, error); continue }
+      throw error
     }
   }
-  if (skippedHere === data.length) fail(`${label} 全部 ${data.length} 列都無法解析，不能當成沒有上櫃除權息`)
+  if (skippedHere === data.length && (!collectTargetIssues || rowIssues.length === 0)) {
+    fail(`${label} 全部 ${data.length} 列都無法解析，不能當成沒有上櫃除權息`)
+  }
   return actions
 }
 
@@ -721,7 +741,7 @@ function officialRocDate(value) {
   return rocChineseDate(value) ?? rocToIso(value)
 }
 
-function normalizeAction(action, label) {
+function normalizeAction(action, label, { fieldNames = {} } = {}) {
   const normalized = {
     code: String(action.code ?? ''),
     date: String(action.date ?? ''),
@@ -738,10 +758,8 @@ function normalizeAction(action, label) {
     normalized.cash_dividend === 0
     && normalized.stock_dividend_ratio === 0
     && normalized.subscription_ratio === 0
-  ) fail(`${label} 官方事件四個數值全為 0，拒絕把空事件當已還原`)
-  if (normalized.subscription_ratio > 0 && normalized.subscription_price <= 0) {
-    fail(`${label} 有現增比例但 subscription_price 不是正數`)
-  }
+  ) throw Object.assign(new Error(`${label} 官方事件四個數值全為 0，拒絕把空事件當已還原`), { field: '整筆全為 0' })
+  validateCorporateActionNumbers(normalized, { table: label, fieldNames })
   return normalized
 }
 

@@ -132,8 +132,12 @@ function execute(root, script, ...args) {
   }
 }
 
+function defaultUpdateLedger(root) {
+  execute(root, 'build-corporate-action-ledger.mjs', '--update')
+}
+
 export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..'), now: inputNow = null, clock = null,
-  run = execute, notify = defaultNotify } = {}) {
+  run = execute, notify = defaultNotify, updateLedger = defaultUpdateLedger } = {}) {
   const getNow = () => (clock ? clock() : (inputNow != null ? (inputNow instanceof Date ? inputNow : new Date(inputNow)) : new Date()))
   let step = 'scan'
   let source
@@ -142,6 +146,19 @@ export function runWeekly({ podcastDir = path.resolve(import.meta.dirname, '..')
   let root = null
   try {
     root = fs.realpathSync(podcastDir)
+    // Refresh TPEx corporate-action live ledger before mainline steps (even on Friday holidays).
+    // Any failure notifies and lets the next scheduled run retry without blocking mainline issuance.
+    try {
+      updateLedger(root)
+    } catch (ledgerUpdateError) {
+      try {
+        notify(
+          root,
+          '韭菜之聲｜上櫃除權息表更新失敗（不影響名單帳）',
+          `每週更新上櫃除權息表失敗，下次排程會再試：${ledgerUpdateError?.message ?? String(ledgerUpdateError)}`,
+        )
+      } catch { /* best-effort alert */ }
+    }
     const invoke = (script, ...args) => {
       step = script
       run(root, script, ...args)

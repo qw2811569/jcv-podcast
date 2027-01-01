@@ -3,29 +3,68 @@
   "_coverage_semantics": "windows 記錄每次抓取自身的事件日期範圍。covered_from/covered_to 是這些窗聯集後的最大連續區間；gaps 是斷掉的地方。下游用 covered_from 判斷回看窗有沒有被完整覆蓋，不可用 events 的最小日期（那只是剛好有股票在那天除息）。",
   "windows": [
     {
-      "from": "2026-06-30",
-      "to": "2026-08-17",
-      "source": "ep36-chip-fullscan"
+      "from": "2026-06-01",
+      "to": "2026-06-30",
+      "source": "exDailyQ",
+      "as_of": "2027-01-02",
+      "source_sha256": "19b6d718e337a46ccbab0ee30b1b18d7b3c47788e1804a00c713f7d29c80200e",
+      "row_count": 189
     },
     {
-      "from": "2026-07-08",
-      "to": "2026-08-17",
-      "source": "ep38-chip-fullscan"
+      "from": "2026-07-01",
+      "to": "2026-07-31",
+      "source": "exDailyQ",
+      "as_of": "2027-01-02",
+      "source_sha256": "b24cc81ecc0840565a376840f55e4ed7b58ac06d300f951f6a0941fdf928b23b",
+      "row_count": 318
     },
     {
-      "from": "2026-07-15",
-      "to": "2026-09-07",
-      "source": "biaotai-cache"
+      "from": "2026-08-01",
+      "to": "2026-08-31",
+      "source": "exDailyQ",
+      "as_of": "2027-01-02",
+      "source_sha256": "2e44ac307a83a92b97d11b5204f6b190f48e13b9f17ba6c055e1c6bdc3051ab6",
+      "row_count": 166
     },
     {
-      "from": "2026-09-09",
-      "to": "2026-11-05",
-      "source": "official"
+      "from": "2026-09-01",
+      "to": "2026-09-30",
+      "source": "exDailyQ",
+      "as_of": "2027-01-02",
+      "source_sha256": "4325a734aef3309026c7488358d421521d339477c2ec47880513820ddf246312",
+      "row_count": 100
     },
     {
-      "from": "2026-08-31",
-      "to": "2026-11-05",
-      "source": "raw"
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "source": "exDailyQ",
+      "as_of": "2027-01-02",
+      "source_sha256": "82ac850d7cd319966d629fdac169755c192e80df0e44d56796c34d32571ff1d8",
+      "row_count": 77
+    },
+    {
+      "from": "2026-11-01",
+      "to": "2026-11-30",
+      "source": "exDailyQ",
+      "as_of": "2027-01-02",
+      "source_sha256": "41b023a563348d6e4ed207e208b1dbc1cc30d3db820a89d8566ef506118470fd",
+      "row_count": 64
+    },
+    {
+      "from": "2026-12-01",
+      "to": "2026-12-31",
+      "source": "exDailyQ",
+      "as_of": "2027-01-02",
+      "source_sha256": "e2cf69e22ff261e3e109769b583881e2670c95f02ae0076e3818a8e7d89fa345",
+      "row_count": 71
+    },
+    {
+      "from": "2027-01-01",
+      "to": "2027-01-02",
+      "source": "exDailyQ",
+      "as_of": "2027-01-02",
+      "source_sha256": "695d04dfff8e46b58fa4bdd866e9f2d1fc63685744292eb717d7299567437735",
+      "row_count": 0
     }
   ],
   "events": {
@@ -37,16 +76,27 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       },
       {
         "date": "2026-09-02",
         "cash": 0,
-        "stock_ratio": 0.05000001,
+        "stock_ratio": 0.05000000791,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "1259": [
+      {
+        "date": "2026-06-25",
+        "cash": 1.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "1264": [
@@ -57,7 +107,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "1268": [
@@ -68,18 +118,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "1294": [
       {
         "date": "2026-07-03",
         "cash": 3,
-        "stock_ratio": 0.19999998,
+        "stock_ratio": 0.19999998017999998,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "1295": [
+      {
+        "date": "2026-06-29",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.09064592108,
+        "sub_price": 45,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "1336": [
@@ -90,7 +151,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "1565": [
@@ -101,7 +162,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "1570": [
+      {
+        "date": "2026-06-26",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "1580": [
@@ -112,7 +184,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "1584": [
+      {
+        "date": "2026-06-22",
+        "cash": 0.258355,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "1586": [
+      {
+        "date": "2026-06-18",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.24680275179999997,
+        "sub_price": 17.2,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "1593": [
+      {
+        "date": "2026-06-17",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "1595": [
@@ -123,7 +228,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "1599": [
@@ -134,7 +239,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "1777": [
@@ -145,7 +250,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "1784": [
@@ -156,7 +261,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "1785": [
@@ -167,7 +272,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "1788": [
+      {
+        "date": "2026-06-16",
+        "cash": 7,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "1796": [
@@ -178,18 +294,51 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "1815": [
       {
         "date": "2026-09-09",
         "cash": 0.50001709,
-        "stock_ratio": 0.05000171,
+        "stock_ratio": 0.05000171092,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "2063": [
+      {
+        "date": "2026-10-28",
+        "cash": 0.5000208,
+        "stock_ratio": 0.09999999375999999,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
+      }
+    ],
+    "2066": [
+      {
+        "date": "2026-08-21",
+        "cash": 2.15,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "2070": [
+      {
+        "date": "2026-08-24",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "2073": [
@@ -200,7 +349,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "2221": [
@@ -211,7 +360,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "2230": [
@@ -222,7 +371,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "2235": [
@@ -233,7 +382,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "2596": [
@@ -244,7 +393,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "2640": [
@@ -255,7 +404,51 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "2641": [
+      {
+        "date": "2026-06-23",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "2643": [
+      {
+        "date": "2026-06-26",
+        "cash": 4.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "2718": [
+      {
+        "date": "2026-08-27",
+        "cash": 4.07001412,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "2729": [
+      {
+        "date": "2026-08-25",
+        "cash": 6.93003843,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "2732": [
@@ -266,7 +459,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "2743": [
@@ -277,7 +470,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "2745": [
@@ -288,7 +481,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "2751": [
@@ -299,18 +492,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "2754": [
+      {
+        "date": "2026-08-13",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "2755": [
       {
         "date": "2026-07-16",
         "cash": 3.45042781,
-        "stock_ratio": 0.24645914,
+        "stock_ratio": 0.24645913503,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "2756": [
@@ -321,18 +525,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "2926": [
+      {
+        "date": "2026-06-17",
+        "cash": 0.46,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "2937": [
       {
         "date": "2026-08-31",
         "cash": 0,
-        "stock_ratio": 0.10000001,
+        "stock_ratio": 0.10000001148,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "2938": [
+      {
+        "date": "2026-10-13",
+        "cash": 0.61725044,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "2947": [
@@ -343,7 +569,27 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-10-07",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "2948": [
+      {
+        "date": "2026-08-10",
+        "cash": 1.92865032,
+        "stock_ratio": 0.03225806452,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "2949": [
@@ -354,7 +600,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3071": [
@@ -365,7 +611,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3078": [
@@ -376,18 +622,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "3081": [
       {
         "date": "2026-07-15",
         "cash": 3,
-        "stock_ratio": 0.09999999,
+        "stock_ratio": 0.09999999243,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3083": [
@@ -398,7 +644,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3088": [
@@ -409,7 +655,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3093": [
@@ -420,18 +666,51 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3105": [
+      {
+        "date": "2026-06-11",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3114": [
       {
         "date": "2026-09-03",
         "cash": 1,
-        "stock_ratio": 0.04,
+        "stock_ratio": 0.04000000493999999,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "3118": [
+      {
+        "date": "2026-06-10",
+        "cash": 2.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3128": [
+      {
+        "date": "2026-08-26",
+        "cash": 0.4,
+        "stock_ratio": 0.05999999281,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "3131": [
@@ -442,7 +721,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3141": [
@@ -453,7 +732,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "3147": [
+      {
+        "date": "2026-08-21",
+        "cash": 6.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3152": [
@@ -464,7 +754,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "3162": [
@@ -475,18 +765,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3163": [
       {
         "date": "2026-07-28",
         "cash": 1.75,
-        "stock_ratio": 0.17499999,
+        "stock_ratio": 0.17499999162,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3169": [
+      {
+        "date": "2026-06-24",
+        "cash": 3.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3171": [
@@ -497,7 +798,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3206": [
@@ -508,7 +809,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3211": [
@@ -519,7 +820,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3213": [
+      {
+        "date": "2026-06-29",
+        "cash": 7,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3217": [
@@ -530,7 +842,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3219": [
@@ -541,7 +853,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3221": [
@@ -552,7 +864,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3227": [
@@ -563,7 +875,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3232": [
+      {
+        "date": "2026-08-13",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3234": [
+      {
+        "date": "2026-08-26",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.1345596900125,
+        "sub_price": 110,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "3236": [
+      {
+        "date": "2026-08-27",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3260": [
@@ -571,10 +916,10 @@
         "date": "2026-09-21",
         "cash": 18.00773559,
         "stock_ratio": 0,
-        "sub_ratio": 0.06163263,
+        "sub_ratio": 0.06163263278666667,
         "sub_price": 290,
         "kind": "除權息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "3264": [
@@ -585,7 +930,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3265": [
@@ -596,7 +941,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3276": [
@@ -607,7 +952,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3284": [
@@ -618,7 +963,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3285": [
@@ -629,7 +974,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3287": [
+      {
+        "date": "2026-08-26",
+        "cash": 1.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3289": [
@@ -640,7 +996,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-11-05",
+        "cash": 1.6,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3290": [
@@ -651,7 +1016,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3293": [
@@ -662,7 +1027,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3303": [
@@ -673,7 +1038,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3306": [
@@ -684,7 +1049,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
+      }
+    ],
+    "3310": [
+      {
+        "date": "2026-06-08",
+        "cash": 3.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3317": [
+      {
+        "date": "2026-08-25",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3324": [
+      {
+        "date": "2026-06-17",
+        "cash": 11.90330569,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3332": [
@@ -695,7 +1093,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
+      }
+    ],
+    "3357": [
+      {
+        "date": "2026-06-29",
+        "cash": 5.08481026,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3372": [
@@ -703,10 +1112,32 @@
         "date": "2026-06-30",
         "cash": 0,
         "stock_ratio": 0,
-        "sub_ratio": 0.34222354,
+        "sub_ratio": 0.34222354041249997,
         "sub_price": 16.8,
-        "kind": "除權",
-        "source": "ep36-chip-fullscan"
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "3373": [
+      {
+        "date": "2026-08-28",
+        "cash": 0.1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3374": [
+      {
+        "date": "2026-06-24",
+        "cash": 2.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3379": [
@@ -717,7 +1148,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3388": [
+      {
+        "date": "2026-06-23",
+        "cash": 3.33740548,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3390": [
+      {
+        "date": "2026-08-11",
+        "cash": 0.19906365,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3402": [
@@ -728,7 +1181,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3430": [
@@ -739,7 +1192,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3434": [
+      {
+        "date": "2026-08-24",
+        "cash": 1.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3438": [
@@ -750,7 +1214,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3441": [
+      {
+        "date": "2026-06-09",
+        "cash": 0.85,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3444": [
@@ -761,7 +1236,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3455": [
@@ -772,7 +1247,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "3465": [
@@ -780,10 +1255,10 @@
         "date": "2026-07-14",
         "cash": 0,
         "stock_ratio": 0,
-        "sub_ratio": 0.19813267,
+        "sub_ratio": 0.19813267315,
         "sub_price": 30,
-        "kind": "除權",
-        "source": "ep36-chip-fullscan"
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "3467": [
@@ -794,7 +1269,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3479": [
@@ -805,7 +1280,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3483": [
@@ -816,7 +1291,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "3484": [
@@ -827,7 +1302,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "3485": [
@@ -838,7 +1313,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3489": [
@@ -849,7 +1324,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3490": [
@@ -860,7 +1335,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3491": [
@@ -871,7 +1346,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3492": [
+      {
+        "date": "2026-08-28",
+        "cash": 1.1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3512": [
@@ -882,7 +1368,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3516": [
@@ -893,7 +1379,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3527": [
@@ -904,7 +1390,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3529": [
+      {
+        "date": "2026-06-25",
+        "cash": 20.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3531": [
+      {
+        "date": "2026-06-09",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3537": [
@@ -915,10 +1423,19 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3540": [
+      {
+        "date": "2026-06-10",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.1656119302875,
+        "sub_price": 21,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      },
       {
         "date": "2026-07-29",
         "cash": 0.25737554,
@@ -926,18 +1443,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3546": [
       {
         "date": "2026-07-07",
         "cash": 2,
-        "stock_ratio": 0.05000001,
+        "stock_ratio": 0.050000014550000006,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3548": [
@@ -948,7 +1465,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3551": [
@@ -959,7 +1476,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3552": [
@@ -970,7 +1487,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3556": [
+      {
+        "date": "2026-06-15",
+        "cash": 1.95,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3558": [
+      {
+        "date": "2026-08-27",
+        "cash": 3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3564": [
@@ -981,7 +1520,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3567": [
@@ -992,7 +1531,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3570": [
@@ -1003,7 +1542,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3577": [
@@ -1014,7 +1553,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3580": [
+      {
+        "date": "2026-06-29",
+        "cash": 1.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3581": [
@@ -1025,7 +1575,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3587": [
@@ -1036,7 +1586,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3594": [
+      {
+        "date": "2026-08-25",
+        "cash": 0.39763206,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3597": [
+      {
+        "date": "2026-06-23",
+        "cash": 0.4,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3611": [
@@ -1047,7 +1619,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3615": [
@@ -1058,7 +1630,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3624": [
@@ -1069,7 +1641,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3628": [
@@ -1080,7 +1652,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "3646": [
+      {
+        "date": "2026-08-24",
+        "cash": 0.9,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3675": [
@@ -1091,7 +1674,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "3680": [
+      {
+        "date": "2026-11-12",
+        "cash": 9.9147456,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3684": [
+      {
+        "date": "2026-06-23",
+        "cash": 2.77366165,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "3687": [
@@ -1102,7 +1707,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "3689": [
@@ -1113,7 +1718,49 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
+      }
+    ],
+    "3691": [
+      {
+        "date": "2026-10-27",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.10883356322666668,
+        "sub_price": 80,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "3693": [
+      {
+        "date": "2026-08-28",
+        "cash": 8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "3709": [
+      {
+        "date": "2026-06-01",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.15927440950000002,
+        "sub_price": 71,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-08-10",
+        "cash": 2.15652134,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4107": [
@@ -1124,7 +1771,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4109": [
@@ -1135,18 +1782,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "4111": [
+      {
+        "date": "2026-08-25",
+        "cash": 1.3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4114": [
       {
         "date": "2026-07-17",
         "cash": 0.8483847,
-        "stock_ratio": 0.07984798,
+        "stock_ratio": 0.07984797904,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4116": [
@@ -1157,7 +1815,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4120": [
@@ -1168,7 +1826,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4123": [
+      {
+        "date": "2026-08-17",
+        "cash": 1.74669389,
+        "stock_ratio": 0.04990554083,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "4126": [
@@ -1179,7 +1848,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4129": [
@@ -1190,18 +1859,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4153": [
+      {
+        "date": "2026-06-12",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4160": [
       {
         "date": "2026-09-09",
         "cash": 0,
-        "stock_ratio": 0.04958349,
+        "stock_ratio": 0.049583493410000005,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "4161": [
@@ -1212,18 +1892,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4162": [
+      {
+        "date": "2026-08-17",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4167": [
       {
         "date": "2026-07-28",
         "cash": 0.80456341,
-        "stock_ratio": 0.068,
+        "stock_ratio": 0.06800000233,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4175": [
@@ -1234,7 +1925,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4205": [
@@ -1245,7 +1936,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4303": [
+      {
+        "date": "2026-08-27",
+        "cash": 1,
+        "stock_ratio": 0.40000000211000003,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "4305": [
@@ -1256,7 +1958,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4401": [
@@ -1267,7 +1969,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4413": [
@@ -1278,7 +1980,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4417": [
@@ -1289,7 +1991,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4420": [
@@ -1300,7 +2002,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "4430": [
+      {
+        "date": "2026-08-21",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4432": [
@@ -1311,7 +2024,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4433": [
@@ -1322,7 +2035,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4442": [
+      {
+        "date": "2026-06-23",
+        "cash": 3.40267927,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4506": [
@@ -1333,7 +2057,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4523": [
@@ -1344,7 +2068,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4527": [
+      {
+        "date": "2026-06-01",
+        "cash": 3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4533": [
@@ -1355,7 +2090,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "4535": [
@@ -1366,7 +2101,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4541": [
@@ -1377,16 +2112,27 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       },
       {
         "date": "2026-09-10",
         "cash": 0,
         "stock_ratio": 0,
-        "sub_ratio": 0.07391303,
+        "sub_ratio": 0.07391303345,
         "sub_price": 50,
-        "kind": "除權",
-        "source": "official"
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "4543": [
+      {
+        "date": "2026-08-25",
+        "cash": 0.2,
+        "stock_ratio": 0.05,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "4549": [
@@ -1397,16 +2143,38 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       },
       {
         "date": "2026-09-08",
         "cash": 0,
-        "stock_ratio": 0.01999998,
+        "stock_ratio": 0.019999984210000002,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "4550": [
+      {
+        "date": "2026-06-16",
+        "cash": 1.22,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "4554": [
+      {
+        "date": "2026-08-25",
+        "cash": 0.5,
+        "stock_ratio": 0.15000001519,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "4556": [
@@ -1417,7 +2185,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-29",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.070917224475,
+        "sub_price": 77,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "4561": [
@@ -1428,7 +2205,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4568": [
@@ -1439,7 +2216,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4580": [
@@ -1450,7 +2227,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4584": [
@@ -1461,7 +2238,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4702": [
@@ -1472,7 +2249,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4706": [
+      {
+        "date": "2026-08-27",
+        "cash": 0.3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "4707": [
+      {
+        "date": "2026-08-27",
+        "cash": 0.25,
+        "stock_ratio": 0.02499999814,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "4711": [
@@ -1483,7 +2282,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4714": [
+      {
+        "date": "2026-06-17",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.24566480512296954,
+        "sub_price": 11,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "4721": [
@@ -1494,10 +2304,19 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4735": [
+      {
+        "date": "2026-06-15",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
       {
         "date": "2026-08-31",
         "cash": 1.5,
@@ -1505,7 +2324,38 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-01",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "4741": [
+      {
+        "date": "2026-06-22",
+        "cash": 0.3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "4744": [
+      {
+        "date": "2026-08-11",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4747": [
@@ -1516,18 +2366,49 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4749": [
+      {
+        "date": "2026-06-11",
+        "cash": 8,
+        "stock_ratio": 0,
+        "sub_ratio": 0.02156732675,
+        "sub_price": 828,
+        "kind": "除權息",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-04",
+        "cash": 4.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "4754": [
+      {
+        "date": "2026-06-18",
+        "cash": 2.3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4760": [
       {
         "date": "2026-09-01",
         "cash": 0,
-        "stock_ratio": 0.01993215,
+        "stock_ratio": 0.01993215453,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "4767": [
@@ -1538,7 +2419,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4768": [
+      {
+        "date": "2026-08-25",
+        "cash": 0.85,
+        "stock_ratio": 0.01499998873,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "4772": [
@@ -1549,7 +2441,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4903": [
+      {
+        "date": "2026-10-14",
+        "cash": 0.3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4905": [
@@ -1560,18 +2463,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "4907": [
+      {
+        "date": "2026-08-25",
+        "cash": 1.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "4908": [
+      {
+        "date": "2026-08-20",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4911": [
       {
         "date": "2026-07-28",
         "cash": 1.1660682,
-        "stock_ratio": 0.07999999,
+        "stock_ratio": 0.07999999309,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4931": [
@@ -1582,7 +2507,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "4933": [
@@ -1593,7 +2518,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4939": [
+      {
+        "date": "2026-06-04",
+        "cash": 0.25,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "4951": [
+      {
+        "date": "2026-06-05",
+        "cash": 4.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4953": [
@@ -1604,7 +2551,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4966": [
+      {
+        "date": "2026-08-20",
+        "cash": 8.8817731,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4971": [
@@ -1615,7 +2573,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "4974": [
+      {
+        "date": "2026-06-16",
+        "cash": 3.9,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "4979": [
@@ -1626,7 +2595,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5009": [
+      {
+        "date": "2026-06-29",
+        "cash": 1.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5013": [
@@ -1637,7 +2617,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "5014": [
@@ -1648,7 +2628,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "5015": [
@@ -1659,7 +2639,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5016": [
+      {
+        "date": "2026-06-29",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5201": [
+      {
+        "date": "2026-06-17",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5202": [
+      {
+        "date": "2026-08-27",
+        "cash": 0.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5206": [
@@ -1670,7 +2683,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-08-20",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.11660617721250001,
+        "sub_price": 20,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "5209": [
@@ -1681,7 +2703,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5213": [
+      {
+        "date": "2026-06-08",
+        "cash": 2.8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5220": [
@@ -1692,7 +2725,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5227": [
+      {
+        "date": "2026-06-25",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.41176470588749997,
+        "sub_price": 26.5,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "5230": [
+      {
+        "date": "2026-06-24",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5236": [
+      {
+        "date": "2026-06-03",
+        "cash": 9,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5263": [
@@ -1700,21 +2766,30 @@
         "date": "2026-07-24",
         "cash": 0,
         "stock_ratio": 0,
-        "sub_ratio": 0.07048519,
-        "sub_price": 0,
-        "kind": "除權",
-        "source": "ep36-chip-fullscan"
+        "sub_ratio": 0.07048518661250001,
+        "sub_price": 85.8,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "5274": [
       {
+        "date": "2026-06-26",
+        "cash": 80,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
+      {
         "date": "2026-07-07",
         "cash": 0,
-        "stock_ratio": 0.09999999,
+        "stock_ratio": 0.09999998677000001,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5276": [
@@ -1725,10 +2800,19 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5278": [
+      {
+        "date": "2026-06-16",
+        "cash": 0.72289304,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
       {
         "date": "2026-09-14",
         "cash": 0.26618165,
@@ -1736,7 +2820,49 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-18",
+        "cash": 0.30810707,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5287": [
+      {
+        "date": "2026-08-27",
+        "cash": 6.15,
+        "stock_ratio": 0.09000075443,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5289": [
+      {
+        "date": "2026-08-27",
+        "cash": 16.83491506,
+        "stock_ratio": 0.01992297288,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5291": [
+      {
+        "date": "2026-06-24",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.050137117499999995,
+        "sub_price": 53,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "5299": [
@@ -1747,10 +2873,41 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5309": [
+      {
+        "date": "2026-06-03",
+        "cash": 0.49890434,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5312": [
+      {
+        "date": "2026-06-25",
+        "cash": 6.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5314": [
+      {
+        "date": "2026-08-14",
+        "cash": 0,
+        "stock_ratio": 3.15702936097,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權",
+        "source": "exDailyQ"
+      },
       {
         "date": "2026-09-21",
         "cash": 0.04852674,
@@ -1758,7 +2915,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "5315": [
@@ -1769,7 +2926,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5328": [
@@ -1780,7 +2937,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "5340": [
+      {
+        "date": "2026-06-10",
+        "cash": 0.6,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5347": [
@@ -1791,7 +2959,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5353": [
@@ -1802,7 +2970,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5356": [
@@ -1813,29 +2981,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5371": [
+      {
+        "date": "2026-06-17",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5386": [
       {
         "date": "2026-07-20",
         "cash": 1.5,
-        "stock_ratio": 0.50000001,
+        "stock_ratio": 0.50000001386,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5392": [
       {
         "date": "2026-08-31",
         "cash": 0.2,
-        "stock_ratio": 0.02,
+        "stock_ratio": 0.020000000570000002,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "5410": [
@@ -1846,7 +3025,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5425": [
@@ -1857,7 +3036,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5426": [
@@ -1868,7 +3047,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "5432": [
@@ -1879,7 +3058,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5438": [
+      {
+        "date": "2026-06-29",
+        "cash": 0.75,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5439": [
@@ -1890,7 +3080,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5443": [
+      {
+        "date": "2026-06-17",
+        "cash": 2.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5450": [
@@ -1901,7 +3102,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "5452": [
@@ -1912,7 +3113,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5457": [
@@ -1923,7 +3124,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5465": [
@@ -1934,7 +3135,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5474": [
@@ -1945,7 +3146,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5475": [
+      {
+        "date": "2026-11-16",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.0943937825625,
+        "sub_price": 140,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "5483": [
@@ -1956,7 +3168,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5488": [
@@ -1967,7 +3179,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5489": [
+      {
+        "date": "2026-08-19",
+        "cash": 1.51523284,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5490": [
@@ -1978,7 +3201,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5493": [
@@ -1989,7 +3212,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5498": [
@@ -2000,7 +3223,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "5508": [
@@ -2011,18 +3234,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5511": [
       {
         "date": "2026-07-09",
         "cash": 3.6,
-        "stock_ratio": 0.19887165,
+        "stock_ratio": 0.19887165021,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5512": [
@@ -2033,7 +3256,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "5523": [
@@ -2044,7 +3267,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "5536": [
@@ -2055,40 +3278,95 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5547": [
       {
         "date": "2026-07-07",
         "cash": 0.68,
-        "stock_ratio": 0.12612613,
+        "stock_ratio": 0.12612612613000002,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5548": [
       {
         "date": "2026-07-21",
         "cash": 0.98846548,
-        "stock_ratio": 0.08896191,
+        "stock_ratio": 0.08896190778,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5601": [
+      {
+        "date": "2026-06-22",
+        "cash": 0.38,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5603": [
+      {
+        "date": "2026-08-25",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5609": [
+      {
+        "date": "2026-06-17",
+        "cash": 5.6,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5864": [
       {
         "date": "2026-07-03",
         "cash": 0.5,
-        "stock_ratio": 0.11,
+        "stock_ratio": 0.10999999798,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "5878": [
+      {
+        "date": "2026-06-04",
+        "cash": 2.4,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "5902": [
+      {
+        "date": "2026-06-17",
+        "cash": 1.65,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "5903": [
@@ -2099,7 +3377,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "5904": [
@@ -2110,29 +3388,49 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6016": [
       {
         "date": "2026-07-27",
         "cash": 0.155,
-        "stock_ratio": 0.125,
+        "stock_ratio": 0.12499999927000001,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6021": [
+      {
+        "date": "2026-12-17",
+        "cash": 1.01209612,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6023": [
       {
         "date": "2026-07-17",
         "cash": 4,
-        "stock_ratio": 0.15,
+        "stock_ratio": 0.1500000025,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-08-12",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.2174074137625,
+        "sub_price": 73.5,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "6026": [
@@ -2143,7 +3441,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6114": [
@@ -2154,7 +3452,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6121": [
@@ -2165,7 +3463,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-23",
+        "cash": 11.28,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6122": [
@@ -2176,7 +3483,27 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6123": [
+      {
+        "date": "2026-06-16",
+        "cash": 2.6,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-23",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6125": [
@@ -2187,7 +3514,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "6126": [
@@ -2198,7 +3525,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "6129": [
+      {
+        "date": "2026-10-07",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.12455307243999998,
+        "sub_price": 11.75,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "6134": [
@@ -2209,7 +3547,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "6138": [
@@ -2220,10 +3558,19 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6146": [
+      {
+        "date": "2026-06-11",
+        "cash": 12,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
       {
         "date": "2026-09-03",
         "cash": 5.5,
@@ -2231,7 +3578,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "6147": [
+      {
+        "date": "2026-06-17",
+        "cash": 2.8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6150": [
@@ -2242,7 +3600,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6154": [
+      {
+        "date": "2026-06-17",
+        "cash": 0.51,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6156": [
@@ -2253,7 +3622,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6160": [
+      {
+        "date": "2026-12-03",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.16060945154666667,
+        "sub_price": 10,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "6161": [
@@ -2264,7 +3644,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6163": [
@@ -2275,7 +3655,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "6170": [
@@ -2286,7 +3666,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6171": [
@@ -2297,7 +3677,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "6173": [
@@ -2308,7 +3688,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6174": [
@@ -2319,7 +3699,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6175": [
@@ -2330,7 +3710,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6179": [
+      {
+        "date": "2026-08-14",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6180": [
@@ -2341,7 +3732,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6185": [
@@ -2352,7 +3743,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6186": [
@@ -2363,18 +3754,38 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-08-26",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.164180362025,
+        "sub_price": 28.5,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "6187": [
       {
         "date": "2026-08-03",
-        "cash": 11.68780816,
+        "cash": 11.66059068,
         "stock_ratio": 0,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6188": [
+      {
+        "date": "2026-08-14",
+        "cash": 0.8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6190": [
@@ -2385,7 +3796,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6194": [
@@ -2396,7 +3807,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6195": [
+      {
+        "date": "2026-06-29",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6203": [
@@ -2407,7 +3829,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "6204": [
@@ -2418,7 +3840,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "6207": [
@@ -2429,7 +3851,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6208": [
+      {
+        "date": "2026-06-25",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6220": [
@@ -2440,7 +3873,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6221": [
+      {
+        "date": "2026-08-27",
+        "cash": 1.19985054,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6223": [
@@ -2451,7 +3895,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6227": [
+      {
+        "date": "2026-08-27",
+        "cash": 4.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6229": [
@@ -2462,7 +3917,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6231": [
@@ -2473,7 +3928,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-24",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.043809512212500006,
+        "sub_price": 158,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "6233": [
@@ -2484,7 +3948,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6234": [
@@ -2495,7 +3959,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "6237": [
@@ -2506,7 +3970,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6242": [
+      {
+        "date": "2026-06-16",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6244": [
@@ -2517,7 +3992,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6245": [
@@ -2528,7 +4003,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "6248": [
+      {
+        "date": "2026-08-25",
+        "cash": 1.21654042,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6259": [
@@ -2539,7 +4025,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6261": [
+      {
+        "date": "2026-08-27",
+        "cash": 2.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6263": [
+      {
+        "date": "2026-06-05",
+        "cash": 7.8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6266": [
+      {
+        "date": "2026-06-11",
+        "cash": 1.78,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6270": [
@@ -2550,7 +4069,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6275": [
@@ -2561,7 +4080,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6279": [
@@ -2572,7 +4091,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "6284": [
@@ -2583,7 +4102,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6290": [
@@ -2594,7 +4113,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6292": [
+      {
+        "date": "2026-06-23",
+        "cash": 1.8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6411": [
@@ -2605,7 +4135,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6417": [
@@ -2616,7 +4146,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
+      }
+    ],
+    "6418": [
+      {
+        "date": "2026-06-12",
+        "cash": 0.38,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6425": [
@@ -2627,7 +4168,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6432": [
+      {
+        "date": "2026-08-18",
+        "cash": 0.99906019,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6435": [
@@ -2638,18 +4190,38 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6465": [
+      {
+        "date": "2026-06-16",
+        "cash": 0.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-06-29",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.25491949482666665,
+        "sub_price": 46.7,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "6469": [
       {
         "date": "2026-08-04",
         "cash": 3.15763797,
-        "stock_ratio": 0.05995515,
+        "stock_ratio": 0.059955150510000006,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "6470": [
@@ -2660,7 +4232,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6474": [
+      {
+        "date": "2026-08-28",
+        "cash": 2.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6482": [
+      {
+        "date": "2026-08-25",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6485": [
@@ -2671,7 +4265,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "6486": [
@@ -2682,7 +4276,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6488": [
@@ -2693,7 +4287,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-29",
+        "cash": 6,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6492": [
@@ -2701,10 +4304,32 @@
         "date": "2026-07-28",
         "cash": 0,
         "stock_ratio": 0,
-        "sub_ratio": 0.28031425,
+        "sub_ratio": 0.28031424797500004,
+        "sub_price": 37,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "6494": [
+      {
+        "date": "2026-06-17",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
         "sub_price": 0,
-        "kind": "除權",
-        "source": "ep38-chip-fullscan"
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6498": [
+      {
+        "date": "2026-06-29",
+        "cash": 4.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6506": [
@@ -2715,7 +4340,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6508": [
@@ -2726,7 +4351,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6509": [
@@ -2737,7 +4362,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6510": [
@@ -2748,7 +4373,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6516": [
+      {
+        "date": "2026-06-09",
+        "cash": 2.34,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6517": [
@@ -2759,7 +4395,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6523": [
@@ -2770,7 +4406,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       },
       {
         "date": "2026-10-01",
@@ -2779,7 +4415,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-11-26",
+        "cash": 4,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6527": [
@@ -2790,7 +4435,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6530": [
+      {
+        "date": "2026-06-23",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6532": [
+      {
+        "date": "2026-06-15",
+        "cash": 3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6538": [
+      {
+        "date": "2026-06-24",
+        "cash": 1.53265649,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6542": [
@@ -2801,7 +4479,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6546": [
@@ -2812,7 +4490,36 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6548": [
+      {
+        "date": "2026-06-17",
+        "cash": 0.45,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-10-15",
+        "cash": 0.45105516,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-17",
+        "cash": 0.45,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6556": [
@@ -2823,7 +4530,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6561": [
@@ -2834,7 +4541,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6569": [
@@ -2842,10 +4549,32 @@
         "date": "2026-06-30",
         "cash": 3,
         "stock_ratio": 0,
-        "sub_ratio": 0.09597974,
+        "sub_ratio": 0.09597974136250001,
         "sub_price": 88,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6574": [
+      {
+        "date": "2026-08-19",
+        "cash": 3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6577": [
+      {
+        "date": "2026-06-17",
+        "cash": 5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6584": [
@@ -2856,18 +4585,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "6590": [
       {
         "date": "2026-09-08",
         "cash": 0,
-        "stock_ratio": 0.15003609,
+        "stock_ratio": 0.15003609244,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "6596": [
+      {
+        "date": "2026-12-10",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.13157894737333334,
+        "sub_price": 89,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "6603": [
@@ -2878,7 +4618,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "6612": [
+      {
+        "date": "2026-08-26",
+        "cash": 0.3023096,
+        "stock_ratio": 0.10076987020999999,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6613": [
+      {
+        "date": "2026-06-29",
+        "cash": 7,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6620": [
@@ -2889,7 +4651,60 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6624": [
+      {
+        "date": "2026-08-27",
+        "cash": 0.28759145,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6629": [
+      {
+        "date": "2026-06-24",
+        "cash": 4.19908679,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-28",
+        "cash": 4.79945863,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6637": [
+      {
+        "date": "2026-08-27",
+        "cash": 4.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6640": [
+      {
+        "date": "2026-06-17",
+        "cash": 15,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6643": [
@@ -2900,7 +4715,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6662": [
@@ -2911,7 +4726,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "6664": [
@@ -2922,7 +4737,38 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6667": [
+      {
+        "date": "2026-06-23",
+        "cash": 11.70516944,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-08-25",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.08522921321333332,
+        "sub_price": 165,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "6680": [
+      {
+        "date": "2026-08-10",
+        "cash": 0,
+        "stock_ratio": 0.02994116692,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權",
+        "source": "exDailyQ"
       }
     ],
     "6683": [
@@ -2933,7 +4779,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6690": [
+      {
+        "date": "2026-06-25",
+        "cash": 9,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6692": [
@@ -2944,7 +4801,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6693": [
@@ -2955,18 +4812,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6703": [
       {
         "date": "2026-07-16",
         "cash": 0,
-        "stock_ratio": 0.10000001,
+        "stock_ratio": 0.10000000916,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6716": [
+      {
+        "date": "2026-06-02",
+        "cash": 1.60148138,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6721": [
+      {
+        "date": "2026-06-18",
+        "cash": 3.3,
+        "stock_ratio": 0,
+        "sub_ratio": 0.0888888888875,
+        "sub_price": 50,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "6725": [
@@ -2977,7 +4856,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-11",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.06733099918666667,
+        "sub_price": 160,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "6727": [
@@ -2988,7 +4876,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6728": [
@@ -2999,7 +4887,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "6730": [
@@ -3010,7 +4898,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6735": [
@@ -3021,18 +4909,62 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6739": [
+      {
+        "date": "2026-06-12",
+        "cash": 13,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6741": [
+      {
+        "date": "2026-06-15",
+        "cash": 2.05466318,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6751": [
+      {
+        "date": "2026-06-25",
+        "cash": 3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6752": [
+      {
+        "date": "2026-08-25",
+        "cash": 0,
+        "stock_ratio": 0.029999988959999998,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權",
+        "source": "exDailyQ"
       }
     ],
     "6762": [
       {
         "date": "2026-07-10",
         "cash": 0.5,
-        "stock_ratio": 0.05000003,
+        "stock_ratio": 0.05000002559,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6763": [
@@ -3043,7 +4975,38 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-31",
+        "cash": 0.8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6785": [
+      {
+        "date": "2026-08-25",
+        "cash": 0.1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6788": [
+      {
+        "date": "2026-06-02",
+        "cash": 15,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6803": [
@@ -3054,7 +5017,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6804": [
@@ -3065,7 +5028,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6811": [
+      {
+        "date": "2026-06-25",
+        "cash": 10.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6829": [
@@ -3076,7 +5050,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6840": [
@@ -3087,7 +5061,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6843": [
@@ -3098,7 +5072,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6844": [
@@ -3109,7 +5083,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6846": [
+      {
+        "date": "2026-06-25",
+        "cash": 3.94448057,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6855": [
@@ -3120,7 +5105,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6856": [
@@ -3131,18 +5116,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6859": [
+      {
+        "date": "2026-06-29",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6870": [
       {
         "date": "2026-07-21",
         "cash": 3.21161109,
-        "stock_ratio": 0.19763285,
+        "stock_ratio": 0.19763285303,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6874": [
@@ -3153,7 +5149,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "6877": [
@@ -3164,7 +5160,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6881": [
+      {
+        "date": "2026-06-18",
+        "cash": 18.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6884": [
+      {
+        "date": "2026-06-25",
+        "cash": 1.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6899": [
@@ -3175,7 +5193,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6903": [
+      {
+        "date": "2026-06-23",
+        "cash": 8.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6904": [
@@ -3186,7 +5215,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "6907": [
@@ -3197,7 +5226,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6913": [
+      {
+        "date": "2026-06-10",
+        "cash": 2.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6922": [
@@ -3208,7 +5248,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "6925": [
+      {
+        "date": "2026-06-11",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6961": [
+      {
+        "date": "2026-06-11",
+        "cash": 5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6967": [
@@ -3216,10 +5278,21 @@
         "date": "2026-07-21",
         "cash": 0,
         "stock_ratio": 0,
-        "sub_ratio": 0.22536848,
+        "sub_ratio": 0.22536848464,
+        "sub_price": 55,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "6968": [
+      {
+        "date": "2026-08-24",
+        "cash": 1.3,
+        "stock_ratio": 0.01999998665,
+        "sub_ratio": 0,
         "sub_price": 0,
-        "kind": "除權",
-        "source": "ep36-chip-fullscan"
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "6971": [
@@ -3230,7 +5303,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "6982": [
+      {
+        "date": "2026-06-24",
+        "cash": 1.59594502,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "6986": [
+      {
+        "date": "2026-08-18",
+        "cash": 0.19411516,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "6997": [
@@ -3241,7 +5336,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "7402": [
@@ -3252,29 +5347,73 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "7547": [
+      {
+        "date": "2026-08-21",
+        "cash": 1.77800547,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "7556": [
       {
         "date": "2026-07-09",
         "cash": 4.0423906,
-        "stock_ratio": 0.04929743,
+        "stock_ratio": 0.04929742832,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "7584": [
       {
         "date": "2026-08-31",
         "cash": 0.04099607,
-        "stock_ratio": 0.03689648,
+        "stock_ratio": 0.03689647539,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "7642": [
+      {
+        "date": "2026-06-16",
+        "cash": 3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7703": [
+      {
+        "date": "2026-06-15",
+        "cash": 7,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7704": [
+      {
+        "date": "2026-06-09",
+        "cash": 1.79999999,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "7708": [
@@ -3285,7 +5424,51 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "7709": [
+      {
+        "date": "2026-06-17",
+        "cash": 1.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7712": [
+      {
+        "date": "2026-08-13",
+        "cash": 4,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7714": [
+      {
+        "date": "2026-08-18",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7715": [
+      {
+        "date": "2026-12-10",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.3039144177,
+        "sub_price": 20,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "7716": [
@@ -3296,7 +5479,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "7717": [
@@ -3307,7 +5490,47 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "7718": [
+      {
+        "date": "2026-06-10",
+        "cash": 2.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7728": [
+      {
+        "date": "2026-06-25",
+        "cash": 5.00000345,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-08-27",
+        "cash": 0,
+        "stock_ratio": 0.01000001444,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-28",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.07146623923749999,
+        "sub_price": 300,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "7734": [
@@ -3318,7 +5541,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "7738": [
@@ -3329,7 +5552,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "7743": [
+      {
+        "date": "2026-08-10",
+        "cash": 0.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7744": [
+      {
+        "date": "2026-06-02",
+        "cash": 7,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "7747": [
@@ -3340,7 +5585,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "7753": [
@@ -3351,7 +5596,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "7757": [
+      {
+        "date": "2026-06-09",
+        "cash": 7.75,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7767": [
+      {
+        "date": "2026-06-25",
+        "cash": 3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "7770": [
@@ -3362,7 +5629,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "7772": [
@@ -3373,7 +5640,49 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "7777": [
+      {
+        "date": "2026-06-25",
+        "cash": 0.025,
+        "stock_ratio": 0.0225,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-08-25",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.08574203704,
+        "sub_price": 28.8,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "7792": [
+      {
+        "date": "2026-06-17",
+        "cash": 8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7805": [
+      {
+        "date": "2026-08-24",
+        "cash": 38,
+        "stock_ratio": 0.20000002415,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "7810": [
@@ -3384,7 +5693,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "7811": [
@@ -3395,7 +5704,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "7819": [
+      {
+        "date": "2026-06-18",
+        "cash": 1.73875353,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7820": [
+      {
+        "date": "2026-06-16",
+        "cash": 1.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "7828": [
+      {
+        "date": "2026-06-04",
+        "cash": 4.52980585,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "7839": [
@@ -3406,7 +5748,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8032": [
@@ -3417,29 +5759,71 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8034": [
+      {
+        "date": "2026-06-29",
+        "cash": 1.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8042": [
       {
+        "date": "2026-06-09",
+        "cash": 1.19592012,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
+      {
         "date": "2026-09-22",
         "cash": 0,
         "stock_ratio": 0,
-        "sub_ratio": 0.06723675,
+        "sub_ratio": 0.0672367506375,
         "sub_price": 98,
-        "kind": "除權",
-        "source": "official"
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "8043": [
+      {
+        "date": "2026-08-19",
+        "cash": 0.9,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8048": [
       {
         "date": "2026-07-23",
         "cash": 2,
-        "stock_ratio": 0.02999999,
+        "stock_ratio": 0.0299999903,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8049": [
+      {
+        "date": "2026-08-17",
+        "cash": 1.4,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8050": [
@@ -3450,7 +5834,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8054": [
@@ -3458,10 +5842,21 @@
         "date": "2026-07-30",
         "cash": 0,
         "stock_ratio": 0,
-        "sub_ratio": 0.02363562,
+        "sub_ratio": 0.02363561833333333,
+        "sub_price": 77,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "8064": [
+      {
+        "date": "2026-06-29",
+        "cash": 0.98096387,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
         "sub_price": 0,
-        "kind": "除權",
-        "source": "ep38-chip-fullscan"
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8069": [
@@ -3472,7 +5867,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8076": [
@@ -3483,7 +5878,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "8077": [
+      {
+        "date": "2026-08-20",
+        "cash": 2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8083": [
@@ -3494,7 +5900,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8084": [
+      {
+        "date": "2026-08-26",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 1.5139363930125,
+        "sub_price": 45.6,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "8086": [
@@ -3505,7 +5922,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "8088": [
@@ -3516,7 +5933,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8091": [
+      {
+        "date": "2026-06-16",
+        "cash": 4.21513178,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8096": [
@@ -3527,7 +5955,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "8099": [
@@ -3538,7 +5966,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "8102": [
@@ -3549,7 +5977,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "8111": [
+      {
+        "date": "2026-06-11",
+        "cash": 0.6,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8147": [
@@ -3560,7 +5999,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8155": [
@@ -3571,7 +6010,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8182": [
@@ -3582,7 +6021,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8183": [
@@ -3593,7 +6032,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8227": [
+      {
+        "date": "2026-06-25",
+        "cash": 1.7,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8234": [
@@ -3604,7 +6054,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "8240": [
@@ -3615,7 +6065,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8255": [
@@ -3626,7 +6076,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8272": [
+      {
+        "date": "2026-06-29",
+        "cash": 2.8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "8279": [
+      {
+        "date": "2026-06-25",
+        "cash": 5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8284": [
@@ -3637,7 +6109,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8289": [
+      {
+        "date": "2026-06-16",
+        "cash": 0.15,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8299": [
@@ -3648,7 +6131,38 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-15",
+        "cash": 60.47193016,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "8342": [
+      {
+        "date": "2026-06-25",
+        "cash": 5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "8349": [
+      {
+        "date": "2026-06-26",
+        "cash": 1.5359981,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8354": [
@@ -3659,7 +6173,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "biaotai-cache"
+        "source": "exDailyQ"
       }
     ],
     "8358": [
@@ -3670,7 +6184,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8383": [
@@ -3681,7 +6195,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8390": [
@@ -3692,7 +6206,38 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-11-11",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.08323264957333334,
+        "sub_price": 62,
+        "kind": "現金增資",
+        "source": "exDailyQ"
+      }
+    ],
+    "8403": [
+      {
+        "date": "2026-08-25",
+        "cash": 0.6,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "8410": [
+      {
+        "date": "2026-08-26",
+        "cash": 1.6,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8415": [
@@ -3703,7 +6248,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8416": [
+      {
+        "date": "2026-06-17",
+        "cash": 8.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "8421": [
+      {
+        "date": "2026-08-10",
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.1680762035125,
+        "sub_price": 11,
+        "kind": "現金增資",
+        "source": "exDailyQ"
       }
     ],
     "8423": [
@@ -3714,7 +6281,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
+      }
+    ],
+    "8424": [
+      {
+        "date": "2026-06-11",
+        "cash": 5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8426": [
@@ -3725,7 +6303,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8432": [
+      {
+        "date": "2026-06-12",
+        "cash": 2.61,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "8435": [
+      {
+        "date": "2026-06-15",
+        "cash": 3.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8436": [
@@ -3736,10 +6336,19 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
       }
     ],
     "8440": [
+      {
+        "date": "2026-06-17",
+        "cash": 0.2,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      },
       {
         "date": "2026-09-30",
         "cash": 0.35,
@@ -3747,7 +6356,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "8905": [
@@ -3758,18 +6367,29 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep38-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8908": [
       {
         "date": "2026-09-03",
         "cash": 0,
-        "stock_ratio": 0.03043406,
+        "stock_ratio": 0.03043406242,
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除權",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "8916": [
+      {
+        "date": "2026-08-12",
+        "cash": 3.03398441,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8917": [
@@ -3780,7 +6400,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8921": [
@@ -3791,7 +6411,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
       }
     ],
     "8923": [
@@ -3802,7 +6422,40 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8924": [
+      {
+        "date": "2026-06-01",
+        "cash": 4.3,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "8927": [
+      {
+        "date": "2026-08-10",
+        "cash": 0.30624815,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
+      }
+    ],
+    "8928": [
+      {
+        "date": "2026-08-18",
+        "cash": 0.8,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8931": [
@@ -3813,7 +6466,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      }
+    ],
+    "8932": [
+      {
+        "date": "2026-08-28",
+        "cash": 0.7207,
+        "stock_ratio": 0.19216000132,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除權息",
+        "source": "exDailyQ"
       }
     ],
     "8936": [
@@ -3824,7 +6488,7 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "official"
+        "source": "exDailyQ"
       }
     ],
     "8941": [
@@ -3835,7 +6499,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-08-27",
+        "cash": 1.5,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "8942": [
@@ -3846,7 +6519,16 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "ep36-chip-fullscan"
+        "source": "exDailyQ"
+      },
+      {
+        "date": "2026-12-10",
+        "cash": 1,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "9951": [
@@ -3857,7 +6539,18 @@
         "sub_ratio": 0,
         "sub_price": 0,
         "kind": "除息",
-        "source": "raw"
+        "source": "exDailyQ"
+      }
+    ],
+    "9960": [
+      {
+        "date": "2026-08-06",
+        "cash": 1.55036921,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0,
+        "kind": "除息",
+        "source": "exDailyQ"
       }
     ],
     "00950B": [
@@ -4976,7 +7669,101 @@
       }
     ]
   },
-  "covered_from": "2026-06-30",
-  "covered_to": "2026-11-05",
-  "gaps": []
+  "covered_from": "2026-06-01",
+  "covered_to": "2027-01-02",
+  "gaps": [],
+  "excluded": [],
+  "revisions": [
+    {
+      "stock_id": "5263",
+      "date": "2026-07-24",
+      "before": {
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.07048519,
+        "sub_price": 0
+      },
+      "after": {
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.07048518661250001,
+        "sub_price": 85.8
+      },
+      "revised_at": "2027-01-01T19:57:56.314Z",
+      "notified": true
+    },
+    {
+      "stock_id": "6492",
+      "date": "2026-07-28",
+      "before": {
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.28031425,
+        "sub_price": 0
+      },
+      "after": {
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.28031424797500004,
+        "sub_price": 37
+      },
+      "revised_at": "2027-01-01T19:57:56.314Z",
+      "notified": true
+    },
+    {
+      "stock_id": "6967",
+      "date": "2026-07-21",
+      "before": {
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.22536848,
+        "sub_price": 0
+      },
+      "after": {
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.22536848464,
+        "sub_price": 55
+      },
+      "revised_at": "2027-01-01T19:57:56.314Z",
+      "notified": true
+    },
+    {
+      "stock_id": "8054",
+      "date": "2026-07-30",
+      "before": {
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.02363562,
+        "sub_price": 0
+      },
+      "after": {
+        "cash": 0,
+        "stock_ratio": 0,
+        "sub_ratio": 0.02363561833333333,
+        "sub_price": 77
+      },
+      "revised_at": "2027-01-01T19:57:56.314Z",
+      "notified": true
+    },
+    {
+      "stock_id": "6187",
+      "date": "2026-08-03",
+      "before": {
+        "cash": 11.68780816,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0
+      },
+      "after": {
+        "cash": 11.66059068,
+        "stock_ratio": 0,
+        "sub_ratio": 0,
+        "sub_price": 0
+      },
+      "revised_at": "2027-01-01T19:57:56.314Z",
+      "notified": true
+    }
+  ],
+  "segments": 1
 }

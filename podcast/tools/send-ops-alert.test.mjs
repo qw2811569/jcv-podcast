@@ -121,6 +121,28 @@ test('兩個獨立程序同時送同一則：只送一次，另一個回 claimed
   assert.deepEqual(actions.sort(), ['claimed_elsewhere', 'notified'])
 })
 
+test('JP-131 上櫃除權息修訂通知（once: true）：隔 90 分鐘與一週皆去重，失敗重試，新修訂另送一次，停用旗標放行', async (t) => {
+  const root = fixture(t)
+  const title = '韭菜之聲｜上櫃除權息官方修訂（9999 2026-08-03）'
+  const rev1 = '代號 9999｜日期 2026-08-03｜現金股利 11.68780816→11.66059068｜舊抓取日 未知｜修訂識別 2026-08-14:aaaaaaaaaaaa'
+  const rev2 = '代號 9999｜日期 2026-08-03｜現金股利 11.66059068→11.65000000｜舊抓取日 2026-08-14｜修訂識別 2026-08-21:bbbbbbbbbbbb'
+  const tg = recorder()
+
+  // 有設 PODCAST_DISABLE_TELEGRAM_ALERT=1 時安靜回 disabled，不發送也不消耗去重紀錄
+  assert.equal((await sendOpsAlert({ podcastDir: root, env: { PODCAST_DISABLE_TELEGRAM_ALERT: '1' }, title, body: rev1, now: at(0), transport: tg.transport, once: true })).action, 'disabled')
+  assert.equal(tg.calls.length, 0)
+
+  // 未設停用旗標：第一次失敗不鎖死，第二次成功送達，90 分鐘與一週後皆 deduped
+  assert.equal((await sendOpsAlert({ podcastDir: root, env: {}, title, body: rev1, now: at(0), transport: recorder('failed', 'NETWORK_ERROR').transport, once: true })).action, 'send_failed')
+  assert.equal((await sendOpsAlert({ podcastDir: root, env: {}, title, body: rev1, now: at(5), transport: tg.transport, once: true })).action, 'notified')
+  assert.equal((await sendOpsAlert({ podcastDir: root, env: {}, title, body: rev1, now: at(95), transport: tg.transport, once: true })).action, 'deduped')
+  assert.equal((await sendOpsAlert({ podcastDir: root, env: {}, title, body: rev1, now: at(5 + 7 * 24 * 60), transport: tg.transport, once: true })).action, 'deduped')
+
+  // 同股同日另一筆新修訂可通知一次
+  assert.equal((await sendOpsAlert({ podcastDir: root, env: {}, title, body: rev2, now: at(5 + 7 * 24 * 60), transport: tg.transport, once: true })).action, 'notified')
+  assert.equal(tg.calls.length, 2)
+})
+
 test('兩個獨立程序同時送不同則：兩則都送、兩個狀態檔都在（不互相覆蓋）', async (t) => {
   const root = fixture(t)
   const { actions, sent } = await racers(root, ['one', 'two'])

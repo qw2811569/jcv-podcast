@@ -50,6 +50,7 @@ function makeFixture() {
     'research-mainline-price-evidence.mjs',
     'reveal-daily-contract.mjs',
     'market-fetch.mjs',
+    'tpex-corporate-actions.mjs',
     'official-vm-transport.mjs',
     'postclose-step-result.mjs',
     'input-tolerance.mjs',

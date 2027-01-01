@@ -22,6 +22,7 @@ import {
   OUTCOME_VERSION,
   REPORT_METRIC_KEYS,
   adaptUnionReceipt,
+  deriveUnionReturnSource,
   parseLedger,
   sha256Object,
   sha256Text,
@@ -914,4 +915,95 @@ test('empty low-level issuance index cannot emit a formal report', () => {
   ])
   assert.equal(blocked.status, 1)
   assert.match(blocked.stderr, /空 issuance index.*不得產生正式 report/)
+})
+
+test('JP-131 TPEX_CORPORATE_ACTION_LEDGER：兼容舊路徑、底表換版後原始副本、新 SHA 副本；擋錯檔名與名單內壞股', () => {
+  const fx = fixture()
+  const receipt = JSON.parse(readFileSync(join(fx.episodeDir, 'selection-preflight.json'), 'utf8'))
+  const adapted = adaptUnionReceipt(receipt, receipt.as_of_date)
+  const sourceBase = JSON.parse(readFileSync(fx.marketSourcePath, 'utf8'))
+  const dataDir = join(fx.dir, 'data')
+  const rawDir = join(dataDir, 'raw')
+  const ledgerReq = {
+    date: '2026-08-21',
+    provider: 'LOCAL_CANONICAL',
+    dataset: 'TPEX_CORPORATE_ACTION_LEDGER',
+    url: 'local:data/tpex-corporate-actions.json',
+    cache_key: null,
+    stock_id: null,
+    event_date: null,
+  }
+  const makeLedgerBytes = (events) => `${stableJson({
+    windows: [{ from: '2026-08-01', to: '2026-08-21', source: 'base' }],
+    events,
+    covered_from: '2026-08-01',
+    covered_to: '2026-08-21',
+    gaps: [],
+  })}\n`
+  const withLedgerRecord = (baseSource, response) => {
+    const records = [
+      ...baseSource.requests.filter((r) => r.request.dataset !== 'TPEX_CORPORATE_ACTION_LEDGER'),
+      { request: ledgerReq, request_sha256: sha256Object(ledgerReq), response },
+    ].sort((a, b) => {
+      const k = (r) => `${r.request.date}:${r.request.provider}:${r.request.dataset}:${r.request.stock_id ?? ''}`
+      return k(a).localeCompare(k(b))
+    })
+    return { ...baseSource, requests: records }
+  }
+
+  // 1) 舊路徑指向目前未改動的底表 → 通過
+  const oldBytes = makeLedgerBytes({})
+  const oldSha = sha256Text(oldBytes)
+  const baseLedgerPath = join(dataDir, 'tpex-corporate-actions.json')
+  writeFileSync(baseLedgerPath, oldBytes)
+  const legacySource = withLedgerRecord(sourceBase, { path: '../../tpex-corporate-actions.json', sha256: oldSha })
+  const d1 = deriveUnionReturnSource(legacySource, adapted, fx.marketSourcePath, { validateDeclared: false })
+  assert.equal(d1.coverage.complete, true)
+
+  // 2) 底表已換版，且無原始副本 → 失敗
+  writeFileSync(baseLedgerPath, makeLedgerBytes({ '9999': [{ date: '2026-08-19', cash: 1, stock_ratio: 0, sub_ratio: 0, sub_price: 0 }] }))
+  assert.throws(
+    () => deriveUnionReturnSource(legacySource, adapted, fx.marketSourcePath, { validateDeclared: false }),
+    /找不到原始備份/u,
+  )
+
+  // 3) 放入原始位元組副本 data/raw/<oldSha>.json → 舊收據重驗通過
+  writeFileSync(join(rawDir, `${oldSha}.json`), oldBytes)
+  const d2 = deriveUnionReturnSource(legacySource, adapted, fx.marketSourcePath, { validateDeclared: false })
+  assert.equal(d2.coverage.complete, true)
+
+  // 4) 新 content-addressed 路徑 data/raw/<sha>.json → 通過；非自身 SHA 檔名 → 失敗
+  const newRawSource = withLedgerRecord(sourceBase, { path: `../../raw/${oldSha}.json`, sha256: oldSha })
+  assert.equal(deriveUnionReturnSource(newRawSource, adapted, fx.marketSourcePath, { validateDeclared: false }).coverage.complete, true)
+  writeFileSync(join(rawDir, 'not-a-sha.json'), oldBytes)
+  const badNameSource = withLedgerRecord(sourceBase, { path: '../../raw/not-a-sha.json', sha256: oldSha })
+  assert.throws(
+    () => deriveUnionReturnSource(badNameSource, adapted, fx.marketSourcePath, { validateDeclared: false }),
+    /不是 canonical TPEx corporate-action ledger 或 content-addressed raw/u,
+  )
+
+  // 5) excluded 清單（有日期與 date:null 重疊月份）：非名單略過，名單內標 INCOMPLETE
+  const makeExclBytes = (entry) => `${stableJson({
+    windows: [{ from: '2026-08-01', to: '2026-08-21', source: 'exDailyQ' }],
+    events: {},
+    excluded: [entry],
+    covered_from: '2026-08-01',
+    covered_to: '2026-08-21',
+    gaps: [],
+  })}\n`
+  for (const [stockId, date, expectedComplete] of [
+    ['9999', '2026-08-19', true],
+    ['1001', '2026-08-19', false],
+    ['1001', null, false],
+  ]) {
+    const bytes = makeExclBytes({ stock_id: stockId, date, field: '現金增資認購價', reason: '資料不全', from: '2026-08-01', to: '2026-08-31', last: null })
+    const sha = sha256Text(bytes)
+    writeFileSync(join(rawDir, `${sha}.json`), bytes)
+    const derived = deriveUnionReturnSource(withLedgerRecord(sourceBase, { path: `../../raw/${sha}.json`, sha256: sha }), adapted, fx.marketSourcePath, { validateDeclared: false })
+    assert.equal(derived.coverage.complete, expectedComplete)
+    if (!expectedComplete) {
+      assert.deepEqual(derived.coverage.failure_reason_codes, ['CORPORATE_ACTION_UNVERIFIED'])
+      assert.deepEqual(derived.results, [])
+    }
+  }
 })

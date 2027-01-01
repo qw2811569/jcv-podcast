@@ -518,7 +518,7 @@ test('lib/market-fetch：loadOfficialCorporateActions 窗內壞值必報錯，�
   fs.mkdirSync(libDir, { recursive: true })
   fs.mkdirSync(dataDir, { recursive: true })
   fs.mkdirSync(cacheDir, { recursive: true })
-  for (const name of ['market-fetch.mjs', 'sha256.mjs', 'strict-number.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs']) {
+  for (const name of ['market-fetch.mjs', 'tpex-corporate-actions.mjs', 'calendar-date.mjs', 'sha256.mjs', 'strict-number.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs']) {
     fs.copyFileSync(path.join(TOOLS, 'lib', name), path.join(libDir, name))
   }
   fs.copyFileSync(path.join(podcastDir, 'data/official-empty-means-zero-fields.json'), path.join(dataDir, 'official-empty-means-zero-fields.json'))
@@ -565,6 +565,33 @@ test('lib/market-fetch：loadOfficialCorporateActions 窗內壞值必報錯，�
   const ok = runLoad()
   assert.equal(ok.status, 0, `${ok.stdout}${ok.stderr}`)
   assert.match(ok.stdout, /OK/)
+
+  // 帳本內 9999 列在 excluded、9998 正常：不整批停，9999 進 excluded.tpex 且 9998 照常回傳
+  setCache('tpex_exright_prepost', [])
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'data/tpex-corporate-actions.json'), JSON.stringify({
+    windows: [{ from: '2099-01-01', to: '2099-01-08', source: 'base' }],
+    events: {
+      '9998': [{ date: '2099-01-06', cash: 2, stock_ratio: 0, sub_ratio: 0, sub_price: 0, kind: '除息', source: 'base' }],
+    },
+    excluded: [
+      { stock_id: '9999', date: '2099-01-05', field: '現金增資認購價', reason: '認購率 > 0 但認購價無效：0', from: '2099-01-01', to: '2099-01-31', last: null },
+    ],
+    covered_from: '2099-01-01',
+    covered_to: '2099-01-08',
+    gaps: [],
+  }))
+  const partialRes = spawnSync(process.execPath, [
+    '--input-type=module',
+    '-e',
+    "import { loadOfficialCorporateActions } from './tools/lib/market-fetch.mjs'; const r = await loadOfficialCorporateActions('2099-01-01', '2099-01-08'); console.log(JSON.stringify({ has9999: r.events.tpex.has('9999'), ex9999: r.excluded.tpex.has('9999'), ev9998: r.events.tpex.get('9998')?.[0]?.cash_dividend ?? null }))",
+  ], {
+    cwd: root,
+    env: { ...process.env, PODCAST_OFFICIAL_OFFLINE: '1' },
+    encoding: 'utf8',
+  })
+  assert.equal(partialRes.status, 0, `${partialRes.stdout}${partialRes.stderr}`)
+  assert.deepEqual(JSON.parse(partialRes.stdout.trim()), { has9999: false, ex9999: true, ev9998: 2 })
 })
 
 test('check-market-pack：flow_primary 欄值讀不懂、breadth 桶讀不懂、昨收盤價＋收盤價欄序對調', (t) => {

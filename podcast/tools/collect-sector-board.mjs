@@ -266,6 +266,7 @@ for (const mk of ['twse', 'tpex']) {
   let returnEligible = 0, liquidityEligible = 0
   // 四碼候選若在 predicate 階段被排除也要留痕。舊版先 filter 再建 excluded，
   // 7689 這種真差異股因此在 rows 與 excluded[] 兩邊都消失。
+  /** @type {Array<{ code: any, name?: any, stage: string, reason: string, detail?: string }>} */
   const excluded = [...endMap.keys()]
     .filter((code) => /^[1-9]\d{3}$/.test(code))
     .map((code) => ({ code, verdict: isOrdinaryShare(code, master.get(code)) }))
@@ -280,11 +281,21 @@ for (const mk of ['twse', 'tpex']) {
     const e = endMap.get(code), s = startMap.get(code)
     const co = master.get(code)
     const actions = corporateActionBundle.events[mk].get(code) ?? []
+    const actionIssues = corporateActionBundle.excluded?.[mk]?.get(code) ?? []
     const membership = classify(code, co)
-    let pct = null, rawPct = null, status = 'ok'
-    if (!s || !Number.isFinite(s.close) || !Number.isFinite(e.close)) { status = 'no_baseline'; excluded.push({ code, stage: 'return', reason: 'no_baseline' }) }
+    let pct = null, status = 'ok', returnBasis = actions.length ? 'total_return_adjusted' : 'total_return'
+    const rawPct = (s && Number.isFinite(s.close) && Number.isFinite(e.close) && s.close > 0) ? ((e.close / s.close) - 1) * 100 : null
+    if (actionIssues.length) {
+      status = 'corporate_action_incomplete'
+      returnBasis = 'corporate_action_incomplete'
+      excluded.push({
+        code,
+        stage: 'return',
+        reason: 'corporate_action_incomplete',
+        detail: actionIssues.map((i) => `${i.date ?? 'unknown'}:${i.field}`).join(','),
+      })
+    } else if (!s || !Number.isFinite(s.close) || !Number.isFinite(e.close)) { status = 'no_baseline'; excluded.push({ code, stage: 'return', reason: 'no_baseline' }) }
     else {
-      rawPct = ((e.close / s.close) - 1) * 100
       // 多事件按日期序累乘持股、累計現金流；與 scan_biaotai 的 published return 契約一致。
       pct = s.close > 0 ? adjustedTotalReturnPct(s.close, e.close, actions) : null
       if (pct === null) { status = 'bad_baseline'; excluded.push({ code, stage: 'return', reason: 'bad_baseline' }) }
@@ -304,7 +315,7 @@ for (const mk of ['twse', 'tpex']) {
       measures: { start_close: s?.close ?? null, end_close: e.close,
         published_return_pct: pct === null ? null : Math.round(pct * 100) / 100,
         debug_raw_return_pct: rawPct === null ? null : Math.round(rawPct * 1_000_000) / 1_000_000,
-        return_basis: actions.length ? 'total_return_adjusted' : 'total_return',
+        return_basis: returnBasis,
         corporate_actions: actions,
         return_status: status, turnover_ntd: Math.round(turnoverNtd), eligible },
       memberships: {

@@ -316,7 +316,7 @@ function weeklyFixture(t) {
   const calls = []
   const invoke = (time, failAt) => {
     calls.length = 0
-    return runWeekly({ podcastDir, now: new Date(time), run(root, ...command) {
+    return runWeekly({ podcastDir, now: new Date(time), updateLedger: () => {}, run(root, ...command) {
       calls.push(command)
       if (calls.length === failAt) throw Error('test failure')
     } })

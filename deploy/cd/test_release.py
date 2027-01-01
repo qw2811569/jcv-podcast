@@ -1922,6 +1922,91 @@ class PodcastCdTest(unittest.TestCase):
             self.assertFalse(marker_file.exists())
             self.assertEqual(self._snapshot_tree(rt, pin_file), snap0)
 
+    def test_jp131_upgrade_and_rollback_preserve_tpex_live_ledger(self) -> None:
+        sha1, sha2 = "1" * 40, "2" * 40
+        live_rel = "podcast/data/tpex-corporate-actions.live.json"
+        with tempfile.TemporaryDirectory(prefix="p3-cd-jp131-") as tmp:
+            base = Path(tmp)
+            src1, src2, rt = base / "src1", base / "src2", base / "runtime"
+            pin_file, marker_file = base / "mac-pins.env", base / "state" / ".qop28-maintenance"
+
+            _build_source_tree(src1)
+            # Simulate v1 policy BEFORE tpex-corporate-actions.live.json was added,
+            # plus a real v1 base-only reader that ignores any sibling .live.json.
+            p1_path = src1 / "deploy/runtime-external-inputs.json"
+            p1 = json.loads(p1_path.read_text(encoding="utf-8"))
+            p1["paths"] = [p for p in p1["paths"] if p != live_rel]
+            p1_path.write_text(json.dumps(p1, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            v1_reader_rel = "podcast/tools/jp131-v1-base-reader.mjs"
+            v1_reader_path = src1 / v1_reader_rel
+            v1_reader_path.write_text(
+                "import fs from 'node:fs'\n"
+                "const doc = JSON.parse(fs.readFileSync('podcast/data/tpex-corporate-actions.json', 'utf8'))\n"
+                "if (!doc || typeof doc.events !== 'object' || !Array.isArray(doc.windows)) process.exit(2)\n"
+                "console.log(JSON.stringify({ ok: true, windowCount: doc.windows.length, has9998: Boolean(doc.events['9998']) }))\n",
+                encoding="utf-8",
+            )
+            m1_path = src1 / "deploy/vm-runtime-manifest.json"
+            m1 = json.loads(m1_path.read_text(encoding="utf-8"))
+            m1["files"].append({"path": v1_reader_rel, "sha256": _sha256_bytes(v1_reader_path.read_bytes())})
+            m1["files"].sort(key=lambda r: r["path"])
+            m1_path.write_text(json.dumps(m1, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+            _build_source_tree(src2, bump_comment="jp131 v2")
+            _setup_runtime_root(rt, pin_file, marker_file)
+            _populate_live_root_from_source(src1, rt, pin_file)
+            self.assertTrue(cd_release.cmd_bootstrap_baseline(src1, rt, sha1)["ok"])
+
+            # Runtime already has live.json before upgrading v1 -> v2.
+            live_path = rt / live_rel
+            live_v1 = (json.dumps({
+                "windows": [{"from": "2026-11-01", "to": "2026-11-06", "source": "exDailyQ"}],
+                "events": {"9999": [{"date": "2026-11-06", "cash": 1.5, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}]},
+            }, indent=2) + "\n").encode("utf-8")
+            live_path.write_bytes(live_v1)
+
+            rel2 = rt / "releases" / sha2
+            cd_release.cmd_prepare(src2, rt, rel2, sha2)
+            act2 = cd_release.cmd_activate(rt, rel2, rt / "current", prev_sha=sha1)
+            self.assertTrue(act2["ok"])
+            self.assertTrue(cd_release.cmd_healthcheck(rt, sha2, rt / "current")["ok"])
+            # Upgrade must leave live.json untouched byte-for-byte.
+            self.assertEqual(live_path.read_bytes(), live_v1)
+
+            # While on v2, runtime appends another event to live.json.
+            live_v2 = (json.dumps({
+                "windows": [{"from": "2026-11-01", "to": "2026-11-13", "source": "exDailyQ"}],
+                "events": {
+                    "9999": [{"date": "2026-11-06", "cash": 1.5, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}],
+                    "9998": [{"date": "2026-11-13", "cash": 2.5, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}],
+                },
+            }, indent=2) + "\n").encode("utf-8")
+            live_path.write_bytes(live_v2)
+
+            # Rollback v2 -> v1 must succeed and keep the newly added live.json data intact.
+            rel1 = rt / "releases" / sha1
+            rb = cd_release.cmd_rollback(rt, rel1, rt / "current")
+            self.assertEqual(rb["status"], "ROLLED_BACK")
+            self.assertEqual(live_path.read_bytes(), live_v2)
+            self.assertTrue(cd_release.cmd_healthcheck(rt, sha1, rt / "current")["ok"])
+
+            # Post-rollback: execute the restored v1 base-only reader ignoring sibling live.json.
+            node_bin = shutil.which("node")
+            reader_cp = subprocess.run([node_bin, v1_reader_rel], cwd=str(rt.resolve()), capture_output=True, text=True, check=False)
+            self.assertEqual(reader_cp.returncode, 0, reader_cp.stderr)
+            reader_out = json.loads(reader_cp.stdout.strip())
+            self.assertTrue(reader_out["ok"])
+            self.assertFalse(reader_out["has9998"])
+            # And the live file next to it never triggers RUNTIME_SOURCE_PIN_MISMATCH.
+            check_js = (
+                "import { verifyRuntime } from './podcast/tools/run-temporary-vm-lane.mjs';"
+                f"console.log(verifyRuntime({str(rt.resolve())!r}, {{ env: {{ ...process.env, "
+                f"PODCAST_VM_MANIFEST_SHA256: {_sha256_bytes((rt / 'deploy/vm-runtime-manifest.json').read_bytes())!r}, "
+                f"PODCAST_VM_CONFIG_SHA256: {_sha256_bytes((rt / '.podcast-local.json').read_bytes())!r} }} }}));"
+            )
+            cp = subprocess.run([node_bin, "--input-type=module", "-e", check_js], cwd=str(rt.resolve()), capture_output=True, text=True, check=False)
+            self.assertEqual(cp.returncode, 0, cp.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

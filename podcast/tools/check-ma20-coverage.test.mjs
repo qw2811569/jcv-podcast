@@ -421,6 +421,167 @@ test('同表同日普通股出現多列事件（重複或分列）必失敗', as
   assert.match(`${dupPrepostMode.stdout}${dupPrepostMode.stderr}`, /多列事件/u)
 })
 
+test('預設不帶 --calendar 只讀合併好的 live.json；顯式 --calendar 忽略旁邊 live；excluded 標 verified=true 必失敗', async () => {
+  // 1) 隔離副本：底表涵蓋不足，live.json 是完整合併表，不帶 --calendar 通過
+  const isoRoot = path.join(workDir, `iso-ma20-${crypto.randomUUID()}`)
+  const isoTools = path.join(isoRoot, 'tools')
+  const isoLib = path.join(isoTools, 'lib')
+  const isoData = path.join(isoRoot, 'data')
+  fs.mkdirSync(isoTools, { recursive: true })
+  fs.mkdirSync(isoData, { recursive: true })
+  fs.copyFileSync(path.join(toolsDir, 'check-ma20-coverage.mjs'), path.join(isoTools, 'check-ma20-coverage.mjs'))
+  for (const name of fs.readdirSync(toolsDir)) {
+    if (name === 'check-ma20-coverage.mjs' || !name.endsWith('.mjs') || name.endsWith('.test.mjs')) continue
+    fs.symlinkSync(path.join(toolsDir, name), path.join(isoTools, name))
+  }
+  fs.symlinkSync(path.join(toolsDir, 'lib'), isoLib)
+  const twseBody = { stat: 'OK', strDate: '20260727', endDate: '20260728', fields: TWSE_FIELDS, data: [] }
+  const twsePath = path.join(isoRoot, 'twse.json')
+  const tpexPath = path.join(isoRoot, 'tpex.json')
+  fs.writeFileSync(twsePath, JSON.stringify(twseBody))
+  fs.writeFileSync(tpexPath, JSON.stringify([]))
+  fs.writeFileSync(path.join(isoData, 'tpex-corporate-actions.json'), JSON.stringify({
+    windows: [{ from: '2026-07-20', to: '2026-07-27', source: 'base' }],
+    events: {},
+    covered_from: '2026-07-20',
+    covered_to: '2026-07-27',
+    gaps: [],
+  }))
+  fs.writeFileSync(path.join(isoData, 'tpex-corporate-actions.live.json'), JSON.stringify({
+    windows: [
+      { from: '2026-07-20', to: '2026-07-27', source: 'base' },
+      { from: '2026-07-27', to: '2026-07-28', source: 'exDailyQ', as_of: '2026-07-28', source_sha256: 'a'.repeat(64), row_count: 1 },
+    ],
+    events: { '9998': [{ date: '2026-07-28', cash: 2.5, stock_ratio: 0, sub_ratio: 0, sub_price: 0, kind: '除息', source: 'exDailyQ', as_of: '2026-07-28' }] },
+    excluded: [],
+    revisions: [],
+    covered_from: '2026-07-20',
+    covered_to: '2026-07-28',
+    gaps: [],
+  }))
+  const isoScanPath = path.join(isoRoot, 'scan.json')
+  fs.writeFileSync(isoScanPath, JSON.stringify({
+    metadata: {
+      corporate_action_coverage: {
+        requested_from: '2026-07-27',
+        requested_to: '2026-07-28',
+        tpex_live_from: null,
+        tpex_live_to: null,
+        tpex_ledger_from: '2026-07-20',
+        tpex_ledger_to: '2026-07-28',
+      },
+    },
+    sources: [
+      { source: 'TWSE historical ex-right/ex-dividend', url: 'https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20260727&endDate=20260728&response=json', cache: twsePath, sha256: sha256(twsePath) },
+      { source: 'TPEx ex-right/ex-dividend', url: 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost', cache: tpexPath, sha256: sha256(tpexPath) },
+    ],
+    rows: [
+      { ...node('9997', '上市'), name: '假股丙' },
+      { ...node('9998', '上櫃', { ma20_dividends_in_window: [{ date: '2026-07-28(Tue)', cash: 2.5 }] }), name: '假股甲' },
+    ],
+  }))
+  const mergedOk = spawnSync(process.execPath, [path.join(isoTools, 'check-ma20-coverage.mjs'), 'ep99', '--scan', isoScanPath], { encoding: 'utf8' })
+  assert.equal(mergedOk.status, 0, `${mergedOk.stdout}${mergedOk.stderr}`)
+  assert.match(mergedOk.stdout, /PASS:/u)
+
+  // 2) 顯式 --calendar 只讀指定底表，忽略旁邊 live（因此 covered_to 停在 07-27 與 metadata 07-28 不符而失敗）
+  const explicitRes = spawnSync(process.execPath, [
+    path.join(isoTools, 'check-ma20-coverage.mjs'), 'ep99', '--scan', isoScanPath,
+    '--calendar', path.join(isoData, 'tpex-corporate-actions.json'),
+  ], { encoding: 'utf8' })
+  assert.notEqual(explicitRes.status, 0)
+  assert.match(`${explicitRes.stdout}${explicitRes.stderr}`, /ledger range/u)
+
+  // 3) excluded 清單內壞股（含 date:null 月份重疊）若 scan 仍標 ma20_adjust_verified=true 必失敗
+  const badStockFx = await fixture({
+    twseBody,
+    ledger: {
+      windows: [{ from: '2026-07-27', to: '2026-07-28', source: 'base' }],
+      events: {},
+      excluded: [
+        { stock_id: '9999', date: null, field: '除權息日期', reason: '日期壞掉', from: '2026-07-01', to: '2026-07-31', last: null },
+      ],
+      covered_from: '2026-07-27',
+      covered_to: '2026-07-28',
+      gaps: [],
+    },
+    nodes: [{ ...node('9997', '上市'), name: '假股丙' }, { ...node('9999', '上櫃'), name: '假股甲' }],
+  })
+  const badStockRes = run(badStockFx)
+  assert.notEqual(badStockRes.status, 0)
+  assert.match(`${badStockRes.stdout}${badStockRes.stderr}`, /9999.*日期不明.*除權息日期/u)
+
+  // 4) excluded 的壞列（特定日期）已被 tpexLive 蓋過時，同股另一天的有效帳本事件仍須保留且通過檢查
+  const overrideFx = await fixture({
+    twseBody,
+    tpexBody: [{
+      SecuritiesCompanyCode: '9998',
+      ExRrightsExDividendDate: '1150728',
+      CashDividend: '2.5',
+      StockDividendRatio: '0',
+      SubscriptionRatioToNewSharesIssued: '0',
+      SubscriptionPricePerShare: '0',
+    }],
+    ledger: {
+      windows: [{ from: '2026-07-27', to: '2026-07-28', source: 'base' }],
+      events: {
+        '9998': [{ date: '2026-07-27', cash: 1.0, stock_ratio: 0, sub_ratio: 0, sub_price: 0 }],
+      },
+      excluded: [
+        { stock_id: '9998', date: '2026-07-28', field: '現金股利', reason: 'bad', from: '2026-07-01', to: '2026-07-31', last: null },
+      ],
+      covered_from: '2026-07-27',
+      covered_to: '2026-07-28',
+      gaps: [],
+    },
+    nodes: [
+      { ...node('9997', '上市'), name: '假股丙' },
+      { ...node('9998', '上櫃', {
+        ma20_dividends_in_window: [
+          { date: '2026-07-27(Mon)', cash: 1.0 },
+          { date: '2026-07-28(Tue)', cash: 2.5 },
+        ],
+      }), name: '假股甲' },
+    ],
+  })
+  const overrideRes = run(overrideFx)
+  assert.equal(overrideRes.status, 0, `${overrideRes.stdout}${overrideRes.stderr}`)
+
+  // 4b) 負例牙齒：同份帳本若 scan 漏掉 07-27 的還原紀錄，新版必須變紅（證明 ignoreKeys 真的保留 07-27）
+  const overrideMissFx = await fixture({
+    twseBody,
+    tpexBody: [{
+      SecuritiesCompanyCode: '9998',
+      ExRrightsExDividendDate: '1150728',
+      CashDividend: '2.5',
+      StockDividendRatio: '0',
+      SubscriptionRatioToNewSharesIssued: '0',
+      SubscriptionPricePerShare: '0',
+    }],
+    ledger: {
+      windows: [{ from: '2026-07-27', to: '2026-07-28', source: 'base' }],
+      events: {
+        '9998': [{ date: '2026-07-27', cash: 1.0, stock_ratio: 0, sub_ratio: 0, sub_price: 0 }],
+      },
+      excluded: [
+        { stock_id: '9998', date: '2026-07-28', field: '現金股利', reason: 'bad', from: '2026-07-01', to: '2026-07-31', last: null },
+      ],
+      covered_from: '2026-07-27',
+      covered_to: '2026-07-28',
+      gaps: [],
+    },
+    nodes: [
+      { ...node('9997', '上市'), name: '假股丙' },
+      { ...node('9998', '上櫃', {
+        ma20_dividends_in_window: [{ date: '2026-07-28(Tue)', cash: 2.5 }],
+      }), name: '假股甲' },
+    ],
+  })
+  const overrideMissRes = run(overrideMissFx)
+  assert.notEqual(overrideMissRes.status, 0)
+  assert.match(`${overrideMissRes.stdout}${overrideMissRes.stderr}`, /9998.*2026-07-27/u)
+})
+
 test('JP-120 已標資料不全的單檔壞除權息（prepost／TWT49U／exDailyQ）可通過；沒標卻缺或留 ma20 必擋', async () => {
   const incompleteNode = (sid, market) => ({
     ...node(sid, market, {
