@@ -372,7 +372,7 @@ class MarginUpload(unittest.TestCase):
             batch=root/'batches/first';batch.mkdir(parents=True)
             # A mixed batch uses the same uploader and receipt for all sources.
             mirror.record(root/'data-cache','twse/T86-fixture.json',b'{"fixture":"other source"}',
-                          {'source_endpoint':'fixture','data_date':'2026-11-13'})
+                          {'source_endpoint':'fixture','data_date':'2026-11-13','fetched_at':'2026-11-13T18:10:00+08:00'})
             with patch.object(mirror.subprocess,'run',side_effect=self.launcher(batch)) as launch:
                 report={'margin':collection}
                 self.assertEqual(mirror.upload_with_report(root,batch,report,self.paths(root))['status'],'DONE')
@@ -400,7 +400,7 @@ class MarginUpload(unittest.TestCase):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as tmp:
                 root=Path(tmp);self.collect(root)
                 mirror.record(root/'data-cache','twse/T86-fixture.json',b'{}',
-                              {'source_endpoint':'fixture','data_date':'2026-11-13'})
+                              {'source_endpoint':'fixture','data_date':'2026-11-13','fetched_at':'2026-11-13T18:10:00+08:00'})
                 batch=root/'batches/failed';batch.mkdir(parents=True)
                 with patch.object(mirror.subprocess,'run',side_effect=self.launcher(batch,mode)) as launch:
                     with self.assertRaises((ValueError,subprocess.TimeoutExpired)):

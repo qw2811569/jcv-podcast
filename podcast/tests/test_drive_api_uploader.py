@@ -592,7 +592,7 @@ class MirrorDriveApiTest(unittest.TestCase):
             }, ensure_ascii=False, indent=2) + '\n').encode()
         return out
 
-    RAW_FILES = {'twse/2026-12-08/T86-20261208.json': b'{"t86":1}\n', 'mops/2026-12-08/3711-E001.pdf': b'%PDF-1.4 x\n'}
+    RAW_FILES = {'twse/2026-12-08/T86-20261208.json': b'{"t86":1}\n', 'mops/2026-12-08/9989-E001.pdf': b'%PDF-1.4 x\n'}
     FILES = _with_meta.__func__(RAW_FILES)
 
     def test_new_batch_uploads_through_real_uploader_and_done_receipt_validates(self):
@@ -641,7 +641,7 @@ class MirrorDriveApiTest(unittest.TestCase):
         # Both folders exist; the first manifest row (the PDF) is already there with the same bytes.
         self.fake.add('2026-12-08', self.fake.add('twse', ROOT_ID, FOLDER), FOLDER)
         mops = self.fake.add('2026-12-08', self.fake.add('mops', ROOT_ID, FOLDER), FOLDER)
-        self.fake.add('3711-E001.pdf', mops, 'application/pdf', self.FILES['mops/2026-12-08/3711-E001.pdf'])
+        self.fake.add('9989-E001.pdf', mops, 'application/pdf', self.FILES['mops/2026-12-08/9989-E001.pdf'])
         self.fake.reject_put = 403
         with self.env():
             value = self.mirror.upload(root, batch, self.paths)

@@ -261,24 +261,21 @@ def requires_sidecar(relative):
 
 
 def has_matching_sidecar(file, raw, sha):
+    # Same strictness as podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py::collect(): any corrupt sidecar rejects.
     candidates = sidecar_paths(file)
-    primary = candidates[0]
+    primary, matched = candidates[0], False
     for sidecar in candidates:
-        if sidecar.is_symlink() or not sidecar.is_file():
-            continue
-        try:
-            sidecar_raw = sidecar.read_bytes()
-            meta = json.loads(sidecar_raw)
-        except (OSError, ValueError):
-            continue
-        if not isinstance(meta, dict):
-            continue
+        if not sidecar.exists() and not sidecar.is_symlink(): continue
+        if sidecar.is_symlink() or not sidecar.is_file(): return False
+        try: sidecar_raw = sidecar.read_bytes(); meta = json.loads(sidecar_raw)
+        except (OSError, ValueError): return False
+        if not isinstance(meta, dict): return False
         if sidecar != primary and sidecar.name != f'{primary.stem}-sha256-{digest(sidecar_raw)}{primary.suffix}':
-            continue
+            return False
         if (not meta.get('error') and meta.get('sha256') == sha
                 and type(meta.get('bytes')) is int and meta['bytes'] == len(raw)):
-            return True
-    return False
+            matched = True
+    return matched
 
 
 def append_unattributed_gaps(gaps, upload_state):
@@ -954,8 +951,8 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             gaps.append({'source':'T86','error':error,'status':'final_failure' if (final and recorded) else 'pending'})
         else:
             success(relative,raw,meta)
-            save(retry,{'status':'success','attempts':state.get('attempts',0)+1})
             save(mark,{'status':'success','fetched_at':meta.get('fetched_at'),'sha256':digest(raw)})
+            save(retry,{'status':'success','attempts':state.get('attempts',0)+1})
     anchor=dt.date.fromisoformat(day)
     monday=anchor-dt.timedelta(days=anchor.weekday());sunday=monday+dt.timedelta(days=6)
     # Include the previous 48h across week/month boundaries; future current-week events are discovered too.

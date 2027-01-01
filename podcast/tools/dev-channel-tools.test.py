@@ -1741,12 +1741,12 @@ class UnattributedOriginalSkipTests(unittest.TestCase):
                     self.assertIn(expected, pending)
                     self.assertTrue(pending[expected]['valid_original'])
 
-    @staticmethod
-    def _run_with_real_write_kill(fn, kill_at=None):
-        import os
+    class _SimulatedKill(BaseException):
+        pass
 
-        class _Killed(BaseException):
-            pass
+    @classmethod
+    def _run_with_real_write_kill(cls, fn, kill_at=None):
+        import os
 
         counter = {'n': 0}
         real_open = Path.open
@@ -1755,7 +1755,7 @@ class UnattributedOriginalSkipTests(unittest.TestCase):
         def tick():
             counter['n'] += 1
             if kill_at is not None and counter['n'] == kill_at:
-                raise _Killed(f'kill after real write #{kill_at}')
+                raise cls._SimulatedKill(f'kill after real write #{kill_at}')
 
         class _WriteCtx:
             def __init__(self, stream):
@@ -1796,7 +1796,7 @@ class UnattributedOriginalSkipTests(unittest.TestCase):
         if uploads_path.exists():
             prefix = str(root.resolve())
             uploads = json.loads(uploads_path.read_text(encoding='utf-8').replace(prefix, '<ROOT>'))
-        tmps = [str(p.relative_to(root)) for p in sorted(root.rglob('*.tmp'))]
+        tmps = [str(p.relative_to(root)) for p in sorted(cache.rglob('*.tmp'))] if cache.exists() else []
         return files, uploads, tmps
 
     def test_kill_after_every_file_write_in_mirror_never_queues_unattributed_and_recovers(self):
@@ -1827,7 +1827,7 @@ class UnattributedOriginalSkipTests(unittest.TestCase):
             with self.subTest(kill_at=kill_at):
                 cut_root = self.base / f'kill-cut-{kill_at}'
                 cut_content = self._make_content(cut_root)
-                with self.assertRaises(BaseException):
+                with self.assertRaises(self._SimulatedKill):
                     self._run_with_real_write_kill(lambda: run_collect(cut_root, cut_content), kill_at=kill_at)
                 mid = mirror.pending_uploads(cut_root)
                 mid_gaps = {g['relative_path'] for g in mid.get('gaps', []) if g.get('error') == 'UNATTRIBUTED_ORIGINAL'}
@@ -1854,6 +1854,130 @@ class UnattributedOriginalSkipTests(unittest.TestCase):
                 for rel in base_files:
                     self.assertEqual(got_files[rel], base_files[rel], f'byte mismatch at {rel} after kill #{kill_at}')
                 self.assertEqual(got_uploads, base_uploads)
+
+    def test_t86_kill_between_mark_and_retry_never_reverts_to_pending_on_503(self):
+        import os
+        root = self.base / 't86-mark-then-retry-kill'
+        content = self._make_content(root)
+        fake, fake_helper = self._mirror_transport_and_helper()
+        real_replace = os.replace
+
+        def kill_before_retry_replace(src, dst, *args, **kwargs):
+            if Path(dst).name == 'T86-2026-11-02-pending.json':
+                raise self._SimulatedKill('killed between mark and retry replace')
+            return real_replace(src, dst, *args, **kwargs)
+
+        with patch.object(os, 'replace', side_effect=kill_before_retry_replace), \
+             patch.object(mirror, 'helper', side_effect=fake_helper), \
+             patch.object(mirror.market, 'timestamp', return_value=self.FIXED_TS):
+            with self.assertRaises(self._SimulatedKill):
+                mirror.collect(root, self.FIXED_NOW, fake,
+                               tracking=root / 'tracking.md', content_root=content,
+                               expect_episode='ep78')
+
+        self.assertEqual(mirror.load_state(root / 'state/T86-2026-11-02.json')['status'], 'success')
+        self.assertTrue((root / 'state/T86-2026-11-02-pending.json.tmp').is_file())
+
+        t86_calls = 0
+        orig_fetch = fake.fetch
+
+        def fetch_503_t86(url, form=None):
+            nonlocal t86_calls
+            if '/T86?' in url:
+                t86_calls += 1
+                return b'unavailable', {'source_endpoint': url, 'fetched_at': '2026-11-02T19:10:00+08:00',
+                                        'http_status': 503, 'error': 'HTTP 503'}
+            return orig_fetch(url, form)
+
+        fake.fetch = fetch_503_t86
+        with patch.object(mirror, 'helper', side_effect=fake_helper), \
+             patch.object(mirror.market, 'timestamp', return_value='2026-11-02T19:10:00+08:00'):
+            report = mirror.collect(root, dt.datetime(2026, 11, 2, 19, 10, tzinfo=m.TAIPEI), fake,
+                                    tracking=root / 'tracking.md', content_root=content,
+                                    expect_episode='ep78')
+
+        self.assertEqual(t86_calls, 0)
+        self.assertFalse((root / 'state/T86-2026-11-02-pending.json').exists())
+        self.assertEqual([g for g in report['gaps'] if g.get('source') == 'T86'], [])
+        pending = mirror.load_state(root / 'state/uploads.json')['pending']
+        self.assertIn('twse/T86-20261102.json', pending)
+        self.assertTrue(pending['twse/T86-20261102.json']['valid_original'])
+
+    def test_has_matching_sidecar_matches_twse_fetch_v112_collect(self):
+        v112 = load('twse_v112_parity', ROOT / 'podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py')
+        day = '2026-11-02'
+        t86_url = dict((n, u) for n, u, _f in v112.source_specs(day))['T86']
+        raw = json.dumps({'stat': 'OK', 'date': '20261102',
+                          'fields': ['證券代號'], 'data': [['9999']]}).encode()
+        sha = mirror.digest(raw)
+
+        class FailTransport:
+            def fetch(self, *args, **kwargs):
+                raise AssertionError('NO_NETWORK_IN_PARITY_TEST')
+
+        def write_meta(path, payload):
+            rendered = (json.dumps(payload, ensure_ascii=False, indent=2) + '\n').encode()
+            path.write_bytes(rendered)
+            return rendered
+
+        def good_payload():
+            return {'source_endpoint': t86_url, 'fetched_at': self.FIXED_TS,
+                    'http_status': 200, 'bytes': len(raw), 'sha256': sha, 'error': None}
+
+        def write_versioned(raw_path, payload_or_bytes, bad_name_sha=False):
+            primary = raw_path.with_name(raw_path.name + '.meta.json')
+            rendered = payload_or_bytes if isinstance(payload_or_bytes, bytes) else (
+                json.dumps(payload_or_bytes, ensure_ascii=False, indent=2) + '\n').encode()
+            tag = '0' * 64 if bad_name_sha else mirror.digest(rendered)
+            primary.with_name(f'{primary.stem}-sha256-{tag}{primary.suffix}').write_bytes(rendered)
+
+        cases = [
+            ('good_primary', True, lambda p: write_meta(p.with_name(p.name + '.meta.json'), good_payload())),
+            ('missing_sidecar', False, lambda p: None),
+            ('only_bad_json', False, lambda p: p.with_name(p.name + '.meta.json').write_bytes(b'{broken')),
+            ('only_non_dict', False, lambda p: p.with_name(p.name + '.meta.json').write_bytes(b'[]')),
+            ('only_bad_version_sha', False, lambda p: write_versioned(p, good_payload(), bad_name_sha=True)),
+            ('good_primary_plus_bad_version_json', False, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), good_payload()),
+                write_versioned(p, b'{broken'))),
+            ('good_primary_plus_bad_version_non_dict', False, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), good_payload()),
+                write_versioned(p, b'[]'))),
+            ('good_primary_plus_bad_version_sha', False, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), good_payload()),
+                write_versioned(p, good_payload(), bad_name_sha=True))),
+            ('bad_primary_plus_good_version', False, lambda p: (
+                p.with_name(p.name + '.meta.json').write_bytes(b'{broken'),
+                write_versioned(p, good_payload()))),
+            ('wrong_sha', False, lambda p: write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'sha256': '0' * 64})),
+            ('wrong_bytes', False, lambda p: write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'bytes': len(raw) + 1})),
+            ('bool_bytes', False, lambda p: write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'bytes': True})),
+            ('has_error', False, lambda p: write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'error': 'WAF'})),
+            ('good_primary_plus_good_version', True, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), good_payload()),
+                write_versioned(p, {**good_payload(), 'fetched_at': '2026-11-02T19:00:00+08:00'}))),
+            ('final_failure_primary_plus_good_version', True, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'error': 'HTTP 503', 'status': 'final_failure'}),
+                write_versioned(p, good_payload()))),
+        ]
+        for label, expected, setup in cases:
+            with self.subTest(case=label):
+                root = self.base / f'parity-{label}'
+                twse_dir = root / 'data-cache/twse'
+                twse_dir.mkdir(parents=True, exist_ok=True)
+                raw_path = twse_dir / 'T86-20261102.json'
+                raw_path.write_bytes(raw)
+                setup(raw_path)
+                got_mirror = mirror.has_matching_sidecar(raw_path, raw, sha)
+                got_v112 = v112.collect(day, day, [], FailTransport(),
+                                        mirror_dir=twse_dir, sources={'T86'})['days'][0]['sources']['T86']['data'] is not None
+                self.assertEqual(got_mirror, got_v112)
+                self.assertEqual(got_mirror, expected)
+                state = mirror.pending_uploads(root)
+                rel = 'twse/T86-20261102.json'
+                self.assertEqual(rel in state['pending'], expected)
+                gap_paths = [g['relative_path'] for g in state.get('gaps', []) if g.get('error') == 'UNATTRIBUTED_ORIGINAL']
+                self.assertEqual(rel in gap_paths, not expected)
 
 
 if __name__=='__main__':unittest.main()
