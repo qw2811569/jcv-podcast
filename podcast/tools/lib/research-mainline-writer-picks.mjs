@@ -37,7 +37,7 @@ import { SETTLEMENT_LOCK, WRITER_PICKS_ROOT, jobPaths } from './research-mainlin
 import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
-import { isMissingAmbushSectionErrors, organizeAmbushErrors } from './ambush-format-errors.mjs'
+import { organizeAmbushErrors } from './ambush-format-errors.mjs'
 import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
@@ -2086,11 +2086,6 @@ export function commitWriterPicksIssuance({
 
 // ---------------------------------------------------------------- writer-readable result file
 
-/** @param {any} result @returns {boolean} */
-export function isMissingAmbushSectionResult(result) {
-  return result?.status === 'VERIFY_FAILED' && isMissingAmbushSectionErrors(result.errors)
-}
-
 export function formatAmbushResultMarkdown(result, now = new Date()) {
   const local = taipeiParts(now)
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
@@ -2117,14 +2112,14 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
     outcomeLabel = '核對過了，但「本人說好」還是「還沒」'
     ledgerLabel = '未入帳（已到 21:05 後發行時段，因「本人說好」仍是「還沒」，程式不會自動入帳；請本人確認後補上「本人說好：YYYY-MM-DD HH:MM」並重交新一輪）'
-  } else if (isMissingAmbushSectionResult(result)) {
+  } else if (result.status === 'VERIFY_FAILED' && organized?.sectionError === 'missing') {
     outcomeLabel = '沒過（沒交這一段）'
     ledgerLabel = '未入帳（沒交「偷偷埋伏」這一段：這輪 candidate-review.md 沒有「## 偷偷埋伏」段落；即使本週決定空手，仍須寫這一段並填「結果：空手」與空手原因）'
   } else if (result.status === 'VERIFY_FAILED' && organized?.sectionError === 'duplicate') {
     outcomeLabel = `沒過（${organized.errors[0].summary}）`
     ledgerLabel = `未入帳（${organized.errors[0].summary}）`
-  } else if (result.status === 'VERIFY_FAILED' && organized?.total) {
-    const summary = organized.allFormat ? `有交，差 ${organized.total} 處` : `核對不合 ${organized.total} 處`
+  } else if (result.status === 'VERIFY_FAILED' && organized?.errors.length) {
+    const summary = organized.allFormat ? '有交，格式要改' : '有交，核對不合'
     outcomeLabel = `沒過（${summary}）`
     ledgerLabel = `未入帳（${summary}，見下面明細）`
   } else if (result.status === 'DATA_UNAVAILABLE') {
@@ -2287,7 +2282,7 @@ export function formatWriterPicksAlert(result) {
               ? `韭菜之聲｜${ep} 偷偷埋伏核對過了，提醒補「本人說好」`
               : result.status === 'ALREADY_ISSUED' && result.post_issue_revision != null
                 ? `韭菜之聲｜${ep} 已入帳後又收到新一輪 r${result.post_issue_revision}`
-                : isMissingAmbushSectionResult(result)
+                : result.status === 'VERIFY_FAILED' && organized?.sectionError === 'missing'
                   ? `韭菜之聲｜${ep} 沒交「偷偷埋伏」這一段`
                   : result.status === 'VERIFY_FAILED' && organized?.allFormat
                     ? `韭菜之聲｜${ep} 偷偷埋伏有欄位沒填好`

@@ -801,7 +801,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             rc,res,seen,_=run_case([r1],{1:{'status':'FORMAT_OK','count':0,'message':''}})
             self.assertEqual((rc,seen,len(sent)),(0,[1],0)); self.assertFalse(state_file.exists())
             # 2. Errors -> send once, repeat -> quiet
-            msg1='第 1 輪偷偷埋伏有 2 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9991」，應該「有效代碼」'
+            msg1='第 1 輪偷偷埋伏有格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9991」，應該「有效代碼」'
             rc,res,_,_=run_case([r1],{1:{'status':'FORMAT_ERROR','count':2,'message':msg1}})
             self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'notified',1))
             dl='\n要改的話，21:00 前把整份稿交成新的一輪'
@@ -810,7 +810,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'quiet',1))
             # 3. Newer round partial fix -> send updated once
             r2=put_rev(2,all3)
-            msg2='第 2 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.進場理由：寫了「空白」，應該「填寫理由」'
+            msg2='第 2 輪偷偷埋伏有格式要改，不改會入不了帳\n1. [FORMAT] 入選1.進場理由：寫了「空白」，應該「填寫理由」'
             rc,res,_,_=run_case([r1,r2],{2:{'status':'FORMAT_ERROR','count':1,'message':msg2}})
             self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'notified',2))
             self.assertEqual(json.loads(state_file.read_text()),{'message':msg2+dl})
@@ -824,12 +824,12 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             rc,res,_,_=run_case([r1,r2,r3,r4],{4:{'status':'TOOL_ERROR','error_code':'TOOL_TIMEOUT'}})
             self.assertEqual((rc,len(sent)),(0,3))
             self.assertIn('第 4 輪：檢查格式的工具跑不起來（TOOL_TIMEOUT）',sent[-1][1])
-            msg4='第 4 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9992」，應該「有效代碼」'
+            msg4='第 4 輪偷偷埋伏有格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9992」，應該「有效代碼」'
             rc,res,_,_=run_case([r1,r2,r3,r4],{4:{'status':'FORMAT_ERROR','count':1,'message':msg4}})
             self.assertEqual((rc,len(sent)),(0,4)); self.assertEqual(sent[-1][1],f'{msg4}\n要改的話，21:00 前把整份稿交成新的一輪\n（16:00 檢查）')
             # 6. No channel / disabled -> no save; restored -> send
             r5=put_rev(5,all3)
-            msg5='第 5 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9993」，應該「有效代碼」'
+            msg5='第 5 輪偷偷埋伏有格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9993」，應該「有效代碼」'
             for ch in ('no_channel','disabled'):
                 channel[0]=ch
                 rc,res,_,_=run_case([r1,r2,r3,r4,r5],{5:{'status':'FORMAT_ERROR','count':1,'message':msg5}})
@@ -860,7 +860,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             rc,res,seen,calls=run_case([r6],{6:{'status':'FORMAT_OK','count':0,'message':''}},
                                        deliver_fn=lambda a:{'status':'PUBLISHED_ALREADY_DELIVERED'})
             self.assertEqual((rc,res['status'],len(sent)),(0,'PUBLISHED_ALREADY_DELIVERED',sent_before))
-            # 10. Real checker wrapper: 16 errors -> header 16, 12 lines + 另外還有 4 處, <=3400 chars
+            # 10. Real checker wrapper: 16 errors -> no count in header, 12 lines + 另外還有 4 條沒列, <=3400 chars
             fake_tool=podcast/'fake-ambush.py'
             errs=[{'code':'FORMAT','field':f'欄位{i}','got':f'錯{i}','expected':f'對{i}'} for i in range(1,17)]
             fake_tool.write_text('import sys\nprint(' + repr(json.dumps({'ok':False,'errors':errs,'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False)) + ')\nsys.exit(1)\n')
@@ -874,11 +874,12 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             parsed=json.loads(proc.stdout)
             self.assertEqual(parsed['status'],'FORMAT_ERROR',parsed)
             lines=parsed['message'].splitlines()
-            self.assertEqual(parsed['status'],'FORMAT_ERROR')
             self.assertEqual(parsed['count'],16)
-            self.assertIn('16 處',lines[0])
+            self.assertEqual(lines[0],'第 10 輪偷偷埋伏有格式要改，不改會入不了帳')
+            self.assertNotRegex(parsed['message'],r'\d+\s*處')
             self.assertEqual(len(lines),14)
-            self.assertEqual(lines[-1],'另外還有 4 處')
+            self.assertEqual(lines[-1],'另外還有 4 條沒列')
+            self.assertEqual(12+4,parsed['count'])
             self.assertLessEqual(len(parsed['message']),3400)
             # Fixed CLI error code
             bad=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
@@ -925,7 +926,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
                 return res,seen
             all3=['broadcast-script.md','title-and-description.md','candidate-review.md']
             r1=put_rev(1,all3)
-            msg_a='第 1 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 本人說好：缺欄'
+            msg_a='第 1 輪偷偷埋伏有格式要改，不改會入不了帳\n1. [FORMAT] 本人說好：缺欄'
             msg_b='第 1 輪：檢查格式的工具跑不起來（TOOL_TIMEOUT）'
             # Blocker 1: real sendOpsAlert A -> B -> A sends 3 messages with （HH:MM 檢查）, state excludes it
             state_file=Path(c['state_root'])/'ambush-last-sent'/f'{ep}.json'
@@ -944,7 +945,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertIn('要改的話，21:00 前把整份稿交成新的一輪',json.loads(state_file.read_text())['message'])
             # Blocker 1: deduped does NOT save state, next tick retries
             r1d=put_rev(2,all3)
-            msg_d='第 2 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 本人說好：缺欄'
+            msg_d='第 2 輪偷偷埋伏有格式要改，不改會入不了帳\n1. [FORMAT] 本人說好：缺欄'
             res,_=run_at('2027-01-08T16:25:00+08:00',[r1d],{2:{'status':'FORMAT_ERROR','count':1,'message':msg_d}},ambush_alert=lambda t,b:'deduped')
             self.assertEqual(res.get('ambush_notice'),'deduped')
             self.assertEqual(json.loads(state_file.read_text())['message'],msg_a+'\n要改的話，21:00 前把整份稿交成新的一輪')
@@ -955,7 +956,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             sent_before=len(sent_rows())
             r3_part=put_rev(3,['title-and-description.md','candidate-review.md'],complete=False)
             res,seen=run_at('2027-01-08T16:35:00+08:00',[r1d,r3_part],
-                            {2:{'status':'FORMAT_ERROR','count':1,'message':'第 2 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 失效條件：缺欄'},
+                            {2:{'status':'FORMAT_ERROR','count':1,'message':'第 2 輪偷偷埋伏有格式要改，不改會入不了帳\n1. [FORMAT] 失效條件：缺欄'},
                              3:{'status':'FORMAT_OK','count':0,'message':''}})
             self.assertEqual((seen,len(sent_rows())),([2,3],sent_before+1))
             self.assertIn('失效條件',sent_rows()[-1]['body'])
@@ -1178,9 +1179,10 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertEqual(out_got['count'],2,out_got)
             self.assertIn('寫法甲',out_got['message'])
             self.assertIn('寫法乙',out_got['message'])
+            # Pkg round 5: identical duplicate errors are both listed (no merging, no dropping)
             ft_same=podcast/'same-field.py'
             same_errs=[{'code':'FORMAT','field':'候選池[3].這週漲跌','got':'壞值','expected':'要求A'},
-                       {'code':'PRICE','field':'候選池[3].這週漲跌','got':'壞值','expected':'要求B'}]
+                       {'code':'FORMAT','field':'候選池[3].這週漲跌','got':'壞值','expected':'要求A'}]
             ft_same.write_text('import sys\nprint('+repr(json.dumps({'ok':False,'errors':same_errs,'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False))+')\nsys.exit(1)\n')
             d4b=rec/ep/'r12'; d4b.mkdir(parents=True,exist_ok=True)
             (d4b/'candidate-review.md').write_bytes(raw4)
@@ -1191,8 +1193,9 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
                                    '--episode',ep,'--revision','12','--air-date','2027-01-08',
                                    '--checker-tool',str(ft_same.relative_to(podcast))],capture_output=True,text=True,check=True)
             out_same=json.loads(p_same.stdout)
-            self.assertEqual((out_same['status'],out_same['count']),('FORMAT_ERROR',1),out_same)
-            self.assertIn('要求A；也要 要求B',out_same['message'])
+            self.assertEqual((out_same['status'],out_same['count']),('FORMAT_ERROR',2),out_same)
+            self.assertNotRegex(out_same['message'],r'\d+\s*處')
+            self.assertEqual(len(out_same['message'].splitlines()),3,out_same['message'])
             # Round 10: deleted 入選 1 leaving only 入選 2 must keep original heading title everywhere
             r10_review=(
                 '## 偷偷埋伏\n- 結果：選股\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n- 空手原因：無\n'
@@ -1258,18 +1261,6 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
                        format_checker=lambda *a:{'status':'TOOL_ERROR','error_code':'TOOL_TIMEOUT'},
                        ambush_alert=lambda t,b:(dl_err.append(b) or 'notified'))
             self.assertNotIn('要改的話',dl_err[0])
-            # Item 4: missing 空手原因 (emits FORMAT 缺欄 + COUNT 空白) -> count 1, keep 缺欄 only
-            miss_cash=(
-                '## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n'
-                '### 候選池\n|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
-                '|---|---|---|---|---|---|---|\n'
-                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
-                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
-            )
-            out_cash=run_fmt(7,'2027-01-08',miss_cash)
-            self.assertEqual((out_cash['status'],out_cash['count']),('FORMAT_ERROR',1),out_cash)
-            self.assertIn('缺欄',out_cash['message'])
-            self.assertNotIn('空白',out_cash['message'])
             # Item 5: duplicate candidate-review.md entry in receipt.json -> REVIEW_INVALID
             d8=rec/ep/'r8'; d8.mkdir(parents=True,exist_ok=True)
             raw8=b'dup'
@@ -1279,31 +1270,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             p_dup_rec=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
                                       '--episode',ep,'--revision','8','--air-date','2027-01-08'],capture_output=True,text=True,check=True)
             self.assertEqual(json.loads(p_dup_rec.stdout),{'status':'TOOL_ERROR','error_code':'REVIEW_INVALID'})
-            # Pkg round 2 case 1: delete only 誰選的 (FORMAT 缺欄 + （空白）) -> count 1
-            miss_who=(
-                '## 偷偷埋伏\n- 結果：空手\n- 本人說好：還沒\n- 空手原因：沒有合適標的\n'
-                '### 候選池\n|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
-                '|---|---|---|---|---|---|---|\n'
-                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
-                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
-            )
-            out_who=run_fmt(9,'2027-01-08',miss_who)
-            self.assertEqual((out_who['status'],out_who['count']),('FORMAT_ERROR',1),out_who)
-            self.assertIn('缺欄',out_who['message'])
-            self.assertNotIn('空白',out_who['message'])
-            # Pkg round 3: blank 誰選的 label kept -> count 1 with both expected hints
-            blank_who=(
-                '## 偷偷埋伏\n- 誰選的：\n- 結果：空手\n- 本人說好：還沒\n- 空手原因：沒有合適標的\n'
-                '### 候選池\n|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
-                '|---|---|---|---|---|---|---|\n'
-                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
-                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
-            )
-            out_blank_who=run_fmt(10,'2027-01-08',blank_who)
-            self.assertEqual((out_blank_who['status'],out_blank_who['count']),('FORMAT_ERROR',1),out_blank_who)
-            self.assertIn('寫稿對話 或 排程任務',out_blank_who['message'])
-            self.assertIn('模型名',out_blank_who['message'])
-            # Pkg round 3: complete empty-hand draft pasted twice -> count 1, 找到 2 段 only
+            # Pkg round 5: review-5 case 1 (寫稿人, test-model) lists every error returned, no N 處
             valid_cash=(
                 '## 偷偷埋伏\n- 誰選的：寫稿對話，test-model\n- 結果：空手\n- 本人說好：還沒\n- 空手原因：沒有合適標的\n'
                 '### 候選池\n|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
@@ -1311,26 +1278,33 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
                 '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
                 '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
             )
-            out_dup_sec=run_fmt(11,'2027-01-08',valid_cash+'\n'+valid_cash)
-            self.assertEqual((out_dup_sec['status'],out_dup_sec['count']),('FORMAT_ERROR',1),out_dup_sec)
-            self.assertIn('找到 2 段',out_dup_sec['message'])
-            for other in ('誰選的','空手原因','候選池'):
-                self.assertNotIn(other,out_dup_sec['message'])
-            # Pkg round 4: two pool rows both 6 cols -> count 2; 10 pasted sections -> count 1, 找到 10 段
-            two_6_cols=(
-                '## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n'
-                '- 空手原因：沒有合適標的\n### 候選池\n'
-                '|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
-                '|---|---|---|---|---|---|---|\n'
-                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
-                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
-                '|9997|假股丙|上市|同一條供應鏈|是|1%|\n'
-                '|9996|假股丁|上市|同一條供應鏈|是|1%|\n'
+            out_r5_who=run_fmt(15,'2027-01-08',valid_cash.replace('寫稿對話，test-model','寫稿人, test-model'))
+            self.assertEqual((out_r5_who['status'],out_r5_who['count']),('FORMAT_ERROR',2),out_r5_who)
+            self.assertNotRegex(out_r5_who['message'],r'\d+\s*處')
+            self.assertIn('寫稿人, test-model',out_r5_who['message'])
+            self.assertIn('寫稿人，test-model',out_r5_who['message'])
+            # Pkg round 5: review-5 case 2 (duplicate ### 入選 2) lists all 3 errors, no N 處
+            extra_pick=(
+                '### 入選 2\n- 代號：9999\n- 名稱：假股甲\n- 市場：上市\n- 上週收盤：100\n- 這週收盤：101\n'
+                '- 這週漲跌：1%\n- 屬於：安靜\n- 入選理由：法說\n- 這一期數字：10\n- 去年同期數字：9\n'
+                '- 下週催化：法說\n- 催化日期：2027-01-12\n- 和同業比：成長較快\n- 失效條件：營收衰退\n'
             )
-            out_two_6=run_fmt(13,'2027-01-08',two_6_cols)
-            self.assertEqual((out_two_6['status'],out_two_6['count']),('FORMAT_ERROR',2),out_two_6)
-            out_dup_10=run_fmt(14,'2027-01-08','\n'.join([valid_cash]*10))
-            self.assertEqual((out_dup_10['status'],out_dup_10['count']),('FORMAT_ERROR',1),out_dup_10)
-            self.assertIn('找到 10 段',out_dup_10['message'])
+            out_r5_dup_pick=run_fmt(16,'2027-01-08',r10_review+'\n'+extra_pick)
+            raw_r5_dup=subprocess.run(['python3','-I',str(tool_copy),'格式','--review',str(rec/ep/'r16'/'candidate-review.md'),
+                                       '--prev-close-date','2026-12-31','--last-close-date','2027-01-08','--json'],
+                                      capture_output=True,text=True,check=False)
+            raw_r5_errs=json.loads(raw_r5_dup.stdout)['errors']
+            self.assertEqual((out_r5_dup_pick['status'],out_r5_dup_pick['count']),('FORMAT_ERROR',len(raw_r5_errs)),out_r5_dup_pick)
+            self.assertEqual(len(out_r5_dup_pick['message'].splitlines()),1+len(raw_r5_errs),out_r5_dup_pick['message'])
+            self.assertNotRegex(out_r5_dup_pick['message'],r'\d+\s*處')
+            self.assertIn('重複標題',out_r5_dup_pick['message'])
+            self.assertEqual(out_r5_dup_pick['message'].count('催化出處'),sum('催化出處' in e['field'] for e in raw_r5_errs))
+            # Section counts 0, 2, 10, 19
+            for n_idx, n_sec in enumerate((0,2,10,19),start=17):
+                txt='無段落\n' if n_sec==0 else '\n'.join([valid_cash]*n_sec)
+                out_sec=run_fmt(n_idx,'2027-01-08',txt)
+                self.assertEqual((out_sec['status'],out_sec['count']),('FORMAT_ERROR',1),out_sec)
+                self.assertIn('找不到' if n_sec==0 else f'找到 {n_sec} 段',out_sec['message'])
+                self.assertNotRegex(out_sec['message'],r'\d+\s*處')
 
 if __name__ == '__main__': unittest.main()
