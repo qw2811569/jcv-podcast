@@ -154,42 +154,41 @@ function makeTempPodcast(t, {
 }
 
 function writeFakePythonTools(root, { counterFile = null } = {}) {
-  const builderScript = `#!/usr/bin/env python3
-import argparse, hashlib, json, pathlib, os, sys
-p = argparse.ArgumentParser()
-p.add_argument('--air-date', required=True)
-p.add_argument('--out', required=True)
-p.add_argument('--episode', default='')
-p.add_argument('--cache-dir', default='')
-p.add_argument('--deadline-seconds', type=float, default=0.0)
-p.add_argument('--holidays', action='append', default=[])
-args = p.parse_args()
-last_close = '2026-12-31' if args.air_date == '2027-01-01' else args.air_date
-counter = os.environ.get('FAKE_BUILDER_COUNTER', ${JSON.stringify(counterFile ?? '')})
-if counter:
-    path = pathlib.Path(counter)
-    n = int(path.read_text()) if path.exists() else 0
-    path.write_text(str(n + 1))
-if os.environ.get('FAKE_BUILDER_FAIL') == '1':
-    sys.stderr.write('upstream timeout\\n')
-    sys.exit(1)
-out = pathlib.Path(args.out)
-out.mkdir(parents=True, exist_ok=True)
-(out / '6-選股料-0-先看說明.md').write_text(f'# ambush data {last_close}\\n', encoding='utf-8')
-files_meta = {}
-for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選股料-2-下週事件.csv'), ('financials', '6-選股料-3-財報.csv'), ('news', '6-選股料-4-重大公告.csv')]:
-    raw = ('code,name\\n9901,測試甲\\n9902,測試乙\\n').encode('utf-8')
-    (out / name).write_bytes(raw)
-    files_meta[key] = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': 2}
-manifest = {
-    'schema': 'ambush-data/v1',
-    'prev_close_date': '2026-12-24',
-    'last_close_date': last_close,
-    'week_days': ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
-    'window_days': ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
-    'files': files_meta,
+  const builderScript = `#!/usr/bin/env node
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+const argv = process.argv.slice(2)
+const arg = (k, d = '') => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d }
+const airDate = arg('--air-date')
+const out = arg('--out')
+const lastClose = airDate === '2027-01-01' ? '2026-12-31' : airDate
+const counter = process.env.FAKE_BUILDER_COUNTER || ${JSON.stringify(counterFile ?? '')}
+if (counter) {
+  const n = fs.existsSync(counter) ? Number(fs.readFileSync(counter, 'utf8')) : 0
+  fs.writeFileSync(counter, String(n + 1))
 }
-(out / '6-選股料-0-資料說明.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
+if (process.env.FAKE_BUILDER_FAIL === '1') {
+  process.stderr.write('upstream timeout\\n')
+  process.exit(1)
+}
+fs.mkdirSync(out, { recursive: true })
+fs.writeFileSync(path.join(out, '6-選股料-0-先看說明.md'), \`# ambush data \${lastClose}\\n\`, 'utf8')
+const filesMeta = {}
+for (const [key, name] of [['market', '6-選股料-1-全市場.csv'], ['events', '6-選股料-2-下週事件.csv'], ['financials', '6-選股料-3-財報.csv'], ['news', '6-選股料-4-重大公告.csv']]) {
+  const raw = Buffer.from('code,name\\n9901,測試甲\\n9902,測試乙\\n', 'utf8')
+  fs.writeFileSync(path.join(out, name), raw)
+  filesMeta[key] = { name, sha256: createHash('sha256').update(raw).digest('hex'), rows: 2 }
+}
+const manifest = {
+  schema: 'ambush-data/v1',
+  prev_close_date: '2026-12-24',
+  last_close_date: lastClose,
+  week_days: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+  window_days: ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+  files: filesMeta,
+}
+fs.writeFileSync(path.join(out, '6-選股料-0-資料說明.json'), JSON.stringify(manifest, null, 2), 'utf8')
 `
   const checkerScript = `#!/usr/bin/env python3
 import argparse, json, os, pathlib, sys
@@ -1748,24 +1747,18 @@ test('15. 第二輪審查回歸：外層逾時、財報降級重抓、上週結�
     fs.writeFileSync(manifestPath, jsonBuf(failedManifest))
     let buildCalls = 0
     const counterFile = path.join(f.root, 'm2-builder-count.txt')
-    const builder = `#!/usr/bin/env python3
-import argparse, pathlib, shutil
-p = argparse.ArgumentParser()
-p.add_argument('--air-date', required=True)
-p.add_argument('--out', required=True)
-p.add_argument('--episode', default='')
-p.add_argument('--cache-dir', default='')
-p.add_argument('--deadline-seconds', type=float, default=0.0)
-p.add_argument('--holidays', action='append', default=[])
-args = p.parse_args()
-cp = pathlib.Path(${JSON.stringify(counterFile)})
-cp.write_text(str((int(cp.read_text()) if cp.exists() else 0) + 1))
-src = pathlib.Path(${JSON.stringify(dataDir)})
-dst = pathlib.Path(args.out)
-dst.mkdir(parents=True, exist_ok=True)
-for item in src.iterdir():
-    if item.is_file():
-        shutil.copy2(item, dst / item.name)
+    const builder = `#!/usr/bin/env node
+import fs from 'node:fs'
+import path from 'node:path'
+const argv = process.argv.slice(2)
+const out = argv[argv.indexOf('--out') + 1]
+const cp = ${JSON.stringify(counterFile)}
+fs.writeFileSync(cp, String((fs.existsSync(cp) ? Number(fs.readFileSync(cp, 'utf8')) : 0) + 1))
+const src = ${JSON.stringify(dataDir)}
+fs.mkdirSync(out, { recursive: true })
+for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+  if (entry.isFile()) fs.copyFileSync(path.join(src, entry.name), path.join(out, entry.name))
+}
 `
     writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, builder)
     writeRound(f.root, 'ep86', 0, {
@@ -2606,7 +2599,7 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000)
     fs.utimesSync(staleDir, twoHoursAgo, twoHoursAgo)
 
-    const failBuilder = '#!/usr/bin/env python3\nimport sys\nsys.exit(1)\n'
+    const failBuilder = 'process.exit(1)\n'
     writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, failBuilder)
     const failRes = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
     assert.equal(failRes.ok, false)
@@ -2617,32 +2610,28 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     assert.equal(fs.readdirSync(parentAbs).some(n => n.startsWith('.building-2026-12-31-')), false)
 
     // Pinning happens DURING build -> swap aborted, liveDir untouched, temp dir discarded
-    const pinDuringBuild = `#!/usr/bin/env python3
-import argparse, hashlib, json, pathlib
-p = argparse.ArgumentParser()
-p.add_argument('--air-date', required=True)
-p.add_argument('--out', required=True)
-p.add_argument('--episode', default='')
-p.add_argument('--cache-dir', default='')
-p.add_argument('--deadline-seconds', type=float, default=0.0)
-p.add_argument('--holidays', action='append', default=[])
-args = p.parse_args()
-out = pathlib.Path(args.out)
-out.mkdir(parents=True, exist_ok=True)
-files = {}
-for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選股料-2-下週事件.csv'), ('financials', '6-選股料-3-財報.csv')]:
-    raw = b'code,name\\n9901,x\\n'
-    (out / name).write_bytes(raw)
-    files[key] = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': 1}
-(out / '6-選股料-0-資料說明.json').write_text(json.dumps({'schema': 'ambush-data/v1', 'files': files, 'sources': []}, ensure_ascii=False))
-root = pathlib.Path(${JSON.stringify(f.root)})
-iss_path = root / 'ep86/late-pin.json'
-iss_path.parent.mkdir(parents=True, exist_ok=True)
-iss_path.write_text(json.dumps({'source_refs': [{'role': 'AMBUSH_DATA', 'path': 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json'}]}))
-idx_path = root / ${JSON.stringify(CANONICAL_RESEARCH_MAINLINE_INDEX)}
-idx = json.loads(idx_path.read_text())
-idx['entries'].append({'episode': 'ep86', 'issuance_ref': {'path': 'ep86/late-pin.json', 'sha256': '0'*64}})
-idx_path.write_text(json.dumps(idx))
+    const pinDuringBuild = `#!/usr/bin/env node
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+const argv = process.argv.slice(2)
+const out = argv[argv.indexOf('--out') + 1]
+fs.mkdirSync(out, { recursive: true })
+const files = {}
+for (const [key, name] of [['market', '6-選股料-1-全市場.csv'], ['events', '6-選股料-2-下週事件.csv'], ['financials', '6-選股料-3-財報.csv']]) {
+  const raw = Buffer.from('code,name\\n9901,x\\n', 'utf8')
+  fs.writeFileSync(path.join(out, name), raw)
+  files[key] = { name, sha256: createHash('sha256').update(raw).digest('hex'), rows: 1 }
+}
+fs.writeFileSync(path.join(out, '6-選股料-0-資料說明.json'), JSON.stringify({ schema: 'ambush-data/v1', files, sources: [] }))
+const root = ${JSON.stringify(f.root)}
+const issPath = path.join(root, 'ep86/late-pin.json')
+fs.mkdirSync(path.dirname(issPath), { recursive: true })
+fs.writeFileSync(issPath, JSON.stringify({ source_refs: [{ role: 'AMBUSH_DATA', path: 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json' }] }))
+const idxPath = path.join(root, ${JSON.stringify(CANONICAL_RESEARCH_MAINLINE_INDEX)})
+const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
+idx.entries.push({ episode: 'ep86', issuance_ref: { path: 'ep86/late-pin.json', sha256: '0'.repeat(64) } })
+fs.writeFileSync(idxPath, JSON.stringify(idx))
 `
     writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, pinDuringBuild)
     const latePinRes = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
@@ -2738,7 +2727,7 @@ idx_path.write_text(json.dumps(idx))
     const staleKept = path.join(parentAbs, '.replacing-2026-12-31-55555-1000')
     fs.mkdirSync(staleKept, { recursive: true })
     fs.utimesSync(staleKept, twoHoursAgo, twoHoursAgo)
-    writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, '#!/usr/bin/env python3\nimport sys\nsys.exit(1)\n')
+    writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, 'process.exit(1)\n')
     const failed = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
     assert.equal(failed.ok, false)
     assert.equal(fs.existsSync(staleKept), true, 'stale .replacing-* must NOT be removed when live dir is missing/failed')
@@ -2746,13 +2735,30 @@ idx_path.write_text(json.dumps(idx))
 })
 
 // ---------------------------------------------------------------------------
-// 17. JP-92: Real build-ambush-data.py + real cross-year holiday fixture
+// 17. JP-92 / JP-114: Real build-ambush-data.mjs + real cross-year holiday fixture
 // ---------------------------------------------------------------------------
-test('17. JP-92 真 build-ambush-data.py 搭配兩年合一休市表，不卡休市表而停在抓收盤連線', async t => {
+test('17. JP-92/JP-114 真 build-ambush-data.mjs 搭配兩年合一休市表，不卡休市表而停在抓收盤連線（並鎖住不叫舊 .py）', async t => {
+  assert.equal(DEFAULT_AMBUSH_DATA_BUILDER_REL, 'tools/build-ambush-data.mjs')
+  const driverSrc = fs.readFileSync(path.join(REPO_PODCAST, 'tools/lib/research-mainline-writer-picks.mjs'), 'utf8')
+  assert.doesNotMatch(driverSrc, /tools\/build-ambush-data\.py/u)
+
   const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v4', revealEpisode: 'ep85', revealAirDate: '2027-01-01' })
-  writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_DATA_BUILDER_REL)))
-  writeFile(f.root, 'tools/lib/shared_rules.py', fs.readFileSync(path.join(REPO_PODCAST, 'tools/lib/shared_rules.py')))
-  writeFile(f.root, 'tools/lib/shared-rules.json', fs.readFileSync(path.join(REPO_PODCAST, 'tools/lib/shared-rules.json')))
+  // Trap legacy Python script: ensureAmbushData MUST ignore it and run build-ambush-data.mjs.
+  writeFile(f.root, 'tools/build-ambush-data.py', 'import sys\nsys.stderr.write("LEGACY_PY_SHOULD_NOT_RUN\\n")\nsys.exit(99)\n')
+  const stageFiles = [
+    DEFAULT_AMBUSH_DATA_BUILDER_REL,
+    'tools/lib/shared-rules.mjs',
+    'tools/lib/shared-rules.json',
+    'tools/lib/market-fetch.mjs',
+    'tools/lib/official-vm-transport.mjs',
+    'tools/lib/postclose-step-result.mjs',
+    'tools/lib/strict-number.mjs',
+    'tools/lib/research-mainline-strategy.mjs',
+    ...fs.readdirSync(path.join(REPO_PODCAST, 'tools/lib/ambush-data')).map(n => `tools/lib/ambush-data/${n}`),
+  ]
+  for (const rel of stageFiles) {
+    writeFile(f.root, rel, fs.readFileSync(path.join(REPO_PODCAST, rel)))
+  }
   const realYearsBytes = fs.readFileSync(path.join(REPO_PODCAST, 'tools/fixtures/twse-holiday-schedule/years-2026-2027.json'))
   const calRef = writeFile(f.root, 'ep84/research-mainline-trading-calendar-2026-12-25.json', realYearsBytes)
   const { ensureAmbushData } = await import('./lib/research-mainline-writer-picks.mjs')
@@ -2775,14 +2781,15 @@ test('17. JP-92 真 build-ambush-data.py 搭配兩年合一休市表，不卡休
     },
   })
   const elapsedMs = performance.now() - started
-  t.diagnostic(`ensureAmbushData real build-ambush-data elapsed: ${Math.round(elapsedMs)}ms`)
+  t.diagnostic(`ensureAmbushData real build-ambush-data.mjs elapsed: ${Math.round(elapsedMs)}ms`)
 
   assert.equal(res.ok, false)
   assert.equal(res.status, 'DATA_UNAVAILABLE')
   assert.equal(res.code, 'DATA_UNAVAILABLE')
   assert.match(res.message, /build-ambush-data 失敗.*exit=2.*STOPPED:/u)
+  assert.doesNotMatch(res.message, /LEGACY_PY_SHOULD_NOT_RUN/u)
   assert.doesNotMatch(res.message, /休市表|不認得|JSON 格式|不得外推/u)
-  assert.match(res.message, /urlopen error|Connection refused|Operation not permitted|Tunnel connection failed|Cannot connect|Errno/iu)
+  assert.match(res.message, /fetch failed|ECONNREFUSED|EPERM|Connection refused|Operation not permitted|Tunnel connection failed|Cannot connect|Errno/iu)
   assert.ok(elapsedMs < 20_000, `expected < 20s, took ${Math.round(elapsedMs)}ms`)
 })
 
@@ -3199,7 +3206,7 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
     const counterFile = path.join(f.root, 'self-build-count.txt')
     writeFakePythonTools(f.root, { counterFile })
     const builderPath = path.join(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL)
-    fs.writeFileSync(builderPath, fs.readFileSync(builderPath, 'utf8').replace("'2026-12-31' if args.air_date == '2027-01-01' else args.air_date", "'2027-01-08'"))
+    fs.writeFileSync(builderPath, fs.readFileSync(builderPath, 'utf8').replace("airDate === '2027-01-01' ? '2026-12-31' : airDate", "'2027-01-08'"))
     const checkerPath = path.join(f.root, DEFAULT_AMBUSH_CHECKER_REL)
     fs.writeFileSync(checkerPath, fs.readFileSync(checkerPath, 'utf8').replace("'2027-01-06'", "'2027-01-12'"))
     writeRound(f.root, 'ep88', 0)

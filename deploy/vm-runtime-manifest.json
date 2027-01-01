@@ -330,6 +330,10 @@
       "sha256": "52afa330fcf1fa5156789658476940e6c122eaaac6076e6dc75d1e91107ce2da"
     },
     {
+      "path": "podcast/tools/build-ambush-data.mjs",
+      "sha256": "0d6379b7c634c59c1ab40f7d03c80d0390845585ab8b58ebca42c5f5a5494b5a"
+    },
+    {
       "path": "podcast/tools/build-ambush-data.py",
       "sha256": "ed640a5f068982ce6f9700b86e6696cf13f6733af9f19d1008923d520faa8773"
     },
@@ -732,6 +736,26 @@
     {
       "path": "podcast/tools/lib/acceptance-identity.mjs",
       "sha256": "24e35434426fb80a694cdab61ffe5b28a99a103b9abbb6f49cfce8bc7bafbc4b"
+    },
+    {
+      "path": "podcast/tools/lib/ambush-data/decimal.mjs",
+      "sha256": "342f0573349597d28c832b5d977982fff0d2254e2f42355ac208330c23b9e6ef"
+    },
+    {
+      "path": "podcast/tools/lib/ambush-data/fetch.mjs",
+      "sha256": "63c981959984d09d525aa35c729df7c620e417ddeb91113f8893e9508d235186"
+    },
+    {
+      "path": "podcast/tools/lib/ambush-data/format.mjs",
+      "sha256": "66344342c2c240d4b2f933c4175cd4a8e5e4d463691b3f25df426a4a9969c4b1"
+    },
+    {
+      "path": "podcast/tools/lib/ambush-data/parsers.mjs",
+      "sha256": "c8a0bf1bba0e7ab3de7b02ec452dcaba5bc757a576abc8aa4f247d25f0457bb9"
+    },
+    {
+      "path": "podcast/tools/lib/ambush-data/tables.mjs",
+      "sha256": "40cedb4b7d6ad19f011cb7d7311db2c6dd0ab2b4161b7571770bacf8c19622ca"
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
@@ -1379,7 +1403,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "0ae0d3a2b195ff04cc68221fd3dd894f071215aafdfed836486adaf9e85c0c5b"
+      "sha256": "a513774eeb1c050812cc7e734003da4c37343618e9dc09fee3a47dc6db8cb7a7"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
@@ -1851,7 +1875,7 @@
     },
     {
       "path": "podcast/tools/run-research-mainline-writer-picks.mjs",
-      "sha256": "c6d8decf44b59cbeb8c314af8ea0b6f5b080842a2f2b92bb5d2fe61a43594387"
+      "sha256": "66c9fd34fc2c74d0eee28f06ccab8aa36575625851704797f1bd196f4aa1dd93"
     },
     {
       "path": "podcast/tools/run-slot.mjs",
