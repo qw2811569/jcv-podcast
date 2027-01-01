@@ -395,7 +395,7 @@
     },
     {
       "path": "podcast/tools/check-biaotai-scan-capability.mjs",
-      "sha256": "d2734b6fd7d98758aa3a938eff3bd78a0727e9671eb6244789fefda8308b9166"
+      "sha256": "ca81be121532fc3a585e6c41c5a890fa7658cee151e4e00c76e59084ef34b4f0"
     },
     {
       "path": "podcast/tools/check-card-process.mjs",
@@ -479,7 +479,7 @@
     },
     {
       "path": "podcast/tools/check-ma20-coverage.mjs",
-      "sha256": "2b9d49db82edde7a6f6f9acbb10350b40daf9d018883f6c26fd65244d8ccd79a"
+      "sha256": "99bfd3eab04cc457adc7038714404ec5cf9e2d6b6ec7792c1cf471c662741e9c"
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
@@ -631,7 +631,7 @@
     },
     {
       "path": "podcast/tools/collect-weekly-scorecard.mjs",
-      "sha256": "3f8d01cd8ae23d9faab276c5640b643fb9699812e1a89858f9b5a6c82a60a7f6"
+      "sha256": "330ec16b9949ba79066557cf09e464481851b29e8c1686c59ba99bdabd183af7"
     },
     {
       "path": "podcast/tools/collect-weekly-taiwan-watch-calendar.mjs",
@@ -1703,7 +1703,7 @@
     },
     {
       "path": "podcast/tools/prepare-tuesday-scorecard.mjs",
-      "sha256": "e96355b8e6e6d4734e4485dd5d91ff7baa47077cd6d1a0b2a1d99d9866ae6306"
+      "sha256": "56e36a3315131e29b8ddd6d9f5436bafeee8f95116a47db4bafd2d3e6c25caf4"
     },
     {
       "path": "podcast/tools/prod-check.py",
@@ -1887,11 +1887,11 @@
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
-      "sha256": "73af7559ef306e90b863e2090bd897912841bf00ffebde9bd8819fb8cd6b45e7"
+      "sha256": "b74d95237ec39c907c60d961f310992e6cee835dae322512b4ff49b44af93e63"
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "4c0043e185cefe99b44db3fbad9ae3eb454028739236a2d3b92d59a417e69f69"
+      "sha256": "3bb4290e976234354774271658478b084043d91c00e226eb27341c9895ac4dae"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",

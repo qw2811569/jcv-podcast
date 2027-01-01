@@ -5,7 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { acquireScorecardLock, resolveWindow, runWeeklyScorecard, scorecardCodeFiles } from './run-weekly-scorecard.mjs'
+import { acquireScorecardLock, resolveWindow, runWeeklyScorecard, scorecardCodeFiles, scorecardDataFiles } from './run-weekly-scorecard.mjs'
 
 const now = new Date('2026-09-08T20:45:00+08:00')
 const suffixes = ['data.csv', 'cumulative-scan.json', 'weekly-scan.json', 'cumulative-events.json', 'weekly-events.json', 'capital-events.json', 'data.json']
@@ -36,6 +36,8 @@ function fixture(t) {
   fs.mkdirSync(path.join(base, 'docs/podcast'), { recursive: true })
   fs.writeFileSync(path.join(root, '..', '.podcast-local.json'), JSON.stringify({ workspaceRoot: base }))
   fs.copyFileSync(path.join(import.meta.dirname, 'episode-types.json'), path.join(root, 'tools', 'episode-types.json'))
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true })
+  fs.copyFileSync(path.join(import.meta.dirname, '../data/official-empty-means-zero-fields.json'), path.join(root, 'data', 'official-empty-means-zero-fields.json'))
   for (const name of scorecardCodeFiles.filter(name => name !== 'episode-types.json')) {
     fs.mkdirSync(path.dirname(path.join(root, 'tools', name)), { recursive: true })
     fs.writeFileSync(path.join(root, 'tools', name), 'fixture')
@@ -230,4 +232,13 @@ test('真跨程序：持鎖程序被終止後 OS 釋放，留檔可接續', { ti
   assert.equal(fs.existsSync(file), true)
   const fd = acquireScorecardLock(file)
   fs.closeSync(fd)
+})
+
+test('JP-120 小2：共用空白代表 0 JSON 納入 run-weekly-scorecard 來源清單，漂移必待複核', async t => {
+  assert.ok(Array.isArray(scorecardDataFiles) && scorecardDataFiles.includes('data/official-empty-means-zero-fields.json'))
+  const f = fixture(t)
+  const ready = await f.run()
+  assert.ok(ready.inputs.some(ref => ref.path === 'data/official-empty-means-zero-fields.json'))
+  fs.appendFileSync(path.join(f.root, 'data/official-empty-means-zero-fields.json'), '\n')
+  await assert.rejects(f.run(), /來源已變|待複核/)
 })

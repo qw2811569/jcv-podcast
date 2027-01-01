@@ -704,8 +704,11 @@ class StrictOfficialNumbersTests(unittest.TestCase):
                 self.assertNotIn("9999", listed)
                 self.assertIn("9999", cov["unverified_stocks"])
                 self.assertEqual(len(cov["unreadable_cells"]), 1)
-                self.assertEqual(cov["unreadable_cells"][0]["field"], "權值+息值")
-                self.assertEqual(cov["unreadable_cells"][0]["raw_value"], bad)
+                if bad == "<missing>":
+                    self.assertEqual(cov["unreadable_cells"][0]["field"], "__row_width__")
+                else:
+                    self.assertEqual(cov["unreadable_cells"][0]["field"], "權值+息值")
+                    self.assertEqual(cov["unreadable_cells"][0]["raw_value"], bad)
 
         # Corrupt every TWSE TWT49UDetail column (blank allowed on 3 whitelisted cols only; missing/--/註3 always rejected)
         for col_idx, fname in enumerate(detail_fields):
@@ -761,7 +764,17 @@ class StrictOfficialNumbersTests(unittest.TestCase):
                         self.assertIn("9998", cov["unverified_stocks"])
                         self.assertTrue(any(c["field"] == fname and c["raw_value"] == bad for c in cov["unreadable_cells"]))
 
-    def _run_synthetic_main(self, *, ledger_events: dict, flow_day_map: dict, tpex_prepost: list[dict] | None = None):
+    def _run_synthetic_main(
+        self, *, ledger_events: dict, flow_day_map: dict,
+        tpex_prepost: list[dict] | None = None,
+        twse_exright: dict | None = None,
+        twse_details: dict | None = None,
+        price_override: object = None,
+        history_weeks: list[dict] | None = None,
+        called_in: dict | None = None,
+        exdailyq_resp: object = None,
+        app_raw: bool = True,
+    ):
         repo_root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
@@ -792,16 +805,20 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             calendar = b'{"synthetic_calendar_bytes":true}'
             (root / "ep70/research-mainline-trading-calendar-2026-11-06.json").write_bytes(calendar)
             history = tools / "history.json"
-            history.write_text(json.dumps({"schema_version": 1, "weeks": [], "called_in": {}}))
+            history.write_text(json.dumps({"schema_version": 1, "weeks": history_weeks or [], "called_in": called_in or {}}))
             args = argparse.Namespace(
                 episode=70, week_start=date(2026, 11, 2), week_end=date(2026, 11, 6), price_start=date(2026, 10, 30),
-                company_profile_replay=None, company_profile_replay_intake_sha256=None, output_dir=None, app_raw=True,
+                company_profile_replay=None, company_profile_replay_intake_sha256=None,
+                output_dir=None if app_raw else (root / "ep70"), app_raw=app_raw,
                 app_calendar_sha256=hashlib.sha256(calendar).hexdigest(), selection_preflight=None,
-                policy=repo_root / "podcast/data/biaotai-policy-q34-r6-2026-08-09.json",
+                policy=repo_root / (
+                    "podcast/data/biaotai-policy-q34-r6-2026-08-09.json"
+                    if app_raw else "podcast/data/biaotai-policy-q34-r7-2026-10-11.json"
+                ),
                 selection_policy=repo_root / "podcast/data/biaotai-selection-policy-a2-r1-2026-08-15.json",
                 episode_registry=root / "episode-registry.json", episode_types=repo_root / "podcast/tools/episode-types.json",
                 policy_ledger=tools / "ledger.jsonl", cache_dir=repo / "cache", refresh=False, history=history,
-                verified_closure_last_session=None, no_history_write=False, no_policy_ledger_write=False,
+                verified_closure_last_session=None, no_history_write=False, no_policy_ledger_write=True,
             )
             days = []
             cursor = date(2026, 10, 1)
@@ -817,11 +834,16 @@ class StrictOfficialNumbersTests(unittest.TestCase):
                 }
                 for d in days
             }
-            fake_fetcher = _FakeFetcher({
-                f"twse_exright_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": _twse_empty(),
+            if callable(price_override):
+                price_override(prices, days)
+            fixtures = {
+                f"twse_exright_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": twse_exright if twse_exright is not None else _twse_empty(),
                 "tpex_prepost.json": tpex_prepost if tpex_prepost is not None else [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1151102", "CashDividend": "0", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
-                f"tpex_exdailyq_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": RuntimeError("network down"),
-            })
+                f"tpex_exdailyq_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": exdailyq_resp if exdailyq_resp is not None else RuntimeError("network down"),
+            }
+            if twse_details:
+                fixtures.update(twse_details)
+            fake_fetcher = _FakeFetcher(fixtures)
             buf = io.StringIO()
             def fake_fetch_flow_day(fetcher, day, *, unreadable=None):
                 return flow_day_map(day, unreadable)
@@ -833,10 +855,20 @@ class StrictOfficialNumbersTests(unittest.TestCase):
                 stack.enter_context(patch.object(SCAN, "fetch_flow_day", side_effect=fake_fetch_flow_day))
                 stack.enter_context(patch.object(SCAN, "fetch_benchmarks", return_value={m: {"start": 1000, "end": 1010, "return_pct": 1} for m in ("上市", "上櫃")}))
                 stack.enter_context(patch.object(SCAN, "fetch_company_maps", return_value={"上市": {"9999": {"name": "假股甲", "industry_code": "24", "issued_common_shares": 1e9}}, "上櫃": {"9998": {"name": "假股乙", "industry_code": "24", "issued_common_shares": 1e9}}}))
+                if not app_raw:
+                    stack.enter_context(patch.object(SCAN, "load_published_call_ledger", return_value=([], {})))
+                    stack.enter_context(patch.object(SCAN, "latest_prior_published_q2_baseline", return_value={"public_q2_stock_ids": [], "source_episode": None, "source_selection_week_end": None, "source_selection_week_end_label": None, "source_published_calls_path": None, "source_published_calls_sha256": None, "source_scan_path": None, "source_scan_sha256": None, "source_published_at": None}))
+                    stack.enter_context(patch.object(SCAN, "q2_entry_baseline_for_ledger_week", side_effect=lambda lp, we, b: b))
+                    stack.enter_context(patch.object(SCAN, "owner_override_exclusion_snapshot", return_value=None))
+                    stack.enter_context(patch.object(SCAN, "selection_experiment_required", return_value=False))
                 stack.enter_context(patch.object(SCAN.time, "sleep"))
                 stack.enter_context(patch.object(SCAN.sys, "stdout", buf))
                 rc = SCAN.main()
-            return rc, buf.getvalue(), json.loads((root / "ep70/biaotai-raw-scan.json").read_text(encoding="utf-8"))
+            self._last_history = json.loads(history.read_text(encoding="utf-8"))
+            md_path = root / "ep70/biaotai-scan.md"
+            self._last_markdown = md_path.read_text(encoding="utf-8") if md_path.exists() else ""
+            out_file = root / ("ep70/biaotai-raw-scan.json" if app_raw else "ep70/biaotai-scan.json")
+            return rc, buf.getvalue(), json.loads(out_file.read_text(encoding="utf-8"))
 
     def test_main_prints_zero_unreadable_and_handles_four_zero_sub_price_ledger_rows_without_abort(self) -> None:
         clean_flows = lambda day, unreadable: {
@@ -930,6 +962,262 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             )
             self.assertNotEqual(js_res.returncode, 0)
             self.assertIn("official-empty-means-zero-fields.json", js_res.stdout + js_res.stderr)
+
+    def test_blocker1_short_rows_do_not_shift_into_neighbor_columns(self) -> None:
+        # 上市 T86：原外資 -1000、投信 -3000，隔壁格為 +2000、+4000；刪掉外資那格不可變雙買
+        twse_fields = [f"f{i}" for i in range(12)]
+        twse_full = ["9999", "假股甲", "0", "0", "-1000", "2000", "0", "0", "0", "0", "-3000", "4000"]
+        twse_short = twse_full[:4] + twse_full[5:]
+        u: list[dict] = []
+        twse_rows = SCAN.parse_twse_flows({"fields": twse_fields, "data": [twse_short]}, unreadable=u, source_file="t86.json", day_iso="2026-11-06")
+        self.assertIs(twse_rows["9999"]["flow_verified"], False)
+        self.assertIsNone(twse_rows["9999"]["foreign_lots"])
+        self.assertIsNone(twse_rows["9999"]["trust_lots"])
+        self.assertTrue(any(c["stock_id"] == "9999" and c["field"] == "__row_width__" for c in u))
+
+        # 上櫃三大法人：刪掉外資那格不可變雙買
+        tpex_fields = [f"f{i}" for i in range(16)]
+        tpex_full = ["9998", "假股乙", "0", "0", "-1000", "2000", "0", "0", "0", "0", "0", "0", "0", "-3000", "4000", "0"]
+        tpex_short = tpex_full[:4] + tpex_full[5:]
+        u2: list[dict] = []
+        tpex_rows = SCAN.parse_tpex_flows({"tables": [{"title": "三大法人買賣明細", "fields": tpex_fields, "data": [tpex_short]}]}, unreadable=u2, source_file="tpexinsti.json", day_iso="2026-11-06")
+        self.assertIs(tpex_rows["9998"]["flow_verified"], False)
+        self.assertIsNone(tpex_rows["9998"]["foreign_lots"])
+        self.assertIsNone(tpex_rows["9998"]["trust_lots"])
+        self.assertTrue(any(c["stock_id"] == "9998" and c["field"] == "__row_width__" for c in u2))
+
+        # 上櫃 dailyQuotes：少 1 欄時不得把成交股數讀成成交金額
+        q_fields = ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最低", "均價", "成交股數", "成交金額(元)", "成交筆數"]
+        q_short = ["9998", "假股乙", "100", "0", "100", "100", "100", "100", "500000", "10"]
+        u3: list[dict] = []
+        q_rows = SCAN.parse_tpex_prices({"tables": [{"title": "上櫃股票行情", "fields": q_fields, "data": [q_short]}]}, unreadable=u3, source_file="tpexq.json", day_iso="2026-11-06")
+        self.assertIs(q_rows["9998"]["price_verified"], False)
+        self.assertIsNone(q_rows["9998"]["shares"])
+        self.assertIsNone(q_rows["9998"]["turnover"])
+        self.assertTrue(any(c["stock_id"] == "9998" and c["field"] == "__row_width__" for c in u3))
+
+        # 上市 TWT49UDetail：少 1 欄時不得把 "10 股" 讀成現金股利 10 元
+        d_fields = [
+            "(每股配發現金股利)除息",
+            "A. 按普通股股東持股比例每千股無償配股",
+            "按股東持股比例每千股認購",
+            "每股認購金額",
+        ]
+        d_short = ["10 股", "0", "0"]
+        with tempfile.TemporaryDirectory() as td:
+            fetcher = _FakeFetcher({
+                "twse_exright_20260724_20260821.json": {
+                    "stat": "OK",
+                    "fields": ["資料日期", "股票代號", "權值+息值", "權/息", "詳細資料"],
+                    "data": [["115年08月10日", "9999", "0.12", "權息", "9999,20260810"]],
+                },
+                "twse_exright_detail_9999_20260810.json": {"fields": d_fields, "data": [d_short]},
+                "tpex_prepost.json": [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1150724", "CashDividend": "1", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+            })
+            listed, _, cov = SCAN.fetch_corporate_actions(fetcher, self.ACTION_START, self.WEEK_END, ledger_path=_write_ledger(Path(td)))
+            self.assertNotIn("9999", listed)
+            self.assertIn("9999", cov["unverified_stocks"])
+            self.assertTrue(any(c["stock_id"] == "9999" and c["field"] == "__row_width__" for c in cov["unreadable_cells"]))
+
+    def test_blocker2_ledger_missing_keys_are_rejected_not_zeroed(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ledger = _write_ledger(Path(td), {"9998": [{"date": "2026-08-03", "stock_ratio": 0, "sub_price": 65}]})
+            fetcher = _FakeFetcher({
+                "twse_exright_20260724_20260821.json": _twse_empty(),
+                "tpex_prepost.json": [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1150815", "CashDividend": "1.0", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                "tpex_exdailyq_20260724_20260821.json": RuntimeError("network down"),
+            })
+            _, tpex, cov = SCAN.fetch_corporate_actions(fetcher, self.ACTION_START, self.WEEK_END, ledger_path=ledger)
+            self.assertNotIn("9998", tpex)
+            self.assertIn("9998", cov["unverified_stocks"])
+            self.assertTrue(any(c["stock_id"] == "9998" and c["field"] == "cash" and c["raw_value"] == "<missing>" for c in cov["unreadable_cells"]))
+
+    def test_blocker3_bad_corporate_action_nulls_returns_ma20_called_in_while_jp118_fallback_keeps_values(self) -> None:
+        clean_flows = lambda day, unreadable: {
+            "上市": {"9999": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+            "上櫃": {"9998": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+        }
+        def price_drop(prices, days):
+            for d in days:
+                if d == date(2026, 11, 6):
+                    prices[d]["上櫃"]["9998"]["close"] = 95.0
+                    prices[d]["上市"]["9999"]["close"] = 95.0
+        bad_prepost = [
+            {"SecuritiesCompanyCode": "9998", "ExRrightsExDividendDate": "1151103", "CashDividend": "註3", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"},
+        ]
+        prior_called = {
+            "9998": [{"episode": 68, "selection_week_end": "2026-10-30", "quadrant": 1}],
+        }
+        rc, out, payload = self._run_synthetic_main(
+            ledger_events={}, flow_day_map=clean_flows, tpex_prepost=bad_prepost,
+            price_override=price_drop, called_in=prior_called,
+        )
+        self.assertEqual(rc, 0)
+        by_id = {row["stock_id"]: row for row in payload["evidence"]}
+        bad = by_id["9998"]
+        self.assertEqual(bad["status"]["label"], "資料不全")
+        self.assertIsNone(bad["price"]["adjusted_return_pct"])
+        self.assertIsNone(bad["metrics"]["adjusted_return_pct"])
+        self.assertIsNone(bad["metrics"]["excess_pct_points"])
+        self.assertIsNone(bad["price"]["ma20"])
+        self.assertIsNone(bad["price"]["ma20_adjust_verified"])
+        self.assertIsNone(bad["status"]["called_in_label"])
+        # JP-118 對照組：無壞格但整批覆蓋未驗證，9999 仍保留既有數值
+        good = by_id["9999"]
+        self.assertIsNotNone(good["price"]["adjusted_return_pct"])
+        self.assertIsNotNone(good["metrics"]["excess_pct_points"])
+        self.assertIsNotNone(good["price"]["ma20"])
+
+    def test_major1_and_major2_incomplete_does_not_exit_breaks_streak_and_nulls_scores(self) -> None:
+        prev_week = {
+            "episode": 69, "week_start": "2026-10-26", "week_end": "2026-10-30",
+            "signals": [{
+                "stock_id": "9998", "trigger": True, "exited": False,
+                "trigger_streak_weeks": 1, "total_buy_lots": 1000.0,
+                "price_state": "latent", "week_high": 100.0, "end_close": 100.0,
+            }],
+        }
+        def wed_bad_flow(day, unreadable):
+            if day == date(2026, 11, 4):
+                if unreadable is not None:
+                    unreadable.append({"file": "tpexinsti_20261104.json", "date": "2026-11-04", "stock_id": "9998", "field": "外資", "raw_value": "--", "reason": "bad"})
+                return {
+                    "上市": {"9999": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+                    "上櫃": {"9998": {"foreign_lots": None, "trust_lots": 100.0, "flow_verified": False}},
+                }
+            return {
+                "上市": {"9999": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+                "上櫃": {"9998": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+            }
+        rc, out, payload = self._run_synthetic_main(ledger_events={}, flow_day_map=wed_bad_flow, history_weeks=[prev_week], app_raw=False)
+        self.assertEqual(rc, 0)
+        by_id = {row["stock_id"]: row for row in payload["evidence"]}
+        row = by_id["9998"]
+        # Major 1: 上週入選、本週資料不全，不判退、不進 exits、不寫進 history signals
+        self.assertEqual(row["status"]["label"], "資料不全")
+        self.assertEqual(row["status"]["exit_reasons"], [])
+        self.assertEqual(payload["exits"], [])
+        ep70 = [w for w in self._last_history["weeks"] if w["episode"] == 70][0]
+        self.assertFalse(any(s["stock_id"] == "9998" for s in ep70["signals"]))
+        # Major 2: 壞格那天斷開，不可跨週三接連買；q=None 時分數皆為 None
+        self.assertIsNone(row["metrics"]["foreign_streak_days"])
+        self.assertIsNone(row["metrics"]["trust_streak_days"])
+        self.assertIsNone(row["metrics"]["q_weaker_side_over_adv"])
+        self.assertIsNone(row["metrics"]["C"])
+        self.assertIsNone(row["metrics"]["latent_score"])
+        self.assertIsNone(row["metrics"]["expressed_score"])
+        self.assertIsNone(row["metrics"]["raw_lane_score"])
+        self.assertIsNone(row["metrics"]["display_score"])
+        # 排序時 None 放最後（不拋 TypeError）
+        def _fake_ev(sid: str, name: str, score: float | None) -> dict:
+            return {
+                "stock_id": sid, "name": name, "market": "上市", "industry_code": "24", "industry": "假產業",
+                "status": {"trigger": True, "label": "新訊號", "called_in_status": None, "called_in_label": None, "previous_total_buy_lots": None, "trigger_streak_weeks": 1, "last_day_fading": False},
+                "metrics": {"price_state": "latent", "display_bucket": "latent", "foreign_lots": 100.0, "trust_lots": 100.0, "adjusted_return_pct": 1.0, "excess_pct_points": 0.0, "display_score": score, "raw_lane_score": score},
+            }
+        ranked, _, _ = SCAN.select_quadrants_1_2([
+            _fake_ev("9998", "假股乙", None),
+            _fake_ev("9999", "假股甲", 12.5),
+        ])
+        self.assertEqual([r["stock_id"] for r in ranked["latent"]], ["9999", "9998"])
+
+    def test_major4_volume_and_exdailyq_single_bad_row_are_counted_without_whole_fallback(self) -> None:
+        # 1) 成交量／成交值壞格進 unreadable_cells
+        u_vol: list[dict] = []
+        p_rows = SCAN.parse_tpex_prices({
+            "tables": [{
+                "title": "上櫃股票行情",
+                "fields": ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最低", "均價", "成交股數", "成交金額(元)"],
+                "data": [["9998", "假股乙", "100", "0", "100", "100", "100", "100", "--", "註3"]],
+            }]
+        }, unreadable=u_vol, source_file="tpexq.json", day_iso="2026-11-06")
+        self.assertIs(p_rows["9998"]["price_verified"], False)
+        self.assertIsNone(p_rows["9998"]["shares"])
+        self.assertIsNone(p_rows["9998"]["turnover"])
+        self.assertEqual(len(u_vol), 2)
+
+        def bad_vol_price(prices, days):
+            prices[date(2026, 11, 6)]["上櫃"]["9998"] = {
+                "name": "假股乙", "close": 100.0, "high": 100.0, "shares": None, "turnover": None,
+                "price_verified": False,
+                "unreadable_cells": [{"file": "tpexq_20261106.json", "date": "2026-11-06", "stock_id": "9998", "field": "成交股數", "raw_value": "--", "reason": "bad"}],
+            }
+        clean_flows = lambda day, unreadable: {
+            "上市": {"9999": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+            "上櫃": {"9998": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+        }
+        rc, out, payload = self._run_synthetic_main(ledger_events={}, flow_day_map=clean_flows, price_override=bad_vol_price)
+        self.assertEqual(rc, 0)
+        self.assertIn("讀不懂的格子：1", out)
+        by_id = {row["stock_id"]: row for row in payload["evidence"]}
+        self.assertEqual(by_id["9998"]["status"]["label"], "資料不全")
+        self.assertIsNone(by_id["9998"]["metrics"]["avg_daily_volume_lots"])
+
+        # 2) exDailyQ 多列只有一檔壞：維持 Branch 2，只標那一檔
+        with tempfile.TemporaryDirectory() as td:
+            fetcher = _FakeFetcher({
+                "twse_exright_20260724_20260821.json": _twse_empty(),
+                "tpex_prepost.json": [{"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150727", "CashDividend": "2.5", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                "tpex_exdailyq_20260724_20260821.json": _exdailyq_body([
+                    _exdailyq_row(day="115/07/27", code="9999", cash="2.5"),
+                    _exdailyq_row(day="115/07/28", code="9998", cash="註3"),
+                ]),
+            })
+            _, tpex, cov = SCAN.fetch_corporate_actions(fetcher, self.ACTION_START, self.WEEK_END, ledger_path=_write_ledger(Path(td)))
+            self.assertEqual(cov["tpex_source"], "TPEx exDailyQ")
+            self.assertIs(cov["tpex_covers_window"], True)
+            self.assertIn("9999", tpex)
+            self.assertNotIn("9998", tpex)
+            self.assertIn("9998", cov["unverified_stocks"])
+            self.assertTrue(any(c["stock_id"] == "9998" and c["raw_value"] == "註3" for c in cov["unreadable_cells"]))
+
+        # 3) exDailyQ 全部普通股列壞而退回 Branch 3：壞格仍進 unreadable_cells
+        with tempfile.TemporaryDirectory() as td:
+            fetcher = _FakeFetcher({
+                "twse_exright_20260724_20260821.json": _twse_empty(),
+                "tpex_prepost.json": [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1150815", "CashDividend": "0", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                "tpex_exdailyq_20260724_20260821.json": _exdailyq_body([
+                    _exdailyq_row(day="115/07/28", code="9998", cash="註3"),
+                ]),
+            })
+            _, _, cov = SCAN.fetch_corporate_actions(fetcher, self.ACTION_START, self.WEEK_END, ledger_path=_write_ledger(Path(td)))
+            self.assertEqual(cov["tpex_source"], "TPEx tpex_exright_prepost+ledger_unverified")
+            self.assertIs(cov["tpex_covers_window"], False)
+            self.assertIn("9998", cov["unverified_stocks"])
+            self.assertTrue(any(c["stock_id"] == "9998" and c["raw_value"] == "註3" for c in cov["unreadable_cells"]))
+
+    def test_end_to_end_four_corruptions_reach_output_files(self) -> None:
+        # 四種壞法（空白、--、註3、少一格）各跑完整 main() 到 biaotai-raw-scan.json 與 biaotai-scan.md
+        twse_fields = [f"f{i}" for i in range(12)]
+        for name, row in (
+            ("blank", ["9999", "假股甲", "0", "0", "", "0", "0", "0", "0", "0", "1000", "0"]),
+            ("dash", ["9999", "假股甲", "0", "0", "--", "0", "0", "0", "0", "0", "1000", "0"]),
+            ("note", ["9999", "假股甲", "0", "0", "註3", "0", "0", "0", "0", "0", "1000", "0"]),
+            ("short", ["9999", "假股甲", "0", "0", "2000", "0", "0", "0", "0", "1000", "0"]),
+        ):
+            with self.subTest(corruption=name):
+                def run_flow(day, unreadable, _row=row):
+                    if day == date(2026, 11, 6):
+                        parsed_twse = SCAN.parse_twse_flows(
+                            {"fields": twse_fields, "data": [_row]},
+                            unreadable=unreadable, source_file="t86_20261106.json", day_iso="2026-11-06",
+                        )
+                        return {
+                            "上市": parsed_twse,
+                            "上櫃": {"9998": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+                        }
+                    return {
+                        "上市": {"9999": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+                        "上櫃": {"9998": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+                    }
+                rc, out, payload = self._run_synthetic_main(ledger_events={}, flow_day_map=run_flow, app_raw=False)
+                self.assertEqual(rc, 0, name)
+                self.assertIn("讀不懂的格子：1", out, name)
+                self.assertIn("讀不懂的格子：1", self._last_markdown, name)
+                by_id = {r["stock_id"]: r for r in payload["evidence"]}
+                self.assertEqual(by_id["9999"]["status"]["label"], "資料不全", name)
+                self.assertIs(by_id["9999"]["status"]["trigger"], False, name)
+                self.assertIsNone(by_id["9999"]["metrics"]["foreign_lots"], name)
 
 
 if __name__ == "__main__":

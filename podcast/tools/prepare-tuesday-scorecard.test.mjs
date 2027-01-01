@@ -343,3 +343,12 @@ test('負件：交付後來源漂移、CSV 被改或既有不明批次，保留�
     assert.deepEqual(fs.readFileSync(target), before)
   }
 })
+
+test('JP-120 共用空白代表 0 JSON 納入週二收據來源清單，漂移必擋', async t => {
+  const f = fixture(t)
+  const res = await f.run()
+  const jsonFile = path.join(f.root, 'data/official-empty-means-zero-fields.json')
+  assert.ok(res.inputs.some(ref => ref.path === jsonFile), 'inputs 必須綁定 official-empty-means-zero-fields.json')
+  fs.appendFileSync(jsonFile, '\n')
+  await assert.rejects(f.run(), /來源漂移/)
+})

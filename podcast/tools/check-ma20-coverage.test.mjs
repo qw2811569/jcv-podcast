@@ -420,3 +420,119 @@ test('同表同日普通股出現多列事件（重複或分列）必失敗', as
   assert.notEqual(dupPrepostMode.status, 0, `${dupPrepostMode.stdout}${dupPrepostMode.stderr}`)
   assert.match(`${dupPrepostMode.stdout}${dupPrepostMode.stderr}`, /多列事件/u)
 })
+
+test('JP-120 已標資料不全的單檔壞除權息（prepost／TWT49U／exDailyQ）可通過；沒標卻缺或留 ma20 必擋', async () => {
+  const incompleteNode = (sid, market) => ({
+    ...node(sid, market, {
+      ma20: null,
+      ma20_adjust_verified: null,
+      corporate_action_verified: false,
+      ma20_dividends_in_window: [],
+    }),
+    name: sid === '9998' ? '假股乙' : '假股甲',
+    gates: { corporate_action_verified: false },
+    status: { trigger: false, label: '資料不全' },
+  })
+  const patchScanMeta = async (scanPath, patch) => {
+    const doc = JSON.parse(fs.readFileSync(scanPath, 'utf8'))
+    patch(doc)
+    await writeFile(scanPath, `${JSON.stringify(doc, null, 2)}\n`)
+  }
+
+  // 1) TPEx prepost CashDividend='--'
+  const prepostBad = [
+    { ExRrightsExDividendDate: '1150727', SecuritiesCompanyCode: '9997', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+    { ExRrightsExDividendDate: '1150728', SecuritiesCompanyCode: '9998', CashDividend: '--', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+  ]
+  const prepostOk = await exDailyQFixture({
+    exBody: null,
+    tpexSource: 'TPEx tpex_exright_prepost',
+    tpexBody: prepostBad,
+    nodes: [incompleteNode('9998', '上櫃')],
+  })
+  await patchScanMeta(prepostOk.scanPath, (doc) => {
+    doc.metadata.corporate_action_coverage.unverified_stocks = ['9998']
+    doc.metadata.unreadable_cells = [{ file: 'tpex_prepost.json', date: '2026-07-28', stock_id: '9998', field: 'CashDividend', raw_value: '--' }]
+  })
+  const prepostOkRes = run(prepostOk)
+  assert.equal(prepostOkRes.status, 0, `${prepostOkRes.stdout}${prepostOkRes.stderr}`)
+
+  const prepostUnmarked = await exDailyQFixture({
+    exBody: null,
+    tpexSource: 'TPEx tpex_exright_prepost',
+    tpexBody: prepostBad,
+    nodes: [incompleteNode('9998', '上櫃')],
+  })
+  assert.notEqual(run(prepostUnmarked).status, 0)
+
+  const prepostWithMa20 = await exDailyQFixture({
+    exBody: null,
+    tpexSource: 'TPEx tpex_exright_prepost',
+    tpexBody: prepostBad,
+    nodes: [{ ...node('9998', '上櫃', { ma20: 100, ma20_adjust_verified: null }), name: '假股乙', gates: { corporate_action_verified: false }, status: { trigger: false, label: '資料不全' } }],
+  })
+  await patchScanMeta(prepostWithMa20.scanPath, (doc) => {
+    doc.metadata.corporate_action_coverage.unverified_stocks = ['9998']
+    doc.metadata.unreadable_cells = [{ file: 'tpex_prepost.json', date: '2026-07-28', stock_id: '9998', field: 'CashDividend', raw_value: '--' }]
+  })
+  assert.notEqual(run(prepostWithMa20).status, 0)
+
+  // 2) TWSE TWT49U 事件有效但明細壞格導致已標資料不全
+  const twseFiles = await fixture({
+    twseBody: {
+      stat: 'OK',
+      strDate: '20260727',
+      endDate: '20260728',
+      fields: TWSE_FIELDS,
+      data: [['115年07月28日', '9999', '100', '95', '5', '權息']],
+    },
+    ledger: EMPTY_LEDGER_SUCCESS,
+    nodes: [incompleteNode('9999', '上市')],
+  })
+  await patchScanMeta(twseFiles.scanPath, (doc) => {
+    doc.metadata.corporate_action_coverage.unverified_stocks = ['9999']
+    doc.metadata.unreadable_cells = [{ file: 'twse_exright_detail_9999_20260728.json', date: '2026-07-28', stock_id: '9999', field: '(每股配發現金股利)除息', raw_value: '註3' }]
+  })
+  const twseOkRes = run(twseFiles)
+  assert.equal(twseOkRes.status, 0, `${twseOkRes.stdout}${twseOkRes.stderr}`)
+
+  const twseUnmarked = await fixture({
+    twseBody: {
+      stat: 'OK',
+      strDate: '20260727',
+      endDate: '20260728',
+      fields: TWSE_FIELDS,
+      data: [['115年07月28日', '9999', '100', '95', '5', '權息']],
+    },
+    ledger: EMPTY_LEDGER_SUCCESS,
+    nodes: [{ ...node('9999', '上市', { ma20: 100 }), name: '假股甲' }],
+  })
+  assert.notEqual(run(twseUnmarked).status, 0)
+
+  // 3) TPEx exDailyQ 單檔壞格已標資料不全
+  const exOk = await exDailyQFixture({
+    exBody: {
+      stat: 'ok',
+      date: '20260727~20260728',
+      tables: [{
+        title: '',
+        totalCount: 2,
+        fields: EXDAILYQ_FIELDS,
+        data: [
+          exDailyQRow({ date: '115/07/27', code: '9999', cash: '2.5' }),
+          exDailyQRow({ date: '115/07/28', code: '9998', cash: '註3' }),
+        ],
+      }],
+    },
+    nodes: [
+      { ...node('9999', '上櫃', { ma20_dividends_in_window: [{ date: '2026-07-27(Mon)', cash: 2.5, stock_ratio: 0, sub_ratio: 0, sub_price: 0 }] }), name: '假股甲' },
+      incompleteNode('9998', '上櫃'),
+    ],
+  })
+  await patchScanMeta(exOk.scanPath, (doc) => {
+    doc.metadata.corporate_action_coverage.unverified_stocks = ['9998']
+    doc.metadata.unreadable_cells = [{ file: 'tpex_exdailyq_20260727_20260728.json', date: '2026-07-28', stock_id: '9998', field: '現金股利', raw_value: '註3' }]
+  })
+  const exOkRes = run(exOk)
+  assert.equal(exOkRes.status, 0, `${exOkRes.stdout}${exOkRes.stderr}`)
+})

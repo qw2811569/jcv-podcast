@@ -5,7 +5,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { acquireScorecardLock, resolveWindow, scorecardCodeFiles } from './run-weekly-scorecard.mjs'
+import { acquireScorecardLock, resolveWindow, scorecardCodeFiles, scorecardDataFiles } from './run-weekly-scorecard.mjs'
 import { parseValueArgs, podcastDir } from './lib/episode-artifacts.mjs'
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
 import { assertDisclosureEvidence, parseDisclosureLedger, resolveMarkers } from './lib/disclosure-ledger.mjs'
@@ -75,6 +75,7 @@ function inputsFor(root, universe, previous) {
     universe, previous, path.join(root, 'episode-registry.json'), path.join(root, 'holdings-disclosure-ledger.json'),
     ...[...scorecardCodeFiles.filter(name => !['gen-weekly-scorecard.mjs', 'lib/card-font-paths.mjs'].includes(name)), 'prepare-tuesday-scorecard.mjs']
       .map(name => path.join(root, 'tools', name)),
+    ...scorecardDataFiles.map(name => path.join(root, name)),
   ])
   const events = parseDisclosureLedger(json(path.join(root, 'holdings-disclosure-ledger.json')))
   assertDisclosureEvidence(events, relative => {

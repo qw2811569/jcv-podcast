@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -218,4 +220,13 @@ test('該停的都要停：認購率 > 0 且認購價為 0、負數、null、空
     assert.throws(() => adjustedTotalReturnPct(100, 95, [tc.event]), `${tc.name}: market-fetch.mjs 必須停止`)
     assert.throws(() => adjustedReturn(100, 95, [tc.event]), `${tc.name}: strategy-evaluation.mjs 必須停止`)
   }
+})
+
+test('JP-120 小1：透過 symlink 執行 collect-weekly-scorecard.mjs 必須真的執行（缺參數時非零結束）', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scorecard-symlink-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const link = path.join(dir, 'collect-weekly-scorecard-link.mjs')
+  fs.symlinkSync(path.join(HERE, 'collect-weekly-scorecard.mjs'), link)
+  const res = spawnSync(process.execPath, [link], { encoding: 'utf8' })
+  assert.notEqual(res.status, 0, `symlink 執行不得靜默 exit 0（stdout=${res.stdout} stderr=${res.stderr}）`)
 })
