@@ -235,7 +235,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         except OSError as error:
             print(f'SNAPSHOT_PRUNE_FAILED {previous.name} {type(error).__name__}', file=sys.stderr, flush=True)
 
-    def save_stop(stopped):
+    def save_stop(stopped, *, write_marker=True):
         stopped.update(air_date=args.air_date, slot=args.slot,
                        date_label=start_at.strftime('%Y-%m-%d(%a)'),
                        feed_number='supplement' if args.supplement else args.feed_number,
@@ -243,15 +243,16 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                        models=0, external_mutations=0)
         raw = (json.dumps(stopped, indent=2) + '\n').encode()
         (run / 'stopped.json').write_bytes(raw)
-        # The first terminal result is immutable across all later UTC run directories.
-        try:
-            with stop_marker.open('xb') as output:
-                output.write(raw); output.flush(); os.fsync(output.fileno())
-        except FileExistsError:
-            pass
-        directory = os.open(root, os.O_RDONLY)
-        try: os.fsync(directory)
-        finally: os.close(directory)
+        if write_marker:
+            # The first terminal result is immutable across all later UTC run directories.
+            try:
+                with stop_marker.open('xb') as output:
+                    output.write(raw); output.flush(); os.fsync(output.fileno())
+            except FileExistsError:
+                pass
+            directory = os.open(root, os.O_RDONLY)
+            try: os.fsync(directory)
+            finally: os.close(directory)
 
     def attempt(number, final):
         nonlocal pinned_episode, last_snapshot, local_reason, brief_reason
@@ -535,6 +536,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                             pinned_episode = history.episode = episode
                         if local_reason == 'PINNED_EPISODE_CHANGED':
                             raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
+                        if local_reason == 'EPISODE_ALREADY_PUBLISHED':
+                            raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
                         if retry:
                             # Never promote a snapshot from before an observed
                             # source failure at cutoff; require another stable read.
@@ -591,6 +594,9 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     return None
                 if index == 1:
                     prep_reason = extract_prepare_reason(result.stdout + result.stderr)
+                    if prep_reason == 'EPISODE_ALREADY_PUBLISHED':
+                        local_reason = prep_reason
+                        raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
                     return handle_brief_failure(prep_reason, brief_is_present=(brief_row is not None))
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
             if index == 0:
@@ -611,15 +617,21 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             reason = local_reason or ('PACKET_OR_COLLECTION_COMMAND_TIMEOUT'
                     if str(error) == 'READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY' else 'PACKET_OR_COLLECTION_REJECTED')
             stopped.update(reason=reason, failure_reason=reason, late_first_allowed=False)
+        elif local_reason == 'EPISODE_ALREADY_PUBLISHED':
+            stopped.update(reason=local_reason, failure_reason=local_reason)
         if brief_reason:
             stopped['brief_reason'] = brief_reason
-        save_stop(stopped)
+        save_stop(stopped, write_marker=(stopped.get('failure_reason') != 'EPISODE_ALREADY_PUBLISHED'))
         print(json.dumps(stopped), flush=True)
         raise
     if result is None:
         if args.supplement and last.get('status') == 'NO_NEW_FILES':
-            outcome = {'status': 'NO_NEW_FILES', 'episode': pinned_episode or (None if args.episode == 'auto' else args.episode),
+            ep = pinned_episode or (None if args.episode == 'auto' else args.episode)
+            brief_missing = any(isinstance(g, str) and g.endswith('/cowork/brief.research.json: missing producer brief')
+                                for g in (last.get('core_gaps') or []))
+            outcome = {'status': 'NO_NEW_FILES', 'episode': ep,
                        'feed_number': 'supplement', 'reason': 'NO_NEW_FILES',
+                       **({'brief_missing': True} if brief_missing else {}),
                        'run': str(run), 'models': 0, 'external_mutations': 0}
             (run / 'no_new_files.json').write_text(json.dumps(outcome, indent=2) + '\n')
             print(json.dumps(outcome), flush=True)
@@ -633,7 +645,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             stopped.update(reason=cutoff_time[:5] + ' Taipei cutoff; ' + local_reason, failure_reason=local_reason)
         if brief_reason:
             stopped['brief_reason'] = brief_reason
-        save_stop(stopped)
+        save_stop(stopped, write_marker=(stopped.get('failure_reason') != 'EPISODE_ALREADY_PUBLISHED'))
         print(json.dumps(stopped), flush=True)
         return 3
     return 0

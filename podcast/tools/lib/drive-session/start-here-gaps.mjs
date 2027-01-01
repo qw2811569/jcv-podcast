@@ -194,7 +194,7 @@ function labelForKey(key, episode, slot) {
   return null
 }
 
-function arrivalTextForKey(key, { episode, slot, feedNumber, supplement, lateFirst = false, willSupplement = true }) {
+function arrivalTextForKey(key, { episode, slot, feedNumber, supplement, lateFirst = false, willSupplement = true, omitBrief = false }) {
   const noMoreToday = lateFirst || (slot === 'fri' && feedNumber === 2) || (slot === 'wed' && (supplement || !willSupplement))
   if (noMoreToday) return '今天不會再有了'
   if (key === `${episode}/cowork/brief.research.json`) {
@@ -203,7 +203,7 @@ function arrivalTextForKey(key, { episode, slot, feedNumber, supplement, lateFir
     return '17:30 前會補送；過了還沒有就是今天不會來了'
   }
   if (slot === 'wed' && key === `${episode}/sector-board.json`) return '收盤後會隨補送來'
-  if (slot === 'wed' && key === `${episode}/cowork/industry-map-packet.json`) return '隨研究重點補送來'
+  if (slot === 'wed' && key === `${episode}/cowork/industry-map-packet.json`) return omitBrief ? '隨補送來' : '隨研究重點補送來'
   if (slot === 'wed' && key.startsWith(`${episode}/weekly-scorecard-`)) return '補送再看'
   if (key === '研究主線名單未發行' || key === `${episode}/research-mainline-shadow-settlement.json`) {
     return (supplement || !willSupplement) ? '18:40 的第 2 包再看一次' : '17:20 補送或 18:40 第 2 包再看'
@@ -217,6 +217,7 @@ export function classifyFirstScreenGaps(allGaps, {
   priorEpisode = null,
   slot,
   dataAsOf = null,
+  omitBriefUpload = false,
   feedNumber = 1,
   supplement = false,
   lateFirst = false,
@@ -229,6 +230,7 @@ export function classifyFirstScreenGaps(allGaps, {
   suppressedIndustryMapPath = null,
   weeklyScorecardDelivery = null,
 } = {}) {
+  const omitBrief = Boolean(omitBriefUpload)
   const availablePaths = new Set([...(presentPaths ?? []), ...(deliveredPaths ?? [])])
   const effectiveDelivered = deliveredPaths ?? presentPaths
   const effectiveNonEmptyDelivered = nonEmptyDeliveredPaths ?? effectiveDelivered
@@ -297,6 +299,11 @@ export function classifyFirstScreenGaps(allGaps, {
   let emittedWedMarketPackMissing = false
 
   for (const item of merged.values()) {
+    // 停送 brief.research.json 時，第一屏缺件清單也不再列出「研究重點」。
+    if (omitBrief && item.key === `${episode}/cowork/brief.research.json`) {
+      continue
+    }
+
     // Wednesday Tuesday-scorecard already attached: hide only the date-mismatch/missing echoes.
     if (scorecardIso) {
       if (item.key === `${episode}/weekly-scorecard-delivery.json`
@@ -364,7 +371,7 @@ export function classifyFirstScreenGaps(allGaps, {
       kind: item.kind,
       label,
       reasons,
-      arrival: item.kind === 'missing' ? arrivalTextForKey(item.key, { episode, slot, feedNumber, supplement, lateFirst, willSupplement }) : null,
+      arrival: item.kind === 'missing' ? arrivalTextForKey(item.key, { episode, slot, feedNumber, supplement, lateFirst, willSupplement, omitBrief }) : null,
     })
   }
 

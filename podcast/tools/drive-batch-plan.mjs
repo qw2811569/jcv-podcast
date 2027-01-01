@@ -13,7 +13,7 @@ import fs from 'node:fs'
 import crypto from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { inboxName, keptOutOfInbox, METHOD_FILES, routedOutsidePacket, safeRelative, validatePacket } from './prepare-drive-session.mjs'
+import { inboxName, keptOutOfInbox, METHOD_FILES, NO_BRIEF_UPLOAD_FROM, routedOutsidePacket, safeRelative, validatePacket } from './prepare-drive-session.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 
 // sha256(tools/vendor/cowork-brief-validator.mjs) -> the SCHEMA_SHA256 it embeds; each is a
@@ -59,11 +59,13 @@ async function plan({ brief: text, brief_sha256: briefSha, schema_root: schemaRo
   const route = relative => METHOD_FILES.includes(relative) ? 'method'
     : routedOutsidePacket(relative, episode, slot) ? 'boundary'
       : keptOutOfInbox(relative) ? 'materials' : 'inbox'
+  const briefUploaded = !(typeof brief.air_date === 'string' && brief.air_date >= NO_BRIEF_UPLOAD_FROM)
   return {
     valid: true, errors: [],
     // The uploader's own count: a brief whose inputs all travel outside the packet is not ready.
     transportable: brief.required_inputs.filter(ref => !routedOutsidePacket(ref.path, episode, slot)).length,
-    brief_name: inboxName(episode, `${episode}/cowork/brief.research.json`, briefSha),
+    brief_uploaded: briefUploaded,
+    brief_name: briefUploaded ? inboxName(episode, `${episode}/cowork/brief.research.json`, briefSha) : null,
     registry_probe: inboxName(episode, 'episode-registry.json', '0'.repeat(64)),
     items: brief.required_inputs.map(ref => ({ path: ref.path, route: route(ref.path), inbox_name: inboxName(episode, ref.path, ref.sha256) })),
   }

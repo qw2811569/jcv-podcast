@@ -95,7 +95,11 @@ const ROW_DATE_ORDERING_DECLARED = new Map([
   ["tools/lib/lane-health-watch.mjs", new Map([
     [" if(entry?.air_date<=today && entry.status!=='cancelled' && /^ep[1-9][0-9]*$/u.test(episode ?? '')){", "只檢 active_episode 的到期日；G13 active-only witness"],
   ])],
+  ["tools/drive-batch-plan.mjs", new Map([
+    ["  const briefUploaded = !(typeof brief.air_date === 'string' && brief.air_date >= NO_BRIEF_UPLOAD_FROM)", "單集停送研究重點的生效日閾值，不找前集"],
+  ])],
   ["tools/prepare-drive-session.mjs", new Map([
+    ["  const omitBriefUpload = packet.air_date >= NO_BRIEF_UPLOAD_FROM", "單集停送研究重點的生效日閾值，不找前集"],
     ["  if (packet.data_as_of > packet.air_date || new Date(packet.air_date + 'T00:00:00Z').getUTCDay() !== ({ wed: 3, fri: 5 })[packet.slot]) throw Error('PACKET_DATE_OR_WEEKDAY_MISMATCH')", "同集資料日與播出日／星期斷言"],
     ["  if (!dryrun && !supplement && packet.data_as_of < entry.air_date && (brief?.data_as_of ?? closedAsOf) !== packet.data_as_of) {", "同集舊資料日要有 brief 或已核實休市表確認"],
     ["    const priors = Object.entries(registry.episodes).filter(([, e]) => e.slot_type === 'wed' && e.status === 'published' && e.air_date < packet.air_date).sort((a, b) => a[1].air_date.localeCompare(b[1].air_date))", "週三已發布預告原件查找；own_rule_lookups 的 buildSession 與同日歧義 witness"],

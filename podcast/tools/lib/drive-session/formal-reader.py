@@ -493,10 +493,14 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False, o
     if entry['air_date'] != request['air_date'] or entry['slot_type'] != request['slot']:
         raise ValueError('REGISTRY_DATE_OR_SLOT_MISMATCH')
     if mac_local:
-        if entry.get('status') != 'in_production':
-            raise ValueError('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
         if type(entry.get('episode')) is not int or entry['episode'] != int(episode[2:]):
             raise ValueError('REGISTRY_EPISODE_NUMBER_MISMATCH')
+        if entry.get('status') == 'published':
+            if on_episode is not None:
+                on_episode(episode)
+            raise ValueError('EPISODE_ALREADY_PUBLISHED')
+        if entry.get('status') != 'in_production':
+            raise ValueError('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
     if on_episode is not None:
         on_episode(episode)
     research_brief = f'{episode}/cowork/brief.research.json'
