@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 REPO=Path(__file__).resolve().parents[2]
@@ -67,7 +68,6 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
             if name not in ('MI_INDEX','T86'):continue
             relative='twse/'+name+'-'+compact+'.json';path=cache/relative
             sidecar=path.with_name(path.name+'.meta.json')
-            orphan_raw=None
             # Once valid, retain the same official bytes. Failed sidecars do not mark success.
             try:
                 raw=path.read_bytes();meta=market.json_object(sidecar.read_bytes())
@@ -81,12 +81,21 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
                 if path.exists():
                     # A prior failure followed by success may have an immutable versioned sidecar.
                     probe=market.collect(iso,iso,[],Offline(),folder,calendar_file,{name})
-                    if probe['days'][0]['sources'][name]['data'] is not None: continue
-                    has_meta=sidecar.exists() or any(path.parent.glob(path.name+'.meta-sha256-*.json'))
-                    if has_meta:
+                    if probe['days'][0]['sources'][name]['data'] is not None:
+                        had_marker=sidecar.with_name(sidecar.name+'.superseded.json').exists()
+                        resolved=mirror.supersede_failure(root,relative,None,relative,path.read_bytes())
+                        if resolved and not had_marker and resolved not in new:new.append(resolved)
+                        continue
+                    try:
+                        unattributed=not sidecar.exists() or market.json_object(sidecar.read_bytes()).get('status')=='final_failure'
+                    except (OSError,ValueError):
+                        unattributed=False
+                    if not unattributed:
                         gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'EXISTING_MIRROR_INVALID: '+str(problem)})
                         continue
-                    orphan_raw=path.read_bytes()
+                    orphan=root/'state/orphans'/(relative+'.'+mirror.digest(path.read_bytes()))
+                    orphan.parent.mkdir(parents=True,exist_ok=True)
+                    os.replace(path,orphan)
             raw,meta=transport.fetch(url);error=meta.get('error')
             try:
                 if error:raise ValueError(error)
@@ -96,23 +105,13 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
             except (ValueError,KeyError,TypeError,StopIteration) as problem:error=str(problem) or type(problem).__name__
             meta.update(data_date=iso,date_label=market.label(iso))
             if error:
-                # Pending failures never enter the public cache; only the data day's own final slot
-                # writes final_failure, and only when no orphan original file occupies the cache path.
+                # Pending failures never enter the public cache; only the data day's own final slot writes final_failure.
                 mirror.record(root/'state/failures',relative,raw,meta,error)
                 cutoff=mirror.collection_cutoff('weekly',iso)
-                if orphan_raw is None and iso==today and now>=cutoff:
-                    if not mirror.final_failure(root,relative,meta,error):
-                        gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'FINAL_FAILURE_COLLISION'})
+                if iso==today and now>=cutoff and not mirror.final_failure(root,relative,meta,error):
+                    gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'FINAL_FAILURE_COLLISION'})
                 gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':error})
             else:
-                if orphan_raw is not None and raw!=orphan_raw:
-                    orphan_sha=mirror.digest(orphan_raw)
-                    orphan_path=path.with_name(f'{path.name}.orphan-{orphan_sha[:12]}')
-                    if orphan_path.exists() and orphan_path.read_bytes()!=orphan_raw:
-                        orphan_path=path.with_name(f'{path.name}.orphan-{orphan_sha}')
-                    if orphan_path.exists() and orphan_path.read_bytes()!=orphan_raw:
-                        raise ValueError('ORPHAN_ARCHIVE_COLLISION')
-                    path.replace(orphan_path)
                 mirror.record(cache,relative,raw,meta,new_files=new,valid_originals=valid)
                 resolved=mirror.supersede_failure(root,relative,None,relative,raw)
                 if resolved and resolved not in new:new.append(resolved)

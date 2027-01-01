@@ -4,6 +4,7 @@ import importlib.util
 import hashlib
 import io
 import json
+import os
 import plistlib
 import shutil
 from pathlib import Path
@@ -1263,6 +1264,50 @@ class WeeklyRecoveryTests(unittest.TestCase):
         tmps = [str(p.relative_to(root)) for p in sorted(root.rglob('*.tmp'))]
         return files, uploads, tmps
 
+    class _SimulatedKill(BaseException):
+        pass
+
+    @classmethod
+    def _run_with_real_write_kill(cls, fn, kill_at=None):
+        """Intercept real Path.open (write/create/append) and os.replace without copying mirror helpers."""
+        counter = {'n': 0}
+        real_open = Path.open
+        real_replace = os.replace
+
+        def tick():
+            counter['n'] += 1
+            if kill_at is not None and counter['n'] == kill_at:
+                raise cls._SimulatedKill(f'kill after real write #{kill_at}')
+
+        class _WriteCtx:
+            def __init__(self, stream):
+                self._stream = stream
+            def __enter__(self):
+                return self._stream.__enter__()
+            def __exit__(self, exc_type, exc, tb):
+                result = self._stream.__exit__(exc_type, exc, tb)
+                if exc_type is None:
+                    tick()
+                return result
+            def __getattr__(self, name):
+                return getattr(self._stream, name)
+
+        def hooked_open(path_self, mode='r', *args, **kwargs):
+            stream = real_open(path_self, mode, *args, **kwargs)
+            if any(ch in mode for ch in ('w', 'x', 'a', '+')):
+                return _WriteCtx(stream)
+            return stream
+
+        def hooked_replace(src, dst, *args, **kwargs):
+            res = real_replace(src, dst, *args, **kwargs)
+            tick()
+            return res
+
+        with patch.object(Path, 'open', hooked_open), \
+             patch.object(os, 'replace', side_effect=hooked_replace):
+            res = fn()
+        return res, counter['n']
+
     def test_kill_after_every_file_write_recovers_byte_identical(self):
         days = {d: self.fake_pair(d) for d in ('2026-11-02', '2026-11-03', '2026-11-04')}
         clock = m.dt.datetime.fromisoformat('2026-11-04T18:30:00+08:00')
@@ -1272,43 +1317,18 @@ class WeeklyRecoveryTests(unittest.TestCase):
         base_files, base_uploads, base_tmps = self.snapshot_root(baseline_root)
         self.assertEqual(base_tmps, [])
 
-        class SimulatedKill(BaseException):
-            pass
-
-        real_immutable = w.mirror.immutable
-        real_save = w.mirror.save
-
-        def run_with_kill_at(target_root, kill_at=None):
-            counter = {'n': 0}
-            def tick():
-                counter['n'] += 1
-                if kill_at is not None and counter['n'] == kill_at:
-                    raise SimulatedKill(f'kill after write #{kill_at}')
-            def hooked_immutable(path, raw):
-                result = real_immutable(path, raw)
-                tick()
-                return result
-            def hooked_save(path, data):
-                path.parent.mkdir(parents=True, exist_ok=True)
-                temporary = path.with_name(path.name + '.tmp')
-                temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
-                tick()
-                temporary.replace(path)
-                tick()
-            with patch.object(w.mirror, 'immutable', side_effect=hooked_immutable), \
-                 patch.object(w.mirror, 'save', side_effect=hooked_save):
-                res = w.collect(target_root, '2026-11-04', self.deterministic_transport(days), now=clock)
-            return res, counter['n']
-
         probe_root = self.base / 'probe'
-        _, total_writes = run_with_kill_at(probe_root, kill_at=None)
+        _, total_writes = self._run_with_real_write_kill(
+            lambda: w.collect(probe_root, '2026-11-04', self.deterministic_transport(days), now=clock))
         self.assertGreaterEqual(total_writes, 18)
 
         for kill_at in range(1, total_writes + 1):
             with self.subTest(kill_at=kill_at):
                 cut_root = self.base / f'cut-{kill_at}'
-                with self.assertRaises(SimulatedKill):
-                    run_with_kill_at(cut_root, kill_at=kill_at)
+                with self.assertRaises(self._SimulatedKill):
+                    self._run_with_real_write_kill(
+                        lambda: w.collect(cut_root, '2026-11-04', self.deterministic_transport(days), now=clock),
+                        kill_at=kill_at)
                 resumed = w.collect(cut_root, '2026-11-04', self.deterministic_transport(days), now=clock)
                 self.assertIsNone(resumed['error'])
                 self.assertEqual(resumed['status'], baseline_result['status'])
@@ -1318,6 +1338,58 @@ class WeeklyRecoveryTests(unittest.TestCase):
                 for rel in base_files:
                     self.assertEqual(got_files[rel], base_files[rel], f'byte mismatch at {rel} after kill #{kill_at}')
                 self.assertEqual(got_uploads, base_uploads)
+
+    def test_kill_after_every_write_during_final_failure_recovery(self):
+        mon, tue = '2026-11-02', '2026-11-03'
+        data = {mon: self.fake_pair(mon), tue: self.fake_pair(tue)}
+        tue_clock = m.dt.datetime.fromisoformat('2026-11-03T18:30:00+08:00')
+
+        def seed_mon_final(root):
+            class FailAll:
+                def fetch(self, url, form=None):
+                    return b'<html>Access Denied</html>', {
+                        'source_endpoint': url, 'fetched_at': '2026-11-02T20:50:00+08:00',
+                        'http_status': 403, 'content_type': 'text/html', 'error': 'Access Denied'}
+            w.collect(root, mon, FailAll(), now=m.dt.datetime.fromisoformat('2026-11-02T20:50:00+08:00'))
+
+        baseline_root = self.base / 'ff-baseline'
+        seed_mon_final(baseline_root)
+        baseline_result = w.collect(baseline_root, tue, self.deterministic_transport(data), now=tue_clock)
+        self.assertIsNone(baseline_result['error'])
+        base_files, base_uploads, base_tmps = self.snapshot_root(baseline_root)
+        self.assertEqual(base_tmps, [])
+
+        probe_root = self.base / 'ff-probe'
+        seed_mon_final(probe_root)
+        _, total_writes = self._run_with_real_write_kill(
+            lambda: w.collect(probe_root, tue, self.deterministic_transport(data), now=tue_clock))
+        self.assertGreaterEqual(total_writes, 10)
+
+        for kill_at in range(1, total_writes + 1):
+            with self.subTest(kill_at=kill_at):
+                cut_root = self.base / f'ff-cut-{kill_at}'
+                seed_mon_final(cut_root)
+                with self.assertRaises(self._SimulatedKill):
+                    self._run_with_real_write_kill(
+                        lambda: w.collect(cut_root, tue, self.deterministic_transport(data), now=tue_clock),
+                        kill_at=kill_at)
+                resumed = w.collect(cut_root, tue, self.deterministic_transport(data), now=tue_clock)
+                self.assertIsNone(resumed['error'])
+                self.assertEqual(resumed['status'], 'WEEK_TO_DATE')
+                got_files, got_uploads, got_tmps = self.snapshot_root(cut_root)
+                self.assertEqual(got_tmps, [])
+                self.assertEqual(list((cut_root / 'data-cache').rglob('*.orphan*')), [])
+                self.assertEqual(sorted(got_files), sorted(base_files))
+                for rel in base_files:
+                    self.assertEqual(got_files[rel], base_files[rel], f'byte mismatch at {rel} after kill #{kill_at}')
+                self.assertEqual(got_uploads, base_uploads)
+                # Ensure a subsequent rerun with no network reuses cache cleanly with no new files.
+                class Deny:
+                    def fetch(self, *args, **kwargs):
+                        raise AssertionError('MUST_REUSE_RECOVERED_FINAL_FAILURE')
+                again = w.collect(cut_root, tue, Deny(), now=tue_clock)
+                self.assertIsNone(again['error'])
+                self.assertEqual(again['new_files'], [])
 
     def test_wednesday_catchup_bad_then_good_completes_full_week(self):
         root = self.base / 'wed-catchup'
@@ -1460,6 +1532,73 @@ class WeeklyRecoveryTests(unittest.TestCase):
                 self.assertEqual(run_cli(f'{tue}T19:20:00+08:00', Deny()), 0)
                 self.assertEqual(len(sent), expected_alerts)
 
+    def test_monday_mi_broken_tuesday_both_good_alerts_not_increased(self):
+        for disable_alert, mon_stays_broken in ((False, False), (False, True), (True, False), (True, True)):
+            with self.subTest(disable_alert=disable_alert, mon_stays_broken=mon_stays_broken):
+                root = self.base / f'mi-alert-{disable_alert}-{mon_stays_broken}'
+                env_file = self.base / f'mi-alert-{disable_alert}-{mon_stays_broken}.env'
+                env_file.write_text('TELEGRAM_BOT_TOKEN=999999:FAKE-TOKEN\nTELEGRAM_CHAT_ID=-100999\n', encoding='utf-8')
+                env_file.chmod(0o600)
+                env = {'PODCAST_ENV_FILE': str(env_file)}
+                if disable_alert:
+                    env['PODCAST_DISABLE_TELEGRAM_ALERT'] = '1'
+                mon, tue = '2026-11-02', '2026-11-03'
+                mon_pair = self.fake_pair(mon)
+                tue_pair = self.fake_pair(tue)
+                sent = []
+
+                def fake_send(*args, **kwargs):
+                    sent.append((args, kwargs))
+                    return {'outcome': 'sent', 'channel': 'telegram'}
+
+                def run_cli(now_iso, transport):
+                    clock = m.dt.datetime.fromisoformat(now_iso)
+                    class FixedClock(m.dt.datetime):
+                        @classmethod
+                        def now(cls, tz=None):
+                            return clock.astimezone(tz) if tz else clock.replace(tzinfo=None)
+                    with patch.dict(w.mirror.telegram_alert.os.environ, env, clear=True), \
+                         patch.object(w.mirror.telegram_alert, 'send_message', side_effect=fake_send), \
+                         patch.object(w.mirror, 'require_development_host'), \
+                         patch.object(w.market, 'Transport', lambda: transport), \
+                         patch.object(w.dt, 'datetime', FixedClock), \
+                         patch('sys.argv', ['weekly-market-materials.py', '--root', str(root), '--date', now_iso[:10]]), \
+                         patch('sys.stdout', new_callable=io.StringIO):
+                        return w.main()
+
+                class MiBrokenTransport:
+                    def fetch(self, url, form=None):
+                        if '/MI_INDEX?' in url and '20261102' in url:
+                            return b'<html>Access Denied</html>', {
+                                'source_endpoint': url, 'fetched_at': '2026-11-02T18:20:00+08:00',
+                                'http_status': 403, 'content_type': 'text/html', 'error': 'Access Denied'}
+                        compact = m.urllib.parse.parse_qs(m.urllib.parse.urlparse(url).query)['date'][0]
+                        day = m.dt.datetime.strptime(compact, '%Y%m%d').date().isoformat()
+                        kind = 'MI_INDEX' if '/MI_INDEX?' in url else 'T86'
+                        raw = (mon_pair if day == mon else tue_pair)[kind]
+                        return raw, {'source_endpoint': url, 'fetched_at': day + 'T18:20:00+08:00',
+                                     'http_status': 200, 'error': None, 'bytes': len(raw),
+                                     'sha256': m.hashlib.sha256(raw).hexdigest()}
+
+                for hhmm in ('18:20', '18:50', '19:20', '19:50', '20:20'):
+                    self.assertEqual(run_cli(f'{mon}T{hhmm}:00+08:00', MiBrokenTransport()), 2)
+                    self.assertEqual(len(sent), 0)
+                self.assertEqual(run_cli(f'{mon}T20:50:00+08:00', MiBrokenTransport()), 2)
+                self.assertEqual(len(sent), 0 if disable_alert else 1)
+
+                if mon_stays_broken:
+                    for hhmm in ('18:20', '18:50', '19:20', '19:50', '20:20'):
+                        self.assertEqual(run_cli(f'{tue}T{hhmm}:00+08:00', MiBrokenTransport()), 2)
+                        self.assertEqual(len(sent), 0 if disable_alert else 1)
+                    self.assertEqual(run_cli(f'{tue}T20:50:00+08:00', MiBrokenTransport()), 2)
+                    expected_total = 0 if disable_alert else 2
+                else:
+                    self.assertEqual(run_cli(f'{tue}T18:20:00+08:00',
+                                             self.deterministic_transport({mon: mon_pair, tue: tue_pair})), 0)
+                    expected_total = 0 if disable_alert else 1
+                self.assertEqual(len(sent), expected_total)
+                self.assertLessEqual(len(sent), 2)
+
     def test_orphan_raw_different_from_official_archived_and_replaced(self):
         day = '2026-11-02'
         official = self.fake_pair(day)
@@ -1471,14 +1610,17 @@ class WeeklyRecoveryTests(unittest.TestCase):
                 raw_path = root / 'data-cache/twse/MI_INDEX-20261102.json'
                 raw_path.parent.mkdir(parents=True, exist_ok=True)
                 raw_path.write_bytes(orphan_bytes)
-                orphan_sha12 = m.hashlib.sha256(orphan_bytes).hexdigest()[:12]
-                orphan_backup = raw_path.with_name(f'{raw_path.name}.orphan-{orphan_sha12}')
+                orphan_sha = m.hashlib.sha256(orphan_bytes).hexdigest()
+                orphan_backup = root / 'state/orphans/twse' / f'MI_INDEX-20261102.json.{orphan_sha}'
 
                 res = w.collect(root, day, self.deterministic_transport({day: official}),
                                 now=m.dt.datetime.fromisoformat('2026-11-02T18:30:00+08:00'))
                 self.assertIsNone(res['error'])
                 self.assertTrue(orphan_backup.is_file())
                 self.assertEqual(orphan_backup.read_bytes(), orphan_bytes)
+                self.assertEqual(list((root / 'data-cache').rglob('*.orphan*')), [])
+                uploads = json.loads((root / 'state/uploads.json').read_text(encoding='utf-8'))
+                self.assertFalse(any('orphan' in k for k in uploads['pending']))
                 self.assertEqual(raw_path.read_bytes(), official['MI_INDEX'])
                 meta = json.loads(raw_path.with_name(raw_path.name + '.meta.json').read_bytes())
                 self.assertEqual(meta['sha256'], m.hashlib.sha256(official['MI_INDEX']).hexdigest())
@@ -1500,6 +1642,8 @@ class WeeklyRecoveryTests(unittest.TestCase):
         raw_path = root / 'data-cache/twse/MI_INDEX-20261102.json'
         raw_path.parent.mkdir(parents=True, exist_ok=True)
         raw_path.write_bytes(official['MI_INDEX'])
+        orphan_sha = m.hashlib.sha256(official['MI_INDEX']).hexdigest()
+        orphan_backup = root / 'state/orphans/twse' / f'MI_INDEX-20261102.json.{orphan_sha}'
 
         class Fail:
             def fetch(self, url, form=None):
@@ -1509,18 +1653,25 @@ class WeeklyRecoveryTests(unittest.TestCase):
 
         r1 = w.collect(root, day, Fail(), now=m.dt.datetime.fromisoformat('2026-11-02T20:50:00+08:00'))
         self.assertEqual(r1['error'], 'INCOMPLETE_TRADING_DAYS')
-        self.assertFalse(raw_path.with_name(raw_path.name + '.meta.json').exists())
+        self.assertTrue(orphan_backup.is_file())
+        self.assertEqual(orphan_backup.read_bytes(), official['MI_INDEX'])
+        self.assertFalse(raw_path.exists())
+        meta_path = raw_path.with_name(raw_path.name + '.meta.json')
+        self.assertTrue(meta_path.is_file())
+        self.assertEqual(json.loads(meta_path.read_bytes())['status'], 'final_failure')
         self.assertTrue((root / 'state/failures/twse/MI_INDEX-20261102.json.meta.json').is_file())
-        self.assertEqual(raw_path.read_bytes(), official['MI_INDEX'])
         self.assertFalse((root / 'data-cache/weekly').exists())
+        uploads = json.loads((root / 'state/uploads.json').read_text(encoding='utf-8'))
+        self.assertFalse(any('orphan' in k for k in uploads['pending']))
 
         r2 = w.collect(root, day, self.deterministic_transport({day: official}),
                        now=m.dt.datetime.fromisoformat('2026-11-03T18:30:00+08:00'))
         self.assertIsNone(r2['error'])
-        self.assertTrue(raw_path.with_name(raw_path.name + '.meta.json').is_file())
-        self.assertEqual(list(raw_path.parent.glob('*.orphan-*')), [])
+        self.assertTrue(meta_path.with_name(meta_path.name + '.superseded.json').is_file())
+        self.assertTrue((root / 'data-cache/weekly').exists())
+        self.assertEqual(list((root / 'data-cache').rglob('*.orphan*')), [])
 
-    def test_existing_meta_or_versioned_meta_invalid_stays_existing_mirror_invalid(self):
+    def test_existing_meta_invalid_stays_existing_mirror_invalid(self):
         day = '2026-11-02'
         official = self.fake_pair(day)
         raw = official['MI_INDEX']
@@ -1528,7 +1679,7 @@ class WeeklyRecoveryTests(unittest.TestCase):
             def fetch(self, *args, **kwargs):
                 raise AssertionError('MUST_NOT_REFETCH_WITH_EXISTING_META')
 
-        for case in ('primary_meta', 'versioned_meta'):
+        for case in ('wrong_sha_and_endpoint', 'corrupt_meta_json'):
             with self.subTest(case=case):
                 root = self.base / f'invalid-{case}'
                 raw_path = root / 'data-cache/twse/MI_INDEX-20261102.json'
@@ -1540,15 +1691,13 @@ class WeeklyRecoveryTests(unittest.TestCase):
                 w.mirror.record(root / 'data-cache', 'twse/T86-20261102.json', t86_raw, {
                     'source_endpoint': t86_url, 'fetched_at': '2026-11-02T18:30:00+08:00',
                     'http_status': 200, 'error': None, 'data_date': day, 'date_label': m.label(day)})
-                bad_meta = {'source_endpoint': 'wrong', 'fetched_at': '2026-11-02T18:30:00+08:00',
-                            'bytes': len(raw), 'sha256': '0' * 64, 'error': None}
-                if case == 'primary_meta':
-                    meta_path = raw_path.with_name(raw_path.name + '.meta.json')
+                meta_path = raw_path.with_name(raw_path.name + '.meta.json')
+                if case == 'wrong_sha_and_endpoint':
+                    bad_meta = {'source_endpoint': 'wrong', 'fetched_at': '2026-11-02T18:30:00+08:00',
+                                'bytes': len(raw), 'sha256': '0' * 64, 'error': None}
+                    meta_path.write_text(json.dumps(bad_meta), encoding='utf-8')
                 else:
-                    rendered = json.dumps(bad_meta).encode()
-                    sha = m.hashlib.sha256(rendered).hexdigest()
-                    meta_path = raw_path.with_name(f'{raw_path.name}.meta-sha256-{sha}.json')
-                meta_path.write_text(json.dumps(bad_meta), encoding='utf-8')
+                    meta_path.write_bytes(b'{broken')
                 res = w.collect(root, day, Deny(),
                                 now=m.dt.datetime.fromisoformat('2026-11-02T18:30:00+08:00'))
                 self.assertEqual(res['error'], 'INCOMPLETE_TRADING_DAYS')
