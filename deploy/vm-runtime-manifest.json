@@ -331,7 +331,7 @@
     },
     {
       "path": "podcast/tools/build-ambush-data.mjs",
-      "sha256": "cbdef52b2e7d59998ab76198f2a90c7526c14438954a3359e157acb552d6c005"
+      "sha256": "789825fa6a48bdb69f5e9c6ce90e5b504e88331bfe7031a283ae2696c9462a09"
     },
     {
       "path": "podcast/tools/build-ambush-data.py",
@@ -743,7 +743,7 @@
     },
     {
       "path": "podcast/tools/lib/ambush-data/fetch.mjs",
-      "sha256": "24878ef44f4b54688012d126349ca78a662715436d0bf6d5492562c651885552"
+      "sha256": "05cffa487033de4f59d43be2d0bc7c37a5b693ef6e14d727c267f5b6638cb7e3"
     },
     {
       "path": "podcast/tools/lib/ambush-data/format.mjs",
@@ -751,11 +751,11 @@
     },
     {
       "path": "podcast/tools/lib/ambush-data/parsers.mjs",
-      "sha256": "471180a154dbb01dec8633174a76d12717d153a0138b7e7cca12b41e8198aa52"
+      "sha256": "d3015c7b1e61bdd6f6af763a35bd103130cc7b4d90204737203dcdc03bc802b4"
     },
     {
       "path": "podcast/tools/lib/ambush-data/tables.mjs",
-      "sha256": "24140c3329d1aff6c318637a7e183f7c27da75a87d9a5c99cb82a5790d582cf4"
+      "sha256": "34550ee865b2739027aaab7b1c0349ddc77647897574e39bfde6c13c01df26af"
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",

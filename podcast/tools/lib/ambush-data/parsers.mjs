@@ -39,12 +39,14 @@ export function isRecord(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v)
 }
 
+const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true })
+
 /**
- * @param {Buffer} raw
+ * @param {Buffer | Uint8Array} raw
  * @returns {unknown}
  */
 export function parseJsonUtf8(raw) {
-  return JSON.parse(raw.toString('utf8'))
+  return JSON.parse(UTF8_STRICT.decode(raw))
 }
 
 /**
@@ -67,6 +69,7 @@ function pyRepr(v) {
  * @returns {{ years: Set<number>, closed: Set<string> }}
  */
 export function parseTwseHolidays(raw) {
+  UTF8_STRICT.decode(raw)
   const cal = parseResearchMainlineTradingCalendar(raw)
   return {
     years: new Set(cal.years),
@@ -94,11 +97,14 @@ export function parseTwseMiIndex(raw, expectedDate) {
   const iCode = colIndex(fields, '證券代號')
   const iName = colIndex(fields, '證券名稱')
   const iClose = colIndex(fields, '收盤價')
+  const minLen = Math.max(iCode, iName, iClose) + 1
 
   /** @type {Map<string, QuoteEntry>} */
   const out = new Map()
   for (const r of t.data) {
-    if (!Array.isArray(r)) continue
+    if (!Array.isArray(r) || r.length < minLen) {
+      throw new Error(`上市收盤資料列格式或欄數不合：${expectedDate}`)
+    }
     out.set(String(r[iCode] ?? '').trim(), [
       String(r[iName] ?? '').trim(),
       dec(r[iClose]),
@@ -131,11 +137,14 @@ export function parseTpexQuotes(raw, expectedDate) {
   const iCode = colIndex(fields, '代號')
   const iName = colIndex(fields, '名稱')
   const iClose = colIndex(fields, '收盤')
+  const minLen = Math.max(iCode, iName, iClose) + 1
 
   /** @type {Map<string, QuoteEntry>} */
   const out = new Map()
   for (const r of t.data) {
-    if (!Array.isArray(r)) continue
+    if (!Array.isArray(r) || r.length < minLen) {
+      throw new Error(`上櫃收盤資料列格式或欄數不合：${expectedDate}`)
+    }
     out.set(String(r[iCode] ?? '').trim(), [
       String(r[iName] ?? '').trim(),
       dec(r[iClose]),
@@ -162,8 +171,8 @@ export function parseTwseT86(raw, expectedDate) {
   if (b.date !== ymd(expectedDate)) {
     throw new Error(`T86 日期不符：回 ${pyRepr(b.date)}，要 ${expectedDate}`)
   }
-  const rows = Array.isArray(b.data) ? b.data : []
-  if (rows.length === 0) {
+  const rows = b.data
+  if (!Array.isArray(rows) || rows.length === 0) {
     throw new Error(`T86 資料是空的：${expectedDate}`)
   }
   const fields = Array.isArray(b.fields) ? b.fields.map(String) : []
@@ -172,11 +181,14 @@ export function parseTwseT86(raw, expectedDate) {
   const iT = colIndex(fields, '投信買賣超股數')
   const iD = colIndex(fields, '自營商買賣超股數')
   const iTot = colIndex(fields, '三大法人買賣超股數')
+  const minLen = Math.max(0, iF1, iF2, iT, iD, iTot) + 1
 
   /** @type {Map<string, FlowEntry>} */
   const out = new Map()
   for (const r of rows) {
-    if (!Array.isArray(r)) continue
+    if (!Array.isArray(r) || r.length < minLen) {
+      throw new Error(`T86 資料列格式或欄數不合：${expectedDate}`)
+    }
     const f1 = dec(r[iF1])
     const f2 = dec(r[iF2])
     const tr = dec(r[iT])
@@ -212,18 +224,20 @@ export function parseTpexInsti(raw, expectedDate) {
     throw new Error(`上櫃法人無表格：${expectedDate}`)
   }
   const fields = Array.isArray(t.fields) ? t.fields : []
-  const rows = Array.isArray(t.data) ? t.data : []
+  const rows = t.data
   if (fields.length !== 24 || !String(fields[23] ?? '').startsWith('三大法人')) {
     throw new Error(`上櫃法人欄位格式改變：${fields.length} 欄`)
   }
-  if (rows.length === 0) {
+  if (!Array.isArray(rows) || rows.length === 0) {
     throw new Error(`上櫃法人資料是空的：${expectedDate}`)
   }
 
   /** @type {Map<string, FlowEntry>} */
   const out = new Map()
   for (const r of rows) {
-    if (!Array.isArray(r)) continue
+    if (!Array.isArray(r) || r.length < 24) {
+      throw new Error(`上櫃法人資料列格式或欄數不合：${expectedDate}`)
+    }
     const fr = dec(r[10])
     const tr = dec(r[13])
     const dl = dec(r[22])
@@ -275,7 +289,8 @@ export function parseTwseExDone(raw, expS, expE, d0, d1, { replay = false } = {}
   if (replay) {
     const data = isRecord(obj) && Array.isArray(obj.data) ? obj.data : []
     for (const r of data) {
-      if (!Array.isArray(r) || r.length <= 1) continue
+      if (!Array.isArray(r)) throw new Error('TWT49U 資料列非陣列')
+      if (r.length <= 1) continue
       const d = parseRocDate(r[0])
       if (d && d > d0 && d <= d1) {
         exw.set(String(r[1] ?? '').trim(), d)
@@ -313,7 +328,8 @@ export function parseTwseExDone(raw, expS, expE, d0, d1, { replay = false } = {}
       throw new Error('TWT49U stat=OK 但 fields/data 不合法')
     }
     for (const r of obj.data) {
-      if (!Array.isArray(r) || r.length <= 1) continue
+      if (!Array.isArray(r)) throw new Error('TWT49U 資料列非陣列')
+      if (r.length <= 1) continue
       const d = parseRocDate(r[0])
       if (d && d > d0 && d <= d1) {
         exw.set(String(r[1] ?? '').trim(), d)

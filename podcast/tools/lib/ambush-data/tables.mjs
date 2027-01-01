@@ -416,8 +416,11 @@ export function assembleOutputs(ctx) {
 
   if (isRecord(exL)) {
     try {
+      if (exL.data !== undefined && exL.data !== null && !Array.isArray(exL.data)) {
+        throw new Error('上市除權息預告 data 非陣列')
+      }
       for (const r of Array.isArray(exL.data) ? exL.data : []) {
-        if (!Array.isArray(r)) continue
+        if (!Array.isArray(r)) throw new Error('上市除權息預告列非陣列')
         const d = r.length > 7 ? parseRocDate(r[0]) : null
         const c = r.length > 1 ? String(r[1] ?? '').trim() : ''
         if (d && windowSet.has(d) && co.has(c)) {

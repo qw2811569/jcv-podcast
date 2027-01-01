@@ -15,6 +15,7 @@ import {
   computeDates,
   MOPS_CONF_URL,
   MOPS_INC_URL,
+  parseCliArgs,
   refetchAmbushData,
   TPEX_DISPOSAL,
   TPEX_EX,
@@ -50,12 +51,23 @@ import {
   compareTuple,
   fileMtimeIso,
   formatTaipeiIso,
+  latestQuarterFor,
   parseRocDate,
   parseRocYm,
   pyJsonDumps,
   serializeCsv,
   taipeiDateIso,
 } from './lib/ambush-data/format.mjs'
+import { defaultFetcher } from './lib/ambush-data/fetch.mjs'
+import {
+  parseJsonUtf8,
+  parseTpexInsti,
+  parseTpexQuotes,
+  parseTwseExDone,
+  parseTwseHolidays,
+  parseTwseMiIndex,
+  parseTwseT86,
+} from './lib/ambush-data/parsers.mjs'
 import { rule } from './lib/shared-rules.mjs'
 import { DEFAULT_AMBUSH_DATA_BUILDER_REL } from './lib/research-mainline-writer-picks.mjs'
 
@@ -562,14 +574,27 @@ test('5. Refetch polling window (16:17–16:31, 16:45 cutoff, SKIPPED/NOT_READY,
     nowTaipei: () => new Date('2026-12-24T16:00:00+08:00'),
   })
 
-  // Past 16:45 -> SKIPPED (null)
-  const skipped = await refetchAmbushData({
-    firstDir: v1Dir, outDir: path.join(root, 'out-skip'), cacheDir: path.join(root, 'cache'),
+  // Past 16:45 -> SKIPPED (null) with zero fetch calls; exact 16:45:00 still runs single-shot (1 call)
+  for (const iso of ['2026-12-24T16:45:01+08:00', '2026-12-24T16:46:00+08:00']) {
+    let skipCalls = 0
+    const skipped = await refetchAmbushData({
+      firstDir: v1Dir, outDir: path.join(root, 'out-skip'), cacheDir: path.join(root, 'cache'),
+      holidayFiles: [H2026, H2027], episode: 'EP99',
+      fetcher: () => { skipCalls += 1; throw new Error('must not fetch after 16:45') },
+      sleep: () => {}, nowTaipei: () => new Date(iso),
+    })
+    assert.equal(skipped, null)
+    assert.equal(skipCalls, 0, `expected 0 fetches at ${iso}`)
+  }
+  let boundaryCalls = 0
+  const atCutoff = await refetchAmbushData({
+    firstDir: v1Dir, outDir: path.join(root, 'out-at-1645'), cacheDir: path.join(root, 'cache'),
     holidayFiles: [H2026, H2027], episode: 'EP99',
-    fetcher: () => { throw new Error('must not fetch after 16:45') },
-    sleep: () => {}, nowTaipei: () => new Date('2026-12-24T16:46:00+08:00'),
+    fetcher: () => { boundaryCalls += 1; throw new Error('not published') },
+    sleep: () => {}, nowTaipei: () => new Date('2026-12-24T16:45:00+08:00'),
   })
-  assert.equal(skipped, null)
+  assert.equal(atCutoff, null)
+  assert.equal(boundaryCalls, 1)
 
   // Always failing -> NOT_READY (null) after polling grid
   let attempts = 0
@@ -789,4 +814,205 @@ test('7. Parity for TWT49U corrupted non-key headers and falsy numeric revenue n
   assert.match(row9998B, /11月營收備註：0/u)
   assert.doesNotMatch(row9997B, /月營收備註/u)
   assert.match(row9996B, /11月營收備註：產線擴充/u)
+})
+
+test('8. Round-1 review fixes: short/malformed rows, strict UTF-8, idle timeout, parseArgs, quarter boundaries', async (t) => {
+  const root = mkTempDir(t, 'jp114-r1-')
+
+  // (1) Short rows and non-array rows fail instead of being silently skipped
+  const t86Fields = ['證券代號', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數']
+  assert.throws(() => parseTwseT86(Buffer.from(JSON.stringify({
+    stat: 'OK', date: '20261224', fields: t86Fields,
+    data: [['9999', '1000', '0', '0', '0', '1000'], ['9998', '2500', '0', '0', '0']],
+  })), '2026-12-24'))
+  assert.throws(() => parseTwseT86(Buffer.from(JSON.stringify({
+    stat: 'OK', date: '20261224', fields: t86Fields,
+    data: [['9999', '1000', '0', '0', '0', '1000'], { bad: true }],
+  })), '2026-12-24'))
+
+  const tpexInstiFields = Array(24).fill('x'); tpexInstiFields[23] = '三大法人合計'
+  const goodInsti = Array(24).fill('0'); goodInsti[0] = '9997'; goodInsti[10] = '1000'; goodInsti[23] = '1000'
+  assert.throws(() => parseTpexInsti(Buffer.from(JSON.stringify({
+    date: '20261224', tables: [{ fields: tpexInstiFields, data: [goodInsti, goodInsti.slice(0, 23)] }],
+  })), '2026-12-24'))
+  assert.throws(() => parseTpexInsti(Buffer.from(JSON.stringify({
+    date: '20261224', tables: [{ fields: tpexInstiFields, data: [goodInsti, 123] }],
+  })), '2026-12-24'))
+
+  assert.throws(() => parseTwseMiIndex(Buffer.from(JSON.stringify({
+    date: '20261224',
+    tables: [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '收盤價'], data: [['9999', '測試甲', '100'], ['9998', '測試乙']] }],
+  })), '2026-12-24'))
+  assert.throws(() => parseTwseMiIndex(Buffer.from(JSON.stringify({
+    date: '20261224',
+    tables: [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '收盤價'], data: [['9999', '測試甲', '100'], {}] }],
+  })), '2026-12-24'))
+
+  assert.throws(() => parseTpexQuotes(Buffer.from(JSON.stringify({
+    date: '20261224',
+    tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: [['9997', '測試丙', '50'], ['9996', '測試丁']] }],
+  })), '2026-12-24'))
+  assert.throws(() => parseTpexQuotes(Buffer.from(JSON.stringify({
+    date: '20261224',
+    tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: [['9997', '測試丙', '50'], 'bad'] }],
+  })), '2026-12-24'))
+
+  // TWT49U: non-array row throws, 1-element array row skips (matching Python)
+  assert.throws(() => parseTwseExDone(Buffer.from(JSON.stringify({
+    stat: 'OK', strDate: '20261219', endDate: '20261224',
+    fields: ['資料日期', '股票代號'], data: [{}],
+  })), '20261219', '20261224', '2026-12-18', '2026-12-24'))
+  assert.equal(parseTwseExDone(Buffer.from(JSON.stringify({
+    stat: 'OK', strDate: '20261219', endDate: '20261224',
+    fields: ['資料日期', '股票代號'], data: [['115年12月22日']],
+  })), '20261219', '20261224', '2026-12-18', '2026-12-24').size, 0)
+
+  // Full JS vs Python parity: T86 mixes valid 9999 with short 9998 row -> entire day fails, no fabricated 0
+  const fxShort = makeSyntheticPayloadMap({
+    d0: '2026-12-18', d1: '2026-12-24',
+    weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+    windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+  })
+  fxShort.map.set(TWSE_T86.replace('{ymd}', '20261224'), Buffer.from(JSON.stringify({
+    stat: 'OK', date: '20261224', fields: t86Fields,
+    data: [['9999', '1000', '0', '0', '0', '1000'], ['9998', '2500', '0', '0', '0']],
+  })))
+  fxShort.map.set(TWSE_EX_NEXT, Buffer.from(JSON.stringify({
+    stat: 'OK', date: '20261224', data: [123],
+  })))
+  const pyS = path.join(root, 'py-s')
+  const jsS = path.join(root, 'js-s')
+  runPyBuild(pyS, path.join(root, 'py-s-raw'), path.join(root, 'py-s-cache'), '2026-12-25', fxShort)
+  const mJs = await buildAmbushData({
+    airDate: '2026-12-25', outDir: jsS, rawDir: path.join(root, 'js-s-raw'), cacheDir: path.join(root, 'js-s-cache'),
+    holidayFiles: [H2026, H2027], episode: 'EP99', feedNumber: 1,
+    fetcher: makeJsFetcher(fxShort), sleep: () => {}, nowTaipei: () => new Date('2026-12-25T16:10:00+08:00'),
+  })
+  const mPy = JSON.parse(fs.readFileSync(path.join(pyS, '6-選股料-0-資料說明.json'), 'utf8'))
+  assert.equal(mPy.institutional_complete, false)
+  assert.equal(mJs.institutional_complete, false)
+  assert.equal(mPy.sources.find((s) => s['欄位'] === '上市三大法人 2026-12-24')?.['狀態'], 'failed')
+  assert.equal(mJs.sources.find((s) => s['欄位'] === '上市三大法人 2026-12-24')?.['狀態'], 'failed')
+  assert.equal(mPy.sources.find((s) => s['欄位'] === '上市除權息預告')?.['狀態'], 'failed')
+  assert.equal(mJs.sources.find((s) => s['欄位'] === '上市除權息預告')?.['狀態'], 'failed')
+  assert.deepEqual(
+    fs.readFileSync(path.join(jsS, '6-選股料-1-全市場.csv')),
+    fs.readFileSync(path.join(pyS, '6-選股料-1-全市場.csv')),
+  )
+
+  // (2) Strict UTF-8 JSON decoding rejects invalid 0xff byte
+  const badUtf8 = Buffer.concat([Buffer.from('{"a":"'), Buffer.from([0xff]), Buffer.from('"}')])
+  assert.throws(() => parseJsonUtf8(badUtf8))
+  assert.throws(() => parseTwseMiIndex(badUtf8, '2026-12-24'))
+  assert.throws(() => parseTwseHolidays(badUtf8))
+
+  // (3) Idle-read timeout resets on each received chunk and aborts when stalled (body or headers)
+  const origFetch = globalThis.fetch
+  const enc = new TextEncoder()
+  globalThis.fetch = async (url, init) => {
+    const signal = init?.signal
+    const u = String(url)
+    if (u.endsWith('/hang')) {
+      return new Promise((_resolve, reject) => {
+        const tm = setTimeout(() => reject(new Error('unexpected finish')), 500)
+        signal?.addEventListener('abort', () => {
+          clearTimeout(tm)
+          reject(new Error('aborted'))
+        }, { once: true })
+      })
+    }
+    if (u.endsWith('/chunked')) {
+      const stream = new ReadableStream({
+        start(ctrl) {
+          let i = 0
+          const iv = setInterval(() => {
+            i += 1
+            ctrl.enqueue(enc.encode(`c${i}`))
+            if (i === 4) {
+              clearInterval(iv)
+              ctrl.close()
+            }
+          }, 60)
+          signal?.addEventListener('abort', () => {
+            clearInterval(iv)
+            ctrl.error(new Error('aborted'))
+          }, { once: true })
+        },
+      })
+      return new Response(stream, { status: 200 })
+    }
+    const stream = new ReadableStream({
+      start(ctrl) {
+        ctrl.enqueue(enc.encode('first'))
+        const tm = setTimeout(() => {
+          ctrl.enqueue(enc.encode('late'))
+          ctrl.close()
+        }, 500)
+        signal?.addEventListener('abort', () => {
+          clearTimeout(tm)
+          ctrl.error(new Error('aborted'))
+        }, { once: true })
+      },
+    })
+    return new Response(stream, { status: 200 })
+  }
+  try {
+    const okBuf = await defaultFetcher('https://example.invalid/chunked', { timeout: 0.15 })
+    assert.equal(okBuf.toString('utf8'), 'c1c2c3c4')
+    await assert.rejects(() => defaultFetcher('https://example.invalid/stall', { timeout: 0.12 }), /timed out/i)
+    await assert.rejects(() => defaultFetcher('https://example.invalid/hang', { timeout: 0.1 }), /timed out/i)
+  } finally {
+    globalThis.fetch = origFetch
+  }
+
+  // (4) CLI parseArgs supports both --flag=value and --flag value; errors exit 2 with STOPPED:
+  const eqParsed = parseCliArgs([
+    '--air-date=2027-01-01', '--out=/tmp/o', '--holidays=a.json', '--holidays', 'b.json',
+    '--feed-number=2', '--timeout=12.5', '--spacing', '1.5',
+  ])
+  assert.equal(eqParsed.airDate, '2027-01-01')
+  assert.equal(eqParsed.out, '/tmp/o')
+  assert.deepEqual(eqParsed.holidays, ['a.json', 'b.json'])
+  assert.equal(eqParsed.feedNumber, 2)
+  assert.equal(eqParsed.timeout, 12.5)
+  assert.equal(eqParsed.spacing, 1.5)
+  for (const badArgv of [
+    ['--air-date=2026-12-24', `--out=${path.join(root, 'eq-bad')}`],
+    ['--air-date=2027-01-01', `--out=${path.join(root, 'unk')}`, '--unknown-flag'],
+    ['--air-date=2027-01-01'],
+  ]) {
+    const r = spawnSync(process.execPath, [JS_BUILDER, ...badArgv], { encoding: 'utf8' })
+    assert.equal(r.status, 2, `expected exit 2 for ${badArgv.join(' ')}`)
+    assert.match(r.stderr, /^STOPPED:/u)
+  }
+
+  // (5) Quarter switch boundaries and full 365-day parity vs Python latest_quarter_for
+  const boundaries = [
+    ['2026-03-31', [2025, 3]],
+    ['2026-04-01', [2025, 4]],
+    ['2026-05-15', [2025, 4]],
+    ['2026-05-16', [2026, 1]],
+    ['2026-08-14', [2026, 1]],
+    ['2026-08-15', [2026, 2]],
+    ['2026-11-14', [2026, 2]],
+    ['2026-11-15', [2026, 3]],
+  ]
+  for (const [d, expected] of boundaries) {
+    assert.deepEqual(latestQuarterFor(d), expected, `boundary ${d}`)
+  }
+  const pyYear = pyEvalJson(`
+import datetime as dt, importlib.util, json
+spec = importlib.util.spec_from_file_location('b', ${JSON.stringify(PY_BUILDER)})
+mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+d = dt.date(2026, 1, 1)
+out = []
+while d.year == 2026:
+    out.append([d.isoformat(), list(mod.latest_quarter_for(d.isoformat()))])
+    d += dt.timedelta(days=1)
+print(json.dumps(out))
+`)
+  assert.equal(pyYear.length, 365)
+  for (const [d, expected] of pyYear) {
+    assert.deepEqual(latestQuarterFor(d), expected, `year parity ${d}`)
+  }
 })

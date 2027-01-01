@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 import { sha256, ymd } from './lib/market-fetch.mjs'
 import { rule, SHARED_RULES } from './lib/shared-rules.mjs'
 import { defaultFetcher, saveBytes, UA } from './lib/ambush-data/fetch.mjs'
@@ -235,7 +236,7 @@ export function computeDates(airDateStr, closedDates) {
  */
 function loadV1Sources(firstDir, cacheRoot, holidayFiles = null) {
   const metaPath = path.join(firstDir, '6-選股料-0-資料說明.json')
-  const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'))
+  const meta = parseJsonUtf8(fs.readFileSync(metaPath))
   if (!isRecord(meta) || meta.schema !== AMBUSH_DATA_SCHEMA) {
     throw new Error(`第一版資料說明 schema 不是 ${AMBUSH_DATA_SCHEMA}`)
   }
@@ -1529,54 +1530,14 @@ export async function refetchAmbushData(opts) {
  * @param {readonly string[]} argv
  */
 export function parseCliArgs(argv) {
-  /** @type {{
-   *   airDate: string,
-   *   out: string,
-   *   refetchFrom: string | null,
-   *   rawDir: string | null,
-   *   cacheDir: string | null,
-   *   holidays: string[],
-   *   episode: string | null,
-   *   feedNumber: number,
-   *   deadlineSeconds: number,
-   *   spacing: number,
-   *   mopsSpacing: number,
-   *   timeout: number,
-   *   mopsTimeout: number,
-   * }} */
-  const out = {
-    airDate: '',
-    out: '',
-    refetchFrom: null,
-    rawDir: null,
-    cacheDir: null,
-    holidays: [],
-    episode: null,
-    feedNumber: 1,
-    deadlineSeconds: 0.0,
-    spacing: 3.0,
-    mopsSpacing: 8.0,
-    timeout: 30.0,
-    mopsTimeout: 90.0,
-  }
-
   /**
-   * @param {number} i
+   * @param {string | undefined} raw
    * @param {string} flag
-   * @returns {string}
-   */
-  const need = (i, flag) => {
-    const v = argv[i]
-    if (v === undefined) throw new Error(`argument ${flag}: expected one argument`)
-    return v
-  }
-
-  /**
-   * @param {string} raw
-   * @param {string} flag
+   * @param {number} fallback
    * @returns {number}
    */
-  const flt = (raw, flag) => {
+  const flt = (raw, flag, fallback) => {
+    if (raw === undefined) return fallback
     const n = Number(raw)
     if (!raw.trim() || !Number.isFinite(n)) {
       throw new Error(`argument ${flag}: invalid float value: ${raw}`)
@@ -1584,32 +1545,55 @@ export function parseCliArgs(argv) {
     return n
   }
 
-  for (let i = 0; i < argv.length; i += 1) {
-    const a = argv[i] ?? ''
-    if (a === '--air-date') out.airDate = need(++i, a)
-    else if (a === '--out') out.out = need(++i, a)
-    else if (a === '--refetch-from') out.refetchFrom = need(++i, a)
-    else if (a === '--raw-dir') out.rawDir = need(++i, a)
-    else if (a === '--cache-dir') out.cacheDir = need(++i, a)
-    else if (a === '--holidays') out.holidays.push(need(++i, a))
-    else if (a === '--episode') out.episode = need(++i, a)
-    else if (a === '--feed-number') {
-      const n = Number(need(++i, a))
-      if (n !== 1 && n !== 2) {
-        throw new Error(`argument --feed-number: invalid choice: ${n} (choose from 1, 2)`)
-      }
-      out.feedNumber = n
-    } else if (a === '--deadline-seconds') out.deadlineSeconds = flt(need(++i, a), a)
-    else if (a === '--spacing') out.spacing = flt(need(++i, a), a)
-    else if (a === '--mops-spacing') out.mopsSpacing = flt(need(++i, a), a)
-    else if (a === '--timeout') out.timeout = flt(need(++i, a), a)
-    else if (a === '--mops-timeout') out.mopsTimeout = flt(need(++i, a), a)
-    else throw new Error(`unrecognized arguments: ${a}`)
+  const { values } = parseArgs({
+    args: [...argv],
+    strict: true,
+    allowPositionals: false,
+    options: {
+      'air-date': { type: 'string' },
+      out: { type: 'string' },
+      'refetch-from': { type: 'string' },
+      'raw-dir': { type: 'string' },
+      'cache-dir': { type: 'string' },
+      holidays: { type: 'string', multiple: true },
+      episode: { type: 'string' },
+      'feed-number': { type: 'string' },
+      'deadline-seconds': { type: 'string' },
+      spacing: { type: 'string' },
+      'mops-spacing': { type: 'string' },
+      timeout: { type: 'string' },
+      'mops-timeout': { type: 'string' },
+    },
+  })
+
+  if (!values['air-date']) throw new Error('the following arguments are required: --air-date')
+  if (!values.out) throw new Error('the following arguments are required: --out')
+
+  let feedNumber = 1
+  if (values['feed-number'] !== undefined) {
+    const rawFeed = values['feed-number']
+    const n = Number(rawFeed)
+    if (!rawFeed.trim() || !Number.isInteger(n) || (n !== 1 && n !== 2)) {
+      throw new Error(`argument --feed-number: invalid choice: ${rawFeed} (choose from 1, 2)`)
+    }
+    feedNumber = n
   }
 
-  if (!out.airDate) throw new Error('the following arguments are required: --air-date')
-  if (!out.out) throw new Error('the following arguments are required: --out')
-  return out
+  return {
+    airDate: values['air-date'],
+    out: values.out,
+    refetchFrom: values['refetch-from'] ?? null,
+    rawDir: values['raw-dir'] ?? null,
+    cacheDir: values['cache-dir'] ?? null,
+    holidays: values.holidays ?? [],
+    episode: values.episode ?? null,
+    feedNumber,
+    deadlineSeconds: flt(values['deadline-seconds'], '--deadline-seconds', 0.0),
+    spacing: flt(values.spacing, '--spacing', 3.0),
+    mopsSpacing: flt(values['mops-spacing'], '--mops-spacing', 8.0),
+    timeout: flt(values.timeout, '--timeout', 30.0),
+    mopsTimeout: flt(values['mops-timeout'], '--mops-timeout', 90.0),
+  }
 }
 
 /**
