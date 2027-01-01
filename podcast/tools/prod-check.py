@@ -797,7 +797,8 @@ class Audit:
                     if not md_path or not nonempty(md_path):
                         target_issues.append(f'{target_str} 缺名單 MD')
                         continue
-                    doc = data(json_path)
+                    raw_text = read(json_path)
+                    doc = {} if '\ufffd' in raw_text else decode(raw_text)
                     if not doc:
                         target_issues.append(f'{target_str} 名單 JSON 無法讀取')
                         continue
@@ -810,7 +811,8 @@ class Audit:
                         continue
                     complete_dates.append(expected)
                 elif json_path and md_path and nonempty(json_path) and nonempty(md_path):
-                    doc = data(json_path)
+                    raw_text = read(json_path)
+                    doc = {} if '\ufffd' in raw_text else decode(raw_text)
                     raw_base = doc.get('基準日')
                     base = iso_day(raw_base)
                     if base and raw_base == day_str and pair_day == base and base <= expected:
@@ -840,6 +842,8 @@ class Audit:
             settled_dates = []
             if nonempty(grades_path):
                 for line in read(grades_path, 8 << 20).splitlines():
+                    if '\ufffd' in line:
+                        continue
                     row = decode(line)
                     raw_settled = row.get('結算日')
                     if raw_settled == grade_str:

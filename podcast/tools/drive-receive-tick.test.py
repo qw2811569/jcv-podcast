@@ -1142,5 +1142,39 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertEqual(raw_url.returncode,1)
             raw_errs=json.loads(raw_url.stdout)['errors']
             self.assertTrue(any(e['code']=='CATALYST' and '催化出處' in e['field'] for e in raw_errs),raw_errs)
+            # Round 9 Major 1: short row 3 must not shift row 4's error index
+            r9_review=(
+                '## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n'
+                '- 空手原因：沒有合適標的\n### 候選池\n'
+                '|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+                '|---|---|---|---|---|---|---|\n'
+                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+                '|9997|假股丙|上市|同一條供應鏈|是|1%|\n'
+                '|9996|假股丁|上市|同一條供應鏈|是|待補|先觀察|\n'
+            )
+            out_r9=run_fmt(3,'2027-01-08',r9_review)
+            self.assertEqual(out_r9['status'],'FORMAT_ERROR',out_r9)
+            self.assertEqual(out_r9['count'],2,out_r9)
+            self.assertIn('候選池第 3 列',out_r9['message'])
+            self.assertIn('候選池[4].這週漲跌',out_r9['message'])
+            # Round 9 Minor 1: lock JS groupErrors dedupe (same code, field, expected; different got -> both kept)
+            ft_got=podcast/'diff-got.py'
+            got_errs=[{'code':'FORMAT','field':'候選池列','got':'6 欄','expected':'7 欄'},
+                      {'code':'FORMAT','field':'候選池列','got':'5 欄','expected':'7 欄'}]
+            ft_got.write_text('import sys\nprint('+repr(json.dumps({'ok':False,'errors':got_errs,'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False))+')\nsys.exit(1)\n')
+            d4=rec/ep/'r4'; d4.mkdir(parents=True,exist_ok=True)
+            raw4=b'placeholder'
+            (d4/'candidate-review.md').write_bytes(raw4)
+            (d4/'receipt.json').write_text(json.dumps({'episode':ep,'revision':4,'complete':False,'files':[
+                {'name':'candidate-review.md','path':str(d4/'candidate-review.md'),'bytes':len(raw4),'sha256':hashlib.sha256(raw4).hexdigest()}
+            ]}))
+            p_got=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                  '--episode',ep,'--revision','4','--air-date','2027-01-08',
+                                  '--checker-tool',str(ft_got.relative_to(podcast))],capture_output=True,text=True,check=True)
+            out_got=json.loads(p_got.stdout)
+            self.assertEqual(out_got['count'],2,out_got)
+            self.assertIn('6 欄',out_got['message'])
+            self.assertIn('5 欄',out_got['message'])
 
 if __name__ == '__main__': unittest.main()
