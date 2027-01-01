@@ -178,7 +178,7 @@ out.mkdir(parents=True, exist_ok=True)
 (out / '6-選股料-0-先看說明.md').write_text(f'# ambush data {last_close}\\n', encoding='utf-8')
 files_meta = {}
 for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選股料-2-下週事件.csv'), ('financials', '6-選股料-3-財報.csv'), ('news', '6-選股料-4-重大公告.csv')]:
-    raw = ('code,name\\n9901,測試甲\\n9902,測試乙\\n').encode('utf-8')
+    raw = ('code,name\\n9991,測試甲\\n9992,測試乙\\n').encode('utf-8')
     (out / name).write_bytes(raw)
     files_meta[key] = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': 2}
 manifest = {
@@ -223,12 +223,12 @@ review_text = pathlib.Path(args.review).read_text(encoding='utf-8')
 result_kind = '空手' if '空手' in mode or '空手測試' in review_text else '選股'
 owner_ok = None if mode == 'pending-owner' else '2027-01-01 17:30'
 pool = [
-    {'code': '9901', 'name': '測試甲', 'market': '上市', 'route': '下週有法說或公告', 'fully_researched': '是', 'week_change_pct': -1.0, 'reason': '假測試理由一'},
-    {'code': '9902', 'name': '測試乙', 'market': '上櫃', 'route': '同一條供應鏈', 'fully_researched': '是', 'week_change_pct': -3.5, 'reason': '假測試理由二'},
+    {'code': '9991', 'name': '測試甲', 'market': '上市', 'route': '下週有法說或公告', 'fully_researched': '是', 'week_change_pct': -1.0, 'reason': '假測試理由一'},
+    {'code': '9992', 'name': '測試乙', 'market': '上櫃', 'route': '同一條供應鏈', 'fully_researched': '是', 'week_change_pct': -3.5, 'reason': '假測試理由二'},
 ]
 picks = [] if result_kind == '空手' else [
     {
-        'code': '9901', 'name': '測試甲', 'market': '上市',
+        'code': '9991', 'name': '測試甲', 'market': '上市',
         'prev_close_date': '2026-12-24', 'prev_close': 100.0,
         'last_close_date': '2026-12-31', 'last_close': 99.0,
         'week_change_pct': -1.0, 'price_lane': '安靜',
@@ -237,13 +237,13 @@ picks = [] if result_kind == '空手' else [
         'same_quarter_last_year': '營收 +2%',
         'catalyst': '法說會',
         'catalyst_date': '2027-01-06',
-        'catalyst_url': 'https://example.com/mops/9901',
-        'peer_comparison': '優於 9902 測試乙',
+        'catalyst_url': 'https://example.com/mops/9991',
+        'peer_comparison': '優於 9992 測試乙',
         'invalidation': '跌破季線',
     }
 ]
 if 'r1' in review_text and picks:
-    picks[0]['code'] = '9902'
+    picks[0]['code'] = '9992'
     picks[0]['name'] = '測試乙'
     picks[0]['market'] = '上櫃'
     picks[0]['prev_close'] = 200.0
@@ -367,8 +367,8 @@ function makeV4IssuanceObj({
       verifier_tool_sha256: verifierToolSha256,
     },
     candidate_pool: [
-      { stock_id: '9901', name: '測試甲', market: 'TWSE', discovery_source: '下週有法說或公告', deep_dived: true, prior_week_return_pct: -1, decision_reason: '測試一' },
-      { stock_id: '9902', name: '測試乙', market: 'TPEx', discovery_source: '同一條供應鏈', deep_dived: true, prior_week_return_pct: -3.5, decision_reason: '測試二' },
+      { stock_id: '9991', name: '測試甲', market: 'TWSE', discovery_source: '下週有法說或公告', deep_dived: true, prior_week_return_pct: -1, decision_reason: '測試一' },
+      { stock_id: '9992', name: '測試乙', market: 'TPEx', discovery_source: '同一條供應鏈', deep_dived: true, prior_week_return_pct: -3.5, decision_reason: '測試二' },
     ],
     execution: {
       entry_date: entryDate,
@@ -502,7 +502,7 @@ test('2. Python 工具 7 種錯誤碼一路傳到結果檔和通知，圖卡不�
   writeFakePythonTools(f.root)
   writeRound(f.root, 'ep86', 0)
   // Card mismatch with matching scriptRound must ONLY remind, not block!
-  writeCardData(f.root, 'ep86', 0, { scriptRound: 0, ambushCodes: ['9902'] })
+  writeCardData(f.root, 'ep86', 0, { scriptRound: 0, ambushCodes: ['9992'] })
 
   for (const code of ['COUNT', 'POOL', 'IDENTITY', 'PRICE', 'CATALYST', 'CONSISTENCY', 'FORMAT']) {
     const { sent, notify } = makeFakeNotify()
@@ -564,11 +564,11 @@ test('2. Python 工具 7 種錯誤碼一路傳到結果檔和通知，圖卡不�
     dataRefs: [{ role: 'AMBUSH_DATA', path: 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json', sha256: '1'.repeat(64) }],
   }
   const mkPick = (close, pct, lane) => ({
-    kind: 'STOCK', stock_id: '9901', name: '測試甲', market: 'TWSE', editorial_label: 'AMBUSH',
+    kind: 'STOCK', stock_id: '9991', name: '測試甲', market: 'TWSE', editorial_label: 'AMBUSH',
     prior_close_date: '2026-12-24', prior_close: 100, current_close_date: '2026-12-31', current_close: close,
     prior_week_return_pct: pct, price_lane: lane, selection_reason: '測試', current_period_metrics: '測試',
     prior_period_metrics: '測試', next_week_catalyst: '法說', catalyst_date: '2027-01-06',
-    catalyst_source_url: 'https://example.com/1', peer_comparison: '優於 9902', invalidation: '破線',
+    catalyst_source_url: 'https://example.com/1', peer_comparison: '優於 9992', invalidation: '破線',
   })
   assert.doesNotThrow(() => validateResearchMainlineIssuance(makeV4IssuanceObj({ ...baseArgs, picks: [mkPick(103, 3, 'QUIET')] }), { policy: f.policy, calendar: f.calendar }))
   assert.throws(() => validateResearchMainlineIssuance(makeV4IssuanceObj({ ...baseArgs, picks: [mkPick(103.01, 3.01, 'QUIET')] }), { policy: f.policy, calendar: f.calendar }), /超過 3%/)
@@ -644,7 +644,7 @@ test('4. r0 過、r1 換名單發行 r1；r1 沒收齊不退回 r0', async t => 
   assert.equal(res.status, 'ISSUED')
   assert.equal(res.revision, 1)
   const issuance = JSON.parse(fs.readFileSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json'), 'utf8'))
-  assert.equal(issuance.calls[0].stock_id, '9902')
+  assert.equal(issuance.calls[0].stock_id, '9992')
 
   const f2 = makeTempPodcast(t)
   writeFakePythonTools(f2.root)
@@ -842,7 +842,7 @@ function makeSimulationFetcher(root, { closedDates = new Set(['20261225', '20270
           tables: [{
             title: '每日收盤行情',
             fields: ['證券代號', '證券名稱', '開盤價', '收盤價'],
-            data: [['9901', '測試甲', '100', date === '20261231' || date === '20270108' ? '106' : '99']],
+            data: [['9991', '測試甲', '100', date === '20261231' || date === '20270108' ? '106' : '99']],
           }],
         }
     } else if (key.includes('tpex_')) {
@@ -852,7 +852,7 @@ function makeSimulationFetcher(root, { closedDates = new Set(['20261225', '20270
         tables: [{
           title: '上櫃股票行情',
           fields: ['代號', '名稱', '開盤', '收盤'],
-          data: closed ? [] : [['9902', '測試乙', '200', date === '20261231' || date === '20270108' ? '224' : '193']],
+          data: closed ? [] : [['9992', '測試乙', '200', date === '20261231' || date === '20270108' ? '224' : '193']],
         }],
       }
     } else {
@@ -921,8 +921,8 @@ test('10. EP84 補登：空手、一檔、兩檔（含另指名單檔），晚�
       catalyst_source_url: 'https://example.com/1', peer_comparison: '優於同業', invalidation: '破線',
     })
     const picks = []
-    if (picksCount >= 1) picks.push(mkPick('9901', '測試甲', 'TWSE', 100, 99, -1, 'QUIET'))
-    if (picksCount >= 2) picks.push(mkPick('9902', '測試乙', 'TPEx', 200, 193, -3.5, 'REVERSAL'))
+    if (picksCount >= 1) picks.push(mkPick('9991', '測試甲', 'TWSE', 100, 99, -1, 'QUIET'))
+    if (picksCount >= 2) picks.push(mkPick('9992', '測試乙', 'TPEx', 200, 193, -3.5, 'REVERSAL'))
     return { f, revRef, scrRef, recRef, rulingPath, picks }
   }
 
@@ -1120,25 +1120,25 @@ function writeSyntheticAmbushData(root, {
   const bom = '\uFEFF'
   const marketCsv = [
     `代號,名稱,市場,產業,${prevCloseDate}收盤,${lastCloseDate}收盤,這週漲跌%,屬於,外資買賣超(張),投信買賣超(張),自營商買賣超(張),三大法人合計(張),外資每日(張),投信每日(張),備註`,
-    '9901,測試甲,上市,測試業,100,99,-1.00%,安靜,10,5,0,15,1 2 3 4,1 1 1 2,',
-    '9902,測試乙,上櫃,測試業,200,193,-3.50%,反轉,-5,0,0,-5,-1 -2 -1 -1,0 0 0 0,',
+    '9991,測試甲,上市,測試業,100,99,-1.00%,安靜,10,5,0,15,1 2 3 4,1 1 1 2,',
+    '9992,測試乙,上櫃,測試業,200,193,-3.50%,反轉,-5,0,0,-5,-1 -2 -1 -1,0 0 0 0,',
     '9903,測試丙,上市,測試業,100,103.01,3.01%,動能,2,0,0,2,0 1 0 1,0 0 0 0,',
-    '9904,測試丁,上市,測試業,100,103,3.00%,安靜,2,0,0,2,0 1 0 1,0 0 0 0,',
-    '9905,測試戊,上市,測試業,100,97,-3.00%,安靜,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
-    '9906,測試己,上市,測試業,100,96.99,-3.01%,反轉,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
+    '9990,測試丁,上市,測試業,100,103,3.00%,安靜,2,0,0,2,0 1 0 1,0 0 0 0,',
+    '9993,測試戊,上市,測試業,100,97,-3.00%,安靜,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
+    '9989,測試己,上市,測試業,100,96.99,-3.01%,反轉,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
   ].join('\n') + '\n'
   const eventsCsv = [
     '日期,代號,名稱,市場,事件,時間,內容,出處,這週漲跌%,屬於',
-    `${eventDate},9901,測試甲,上市,法說會,14:00,假測試法說,https://example.com/mops/9901,-1.00%,安靜`,
+    `${eventDate},9991,測試甲,上市,法說會,14:00,假測試法說,https://example.com/mops/9991,-1.00%,安靜`,
   ].join('\n') + '\n'
   const finCsv = [
     '代號,名稱,市場,2026年11月營收(千元),2025年11月營收(千元),11月營收年增%,2026第三季營收(千元),2026第三季毛利率%,2026第三季營益率%,2025第三季營收(千元),2025第三季毛利率%,2025第三季營益率%,第三季營收年增%',
-    '9901,測試甲,上市,1100,1000,10,3300,30,15,3000,28,12,10',
-    '9902,測試乙,上櫃,2200,2000,10,6600,25,10,6000,24,9,10',
+    '9991,測試甲,上市,1100,1000,10,3300,30,15,3000,28,12,10',
+    '9992,測試乙,上櫃,2200,2000,10,6600,25,10,6000,24,9,10',
     '9903,測試丙,上市,1000,1000,0,3000,20,10,3000,20,10,0',
-    '9904,測試丁,上市,1000,1000,0,3000,20,10,3000,20,10,0',
-    '9905,測試戊,上市,1000,1000,0,3000,20,10,3000,20,10,0',
-    '9906,測試己,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9990,測試丁,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9993,測試戊,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9989,測試己,上市,1000,1000,0,3000,20,10,3000,20,10,0',
   ].join('\n') + '\n'
   const newsCsv = '發言日,代號,名稱,市場,主旨,符合條款,事實發生日,說明（前 300 字）,出處\n'
   const mRef = writeFile(root, `${dirRel}/6-選股料-1-全市場.csv`, bom + marketCsv)
@@ -1171,17 +1171,17 @@ function buildReviewMd({
   prevCloseLabel = '12/24 收盤',
   lastCloseLabel = '12/31 收盤',
   poolRows = [
-    '| 9901 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 假測試理由一 |',
-    '| 9902 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 假測試理由二 |',
+    '| 9991 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 假測試理由一 |',
+    '| 9992 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 假測試理由二 |',
   ],
   picks = [{
-    code: '9901', name: '測試甲', market: '上市',
+    code: '9991', name: '測試甲', market: '上市',
     prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
     reason: '假入選理由',
     currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
     prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
-    catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
-    peer: '優於 9902 測試乙', invalidation: '跌破季線',
+    catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991',
+    peer: '優於 9992 測試乙', invalidation: '跌破季線',
   }],
 } = {}) {
   const lines = [
@@ -1301,10 +1301,10 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
   // 6) All 6 check codes + FORMAT produced by REAL tool propagate to report & Telegram
   const cases = [
     ['COUNT', buildReviewMd({ result: '空手', cashReason: '無' }), undefined],
-    ['POOL', buildReviewMd({ poolRows: ['| 9901 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 缺另一來源 |'] }), undefined],
-    ['IDENTITY', buildReviewMd({ picks: [{ code: '9901', name: '錯名字', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901', peer: 'p', invalidation: 'i' }] }), undefined],
-    ['PRICE', buildReviewMd({ picks: [{ code: '9901', name: '測試甲', market: '上市', prevClose: '100', lastClose: '98', pct: '-2.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901', peer: 'p', invalidation: 'i' }] }), undefined],
-    ['CATALYST', buildReviewMd({ picks: [{ code: '9901', name: '測試甲', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-11', catalystUrl: 'not-a-url', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['POOL', buildReviewMd({ poolRows: ['| 9991 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 缺另一來源 |'] }), undefined],
+    ['IDENTITY', buildReviewMd({ picks: [{ code: '9991', name: '錯名字', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['PRICE', buildReviewMd({ picks: [{ code: '9991', name: '測試甲', market: '上市', prevClose: '100', lastClose: '98', pct: '-2.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['CATALYST', buildReviewMd({ picks: [{ code: '9991', name: '測試甲', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-11', catalystUrl: 'not-a-url', peer: 'p', invalidation: 'i' }] }), undefined],
     ['CONSISTENCY', buildReviewMd(), '這份口播稿完全沒提那個名稱。'],
     ['FORMAT', buildReviewMd({ approved: '昨天' }), undefined],
   ]
@@ -1320,17 +1320,17 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
 
   // 7) Boundaries via REAL tool: +3.00% ok (安靜), +3.01% fail (PRICE), -3.00% ok (安靜), -3.01% ok (反轉)
   const boundaryCases = [
-    ['9904', '測試丁', '103', '3.00%', '安靜', true],
+    ['9990', '測試丁', '103', '3.00%', '安靜', true],
     ['9903', '測試丙', '103.01', '3.01%', '安靜', false],
-    ['9905', '測試戊', '97', '-3.00%', '安靜', true],
-    ['9906', '測試己', '96.99', '-3.01%', '反轉', true],
+    ['9993', '測試戊', '97', '-3.00%', '安靜', true],
+    ['9989', '測試己', '96.99', '-3.01%', '反轉', true],
   ]
   for (const [code, name, lastClose, pct, lane, shouldPass] of boundaryCases) {
     const f = setupReal(0, {
       review: buildReviewMd({
         poolRows: [
           `| ${code} | ${name} | 上市 | 下週有法說或公告 | 是 | ${pct} | 邊界測試 |`,
-          '| 9902 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 配對 |',
+          '| 9992 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 配對 |',
         ],
         picks: [{
           code, name, market: '上市', prevClose: '100', lastClose, pct, lane,
@@ -1453,7 +1453,7 @@ test('13. 第一輪審查回歸：M1/M2/M3、m1-m5、同錯新輪再通知、v1.
     assert.equal(rPartial.status, 'DATA_UNAVAILABLE')
     assert.match(rPartial.errors[0].message, /正式機不放行/)
 
-    fs.writeFileSync(toolPath, orig.replace("'ok': True,", "'ok': True, 'full_data': True, 'self_reported': ['9901'],"))
+    fs.writeFileSync(toolPath, orig.replace("'ok': True,", "'ok': True, 'full_data': True, 'self_reported': ['9991'],"))
     const rSelf = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify: makeFakeNotify().notify })
     assert.equal(rSelf.status, 'DATA_UNAVAILABLE')
     assert.match(rSelf.errors[0].message, /自填未核對代號/)
@@ -1646,13 +1646,13 @@ test('14. fix-3：--from-round 重跑回 ALREADY_CORRECTED，內容不同須帶�
         result: '選股', approved: '2026-12-25 17:30', cashReason: '無',
         prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤',
         picks: [{
-          code: '9901', name: '測試甲', market: '上市',
+          code: '9991', name: '測試甲', market: '上市',
           prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
           reason: '假入選理由',
           currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
           prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
-          catalyst: '法說會', catalystDate: '2026-12-29', catalystUrl: 'https://example.com/mops/9901',
-          peer: '優於 9902 測試乙', invalidation: '跌破季線',
+          catalyst: '法說會', catalystDate: '2026-12-29', catalystUrl: 'https://example.com/mops/9991',
+          peer: '優於 9992 測試乙', invalidation: '跌破季線',
         }],
       }),
       script: '本週提到測試甲與測試乙。',
@@ -1771,13 +1771,13 @@ for item in src.iterdir():
     writeRound(f.root, 'ep86', 0, {
       review: buildReviewMd({
         picks: [{
-          code: '9901', name: '測試甲', market: '上市',
+          code: '9991', name: '測試甲', market: '上市',
           prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
           reason: '假入選理由',
           currFin: '缺件：官方季損益沒抓到',
           prevFin: '缺件：官方季損益沒抓到',
-          catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
-          peer: '優於 9902 測試乙', invalidation: '跌破季線',
+          catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991',
+          peer: '優於 9992 測試乙', invalidation: '跌破季線',
         }],
       }),
       script: '本週提到測試甲與測試乙。',
@@ -2123,22 +2123,22 @@ for item in src.iterdir():
       review: buildReviewMd({
         picks: [
           {
-            code: '9901', name: '測試甲', market: '上市',
+            code: '9991', name: '測試甲', market: '上市',
             prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
             reason: '假入選理由一',
             currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
             prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
-            catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
-            peer: '優於 9902 測試乙', invalidation: '跌破季線',
+            catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991',
+            peer: '優於 9992 測試乙', invalidation: '跌破季線',
           },
           {
-            code: '9902', name: '測試乙', market: '上櫃',
+            code: '9992', name: '測試乙', market: '上櫃',
             prevClose: '200', lastClose: '193', pct: '-3.50%', lane: '反轉',
             reason: '假入選理由二',
             currFin: '2026第三季：營收 6,600千元、毛利率 25%、營益率 10%',
             prevFin: '2025第三季：營收 6,000千元、毛利率 24%、營益率 9%',
-            catalyst: '法說會', catalystDate: '2027-01-07', catalystUrl: 'https://example.com/mops/9902',
-            peer: '優於 9901 測試甲', invalidation: '跌破月線',
+            catalyst: '法說會', catalystDate: '2027-01-07', catalystUrl: 'https://example.com/mops/9992',
+            peer: '優於 9991 測試甲', invalidation: '跌破月線',
           },
         ],
       }),
@@ -2190,7 +2190,7 @@ for item in src.iterdir():
 
   // (10) Minor 7: Unrecognized JSON code field MUST NOT become MATCHED against CASH
   {
-    const badJson = Buffer.from(JSON.stringify([{ ticker: '9901' }]))
+    const badJson = Buffer.from(JSON.stringify([{ ticker: '9991' }]))
     assert.deepEqual(extractPublishedPickCodes(badJson), { parseable: false, codes: null })
     assert.deepEqual(extractPublishedPickCodes(Buffer.from('[]')), { parseable: false, codes: null })
 
@@ -2631,7 +2631,7 @@ out = pathlib.Path(args.out)
 out.mkdir(parents=True, exist_ok=True)
 files = {}
 for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選股料-2-下週事件.csv'), ('financials', '6-選股料-3-財報.csv')]:
-    raw = b'code,name\\n9901,x\\n'
+    raw = b'code,name\\n9991,x\\n'
     (out / name).write_bytes(raw)
     files[key] = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': 1}
 (out / '6-選股料-0-資料說明.json').write_text(json.dumps({'schema': 'ambush-data/v1', 'files': files, 'sources': []}, ensure_ascii=False))
