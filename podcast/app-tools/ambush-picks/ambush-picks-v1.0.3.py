@@ -311,6 +311,9 @@ def validate_header_format(doc, errs):
         if ereason in ('', '無', MISSING, '-'): errs.append(err('COUNT', '空手原因', ereason or '空白', '空手必須寫原因'))
     if len(pool) < 2: errs.append(err('POOL', '候選池數量', len(pool), '至少 2 檔'))
     return rt, pool, picks, picked_by, model, approved, ereason
+def validate_pct_format(val, field, errs):
+    s = clean(val)
+    if s and s != MISSING and parse_dec(s) is None: errs.append(err('FORMAT', field, s, '百分比數字或 沒有'))
 def validate_pool_item_format(it, sc, pool_map, errs, format_only=False):
     c, g = it['代號'], it['_given']
     if c in pool_map: errs.append(err('POOL', sc + '.代號', c, '不可重複'))
@@ -319,8 +322,7 @@ def validate_pool_item_format(it, sc, pool_map, errs, format_only=False):
         if not ok: errs.append(err('POOL', '{}.{}'.format(sc, k), it[k] or '空白', exp))
     if format_only:
         if not CODE_RE.match(c): errs.append(err('FORMAT', sc + '.代號', c or '空白', '半形數字與英文字母、第一碼為數字、4 到 6 碼'))
-        chg_s = clean(g.get('這週漲跌', ''))
-        if chg_s and chg_s != MISSING and parse_dec(chg_s) is None: errs.append(err('FORMAT', sc + '.這週漲跌', chg_s, '百分比數字或 沒有'))
+        validate_pct_format(g.get('這週漲跌', ''), sc + '.這週漲跌', errs)
     return c, g
 def validate_pool_sources(pool, errs):
     srcs = {it['怎麼找到的'] for it in pool}
@@ -344,6 +346,10 @@ def validate_pick_item_format(it, tag, pool_map, win, errs, format_only=False):
             vs = clean(g.get(lbl, ''))
             if vs and ((d := parse_dec(vs)) is None or d <= 0):
                 errs.append(err('FORMAT', '{}.{}'.format(tag, lbl), vs, '大於 0 的數字'))
+        validate_pct_format(g.get('這週漲跌', ''), tag + '.這週漲跌', errs)
+        lane_s = clean(g.get('屬於', ''))
+        if lane_s and lane_s not in ('動能', '反轉', '安靜'):
+            errs.append(err('FORMAT', tag + '.屬於', lane_s, '動能、反轉 或 安靜'))
     return c, g
 def validate_doc_format(doc, parse_errs, prev_close_date, last_close_date, window_days=None, stop_on_section_error=False):
     if stop_on_section_error and any(e.get('code') == 'FORMAT' and e.get('field') == '## 偷偷埋伏' for e in parse_errs):

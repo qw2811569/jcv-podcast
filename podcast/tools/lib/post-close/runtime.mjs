@@ -8,7 +8,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { performance } from 'node:perf_hooks'
-import { addCalendarDays } from '../calendar-date.mjs'
+import { addCalendarDays, isValidIsoDate } from '../calendar-date.mjs'
 import { POSTCLOSE_RESULT_FILE_ENV, readPostcloseStepResult } from '../postclose-step-result.mjs'
 
 export const BASELINE_PYTHON_BIN = '/usr/bin/python3'
@@ -217,16 +217,7 @@ export function logStamp(date = new Date(), env = process.env) {
   return `${p.isoDate}(${weekday}) ${p.hmsStr} ${tzAbbr}`
 }
 
-/**
- * @param {unknown} value
- * @returns {value is string}
- */
-export function isValidIsoDate(value) {
-  if (typeof value !== 'string' || !ISO_DATE_RE.test(value)) return false
-  const parsed = new Date(`${value}T00:00:00Z`)
-  if (Number.isNaN(parsed.getTime())) return false
-  return parsed.toISOString().slice(0, 10) === value
-}
+export { isValidIsoDate }
 
 /**
  * @param {string} iso

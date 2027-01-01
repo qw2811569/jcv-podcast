@@ -723,6 +723,8 @@ class Audit:
         self.add('ops-notify', '營運通知', sent, self.since, '核對近七天 Telegram 送達紀錄', error=failed)
 
     def weekly_groups_due(self, hhmm, start_date):
+        if self.now < at(start_date, hhmm):
+            return None
         for weeks_back in range(6):
             ref = self.now.date() - DAY * 7 * weeks_back
             d = week_last_trading_day(self.calendar, ref)
@@ -739,7 +741,9 @@ class Audit:
     def weekly_groups(self):
         expected = self.weekly_groups_due(1850, WEEKLY_GROUPS_START)
         if expected is None:
-            if self.calendar_error:
+            if self.now < at(WEEKLY_GROUPS_START, 1850):
+                self.add('weekly-groups', '每週族群名單', None, None, '尚未到首次到期日', status='ok')
+            elif self.calendar_error:
                 self.add('weekly-groups', '每週族群名單', None, None, self.calendar_error, status='empty')
             else:
                 self.add('weekly-groups', '每週族群名單', None, None, '尚未到首次到期日', status='ok')
@@ -793,7 +797,9 @@ class Audit:
 
         grade_expected = self.weekly_groups_due(1920, WEEKLY_GROUPS_GRADE_START)
         if grade_expected is None:
-            if self.calendar_error:
+            if self.now < at(WEEKLY_GROUPS_GRADE_START, 1920):
+                self.add('weekly-groups-grade', '族群名單對答案', None, None, '尚未到首次到期日', status='ok')
+            elif self.calendar_error:
                 self.add('weekly-groups-grade', '族群名單對答案', None, None, self.calendar_error, status='empty')
             else:
                 self.add('weekly-groups-grade', '族群名單對答案', None, None, '尚未到首次到期日', status='ok')

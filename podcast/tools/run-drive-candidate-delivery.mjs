@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
+import { isValidIsoDate } from './lib/calendar-date.mjs'
 
 const formalIdentity = { host: 'Mac-mini' }
 const fail = reason => { throw Error(reason) }
@@ -32,12 +33,13 @@ async function hostIdentity() {
 export async function runDriveCandidateCli({ argv = process.argv.slice(2), readHostIdentity = hostIdentity,
 } = {}) {
   const { values } = parseArgs({ args: argv, strict: true, allowPositionals: false,
-    options: Object.fromEntries(['receipt', 'candidate-root', 'episode', 'revision', 'selection', 'runtime-contract']
+    options: Object.fromEntries(['receipt', 'candidate-root', 'episode', 'revision', 'selection', 'runtime-contract', 'today']
       .map(name => [name, { type: 'string' }])) })
   if (!values['runtime-contract']) fail('FORMAL_RUNTIME_CONTRACT_REQUIRED')
   if (['receipt', 'candidate-root', 'episode', 'revision', 'selection'].some(name => !values[name])
     || !/^ep[1-9]\d*$/u.test(values.episode) || !/^(0|[1-9]\d*)$/u.test(values.revision)
-    || !Number.isSafeInteger(Number(values.revision))) fail('CANDIDATE_ARGUMENTS_INVALID')
+    || !Number.isSafeInteger(Number(values.revision))
+    || (values.today !== undefined && !isValidIsoDate(values.today))) fail('CANDIDATE_ARGUMENTS_INVALID')
   const contractRaw = read(values['runtime-contract']), contract = JSON.parse(contractRaw)
   if (contract.schema !== 'drive-candidate-runtime/v1' || !isDeepStrictEqual(contract.identity, formalIdentity)) fail('FORMAL_RUNTIME_CONTRACT_INVALID')
   const podcastDir = safe(contract.podcast_dir), candidateRoot = safe(contract.candidate_root)
@@ -67,7 +69,7 @@ export async function runDriveCandidateCli({ argv = process.argv.slice(2), readH
       binding: marker('recording-binding.json'), completed: marker('cowork/recording-completed.json') }
   }
   return deliverDriveCandidate({ receipt, receiptPath, selection, episode: values.episode,
-    revision: Number(values.revision), podcastDir, candidateRoot, readIdentity })
+    revision: Number(values.revision), podcastDir, candidateRoot, readIdentity, today: values.today ?? null })
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

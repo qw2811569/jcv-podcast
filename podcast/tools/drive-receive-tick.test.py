@@ -761,7 +761,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             'status': 'DELIVERED', 'episode': episode, 'revision': revision, 'complete': True,
         }), encoding='utf-8')
 
-    def _run_real_format_bridge(self, contract, episode, revision, *, now, after_publish=False, check_unissued=False, tool_rel='app-tools/ambush-picks/ambush-picks-v1.0.3.py', fail_send=False, fake_checker_ok=False):
+    def _run_real_format_bridge(self, contract, episode, revision, *, now, after_publish=False, check_unissued=False, tool_rel='app-tools/ambush-picks/ambush-picks-v1.0.3.py', fail_send=False, fake_checker_ok=False, inherit_env=False):
         podcast = Path(contract['podcast_dir'])
         sent_file = podcast/'sent'
         fail_file = podcast/'fail'
@@ -770,6 +770,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
         checker_uri = Path(__file__).resolve().with_name('check-drive-receive-ambush-format.mjs').as_uri()
         ops_uri = Path(__file__).resolve().with_name('send-ops-alert.mjs').as_uri()
         checker_opt = 'checker: () => ({}),' if fake_checker_ok else ''
+        env_expr = 'process.env' if inherit_env else '{}'
         driver = f"""
 import fs from 'node:fs'
 import {{ checkDriveReceiveAmbushFormat }} from {json.dumps(checker_uri)}
@@ -777,7 +778,7 @@ import {{ sendOpsAlert }} from {json.dumps(ops_uri)}
 const podcastDir = {json.dumps(str(podcast))}
 const sentFile = {json.dumps(str(sent_file))}
 const failFile = {json.dumps(str(fail_file))}
-const env = {{}}
+const env = {env_expr}
 const transport = async msg => {{
   fs.appendFileSync(sentFile, JSON.stringify(msg) + '\\n')
   return {{ outcome: fs.existsSync(failFile) ? 'failed' : 'sent' }}
@@ -911,17 +912,40 @@ console.log(JSON.stringify(res))
                 sel = {'episode': 'ep88', 'selection_reason': 'LATEST_COMPLETE', 'selected_revision': 2,
                        'latest_seen_revision': 2, 'latest_complete_revision': 2, 'ready_receipts': [],
                        'revisions': [{'revision': 2, 'receipt': rp, 'complete': True}]}
+                # Minor #2: wrap v1.0.3.py with counter shim to verify invocation count & ordering
+                counter_file = root/'py_calls'
+                shim_rel = 'app-tools/ambush-picks/ambush-picks-counter-shim.py'
+                real_tool = podcast/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+                shim_path = podcast/shim_rel
+                shim_path.write_text(
+                    'import os, subprocess, sys\n'
+                    f'open({json.dumps(str(counter_file))}, "a").write("1\\n")\n'
+                    f'raise SystemExit(subprocess.call([sys.executable, "-I", {json.dumps(str(real_tool))}, *sys.argv[1:]]))\n',
+                    encoding='utf-8',
+                )
+                raw_before = {name: (root/'received/ep88/r2'/name).read_bytes()
+                              for name in ('broadcast-script.md', 'title-and-description.md', 'candidate-review.md')}
+                order = []
                 fmt_calls = []
                 def fmt(rev, ap, cu):
+                    order.append('format')
                     fmt_calls.append((rev, ap, cu))
-                    return self._run_real_format_bridge(c, 'ep88', rev, now=fri_1337, after_publish=ap, check_unissued=cu)
+                    return self._run_real_format_bridge(c, 'ep88', rev, now=fri_1337, after_publish=ap, check_unissued=cu, tool_rel=shim_rel)
+                def deliver_traced(*a):
+                    order.append('deliver')
+                    return deliver_res
                 orig_run_tick = m.run_tick
                 def tick(contract, path, trace):
                     return orig_run_tick(contract, path, now=fri_1337, drive_factory=Drive,
-                                         discover=lambda *a: sel, deliver=lambda *a: deliver_res, format_checker=fmt, trace=trace)
+                                         discover=lambda *a: sel, deliver=deliver_traced, format_checker=fmt, trace=trace)
                 rc, out = self.run_main(m, c, tick)
                 self.assertEqual(rc, expected_rc, out)
                 self.assertEqual(fmt_calls, [(2, False, False)])
+                self.assertEqual(order, ['format', 'deliver'])
+                self.assertEqual(len(counter_file.read_text().splitlines()), 1)
+                raw_after = {name: (root/'received/ep88/r2'/name).read_bytes()
+                             for name in ('broadcast-script.md', 'title-and-description.md', 'candidate-review.md')}
+                self.assertEqual(raw_after, raw_before)
                 sent = [json.loads(line) for line in (podcast/'sent').read_text().splitlines()]
                 expected_sent = 2 if deliver_res['status'] == 'STOPPED' else 1
                 self.assertEqual(len(sent), expected_sent, sent)
@@ -929,10 +953,11 @@ console.log(JSON.stringify(res))
                 self.assertIn('本人說好', sent[0]['body'])
                 self.assertIn('失效條件', sent[0]['body'])
                 self.assertIn('21:00 前補交新的一輪', sent[0]['body'])
-                # A4 & A7: scanning same round again with empty ready_receipts does not re-send
+                # A4 & A7: scanning same round again with empty ready_receipts does not re-send or re-run Python tool
                 rc2, _ = self.run_main(m, c, tick)
                 self.assertEqual(rc2, expected_rc)
                 self.assertEqual(len((podcast/'sent').read_text().splitlines()), expected_sent)
+                self.assertEqual(len(counter_file.read_text().splitlines()), 1)
 
         # A5 & A6: r2 and r3 both discovered and both checked/notified
         with tempfile.TemporaryDirectory() as tmp:
@@ -1041,11 +1066,22 @@ console.log(JSON.stringify(res))
             root = Path(tmp)
             m, c, podcast = self._setup_fri_podcast(root)
             self._write_round_files(root, 'ep88', 2, self._missing_three_review())
-            r1 = self._run_real_format_bridge(c, 'ep88', 2, now=fri_1337, fail_send=True)
+            counter_file = root/'a12_py_calls'
+            shim_rel = 'app-tools/ambush-picks/ambush-picks-a12-shim.py'
+            real_tool = podcast/'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+            (podcast/shim_rel).write_text(
+                'import subprocess, sys\n'
+                f'open({json.dumps(str(counter_file))}, "a").write("1\\n")\n'
+                f'raise SystemExit(subprocess.call([sys.executable, "-I", {json.dumps(str(real_tool))}, *sys.argv[1:]]))\n',
+                encoding='utf-8',
+            )
+            r1 = self._run_real_format_bridge(c, 'ep88', 2, now=fri_1337, tool_rel=shim_rel, fail_send=True)
             self.assertEqual(r1['notification_action'], 'send_failed')
-            r2 = self._run_real_format_bridge(c, 'ep88', 2, now=fri_1337, fail_send=False)
+            self.assertEqual(len(counter_file.read_text().splitlines()), 1)
+            r2 = self._run_real_format_bridge(c, 'ep88', 2, now=fri_1337, tool_rel=shim_rel, fail_send=False)
             self.assertTrue(r2.get('retried_alert'))
             self.assertEqual(r2['notification_action'], 'notified')
+            self.assertEqual(len(counter_file.read_text().splitlines()), 1)
 
         # A13: 20:59 receives r3, 21:00 returns OUTSIDE_WINDOW
         with tempfile.TemporaryDirectory() as tmp:
@@ -1081,12 +1117,12 @@ console.log(JSON.stringify(res))
             self.assertEqual(rc, 2)
             self.assertEqual(json.loads(out)['stopped_rounds'], 1)
 
-        # A15: PODCAST_DISABLE_TELEGRAM_ALERT=1 and unset both pass without touching network
-        for env_val in ('1', None):
+        # A15 (Minor #3): failing-format review proves PODCAST_DISABLE_TELEGRAM_ALERT=1 -> disabled, unset -> notified
+        for env_val, exp_action in (('1', 'disabled'), (None, 'notified')):
             with self.subTest(disable=env_val), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                m, c, _ = self._setup_fri_podcast(root)
-                rp = self._write_round_files(root, 'ep88', 2, self._valid_review())
+                m, c, podcast = self._setup_fri_podcast(root)
+                rp = self._write_round_files(root, 'ep88', 2, self._missing_three_review())
                 sel = {'episode': 'ep88', 'selection_reason': 'LATEST_COMPLETE', 'selected_revision': 2,
                        'latest_seen_revision': 2, 'latest_complete_revision': 2,
                        'revisions': [{'revision': 2, 'receipt': rp, 'complete': True}]}
@@ -1095,8 +1131,95 @@ console.log(JSON.stringify(res))
                     if env_val is None: os.environ.pop('PODCAST_DISABLE_TELEGRAM_ALERT', None)
                     res = m.run_tick(c, root/'c.json', now=fri_1337, drive_factory=Drive, discover=lambda *a: sel,
                                      deliver=lambda *a: {'status': 'DELIVERED'},
-                                     format_checker=lambda rev, ap, cu: self._run_real_format_bridge(c, 'ep88', rev, now=fri_1337))
+                                     format_checker=lambda rev, ap, cu: self._run_real_format_bridge(c, 'ep88', rev, now=fri_1337, inherit_env=True))
                     self.assertEqual(res['status'], 'DELIVERED')
+                    self.assertEqual(res['ambush_format_checks'][0]['notification_action'], exp_action)
+                    if exp_action == 'disabled':
+                        self.assertFalse((podcast/'sent').exists())
+                    else:
+                        self.assertTrue((podcast/'sent').exists())
+
+    def test_blocker1_blocker2_major1_regressions(self):
+        class Drive:
+            def close(self): pass
+        fri_1337 = dt.datetime.fromisoformat('2027-01-08T13:37:00+08:00')
+
+        # Blocker #1: tick passes --today <local_date> before --selection
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            m, c, _ = self._setup_fri_podcast(root, episode='ep86', air_date='2027-01-01', status='published')
+            rp = self._write_round_files(root, 'ep86', 2, self._valid_review())
+            self._write_delivered(root, 'ep86', 2)
+            sel = {'episode': 'ep86', 'selection_reason': 'LATEST_COMPLETE', 'selected_revision': 2,
+                   'latest_seen_revision': 2, 'latest_complete_revision': 2,
+                   'revisions': [{'revision': 2, 'receipt': rp, 'complete': True}]}
+            captured = []
+            def deliver(argv):
+                captured.append(argv)
+                return {'status': 'STOPPED', 'reason': 'CANDIDATE_IDENTITY_OR_RECORDING_CHANGED'}
+            orig_run_tick = m.run_tick
+            rc, out = self.run_main(m, c, lambda contract, path, trace: orig_run_tick(
+                contract, path, now=fri_1337, drive_factory=Drive, discover=lambda *a: sel,
+                deliver=deliver, format_checker=lambda *a: {'status': 'FORMAT_OK'}, trace=trace))
+            self.assertEqual(rc, 2)
+            val = json.loads(out)
+            self.assertEqual(val['stopped_rounds'], 1)
+            self.assertIn('--today', captured[0])
+            idx = captured[0].index('--today')
+            self.assertEqual(captured[0][idx + 1], '2027-01-08')
+            self.assertEqual(captured[0][-2], '--selection')
+
+        # Blocker #2: missing/corrupted ambush-picks-v1.0.3.py in release pin stops at verify_release with rc=2 & unverified_contract
+        for mode in ('missing', 'corrupted'):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                import io, contextlib
+                root = Path(tmp).resolve()
+                m, c, _ = self.fixture(root)
+                repo_root = Path(__file__).resolve().parents[2]
+                manifest = json.loads((repo_root/'deploy/vm-runtime-manifest.json').read_text(encoding='utf-8'))
+                tool_rel = 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py'
+                tool_entry = next(row for row in manifest['files'] if row['path'] == tool_rel)
+                fake_root = root/'fake-root'
+                (fake_root/'deploy').mkdir(parents=True, exist_ok=True)
+                if mode == 'corrupted':
+                    bad_tool = fake_root/tool_rel
+                    bad_tool.parent.mkdir(parents=True, exist_ok=True)
+                    bad_tool.write_bytes(b'# tampered\n')
+                fake_manifest = {'schema': manifest['schema'], 'files': [tool_entry]}
+                fake_manifest_raw = json.dumps(fake_manifest).encode('utf-8')
+                (fake_root/'deploy/vm-runtime-manifest.json').write_bytes(fake_manifest_raw)
+                manifest_sha = hashlib.sha256(fake_manifest_raw).hexdigest()
+                c_path = root/'contract.json'
+                c_path.write_text(json.dumps(c), encoding='utf-8')
+                buf = io.StringIO()
+                with patch.object(m, 'ROOT', fake_root), patch.dict(os.environ, {'PODCAST_VM_MANIFEST_SHA256': manifest_sha}), contextlib.redirect_stdout(buf):
+                    rc = m.main(['--runtime-contract', str(c_path)])
+                out = json.loads(buf.getvalue())
+                self.assertEqual(rc, 2)
+                self.assertEqual(out['status'], 'STOPPED')
+                self.assertEqual(out['stage'], 'verify_release')
+                self.assertEqual(out['reason'], 'RUNTIME_SOURCE_PIN_MISMATCH')
+                self.assertEqual(out['notification'], 'unverified_contract')
+
+        # Major #1: receipt with files: [] is treated as not received yet (zero format calls, zero alerts)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            m, c, podcast = self._setup_fri_podcast(root, episode='ep88', air_date='2027-01-08', status='published')
+            received = root/'received/ep88/r3'
+            received.mkdir(parents=True, exist_ok=True)
+            rp = received/'receipt.json'
+            rp.write_text(json.dumps({'schema': 'drive-candidate-receive/v1', 'episode': 'ep88', 'revision': 3,
+                                      'complete': False, 'at': '2027-01-08T05:37:00.000000+00:00', 'files': []}),
+                          encoding='utf-8')
+            sel = {'episode': 'ep88', 'selection_reason': 'NO_UNAMBIGUOUS_COMPLETE_REVISION', 'selected_revision': None,
+                   'latest_seen_revision': 3, 'latest_complete_revision': None,
+                   'revisions': [{'revision': 3, 'receipt': str(rp), 'complete': False}]}
+            called = []
+            res = m.run_tick(c, root/'c.json', now=fri_1337, drive_factory=Drive, discover=lambda *a: sel,
+                             deliver=lambda *a: {'status': 'DELIVERED'}, format_checker=lambda *a: called.append(a))
+            self.assertEqual(res['status'], 'NO_LATEST_COMPLETE')
+            self.assertEqual(called, [])
+            self.assertFalse((podcast/'sent').exists())
 
     def test_16_cell_matrix_with_received_after_publish(self):
         class Drive:

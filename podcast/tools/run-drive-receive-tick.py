@@ -716,6 +716,15 @@ def check_ambush_format_cli(contract, episode, revision, *, now, after_publish=F
         return {'status': 'TOOL_ERROR', 'episode': episode, 'revision': revision}
 
 
+def _receipt_has_any_file(receipt_path):
+    try:
+        receipt = json.loads(safe(receipt_path).read_bytes())
+        files = receipt.get('files')
+        return isinstance(files, list) and len(files) > 0
+    except Exception:
+        return False
+
+
 def _receipt_has_review(receipt_path):
     try:
         receipt = json.loads(safe(receipt_path).read_bytes())
@@ -806,6 +815,8 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
                 has_receipt = isinstance(receipt_file, str) and Path(receipt_file).is_file()
                 if not has_receipt:
                     continue
+                if not _receipt_has_any_file(receipt_file):
+                    continue
                 if not after_pub and not is_friday:
                     continue
                 if not after_pub and not _receipt_has_review(receipt_file):
@@ -870,6 +881,7 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
                 result = deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
                     '--runtime-contract', str(contract_path), '--receipt', row['receipt'],
                     '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(row['revision']),
+                    '--today', local_date,
                     '--selection', str(safe(contract['state_root'])/(episode+'.json'))])
                 delivered.append(result)
                 if row['complete'] and result['status'] == 'DELIVERED':

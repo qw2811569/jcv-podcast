@@ -7,6 +7,15 @@ import { withProductionLock } from './production-lock.mjs'
 import { classifyRecordingState } from './recording-state.mjs'
 import { diagnoseDriveCandidate } from './drive-candidate-diagnostics.mjs'
 import { emitRoundSkipAlert } from './input-tolerance.mjs'
+import { isValidIsoDate } from './calendar-date.mjs'
+
+function taipeiToday(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now)
+  const get = type => parts.find(p => p.type === type)?.value ?? ''
+  return `${get('year')}-${get('month')}-${get('day')}`
+}
 
 const names = ['broadcast-script.md', 'title-and-description.md', 'candidate-review.md']
 const fail = reason => { throw Error('CANDIDATE_'+reason) }
@@ -37,7 +46,7 @@ function durable(file, value) {
 // The caller pins the host/execution root. This module never authenticates or
 // transfers between hosts; tests inject only external identity and diagnostics.
 export async function deliverDriveCandidate({ receipt, receiptPath, selection, episode, revision,
-  podcastDir, candidateRoot, readIdentity, save = async () => {}, diagnose = diagnoseDriveCandidate, notify = null }) {
+  podcastDir, candidateRoot, readIdentity, today = null, save = async () => {}, diagnose = diagnoseDriveCandidate, notify = null }) {
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || !Number.isSafeInteger(revision) || revision < 0) fail('IDENTITY_INVALID')
   if (receipt?.episode !== episode || receipt.revision !== revision || !Array.isArray(receipt.files)) fail('RECEIPT_IDENTITY')
   const selected = selection?.revisions?.filter(r => r.revision === revision)
@@ -78,17 +87,13 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
   if (!originals.has(names[0]) || !originals.has(names[1])) fail('READABLE_PAIR_REQUIRED')
   const signature = sha(JSON.stringify([episode, revision, sources]))
   const identity = await readIdentity()
-  const isValidIsoDate = value => {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false
-    const [y, m, d] = value.split('-').map(Number)
-    const dt = new Date(Date.UTC(y, m - 1, d))
-    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
-  }
   const recordingState = classifyRecordingState({ ...identity, episode })
   if (recordingState.state === 'PUBLISHED') {
     const entry = identity?.entry
     const epNum = Number(episode.slice(2))
-    if (identity?.episode !== episode || !isValidIsoDate(entry?.air_date)
+    const effectiveToday = today ?? taipeiToday()
+    if (identity?.episode !== episode || !isValidIsoDate(effectiveToday) || !isValidIsoDate(entry?.air_date)
+      || entry.air_date !== effectiveToday
       || (entry?.episode !== undefined && entry.episode !== epNum)) fail('IDENTITY_OR_RECORDING_CHANGED')
     const statePath = safe(path.join(target, 'delivery-state.json'))
     if (!fs.existsSync(statePath)) fail('IDENTITY_OR_RECORDING_CHANGED')

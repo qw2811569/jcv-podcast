@@ -1386,6 +1386,42 @@ class ProductionCheck(unittest.TestCase):
         items = self.execute('2026-12-31T20:00:00+08:00')
         self.assertEqual(items['weekly-groups']['status'], 'empty')
         self.assertIn('缺交易日曆', items['weekly-groups']['detail'])
+        # Minor #1: weekly-groups-grade is NOT due until 2027-01-08 19:20, so missing 2027 calendar on 2027-01-01 must stay ok
+        items_jan1 = self.execute('2027-01-01T20:00:00+08:00')
+        self.assertEqual(items_jan1['weekly-groups-grade']['status'], 'ok')
+        self.assertEqual(items_jan1['weekly-groups-grade']['detail'], '尚未到首次到期日')
+        self.assertIsNone(items_jan1['weekly-groups-grade']['expected'])
+
+        # Minor #4 (F23): first 21 items are byte-for-byte identical across missing, empty, valid, and corrupt --groups-dir
+        self._install_real_2026_2027_calendars()
+        def run_raw_items(groups_path):
+            proc = subprocess.run([sys.executable, '-I', '-B', str(self.script), '--runtime-root', str(self.base),
+                                   '--logs-dir', str(self.logs), '--state-dir', str(self.state),
+                                   '--cd-registry', str(self.cd_registry), '--groups-dir', str(groups_path),
+                                   '--now', '2027-01-08T19:20:00+08:00'],
+                                  cwd='/', capture_output=True, text=True,
+                                  env={'HOME': str(self.base), 'TZ': 'UTC'},
+                                  stdin=subprocess.DEVNULL, timeout=10)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            return json.loads(proc.stdout)['items']
+        missing_dir = self.base / 'missing-groups'
+        empty_dir = self.base / 'empty-groups'
+        empty_dir.mkdir(exist_ok=True)
+        valid_dir = self.base / 'valid-groups'
+        valid_dir.mkdir(exist_ok=True)
+        (valid_dir / '族群名單-EP88-2027-01-08.json').write_text(json.dumps({'基準日': '2027-01-08', 'groups': []}, ensure_ascii=False), encoding='utf-8')
+        (valid_dir / '族群名單-EP88-2027-01-08.md').write_text('# 假族群甲\n', encoding='utf-8')
+        (valid_dir / 'grades.jsonl').write_text(json.dumps({'結算日': '2027-01-08'}, ensure_ascii=False) + '\n', encoding='utf-8')
+        corrupt_dir = self.base / 'corrupt-groups'
+        corrupt_dir.mkdir(exist_ok=True)
+        (corrupt_dir / '族群名單-EP88-2027-01-08.json').write_text('{broken', encoding='utf-8')
+        (corrupt_dir / '族群名單-EP88-2027-01-08.md').write_text('# x\n', encoding='utf-8')
+        (corrupt_dir / 'grades.jsonl').write_text('{broken\n', encoding='utf-8')
+        variants = [run_raw_items(d) for d in (missing_dir, empty_dir, valid_dir, corrupt_dir)]
+        baseline_21 = json.dumps(variants[0][:-2], ensure_ascii=False, separators=(',', ':'))
+        for idx, rows in enumerate(variants):
+            self.assertEqual(len(rows) - 2, len(variants[0]) - 2)
+            self.assertEqual(json.dumps(rows[:-2], ensure_ascii=False, separators=(',', ':')), baseline_21, f'variant {idx}')
 
         # F21: corrupt calendar
         write(self.root / 'app-tools/twse-fetch/trading-calendar-2027-v1.0.0.json', dict(year=2027, non_trading_dates=[]))

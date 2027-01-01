@@ -3741,7 +3741,7 @@ test('JP-124 B1-B17 & D6-D10：格式模式、分類去重、v1.0.2/v1.0.3 原�
     assert.equal(res.revision, 3)
   }
 
-  // B13: v1.0.2 and v1.0.3 original `檢查` mode are byte-for-byte identical (stdout, stderr, exit code)
+  // B13 (Minor #4): v1.0.2 and v1.0.3 original modes (`查`, `檢查`, `寫出`) are byte-for-byte identical
   {
     const f = makeTempPodcast(t)
     writeSyntheticAmbushData(f.root)
@@ -3760,48 +3760,136 @@ test('JP-124 B1-B17 & D6-D10：格式模式、分類去重、v1.0.2/v1.0.3 原�
       const args = ['檢查', '--data', dataDir, '--review', reviewPath, '--script', scriptPath, '--全套', '--json']
       const r2 = spawnSync('python3', ['-I', v102Path, ...args], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
       const r3 = spawnSync('python3', ['-I', v103Path, ...args], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
-      assert.equal(r3.status, r2.status, `variant ${idx} exit mismatch`)
-      assert.deepEqual(r3.stdout, r2.stdout, `variant ${idx} stdout mismatch`)
-      assert.deepEqual(r3.stderr, r2.stderr, `variant ${idx} stderr mismatch`)
+      assert.equal(r3.status, r2.status, `check variant ${idx} exit mismatch`)
+      assert.deepEqual(r3.stdout, r2.stdout, `check variant ${idx} stdout mismatch`)
+      assert.deepEqual(r3.stderr, r2.stderr, `check variant ${idx} stderr mismatch`)
+    }
+    // `查` (lookup)
+    for (const lookupArgs of [['查', '--data', dataDir, '9901', '--同業'], ['查', '--data', dataDir, '--事件']]) {
+      const r2 = spawnSync('python3', ['-I', v102Path, ...lookupArgs], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
+      const r3 = spawnSync('python3', ['-I', v103Path, ...lookupArgs], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
+      assert.equal(r3.status, r2.status, `lookup exit mismatch`)
+      assert.deepEqual(r3.stdout, r2.stdout, `lookup stdout mismatch`)
+      assert.deepEqual(r3.stderr, r2.stderr, `lookup stderr mismatch`)
+    }
+    // `寫出` (write + output files)
+    const picksPath = path.join(f.root, 'picks.json')
+    fs.writeFileSync(picksPath, JSON.stringify({
+      結果: '選股',
+      誰選的: '寫稿對話',
+      模型: 'claude-test-model',
+      本人說好: '2027-01-01 17:30',
+      空手原因: '',
+      候選池: [
+        { 代號: '9901', 怎麼找到的: '下週有法說或公告', 完整研究過: '是', 原因: '法說追蹤' },
+        { 代號: '9902', 怎麼找到的: '同一條供應鏈', 完整研究過: '是', 原因: '同業比較' },
+      ],
+      入選: [{
+        代號: '9901',
+        入選理由: '假理由',
+        下週催化: '法說',
+        催化日期: '2027-01-06',
+        催化出處: 'https://example.invalid/9901',
+        和同業比: '優於 9902',
+        失效條件: '跌破季線',
+      }],
+    }), 'utf8')
+    const out2 = path.join(f.root, 'out-v102')
+    const out3 = path.join(f.root, 'out-v103')
+    const w2 = spawnSync('python3', ['-I', v102Path, '寫出', '--data', dataDir, '--picks', picksPath, '--out', out2, '--script', scriptPath, '--全套'], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
+    const w3 = spawnSync('python3', ['-I', v103Path, '寫出', '--data', dataDir, '--picks', picksPath, '--out', out3, '--script', scriptPath, '--全套'], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
+    assert.equal(w3.status, w2.status, 'write exit mismatch')
+    assert.equal(w3.stdout.toString('utf8').replaceAll(out3, '<OUT>'), w2.stdout.toString('utf8').replaceAll(out2, '<OUT>'), 'write stdout mismatch')
+    assert.equal(w3.stderr.toString('utf8').replaceAll(out3, '<OUT>'), w2.stderr.toString('utf8').replaceAll(out2, '<OUT>'), 'write stderr mismatch')
+    if (w2.status === 0) {
+      for (const fname of ['偷偷埋伏.md', '偷偷埋伏-圖卡.json']) {
+        assert.deepEqual(fs.readFileSync(path.join(out3, fname)), fs.readFileSync(path.join(out2, fname)), `${fname} bytes mismatch`)
+      }
     }
   }
 
-  // B14: 13:37 receive-time format alert and 18:30 / 20:10 formal verify alert produce IDENTICAL text & dedupe to 1
+  // B14 (Major #3 & Minor #4): end-to-end 13:37 -> 18:30 -> 20:10 -> 21:10 content-based dedupe
   {
+    const { checkDriveReceiveAmbushFormat } = await import('./check-drive-receive-ambush-format.mjs')
     const f = makeTempPodcast(t)
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, v103Bytes)
     writeFile(f.root, 'data/production-notify/telegram-channel.json', JSON.stringify({ enabled: true, env_file: path.join(f.root, 'unused') }))
-    const cls = classifyAmbushErrors([{ code: 'FORMAT', field: '偷偷埋伏.本人說好', got: '缺欄', expected: '必填欄位' }])
-    const at1337 = formatAmbushFormatAlert({ episode: 'ep86', revision: 2, classification: cls, afterDeadline: false })
-    const at1830 = formatWriterPicksAlert(
-      { episode: 'ep86', revision: 2, status: 'VERIFY_FAILED', errors: cls.issues, unverified: [] },
-      new Date('2027-01-01T18:30:00+08:00'),
-    )
-    const at2010 = formatWriterPicksAlert(
-      { episode: 'ep86', revision: 2, status: 'VERIFY_FAILED', errors: cls.issues, unverified: [] },
-      new Date('2027-01-01T20:10:00+08:00'),
-    )
-    assert.deepEqual(at1830, at1337)
-    assert.deepEqual(at2010, at1337)
+    // Missing 本人說好 (FORMAT) and blank 催化出處 (CATALYST)
+    const badReview = buildReviewMd()
+      .replace(/^- 本人說好：.*\n/mu, '')
+      .replace(/^- 催化出處：.*\n/mu, '- 催化出處：\n')
+    writeRound(f.root, 'ep86', 2, { review: badReview })
     const sent = []
     const transport = async msg => { sent.push(msg); return { outcome: 'sent' } }
-    assert.equal((await sendOpsAlert({ podcastDir: f.root, ...at1337, env: {}, now: new Date('2027-01-01T13:37:00+08:00'), transport, once: true })).action, 'notified')
-    assert.equal((await sendOpsAlert({ podcastDir: f.root, ...at1830, env: {}, now: new Date('2027-01-01T18:30:00+08:00'), transport, once: true })).action, 'deduped')
-    assert.equal((await sendOpsAlert({ podcastDir: f.root, ...at2010, env: {}, now: new Date('2027-01-01T20:10:00+08:00'), transport, once: true })).action, 'deduped')
+    const realNotify = args => sendOpsAlert({ ...args, transport, env: {} })
+    // 13:37 receive format check sends FORMAT + CATALYST and records both keys
+    const r1337 = await checkDriveReceiveAmbushFormat({
+      podcastDir: f.root,
+      receivedRoot: path.join(f.root, 'data/drive-received'),
+      stateRoot: path.join(f.root, 'state'),
+      episode: 'ep86',
+      revision: 2,
+      now: new Date('2027-01-01T13:37:00+08:00'),
+      priorYearCalendar: f.priorCal,
+      notify: realNotify,
+    })
+    assert.equal(r1337.status, 'FORMAT_ERROR')
     assert.equal(sent.length, 1)
-    // After 21:00 must NOT say 21:00 前補交
-    const at2110 = formatWriterPicksAlert(
-      { episode: 'ep86', revision: 2, status: 'VERIFY_FAILED', errors: cls.issues, unverified: [] },
-      new Date('2027-01-01T21:10:00+08:00'),
-    )
-    assert.doesNotMatch(at2110.body, /21:00 前補交/)
+    assert.match(sent[0].body, /本人說好/)
+    assert.match(sent[0].body, /催化出處/)
+
+    // 18:30 formal verify encounters same FORMAT + CATALYST plus a NEW PRICE error -> sends ONLY PRICE
+    const mixedChecker = `#!/usr/bin/env python3
+import json, sys
+print(json.dumps({
+  "ok": False,
+  "errors": [
+    {"code": "FORMAT", "field": "偷偷埋伏.本人說好", "got": "缺欄", "expected": "必填欄位"},
+    {"code": "CATALYST", "field": "入選1.催化出處", "got": "空白", "expected": "http 或 https 網址"},
+    {"code": "PRICE", "field": "入選1.這週漲跌", "got": "-9.00%", "expected": "-1.00%"},
+  ],
+  "unverified": [],
+  "record": None,
+}, ensure_ascii=False))
+sys.exit(1)
+`
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, mixedChecker)
+    writeSyntheticAmbushData(f.root)
+    const r1830 = await runWriterPicks({
+      podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'),
+      priorYearCalendar: f.priorCal, notify: realNotify,
+    })
+    assert.equal(r1830.status, 'VERIFY_FAILED')
+    assert.equal(sent.length, 2, '18:30 must send ONLY the new PRICE error')
+    assert.match(sent[1].body, /這週漲跌/)
+    assert.doesNotMatch(sent[1].body, /本人說好/)
+    assert.doesNotMatch(sent[1].body, /催化出處/)
+
+    // 20:10 sees identical 3 errors -> completely silent
+    const r2010 = await runWriterPicks({
+      podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T20:10:00+08:00'),
+      priorYearCalendar: f.priorCal, notify: realNotify,
+    })
+    assert.equal(r2010.status, 'VERIFY_FAILED')
+    assert.equal(sent.length, 2, '20:10 must stay silent when all issue keys were already sent')
+
+    // 21:10 issue mode still sends actionable alert with --issue rerun command
+    const r2110 = await runWriterPicks({
+      podcastDir: f.root, mode: 'issue', now: new Date('2027-01-01T21:10:00+08:00'),
+      priorYearCalendar: f.priorCal, notify: realNotify,
+    })
+    assert.equal(r2110.status, 'VERIFY_FAILED')
+    assert.equal(sent.length, 3, '21:10 issue mode must still alert')
+    assert.match(sent[2].body, /--issue --episode ep86/)
+    assert.doesNotMatch(sent[2].body, /21:00 前補交/)
   }
 
-  // D6, D7, D8, D9: inspectPublishedAmbushLedger
-  {
+  // D6, D7, D8, D9 & t11-A / Major #4: inspectPublishedAmbushLedger (single ledger fn + owner_corrections)
+  await withMockDateNow(Date.parse('2027-01-02T10:00:00+08:00'), async () => {
     const f = makeTempPodcast(t)
     // D6: empty index -> NOT_ISSUED
     assert.equal(inspectPublishedAmbushLedger({ podcastDir: f.root, episode: 'ep86' }).status, 'NOT_ISSUED')
-    // D7: settlement_ref without issuance_ref -> still NOT_ISSUED
+    // D7: settlement_ref without issuance_ref and without owner_corrections -> still NOT_ISSUED
     const idxPath = path.join(f.root, CANONICAL_RESEARCH_MAINLINE_INDEX)
     const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
     idx.entries.push({
@@ -3814,11 +3902,189 @@ test('JP-124 B1-B17 & D6-D10：格式模式、分類去重、v1.0.2/v1.0.3 原�
     })
     fs.writeFileSync(idxPath, JSON.stringify(idx))
     assert.equal(inspectPublishedAmbushLedger({ podcastDir: f.root, episode: 'ep86' }).status, 'NOT_ISSUED')
+
+    // t11-A: owner_corrections present and checker passes -> ISSUED with via: 'owner_correction'
+    idx.owner_corrections = [{
+      episode: 'ep86',
+      sequence: 1,
+      replaces_settlement_ref: { path: 'ep86/settlement.json', sha256: '0'.repeat(64) },
+      issuance_ref: { path: 'data/strategy-evaluation/research-mainline-owner-corrections/000001/issuance.json', sha256: '1'.repeat(64) },
+      settlement_ref: { path: 'data/strategy-evaluation/research-mainline-owner-corrections/000001/settlement.json', sha256: '2'.repeat(64) },
+      status: 'CLOSED_POSITIONS',
+      ruling: { date: '2027-01-02', source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '更正', relay_evidence: 'fixture' },
+      recorded_at: '2027-01-02T00:00:00+08:00',
+      issuance_produced_at: '2027-01-01T18:00:00+08:00',
+      issued_at_simulated: true,
+    }]
+    fs.writeFileSync(idxPath, JSON.stringify(idx))
+    const corrIssued = inspectPublishedAmbushLedger({ podcastDir: f.root, episode: 'ep86', checker: () => ({}) })
+    assert.equal(corrIssued.status, 'ISSUED', JSON.stringify(corrIssued))
+    assert.equal(corrIssued.via, 'owner_correction')
+
+    // Major #4: runWriterPicks reuses the exact same ledger check and returns ALREADY_ISSUED via owner_correction
+    const { notify, sent } = makeFakeNotify()
+    const runRes = await runWriterPicks({
+      podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'),
+      priorYearCalendar: f.priorCal, checker: () => ({}), notify,
+    })
+    assert.equal(runRes.status, 'ALREADY_ISSUED')
+    assert.equal(runRes.via, 'owner_correction')
+    assert.equal(sent.length, 0)
+
+    // t11-A: owner_corrections corrupt (checker throws) -> LEDGER_INVALID
+    const corrBad = inspectPublishedAmbushLedger({ podcastDir: f.root, episode: 'ep86', checker: () => { throw new Error('BAD_CORRECTION') } })
+    assert.equal(corrBad.status, 'LEDGER_INVALID')
+    const runBad = await runWriterPicks({
+      podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'),
+      priorYearCalendar: f.priorCal, checker: () => { throw new Error('BAD_CORRECTION') }, notify,
+    })
+    assert.equal(runBad.status, 'LEDGER_INVALID')
+    assert.equal(sent.length, 1)
+
     // D8: issuance_ref present but checker throws -> LEDGER_INVALID
     idx.entries[0].issuance_ref = { path: 'ep86/missing.json', sha256: '0'.repeat(64) }
     fs.writeFileSync(idxPath, JSON.stringify(idx))
     assert.equal(inspectPublishedAmbushLedger({ podcastDir: f.root, episode: 'ep86', checker: () => { throw new Error('BAD') } }).status, 'LEDGER_INVALID')
     // D9: issuance_ref present and checker passes -> ISSUED
-    assert.equal(inspectPublishedAmbushLedger({ podcastDir: f.root, episode: 'ep86', checker: () => ({}) }).status, 'ISSUED')
+    const entryIssued = inspectPublishedAmbushLedger({ podcastDir: f.root, episode: 'ep86', checker: () => ({}) })
+    assert.equal(entryIssued.status, 'ISSUED')
+    assert.equal(entryIssued.via, 'entry')
+  })
+})
+
+test('JP-124 Round 1 fixes: t11-B grouping, Blocker #3/#4, Major #1/#2', async t => {
+  const {
+    checkDriveReceiveAmbushFormat,
+    buildUnissuedAlert,
+  } = await import('./check-drive-receive-ambush-format.mjs')
+  const {
+    classifyAmbushErrors,
+    formatAmbushFormatAlert,
+    formatAmbushResultMarkdown,
+    formatWriterPicksAlert,
+    loadDriveRoundReview,
+    runAmbushFormatChecker,
+  } = await import('./lib/research-mainline-writer-picks.mjs')
+  const v103Bytes = fs.readFileSync(path.join(REPO_PODCAST, 'app-tools/ambush-picks/ambush-picks-v1.0.3.py'))
+
+  // t11-B: 6 pool rows missing 怎麼找到的 + 2 picks missing 失效條件 -> grouped into 2 lines across all 3 alert sites; title count stays 8
+  {
+    const rawErrors = [
+      ...Array.from({ length: 6 }, (_, i) => ({ code: 'POOL', field: `候選池[${i + 1}].怎麼找到的`, got: '空白', expected: '下週有法說或公告 或 同一條供應鏈' })),
+      { code: 'FORMAT', field: '入選1.失效條件', got: '空白', expected: '不可空白' },
+      { code: 'FORMAT', field: '入選2.失效條件', got: '空白', expected: '不可空白' },
+    ]
+    const cls = classifyAmbushErrors(rawErrors)
+    assert.equal(cls.count, 8)
+    const a1 = formatAmbushFormatAlert({ episode: 'ep86', revision: 2, classification: cls })
+    const a2 = formatWriterPicksAlert({ episode: 'ep86', revision: 2, status: 'VERIFY_FAILED', errors: cls.issues, unverified: [] }, new Date('2027-01-01T18:30:00+08:00'))
+    const a3 = buildUnissuedAlert({ episode: 'ep86', revision: 2, classification: cls, ledger: { status: 'NOT_ISSUED' } })
+    assert.match(a1.title, /差 8 欄/)
+    for (const a of [a1, a2, a3]) {
+      assert.match(a.body, /候選池第 1、2、3、4、5、6 檔．怎麼找到的：寫了「空白」/)
+      assert.match(a.body, /入選第 1、2 檔．失效條件：寫了「空白」/)
+    }
+    // Raw report keeps all 8 ungrouped lines
+    const md = formatAmbushResultMarkdown({ episode: 'ep86', revision: 2, status: 'VERIFY_FAILED', errors: cls.issues })
+    assert.match(md, /候選池\[1\]\.怎麼找到的/)
+    assert.match(md, /候選池\[6\]\.怎麼找到的/)
+  }
+
+  // Blocker #3: missing_section & duplicate_section include unissued ledger notice
+  {
+    const missCls = classifyAmbushErrors([{ code: 'FORMAT', field: '## 偷偷埋伏', got: '找到 0 段', expected: '恰好 1 段 ## 偷偷埋伏' }])
+    const dupCls = classifyAmbushErrors([{ code: 'FORMAT', field: '## 偷偷埋伏', got: '找到 2 段', expected: '恰好 1 段 ## 偷偷埋伏' }])
+    for (const cls of [missCls, dupCls]) {
+      const a = formatAmbushFormatAlert({ episode: 'ep86', revision: 2, classification: cls, unissuedAfterPublish: true })
+      assert.match(a.body, /正式帳本尚無本集偷偷埋伏發行紀錄/)
+    }
+  }
+
+  // Blocker #4: format-only validates 入選.這週漲跌 and 入選.屬於
+  {
+    const f = makeTempPodcast(t)
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, v103Bytes)
+    const badPick = buildReviewMd()
+      .replace(/^- 這週漲跌：-1\.00%$/mu, '- 這週漲跌：亂填')
+      .replace(/^- 屬於：安靜$/mu, '- 屬於：亂填')
+    const reviewAbs = path.join(f.root, 'bad-pick.md')
+    fs.writeFileSync(reviewAbs, badPick, 'utf8')
+    const res = runAmbushFormatChecker({
+      podcastDir: f.root,
+      reviewAbs,
+      prevCloseDate: '2026-12-24',
+      lastCloseDate: '2026-12-31',
+      windowDays: ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+    })
+    assert.equal(res.ok, false)
+    assert.ok(res.errors.some(e => e.field === '入選1.這週漲跌' && e.code === 'FORMAT'), JSON.stringify(res.errors))
+    assert.ok(res.errors.some(e => e.field === '入選1.屬於' && e.code === 'FORMAT'), JSON.stringify(res.errors))
+  }
+
+  // Major #1: receipt with files: [] returns RECEIPT_EMPTY with zero alerts and no state write
+  {
+    const f = makeTempPodcast(t)
+    writeFile(f.root, 'data/drive-received/ep86/r4/receipt.json', JSON.stringify({
+      episode: 'ep86', revision: 4, complete: false, at: '2027-01-01T05:37:00.000000+00:00', files: [],
+    }))
+    const loaded = loadDriveRoundReview(path.join(f.root, 'data/drive-received'), 'ep86', 4)
+    assert.equal(loaded.ok, false)
+    assert.equal(loaded.status, 'RECEIPT_EMPTY')
+    const sent = []
+    const res = await checkDriveReceiveAmbushFormat({
+      podcastDir: f.root,
+      receivedRoot: path.join(f.root, 'data/drive-received'),
+      stateRoot: path.join(f.root, 'state'),
+      episode: 'ep86',
+      revision: 4,
+      afterPublish: true,
+      notify: async msg => { sent.push(msg); return { action: 'notified' } },
+    })
+    assert.equal(res.status, 'RECEIPT_EMPTY')
+    assert.equal(sent.length, 0)
+    assert.equal(fs.existsSync(path.join(f.root, 'state/ambush-format/ep86/r4.json')), false)
+  }
+
+  // Major #2: after publish, send AT MOST ONE alert per (episode, revision, after_publish)
+  {
+    const f = makeTempPodcast(t)
+    writeFile(f.root, DEFAULT_AMBUSH_CHECKER_REL, v103Bytes)
+    writeRound(f.root, 'ep86', 5, { dropFile: 'candidate-review.md' })
+    const sent = []
+    const notify = async msg => { sent.push(msg); return { action: 'notified' } }
+    const first = await checkDriveReceiveAmbushFormat({
+      podcastDir: f.root,
+      receivedRoot: path.join(f.root, 'data/drive-received'),
+      stateRoot: path.join(f.root, 'state'),
+      episode: 'ep86',
+      revision: 5,
+      now: new Date('2027-01-01T18:00:00+08:00'),
+      afterPublish: true,
+      priorYearCalendar: f.priorCal,
+      notify,
+    })
+    assert.equal(first.status, 'REVIEW_NOT_PRESENT')
+    assert.equal(sent.length, 1)
+    assert.match(sent[0].body, /審查稿還沒到，格式還沒查。/)
+
+    // Now candidate-review.md arrives in the same round r5 -> format IS checked & saved, NO second alert
+    writeRound(f.root, 'ep86', 5, { review: buildReviewMd().replace(/^- 本人說好：.*\n/mu, '') })
+    const second = await checkDriveReceiveAmbushFormat({
+      podcastDir: f.root,
+      receivedRoot: path.join(f.root, 'data/drive-received'),
+      stateRoot: path.join(f.root, 'state'),
+      episode: 'ep86',
+      revision: 5,
+      now: new Date('2027-01-01T18:05:00+08:00'),
+      afterPublish: true,
+      priorYearCalendar: f.priorCal,
+      notify,
+    })
+    assert.equal(second.status, 'FORMAT_ERROR')
+    assert.equal(second.notification_action, 'already_notified_after_publish')
+    assert.equal(sent.length, 1, 'must NOT send a second alert after review arrives in same published round')
+    const saved = JSON.parse(fs.readFileSync(path.join(f.root, 'state/ambush-format/ep86/r5.json'), 'utf8'))
+    assert.equal(saved.check_status, 'FORMAT_ERROR')
+    assert.equal(saved.issues_count, 1)
   }
 })

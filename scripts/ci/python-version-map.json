@@ -101,6 +101,10 @@
       "version": "3.14",
       "caller": "app-tools bundle (python3)"
     },
+    "podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py": {
+      "version": "both",
+      "caller": "run-drive-receive-tick.py (via check-drive-receive-ambush-format.mjs) and app-tools bundle (python3)"
+    },
     "podcast/app-tools/check-fixed-units/check-fixed-units-v1.0.0.py": {
       "version": "3.14",
       "caller": "app-tools bundle (python3)"
