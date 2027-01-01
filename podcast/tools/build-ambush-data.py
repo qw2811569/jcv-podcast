@@ -1650,7 +1650,13 @@ def build_ambush_data(
     # 6. 組表：下週事件
     if isinstance(ex_l, dict):
         try:
-            for r in ex_l.get('data') or []:
+            raw_ex_l = ex_l.get('data')
+            if raw_ex_l is None:
+                raw_ex_l = []
+            elif not isinstance(raw_ex_l, list):
+                raise ValueError('TWT48U data 格式不符')
+            parsed_ev = set()
+            for r in raw_ex_l:
                 if not isinstance(r, list):
                     raise ValueError('TWT48U 資料列格式不符')
                 d = parse_roc_date(r[0]) if len(r) > 7 else None
@@ -1665,11 +1671,13 @@ def build_ambush_data(
                         format_ratio_or_zero(sr),
                         format_ratio_or_zero(cr),
                     )
-                    ev.add((d, c, '除權息', '', txt, TWSE_EX_NEXT_SRC))
+                    parsed_ev.add((d, c, '除權息', '', txt, TWSE_EX_NEXT_SRC))
+            ev.update(parsed_ev)
         except Exception as err:
             mark_source_failed('上市除權息預告', '解析失敗：%s' % err)
     if isinstance(ex_o, list):
         try:
+            parsed_ev = set()
             for r in ex_o:
                 d = parse_roc_date(r.get('ExRrightsExDividendDate'))
                 c = str(r.get('SecuritiesCompanyCode') or '').strip()
@@ -1684,7 +1692,8 @@ def build_ambush_data(
                         format_ratio_or_zero(sr),
                         format_ratio_or_zero(cr),
                     )
-                    ev.add((d, c, '除權息', '', txt, TPEX_EX))
+                    parsed_ev.add((d, c, '除權息', '', txt, TPEX_EX))
+            ev.update(parsed_ev)
         except Exception as err:
             mark_source_failed('上櫃除權息預告', '解析失敗：%s' % err)
     for field, data, src_url in (('上市股東會', mtg_l, TWSE_MTG), ('上櫃股東會', mtg_o, TPEX_MTG)):

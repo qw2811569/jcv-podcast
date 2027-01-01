@@ -3175,6 +3175,79 @@ class JP125PythonCutoverTest(unittest.TestCase):
         self.assertEqual(by_f['上市除權息預告']['狀態'], 'failed')
         self.assertEqual(by_f['上市本週除權息']['狀態'], 'failed')
 
+        # Mixed valid + malformed rows in TWT48U and tpex_exright_prepost leave NO partial events
+        # and replay cleanly without REFETCH_INVARIANT_MISMATCH
+        st_mix = base_state()
+        base_mix_fetch = make_fake_fetcher(st_mix)
+
+        def mix_fetcher(url, data=None, headers=None, timeout=30.0):
+            if 'TWT48U' in url:
+                return json.dumps({
+                    'stat': 'OK', 'date': '20261224',
+                    'data': [
+                        ['115/12/29', '9902', '乙測科', '息', '0', '0', '0', '1.5'],
+                        123,
+                    ],
+                }, ensure_ascii=False).encode('utf-8')
+            if 'tpex_exright_prepost' in url:
+                return json.dumps([
+                    {'Date': '1151224', 'ExRrightsExDividendDate': '115/12/29', 'SecuritiesCompanyCode': '9905',
+                     'ExRrightsExDividend': '除息', 'CashDividend': '2.0', 'StockDividendRatio': '0', 'SubscriptionRatioToNewSharesIssued': '0'},
+                    'not-a-dict',
+                ], ensure_ascii=False).encode('utf-8')
+            if 'TWT49U' in url:
+                return json.dumps({
+                    'stat': 'OK', 'strDate': '20261219', 'endDate': '20261224',
+                    'fields': ['資料日期', '股票代號'],
+                    'data': [['115年12月22日']],
+                }, ensure_ascii=False).encode('utf-8')
+            return base_mix_fetch(url, data=data, headers=headers, timeout=timeout)
+
+        v1_mix = self.root / 'mix-v1'
+        m_mix = mod.build_ambush_data(
+            air_date='2026-12-25', out_dir=v1_mix, cache_dir=self.root / 'mix-cache',
+            holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+            fetcher=mix_fetcher, sleep=lambda _: None,
+            now_taipei=lambda: dt.datetime(2026, 12, 24, 16, 10, tzinfo=TAIPEI),
+        )
+        by_mix = {s['欄位']: s for s in m_mix['sources']}
+        self.assertEqual(by_mix['上市除權息預告']['狀態'], 'failed')
+        self.assertEqual(by_mix['上櫃除權息預告']['狀態'], 'failed')
+        self.assertEqual(by_mix['上市本週除權息']['狀態'], 'ok')
+        with (v1_mix / '6-選股料-2-下週事件.csv').open(encoding='utf-8-sig') as f:
+            ex_events = [r for r in csv.DictReader(f) if r['事件'] == '除權息']
+        self.assertEqual(ex_events, [])
+
+        t86_good = json.dumps({
+            'stat': 'OK', 'date': '20261224', 'fields': t86_fields,
+            'data': [['9901', '1000', '0', '500', '0', '1500']],
+        }, ensure_ascii=False).encode('utf-8')
+        m_refetch = mod.refetch_ambush_data(
+            v1_mix, self.root / 'mix-v2', air_date='2026-12-25', cache_dir=self.root / 'mix-cache',
+            holiday_files=[H2026, H2027], fetcher=lambda *a, **kw: t86_good,
+            sleep=lambda _: None, now_taipei=lambda: dt.datetime(2026, 12, 24, 16, 19, tzinfo=TAIPEI), poll=False,
+        )
+        self.assertIsNotNone(m_refetch)
+        self.assertTrue(m_refetch['institutional_complete'])
+
+        # TWT48U non-list truthy/falsy 'data' ({} / False) must fail instead of silently succeeding
+        for bad_data in ({}, False):
+            with self.subTest(twt48u_data=bad_data):
+                st_bad_d = base_state()
+                base_bd_fetch = make_fake_fetcher(st_bad_d)
+                def bd_fetch(url, data=None, headers=None, timeout=30.0, _bd=bad_data, _bf=base_bd_fetch):
+                    if 'TWT48U' in url:
+                        return json.dumps({'stat': 'OK', 'date': '20261224', 'data': _bd}).encode('utf-8')
+                    return _bf(url, data=data, headers=headers, timeout=timeout)
+                m_bd = mod.build_ambush_data(
+                    air_date='2026-12-25', out_dir=self.root / f'bad-data-{type(bad_data).__name__}',
+                    cache_dir=self.root / 'bad-data-cache', holiday_files=[H2026, H2027],
+                    spacing=0, mops_spacing=0, fetcher=bd_fetch, sleep=lambda _: None,
+                    now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+                )
+                by_bd = {s['欄位']: s for s in m_bd['sources']}
+                self.assertEqual(by_bd['上市除權息預告']['狀態'], 'failed')
+
     def test_bad_utf8_and_bom_rejected(self):
         # Direct helper checks (cannot pass due to missing schema fields)
         with self.assertRaisesRegex(ValueError, r'BOM'):
