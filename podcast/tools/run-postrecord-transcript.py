@@ -40,6 +40,7 @@ REQUIRED_SOURCES = (
     'tools/send-ops-alert.mjs', 'tools/lib/telegram-transport.mjs',
     'tools/lib/telegram-channel-config.mjs',
     'tools/lib/tls-alert-hint.mjs',
+    'tools/lib/pinned-python.json',
 )
 EPISODE_INPUTS = ('speakers.json', 'drop-cues.json', 'keep-repeats.json',
     'recording-corrections.md', 'transcript-gap-recovery.json')

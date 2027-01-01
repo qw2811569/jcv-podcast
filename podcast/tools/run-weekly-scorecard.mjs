@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { cardDateLabel, podcastDir, playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
+import { sweepStaleTemps } from './lib/stale-temp.mjs'
 import { NO_TRADING_WEEK_COPY, resolveScorecardWindow, SCORECARD_NO_TRADING_WEEK } from './lib/scorecard-window.mjs'
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -17,9 +18,10 @@ export const scorecardCodeFiles = [
   'run-weekly-scorecard.mjs', 'collect-weekly-scorecard.mjs', 'verify-weekly-scorecard.mjs', 'gen-weekly-scorecard.mjs', 'episode-types.json',
   'lib/workspace-roots.mjs', 'lib/episode-contract.mjs', 'lib/scorecard-render.mjs', 'lib/correction-display-decisions.mjs',
   'lib/episode-artifacts.mjs', 'lib/disclosure-ledger.mjs', 'lib/scorecard-sources.mjs', 'lib/card-font-paths.mjs',
-  'lib/weekly-scorecard-dividend.mjs', 'lib/official-capital-events.mjs', 'lib/input-tolerance.mjs', 'lib/strict-number.mjs',
+  'lib/weekly-scorecard-dividend.mjs', 'lib/official-capital-events.mjs', 'lib/input-tolerance.mjs', 'lib/telegram-transport.mjs', 'lib/strict-number.mjs',
   'lib/calendar-date.mjs', 'lib/sha256.mjs', 'lib/market-closure.mjs', 'lib/emergency-closures.mjs',
-  'lib/emergency-closures.json', 'lib/scorecard-window.mjs',
+  'lib/emergency-closures.json', 'lib/scorecard-window.mjs', 'lib/market-fetch.mjs',
+  'lib/official-vm-transport.mjs', 'lib/postclose-step-result.mjs', 'lib/tpex-corporate-actions.mjs', 'lib/stale-temp.mjs',
 ]
 export const scorecardDataFiles = ['data/official-empty-means-zero-fields.json']
 
@@ -260,6 +262,12 @@ export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto
   let completed = false
   let repairImage = false
   try {
+    const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}'
+    sweepStaleTemps([
+      { dir: operationDir, pattern: new RegExp(`^latest[.]json[.]${uuid}[.]tmp$`) },
+      { dir: root, pattern: new RegExp(`^每週對帳單[.]html[.]${uuid}[.]tmp$`) },
+      { dir: path.join(epDir, '.weekly-scorecard-staging'), pattern: /^run-[A-Za-z0-9]{6}$/, directory: true },
+    ])
     if (windowStatus === SCORECARD_NO_TRADING_WEEK) {
       if (fs.existsSync(receiptFile)) {
         const verified = verifyNoTrading()

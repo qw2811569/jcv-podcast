@@ -39,6 +39,7 @@ import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
 import { fitLines, organizeAmbushErrors } from './ambush-format-errors.mjs'
+import { TELEGRAM_MAX_TEXT_LENGTH } from './telegram-transport.mjs'
 import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
@@ -2323,7 +2324,7 @@ export function formatWriterPicksAlert(result) {
                     : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
   // Reserve the fixed lines and room for the omission notice before Telegram truncates the text.
   const fixedChars = [title, ...lines].join('\n').length
-  const { kept, omitted } = fitLines(details, { maxChars: 3900 - fixedChars - 50 })
+  const { kept, omitted } = fitLines(details, { maxChars: TELEGRAM_MAX_TEXT_LENGTH - fixedChars - 50 })
   if (omitted) kept.push(`另外還有 ${omitted} 條沒列`)
   return { title, body: [...kept, ...lines].join('\n') }
 }

@@ -54,7 +54,7 @@ function selectCandidate({ pythonBin = null, env = process.env, configPath = nul
 }
 
 /**
- * Return the configured Python executable path (explicit > env override > pinned-python.json)
+ * Return the configured Python executable path (env override > explicit > pinned-python.json)
  * without trimming, completing, or checking the filesystem.
  * @param {{ pythonBin?: string | null, env?: NodeJS.ProcessEnv, configPath?: string | null }} [options]
  * @returns {string}

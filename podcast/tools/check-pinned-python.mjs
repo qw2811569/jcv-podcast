@@ -45,9 +45,6 @@ export const SYSTEM_PYTHON_EXCEPTIONS = Object.freeze({
   'podcast/tools/lib/post-close/runtime.mjs': {
     reason: '固定系統 /usr/bin/python3 呼叫 Python 3.9 相容的 sync-published-registry.py（不經 PATH／不落 Homebrew）',
   },
-  'podcast/tools/prepare-industry-map-week.mjs': {
-    reason: '固定系統 /usr/bin/python3 呼叫 sync-published-registry.py --proof（與 post-close-trigger.sh 一致）',
-  },
   'podcast/tools/lib/drive-session/bridge-exec.mjs': {
     reason: 'SSH sudo bridge 傳輸層，遠端執行使用系統 /usr/bin/python3',
   },

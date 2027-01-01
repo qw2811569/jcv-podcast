@@ -13,6 +13,7 @@ import {
   parseTpexExRights,
   parseTwseExRights,
 } from './lib/official-capital-events.mjs'
+import { TELEGRAM_MAX_TEXT_LENGTH } from './lib/telegram-transport.mjs'
 import { parseTpexExDailyQ } from './lib/weekly-scorecard-dividend.mjs'
 import { findTwseDetailRequests } from './lib/strategy-evaluation-loop.mjs'
 import { parseCorporateActionRequests } from './lib/strategy-evaluation.mjs'
@@ -536,12 +537,12 @@ test('M8：累積 50 則舊摘要時整則仍在 Telegram 上限內，本輪每�
   const entries = [0, 1, 2, 3, 4].map((index) => entry('本輪步驟', index))
   const carried = Array.from({ length: 45 }, (_, index) => entry('舊摘要', index))
   const { title, body } = composeRoundAlert({ runLabel: 'postclose', entries, carried })
-  assert.ok(`${title}\n${body}`.length < 3900, String(body.length))
+  assert.ok(`${title}\n${body}`.length < TELEGRAM_MAX_TEXT_LENGTH, String(body.length))
   for (const index of [0, 1, 2, 3, 4]) assert.match(body, new RegExp(`本輪步驟-${index}-長+（ep80 r${index}）：跳過 2 項、共 9 項`))
   assert.match(body, /先前未送出的舊摘要 45 則（合計跳過 90 項）/)
   // 本輪步驟本身就多到放不下時，剩下的併成一行合計，不會無聲消失。
   const many = composeRoundAlert({ runLabel: 'postclose', entries: Array.from({ length: 50 }, (_, index) => entry('本輪步驟', index)) })
-  assert.ok(`${many.title}\n${many.body}`.length < 3900)
+  assert.ok(`${many.title}\n${many.body}`.length < TELEGRAM_MAX_TEXT_LENGTH)
   const listed = many.body.match(/跳過 2 項、共 9 項/g).length
   assert.match(many.body, new RegExp(`其餘 ${50 - listed} 個步驟合計跳過 ${(50 - listed) * 2} 項`))
 })

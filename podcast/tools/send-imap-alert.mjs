@@ -7,11 +7,11 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { readTelegramChannelConfig } from './lib/telegram-channel-config.mjs'
-import { readTelegramCredentials, telegramTransport } from './lib/telegram-transport.mjs'
+import { readTelegramCredentials, telegramTransport, TELEGRAM_MAX_TEXT_LENGTH } from './lib/telegram-transport.mjs'
 import { requestImapAlert } from './lib/imap-alert-client.mjs'
 
 export const PREFIX = '【產業地圖】'
-export const MAX_TEXT_LENGTH = 3900 - PREFIX.length - 1
+export const MAX_TEXT_LENGTH = TELEGRAM_MAX_TEXT_LENGTH - PREFIX.length - 1
 export const IMAP_STATE_REL = path.join('data', 'imap-alerts')
 const THIS_FILE = fileURLToPath(import.meta.url)
 const PODCAST_DIR = path.resolve(path.dirname(THIS_FILE), '..')

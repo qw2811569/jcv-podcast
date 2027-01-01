@@ -6,6 +6,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
+import { resolvePinnedPython } from './lib/pinned-python.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { findCurriculumWeek, loadCurriculum, stampDate } from './check-industry-map-curriculum.mjs'
 import { createIndustryInputBoundary } from './lib/recording-checker-boundaries.mjs'
@@ -42,7 +43,6 @@ const HEX64 = /^[0-9a-f]{64}$/u
 // 只有這一種來源；auto_settlement 記下是誰、何時、因哪一集觸發，publication_ref 是證據本身。
 const AUTO_SETTLEMENT_KEYS = Object.freeze(['method', 'settled_at', 'trigger_episode'])
 const AUTO_SETTLEMENT_METHOD = 'rss_publication_proof'
-const SYSTEM_PYTHON = '/usr/bin/python3'
 const TAIPEI_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' })
 // 用途由 25 週課表決定，不由排序推導；deepen 是「同一條鏈的續講」，不再拿 first_pass 冒充。
 const PURPOSES = new Set(['first_pass', 'deepen', 'revisit', 'cross_chain', 'review', 'practicum'])
@@ -965,8 +965,7 @@ function rssPublicationProof(podcastDir, episodeArg, rssFile, rssContext = null)
   const args = [path.join(path.dirname(THIS_FILE), 'sync-published-registry.py'), '--podcast-dir', podcastDir, '--proof', episodeArg]
   if (rssFile) args.push('--rss-file', rssFile)
   else if (rssContext?.lastGoodOnly) args.push('--last-good-only')
-  // 固定系統 Python：與 post-close-trigger.sh 呼叫同一支工具時一致，不隨 PATH 變成 Homebrew 版本。
-  const child = spawnSync(SYSTEM_PYTHON, args, { encoding: 'utf8', timeout: 60_000 })
+  const child = spawnSync(resolvePinnedPython({ podcastDir }), args, { encoding: 'utf8', timeout: 60_000 })
   if (child.status !== 0) {
     const detail = String(child.stderr || child.stdout || child.error?.message || '').trim().slice(0, 300)
     // exit 3＝RSS 抓不到或不是有效 XML，上次抓到的那份也不能證明：那是「今天沒有證據」，不是「沒上架」，更不是已上架。

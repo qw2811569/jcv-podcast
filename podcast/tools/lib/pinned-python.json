@@ -2,6 +2,11 @@
   "schema": "jcv-podcast-pinned-python/v1",
   "pinned_python": "/Volumes/JCV-Projects/runtime/_toolchains/python-3.14.11-ca1/bin/python3.14",
   "env_override": "PODCAST_PYTHON_BIN",
+  "tls_cert_markers": [
+    "SSLCertVerificationError",
+    "CERTIFICATE_VERIFY_FAILED",
+    "certificate verify failed"
+  ],
   "tls_hosts": {
     "formal-root": [
       "www.twse.com.tw",

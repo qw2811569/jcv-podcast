@@ -9,7 +9,7 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 import { resolvePinnedPython } from './lib/pinned-python.mjs'
-import { TLS_CERT_HINT, tlsCertHint } from './lib/tls-alert-hint.mjs'
+import { TLS_CERT_HINT, TLS_CHECK_FAILED, readTlsCertMarkers, tlsCertHint } from './lib/tls-alert-hint.mjs'
 import { sendOpsAlert } from './send-ops-alert.mjs'
 import { isOfficialNoDataResponse } from './lib/market-fetch.mjs'
 import { ambiguousPriorFridayMessage, resolvePriorFriday } from './lib/previous-friday.mjs'
@@ -351,30 +351,34 @@ export async function runRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, 
 // Run once per timer even when the draft is not due or has already been checked.
 async function checkScheduledTls({ podcastDir, now, notify, log, env, runTls, tlsTransport }) {
   let result
+  let markers
   try {
+    markers = readTlsCertMarkers()
     const python = resolvePinnedPython({ podcastDir, env, notify: false })
     const script = fileURLToPath(new URL('./check-pinned-python-tls.py', import.meta.url))
     result = runTls(python, ['-I', '-B', script, 'formal-root'], {
       encoding: 'utf8', timeout: 60_000, killSignal: 'SIGKILL', env: { PATH: '/usr/bin:/bin' },
     })
   } catch (error) {
-    result = { error }
+    result = { error: markers ? error : { code: 'TLS_CONFIG' } }
   }
   const lines = String(result.stdout ?? '').split(/\r?\n/u)
   const failed = lines.filter(line => line.includes('｜不通｜'))
-  const certs = failed.filter(line => tlsCertHint(line)).map(line => line.split('｜')[0]).sort()
+  const certs = failed.filter(line => tlsCertHint(line, markers)).map(line => line.split('｜')[0]).sort()
   if (!certs.length) {
     if (result.error?.code === 'ETIMEDOUT' || (result.status === 1 && failed.length)) {
       log(`TLS 連不上：${failed.join('；') || '逾時'}`)
-      return
+      return 0
     }
-    if (result.status === 0 && lines.some(line => line.includes('｜通｜ok')) && !failed.length) return
+    if (result.status === 0 && lines.some(line => line.includes('｜通｜ok')) && !failed.length) return 0
   }
-  const title = certs.length ? TLS_CERT_HINT : '憑證檢查沒跑起來'
+  // A reported certificate error means the probe ran. A launch/config error did not.
+  const exitCode = certs.length ? 0 : 1
+  const title = certs.length ? TLS_CERT_HINT : TLS_CHECK_FAILED
   const reason = result.error?.code ?? result.signal ?? `exit=${result.status ?? 'unknown'}`
   const body = certs.length ? certs.join('、') : (failed.join('；') || reason)
   log(`TLS ${title} ${body}`)
-  if (!notify) return
+  if (!notify) return exitCode
   try {
     const sent = await sendOpsAlert({ podcastDir, title, body, env, now, transport: tlsTransport,
       once: true, dedupBody: `${taipeiDate(now)} ${body}` })
@@ -382,6 +386,7 @@ async function checkScheduledTls({ podcastDir, now, notify, log, env, runTls, tl
   } catch {
     log('TLS notify: send_failed')
   }
+  return exitCode
 }
 
 export async function runRecordingPreflightCli({ argv = process.argv.slice(2), podcastDir = DEFAULT_PODCAST_DIR,
@@ -396,7 +401,7 @@ export async function runRecordingPreflightCli({ argv = process.argv.slice(2), p
     // The receive tick only needs a status. Never copy personal questions into its log.
     return runRecordingPreflight({ podcastDir, now, notify, received, log })
   }
-  await checkScheduledTls({ podcastDir, now, notify, log, env, runTls, tlsTransport })
+  const tlsExit = await checkScheduledTls({ podcastDir, now, notify, log, env, runTls, tlsTransport })
   // Timers must neither recheck a received draft nor overwrite its evidence.
   const airDate = targetAirDate(now)
   let delivered = null
@@ -416,9 +421,10 @@ export async function runRecordingPreflightCli({ argv = process.argv.slice(2), p
     const message = done ? `${episode} ${revision} 錄前檢查已有結果（${result.status}）`
       : `${episode} ${revision} 收到了但錄前檢查還沒有結果`
     log(JSON.stringify({ episode, status: 'REMINDER', message }))
-    return 0
+    return tlsExit
   }
-  return runRecordingPreflight({ podcastDir, now, notify, log, reminder: true })
+  const reminderExit = await runRecordingPreflight({ podcastDir, now, notify, log, reminder: true })
+  return reminderExit || tlsExit
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

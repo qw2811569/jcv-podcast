@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { readTelegramCredentials, telegramTransport } from './lib/telegram-transport.mjs'
 import { readTelegramChannelConfig, safeErrorKind } from './lib/telegram-channel-config.mjs'
-import { tlsCertHint } from './lib/tls-alert-hint.mjs'
+import { TLS_CHECK_FAILED, tlsCertHint } from './lib/tls-alert-hint.mjs'
 
 const THIS_FILE = fileURLToPath(import.meta.url)
 export const OPS_RESEND_MS = 60 * 60_000
@@ -62,7 +62,11 @@ export async function sendOpsAlert({ podcastDir, title, body, dedupBody = null, 
     // Mainline STOP messages already identify the day, episode and reason.
     if (Number.isFinite(sinceLast) && (once || (sinceLast >= 0 && sinceLast < OPS_RESEND_MS))) return { action: 'deduped', key }
     const send = transport ?? telegramTransport({ credentials: readTelegramCredentials({ env, envFile: config.envFile }) })
-    const hint = tlsCertHint(`${title}\n${body}`)
+    // A broken marker list must not prevent its own alert or the original notification.
+    let hint = ''
+    if (title !== TLS_CHECK_FAILED) {
+      try { hint = tlsCertHint(`${title}\n${body}`) } catch { hint = TLS_CHECK_FAILED }
+    }
     // Telegram joins title and body. Keep the original text for the key and log.
     const message = hint
       ? { title: `${hint}\n${title.replace(hint, '').trimStart()}`, body: body.replace(hint, '').trimStart() }

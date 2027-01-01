@@ -41,6 +41,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { parseCmp, cmpHolds, VERDICT_WORDS, atomProblems, invalidationAuthorityProblems, isoDateProblems, invalidationPayloadSha256 } from './lib/threshold-grammar.mjs'
 import { strictPositiveInt, describeValue } from './lib/strict-number.mjs'
+import { hitRateExcludingTies } from './lib/hit-rate.mjs'
 import { IMPLEMENTED_STEPS, evaluationOrderProblems } from './lib/evaluation-plan.mjs'
 import { evaluateQ4ReturnBand, Q4_RETURN_BAND_DIRECTION } from './lib/q4-return-band.mjs'
 import {
@@ -57,6 +58,40 @@ import {
 } from './lib/research-mainline-settlement-profile.mjs'
 
 const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const VERDICTS = ['大中', '中', '失準', '平手']
+
+/**
+ * 彙整開獎有效尺與原尺 strip 及不計平手命中率（共用 lib/hit-rate.mjs 正本）。
+ * @param {Array<{ verdict: string, baseline_verdict?: string | null }>} results
+ */
+export function summarizeVerdictStrips(results) {
+  const strip = Object.fromEntries(VERDICTS.map((v) => [v, results.filter((r) => r.verdict === v).length]))
+  const pending = results.filter((r) => r.verdict === 'data_pending').length
+  const baselineVerdict = (result) => result.baseline_verdict ?? result.verdict
+  const baselineStrip = Object.fromEntries(VERDICTS.map((v) => [
+    v,
+    results.filter((result) => baselineVerdict(result) === v).length,
+  ]))
+  const baselinePending = results.filter((result) => baselineVerdict(result) === 'data_pending').length
+  const hitRate = hitRateExcludingTies({ hit: strip['大中'] + strip['中'], miss: strip['失準'], pending })
+  const baselineHitRate = hitRateExcludingTies({
+    hit: baselineStrip['大中'] + baselineStrip['中'],
+    miss: baselineStrip['失準'],
+    pending: baselinePending,
+  })
+  return {
+    strip,
+    pending,
+    baselineStrip,
+    baselinePending,
+    hitRate,
+    baselineHitRate,
+    hit_rate_pct: hitRate === null ? null : Number(hitRate.toFixed(1)),
+    baseline_hit_rate_pct: baselineHitRate === null ? null : Number(baselineHitRate.toFixed(1)),
+  }
+}
+
+function runCli() {
 const argv = process.argv.slice(2)
 const ep = argv.find((a) => /^ep\d+$/.test(a))
 const arg = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null }
@@ -994,30 +1029,15 @@ for (const callId of expectedEffects.keys()) {
 }
 
 // ── strip ─────────────────────────────────────────────────
-const VERDICTS = ['大中', '中', '失準', '平手']
-const strip = Object.fromEntries(VERDICTS.map((v) => [v, results.filter((r) => r.verdict === v).length]))
-const pending = results.filter((r) => r.verdict === 'data_pending').length
-const baselineVerdict = (result) => result.baseline_verdict ?? result.verdict
-const baselineStrip = Object.fromEntries(VERDICTS.map((v) => [
-  v,
-  results.filter((result) => baselineVerdict(result) === v).length,
-]))
-const baselinePending = results.filter((result) => baselineVerdict(result) === 'data_pending').length
-// 命中率分母不含平手（契約既有口徑）
-const denom = strip['大中'] + strip['中'] + strip['失準']
-const baselineDenom = baselineStrip['大中'] + baselineStrip['中'] + baselineStrip['失準']
-// 發布 kill-switch：只要還有 data_pending，就不產出命中率。
-// 半套母體算出來的百分比看起來一樣權威，但分母已經被缺料悄悄縮小。
-// **方向不是固定的**：少一筆失準會讓命中率上升，少一筆中會讓它下降
-// （calls-stats 的雙向實測：EP44 37.5% → 42.9% vs → 28.6%）。
-// 所以理由不是「一定灌高」，是「分子分母不再對得起來，而百分比照樣印得理直氣壯」。
-// 寧可印「無法計算」，也不印一個算得出來但不誠實的數字。
-const hitRate = pending > 0 || !denom
-  ? null
-  : ((strip['大中'] + strip['中']) / denom) * 100
-const baselineHitRate = baselinePending > 0 || !baselineDenom
-  ? null
-  : ((baselineStrip['大中'] + baselineStrip['中']) / baselineDenom) * 100
+const {
+  strip,
+  pending,
+  baselineStrip,
+  baselinePending,
+  hitRate,
+  hit_rate_pct: hitRatePct,
+  baseline_hit_rate_pct: baselineHitRatePct,
+} = summarizeVerdictStrips(results)
 const favorable = computedEffects.filter((effect) => effect.effect_on_host === 'favorable')
 const unchanged = computedEffects.filter((effect) => effect.effect_on_host === 'unchanged')
 const unfavorable = computedEffects.filter((effect) => effect.effect_on_host === 'unfavorable')
@@ -1044,13 +1064,13 @@ const out = {
   reveal_adjudication_mode: revealAdjudicationMode,
   baseline_strip: baselineStrip,
   baseline_data_pending: baselinePending,
-  baseline_hit_rate_pct: baselineHitRate === null ? null : Number(baselineHitRate.toFixed(1)),
+  baseline_hit_rate_pct: baselineHitRatePct,
   baseline_hit_rate_basis: baselinePending > 0
     ? `不計算：原尺仍有 ${baselinePending} 筆 data_pending，母體不完整`
     : '原尺（大中＋中）÷（大中＋中＋失準）；平手不進分母',
   strip,
   data_pending: pending,
-  hit_rate_pct: hitRate === null ? null : Number(hitRate.toFixed(1)),
+  hit_rate_pct: hitRatePct,
   hit_rate_basis: pending > 0
     ? `不計算：仍有 ${pending} 筆 data_pending，母體不完整（缺料縮分母算出來的百分比不誠實）`
     : '（大中＋中）÷（大中＋中＋失準）；平手不進分母',
@@ -1319,3 +1339,14 @@ if (doSyncScoringPopulation) {
 }
 
 process.exit(exitCode)
+}
+
+const isDirectRun = (() => {
+  if (!process.argv[1]) return false
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+  } catch {
+    return path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+  }
+})()
+if (isDirectRun) runCli()

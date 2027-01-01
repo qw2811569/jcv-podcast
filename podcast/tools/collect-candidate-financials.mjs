@@ -152,14 +152,39 @@ export function parseAmount(raw) {
   return Number.isFinite(value) ? value : null
 }
 
-/** 民國年月 `11507` → `2026-07`。長度不對就是 null，不硬切。 */
-export function rocPeriodToIso(raw) {
-  const text = String(raw ?? '').trim()
-  const match = /^(\d{3,4})(\d{2})$/u.exec(text)
-  if (!match) return null
-  const month = Number(match[2])
+/**
+ * 解析民國或西元年月（2–3 位年視為民國，4 位年視為西元並折回民國年；嚴格驗月份 1–12）。
+ * @param {unknown} raw
+ * @returns {{ rocYear: number, adYear: number, month: number } | null}
+ */
+export function parseRocPeriod(raw) {
+  const text = String(raw ?? '').replace(/\s+/gu, '')
+  /** @type {number | null} */
+  let adYear = null
+  /** @type {number | null} */
+  let month = null
+  let match = /^(\d{2,3})(\d{2})$/u.exec(text)
+  if (match) {
+    adYear = Number(match[1]) + 1911
+    month = Number(match[2])
+  } else if ((match = /^(\d{2,3})\D+(\d{1,2})$/u.exec(text))) {
+    adYear = Number(match[1]) + 1911
+    month = Number(match[2])
+  } else if ((match = /^(\d{4})\D?(\d{2})$/u.exec(text))) {
+    adYear = Number(match[1])
+    month = Number(match[2])
+  } else {
+    return null
+  }
   if (month < 1 || month > 12) return null
-  return `${Number(match[1]) + 1911}-${match[2]}`
+  return { rocYear: adYear - 1911, adYear, month }
+}
+
+/** 民國或西元年月轉 `YYYY-MM`（2–3 位年視為民國 +1911，4 位年視為西元；對齊 build-ambush-data.py 的 parse_roc_ym，並嚴格驗月份 1–12）。 */
+export function rocPeriodToIso(raw) {
+  const parsed = parseRocPeriod(raw)
+  if (!parsed) return null
+  return `${String(parsed.adYear).padStart(4, '0')}-${String(parsed.month).padStart(2, '0')}`
 }
 
 export function rocDateToIso(raw) {
@@ -550,7 +575,8 @@ export function unitCrossCheck({ monthly, quarterCumulativeRevenue, season }) {
     return { status: 'INAPPLICABLE', reason: 'MISSING_MONTHLY' }
   }
   if (quarterCumulativeRevenue === null) return { status: 'INAPPLICABLE', reason: 'MISSING_QUARTER' }
-  const monthNumber = Number(String(monthly.period_roc).slice(-2))
+  const parsedPeriod = parseRocPeriod(monthly.period_roc)
+  const monthNumber = parsedPeriod?.month ?? NaN
   const quarterEndMonth = Number(season) * 3
   if (!Number.isFinite(monthNumber) || !Number.isFinite(quarterEndMonth)) {
     return { status: 'INAPPLICABLE', reason: 'UNPARSEABLE_PERIOD' }

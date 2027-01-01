@@ -350,6 +350,7 @@ class TickTests(unittest.TestCase):
                 'podcast/tools/send-ops-alert.mjs','podcast/tools/lib/telegram-transport.mjs',
                 'podcast/tools/lib/telegram-channel-config.mjs',
                 'podcast/tools/lib/tls-alert-hint.mjs',
+                'podcast/tools/lib/pinned-python.json',
                 'podcast/tools/lib/pinned_python.py',
                 'podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
                 'podcast/tools/lib/drive-candidate-delivery.mjs',
@@ -393,6 +394,7 @@ class TickTests(unittest.TestCase):
                                     'podcast/tools/lib/drive_api_uploader.py','podcast/tools/send-ops-alert.mjs',
                                     'podcast/tools/lib/telegram-transport.mjs','podcast/tools/lib/telegram-channel-config.mjs',
                                     'podcast/tools/lib/tls-alert-hint.mjs','podcast/tools/lib/pinned_python.py',
+                                    'podcast/tools/lib/pinned-python.json',
                                     'podcast/tools/check-drive-receive-ambush-format.mjs',
                                     'podcast/tools/lib/research-mainline-writer-picks.mjs',
                                     'podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py'):

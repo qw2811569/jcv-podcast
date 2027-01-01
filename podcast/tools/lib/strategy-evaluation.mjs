@@ -13,9 +13,10 @@ import {
 } from 'node:fs'
 import { basename, dirname, isAbsolute, relative, resolve } from 'node:path'
 import { addCalendarDays as sharedAddCalendarDays } from './calendar-date.mjs'
-import { twseCorporateActionTable } from './market-fetch.mjs'
+import { adjustedTotalReturnPct, indexChangePct, twseCorporateActionTable } from './market-fetch.mjs'
+import { hitShareExcludingTies } from './hit-rate.mjs'
 import { selectTpexEvents } from './tpex-corporate-actions.mjs'
-import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
+import { parseOfficialNumber, parseTwseDetailCorporateAction, validateCorporateActionNumbers } from './strict-number.mjs'
 
 export const INDEX_VERSION = 'strategy-experiment-issuance-index-v1'
 export const RECEIPT_VERSION = 'selected-prefix-preflight-v1'
@@ -866,12 +867,7 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
     detail.set(`${record.request.stock_id}:${record.request.event_date}`, corporateActionEvent(
       record.request.stock_id,
       record.request.event_date,
-      {
-        cash_dividend: parseTwseDetailNumber(map, '(每股配發現金股利)除息'),
-        stock_dividend_ratio: parseTwseDetailNumber(map, 'A. 按普通股股東持股比例每千股無償配股') / 1000,
-        subscription_ratio: parseTwseDetailNumber(map, '按股東持股比例每千股認購') / 1000,
-        subscription_price: parseTwseDetailNumber(map, '每股認購金額'),
-      },
+      parseTwseDetailCorporateAction(map),
       record.request_sha256,
       { table: 'TWSE TWT49UDetail', rawValues: { subscription_price: map['每股認購金額'] } },
     ))
@@ -983,24 +979,7 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
 }
 
 export function adjustedReturn(startClose, endClose, events) {
-  let shares = 1
-  let cashflow = 0
-  for (const event of [...events].sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')))) {
-    const held = shares
-    const validated = validateCorporateActionNumbers(
-      {
-        cash_dividend: parseOfficialNumber(event.cash_dividend, { table: 'corporate_action_event', field: 'cash_dividend', strictNumericType: true }),
-        stock_dividend_ratio: parseOfficialNumber(event.stock_dividend_ratio, { table: 'corporate_action_event', field: 'stock_dividend_ratio', strictNumericType: true }),
-        subscription_ratio: parseOfficialNumber(event.subscription_ratio, { table: 'corporate_action_event', field: 'subscription_ratio', strictNumericType: true }),
-        subscription_price: parseOfficialNumber(event.subscription_price, { table: 'corporate_action_event', field: 'subscription_price', strictNumericType: true }),
-      },
-      { table: 'corporate_action_event', rawValues: event },
-    )
-    cashflow += held * validated.cash_dividend
-    cashflow -= held * validated.subscription_ratio * validated.subscription_price
-    shares = held * (1 + validated.stock_dividend_ratio + validated.subscription_ratio)
-  }
-  return round(((endClose * shares + cashflow) / startClose - 1) * 100)
+  return round(adjustedTotalReturnPct(startClose, endClose, events))
 }
 
 export function expectedCoverageFailureTerminal(attempt, attemptedOn, deadlineDate) {
@@ -1285,7 +1264,7 @@ export function deriveUnionReturnSource(source, adapted, sourcePath, { validateD
   if (coverage.complete) {
     const benchmarkStart = daily.get(baseline).TWSE.benchmark
     const benchmarkEnd = daily.get(endTradingDate).TWSE.benchmark
-    const benchmarkReturn = round((benchmarkEnd / benchmarkStart - 1) * 100)
+    const benchmarkReturn = round(indexChangePct(benchmarkStart, benchmarkEnd))
     for (const stockId of expectedIds) {
       const at = (date) => daily.get(date).TWSE.prices.get(stockId) ?? daily.get(date).TPEX.prices.get(stockId)
       const stockReturn = adjustedReturn(
@@ -1425,14 +1404,14 @@ function dispositionFor(adapted, outcome) {
   return ['paired_informative', null]
 }
 
-function summarizeArm(results) {
+export function summarizeArm(results) {
   if (!results.length) fail('COMPLETE informative arm 不得無結果')
   const hits = results.filter((row) => row.baseline_verdict === '中' || row.baseline_verdict === '大中').length
   const scored = results.filter((row) => row.baseline_verdict !== '平手').length
   return {
     call_count: results.length,
     baseline_scored_count: scored,
-    hit_share: scored ? hits / scored : null,
+    hit_share: hitShareExcludingTies({ hit: hits, miss: scored - hits }),
     mean_excess_pp: results.reduce((sum, row) => sum + row.excess_pp, 0) / results.length,
   }
 }

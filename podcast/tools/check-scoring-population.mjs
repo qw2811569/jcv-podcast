@@ -12,8 +12,14 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 //   (f) expected_strip 缺欄，或與 items 實際 verdict 計數不一致
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { strictFinite, describeValue } from './lib/strict-number.mjs'
 
+// 2026-07-31 起第四詞由「未定」改「平手」；歷史卡已公開不追改，兩詞都收（見 card-format-system §4.1）
+const normVerdict = (v) => (v === '未定' ? '平手' : v)
+const VERDICTS = ['大中', '中', '失準', '平手', '未定']
+
+function runCli() {
 const target = process.argv[2]
 if (!target) {
   console.error('用法：node tools/check-scoring-population.mjs <ep>/scoring-population.json')
@@ -22,9 +28,6 @@ if (!target) {
 const baseDir = path.dirname(path.resolve(target))
 const podcastDir = path.resolve(baseDir, '..')
 const pop = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(target), 'utf8'))
-// 2026-07-31 起第四詞由「未定」改「平手」；歷史卡已公開不追改，兩詞都收（見 card-format-system §4.1）
-const normVerdict = (v) => (v === '未定' ? '平手' : v)
-const VERDICTS = ['大中', '中', '失準', '平手', '未定']
 const errors = []
 // warnings 不擋 exit code：真的發過但沒留網址是常見情況，擋掉會讓開獎做不下去；
 // 但月底報績效時這批不能算進「公開承諾命中率」。分開記，不要用 error 假裝嚴重度。
@@ -250,16 +253,36 @@ if (!pop.expected_strip) {
   }
 }
 
+const rateCheck = validatePopulationHitRate(pop, counts, baseDir)
+errors.push(...rateCheck.errors)
+warnings.push(...rateCheck.warnings)
+
+for (const w of warnings) console.warn(`  ⚠ ${w}`)
+if (errors.length) {
+  console.error(`BLOCK: ${errors.length} 項計分母體問題`)
+  for (const e of errors) console.error(`  - ${e}`)
+  process.exit(1)
+}
+console.log(
+  `PASS: ${pop.items.length} items verified（${counts['大中']} 大中／${counts['中']} 中／${counts['失準']} 失準／${counts['平手']} 平手）`
+)
+}
+
 // hit_rate_pct 是**真正印給聽眾看的那個數字**，而在 2026-08-21 之前全 repo 沒有任何 gate 讀它：
 // 實測把它從 60 改成 99.9，這支與 compute-verdicts --verify 都照樣 PASS、EXIT=0。
 // 這裡由 items 自行重算再比對；口徑與 compute-verdicts 一致（平手不進分母），
 // 且只要有 data_pending 就不接受任何數字（缺料縮分母算出來的百分比不誠實）。
-{
+export function validatePopulationHitRate(pop, counts, baseDir) {
+  /** @type {string[]} */
+  const errors = []
+  /** @type {string[]} */
+  const warnings = []
   const pendingItems = (pop.items ?? []).filter((item) => !VERDICTS.includes(normVerdict(item.verdict)))
   const decided = counts['大中'] + counts['中'] + counts['失準']
+  // 獨立驗算也要先乘後除，避免 23 / 80 先丟失精度，取一位時誤判為 28.7%。
   const recomputed = pendingItems.length > 0 || decided === 0
     ? null
-    : Number((((counts['大中'] + counts['中']) / decided) * 100).toFixed(1))
+    : Number(((counts['大中'] + counts['中']) * 100 / decided).toFixed(1))
   const BASIS = '（口徑：（大中＋中）÷（大中＋中＋失準）；平手不進分母）'
   if (!('hit_rate_pct' in pop)) {
     // 第一版把「缺欄」只當 warning，最後仍印 PASS、EXIT 0，理由是「牙齒長在 --verify」。
@@ -306,14 +329,7 @@ if (!pop.expected_strip) {
       `${recomputed === null ? '無法計算（有未判定列或分母為 0）' : recomputed}${BASIS}`
     )
   }
+  return { errors, warnings }
 }
 
-for (const w of warnings) console.warn(`  ⚠ ${w}`)
-if (errors.length) {
-  console.error(`BLOCK: ${errors.length} 項計分母體問題`)
-  for (const e of errors) console.error(`  - ${e}`)
-  process.exit(1)
-}
-console.log(
-  `PASS: ${pop.items.length} items verified（${counts['大中']} 大中／${counts['中']} 中／${counts['失準']} 失準／${counts['平手']} 平手）`
-)
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) runCli()

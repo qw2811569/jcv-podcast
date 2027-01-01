@@ -9,9 +9,10 @@ import { fileURLToPath } from 'node:url'
 import { telegramTransport } from './lib/telegram-transport.mjs'
 import { runRecordingPreflightCli } from './podcast-recording-preflight.mjs'
 import { sendOpsAlert } from './send-ops-alert.mjs'
-import { TLS_CERT_HINT } from './lib/tls-alert-hint.mjs'
+import { tlsCertHint } from './lib/tls-alert-hint.mjs'
 import { formatWriterPicksAlert } from './lib/research-mainline-writer-picks.mjs'
 
+const TLS_CERT_HINT = '這是憑證問題，不是官方沒出檔：官方換了憑證，鎖死的憑證清單要更新（請 t8 做新的工具資料夾 -ca2）'
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url))
 const PYTHON_BIN = process.env.PODCAST_PYTHON_BIN || 'python3'
 
@@ -273,11 +274,14 @@ test('sendOpsAlert：憑證提示不改去重鍵，也不重複加第二行', as
 function timerFixture(t) {
   const podcastDir = makeAlertFixture(t)
   const { calls, transport } = captureTelegram()
-  const logs = [], runs = []
+  const logs = [], runs = [], reminders = []
   const run = (result, { at = '2027-01-06T09:30:00+08:00', argv = [], env = {} } = {}) =>
     runRecordingPreflightCli({
       podcastDir, now: new Date(at), argv, log: line => logs.push(line),
-      notify: async () => ({ action: 'fake' }),
+      notify: async ({ result }) => {
+        reminders.push(result.status)
+        return { action: 'fake' }
+      },
       env: { PODCAST_PYTHON_BIN: process.execPath, ...env },
       tlsTransport: transport,
       runTls: (binary, args, opts) => {
@@ -285,7 +289,7 @@ function timerFixture(t) {
         return result
       },
     })
-  return { run, calls, logs, runs }
+  return { run, calls, logs, runs, podcastDir, reminders }
 }
 
 test('定時錄前每次查一次，憑證通知首行、網域、台北日去重、停用與原檢查結果', async t => {
@@ -333,7 +337,7 @@ test('只有網路失敗或逾時留紀錄，啟動失敗與設定錯獨立通�
     { status: 1, stdout: '', stderr: 'Traceback' },
   ]) {
     const other = timerFixture(t)
-    await other.run(result)
+    assert.notEqual(await other.run(result), 0)
     assert.match(other.calls[0], /^憑證檢查沒跑起來/u)
     assert.doesNotMatch(other.calls[0], /-ca2/u)
   }
@@ -369,4 +373,64 @@ exit 2
     ['-I', '-B', path.join(TOOLS_DIR, 'check-pinned-python-tls.py'), 'formal-root'])
   assert.deepEqual(calls, [`${TLS_CERT_HINT}\noffline.test`])
   assert.match(logs.at(-1), /REMINDER/u)
+  const code = await runRecordingPreflightCli({
+    argv: ['--no-notify'], podcastDir, now: new Date('2027-01-06T12:30:00+08:00'),
+    env: { PODCAST_PYTHON_BIN: '/missing/python' }, log: line => logs.push(line),
+  })
+  assert.match(logs.at(-1), /REMINDER/u)
+  assert.notEqual(code, 0)
+})
+
+test('週五尚未收稿，Python 缺失與設定損壞仍保留 NOT_DUE，但排程失敗', async t => {
+  const at = '2027-01-08T09:30:00+08:00'
+  const { run, calls, logs, runs, podcastDir, reminders } = timerFixture(t)
+  fs.writeFileSync(path.join(podcastDir, '..', '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-app' }))
+  fs.writeFileSync(path.join(podcastDir, 'episode-registry.json'),
+    JSON.stringify({ active_episode: 'ep87', episodes: { ep87: { episode: 87, air_date: '2027-01-08', slot_type: 'fri' } } }))
+  const missing = { PODCAST_PYTHON_BIN: '/missing/python' }
+  assert.notEqual(await run(null, { at, env: missing }), 0)
+  assert.equal(calls.length, 1)
+  assert.match(calls[0], /^憑證檢查沒跑起來\nPINNED_PYTHON_MISSING/u)
+  assert.equal(JSON.parse(logs.at(-1)).status, 'NOT_DUE')
+  assert.notEqual(await run(null, { at, env: missing, argv: ['--no-notify'] }), 0)
+  assert.equal(runs.length, 0)
+  for (const result of [
+    { status: 1, stdout: 'offline.test｜不通｜TimeoutError' },
+    { status: null, error: { code: 'ETIMEDOUT' } },
+  ]) assert.equal(await run(result, { at }), 0)
+  assert.equal(calls.length, 1)
+  assert.deepEqual(reminders, [])
+  assert.notEqual(await run(null, { at: '2027-01-08T18:52:00+08:00', env: missing }), 0)
+  assert.deepEqual(reminders, ['CODE_ACTION_REQUIRED'])
+  assert.equal(calls.length, 1)
+  const read = fs.readFileSync
+  t.mock.method(fs, 'readFileSync', (file, ...args) =>
+    String(file).endsWith('/lib/pinned-python.json') ? '{}' : read(file, ...args))
+  assert.notEqual(await run({ status: 0, stdout: 'a.test｜通｜ok' }, { at }), 0)
+  assert.equal(calls.length, 2)
+  assert.match(calls[1], /^憑證檢查沒跑起來/u)
+  assert.equal(JSON.parse(logs.at(-1)).status, 'NOT_DUE')
+  assert.equal(runs.length, 2)
+})
+
+test('同一份設定移除一個憑證字串時，Python 與 JS 一起停止命中', async t => {
+  const dir = makeAlertFixture(t)
+  const config = JSON.parse(fs.readFileSync(path.join(TOOLS_DIR, 'lib/pinned-python.json'), 'utf8'))
+  const file = path.join(dir, 'pinned-python.json')
+  for (const name of ['pinned_python.py', 'tls-alert-hint.mjs']) {
+    fs.copyFileSync(path.join(TOOLS_DIR, 'lib', name), path.join(dir, name))
+  }
+  const hint = (await import(path.join(dir, 'tls-alert-hint.mjs'))).tlsCertHint
+  const message = 'test: Certificate Verify Failed'
+  assert.equal(tlsCertHint(message), TLS_CERT_HINT)
+  for (const expected of [true, false]) {
+    if (!expected) config.tls_cert_markers = config.tls_cert_markers.filter(word => word.toLowerCase() !== 'certificate verify failed')
+    fs.writeFileSync(file, JSON.stringify(config))
+    assert.equal(hint(message), expected ? TLS_CERT_HINT : '')
+    assert.equal(runPy(`
+import json, runpy, sys
+check = runpy.run_path(sys.argv[1])['certificate_verification_failed']
+print(json.dumps(check(RuntimeError(sys.argv[2]))))
+`, [path.join(dir, 'pinned_python.py'), message]), expected)
+  }
 })
