@@ -306,9 +306,13 @@ export function classifyFirstScreenGaps(allGaps, {
       continue
     }
 
-    // Wednesday NO_TRADING_WEEK: receipt is valid; hide scorecard missing/non-error echoes.
+    // Wednesday NO_TRADING_WEEK: receipt is valid; hide scorecard missing/non-error echoes
+    // (including card-materials' missing valid window.end carried over from pack 1).
     if (slot === 'wed' && noTradingScorecard) {
-      if (item.key === `${episode}/weekly-scorecard-delivery.json` && item.kind !== 'error') {
+      if (item.key === `${episode}/weekly-scorecard-delivery.json`
+        && (item.kind !== 'error'
+          || (item.reasons.size > 0
+            && [...item.reasons].every(r => r === 'missing valid window.end' || r === 'missing valid window.end for declared template')))) {
         continue
       }
       if (item.key.startsWith(`${episode}/weekly-scorecard-`) && item.kind === 'missing') {

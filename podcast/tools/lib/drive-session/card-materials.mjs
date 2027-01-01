@@ -8,23 +8,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { APP_ROUTE, validateRoute, mainlineReceipt, MAINLINE_GAP, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT } from '../friday-release-route.mjs'
 import { resolvePriorFriday } from '../previous-friday.mjs'
-import { addCalendarDays } from '../calendar-date.mjs'
-
-export const SCORECARD_NO_TRADING_WEEK = 'NO_TRADING_WEEK'
-export const NO_TRADING_WEEK_COPY = '這一週沒有開盤，沒有對帳單'
-
-export function nominalTuesdayFor(airDate) {
-  return addCalendarDays(airDate, -1)
-}
-
-export function isNoTradingWeekReceipt(receipt, { episode = null, nominalTuesday = null } = {}) {
-  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt) || receipt.status !== SCORECARD_NO_TRADING_WEEK) {
-    return false
-  }
-  if (episode != null && receipt.episode !== episode) return false
-  if (nominalTuesday != null && receipt.window?.nominal_tuesday !== nominalTuesday) return false
-  return true
-}
+import { isNoTradingWeekReceipt, nominalTuesdayFor } from '../scorecard-window.mjs'
 
 export const FONT_FAMILIES = [
   { name: 'Noto Serif TC', fonts: ['NotoSerifTC-VariableFont_wght.ttf'], license: 'NotoSerifTC-OFL.txt' },

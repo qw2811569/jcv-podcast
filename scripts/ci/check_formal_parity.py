@@ -26,6 +26,8 @@ PARITY_FILES = (
     "podcast/tools/lib/emergency-closures.mjs",
     "podcast/tools/lib/calendar-date.mjs",
     "podcast/tools/lib/market-closure.mjs",
+    "podcast/tools/lib/scorecard-window.mjs",
+    "podcast/tools/lib/sha256.mjs",
 )
 
 

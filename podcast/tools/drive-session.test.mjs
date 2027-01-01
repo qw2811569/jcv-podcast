@@ -2742,6 +2742,54 @@ test('JP-136 Wednesday NO_TRADING_WEEK is not a gap and START-HERE states no tra
   }
 })
 
+test('JP-136 supplement receiving valid NO_TRADING_WEEK clears pack 1 scorecard gaps without dropping other gaps', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp136-sup-ntw-'))
+  try {
+    const baseSnap = wedNumbersSnapshot({ date: '2027-02-10', dataAsOf: '2027-02-01', episode: 'ep90', withBrief: true })
+    baseSnap.files = baseSnap.files.filter(row => !row.path.includes('weekly-scorecard-') && row.path !== 'ep90/recording-binding.json')
+    const p1 = buildSession({ snapshot: baseSnap, out: path.join(dir, 'p1'), dataAsOf: '2027-02-01', deadlineReached: true })
+    const p1Manifest = JSON.parse(fs.readFileSync(p1.manifest))
+    assert.ok(p1Manifest.card_materials_gaps.some(g => g.includes('weekly-scorecard-delivery.json: missing valid window.end')), JSON.stringify(p1Manifest.card_materials_gaps))
+
+    // Valid NO_TRADING_WEEK arrives in supplement: clears scorecard gaps, keeps unrelated gap.
+    const validSnap = structuredClone(baseSnap)
+    addJson(validSnap, 'ep90/weekly-scorecard-delivery.json', {
+      episode: 'ep90',
+      status: 'NO_TRADING_WEEK',
+      window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+    })
+    const p2Ok = buildSession({ snapshot: validSnap, out: path.join(dir, 'p2-ok'), dataAsOf: '2027-02-01', supplement: true, previousManifest: p1Manifest, deadlineReached: true })
+    const p2OkManifest = JSON.parse(fs.readFileSync(p2Ok.manifest))
+    assert.ok(!p2OkManifest.card_materials_gaps.some(g => g.includes('weekly-scorecard-')), JSON.stringify(p2OkManifest.card_materials_gaps))
+    assert.ok(!p2OkManifest.other_gaps.some(g => g.includes('weekly-scorecard-')), JSON.stringify(p2OkManifest.other_gaps))
+    assert.ok(p2OkManifest.card_materials_gaps.some(g => g.includes('ep90/recording-binding.json')), JSON.stringify(p2OkManifest.card_materials_gaps))
+    const noteOk = fs.readFileSync(p2OkManifest.files.at(-2).local_path, 'utf8')
+    const firstOk = noteOk.split('\n## 本集固定單元')[0]
+    assert.ok(firstOk.includes('這一週沒有開盤，沒有對帳單'), firstOk)
+    assert.ok(!firstOk.includes('週二對帳單'), firstOk)
+    assert.ok(!firstOk.includes('weekly-scorecard-'), firstOk)
+    assert.ok(firstOk.includes('holdings-disclosure-ledger.json'), firstOk)
+
+    // Invalid NO_TRADING_WEEK (wrong episode) in supplement: MUST still report scorecard gap.
+    const badSnap = structuredClone(baseSnap)
+    addJson(badSnap, 'ep90/weekly-scorecard-delivery.json', {
+      episode: 'ep89',
+      status: 'NO_TRADING_WEEK',
+      window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+    })
+    const p2Bad = buildSession({ snapshot: badSnap, out: path.join(dir, 'p2-bad'), dataAsOf: '2027-02-01', supplement: true, previousManifest: p1Manifest, deadlineReached: true })
+    const p2BadManifest = JSON.parse(fs.readFileSync(p2Bad.manifest))
+    assert.ok(p2BadManifest.card_materials_gaps.some(g => g.includes('weekly-scorecard-delivery.json')), JSON.stringify(p2BadManifest.card_materials_gaps))
+    assert.ok(p2BadManifest.other_gaps.some(g => g.includes('weekly-scorecard-delivery.json')), JSON.stringify(p2BadManifest.other_gaps))
+    const noteBad = fs.readFileSync(p2BadManifest.files.at(-2).local_path, 'utf8')
+    const firstBad = noteBad.split('\n## 本集固定單元')[0]
+    assert.ok(firstBad.includes('週二對帳單'), firstBad)
+    assert.ok(!firstBad.includes('這一週沒有開盤，沒有對帳單'), firstBad)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('JP-136 Friday START-HERE feed 1 and feed 2 note both return-rate start dates under 圖卡材料', () => {
   const expectedLine = '同一檔偷偷埋伏會看到兩個報酬率，起算日不同，四週回顧寫到時兩個都要寫明從哪天起算：成績帳從播出後第一個開盤日的**開盤價**算起，週五圖卡從選股那天的**收盤價**算起。'
   assert.doesNotMatch(expectedLine, /\d/u)

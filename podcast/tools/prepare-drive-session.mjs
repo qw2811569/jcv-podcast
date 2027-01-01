@@ -8,8 +8,11 @@ import { mainlineReceipt, MAINLINE_GAP, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT }
 import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
-import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, isNoTradingWeekReceipt, nominalTuesdayFor, NO_TRADING_WEEK_COPY, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { isNoTradingWeekReceipt, nominalTuesdayFor } from './lib/scorecard-window.mjs'
 import { formatFirstScreenGaps } from './lib/drive-session/start-here-gaps.mjs'
+
+const NO_TRADING_WEEK_START_HERE_COPY = '這一週沒有開盤，沒有對帳單'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -570,8 +573,34 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   let cardPlan = { gaps: [], resource_warnings: [] }, cardPlanFailed = false
   const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
+  const isResolvedNoTradingCardGap = gap => {
+    if (typeof gap !== 'string') return false
+    const body = gap.startsWith('snapshot: ') ? gap.slice('snapshot: '.length) : gap
+    const colon = body.indexOf(':')
+    if (colon <= 0) return false
+    const gapPath = body.slice(0, colon)
+    const reason = body.slice(colon + 1).trim()
+    if (gapPath === `${episode}/weekly-scorecard-delivery.json`) {
+      return reason === 'missing'
+        || reason === 'missing/empty original'
+        || reason === 'missing/same-period mismatch'
+        || reason === 'missing valid window.end'
+        || reason === 'missing valid window.end for declared template'
+    }
+    if (gapPath.startsWith(`${episode}/weekly-scorecard-`)) {
+      return reason === 'missing'
+        || reason === 'missing original'
+        || reason === 'missing/empty original'
+        || reason === 'missing/same-period mismatch'
+    }
+    return false
+  }
   if (supplement) {
-    cardPlan = { gaps: structuredClone(previousManifest.card_materials_gaps ?? []), resource_warnings: [] }
+    cardPlan = {
+      gaps: structuredClone(previousManifest.card_materials_gaps ?? [])
+        .filter(gap => !(noTradingScorecard && isResolvedNoTradingCardGap(gap))),
+      resource_warnings: [],
+    }
   } else {
     try { cardPlan = planCardDelivery({ snapshot, episode, slot: packet.slot, formalRoot }) }
     catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
@@ -841,7 +870,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       omitBriefPath: omitBriefUpload ? `${episode}/cowork/brief.research.json` : null,
     })
     firstScreenGapBlock = (firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件')
-      + (noTradingScorecard ? `\n${NO_TRADING_WEEK_COPY}` : '')
+      + (noTradingScorecard ? `\n${NO_TRADING_WEEK_START_HERE_COPY}` : '')
   }
   const supplementKind = (supplementHasBrief && supplementBroughtNumbers)
     ? (omitBriefUpload ? '原件和數字補送' : '研究重點和數字補送')

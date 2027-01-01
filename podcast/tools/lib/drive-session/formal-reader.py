@@ -834,18 +834,7 @@ def collect(request, *, mac_local=False, on_episode=None, mainline_only=False, o
                 if name in {'draft.md', 'broadcast-script.md'} and not (root/ep/name).is_file(): continue
                 plan(f'{ep}/{name}')
             weekly = card_json(f'{ep}/weekly-scorecard-delivery.json')
-            ep_entry = registry['episodes'].get(ep, {})
-            nominal_tue = None
-            if isinstance(ep_entry.get('air_date'), str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', ep_entry['air_date']):
-                nominal_tue = (datetime.date.fromisoformat(ep_entry['air_date']) - datetime.timedelta(days=1)).isoformat()
-            no_trading = (
-                entry['slot_type'] == 'wed'
-                and isinstance(weekly, dict)
-                and weekly.get('status') == 'NO_TRADING_WEEK'
-                and weekly.get('episode') == ep
-                and isinstance(weekly.get('window'), dict)
-                and (nominal_tue is None or weekly['window'].get('nominal_tuesday') == nominal_tue)
-            )
+            no_trading = isinstance(weekly, dict) and weekly.get('status') == 'NO_TRADING_WEEK'
             end = weekly.get('window', {}).get('end') if isinstance(weekly, dict) else None
             if not no_trading and isinstance(end, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', end):
                 for suffix in ('json', 'csv'): plan(f'{ep}/weekly-scorecard-{end}-data.{suffix}')

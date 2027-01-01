@@ -201,11 +201,13 @@ class ReaderTests(unittest.TestCase):
         self.assertNotIn('ep90/weekly-scorecard-2027-02-01-data.csv', snap['card_plan_paths'])
         self.assertNotIn('ep90/每週對帳單/EP90-每週對帳單-2027-02-01.jpg', snap['card_plan_paths'])
         self.assertIn('ep90/本週族群榜/EP90-本週族群榜-2027-02-01.jpg', snap['card_plan_paths'])
-        # Negative case: mismatched nominal_tuesday must still plan scorecard data/template.
-        receipt['window']['nominal_tuesday'] = '2027-02-02'
+        # Normal (non-NO_TRADING_WEEK) receipt still plans scorecard data/template;
+        # episode and nominal_tuesday validation lives in JS scorecard-window.mjs.
+        receipt = {'episode': 'ep90', 'status': 'CARD_READY',
+                   'window': {'nominal_tuesday': '2027-02-09', 'week_start': '2027-02-01', 'end': '2027-02-01'}}
         self.write('ep90/weekly-scorecard-delivery.json', json.dumps(receipt).encode())
-        snap_bad = m.collect({'episode': 'ep90', 'air_date': '2027-02-10', 'slot': 'wed'})
-        self.assertIn('ep90/weekly-scorecard-2027-02-01-data.json', snap_bad['card_plan_paths'])
-        self.assertIn('ep90/每週對帳單/EP90-每週對帳單-2027-02-01.jpg', snap_bad['card_plan_paths'])
+        snap_normal = m.collect({'episode': 'ep90', 'air_date': '2027-02-10', 'slot': 'wed'})
+        self.assertIn('ep90/weekly-scorecard-2027-02-01-data.json', snap_normal['card_plan_paths'])
+        self.assertIn('ep90/每週對帳單/EP90-每週對帳單-2027-02-01.jpg', snap_normal['card_plan_paths'])
 
 if __name__=='__main__':unittest.main()

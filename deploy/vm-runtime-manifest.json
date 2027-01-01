@@ -831,11 +831,11 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "ecdea0ff44e0d4ab7e4abe60e0e5efb9840557da076d337e1ad6f57d705a79c7"
+      "sha256": "c518eb49c330a59bb516d1d22ecfb08d2c12b1605624ccb467bc91c5bc3207f0"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "2f4fbef4e2af9e479f3f4d256a9998ac2ecfee2c603f12c9bb574edcee6b09b4"
+      "sha256": "7cb2b343f534222e809ede147ba8eeeade3df0c4b951fc73f438b9c3b1299ad3"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
@@ -1302,6 +1302,10 @@
       "sha256": "b02083792df6d43c56601fdcbcda09a4d003c726bbdc3e1c7eb1751765d289aa"
     },
     {
+      "path": "podcast/tools/lib/scorecard-window.mjs",
+      "sha256": "fcdd0c65cb62dc323f1c15dc1eb1228abf1f99684d9f256051b5b09db9d45ea7"
+    },
+    {
       "path": "podcast/tools/lib/script-focus.mjs",
       "sha256": "adc463d61768ff0a511a3ac2e4fb09f8a80db4f44c1ecde08ae5fa324883ed6a"
     },
@@ -1316,6 +1320,10 @@
     {
       "path": "podcast/tools/lib/sector-card-window.mjs",
       "sha256": "864f401ec0c0889417cbc02e06fbd7fca10aa8c60f5345876165979dbbf57646"
+    },
+    {
+      "path": "podcast/tools/lib/sha256.mjs",
+      "sha256": "03eb18e4c5ed58be03cd8df7966ac7a2b92fb760decc188b411b544805dad9e4"
     },
     {
       "path": "podcast/tools/lib/shared-research.mjs",
