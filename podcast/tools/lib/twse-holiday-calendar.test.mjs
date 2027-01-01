@@ -297,3 +297,16 @@ test('週五正式預測窗用跨年檔重算：12/28–12/31，少寫或多寫 
   assert.throws(() => validateForecastWindow({ ...input, card: { ...card, dates: { ...card.dates, prediction_calendar_note: '四個交易日' } } }), /未交代 2027-01-01 休市/u)
   assert.throws(() => validateForecastWindow({ ...input, calendarBytes: openapi2026 }), /不得外推 2027-01-01/u)
 })
+
+test('JP-136 臨時停市共用 emergency-closures.json：2026-07-10 與 2026-10-23 兩邊一致', async () => {
+  const { confirmedDualMarketClosure, cardWindowClosure } = await import('./market-closure.mjs')
+  assert.equal(confirmedDualMarketClosure('2026-07-10')?.last_complete_session, '2026-07-09')
+  assert.equal(cardWindowClosure('2026-07-10'), null)
+  assert.equal(confirmedDualMarketClosure('2026-10-23')?.last_complete_session, '2026-10-22')
+  assert.equal(cardWindowClosure('2026-10-23')?.last_complete_session, '2026-10-22')
+  const cal2026 = parseResearchMainlineTradingCalendar(openapi2026)
+  assert.ok(cal2026.closed_dates.includes('2026-07-10'))
+  assert.ok(cal2026.closed_dates.includes('2026-10-23'))
+  assert.equal(isResearchMainlineTradingDay(cal2026, '2026-07-10'), false)
+  assert.equal(isResearchMainlineTradingDay(cal2026, '2026-10-23'), false)
+})

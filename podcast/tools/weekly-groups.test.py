@@ -1311,6 +1311,27 @@ class WeeklyGroupsTest(unittest.TestCase):
         alt_children = sorted(v['name'] for v in self.drive_state.files.values() if alt_id in v.get('parents', []))
         self.assertEqual(alt_children, ['族群名單-EP86-2026-12-31.json', '族群名單-EP86-2026-12-31.md'])
 
+    def test_calendar_emergency_closures_move_last_trading_day(self):
+        spec = importlib.util.spec_from_file_location('wg_emerg_mod', str(WEEKLY_GROUPS))
+        wg_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wg_mod)
+        holiday_dir = REPO / 'podcast/tools/lib/twse-holiday-schedule'
+        self.assertEqual(wg_mod.week_last_trading_day(dt.date.fromisoformat('2026-10-23'), holiday_dir), '2026-10-22')
+        self.assertEqual(wg_mod.week_last_trading_day(dt.date.fromisoformat('2026-07-10'), holiday_dir), '2026-07-09')
+
+        # 2026-10-22 (Thu) generates the week's list; 2026-10-23 (Fri) reuses it without regenerating.
+        self.set_registry({'ep66': {'episode': 66, 'air_date': '2026-10-23', 'slot_type': 'fri', 'status': 'in_production'}})
+        ok_thu = self.run_cli('list', '--day', '2026-10-22', '--now', '2026-10-22T17:45:00+08:00')
+        self.assertEqual(ok_thu.returncode, 0, ok_thu.stderr)
+        self.assertTrue((self.groups_dir / '族群名單-EP66-2026-10-22.json').is_file())
+        self.assertEqual(self.drive_state.uploads, 2)
+        ok_fri = self.run_cli('list', '--day', '2026-10-23', '--now', '2026-10-23T17:45:00+08:00')
+        self.assertEqual(ok_fri.returncode, 0, ok_fri.stderr)
+        self.assertIn('local=REUSED_LOCAL', ok_fri.stdout)
+        self.assertIn('drive=REUSED,REUSED', ok_fri.stdout)
+        self.assertEqual(self.drive_state.uploads, 2)
+        self.assertEqual(self.brain_calls(), 1)
+
 
 if __name__ == '__main__':
     unittest.main()
