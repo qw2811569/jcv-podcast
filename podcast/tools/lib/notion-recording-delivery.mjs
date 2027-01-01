@@ -45,6 +45,7 @@ export function recordingProjection(script, titleText) {
   }).filter(Boolean)
   const blocks = [...split(description), { text: null, type: 'divider' }, ...split(publicScript.text, true)]
   const lines = blocks.map(block => block.text)
+  // 錄音頁按 JS 字串長度為口播與描述留餘量。逐字稿按 Unicode 字元分段，另用自己的上限。
   if (lines.some(x => x !== null && x.length > 1900)) throw Error('NOTION_PARAGRAPH_TOO_LONG')
   // EP59 and older may already have paragraph-only receipts. Do not reinterpret
   // those pages or trigger a rewrite while the host is editing an old episode.

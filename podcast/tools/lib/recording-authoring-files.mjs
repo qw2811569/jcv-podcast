@@ -5,9 +5,11 @@ const REQUIRED_AUTHORING_FILES = Object.freeze([
   { rel: 'draft.md', kind: 'text' },
 ])
 
+export const RESEARCH_MEMO_MAX_CHARS = 1800
+
 const EDITORIAL_RESEARCH_FILES = Object.freeze([
-  { rel: 'research-codex.md', kind: 'text', minChars: 600, maxChars: 1800 },
-  { rel: 'research-claude.md', kind: 'text', minChars: 600, maxChars: 1800 },
+  { rel: 'research-codex.md', kind: 'text', minChars: 600, maxChars: RESEARCH_MEMO_MAX_CHARS },
+  { rel: 'research-claude.md', kind: 'text', minChars: 600, maxChars: RESEARCH_MEMO_MAX_CHARS },
   { rel: 'editorial-debate.md', kind: 'text', minChars: 200 },
   { rel: 'editorial-thesis.md', kind: 'text', minChars: 150 },
 ])

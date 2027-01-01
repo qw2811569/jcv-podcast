@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { isCanonicalTranscriptHeading, UNPROOFREAD_LABEL } from './lib/transcript-reading-heading.mjs'
+import { isCanonicalTranscriptHeading, TRANSCRIPT_PARAGRAPH_MAX_CHARS, UNPROOFREAD_LABEL } from './lib/transcript-reading-heading.mjs'
 import { formatAudioTime } from './lib/shorts-audio-timeline.mjs'
 
 const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -41,7 +41,7 @@ export function readNarration(source, episode) {
     previous = seconds
     const text = readingText(match[3])
     const readingLine = `[${match[1]}:${match[2]}] ${text}`
-    if (Array.from(readingLine).length > 1999) throw new Error('單行超過 Notion paragraph 上限')
+    if (Array.from(readingLine).length > TRANSCRIPT_PARAGRAPH_MAX_CHARS) throw new Error('單行超過 Notion paragraph 上限')
     cues.push({ at: `${match[1]}:${match[2]}`, text, line: readingLine })
   }
   if (fenced) throw new Error('未閉合的 code fence')

@@ -460,6 +460,7 @@ export function researchMainlineCalendarName(calendar, date) {
   return TRADING_CALENDARS.get(assertTradingCalendar(calendar, 'calendar')).get(date) ?? null
 }
 
+// 研究策略以發行時的官方日曆為準，週末例外開市也算。埋伏週表和週三回顧只取平日。
 export function isResearchMainlineTradingDay(calendar, value) {
   assertTradingCalendar(calendar, 'calendar')
   const date = validateResearchMainlineDate(value)
@@ -1155,6 +1156,7 @@ function validateStockCall(call, label, { entryDate, exitDate }) {
   if (!['QUIET', 'REVERSAL', 'MOMENTUM'].includes(call.price_lane)) {
     fail(`${label}.price_lane 必須是 QUIET／REVERSAL／MOMENTUM`)
   }
+  // 埋伏選股料由 build-ambush-data.py 分組。舊版發行只驗填報的漲跌幅，沒有 V4 的收盤價可重算。
   const expectedPriceLane = priorWeekReturnPct < -3
     ? 'REVERSAL'
     : priorWeekReturnPct > 3
@@ -1381,6 +1383,7 @@ function validateV4StockCall(call, label, { entryDate, exitDate, selectionDate, 
   const currentClose = finiteNumber(call.current_close, `${label}.current_close`)
   if (priorClose <= 0 || currentClose <= 0) fail(`${label} 收盤價必須 > 0`)
   const statedPct = finiteNumber(call.prior_week_return_pct, `${label}.prior_week_return_pct`)
+  // 埋伏選股料用未取位漲跌。V4 發行依合約從兩次收盤重算，取六位後才驗分組。
   const recomputedPct = Number((((currentClose / priorClose) - 1) * 100).toFixed(6))
   if (Math.abs(statedPct - recomputedPct) > 0.02 + 1e-9) {
     fail(`${label}.prior_week_return_pct=${statedPct}% 與收盤重算 ${recomputedPct}% 差距超過 0.02 個百分點`)

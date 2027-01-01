@@ -518,6 +518,7 @@ function deriveMainlineLock(root, reveal, index) {
     // A closed New Year's Friday can put the scan baseline in the prior
     // year, outside the issuance calendar. Require an explicit official
     // closure mapping there. The dual-market probe must still agree.
+    // 研究結算取進場前的收盤，不含進場日，依發行日曆回推。
     while (true) {
       day.setUTCDate(day.getUTCDate() - 1)
       const iso = day.toISOString().slice(0, 10)

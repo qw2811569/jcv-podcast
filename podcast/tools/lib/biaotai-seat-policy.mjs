@@ -11,10 +11,12 @@ const ROOT = path.resolve(import.meta.dirname, '../..')
 const finite = x => typeof x === 'number' && Number.isFinite(x)
 const codePointOrder = (a,b) => String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0
 export const policyPathForEpisode = episode => `data/biaotai-policy-q34-${Number(episode) >= 64 ? 'r7-2026-10-11' : 'r6-2026-08-09'}.json`
+// 月線絕對乖離由 scan_biaotai.py 算出，這裡用原價重算以核對公開席次。
 export function ma20DistancePct(row) {
   const { end_close: close, ma20 } = row.price ?? {}
   return finite(close) && close > 0 && finite(ma20) && ma20 > 0 ? Math.abs(close / ma20 - 1) * 100 : Infinity
 }
+// 第三象限由 scan_biaotai.py 排榜，這裡獨立重排，檢查同分時是否保留原順序。
 export function rankPublicSeats(rows, quadrant) {
   const preferred = row => {
     const m = row.metrics ?? row
