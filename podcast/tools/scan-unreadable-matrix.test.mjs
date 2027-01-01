@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Table-driven end-to-end matrix test for JP-120 round 2:
 // Real scan_biaotai.py -> auditA3Q1SectorConfirmation -> check-ma20-coverage.mjs -> check-biaotai-scan-capability.mjs
-// Uses ONLY synthetic stock codes 9999 (上市), 9997 (上市), 9998 (上櫃).
+// Uses ONLY synthetic stock codes 9999 (上市), 9997 (上市), 9998 (上櫃), 9996 (上櫃).
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -146,6 +146,13 @@ for i, d in enumerate(days):
                 r9999 = ["9999", "假股甲", "註3", "0", "0", "--", "--", "--", "--", " ", "0.00"]
             else:
                 r9998 = ["9998", "假股乙", "---", "---", "---", "---", "---", "---", "註3", "0"]
+    if bad_table.startswith("notrade_with_volume:"):
+        _, q_mkt = bad_table.split(":", 1)
+        if d == bad_day:
+            if q_mkt == "twse":
+                r9999 = ["9999", "假股甲", "6000", "1", "600000", "--", "--", "--", "--", " ", "0.00"]
+            else:
+                r9998 = ["9998", "假股乙", "---", "---", "---", "---", "---", "---", "6000", "600000"]
     if bad_table.startswith("multi_bad:"):
         _, q_mkt, q_variant = bad_table.split(":", 2)
         if d == bad_day:
@@ -281,7 +288,7 @@ const QUOTE_MATRIX_CASES = ['twse', 'tpex'].flatMap((mkt) =>
     ['history', 'start', 'mid', 'end'].map((when) => ({
       id: `quote:${mkt}:${col}:${when}`,
       badStock: mkt === 'twse' ? '9999' : '9998',
-      kinds: ['note'],
+      kinds: col === 'close' || col === 'high' ? ['note', 'blank'] : ['note'],
       expectExcluded: true,
       expectCount: 1,
       expectNullAdv: true,
@@ -342,6 +349,8 @@ const CASES = [
   { id: 'daily_quotes', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   ...QUOTE_MATRIX_CASES,
   ...NOTRADE_BAD_SHARES_CASES,
+  { id: 'notrade_with_volume:twse', badStock: '9999', kinds: ['dash'], expectExcluded: false, expectCount: 0, expectMetricsDriftOk: true },
+  { id: 'notrade_with_volume:tpex', badStock: '9998', kinds: ['dash'], expectExcluded: false, expectCount: 0, expectMetricsDriftOk: true },
   ...MULTI_BAD_QUOTE_CASES,
   { id: 't86', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1, expectNullPersistence: true },
   { id: 'tpex_insti', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1, expectNullPersistence: true },
@@ -461,13 +470,16 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
           assert.equal(byId[c.badStock].status.trigger, false, `${mode} ${c.badStock} must not trigger`)
         } else {
           assert.notEqual(byId[c.badStock].status.label, '資料不全', `${mode} ${c.badStock} must not be excluded`)
-          assert.deepEqual(byId[c.badStock].metrics, baseById[c.badStock].metrics, `${mode} ${c.badStock} metrics match baseline`)
+          if (!c.expectMetricsDriftOk) {
+            assert.deepEqual(byId[c.badStock].metrics, baseById[c.badStock].metrics, `${mode} ${c.badStock} metrics match baseline`)
+          }
         }
         if (c.expectNullAdv) {
           assert.equal(byId[c.badStock].metrics.avg_daily_volume_lots, null, `${mode} ${c.badStock} avg_daily_volume_lots must be null`)
           assert.equal(byId[c.badStock].metrics.avg_daily_turnover_ntd, null, `${mode} ${c.badStock} avg_daily_turnover_ntd must be null`)
           if (c.expectCount === 1) {
-            assert.equal(scanDoc.metadata.unreadable_cells[0].raw_value, '註3', `${mode} raw_value must be 註3`)
+            const expectedRaw = kind === 'blank' ? '' : (kind === 'dash' ? '--' : '註3')
+            assert.equal(scanDoc.metadata.unreadable_cells[0].raw_value, expectedRaw, `${mode} raw_value must be ${JSON.stringify(expectedRaw)}`)
           }
         }
         if (c.expectField) {

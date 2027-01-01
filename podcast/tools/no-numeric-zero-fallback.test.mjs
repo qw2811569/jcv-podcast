@@ -275,7 +275,7 @@ function scanPythonSource(source) {
     const closeIdx = findMatchingCloseParen(cleaned, openIdx)
     if (closeIdx === -1) continue
     const after = cleaned.slice(closeIdx + 1)
-    if (/^\s*or\s+0(?:\.0+)?\b/.test(after)) {
+    if (/^\s*or\s+0(?:\.0+)?(?![\w.])/.test(after)) {
       const line = lineNumberAt(cleaned, getMatch.index)
       addHit(line, rawLines[line - 1].trim())
     }
@@ -311,6 +311,8 @@ test('掃描器自測：抓得出 Python 的 or 0／跨行／first_number／floa
     ).length,
     1,
   )
+  assert.equal(scanPythonSource('x = row.get("k") or 0.5').length, 0)
+  assert.equal(scanPythonSource('x = row.get("k") or 0.05').length, 0)
   assert.equal(scanPythonSource('x = _parse_official_number(v, table="T", field="f")').length, 0)
   assert.equal(scanPythonSource('# x = number(v) or 0.0').length, 0)
 })

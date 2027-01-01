@@ -1879,7 +1879,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "07e64d131330dcf3dde2e555139ae1e01dce0311d655ffd72eab4f0702d33ae9"
+      "sha256": "0b9e9fb33346e6cd2127a61035d2db50b54058c123fb2794fd8ebbda89a668d5"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",

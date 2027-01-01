@@ -2206,7 +2206,8 @@ def validate_exact_date(body: dict[str, Any], expected: date, source: str) -> No
         )
 
 
-OFFICIAL_NO_TRADE_MARKERS = frozenset({"", "--", "---"})
+# 官方 25 天 18 萬多列裡沒成交一律寫這兩種，空白一次都沒出現；空白就是讀不懂
+OFFICIAL_NO_TRADE_MARKERS = frozenset({"--", "---"})
 
 _PRICE_SPECS: dict[str, dict[str, Any]] = {
     "twse": {

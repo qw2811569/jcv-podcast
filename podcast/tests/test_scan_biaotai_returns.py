@@ -741,6 +741,20 @@ class StrictOfficialNumbersTests(unittest.TestCase):
         self.assertEqual(r_skip, {})
         self.assertEqual(u_skip, [])
 
+        # 有量（零股或盤後成交）但收盤是官方沒成交記號：照舊跳過、不標不全、不記壞格
+        u_twse_vol: list[dict] = []
+        r_twse_vol = SCAN.parse_twse_prices({"tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [
+            ["9999", "假股甲", "6000", "1", "600000", "--", "--", "--", "--", " ", "0.00"],
+        ]}]}, unreadable=u_twse_vol, source_file="mi.json", day_iso="2026-08-19")
+        self.assertEqual(r_twse_vol, {})
+        self.assertEqual(u_twse_vol, [])
+        u_tpex_vol: list[dict] = []
+        r_tpex_vol = SCAN.parse_tpex_prices({"tables": [{"title": "上櫃股票行情", "fields": tpex_fields, "data": [
+            ["9998", "假股乙", "---", "---", "---", "---", "---", "---", "6000", "600000"],
+        ]}]}, unreadable=u_tpex_vol, source_file="tpexq.json", day_iso="2026-08-19")
+        self.assertEqual(r_tpex_vol, {})
+        self.assertEqual(u_tpex_vol, [])
+
         # 同一列開／高／低三格壞掉：一次全記
         _, _, errs = SCAN.read_price_row(
             ["9998", "假股乙", "100", "0", "註開", "註高", "註低", "100", "5000000", "500000000"],
@@ -757,7 +771,7 @@ class StrictOfficialNumbersTests(unittest.TestCase):
     def test_parse_price_rows_close_markers_vs_unreadable(self) -> None:
         twse_fields = ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌(+/-)", "漲跌價差"]
         tpex_fields = ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最低", "均價", "成交股數", "成交金額(元)"]
-        for marker in ("", "--", "---"):
+        for marker in ("--", "---"):
             u_twse: list[dict] = []
             r_twse = SCAN.parse_twse_prices({"tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [["9999", "假股甲", "0", "0", "0", "--", "--", "--", marker, "", "0"]]}]}, unreadable=u_twse, source_file="mi.json", day_iso="2026-08-19")
             self.assertEqual(r_twse, {})
@@ -777,7 +791,7 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             self.assertIsNone(rh_tpex["9998"]["high"])
             self.assertIs(rh_tpex["9998"]["price_verified"], True)
             self.assertEqual(uh_tpex, [])
-        for bad in ("註3", "尚未公告", "１００", "0", "-1", None):
+        for bad in ("", "   ", "註3", "尚未公告", "１００", "0", "-1", None):
             with self.subTest(bad=bad):
                 u_twse = []
                 r_twse = SCAN.parse_twse_prices({"tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [["9999", "假股甲", "5000000", "100", "500000000", "100", "101", "99", bad, "+", "1"]]}]}, unreadable=u_twse, source_file="mi.json", day_iso="2026-08-19")
