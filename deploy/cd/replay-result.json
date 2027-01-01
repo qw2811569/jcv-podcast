@@ -6,43 +6,43 @@
     {
       "episode": "EP82",
       "file": "ep82-fri1/inbox/START-HERE-EP82.md",
-      "old_sha256": "4d25c8b0f1281cbfcbc90ea6a4104dea065ddf47d9ae1d244ffa4df0536b91cd",
-      "new_sha256": "a3bd47d8926dcdbcf4d34c99696b59f2996fe97c2ad162949a733d71901ee17e",
+      "old_sha256": "9d50e3b9af80ffdc348384b462ede1dd4d2f9d19d9bcec60777c07179f787eb7",
+      "new_sha256": "e1d1bb2d332ca0a89ad71b38ee7644701be5cfefb33986c6b66226a5c286fab2",
       "reason": "JP-122：START-HERE 裡每天那行多了成交值和抓取時間；上傳哪些檔沒有變。"
     },
     {
       "episode": "EP82",
       "file": "ep82-fri1/upload-manifest.json",
-      "old_sha256": "d0496012a2189633547d4912caeb7cdedad0654c1398256059231aa915a8223f",
-      "new_sha256": "97ef30c8a54e3e5a5eab42d92daa8243cbd50ffa9c26599e770cd00ca97ab206",
+      "old_sha256": "e0df301aeda4dcef845d5cb95993f7ed94ca027a436dc3a113d4ca67e60531e3",
+      "new_sha256": "07afd0f95fd5277d69d555eea56e2f1dc863f8d2e17846f7abf980460bf4f220",
       "reason": "JP-122：START-HERE 裡每天那行多了成交值和抓取時間；上傳哪些檔沒有變。"
     },
     {
       "episode": "EP83",
       "file": "ep83-wed/inbox/START-HERE-EP83.md",
-      "old_sha256": "3747b6bb3e211898df9485a9012c1f5959da2b2a4b873a19bb3e6c4d95f0dc04",
-      "new_sha256": "7b0f9b37a3f085a0c450aca8575f52fb6430e163b49a3960534d38328767e708",
+      "old_sha256": "9e5702154961a3b943f51f6d4cb00f254a0964b64595af0054a32cb9cb23dd2b",
+      "new_sha256": "910bfaf6154daec637c66de6d3dd0d6ffa5f2a7a4052220f777744f923e6153f",
       "reason": "JP-122：START-HERE 裡每天那行多了成交值和抓取時間；上傳哪些檔沒有變。"
     },
     {
       "episode": "EP83",
       "file": "ep83-wed/upload-manifest.json",
-      "old_sha256": "0d49fea10cc51640330fdccfda922b20435e0aa3369096b15387d8c3391dce18",
-      "new_sha256": "a828ab1a17a5ec80ea47f3dafb778324680936e0b0eb24c9fe21542f92c971a8",
+      "old_sha256": "f0c0b3208a89821bc9c0115be1bf78b1150810f98729a3428b3d6c25d0dd0938",
+      "new_sha256": "ab706447a98aa352c5ab3cd5fbe7baaac9e95b3ff1e828436083e47d43281e8b",
       "reason": "JP-122：START-HERE 裡每天那行多了成交值和抓取時間；上傳哪些檔沒有變。"
     },
     {
       "episode": "EP84",
       "file": "ep84-fri1/inbox/START-HERE-EP84.md",
-      "old_sha256": "11e404174518725dea473ca5c225e72bc502a7e26ee89657502b68a089f6be11",
-      "new_sha256": "59f3c1f6b296259f710e5c23bb3002975e42b441826351111a941e9e4900f536",
+      "old_sha256": "94e88ef3b934fc3bd5e38cb49dcc424b60b1a54f4688d380d3485d0a845f3117",
+      "new_sha256": "dcf0f2fc5582bc0a99541b4b364d6c92021970064efaca97c3f0b199f989caf6",
       "reason": "JP-122：START-HERE 裡每天那行多了成交值和抓取時間；上傳哪些檔沒有變。"
     },
     {
       "episode": "EP84",
       "file": "ep84-fri1/upload-manifest.json",
-      "old_sha256": "3f02a1507888e74bcb3a1875f755e33125885d23ef7652358c45e7ccbc1dae9a",
-      "new_sha256": "f48847c42b327cf86875ce1836d20d774355cba24bd3bd7393ae862ab2479dc2",
+      "old_sha256": "f8c6b38be8f5ae0f325aca9eae7496a12153788191b37c73cc4660d256de6e7b",
+      "new_sha256": "969de82e57b4c4ebde09161f1036c1c2802ad070bda550d99cbda20c40b311e9",
       "reason": "JP-122：START-HERE 裡每天那行多了成交值和抓取時間；上傳哪些檔沒有變。"
     }
   ]
