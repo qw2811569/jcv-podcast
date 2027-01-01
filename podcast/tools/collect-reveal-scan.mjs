@@ -237,7 +237,7 @@ function todayTaipei(now = new Date()) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(date)
 }
 
-function tpexExDailyQUrl(priceWindow) {
+export function tpexExDailyQUrl(priceWindow) {
   parseIsoDate(priceWindow.start, 'TPEx exDailyQ startDate')
   parseIsoDate(priceWindow.end, 'TPEx exDailyQ endDate')
   const params = new URLSearchParams({ startDate: priceWindow.start.replaceAll('-', '/'), endDate: priceWindow.end.replaceAll('-', '/'), response: 'json' })

@@ -11,6 +11,7 @@ import io
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -373,6 +374,55 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
             self.assertEqual(by_id["9998"]["gates"]["quadrant_1_2"]["price_stage"], "UNKNOWN")
             self.assertEqual(by_id["9998"]["gates"]["quadrant_1_2"]["price_stage_basis"], "UNKNOWN")
             self.assertEqual([ev["date"] for ev in by_id["9998"]["price"]["ma20_dividends_in_window"]], ["2026-10-20(Tue)"])
+
+    def test_python_and_js_exdailyq_parser_parity(self) -> None:
+        body = _exdailyq_body([
+            _exdailyq_row(day="115/07/24", code="9999", cash="2.5"),
+            _exdailyq_row(day="115/08/05", code="9998", stock_per_k="100"),
+            _exdailyq_row(
+                day="115/08/10", code="9997",
+                sub_shares="20000000", sub_price="71.00",
+                orig_shares="16000000", per_k_sub="127.41952760",
+            ),
+            _exdailyq_row(day="bad", code="00999B", cash="--"),
+        ])
+        py_url = SCAN._tpex_exdailyq_url(self.ACTION_START, self.WEEK_END)
+        py_events, py_skipped = SCAN.parse_tpex_exdailyq_actions(body, self.ACTION_START, self.WEEK_END)
+        collector_url = (Path(__file__).resolve().parents[1] / "tools" / "collect-reveal-scan.mjs").as_uri()
+        js_script = (
+            f"import fs from 'node:fs';"
+            f"import {{ tpexExDailyQUrl, parseTpexExDailyQActions }} from {json.dumps(collector_url)};"
+            "const body = JSON.parse(fs.readFileSync(0, 'utf8'));"
+            "const skipped = [];"
+            "const win = { start: '2026-07-24', end: '2026-08-21' };"
+            "const actions = parseTpexExDailyQActions(body, win, null, 'TPEx exDailyQ', { skipped, includeStart: true, allowZeroAction: true });"
+            "console.log(JSON.stringify({ url: tpexExDailyQUrl(win), actions, skipped }));"
+        )
+        completed = subprocess.run(
+            ["node", "--input-type=module", "-e", js_script],
+            input=json.dumps(body, ensure_ascii=False),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=True,
+        )
+        js = json.loads(completed.stdout)
+        self.assertEqual(py_url, js["url"])
+        py_flat = {
+            (code, ev["date"][:10]): ev
+            for code, evs in py_events.items()
+            for ev in evs
+        }
+        js_flat = {
+            (ev["code"], ev["date"][:10]): ev
+            for ev in js["actions"]
+        }
+        self.assertEqual(sorted(py_flat), sorted(js_flat))
+        for key in py_flat:
+            for field in ("cash_dividend", "stock_dividend_ratio", "subscription_ratio", "subscription_price"):
+                self.assertAlmostEqual(py_flat[key][field], js_flat[key][field], places=12, msg=f"{key}.{field}")
+        self.assertEqual([item["stock_id"] for item in py_skipped], [item["stock_id"] for item in js["skipped"]])
+        self.assertEqual([item["stock_id"] for item in py_skipped], ["00999B"])
 
 
 if __name__ == "__main__":

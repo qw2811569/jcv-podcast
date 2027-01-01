@@ -475,7 +475,7 @@
     },
     {
       "path": "podcast/tools/check-ma20-coverage.mjs",
-      "sha256": "290ffc415cebe5d506cfa04f26d0d001e956e477ab6b63b0d2a6425731ab1f8a"
+      "sha256": "49272dc51f41ebeba6d1f117f661b4a1a2dc7592813c65b8afe0a3e907d01e24"
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
@@ -615,7 +615,7 @@
     },
     {
       "path": "podcast/tools/collect-reveal-scan.mjs",
-      "sha256": "b135968efe96ee7ba81fa9a425ff8ecfaa4218d0c603e0a969d5bdff5b55a42d"
+      "sha256": "c9930046beff576e06835f77ec395ac431c831b1f668c17232f94b6b959e5d03"
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",

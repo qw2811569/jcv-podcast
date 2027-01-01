@@ -23,7 +23,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
 import { TWSE_NO_DATA_STATUS } from './lib/market-fetch.mjs'
-import { parseTpexExDailyQActions } from './collect-reveal-scan.mjs'
+import { parseTpexExDailyQActions, tpexExDailyQUrl } from './collect-reveal-scan.mjs'
 
 const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
@@ -272,14 +272,8 @@ function loadTpexLiveCalendar(calendar) {
 
 function loadTpexExDailyQCalendar(calendar) {
   const sources = Array.isArray(scan.sources) ? scan.sources : []
-  const expectedStart = winStart.replaceAll('-', '/'), expectedEnd = winEnd.replaceAll('-', '/')
-  const candidates = sources.filter((entry) => {
-    if (entry?.source !== 'TPEx exDailyQ') return false
-    try {
-      const url = new URL(entry.url)
-      return url.pathname === '/www/zh-tw/bulletin/exDailyQ' && url.searchParams.get('startDate') === expectedStart && url.searchParams.get('endDate') === expectedEnd
-    } catch { return false }
-  })
+  const expectedUrl = tpexExDailyQUrl({ start: winStart, end: winEnd })
+  const candidates = sources.filter((entry) => entry?.source === 'TPEx exDailyQ' && entry?.url === expectedUrl)
   if (candidates.length !== 1) throw new Error(`TPEx exDailyQ source manifest 必須精確 1 筆，實際 ${candidates.length} 筆`)
   const source = candidates[0]
   const cachePath = path.isAbsolute(source.cache) ? source.cache : path.resolve(podcastDir, source.cache)
