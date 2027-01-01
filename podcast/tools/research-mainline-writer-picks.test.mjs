@@ -15,6 +15,7 @@ import {
   parseResearchMainlineTradingCalendar,
   validateResearchMainlineIssuance,
 } from './lib/research-mainline-strategy.mjs'
+import { organizeAmbushErrors } from './lib/ambush-format-errors.mjs'
 import {
   AMBUSH_RESULTS_DIR_REL,
   DEFAULT_AMBUSH_CHECKER_REL,
@@ -1313,7 +1314,73 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     assert.match(errLines[0], /\[FORMAT\].*缺欄/)
     const md = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
     assert.match(md, /- 結果：沒過（有交，差 1 欄）/)
+    assert.match(md, /- 入帳狀態：未入帳（有交，差 1 欄，補好再交新的一輪）/)
     assert.equal((md.match(/^- \[[^\]]+\] 欄位/gmu) ?? []).length, 1, md)
+  }
+
+  // 4d) blank 誰選的 label kept -> 1 line, 有交，差 1 欄
+  {
+    const f = setupReal(0, { review: buildReviewMd({ result: '空手', cashReason: '本週無符合條件標的', picks: [], who: '' }) })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED')
+    const errLines = sent[0].body.split('\n').filter(l => l.includes('｜寫了：'))
+    assert.equal(errLines.length, 1, sent[0].body)
+    assert.match(errLines[0], /寫稿對話 或 排程任務/)
+    const md = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(md, /- 結果：沒過（有交，差 1 欄）/)
+    assert.match(md, /- 入帳狀態：未入帳（有交，差 1 欄，補好再交新的一輪）/)
+    assert.equal((md.match(/^- \[[^\]]+\] 欄位/gmu) ?? []).length, 1, md)
+  }
+
+  // 4e) Complete empty-hand draft pasted twice -> alert & result md ONLY say 找到 2 段
+  {
+    const validCash = buildReviewMd({ result: '空手', cashReason: '本週無符合條件標的', picks: [] })
+    const f = setupReal(0, { review: `${validCash}\n${validCash}` })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED')
+    const errLines = sent[0].body.split('\n').filter(l => l.includes('｜寫了：'))
+    assert.equal(errLines.length, 1, sent[0].body)
+    assert.match(errLines[0], /找到 2 段/)
+    assert.doesNotMatch(sent[0].body, /空手原因|候選池/)
+    const md = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(md, /- 結果：沒過（找到 2 段「## 偷偷埋伏」，請只留 1 段）/)
+    assert.match(md, /- 入帳狀態：未入帳（找到 2 段「## 偷偷埋伏」，請只留 1 段）/)
+    assert.doesNotMatch(md, /差 6 欄|空手原因|候選池/)
+    assert.equal((md.match(/^- \[[^\]]+\] 欄位/gmu) ?? []).length, 1, md)
+  }
+
+  // 4f) Second stock wrong name (IDENTITY) -> 核對不合 1 處 (no 數字)
+  {
+    const f = setupReal(0, {
+      review: buildReviewMd({
+        result: '空手', cashReason: '本週無符合條件標的', picks: [],
+        poolRows: [
+          '| 9991 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 假測試理由一 |',
+          '| 9992 | 測試丙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 假測試理由二 |',
+        ],
+      }),
+    })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED')
+    assert.doesNotMatch(sent[0].title, /沒填好/)
+    const md = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(md, /- 結果：沒過（核對不合 1 處）/)
+    assert.match(md, /- 入帳狀態：未入帳（核對不合 1 處，見下面明細）/)
+    assert.doesNotMatch(md, /數字核對不合/)
+  }
+
+  // 4g) Same field with two different errors -> 1 row combining expected with ；也要
+  {
+    const org = organizeAmbushErrors([
+      { code: 'FORMAT', field: '偷偷埋伏.誰選的', got: '空白', expected: '要求A' },
+      { code: 'FORMAT', field: '誰選的', got: '（空白）', expected: '要求B' },
+    ])
+    assert.equal(org.total, 1)
+    assert.equal(org.errors.length, 1)
+    assert.equal(org.errors[0].expected, '要求A；也要 要求B')
   }
 
   // 5) Blank or invalid 誰選的 -> blocked by formal side with FORMAT error naming 寫稿對話 / 排程任務
@@ -1379,7 +1446,10 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
       assert.ok(res.errors.some(e => e.code === 'PRICE'))
       assert.doesNotMatch(sent[0].title, /沒填好/)
       assert.match(sent[0].title, /偷偷埋伏異常（VERIFY_FAILED）/)
-      assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /- 結果：沒過（數字核對不合 \d+ 處）/)
+      const priceMd = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+      assert.match(priceMd, /- 結果：沒過（核對不合 \d+ 處）/)
+      assert.match(priceMd, /- 入帳狀態：未入帳（核對不合 \d+ 處，見下面明細）/)
+      assert.doesNotMatch(priceMd, /數字核對不合/)
     }
   }
 

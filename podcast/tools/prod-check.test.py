@@ -1602,12 +1602,17 @@ class ProductionCheck(unittest.TestCase):
         pc = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(pc)
         self._install_real_2026_2027_calendars()
+        src_tools = Path(__file__).resolve().parent
+        dst_tools = self.root / 'tools'
+        (dst_tools / 'lib').mkdir(parents=True, exist_ok=True)
+        for rel in ('build-ambush-data.py', 'lib/shared_rules.py', 'lib/shared-rules.json'):
+            shutil.copyfile(src_tools / rel, dst_tools / rel)
         ec_path = self.root / 'tools/lib/emergency-closures.json'
         # Absent file behaves as before.
         absent_audit = pc.Audit(self.base, self.logs, self.state, pc.timestamp('2027-01-15T19:20:00+08:00'), self.groups)
         self.assertEqual(pc.week_last_trading_day(absent_audit.calendar, date(2027, 1, 15)), date(2027, 1, 15))
         # Real emergency-closures.json covers 2026-10-23 (last trading day 2026-10-22).
-        src_ec = Path(__file__).resolve().parent / 'lib/emergency-closures.json'
+        src_ec = src_tools / 'lib/emergency-closures.json'
         ec_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src_ec, ec_path)
         real_audit = pc.Audit(self.base, self.logs, self.state, pc.timestamp('2026-10-23T19:20:00+08:00'), self.groups)
@@ -1632,13 +1637,17 @@ class ProductionCheck(unittest.TestCase):
         for key in ('weekly-groups', 'weekly-groups-grade'):
             self.assertEqual(items[key]['status'], 'ok', items[key])
             self.assertEqual(items[key]['expected'], '2027-01-14', items[key])
-        # Corrupt / invalid emergency-closures.json -> 臨時停市表無效.
-        for bad in ('{bad', '{"schema":"wrong","closures":{}}',
-                    '{"schema":"jcv.podcast.emergency-closures.v1","closures":{"2027-01-15":{"last_complete_session":"2027-01-15"}}}'):
+        # Corrupt / invalid emergency-closures.json rejected by build-ambush-data._load_emergency_closures -> 臨時停市表無效.
+        for bad in ('{bad',
+                    '{"schema":"wrong","closures":{}}',
+                    '{"schema":"jcv.podcast.emergency-closures.v1","closures":[]}',
+                    '{"schema":"jcv.podcast.emergency-closures.v1","closures":{"2027-02-30":{"reason":"x"}}}',
+                    '{"schema":"jcv.podcast.emergency-closures.v1","closures":{"2027-01-15":"not-a-dict"}}'):
             ec_path.write_text(bad, encoding='utf-8')
             bad_items = self.execute('2027-01-15T19:20:00+08:00')
-            self.assertEqual(bad_items['weekly-groups']['status'], 'empty', bad)
-            self.assertEqual(bad_items['weekly-groups']['detail'], '臨時停市表無效', bad)
+            for key in ('weekly-groups', 'weekly-groups-grade'):
+                self.assertNotEqual(bad_items[key]['status'], 'ok', (key, bad))
+                self.assertEqual(bad_items[key]['detail'], '臨時停市表無效', (key, bad))
 
 
 if __name__ == '__main__':
