@@ -1386,26 +1386,127 @@ class WeeklyGroupsAlertTitleTest(unittest.TestCase):
     def test_certificate_failure_in_list_and_grade_reaches_alert(self):
         from unittest.mock import patch
         wg = self._load_wg()
-        for mode in ('list', 'grade'):
+        real_run = subprocess.run
+        for mode, host, reason in [('list', 'www.twse.com.tw', '全市場股價還沒齊'),
+                                   ('grade', 'api.finmindtrade.com', 'FinMind 暫時抓不到')]:
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
-                args, groups = self._base_args(wg, Path(tmp))
+                root = Path(tmp)
+                args, groups = self._base_args(wg, root)
                 args.cmd = mode
                 if mode == 'grade':
+                    args.brain_script = BRAIN_SCRIPT
                     args.list_day = '2026-12-24'
                     obj = make_fake_list_obj('EP86', '2026-12-31')
                     (groups / '族群名單-EP86-2026-12-31.json').write_text(json.dumps(obj))
                     (groups / '族群名單-EP86-2026-12-31.md').write_text(make_fake_list_md(obj))
-                    (groups / '族群名單-EP85-2026-12-24.json').write_text('{}')
-                proc = subprocess.CompletedProcess([], 1, '', 'FinMind 抓不到 CERTIFICATE_VERIFY_FAILED private-detail')
+                    prior = make_fake_list_obj('EP85', args.list_day)
+                    (groups / '族群名單-EP85-2026-12-24.json').write_text(json.dumps(prior))
+
+                # Run the real child. Its error handling drops the certificate reason.
+                child = root / 'offline.py'
+                child.write_text("""
+import io, runpy, ssl, sys, time, urllib.error, urllib.request
+def fetch(request, **kwargs):
+    if sys.argv[1] == 'groups' and 'finmindtrade' in request.full_url:
+        return io.BytesIO(b'{"status":200,"data":[{"date":"2026-12-24"}]}')
+    raise urllib.error.URLError(ssl.SSLCertVerificationError('private-detail'))
+urllib.request.urlopen = fetch
+time.sleep = lambda seconds: None
+runpy.run_path(""" + repr(str(args.brain_script)) + """, run_name='__main__')
+""")
+                args.brain_script = child
+                args.notification_root = root
+                config = root / 'data/production-notify/telegram-channel.json'
+                config.parent.mkdir(parents=True)
+                config.write_text(json.dumps({'enabled': True, 'env_file': str(root / 'unused')}))
+                # Capture the complete wire text before any external request.
+                sender = root / 'sender.mjs'
+                sender.write_text(f"""
+import {{ sendOpsAlert as send }} from '{wg.TOOLS_DIR.as_uri()}/send-ops-alert.mjs'
+import {{ telegramTransport }} from '{wg.TOOLS_DIR.as_uri()}/lib/telegram-transport.mjs'
+import fs from 'node:fs'
+const transport = telegramTransport({{
+  credentials: {{ token: 'fixture', chat: 'fixture' }},
+  fetchImpl: async (_, request) => {{
+    fs.writeFileSync(new URL('sent.txt', import.meta.url), JSON.parse(request.body).text)
+    return {{ status: 200, json: async () => ({{ ok: true }}) }}
+  }}
+}})
+export const sendOpsAlert = args => send({{ ...args, transport, now: new Date('2026-12-31T18:45:00+08:00') }})
+""")
+                probes = []
+
+                def offline(cmd, **kwargs):
+                    if str(wg.TOOLS_DIR / 'check-pinned-python-tls.py') in cmd:
+                        probes.append(cmd)
+                        self.assertEqual(cmd[0], sys.executable)
+                        self.assertEqual(cmd[-1], 'drive-feed')
+                        self.assertLessEqual(kwargs['timeout'], 30)
+                        import io, ssl
+                        pin = wg._load('wg_pin', 'lib/pinned_python.py')
+                        out = io.StringIO()
+
+                        def probe(name, ctx, timeout):
+                            if name == host:
+                                raise ssl.SSLCertVerificationError('private-detail')
+                            raise TimeoutError()
+
+                        status = pin.probe_tls_hosts([host, 'other.invalid'], probe, None, 2, out)
+                        return subprocess.CompletedProcess(cmd, status, out.getvalue(), '')
+                    result = real_run(cmd, **kwargs)
+                    if str(child) in cmd:
+                        self.assertIn('URLError', result.stderr)
+                        self.assertNotIn('private-detail', result.stderr)
+                    return result
+
                 clock = wg.Clock('2026-12-31T18:45:00+08:00', 0)
                 command = wg.cmd_list if mode == 'list' else wg.cmd_grade
-                with patch.object(wg, 'run_brain', return_value=proc) as brain, \
-                        patch.object(wg, 'send_ops_alert', return_value={'action': 'notified'}) as alert:
+                with patch.object(wg, 'SEND_OPS_ALERT_SCRIPT', sender), \
+                        patch.object(wg._drive_cycle(), 'valid_notification_root', return_value=True), \
+                        patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT': '0'}), \
+                        patch.object(subprocess, 'run', side_effect=offline):
                     self.assertEqual(command(args, clock, dt.date(2026, 12, 31)), 1)
-                brain.assert_called_once()
-                alert.assert_called_once()
-                self.assertIn('CERTIFICATE_VERIFY_FAILED', alert.call_args.args[1])
-                self.assertNotIn('private-detail', alert.call_args.args[1])
+                text = (root / 'sent.txt').read_text()
+                self.assertRegex(text.splitlines()[0], '憑證.*-ca2')
+                self.assertIn('CERTIFICATE_VERIFY_FAILED：' + host, text)
+                self.assertIn(reason, text)
+                self.assertNotIn('private-detail', text)
+                self.assertNotIn('other.invalid', text)
+                self.assertEqual(len(probes), 1)
+
+    def test_tls_unavailable_preserves_original_alert_and_logs_once(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        with tempfile.TemporaryDirectory() as tmp:
+            args, _ = self._base_args(wg, Path(tmp))
+            args.cmd = 'grade'
+            for failure in (OSError(), subprocess.TimeoutExpired('probe', 30),
+                            subprocess.CompletedProcess([], 1, 'other.invalid｜不通｜TimeoutError', ''),
+                            subprocess.CompletedProcess([], 2, 'TLS_ENV｜不通｜cafile', '')):
+                with self.subTest(failure=failure), patch.object(subprocess, 'run', side_effect=[failure]) as check, \
+                        patch.object(wg, 'send_ops_alert', return_value={'action': 'notified'}) as alert, \
+                        patch.object(wg, 'log_event') as log:
+                    wg._emit_alert_and_log('2026-12-31T18:45:00+08:00', args, ep='EP85', day_str='2026-12-31',
+                                           attempt=3, code='WAITING_FINMIND', title='標題', body='原文')
+                    check.assert_called_once()
+                    self.assertEqual(alert.call_args.args, ('標題', '原文'))
+                    self.assertEqual(log.call_count, 2)
+                    self.assertIn('TLS', log.call_args_list[0].kwargs['result'])
+
+    def test_tls_probe_only_for_failed_fetch(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        with tempfile.TemporaryDirectory() as tmp:
+            args, _ = self._base_args(wg, Path(tmp))
+            args.cmd = 'grade'
+            with patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, '', '')) as check, \
+                    patch.object(wg, 'send_ops_alert', return_value={'action': 'notified'}) as alert:
+                for code in ('GRADE_SHA_REJECTED', 'WAITING_TODAY_LIST', 'WAITING_REGISTRY', 'WAITING_INDEX_DATA'):
+                    wg._emit_alert_and_log('2026-12-31T18:45:00+08:00', args, ep='EP85', day_str='2026-12-31',
+                                           attempt=1, code=code, title='標題', body='原文')
+                check.assert_called_once()
+                self.assertEqual(alert.call_count, 4)
+                self.assertEqual(alert.call_args.args, ('標題', '原文'))
 
     def test_certificate_failure_in_list_upload_reaches_alert(self):
         from unittest.mock import patch

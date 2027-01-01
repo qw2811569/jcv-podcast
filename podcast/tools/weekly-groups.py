@@ -452,18 +452,16 @@ def run_brain(brain_script, cmd_args, token, tmp_home, clock, *, timeout_sec=600
 
 
 def _classify_brain_error(cmd, combined):
-    pin = _load('wg_pin', 'lib/pinned_python.py')
-    hint = '（CERTIFICATE_VERIFY_FAILED）' if pin.certificate_verification_failed(RuntimeError(combined)) else ''
     if cmd == 'grade' and ('指紋對不上' in combined or '名單檔被改過' in combined):
-        return SafeError('GRADE_SHA_REJECTED', '名單指紋對不上，已拒絕且未寫入帳本' + hint)
+        return SafeError('GRADE_SHA_REJECTED', '名單指紋對不上，已拒絕且未寫入帳本')
     if '沒有大盤資料' in combined or (cmd == 'grade' and '大盤資料不齊' in combined):
-        return SafeError('WAITING_INDEX_DATA', ('沒有大盤資料' if cmd == 'list' else '大盤資料不齊') + hint, retryable=True)
+        return SafeError('WAITING_INDEX_DATA', '沒有大盤資料' if cmd == 'list' else '大盤資料不齊', retryable=True)
     if cmd == 'list' and '全市場股價還沒齊' in combined:
-        return SafeError('WAITING_MARKET_PRICES', '全市場股價還沒齊' + hint, retryable=True)
+        return SafeError('WAITING_MARKET_PRICES', '全市場股價還沒齊', retryable=True)
     if re.search(r'FinMind[^\n]*抓不到', combined):
-        return SafeError('WAITING_FINMIND', 'FinMind 暫時抓不到' + hint, retryable=True)
+        return SafeError('WAITING_FINMIND', 'FinMind 暫時抓不到', retryable=True)
     return SafeError('BRAIN_FAILED' if cmd == 'list' else 'GRADE_REJECTED',
-                     ('名單程式執行失敗' if cmd == 'list' else '對答案程式執行失敗') + hint)
+                     '名單程式執行失敗' if cmd == 'list' else '對答案程式執行失敗')
 
 
 def _install_pair(tmp_json, tmp_md, dest_json, dest_md):
@@ -596,7 +594,32 @@ def _resolve_base_day(args, run_date):
     return base_str
 
 
+def _data_tls_failures():
+    # Use the interpreter that just failed. Only pass configured host names to the notification.
+    script = TOOLS_DIR / 'check-pinned-python-tls.py'
+    proc = subprocess.run([sys.executable, '-I', '-B', str(script), 'drive-feed'],
+                          env={'PATH': '/usr/bin:/bin'}, capture_output=True, text=True, timeout=30)
+    pin = _load('wg_pin', 'lib/pinned_python.py')
+    hosts = pin.tls_hosts(TOOLS_DIR / 'lib/pinned-python.json', 'drive-feed')
+    failed = set()
+    for line in proc.stdout.splitlines():
+        host, sep, reason = line.partition('｜不通｜')
+        if sep and host in hosts and pin.certificate_verification_failed(RuntimeError(reason)):
+            failed.add(host)
+    if not failed:
+        proc.check_returncode()
+    return sorted(failed)
+
+
 def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, hint='', token=''):
+    # --alert-log is the offline test sink. Only diagnose the final fetch failure, never each retry.
+    if args.alert_log is None and code in {'WAITING_INDEX_DATA', 'WAITING_MARKET_PRICES', 'WAITING_FINMIND', 'BRAIN_TIMEOUT'}:
+        try:
+            failed = _data_tls_failures()
+            if failed:
+                body += ' CERTIFICATE_VERIFY_FAILED：' + '、'.join(failed)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result='TLS_CHECK_FAILED', extra=type(exc).__name__)
     res = _alert(args, title, body, hint, token)
     log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result=code,
               extra=f'alert={_alert_code(res)}')

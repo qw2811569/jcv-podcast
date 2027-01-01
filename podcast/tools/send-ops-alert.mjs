@@ -58,9 +58,12 @@ export async function sendOpsAlert({ podcastDir, title, body, env = process.env,
     if (Number.isFinite(sinceLast) && (once || (sinceLast >= 0 && sinceLast < OPS_RESEND_MS))) return { action: 'deduped', key }
     const send = transport ?? telegramTransport({ credentials: readTelegramCredentials({ env, envFile: config.envFile }) })
     const hint = tlsCertHint(`${title}\n${body}`)
-    const sendBody = hint && !body.includes(hint) ? `${hint}\n${body}` : body
+    // Telegram joins title and body. Keep the original text for the key and log.
+    const message = hint
+      ? { title: `${hint}\n${title.replace(hint, '').trimStart()}`, body: body.replace(hint, '').trimStart() }
+      : { title, body }
     let sent
-    try { sent = await send({ title, body: sendBody }) } catch { sent = { outcome: 'failed', error: 'TRANSPORT_THREW' } }
+    try { sent = await send(message) } catch { sent = { outcome: 'failed', error: 'TRANSPORT_THREW' } }
     const outcome = sent?.outcome === 'sent' ? 'sent' : 'failed'
     const error = outcome === 'failed' ? (typeof sent?.error === 'string' && SAFE_ERRORS.test(sent.error) ? sent.error : 'TRANSPORT_ERROR_UNLISTED') : null
     const record = { key: `ops-alert:${key}`, channel: 'telegram', title, outcome, error, semantics: 'transport_accepted_not_read', at: now.toISOString() }

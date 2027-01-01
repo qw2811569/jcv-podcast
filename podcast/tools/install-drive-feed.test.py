@@ -282,10 +282,34 @@ sys.exit(m['supervise'](work, started+1))'''
             old_bytes = b'<plist>OLD-9999</plist>\n'
             old_plist.write_bytes(old_bytes)
             sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
+            home = base / 'home'
+            entry = home / runpy.run_path(str(installer))['MAC_CONFIG_ENTRY']
+            entry.parent.mkdir(mode=0o700, parents=True)
+            entry.touch(mode=0o600)
+            clone = base / 'clone'
+            releases = clone / '.host-runtime/share/jcv-podcast/drive-feed/releases'
+            subprocess.run(['git', 'init', '-q', str(clone)], check=True)
+            objects = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse',
+                                                '--path-format=absolute', '--git-path', 'objects'])
+            (clone / '.git/objects/info/alternates').write_bytes(objects)
+            # Exercise main and the real writer. Only the account home and approved root are isolated.
+            driver = """
+import functools, pwd, runpy, sys, types
+from pathlib import Path
+sys.argv = sys.argv[1:]
+root = Path(sys.argv.pop(1))
+pwd.getpwuid = lambda uid: types.SimpleNamespace(pw_dir=str(Path.home()))
+main = runpy.run_path(sys.argv[0])['main']
+g = main.__globals__
+g['MAC_RELEASES_ROOT'] = root
+g['materialize'] = functools.partial(g['materialize'], approved_releases_root=root)
+sys.exit(main())
+"""
             base_args = [
-                sys.executable, str(installer), '--platform', 'macos', '--repository', str(ROOT),
+                sys.executable, '-I', '-c', driver, str(installer), str(releases),
+                '--platform', 'macos', '--repository', str(clone),
                 '--release-sha', sha, '--unit-output', str(old_plist_dir),
-                '--workspace-root', str(base / 'workspace'), '--dry-run',
+                '--workspace-root', str(base / 'workspace'),
             ]
             # Reject retired third source (--python CLI flag).
             flag_res = subprocess.run(base_args + ['--python', sys.executable], text=True, capture_output=True)
@@ -298,11 +322,14 @@ sys.exit(m['supervise'](work, started+1))'''
             }
             clean_env.update(HOME=str(base / 'home'), PODCAST_NODE_BIN=str(fake_node))
             missing_py = base / 'missing-python3.14'
+            non_exec = base / 'not-executable'
+            non_exec.touch(mode=0o600)
             (base / 'bad').mkdir()
             unrunnable_py = self._make_fake_python(base / 'bad', '3.14.11', fail=True)
             wrong_ver_py = self._make_fake_python(base, '3.14.5')
             for label, override, want_code in (
                 ('missing', str(missing_py), 'PINNED_PYTHON_MISSING'),
+                ('non_exec', str(non_exec), 'PINNED_PYTHON_MISSING'),
                 ('unrunnable', str(unrunnable_py), 'PINNED_PYTHON_UNRUNNABLE'),
                 ('wrong_version', str(wrong_ver_py), 'PINNED_PYTHON_VERSION_MISMATCH'),
             ):
@@ -334,12 +361,19 @@ sys.exit(m['supervise'](work, started+1))'''
                 calls = alert_log.read_text(encoding='utf-8').splitlines() if alert_log.exists() else []
                 self.assertEqual(len(calls), 0, calls)
 
+            self.assertFalse(releases.exists())
+            self.assertEqual(list(old_plist_dir.iterdir()), [old_plist])
             # Lazy read: with PODCAST_PYTHON_BIN pointing to valid 3.14.11 shim, missing json still succeeds (0 alerts).
             alert_log.unlink(missing_ok=True)
             good_py = self._make_fake_python(base, '3.14.11')
+            new_dir = base / 'candidates'
+            base_args[base_args.index('--unit-output') + 1] = str(new_dir)
             ok_res = subprocess.run(base_args, text=True, capture_output=True, env={**clean_env, 'PODCAST_PYTHON_BIN': str(good_py)})
             self.assertEqual(ok_res.returncode, 0, ok_res.stderr)
-            self.assertEqual(plistlib.loads(ok_res.stdout.encode())['ProgramArguments'][0], str(good_py))
+            self.assertEqual(json.loads(ok_res.stdout)['status'], 'PREPARED_ONLY')
+            self.assertTrue((releases / sha / 'SHA256SUMS').is_file())
+            self.assertEqual(plistlib.loads((new_dir / old_plist.name).read_bytes())['ProgramArguments'][0], str(good_py))
+            self.assertEqual(old_plist.read_bytes(), old_bytes)
             self.assertFalse(alert_log.exists())
 
     def test_pins_committed_bytes_survive_checkout_deletion_and_start_gate_rejects_drift(self):

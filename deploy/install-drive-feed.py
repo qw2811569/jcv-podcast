@@ -66,8 +66,6 @@ def _resolve_macos_python(repo_root):
 
 
 def _verify_python_version(python_path):
-    if not python_path.is_absolute() or not python_path.is_file() or not os.access(python_path, os.X_OK):
-        raise ValueError(f'PINNED_PYTHON_MISSING: {python_path}')
     try:
         proc = subprocess.run([str(python_path), '-I', '-c', 'import sys; print(".".join(map(str, sys.version_info[:3])))'],
                               capture_output=True, text=True, timeout=15, check=True)

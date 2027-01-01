@@ -30,8 +30,10 @@ test('JP-137 憑證通知第一行提示更新，保留原文和去重', async t
   assert.equal((await sendOpsAlert(args)).action, 'notified')
   assert.equal((await sendOpsAlert(args)).action, 'deduped')
   assert.equal(tg.calls.length, 1)
-  assert.match(tg.calls[0].body.split('\n')[0], /憑證.*-ca2/u)
-  assert.equal(tg.calls[0].body.split('\n')[1], body)
+  const [hint, title] = tg.calls[0].title.split('\n')
+  assert.match(hint, /憑證.*-ca2/u)
+  assert.equal(title, args.title)
+  assert.equal(tg.calls[0].body, body)
 })
 
 test('sendOpsAlert：停用、沒旗標、enabled:false 安靜不送；旗標存在卻壞掉（env_file 相對、JSON 壞、enabled 不是布林）回 config_invalid 帶種類', async (t) => {
