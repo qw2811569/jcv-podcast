@@ -23,6 +23,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
 import { TWSE_NO_DATA_STATUS } from './lib/market-fetch.mjs'
+import { parseTpexExDailyQActions } from './collect-reveal-scan.mjs'
 
 const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epArg = process.argv[2]
@@ -269,6 +270,31 @@ function loadTpexLiveCalendar(calendar) {
   }
 }
 
+function loadTpexExDailyQCalendar(calendar) {
+  const sources = Array.isArray(scan.sources) ? scan.sources : []
+  const expectedStart = winStart.replaceAll('-', '/'), expectedEnd = winEnd.replaceAll('-', '/')
+  const candidates = sources.filter((entry) => {
+    if (entry?.source !== 'TPEx exDailyQ') return false
+    try {
+      const url = new URL(entry.url)
+      return url.pathname === '/www/zh-tw/bulletin/exDailyQ' && url.searchParams.get('startDate') === expectedStart && url.searchParams.get('endDate') === expectedEnd
+    } catch { return false }
+  })
+  if (candidates.length !== 1) throw new Error(`TPEx exDailyQ source manifest 必須精確 1 筆，實際 ${candidates.length} 筆`)
+  const source = candidates[0]
+  const cachePath = path.isAbsolute(source.cache) ? source.cache : path.resolve(podcastDir, source.cache)
+  if (!fs.existsSync(cachePath)) throw new Error(`TPEx exDailyQ raw 不存在：${cachePath}`)
+  if (!/^[a-f0-9]{64}$/iu.test(String(source.sha256 ?? ''))) throw new Error('TPEx exDailyQ source manifest 缺合法 sha256')
+  if (sha256File(cachePath) !== source.sha256) throw new Error(`TPEx exDailyQ raw sha256 漂移：${path.basename(cachePath)}`)
+  const body = readJson(cachePath, 'TPEx exDailyQ raw')
+  const stats = { rows: 0 }
+  const actions = parseTpexExDailyQActions(body, { start: winStart, end: winEnd }, null, 'TPEx exDailyQ', { skipped: [], stats, includeStart: true, allowZeroAction: true })
+  for (const a of actions) {
+    addCalendarEvent(calendar, a.code, { date: a.date, cash: a.cash_dividend, ratio: null, stockRatio: a.stock_dividend_ratio, subRatio: a.subscription_ratio, subPrice: a.subscription_price })
+  }
+  return { cachePath, rowCount: actions.length, sourceRows: stats.rows, window: { from: winStart, to: winEnd, source: 'scan-pinned TPEx exDailyQ raw' } }
+}
+
 function loadTpexLedger(calendar, ledgerPath) {
   const ledger = readJson(ledgerPath, 'TPEx 公司行動 ledger')
   if (!ledger || typeof ledger !== 'object' || Array.isArray(ledger) || !ledger.events || typeof ledger.events !== 'object' || Array.isArray(ledger.events)) {
@@ -325,29 +351,38 @@ try {
   if (coverage?.requested_from !== winStart || coverage?.requested_to !== winEnd) {
     throw new Error(`scan corporate_action_coverage 與 ma20_dates 不符：${coverage?.requested_from ? weekdayDate(coverage.requested_from) : 'missing'}~${coverage?.requested_to ? weekdayDate(coverage.requested_to) : 'missing'} vs ${weekdayDate(winStart)}~${weekdayDate(winEnd)}`)
   }
+  if (coverage?.tpex_covers_window === false) {
+    throw new Error('scan corporate_action_coverage.tpex_covers_window=false，上櫃來源未涵蓋整個回看窗')
+  }
   calendar = {}
   const twse = loadTwseCalendar(calendar)
-  const tpexLive = loadTpexLiveCalendar(calendar)
-  const ledgerArg = calIdx === -1 ? path.join(podcastDir, 'data', 'tpex-corporate-actions.json') : process.argv[calIdx + 1]
-  if (!ledgerArg || ledgerArg.startsWith('--')) throw new Error('--calendar 後缺 TPEx ledger 路徑')
-  const ledgerPath = path.isAbsolute(ledgerArg) ? ledgerArg : path.resolve(podcastDir, ledgerArg)
-  const tpex = loadTpexLedger(calendar, ledgerPath)
-  if ((coverage?.tpex_ledger_from ?? null) !== (tpex.coveredFrom ?? null) || (coverage?.tpex_ledger_to ?? null) !== (tpex.coveredTo ?? null)) {
-    throw new Error(`TPEx ledger range 與 scan metadata 不符：ledger=${tpex.coveredFrom ? weekdayDate(tpex.coveredFrom) : 'empty'}~${tpex.coveredTo ? weekdayDate(tpex.coveredTo) : 'empty'}、metadata=${coverage?.tpex_ledger_from ? weekdayDate(coverage.tpex_ledger_from) : 'empty'}~${coverage?.tpex_ledger_to ? weekdayDate(coverage.tpex_ledger_to) : 'empty'}`)
+  if (coverage?.tpex_source === 'TPEx exDailyQ') {
+    const tpexExDailyQ = loadTpexExDailyQCalendar(calendar)
+    for (const events of Object.values(calendar)) events.sort((a, b) => a[0].localeCompare(b[0]))
+    calendarSources = { twse, tpexExDailyQ, tpexCoverage: tpexExDailyQ.window }
+  } else {
+    const tpexLive = loadTpexLiveCalendar(calendar)
+    const ledgerArg = calIdx === -1 ? path.join(podcastDir, 'data', 'tpex-corporate-actions.json') : process.argv[calIdx + 1]
+    if (!ledgerArg || ledgerArg.startsWith('--')) throw new Error('--calendar 後缺 TPEx ledger 路徑')
+    const ledgerPath = path.isAbsolute(ledgerArg) ? ledgerArg : path.resolve(podcastDir, ledgerArg)
+    const tpex = loadTpexLedger(calendar, ledgerPath)
+    if ((coverage?.tpex_ledger_from ?? null) !== (tpex.coveredFrom ?? null) || (coverage?.tpex_ledger_to ?? null) !== (tpex.coveredTo ?? null)) {
+      throw new Error(`TPEx ledger range 與 scan metadata 不符：ledger=${tpex.coveredFrom ? weekdayDate(tpex.coveredFrom) : 'empty'}~${tpex.coveredTo ? weekdayDate(tpex.coveredTo) : 'empty'}、metadata=${coverage?.tpex_ledger_from ? weekdayDate(coverage.tpex_ledger_from) : 'empty'}~${coverage?.tpex_ledger_to ? weekdayDate(coverage.tpex_ledger_to) : 'empty'}`)
+    }
+    const tpexCoverage = mergeCoverage([
+      ...tpex.windows,
+      ...(tpexLive.window ? [tpexLive.window] : []),
+    ])
+    const covering = tpexCoverage.find((window) => window.from <= winStart && window.to >= winEnd)
+    if (!covering) {
+      const actual = tpexCoverage.length
+        ? tpexCoverage.map((window) => `${weekdayDate(window.from)}~${weekdayDate(window.to)}`).join('、')
+        : 'empty'
+      throw new Error(`TPEx ledger＋live raw 聯集未蓋滿 ${weekdayDate(winStart)}~${weekdayDate(winEnd)}：${actual}`)
+    }
+    for (const events of Object.values(calendar)) events.sort((a, b) => a[0].localeCompare(b[0]))
+    calendarSources = { twse, tpex, tpexLive, tpexCoverage: covering }
   }
-  const tpexCoverage = mergeCoverage([
-    ...tpex.windows,
-    ...(tpexLive.window ? [tpexLive.window] : []),
-  ])
-  const covering = tpexCoverage.find((window) => window.from <= winStart && window.to >= winEnd)
-  if (!covering) {
-    const actual = tpexCoverage.length
-      ? tpexCoverage.map((window) => `${weekdayDate(window.from)}~${weekdayDate(window.to)}`).join('、')
-      : 'empty'
-    throw new Error(`TPEx ledger＋live raw 聯集未蓋滿 ${weekdayDate(winStart)}~${weekdayDate(winEnd)}：${actual}`)
-  }
-  for (const events of Object.values(calendar)) events.sort((a, b) => a[0].localeCompare(b[0]))
-  calendarSources = { twse, tpex, tpexLive, tpexCoverage: covering }
 } catch (error) {
   console.error(
     `官方除權息日曆取數失敗，不得當作「那幾天沒有除權息」繼續：\n` +
@@ -390,7 +425,11 @@ console.log(`=== MA20 除權息還原 runtime 對帳（${epArg.toUpperCase()}）
 console.log(`回看窗：${weekdayDate(winStart)} ~ ${weekdayDate(winEnd)}（${allDates.length} 交易日）`)
 console.log(`掃描節點：${nodes.size} 檔｜日曆事件：${Object.keys(calendar).length} 檔`)
 console.log(`官方來源：TWSE ${path.basename(calendarSources.twse.cachePath)}（${calendarSources.twse.status}、${calendarSources.twse.rowCount} 列、SHA 已驗）`)
-console.log(`          TPEx ${path.basename(calendarSources.tpexLive.cachePath)}＋${path.basename(calendarSources.tpex.ledgerPath)}（live raw ${calendarSources.tpexLive.sourceRows} 列、SHA 已驗；聯集覆蓋 ${weekdayDate(calendarSources.tpexCoverage.from)} ~ ${weekdayDate(calendarSources.tpexCoverage.to)}）`)
+if (calendarSources.tpexExDailyQ) {
+  console.log(`          TPEx ${path.basename(calendarSources.tpexExDailyQ.cachePath)}（exDailyQ ${calendarSources.tpexExDailyQ.sourceRows} 列、SHA 已驗；覆蓋 ${weekdayDate(calendarSources.tpexCoverage.from)} ~ ${weekdayDate(calendarSources.tpexCoverage.to)}）`)
+} else {
+  console.log(`          TPEx ${path.basename(calendarSources.tpexLive.cachePath)}＋${path.basename(calendarSources.tpex.ledgerPath)}（live raw ${calendarSources.tpexLive.sourceRows} 列、SHA 已驗；聯集覆蓋 ${weekdayDate(calendarSources.tpexCoverage.from)} ~ ${weekdayDate(calendarSources.tpexCoverage.to)}）`)
+}
 if (noMa20Count) console.log(`跳過 ${noMa20Count} 檔：有除息事件但算不出 MA20（收盤不足 20 日），無月線可偏誤`)
 console.log('')
 

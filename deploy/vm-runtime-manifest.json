@@ -475,7 +475,7 @@
     },
     {
       "path": "podcast/tools/check-ma20-coverage.mjs",
-      "sha256": "e53494f22824218a6916b5e3b96d0824c3cbf4eac2279332ff75a9c437f3f15c"
+      "sha256": "290ffc415cebe5d506cfa04f26d0d001e956e477ab6b63b0d2a6425731ab1f8a"
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
@@ -615,7 +615,7 @@
     },
     {
       "path": "podcast/tools/collect-reveal-scan.mjs",
-      "sha256": "d2a6a1271efa3f824ad01ac5acddceb6ff25058d7f26fb2703db8171be77f823"
+      "sha256": "b135968efe96ee7ba81fa9a425ff8ecfaa4218d0c603e0a969d5bdff5b55a42d"
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
@@ -1875,7 +1875,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "a4245f62fbd1b5937f1248e6b0012d8ad2596e1a392aab5c8e528719eeab9034"
+      "sha256": "a620e31f40e4c1ee6c2a8d7bd44ed535ad04730d00b10799f1525eb1ff06e5cb"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",
