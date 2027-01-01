@@ -613,6 +613,7 @@ def cmd_list(args, clock, run_date):
     while True:
         attempt += 1
         attempt_ts, ep, missing_ref = clock.now_iso(), '-', 0
+        stage = 'generate'
         is_final_round = clock.now() >= deadline_dt
         ran_final_round = ran_final_round or is_final_round
         try:
@@ -667,6 +668,7 @@ def cmd_list(args, clock, run_date):
                         )
                         log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt,
                                   result='GENERATED', extra=f'missing_ref={missing_ref} alert={_alert_code(res)}')
+                stage = 'upload'
                 upload_timeout = _subproc_timeout(clock, args.alarm_budget_sec, 300)
                 ops = upload_groups_pair(json_path, md_path, groups_dir, ep, base_str,
                                          api_base=args.drive_api_base, credentials=args.drive_credentials,
@@ -689,10 +691,11 @@ def cmd_list(args, clock, run_date):
                 continue
             exec_day = clock.now().date().isoformat()
             hint = manual_rerun_hint(args, base_str, typhoon_hint=(err.code == 'WAITING_INDEX_DATA'))
-            note = '（不拿前一天頂替）' if err.retryable else ''
+            note = '（不拿前一天頂替）' if (err.retryable and stage != 'upload') else ''
             ref_note = f'（缺參考價剔除 {missing_ref} 檔）' if missing_ref > 0 else ''
+            title = '每週族群名單上傳失敗' if stage == 'upload' else '每週族群名單未產出'
             _emit_alert_and_log(attempt_ts, args, ep=ep, day_str=base_str, attempt=attempt, code=err.code,
-                                title='每週族群名單未產出',
+                                title=title,
                                 body=f'{ep}（執行 {exec_day}，基準 {base_str}）{err.message}{note}{ref_note}。',
                                 hint=hint, token=token)
             return 1

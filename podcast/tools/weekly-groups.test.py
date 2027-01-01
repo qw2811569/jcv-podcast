@@ -1333,5 +1333,79 @@ class WeeklyGroupsTest(unittest.TestCase):
         self.assertEqual(self.brain_calls(), 1)
 
 
+class WeeklyGroupsAlertTitleTest(unittest.TestCase):
+    """Sandbox-safe unit tests for JP-136 upload vs generate alert title."""
+
+    def _load_wg(self):
+        spec = importlib.util.spec_from_file_location('wg_alert_title_mod', str(WEEKLY_GROUPS))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _base_args(self, wg, root: Path):
+        groups_dir = root / 'groups'
+        groups_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        env_file = root / 'finmind.env'
+        env_file.write_text(f'FINMIND_TOKEN={FAKE_TOKEN}\n', encoding='utf-8')
+        env_file.chmod(0o600)
+        reg = root / 'episode-registry.json'
+        reg.write_text(json.dumps({
+            'active_episode': 'ep86',
+            'episodes': {'ep86': {'episode': 86, 'air_date': '2027-01-01', 'slot_type': 'fri', 'status': 'in_production'}},
+        }), encoding='utf-8')
+        args = wg.build_parser().parse_args([
+            'list',
+            '--groups-dir', str(groups_dir),
+            '--finmind-env-file', str(env_file),
+            '--registry', str(reg),
+            '--holiday-dir', str(REPO / 'podcast/tools/lib/twse-holiday-schedule'),
+            '--day', '2026-12-31',
+            '--now', '2026-12-31T18:45:00+08:00',
+            '--deadline', '18:45',
+        ])
+        return args, groups_dir
+
+    def test_upload_failure_uses_upload_title_without_no_substitute_note(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        with tempfile.TemporaryDirectory() as tmp:
+            args, groups_dir = self._base_args(wg, Path(tmp))
+            obj = make_fake_list_obj('EP86', '2026-12-31')
+            (groups_dir / '族群名單-EP86-2026-12-31.json').write_text(json.dumps(obj, ensure_ascii=False), encoding='utf-8')
+            (groups_dir / '族群名單-EP86-2026-12-31.md').write_text(make_fake_list_md(obj), encoding='utf-8')
+            captured = []
+
+            def fake_emit(*_a, **kw):
+                captured.append(kw)
+
+            clock = wg.Clock('2026-12-31T18:45:00+08:00', 0)
+            with patch.object(wg, 'upload_groups_pair', side_effect=wg.SafeError('UPLOAD_FAILED', 'Drive 上傳失敗', retryable=True)), \
+                 patch.object(wg, '_emit_alert_and_log', side_effect=fake_emit):
+                rc = wg.cmd_list(args, clock, dt.date.fromisoformat('2026-12-31'))
+            self.assertEqual(rc, 1)
+            self.assertEqual(len(captured), 1)
+            self.assertEqual(captured[0]['title'], '每週族群名單上傳失敗')
+            self.assertNotIn('（不拿前一天頂替）', captured[0]['body'])
+
+    def test_generate_failure_keeps_not_generated_title_with_no_substitute_note(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        with tempfile.TemporaryDirectory() as tmp:
+            args, _groups_dir = self._base_args(wg, Path(tmp))
+            captured = []
+
+            def fake_emit(*_a, **kw):
+                captured.append(kw)
+
+            clock = wg.Clock('2026-12-31T18:45:00+08:00', 0)
+            with patch.object(wg, 'run_brain', side_effect=wg.SafeError('WAITING_INDEX_DATA', '大盤資料還沒出來', retryable=True)), \
+                 patch.object(wg, '_emit_alert_and_log', side_effect=fake_emit):
+                rc = wg.cmd_list(args, clock, dt.date.fromisoformat('2026-12-31'))
+            self.assertEqual(rc, 1)
+            self.assertEqual(len(captured), 1)
+            self.assertEqual(captured[0]['title'], '每週族群名單未產出')
+            self.assertIn('（不拿前一天頂替）', captured[0]['body'])
+
+
 if __name__ == '__main__':
     unittest.main()
