@@ -2741,3 +2741,45 @@ test('JP-136 Wednesday NO_TRADING_WEEK is not a gap and START-HERE states no tra
     } })
   }
 })
+
+test('JP-136 Friday START-HERE feed 1 and feed 2 note both return-rate start dates under 圖卡材料', () => {
+  const expectedLine = '同一檔偷偷埋伏會看到兩個報酬率，起算日不同，四週回顧寫到時兩個都要寫明從哪天起算：成績帳從播出後第一個開盤日的**開盤價**算起，週五圖卡從選股那天的**收盤價**算起。'
+  assert.doesNotMatch(expectedLine, /\d/u)
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp136-ret-basis-'))
+  try {
+    // Friday feed 1
+    const f1Snap = snapshot()
+    const f1Res = buildSession({ snapshot: f1Snap, out: path.join(dir, 'f1'), dataAsOf: '2026-10-30', deadlineReached: true })
+    const f1Manifest = JSON.parse(fs.readFileSync(f1Res.manifest))
+    const f1Note = fs.readFileSync(f1Manifest.files.at(-2).local_path, 'utf8')
+    const f1CardSection = f1Note.split('\n## 圖卡材料\n')[1] ?? ''
+    assert.ok(f1CardSection.includes(expectedLine), f1CardSection)
+
+    // Friday feed 2
+    const f2Snap = snapshot()
+    const f2Res = buildSession({ snapshot: f2Snap, out: path.join(dir, 'f2'), dataAsOf: '2026-10-30', feedNumber: 2, previousManifest: f1Manifest, deadlineReached: true })
+    const f2Manifest = JSON.parse(fs.readFileSync(f2Res.manifest))
+    const f2Note = fs.readFileSync(f2Manifest.files.at(-2).local_path, 'utf8')
+    const f2CardSection = f2Note.split('\n## 圖卡材料\n')[1] ?? ''
+    assert.ok(f2CardSection.includes(expectedLine), f2CardSection)
+
+    // Friday supplement MUST NOT include it
+    const supSnap = snapshot()
+    addJson(supSnap, 'ep68/holdings-source.md', 'supplement extra')
+    const supRes = buildSession({ snapshot: supSnap, out: path.join(dir, 'sup'), dataAsOf: '2026-10-30', supplement: true, previousManifest: f1Manifest, deadlineReached: true })
+    assert.ok(supRes.manifest, 'expected supplement manifest')
+    const supManifest = JSON.parse(fs.readFileSync(supRes.manifest))
+    const supNote = fs.readFileSync(supManifest.files.at(-2).local_path, 'utf8')
+    assert.ok(!supNote.includes(expectedLine), supNote)
+
+    // Wednesday MUST NOT include it
+    const wedSnap = wedNumbersSnapshot({ date: '2026-12-23', dataAsOf: '2026-12-23', episode: 'ep83', withBrief: true })
+    const wedRes = buildSession({ snapshot: wedSnap, out: path.join(dir, 'wed'), dataAsOf: '2026-12-23', deadlineReached: true })
+    const wedManifest = JSON.parse(fs.readFileSync(wedRes.manifest))
+    const wedNote = fs.readFileSync(wedManifest.files.at(-2).local_path, 'utf8')
+    assert.ok(!wedNote.includes(expectedLine), wedNote)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
