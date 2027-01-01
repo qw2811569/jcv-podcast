@@ -1,6 +1,7 @@
 // 臨時停市共用讀取與驗證入口（與 Python 端共用同一份 emergency-closures.json）。
 import fs from 'node:fs'
 import { addCalendarDays } from './calendar-date.mjs'
+import CLOSURES from './emergency-closures.json' with { type: 'json' }
 
 export const EMERGENCY_CLOSURES_SCHEMA = 'jcv.podcast.emergency-closures.v1'
 
@@ -27,10 +28,12 @@ function assertNonEmptyString(value, label) {
 /**
  * 讀取並嚴格驗證 lib/emergency-closures.json。
  * market-closure.mjs 與 research-mainline-strategy.mjs 必須共用本入口，避免各自驗漏欄位。
+ * 不給 fileUrl 就用隨程式一起載入的那份（匯入時不讀檔）；測試壞檔才給路徑。
  * @param {URL | string} [fileUrl]
  */
-export function loadEmergencyClosures(fileUrl = new URL('./emergency-closures.json', import.meta.url)) {
-  const doc = JSON.parse(fs.readFileSync(fileUrl, 'utf8'))
+export function loadEmergencyClosures(fileUrl) {
+  /** @type {unknown} */
+  const doc = fileUrl === undefined ? CLOSURES : JSON.parse(fs.readFileSync(fileUrl, 'utf8'))
   if (!isPlainObject(doc) || doc.schema !== EMERGENCY_CLOSURES_SCHEMA || !isPlainObject(doc.closures)) {
     throw new Error('EMERGENCY_CLOSURES_SCHEMA_INVALID')
   }

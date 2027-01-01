@@ -13,7 +13,7 @@ export function projectionFixture(t, { episode = 63, airDate = '2026-10-14', asO
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wednesday-projection-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
-  for (const name of fs.readdirSync(path.join(TOOLS, 'lib')).filter(name => name.endsWith('.mjs') && !name.endsWith('.test.mjs'))) {
+  for (const name of fs.readdirSync(path.join(TOOLS, 'lib')).filter(name => /\.(?:mjs|json)$/u.test(name) && !name.endsWith('.test.mjs'))) {
     fs.copyFileSync(path.join(TOOLS, 'lib', name), path.join(root, 'tools/lib', name))
   }
   for (const name of ['check-market-pack.mjs', 'check-sector-board.mjs', 'market-pack.schema.json', 'episode-types.json']) fs.copyFileSync(path.join(TOOLS, name), path.join(root, 'tools', name))

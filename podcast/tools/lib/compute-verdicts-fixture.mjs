@@ -35,6 +35,8 @@ export const COMPUTE_VERDICTS_FIXTURE_FILES = [
   'tools/lib/shared-rules.mjs',
   'tools/lib/shared-rules.json',
   'tools/lib/calendar-date.mjs',
+  'tools/lib/emergency-closures.mjs',
+  'tools/lib/emergency-closures.json',
   'tools/lib/sha256.mjs',
   'tools/lib/official-vm-transport.mjs',
   'tools/lib/postclose-step-result.mjs',

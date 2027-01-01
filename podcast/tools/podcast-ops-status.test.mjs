@@ -152,7 +152,8 @@ import { syncBuiltinESMExports } from 'node:module';
 const events = { reads: [], writes: [], network: [], spawn: [], output: [] };
 const undo = [];
 const sourceFD = new Set();
-const source = value => typeof value === 'string' && value.endsWith('.mjs') || value instanceof URL && value.pathname.endsWith('.mjs');
+// 模組載入器把靜態 import 的 JSON 當原始碼讀（傳的是 URL）；只認這一份，程式自己用路徑讀檔照樣算。
+const source = value => typeof value === 'string' && value.endsWith('.mjs') || value instanceof URL && (value.pathname.endsWith('.mjs') || value.pathname.endsWith('/lib/emergency-closures.json'));
 function patch(object, method, make) {
   if (typeof object[method] !== 'function') return;
   const original = object[method]; undo.push(() => { object[method] = original });
