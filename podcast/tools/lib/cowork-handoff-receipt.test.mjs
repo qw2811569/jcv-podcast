@@ -23,6 +23,11 @@ import {
 import * as receiptStore from './cowork-handoff-receipt-store.mjs'
 
 const HANDOFF_TOOL = path.join(import.meta.dirname, '..', 'run-cowork-handoff.mjs')
+const TEST_PYTHON_BIN = (() => {
+  if (process.env.PODCAST_PYTHON_BIN) return process.env.PODCAST_PYTHON_BIN
+  const found = spawnSync('which', ['python3'], { encoding: 'utf8' })
+  return found.status === 0 ? found.stdout.trim() : '/usr/bin/python3'
+})()
 const GUARD_TOOL = path.join(import.meta.dirname, '..', 'cowork-session-guard.mjs')
 const PRODUCER_WRITER = path.join(import.meta.dirname, 'cowork-handoff-receipt-store.mjs')
 const LEGACY_PYTHON_WRITER = path.join(import.meta.dirname, 'write-cowork-handoff-receipt.py')
@@ -533,7 +538,10 @@ test('真 CLI：writing prepare 成功之後接上同一支對帳；prepare 失�
   for (const stub of ['check-cowork-staged.mjs', 'build-cowork-brief.mjs']) {
     fs.writeFileSync(path.join(tools, stub), `console.log(${JSON.stringify(`STUB ${stub}`)})\n`)
   }
-  const run = (args) => spawnSync(process.execPath, [HANDOFF_TOOL, ...args, '--podcast-dir', fixture.root], { encoding: 'utf8' })
+  const run = (args) => spawnSync(process.execPath, [HANDOFF_TOOL, ...args, '--podcast-dir', fixture.root], {
+    encoding: 'utf8',
+    env: { ...process.env, PODCAST_PYTHON_BIN: TEST_PYTHON_BIN },
+  })
 
   const ok = run(['--episode', fixture.episode, '--phase', 'writing', '--mode', 'prepare'])
   assert.equal(ok.status, 0, ok.stderr)

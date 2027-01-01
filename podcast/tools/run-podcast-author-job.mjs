@@ -28,6 +28,7 @@ import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { acquireGuard, releaseGuard } from './cowork-session-guard.mjs'
 import { podcastAuthorRole, AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-author-policy.mjs'
+import { resolvePinnedPython } from './lib/pinned-python.mjs'
 import { reportAutomaticReconcile } from './lib/cowork-handoff-receipt.mjs'
 import { FRIDAY_EVENT_FILES } from './promote-friday-events.mjs'
 import { resolvePreviousFridaySource } from './check-friday-events.mjs'
@@ -79,7 +80,7 @@ const digest = value => sha(JSON.stringify(value))
 const defaultSleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 function readPublicReleaseContext({ podcastDir, episodeArg }) {
-  const result = spawnSync('python3', [path.join(ROOT, 'tools/public-release-context.py'),
+  const result = spawnSync(resolvePinnedPython({ podcastDir }), [path.join(ROOT, 'tools/public-release-context.py'),
     '--podcast-dir', podcastDir, '--episode', episodeArg],
   { encoding: 'utf8', timeout: 12000, maxBuffer: 128 * 1024 })
   if (result.status !== 0) return { status: 'unavailable', error: String(result.stderr || result.error?.message || `exit ${result.status}`).trim() }

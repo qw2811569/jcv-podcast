@@ -306,7 +306,9 @@ scan={'schema':'biaotai-app-raw/v1','authority':'raw_material_only','episode':70
     assert.doesNotMatch(child.stdout + child.stderr, /undefined|reading 'length'/)
     assert.equal(fs.existsSync(path.join(f.root, 'ep70/biaotai-raw-scan.json')), false)
   }
-  const runner = (binary, args, opts) => spawnSync(binary, [cli, ...args.slice(1), '--podcast-dir', f.root], opts)
+  const env = { ...process.env }
+  env.PODCAST_PYTHON_BIN ??= execFileSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim()
+  const runner = (binary, args, opts) => spawnSync(binary, [cli, ...args.slice(1), '--podcast-dir', f.root], { ...opts, env })
   const good = runRelease({ root: f.root, now: friday, runner,
     inspectMainline: () => assert.fail('app cannot read legacy mainline') })
   assert.equal(good.status, 'RELEASE_RAN', JSON.stringify(good)); assert.equal(good.exit_code, 3)

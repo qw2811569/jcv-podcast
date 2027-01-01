@@ -44,6 +44,7 @@ import {
   cardRoleProjectionFromArtifacts,
   normalizeArtifactRel,
 } from './lib/card-role-projection.mjs'
+import { resolvePinnedPython } from './lib/pinned-python.mjs'
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const epArg = process.argv[2]
@@ -576,6 +577,7 @@ const decodedHash = (file) => {
     return { hash: sha(rgba), size, method: 'ffmpeg_rgba_pixels' }
   } catch { /* 沒有 ffmpeg／ffprobe 再試 Pillow */ }
 
+  const pythonBin = resolvePinnedPython({ podcastDir })
   const py = `
 from PIL import Image
 import hashlib,sys
@@ -585,7 +587,7 @@ print(f'{im.size[0]}x{im.size[1]}')
 `
   try {
     const out = execFileSync(
-      'python3',
+      pythonBin,
       ['-c', py, file],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
     ).trim().split('\n')

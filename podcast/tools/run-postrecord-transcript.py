@@ -39,6 +39,8 @@ REQUIRED_SOURCES = (
     'tools/sync-transcript-to-notion.mjs', 'tools/postrecord-boundary.mjs',
     'tools/send-ops-alert.mjs', 'tools/lib/telegram-transport.mjs',
     'tools/lib/telegram-channel-config.mjs',
+    'tools/lib/tls-alert-hint.mjs',
+    'tools/lib/pinned-python.json',
 )
 EPISODE_INPUTS = ('speakers.json', 'drop-cues.json', 'keep-repeats.json',
     'recording-corrections.md', 'transcript-gap-recovery.json')
@@ -387,6 +389,7 @@ def run_command(argv, directory, log, lock_fd, timeout=300, offline=False, pytho
             shim.write_text('#!/bin/sh\nexec ' + shlex.quote(python) + ' "$@"\n')
             shim.chmod(0o700)
             env['PATH'] = bin_dir + os.pathsep + env.get('PATH', os.defpath)
+            env['PODCAST_PYTHON_BIN'] = str(python)
         result = subprocess.run(argv, cwd=directory, env=env, stdin=subprocess.DEVNULL,
             stdout=stream, stderr=stream, timeout=timeout, pass_fds=(lock_fd,))
     if result.returncode:
